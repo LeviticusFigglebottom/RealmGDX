@@ -389,7 +389,8 @@
     "missing_party": 2
    },
    "storeys_per_level": 1,
-   "links": "drop"
+   "links": "drop",
+   "merge": 0.35
   },
   "mine": {
    "origin_story": "mine",
@@ -1668,7 +1669,8 @@
     "missing_party": 1
    },
    "storeys_per_level": 1,
-   "links": "drop"
+   "links": "drop",
+   "merge": 0.45
   }
  },
  "factions": {
@@ -2160,7 +2162,24 @@
    "ruin_hideout": 1.2
   }
  },
+ "breach_kind": {
+  "delving": {
+   "default": "mine"
+  },
+  "collapse": {
+   "default": "cave",
+   "lava": "lava_depth"
+  },
+  "flood": {
+   "default": "flooded_depth",
+   "lava": "lava_depth",
+   "": "cave"
+  },
+  "rebuild": {
+   "default": "ruin_hideout"
+  }
+ },
  "format": "realm-site-dungeon-kinds",
  "schema_version": 1,
- "doc": "Fantasy dungeon kinds: each names a core layout style (data/dungeons/site_rules.json styles) and its own room sizes, purposes, shapes, features, mechanics, traps, factions (species ids from data/monsters/species.json), reasons and rewards; which kinds a POI or origin story becomes, and the biome-family bias. Names and lines: site_text.json."
+ "doc": "Fantasy dungeon kinds: each names a core layout style (data/dungeons/site_rules.json styles) and its own room sizes, purposes, shapes, features, mechanics, traps, factions (species ids from data/monsters/species.json), reasons and rewards; which kinds a POI or origin story becomes, and the biome-family bias. breach_kind: which kind's structure a breach era cause (delving, collapse, flood, rebuild) gives the level it broke into, by the site's fluid. Names and lines: site_text.json."
 }

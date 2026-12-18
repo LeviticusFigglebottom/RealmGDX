@@ -66,6 +66,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 		family = biome_family(String(record.biome))
 	var kind := choose_kind(record, family, TH, R.fork(K_KIND))
 	var K: Dictionary = (TH.kinds as Dictionary)[kind]
+	R = R.fork(RealmRng.hash_string(kind) & 0x7fffffff)
 	var tier := clampi(int(record.tier), 1, 6)
 	var TR: Dictionary = (RU.tiers as Dictionary)[str(tier)]
 	var danger := float(record.danger)
@@ -97,11 +98,32 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	for i in nlev:
 		per.append(total / nlev + (1 if i >= nlev - (total % nlev) else 0))
 	var loop_ratio := float(knobs.get("loop_ratio", 0.3))
+	# history in the rock: a breach era (a later delving, a collapse, a flood, a squatters' rebuild) turns one middle
+	# level into the breaching hand's own structure: miners' drifts under a barrow, natural cave where a hold fell in.
+	var breach_level := -1
+	var breach_kind := ""
+	for e: Dictionary in p.era_layers:
+		if String(e.era) == "breach" and nlev >= 3 and storeys == 1:
+			var bk: Dictionary = (TH.get("breach_kind", {}) as Dictionary).get(String(e.get("cause", "")), {})
+			breach_kind = String(bk.get(String(amb.get("fluid", "")), bk.get("default", "")))
+			if breach_kind != "" and (TH.kinds as Dictionary).has(breach_kind) and breach_kind != kind:
+				breach_level = R.fork(K_ERA + 50).i(1, nlev - 2)
+				e["level"] = breach_level
+				e["kind"] = breach_kind
 	for i in nlev:
-		var ctx := {style = String(K.style), level = i, n = int(per[i]), kind = K, geo = RU.geometry, first = i == 0,
+		var lk := kind
+		var layer := "builder"
+		if i == breach_level:
+			lk = breach_kind
+			layer = "breach"
+		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
+		var ctx := {style = String(LK.style), level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
 			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio}
 		var lay := SiteLayouts.build(ctx)
 		lay["index"] = i
+		lay["kind"] = lk
+		lay["style"] = String(LK.style)
+		lay["layer"] = layer
 		(p.levels as Array).append(lay)
 	# links: the surface to the first entry, each level's way down to the next level's entry
 	(p.links as Array).append({id = "K00", from_level = -1, from_room = "", to_level = 0, to_room = String(p.levels[0].entry),
@@ -120,7 +142,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	SiteMission.apply(p, K, TR, knobs, R.fork(K_MISSION))
 	for L: Dictionary in p.levels:
 		L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return String(e.kind) != "walled")
-	_purposes(p, K, R.fork(K_PURPOSE))
+	_purposes(p, K, R.fork(K_PURPOSE), TH)
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS))
 	_story(p, record, K, R.fork(K_STORY))
 	p.stats = stats(p)
@@ -182,9 +204,10 @@ static func _eras(p: Dictionary, record: Dictionary, K: Dictionary, knobs: Dicti
 	p["history_source"] = String(record.get("history_source", "none")) if not (record.get("history", []) as Array).is_empty() else "derived"
 
 
-static func _purposes(p: Dictionary, K: Dictionary, R: SiteRng) -> void:
-	var table: Dictionary = K.get("purposes", {})
+static func _purposes(p: Dictionary, K0: Dictionary, R: SiteRng, TH: Dictionary = {}) -> void:
 	for L: Dictionary in p.levels:
+		var K: Dictionary = ((TH.get("kinds", {}) as Dictionary).get(String(L.get("kind", "")), K0) as Dictionary)
+		var table: Dictionary = K.get("purposes", {})
 		var queues := {}
 		var ids: Array = (L.rooms as Dictionary).keys()
 		ids.sort()

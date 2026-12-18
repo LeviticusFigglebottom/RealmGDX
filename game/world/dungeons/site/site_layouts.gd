@@ -253,13 +253,47 @@ class Lay extends RefCounted:
 			var c: Vector2i = R.pick(fr)
 			var blk := Rect2i(c, Vector2i.ONE)
 			if merge_p > 0.0 and R.chance(merge_p):
-				var dirs := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
-				var dd: Vector2i = R.pick(dirs)
-				var b2 := Rect2i(Vector2i(mini(c.x, c.x + dd.x), mini(c.y, c.y + dd.y)), Vector2i(1 + absi(dd.x), 1 + absi(dd.y)))
-				if block_free(b2):
-					blk = b2
+				# a great chamber: 2x2 when the rock allows (a third of the time), else 2x1
+				var b4 := Rect2i(c - Vector2i(R.i(0, 1), R.i(0, 1)), Vector2i(2, 2))
+				if R.chance(0.35) and block_free(b4) and _touches_block(b4, base):
+					blk = b4
+				else:
+					var dirs := [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+					var dd: Vector2i = R.pick(dirs)
+					var b2 := Rect2i(Vector2i(mini(c.x, c.x + dd.x), mini(c.y, c.y + dd.y)), Vector2i(1 + absi(dd.x), 1 + absi(dd.y)))
+					if block_free(b2):
+						blk = b2
 			made.append(add(blk, role))
 		return made
+
+	func _touches_block(b: Rect2i, id: String) -> bool:
+		var o: Rect2i = (by_id[id] as Dictionary).block
+		var gx := b.position.x <= o.end.x and o.position.x <= b.end.x
+		var gy := b.position.y <= o.end.y and o.position.y <= b.end.y
+		var side_x := (b.end.x == o.position.x or o.end.x == b.position.x) and b.position.y < o.end.y and o.position.y < b.end.y
+		var side_y := (b.end.y == o.position.y or o.end.y == b.position.y) and b.position.x < o.end.x and o.position.x < b.end.x
+		return gx and gy and (side_x or side_y)
+
+	## Drops empty rows and columns of the grid (organic footprints leave rock all round).
+	func _crop() -> void:
+		if cell.is_empty():
+			return
+		var mn := Vector2i(1 << 20, 1 << 20)
+		var mx := Vector2i(-1, -1)
+		for c: Vector2i in cell.keys():
+			mn = Vector2i(mini(mn.x, c.x), mini(mn.y, c.y))
+			mx = Vector2i(maxi(mx.x, c.x), maxi(mx.y, c.y))
+		if mn == Vector2i.ZERO and mx == Vector2i(cols - 1, rows - 1):
+			return
+		var nc := {}
+		for c: Vector2i in cell.keys():
+			nc[c - mn] = cell[c]
+		cell = nc
+		for r: Dictionary in rooms:
+			var b: Rect2i = r.block
+			r.block = Rect2i(b.position - mn, b.size)
+		cols = mx.x - mn.x + 1
+		rows = mx.y - mn.y + 1
 
 	# ------------------------------------------------------------------ geometry
 
@@ -278,6 +312,7 @@ class Lay extends RefCounted:
 				return maxi(0, h - w / 2 - 6)
 
 	func finish() -> Dictionary:
+		_crop()
 		var size := Vector3i(cols * pitch + 2 * margin, size_y, rows * pitch + 2 * margin)
 		# 1. boxes
 		var wmax := int(w_rng[1])
@@ -421,6 +456,8 @@ class Lay extends RefCounted:
 	## A floor change rides on the straight run as a stair (rise 4 per going 6, 6-voxel landings).
 	func _path(a: Dictionary, b: Dictionary, e: Dictionary) -> Dictionary:
 		var w := R.ir(w_rng) if not e.has("w") else int(e.w)
+		if int(a.floor_y) != int(b.floor_y):
+			w = int(w_rng[0])           # a stair rides the narrowest corridor (the floor fix-up tested that width)
 		w = maxi(w, MIN_W)
 		var ax := _axis_between(a, b)
 		var ca: Vector2i = a.c
@@ -474,7 +511,16 @@ class Lay extends RefCounted:
 				return {}
 			var qa := clampi(pb, pa - sa, pa + sa)
 			var qb := clampi(qa, pb - sb, pb + sb)
+			# the jog hugs the room whose block spans the jog (the larger across), where only rock can lie
+			var ba: Rect2i = a.block
+			var bb: Rect2i = b.block
+			var span_a := ba.size.y if ax == 0 else ba.size.x
+			var span_b := bb.size.y if ax == 0 else bb.size.x
 			var mid := wa + dir * (gap / 2)
+			if span_a > span_b:
+				mid = wa + dir * (w / 2 + 4)
+			elif span_b > span_a:
+				mid = wb - dir * (w / 2 + 4)
 			pts = [_pt(ax, wa, qa, ya), _pt(ax, mid, qa, ya), _pt(ax, mid, qb, ya), _pt(ax, wb, qb, yb)]
 		return {path = pts, w = w}
 
@@ -568,8 +614,26 @@ static func _lattice(L: Lay) -> void:
 			if L.block_free(b):
 				L.add(b, "room")
 				break
-	# fill outward from the stair: the lattice stays one piece
-	L.grow(L.entry, n, "junction")
+	# fill outward from the stair, nearest cells first: a compact block of galleries, rich in cross-links
+	var order: Array = []
+	for y in L.rows:
+		for x in L.cols:
+			var c := Vector2i(x, y)
+			if L.is_free(c):
+				order.append([float(absi(c.x - start.x) + absi(c.y - start.y)) + L.R.f() * 1.5, c])
+	order.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for it: Array in order:
+		if L.rooms.size() >= n:
+			break
+		var c: Vector2i = it[1]
+		var touching := false
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if L.cell.has(c + d):
+				touching = true
+		if touching and L.is_free(c):
+			L.add1(c, "junction")
+	if L.rooms.size() < n:
+		L.grow(L.entry, n, "junction")
 	for r: Dictionary in L.rooms:
 		if String(r.role) == "room" and not _touches(L, String(r.id)):
 			L.room(String(r.id)).role = "junction"
@@ -587,7 +651,7 @@ static func _organic(L: Lay) -> void:
 	L.jitter_along = 0.9
 	var start := Vector2i(L.R.i(0, L.cols - 1), L.rows - 1)
 	L.entry = L.add1(start, "entrance")
-	L.grow(L.entry, n, "room", 0.18)
+	L.grow(L.entry, n, "room", float(L.K.get("merge", 0.35)))
 	L.tree(L.entry, true)
 	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.9), [L.entry])
 	_tiers_by_region(L, 0.45)
