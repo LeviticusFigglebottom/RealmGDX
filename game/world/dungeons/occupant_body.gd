@@ -224,9 +224,19 @@ static func _dead(rec: Dictionary, b: Dictionary, dt: float, now: float, corpse_
 		pos.y -= smoothstep(corpse_s - 2.5, corpse_s, t) * 0.55        # at last the floor takes it
 	var u := t / float(FALL_S.get(sid, 0.6))
 	if sid == "skeleton":
+		if bool(rec.get("dormant", false)):
+			# Long-lain bones (the vault): a heap (the shader's fall 2). Woken, the heap shakes for its last second.
+			var hp := pos
+			if bool(rec.get("waking", false)) and float(rec.rise_at) - now < 1.0:
+				var k := 0.035 * (1.0 - clampf(float(rec.rise_at) - now, 0.0, 1.0) * 0.5)
+				hp += Vector3(sin(now * 31.0 + float(rec.uid)), absf(sin(now * 23.0)) * 0.6, cos(now * 27.0 + float(rec.uid) * 1.3)) * k
+			return [Transform3D(basis, hp), Color(0.0, 0.0, 0.0, 2.0)]
 		var f := clampf(u, 0.0, 1.0)
 		if waiting and float(rec.rise_at) - now < 2.5 and t > 1.0:
 			f -= absf(sin(now * 9.0 + float(rec.uid))) * 0.012          # the bones twitch: they will rise
+		if bool(rec.get("waking", false)) and float(rec.rise_at) - now < 1.0:
+			# Woken bones (the vault): a second of plain stirring before they stand, the warning the player gets
+			f -= absf(sin(now * 13.0 + float(rec.uid) * 2.1)) * 0.09 * (1.0 - clampf(float(rec.rise_at) - now, 0.0, 1.0) * 0.5)
 		return [Transform3D(basis * Basis(Vector3.RIGHT, float(b.lean)), pos), Color(float(b.arm), float(b.twist), 0.0, f)]
 	var over := minf(u * u, 1.0)
 	if u > 1.0:

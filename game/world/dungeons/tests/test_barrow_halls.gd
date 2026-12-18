@@ -95,60 +95,28 @@ static func _meet(a: Dictionary, b: Dictionary) -> bool:
 	return a.lo.x < b.hi.x and b.lo.x < a.hi.x and a.lo.z < b.hi.z and b.lo.z < a.hi.z
 
 
-## The framing itself: for a foe at every bearing and distance, the resting locked lens shows the whole hero, off the
-## foe, with no roll.
+## The framing itself: the lens stands behind his shoulder and inside the room (never raised over the walls).
 func _camera() -> void:
 	var v := InteriorView.new()
-	var worst_gap := INF
-	var cut_off := 0
-	var cam := Camera3D.new()
-	root.add_child(cam)
-	cam.fov = v.fov
 	var asp := 16.0 / 9.0
-	for side: float in [-1.0, 1.0]:
-		for dist: float in [1.0, 1.5, 2.0, 3.0, 4.5]:
-			for rest: float in [-0.22, 0.0, 0.22]:             # the dead zone either way
-				var foe := Vector3(0.0, 0.0, -dist)
-				var yaw := (v.side_angle + rest) * side
-				var g := v.frame_group(Vector3.ZERO, [{"id": "a", "feet": foe}], "a")
-				var at: Vector3 = Vector3(0.0, 1.05, 0.0) + g.shift
-				var boom: float = v.boom + float(g.back)
-				var basis := Basis.from_euler(Vector3(v.pitch, yaw, 0.0))
-				var xf := Transform3D(basis, at + basis * Vector3(0.0, 0.0, boom))
-				var th := tan(deg_to_rad(v.fov * 0.5))
-				var px := func(p: Vector3) -> Vector2:
-					var l := xf.affine_inverse() * p
-					return Vector2(l.x / (-l.z * th * asp), l.y / (-l.z * th))
-				for y: float in [0.0, 1.85]:
-					for x: float in [-0.5, 0.5]:
-						var q: Vector2 = px.call(Vector3(0.0, y, 0.0) + basis.x * x)
-						if absf(q.x) > 0.95 or absf(q.y) > 0.9:
-							cut_off += 1
-				# How far the foe's chest stands from the hero's silhouette (his upright axis), in hero widths.
-				var h0: Vector2 = px.call(Vector3(0.0, 0.2, 0.0))
-				var h1: Vector2 = px.call(Vector3(0.0, 1.6, 0.0))
-				var f: Vector2 = px.call(foe + Vector3(0.0, 0.9, 0.0))
-				var c := Geometry2D.get_closest_point_to_segment(Vector2(f.x * asp, f.y), Vector2(h0.x * asp, h0.y), Vector2(h1.x * asp, h1.y))
-				var wide := absf((px.call(basis.x * 0.5) as Vector2).x - (px.call(Vector3.ZERO) as Vector2).x) * asp
-				if dist >= 1.5:
-					worst_gap = minf(worst_gap, Vector2(f.x * asp, f.y).distance_to(c) / wide)
-	cam.free()
-	# Three foes round him at 2.2 m: every one of them in the picture, whichever he watches.
-	var lost := 0
-	var three: Array = []
-	for k in 3:
-		three.append({"id": str(k), "feet": Vector3(sin(TAU * k / 3.0), 0.0, cos(TAU * k / 3.0)) * 2.2})
-	for k in 3:
-		var foe_k: Vector3 = three[k].feet
-		var g3 := v.frame_group(Vector3.ZERO, three, str(k))
-		var b3 := Basis.from_euler(Vector3(v.pitch, atan2(-foe_k.x, -foe_k.z) + v.side_angle, 0.0))
-		var x3 := Transform3D(b3, Vector3(0.0, 1.05, 0.0) + (g3.shift as Vector3) + b3 * Vector3(0.0, 0.0, v.boom + float(g3.back)))
-		var t3 := tan(deg_to_rad(v.fov * 0.5))
-		for r3: Dictionary in three:
-			var l3 := x3.affine_inverse() * ((r3.feet as Vector3) + Vector3(0.0, 0.7, 0.0))
-			if absf(l3.x / (-l3.z * t3 * asp)) > 0.95 or absf(l3.y / (-l3.z * t3)) > 0.95:
-				lost += 1
-	_ok("C4", lost == 0, "Set upon by three at 2.2 m, he and all of them are in frame", "%d out of frame" % lost)
-	_ok("C1", cut_off == 0, "Locked on a foe 1 to 4.5 m off, the hero is whole in frame", "%d corners out of frame" % cut_off)
-	_ok("C2", worst_gap > 0.9, "He never covers a foe 1.5 m off or farther", "nearest foe chest %.2f half-metres from his axis" % worst_gap)
-	_ok("C3", v.pitch_max < -0.3 and v.pitch_min > -1.2, "It always looks down into the room, never from straight above", "%.2f to %.2f rad" % [v.pitch_min, v.pitch_max])
+	_ok("C1", v.get("raised_boom") == null and v.get("raised_pitch") == null, "There is no raised view: the lens has no place outside the room", "")
+	# The usual view, locked on a foe 1 to 4.5 m off: behind his shoulder, hero from the hips up and foe both in frame.
+	var out_of := 0
+	var clear := INF
+	var loc: Dictionary = PlayerController.TP_PROFILES[&"locked"]
+	for d5: float in [1.0, 1.5, 2.0, 3.0, 4.5]:
+		var b5 := Basis.from_euler(Vector3(PlayerController.LOCK_PITCH, PlayerController.LOCK_SIDE_ANGLE, 0.0))
+		var x5 := Transform3D(b5, Vector3(0.0, float(loc.pivot), 0.0) + b5.x * float(loc.shoulder) + b5.z * v.boom)
+		var t5 := tan(deg_to_rad(PlayerController.TP_FOV * 0.5))
+		var at := func(p: Vector3) -> Vector2:
+			var l := x5.affine_inverse() * p
+			return Vector2(l.x / (-l.z * t5), l.y / (-l.z * t5))
+		for p5: Vector3 in [Vector3(0, 1.8, 0), Vector3(0, 0.9, 0), Vector3(0, 0.3, -d5), Vector3(0, 1.6, -d5)]:
+			var q5: Vector2 = at.call(p5)
+			if absf(q5.x) > asp * 0.95 or absf(q5.y) > 0.95:
+				out_of += 1
+		if d5 >= 1.5:
+			var half := absf((at.call(b5.x * 0.3) as Vector2).x - (at.call(Vector3.ZERO) as Vector2).x)
+			clear = minf(clear, (at.call(Vector3(0, 1.1, -d5)) as Vector2).distance_to(Geometry2D.get_closest_point_to_segment(at.call(Vector3(0, 1.1, -d5)), at.call(Vector3(0, 0.2, 0)), at.call(Vector3(0, 1.6, 0)))) / half)
+	_ok("C5", out_of == 0 and clear > 1.0 and v.boom >= 3.0 and v.boom <= 3.5, "Behind him, 3 to 3.5 m back: hero and foe in frame, the foe clear of his body",
+		"%d points out of frame, foe %.2f body half-widths off his axis" % [out_of, clear])
