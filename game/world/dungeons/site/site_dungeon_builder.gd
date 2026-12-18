@@ -2585,8 +2585,10 @@ class _B extends RefCounted:
 		return {}
 
 	## A closed thing across corridor `e` at its b end (at_b) or a end: a door leaf, a portcullis, a sluice gate, a
-	## seal or a secret wall. Recorded in blockers (the walk treats it as open); returns the stand point before it.
-	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String) -> Vector3i:
+	## seal or a secret wall. Recorded in blockers (the walk treats it as open); returns the stand point before it: in
+	## the room at that end (a secret wall's finder, a one-way door's deep side) or, with `near_side`, on the side nearer
+	## the entrance (a lock's user).
+	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String, near_side := false) -> Vector3i:
 		var path: Array = e.path
 		var p: Vector3i = path[path.size() - 1] if at_b else path[0]
 		var q: Vector3i = path[path.size() - 2] if at_b else path[1]
@@ -2626,6 +2628,14 @@ class _B extends RefCounted:
 					hi = Vector3i(maxi(hi.x, v.x + 1), maxi(hi.y, v.y + 1), maxi(hi.z, v.z + 1))
 		if hi.x > lo.x:
 			blockers.append({id = id, edge = String(e.id), kind = kind, lo = lo, hi = hi})
+		if near_side:
+			# a lock is used from the side nearer the entrance: in the room at this end when that room is the nearer,
+			# else in the corridor before the leaf
+			var other := String(e.a) if at_b else String(e.b)
+			var d_here := int(((rooms[rid] as Dictionary).r as Dictionary).get("depth", 0)) if rooms.has(rid) else 0
+			var d_other := int(((rooms[other] as Dictionary).r as Dictionary).get("depth", 0)) if rooms.has(other) else 0
+			if d_other <= d_here:
+				return p + into * 12
 		return p - into * 6
 
 	func _mission() -> void:
@@ -2636,7 +2646,7 @@ class _B extends RefCounted:
 				if not e.is_empty():
 					var lk := String(lock.kind)
 					var bk := "door" if lk == "key" else ("gate" if lk == "lever" else lk)
-					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id))
+					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id), true)
 					mission_points["lock:" + String(lock.id)] = {kind = "lock", lock_kind = lk, edge = String(e.id), pos = pos, room = String(e.b)}
 			if int(lock.get("key_level", -1)) == level and rooms.has(String(lock.key_room)):
 				var rm: Dictionary = rooms[String(lock.key_room)]
