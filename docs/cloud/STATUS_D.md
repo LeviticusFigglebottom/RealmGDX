@@ -10,7 +10,7 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 | **test_region_pages: the shipped field check** (INBOX 11:43) | `claude/cloud-d-pagescheck` | **f45d3dcc** (from integration `28a14763`, test file only) | **READY** (14:15 UTC 12-18) | pages PASS three ways: clean user dir, a user cache left by an earlier run, and no shipped files | none |
 | FIRST MERGE: plan + safety + pads | `claude/cloud-d-plan` | 350d174b | **merged** by the PC (integration `292dada3`) | as reported 18:36 12-17; Windows suites all 0 (INBOX 19:25) | farmstead five views, safety three views (13:38 and 14:06 entries), if not yet taken |
 | SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | 2f61f2d2 | **merged** by the PC (integration `3e2e735d`); Windows equals Linux on every parity line (INBOX 22:51) | as reported 18:31 12-17 | nine far-country and three draw-call views (14:06 entry), if not yet taken |
-| Sites cheap, seen from afar, never hold a block; frames over 100 ms and video memory (ride faults 2 and 3); held block alone (INBOX 10:09) | `claude/cloud-d-sitecost` | eef96e2f (integration `28a14763` merged) | round two done; **not ready**: W2 fails in my two safety runs, and the helper is finding why | helper: pages 39/39, far 24/24, sites 25/25, callers 15/15, readers 35/35, sweep 10/10, valley_build 8/8, draw_call_count 34/34, stream_cost 5/5, safety 83/83 on its rerun; mine: safety 82/83 twice (W2) | five views, STREAMING.md |
+| Sites cheap, seen from afar, never hold a block; frames over 100 ms and video memory (ride faults 2 and 3); held block alone (INBOX 10:09) | `claude/cloud-d-sitecost` | **05417846** (integration `6453f306` merged) | **READY** (16:20 UTC 12-18) | safety 83/83 three runs (load 4.2 to 5.2) and two more before the merge, pages 39/39, sites 25/25, callers 15/15, places 31/31, far 24/24, sweep 10/10, valley_build 8/8, stream_cost 5/5 (718.7 MB of 0.8 GB), draw_call_count 34/34, region-off digest equal to bare 6453f306; readers 34/35 = bare integration (stale herd digest, see 16:20) | three hold views, 16:20 entry; five views, STREAMING.md |
 | The shape of the land, **kernel ABI 3**, rim over every eye | `claude/cloud-d-shape` | **18d27282** (integration `eaaf71f4` merged) | **READY** (14:55 UTC 12-18) | pages 42/42 (pads level 0 of 241356 off), sites 21/21, places 31/31, plan 71/71, callers 18/18, readers 35/35, safety 83/83 twice, far 36/36, draw_call_count 32/32 twice, parity GD = native, region-off digest equal, shipped cache PASS | PLAN_WORLD.md 9a views 5 to 7, 9, 10 and new view 12 |
 | Dungeon entrances, step 2 of the roster proposal | `claude/cloud-d-entrances` | 86f5b4b2 (integration `28a14763` merged) | done; **not ready** until W1 at block (600, 100) is understood (same cause as sitecost's W2, most likely) | entrances 35/35 (new), places 31/31, sites, pages PASS, callers 15/15, settlement planner, places and reasons 53/53, player_words, data_tools 55/55; safety 81/83 (W1) | five views, 15:05 entry |
 | Settlement views under 350 draw calls (INBOX 10:09) | `claude/cloud-d-drawcalls3` | **564ffdc4** (integration `6453f306` and sitecost `d00efde2` merged) | done; **ready once sitecost is**, since it carries sitecost | draw_call_count 38/38 (every settlement view under 350 by calculation; worst 240), far 25, pages PASS, sites PASS, safety 83/83 once, region-off digest equal to bare 6453f306 | seven settlement views, 16:05 entry |
@@ -623,3 +623,29 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
     Draunbrook centre (60.0, 19.5, -700.0) north level: 137 (178). hamlet_2 inn (-490.6, 13.9, -317.0) at (-481.6, -317): 240 (267).
     hamlet_2 centre (-480.0, 13.9, -300.0) west level: 153 (206). hamlet_3 inn, bridge in view, (-199.5, -0.3, 568.5) at (-199.5, 559.5): 227 (281).
     hamlet_3 centre (-180.0, -0.3, 560.0) north level: 218 (278).
+
+### 2026-12-18 16:20 UTC
+- **READY: `claude/cloud-d-sitecost` 05417846** (integration `6453f306` merged without conflicts; doc STREAMING.md sections 4 and 7).
+  - **Cause of W2, proven** with per-block timestamps on cold starts: the failing body was c at x 640.5, still falling at the check, not the one at
+    (600, 100). Two faults: (1) the held block waited its turn to commit: with the 1 ms frame budget a block takes tens of frames, and blocks were
+    committed in the order their jobs ended, after all site steps (one held block's job took 89 ms and went live 7 s later behind four blocks near
+    home; holds of 4 to 31.6 s). Fix: `RegionPager._held_to_front`, a held arrival's block goes to the front of the commit queue, before site steps.
+    (2) A body was released 0.1 m from an unloaded block: the fence pushed c to x 639.9, it was let go while block (3, 2) was loading, walked over x 640
+    and was held again, then dropped 1.6 m. Fix: a hold is released only when the ground within `HELD_REACH_M` (2 m) round the body is live too
+    (`ValleyWorld._ground_live_round`, points that can never have ground skipped); the pager loads every block within 2 m of a held place first.
+    With fix 1 alone one run in five failed like yours; with both, five of five passed and c was held once.
+  - **The entrances branch's W1 has another cause:** its older pager grows all 56 site prefabs in one low-priority `_warm_task`, and a 4-thread pool has
+    one low-priority slot, so the held block's job waited 43 s behind it. Sitecost grows prefabs one at a time at high priority, so it never had this.
+    Entrances will take sitecost's pager and both fixes.
+  - Gates (load 4 to 7): safety 83/83 three times on the tip, twice more before the merge; pages 39/39, sites 25/25, callers 15/15, places 31/31,
+    far 24/24, sweep 10/10, valley_build 8/8, stream_cost 5/5 (region at 718.7 MB of its 0.8 GB budget), draw_call_count 34/34; region-off
+    load_digest equal to bare 6453f306 (ALL 7dcf7e39e2a9d9f7). Shipped cache check skipped: no world data changed.
+  - **test_region_readers 34/35, as on bare `6453f306`:** "region off: the same 116 animals" digest dde65441bdbb1b43 no longer holds since the
+    creatures keep-out merge changed the herds. That test is mine; the constant is being re-taken from bare integration on the next D tip.
+  - Shared functions: `valley_world.gd` `_tick_holds` (the release test), new `_ground_live_round`. Lane: `region_pager.gd` `_want_blocks`, `_run_steps`,
+    `_site_need`, `_held_to_front`, `HELD_REACH_M`, `_first`; `test_region_safety.gd` prints held/live state and the pager log when W2 fails.
+  - Open: site and far jobs still share the one low-priority thread with block jobs (up to 0.7 s queueing seen). The live ground at (640, 30) is 1.6 m
+    below the design height, so a body released there drops 1.6 m.
+  - **Views** (seed 1, region on, 10:00): teleport to (600, 100) from home and time the hold; teleport to (639.5, 30) facing +x holding sprint during
+    the hold: held once, walks on past x 640 without a second hold; fast travel on horseback to (-600, -150) and time the hold.
+  - drawcalls3 (564ffdc4) carries sitecost d00efde2, before these two fixes; it is being brought to 05417846.
