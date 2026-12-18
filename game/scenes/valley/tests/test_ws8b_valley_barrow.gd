@@ -81,8 +81,18 @@ func _run() -> void:
 		quit(1)
 		return
 	var slot := lv.local_slot
+	# L0 (combat-feel round six find): a prompt the HUD showed for something beside him above ground must not follow
+	# him below. The proximity prompt is not refreshed in a dungeon, so it has to be cleared there.
+	lv.hud._apply_prompt("[E] Enter the barrow")
 	lv.action_toggle_dungeon()
 	await _settle(3, 2)
+	lv.hud._sync_compass_and_prompt_from_parent()
+	_ok("L0", lv._in_dungeon and lv.hud.prompt_text() == "", "A prompt from above ground does not follow him into the barrow",
+		"prompt '%s'" % lv.hud.prompt_text())
+	lv.hud.show_prompt("[E] Open the chest")
+	lv.hud._sync_compass_and_prompt_from_parent()
+	_ok("L0b", lv.hud.prompt_text() == "[E] Open the chest", "A prompt set below ground on purpose stays", "prompt '%s'" % lv.hud.prompt_text())
+	lv.hud.clear_prompt()
 
 	# ---------------------------------------------------------------- L1 a live arrow in the crypt
 	var skel: Dictionary = {}

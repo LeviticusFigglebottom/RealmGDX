@@ -163,6 +163,9 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	CombatSysLiveBridge.swing(host.call(&"fight_combat_sys"), slot, heavy, step)
 	var swing_mv := mv.duplicate(true)
 	swing_mv["dmg_mult"] = float(step.get("dmg_mult", 1.0)) * (1.35 if heavy else 1.0)
+	# (combat-feel) a family whose listed damage is its missile's strikes for less with the wood: profiles.json `blow`
+	var blow_x: Dictionary = CombatProfiles.family_extras(String(host.call(&"fight_archetype", slot)), String(host.call(&"fight_profile", slot))).get("blow", {})
+	swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(blow_x.get("damage_mult", 1.0))
 	var swing_dir := StringName(String(step.get("direction", "right")))
 	if actor.fsm != null and actor.fsm.is_attack():
 		swing_dir = actor.fsm.dir           # the cut the body is playing
@@ -171,8 +174,9 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	if trail != null and is_instance_valid(trail):
 		var weapons: Array = host.call(&"fight_weapons", slot)
 		var vm_w: Variant = weapons[0]
-		var in_hand := ctrl != null and is_instance_valid(ctrl) and ctrl.view == &"fp" and is_instance_valid(vm_w)
+		var in_hand := ctrl != null and is_instance_valid(ctrl) and ctrl.first_person_picture() and is_instance_valid(vm_w)
 		trail.near_fade = WeaponTrailVfx.NEAR_FADE_HAND if in_hand else WeaponTrailVfx.NEAR_FADE_WORLD
+		trail.lens = ctrl.cam if in_hand else null      # first person: the ribbon is laid out where the drawn blade is seen
 		var steel: Variant = vm_w if in_hand else weapons[1]
 		if is_instance_valid(steel):
 			trail.attach_to_weapon(steel)      # the one this view shows

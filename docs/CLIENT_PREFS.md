@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 34 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 37 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 40 preferences across 7 groups (34 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 43 preferences across 7 groups (37 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -62,6 +62,7 @@ Perspective, vertical field of view, and first-person camera bob (GAPS G-33, doc
 | `camera.perspective` | `enum` | `first_person` \| `third_person` | `"third_person"` | `per_player` | `true` | legacy `camera` | Preferred starting and active camera view (default third_person, COMBAT_CONTROLS_AUDIT_SPEC 7.3). Same values as game/scenes/inn/player_prefs.gd (CAMERAS, legacy key camera); seeded from world schema camera.default without key collision. |
 | `camera.fov_deg` | `float` | `55.0`..`110.0` (deg) | `62.0` | `per_player` | `true` | step `1.0` | First-person vertical field of view in degrees (PlayerController.FP_FOV = 62.0). Third person has its own row, camera.tp_fov_deg (GAPS G-33; COMBAT_CONTROLS_AUDIT_SPEC 2.6). |
 | `camera.head_bob` | `float` | `0.0`..`1.0` (scale) | `0.5` | `per_player` | `true` | step `0.05` | First-person stride camera bob intensity (0.0 = off, 1.0 = full). Forced to 0.0 whenever accessibility.motion_reduction is true (GAPS G-33). |
+| `camera.fp_weapon_distance` | `float` | `0.0`..`1.0` (scale) | `0.0` | `per_player` | `true` | step `0.05` | How far the first-person hands and weapon are set back from the eye (0.0 = near and large, as drawn; 1.0 = the whole offset of data/combat/view_framing.json, smaller and lower). Presentation only; contact, reach and timing never change. |
 | `camera.tp_fov_deg` | `float` | `40.0`..`70.0` (deg) | `52.0` | `per_player` | `true` | step `1.0` | Third-person vertical field of view in degrees (PlayerController.TP_FOV = 52.0; the Aim and Tight sub-profiles add their own offsets; COMBAT_CONTROLS_AUDIT_SPEC 7.3). |
 | `camera.tp_shoulder_offset_m` | `float` | `-0.4`..`0.4` (m) | `0.0` | `per_player` | `true` | step `0.05` | Third-person camera offset to the hero's right in metres (negative = left; 0.0 = centred behind the hero). Presentation only: shots are solved through the crosshair, so the offset never moves a hit (COMBAT_CONTROLS_AUDIT_SPEC 2.1, 7.3). |
 | `camera.tp_distance_m` | `float` | `2.0`..`4.5` (m) | `4.0` | `per_player` | `true` | step `0.1` | Third-person camera distance behind the hero in metres; the mouse wheel writes it (PlayerController.TP_DISTANCE = 4.0; COMBAT_CONTROLS_AUDIT_SPEC 7.3). |
@@ -98,6 +99,8 @@ Per-player melee input style and gore presentation level, matching game/scenes/i
 | Key | Type | Range / Values | Default | Scope | `per_player` | Details | Description |
 |---|---|---|---|---|---|---|---|
 | `gameplay.combat_style` | `enum` | `simple` \| `directional` | `"simple"` | `per_player` | `true` | legacy `combat.style` | Per-player melee input mode (simple = tap light / hold heavy; directional = mouse-direction swings). Exact match to game/scenes/inn/player_prefs.gd (STYLES, default simple, legacy key combat.style). Reaches the actor via the prefs command only (MULTIPLAYER_READY rule 10). |
+| `gameplay.always_on_guard` | `bool` | `true` / `false` | `false` | `per_player` | `true` | - | Keep the hero's weapon raised on guard at all times. Off: he carries it relaxed (polearms upright, blades low) unless a fight is near (CombatReadiness). Presentation only; attack timing and reach never change. |
+| `gameplay.guard_linger_s` | `float` | `0.0`..`30.0` (s) | `6.0` | `per_player` | `true` | step `1.0` | Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only. |
 | `gameplay.gore` | `enum` | `off` \| `low` \| `full` | `"low"` | `per_player` | `true` | legacy `content.gore` | Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash. |
 | `gameplay.aim_assist` | `float` | `0.0`..`1.0` (scale) | `1.0` | `per_player` | `true` | step `0.05` | Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3). |
 

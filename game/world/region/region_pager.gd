@@ -753,6 +753,7 @@ func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
 func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 	var buckets := {}
 	gen.scatter_flora(buckets, b.rect)
+	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
 	var under := Kit.Batch.new()
 	var under_n := {}                    # variant -> [Transform3D] relative to the centre (under_instanced)
@@ -1151,6 +1152,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		gen.keep_rects = ko[0]
 		gen.keep_clear = ko[1]
 		gen.scatter_flora(buckets, br)
+		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
 			if not (vname in Bank.TREES):

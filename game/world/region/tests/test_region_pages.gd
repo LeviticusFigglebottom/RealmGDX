@@ -318,7 +318,7 @@ func _parity(design: RegionDesign) -> void:
 				bad += 1
 	var hs: PackedFloat64Array = design.native.call(&"heights", xs, zs)
 	for k in xs.size():
-		if hs[k] != design.sample_height(xs[k], zs[k]):
+		if hs[k] != design.design_height(xs[k], zs[k]):     # the kernel's heights are the design's, without site pads (cloud F)
 			bad += 1
 	_ok(bad == 0, "native design nodes equal GDScript's as doubles at %d points out to %.0f m (%d numbers differ)" % [xs.size(), design.ext + 700.0, bad])
 	# cells, meshes, collision heights
