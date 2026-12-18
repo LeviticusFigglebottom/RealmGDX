@@ -681,3 +681,13 @@ Gates on the final tree (e1236171): windup face 98/98; weapon_fit 3p 523, 10 fai
 41 failed (48); arm_clear 604, 12 failed (20; left: longsword light/heavy overhead 1.75/1.71, Dane axe and hammer heavy
 overhead 1.71, spear light/heavy thrust 1.70, each in soldier and knight); test_rig 174/174; relaxed 176/176; soles 136/136;
 shoulder 302/302; swing_contact 30/30; fp_ribbon 197/197. Not run: test_step_room, npc_kits, ride (untouched paths).
+
+What the round eleven sheets show (opened myself; `look_front_ready.jpg` is a close crop of four front-ready frames):
+- Fixed: no fist on the hip in any relaxed carry; free arms hang (lone sword, dagger, longsword, Dane axe, hammer, spear,
+  halberd). The lone sword's ready holds the blade out before the right hip with the free hand up at the left breast.
+- **Not fixed: spear and halberd from the front.** The shaft still runs out to his right at roughly 50 degrees off the
+  camera line, the head at belt to chest height. The plan's sum (trunk turned 60, so fwd x/z sets 60 - atan(x/z)) does not
+  match the picture, where the chest is nearly square to the camera. Next: measure the torso's real yaw at the front
+  shot (or the shaft's world direction) in Godot before turning `fwd` again.
+- Dagger from the front: the blade is foreshortened toward the camera now; it is small and hard to read at this distance.
+- The lone sword's ready blade still points out to his right and down from the front, not at the camera.
