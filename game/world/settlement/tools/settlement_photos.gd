@@ -139,6 +139,10 @@ func _run() -> void:
 			var yc := hc - fr2 * (deep + 3.0)
 			views.append(["y_yard", yc + Vector2(-fr2.y, fr2.x) * 10.0 + fr2 * 1.5, yc])
 			break
+		# The name board at the road (SettlementDress._entrance): from 4.5 m out along the way in, looking at it.
+		var board: Vector2 = (rec.get("dress", {}) as Dictionary).get("entrance", Vector2.INF)
+		if board.is_finite():
+			views.append(["n_board", board - to_c * 4.5, board])
 		if _extra or _belorgard:
 			var side := Vector2(-to_c.y, to_c.x)
 			views.append(["d_approach", arr - to_c * 55.0, c])

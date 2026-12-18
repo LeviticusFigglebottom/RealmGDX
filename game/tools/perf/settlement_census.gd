@@ -52,6 +52,29 @@ func _save(name: String) -> void:
 		fks.sort_custom(func(a: String, b: String) -> bool: return int(folded[a]) > int(folded[b]))
 		for k: String in fks.slice(0, 15):
 			print("SETTLE_CENSUS %s   region %4d  %s" % [name, int(folded[k]), k])
+	# Round eight: the valley's own meshes (VoxelOverworld) in this view: each one's nearest distance from the camera,
+	# its size, and whether its box is inside the frustum (what the main pass draws).
+	var ow: Node = lv.find_child("VoxelOverworld", true, false)
+	if ow != null:
+		var planes := cam.get_frustum()
+		var cp := cam.global_position
+		for gi: Node in ow.find_children("*", "GeometryInstance3D", true, false):
+			var g := gi as GeometryInstance3D
+			if not g.is_visible_in_tree():
+				continue
+			var box := g.global_transform * g.get_aabb()
+			var inside := true
+			for p: Plane in planes:
+				var far_c := Vector3(box.end.x if p.normal.x < 0.0 else box.position.x, box.end.y if p.normal.y < 0.0 else box.position.y,
+					box.end.z if p.normal.z < 0.0 else box.position.z)
+				if p.is_point_over(far_c):
+					inside = false
+					break
+			if not inside:
+				continue
+			var near := cp.clamp(box.position, box.end)
+			print("SETTLE_OW %s  %-40s near %6.0f m  centre %6.0f m  size %s  vis_end %.0f" % [name, String(g.get_parent().name) + "/" + String(g.name),
+				cp.distance_to(near), cp.distance_to(box.get_center()), str(box.size.round()), g.visibility_range_end])
 	var bd: Dictionary = await _BreakdownT.measure(self, lv, lv.get("world"), 2)
 	var layers: Dictionary = bd["layers"]
 	var lk := layers.keys()
