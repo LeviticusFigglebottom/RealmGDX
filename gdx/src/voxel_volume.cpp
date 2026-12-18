@@ -538,6 +538,46 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 					int cx = x + x0, cz = z + z0;
 					int base = (int)B.v.size();
 					float m = AO_LEVEL[k.ao];
+					if (w > 1 || d > 1) {
+						// No T-junctions: every lattice point on the merged face's border is a vertex, so each border
+						// segment is one voxel long, exactly the edges the neighbouring faces have (a long edge
+						// passing a neighbour's corner leaves pixel cracks). The face is a fan round its centre.
+						int L[4][3];
+						for (int c = 0; c < 4; c++) {
+							L[c][0] = cx + (F.c[c][0] ? (along_x ? w : 1) : 0);
+							L[c][1] = F.c[c][1] + y;
+							L[c][2] = cz + (F.c[c][2] ? (along_z ? d : 1) : 0);
+						}
+						const Vector3 nrm((float)F.n[0], (float)F.n[1], (float)F.n[2]);
+						const Color col(m * P.color.r, m * P.color.g, m * P.color.b, k.sky);
+						const Vector2 uv(P.sway, P.surface);
+						const Vector2 uv2c(((float)cx + 0.5f + off.x) * scale, ((float)cz + 0.5f + off.z) * scale);
+						float mx = 0.0f, my = 0.0f, mz = 0.0f;
+						for (int c = 0; c < 4; c++) { mx += (float)L[c][0]; my += (float)L[c][1]; mz += (float)L[c][2]; }
+						B.v.push_back(Vector3((mx * 0.25f + off.x) * scale, (my * 0.25f + off.y) * scale, (mz * 0.25f + off.z) * scale));
+						B.n.push_back(nrm); B.col.push_back(col); B.uv.push_back(uv); B.uv2.push_back(uv2c);
+						int ring = 0;
+						for (int c = 0; c < 4; c++) {
+							const int *a = L[c], *b = L[(c + 1) & 3];
+							int sx = (b[0] > a[0]) - (b[0] < a[0]), sy = (b[1] > a[1]) - (b[1] < a[1]), sz = (b[2] > a[2]) - (b[2] < a[2]);
+							int n = MAX(MAX(ABS(b[0] - a[0]), ABS(b[1] - a[1])), ABS(b[2] - a[2]));
+							for (int t = 0; t < n; t++) {
+								int px = a[0] + sx * t, py = a[1] + sy * t, pz = a[2] + sz * t;
+								B.v.push_back(Vector3(((float)px + off.x) * scale, ((float)py + off.y) * scale, ((float)pz + off.z) * scale));
+								B.n.push_back(nrm); B.col.push_back(col); B.uv.push_back(uv);
+								B.uv2.push_back(Vector2(((float)MIN(MAX(px, cx), cx + w - 1) + 0.5f + off.x) * scale,
+										((float)MIN(MAX(pz, cz), cz + d - 1) + 0.5f + off.z) * scale));
+								ring++;
+							}
+						}
+						// the quads' winding (QB: corners 0..3 run against the front face): centre, next, this
+						for (int r = 0; r < ring; r++) {
+							B.idx.push_back(base);
+							B.idx.push_back(base + 1 + (r + 1) % ring);
+							B.idx.push_back(base + 1 + r);
+						}
+						continue;
+					}
 					for (int c = 0; c < 4; c++) {
 						int ex = F.c[c][0] ? (along_x ? w : 1) : 0;
 						int ez = F.c[c][2] ? (along_z ? d : 1) : 0;

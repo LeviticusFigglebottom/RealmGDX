@@ -58,21 +58,70 @@ These tests still pass: matter_watch_moves 10/10, attribution 19/19, matter test
   corners, and the same baked sky. Every other face (glow, sway, AO gradients) is built as before.
 - *Where it is used:* only the dungeon's visual tiles (the Flagon and the barrows) use it. `REALM_NO_MERGED_MESH=1`
   brings back the old mesher.
-- *Vertices:* the Flagon's voxel meshes went from 19.06 M to 13.09 M vertices, and the dungeon's from 19.80 M to
-  14.04 M. The four Flagon tiles are now 4.95 M, 1.03 M, 1.12 M and 0.44 M (7.5 M, was 13.5 M).
-- *Upload:* the Continue upload frame now adds 217 MB of buffers (was 346 MB). Under load it ran 105 to 119 ms, and
-  the quiet-PC figure is the ship gate's.
+- *Vertices (first version):* the Flagon's voxel meshes went from 19.06 M to 13.09 M vertices, and the dungeon's
+  from 19.80 M to 14.04 M. The four Flagon tiles were 4.95 M, 1.03 M, 1.12 M and 0.44 M (7.5 M, was 13.5 M).
+  After the T-junction fix below the totals are 15.10 M and 16.03 M.
+- *Upload (first version):* the Continue upload frame added 217 MB of buffers (was 346 MB). Under load it ran 105
+  to 119 ms, and the quiet-PC figure is the ship gate's.
 - *The shipped caches:* untouched, as expected, because meshes are rebuilt from the volumes. `shipped_cache_check`:
   PASS.
 - *The picture:* `tools/perf/mesh_ab_frames.gd` takes the same camera on four anchors in the Flagon and four in the
   dungeon with each mesher. `door_perf square=1` gives the square's five views. Every differing pixel is on
   something that moves: NPC poses, flames, the dungeon's water channel, bats, smoke and swaying leaves. No wall,
-  floor or edge differs, and there are no cracks.
+  floor or edge differs at this scale. The frozen check below found single-pixel cracks that these two-process
+  diffs could not tell apart from noise, and fixed them.
 - *Frames* (in `frames/`, each as new, old and a diff mask of pixels that differ by more than 8):
   - `r8_mesh_inn_evening_hearth_*`: the Flagon's hearth. Only the flames differ.
   - `r8_mesh_dungeon_prisoner_*`: the cell row. Only the water channel and the prisoner's cups differ.
   - `r8_mesh_square_*`: Belorgard's square from the Flagon, under the first-day card. Only people, smoke and the
     oak's leaves differ.
+
+**The frozen check, and the T-junction fix** (the lead's review of `r8_mesh_dungeon_prisoner_diff`):
+- *The method:* `mesh_ab_frames.gd frozen=1` works in one process with time stopped (tree paused,
+  `Engine.time_scale` 0). Per anchor it saves the merged frame twice, 20 frames apart, which shows that nothing moves
+  (0 pixels differ in all eight views). It then swaps each tile's mesh in place for the old mesher's and saves that
+  frame too.
+- *What it found:*
+  - The bars were identical. The dashes on the bars in the two-process diff came from the separate runs, not the
+    mesher.
+  - The merged mesh did have T-junction cracks: 3 to 27 single pixels per 1080p frame, most showing the clear colour
+    through. They came from the long edges of merged faces passing a neighbouring face's corner.
+  - `r8_frozen_dungeon_{prisoner,hearth}_cracks_before.png` mark each crack pixel in red. They are scattered on
+    walls and floors, not on the bars.
+- *The fix (in `mesh_region_merged`):* every lattice point on a merged face's border is now a vertex, and the face is
+  a fan round its centre. Each border segment is then one voxel long, exactly like the old mesher's unit faces, so the
+  mesh is watertight.
+- *Picture after the fix:* in all eight frozen views (four in the Flagon, four in the dungeon), merged against old
+  differs by at most 1/255 in any channel, which is interpolation rounding. Above 1/255, 0 pixels differ.
+  - `r8_frozen_dungeon_prisoner_{merged,old}.png` are the frozen pair.
+  - `..._diff_any.png` marks every pixel that differs at all: only the 1/255 speckle.
+- *Vertices after the fix:* the extra border vertices cost part of the saving. The Flagon's voxel meshes are now
+  15.10 M (19.06 M old, 13.09 M with cracks) and the dungeon's 16.03 M (19.80 M old).
+- *Tests:* ws9 census_dungeon 16/16 and flagon_door 12/12 pass with the rebuilt DLLs.
+
+**How the realm_voxel DLLs were rebuilt** (both `game/bin/realm_voxel.windows.template_{debug,release}.x86_64.dll`,
+from `gdx/src` of the same commit: first 046937c1, then the T-junction fix):
+- *Toolchain:* WSL2 Ubuntu 24.04, SCons 4.5.2, mingw-w64 `x86_64-w64-mingw32-g++` 13 (win32 threads).
+  godot-cpp was checkout 8f5fd84d (the copy that `gdx/build.sh` links as `godot-cpp`), built against the repo's
+  `gdx/extension_api.json`.
+- *The distro:* the WSL distro used is `hymn`. It belongs to another project on this PC, and only its toolchain was
+  borrowed. Any Ubuntu with `scons` and `g++-mingw-w64-x86-64-win32` works.
+- *The command:* this is `gdx/build.sh` with a private work directory, so it does not touch the shared
+  `~/realm/gdx`. From the worktree, per target:
+
+  ```
+  # inside WSL, with godot-cpp cloned at ~/realm/godot-cpp
+  W=~/realm_perf/gdx; mkdir -p $W
+  rsync -a --delete gdx/src/ $W/src/ && cp gdx/SConstruct gdx/extension_api.json $W/
+  ln -sfn ~/realm/godot-cpp $W/godot-cpp
+  cd $W && scons -j8 platform=windows use_mingw=yes target=template_debug custom_api_file=extension_api.json
+  cd $W && scons -j8 platform=windows use_mingw=yes target=template_release custom_api_file=extension_api.json
+  cp ~/realm_perf/game_bin/realm_voxel.windows.template_*.x86_64.dll <worktree>/game/bin/
+  ```
+
+  `gdx/build.sh [target]` does the same into `~/realm/gdx` and `../game_bin`.
+- *Which DLL runs where:* the editor and console executables load `template_debug`, and exports use
+  `template_release`. Commit both.
 
 **For cloud D:** the census numbers for the region pager's share of draw calls are in `requests/perf.md` (round
 eight), for the lead to forward.
