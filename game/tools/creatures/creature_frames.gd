@@ -1,13 +1,14 @@
 extends SceneTree
 ## Lane creatures: frames of the animals as the game shows them, from the real Living Valley (seed 1). Run it with
 ## --fixed-fps 30, so that a strip's frames are a thirtieth of a second apart however long each takes to draw.
-##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,herd,wolf,yard,road,barrow
+##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow,draws
 
 const KEYS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"crouch"]
 const SIZE := Vector2i(960, 540)
 
 var _out := ""
 var _only: PackedStringArray = []
+var _seed := 0                     # 0: the valley's own
 var lv: LivingValley = null
 var cam: Camera3D = null
 
@@ -18,6 +19,8 @@ func _initialize() -> void:
 			_out = a.substr(4)
 		elif a.begins_with("only="):
 			_only = a.substr(5).split(",")
+		elif a.begins_with("seed="):
+			_seed = int(a.substr(5))
 	AudioServer.set_bus_mute(0, true)
 	_run.call_deferred()
 
@@ -98,6 +101,8 @@ func _run() -> void:
 	lv.autosave_root = tmp
 	lv.prefs_dir = tmp
 	lv.enable_autosave = false
+	if _seed != 0:
+		lv.valley_seed = _seed
 	root.add_child(lv)
 	await _frames(150)
 	lv.session.weather_sim.weather_state = "clear"
@@ -110,7 +115,7 @@ func _run() -> void:
 	cam.far = 600.0
 	lv.add_child(cam)
 	cam.make_current()
-	for part: String in ["turn", "gaits", "herd", "wolf", "yard", "road", "barrow"]:
+	for part: String in ["turn", "gaits", "feet", "herd", "wolf", "yard", "pens", "road", "pack", "barrow", "draws"]:
 		if _wants(part):
 			print("-- %s" % part)
 			await call(StringName("_" + part))
@@ -326,6 +331,91 @@ func _road() -> void:
 		await _shot("road_" + kind)
 
 
+## The rider's feet in the irons from both sides, at the halt and each gait at two moments of the stride; then the
+## hooves' dust on the road at the gallop, from beside and behind.
+func _feet() -> void:
+	var hb := _bramble()
+	var vm := ValleyMounts.of(lv)
+	if not vm.is_mounted(lv.local_slot):
+		await _mount(hb)
+	for g: Array in [["halt", []], ["walk", [&"move_forward", &"crouch"]], ["trot", [&"move_forward"]], ["gallop", [&"move_forward", &"sprint"]]]:
+		hb.stamina = 100.0
+		hb.place(_ground(4.0, 24.0), 0.0)
+		_keys(g[1])
+		for i in 220:
+			lv.player_ctrl.cam_yaw = hb.heading + PI
+			await process_frame
+			if i > 30 and String(hb.gait) == String(g[0]):
+				break
+		await _frames(8)
+		for side: int in [1, -1]:
+			for k in 2:
+				for _w in 7:
+					lv.player_ctrl.cam_yaw = hb.heading + PI
+					await process_frame
+				var tread := hb.rig.global_transform * hb.rig.point("stirrup_l" if side > 0 else "stirrup_r")
+				_look(tread + Vector3(0, 0.12, 0), hb.heading + (PI * 0.5 - 0.35) * side, 1.15, 0.12, 45.0)
+				await _shot("feet_%s_%s_%d" % [g[0], "left" if side > 0 else "right", k])
+		print("feet %s: gait %s" % [g[0], hb.gait])
+		if String(g[0]) == "gallop":
+			for k in 6:
+				lv.player_ctrl.cam_yaw = hb.heading + PI
+				hb.stamina = 100.0
+				await _frames(3)
+				_look(hb.global_position + Vector3(0, 0.5, 0) - hb.forward() * 1.2, hb.heading + (PI * 0.5 if k < 3 else PI - 0.35), 4.2, 0.5, 50.0)
+				await _shot("dust_%d" % k)
+	_keys([])
+	vm.dismount(lv.local_slot, true)
+	await _frames(20)
+
+
+## A mule train on the road, from three sides and a step apart. Which groups walk is the world seed's: if this one has
+## no train it says so (try seed=N).
+func _pack() -> void:
+	var t := lv.ai_director.traffic
+	for hour: float in [10.5, 8.5, 12.5, 14.5, 16.0, 9.5, 11.5]:
+		lv.ai_director.set_hour(hour)
+		await _frames(3)
+		for g: RoadTraffic.Group in t.groups:
+			if g.mules <= 0 or g.is_cart or not g.moving:
+				continue
+			print("pack: hour %.1f, %s, %d mules, %d people" % [hour, g.type, g.mules, g.people])
+			for k in 4:
+				var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
+				_stand(g.pos + Vector3(fwd.z, 0.0, -fwd.x) * 14.0)
+				await _frames(30 if k == 0 else 4)
+				fwd = Vector3(sin(g.yaw), 0.0, cos(g.yaw))
+				var at := g.pos - fwd * 2.4 + Vector3(0, 0.9, 0)
+				_look(at, _clear(at, g.yaw + [1.3, 0.5, 2.4, -1.3][k], 4.6, 0.7), 4.6, 0.7, 45.0)
+				await _frames(2)
+				await _shot("pack_%d" % k)
+			return
+	var kinds := {}
+	for g: RoadTraffic.Group in t.groups:
+		kinds[g.type] = int(kinds.get(g.type, 0)) + 1
+	print("pack: no mule train in this valley: ", kinds)
+
+
+## Every pen and its stock: from a hero's eye outside the gate side, and from above.
+func _pens() -> void:
+	var pn := lv.ai_director.yard.pens
+	if pn == null:
+		return
+	lv.ai_director.set_hour(10.5)
+	for id: String in pn.pens:
+		var c: Vector2 = pn.pens[id]["centre"]
+		var h: Vector2 = pn.pens[id]["half"]
+		var at := _ground(c.x, c.y)
+		_stand(at + Vector3(h.x + 4.0, 0.0, h.y + 4.0))
+		await _frames(20)
+		_look(at + Vector3(0, 0.8, 0), _clear(at + Vector3(0, 0.8, 0), 0.7, h.length() + 5.0, 1.2), h.length() + 5.0, 1.2, 60.0)
+		await _frames(2)
+		await _shot("pen_%s_eye" % id)
+		_look(at, 0.4, h.length() + 4.0, h.length() + 4.0, 60.0)
+		await _frames(2)
+		await _shot("pen_%s_above" % id)
+
+
 ## The barrow spider: watching, rearing (its tell), striking, dead; with a lamp, for the barrow is dark.
 func _barrow() -> void:
 	lv.action_toggle_dungeon()
@@ -371,3 +461,29 @@ func _barrow() -> void:
 			cam.global_position = at + Vector3(sin(yaw2), 0.0, cos(yaw2)) * 2.6 + Vector3(0, 0.8, 0)
 			cam.look_at(at + Vector3(0, 0.4, 0))
 			await _shot("barrow_%s_%d" % [act, i])
+
+
+## Draw calls from eye height, eight headings a place: with the tame animals and their pens, and with them hidden.
+func _draws() -> void:
+	var yard := lv.ai_director.yard
+	for id: String in ["village_well", "harrows_paddock", "cow_field", "sheep_fold"]:
+		var at: Vector3 = lv.world.get_landmarks()[id] if not yard.pens.pens.has(id) else Vector3.ZERO
+		if yard.pens.pens.has(id):
+			var pen: Dictionary = yard.pens.pens[id]
+			at = Vector3((pen["centre"] as Vector2).x, 0.0, (pen["centre"] as Vector2).y + (pen["half"] as Vector2).y + 5.0)
+		_stand(at)
+		await _frames(40)
+		var sum := [0, 0]
+		var worst := [0, 0]
+		for i in 8:
+			var yaw := TAU * i / 8.0
+			cam.global_position = _ground(at.x, at.z) + Vector3(0.0, 1.7, 0.0)
+			cam.look_at(cam.global_position + Vector3(sin(yaw), -0.08, cos(yaw)))
+			for k in 2:
+				yard.visible = k == 0
+				await _frames(4)
+				var n := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+				sum[k] += n
+				worst[k] = maxi(worst[k], n)
+		yard.visible = true
+		print("draws %s: mean %.0f worst %d; without the stock and pens %.0f, %d" % [id, sum[0] / 8.0, worst[0], sum[1] / 8.0, worst[1]])

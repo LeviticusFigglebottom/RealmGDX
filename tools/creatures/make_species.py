@@ -1,7 +1,8 @@
 """Writes the valley's four-legged species (data/creatures/*.json) from a page of proportions each.
 
 Only a starting aid for authors: the game reads the JSON, and a species may as well be written by hand (the horse,
-the birds, the bat and the spider are). Lengths in voxels (1/16 m); y up, z forward, x to the animal's left.
+the birds, the bat and the spider are). The written files have been
+corrected by hand since (poses, eyes): running this again for a species that exists throws those corrections away. Lengths in voxels (1/16 m); y up, z forward, x to the animal's left.
     python tools/creatures/make_species.py [id ...]
 """
 import copy
