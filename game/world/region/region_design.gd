@@ -42,7 +42,8 @@ const FLOOR_NEAR_M := 150.0
 const FLOOR_FAR_M := 240.0
 const RIM_FROM_M := 300.0             # the far ring's closing rim begins this far past the open pages' edge,
 const RIM_FULL_M := 640.0             # ... stands in full from here to the ring's end (768 m),
-const RIM_Y := 230.0                  # ... and is this high at least (`sample_vista_height`)
+const RIM_Y := 230.0                  # ... and is this high at least (`sample_vista_height`),
+const RIM_OVER_M := 12.0              # ... and at least this much over the highest ground inside the unseen wall (`rim_y`)
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
 const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
@@ -201,6 +202,9 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	t1 = Time.get_ticks_usec()
 	RegionSites.plan(self)
 	setup_split["sites"] = (Time.get_ticks_usec() - t1) / 1000.0
+	t1 = Time.get_ticks_usec()
+	_setup_rim()
+	setup_split["rim"] = (Time.get_ticks_usec() - t1) / 1000.0
 	setup_ms = Time.get_ticks_msec() - t0
 
 
@@ -1519,17 +1523,52 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 ## The far ring samples the same ground: it climbs from the bounds on, out to the horizon. (The design's own: a
 ## farmstead's yard is a few far-ring cells at most and is not drawn there.) Toward its end the ring's ground is held
 ## over a rim, RIM_Y and more: a gorge or a pass that ran out low to the ring's end left a slot through which a viewer
-## on high ground looked down past the end of the world. The rim is higher than any ground a player can reach, so
-## every sight line from reachable ground ends on ground (test_region_far). Nothing changes within RIM_FROM_M of the
+## on high ground looked down past the end of the world. The rim (`rim_y`, `_setup_rim`) is higher than any ground inside
+## the unseen wall, so every sight line from ground a player can stand on ends on ground (region_shape_measure sky=1). Nothing changes within RIM_FROM_M of the
 ## open pages, so the ring still meets them without a step.
 func sample_vista_height(x: float, z: float) -> float:
 	var h := design_height(x, z)
 	var d := maxf(absf(x), absf(z)) - ext
 	if d > RIM_FROM_M:
-		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (RIM_Y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383))
+		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (rim_y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383))
 		if h < rim:
 			h = rim
 	return h
+
+
+## The rim's least height (`rim_y`): RIM_Y, or RIM_OVER_M over the highest ground inside the unseen wall if that is
+## more. A player who climbs (jumps and mantles up the 1 m terraces) stands on ground the wall walk calls too steep,
+## up to some 300 m at the wall (seed 1); a rim at 230 m left him a band of the sky's green ground under the horizon
+## (PLAN_WORLD.md section 5f). The highest ground is taken on a 16 m lattice over the playable square outside
+## Belorgard and every 2 m along the wall's line, where the rise is highest; RIM_OVER_M holds the eye, the ring's 4 m
+## rounding and what the lattice misses between its points.
+var rim_y := RIM_Y
+var top_y := 0.0                      # the highest ground found inside the wall (`_setup_rim`)
+
+
+func _setup_rim() -> void:
+	var lim := half + WALL_M
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	var n := int(ceil(lim * 2.0 / 16.0))
+	for j in n + 1:
+		var z := minf(-lim + float(j) * 16.0, lim)
+		for i in n + 1:
+			var x := minf(-lim + float(i) * 16.0, lim)
+			if maxf(absf(x), absf(z)) > HALF_B + 8.0:
+				xs.append(x)
+				zs.append(z)
+	var m := int(ceil(lim * 2.0 / 2.0))
+	for k in m + 1:
+		var t := minf(-lim + float(k) * 2.0, lim)
+		for xz: Vector2 in [Vector2(t, -lim), Vector2(t, lim), Vector2(-lim, t), Vector2(lim, t)]:
+			xs.append(xz.x)
+			zs.append(xz.y)
+	top_y = 0.0
+	var hs := design_heights(xs, zs)
+	for h in hs:
+		top_y = maxf(top_y, h)
+	rim_y = maxf(RIM_Y, top_y + RIM_OVER_M)
 
 
 ## The far plane a camera needs so that the ground that closes its view is never cut off: the furthest the ring's rim

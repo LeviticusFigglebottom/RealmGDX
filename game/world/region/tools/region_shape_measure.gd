@@ -19,11 +19,20 @@ extends SceneTree
 ##             pages' ground and the ring to where the ring ends: on how many bearings all the ground lies under the
 ##             eye's own level (the viewer then looks past the ring's end, down at nothing), how deep that band is,
 ##             and how far off the ground that makes the skyline lies at the most (the far plane a closed skyline needs).
+## anywhere=1  The sky check from any ground inside the unseen wall, walkable or not (a climber who jumps up every
+##             rock step: the worst case), instead of the wall walk's reachable ground.
+## climb=<s> The sky check from the ground a climber reaches: the wall walk with this slope limit (over 4 m) instead
+##             of 0.42. 1.0 is a player who jumps and mantles every 1 m terrace (jump 0.65 m, mantle 0.5 m); steeper
+##             ground is cut in 1.5 m steps, which nobody climbs.
+## eye=<m>     The eye's height over the ground for the sky check (default 2.6, a rider).
 
 const D := preload("res://world/region/region_design.gd")
 const SIDES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var rg: RegionPager
+var anywhere := false                 # anywhere=1: the sky check from any ground inside the unseen wall
+var climb := 0.42                     # climb=: the wall walk's slope limit for the sky check
+var eye_up := 2.6                     # eye=: the eye's height over the ground for the sky check
 var cut_far := 0.0                    # far=: the far plane the sky check cuts at (default the cameras' own, GraphicsQuality.view_far_m)
 var bel: VoxelTerrainField
 
@@ -88,6 +97,9 @@ func _run() -> void:
 	cut_far = String(args.get("far", "0")).to_float()
 	if cut_far <= 0.0:
 		cut_far = GraphicsQuality.view_far_m()
+	anywhere = String(args.get("anywhere", "0")) == "1"
+	eye_up = String(args.get("eye", "2.6")).to_float()
+	climb = String(args.get("climb", "0.42")).to_float()
 	if String(args.get("sky", "1")) != "0":
 		_sky(rg.design, String(args.get("views", "24")).to_int())
 	vw.queue_free()
@@ -199,7 +211,7 @@ func _terraces(f: RegionPageField, what: String) -> void:
 
 
 ## The reachable ground (the wall walk's definition) as [heights (w * w), flags (2 where reached), w, cell, lim].
-static func reachable(design: RegionDesign) -> Array:
+static func reachable(design: RegionDesign, max_slope := 0.42) -> Array:
 	var lim := design.half + D.WALL_M
 	var c := 2.0
 	var n := int(lim * 2.0 / c)
@@ -232,7 +244,7 @@ static func reachable(design: RegionDesign) -> Array:
 				continue
 			var gx := (h[k + 1] - h[k - 1]) / (2.0 * c)
 			var gz := (h[k + w] - h[k - w]) / (2.0 * c)
-			if gx * gx + gz * gz <= 0.42 * 0.42:
+			if gx * gx + gz * gz <= max_slope * max_slope:
 				open[k] = 1
 	var queue := PackedInt32Array([(n / 2 + 2) * w + n / 2 + 2])
 	open[queue[0]] = 2
@@ -253,7 +265,7 @@ static func _ring_y(design: RegionDesign, x: float, z: float) -> float:
 
 
 func _sky(design: RegionDesign, views: int) -> void:
-	var r := reachable(design)
+	var r := reachable(design, climb)
 	var h: PackedFloat32Array = r[0]
 	var open: PackedByteArray = r[1]
 	var w: int = r[2]
@@ -262,7 +274,9 @@ func _sky(design: RegionDesign, views: int) -> void:
 	# The highest reachable places, at least 120 m apart.
 	var order: Array = []
 	for k in open.size():
-		if open[k] == 2:
+		var i0 := k % w
+		var j0 := k / w
+		if open[k] == 2 or (anywhere and i0 >= 2 and j0 >= 2 and i0 < w - 2 and j0 < w - 2):
 			var i := k % w
 			var j := k / w
 			var x := -lim + (float(i - 2) + 0.5) * c
@@ -296,7 +310,7 @@ func _sky(design: RegionDesign, views: int) -> void:
 	var cut_at := Vector3.ZERO
 	var cut_bearing := 0.0
 	for p: Array in pts:
-		var eye := float(p[0]) + 2.6
+		var eye := float(p[0]) + eye_up
 		var ex := float(p[1])
 		var ez := float(p[2])
 		var n_open := 0
@@ -364,8 +378,9 @@ func _sky(design: RegionDesign, views: int) -> void:
 		if cut_n > 0:
 			cut_views += 1
 		cut_worst = maxi(cut_worst, cut_n)
-	print("shape_measure: sky: %d viewpoints, the highest reachable ground %.1f m at (%.0f, %.0f), the lowest of them %.1f m; from %d of them the view passes the ring's end under the eye's level on some bearing (%d bearings of 360 at the worst; the deepest band %.2f degrees, from (%.0f, %.0f) at eye %.1f m, bearing %.0f); the lowest skyline met stands %.2f degrees over the eye; the furthest skyline ground lies %.0f m from its viewer at (%.0f, %.0f)" % [
-		pts.size(), float(pts[0][0]) if not pts.is_empty() else 0.0, float(pts[0][1]) if not pts.is_empty() else 0.0, float(pts[0][2]) if not pts.is_empty() else 0.0,
+	print("shape_measure: sky (%s, eye %.1f m up): %d viewpoints, the highest reachable ground %.1f m at (%.0f, %.0f), the lowest of them %.1f m; from %d of them the view passes the ring's end under the eye's level on some bearing (%d bearings of 360 at the worst; the deepest band %.2f degrees, from (%.0f, %.0f) at eye %.1f m, bearing %.0f); the lowest skyline met stands %.2f degrees over the eye; the furthest skyline ground lies %.0f m from its viewer at (%.0f, %.0f)" % [
+		"any ground inside the wall" if anywhere else "reachable ground, slope %.2f" % climb, eye_up, pts.size(), float(pts[0][0]) if not pts.is_empty() else 0.0, float(pts[0][1]) if not pts.is_empty() else 0.0, float(pts[0][2]) if not pts.is_empty() else 0.0,
 		float(pts[pts.size() - 1][0]) if not pts.is_empty() else 0.0, open_views, worst_n, worst_band, worst_at.x, worst_at.z, worst_at.y, worst_bearing, lowest_sky, need_far, need_at.x, need_at.z])
+	print("shape_measure: sky: the highest ground inside the wall %.1f m (a 16 m lattice and the wall's line), the ring's rim at least %.1f m" % [design.top_y, design.rim_y])
 	print("shape_measure: sky, cut at the player's far plane (%.0f m): from %d of the %d viewpoints all the ground within it lies under the eye's level on some bearing (%d bearings of 360 at the worst); the deepest band of nothing under the horizon is %.2f degrees, from (%.0f, %.0f) at eye %.1f m, bearing %.0f. RegionDesign.view_far_m() is %.0f m" % [
 		cut_far, cut_views, pts.size(), cut_worst, cut_band, cut_at.x, cut_at.z, cut_at.y, cut_bearing, design.view_far_m()])
