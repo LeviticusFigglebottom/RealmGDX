@@ -408,7 +408,9 @@ func say_distance(m: float, cul: String) -> String:
 		txt += "½"
 	elif frac >= 0.24:
 		txt += "¼"
-	return "%s %s" % [txt, String(culture_style(cul).get("unit", ""))]
+	var st := culture_style(cul)
+	var word := String(st.get("unit_one", st.get("unit", ""))) if r <= 1.0 else String(st.get("unit", ""))    # "1 furlong", "½ league"
+	return "%s %s" % [txt, word]
 
 
 ## A count in a culture's numerals (arabic | roman | tally).

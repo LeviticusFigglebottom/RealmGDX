@@ -159,6 +159,7 @@
       "arm": "goak",
       "cap": "none",
       "unit": "miles",
+      "unit_one": "mile",
       "numerals": "tally"
     },
     "hedgefolk": {
@@ -170,6 +171,7 @@
       "arm": "plank",
       "cap": "point",
       "unit": "furlongs",
+      "unit_one": "furlong",
       "numerals": "arabic"
     },
     "forgefolk": {
@@ -181,6 +183,7 @@
       "arm": "dstone",
       "cap": "point",
       "unit": "fathom-miles",
+      "unit_one": "fathom-mile",
       "numerals": "arabic"
     },
     "fenfolk": {
@@ -192,6 +195,7 @@
       "arm": "reedthatch",
       "cap": "none",
       "unit": "poles",
+      "unit_one": "pole",
       "numerals": "tally"
     },
     "steppe_riders": {
@@ -203,6 +207,7 @@
       "arm": "leather",
       "cap": "horn",
       "unit": "gallops",
+      "unit_one": "gallop",
       "numerals": "arabic"
     },
     "wellfolk": {
@@ -214,6 +219,7 @@
       "arm": "bluewash",
       "cap": "ball",
       "unit": "leagues",
+      "unit_one": "league",
       "numerals": "arabic"
     },
     "canopy_kin": {
@@ -225,6 +231,7 @@
       "arm": "bark",
       "cap": "point",
       "unit": "walks",
+      "unit_one": "walk",
       "numerals": "tally"
     },
     "goblin_warren": {
@@ -236,6 +243,7 @@
       "arm": "dplank",
       "cap": "horn",
       "unit": "stomps",
+      "unit_one": "stomp",
       "numerals": "tally"
     }
   },
