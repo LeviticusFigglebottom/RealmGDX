@@ -776,7 +776,8 @@ func _inn_tiles_behind_card() -> void:
 		return
 	var budget := inn_build_budget_us
 	inn_build_budget_us = inn_tiles_card_budget_us
-	while _inn_build != null and is_instance_valid(_inn_build) and not bool(_inn_build.call(&"staged_past", "inn.meshes")) \
+	# Round nine: up until the inn's GPU work is done (meshes_drawn); its collision bodies follow behind play.
+	while _inn_build != null and is_instance_valid(_inn_build) and not bool(_inn_build.call(&"meshes_drawn")) \
 			and Time.get_ticks_msec() - t0 < inn_tiles_card_max_ms:
 		var why := "scene" if active_scene_id != SCENE_VALLEY else ("no_world" if active_world == null else \
 			("parked" if WorldParkingT.is_parked(active_world) else ("transitioning" if _transitioning else "")))
@@ -794,7 +795,8 @@ func _inn_tiles_behind_card() -> void:
 	for _f in 2:                            # the queued uploads reach the GPU under the card
 		await get_tree().process_frame
 	card["ms"] = Time.get_ticks_msec() - t0
-	card["past_tiles"] = _inn_build == null or bool(_inn_build.call(&"staged_past", "inn.meshes"))
+	card["past_tiles"] = _inn_build == null or bool(_inn_build.call(&"meshes_drawn"))
+	card["past_bodies"] = _inn_build == null or bool(_inn_build.call(&"staged_past", "inn.meshes"))
 	last_staged_inn["card"] = card
 	print("INN_TILES_CARD %s" % str(card))
 
@@ -818,7 +820,7 @@ func _start_staged_inn() -> void:
 	var t0 := Time.get_ticks_usec()
 	var v := active_world
 	var opts := {"slot": slot, "via": "door", "interior": FlagonDoorT.INTERIOR_ID,
-		"interior_minute": FlagonDoorT.valley_minute_of_day(v)}
+		"interior_minute": FlagonDoorT.valley_minute_of_day(v), "interior_day_tick": FlagonDoorT.valley_day_tick(v)}
 	var s: Variant = v.get("session")
 	if s != null and (s as Object).has_method(&"settlement_name"):
 		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
@@ -983,7 +985,7 @@ func prewarm_inn() -> int:
 	var t0 := Time.get_ticks_usec()
 	var v := active_world
 	var opts := {"slot": slot, "via": "door", "interior": FlagonDoorT.INTERIOR_ID,
-		"interior_minute": FlagonDoorT.valley_minute_of_day(v)}
+		"interior_minute": FlagonDoorT.valley_minute_of_day(v), "interior_day_tick": FlagonDoorT.valley_day_tick(v)}
 	var s: Variant = v.get("session")
 	if s != null and (s as Object).has_method(&"settlement_name"):
 		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
@@ -1321,7 +1323,7 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		"force": force,
 	}
 	for pass_key: String in ["seed", "jump_in_year", "preset", "enable_autosave", "build_visual_meshes", "use_disk_cache", "auto_local_player",
-			"via", "interior", "interior_minute", "interior_elapsed_min", "arrive_at", "local_place", "journey_purse"]:
+			"via", "interior", "interior_minute", "interior_day_tick", "interior_elapsed_min", "arrive_at", "local_place", "journey_purse"]:
 		if opts.has(pass_key):
 			next_cfg[pass_key] = opts[pass_key]
 		elif pass_key == "enable_autosave" and active_session_config.has("enable_autosave"):

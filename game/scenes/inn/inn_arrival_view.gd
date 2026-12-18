@@ -5,7 +5,7 @@ extends Node
 ## goes to where this player keeps it, in about a second and a half. One per player controller, presentation only.
 
 const BOOM_M := 1.75
-const WIDER_DEG := 15.0
+const WIDER_DEG := 22.0      # round eight: wide enough for Marta at the bar and the hearth both
 const SETTLE_S := 1.5
 const BOOT_S := 1.0
 const WALKED_MPS := 0.4
