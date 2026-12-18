@@ -60,7 +60,7 @@ func _open_floor(from: Vector3, clear: float, first := 0) -> Vector3:
 	for ring in range(first, 7):
 		for k in 16:
 			var c := from + Vector3(sin(TAU * k / 16.0), 0.0, cos(TAU * k / 16.0)) * (1.5 * ring)
-			var down := _ray(c + Vector3(0, 0.5, 0), c + Vector3(0, -4.0, 0))
+			var down := _ray(c + Vector3(0, 0.6, 0), c + Vector3(0, -1.0, 0))     # the hall's own floor, not the undercroft
 			if down.is_empty():
 				continue
 			var f: Vector3 = down["position"]
@@ -133,12 +133,24 @@ func _run() -> void:
 	_d.set_physics_process(false)
 	for n: Node in root.find_children("*", "CanvasLayer", true, false):
 		(n as CanvasLayer).visible = false
+	# the hero's own body stands by the altar: out of the picture
+	var walker: Variant = _d.get(&"_walker")
+	if walker is Node3D:
+		(walker as Node3D).visible = false
+	for k: StringName in [&"vault_hero"]:
+		var h: Variant = _d.get(k)
+		if h is Node3D:
+			(h as Node3D).visible = false
+			(h as Node3D).process_mode = Node.PROCESS_MODE_DISABLED
 	_cam = Camera3D.new()
 	_cam.near = 0.03
 	_d.add_child(_cam)
 	# The vault hall's stone floor by the altar, where the bones lie in play (VaultFight's heaps are 3 to 7 m from it),
 	# not the timber landing the hero starts on.
-	var altar: Vector3 = _d.call(&"get_reliquary_altar_position") if _d.has_method(&"get_reliquary_altar_position") else (_d.get(&"_cam") as Camera3D).global_position
+	var altar: Vector3 = _d.call(&"get_reliquary_altar_position") if _d.has_method(&"get_reliquary_altar_position") else Vector3.ZERO
+	if altar == Vector3.ZERO:                       # no reliquary mounted: the altar's cell (dungeon.gd _build_reliquary_bridge)
+		altar = _d.call(&"vpos", Vector3(283.5, DungeonBuilder.FY, 196.5))
+	print("altar at %s" % altar)
 	_at = _open_floor(altar, 4.0, 2)
 	var far := _long_view()
 	_torch = OmniLight3D.new()

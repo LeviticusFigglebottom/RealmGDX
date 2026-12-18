@@ -132,7 +132,7 @@ round the people's grip (`life.points` `weapon_r`, `weapon_l`: the middle of the
   its crowd is first made (1 to 2 s on this PC), so make the crowds while the dungeon loads, not when the first one rises.
 - **Pictures:** `game/tools/creatures/skeleton_concept.gd` (sheet beside a villager; `clip=`, `phase=`), and
   `game/tools/creatures/skeleton_frames.gd` (in `scenes/dungeon/dungeon.tscn` under a torch and under cool light;
-  `only=variants,heap,rise,idle,walk,blow_1h,blow_2h,hit,fall,reassemble`). Frames: `skeleton_concept`, `skeleton_dungeon`,
+  `only=variants,heap,rise,idle,walk,blow_1h,blow_2h,hit,fall,reassemble,blow_1h_close,blow_2h_close`; on the vault hall's stone floor near the altar, the lens at a player's eye height 3.5 m off, the close rows 1.8 m off). Frames: `skeleton_concept`, `skeleton_dungeon`,
   `skeleton_poses`.
 
 ## Who uses what
@@ -163,7 +163,11 @@ round the people's grip (`life.points` `weapon_r`, `weapon_l`: the middle of the
   a caption only within 28 m.
 - **Level:** `tools/audio_synth/voice_levels.py` sets every `db` from the measured loudness; `--check` fails if one has drifted.
 - **Bramble** nickers when her rider comes back to her and neighs when a fight starts within 25 m (`game/mounts/horse_voice.gd`).
-- **Dungeon rats and bats** keep the cues they had. The wolves' and spiders' hurt and wind-up sounds are asked of combat-feel.
+- **Dungeon rats and bats** keep the cues they had.
+- **In a fight** (`_fight_voice`): a wolf growls as its wind-up begins, yelps when its hp drops (not twice within 0.45 s) and
+  whimpers as it dies; a giant spider hisses and shrieks. Rows `windup`, `hurt`, `kill` in `animal_voices.json`; any kind with
+  those rows speaks. Wolves come from the valley's encounters; a dungeon's beasts from `voices.fighters` (rows as a
+  bestiary's `get_lock_on_candidates` gives them; AiDirector hands it the valley's barrow) or `watch_fighters(rows)`.
 
 ## Standing on stepped ground
 
@@ -219,11 +223,6 @@ Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the dra
   gallop his knee is so far forward that the stirrup leather stands off his leg. Their new seat (c8050682) is not in integration
   yet; the leather at the gallop is to be looked at again when it is.
 - **Farm animals have no pain calls in play**, because nothing can hurt them. The takes exist.
-- **Hurt and wind-up voices for wolves and spiders** exist (`wolf_yelp_1`, `wolf_whimper_1`, `wolf_growl_1/2`, `spider_shriek_1`,
-  `spider_hiss_1`) in `game/audio/creature_sounds.json`, not in `sounds.json`: three gates of other lanes count exactly 146 entries
-  there. Combat-feel's catalogue check has to read both files; the note is in the requests folder.
-- **The skeleton's heap** has its legs out long beside the pile: thigh and shin are one chain in this rig and cannot lie apart.
+- **The skeleton's heap** keeps thigh and shin joined (one chain); the knees are folded flat so the legs lie in the pile.
 - **The rider's stirrup leather at the gallop** waits for combat-anim's seat (c8050682), still not in integration abe8c832.
-- **Wolf and spider hurt and wind-up voices** wait on a ruling: read `creature_sounds.json` beside `sounds.json`, or move them in
-  and raise the three counts of 146 (note in `requests/prod-combat-feel.md`, 2026-12-18).
 - **skeleton_risen in play** is combat-feel's mapping in DungeonBestiary (asked 2026-12-18); scenes retakes the vault frames after.
