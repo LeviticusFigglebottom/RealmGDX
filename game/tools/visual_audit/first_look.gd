@@ -101,6 +101,7 @@ func _run() -> void:
 	var stages := CreatorRules.stage_ids()
 	for i in stages.size():
 		cc.choose_option(stages[i], String((PATHS["blade"] as Array)[i]), false)
+		await _hold(4.0, "")                               # tour: a player reads each stage's choices
 	cc.choose_discipline(String(_a.disc))
 	cc.set_character_name("Maud Fenwick")
 	cc.set_page("summary")
@@ -152,6 +153,10 @@ func _run() -> void:
 		await _talk(v)
 	if _wants("leave"):
 		await _leave()
+	if _wants("town"):
+		var vt2 := _launcher.get("active_world") as LivingValley
+		if vt2 != null:
+			await _town(vt2)
 	_tour_on = false
 	if _wants("tuft"):
 		var vt := _launcher.get("active_world") as LivingValley      # after `leave`, the valley the door let out into
@@ -175,7 +180,27 @@ func _hold(sec: float, shot: String) -> void:
 		return
 	if shot != "":
 		await _save(shot)
-	await _seconds(sec)
+	# `pace`: as long as a player takes to read what is on the screen (about 230 words a minute), never less than `sec`.
+	var read_s := _words_on_screen() / 3.8 if _wants("pace") else 0.0
+	var hold := clampf(maxf(sec, read_s), sec, 50.0)
+	print("first_look: hold %.0f s (%.0f s to read) %s" % [hold, read_s, shot])
+	await _seconds(hold)
+
+
+## The words a player can see: every visible Label and RichTextLabel on screen (the HUD's small numbers count little).
+func _words_on_screen() -> float:
+	var n := 0
+	for c: Node in root.find_children("*", "", true, false):
+		var t := ""
+		if c is Label and (c as Label).is_visible_in_tree():
+			t = (c as Label).text
+		elif c is RichTextLabel and (c as RichTextLabel).is_visible_in_tree():
+			t = (c as RichTextLabel).get_parsed_text()
+		elif c is Button and (c as Button).is_visible_in_tree():
+			t = (c as Button).text
+		if t != "" and (c as CanvasItem).modulate.a > 0.2:
+			n += t.split(" ", false).size()
+	return float(n)
 
 
 func _ticker() -> void:
@@ -232,6 +257,7 @@ func _choice(v: LivingValley) -> void:
 	await _key(&"dialogue_choice_1")
 	await _seconds(1.0)
 	await _save("12_after_choice", "step=%s" % String(o.call(&"current_step_id")))
+	await _hold(6.0, "")
 
 
 ## `only=choice,pause`: the pause menu and what it opens (the annals, the codex, the almanac, photo mode).
@@ -467,6 +493,17 @@ func _talk(v: LivingValley) -> void:
 	if sc == null:
 		return
 	await _save("71_inn_first")
+	await _hold(6.0, "")
+	if _wants("tour"):                                   # a player looks about: the hearth, then back to the bar
+		var pcl: PlayerController = sc.get("pc")
+		var y0 := pcl.cam_yaw
+		for k: int in 40:
+			pcl.cam_yaw = lerp_angle(y0, y0 - 0.9, (k + 1) / 40.0)
+			await process_frame
+		await _hold(3.0, "71b_look_hearth")
+		for k: int in 40:
+			pcl.cam_yaw = lerp_angle(y0 - 0.9, y0, (k + 1) / 40.0)
+			await process_frame
 	if _wants("inncam"):
 		var pc0: PlayerController = sc.get("pc")
 		for va: Array in [[384.0, -0.17, 190.0, 0.0], [390.0, -0.08, 188.0, 0.0]]:
@@ -503,6 +540,104 @@ func _talk(v: LivingValley) -> void:
 		await _seconds(1.5)
 		await _save("74_answer_%d" % ch)
 		await _hold(12.0, "")
+
+
+## `only=...,leave,town`: after the Flagon, the evening a player spends: the notice board (read, one notice taken), a
+## stall (a measure of grain bought), then the road out of town to the first milestone, on foot.
+func _town(v: LivingValley) -> void:
+	var dp: Object = v.call(&"_deeds_presenter")
+	# The notice board.
+	var board := ValleyDeeds.NOTICE_BOARD_POS
+	var here := v.player_actor.global_position
+	var near_b := board + (Vector3(here.x, 0, here.z) - board).normalized() * 1.6
+	await _walk_to(v, [near_b], "80_to_board", 6.0, 40.0)
+	_face(v, board, -0.15)
+	await _seconds(0.6)
+	var it: Dictionary = v.call(&"interact_target")
+	await _save("81_board_prompt", "target=%s" % String(it.get("kind", "")))
+	await _key(&"interact")
+	await _seconds(1.0)
+	if not (dp.get("_card") != null and bool((dp.get("_card") as Object).call(&"is_open"))):
+		print("first_look: the key did not open the board (target %s); opened as the card does" % String(it.get("kind", "")))
+		dp.call(&"open_board")
+		await _seconds(0.8)
+	await _hold(10.0, "82_board")
+	var rows: Array = (dp.call(&"_board") as Object).call(&"notices", v.local_slot)
+	if not rows.is_empty():
+		dp.call(&"_on_choice", "accept:" + String((rows[0] as Dictionary).quest_id))
+		await _seconds(1.0)
+		await _hold(6.0, "83_board_taken")
+	dp.call(&"close_card")
+	await _seconds(0.8)
+	# A stall: the nearest one keeping a stall in the market.
+	var store: Object = (v.session.get(&"deeds") as Object).call(&"ensure")
+	var best: Dictionary = {}
+	var bd := INF
+	for o: Dictionary in dp.call(&"observers"):
+		var ex: Dictionary = store.extra.get(int(o.id), {})
+		if String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]:
+			var d := (o.pos as Vector3).distance_to(v.player_actor.global_position)
+			if d < bd:
+				bd = d
+				best = o
+	if not best.is_empty():
+		var kp: Vector3 = best.pos
+		await _walk_to(v, [kp + (v.player_actor.global_position - kp).normalized() * 1.8], "84_to_stall", 6.0, 40.0)
+		_face(v, kp, -0.12)
+		await _seconds(0.6)
+		var it2: Dictionary = v.call(&"interact_target")
+		await _save("85_stall_prompt", "target=%s keeper=%s" % [String(it2.get("kind", "")), store.display_name(int(best.id))])
+		if String(it2.get("kind", "")) == "deeds_stall":
+			await _key(&"interact")
+		else:
+			print("first_look: at the stall the prompt is %s, not the stall; opened as the card does" % String(it2.get("kind", "")))
+			dp.call(&"open_stall", int(best.id))
+		await _seconds(1.0)
+		await _hold(8.0, "86_stall")
+		dp.call(&"_on_choice", "buy_grain")
+		await _seconds(1.2)
+		await _hold(5.0, "87_bought")
+		dp.call(&"close_card")
+		await _seconds(0.6)
+	# The road out, to the first milestone.
+	var plan: Object = v.world.landscape.get("site_plan")
+	var ms: Vector2 = Vector2.INF
+	var here2 := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+	if plan != null:
+		for st: Dictionary in plan.get("sites"):
+			if String(st.get("type", "")) == "milestone" and (st["pos"] as Vector2).distance_to(here2) < ms.distance_to(here2):
+				ms = st["pos"]
+	if ms == Vector2.INF:
+		print("first_look: no milestone in the site plan")
+		return
+	var pts: Array = []
+	var best_road: PackedVector2Array
+	var best_d := INF
+	for rd: Variant in (v.world.get_road_splines() as Dictionary).values():
+		if rd is PackedVector2Array:
+			for p: Vector2 in rd:
+				if p.distance_to(ms) < best_d:
+					best_d = p.distance_to(ms)
+					best_road = rd
+	if best_road.size() > 1:
+		var i_here := 0
+		var i_ms := 0
+		for i in best_road.size():
+			if best_road[i].distance_to(here2) < best_road[i_here].distance_to(here2):
+				i_here = i
+			if best_road[i].distance_to(ms) < best_road[i_ms].distance_to(ms):
+				i_ms = i
+		var step := 1 if i_ms >= i_here else -1
+		var last := Vector2.INF
+		for i in range(i_here, i_ms + step, step):
+			if last == Vector2.INF or best_road[i].distance_to(last) > 6.0:
+				pts.append(Vector3(best_road[i].x, 0.0, best_road[i].y))
+				last = best_road[i]
+	pts.append(Vector3(ms.x, 0.0, ms.y) + Vector3(1.5, 0.0, 1.5))
+	print("first_look: the road out, %d points to the milestone at %s (%.0f m from the road)" % [pts.size(), ms, best_d])
+	await _walk_to(v, pts, "88_road_out", 25.0, 240.0)
+	_face(v, Vector3(ms.x, 0.0, ms.y), -0.1)
+	await _hold(10.0, "89_milestone")
 
 
 ## `only=...,talk,leave`: from the talk with Marta to the door, on foot, turned to the way out, the interact key; then the
