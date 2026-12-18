@@ -550,9 +550,19 @@ static func _format_caption_text(
 ) -> String:
 	if speaker != "" and show_speaker_names:
 		return "%s: %s" % [speaker, raw_text]
-	if (not is_dialogue) and bus != SoundBank.BUS_VOICE and not raw_text.begins_with("["):
+	if (not is_dialogue) and bus != SoundBank.BUS_VOICE and not raw_text.begins_with("[") and not is_narration(raw_text):
 		return "[%s]" % raw_text
 	return raw_text
+
+
+## A told event ("A bolt springs from the wall and catches Edda.") is a whole sentence, capital to full stop, and reads
+## as words; a sound caption ("Rain on the roof") is a tag and is bracketed.
+static func is_narration(text: String) -> bool:
+	var t := text.strip_edges()
+	if t.length() < 8:
+		return false
+	var first := t.substr(0, 1)
+	return first == first.to_upper() and first != first.to_lower() and (t.ends_with(".") or t.ends_with("!")) and t.contains(" ")
 
 
 ## Which part of a long line is on show at the record's age.
