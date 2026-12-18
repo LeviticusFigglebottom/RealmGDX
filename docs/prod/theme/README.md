@@ -235,11 +235,32 @@ Read at `origin/claude/cloud-c-packs` @ `3566a736` (`game/core/data_packs.gd`, `
 
 ## Gates
 
-GATES_PLACEHOLDER
+Seventh session, final head `5d669407` (integration `c8ac3ee2` merged), Linux, Godot through `godot_slot.sh`:
+
+| Gate | Result |
+|---|---|
+| `theme_lint.py check` | 0 errors, 12,810 in 187 files (baseline 12,810) |
+| `tools/theme_lint/tests` | 21/21 |
+| `tools/ci/data_tools_ci.sh` | 57/57 |
+| `tools/ci/overhaul_checks_ci.sh` | OK (report-only) |
+| `test_theme_data` | 56/56 (10 new: settlement types, unworded events, month names, site names, card words, under fantasy and the fixture) |
+| `test_theme_fantasy_digest` | PASS, 4/4 sections identical to the `11bc98df` hashes (quests, M5 beats, rumour contracts, tag labels) |
+| `test_settlement_planner`, `_services` | PASS (also `_reasons` 53/53 and `_start` on `0dab96a7`) |
+| `test_quests_integrated` | PASS, digest `461a11e6...` (same on `79d3e4c5`, `3f7bc90f` and `5d669407`) |
+| `shipped_cache_check.sh` | STALE by **names only**: a scratch bake gives the same 14 files byte for byte as `game/shipped_cache` (sha256 multiset equal, 30,772,094 bytes, CONTENT_VERSION 1); the keys hash `data/themes/`, which this lane's theme documents change. Rebake (`--write`) at the merge, as the lead does on the PC. No world-generation output changed, so CONTENT_VERSION stays. |
+
+Earlier heads this session: `79d3e4c5` (integration `07954815`): data_tools 57/57, overhaul OK, the same suites PASS;
+`test_settlement_reasons` there had 152 SCRIPT ERRORs (`region_sites.gd:464` -> `voxel_craft_job.gd:64`), the same 152 on
+a clean `07954815` checkout, so not this lane's; gone from `502242af` on.
 
 ## Shared files edited
 
-- This session: `tools/ci/run_godot_headless_ci.ps1` (+3 lines: `test_theme_fantasy_digest` in the core list);
+- Seventh session: `game/core/chronicle_format.gd` (month names, unworded events), `game/core/rng.gd` (one pragma),
+  `game/quests/quest_director.gd`, `game/quests/m5_beat_engine.gd` (site names), `game/world/settlement/settlement_planner.gd`
+  (rule-added types) and `settlement_services.gd` (card words; cloud F's files, function-scoped), `game/world/hamlet/hamlet_theme.gd`;
+  theme data `data/themes/fantasy/{settlements/services.json, chronicle/calendar.json}` (new), `chronicle/tags.json`,
+  `structures/hamlet_roles.json`, `quests/director_prose.json`, `quests/resolution_branches.json` (keys added). No PC-owned file.
+- Fifth session: `tools/ci/run_godot_headless_ci.ps1` (+3 lines: `test_theme_fantasy_digest` in the core list);
   `docs/FORK_DRIFT.md` regenerated at the merge. No PC-owned file.
 - Earlier sessions: `tools/ci/data_tools_ci.sh` (2 gates), `tools/ci/run_godot_headless_ci.ps1` (`test_theme_data`),
   `docs/SAVES.md` (one `none:data-loader` row), `game/core/game_session.gd` (theme_id setter),
@@ -264,7 +285,8 @@ Valley site plan and landmarks (10), inn/launcher realm travel (11), the two the
 `menu_format.gd:27` tag labels (37: call `ChronicleFormat.tag_labels()`), merged PC look (38), material-by-role alias
 for palettes without `iron` (9) and palettes as data (8); from `0df08346`: the sculpted figure's kits, metal slots and
 ramps (46: `game/rig/figure/`, `hero_look.gd`) and weapon words and ids (47: `inn_discipline.gd` `WEAPON_WORDS`, the
-creator's origin rows, edge tables by weapon id). The theme lint now fails (T02) when a gated file loses a
+creator's origin rows, edge tables by weapon id); from this session: month-name copies in `calendar_hud.gd:35` and
+`menu_format.gd:11` (54: call `ChronicleFormat.month_names()`), first-look's codex words and hero plates (52). The theme lint now fails (T02) when a gated file loses a
 finding until `python3 -I -B tools/theme_lint/theme_lint.py shrink` is run and `tools/theme_lint/baseline.json`
 committed; T01 names the new line when one is added.
 
@@ -275,4 +297,5 @@ text; no palette, scene or UI change).
 
 ## Ready to merge
 
-READY_PLACEHOLDER
+READY at `5d669407` (contains integration `c8ac3ee2`). Merge note: `docs/FORK_DRIFT.md` conflicts on every merge
+(regenerate it); the shipped caches need a rebake for new keys (contents unchanged).
