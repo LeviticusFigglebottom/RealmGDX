@@ -627,6 +627,11 @@ func _stair_layout(cd: Dictionary, G: int, U: int, n: int) -> Dictionary:
 					continue
 				if not main.has_point(p) or not _in(p) or fl.g.floor[_i(p)] == 0:
 					continue
+				# Region houses (door_clear set, settle round four): the stair's boarded side may not stand in the
+				# front door's keep-clear either; it stood 1 m in from Fenothas's inn door and stopped the walk.
+				if plan.interior.has("door_clear") and fl.g.occ[_i(p)] == 2:
+					_why["screen_door"] = _why.get("screen_door", 0) + 1
+					return {}
 				seen_s[p] = true
 				screen.append(p)
 	var top := arrive.get_center()

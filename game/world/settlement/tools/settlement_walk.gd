@@ -207,6 +207,18 @@ func _run() -> void:
 		var got := _p2().distance_to(deep) < 0.6
 		_step("walk in by the inn's door", got, "door from the %s, walk_in %s; ended %.1f m from a point 0.8 m past the inside step; player at (%.1f, %.1f, %.1f), door sill y %.1f" % [
 			String(dr["source"]), str(dr.get("walk_in")), _p2().distance_to(deep), _rider.global_position.x, _rider.global_position.y, _rider.global_position.z, (dr["door"] as Vector3).y])
+		if not got:
+			# What stops the walker: rays from the player toward the point at knee, hip and chest height.
+			var sp3 := _rider.get_world_3d().direct_space_state
+			var from_xz := _p2()
+			for hh: float in [0.35, 0.7, 1.2]:
+				var y0 := _rider.global_position.y + hh
+				var q := PhysicsRayQueryParameters3D.create(Vector3(from_xz.x, y0, from_xz.y), Vector3(deep.x, y0, deep.y))
+				q.exclude = [_rider.get_rid()] if _rider is CollisionObject3D else []
+				var hit := sp3.intersect_ray(q)
+				print("WALK: inn way at %.2f m up: %s" % [hh, "clear" if hit.is_empty() else "%s at %.2f m (%s)" % [str(hit["position"]),
+					from_xz.distance_to(Vector2(hit["position"].x, hit["position"].z)), str((hit["collider"] as Object).get_meta(&"part", (hit["collider"] as Node).name if hit["collider"] is Node else "?"))]])
+			print("WALK: inn door %s, inside step %s, goal %s" % [str(dr["door"]), str(inp), str(deep)])
 		await _save("w09_inn_door")
 		await _go(PackedVector2Array([_p2(), inp, outp]), false, "", 0.8, 8.0)
 		break
