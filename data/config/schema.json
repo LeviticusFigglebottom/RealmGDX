@@ -5045,6 +5045,118 @@
         0,
         4294967295
       ]
+    },
+    {
+      "key": "player.watch_shift_pay",
+      "type": "int",
+      "default": 18,
+      "tier": "advanced",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Copper the road watch pays a ranked member (Initiate and up) for one guard shift; doubled while the realm is at war (P5 rank verbs, data/progression/rank_privileges.json).",
+      "range": [
+        0,
+        500
+      ],
+      "live": true
+    },
+    {
+      "key": "player.requisition_days",
+      "type": "int",
+      "default": 7,
+      "tier": "advanced",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Days between two requisitions of gear from the realm's stores at the drill ring (Sworn rank verb).",
+      "range": [
+        1,
+        60
+      ],
+      "live": true
+    },
+    {
+      "key": "player.levy_days",
+      "type": "int",
+      "default": 7,
+      "tier": "advanced",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Days the realm's levy garrisons the player's estate when a Warden calls on it.",
+      "range": [
+        1,
+        60
+      ],
+      "live": true
+    },
+    {
+      "key": "player.war_band_scale",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Multiplier on the war band a rank may lead (max_band_size: 0/2/4/8/12/20 fighters from Outsider to Councillor).",
+      "range": [
+        0.25,
+        3.0
+      ],
+      "live": true
+    },
+    {
+      "key": "player.manor_raid_rate",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Multiplier on the daily raid risk of the player's estate (from hostile hosts near the town, its unrest and a siege).",
+      "range": [
+        0.0,
+        4.0
+      ],
+      "live": true
+    },
+    {
+      "key": "player.manor_produce_scale",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Multiplier on the produce the estate's tenants deliver each week (sold at the valley market's price).",
+      "range": [
+        0.0,
+        3.0
+      ],
+      "live": true
+    },
+    {
+      "key": "player.manor_war_tax",
+      "type": "int",
+      "default": 150,
+      "tier": "advanced",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Basis points added to an estate's tax rate for each war its realm fights (when Chronicle does not expose the realm's own tax rate).",
+      "range": [
+        0,
+        2000
+      ],
+      "live": true
     }
   ],
   "rng_streams": [

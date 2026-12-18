@@ -1008,6 +1008,8 @@ func _calm_combat_pair(sid: int, dummy_sid: int) -> void:
 
 
 func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
+	if ValleyRankVerbs.is_rank_choice(act_id):   # P5: the yard's rank verbs (requisition gear)
+		return _exec_rank_verb(sid, slot_rec, "sparring_ring", act_id)
 	var dummy_sid := _sparring_dummy_slot(sid)
 	match act_id:
 		"perfect_parry":
@@ -1095,6 +1097,21 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			}
 		_:
 			return {"ok": false, "error": "unknown_sparring_action:" + act_id}
+
+
+## P5: a rank verb chosen on the card (ValleyRankVerbs, data/progression/rank_privileges.json). A refusal shows its
+## reason (the rank it needs) on the card.
+func _exec_rank_verb(sid: int, slot_rec: Dictionary, st_id: String, act_id: String) -> Dictionary:
+	var rv := ValleyRankVerbs.of(_session) if _session != null else null
+	if rv == null:
+		return {"ok": false, "error": "no_session"}
+	var res := rv.perform(act_id, sid)
+	if not bool(res.get("ok", false)):
+		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = "REFUSED"
+		(slot_rec["last_summary_by_station"] as Dictionary)[st_id] = String(res.get("reason_text", res.get("error", "")))
+		if _modal_open and _active_station_id == st_id and _active_slot_id == sid:
+			_refresh_modal()
+	return res
 
 
 func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
@@ -1757,6 +1774,8 @@ func _refresh_modal() -> void:
 	for ad_v: Variant in (spec.get("actions", []) as Array):
 		var ad: Dictionary = ad_v as Dictionary
 		choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+	if _session != null:   # P5: rank verbs used here
+		choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id))
 
 	var notice: Dictionary = {}
 	var last_badge := String((slot_rec["last_badge_by_station"] as Dictionary).get(_active_station_id, ""))

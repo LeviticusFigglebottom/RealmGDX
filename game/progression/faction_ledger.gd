@@ -115,6 +115,10 @@ const DEED_ALIASES: Dictionary = {
 	"heal_wounded": "deed.Heal",
 }
 
+## How many living Chronicle persons bind_chronicle reads to seat each realm's council (0 = all).
+const COUNCIL_NOTABLE_SCAN := 512
+const COUNCIL_ROLE_ORDER: Array[String] = ["ruler", "heir", "noble", "official", "priest", "guard", "merchant", "scholar"]
+
 const RIVALRY_SPILLOVER_RATIO := 0.45
 const ALLY_SPILLOVER_RATIO := 0.25
 
@@ -125,6 +129,8 @@ var factions: Dictionary = {}           # faction_id -> Dictionary (shared world
 var settlements: Dictionary = {}        # settlement_id (int64) -> {id, name, controlling_faction}
 var _slots: Dictionary = {}             # player_slot (0..254) -> per-slot isolated reputation, ranks, verbs, history
 var _next_motion_seq: int = 1
+## P5: (player_slot, faction_id) -> Array of the standing page's rank-verb lines (set by ValleyRankVerbs).
+var page_lines_provider: Callable = Callable()
 
 
 func _init(seed_val: int = 1) -> void:
@@ -287,13 +293,34 @@ func _init_default_world() -> void:
 
 
 ## Bind live Chronicle realms, settlements, and seated notable councillors (exact 64-bit EntityIds).
+## Councillors are the realm's own sworn notables (liege == realm id), rulers/heirs/nobles/officials first.
+## Safe to call again (ValleyRankVerbs refreshes it each Chronicle day): motions and enacted policies are kept.
 func bind_chronicle(chronicle: Object) -> Dictionary:
 	if chronicle == null or not chronicle.has_method(&"get_realms") or not chronicle.has_method(&"get_settlements"):
 		return {"ok": false, "error": "invalid Chronicle object", "faction_keys": [], "settlement_ids": []}
 
 	var realms: Array = chronicle.call(&"get_realms")
 	var setls: Array = chronicle.call(&"get_settlements")
-	var notables: Array = chronicle.call(&"get_notables", 64) if chronicle.has_method(&"get_notables") else []
+	var notables: Array = chronicle.call(&"get_notables", COUNCIL_NOTABLE_SCAN) if chronicle.has_method(&"get_notables") else []
+	# P5: each realm's council is its own sworn notables (liege == realm id), the realm's officers first.
+	var sworn_by_realm: Dictionary = {}
+	for n_v: Variant in notables:
+		if not (n_v is Dictionary):
+			continue
+		var lg := int((n_v as Dictionary).get("liege", 0))
+		if lg == 0 or int((n_v as Dictionary).get("id", 0)) <= 0 or String((n_v as Dictionary).get("role", "")) == "child":
+			continue
+		if not sworn_by_realm.has(lg):
+			sworn_by_realm[lg] = []
+		(sworn_by_realm[lg] as Array).append(n_v)
+	for lg_k: Variant in sworn_by_realm.keys():
+		(sworn_by_realm[lg_k] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var pa := _council_role_priority(String(a.get("role", "")))
+			var pb := _council_role_priority(String(b.get("role", "")))
+			if pa != pb:
+				return pa < pb
+			return int(a.get("id", 0)) < int(b.get("id", 0))
+		)
 
 	var realm_key_by_id: Dictionary = {}
 	var faction_keys: Array[String] = []
@@ -314,7 +341,7 @@ func bind_chronicle(chronicle: Object) -> Dictionary:
 		realm_ids.append(rid)
 
 		var councillors: Array = []
-		for n_v: Variant in notables:
+		for n_v: Variant in (sworn_by_realm.get(rid, []) as Array):
 			if councillors.size() >= 5:
 				break
 			if not (n_v is Dictionary):
@@ -339,6 +366,8 @@ func bind_chronicle(chronicle: Object) -> Dictionary:
 				"traits": n_traits,
 			})
 
+		var prev_motions: Variant = (factions[fid] as Dictionary).get("motions") if factions.has(fid) else null
+		var prev_enacted: Variant = (factions[fid] as Dictionary).get("enacted_policies") if factions.has(fid) else null
 		register_faction({
 			"id": fid,
 			"name": String(r.get("name", fid)),
@@ -353,6 +382,13 @@ func bind_chronicle(chronicle: Object) -> Dictionary:
 			"chronicle_capital_id": int(r.get("capital", 0)),
 			"chronicle_leader_id": int(r.get("leader", 0)),
 		})
+		# A re-bind (the daily refresh) keeps the council's open motions and enacted policies.
+		if prev_motions is Dictionary:
+			(factions[fid] as Dictionary)["motions"] = prev_motions
+		if prev_enacted is Array:
+			(factions[fid] as Dictionary)["enacted_policies"] = prev_enacted
+		(factions[fid] as Dictionary)["chronicle_wars"] = int(r.get("wars", 0))
+		(factions[fid] as Dictionary)["chronicle_alive"] = true
 		faction_keys.append(fid)
 
 	var setl_ids: Array[int] = []
@@ -382,6 +418,11 @@ func bind_chronicle(chronicle: Object) -> Dictionary:
 		"faction_keys": faction_keys,
 		"settlement_ids": setl_ids,
 	}
+
+
+static func _council_role_priority(role: String) -> int:
+	var i := COUNCIL_ROLE_ORDER.find(role.to_lower())
+	return i if i >= 0 else COUNCIL_ROLE_ORDER.size()
 
 
 func register_faction(spec: Dictionary) -> Dictionary:

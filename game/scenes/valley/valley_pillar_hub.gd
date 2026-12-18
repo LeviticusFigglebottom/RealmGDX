@@ -93,6 +93,10 @@ var _interaction_counts: Dictionary = {}   # waystone_id -> int
 var _presenter: InteractionCardPresenter = null
 var _card_ws_id: String = ""
 var _card_orchestrator: WorldHudOrchestrator = null
+## P5: the exchequer waystone's deeds office (ValleyManor) needs the session and the slot the card speaks to.
+const DEEDS_WAYSTONE := "assize_exchequer_pillar"
+var _card_session: ValleySession = null
+var _card_slot: int = 0
 
 
 func _ready() -> void:
@@ -451,6 +455,8 @@ func interact_waystone(
 
 	# 4. The waystone's own words on the interaction card (never the codex uninvited).
 	var card_res: Dictionary = {"ok": false}
+	_card_session = session
+	_card_slot = slot
 	if show_card and not open_codex_overlay and orchestrator != null:
 		card_res = _present_waystone_card(ws, slot, orchestrator, discovered_count)
 
@@ -504,24 +510,36 @@ func _present_waystone_card(ws: Dictionary, slot: int, orchestrator: WorldHudOrc
 	_card_orchestrator = orchestrator
 	_card_ws_id = String(ws["id"])
 
-	var facts: Array[Dictionary] = []
 	var notice: Dictionary = {}
 	if discovered_count > 0:
 		notice = {"title": "Learned", "text": "%d new page%s for your codex." % [discovered_count, "" if discovered_count == 1 else "s"]}
+	return _present_card_body(ws, notice)
+
+
+func _present_card_body(ws: Dictionary, notice: Dictionary) -> Dictionary:
+	var facts: Array[Dictionary] = []
+	var choices: Array[Dictionary] = []
+	if String(ws["id"]) == DEEDS_WAYSTONE and _card_session != null:   # P5: the deeds office (ValleyManor)
+		var mc := ValleyManor.of(_card_session).card(_card_slot)
+		facts.append_array(mc.get("facts", []) as Array)
+		choices.append_array(mc.get("choices", []) as Array)
+	choices.append({"id": "open_codex", "text": "Read more in the codex", "hint": "Opens the codex at this waystone's chapter.", "enabled": true})
 	return _presenter.present({
 		"title": String(ws["title"]),
 		"subtitle": String(ws.get("short_label", "")),
 		"body": String(ws["motto"]),
 		"facts": facts,
 		"notice": notice,
-		"choices": [
-			{"id": "open_codex", "text": "Read more in the codex", "hint": "Opens the codex at this waystone's chapter.", "enabled": true},
-		],
+		"choices": choices,
 		"realm_material": "forge_iron",
 	})
 
 
 func _on_waystone_choice(choice_id: String) -> void:
+	if ValleyManor.is_manor_choice(choice_id) and _card_ws_id == DEEDS_WAYSTONE and _card_session != null:
+		var res := ValleyManor.of(_card_session).perform(choice_id, _card_slot)
+		_present_card_body(get_waystone(_card_ws_id), {"title": String(res.get("title", "")), "text": String(res.get("text", ""))})
+		return
 	if choice_id != "open_codex" or _card_ws_id == "":
 		return
 	var ws := get_waystone(_card_ws_id)
