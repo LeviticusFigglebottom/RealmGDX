@@ -16,6 +16,14 @@ const EYE_M := 1.7
 
 var _hours: Array[int] = [12, 21]
 var _only := ""
+## extra=1: three more views a settlement (d_approach 55 m out on the arrival line, e_middle at the centre looking
+## across it, f_above from 55 m up). belorgard=1: the hub's own three views instead (works with the region off).
+var _extra := false
+var _belorgard := false
+## doors=1: one more view a building, 10 m out from its plan door, looking at it (does the path reach the door?).
+var _doors := false
+## spot=x,z: instead, the extra views round that point of the world (a fault to look at), from 35 m east of it.
+var _spot := Vector2.INF
 
 
 func _run() -> void:
@@ -26,6 +34,15 @@ func _run() -> void:
 				_hours.append(int(h))
 		elif a.begins_with("only="):
 			_only = a.get_slice("=", 1)
+		elif a == "extra=1":
+			_extra = true
+		elif a == "belorgard=1":
+			_belorgard = true
+		elif a == "doors=1":
+			_doors = true
+		elif a.begins_with("spot="):
+			_spot = Vector2(float(a.get_slice("=", 1).get_slice(",", 0)), float(a.get_slice("=", 1).get_slice(",", 1)))
+			_extra = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -47,7 +64,7 @@ func _run() -> void:
 		return
 	var world: ValleyWorld = lv.get("world")
 	var rg: RegionPager = world.region
-	if rg == null or rg.design == null or rg.design.settlement_recs.is_empty():
+	if not _belorgard and not _spot.is_finite() and (rg == null or rg.design == null or rg.design.settlement_recs.is_empty()):
 		print("settlement_photos: no settlements (set REALM_REGION=1)")
 		quit(1)
 		return
@@ -69,7 +86,19 @@ func _run() -> void:
 	cam.fov = 62.0
 	root.add_child(cam)
 	var rows: Array = []
-	for rec: Dictionary in rg.design.settlement_recs:
+	var recs: Array = []
+	if rg != null:
+		print("settlement_photos: places of this session %s; plan settlements %s" % [str(world.hamlet_places.map(func(p: Dictionary) -> Array:
+			return [p["idx"], p["settlement_id"], p["pos"], p["radius_m"]])), str(rg.design.settlement_recs.map(func(r: Dictionary) -> Array:
+			return [r["hamlet_id"], r["name"], r["settlement_id"], r["pos"], r["radius"]]))])
+	if _belorgard:
+		recs.append({"hamlet_id": "belorgard", "pos": Vector2(-4.0, -8.0), "arrival": Vector2(-62.0, 2.0), "buildings": [],
+			"trade": "hub", "centre": "market", "pattern": "cross"})
+	elif _spot.is_finite():
+		recs.append({"hamlet_id": "spot", "pos": _spot, "arrival": _spot + Vector2(35.0, 0.0), "buildings": [], "trade": "", "centre": "", "pattern": ""})
+	else:
+		recs = rg.design.settlement_recs
+	for rec: Dictionary in recs:
 		var hid := String(rec["hamlet_id"])
 		if _only != "" and hid != _only:
 			continue
@@ -91,6 +120,16 @@ func _run() -> void:
 			var dv: Vector2 = inn["door"]
 			var out_d := (dv - (inn["pos"] as Vector2)).normalized()
 			views.append(["c_inn", dv + out_d * 9.0, dv])
+		if _extra or _belorgard:
+			var side := Vector2(-to_c.y, to_c.x)
+			views.append(["d_approach", arr - to_c * 55.0, c])
+			views.append(["e_middle", c, c + side * 20.0])
+			views.append(["f_above", c - to_c * 60.0, c])
+		if _doors:
+			for b2: Dictionary in rec["buildings"]:
+				var dv2: Vector2 = b2["door"]
+				var out2 := (dv2 - (b2["pos"] as Vector2)).normalized()
+				views.append(["g_%s_%s" % [String(b2["id"]).get_slice("_", 3), String(b2["type"])], dv2 + out2 * 10.0 + Vector2(-out2.y, out2.x) * 3.0, dv2])
 		for hour: int in _hours:
 			var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
 			snap["hour"] = hour
@@ -99,15 +138,18 @@ func _run() -> void:
 				var at: Vector2 = v[1]
 				var tgt: Vector2 = v[2]
 				var d := (tgt - at).normalized()
-				var stand := at - d * 3.0
+				var stand := (at - d * 3.0) if String(v[0]) != "f_above" else tgt
 				world.teleport_player(rider, Vector3(stand.x, world.ground_y_at(stand.x, stand.y) + 0.3, stand.y))
 				rider.set("face_yaw", atan2(d.x, d.y))
 				pc.set("cam_yaw", atan2(-d.x, -d.y))
-				await _until(func() -> bool: return rg.collision_live(at.x, at.y) and rg.collision_live(tgt.x, tgt.y), 60.0)
+				if rg != null:
+					await _until(func() -> bool: return rg.collision_live(at.x, at.y) and rg.collision_live(tgt.x, tgt.y), 60.0)
 				await _seconds(2.0)
 				lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
 					"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
 				var eye := Vector3(at.x, world.ground_y_at(at.x, at.y) + EYE_M, at.y)
+				if String(v[0]) == "f_above":
+					eye.y = world.ground_y_at(tgt.x, tgt.y) + 55.0
 				cam.global_position = eye
 				cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + 2.0, tgt.y))
 				cam.make_current()
@@ -115,7 +157,7 @@ func _run() -> void:
 				var name := "%s_%02d_%s" % [hid, hour, v[0]]
 				var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 				print("settlement_photos: %s at (%.1f, %.1f) looking at (%.1f, %.1f), live %d, calls %d" % [name, at.x, at.y, tgt.x,
-					tgt.y, int(rg.stats["blocks_live"]), calls])
+					tgt.y, int(rg.stats["blocks_live"]) if rg != null else 0, calls])
 				rows.append({"name": name, "at": [at.x, at.y], "look": [tgt.x, tgt.y], "hour": hour, "calls": calls,
 					"trade": rec["trade"], "centre": rec["centre"], "pattern": rec["pattern"]})
 				await _save(name)

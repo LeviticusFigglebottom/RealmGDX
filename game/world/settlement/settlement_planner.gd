@@ -774,12 +774,21 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			continue
 		var pads := PackedFloat64Array()
 		var steps := maxi(1, int(ceil(plen / 1.0)))
+		var bmat := float(F.Mat.YARD) if role != "home" else -1.0
+		pads.append_array(PackedFloat64Array([bc.x, bc.y, 0.0, float(y), bmat, wh.x + 1.0, wh.y + 1.0, 2.5]))
+		# The door path is laid after the plot's pad (a later pad's material wins), and starts under the house: the
+		# rules' footprints are larger than the grown prefabs (SettlementDoors), so a path begun at the footprint's
+		# edge stopped metres short of the real doorway. A pad shows its material only 0.5 m inside its rim, hence
+		# the half width (plots.path_half_m): at 0.75 the path was a row of single stones.
+		var path_r := float(plots.get("path_half_m", 1.25))
+		var inward := (bc - door).normalized()
+		for k1 in range(mini(int(ceil(float(plots.get("path_inset_m", 4.0)))), int(floor(half.y))), -1, -1):
+			var pi := door + inward * float(k1)
+			pads.append_array(PackedFloat64Array([snappedf(pi.x, 0.25), snappedf(pi.y, 0.25), path_r, float(y), float(F.Mat.DIRT), 0.0, 0.0, 0.75]))
 		for k2 in range(1, steps + 1):
 			var t := float(k2) / float(steps)
 			var pp := door.lerp(edge, t)
-			pads.append_array(PackedFloat64Array([snappedf(pp.x, 0.25), snappedf(pp.y, 0.25), 0.75, snappedf(lerpf(float(y), sy, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, 0.75]))
-		var bmat := float(F.Mat.YARD) if role != "home" else -1.0
-		pads.append_array(PackedFloat64Array([bc.x, bc.y, 0.0, float(y), bmat, wh.x + 1.0, wh.y + 1.0, 2.5]))
+			pads.append_array(PackedFloat64Array([snappedf(pp.x, 0.25), snappedf(pp.y, 0.25), path_r, snappedf(lerpf(float(y), sy, t), 0.25), float(F.Mat.DIRT), 0.0, 0.0, 0.75]))
 		if not cx.pads_ok(pads):
 			cx.miss("pad")
 			continue
