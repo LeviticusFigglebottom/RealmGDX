@@ -5,6 +5,46 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 `before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left),
 `before_and_after_5.jpg` (round five: the hearth from the door, before and after).
 
+## What changed, round seven
+
+Sheets: `frames/30_first_ten_minutes.jpg` (the walk: title to Marta and out into the square, a frame every 25 s and
+at each step), `frames/31_lamp_behind_grass.jpg` (20:30 with a watchman's lantern 3.5 and 6.5 m behind the square's
+grass, and noon; before on the left).
+
+- **The yellow bush, fixed** (`shaders/voxel.gdshader`, `light()`). The leaves' translucency used
+  `mix(0.35, 1, ATTENUATION)` for every light, so a lamp kept at least 35 % of its strength at any distance. A
+  watchman's lantern 7 m behind a tuft lit it flat yellow. Now only the sun keeps that term. A lamp or torch falls
+  off with ATTENUATION, at half strength, and is capped at a tint (peak 0.06). At 6.5 m the tuft was solid yellow and
+  is now dark green. At 3.5 m it is green with a warm cast. Noon is the same: the frames differ only where people and
+  the dog moved. The lantern in the shot is an OmniLight set like the residents' lanterns (warm, 1.7, 7.5 m), placed
+  by the capture.
+- **The walk, as a player** (`first_look.gd` `tour`, `leave`). What looked wrong, and where it went:
+  - *Mine, fixed.* The bounty post's card showed engine words: "PlayerQuestLog · RumourContractEngine", "SLOT 0",
+    "Per-Slot Isolated Purse & Ledger". The other inn cards had the same kind of subtitle ("CampcraftHearthSim",
+    "Lossless $i64 Registry Ledger", "FestivalSim Live"). All are now plain words.
+  - *Mine, fixed.* "Belongard" was a misspelling of Belorgard in about 40 notices, codex lines and encounters. It is
+    put right at the display layer.
+  - *Mine, fixed.* The title page was silent for the whole New Journey, about 75 s: no music and no clicks, because
+    no SoundBank was given to the menu. It now plays the town's tune and stops when a journey hides the menu.
+  - *Mine, fixed.* In the Flagon, `inn_theme` played twice and out of step, once from the area beds and once from the
+    world HUD's director.
+  - *Mine, fixed.* Walking out of the Flagon, the camera hung inside the hollow shell of the building (flat orange
+    walls) until the hero moved. She now steps 4.4 m onto the forecourt.
+  - *Mine, fixed in the capture only.* The capture's straight line from the bar to the door ran into the bounty post.
+    A player goes round it, and now so does the capture.
+  - *Others, in requests:* Marta calls herself a trader who wants a guild seat; a rumour line with an empty subject;
+    a bare "Fidgets"; and a merchant's bark at the bar (ai.md). A flame hanging in the air by the armchair regular's
+    head, a coal heap on the open floor, and a planter that reads as toy blocks (prod-scenes.md). The summary
+    portrait has short hair while the text says a braid (prod-creator.md). Day birds indoors at dusk (polish.md).
+  - *Others, for perf:* while the inn builds behind the door (at 125 s), about 150 of its placed loops (goblin
+    prayer, prisoner, rats, drains) are playing and not paused (prod-perf.md). This comes from the log, not from
+    listening.
+  - The walk took about 215 s, not ten minutes. The capture reads no page and wastes no step. A player who reads the
+    pages, the cards and Marta's lines would take about ten minutes over the same ground.
+  - *Left as they are:* "[T] Lift Marta's purse" appears beside "Talk to Marta" on the first approach. It is a
+    design question, not a bug. "Dusk, day 120" on entering reads oddly for a first evening (this is the calendar's
+    count).
+
 ## What changed, round six
 
 Sheets: `frames/26_dusk_to_dawn.jpg` (12 hours, the square, 18:00 to 06:30), `frames/25_aldrics_yard.jpg` (10:00, him
@@ -273,6 +313,8 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 | 15 | The far mountain at 10:00 through a 1600 m lens (round two) |
 | 16 | The mountains at 05:36, 17:30 and 20:30: east, north, south, west. At noon and 08:00 they are pale (sheet 3) |
 | 17 | A long answer: the panel grows, every choice stays in sight |
+| 30 | Round seven: the first minutes walked as a player, title to Marta and out into the square at dusk (24 frames, in order) |
+| 31 | Round seven: a lantern behind the square's grass at 20:30 (3.5 and 6.5 m) and noon, before and after; a close-up of the tuft at the bottom |
 | 18 | The vault with the valley's HUD |
 | 19 | Round three: the New Journey page, the pause menu, the annals, the almanac |
 | 20 | Where you begin, round four |
