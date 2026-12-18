@@ -232,7 +232,7 @@ func working(age: String) -> Dictionary:
 	var look := NpcAssembler.look_for({person_seed = 9, sex = &"m", age_band = StringName(age)})
 	for kind: StringName in loops():
 		var sitting := String(kind).begins_with("sit_")
-		for v: float in ([0.0, 1.3] if kind in [&"carry", &"patrol", &"hoe", &"lantern", &"run_play"] else [0.0]):
+		for v: float in ([0.0, 1.3] if kind in [&"carry", &"patrol", &"hoe", &"shoulder", &"lantern", &"run_play"] else [0.0]):
 			var an := RigAnimator.new(at_work)
 			an.ready = false
 			an.speed = v
@@ -337,7 +337,7 @@ func _person(who: String, d: Dictionary, poses: Dictionary, posed: bool) -> void
 # ---------- what a person is dressed in ----------
 
 ## Whether cloth is worn at a point of a bone (voxels from its joint), by what the description says, not by what was built.
-static func _dressed(s: Dictionary, bone: StringName, p: Vector3, up: float) -> bool:
+static func _dressed(s: Dictionary, bone: StringName, p: Vector3, up: float, arm := 99.0) -> bool:
 	var b := String(bone)
 	var tunic: bool = s.mats.has(&"tunic")
 	if b.begins_with("head"):
@@ -350,7 +350,8 @@ static func _dressed(s: Dictionary, bone: StringName, p: Vector3, up: float) -> 
 		return not (String(s.garb) in ["kilt", "wrap_skirt"] or (s.garb == "dress" and not s.mats.has(&"trous")))
 	var sleeved: bool = tunic or s.over in ["coat", "wrap_coat"]
 	if b.begins_with("upper_arm"):
-		return sleeved
+		# a rolled sleeve is rolled clear of the crook: bare up to 2 voxels (12 cm) above the elbow
+		return sleeved and not (s.rolled and p.y < -(arm - 2.0))
 	if b.begins_with("lower_arm"):
 		if not sleeved or s.rolled:
 			return false
@@ -364,6 +365,7 @@ static func _dressed(s: Dictionary, bone: StringName, p: Vector3, up: float) -> 
 func _bare(f: FigureSculpt) -> Dictionary:
 	var out := {}
 	var up: float = (f.joints[FigureOps.bone_index(&"head")] - f.joints[FigureOps.bone_index(&"torso")]).y
+	var arm: float = (f.joints[FigureOps.bone_index(&"lower_arm_r")] - f.joints[FigureOps.bone_index(&"upper_arm_r")]).length()
 	for b: StringName in RigParts.BONES + FigureOps.EXTRA:
 		if FigureSculpt.parent_of(b) == &"head" and b not in RigParts.BONES:
 			continue
@@ -373,7 +375,7 @@ func _bare(f: FigureSculpt) -> Dictionary:
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 		for i in range(0, v.size(), 2):
-			if int(uv[i].y) == VoxelPalette.Surface.SKIN and _dressed(f.spec, b, v[i] / S, up):
+			if int(uv[i].y) == VoxelPalette.Surface.SKIN and _dressed(f.spec, b, v[i] / S, up, arm):
 				out[b] = [int(out.get(b, [0])[0]) + 1, (v[i] / S).snapped(Vector3.ONE * 0.1)]
 	return out
 

@@ -419,11 +419,15 @@ func _arms() -> void:
 		if fore == m(&"skin"):
 			o.ell(lo, fore, el + Vector3(0, -0.65, 0.05), Vector3(0.78, 0.95, 0.82) * r, {k = 0.4})
 			if not bare:
-				# the round end of the forearm, inside the sleeve, is sleeve: a bent elbow shows cloth
-				o.box(lo, sleeve, Vector3(x, elbow + 1.72, az), Vector3(3.0, 2.0, 3.0), 0.0, {mode = FigureOps.PAINT, only = m(&"skin")})
-				# two turns of cloth just over the elbow; above them the sleeve keeps its own slope from the shoulder
+				# Rolled clear of the elbow: the crook is bare on both sides, so a bent forearm folds against the upper
+				# arm's skin and not into its sleeve (test_cover, the blade wind-ups). Two turns of cloth 12 cm above the
+				# joint; above them the sleeve keeps its own slope from the shoulder.
+				# Heights as shares of the upper arm on the board (elbow to armpit), which RigPhysique stretches unevenly.
+				var seg := maxf(tt - 1.65 - elbow, 0.2)
+				var top := elbow + 0.55 * seg
+				o.box(up, m(&"skin"), Vector3(x, (elbow - 0.4 + top) * 0.5, az), Vector3(3.0, (top - elbow + 0.4) * 0.5, 3.0), 0.0, {mode = FigureOps.PAINT, only = sleeve})
 				for i in 2:
-					o.loft(lo if i == 0 else up, sleeve, 0, 2, [[elbow - 0.35 + i * 0.36, x - side * 0.15, az, 0.9 * r, 0.9 * r], [elbow + 0.02 + i * 0.2, x - side * 0.18, az, 0.92 * r, 0.92 * r]], {shade = -0.3 + i * 0.35})
+					o.loft(up, sleeve, 0, 2, [[elbow + (0.56 + i * 0.1) * seg, x - side * 0.16, az, 0.88 * r, 0.88 * r], [elbow + (0.65 + i * 0.08) * seg, x - side * 0.17, az, 0.9 * r, 0.9 * r]], {shade = -0.3 + i * 0.35})
 			if int(s.tattoo) > 0:
 				o.box(lo, o.mat(&"tattoo", [Color("#2a3a4e"), Color("#22303e")], VoxelPalette.Surface.SKIN), wr + Vector3(0, 0.95, 0), Vector3(2, 0.5, 2), 0.0, {mode = FigureOps.PAINT, only = m(&"skin"), pat = FigureOps.QUILT, pf = 1.4, ps = 0.0, mat2 = m(&"skin")})
 		elif s.garb == "robe" or s.wide_sleeve:
@@ -434,8 +438,9 @@ func _arms() -> void:
 		elif kind == "":
 			# the cuff
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [wrist + 0.9, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
-		if not bare and kind == "":
-			# the cloth bunches in the crook of the arm
+		if not bare and kind == "" and fore != m(&"skin"):
+			# the cloth bunches in the crook of the arm (a rolled sleeve has it in the roll: a bent bare forearm would
+			# come through the bunch)
 			_fold(up, sleeve, Vector3(x - side * 0.85 * r, elbow + 0.05, az + 0.4), Vector3(x + side * 0.2, elbow + 0.55, az + 0.6 * r), 0.2)
 			_fold(up, sleeve, Vector3(x - side * 1.0 * r, elbow + 0.5, az + 0.25), Vector3(x, elbow + 0.95, az + 0.6 * r), 0.17)
 		if s.wounds.get("burn", false) and side > 0 and fore == m(&"skin"):

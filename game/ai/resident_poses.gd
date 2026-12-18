@@ -25,6 +25,29 @@ static func _pulse(u: float, a: float, b: float) -> float:
 	return sin(x * PI)
 
 
+## Arms by where the fist (or wrist) is, solved on the body the way the fighters' are (RigPoseKit: board voxels, torso
+## frame, x + = the figure's left). Only the arms named in `spec` are set.
+static func _arms(p: Dictionary, spec: Dictionary) -> void:
+	var a := RigPoseKit.pose(spec)
+	for b: StringName in a:
+		var s := String(b)
+		if s.begins_with("shoulder_"):
+			p[b] = (a[b] as Vector3) / 16.0
+		elif s.begins_with("upper_arm") or s.begins_with("lower_arm") or s.begins_with("hand"):
+			p[b] = (a[b] as Vector3) * D
+
+
+## Which way the wrist lies from a fist (body voxels) when the elbow hangs loosely below the shoulder: a grip given this
+## `up` keeps the hand in line with the forearm instead of bending it back at the wrist.
+static func _wrist_dir(side: int, fist: Vector3) -> Vector3:
+	return (Vector3(4.4 * float(side), 1.0, -0.1) - fist).normalized()
+
+
+## A point on the body (voxels, torso frame) as a board target.
+static func _bd(v: Vector3) -> Vector3:
+	return RigPoseKit.to_board(v)
+
+
 static func _ease_out(x: float) -> float:
 	var c := clampf(x, 0.0, 1.0)
 	return 1.0 - (1.0 - c) * (1.0 - c)
@@ -40,8 +63,8 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			var struck := 1.0 if (u >= 0.50 and u < 0.62) else 0.0
 			_put(p, &"upper_arm_r", Vector3(-28.0 - 108.0 * raise, 0.0, -8.0))
 			_put(p, &"lower_arm_r", Vector3(-24.0 - 52.0 * raise, 0.0, 0.0))
-			_put(p, &"upper_arm_l", Vector3(-42.0, 0.0, 6.0))
-			_put(p, &"lower_arm_l", Vector3(-48.0, 0.0, 0.0))
+			# The other hand holds the work on the anvil, flat and open, a hand's width left of where the blow lands.
+			_arms(p, {l = {wrist = Vector3(1.8, 1.6 - 0.3 * struck, 5.5), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
 			_plus(p, &"torso", Vector3(12.0 - 8.0 * raise + 10.0 * struck, -6.0 * raise, 0.0))
 			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
 		&"quench":
@@ -140,10 +163,13 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# Stooped, a chop every 1.8 s (the walk carries the farmer down the row).
 			var u := fposmod(t, 1.8) / 1.8
 			var up := _pulse(u, 0.0, 0.55)
-			_put(p, &"upper_arm_r", Vector3(-46.0 - 50.0 * up, 0.0, -8.0))
-			_put(p, &"lower_arm_r", Vector3(-30.0 - 20.0 * up, 0.0, 0.0))
-			_put(p, &"upper_arm_l", Vector3(-40.0 - 44.0 * up, 0.0, 8.0))
-			_put(p, &"lower_arm_l", Vector3(-42.0 - 14.0 * up, 0.0, 0.0))
+			# Both hands on the haft, the left above the right (nearer the butt), the blade down and toward the feet when
+			# it bites; raised, the haft comes up level. The tool hangs from the right fist (8 voxels above the butt).
+			var fwd := Vector3(0.0, -0.55, 0.83).lerp(Vector3(0.0, 0.55, 0.83), up).normalized()
+			var fist := Vector3(-0.3, -2.0, 6.6).lerp(Vector3(-0.3, 1.0, 7.0), up)
+			var left := fist - fwd * 4.0 + Vector3(0.5, 0.0, 0.0)
+			_arms(p, {r = {fist = _bd(fist), fwd = fwd, up = _wrist_dir(-1, fist), pole = Vector3(-1.0, -0.4, -0.5)},
+				l = {fist = _bd(left), fwd = fwd, up = _wrist_dir(1, left), pole = Vector3(1.0, -0.5, -0.4)}})
 			_plus(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
 			_plus(p, &"head", Vector3(8.0, 0.0, 0.0))
 		&"mow":
@@ -200,11 +226,13 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_plus(p, &"head", Vector3(6.0 * s * g, 8.0 * sin(t * 0.6), 0.0))
 			_plus(p, &"torso", Vector3(2.0 * s * g, 0.0, 0.0))
 		&"tally":
-			_put(p, &"upper_arm_l", Vector3(-34.0, 0.0, 6.0))
-			_put(p, &"lower_arm_l", Vector3(-88.0, 0.0, 0.0))
-			_put(p, &"upper_arm_r", Vector3(-40.0, 18.0, -6.0))
-			_put(p, &"lower_arm_r", Vector3(-84.0 + 5.0 * sin(t * 7.0), 0.0, 0.0))
-			_plus(p, &"head", Vector3(20.0 - 20.0 * _pulse(fposmod(t, 6.0) / 6.0, 0.6, 0.95), 0.0, 0.0))
+			# The ledger lies open on the left palm and forearm, low at the chest and tipped toward the face (AiProps turns
+			# it to lie along the hand); the right hand writes across it, and now and then the clerk looks up.
+			var look := _pulse(fposmod(t, 6.0) / 6.0, 0.6, 0.95)
+			var pen := Vector3(-0.5 + 0.35 * sin(t * 1.3), 0.08 * sin(t * 7.0), 0.0) * (1.0 - look)
+			_arms(p, {l = {fist = _bd(Vector3(1.6, -0.4, 5.0)), fwd = Vector3(1.0, 0.0, 0.0), up = Vector3(0.0, -0.3, -0.95), pole = Vector3(0.35, -1.0, -0.6)},
+				r = {fist = _bd(Vector3(-1.0, 2.5, 5.0) + pen + Vector3(0.0, 0.5, -0.3) * look), fwd = Vector3(0.1, 0.85, -0.5), up = Vector3(-0.7, 0.2, -0.7), pole = Vector3(-1.0, -0.6, -0.3)}})
+			_plus(p, &"head", Vector3(26.0 - 24.0 * look, 0.0, 0.0))
 		&"warm_hands":
 			# Standing at a fire: both palms out and low, a slow rub now and then, weight shifting.
 			var rub := _pulse(fposmod(t, 6.0) / 6.0, 0.55, 0.85) * sin(t * 9.0)
@@ -240,6 +268,10 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_plus(p, &"hips", Vector3(0.0, 0.0, -4.0))
 			_plus(p, &"torso", Vector3(-3.0 + 1.5 * sin(t * 0.8), 0.0, 5.0))
 			_plus(p, &"head", Vector3(0.0, 34.0 * sin(t * 0.28), 0.0))
+		&"shoulder":
+			# Walking with a hoe or a scythe: the haft over the right shoulder, the blade behind, the fist before the
+			# shoulder; the left arm keeps its swing.
+			_arms(p, {r = {fist = _bd(Vector3(-3.4, 3.5, 3.2)), fwd = Vector3(0.05, 0.35, -0.94), up = Vector3(0.0, -0.8, -0.5), pole = Vector3(-0.6, -1.0, 0.2)}})
 		&"run_play":
 			_plus(p, &"upper_arm_r", Vector3(0.0, 0.0, -18.0))
 			_plus(p, &"upper_arm_l", Vector3(0.0, 0.0, 18.0))
@@ -251,4 +283,4 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"sit_talk", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"guard_talk", &"patrol", &"lantern", &"talk",
-		&"tally", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]
+		&"tally", &"shoulder", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]

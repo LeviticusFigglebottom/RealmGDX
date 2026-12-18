@@ -32,6 +32,10 @@ static func make_prop(kind: StringName) -> Node3D:
 	if mi == null:
 		return null
 	mi.name = "Prop_" + String(kind)
+	if kind == &"ledger":
+		# An open book lies on the palm and along the forearm, reaching from the thumb side across the body: its covers
+		# face the palm (hand -x), its length runs back past the little finger (hand -z), its width along the forearm.
+		mi.basis = Basis(Vector3(0, -1, 0), Vector3(-1, 0, 0), Vector3(0, 0, -1))
 	return mi
 
 
