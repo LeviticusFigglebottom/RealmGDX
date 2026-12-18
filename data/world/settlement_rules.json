@@ -22,7 +22,7 @@
      "work": ["granary"], "homes": ["longhouse", "cottage", "croft"], "yard": ["hay_rick_and_wain", "field_corner_scarecrow", "beehive_garden"], "fields": true,
      "centres": ["green", "fold", "well_square"], "goods": ["grain", "ale"]},
     {"id": "fish", "landmarks": ["chapel", "grove_sanctuary"], "economy": "meat_fish", "fit": {"river": 1.0}, "needs": {"river": 0.15},
-     "work": ["fishery"], "homes": ["cottage", "croft"], "yard": ["washing_line", "barrels"], "fields": false,
+     "work": ["fishery"], "work_by_water": ["fishery"], "homes": ["cottage", "croft"], "yard": ["washing_line", "barrels"], "fields": false,
      "centres": ["well_square", "green", "shrine_close"], "goods": ["meat_fish"]},
     {"id": "timber", "landmarks": ["grove_sanctuary", "watchtower"], "economy": "timber", "fit": {"woods": 1.0},
      "work": ["sawmill", "charcoal_camp"], "homes": ["longhouse", "cottage"], "yard": ["woodpile", "handcart"], "fields": false,
@@ -54,7 +54,7 @@
     "cross":   {"arms": "four", "sides": 2, "spacing": [12.0, 10.0], "setback": [2.5, 1.5], "arm_m": 55.0},
     "green":   {"arms": "ring", "sides": 1, "ring_m": 22.0, "spacing": [12.0, 10.0], "setback": [2.0, 1.5], "arm_m": 40.0},
     "strand":  {"arms": "through", "sides": 1, "spacing": [11.0, 9.0], "setback": [2.5, 1.5], "arm_m": 80.0},
-    "scatter": {"arms": "roads", "sides": 2, "spacing": [30.0, 24.0], "setback": [6.0, 4.0], "arm_m": 95.0},
+    "scatter": {"arms": "roads", "sides": 2, "spacing": [18.0, 14.0], "setback": [6.0, 4.0], "arm_m": 95.0},
     "ring":    {"arms": "ring", "sides": 1, "ring_m": 15.0, "spacing": [10.0, 9.0], "setback": [1.0, 1.0], "arm_m": 30.0}
   },
   "layout_bias": {
@@ -71,11 +71,31 @@
   "plots": {
     "count": [6, 9, 13, 18], "inn_roads": 1, "inn_wealth": 0, "jitter_step": 0.35, "jitter_setback_m": 2.5, "lamp_every_m": 18.0, "lamp_from": 1,
     "gap_m": 2.0, "road_clear_m": 1.0, "river_clear_m": 10.0, "relief_m": 2.5, "path_grade": 0.2,
-    "field": [14.0, 10.0], "yard_depth_m": 6.0
+    "field": [14.0, 10.0], "yard_rect": false, "yard_depth_m": 6.0, "water_slack_m": 18.0, "water_patience": 60, "sight_m": 4.0, "yard_room_m": 2.5, "yard_relief_m": 1.5
   },
   "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
   "sites": {"centre_m": 34.0, "max_reach_m": 56.0},
   "entrances": {"entity_base": 4400, "by_poi": {}, "default": {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}, "relief_m": 3.0},
+  "inns": [
+    {"id": "coaching_inn", "model": "tavern", "wealth_min": 2, "weight": 1.0, "trades": ["trade", "iron"]},
+    {"id": "alehouse", "model": "longhouse", "wealth_max": 1, "weight": 1.0, "trades": ["grain", "timber", "cloth"]},
+    {"id": "inn_house", "model": "townhouse", "wealth_min": 1, "weight": 1.0, "trades": ["trade", "cloth", "fish"]},
+    {"id": "wayside_inn", "model": "shop_house", "weight": 1.0, "trades": ["stone", "iron", "fish"]}
+  ],
+  "looks": {
+    "doc": "SETTLEMENTS.md 18: a house's walls and roof (CottageGrammar INFILL and ROOF tokens). A place's houses take the biome's own walls and roofs first, then its trade's, each pairing on at most max_each buildings. Only the models listed take a look.",
+    "max_each": 2,
+    "models": ["cottage", "longhouse", "croft", "townhouse", "smithy_house", "shop_house"],
+    "by_trade": {
+      "grain":  {"walls": ["plast", "daub", "flintwall"], "roofs": ["thatch", "thatch_hipped", "thatch_steep"]},
+      "fish":   {"walls": ["whitewash", "plank", "drystone"], "roofs": ["reed_thatch", "slate", "thatch_roped"]},
+      "timber": {"walls": ["logwall", "plank", "oak"], "roofs": ["shingle", "bark", "shingle_warped"]},
+      "stone":  {"walls": ["drystone", "ashlar", "found"], "roofs": ["slate", "stone_slab_low", "turf"]},
+      "iron":   {"walls": ["found", "brick", "basalt"], "roofs": ["slate", "shingle", "tile_terracotta"]},
+      "cloth":  {"walls": ["plast", "ochre", "rosewash"], "roofs": ["thatch", "slate", "thatch_hipped"]},
+      "trade":  {"walls": ["brick", "whitewash", "plast"], "roofs": ["tile_terracotta", "slate", "shingle"]}
+    }
+  },
   "footprints": {
     "cottage": [3.6, 4.2], "croft": [3.4, 3.8], "longhouse": [5.6, 3.6], "townhouse": [3.8, 4.8],
     "smithy_house": [4.2, 4.4], "shop_house": [4.0, 4.6],
