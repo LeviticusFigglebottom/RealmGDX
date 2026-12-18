@@ -1433,8 +1433,10 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 		var hi := Vector2(box.end.x - ROOM_INSET_M, box.end.z - ROOM_INSET_M)
 		var o := Vector2(from.x, from.z)
 		var d := Vector2(want.x, want.z)
-		if o.x < lo.x or o.y < lo.y or o.x > hi.x or o.y > hi.y:
-			return 0.0
+		# Round twelve: the arm's foot is the shoulder, 0.7 m to his side; near a wall it pokes past the inset and the old
+		# "return 0" pulled the lens into his own view with open floor behind him (33 of the scenes lane's 124 vault spots).
+		# Measure from the foot brought back inside instead.
+		o = Vector2(clampf(o.x, lo.x, maxf(lo.x, hi.x)), clampf(o.y, lo.y, maxf(lo.y, hi.y)))
 		var u := 1.0
 		if d.x > 0.0001:
 			u = minf(u, (hi.x - o.x) / d.x)
