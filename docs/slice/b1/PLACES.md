@@ -55,10 +55,6 @@ stands in, or the nearest plan settlement). A region-off record's `hamlet_idx` k
 
 Not touched: `voxel_overworld.gd`, `voxel_terrain_field.gd`, `launcher.gd`.
 
-## 4. Gates
-
-See section 6 (filled from the runs).
-
 ## 5. Views to photograph (seed 1, `REALM_REGION=1`, no journey overrides; noon)
 
 Names come from this run's Chronicle (seed 1: Draidor is the hub, shown as Belorgard; Fenunmere, Evilmund, Belofell).
@@ -73,4 +69,18 @@ If a journey gives other names, read `world.region.design.plan.hamlets[k]` (same
 | 5 | Map page after taking a quest or contract from Fenunmere | - | a pin (and the waypoint dot) at Fenunmere's place on the chart |
 | 6 | Map: travel to Belofell from Belorgard | - | no loading of another valley: held on the card, then standing on Belofell's road, same world |
 
-## 6. Gate numbers
+## 6. Gate numbers (Linux headless, after merging integration 07954815)
+
+| Gate | Result |
+|---|---|
+| `test_region_places` (new) | PASS 31 of 31, 0 SCRIPT ERROR |
+| `test_region_safety` | PASS 83 of 83, 0 SCRIPT ERROR |
+| `test_region_pages` / `callers` / `readers` / `sites` (before the merge) | PASS 39 / 15 / 35 / 21, 0 SCRIPT ERROR each |
+| `test_player_words` (before the merge) | 8 of 8 |
+| region off `load_digest_probe` | ALL 3e95bf4336ff5bad, every part equal to integration abe8c832's |
+| `fork_drift --check`, `save_audit --check`, `raw_rng_lint`, `mouse_capture_lint` | clean |
+| `run_godot_headless_ci.sh --skip-python` core | partial at report time: 83 pass, 1 fail (`test_combat_sys`, 12 of 120: a combo table index out of bounds; no combat file is touched here, not rerun on bare integration) |
+
+Note: the first arrival at a settlement on a cold start took 81 s headless on a shared 4-core machine (later
+ones 1 to 35 s); the test lifts `arrival_timeout_s` to 300 s. The world's default stays 60 s: on a slow machine a cold
+first arrival can time out to Belorgard's edge. Worth a windowed measurement.
