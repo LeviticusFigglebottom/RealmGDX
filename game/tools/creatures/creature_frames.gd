@@ -401,8 +401,16 @@ func _ride() -> void:
 					_ride_measure("%s_%d" % [g[0], k], hb)
 		# The irons up close from behind, at their own height.
 		await process_frame
-		_look(hb.global_position + Vector3(0, 0.75, 0), hb.heading + PI, 1.9, 0.05, 45.0)
-		await _shot("ride_%s_irons" % g[0])
+		for side: float in [-1.0, 1.0]:      # three-quarter from behind each side, level with the irons, past the rump
+			var foot := hb.rider.rig.bones.get(StringName("foot_" + ("l" if side > 0.0 else "r"))) as Node3D if hb.rider != null and hb.rider.rig != null else null
+			var at2 := foot.global_position if foot != null else hb.global_position + Vector3(0, 1.4, 0)
+			var out := at2 - hb.global_position
+			out.y = 0.0
+			var fw := Vector3(sin(hb.heading), 0.0, cos(hb.heading))
+			out = (out - fw * out.dot(fw)).normalized()
+			var dir2 := (out - fw * 1.2).normalized()
+			_look(at2, atan2(dir2.x, dir2.z), 1.6, 0.1, 45.0)
+			await _shot("ride_%s_irons_%s" % [g[0], "l" if side > 0.0 else "r"])
 		print("ride %s: gait %s" % [g[0], hb.gait])
 	_keys([])
 	vm.dismount(lv.local_slot, true)
