@@ -74,3 +74,6 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 
 ## 2026-12-18 03:58 UTC, lead: integration is abe8c832
 - Merged: the scenes lane (the interact key picks what you look at in valley and inn; DungeonFight moved to one place; far residents use one hit capsule past 15 m; one conflict was settled in action_context_interact keeping the three region-on calls). Rebase or merge before your next READY.
+
+## 2026-12-18 09:26 UTC, lead: integration is 07954815
+- Merged: creatures (skeleton_risen: a new jointed skeleton, three variants, with heap, rise and reassemble clips; not yet mapped into DungeonBestiary) and the scenes test fixes. The lanes are now on Opus 5.5 until Fable returns; nothing about the plan changes.
