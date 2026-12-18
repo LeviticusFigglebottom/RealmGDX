@@ -10,6 +10,74 @@ evening. Each run records the other jobs (`ctx.txt`) and the total CPU load samp
 compared below all had CPU at 41 to 50% on average (p10 23 to 32%, p90 73 to 83%), so they are compared like with
 like, but every fps figure is a lower bound for a quiet PC.
 
+## Where I stopped (round ten, December 18, kept current after every push)
+
+Branch `claude/prod-perf`. The last merged integration is 4881c47a (merge commit c0be7c8b). The round ten commit sits
+on top of that. Whoever picks this lane up: the lead's round ten has three items. Their state:
+
+1. **The two 104–105 ms frames in `inn.people` after Continue: done.** `InnEvening` now builds the local player's
+   body in `inn.people` and the controller, camera and arrival view a frame later in a new step,
+   `inn.people_control` (`_blp_join_body` / `_blp_join_control`; a member flag makes control run once).
+   - Measured over three `-m` door runs (r11a, r11b, r11c) on a loaded PC: `inn.people` is now about 49 ms, of
+     which `bubble.join_player` (the rig build) is 39 ms, and `inn.people_control` is 22 ms.
+   - No frame over 100 ms falls in either step. The frames still over 100 ms after a load are the "done" frames,
+     whose time goes on draw waits rather than process time, and one `inn.matter_stream` frame. They are
+     loaded-PC noise.
+   - `door_perf.gd` now prints `door_perf: TRACE_END {spans}` (the LoadTrace spans of the last walk).
+   - Suites run with this change: flagon_door 12/12, journey_continuity 18/18, valley_load_stress 6/6,
+     ws9 census_inn 11/11.
+2. **Town stress scene: built, but only half measured.** The tool is `game/tools/perf/town_stress.gd`.
+   - What it does:
+     - Boots New Journey with REALM_REGION=1.
+     - Takes the largest planned settlement; today that is 8 buildings, and the planner caps at 24 (`clampi(...,4,24)`).
+     - Rides a camera through it.
+     - Then builds `copies=N` (up to 24) more copies of its sites round it on a worker, as the pager does, and
+       adds them as extra towns of the SettlementCrowd.
+     - Rides again and prints TOWN_STRESS lines and town_stress.json.
+   - The run script is the scratchpad's `tstress.sh <name> copies=8`, which wraps
+     `gdrun.sh -m ... REALM_REGION=1 godot --path game --script res://tools/perf/town_stress.gd -- out=...`.
+   - First "before" ride, one 8-building town (Ithenholt):
+     - frame p50 12.7 ms, p99 39.8 ms, max 68 ms, no frames over 100 ms;
+     - draw calls p50 265, max 308;
+     - one town's sites: 40 nodes, 10 meshes, 5 shadow casters, 18 omni lights, 5 multimeshes,
+       **5.0 M mesh vertices**.
+   - The first "after" attempt hung: a group task of `RegionSites.build` waited on from the main thread starved
+     the pool. The tool now uses one worker task and polls. The second run (ts2) crashed in native code during
+     New Journey, before the tool's own code ran. That was with the merged craft mesher (below) on.
+   - **Next:** rerun `tstress.sh ts3 copies=8` and `copies=24` with the merged craft mesher off, then read:
+     - the after ride (frames, calls, objects);
+     - `build per copy`, the worker ms per copy;
+     - `main-thread add ms`, the node plus the body add;
+     - the crowd's waking of the copies (`_wake` builds every agent of a town in one frame, so a city of 300
+       residents would do that in one frame: a likely hitch to spread).
+   - What already scales (read from the code):
+     - Sites are spatial groups. A centre of radius 34 m, otherwise 44 m along a street, with reach at most 56 m.
+     - Each dressed site batches its buildings into one "Structures" mesh, its small props into one dress mesh
+       and its hedge into one mesh, so the draw calls grow with sites, not buildings.
+     - Omni lights fade at 46–56 m.
+     - The crowd caps the drawn rigs (tier A 12, tier B 16) and the shadow casters (3).
+   - What does not scale:
+     - Vertices per building: about 600 k per house, from the face-per-voxel prefab mesher.
+     - Possibly `_wake`, as above.
+3. **The `.import` proposal: written to `requests/perf.md` (round ten, item 3).** It asks to commit the 284 shipped
+   assets' .import files (161 sounds and 123 UI textures) and to put `.gdignore` in the 14 `tests/results` folders
+   (133 PNGs). Nothing is committed; the lead decides.
+
+**The merged craft mesher (part of item 2, opt-in, not verified).** `VoxelCraft.mesh_of` routes every craft prefab
+(buildings, props, mill wheel) through `VoxelVolume.build_mesh_merged`, the dungeon's round eight and nine mesher.
+It is the same picture with far fewer vertices.
+- It is off unless `REALM_MERGED_CRAFT=1`.
+- `PF_VERSION` is now 2, and the prefab cache key carries "m" when the mesher is on.
+- To verify it, run `tools/perf/craft_merge_probe.gd` headless. It grows every M4/M5/cottage type and meshes each
+  both ways on the main thread, printing vertex counts, times and whether the bounds agree. A crash there names
+  the prefab in the line before it.
+- If it is clean, run `tstress.sh` with `REALM_MERGED_CRAFT=1` against a run without it, then mesh_ab_frames-style
+  frames of a town both ways.
+- If the ts2 crash reproduces only with the mesher on, suspect the merged mesher being called from many pool
+  workers at once: each call starts up to 8 std::threads, and the masks are thread_local. Try running it
+  sequentially when a call is already on a worker, or below a size.
+- Make it the default only after that.
+
 ## Shipped caches: when to raise CONTENT_VERSION, and how to rebake
 
 Raise `CONTENT_VERSION` in `game/core/shipped_cache.gd` whenever the voxel field, a craft prefab or the inn's

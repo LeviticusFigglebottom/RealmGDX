@@ -151,7 +151,7 @@ func _notification(what: int) -> void:
 # after the overworld has read a miss back. Not shipped: the default world's 130 prefabs come to 74 MB.
 
 const PF_MAGIC := 0x43504631             # "CPF1"
-const PF_VERSION := 1
+const PF_VERSION := 2                    # 2: prefabs through the merged mesher (round ten)
 const PF_PREFIX := "craftpf_"
 const PF_SLOTS: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV,
 	Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]
@@ -182,7 +182,7 @@ func _pf_path(key: String) -> String:
 		return ""
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("%s|pf v%d|%s|%s" % [_src_hash, PF_VERSION, _native_stamp(), key]).to_utf8_buffer())
+	ctx.update(("%s|pf v%d%s|%s|%s" % [_src_hash, PF_VERSION, "m" if Craft.merged_on() else "", _native_stamp(), key]).to_utf8_buffer())
 	return "%s/%s%s.bin" % [CACHE_DIR, PF_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
 
 
