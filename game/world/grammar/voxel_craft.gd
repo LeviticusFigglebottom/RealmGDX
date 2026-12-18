@@ -243,16 +243,39 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 	return finish_structure(grow_structure(kind, seed_v, ctx))
 
 
+## The town and city structures (halls, temples, market halls, keeps; M7 / M8 builders) a settlement's Chronicle plan
+## asks for (worldgen v2, docs/prod/worldgen/RECORDS.md section 2): 7 M7, 8 M8 town, 9 M8 city, 0 none. The frame-first
+## house types (CottageGrammar.TYPES: longhouse, townhouse ...) keep their own grammar.
+static func civic_builder(kn: StringName) -> int:
+	if String(kn) in CottageGrammar.TYPES or kn in CottageGrammar.TYPES:
+		return 0
+	if kn in M7StructureBuilder.ALL_TYPES:
+		return 7
+	if kn in M8TownStructureBuilder.ALL_TYPES:
+		return 8
+	if kn in M8CityStructureBuilder.ALL_TYPES:
+		return 9
+	return 0
+
+
 ## The slow half of a building: its grammar fills a volume. Returns {vol, meta}; meta holds only ints, floats,
 ## strings, arrays and dictionaries of them (it is written as JSON by the craft job's cache).
 func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
-	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES:
-		var m5 := kn in M5StructureBuilder.ALL_TYPES
+	var civic := civic_builder(kn)
+	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
+		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
+		var m5 := kn in M5StructureBuilder.ALL_TYPES or civic != 0
 		var plan: Dictionary
-		if m5:
+		if civic == 7:
+			plan = M7StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 8:
+			plan = M8TownStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 9:
+			plan = M8CityStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif m5:
 			plan = M5StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		else:
 			plan = M4StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
@@ -265,7 +288,13 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		var gy := 14
 		vol.create(Vector3i(lot.x + 4, lot.y + gy + 4, lot.z + 4))
 		var res: Dictionary
-		if m5:
+		if civic == 7:
+			res = M7StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 8:
+			res = M8TownStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 9:
+			res = M8CityStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif m5:
 			res = M5StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		else:
 			res = M4StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))

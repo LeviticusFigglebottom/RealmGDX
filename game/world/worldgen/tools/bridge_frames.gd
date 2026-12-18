@@ -1,0 +1,137 @@
+extends "res://tools/visual_audit/route_perf.gd"
+## Worldgen lane, the bridge (docs/prod/worldgen/RECORDS.md section 5): frames in the real game of a world.generator=v2
+## journey, from the road into its settlements. New Journey with the preset and seed, watch `years`, Begin, then for
+## each outlying settlement (the region cut from the Chronicle at that tick), pictures from an eye 1.7 m up walking in
+## along its road: 70 m out, 35 m out, the arrival point, and the square looking at its first civic building.
+##
+##   REALM_REGION=1 godot --path game --script res://world/worldgen/tools/bridge_frames.gd -- out=<dir> \
+##       --saves-root=<dir> --prefs-dir=<dir> [seed=1] [preset=old_empire] [years=40] [hour=11] [only=hamlet_1]
+## Writes <tag>_<hamlet>_<n>_<view>.png and bridge_frames.json (each settlement's plan kind, tier and buildings).
+
+const EYE_M := 1.7
+
+var _seed := 1
+var _preset := "old_empire"
+var _years := 40
+var _hour := 11
+var _only := ""
+
+
+func _run() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		var k := a.get_slice("=", 0)
+		var v := a.get_slice("=", 1)
+		match k:
+			"seed": _seed = v.to_int()
+			"preset": _preset = v
+			"years": _years = v.to_int()
+			"hour": _hour = v.to_int()
+			"only": _only = v
+	DirAccess.make_dir_recursive_absolute(_out)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await _set_res(Vector2i(1920, 1080))
+	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	root.add_child(_launcher)
+	await _seconds(3.0)
+	var menu := _menu()
+	menu.call("start_new_game_flow", 1)
+	await _seconds(1.0)
+	menu.call("select_preset", _preset)
+	var sc: Object = menu.get("schema_config")
+	var kr: Dictionary = sc.call("set_knob", "world.generator", "v2")
+	if not bool(kr.get("ok", false)):
+		print("bridge_frames: world.generator refused: %s" % str(kr))
+		quit(1)
+		return
+	menu.call("set_world_seed", _seed)
+	var wr: Dictionary = menu.call("start_watch_world", _years)
+	print("bridge_frames: watch world %s" % str(wr))
+	var t0 := Time.get_ticks_msec()
+	var lr: Dictionary = menu.call("launch_new_world")
+	print("bridge_frames: launch ok=%s settlement=%s" % [str(lr.get("ok", false)), str(lr.get("settlement_name", ""))])
+	while _valley() == null and Time.get_ticks_msec() - t0 < 180000:
+		await process_frame
+	await _seconds(8.0)
+	var lv := _valley()
+	if lv == null:
+		print("bridge_frames: no valley")
+		quit(1)
+		return
+	var world: ValleyWorld = lv.get("world")
+	var rg: RegionPager = world.region
+	if rg == null or rg.design == null or rg.design.settlement_recs.is_empty():
+		print("bridge_frames: no settlements (set REALM_REGION=1)")
+		quit(1)
+		return
+	var rider := lv.get("player_actor") as RigActor
+	var pc := lv.get("player_ctrl") as PlayerController
+	pc.set("input_enabled", false)
+	var orient := ValleyOrientation.of(lv)
+	if orient != null:
+		if ValleyOrientation.is_asking(lv):
+			orient.call("_on_road_choice", "skip")
+		else:
+			orient.choose("skip")
+		orient.choose("hide")
+		await _seconds(0.5)
+	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	lv.call("set_live_weather", "clear")
+	var cam := Camera3D.new()
+	cam.far = 1200.0
+	cam.fov = 62.0
+	root.add_child(cam)
+	var tag := "%s_s%d_y%d" % [_preset, _seed, _years]
+	var rows: Array = []
+	for rec: Dictionary in rg.design.settlement_recs:
+		var hid := String(rec["hamlet_id"])
+		if _only != "" and hid != _only:
+			continue
+		var c: Vector2 = rec["pos"]
+		var arr: Vector2 = rec["arrival"]
+		var out_d := (arr - c).normalized()
+		var civic := {}
+		for b: Dictionary in rec["buildings"]:
+			if String(b["role"]) != "home" and civic.is_empty():
+				civic = b
+		var look_c: Vector2 = (civic["pos"] as Vector2) if not civic.is_empty() else c
+		var views: Array = [["a_road70", arr + out_d * 70.0, c], ["b_road35", arr + out_d * 35.0, c], ["c_arrival", arr, c],
+			["d_square", c + out_d * 8.0, look_c]]
+		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
+		snap["hour"] = _hour
+		snap["minute"] = 0
+		var n := 0
+		for v: Array in views:
+			var at: Vector2 = v[1]
+			var tgt: Vector2 = v[2]
+			var d := (tgt - at).normalized()
+			var stand := at - d * 3.0
+			world.teleport_player(rider, Vector3(stand.x, world.ground_y_at(stand.x, stand.y) + 0.3, stand.y))
+			rider.set("face_yaw", atan2(d.x, d.y))
+			pc.set("cam_yaw", atan2(-d.x, -d.y))
+			await _until(func() -> bool: return rg.collision_live(at.x, at.y) and rg.collision_live(tgt.x, tgt.y), 90.0)
+			await _seconds(3.0)
+			lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
+				"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+			cam.global_position = Vector3(at.x, world.ground_y_at(at.x, at.y) + EYE_M, at.y)
+			cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + 3.0, tgt.y))
+			cam.make_current()
+			await _seconds(2.0)
+			var name := "%s_%s_%d_%s" % [tag, hid, n, v[0]]
+			print("bridge_frames: %s live %d" % [name, int(rg.stats["blocks_live"])])
+			await _save(name)
+			n += 1
+		var types := {}
+		for b2: Dictionary in rec["buildings"]:
+			types[String(b2["type"])] = int(types.get(String(b2["type"]), 0)) + 1
+		var pl: Dictionary = rec.get("plan", {})
+		print("bridge_frames: %s %s kind %s tier %s culture %s biome %s buildings %d %s" % [hid, String(rec["name"]), String(pl.get("kind_id", "")),
+			String(pl.get("tier_name", "")), String(rec["culture"]), String(rec["biome"]), (rec["buildings"] as Array).size(), str(types)])
+		rows.append({"hamlet": hid, "name": rec["name"], "plan": pl, "culture": rec["culture"], "biome": rec["biome"], "types": types})
+	_write("bridge_frames_%s.json" % tag, {"gpu": RenderingServer.get_video_adapter_name(), "rows": rows})
+	quit()
+
+
+func _until(done: Callable, seconds: float) -> void:
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < end and not bool(done.call()):
+		await process_frame
