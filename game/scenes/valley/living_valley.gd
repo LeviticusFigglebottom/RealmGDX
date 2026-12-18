@@ -573,6 +573,10 @@ func _ready() -> void:
 	_rt_mark(&"audio")  # P1 perf: _ready phases
 	_load_mark("audio_stack")
 	_spawn_local_player()
+	if _initial_load_path == "" and world.region != null:      # cloud F: New Journey's start.place (region on only)
+		var start_at := world.start_place()
+		if start_at.is_finite():
+			world.arrive(player_actor, start_at)
 	_rt_mark(&"player")  # P1 perf: _ready phases
 	_load_mark("player")
 	_mount_autosave()
@@ -2122,7 +2126,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
+		world.teleport_player(player_actor, SettlementEntrances.way_back(self, p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2449,9 +2453,14 @@ func action_context_interact() -> void:
 			if best_kind == "wilderness_site":
 				action_open_wilderness_site(best_id)
 				return
+	if not _in_dungeon and SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
 	if not _in_dungeon and FlagonDoor.of(self).try_interact(pos):  # WS2: the Flagon's door enters the inn
 		return
 	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
+		return
+	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
+		return
+	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return

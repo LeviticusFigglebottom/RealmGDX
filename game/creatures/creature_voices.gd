@@ -51,7 +51,7 @@ func _f(id: int, lo: float, hi: float) -> float:
 
 
 ## One frame. `ear` is where the listener stands; `gait` how he moves (WildlifeHerds.gait_of).
-func tick(dt: float, ear: Vector3, gait: String, night: bool, yard: YardAnimals, wild: WildlifeHerds, traffic: RoadTraffic, combat: Object) -> void:
+func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardAnimals], wild: WildlifeHerds, traffic: RoadTraffic, combat: Object) -> void:
 	now += dt
 	_wait += dt
 	if _wait < POLL_S:
@@ -59,7 +59,9 @@ func tick(dt: float, ear: Vector3, gait: String, night: bool, yard: YardAnimals,
 	_wait = 0.0
 	_ear = ear
 	_night = night
-	if yard != null:
+	for yard in yards:                    # every settlement's animals share this one clock and its pauses
+		if yard == null or not is_instance_valid(yard):
+			continue
 		for b in yard.beasts:
 			_watch(b.id, b.species, Vector3(b.pos.x, b.y, b.pos.y), int(b.mode), b.clip, b.mode == YardAnimals.Mode.FLEE, gait)
 	if wild != null:

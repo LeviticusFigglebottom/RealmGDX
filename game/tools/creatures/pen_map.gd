@@ -66,10 +66,9 @@ func _run() -> void:
 		var dot := func(p: Vector2, r: int, col: Color) -> void:
 			var q := Vector2i((p - lo) * PX)
 			img.fill_rect(Rect2i(q - Vector2i(r, r), Vector2i(r * 2, r * 2)).intersection(Rect2i(Vector2i.ZERO, img.get_size())), col)
-		for cells: Dictionary in (lv.world.overworld.get(&"_tree_hash") as Dictionary).values():
-			for list: Array in cells.values():
-				for xf: Transform3D in list:
-					dot.call(Vector2(xf.origin.x, xf.origin.z), 4, Color(0.0, 0.25, 0.05))
+		var solids := YardAnimals.flora_solids(lv.world)
+		for sp2 in solids:
+			dot.call(sp2, 4, Color(0.0, 0.25, 0.05))
 		# Carts, ricks, stalls and other standing things: purple rings (what flora keeps clear of, and the props' own list).
 		var rings: Array = (lv.world.overworld.get(&"keep_clear") as Array).duplicate()
 		rings.append_array(ValleyGroundedProps.of(lv)._keep)
@@ -89,6 +88,58 @@ func _run() -> void:
 		if d.yard != null:
 			for b in d.yard.beasts:
 				dot.call(b.pos, 3, Color(1.0, 0.55, 0.1))
+		# find=<pen>,<pen>: the nearest place for each where no tree stands in or near it and its whole fence can stand.
+		var rings2: Array = rings
+		for id: String in String(opt.get("find", "")).split(",", false):
+			if d.yard == null or d.yard.pens == null or not d.yard.pens.pens.has(id):
+				continue
+			var pc0: Vector2 = d.yard.pens.pens[id]["centre"]
+			var ph: Vector2 = d.yard.pens.pens[id]["half"]
+			var keep := float(opt.get("clear", "3.0"))
+			var near_trees := 0
+			for sp3 in solids:
+				near_trees += 1 if absf(sp3.x - pc0.x) < ph.x + keep and absf(sp3.y - pc0.y) < ph.y + keep else 0
+			var best := Vector2.INF
+			for dj in range(-40, 41):
+				for di in range(-40, 41):
+					var cc := pc0 + Vector2(di, dj)
+					if best != Vector2.INF and (cc - pc0).length() >= (best - pc0).length():
+						continue
+					var ok := true
+					for sp3 in solids:
+						if absf(sp3.x - cc.x) < ph.x + keep and absf(sp3.y - cc.y) < ph.y + keep:
+							ok = false
+							break
+					if not ok:
+						continue
+					for oid: String in d.yard.pens.pens:
+						var oc: Vector2 = d.yard.pens.pens[oid]["centre"]
+						var oh: Vector2 = d.yard.pens.pens[oid]["half"]
+						if oid != id and absf(oc.x - cc.x) < oh.x + ph.x + 3.0 and absf(oc.y - cc.y) < oh.y + ph.y + 3.0:
+							ok = false
+					for k_v: Variant in rings2:
+						if k_v is Vector3 and absf(k_v.x - cc.x) < ph.x + k_v.z + 1.0 and absf(k_v.y - cc.y) < ph.y + k_v.z + 1.0:
+							ok = false
+					if plan != null and ok:
+						for run: Dictionary in plan.get("runs"):
+							for rp: Vector2 in run["pts"]:
+								if absf(rp.x - cc.x) < ph.x + 1.0 and absf(rp.y - cc.y) < ph.y + 1.0:
+									ok = false
+					var qy := -ph.y - 1.0
+					while ok and qy <= ph.y + 1.0:
+						var qx := -ph.x - 1.0
+						while ok and qx <= ph.x + 1.0:
+							var q := cc + Vector2(qx, qy)
+							var hr2: Vector2 = field.call(&"height_range", q.x, q.y, 0.25, 0.25)
+							if float(field.call(&"road_edge_at", q.x, q.y)) < 1.0 or float(field.call(&"river_edge_at", q.x, q.y)) < 1.0 \
+									or hr2.y - hr2.x >= StockPens.STEP_MAX_M or not int(field.call(&"mat_at", q.x, q.y)) in YardAnimals.GRASS \
+									or (d.nav != null and d.nav.box_index_at(q, 0.5) >= 0):
+								ok = false
+							qx += 0.5
+						qy += 0.5
+					if ok:
+						best = cc
+			print("find %s: %d trees in or within %.1f m of it now; nearest clear place %s (move by %s), relative to %s: %s" % [id, near_trees, keep, best, best - pc0, near, best - c])
 		for k in range(-int(half.x / 10.0), int(half.x / 10.0) + 1):
 			img.fill_rect(Rect2i(int((half.x + k * 10.0) * PX), 0, 1, img.get_height()), Color(0, 0, 0) if k == 0 else Color(0.3, 0.3, 0.3))
 		for k in range(-int(half.y / 10.0), int(half.y / 10.0) + 1):

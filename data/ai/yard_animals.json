@@ -3,16 +3,18 @@
   "id": "yard_animals",
   "version": 1,
   "doc": "The tame animals of Belorgard and its farm, read by game/ai/yard_animals.gd. `flocks` are who lives where: a species of data/creatures, how many, in which coats, round a landmark (offset in metres, x east and z south) and how far they stray. `habits` are how they live: speeds, what they do between walks (a clip, for how long, how often), how near a stranger may come (shy_m), who runs up to greet one (greets_m), and the clip they sleep in.",
+  "settlement": "belorgard",
+  "settlement_doc": "Whose flocks and pens these are. A yard made for another settlement (game/world/settlement/settlement_animals.gd) gets none of them; a row may name another settlement with its own `settlement`.",
   "draw_radius_m": 110,
   "shadow_m": 18,
   "night": ["20:30", "05:30"],
   "pens_doc": "Post-and-rail pens (game/creatures/stock_pens.gd): `half` is half the size in metres, a gate is [side, metres from the side's middle, width]. A flock with `pen` lives in it.",
   "pens": [
-    {"id": "cow_field", "near": "farmland_barn", "offset": [29, -7.5], "half": [8, 9.5], "gates": [["w", 7, 3]]},
+    {"id": "cow_field", "near": "farmland_barn", "offset": [27, -7.5], "half": [6.5, 9.5], "gates": [["w", 7, 3]]},
     {"id": "pig_pen", "near": "farmland_barn", "offset": [7.5, -12.5], "half": [3.5, 4.5], "gates": [["s", 0, 2.5]]},
-    {"id": "goat_pen", "near": "farmland_barn", "offset": [46.5, -7.5], "half": [6.5, 6], "gates": [["s", 0, 2.5]]},
+    {"id": "goat_pen", "near": "farmland_barn", "offset": [8.5, -0.5], "half": [2.5, 3.5], "gates": [["n", -1, 2]]},
     {"id": "harrows_paddock", "near": "village_center", "offset": [31.5, 55], "half": [7.5, 6.5], "gates": [["w", -2, 3]]},
-    {"id": "sheep_fold", "near": "farmland_barn", "offset": [-41.5, -4], "half": [7.5, 8], "gates": [["e", 0, 3]]}
+    {"id": "sheep_fold", "near": "farmland_barn", "offset": [-26.5, -4], "half": [6.5, 6.5], "gates": [["e", 0, 3]]}
   ],
   "flocks": [
     {"id": "well_hens", "species": "hen", "n": 5, "coats": ["red", "white", "speckled", "red", "red"], "near": "village_well", "offset": [-7, 6], "radius_m": 5, "habit": "fowl"},
@@ -21,7 +23,7 @@
     {"id": "green_dog", "species": "dog", "n": 1, "coats": ["collie"], "near": "village_center", "offset": [5, 7], "radius_m": 9, "habit": "dog"},
     {"id": "tavern_cat", "species": "cat", "n": 1, "coats": ["ginger"], "near": "tavern_door", "offset": [4, 3], "radius_m": 4, "habit": "cat"},
     {"id": "granary_cats", "species": "cat", "n": 2, "coats": ["tabby", "black"], "near": "granary", "offset": [-1, 8], "radius_m": 7, "habit": "cat"},
-    {"id": "farm_cows", "species": "cow", "n": 4, "coats": ["red", "pied", "dun", "red"], "near": "farmland_barn", "pen": "cow_field", "habit": "cattle"},
+    {"id": "farm_cows", "species": "cow", "n": 6, "coats": ["red", "pied", "dun", "red", "pied", "red"], "near": "farmland_barn", "pen": "cow_field", "habit": "cattle"},
     {"id": "harrows_mare", "species": "horse", "n": 1, "coats": ["dun"], "near": "village_center", "pen": "harrows_paddock", "habit": "horses"},
     {"id": "harrows_mule", "species": "mule", "n": 1, "coats": ["chestnut"], "near": "village_center", "pen": "harrows_paddock", "habit": "horses"},
     {"id": "farm_sheep", "species": "sheep", "n": 7, "coats": ["cream", "cream", "grey", "cream", "black", "cream", "grey"], "near": "farmland_barn", "pen": "sheep_fold", "habit": "flock"},
