@@ -56,3 +56,10 @@ build/linux/directives_test: tests/directives_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/directives_test.cpp $(LIB_LOBJ) -o $@ -pthread
 directives_test: build/linux/directives_test
 .PHONY: directives_test
+
+# The instanced battle (OP_P_BATTLE): the hold, the close's numbers, save/load with a held pair, no draw (tests/battle.sh)
+build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/battle_test.cpp $(LIB_LOBJ) -o $@ -pthread
+battle_test: build/linux/battle_test
+.PHONY: battle_test
