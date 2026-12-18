@@ -1,6 +1,6 @@
 # Lane c-packs: layered data packs
 
-Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `07954815`. Sixth session (2026-12-18); what
+Branch `claude/cloud-c-packs`. Contains `claude/overhaul-integration` @ `eaaf71f4`. Sixth session (2026-12-18); what
 it did is the next section, the hand-over is the last.
 
 ## State
@@ -29,8 +29,9 @@ resolver, `siblings_alike`, craft and field caches keyed by pack content) is all
 
 | Item | What | Proof |
 |---|---|---|
-| Merges | integration `abe8c832` (`5b07ab07`) and `07954815` (`22492204`); the only conflict both times was `docs/FORK_DRIFT.md`, regenerated with `fork_drift.py --write-doc` | `fork_drift --check` fresh |
+| Merges | integration `abe8c832` (`5b07ab07`), `07954815` (`22492204`), `2b115976` (`41e781dc`), `cd896c90` (`35ca7bbf`), `4881c47a` (`7508bed6`; a helper pushed the same merge as `835d5a72`, identical tree, joined at `8dc04d55`) and `eaaf71f4` (`acee5c28`, release-smoke files only). The only conflict each time was `docs/FORK_DRIFT.md`, regenerated with `fork_drift.py --write-doc` | `fork_drift --check` fresh |
 | Rule rows | integration had added 8 data files with no rule row, so `mod_lint` failed `test_spec_covers_every_open_data_file` and the parity fixture went stale (data_tools 58/60 on the first merge). Rows added for `ai/animal_voices.json` (`species` map), `ui/codex_words.json` (`chapters`, `entries` maps), `world/settlement_people.json`, `world/settlement_talk.json` (plain objects), `world/settlement_animals.json` (`habits` map, `rules` list by `id`), `world/settlement_rules.json` (`trades` by `id`, `centres`, `patterns` maps; `layout_bias` has a `""` key and is left a plain object), `world/journey_starts.json` (`places` by `place`), `dungeons/site_kinds.json` (`origins`, `packs` maps). No model kind or grid assumed. Their readers already read through `DataRoot.load_json`. | mod_lint 159/159, `sixth.rule_row.*` (8) |
+| More rule rows | later heads added `combat/view_framing.json` (plain object; read through `CombatData`) and `world/settlement_dress.json` (`trades` map; `sizes` holds lists and stays plain). Both readers already use the resolver | `sixth.rule_row.*` (now 10), mod_lint 159/159 |
 | Migration: `SettlementPlanner.biome_settlement` | cloud F's planner read `biomes/<id>.json` with its own `FileAccess` + `JSON.parse_string`; now `DataRoot.load_json` (the same read when nothing is layered; null when missing or not JSON). 5 lines, function-scoped | `sixth.planner.*` (6): no pack = core block, missing biome = `{}`, a pack's override and new biome are seen, core again without the pack; settlement suites (Gates) |
 | INBOX 12:44 proof | one key function: `ShippedCache.data_key()` (core data hash, memoised per data folder; `DataPacks.content_key()` asked on every call and folded in when not `""`). `VoxelTerrainField._cache_path` and `VoxelCraftJob._sources_hash` add it when a layer is active. `cache.*` proves it for prefab data (`structures/`); new `sixth.terrain_*` proves it for terrain data: a pack changing one number in a biome's `terrain` block moves `data_key`, the shipped field name (no such file shipped) and the field's `user://` key, and all come back without the pack | `cache.*`, `sixth.terrain_*` (4); `test_shipped_cache` 6/6 (its SC05 is the perf lane's copied-data miss); `shipped_cache_check.sh` (Gates) |
 
@@ -340,20 +341,37 @@ required. Knobs registered at run time through `register_dynamic_knob` are outsi
 
 ## Gates
 
-Sixth session (WIP, Linux, Godot through the shared limiter), on `22492204` (+ `c744edd9`, test only): `test_data_packs`
-**567/567**, `test_shipped_cache` **6/6**, `test_shipped_cache_fresh` **2/2**, 0 script errors; mod_lint pytest
-159/159; `data_tools_ci.sh` **60/60** (on `16ff8191`, before the `07954815` merge; 58/60 on the first merge, before
-the rule rows); `overhaul_checks_ci.sh` exit 0 (pytest 69/69). Queued behind other lanes' Godot runs:
-`shipped_cache_check.sh`, the six `test_settlement_*` suites, `test_region_plan`.
+**Sixth session, final, on `8dc04d55`** (= integration `4881c47a` + this lane; `acee5c28` adds only integration's
+release-smoke files from `eaaf71f4`, no input of these gates). Linux, Godot through the shared limiter, toolchain
+rebuilt and project reimported after the merge:
 
-WIP (19:00 UTC, fifth session): the full core list is running on `8895c493` (50 of 117 done, 0 failures; the
-Godot slots are shared by six lanes). This commit differs from that tree only in pack-only paths: the report wording
-for a pack's own remove-then-add, 19 more forbidden extensions in the rule file, tests, docs. Measured on this
-commit: mod_lint pytest 159/159, parity fixture current, `test_data_packs` 549/549. Measured on `8895c493` /
-`53f9f63a`: `data_tools_ci.sh` 60/60, `overhaul_checks_ci.sh` exit 0 (pytest 68/68), `shipped_cache_check.sh` PASS.
-The hand-over section replaces this note when the core run ends.
+| Gate | Result |
+|---|---|
+| `test_data_packs` (core list) | **569/569**, 0 script errors (494 at the start of the fifth session; + `sixth.*`) |
+| `test_shipped_cache` / `test_shipped_cache_fresh` | **6/6** / **2/2** (no pack: shipped files hit) |
+| `tools/ci/shipped_cache_check.sh` | **PASS**: 14 files, 30,772,094 bytes; rebaked bytes equal the shipped ones |
+| `test_region_plan` (reads biomes through `DataRoot`) | **71/71** |
+| `test_settlement_planner`, `_places`, `_start`, `_reasons`, `_doors`, `_actors` (delta for the planner migration) | all PASS (planner 20/20, reasons 53/53), 0 script errors |
+| `tools/ci/data_tools_ci.sh` | **60/60** |
+| `tools/ci/overhaul_checks_ci.sh` | exit 0, pytest 69/69 |
+| mod_lint pytest / parity fixture / example pack `--strict` | 159/159 / current / rc 0 |
+
+One false alarm on the way, recorded so nobody chases it: on `a5a71f22` four settlement suites failed with
+`Identifier "SettlementDress" not declared` and the planner suite timed out, because the project had not been
+reimported after a merge that added that `class_name`. After the toolchain rerun (reimport) all six pass.
+
+Digests: no pack is active in any of these runs, and the no-pack path is `load_core_json`; `identity.*` (268-file
+digest against an independent read) passes inside `test_data_packs`, the shipped cache rebakes byte-identical.
 
 ## Shared files edited
+
+Sixth session:
+
+- `game/world/settlement/settlement_planner.gd` (cloud F): `biome_settlement`, 5 lines, function-scoped; the same read
+  when nothing is layered.
+- `data/packs/registries.json`: 10 rule rows for data files integration added.
+- `game/core/tests/test_data_packs.gd`: `sixth.*`.
+- `docs/FORK_DRIFT.md` regenerated at each merge.
 
 Fifth session:
 
@@ -441,4 +459,6 @@ byte is what it was.
 
 ## Ready to merge
 
-READY_BLOCK
+**READY** at the head named in the lane's last commit message (integration `eaaf71f4` merged). Gates above.
+Shared files edited this session: `game/world/settlement/settlement_planner.gd` (`biome_settlement`, 5 lines; cloud
+F's file), `data/packs/registries.json` (10 rows), `docs/FORK_DRIFT.md` (regenerated). Frames owed: none.
