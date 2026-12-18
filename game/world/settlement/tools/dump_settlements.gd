@@ -108,6 +108,18 @@ func _picture(rec: Dictionary, path: String, m: float, span: float) -> void:
 	var o := PackedFloat64Array()
 	o.resize(RegionDesign.O_N)
 	var pads: PackedFloat64Array = design.site_pads
+	# Pads by 8 m cell of the picture (a town has thousands: each pixel tests only its cell's), kept in order.
+	var cells := {}
+	for p0 in range(0, pads.size(), 8):
+		var rr0 := maxf(pads[p0 + 2], maxf(pads[p0 + 5], pads[p0 + 6]))
+		for cx0 in range(int(floor((pads[p0] - rr0 - x0) / 8.0)), int(floor((pads[p0] + rr0 - x0) / 8.0)) + 1):
+			for cz0 in range(int(floor((pads[p0 + 1] - rr0 - z0) / 8.0)), int(floor((pads[p0 + 1] + rr0 - z0) / 8.0)) + 1):
+				var ck := Vector2i(cx0, cz0)
+				if not cells.has(ck):
+					cells[ck] = PackedInt32Array()
+				var arr: PackedInt32Array = cells[ck]
+				arr.append(p0)
+				cells[ck] = arr
 	for j in n:
 		for i in n:
 			var x := x0 + (float(i) + 0.5) * m
@@ -121,7 +133,7 @@ func _picture(rec: Dictionary, path: String, m: float, span: float) -> void:
 			if ri.x < 0.0:
 				col = Color(0.2, 0.35, 0.7)
 			# The site pads (last one wins, as in the cell pass).
-			for p in range(0, pads.size(), 8):
+			for p: int in cells.get(Vector2i(int(floor((x - x0) / 8.0)), int(floor((z - z0) / 8.0))), PackedInt32Array()):
 				var dx := x - pads[p]
 				var dz := z - pads[p + 1]
 				var inside := false

@@ -139,8 +139,10 @@ static func _lane(pts: PackedVector2Array, hw: float, from_m := 0.0) -> Dictiona
 
 
 ## True when `p` lies within `d` of any street of `streets`.
-static func _near_street(p: Vector2, streets: Array, d: float) -> bool:
+static func _near_street(p: Vector2, streets: Array, d: float, skip: Dictionary = {}) -> bool:
 	for st: Dictionary in streets:
+		if st == skip:
+			continue
 		if SettlementPlanner.poly_dist(p, st["points"]) < d + float(st["half_width"]):
 			return true
 	return false
@@ -149,7 +151,7 @@ static func _near_street(p: Vector2, streets: Array, d: float) -> bool:
 ## The lanes of a layout, added to `streets` (the planner's: the real roads cut at the reach, and the pattern's own).
 ## `reach`: how far the town reaches from its centre (m); `tr`: the tier's rules; `first`: the first road's way out.
 static func network(design: RegionDesign, c: Vector2, streets: Array, net: String, tr: Dictionary, reach: float,
-		first: Vector2, s: int, ent: int) -> Array:
+		first: Vector2, s: int, ent: int, frontage_m := 0.0) -> Array:
 	var out := streets.duplicate()
 	var hw := float(tr.get("lane_half_m", 1.75))
 	var block := float(tr.get("block_m", 30.0))
@@ -172,39 +174,10 @@ static func network(design: RegionDesign, c: Vector2, streets: Array, net: Strin
 							and absf(off) < block * 0.5:
 						continue
 					for run: PackedVector2Array in _dry_runs(design, a, b, block * 0.6):
-						out.append(_lane(_through_centre(run, c, sq), hw))
+						for half_run: PackedVector2Array in _outward(run, c, sq, block * 0.4):
+							out.append(_lane(half_run, hw))
 		"radial":
-			# Spokes from the square (the real roads are some of them), and rings round it at tiers.rings_frac.
-			var spokes := int(tr.get("spokes", 6))
-			var dirs := SettlementPlanner.dodecagon()
-			var start := 0
-			var best := -2.0
-			for i in dirs.size():
-				if dirs[i].dot(first) > best:
-					best = dirs[i].dot(first)
-					start = i
-			var stride := maxi(1, int(round(12.0 / float(spokes))))
-			for i2 in range(0, 12, stride):
-				var d: Vector2 = dirs[(start + i2) % 12]
-				var covered := false
-				for st: Dictionary in out:
-					if bool(st["real"]) or not bool(st.get("lane", false)) and not bool(st["ring"]):
-						var pts: PackedVector2Array = st["points"]
-						if pts.size() >= 2 and (SettlementPlanner.poly_at(pts, 12.0)[0] - c).normalized().dot(d) > 0.9:
-							covered = true
-				if covered:
-					continue
-				for run2: PackedVector2Array in _dry_runs(design, c + d * (sq + 2.0), c + d * reach, block * 0.6):
-					out.append(_lane(run2, hw))
-			for rf: Variant in tr.get("rings_frac", [0.5]):
-				var rr := reach * float(rf)
-				for k2 in 12:
-					var a2 := c + dirs[k2] * rr
-					var b2 := c + dirs[(k2 + 1) % 12] * rr
-					for run3: PackedVector2Array in _dry_runs(design, a2, b2, 4.0, 2.0):
-						var lane := _lane(run3, hw)
-						lane["ring_arc"] = true
-						out.append(lane)
+			_radial(design, c, out, tr, reach, first, sq, hw, block, s, ent, 0.0, 0.0)
 		"linear":
 			# One spine (the main road through), back lanes behind each row of plots on both sides of it.
 			var spine := first
@@ -214,7 +187,8 @@ static func network(design: RegionDesign, c: Vector2, streets: Array, net: Strin
 				var a3 := c + nrm * back * side - spine * reach * 0.8
 				var b3 := c + nrm * back * side + spine * reach * 0.8
 				for run4: PackedVector2Array in _dry_runs(design, a3, b3, block):
-					out.append(_lane(run4, hw))
+					for half4: PackedVector2Array in _outward(run4, c, 0.0, block * 0.4):
+						out.append(_lane(half4, hw))
 				# a cross lane from the spine to each back lane, every block_m * 2
 				var k3 := -reach * 0.6
 				while k3 <= reach * 0.6:
@@ -225,54 +199,135 @@ static func network(design: RegionDesign, c: Vector2, streets: Array, net: Strin
 		_:
 			# organic: lanes branch off every street already there (the real roads first), at uneven steps, on
 			# alternate sides, leaning forward or back, each with one bend.
+			# Irregular spokes and broken rings (an old town's ways converge on its market), then generations of lanes
+			# branching off them until the frontage holds the homes (frontage_m), at most tiers.organic_generations;
+			# a ring branches outward only.
+			_radial(design, c, out, tr, reach, first, sq, hw, block, s, ent, float(tr.get("organic_jitter", 0.3)), float(tr.get("organic_drop", 0.3)))
 			var mains := out.duplicate()
 			var q := 0
-			for mi in mains.size():
-				var st2: Dictionary = mains[mi]
-				if bool(st2["ring"]):
-					continue
-				var pts2: PackedVector2Array = st2["points"]
-				var L := SettlementPlanner.poly_len(pts2)
-				var k4 := sq + block * (0.5 + 0.5 * RealmRng.draw_f01(s, ent, S_NET, 100 + mi))
-				var side2 := 1.0 if RealmRng.draw_f01(s, ent, S_NET, 200 + mi) < 0.5 else -1.0
-				while k4 < L - block * 0.3:
-					q += 1
-					var pa: Array = SettlementPlanner.poly_at(pts2, k4)
-					var tg: Vector2 = pa[1]
-					var lean := RealmRng.draw_f01(s, ent, S_NET, 300 + q) * 1.2 - 0.6
-					var d2 := (Vector2(-tg.y, tg.x) * side2 + tg * lean).normalized()
-					var len1 := reach * (0.25 + 0.25 * RealmRng.draw_f01(s, ent, S_NET, 400 + q))
-					var bend := RealmRng.draw_f01(s, ent, S_NET, 500 + q) * 0.8 - 0.4
-					var d3 := (d2 + Vector2(-d2.y, d2.x) * bend).normalized()
-					var p0: Vector2 = (pa[0] as Vector2) + d2 * (float(st2["half_width"]) + 0.5)
-					var p1 := p0 + d2 * len1 * 0.55
-					var p2 := p1 + d3 * len1 * 0.45
-					if p2.distance_to(c) > reach * 1.05:
-						p2 = c + (p2 - c).normalized() * reach * 1.05
-					var pieces := _dry_runs(design, p0, p1, len1 * 0.5)
-					if not pieces.is_empty() and (pieces[0] as PackedVector2Array)[0].distance_to(p0) < 0.5:
-						var pts3 := PackedVector2Array([p0, (pieces[0] as PackedVector2Array)[1]])
-						if (pieces[0] as PackedVector2Array)[1].distance_to(p1) < 0.5:
-							for run6: PackedVector2Array in _dry_runs(design, p1, p2, 2.0):
-								if run6[0].distance_to(p1) < 0.5:
-									pts3.append(run6[1])
-								break
-						out.append(_lane(pts3, hw))
-					side2 = -side2
-					k4 += block * (0.7 + 0.6 * RealmRng.draw_f01(s, ent, S_NET, 600 + q))
+			var have := 0.0
+			for st0: Dictionary in out:
+				if not bool(st0["real"]):
+					have += SettlementPlanner.poly_len(st0["points"])
+			for gen in int(tr.get("organic_generations", 3)):
+				if gen > 0 and have >= frontage_m:
+					break
+				var born: Array = []
+				for mi in mains.size():
+					var st2: Dictionary = mains[mi]
+					var pts2: PackedVector2Array = st2["points"]
+					var L := SettlementPlanner.poly_len(pts2)
+					var ring2 := bool(st2["ring"])
+					var k4 := (0.0 if ring2 else sq if bool(st2["real"]) or not bool(st2.get("lane", false)) else 3.0) + block * (0.2 + 0.6 * RealmRng.draw_f01(s, ent, S_NET, 100 + mi + 1000 * gen))
+					var side2 := 1.0 if RealmRng.draw_f01(s, ent, S_NET, 200 + mi + 1000 * gen) < 0.5 else -1.0
+					while k4 < L - 4.0:
+						q += 1
+						var pa: Array = SettlementPlanner.poly_at(pts2, k4)
+						var tg: Vector2 = pa[1]
+						var lean := RealmRng.draw_f01(s, ent, S_NET, 300 + q) * 1.2 - 0.6
+						if ring2:
+							side2 = 1.0 if Vector2(-tg.y, tg.x).dot((pa[0] as Vector2) - c) > 0.0 else -1.0
+						var d2 := (Vector2(-tg.y, tg.x) * side2 + tg * lean).normalized()
+						var len1 := reach * (0.35 + 0.3 * RealmRng.draw_f01(s, ent, S_NET, 400 + q)) * (1.0 if gen == 0 else 0.75)
+						var bend := RealmRng.draw_f01(s, ent, S_NET, 500 + q) * 0.8 - 0.4
+						var d3 := (d2 + Vector2(-d2.y, d2.x) * bend).normalized()
+						var p0: Vector2 = (pa[0] as Vector2) + d2 * (float(st2["half_width"]) + 0.5)
+						var p1 := p0 + d2 * len1 * 0.55
+						var p2 := p1 + d3 * len1 * 0.45
+						if p2.distance_to(c) > reach * 1.05:
+							p2 = c + (p2 - c).normalized() * reach * 1.05
+						var pieces := _dry_runs(design, p0, p1, len1 * 0.5)
+						# a lane that would run into another street's frontage stops short of it
+						if not pieces.is_empty() and (pieces[0] as PackedVector2Array)[0].distance_to(p0) < 0.5 \
+								and not _near_street(p1, out, block * 0.35, st2):
+							var pts3 := PackedVector2Array([p0, (pieces[0] as PackedVector2Array)[1]])
+							if (pieces[0] as PackedVector2Array)[1].distance_to(p1) < 0.5 and not _near_street(p2, out, block * 0.35, st2):
+								for run6: PackedVector2Array in _dry_runs(design, p1, p2, 2.0):
+									if run6[0].distance_to(p1) < 0.5:
+										pts3.append(run6[1])
+									break
+							var ln := _lane(pts3, hw)
+							out.append(ln)
+							born.append(ln)
+							have += SettlementPlanner.poly_len(pts3)
+						side2 = -side2
+						k4 += block * (0.5 + 0.5 * RealmRng.draw_f01(s, ent, S_NET, 600 + q))
+				mains = out.duplicate()                        # every street may branch again where it has room
 	return out
 
 
-## A grid lane that passes the square is split there (the square stays open): the longer piece, or both when each
-## is long enough, start at the square's edge.
-static func _through_centre(run: PackedVector2Array, c: Vector2, sq: float) -> PackedVector2Array:
-	if SettlementPlanner.seg_dist(c, run[0], run[1]) >= sq:
-		return run
+## Spokes from the square (the real roads are some of them) and rings round it at tiers.rings_frac, appended to
+## `out`. `jitter` bends each spoke and moves each ring corner in and out by that share; `drop` leaves out that
+## share of the spokes and ring arcs (0, 0: the planned radial town).
+static func _radial(design: RegionDesign, c: Vector2, out: Array, tr: Dictionary, reach: float, first: Vector2, sq: float,
+		hw: float, block: float, s: int, ent: int, jitter: float, drop: float) -> void:
+	var spokes := int(tr.get("spokes", 6))
+	var dirs := SettlementPlanner.dodecagon()
+	var start := 0
+	var best := -2.0
+	for i in dirs.size():
+		if dirs[i].dot(first) > best:
+			best = dirs[i].dot(first)
+			start = i
+	var stride := maxi(1, int(round(12.0 / float(spokes))))
+	for i2 in range(0, 12, stride):
+		var d: Vector2 = dirs[(start + i2) % 12]
+		if i2 > 0 and RealmRng.draw_f01(s, ent, S_NET, 700 + i2) < drop:
+			continue
+		var covered := false
+		for st: Dictionary in out:
+			if bool(st["real"]) or not bool(st.get("lane", false)) and not bool(st["ring"]):
+				var pts: PackedVector2Array = st["points"]
+				if pts.size() >= 2 and (SettlementPlanner.poly_at(pts, 12.0)[0] - c).normalized().dot(d) > 0.9:
+					covered = true
+		if covered:
+			continue
+		var p0 := c + d * (sq + 2.0)
+		var nd := Vector2(-d.y, d.x)
+		var pm := c + d * reach * 0.55 + nd * reach * jitter * (RealmRng.draw_f01(s, ent, S_NET, 720 + i2) - 0.5)
+		var pe := c + d * reach + nd * reach * jitter * (RealmRng.draw_f01(s, ent, S_NET, 740 + i2) - 0.5)
+		var runs1 := _dry_runs(design, p0, pm, block * 0.6)
+		if runs1.is_empty() or (runs1[0] as PackedVector2Array)[0].distance_to(p0) > 0.5:
+			continue
+		var spoke := PackedVector2Array([p0, (runs1[0] as PackedVector2Array)[1]])
+		if spoke[1].distance_to(pm) < 0.5:
+			for r2: PackedVector2Array in _dry_runs(design, pm, pe, 4.0):
+				if r2[0].distance_to(pm) < 0.5:
+					spoke.append(r2[1])
+				break
+		out.append(_lane(spoke, hw))
+	var ri := 0
+	for rf: Variant in tr.get("rings_frac", [0.5]):
+		ri += 1
+		var corners: Array[Vector2] = []
+		for k in 12:
+			var rr := reach * float(rf) * (1.0 + jitter * (RealmRng.draw_f01(s, ent, S_NET, 800 + k + 20 * ri) - 0.5))
+			corners.append(c + dirs[k] * rr)
+		for k2 in 12:
+			if RealmRng.draw_f01(s, ent, S_NET, 900 + k2 + 20 * ri) < drop:
+				continue
+			for run3: PackedVector2Array in _dry_runs(design, corners[k2], corners[(k2 + 1) % 12], 4.0, 2.0):
+				var lane := _lane(run3, hw)
+				lane["ring_arc"] = true
+				out.append(lane)
+
+
+## A straight lane split where it passes nearest the centre, each piece running outward from there (the plots fill
+## from the centre out, so a town is dense at its heart), the square left open; pieces shorter than `min_m` go.
+static func _outward(run: PackedVector2Array, c: Vector2, sq: float, min_m: float) -> Array:
 	var d := (run[1] - run[0]).normalized()
-	var t := (c - run[0]).dot(d)
-	var a := run[0].distance_to(run[0] + d * (t - sq))
-	var b := (run[0] + d * (t + sq)).distance_to(run[1])
-	return PackedVector2Array([run[0], run[0] + d * (t - sq)]) if a >= b else PackedVector2Array([run[0] + d * (t + sq), run[1]])
+	var L := run[0].distance_to(run[1])
+	var t := clampf((c - run[0]).dot(d), 0.0, L)
+	var mid := run[0] + d * t
+	var gap := 0.0
+	if mid.distance_to(c) < sq:
+		gap = sqrt(maxf(sq * sq - mid.distance_squared_to(c), 0.0))
+	var out: Array = []
+	if L - t - gap >= min_m:
+		out.append(PackedVector2Array([mid + d * gap, run[1]]))
+	if t - gap >= min_m:
+		out.append(PackedVector2Array([mid - d * gap, run[0]]))
+	return out
 
 
 ## Density by distance from the centre: [spacing factor, setback factor] (tiers.dense: near the square, at the edge).

@@ -642,3 +642,49 @@ the arrival, a point 4 m over the building's floor, the ground with its pads and
 the ... near ..." (the POI's name from `data/biomes/_pois.json`, the nearest settlement of the region). Belorgard's portal
 keeps its own lines. Every entrance still leads into the one barrow (slot 0) until the dungeon roster is wired
 (`docs/slice/dungeon-roster/PROPOSAL.md`, the lead's decisions).
+
+## 20. Above the hamlet: villages of a plan, towns, cities, capitals (`settlement_town.gd`, the lead's 10:38 ask)
+
+What the Chronicle hands (docs/prod/worldgen/RECORDS.md section 2, read through the worldgen lane's bridge): `plan.tier_name`,
+`kind_id`, `layout`, `walls {type, rings, gates}`, `districts`, `quarters`, `structures`. A classic world has none of it: the
+region plan's `tier` index (0 hamlet, 1 village, 2 town, 3 city, 4 metropolis) stands in, and the layer starts only at
+`tiers.classic_from` ("town"), so every hamlet and village of a classic world is planned exactly as before.
+
+The layer, in `plan_one`'s order (all data in `data/world/settlement_rules.json` "tiers": `common`, then the tier's own keys):
+
+1. **Size and reach.** A plan's homes come from its households (`PLAN_HOMES`, the bridge); a classic town takes the middle of
+   its tier's range times the size setting. The streets reach `tiers.<tier>.reach_m` (village 55, town 75, city 95,
+   metropolis and capital 110 m), times `rural_spread` and size.
+2. **Layout.** The plan's own `layout` (through settlements.json `layout_aliases`), else the kind's layout weights times the
+   culture's (`cultures/<id>.json` settlement.layout): imperial draws grid, hearthfolk organic, fenfolk linear, wellfolk
+   compact (built as a grid), steppe and canopy rings (built radial). `tiers.net_of` maps each layout to one of four networks.
+3. **Streets.** The real roads stay the main streets. `organic`: a lane branches off each street at uneven steps, on
+   alternate sides, leaning, with one bend. `grid`: lanes every `block_m` on two world axes (the craft turns in quarter
+   turns, so a grid town's houses all square to it), the square left open. `radial`: spokes from the square (the roads are
+   some of them) and rings at `rings_frac` of the reach. `linear`: one spine, a back lane on each side, cross lanes to them.
+   Water cuts every lane. A town's square is `square_m` wide.
+4. **Density.** Plot spacing and setback scale by distance from the centre (`dense`: [spacing, setback] at the square, at
+   the edge): tight frontage round the market, looser at the edge.
+5. **Districts.** The plan's districts, else the kind's (without the "?" ones). Each has an anchor from settlements.json's
+   place words, as `district_place` [how, fraction of reach]: market at the centre, temple and noble on the highest ground of
+   the ring (distinct directions), slum on the lowest at the edge, docks at the nearest river point, garrison by the first
+   gate, palace at the head of the main axis, foreign by the second road's gate, craft behind the market. A plot belongs to
+   its nearest anchor (the market's pull stretched by `market_pull`). A work type named in a district's `types` waits up
+   to `district_patience` tries for a frontage there (as the fishery waits for water); homes take `district_homes` (noble
+   townhouses, market shop houses) and `district_wealth` (noble +1, slum -1: their look and roof).
+6. **Walls.** From `plan.walls` (a classic town: `classic_walls`, palisade for a town, curtain wall from city). An
+   axis-aligned ring round the plots (grown by `margin_m`), whole 8 m runs; a gate where a street goes out (gatehouse, or
+   the palisade's own gate), towers at the corners and every `tower_every` runs for stone. A run over water, on rough
+   ground or on a plot is left out. Runs are the builders' `curtain_wall` and `palisade` with a new **variant `plain`**
+   (the run end to end, no sally port, stair or hoarding; passed through the part's style, keyed in the prefab key).
+7. **Sites.** A town's parts group by 40 m cells (`group_cell_m`), not by street: a site's buildings are one mesh, so the
+   draws stay a few per cell however many lanes there are.
+
+Shared files edited (small): `voxel_craft.gd` (`ctx.variant` into the builder's plan), `voxel_craft_job.gd` (`style_tag`
+adds `|v:<variant>` only when a part has one), `m8_city_structure_builder.gd` `_build_curtain_wall` and
+`m5_structure_builder.gd` `_build_palisade` (the `plain` branch; the default builds as before). Belorgard's parts carry no
+style, so its keys and prefabs do not move.
+
+Tool: `world/settlement/tools/town_plans.gd` (a classic plan's hamlets raised to the tiers given, `tiers=2,3,4`), and the
+worldgen lane's `bridge_plans.gd` for a v2 journey; both print a `TOWN` line per place and draw walls (gates brown, towers
+black), district frames and anchors (pink crosses).
