@@ -69,7 +69,7 @@ func _test_calendar_hud(gs: GameSession) -> void:
 	_check(bool(hud.get_snapshot()["upright"]), "CalendarHud all controls upright (rotation == 0)")
 	var cr_neutral := hud.get_contrast_report()
 	_check(bool(cr_neutral["passes_wcag_aa"]), "neutral skin WCAG AA >= 4.5:1 across all seasons", "min=%.2f" % float(cr_neutral["min_contrast"]))
-	_check(int(snap0["year"]) == 1 and String(snap0["season"]) == "Spring" and String(snap0["month_name"]) == "Firstthaw" and int(snap0["day"]) == 1, "tick 0 == Year 1 Spring Firstthaw Day 1")
+	_check(int(snap0["year"]) == 0 and String(snap0["season"]) == "Spring" and String(snap0["month_name"]) == "Firstthaw" and int(snap0["day"]) == 1, "tick 0 == Year 0 Spring Firstthaw Day 1")
 	_check(String(snap0["time_24h"]) == "00:00" and String(snap0["phase"]) == "Night", "tick 0 == 00:00 Night")
 	var ui0 := hud.get_snapshot()
 	_check(String(ui0["ui_place_text"]) == "Alderford" and bool(ui0["ui_place_visible"]), "place label displayed when provided")
@@ -115,13 +115,13 @@ func _test_calendar_hud(gs: GameSession) -> void:
 	_check(accent_sp != accent_su and accent_su != accent_au and accent_au != accent_wi and accent_sp != accent_wi,
 		"distinct seasonal accent colors across all 4 seasons")
 
-	# End of Year 1 (Day 360 23:59) -> Start of Year 2 (Day 1 00:00)
+	# End of Year 0 (Day 360 23:59) -> Start of Year 1 (Day 1 00:00)
 	var end_y1 := hud.update_from_tick(360 * 1440 - 1)
-	_check(int(end_y1["year"]) == 1 and String(end_y1["season"]) == "Winter" and String(end_y1["month_name"]) == "Snowend" and int(end_y1["day"]) == 30 and String(end_y1["time_24h"]) == "23:59",
-		"Year 1 final tick == Year 1 Winter Snowend Day 30 23:59")
+	_check(int(end_y1["year"]) == 0 and String(end_y1["season"]) == "Winter" and String(end_y1["month_name"]) == "Snowend" and int(end_y1["day"]) == 30 and String(end_y1["time_24h"]) == "23:59",
+		"Year 0 final tick == Year 0 Winter Snowend Day 30 23:59")
 	var start_y2 := hud.update_from_tick(360 * 1440)
-	_check(int(start_y2["year"]) == 2 and String(start_y2["season"]) == "Spring" and String(start_y2["month_name"]) == "Firstthaw" and int(start_y2["day"]) == 1 and String(start_y2["time_24h"]) == "00:00",
-		"Year 2 wrap == Year 2 Spring Firstthaw Day 1 00:00")
+	_check(int(start_y2["year"]) == 1 and String(start_y2["season"]) == "Spring" and String(start_y2["month_name"]) == "Firstthaw" and int(start_y2["day"]) == 1 and String(start_y2["time_24h"]) == "00:00",
+		"Year 1 wrap == Year 1 Spring Firstthaw Day 1 00:00")
 	_check(season_events == ["Spring->Summer", "Summer->Autumn", "Autumn->Winter", "Winter->Spring"],
 		"season_changed emitted all 4 transitions in order", str(season_events))
 
@@ -131,17 +131,17 @@ func _test_calendar_hud(gs: GameSession) -> void:
 
 	# Leap / intercalary day rollover (leap_interval_years = 4)
 	hud.set_calendar_rules(90, 4)
-	# Years 1..3 = 1080 days; Year 4 day 360 = day index 1439; Year 4 leap day = day index 1440; Year 5 day 1 = day index 1441
+	# Years 0..2 = 1080 days; Year 3 day 360 = day index 1439; Year 3 leap day = day index 1440; Year 4 day 1 = day index 1441
 	var y4_d30 := hud.update_from_tick(1439 * 1440 + 12 * 60)
-	_check(int(y4_d30["year"]) == 4 and bool(y4_d30["is_leap_year"]) and not bool(y4_d30["is_leap_day"]) and int(y4_d30["day"]) == 30,
-		"Year 4 day 360 is Snowend Day 30 (leap year, non-leap day)")
+	_check(int(y4_d30["year"]) == 3 and bool(y4_d30["is_leap_year"]) and not bool(y4_d30["is_leap_day"]) and int(y4_d30["day"]) == 30,
+		"Year 3 day 360 is Snowend Day 30 (leap year, non-leap day)")
 	var y4_leap := hud.update_from_tick(1440 * 1440 + 12 * 60)
-	_check(int(y4_leap["year"]) == 4 and bool(y4_leap["is_leap_year"]) and bool(y4_leap["is_leap_day"]) and int(y4_leap["day"]) == 31 and String(y4_leap["leap_day_name"]) == "Yearstide",
-		"Year 4 day 361 is intercalary Yearstide leap day")
+	_check(int(y4_leap["year"]) == 3 and bool(y4_leap["is_leap_year"]) and bool(y4_leap["is_leap_day"]) and int(y4_leap["day"]) == 31 and String(y4_leap["leap_day_name"]) == "Yearstide",
+		"Year 3 day 361 is intercalary Yearstide leap day")
 	_check(String(hud.get_snapshot()["ui_tags_text"]).find("YEARSTIDE") >= 0, "intercalary leap day auto-tags YEARSTIDE")
 	var y5_d1 := hud.update_from_tick(1441 * 1440)
-	_check(int(y5_d1["year"]) == 5 and not bool(y5_d1["is_leap_year"]) and not bool(y5_d1["is_leap_day"]) and String(y5_d1["season"]) == "Spring" and int(y5_d1["day"]) == 1,
-		"Year 5 starts cleanly after leap day on Spring Firstthaw Day 1")
+	_check(int(y5_d1["year"]) == 4 and not bool(y5_d1["is_leap_year"]) and not bool(y5_d1["is_leap_day"]) and String(y5_d1["season"]) == "Spring" and int(y5_d1["day"]) == 1,
+		"Year 4 starts cleanly after leap day on Spring Firstthaw Day 1")
 	hud.set_calendar_rules(90, 0)
 
 	# Dark-place override & rot_ground (`dark_rot`) WCAG AA contrast check

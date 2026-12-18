@@ -215,6 +215,18 @@ func _init() -> void:
 	layer = 20
 
 
+## P1 perf: where _ensure_built and bind_world spend their time (ms per part, last call). _pm() marks a part's end.
+var build_ms := {}
+var _pm_t := 0
+
+
+func _pm(tag: String) -> void:
+	var now := Time.get_ticks_usec()
+	if _pm_t > 0 and tag != "":
+		build_ms[tag] = float(build_ms.get(tag, 0.0)) + (now - _pm_t) / 1000.0
+	_pm_t = now
+
+
 func _ready() -> void:
 	name = "WorldHudOrchestrator"
 	_ensure_built()
@@ -226,6 +238,9 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if not _loop_prewarm.is_empty():          # P1 perf: never leave the soundscape worker running past us
+		WorkerThreadPool.wait_for_task_completion(int(_loop_prewarm["task"]))
+		_loop_prewarm = {}
 	prepare_for_teardown()
 
 
@@ -324,6 +339,7 @@ func _ensure_built() -> void:
 	if _built:
 		return
 	_built = true
+	_pm("")
 
 	hud_root = Control.new()
 	hud_root.name = "HudRoot"
@@ -352,6 +368,7 @@ func _ensure_built() -> void:
 	onboarding_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	onboarding_overlay.rotation = 0.0
 	hud_root.add_child(onboarding_overlay)
+	_pm("eb.onboarding")
 
 	# 2. CalendarHud (hidden by default during ambient play; dates/season/weather live in Journal/Almanac modals)
 	calendar_hud = CalendarHudT.new()
@@ -368,6 +385,7 @@ func _ensure_built() -> void:
 	notice_toast_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
 	notice_toast_bar.rotation = 0.0
 	hud_root.add_child(notice_toast_bar)
+	_pm("eb.calendar_toasts")
 
 	# 4. Unified 10-Screen PlayerScreensHost (modal center)
 	screens_host = PlayerScreensHostT.new()
@@ -377,6 +395,7 @@ func _ensure_built() -> void:
 	screens_host.set_m7_tabs_enabled(true)
 	screens_host.rotation = 0.0
 	hud_root.add_child(screens_host)
+	_pm("eb.screens_host")
 
 	# 5. Drop-down DevConsole (top-center, hidden by default)
 	dev_console = DevConsoleT.new()
@@ -385,6 +404,7 @@ func _ensure_built() -> void:
 	dev_console.visible = false
 	dev_console.rotation = 0.0
 	_dev_layer.add_child(dev_console)
+	_pm("eb.dev_console")
 
 	# 5B. Subtle top-center Astronomy Moon/Weather & Cartography Coords Pill (hidden unless enabled)
 	atlas_status_pill = PanelContainer.new()
@@ -429,6 +449,7 @@ func _ensure_built() -> void:
 	calendar_season_hud.visible = false
 	calendar_season_hud.almanac_toggled.connect(_on_season_almanac_toggled)
 	_season_hud_host.add_child(calendar_season_hud)
+	_pm("eb.pill_season")
 
 	# 5C. Canonical InputMap action catcher mounted after PlayerScreensHost so `open_map` routes
 	# cleanly to AtlasCompassOverlay when `route_open_map_to_atlas == true` (ZERO raw keys!).
@@ -462,6 +483,7 @@ func _ensure_built() -> void:
 	music_director.name = "AdaptiveMusicDirector"
 	add_child(music_director)
 	music_director.state_changed.connect(_on_music_state_changed)
+	_pm("eb.callbacks_music")
 
 	# 7. Live 37-Biome SpatialAcousticsDirector (reverb/LPF bus effects + CaptionStrip + Weather coupling)
 	var was_muted_ac := AudioServer.is_bus_mute(0)
@@ -478,6 +500,7 @@ func _ensure_built() -> void:
 	photo_mode.player_slot = player_slot
 	add_child(photo_mode)
 	photo_mode.mode_toggled.connect(_on_photo_mode_toggled)
+	_pm("eb.acoustics_photo")
 
 	# 8B. Live Wave 7/8 PerfTelemetryHud (hidden by default; toggled via canonical `debug_render_overlay` or `perf`)
 	perf_telemetry_hud = PerfTelemetryHudT.new(player_slot)
@@ -493,6 +516,7 @@ func _ensure_built() -> void:
 	l10n_bridge = L10nRuntimeBridgeT.new(null, true)
 	if not l10n_bridge.locale_changed.is_connected(_on_l10n_bridge_locale_changed):
 		l10n_bridge.locale_changed.connect(_on_l10n_bridge_locale_changed)
+	_pm("eb.perf_l10n")
 
 	# 9. Register interactive M9-M14, Wave 3, Wave 4, Wave 5, Wave 6 & Wave 8 DevConsole commands & live subsystems
 	_register_m9_m14_console_commands()
@@ -501,6 +525,7 @@ func _ensure_built() -> void:
 	_register_wave5_console_commands()
 	_register_wave6_console_commands()
 	_register_wave8_console_commands()
+	_pm("eb.console_commands")
 
 
 # ------------------------------------------------------------------------------
@@ -510,6 +535,7 @@ func _ensure_built() -> void:
 ## Binds all 5 HUD layers for one `player_slot` from a unified scene context Dictionary.
 func bind_world(ctx: Dictionary) -> void:
 	_ensure_built()
+	_pm("")
 	player_slot = int(ctx.get("player_slot", player_slot))
 	if ctx.has("allow_dev_console"):
 		allow_dev_console = bool(ctx["allow_dev_console"])
@@ -590,7 +616,9 @@ func bind_world(ctx: Dictionary) -> void:
 		host_ctx["viewport_h"] = viewport_h_override
 	host_ctx["enable_m7_tabs"] = true
 	screens_host.set_m7_tabs_enabled(true)
+	_pm("bw.prefs_binder")
 	screens_host.bind_all(host_ctx)
+	_pm("bw.screens_bind_all")
 
 	# 2. CalendarHud
 	calendar_hud.player_slot = player_slot
@@ -643,7 +671,9 @@ func bind_world(ctx: Dictionary) -> void:
 	onboarding_overlay.viewport_h_override = viewport_h_override
 	onboarding_overlay.text_scale = text_scale
 	onboarding_overlay.set_dark_override(dark_on, rot_on)
+	_pm("bw.calendar_toasts")
 	onboarding_overlay.bind_slot(player_slot, _prefs_store, _input_binder, hook, storage_dir)
+	_pm("bw.onboarding")
 
 	# 5. DevConsole
 	var save_dir: String = String(ctx.get("save_dir", storage_dir))
@@ -661,7 +691,21 @@ func bind_world(ctx: Dictionary) -> void:
 	var req_theme := String(ctx.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if req_theme == "":
 		req_theme = "fantasy"
-	bind_theme_registry(theme_registry, req_theme)
+	_pm("bw.dev_console")
+	# P1 perf: ctx "defer_acoustics" true leaves the theme, the soundscape and the season ribbon to
+	# finish_deferred_bind() (the caller runs them, one a call); "auto" leaves only the soundscape, run by our own
+	# _process a few frames on (nothing the player sees waits on it).
+	var defer_mode: Variant = ctx.get("defer_acoustics", false)
+	var auto_defer := defer_mode is String and String(defer_mode) == "auto"
+	var defer_parts := defer_mode is bool and bool(defer_mode)
+	_deferred_parts = []
+	_deferred_auto = 0
+	if defer_parts:
+		var reg := theme_registry
+		_deferred_parts.append(["theme", func() -> void: bind_theme_registry(reg, req_theme)])
+	else:
+		bind_theme_registry(theme_registry, req_theme)
+	_pm("bw.theme")
 
 	# 7. M9 / M11 / M13 live coordinators & hooks
 	if ctx.get("m9_world") is M9WorldState:
@@ -692,37 +736,24 @@ func bind_world(ctx: Dictionary) -> void:
 	_last_music_context = mctx.duplicate(true)
 	if not _music_manual_override and music_director != null and is_instance_valid(music_director):
 		music_director.evaluate_context(mctx, 0.0)
+	_pm("bw.music")
 
 	# 9. Live 37-Biome SpatialAcousticsDirector (bound to ClientPrefsStore + CaptionStrip + WeatherClimateSim)
-	var cstrip: CaptionStrip = ctx.get("caption_strip", null) as CaptionStrip
-	if cstrip == null and get_parent() != null and get_parent().get("caption_strip") is CaptionStrip:
-		cstrip = get_parent().get("caption_strip") as CaptionStrip
-	_caption_strip = cstrip
-	var snd_seed := int(ctx.get("soundscape_seed", BiomeSoundscapeSynth.DEFAULT_SEED + player_slot))
-	_setup_acoustics_preserving_mute(sb, _prefs_store, player_slot, snd_seed)
-	if _caption_strip != null and is_instance_valid(_caption_strip) and acoustics_director != null and is_instance_valid(acoustics_director):
-		acoustics_director.attach_caption_strip(_caption_strip, player_slot)
-	var init_biome := String(ctx.get("biome_id", "")).strip_edges().to_lower()
-	if init_biome == "":
-		if weather_sim != null:
-			init_biome = weather_sim.biome_id
-		elif dark_on or bool(ctx.get("in_dungeon", false)):
-			init_biome = "underdeep"
-		else:
-			init_biome = "temperate_meadow"
-	_active_biome_id = init_biome
-	_soundscape_biome_override = ""
-	_soundscape_preset_override = &""
-	var init_ac := _infer_acoustics_context_from_bind(ctx, dark_on, place_name, place_kind, init_biome)
-	_soundscape_has_hearth = bool(init_ac.get("has_hearth", false))
-	sync_soundscape_from_weather(
-		String(init_ac.get("biome_id", init_biome)),
-		init_ac.get("preset_id", &"") as StringName,
-		_soundscape_has_hearth,
-		false
-	)
-
+	# P1 perf: the soundscape (about 0.16 s) can follow a frame later: ctx "defer_acoustics" leaves it to
+	# finish_deferred_bind() (InnEvening's staged build runs it as a step of its own).
+	if defer_parts or auto_defer:
+		_deferred_parts.append(["acoustics_setup", func() -> void:
+			_bind_acoustics_setup(ctx, sb)
+			_start_loop_prewarm(ctx, dark_on, place_name, place_kind)])
+		_deferred_parts.append(["acoustics_sync", func() -> Variant:
+			if not _take_loop_prewarm():
+				return false
+			_bind_acoustics_sync(ctx, dark_on, place_name, place_kind)
+			return true])
+	else:
+		_bind_acoustics(ctx, dark_on, place_name, place_kind, sb)
 	# Update preferred Codex skin from world culture / dark-place context
+	_pm("bw.acoustics")
 	_codex_skin_id = _resolve_codex_skin(origin_c, dark_on)
 	if codex_model != null and chronicle != null:
 		codex_model.sync_from_chronicle(chronicle)
@@ -738,7 +769,14 @@ func bind_world(ctx: Dictionary) -> void:
 		sync_atlas_and_astronomy(false)
 
 	# 12. Wave 5 Live G-48 CalendarSeasonHud binding & refresh
-	sync_season_calendar_hud(true)
+	_pm("bw.codex_photo_atlas")
+	if defer_parts:
+		_deferred_parts.append(["season_hud", func() -> void: sync_season_calendar_hud(true)])
+	else:
+		sync_season_calendar_hud(true)
+	_pm("bw.season_hud")
+	if auto_defer and not _deferred_parts.is_empty():
+		_deferred_auto = 10
 
 	# 13. Wave 7/8 Live PerfTelemetryHud per-slot binding & realm tags (hidden by default)
 	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
@@ -768,8 +806,132 @@ func bind_world(ctx: Dictionary) -> void:
 		else:
 			l10n_bridge.rebind_slot(player_slot)
 
+	_pm("bw.perf_l10n")
 	_layout_hud()
 	_sync_suppression()
+	_pm("bw.layout")
+
+
+## The parts of bind_world that a "defer_acoustics" bind leaves for later (the theme, the soundscape, the season
+## ribbon: 40-160 ms each), one per call. True while more are left.
+func finish_deferred_bind() -> bool:
+	if not _deferred_parts.is_empty():
+		var part: Array = _deferred_parts[0]
+		var t := Time.get_ticks_usec()
+		var r: Variant = (part[1] as Callable).call()
+		if not (r is bool and not bool(r)):     # false: not ready yet (a worker is still on it), call again
+			_deferred_parts.pop_front()
+			var k := "dp." + String(part[0])
+			build_ms[k] = maxf(float(build_ms.get(k, 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
+	return not _deferred_parts.is_empty()
+
+
+## All of them at once (a door's card, a test).
+func finish_deferred_bind_all() -> void:
+	_deferred_flush = true
+	while finish_deferred_bind():
+		pass
+	_deferred_flush = false
+
+
+var _deferred_parts: Array = []
+
+
+func _bind_acoustics(ctx: Dictionary, dark_on: bool, place_name: String, place_kind: String, sb: SoundBank) -> void:
+	_bind_acoustics_setup(ctx, sb)
+	_bind_acoustics_sync(ctx, dark_on, place_name, place_kind)
+
+
+func _bind_acoustics_setup(ctx: Dictionary, sb: SoundBank) -> void:
+	var cstrip: CaptionStrip = ctx.get("caption_strip", null) as CaptionStrip
+	if cstrip == null and get_parent() != null and get_parent().get("caption_strip") is CaptionStrip:
+		cstrip = get_parent().get("caption_strip") as CaptionStrip
+	_caption_strip = cstrip
+	var snd_seed := int(ctx.get("soundscape_seed", BiomeSoundscapeSynth.DEFAULT_SEED + player_slot))
+	_setup_acoustics_preserving_mute(sb, _prefs_store, player_slot, snd_seed)
+	if _caption_strip != null and is_instance_valid(_caption_strip) and acoustics_director != null and is_instance_valid(acoustics_director):
+		acoustics_director.attach_caption_strip(_caption_strip, player_slot)
+
+
+func _bind_acoustics_sync(ctx: Dictionary, dark_on: bool, place_name: String, place_kind: String) -> void:
+	var init_biome := _acoustics_init_biome(ctx, dark_on)
+	_active_biome_id = init_biome
+	_soundscape_biome_override = ""
+	_soundscape_preset_override = &""
+	var init_ac := _infer_acoustics_context_from_bind(ctx, dark_on, place_name, place_kind, init_biome)
+	_soundscape_has_hearth = bool(init_ac.get("has_hearth", false))
+	sync_soundscape_from_weather(
+		String(init_ac.get("biome_id", init_biome)),
+		init_ac.get("preset_id", &"") as StringName,
+		_soundscape_has_hearth,
+		false
+	)
+
+
+func _acoustics_init_biome(ctx: Dictionary, dark_on: bool) -> String:
+	var init_biome := String(ctx.get("biome_id", "")).strip_edges().to_lower()
+	if init_biome == "":
+		if weather_sim != null:
+			init_biome = weather_sim.biome_id
+		elif dark_on or bool(ctx.get("in_dungeon", false)):
+			init_biome = "underdeep"
+		else:
+			init_biome = "temperate_meadow"
+	return init_biome
+
+
+## P1 perf: a deferred bind makes the soundscape's procedural loops (the bed and the overlays, 20-40 ms each in
+## GDScript) on a worker, then hands them to the synth's cache, so its first sync does not make them in a frame.
+func _start_loop_prewarm(ctx: Dictionary, dark_on: bool, place_name: String, place_kind: String) -> void:
+	if not _loop_prewarm.is_empty():
+		WorkerThreadPool.wait_for_task_completion(int(_loop_prewarm["task"]))
+	_loop_prewarm = {}
+	if acoustics_director == null or not is_instance_valid(acoustics_director) or not acoustics_director.prefer_procedural:
+		return
+	var biome := _acoustics_init_biome(ctx, dark_on)
+	var ac := _infer_acoustics_context_from_bind(ctx, dark_on, place_name, place_kind, biome)
+	biome = String(ac.get("biome_id", biome))
+	var layers: Array[StringName] = [BiomeSoundscapeSynth.BIOME_TO_BED_FAMILY.get(biome, &"meadow_breeze_birds") as StringName]
+	layers.append_array(BiomeSoundscapeSynth.WEATHER_OVERLAYS)
+	layers.append_array(BiomeSoundscapeSynth.DIURNAL_OVERLAYS)
+	var seed_v := acoustics_director.soundscape_seed
+	var out := {}
+	var task := WorkerThreadPool.add_task(func() -> void:
+		for lid: StringName in layers:
+			out[lid] = BiomeSoundscapeSynth.synthesize_layer(lid, seed_v, BiomeSoundscapeSynth.DEFAULT_LOOP_SEC), false,
+		"soundscape loops")
+	_loop_prewarm = {"task": task, "out": out, "seed": seed_v}
+
+
+## True once the worker's loops are in the synth (or there were none); false while it is still making them.
+func _take_loop_prewarm() -> bool:
+	if _loop_prewarm.is_empty():
+		return true
+	var task := int(_loop_prewarm["task"])
+	if not WorkerThreadPool.is_task_completed(task) and not _deferred_flush:
+		return false
+	WorkerThreadPool.wait_for_task_completion(task)
+	var lp := _loop_prewarm
+	_loop_prewarm = {}
+	if acoustics_director != null and is_instance_valid(acoustics_director):
+		var synth := acoustics_director.get_synth()
+		var out: Dictionary = lp["out"]
+		for lid: StringName in out:
+			synth.adopt_procedural(lid, int(lp["seed"]), out[lid] as AudioStreamWAV)
+	return true
+
+
+var _loop_prewarm := {}
+var _deferred_flush := false
+var _deferred_auto := 0      # frames to wait before _process runs the deferred parts (0: the caller runs them)
+
+
+func _process(_dt: float) -> void:
+	if _deferred_auto <= 0:
+		return
+	_deferred_auto -= 1
+	if _deferred_auto == 0 and finish_deferred_bind():
+		_deferred_auto = 1
 
 
 ## Convenience passthrough to wire M9/M11/M13 live coordinators into WorldHudOrchestrator.
@@ -1842,8 +2004,7 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 func _refresh_codex_window_title() -> void:
 	if _codex_overlay == null or not is_instance_valid(_codex_overlay) or codex_model == null:
 		return
-	var seen := codex_model.get_slot_discovered_ids(player_slot).size()
-	_codex_overlay.call(&"set_title", "Codex", "%d of %d entries recorded" % [seen, codex_model.total_entry_count()])
+	_codex_overlay.call(&"set_title", "Codex", codex_screen.pages_line() if codex_screen != null else "")
 
 
 func _set_codex_visible_internal(open_now: bool) -> void:
@@ -1992,6 +2153,7 @@ func _on_notice_board_command_requested(op_name: StringName, args: Dictionary, r
 			rumour_engine.cover_up(sl, cid, _chronicle_ref)
 		&"emergent_claim_bounty":
 			rumour_engine.claim_bounty(sl, cid, ledger)
+	SettlementReasons.on_contract(_valley_session_ref, sl, rumour_engine, op_name, cid)  # B1: region on, pinned where it is
 	if notice_board_view != null and is_instance_valid(notice_board_view):
 		notice_board_view.refresh()
 	_queue_text_floor_pass()
