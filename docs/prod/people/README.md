@@ -76,10 +76,17 @@ away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); wha
   - Every collar is measured; the worst collar gap is 18.8 mm.
   - Planted wide collars are caught on every kind: flat, mantle, plate, hood, carried gear, plaid, cloak and fur cloak.
   - The fur-cloak cause: the plant measured the neck's width as the outermost head cell. Long hair hanging round the neck put the ring 2.95 out, past where a collar is looked for. The fur roll is now also hollow where the neck is.
+- **test_cover all (every pose, 179 people): 891 passed, 0 failed.**
+- **Trade sheet:** rendered on the merged tree and copied to `frames/trades.png`.
+  - The props still wrong are written to `requests/weapons.md`: the hoe blade is as big as a torso; the hammer head is as big as a forearm.
+  - The ledger, the shoulder carries and the hoe grips read right.
+  - The smith's left hand sits palm-down at anvil height, but with no anvil in the sheet it read as hanging. `trade_sheet.gd` now puts an anvil and hot work under that hand.
+- **Queued (window locks, behind the perf lane's measurements):**
+  - the trade sheet with the anvil, into `.userdata/trade4`;
+  - the faces, by the scratchpad script `faces.sh`, into `.userdata/h/fa|fb|fc`.
 - **Open:**
-  1. Judge the trade sheet's props and the smith's left hand. Write any wrong prop to `requests/weapons.md`.
-  2. Judge the elder (silver beard, stubble at the cheek) in all three lights.
-  3. Run `test_cover.gd -- all` (every pose on everybody). It was not rerun after round three's collar changes; the default run poses one person in eleven plus the strangers.
+  1. When `.userdata/trade4/trades.png` appears, judge the smith's left hand on the anvil. If it is right, copy it over `frames/trades.png`.
+  2. When the faces appear, run `facesheet.py` (scratchpad) to make the three sheets, judge the elder (silver beard, stubble at the cheek), copy the sheets to `frames/creator_faces_*.png`, and delete the raw frames.
 - **Raw frames:** the old ones in `.userdata/h` and `.userdata/p3` are deleted. The scratch worktree `pre` is removed.
 
 ## Gates
