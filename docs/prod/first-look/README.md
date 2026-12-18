@@ -5,6 +5,37 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 `before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left),
 `before_and_after_5.jpg` (round five: the hearth from the door, before and after).
 
+## What changed, round six
+
+Sheets: `frames/26_dusk_to_dawn.jpg` (12 hours, the square, 18:00 to 06:30), `frames/25_aldrics_yard.jpg` (10:00).
+
+- **The inn's draw calls** (census inn 176 against 170): the two door fills in `InnEvening._light_the_way_in` are the
+  inn's own `OmniLight3D`s, range 5 m, no shadows (they were pooled torches whose shadows reached the taproom).
+  test_ws9_census_inn: estimate_in_play 156 (budget 170). The fire basket's flame was checked with perf's flame field
+  (`voxel_flame.gd` and `voxel_flame_field.gd` from claude/prod-perf swapped in for one picture and two tests).
+- **Dusk and dawn are graded** (`world/weather/atmosphere_rig.gd`). The sun's own light sinks through the gold
+  (`sun_sink_for_hour`: 18:12-19:24, to 38 %; at dawn 05:12-06:36), then a rose hour (`rose_factor_for_hour`: full
+  19:12-19:30, gone by 20:06; dawn 05:12-05:24), then the blue hour (full 19:42-20:00) and night (18:54-20:36). From
+  full day to night is about two hours, and 19:00 is no longer full day.
+- **Ser Aldric keeps his yard 08:00-13:00** (lead's ruling): `data/ai/belorgard_residents.json` has him at the shrine
+  04:00-05:30 (a vigil before dawn), drilling alone in the yard from 05:30 and with the recruits 08:00-13:00 (the spec's
+  06:00 sample stays "yard, drilling alone"). DAY.md and golden.json regenerated. The yard step's hint says
+  "He keeps his yard for the recruits {hours:ser_aldric:drilling_recruits}": `OrientationLine.step_text` reads his
+  schedule (ResidentScheduleTable) and says it in the calendar's words (`CalendarHud.phase_for_hour`): "from Morning
+  into Noon, 08:00 to 13:00". If the schedule changes, the card follows.
+- **Names of our own world at the display layer.** `ui/kit/our_world_names.gd` is a Translation, installed once by the
+  title menu and the world HUD: every Control that draws a line naming "Murano Wharf", "Baltic Strand-Right Crown",
+  "Aosta Foothill Gate" or "Como Silk Staple" draws the game's names instead (the table `names` in
+  `data/ui/codex_words.json`, `PlayerWords.our_names`). The sims' records are unchanged. `town_name.gd` and this one
+  each also apply the other's change, since the server takes the first translation that answers. PW10 tests it.
+- **valley_hud's prompt** reads `parent_scene.interact_prompt()` when the scene has one (scenes' InteractPick).
+- **The world HUD builds in steps** (`WorldHudOrchestrator.build_step()`, parts `_eb_*`): with `staged_build` set
+  before it enters the tree, the inn runs one part per frame (new step `inn.people_whud_parts`). `_ensure_built()` still
+  builds whatever is left at once for any caller. Worst part headless: the season ribbon, 22-38 ms (was 72-107 ms
+  in one step).
+- **The staged inn is dressed like the plain one** (`_dress_first`: door, chair, basket). FF06 builds it as the
+  launcher does and reads the room from the live MatterRegion (the taproom is carved out of the world volume).
+
 ## What changed, round five
 
 - **Fire seen from the Flagon's door.** An iron fire basket stands knee high in the mouth of the great hearth, with coals and
