@@ -17,11 +17,13 @@ const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 150000
 
 var fails := 0
+var checks := 0
 var passes := 0
 var _tmp_dirs: Array[String] = []
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if c:
 		passes += 1
@@ -83,6 +85,7 @@ func _run() -> void:
 	for d in _tmp_dirs:
 		OS.move_to_trash(d)
 	print("SETTLEMENT REASONS: %s (%d passed, %d failed)" % ["PASS" if fails == 0 else "FAILED", passes, fails])
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
 
 
@@ -379,16 +382,24 @@ func _entrances(d: RegionDesign, sd: int) -> void:
 	fv.world = w
 	root.add_child(fv)
 	var n_in := 0
+	var n_named := 0
 	for e: Dictionary in d.entrances:
 		var m: Vector2 = e["mouth"]
 		var at := Vector3(m.x, float(e["y"]) + 0.3, m.y)
 		if not SettlementEntrances.interact(fv, at) or not fv._in_dungeon:
 			continue
+		var in_line := SettlementEntrances.enter_line(fv, "FALLBACK")
+		var site := SettlementEntrances.site_name(e)
 		fv.action_toggle_dungeon()
+		var out_line := SettlementEntrances.out_line(fv, "FALLBACK")
+		if site != "" and in_line.contains(site) and out_line.contains(site) and not in_line.contains("FALLBACK") \
+				and (d.settlement_recs.is_empty() or in_line.contains(" near ")) and SettlementEntrances.out_line(fv, "FALLBACK") == "FALLBACK":
+			n_named += 1
 		var out := fv.player_pos
 		if not fv._in_dungeon and Vector2(out.x, out.z).distance_to(m) <= SettlementEntrances.STEP_OUT_M + 0.01 and Vector2(out.x, out.z).distance_to(e["pos"]) > m.distance_to(e["pos"]):
 			n_in += 1
 	_ok(d.entrances.size() > 0 and n_in == d.entrances.size(), "seed %d: E %d of %d entrances: in at the mouth, out a step past that mouth" % [sd, n_in, d.entrances.size()])
+	_ok(n_named == d.entrances.size(), "seed %d: E %d of %d entrances: the toasts in and out name the site and the settlement near it, once" % [sd, n_named, d.entrances.size()])
 	var e0: Dictionary = d.entrances[0] if d.entrances.size() > 0 else {}
 	if not e0.is_empty():
 		var m0: Vector2 = e0["mouth"]
@@ -400,6 +411,7 @@ func _entrances(d: RegionDesign, sd: int) -> void:
 		fv.action_toggle_dungeon()
 		fv.action_toggle_dungeon()
 		_ok(fv.player_pos == fv.portal + Vector3(-1.5, 0.3, 0.0), "seed %d: E through Belorgard's portal the way out is the portal, whatever mouth was used before" % sd)
+		_ok(SettlementEntrances.enter_line(fv, "B") == "B" and SettlementEntrances.out_line(fv, "B") == "B", "seed %d: E through Belorgard's portal the toasts are Belorgard's" % sd)
 	root.remove_child(fv)
 	fv.free()
 	w.free()

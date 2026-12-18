@@ -1,5 +1,5 @@
 {
- "doc": "What the codex says to a player (game/ui/codex/codex_words.gd). The registries keep their own ids, ages and measures; this file holds the words for them. No builder's words here: tests/ui/test_player_words.gd reads every page. Chapters and pills are keyed \"ch_<chapter id>\", so that no key here reads as a typed list to datalint.",
+ "doc": "What the codex says to a player (game/ui/codex/codex_words.gd). The registries keep their own ids, ages and measures; this file holds the words for them. No builder's words here: tests/ui/test_player_words.gd reads every page. Chapters and pills are keyed \"ch_<chapter id>\", so that no key here reads as a typed list to datalint. `names` are names of our own world that the registries still carry, each with what the game's world says instead; they are put right, in order, in every line of every page.",
  "hidden_kinds": [
   "audio"
  ],
@@ -779,5 +779,295 @@
    "notes": "Every seven days. The shops are shut for two hours.",
    "title": "The Weekly Rite"
   }
- }
+ },
+ "names": [
+  [
+   "Belongard",
+   "Belorgard"
+  ],
+  [
+   "Murano Venetian Cristallo",
+   "Lagoon-Isle Cristallo"
+  ],
+  [
+   "Venetian/Murano",
+   "Lagoon-Isle"
+  ],
+  [
+   "Murano",
+   "Lagoon-Isle"
+  ],
+  [
+   "Venetian",
+   "Lagoon"
+  ],
+  [
+   "Habachtal Alpine",
+   "High-Vale"
+  ],
+  [
+   "Habachtal",
+   "High-Vale"
+  ],
+  [
+   "Pyrope Bohemian",
+   "Pyrope Hill-Country"
+  ],
+  [
+   "Bohemian",
+   "Hill-Country"
+  ],
+  [
+   "Imperial Tyrian Murex",
+   "Imperial Murex"
+  ],
+  [
+   "Imperial Tyrian Purple",
+   "Imperial Murex-Purple"
+  ],
+  [
+   "Tyrian Purple",
+   "Murex Purple"
+  ],
+  [
+   "Tyrian purple",
+   "murex purple"
+  ],
+  [
+   "Tyrian",
+   "Murex"
+  ],
+  [
+   "Roman-Vaulted",
+   "Barrel-Vaulted"
+  ],
+  [
+   "Roman",
+   "Old-Empire"
+  ],
+  [
+   "Cadastral Domesday Survey",
+   "The Great Land Survey"
+  ],
+  [
+   "Domesday",
+   "Great Survey"
+  ],
+  [
+   "'Ostsee Star'",
+   "'East Sea Star'"
+  ],
+  [
+   "Ostsee",
+   "East Sea"
+  ],
+  [
+   "Hanseatic",
+   "League"
+  ],
+  [
+   "Baltic Amber and Coral",
+   "Amber and Coral"
+  ],
+  [
+   "Baltic Amber & Coral",
+   "Amber and Coral"
+  ],
+  [
+   "Baltic",
+   "Northern"
+  ],
+  [
+   "Mediterranean",
+   "Southern-sea"
+  ],
+  [
+   "Great St. Bernard",
+   "Great Snowgate"
+  ],
+  [
+   "St. Bernard",
+   "Snowgate"
+  ],
+  [
+   "Saint Bernard",
+   "Snowgate"
+  ],
+  [
+   "Italian",
+   "southern"
+  ],
+  [
+   "Antimony Naples Ochre-Gold",
+   "Antimony Ochre-Gold"
+  ],
+  [
+   "Naples",
+   "Southern"
+  ],
+  [
+   "Provence Purple Lavender",
+   "Hillside Purple Lavender"
+  ],
+  [
+   "Provence",
+   "Hillside"
+  ],
+  [
+   "Cornflower Ceylon Sapphire",
+   "Cornflower Island Sapphire"
+  ],
+  [
+   "Ceylon",
+   "Island"
+  ],
+  [
+   "Carrara Statuary",
+   "Statuary"
+  ],
+  [
+   "Carrara",
+   "Quarry-White"
+  ],
+  [
+   "Levantine",
+   "Eastern"
+  ],
+  [
+   "Levant",
+   "Eastern"
+  ],
+  [
+   "Milanese plate",
+   "Master-forged plate"
+  ],
+  [
+   "Milanese",
+   "Master-forged"
+  ],
+  [
+   "Simplon Armourers' Col",
+   "Armourers' Col"
+  ],
+  [
+   "Simplon",
+   "High"
+  ],
+  [
+   "Gotthard",
+   "Crag"
+  ],
+  [
+   "Bernsteinregal",
+   "Amber-Right"
+  ],
+  [
+   "Aosta Foothill Gate",
+   "Foothill Gate"
+  ],
+  [
+   "Aosta",
+   "Foothill"
+  ],
+  [
+   "Martigny Crest Market",
+   "Crest Market"
+  ],
+  [
+   "Martigny",
+   "Crest"
+  ],
+  [
+   "Como Silk Staple",
+   "Lakeside Silk Staple"
+  ],
+  [
+   "Como",
+   "Lakeside"
+  ],
+  [
+   "Castile",
+   "Olive"
+  ],
+  [
+   "Cremona",
+   "Old-Master"
+  ],
+  [
+   "Burgundy",
+   "Claret"
+  ],
+  [
+   "Medieval ",
+   "Old "
+  ],
+  [
+   "Medieval",
+   "Old"
+  ],
+  [
+   "Limoges ",
+   ""
+  ],
+  [
+   "Limoges",
+   "Kiln-Town"
+  ],
+  [
+   "Hanse",
+   "League"
+  ],
+  [
+   "Spanish-Style",
+   "Old-Style"
+  ],
+  [
+   "Spanish",
+   "Southern"
+  ],
+  [
+   "Greek-Pitch",
+   "Black-Pitch"
+  ],
+  [
+   "Greek",
+   "Old"
+  ],
+  [
+   "Lombardy",
+   "Lowland"
+  ],
+  [
+   "Celtic",
+   "knotwork"
+  ],
+  [
+   "Latin",
+   "Old-Tongue"
+  ],
+  [
+   "Danzig",
+   "Harbour"
+  ],
+  [
+   "Antwerp ",
+   ""
+  ],
+  [
+   "Antwerp",
+   "Harbour"
+  ],
+  [
+   "Byzantine",
+   "Imperial"
+  ],
+  [
+   "Nuremberg",
+   "Northgate"
+  ],
+  [
+   "Augsburg",
+   "Riverside"
+  ]
+ ]
 }

@@ -52,6 +52,29 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - `weapon_sheet only=halberd` (and with `overview=1`) runs clean on this tree: no error to fix.
 - **Stopped here / still open:** first-person films' left, overhead and heavy cuts (seen from the 12-17 films, `.userdata/r4/films/*.jpg`): in the two-handed blows the long sleeves show as large flat slabs filling a side of the view, and at contact the head of the hammer and axe is small and far at the bottom middle instead of filling the view; the dagger's fist and the pommel float alone at the bottom in the return. Wood sheen: kept at 0.10 (hafts and gloves read as wood and leather in the sheets). Audit shot 06d (bow at rest) now reads as a bow; 13f (dagger) shows its blade but small (2.6 % of the screen).
 
+## 2026-12-18, second round: first person, thrust hand, shield sling (integration 502242af merged)
+
+- **Thrust grip hand:** the knuckles follow the handle's slant and each finger curls in a plane fanned by `THRUST_SLANT` (now 0.36 rad; the total slant is about 35.5 degrees, so blade to forearm is about 156 degrees by the lead's sum). All four fingers close round the diagonal handle with the thumb over the index finger. Picture: `frames/hands_thrust_grip.jpg`.
+- **Sleeves (first person): NOT FIXED IN THE PICTURE.**
+  - In code, `HandMesh._long_sleeve` is now short bands in every branch: skin, cloth, and mail past plate. Each band is fuller in the middle, with tones in whole ramp steps and dark seams, and the sleeve tapers past the elbow.
+  - A headless probe confirms the new tones and vertex counts.
+  - Two planted tests: tone -3 in `_sleeve` turns the arm white, and an empty `_long_sleeve` removes the sleeve. So the film's arm is this mesh.
+  - Yet the band and tone edits leave the film's frames pixel-identical (axe, `heavy`, frame 264). The cause is not found.
+  - Next step: print `wear.kind` and the vertex count of `job.meshes[lower_arm_r]` in `ViewModel._arms_ready` during a windowed film. Also check whether `HandMesh._made` is keyed without the kind, or whether the view model's material ignores the colour ramp.
+  - Strips (keys only): `frames/fp_strip_axe.jpg`, `fp_strip_hammer.jpg`, `fp_strip_dagger.jpg`.
+- **Heads at contact (first person):** the two-handed overhead ends carry the head near and out through the bottom edge. The right-hand heavy (war hammer) follows through out past the lower left instead of settling small on the road. The butt hand slides up the haft (`ViewModel.OFF_NEAR` 0.40 m) where it would come into the lens; before, a whole fist filled the view in returns and follow-throughs.
+- **Dagger:** the end keys and the return (`ViewStances.HOMEWARD.dagger`) keep the blade across and the forearm in view behind the fist.
+- **Great Dane axe rest roll:** re-probed on combat-anim's shoulder carry. Relaxed is now -7, which stands the edge up from the shoulder so the face shows from the sides; the old -90 laid the face to the sky. Ready +90 points the face at the chase camera. Picture: `frames/dane_axe_rest_roll.jpg`.
+- **Shield sling (lead's ruling 12-18):**
+  - While the stance is `bow_draw` or `staff_channel`, `VoxelRig` hangs a kite or heater shield on the back: socket `shield_back`, face out, top edge 0.5 vox below the top of the back, a strap across the chest.
+  - A buckler goes to the belt for the bow (`buckler_belt`) and stays on the fist for the staff.
+  - It snaps at the stance change; combat-anim was told how to add a swap move.
+  - `WeaponLoadoutController.carried_shield_slot()` lets the bow or staff slot carry another slot's shield. This is its look only; the stats do not change.
+  - First person hides a slung shield.
+  - Strict gear_clearance has gone from FAIL (4 shield pairs) to PASS (0), with the new `sling_sprint` scenario sampled for shields.
+  - `weapon_frames` kit `recurve_bow/kite_shield` shows it. Picture: `frames/shield_sling.jpg`. The kite is long and hangs to the knees, and it shows at his side in the drawn view.
+- Gates on 4ff9e862 (502242af merged): `test_viewmodel_coverage` 315/0; `test_fp_ribbon` 197/0; `test_hand_grip` 777 checks, 46 failed (was 56, all third-person wrists, 0 waiting); `test_rig` 174/0; `test_figures` 95/0; `test_weapon_fit view=1p` 272/0; strict gear_clearance PASS. Not run: full `test_weapon_fit`, `test_arm_clear`, data CI.
+
 ## Gates, on this branch (2026-12-17, with combat-anim be250d41 and integration ef298243 merged; run with `tools/gate_batch.sh`)
 
 | Gate | Result |
