@@ -13,7 +13,7 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 | 2. macro landforms by biome (GDScript + RegionDesignKernel, bit-equal) | `claude/cloud-l-landforms` | - | starting | - | - |
 | 3. POI set pieces (15 kinds, layouts x states, story, hooks) | `claude/cloud-l-pois` | - | starting | - | - |
 | 0. registry: `olive_terraces` (Mediterranean band 15-20 C, medium rain) + other empty envelope bands on Map v2 (INBOX 11:19) | `claude/cloud-l-registry` | - | starting | - | - |
-| 4. roadside life (milestones, signposts, graves, carts, travellers) | `claude/cloud-l-roadside` | - | starting | - | - |
+| 4. roadside life: milestones by kingdom (11 culture styles), signposts at every junction naming the next places with road distances, Chronicle graves with epitaphs, cairns, carts, travellers (pedlars, pilgrims, drovers, patrols) as closed-form functions of (seed, time) | `claude/cloud-l-roadside` | d3035d30 | done | test_roadside PASS (seeds 1, 42), test_region_sites PASS, raw_rng_lint 0; shipped_cache_check FAIL and test_region_pages 1 FAIL only because a new JSON under data/themes changes the cache key (bytes equal with the file aside): one rebake after the merge | 9 places in docs/cloud/l/ROADSIDE.md / below |
 
 ## Log
 
@@ -40,3 +40,15 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 - INBOX_L 11:19 read (Map v2 places registry biomes by envelope; gap at 15-20 C medium rain). Sixth lane `registry` adds
   `olive_terraces` and sweeps the envelopes for other empty bands; looks, flora and landforms lanes told to cover it and to check
   on Map v2 worlds.
+
+### 2026-12-18 13:00 UTC
+- Roadside lane done (`claude/cloud-l-roadside` d3035d30, docs/cloud/l/ROADSIDE.md, pictures docs/cloud/l/roadside/).
+  It edits `region_pager.gd` (new `roadside` var, two lines in `prepare()`, keep-outs and one call in `_block_task()`, new
+  `_roadside()`), `valley_world.gd` `build_valley()` (one input to `prepare`) and `ai_director.gd` (traveller view created in
+  `setup()`, ticked, counted, freed). Owners of those files: please say in INBOX_L if you want them otherwise.
+- Finding for every lane: `ShippedCache.data_key()` hashes every JSON under `data/themes`, so any new data file renames every
+  shipped cache file although no byte inside changes. Plan: one `shipped_cache_check.sh --write` on the merged L branch, with a
+  check that each rebaked file's hash equals the old one; the PC may prefer to scope the key instead, say so.
+- Camera places (seed 1, region on): signpost (-458.0, 13.9, -259.2) looking at (-452.5, 13.3, -256.9); hearthfolk milestone
+  (395.5, 12.6, 3.8) at (392.5, 12.0, 9.1); broken cart (-904.8, 60.2, 203.9) at (-905.8, 59.6, 197.9). Seed 42: clanfolk signpost
+  (-679.9, 26.1, 60.5) at (-681.1, 25.5, 54.6).
