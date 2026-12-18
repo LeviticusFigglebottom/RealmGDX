@@ -21,11 +21,12 @@ var load_m := 416.0                 # a block is wanted inside this distance (th
 var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
-var frame_budget_us := 2000         # all the pager's main-thread work a frame (STREAM_COST.md); one step may overrun it
+var frame_budget_us := 2000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
 var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
 const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
 const SHAPES_PER_STEP := 32
+const PIECE_US := 400               # a step that adds or frees a block's nodes stops after this, the rest in the next
 const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
 const RELIEF_M := 10.0              # a tile with more relief than this is its own mesh and casts a shadow
 const FENCE_H := 90.0
@@ -42,9 +43,9 @@ var far_tree_m := 416.0             # a quad's far trees are wanted inside this 
 const FAR_TREE_KEEP_M := 64.0       # ... and let go this much further out
 var far_trees_256 := true           # false: far trees per block, as before (for the draw-call report's "before" column)
 var merge_sites := false             # true: a site's parts merged into one mesh per material (2 calls a site, but its
-                                    # buffers made again at every load and held per site; STREAM_COST.md)
+                                    # buffers made again at every load and held per site; STREAMING.md)
 var under_instanced := true         # a block's undergrowth is a MultiMesh per variant (false: one merged mesh, about 6 MB
-                                    # of buffers a block more; STREAM_COST.md)
+                                    # of buffers a block more; STREAMING.md)
 
 enum { IDLE, WORKING, COMMITTING, LIVE, FREEING }
 
@@ -379,8 +380,14 @@ func _exit_tree() -> void:
 		if b.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(b.task)
 			b.task = -1
+		for kid: Node in b.out.get("kids", []):       # children not yet shown
+			if is_instance_valid(kid) and kid.get_parent() == null:
+				kid.free()
 		if b.out.has("root") and b.root == null:
 			(b.out["root"] as Node).free()
+		for body2: StaticBody3D in b.out.get("new_bodies", []):    # bodies of a commit not yet in the tree
+			if is_instance_valid(body2) and body2.get_parent() == null:
+				body2.free()
 		for body in b.bodies:
 			if is_instance_valid(body) and body.get_parent() == null:
 				body.free()
@@ -418,7 +425,7 @@ func _process(_dt: float) -> void:
 
 ## A step's time: the run's worst step, this frame's longest, and each step's distribution.
 func _note_step(step_name: String, us: int) -> void:
-	# Per step: [count, worst us, total us, histogram in 250 us bins up to 10 ms] (STREAM_COST.md, the tests).
+	# Per step: [count, worst us, total us, histogram in 250 us bins up to 10 ms] (STREAMING.md, the tests).
 	var per: Dictionary = stats.get_or_add("steps", {})
 	if not per.has(step_name):
 		var h := PackedInt32Array()
@@ -565,8 +572,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				b.task = -1
 				b.state = COMMITTING
 				(stats["block_job_ms"] as Array).append(b.out["ms"])
-				_plan_commit(b)
-				_commit.append(b)
+				_commit.append(b)                # its steps were planned by its task (_plan_commit)
 			else:
 				busy += 1
 			continue
@@ -660,7 +666,7 @@ func _block_task(b: Block) -> void:
 		_bridge_decks(b, root)
 		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	b.out["col"] = _collision_heights(f, b.at)
+	b.out["col_q"] = _quarters(_collision_heights(f, b.at))
 	mark["heights"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	_flora(b, gen, root, ups)
@@ -670,8 +676,15 @@ func _block_task(b: Block) -> void:
 		_cover(gen, tiles, root, b, ups)
 		mark["cover"] = (Time.get_ticks_usec() - t) / 1000.0
 	gen.free()
+	# The root goes into the tree empty and its children follow a few at a time (_step_show_kids): entering the tree
+	# makes each node's rendering instance on the main thread, so one step must not take a block's hundreds at once.
+	var kids := root.get_children()
+	for k in kids:
+		root.remove_child(k)
+	b.out["kids"] = kids
 	b.out["root"] = root
 	b.out["parts"] = mark
+	_plan_commit(b)                          # here: its bodies and steps grow with the block, so not on the main thread
 	b.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 
 
@@ -732,6 +745,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 				var faces: PackedVector3Array = run2.out["faces"]
 				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
 					_misc_steps.append(_step_site_shape.bind(run2, k4))
+				_misc_steps.append(_step_site_place.bind(run2, 0))
 				_misc_steps.append(_step_site_commit.bind(run2))
 			else:
 				working += 1
@@ -768,8 +782,16 @@ func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> f
 ## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
 func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 	var ups: Array = []
-	run.out = sites_kit.build(run.st, visuals, mat, glow, merge_sites, ups)
-	run.out["uploads"] = ups
+	var out := sites_kit.build(run.st, visuals, mat, glow, merge_sites, ups)
+	out["uploads"] = ups
+	# Its parts go into the tree a few a step under its node, hidden (_step_site_place), and show in the commit step.
+	var node: Node3D = out["node"]
+	var kids := node.get_children()
+	for k in kids:
+		node.remove_child(k)
+	node.visible = false
+	out["kids"] = kids
+	run.out = out
 
 
 func _step_key_ready(key: String) -> void:
@@ -793,6 +815,27 @@ func _step_site_shape(run: SiteRun, from: int) -> void:
 	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
+## The site's node under its block's root, hidden, then its parts from `from` on for at most PIECE_US a step (the
+## rest in a step of its own, next): a part's rendering instance is made as it enters the tree.
+func _step_site_place(run: SiteRun, from: int) -> void:
+	var b := run.block
+	if b.state != LIVE or b.gen != run.gen or b.root == null or run.out.is_empty():
+		return
+	var node: Node3D = run.out["node"]
+	if node.get_parent() == null:
+		b.root.add_child(node)
+	var kids: Array = run.out["kids"]
+	var t0 := Time.get_ticks_usec()
+	var k := from
+	while k < kids.size():
+		node.add_child(kids[k] as Node)
+		k += 1
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			break
+	if k < kids.size():
+		_misc_steps.push_front(_step_site_place.bind(run, k))
+
+
 func _step_site_commit(run: SiteRun) -> void:
 	var b := run.block
 	if b.state != LIVE or b.gen != run.gen or b.root == null:
@@ -800,7 +843,7 @@ func _step_site_commit(run: SiteRun) -> void:
 		run.state = IDLE
 		return
 	var t := Time.get_ticks_usec()
-	b.root.add_child(run.out["node"] as Node3D)
+	(run.out["node"] as Node3D).visible = true
 	var t_node := Time.get_ticks_usec() - t
 	var body: StaticBody3D = run.out["body"]
 	add_child(body)
@@ -818,6 +861,9 @@ func _step_site_commit(run: SiteRun) -> void:
 
 
 func _drop_site_out(run: SiteRun) -> void:
+	for kid: Node in run.out.get("kids", []):
+		if is_instance_valid(kid) and kid.get_parent() == null:
+			kid.free()
 	for nk: String in ["node", "body"]:
 		var n: Node = run.out.get(nk)
 		if n != null and is_instance_valid(n) and n.get_parent() == null:
@@ -1616,6 +1662,8 @@ func _plan_commit(b: Block) -> void:
 	ground.collision_layer = 1
 	ground.collision_mask = 0
 	ground.position = Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
+	var made: Array[StaticBody3D] = [ground]
+	b.out["new_bodies"] = made
 	b.steps = []
 	for q in 4:
 		b.steps.append(_step_ground_quarter.bind(b, ground, q))
@@ -1629,6 +1677,7 @@ func _plan_commit(b: Block) -> void:
 			var body := StaticBody3D.new()
 			body.name = "Flora_%d_%d" % [tk, c0 / SHAPES_PER_BODY]
 			body.collision_mask = 0
+			made.append(body)
 			var part := list.slice(c0, mini(c0 + SHAPES_PER_BODY, list.size()))
 			for k in range(0, part.size(), SHAPES_PER_STEP):
 				b.steps.append(_step_flora_shapes.bind(body, part, k))
@@ -1638,25 +1687,37 @@ func _plan_commit(b: Block) -> void:
 	for up: Array in b.out.get("uploads", []):
 		b.steps.append(_step_upload.bind(up))
 	b.steps.append(_step_show.bind(b))
+	b.steps.append(_step_show_kids.bind(b, 0))
+
+
+## The block's 257 x 257 collision heights as four 129 x 129 quarters (sharing their edge rows), on the worker: the
+## main-thread step then only hands one to the physics server.
+static func _quarters(col: PackedFloat32Array) -> Array:
+	const HALF := (NODES - 1) / 2
+	var out: Array = []
+	for q in 4:
+		var qx := q % 2
+		var qz := q / 2
+		var data := PackedFloat32Array()
+		data.resize((HALF + 1) * (HALF + 1))
+		for j in HALF + 1:
+			var row := (qz * HALF + j) * NODES + qx * HALF
+			for i in HALF + 1:
+				data[j * (HALF + 1) + i] = col[row + i]
+		out.append(data)
+	return out
 
 
 ## A quarter of the block's ground collision (129 x 129 nodes, sharing its edge rows with its neighbours): the same
-## heights as one 257 x 257 map, so the same ground to a ray or a body.
+## heights as one 257 x 257 map, so the same ground to a ray or a body. The height map's tree is built here.
 func _step_ground_quarter(b: Block, body: StaticBody3D, q: int) -> void:
 	const HALF := (NODES - 1) / 2
-	var col: PackedFloat32Array = b.out["col"]
 	var qx := q % 2
 	var qz := q / 2
-	var data := PackedFloat32Array()
-	data.resize((HALF + 1) * (HALF + 1))
-	for j in HALF + 1:
-		var row := (qz * HALF + j) * NODES + qx * HALF
-		for i in HALF + 1:
-			data[j * (HALF + 1) + i] = col[row + i]
 	var shape := HeightMapShape3D.new()
 	shape.map_width = HALF + 1
 	shape.map_depth = HALF + 1
-	shape.map_data = data
+	shape.map_data = (b.out["col_q"] as Array)[q]
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	cs.scale = Vector3(0.5, 0.5, 0.5)
@@ -1805,6 +1866,21 @@ func _step_show(b: Block) -> void:
 	overworld._relief_tiles.append_array(b.relief)
 
 
+## The block's meshes into the tree from child `from` on, for at most PIECE_US (at least one); the rest in a step of
+## their own, next. Their buffers were all uploaded before _step_show (_must_wait), so a node shows whole.
+func _step_show_kids(b: Block, from: int) -> void:
+	var kids: Array = b.out["kids"]
+	var t0 := Time.get_ticks_usec()
+	var k := from
+	while k < kids.size():
+		b.root.add_child(kids[k] as Node)
+		k += 1
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			break
+	if k < kids.size():
+		b.steps.push_front(_step_show_kids.bind(b, k))
+
+
 func _plan_free(b: Block) -> void:
 	b.state = FREEING
 	b.ground_live = false
@@ -1813,7 +1889,7 @@ func _plan_free(b: Block) -> void:
 		if run.fence != null:
 			run.fence.queue_free()
 			run.fence = null
-	b.steps = [_step_hide.bind(b)]
+	b.steps = [_step_hide.bind(b), _step_free_kids.bind(b)]
 	for body in b.bodies:
 		b.steps.append(_step_free_body.bind(body))
 	b.bodies = []
@@ -1826,13 +1902,31 @@ func _step_hide(b: Block) -> void:
 	for rec: Dictionary in b.relief:
 		overworld._relief_tiles.erase(rec)
 	b.relief = []
-	b.root.free()                          # here, in the step, not at the end of the frame: its cost is counted
-	b.root = null
 	for run in b.runs:
 		if run.state == LIVE:
 			run.state = IDLE
 	if not b.runs.is_empty():
 		_apply_site_mask(b.page.id)
+
+
+## The block's nodes freed here (not at the end of the frame, where their cost would go uncounted), the last child
+## first, for at most PIECE_US a step (at least one node); the root with the last of them.
+func _step_free_kids(b: Block) -> void:
+	var t0 := Time.get_ticks_usec()
+	while b.root.get_child_count() > 0:
+		var ch := b.root.get_child(b.root.get_child_count() - 1)
+		if ch.get_child_count() > 8:           # a site of many parts: its own children first, a few at a time
+			while ch.get_child_count() > 0 and Time.get_ticks_usec() - t0 <= PIECE_US:
+				ch.get_child(ch.get_child_count() - 1).free()
+			if ch.get_child_count() > 0:
+				b.steps.push_front(_step_free_kids.bind(b))
+				return
+		ch.free()
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			b.steps.push_front(_step_free_kids.bind(b))
+			return
+	b.root.free()
+	b.root = null
 
 
 func _step_free_body(body: StaticBody3D) -> void:

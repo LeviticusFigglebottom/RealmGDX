@@ -1,6 +1,6 @@
 extends RefCounted
 ## Video memory of a scene's vertex, index and instance buffers, calculated from the live tree (no GPU needed;
-## docs/slice/b1/STREAM_COST.md). For each mesh surface: vertex count x the renderer's own strides for its format
+## docs/slice/b1/STREAMING.md). For each mesh surface: vertex count x the renderer's own strides for its format
 ## (RenderingServer.mesh_surface_get_format_*_stride: position, normal and tangent, attributes such as colour and
 ## UVs, skin) plus its indices at 2 bytes (up to 65,536 vertices) or 4; for each MultiMesh: instances x (12 floats of
 ## transform + 4 of colour + 4 of custom data, when used) x 4 bytes. A mesh shared by many nodes counts once, in the

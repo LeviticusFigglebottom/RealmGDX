@@ -1,5 +1,5 @@
 extends SceneTree
-## What streaming the paged valley costs the main thread and video memory (docs/slice/b1/STREAM_COST.md), headless,
+## What streaming the paged valley costs the main thread and video memory (docs/slice/b1/STREAMING.md), headless,
 ## with visuals on:
 ##   the pager's main-thread time in every frame (RegionPager.frame_us: all of its _process) during the cold load at
 ##     the crossroads and a ride east to west along the highroad's line at 33 m/s: worst and 99th percentile, and the
@@ -9,7 +9,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/region/tests/test_region_stream_cost.gd [-- speed=33]
 
 const VC := preload("res://tools/perf/vram_count.gd")
-const BUDGET_GB := 1.0                   # buffers the region may add over Belorgard alone (STREAM_COST.md)
+const BUDGET_GB := 1.0                   # buffers the region may add over Belorgard alone (STREAMING.md)
 const FRAME_MS := 3.0                    # the pager's frame budget (2 ms) and what one step may overrun it by, p99
 
 var fails := 0

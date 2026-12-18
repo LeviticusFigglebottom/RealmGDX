@@ -530,7 +530,7 @@ func read_surface(key: String, si: int) -> void:
 
 ## Main thread, after a prefab's last read: sites that need it may merge it from now on. Its own mesh is let go (its
 ## buffers on the card): every site merges from the surfaces read back, kept in memory for the next time a site's
-## block comes (STREAM_COST.md).
+## block comes (STREAMING.md).
 func mark_key_ready(key: String) -> void:
 	_mutex.lock()
 	_ready[key] = true

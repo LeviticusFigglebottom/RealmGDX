@@ -75,7 +75,7 @@ func _run() -> void:
 		["corner to corner", Vector3(ext.position.x + 12.0, 5.0, ext.position.y + 12.0), Vector3(ext.end.x - 12.0, 5.0, ext.end.y - 12.0)],
 	]
 	var peak_mem := mem0
-	var frame_ms := PackedFloat32Array()    # the pager's main-thread time in each frame of the legs (STREAM_COST.md)
+	var frame_ms := PackedFloat32Array()    # the pager's main-thread time in each frame of the legs (STREAMING.md)
 	rg.stats["commit_us_max"] = 0
 	for leg: Array in legs:
 		var a: Vector3 = leg[1]
