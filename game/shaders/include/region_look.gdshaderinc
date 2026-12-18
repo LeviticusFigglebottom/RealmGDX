@@ -50,7 +50,8 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 	}
 	vec4 c = lk_pal(s, ms);
 	float sc = max(pb.x, 0.5);
-	float m2 = lk_n(wp.xz / sc + vec2(0.3, -0.7));
+	vec2 wv = (vec2(lk_n(wp.xz / (sc * 1.7) + vec2(5.1, -2.3)), lk_n(wp.xz / (sc * 1.7) + vec2(-7.7, 4.4))) - 0.5) * 1.2;
+	float m2 = lk_n(wp.xz / sc + vec2(0.3, -0.7) + wv) * 0.65 + lk_n(wp.xz / (sc * 0.37) + vec2(9.1, 3.3)) * 0.35;   // ragged, organic patches
 	int mat = ms / 4;
 	vec4 pa0 = lk_pal(s, 146);
 	if (pa0.w > 0.5 && (mat == 12 || mat == 13)) {
@@ -63,11 +64,11 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 	}
 	vec4 pl = lk_pal(s, 88 + mat * 2);
 	if (pl.a > 0.5) {
-		c.rgb = mix(c.rgb, pl.rgb, smoothstep(0.66, 0.8, m2) * 0.7);
+		c.rgb = mix(c.rgb, pl.rgb, smoothstep(0.62, 0.86, m2) * 0.45);
 	}
 	vec4 pd = lk_pal(s, 89 + mat * 2);
 	if (pd.a > 0.5) {
-		c.rgb = mix(c.rgb, pd.rgb, smoothstep(0.34, 0.2, m2) * 0.7);
+		c.rgb = mix(c.rgb, pd.rgb, smoothstep(0.38, 0.14, m2) * 0.45);
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
 	if (c.a > 1.5 && pb.w > 0.5) {

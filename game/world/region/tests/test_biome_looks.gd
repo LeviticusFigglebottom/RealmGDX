@@ -10,9 +10,9 @@ extends SceneTree
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const LISTED: Array[String] = ["temperate_meadow", "mixed_forest", "birch_hills", "taiga", "pine_upland", "highland_moor",
-	"fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood", "deepwood", "lakeland", "olive_terraces"]
+	"fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood", "deepwood", "lakeland", "olive_terraces", "laurel_forest", "cactus_scrub"]
 ## Looks whose registry file is being added on another lane (checked only when present).
-const REGISTRY_PENDING: Array[String] = ["olive_terraces"]
+const REGISTRY_PENDING: Array[String] = []
 
 var fails := 0
 var passes := 0
@@ -74,6 +74,13 @@ func _run() -> void:
 	for id: String in bl:
 		meadows[str((bl[id] as Dictionary)["ground"]["meadow"])] = id
 	_ok(meadows.size() == bl.size(), "no two biomes share even the meadow class (%d of %d)" % [meadows.size(), bl.size()])
+	# Earthy strata: badlands' bands keep to reds, ochres, buff and grey-mauve (no purple, nothing near full saturation).
+	var loud: Array = []
+	for h: Variant in ((bl.get("badlands", {}) as Dictionary).get("strata", {}) as Dictionary).get("hex", []):
+		var c := Color(String(h))
+		if c.s > 0.6 or (c.s > 0.12 and c.h > 0.68 and c.h < 0.95):
+			loud.append(String(h))
+	_ok(loud.is_empty(), "badlands strata are earthy: no purple, saturation <= 0.6 %s" % str(loud))
 	# ---- a design and its look
 	var bel := ValleyLandscapeBuilder.new()
 	bel.prepare(1, &"temperate_meadow", false)
