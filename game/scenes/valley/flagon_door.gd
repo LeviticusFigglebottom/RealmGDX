@@ -88,6 +88,15 @@ static func valley_minute_of_day(valley: Node) -> int:
 	return 18 * 60
 
 
+## The Chronicle's tick at the start of the valley's day (-1 without one): the inn says the realm's date from it.
+static func valley_day_tick(valley: Node) -> int:
+	var s: Variant = valley.get("session") if valley != null else null
+	if s != null and (s as Object).get("chronicle") != null:
+		var t := int((s as Object).get("chronicle").call(&"get_tick"))
+		return t - posmod(t, 1440)
+	return -1
+
+
 # ------------------------------------------------------------------ the door contract
 
 func _world() -> Node:
@@ -254,6 +263,7 @@ func enter() -> Dictionary:
 		"interior": INTERIOR_ID,
 		"via": "door",
 		"interior_minute": int(last_enter["minute_of_day"]),
+		"interior_day_tick": valley_day_tick(host),
 		"local_place": String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id"))) if s != null else "",
 		"journey_purse": JourneyPurse.capture(s as Object, slot),   # inn-purse: the inn uses this purse and ledger
 	}
