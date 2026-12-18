@@ -76,6 +76,26 @@
   "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
   "sites": {"centre_m": 34.0, "max_reach_m": 56.0},
   "entrances": {"entity_base": 4400, "by_poi": {}, "default": {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}, "relief_m": 3.0},
+  "inns": [
+    {"id": "coaching_inn", "model": "tavern", "wealth_min": 2, "weight": 1.0, "trades": ["trade", "iron"]},
+    {"id": "alehouse", "model": "longhouse", "wealth_max": 1, "weight": 1.0, "trades": ["grain", "timber", "cloth"]},
+    {"id": "inn_house", "model": "townhouse", "wealth_min": 1, "weight": 1.0, "trades": ["trade", "cloth", "fish"]},
+    {"id": "wayside_inn", "model": "shop_house", "weight": 1.0, "trades": ["stone", "iron", "fish"]}
+  ],
+  "looks": {
+    "doc": "SETTLEMENTS.md 18: a house's walls and roof (CottageGrammar INFILL and ROOF tokens). A place's houses take the biome's own walls and roofs first, then its trade's, each pairing on at most max_each buildings. Only the models listed take a look.",
+    "max_each": 2,
+    "models": ["cottage", "longhouse", "croft", "townhouse", "smithy_house", "shop_house"],
+    "by_trade": {
+      "grain":  {"walls": ["plast", "daub", "flintwall"], "roofs": ["thatch", "thatch_hipped", "thatch_steep"]},
+      "fish":   {"walls": ["whitewash", "plank", "drystone"], "roofs": ["reed_thatch", "slate", "thatch_roped"]},
+      "timber": {"walls": ["logwall", "plank", "oak"], "roofs": ["shingle", "bark", "shingle_warped"]},
+      "stone":  {"walls": ["drystone", "ashlar", "found"], "roofs": ["slate", "stone_slab_low", "turf"]},
+      "iron":   {"walls": ["found", "brick", "basalt"], "roofs": ["slate", "shingle", "tile_terracotta"]},
+      "cloth":  {"walls": ["plast", "ochre", "rosewash"], "roofs": ["thatch", "slate", "thatch_hipped"]},
+      "trade":  {"walls": ["brick", "whitewash", "plast"], "roofs": ["tile_terracotta", "slate", "shingle"]}
+    }
+  },
   "footprints": {
     "cottage": [3.6, 4.2], "croft": [3.4, 3.8], "longhouse": [5.6, 3.6], "townhouse": [3.8, 4.8],
     "smithy_house": [4.2, 4.4], "shop_house": [4.0, 4.6],
