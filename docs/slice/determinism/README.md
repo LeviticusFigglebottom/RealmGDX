@@ -108,25 +108,32 @@ String keys.
 
 | fix | test (headless) | goldens checked on Linux | goldens not checked |
 |---|---|---|---|
-| defeat_rules.gd `preview` orders outcomes by text | `game/combat/tests/test_defeat_order.gd`: makes the outcome names in reverse text order first, then checks `preview()` against a text-order reimplementation for 400 seeds × every victor kind, and that it repeats | see §5 | No golden pins a preview outcome. test_combat_rules (`_defeat`) and test_rig (`downed` carries a preview) check only repeatability or non-empty fields |
-| livelihoods_session.gd `register_ops` in text order | `game/livelihoods/tests/test_register_ops_order.gd`: every op is registered or reported, and `registered` comes in text order | see §5 | test_m11_livelihoods_integrated reads `register_ops()` but not its order |
+| defeat_rules.gd `preview` orders outcomes by text | `game/combat/tests/test_defeat_order.gd`: makes the outcome names in reverse text order first, then checks `preview()` against a text-order reimplementation for 400 seeds × every victor kind, and that it repeats | test_combat_rules 55/55 | No golden pins a preview outcome. test_combat_rules (`_defeat`) and test_rig (`downed` carries a preview) check only repeatability or non-empty fields |
+| livelihoods_session.gd `register_ops` in text order | `game/livelihoods/tests/test_register_ops_order.gd`: every op is registered or reported, and `registered` comes in text order | test_m11_livelihoods_integrated 26/26 (its digests and `.rlmsav` round-trip) | test_m11_livelihoods_integrated reads `register_ops()` but not its order |
 
-Neither fix changes CONTENT_VERSION inputs, the shipped caches, a Chronicle digest or a save format.
+Every golden that touches either fix ran on Linux, so none is left for the PC beyond the usual Windows pass. Neither fix changes CONTENT_VERSION inputs, the shipped caches, a Chronicle digest or a save format.
 
 ## 5. Runs
 
+All on this branch, after merging integration 07954815. Linux, Godot 4.8-beta5, cloud toolchain.
+
 | what | head | result |
 |---|---|---|
-| probe (Godot 4.8-beta5, no project) | n/a | table in §1 |
+| probe (Godot 4.8-beta5, no project) | n/a | the table in §1 |
 | `pytest tools/determinism_lint/tests` | 6da2e2bf | 15 passed |
-| `stringname_order_lint.py check` | 6da2e2bf | OK, 9 sorts in 9 files = baseline |
-| `tools/ci/data_tools_ci.sh` | see final report | see final report |
-| test_defeat_order, test_register_ops_order, test_combat_rules | see final report | see final report |
+| `stringname_order_lint.py check` | 6da2e2bf | OK: 9 sorts in 9 files, the same as the baseline |
+| `tools/ci/data_tools_ci.sh` | 6da2e2bf | 55/56. The one failure was `fork_drift doc check`: the two new suites' `check()` added a version of a shared name. Fixed by refreshing docs/FORK_DRIFT.md (`--write-doc`), and the check is fresh on e22e322c |
+| `tools/ci/overhaul_checks_ci.sh` | e22e322c | exit 0 |
+| test_defeat_order **on the old code** (bare `keys.sort()`) | e22e322c with defeat_rules.gd from before the fix | **fails as it should**: 841 of 4400 draws differ from text order (e.g. bandit, seed 1: robbed instead of rescued) |
+| test_defeat_order | e22e322c | 3 checks, 0 failed |
+| test_register_ops_order | e22e322c | 2 checks, 0 failed |
+| test_combat_rules | e22e322c | 55 checks, 0 failed |
+| test_m11_livelihoods_integrated | e22e322c | 26 PASS, 0 FAIL, 0 script errors (digests, `.rlmsav` round-trip) |
 
 ## 6. Limits of the scanner
 
 - The scanner is a heuristic. It does not track a container that is replaced wholesale (`_slots = loaded_dict`), and
   `obj.member` lookups trust the member's name. That is why the 129 unknown sites were read by hand rather than passed.
 - A loop over a StringName array that is not sorted at all (`get_groups()`, `get_meta_list()`, `InputMap.get_actions()`)
-  takes the engine's order. That is a different question and was not in scope; none of these feeds a draw in `game/`
-  as far as a grep shows.
+  takes the engine's order. That is a different question and was not in scope; the three uses in `game/` feed no draw: `InputMap.get_actions()`
+  releases held keys in loading_veil.gd, and `get_groups()` parks node groups in world_parking.gd.
