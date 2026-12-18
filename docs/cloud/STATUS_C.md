@@ -221,3 +221,8 @@ region fd004c95, verify 26ab7652, packs dd7ff24b. `claude/cloud-c-determinism` h
 pushed) and restarts from `abe8c832`. Linux toolchain rebuilding from scratch on `abe8c832`. Seven lane agents, one worktree each,
 3-slot Godot limiter with a fresh `XDG_DATA_HOME` per run; every lane merges `abe8c832` first and pushes at least every 20 minutes.
 - Ready to merge now: none. Order of proof unchanged: integ-fix, config, theme; then region, verify, packs.
+
+### 2026-12-18 09:55 UTC
+INBOX_C 09:26 read (integration `07954815`); every lane told to merge it before READY, c-verify to baseline on it. Linux toolchain
+built cleanly from scratch (realm_voxel, chronicle, realm_figure; Godot 4.8-beta5 SHA512 verified; native smoke OK) and lanes
+are now running Godot. Ready to merge: none yet.
