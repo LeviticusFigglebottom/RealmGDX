@@ -84,6 +84,11 @@ bash tests/m4_valley.sh > $OUT/m1_m4_valley.txt; m4rc=$?
 cat $OUT/m1_m4_valley.txt
 (( m4rc == 0 )) || fail "m4_valley"
 
+echo "== (4e) player directives (tests/directives.sh): validation, effects vs a twin, lapse, save/load + delta, hash neutrality"
+bash tests/directives.sh > $OUT/m1_directives.txt; drc=$?
+cat $OUT/m1_directives.txt
+(( drc == 0 )) || fail "directives"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 

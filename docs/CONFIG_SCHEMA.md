@@ -57,6 +57,7 @@ Each entry in `schema.json → knobs[]`:
 | `milestone` | optional | The knob exists but its system arrives later; the UI shows a "coming in …" tag. |
 | `live` | optional | `true` = may change during play (SIM_CONTRACT §13.1). Sim-affecting live knobs change through a journaled `SetKnob` command; all others are frozen at world creation. |
 | `scope` | optional | v2. `world` (default): host-owned, frozen into the save and the sim's `KnobTable`, part of the hash. `player`: a per-player client preference (camera, combat style, gore, verbosity, crafting complexity…), stored per player slot in the save's `PLYR` chunk, never read by a sim system. `machine`: a performance budget of the machine running it (bubble and MatterSim radii, spell cell caps, quality preset), kept in the user profile. Lint L12/L13; SIM_CONTRACT §13.1 and MULTIPLAYER_READY rule 10. |
+| `staged` | optional, `world` only | 2026-12-18. `true` = a world knob added after the goldens: its line enters the canonical knob table (save header, `KNOB`, hash) only when the value differs from the default, so adding it moves no golden and older saves still load (SIM_CONTRACT §13.1). The `politics.directive_*` knobs (P5 directives, SIM_CONTRACT §20.8) are the first. |
 | `presets` | optional, `enum` | v2. `{option: {knob: value}}`: choosing that option writes the listed knobs, like a macro stop (e.g. `perf.quality`). Targets must not be `world` knobs (lint L14). An option with no entry (e.g. `custom`) writes nothing. |
 | `divides` / `multiple_of` | optional, `int` | Extra integer constraints checked by lint L5: e.g. `time.days_per_season` must divide 360 (the calendar year) and `history.snapshot_interval_years` must be a multiple of 10 (golden decades). |
 
@@ -248,7 +249,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 275 knobs: 29 basic, 232 advanced and 14 hidden (12 flagged *live*, changeable during play). By scope: 254 world, 11 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 285 knobs: 29 basic, 242 advanced and 14 hidden (22 flagged *live*, changeable during play). By scope: 264 world, 11 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -384,6 +385,16 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.independents` | set | colonies \| city_states \| free_holds | `["free_holds"]` | advanced | worldgen, chronicle.politics | worldgen.factions | Kinds of independent polity allowed. |
 | `politics.colony_founding` | float | 0.0..3.0 | `0.3` | advanced | chronicle.politics, chronicle.history | politics.colonies | Rate at which independent settlements band into colony factions (Frontier). |
 | `politics.election_volatility` | float | 0.0..2.0 | `1.0` | advanced | chronicle.politics | politics.succession | Noise in elector votes and council elections (tie-breaks on POL_Succession; GAPS G-45). |
+| `politics.directive_days` | int | 30..1080 | `180` | advanced | chronicle.politics | - | Days a leader's directive (raise or lower taxes, make peace, muster, build a wall) binds the realm before it lapses (P5). *(live)* |
+| `politics.directive_tax_raise` | float | 1.0..3.0 | `1.5` | advanced | chronicle.politics | - | Raise taxes: multiplier on the realm's tax rate while the directive holds (income up). *(live)* |
+| `politics.directive_tax_lower` | float | 0.0..1.0 | `0.5` | advanced | chronicle.politics | - | Lower taxes: multiplier on the realm's tax rate while the directive holds (income down). *(live)* |
+| `politics.directive_unrest_raise` | float | 0.0..0.5 | `0.1` | advanced | chronicle.politics, chronicle.economy | - | Raise taxes: added to the unrest target of every town of the realm while the directive holds. *(live)* |
+| `politics.directive_unrest_lower` | float | 0.0..0.5 | `0.05` | advanced | chronicle.politics, chronicle.economy | - | Lower taxes: taken off the unrest target of every town of the realm while the directive holds. *(live)* |
+| `politics.directive_peace_bonus` | float | 0.0..1.0 | `0.15` | advanced | chronicle.politics | - | Make peace: added to the realm's monthly chance of ending each of its wars while the directive holds. *(live)* |
+| `politics.directive_muster_levy` | float | 1.0..3.0 | `1.5` | advanced | chronicle.politics | - | Muster: multiplier on the levy; the host is raised at once, even in peace, and stays under arms while the directive holds. *(live)* |
+| `politics.directive_wall_cost` | int | 0..30000 | `1000` | advanced | chronicle.politics | - | Build a wall: coin the realm's treasury pays at once to raise a town's walls by one level. *(live)* |
+| `politics.directive_wall_max` | int | 1..8 | `3` | advanced | chronicle.politics | - | Build a wall: the highest wall level a town can be raised to. *(live)* |
+| `politics.directive_min_fame` | float | 0.0..100.0 | `1.0` | advanced | chronicle.politics | - | Fame a sworn member of a realm needs to issue a directive without holding office, a noble rank or the crown. *(live)* |
 
 ### Factions (`factions`)
 

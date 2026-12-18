@@ -252,4 +252,4 @@ static func _event_kind_name(kind: int) -> StringName:
 
 static func _body(text: String, tick: int) -> String:
 	var fmt: GDScript = load("res://core/chronicle_format.gd")
-	return String((fmt.call(&"parse_event_line", text, tick) as Dictionary).get("display", text))
+	return String((fmt.call(&"parse_event_line", text, tick) as Dictionary).get("body", text))
