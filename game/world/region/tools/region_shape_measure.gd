@@ -2,7 +2,7 @@ extends SceneTree
 ## Numbers for what cannot be seen headless (docs/slice/b1/PLAN_WORLD.md sections 5e and 5f):
 ##
 ##   godot --headless --path game --script res://world/region/tools/region_shape_measure.gd -- [seed=1] \
-##       [terraces=1] [pages="1,0;1,1"] [sky=1] [views=24]
+##       [terraces=1] [pages="1,0;1,1"] [sky=1] [views=24] [far=<m>]
 ##
 ## terraces=1  How long the terrace steps run. Each listed page is built twice, with RegionPageField.terrace as it
 ##             ships and with it empty (every terrace cut on the one set of levels, as before). A step edge is the
@@ -24,6 +24,7 @@ const D := preload("res://world/region/region_design.gd")
 const SIDES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var rg: RegionPager
+var cut_far := 0.0                    # far=: the far plane the sky check cuts at (default the cameras' own, GraphicsQuality.view_far_m)
 var bel: VoxelTerrainField
 
 
@@ -84,6 +85,9 @@ func _run() -> void:
 			for terr: bool in [false, true]:
 				var f := _page(p, terr)
 				_terraces(f, "page %d,%d %s" % [p.x, p.y, "broken up" if terr else "one set of levels"])
+	cut_far = String(args.get("far", "0")).to_float()
+	if cut_far <= 0.0:
+		cut_far = GraphicsQuality.view_far_m()
 	if String(args.get("sky", "1")) != "0":
 		_sky(rg.design, String(args.get("views", "24")).to_int())
 	vw.queue_free()
@@ -168,6 +172,30 @@ func _terraces(f: RegionPageField, what: String) -> void:
 			["0.5 m steps", "steps of 0.75 m and more", "all steps"][cls], float(total) * 0.25 / 1000.0, 100.0 * float(over16) / maxf(float(total), 1.0),
 			100.0 * float(over48) / maxf(float(total), 1.0), wsum / maxf(float(total), 1.0) * 0.25, float(longest) * 0.25])
 	print("shape_measure: terraces, %s: %s; step edges by height 0.25 m %d, 0.5 m %d, 0.75 m %d, 1 m and more %d" % [what, "; ".join(out), by_d[1], by_d[2], by_d[3], by_d[4]])
+	# The dark band: a 0.5 m turf step shows a course of earth under its one voxel of grass unless the grass hangs
+	# over the whole lip (VoxelTerrainMesher.lip_drape, RegionPageField.lip; empty lip when `what` is the old cut).
+	VoxelTerrainMesher.ensure_tables()
+	var lp: PackedFloat64Array = f.lip if what.ends_with("broken up") else PackedFloat64Array()
+	var turf2 := 0
+	var dark := 0
+	for j in n - 1:
+		for i in n - 1:
+			var c := hs[j * n + i]
+			for dir in 2:
+				var o := hs[j * n + i + 1] if dir == 0 else hs[(j + 1) * n + i]
+				if absi(o - c) != 2:
+					continue
+				var ui := i if c > o else (i + 1 if dir == 0 else i)
+				var uj := j if c > o else (j if dir == 0 else j + 1)
+				var t := (uj / VoxelTerrainField.TILE) * VoxelTerrainField.TILES + ui / VoxelTerrainField.TILE
+				var mb := int((f.tiles_m[t] as PackedByteArray)[(uj % VoxelTerrainField.TILE) * VoxelTerrainField.TILE + ui % VoxelTerrainField.TILE])
+				if VoxelTerrainMesher._class[mb >> 2] != 0:
+					continue
+				turf2 += 1
+				var dr := 1 if lp.is_empty() else VoxelTerrainMesher.lip_drape(lp, f.x0 + (float(ui) + 0.5) * 0.25, f.z0 + (float(uj) + 0.5) * 0.25)
+				if dr < 2:
+					dark += 1
+	print("shape_measure: lips, %s: %d edges of 0.5 m turf step, %d (%.0f %%) show the earth band under the grass" % [what, turf2, dark, 100.0 * float(dark) / maxf(1.0, float(turf2))])
 
 
 ## The reachable ground (the wall walk's definition) as [heights (w * w), flags (2 where reached), w, cell, lim].
@@ -310,7 +338,7 @@ func _sky(design: RegionDesign, views: int) -> void:
 			# The same with the view cut at the player's far plane.
 			var cut := -INF
 			for q in xs.size():
-				if ds[q] > GraphicsQuality.view_far_m():
+				if ds[q] > cut_far:
 					break
 				cut = maxf(cut, (hh[q] - eye) / ds[q])
 			if cut < 0.0:
@@ -340,4 +368,4 @@ func _sky(design: RegionDesign, views: int) -> void:
 		pts.size(), float(pts[0][0]) if not pts.is_empty() else 0.0, float(pts[0][1]) if not pts.is_empty() else 0.0, float(pts[0][2]) if not pts.is_empty() else 0.0,
 		float(pts[pts.size() - 1][0]) if not pts.is_empty() else 0.0, open_views, worst_n, worst_band, worst_at.x, worst_at.z, worst_at.y, worst_bearing, lowest_sky, need_far, need_at.x, need_at.z])
 	print("shape_measure: sky, cut at the player's far plane (%.0f m): from %d of the %d viewpoints all the ground within it lies under the eye's level on some bearing (%d bearings of 360 at the worst); the deepest band of nothing under the horizon is %.2f degrees, from (%.0f, %.0f) at eye %.1f m, bearing %.0f. RegionDesign.view_far_m() is %.0f m" % [
-		GraphicsQuality.view_far_m(), cut_views, pts.size(), cut_worst, cut_band, cut_at.x, cut_at.z, cut_at.y, cut_bearing, design.view_far_m()])
+		cut_far, cut_views, pts.size(), cut_worst, cut_band, cut_at.x, cut_at.z, cut_at.y, cut_bearing, design.view_far_m()])

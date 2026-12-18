@@ -235,6 +235,19 @@ func _reach_water(vw: ValleyWorld, rg: RegionPager, bel: VoxelTerrainField) -> v
 			bad += 1
 		shown.append("%.2f" % q)
 	_ok(bad == 0, "down Belorgard's upper channel query_water_y is the drawn surface at 10 stations from the border to the lip (%d differ): %s" % [bad, ", ".join(shown)])
+	# What the game does with water reads it there too: the session's swimmer (wading, swimming, breath; the HUD and the
+	# fire that a wet body puts out read its in_water), footfalls and splashes (ValleyGround: water under the foot) and
+	# the horse (HorseTerrain asks query_water_y). A foot on the bed at each station: wet, and the swimmer's surface
+	# is the drawn one.
+	var swim := SwimController.new(vw.query_water_y)
+	var dry_feet := 0
+	for k in 10:
+		var st := int(float(k) * float(sx.size() - 1) / 9.0)
+		var foot := Vector3(sx[st], vw.terrain_y_at(sx[st], sz[st]) + 0.02, sz[st])
+		var drawn := Water.reach_top(d, bel, int(floor((foot.x - bel.x0) * 2.0)), int(floor((foot.z - bel.z0) * 2.0)))
+		if swim.query_water_y(foot) != drawn or ValleyGround.surface_at(vw, foot) != VoxelPalette.Surface.SEEP or foot.y >= drawn:
+			dry_feet += 1
+	_ok(dry_feet == 0, "a foot on the bed of Belorgard's upper channel is in water to the swimmer, to footfalls and splashes (%d of 10 stations dry)" % dry_feet)
 	# Everywhere else in that quarter of Belorgard: as with the region off. In the reach: the drawn surface.
 	var changed := 0
 	var wet := 0
