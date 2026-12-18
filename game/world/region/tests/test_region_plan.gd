@@ -12,10 +12,13 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## purpose, re-measure: the test prints the digests it got.
 ## planner_rev 2 (format version 1 unchanged). The planner_rev 1 goldens (ad0d6ad7) were seed1 8c6d114a..., seed7
 ## 008b52e2..., seed424242_tiny_cold a61f8718...; README "Changes for consumers" says what moved.
+## Re-measured for the cloud-L registry lane (3 new biomes, widened envelopes; docs/cloud/l/REGISTRY.md): the two
+## default plans have the same content as before (seed1 56768f31..., seed7 edf9d108...); only inputs.data_digest
+## moved. The tiny cold plan (b8d57b97...) now takes tundra instead of lakeland.
 const GOLDENS := {
-	"seed1_default": "56768f317bd984d7bd2aec501859cd2b354206c96cbe66e25ea4a77ae73018e4",
-	"seed7_default": "edf9d108b27f5e5ca277eb289e1f5594236359f701031baf94c0f0e4d6dcfc25",
-	"seed424242_tiny_cold": "b8d57b9757355a9fadf33cac3f95a9b3d6463d10d23530b627597d2f87c78469",
+	"seed1_default": "4e75e7ccbef8d102aa48838e4b63e0c9c66908114c24b9ccca8fdadcfc8dd62c",
+	"seed7_default": "350dce4122c3916c0bbb4352ac49d124014b96b2876dba91177dc26f9958c009",
+	"seed424242_tiny_cold": "3769e5ead6d2163d3e3389488f88efdf32f8e00e431069335b3535dd9f713e8f",
 }
 
 var _passed := 0
