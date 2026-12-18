@@ -1,0 +1,56 @@
+{
+ "format": "realm-lands-poi-rules",
+ "schema_version": 1,
+ "doc": "Where the region's places of interest stand and what story each carries (docs/cloud/l/POIS.md). Counts: per_km2 of open region ground times world.poi_density, capped. A kind is drawn from a deck (every fitting kind once before any twice), weighted by its biome fit and, for dark kinds, content.dark_places. Placement: `place` of the kind (roadside, on_road, river_span, shore, remote, woods, rise, rocky, open, edge_road). Spacing in metres. `history`: an era and a cause per place; a place takes them from the Chronicle's records when the region has one that fits (`chronicle_causes`), else from the plan's frozen seed (source `seed`), which is logged as a request for the worldgen lane.",
+ "per_km2": 5.0,
+ "max_count": 24,
+ "min_count": 15,
+ "min_spacing_m": 70.0,
+ "same_kind_spacing_m": 380.0,
+ "hamlet_clear_m": 50.0,
+ "site_clear_m": 24.0,
+ "bridge_clear_m": 45.0,
+ "dungeon_clear_m": 26.0,
+ "road_clear_m": 3.0,
+ "river_clear_m": 4.0,
+ "candidate_grid_m": 36.0,
+ "road_probe_step_m": 18.0,
+ "tries_per_poi": 90,
+ "leads_to_dungeon_m": 320.0,
+ "pad_apron_m": 3.0,
+ "pad_material": "DIRT",
+ "states": ["intact", "ruined", "occupied", "abandoned"],
+ "eras": [
+  {"id": "first_years", "years_ago": [300, 520], "weight": 1.0},
+  {"id": "old_kingdom", "years_ago": [140, 300], "weight": 1.6},
+  {"id": "the_long_war", "years_ago": [60, 140], "weight": 1.4},
+  {"id": "the_grey_plague", "years_ago": [30, 60], "weight": 0.8},
+  {"id": "living_memory", "years_ago": [3, 30], "weight": 1.4}
+ ],
+ "state_eras": {
+  "intact": ["living_memory", "the_grey_plague", "the_long_war", "old_kingdom"],
+  "occupied": ["living_memory", "the_grey_plague", "the_long_war", "old_kingdom", "first_years"],
+  "abandoned": ["the_grey_plague", "living_memory", "the_long_war"],
+  "ruined": ["first_years", "old_kingdom", "the_long_war"]
+ },
+ "chronicle_causes": {
+  "sacked": ["battlefield", "watchtower", "border_post", "outlying_farm"],
+  "settlement_captured": ["border_post", "battlefield"],
+  "building_burned": ["outlying_farm", "hunting_lodge", "hermit_hut"],
+  "caravan_lost": ["bandit_camp", "shipwreck"],
+  "famine": ["outlying_farm"],
+  "missing_presumed_dead": ["hermit_hut", "monster_nest", "mine_entrance"]
+ },
+ "hooks": {
+  "loot": {"tables": ["coin_purse", "old_weapon", "trinket", "tools", "provisions", "heirloom"]},
+  "person": {"roles": ["keeper", "squatter", "outlaw", "hermit", "worker", "pilgrim", "survivor"]},
+  "clue": {"kinds": ["letter", "map_scrap", "carved_name", "ledger_page", "tracks", "old_seal"]}
+ },
+ "quests_by_hook": {
+  "loot": "relieve_shortage",
+  "person": "find_missing",
+  "clue": "clear_threat"
+ },
+ "gore": {"levels": ["off", "low", "full"], "default": "low"},
+ "dark_default": 1.0
+}
