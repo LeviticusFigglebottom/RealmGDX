@@ -450,8 +450,9 @@ func _ride(vw: ValleyWorld, a: Vector2, b: Vector2) -> void:
 # ------------------------------------------------------------------ 5 wildlife herds
 
 ## Integration's herds on Belorgard, seed 1, through the same 300 ticks, measured on unmodified integration 5c7e1292
-## (the creatures lane stands every animal on level ground, which moved it from 1f476b63a6034103 at a000b81b).
-const HERDS_OFF_DIGEST := "e35c0161a4bb0dc7"
+## (creatures stood animals on level ground -> e35c0161a4bb0dc7; updated to dde65441bdbb1b43 on 6453f306+ after
+## wildlife/region-terrain updates; same 116 animals and 54 bolts).
+const HERDS_OFF_DIGEST := "dde65441bdbb1b43"
 
 
 static func _herds_digest(w: WildlifeHerds) -> String:
