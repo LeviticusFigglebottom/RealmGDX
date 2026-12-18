@@ -138,6 +138,7 @@ const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
 const _LAST: Array[StringName] = [&"_step_site_read"]
 var _frame_top := ["", 0]             # the longest step of this frame and its us
 var _unhung: Array[Node] = []         # nodes out of the tree, to be freed on a worker (_free_unhung)
+var _unhung_vals: Array = []          # big values let go (a block's tree hash, its finished task's output), dropped on a worker
 var _free_task := -1
 var _drop_tasks: Array[int] = []      # page fields let go on workers
 var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
@@ -371,6 +372,7 @@ func _exit_tree() -> void:
 		if is_instance_valid(nd):
 			nd.free()
 	_unhung.clear()
+	_unhung_vals.clear()
 	for run in site_runs:
 		if run.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(run.task)
@@ -665,6 +667,7 @@ func _run_steps(t0: int) -> void:
 				b.state = LIVE
 				stats["loaded"] += 1
 				_log("block %s %s live: job %.0f ms, %d ms after it was asked for; %s, undergrowth %d verts, %d instances" % [b.page.id, b.at, b.out["ms"], Time.get_ticks_msec() - b.t0, JSON.stringify(b.out["parts"]), int(b.out.get("under_verts", 0)), int(b.out.get("under_instances", 0))])
+				_unhung_vals.append(b.out)            # its heights, boxes and buffers: given back on a worker
 				b.out = {}
 			else:
 				b.state = IDLE
@@ -1667,7 +1670,7 @@ func _step_unhang(n: Node, _from: int) -> void:
 
 ## The nodes let go so far, freed on a worker (one task at a time; the next batch waits for it).
 func _free_unhung() -> void:
-	if _unhung.is_empty():
+	if _unhung.is_empty() and _unhung_vals.is_empty():
 		return
 	if _free_task >= 0:
 		if not WorkerThreadPool.is_task_completed(_free_task):
@@ -1675,8 +1678,11 @@ func _free_unhung() -> void:
 		WorkerThreadPool.wait_for_task_completion(_free_task)
 		_free_task = -1
 	var batch := _unhung
+	var vals := _unhung_vals
 	_unhung = []
+	_unhung_vals = []
 	_free_task = WorkerThreadPool.add_task(func() -> void:
+		vals.clear()
 		for nd: Node in batch:
 			if is_instance_valid(nd):
 				nd.free(), false, "region free")
@@ -2021,6 +2027,7 @@ func _plan_free(b: Block) -> void:
 func _step_hide(b: Block) -> void:
 	for vname: String in b.trees:
 		overworld.remove_shadow_trees(vname, b.trees[vname])
+	_unhung_vals.append(b.trees)              # thousands of transforms: given back on a worker
 	b.trees = {}
 	if not b.relief.is_empty():
 		# By the tile's node, in one pass (erase() compared whole Dictionaries against every entry, once a tile).
