@@ -79,7 +79,7 @@ If a journey gives other names, read `world.region.design.plan.hamlets[k]` (same
 | `test_player_words` (before the merge) | 8 of 8 |
 | region off `load_digest_probe` | ALL 3e95bf4336ff5bad, every part equal to integration abe8c832's |
 | `fork_drift --check`, `save_audit --check`, `raw_rng_lint`, `mouse_capture_lint` | clean |
-| `run_godot_headless_ci.sh --skip-python` core | partial at report time: 83 pass, 1 fail (`test_combat_sys`, 12 of 120: a combo table index out of bounds; no combat file is touched here, not rerun on bare integration) |
+| `run_godot_headless_ci.sh --skip-python` core | 112 of 115. Fails: `test_combat_sys` (12 of 120, a combo table index out of bounds), `test_talk_face_hamlet` (1 of 14: a resident slid 0.161 m before stopping, a timing check), `test_ws9_census_hamlet` (1 of 16: baked_parts 428, floor 450). All three are outside what this branch touches (no combat, hamlet scene or census file; the hamlet scene builds no ValleyWorld region); not rerun on bare integration |
 
 Note: the first arrival at a settlement on a cold start took 81 s headless on a shared 4-core machine (later
 ones 1 to 35 s); the test lifts `arrival_timeout_s` to 300 s. The world's default stays 60 s: on a slow machine a cold
