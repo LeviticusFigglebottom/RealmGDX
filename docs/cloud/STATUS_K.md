@@ -19,6 +19,10 @@ Brief: `docs/cloud/CLOUD_BRIEF_K.md`. Inbox read 11:18 UTC (Chronicle is the wor
 - `game/world/dungeons/site/`: SiteRng (counter draws on the plan's own seed), SiteDungeonRecord (normalised site row), SiteLayouts (12 styles: axial processional, catacomb lattice, organic caverns, mine drift + cross-cuts + return airway, ruined compound round a yard, temple cloister ring round a sunken sanctum, hold great hall with chasm bridge, tower storeys round a spiral well, sewer channel grid, goblin warren burrows, lake/magma hub with ledges on falling tiers, lair of huge chambers), SiteMission (spine locks: key/lever/valve/seal, keys before locks, loops that skip a lock become one-way doors from the deep side, shortcut out, secrets, rewards, set pieces, traps, collapse-floor drops, water levels), SiteDungeonLint, SiteDungeonPlanner, SitePlanPicture.
 - Era layers: builder (culture) + breach (delving / collapse / flood / rebuild); a breach turns one middle level into the breaching kind's structure (mine drifts under a barrow, natural cave where a hold fell in).
 
+## Shared-file edits (listed per the brief)
+
+- `game/core/shipped_cache.gd` (96011ceb): `DATA_SKIP = ["themes/fantasy/dungeons"]` left out of the data key, because the shipped generators never read site-dungeon data and adding it renamed every baked file. `tools/ci/shipped_cache_check.sh`: **PASS** on Linux after the change (base 2b115976 also PASS; before the change my branch FAILED with every file renamed). Lead: say if you prefer a different fix (e.g. a rebake + CONTENT_VERSION bump).
+
 ## Asks
 
 - **Worldgen / Chronicle (PC):** for each dungeon site please export, next to its seed: builder culture and era (years ago), up to one breach event (cause delving|collapse|flood|rebuild, culture, years ago), and the faction living there now. `SiteDungeonRecord.from_dict` takes `era_layers` and `faction` as given and then rolls nothing for them; today, with no history in the record, it derives them from the site seed and marks the plan `history_source: derived` (to be retired when Chronicle sends them).
@@ -28,4 +32,6 @@ Brief: `docs/cloud/CLOUD_BRIEF_K.md`. Inbox read 11:18 UTC (Chronicle is the wor
 
 - 2026-12-18 10:50 UTC: started; toolchain built (Linux, cached).
 - 11:00: roster test 48/48 PASS on Linux.
+- 11:20: merged integration 502242af into claude/cloud-k-dungeons. raw_rng_lint 0, datalint 0/0/0.
+- 11:25: shipped_cache_check fixed (see above).
 - 11:05-11:18: plan format, kinds data, planner, mission layer, lint, plan pictures; 200 seeds per kind x tiers 1-6 lint-clean; knobs tested. Subagents started for the voxel realizer, entrances, story/saves/adapters.
