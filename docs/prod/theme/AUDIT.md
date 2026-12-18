@@ -50,7 +50,7 @@ Now (`11bc98df` merged, word list grown again at the third-session spot-check, t
 files gated**, 15,822 in 239 files with the audit-only scopes (`FINDINGS.md`). At `0df08346` (fifth session, new
 report-only scope `pc_models`): **12,694 in 175 files gated**, 20,666 in 320 files in all scopes; at `292dada3`:
 **12,714 in 180 files gated**, 20,687 in all scopes; at `ef298243`: 12,793 (12,790 with 49 and 50 fixed); at
-`abe8c832`: **12,792**; with 53-55 fixed: **12,773 in 185 files gated**. The tables below are the audit-time snapshot.
+`abe8c832`: **12,792**; with 53-55 fixed: 12,773; after `502242af`, `28a14763` and `c8ac3ee2` (+37, other lanes): **12,810 in 187 files gated**. The tables below are the audit-time snapshot.
 
 ### Per category
 
@@ -335,6 +335,8 @@ and after each merge (`baseline.json` "raised" has every file and line):
   round eight: `dungeon_bestiary.gd:107` `skeleton_sword` gear id, `dungeon_occupants.gd:47` `goblin_tribe` rule, `interior_view.gd:58`
   near-light colour; with 48), `boot` +7 (`inn_evening.gd`), `pc_models` +9 (`rig_view_stances.gd` stance rows by weapon id, with 47).
 - `28a14763` (merged at `0dab96a7`): **gated 12,776 -> 12,804** (+28, cloud F's settlement dress and inn variants: finding 56).
+- `c8ac3ee2` (merged at `c7f9ea4f`): **gated 12,804 -> 12,810** (+6, first-look's graded dawn/dusk ramp in
+  `atmosphere_rig.gd:790-795`, with 28 and 38), `boot` -2.
 
 | # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
 |---|---|---|---|---|---|

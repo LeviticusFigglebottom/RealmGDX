@@ -1,15 +1,18 @@
 # Lane c-theme: theme audit, theme lint, theme-data callers (B5 / M10)
 
 Branch `claude/cloud-c-theme`, cloud lead C, Linux container. Seventh session. Contains `claude/overhaul-integration` @
-`07954815` (merged at `79d3e4c5`; `abe8c832` at `93f8249d`, `ef298243` at `74776080`, `292dada3` at `6c906483`).
+`c8ac3ee2` (merged at `c7f9ea4f`; `28a14763` at `0dab96a7`, `502242af` at `3f7bc90f`, `07954815` at `79d3e4c5`, `abe8c832` at `93f8249d`, `ef298243` at `74776080`, `292dada3` at `6c906483`).
 
 ## State
 
-Seventh session (WIP, gates running): merged integration `abe8c832` and `07954815` (one conflict each,
-`docs/FORK_DRIFT.md`, regenerated); lint re-baselined at `abe8c832` (12,790 -> 12,792, combat-feel light pools, listed in
-`baseline.json` "raised"); `07954815` adds none. Finished the sixth session's WIP (settlement rule types, unworded
-chronicle events) and moved three more cases to theme data: SettlementServices card words (53), chronicle month names
-(54, core), threat-quest site names (55); two compiled-token lines marked. Gated **12,773**. AUDIT findings 49-55.
+Seventh session: merged integration `abe8c832`, `07954815`, `502242af` and `28a14763` (one conflict each,
+`docs/FORK_DRIFT.md`, regenerated); lint re-baselined at each head with every new finding listed in `baseline.json`
+"raised" (abe8c832 +2, 07954815 0, 502242af +3, 28a14763 +28, c8ac3ee2 +6; all from other lanes). Finished the sixth session's
+WIP (settlement rule types 50, unworded chronicle events 49) and moved three more cases to theme data, verbatim under
+fantasy: SettlementServices card and toast words (53, `settlements/services.json`), chronicle month names (54, core,
+`chronicle/calendar.json`), threat-quest site names (55, `director_prose.json`, `resolution_branches.json`); two
+compiled-token lines marked. The lane's fixes took the gate 12,792 -> 12,773; it stands at **12,810** after the last
+merge. AUDIT findings 49-56.
 
 Fifth session, in progress (WIP): merged integration `0df08346` (one conflict, `docs/FORK_DRIFT.md`, regenerated);
 lint re-measured (gated 12,694, unchanged; the new PC model code is now the report-only scope `pc_models`, findings
