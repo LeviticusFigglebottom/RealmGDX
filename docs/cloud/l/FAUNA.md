@@ -131,11 +131,57 @@ Now (`weather_carry.json`: `switch_weight` 0.6, `settle_s` 4, `hold_s` 90, `fade
 
 ## 8. Gates
 
-RESULTS_PLACEHOLDER
+All run on this branch after merging `origin/claude/cloud-l-all` 6f3c6e71 (toolchain rerun), one Godot at a time.
+
+| Gate | Result |
+|---|---|
+| `test_biome_fauna.gd` | **PASS** (17 checks). Digest seed 1 `00000000a446b458` in 4 separate runs (another seed `00000000920d519d`); 6 biomes' species sets all differ; 0 of 2424 ground animals in water / on a road or pad / in a site, POI, hamlet or Belorgard; carrion over 3 of 3 battlefield/nest sites; pool at the busiest spot 26 ground (cap 40), 62 birds (cap 64), 4 draw calls; main-thread tick at most 3.4-5.0 ms (worker batches 54-68 ms off it); nothing drawn and no cell kept away from every viewer; two viewers 1029 m apart get 14 and 10 groups; a boar herd bolts 22.8 m from a sprinting viewer onto good ground; at night only boar, fox, moths, owls; flocks clear 7 / storm 0 / blizzard 0; region on the AI director makes `RegionFauna`, region off no fauna node anywhere |
+| `test_weather_carry.gd` | **PASS** (12 checks): 400 s on the seam never flips; rain carried into fen after 6 s with no re-roll; snow into dunes holds 90 s then re-rolls (or sooner when the sim's own turn allows); a real `WeatherClimateSim` keeps rain from meadow into fen and its next 12 turns draw only fen states; rig fog density half way at 3 s (0.0023 between 0.0006 and 0.004), exact at 6 s; without `tint_fade_s` set at once |
+| `test_region_pages.gd` | **PASS** (Belorgard field digest f37e314f55ec0a2d, region on and off; shipped field cache used) |
+| `test_roadside.gd` | **PASS** |
+| `test_biome_looks.gd` | **PASS** (31 passed, 0 failed) |
+| `raw_rng_lint.py check` | **0 errors; 0 global or unseeded uses** |
+| `shipped_cache_check.sh` | **PASS** (14 files, 30772094 bytes; rebaked bytes equal the shipped ones: field, terrain, Hollowbone Barrow dungeon volume, craft) |
+
+Belorgard / Barrow with the region off: the shipped-cache bytes (Belorgard's field and terrain, the barrow's dungeon
+volume) are equal and test_region_pages' Belorgard digest is unchanged. `load_digest_probe.gd` (whole scene tree) was
+not run against the base: with the region off no fauna code runs (`AiDirector` makes no view, `WildlifeHerds.allow_fn`
+stays unset, the rig never sees `tint_fade_s` and sets the same four values as before).
+
+Failures met and fixed on the way (stated plainly): cell planning first ran as a low-priority worker task and was
+starved by the region's page and look tasks (nothing drawn); it is high priority now. Building a crowd's mesh and
+coat textures on the main thread cost up to 19 ms; they are built on the worker with the model. Flocks sampling the
+ground per bird per frame cost 13 ms; their floor is planned with the cell. The test once hung at exit waiting for a
+second look's map workers; it joins them now.
 
 ## 9. Pictures (`docs/cloud/l/fauna/`)
 
-FRAMES_PLACEHOLDER
+Under xvfb + `--rendering-driver opengl3` (llvmpipe, Compatibility: colours, fog and light differ from Forward+; sun
+shadows off). Made by `game/world/fauna/tools/fauna_frames.gd`; the real `RegionFaunaView` draws on the real page mesh
+with the look's material. Index: `frames_seed1.json`, `frames_seed1_remapped.json`.
+
+Seed 1's plan holds birch_hills, deepwood, highland_moor, mixed_forest, pine_upland and temperate_meadow. The other
+biomes are shown by the look's picture `remap` (pine_upland as alpine, birch_hills as desert_dunes, mixed_forest as
+fen, highland_moor as ashlands): those frames show the right fauna and ground colours on seed 1's shapes, but **their
+camera places are not places in the seed-1 game**.
+
+Camera places for the PC (seed 1, region on, default plan and knobs; y from the design ground, adjust to the live
+ground; sneak up, a herd bolts at flee distance):
+
+| Frame | Remapped | Camera (x, y, z) | Look at (x, y, z) | Drawn there | Draw calls |
+|---|---|---|---|---|---|
+| temperate_meadow_10h0 (10:00) | no | (55.5, 2.0, 340.2) | (64.5, 0.1, 352.2) | rabbit 8, hare 5, deer 9, boar 5, songbirds 36, crows 8 | 5 |
+| deepwood_17h0 (17:00) | no | (-316.5, 26.7, -315.4) | (-307.5, 28.6, -303.4) | boar 7, deer 4, ravens 16, songbirds 48, butterflies 17 | 5 |
+| highland_moor_11h0 (11:00) | no | (454.1, 29.7, -803.8) | (463.1, 28.1, -791.8) | red deer 11, elk 2, deer 4, gamebird 4, songbirds 57, butterflies 7 | 5 |
+| alpine_11h0 | yes | (-497.3, 63.7, -815.6) | (-488.3, 60.1, -803.6) | ibex 5, raptors 7, crows 21, songbirds 22 (+ ash motes from the remapped neighbour) | 6 |
+| desert_dunes_13h0 | yes | (557.5, 23.2, 59.7) | (566.5, 23.6, 71.7) | antelope 33, lizard 7, vultures 19, doves 15, ravens 8 | 5 |
+| fen_10h0 | yes | (-510.9, 9.7, 531.4) | (-501.9, 6.8, 543.4) | heron 10, midges 87, songbirds 63 | 3 |
+| fen_22h5_close (22:30) | yes | (-503.6, 10.9, 168.9) | (-500.0, 9.6, 173.7) | fireflies 72, owls 3 | 3 |
+| ashlands_15h0_close | yes | (541.0, 61.6, 640.1) | (544.6, 60.9, 644.9) | ash motes 156, lizard 8, ravens 7, vultures 7 | 6 |
+
+Battlefield ravens: any `poi_battlefield` / `poi_monster_nest` site of the seed (3 on seed 1) has a flock circling
+18-34 m up by day. On llvmpipe the motes read as single bright pixels at 6 m and the far birds as specks; the PC should
+judge sizes, the firefly glow and blowing sand (not caught in a frame here: it lives within 55 m of a viewer in dunes).
 
 ## 10. Open
 
