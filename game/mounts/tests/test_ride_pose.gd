@@ -4,6 +4,8 @@ extends SceneTree
 ##   SEAT      at a halt the hips are on the saddle's seat
 ##   CLEAR     at every gait, through a whole stride, no point of the rider's legs is inside her as she is drawn
 ##   STIRRUP   the ball of each foot stands on its iron's tread, at the halt and at every gait
+##   KNEE      at the halt the leg hangs long: each knee below its hip, the heel under the hip (the lead, 12-17: not a jockey)
+##   SWORD     at every gait the drawn sword is clear of her neck, chest and shoulders (carried outward and up)
 ##   REINS     both fists are before the rider's belly, over the pommel, and give with her head at the canter
 ##   POST      at the trot the rider rises out of the saddle on one beat and sits on the next
 ##   GALLOP    the forward seat: the trunk folded forward, the seat off the saddle
@@ -23,6 +25,7 @@ var _tri_v := PackedVector3Array()     # her mesh's corners, each from its own b
 var _tri_b := PackedInt32Array()
 var _tri_keep := PackedInt32Array()    # the triangles of her barrel and saddle (first corner)
 var _deepest := 0.0
+var _fore_keep := PackedInt32Array()   # the triangles of her neck, chest and forelegs' tops (first corner)
 ## The points are the middle of the leg, not its skin, so none may be inside her; this is only for rounding.
 const PRESS := 0.1
 
@@ -61,6 +64,41 @@ func _barrel(hb: HorseBody) -> Array[PackedVector3Array]:
 	for t in _tri_keep:
 		out.append(PackedVector3Array([rig.motion.xf[_tri_b[t]] * _tri_v[t] / S, rig.motion.xf[_tri_b[t + 1]] * _tri_v[t + 1] / S, rig.motion.xf[_tri_b[t + 2]] * _tri_v[t + 2] / S]))
 	return out
+
+
+## Her neck, chest and shoulders as drawn (voxels, her frame), for the sword.
+func _forehand(hb: HorseBody) -> Array[PackedVector3Array]:
+	var rig := hb.rig
+	_barrel(hb)
+	if _fore_keep.is_empty():
+		var keep := {}
+		for n: String in ["chest", "neck", "neck1", "neck2", "fore_l", "fore_r"]:
+			if rig._bone(n) >= 0:
+				keep[rig._bone(n)] = true
+		for t in range(0, _tri_v.size(), 3):
+			if keep.has(_tri_b[t]) and keep.has(_tri_b[t + 1]) and keep.has(_tri_b[t + 2]):
+				_fore_keep.append(t)
+	var out: Array[PackedVector3Array] = []
+	for t in _fore_keep:
+		out.append(PackedVector3Array([rig.motion.xf[_tri_b[t]] * _tri_v[t] / S, rig.motion.xf[_tri_b[t + 1]] * _tri_v[t + 1] / S, rig.motion.xf[_tri_b[t + 2]] * _tri_v[t + 2] / S]))
+	return out
+
+
+## How deep the held weapon (grip to tip, 9 points) goes into her forehand, voxels; -1 when nothing with a tip is held.
+func _sword_depth(a: RigActor, hb: HorseBody) -> float:
+	var sock := a.rig.sockets.get(&"weapon_r") as Node3D
+	var tip: Node3D = null
+	if sock != null:
+		tip = sock.find_child("Tip", true, false) as Node3D
+	if tip == null:
+		return -1.0
+	var tris := _forehand(hb)
+	var inv := hb.rig.global_transform.affine_inverse()
+	var worst := 0.0
+	for i in 9:
+		var p := sock.global_position.lerp(tip.global_position, float(i) / 8.0)
+		worst = maxf(worst, _depth(tris, inv * p / S))
+	return worst
 
 
 ## How deep `p` (voxels, her frame) is inside her, measured straight out to the side he sits; 0 outside.
@@ -219,6 +257,14 @@ func _run() -> void:
 	for sd: String in ["l", "r"]:
 		var on := _on_tread(a, hb, sd)
 		_ok("STIRRUP", "halt: the ball of the %s foot stands on the tread" % ("left" if sd == "l" else "right"), on.length() < 0.15, "off by %s voxels" % on)
+	var hinv := hb.rig.global_transform.affine_inverse()
+	for sd: String in ["l", "r"]:
+		var hip := hinv * (a.rig.bones[StringName("upper_leg_" + sd)] as Node3D).global_position / S
+		var knee := hinv * (a.rig.bones[StringName("lower_leg_" + sd)] as Node3D).global_position / S
+		var heel := hinv * (a.rig.bones[StringName("foot_" + sd)] as Node3D).global_position / S
+		_ok("KNEE", "halt: the %s knee is below its hip and the heel under the hip" % ("left" if sd == "l" else "right"),
+			knee.y < hip.y - 1.0 and absf(heel.z - hip.z) < 3.0,
+			"knee %.1f voxels below the hip, heel %.1f voxels before it" % [hip.y - knee.y, heel.z - hip.z])
 	var torso := a.rig.bones[&"torso"] as Node3D
 	var tinv := torso.global_transform.affine_inverse()
 	var hl := tinv * (a.rig.bones[&"hand_l"] as Node3D).global_position / S
@@ -235,12 +281,14 @@ func _run() -> void:
 		var bad := [0, 0]
 		var stats := {"gait": hb.gait}
 		var off := [0.0]
+		var blade := [-1.0]
 		_deepest = 0.0
 		var each := func() -> void:
 			bad[0] += _inside(a, hb)
 			bad[1] += 1
 			for sd: String in ["l", "r"]:
 				off[0] = maxf(off[0], _on_tread(a, hb, sd).length())
+			blade[0] = maxf(blade[0], _sword_depth(a, hb))
 			var h := _hips(a)
 			var sy := hb.seat_world().y
 			if name == "trot":
@@ -259,6 +307,8 @@ func _run() -> void:
 		_ok("CLEAR", "%s: no point of the legs inside her" % name, int(bad[0]) == 0 and _tri_keep.size() > 100,
 			"%d of %d samples' points deeper than %.1f voxel; deepest %.2f (gait %s)" % [bad[0], int(bad[1]) * 30, PRESS, _deepest, stats.gait])
 		_ok("STIRRUP", "%s: both feet stay on their treads" % name, off[0] < 0.15, "worst %.2f voxels" % off[0])
+		_ok("SWORD", "%s: the drawn sword stays clear of her neck, chest and shoulders" % name, float(blade[0]) >= 0.0 and float(blade[0]) <= PRESS,
+			("no sword in hand" if float(blade[0]) < 0.0 else "deepest %.2f voxels" % float(blade[0])))
 	_ok("POST", "at the trot the rider rises and sits", st.post_hi - st.post_lo > 0.1 and st.post_lo < 0.18, "hips over the seat %.3f .. %.3f m" % [st.post_lo, st.post_hi])
 	_ok("REINS", "at the canter the fists give with her head", st.nod_hi - st.nod_lo > 1.0, "fist z %.2f .. %.2f vox" % [st.nod_lo, st.nod_hi])
 	_ok("GALLOP", "the forward seat: trunk folded forward", st.pitch > 25.0, "%.1f deg" % st.pitch)

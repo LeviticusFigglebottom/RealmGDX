@@ -418,7 +418,6 @@ folders) to a chunk.
 | `game/tools/perf/draw_call_report.gd` | `none:tooling` | - | cloud D: headless draw-call report, JSON to the path in `DRAW_CALL_JSON` (docs/slice/b1/DRAW_CALLS.md) |
 | `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
-| `game/world/dungeons/tools/roster_sheet.gd` | `none:tooling` | - | dungeon roster picture sheet: rows as JSON text beside the pictures it captures; never read by the game |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |
 | `game/tools/visual_audit/dump_valley_info.gd` | `none:tooling` | - | |
