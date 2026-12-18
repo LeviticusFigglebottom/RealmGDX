@@ -27,3 +27,6 @@
 
 ## 2026-12-18 02:26 UTC, lead: integration is ef298243
 - Merged: the creatures lane (pens, stirrup leathers, voices), with it cloud F's settlements (c0f6835b; region flag only) and the canopy fade in voxel.gdshader and voxel_overworld.gd. With the region off the shipped field, terrain and dungeon caches rebake byte-identical; the 11 building prefabs changed by their new door metadata only (door_n, front_door), so the caches were rebaked. One conflict resolved in voxel_craft_job.gd: the style tag is kept and so is the `not _Shipped.baking()` guard on the cache read.
+
+## 2026-12-18 03:58 UTC, lead: integration is abe8c832
+- Merged: the scenes lane (the interact key picks what you look at in valley and inn; DungeonFight moved to one place; far residents use one hit capsule past 15 m; one conflict was settled in action_context_interact keeping the three region-on calls). Rebase or merge before your next READY.
