@@ -42,6 +42,23 @@ func _run() -> void:
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(groups[a][0]) > int(groups[b][0]))
 	for k: String in keys.slice(0, 40):
 		print("INN_BODIES %4d bodies %5d shapes %7d tris  %s" % [groups[k][0], groups[k][1], groups[k][2], k])
+	# Each big group of static bodies out of the space for 3 s: what the physics tick costs without it.
+	for parent_name: String in ["", "Voxels", "RegionCollision", "InnBubble"]:
+		var off: Array = []
+		if parent_name != "":
+			for b: Node in w.find_children("*", "CollisionObject3D", true, false):
+				if b.get_parent() != null and String(b.get_parent().name) == parent_name:
+					b.process_mode = Node.PROCESS_MODE_DISABLED
+					off.append(b)
+		for _f in 60:
+			await physics_frame
+		var ph := 0.0
+		for _f in 180:
+			await physics_frame
+			ph += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		print("INN_PHYS_OFF %-16s bodies off %3d  physics avg %.2f ms" % [parent_name if parent_name != "" else "(none)", off.size(), ph / 180.0])
+		for b: Node in off:
+			b.process_mode = Node.PROCESS_MODE_INHERIT
 	for s in _seconds:
 		var ph := 0.0
 		var phmax := 0.0

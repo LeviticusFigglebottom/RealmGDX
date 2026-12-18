@@ -23,6 +23,112 @@ structures, world, themes, magic) and of any data pack or non-default theme. A m
 prefab data therefore misses every shipped file and builds cold (test_shipped_cache SC05). An edit to the repo's own
 data makes `test_shipped_cache_fresh` fail until someone rebakes.
 
+## Round six (December 17, night): the 1% lows at their source, Continue 10.3 s
+
+Same conditions as round five: windowed, 1920x1080, High, through `gdrun.sh -m`. Total CPU load is given as avg /
+p10 / p90 beside every run. Before and after runs were taken back to back, but the PC's load moved between them, so
+the load is part of every comparison. None of these runs was on a quiet PC.
+
+### What changed
+
+- **Flames on the GPU.** `VoxelFlameField` draws every fielded flame with `rendering/voxel_fire.gdshader`, the
+  valley fires' shader, which has the same pose and heat as `VoxelFlame.pose`. Each instance carries its cube's
+  seed, tongue, phase and size. A fielded flame runs no script after `_ready`: the inn's and dungeon's 103 flames
+  were 1 236 cube poses on the CPU every frame. The field rewrites a flame only when it moves, hides or goes, and
+  checks for that 10 times a second. The light flicker was already one pass in `LightPool`.
+  - Pictures: `frames/r6_flames_flagon_hearth_before_after.png` and `frames/r6_flames_dungeon_brazier_before_after.png`
+    (before on the left, after on the right, the same camera; `tools/perf/flame_frames.gd`).
+  - The hearth shows the same three-tongue fire behind the logs: amber at the core, red at the tips.
+  - The brazier shows the same tall flame over the coals.
+  - Only the phase of the motion differs between the two halves, because a flicker is never caught twice.
+- **Critters (Pillar P8, NPC-cheap).**
+  - Every bug and moth keeps one slot in its flipbook frames, and is written only when it moves. There are no
+    per-frame lists.
+  - A bug within 9 m and on screen steps every frame. Out of view, or further off, it steps every 4th frame with
+    the time it missed. Past 22 m it keeps still, as before. Moths do the same at 8 m.
+  - Bat roosts that are quiet and more than 30 m off are posed every 4th frame.
+- **The caption strip** stops processing while no caption shows or waits, and starts again when one is pushed.
+- **Valley clocks.**
+  - The living clock reads the sky at 4 Hz. A Chronicle step, or its refresh jobs, still runs on the frame it is
+    due.
+  - The sky relights once a second instead of four times; at the default day the sun moves 0.2 degrees a second.
+  - The waystone stones' empty `_process` is switched off.
+  - None of these allocate per frame.
+  - Combat ticks from `living_valley.gd`, which is combat-feel's; I did not touch it.
+- **The inn's staged build.** `inn.p.to_hearth` (88 ms in play) is now three steps: `to_hearth` (edge walls),
+  `stair_ramp`, and `hearth_activities`. The hearth stations' visuals are then built one per frame
+  (`hearth_visuals`), the same way the tales-and-gear stations were in round five.
+- **The barrow at Continue.** `DungeonBestiary.plan_data` (the monster data, stand columns and occupant plan; no
+  nodes) runs on the valley's dungeon worker, and `setup` takes it as `pre_planned`.
+  - Headless, single thread, the plan alone is 330–1 094 ms (`tools/perf/barrow_bench.gd`).
+  - At Continue, world.embedded_dungeon went from 637–711 ms to 223 ms, and dungeon.bestiary from 435–476 ms to
+    under 75 ms.
+- **door_perf names a long frame's phases.** It reports when drawing started and ended after the last frame, how
+  many physics ticks ran, the measured render CPU and GPU times, and the new pipelines.
+
+### Before and after (ms, fps)
+
+| Scene / step | Before (run, CPU) | After (run, CPU) |
+|---|---|---|
+| Inn standing: avg / 1% low | 102.0 / 29.7 fps (r7base, 33/24/45) | 113.4 / 34.3 fps (r7a, 53/36/77) |
+| Inn standing: scripts in the worst 1% | 11.4 ms | 5.8 ms |
+| Inn turning: avg / 1% low | 104.0 / 30.3 fps | 114.8 / 31.1 fps |
+| Inn turning: scripts in the worst 1% | 11.3 ms | 7.7 ms |
+| Dungeon standing: avg / 1% low | 119.4 / 70.2 fps | 119.8 / 49.9 fps (render CPU 5.5 to 10.2 ms: load) |
+| Dungeon turning: avg / 1% low | 128.0 / 50.4 fps | 123.9 / 42.9 fps |
+| Valley square, settled: avg / 1% low | 67.8 / 25.4 fps (r6v, 49/41/62) | 84.6 / 65.2 fps (r7v, 28/18/43) |
+| Valley highroad at speed | 75.2 / 29.4 fps | 110.9 / 46.8 fps |
+| Valley Deepwood trail | 76.4 / 26.3 fps | 122.9 / 51.1 fps |
+| Valley combat (bandit camp) | 68.0 / 23.0 fps | 97.6 / 45.9 fps |
+| Valley day rollover | 71.0 / 33.2 fps | 87.8 / 27.7 fps |
+| Continue: first frame / card down | 12 705 / 13 136 ms (r6m3, 54/48/63) | 10 294 / 10 626 ms (r7m1, 49/28/93) |
+| Continue: the frame about 3.5 s in | 228–277 ms | 166 ms |
+| Door-in 1 / door-in 2 (first frame) | 1 778 / 475 ms | 1 171 / 493 ms |
+| New Journey, first frame | 16 966 ms | 14 465 ms |
+
+- The inn's scripts share of its worst frames halved, but the dungeon's after run had a third more CPU load, and its
+  worst frames are render CPU. The dungeon pair needs the quiet-PC window before it says anything.
+- The valley's after run was on a quieter PC (28% against 49%), so part of its gain is the load.
+
+### The inn's 1% low is now physics
+
+The inn's worst frames are physics (13.5–17 ms of physics scripts and 13–16 ms of other physics per frame), and long
+frames run 2 to 7 physics ticks to catch up.
+
+- The Bubble's own parts are small. `tools/perf/inn_physics_probe.gd` (headless, fixed 60 fps) shows host 1.2–1.8
+  ms, matter region 0.3–0.6 ms, matter actors 0.6–0.9 ms, and people 0.1 ms. Yet the engine's physics time is
+  15–16 ms after the first 10 s (25–30 ms before).
+- The inn has 110 static bodies with 730 818 triangles of concave collision (the whole dungeon map under the
+  taproom), 56 more for the matter region with 64 910, and 110 hit-box areas, which only monitor and are cheap.
+  Taking each group out of the space in turn gave no clear single cause (the time falls by itself as the inn
+  settles).
+- `max_physics_steps_per_frame` would bound the catch-up; that is the lead's call, in requests.
+
+### Continue's long frames, named
+
+- **About 3.5 s in, 166 ms** (was 228–277). It is not script time: drawing ended 15 ms into it, and one physics tick
+  ran. About 130 ms then pass inside the engine between the end of the draw and the next frame's process, with no
+  new pipelines and render CPU 2.1 / GPU 9.6 ms. What is left is the engine's own step (present, OS events or a
+  join), so the next tool is a native profile, not more spans.
+- **Later frames** are staged inn steps behind play: inn.trader 87 ms, inn.people 81 ms, inn.people_whud_node
+  80 ms. Each ran with 6 or 7 physics ticks of catch-up.
+
+### Census inn 176 (budget 170)
+
+It came in with integration's merge of prod-first-look, `0f828a3a`.
+
+- Census runs at earlier commits: 166a7737 reads 70, 38439304 67, 77dae33f 66 and 292dada3 66; 0f828a3a and
+  67d1a443 read 176.
+- The cause is the two door torches `InnEvening._light_the_way_in` adds. With them skipped, the estimate is 104.
+  Their cube shadows reach the taproom's casters: omni passes at the in-play eye go from 34 to 144.
+- I asked first-look, in requests, to unshadow or shorten them. The budget is not raised.
+
+### Crashes
+
+The stations suite (`test_wave7_valley_stations`) ran 30 rounds under combat-feel's debugger script, at idle
+priority, in its own slot, beside the other lanes' runs. All 30 passed with no fault recorded, so there is still no
+address for first-look's exit 139. The loop stopped at 30 rounds, as the lead asked.
+
 ## Round five (December 17): Continue under 12 s, door-in, what the spikes are made of, P24
 
 Every number is from the real windowed game at 1920x1080 on the High preset, through `gdrun.sh -m`. Other lanes'
