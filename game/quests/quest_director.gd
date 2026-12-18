@@ -20,7 +20,6 @@ const TICKS_PER_DAY := _ChronicleFormat.TICKS_PER_DAY
 const TICKS_PER_MONTH := _ChronicleFormat.TICKS_PER_MONTH
 const TICKS_PER_YEAR := _ChronicleFormat.TICKS_PER_YEAR
 
-const MONTH_NAMES: Array[String] = _ChronicleFormat.MONTH_NAMES
 
 const DEED_ACTION_TO_NOTICE := {
 	"DEED_BURN_BUILDING": "Arson",

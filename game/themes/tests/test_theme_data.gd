@@ -138,6 +138,11 @@ func _snapshot() -> Dictionary:
 	out["unworded_24"] = ChronicleFormat.unworded_event(24)
 	out["unworded_other"] = ChronicleFormat.unworded_event(99)
 	out["prose_kind_25"] = ChronicleFormat.prose("EVENT", "kind 25")
+	out["due_day"] = ChronicleFormat.format_due_day(ChronicleFormat.TICKS_PER_MONTH * 11 + ChronicleFormat.TICKS_PER_DAY * 11)
+	out["calendar_tick"] = ChronicleFormat.format_calendar_tick(ChronicleFormat.TICKS_PER_YEAR + ChronicleFormat.TICKS_PER_DAY)
+	out["svc_buy"] = SettlementServices.word("buy") % ["salt", 3]
+	out["svc_bed"] = SettlementServices.word("bed_title")
+	out["svc_material"] = String(SettlementServices._with_material({}).get("realm_material", ""))
 	out["settlement_inn"] = HamletThemeT.settlement_lodging_type()
 	out["settlement_homes"] = str([HamletThemeT.settlement_types("homes"), HamletThemeT.settlement_types("rich_homes"),
 		HamletThemeT.settlement_types("poor_drop")])
@@ -170,6 +175,10 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"fantasy words for the chronicle's unworded event kinds unchanged (%s)" % fan["prose_kind_25"])
 	_check(fan["settlement_inn"] == "tavern" and fan["settlement_homes"] == str([["cottage"], ["townhouse"], ["townhouse", "shop_house"]]),
 		"fantasy settlement types unchanged (lodging tavern, homes cottage, rich townhouse, poor drops townhouse and shop_house)")
+	_check(fan["due_day"] == "12th of Snowend, Year 0" and fan["calendar_tick"] == "Day 2 of Firstthaw, Year 1",
+		"fantasy month names in chronicle dates unchanged (%s; %s)" % [fan["due_day"], fan["calendar_tick"]])
+	_check(fan["svc_buy"] == "Buy salt for 3 cp" and fan["svc_bed"] == "The Inn" and fan["svc_material"] == "forge_iron",
+		"fantasy settlement stall and bed card words unchanged (%s, %s, %s)" % [fan["svc_buy"], fan["svc_bed"], fan["svc_material"]])
 
 	ThemeData.set_pack_root("prehistoric", STUB_DIR)
 	gs.theme_id = "prehistoric"
@@ -196,6 +205,10 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"stub theme: ChronicleFormat words for unworded event kinds come from the theme (%s)" % pre["prose_kind_25"])
 	_check(pre["settlement_inn"] == "guest_hut" and pre["settlement_homes"] == str([["pit_dwelling"], ["hide_lodge"], ["hide_lodge"]]),
 		"stub theme: SettlementPlanner's rule-added building types come from the theme")
+	_check(pre["due_day"] == "12th of Crust Moon, Year 0" and pre["calendar_tick"] == "Day 2 of Melt Moon, Year 1",
+		"stub theme: ChronicleFormat month names come from the theme")
+	_check(pre["svc_buy"] == "Swap for salt (3 shells)" and pre["svc_bed"] == "The Guest Hut" and pre["svc_material"] == "hide_bone",
+		"stub theme: SettlementServices card words and material come from the theme")
 	_theme_words_check(_moved_table_output(), "stub theme")
 	var changed := 0
 	for k: String in fan:
@@ -339,6 +352,10 @@ func _moved_table_output() -> Array[String]:
 	for g: String in ["homes", "rich_homes", "poor_drop"]:
 		for t: Variant in HamletThemeT.settlement_types(g):
 			out.append(String(t))
+	out.append_array(ChronicleFormat.month_names())
+	var sw: Variant = ThemeData.table(SettlementServices.WORDS_REL).get("text", {})
+	for k: Variant in sw:
+		out.append(SettlementServices.word(String(k)))
 	for lst: Array in [QuestNamesT.meeting_house_names(), QuestNamesT.rival_names(), QuestNamesT.male_given_names(),
 			QuestNamesT.female_given_names()]:
 		for n: Variant in lst:

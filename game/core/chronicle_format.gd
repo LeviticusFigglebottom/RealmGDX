@@ -13,16 +13,28 @@ const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
 const TICKS_PER_YEAR := 518400
 
-const MONTH_NAMES: Array[String] = [
-	"Firstthaw", "Seedmoon", "Blossom", "Highsun", "Haytide", "Reapmoon",
-	"Ciderfall", "Leafshed", "Frostcome", "Darkmoon", "Midwinter", "Snowend"
-]
+## The month names are theme data: chronicle/calendar.json "months" (twelve), read through ThemeData by
+## month_names() (docs/prod/theme/AUDIT.md finding 24). The compiled chronicle writes months as numbers.
+const CALENDAR_REL := "chronicle/calendar.json"
+
+
+## The active theme's twelve month names (a fresh copy); "Month 1".."Month 12" when the theme ships none.
+static func month_names() -> Array[String]:
+	var out: Array[String] = []
+	var v: Variant = _ThemeData.table(CALENDAR_REL).get("months", [])
+	if v is Array and (v as Array).size() == 12:
+		for m: Variant in v:
+			out.append(String(m))
+		return out
+	for i in 12:
+		out.append("Month %d" % (i + 1))
+	return out
 
 const CLI_TAGS: Array[String] = [
 	"FIRE OUT",
 	"SITUATION", "RECOGNISE", "FIREBREAK", "RECONCILE",
 	"MARRIAGE",
-	"CAPTURE", "GALLOWS", "DROUGHT", "BUCKETS", "REBUILT", "CHARTER", "CLEARED", "CARAVAN", "MISSING",
+	"CAPTURE", "GALLOWS", "DROUGHT", "BUCKETS", "REBUILT", "CHARTER", "CLEARED", "CARAVAN", "MISSING",  # theme-lint: ok (compiled chronicle tokens)
 	"MUTINY", "CRISIS", "PLAGUE", "FAMINE", "FALLEN", "BURNED", "FEALTY", "GROWTH", "PRICES", "THREAT", "PLAYER", "BATTLE",  # theme-lint: ok (compiled chronicle tokens, not shown; labels are theme data)
 	"PEACE", "ANNEX", "CROWN", "EXILE", "DEATH", "COURT", "NUDGE", "BIRTH", "EVENT",  # theme-lint: ok (compiled chronicle tokens)
 	"FALL", "PLOT", "PACT", "FIRE", "SACK", "RAID", "RISE", "DEED", "FEUD", "DEBT",
@@ -65,7 +77,8 @@ static func format_due_day(tick: int) -> String:
 	var rem := tick % TICKS_PER_YEAR
 	var mo := rem / TICKS_PER_MONTH
 	var day := (rem % TICKS_PER_MONTH) / TICKS_PER_DAY + 1
-	var mname := MONTH_NAMES[clampi(mo, 0, MONTH_NAMES.size() - 1)]
+	var months := month_names()
+	var mname := months[clampi(mo, 0, months.size() - 1)]
 	return "%s of %s, Year %d" % [ordinal(day), mname, yr]
 
 
@@ -77,7 +90,8 @@ static func format_calendar_tick(tick: int) -> String:
 	var rem := tick % TICKS_PER_YEAR
 	var mo := rem / TICKS_PER_MONTH
 	var day := (rem % TICKS_PER_MONTH) / TICKS_PER_DAY + 1
-	var mname := MONTH_NAMES[clampi(mo, 0, MONTH_NAMES.size() - 1)]
+	var months := month_names()
+	var mname := months[clampi(mo, 0, months.size() - 1)]
 	return "Day %d of %s, Year %d" % [day, mname, yr]
 
 
