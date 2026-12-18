@@ -42,6 +42,31 @@ func _run() -> void:
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(groups[a][0]) > int(groups[b][0]))
 	for k: String in keys.slice(0, 40):
 		print("INN_BODIES %4d bodies %5d shapes %7d tris  %s" % [groups[k][0], groups[k][1], groups[k][2], k])
+	# Round seven: the voxel tiles' render meshes (their GPU upload is the long frame behind play).
+	var vox := w.find_child("Voxels", true, false)
+	if vox != null:
+		for mi: Node in vox.get_children():
+			if mi is MeshInstance3D and (mi as MeshInstance3D).mesh != null:
+				var m := (mi as MeshInstance3D).mesh
+				var verts := 0
+				var idx := 0
+				var bytes := 0
+				for s in m.get_surface_count():
+					var a := m.surface_get_arrays(s)
+					verts += (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+					idx += (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else 0
+					for arr: Variant in a:
+						if arr is PackedVector3Array:
+							bytes += (arr as PackedVector3Array).size() * 12
+						elif arr is PackedVector2Array:
+							bytes += (arr as PackedVector2Array).size() * 8
+						elif arr is PackedColorArray:
+							bytes += (arr as PackedColorArray).size() * 16
+						elif arr is PackedFloat32Array:
+							bytes += (arr as PackedFloat32Array).size() * 4
+						elif arr is PackedInt32Array:
+							bytes += (arr as PackedInt32Array).size() * 4
+				print("INN_TILE %s surfaces %d verts %d indices %d arrays %.1f MB aabb %s" % [mi.name, m.get_surface_count(), verts, idx, bytes / 1048576.0, str(m.get_aabb().size)])
 	# Each big group of static bodies out of the space for 3 s: what the physics tick costs without it. After 20 s of
 	# settling (the physics time falls for the first 10-15 s), and alternated with the full set, so drift shows.
 	for _f in 1200:
@@ -147,6 +172,88 @@ func _run() -> void:
 		print("INN_PHYS_OFF %-16s bodies off %3d  physics avg %.2f ms" % [parent_name if parent_name != "" else "(none)", off.size(), ph / 180.0])
 		for b: Node in off:
 			b.process_mode = Node.PROCESS_MODE_INHERIT
+	# The bubble's tick, part by part: its own _physics_process off, a stand-in at the same place in the order runs
+	# the same calls in the same order and keeps each part's mean and worst over 10 s.
+	var bub: Node = w.get("bubble")
+	if bub != null:
+		var pg := GDScript.new()
+		pg.source_code = """extends Node
+var b: Node
+var st := {}
+func _add(k: String, us: int) -> void:
+	var s: Array = st.get(k, [0, 0, 0])
+	st[k] = [s[0] + us, maxi(s[1], us), s[2] + 1]
+func _physics_process(delta: float) -> void:
+	if b.store == null or b.region == null:
+		return
+	var t := Time.get_ticks_usec()
+	b._collision_step(delta)
+	var t1 := Time.get_ticks_usec(); _add("collision_step", t1 - t)
+	b._host_step(delta)
+	var t2 := Time.get_ticks_usec(); _add("host_step", t2 - t1)
+	b._guard_bodies()
+	var t3 := Time.get_ticks_usec(); _add("guard_bodies", t3 - t2)
+	b._matter_acc += delta
+	while b._matter_acc >= b.MATTER_DT:
+		b._matter_acc -= b.MATTER_DT
+		_matter()
+	var t4 := Time.get_ticks_usec(); _add("matter_tick", t4 - t3)
+	b._people_tick(delta)
+	var t5 := Time.get_ticks_usec(); _add("people_tick", t5 - t4)
+	_add("whole", t5 - t)
+# InnBubble.matter_tick, the same calls in the same order, each part timed (perf EWMA bookkeeping left out).
+func _matter() -> void:
+	var focus := []
+	for s: int in b.players:
+		focus.append((b.players[s].actor as Node3D).global_position)
+	if not focus.is_empty():
+		b.region.set_focus_points(focus)
+	var t0 := Time.get_ticks_usec()
+	b.magic.tick(b.MATTER_DT)
+	var t1 := Time.get_ticks_usec(); _add("  m.magic", t1 - t0)
+	b.region.step_once()
+	var t2 := Time.get_ticks_usec(); _add("  m.region", t2 - t1)
+	b.mactors.step(b.MATTER_DT)
+	var t3 := Time.get_ticks_usec(); _add("  m.actors", t3 - t2)
+	b.watch.step()
+	var t4 := Time.get_ticks_usec(); _add("  m.watch", t4 - t3)
+	b.fire.step(b.MATTER_DT)
+	var t5 := Time.get_ticks_usec(); _add("  m.fire", t5 - t4)
+	b.mdeeds.tick = b.region.tick
+	if b.settle_off:
+		pass
+	elif b.settle_legacy:
+		if b.region.tick % b.SETTLE_TICKS == 0:
+			b._settle_round_fires()
+	else:
+		b._settle_tick()
+	var t6 := Time.get_ticks_usec(); _add("  m.settle", t6 - t5)
+	for id: int in b.npcs:
+		var n = b.npcs[id]
+		var it: Dictionary = b.fire.intents.get(id, {})
+		var kind := StringName(it.get("kind", &""))
+		if kind == &"flee":
+			it = {kind = &"flee", target = b.door_at}
+		elif kind in [&"fetch", &"throw"]:
+			it = b._route(n, it)
+		n.fire_intent = it
+	_add("  m.intents", Time.get_ticks_usec() - t6)
+"""
+		pg.reload()
+		var proxy := Node.new()
+		proxy.set_script(pg)
+		proxy.set("b", bub)
+		proxy.process_physics_priority = bub.process_physics_priority
+		bub.get_parent().add_child(proxy)
+		bub.set_physics_process(false)
+		for _f in 600:
+			await physics_frame
+		bub.set_physics_process(true)
+		proxy.queue_free()
+		var st: Dictionary = proxy.get("st")
+		for k: String in st:
+			var s: Array = st[k]
+			print("INN_BUBBLE_PART %-15s mean %.2f ms  worst %.2f ms  (%d ticks)" % [k, float(s[0]) / maxi(1, int(s[2])) / 1000.0, float(s[1]) / 1000.0, int(s[2])])
 	for s in _seconds:
 		var ph := 0.0
 		var phmax := 0.0

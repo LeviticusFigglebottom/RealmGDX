@@ -14,6 +14,8 @@ var _do_continue := true
 var _shots := true
 var _free_probe := false
 var _square := false
+var _no_inn := false
+var _mesh_diff := false   # meshdiff=1: from 1 s to 5 s of each walk, name the meshes that changed in a long frame
 var _launcher: Node
 var _rows: Array = []
 var _res := Vector2i(1920, 1080)
@@ -38,6 +40,10 @@ func _initialize() -> void:
 			_shots = false
 		elif a == "square=1":      # after New Journey: noon frames of Belorgard's square and the waypost; quit
 			_square = true
+		elif a == "noinn=1":      # ablation: no Flagon built behind play (launcher.prewarm_inn_on_start off)
+			_no_inn = true
+		elif a == "meshdiff=1":
+			_mesh_diff = true
 		elif a == "freeprobe=1":   # after New Journey: time the valley's teardown, exit from the tree and free; quit
 			_free_probe = true
 	call_deferred("_run")
@@ -123,6 +129,8 @@ func _run() -> void:
 	var t_boot := Time.get_ticks_usec()
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
 	root.add_child(_launcher)
+	if _no_inn:
+		_launcher.set("prewarm_inn_on_start", false)
 	var boot := await _until_drawn(t_boot, func() -> bool: return _menu() != null)
 	var q := load("res://polish/graphics_quality.gd")
 	var start_q := str(q.call("get_current_preset_name"))
@@ -338,6 +346,18 @@ func _after_load(kind: String) -> void:
 	var vp_rid := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
 	var pipes_prev := _pipes()
+	var buf_prev := Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED)
+	var mesh_prev := {}
+	# The parked Flagon's next build step (staged behind play), before and after each frame.
+	var inn_step := func() -> String:
+		var pi: Variant = _launcher.get("_inn_build") if _launcher != null else null
+		if pi == null:
+			pi = _launcher.get("_parked_inn") if _launcher != null else null
+		if pi == null or not is_instance_valid(pi) or not (pi as Object).has_method(&"build_steps_left"):
+			return "-"
+		var sts: Array = (pi as Object).get("_steps")
+		return "%s (%d left)" % [String((sts[0] as Array)[0]) if not sts.is_empty() else "done", sts.size()]
+	var inn_step_prev: String = inn_step.call()
 	while true:
 		var t := float(Time.get_ticks_usec() - t0) / 1e6
 		if t >= _walk:
@@ -358,6 +378,25 @@ func _after_load(kind: String) -> void:
 		var spans_now := LoadTrace.snapshot()
 		var pages_now: int = pages_of.call()
 		var pipes_now := _pipes()
+		var buf_now := Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED)
+		var mesh_now := {}
+		if _mesh_diff and t >= 1.0 and t <= 5.0:
+			# Every mesh and multimesh in the tree (the parked inn too): its RID, surfaces and bounds, so a mesh
+			# rebuilt in place (same ArrayMesh, new surfaces) shows as well as a new one.
+			for g: Node in root.find_children("*", "GeometryInstance3D", true, false):
+				var m: Resource = null
+				if g is MeshInstance3D:
+					m = (g as MeshInstance3D).mesh
+				elif g is MultiMeshInstance3D:
+					m = (g as MultiMeshInstance3D).multimesh
+				if m == null:
+					continue
+				var sig := str(m.get_rid().get_id())
+				if m is Mesh:
+					sig += "|%d|%s" % [(m as Mesh).get_surface_count(), str((m as Mesh).get_aabb())]
+				else:
+					sig += "|%d|%s" % [(m as MultiMesh).instance_count, str((m as MultiMesh).mesh.get_rid().get_id() if (m as MultiMesh).mesh != null else 0)]
+				mesh_now[g.get_instance_id()] = sig
 		if dt > 33.0:
 			over_33 += 1
 		if dt > 100.0:
@@ -375,9 +414,22 @@ func _after_load(kind: String) -> void:
 				RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu(),
 				RenderingServer.viewport_get_measured_render_time_gpu(vp_rid),
 				"/".join(range(5).map(func(i: int) -> String: return str(pipes_now[i] - pipes_prev[i])))]
+			over_100[over_100.size() - 1] += " buffers %+.1f MB inn step %s -> %s" % [(buf_now - buf_prev) / 1048576.0, inn_step_prev, inn_step.call()]
+			if not mesh_prev.is_empty():
+				var changed: Array[String] = []
+				for id: int in mesh_now:
+					if String(mesh_prev.get(id, "")) != String(mesh_now[id]):
+						var nd := instance_from_id(id) as Node
+						if nd != null and changed.size() < 16:
+							changed.append("%s %s" % [str(root.get_path_to(nd)).right(70), nd.get_class()])
+				changed.append("(%d of %d changed)" % [mesh_now.keys().filter(func(id: int) -> bool: return String(mesh_prev.get(id, "")) != String(mesh_now[id])).size(), mesh_now.size()])
+				over_100[over_100.size() - 1] += " meshes changed %s" % str(changed)
 			# Wall clock of the frame's end, so an outside sampler (tools/perf/main_thread_sampler.py) can line up with it.
 			over_100[over_100.size() - 1] += " wall %.3f" % Time.get_unix_time_from_system()
 		stp["ph"] = 0
+		buf_prev = buf_now
+		inn_step_prev = inn_step.call()
+		mesh_prev = mesh_now
 		pipes_prev = pipes_now
 		last_nodes = nodes
 		spans_prev = spans_now
