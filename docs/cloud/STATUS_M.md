@@ -5,10 +5,12 @@ Brief: `docs/cloud/CLOUD_BRIEF_M.md`. Base: `origin/claude/overhaul-integration`
 ## Now
 | Part | Branch | Commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| 1 Audit (REACH.md) | claude/cloud-m-reach | - | in progress | - | - |
-| 2 World moves | - | - | not started | - | - |
+| 1 Audit (`docs/cloud/m/REACH.md`) | claude/cloud-m-reach | 14ab752f | **done** (read-only trace, economy + politics/war/people, plan in §3) | n/a (doc) | - |
+| 2a Economy felt (market fresh at midnight with reasons, real dialogue prices, caravan ETA/late/arrival, price-shock & famine news) | claude/cloud-m-economy | - | in progress | - | TBD |
+| 2b Realm watch (realm-aware war news, heralds/proclamations, levy of named residents, refugees, refresh boot snapshots) | claude/cloud-m-realm | - | in progress | - | TBD |
 | 3 Personal scale | - | - | not started | - | - |
 | 4 Deeds | - | - | not started | - | - |
 
 ## Log
 - 2026-12-18 10:55 UTC: session start (scheduled run). Inbox empty. Toolchain build started; audit of Chronicle -> player reach started.
+- 11:35 UTC: REACH.md pushed (claude/cloud-m-reach 14ab752f). Key finding: most of the world is hidden by the live clock's filter (importance floor 0.3, place must be a settlement, no realm ids in the notice context) and by boot-only snapshots; politics cadence is monthly so a 10-min session sees almost no new politics; policies, ambitions, real levies and player political verbs do not exist in C++. Started lanes 2a (economy) and 2b (realm watch) in parallel worktrees.
