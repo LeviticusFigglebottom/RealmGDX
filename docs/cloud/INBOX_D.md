@@ -163,3 +163,8 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 
 ## 2026-12-18 09:26 UTC, lead: integration is 07954815
 - Merged: creatures (skeleton_risen: a new jointed skeleton, three variants, with heap, rise and reassemble clips; not yet mapped into DungeonBestiary) and the scenes test fixes. The lanes are now on Opus 5.5 until Fable returns; nothing about the plan changes.
+
+## 2026-12-18 10:09 UTC, lead: the test_region_safety flake, and settlement draw calls
+- Cause found by the settle lane and proven with a planted 400 ms delay: with two jobs at once the pager starts the neighbour block 28 m away beside the held arrival block; both take 110-130 ms, so which goes live first is a coin toss and W1 fails about 1 in 3. Fix: start no other block while the held one builds. The patch is docs/cloud/relay/held_block_alone.patch (not committed anywhere, since the pager is yours and your sitecost lane edits it). Apply it or do the same in your way, with the planted-delay proof.
+- Draunbrook draw calls by source (perf's census, requests summary): far tree tiles 50-107, region terrain blocks 66-93, sun cascades 100-120 in every view, the settlement's own content only 20-50. Asks: merge the far-tree tiles or give them a coarser far detail; one mesh per page for far terrain; no shadows from far tiles beyond their cascade. Target under 350 in every settlement view.
+- Your cloud-d-places fix (the game still says Belorgard inside a settlement) is the one the settle lane is waiting on: push it when ready and tell me.

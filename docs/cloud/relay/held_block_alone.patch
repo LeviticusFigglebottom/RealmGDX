@@ -1,0 +1,54 @@
+diff --git a/game/world/region/region_pager.gd b/game/world/region/region_pager.gd
+index a87de291..8b3953fc 100644
+--- a/game/world/region/region_pager.gd
++++ b/game/world/region/region_pager.gd
+@@ -469,6 +469,7 @@ static func _strip_of(f: VoxelTerrainField, side: Vector2i) -> Array:
+ 
+ func _want_blocks(focus: Array[Vector3]) -> void:
+ 	var busy := 0
++	var held_working := false
+ 	var best: Block = null
+ 	var best_d := load_m
+ 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
+@@ -483,6 +484,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
+ 				_commit.append(b)
+ 			else:
+ 				busy += 1
++				held_working = held_working or (not first.is_empty() and _distance(b.rect, first) <= 0.0)
+ 			continue
+ 		var d := _distance(b.rect, focus)
+ 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= 0.0:
+@@ -493,7 +495,11 @@ func _want_blocks(focus: Array[Vector3]) -> void:
+ 		elif b.state == LIVE and d > unload_m:
+ 			_plan_free(b)
+ 			_commit.append(b)
+-	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):   # a held arrival does not queue behind scenery
++	# A held arrival does not queue behind scenery, and while its block grows no scenery starts beside it: with two
++	# jobs a neighbour could finish (and go live) first, and the held block shares the CPU (test_region_safety W1).
++	if held_working and best_d >= 0.0:
++		return
++	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):
+ 		best.state = WORKING
+ 		best.page.busy += 1
+ 		best.t0 = Time.get_ticks_msec()
+diff --git a/game/world/region/tests/test_region_safety.gd b/game/world/region/tests/test_region_safety.gd
+index d26bdd88..95326a92 100644
+--- a/game/world/region/tests/test_region_safety.gd
++++ b/game/world/region/tests/test_region_safety.gd
+@@ -201,10 +201,14 @@ func _world_gates() -> void:
+ 	_ok(w.released and w.frames > 0, "W1 it is set down after %d ms (%d frames held)" % [w.ms, w.frames])
+ 	_ok(w.margin >= -0.02 and w.drift < 0.01, "W1 while held it never dropped under the design's ground (least %.3f m over it) nor moved (%.3f m), though told to run and jump" % [w.margin, w.drift])
+ 	var first_live := ""
++	var lives: Array[String] = []
+ 	for l in rg.log_lines:
+ 		if l.contains(" live: "):
+-			first_live = l
+-			break
++			if first_live == "":
++				first_live = l
++			if lives.size() < 3:
++				lives.append(l.left(260))
++	print("W1 diag: first lives: %s" % "\n  ".join(lives))
+ 	_ok(first_live.contains("block (1, 0) (2, 2) live"), "W1 the block under it was the first to come (%s)" % first_live.get_slice(" live:", 0))
+ 	await _frames(90)
+ 	_ok(_stands(vw, a) and a.is_on_floor() and Vector2(a.global_position.x - p1.x, a.global_position.z - p1.z).length() < 0.05, "W1 it stands on live ground where it was bound (%s)" % a.global_position)
