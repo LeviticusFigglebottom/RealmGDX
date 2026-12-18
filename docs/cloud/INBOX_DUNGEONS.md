@@ -34,3 +34,6 @@
   4. A test that fails when two specs of different biome groups share both entrance piece and dressing profile, and when a forbidden prop is placed.
   You cannot see the result; write down for each profile what a picture should show, and the combat lane photographs the same twelve again for me to judge.
 - Decision 4 follow-up: the combat lane does "occupants from the spec" now (DungeonOccupants.plan and BarrowHalls._choose_lairs take a roster). Human foes in dungeons are sized at two to three rounds and wait for a plan.
+
+## 2026-12-18 01:50 UTC, lead: integration is 774f6161
+- First-look is merged (where you begin, plain words in codex and photo card, one year, the Flagon's first picture). No identifier, data key or page a player reads may carry builders' words (M9, slot 0, some_id): game/tests/ui/test_player_words.gd fails on them. A data key named `biomes` is typed by datalint as a list of biome ids.

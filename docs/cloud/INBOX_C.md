@@ -179,3 +179,12 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   Say for each fix which goldens you could and could not check without Godot; I run the rest on the PC.
 - Also from first-look: `start.place` in data/config/schema.json (value: the plan hamlet's id), and `static func region_on() -> bool` on ValleyWorld, are both wanted; the Chronicle's `why()` writes "kind 24" for events with no
   sentence (ChronicleFormat.prose covers 24 to 26): propose the cure in the core.
+
+## 2026-12-18 01:50 UTC, lead: integration is 774f6161 (first-look merged); the start.place knob is yours as ONE change
+- First-look tried adding `start.place` to data/config/schema.json and no world booted: chronicle/src/knobs.cpp:537 refuses with "knob_ids.h is stale for schema knob 'start.place'". So it is not in the schema; the menu key lives in
+  JourneyPlaces.KNOB and the menu offers Belorgard alone.
+- **Do it as one commit on your integ-fix branch from 774f6161:** append the knob at the END of `knobs` (ids are schema order, append-only); declare it as an enum `hub, hamlet_1..hamlet_4` (the schema has no string type; plan ids are
+  `hamlet_%d`, max_outlying is 4), default `hub`, hidden tier until the game obeys it; run `python chronicle/tools/gen_knob_ids.py` and `python tools/config_docs.py`; 275 -> 276 in game/scenes/menu/tests/test_m6_integrated.gd
+  (lines 265, 274, 494; line 287 becomes 277); rebuild the Linux Chronicle library if you can and say whether you did. **Do not commit a Windows DLL**: I build it on the PC from your commit and run test_m6_integrated and the
+  Chronicle goldens before it reaches integration. The full knob block is in first-look's note, which I copy here when you ask.
+- The game obeying it (the player starts in that plan settlement) is F's `start` work plus D's plan-id fix; the menu shows other places only when data/world/journey_starts.json `country.open` is true (first-look adds that switch).

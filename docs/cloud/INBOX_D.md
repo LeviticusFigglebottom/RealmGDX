@@ -142,3 +142,6 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   all read the plan's settlements by plan id; with the region on, travel to one of them rides or walks the real ground and never rebuilds the world. Saves keep working: old ids load. A test: for seed 1, at each plan settlement's centre,
   the place name is that settlement's and `hamlet_containing` is its index; with the region off everything is byte-equal.
 - This is now the first obstacle to showing the owner more than one village; put it ahead of the shape work. The dungeon entrances (step 2) stay behind it.
+
+## 2026-12-18 01:50 UTC, lead: integration is 774f6161
+- First-look is merged (where you begin, plain words in codex and photo card, one year, the Flagon's first picture). No identifier, data key or page a player reads may carry builders' words (M9, slot 0, some_id): game/tests/ui/test_player_words.gd fails on them. A data key named `biomes` is typed by datalint as a list of biome ids.

@@ -18,3 +18,6 @@
 ## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
 - One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
   Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.
+
+## 2026-12-18 01:50 UTC, lead: integration is 774f6161
+- First-look is merged (where you begin, plain words in codex and photo card, one year, the Flagon's first picture). No identifier, data key or page a player reads may carry builders' words (M9, slot 0, some_id): game/tests/ui/test_player_words.gd fails on them. A data key named `biomes` is typed by datalint as a list of biome ids.

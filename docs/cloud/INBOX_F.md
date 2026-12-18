@@ -57,3 +57,6 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
   path cells, trade, the cells it must leave free) so it need not reverse-engineer your layout; write its signature in your status first. 3. The Fenothas inn threshold (door near (-558.4, 61.7), sill y 10.4): the walker stopped 1.9 m
   short of a point 2 m inside; check the step height and the collision there. 4. The creatures lane is merging your yard_animals options on its branch: `pen` (true/false) in yours is renamed `ring`, because theirs uses `pen` as a name;
   Belorgard's five pens are keyed to Belorgard; CreatureVoices will serve any live yard.
+
+## 2026-12-18 01:50 UTC, lead: integration is 774f6161
+- First-look is merged (where you begin, plain words in codex and photo card, one year, the Flagon's first picture). No identifier, data key or page a player reads may carry builders' words (M9, slot 0, some_id): game/tests/ui/test_player_words.gd fails on them. A data key named `biomes` is typed by datalint as a list of biome ids.
