@@ -88,7 +88,10 @@ const AWAY := {
 }
 
 ## How much further up the haft than the body's upper hand the fist is (m): the head comes near, as a long axe is carried.
-const CHOKE := {&"great_dane_axe": 0.20, &"lucerne_warhammer": 0.14, &"halberd": 0.18, &"battle_axe": 0.12, &"flanged_mace": 0.08}
+## The spear and halberd: the body's forward hand (GripL) went up to 0.58 m for the guard (combat-anim round 14); the
+## first-person fist stays where it was (spear 0.375 m, halberd 0.6175 m up from the item's origin), so these step back.
+const CHOKE := {&"great_dane_axe": 0.20, &"lucerne_warhammer": 0.14, &"halberd": 0.0375, &"battle_axe": 0.12, &"flanged_mace": 0.08,
+	&"ash_spear": -0.205}
 
 ## Where a weapon comes from when it is drawn: a blade from the left hip, a long haft from over the right shoulder.
 const DRAW_T := 0.45
@@ -107,9 +110,12 @@ const SWINGS := {
 		&"left_wind": {fist = [0.03, 0.52, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
 		&"left_mid": {fist = [0.34, 0.80, 0.50], blade = Vector3(0.62, 0.38, -0.69), fore = Vector3(0.35, -0.75, 0.56)},
 		&"left_end": {fist = [0.95, 0.90, 0.50], blade = Vector3(0.90, -0.10, -0.42), fore = Vector3(0.35, -0.75, 0.56)},
-		&"overhead_wind": {fist = [0.70, 0.04, 0.50], blade = Vector3(0.05, 0.86, 0.45), fore = Vector3(0.40, -0.70, 0.60)},
+		# (round 8 film: raised to the top edge the coil showed a fist and a pommel and no blade, the held heavy for half a
+		# second; the fist stays below the edge, hilt and crossguard seen)
+		&"overhead_wind": {fist = [0.74, 0.26, 0.48], blade = Vector3(0.18, 0.86, 0.48), fore = Vector3(0.45, -0.66, 0.60)},
 		&"overhead_mid": {fist = [0.66, 0.62, 0.48], blade = Vector3(-0.30, 0.52, -0.80), fore = Vector3(0.32, -0.80, 0.50)},
-		&"overhead_end": {fist = [0.42, 0.92, 0.50], blade = Vector3(-0.25, -0.38, -0.89), fore = Vector3(0.40, -0.60, 0.69)},
+		# the blade follows through out across the lower left, its flat seen: pointed down the road it ended as a small cross
+		&"overhead_end": {fist = [0.42, 0.92, 0.50], blade = Vector3(-0.62, -0.45, -0.64), fore = Vector3(0.40, -0.60, 0.69)},
 		&"thrust_wind": {fist = [0.84, 1.05, 0.36], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_mid": {fist = [0.62, 0.74, 0.74], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_end": {fist = [0.55, 0.655, 1.15], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},

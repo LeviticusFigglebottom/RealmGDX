@@ -59,7 +59,7 @@ const SLING_GAP := 0.6           # voxels between the back (or hip) and the shie
 const SLING_DROP := 0.5          # voxels from the top of the back down to the shield's top edge
 ## Degrees the shield hangs across the back, its top toward his left shoulder blade, along the strap. The kite more
 ## (lead, round 7: high and canted, the point toward the right hip, ending above the knee, not a board at his side).
-const SLING_TILT := {"kite_shield": 42.0, "heater_shield": 12.0}   # (turned the other way about item Z: the socket faces backward; round 7 picture had the top on his right)
+const SLING_TILT := {"kite_shield": 42.0, "heater_shield": 12.0}   # top toward his left shoulder blade, point toward his right hip (round 8: tilt-0 test upright, 42 mirrored, so the sign was the cause)
 const SLING_RISE := {"kite_shield": 0.6}   # voxels the top corner may stand above the top of the back (still under the helmet's rim)
 const SLING_STRAP := Color(0.36, 0.24, 0.14)
 const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.5, 0.0))   # a face or hand that is not showing
@@ -684,7 +684,7 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 	if mi == null or mi.mesh == null:
 		return Transform3D.IDENTITY
 	var back := to == &"shield_back"
-	var b := Basis(Vector3.BACK, -deg_to_rad(float(SLING_TILT.get(String(sh.get_meta(&"shield_kind", "")), 0.0)))) if back else Basis.IDENTITY
+	var b := Basis(Vector3.BACK, deg_to_rad(float(SLING_TILT.get(String(sh.get_meta(&"shield_kind", "")), 0.0)))) if back else Basis.IDENTITY
 	# the real corners, not the turned box (that hung a canted kite a hand lower than it need be)
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
