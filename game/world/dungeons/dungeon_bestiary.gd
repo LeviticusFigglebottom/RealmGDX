@@ -190,7 +190,7 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var rooms: Dictionary = built.get("rooms", {})
 	var lair_rooms: Dictionary = layout.get("lair_rooms", {})
-	for line: Dictionary in DungeonOccupants.ROSTER:
+	for line: Dictionary in DungeonOccupants.roster_of(built.get("plan", null)):
 		var matter := String(line.matter)
 		if matter == "" or not lair_rooms.has(String(line.species)):
 			continue

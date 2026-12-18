@@ -175,4 +175,25 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	img.save_png(_out.path_join(name + ".png"))
+	if OS.get_cmdline_user_args().has("probe=1"):
+		_probe(a, a)
+		for l: Node in lv.find_children("*", "Light3D", true, false):
+			var l3 := l as Light3D
+			if l3.is_visible_in_tree() and l3.global_position.distance_to(a.global_position) < 14.0:
+				print("roster_sheet: LIGHT %s %s energy %.2f mask %x at %.1f m %s" % [l3.name, l3.get_class(), l3.light_energy, l3.light_cull_mask, l3.global_position.distance_to(a.global_position), str(l3.light_color)])
 	print("roster_sheet: saved %s at %s" % [name, str(at.snappedf(0.1))])
+
+
+func _probe(n: Node, root: Node) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		var m: Material = mi.get_active_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null
+		var d := ""
+		if m is BaseMaterial3D:
+			var b := m as BaseMaterial3D
+			d = "albedo %s vc %s shading %d rough %.2f metal %.2f spec %.2f emis %s tex %s" % [str(b.albedo_color), str(b.vertex_color_use_as_albedo), b.shading_mode, b.roughness, b.metallic, b.metallic_specular, str(b.emission_enabled), str(b.albedo_texture)]
+		elif m is ShaderMaterial:
+			d = "shader %s" % (m as ShaderMaterial).shader.resource_path
+		print("roster_sheet: MESH %s layers %x overlay %s override %s %s" % [str(root.get_path_to(mi)), mi.layers, str(mi.material_overlay), str(mi.material_override), d])
+	for c in n.get_children(true):
+		_probe(c, root)

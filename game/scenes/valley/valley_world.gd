@@ -1546,13 +1546,14 @@ func _start_dungeon_prefetch() -> void:
 	var d_seed := int(dungeon_spec.get("seed", dz.get("dungeon_seed", 4001)))
 	var d_theme := StringName(dungeon_spec.get("grammar_theme", dz.get("dungeon_theme", &"reliquary")))
 	var d_biome := StringName(dungeon_spec.get("grammar_biome", &"lakeland"))
+	var d_pack: Array = dungeon_spec.get("pack", [])       # tools only, like the rest of dungeon_spec
 	var out: Array = [null, {}, {}]
 	_dungeon_pre = out
 	var mesh_out: Array = [[], null]
 	_dungeon_pre_mesh = mesh_out
 	var want_vis := build_visuals_enabled
 	_dungeon_task = WorkerThreadPool.add_task(func() -> void:
-		var plan := BarrowHalls.plan_for(d_seed, d_biome, d_theme)
+		var plan := BarrowHalls.plan_for(d_seed, d_biome, d_theme, &"low", d_pack)
 		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 		out[0] = plan
 		out[1] = built

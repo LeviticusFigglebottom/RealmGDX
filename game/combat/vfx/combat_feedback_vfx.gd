@@ -137,9 +137,16 @@ func _init() -> void:
 	add_child(_burst_mmi)
 	add_child(_tele_mmi)
 	_overlay_mat = StandardMaterial3D.new()
-	_overlay_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Lit, with a little of its own: an unshaded white is a mild flash in daylight and a white cut-out in a barrow,
+	# where everything round it is a tenth as bright (round seven: the hero's shield stood white in the halls).
+	_overlay_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	_overlay_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay_mat.albedo_color = Color(1.0, 1.0, 0.94, 0.4)
+	_overlay_mat.roughness = 1.0
+	_overlay_mat.metallic_specular = 0.0
+	_overlay_mat.emission_enabled = true
+	_overlay_mat.emission = Color(1.0, 1.0, 0.94)
+	_overlay_mat.emission_energy_multiplier = 0.10
 	_overlay_mat.disable_receive_shadows = true
 
 
@@ -363,9 +370,9 @@ func flash_target(root: Node, seconds := 0.09) -> int:
 
 
 static func _collect_meshes(n: Node, out: Array) -> void:
-	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh != null and (n as MeshInstance3D).visible:
 		out.append(n)
-	for c: Node in n.get_children():
+	for c: Node in n.get_children(true):      # a rig's merged skin is an internal child: without it only his shield and blade flashed
 		_collect_meshes(c, out)
 
 

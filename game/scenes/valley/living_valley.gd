@@ -2914,6 +2914,36 @@ func _active_archetype() -> String:
 	return String(weapon_loadout.get_active_loadout().get("archetype", CombatProfiles.ARCHETYPE_DEFAULT))
 
 
+## The staff is also a stick (combat-feel round seven). Its attack is a blow, not a cast, when the Will is too short for
+## the readied spell, or when the attack is a light one and a foe stands inside the staff's own thrust (a spell is
+## readied by holding the attack, or by having the room to loose it). The spell HUD's word says which it will be.
+var _staff_blow_id := -1
+var _staff_blow := false
+const STAFF_BLOW_HALF_ARC_COS := 0.7071
+
+
+func staff_blow_wanted(heavy: bool) -> bool:
+	if player_actor == null or _active_archetype() != "spell_staff":
+		return false
+	if _valley_spells().will_short(local_slot):
+		return true
+	if heavy:
+		return false
+	var tuned := CombatProfiles.resolve("spell_staff", _active_combat_profile())
+	var reach := float(tuned.get("thrust_reach_m", tuned.get("reach_m", 1.3)))
+	return not _pick_melee_target(reach, STAFF_BLOW_HALF_ARC_COS).is_empty()
+
+
+## Decided once a swing, when it comes to its strike (a tap may have become a hold by then).
+func _staff_strikes(fsm: ActionFSM) -> bool:
+	if fsm == null or _active_archetype() != "spell_staff":
+		return false
+	if fsm.swing_id != _staff_blow_id:
+		_staff_blow_id = fsm.swing_id
+		_staff_blow = staff_blow_wanted(fsm.heavy)
+	return _staff_blow
+
+
 ## Everything a shot from the player must pass through: his body and his own hurtboxes.
 func _player_shot_exclude() -> Array[RID]:
 	var out: Array[RID] = []
@@ -3030,9 +3060,11 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 ## RigActor.strike_host: one physics tick of the hero's strike (P3 combat-feel). The whoosh, the trail and the step in
 ## belong to the first tick; the damage, the hit-stop and everything the blow feels like wait for the steel.
 func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
-	if actor != player_actor or weapon_loadout == null or _active_archetype() in ["recurve_bow", "spell_staff"]:
+	if actor != player_actor or weapon_loadout == null or _active_archetype() == "recurve_bow":
 		return
 	var fsm := actor.fsm
+	if _active_archetype() == "spell_staff" and not _staff_strikes(fsm):
+		return
 	if fsm.swing_id != _last_swing_id_resolved:
 		_last_swing_id_resolved = fsm.swing_id
 		_swing_ctx = _begin_melee_swing(fsm.heavy)
@@ -3067,6 +3099,8 @@ func _begin_melee_swing(heavy: bool) -> Dictionary:
 	CombatSysLiveBridge.swing(combat_sys, local_slot, heavy, step)
 	var swing_mv := mv.duplicate(true)
 	swing_mv["dmg_mult"] = float(step.get("dmg_mult", 1.0)) * (1.35 if heavy else 1.0)
+	if _active_archetype() == "spell_staff":       # its listed damage is the bolt's; the wood does less
+		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float((CombatProfiles.family_extras("spell_staff", _active_combat_profile()).get("blow", {}) as Dictionary).get("damage_mult", 0.6))
 	var swing_dir := StringName(String(step.get("direction", "right")))
 	if player_actor.fsm != null and player_actor.fsm.is_attack():
 		swing_dir = player_actor.fsm.dir           # the cut the body is playing
@@ -3328,6 +3362,7 @@ func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
 		spell_hud = ValleySpellHud.new()
 	spell_hud.bind(sp, local_slot, input_binder, func() -> bool:
 		return weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff")
+	spell_hud.blow_fn = func() -> bool: return staff_blow_wanted(false)
 	spell_hud.mount_on(hud_orchestrator)
 	return spell_hud
 
@@ -3489,11 +3524,15 @@ func _tick_live_combat(dt: float) -> void:
 
 		if ranged and fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:
 			# (a melee strike is the body's own physics ticks': _on_hero_strike)
-			_last_swing_id_resolved = fsm.swing_id
 			if active_arch == "recurve_bow":
+				_last_swing_id_resolved = fsm.swing_id
 				action_fire_recurve_bow(maxf(0.45, _bow_draw_t))
-			else:
+			elif not _staff_strikes(fsm):
+				_last_swing_id_resolved = fsm.swing_id
 				action_cast_spell_bolt(maxf(0.5, _staff_charge_t))
+			else:                                  # the blow is the body's own physics ticks': _on_hero_strike
+				_set_staff_rig_charge(0.0)
+				_staff_charge_t = 0.0
 		elif fsm.state != ActionFSM.State.ACTIVE and weapon_trail_vfx != null and weapon_trail_vfx.emitting:
 			weapon_trail_vfx.end_swing()
 	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:

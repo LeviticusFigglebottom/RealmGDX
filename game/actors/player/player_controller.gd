@@ -1038,15 +1038,17 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 
 ## P3 round six: inside (InteriorView) the third-person camera is the same one as outdoors, on a shorter boom: behind the
 ## hero, free to turn, pulled in by walls; a post that stands between is dithered away instead. The lens never leaves
-## the room he is in (the lead's ruling, 12-17): where a wall leaves it no boom it climbs under the ceiling and looks
-## over his helmet, and under TP_HEAD_HIDE_BOOM his own head is hidden, which is the first-person view.
+## the room he is in, and it never climbs for lack of room (the lead's rulings, 12-17): with a wall behind it comes in
+## along its arm at shoulder height, a little to the right of his head, looking past it at eye level with the player's
+## own pitch; under TP_HEAD_HIDE_BOOM his head, chest and arms are hidden and the view is his own.
 const INTERIOR_POST_M := 0.95             # what this much of the boom's path holds is a post, not a wall
-const INTERIOR_CLIMB_FROM_M := 1.2        # boom (m): shorter than this the climb is full ...
-const INTERIOR_CLIMB_AT_M := 2.4          # ... and longer than this there is none
-const INTERIOR_CLIMB_UP_M := 1.05
-const INTERIOR_HEAD_M := 1.6
-const INTERIOR_HEAD_LOW := 0.25             # his helmet, radians below the middle of the frame
-const INTERIOR_CLIMB_LOOK := 0.5          # radians further down per metre climbed
+const INTERIOR_OWN_VIEW_M := 1.0            # boom (m): shorter than this indoors and the view is his own ...
+const INTERIOR_OWN_VIEW_OFF_M := 1.15     # ... until it is longer than this
+const INTERIOR_SIDE_M := 0.55             # pulled in by a wall, the lens stands this far right of his head and looks past it
+const INTERIOR_EYE_M := 1.52
+const INTERIOR_SIDE_FROM_M := 1.1         # boom (m): shorter than this the side step is full ...
+const INTERIOR_SIDE_AT_M := 2.4           # ... and longer than this there is none
+const INTERIOR_LOCK_PITCHES: Array[float] = [-0.30]     # locked in a small room: level, never down on his helmet
 ## Free camera, his back to a wall, a foe on him: the view walks round to where there is room, with the foe still in it,
 ## unless the player turned it himself within INTERIOR_HAND_S. Only the view turns (`_int_walk_off`): an unlocked hero
 ## strikes and walks by cam_yaw, and that is the player's alone.
@@ -1060,7 +1062,6 @@ const INTERIOR_WALK_MAX := 1.3            # never further than this from where h
 var _int_walk_off := 0.0                  # the view stands this far round from cam_yaw; the aim stays cam_yaw
 var _int_walk_want := 0.0
 var _int_walk_t := 0.0
-var _int_climb := 0.0
 
 
 func _track_interior(feet: Vector3, eff_dt: float, inside: bool) -> void:
@@ -1146,7 +1147,7 @@ func _find_lock_room(body_origin: Vector3, to_foe: Vector3, dist: float, eff_dt:
 	var kept_pitch := LOCK_PITCH + _lock_pitch_add
 	var best := Vector3(kept, kept_pitch, _lock_tight_dist)
 	var best_score := _lock_view_score(body_origin, to_foe, dist, best) + 1.0 if lock_tight else -INF
-	for p: float in LOCK_ROOM_PITCHES:
+	for p: float in (LOCK_ROOM_PITCHES if interior == null else INTERIOR_LOCK_PITCHES):
 		for a: float in LOCK_ROOM_ANGLES:
 			for side: float in [lock.side_sign, -lock.side_sign]:
 				for far: float in LOCK_ROOM_BOOMS:
@@ -1266,11 +1267,15 @@ func update_camera(dt: float = -1.0) -> void:
 		want_shoulder = float(prof["shoulder"]) * (_lock_side if lock_tight else lock.side_sign)
 	elif tp_profile == &"tight":
 		want_shoulder = 0.0
+	if inside and tp_profile != &"locked":
+		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
+		want_shoulder = lerpf(want_shoulder, maxf(want_shoulder, INTERIOR_SIDE_M), near)
+		want_pivot_h = lerpf(want_pivot_h, maxf(want_pivot_h, INTERIOR_EYE_M), near)     # eye level, where the foe is
 	if inside:
 		want_dist = interior.boom * (want_dist / TP_DISTANCE)
 	if tp_profile == &"locked" and lock_tight:
 		want_dist = minf(want_dist, _lock_tight_dist)
-		want_pivot_h += LOCK_ROOM_PIVOT_ADD
+		want_pivot_h += LOCK_ROOM_PIVOT_ADD if interior == null else 0.0
 	# The numbers are for a scale-1.0 hero (head top 1.625 m). A host that stretches the rig gets the same
 	# framing: pivot, boom and shoulder grow with the body, so the hero fills the same share of the frame.
 	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5) if actor.rig != null else 1.0
@@ -1390,23 +1395,12 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_blocked = true
 		_tp_clear_t = 0.0
 
-	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms.
-	# Inside, with his back near a wall, the lens climbs as it closes in and looks over his helmet at what he fights.
-	var want_climb := (1.0 - smoothstep(INTERIOR_CLIMB_FROM_M, INTERIOR_CLIMB_AT_M, boom / body_scale)) if inside else 0.0
-	_int_climb = want_climb if snap else lerpf(_int_climb, want_climb, 1.0 - exp(-9.0 * eff_dt))
-	var climb_m := 0.0
-	if _int_climb > 0.01:
-		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * boom)
-		_tp_probe_query.motion = Vector3(0.0, INTERIOR_CLIMB_UP_M * _int_climb * body_scale, 0.0)
-		var cr := space.cast_motion(_tp_probe_query)
-		climb_m = _tp_probe_query.motion.y * (float(cr[0]) if cr.size() == 2 else 1.0)
-	# ... and down far enough that his helmet stays in the lower third, however close the wall is.
-	var look_down := 0.0
-	if climb_m > 0.01:
-		var over := pivot.y + cb.z.y * boom + climb_m - (body.origin.y + INTERIOR_HEAD_M * body_scale)
-		var to_head := atan2(over, maxf(0.1, Vector2(cb.z.x, cb.z.z).length() * boom))
-		look_down = clampf(to_head - INTERIOR_HEAD_LOW + cam_pitch, INTERIOR_CLIMB_LOOK * climb_m, 0.85) * _int_climb
-	var hide_head := boom < TP_HEAD_HIDE_BOOM * body_scale and climb_m < 0.5 * body_scale
+	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms, and the view
+	# is his own. The lens comes in along its arm at shoulder height; it never climbs for lack of room.
+	var hide_at := TP_HEAD_HIDE_BOOM
+	if inside:      # a helmet a metre from the lens is a fifth of the frame: his own view from a little further out, and no flicker
+		hide_at = INTERIOR_OWN_VIEW_OFF_M if _tp_head_hidden else INTERIOR_OWN_VIEW_M
+	var hide_head := boom < hide_at * body_scale
 	if hide_head != _tp_head_hidden:
 		_tp_head_hidden = hide_head
 		cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if hide_head else 0xFFFFF) & ~ViewModel.VM_LAYER
@@ -1424,6 +1418,6 @@ func update_camera(dt: float = -1.0) -> void:
 	cam_hit_distance = boom
 	_cam_root.global_transform = Transform3D(cb, pivot)
 	cam.position = Vector3(0.0, 0.0, boom) + shake_off
-	cam.global_position += Vector3(0.0, _tp_lift_cur + climb_m, 0.0)
-	cam.rotation = Vector3(_tp_look_above_cur - look_down, 0.0, 0.0) + kick_rot
+	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
+	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)

@@ -89,6 +89,54 @@ func _halls() -> void:
 	var a := DungeonGrammar.build(BarrowHalls.plan_for(42, &"lakeland", &"reliquary"), null, Vector3i.ZERO)
 	var b := DungeonGrammar.build(BarrowHalls.plan_for(42, &"lakeland", &"reliquary"), null, Vector3i.ZERO)
 	_ok("H6", (a.volume as VoxelVolume).get_data() == (b.volume as VoxelVolume).get_data(), "The same seed digs the same barrow", "")
+	_packs(a)
+
+
+## Round seven: the occupants come from the site's spec (DungeonRoster `pack`), the barrow's own ids do not move, and
+## goblins never stand in a hero room (it has no burrows): such a line becomes a warren in a side room.
+func _packs(barrow: Dictionary) -> void:
+	var w0 := DungeonWalkability.lint(barrow, {keep_reach = true})
+	var own := DungeonOccupants.plan(barrow, w0.reach, 42)
+	var ids: Array = []
+	for o: Dictionary in own.occupants:
+		ids.append(String(o.id))
+	var want_first := "barrow_skeleton_1"
+	var in_order := true
+	for i in ids.size():
+		in_order = in_order and String(ids[i]).ends_with("_%d" % (i + 1))
+	_ok("P1", not ids.is_empty() and ids[0] == want_first and in_order and DungeonOccupants.roster_of(barrow.plan) == DungeonOccupants.ROSTER,
+		"With no pack the barrow fields its own three and the ids every save holds", str(ids))
+	var kinds := DungeonRoster.load_kinds()
+	var bad: Array = []
+	var seen := {}
+	for era: String in (kinds.get("occupant_packs", {}) as Dictionary).keys():
+		var pack: Array = []
+		for pid: Variant in kinds.occupant_packs[era]:
+			pack.append((kinds.packs[String(pid)] as Dictionary).duplicate(true))
+		var want: Array = []
+		for line: Dictionary in DungeonOccupants.fieldable(pack):
+			want.append(String(line.species))
+		for sd: int in [42, 4001]:
+			var plan := BarrowHalls.plan_for(sd, &"lakeland", &"crypt", &"low", pack)
+			var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
+			var w := DungeonWalkability.lint(built, {keep_reach = true})
+			var occ := DungeonOccupants.plan(built, w.reach, sd)
+			var got := {}
+			for o: Dictionary in occ.occupants:
+				got[String(o.species)] = true
+				seen[String(o.species)] = true
+				var kind := String((built.rooms[StringName(String(o.room_id))] as Dictionary).get("kind", ""))
+				if String(o.species) == "goblin_tribe" and (kind == "hero_room" or plan.burrows.is_empty()):
+					bad.append([era, sd, o.id, kind])
+			for sp: String in want:
+				if not got.has(sp):
+					bad.append([era, sd, "missing", sp])
+			for sp: String in got.keys():
+				if not want.has(sp):
+					bad.append([era, sd, "not in the pack", sp])
+			if not bool(w.get("ok", true)) or not (occ.errors as Array).is_empty():
+				bad.append([era, sd, "lint or plan", occ.errors])
+	_ok("P2", bad.is_empty() and seen.size() >= 3, "Every occupant era fields its own pack and no other; goblins only where there are burrows", str(bad))
 
 
 static func _meet(a: Dictionary, b: Dictionary) -> bool:
