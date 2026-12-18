@@ -497,11 +497,12 @@ static func _story(design: RegionDesign, st: Dictionary, def: Dictionary, r: Dic
 		hw[hk] = hbs[hk]
 	var hook := _pick(hw, s, key, 6)
 	var hooks_r: Dictionary = r.get("hooks", {})
+	var own: Dictionary = def.get("hook_details", {})
 	var detail := ""
 	match hook:
-		"loot": detail = String(RealmRng.pick_from(hooks_r.get("loot", {}).get("tables", ["trinket"]), s, ENT, STREAM, key, 7))
-		"person": detail = String(RealmRng.pick_from(hooks_r.get("person", {}).get("roles", ["keeper"]), s, ENT, STREAM, key, 7))
-		_: detail = String(RealmRng.pick_from(hooks_r.get("clue", {}).get("kinds", ["letter"]), s, ENT, STREAM, key, 7))
+		"loot": detail = String(RealmRng.pick_from(own.get("loot", hooks_r.get("loot", {}).get("tables", ["trinket"])), s, ENT, STREAM, key, 7))
+		"person": detail = String(RealmRng.pick_from(own.get("person", hooks_r.get("person", {}).get("roles", ["keeper"])), s, ENT, STREAM, key, 7))
+		_: detail = String(RealmRng.pick_from(own.get("clue", hooks_r.get("clue", {}).get("kinds", ["letter"])), s, ENT, STREAM, key, 7))
 	var lead := _pick(def.get("leads_to", {"none": 1.0}), s, key, 8)
 	var leads_to := "none"
 	var near_d := INF

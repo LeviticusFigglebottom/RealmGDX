@@ -426,5 +426,22 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "survivor",
+   "pilgrim",
+   "worker"
+  ],
+  "loot": [
+   "old_weapon",
+   "heirloom",
+   "coin_purse"
+  ],
+  "clue": [
+   "carved_name",
+   "old_seal",
+   "letter"
+  ]
+ }
 }

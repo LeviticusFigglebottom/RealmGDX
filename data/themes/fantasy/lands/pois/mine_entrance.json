@@ -403,5 +403,21 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "worker",
+   "outlaw",
+   "survivor"
+  ],
+  "loot": [
+   "tools",
+   "coin_purse"
+  ],
+  "clue": [
+   "map_scrap",
+   "ledger_page",
+   "tracks"
+  ]
+ }
 }

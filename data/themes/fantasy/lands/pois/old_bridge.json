@@ -158,5 +158,19 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "keeper",
+   "worker"
+  ],
+  "loot": [
+   "coin_purse",
+   "trinket"
+  ],
+  "clue": [
+   "carved_name",
+   "old_seal"
+  ]
+ }
 }

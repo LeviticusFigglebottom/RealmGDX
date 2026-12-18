@@ -358,5 +358,21 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "outlaw",
+   "survivor"
+  ],
+  "loot": [
+   "coin_purse",
+   "old_weapon",
+   "heirloom"
+  ],
+  "clue": [
+   "map_scrap",
+   "letter",
+   "ledger_page"
+  ]
+ }
 }

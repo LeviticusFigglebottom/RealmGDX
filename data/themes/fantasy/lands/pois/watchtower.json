@@ -730,5 +730,23 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "squatter",
+   "outlaw",
+   "keeper",
+   "shepherd"
+  ],
+  "loot": [
+   "old_weapon",
+   "coin_purse",
+   "provisions"
+  ],
+  "clue": [
+   "old_seal",
+   "map_scrap",
+   "carved_name"
+  ]
+ }
 }

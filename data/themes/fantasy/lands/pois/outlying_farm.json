@@ -443,5 +443,21 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "survivor",
+   "squatter",
+   "worker"
+  ],
+  "loot": [
+   "tools",
+   "provisions",
+   "heirloom"
+  ],
+  "clue": [
+   "letter",
+   "ledger_page"
+  ]
+ }
 }

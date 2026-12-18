@@ -1,0 +1,168 @@
+# Places of interest as set pieces (cloud L, lane pois)
+
+Every place of interest in the region is a small story you find on the road: grown from a grammar, in the stuff of
+the people who built it and the land it stands in, in one of four states, with something to find (loot, a person or a
+clue) and somewhere it leads (a dungeon of the plan, or a quest). Region off: nothing here runs.
+
+## Files
+
+| Path | What |
+|---|---|
+| `data/themes/fantasy/lands/pois/_index.json` | the kinds (15) |
+| `data/themes/fantasy/lands/pois/<kind>.json` | one kind: placement, size, biome fit, state odds, hooks, leads, causes, layouts (slots) |
+| `data/themes/fantasy/lands/pois/_rules.json` | counts, spacing, clearances, eras, Chronicle cause map, hook tables, quests by hook |
+| `data/themes/fantasy/lands/pois/_style.json` | material roles (culture/biome tokens), biome-family traits, colour table, palette budget |
+| `game/world/pois/setpieces/poi_style.gd` | `PoiStyle`: a place's palette and roles from its culture and biome |
+| `game/world/pois/setpieces/poi_canvas.gd` | `PoiCanvas`: the 1/8 m voxel canvas, primitives, state and biome passes, floater sweep, digests |
+| `game/world/pois/setpieces/poi_symbols.gd` | `PoiSymbols`: the vocabulary (about 60 symbols) |
+| `game/world/pois/setpieces/poi_setpiece_grammar.gd` | `PoiSetpieceGrammar`: spec -> canvas -> prefab (worker) |
+| `game/world/pois/setpieces/poi_setpiece_plan.gd` | `PoiSetpiecePlan`: where they stand in the region, and their story records |
+| `game/world/pois/tests/test_poi_setpieces.gd` | the gates |
+| `game/world/pois/tools/capture_poi_sheets.gd` | the picture sheets (real frames under xvfb) |
+| `docs/cloud/l/pois/sheet_<kind>.png` | six builds of each kind |
+| `docs/cloud/l/pois/CAMERA_PLACES.txt` | where to photograph them on the PC (seeds 1 and 2) |
+
+## Kinds
+
+| Kind | Place | Layouts | Registry POI |
+|---|---|---|---|
+| watchtower | rise, 10-110 m off a road | round_keep, square_yard, motte_timber, signal_spire | ruined_tower |
+| roadside_shrine | roadside, 2-7 m from the edge | canopy, niche_wall, cairn_post, spring_basin | wayshrine |
+| standing_stones | open, 18-260 m off a road | ring, avenue, dolmen_mound, henge | standing_stones |
+| battlefield (dark) | open | grave_rows, mass_barrow, scattered_fallen | battlefield |
+| outlying_farm | roadside, 6-26 m | longhouse_yard, courtyard, croft_fields | - |
+| woodcutter_camp | woods (woods >= 0.3) | logging, charcoal, sawpit | woodcutters_camp |
+| hunting_lodge | woods | lodge_kennel, longlodge, high_seat | hunting_lodge |
+| bandit_camp | woods, 28-170 m off a road | palisade_camp, ruin_squat, rock_hollow | bandit_camp |
+| mine_entrance | rocky (rock weight or 3 m of relief round it) | adit_portal, headframe, cut_face | abandoned_mine |
+| hermit_hut | remote, 70 m and more from a road | turf_hut, rock_shelter, stilt_hut | hermit_cottage |
+| wizards_ruin | remote | spire, observatory, sunken_study | necromancer_tower |
+| shipwreck | shore of the river (no coast in the region yet), bow to the water | heeled_hull, broken_back, beached_boat | shipwreck |
+| monster_nest (dark) | remote, 90 m and more | twig_nest, burrow, spire_hive | monster_lair |
+| old_bridge | across the river, 2.5 x 45 m and more from a road bridge | stone_arches, timber_trestle, clapper | toll_bridge |
+| border_post | on a highroad, the road through its middle | toll_gate, gate_towers, blockhouse | toll_bridge |
+
+## Layouts: a grammar, not stamps
+
+A layout is an ordered list of slots. A slot names a symbol and says where it goes and when it appears:
+
+```json
+{"sym": "tower", "at": [0, -0.15], "params": {"plan": "round", "r": [2.3, 3.1], "storeys": [3, 4],
+  "crown": {"crenel": 3, "cone": 2, "platform": 1}}}
+{"sym": "logpile", "scatter": "side", "n": [1, 2], "p": 0.6, "params": {"len": [1.5, 2.5], "rows": [2, 4]}}
+{"sym": "obelisk", "ring": {"r": 0.72, "n": [3, 5]}, "params": {"h": [2.4, 3.4]}}
+{"sym": "fire", "scatter": "front", "n": 1, "states": ["occupied"], "params": {}}
+```
+
+- Where: `at` [fx, fz] (fractions of the half extents, local axes, +Z the way in), `ring` {r, n}, or `scatter`
+  (zone any | front | back | side | edge, `n` a count or a range); scattered symbols keep clear of what is drawn.
+- When: `p` a chance, `states` the states it belongs to.
+- Parameters: a number, `[lo, hi]` a range (whole numbers for counts), `{a: w, b: w}` a weighted choice.
+- The whole layout may be mirrored (per seed); every draw is a hash of the place's seed.
+- Expansion runs in phases: ground (mound, outcrop: later symbols stand on them), structures, the state's pass,
+  props, then the biome's passes, the footing (whatever touches the ground goes on into it) and the floater sweep
+  (only what is 6-joined to the ground stays: 0 floating voxels by construction, and the test counts again).
+
+Symbols (in `poi_symbols.gd`, each `sym_<name>`): hut (walls of the culture's stuff, stone, timber or logs; round;
+door, windows, roof of the culture's style and pitch, chimney, finials from the culture's motif: beast heads, spikes,
+orbs), stilt_hut, tower (round / square / octagon, battered plinth, coursed in the culture's masonry, slits, crown:
+crenels, cone, platform, beacon brazier, dome, hip, gable), stilt_tower, blockhouse, lean_to, tent (A-frame, round),
+wall_ring, palisade, fence, fence_wing, wall_wing, palisade_wing, mound, rock, outcrop (terraced when worked), spoil,
+menhir, ring_stones (lintels: a henge), stone_row, dolmen, altar, shrine (canopy, niche, cairn, stele), basin, well,
+grave (mound, slab, post, cairn), grave_rows, ring_markers, weapons, stakes, banner (torn), bones, carcass, gibbet,
+deadtree, fire, bedroll, bench, flowers, logpile, stumps, sawhorse, plankstack, sawpit, clamp (charcoal), crates,
+barrels, cart, barricade, drying_rack, kennel, haystack, field, scarecrow, garden, adit, rails, headframe, ladder_up,
+hull (keel, ribs, strakes, heel, split, mast), hull_shelter, net_rack, nest, eggs, burrow, spires, web, obelisk,
+ritual_circle, crystals, rotunda, stair_down, bridge (arch, trestle, clapper), barrier (raised: never shuts the road),
+signboard. Symbols speak shapes and roles; nouns are the data's.
+
+## States
+
+| State | What it does |
+|---|---|
+| intact | everything whole; doors shut; shrine candles and beacon lit; a crop in the field |
+| ruined | the ruin cut: every structure loses its top along a jagged line, leaning one way (how far follows the era: first_years 0.85, old_kingdom 0.75, the_long_war 0.65, else 0.55), rubble heaps and fallen blocks at its foot; tents fallen, stones fallen or gone, spans of a bridge gone, the adit choked, the field burnt, the clamp a black ring; char when the cause burned; heavy moss; sand drifts in dry lands |
+| occupied | someone lives there now: the layout's `occupied` slots (fire lit with a light and a flame, tents, bedrolls, crates, banner), doors shut with a door hook, lit windows |
+| abandoned | doors ajar, roofs sagging through, the field gone to weed, cold ashes, fences broken, moss, drifts |
+
+## Culture and biome
+
+`PoiStyle.make(culture, biome)` resolves each role (`_style.json` `roles`) through tokens: `biome.<role>` (the
+biome's palette roles: top, sub, cliff, path, accent), `biome.walls|frame|roof`, `culture.walls|frame|roof|door|banner`
+(`data/cultures/<id>.json` architecture), `culture.stone` (its masonry style). Colours come from the biome's palette,
+the shared palette, then the style table. The culture also gives the masonry's course height and block length, the
+roof pitch, and the finial motif. The biome family gives traits: cold lands lay snow on every top, dry lands drift
+sand (or ash, red sand) half way up their ruins, wet and green lands grow moss, volcanic and dark lands char. In the
+stone lands (arid, hot, volcanic, highland, dark, arcane, coastal) a ruin is built of the land's own stone
+(sandstone, basalt, granite, tombstone...); elsewhere of its people's masonry.
+
+A place's culture is the nearest settlement's within 700 m (the region's settlement records), else a people whose
+home biomes hold its biome (RealmRng).
+
+## Story records
+
+Every place's site carries `poi`:
+
+```
+{kind, layout, culture, biome, era, years_ago, cause, state, hook: loot|person|clue, hook_detail,
+ leads_to: "dungeon:<plan site id>" | "quest:<quest kind>" | "none", history_source: chronicle|seed, registry_poi, dark}
+```
+
+- era: from `_rules.json` `eras`, limited by the state (`state_eras`: a ruin is old, an abandoned place recent).
+- cause: by state, from the kind's `causes` (siege, fire, frontier_moved, plague, brood_season, flood_took_the_span ...).
+- hook: the kind's weights, raised by state (`hooks_by_state`: an occupied place has a person); detail from
+  the kind's `hook_details` (a hermit at a hermit's hut, an outlaw at a bandit camp), else `_rules.json` `hooks`. The grammar also leaves hook points in the prefab
+  (`hooks`: door, campfire, loot, offering, entrance, hold, nest, toll, notice, circle, study...).
+- leads_to: a `dungeon` lead takes the nearest of the plan's dungeon sites within 320 m (cloud K's roster reads
+  them); otherwise a quest kind by hook (`quests_by_hook`: relieve_shortage, find_missing, clear_threat).
+
+**History and the Chronicle (INBOX rule).** A ruin's or a battlefield's cause should be a Chronicle event. The
+planner reads `design.get_meta("poi_events")` (Chronicle events: `kind_token`, from `site_descriptor_json`'s event
+list) and maps them through `_rules.json` `chronicle_causes` (sacked -> battlefield, watchtower, border_post,
+outlying_farm; settlement_captured; building_burned; caravan_lost; famine; missing_presumed_dead). No such events
+reach the region today, so every record says `history_source: "seed"`: its era and cause come from the plan's frozen
+seed. **Request for the worldgen lane:** emit, per region, the Chronicle events with a position (battles with their
+field, sacked or burned sites, lost caravans, abandoned mines) and hand them to `RegionPager.prepare` (as
+`p_settle["poi_events"]`, set on the design as meta `poi_events`), so a battlefield stands where the battle was and
+names it; until then the seed's history is consistent with itself but not with the Chronicle.
+
+## Placement
+
+`PoiSetpiecePlan.plan_into(design)` (the one call in `RegionSites.plan`, after the settlements, before the pad index):
+
+- count: `per_km2` (5) x open region km2 x `world.poi_density`, capped at 24 (20 in a medium valley);
+- kinds from a deck: every kind (weight x biome fit, dark kinds x `content.dark_places`) once before any twice; a
+  valley never holds the same kind, layout and state twice;
+- candidates by `place`: road probes every 18 m on both sides (roadside), highroad points running within 20 degrees
+  of an axis (on_road: the road along the place's Z), river points within 20 degrees of an axis and at most 9 m half
+  width (river_span), river banks 4-11 m back with the bow to the water (shore), a jittered 36 m grid kept to the
+  kind's road distance (a chamfer distance field of every road) for the rest;
+- every spot must: keep 70 m from other places (380 m from its own kind), hamlet radius + 50 m, every other site's
+  keep rectangle + 24 m, 45 m from bridges (112 m for an old bridge), 26 m from dungeon sites; have no footprint point
+  within 3 m of a road (a road post: the road runs through it), none in the water (the river's water can stand up to
+  12 m from its edge where the ground is low: dry means above it); its ground within the kind's relief (1.5-5 m: no
+  cliffs); woods, a rise or rock as the kind asks; the biome family's fit (`biomes.families`) passing a draw; every
+  pad allowed (`RegionSites.pad_allowed`);
+- pads: one rectangle (material kept, 3 m apron), or the two banks of a bridge; its keep rectangle keeps the flora out.
+
+The site gets one part `{kind: "poi", type, pos, rot, seed, y, spec}`; `RegionSites.prefab` grows it with
+`PoiSetpieceGrammar.prefab(spec)` on the block's worker (and in the warm task), shared and cached like the other
+prefabs; `RegionSites.build` hangs its mesh, lights and collision under the block.
+
+## Knobs
+
+| Knob | Effect |
+|---|---|
+| `world.poi_density` | count (0: none) |
+| `content.dark_places` | weight of dark kinds (battlefield, monster_nest; 0: none) |
+| `content.gore` | remains: off - shroud-covered mounds, an empty gibbet, a folded pelt; low - dry bones, a skull, a picked carcass, dry remains in the gibbet; full - the same with dried blood, fresh red kills, clothed remains. Display only: placement and story never depend on it |
+
+They reach the design through `SettlementPlanner.journey_inputs` (`poi_knobs`) and `RegionPager.prepare`
+(`design.set_meta("poi_knobs")`); no new knob.
+
+## Edits outside game/world/pois
+
+- `game/world/region/region_sites.gd`: two preload consts; `plan()` one call `PoiPlan.plan_into(design)`; `prefab()`
+  a branch for parts of kind `poi`.
+- `game/world/region/region_pager.gd`: `prepare()` two lines (`design.set_meta(&"poi_knobs", ...)`, `poi_events`).
+- `game/world/settlement/settlement_planner.gd`: `journey_inputs()` returns `poi_knobs` too.

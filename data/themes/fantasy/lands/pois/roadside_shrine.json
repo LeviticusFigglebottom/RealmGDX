@@ -308,5 +308,19 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "pilgrim",
+   "keeper"
+  ],
+  "loot": [
+   "trinket",
+   "coin_purse"
+  ],
+  "clue": [
+   "carved_name",
+   "letter"
+  ]
+ }
 }

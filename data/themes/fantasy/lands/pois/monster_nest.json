@@ -281,5 +281,19 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "survivor"
+  ],
+  "loot": [
+   "heirloom",
+   "old_weapon",
+   "coin_purse"
+  ],
+  "clue": [
+   "tracks",
+   "carved_name"
+  ]
+ }
 }

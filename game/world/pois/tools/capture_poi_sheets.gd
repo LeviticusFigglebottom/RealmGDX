@@ -98,15 +98,44 @@ func _build(spec: Dictionary) -> void:
 	var top := String(((bj.get("palette", {}) as Dictionary).get("roles", {}) as Dictionary).get("top", "grass"))
 	var hx: Array = PoiStyle.group_hexes(top, bj)
 	var gc := (Color.html(String(hx[0])) if not hx.is_empty() else Color(0.35, 0.45, 0.25)).lerp(Color(0.42, 0.42, 0.38), 0.35)
-	var ground := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(60, 60)
-	ground.mesh = pm
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = gc
 	gm.roughness = 1.0
-	ground.material_override = gm
-	_stage.add_child(ground)
+	if String(spec["kind"]) == "old_bridge":
+		# Two banks and the river between them, as the bridge stands in the region.
+		var span := float((spec["extras"] as Dictionary)["span_half"]) - 4.0
+		for side: float in [-1.0, 1.0]:
+			var bank := MeshInstance3D.new()
+			var bm := PlaneMesh.new()
+			bm.size = Vector2(30, 60)
+			bank.mesh = bm
+			bank.position = Vector3(side * (span + 15.0), 0.0, 0.0)
+			bank.material_override = gm
+			_stage.add_child(bank)
+		var water := MeshInstance3D.new()
+		var wm := PlaneMesh.new()
+		wm.size = Vector2(span * 2.0 + 2.0, 60)
+		water.mesh = wm
+		water.position = Vector3(0, -1.6, 0)
+		var wmat := StandardMaterial3D.new()
+		wmat.albedo_color = Color(0.16, 0.32, 0.38)
+		wmat.roughness = 0.2
+		water.material_override = wmat
+		_stage.add_child(water)
+		var bed := MeshInstance3D.new()
+		var bdm := BoxMesh.new()
+		bdm.size = Vector3(span * 2.0 + 2.0, 0.2, 60)
+		bed.mesh = bdm
+		bed.position = Vector3(0, -3.2, 0)
+		bed.material_override = gm
+		_stage.add_child(bed)
+	else:
+		var ground := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(60, 60)
+		ground.mesh = pm
+		ground.material_override = gm
+		_stage.add_child(ground)
 	var mi := MeshInstance3D.new()
 	var msh: ArrayMesh = pf["mesh"]
 	mi.mesh = msh

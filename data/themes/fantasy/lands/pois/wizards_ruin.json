@@ -324,5 +324,21 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "squatter",
+   "pilgrim",
+   "survivor"
+  ],
+  "loot": [
+   "trinket",
+   "heirloom"
+  ],
+  "clue": [
+   "letter",
+   "map_scrap",
+   "old_seal"
+  ]
+ }
 }

@@ -361,5 +361,18 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "worker"
+  ],
+  "loot": [
+   "tools",
+   "provisions"
+  ],
+  "clue": [
+   "tracks",
+   "ledger_page"
+  ]
+ }
 }

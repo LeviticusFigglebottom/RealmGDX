@@ -306,5 +306,21 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "survivor",
+   "worker"
+  ],
+  "loot": [
+   "heirloom",
+   "coin_purse",
+   "provisions"
+  ],
+  "clue": [
+   "ledger_page",
+   "letter",
+   "map_scrap"
+  ]
+ }
 }

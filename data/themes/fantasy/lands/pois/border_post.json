@@ -327,5 +327,19 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "keeper"
+  ],
+  "loot": [
+   "coin_purse",
+   "old_weapon"
+  ],
+  "clue": [
+   "ledger_page",
+   "old_seal",
+   "letter"
+  ]
+ }
 }

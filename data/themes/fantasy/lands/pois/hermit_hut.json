@@ -289,5 +289,18 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "hermit"
+  ],
+  "loot": [
+   "trinket",
+   "provisions"
+  ],
+  "clue": [
+   "letter",
+   "carved_name"
+  ]
+ }
 }

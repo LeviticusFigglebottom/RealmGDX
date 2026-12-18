@@ -331,5 +331,21 @@
     }
    ]
   }
- ]
+ ],
+ "hook_details": {
+  "person": [
+   "keeper",
+   "worker",
+   "outlaw"
+  ],
+  "loot": [
+   "provisions",
+   "tools",
+   "old_weapon"
+  ],
+  "clue": [
+   "tracks",
+   "letter"
+  ]
+ }
 }
