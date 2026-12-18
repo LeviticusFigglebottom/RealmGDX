@@ -77,6 +77,24 @@ func _go() -> void:
 			bad.append(line)
 	ok(bad.is_empty(), "F4 no body near the arrival view fills it (within 5 m: <= 5% of the frame, <= 15% of its middle)", "near %s; too big %s" % [near, bad])
 
+	print("    view %s boom %.2f fov %.1f lens %s hero %s" % [pc.view, pc.tp_distance, pc.cam.fov, xf.origin / 0.0625, a.global_position / 0.0625])
+	# F5: from the doorway the bar and the mouth of the hearth are both in the picture, and nothing solid stands before them
+	var sees := func(v: Vector3) -> bool:
+		var w: Vector3 = sc.vpos(v)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(xf.origin, w, 1, [a.get_rid()]))
+		var l: Vector3 = xf.affine_inverse() * w           # a 16:9 picture: the headless window is square
+		var half := tan(deg_to_rad(pc.cam.fov * 0.5))
+		if l.z > -0.1 or absf(l.x / l.z) > half * 16.0 / 9.0 * 0.97 or absf(l.y / l.z) > half * 0.97:
+			return false
+		return (hit.is_empty() or (hit.position as Vector3).distance_to(w) < 0.3)
+	var bar_seen := 0
+	for z in range(470, 506, 6):
+		bar_seen += int(sees.call(Vector3(295.0, InnT.SPAWN_V.y + 14.0, z)))
+	var hearth_seen := 0
+	for z in range(470, 490, 3):
+		hearth_seen += int(sees.call(Vector3(133.0, InnT.SPAWN_V.y + 20.0, z)))
+	ok(bar_seen >= 3 and hearth_seen >= 3, "F5 the bar and the hearth's mouth are both seen from the doorway", "bar %d/6, hearth %d/7" % [bar_seen, hearth_seen])
+
 	# F2: the gibbet leavings from the inn door (capture 04's camera: at the spawn, looking back down tunnel C)
 	var cam := Camera3D.new()
 	cam.fov = 75.0
