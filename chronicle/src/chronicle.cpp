@@ -1132,6 +1132,8 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         ensure_sett_slices();
         w.ensure_sett_rng();
         run_economy_pass();
+        // Live caravan hazards (§20.11): weather, war detours and road raids, only while a player is joined.
+        if (w.live_player()) caravan_hazards(w, t);
         run_caravan_pass();
         run_fire_day_pass();
         // M4 Situations (§8.2 P5): advance open clocks/moot daily; detect new Situations on a 6-day slice.

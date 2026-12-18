@@ -77,3 +77,17 @@ build/linux/world_sites_test: tests/world_sites_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/world_sites_test.cpp $(LIB_LOBJ) -o $@ -pthread
 world_sites_test: build/linux/world_sites_test
 .PHONY: world_sites_test
+
+# Tax at the collector (OP_P_TAX): treasury in coin, refusal's unrest and standing, rejections, save/load (tests/tax.sh)
+build/linux/tax_test: tests/tax_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/tax_test.cpp $(LIB_LOBJ) -o $@ -pthread
+tax_test: build/linux/tax_test
+.PHONY: tax_test
+
+# Live caravan hazards (economy.caravan_*, staged): no player = no change, delays/raids with a player, save/load (tests/caravan_delay.sh)
+build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/caravan_delay_test.cpp $(LIB_LOBJ) -o $@ -pthread
+caravan_delay_test: build/linux/caravan_delay_test
+.PHONY: caravan_delay_test

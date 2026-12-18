@@ -9,7 +9,12 @@ extends RefCounted
 ##     the valley's caravan Parties at each midnight (OP_CARAVAN_ARRIVE emits no event) and told through the
 ##     NoticeFeed of every player slot;
 ##   - small economy news: PriceShock and Famine events BELOW the clock's notice floor (the clock surfaces those at
-##     or above it) at the valley's settlements, with the price numbers, to the NoticeFeed and as rumours.
+##     or above it) at the valley's settlements, with the price numbers, to the NoticeFeed and as rumours;
+##   - the road (SIM_CONTRACT §20.11, only while a player is joined): the Chronicle's CaravanDelayed events (weather,
+##     a host at war, brigands, beasts; N whole days, place = the town nearest) and road raids (CaravanLost with a
+##     hazard subkind; actor 1 = the town it was lost near) of the valley's caravans are told at midnight as "held up
+##     near X by Y: N days late" / "lost on the road near X", and an arrival after a hold-up says "late by N days
+##     because ...".
 ## Presentation only: reads the Chronicle (prices, get_active_caravans, events_since, why_events, get_settlements),
 ## never changes it, draws nothing. Per player slot (NoticeFeed / quest log slots); no singletons.
 
@@ -33,6 +38,21 @@ const ARRIVAL_ENTRY := {
 	"urgency": "now",
 	"toast_when": "you are in, near or travelling to the town",
 }
+## Hold-ups and losses on the road are told under this entry (the Chronicle's CaravanDelayed is under the notice
+## floor; a road raid's CaravanLost the clock tells in its own words, this one names the road).
+const ROAD_ENTRY_KEY := "event.CaravanRoad"
+const ROAD_ENTRY := {
+	"channels": ["rumour", "price_board", "news_on_arrival", "on_screen_notice"],
+	"urgency": "now",
+	"toast_when": "you are in, near or travelling to the town",
+}
+## CaravanHazard (chronicle/src/core_tokens.h): EK_CARAVAN_DELAYED.subkind and a road raid's EK_CARAVAN_LOST.subkind.
+const HAZARD_WEATHER := 1
+const HAZARD_WAR := 2
+const HAZARD_BANDITS := 3
+const HAZARD_BEASTS := 4
+## The weather a hold-up is put down to, by season (0 spring, 1 summer, 2 autumn, 3 winter; 90-day seasons).
+const SEASON_WEATHER := ["mud on the road", "summer storms", "autumn rains", "snow"]
 
 signal day_news(summary: Dictionary)
 
@@ -49,6 +69,11 @@ var _caravans: Dictionary = {}
 var _caravan_tick := -1
 var last_arrivals: Array[Dictionary] = []
 var last_news: Array[Dictionary] = []
+## Hold-ups of caravans touching the valley: id -> {days, why: [String], near: [int], events: [int]} (until it lands).
+var road_delays: Dictionary = {}
+var _pending_road: Array[Dictionary] = []
+var last_road: Array[Dictionary] = []
+var road_told := 0
 var arrivals_told := 0
 var news_told := 0
 var rumours_recorded := 0
@@ -87,6 +112,8 @@ func reset() -> void:
 	_snaps.clear()
 	_caravans.clear()
 	_pending_news.clear()
+	_pending_road.clear()
+	road_delays.clear()
 	_event_cursor = _event_count()
 	_ch_iid = _ch().get_instance_id() if _ch() != null else 0
 	if _ch() == null:
@@ -401,6 +428,8 @@ func _on_advanced(from_tick: int, to_tick: int, days: int) -> void:
 	for ev_v: Variant in evs:
 		var ev: Dictionary = ev_v
 		var imp := float(ev.get("importance", 0.0))
+		if _road_event(ev, ids):
+			continue                      # a valley caravan held up or lost on the road (told at midnight)
 		if imp >= floor_imp:
 			continue                      # the clock surfaces these itself
 		var tick := int(ev.get("tick", 0))
@@ -434,17 +463,18 @@ func run_daily_pass() -> Dictionary:
 	if _tick() < _caravan_tick:
 		reset()
 	_snapshot_prices()
+	last_road = _tell_road()
 	last_arrivals = _diff_caravans()
 	last_news = _tell_news()
 	for a: Dictionary in last_arrivals:
 		_tell_arrival(a)
-	if (not last_arrivals.is_empty() or not last_news.is_empty()) and clock != null and is_instance_valid(clock):
+	if (not last_arrivals.is_empty() or not last_news.is_empty() or not last_road.is_empty()) and clock != null and is_instance_valid(clock):
 		var poll: Variant = clock.get(&"notice_poll")
 		if poll is Callable and (poll as Callable).is_valid():
 			(poll as Callable).call(_tick() * 1000)
 	last_pass_usec = Time.get_ticks_usec() - us0
-	var summary := {"arrivals": last_arrivals.duplicate(true), "news": last_news.duplicate(true), "usec": last_pass_usec,
-		"tick": _tick()}
+	var summary := {"arrivals": last_arrivals.duplicate(true), "news": last_news.duplicate(true), "road": last_road.duplicate(true),
+		"usec": last_pass_usec, "tick": _tick()}
 	day_news.emit(summary)
 	return summary
 
@@ -495,13 +525,19 @@ func _diff_caravans() -> Array[Dictionary]:
 		var due := _ChronicleFormat.caravan_due_tick(int(p.get("arrive", 0)))
 		var dest := int(p.get("goal", 0))
 		var good := _main_good(p.get("cargo_manifest", {}))
+		# A hold-up on the road moved Party.arrive (and so `due`) on by whole days: lateness is against the first due.
+		var held: Dictionary = road_delays.get(int(id_v), {})
+		var held_days := int(held.get("days", 0))
+		road_delays.erase(int(id_v))
 		out.append({
 			"caravan_id": int(id_v),
 			"origin": int(p.get("origin", p.get("home", 0))),
 			"destination": dest,
-			"due_tick": due,
+			"due_tick": due - held_days * TICKS_PER_DAY,
 			"arrived_tick": at_tick,
-			"late_ticks": at_tick - due,
+			"late_ticks": at_tick - due + held_days * TICKS_PER_DAY,
+			"delay_days": held_days,
+			"delay_why": because_text(held),
 			"good": good,
 			"home_run": ord == "return",
 		})
@@ -532,6 +568,9 @@ func arrival_text(a: Dictionary) -> String:
 	var dest := int(a["destination"])
 	var late := int(a["late_ticks"])
 	var when := "on time" if late < 60 else "%s late" % _ChronicleFormat.span_text(late)
+	if int(a.get("delay_days", 0)) > 0:
+		var dd := int(a["delay_days"])
+		when = "late by %d day%s because of %s" % [dd, "" if dd == 1 else "s", String(a.get("delay_why", "the road"))]
 	var txt := "The %s from %s reached %s, %s" % [what, session.settlement_name(int(a["origin"])), session.settlement_name(dest), when]
 	if good != "" and dest != 0:
 		var rs: Dictionary = price_reasons(dest).get(good, {})
@@ -569,6 +608,159 @@ func _tell_arrival(a: Dictionary) -> void:
 		})
 		_rumour(slot, "caravan_%d_%d" % [int(a["caravan_id"]), tick], dest, tick, txt)
 	arrivals_told += 1
+
+
+# ------------------------------------------------------------------ the road (hold-ups and losses)
+
+## Takes a CaravanDelayed of a valley caravan, or a CaravanLost of one (road raid or army), into the midnight news.
+## True when the event was the road's (the caller then skips it).
+func _road_event(ev: Dictionary, ids: Array[int]) -> bool:
+	var k := int(ev.get("kind", 0))
+	if k <= 0 or k >= _PeopleEnums.EVENT_KINDS.size():
+		return false
+	var kind := String(_PeopleEnums.EVENT_KINDS[k])
+	if kind != "CaravanDelayed" and kind != "CaravanLost":
+		return false
+	var actors: Array = ev.get("actors", [])
+	var car := 0
+	var parties: Array[int] = []
+	var setl: Array[int] = []
+	var realm := 0
+	for a_v: Variant in actors:
+		var a: Dictionary = a_v
+		var t := int(a.get("type", 0))
+		if t == 6:                                     # T_PARTY
+			parties.append(int(a.id))
+		elif t == 3:                                   # T_SETTLEMENT
+			setl.append(int(a.id))
+		elif t == 5 and realm == 0:                    # T_FACTION
+			realm = int(a.id)
+	car = parties.back() if not parties.is_empty() else 0
+	var home := int(ev.get("place", 0)) if kind == "CaravanLost" else (setl[0] if not setl.is_empty() else 0)
+	var goal := setl[1] if kind == "CaravanDelayed" and setl.size() > 1 else int((_caravans.get(car, {}) as Dictionary).get("goal", 0))
+	if not (home in ids or goal in ids or _caravans.has(car)):
+		return false
+	var sub := int(ev.get("subkind", 0))
+	var near := int(ev.get("place", 0)) if kind == "CaravanDelayed" else (setl[1] if setl.size() > 1 else 0)
+	var e2 := ev.duplicate()
+	e2.merge({"kind_name": kind, "caravan_id": car, "home": home, "goal": goal, "hazard": sub, "near": near, "realm": realm,
+		"days": int(ev.get("payload0", 0)) if kind == "CaravanDelayed" else 0}, true)
+	_pending_road.append(e2)
+	if kind == "CaravanDelayed":
+		var d: Dictionary = road_delays.get(car, {"days": 0, "why": [], "near": [], "events": []})
+		d["days"] = int(d.days) + int(e2.days)
+		var w := hazard_words(sub, int(ev.get("tick", 0)), realm)
+		if not (w in (d.why as Array)):
+			(d.why as Array).append(w)
+		if near != 0 and not (near in (d.near as Array)):
+			(d.near as Array).append(near)
+		(d.events as Array).append(int(ev.get("id", 0)))
+		road_delays[car] = d
+	else:
+		road_delays.erase(car)
+	return true
+
+
+## "snow", "a host of the Kingdom of Selorwyn on the road", "brigands", "beasts".
+func hazard_words(hazard: int, tick: int, realm: int = 0) -> String:
+	match hazard:
+		HAZARD_WEATHER:
+			@warning_ignore("integer_division")
+			var season := ((tick % 518400) / 43200 / 3) % 4
+			return String(SEASON_WEATHER[season])
+		HAZARD_WAR:
+			var nm := _realm_name(realm)
+			return ("a host of %s on the road" % nm) if nm != "" else "a host at war on the road"
+		HAZARD_BANDITS:
+			return "brigands"
+		HAZARD_BEASTS:
+			return "beasts from a lair"
+	return "the road"
+
+
+## "snow near Mossby and brigands" (the reasons a caravan's hold-ups gave, with the first place).
+func because_text(held: Dictionary) -> String:
+	var why: Array = held.get("why", [])
+	if why.is_empty():
+		return ""
+	var near: Array = held.get("near", [])
+	var txt := String(why[0])
+	if not near.is_empty():
+		txt += " near %s" % session.settlement_name(int(near[0]))
+	for i in range(1, why.size()):
+		txt += (" and " if i == why.size() - 1 else ", ") + String(why[i])
+	return txt
+
+
+func _realm_name(fid: int) -> String:
+	if fid == 0 or _ch() == null:
+		return ""
+	for r_v: Variant in _ch().call(&"get_realms"):
+		if int((r_v as Dictionary).get("id", 0)) == fid:
+			return String((r_v as Dictionary).get("name", ""))
+	return ""
+
+
+## "The grain caravan from Harrow to Belorgard is held up near Mossby by snow: 2 days late."
+## "The grain caravan from Harrow was lost on the road near Mossby: plundered by brigands."
+func road_text(e: Dictionary) -> String:
+	var car := int(e.get("caravan_id", 0))
+	var p: Dictionary = _caravans.get(car, {})
+	var good := _main_good(p.get("cargo_manifest", {}))
+	var label := ValleySurfaces.display_name(StringName(good)).to_lower() if good != "" else ""
+	var what := ("%s caravan" % label) if label != "" else "caravan"
+	var home := int(e.get("home", 0))
+	var goal := int(e.get("goal", 0))
+	var hz := int(e.get("hazard", 0))
+	if String(e.get("kind_name", "")) == "CaravanDelayed":
+		var days := int(e.get("days", 1))
+		# A return leg's goal is its home: "returning to Harrow"; an outward leg "from Harrow to Belorgard".
+		var leg := ("returning to %s" % session.settlement_name(home)) if goal == home or goal == 0 \
+			else ("from %s to %s" % [session.settlement_name(home), session.settlement_name(goal)])
+		return "The %s %s is held up near %s by %s: %d day%s late." % [what, leg,
+			session.settlement_name(int(e.get("near", 0))), hazard_words(hz, int(e.get("tick", 0)), int(e.get("realm", 0))), days,
+			"" if days == 1 else "s"]
+	var near := int(e.get("near", 0))
+	if hz == HAZARD_BANDITS or hz == HAZARD_BEASTS:
+		return "The %s from %s was lost on the road near %s: plundered by %s." % [what, session.settlement_name(home),
+			session.settlement_name(near), hazard_words(hz, int(e.get("tick", 0)))]
+	var foe := _realm_name(int(e.get("realm", 0)))
+	return "The %s from %s was lost on the road: plundered by the host of %s." % [what, session.settlement_name(home),
+		foe if foe != "" else "an enemy"]
+
+
+func _tell_road() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var feed := session.notice_feed
+	var pend := _pending_road.duplicate()
+	_pending_road.clear()
+	pend.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a.get("tick", 0)) != int(b.get("tick", 0)):
+			return int(a.get("tick", 0)) < int(b.get("tick", 0))
+		return int(a.get("id", 0)) < int(b.get("id", 0)))
+	for e: Dictionary in pend:
+		var txt := road_text(e)
+		var tick := int(e.get("tick", 0))
+		var dest := int(e.get("goal", 0)) if int(e.get("goal", 0)) != 0 else int(e.get("home", 0))
+		var item := {"event_id": int(e.get("id", 0)), "kind": String(e.kind_name), "caravan_id": int(e.caravan_id), "hazard": int(e.hazard),
+			"days": int(e.days), "near": int(e.near), "settlement_id": dest, "tick": tick, "text": txt}
+		if feed != null:
+			for slot: int in feed.slot_ids():
+				var here := int(session.slot_locations.get(slot, session.active_settlement_id))
+				feed.push_presented(slot, ROAD_ENTRY_KEY, ROAD_ENTRY, {
+					"settlement_id": dest,
+					"player_settlement_id": here,
+					"in_settlement": here == dest,
+					"near_settlement": dest in valley_ids(),
+					"tick": tick,
+					"now_ms": _tick() * 1000,
+					"importance": 0.3 if String(e.kind_name) == "CaravanLost" else 0.2,
+					"text": txt,
+				})
+				_rumour(slot, "road_%d" % int(e.get("id", 0)), dest, tick, txt)
+		out.append(item)
+		road_told += 1
+	return out
 
 
 # ------------------------------------------------------------------ small economy news
@@ -669,5 +861,5 @@ func caravan_eta(party: Dictionary) -> Dictionary:
 
 
 func perf_report() -> Dictionary:
-	return {"last_pass_usec": last_pass_usec, "arrivals_told": arrivals_told, "news_told": news_told,
+	return {"last_pass_usec": last_pass_usec, "arrivals_told": arrivals_told, "news_told": news_told, "road_told": road_told,
 		"rumours_recorded": rumours_recorded, "valley_caravans": _caravans.size(), "snapshots": _snaps.size()}

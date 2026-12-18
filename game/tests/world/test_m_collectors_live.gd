@@ -268,6 +268,13 @@ func _c4_c6(j: Dictionary, sum: Dictionary) -> void:
 	var pay := rc.tithe_act(0, "pay")
 	_ok("C5", String(pay.get("outcome", "")) == "paid" and rc._purse(0) == p0 - want and int(fl.get_faction_rep(0, fid).get("standing", 0)) >= st0,
 		"slot 0 pays %d cp (purse %d -> %d), a civic deed (standing %d -> %d)" % [want, p0, rc._purse(0), st0, int(fl.get_faction_rep(0, fid).get("standing", 0))], "pay0")
+	var cr0: Dictionary = pay.get("chronicle", {})
+	_ok("C5T", bool(cr0.get("ok", false)) and absf(float(cr0.get("treasury_delta", 0.0)) - float(want) / 10.0) < 0.001
+		and String(pay.get("text", "")).contains("treasury of") and String(rc.tithe_card(0).get("body", "")).contains("treasury of"),
+		"OP_P_TAX: slot 0's %d cp reach the realm's treasury as %.1f coin (%.1f -> %.1f); card and notice say so: %s" % [want,
+		float(cr0.get("treasury_delta", 0.0)), float(cr0.get("treasury_before", 0.0)), float(cr0.get("treasury_after", 0.0)),
+		String(pay.get("text", ""))], "treasury")
+	sum["treasury_delta"] = float(cr0.get("treasury_delta", 0.0))
 	_ok("C5", not bool(rc.tithe_act(0, "refuse").get("ok", true)), "a paid slot cannot then refuse", "paid_done")
 	print("\n-- C6. Slot 1: plead (Initiate), refuse; arrears; absence --")
 	var d1 := rc.assess(1)
@@ -282,6 +289,16 @@ func _c4_c6(j: Dictionary, sum: Dictionary) -> void:
 	_ok("C6", String(rf.get("outcome", "")) == "refused" and int(fl.get_faction_rep(1, fid).get("standing", 0)) < st1 and int(rc.slot_state(1).arrears) == a1 - relief,
 		"slot 1 refuses: standing %d -> %d (%s), %d cp in arrears" % [st1, int(fl.get_faction_rep(1, fid).get("standing", 0)), String(rf.get("deed_kind", "")), int(rc.slot_state(1).get("arrears", 0))], "refuse")
 	_ok("C6", heard.size() == 1 and _notices(s, 0, "event.TaxCollector").size() >= 2, "slot 0 hears it in the square: %s" % (String(heard[0].text) if not heard.is_empty() else "-"), "heard")
+	var cr1: Dictionary = rf.get("chronicle", {})
+	var du := float(cr1.get("unrest_after", 0.0)) - float(cr1.get("unrest_before", 0.0))
+	var dr := int(cr1.get("regard_before", 0)) - int(cr1.get("regard_after", 0))
+	_ok("C6T", bool(cr1.get("ok", false)) and (absf(du - 0.05) < 0.0001 or float(cr1.get("unrest_after", 0.0)) >= 1.0) and dr == 80
+		and int(cr1.get("officers_before", 0)) > int(cr1.get("officers_after", 0)) and is_equal_approx(float(cr1.get("treasury_delta", 1.0)), 0.0)
+		and String(rf.get("text", "")).contains("Unrest in") and String(rc.tithe_card(1).get("body", "")).contains("Unrest in")
+		and _notices(s, 1, "event.TaxCollector").any(func(n: Dictionary) -> bool: return String(n.get("text", "")).contains("Unrest in")),
+		"OP_P_TAX: slot 1's refusal raises unrest in the town %.0f%% -> %.0f%% and costs %d regard with the ruler (%+d -> %+d), officers' mean %+d -> %+d: %s" % [
+		float(cr1.get("unrest_before", 0.0)) * 100.0, float(cr1.get("unrest_after", 0.0)) * 100.0, dr, int(cr1.get("regard_before", 0)),
+		int(cr1.get("regard_after", 0)), int(cr1.get("officers_before", 0)), int(cr1.get("officers_after", 0)), String(rf.get("text", ""))], "refuse_chronicle")
 	_to(j, rc.anchor_day * 1440 + 1020)
 	_ok("C6", not rc.collector_here() and bool(rc.visit.get("closed", false)), "he leaves the valley at 17:00", "left")
 	var every := RealmKnobs.i(s, RealmKnobs.TITHE_EVERY_DAYS)

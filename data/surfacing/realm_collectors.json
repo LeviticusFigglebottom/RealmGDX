@@ -47,6 +47,8 @@
     "tithe_plead_again": "You have already pleaded with {collector} today.",
     "tithe_refused": "You send {collector} away with nothing. He writes your name, and {amount} cp in arrears, on the roll of {realm}; the square saw it.",
     "tithe_left_unpaid": "{collector} left the valley at dusk. You did not come to the board: {amount} cp is written against you on the roll of {realm}.",
+    "tithe_effect_paid": "The treasury of {realm} takes it as {coin} coin ({treasury_before} → {treasury_after} coin).",
+    "tithe_effect_refused": "Unrest in {town} rises from {unrest_before} to {unrest_after}, and the ruler and officers of {realm} think {opinion} worse of you (the ruler's regard now {regard}).",
     "tithe_gone": "The collector has gone.",
     "tithe_nothing": "You owe the realm nothing this time.",
     "tithe_arrears": "and {arrears} cp of arrears (+{surcharge}) from the last visit",

@@ -1905,3 +1905,57 @@ Godot side: `game/world/realm/live_cadence.gd` (`LiveCadence`) is the one switch
 whether `ValleySession.boot` and the New Journey wizard's watch-mode world add `LiveCadence.LIVE_KNOBS`
 (`time.live_politics_days` 1, `politics.live_war_boost` 300, `politics.live_peace_boost` 60, `politics.siege_rate` 8);
 session config / boot opts `live_cadence` and the environment variable `REALM_LIVE_CADENCE` override it per run.
+
+### 20.10 Tax at the collector (staged, 2026-12-18)
+
+The realm's tax collector (GDScript `game/world/realm/realm_collectors.gd`) assesses each player slot standing in a
+town of the realm at the realm's own rate (`realm_tax_rate` plus a war surcharge) on purse and holdings, in copper
+pennies (cp). The answer reaches the realm as `OP_P_TAX` (appended `Op`), a `PlayerCommand` through the session's
+CommandBus: target = the realm, `a0` = cp paid, `a1` = `TaxOutcome` (`paid 0, pleaded 1, refused 2`, append-only),
+`a2` = the town where the collector stood.
+
+- **Units.** The treasury counts coin (`fxl`), as Person wealth and the market's prices do; 1 coin = 1 crown = 10 cp
+  (`JourneyPurse.CP_PER_CROWN`, the market's `price x 10`). A payment of N cp adds `N / politics.tax_cp_per_coin`
+  coin (default 10, fixed point, no rounding to whole coin). The cp come out of the GDScript valley purse, which is the
+  player's coin; the player Person's Chronicle wealth is not touched.
+- **Paid / pleaded**: the treasury rises by the cp paid (a plea that ends at 0 cp changes nothing).
+- **Refused** (`a0` must be 0): the town's `unrest` rises at once by `politics.tax_refuse_unrest` (default 0.05; it eases
+  back toward its daily target, §6.4) and every officer of the realm (its ruler, heir, office holders, nobles and
+  officials sworn to it; the same people as §20.8's station) thinks `politics.tax_refuse_opinion` (default 80 of
+  +-1000) worse of the refuser (`Rel.opinion`). This is the player's standing with the realm in Chronicle terms;
+  `Chronicle.realm_standing(realm, person)` reads it (ruler's opinion, officers' mean).
+- **Validation** (`tax_check`, `players.cpp`): the issuer is a living player, the realm a living `FK_REALM`, the outcome
+  known, `0 <= a0 <= 10^8` (0 when refused), and the town is the realm's. A refusal is logged as
+  `{tick, slot, seq, 300 + TaxReject}` (`no_actor 1, bad_realm 2, bad_outcome 3, bad_amount 4, bad_settlement 5`).
+- No draw, no event (the collector's card, notice and rumour tell it), no new state row. A world that never sees
+  `OP_P_TAX` is unchanged; the three knobs are staged (§13.1). Tests: `chronicle/tests/tax.sh`.
+
+### 20.11 Live caravan hazards (staged, 2026-12-18)
+
+Without a player the daily caravan pass lands a caravan at the first midnight after `Party.arrive`, so a caravan is
+never really late (army raids within 2 km aside). While a player slot is active (`World::live_player`), a serial pass
+runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy.cpp`), over the caravans on the road
+(trade or return leg) in ascending id, at each one's interpolated position:
+
+| hazard | stream (entity = the caravan, key) | daily chance | cost |
+|---|---|---|---|
+| weather | `TRV_Weather`, tick | season (spring 3 %, summer 1.5 %, autumn 4 %, winter 8 %) x2 upland/mountain, x1.5 wetland, x `economy.caravan_weather_delay` | 1-2 days (winter 1-3) |
+| war | `TRV_Encounter`, tick | a host at war with the caravan's realm within 8 km of it or 3 km of its goal: 40 % x `economy.caravan_war_delay` | 1-3 days |
+| road | `TRV_Encounter`, tick ^ `"ROAD" << 32` | danger = half the province's danger + max(0, 0.5 - the nearest town's safety) + half the threat of the worst lair (`SR_LAIR` site) within 4 km, clamped to 1: plundered (loaded caravans only) danger x 1 % x `economy.caravan_raid_rate`, else held danger x 15 % x the same | lost, or 1-2 days |
+
+- A delay adds the days (at most 5 a day) to both `depart` and `arrive`, so the leg (and the return leg, which is
+  `arrive - depart`) keeps its length; the leg's start point is moved so the caravan stays where it stands. It emits
+  `EK_CARAVAN_DELAYED` (appended, 104): place = the settlement nearest the caravan (`Map.nearest`), actors
+  {home victim, agent (the enemy realm or the lair; 0 for weather and brigands), goal target, caravan instrument},
+  `subkind` = `CaravanHazard` (`weather 1, war 2, bandits 3, beasts 4`, append-only) of the hazard that cost most
+  days, payload {days, new arrival tick}, importance 0.15.
+- A road raid is `EK_CARAVAN_LOST` with `subkind` = bandits or beasts and actor 1 = the town it was lost near (the
+  army raid keeps subkind 0 and actor 1 = the enemy realm); the cargo is gone, the caravan rests 30 days at home and a
+  `caravan_missing` Situation opens as for the army raid.
+- No player: the pass never runs, so the six goldens and every world without a player are unchanged at any knob value
+  (only `KNOB` differs when a knob is set). History before the first join is the same. Tests:
+  `chronicle/tests/caravan_delay.sh` (neutrality, delays move arrivals and caravans land no earlier, war detours name
+  the enemy, threads 1 = 6, save/load and delta mid-hazard, a leave stops them).
+
+Godot side: `game/scenes/valley/valley_economy_news.gd` tells "late by N days because ..." on the arrival notice and
+"held up near X by Y" / "lost on the road near X" for the valley's caravans from these events.

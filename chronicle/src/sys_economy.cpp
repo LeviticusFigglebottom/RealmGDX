@@ -639,6 +639,143 @@ void intent_caravan(Ctx& c) {
     }
 }
 
+// ---------------------------------------------------------------- live caravan hazards (§20.11)
+// Without a player the Chronicle lands a caravan at the first daily pass after Party.arrive, so it is never really
+// late. While a player slot is active (World::live_player; the caller checks), every caravan on the road takes,
+// once a day before the caravan pass, three looks at its road at its interpolated position:
+//   weather  TRV_Weather (key = tick): the season's chance (spring 3 %, summer 1.5 %, autumn 4 %, winter 8 %), x2 in
+//            the uplands and mountains, x1.5 in wetland, x economy.caravan_weather_delay: held 1-2 days (winter 1-3);
+//   war      TRV_Encounter (key = tick): a host at war with the caravan's realm within 8 km of it (or 3 km of its
+//            goal): 40 % x economy.caravan_war_delay of a 1-3 day detour (the 2 km raid stays the daily pass's);
+//   road     TRV_Encounter (key = tick ^ "ROAD"): danger = half the province danger + (0.5 - safety of the nearest town)+ +
+//            half the threat of the worst lair within 4 km, clamped to 1. A loaded caravan is plundered with
+//            danger x 1 % x economy.caravan_raid_rate (EK_CARAVAN_LOST, subkind bandits | beasts, actor 1 = the town
+//            it was lost near; a caravan_missing Situation as the army raid opens), else held 1-2 days with
+//            danger x 15 % x the same knob.
+// The days add up (at most 5 a day) and push the leg's depart and arrive alike (the leg, and so the return leg,
+// keeps its length); the start point is moved so the caravan stays where it stands (EK_CARAVAN_DELAYED, subkind =
+// the hazard that cost most days, place = the town nearest to it, payload {days, new arrival}). Each draw is one
+// counter draw keyed on (caravan, tick); caravans are visited in ascending id. No player: never called.
+const char* caravan_hazard_token(u8 h) {
+    static const char* n[] = {"none", "weather", "war", "bandits", "beasts"};
+    return h < CH_COUNT ? n[h] : "unknown";
+}
+namespace {
+void caravan_raided(World& w, Party& p, EntityId near, u8 why, EntityId agent) {
+    const EntityId home = p.home, leader = p.leader, pid = p.id;
+    fxl value = 0;
+    u8 main_good = GOOD_STAPLE; fxl best_amt = 0;
+    for (int g = 0; g < NUM_GOODS; ++g) {
+        if (p.cargo[g] > best_amt) { best_amt = p.cargo[g]; main_good = (u8)g; }
+        value += fxl_mul(p.cargo[g], kGoodBase[g]);
+    }
+    EventId ev = w.emit(EK_CARAVAN_LOST, home, {{home, AR_VICTIM}, {near, AR_TARGET}, {leader, AR_VICTIM}, {pid, AR_INSTRUMENT}},
+                        0, 0, fx_narrow(value / 16), F(3, 10), fxl_floor(value), main_good, EF_GORE);
+    w.events.back().subkind = why;
+    Party& p0 = w.party(pid);
+    for (int g = 0; g < NUM_GOODS; ++g) p0.cargo[g] = 0;
+    p0.x = w.settlement(home).x; p0.z = w.settlement(home).z; p0.goal = 0; p0.order = PO_IDLE;
+    p0.depart = w.tick; p0.arrive = w.tick + 30 * TICKS_PER_DAY;
+    w.witness(ev);
+    if (w.P.quests_density > 0 && !has_open_situation(w, home, SK_CARAVAN_MISSING)) {
+        EntityId howner = w.settlement(home).owner;
+        EntityId ruler = howner && (w.faction(howner).flags & FF_ALIVE) ? w.faction(howner).leader : 0;
+        SituationPredicate pred{0, pid, PF_PARTY_ARRIVED, CMP_EQ, FX_ONE};
+        open_m4_situation(w, SK_CARAVAN_MISSING, home, leader ? leader : ruler, ruler, 0,
+                          pid, 0, agent, ev, 0, F(55, 100), main_good, pred);
+    }
+}
+} // namespace
+
+void caravan_hazards(World& w, Tick t) {
+    const Params& P = w.P;
+    if (w.live_caravans.empty() || (P.car_weather <= 0 && P.car_war <= 0 && P.car_raid <= 0)) return;
+    std::vector<EntityId> ids;
+    for (EntityId pid : w.live_caravans) {
+        const Party& p = w.party(pid);
+        if ((p.flags & PTF_ALIVE) && (p.order == PO_TRADE || p.order == PO_RETURN) && p.goal && p.arrive > p.depart) ids.push_back(pid);
+    }
+    if (ids.empty()) return;
+    std::sort(ids.begin(), ids.end());
+    std::vector<u32> lairs;
+    if (P.car_raid > 0)
+        for (u32 i = 0; i < (u32)w.sites.size(); ++i) if (w.sites[i].kind == SR_LAIR && w.sites[i].threat > 0) lairs.push_back(i);
+    const i32 sm = std::max<i32>(1, P.days_per_season / 30);
+    const i32 season = (i32)((month_of(t) / sm) % 4);             // 0 spring, 1 summer, 2 autumn, 3 winter
+    static const fx kSeason[4] = {F(3, 100), F(15, 1000), F(4, 100), F(8, 100)};
+    for (EntityId pid : ids) {
+        Party& p = w.party(pid);
+        i32 x, z; w.party_pos(p, t, x, z);
+        EntityId near = p.goal;
+        u8 biome = BC_MEADOW;
+        size_t prov = id_index(w.settlement(p.goal).province);
+        if (!w.map.empty()) {
+            const size_t cell = (size_t)w.map.cell_of(x, z);
+            const u16 ni = w.map.nearest[cell];
+            if (ni < w.settlements.size()) near = w.settlements[ni].id;
+            biome = w.map.biome[cell];
+            if (w.map.province[cell] < w.provinces.size()) prov = w.map.province[cell];
+        }
+        u32 days[CH_COUNT] = {};
+        EntityId agent[CH_COUNT] = {};
+        if (P.car_weather > 0) {
+            fx pw = fx_mul(kSeason[season], P.car_weather);
+            if (biome == BC_UPLAND || biome == BC_MOUNTAIN) pw = fx_mul(pw, fx_from_int(2));
+            else if (biome == BC_WETLAND) pw = fx_mul(pw, F(3, 2));
+            RngCursor r(w.R, pid, Stream::TRV_Weather, (u64)t);
+            if (r.chance(pw)) days[CH_WEATHER] = 1 + r.below(season == 3 ? 3 : 2);
+        }
+        if (P.car_war > 0 && p.owner && (w.faction(p.owner).flags & FF_ALIVE) && !w.faction(p.owner).wars.empty()) {
+            EntityId foe = hostile_army_near(w, p.owner, x, z, 128000);
+            if (!foe) { const Settlement& g = w.settlement(p.goal); foe = hostile_army_near(w, p.owner, g.x, g.z, 48000); }
+            if (foe) {
+                RngCursor r(w.R, pid, Stream::TRV_Encounter, (u64)t);
+                if (r.chance(fx_mul(F(4, 10), P.car_war))) { days[CH_WAR] = 1 + r.below(3); agent[CH_WAR] = w.party(foe).owner; }
+            }
+        }
+        if (P.car_raid > 0) {
+            const Settlement& ns = w.settlement(near);
+            fx bandits = fx_add(fx_mul(prov < w.provinces.size() ? w.provinces[prov].danger : 0, F(1, 2)), fx_max(0, fx_sub(F(1, 2), ns.safety)));
+            fx beasts = 0; EntityId lair = 0;
+            const i64 lim = 64001ll * 64001ll;
+            for (u32 li : lairs) {
+                const Site& st = w.sites[li];
+                const i64 dx = (i64)st.cell_x - x, dz = (i64)st.cell_z - z;
+                if (dx * dx + dz * dz < lim && st.threat > beasts) { beasts = st.threat; lair = st.id; }
+            }
+            beasts = fx_mul(beasts, F(1, 2));
+            const fx danger = fx_clamp(fx_add(bandits, beasts), 0, FX_ONE);
+            if (danger > 0) {
+                const u8 why = beasts > bandits ? (u8)CH_BEASTS : (u8)CH_BANDITS;
+                const EntityId who = why == CH_BEASTS ? lair : 0;
+                bool loaded = false;
+                for (int g = 0; g < NUM_GOODS; ++g) if (p.cargo[g] > 0) loaded = true;
+                RngCursor r(w.R, pid, Stream::TRV_Encounter, (u64)t ^ (0x524F4144ull << 32));   // "ROAD"
+                const bool plundered = r.chance(fx_mul(fx_mul(danger, F(1, 100)), P.car_raid));
+                if (plundered && loaded) { caravan_raided(w, p, near, why, who); continue; }
+                if (r.chance(fx_mul(fx_mul(danger, F(15, 100)), P.car_raid))) { days[why] = 1 + r.below(2); agent[why] = who; }
+            }
+        }
+        u32 total = 0; u8 main = CH_NONE;
+        for (u8 k = 1; k < CH_COUNT; ++k) { total += days[k]; if (days[k] > days[main]) main = k; }
+        if (!total) continue;
+        if (total > 5) total = 5;
+        const Tick d = (Tick)total * TICKS_PER_DAY, leg = p.arrive - p.depart;
+        p.depart += d; p.arrive += d;
+        const Tick el = t - p.depart;                                 // the caravan stays where it stands
+        const Settlement& g = w.settlement(p.goal);
+        if (el <= 0 || el >= leg) { p.x = x; p.z = z; }
+        else {
+            p.x = (i32)(((i64)x * leg - (i64)g.x * el) / (leg - el));
+            p.z = (i32)(((i64)z * leg - (i64)g.z * el) / (leg - el));
+        }
+        EventId ev = w.emit(EK_CARAVAN_DELAYED, near, {{p.home, AR_VICTIM}, {agent[main], AR_AGENT}, {p.goal, AR_TARGET}, {pid, AR_INSTRUMENT}},
+                            0, 0, fx_from_int((i32)total), F(15, 100), (i64)total, (i64)p.arrive);
+        w.events.back().subkind = main;
+        (void)ev;
+    }
+}
+
 // ---------------------------------------------------------------- fire (§12, abstract)
 namespace {
 struct Brigade { i32 n = 0, bold = 0, loyal = 0; };

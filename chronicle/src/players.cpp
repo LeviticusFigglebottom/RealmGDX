@@ -621,6 +621,13 @@ void resolve_live_params(World& w, const Knobs& k) {
     P.live_peace_boost = fx_clamp(k.fixed(KnobId::politics_live_peace_boost, FX_ONE), 0, fx_from_int(1000));
     P.army_speed = fx_clamp(k.fixed(KnobId::politics_army_speed, FX_ONE), F(1, 4), fx_from_int(20));
     P.siege_rate = fx_clamp(k.fixed(KnobId::politics_siege_rate, FX_ONE), F(1, 4), fx_from_int(20));
+    // Tax at the collector (§20.10) and live caravan hazards (§20.11): staged, read at every use.
+    P.tax_cp_per_coin = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_tax_cp_per_coin, fx_from_int(10))), 1, 1000);
+    P.tax_refuse_unrest = fx_clamp(k.fixed(KnobId::politics_tax_refuse_unrest, F(5, 100)), 0, FX_ONE);
+    P.tax_refuse_opinion = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_tax_refuse_opinion, fx_from_int(80))), 0, 1000);
+    P.car_weather = fx_clamp(k.fixed(KnobId::economy_caravan_weather_delay, FX_ONE), 0, fx_from_int(10));
+    P.car_war = fx_clamp(k.fixed(KnobId::economy_caravan_war_delay, FX_ONE), 0, fx_from_int(10));
+    P.car_raid = fx_clamp(k.fixed(KnobId::economy_caravan_raid_rate, FX_ONE), 0, fx_from_int(10));
 }
 
 const char* directive_kind_token(u8 kind) {
@@ -724,5 +731,75 @@ void expire_directives(World& w, Tick t) {
         w.events.back().subkind = d.kind;
         ++w.faction_gen;
     }
+}
+
+// ---------------------------------------------------------------- tax at the collector (OP_P_TAX, §20.10)
+// The realm's collector stood in a town of the realm and asked a player for the realm's own rate (GDScript:
+// realm_collectors.gd assesses the purse and holdings in copper pennies; the purse is the GDScript valley's, so
+// the player's Chronicle wealth is not touched). Paid (or paid after a plea): the coin enters the treasury,
+// a0 cp / politics.tax_cp_per_coin (1 coin = 1 crown = 10 cp). Refused: the town's unrest rises by
+// politics.tax_refuse_unrest at once (it eases back to its daily target, sys_economy.cpp) and every officer of
+// the realm (ruler, heir, office holder, noble or official sworn to it) thinks politics.tax_refuse_opinion worse
+// of the refuser. No draw, no event (the GDScript side tells it); rejections push {tick, slot, seq, 300 + code}.
+const char* tax_reject_token(u8 r) {
+    static const char* n[] = {"ok", "no_actor", "bad_realm", "bad_outcome", "bad_amount", "bad_settlement"};
+    return r < TR_COUNT ? n[r] : "unknown";
+}
+const char* tax_outcome_token(u8 o) {
+    static const char* n[] = {"paid", "pleaded", "refused"};
+    return o < TAX_OUTCOME_COUNT ? n[o] : "unknown";
+}
+TaxReject tax_check(const World& w, EntityId issuer, EntityId fid, i64 paid_cp, i64 outcome, EntityId sid) {
+    if (!w.is_player(issuer) || !(w.person(issuer).flags & PF_ALIVE)) return TR_NO_ACTOR;
+    if (!fid || id_type(fid) != T_FACTION || id_serial(fid) == 0 || id_index(fid) >= w.factions.size()) return TR_BAD_REALM;
+    const Faction& f = w.faction(fid);
+    if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM) return TR_BAD_REALM;
+    if (outcome < 0 || outcome >= TAX_OUTCOME_COUNT) return TR_BAD_OUTCOME;
+    if (paid_cp < 0 || paid_cp > 100000000 || (outcome == TAX_REFUSED && paid_cp != 0)) return TR_BAD_AMOUNT;
+    if (!valid_settlement_id(w, sid) || w.settlement(sid).owner != fid) return TR_BAD_SETTLEMENT;
+    return TR_OK;
+}
+// Whose opinion is the refuser's standing with the realm (the same officers who may direct it, §20.8).
+static bool tax_officer(const World& w, const Person& p, EntityId fid) {
+    if (!(p.flags & PF_ALIVE) || p.liege != fid) return false;
+    const Faction& f = w.faction(fid);
+    if (f.leader == p.id || f.heir == p.id || p.office) return true;
+    return p.role == ROLE_RULER || p.role == ROLE_HEIR || p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL;
+}
+TaxStanding tax_standing(const World& w, EntityId fid, EntityId person) {
+    TaxStanding st;
+    if (!fid || id_type(fid) != T_FACTION || id_index(fid) >= w.factions.size()) return st;
+    const Faction& f = w.faction(fid);
+    if (f.leader && w.person_exists(f.leader)) st.ruler = w.opinion(w.person(f.leader), person);
+    i64 sum = 0;
+    w.each_faction_living(fid, [&](const Person& p) {
+        if (p.id == person || !tax_officer(w, p, fid)) return;
+        sum += w.opinion(p, person); ++st.officers;
+    });
+    st.mean = st.officers ? (i32)(sum / st.officers) : 0;
+    return st;
+}
+void apply_player_tax(World& w, const Command& c) {
+    const EntityId fid = c.target, sid = (EntityId)c.a[2];
+    const TaxReject why = tax_check(w, c.issuer, fid, c.a[0], c.a[1], sid);
+    if (why != TR_OK) {
+        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(w.slot_of(c.issuer));
+        w.diagnostics.push_back(c.seq); w.diagnostics.push_back(300 + (i64)why);
+        return;
+    }
+    Faction& f = w.faction(fid);
+    if (c.a[1] != TAX_REFUSED) {
+        if (c.a[0] > 0) f.treasury += fxl_from_int(c.a[0]) / w.P.tax_cp_per_coin;
+        return;
+    }
+    Settlement& s = w.settlement(sid);
+    s.unrest = fx_min(FX_ONE, fx_add(s.unrest, w.P.tax_refuse_unrest));
+    const i32 cost = w.P.tax_refuse_opinion;
+    if (cost <= 0) return;
+    w.each_faction_living(fid, [&](Person& p) {
+        if (p.id == c.issuer || !tax_officer(w, p, fid)) return;
+        const i32 op = std::clamp<i32>(w.opinion(p, c.issuer) - cost, -1000, 1000);
+        w.set_opinion(p, c.issuer, (i16)op);
+    });
 }
 } // namespace chr

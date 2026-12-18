@@ -128,7 +128,12 @@ std::string describe(const World& w, const Event& e) {
                                           realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]); break;
     case EK_COLONY_JOINED: std::snprintf(b, sizeof b, "FEALTY    %s swears fealty to %s", town(w, e.place).c_str(), realm_name(w, A(0)).c_str()); break;
     case EK_SACKED: std::snprintf(b, sizeof b, "SACK      %s puts %s to the torch", realm_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
-    case EK_CARAVAN_LOST: std::snprintf(b, sizeof b, "RAID      a caravan of %s is plundered by %s", town(w, e.place).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_CARAVAN_LOST:
+        if (e.subkind == CH_BANDITS || e.subkind == CH_BEASTS)   // a road raid while a player is joined (§20.11)
+            std::snprintf(b, sizeof b, "RAID      a caravan of %s is plundered by %s on the road near %s", town(w, e.place).c_str(),
+                          e.subkind == CH_BEASTS ? "beasts" : "brigands", town(w, A(1)).c_str());
+        else std::snprintf(b, sizeof b, "RAID      a caravan of %s is plundered by %s", town(w, e.place).c_str(), realm_name(w, A(1)).c_str());
+        break;
     case EK_PROMOTED: std::snprintf(b, sizeof b, "RISE      %s of %s rises to %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(), role_name((TagId)e.payload[0])); break;
     case EK_TIER_CHANGE: std::snprintf(b, sizeof b, "GROWTH    %s is now tier %lld", town(w, e.place).c_str(), (long long)e.payload[1]); break;
     case EK_ORE_STRIKE: std::snprintf(b, sizeof b, "ORE       a rich lode is struck at %s", town(w, e.place).c_str()); break;
@@ -223,6 +228,13 @@ std::string describe(const World& w, const Event& e) {
         std::snprintf(b, sizeof b, "PLAYER    %s arrives at %s (slot %lld)", person_name(w, A(0)).c_str(),
                       town(w, e.place).c_str(), (long long)e.payload[0]);
         break;
+    case EK_CARAVAN_DELAYED: {
+        static const char* why[] = {"the road", "the weather", "a host at war on the road", "brigands", "beasts"};
+        std::snprintf(b, sizeof b, "DELAY     a caravan of %s bound for %s is held up near %s by %s: %lld day%s late", town(w, A(0)).c_str(),
+                      town(w, A(2)).c_str(), town(w, e.place).c_str(), e.subkind < CH_COUNT ? why[e.subkind] : "the road",
+                      (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");
+        break;
+    }
     case EK_PLAYER_LEFT:
         std::snprintf(b, sizeof b, "PLAYER    %s departs from %s (slot %lld)", person_name(w, A(0)).c_str(),
                       town(w, e.place).c_str(), (long long)e.payload[0]);
@@ -236,7 +248,7 @@ bool is_major(const Event& e, fx min_imp) {
     if (e.flags & EF_SECRET) return false;
     switch (e.kind) {
     case EK_FOUNDED: case EK_TIER_CHANGE: case EK_OFFICE_GRANTED: case EK_ARMY_RAISED: case EK_PROMOTED: case EK_BIRTH:
-    case EK_PRICE_SHOCK: return false;
+    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: return false;
     default: return e.base_importance >= min_imp;
     }
 }

@@ -114,6 +114,13 @@ mismatch; `spikes/chronicle_view/hash_check.gd` + `tests/compare_dll.sh`). The e
   against a twin of the same seed (treasury and unrest), muster in peace, build a wall, lapse after
   `politics.directive_days`, save/load and `DLT2` round trips with an active directive, and hash neutrality (no `DIRV`
   and no staged knob line in a world without directives; every golden unchanged);
+- tax at the collector (`tests/tax.sh`, `tests/tax_test.cpp`, SIM_CONTRACT §20.10): `OP_P_TAX` paid cp reach the
+  treasury as cp / `politics.tax_cp_per_coin` coin, a refusal raises the town's unrest and lowers the officers'
+  opinion of the refuser, rejections (300 + code), staged knobs neutral, save/load and `DLT2` round trips;
+- live caravan hazards (`tests/caravan_delay.sh`, `tests/caravan_delay_test.cpp`, §20.11): no player = every chunk but
+  `KNOB` unchanged at any `economy.caravan_*` value; with a player, weather / war / road hold-ups move arrivals by
+  whole days and caravans land no earlier, road raids name a town, threads 1 = 6, save/load and delta mid-hazard, a
+  leave stops them;
 - fire outcome distribution (`tests/fire_stats.sh`, report only);
 - perf at 40 and 400 settlements with a regression guard (`tests/perf_m1.sh`); `tests/perf_2000.sh` profiles 2,000.
 
