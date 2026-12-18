@@ -505,6 +505,14 @@ void generate_world(World& w) {
         f.legitimacy = r < majors ? FXR(75, 100) : FXR(6, 10);
         f.cohesion = FXR(85, 100);
         f.government = (TagId)(r < majors ? 1 : 2);
+        if (P.gen_v2) {                                              // v2: government by politics.government_mix
+            fx tot = 0;
+            for (fx g : w.wd.gov_w) tot = fx_add(tot, g);
+            fx u = fx_mul(rr.unit(), fx_max(1, tot));
+            int pick = 0;
+            while (pick < 4 && u >= w.wd.gov_w[pick]) { u = fx_sub(u, w.wd.gov_w[pick]); ++pick; }
+            f.government = (TagId)(GOV_MONARCHY + pick);
+        }
         w.factions.push_back(f);
     }
     for (u32 p = 0; p < NP && NR > 0; ++p) {

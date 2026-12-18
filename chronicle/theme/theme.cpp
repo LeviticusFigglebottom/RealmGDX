@@ -34,9 +34,15 @@ std::string person_name(const World& w, EntityId id) {
 std::string realm_name(const World& w, EntityId id) {
     if (!id || id_type(id) != T_FACTION || id_index(id) >= w.factions.size()) return "the free folk";
     const Faction& f = w.faction(id);
-    static const char* kind[] = {"Empire", "Kingdom", "Principality", "Free League", "Duchy", "Colony"};
+    static const char* kind[] = {"Empire", "Kingdom", "Principality", "Free League", "Duchy", "Colony",
+                                 "Republic", "Holy See", "Free City", "Chiefdom"};
     auto kind_of = [&](const Faction& g) -> u32 {
         if (g.government == 3) return 5;                                   // colony charter (S10)
+        // v2 governments (world_data.h GovV2): monarchy keeps the classic styles; the others are named for what they are.
+        if (g.government == 12) return 6;
+        if (g.government == 13) return 7;
+        if (g.government == 14) return 8;
+        if (g.government == 15) return 9;
         return id_serial(g.id) == 1 ? 0 : (g.origin ? 2 + (u32)(mix64(g.name_seed) % 3) : 1);
     };
     u32 k = kind_of(f);

@@ -27,7 +27,11 @@ struct BiomeDef {
     fx slope_max = fx_from_int(3);  // placement.slope_max (rise over run)
 };
 
+// v2 governments (Faction.government): classic uses 1 (major) / 2 (minor) / 3 (colony); v2 uses 11..15 in the
+// order of politics.government_mix's domain.
+enum GovV2 : u8 { GOV_MONARCHY = 11, GOV_COUNCIL, GOV_THEOCRACY, GOV_FREE_CITY, GOV_CHIEFDOM };
 struct WorldData {
+    fx gov_w[5] = {};                // politics.government_mix weights (monarchy, council, theocracy, free_city, chiefdom)
     bool loaded = false;
     std::vector<BiomeDef> biomes;   // enabled surface, non-overlay biomes, sorted by id
 };

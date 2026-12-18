@@ -62,6 +62,14 @@ bool load_world_data(WorldData& d, const std::string& data_dir, const Knobs& k, 
     if (!read_json(data_dir + "/biomes/_index.json", idx, err)) return false;
     const json::Value* list = idx.get("biomes");
     if (!list || list->type != json::Value::Arr) { err = "biomes/_index.json has no biomes[]"; return false; }
+    {
+        static const char* kGov[5] = {"monarchy", "council", "theocracy", "free_city", "chiefdom"};
+        const json::Value& gm = k.raw(KnobId::politics_government_mix);
+        for (int g = 0; g < 5; ++g) {
+            const json::Value* v = gm.type == json::Value::Obj ? gm.get(kGov[g]) : nullptr;
+            d.gov_w[g] = fx_max(0, num(v, g == 0 ? FX_ONE : 0));
+        }
+    }
     const json::Value& weights = k.raw(KnobId::biomes_weights);
     for (auto& e : list->a) {
         const json::Value* id = e.get("id");
