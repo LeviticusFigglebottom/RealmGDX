@@ -132,6 +132,38 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
   After the merge: region 693.5 MB at the most on the ride (710 MB with the kept props), surfaces in system memory
   612 MB for 54 prefabs.
 
+- **test_region_safety W2 (and the entrances branch's W1) after the settlements' merge** (the lead's two runs 82 of
+  83: "W2 the two on foot stand on live ground ((600, 27.3, 100), (640.5, 29.7, 30))"). Not block (600, 100): the
+  first body there stood on live ground; the second, c, was still falling at 640.5. Found with the pager's log and
+  per-block stamps (asked, job start, job end, seen, live) in the test, cold, fresh XDG_DATA_HOME:
+  1. *A held block's commit waited in line.* With the main-thread budget at 1 ms a frame a block's commit takes tens
+     of frames, and `_run_steps` committed in the order the jobs finished, after every misc (site) step. The held
+     block (1, 0) (2, 2) finished its 89 ms job at 29.9 s and went live at 37.0 s, behind four blocks near home; in
+     W2 it was even behind its own release (let go 4 s after the test saw it go: a block being let go cannot be asked
+     for again). Holds lasted 4 to 31.6 s. Fix: `RegionPager._held_to_front` moves a block in the commit queue that a
+     held place lies on (committing or being let go) to the front, and its steps go before the misc steps. W2's
+     holds now 2.4 to 4.3 s.
+  2. *Set down a step from an unloaded block.* c is written to (650, 30); the fence of its unloaded block pushes it
+     out to x 639.9, in block (2, 2). Released there with block (3, 2) still to come, the run it was told while held
+     carried it over x 640 the same frame, and it was held again (0.4 to 0.6 s), then fell 1.6 m (the live ground at
+     (640.5, 30) is 1.6 m under the design's) and had not landed at the check 90 frames on. The world was right to
+     hold it the second time; the fault was letting go a body 0.1 m from ground still to come. Fix: a hold is let go
+     only when the ground `RegionPager.HELD_REACH_M` (2 m) round it is live too (`ValleyWorld._ground_live_round`,
+     points that can never have ground skipped), and the pager brings every block within 2 m of a held place first.
+     c is now held once (set down at 639.9 after 3 to 4.3 s) and stands at the check. Shared file:
+     `valley_world.gd` (`_tick_holds` release test, new `_ground_live_round`).
+  Runs here: with neither fix 5 of 5 passed, but the holds took 4 to 31.6 s and c's second hold 0.4 to 0.5 s (the
+  lead's two failures were the late tail); with the commit-order fix alone 1 of 5 failed exactly as the lead's did
+  (c re-held 0.6 s, 0.83 m over the ground and not on the floor at the check, load 4.7); with both, 5 of 5 pass 83 of
+  83 (load 4 to 7), c held once.
+- **The entrances branch's W1** (claude/cloud-d-entrances 86f5b4b2, which has the older pager) is another cause, also
+  from the settlements: its `_warm_task` grows every site prefab in ONE low-priority task, and the pool has one
+  low-priority thread on 4 cores, so the held block's job (also low priority) waits for all 56 prefabs: run here,
+  "block (1, 0) (2, 2) live: job 81 ms, 43293 ms after it was asked for", the hold 44.0 s (the lead's 60 s timeout is
+  near). Passing `true` (high priority) to that one `add_task` (region_pager.gd line 202 there): the hold 2.2 s, 83 of
+  83. This branch grows prefabs one at a time at high priority (GROWERS), so it never had it; on merge the entrances
+  branch takes this pager, and the commit-order and edge fixes above are needed there as well.
+
 ## 5. Views for the PC lead (region on, seed 1, default New Journey, 10:00)
 
 1. **First crossing, frame times.** From Belorgard's west edge ride west along the highroad at a gallop to (-826, 36).
@@ -160,23 +192,25 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
 
 | Gate | Result |
 |---|---|
-| test_region_pages | PASS, 39 checks |
-| test_region_safety | PASS, 83 of 83 (before the last merge: three runs, one with the held block planted 400 ms slower); after it: one run 82 of 83 (W2: the two on foot set down after 49 s on the overloaded box, then not on live ground 90 frames later), the rerun 83 of 83 (set down after 23 s). Not yet explained; reported |
+| test_region_pages | PASS, 39 of 39 |
+| test_region_safety | PASS, 83 of 83, three runs on the tip (load 4.2 to 5.2), and two more with both fixes before the merge of 6453f306; with the commit-order fix alone one run of five was 82 of 83 (section 4) |
 | test_region_callers | PASS, 15 of 15 |
-| test_region_readers | PASS, 35 of 35 |
-| test_region_sites | PASS, 25 of 25 (two checks fixed, section 4) |
+| test_region_readers | 34 of 35: "region off: the same 116 animals ... (digest dde65441bdbb1b43)" fails; bare integration 6453f306 fails the same check the same way (its creatures' keep-out changed the herds; the test's HERDS_OFF_DIGEST is stale), not this lane |
+| test_region_places | PASS, 31 of 31 |
+| test_region_sites | PASS, 25 of 25 |
 | test_region_far | PASS, 24 of 24 |
 | test_region_sweep | PASS, 10 of 10 |
 | test_region_valley_build | PASS, 8 of 8 |
-| test_region_stream_cost (new gate) | PASS, 5 of 5: frame p99 4.80 ms at the cold load, 3.92 ms on the ride; worst frame 12.5 / 14.8 ms; every step kind seen 200 times under 2 ms p99; region 710 MB of 0.8 GB (load average 4-7) |
+| test_region_stream_cost | PASS, 5 of 5: region 718.7 MB of 0.8 GB on the ride |
 | test_draw_call_count | PASS, 34 of 34 |
-| load_digest_probe, region off, cold | every line equal to integration 28a14763's, run here on both (`ALL d1045a9eba39e530`); before that merge equal to abe8c832's (`ALL 3e95bf4336ff5bad`) |
+| load_digest_probe, region off, cold | every line equal to bare integration 6453f306's, run here on both (`ALL 7dcf7e39e2a9d9f7`) |
+| shipped_cache_check | not run: no world data changed |
 
-Shared files edited: `game/world/settlement/dress/settlement_dress.gd` `_prefab` (one line, cloud F's file); none of `valley_world.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, `launcher.gd`
+Shared files edited: `game/world/settlement/dress/settlement_dress.gd` `_prefab` (one line, cloud F's file); `valley_world.gd` (`_tick_holds`'s release test, new `_ground_live_round`, section 4); none of `voxel_overworld.gd`, `voxel_terrain_field.gd`, `launcher.gd`
 (the pager reads `VoxelOverworld._relief_tiles` as before, and now replaces its contents in place in `_step_hide`).
 Lane files: `region_pager.gd` (`_process`, `_exit_tree`, `_run_steps`, `_want_pages`, `_page_task`, `_want_far`,
-`_want_sites`, `far_ready`, `far_sites_ready`, `_want_blocks` (held block alone), `_step_site_shape`, `_step_site_commit`, `_step_hide`, `_plan_commit`, `_quarters`, `_step_ground_quarter`,
+`_want_sites`, `far_ready`, `far_sites_ready`, `_want_blocks` (held block alone, HELD_REACH_M), new `_held_to_front`, `_step_site_shape`, `_step_site_commit`, `_step_hide`, `_plan_commit`, `_quarters`, `_step_ground_quarter`,
 `_step_free_kids`, `_step_key_ready`, new `_step_quad_kids`, `_step_far_ground`, `_step_far_sites`, `_step_unhang`,
 `_free_unhung`), `region_sites.gd` (`prefab`, `read_surface`, `mark_key_ready`, `build`, `_mesh_of`, new
-`_surface_arrays`, `raw_decodable`, `decode_raw`, SHAPE_TRIS), tests `test_region_stream_cost`, `test_region_far`, `test_region_safety` (W1 diagnostic line), `test_region_sites` (`_run` wait, `_slow` fence count),
+`_surface_arrays`, `raw_decodable`, `decode_raw`, SHAPE_TRIS), tests `test_region_stream_cost`, `test_region_far`, `test_region_safety` (W1 diagnostic line, W2 diagnostic on failure), `test_region_sites` (`_run` wait, `_slow` fence count),
 `test_region_sites`, `test_region_sweep`.
