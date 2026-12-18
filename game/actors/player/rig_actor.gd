@@ -120,6 +120,7 @@ var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
 var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
+var _edge_planning := false    # _plan_edge is posing ahead: no edge roll on those poses
 var _face_on := -1.0           # the war hammer: state_t (WINDUP) when this blow was known to be heavy; -1 not yet
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
@@ -994,6 +995,8 @@ func _face_turn() -> void:
 ## about the grip's axis, so the blade's line and its tip (and so every contact) are unchanged. The travel is
 ## taken against clip time, so a sub-stepped or re-posed tick reads the same direction as the frame.
 func _edge_roll() -> void:
+	if _edge_planning:
+		return
 	if weapon == null or fsm == null or not fsm.is_attack() or fsm.dir == &"thrust" or fsm.clip == &"":
 		_edge_ct = -1.0
 		return
@@ -1038,9 +1041,18 @@ func _edge_roll() -> void:
 		# Two edges: the one that leads is kept through the cut while the wrist can bring it on. Where it cannot (the
 		# keyed pose has the flat leading and the wrist at its limit), the other edge is taken if the wrist can bring
 		# that one nearer: choosing by the nearer angle alone left the flat leading for a tick at the tip's fastest.
-		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
+		# Round eleven (the lead: the arming sword changed edge after the peak, t18/t19): the edge is chosen as the cut's
+		# ramp begins by looking ahead through the live frames (_plan_edge): the edge the wrist can hold best to the arc's end.
 		if _edge_side == 0:
-			_edge_side = -1 if absf(ang) > PI * 0.5 else 1
+			if _edge_planning:
+				return
+			_edge_side = _plan_edge(ct, a0, a1, arch)
+			_pose_at(ct)                           # back to this tick's pose, rolled by the plan's edge (nested call)
+			return
+		# Where the held edge runs past what the wrist can give and the other edge is within it, the other is taken (the
+		# probe, round eleven: the backhand's end key holds the trailing edge forward with a natural wrist, and holding the
+		# planned edge there left the flat leading at 22 m/s and failed the longsword's heavy left, weapon_fit 10 -> 11).
+		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
 		var mine := ang if _edge_side > 0 else other
 		var theirs := other if _edge_side > 0 else ang
 		var left_mine := absf(mine * w - _wrist_kept(hand, axis, mine * w))
@@ -1057,6 +1069,49 @@ func _edge_roll() -> void:
 	var p := sock.global_position
 	var r := Transform3D(Basis(axis, roll), Vector3.ZERO)
 	hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
+
+
+## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
+## frames (no edge roll while planning); at each the tip's travel is read over a short step, and for each edge (+1 the
+## item's +Z, -1 its -Z) the roll it needs is measured against what the wrist can give (_wrist_kept). The edge with the
+## smaller sum wins, the later samples weighed more (the arc's end is where the wrist runs out). A round haft rolls in
+## the hands, so for it the smaller roll wins. The caller re-poses the current tick afterwards.
+const PLAN_STEPS := 9
+const PLAN_DT := 0.004
+
+
+func _plan_edge(ct: float, a0: float, a1: float, arch: String) -> int:
+	_edge_planning = true
+	var cost := [0.0, 0.0]   # [+Z edge, -Z edge]
+	var tip_n := weapon.get_node("Tip") as Node3D
+	var hand := rig.bones[&"hand_r"] as Node3D
+	var t_from := maxf(ct, a0)
+	for i in PLAN_STEPS:
+		var u := float(i) / float(PLAN_STEPS - 1)
+		var t := lerpf(t_from, a1, u)
+		_pose_at(t + PLAN_DT)
+		var ahead := tip_n.global_position
+		_pose_at(t)
+		var v := ahead - tip_n.global_position
+		var b := weapon.global_transform.basis.orthonormalized()
+		var axis := b.y
+		var want := v - axis * v.dot(axis)
+		if want.length_squared() < 1e-8:
+			continue
+		want = want.normalized()
+		if arch in FACE_TURNS and fsm.heavy:
+			want = -want
+		var ang := b.z.signed_angle_to(want, axis)
+		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
+		var wt := 0.5 + u
+		if arch in HAFT_ROLLS:
+			cost[0] += absf(ang) * wt
+			cost[1] += absf(other) * wt
+		else:
+			cost[0] += absf(ang - _wrist_kept(hand, axis, ang)) * wt
+			cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
+	_edge_planning = false
+	return 1 if float(cost[0]) <= float(cost[1]) else -1
 
 
 ## The edge roll as far as the wrist allows (the lead's limit, 12-17: no hand more than 80 degrees from its forearm on
