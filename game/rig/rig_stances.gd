@@ -378,11 +378,11 @@ const ATTACKS := {
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.0, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(12, -34, 0), head = Vector3(-8, 34, 0),
 		r = {fist = Vector3(-3.4, 4.4, 6.4), fwd = Vector3(0.94, -0.10, 0.30), up = Vector3(0.24, -0.40, -0.88), pole = Vector3(-0.30, -0.90, -0.30)}},
 	&"heavy_thrust_wind": {grip = "thrust", hips = Vector3(0, -18, 0), torso = Vector3(0, -38, 0), head = Vector3(0, 48, 0),
-		r = {fist = Vector3(-5.2, 3.6, 5.0), fwd = Vector3(0.985, 0.08, 0.15), up = Vector3(0.0, 1.0, 0.0)}},
+		r = {fist = Vector3(-5.2, 4.0, 5.0), fwd = Vector3(0.985, 0.08, 0.15), up = Vector3(0.0, 1.0, 0.0)}},   # round eleven: fist 0.4 higher (was 3.6; at 4.8 the haft hand crossed the face, test_windup_pose_face)
 	&"heavy_thrust_mid": {grip = "thrust", hips = Vector3(0, -18, 0), torso = Vector3(4, -36, 0), head = Vector3(-2, 46, 0),
-		r = {fist = Vector3(-3.2, 7.1, 5.4), fwd = Vector3(0.982, 0.12, 0.15), up = Vector3(-0.1, 0.8, -0.6)}},   # round eleven: fist 1.6 higher (was 5.5) and aimed 10 degrees higher (fwd y was -0.06), over the front thigh: the visible stagger lowers the body (test_rig hit_zones)
+		r = {fist = Vector3(-3.2, 6.9, 5.4), fwd = Vector3(0.985, 0.08, 0.15), up = Vector3(-0.1, 0.8, -0.6)}},   # round eleven: fist 1.4 higher (was 5.5) and the blade on the wind-up's line (fwd y was -0.06), over the front thigh: the visible stagger lowers the body (test_rig hit_zones)
 	&"heavy_thrust_end": {grip = "thrust", hips_offset = Vector3(0, -0.5, 1.2), hips = Vector3(0, -18, 0), torso = Vector3(8, -34, 0), head = Vector3(-6, 44, 0),
-		r = {fist = Vector3(-1.0, 7.3, 5.6), fwd = Vector3(0.982, 0.12, 0.15), up = Vector3(-0.1, 0.6, -0.8)}},   # (fist y was 5.7)
+		r = {fist = Vector3(-1.0, 7.1, 5.6), fwd = Vector3(0.985, 0.08, 0.15), up = Vector3(-0.1, 0.6, -0.8)}},   # (fist y was 5.7)
 	&"heavy_shove_wind": {torso = Vector3(0, 8, 0),
 		r = {fist = Vector3(-3.4, 5.0, 5.4), fwd = Vector3(0.98, 0.18, 0.05), up = Vector3(0.14, -0.53, -0.84), pole = Vector3(-0.30, -0.90, -0.30)}},
 	&"heavy_shove_hit": {torso = Vector3(10, 0, 0),
