@@ -409,6 +409,11 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			if not used_l.has(String(lm)):
 				landmark = String(lm)
 				break
+		if landmark == "":                                # the trade's own are taken: any other trade's not yet in the valley
+			for tr_l: Dictionary in r["trades"]:
+				for lm: Variant in tr_l.get("landmarks", []):
+					if landmark == "" and not used_l.has(String(lm)):
+						landmark = String(lm)
 		pf["landmark"] = landmark
 		used_l[landmark] = true
 		used_p[best_p] = true

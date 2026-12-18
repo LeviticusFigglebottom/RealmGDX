@@ -193,6 +193,7 @@ func _run() -> void:
 	var water_far := 0
 	var water_worst := 0.0
 	var water_lines: Array[String] = []
+	var no_landmark: Array[String] = []
 	for sv in SEEDS:
 		var d := d1 if sv == 1 else d2 if sv == 2 else _design(sv)
 		faults += _check_plan(d, "seed %d" % sv)
@@ -209,6 +210,11 @@ func _run() -> void:
 				hub_form += 1
 			total_b += int(sg["buildings"])
 			n_set += 1
+			var has_lm := false
+			for b: Dictionary in recs[i]["buildings"]:
+				has_lm = has_lm or String(b["role"]) == "landmark"
+			if not has_lm:
+				no_landmark.append("seed %d %s" % [sv, String(recs[i]["id"])])
 			for b: Dictionary in recs[i]["buildings"]:      # water work by the water (trades[].work_by_water)
 				var tr_w: Array = []
 				for t: Dictionary in SettlementPlanner.rules()["trades"]:
@@ -233,6 +239,7 @@ func _run() -> void:
 	_ok(faults == 0, "%d settlements over seeds %s: %d faults in footprints, roads, doors, pads and reach" % [n_set, str(SEEDS), faults])
 	_ok(shared == 0 and hub_form == 0, "no two settlements of a valley share a form (%d shared), none has the hub's (%d); forms seen %s" % [shared, hub_form, str(forms)])
 	_ok(min_d >= MIN_FORM_DISTANCE, "every pair of a valley is unlike by measurement: least form distance %.2f (gate %.1f)" % [min_d, MIN_FORM_DISTANCE])
+	_ok(no_landmark.is_empty(), "every settlement has its landmark, the thing worth the ride (without: %s)" % str(no_landmark))
 	for wl in water_lines:
 		print("  ", wl)
 	_ok(water_far == 0, "%d water works (fishery): %d stand farther from the river than their settlement's centre; worst %.0f m" % [water_n, water_far, water_worst])
