@@ -182,6 +182,12 @@ func _run() -> void:
 	for k: Variant in (tells.get("by_kind", {}) as Dictionary).values():
 		if not cat.has(String(k)):
 			missing.append(String(k))
+	var voices: Dictionary = (CombatImpactFeel.doc().audio as Dictionary).get("creature_voice", {})
+	for k: String in voices:
+		if k != "doc":
+			for c: Variant in (voices[k] as Dictionary).values():
+				if not cat.has(String(c)):
+					missing.append(String(c))
 	_gate("FEEL-06", missing.is_empty() and int(n_layers.light) < int(n_layers.colossal),
 		"Layered whoosh and impact audio by weapon weight and material; every cue exists in sounds.json",
 		"layers on metal: %s; missing: %s" % [str(n_layers), ", ".join(missing)])

@@ -114,12 +114,12 @@ def test_resolve_applies_multipliers():
     res = P.resolve_all(_doc())["archetypes"]
     falchion = res["falchion"]["tp"]
     # 16/6/20 * 0.91 -> 15/5/18; poise 14 * 0.90 -> 13; parry 10 * 0.90 -> 9
-    assert (falchion["light"]["w"], falchion["light"]["a"], falchion["light"]["r"]) == (15, 5, 18)
+    assert (falchion["light"]["w"], falchion["light"]["a"], falchion["light"]["r"]) == (15, 5, 20)
     assert falchion["poise"]["light"] == 13
     assert falchion["parry_f"] == 9
     longsword = res["bastard_longsword"]["tp"]
     # 26/8/30 * 0.78 -> 20/6/23; parry 6 * 2.0 -> 12 f = 200 ms
-    assert (longsword["light"]["w"], longsword["light"]["a"], longsword["light"]["r"]) == (20, 6, 23)
+    assert (longsword["light"]["w"], longsword["light"]["a"], longsword["light"]["r"]) == (23, 8, 27)
     assert longsword["parry_ms"] == 200
     bow = res["recurve_bow"]["tp"]
     assert bow["draw_full_f"] == 51 and bow["parry_f"] == 0

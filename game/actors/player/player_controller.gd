@@ -91,7 +91,7 @@ const FP_AIM_ZOOM_DEG := -8.0
 const TP_PROFILES := {
 	&"explore": {"pivot": 1.40, "distance": 4.0, "shoulder": 0.0, "fov_add": 0.0, "look_above": 0.10},
 	&"locked": {"pivot": 1.45, "distance": 4.0, "shoulder": 0.70, "fov_add": 0.0, "look_above": 0.10},
-	&"aim": {"pivot": 1.45, "distance": 1.9, "shoulder": 0.55, "fov_add": -8.0, "look_above": 0.0},
+	&"aim": {"pivot": 1.62, "distance": 2.4, "shoulder": 0.80, "fov_add": -8.0, "look_above": 0.0},   # over the shoulder: bow and helm left of the mark
 	&"tight": {"pivot": 1.30, "distance": 4.0, "shoulder": 0.0, "fov_add": 4.0, "look_above": 0.04},
 }
 const YIELD_HOLD := 1.0
@@ -545,11 +545,12 @@ func press_lock_on() -> void:
 		return
 	var space: PhysicsDirectSpaceState3D = actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
 	var cam_pos := _lock_eye()
-	var fwd := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
+	var seen_yaw := cam_yaw + _int_walk_off      # what the view shows is what he may lock
+	var fwd := Vector3(-sin(seen_yaw), 0.0, -cos(seen_yaw))
 	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude()):
 		if view == &"tp":
 			_recentre_yaw = actor.face_yaw + PI
-			_recentre_t = 0.2 if not in_interior_view() else 0.7      # the raised lens swings wide: slower
+			_recentre_t = 0.2 if not in_interior_view() else 0.7      # in a room the view walks round: slower
 
 
 func _switch_lock(dir_sign: float) -> void:
@@ -605,10 +606,6 @@ func _update_vm(dt: float) -> void:
 func enter_interior(v: InteriorView) -> void:
 	if interior != null and interior != v:
 		interior.follow(actor.global_position if actor != null and actor.is_inside_tree() else Vector3.ZERO, false, -1.0)
-	if interior == null and v != null and view == &"tp":
-		cam_pitch = v.pitch
-	elif interior != null and v == null and view == &"tp":
-		cam_pitch = TP_INITIAL_PITCH
 	if actor != null and v == null:
 		InteriorView.light_body(actor, false)
 	_body_light_t = 0.0
@@ -622,14 +619,10 @@ func in_interior_view() -> bool:
 
 
 func _pitch_min() -> float:
-	if in_interior_view():
-		return interior.pitch_min
 	return TP_PITCH_MIN if view == &"tp" else -1.45
 
 
 func _pitch_max() -> float:
-	if in_interior_view():
-		return interior.pitch_max
 	return TP_PITCH_MAX if view == &"tp" else 1.45
 
 
@@ -647,6 +640,7 @@ func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
 	var eff_sens := SENS * sens_scale
 	var y_sign := -1.0 if invert_y else 1.0
 	cam_yaw -= rel.x * eff_sens
+	_int_hand_t = INTERIOR_HAND_S
 	cam_pitch = clampf(cam_pitch - rel.y * eff_sens * y_sign, _pitch_min(), _pitch_max())
 	if vm != null and view == &"fp" and not motion_reduction:
 		vm.add_look_impulse(rel * sens_scale)
@@ -837,6 +831,8 @@ func poll(dt: float) -> void:
 		var look_scale := LOOK_ACTION_SPEED * sens_scale * dt
 		var y_sign := -1.0 if invert_y else 1.0
 		cam_yaw -= lx * look_scale
+		if absf(lx) > 0.01:
+			_int_hand_t = INTERIOR_HAND_S
 		cam_pitch = clampf(cam_pitch - ly * look_scale * y_sign, _pitch_min(), _pitch_max())
 		if vm != null and view == &"fp" and not motion_reduction:
 			vm.add_look_impulse(Vector2(lx, ly) * 18.0 * sens_scale)
@@ -1024,6 +1020,8 @@ func _pick_tp_profile(eff_dt: float) -> StringName:
 func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	var tp_pt := lock.target_point()
 	var flat := Vector3(tp_pt.x - body_origin.x, 0.0, tp_pt.z - body_origin.z)
+	if interior != null and _group.has("facing"):      # he is at blows with another than the one he watches: never hide that one
+		flat = _group["facing"]
 	var dist := flat.length()
 	if dist < 0.2:
 		return
@@ -1038,70 +1036,93 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	cam_pitch = lerpf(cam_pitch, want_pitch, 1.0 - exp(-6.0 * eff_dt)) if eff_dt > 0.0 else want_pitch
 
 
-## P3: the lens in an interior (InteriorView): above and behind the hero, no wall probes (the walls between are cut
-## away), level in roll, and slow to turn. Locked, it stands off the hero-foe line and centres between the two, so the
-## hero is whole in frame on one side and never covers the foe.
-func _update_interior_camera(feet: Vector3, eff_dt: float, snap: bool, shake_off: Vector3, kick_rot: Vector3) -> void:
-	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5) if actor.rig != null else 1.0
+## P3 round six: inside (InteriorView) the third-person camera is the same one as outdoors, on a shorter boom: behind the
+## hero, free to turn, pulled in by walls; a post that stands between is dithered away instead. The lens never leaves
+## the room he is in (the lead's ruling, 12-17): where a wall leaves it no boom it climbs under the ceiling and looks
+## over his helmet, and under TP_HEAD_HIDE_BOOM his own head is hidden, which is the first-person view.
+const INTERIOR_POST_M := 0.95             # what this much of the boom's path holds is a post, not a wall
+const INTERIOR_CLIMB_FROM_M := 1.2        # boom (m): shorter than this the climb is full ...
+const INTERIOR_CLIMB_AT_M := 2.4          # ... and longer than this there is none
+const INTERIOR_CLIMB_UP_M := 1.05
+const INTERIOR_HEAD_M := 1.6
+const INTERIOR_HEAD_LOW := 0.25             # his helmet, radians below the middle of the frame
+const INTERIOR_CLIMB_LOOK := 0.5          # radians further down per metre climbed
+## Free camera, his back to a wall, a foe on him: the view walks round to where there is room, with the foe still in it,
+## unless the player turned it himself within INTERIOR_HAND_S. Only the view turns (`_int_walk_off`): an unlocked hero
+## strikes and walks by cam_yaw, and that is the player's alone.
+const INTERIOR_HAND_S := 0.8
+const INTERIOR_WALK_BOOM_M := 1.2
+const INTERIOR_WALK_ENOUGH_M := 2.4
+const INTERIOR_WALK_RATE := 2.4           # rad/s, as the locked view in a small room
+const INTERIOR_WALK_ANGLES: Array[float] = [0.2, -0.2, 0.4, -0.4, 0.55, -0.55]   # inside the lock's 35 degrees: the foe stays in the frame and can be locked
+var _int_hand_t := 0.0
+const INTERIOR_WALK_MAX := 1.3            # never further than this from where he looks
+var _int_walk_off := 0.0                  # the view stands this far round from cam_yaw; the aim stays cam_yaw
+var _int_walk_want := 0.0
+var _int_walk_t := 0.0
+var _int_climb := 0.0
+
+
+func _track_interior(feet: Vector3, eff_dt: float, inside: bool) -> void:
 	_body_light_t -= eff_dt
 	if _body_light_t <= 0.0:                     # new armour and weapons are lit as well
 		_body_light_t = 0.5
 		InteriorView.light_body(actor, true)
-	var want_at := feet + Vector3(0.0, 1.05 * body_scale + actor.step_smooth, 0.0)
-	var want_dist := interior.boom * body_scale * (tp_distance / TP_DISTANCE if not is_locked() else 1.0)
-	if is_locked():
-		_recentre_t = 0.0
-		var t := lock.target_point()
-		var flat := Vector3(t.x - feet.x, 0.0, t.z - feet.z)
-		if _group.has("facing"):                 # he is at blows with another than the one he watches: never hide that one
-			flat = _group["facing"]
-		var dist := flat.length()
-		if dist > 0.2:
-			# Stay on the side of the line the lens is already nearest to: a foe who circles never whips the view over.
-			var line := atan2(-flat.x, -flat.z)
-			var off := wrapf(cam_yaw - line, -PI, PI)
-			if absf(off) > 0.12:
-				_lock_side = signf(off)
-			var err := wrapf(line + interior.side_angle * _lock_side - cam_yaw, -PI, PI)
-			# A dead zone: small shifts of the fight do not move the camera at all.
-			err = signf(err) * maxf(0.0, absf(err) - 0.2)
-			var step := interior.yaw_rate * eff_dt
-			cam_yaw += clampf(err * minf(1.0, 5.0 * eff_dt), -step, step)
-		cam_pitch = lerpf(cam_pitch, interior.pitch, 1.0 - exp(-4.0 * eff_dt))
-	elif _recentre_t > 0.0 and eff_dt > 0.0:
-		var k_re := clampf(eff_dt / _recentre_t, 0.0, 1.0)
-		cam_yaw = lerp_angle(cam_yaw, _recentre_yaw, k_re)
-		cam_pitch = lerpf(cam_pitch, interior.pitch, k_re)
-		_recentre_t = maxf(0.0, _recentre_t - eff_dt)
-	# Frame the fight, not only the foe he watches: whoever stands near draws the lens toward the middle of them all,
-	# and back far enough to hold them.
+	if not inside:
+		return
 	_group_t -= eff_dt
 	if _group_t <= 0.0 and lock != null and is_inside_tree():
 		_group_t = 0.1
 		_group = interior.frame_group(feet, lock.candidates(get_tree()), lock.target_id, actor.face_yaw)
-	want_at += _group["shift"] as Vector3
-	want_dist += float(_group["back"])
-	cam_pitch = clampf(cam_pitch, interior.pitch_min, interior.pitch_max)
-	if snap or want_at.distance_to(_tp_pivot_pos) > 4.0:
-		_tp_pivot_pos = want_at
-		_tp_smooth_dist = want_dist
-		_tp_pivot_init = true
-	else:
-		var k := 1.0 - exp(-(5.0 if is_locked() else 12.0) * eff_dt)
-		_tp_pivot_pos = _tp_pivot_pos.lerp(want_at, k)
-		_tp_smooth_dist = lerpf(_tp_smooth_dist, want_dist, 1.0 - exp(-5.0 * eff_dt))
-	_tp_lift_cur = 0.0
-	_tp_tight_t = 0.0
-	lock_tight = false
-	if _tp_head_hidden:
-		_tp_head_hidden = false
-		cam.cull_mask = 0xFFFFF & ~ViewModel.VM_LAYER
-	cam_hit_distance = _tp_smooth_dist
-	tp_target_distance = _tp_smooth_dist
-	_cam_root.global_transform = Transform3D(Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0)), _tp_pivot_pos)
-	cam.position = Vector3(0.0, 0.0, _tp_smooth_dist) + shake_off
-	cam.rotation = kick_rot
-	cam.fov = maxf(30.0, interior.fov + tp_fov_offset - _fov_punch)
+
+
+func _walk_to_room(feet: Vector3, eff_dt: float, snap: bool) -> void:
+	var by_hand := _int_hand_t > 0.0
+	_int_hand_t = maxf(0.0, _int_hand_t - eff_dt)
+	if snap or by_hand or _recentre_t > 0.0 or is_locked():
+		cam_yaw += _int_walk_off             # his hand, or the lock, takes the view from where it stands
+		_int_walk_off = 0.0
+		_int_walk_want = 0.0
+		return
+	var shift: Vector3 = _group.get("shift", Vector3.ZERO)
+	if shift.length() < 0.05:                # nobody on him: back to where he looks
+		_int_walk_want = 0.0
+	elif _tp_smooth_dist < INTERIOR_WALK_BOOM_M * body_scale:
+		_int_walk_t -= eff_dt
+		if _int_walk_t <= 0.0:
+			_int_walk_t = 0.4
+			var to_foe := shift.normalized()
+			var best := -INF
+			for a: float in INTERIOR_WALK_ANGLES:
+				var look := to_foe.rotated(Vector3.UP, a)
+				var off := angle_difference(cam_yaw, atan2(-look.x, -look.z))
+				if absf(off) > INTERIOR_WALK_MAX:
+					continue
+				var score := minf(_lock_room(feet, to_foe, a, cam_pitch), INTERIOR_WALK_ENOUGH_M) - absf(off - _int_walk_off) * 0.35 - absf(a) * 0.2
+				if score > best:
+					best = score
+					_int_walk_want = off
+	_int_walk_off = move_toward(_int_walk_off, _int_walk_want, INTERIOR_WALK_RATE * eff_dt)
+
+
+## The boom's way back (`want` from `from`, blocked at `frac` of it) is crossed by something thin, and beyond it the lens
+## would stand in the open in the room the hero is in: see past it.
+func _only_a_post(space: PhysicsDirectSpaceState3D, feet: Vector3, from: Vector3, want: Vector3, frac: float) -> bool:
+	var lens := from + want
+	if not interior.same_room(feet, lens):
+		return false
+	_tp_guard_query.exclude = _tp_probe_query.exclude
+	_tp_guard_query.transform = Transform3D(Basis.IDENTITY, lens)
+	if not space.intersect_shape(_tp_guard_query, 1).is_empty():
+		return false
+	var keep_at := _tp_probe_query.transform
+	var keep_motion := _tp_probe_query.motion
+	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, lens)
+	_tp_probe_query.motion = -want
+	var r := space.cast_motion(_tp_probe_query)
+	_tp_probe_query.transform = keep_at
+	_tp_probe_query.motion = keep_motion
+	return r.size() == 2 and want.length() * (1.0 - frac - float(r[0])) <= INTERIOR_POST_M
 
 
 ## P3: how much room there is behind each angle of the locked camera, and the best of them when the usual one has none.
@@ -1181,9 +1202,14 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	var sr := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
 	_lock_room_shift = shift * (float(sr[0]) if sr.size() == 2 else 1.0)
 	_tp_probe_query.transform.origin += _lock_room_shift
-	_tp_probe_query.motion = back * TP_DISTANCE
-	var r := actor.get_world_3d().direct_space_state.cast_motion(_tp_probe_query)
-	return TP_DISTANCE * (float(r[0]) if r.size() == 2 else 1.0)
+	var far := TP_DISTANCE if interior == null else interior.boom + 0.2
+	_tp_probe_query.motion = back * far
+	var space := actor.get_world_3d().direct_space_state
+	var r := space.cast_motion(_tp_probe_query)
+	if interior != null and r.size() == 2 and float(r[0]) < 1.0 \
+			and _only_a_post(space, body_origin, _tp_probe_query.transform.origin, back * far, float(r[0])):
+		return far
+	return far * (float(r[0]) if r.size() == 2 else 1.0)
 
 
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
@@ -1225,12 +1251,11 @@ func update_camera(dt: float = -1.0) -> void:
 
 	# 1. Sub-profile targets, blended.
 	tp_profile = _pick_tp_profile(eff_dt)
+	var inside := interior != null and tp_profile != &"aim"
 	if interior != null:
-		interior.follow(body.origin, tp_profile != &"aim", -1.0 if snap else eff_dt, cam_yaw,
+		_track_interior(body.origin, eff_dt, inside)
+		interior.follow(body.origin, inside, -1.0 if snap else eff_dt, cam_yaw,
 			lock.target_point() if is_locked() else Vector3.INF)
-		if tp_profile != &"aim":
-			_update_interior_camera(body.origin, eff_dt, snap, shake_off, kick_rot)
-			return
 	var prof: Dictionary = TP_PROFILES[tp_profile]
 	var want_pivot_h := float(prof["pivot"]) + (tp_height - TP_PIVOT_HEIGHT)
 	var want_dist := tp_distance if (tp_profile == &"explore" or tp_profile == &"tight") else float(prof["distance"])
@@ -1241,6 +1266,8 @@ func update_camera(dt: float = -1.0) -> void:
 		want_shoulder = float(prof["shoulder"]) * (_lock_side if lock_tight else lock.side_sign)
 	elif tp_profile == &"tight":
 		want_shoulder = 0.0
+	if inside:
+		want_dist = interior.boom * (want_dist / TP_DISTANCE)
 	if tp_profile == &"locked" and lock_tight:
 		want_dist = minf(want_dist, _lock_tight_dist)
 		want_pivot_h += LOCK_ROOM_PIVOT_ADD
@@ -1267,8 +1294,12 @@ func update_camera(dt: float = -1.0) -> void:
 		cam_yaw = lerp_angle(cam_yaw, _recentre_yaw, k_re)
 		cam_pitch = lerpf(cam_pitch, TP_INITIAL_PITCH, k_re)
 		_recentre_t = maxf(0.0, _recentre_t - eff_dt)
+	if inside:
+		_walk_to_room(body.origin, eff_dt, snap)
+	else:
+		_int_walk_off = 0.0
 	cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
-	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
+	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw + _int_walk_off, 0.0))
 
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
 	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
@@ -1319,7 +1350,7 @@ func update_camera(dt: float = -1.0) -> void:
 	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot)
 	_tp_probe_query.motion = want
 	var r := space.cast_motion(_tp_probe_query)
-	if r.size() == 2 and float(r[0]) < 1.0:
+	if r.size() == 2 and float(r[0]) < 1.0 and not (inside and _only_a_post(space, body.origin, pivot, want, float(r[0]))):
 		hit = true
 		raw_dist = maxf(TP_MIN_BOOM, _tp_dist_goal_cur * float(r[0]) - TP_PULL_MARGIN)
 	tp_target_distance = raw_dist
@@ -1360,7 +1391,22 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_clear_t = 0.0
 
 	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms.
-	var hide_head := boom < TP_HEAD_HIDE_BOOM * body_scale
+	# Inside, with his back near a wall, the lens climbs as it closes in and looks over his helmet at what he fights.
+	var want_climb := (1.0 - smoothstep(INTERIOR_CLIMB_FROM_M, INTERIOR_CLIMB_AT_M, boom / body_scale)) if inside else 0.0
+	_int_climb = want_climb if snap else lerpf(_int_climb, want_climb, 1.0 - exp(-9.0 * eff_dt))
+	var climb_m := 0.0
+	if _int_climb > 0.01:
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * boom)
+		_tp_probe_query.motion = Vector3(0.0, INTERIOR_CLIMB_UP_M * _int_climb * body_scale, 0.0)
+		var cr := space.cast_motion(_tp_probe_query)
+		climb_m = _tp_probe_query.motion.y * (float(cr[0]) if cr.size() == 2 else 1.0)
+	# ... and down far enough that his helmet stays in the lower third, however close the wall is.
+	var look_down := 0.0
+	if climb_m > 0.01:
+		var over := pivot.y + cb.z.y * boom + climb_m - (body.origin.y + INTERIOR_HEAD_M * body_scale)
+		var to_head := atan2(over, maxf(0.1, Vector2(cb.z.x, cb.z.z).length() * boom))
+		look_down = clampf(to_head - INTERIOR_HEAD_LOW + cam_pitch, INTERIOR_CLIMB_LOOK * climb_m, 0.85) * _int_climb
+	var hide_head := boom < TP_HEAD_HIDE_BOOM * body_scale and climb_m < 0.5 * body_scale
 	if hide_head != _tp_head_hidden:
 		_tp_head_hidden = hide_head
 		cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if hide_head else 0xFFFFF) & ~ViewModel.VM_LAYER
@@ -1378,6 +1424,6 @@ func update_camera(dt: float = -1.0) -> void:
 	cam_hit_distance = boom
 	_cam_root.global_transform = Transform3D(cb, pivot)
 	cam.position = Vector3(0.0, 0.0, boom) + shake_off
-	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
-	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
+	cam.global_position += Vector3(0.0, _tp_lift_cur + climb_m, 0.0)
+	cam.rotation = Vector3(_tp_look_above_cur - look_down, 0.0, 0.0) + kick_rot
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
