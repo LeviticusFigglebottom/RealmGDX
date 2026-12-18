@@ -600,6 +600,54 @@ func _dungeon(w: Node) -> void:
 
 ## The vault's skeletons (VaultFight): the bones lying, the first seal set at the altar, the stirring, the rise, the
 ## opening of the fight, then each skeleton up close. The camera is placed by hand (camera_override).
+## A camera spot with room around it: `r` m from `focus` and `h` m above it, the first of 16 bearings (those nearest
+## `pref` first) where a 0.6 m ball meets no stone and the lines to the focus and to `also` are clear. INF if none.
+func _clear_lens(space: PhysicsDirectSpaceState3D, focus: Vector3, also: Vector3, pref: Vector3, r: float, h: float, ex: Array[RID], avoid: Array = [], vox_hit: Callable = Callable()) -> Vector3:
+	var ball := SphereShape3D.new()
+	ball.radius = 0.6
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.exclude = ex
+	var p := Vector3(pref.x, 0.0, pref.z)
+	p = p.normalized() if p.length() > 0.01 else Vector3.FORWARD
+	# Every bearing and three distances are scored: a shut line to the focus or to `also`, or a figure between,
+	# rules a spot out; each shut line to the frame's edges (a metre either side of the focus, and above it) costs
+	# a point, and a lens near stone two. The best spot wins (the first of equals, nearest `pref`); INF if none.
+	var best_c := Vector3.INF
+	var best_cost := 1 << 20
+	for rr: float in [r, r * 0.75, r * 0.55]:
+		for k in 16:
+			var ang := float((k + 1) / 2) * (TAU / 16.0) * (1.0 if k % 2 == 0 else -1.0)
+			var c := focus + p.rotated(Vector3.UP, ang) * rr + Vector3(0, h, 0)
+			var shut := func(tgt: Vector3) -> bool:
+				return not space.intersect_ray(PhysicsRayQueryParameters3D.create(c, tgt, 0xFFFFFFFF, ex)).is_empty() \
+						or (vox_hit.is_valid() and bool(vox_hit.call(c, tgt)))
+			if shut.call(focus) or shut.call(also):
+				continue
+			var blocked := false
+			for a_v: Variant in avoid:
+				var a: Vector3 = a_v
+				var cf := Vector2(focus.x - c.x, focus.z - c.z)
+				var t := clampf(Vector2(a.x - c.x, a.z - c.z).dot(cf) / maxf(cf.length_squared(), 0.0001), 0.0, 1.0)
+				if (Vector2(c.x, c.z) + cf * t).distance_to(Vector2(a.x, a.z)) < 0.7:
+					blocked = true
+					break
+			if blocked:
+				continue
+			var side := (focus - c).cross(Vector3.UP).normalized()
+			var cost := 0
+			for tgt: Vector3 in [focus + side * 1.0, focus - side * 1.0, focus + Vector3(0, 0.9, 0)]:
+				cost += 1 if shut.call(tgt) else 0
+			q.transform = Transform3D(Basis(), c)
+			cost += 2 if not space.intersect_shape(q, 1).is_empty() else 0
+			if cost < best_cost:
+				best_cost = cost
+				best_c = c
+			if cost == 0:
+				return c
+	return best_c
+
+
 func _vault_fight_frames(w: Node) -> void:
 	var t0 := Time.get_ticks_msec()
 	var summ: Dictionary = w.call("mount_vault_fight", true)
@@ -639,39 +687,33 @@ func _vault_fight_frames(w: Node) -> void:
 		print("scenes_lane: VAULT_FIGHT bones %s at %s, %.1f m from the hero" % [String(rec.id), str(best.cell_to_world(rec.cell as Vector3)),
 			best.cell_to_world(rec.cell as Vector3).distance_to(hero.global_position)])
 	mid /= maxf(1.0, float(best.occupants.size()))
-	# The frame looks at one heap: the nearest one the hero can see from where he stands (a player looking about).
-	var sp0 := (hero as Node3D).get_world_3d().direct_space_state
-	var bd0 := INF
-	for rec: Dictionary in best.occupants:
-		var hp := best.cell_to_world(rec.cell as Vector3)
-		var dd := hp.distance_to(hero.global_position)
-		var clear0 := sp0.intersect_ray(PhysicsRayQueryParameters3D.create(hero.global_position + Vector3(0, 1.6, 0), hp + Vector3(0, 0.3, 0))).is_empty()
-		if clear0 and dd < bd0:
-			bd0 = dd
-			mid = hp
 	var cam: Camera3D = hpc.get("cam")
-	# A camera over the hero's shoulder, turned to the bones: the first spot around the hero (behind it first) with
-	# a clear line from the hero's head and to the bones, so no pillar or the hero's own shield fills the frame.
 	hpc.call(&"set_view", &"tp")
 	hpc.set("camera_override", true)
 	var space := (hero as Node3D).get_world_3d().direct_space_state
+	var hex: Array[RID] = []
+	if hero is CollisionObject3D:
+		hex.append((hero as CollisionObject3D).get_rid())
+	# The bones before the seal as a player meets them: standing 3 m off one heap, at eye height, nothing between
+	# (the heap nearest the hero that has such a spot; the hero is out of the picture, this is his view).
+	var heap_cam := Vector3.INF
+	var heaps: Array = []
+	for rec: Dictionary in best.occupants:
+		heaps.append(best.cell_to_world(rec.cell as Vector3))
+	heaps.sort_custom(func(x: Vector3, y: Vector3) -> bool: return x.distance_to(hero.global_position) < y.distance_to(hero.global_position))
+	for hp: Vector3 in heaps:
+		heap_cam = _clear_lens(space, hp + Vector3(0, 0.3, 0), hp + Vector3(0, 0.05, 0), hero.global_position - hp, 3.0, 1.35, hex)
+		if heap_cam.is_finite():
+			mid = hp
+			break
 	var from_hero := func() -> void:
-		var d := mid - hero.global_position
-		d.y = 0.0
-		d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
-		var head := hero.global_position + Vector3(0, 1.6, 0)
-		var pick := head - d * 1.5 + Vector3(0, 0.8, 0)
-		for k in 12:
-			var ang := (float(k + 1) / 2) * 0.45 * (1.0 if k % 2 == 0 else -1.0)
-			var back := (-d).rotated(Vector3.UP, ang)
-			var c := head + back * 2.4 + Vector3(0, 0.9, 0)
-			var q1 := PhysicsRayQueryParameters3D.create(head, c)
-			var q2 := PhysicsRayQueryParameters3D.create(c, mid + Vector3(0, 0.6, 0))
-			if space.intersect_ray(q1).is_empty() and space.intersect_ray(q2).is_empty():
-				pick = c
-				break
-		cam.global_position = pick
-		cam.look_at(mid + Vector3(0, 0.5, 0), Vector3.UP)
+		if heap_cam.is_finite():
+			cam.global_position = heap_cam
+		else:
+			cam.global_position = mid + (hero.global_position - mid).normalized() * 3.0 + Vector3(0, 1.6, 0)
+		cam.look_at(mid + Vector3(0, 0.2, 0), Vector3.UP)
+	hero.visible = false
+	print("scenes_lane: VAULT_FIGHT heap view at %s, %.1f m from the heap" % [str(heap_cam), heap_cam.distance_to(mid) if heap_cam.is_finite() else -1.0])
 	from_hero.call()
 	await _frames(12)
 	await _save("vault_fight_01_bones")
@@ -685,6 +727,7 @@ func _vault_fight_frames(w: Node) -> void:
 	await _save("vault_fight_02_stirring")
 	await _seconds(0.9)
 	await _save("vault_fight_03_rising")
+	hero.visible = true
 	await _seconds(1.6)
 	from_hero.call()
 	await _save("vault_fight_04_opening")
@@ -695,22 +738,88 @@ func _vault_fight_frames(w: Node) -> void:
 	var fight: DungeonFight = vf.get("fight")
 	var sl := int(w.get("local_slot"))
 	var shots := {}
+	# The lens on a blow: side-on to the line from the hero to the foe, 3.2 m off their middle, with room around
+	# it (no post or table between, the lens not against stone), so blade and skeleton both read.
+	# Props with no collider (braziers, stands) stand in the lens's way as the figures do.
+	# The vault's voxels themselves (timber posts and beams carry no collider): a line through any solid voxel is shut.
+	var vb: DungeonBuilder = w.get("builder")
+	var vcfg: DungeonSceneConfig = w.call("_ensure_scene_config")
+	var vox_hit := func(a: Vector3, b2: Vector3) -> bool:
+		if vb == null or vcfg == null:
+			return false
+		var va := a / vcfg.voxel_scale - vcfg.voxel_offset
+		var vbb := b2 / vcfg.voxel_scale - vcfg.voxel_offset
+		var n := int(ceil(va.distance_to(vbb) / 2.0))
+		for i in range(1, n):
+			var q := va.lerp(vbb, float(i) / float(n))
+			if vb.solid(floori(q.x), floori(q.y), floori(q.z)):
+				return true
+		return false
+	var props: Array = []
+	for f: Vector2 in vf.call(&"_fire_points", w.call("_ensure_scene_config")):
+		props.append(best.cell_to_world(Vector3(f.x, 0.0, f.y)))
 	var lens := func(foe_at: Vector3) -> void:
 		var d := foe_at - hero.global_position
 		d.y = 0.0
 		d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
-		var side := d.cross(Vector3.UP)
-		var head := hero.global_position + Vector3(0, 1.6, 0)
-		var pick := head - d * 2.2 + side * 1.0 + Vector3(0, 0.6, 0)
-		for k in 8:
-			var c := head + (-d).rotated(Vector3.UP, 0.35 * float(k + 1) * (1.0 if k % 2 == 0 else -1.0)) * 2.4 + Vector3(0, 0.7, 0)
-			if space.intersect_ray(PhysicsRayQueryParameters3D.create(head, c)).is_empty() \
-					and space.intersect_ray(PhysicsRayQueryParameters3D.create(c, foe_at + Vector3(0, 0.8, 0))).is_empty():
-				pick = c
+		var middle := foe_at.lerp(hero.global_position, 0.5) + Vector3(0, 1.0, 0)
+		var others: Array = props.duplicate()
+		for rec: Dictionary in best.occupants:
+			var o_at: Vector3 = rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3))
+			if bool(rec.alive) and o_at.distance_to(foe_at) > 0.5:
+				others.append(o_at)
+		var c: Vector3 = _clear_lens(space, middle, foe_at + Vector3(0, 0.9, 0), d.cross(Vector3.UP), 3.2, 0.7, hex, others, vox_hit)
+		if not c.is_finite():
+			c = _clear_lens(space, middle, foe_at + Vector3(0, 0.9, 0), -d.cross(Vector3.UP), 3.2, 0.7, hex, others, vox_hit)
+		if not c.is_finite():
+			c = _clear_lens(space, middle, foe_at + Vector3(0, 0.9, 0), -d, 2.6, 0.9, hex, others, vox_hit)
+		if not c.is_finite():
+			c = hero.global_position + Vector3(0, 2.4, 0) - d * 2.2
+		cam.global_position = c
+		cam.look_at(middle, Vector3.UP)
+	# The hero meets them on open floor: of the hall's standing cells near the heaps, the one with the most floor
+	# around it (the walkable cells reach furthest in all sixteen directions), off the pressure plates.
+	var reach: Dictionary = vf.get("_reach")
+	var plates: Array[Vector2] = vf.call(&"trap_points", w.call("_ensure_scene_config"))
+	var heap_cells: Array = summ.get("heaps", [])
+	var hc := Vector2.ZERO
+	for c_v: Variant in heap_cells:
+		hc += Vector2((c_v as Vector3i).x, (c_v as Vector3i).z)
+	hc /= maxf(1.0, float(heap_cells.size()))
+	var open_at := Vector3.INF
+	var best_open := -1
+	var best_cell := Vector3i.ZERO
+	for p_v: Variant in reach.keys():
+		var p: Vector3i = p_v
+		if p.x % 4 != 0 or p.z % 4 != 0 or Vector2(p.x, p.z).distance_to(hc) > 200.0:
+			continue
+		var by_plate := false
+		for t: Vector2 in plates:
+			by_plate = by_plate or Vector2(p.x, p.z).distance_to(t) < 32.0
+		if by_plate:
+			continue
+		var open := 0
+		for r in range(4, 72, 4):
+			var all_in := true
+			for k in 16:
+				var ang := TAU * float(k) / 16.0
+				if not reach.has(Vector3i(p.x + roundi(cos(ang) * r), p.y, p.z + roundi(sin(ang) * r))):
+					all_in = false
+					break
+			if not all_in:
 				break
-		cam.global_position = pick
-		cam.look_at(foe_at.lerp(hero.global_position, 0.4) + Vector3(0, 0.9, 0), Vector3.UP)
-	var t_end := Time.get_ticks_msec() + 70000
+			open = r
+		if open > best_open:
+			best_open = open
+			best_cell = p
+	if best_open > 0:
+		open_at = best.cell_to_world(Vector3(best_cell))
+	print("scenes_lane: VAULT_FIGHT open floor %s, %.1f m of floor all round" % [str(open_at), float(best_open) / 16.0])
+	if open_at.is_finite():
+		hero.global_position = open_at + Vector3(0, 0.05, 0)
+		w.call("notify_body_teleported", hero, hero.global_position)
+	var waited := 0.0
+	var t_end := Time.get_ticks_msec() + 95000
 	var fell_at: Dictionary = {}
 	while Time.get_ticks_msec() < t_end:
 		var row: Dictionary = {}
@@ -755,9 +864,14 @@ func _vault_fight_frames(w: Node) -> void:
 			continue
 		var feet: Vector3 = row.get("feet", row["point"])
 		var to := Vector3(feet.x - hero.global_position.x, 0.0, feet.z - hero.global_position.z)
+		if to.length() > 1.3 and waited < 5.0:
+			waited += 0.2                       # (they come to him: the hero holds the open floor)
+			await _seconds(0.2)
+			continue
 		if to.length() > 1.3:
 			hero.global_position = feet - to.normalized() * 1.1 + Vector3(0, 0.05, 0)
 			w.call("notify_body_teleported", hero, hero.global_position)
+		waited = 0.0
 		hero.face_yaw = atan2(to.x, to.z)
 		hero.rotation.y = hero.face_yaw
 		hpc.set("cam_yaw", hero.face_yaw + PI)
