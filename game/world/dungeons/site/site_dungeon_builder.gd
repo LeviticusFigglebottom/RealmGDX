@@ -178,6 +178,12 @@ class _B extends RefCounted:
 	func _palette() -> void:
 		pal = VoxelPalette.new(&"dungeon")
 		pal.apply_biome_tint(StringName(String(plan.get("biome", ""))))
+		# the rock and earth of the biome family the place was cut into (data/dungeons/site_tints.json; colours only)
+		var tints: Variant = SiteDungeonBuilder.data("dungeons/site_tints.json")
+		if tints is Dictionary:
+			var fam: Dictionary = ((tints as Dictionary).get("families", {}) as Dictionary).get(String(plan.get("family", "")), {})
+			for g: String in fam.keys():
+				pal._tint_group(StringName(g), fam[g])
 		# the dungeon kit holds 244 of the 255 ids: the site realizer's own stones reuse groups no dungeon level shows
 		_regroup(&"quilt", &"sashlar", ["#8a8276", "#7a7268", "#6a6258", "#948c7e"], 0.0, false, VoxelPalette.Surface.STONE)
 		_regroup(&"meat", &"sbrick", ["#6e3a26", "#5c3020", "#7c4430", "#4e2a1c"], 0.0, false, VoxelPalette.Surface.STONE)
