@@ -15,7 +15,7 @@ Order of proof: integ-fix, config, theme; then region, verify, packs.
 | c-integ-fix | `claude/cloud-c-integ-fix` | eba1fef7 | **READY** (merged `07954815`) | p6b 11/11, p4 10/10, ws7 57/57, captain 8/8, step0 509/509, m6_integrated 17996/0, Chronicle goldens 6/6 (Linux), data_tools 55/55, overhaul 0 | none |
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
 | c-config | `claude/cloud-c-config` | 2288e7da | **READY** (merged `c8ac3ee2`) | data_tools 57/57, overhaul 0, 9 config_live suites + validator pass, region_reach 38/38, m6_integrated, journey_continuity, flagon_door, pad_creator, creator_journey pass | as in its README |
-| c-theme | `claude/cloud-c-theme` | 554a5a03 | restarting: merge, re-baseline lint, audit the new planners | pending | tbd |
+| c-theme | `claude/cloud-c-theme` | 57294d53 | **READY** (merged `c8ac3ee2`) | theme lint 0 errors (gate 12,810), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 56/56, fantasy digest 4/4, quests digest unchanged; shipped cache STALE by keys only (rebake needed) | none |
 | c-region | `claude/cloud-c-region` | 019f0920 | restarting: merge, reconcile with D's and F's copies, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
 | c-verify | `claude/cloud-c-verify` | c304efff | restarting: baseline on `ef298243`, Linux shipped-cache bake, runner rule, tips, trial merge | pending | none |
 | c-packs | `claude/cloud-c-packs` | 4a4e8ea4 | restarting: merge, one cache key with shipped_cache.gd, gates never run on a current head | pending | none |
@@ -313,3 +313,28 @@ c-config lines (preload, `merge_combat` call) put back).
   `docs/slice/config/README.md`. Frames owed: as listed in that README.
 - **Decisions for you:** (1) turn the region on by default? Then the 19 region-live rules become `reach: live` with rows for every
   journey. (2) the `history.epoch_years` default (still under Decisions in the README).
+
+### 2026-12-18 13:05 UTC: READY c-theme
+**Branch `claude/cloud-c-theme`, commit `57294d53` (code head `5d669407`; the last commit is README only), merged integration
+`c8ac3ee2`** (also abe8c832, 07954815, 502242af, 28a14763; each conflicted only in `docs/FORK_DRIFT.md`, regenerated).
+- Lint re-baselined after each merge, every new finding listed with file:line and source lane in `tools/theme_lint/baseline.json`
+  "raised": abe8c832 +2 (combat-feel light colours, `barrow_halls.gd`), 502242af +3 (combat-feel round eight), 28a14763 +28 (cloud
+  F's settlement dress and inn variants), c8ac3ee2 +6 (first-look dawn/dusk colours, `atmosphere_rig.gd`). None from this lane.
+  Fixes took it from 12,792 to 12,773; the gate now stands at 12,810.
+- Moved verbatim to `data/themes/fantasy/` (fantasy output byte-identical): settlement rule types (finding 50), unworded chronicle
+  event kinds (49), settlement stall and bed card words, currency and card material (`settlements/services.json`), chronicle
+  month names (`chronicle/calendar.json`; the compiled chronicle writes months as numbers), threat-quest site names in both quest
+  engines. Two compiled-token lines in game/core marked as lint exceptions. AUDIT.md: new ranked findings 49 to 56.
+- Gates on `5d669407`: theme lint 0 errors, lint tests 21/21, data_tools 57/57, overhaul_checks OK, test_theme_data 56/56,
+  test_theme_fantasy_digest 4/4 identical, test_settlement_planner and test_settlement_services pass, test_quests_integrated pass
+  (digest unchanged); test_settlement_reasons 53/53 and test_settlement_start pass on `0dab96a7`.
+- **shipped_cache_check.sh: STALE, keys only.** The cache keys hash `data/themes/`, which this lane's new files change. A scratch
+  bake gives the same 14 files byte for byte (30,772,094 bytes); CONTENT_VERSION stays 1. **A `--write` rebake is needed after
+  the merge** (as for the perf lane's merge).
+- For information: on `07954815` itself `test_settlement_reasons` logged 152 script errors (same on a clean checkout); gone from
+  `502242af` on.
+- Shared files edited (function-scoped, none PC-owned): `chronicle_format.gd`, `rng.gd`, `quest_director.gd`, `m5_beat_engine.gd`,
+  cloud F's `settlement_planner.gd` and `settlement_services.gd`. Frames owed: none.
+- For the PC lead after Phase A: the month-name copies in `calendar_hud.gd` and `menu_format.gd` should call
+  `ChronicleFormat.month_names()` (finding 54); first-look's codex words and hero plates belong in theme data (52); cloud F's dress
+  code reads the `iron` material directly (56), which waits on the material-by-role fix (9).
