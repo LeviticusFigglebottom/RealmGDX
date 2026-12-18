@@ -24,7 +24,8 @@ for r, k in enumerate(kits):
         if not sel:
             continue
         f = sel[-1] if at == 'last' else sel[int(len(sel) * at)]
-        x0, y0, w, h = crop['back']
+        # The held draw is filmed through the aim camera, which stands over his right shoulder: he is at the left of the frame.
+        x0, y0, w, h = (240, 380, 600, 700) if 'bowdraw' in f else crop['back']
         im = Image.open(os.path.join(d, f)).crop((x0, y0, x0 + w, y0 + h)).resize((cell, ch), Image.LANCZOS)
         sheet.paste(im, (c * cell, r * ch))
         dr.text((c * cell + 3, r * ch + 2), '%s %s' % (k, f[:-4]), fill=(255, 255, 0))

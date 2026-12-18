@@ -11,7 +11,7 @@ for a in sys.argv[4:]:
         parts = a[6:].split(',')
     elif a.startswith('cell='):
         cell = int(a[5:])
-box = (720, 300, 480, 560)          # x, y, w, h of 1920x1080: the hero at the front shots
+box = (680, 380, 560, 680)          # x, y, w, h of 1920x1080: the hero at the front shots
 ch = cell * box[3] // box[2]
 sheet = Image.new('RGB', (cell * len(kits), ch * len(parts)))
 dr = ImageDraw.Draw(sheet)
