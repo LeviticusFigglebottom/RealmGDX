@@ -57,18 +57,49 @@ synchronously in `record`). The famine flag, the next price step and the quest b
 the next midnight: 0-30 real minutes later, ~15 on average; the probe's journey crossed its first midnight 6 game
 hours after an 18:00 arrival (≈ 7.5 real minutes).
 
-## 2. What this lane closes (highest impact first)
+## 2. What this lane changed (commit `e94329e0` and after)
 
-1. Live deeds refresh the HUD: `deed_done` → the valley's orchestrator context (atlas sites), notice poll, the
-   arson's fire sound and a major-deed autosave, as the dev path does (presenter only).
-2. Every deed gets a **consequence record** read from the Chronicle a minute after it is applied: price before/after
-   (index and cp), shortage opened/closed with stock and need, food security, worldline count, map badges; stored on
-   `ValleySession.deed_history` (saved with it).
-3. Worldline (F8): each deed lists its consequences with the numbers, by surface (prices, talk, map, granary).
-4. Dialogue: a resident opening a conversation cites the deed's consequence with today's Chronicle price.
-5. Map: the atlas sites carry ValleyMap's badges as the site status; the captain's death pushes a `SiteCleared`
-   marker.
-6. Deliver grain: the granary card shows the open shortage and how many measures would lift it.
+1. **Consequence record.** `ValleyDeedConsequences` (`game/scenes/valley/valley_deed_consequences.gd`, new): a
+   minute after the Chronicle applies a live deed, `ValleyDeeds.record` stores on the slot's `deed_history` entry
+   the grain price before/after (cp and index), the shortage (open/closed, days of grain, the 8 days that lift it),
+   food security, the worldline count (no longer 0) and ValleyMap's badges. Read-only; no RNG; saved with the
+   journey.
+2. **Worldline (F8, release).** Each deed now lists what it did with the numbers, deed-time and today:
+   "Grain on Belorgard's board went from 3 coppers to 48 coppers a measure (scarce); today it is 19 coppers", "A
+   shortage opened … grain for 2.0 days left in store, food 5%", "The shortage … is lifted: grain for 15 days (it
+   was 3.5)", "The watch counts the crag road clear", "12 people in Belorgard have heard of it", "On the map,
+   Belorgard: granary burnt, grain relief, raiders cleared" (`worldline_ledger.gd`, three small additions).
+3. **Dialogue.** On opening a conversation a valley resident says one line on the player's newest deed here with
+   today's price / days of bread / how many heard ("Since you put the torch to the granary, a measure of grain is
+   48 coppers. It was 3 before."); "you" only if the speaker holds a memory of the deed (`valley_talk.gd`
+   `_consequence_line`).
+4. **Map.** The atlas sites carry ValleyMap's badges as their status ("Famine, Granary Burnt, Grain Relief, Raiders
+   Cleared"), so the captain's death and the relief reach the atlas (`living_valley.gd` `_build_orchestrator_sites`,
+   two keys). The atlas is rebuilt after each live deed and on each new day.
+5. **Live HUD after a deed.** `ValleyDeedsPresenter._after_chronicle_deed`: the atlas/hub context, the notice bar
+   poll, the arson's fire sound and the major-deed autosave, as the dev keys did (`deed_done` had no listener).
+6. **Deliver grain into the famine.** The granary card shows the open shortage ("grain for 2.0 days, 8 days lift
+   it", the market price) and the hint says how many measures lift it.
 
-Not closable here (need C++ or other lanes): a granary rebuild arc (Chronicle rebuilds no standalone barn), price
-effect of the captain's death within a session (safety feeds caravans only), the Market page snapshot (economy lane).
+## 3. The matrix after (`test_m_deeds_live` 28/28, seed 42, living clock across two midnights)
+
+| Surface | Burn the granary | Deliver grain | Kill the bandit captain |
+|---|---|---|---|
+| Prices | LIVE now (3 → 48 cp) | LIVE: shortage lifted; 48 → 24 cp on delivery, 22 next day | NO (no sim effect within a session) |
+| Dialogue | LIVE now, with both prices | LIVE, today's price and days of bread | LIVE, the watch captain at once; town after the nightly mingling (12 heard) |
+| Map (atlas) | LIVE now (status + famine at midnight) | LIVE now (grain relief) | LIVE now (raiders cleared) |
+| Book (F11) | LIVE now | LIVE now | LIVE now |
+| Voxels | LIVE now (burnt) | LIVE now (scorched); no later rebuild | NO |
+| Worldline (F8) | LIVE, with numbers | LIVE, with numbers | LIVE, with numbers |
+
+Not done (and why):
+- **Granary rebuild arc**: the Chronicle never rebuilds a ruined standalone barn (`sites.cpp:523-555` rebuilds
+  dwellings and their barns only); a GDScript arc would contradict the Chronicle's building. C++ change needed:
+  a monthly "rebuild ruined storehouse when prosperity and food allow" step in `sys_settlement` emitting
+  `EK_REBUILT` (new draws: goldens change; not done here).
+- **Captain's death on prices/voxels**: safety and danger feed caravans and raids over weeks; nothing at the crag
+  camp is drawn as a camp state, and road traffic reads `bandits_cleared` only at scene setup (`road_traffic.gd:235`).
+- **Market page** snapshot after midnight: economy lane. **Dev keys F2-F4** still jump 3 days (`living_valley.gd`
+  `action_perform_deed`); recommended `advance_days = 0`.
+- Shortage relief needs about as many measures as the card says (seed 1: 3, seed 42: 2); a new purse (120 cp)
+  buys 2 at the post-arson price. The test credits coin for the purchase.
