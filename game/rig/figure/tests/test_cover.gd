@@ -13,6 +13,7 @@ extends SceneTree
 
 const S := 1.0 / 16.0
 const SKIN := VoxelPalette.Surface.SKIN + 1
+const HAIR := VoxelPalette.Surface.MATTE + 1          # hair and beard (FigureHead)
 ## Bones with skin on them -> the bones whose cloth it could come through. An upper arm is not held against the trunk: it
 ## has skin only on somebody with bare arms, and a bare arm hangs beside whatever the trunk wears (a chest band, a jerkin
 ## without sleeves), which ends under it at the armhole. Skin on a sleeved arm is the `bare` rule's.
@@ -62,6 +63,8 @@ const DAILY := ["talk", "look", "walk", "back", "sneak", "sit", "ride", "work", 
 var slight := 0.0                    # metres: the most that was let pass
 var _now := &""
 var neck_measured := 0               # places round the neck where the last _rims held skin against cloth
+var covered_necks := 0               # people whose neck is wholly under a covering on the head's own bone
+var neck_skin := 0                   # places round the neck (behind and beside, above the joint) with any skin on the head's bone
 var _ends := {}                      # upper limb -> how far from its joint the lower one is still in the opening (this figure)
 var tell := false                    # `why`: every point found, where it is and what lies under it
 var unseen := {}                     # why something was not measured -> [how many people, one of them]
@@ -70,7 +73,8 @@ var where := Vector3.ZERO            # the last skin point found outside, from t
 
 
 func _tally(why: String, who: String) -> void:
-	unseen[why] = [int(unseen.get(why, [0, ""])[0]) + 1, who]
+	var was: Array = unseen.get(why, [0, ""])
+	unseen[why] = [int(was[0]) + 1, who if was[1] == "" else (String(was[1]) + ("; " + who if String(was[1]).count(";") < 9 else ""))]
 
 
 func check(ok: bool, what: String) -> void:
@@ -140,6 +144,7 @@ func _run() -> void:
 		print("worst collar gap %.1f mm, worst skin over a rim %.1f mm (%s)" % [worst_collar * 1000.0, worst_rim * 1000.0, worst_rim_at])
 		print("most skin outside cloth that was let pass in a pose: %.1f mm (allowed: %.1f)" % [slight * 1000.0, SLIGHT * S * 1000.0])
 		print("of the failed, with skin through cloth in a blow, a fall or a death: %d people" % listed)
+		print("necks wholly under a covering of their own (no skin there to stand out): %d people" % covered_necks)
 		for k: String in unseen:
 			print("%s: %d people (%s)" % [k, unseen[k][0], unseen[k][1]])
 		if not args.has("all"):
@@ -149,6 +154,7 @@ func _run() -> void:
 			print("feet in boots: %d people" % booted)
 	if not args.has("all"):
 		_planted(poses, all)
+		_planted_covered(all)
 	print("COVER: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -279,20 +285,17 @@ func _person(who: String, d: Dictionary, poses: Dictionary, posed: bool) -> void
 		for k: StringName in f.ops.mats:
 			if int(f.ops._surfaces[f.ops.mats[k]]) % 256 == VoxelPalette.Surface.SKIN:
 				as_skin.append(k)
-		print("%s: garb %s, over %s, rolled %s, materials with the skin's surface: %s; all: %s; pieces %s; bare here: %s" % [who, f.spec.garb, f.spec.over, f.spec.rolled, as_skin, f.spec.mats, f.spec.pieces, _bare(f)])
+		print("%s: hat %s, back %s, garb %s, over %s, rolled %s, materials with the skin's surface: %s; all: %s; pieces %s; bare here: %s" % [who, f.spec.get("hat", ""), f.spec.get("back", ""), f.spec.garb, f.spec.over, f.spec.rolled, as_skin, f.spec.mats, f.spec.pieces, _bare(f)])
 	if tell:
 		var lk: NpcLook = d.get("look")
 		var first := 0
 		for i in int(f.ops.mats[&"skin"]):
 			first += int(f.ops._counts[i])
 		print("  seed %d of %d people; slots %s; the body's skin is %s, material 0 is %s" % [lk.seed, 0, lk.slots, (f.ops._colors[first] as Color).linear_to_srgb().to_html(false), (f.ops._colors[0] as Color).linear_to_srgb().to_html(false)])
-	var why := _no_collar(f)
-	if why == "" and String(f.spec.get("back", "")) != "":
-		_tally("collar behind the neck NOT MEASURED: a %s is carried there" % f.spec.back, who)
-	var c := _collar(f)
-	if why != "":
-		_tally("collar NOT MEASURED: made to stand off or covered by a " + why, who)
-	elif c[0] < 0.0:
+	# What is carried on the back (a quiver, a pick, a lute) stands off the nape by right: the collar is measured on the
+	# same person with nothing on the back.
+	var c := _collar(_unburdened(d) if String(f.spec.get("back", "")) != "" else f)
+	if c[0] < 0.0:
 		_tally("collar " + String(c[1]), who)
 		check(not String(c[1]).contains("no neck") or _bare_neck(f) == 0, "%s: collar %s, and %d places of the neck are bare (%s, %s)" % [who, c[1], _bare_neck(f), f.spec.over, f.spec.collar])
 	worst_collar = maxf(worst_collar, c[0])
@@ -304,10 +307,13 @@ func _person(who: String, d: Dictionary, poses: Dictionary, posed: bool) -> void
 	var bare_neck := _bare_neck(f)
 	if String(r[1]).begins_with("NOT"):
 		_tally("rim " + String(r[1]), who)
-	if neck_measured == 0:
-		_tally("rim of the neck NOT MEASURED, %s" % ("though some of the neck is bare" if bare_neck > 0 else "the neck is covered on the head's own bone"), who)
-		# a neck that is covered has nothing to show; one that is bare, in a tunic, must have been measured
-		check(bare_neck == 0 or not f.spec.mats.has(&"tunic"), "%s: rim of the neck NOT MEASURED, and %d places of it are bare (%s, %s)" % [who, bare_neck, f.spec.over, f.spec.collar])
+	if neck_measured == 0 and neck_skin > 0:
+		_tally("rim of the neck NOT MEASURED, %s" % ("though some of the neck is bare" if bare_neck > 0 else "skin under a covering no cloth meets"), who)
+		check(false, "%s: rim of the neck NOT MEASURED: %d places of skin round it, none beside cloth (%s, %s)" % [who, neck_skin, f.spec.over, f.spec.collar])
+	elif neck_measured == 0:
+		covered_necks += 1                  # measured: no skin round the neck at all, it is the covering's (coif, hood)
+	if String(r[1]).begins_with("skin and cloth never meet"):
+		check(c[0] >= 0.0, "%s: skin and cloth never meet at the neck, and the collar was not measured either" % who)
 	check(r[0] <= RIM, "%s: skin stands %.1f mm over its rim (%s, %s; %s)" % [who, r[0] * 1000.0, f.spec.over, f.spec.collar, r[1]])
 	var b := _bare(f)
 	check(b.is_empty(), "%s: skin where cloth is worn: %s" % [who, b])
@@ -427,6 +433,7 @@ func _rims(f: FigureSculpt) -> Array:
 	var skin_seen := false
 	var cloth_seen := false
 	neck_measured = 0
+	neck_skin = 0
 	var jobs := [["neck", [&"head"], [&"torso"], &"head", NECK_Y0, ROW, Vector3(0, 0, -0.15)]]
 	if not _open_sleeve(f):
 		for b: String in ["_r", "_l"]:
@@ -460,6 +467,8 @@ func _rims(f: FigureSculpt) -> Array:
 					hold = maxf(rim, band)
 				skin_seen = skin_seen or sk[c] >= 0.0
 				cloth_seen = cloth_seen or hold >= 0.0
+				if neck and sk[c] >= 0.0 and float(j[4]) + float(j[5]) * row > -0.2 and cos(TAU * k / AZ) < 0.45:
+					neck_skin += 1
 				if hold < 0.0 or sk[c] < 0.0:
 					continue
 				var y: float = j[4] + j[5] * row
@@ -474,7 +483,15 @@ func _rims(f: FigureSculpt) -> Array:
 					most = off
 					at = "%s, %d deg, %.1f from the joint, %s" % [j[0], int(360.0 * k / AZ), y, "past the rim, with one cell allowed" if past else "beside the cloth"]
 	if most == -INF:
-		return [-1.0, "NOT MEASURED: " + ("no bare skin in the neck or cuffs" if not skin_seen else ("no cloth round the neck or cuffs" if not cloth_seen else "skin and cloth never met"))]
+		# Nothing of the skin lies beside cloth. With no skin in the opening at all (a coif, a mail hood, gloves over the
+		# cuffs: the covering is the head's or the hand's own) there is none to stand out: that is measured, 0, and a lump
+		# of skin planted through such a covering is caught here (_planted). Skin beside an opening that no cloth meets is
+		# the collar's open air, which _collar measures.
+		if not skin_seen:
+			return [0.0, "no skin in the neck or the cuffs: all of it under its covering"]
+		if cloth_seen:
+			return [0.0, "skin and cloth never meet: the opening is the collar's, measured there"]
+		return [-1.0, "NOT MEASURED: no cloth round the neck or cuffs"]
 	return [most, at]
 
 
@@ -544,7 +561,33 @@ func _planted(poses: Dictionary, all: Array) -> void:
 			flat = e
 			break
 	check(not flat.is_empty(), "nobody with a flat collar was found to plant a standing one on")
-	for who: Array in ([necked, flat] if not flat.is_empty() else [necked]):
+	# and on the first person of every kind whose collar is measured from the inside (under a mantle, a hood, a cloak, a
+	# plaid, a fur, plate), or on the twin with nothing on the back (carried gear)
+	var kinds := {}
+	for short_hair: bool in [true, false]:          # long hair over the collar hides a planted one: short hair first
+		for e: Array in all:
+			var f := FigureSculpt.new()
+			if not f.plan(e[1]):
+				continue
+			if short_hair and String(f.spec.face.get("hair_style", "")) in ["long", "wild", "braids", "curls"]:
+				continue
+			var kind := _no_collar(f)
+			if kind == "" and String(f.spec.get("back", "")) != "":
+				kind = "carried"
+			if kind != "" and not kinds.has(kind):
+				# a fault planted under a mail coif or a helm's aventail is under metal all round: nobody can see it, and
+				# no rule should call it. Plant on somebody whose sound neck the rule does measure.
+				f.sculpt()
+				if short_hair and float(_collar(_unburdened(e[1]) if kind == "carried" else f)[0]) < 0.0:
+					continue
+				kinds[kind] = e
+	for kind: String in ["mantle", "hood", "cloak", "plaid", "fur_cloak", "plate", "carried"]:
+		check(kinds.has(kind), "nobody wears a %s to plant a standing collar under" % kind)
+	var planted: Array = [necked, flat] if not flat.is_empty() else [necked]
+	for kind: String in kinds:
+		var e: Array = kinds[kind]
+		planted.append([e[0] + " (" + kind + ")", _unburdened_desc(e[1]) if kind == "carried" else e[1]])
+	for who: Array in planted:
 		for cm: float in [0.5, 1.0]:
 			var f := FigureSculpt.new()
 			f.plan(who[1])
@@ -553,6 +596,16 @@ func _planted(poses: Dictionary, all: Array) -> void:
 			var k := f.scales[t] if f.scales.size() > t else 1.0
 			f.sculpt()
 			var before := _collar(f)
+			if float(before[0]) < 0.0 and String(f.spec.hat) != "":
+				# Every wearer of this kind has the neck under a coif or a helm's mail (fjordfolk in fur cloaks): a fault
+				# under metal all round is unseen and rightly uncalled. Planted with the headgear off, the cloak's own
+				# collar must still be measured, and the fault caught.
+				f = FigureSculpt.new()
+				f.plan(who[1])
+				print("(%s: planted with the %s off, the neck under it unmeasurable)" % [who[0], f.spec.hat])
+				f.spec.hat = ""
+				f.sculpt()
+				before = _collar(f)
 			var neck := 0.0
 			# the neck's own width just under its joint: skin, or the band that turns with the head
 			for v: float in _reach(f, [&"head"], &"head", -0.2, 0.0, Vector3(0, 0, -0.15), -2):
@@ -560,12 +613,35 @@ func _planted(poses: Dictionary, all: Array) -> void:
 			f.ops.physique = {}
 			var r := (neck + (2.0 + cm) * 0.16 + 0.1) / k
 			var y := f.joints[t].y + (c.y - f.joints[t].y) / k
+			var cloth := int(f.spec.mats.get(&"tunic", f.spec.mats.get(&"over", f.spec.mats.get(&"iron", 0))))
 			for part: Array in [[r + 0.3, FigureOps.ADD, -0.5, 0.45], [r, FigureOps.CUT, -0.45, 1.2]]:
-				f.ops.loft(&"torso", int(f.spec.mats[&"tunic"]), 0, 2, [[y + float(part[2]), 0, -0.15, part[0], part[0]], [y + float(part[3]), 0, -0.15, part[0], part[0]]], {mode = part[1]})
+				f.ops.loft(&"torso", cloth, 0, 2, [[y + float(part[2]), 0, -0.15, part[0], part[0]], [y + float(part[3]), 0, -0.15, part[0], part[0]]], {mode = part[1]})
 			f.sculpt()
-			var gap: float = _collar(f)[0]
-			print("planted a collar %.1f cm too wide on %s (sound: %s): %.1f mm, caught by: %s" % [cm, who[0], ("%.1f mm" % (float(before[0]) * 1000.0)) if float(before[0]) >= 0.0 else String(before[1]), gap * 1000.0, "collar" if gap > COLLAR else ""])
+			var after := _collar(f)
+			var gap: float = after[0]
+			print("planted a collar %.1f cm too wide on %s (sound: %s): %.1f mm (%s), caught by: %s" % [cm, who[0], ("%.1f mm" % (float(before[0]) * 1000.0)) if float(before[0]) >= 0.0 else String(before[1]), gap * 1000.0, after[1], "collar" if gap > COLLAR else ""])
 			check(gap > COLLAR, "a collar %.1f cm too wide on %s is not noticed" % [cm, who[0]])
+
+
+## A neck wholly under its own covering (a coif, a mail hood) has no skin there to measure: a lump of skin planted through
+## that covering at the nape must be caught all the same.
+func _planted_covered(all: Array) -> void:
+	var some := {&"stand": {}}
+	for e: Array in all:
+		var f := FigureSculpt.new()
+		if not f.plan(e[1]):
+			continue
+		f.sculpt()
+		_rims(f)
+		if neck_measured > 0 or neck_skin > 0:
+			continue
+		var sound := String(_verdict(e[1], some, "", 0.0)[1])
+		for cm: float in [0.5, 1.0]:
+			var v := _verdict(e[1], some, "nape", cm)
+			print("planted %.1f cm of skin through the covered neck of %s: stands %.1f mm out, caught by: %s (sound: %s)" % [cm, e[0], v[0], v[1], sound])
+			check(v[0] <= 0.0 or (String(v[1]) != "" and String(v[1]) != sound), "%s: skin %.1f cm through the covering of the neck is not noticed" % [e[0], cm])
+		return
+	check(false, "nobody with a neck wholly under its covering was found")
 
 
 ## [how far the planted skin really stands outside the cloth (mm), which rules notice]
@@ -868,7 +944,29 @@ func _bare_neck(f: FigureSculpt) -> int:
 	return n
 
 
-## Why there is no collar to measure on this person, or "".
+## The same person with nothing carried on the back, sculpted; the person itself when that cannot be made.
+static func _unburdened(d: Dictionary) -> FigureSculpt:
+	var g := FigureSculpt.new()
+	g.plan(_unburdened_desc(d))
+	g.sculpt()
+	return g
+
+
+static func _unburdened_desc(d: Dictionary) -> Dictionary:
+	var lk: NpcLook = d.get("look")
+	if lk == null:
+		return d
+	var bare := NpcLook.new()
+	for k: String in ["archetype", "seed", "kit", "body", "slots", "accessories", "face", "recipe"]:
+		bare.set(k, lk.get(k).duplicate(true) if lk.get(k) is Dictionary else lk.get(k))
+	bare.accessories.erase(&"back")
+	bare.accessories.erase("back")
+	var d2 := d.duplicate()
+	d2["look"] = bare
+	return d2
+
+
+## Why the collar on this person is measured from the inside only (something made to stand off lies over it), or "".
 static func _no_collar(f: FigureSculpt) -> String:
 	if String(f.spec.over) in PROUD:
 		return String(f.spec.over)
@@ -880,18 +978,25 @@ static func _no_collar(f: FigureSculpt) -> String:
 
 
 ## [metres, where], or [-1, "not measured"]. How far the cloth stands off the neck, measured level all round, from just above the neck joint up to the jaw.
+##
+## What is made to stand off (a mantle, a hood, a cloak, a plaid, plate) and what is carried on the back is measured
+## from the inside: the open air between the neck and the first thing round it, the collar under the mantle or the
+## cloak's own edge; only how far out the outer thing stands is not held to the rule. A collar that lies low (flat
+## under the neck's joint) is found by the rows below the joint.
 func _collar(f: FigureSculpt) -> Array:
-	if _no_collar(f) != "":
-		return [-1.0, "not measured"]
+	var inner_only := _no_collar(f) != ""
+	# a hood's neck lies on the head's bone; anything else there past open air is hair or beard, not a collar
+	var hooded: bool = String(f.spec.get("hat", "")) in ["hood", "cowl"]
+	# a leather tunic's own collar is leather all round the neck
+	var leather: bool = f.spec.mats.has(&"tunic") and int(f.ops._surfaces[int(f.spec.mats[&"tunic"])]) % 256 == VoxelPalette.Surface.WOOD
 	var head := FigureOps.bone_index(&"head")
 	var torso := FigureOps.bone_index(&"torso")
 	var up: Vector3 = f.joints[head] - f.joints[torso]
 	var most := -1.0
 	var necks := 0
 	var at := ""
-	var carried := String(f.spec.get("back", "")) != ""
-	for row in 6:
-		var y := 0.15 * row
+	for row in 10:
+		var y := -0.6 + 0.15 * row
 		var above := y > 0.29              # below this the shoulder itself rises to the neck: there only open air counts
 		for k in 24:
 			var a := TAU * k / 24.0
@@ -906,30 +1011,45 @@ func _collar(f: FigureSculpt) -> Array:
 			var tr: PackedInt32Array = f.sculptor.call(&"surface_at", torso, t)
 			# the neck is what turns with the head, skin or a band round it (a neckcloth, a closed collar's own band), and the
 			# trunk's skin where the throat lies open
+			# trunk's skin where the throat lies open. Hair (MATTE) is not the neck: it lies over it, and over a collar too.
 			var neck := 0.0
-			while int(neck) < 60 and (hd[int(neck)] != 0 or tr[int(neck)] == SKIN):
+			while int(neck) < 60 and ((hd[int(neck)] != 0 and hd[int(neck)] != HAIR) or tr[int(neck)] == SKIN):
 				neck += 1
 			necks += 1 if neck > 0 else 0
+			var outer := int(neck)              # past the hair that lies on the neck
+			while outer < 60 and hd[outer] == HAIR and tr[outer] == 0:
+				outer += 1
 			# what hangs on the back is further off than a collar can be
 			var cloth := 0
 			for i in range(int(neck), mini(int(neck) + 32, 60)):
-				if tr[i] != 0 and tr[i] != SKIN and tr[i] != VoxelPalette.Surface.WOOD + 1:
+				# leather (an apron's strap, a baldric) lies over the shoulder beside the neck without being a collar; above
+				# the joint, where nothing but a collar stands, it counts like any cloth (a jerkin's collar)
+				if tr[i] != 0 and tr[i] != SKIN and (above or leather or tr[i] != VoxelPalette.Surface.WOOD + 1):
 					cloth = i + 1
 			var gap := 0
-			if carried and cos(a) < 0.0:
-				continue                           # what is carried on the back (a quiver, a shield, a pick) stands off the nape by right
+			# under a mantle, a hood or a cloak only the open air next to the neck is held to the rule
+			var inner := inner_only
+			if inner and neck > 0 and int(neck) < 60 and tr[int(neck)] == 0:
+				var first := int(neck)
+				while first < 60 and tr[first] == 0 and (not hooded or hd[first] == 0):
+					first += 1
+				if first < mini(int(neck) + 32, 60):
+					cloth = maxi(cloth, first + 1)
 			if neck > 0 and cloth > int(neck):
 				rims += 1
 				most = maxf(most, 0.0)
-				while tr[int(neck) + gap] == 0:
+				# open air only: hair in the way fills it
+				while int(neck) + gap < 59 and tr[int(neck) + gap] == 0 and hd[int(neck) + gap] == 0:
 					gap += 1
 				if gap * 0.05 * S > most:
 					most = gap * 0.05 * S
 					at = "open air, height %.2f, %d deg" % [y, int(rad_to_deg(a))]
-			if above and neck > 0 and cloth > int(neck):
-				if (cloth - neck) * 0.05 * S > most:
-					most = (cloth - neck) * 0.05 * S
+			if above and not inner and neck > 0 and cloth > int(neck):
+				if (cloth - outer) * 0.05 * S > most:
+					most = (cloth - outer) * 0.05 * S
 					at = "height %.2f, %d deg, surface %d" % [y, int(rad_to_deg(a)), tr[cloth - 1] - 1]
 	if most < 0.0:
+		if necks > 0 and not f.spec.mats.has(&"tunic") and String(f.spec.over) == "" and inner_only == false:
+			return [0.0, "nothing is worn round the neck (bare to the waist): no collar to stand off"]
 		return [-1.0, "NOT MEASURED: " + ("no neck found" if necks == 0 else "no cloth stands beside the neck above its joint")]
 	return [most, at]

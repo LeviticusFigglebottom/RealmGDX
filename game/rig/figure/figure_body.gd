@@ -472,7 +472,8 @@ func _cloak() -> void:
 	var low := maxf(knee - 1.6, 2.0)
 	var w := half - 0.9
 	var op := {pat = FigureOps.PLEATS, pf = 13.0, ps = 0.35, pd = 0.2}
-	o.loft(TORSO, g, 0, 3, [[low, 0, -1.9, w + 0.75, 2.5], [ty, 0, -1.5, w + 0.35, 2.45], [tt - 3.0, 0, -0.75, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.35, 2.3, 1.95]], op)
+	# drawn in round the neck at the top, as a cloak is gathered there: no hand's breadth of air between it and the neck
+	o.loft(TORSO, g, 0, 3, [[low, 0, -1.9, w + 0.75, 2.5], [ty, 0, -1.5, w + 0.35, 2.45], [tt - 3.0, 0, -0.75, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
 	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.8, w + 0.3, 2.05], [ty, 0, -1.4, w - 0.1, 2.0], [tt - 3.0, 0, -0.7, w - 0.25, 1.9], [tt - 1.0, 0, -0.3, w - 0.6, 1.7]], {mode = FigureOps.CUT, shade = 1.5})
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
@@ -511,9 +512,9 @@ func _overs() -> void:
 		"coat", "wrap_coat":
 			_coat(g, s.over == "wrap_coat")
 		"cloak", "fur_cloak":
-			o.loft(TORSO, g, 0, 3, [[tt - 1.7, 0, -0.1, half - 0.55, 2.7], [tt - 0.4, 0, -0.2, 3.4, 2.3], [tt + 0.5, 0, -0.3, 2.0, 1.85]], {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
+			o.loft(TORSO, g, 0, 3, [[tt - 1.7, 0, -0.1, half - 0.55, 2.7], [tt - 0.4, 0, -0.2, 3.4, 2.3], [tt + 0.5, 0, -0.22, neck() + 0.4, neck() + 0.36]], {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
 			if s.over == "fur_cloak":
-				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.35, 2.15, 2.0]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
+				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
 				o.ell(TORSO, -1, Vector3(0, tt + 0.1, 1.9), Vector3(1.0, 1.3, 1.3), {mode = FigureOps.CUT})
 			_stud(m(&"metal"), -1.5, tt - 1.5, 0.5, 0.5)
 		"mantle":
@@ -528,6 +529,8 @@ func _overs() -> void:
 			tabard(g, m(&"trim") if has(&"trim") else m(&"metal"))
 		"plaid":
 			band(g, 1.35, 1, 0.36, {pat = FigureOps.PLAID, pf = 0.62, ps = 0.2, mat2 = m(&"trim") if has(&"trim") else -1})
+			# over the shoulder it lies on the shoulder, not up beside the neck: what rose there stood a hand off it
+			o.box(TORSO, g, Vector3(0, tt + 2.85, 0), Vector3(12, 3.0, 12), 0.0, {mode = FigureOps.CUT, only = g})
 			_stud(m(&"metal"), 2.5, tt - 2.0, 0.5, 0.5)
 		"collar":
 			o.loft(TORSO, m(&"linen"), 0, 3, [[tt - 1.45, 0, 0.0, half - 1.0, 2.85], [tt - 0.6, 0, -0.15, 3.0, 2.1], [tt + 0.05, 0, -0.2, neck() + 0.28, neck() + 0.26]], {shade = -0.1})
@@ -640,10 +643,12 @@ func _armour() -> void:
 					_stud(m(&"metal"), side * 1.375, tt - 2.6 - i * 1.2, 0.125, 0.125)
 	var mantle: int = piece("mantle", -1)
 	if mantle >= 0:
-		o.loft(TORSO, mantle, 0, 3, [[tt - 2.3, 0, -0.15, half - 0.8, 2.75], [tt - 1.0, 0, -0.2, half - 1.4, 2.45], [tt + 0.35, 0, -0.3, 2.1, 1.85]], {mode = FigureOps.SHELL, thick = 0.4, pat = FigureOps.PLEATS, pf = 11.0, ps = 0.25, pd = 0.08})
+		o.loft(TORSO, mantle, 0, 3, [[tt - 2.3, 0, -0.15, half - 0.8, 2.75], [tt - 1.0, 0, -0.2, half - 1.4, 2.45], [tt + 0.35, 0, -0.25, neck() + 0.5, neck() + 0.45]], {mode = FigureOps.SHELL, thick = 0.4, pat = FigureOps.PLEATS, pf = 11.0, ps = 0.25, pd = 0.08})
 		o.ell(TORSO, -1, Vector3(0, tt + 0.1, 2.2), Vector3(0.8, 1.2, 1.2), {mode = FigureOps.CUT})
 		if piece("hood_roll", false):
-			o.tube(TORSO, mantle, [[-2.2, tt + 0.1, 0.2, 0.55], [-1.6, tt + 0.2, -1.9, 0.75], [0, tt - 0.1, -2.6, 0.95], [1.6, tt + 0.2, -1.9, 0.75], [2.2, tt + 0.1, 0.2, 0.55]], {shade = 0.1})
+			# the hood rolled down lies against the nape, not a hand behind it
+			var nb := -0.25 - neck()
+			o.tube(TORSO, mantle, [[-2.0, tt + 0.1, 0.2, 0.55], [-1.5, tt + 0.2, nb - 0.35, 0.72], [0, tt - 0.1, nb - 0.85, 0.92], [1.5, tt + 0.2, nb - 0.35, 0.72], [2.0, tt + 0.1, 0.2, 0.55]], {shade = 0.1})
 			o.ell(TORSO, mantle, Vector3(0, tt - 1.5, -2.7), Vector3(1.5, 1.6, 0.8), {k = 0.4, shade = 0.2})
 		_stud(m(&"metal"), 0.0, tt - 1.5, 0.5, 0.5)
 	if piece("badge", false):

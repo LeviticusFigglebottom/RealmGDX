@@ -39,6 +39,11 @@ static func make_prop(kind: StringName) -> Node3D:
 	var fit: Dictionary = FIT[kind]
 	if fit.has("size"):
 		mi.scale = Vector3.ONE * float(fit["size"])
+	if kind == &"ledger":
+		# (people lane) An open book lies on the palm and along the forearm, reaching from the thumb side across the body:
+		# its covers face the palm (hand -x), its length runs back past the little finger (hand -z), its width along the
+		# forearm. The clerk's tally pose (ResidentPoses) holds it so.
+		mi.basis = Basis(Vector3(0, -1, 0), Vector3(-1, 0, 0), Vector3(0, 0, -1)) * Basis.from_scale(Vector3.ONE * float(fit.get("size", 1.0)))
 	if bool(fit.get("hang", false)):
 		var plumb := Node3D.new()
 		plumb.name = mi.name

@@ -55,6 +55,12 @@ static func _ease_out(x: float) -> float:
 
 ## True for loops that replace the arms entirely (so the walk swing must not be added under them).
 static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float = 0.5) -> Dictionary:
+	if kind in [&"kneel", &"crouch_fire"]:
+		# (people lane) The legs are this loop's: VoxelRig must not plant the feet flat under the stance it inherited
+		# from the animator's idle, or the kneeling feet are turned up into the trouser hems (test_cover, canopy_kin).
+		p.erase(&"plant")
+		p.erase(&"feet")
+		p.erase(&"step")
 	if kind in [&"sweep", &"hoe", &"mow"]:
 		p[&"gear_ik"] = Vector3(1.0, 0.0, 0.0)      # both hands on the haft (VoxelRig: the left one goes to the tool's "GripL")
 	match kind:
@@ -65,9 +71,13 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			var struck := 1.0 if (u >= 0.50 and u < 0.62) else 0.0
 			_put(p, &"upper_arm_r", Vector3(-28.0 - 108.0 * raise, 0.0, -8.0))
 			_put(p, &"lower_arm_r", Vector3(-24.0 - 52.0 * raise, 0.0, 0.0))
-			# The other hand holds the work on the anvil, flat and open, a hand's width left of where the blow lands.
-			_arms(p, {l = {wrist = Vector3(1.8, 2.4 - 0.3 * struck, 6.0), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
-			_plus(p, &"torso", Vector3(12.0 - 8.0 * raise + 10.0 * struck, -6.0 * raise, 0.0))
+			# The other hand holds the work on the anvil, flat and open, a hand's width left of where the blow lands, through
+			# the whole stroke: the anvil does not move when the trunk rises with the hammer, so the hand's place is fixed
+			# below the waist (as at the blow, trunk bent 22 degrees) and carried into the trunk's frame of the moment.
+			var bend := 12.0 - 8.0 * raise + 10.0 * struck
+			var lean := Basis(Vector3.RIGHT, deg_to_rad(bend - 22.0))
+			_arms(p, {l = {wrist = _bd(lean * RigPoseKit.to_body(Vector3(1.8, 2.1, 6.0))), out = lean * Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
+			_plus(p, &"torso", Vector3(bend, -6.0 * raise, 0.0))
 			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
 		&"quench":
 			_put(p, &"upper_arm_r", Vector3(-52.0, 0.0, -6.0))
@@ -166,12 +176,15 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			var u := fposmod(t, 1.8) / 1.8
 			var up := _pulse(u, 0.0, 0.55)
 			# Both hands on the haft, the left above the right (nearer the butt), the blade down and toward the feet when
-			# it bites; raised, the haft comes up level. The tool hangs from the right fist (8 voxels above the butt).
-			var fwd := Vector3(0.0, -0.55, 0.83).lerp(Vector3(0.0, 0.55, 0.83), up).normalized()
+			# it bites; raised, the haft comes up level. The tool's head leaves the right fist on the little-finger side
+			# (AiProps.FIT, down), so the grip's axis points back up the haft to the butt. The left hand is placed here,
+			# above the right, not at the tool's GripL (which is toward the head, below it).
+			p.erase(&"gear_ik")
+			var head := Vector3(0.0, -0.55, 0.83).lerp(Vector3(0.0, 0.55, 0.83), up).normalized()
 			var fist := Vector3(-0.3, -2.0, 6.6).lerp(Vector3(-0.3, 1.0, 7.0), up)
-			var left := fist - fwd * 4.0 + Vector3(0.5, 0.0, 0.0)
-			_arms(p, {r = {fist = _bd(fist), fwd = fwd, up = _wrist_dir(-1, fist), pole = Vector3(-1.0, -0.4, -0.5)},
-				l = {fist = _bd(left), fwd = fwd, up = _wrist_dir(1, left), pole = Vector3(1.0, -0.5, -0.4)}})
+			var left := fist - head * 4.0 + Vector3(0.5, 0.0, 0.0)
+			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = _wrist_dir(-1, fist), pole = Vector3(-1.0, -0.4, -0.5)},
+				l = {fist = _bd(left), fwd = -head, up = _wrist_dir(1, left), pole = Vector3(1.0, -0.5, -0.4)}})
 			_plus(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
 			_plus(p, &"head", Vector3(8.0, 0.0, 0.0))
 		&"mow":
@@ -273,7 +286,8 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 		&"shoulder":
 			# Walking with a hoe or a scythe: the haft over the right shoulder, the blade behind, the fist before the
 			# shoulder; the left arm keeps its swing.
-			_arms(p, {r = {fist = _bd(Vector3(-3.4, 3.5, 3.2)), fwd = Vector3(0.05, 0.35, -0.94), up = Vector3(0.0, -0.8, -0.5), pole = Vector3(-0.6, -1.0, 0.2)}})
+			# (the head leaves the fist on the little-finger side, AiProps.FIT: the grip's axis points forward, the head back)
+			_arms(p, {r = {fist = _bd(Vector3(-3.4, 3.5, 3.2)), fwd = Vector3(-0.05, -0.35, 0.94), up = Vector3(0.0, -0.8, -0.5), pole = Vector3(-0.6, -1.0, 0.2)}})
 		&"run_play":
 			_plus(p, &"upper_arm_r", Vector3(0.0, 0.0, -18.0))
 			_plus(p, &"upper_arm_l", Vector3(0.0, 0.0, 18.0))

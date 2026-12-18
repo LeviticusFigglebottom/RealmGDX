@@ -93,8 +93,9 @@ func _materials() -> void:
 	blush = o.mat(&"blush", [(sk[0] as Color).lerp(warm, 0.16), base.lerp(warm, 0.15 if not dark else 0.1), (sk[2] as Color).lerp(warm, 0.2 if not dark else 0.1), (sk[3] as Color).lerp(warm, 0.15 if not dark else 0.06)], SKIN)
 	var hr := _warm(FigureOps.full_ramp(f.hair))
 	var br := _warm(FigureOps.full_ramp(f.beard_ramp))
-	hair = o.mat(&"hair", hr)
-	beard = o.mat(&"beard", br)
+	# MATTE, not CLOTH: the rig's shader warms grey hair in the sky's shade (rig_voxel.gdshader), not grey cloth
+	hair = o.mat(&"hair", hr, VoxelPalette.Surface.MATTE)
+	beard = o.mat(&"beard", br, VoxelPalette.Surface.MATTE)
 	stub = o.mat(&"stubble", [base.lerp(br[1], 0.30), base.lerp(br[1], 0.42), (sk[2] as Color).lerp(br[2], 0.45), (sk[3] as Color).lerp(br[2], 0.4)], SKIN)
 	# The white of the eye is toned down where the face is dark, so it reads without glaring.
 	var wh := Color("#f3ede0").lerp(base, 0.22 if dark else 0.10)
@@ -300,7 +301,18 @@ func _blade(pts: Array, shade: float) -> void:
 		var wide := (float(p[3]) + float(q[3])) * 0.5
 		# rooted in the hair under it, so no slit opens between a lock and the head; its point stays thin
 		var deep := 0.3 if i < pts.size() - 2 else 0.0
-		o.box(HEAD, hair, c - z * deep, Vector3(maxf(wide * 1.15, 0.2), run.length() * 0.5 + wide * 0.3, maxf(wide * 0.62, 0.17) + deep), 0.06, {shade = shade + 0.06 * i, rot = rot})
+		o.box(HEAD, hair, c - z * deep, Vector3(maxf(wide * 1.15, 0.2), run.length() * 0.5 + wide * 0.3, maxf(wide * 0.62, 0.17) + deep), 0.06, {shade = shade + 0.04 * i + _band(c), rot = rot})
+
+
+## Where on the head hair lies sets its tone: lit on the crown, the working tone over the sides, a darker under-layer at
+## the nape and below the ears. Three bands, each running with the strands down the head.
+func _band(c: Vector3) -> float:
+	var y := c.y - h
+	if y > 6.6:
+		return -0.35
+	if y > 3.6:
+		return 0.0
+	return 0.3 if c.z < 0.4 else 0.15
 
 
 ## Hair lying on the skull: a skin of it over the crown and down the back, with combed ridges.
@@ -324,6 +336,9 @@ func _hair() -> void:
 			_cap(5.6, 2.6, 0.02)
 			o.loft(HEAD, stub, 0, 3, [[h + 2.6, 0, -2.2, 3.4, 2.2], [h + 5.4, 0, -1.2, 3.6, 2.9], [h + 9.0, 0, 0, 4, 4]], {mode = FigureOps.PAINT, only = hair})
 		"bald":
+			# The bare crown takes the sun full on and the face under it does not: a crown a step lighter than the face
+			# reads as a cap of hair over a dark mask (creator sheet 27, the elder). It is laid a step down, to the face's.
+			o.ell(HEAD, skin, v(0, 8.2, -0.4), Vector3(3.3, 2.2, 3.4), {mode = FigureOps.PAINT, only = skin, shade = 1.0})
 			# a horseshoe of hair over the ears and round the back
 			o.loft(HEAD, hair, 0, 3, [[h + 1.9, 0, -2.6, 3.2, 1.9], [h + 4.0, 0, -2.0, 3.4, 2.1], [h + 4.4, 0, -2.3, 3.2, 1.9]], {mode = FigureOps.SHELL, thick = 0.16, only = skin, pat = FigureOps.STRANDS, pf = 4.2, ps = 0.25})
 			if not hid:
@@ -333,6 +348,11 @@ func _hair() -> void:
 					var a := -1.8 + i * 0.3
 					var k := clampf((2.1 - absf(a)) / 0.6, 0.6, 1.0)
 					_lock([[sin(a) * 2.5, 4.5 + 0.22 * float(i * 5 % 3), -0.45 - cos(a) * 2.5, 0.4 * k], [sin(a) * 2.62, 3.9, -0.4 - cos(a) * 2.6, 0.44 * k], [sin(a) * 2.2, 2.2 + 0.35 * float(i % 2) + 1.3 * (1.0 - k), -0.45 - cos(a) * 2.05, 0.16]], _tone(i))
+				if f.get("beard", "") in ["short", "full", "long", "forked"]:
+					# the horseshoe runs on down in front of the ear into the beard: one white frame round the face, not a
+					# band behind the ears and a beard stuck on below
+					for sd: int in [-1, 1]:
+						_lock([[sd * 2.45, 4.6, 0.15, 0.5], [sd * 2.6, 3.6, 0.75, 0.52], [sd * 2.5, 2.4, 1.2, 0.48], [sd * 2.3, 1.6, 1.5, 0.3]], 0.0)
 		"receding":
 			_cap(6.3, 1.9, 0.26)
 			if not covered:
@@ -404,10 +424,40 @@ func _hair() -> void:
 	if not covered:
 		# the fringe comes down flush to the brow: a step in it would hold a black line of shadow
 		o.box(HEAD, hair, v(0, 6.0, 1.7), Vector3(3.4, 1.6, 1.8), 0.0, {mode = FigureOps.FILL, only = hair})
+	_masses(covered, hid)
 
 
+## The mass of the hair in bands that follow the strands: the crown catches the light, the under-layer at the nape is
+## a step darker, and a parting is a dark line. Painted over the cap and the locks alike, with the strands' grain, so a
+## head of hair is two or three tones in order and not patches of unrelated tone.
+func _masses(covered: bool, hid: bool) -> void:
+	var style: String = f.get("hair_style", "short")
+	if style in ["bald", "shaved"]:
+		return
+	var grain := {mode = FigureOps.PAINT, only = hair, pat = FigureOps.STRANDS, pf = 4.2, ps = 0.16}
+	if not covered:
+		var lit := grain.duplicate()
+		lit.shade = -0.4
+		o.ell(HEAD, hair, v(0, 8.1, -0.5), Vector3(2.7, 1.45, 2.9), lit)
+	if not hid:
+		var under := grain.duplicate()
+		under.shade = 0.4
+		o.loft(HEAD, hair, 0, 3, [[h - 4.0, 0, -2.2, 3.4, 2.6], [h + 2.6, 0, -2.4, 3.5, 2.4], [h + 3.6, 0, -2.6, 3.3, 2.0]], under)
+	if covered:
+		return
+	var part := {mode = FigureOps.PAINT, only = hair, shade = 0.55}
+	match style:
+		"long", "bun", "braids":
+			o.box(HEAD, hair, v(0, 7.3, 0.2), Vector3(0.16, 0.7, 1.6), 0.0, part)
+		"short", "":
+			var side := 1.0 if int(f.get("seed", 0)) % 2 == 0 else -1.0
+			o.box(HEAD, hair, v(side * 1.15, 7.2, 0.0), Vector3(0.16, 0.7, 1.4), 0.0, part)
+
+
+## A lock's own tone against its neighbours: small, so locks read as strands of one mass. The light and dark of the mass
+## come from where a lock lies (_band), not from the lock: a full step between neighbours read as camouflage.
 func _tone(i: int) -> float:
-	return TONES[posmod(i * 3 + int(f.get("seed", 0)) % 5, 7)]
+	return TONES[posmod(i * 3 + int(f.get("seed", 0)) % 5, 7)] * 0.3
 
 
 func _sideburns(to_y: float) -> void:
@@ -582,10 +632,14 @@ func whiskers() -> void:
 			_lock([[x * 1.1, 1.5, 2.35 - absf(x) * 0.28, 0.4], [x, 0.6, 2.75 - absf(x) * 0.3, 0.42], [x * 0.75, -0.35 + absf(x) * 0.35, 2.75 - absf(x) * 0.25, 0.14]], _tone(i), beard)
 
 
+## A moustache grows from the lip: rooted in the face from the nose to the corners of the mouth (melted in, so no line
+## of shadow parts it from the skin), proud of the lip by a voxel, lit along its top and a step darker underneath.
 func _moustache(size: float) -> void:
-	o.ell(HEAD, beard, v(0, 2.4, 2.68), Vector3(0.42, 0.17, 0.24), {shade = 0.1})       # it meets under the nose
+	o.ell(HEAD, beard, v(0, 2.4, 2.62), Vector3(0.5, 0.22, 0.32), {shade = -0.05, k = 0.5})       # it meets under the nose
 	for s: int in [-1, 1]:
-		_lock([[s * 0.12, 2.42, 2.92, 0.22 * size], [s * 0.7, 2.28, 2.85, 0.27 * size], [s * 1.25, 1.85, 2.6, 0.2 * size], [s * 1.5, 1.45, 2.4, 0.08]], 0.1 * s, beard)
+		o.ell(HEAD, beard, v(s * 0.75, 2.25, 2.55), Vector3(0.62 * size, 0.26, 0.4), {k = 0.6, shade = 0.0})
+		_lock([[s * 0.12, 2.46, 2.98, 0.3 * size], [s * 0.7, 2.32, 2.92, 0.34 * size], [s * 1.25, 1.9, 2.66, 0.26 * size], [s * 1.5, 1.5, 2.42, 0.1]], -0.15, beard)
+		o.box(HEAD, beard, v(s * 0.7, 2.08, 2.9), Vector3(0.75 * size, 0.1, 0.4), 0.0, {mode = FigureOps.PAINT, only = beard, shade = 0.35})
 
 
 # ---------- age, scars, paint ----------

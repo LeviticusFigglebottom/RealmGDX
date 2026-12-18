@@ -203,8 +203,11 @@ func _hood(g: int, pointed: bool) -> void:
 	# the rim stands a little proud of the brow and cheek
 	o.box(HEAD, g, v(0, 3.4, 0.75), Vector3(6, 4.5, 0.4), 0.0, {mode = FigureOps.SHELL, thick = 0.5, shade = -0.35})
 	_ring(g, 5.6, 6.1, 2.7, {mode = FigureOps.SHELL, thick = 0.7, shade = -0.35})
-	o.loft(HEAD, g, 0, 2, [[h - 1.1, 0, -0.35, 2.7, 2.5], [h + 0.5, 0, -0.4, 2.35, 2.25]], op)
-	o.loft(TORSO, g, 0, 3, [[h - 2.6, 0, -0.15, b.half - 0.7, 2.85], [h - 1.1, 0, -0.2, b.half - 1.4, 2.5], [h + 0.2, 0, -0.3, 2.3, 2.0]], {mode = FigureOps.SHELL, thick = 0.36, pat = FigureOps.FOLDS, pf = 9.0, ps = 0.45})
+	# Round the neck the hood is drawn in to it (a hand's breadth of air there was a collar standing off: test_cover); it
+	# opens out again only above the jaw, round the face.
+	var nr := FigureHead.neck_r(b.fem, b.child, b.st)
+	o.loft(HEAD, g, 0, 2, [[h - 1.1, 0, -0.3, nr + 0.5, nr + 0.42], [h - 0.2, 0, -0.32, nr + 0.55, nr + 0.46], [h + 0.5, 0, -0.4, 2.35, 2.25]], op)
+	o.loft(TORSO, g, 0, 3, [[h - 2.6, 0, -0.15, b.half - 0.7, 2.85], [h - 1.1, 0, -0.2, b.half - 1.4, 2.5], [h + 0.2, 0, -0.3, b.neck() + 0.5, b.neck() + 0.42]], {mode = FigureOps.SHELL, thick = 0.36, pat = FigureOps.FOLDS, pf = 9.0, ps = 0.45})
 	if pointed:
 		o.tube(HEAD, g, [[0, h + 7.2, -1.2, 1.9], [0, h + 8.3, -2.3, 1.25], [0.2, h + 8.5, -3.6, 0.8], [0.5, h + 7.7, -4.7, 0.5], [0.6, h + 6.6, -5.0, 0.3]], {k = 0.5})
 		var tr := m(&"trim") if b.has(&"trim") else g

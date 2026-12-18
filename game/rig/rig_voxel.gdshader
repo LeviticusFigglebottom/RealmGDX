@@ -36,6 +36,7 @@ varying float kind;
 varying float glow;
 varying float v_spec;
 varying float v_rough;
+varying float v_warm;      // hair: how much of the sun wraps round into its shade (fragment -> light)
 
 void vertex() {
 	kind = UV.y;
@@ -51,6 +52,7 @@ void fragment() {
 			discard;
 		}
 	}
+	v_warm = 0.0;
 	float rough = 0.92;
 	float spec = 0.25;
 	float mirror = 0.0;
@@ -75,6 +77,19 @@ void fragment() {
 	} else {
 		// The sky fills shadows with blue, which turns a pale cheek grey: skin gives some of it back as warmth.
 		ALBEDO = abs(kind - KIND_SKIN) < 0.5 ? COLOR.rgb * vec3(1.0, 0.91, 0.80) : COLOR.rgb;
+		// Hair (MATTE): a little of the sun wraps round into its shade, warm, as light does through a mass of strands.
+		// Without it the sky alone lights the shaded side, and grey or white hair there reads as slate, a mail coif
+		// (creator sheet 27), fair hair as olive. Grey hair is warmed a little in its own colour too.
+		if (kind < 0.5) {
+			float hi = max(COLOR.r, max(COLOR.g, COLOR.b));
+			// grey: little colour (FigureHead has already warmed a grey ramp toward straw, so up to a third of saturation)
+			float grey = clamp(1.0 - (hi - min(COLOR.r, min(COLOR.g, COLOR.b))) / max(hi, 0.001) / 0.5, 0.0, 1.0);
+			ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.94, 0.84), grey * smoothstep(0.05, 0.25, hi));
+			v_warm = mix(0.18, 0.32, grey);
+			// The back of a head is in its own shadow, where no sun wraps: there grey and white hair gets a faint warm
+			// light of its own (the bounce off skin, collar and ground), so its shade stays grey-brown and not slate.
+			EMISSION = ALBEDO * vec3(0.16, 0.11, 0.06) * mix(0.45, 1.0, grey);
+		}
 	}
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;
@@ -91,6 +106,10 @@ void light() {
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	if (v_warm > 0.0) {
+		float wrap = clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0) - ndl;      // where the plain sun no longer reaches
+		DIFFUSE_LIGHT += v_warm * max(wrap, 0.0) * ATTENUATION * LIGHT_COLOR * vec3(1.0, 0.82, 0.6) / PI * shade;
+	}
 	vec3 h = normalize(VIEW + LIGHT);
 	float s = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 64.0, 1.0 - v_rough)) * v_spec * 0.35;
 	SPECULAR_LIGHT += s * ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
