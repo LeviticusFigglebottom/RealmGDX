@@ -361,6 +361,16 @@ struct Deed {
     u8 trace = 0; u8 attribution = 0; u8 slot = 0; u32 bubble_seq = 0;
 };
 
+// Directive (DIRV, staged optional contract table; P5 leader verbs): one active row per faction, sorted by
+// faction. A row lives from `since` (the tick the directive was taken) until `until` (it lapses at the first
+// daily pass at or after it). `target` is the settlement of a build_wall (0 otherwise); `event` is the
+// PolicyEnacted event, the cause of everything the directive brings about. The table is empty in every world
+// where no directive was ever issued, and an empty DIRV is neither hashed nor saved (save.cpp).
+struct Directive {
+    EntityId faction = 0; u8 kind = DIR_NONE; EntityId issuer = 0; Tick since = 0, until = 0; EntityId target = 0;
+    EventId event = 0;
+};
+
 // Resolved knob values the systems read (frozen at world creation, §13.1).
 struct Params {
     u64 seed = 0;
@@ -382,6 +392,12 @@ struct Params {
     fx quests_density = FX_ONE, quests_clock_speed = FX_ONE, fauna_density = FX_ONE;
     bool quests_moot_enabled = true;
     i32 days_per_season = 90;
+    // Directive knobs (politics.directive_*, staged world knobs: chronicle.cpp resolve_directive_params). They are
+    // read at every use (monthly faction pass, daily economy, apply), never copied into a Directive row.
+    i32 dir_days = 180, dir_wall_max = 3;
+    fx dir_tax_raise = FX_ONE, dir_tax_lower = FX_ONE, dir_unrest_raise = 0, dir_unrest_lower = 0,
+       dir_peace_bonus = 0, dir_muster_levy = FX_ONE, dir_min_fame = FX_ONE;
+    fxl dir_wall_cost = 0;
 };
 
 class Knobs;
@@ -410,6 +426,7 @@ struct World {
     std::vector<JournalEntry> journal;   // external input (sorted by arrival, slot, seq)
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
+    std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
@@ -699,6 +716,11 @@ struct World {
     PlayerSlot* slot_row(u8 slot);
     const PlayerSlot* slot_row(u8 slot) const;
     u8 slot_of(EntityId person) const;               // 255 = not a player
+    // The faction's active directive (DIRV), or null. The table holds at most one row per faction.
+    const Directive* directive_of(EntityId faction) const {
+        for (const Directive& d : directives) if (d.faction == faction) return &d;
+        return nullptr;
+    }
     bool is_player(EntityId person) const { return person && person_exists(person) && (this->person(person).flags & PF_PLAYER); }
     // Region scope (§1.1, §20.4): the union over active slots of the focus province and its neighbours.
     std::vector<EntityId> region_provinces() const;

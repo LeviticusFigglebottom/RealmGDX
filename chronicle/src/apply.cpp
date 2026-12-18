@@ -61,7 +61,25 @@ fx importance_of_death(const World& w, const Person& p) {
 }
 } // namespace
 
+EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
+    if (troops < 40) return 0;
+    Party a;
+    a.id = make_id(T_PARTY, w.parties.size() + 1);
+    a.flags = PTF_ALIVE; a.created = w.tick; a.kind = PK_ARMY; a.owner = fid;
+    Faction& f = w.faction(fid);
+    const Settlement& cap = w.settlement(f.capital);
+    a.leader = commander(w, fid); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
+    a.speed = 160; a.strength = fx_from_int(troops); a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = cause;
+    f.army = a.id;
+    f.treasury -= fxl_from_int(troops * 2);
+    w.parties.push_back(a);
+    w.party_added(w.parties.back());
+    w.emit(EK_ARMY_RAISED, a.home, {{fid, AR_AGENT}, {a.id, AR_INSTRUMENT}}, cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);
+    return a.id;
+}
+
 void apply_command(World& w, const Command& c, const i64* ext) {
+    if (c.op >= OP_P_DIRECTIVE) { apply_directive(w, c); return; }
     if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
     if (c.op >= OP_P_TRAVEL) { apply_player(w, c, ext); return; }
     if (c.op >= OP_ECO_DAY) { if (apply_economy(w, c, ext) || apply_people(w, c, ext)) return; }
@@ -272,26 +290,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
         w.end_war(a, b);
-        EventId ev = w.emit(EK_PEACE, w.faction(a).capital, {{a, AR_AGENT}, {b, AR_TARGET}}, c.cause, 0, FX_ONE, F(7, 10));
+        // a0: a make-peace directive behind the treaty (its PolicyEnacted event, the second cause), else 0.
+        EventId ev = w.emit(EK_PEACE, w.faction(a).capital, {{a, AR_AGENT}, {b, AR_TARGET}}, c.cause, (EventId)c.a[0], FX_ONE, F(7, 10));
         w.witness(ev);
         return;
     }
     case OP_RAISE_ARMY: {
         if (!faction_alive(w, c.issuer) || party_alive(w, w.faction(c.issuer).army) || w.faction(c.issuer).wars.empty()) return;
-        u32 troops = (u32)c.a[0];
-        if (troops < 40) return;
-        Party a;
-        a.id = make_id(T_PARTY, w.parties.size() + 1);
-        a.flags = PTF_ALIVE; a.created = w.tick; a.kind = PK_ARMY; a.owner = c.issuer;
-        Faction& f = w.faction(c.issuer);
-        const Settlement& cap = w.settlement(f.capital);
-        a.leader = commander(w, c.issuer); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
-        a.speed = 160; a.strength = fx_from_int(troops); a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = c.cause;
-        f.army = a.id;
-        f.treasury -= fxl_from_int(troops * 2);
-        w.parties.push_back(a);
-        w.party_added(w.parties.back());
-        w.emit(EK_ARMY_RAISED, a.home, {{c.issuer, AR_AGENT}, {a.id, AR_INSTRUMENT}}, c.cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);
+        raise_realm_army(w, c.issuer, (u32)c.a[0], c.cause);
         return;
     }
     case OP_ANNEX: {

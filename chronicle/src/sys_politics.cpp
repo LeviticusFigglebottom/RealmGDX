@@ -37,6 +37,16 @@ EventId war_cause(const World& w, EntityId a, EntityId b) {
 }
 } // namespace
 
+fx realm_tax_rate(const World& w, const Faction& f) {
+    fx tax = F(2, 100);
+    if (f.leader) tax = fx_mul(tax, fx_add(FX_ONE, fx_mul(F(1, 2), tr(w.person(f.leader), T_GREEDY))));
+    if (const Directive* d = w.directive_of(f.id)) {
+        if (d->kind == DIR_RAISE_TAXES) tax = fx_mul(tax, w.P.dir_tax_raise);
+        else if (d->kind == DIR_LOWER_TAXES) tax = fx_mul(tax, w.P.dir_tax_lower);
+    }
+    return tax;
+}
+
 // ---------------------------------------------------------------- P7 monthly: factions
 void intent_faction(Ctx& c) {
     const World& w = c.w;
@@ -46,9 +56,9 @@ void intent_faction(Ctx& c) {
     const Settlement& cap = w.settlement(f.capital);
     u32 cp = (u32)id_index(cap.province);
     const Person* ruler = f.leader ? &w.person(f.leader) : nullptr;
-    // Taxes: Greedy rulers levy more (and pay for it in unrest, sys_economy.cpp).
-    fx tax = F(2, 100);
-    if (ruler) tax = fx_mul(tax, fx_add(FX_ONE, fx_mul(F(1, 2), tr(*ruler, T_GREEDY))));
+    // Taxes: Greedy rulers levy more (and pay for it in unrest, sys_economy.cpp); a tax directive scales it.
+    const fx tax = realm_tax_rate(w, f);
+    const Directive* dir = w.directive_of(f.id);         // DIRV: null in every world without directives
     fxl load = 0, income = 0;
     for (EntityId sid : f.settlements) {
         const Settlement& s = w.settlement(sid);
@@ -92,7 +102,10 @@ void intent_faction(Ctx& c) {
         if (ruler->traits[T_KIND] > 0) p = fx_add(p, fx_mul(F(5, 100), tr(*ruler, T_KIND)));
         p = fx_sub(p, fx_mul(F(2, 100), fx_max(0, tr(*ruler, T_BOLD))));
         if (w.pacted(f.id, war.other)) p = fx_add(p, F(5, 100));
-        if (rdp.chance(fx_max(F(5, 1000), p))) { c.emit(OP_MAKE_PEACE, war.other, 0, 0, 0, 0, war.cause); break; }
+        // A make-peace directive raises the chance of the SAME draw (no extra draw) and becomes a cause of the treaty.
+        const EventId by = dir && dir->kind == DIR_MAKE_PEACE ? dir->event : 0;
+        if (by) p = fx_add(p, w.P.dir_peace_bonus);
+        if (rdp.chance(fx_max(F(5, 1000), p))) { c.emit(OP_MAKE_PEACE, war.other, (i64)by, 0, 0, 0, war.cause); break; }
     }
     if (f.wars.size() < 2) {                                     // war
         fx temper = fx_add(FX_ONE, fx_mul(F(1, 2), fx_add(tr(*ruler, T_BOLD), tr(*ruler, T_AMBITIOUS))));
@@ -114,6 +127,7 @@ void intent_faction(Ctx& c) {
     if (!f.wars.empty() && !party_alive(w, f.army) && f.treasury > 0) {
         // Levies answer in proportion to cohesion; Bold rulers call up more men.
         fx levy = fx_mul(fx_add(F(6, 10), fx_mul(F(4, 10), coh)), fx_add(FX_ONE, fx_mul(F(2, 10), tr(*ruler, T_BOLD))));
+        if (dir && dir->kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);   // muster directive
         i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
         i64 afford = fxl_floor(f.treasury) / 2;
         c.emit(OP_RAISE_ARMY, f.id, troops < afford ? troops : afford, 0, 0, 0, f.wars[0].cause);
@@ -200,7 +214,9 @@ void intent_army(Ctx& c) {
     };
     const Settlement& home = w.settlement(a.home);
     if (f.wars.empty()) {
-        if (dist(a.x, a.z, home.x, home.z) < 800) c.emit(OP_DISBAND, a.id);
+        const Directive* d = w.directives.empty() ? nullptr : w.directive_of(f.id);
+        const bool mustered = d && d->kind == DIR_MUSTER;   // a muster directive keeps the host under arms at home
+        if (dist(a.x, a.z, home.x, home.z) < 800) { if (!mustered) c.emit(OP_DISBAND, a.id); }
         else move_to(home.x, home.z);
         return;
     }

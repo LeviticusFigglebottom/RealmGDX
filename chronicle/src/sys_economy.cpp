@@ -85,6 +85,16 @@ inline fx fx_ratio_band_pos(fxl num, fxl den, fx band_lo, fx band) {
 
 const fx kGoodBase[NUM_GOODS] = {FX_ONE, F(3, 2), F(6, 5), fx_from_int(2), fx_from_int(4), fx_from_int(8), fx_from_int(3), fx_from_int(20)};
 
+// A tax directive's push on the unrest target of every town of the realm (0 without one).
+fx directive_unrest(const World& w, const Faction& f) {
+    if (w.directives.empty() || !(f.flags & FF_ALIVE)) return 0;
+    const Directive* d = w.directive_of(f.id);
+    if (!d) return 0;
+    if (d->kind == DIR_RAISE_TAXES) return w.P.dir_unrest_raise;
+    if (d->kind == DIR_LOWER_TAXES) return -w.P.dir_unrest_lower;
+    return 0;
+}
+
 // ---------------------------------------------------------------- P5 daily: economy
 void prepare_economy_pass(const World& w, EcoPassCache& ec) {
     ec.sp_prod = fx_mul(F(6, 100), w.R.spread_scale[stream_slot(Stream::ECO_Production)]);
@@ -94,7 +104,7 @@ void prepare_economy_pass(const World& w, EcoPassCache& ec) {
     ec.shock_min_staple = fx_mul(fx_mul(ec.band, kGoodBase[GOOD_STAPLE]), F(1, 2));
     ec.shock_min_tool = fx_mul(fx_mul(ec.band, kGoodBase[GOOD_TOOL]), F(1, 2));
     ec.fac.resize(w.factions.size() + 1);
-    ec.fac[0] = {F(6, 10), 0, 0, 0, 0};
+    ec.fac[0] = {F(6, 10), 0, 0, 0, 0, 0};
     for (size_t i = 0; i < w.factions.size(); ++i) {
         const Faction& f = w.factions[i];
         fx gu = 0, ku = 0;
@@ -103,7 +113,7 @@ void prepare_economy_pass(const World& w, EcoPassCache& ec) {
             gu = fx_mul(F(12, 100), fx_max(0, tr(r, T_GREEDY)));
             ku = fx_mul(F(6, 100), fx_max(0, tr(r, T_KIND)));
         }
-        ec.fac[i + 1] = {f.cohesion, f.war_weariness, gu, ku, (u8)(!f.wars.empty() ? 1 : 0)};
+        ec.fac[i + 1] = {f.cohesion, f.war_weariness, gu, ku, (u8)(!f.wars.empty() ? 1 : 0), directive_unrest(w, f)};
     }
 }
 
@@ -226,6 +236,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
     fx ut = fx_add(fx_add(fx_mul(F(1, 2), fx_sub(FX_ONE, fs)), fx_mul(F(35, 100), fx_sub(FX_ONE, fe.coh))), fx_mul(F(15, 100), fe.wear));
     ut = fx_add(ut, fe.greedy_ut);
     ut = fx_sub(ut, fe.kind_ut);
+    if (fe.dir_ut) ut = fx_add(ut, fe.dir_ut);                                  // a tax directive of the realm
     ut = fx_add(ut, fx_mul(F(2, 10), ruin));
     const fx unrest = fx_smooth(s.unrest, fx_clamp(ut, 0, FX_ONE), F(1, 40));
     const i32 gt = (i32)(s.population * 3 / 100 * (1u + s.walls));
@@ -345,6 +356,7 @@ void intent_economy(Ctx& c) {
         ut = fx_add(ut, fx_mul(F(12, 100), fx_max(0, tr(*r, T_GREEDY))));          // tolls and taxes
         ut = fx_sub(ut, fx_mul(F(6, 100), fx_max(0, tr(*r, T_KIND))));             // alms, mercy
     }
+    if (of) { const fx du = directive_unrest(w, *of); if (du) ut = fx_add(ut, du); }   // a tax directive of the realm
     ut = fx_add(ut, fx_mul(F(2, 10), ruin));
     fx unrest = fx_smooth(s.unrest, fx_clamp(ut, 0, FX_ONE), F(1, 40));
     i32 gt = (i32)(s.population * 3 / 100 * (1u + s.walls));

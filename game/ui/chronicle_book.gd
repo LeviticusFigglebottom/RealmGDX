@@ -88,6 +88,8 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			realm_name = _ChronicleFormat.capitalize_first(String(r.get("name", "Realm")))
 			ruler_name = String(r.get("leader_name", ""))
 			break
+	# P5/P3: the realm's treasury, tax rate, host and decree in force (Chronicle get_realm_policy).
+	var realm_policy: Dictionary = chronicle.call(&"get_realm_policy", owner_id) if owner_id != 0 and chronicle.has_method(&"get_realm_policy") else {}
 
 	# Chapter 1: Valley Annals (local events + valley-wide worldline deeds + major valley events, deduplicated)
 	var all_events: Array = chronicle.events_since(0, 0.0, false)
@@ -311,6 +313,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 		"settlement_name": setl_name,
 		"realm_name": realm_name,
 		"ruler_name": ruler_name,
+		"realm_policy": realm_policy,
 		"population": int(focus_setl.get("population", 0)),
 		"tier": int(focus_setl.get("tier", 0)),
 		"famine": bool(focus_setl.get("famine", false)),
@@ -428,6 +431,16 @@ func _save_bookmark(slot: int) -> void:
 		_quest_log.set_chronicle_bookmark(slot, int(book_data.get("settlement_id", 0)), current_chapter, current_page)
 
 
+## The realm line: treasury, tax rate, host, walls of the capital and the decree in force (P5 directives).
+static func realm_line(pol: Dictionary) -> String:
+	var dec := "no decree"
+	if pol.get("directive") is Dictionary:
+		var d: Dictionary = pol["directive"]
+		dec = "decree: %s by %s, %d days left" % [String(d.get("kind_token", "")).replace("_", " "), String(d.get("issuer_name", "")), int(d.get("days_left", 0))]
+	return "Treasury %d | Tax %.1f%% | Host %d | Wars %d | Capital walls %d | %s" % [int(float(pol.get("treasury", 0.0))),
+		float(pol.get("tax_rate", 0.0)) * 100.0, int(pol.get("army_troops", 0)), int(pol.get("wars", 0)), int(pol.get("capital_walls", 0)), dec]
+
+
 ## Deterministic plain-text export of the full Chronicle Book (for headless verification & Worldline book diffs).
 func export_plain_text() -> String:
 	return export_plain_text_from_data(book_data)
@@ -451,6 +464,8 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 		str(data["famine"]),
 	])
 
+	if not (data.get("realm_policy", {}) as Dictionary).is_empty():
+		lines.append("Realm: %s" % realm_line(data["realm_policy"]))
 	var chapters: Dictionary = data.get("chapters", {})
 	lines.append("-- I. VALLEY ANNALS --")
 	for e in chapters.get("annals", []):
@@ -642,6 +657,8 @@ func _render_ui() -> void:
 		float(book_data.get("unrest", 0.0)) * 100.0,
 		famine_flag,
 	]
+	if not (book_data.get("realm_policy", {}) as Dictionary).is_empty():
+		_subtitle_label.text += "\n" + realm_line(book_data["realm_policy"])
 	# Player-facing page: no slot numbers (developer detail stays on the dev console).
 	_slot_label.text = ""
 	_slot_label.visible = false

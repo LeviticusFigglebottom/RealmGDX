@@ -60,7 +60,7 @@ void intent_fire_hour(Ctx&);    // P4 hourly   : burning settlements (abstract f
 void intent_economy(Ctx&);      // P5 daily    : production, consumption, prices, indices
 struct EcoPassCache {
     fx sp_prod = 0, sp_price = 0, band = 0, band_lo = 0, shock_min_staple = 0, shock_min_tool = 0;
-    struct Fac { fx coh, wear, greedy_ut, kind_ut; u8 at_war; };
+    struct Fac { fx coh, wear, greedy_ut, kind_ut; u8 at_war; fx dir_ut; };   // dir_ut: tax directive (0 = none)
     struct SettSnap { EntityId owner; i32 x, z; fx price_sm[NUM_GOODS]; fxl dem_base[NUM_GOODS]; };
     std::vector<Fac> fac;
     std::vector<SettSnap> sett;
@@ -154,6 +154,20 @@ void apply_journal_entry(World& w, const JournalEntry& e);
 inline void intent_lair_month(Ctx&) {}
 inline void intent_lair_stir(Ctx&) {}   // P6 weekly stir
 bool apply_player(World& w, const Command& c, const i64* ext);   // player ops and deeds (players.cpp)
+// Player directives (players.cpp, P5 leader verbs). directive_check is the whole validation rule, shared by the
+// applier and the bindings (DirectiveReject). The applier pushes {tick, slot, seq, 100 + reason} to diagnostics.
+void resolve_directive_params(World& w, const Knobs& k);
+DirectiveReject directive_check(const World& w, EntityId issuer, EntityId faction, u8 kind, EntityId target);
+// count_fame = false: only office, crown, heir or a ruler/heir/noble/official role (the "station" of the person).
+bool directive_officer(const World& w, EntityId person, EntityId faction, bool count_fame = true);
+void apply_directive(World& w, const Command& c);
+void expire_directives(World& w, Tick t);
+const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
+const char* directive_reject_token(u8 reason);    // "not_officer" ...
+// The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.
+fx realm_tax_rate(const World& w, const Faction& f);
+// Raises the realm's host at its capital (apply.cpp OP_RAISE_ARMY; also a muster directive). 0 if none raised.
+EntityId raise_realm_army(World& w, EntityId faction, u32 troops, EventId cause);
 bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp
 bool apply_people(World& w, const Command& c, const i64* ext);     // ops of sys_people.cpp
 bool apply_m4(World& w, const Command& c, const i64* ext);         // M4 ops: animals + situations (situations.cpp / animals.cpp)

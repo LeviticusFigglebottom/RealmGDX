@@ -83,6 +83,8 @@ var _progression_chronicle_bound := false
 ## Built on first use by ensure_hub_models(): the Council's counting houses and the Crime page's ledger.
 var hub_m8: M8Session = null
 var hub_cc: CcSession = null
+## P5: the realm's directive desk (raise/lower taxes, seek peace, muster, raise walls), built on first use.
+var _directive_desk: DirectiveDesk = null
 
 
 func _init() -> void:
@@ -785,6 +787,13 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
 			settlement_culture(active_settlement_id), pid)
+
+
+## P5 leader verbs: the session's DirectiveDesk (per-slot options and issue(); chronicle/src/players.cpp rules).
+func directive_desk() -> DirectiveDesk:
+	if _directive_desk == null:
+		_directive_desk = DirectiveDesk.new(self)
+	return _directive_desk
 
 
 ## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
