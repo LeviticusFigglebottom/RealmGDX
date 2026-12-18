@@ -64,7 +64,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"upper_arm_r", Vector3(-28.0 - 108.0 * raise, 0.0, -8.0))
 			_put(p, &"lower_arm_r", Vector3(-24.0 - 52.0 * raise, 0.0, 0.0))
 			# The other hand holds the work on the anvil, flat and open, a hand's width left of where the blow lands.
-			_arms(p, {l = {wrist = Vector3(1.8, 1.6 - 0.3 * struck, 5.5), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
+			_arms(p, {l = {wrist = Vector3(1.8, 2.4 - 0.3 * struck, 6.0), out = Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
 			_plus(p, &"torso", Vector3(12.0 - 8.0 * raise + 10.0 * struck, -6.0 * raise, 0.0))
 			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
 		&"quench":
