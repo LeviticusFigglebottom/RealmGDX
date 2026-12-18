@@ -131,7 +131,11 @@ Now (`weather_carry.json`: `switch_weight` 0.6, `settle_s` 4, `hold_s` 90, `fade
 
 ## 8. Gates
 
-All run on this branch after merging `origin/claude/cloud-l-all` 6f3c6e71 (toolchain rerun), one Godot at a time.
+Run one Godot at a time. `test_biome_fauna`, `test_weather_carry`, `raw_rng_lint` and `shipped_cache_check` were
+rerun after merging `origin/claude/cloud-l-all` 5cd07653 (POIs round two moved the POI sites): fauna digest seed 1 is
+now `00000000e10f5200` (was `a446b458` on 6f3c6e71, stable over 4 runs there), 0 of 2428 ground animals in a bad
+place, carrion over 2 of 2 sites, tick at most 3.0 ms; all PASS. The rows below that give numbers from the earlier base
+(6f3c6e71) are marked by their numbers; test_region_pages, test_roadside and test_biome_looks were run on 6f3c6e71 only.
 
 | Gate | Result |
 |---|---|
@@ -165,7 +169,7 @@ biomes are shown by the look's picture `remap` (pine_upland as alpine, birch_hil
 fen, highland_moor as ashlands): those frames show the right fauna and ground colours on seed 1's shapes, but **their
 camera places are not places in the seed-1 game**.
 
-Camera places for the PC (seed 1, region on, default plan and knobs; y from the design ground, adjust to the live
+Camera places for the PC (seed 1, region on, default plan and knobs; frames made on base 6f3c6e71, before POIs round two moved some sites, so a herd may stand a cell away now; y from the design ground, adjust to the live
 ground; sneak up, a herd bolts at flee distance):
 
 | Frame | Remapped | Camera (x, y, z) | Look at (x, y, z) | Drawn there | Draw calls |
