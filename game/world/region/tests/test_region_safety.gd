@@ -260,6 +260,12 @@ func _world_gates() -> void:
 	b.move_dir = Vector3.ZERO
 	await _frames(90)
 	_ok(_stands(vw, a) and _stands(vw, c) and a.is_on_floor() and c.is_on_floor(), "W2 the two on foot stand on live ground (%s, %s)" % [a.global_position, c.global_position])
+	if not (_stands(vw, a) and _stands(vw, c) and a.is_on_floor() and c.is_on_floor()):
+		for q: RigActor in [a, c]:
+			var qp := q.global_position
+			print("W2 diag: %s held %s live %s floor %s y-ground %.2f" % [q.name, vw.is_held(q), vw.ground_live_at(qp.x, qp.z), q.is_on_floor(), qp.y - vw.ground_y_at(qp.x, qp.z)])
+		for l in rg.log_lines.slice(-40):
+			print("W2 diag log: " + l.left(220))
 	_ok(hb.is_physics_processing() and b.carrier == hb and absf(hb.global_position.y - vw.ground_y_at(hb.global_position.x, hb.global_position.z)) < 0.05
 			and Vector2(hb.global_position.x - p2.x, hb.global_position.z - p2.z).length() < 1.0, "W2 the horse stands on the ground with her rider, free to go (%s)" % hb.global_position)
 	_ok(vw.respawns == 0, "W2 the net caught nobody")

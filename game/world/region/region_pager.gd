@@ -146,6 +146,7 @@ var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
+var _first: Array[Vector3] = []       # this frame's places held arrivals wait at (priority_fn), read by _held_to_front
 var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
 var _water_mat: ShaderMaterial = null
@@ -613,6 +614,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 	var best: Block = null
 	var best_d := load_m
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
+	_first = first
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
@@ -648,14 +650,16 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 
 
 ## Main-thread steps until the frame's budget is spent (time, or bytes handed to the rendering server): the misc steps
-## (sites, prefab reads, quads) first, then the blocks' commits in the order their tasks finished. At least one step a
-## frame, so the work always moves; the overrun is counted (stats["over"]).
+## (sites, prefab reads, quads) first, then the blocks' commits in the order their tasks finished. A block a held
+## arrival waits on goes before all of them (_held_to_front). At least one step a frame, so the work always moves; the
+## overrun is counted (stats["over"]).
 func _run_steps(t0: int) -> void:
 	var ran := 0
+	var held := _held_to_front()
 	while true:
 		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
 			return
-		if not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
+		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
 			var ms := Time.get_ticks_usec()
 			var mstep: Callable = _misc_steps.pop_front()
 			mstep.call()
@@ -669,6 +673,7 @@ func _run_steps(t0: int) -> void:
 		var b := _commit[0]
 		if b.steps.is_empty():
 			_commit.pop_front()
+			held = false
 			if b.state == COMMITTING:
 				b.state = LIVE
 				stats["loaded"] += 1
@@ -689,6 +694,25 @@ func _run_steps(t0: int) -> void:
 		step.call()
 		_note_step(str(step.get_method()), Time.get_ticks_usec() - s0)
 		ran += 1
+
+
+## A block in the commit queue that a held arrival waits on (its rect holds one of priority_fn's places) is moved to
+## its front, and its steps go before the misc steps: with the main thread's budget at a millisecond a frame a block's
+## commit takes tens of frames, and in the order the tasks finished the held block waited behind every block near home
+## and every site's shapes, seconds (test_region_safety W2, STREAMING.md). A block still being let go when someone
+## is held over it is the same: it cannot be asked for again until its release has run, so that goes first too.
+## True when one is in front.
+func _held_to_front() -> bool:
+	if _first.is_empty() or _commit.is_empty():
+		return false
+	for k in _commit.size():
+		var b := _commit[k]
+		if _distance(b.rect, _first) <= 0.0:
+			if k > 0:
+				_commit.remove_at(k)
+				_commit.push_front(b)
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ a block, on a worker
