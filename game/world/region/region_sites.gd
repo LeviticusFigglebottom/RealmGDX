@@ -20,6 +20,8 @@ const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const PoiPlan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+const PoiGrammar := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
 const BEL_HALF := 256.0
 
 ## The proof farmstead (the hamlet lane brings the rest): on page (1, 0), beside a lane.
@@ -82,6 +84,8 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
+	PoiPlan.plan_into(design)
 	design.index_site_pads()
 
 
@@ -453,15 +457,20 @@ func prefab(part: Dictionary) -> Dictionary:
 		kl.unlock()
 		return pf
 	var t0 := Time.get_ticks_usec()
-	if src == "-":
-		src = CraftJob._sources_hash()
-	var job := CraftJob.new()
-	job.craft = Craft.new()
-	job._src_hash = src
-	job._specs = [part.duplicate(true)]
-	job.built.resize(1)
-	job._grow(0)
-	var out: Dictionary = job.built[0]
+	var out := {}
+	if String(part["kind"]) == "poi":
+		# A place of interest grows from its own grammar (docs/cloud/l/POIS.md), not the craft job.
+		out = PoiGrammar.prefab(part["spec"])
+	else:
+		if src == "-":
+			src = CraftJob._sources_hash()
+		var job := CraftJob.new()
+		job.craft = Craft.new()
+		job._src_hash = src
+		job._specs = [part.duplicate(true)]
+		job.built.resize(1)
+		job._grow(0)
+		out = job.built[0]
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out

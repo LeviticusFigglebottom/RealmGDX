@@ -150,4 +150,144 @@ func _floaters(c: PoiCanvas) -> int:
 
 
 func _region_checks() -> void:
-	pass
+	print("-- region")
+	var vw := ValleyWorld.new()
+	root.add_child(vw)
+	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
+	var rg: RegionPager = vw.region
+	_ok(rg != null, "region opened")
+	if rg == null:
+		return
+	var seeds := [1, 2, 3, 4, 5, 6]
+	var all_kinds := {}
+	var lists := {}
+	var bad_place: Array = []
+	var bad_story := 0
+	var total := 0
+	var plan_ms: Array = []
+	var keys := ["kind", "culture", "biome", "era", "cause", "state", "hook", "leads_to"]
+	var first: RegionDesign = null
+	for sd: int in seeds:
+		var d := RegionDesign.new()
+		d.setup(vw.landscape, sd, RegionDesign.make_plan(sd), rg.use_native)
+		if first == null:
+			first = d
+		var recs := PoiSetpiecePlan.records(d)
+		plan_ms.append(snappedf(float(d.get_meta(&"poi_plan_ms", 0.0)), 0.1))
+		var seq: Array = []
+		for st: Dictionary in recs:
+			total += 1
+			var poi: Dictionary = st["poi"]
+			all_kinds[poi["kind"]] = int(all_kinds.get(poi["kind"], 0)) + 1
+			seq.append("%s/%s/%s@%d,%d" % [poi["kind"], poi["layout"], poi["state"], int((st["pos"] as Vector2).x), int((st["pos"] as Vector2).y)])
+			for k: String in keys:
+				if not poi.has(k) or String(poi[k]) == "":
+					bad_story += 1
+			var why := _placement_fault(d, st)
+			if why != "":
+				bad_place.append("seed %d %s: %s" % [sd, st["id"], why])
+			for p in range(0, (st["pads"] as PackedFloat64Array).size(), 8):
+				if not RegionSites.pad_allowed(d, st["pads"], p):
+					bad_place.append("seed %d %s: pad not allowed" % [sd, st["id"]])
+		lists[sd] = seq
+		print("  seed %d: %d places (want %d) in %.1f ms; why not more: %s" % [sd, recs.size(), int((d.get_meta(&"poi_why", {}) as Dictionary).get("want", 0)), plan_ms[-1], JSON.stringify(d.get_meta(&"poi_why", {}))])
+		if sd <= 2:
+			for st2: Dictionary in recs:
+				var c: Vector2 = st2["pos"]
+				var poi2: Dictionary = st2["poi"]
+				print("    CAMERA seed %d %-16s %-15s %-9s at (%.1f, %.2f, %.1f) facing %s; %s %s, era %s (%d y), cause %s, hook %s/%s, leads %s" % [sd, poi2["kind"], poi2["layout"], poi2["state"], c.x, float(st2["y"]), c.y, ["+z", "+x", "-z", "-x"][int(st2["rot"])], poi2["culture"], poi2["biome"], poi2["era"], int(poi2["years_ago"]), poi2["cause"], poi2["hook"], poi2["hook_detail"], poi2["leads_to"]])
+	_ok(all_kinds.size() >= 15, "all kinds stand somewhere over %d seeds: %d kinds, %s" % [seeds.size(), all_kinds.size(), JSON.stringify(all_kinds)])
+	_ok(total >= seeds.size() * 12, "%d places over %d seeds (>= 12 a valley)" % [total, seeds.size()])
+	_ok(bad_place.is_empty(), "placement: none in water, on a road or a cliff unless meant, pads allowed (%d faults) %s" % [bad_place.size(), str(bad_place.slice(0, 6))])
+	_ok(bad_story == 0, "every place carries a story record {kind, culture, biome, era, cause, state, hook, leads_to} (%d missing)" % bad_story)
+	var same := 0
+	for i in range(seeds.size() - 1):
+		var a: Array = lists[seeds[i]]
+		var b: Array = lists[seeds[i + 1]]
+		for e: String in a:
+			if e in b:
+				same += 1
+	_ok(same == 0, "two seeds in a row never give the same place twice (kind, layout, state and spot): %d repeats" % same)
+	var repeat_in_world := 0
+	for sd2: int in seeds:
+		var seen := {}
+		for e2: String in lists[sd2]:
+			var kls := e2.split("@")[0]
+			if seen.has(kls):
+				repeat_in_world += 1
+			seen[kls] = true
+	_ok(repeat_in_world == 0, "no valley holds the same kind, layout and state twice (%d)" % repeat_in_world)
+	var d2 := RegionDesign.new()
+	d2.setup(vw.landscape, 1, RegionDesign.make_plan(1), rg.use_native)
+	_ok(RegionSites.digest(d2) == RegionSites.digest(first), "determinism: seed 1 twice gives the same sites (%s)" % RegionSites.digest(first))
+	# Knobs: world.poi_density and content.dark_places, through the design's knobs.
+	var none := _with_knobs(vw, rg, {"density": 0.0, "dark": 1.0, "gore": "low"})
+	_ok(none.size() == 0, "world.poi_density 0: no places (%d)" % none.size())
+	var many := _with_knobs(vw, rg, {"density": 2.0, "dark": 1.0, "gore": "low"})
+	_ok(many.size() > PoiSetpiecePlan.records(first).size(), "world.poi_density 2: more places (%d vs %d)" % [many.size(), PoiSetpiecePlan.records(first).size()])
+	var light := _with_knobs(vw, rg, {"density": 1.0, "dark": 0.0, "gore": "low"})
+	var darks := light.filter(func(x: Dictionary) -> bool: return bool((x["poi"] as Dictionary)["dark"]))
+	_ok(darks.is_empty() and not light.is_empty(), "content.dark_places 0: no dark places (%d of %d)" % [darks.size(), light.size()])
+	var off := _with_knobs(vw, rg, {"density": 1.0, "dark": 1.0, "gore": "off"})
+	var gore_same := true
+	var offs := {}
+	for st3: Dictionary in off:
+		offs[st3["id"]] = String(st3["parts"][0]["spec"]["gore"])
+	for st4: Dictionary in PoiSetpiecePlan.records(first):
+		if offs.get(st4["id"], "") != "off":
+			gore_same = false
+	_ok(gore_same, "content.gore reaches every place's spec, and the places stand where they stood (display only)")
+	# Build time per place on the worker path (the block task calls RegionSites.prefab -> PoiSetpieceGrammar.prefab).
+	var ms: Array = []
+	var worst := 0.0
+	var worst_id := ""
+	for st5: Dictionary in PoiSetpiecePlan.records(first):
+		var pf := rg.sites_kit.prefab(st5["parts"][0])
+		ms.append(float(pf["grow_ms"]))
+		if float(pf["grow_ms"]) > worst:
+			worst = float(pf["grow_ms"])
+			worst_id = st5["id"]
+		_ok(pf.has("mesh") and pf["mesh"] != null and (pf["col"] as PackedVector3Array).size() > 0, "%s grows on the site kit (mesh, %d collision triangles, %.0f ms)" % [st5["id"], (pf["col"] as PackedVector3Array).size() / 3, pf["grow_ms"]])
+	print("  worker ms per place (seed 1): %s" % str(ms))
+	_ok(worst < 1000.0, "worker build per place: worst %.0f ms (%s); the main thread only adds the node" % [worst, worst_id])
+	var built := rg.sites_kit.build(PoiSetpiecePlan.records(first)[0], false, null, null)
+	_ok(float(built["ms"]) < 100.0, "RegionSites.build of a place once its prefab is grown: %.1f ms (< 100)" % float(built["ms"]))
+	(built["node"] as Node).free()
+	(built["body"] as Node).free()
+
+
+func _with_knobs(vw: ValleyWorld, rg: RegionPager, knobs: Dictionary) -> Array:
+	var d := RegionDesign.new()
+	d.set_meta(&"poi_knobs", knobs)
+	d.setup(vw.landscape, 1, RegionDesign.make_plan(1), rg.use_native)
+	return PoiSetpiecePlan.records(d)
+
+
+## Why a placed place breaks the rules, or "": a point of its footprint in the water (not a bridge), on a road (not a
+## road post), or the ground under it rising more than its kind allows.
+func _placement_fault(d: RegionDesign, st: Dictionary) -> String:
+	var poi: Dictionary = st["poi"]
+	var def := PoiSetpieceGrammar.kind_def(String(poi["kind"]))
+	var place := String(def.get("place", ""))
+	var c: Vector2 = st["pos"]
+	var h: Vector2 = st["half"]
+	var lo := INF
+	var hi := -INF
+	for i in 9:
+		for j in 9:
+			var p := c + Vector2(lerpf(-h.x, h.x, float(i) / 8.0), lerpf(-h.y, h.y, float(j) / 8.0))
+			var rv := d._query_river_info(p.x, p.y)
+			var wet := rv.x < 0.0 or (rv.x < 12.0 and d.design_height(p.x, p.y) <= d.water_at(p.x, p.y))
+			if wet and place != "river_span":
+				return "in the water at (%.1f, %.1f)" % [p.x, p.y]
+			if not wet:
+				var gh := d.design_height(p.x, p.y)
+				lo = minf(lo, gh)
+				hi = maxf(hi, gh)
+			if place != "on_road" and RegionSites._road_at(d, p.x, p.y).x < 0.0:
+				return "on a road at (%.1f, %.1f)" % [p.x, p.y]
+	if hi - lo > float(def.get("relief_max", 2.5)) + 0.01:
+		return "on a cliff: relief %.1f m" % (hi - lo)
+	if place == "on_road" and RegionSites._road_at(d, c.x, c.y).x > 0.0:
+		return "a road post off its road"
+	return ""

@@ -704,11 +704,26 @@ func sym_mound(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> voi
 ## Repaints the top voxel of every raised column in a rect in a role (turf on a mound).
 func _skin(c: PoiCanvas, i0: int, k0: int, i1: int, k1: int, role: String) -> void:
 	var gid := c.ids(role)
-	for k in range(maxi(k0, 0), mini(k1, c.sz - 1) + 1):
-		for i in range(maxi(i0, 0), mini(i1, c.sx - 1) + 1):
-			var t := c.vol.get_column_top(i, k)
-			if t >= c.gy:
-				c.vol.set_voxel(i, t, k, gid[int(c.h(i, k, 33) * gid.size()) % gid.size()])
+	var a0 := maxi(i0, 1)
+	var b0 := maxi(k0, 1)
+	var a1 := mini(i1, c.sx - 2)
+	var b1 := mini(k1, c.sz - 2)
+	var w := a1 - a0 + 1
+	var tops := PackedInt32Array()
+	tops.resize(w * (b1 - b0 + 1))
+	for k in range(b0, b1 + 1):
+		for i in range(a0, a1 + 1):
+			tops[(i - a0) + (k - b0) * w] = c.vol.get_column_top(i, k)
+	# Turf only where the top is near flat (a steep face stays rock).
+	for k2 in range(b0 + 1, b1):
+		for i2 in range(a0 + 1, a1):
+			var at := (i2 - a0) + (k2 - b0) * w
+			var t := tops[at]
+			if t < c.gy:
+				continue
+			var steep := absi(tops[at - 1] - t) > 1 or absi(tops[at + 1] - t) > 1 or absi(tops[at - w] - t) > 1 or absi(tops[at + w] - t) > 1
+			if not steep:
+				c.vol.set_voxel(i2, t, k2, gid[int(c.h(i2, k2, 33) * gid.size()) % gid.size()])
 
 
 func sym_rock(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
@@ -1666,8 +1681,13 @@ func sym_hull(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void
 			c.taper("timber", Vector3(ci + side * 4.0, c.gy, mk), fall, 1.4, 1.0)
 		else:
 			c.fill("canvas", int(tip.x) - 1, int(tip.y) - 12, mk - 8, int(tip.x), int(tip.y) - 2, mk - 1)
-	# Weed and sand along the waterline side.
-	c.blob("sand", Vector3(ci, c.gy - 1, ck), Vector3(beam_w * 0.9, 3, ln * 0.5), 0.3, true)
+	# Stem and stern posts rising past the gunwale.
+	for e: float in [-1.0, 1.0]:
+		var ek := float(ck) + e * ln * 0.5
+		var top := Vector3(ci - sn * side * depth * 1.4, y0 + cs * depth * 1.4, ek + e * 4.0)
+		c.taper("timber", Vector3(ci, y0, ek), top, 1.4, 1.0)
+	# Sand banked against the low side, outside the hull.
+	c.blob("sand", Vector3(ci + side * beam_w * 0.75, c.gy - 1, ck), Vector3(beam_w * 0.45, 4, ln * 0.4), 0.3, true)
 	c.hook("hold", c.at_m(ci, c.gy, ck))
 	c.add_struct(ci - int(beam_w), ck - int(ln * 0.5), ci + int(beam_w), ck + int(ln * 0.5), c.gy - 2, c.gy + int(depth) + 4, 0.0)
 	c.take(x, z, beam_w / Canvas.INV * 0.8, ln / Canvas.INV * 0.5)

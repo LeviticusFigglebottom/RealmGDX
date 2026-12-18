@@ -207,7 +207,8 @@ func ring(role: String, ci: int, ck: int, ro: float, ri_v: float, y0: int, y1: i
 		var ye := mini(y + ch - 1, y1)
 		for c: Vector2i in cols:
 			var ang := atan2(float(c.y), float(c.x))
-			var blk := int(floor((ang + PI) / TAU * ro * 1.2 + (0.5 if (row & 1) == 1 else 0.0)))
+			var bl := float(int(ms.get("block", 4)) + 3)
+			var blk := int(floor(((ang + PI) * ro) / bl + (0.5 if (row & 1) == 1 else 0.0)))
 			fill_id(shade(role, blk, row, 3), ci + c.x, y, ck + c.y, ci + c.x, ye, ck + c.y)
 		y = ye + 1
 		row += 1
@@ -422,12 +423,14 @@ func snow_pass(amount: float) -> void:
 
 ## Sand (or ash) drifted against every structure: the dry lands half bury their ruins.
 func drift_pass(amount: float) -> void:
-	if amount <= 0.0:
+	if amount < 0.2:
 		return
 	for st: Dictionary in structs:
 		var y0: int = st["y0"]
 		var hv := float(int(st["y1"]) - y0)
-		var dh := clampf(hv * 0.22 * amount, 3.0, 14.0)
+		if hv < 8.0:
+			continue
+		var dh := clampf(hv * 0.22 * amount, 2.0, 14.0)
 		var i0: int = st["i0"]
 		var k0: int = st["k0"]
 		var i1: int = st["i1"]

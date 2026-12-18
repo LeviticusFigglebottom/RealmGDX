@@ -256,7 +256,8 @@ static func _biome_pass(c: PoiCanvas, spec: Dictionary) -> void:
 	var t := c.traits
 	var weather := {"ruined": 1.0, "abandoned": 0.65, "intact": 0.15, "occupied": 0.1}
 	var wv := float(weather.get(c.state, 0.2))
-	c.drift_pass(float(t.get("drift", 0.0)) * wv)
+	if c.state in ["ruined", "abandoned"]:
+		c.drift_pass(float(t.get("drift", 0.0)) * wv)
 	var cause := String(spec.get("cause", ""))
 	var charred := cause.contains("fire") or cause.contains("burn") or float(t.get("char", 0.0)) > 0.0 and c.state == "ruined"
 	if charred and c.state in ["ruined", "abandoned"]:
