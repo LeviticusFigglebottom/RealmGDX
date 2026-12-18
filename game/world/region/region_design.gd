@@ -32,20 +32,22 @@ const BANK_M := 3.0                   # the bank eases into the channel over thi
 const COUNTRY_REL := "world/region_country.json"
 const LANDFORMS_REL := "themes/fantasy/lands/landforms.json"
 const NC := 9                         # country numbers per biome at the head of its `bparam` block
-const NL := 13                        # landform kinds; each biome has [amplitude, scale] per kind after its country
+const NL := 14                        # landform kinds; each biome has [amplitude, scale] per kind after its country
 const NP := NC + NL * 2               # numbers per biome in `bparam`
 enum { P_FOREST, P_OAK, P_BIRCH, P_PINE, P_SPRUCE, P_ROCK, P_DRY, P_MOSS, P_ROUGH }
 ## Landform kinds, in the order of landforms.json "kinds".
-enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH }
-const LF_NAMES: Array[String] = ["mesa", "canyon", "dune", "crag", "tor", "hollow", "hummock", "pool", "cone", "lava", "terrace", "cliff", "bench"]
+enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE }
+const LF_NAMES: Array[String] = ["mesa", "canyon", "dune", "crag", "tor", "hollow", "hummock", "pool", "cone", "lava", "terrace", "cliff", "bench", "mire"]
 ## The landforms' global numbers (`_lfk`), from landforms.json.
 enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
-	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX, K_N }
+	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
+	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_N }
 const LAKE_N := 5                     # numbers per lake in `_lakes`: x, z, radius, level, depth
 ## What `node()` writes into its scratch array. O_LF: the landforms' relief before it fades (m); O_PA / O_PS: the
 ## pools' blended density and density x radius; O_TA / O_TS: the river terraces' strength and strength x step;
-## O_BA / O_BS: the hillside benches' (field terraces') strength and strength x step.
-enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_BA, O_BS, O_N }
+## O_BA / O_BS: the hillside benches' (field terraces') strength and strength x step; O_MA / O_MS: the mires'
+## density and density x radius.
+enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_BA, O_BS, O_MA, O_MS, O_N }
 
 var bel: ValleyLandscapeBuilder
 var plan := {}
@@ -74,6 +76,7 @@ var biome_ids: Array = []
 var _lfk := PackedFloat64Array()
 var _lf_has := PackedByteArray()
 var _lakes := PackedFloat64Array()
+var _falls_s := PackedFloat64Array()     # [the plan's river surface at a lip, the drop (m)] per falls
 var lake_liking := PackedFloat64Array()  # per biome, 0..1
 var landform_data := {}
 ## The lakes as records for later lanes: {pos: Vector2, radius, level, depth}.
@@ -170,6 +173,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_lfk[K_LF_ON] = 0.0                   # the roads' beds are laid on the ground without landforms
 	_setup_pads()
 	_setup_river()
+	_choose_falls()
 	_setup_roads()
 	_lfk[K_LF_ON] = 1.0
 	_setup_lakes()
@@ -181,7 +185,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 		"up_base": _up_base, "dn_base": _dn_base, "rb_start": _rb_start, "rb_items": _rb_items,
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
-		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes}
+		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s}
 	native = null
 	if use_native and RegionPageField.kernel_ok():
 		native = ClassDB.instantiate(&"RegionDesignKernel")
@@ -249,6 +253,7 @@ func _landform_params() -> void:
 	lake_liking = PackedFloat64Array()
 	lake_liking.resize(_bk)
 	var pool_max := 0.0
+	var mire_max := 0.0
 	for k in _bk:
 		var p: Dictionary = table.get(String(biome_ids[k]), {})
 		lake_liking[k] = float(p.get("lake", 0.0))
@@ -264,6 +269,8 @@ func _landform_params() -> void:
 				_lf_has[k] = 1
 				if q == LF_POOL:
 					pool_max = maxf(pool_max, a)
+				if q == LF_MIRE:
+					mire_max = maxf(mire_max, a)
 	var fade: Dictionary = lf.get("fade", {})
 	var road_m: Array = fade.get("road_m", [6.0, 30.0])
 	var riv_m: Array = fade.get("river_m", [14.0, 40.0])
@@ -291,6 +298,12 @@ func _landform_params() -> void:
 	_lfk[K_TOR] = float(shp.get("tor", 0.8))
 	_lfk[K_LF_ON] = 0.0
 	_lfk[K_POOL_MAX] = minf(pool_max * 1.7, 1.0)     # (the densest clump's)
+	var mire: Dictionary = lf.get("mire", {})
+	_lfk[K_MIRE_CELL] = float(mire.get("cell_m", 130.0))
+	_lfk[K_MIRE_DEPTH] = float(mire.get("depth_m", 0.6))
+	_lfk[K_MIRE_ISLE] = float(mire.get("isle", 0.62))
+	_lfk[K_MIRE_MAX] = mire_max
+	_lfk[K_CANYON_WALL] = float(shp.get("canyon_wall", 0.05))
 	landform_data = lf
 
 
@@ -574,7 +587,7 @@ func _setup_roads() -> void:
 			var pz := float(p.y)
 			var y := _height(px, pz, o)
 			if o[O_EDGE] < 6.0:
-				y = maxf(y, _level(o[O_S]) + 0.7)
+				y = maxf(y, _level_f(o[O_S]) + 0.7)
 			for bg: Dictionary in bridge_by_road.get(id, []):
 				var rel := Vector2(px, pz) - (bg["pos"] as Vector2)
 				var bd: Vector2 = bg["dir"]
@@ -732,34 +745,107 @@ func _setup_lakes() -> void:
 		lakes.append({"pos": Vector2(x, z), "radius": rad, "level": level, "depth": depth_m})
 
 
-## Where the river's level falls more than falls.min_drop_m within falls.within_m of its course: a falls record each
-## (inside the bounds, outside Belorgard's square, which has its own falls). {pos, dir, top_y, foot_y, drop}.
+## Falls where the plan's river runs steepest (landforms.json falls): the steepest stretch of falls.window_m inside
+## the bounds and clear of Belorgard's blend, bridges and the bounds' rise, if it drops at least
+## falls.min_window_drop_m; the drop from a seeded hash in falls.height_m. The gorge below the lip, where the water runs
+## lower (_level_f), must stay inside the same clear ground. At most falls.per_river, falls.min_gap_m apart.
+func _choose_falls() -> void:
+	_falls_s = PackedFloat64Array()
+	var cfg: Dictionary = landform_data.get("falls", {})
+	var want := int(cfg.get("per_river", 1))
+	var win := float(cfg.get("window_m", 80.0))
+	var min_drop := float(cfg.get("min_window_drop_m", 0.75))
+	var hr: Array = cfg.get("height_m", [2.0, 3.5])
+	var clear := float(cfg.get("clear_belorgard_m", 60.0))
+	var gap := float(cfg.get("min_gap_m", 300.0))
+	var n := _rx.size()
+	if want <= 0 or n < 3:
+		return
+	# Downstream order (the plan's surface falls along it).
+	var order: Array[int] = []
+	for i in n:
+		order.append(i if _rs[0] >= _rs[n - 1] else n - 1 - i)
+	var ok_at := func(i: int) -> bool:
+		var x := _rx[i]
+		var z := _rz[i]
+		if maxf(absf(x), absf(z)) > half - 40.0:
+			return false
+		var bx := maxf(absf(x) - HALF_B, 0.0)
+		var bz := maxf(absf(z) - HALF_B, 0.0)
+		if sqrt(bx * bx + bz * bz) < BLEND_MAX_M + clear:
+			return false
+		for bp: Vector2 in bridges_plan():
+			if bp.distance_to(Vector2(x, z)) < 60.0:
+				return false
+		return true
+	var cands: Array = []
+	for a in n:
+		var i: int = order[a]
+		if not ok_at.call(i):
+			continue
+		var run := 0.0
+		for b in range(a + 1, n):
+			run += Vector2(_rx[order[b]], _rz[order[b]]).distance_to(Vector2(_rx[order[b - 1]], _rz[order[b - 1]]))
+			if run > win:
+				var drop: float = _rs[i] - _rs[order[b]]
+				if drop >= min_drop:
+					cands.append([drop, a])
+				break
+	cands.sort_custom(func(p: Array, q: Array) -> bool:
+		return p[0] > q[0] if p[0] != q[0] else int(p[1]) < int(q[1]))
+	var lips: Array[Vector2] = []
+	for cd: Array in cands:
+		if _falls_s.size() / 2 >= want:
+			break
+		var a: int = cd[1]
+		var i: int = order[a]
+		var lip := Vector2(_rx[i], _rz[i])
+		var near := false
+		for l in lips:
+			if l.distance_to(lip) < gap:
+				near = true
+		if near:
+			continue
+		var dh := floorf(lerpf(float(hr[0]), float(hr[1]), _hash2(a, 7, seed_val + 531)) * 4.0) * 0.25
+		var cap := _level(_rs[i]) - dh
+		var fine := true
+		for b in range(a + 1, n):
+			if _level(_rs[order[b]]) <= cap:
+				break
+			if not ok_at.call(order[b]):
+				fine = false
+				break
+		if not fine:
+			continue
+		lips.append(lip)
+		_falls_s.append(_rs[i])
+		_falls_s.append(dh)
+
+
+## The plan's region bridges' positions (Vector2 each): _choose_falls runs before _setup_roads records them.
+func bridges_plan() -> Array:
+	var out: Array = []
+	for bg: Dictionary in plan["bridges"]:
+		if not bool(bg["basin"]):
+			out.append(bg["pos"])
+	return out
+
+
+## A record for each falls `_choose_falls` made: {pos (the lip's middle), dir (downstream), top_y, foot_y, drop,
+## half_width (the river's)}. The pages draw them (RegionFeatures); later lanes read them.
 func _setup_falls() -> void:
 	falls = []
-	var cfg: Dictionary = landform_data.get("falls", {})
-	var min_drop := float(cfg.get("min_drop_m", 1.0))
-	var within := float(cfg.get("within_m", 14.0))
 	var n := _rx.size()
-	var i := 0
-	while i < n - 1:
-		var p := Vector2(_rx[i], _rz[i])
-		var top := _level(_rs[i])
-		var run := 0.0
-		var hit := -1
-		for j in range(i + 1, n):
-			run += Vector2(_rx[j], _rz[j]).distance_to(Vector2(_rx[j - 1], _rz[j - 1]))
-			if run > within:
-				break
-			if top - _level(_rs[j]) >= min_drop:
-				hit = j
-				break
-		var inside := maxf(absf(p.x), absf(p.y)) < half and maxf(absf(p.x), absf(p.y)) > HALF_B
-		if hit >= 0 and inside:
-			var q := Vector2(_rx[hit], _rz[hit])
-			falls.append({"pos": (p + q) * 0.5, "dir": (q - p).normalized(), "top_y": top, "foot_y": _level(_rs[hit]), "drop": top - _level(_rs[hit])})
-			i = hit
-		else:
-			i += 1
+	for k in range(0, _falls_s.size(), 2):
+		for i in n:
+			if _rs[i] != _falls_s[k]:
+				continue
+			var dn := i + 1 if (i + 1 < n and _rs[i + 1] < _rs[i]) else i - 1
+			var dir := Vector2(_rx[dn] - _rx[i], _rz[dn] - _rz[i]).normalized()
+			var top := _level(_falls_s[k])
+			falls.append({"pos": Vector2(_rx[i], _rz[i]), "dir": dir, "top_y": top, "foot_y": top - _falls_s[k + 1],
+				"drop": _falls_s[k + 1], "half_width": _rw[i]})
+			break
 
 
 var _caves: Array = []
@@ -929,6 +1015,18 @@ func own_weight(x: float, z: float) -> float:
 
 ## The water level of the stretch of river whose surface the plan puts at `s`: the river comes down in 0.25 m
 ## steps from Belorgard's upper river and from its lower river, so every level is a pure function of the place.
+## The river's level with its falls (`_falls_s`: [the plan's surface at the lip, the drop] each): below a lip the
+## water runs lower by the drop, in a gorge that shallows out downstream until the river's own level meets it again.
+func _level_f(s: float) -> float:
+	var lv := _level(s)
+	for k in range(0, _falls_s.size(), 2):
+		if s < _falls_s[k]:
+			var cap := _level(_falls_s[k]) - _falls_s[k + 1]
+			if lv > cap:
+				lv = cap
+	return lv
+
+
 func _level(s: float) -> float:
 	if s >= _s_mid:
 		return _up_base + 0.25 * floor((s - _s_in) * 4.0 + 0.5)
@@ -1032,6 +1130,8 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	var ts := 0.0
 	var ba := 0.0
 	var bs := 0.0
+	var ma := 0.0
+	var ms := 0.0
 	for b in k:
 		var w := (float(_bio[o00 + b]) * w00 + float(_bio[o10 + b]) * w10 + float(_bio[o01 + b]) * w01 + float(_bio[o11 + b]) * w11) / 255.0
 		var pb := b * NP
@@ -1060,6 +1160,9 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 					elif q == LF_BENCH:
 						ba += w * a
 						bs += w * a * sc
+					elif q == LF_MIRE:
+						ma += w * a
+						ms += w * a * sc
 					else:
 						lf += w * _lf_shape(q, x, z, a, sc)
 	o[O_LF] = lf
@@ -1069,6 +1172,8 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	o[O_TS] = ts
 	o[O_BA] = ba
 	o[O_BS] = bs
+	o[O_MA] = ma
+	o[O_MS] = ms
 	o[O_FOREST] = acc0
 	o[O_OAK] = acc1
 	o[O_BIRCH] = acc2
@@ -1090,11 +1195,12 @@ func _lf_shape(q: int, x: float, z: float, a: float, sc: float) -> float:
 		var butte := _lfk[K_MESA_BUTTE]
 		return a * (_ss(cap - 0.09, cap - 0.01, n) * 0.12 + _ss(cap - 0.01, cap + 0.015, n) * 0.53 + _ss(butte, butte + 0.02, n) * 0.35)
 	if q == LF_CANYON:
-		# Flat-floored trenches along a noise's middle line, shallowing out in places so they can be walked out of.
+		# Flat floors some tens of metres wide between steep walls, along a noise's middle line; shallowing out in
+		# places, so a canyon can be walked into and out of.
 		var r := absf(_fb(x * f - 3.3, z * f + 5.9, 3, 419) * 2.0 - 1.0)
 		var fl := _lfk[K_CANYON_FLOOR]
 		var deep := _ss(0.25, 0.6, _vnoise(x * f * 0.5 + 2.1, z * f * 0.5 - 7.7, seed_val + 421))
-		return -a * (1.0 - _ss(fl, fl * 2.5, r)) * deep
+		return -a * (1.0 - _ss(fl, fl + _lfk[K_CANYON_WALL], r)) * deep
 	if q == LF_DUNE:
 		# Long ridges across the wind: a long gentle back, a short steep slip face downwind; crests wander and rise
 		# and fall along their length.
@@ -1188,7 +1294,60 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 			o[O_WATER] = lv
 			if r - re < o[O_EDGE]:
 				o[O_EDGE] = r - re
-	if _lfk[K_POOL_MAX] <= 0.0:
+	var in_mire := false
+	if _lfk[K_MIRE_MAX] > 0.0:
+		# A mire: one wide sheet of shallow water in a cell of the mire grid, broken by hummock islands.
+		var mc := _lfk[K_MIRE_CELL]
+		var mi := floorf(x / mc)
+		var mj := floorf(z / mc)
+		var mii := int(mi)
+		var mjj := int(mj)
+		var mg := _hash2(mii, mjj, seed_val + 511)
+		if mg < _lfk[K_MIRE_MAX]:
+			var mx := (mi + 0.3 + 0.4 * _hash2(mii, mjj, seed_val + 513)) * mc
+			var mz := (mj + 0.3 + 0.4 * _hash2(mii, mjj, seed_val + 515)) * mc
+			var qx := x - mx
+			var qz := z - mz
+			var mlim := mc * 0.3
+			var md2 := qx * qx + qz * qz
+			var mbx := maxf(absf(mx) - HALF_B, 0.0)
+			var mbz := maxf(absf(mz) - HALF_B, 0.0)
+			if md2 < mlim * mlim and absf(mx) <= half - 160.0 and absf(mz) <= half - 160.0 and mbx * mbx + mbz * mbz >= BLEND_MAX_M * BLEND_MAX_M:
+				var mcen := _pool_centre(mx, mz)
+				if mcen[3] > mg:
+					var mrim := _lfk[K_POOL_RIM]
+					var mrad := mcen[4] / mcen[3]
+					if mrad * 1.25 > mlim - mrim * 2.0:
+						mrad = (mlim - mrim * 2.0) / 1.25
+					var mro := mrad * 1.25
+					var mre := mrad * (0.75 + 0.5 * _vnoise(x * 0.045 + 7.7, z * 0.045 - 3.9, seed_val + 517))
+					var mlv := floorf(mcen[2] * 4.0) * 0.25
+					var mr := sqrt(md2)
+					if mr < mro + mrim * 2.0:
+						in_mire = true
+					if mr < mre:
+						var isl := _vnoise(x * 0.11 + 5.1, z * 0.11 - 2.3, seed_val + 519) * 0.7 + _vnoise(x * 0.31 - 1.4, z * 0.31 + 6.6, seed_val + 521) * 0.3
+						var th := _lfk[K_MIRE_ISLE]
+						if isl > th:
+							h = mlv + 0.1 + (isl - th) * 3.0
+						else:
+							var mbot := mlv - _lfk[K_MIRE_DEPTH] * (1.0 - _ss(0.7, 1.0, mr / mre))
+							if h > mbot:
+								h = mbot
+						o[O_WATER] = mlv
+						if mr - mre < o[O_EDGE]:
+							o[O_EDGE] = mr - mre
+					elif mr < mro + mrim:
+						if h < mlv + 0.25:
+							h = mlv + 0.25
+						o[O_WATER] = mlv
+						if mr - mre < o[O_EDGE]:
+							o[O_EDGE] = mr - mre
+					elif mr < mro + mrim * 2.0:
+						var msk := mlv + 0.25 - (mr - mro - mrim) * 0.5
+						if h < msk:
+							h = msk
+	if _lfk[K_POOL_MAX] <= 0.0 or in_mire:
 		return h
 	# Pools: at most one in a cell of the pool grid, wholly inside it; whether it is there, how big and how high its
 	# water stands are read at its centre, so every point of a pool agrees.
@@ -1247,10 +1406,11 @@ func _basins(x: float, z: float, h: float, o: PackedFloat64Array) -> float:
 	return h
 
 
-## A pool's centre: [density, density x radius, the ground's height without landforms], or density 0 where a road,
+## A pool's or a mire's centre: [pool density, pool density x radius, the ground's height without landforms, mire
+## density, mire density x radius], or densities 0 where a road,
 ## the river or a hamlet's pad is too near for a pool.
 func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
-	var out := PackedFloat64Array([0.0, 0.0, 0.0])
+	var out := PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0])
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_river(cx, cz, o)
@@ -1272,6 +1432,8 @@ func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
 	out[0] = o[O_PA]
 	out[1] = o[O_PS]
 	out[2] = _elev(cx, cz) + o[O_ROUGH] * (meso * 6.0 + med * 2.4) + fine * 0.35
+	out[3] = o[O_MA]
+	out[4] = o[O_MS]
 	return out
 
 
@@ -1383,7 +1545,7 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		if h < keep:
 			h = keep
 		if edge < 12.0:
-			var level := _level(s)
+			var level := _level_f(s)
 			o[O_WATER] = level
 			if edge < BANK_M:
 				var bed := level - depth
@@ -1600,7 +1762,7 @@ func water_at(x: float, z: float) -> float:
 	o.resize(O_N)
 	_river(x, z, o)
 	if o[O_EDGE] < 12.0:
-		return _level(o[O_S])
+		return _level_f(o[O_S])
 	if maxf(absf(x), absf(z)) <= HALF_B:
 		return NO_WATER
 	# A lake or a pool: the design node's own water (the kernel's when it is there: the same bits).
