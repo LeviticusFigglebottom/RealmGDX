@@ -17,6 +17,10 @@ request (INBOX_C 18:58, cloud D's PLAN_WORLD.md 8a), **planner revision 3** (`49
 own bed above its falls); then merged integration @ `292dada3` (`f55f7405`), which carries cloud D's valley and
 this lane's revision-2 files. Hand-over at the end ("Hand-over (fifth C session)").
 
+Seventh C session: merged integration @ `abe8c832`, `07954815`, `2b115976`, `d0579628`, `4881c47a` and `eaaf71f4` (all
+clean; none touched this lane's files) and **proved revision 3** on the merged head (section "Gates (seventh C session)").
+Planner output unchanged since `fd004c95`: `version` 1, `planner_rev` 3, goldens seed1 `6855936a...`.
+
 ## Changes for consumers (cloud D)
 
 The layout is unchanged: still `version` 1, no key removed, renamed or retyped. A consumer built to version 1
@@ -35,6 +39,50 @@ needs no change. What did change:
 | fourth C session | PLAN_FORMAT section 8 "Walking the highroads": the walk order (first unused region highroad in `roads` order, the same as rule 6c and `RegionDesign.highroad_from`) and that an edge node lies exactly on the bounds; test RGN-I1 now checks the latter on all 34 plans. No output change, goldens unchanged | nothing to change |
 | **`493e7cc4`** | **Planner revision 3** (`planner_rev` 3). The river's `surface_y` covers Belorgard's own bed above its falls: from the north edge to the falls every point is at least `rules.river.reach_depth_m` (0.95 m) over the highest bed from its latitude down to the falls, rounded up to 1/16 m, and never rises downstream; the upstream river climbs from that level at the old grade. The bed comes from the new input `basin_reach` (`RegionPlanInputs.basin_reach(seed, basin, rules)`: Belorgard's design ground, `ValleyLandscapeBuilder.sample_height`, for the seed, highest within 1.5 m of the river's middle, every 0.5 m, rounded to 0.25 m). Seed 1: bed 18.0 m at the border (D measured 18.0 m on the built field), river 19.0 m there (was 10.9375); seed 7 19.25 m, seed 42 19.75 m. Inside the basin above the falls `surface_y` now stands over the basin's 10.95 upper water (12.25 m at the lip at seed 1, where the bed is 11.25 m), then falls to -1.6 as before | **D: remove the lift** in `cloud-d-shape` (`RegionDesign`, the block after `_setup_bel_reach()`): its test compares Belorgard's bed with `VoxelOverworld.UPPER_WATER_Y`, not with the plan's level, so it would still fire and flatten the plan's in-basin levels to its own `top` (18.95 at seed 1, under the plan's 19.0). `bel_reach` itself (the water level the region draws in Belorgard's channel) can stay or read the plan's in-basin `surface_y` instead; `_s_in` (`sy[first]`) is now 19.0 at seed 1, not 10.9375. The upstream river, the elevation lattice beside it (it follows the river's level), hamlet `ground_y`, bridge `deck_y`/`water_y` and some routes move. Golden digests (from `fd004c95`): seed1 `6855936a...`, seed7 `eb49321d...`, seed424242 tiny cold `092a3b07...`, Chronicle-fed `0f3bd6f7...` (the `38f2c583...` set of `493e7cc4` is void); any pin from revision 2 must be re-taken. Format `version` 1, no key removed, renamed or retyped; `basin_reach` is an input only (not echoed into the plan, not in `data_digest`). The three tunables are `RegionPlan.REACH_DEPTH_M` 0.95, `REACH_STEP_M` 0.5, `REACH_PROBE_M` 1.5 in code (`e26103cd`; a rules file may override them as `river.reach_depth_m`, `reach_step_m`, `reach_probe_m`), so `data/world/region_rules.json` stays byte-identical to integration and the shipped caches' data key does not move. Validator rule 3b; tests RGN-C7 to C11 |
 | `da27fa6b` | PLAN_FORMAT section 8: written down what was true but unstated: `from`/`to` carry no direction; a highroad is cut at junctions; edge node ids and kinds; hub `radius_m`/`ground_y` nominal; `synthetic` iff `settlement_id` 0; **plan hamlets are the Chronicle settlements nearest the hub, not `ValleyMap`'s roster order: match by `settlement_id`** | nothing to change, except a consumer that pairs plan hamlets with roster hamlets by index (see "For cloud D") |
+
+## For cloud D (seventh C session): take revision 3
+
+- **Commit to take: `claude/cloud-c-region` at the commit that adds this section** (its parent `5c3a84c1` is the
+  proven tree; it merges integration `eaaf71f4`). Against integration it changes only this lane's files:
+  `region_planner.gd`, `region_plan.gd`, `region_plan_inputs.gd`, `region_plan_validator.gd`, `test_region_plan.gd`,
+  `PLAN_FORMAT.md`, this README and the PNGs here. No `data/` file, no D file, no `gdx/`.
+- **The river change (PLAN_WORLD.md 8a, item 1):** `river.surface_y` from the north edge down to Belorgard's falls
+  now covers Belorgard's own bed: at `basin_range[0]` (the north border) seed 1 gives **19.0 m** (bed 18.0 m + 0.95 m,
+  rounded up to 1/16 m; was 10.9375), seed 7 19.25 m, seed 42 19.75 m. Inside the basin the level falls to 12.25 m
+  at the lip (seed 1), then -1.6 m below the falls as before; it never rises downstream. Upstream the river climbs
+  from 19.0 at the old grade, and the elevation lattice beside it, hamlet `ground_y`, bridge `deck_y`/`water_y` and
+  some routes follow. Goldens: seed1 `6855936a...`, seed7 `eb49321d...`, seed424242 tiny cold `092a3b07...`.
+- **What D must change with it (D's files, not done here):** `RegionDesign._setup_river` sets
+  `_up_base = VoxelOverworld.UPPER_WATER_Y` (10.95) and `_level(s) = _up_base + (s - _s_in)` with `_s_in = sy[first]`.
+  On integration as it stands, taking revision 3 alone therefore draws the region's upstream water about 8 m under
+  the plan's surface (banks are kept at `s + 0.7`, so the channel becomes an 8 m slot) and the step at Belorgard's
+  border stays. The cure is D's: base the upper level on the plan, e.g. `_up_base = maxf(VoxelOverworld.UPPER_WATER_Y,
+  _s_in)`, and drop the lift block after `_setup_bel_reach()` on `claude/cloud-d-shape` (its test compares the bed
+  with 10.95, so it would still fire and flatten the plan's in-basin levels to its own `top`, 18.95 at seed 1, under
+  the plan's 19.0). `bel_reach` can stay or read the plan's in-basin `surface_y`. The region suites on integration
+  do not catch the 8 m slot (they passed or failed the same with and without revision 3, see the gates below).
+- Not done: 8a item 2 (ground beside the river not under its surface within 150 m) and item 3 (shoulders); see
+  "Open items".
+
+## Gates (seventh C session, Linux, box shared by 7 lanes)
+
+Revision 3 is proven on `40c136d2` (= this branch merged with integration `4881c47a`); `5c3a84c1` adds only
+integration's `eaaf71f4` (two release-package test files), on which data_tools was rerun.
+
+| Gate | Head | Result |
+|---|---|---|
+| test_region_plan | `40c136d2` (also `9f7cd57f`, `1768a635`) | 76/76; goldens match; RGN-C8 seed 1 bed 18.00, surface 19.00; RGN-C10 seed 42 bed 18.75, surface 19.75 |
+| test_region_pages | `40c136d2` | PASS (on `1768a635` it failed "native design nodes equal GDScript's as doubles ... 1 numbers differ": the test compared the kernel's heights with `sample_height`, which includes F's settlement pads; integration's `cf413767` compares with `design_height`. Diagnosed: both differing points lay on settlement pads, the kernel equalled `design_height` there) |
+| test_region_readers / callers / places / sites / far | `40c136d2` | readers 35/35, callers 15/15, places 31/31 (rc 0; a "222 RID allocations leaked at exit" engine line after the pass), sites PASS, far PASS (15) |
+| test_settlement_planner / test_settlement_build | `40c136d2` | 20/20 / 8/8 |
+| test_region_safety | `40c136d2` | 81 passed, 2 failed: W1 "the block under it was the first to come", W1 "it stands on live ground where it was bound" (held 60 s at (600, 100), then set down at the border, (252, 16, 100)). **Same on integration without revision 3** (`d0579628` in a scratch worktree: the same two plus R1 "the load holds the player ... page is not built", which also failed once on this branch and passed once). Likely cause: the page's block is not streamed within the 60 s hold on a box with 3 Godots on 4 cores; the PC reported safety 83/83 |
+| test_region_valley_build | `40c136d2` | 1 failed: "the farmstead's craft is drawn: 3 meshes (its 5 parts and the hedge)". **Same on integration `4881c47a`** (scratch worktree); passed on `1768a635`. Likely cause: integration's merged mesher (prod-perf `e45133b4`) draws a site's craft in fewer meshes than the test's `parts + 1` |
+| dump_region_plan (seeds 1, 7, 800 px) | `1768a635`, planner identical to now | both valid, digests = goldens; looked at both: river runs north to south through the basin, highroads east-west to the edges, three hamlets each on a lane, sites on trails; nothing odd at the north entry |
+| data_tools_ci.sh | `40c136d2`; `5c3a84c1` | 55/55 on both |
+| overhaul_checks_ci.sh | `40c136d2` | exit 0: rig_scale, road_vignettes PASS; four NEEDS_PC |
+| shipped_cache_check.sh | `40c136d2` | PASS, 14 files byte-equal (no CONTENT_VERSION change: no data or generator change here) |
+
+Note: `shipped_cache_check.sh` needs `GODOT=<godot binary>` on Linux; without it it fails "bake failed (exit 127)".
 
 ## For cloud F (fifth C session: `STATUS_F.md` on `claude/cloud-hub` as of 17:45 UTC, tip `159cf84b`)
 
