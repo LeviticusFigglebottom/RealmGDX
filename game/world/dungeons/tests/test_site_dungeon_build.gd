@@ -2,7 +2,7 @@ extends SceneTree
 ## Site dungeon voxels (docs/slice/site-dungeons/REALIZER.md): for every kind of data/themes/fantasy/dungeons/kinds.json,
 ## SEEDS plans across tiers 1..6 (tier = 1 + seed index % 6), every level built by SiteDungeonBuilder and walked by
 ## SiteDungeonWalk (every room, link point and mission point reached by the capsule, headroom, doors, stairs), the
-## occupants of each level placed by DungeonOccupants on the flood (every one reachable), the same plan builds the
+## occupants of each level placed by SiteDungeonOccupants on the flood (every pack, every body reachable), the same plan builds the
 ## same voxel_hash, a different seed a different one, and (once per kind) the fast flood agrees with
 ## DungeonWalkability's whole-volume _WalkGrid on which rooms are reached. Levels build and lint on the
 ## WorkerThreadPool (the builder is pure).
@@ -42,22 +42,6 @@ func _rec(kind: String, seed: int, tier: int, biome := "mixed_forest") -> Dictio
 	return SiteDungeonRecord.from_dict({site_id = "d%d" % seed, seed = seed, kind = kind, tier = tier, biome = biome})
 
 
-## The occupant roster of one level from the plan's packs (DungeonOccupants' line shape): a pack in the built
-## level's hero room (or on a level with no side room) holds the hero room, the rest take side rooms.
-static func roster(p: Dictionary, level: int, b: Dictionary) -> Array:
-	var out: Array = []
-	var sides := 0
-	for rid: String in (b.rooms as Dictionary).keys():
-		if not String((b.rooms[rid] as Dictionary).kind) in ["hero_room", "vestibule"]:
-			sides += 1
-	for pk: Dictionary in (p.occupants as Dictionary).get("packs", []):
-		if int(pk.level) != level:
-			continue
-		var hero := String(pk.role) == "boss" or String(pk.room) == String(b.hero_room) or sides == 0
-		out.append({species = String(pk.species), count = pk.count, where = "hero_room" if hero else "side_room", matter = ""})
-	return out
-
-
 ## One job: build a level, walk it, place its occupants. Returns a small report.
 static func job(p: Dictionary, level: int) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
@@ -69,20 +53,30 @@ static func job(p: Dictionary, level: int) -> Dictionary:
 	var occ_ok := true
 	var occ_n := 0
 	var occ_err := ""
-	var ros := roster(p, level, b)
-	if not ros.is_empty() and not reach.is_empty():
-		var o := DungeonOccupants.plan(b, reach, int(p.seed) + level, null, ros)
+	var moved := 0
+	var trimmed := 0
+	var packs := 0
+	for pk: Dictionary in (p.occupants as Dictionary).get("packs", []):
+		if int(pk.level) == level:
+			packs += 1
+	if packs > 0:
+		var o := SiteDungeonOccupants.plan(p, level, b, reach)
+		moved = (o.moved as Array).size()
+		trimmed = (o.trimmed as Array).size()
 		for oc: Dictionary in o.occupants:
 			occ_n += 1
 			if not DungeonOccupants.is_reachable(reach, oc.cell):
 				occ_ok = false
 				occ_err = "unreachable %s at %s" % [oc.species, oc.cell]
-		if (o.occupants as Array).is_empty():
+		if not bool(o.ok):
 			occ_ok = false
-			occ_err = "none placed: %s" % str(o.errors)
+			occ_err = "packs not placed: %s" % str((o.errors as Array).slice(0, 3))
+		elif SiteDungeonOccupants.plan(p, level, b, reach).layout_hash != o.layout_hash:
+			occ_ok = false
+			occ_err = "occupant layout not deterministic"
 	var t3 := Time.get_ticks_usec()
 	return {level = level, ok = bool(w.ok), violations = w.violations, hash = String(b.voxel_hash), occ_ok = occ_ok, occ_n = occ_n,
-		occ_err = occ_err, build_ms = (t1 - t0) / 1000.0, walk_ms = (t2 - t1) / 1000.0, occ_ms = (t3 - t2) / 1000.0,
+		occ_err = occ_err, moved = moved, trimmed = trimmed, build_ms = (t1 - t0) / 1000.0, walk_ms = (t2 - t1) / 1000.0, occ_ms = (t3 - t2) / 1000.0,
 		links = (b.link_points as Dictionary).size(), points = (b.mission_points as Dictionary).size(), style = String(b.style)}
 
 
@@ -125,6 +119,9 @@ func _run() -> void:
 		var bms := 0.0
 		var wms := 0.0
 		var oms := 0.0
+		var n_moved := 0
+		var n_bodies := 0
+		var n_trim := 0
 		var max_b := 0.0
 		var max_w := 0.0
 		var by_style := {}
@@ -132,6 +129,9 @@ func _run() -> void:
 			bms += float(r.build_ms)
 			wms += float(r.walk_ms)
 			oms += float(r.occ_ms)
+			n_moved += int(r.moved)
+			n_bodies += int(r.occ_n)
+			n_trim += int(r.trimmed)
 			max_b = maxf(max_b, float(r.build_ms))
 			max_w = maxf(max_w, float(r.walk_ms))
 			by_style[r.style] = int(by_style.get(r.style, 0)) + 1
@@ -147,7 +147,7 @@ func _run() -> void:
 		tot_levels += results.size()
 		_ok("W:%s" % kind, bad == 0, "%d seeds, %d levels walk clean (styles %s)" % [SEEDS, results.size(), str(by_style)],
 			first if bad > 0 else "build mean %.0f ms max %.0f, walk mean %.0f ms max %.0f, %.1f s wall" % [bms / n, max_b, wms / n, max_w, (Time.get_ticks_msec() - tk) / 1000.0])
-		_ok("O:%s" % kind, occ_bad == 0, "occupants placed reachable on every level", first_occ if occ_bad > 0 else "occupants mean %.0f ms" % (oms / n))
+		_ok("O:%s" % kind, occ_bad == 0, "every pack placed reachable in its room (or the nearest standable one), deterministic", first_occ if occ_bad > 0 else "%d bodies, %d spilled to a neighbouring room, %d trimmed in tight rooms, occupants mean %.0f ms" % [n_bodies, n_moved, n_trim, oms / n])
 		# determinism and seed sensitivity
 		var pa := SiteDungeonPlanner.plan(_rec(kind, 4242, 3), knobs, RU, TH)
 		var pb := SiteDungeonPlanner.plan(_rec(kind, 4243, 3), knobs, RU, TH)
