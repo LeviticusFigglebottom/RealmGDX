@@ -20,6 +20,10 @@ func _init() -> void:
 		elif a.begins_with("only="):
 			only = a.get_slice("=", 1)
 	var craft := Craft.new()
+	if OS.get_cmdline_user_args().has("batch=1"):
+		_batch_parts(craft)
+		quit(0)
+		return
 	var kinds: Array = []
 	for t: StringName in M4StructureBuilder.ALL_TYPES:
 		kinds.append(["structure", String(t)])
@@ -79,3 +83,34 @@ static func _verts(m: ArrayMesh) -> int:
 	for s in m.get_surface_count():
 		v += m.surface_get_array_len(s)
 	return v
+
+
+## batch=1: where Kit.Batch.add_mesh spends its time on one house (RegionSites.build batches every building and prop
+## of a site this way, on a worker): the read-back, the transforms and the index offset loop.
+func _batch_parts(craft: Object) -> void:
+	const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+	var pf: Dictionary = craft.finish_structure(craft.grow_structure("townhouse", 1))
+	var m: ArrayMesh = pf["mesh"]
+	var xf := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(10, 2, 30))
+	var t0 := Time.get_ticks_usec()
+	var arrs: Array = []
+	for si in m.get_surface_count():
+		arrs.append(m.surface_get_arrays(si))
+	var t1 := Time.get_ticks_usec()
+	var a: Array = arrs[0]
+	var av: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var tv := xf * av
+	var tn: PackedVector3Array = Transform3D(xf.basis, Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)
+	var t2 := Time.get_ticks_usec()
+	var idx: PackedInt32Array = (a[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+	for i in idx.size():
+		idx[i] += 1000
+	var t3 := Time.get_ticks_usec()
+	var b := Kit.Batch.new()
+	for k in 4:
+		b.add_mesh(m, xf)
+	var t4 := Time.get_ticks_usec()
+	var cm: ArrayMesh = b.commit(null, null)
+	var t5 := Time.get_ticks_usec()
+	print("craft_merge_probe: BATCH townhouse verts %d idx %d: read-back %.1f ms, transforms %.1f ms, index loop %.1f ms; add_mesh x4 %.1f ms; commit %.1f ms (%d verts)" % [
+		av.size(), idx.size(), (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (t4 - t3) / 1000.0, (t5 - t4) / 1000.0, _verts(cm)])

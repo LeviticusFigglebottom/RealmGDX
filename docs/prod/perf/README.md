@@ -44,12 +44,40 @@ on top of that. Whoever picks this lane up: the lead's round ten has three items
    - The first "after" attempt hung: a group task of `RegionSites.build` waited on from the main thread starved
      the pool. The tool now uses one worker task and polls. The second run (ts2) crashed in native code during
      New Journey, before the tool's own code ran. That was with the merged craft mesher (below) on.
-   - **Next:** rerun `tstress.sh ts3 copies=8` and `copies=24` with the merged craft mesher off, then read:
-     - the after ride (frames, calls, objects);
-     - `build per copy`, the worker ms per copy;
-     - `main-thread add ms`, the node plus the body add;
-     - the crowd's waking of the copies (`_wake` builds every agent of a town in one frame, so a city of 300
-       residents would do that in one frame: a likely hitch to spread).
+   - **Measured (ts3: mesher off; ts4: `REALM_MERGED_CRAFT=1`; 8 copies, so 9 towns, 72 buildings and 149
+     residents, ridden at 6 m/s on the High preset on a loaded PC):**
+
+     | Run | Ride | p50 ms | p99 ms | max ms | >100 ms frames | Draw calls p50 | Video memory |
+     |---|---|---|---|---|---|---|---|
+     | ts3 | before | 13.5 | 38.8 | 79 | 0 | 267 | 4593 MB |
+     | ts3 | after | 14.2 | 33.7 | 60 | 0 | 401 | 6531 MB |
+     | ts4 | before | 12.3 | 29.1 | 53 | 0 | 271 | 4088 MB |
+     | ts4 | after | 14.8 | 34.0 | 89 | 0 | 406 | 5490 MB |
+
+     - Frame time and draw calls scale fine.
+     - Main-thread add per copy is 0.4–0.9 ms. The crowd drew at most 6 residents (tier caps).
+     - **Video memory does not scale: about 240 MB per 8-building town (30 MB a building).** One town is
+       5.0 M vertices with the mesher off: "Structures" 3.5 M (about 440 k a house) and "Dress" 1.5 M. With
+       the merged mesher on it is 3.4 M, and growth falls to 175 MB a town (-28%). ts4 also ran a New Journey
+       with the mesher on without a crash, so the ts2 crash looks like the old intermittent native fault.
+     - **Worker build per copy is 1.5–1.75 s, with prefabs already grown.** That is mostly `Kit.Batch.add_mesh`:
+       about 80 ms per house. Of that, the read-back (`surface_get_arrays`) is 25 ms, transforms 5 ms, the index
+       loop 9 ms, and the rest is append growth. `commit` adds 113 ms per 1.8 M vertices. A 100-building city
+       would be about 20 s of worker time before it shows.
+       - Fixes, not yet done:
+         - batch from the prefab's CPU arrays (`pf["surfaces"]`, already kept for the overworld) instead of
+           reading back from the GPU. I tried and reverted keeping every read-back on RegionSites: it holds
+           CPU copies of every prefab for the session (about 17 MB a house), which is too much RAM. Only cache
+           hits from disk already carry `surfaces`. A native batch helper avoids both;
+         - pre-size the packed arrays once per site;
+         - or a native batch helper.
+     - **The structural fix, for the worldgen lane to decide:** cap unique prefab variants per settlement (for
+       example 8 to 12 per type and culture) and draw repeats as instances of one mesh. Memory and build time
+       would then grow with variants, not buildings.
+     - **Next:**
+       - Make the merged craft mesher the default after a frame A/B of a town (mesh_ab_frames-style).
+       - Do the batch read-back fix.
+       - Rerun `copies=24`. The tool now also prints `wake one town ... ms` (SettlementCrowd._wake).
    - What already scales (read from the code):
      - Sites are spatial groups. A centre of radius 34 m, otherwise 44 m along a street, with reach at most 56 m.
      - Each dressed site batches its buildings into one "Structures" mesh, its small props into one dress mesh

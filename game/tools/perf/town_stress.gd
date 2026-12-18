@@ -154,6 +154,17 @@ func _run() -> void:
 	if holder.get_child_count() > 0:
 		_tally(holder.get_child(0), one)
 	print("TOWN_STRESS copies %d; one copy adds %s; residents added %d" % [offsets.size(), str(one), wake_agents])
+	# What waking one town costs the main thread (SettlementCrowd._wake: its street graph, every resident's day and
+	# rig request, in one frame), timed on the last copy and put back to sleep.
+	if crowd != null and crowd.towns.size() > 0:
+		var twl: SettlementCrowd.Town = crowd.towns[crowd.towns.size() - 1]
+		if not twl.live:
+			var tw1 := Time.get_ticks_usec()
+			crowd.call("_wake", twl)
+			var wake_ms := (Time.get_ticks_usec() - tw1) / 1000.0
+			print("TOWN_STRESS wake one town (%d residents): %.1f ms on the main thread" % [twl.agents.size(), wake_ms])
+			crowd.call("_sleep", twl)
+			await process_frame
 	print("TOWN_STRESS build per copy (worker wall ms, sum of sites ms) %s; main-thread add ms %s" % [str(build_ms), str(add_ms)])
 	await _seconds(2.0)
 	await _ride("after", lv, world, rider, cam, path)
