@@ -71,6 +71,14 @@ var _sky_tint: Color = Color("#9cc8ee")
 var _light_tint: Color = Color("#fff2d8")
 var _biome_fog_dens: float = 0.0     # region biome looks (RegionBiomeLook.tint_snapshot): 0 = none, the rig as before
 var _biome_fog_col: Color = Color("#c8d8e4")
+## Cloud L fauna/weather: a snapshot with `tint_fade_s` > 0 (region on only) crossfades the four biome air values above
+## over that many seconds instead of snapping; relit every TINT_STEP_S meanwhile. Absent = as before.
+const TINT_STEP_S := 0.25
+var _tint_from: Array = []
+var _tint_to: Array = []
+var _tint_t := 0.0
+var _tint_s := 0.0
+var _tint_acc := 0.0
 var _yaw_override_deg: float = NAN
 var _apply_globals: bool = true
 
@@ -109,6 +117,29 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	advance_clock(delta)
+	if _tint_s > 0.0:
+		_step_tint_fade(delta)
+
+
+## One step of a biome air crossfade (see `tint_fade_s`): the tints and fog move along a smoothstep.
+func _step_tint_fade(delta: float) -> void:
+	_tint_t += delta
+	var k := smoothstep(0.0, 1.0, clampf(_tint_t / maxf(_tint_s, 0.001), 0.0, 1.0))
+	_sky_tint = (_tint_from[0] as Color).lerp(_tint_to[0] as Color, k)
+	_light_tint = (_tint_from[1] as Color).lerp(_tint_to[1] as Color, k)
+	_biome_fog_dens = lerpf(float(_tint_from[2]), float(_tint_to[2]), k)
+	_biome_fog_col = (_tint_from[3] as Color).lerp(_tint_to[3] as Color, k)
+	_tint_acc += delta
+	if _tint_acc >= TINT_STEP_S or k >= 1.0:
+		_tint_acc = 0.0
+		_relight()
+	if k >= 1.0:
+		_tint_s = 0.0
+
+
+## The biome air values shown now: [sky tint, light tint, fog density, fog colour] (tests).
+func biome_air_now() -> Array:
+	return [_sky_tint, _light_tint, _biome_fog_dens, _biome_fog_col]
 
 
 # ------------------------------------------------------------------------------
@@ -409,11 +440,24 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	_season = season
 	_vis_m = clampi(int(snapshot.get("visibility_m", 800)), 12, 800)
 	_is_sub = is_sub
-	_sky_tint = Color.html(sky_tint_hex) if Color.html_is_valid(sky_tint_hex) else Color("#9cc8ee")
-	_light_tint = Color.html(light_tint_hex) if Color.html_is_valid(light_tint_hex) else Color("#fff2d8")
-	_biome_fog_dens = clampf(float(snapshot.get("biome_fog_density", 0.0)), 0.0, 0.02)
 	var bfc := String(snapshot.get("biome_fog_color", ""))
-	_biome_fog_col = Color.html(bfc) if Color.html_is_valid(bfc) else Color("#c8d8e4")
+	var air_to: Array = [Color.html(sky_tint_hex) if Color.html_is_valid(sky_tint_hex) else Color("#9cc8ee"),
+		Color.html(light_tint_hex) if Color.html_is_valid(light_tint_hex) else Color("#fff2d8"),
+		clampf(float(snapshot.get("biome_fog_density", 0.0)), 0.0, 0.02),
+		Color.html(bfc) if Color.html_is_valid(bfc) else Color("#c8d8e4")]
+	var fade_s := float(snapshot.get("tint_fade_s", 0.0))
+	if fade_s > 0.0 and _has_weather and str(air_to) != str(_tint_to if _tint_s > 0.0 else biome_air_now()):
+		_tint_from = biome_air_now()       # from what shows now (mid-fade included) to the new air
+		_tint_to = air_to
+		_tint_t = 0.0
+		_tint_s = fade_s
+		_tint_acc = 0.0
+	elif fade_s <= 0.0 or not _has_weather:
+		_tint_s = 0.0
+		_sky_tint = air_to[0]
+		_light_tint = air_to[1]
+		_biome_fog_dens = air_to[2]
+		_biome_fog_col = air_to[3]
 	_yaw_override_deg = float(opts["sun_yaw_override_deg"]) if opts.has("sun_yaw_override_deg") else NAN
 	_apply_globals = bool(opts.get("apply_shader_globals", true))
 	_has_weather = true

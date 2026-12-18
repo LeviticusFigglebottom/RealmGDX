@@ -27,6 +27,8 @@ var settlement_animals: SettlementAnimals = null
 var roadside_travellers: RoadsideTravellerView = null
 ## The people standing at the region's places of interest (region on only): world/pois/setpieces/poi_people_view.gd.
 var poi_people: PoiPeopleView = null
+## The region's visible fauna by biome near every viewer (region on only): world/fauna/region_fauna_view.gd (cloud L fauna).
+var region_fauna: RegionFaunaView = null
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -116,6 +118,14 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		poi_people = PoiPeopleView.new()
 		add_child(poi_people)
 		poi_people.setup(world, des, common)
+	var rlook: Variant = (reg as Object).get(&"look") if reg is Object and is_instance_valid(reg) else null
+	if des is RegionDesign and rlook is RegionBiomeLook and bool(opts.get("ai_region_fauna", true)):
+		var rf := RegionFauna.new()
+		rf.setup(des as RegionDesign, rlook as RegionBiomeLook, world_seed)
+		region_fauna = RegionFaunaView.new()
+		add_child(region_fauna)
+		region_fauna.setup(rf, {"visuals": visuals, "ground_fn": Callable(world, &"ground_y_at"),
+			"hour_fn": func() -> float: return clock.hour_f() if clock != null else 12.0, "weather_fn": _fauna_weather})
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
 		residents.name = "ValleyResidents"
@@ -135,6 +145,8 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		wildlife.setup(world, common)
 		if combat != null and combat.has_signal(&"projectile_landed"):
 			combat.connect(&"projectile_landed", wildlife.notify_arrow_impact)
+		if region_fauna != null:           # region on: the country's herds only where their biome has them
+			wildlife.allow_fn = region_fauna.fauna.wildlife_allows
 	if bool(opts.get("ai_yard", opts.get("ai_wildlife", true))):
 		yard = YardAnimals.new()
 		yard.name = "YardAnimals"
@@ -146,6 +158,16 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices.fighters = _barrow_fighters
 	_sync_duelist()
 	_bind_sound_clock(true)
+
+
+## The weather the region fauna shows in: the live sim's state and wind (one sim per world today).
+func _fauna_weather() -> Dictionary:
+	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
+	var ws: Variant = (ses as Object).get(&"weather_sim") if ses is Object and is_instance_valid(ses) else null
+	if not (ws is Object and is_instance_valid(ws)):
+		return {}
+	var az := deg_to_rad(float((ws as Object).get(&"wind_azimuth_deg")))
+	return {"state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az))}
 
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
@@ -242,7 +264,7 @@ func teardown() -> void:
 		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
 	if rigs != null:
 		rigs.close()
-	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements, roadside_travellers, poi_people]:
+	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements, roadside_travellers, poi_people, region_fauna]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
@@ -251,6 +273,7 @@ func teardown() -> void:
 	residents = null
 	roadside_travellers = null
 	poi_people = null
+	region_fauna = null
 	traffic = null
 	wildlife = null
 	yard = null
@@ -347,6 +370,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		yard.tick(dt, threats)
 	if settlement_animals != null:
 		settlement_animals.tick(dt, threats)
+	if region_fauna != null:
+		region_fauna.tick(dt, threats)
 	tp = _part(parts, "wildlife", tp)
 	if voices != null:
 		for i in actors.size():
@@ -483,7 +508,7 @@ func set_hour(hour: float, day: int = -1) -> void:
 
 ## Shows or hides every AI-drawn character (for measuring their draw calls against the same frame without them).
 func set_characters_visible(on: bool) -> void:
-	for n: Node3D in [residents, traffic, wildlife, yard, settlements, settlement_animals]:
+	for n: Node3D in [residents, traffic, wildlife, yard, settlements, settlement_animals, region_fauna]:
 		if n != null and is_instance_valid(n):
 			n.visible = on
 
@@ -504,6 +529,8 @@ func drawn_mesh_count() -> int:
 		n += settlement_animals.drawn_mesh_count()
 	if roadside_travellers != null:
 		n += roadside_travellers.drawn_mesh_count()
+	if region_fauna != null:
+		n += region_fauna.drawn_mesh_count()
 	return n
 
 

@@ -1,0 +1,3 @@
+{"id": "wild_parrot", "extends": "songbird", "doc": "A parrot of the jungle: the songbird's frame in green, red and blue (cloud L fauna).",
+ "colors": {"coat": "#3a9a3a", "wing": "#2a6ab0", "breast": "#d83a2a", "pale": "#f0d040", "beak": "#e8d8b0", "leg": "#5a5a5a", "bar": "#f0d040"},
+ "coats": {"green": {}, "scarlet": {"colors": {"coat": "#c8302a", "wing": "#2a5ab0", "breast": "#f0c030"}}}}
