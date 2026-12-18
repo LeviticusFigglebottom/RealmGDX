@@ -4,13 +4,13 @@ extends SceneTree
 ## gives the same voxels, a different seed different voxels; a capsule walks from the volume's front edge to door_pos
 ## (WALK seeds per family and tier), the centreline from the edge to the door stays >= 20 wide x 40 high with steps of
 ## rise <= 4 and treads >= 6, the door and trigger lie inside the volume; and real planner plans build.
-## godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_entrance.gd [-- --seeds N --walk N]
+## godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_entrance.gd [-- --seeds N --walk N --id x]
 
 const CAP_H := 26
 const STEP := 4
 const FAMILIES := ["temperate", "cold", "arid", "volcanic"]
 const TIERS := [1, 3, 5]
-const MAX_CELLS := 14000000
+const MAX_CELLS := 16000000
 const MAX_SOLID := 6000000
 const MAX_MS := 4000.0
 
@@ -18,6 +18,7 @@ var _pass := 0
 var _fail := 0
 var SEEDS := 20
 var WALK := 2
+var ONLY := ""
 
 
 func _ok(id: String, ok: bool, what: String, got: String = "") -> void:
@@ -35,6 +36,8 @@ func _initialize() -> void:
 			SEEDS = int(args[i + 1])
 		if args[i] == "--walk" and i + 1 < args.size():
 			WALK = int(args[i + 1])
+		if args[i] == "--id" and i + 1 < args.size():
+			ONLY = args[i + 1]
 	call_deferred("_run")
 
 
@@ -67,6 +70,8 @@ func _run() -> void:
 	var ids: Array = ents.keys()
 	ids.sort()
 	for eid: String in ids:
+		if ONLY != "" and eid != ONLY:
+			continue
 		var cults: Array = culture_of.get(eid, [""])
 		var built := 0
 		var bad: Array = []

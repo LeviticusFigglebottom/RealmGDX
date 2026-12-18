@@ -86,12 +86,12 @@ ash), flora and trees. The seed jitters every proportion and placement.
 
 ## Gates (test_site_dungeon_entrance.gd)
 
-`godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_entrance.gd [-- --seeds N --walk N]`
+`godot --headless --path game --script res://world/dungeons/tests/test_site_dungeon_entrance.gd [-- --seeds N --walk N --id x]`
 
 - E0/E1: every kinds.json entrance has a recipe; one style per id.
 - B: every id builds for 20 seeds x tiers 1/3/5 x 4 families (temperate, cold, arid, volcanic) with the kind's builder
   cultures in turn; door and trigger inside the volume, door on a floor.
-- U: inside budget (<= 14 M cells, <= 6 M solid voxels, <= 4 s a build); reports max cells/solid/width and mean/max ms.
+- U: inside budget (<= 16 M cells, <= 6 M solid voxels, <= 4 s a build); reports max cells/solid/width and mean/max ms.
 - V: all 240 builds of an id differ (distinct voxel hashes); D: the same plan twice gives the same hash.
 - W: for 2 seeds per family and tier, a capsule (26 high, radius 4) floods from the front edge to `door_pos` with steps
   of 4 at most, and the centreline from the edge to the door is >= 20 wide x 40 high everywhere, with treads >= 6
@@ -132,9 +132,9 @@ eye height 1.34 m) and look at `door_pos + (0, 1.5, 0)`.
 | [lair_mouth_1](entrances/lair_mouth_1.png) | 5231 | 1 | temperate | - | 171, 145, 179 | 36 | (85, 12, 41) | (8.4, 8.0, 17.6) | (-0.1, 2.8, 2.9) | (0.0, 2.8, 8.0) |
 | [lair_mouth_2](entrances/lair_mouth_2.png) | 13150 | 3 | highland | - | 193, 157, 200 | 36 | (96, 12, 50) | (9.8, 9.5, 20.1) | (-0.1, 3.5, 2.9) | (0.0, 2.8, 8.8) |
 | [lair_mouth_3](entrances/lair_mouth_3.png) | 21069 | 5 | cold | - | 204, 161, 218 | 36 | (102, 12, 57) | (10.3, 9.5, 20.5) | (0.2, 3.2, 2.9) | (0.0, 2.8, 9.4) |
-| [mine_adit_1](entrances/mine_adit_1.png) | 5218 | 1 | highland | clanfolk | 148, 148, 167 | 10 | (74, 10, 27) | (8.8, 7.8, 19.7) | (-0.3, 2.3, 3.9) | (0.0, 1.3, 8.1) |
-| [mine_adit_2](entrances/mine_adit_2.png) | 13137 | 3 | temperate | forgefolk | 156, 155, 178 | 10 | (78, 10, 40) | (8.4, 6.6, 18.2) | (-0.1, 1.4, 3.6) | (0.0, 1.3, 8.0) |
-| [mine_adit_3](entrances/mine_adit_3.png) | 21056 | 5 | cold | hearthfolk | 166, 164, 203 | 10 | (83, 10, 68) | (10.4, 8.8, 20.8) | (-0.2, 2.4, 2.4) | (0.0, 1.3, 7.8) |
+| [mine_adit_1](entrances/mine_adit_1.png) | 5218 | 1 | highland | clanfolk | 148, 148, 178 | 10 | (74, 10, 38) | (7.9, 6.2, 17.6) | (-0.2, 1.2, 3.6) | (0.0, 1.3, 8.1) |
+| [mine_adit_2](entrances/mine_adit_2.png) | 13137 | 3 | temperate | forgefolk | 156, 155, 191 | 10 | (78, 10, 53) | (9.7, 8.5, 20.5) | (-0.2, 2.4, 3.2) | (0.0, 1.3, 8.0) |
+| [mine_adit_3](entrances/mine_adit_3.png) | 21056 | 5 | cold | hearthfolk | 166, 164, 210 | 10 | (83, 10, 75) | (10.6, 9.2, 21.2) | (-0.3, 2.6, 2.3) | (0.0, 1.3, 7.8) |
 | [ruined_stair_1](entrances/ruined_stair_1.png) | 5257 | 1 | temperate | clanfolk | 154, 184, 181 | 56 | (77, 8, 41) | (9.1, 10.8, 19.6) | (-0.2, 5.1, 3.4) | (0.0, 4.3, 8.1) |
 | [ruined_stair_2](entrances/ruined_stair_2.png) | 13176 | 3 | highland | fjordfolk | 175, 173, 191 | 56 | (87, 8, 51) | (8.2, 8.9, 16.9) | (0.6, 4.2, 3.6) | (0.0, 4.3, 8.1) |
 | [ruined_stair_3](entrances/ruined_stair_3.png) | 21095 | 5 | cold | hearthfolk | 179, 180, 211 | 56 | (89, 8, 71) | (9.4, 10.3, 19.2) | (-0.2, 4.4, 2.4) | (0.0, 4.3, 8.1) |

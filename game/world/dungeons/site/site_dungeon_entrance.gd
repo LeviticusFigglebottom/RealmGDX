@@ -833,7 +833,7 @@ class _B:
 	## A timbered adit cut into a hillside, an open cutting, a spoil heap, a rail and a tipped cart.
 	func adit() -> void:
 		var hm := rr("h", [56, 72])
-		begin(rr("w", [130, 150]), 10 + hm + 70, rr("d", [150, 170]), 10)
+		begin(rr("w", [130, 150]), 10 + hm + 70, rr("d", [172, 190]), 10)
 		slab()
 		var hill := m("hill")
 		var rock := m("rock")
@@ -860,7 +860,7 @@ class _B:
 		var plank := m("plank")
 		var zfc := z_face + 16
 		var z_p := zfc - int((wh + 16) / slope) - 4
-		var z_back := z_p - 50
+		var z_back := maxi(z_p - 50, 8)
 		# cutting sides: boarded, posts every 12
 		for z in range(z_p, zfc + 4):
 			for x: int in range(cx - hw - 4, cx - hw) + range(cx + hw, cx + hw + 4):
