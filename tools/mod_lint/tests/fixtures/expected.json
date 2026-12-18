@@ -20,6 +20,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -217,6 +218,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -1037,6 +1039,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -1858,6 +1861,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -2914,6 +2918,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -3048,6 +3053,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -3185,6 +3191,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -4114,6 +4121,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -4436,6 +4444,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -4530,6 +4539,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -4624,6 +4634,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -4805,6 +4816,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -7157,6 +7169,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -11035,6 +11048,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -12754,6 +12768,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -14069,6 +14084,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -14449,6 +14465,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -15635,6 +15652,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -15779,6 +15797,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",
@@ -16266,6 +16285,7 @@
    "lists": {
     "ai": [
      "ambient_barks.json",
+     "animal_voices.json",
      "belorgard_places.json",
      "belorgard_residents.json",
      "combat_enemies.json",

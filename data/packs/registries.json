@@ -2814,6 +2814,116 @@
    "id": "world.region_rules",
    "match": "world/region_rules.json",
    "collections": []
+  },
+  {
+   "id": "ai.animal_voices",
+   "match": "ai/animal_voices.json",
+   "collections": [
+    {
+     "path": "species",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "ui.codex_words",
+   "match": "ui/codex_words.json",
+   "collections": [
+    {
+     "path": "chapters",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "entries",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "world.settlement_people",
+   "match": "world/settlement_people.json",
+   "collections": []
+  },
+  {
+   "id": "world.settlement_animals",
+   "match": "world/settlement_animals.json",
+   "collections": [
+    {
+     "path": "habits",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "rules",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "world.settlement_talk",
+   "match": "world/settlement_talk.json",
+   "collections": []
+  },
+  {
+   "id": "world.settlement_rules",
+   "match": "world/settlement_rules.json",
+   "collections": [
+    {
+     "path": "trades",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "centres",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "patterns",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "world.journey_starts",
+   "match": "world/journey_starts.json",
+   "collections": [
+    {
+     "path": "places",
+     "kind": "list",
+     "key": "place",
+     "required": [
+      "place"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dungeons.site_kinds",
+   "match": "dungeons/site_kinds.json",
+   "collections": [
+    {
+     "path": "origins",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "packs",
+     "kind": "map",
+     "required": []
+    }
+   ]
   }
  ]
 }
