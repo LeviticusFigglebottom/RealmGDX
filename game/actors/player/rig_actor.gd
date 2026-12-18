@@ -947,17 +947,21 @@ const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", 
 ## Weapons with a second face for the heavy blow: the war hammer lands light blows with the hammer (the item's +Z) and
 ## heavy ones with the beak (-Z), in both views (weapons lane, 12-17; first person: ViewModel._face).
 const FACE_TURNS: Array[String] = ["lucerne_warhammer"]
+## Round hafts: the edge is brought onto the cut by rolling the haft in the hands, not by turning the wrist (a wrist
+## cannot follow a cut through a quarter turn and more; the fingers let a round haft through).
+const HAFT_ROLLS: Array[String] = ["lucerne_warhammer", "great_dane_axe", "halberd", "battle_axe", "ash_spear"]
 
 
-## The haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
+## Every pose starts from the weapon's own place in the hand (the edge roll of a round haft turns it from there). And the
+## war hammer's haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
 ## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
 func _face_turn() -> void:
-	if weapon == null or not (String(weapon.get_meta(&"archetype", "")) in FACE_TURNS):
+	if weapon == null or not (String(weapon.get_meta(&"archetype", "")) in HAFT_ROLLS):
 		return
 	if not weapon.has_meta(&"face_base"):
 		weapon.set_meta(&"face_base", weapon.basis)
 	var turn := 0.0
-	if fsm != null and fsm.is_attack() and fsm.heavy and fsm.clip != &"":
+	if String(weapon.get_meta(&"archetype", "")) in FACE_TURNS and fsm != null and fsm.is_attack() and fsm.heavy and fsm.clip != &"":
 		var c := style.clip(fsm.clip)
 		var a1 := float(c.active[1])
 		turn = smoothstep(0.0, float(c.windup) * 0.6, fsm.clip_t) * (1.0 - smoothstep(lerpf(a1, float(c.length), 0.5), float(c.length), fsm.clip_t))
@@ -1008,6 +1012,9 @@ func _edge_roll() -> void:
 	var ang := b.z.signed_angle_to(want, axis)
 	if not (arch in EDGE_SINGLE) and absf(ang) > PI * 0.5:
 		ang -= signf(ang) * PI                     # two edges: lead with the nearer
+	if arch in HAFT_ROLLS:
+		weapon.basis = weapon.basis * Basis(Vector3.UP, ang * w)      # (set anew from its base each pose, _face_turn)
+		return
 	var hand := rig.bones[&"hand_r"] as Node3D
 	var roll := _wrist_kept(hand, axis, ang * w)
 	if absf(roll) < 1e-5:

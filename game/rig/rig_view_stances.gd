@@ -206,7 +206,7 @@ const SHIELDS := {
 		ready = {centre = [0.16, 0.97, 0.50], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		relaxed = {centre = [0.13, 1.10, 0.50], roll = 0.0, pitch = -10.0, yaw = 14.0},
 		block = {centre = [0.33, 0.84, 0.44], roll = 0.0, pitch = -4.0, yaw = 4.0},
-		swing = {centre = [0.08, 0.99, 0.46], roll = 0.0, pitch = -8.0, yaw = 12.0},
+		swing = {centre = [0.11, 0.93, 0.46], roll = 0.0, pitch = -8.0, yaw = 12.0},
 		lowered = {centre = [0.14, 1.16, 0.46], roll = 0.0, pitch = -10.0, yaw = 14.0},
 	},
 }

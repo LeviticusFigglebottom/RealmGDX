@@ -62,12 +62,14 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 **Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 
-## Frames (`frames/`)
+## Frames (`frames/`, all of 2026-12-17 on the tree with combat-anim 19f79c35 merged)
 
-- The owner's overview (two pictures, `overview=1`) is not here yet: it waits for the left arm, below.
-- `sheets/<item>.png`: one per weapon and shield, for the owner. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
-- `halberd_heavy_overhead.png`: the heavy overhead frame by frame; the haft passes beside the head.
-- `valley_third_person.png`, `valley_first_person.png`: sword and shield, halberd, bow at rest and bow drawn, in the live valley.
+- `sheets/<item>.jpg`: one per weapon and shield. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
+- `fp_one_handed.jpg`, `fp_two_handed.jpg`, `fp_shields.jpg`: first person only, eight moments each (relaxed, at rest, walk, guard, wind-up, contact, follow-through, sprint).
+- `fp_hammer_overhead.jpg`: the war hammer's light and heavy overhead, every second frame of a 30 fps film.
+- `fp_draw.jpg`, `fp_change_weapon.jpg`: drawing a sword and a haft; one weapon put away and the next drawn.
+- `fp_arrow_from_bow.jpg`, `tp_arrow_from_bow.jpg`: the arrow leaves the bow in both views.
+- `fp_distance_setting.jpg`, `fp_distance_far.jpg`: the setting's row at 0 % and 100 %, and hold, cut and guard at its far end.
 
 ## Known faults in the sheets
 
