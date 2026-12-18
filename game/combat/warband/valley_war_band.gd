@@ -28,6 +28,8 @@ const LOD_M := 55.0
 const LOD_STEP_S := 0.1
 const CORPSE_S := 25.0
 const YARD_FALLBACK := Vector3(34.0, 2.64, 16.0)
+## The muster: behind the recruits' drill line, clear of Ser Aldric's spot and the rack (their interact comes first).
+const MUSTER_OFFSET := Vector3(7.0, 0.0, 0.4)
 const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
@@ -788,6 +790,8 @@ func _deed_to_store(d: Dictionary) -> void:
 		var tp := _map_actor(int(t))
 		if tp != 0:
 			targets.append(tp)
+	if targets.is_empty():
+		return                                       # a wolf: no Person to have killed (the hero's wolf kills are not journaled either)
 	var place := int(st.call(&"place_by_key", &"crag"))
 	if place == 0:
 		place = int(st.get(&"venue"))
@@ -1045,13 +1049,17 @@ func _yard_pos() -> Vector3:
 		var anc: Dictionary = (w as Object).call(&"get_combat_anchors")
 		var ty: Dictionary = anc.get("village_training_yard", {})
 		if ty.get("center") is Vector3:
-			return (ty["center"] as Vector3) + Vector3(5.0, 0.0, 0.4)
-	return YARD_FALLBACK + Vector3(5.0, 0.0, 0.4)
+			return (ty["center"] as Vector3) + MUSTER_OFFSET
+	return YARD_FALLBACK + MUSTER_OFFSET
 
 
 func near_muster(slot: int) -> bool:
 	var lead := leader(slot)
-	return lead != null and _flat(lead.global_position, _yard_pos()) <= float(WarBandData.muster().get("reach_m", 4.0))
+	if lead == null or _flat(lead.global_position, _yard_pos()) > float(WarBandData.muster().get("reach_m", 2.2)):
+		return false
+	var enc := _enc()
+	var fwd := Vector3(sin(lead.rotation.y), 0.0, cos(lead.rotation.y))
+	return enc == null or enc.get_nearest_interactable(lead.global_position, fwd).is_empty()
 
 
 func _sync_prompt() -> void:

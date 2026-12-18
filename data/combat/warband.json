@@ -63,7 +63,7 @@
     "title": "The Training Yard Muster",
     "subtitle": "Swords for hire under Ser Aldric's eye",
     "body": "Yard recruits and old soldiers wait by the rail. Some would follow anyone who pays.",
-    "reach_m": 4.0,
+    "reach_m": 2.2,
     "hire_text": "Hire %s, %s (%d copper)",
     "companions_text": "Call your companions into the band",
     "dismiss_text": "Send %s home",
