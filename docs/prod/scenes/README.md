@@ -23,8 +23,13 @@ gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
   - Between stops the straight-line steering pins him in a corner facing stone. It needs path steering (BFS over the
     vault's floor) before the frames count as a player's walk.
   - Findings and next steps are in `realm_claude/requests/lead_scenes_r12.md`.
+- Run 2, with breadth-first route steering (frames `r12_play_01`..`08`):
+  - The trap, loot, alcove and seals stops were reached; the way out was not (the stair).
+  - The north-west passage is near black (braziers unlit).
+  - The lens sits in stone in that passage.
+  - The trap hurt line was not yet seen; no fight woke.
+  - Details and owners are in `realm_claude/requests/lead_scenes_r12.md`.
 - Not done yet:
-  - Path steering, then the rerun.
   - The barrow half (the valley's own dungeon).
   - Routing the camera and waypost findings to their owners.
   - Dusk GPU frames of the spread (`hamlet_hours`; the run was queued and has not landed).
