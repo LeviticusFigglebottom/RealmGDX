@@ -190,7 +190,7 @@ static func entries_for(p_scene_id: StringName, scene: Object = null) -> Array:
 			rows.append([[&"cast_touch"], "Touch-cast"])
 			rows.append([[&"spell_slot_1", &"spell_slot_2", &"spell_slot_3"], "Flame, Tide, Storm"])
 			rows.append([[&"interact"], "Talk, open, use"])
-			rows.append([[&"steal"], "Lift a purse"])
+			rows.append([[&"steal"], "Lift a purse (crouched)"])
 			rows.append([[&"rest_wait"], "Rest until evening"])
 			rows.append([[&"open_journal", &"open_inventory", &"open_map"], "Journal, satchel, map"])
 			rows.append([[&"quick_save"], "Quick save"])

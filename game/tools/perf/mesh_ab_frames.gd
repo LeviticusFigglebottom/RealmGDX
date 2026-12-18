@@ -10,11 +10,14 @@ extends SceneTree
 ## it saves _merged_a, _merged_b (the same meshes 20 frames later: what moves on its own) and _old (the tiles' meshes
 ## swapped in place for VoxelVolume.build_mesh's), so a pixel that differs between _merged_a and _old but not
 ## between _merged_a and _merged_b is the mesher's. only=<scene>:<anchor> limits it, e.g. only=dungeon:prisoner.
+## vs=all (round nine): the swapped-in meshes are the merged mesher's with every border lattice point (round eight)
+## instead of the old mesher's, saved as _all: the check that corner-only borders change no pixel.
 
 var _out := "user://mesh_ab"
 var _tag := "new"
 var _frozen := false
 var _only := ""
+var _vs := "old"
 
 
 func _initialize() -> void:
@@ -27,6 +30,8 @@ func _initialize() -> void:
 			_frozen = true
 		elif a.begins_with("only="):
 			_only = a.substr(5)
+		elif a.begins_with("vs="):
+			_vs = a.substr(3)
 	AudioServer.set_bus_mute(0, true)
 	DisplayServer.window_set_size(Vector2i(1920, 1080))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -136,11 +141,16 @@ func _frozen_set(w: Node, stem: String) -> void:
 		cands.erase(hit)
 		mis.append(hit)
 		kept.append(hit.mesh)
-		_swap(hit, vol.build_mesh(t.position, t.end, cfg.voxel_scale, cfg.voxel_offset), w)
+		if _vs == "all":
+			VoxelVolume.set_merged_all_borders(true)
+			_swap(hit, vol.build_mesh_merged(t.position, t.end, cfg.voxel_scale, cfg.voxel_offset), w)
+			VoxelVolume.set_merged_all_borders(false)
+		else:
+			_swap(hit, vol.build_mesh(t.position, t.end, cfg.voxel_scale, cfg.voxel_offset), w)
 	print("MESH_AB frozen %s: %d tile instances swapped" % [stem.get_file(), kept.size()])
 	for _f in 5:
 		await process_frame
-	root.get_texture().get_image().save_png(stem + "_old.png")
+	root.get_texture().get_image().save_png(stem + "_" + _vs + ".png")
 	for i in kept.size():
 		_swap(mis[i], kept[i], w)
 	Engine.time_scale = 1.0
