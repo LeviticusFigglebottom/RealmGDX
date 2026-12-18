@@ -5045,6 +5045,110 @@
         0,
         4294967295
       ]
+    },
+    {
+      "key": "politics.news_floor_realm",
+      "type": "float",
+      "default": 0.15,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Importance floor of realm news (war, peace, a new ruler, armies raised, battles) when the realm of the settlement the player stands in is involved; other news keeps the 0.3 notice floor. Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "key": "politics.watch_reach_km",
+      "type": "float",
+      "default": 1.2,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "How far from the valley settlement a siege, a marching host, a capture or a famine is 'within reach' (heralds and refugees). The valley's own hamlets are always within reach. Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0.1,
+        20.0
+      ],
+      "unit": "km"
+    },
+    {
+      "key": "politics.levy_named_max",
+      "type": "int",
+      "default": 3,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Most named valley residents who march with one levy (one familiar face per 8 levied; the levy is the army's troops over the realm's population times the town's people). Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0,
+        8
+      ]
+    },
+    {
+      "key": "politics.levy_fell_rate",
+      "type": "float",
+      "default": 0.15,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Base chance that a levied resident does not come back (scaled by the army's losses: x(0.5 + loss share)). Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0.0,
+        0.9
+      ]
+    },
+    {
+      "key": "politics.levy_wounded_rate",
+      "type": "float",
+      "default": 0.25,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Base chance that a levied resident comes back hurt (scaled like politics.levy_fell_rate). Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0.0,
+        0.9
+      ]
+    },
+    {
+      "key": "politics.recent_succession_days",
+      "type": "int",
+      "default": 90,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "At journey start, a ruler crowned within this many days is proclaimed by the herald. Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0,
+        3650
+      ],
+      "unit": "days"
     }
   ],
   "rng_streams": [

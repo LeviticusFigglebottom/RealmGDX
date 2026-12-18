@@ -24,6 +24,16 @@ String S(const std::string& s) { return String::utf8(s.c_str()); }
 double fxd(chr::fx v) { return v / 65536.0; }
 String hex64(chr::u64 v) { char b[24]; std::snprintf(b, sizeof b, "0x%016llx", (unsigned long long)v); return String(b); }
 Color rgb(chr::u32 c) { return Color(((c >> 16) & 255) / 255.0, ((c >> 8) & 255) / 255.0, (c & 255) / 255.0); }
+// Realm-aware routing (lane M, REACH §3.1): bounds-checked lookups for the event actors a binding exposes.
+bool has_faction(const chr::World& w, chr::EntityId id) {
+    return id && chr::id_type(id) == chr::T_FACTION && chr::id_serial(id) >= 1 && chr::id_index(id) < w.factions.size();
+}
+bool has_party(const chr::World& w, chr::EntityId id) {
+    return id && chr::id_type(id) == chr::T_PARTY && chr::id_serial(id) >= 1 && chr::id_index(id) < w.parties.size();
+}
+bool has_settlement(const chr::World& w, chr::EntityId id) {
+    return id && chr::id_type(id) == chr::T_SETTLEMENT && chr::id_serial(id) >= 1 && chr::id_index(id) < w.settlements.size();
+}
 const chr::Event* find_event(const chr::World& w, chr::EventId id) {
     chr::u64 s = chr::id_serial(id);
     if (s >= 1 && s <= w.events.size() && w.events[s - 1].id == id) return &w.events[s - 1];
@@ -107,6 +117,23 @@ Array Chronicle::get_realms() const {
         d["leader"] = (int64_t)f.leader; d["leader_name"] = S(theme::person_name(w, f.leader));
         d["heir"] = (int64_t)f.heir; d["capital"] = (int64_t)f.capital;
         d["wars"] = (int64_t)f.wars.size(); d["origin"] = (int64_t)f.origin;
+        // Lane M (REACH §2), read-only: whom the realm fights and since when, its army, its last succession.
+        PackedInt64Array enemies, since;
+        for (const chr::War& wr : f.wars) { enemies.push_back((int64_t)wr.other); since.push_back((int64_t)wr.since); }
+        d["enemies"] = enemies; d["war_since"] = since;
+        d["army"] = (int64_t)f.army;
+        const chr::Event* ls = f.last_succession ? find_event(w, f.last_succession) : nullptr;
+        d["last_succession_tick"] = (int64_t)(ls ? ls->tick : -1);
+        // A succession crisis is public (a rival claimant's plot opened by EK_SUCCESSION_CRISIS); an ordinary plot is
+        // secret and is never exposed here.
+        chr::EntityId claimant = 0; int64_t crisis_since = -1;
+        if (f.plot && chr::id_type(f.plot) == chr::T_SITUATION && chr::id_index(f.plot) < w.situations.size()) {
+            const chr::Situation& ps = w.situation(f.plot);
+            const chr::Event* pe = ps.event ? find_event(w, ps.event) : nullptr;
+            if (pe && pe->kind == chr::EK_SUCCESSION_CRISIS && !(pe->flags & chr::EF_SECRET)) { claimant = ps.wanting[0]; crisis_since = (int64_t)pe->tick; }
+        }
+        d["crisis_claimant"] = (int64_t)claimant; d["crisis_since"] = crisis_since;
+        d["crisis_claimant_name"] = claimant ? S(theme::person_name(w, claimant)) : String();
         out.push_back(d);
     }
     return out;
@@ -173,6 +200,8 @@ Array Chronicle::get_parties() const {
         d["id"] = (int64_t)p.id; d["kind"] = String(p.kind == chr::PK_ARMY ? "army" : (p.kind == chr::PK_CARAVAN ? "caravan" : "warband"));
         d["owner"] = (int64_t)p.owner; d["x"] = (int64_t)p.x; d["z"] = (int64_t)p.z; d["troops"] = (int64_t)p.troops;
         d["leader"] = (int64_t)p.leader; d["moving"] = p.kind != chr::PK_CARAVAN || p.order != chr::PO_IDLE;
+        d["goal"] = (int64_t)p.goal; d["home"] = (int64_t)p.home; d["created"] = (int64_t)p.created;
+        d["leader_name"] = p.leader && w.person_exists(p.leader) ? S(theme::person_name(w, p.leader)) : String();
         out.push_back(d);
     }
     return out;
@@ -193,6 +222,51 @@ Array Chronicle::events_since(int64_t index, double min_importance, bool major_o
         d["kind"] = (int64_t)e.kind; d["text"] = S(theme::describe(w, e)); d["importance"] = fxd(e.base_importance);
         d["place"] = (int64_t)e.place;
         if (e.place && chr::id_type(e.place) == chr::T_SETTLEMENT) { d["x"] = (int64_t)w.settlement(e.place).x; d["z"] = (int64_t)w.settlement(e.place).z; }
+        // Lane M (REACH §3.1), read-only: who acted, the realms involved and, for an event with no place (a battle,
+        // a fall in battle, a disbanding), the settlement it belongs to (the first party's home, else the first realm's
+        // capital, else a person's residence). `secret` (EF_SECRET: a plot formed or joined) is for the caller to hide.
+        d["secret"] = (e.flags & chr::EF_SECRET) != 0;
+        Array actors;
+        PackedInt64Array realms;
+        auto add_realm = [&](chr::EntityId f) {
+            if (!has_faction(w, f)) return;
+            for (int64_t k = 0; k < realms.size(); ++k) if (realms[k] == (int64_t)f) return;
+            realms.push_back((int64_t)f);
+        };
+        chr::EntityId home = 0;
+        for (const chr::Actor& a : e.actors) {
+            if (!a.id) continue;
+            Dictionary ad;
+            ad["id"] = (int64_t)a.id; ad["role"] = (int64_t)a.role; ad["type"] = (int64_t)chr::id_type(a.id);
+            actors.push_back(ad);
+            switch (chr::id_type(a.id)) {
+            case chr::T_FACTION:
+                add_realm(a.id);
+                break;
+            case chr::T_PARTY:
+                if (has_party(w, a.id)) {
+                    add_realm(w.party(a.id).owner);
+                    if (!home && has_settlement(w, w.party(a.id).home)) home = w.party(a.id).home;
+                }
+                break;
+            case chr::T_PERSON:
+                if (w.person_exists(a.id)) add_realm(w.person(a.id).liege);
+                break;
+            default: break;
+            }
+        }
+        if (!home) for (int64_t k = 0; k < realms.size() && !home; ++k) {
+            chr::EntityId cap = w.faction((chr::EntityId)realms[k]).capital;
+            if (has_settlement(w, cap)) home = cap;
+        }
+        if (!home) for (const chr::Actor& a : e.actors)
+            if (a.id && chr::id_type(a.id) == chr::T_PERSON && w.person_exists(a.id) && has_settlement(w, w.person(a.id).residence)) {
+                home = w.person(a.id).residence; break;
+            }
+        d["actors"] = actors;
+        d["realms"] = realms;
+        d["home"] = (int64_t)home;
+        d["payload0"] = (int64_t)e.payload[0];
         out.push_back(d);
     }
     return out;

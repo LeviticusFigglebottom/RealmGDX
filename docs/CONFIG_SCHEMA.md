@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 275 knobs: 29 basic, 232 advanced and 14 hidden (12 flagged *live*, changeable during play). By scope: 254 world, 11 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 281 knobs: 29 basic, 232 advanced and 20 hidden (12 flagged *live*, changeable during play). By scope: 254 world, 17 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -384,6 +384,12 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.independents` | set | colonies \| city_states \| free_holds | `["free_holds"]` | advanced | worldgen, chronicle.politics | worldgen.factions | Kinds of independent polity allowed. |
 | `politics.colony_founding` | float | 0.0..3.0 | `0.3` | advanced | chronicle.politics, chronicle.history | politics.colonies | Rate at which independent settlements band into colony factions (Frontier). |
 | `politics.election_volatility` | float | 0.0..2.0 | `1.0` | advanced | chronicle.politics | politics.succession | Noise in elector votes and council elections (tie-breaks on POL_Succession; GAPS G-45). |
+| `politics.news_floor_realm` | float | 0.0..1.0 | `0.15` | hidden | ui, content.text | - | Importance floor of realm news (war, peace, a new ruler, armies raised, battles) when the realm of the settlement the player stands in is involved; other news keeps the 0.3 notice floor. Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.watch_reach_km` | float | 0.1..20.0 (km) | `1.2` | hidden | ui, content.text | - | How far from the valley settlement a siege, a marching host, a capture or a famine is 'within reach' (heralds and refugees). The valley's own hamlets are always within reach. Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.levy_named_max` | int | 0..8 | `3` | hidden | ui, content.text | - | Most named valley residents who march with one levy (one familiar face per 8 levied; the levy is the army's troops over the realm's population times the town's people). Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.levy_fell_rate` | float | 0.0..0.9 | `0.15` | hidden | ui, content.text | - | Base chance that a levied resident does not come back (scaled by the army's losses: x(0.5 + loss share)). Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.levy_wounded_rate` | float | 0.0..0.9 | `0.25` | hidden | ui, content.text | - | Base chance that a levied resident comes back hurt (scaled like politics.levy_fell_rate). Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.recent_succession_days` | int | 0..3650 (days) | `90` | hidden | ui, content.text | - | At journey start, a ruler crowned within this many days is proclaimed by the herald. Lane M RealmWatch / LivingClock presentation (game/world/realm/realm_watch.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
 
 ### Factions (`factions`)
 

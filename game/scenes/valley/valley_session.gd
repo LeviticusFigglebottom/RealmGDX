@@ -67,6 +67,8 @@ var journey: Dictionary = {}
 ## and the notice board's quest loop (QuestDirector + SituationDensityDirector/M5BeatEngine). Both follow sync_all.
 var deeds: ValleyDeeds = null
 var quest_board: ValleyQuestBoard = null
+## Lane M: the realm watch (heralds, levy, refugees, refresh of realm snapshots), daily on the living clock.
+var realm_watch: RealmWatch = null
 
 var _valley_adapter: _ValleyStateSaveAdapter
 var _econ_adapter: _EconSaveAdapter
@@ -403,6 +405,7 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
+	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 
 
 func _current_chronicle_tick() -> int:
@@ -513,6 +516,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	active_settlement_id = req_setl
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
+	if realm_watch != null:
+		realm_watch.reset()  # lane M: a fresh world
 	structure_states.clear()
 	deed_history.clear()
 	slot_locations.clear()
@@ -1435,6 +1440,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	player_save.begin_staged_load()
 	ValleyPeopleSave.begin_load(self)
 	ValleyMountSave.begin_load(self)  # prod-mount
+	if realm_watch != null and realm_watch._adapter != null:
+		realm_watch._adapter.begin_staged_load()  # lane M
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
