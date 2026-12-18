@@ -66,6 +66,9 @@ def is_test(rel: str) -> bool:
 def mask(line: str, keep: bool = False) -> str:
     """Comments removed; "..." -> STR, &"..." -> &STR, ^"..." -> ^STR. With keep, a string that is one word
     becomes STR_word, so dictionary fields like st["items"] stay recognisable."""
+    if '"' not in line and "'" not in line:
+        h = line.find("#")
+        return line if h < 0 else line[:h]
     out, i, n = [], 0, len(line)
     while i < n:
         ch = line[i]
@@ -159,11 +162,20 @@ class FileInfo:
         starts = []
         for i, l in enumerate(self.lines):
             m = FUNC_RE.match(l)
+            sig_end = i
+            if not m and re.match(r"^\s*(?:static\s+)?func\s+\w+\s*\(", l):
+                joined = l
+                for j in range(i + 1, min(i + 20, len(self.lines))):
+                    joined += " " + self.lines[j].strip()
+                    m = FUNC_RE.match(joined)
+                    if m:
+                        sig_end = j
+                        break
             if m and l.lstrip().startswith(("func", "static")):
-                starts.append((i, len(m.group(1)), m.group(2), m.group(3), m.group(4)))
-        for k, (i, ind, name, params, ret) in enumerate(starts):
+                starts.append((i, len(m.group(1)), m.group(2), m.group(3), m.group(4), sig_end))
+        for k, (i, ind, name, params, ret, sig_end) in enumerate(starts):
             end = len(self.lines)
-            for j in range(i + 1, len(self.lines)):
+            for j in range(sig_end + 1, len(self.lines)):
                 s = self.lines[j]
                 if s.strip() and (len(s) - len(s.lstrip())) <= ind:
                     end = j
@@ -194,6 +206,7 @@ class Index:
         self.qret: dict[str, str] = {}
         self.member: dict[str, set[str]] = {}
         self.by_class: dict[str, FileInfo] = {}
+        self.member_files: dict[str, list] = {}
         self._scopes: dict[tuple[str, str], "Scope"] = {}
         self._retkey: dict[tuple[str, str], str] = {}
         self._busy: set = set()
@@ -209,6 +222,8 @@ class Index:
                     m = VAR_RE.match(l) or VAR_DECL_RE.match(l)
                     if m and m.group(2):
                         self.member.setdefault(m.group(1), set()).add(norm_type(m.group(2)))
+                    if m and l.startswith(("var ", "static var ", "@")):
+                        self.member_files.setdefault(m.group(1), []).append(f)
 
     def scope(self, fi: "FileInfo", func) -> "Scope":
         key = (fi.rel, func[0] if func else "<top>")
@@ -275,6 +290,7 @@ def container_name(fi: "FileInfo", func, base: str, depth: int = 0) -> str:
     m = re.fullmatch(r"\(\s*(.*?)\s+as\s+\w+\s*\)", base)
     if m:
         base = m.group(1).strip()
+    base = re.sub(r"\s+as\s+\w+$", "", base).strip()
     m = re.search(r"\[\s*STR_(\w+)\s*\]$", base) or re.search(r"\.get\(\s*STR_(\w+)\s*(?:,.*)?\)$", base)
     if m:
         return m.group(1)
@@ -330,6 +346,8 @@ def verdict_of(ts: set[str]) -> str:
         return SN
     if UNK in ts or len(ts) > 1 and not ts <= {S, NUM}:
         return UNK
+    if ts == {S, NUM}:
+        return "S|NUM"  # mixed keys: Variant order sorts by type first, then value: still repeatable
     return S if ts == {S} else (NUM if ts == {NUM} else UNK)
 
 
@@ -342,18 +360,26 @@ class Scope:
         lo, hi = (func[1], func[2]) if func else (0, len(fi.lines))
         body = fi.lines[lo:hi]
         # class-level declarations (top-level, outside any function), and facts on members anywhere in the file
-        for l in fi.top_lines():
-            self._decl(l)
-        members = set(self.types)
-        for l in fi.lines:
-            for m in DICT_SET_RE.finditer(l):
-                if m.group(1) in members and "[" not in m.group(2):
-                    k = re.fullmatch(r"&STR|StringName\(.*\)", m.group(2).strip())
-                    if k:
-                        self.keys.setdefault(m.group(1), set()).add(SN)
-            m = APPEND_RE.search(l)
-            if m and m.group(1) in members and re.fullmatch(r"&STR|StringName\(.*\)", m.group(2).strip()):
-                self.elem.setdefault(m.group(1), set()).add(SN)
+        if not hasattr(fi, "_class_scope"):
+            for l in fi.top_lines():
+                self._decl(l)
+            members = set(self.types)
+            for l in fi.lines:
+                for m in DICT_SET_RE.finditer(l):
+                    if m.group(1) in members and "[" not in m.group(2):
+                        k = re.fullmatch(r"&STR|StringName\(.*\)", m.group(2).strip())
+                        if k:
+                            self.keys.setdefault(m.group(1), set()).add(SN)
+                m = APPEND_RE.search(l)
+                if m and m.group(1) in members and re.fullmatch(r"&STR|StringName\(.*\)", m.group(2).strip()):
+                    self.elem.setdefault(m.group(1), set()).add(SN)
+            fi._class_scope = (dict(self.types), {k: set(v) for k, v in self.elem.items()},
+                               {k: set(v) for k, v in self.keys.items()})
+        else:
+            t, e, k = fi._class_scope
+            self.types = dict(t)
+            self.elem = {a: set(b) for a, b in e.items()}
+            self.keys = {a: set(b) for a, b in k.items()}
         if func:
             for p in split_args(func[3]):
                 m = re.match(r"(\w+)\s*(?::\s*([\w\[\], .]+?))?\s*(?:[:=].*)?$", p)
@@ -371,9 +397,14 @@ class Scope:
 
     def at(self, line_idx: int) -> "Scope":
         """This scope with variable types as declared up to line_idx (a name can be declared twice)."""
-        self.types = dict(self._base)
-        for l in self._body[:max(0, line_idx - self._lo + 1)]:
+        upto = max(0, line_idx - self._lo + 1)
+        start = getattr(self, "_at", -1)
+        if start < 0 or upto < start:
+            self.types = dict(self._base)
+            start = 0
+        for l in self._body[start:upto]:
             self._decl(l)
+        self._at = max(upto, start)
         return self
 
     def _decl(self, l: str):
@@ -479,6 +510,10 @@ class Scope:
             return S
         if NUM_HINTS.match(e) or NUM_SUFFIX.search(e):
             return NUM
+        if STR_METHOD.search(e) and self._balanced(e):
+            return S
+        if re.match(r"^STR\s*%", e):
+            return S
         if e.startswith("["):
             inner = e[1:-1] if e.endswith("]") else ""
             ts = {self.expr(x) for x in split_args(inner)}
@@ -537,6 +572,11 @@ class Scope:
         return d == 0
 
 
+STR_METHOD = re.compile(r"\.(strip_edges|to_lower|to_upper|capitalize|substr|left|right|replace|replacen|trim_prefix|trim_suffix|"
+                        r"get_slice|get_basename|get_file|get_extension|get_base_dir|lstrip|rstrip|repeat|md5_text|"
+                        r"sha256_text|c_escape|validate_node_name|path_join|to_snake_case|to_camel_case|to_pascal_case|"
+                        r"pad_zeros|pad_decimals|xml_escape|json_escape|uri_encode|uri_decode|simplify_path|to_hex64|"
+                        r"hex_encode|join)\((?:[^()]|\([^()]*\))*\)$")
 COMPARE_RE = re.compile(r"(?<![<>=!])(<|>|<=|>=)(?![<>=])")
 
 
@@ -670,7 +710,14 @@ def classify(fi: FileInfo, idx: Index, i: int, m: re.Match) -> tuple[str, str, s
                     break
         cn = container_name(fi, func, src)
         if cn:
-            ts = (keys_f if from_keys else elems_f).get(cn, set())
+            ts = set((keys_f if from_keys else elems_f).get(cn, set()))
+            if re.fullmatch(r"\(?\s*\w+\.\w+(?:\s+as\s+\w+)?\s*\)?", src.strip()) and not src.strip().startswith("self.") \
+                    or not ts:
+                # obj.member: what every file declaring that member puts in it
+                for other in idx.member_files.get(cn, [])[:8]:
+                    if other is not fi:
+                        ok, oe = file_facts(other, idx)
+                        ts |= (ok if from_keys else oe).get(cn, set())
             v = verdict_of(ts)
             if v != UNK:
                 elem, how = v, f" (what the file puts in {cn}{' keys' if from_keys else ''})"
@@ -678,7 +725,7 @@ def classify(fi: FileInfo, idx: Index, i: int, m: re.Match) -> tuple[str, str, s
     if kind in ("sort", "bsearch"):
         if elem == SN:
             return "stringname", what, f"{kind}() on StringName elements"
-        if elem in (S, NUM):
+        if elem in (S, NUM, "S|NUM"):
             return "safe", what, f"{kind}() on {elem}"
         return "unknown", what, f"{kind}() on elements of unknown type"
     # sort_custom / bsearch_custom: read the comparator
@@ -737,6 +784,8 @@ def scan(root: Path = ROOT, include_tests: bool = False) -> list[dict]:
         if is_test(fi.rel) and not include_tests:
             continue
         for i, l in enumerate(fi.lines):
+            if "sort" not in l and "bsearch" not in l:
+                continue
             for m in SORT_RE.finditer(l):
                 v, what, why = classify(fi, idx, i, m)
                 func = fi.func_at(i)

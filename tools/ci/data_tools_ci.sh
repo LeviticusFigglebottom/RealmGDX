@@ -25,7 +25,8 @@
 #  (18) release_pkg tests + strict      Windows export preset, GDExtensions, 7 playable scenes, data roots & hygiene
 #  (19) overhaul data/lint prep tools   visual_audit, gear_grids, world_grammar, combat_profiles, ai_schedules,
 #                                       ai_combat, ai_traffic, mouse_capture_lint, shortcut_clash_lint,
-#                                       camera_framing, raw_rng_lint, and ai_budget (tests + check gates)
+#                                       camera_framing, raw_rng_lint, stringname_order_lint, and ai_budget
+#                                       (tests + check gates)
 #  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
@@ -275,6 +276,7 @@ gate "camera_framing tests"                                       pytest_suite t
 gate "camera_framing check"                                       $PY -I -B tools/camera_framing/framing.py check
 gate "determinism_lint tests"                                     pytest_suite tools/determinism_lint/tests
 gate "raw_rng_lint check"                                         $PY -I -B tools/determinism_lint/raw_rng_lint.py check
+gate "stringname_order_lint check"                                $PY -I -B tools/determinism_lint/stringname_order_lint.py check
 gate "ai_budget tests"                                            pytest_suite tools/ai_budget/tests
 gate "ai_budget check"                                            $PY -I -B tools/ai_budget/ai_budget.py check
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
