@@ -357,6 +357,11 @@ func _c8(j: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(tmp)
 	_tmp_dirs.append(tmp)
 	var path := tmp.path_join("collect.rlmsav")
+	# As in a Continue after the Chronicle was moved outside the clock (a deed's days): the visit's evening has passed
+	# and nobody settled it; the toll's next notice is due. A load must tell and settle none of it.
+	s.chronicle.call(&"advance_days", 1)
+	var ql_before := RealmRng.canonical_json(s.quest_log.to_save_dict())
+	var nf_before := s.notice_feed.get_toasts(0).size() + s.notice_feed.get_pending_toasts(0).size()
 	var sv: Dictionary = s.save_valley(path)
 	_ok("C8", bool(sv.get("ok", false)), "the journey saves %s" % str(sv.get("error", "")), "save")
 	var s2 := ValleySession.new()
@@ -366,6 +371,15 @@ func _c8(j: Dictionary) -> void:
 		"the visit and the schedule survive (%s)" % (String(rc2.visit.get("collector", "")) if rc2 != null else "-"), "visit")
 	_ok("C8", rc2 != null and rc2.slot_state(0) == rc.slot_state(0) and rc2.slot_state(1) == rc.slot_state(1) and rc2.refugees == rc.refugees and not rc2.refugees.is_empty(),
 		"per-slot dues, arrears and the refugees survive", "slots")
+	if rc2 != null:
+		var ql_load := RealmRng.canonical_json(s2.quest_log.to_save_dict())
+		var res := rc2.resume()       # what ValleyClockHooks.mount does for a loaded journey
+		var ql_after := RealmRng.canonical_json(s2.quest_log.to_save_dict())
+		var nf_after := s2.notice_feed.get_toasts(0).size() + s2.notice_feed.get_pending_toasts(0).size()
+		_ok("C8", bool(res.get("resumed", false)) and ql_load == ql_before and ql_after == ql_before and nf_after <= nf_before,
+			"Continue tells and writes nothing: the quest log is byte-exact after resume (%d bytes), no new notices" % ql_after.length(), "resume_ql")
+		_ok("C8", rc2.visit == rc.visit and not bool(rc2.visit.get("closed", false)) and rc2.slot_state(0) == rc.slot_state(0) and rc2.toll_last == rc.toll_last,
+			"nothing is settled by the load: the visit stays open, the dues and the told toll as saved", "resume_state")
 	s2.release()
 
 

@@ -154,6 +154,23 @@ func update(journey_start: bool = false) -> Dictionary:
 	return out
 
 
+## A journey loaded from a save (ValleyClockHooks.mount, Continue): take up the watch where the save left it WITHOUT
+## telling or settling anything (no toll notice, no journal entry, no visit opened or closed). What fell due while
+## nobody watched (a visit whose evening has passed) is settled by the clock's next step, in play.
+func resume() -> Dictionary:
+	var now := _now()
+	if now < 0:
+		return {"ok": false}
+	if anchor_day < 0:
+		anchor_day = now / TICKS_PER_DAY + 1     # a save from before the collectors: the first visit comes tomorrow
+	if toll_last.is_empty():
+		var sh := _slots_here()
+		var q0 := toll_quote(sh[0] if not sh.is_empty() else 0)
+		toll_last = {"realm": int(q0.realm), "amount": int(q0.amount)}
+	last_tick = now
+	return {"ok": true, "resumed": true}
+
+
 ## The day job: today's visit (when due), the toll (told when it changed), the refugees' market bump.
 func on_day() -> Dictionary:
 	var us0 := Time.get_ticks_usec()

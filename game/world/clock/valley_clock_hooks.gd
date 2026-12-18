@@ -41,7 +41,10 @@ static func mount(valley: Node) -> Node:
 	var rc := RealmCollectors.of(sess)
 	if rc != null:
 		rc.bind_clock(clock)
-		rc.update(true)
+		if loaded:
+			rc.resume()     # a load announces and settles nothing
+		else:
+			rc.update(true)
 	return clock
 
 
