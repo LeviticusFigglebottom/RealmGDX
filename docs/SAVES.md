@@ -328,6 +328,7 @@ folders) to a chunk.
 | `game/core/client_prefs_store.gd` | `none:client-prefs` | - | per-slot `prefs_<slot>.cfg` and `host_prefs.cfg` outside world saves (MULTIPLAYER_READY rule 10) |
 | `game/core/client_prefs_store.gd::to_dict` | `PLYR` | slot | mirrors player-scope prefs into `PLYR` slot section |
 | `game/core/client_prefs_store.gd::from_dict` | `PLYR` | slot | restores mirrored player-scope prefs from `PLYR` slot section |
+| `game/core/balance_telemetry.gd` | `none:debug-log` | - | opt-in local balance telemetry JSONL sidecar (G-40; never enters save) |
 | `game/core/input_binder.gd` | `none:client-prefs` | - | per-slot `bindings_<slot>.cfg` keybind overrides outside world saves |
 | `game/ui/screens/onboarding_overlay.gd` | `none:client-prefs` | - | per-slot `onboarding_<slot>.cfg` arrival guidance state outside world saves |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |

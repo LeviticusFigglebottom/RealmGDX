@@ -3012,6 +3012,41 @@
    "id": "themes.settlements.services",
    "match": "themes/*/settlements/services.json",
    "collections": []
+  },
+  {
+   "id": "progression.hardship_imprint",
+   "match": "progression/hardship_imprint.json",
+   "collections": [
+    {
+     "path": "hardships",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "event_kinds"
+     ]
+    },
+    {
+     "path": "household_skill_nudges",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "politics.election_campaigns",
+   "match": "politics/election_campaigns.json",
+   "collections": [
+    {
+     "path": "platforms",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "trait_weights"
+     ]
+    }
+   ]
   }
  ]
 }
