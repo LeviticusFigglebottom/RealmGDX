@@ -11,6 +11,7 @@ rebuilt by another lane, so the Godot numbers come after it. Core suites run one
 
 | Head | core | data_tools | overhaul_checks | other | Known failures |
 |---|---|---|---|---|---|
+| `2b115976` (integration moved at ~10:45, no INBOX entry yet: combat-anim + weapons, perf round eight, scenes' vault test) | after the 07954815 core finishes (delta) | **56/56** (scratch worktree, this branch + 2b115976) | exit 0; pytest 69/69; 4 NEEDS_PC by design | - | pending |
 | `07954815` (+ this branch) | running (see "Core on 07954815"); **F19 test_combat_sys real** | **56/56** (378 s); runner PY rows 5/5 | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS; 4 NEEDS_PC by design | shipped_cache_check **PASS** on Linux, 14 files / 30,772,094 bytes byte-identical (F13c); script-error self-test **7/7** (F8c) | F19 |
 | `abe8c832` (+ this branch) | not run (head moved before the toolchain was ready) | **56/56** (409 s) | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS (28 vignettes / 1004 m), ui_layout static clean; 4 NEEDS_PC by design | - | none so far |
 | `ef298243` (+ this branch) | not run (toolchain rebuild, then the head moved) | 56/56 | exit 0; pytest 68/68 | - | none |
@@ -43,13 +44,13 @@ e5dcbf03).
 |---|---|---|---|
 | combat-feel `fd177ba2` | **53/55**: save_audit tests + mapping, STALE row docs/SAVES.md:420 `game/world/dungeons/tools/roster_sheet.gd` (its write moved; fix the row) | 5/8 | test_overhaul_p6b_live_combat (FAIL), test_combat_sys (FAIL(script-error?)), test_vault_fight (FAIL) |
 | first-look `46116173` | 55/55 | 3/3 | none |
-| settle `3c972a83` | 55/55 | 3/3 (running) | none |
+| settle `3c972a83` | 55/55 | 12/12 (running) | none |
 | combat-anim `41ec0da3` + weapons `e6a273a0` | 55/55 each | queued | |
 | perf `046937c1` | **54/55**: fork_drift doc (47/167/155 vs 48/166/154: regenerate docs/FORK_DRIFT.md on merge, routine) | queued | |
 
 ### Core on 07954815 (this session, one suite per slot)
 
-Progress: **81/119 run, 78 pass, 3 fail** (one suite per slot; seconds include the wait for a slot).
+Progress: **85/119 run, 82 pass, 3 fail** (one suite per slot; seconds include the wait for a slot).
 
 | Suite | Result | Seconds (incl. slot wait) |
 |---|---|---|
@@ -134,6 +135,10 @@ Progress: **81/119 run, 78 pass, 3 fail** (one suite per slot; seconds include t
 | test_ride_pose | PASS | 5 |
 | test_valley_mounts | PASS | 131 |
 | test_flagon_door | PASS | 87 |
+| test_door_parking | PASS | 311 |
+| test_shipped_cache | PASS | 30 |
+| test_shipped_cache_fresh | PASS | 94 |
+| test_first_ten_minutes | PASS | 369 |
 
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
