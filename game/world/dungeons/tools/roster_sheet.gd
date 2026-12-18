@@ -5,6 +5,9 @@ extends SceneTree
 ##   godot --path game --script res://world/dungeons/tools/roster_sheet.gd -- out=<dir> pick=3 [list=1]
 ##   ... -- out=<dir> rooms=1     the Hollowbone Barrow itself: one frame in every room, his back 1 m from a wall, and
 ##                               a check that the lens stands inside the room with nothing between it and him
+##   ... -- out=<dir> rooms=1 foes=1    the same with the occupants drawn where they stand (held still)
+##   ... -- out=<dir> handover=1  his own view, step by step: in each of four rooms he backs from 3.6 m to 0.45 m off a
+##                               wall and out again, a frame every 0.1 s (the hand-over to first person and back)
 ## The twelve sites are named here (biome and POI); everything else is the roster's own choice for world seed 42.
 
 const RES := Vector2i(1280, 720)
@@ -18,6 +21,8 @@ var _out := "user://roster_sheet"
 var _pick: Array[int] = []
 var _list := false
 var _rooms := false
+var _foes := false
+var _handover := false
 var _bad := 0
 
 
@@ -31,6 +36,8 @@ func _initialize() -> void:
 					_pick.append(int(s))
 			"list": _list = true
 			"rooms": _rooms = true
+			"foes": _foes = true
+			"handover": _handover = true; _rooms = true
 	_main.call_deferred()
 
 
@@ -87,7 +94,7 @@ func _main() -> void:
 	var world: ValleyWorld = lv.get("world")
 	if world.dungeon_bestiary != null:
 		world.dungeon_bestiary.process_mode = Node.PROCESS_MODE_DISABLED     # the dressing is judged; the occupants are not the spec's yet
-		world.dungeon_bestiary.visible = false
+		world.dungeon_bestiary.visible = _foes
 	var plan: DungeonGrammar.Plan = world.dungeon_built["plan"]
 	var a: Node3D = lv.get("player_actor")
 	if _rooms:
@@ -97,6 +104,8 @@ func _main() -> void:
 		for sp: Variant in plan.lairs:
 			lair_of[plan.lairs[sp]] = String(sp)
 		for rid: StringName in ids:
+			if _handover and not String(rid) in ["alcove_1", "hero_room", "room_3", "room_4"]:
+				continue
 			var r: Dictionary = plan.rooms[rid]
 			var rlo := world.dungeon_world_pos(Vector3(r.lo))
 			var rhi := world.dungeon_world_pos(Vector3(r.hi))
@@ -106,6 +115,12 @@ func _main() -> void:
 			var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, rlo.y + 2.0, at.z), Vector3(at.x, rlo.y - 3.0, at.z), 1))
 			at.y = (fl["position"] as Vector3).y + 0.1 if not fl.is_empty() else rlo.y + 0.3
 			var tag := "%s%s" % [String(r.get("kind", rid)), ("_" + String(lair_of[rid])) if lair_of.has(rid) else ""]
+			if _handover:
+				var room_len := maxf(rhi.x - rlo.x, rhi.z - rlo.z)
+				# (the small rooms' doors are in the middle of the wall behind him: a step to one side, so it is stone)
+				var aside := ax.cross(Vector3.UP) * (1.1 if String(rid) in ["room_3", "room_4"] else 0.0)
+				await _handover_strip(lv, a, pc, at + aside, ax, minf(2.6, room_len - 1.6), "handover_%s" % String(rid))
+				continue
 			await _shot(lv, a, pc, at, ax, "room_%s_%s" % [String(rid), tag])
 			var lens: Vector3 = (pc.get("cam") as Camera3D).global_position
 			var chest := a.global_position + Vector3(0.0, 1.2, 0.0)
@@ -167,7 +182,7 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 	for i in 90:
 		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
 		await process_frame
-	for k: String in ["hud", "hud_orchestrator", "caption_strip"]:      # the dressing is judged, not the HUD
+	for k: String in ["hud", "hud_orchestrator", "caption_strip", "caption_layer"]:      # the dressing is judged, not the HUD
 		var layer: Variant = lv.get(k)
 		if layer is CanvasLayer or layer is CanvasItem:
 			layer.set("visible", false)
@@ -182,6 +197,56 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 			if l3.is_visible_in_tree() and l3.global_position.distance_to(a.global_position) < 14.0:
 				print("roster_sheet: LIGHT %s %s energy %.2f mask %x at %.1f m %s" % [l3.name, l3.get_class(), l3.light_energy, l3.light_cull_mask, l3.global_position.distance_to(a.global_position), str(l3.light_color)])
 	print("roster_sheet: saved %s at %s" % [name, str(at.snappedf(0.1))])
+
+
+## He stands `at` (his back to the wall behind, `look` the way he faces), is put `out_m` further into the room, and backs
+## to the wall and out again in even steps: 30 steps each way, one frame every third step at 30 frames a second, so the
+## camera's own blend is what is seen. Each frame's line says the lens's distance, own_view_t and whether the hands show.
+func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, out_m: float, name: String) -> void:
+	var world: ValleyWorld = lv.get("world")
+	var start := at + look * out_m
+	world.teleport_player(a, start)
+	a.set("velocity", Vector3.ZERO)
+	a.set("face_yaw", atan2(look.x, look.z))
+	pc.set("cam_yaw", atan2(look.x, look.z) + PI)
+	pc.set("cam_pitch", -0.12)
+	for i in 60:
+		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
+		await process_frame
+	for k: String in ["hud", "hud_orchestrator", "caption_layer"]:
+		var layer: Variant = lv.get(k)
+		if layer is CanvasLayer or layer is CanvasItem:
+			layer.set("visible", false)
+	Engine.max_fps = 30
+	var n := 0
+	var path: Array[Vector3] = []
+	for i in 31:
+		path.append(start.lerp(at - look * 0.55, float(i) / 30.0))
+	for i in 12:
+		path.append(path[-1])                     # a moment against the wall
+	for i in 31:
+		path.append((at - look * 0.55).lerp(start, float(i) / 30.0))
+	for i in path.size():
+		var p := path[i]
+		var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.5, 0.0), p - Vector3(0.0, 2.0, 0.0), 1, [(a as CollisionObject3D).get_rid()]))
+		if not fl.is_empty():
+			p.y = (fl["position"] as Vector3).y + 0.02
+		a.global_position = p
+		a.set("velocity", Vector3.ZERO)
+		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
+		await process_frame
+		if i % 3 != 0:
+			continue
+		await RenderingServer.frame_post_draw
+		var img := root.get_texture().get_image()
+		img.save_png(_out.path_join("%s_%02d.png" % [name, n]))
+		var cam: Camera3D = pc.get("cam")
+		var vm: Variant = pc.get("vm")
+		print("roster_sheet: HANDOVER %s %02d lens %.2f m from his head, own_view %.2f, hands %s, near %.3f" % [name, n,
+			cam.global_position.distance_to(a.global_position + Vector3(0.0, 1.5, 0.0)), float(pc.get("own_view_t")),
+			str(vm != null and bool(vm.get("visible"))), cam.near])
+		n += 1
+	Engine.max_fps = 0
 
 
 func _probe(n: Node, root: Node) -> void:

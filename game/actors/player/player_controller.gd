@@ -185,6 +185,7 @@ var _lock_room_shift := Vector3.ZERO       # the shoulder offset the last _lock_
 var _lock_room_t := 0.0
 var lock_tight := false                   # the room is too small for the usual angle
 var _tp_head_hidden := false
+var own_view_t := 0.0             # 0 third person .. 1 his own view indoors (the first-person picture; `view` stays tp)
 var _tp_guard_shape: SphereShape3D
 var _tp_guard_query: PhysicsShapeQueryParameters3D
 var _fp_aim_zoom_cur := 0.0
@@ -422,11 +423,17 @@ func set_view(v: StringName) -> void:
 	cam.near = FP_NEAR if v == &"fp" else TP_NEAR
 	cam.fov = _effective_cam_fov()
 	_tp_head_hidden = false
+	own_view_t = 0.0
 	cam.cull_mask = (0xFFFFF & ~OWN_VIEW_HIDE if v == &"fp" else 0xFFFFF) & ~ViewModel.VM_LAYER
 	if cam.is_inside_tree():
 		cam.make_current()
 	update_camera(0.0)
 	_update_vm(0.0)
+
+
+## What the player sees is the first-person picture: the mode itself, or his own view indoors (`view` is still tp).
+func first_person_picture() -> bool:
+	return view == &"fp" or own_view_t > 0.5
 
 
 func toggle_view() -> void:
@@ -601,9 +608,15 @@ func _update_vm(dt: float) -> void:
 			vm.set_family(actor.family)
 	# combat-anim: in the saddle the hands are on the reins (shown); hidden while climbing on or off. And only before the
 	# player's own lens: in a talk another one looks, and their hands would hang in its corner.
-	vm.set_shown(view == &"fp" and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
+	vm.set_shown((view == &"fp" or own_view_t > INTERIOR_OWN_HANDS_AT) and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
 		and (actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)) and not actor.anim.mount_active() and not actor.yielded)
 	vm.update(cam, dt)
+	# Handed over to his own view indoors, the hands come up from below the frame over the blend's last part, and go
+	# down the same way on the way out, instead of appearing whole in one frame.
+	if view != &"fp" and vm.visible:
+		var down := 1.0 - smoothstep(INTERIOR_OWN_HANDS_AT, INTERIOR_OWN_HANDS_UP, own_view_t)
+		if down > 0.0:
+			vm.global_position -= cam.global_transform.basis.y.normalized() * INTERIOR_OWN_HANDS_DROP_M * down
 
 
 ## The host's word that the hero went into (null: out of) an interior with its own third-person view.
@@ -646,7 +659,7 @@ func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
 	cam_yaw -= rel.x * eff_sens
 	_int_hand_t = INTERIOR_HAND_S
 	cam_pitch = clampf(cam_pitch - rel.y * eff_sens * y_sign, _pitch_min(), _pitch_max())
-	if vm != null and view == &"fp" and not motion_reduction:
+	if vm != null and first_person_picture() and not motion_reduction:
 		vm.add_look_impulse(rel * sens_scale)
 	if combat != null:
 		combat.mouse(rel)
@@ -808,9 +821,9 @@ func _update_camera_feel(dt: float) -> void:
 		var fsm := actor.fsm
 		if fsm.swing_id != _last_swing_id_seen:
 			_last_swing_id_seen = fsm.swing_id
-			if view == &"fp" and not motion_reduction and fsm.is_attack():
+			if first_person_picture() and not motion_reduction and fsm.is_attack():
 				vm.trigger_swing_impulse(fsm.dir, fsm.heavy)
-		if fsm.block_stun > _block_stun_prev + 0.01 and view == &"fp" and not motion_reduction:
+		if fsm.block_stun > _block_stun_prev + 0.01 and first_person_picture() and not motion_reduction:
 			vm.trigger_block_impact(1.0)
 		_block_stun_prev = fsm.block_stun
 
@@ -838,7 +851,7 @@ func poll(dt: float) -> void:
 		if absf(lx) > 0.01:
 			_int_hand_t = INTERIOR_HAND_S
 		cam_pitch = clampf(cam_pitch - ly * look_scale * y_sign, _pitch_min(), _pitch_max())
-		if vm != null and view == &"fp" and not motion_reduction:
+		if vm != null and first_person_picture() and not motion_reduction:
 			vm.add_look_impulse(Vector2(lx, ly) * 18.0 * sens_scale)
 		if combat != null:
 			combat.mouse(Vector2(lx, ly) * 18.0)
@@ -950,13 +963,14 @@ func poll(dt: float) -> void:
 		# Locked: the hero faces the target; holding sprint lets him turn and run (as in Souls).
 		yaw = atan2(lock_dir.x, lock_dir.z)
 		rate = 16.0
-	elif view == &"fp" or fighting or ranged_aiming:
+	elif first_person_picture() or fighting or ranged_aiming:
+		# (his own view indoors is first person: the body squares to the lens, so the hands and the blow go where he looks)
 		yaw = cam_yaw + PI
-		rate = 40.0 if view == &"fp" else 14.0
+		rate = 40.0 if first_person_picture() else 14.0
 	elif move_dir != Vector3.ZERO:
 		yaw = atan2(move_dir.x, move_dir.z)
 		rate = 10.0
-	var pitch := cam_pitch if (view == &"fp" or fighting or ranged_aiming) else 0.0
+	var pitch := cam_pitch if (first_person_picture() or fighting or ranged_aiming) else 0.0
 	_state(&"look", {"yaw": snappedf(yaw, 0.0001), "pitch": snappedf(pitch, 0.0001), "rate": rate})
 	_update_camera_feel(dt)
 
@@ -1046,10 +1060,15 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 ## along its arm at shoulder height, a little to the right of his head, looking past it at eye level with the player's
 ## own pitch; under TP_HEAD_HIDE_BOOM his head, chest and arms are hidden and the view is his own.
 const INTERIOR_POST_M := 0.95             # what this much of the boom's path holds is a post, not a wall
+const INTERIOR_OWN_BLEND_S := 0.22        # the hand-over to his eye and back
+const INTERIOR_OWN_HEAD_BACK := 0.5       # his head is hidden past this much of the blend (drawn again under it) ...
+const INTERIOR_OWN_HANDS_AT := 0.15       # ... and his hands are up from this much, rising from below the frame until
+const INTERIOR_OWN_HANDS_UP := 0.75       # this much: the two overlap, so no frame of the blend shows an empty room ...
+const INTERIOR_OWN_HANDS_DROP_M := 0.45   # ... by this much, in the lens's own space
 const INTERIOR_OWN_VIEW_M := 1.25           # lens to his head (m, level): nearer than this indoors and the view is his own ...
 const INTERIOR_OWN_VIEW_OFF_M := 1.4      # ... until it is longer than this
-const INTERIOR_SIDE_M := 0.55             # pulled in by a wall, the lens stands this far right of his head and looks past it
-const INTERIOR_EYE_M := 1.52
+const INTERIOR_SIDE_M := 0.70             # pulled in by a wall, the lens stands this far right of his head and looks past it
+const INTERIOR_EYE_M := 1.62
 const INTERIOR_SIDE_FROM_M := 1.1         # boom (m): shorter than this the side step is full ...
 const INTERIOR_SIDE_AT_M := 2.4           # ... and longer than this there is none
 const INTERIOR_LOCK_PITCHES: Array[float] = [-0.30]     # locked in a small room: level, never down on his helmet
@@ -1409,9 +1428,17 @@ func update_camera(dt: float = -1.0) -> void:
 		var head_at := body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)
 		var from_head := pivot + cb.z * boom - head_at
 		hide_head = Vector2(from_head.x, from_head.z).length() < hide_at * body_scale
-	if hide_head != _tp_head_hidden:
-		_tp_head_hidden = hide_head
-		cam.cull_mask = (0xFFFFF & ~OWN_VIEW_HIDE if hide_head else 0xFFFFF) & ~ViewModel.VM_LAYER
+	_tp_head_hidden = hide_head
+	# Indoors his own view is the game's first person (round eight): the lens goes on to his eye over a short blend and
+	# the view model (hands, weapon, shield rim) comes up; out again the same way. `view` stays third person, so the
+	# weapon's timing table does not change because he backed into a wall.
+	var want_own := 1.0 if (hide_head and inside) else 0.0
+	own_view_t = want_own if snap else move_toward(own_view_t, want_own, eff_dt / INTERIOR_OWN_BLEND_S)
+	# Indoors the head goes with the blend (half way), not on the frame the arm comes inside the mark; outdoors as before.
+	var hide_now := own_view_t > INTERIOR_OWN_HEAD_BACK if inside else hide_head
+	var mask := (0xFFFFF & ~OWN_VIEW_HIDE if hide_now else 0xFFFFF) & ~ViewModel.VM_LAYER
+	if cam.cull_mask != mask:
+		cam.cull_mask = mask
 
 	# 8. Paving, plinths and steps are often drawn a little above their collision. Looking up from low down,
 	#    keep the lens a clear height above the ground under it, so it never sinks into what is drawn there.
@@ -1429,3 +1456,18 @@ func update_camera(dt: float = -1.0) -> void:
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
 	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
+	if own_view_t > 0.0:
+		var k := smoothstep(0.0, 1.0, own_view_t)
+		var head_b: Node3D = actor.rig.bones[&"head"]
+		var eye_b := head_b.global_transform * FP_EYE
+		var cb_own := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))       # the aim itself, without the view's walk
+		if vm != null and vm.visible and not motion_reduction:
+			cb_own = cb_own * Basis.from_euler(vm.view_sway())
+		var from := cam.global_transform
+		cam.global_transform = Transform3D(from.basis.orthonormalized().slerp(cb_own * Basis.from_euler(kick_rot), k), from.origin.lerp(eye_b + cb_own * shake_off, k))
+		cam.fov = lerpf(cam.fov, maxf(30.0, clampf(fov_deg + current_fov_offset, 30.0, 120.0) - _fov_punch), k)
+	if interior != null:
+		interior.own_view(cam.global_position, own_view_t)
+	var near_now := FP_NEAR if own_view_t > 0.5 else TP_NEAR
+	if not is_equal_approx(cam.near, near_now):
+		cam.near = near_now

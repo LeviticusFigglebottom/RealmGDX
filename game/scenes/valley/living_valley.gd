@@ -3666,7 +3666,7 @@ func _tick_combat_feedback(dt: float) -> void:
 	if aim_hud != null and is_instance_valid(aim_hud):
 		var arch := _active_archetype()
 		var ranged := arch == "recurve_bow" or arch == "spell_staff"
-		var fp := player_ctrl.view == &"fp"
+		var fp := player_ctrl.first_person_picture()      # (his own view indoors is first person too)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
@@ -3801,7 +3801,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 					# from a camera behind him (seen in the first capture passes).
 					var k_body := absf(player_actor.rig.scale.y) if player_actor.rig != null else 1.0
 					# In first person the same spot would be at the eye: there it sits at guard height instead.
-					var fp_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp"
+					var fp_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.first_person_picture()
 					at = player_actor.global_position + Vector3(0.0, (1.05 if fp_view else 1.45) * k_body, 0.0) + to_att.normalized() * minf(to_att.length() * 0.5, 0.9)
 					# P3 (lead review: block sparks over both heads): a blocked or parried blow sparks where it met,
 					# on the shield or the blade, a hand in front of the guard: under the faces, never over them.
@@ -3833,7 +3833,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 				combat_feedback_vfx.spawn_guard_break(at, src)
 			else:
 				# Up and toward a camera behind the hero; in first person up and away, never into the eye.
-				var spark_n := _toward_camera(at) * (-0.6 if (player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp") else 0.6)
+				var spark_n := _toward_camera(at) * (-0.6 if (player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.first_person_picture()) else 0.6)
 				combat_feedback_vfx.spawn_block_spark(at, (spark_n + Vector3.UP).normalized(), has_shield, src)
 		if player_ctrl != null and is_instance_valid(player_ctrl):
 			if not feel_on:

@@ -55,6 +55,9 @@ func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void
 	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 2.0, 12.0)
 	_key = _body_light(host, "InteriorHeroKey", Color(1.0, 0.90, 0.78), 2.2, 12.0)
 	_key.light_cull_mask = HERO_LAYER
+	_near = _body_light(host, "InteriorOwnView", Color(1.0, 0.86, 0.70), 0.0, OWN_VIEW_REACH_M)
+	_near.light_cull_mask = 0xFFFFF
+	_near.omni_attenuation = 1.0
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(half, half) * 2.0
 	var sh := Shader.new()
@@ -69,6 +72,22 @@ func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void
 	_under.visible = false
 	host.add_child(_under)
 	_under.position = Vector3(centre.x, floor_y, centre.z)
+
+
+## His own view, pushed there by a wall at his back, often faces another wall a metre off in a room with no torch:
+## a black frame. Eyes that close to stone make it out, so a small light rides the lens while the view is his own.
+const OWN_VIEW_REACH_M := 4.0
+const OWN_VIEW_ENERGY := 0.4         # a wall 0.8 m off reads as lit stone, not as a white sheet (0.9 did)
+var _near: OmniLight3D
+
+
+func own_view(lens: Vector3, amount: float) -> void:
+	if _near == null or not is_instance_valid(_near):
+		return
+	_near.visible = amount > 0.01
+	if _near.visible:
+		_near.global_position = lens
+		_near.light_energy = OWN_VIEW_ENERGY * amount
 
 
 func _body_light(host: Node3D, n: String, c: Color, energy: float, reach: float) -> OmniLight3D:
