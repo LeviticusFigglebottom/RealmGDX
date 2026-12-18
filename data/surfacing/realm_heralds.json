@@ -2,7 +2,7 @@
   "format": "realm-heralds/1",
   "theme": "fantasy",
   "area": "realm",
-  "doc": "Lane M RealmWatch (game/world/realm/realm_watch.gd): the herald's proclamations, the levy and refugee notices and the grief rumours the valley hears of its realm's wars, rulers and sieges. {placeholders} are filled from the Chronicle (names, numbers, dates); the theme supplies only the words. `titles` head the notice-board proclamation, `lines` are the board text and the on-screen notice.",
+  "doc": "Lane M RealmWatch (game/world/realm/realm_watch.gd): the herald's proclamations, the levy and refugee notices and the grief rumours the valley hears of its realm's wars, rulers and sieges. {placeholders} are filled from the Chronicle (names, numbers, dates); the theme supplies only the words. `titles` head the notice-board proclamation, `lines` are the board text and the on-screen notice. A theme may replace it with themes/<theme>/realm/heralds.json (same format); the default lives here, outside data/themes, because every byte under data/themes is part of the shipped-cache key (game/core/shipped_cache.gd DATA_DIRS).",
   "nouns": {
     "herald": "the herald",
     "levy": "levy",

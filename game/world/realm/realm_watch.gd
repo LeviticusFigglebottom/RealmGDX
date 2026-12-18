@@ -37,7 +37,10 @@ const LEVY_AGES := ["adult", "youth"]
 const SALT_LEVY := 0x4C455659       # "LEVY"
 const SALT_RETURN := 0x5254524E     # "RTRN"
 const MAX_LOG := 64
+## A theme's own herald words, else the default (data/surfacing: outside data/themes, whose bytes key the shipped
+## caches, game/core/shipped_cache.gd).
 const HERALDS_REL := "themes/%s/realm/heralds.json"
+const HERALDS_DEFAULT := "surfacing/realm_heralds.json"
 
 ## The ValleySession, held weakly (the session owns this object).
 var session: Object:
@@ -705,7 +708,7 @@ func _texts() -> Dictionary:
 	var theme := String(session.get(&"theme_id")) if session != null else "fantasy"
 	var d: Variant = DataRoot.load_json(HERALDS_REL % theme)
 	if not (d is Dictionary):
-		d = DataRoot.load_json(HERALDS_REL % "fantasy")
+		d = DataRoot.load_json(HERALDS_DEFAULT)
 	_text = d if d is Dictionary else {"titles": {}, "lines": {}, "rumours": {}}
 	return _text
 
