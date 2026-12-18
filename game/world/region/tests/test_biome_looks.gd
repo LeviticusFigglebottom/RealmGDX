@@ -152,7 +152,7 @@ func _transition(lk: RegionBiomeLook) -> void:
 			for k in 201:
 				var s := c + dir * (float(k) - 100.0)
 				smooth.append(lk.ground_colour(s.x, 0.0, s.y, ms, false, false))
-				grain.append(lk.ground_colour(s.x, 0.0, s.y, ms, true))
+				grain.append(lk.ground_colour(s.x, 0.0, s.y, ms, true, false))
 			var total := _dist(smooth[0], smooth[200])
 			if total < 0.06:
 				continue
@@ -179,15 +179,18 @@ func _transition(lk: RegionBiomeLook) -> void:
 				jump = maxf(jump, _dist(smooth[k], smooth[k + 1]) / total)
 				peak = maxf(peak, proj[k])
 				back = maxf(back, peak - proj[k])
+			# Patchy: the grain dither pulls single metres well off the smooth blend inside the transition.
 			var patch := 0
-			for k in 200:
-				if _dist(grain[k], grain[k + 1]) > total * 0.3:
+			for k in 201:
+				var cg := grain[k].linear_to_srgb()
+				var pg := Vector3(cg.r - c0.r, cg.g - c0.g, cg.b - c0.b).dot(axis) / axis.length_squared()
+				if absf(pg - proj[k]) > 0.15:
 					patch += 1
-			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patch edges %d" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch])
+			print("     border %s -> %s at (%.0f, %.0f): change %.3f, 10-90 %% width %d m, biggest 1 m step %.0f %%, worst step back %.0f %%, patchy metres %d" % [ida, idb, c.x, c.y, total, width, jump * 100.0, back * 100.0, patch])
 			_ok(width >= 20, "border %s/%s: the colour changes over >= 20 m (%d m)" % [ida, idb, width])
 			_ok(jump <= 0.25, "border %s/%s: no 1 m step over 25 %% of the change (%.0f %%)" % [ida, idb, jump * 100.0])
 			_ok(back <= 0.45, "border %s/%s: near monotone (worst step back %.0f %%)" % [ida, idb, back * 100.0])
-			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d patch edges)" % [ida, idb, patch])
+			_ok(patch >= 2, "border %s/%s: patchy, not a plain gradient (%d metres off the smooth blend by > 15 %%)" % [ida, idb, patch])
 			found_n += 1
 			break
 		if found_n >= 4:
