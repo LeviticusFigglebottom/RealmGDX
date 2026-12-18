@@ -6,14 +6,20 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| **Settlements of the country read from the plan** (INBOX 01:42: place name, `hamlet_containing`, active settlement, market, map list, pins, waypoint, fast travel; region flag only) | `claude/cloud-d-places` | (from integration `ef298243`; no commit yet) | **started 02:30 UTC 12-18**, first in the queue (Fable helper). Not ready | none yet | none yet |
+| **Settlements of the country read from the plan** (INBOX 01:42) | `claude/cloud-d-places` | (from integration `abe8c832`) | **restarted 09:10 UTC 12-18** (Opus helper), first in the queue; the 02:30 start never pushed. Not ready | none yet | none yet |
 | FIRST MERGE: plan + safety + pads | `claude/cloud-d-plan` | 350d174b | **merged** by the PC (integration `292dada3`) | as reported 18:36 12-17; Windows suites all 0 (INBOX 19:25) | farmstead five views, safety three views (13:38 and 14:06 entries), if not yet taken |
 | SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | 2f61f2d2 | **merged** by the PC (integration `3e2e735d`); Windows equals Linux on every parity line (INBOX 22:51) | as reported 18:31 12-17 | nine far-country and three draw-call views (14:06 entry), if not yet taken |
-| Sites cheap, seen from afar, never hold a block; then frames over 100 ms and video memory (ride faults 2 and 3) | `claude/cloud-d-sitecost` | 61e934e4 (WIP of the stopped session) | round one `1abba9de` was gated and is **not in integration**. Round two **restarted 02:30 UTC 12-18** (Opus helper): finish, merge integration `ef298243` with F's settlements, gate. **Not ready**; do not take `1abba9de` alone any more, it predates F's merge | round one only (19:16 entry) | five views in the 19:05 entry |
-| The shape of the land (reach water, scarp before the wall, perched river, terraces as contour lines, the flat plane past the far ground). **Kernel ABI 3** | `claude/cloud-d-shape` | 1fe7479c (WIP of the stopped session) | round two **restarted 02:30 UTC 12-18** (Fable helper), then integration `ef298243` merged in and my gate run. **Not ready** | round one only (19:05 entry) | eleven views, PLAN_WORLD.md section 9, to be renewed |
+| Sites cheap, seen from afar, never hold a block; then frames over 100 ms and video memory (ride faults 2 and 3) | `claude/cloud-d-sitecost` | 4f0ed797 (WIP of the stopped session) | round one `1abba9de` was gated and is **not in integration**. Round two **restarted 09:10 UTC 12-18** (Opus helper) from 4f0ed797: finish, merge integration `abe8c832`, gate. **Not ready**; do not take `1abba9de` alone any more, it predates F's merge | round one only (19:16 entry) | five views in the 19:05 entry |
+| The shape of the land (reach water, scarp before the wall, perched river, terraces as contour lines, the flat plane past the far ground). **Kernel ABI 3** | `claude/cloud-d-shape` | 5de678ba (WIP of the stopped session) | round two **restarted 09:10 UTC 12-18** (Opus helper) from 5de678ba, then integration `abe8c832` merged in and my gate run. **Not ready** | round one only (19:05 entry) | eleven views, PLAN_WORLD.md section 9, to be renewed |
 | Dungeon entrances, step 2 of the roster proposal (a trigger at each dungeon site's mouth to that site's own dungeon and back) | not started | - | queued behind the settlements lane, as INBOX 01:42 orders | - | - |
 
 ## Log
+
+### 2026-12-18 09:12 UTC (fifth session)
+- Session started 09:04 in a new container. INBOX_D read to 03:58 (integration `abe8c832`). The 02:30 session stopped at about 02:50:
+  its last pushes are `claude/cloud-d-shape` 5de678ba and `claude/cloud-d-sitecost` 4f0ed797; `claude/cloud-d-places` was never pushed.
+- Linux toolchain building from nothing in this container. Three Opus helpers started, one worktree each: places (first), sitecost
+  round two, shape round two (kernel ABI 3). Each pushes WIP every 20 minutes and merges `abe8c832` before any gate.
 
 ### 2026-12-17 06:33 UTC
 - Session started 06:12. INBOX_D 05:02 and 05:06 read. Linux toolchain built cleanly (Godot 4.8-beta5, both extensions).
