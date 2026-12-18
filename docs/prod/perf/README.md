@@ -38,6 +38,29 @@ should hold on a quiet PC. Absolute 1% lows would not: they are lower bounds.
 | r5m2 (+ terrain cache, far ring on a worker) | 63 / 42 / 91 | 13 101 / 13 455 | 15 142 / – | 1 207 / 2 162 | – / 621 | – |
 | r5m3 (+ finished-prefab user cache) | 49 / 35 / 65 | **10 720 / 11 128** | 13 274 / 13 605 | 891 / 1 615 | 424 / 607 | 682 / 888 |
 | r5m4 (+ shorter card hold and sweep) | 47 / 36 / 62 | **10 394 / 10 626** | 13 784 / 14 108 | 911 / **1 539** | 410 / **465** | 447 / 552 |
+| r6m1 (integration 3e2e735d merged) | 55 / 43 / 69 | 15 354 / 15 679 | 19 935 / 20 404 | 1 615 / 2 005 | 415 / 463 | 632 / 856 |
+| r6m2 (+ barrow lint 4.1 → 1.2 s, geometry beside it) | 49 / 36 / 63 | 13 419 / 13 825 | 14 377 / 14 766 | 1 359 / 1 681 | 457 / 524 | 552 / 685 |
+| r6m3 (+ inn clone check and stations off the frame) | 54 / 48 / 63 | 12 705 / 13 136 | 16 966 / 17 423 | 1 247 / 1 778 | 405 / 475 | 480 / 689 |
+
+**After the integration merge (3e2e735d)**, Continue went from 10.4 s to 15.4 s.
+- Most of that was the valley's embedded dungeon, now combat-feel's BarrowHalls (528 x 128 x 544 voxels).
+  - Its worker took about 7 s on one thread: build 1.6 s, walkability lint 4.1 s, mesh 1.1 s.
+  - The world build waited 2.3 s for it (dungeon.prefetch_wait).
+- The lint now builds its walk grid on the WorkerThreadPool (2.2 s → 0.4 s), and headroom reads the volume's bytes.
+  The lint's digest is unchanged.
+- The collision and mesh are built on a second worker beside the lint. prefetch_wait is now 0.
+- Still over the old figures:
+  - The barrow's main-thread work: world.embedded_dungeon 637–711 ms, was 209. Of that, dungeon.bestiary is
+    435–476 ms, was 140.
+  - A general rise of 100–300 ms in economy.mounts, grounded props and the craft job start.
+- Continue is 12.7–13.4 s at 49–54% CPU, so the 12 s target is missed by about 1 s on this shared PC. The barrow's
+  main-thread setup, about 0.5 s over the old dungeon, is the clearest remaining item. It belongs with combat-feel's
+  barrow.
+- **Door-in 1** is 1.4–1.8 s. Its first live inn frame drew in 104–294 ms during the sweep, with process up to
+  154 ms. **Door-in 2** stays at 0.5 s.
+- **First-look's longer view:** the valley paths (r6v, CPU 49 / 41 / 62) averaged 68–76 fps, against 65–79 before
+  the merge. In the worst 1% the GPU took 6.9–13.9 ms. That is inside run-to-run noise on this PC, so its 0.1–0.6 ms
+  is not visible here.
 
 - Continue's world_build fell from 8 790 ms (r5m1) to 6 455 ms (r5m3).
   - The terrain tile meshes are cached: shipped for the default world, user cache otherwise. terrain_ms went from
