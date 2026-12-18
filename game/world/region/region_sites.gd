@@ -79,10 +79,122 @@ static func plan(design: RegionDesign) -> void:
 	if not st.is_empty():
 		design.sites.append(st)
 		design.site_pads.append_array(st["pads"])
+	# The dungeon roster (docs/slice/dungeon-roster/PROPOSAL.md step 1): one spec and one dungeon slot per dungeon site.
+	# Its mouths (plan_mouths) are planned first thing in SettlementPlanner.plan_all, before the settlements.
+	design.dungeon_roster = roster_of(design)
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
 	design.index_site_pads()
+
+
+# ------------------------------------------------------------------ dungeon mouths (docs/slice/b1/ENTRANCES.md)
+
+const MOUTH_RELIEF_M := 8.0            # most the ground under a mouth's pad may rise and fall before a calmer spot is sought
+const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is sought
+const MOUTH_SEEK_STEP_M := 4.0
+
+
+## The dungeon roster of a design: DungeonRoster.plan over the plan's sites, the world seed and the default dungeon
+## knobs. {} when the plan has no sites.
+static func roster_of(design: RegionDesign) -> Dictionary:
+	var sites: Array = design.plan.get("sites", []) if design.plan is Dictionary else []
+	if sites.is_empty():
+		return {}
+	return DungeonRoster.plan(sites, design.seed_val, DungeonRoster.resolve_knobs(), DungeonRoster.load_kinds())
+
+
+## The piece that stands at a dungeon's mouth: {type (a VoxelCraft prop), half: Vector2 (its pad's half extents, site
+## axes), forecourt_m, seed}. ONE function chooses it, so the dungeon thread's entrance pieces by site kind fill this
+## in (by spec.poi, spec.origin_story, spec.biome, spec.seed). Until then every mouth is the barrow arch Belorgard's
+## own portal is (the settlement rules' `entrances` give its size), on one seed so it is one prefab grown once.
+static func entrance_piece(spec: Dictionary) -> Dictionary:
+	var er: Dictionary = SettlementPlanner.rules().get("entrances", {})
+	var def: Dictionary = {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}
+	var row: Dictionary = (er.get("by_poi", {}) as Dictionary).get(String(spec.get("poi", "")), er.get("default", def))
+	var hv: Array = row.get("half", def["half"])
+	return {"type": String(row.get("type", def["type"])), "half": Vector2(float(hv[0]), float(hv[1])),
+		"forecourt_m": float(row.get("forecourt_m", def["forecourt_m"])), "seed": int(row.get("seed", 59))}
+
+
+## One mouth per dungeon of the roster (every dungeon site of the plan), each a site of kind "entrance" in
+## design.sites (its piece built by the block that holds it, like any site's craft) with its pads in design.site_pads.
+## The piece stands on its site, its way in turned to the site's trail; ground too rough is levelled by its pad, and
+## where even that is too much the calmest spot within MOUTH_SEEK_M is taken. Returns the records
+## [{id, plan_site, poi, slot, pos, rot, y, mouth: Vector2, out: Vector2 (the way out, unit), seed, piece}].
+static func plan_mouths(design: RegionDesign) -> Array:
+	var out: Array = []
+	var specs: Array = design.dungeon_roster.get("specs", [])
+	var by_id := {}
+	for ps: Dictionary in design.plan.get("sites", []):
+		by_id[String(ps.get("id", ""))] = ps
+	for spec: Dictionary in specs:
+		var ps: Dictionary = by_id.get(String(spec.id), {})
+		if ps.is_empty():
+			continue
+		var piece := entrance_piece(spec)
+		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
+		# The way in faces the trail (the road that ends at the site's node), else +Z.
+		var face := Vector2(0, 1)
+		for rd: Dictionary in design.plan.get("roads", []):
+			if String(ps.get("node", "")) != "" and (String(rd.get("from", "")) == String(ps["node"]) or String(rd.get("to", "")) == String(ps["node"])):
+				var pts: PackedVector2Array = rd["points"]
+				var near := pts[1] if pts[0].distance_to(site_c) < pts[pts.size() - 1].distance_to(site_c) else pts[pts.size() - 2]
+				face = (near - site_c).normalized()
+				break
+		var rot := SitePlan.quarter(face)
+		var best: Dictionary = {}
+		var ring := 0.0
+		while ring <= MOUTH_SEEK_M and (best.is_empty() or float(best["relief"]) > MOUTH_RELIEF_M):
+			var n := 1 if ring == 0.0 else int(ceil(TAU * ring / MOUTH_SEEK_STEP_M))
+			for k in n:
+				var a := TAU * float(k) / float(n)
+				var c := (site_c + Vector2(cos(a), sin(a)) * ring).snapped(Vector2(0.5, 0.5))
+				var m := _mouth_at(design, c, rot, piece)
+				if not m.is_empty() and (best.is_empty() or float(m["relief"]) < float(best["relief"])):
+					best = m
+			ring += MOUTH_SEEK_STEP_M
+		if best.is_empty():
+			continue
+		var c2: Vector2 = best["pos"]
+		var mouth: Vector2 = best["mouth"]
+		var y := float(best["y"])
+		var half: Vector2 = best["half"]
+		var fm := float(piece["forecourt_m"])
+		var id := "entrance_%s" % String(spec.id)
+		var sd := int(spec.get("seed", 0)) & 0x7fffffff
+		var part := {"id": id + "_arch", "kind": "prop", "type": String(piece["type"]), "pos": c2, "rot": rot, "seed": int(piece["seed"]), "y": y}
+		design.sites.append({"id": id, "kind": "entrance", "pos": c2, "rot": rot, "seed": sd, "y": y, "half": half,
+			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
+			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c2 - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
+			"keep_clear": [Vector3(mouth.x, mouth.y, fm)], "pads": best["pads"], "road": "", "reach": half.length() + fm})
+		design.site_pads.append_array(best["pads"])
+		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
+			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
+	return out
+
+
+## A mouth's piece standing at `c` turned `rot`: {pos, mouth, y, half, relief, pads}; {} when its pads may not lie there.
+static func _mouth_at(design: RegionDesign, c: Vector2, rot: int, piece: Dictionary) -> Dictionary:
+	var hp: Vector2 = piece["half"]
+	var half := hp if (rot & 1) == 0 else Vector2(hp.y, hp.x)
+	var front := SitePlan.turn(rot, Vector2(0, 1))
+	var fm := float(piece["forecourt_m"])
+	var lo := INF
+	var hi := -INF
+	for v: Vector2 in [c, c + half, c - half, c + Vector2(half.x, -half.y), c + Vector2(-half.x, half.y), c + front * (half.y + fm)]:
+		var h := design.sample_height(v.x, v.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	var y := snappedf((lo + hi) * 0.5, 0.25)
+	var mouth := c + front * (half.y + fm * 0.5)
+	var apron := maxf(3.0, (hi - lo) * 0.75)
+	var pads := PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
+		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)])
+	for p in range(0, pads.size(), 8):
+		if not pad_allowed(design, pads, p):
+			return {}
+	return {"pos": c, "mouth": mouth, "y": y, "half": half, "relief": hi - lo, "pads": pads}
 
 
 ## SHA-256 prefix of every site and pad: the same seed and plan give the same digest.

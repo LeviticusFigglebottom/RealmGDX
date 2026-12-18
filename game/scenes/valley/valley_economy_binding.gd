@@ -724,8 +724,12 @@ func capture_player_slot(slot: int) -> Dictionary:
 	# dungeon"; the valley of one hamlet (region off) writes what it always wrote.
 	var w := host.get("world") as ValleyWorld
 	if w != null and w.region != null:
-		return ValleyEconomySave.make_player_slot(a.global_position, yaw, w.hamlet_index_at(a.global_position),
+		var rec := ValleyEconomySave.make_player_slot(a.global_position, yaw, w.hamlet_index_at(a.global_position),
 			ValleyWorld.in_dungeon(a.global_position), lo_d, "country")
+		var mouth := SettlementEntrances.to_save(host) if ValleyWorld.in_dungeon(a.global_position) else {}
+		if not mouth.is_empty():
+			rec["mouth"] = mouth        # ENTRANCES.md: the mouth this player went in by, for the way out after a load
+		return rec
 	return ValleyEconomySave.make_player_slot(a.global_position, yaw, int(host.get("_hamlet_idx")),
 		bool(host.get("_in_dungeon")), lo_d)
 
@@ -795,6 +799,8 @@ func apply_restored() -> Dictionary:
 	if bool(place["ok"]) and bool(place["in_dungeon"]) and not restore_into_dungeon:
 		place["ok"] = false
 		place["why"] = "it was made in the barrow and restore_into_dungeon is off: the player wakes at the hamlet"
+	if bool(place["ok"]) and bool(place["in_dungeon"]) and w != null and w.region != null:
+		SettlementEntrances.from_save(host, d.get("mouth"))      # ENTRANCES.md: the way out of this dungeon is its mouth
 	if bool(place["ok"]) and bool(place["in_dungeon"]) != bool(host.get("_in_dungeon")):
 		if host.has_method(&"action_toggle_dungeon"):
 			host.call(&"action_toggle_dungeon", true)

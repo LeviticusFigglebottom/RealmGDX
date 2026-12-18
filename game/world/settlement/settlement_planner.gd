@@ -979,56 +979,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 
 ## The plan's dungeon sites get an entrance (rules.entrances: a craft piece by POI, cut into the ground at the site,
 ## its mouth turned to the trail): sites of kind "entrance" in the design, records in design.entrances
-## [{id, plan_site, poi, pos, rot, y, mouth: Vector2, seed}]. A site whose ground is too rough keeps no entrance.
+## [{id, plan_site, poi, slot, pos, rot, y, mouth: Vector2, out, seed, piece}], one per dungeon site.
 static func plan_entrances(design: RegionDesign) -> Array:
-	var r := rules()
-	var er: Dictionary = r.get("entrances", {})
-	var out: Array = []
-	if er.is_empty():
-		return out
-	for i in (design.plan.get("sites", []) as Array).size():
-		var ps: Dictionary = design.plan["sites"][i]
-		var c := _snap(ps["pos"])
-		var spec: Dictionary = (er.get("by_poi", {}) as Dictionary).get(String(ps.get("poi", "")), er["default"])
-		# The way in faces the trail (the road that ends at the site's node), else the nearest road.
-		var face := Vector2(0, 1)
-		for rd: Dictionary in design.plan.get("roads", []):
-			if String(ps.get("node", "")) != "" and (String(rd.get("from", "")) == String(ps["node"]) or String(rd.get("to", "")) == String(ps["node"])):
-				var pts: PackedVector2Array = rd["points"]
-				var near := pts[1] if pts[0].distance_to(c) < pts[pts.size() - 1].distance_to(c) else pts[pts.size() - 2]
-				face = (near - c).normalized()
-				break
-		var rot := SitePlan.quarter(face)
-		var half := _world_half(Vector2(float(spec["half"][0]), float(spec["half"][1])), rot)
-		var front := SitePlan.turn(rot, Vector2(0, 1))
-		var fm := float(spec.get("forecourt_m", 5.0))
-		var lo := INF
-		var hi := -INF
-		for v: Vector2 in [c, c + half, c - half, c + Vector2(half.x, -half.y), c + Vector2(-half.x, half.y), c + front * (half.y + fm)]:
-			var h := design.sample_height(v.x, v.y)
-			lo = minf(lo, h)
-			hi = maxf(hi, h)
-		if hi - lo > float(er.get("relief_m", 3.0)):
-			continue
-		var y := snappedf((lo + hi) * 0.5, 0.25)
-		var mouth := c + front * (half.y + fm * 0.5)
-		var pads := PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, 3.0,
-			mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, 2.0])
-		var ok := true
-		for p in range(0, pads.size(), 8):
-			ok = ok and RegionSites.pad_allowed(design, pads, p)
-		if not ok:
-			continue
-		var id := "entrance_%s" % String(ps["id"])
-		var sd := int(ps.get("seed", i)) & 0x7fffffff
-		var part := {"id": id + "_arch", "kind": "prop", "type": String(spec["type"]), "pos": c, "rot": rot, "seed": 59 + (sd % 7), "y": y}
-		design.sites.append({"id": id, "kind": "entrance", "pos": c, "rot": rot, "seed": sd, "y": y, "half": half,
-			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
-			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
-			"keep_clear": [Vector3(mouth.x, mouth.y, fm)], "pads": pads, "road": "", "reach": half.length() + fm})
-		design.site_pads.append_array(pads)
-		out.append({"id": id, "plan_site": String(ps["id"]), "poi": String(ps.get("poi", "")), "pos": c, "rot": rot, "y": y, "mouth": mouth, "seed": sd})
-	return out
+	# One mouth per dungeon site of the roster, planned by the region's sites (docs/slice/b1/ENTRANCES.md); the piece
+	# is still `rules.entrances` (RegionSites.entrance_piece reads it).
+	return RegionSites.plan_mouths(design)
 
 
 ## Plans every outlying settlement and adds their sites and pads to the design (RegionSites.plan calls it).
