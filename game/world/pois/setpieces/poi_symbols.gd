@@ -186,6 +186,19 @@ func sym_hut(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void:
 		_:
 			c.fill("wall", i0, y0, k0, i1, y0 + hv - 1, k1)
 			c.fill("stone", i0, y0, k0, i1, y0 + 1, k1)
+			if String(c.g("wall")) in ["plast", "whitewash", "daub", "limewash_ochre", "limewash_pink"]:
+				# A timber frame over the infill: studs every bay, a rail at sill height, braces at the corners.
+				var bay := 9
+				for i in range(i0, i1 + 1, bay):
+					c.fill("timber", i, y0 + 2, k0, i, y0 + hv - 1, k0)
+					c.fill("timber", i, y0 + 2, k1, i, y0 + hv - 1, k1)
+				for k in range(k0, k1 + 1, bay):
+					c.fill("timber", i0, y0 + 2, k, i0, y0 + hv - 1, k)
+					c.fill("timber", i1, y0 + 2, k, i1, y0 + hv - 1, k)
+				c.fill("timber", i0, y0 + 7, k0, i1, y0 + 7, k0)
+				c.fill("timber", i0, y0 + 7, k1, i1, y0 + 7, k1)
+				c.beam("timber", Vector3(i0, y0 + 8, k1), Vector3(i0 + bay, y0 + hv - 1, k1))
+				c.beam("timber", Vector3(i1, y0 + 8, k1), Vector3(i1 - bay, y0 + hv - 1, k1))
 	c.clear(i0 + th, y0, k0 + th, i1 - th, y0 + hv - 1, k1 - th)
 	if walls in ["timber", "culture"]:
 		for cc2: Vector2i in [Vector2i(i0, k0), Vector2i(i1 - 1, k0), Vector2i(i0, k1 - 1), Vector2i(i1 - 1, k1 - 1)]:
@@ -721,7 +734,7 @@ func _skin(c: PoiCanvas, i0: int, k0: int, i1: int, k1: int, role: String) -> vo
 			var t := tops[at]
 			if t < c.gy:
 				continue
-			var steep := absi(tops[at - 1] - t) > 1 or absi(tops[at + 1] - t) > 1 or absi(tops[at - w] - t) > 1 or absi(tops[at + w] - t) > 1
+			var steep := absi(tops[at - 1] - t) + absi(tops[at + 1] - t) + absi(tops[at - w] - t) + absi(tops[at + w] - t) > 1
 			if not steep:
 				c.vol.set_voxel(i2, t, k2, gid[int(c.h(i2, k2, 33) * gid.size()) % gid.size()])
 
@@ -1645,21 +1658,20 @@ func sym_hull(c: PoiCanvas, x: float, z: float, rot: int, p: Dictionary) -> void
 		var kk := ck + int(roundf(u * ln * 0.5))
 		var rib := (t % 6) == 0
 		var steps := int(hw) + 1
+		# The shell: a section curve from gunwale to gunwale, joined point to point (no gaps however it heels); two
+		# voxels thick at the ribs; staved planks gone in patches.
+		var prev := Vector3.INF
 		for s in range(-steps, steps + 1):
 			var fx := float(s) / float(maxi(steps, 1))
 			var hull_y := hd * (1.0 - sqrt(maxf(1.0 - fx * fx, 0.0)))
-			# The shell: one voxel thick except at ribs (two); staved planks gone in patches.
 			var lx := float(s)
-			for thick in (2 if rib else 1):
-				var ly := hull_y + float(thick)
-				var rx := lx * cs - ly * sn * side
-				var ry := lx * sn * side + ly * cs
-				var vx := ci + int(roundf(rx))
-				var vy2 := int(roundf(y0 + ry))
-				if staved and not rib and c.h(vx / 3, kk / 3, 17) < 0.3:
-					continue
-				var role := "timber" if rib else "plank"
-				c.fill(role, vx, vy2, kk, vx, vy2 + 1, kk)
+			var ly := hull_y + 1.0
+			var pt := Vector3(ci + lx * cs - ly * sn * side, y0 + lx * sn * side + ly * cs, kk)
+			if prev != Vector3.INF:
+				var gone := staved and not rib and c.h(int(pt.x) / 3, kk / 3, 17) < 0.3
+				if not gone:
+					c.beam("timber" if rib else "plank", prev, pt, 2 if rib else 1)
+			prev = pt
 		# The gunwale and, every other frame, the deck.
 		if not staved or rib:
 			for s2 in range(-steps, steps + 1):

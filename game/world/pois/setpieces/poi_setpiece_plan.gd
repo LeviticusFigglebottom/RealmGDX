@@ -186,7 +186,7 @@ static func _candidates(design: RegionDesign, place: String, def: Dictionary, s:
 						var nrm2 := Vector2(-tg3.y, tg3.x) * side2
 						var rot2 := RegionSites.SitePlan.quarter(-nrm2)  # +Z (the bow) toward the water
 						var hz2 := float(hv2[1]) if (rot2 & 1) == 0 else float(hv2[0])
-						for back: float in [4.0, 7.0, 11.0]:
+						for back: float in [-8.0, -4.0, 0.0, 4.0, 8.0, 12.0, 16.0, 22.0, 30.0]:
 							out.append({"pos": (p + nrm2 * (hw3 + hz2 + back)).snapped(SNAP), "rot": rot2})
 		_:
 			var g := float(PoiSetpieceGrammar.rules().get("candidate_grid_m", 36.0))
@@ -279,7 +279,21 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 	var hv: Array = def.get("half", [8, 8])
 	var lh := Vector2(float(hv[0]), float(hv[1]))
 	if place == "river_span":
-		lh.x = float(cand.get("river_hw", 6.0)) + 5.0
+		# The design's own river (it wanders off the plan's line): the bridge's middle must be in it.
+		var rc := design._query_river_info(centre.x, centre.y)
+		if rc.x > -1.0 or rc.y > float(def.get("max_river_half_m", 9.0)):
+			why["span"] = int(why.get("span", 0)) + 1
+			return {}
+		cand = cand.duplicate()
+		cand["river_hw"] = rc.y - rc.x * 0.0
+		lh.x = rc.y + 6.0
+	if place == "shore":
+		# The bow end must reach the water's edge: within 6 m of it.
+		var bow := centre + RegionSites.SitePlan.turn(rot, Vector2(0.0, lh.y))
+		var re := design._query_river_info(bow.x, bow.y).x
+		if re > 6.0 or re < 0.0:
+			why["shore"] = int(why.get("shore", 0)) + 1
+			return {}
 	var half := lh if (rot & 1) == 0 else Vector2(lh.y, lh.x)
 	var reach := half.length()
 	# Spacing.

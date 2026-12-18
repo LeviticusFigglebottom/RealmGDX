@@ -6,7 +6,7 @@ extends SceneTree
 ## REALM_POI_KINDS=watchtower,shipwreck limits the kinds; REALM_POI_OUT sets the folder (default docs/cloud/l/pois).
 
 const G := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
-const TILE := Vector2i(560, 360)
+const TILE := Vector2i(520, 330)
 const LANDS := [["temperate_meadow", "hearthfolk"], ["taiga", "fjordfolk"], ["desert_dunes", "wellfolk"],
 	["highland_moor", "clanfolk"], ["fen", "fenfolk"], ["blighted_land", "goblin_warren"], ["steppe", "steppe_riders"],
 	["mixed_forest", "imperial"]]
