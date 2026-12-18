@@ -47,6 +47,12 @@ void intent_faction(Ctx& c) {
     u32 cp = (u32)id_index(cap.province);
     const Person* ruler = f.leader ? &w.person(f.leader) : nullptr;
     // Taxes: Greedy rulers levy more (and pay for it in unrest, sys_economy.cpp).
+    // v2: imperial strength. On about a third of worlds (one WG_Factions draw on entity 0, key 0x9000, the same
+    // every month) the first and greatest realm of the opening map has a court that can hold it: 2.5x admin
+    // capacity, no extra load for foreign holdings, no overstretch fraying and a fifth of the uprisings. It holds,
+    // weakened; elsewhere it must hold by its own means and mostly breaks.
+    const bool strong = w.P.gen_v2 && id_serial(f.id) == 1 && !f.origin &&
+                        (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
     fx tax = F(2, 100);
     if (ruler) tax = fx_mul(tax, fx_add(FX_ONE, fx_mul(F(1, 2), tr(*ruler, T_GREEDY))));
     fxl load = 0, income = 0;
@@ -54,12 +60,16 @@ void intent_faction(Ctx& c) {
         const Settlement& s = w.settlement(sid);
         u32 hops = w.province_hops[cp][id_index(s.province)];
         if (hops > 10) hops = 10;
-        load += FXR((2 + s.tier) * (10 + 3 * hops), 40);
+        fx l1 = FXR((2 + s.tier) * (10 + 3 * hops), 40);
+        // v2 politics (world.generator=v2): a holding of another culture is twice the work to rule.
+        if (w.P.gen_v2 && !strong && s.culture != f.culture) l1 = fx_mul(l1, fx_from_int(2));
+        load += l1;
         income += fxl_mul(fxl_from_int(s.population), fx_mul(s.prosperity, tax));
     }
     i32 wits_pres = ruler ? ruler->attributes[2] + ruler->attributes[3] : 60;
     fx capacity = fx_mul(w.P.admin_mult, fx_add(fx_add(fx_from_int(6), fx_mul(F(3, 2), fx_from_int(cap.tier))),
                                                 fx_add(FXR(wits_pres, 40), fx_mul(fx_from_int(4), f.legitimacy))));
+    if (strong) capacity = fx_mul(capacity, F(25, 10));
     fx ratio = fx_div(capacity, fx_max(FX_ONE, fx_narrow(load)));
     i64 op_sum = 0, op_n = 0;
     w.each_faction_living(f.id, [&](const Person& p) {
@@ -70,6 +80,8 @@ void intent_faction(Ctx& c) {
     dcoh = fx_add(dcoh, fx_mul(F(15, 10000), fx_sub(f.legitimacy, F(1, 2))));
     dcoh = fx_add(dcoh, fx_mul(F(15, 10000), mean_op));
     dcoh = fx_sub(dcoh, fx_mul(F(3, 1000), f.war_weariness));
+    // v2: an overstretched crown frays twice as fast (the realm is bigger than its court can hold).
+    if (w.P.gen_v2 && !strong && ratio < FX_ONE) dcoh = fx_sub(dcoh, fx_mul(F(24, 10000), fx_sub(FX_ONE, ratio)));
     fx coh = fx_clamp(fx_add(f.cohesion, dcoh), F(2, 100), FX_ONE);
     fx lt = fx_add(F(1, 2), fx_mul(F(2, 10), fx_sub(f.cohesion, F(1, 2))));
     if (ruler) {
@@ -86,15 +98,28 @@ void intent_faction(Ctx& c) {
     if (!ruler) return;
 
     RngCursor rw = c.rng(Stream::POL_War), rdp = c.rng(Stream::POL_Diplomacy), rj = c.rng(Stream::POL_Justice);
+    // v2: politics.max_realm_share holds in play too, not only at worldgen: over = share of the world's people / cap.
+    fx over = 0;
+    if (w.P.gen_v2) {
+        u64 all = 0;
+        for (auto& s : w.settlements) all += s.population;
+        over = fx_div(FXR(pop, std::max<u64>(1, all)), fx_max(F(5, 100), w.P.max_realm_share));
+    }
     std::vector<EntityId> nbs = neighbour_realms(w, f);
     for (auto& war : f.wars) {                                   // peace
         fx p = fx_add(F(2, 100), fx_mul(F(15, 100), wear));
         if (ruler->traits[T_KIND] > 0) p = fx_add(p, fx_mul(F(5, 100), tr(*ruler, T_KIND)));
         p = fx_sub(p, fx_mul(F(2, 100), fx_max(0, tr(*ruler, T_BOLD))));
         if (w.pacted(f.id, war.other)) p = fx_add(p, F(5, 100));
+        if (w.P.gen_v2) {
+            // v2: wars are fought for a few towns, not to the last: each town taken in this war (War.kind counts
+            // them under v2) brings peace nearer, and so does a war older than three years.
+            p = fx_add(p, fx_mul(F(10, 100), fx_from_int(war.kind)));
+            if (c.tick - war.since > 3 * TICKS_PER_YEAR) p = fx_add(p, F(4, 100));
+        }
         if (rdp.chance(fx_max(F(5, 1000), p))) { c.emit(OP_MAKE_PEACE, war.other, 0, 0, 0, 0, war.cause); break; }
     }
-    if (f.wars.size() < 2) {                                     // war
+    if (f.wars.size() < 2 && over <= FX_ONE) {                   // war (v2: never past the share cap)
         fx temper = fx_add(FX_ONE, fx_mul(F(1, 2), fx_add(tr(*ruler, T_BOLD), tr(*ruler, T_AMBITIOUS))));
         temper = fx_max(F(1, 10), fx_sub(temper, fx_mul(F(3, 10), tr(*ruler, T_KIND))));
         for (EntityId o : nbs) {
@@ -111,11 +136,13 @@ void intent_faction(Ctx& c) {
             if (rw.chance(p)) { c.emit(OP_DECLARE_WAR, o); break; }
         }
     }
-    if (!f.wars.empty() && !party_alive(w, f.army) && f.treasury > 0) {
+    if (!f.wars.empty() && !party_alive(w, f.army) && (f.treasury > 0 || (w.P.gen_v2 && pop >= 800))) {
         // Levies answer in proportion to cohesion; Bold rulers call up more men.
         fx levy = fx_mul(fx_add(F(6, 10), fx_mul(F(4, 10), coh)), fx_add(FX_ONE, fx_mul(F(2, 10), tr(*ruler, T_BOLD))));
         i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
         i64 afford = fxl_floor(f.treasury) / 2;
+        // v2: a small realm still calls out its townsfolk (at least 40 men once it has 800 souls), paid or not.
+        if (w.P.gen_v2 && pop >= 800) { if (troops < 40) troops = 40; if (afford < 40) afford = 40; }
         c.emit(OP_RAISE_ARMY, f.id, troops < afford ? troops : afford, 0, 0, 0, f.wars[0].cause);
     }
     if (f.wars.empty())                                          // peaceful annexation of a weak neighbour
@@ -136,6 +163,26 @@ void intent_faction(Ctx& c) {
             fx p = fx_mul(F(15, 1000), fx_add(FX_ONE, fx_mul(F(1, 2), tr(*ruler, T_AMBITIOUS))));
             p = fx_mul(p, fx_max(F(2, 10), fx_add(F(1, 2), f.legitimacy)));
             if (rc.chance(p)) c.emit(OP_JOIN_COLONY, cand);
+        }
+    }
+    if (w.P.gen_v2 && f.settlements.size() >= 2) {
+        // v2: a town held against its grain may rise and declare itself free (OP_UPRISING): towns of another
+        // culture, unquiet towns and cities far from the court, more often when the crown's cohesion is low.
+        // One draw per town on POL_Plot keyed by the town (plots otherwise draw per person).
+        for (EntityId sid : f.settlements) {
+            if (sid == f.capital) continue;
+            const Settlement& s = w.settlement(sid);
+            if (s.besieger || s.population < 150) continue;
+            u32 hops = w.province_hops[cp][id_index(s.province)];
+            fx p = fx_mul(F(25, 100000), fx_sub(FX_ONE, fx_mul(F(8, 10), coh)));
+            if (strong) p = fx_mul(p, F(20, 100));
+            if (over > F(8, 10)) p = fx_mul(p, fx_mul(fx_from_int(3), fx_mul(over, over)));   // near or past the cap
+            p = fx_mul(p, fx_add(FX_ONE, fx_mul(fx_from_int(2), s.unrest)));
+            if (s.culture != f.culture) p = fx_mul(p, fx_from_int(2));
+            if (s.tier >= 2) p = fx_mul(p, F(3, 2));
+            if (hops >= 2) p = fx_mul(p, F(3, 2));
+            RngCursor ru(w.R, sid, Stream::POL_Plot, (u64)c.tick);
+            if (ru.chance(p)) { c.emit(OP_UPRISING, sid); break; }
         }
     }
     if (f.plot) {                                                // the court may uncover the plot
@@ -232,7 +279,9 @@ void intent_army(Ctx& c) {
     const Settlement& g = w.settlement(goal);
     if (dist(a.x, a.z, g.x, g.z) <= 800) {
         // Siege: weeks for a hamlet, months for a walled town (at least 10 days).
-        fx prog = fx_div(FXR(a.troops, (i64)g.garrison * (1 + 2 * g.walls) + 20), fx_from_int(4000));
+        i64 defenders = (i64)g.garrison * (1 + 2 * g.walls) + 20;
+        if (w.P.gen_v2) defenders += (i64)g.population / 25 * (1 + g.walls);   // v2: the townsfolk man the walls
+        fx prog = fx_div(FXR(a.troops, defenders), fx_from_int(4000));
         RngCursor rs = c.rng(Stream::FIRE_Ignite, goal);         // will the town be put to the torch?
         c.emit(OP_SIEGE, goal, fx_min(prog, F(1, 240)), rs.unit(), 0, 0, war_cause(w, a.owner, g.owner));
     } else move_to(g.x, g.z);

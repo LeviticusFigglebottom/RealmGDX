@@ -1010,7 +1010,8 @@ func _finish_rest() -> void:
 		for s_k: int in players.keys():
 			arrival_director.observe_day_advanced(s_k, new_day)
 	day_changed.emit(new_day)
-	caption.emit("You rest. It is evening again, day %d." % new_day, "world")
+	var when := String(scene.call(&"realm_date")) if scene != null and scene.has_method(&"realm_date") else "day %d" % new_day
+	caption.emit("You rest. It is evening again, %s." % when, "world")
 
 
 # ------------------------------------------------------------------ deeds
