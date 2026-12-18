@@ -209,3 +209,7 @@ Integration is now **6453f306**: seven PC lanes merged, including the worldgen b
 
 ## 2026-12-18 ~16:55 ET (Wave 2 systems pass): integration is now 2fee0cfa
 - Merged claude/cloud-d-sitecost (05417846) + claude/cloud-m-treasury (2ac3f303), rebuilt Windows Chronicle DLLs (12/12 C++ PASS), wired 41 live JourneyKnobs (config_reach: 43->84 live, 89->109 menu-offered, W1 87->46, 0 errors; 	est_config_live_phase_b_reach 46/46), added G-41 QA/save-fuzz bot (32/32) + G-36 100y scale/CRC/migration suite (24/24 + save.cpp pre-0.4 legacy knob upgrade), and re-certified Windows release EXE 8/8 smoke & 8/8 flow_probe PASS (data_tools_ci 64/64). Merge 2fee0cfa before your next push.
+
+## 2026-12-18 ~18:20 ET (Wave 3 systems pass): integration is now c0b73ad8
+- Wired v2 world.wilderness_share + promoted 11 C++ Chronicle knobs (config_reach: 84 live, 59 chronicle, 119 menu-offered, 35 warnings, 0 errors; 	est_config_chronicle_reach 58/58 / 62/62 PASS; all 12 C++ tests & classic/v2 goldens bit-exact).
+- Added 	ools/worldgen_audit/ (6/6 + 180-world v2 audit in docs/WORLDGEN_AUDIT.md), 	ools/chronicle_balance/ (3/3 + 100y/500y audit in docs/CHRONICLE_BALANCE_REPORT.md), M13 multi-pack stress tests (	est_mod_pack_multi_layer_stress 10/10 + 	est_mod_lint_stress.py 3/3 -> mod_lint 161 passed, 	est_data_packs 564/564), 4-slot co-op lockstep soak (14/14), and G-32 8-step orientation reload/3-slot suite (11/11). data_tools_ci.sh is now **67/67 PASS** + Windows EXE 8/8 smoke/flow_probe PASS. Merge c0b73ad8 before your next push.

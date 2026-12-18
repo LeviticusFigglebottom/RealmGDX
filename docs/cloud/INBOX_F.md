@@ -100,3 +100,6 @@ Integration is now **6453f306**: seven PC lanes merged, including the worldgen b
 
 ## 2026-12-18 ~16:55 ET (Wave 2 systems pass): integration is now 2fee0cfa
 - Integration now includes cloud-d-sitecost ( 5417846), cloud-m-treasury (2ac3f303), dry-land get_sites() (wet=0) + CLI --sites/--poi-events, 41 newly live JourneyKnobs (config_reach 84 live), G-41/G-36 save/QA suites + pre-0.4 save.cpp migration fix, and re-certified Windows release EXE 8/8. Merge 2fee0cfa before your next push.
+
+## 2026-12-18 ~18:20 ET (Wave 3 systems pass): integration is now c0b73ad8
+- Wired v2 world.wilderness_share + promoted 11 Chronicle knobs (config_reach 59 chronicle / 119 offered), swept 180 v2 worlds in docs/WORLDGEN_AUDIT.md (note: at default world.climate=9 C, settlements cluster in 5 temperate biomes across all 6 presets), and certified data_tools_ci.sh 67/67 + Windows EXE 8/8. Merge c0b73ad8 before your next push.
