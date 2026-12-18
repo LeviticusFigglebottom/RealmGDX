@@ -609,6 +609,7 @@ static func _strip_of(f: VoxelTerrainField, side: Vector2i) -> Array:
 
 func _want_blocks(focus: Array[Vector3]) -> void:
 	var busy := 0
+	var held_working := false
 	var best: Block = null
 	var best_d := load_m
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
@@ -622,6 +623,7 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				_commit.append(b)                # its steps were planned by its task (_plan_commit)
 			else:
 				busy += 1
+				held_working = held_working or (not first.is_empty() and _distance(b.rect, first) <= 0.0)
 			continue
 		var d := _distance(b.rect, focus)
 		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= 0.0:
@@ -632,7 +634,11 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		elif b.state == LIVE and d > unload_m:
 			_plan_free(b)
 			_commit.append(b)
-	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):   # a held arrival does not queue behind scenery
+	# A held arrival does not queue behind scenery, and while its block grows no scenery starts beside it: with two
+	# jobs a neighbour could finish (and go live) first, and the held block shares the CPU (test_region_safety W1).
+	if held_working and best_d >= 0.0:
+		return
+	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):
 		best.state = WORKING
 		best.page.busy += 1
 		best.gen += 1

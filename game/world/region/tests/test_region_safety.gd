@@ -201,10 +201,14 @@ func _world_gates() -> void:
 	_ok(w.released and w.frames > 0, "W1 it is set down after %d ms (%d frames held)" % [w.ms, w.frames])
 	_ok(w.margin >= -0.02 and w.drift < 0.01, "W1 while held it never dropped under the design's ground (least %.3f m over it) nor moved (%.3f m), though told to run and jump" % [w.margin, w.drift])
 	var first_live := ""
+	var lives: Array[String] = []
 	for l in rg.log_lines:
 		if l.contains(" live: "):
-			first_live = l
-			break
+			if first_live == "":
+				first_live = l
+			if lives.size() < 3:
+				lives.append(l.left(260))
+	print("W1 diag: first lives: %s" % "\n  ".join(lives))
 	_ok(first_live.contains("block (1, 0) (2, 2) live"), "W1 the block under it was the first to come (%s)" % first_live.get_slice(" live:", 0))
 	await _frames(90)
 	_ok(_stands(vw, a) and a.is_on_floor() and Vector2(a.global_position.x - p1.x, a.global_position.z - p1.z).length() < 0.05, "W1 it stands on live ground where it was bound (%s)" % a.global_position)
