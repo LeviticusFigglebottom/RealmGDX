@@ -899,7 +899,13 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		crot = SitePlan.quarter(poly_at(cx.streets[0]["points"], 12.0)[0] - c)
 	var cmat := int(F.Mat.get(String(cen.get("ground", "")), -1)) if String(cen.get("ground", "")) != "" else -1
 	_pad(cx, "c", PackedFloat64Array([c.x, c.y, rc, gy, float(cmat), 0.0, 0.0, 2.0]))
-	cx.occupied.append(Rect2(c - Vector2(rc, rc), Vector2(rc, rc) * 2.0))
+	if tw.is_empty():
+		cx.occupied.append(Rect2(c - Vector2(rc, rc), Vector2(rc, rc) * 2.0))
+	else:
+		# a town's square kept as a cross of two rects (an octagon near enough): its corners are frontage for the rim
+		cx.occupied.append(Rect2(c - Vector2(rc, rc * 0.42), Vector2(rc, rc * 0.42) * 2.0))
+		cx.occupied.append(Rect2(c - Vector2(rc * 0.42, rc), Vector2(rc * 0.42, rc) * 2.0))
+		cx.occupied.append(Rect2(c - Vector2(rc * 0.72, rc * 0.72), Vector2(rc * 0.72, rc * 0.72) * 2.0))
 	var pieces: Array = []
 	var n := 0
 	for pc: Array in cen["pieces"]:
@@ -1018,8 +1024,14 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			# A town grows from its heart: the open frontage nearest the centre is built first (a hamlet goes round its
 			# streets in turn), so the market's streets fill before the edge's.
 			var best_d := INF
+			var aim := c                                    # work that wants its district looks there first
+			if not work.is_empty():
+				var wd := SettlementTown.district_of_type(String(work[0]), town["districts"])
+				for dz: Dictionary in town["districts"]:
+					if String(dz["id"]) == wd:
+						aim = dz["anchor"]
 			for oi: int in open:
-				var dd := (poly_at(cx.streets[oi]["points"], float(cursors[oi]))[0] as Vector2).distance_to(c)
+				var dd := (poly_at(cx.streets[oi]["points"], float(cursors[oi]))[0] as Vector2).distance_to(aim)
 				if dd < best_d:
 					best_d = dd
 					si2 = oi
@@ -1039,7 +1051,9 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var setback_j := setback * dens.y + float(plots.get("jitter_setback_m", 0.0)) * spread * dens.y * RealmRng.draw_f01(cx.s, cx.ent, S_PLOTS, 3000 + tries)
 		var tg: Vector2 = pa[1]
 		var side := 1.0
-		if sides == 2 or not tw.is_empty():
+		if bool(st3.get("faces_in", false)):
+			side = 1.0 if Vector2(-tg.y, tg.x).dot(p0 - c) > 0.0 else -1.0     # the square's rim: houses outside it, facing in
+		elif sides == 2 or not tw.is_empty():
 			side = 1.0 if int(round(s_at / maxf(spacing * dens.x * 0.5, 0.1))) % 2 == 0 else -1.0
 		elif bool(st3["ring"]):
 			side = 1.0 if Vector2(-tg.y, tg.x).dot(p0 - c) > 0.0 else -1.0
@@ -1083,7 +1097,9 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var e := absf(nrm.x) * wh.x + absf(nrm.y) * wh.y
 		var bc := _snap(p0 + nrm * (float(st3["half_width"]) + setback_j + e))
 		var foot := Rect2(bc - wh, wh * 2.0)
-		var grown := foot.grow(float(plots["gap_m"]))
+		# A town's houses stand closer at its heart (tiers.gap_m: at the square, at the edge): rows, not cottages apart.
+		var gap := float(plots["gap_m"]) if tw.is_empty() else lerpf(float(tw["gap_m"][0]), float(tw["gap_m"][1]), clampf(p0.distance_to(c) / maxf(town_reach, 1.0), 0.0, 1.0)) * spread
+		var grown := foot.grow(gap)
 		if not cx.free_rect(grown):
 			cx.miss("taken")
 			# plots.retry_step_m (settle lane): a plot that meets its neighbour slides along by that much and tries again,
@@ -1175,7 +1191,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var across := absf(tg.x) * wh.x + absf(tg.y) * wh.y
 		buildings.append({"id": bid, "type": type2, "model": model, "look": look, "role": role, "pos": bc, "rot": rot, "y": float(y), "half": wh,
 			"door": door, "street": si2, "group": g, "edge": edge, "front": -nrm, "tangent": tg,
-			"plot_depth": setback_j + 2.0 * e + float(plots["yard_depth_m"]), "plot_half": across + float(plots["gap_m"]),
+			"plot_depth": setback_j + 2.0 * e + float(plots["yard_depth_m"]), "plot_half": across + gap,
 			"path": path_pts, "path_half_m": path_r, "yard": Rect2(), "field": Rect2()})
 		if dist_here != "":
 			buildings[buildings.size() - 1]["district"] = dist_here

@@ -156,6 +156,15 @@ static func network(design: RegionDesign, c: Vector2, streets: Array, net: Strin
 	var hw := float(tr.get("lane_half_m", 1.75))
 	var block := float(tr.get("block_m", 30.0))
 	var sq := float(tr.get("square_m", 12.0))
+	# The square's rim: a lane round it whose plots face in (a market is lined with houses, a town's densest frontage).
+	var rim := PackedVector2Array()
+	var dd := SettlementPlanner.dodecagon()
+	for k0 in 13:
+		rim.append(c + dd[k0 % 12] * (sq + hw))
+	var rim_lane := _lane(rim, hw)
+	rim_lane["ring_arc"] = true
+	rim_lane["faces_in"] = true
+	out.append(rim_lane)
 	match net:
 		"grid":
 			# The axes snap to the world's (the craft turns in quarter turns): blocks of block_m on two main axes,
@@ -204,6 +213,7 @@ static func network(design: RegionDesign, c: Vector2, streets: Array, net: Strin
 			# a ring branches outward only.
 			_radial(design, c, out, tr, reach, first, sq, hw, block, s, ent, float(tr.get("organic_jitter", 0.3)), float(tr.get("organic_drop", 0.3)))
 			var mains := out.duplicate()
+			var inner_r := reach * float((tr.get("rings_frac", [0.5]) as Array)[0])
 			var q := 0
 			var have := 0.0
 			for st0: Dictionary in out:
@@ -224,6 +234,9 @@ static func network(design: RegionDesign, c: Vector2, streets: Array, net: Strin
 						q += 1
 						var pa: Array = SettlementPlanner.poly_at(pts2, k4)
 						var tg: Vector2 = pa[1]
+						if (pa[0] as Vector2).distance_to(c) < inner_r:
+							k4 += block * 0.25                   # the heart is left to its spokes and its houses
+							continue
 						var lean := RealmRng.draw_f01(s, ent, S_NET, 300 + q) * 1.2 - 0.6
 						if ring2:
 							side2 = 1.0 if Vector2(-tg.y, tg.x).dot((pa[0] as Vector2) - c) > 0.0 else -1.0
