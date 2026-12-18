@@ -70,7 +70,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"short_label": "Peddler's Pack",
 		"prompt_label": "Inspect Peddler's Pack & Curio Trunk",
 		"verb": "Look through the peddler's pack",
-		"subtitle": "ItemLedger · CaravanRouteSim · Road Gear & Curio Exchange",
+		"subtitle": "Road gear and curios off the caravans",
 		"voxel": Vector3(316.0, 48.0, 532.0),
 		"yaw_deg": -85.0,
 		"accent_hex": "#8c4a1d",
@@ -108,7 +108,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"short_label": "Hearth Skald",
 		"prompt_label": "Request a Song at the Hearth Skald's Stool",
 		"verb": "Ask the skald for a song",
-		"subtitle": "FestivalTourneySim · AdaptiveMusicDirector · Chronicle Ballads & Choruses",
+		"subtitle": "Ballads of the valley, and a chorus if you will join it",
 		"voxel": Vector3(208.0, 48.0, 556.0),
 		"yaw_deg": -115.0,
 		"accent_hex": "#7a2a22",
@@ -140,7 +140,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"short_label": "Guest-Book",
 		"prompt_label": "Open Flagon Guest-Book & Wayfarer Chest",
 		"verb": "Sign the guest-book",
-		"subtitle": "Lossless $i64 Registry Ledger · Wayfarer Kit · Rest Until First Light",
+		"subtitle": "Sign the book, take a room, rest until first light",
 		"voxel": Vector3(248.0, 48.0, 558.0),
 		"yaw_deg": -135.0,
 		"accent_hex": "#5f4320",
@@ -1140,7 +1140,7 @@ func _exec_peddler_action(sid: int, st: Dictionary, act_id: String) -> Dictionar
 					"ok": false,
 					"error": "no_road_curios",
 					"badge": "NO ROAD CURIOS LEFT",
-					"detail": "Slot %d has no Found Road Curios remaining to trade with the Peddler." % sid,
+					"detail": "You have no road curios left to trade with the peddler.",
 					"cues": ["page_turn"],
 				}
 			st["road_curios"] = curios_left - 1
@@ -1673,7 +1673,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "TalesGearEyebrow"
-	_modal_eyebrow.text = "THE SUNKEN FLAGON · PEDDLER, SKALD & GUEST-BOOK · SLOT 0"
+	_modal_eyebrow.text = "THE SUNKEN FLAGON"
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.add_theme_font_override(&"font", label_font)
@@ -1893,7 +1893,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "TalesGearFooter"
-	_footer_lbl.text = "E Interact · Esc Close · Per-Slot Isolated Purse, Verses & Guest-Book"
+	_footer_lbl.text = "E choose · Esc close"
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
 	_footer_lbl.add_theme_color_override(&"font_color", muted_col)
@@ -2003,7 +2003,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				{"k": "PURSE & CURIOS", "v": "%d Coppers · %d Road Curios (%d Sold)" % [silver, int(st["road_curios"]), int(st["curios_sold"])]},
 				{"k": "ROAD KIT OWNED", "v": "%d Flint · %d Cloak Patch · %d Torch-Oil" % [int(kit["flint_tinder"]), int(kit["cloak_patch"]), int(kit["torch_oil"])]},
 				{"k": "CARAVAN ROUTE", "v": "Belorgard Mule Train · %d Trades" % car_trades},
-				{"k": "PEDDLER LEDGER", "v": "%d Purchases · ItemLedger Synced" % int(st["peddler_purchases"])},
+				{"k": "PEDDLER LEDGER", "v": "%d bought from him" % int(st["peddler_purchases"])},
 			]
 
 		"inn_hearth_skald":
@@ -2014,7 +2014,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				{"k": "BALLADS & REELS", "v": "%d Vault Ballads · %d Harvest Airs" % [int(sk["ballads_heard"]), int(sk["harvest_airs_heard"])]},
 				{"k": "CHORUS & MOOD", "v": "%d Choruses · +%d Regulars Mood" % [int(sk["choruses_led"]), int(sk["regulars_mood_bonus"])]},
 				{"k": "MORALE & LORE", "v": "+%d Morale · %d Delve Hints" % [int(sk["morale_bonus"]), (sk["lore_hints"] as Array).size()]},
-				{"k": "MUSIC DIRECTOR", "v": "Mood: %s · FestivalSim Live" % mood_lbl},
+				{"k": "THE MUSIC", "v": "The tune: %s" % mood_lbl.replace("_", " ")},
 			]
 
 		_: # inn_guestbook_chest
@@ -2038,7 +2038,7 @@ func _refresh_modal() -> void:
 	var st := _slot_ref(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "THE SUNKEN FLAGON · PEDDLER, SKALD & GUEST-BOOK · SLOT %d" % _active_slot_id
+	_modal_eyebrow.text = "THE SUNKEN FLAGON"
 	_modal_title.text = String(spec["title"])
 	_modal_subtitle.text = String(spec["subtitle"])
 

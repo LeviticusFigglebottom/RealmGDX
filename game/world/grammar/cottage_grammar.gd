@@ -376,6 +376,12 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	var adapt: float = float(ctx.get("biome_adaptation", 0.8))
 	var from_biome := R.chance("biome_adaptation", adapt)
 	var rs := _roof_style(R, arch, B, biome, cult, w, era, cond, from_biome, trace)
+	# A region settlement's house may carry its look {walls, roof} (SETTLEMENTS.md 18): the planner keeps the houses of
+	# one place apart by it. Only with ctx.look; every draw above and below is taken as before.
+	var look: Dictionary = ctx.get("look", {}) if ctx.get("look") is Dictionary else {}
+	if ROOF.has(str(look.get("roof", ""))) and not (_is_alpine_biome(biome) and str(look.get("roof", "")) in ["tile_terracotta", "terracotta"]):
+		rs = str(look["roof"])
+		trace.append("look roof %s" % rs)
 	var raw_pitch := tan(deg_to_rad(pitch_deg)) + float(ROOF[rs][3]) + R.f("pitch_jitter") * 0.1 - 0.05
 	var flat_roof := rs in ["flat_mud", "adobe", "vigas_flat", "dome", "stone_slab_low", "slab", "none", "ice_dome", "iceblock", "turf_dome"]
 	var min_pitch := 1.15 if storeys == 1.5 else (0.20 if flat_roof else 0.50)
@@ -409,6 +415,9 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 			var istep := mini(infill_ladder.size() - 1, 2)
 			infill_t = str(infill_ladder[istep])
 			trace.append("wealth ladder infill step %d: %s" % [istep, infill_t])
+	if INFILL.has(str(look.get("walls", ""))):
+		infill_t = str(look["walls"])
+		trace.append("look walls %s" % infill_t)
 	var infill: StringName = INFILL.get(infill_t, &"plast")
 	# Plaster is limewashed in the culture's colours; a poor household's is bare daub (wealth_ladder.infill).
 	if infill == &"plast":

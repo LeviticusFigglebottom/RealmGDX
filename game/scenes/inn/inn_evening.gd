@@ -313,7 +313,7 @@ func _build_steps() -> Array:
 		if staged_build:
 			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
 			_dress_split = true
-			_stamp_strong_door()     # P1 perf: staged, each piece of the dressing is a step of its own
+			_dress_first()           # P1 perf: staged, each piece of the dressing is a step of its own
 			return
 		_dress()
 		_bt["t1"] = Time.get_ticks_msec()])
@@ -497,6 +497,11 @@ func _build_steps() -> Array:
 	st.append(["inn.people_whud_node", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_node()])
+	st.append(["inn.people_whud_parts", func() -> bool:
+		# P1 perf (first-look, round six): staged, the world HUD's parts one a step (was all in people_whud_node)
+		if world_hud == null or not is_instance_valid(world_hud):
+			return true
+		return world_hud.build_step()])
 	st.append(["inn.people_whud_bind", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_bind()])
@@ -638,9 +643,16 @@ func dark_places_enabled() -> bool:
 	return float(resolved_knobs().get("content.dark_places", 1.0)) > 0.0
 
 
-func _dress() -> void:
+## The dressing every way in shares, staged or not: the strong door, Wendel's chair beside the hearth, the fire basket.
+## (The staged build took only the door from here after a merge, and the chair stood before the fire again.)
+func _dress_first() -> void:
 	_stamp_strong_door()
 	_shift_armchair()
+	_build_fire_basket()
+
+
+func _dress() -> void:
+	_dress_first()
 	_build_butt()
 	_build_courtyard_well()
 	_build_tobble_thatch()
@@ -685,6 +697,45 @@ func _stamp_strong_door() -> void:
 				hi = hi.max(p)
 	strong_door.cells_lo = lo
 	strong_door.cells_hi = hi
+
+
+## An iron fire basket in the mouth of the hearth, with burning logs: the great fire lies a full jamb's depth back, and low, so
+## from the door one saw its glow on the stones and no flame: the jamb and the settles hid it. The basket stands knee high. The flame is lit in `_light_the_way_in`.
+const FIRE_BASKET_V := Vector3(DungeonInn.LO.x + 5.0, DungeonBuilder.FY + 10.0, DungeonInn.HEARTH_Z + 0.5)
+
+func _build_fire_basket() -> void:
+	var vol := builder.volume
+	var iron: Array = builder.pal.groups[&"iron"]
+	var log_v: Array = builder.pal.groups[&"dtimber"]
+	var ember: Array = builder.pal.groups[&"ember"]
+	var x0 := DungeonInn.LO.x + 1
+	var x1 := DungeonInn.LO.x + 9
+	var z0 := DungeonInn.HEARTH_Z - 7
+	var z1 := DungeonInn.HEARTH_Z + 7
+	var fy := DungeonBuilder.FY
+	for x in range(x0, x1 + 1):
+		for z in range(z0, z1 + 1):
+			var corner := (x == x0 or x == x1) and (z == z0 or z == z1)
+			var rim := x == x0 or x == x1 or z == z0 or z == z1
+			if corner:
+				for y in range(fy, fy + 11):                # four feet, standing a little above the bars
+					vol.set_voxel(x, y, z, iron[0])
+			elif rim:
+				if (x + z) % 2 == 0:
+					vol.set_voxel(x, fy + 7, z, iron[0])   # upright bars
+					vol.set_voxel(x, fy + 8, z, iron[0])
+				vol.set_voxel(x, fy + 6, z, iron[0])
+				vol.set_voxel(x, fy + 9, z, iron[0])
+			else:
+				vol.set_voxel(x, fy + 6, z, iron[0])       # the grate, knee high
+				vol.set_voxel(x, fy + 7, z, ember[(x * 3 + z) % ember.size()])
+	for i in 3:                                          # three logs across the coals
+		var zl := z0 + 2 + i * 4
+		for x in range(x0 + 1, x1):
+			for dz in 2:
+				vol.set_voxel(x, fy + 8, zl + dz, log_v[(x + i) % log_v.size()])
+				if i == 1:
+					vol.set_voxel(x, fy + 9, zl + dz, log_v[(x + 1) % log_v.size()])
 
 
 ## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
@@ -1941,10 +1992,15 @@ func _mwh_node() -> void:
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
 	world_hud.manage_mouse_mode = not headless_mode()
+	world_hud.staged_build = staged_build
 	add_child(world_hud)
 
 
 func _mwh_bind(p: Dictionary) -> void:
+	# One score: the world HUD's music director plays the tavern's (inn_theme) and the skald's moods; the area beds
+	# played it a second time beside it, out of step (first-look, round seven).
+	if _audio != null and is_instance_valid(_audio):
+		_audio.music_on = false
 	var setl_id := int(bubble.store.settlement_id)
 	var cur_tick := int(bubble.store.tick)
 	var hook_txt := String(p.opening.get("hook", ""))
@@ -3043,12 +3099,25 @@ func _light_the_way_in() -> void:
 		var at := vpos(p)
 		var off := way - at
 		if absf(off.x) < 2.5 and off.z > 0.5 and off.z < 5.0:
-			lights.add(LightPool.Kind.TORCH, at + Vector3(signf(off.x) * 1.0, 0.5, 0.4), 0.55)
+			# Its own small light, without shadows: as a pooled torch it stood nearest the eye, took the shadow slot and
+			# threw the taproom's bodies into its cube (shadow draws 34 -> 144, ws9 census inn 176 of 170).
+			var look: Dictionary = LightPool.LOOK[LightPool.Kind.TORCH]
+			var fill := OmniLight3D.new()
+			fill.name = "DoorFill"
+			fill.light_color = look.color
+			fill.light_energy = float(look.energy) * 0.55
+			fill.omni_range = 5.0
+			fill.omni_attenuation = float(look.atten)
+			fill.light_specular = 0.2
+			fill.shadow_enabled = false
+			add_child(fill)
+			fill.global_position = at + Vector3(signf(off.x) * 1.0, 0.5, 0.4)
 	# The fire at the end of the room is what one comes in for: it lights the boards before it, and is seen from the door.
 	for h: Vector3 in builder.anchors.get("hearth", []):
 		var fire := vpos(h)
 		if fire.distance_to(way) < 9.0:
 			lights.add(LightPool.Kind.FIRE, fire + Vector3(signf(way.x - fire.x) * 2.2, 1.1, 0.0), 1.1)
+			_flame(FIRE_BASKET_V, 2.2, 48)               # live fire in the basket, forward of the jambs and over the settles
 
 
 ## Between the threshold and the doorway the player arrived in, turned toward the way out.

@@ -285,6 +285,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
 		world_bounds = region.bounds()
+	if region != null:
+		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
@@ -1137,6 +1139,24 @@ func _region_hamlet_places(_opts: Dictionary) -> Array[Dictionary]:
 	if plan is Dictionary and (plan as Dictionary).get("hamlets") is Array:
 		return RegionPlaces.hamlet_places((plan as Dictionary)["hamlets"] as Array, roster)
 	return RegionPlaces.hamlet_places(roster, roster)
+
+
+## Region on (docs/slice/b1/PLACES.md): one source of truth for the settlements of this country, the plan. The
+## session's roster (ValleyMap.hamlets: the map's list, travel, names, the market's settlement) becomes the plan's
+## hamlets in the plan's order, each culture the one its settlement was planned in (SettlementPlanner's record).
+func _adopt_plan_roster() -> void:
+	if session == null or session.valley_map == null or region == null or region.design == null:
+		return
+	var src: Array = []
+	for h: Variant in (region.design.plan.get("hamlets", []) as Array):
+		if not (h is Dictionary):
+			continue
+		var d := (h as Dictionary).duplicate()
+		var rec := SettlementPlanner.record_at(region.design.settlement_recs, RegionPlaces.hamlet_pos(d))
+		if not rec.is_empty() and String(rec.get("culture", "")) != "":
+			d["culture"] = String(rec["culture"])
+		src.append(d)
+	session.valley_map.adopt_plan(src, session.chronicle, session.structure_states)
 
 
 ## Which of the session's hamlets a world position is in or nearest to. In the country that is read off the position

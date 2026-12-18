@@ -284,11 +284,15 @@ func _run() -> void:
 	var out2: Vector3 = e2.get("outside", Vector3.INF)
 	var od2: Vector3 = e2.get("out_dir", Vector3.ZERO)
 	var face2 := Vector3(sin(a2.face_yaw), 0.0, cos(a2.face_yaw))
-	var dpos := Vector2(a2.global_position.x - out2.x, a2.global_position.z - out2.z).length()
+	# Straight out of the door, from the door step up to ARRIVE_OUT_M (the camera's boom outside the walls too).
+	var rel := a2.global_position - out2
+	var along := rel.dot(od2)
+	var dpos := Vector2(rel.x - od2.x * along, rel.z - od2.z * along).length()
 	_gate("FD09", bool(arr.get("placed", false)) and dpos < 0.6 and face2.dot(od2) > 0.9
-		and Vector2(a2.global_position.x - outside.x, a2.global_position.z - outside.z).length() < 0.6,
+		and along > -0.3 and along < FlagonDoor.ARRIVE_OUT_M - FlagonDoor.OUT_STEP_M + 0.3
+		and Vector2(out2.x - outside.x, out2.z - outside.z).length() < 0.6,
 		"the player stands on the forecourt outside the door, facing out of it",
-		"pos=%s outside=%s d=%.2f m facing.out=%.2f" % [str(a2.global_position), str(out2), dpos, face2.dot(od2)])
+		"pos=%s outside=%s %.2f m out from the step, %.2f m aside, facing.out=%.2f" % [str(a2.global_position), str(out2), along, dpos, face2.dot(od2)])
 	var vo2 := ValleyOpening.of(v2)
 	_gate("FD10", vo2.partner_key(slot) == pkey and pkey != ""
 		and String((vo2.result_for(slot).get("tie", {}) as Dictionary).get("kind", "")) == String(tie.get("kind", "")),
