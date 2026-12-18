@@ -158,3 +158,31 @@ Tools: `game/world/worldgen/tools/bridge_plans.gd` (headless plan pictures of th
 
 Still to come: the wall ring and gates from `walls`, district placement, burned-district houses in a rebuilt style,
 and the hub. The hub stays Belorgard, built by hand, whatever the chosen settlement.
+
+## Where the worldgen lane stopped (keep current; newest first)
+
+**2026-12-18, run "playability first" (commit 6bae2ff2 and later on claude/prod-worldgen, integration eaaf71f4 merged).**
+Done in code, pushed, gates NOT yet run unless listed:
+1. `start.place` knob: player scope (never in KNOB; goldens 6/6 + long 18/18 unchanged, rules 315/315), DLLs rebuilt
+   in WSL `hymn` private dir `~/realm_worldgen/chronicle_gdx` (script: copy the steps of `chronicle/gdx/build.sh` with
+   W set there, `NO_SPIKE_COPY`, then copy the debug DLL to chronicle/build/gdx, game/bin, spikes/{chronicle_view,
+   m4_quests,m6_new_game}/bin and the release DLL to game/bin). Count pins 277 (test_m6_integrated, schema_config,
+   test_live_play_fixes_b token). `journey_starts.json` `country.open: true`; JourneyPlaces names the kind by tier.
+   Arrival + inn: valley_world.start_place / living_valley (cloud F's) put the player on the road; the inn bed
+   (SettlementServices) is now an InteractPick candidate `settlement_service` with a prompt.
+2. Homes: `SettlementPlanner.back_lanes` (v2 plan places only). Seed 4 y100 before: Halilbrook 9 homes, Osumar 15.
+   Measure again with `bridge_plans.gd seed=4 years=40,100` (prints streets, back lanes, misses, ring).
+3. `wall_ring` (TownWallBuilder runs `town_wall_palisade` / `town_wall_stone`, gates M5 palisade / M8 gatehouse,
+   corner towers) and districts (settlement_rules.json `districts`; burned-district homes take `rebuilt_look`).
+   First run (before gap reasons were added): Zanenwick y40 palisade 36 runs, 5 gates, 3 towers, **34 gaps**: too
+   many; the misses now say why (`wall_wet`, `wall_steep`, `wall_taken`, `wall_pad`). Fix the dominant one.
+4. Step 4: descriptors only (`fixtures/poi_sites_example.json`, requests/cloud-k.md and cloud-l.md). `get_sites()`
+   in Chronicle is NOT written: next Chronicle step (a pure view like site_plan.cpp: ruins from sacked/abandoned
+   settlements, battlefields and mass graves from battle events, plague pits, mines, lairs from wild cells; hash of
+   ids, no world-seed reads in GDScript), then roads by caravan use (`road` layer), cultures from homeland biomes,
+   map notes (biome stripes, island shapes).
+Next steps in order: run bridge_plans seed 4 (and free_cities s3) pictures, fix wall gaps; GPU frames
+`REALM_REGION=1 bridge_frames.gd seed=4 years=100 start=hamlet_1` (spawn, inn door prompt, inn card, morning) and
+the wall/district frames; gates: lint (datalint, input_lint --strict-raw, raw_rng_lint), map_layers_check,
+test_settlement_* (planner, reasons, start, services, places), test_m6_integrated, test_player_words,
+shipped_cache_check with GDRUN_KEEP_APPDATA=1; then step 4.
