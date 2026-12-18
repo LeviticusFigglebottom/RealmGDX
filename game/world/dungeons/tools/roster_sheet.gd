@@ -181,13 +181,19 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 	pc.set("cam_pitch", -0.22)
 	var ov_lo := 1.0
 	var ov_hi := 0.0
+	var flips := 0
+	var was_own := false
 	for i in 90:
 		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
 		await process_frame
 		if i >= 60:
 			ov_lo = minf(ov_lo, float(pc.get("own_view_t")))
 			ov_hi = maxf(ov_hi, float(pc.get("own_view_t")))
-	print("roster_sheet: OWN_VIEW %s over the last 30 frames %.2f .. %.2f" % [name, ov_lo, ov_hi])
+			var own := float(pc.get("own_view_t")) > 0.5
+			if i > 60 and own != was_own:
+				flips += 1
+			was_own = own
+	print("roster_sheet: OWN_VIEW %s over the last 30 frames %.2f .. %.2f, %d flips" % [name, ov_lo, ov_hi, flips])
 	for k: String in ["hud", "hud_orchestrator", "caption_strip", "caption_layer"]:      # the dressing is judged, not the HUD
 		var layer: Variant = lv.get(k)
 		if layer is CanvasLayer or layer is CanvasItem:

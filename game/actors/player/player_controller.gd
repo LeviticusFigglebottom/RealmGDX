@@ -1061,8 +1061,8 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 ## own pitch; under TP_HEAD_HIDE_BOOM his head, chest and arms are hidden and the view is his own.
 const INTERIOR_POST_M := 0.95             # what this much of the boom's path holds is a post, not a wall
 const INTERIOR_OWN_BLEND_S := 0.22        # the hand-over to his eye and back
-const INTERIOR_OWN_HOLD_S := 0.3          # once his own view, the arm must be out past the mark this long before it hands back
-var _own_hold_t := 0.0
+const INTERIOR_OWN_SMOOTH_S := 0.25      # the lens-to-head distance the hand-over is judged on lets out this slowly (s)
+var _own_d := 9.0
 var _tp_pivot_jumped := false
 const INTERIOR_OWN_HEAD_BACK := 0.3       # his head is hidden past this much of the blend (drawn again under it) ...
 const INTERIOR_OWN_HANDS_AT := 0.1        # ... and his hands are up from this much, rising from below the frame until
@@ -1432,20 +1432,17 @@ func update_camera(dt: float = -1.0) -> void:
 	if inside:      # ... measured from the lens to his head, since the lens stands to one side of its arm's foot
 		var head_at := body.origin + Vector3(0.0, 1.5 * body_scale, 0.0)
 		var from_head := pivot + cb.z * boom - head_at
-		hide_head = Vector2(from_head.x, from_head.z).length() < hide_at * body_scale
+		# Judged on a distance that follows the lens in at once and out only smoothed over a quarter second: near a wall the
+		# arm's side step and its length feed each other and the lens pumps a few centimetres either side of the mark, which
+		# turned the view in and out a few times a second standing still.
+		var level := Vector2(from_head.x, from_head.z).length()
+		_own_d = level if (snap or _tp_pivot_jumped or level < _own_d) else lerpf(_own_d, level, 1.0 - exp(-eff_dt / INTERIOR_OWN_SMOOTH_S))
+		hide_head = _own_d < hide_at * body_scale
 	_tp_head_hidden = hide_head
 	# Indoors his own view is the game's first person (round eight): the lens goes on to his eye over a short blend and
 	# the view model (hands, weapon, shield rim) comes up; out again the same way. `view` stays third person, so the
 	# weapon's timing table does not change because he backed into a wall.
-	# Held for a moment once in: standing still in the cistern the arm pumped (its side step and its length feed each other
-	# near a wall) and the view went in and out a few times a second. In at once, out only after INTERIOR_OWN_HOLD_S clear.
-	if hide_head and inside:
-		_own_hold_t = INTERIOR_OWN_HOLD_S
-	elif snap or not inside or _tp_pivot_jumped:
-		_own_hold_t = 0.0
-	else:
-		_own_hold_t = maxf(0.0, _own_hold_t - eff_dt)
-	var want_own := 1.0 if (inside and (hide_head or _own_hold_t > 0.0)) else 0.0
+	var want_own := 1.0 if (inside and hide_head) else 0.0
 	own_view_t = want_own if snap else move_toward(own_view_t, want_own, eff_dt / INTERIOR_OWN_BLEND_S)
 	# Indoors the head goes with the blend (half way), not on the frame the arm comes inside the mark; outdoors as before.
 	var hide_now := own_view_t > INTERIOR_OWN_HEAD_BACK if inside else hide_head

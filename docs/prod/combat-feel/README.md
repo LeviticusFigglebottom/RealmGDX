@@ -69,10 +69,12 @@ needed in the first-person code (note in `requests/weapons.md`).
   and block impact play, the trail rides the view model's blade, the crosshair shows, block sparks sit at guard height.
   **Timing stays third person** (`view` is still `tp`): a wall at his back does not change his weapon's speed.
 - The near plane goes to first person's while the picture is his own (no wall clipping at 0.03 m).
-- Held 0.3 s once in: standing still 1 m off the cistern's wall the view went in and out a few times a second
-  (`OWN_VIEW` 0.00 .. 0.68 over 30 frames in `roster_sheet rooms=1`): the arm's side step and its length feed each other
-  near a wall. In at once; out only after the arm has been past 1.4 m for 0.3 s (in the strips the hand back comes
-  0.2 s later than without it). A teleport lets the hold go.
+- No flicker at the mark: standing still 1 m off the cistern's wall the view went in and out a few times a second
+  (`OWN_VIEW` 0.00 .. 0.68 over 30 frames in `roster_sheet rooms=1`): near a wall the arm's side step and its length feed
+  each other and the lens pumps a few centimetres either side of 1.25 m. The distance the hand-over is judged on now
+  follows the lens in at once and lets out over 0.25 s (`INTERIOR_OWN_SMOOTH_S`); a teleport resets it. A 0.3 s hold
+  tried first still flipped in the hero room; a plain quarter-second smoothing made `test_camera_lock_mouse` flaky (the
+  lens there sits at 1.28 m on average).
 
 **The alcove** (item 2): a small light goes with his eye while the view is his own (`InteriorView.own_view`, 0.9 m behind
 and 0.25 m above the lens, energy 0.7, reach 4 m, falloff 1.0). The first try (at the lens, 0.9, falloff 1.4) turned a
