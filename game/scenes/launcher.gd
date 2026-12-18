@@ -820,7 +820,7 @@ func _start_staged_inn() -> void:
 	var t0 := Time.get_ticks_usec()
 	var v := active_world
 	var opts := {"slot": slot, "via": "door", "interior": FlagonDoorT.INTERIOR_ID,
-		"interior_minute": FlagonDoorT.valley_minute_of_day(v)}
+		"interior_minute": FlagonDoorT.valley_minute_of_day(v), "interior_day_tick": FlagonDoorT.valley_day_tick(v)}
 	var s: Variant = v.get("session")
 	if s != null and (s as Object).has_method(&"settlement_name"):
 		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
@@ -985,7 +985,7 @@ func prewarm_inn() -> int:
 	var t0 := Time.get_ticks_usec()
 	var v := active_world
 	var opts := {"slot": slot, "via": "door", "interior": FlagonDoorT.INTERIOR_ID,
-		"interior_minute": FlagonDoorT.valley_minute_of_day(v)}
+		"interior_minute": FlagonDoorT.valley_minute_of_day(v), "interior_day_tick": FlagonDoorT.valley_day_tick(v)}
 	var s: Variant = v.get("session")
 	if s != null and (s as Object).has_method(&"settlement_name"):
 		opts["local_place"] = String((s as Object).call(&"settlement_name", (s as Object).get("active_settlement_id")))
@@ -1323,7 +1323,7 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		"force": force,
 	}
 	for pass_key: String in ["seed", "jump_in_year", "preset", "enable_autosave", "build_visual_meshes", "use_disk_cache", "auto_local_player",
-			"via", "interior", "interior_minute", "interior_elapsed_min", "arrive_at", "local_place", "journey_purse"]:
+			"via", "interior", "interior_minute", "interior_day_tick", "interior_elapsed_min", "arrive_at", "local_place", "journey_purse"]:
 		if opts.has(pass_key):
 			next_cfg[pass_key] = opts[pass_key]
 		elif pass_key == "enable_autosave" and active_session_config.has("enable_autosave"):

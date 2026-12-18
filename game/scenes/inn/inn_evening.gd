@@ -56,7 +56,11 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## 12-17, round four: he stands just inside, with the door's posts behind the lens, so that the fire is seen on the one
 ## side and the bar on the other (ArrivalViewT); Tobble and Wendel's armchair are out of the way (InnLayout.MOVED).
 const ARRIVE_V := Vector3(198.0, DungeonBuilder.FY, 406.0)
-const SPAWN_YAW := 0.0
+## Round eight: turned 17 degrees toward the bar, so the arrival's wide view has Marta at the bar on the one side and
+## the hearth on the other (from the lens just outside the door they are 98 degrees apart).
+const SPAWN_YAW := 0.30
+## Marta's place behind the bar, where the bar's own warm light hangs over the counter so her face reads from the door.
+const BAR_LAMP_V := Vector3(300.0, DungeonBuilder.FY + 34.0, 444.0)
 const DOORWAY_V := Vector3(190.0, DungeonBuilder.FY, 390.0)     # the way out ends here, and the torches light it
 const ArrivalViewT := preload("res://scenes/inn/inn_arrival_view.gd")
 const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
@@ -643,6 +647,7 @@ func apply_session_config(cfg: Dictionary) -> void:
 		interior_entry = {
 			"interior": String(cfg.get("interior", "sunken_flagon")),
 			"minute": int(cfg.get("interior_minute", -1)),
+			"day_tick": int(cfg.get("interior_day_tick", -1)),
 			"place": String(cfg.get("local_place", "")),
 		}
 		if cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
@@ -1870,7 +1875,8 @@ func _blp_finish() -> void:
 	var p: Dictionary = _blp_p
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
-	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
+	_realm_day0 = bubble.store.day_of(bubble.store.tick)
+	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, %s. The Sunken Flagon is full tonight." % realm_date()])
 	if arrival_director != null:
 		verify_arrival_landmarks(local_slot)
 		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
@@ -2027,6 +2033,21 @@ func _mwh_node() -> void:
 	world_hud.manage_mouse_mode = not headless_mode()
 	world_hud.staged_build = staged_build
 	add_child(world_hud)
+
+
+var _realm_day0 := -1
+
+
+## The day as the realm says it ("the 17th of Ciderfall"): the valley's Chronicle day the door was walked through on,
+## moved on by the nights slept here; without a valley (F7, `--scene inn`) the inn's own count, in the same words.
+## The calendar's words, never a raw day count (lead's ruling, round seven).
+func realm_date() -> String:
+	var st: Variant = bubble.store if bubble != null else null
+	var store_day := int(st.day_of(int(st.tick))) if st != null else 0
+	var base := int(interior_entry.get("day_tick", -1))
+	var t := base + maxi(0, store_day - (_realm_day0 if _realm_day0 >= 0 else store_day)) * 1440 if base >= 0 else store_day * 1440
+	var d := CalendarHud.decompose_tick(t)
+	return "the %s of %s" % [ChronicleFormat.ordinal(int(d["day"])), String(d["month_name"])]
 
 
 func _mwh_bind(p: Dictionary) -> void:
@@ -3138,13 +3159,24 @@ func _light_the_way_in() -> void:
 			var fill := OmniLight3D.new()
 			fill.name = "DoorFill"
 			fill.light_color = look.color
-			fill.light_energy = float(look.energy) * 0.55
+			fill.light_energy = float(look.energy) * 0.8     # round eight: warm enough to read a face at the door
 			fill.omni_range = 5.0
 			fill.omni_attenuation = float(look.atten)
 			fill.light_specular = 0.2
 			fill.shadow_enabled = false
 			add_child(fill)
 			fill.global_position = at + Vector3(signf(off.x) * 1.0, 0.5, 0.4)
+	# Round eight: the bar's lamp. Marta's face and the counter read from the door (no shadow: a fill, like the door's).
+	var bar := OmniLight3D.new()
+	bar.name = "BarLamp"
+	bar.light_color = Color(1.0, 0.74, 0.45)
+	bar.light_energy = 1.1
+	bar.omni_range = 4.5
+	bar.omni_attenuation = 1.2
+	bar.light_specular = 0.15
+	bar.shadow_enabled = false
+	add_child(bar)
+	bar.global_position = vpos(BAR_LAMP_V)
 	# The fire at the end of the room is what one comes in for: it lights the boards before it, and is seen from the door.
 	for h: Vector3 in builder.anchors.get("hearth", []):
 		var fire := vpos(h)

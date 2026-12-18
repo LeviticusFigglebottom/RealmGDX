@@ -202,6 +202,31 @@ const PICK_TIERS := {
 	},
 }
 
+## What the caption says when a trap catches someone: plain words, the person by name (%s), no HP or tags.
+const TRAP_HURT_LINES := {
+	"tripwire_crossbow": "A bolt springs from the wall and catches %s.",
+	"poison_needle_catch": "A hidden needle pricks %s.",
+	"pressure_portcullis": "The portcullis slams down and clips %s.",
+	"alchemical_fire_pot": "Flame bursts from the fire-pot and scorches %s.",
+	"pit_floor_latch": "The floor gives way under %s.",
+}
+
+
+## The name a caption calls someone by: the first name of a person ("Edda Thornwood" -> "Edda"); a slot's
+## placeholder label ("Delver Slot 0", "Burglar Slot 1") is never shown, "the delver" stands in for it.
+static func caption_name(display_name: String) -> String:
+	var n := display_name.strip_edges()
+	if n == "" or n.contains(" Slot "):
+		return "the delver"
+	return n.split(" ", false)[0]
+
+
+## Renames a registered slot (the hero becomes known after the slot was made); captions use the new name.
+func set_display_name(slot_id: int, display_name: String) -> void:
+	if _slots.has(slot_id) and display_name.strip_edges() != "":
+		(_slots[slot_id] as Dictionary)["display_name"] = display_name.strip_edges()
+
+
 ## 5 dungeon & manor trap types with detection range, disarm steps, salvage & MatterSim hazards.
 const TRAP_SPECS := {
 	"tripwire_crossbow": {
@@ -1561,7 +1586,7 @@ func trigger_trap(slot_id: int, trap_id: String, reason: String = "tripped") -> 
 	_emit_audio_and_caption(
 		slot_id,
 		hurt_cue,
-		"%s suffers trap impact (-%d HP)" % [String(sd["display_name"]), dmg / MILLI],
+		String(TRAP_HURT_LINES.get(String(tr["trap_type"]), "The trap catches %s.")) % caption_name(String(sd["display_name"])),
 		"critical",
 		pos_x,
 		pos_z,
