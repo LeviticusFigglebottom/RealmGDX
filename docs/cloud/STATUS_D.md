@@ -6,11 +6,11 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| **Settlements of the country read from the plan** (INBOX 01:42) | `claude/cloud-d-places` | (from integration `abe8c832`) | **restarted 09:10 UTC 12-18** (Opus helper), first in the queue; the 02:30 start never pushed. Not ready | none yet | none yet |
+| **Settlements of the country read from the plan** (INBOX 01:42) | `claude/cloud-d-places` | **dff6cef5** (has integration `07954815`) | **READY to look at** (11:40 UTC 12-18); my own re-run of the region gates on the merged tip is going | places 31/31, safety 83/83, pages 39/39, callers 15/15, readers 35/35, sites 21/21, player_words 8/8, 0 SCRIPT ERROR; region off ALL 3e95bf4336ff5bad (= integration) | six views, 11:40 entry |
 | FIRST MERGE: plan + safety + pads | `claude/cloud-d-plan` | 350d174b | **merged** by the PC (integration `292dada3`) | as reported 18:36 12-17; Windows suites all 0 (INBOX 19:25) | farmstead five views, safety three views (13:38 and 14:06 entries), if not yet taken |
 | SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | 2f61f2d2 | **merged** by the PC (integration `3e2e735d`); Windows equals Linux on every parity line (INBOX 22:51) | as reported 18:31 12-17 | nine far-country and three draw-call views (14:06 entry), if not yet taken |
 | Sites cheap, seen from afar, never hold a block; then frames over 100 ms and video memory (ride faults 2 and 3) | `claude/cloud-d-sitecost` | 4f0ed797 (WIP of the stopped session) | round one `1abba9de` was gated and is **not in integration**. Round two **restarted 09:10 UTC 12-18** (Opus helper) from 4f0ed797: finish, merge integration `abe8c832`, gate. **Not ready**; do not take `1abba9de` alone any more, it predates F's merge | round one only (19:16 entry) | five views in the 19:05 entry |
-| The shape of the land (reach water, scarp before the wall, perched river, terraces as contour lines, the flat plane past the far ground). **Kernel ABI 3** | `claude/cloud-d-shape` | 5de678ba (WIP of the stopped session) | round two **restarted 09:10 UTC 12-18** (Opus helper) from 5de678ba, then integration `abe8c832` merged in and my gate run. **Not ready** | round one only (19:05 entry) | eleven views, PLAN_WORLD.md section 9, to be renewed |
+| The shape of the land (reach water, scarp, perched river, terraces, the flat plane). **Kernel ABI 3** | `claude/cloud-d-shape` | **51243532** (has integration `07954815`) | **READY** (11:40 UTC 12-18) after my own gate run; one open fault (safety crash 1 in 3, below) | my run: pages, sites, callers, readers, plan, sweep, valley_build, far, draw_call_count all rc 0, 0 SCRIPT ERROR; safety 83/83 twice, crashed once | eleven views, PLAN_WORLD.md section 9a |
 | Dungeon entrances, step 2 of the roster proposal (a trigger at each dungeon site's mouth to that site's own dungeon and back) | not started | - | queued behind the settlements lane, as INBOX 01:42 orders | - | - |
 
 ## Log
@@ -435,3 +435,54 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 - WIP pushed: places bc998362, shape 6c278a25, sitecost 3f5a5953. None ready yet.
 - Already done in earlier sessions and checked today: the arrival card on long holds (`game/ui/arrival_card.gd`), waking in the barrow
   (`restore_into_dungeon` on by default), the footstep surface (`_resolve_valley_surface` reads ValleyGround). Dungeon entrances (step 2) start after places.
+
+### 2026-12-18 11:40 UTC
+- INBOX_D 10:09 read. The pager patch (held block alone, with a planted-delay proof) and the settlement draw-call asks went to the sitecost helper, who
+  owns the pager. That lane is still running.
+- **READY: `claude/cloud-d-places` dff6cef5** (doc `docs/slice/b1/PLACES.md`). This is the fix the settle lane waits for. Region on: the session's
+  hamlet list is the plan's settlements in plan order (`ValleyMap.adopt_plan`), Belorgard first. So the place name, `hamlet_containing`, the active
+  settlement, the market and stock, the map list and the arrival card all read the plan. Travel rides the real ground and never rebuilds the
+  world, and a place with no open ground is refused. The active settlement and prices follow the player's position. Old saves load: an id
+  that is no longer in the country goes to the nearest plan settlement. Journey pins and the waypoint are drawn on the map.
+  - Also fixed: `RegionSites.prefab` gave its craft job no key. That caused 148 SCRIPT ERRORs per region-on load and settlement ground never
+    came live. The line is identical to F's on prod-settle 7c800e95, and the shape lane made the same fix.
+  - Gates (helper's run): places 31/31 (new), safety 83/83, pages 39/39, callers 15/15, readers 35/35, sites 21/21, player_words 8/8,
+    0 SCRIPT ERROR. The region-off digest re-run after the merge equals `abe8c832` in every part (ALL 3e95bf4336ff5bad). fork_drift, save_audit,
+    raw_rng_lint and mouse_capture_lint are clean. Pages, callers, readers, sites and player_words ran before the merge of `07954815`; I am re-running them.
+  - Core CI (helper's run, not finished): 83 pass and 1 fail so far, `test_combat_sys` 108/120 (an index error in its combo table). The branch
+    touches no combat file. Not yet checked on bare integration.
+  - Shared files and functions edited: `valley_world.gd` (`build_valley`: one call; new `_adopt_plan_roster`); `living_valley.gd`
+    (`_travel_to_hamlet`, `_refresh_orchestrator_context`, new `_map_world_pins`); `valley_economy_binding.gd` (`follow_place`); `valley_map.gd`
+    (`build_from_chronicle`; new `adopt_plan`, `_apply_plan`, `plan_hamlets`); `region_places.gd` (`hamlet_places`, `roster_index`);
+    `region_sites.gd` (`prefab`); `map_screen.gd` (`_render_all`, the waypoint dot in `_MapCanvas._draw`; new `set_world_pins`, `get_world_pins`).
+  - Views (seed 1, REALM_REGION=1, noon). This build names the plan settlements Fenunmere, Evilmund and Belofell:
+    (1) Evilmund centre (620, -240) facing north: banner, HUD and market say Evilmund; (2) Belofell (100, -720) facing south;
+    (3) Fenunmere (-320, -520) facing east; (4) the map page while standing in Evilmund: Belorgard and the three listed, Evilmund current;
+    (5) the map with a quest pin at Fenunmere; (6) map travel to Belofell: the hold card, then Belofell's road, with no world rebuild.
+  - Open: on a cold start the first arrival at a settlement took about 81 s headless, beyond the 60 s hold limit; the test raises its own
+    limit. A slow machine could time out to Belorgard's edge, so it needs a windowed measurement (the sitecost lane's frame work bears on it).
+    A region-off save naming hamlet k > 0 lands at plan hamlet k's arrival point.
+- **READY: `claude/cloud-d-shape` 51243532**, second round, kernel ABI 3. Doc: PLAN_WORLD.md sections 5b to 5g, 7, 8 and 9a.
+  - Water: the swimmer, footfalls and splash, and the horse all read `query_water_y`. At 10 stations down Belorgard's upper channel they
+    agree with the drawn surface (new test).
+  - The flat green plane was the sky's ground showing past the 1,900 m far plane. With the region on, player cameras see 4,231 m: 0 of 24
+    hilltops now see it, against 21 before.
+  - Terraces: half steps, ramps, wandering step lines, and grass hanging over turf lips, in both the mesher and the kernel, matching bit for
+    bit. On page (1, 1) the longest 0.5 m run fell from 816 m to 89 m. All of it fades in 6 to 56 m from the border, and no Belorgard cell changes.
+  - Parity (Linux, seed 1, kernel on): plan 336fd4d0c403c3c8, design_gd = design_native a29b4b9923ad9e71, sites 3be4578c3ef28603,
+    bel f37e314f55ec0a2d (unchanged), page (1,0) dc1c5a2dc4c7a826, (-1,1) 2f4aea22363739fb, (2,2) 4441d392c9f88902, (-2,-1) a26329a8409579e8,
+    ALL ad4273b81a6d91d4. Windows lines owed.
+  - Region off: all 11 lines equal `abe8c832`. shipped_cache_check PASS; CONTENT_VERSION not raised.
+  - **My gate run on 51243532:** pages PASS, sites, callers, readers, plan, sweep, valley_build, far and draw_call_count all rc 0 with
+    0 SCRIPT ERROR. **test_region_safety crashed once in three runs** (83/83 in the other two). The crash was signal 11 on a worker
+    thread in section "R: Living Valley, region on", right after the settlements were printed, preceded by "ERROR: /root: The caller thread
+    can't call the function propagate_notification()". Some worker touches the scene tree. This is not the W1 coin toss of INBOX 10:09.
+    Whether bare integration has it is not known yet (my run there is slow in the same section), and the sitecost helper is looking for it.
+  - Shared files and functions edited: `voxel_terrain_mesher.gd` (`build_tile`, `_emit_riser`, new `lip_drape`); `graphics_quality.gd`
+    (`see_far`, the apply line, new `region_far_m`, `view_far_m`, `set_region_far`); `valley_world.gd` (`build_valley`, `_exit_tree`);
+    `region_pager.gd` (`_field_dict`); `region_sites.gd` (`prefab`); kernel `region_kernel.cpp` (the lip drape, no new operations).
+    `voxel_overworld.gd`, `voxel_terrain_field.gd` and `launcher.gd` are untouched.
+  - Not done: grass tufts along the lips as instances (the 3-voxel drape stands in for them). The perched-river check fails at 2 of 19,600
+    places, 0.12 m under the river's level at worst, in the blend north of Belorgard's border. Draw calls and depth precision at 4.2 km are not
+    checked here; the PC measures them.
+  - Merge note: places and shape both change `region_sites.gd` `prefab` with the same fix. Merge places first, then shape.
