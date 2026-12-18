@@ -298,17 +298,26 @@ func _test_3_full_three_world_roundtrip_and_saves() -> void:
 	var btn_hamlet: Button = menu.find_child("QuickHamletButton", true, false) as Button
 	var btn_inn: Button = menu.find_child("QuickInnButton", true, false) as Button
 
-	# --- Leg 1: New Game Wizard (all 5 steps) -> Enter World -> Living Valley ---
+	# --- Leg 1: New Game Wizard (realm, the Advanced door with rules and history, origin, who you are) -> Enter World -> Living Valley ---
 	btn_new.pressed.emit()
 	await _render_frames(1)
 	var wiz_next: Button = menu.find_child("WizardNextButton", true, false) as Button
-	for _step in 4:
-		wiz_next.pressed.emit()
+	# Rules and history stand behind the one Advanced door of the realm step; the way on goes realm -> origin.
+	var steps_ok := menu.current_wizard_step == MainMenu.STEP_REALM and not menu.advanced_world_rules_open
+	for st: int in [MainMenu.STEP_RULES, MainMenu.STEP_HISTORY]:
+		menu.set_wizard_step(st)
 		await _render_frames(1)
-	var on_spawn_step := menu.current_screen == MainMenu.SCREEN_NEW_GAME and menu.current_wizard_step == 4
+		steps_ok = steps_ok and menu.current_wizard_step == st and menu.advanced_world_rules_open
+	menu.set_advanced_world_rules_open(false)
+	await _render_frames(1)
+	steps_ok = steps_ok and menu.current_wizard_step == MainMenu.STEP_REALM and not menu.advanced_world_rules_open
+	wiz_next.pressed.emit()
+	await _render_frames(1)
+	var on_spawn_step := steps_ok and menu.current_screen == MainMenu.SCREEN_NEW_GAME and menu.current_wizard_step == MainMenu.STEP_ORIGIN
 	# Spawn Picker's Next opens Who You Are (P5 creator); its Begin Journey enters the world.
 	wiz_next.pressed.emit()
 	await _render_frames(1)
+	on_spawn_step = on_spawn_step and menu.current_screen == MainMenu.SCREEN_CREATOR
 	if menu.current_screen == MainMenu.SCREEN_CREATOR:
 		var creator_begin := menu.find_child("CharacterCreatorView", true, false)
 		if creator_begin != null:
@@ -329,7 +338,7 @@ func _test_3_full_three_world_roundtrip_and_saves() -> void:
 		and valley.autosave_manager != null \
 		and valley.autosave_root == tmp_saves
 	_ok("ROUNDTRIP", valley_mounted, "New Game Wizard (5 steps -> Enter World) launches live Living Valley with full WorldHudOrchestrator & saves_root",
-		"scene=%s tabs=%d" % [launcher.active_scene_id, valley.hud_orchestrator.screens_host.get_tab_order().size() if (valley != null and valley.hud_orchestrator != null) else 0])
+		"scene=%s spawn_step=%s menu=%s saves=%s tabs=%d" % [launcher.active_scene_id, on_spawn_step, menu.visible, valley != null and valley.autosave_root == tmp_saves, valley.hud_orchestrator.screens_host.get_tab_order().size() if (valley != null and valley.hud_orchestrator != null) else 0])
 
 	# Open Journal & DevConsole inside Living Valley
 	var j_opened := valley.hud_orchestrator.open_screen(&"journal")

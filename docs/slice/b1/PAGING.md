@@ -142,7 +142,8 @@ and world are identical. Only `tree` differs, and it differs between two runs of
   for that reason.
 - **The fence:** a block whose floor is not live is a solid box, and `out_of_world` says so. Nothing can fall through
   ground that is not there. `ValleyWorld.ground_y_at` outside live ground answers from the design.
-- Until a block is live a far-ring style stand-in is drawn in its place.
+- Under every page lies its far ground, one mesh from the design, always drawn (PLAN_WORLD.md section 6); it is what
+  is seen until a block is live. (The spike drew a stand-in per block.)
 
 ### Saves
 World positions, plus deltas keyed by (page, block) when terraforming and fire come. Field caches are keyed by page, seed and
@@ -166,7 +167,7 @@ become `ValleyWorld.in_dungeon(pos)`. The spike did not move it: a page to x = 7
 | `VoxelOverworld` cover, water, relief tiles | literals | done: the field's origin |
 | `VoxelOverworld` flora | lattice over +-256, keeps off the last 3 m | done: `scatter_flora(rect)` on a world lattice |
 | `VoxelOverworld` craft, boundaries (`_cell_key`, `clampi(.., 0, 7)`) | Belorgard only | next: per page, with hamlet site plans |
-| Far ring | fixed, hole at +-256 | partly: leaves open pages out; next: rings from the region's edge |
+| Far ring | fixed, hole at +-256 | done: from the open pages' edge (+-1280 m) to +-2048 m, and a far-ground mesh per page inside it (PLAN_WORLD.md section 6) |
 | Terrain collision | one 1025 x 1025 height map and four walls | done: Belorgard keeps its map; walls only on closed sides; blocks bring their own |
 | FallNet, `out_of_world`, `world_bounds` | +-256 | done: the union of open pages |
 | `ground_y_at`, `is_walkable`, `query_water_y` | Belorgard's grid | done: routed to the page outside Belorgard |

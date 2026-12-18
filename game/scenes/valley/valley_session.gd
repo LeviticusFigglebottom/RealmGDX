@@ -89,6 +89,15 @@ func _init() -> void:
 	_rebuild_subsystems(1)
 
 
+## P1 perf (round five, wave7 P24): called once the valley that owns this session is freed. Its subsystems hold
+## the session (adapters, bound callables) and each other, so the graph was a ring of reference cycles and every
+## valley's session (about 125 MB) outlived it. Dropping the session's own object members breaks them.
+func release() -> void:
+	for pr: Dictionary in get_property_list():
+		if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and int(pr["type"]) == TYPE_OBJECT:
+			set(pr["name"], null)
+
+
 func _rebuild_subsystems(seed_val: int) -> void:
 	game_session = GameSession.new(seed_val, "", true)
 	game_session.set_threads(4)
@@ -739,7 +748,7 @@ func _grant_starting_kit(player_slot: int, person_id: int, tick: int) -> Diction
 			return {"ok": false, "error": "no biome profiles"}
 		biome = String(keys[0])
 	var year := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
-	var rolled := LootRoller.roll_npc_weapon(led.data, biome, settlement_name(active_settlement_id), person_id,
+	var rolled := LootRoller.roll_npc_weapon(led.data, biome, recorded_name(active_settlement_id), person_id,
 		"Wayfarer", "middling", world_seed, year, tick, "wpn.blade.arming")
 	if not bool(rolled.get("ok", false)):
 		return rolled
@@ -800,6 +809,12 @@ func settlement_name(settlement_id: int = 0) -> String:
 			if s is Dictionary and int((s as Dictionary)["id"]) == sid:
 				return String((s as Dictionary).get("name", "Valley"))
 	return "Valley"
+
+
+## What the Chronicle and the ledger call it, for records (an item's origin); players read `settlement_name`.
+func recorded_name(settlement_id: int = 0) -> String:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	return String(valley_map.hamlet_by_settlement(sid).get("recorded_name", settlement_name(sid)))
 
 
 func settlement_culture(settlement_id: int = 0) -> String:
@@ -1024,7 +1039,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			body = String(body_map.get(deed_kind, "")),
 		})
 		surfaces.submit(player_slot, &"add_map_pin", {
-			pos = Vector2i(int(valley_map.hamlet_by_settlement(sid).get("index", 0)), deed_history.size() + 1),
+			pos = SettlementReasons.pin_pos(self, sid, Vector2i(int(valley_map.hamlet_by_settlement(sid).get("index", 0)), deed_history.size() + 1)),  # B1: region on, the settlement's place
 			label = String(title_map.get(deed_kind, deed_kind)),
 			confidence = 100,
 		})

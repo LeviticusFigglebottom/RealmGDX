@@ -57,6 +57,30 @@ static func humanize(text: String, slot: int) -> String:
 	return out
 
 
+## A Chronicle date ("Y5 M07 D17") as people say it: "17 Ciderfall, Year 5". Anything else is given back as it came.
+static func date_words(raw: String) -> String:
+	var re := RegEx.create_from_string("^\\s*[yY]\\s*(\\d+)\\s*[mM]\\s*(\\d+)(?:\\s*[dD]\\s*(\\d+))?")
+	var m := re.search(raw)
+	if m == null:
+		return raw
+	var month := String(CalendarHud.MONTH_NAMES[clampi(int(m.get_string(2)) - 1, 0, CalendarHud.MONTH_NAMES.size() - 1)])
+	return "%s%s, Year %d" % [("%d " % int(m.get_string(3))) if m.get_string(3) != "" else "", month, int(m.get_string(1))]
+
+
+## Every Chronicle date inside a line, said as people say it ("Y5 M06 — The war ends" -> "Ciderfall, Year 5 — The war ends").
+static func dated(line: String) -> String:
+	if _date_re == null:
+		_date_re = RegEx.create_from_string("\\b[yY] ?(\\d+) [mM](\\d{2})(?: [dD](\\d{2}))?\\b")
+	var out := ""
+	var at := 0
+	for m: RegExMatch in _date_re.search_all(line):
+		out += line.substr(at, m.get_start() - at) + date_words(m.get_string())
+		at = m.get_end()
+	out += line.substr(at)
+	return out
+
+
+static var _date_re: RegEx = null
 static var _re: RegEx = null
 
 
