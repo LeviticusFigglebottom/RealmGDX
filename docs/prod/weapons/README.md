@@ -43,28 +43,88 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - `game/tools/visual_audit/weapon_sheet.gd`: the owner's sheets. Columns idle, guard, wind-up, contact, follow-through; rows front, side, first person. `out=`, `only=`, `dir=`, `heavy=1`; `strip=1` shows one blow frame by frame; `overview=1` writes the owner's two pictures with every item, two-handers also from his left side.
 - The gear clearance gate no longer rejects slanted faces (the old rule wanted axis-aligned boxes, which the art direction ended): `soft_share` is 0 and a cap of 3,000 triangles replaced it. Its clipping limits did not change.
 
-## Gates, on this branch with the new body (people fee91415) and poses (combat-anim e5c2ed16)
+## 2026-12-18 (takeover session): props, thrust grip, rest roll
+
+- **Props in the hand** (`tools/ai_props/aip_things.py`, `AiProps.FIT`): tankard a staved mug held by its handle (0.42), ledger with boards, brass corners, spine bands and a thick page block, pail staved with two hoops and an iron bail whose bar runs through the fist (0.45, hangs plumb), scythe without nibs. Sheet: `frames/hands_2_6_15_m.jpg`.
+- **Thrust grip, the hand's side** (lead's ruling): `VoxelGear.THRUST_SLANT` (0.47 rad more than `GRIP_SLANT`), `VoxelGear.grip_frame(w)` / `unslant(w)`, hand shapes `grip_thrust` and `haft_thrust` (right hand only; two figure bones appended to `FigureOps.EXTRA`), `VoxelRig.set_thrust_grip(w)`. Inert until combat-anim wires `RigAnimator.thrust_grip` (asked in `requests/weapons.md`). Picture: `frames/hands_thrust_grip.jpg` (rows: sword, sword in the thrust grip, haft, haft in the thrust grip).
+- **Great Dane axe at rest:** meta `rest_roll` {relaxed -90, ready 90} (`VoxelGear.REST_ROLL`, measured by `rig/tests/tools/probe_rest_roll.gd`) for combat-anim's carry. First person: its head looks 30 degrees off the line of sight at rest, so the face shows (audit 13b, `frames/audit_13b_13f_06d_13a.jpg`).
+- Gates run on 9e24b655: `test_hand_grip` 777 checks, 56 failed (the same third-person wrists as below; the 12 new mirror checks pass); `test_viewmodel_coverage` 315/0; `test_fp_ribbon` 197/0; `test_rig` 174/0; `test_figures` 95/0; `test_weapon_fit view=1p only=great_dane_axe` 28/0; `test_body_rules` exit 0. `test_figure_sculpt` 2 failed and `test_cover` 2 failed (three heroes' sculpted grip boxes, a flaky talking mouth; head through torso in `death_a`): the same without my figure changes, not mine. Not run: full `test_weapon_fit`, `test_arm_clear`, `gear_clearance --strict`, data CI.
+- `weapon_sheet only=halberd` (and with `overview=1`) runs clean on this tree: no error to fix.
+- **Stopped here / still open:** first-person films' left, overhead and heavy cuts (seen from the 12-17 films, `.userdata/r4/films/*.jpg`): in the two-handed blows the long sleeves show as large flat slabs filling a side of the view, and at contact the head of the hammer and axe is small and far at the bottom middle instead of filling the view; the dagger's fist and the pommel float alone at the bottom in the return. Wood sheen: kept at 0.10 (hafts and gloves read as wood and leather in the sheets). Audit shot 06d (bow at rest) now reads as a bow; 13f (dagger) shows its blade but small (2.6 % of the screen).
+
+## 2026-12-18, second round: first person, thrust hand, shield sling (integration 502242af merged)
+
+- **Thrust grip hand:** the knuckles follow the handle's slant and each finger curls in a plane fanned by `THRUST_SLANT` (now 0.36 rad; the total slant is about 35.5 degrees, so blade to forearm is about 156 degrees by the lead's sum). All four fingers close round the diagonal handle with the thumb over the index finger. Picture: `frames/hands_thrust_grip.jpg`.
+- **Sleeves (first person): NOT FIXED IN THE PICTURE.**
+  - In code, `HandMesh._long_sleeve` is now short bands in every branch: skin, cloth, and mail past plate. Each band is fuller in the middle, with tones in whole ramp steps and dark seams, and the sleeve tapers past the elbow.
+  - A headless probe confirms the new tones and vertex counts.
+  - Two planted tests: tone -3 in `_sleeve` turns the arm white, and an empty `_long_sleeve` removes the sleeve. So the film's arm is this mesh.
+  - Yet the band and tone edits leave the film's frames pixel-identical (axe, `heavy`, frame 264). The cause is not found.
+  - Next step: print `wear.kind` and the vertex count of `job.meshes[lower_arm_r]` in `ViewModel._arms_ready` during a windowed film. Also check whether `HandMesh._made` is keyed without the kind, or whether the view model's material ignores the colour ramp.
+  - Strips (keys only): `frames/fp_strip_axe.jpg`, `fp_strip_hammer.jpg`, `fp_strip_dagger.jpg`.
+- **Heads at contact (first person):** the two-handed overhead ends carry the head near and out through the bottom edge. The right-hand heavy (war hammer) follows through out past the lower left instead of settling small on the road. The butt hand slides up the haft (`ViewModel.OFF_NEAR` 0.40 m) where it would come into the lens; before, a whole fist filled the view in returns and follow-throughs.
+- **Dagger:** the end keys and the return (`ViewStances.HOMEWARD.dagger`) keep the blade across and the forearm in view behind the fist.
+- **Great Dane axe rest roll:** re-probed on combat-anim's shoulder carry. Relaxed is now -7, which stands the edge up from the shoulder so the face shows from the sides; the old -90 laid the face to the sky. Ready +90 points the face at the chase camera. Picture: `frames/dane_axe_rest_roll.jpg`.
+- **Shield sling (lead's ruling 12-18):**
+  - While the stance is `bow_draw` or `staff_channel`, `VoxelRig` hangs a kite or heater shield on the back: socket `shield_back`, face out, top edge 0.5 vox below the top of the back, a strap across the chest.
+  - A buckler goes to the belt for the bow (`buckler_belt`) and stays on the fist for the staff.
+  - It snaps at the stance change; combat-anim was told how to add a swap move.
+  - `WeaponLoadoutController.carried_shield_slot()` lets the bow or staff slot carry another slot's shield. This is its look only; the stats do not change.
+  - First person hides a slung shield.
+  - Strict gear_clearance has gone from FAIL (4 shield pairs) to PASS (0), with the new `sling_sprint` scenario sampled for shields.
+  - `weapon_frames` kit `recurve_bow/kite_shield` shows it. Picture: `frames/shield_sling.jpg`. The kite is long and hangs to the knees, and it shows at his side in the drawn view.
+- Gates on 4ff9e862 (502242af merged): `test_viewmodel_coverage` 315/0; `test_fp_ribbon` 197/0; `test_hand_grip` 777 checks, 46 failed (was 56, all third-person wrists, 0 waiting); `test_rig` 174/0; `test_figures` 95/0; `test_weapon_fit view=1p` 272/0; strict gear_clearance PASS. Not run: full `test_weapon_fit`, `test_arm_clear`, data CI.
+
+## Gates, on this branch (2026-12-17, with combat-anim be250d41 and integration ef298243 merged; run with `tools/gate_batch.sh`)
 
 | Gate | Result |
 |---|---|
-| `test_weapon_fit` | 748/748, third and first person |
-| `test_shoulder_attach` (combat-anim's) | 302/302 |
-| gear clearance (`kit=soldier`) | 1 pair past the limit (22 before): longsword 1.5 voxels into the right upper arm, light swing frame 4 |
-| `test_swing_contact`, `test_rig` | 30/30, 174/174 |
-| `test_windup_pose_face`, `test_bow_draw_pose`, `test_viewmodel_coverage`, `test_npc_kits` | 98/98, 8/8, 96/96, 8/8 |
-| `profiles.py check`, its pytest, `test_combat_profiles` | 0 errors, 19/19, 41/41 |
+| `test_fp_ribbon` | 197 checks, 0 failed, worst 0.00 cm (six new: the war hammer's face in third person) |
+| `test_viewmodel_coverage` | 315 checks, 0 failed, worst 19.9 % |
+| `test_rig` | 174 checks, 0 failed |
+| `test_weapon_fit` | 786 checks, 8 failed, all third person; first person passes. Longsword heavy thrust 29 degrees (limit 25); great Dane axe edge, light left 25 and heavy overhead 31; the bow's string hand 6.0 cm; sword against kite and heater shield, light and heavy from the right |
+| `test_hand_grip` | 765 checks, 56 failed, all third-person wrists (81 to 107 degrees, limit 80); first person passes |
+| `test_arm_clear` (combat-anim's) | 604 checks, 20 failed: left forearm's surface 1.69 to 1.88 voxels into the chest (limit 1.6) in the longsword's, axes', spear's and halberd's overhead and the spear's thrust |
+
+Also on the merged tree: `test_combat_rules` 55/55, `test_l10n_string_table`, `test_release_readiness`, `test_launcher`, `test_valley_life` exit 0. On the 5b375a0e merge before it: `test_projectile_aim` 14/14, `test_overhaul_p6a_weapons`, `test_grand_full_game_e2e`, `test_ai_round_three`, `test_combat_brains` exit 0, `gear_grids.py check` 17 items 0 errors, `tools/ci/data_tools_ci.sh` 55/55. `gear_clearance.py --strict` fails on two pairs: kite shield 1.0 and heater shield 0.5 voxels into the torso in `bow_draw` (a shield on the arm that draws a bow).
 
 **Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 
-## Frames (`frames/`)
+## Frames (`frames/`, all of 2026-12-17 on the tree with combat-anim 19f79c35 merged)
 
-- The owner's overview (two pictures, `overview=1`) is not here yet: it waits for the left arm, below.
-- `sheets/<item>.png`: one per weapon and shield, for the owner. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
-- `halberd_heavy_overhead.png`: the heavy overhead frame by frame; the haft passes beside the head.
-- `valley_third_person.png`, `valley_first_person.png`: sword and shield, halberd, bow at rest and bow drawn, in the live valley.
+- `sheets/<item>.jpg`: one per weapon and shield. Columns idle, guard, wind-up, contact, follow-through; rows front, right side, first person. The bow's columns are idle, nock, half draw, full draw and after the loose.
+- `hands_2_6_15_m.jpg`: townspeople at their trade and fighters, each at 2 m, 6 m and 15 m with the third-person camera, front and three-quarter (`game/tools/visual_audit/hands_sheet.gd`). The tools' fit in the hand is `AiProps.FIT`.
+- `fp_one_handed.jpg`, `fp_two_handed.jpg`, `fp_shields.jpg`: first person only, eight moments each (relaxed, at rest, walk, guard, wind-up, contact, follow-through, sprint).
+- `fp_hammer_overhead.jpg`: the war hammer's light and heavy overhead, every second frame of a 30 fps film.
+- `fp_draw.jpg`, `fp_change_weapon.jpg`: drawing a sword and a haft; one weapon put away and the next drawn.
+- `fp_arrow_from_bow.jpg`, `tp_arrow_from_bow.jpg`: the arrow leaves the bow in both views.
+- `fp_distance_setting.jpg`, `fp_distance_far.jpg`: the setting's row at 0 % and 100 %, and hold, cut and guard at its far end.
 
 ## Known faults in the sheets
 
 - **Two-handers, wind-up of the right cut: the left upper arm runs through the chest** and the forearm comes out at the breastbone, all five weapons. `test_shoulder_attach` does not see it (it measures the shoulder joint only). The upright carry at rest has the same fault. Combat-anim has both; the owner's pictures wait for them. The two-handers' sheets here show the wind-up fault.
 - The hero stands with a polearm level, ready, whenever he is armed; the upright carry shows on people who are not alert and on him only while he sprints (combat-anim's README, round four). In first person the level hold shows a small head, edge on.
-- In first person the two-handers leave the view at the follow-through.
+
+## First person (owner's direction of 2026-12-17: handled as in Skyrim)
+
+The weapons lane owns first person: where things are held, how they are swung, the hands. Third person is combat-anim's.
+
+- **Holds and swings are written as they are seen**, in `game/rig/rig_view_stances.gd` (`ViewStances`): the fist and the weapon's end as fractions of the view, per kit (one hand, shield, dagger, two hands, polearm, staff, bow). `GUARDS` and `ITEM_SWINGS` hold what one weapon does differently (short hafts on guard; the war hammer's overhead comes down from the right). `ViewModel` (`game/rig/view_model.gd`) samples them on the body's own clock, so the moment of contact and the reach are the body's.
+- **Rules the rows follow.** Nothing covers the middle at rest. A weapon with one working side turns it away from the player (`AWAY`) and leads with it in a cut. A cut can be followed at 30 frames a second: the end of the wind-up brings the blade into the corner of the view, the follow-through stays in view, the return runs along the bottom with the hand first. An empty off hand is not shown in a blow. The war hammer lands light blows with the hammer (the item's +Z) and heavy ones with the beak.
+- **Hands** are `HandMesh` (`game/rig/figure/hand_mesh.gd`), the same sculpted hands the body has; headless runs switch sculpted figures off, so a test that judges first person must set `FigureModel.enabled = true` (the three below do). The forearm leaves the hand's line by no more than `ViewModel.WRIST_MAX`.
+- **The swing ribbon** (`weapon_trail_vfx.gd`) is laid out through `ViewModel.seen_at` while its `lens` is set: the hands are drawn with a field of view of their own, so a world effect on the blade has to be moved to where the blade is seen.
+- **The arrow** is drawn leaving the bow (`RangedArrowProjectile.show_from`) and joins its true path within 6 m; the shot itself is still solved from the chest.
+- **Changing weapons:** the one in hand goes back to the hip or the back (`SHEATHE_T`), then the next is drawn (`DRAW_T`).
+- **The setting** `camera.fp_weapon_distance` (0 to 1) sets the hands back from the eye; its far end is `data/combat/view_framing.json`, which a pack may change.
+- **The spear** leads its simple chain with the thrust in both views (`RigActor._chain_family`).
+
+Checks, each of which has been shown a planted fault and caught it:
+
+| Test | What it judges |
+|---|---|
+| `game/rig/tests/test_viewmodel_coverage.gd` | share of the screen at rest, relaxed and on guard; the clear circle; the aim point; that the sculpted hands are in |
+| `game/rig/tests/test_hand_grip.gd` | handle in the fist; wrists every tick, first person (75 degrees at rest, 80 in a blow) and third |
+| `game/rig/tests/test_weapon_fit.gd` | grip, edge to motion, guard, bow, in both views |
+| `game/rig/tests/test_fp_ribbon.gd` | the ribbon on the drawn blade (2 cm); the war hammer's faces; the spear's first simple blow |
+
+Films and sheets: `game/tools/visual_audit/fp_film.gd` (`only=`, `view=tp`, `extras=1` for the weapon change and the setting, `shots=0` hides what was shot) and `weapon_sheet.gd` with `eyes=1`.

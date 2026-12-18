@@ -15,10 +15,12 @@ const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 const MIN_FORM_DISTANCE := 1.5
 
 var fails := 0
+var checks := 0
 var bel: ValleyLandscapeBuilder
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if not c:
 		fails += 1
@@ -64,6 +66,14 @@ static func _plain(v: Variant) -> Variant:
 	if v is float:
 		return snappedf(v, 1.0 / 64.0)
 	return v
+
+
+## Mean distance of a settlement's buildings from its centre.
+static func _extent(rec: Dictionary) -> float:
+	var t := 0.0
+	for b: Dictionary in rec["buildings"]:
+		t += (b["pos"] as Vector2).distance_to(rec["pos"])
+	return t / maxf(float((rec["buildings"] as Array).size()), 1.0)
 
 
 func _road_edge(d: RegionDesign, p: Vector2) -> float:
@@ -187,6 +197,11 @@ func _run() -> void:
 	var total_b := 0
 	var n_set := 0
 	var plan_ms := 0.0
+	var water_n := 0
+	var water_far := 0
+	var water_worst := 0.0
+	var water_lines: Array[String] = []
+	var no_landmark: Array[String] = []
 	for sv in SEEDS:
 		var d := d1 if sv == 1 else d2 if sv == 2 else _design(sv)
 		faults += _check_plan(d, "seed %d" % sv)
@@ -203,6 +218,25 @@ func _run() -> void:
 				hub_form += 1
 			total_b += int(sg["buildings"])
 			n_set += 1
+			var has_lm := false
+			for b: Dictionary in recs[i]["buildings"]:
+				has_lm = has_lm or String(b["role"]) == "landmark"
+			if not has_lm:
+				no_landmark.append("seed %d %s" % [sv, String(recs[i]["id"])])
+			for b: Dictionary in recs[i]["buildings"]:      # water work by the water (trades[].work_by_water)
+				var tr_w: Array = []
+				for t: Dictionary in SettlementPlanner.rules()["trades"]:
+					if String(t["id"]) == String(recs[i].get("trade", "")):
+						tr_w = t.get("work_by_water", [])
+				if tr_w.has(String(b["type"])):
+					var bp: Vector2 = b["pos"]
+					var dw := float(SettlementPlanner.RegionPlan.river_at(d.plan, bp.x, bp.y)["edge_m"])
+					var dc := float(SettlementPlanner.RegionPlan.river_at(d.plan, (recs[i]["pos"] as Vector2).x, (recs[i]["pos"] as Vector2).y)["edge_m"])
+					water_n += 1
+					water_worst = maxf(water_worst, dw)
+					water_lines.append("seed %d %s %s %.0f m from the river (centre %.0f m)" % [sv, String(recs[i]["id"]), String(b["type"]), dw, dc])
+					if dw > dc:
+						water_far += 1
 			for j in range(i + 1, recs.size()):
 				min_d = minf(min_d, SettlementPlanner.form_distance(sg, recs[j]["signature"]))
 		var t1 := Time.get_ticks_usec()
@@ -213,17 +247,33 @@ func _run() -> void:
 	_ok(faults == 0, "%d settlements over seeds %s: %d faults in footprints, roads, doors, pads and reach" % [n_set, str(SEEDS), faults])
 	_ok(shared == 0 and hub_form == 0, "no two settlements of a valley share a form (%d shared), none has the hub's (%d); forms seen %s" % [shared, hub_form, str(forms)])
 	_ok(min_d >= MIN_FORM_DISTANCE, "every pair of a valley is unlike by measurement: least form distance %.2f (gate %.1f)" % [min_d, MIN_FORM_DISTANCE])
+	_ok(no_landmark.is_empty(), "every settlement has its landmark, the thing worth the ride (without: %s)" % str(no_landmark))
+	for wl in water_lines:
+		print("  ", wl)
+	_ok(water_far == 0, "%d water works (fishery): %d stand farther from the river than their settlement's centre; worst %.0f m" % [water_n, water_far, water_worst])
 	_ok(total_b >= n_set * 5, "on average %.1f buildings a settlement" % (float(total_b) / maxf(float(n_set), 1.0)))
 	# ---- 4 settings
 	var dense := _design(1, {"settlement.density": 3.0})
 	_ok(dense.settlement_recs.size() == 4 and d1.settlement_recs.size() == 3, "settlement.density 3: %d settlements (default %d)" % [dense.settlement_recs.size(), d1.settlement_recs.size()])
-	var wide := _design(1, {}, {"rural_spread": 2.0})
+	# Over seeds 1 to 4 (one seed's three settlements were too few: a short street that runs out of frontage, or a
+	# longer one that takes more houses, moved the mean of one seed by more than the knob's effect).
 	var nn0 := 0.0
 	var nn1 := 0.0
-	for k in d1.settlement_recs.size():
-		nn0 += float(d1.settlement_recs[k]["signature"]["mean_nn"])
-		nn1 += float(wide.settlement_recs[k]["signature"]["mean_nn"])
-	_ok(nn1 > nn0 * 1.2, "rural_spread 2 spreads the plots (mean nearest neighbour %.1f m, default %.1f m)" % [nn1 / 3.0, nn0 / 3.0])
+	var nn_n := 0
+	var ex0 := 0.0
+	var ex1 := 0.0
+	for sv_n in [1, 2, 3, 4]:
+		var base_n := d1 if sv_n == 1 else d2 if sv_n == 2 else _design(sv_n)
+		var wide := _design(sv_n, {}, {"rural_spread": 2.0})
+		for k in mini(base_n.settlement_recs.size(), wide.settlement_recs.size()):
+			nn0 += float(base_n.settlement_recs[k]["signature"]["mean_nn"])
+			nn1 += float(wide.settlement_recs[k]["signature"]["mean_nn"])
+			nn_n += 1
+			ex0 += _extent(base_n.settlement_recs[k])
+			ex1 += _extent(wide.settlement_recs[k])
+	# Two measures: how far the houses stand from the centre (the settlement's reach), and from their nearest neighbour
+	# (on a two-sided street that is the house across it, which the spacing hardly moves, so its bar is lower).
+	_ok(ex1 > ex0 * 1.2 and nn1 > nn0 * 1.05, "rural_spread 2 spreads the plots over %d settlements of seeds 1 to 4: mean distance from the centre %.1f m (default %.1f m), mean nearest neighbour %.1f m (default %.1f m)" % [nn_n, ex1 / maxf(nn_n, 1), ex0 / maxf(nn_n, 1), nn1 / maxf(nn_n, 1), nn0 / maxf(nn_n, 1)])
 	var poor := _design(1, {}, {"max_wealth": 0})
 	var all_poor := true
 	for rec: Dictionary in poor.settlement_recs:
@@ -275,4 +325,5 @@ func _run() -> void:
 	print("     design setup with settlements %.0f ms; planner at most %.1f ms a settlement" % [setup_ms, plan_ms])
 	_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)
 	print("SETTLEMENT PLANNER: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)

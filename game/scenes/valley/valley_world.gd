@@ -291,6 +291,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
 		world_bounds = region.bounds()
+	if region != null:
+		_adopt_plan_roster()             # PLACES.md: the session's hamlets are the plan's settlements, by plan id
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
@@ -1145,6 +1147,24 @@ func _region_hamlet_places(_opts: Dictionary) -> Array[Dictionary]:
 	return RegionPlaces.hamlet_places(roster, roster)
 
 
+## Region on (docs/slice/b1/PLACES.md): one source of truth for the settlements of this country, the plan. The
+## session's roster (ValleyMap.hamlets: the map's list, travel, names, the market's settlement) becomes the plan's
+## hamlets in the plan's order, each culture the one its settlement was planned in (SettlementPlanner's record).
+func _adopt_plan_roster() -> void:
+	if session == null or session.valley_map == null or region == null or region.design == null:
+		return
+	var src: Array = []
+	for h: Variant in (region.design.plan.get("hamlets", []) as Array):
+		if not (h is Dictionary):
+			continue
+		var d := (h as Dictionary).duplicate()
+		var rec := SettlementPlanner.record_at(region.design.settlement_recs, RegionPlaces.hamlet_pos(d))
+		if not rec.is_empty() and String(rec.get("culture", "")) != "":
+			d["culture"] = String(rec["culture"])
+		src.append(d)
+	session.valley_map.adopt_plan(src, session.chronicle, session.structure_states)
+
+
 ## Which of the session's hamlets a world position is in or nearest to. In the country that is read off the position
 ## (the region plan's hamlets); in a dungeon, and in the valley of one hamlet (region off), it is the hamlet this
 ## world was built as.
@@ -1442,7 +1462,7 @@ func pump_streamer(_frames := 1, _budget_usec := 3000) -> void:
 
 func _build_embedded_dungeon() -> void:
 	var dz := session.valley_map.dungeon_zone()
-	var d_seed := int(dz.get("dungeon_seed", 4001))
+	var d_seed := int(dungeon_spec.get("seed", dz.get("dungeon_seed", 4001)))
 	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
 	var lt := Time.get_ticks_usec()
 	if _dungeon_task < 0:
@@ -1453,6 +1473,7 @@ func _build_embedded_dungeon() -> void:
 	lt = Time.get_ticks_usec()
 	dungeon_built = _dungeon_pre[1]
 	var d_walk: Dictionary = _dungeon_pre[2]
+	var d_pre_best: Dictionary = _dungeon_pre[3] if _dungeon_pre.size() > 3 else {}
 	_dungeon_pre = []
 	var d_reach: Dictionary = d_walk.get("reach", {})
 	d_walk.erase("reach")
@@ -1470,6 +1491,7 @@ func _build_embedded_dungeon() -> void:
 	# WS8: the barrow's occupants (M5 bestiary) on the walkable flood; see world/dungeons/dungeon_bestiary.gd.
 	dungeon_bestiary = DungeonBestiary.new()
 	_dungeon_root.add_child(dungeon_bestiary)
+	dungeon_bestiary.pre_planned = d_pre_best
 	dungeon_bestiary.setup(dungeon_built, d_reach, d_seed, DUNGEON_WORLD_OFFSET, d_off, build_visuals_enabled)
 	DungeonBarrowSave.bind(session, dungeon_bestiary)  # WS8b: a loaded (or carried-over) faction state
 	LoadTrace.add("dungeon.bestiary", lt)
@@ -1575,21 +1597,28 @@ func _build_embedded_dungeon() -> void:
 	LoadTrace.add("dungeon.water_lights", lt)
 
 
+## A DungeonRoster spec to build in place of the Hollowbone Barrow's own seed, profile and theme ({} = the barrow).
+## Set before the valley is made. Only world/dungeons/tools/roster_sheet.gd sets it: the roster is not wired in yet.
+static var dungeon_spec: Dictionary = {}
+
+
 ## Starts the dungeon's plan, voxel build and walk lint on a worker (they read only the plan, the dungeon palette
 ## and the locked M4 data tables, and touch no node). Same seed and theme as _build_embedded_dungeon uses.
 func _start_dungeon_prefetch() -> void:
 	if _dungeon_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
 	var dz := session.valley_map.dungeon_zone()
-	var d_seed := int(dz.get("dungeon_seed", 4001))
-	var d_theme: StringName = dz.get("dungeon_theme", &"reliquary")
-	var out: Array = [null, {}, {}]
+	var d_seed := int(dungeon_spec.get("seed", dz.get("dungeon_seed", 4001)))
+	var d_theme := StringName(dungeon_spec.get("grammar_theme", dz.get("dungeon_theme", &"reliquary")))
+	var d_biome := StringName(dungeon_spec.get("grammar_biome", &"lakeland"))
+	var d_pack: Array = dungeon_spec.get("pack", [])       # tools only, like the rest of dungeon_spec
+	var out: Array = [null, {}, {}, {}]
 	_dungeon_pre = out
 	var mesh_out: Array = [[], null]
 	_dungeon_pre_mesh = mesh_out
 	var want_vis := build_visuals_enabled
 	_dungeon_task = WorkerThreadPool.add_task(func() -> void:
-		var plan := BarrowHalls.plan_for(d_seed, &"lakeland", d_theme)
+		var plan := BarrowHalls.plan_for(d_seed, d_biome, d_theme, &"low", d_pack)
 		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 		out[0] = plan
 		out[1] = built
@@ -1608,6 +1637,9 @@ func _start_dungeon_prefetch() -> void:
 				mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
 			true, "valley dungeon geometry")
 		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
+		# P1 perf (round six): the bestiary's data, stand columns and occupant plan here too (were 400-1000 ms of
+		# dungeon.bestiary on the main thread at Continue); DungeonBestiary.setup takes them as pre_planned.
+		out[3] = DungeonBestiary.plan_data(built, (out[2] as Dictionary).get("reach", {}), d_seed)
 		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 

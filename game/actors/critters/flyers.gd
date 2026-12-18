@@ -5,11 +5,18 @@ extends Node3D
 ##  - Bats hang head-down under the ceiling, stretching a wing now and then. Come near and the roost
 ##    bursts: they swoop about the room in looping flight, then one by one go back to hang.
 ##  - Flies: a small buzzing cloud over bones and meat (particles).
+## P1 perf (round six, Pillar P8 NPC-cheap): a moth keeps one slot in each wing frame and is written only when it
+## moves; one beyond NEAR metres or out of view moves on every SLOW-th frame with the time it missed. While every
+## roost is quiet and far, the bats are posed on every SLOW-th frame too.
 
 const MOTH_ACTIVE := 18.0           # metres
 const ROOST_SCARE := 7.0            # metres
 const BAT_HANG_M := 0.0825          # from the bat's middle up to its feet (data/creatures/bat.json: foot at 6.6 x size 0.2)
 const BAT_FLIGHT := Vector2(7.0, 12.0)   # seconds aloft
+const NEAR := 8.0                   # metres: a moth nearer than this and on screen moves every frame
+const BATS_NEAR := 30.0             # metres: a roost nearer than this, or bats in the air, pose every frame
+const SLOW := 4                     # frames between updates of what is out of view or further off
+const HIDDEN := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
 ## A sound-worthy moment (kind names a sound in audio/sounds.json), at a scene position.
 signal noise(kind: StringName, at: Vector3)
@@ -21,6 +28,8 @@ var _roosts: Array[Dictionary] = []
 var _bat_crowd: CreatureCrowd
 var _bats := 0
 var _t := 0.0
+var _frame := 0
+var _bat_acc := 0.0
 var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MON_BESTIARY, RealmRng.hash_string("flyers"))
 
 
@@ -34,11 +43,19 @@ func setup(world: CritterWorld, lights: Array, roosts: Array, flies: Array) -> v
 		var n := 1 + (1 if VoxelVolume.hash3(i, 3, 7) < 0.4 else 0)
 		for k in n:
 			_moths.append({light = world.to_scene(c), a = _rng.next_f01() * TAU, b = _rng.next_f01() * TAU, r = _rng.next_range(0.1, 0.32),
-					w = _rng.next_range(1.2, 2.6) * (1.0 if _rng.next_f01() < 0.5 else -1.0), dart = 0.0, flap = _rng.next_f01() * 10.0, pos = Vector3.ZERO})
+					w = _rng.next_range(1.2, 2.6) * (1.0 if _rng.next_f01() < 0.5 else -1.0), dart = 0.0, flap = _rng.next_f01() * 10.0, pos = Vector3.ZERO,
+					acc = 0.0, shown = -1})
 	for f in 3:
 		var mmi := world.multimesh(frames[f], _moths.size())
+		for i in _moths.size():
+			mmi.multimesh.set_instance_transform(i, HIDDEN)
+		mmi.multimesh.visible_instance_count = _moths.size()
 		add_child(mmi)
 		_moth_mm.append(mmi)
+	for i in _moths.size():
+		var m: Dictionary = _moths[i]
+		m.pos = _moth_target(m)
+		_place_moth(i)
 	# Bats.
 	for r: Dictionary in roosts:
 		var bats: Array[Dictionary] = []
@@ -57,42 +74,74 @@ func setup(world: CritterWorld, lights: Array, roosts: Array, flies: Array) -> v
 
 func _process(delta: float) -> void:
 	_t += delta
+	_frame += 1
 	var eye: Vector3 = _world.player.call()
 	_update_moths(eye, delta)
-	_update_bats(eye, delta)
+	_bat_acc += delta
+	if _frame % SLOW == 0 or not _bats_quiet(eye):
+		_update_bats(eye, minf(_bat_acc, 0.25))
+		_bat_acc = 0.0
+
+
+## Every roost far off and every bat hanging (nothing to see but a slow sway).
+func _bats_quiet(eye: Vector3) -> bool:
+	for r: Dictionary in _roosts:
+		if r.get("alarmed", false) or eye.distance_to(r.centre) < BATS_NEAR:
+			return false
+		for b: Dictionary in r.bats:
+			if b.state != 0:
+				return false
+	return true
 
 
 # ---------- moths ----------
 
-func _update_moths(eye: Vector3, delta: float) -> void:
-	var lists: Array = [[], [], []]
-	for m: Dictionary in _moths:
+func _update_moths(eye: Vector3, dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	for i in _moths.size():
+		var m: Dictionary = _moths[i]
 		var c: Vector3 = m.light
-		if c.distance_to(eye) < MOTH_ACTIVE:
-			m.a += m.w * delta
-			m.b += delta * 1.7
-			m.dart = maxf(0.0, m.dart - delta)
-			if m.dart <= 0.0 and _rng.next_f01() < delta * 0.25:
-				m.dart = 0.5
-				if m.pos.distance_to(eye) < 4.0:
-					noise.emit(&"moth_flutter" if _rng.next_f01() < 0.5 else &"moth_tap", m.pos)
-			var r: float = m.r * (0.25 if m.dart > 0.0 else 1.0)
-			var target := c + Vector3(cos(m.a) * r, 0.06 + sin(m.b) * 0.07 + sin(m.a * 2.3) * 0.03, sin(m.a) * r)
-			var prev: Vector3 = m.pos
-			m.pos = prev.lerp(target, minf(1.0, delta * (9.0 if m.dart > 0.0 else 5.0))) if prev != Vector3.ZERO else target
-			m.flap += delta * 26.0
-			var vel: Vector3 = m.pos - prev
-			m.vel = vel if vel.length() > 0.0001 else m.get("vel", Vector3(0, 0, 1))
-		var f: int = [0, 1, 2, 1][int(m.flap) % 4]
-		var fwd: Vector3 = m.get("vel", Vector3(0, 0, 1))
-		fwd.y *= 0.3
-		(lists[f] as Array).append(_face(m.pos, fwd, Vector3.UP))
-	for f in 3:
-		var mm := _moth_mm[f].multimesh
-		var l: Array = lists[f]
-		mm.visible_instance_count = l.size()
-		for i in l.size():
-			mm.set_instance_transform(i, l[i])
+		var d := c.distance_to(eye)
+		if d >= MOTH_ACTIVE:
+			continue
+		m.acc += dt
+		if (d >= NEAR or (cam != null and not cam.is_position_in_frustum(c))) and (i + _frame) % SLOW != 0:
+			continue
+		var delta: float = minf(m.acc, 0.25)
+		m.acc = 0.0
+		m.a += m.w * delta
+		m.b += delta * 1.7
+		m.dart = maxf(0.0, m.dart - delta)
+		if m.dart <= 0.0 and _rng.next_f01() < delta * 0.25:
+			m.dart = 0.5
+			if m.pos.distance_to(eye) < 4.0:
+				noise.emit(&"moth_flutter" if _rng.next_f01() < 0.5 else &"moth_tap", m.pos)
+		var target := _moth_target(m)
+		var prev: Vector3 = m.pos
+		m.pos = prev.lerp(target, minf(1.0, delta * (9.0 if m.dart > 0.0 else 5.0)))
+		m.flap += delta * 26.0
+		var vel: Vector3 = m.pos - prev
+		m.vel = vel if vel.length() > 0.0001 else m.get("vel", Vector3(0, 0, 1))
+		_place_moth(i)
+
+
+## Where moth m is flying to now: round its light, or darting in close to bump it.
+static func _moth_target(m: Dictionary) -> Vector3:
+	var r: float = m.r * (0.25 if m.dart > 0.0 else 1.0)
+	return (m.light as Vector3) + Vector3(cos(m.a) * r, 0.06 + sin(m.b) * 0.07 + sin(m.a * 2.3) * 0.03, sin(m.a) * r)
+
+
+## Writes moth i into its slot of the wing frame it is in, and hides it in the frame it was in before.
+func _place_moth(i: int) -> void:
+	var m: Dictionary = _moths[i]
+	var f: int = [0, 1, 2, 1][int(m.flap) % 4]
+	var fwd: Vector3 = m.get("vel", Vector3(0, 0, 1))
+	fwd.y *= 0.3
+	_moth_mm[f].multimesh.set_instance_transform(i, _face(m.pos, fwd, Vector3.UP))
+	if m.shown != f:
+		if m.shown >= 0:
+			_moth_mm[m.shown].multimesh.set_instance_transform(i, HIDDEN)
+		m.shown = f
 
 
 static func _face(pos: Vector3, fwd: Vector3, up: Vector3) -> Transform3D:

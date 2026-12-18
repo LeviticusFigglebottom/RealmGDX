@@ -294,6 +294,15 @@ func staged_ready() -> bool:
 	return _steps.is_empty() or String((_steps[0] as Array)[0]) in DOOR_STEPS
 
 
+## P1 perf (round eight): true once a staged build is past the named step (it is no longer waiting to run).
+## The launcher keeps the Continue card up until "inn.meshes" is past, so the tiles' GPU upload is behind it.
+func staged_past(step: String) -> bool:
+	for s: Array in _steps:
+		if String(s[0]) == step:
+			return false
+	return true
+
+
 ## Every step left, at once (the door's card is up, or the inn is being dropped): the waits block from here on.
 func finish_build() -> void:
 	staged_build = false
@@ -313,7 +322,7 @@ func _build_steps() -> Array:
 		if staged_build:
 			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
 			_dress_split = true
-			_stamp_strong_door()     # P1 perf: staged, each piece of the dressing is a step of its own
+			_dress_first()           # P1 perf: staged, each piece of the dressing is a step of its own
 			return
 		_dress()
 		_bt["t1"] = Time.get_ticks_msec()])
@@ -373,7 +382,10 @@ func _build_steps() -> Array:
 		_build_lights()
 		_light_the_way_in()])
 	st.append(["inn.dust", _build_dust])
-	st.append(["inn.trader", _build_trader])
+	# P1 perf (round seven): the three dungeon NPCs one a step (inn.trader was 60-87 ms in play)
+	st.append(["inn.trader", _build_trader_only])
+	st.append(["inn.prisoner", _build_prisoner])
+	st.append(["inn.priest", _build_priest])
 	st.append(["inn.doors", _build_doors])
 	st.append(["inn.steam_camera", func() -> void:
 		_build_steam()
@@ -456,10 +468,15 @@ func _build_steps() -> Array:
 	st.append(["inn.p.start_collision", func() -> void:
 		if _col_split:
 			_start_collision()])
-	st.append(["inn.p.to_hearth", func() -> void:
-		_edge_walls()
-		_build_stair_ramp()
-		_build_hearth_activities()])
+	# P1 perf (round six): was one step, inn.p.to_hearth, 88 ms in play; now three, each timed on its own
+	st.append(["inn.p.to_hearth", _edge_walls])
+	st.append(["inn.p.stair_ramp", _build_stair_ramp])
+	st.append(["inn.p.hearth_activities", func() -> void:
+		_build_hearth_activities(not staged_build)])
+	st.append(["inn.p.hearth_visuals", func() -> Variant:
+		if not staged_build or hearth_activities == null or not is_instance_valid(hearth_activities):
+			return true
+		return hearth_activities.build_next_station_visual()])
 	st.append(["inn.p.to_tales_gear", func() -> void:
 		_build_patron_tales_gear(not staged_build)])
 	st.append(["inn.p.tales_gear_visuals", func() -> Variant:
@@ -467,9 +484,13 @@ func _build_steps() -> Array:
 		if not staged_build or patron_tales_gear == null or not is_instance_valid(patron_tales_gear):
 			return true
 		return patron_tales_gear.build_next_station_visual()])
+	# P1 perf (round seven): the player's body and controller, then the session and autosave (was one 73-81 ms step)
 	st.append(["inn.people", func() -> void:
 		if auto_local_player:
-			_blp_join()])
+			_blp_join_body()])
+	st.append(["inn.people_session", func() -> void:
+		if auto_local_player:
+			_blp_join_session()])
 	st.append(["inn.people_audio", func() -> void:
 		if auto_local_player:
 			_blp_audio()])
@@ -485,6 +506,11 @@ func _build_steps() -> Array:
 	st.append(["inn.people_whud_node", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_node()])
+	st.append(["inn.people_whud_parts", func() -> bool:
+		# P1 perf (first-look, round six): staged, the world HUD's parts one a step (was all in people_whud_node)
+		if world_hud == null or not is_instance_valid(world_hud):
+			return true
+		return world_hud.build_step()])
 	st.append(["inn.people_whud_bind", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_bind()])
@@ -626,9 +652,16 @@ func dark_places_enabled() -> bool:
 	return float(resolved_knobs().get("content.dark_places", 1.0)) > 0.0
 
 
-func _dress() -> void:
+## The dressing every way in shares, staged or not: the strong door, Wendel's chair beside the hearth, the fire basket.
+## (The staged build took only the door from here after a merge, and the chair stood before the fire again.)
+func _dress_first() -> void:
 	_stamp_strong_door()
 	_shift_armchair()
+	_build_fire_basket()
+
+
+func _dress() -> void:
+	_dress_first()
 	_build_butt()
 	_build_courtyard_well()
 	_build_tobble_thatch()
@@ -673,6 +706,45 @@ func _stamp_strong_door() -> void:
 				hi = hi.max(p)
 	strong_door.cells_lo = lo
 	strong_door.cells_hi = hi
+
+
+## An iron fire basket in the mouth of the hearth, with burning logs: the great fire lies a full jamb's depth back, and low, so
+## from the door one saw its glow on the stones and no flame: the jamb and the settles hid it. The basket stands knee high. The flame is lit in `_light_the_way_in`.
+const FIRE_BASKET_V := Vector3(DungeonInn.LO.x + 5.0, DungeonBuilder.FY + 10.0, DungeonInn.HEARTH_Z + 0.5)
+
+func _build_fire_basket() -> void:
+	var vol := builder.volume
+	var iron: Array = builder.pal.groups[&"iron"]
+	var log_v: Array = builder.pal.groups[&"dtimber"]
+	var ember: Array = builder.pal.groups[&"ember"]
+	var x0 := DungeonInn.LO.x + 1
+	var x1 := DungeonInn.LO.x + 9
+	var z0 := DungeonInn.HEARTH_Z - 7
+	var z1 := DungeonInn.HEARTH_Z + 7
+	var fy := DungeonBuilder.FY
+	for x in range(x0, x1 + 1):
+		for z in range(z0, z1 + 1):
+			var corner := (x == x0 or x == x1) and (z == z0 or z == z1)
+			var rim := x == x0 or x == x1 or z == z0 or z == z1
+			if corner:
+				for y in range(fy, fy + 11):                # four feet, standing a little above the bars
+					vol.set_voxel(x, y, z, iron[0])
+			elif rim:
+				if (x + z) % 2 == 0:
+					vol.set_voxel(x, fy + 7, z, iron[0])   # upright bars
+					vol.set_voxel(x, fy + 8, z, iron[0])
+				vol.set_voxel(x, fy + 6, z, iron[0])
+				vol.set_voxel(x, fy + 9, z, iron[0])
+			else:
+				vol.set_voxel(x, fy + 6, z, iron[0])       # the grate, knee high
+				vol.set_voxel(x, fy + 7, z, ember[(x * 3 + z) % ember.size()])
+	for i in 3:                                          # three logs across the coals
+		var zl := z0 + 2 + i * 4
+		for x in range(x0 + 1, x1):
+			for dz in 2:
+				vol.set_voxel(x, fy + 8, zl + dz, log_v[(x + i) % log_v.size()])
+				if i == 1:
+					vol.set_voxel(x, fy + 9, zl + dz, log_v[(x + 1) % log_v.size()])
 
 
 ## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
@@ -1426,17 +1498,29 @@ func has_floor(pos: Vector3) -> bool:
 
 ## The innkeeper is a living RigActor now (Marta); the trader, prisoner and goblin priest stay as they were.
 func _build_trader() -> void:
+	_build_trader_only()
+	_build_prisoner()
+	_build_priest()
+
+
+func _build_trader_only() -> void:
 	var t := TraderBuilder.new(builder.pal)
 	t.build()
 	var tp := t.parts()
 	tp.cues = [[&"trader_hum", 12.0, 26.0]]
 	_place_npc(tp, builder.anchors.trader)
+
+
+func _build_prisoner() -> void:
 	var pr := PrisonerBuilder.new(builder.pal)
 	pr.build()
 	var pp := pr.parts()
 	pp.voice = &"prisoner_mutter"
 	pp.cues = [[&"bars_rattle", 18.0, 40.0], [&"cough", 12.0, 30.0]]
 	_place_npc(pp, builder.anchors.prisoner)
+
+
+func _build_priest() -> void:
 	var gp := GoblinPriestBuilder.new(builder.pal)
 	gp.build()
 	var gpp := gp.parts()
@@ -1602,6 +1686,11 @@ var _blp_p := {}
 
 
 func _blp_join() -> void:
+	_blp_join_body()
+	_blp_join_session()
+
+
+func _blp_join_body() -> void:
 	prefs = PrefsT.load_prefs(local_slot)
 	input_binder = InputBinder.new(true)
 	input_binder.load_slot(local_slot)
@@ -1625,7 +1714,11 @@ func _blp_join() -> void:
 		ArrivalViewT.start(pc, self)
 	a.hit_taken.connect(func(info: Dictionary) -> void: _gore(a, info))
 	a.noise.connect(func(kind: StringName, at: Vector3) -> void: _actor_noise(kind, at))
+	_blp_p = p
 
+
+func _blp_join_session() -> void:
+	var p: Dictionary = _blp_p
 	# Unified GameSession + AutosaveManager + shared per-slot NoticeFeed (zero singletons)
 	var safe_wid := AutosaveManager.sanitize_world_id(world_id)
 	world_id = safe_wid if safe_wid != "" else "sunken_flagon_inn"
@@ -1908,10 +2001,15 @@ func _mwh_node() -> void:
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
 	world_hud.manage_mouse_mode = not headless_mode()
+	world_hud.staged_build = staged_build
 	add_child(world_hud)
 
 
 func _mwh_bind(p: Dictionary) -> void:
+	# One score: the world HUD's music director plays the tavern's (inn_theme) and the skald's moods; the area beds
+	# played it a second time beside it, out of step (first-look, round seven).
+	if _audio != null and is_instance_valid(_audio):
+		_audio.music_on = false
 	var setl_id := int(bubble.store.settlement_id)
 	var cur_tick := int(bubble.store.tick)
 	var hook_txt := String(p.opening.get("hook", ""))
@@ -2028,13 +2126,14 @@ func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
 		_help_before_world_modal = false
 
 
-func _build_hearth_activities() -> void:
+## `visuals` false (a staged build): the stations without their visuals; the step after adds those one a frame.
+func _build_hearth_activities(visuals := true) -> void:
 	if hearth_activities != null and is_instance_valid(hearth_activities):
 		return
 	hearth_activities = HearthActivitiesT.new(0x5EED)
 	hearth_activities.name = "InnHearthActivities"
 	add_child(hearth_activities)
-	hearth_activities.build_stations(self, true)
+	hearth_activities.build_stations(self, visuals)
 
 
 func _bind_hearth_activities(p: Dictionary) -> void:
@@ -3009,12 +3108,25 @@ func _light_the_way_in() -> void:
 		var at := vpos(p)
 		var off := way - at
 		if absf(off.x) < 2.5 and off.z > 0.5 and off.z < 5.0:
-			lights.add(LightPool.Kind.TORCH, at + Vector3(signf(off.x) * 1.0, 0.5, 0.4), 0.55)
+			# Its own small light, without shadows: as a pooled torch it stood nearest the eye, took the shadow slot and
+			# threw the taproom's bodies into its cube (shadow draws 34 -> 144, ws9 census inn 176 of 170).
+			var look: Dictionary = LightPool.LOOK[LightPool.Kind.TORCH]
+			var fill := OmniLight3D.new()
+			fill.name = "DoorFill"
+			fill.light_color = look.color
+			fill.light_energy = float(look.energy) * 0.55
+			fill.omni_range = 5.0
+			fill.omni_attenuation = float(look.atten)
+			fill.light_specular = 0.2
+			fill.shadow_enabled = false
+			add_child(fill)
+			fill.global_position = at + Vector3(signf(off.x) * 1.0, 0.5, 0.4)
 	# The fire at the end of the room is what one comes in for: it lights the boards before it, and is seen from the door.
 	for h: Vector3 in builder.anchors.get("hearth", []):
 		var fire := vpos(h)
 		if fire.distance_to(way) < 9.0:
 			lights.add(LightPool.Kind.FIRE, fire + Vector3(signf(way.x - fire.x) * 2.2, 1.1, 0.0), 1.1)
+			_flame(FIRE_BASKET_V, 2.2, 48)               # live fire in the basket, forward of the jambs and over the settles
 
 
 ## Between the threshold and the doorway the player arrived in, turned toward the way out.

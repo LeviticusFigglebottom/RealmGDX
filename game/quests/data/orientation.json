@@ -349,7 +349,7 @@
         "staff": "Ser Aldric of Belorgard eyes your staff the way a farmer eyes a sky. \"A hedge-witch. Then learn to keep a blade off you long enough to be useful.\" Spar with him ({interact}), then the straw men.",
         "hybrid": "Ser Aldric of Belorgard looks from your sword to your staff and back. \"Both hands full. Then you had better be twice as quick.\" He takes up a waster. Spar with him ({interact}), then the straw men."
       },
-      "hint": "Spar with Ser Aldric ({interact}) and work the straw men.",
+      "hint": "Spar with Ser Aldric ({interact}) and work the straw men. He keeps his yard for the recruits {hours:ser_aldric:drilling_recruits}.",
       "lessons": true,
       "requires": {
         "default": {

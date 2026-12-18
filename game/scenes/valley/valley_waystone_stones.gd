@@ -183,3 +183,8 @@ func _fit(spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) 
 ## No caravans here (the base class parks raided carts and flies the escort pennant; the props lane's node does that).
 func _process(_dt: float) -> void:
 	pass
+
+
+## P1 perf (round six): and no per-frame call for the empty _process above.
+func _ready() -> void:
+	set_process(false)

@@ -1,5 +1,5 @@
 {
-  "doc": "Where a New Journey may begin (game/scenes/menu/journey_places.gd). `places` are the starts the game always has. `country` opens the region plan's other hamlets, by themselves, once the rule that names the start (JourneyPlaces.KNOB) exists in the schema and the region is on. Every line must be true of what the player sees on arriving.",
+  "doc": "Where a New Journey may begin (game/scenes/menu/journey_places.gd). `places` are the starts the game always has. `country` opens the region plan's other hamlets, by themselves, only when `open` is true (set it when the game really puts the player in the place chosen), the rule that names the start (JourneyPlaces.KNOB) exists in the schema, and the region is on. Every line must be true of what the player sees on arriving.",
   "places": [
     {
       "place": "hub",
@@ -15,6 +15,7 @@
     }
   ],
   "country": {
+    "open": false,
     "kind": "Village",
     "line": "A village in the %s.",
     "arrive": "You come in by its road at dusk."
