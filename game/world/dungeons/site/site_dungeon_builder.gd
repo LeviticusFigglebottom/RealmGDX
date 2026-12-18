@@ -963,6 +963,12 @@ class _B extends RefCounted:
 					1: r = Rect2i(lo.x - 1 - depth, c.y - along / 2 + shift, depth, along)
 					2: r = Rect2i(c.x - along / 2 + shift, hi.z + 1, along, depth)
 					_: r = Rect2i(c.x - along / 2 + shift, lo.z - 1 - depth, along, depth)
+				# the throat (20 wide on the annex's centre line) must stay inside the room's own span
+				var mc := r.get_center()
+				if side < 2 and (mc.y - 12 < lo.z + 2 or mc.y + 12 > hi.z - 2):
+					continue
+				if side >= 2 and (mc.x - 12 < lo.x + 2 or mc.x + 12 > hi.x - 2):
+					continue
 				var g := r.grow(5)
 				if not all_rock(Vector3i(g.position.x, fy - 16, g.position.y), Vector3i(g.end.x, fy + HEAD + 14, g.end.y)):
 					continue
@@ -1061,21 +1067,37 @@ class _B extends RefCounted:
 			_lane_to_centre(rm, access, 14)
 		return pt
 
-	## Records a lane from p to the centre and carves its air (a prop-free, rock-free way at floor height).
+	## Records a lane from p to the centre and carves its air (a prop-free, rock-free way at floor height), never
+	## through a structure already standing (link wells, stairs, shafts are props).
 	func _lane_to_centre(rm: Dictionary, p: Vector3i, w: int) -> void:
 		var c: Vector2i = rm.c
 		var lanes: Array = rm.lanes
 		lanes.append(Rect2i(mini(p.x, c.x) - w / 2, p.z - w / 2, absi(p.x - c.x) + w, w))
 		lanes.append(Rect2i(c.x - w / 2, mini(p.z, c.y) - w / 2, w, absi(p.z - c.y) + w))
 		var fy := int(rm.fy)
-		var a := Vector3i(mini(p.x, c.x) - 6, fy, p.z - 6)
-		var b := Vector3i(maxi(p.x, c.x) + 7, fy + HEAD + 4, p.z + 7)
-		var a2 := Vector3i(c.x - 6, fy, mini(p.z, c.y) - 6)
-		var b2 := Vector3i(c.x + 7, fy + HEAD + 4, maxi(p.z, c.y) + 7)
-		carve(a, b)
-		carve(a2, b2)
-		_causeway(a, b)
-		_causeway(a2, b2)
+		var hh := HEAD + 4
+		var keep: Array = []
+		for pr: Rect2i in rm.props:
+			keep.append(pr.grow(1))
+		_lane_strip(Rect2i(mini(p.x, c.x) - 6, p.z - 6, absi(p.x - c.x) + 13, 13), fy, hh, keep)
+		_lane_strip(Rect2i(c.x - 6, mini(p.z, c.y) - 6, 13, absi(p.z - c.y) + 13), fy, hh, keep)
+
+	func _lane_strip(r: Rect2i, fy: int, hh: int, keep: Array) -> void:
+		for z in range(maxi(r.position.y, 2), mini(r.end.y, size.z - 2)):
+			for x in range(maxi(r.position.x, 2), mini(r.end.x, size.x - 2)):
+				var skip := false
+				for k: Rect2i in keep:
+					if k.has_point(Vector2i(x, z)):
+						skip = true
+						break
+				if skip:
+					continue
+				vol.fill_column(x, z, fy, mini(size.y - 2, fy + hh - 1), 0)
+				if air(x, fy - 1, z):
+					vol.fill_column(x, z, maxi(1, fy - 14), fy - 1, rock_id)
+					put_id(x, fy - 1, z, trim_g_id(x, z))
+				elif vol.get_voxel(x, fy - 1, z) == rock_id:
+					put_id(x, fy - 1, z, floor_id(x, z, fy))
 
 	## Makes a floor at lo.y across a strip again: fills any pit, basin or chasm under it (a causeway) and re-floors
 	## bare rock.
@@ -1454,6 +1476,14 @@ class _B extends RefCounted:
 				a += pitch
 
 	func _niche_cut(along_x: bool, a: int, wpos: int, outd: int, y0: int, nw: int, nh: int, depth: int, bodies: bool, salt: int) -> void:
+		# only into solid rock: never into a doorway, a corridor or another space behind the wall
+		for d in range(0, depth + 2):
+			for u in range(-1, nw + 1, 2):
+				for y: int in [y0 - 1, y0 + nh / 2, y0 + nh]:
+					var x0 := (a + u) if along_x else (wpos + outd * d)
+					var z0 := (wpos + outd * d) if along_x else (a + u)
+					if not solid(x0, y, z0):
+						return
 		for d in depth:
 			for u in nw:
 				var x := (a + u) if along_x else (wpos + outd * d)
@@ -1841,6 +1871,8 @@ class _B extends RefCounted:
 		var lanes: Array = []
 		for ln: Rect2i in rm.lanes:
 			lanes.append(ln.grow(2))
+		for pr: Rect2i in rm.props:
+			lanes.append(pr.grow(3))
 		for z in range(lo.z + m, hi.z - m):
 			for x in range(lo.x + m, hi.x - m):
 				if not inside(rm, x, z) or not air(x, fy, z):
@@ -1909,6 +1941,13 @@ class _B extends RefCounted:
 					if ln.has_point(Vector2i(x, z)):
 						on_lane = true
 						break
+				var on_prop := false
+				for pr: Rect2i in rm.props:
+					if pr.grow(3).has_point(Vector2i(x, z)):
+						on_prop = true
+						break
+				if on_prop:
+					continue
 				if on_lane:
 					vol.fill_column(x, z, 3, fy - 4, 0)
 					put(x, fy - 1, z, &"dplank")
