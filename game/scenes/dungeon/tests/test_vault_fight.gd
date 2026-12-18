@@ -50,7 +50,16 @@ func _run() -> void:
 	await _frames(3)
 	var d_res := launcher.start_world_from_config({"mode": "new_game", "scene": RealmLauncher.SCENE_DUNGEON,
 		"theme_id": "fantasy", "slot": 0, "use_disk_cache": false})
-	await _seconds(2.0)
+	# The vault generates and meshes before its hero stands in it (6-10 s without the disk cache on a loaded PC):
+	# wait on that, not on a clock, up to a generous cap.
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 90000:
+		var w0: Node = launcher.active_world
+		if w0 != null and is_instance_valid(w0) and w0.get("vault_hero") != null:
+			break
+		await process_frame
+	await _frames(5)
+	print("vault ready after %d ms" % (Time.get_ticks_msec() - t_wait))
 	var dung: Node3D = launcher.active_world as Node3D
 	_ok(bool(d_res.get("ok", false)) and dung != null and dung.get("vault_hero") != null, "the vault opens with its hero (player session)")
 	if dung == null or dung.get("vault_hero") == null:
