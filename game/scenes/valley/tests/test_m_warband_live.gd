@@ -143,6 +143,7 @@ func _run() -> void:
 	_gate_rout(sc, wb, slot)
 	_gate_slots(sc, wb, slot)
 	_gate_hud(sc, wb, slot)
+	_gate_twenty(sc, wb, slot)
 
 	sc.prepare_for_teardown()
 	sc.queue_free()
@@ -519,3 +520,27 @@ func _gate_hud(sc: LivingValley, wb: ValleyWarBand, slot: int) -> void:
 		and t.split("\n").size() == n + 1, t.replace("\n", " | "))
 	_ok("HUD", "determinism: names and acks are counter draws (same seed, same words)",
 		WarBandData.retainer_name(42, 0, 3) == WarBandData.retainer_name(42, 0, 3) and WarBandData.retainer_name(42, 0, 3) != "")
+
+
+# ------------------------------------------------------------------ TWENTY
+
+func _gate_twenty(sc: LivingValley, wb: ValleyWarBand, slot: int) -> void:
+	var b := wb.band()
+	_set_purse(sc, slot, 5000)
+	var tries := 0
+	while b.living(slot).size() < 20 and tries < 30:
+		wb.hire(slot, "yard_sword")
+		tries += 1
+	var over := wb.hire(slot, "yard_sword")
+	_ok("TWENTY", "a band of 20 (the cap); the 21st is refused", b.living(slot).size() == 20 and String(over.get("error", "")) == "full",
+		"%d members" % b.living(slot).size())
+	_stand(sc, sc.player_actor.global_position + Vector3(0.0, 0.0, 3.0), 0.0)
+	wb.shout(slot, "follow")
+	for _i in 20:
+		_step(sc, wb)
+	var t0 := Time.get_ticks_usec()
+	for _i in 60:
+		wb.tick(DT)
+	var per := float(Time.get_ticks_usec() - t0) / 60.0 / 1000.0
+	print("    20 members: %.2f ms per band tick (headless, shared machine)" % per)
+	_ok("TWENTY", "all 20 stand in the field and the band's tick stays within a frame's share (< 8 ms headless)", wb.bodies.size() >= 20 and per < 8.0, "%.2f ms" % per)

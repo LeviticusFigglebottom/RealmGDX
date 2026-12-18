@@ -27,6 +27,7 @@ const HOSTILE_KINDS := ["bandit", "wolf"]
 const LOD_M := 55.0
 const LOD_STEP_S := 0.1
 const CORPSE_S := 25.0
+const CALM_POSE_S := 0.05
 const YARD_FALLBACK := Vector3(34.0, 2.64, 16.0)
 ## The muster: behind the recruits' drill line, clear of Ser Aldric's spot and the rack (their interact comes first).
 const MUSTER_OFFSET := Vector3(7.0, 0.0, 0.4)
@@ -59,6 +60,7 @@ var _hud_acc := 0.0
 var _card: InteractionCardPresenter = null
 var _card_slot := 0
 var _prompt_owned := false
+var _frame := 0
 var _person_of_actor: Dictionary = {}  # RigActor.actor_id -> Person id in the valley's store
 
 
@@ -306,6 +308,7 @@ func tick(dt: float) -> void:
 	_bind_encounters()
 	var step := clampf(dt, 0.0, 0.1)
 	sim_time += step
+	_frame += 1
 	var in_dungeon := bool(host.get(&"_in_dungeon")) if host != null else false
 	var keep: Dictionary = {}
 	for slot: int in b.slots():
@@ -574,7 +577,15 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	actor.overlay = _overlay(state)
 	var shielded := String(m["shield"]) != "" and state != "rout" and not actor.fsm.is_attack()
 	actor.anim.shield_raised = shielded and (order == "hold" or state == "engage")
-	var step := actor.encounter_tick(dt)
+	# P1 perf: a member walking in formation (no swing, no stagger) is posed every other frame, alternating across the
+	# band; one fighting, struck or swinging is posed every frame.
+	var pose_dt := float(bd.get("pose_acc", 0.0)) + dt
+	var calm := state == "form" and not actor.fsm.is_attack() and actor.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]
+	if calm and pose_dt < CALM_POSE_S and (int(bd["row_slot"]) + _frame) % 2 == 1:
+		bd["pose_acc"] = pose_dt
+		return
+	bd["pose_acc"] = 0.0
+	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
 		bd["pos"] = actor.global_position
 	# The blow lands on the first ACTIVE frame of the swing.
