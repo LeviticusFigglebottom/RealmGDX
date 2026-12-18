@@ -398,7 +398,7 @@ const ATTACKS := {
 		# the left of the chest from its place by the hip): the free hand waits further out to the side.
 		# (Forward of the hip, as the spear's, its way off the haft at port arms passed before the face: windup face.)
 		# Was wrist (9.4, 0.6, 2.8).
-		l = {wrist = Vector3(10.2, 0.6, 3.0), out = Vector3(1.0, 0.0, 0.3), pole = Vector3(1.0, -0.4, 0.2)}},
+		l = {wrist = Vector3(10.4, 0.8, 3.3), out = Vector3(1.0, 0.0, 0.3), pole = Vector3(1.0, -0.4, 0.2)}},
 	&"heavy_overhead_mid": {hips = Vector3(0, -6, 0), torso = Vector3(4, -32, 0), head = Vector3(-2, 32, 0),
 		r = {fist = Vector3(-2.0, 4.6, 6.2), fwd = Vector3(0.72, 0.62, 0.30), up = Vector3(-0.5, 0.0, -0.87)}},
 	&"heavy_overhead_end": {hips_offset = Vector3(0, -1.0, 0.5), hips = Vector3(0, -6, 0), torso = Vector3(12, -34, 0), head = Vector3(-8, 34, 0),
