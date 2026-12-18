@@ -2021,7 +2021,7 @@ func current_journey_creator() -> Dictionary:
 	if journey_creator.get("appearance") is Dictionary:
 		return CreatorRules.finalize(journey_creator)
 	var c := CreatorRules.default_creator()
-	c.appearance = HeroLook.random_appearance(int(schema_config.active_seed) * 977 + 5)
+	c.appearance = CharacterCreator.young_adult(HeroLook.random_appearance(int(schema_config.active_seed) * 977 + 5), int(schema_config.active_seed) * 977 + 5)
 	var bg := spawn_picker.get_selected_background(player_slot)
 	var nm := String(bg.get("character_name", "")).strip_edges()
 	if nm != "":
