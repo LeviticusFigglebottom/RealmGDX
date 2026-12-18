@@ -395,3 +395,11 @@ numbers its branches may lack (Linux, Godot 4.8-beta5, fresh toolchain built at 
   pairwise or in sequence; data_tools 55/55 on all nine merged. Overlaps worth a look: `voxel_rig.gd` (people, weapons), `voxel_craft.gd`
   (creatures, worldgen: run shipped_cache_check after each), `inn_evening.gd` and `launcher.gd` (first-look, perf). No Godot suite ran.
 INBOX_C read to the 10:30 ET entry (integration `6453f306`).
+
+### 2026-12-18 14:58 UTC
+INBOX_C "~10:30 ET" read (integration `6453f306`; the PC lead role passes to a new session). Trial merges of the READY tips onto
+`6453f306`: determinism clean; integ-fix has already merged `6453f306` (42091d2e, gates rerunning); **config** conflicts in
+`data/config/schema.json` and `test_m6_integrated.gd`; **theme** in `docs/FORK_DRIFT.md` and `settlement_planner.gd` (the new
+worldgen bridge); **packs** in `docs/FORK_DRIFT.md` only. Those three lanes are merging `6453f306` and rerunning their gates now;
+their READY entries above stand for the heads named in them until each posts a new commit here. Merge note: integ-fix and config
+both edit `schema.json` and `test_m6_integrated.gd`; config will trial-merge integ-fix on top and report.
