@@ -112,6 +112,7 @@ func band() -> WarBand:
 	if b != null and not b.max_size_fn.is_valid():
 		b.world_seed = int(s.get(&"world_seed")) if s.get(&"world_seed") != null else b.world_seed
 		b.max_size_fn = _knob_max_size
+		b.slot_cap_fn = _rank_cap
 		b.purse_coin_fn = _purse_coin
 		b.purse_debit_fn = _purse_debit
 		b.companions_fn = _companions
@@ -155,6 +156,14 @@ func leader(slot: int) -> RigActor:
 
 func bind_leader(slot: int, actor: RigActor) -> void:
 	leaders[slot] = actor
+
+
+## Lane M: the slot's rank limit (ValleyRankVerbs.max_band_size: 0/2/4/8/12/20 by FactionLedger rank), or -1 when
+## the session has no rank verbs (tools, old sessions) so only the live cap applies.
+func _rank_cap(slot: int) -> int:
+	var s := _session()
+	var rv: Variant = ValleyRankVerbs.of(s) if s != null else null
+	return int(rv.call(&"max_band_size", slot)) if rv != null else 1 << 20
 
 
 ## The live cap: the host's `player.warband_cap` config override when it has one, else data/combat/warband.json
@@ -1099,14 +1108,14 @@ func muster_choices(slot: int) -> Array:
 		return out
 	var mu := WarBandData.muster()
 	var coin := _purse_coin(slot)
-	var full := b.living(slot).size() >= b.max_size()
+	var full := b.living(slot).size() >= b.cap_for(slot)
 	var num := int(b.ensure_slot(slot)["next_num"])
 	for k_v: Variant in WarBandData.retainer_kinds():
 		var k: Dictionary = k_v
 		var cost := int(k.get("cost_cp", 40))
 		out.append({"id": "hire:" + String(k["id"]), "text": String(mu.get("hire_text", "Hire %s, %s (%d copper)")) % [
 			WarBandData.retainer_name(b.world_seed, slot, num), String(k.get("title", "")), cost],
-			"hint": (WarBandData.caption("full") % b.max_size()) if full else ("Your purse holds %d copper." % coin),
+			"hint": (WarBandData.caption("full") % b.cap_for(slot)) if full else ("Your purse holds %d copper." % coin),
 			"enabled": not full and coin >= cost})
 	var waiting := 0
 	for c: Dictionary in _companions(slot):
@@ -1134,7 +1143,7 @@ func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
 	var b := band()
 	var mu := WarBandData.muster()
 	_card.present({"title": String(mu.get("title", "Muster")), "subtitle": String(mu.get("subtitle", "")), "body": String(mu.get("body", "")),
-		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.max_size()]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)}],
+		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)}],
 		"notice": notice, "choices": muster_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)

@@ -32,6 +32,9 @@ const OPS := [&"warband_order", &"warband_hire", &"warband_muster", &"warband_di
 var world_seed := 1
 ## () -> int: the live cap (the valley: a host override, else the data). Defaults to the data.
 var max_size_fn: Callable = Callable()
+## Lane M (rank verbs): slot -> how many the slot's faction rank lets it lead (ValleyRankVerbs.max_band_size), or
+## invalid for no rank limit. The slot's cap is min(max_size(), max(rank_floor, that)); see cap_for().
+var slot_cap_fn: Callable = Callable()
 ## (slot) -> int coin in the slot's one purse, -1 when it has none.
 var purse_coin_fn: Callable = Callable()
 ## (slot, cp) -> bool: debits the slot's one purse (ValleySurfaces then every mirror).
@@ -64,6 +67,21 @@ static func data_max_size() -> int:
 	if raw is Dictionary and ((raw as Dictionary).get("max_size") is int or (raw as Dictionary).get("max_size") is float):
 		return clampi(int((raw as Dictionary)["max_size"]), 0, HARD_CAP)
 	return HARD_CAP
+
+
+## The band size this slot may lead now: the live cap, lowered by the slot's rank but never below the data's
+## `rank_floor` (anyone may hire a few swords; data/progression/rank_privileges.json lifts it from Warden up).
+func cap_for(slot: int) -> int:
+	var cap := max_size()
+	if slot_cap_fn.is_valid():
+		var v: Variant = slot_cap_fn.call(slot)
+		if (v is int or v is float) and not (v is bool):
+			cap = mini(cap, maxi(rank_floor(), int(v)))
+	return cap
+
+
+static func rank_floor() -> int:
+	return clampi(int(WarBandData.doc().get("rank_floor", HARD_CAP)), 0, HARD_CAP)
 
 
 func max_size() -> int:
@@ -284,7 +302,7 @@ func _hire(slot: int, kind: String) -> Dictionary:
 	if kd.is_empty():
 		return {"ok": false, "error": "unknown retainer kind %s" % kind}
 	var st := ensure_slot(slot)
-	var cap := max_size()
+	var cap := cap_for(slot)
 	if living(slot).size() >= cap:
 		return {"ok": false, "error": "full", "cap": cap, "line": WarBandData.caption("full") % cap}
 	var cost := int(kd.get("cost_cp", 40))
@@ -308,7 +326,7 @@ func _muster(slot: int) -> Dictionary:
 	ensure_slot(slot)
 	var party: Array = companions_fn.call(slot) if companions_fn.is_valid() else []
 	var added: Array = []
-	var cap := max_size()
+	var cap := cap_for(slot)
 	for c_v: Variant in party:
 		if not (c_v is Dictionary):
 			continue
@@ -379,7 +397,7 @@ func summary(slot: int) -> Dictionary:
 	for m: Dictionary in live:
 		list.append({"name": String(m["name"]), "hp": float(m["hp"]), "max_hp": float(m["max_hp"]), "down": bool(m["down"]),
 			"source": String(m["source"]), "kills": int(m["kills"])})
-	return {"members": live.size(), "cap": max_size(), "order": order_of(slot),
+	return {"members": live.size(), "cap": cap_for(slot), "order": order_of(slot),
 		"hud_order": String(WarBandData.order(order_of(slot)).get("hud", order_of(slot).to_upper())),
 		"morale_state": morale_state(slot), "morale": morale_milli(slot) / 1000, "routed": is_routed(slot), "list": list,
 		"kills": int(state(slot).get("kills", 0)), "losses": int(state(slot).get("losses", 0))}

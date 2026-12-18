@@ -2,8 +2,9 @@
   "schema": "realm-combat/1",
   "id": "warband",
   "version": 1,
-  "doc": "P5 war band (GAME_PLAN 1 pillar P5: lead a band of up to about 20 with orders you could shout). Read by game/combat/warband/war_band_data.gd. Every word the band says is here (P6: theme is data); the numbers that make a member fight are here (P3). max_size is the band's cap (read live on every hire; at most 20); a host may override it with player.warband_cap in its config overrides.",
+  "doc": "P5 war band (GAME_PLAN 1 pillar P5: lead a band of up to about 20 with orders you could shout). Read by game/combat/warband/war_band_data.gd. Every word the band says is here (P6: theme is data); the numbers that make a member fight are here (P3). max_size is the band's cap (read live on every hire; at most 20); a host may override it with player.warband_cap in its config overrides. rank_floor: how many anyone may lead whatever their rank; above it the slot's faction rank sets the size (data/progression/rank_privileges.json war_band.by_rank, Warden 8, then 12 and 20).",
   "max_size": 20,
+  "rank_floor": 6,
   "order_ids": ["follow", "hold", "charge", "fall_back"],
   "orders": {
     "follow": {
