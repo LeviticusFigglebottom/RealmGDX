@@ -63,6 +63,8 @@
     "tiny_cluster_max_voxels": 4,
     "max_tiny_clusters_per_100m2": 1.0,
     "max_terrain_bumps": 0,
+    "report_only_targets": ["region"],
+    "report_only_doc": "region: RegionBuilder is a read-only reference world that no player visits; its numbers are reported, not gated (Lead ruling 2026-12-17).",
     "report_fine_step_share": true,
     "macro_step_vox": 4
   },

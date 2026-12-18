@@ -426,6 +426,7 @@ folders) to a chunk.
 | `game/tools/visual_audit/prod_ui_journey.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/route_perf.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/scene_census.gd` | `none:tooling` | - | |
+| `game/tools/visual_audit/physics_probe.gd` | `none:tooling` | - | scenes lane: physics_probe.json under its out= folder |
 | `game/tools/visual_audit/scenes_lane_frames.gd` | `none:tooling` | - | scenes lane: frames and scenes_perf.json under its out= folder |
 | `game/tools/visual_audit/ui_owed_shots.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/town_map_dump.gd` | `none:tooling` | - | |

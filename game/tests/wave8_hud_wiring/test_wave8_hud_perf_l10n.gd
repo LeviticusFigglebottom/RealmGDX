@@ -802,7 +802,7 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	# docs/slice/ws11-docs/README.md.)
 	var realm_tokens: Array[String] = [
 		"LIVING VALLEY", "Belorgard", "Ser Aldric", "smithy yard", "watchtower crag", "HOLLOWBONE BARROW",
-		"Belorgard Hamlet", "Sunken Flagon", "Sunken Vault", "Vault Warden", "F7",
+		"Halungard Hamlet", "Sunken Flagon", "Sunken Vault", "Vault Warden", "F7",
 	]
 	var missing_realm_tokens: Array[String] = []
 	for tok: String in realm_tokens:

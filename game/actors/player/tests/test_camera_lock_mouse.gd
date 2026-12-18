@@ -324,14 +324,16 @@ func _camera() -> void:
 	var ar := pc.aim_ray()
 	check((ar["forward"] as Vector3).is_equal_approx(-cam.global_basis.z) and (ar["origin"] as Vector3).is_equal_approx(cam.global_position), "aim_ray() is the lens through the screen centre")
 
-	# P3 round five: the interior view. The lens stands outside a wall that is only cut from sight: the lock must still
-	# take and hold a foe inside, and the lens come off the hero-foe line.
+	# P3 round six: the interior view. Behind the hero on a 3.3 m boom; a wall at his back pulls the lens in and it
+	# stays on his side of it, from where the lock still takes the foe; with room again it stands back behind him.
 	foe.alive = true
 	pc.cam_yaw = p.face_yaw + PI
 	foe.global_position = p.global_position + Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)) * 1.4
 	pc.enter_interior(InteriorView.new())
 	for i in 30:
 		pc.update_camera(1.0 / 60.0)
+	check(absf(pc.cam_hit_distance - 3.3) < 0.15 and cam.global_position.y - p.global_position.y < 3.0,
+		"interior: the lens stands %.2f m behind him, %.2f m up" % [pc.cam_hit_distance, cam.global_position.y - p.global_position.y])
 	var wall_in := StaticBody3D.new()
 	wall_in.collision_layer = 1
 	var cs_in := CollisionShape3D.new()
@@ -340,19 +342,31 @@ func _camera() -> void:
 	cs_in.shape = box_in
 	wall_in.add_child(cs_in)
 	arena.add_child(wall_in)
-	wall_in.global_position = p.global_position - Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)) * 1.5
+	wall_in.global_position = p.global_position - Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)) * 1.0
 	wall_in.look_at(wall_in.global_position + Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)), Vector3.UP)
 	await _frames(3)
+	for i in 120:
+		pc.update_camera(1.0 / 60.0)
+	var back_in := -Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw))
+	var behind_wall := func() -> float: return (cam.global_position - p.global_position).dot(back_in)
+	check(behind_wall.call() < 0.85, "interior: a wall 1 m at his back keeps the lens on his side of it (%.2f m back)" % behind_wall.call())
 	var q_in := PhysicsRayQueryParameters3D.create(cam.global_position, foe.lock_on_point(), 1, [p.get_rid()])
-	check(not p.get_world_3d().direct_space_state.intersect_ray(q_in).is_empty(), "interior: the cut wall stands between the lens and the foe")
+	check(p.get_world_3d().direct_space_state.intersect_ray(q_in).is_empty(), "interior: nothing stands between the lens and the foe")
 	pc.press_lock_on()
-	check(pc.is_locked(), "interior: the lock takes a foe inside though the lens is outside the wall")
+	check(pc.is_locked(), "interior: the lock takes the foe with the lens against the wall")
 	for i in 150:
 		pc.lock.update(1.0 / 60.0, self, p.global_position, pc._lock_eye(), p.get_world_3d().direct_space_state, [p.get_rid()])
 		pc.update_camera(1.0 / 60.0)
 	var to_foe := foe.global_position - p.global_position
 	var off_line := absf(rad_to_deg(angle_difference(pc.cam_yaw, atan2(-to_foe.x, -to_foe.z))))
-	check(pc.is_locked() and off_line > 30.0, "interior: 2.5 s on it still holds, and the lens stands %.0f degrees off their line" % off_line)
+	check(pc.is_locked() and behind_wall.call() < 0.85, "interior: 2.5 s on it still holds, the lens %.0f degrees off their line and still inside the wall" % off_line)
+	wall_in.global_position += Vector3(0.0, 60.0, 0.0)
+	await _frames(3)
+	for i in 120:
+		pc.lock.update(1.0 / 60.0, self, p.global_position, pc._lock_eye(), p.get_world_3d().direct_space_state, [p.get_rid()])
+		pc.update_camera(1.0 / 60.0)
+	check(pc.cam_hit_distance > 3.0 and cam.global_position.y - p.global_position.y < 3.0,
+		"interior: with room again it is behind him, %.2f m back and %.2f m up" % [pc.cam_hit_distance, cam.global_position.y - p.global_position.y])
 	pc.enter_interior(null)
 	wall_in.queue_free()
 	foe.queue_free()

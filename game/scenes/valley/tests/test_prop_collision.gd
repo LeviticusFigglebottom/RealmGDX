@@ -345,6 +345,7 @@ func _gate_reach(sc: LivingValley, gp: ValleyGroundedProps, st: ValleyWaystoneSt
 			clear = minf(clear, _flat_dist(stand, b[1], b[2]))
 		sc.world.teleport_player(sc.player_actor, stand)
 		sc.player_actor.global_position = stand
+		sc.player_actor.face_yaw = atan2(-out.x, -out.z)    # looking at it: the interact key uses what the player looks at (InteractPick)
 		await _frames(1)
 		sc.last_waystone_receipt.clear()
 		sc.action_context_interact()
