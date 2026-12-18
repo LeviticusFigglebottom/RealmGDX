@@ -403,7 +403,7 @@ class Lay extends RefCounted:
 			gap = absi(cb.x - ca.x) - ha.x - hb.x
 		else:
 			gap = absi(cb.y - ca.y) - ha.y - hb.y
-		return gap >= STAIR_RUN
+		return gap >= maxi(STAIR_RUN, absi(int(b.floor_y) - int(a.floor_y)) / 4 * 6 + 12)
 
 	func _fix_floors() -> void:
 		if entry == "" or not by_id.has(entry):
@@ -500,7 +500,7 @@ class Lay extends RefCounted:
 			if ya == yb:
 				pts = [_pt(ax, wa, p, ya), _pt(ax, wb, p, yb)]
 			else:
-				if gap < STAIR_RUN:
+				if gap < maxi(STAIR_RUN, absi(yb - ya) / 4 * 6 + 12):
 					return {}
 				var run := absi(yb - ya) / 4 * 6
 				var s0 := wa + dir * ((gap - run) / 2)
