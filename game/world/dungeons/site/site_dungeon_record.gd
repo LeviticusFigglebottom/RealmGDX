@@ -59,8 +59,8 @@ static func from_atlas_site(site: Dictionary, kingdom_culture := "", near_settle
 		biome = site.get("biome", ""), culture = kingdom_culture,
 	})
 	if not near_settlement.is_empty():
-		r.near = {settlement = String(near_settlement.get("id", "")), name = String(near_settlement.get("name", "")),
-			tier = String(near_settlement.get("tier", "")), reasons = []}
+		r.near = {settlement = str(near_settlement.get("id", "")), name = str(near_settlement.get("name", "")),
+			tier = str(near_settlement.get("tier", "")), reasons = []}
 	return r
 
 

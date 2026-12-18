@@ -1,0 +1,376 @@
+class_name SiteDungeonSave
+extends RefCounted
+## Every site dungeon's state in the save (docs/slice/site-dungeons/STORY.md "Saves", docs/SAVES.md `DUNG`): a
+## GameSession subsystem "site_dungeons", chunk `DUNG`, mixed scope, beside the Hollowbone Barrow's "barrow" adapter.
+##   shared section 255, keyed by site id: what changed in the place for everyone: locks opened, secret doors
+##     opened, the shortcut opened, traps sprung, reward rooms emptied, occupant packs slain, boss slain, cleared;
+##   per player slot, keyed by site id: what that player has: keys taken, secrets found, levels visited, rewards
+##     they took, packs they slew, and the stage of the dungeon's errand in their journal ("" | "open" | "done").
+## No player singletons (MULTIPLAYER_READY): every per-player answer takes a player_slot. Ids are the plan's own
+## (lock, secret and trap ids, room ids, `pack_key`), levels are ints; sets are stored as sorted Arrays so the same
+## state always writes the same bytes. Whole numbers and strings only (canonical JSON keeps them exact); no
+## var_to_bytes, no store_var.
+
+const SUB_NAME := "site_dungeons"
+const SCHEMA_VERSION := 1
+const SHARED_SETS := ["locks_opened", "secrets_opened", "traps_sprung", "rewards_looted", "packs_slain"]
+const SHARED_FLAGS := ["shortcut_opened", "boss_slain", "cleared"]
+const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain"]
+const SLOT_INT_SETS := ["levels_visited"]
+const STAGES := ["", "open", "done"]
+
+var shared: Dictionary = {}          # site_id -> {SHARED_SETS: Array[String], SHARED_FLAGS: int 0/1}
+var slots: Dictionary = {}           # player_slot (int) -> {site_id -> {SLOT_SETS, levels_visited: Array[int], stage}}
+
+
+## Registers the adapter on `session.game_session` (idempotent); null when the session has none.
+static func register(session: Object) -> SiteDungeonSave:
+	var gs: Object = session.get("game_session") if session != null else null
+	if gs == null or not gs.has_method(&"register_subsystem"):
+		return null
+	var cur: Object = gs.call(&"get_subsystem", SUB_NAME)
+	if cur is SiteDungeonSave:
+		return cur as SiteDungeonSave
+	var a := SiteDungeonSave.new()
+	gs.call(&"register_subsystem", SUB_NAME, a)
+	return a
+
+
+static func of(session: Object) -> SiteDungeonSave:
+	var gs: Object = session.get("game_session") if session != null else null
+	if gs == null or not gs.has_method(&"get_subsystem"):
+		return null
+	var cur: Object = gs.call(&"get_subsystem", SUB_NAME)
+	return cur as SiteDungeonSave if cur is SiteDungeonSave else register(session)
+
+
+## The key of an occupant pack line of a plan (`occupants.packs[]`): level, room and species.
+static func pack_key(pack: Dictionary) -> String:
+	return "%d/%s/%s" % [int(pack.get("level", 0)), String(pack.get("room", "")), String(pack.get("species", ""))]
+
+
+static func is_valid_slot(player_slot: int) -> bool:
+	return player_slot >= 0 and player_slot < 255
+
+
+# ------------------------------------------------------------------ state
+
+static func _blank_site() -> Dictionary:
+	var d := {}
+	for k: String in SHARED_SETS:
+		d[k] = []
+	for k: String in SHARED_FLAGS:
+		d[k] = 0
+	return d
+
+
+static func _blank_slot_site() -> Dictionary:
+	var d := {}
+	for k: String in SLOT_SETS:
+		d[k] = []
+	for k: String in SLOT_INT_SETS:
+		d[k] = []
+	d["stage"] = ""
+	return d
+
+
+func _site(site_id: String) -> Dictionary:
+	if not shared.has(site_id):
+		shared[site_id] = _blank_site()
+	return shared[site_id]
+
+
+func _slot_site(player_slot: int, site_id: String) -> Dictionary:
+	if not slots.has(player_slot):
+		slots[player_slot] = {}
+	var s: Dictionary = slots[player_slot]
+	if not s.has(site_id):
+		s[site_id] = _blank_slot_site()
+	return s[site_id]
+
+
+## Adds `v` to the sorted set `arr`; true when it was not there.
+static func _add(arr: Array, v: Variant) -> bool:
+	if arr.has(v):
+		return false
+	arr.append(v)
+	arr.sort()
+	return true
+
+
+## A copy of the shared state of a site (blank when nothing happened there).
+func site_state(site_id: String) -> Dictionary:
+	return (shared.get(site_id, _blank_site()) as Dictionary).duplicate(true)
+
+
+## A copy of `player_slot`'s state in a site (blank when the slot has not been there).
+func slot_state(player_slot: int, site_id: String) -> Dictionary:
+	return ((slots.get(player_slot, {}) as Dictionary).get(site_id, _blank_slot_site()) as Dictionary).duplicate(true)
+
+
+func site_ids() -> Array:
+	var ids := {}
+	for k: Variant in shared.keys():
+		ids[k] = true
+	for s: Variant in slots.values():
+		for k: Variant in (s as Dictionary).keys():
+			ids[k] = true
+	var out: Array = ids.keys()
+	out.sort()
+	return out
+
+
+# ------------------------------------------------------------------ what happens in a dungeon
+# Each returns {ok, first (bool: the first time), events: [String]}: the story events it completes (boss_slain,
+# cleared, looted, secret_found, level_reached), which the caller turns into SiteDungeonStory.hooks(plan) records.
+
+func _r(ok: bool, first: bool, events: Array = []) -> Dictionary:
+	return {"ok": ok, "first": first, "events": events}
+
+
+func take_key(player_slot: int, site_id: String, lock_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or lock_id == "":
+		return _r(false, false)
+	return _r(true, _add(_slot_site(player_slot, site_id).keys_taken, lock_id))
+
+
+func has_key(player_slot: int, site_id: String, lock_id: String) -> bool:
+	return (slot_state(player_slot, site_id).keys_taken as Array).has(lock_id)
+
+
+func open_lock(player_slot: int, site_id: String, lock_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or lock_id == "":
+		return _r(false, false)
+	return _r(true, _add(_site(site_id).locks_opened, lock_id))
+
+
+func is_lock_open(site_id: String, lock_id: String) -> bool:
+	return (site_state(site_id).locks_opened as Array).has(lock_id)
+
+
+## A secret found by `player_slot`: their discovery, and the door stands open for everyone.
+func find_secret(player_slot: int, site_id: String, secret_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or secret_id == "":
+		return _r(false, false)
+	var first := _add(_slot_site(player_slot, site_id).secrets_found, secret_id)
+	_add(_site(site_id).secrets_opened, secret_id)
+	return _r(true, first, ["secret_found"] if first else [])
+
+
+func open_shortcut(player_slot: int, site_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "":
+		return _r(false, false)
+	var st := _site(site_id)
+	var first := int(st.shortcut_opened) == 0
+	st.shortcut_opened = 1
+	return _r(true, first)
+
+
+func spring_trap(site_id: String, trap_id: String) -> Dictionary:
+	if site_id == "" or trap_id == "":
+		return _r(false, false)
+	return _r(true, _add(_site(site_id).traps_sprung, trap_id))
+
+
+## `player_slot` empties a reward room. Not `ok` when someone already did: the chest is empty for everyone.
+func loot_reward(player_slot: int, site_id: String, room_id: String, plan: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or room_id == "":
+		return _r(false, false)
+	if not _add(_site(site_id).rewards_looted, room_id):
+		return _r(false, false)
+	_add(_slot_site(player_slot, site_id).rewards_taken, room_id)
+	var ev: Array = ["looted"]
+	ev.append_array(_cleared_events(site_id, plan))
+	return _r(true, true, ev)
+
+
+## `player_slot` slays an occupant pack (`pack_key`). With the plan, a boss pack also marks the boss slain.
+func slay(player_slot: int, site_id: String, key: String, plan: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or key == "":
+		return _r(false, false)
+	var st := _site(site_id)
+	var first := _add(st.packs_slain, key)
+	_add(_slot_site(player_slot, site_id).packs_slain, key)
+	var ev: Array = []
+	if first and not plan.is_empty():
+		for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+			if pk is Dictionary and pack_key(pk) == key and String((pk as Dictionary).get("role", "")) == "boss" and int(st.boss_slain) == 0:
+				st.boss_slain = 1
+				ev.append("boss_slain")
+		ev.append_array(_cleared_events(site_id, plan))
+	return _r(true, first, ev)
+
+
+func visit_level(player_slot: int, site_id: String, level: int) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or level < 0:
+		return _r(false, false)
+	var first := _add(_slot_site(player_slot, site_id).levels_visited, level)
+	return _r(true, first, ["level_reached"] if first and level > 0 else [])
+
+
+## The errand's stage in `player_slot`'s journal: "" (not taken), "open", "done".
+func set_stage(player_slot: int, site_id: String, p_stage: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or not (p_stage in STAGES):
+		return _r(false, false)
+	var s := _slot_site(player_slot, site_id)
+	var first := String(s.stage) != p_stage
+	s.stage = p_stage
+	return _r(true, first)
+
+
+func stage(player_slot: int, site_id: String) -> String:
+	return String(slot_state(player_slot, site_id).stage)
+
+
+## Cleared = the boss is slain and every boss/guard/lair pack of the plan is slain (wanderers may roam on).
+func _cleared_events(site_id: String, plan: Dictionary) -> Array:
+	var st := _site(site_id)
+	if plan.is_empty() or int(st.cleared) != 0:
+		return []
+	var has_boss := false
+	for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if not (pk is Dictionary):
+			continue
+		var role := String((pk as Dictionary).get("role", ""))
+		has_boss = has_boss or role == "boss"
+		if role != "wander" and not (st.packs_slain as Array).has(pack_key(pk)):
+			return []
+	if has_boss and int(st.boss_slain) == 0:
+		return []
+	st.cleared = 1
+	return ["cleared"]
+
+
+# ------------------------------------------------------------------ GameSession subsystem protocol
+
+func save_chunk_tag() -> String:
+	return "DUNG"
+
+
+func save_chunk_scope() -> String:
+	return "mixed"
+
+
+func save_shared_dict() -> Dictionary:
+	var sites := {}
+	for id: Variant in _sorted(shared.keys()):
+		sites[String(id)] = _canon_site(shared[id], SHARED_SETS, [], SHARED_FLAGS)
+	return {"schema_version": SCHEMA_VERSION, "sites": sites}
+
+
+func load_shared_dict(d: Variant) -> Dictionary:
+	if not (d is Dictionary):
+		return {"ok": false, "error": "DUNG[255].site_dungeons is not a Dictionary"}
+	var dd: Dictionary = d
+	if dd.is_empty():
+		shared = {}
+		return {"ok": true, "error": ""}
+	var ver := int(dd.get("schema_version", 0))
+	if ver < 1 or ver > SCHEMA_VERSION:
+		return {"ok": false, "error": "DUNG[255].site_dungeons schema_version %s" % str(dd.get("schema_version", "?"))}
+	if not (dd.get("sites") is Dictionary):
+		return {"ok": false, "error": "DUNG[255].site_dungeons.sites is not a Dictionary"}
+	var out := {}
+	for id: Variant in (dd.sites as Dictionary).keys():
+		var row: Variant = dd.sites[id]
+		if not (row is Dictionary):
+			return {"ok": false, "error": "DUNG[255].site_dungeons.sites.%s is not a Dictionary" % String(id)}
+		out[String(id)] = _read_site(row, _blank_site(), SHARED_SETS, [], SHARED_FLAGS)
+	shared = out
+	return {"ok": true, "error": ""}
+
+
+func to_dict(player_slot: int) -> Dictionary:
+	var sites := {}
+	var mine: Dictionary = slots.get(player_slot, {})
+	for id: Variant in _sorted(mine.keys()):
+		var row := _canon_site(mine[id], SLOT_SETS, SLOT_INT_SETS, [])
+		row["stage"] = String((mine[id] as Dictionary).get("stage", ""))
+		sites[String(id)] = row
+	if sites.is_empty():
+		return {}
+	return {"schema_version": SCHEMA_VERSION, "sites": sites}
+
+
+func from_dict(player_slot: int, d: Variant) -> Dictionary:
+	if not (d is Dictionary):
+		return {"ok": false, "error": "DUNG[%d].site_dungeons is not a Dictionary" % player_slot}
+	var dd: Dictionary = d
+	if dd.is_empty():
+		slots.erase(player_slot)
+		return {"ok": true, "error": ""}
+	var ver := int(dd.get("schema_version", 0))
+	if ver < 1 or ver > SCHEMA_VERSION:
+		return {"ok": false, "error": "DUNG[%d].site_dungeons schema_version %s" % [player_slot, str(dd.get("schema_version", "?"))]}
+	if not (dd.get("sites") is Dictionary):
+		return {"ok": false, "error": "DUNG[%d].site_dungeons.sites is not a Dictionary" % player_slot}
+	var out := {}
+	for id: Variant in (dd.sites as Dictionary).keys():
+		var row: Variant = dd.sites[id]
+		if not (row is Dictionary):
+			return {"ok": false, "error": "DUNG[%d].site_dungeons.sites.%s is not a Dictionary" % [player_slot, String(id)]}
+		var r := _read_site(row, _blank_slot_site(), SLOT_SETS, SLOT_INT_SETS, [])
+		var stg := String((row as Dictionary).get("stage", ""))
+		r["stage"] = stg if stg in STAGES else ""
+		out[String(id)] = r
+	slots[player_slot] = out
+	return {"ok": true, "error": ""}
+
+
+## A canonical hash of the whole state (tests: equal state, equal hash).
+func state_hash() -> String:
+	var parts := {"shared": save_shared_dict()}
+	for s: Variant in _sorted(slots.keys()):
+		parts[str(s)] = to_dict(int(s))
+	return JSON.stringify(parts, "", true).sha256_text()
+
+
+static func _canon_site(src: Variant, sets: Array, int_sets: Array, flags: Array) -> Dictionary:
+	var row: Dictionary = src if src is Dictionary else {}
+	var o := {}
+	for k: String in sets:
+		var a: Array = []
+		for v: Variant in row.get(k, []):
+			a.append(String(v))
+		a.sort()
+		o[k] = a
+	for k: String in int_sets:
+		var a2: Array = []
+		for v: Variant in row.get(k, []):
+			a2.append(int(v))
+		a2.sort()
+		o[k] = a2
+	for k: String in flags:
+		o[k] = 1 if int(row.get(k, 0)) != 0 else 0
+	return o
+
+
+static func _read_site(row: Dictionary, blank: Dictionary, sets: Array, int_sets: Array, flags: Array) -> Dictionary:
+	var r := blank
+	for k: String in sets:
+		var a: Array = []
+		var src: Variant = row.get(k, [])
+		if src is Array:
+			for v: Variant in src:
+				if (v is String or v is StringName) and not a.has(String(v)):
+					a.append(String(v))
+		a.sort()
+		r[k] = a
+	for k: String in int_sets:
+		var a2: Array = []
+		var src2: Variant = row.get(k, [])
+		if src2 is Array:
+			for v: Variant in src2:
+				if (v is int or v is float) and not a2.has(int(v)):
+					a2.append(int(v))
+		a2.sort()
+		r[k] = a2
+	for k: String in flags:
+		r[k] = 1 if int(row.get(k, 0)) != 0 else 0
+	return r
+
+
+static func _sorted(keys: Array) -> Array:
+	var a := keys.duplicate()
+	a.sort()
+	return a
