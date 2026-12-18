@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 303 knobs: 29 basic, 249 advanced and 25 hidden (29 flagged *live*, changeable during play). By scope: 271 world, 22 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 303 knobs: 29 basic, 249 advanced and 25 hidden (29 flagged *live*, changeable during play). By scope: 264 world, 29 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -650,13 +650,13 @@ Progression, needs, companions, camera, crime.
 | `player.gather_yield` | float | 0.0..3.0 | `1.0` | advanced | player, chronicle.player | player.gather | Yield of mining, foraging, hunting and fishing (PLR_Gather). |
 | `player.farm_variance` | float | 0.0..2.0 | `1.0` | advanced | player, chronicle.player | player.farm | Spread of crop and livestock yields on the player's farm (PLR_Farm). |
 | `player.gamble_luck` | float | 0.0..2.0 | `1.0` | advanced | chronicle.player | player.gamble | House edge in dice and card games (PLR_Gamble; 1 = the owner's Greed sets the edge). |
-| `player.watch_shift_pay` | int | 0..500 | `18` | advanced | player | - | Copper the road watch pays a ranked member (Initiate and up) for one guard shift; doubled while the realm is at war (P5 rank verbs, data/progression/rank_privileges.json). *(live)* |
-| `player.requisition_days` | int | 1..60 | `7` | advanced | player | - | Days between two requisitions of gear from the realm's stores at the drill ring (Sworn rank verb). *(live)* |
-| `player.levy_days` | int | 1..60 | `7` | advanced | player | - | Days the realm's levy garrisons the player's estate when a Warden calls on it. *(live)* |
-| `player.war_band_scale` | float | 0.25..3.0 | `1.0` | advanced | player | - | Multiplier on the war band a rank may lead (max_band_size: 0/2/4/8/12/20 fighters from Outsider to Councillor). *(live)* |
-| `player.manor_raid_rate` | float | 0.0..4.0 | `1.0` | advanced | player | - | Multiplier on the daily raid risk of the player's estate (from hostile hosts near the town, its unrest and a siege). *(live)* |
-| `player.manor_produce_scale` | float | 0.0..3.0 | `1.0` | advanced | player | - | Multiplier on the produce the estate's tenants deliver each week (sold at the valley market's price). *(live)* |
-| `player.manor_war_tax` | int | 0..2000 | `150` | advanced | player | - | Basis points added to an estate's tax rate for each war its realm fights (when Chronicle does not expose the realm's own tax rate). *(live)* |
+| `player.watch_shift_pay` | int | 0..500 | `18` | advanced | player | - | Copper the road watch pays a ranked member (Initiate and up) for one guard shift; doubled while the realm is at war (P5 rank verbs, data/progression/rank_privileges.json). *(live)* *(scope: player)* |
+| `player.requisition_days` | int | 1..60 | `7` | advanced | player | - | Days between two requisitions of gear from the realm's stores at the drill ring (Sworn rank verb). *(live)* *(scope: player)* |
+| `player.levy_days` | int | 1..60 | `7` | advanced | player | - | Days the realm's levy garrisons the player's estate when a Warden calls on it. *(live)* *(scope: player)* |
+| `player.war_band_scale` | float | 0.25..3.0 | `1.0` | advanced | player | - | Multiplier on the war band a rank may lead (max_band_size: 0/2/4/8/12/20 fighters from Outsider to Councillor). *(live)* *(scope: player)* |
+| `player.manor_raid_rate` | float | 0.0..4.0 | `1.0` | advanced | player | - | Multiplier on the daily raid risk of the player's estate (from hostile hosts near the town, its unrest and a siege). *(live)* *(scope: player)* |
+| `player.manor_produce_scale` | float | 0.0..3.0 | `1.0` | advanced | player | - | Multiplier on the produce the estate's tenants deliver each week (sold at the valley market's price). *(live)* *(scope: player)* |
+| `player.manor_war_tax` | int | 0..2000 | `150` | advanced | player | - | Basis points added to an estate's tax rate for each war its realm fights (when Chronicle does not expose the realm's own tax rate). *(live)* *(scope: player)* |
 
 ### Travel (`travel`)
 
