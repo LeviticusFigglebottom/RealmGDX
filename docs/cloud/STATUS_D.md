@@ -13,7 +13,7 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 | Sites cheap, seen from afar, never hold a block; frames over 100 ms and video memory (ride faults 2 and 3); held block alone (INBOX 10:09) | `claude/cloud-d-sitecost` | eef96e2f (integration `28a14763` merged) | round two done; **not ready**: W2 fails in my two safety runs, and the helper is finding why | helper: pages 39/39, far 24/24, sites 25/25, callers 15/15, readers 35/35, sweep 10/10, valley_build 8/8, draw_call_count 34/34, stream_cost 5/5, safety 83/83 on its rerun; mine: safety 82/83 twice (W2) | five views, STREAMING.md |
 | The shape of the land, **kernel ABI 3**, rim over every eye | `claude/cloud-d-shape` | **18d27282** (integration `eaaf71f4` merged) | **READY** (14:55 UTC 12-18) | pages 42/42 (pads level 0 of 241356 off), sites 21/21, places 31/31, plan 71/71, callers 18/18, readers 35/35, safety 83/83 twice, far 36/36, draw_call_count 32/32 twice, parity GD = native, region-off digest equal, shipped cache PASS | PLAN_WORLD.md 9a views 5 to 7, 9, 10 and new view 12 |
 | Dungeon entrances, step 2 of the roster proposal | `claude/cloud-d-entrances` | 86f5b4b2 (integration `28a14763` merged) | done; **not ready** until W1 at block (600, 100) is understood (same cause as sitecost's W2, most likely) | entrances 35/35 (new), places 31/31, sites, pages PASS, callers 15/15, settlement planner, places and reasons 53/53, player_words, data_tools 55/55; safety 81/83 (W1) | five views, 15:05 entry |
-| Settlement views under 350 draw calls (INBOX 10:09: far-tree tiles, one far mesh per page, no far shadows past the cascade) | `claude/cloud-d-drawcalls3` | (from sitecost eef96e2f) | started 14:55 UTC (Opus helper) | none yet | none yet |
+| Settlement views under 350 draw calls (INBOX 10:09) | `claude/cloud-d-drawcalls3` | **564ffdc4** (integration `6453f306` and sitecost `d00efde2` merged) | done; **ready once sitecost is**, since it carries sitecost | draw_call_count 38/38 (every settlement view under 350 by calculation; worst 240), far 25, pages PASS, sites PASS, safety 83/83 once, region-off digest equal to bare 6453f306 | seven settlement views, 16:05 entry |
 
 ## Log
 
@@ -596,3 +596,30 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
     (785, -619) at 90 m bearing 216, 12:00. Views 5 to 7: (256, 10) facing south; (300, 60) bearing 301; (470, -140) facing east, 12:00 and 17:00:
     the terrace step lines should wander and the slopes no longer read as contour lines.
   - Open design question for the PC: should the 1 m terraces up to the unseen wall be climbable at all? The wall still stops the player.
+
+### 2026-12-18 16:05 UTC
+- INBOX_D ~10:30 ET read: integration `6453f306`, and a new PC lead session. All three D branches have merged it (sitecost d00efde2, shape dd822de8, drawcalls3 564ffdc4). Shape is being re-gated on it.
+- **Settlement draw calls done: `claude/cloud-d-drawcalls3` 564ffdc4** (doc DRAW_CALLS.md section 10). It carries sitecost, so it merges after or with it.
+  - Worst settlement view by calculation 240 (hamlet_2 inn), was 267; worst of all 39 views 281 to 240. Every settlement view under 350.
+  - Four pager switches, all on (false gives the old way): `far_tree_parent` (a block's middle far trees take their quad's far MultiMesh as
+    `visibility_parent`, the engine's HLOD rule per camera; same trees and mesh, so no seam; test_region_far checked 699,548 camera/block/species
+    cases: every tree drawn once, none doubled or missing); `one_ground` (a block's ground is one mesh; steep tiles no longer separate; adds 1 to 4
+    sun calls in some views because a block with a steep tile now casts whole within 48 m); `merge_bridges` (a bridge is one vertex-coloured
+    mesh, 12 calls to 1); `far_shadows` (bridge and site parts cast only within 240 m of a player; every preset's shadow ends nearer, Ultra 220 m).
+  - By source, 21 settlement views at 1,200 m: far trees 33-72 to 19-54, region terrain 25-59 to 16-25, bridges 12 to 1, bridge shadows 12-18 to 1-2.
+  - **Not done: one far mesh per page.** A page of full-detail ground is about 4 M vertices (130 MB) a page, its range would be measured from the
+    page centre so it would double-draw with blocks over a wide band, and the coarse far ground is a different surface that would show. With
+    `one_ground` terrain is 16 to 25 calls a view, which leaves the views under budget without it.
+  - Why the PC's census reads higher: it checks a visibility range's end, never its begin, so it counts the quad's far trees and the block's together
+    (Draunbrook's "316 estimated against 224 measured"); its sun estimate is looser than the light's box. The counter now gives Belorgard's overworld
+    the camera as its focus as the game does (it counted 137 calls behind the inns, not the game's 68 to 83).
+  - Gates (load 4.8 to 7.9): test_draw_call_count 38/38 (4 new), far 25, pages PASS, sites PASS, safety 83/83 once; region-off load_digest ALL
+    7dcf7e39e2a9d9f7 and visual_digest ALL d0438585bf119cc8, equal to bare 6453f306. Shipped cache check skipped: no generated data changed.
+  - Shared functions: `region_pager.gd` `_ground_meshes`, `_bridge_decks` (+ `bridge_mesh`, `_bridge_material`, `_add_caster`, `_caster_shadows`),
+    `_quad_task`, `_step_show`, `_step_hide`, `_step_site_commit`, `_process`, Block `casters`. Arrival/hold logic not touched.
+  - **Views** (seed 1, REALM_REGION=1, High, 1920x1080, FOV 62, eye 1.7 m, target 2 m over its ground; 12:00 and 21:00, the four switches on and
+    off; look for seams or pop in far trees at 150-500 m, steep ground, bridges). Calculated now (before):
+    Draunbrook entrance eye (27.0, 19.4, -691.0) at (60, -700): 161 (196). Draunbrook inn (76.5, 19.5, -697.8) at (76.5, -688.8): 221 (248).
+    Draunbrook centre (60.0, 19.5, -700.0) north level: 137 (178). hamlet_2 inn (-490.6, 13.9, -317.0) at (-481.6, -317): 240 (267).
+    hamlet_2 centre (-480.0, 13.9, -300.0) west level: 153 (206). hamlet_3 inn, bridge in view, (-199.5, -0.3, 568.5) at (-199.5, 559.5): 227 (281).
+    hamlet_3 centre (-180.0, -0.3, 560.0) north level: 218 (278).
