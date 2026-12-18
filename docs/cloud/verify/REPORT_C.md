@@ -12,7 +12,7 @@ rebuilt by another lane, so the Godot numbers come after it. Core suites run one
 | Head | core | data_tools | overhaul_checks | other | Known failures |
 |---|---|---|---|---|---|
 | `2b115976` (integration moved at ~10:45, no INBOX entry yet: combat-anim + weapons, perf round eight, scenes' vault test) | after the 07954815 core finishes (delta) | **56/56** (scratch worktree, this branch + 2b115976) | exit 0; pytest 69/69; 4 NEEDS_PC by design | - | pending |
-| `07954815` (+ this branch) | **114/119** (Godot core, one suite per slot): F19 test_combat_sys real; test_ai_round_three, test_ws5b_granary_mesh, test_talk_face_hamlet, test_ws9_census_hamlet (F20) rerun alone | **56/56** (378 s); runner PY rows 5/5 | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS; 4 NEEDS_PC by design | shipped_cache_check **PASS** on Linux, 14 files / 30,772,094 bytes byte-identical (F13c); script-error self-test **7/7** (F8c) | F19 |
+| `07954815` (+ this branch) | **114/119** (Godot core, one suite per slot): F19 test_combat_sys real; F20 test_ws9_census_hamlet, F21 test_talk_face_hamlet real (fail alone too, pass on ef298243); test_ai_round_three (R3-PERF-02 timing) and test_ws5b_granary_mesh (passes alone) environment | **56/56** (378 s); runner PY rows 5/5 | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS; 4 NEEDS_PC by design | shipped_cache_check **PASS** on Linux, 14 files / 30,772,094 bytes byte-identical (F13c); script-error self-test **7/7** (F8c) | F19 |
 | `abe8c832` (+ this branch) | not run (head moved before the toolchain was ready) | **56/56** (409 s) | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS (28 vignettes / 1004 m), ui_layout static clean; 4 NEEDS_PC by design | - | none so far |
 | `ef298243` (+ this branch) | not run (toolchain rebuild, then the head moved) | 56/56 | exit 0; pytest 68/68 | - | none |
 | `0df08346` (+ this branch) | 54/120 run, 54 pass (stopped when the head moved) | 56/56 | exit 0 | - | none |
@@ -29,15 +29,13 @@ e5dcbf03).
 - **F19 (new, real): test_combat_sys 108/120 on 07954815** (combo chains and rhythm, 9 checks; then a SCRIPT ERROR at
   test_combat_sys.gd:342 that the new rule catches). The test pins the old arming-sword numbers; combat-feel's accepted
   timing table changed them. Owner: combat-feel. Details below.
-- test_ai_round_three R3-PERF-02 (p95 4.38 ms vs 4 ms at load ~9): the known load-timing case; test_ws5b_granary_mesh (F10,
-  load); test_talk_face_hamlet H1 (slid 0.237 m vs < 0.15 m after the talk opens; stop frame 20 is in limit): passed on
-  e5dcbf03, likely load (physics catch-up), rerun alone queued after the core list.
-- F20 test_ws9_census_hamlet `min_baked_parts`: baked_parts 428 (at least 450), load_ms 169,961 (box at load ~9);
-  15/16. Rerun alone queued: if it passes alone it is the scene being censused before its bakes finished (load).
-- F18 (new): trial merge of the unmerged tips onto abe8c832. combat-feel `4f80cbb3` no longer merges onto integration
-  alone (scenes' swing move and dungeon roster are in abe8c832: F17 points 2-4 are now combat-feel x integration);
-  three new small conflicts (weapons x combat-anim comment line, perf x settle craft-job cache key, weapons x people
-  `rig_voxel.gdshader` wood/leather sheen); the ride pose (F17 point 5) stands. Details below.
+- **F20 (new, real): test_ws9_census_hamlet 15/16 on 07954815**, `min_baked_parts` baked_parts **428** (at least 450),
+  twice (core and alone); **455 on ef298243** (passes). Same census otherwise. First bad: inside abe8c832 (the scenes
+  merge) or 07954815; run at abe8c832 queued. Details below.
+- **F21 (new, real): test_talk_face_hamlet 13/14 on 07954815**, H1 slide 0.237 / 0.248 m (limit 0.15) twice; passes on
+  ef298243. Likely cause the hamlet LOD's once-a-second step (`e87de210`, scenes). Details below.
+- Environment only (rerun alone): test_ws5b_granary_mesh PASS alone (F10). test_ai_round_three R3-PERF-02 p95 4.38 /
+  4.45 ms vs 4 ms twice at load ~7-9 (known, F9 family: wall-clock budget on a shared 4-core box; passes on a quiet box).
 - F8b: script-error rule done in both runners; the .ps1 half untested on Windows (no PowerShell here; installing one
   from a downloaded archive was refused by this session's permission policy). Allow-list empty.
 - F2/F11: see history.
@@ -806,4 +804,30 @@ test_combat_sys.gd:342, behind a non-zero exit). The .ps1 twin is unchanged and 
 PowerShell on this box, and fetching one was refused by this session's permission policy. The PC lead should run
 `powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -SkipPython` once on this branch (needs
 Python on PATH even with -SkipPython).
+
+### F20. test_ws9_census_hamlet: 27 fewer baked prop parts in the hamlet (real)
+
+- 07954815: `[FAIL][min_baked_parts] baked_parts = 428 (at least 450)`, in the core run and alone (load_ms 169,961 and
+  177,479). ef298243 (scratch worktree, same box): baked_parts 455, 16/16. Every other census number is equal
+  (mesh_surfaces, shadow_surfaces, geometry, materials, omni, estimates), so fewer props are baked, not fewer drawn.
+- Commits between them that touch the hamlet: scenes `8c5c8471` (Hamlet is Halungard, one field; activity stations,
+  hamlet_demo, living events), `bfed5e86` (hamlet stations keep clear of the post), `301c58d2` (residents past 12 m leave
+  physics), `664adde0`, `e87de210`, `487f31f0` (tests wait on the scene: the census may now be taken before the last
+  bake). All came into integration with the scenes merge `360a1f03` (abe8c832) except `487f31f0` (07954815).
+- Next step: the abe8c832 run (queued) splits 360a1f03 from 487f31f0. If 487f31f0: the wait condition ends before the
+  prop bake (a test fault: wait for the baker too). If 360a1f03: either fewer props by design (scenes lowers
+  `min_baked_parts` with the measured number) or props now escape the baker (a draw-call regression). Owner: scenes.
+
+### F21. test_talk_face_hamlet H1: a walking resident slides 0.24 m after the talk opens (real)
+
+- 07954815: `CHECK FAIL H1 a walking resident stops within 20 frames ... under 0.1 m/s on frame 20, slid 0.237 m` (core)
+  and `frame 21, slid 0.248 m` (alone); limit slide < 0.15 m. ef298243: PASS (same box, same load).
+- Likely cause, `e87de210` (scenes, the lead's round-eight ruling): `HamletShadowCasters` sets `pose_every =
+  UNSEEN_EVERY_S` (1.0 s) for residents past 25 m that no player looks at; `HamletNpcActor` sums `_pose_accum` and
+  steps with the whole sum. When the talk holds the resident (`held` -> `sim`, `every` 0), the `every > 0.0` guard
+  leaves `_pose_accum` as it was, so the first full-rate step moves the resident by up to a second of walking at once.
+  The test picks a walker anywhere, then stands the player beside it, so it can catch one on the slow step.
+- Suggested fix (scenes, `game/world/hamlet/hamlet_shadow_casters.gd`): when `every` drops to 0 because the resident is
+  held (or simulated), clear `_pose_accum` (a held resident stands anyway), or make the catch-up step not move a held
+  resident. Not a test change: a player who walks up to a far resident and talks would see the same jump.
 
