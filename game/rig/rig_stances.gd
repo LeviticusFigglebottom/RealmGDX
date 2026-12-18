@@ -54,7 +54,10 @@ const _L_WARD := {wrist = Vector3(4.8, 5.2, 5.6), out = Vector3(0.6, 0.2, 0.8), 
 ## the back of the hand turned to him, so the open palm faces the foe. (Was wrist (5.2, 3.6, 6.2), out (0.8, 0.3, 0.5).)
 ## Round fourteen (the lead: palm out, fingers up): nearer the body so the forearm can rise steeply from an elbow low by the
 ## hip, the back of the hand turned to him.
-const _L_WARD_LOW := {wrist = Vector3(4.2, 2.8, 5.0), out = Vector3(-0.20, 0.30, -0.93), pole = Vector3(0.6, -1.0, -0.2)}
+## Round fifteen: palm out and fingers up is a hand bent back at the wrist (`cock`, RigPoseKit), the back of the hand up
+## before the bend; the forearm rises only about 15 degrees before the belly (aim offline: an upright forearm puts the
+## elbow into the hip).
+const _L_WARD_LOW := {wrist = Vector3(4.2, 3.2, 4.8), out = Vector3(0.0, 1.0, 0.0), cock = 68.0, pole = Vector3(0.2, -1.0, 0.6)}
 ## Round eleven (the lead: the lone sword's fist sat on the hip at the ready): the fist forward of the right hip, the elbow
 ## in by the side, the point out at the foe's belly, a little down.
 ## Round thirteen (the lead: from the front the blade angled down and out to his right): the point turned in at the foe's
