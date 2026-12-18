@@ -363,3 +363,21 @@ test_config_validator_and_calendar_hud 28/28; test_overhaul_p6b_live_combat 11/1
 test_ws7_economy 57/57; test_bandit_captain_notice 8/8; test_step0_core 509/509; test_valley_region_on and
 test_settlement_start PASS; Chronicle goldens 6/6 OK and m4_regressions ALL PASS (Linux); data_tools_ci.sh 55/55.
 Further shared file edited: `game/world/dungeons/dungeon_bestiary.gd` (`_build_visuals`, one line).
+
+## Hand-over addendum 2 (integration `6453f306`)
+
+- `42091d2e` merges `6453f306`. The worldgen lane added the knob `world.generator` there, which keeps id 275 (ids
+  are append-only, and it reached integration first); **`start.place` is now id 276**, 277 knobs. Resolved
+  `schema.json` as world.generator then start.place; `knob_ids.h` and `CONFIG_SCHEMA.md` regenerated;
+  test_m6_integrated 277 knobs and the dynamic knob 278th; `schema_config.gd` comment and `test_live_play_fixes_b`'s banned
+  "N knobs" token follow. **The Windows DLL must be built from this head**, not from `c730698a` (id 275 there).
+- Trial merge of `claude/cloud-c-config` `56ebff07` (it now includes `6453f306`) on top, not pushed: the same two
+  conflicts and the same fix as above (`world.generator` gets config's `"reach": "chronicle"`, then `start.place` with
+  `"reach": "pending"`; test_m6_integrated takes config's `offered_keys()` checks). After that `knob_ids.h` regenerates
+  unchanged and data_tools_ci.sh passes 57/57.
+
+Gates on `42091d2e` (toolchain rerun, Linux Chronicle rebuilt from it): test_m6_integrated PASSED=18034 FAILED=0;
+test_config_validator_and_calendar_hud 28/28; test_overhaul_p6b_live_combat 11/11; test_overhaul_p4_valley_world 10/10;
+test_ws7_economy 57/57; test_bandit_captain_notice 8/8; test_step0_core 509/509; test_valley_region_on and
+test_settlement_start PASS; Chronicle goldens 6/6 OK (integration's new values, e.g. old_empire y50 `0x837ddf0e8b906382`);
+m4_regressions ALL PASS (B5 unworded=0); data_tools_ci.sh 55/55; overhaul_checks_ci.sh exit 0 (pytest 69).
