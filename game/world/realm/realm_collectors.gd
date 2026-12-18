@@ -22,6 +22,12 @@ extends RefCounted
 ##                the road facing where they fled from and stay by the green `refugees.stay_days`; each tells a
 ##                rumour naming the place and why. While they stay the valley's GDScript market asks
 ##                `politics.refugee_food_bp` more for food (the Chronicle's prices are not touched).
+##   d. TREASURY  pay / plead / refuse reach the realm in the Chronicle (SIM_CONTRACT §20.10): OP_P_TAX through the
+##                session's CommandBus for the slot (op `realm_tax`; slot owns actor, client_seq) to
+##                Chronicle.submit_tax. Paid cp enter the realm's treasury as cp / politics.tax_cp_per_coin coin (10 cp
+##                a coin); a refusal raises the town's unrest (politics.tax_refuse_unrest) and lowers the ruler's and
+##                officers' opinion of the slot's person (politics.tax_refuse_opinion). The result card and notice
+##                name the treasury and unrest change, read back from the Chronicle (`chronicle` in tithe_act's result).
 ## The bodies are RealmArrivalsView's (game/world/realm/realm_arrivals_view.gd): this object only says who is where.
 ## Strictly per player slot (dues, arrears, tolls); shared state (the visit, the refugees) is one per session. No
 ## player singleton; no randf: names and picks are RealmRng counter draws keyed by world seed, realm and day.
@@ -51,6 +57,12 @@ const GREEN_CENTRE := Vector2(-4.0, -15.5)
 const SALT_COLLECTOR := 0x5449_5448     # "TITH"
 const SALT_REFUGEE := 0x5245_4655       # "REFU"
 const SALT_KEEPER := 0x544F_4C4C        # "TOLL"
+## The CommandBus op of a tithe answer (SIM route -> Chronicle.submit_tax, OP_P_TAX).
+const TAX_OP := &"realm_tax"
+## OP_P_TAX outcomes (chronicle/src/core_tokens.h TaxOutcome).
+const TAX_PAID := 0
+const TAX_PLEADED := 1
+const TAX_REFUSED := 2
 
 ## The ValleySession, held weakly (its GameSession owns this object).
 var session: Object:
@@ -75,12 +87,14 @@ var slots: Dictionary = {}
 
 var _text: Dictionary = {}
 var _ms_bump: Dictionary = {}
+var _prev_sink: Callable = Callable()
 var last_usec: int = 0
 var max_usec: int = 0
 
 
 func _init(p_session: Object = null) -> void:
 	session = p_session
+	CommandOps.register(TAX_OP, CommandOps.Route.SIM, ["realm", "paid_cp", "outcome", "settlement"])
 
 
 # ------------------------------------------------------------------ registry
@@ -434,15 +448,26 @@ func tithe_act(slot: int, choice: String) -> Dictionary:
 				text = _fill(_line("tithe_paid_short"), _visit_vars({"amount": amount, "purse": take, "left": left}))
 			else:
 				text = _fill(_line("tithe_paid"), _visit_vars({"amount": amount}))
+			var chron := {}
+			if take > 0:
+				chron = submit_tax(slot, TAX_PLEADED if int(due.relief) > 0 else TAX_PAID, take)
+				var eff := effect_text(chron)
+				if eff != "":
+					text += " " + eff
 			due["paid"] = take
 			due["amount"] = left
 			due["outcome"] = "paid"
 			due["text"] = text
+			due["chronicle"] = chron
 			st["paid_total"] = int(st.get("paid_total", 0)) + take
 			var deed := _deed(slot, String(tc.get("pay_deed", "civic_service")), float(tc.get("pay_deed_magnitude", 0.25)))
 			_journal(slot, "tithe_paid_%d" % int(visit.day), _fill(_rumour_line("tithe_paid"), _visit_vars({"war_note": _rumour_line("tithe_war_note") if int(visit.wars) > 0 else ""})), now)
-			_log("tithe_paid", text, now, {"slot": slot, "amount": take, "left": left})
-			return {"ok": true, "outcome": "paid", "text": text, "amount": take, "left": left, "purse": _purse(slot), "deed": deed}
+			_log("tithe_paid", text, now, {"slot": slot, "amount": take, "left": left, "treasury_delta": float(chron.get("treasury_delta", 0.0))})
+			if bool(chron.get("ok", false)):
+				_notify(slot, "event.TaxCollector", text, now, 0.5)
+				_poll(now)
+			return {"ok": true, "outcome": "paid", "text": text, "amount": take, "left": left, "purse": _purse(slot), "deed": deed,
+				"chronicle": chron}
 		"plead":
 			if bool(due.pleaded):
 				return {"ok": false, "reason_text": _fill(_line("tithe_plead_again"), _visit_vars())}
@@ -469,7 +494,12 @@ func tithe_act(slot: int, choice: String) -> Dictionary:
 			st["arrears"] = amount
 			due["outcome"] = "refused"
 			var text2 := _fill(_line("tithe_refused"), _visit_vars({"amount": amount}))
+			var chron2 := submit_tax(slot, TAX_REFUSED, 0)
+			var eff2 := effect_text(chron2)
+			if eff2 != "":
+				text2 += " " + eff2
 			due["text"] = text2
+			due["chronicle"] = chron2
 			var kind := String(tc.get("refuse_deed_again", "Threaten")) if n > 0 else String(tc.get("refuse_deed", "Trespass"))
 			var deed2 := _deed(slot, kind, clampf(1.0 + 0.5 * float(n), 0.1, 5.0))
 			var rum := _fill(_rumour_line("tithe_refused"), _visit_vars({"player": _player_name(slot)}))
@@ -478,10 +508,152 @@ func tithe_act(slot: int, choice: String) -> Dictionary:
 				if s2 != slot:
 					_notify(s2, "event.TaxCollector", rum, now, 0.5)
 			_journal(slot, "tithe_refused_self_%d" % int(visit.day), text2, now)
-			_log("tithe_refused", text2, now, {"slot": slot, "amount": amount, "deed": kind})
+			_log("tithe_refused", text2, now, {"slot": slot, "amount": amount, "deed": kind,
+				"unrest_delta": float(chron2.get("unrest_after", 0.0)) - float(chron2.get("unrest_before", 0.0))})
+			if bool(chron2.get("ok", false)):
+				_notify(slot, "event.TaxCollector", text2, now, 0.6)
 			_poll(now)
-			return {"ok": true, "outcome": "refused", "text": text2, "amount": amount, "deed": deed2, "deed_kind": kind}
+			return {"ok": true, "outcome": "refused", "text": text2, "amount": amount, "deed": deed2, "deed_kind": kind, "chronicle": chron2}
 	return {"ok": false, "reason_text": ""}
+
+
+# ------------------------------------------------------------------ d. the treasury (OP_P_TAX)
+
+## The Chronicle person of `slot` (0 if the slot has not joined the Chronicle).
+func person_of(slot: int) -> int:
+	var ch: Object = session.get(&"chronicle") if session != null else null
+	if ch == null:
+		return 0
+	for row_v: Variant in ch.call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) == slot and bool(row.get("active", false)):
+			return int(row.get("person", 0))
+	return 0
+
+
+func _chronicle_seq(slot: int) -> int:
+	var ch: Object = session.get(&"chronicle")
+	for row_v: Variant in ch.call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) == slot:
+			return int(row.get("last_client_seq", 0)) + 1
+	return 1
+
+
+## What the Chronicle says about the realm, the town and the slot's standing now (for the before/after of a tithe).
+func _tax_state(slot: int, rid: int, sid: int) -> Dictionary:
+	var ch: Object = session.get(&"chronicle")
+	var out := {"treasury": float(_policy(rid).get("treasury", 0.0)), "unrest": 0.0, "regard": 0, "officers_regard": 0}
+	for s_v: Variant in ch.call(&"get_settlements"):
+		if s_v is Dictionary and int((s_v as Dictionary).get("id", 0)) == sid:
+			out["unrest"] = float((s_v as Dictionary).get("unrest", 0.0))
+			out["town"] = String((s_v as Dictionary).get("name", ""))
+			break
+	if ch.has_method(&"realm_standing"):
+		var st: Dictionary = ch.call(&"realm_standing", rid, person_of(slot))
+		out["regard"] = int(st.get("ruler", 0))
+		out["officers_regard"] = int(st.get("officers_mean", 0))
+		out["cp_per_coin"] = int(st.get("cp_per_coin", 10))
+		out["refuse_opinion"] = int(st.get("refuse_opinion", 0))
+	return out
+
+
+## Sends the slot's answer to the collector to the Chronicle (OP_P_TAX): through the session's CommandBus when the
+## slot is on it (else straight to the Chronicle, a bare host), then runs the Chronicle on until P0 has taken it (the
+## slot's client_seq moves; at most an hour, as RealmBattle). Returns {ok, reason, outcome, paid_cp, realm,
+## settlement, treasury_before/after/delta (coin), unrest_before/after (0..1), regard_before/after (the ruler's
+## opinion of the slot's person), officers_before/after (the officers' mean), cp_per_coin, town}.
+func submit_tax(slot: int, outcome: int, paid_cp: int) -> Dictionary:
+	var ch: Object = session.get(&"chronicle") if session != null else null
+	var rid := int(visit.get("realm", 0))
+	var sid := int(visit.get("settlement", _valley_sid()))
+	var out := {"ok": false, "reason": "", "outcome": outcome, "paid_cp": paid_cp, "realm": rid, "settlement": sid}
+	if ch == null or not ch.has_method(&"submit_tax"):
+		out.reason = "no_binding"
+		return out
+	if person_of(slot) == 0:
+		out.reason = "no_slot"
+		return out
+	var before := _tax_state(slot, rid, sid)
+	var rej0: int = (ch.call(&"tax_rejections", 0) as Array).size()
+	var seq0 := _chronicle_seq(slot)
+	var args := {"realm": rid, "paid_cp": paid_cp, "outcome": outcome, "settlement": sid}
+	var gs: Object = session.get(&"game_session") as Object
+	var bus: CommandBus = gs.get(&"bus") as CommandBus if gs != null else null
+	var bus_slots: PlayerSlots = bus.slots if bus != null else null
+	if bus != null and bus_slots != null and bus_slots.is_active(slot):
+		var bseq := int(bus_slots.row(slot).get("last_client_seq", 0)) + 1
+		# The SIM sink is ours only while this command is flushed (other ops go where they went before): no chain left.
+		_prev_sink = bus.sim_sink
+		bus.sim_sink = _on_sim_command
+		var err := bus.submit(GameCommand.make(bus_slots.person_of(slot), TAX_OP, args, slot, bseq))
+		if err == "":
+			bus.flush()
+		bus.sim_sink = _prev_sink
+		_prev_sink = Callable()
+		if err != "":
+			out.reason = err
+			return out
+	else:
+		_tax_to_chronicle(slot, args)
+	var t0 := int(ch.call(&"get_tick"))
+	for k: int in [1, 2, 5, 15, 30, 60]:
+		ch.call(&"run_to_tick", t0 + k)
+		if _chronicle_seq(slot) > seq0 or (ch.call(&"tax_rejections", 0) as Array).size() > rej0:
+			break
+	var rej: Array = ch.call(&"tax_rejections", 0)
+	if rej.size() > rej0:
+		out.reason = String((rej.back() as Dictionary).get("reason", "rejected"))
+		return out
+	if _chronicle_seq(slot) <= seq0:
+		out.reason = "pending"
+		return out
+	var after := _tax_state(slot, rid, sid)
+	out.merge({"ok": true, "treasury_before": float(before.treasury), "treasury_after": float(after.treasury),
+		"treasury_delta": float(after.treasury) - float(before.treasury), "unrest_before": float(before.unrest),
+		"unrest_after": float(after.unrest), "regard_before": int(before.regard), "regard_after": int(after.regard),
+		"officers_before": int(before.officers_regard), "officers_after": int(after.officers_regard),
+		"cp_per_coin": int(after.get("cp_per_coin", 10)), "town": String(after.get("town", ""))}, true)
+	return out
+
+
+## The line naming what the Chronicle did with the answer ("" when it did not reach it).
+func effect_text(r: Dictionary) -> String:
+	if not bool(r.get("ok", false)):
+		return ""
+	if int(r.get("outcome", TAX_PAID)) == TAX_REFUSED:
+		return _fill(_line("tithe_effect_refused"), _visit_vars({
+			"town": session.call(&"settlement_name", int(r.settlement)) if session.has_method(&"settlement_name") else String(r.get("town", "")),
+			"unrest_before": "%d%%" % int(round(float(r.unrest_before) * 100.0)),
+			"unrest_after": "%d%%" % int(round(float(r.unrest_after) * 100.0)),
+			"opinion": int(r.regard_before) - int(r.regard_after),
+			"regard": "%+d" % int(r.regard_after)}))
+	var coin := float(r.treasury_delta)
+	var tenths := absf(coin) < 10.0                    # a small payment shows in tenths of a coin, or it would not show
+	return _fill(_line("tithe_effect_paid"), _visit_vars({
+		"coin": ("%.1f" % coin) if tenths else ("%d" % int(round(coin))),
+		"treasury_before": _coin(float(r.treasury_before), tenths), "treasury_after": _coin(float(r.treasury_after), tenths)}))
+
+
+static func _coin(v: float, tenths: bool) -> String:
+	if not tenths:
+		return _num(int(floor(v)))
+	var t := int(floor(v * 10.0 + 0.0001))
+	return "%s.%d" % [_num(t / 10), t % 10]
+
+
+func _on_sim_command(cmd: GameCommand) -> void:
+	if cmd.op == TAX_OP:
+		_tax_to_chronicle(cmd.slot, cmd.args)
+		return
+	if _prev_sink.is_valid():
+		_prev_sink.call(cmd)
+
+
+func _tax_to_chronicle(slot: int, args: Dictionary) -> void:
+	var ch: Object = session.get(&"chronicle")
+	ch.call(&"submit_tax", person_of(slot), slot, int(args.get("realm", 0)), int(args.get("paid_cp", 0)),
+		int(args.get("outcome", 0)), int(args.get("settlement", 0)), _chronicle_seq(slot))
 
 
 func _relief_bp(rank_index: int) -> int:
