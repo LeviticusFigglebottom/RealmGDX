@@ -11,7 +11,7 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 | FIRST MERGE: plan + safety + pads | `claude/cloud-d-plan` | 350d174b | **merged** by the PC (integration `292dada3`) | as reported 18:36 12-17; Windows suites all 0 (INBOX 19:25) | farmstead five views, safety three views (13:38 and 14:06 entries), if not yet taken |
 | SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | 2f61f2d2 | **merged** by the PC (integration `3e2e735d`); Windows equals Linux on every parity line (INBOX 22:51) | as reported 18:31 12-17 | nine far-country and three draw-call views (14:06 entry), if not yet taken |
 | Sites cheap, seen from afar, never hold a block; frames over 100 ms and video memory (ride faults 2 and 3); held block alone (INBOX 10:09) | `claude/cloud-d-sitecost` | eef96e2f (integration `28a14763` merged) | round two done; **not ready**: W2 fails in my two safety runs, and the helper is finding why | helper: pages 39/39, far 24/24, sites 25/25, callers 15/15, readers 35/35, sweep 10/10, valley_build 8/8, draw_call_count 34/34, stream_cost 5/5, safety 83/83 on its rerun; mine: safety 82/83 twice (W2) | five views, STREAMING.md |
-| The shape of the land, **kernel ABI 3** | `claude/cloud-d-shape` | 90360b66 (integration `28a14763` merged) | **NOT ready any more** (14:15): after the merge, pages fails 'hamlet pads are level (10 of 241356 cells off)'. The helper is fixing it | places 31/31, sites PASS, pages 1 FAILED; others not re-run | eleven views, PLAN_WORLD.md section 9a |
+| The shape of the land, **kernel ABI 3**, rim over every eye | `claude/cloud-d-shape` | **18d27282** (integration `eaaf71f4` merged) | **READY** (14:55 UTC 12-18) | pages 42/42 (pads level 0 of 241356 off), sites 21/21, places 31/31, plan 71/71, callers 18/18, readers 35/35, safety 83/83 twice, far 36/36, draw_call_count 32/32 twice, parity GD = native, region-off digest equal, shipped cache PASS | PLAN_WORLD.md 9a views 5 to 7, 9, 10 and new view 12 |
 | Dungeon entrances, step 2 of the roster proposal | `claude/cloud-d-entrances` | 86f5b4b2 (integration `28a14763` merged) | done; **not ready** until W1 at block (600, 100) is understood (same cause as sitecost's W2, most likely) | entrances 35/35 (new), places 31/31, sites, pages PASS, callers 15/15, settlement planner, places and reasons 53/53, player_words, data_tools 55/55; safety 81/83 (W1) | five views, 15:05 entry |
 | Settlement views under 350 draw calls (INBOX 10:09: far-tree tiles, one far mesh per page, no far shadows past the cascade) | `claude/cloud-d-drawcalls3` | (from sitecost eef96e2f) | started 14:55 UTC (Opus helper) | none yet | none yet |
 
@@ -573,3 +573,26 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   - shape 593070ff: merge `4881c47a`, gate the pad fix (pages' 'hamlet pads are level'), parity lines GDScript against kernel, the hilltop view question.
   - drawcalls3 9361e279: settlement views under 350 (INBOX 10:09 asks).
 - `claude/cloud-d-pagescheck` f45d3dcc stays READY (test file only). Entrances waits for sitecost's safety cause.
+
+### 2026-12-18 14:55 UTC
+- **READY: `claude/cloud-d-shape` 18d27282** (kernel ABI 3; integration `eaaf71f4` merged without conflicts; kernel rebuilt from its gdx/src).
+  - Gates, Linux, one Godot at a time: test_region_pages 42/42 ("hamlet pads are level": 0 of 241,356 cells off, so 593070ff cured the 10-cell
+    failure), sites 21/21, places 31/31, plan 71/71, callers 18/18, readers 35/35, safety 83/83 on both runs (load about 5; the (600, 100) fault did
+    not show here), far 36/36 (one new check), test_draw_call_count 32/32 twice, 0 SCRIPT ERROR. Region off, load_digest_probe cold: all 11 lines
+    equal bare integration, ALL bbd4f0bee05c005c. tools/ci/shipped_cache_check.sh PASS (14 files, 30,772,094 bytes); CONTENT_VERSION not raised.
+  - **Parity, seed 1, kernel on, 24 open pages, gd=1** (GDScript equals native on every page): plan 336fd4d0c403c3c8, design_gd and design_native
+    433ca67de54c5388, sites 1e048a671b67f17b, bel f37e314f55ec0a2d, page (1,0) dc1c5a2dc4c7a826, (-1,1) 2f4aea22363739fb, (2,2) 4441d392c9f88902,
+    (-2,-1) a26329a8409579e8, ALL 9b70a54f6b3d31cf (without gd=1: ALL e11a04a4c057b547).
+  - **The green plane from a hilltop (ride fault 4): yes, a player could see it, and it is fixed** (2f2c15cf). Walking slopes reach 98 m and see
+    nothing, but a jump plus a ledge climb makes the 1 m terraces climbable: from 284 m at (-1071, -865) a band of 0.62 degrees showed under the horizon
+    on 21 of 360 bearings (1.18 degrees at worst from any ground inside the wall). Now `RegionDesign._setup_rim` holds the far ring's closing rim 12 m
+    over the highest ground inside the wall (301.3 m at seed 1, so 313.3 m; 20 to 50 ms at setup). The lowest skyline is now 0.69 degrees above the eye
+    in the worst case. The 4,231 m far plane is enough. GDScript only; the ring is not in the parity digest. Side effect to judge: the ring's south
+    end stands about 80 m higher, 2 km off.
+  - Shared functions edited this round: `RegionDesign.setup` (one call), new `_setup_rim`, `rim_y`, `top_y`, `sample_vista_height`;
+    `region_shape_measure.gd`, `test_region_far.gd`.
+  - **Views** (REALM_REGION=1, seed 1, clear): new view 12, (-1071, -865) at 284 m (climb the 1 m terraces from the west pass), bearing 172 then a
+    full circle, 12:00: no green band, and does the higher rim read as mountains or as a wall? Views 9 and 10: (-635, -893) at 98 m full circle;
+    (785, -619) at 90 m bearing 216, 12:00. Views 5 to 7: (256, 10) facing south; (300, 60) bearing 301; (470, -140) facing east, 12:00 and 17:00:
+    the terrace step lines should wander and the slopes no longer read as contour lines.
+  - Open design question for the PC: should the 1 m terraces up to the unseen wall be climbable at all? The wall still stops the player.
