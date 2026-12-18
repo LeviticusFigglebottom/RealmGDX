@@ -56,6 +56,7 @@ void RegionKernel::setup(const Dictionary &p) {
 	water = p["water"]; dry = p["dry"]; rock = p["rock"]; moss = p["moss"];
 	kind = p["kind"]; dir = p["dir"];
 	gi = p["cell_x"]; gj = p["cell_z"];
+	terrace = p.has("terrace") ? (PackedFloat64Array)p["terrace"] : PackedFloat64Array();
 }
 
 // RegionPageField._page_material: VoxelTerrainField._material without Belorgard's hand-drawn places (the falls, the
@@ -125,6 +126,8 @@ Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedF
 	const float *H = h.ptr(), *RD = road.ptr(), *BD = bed.ptr(), *RV = river.ptr(), *SL = slope.ptr(), *HW = hw.ptr(), *FO = forest.ptr();
 	const float *WA = water.ptr(), *DY = dry.ptr(), *RK = rock.ptr(), *MS = moss.ptr();
 	const uint8_t *KD = kind.ptr(), *DR = dir.ptr();
+	const bool terr = terrace.size() == 5;
+	const double *TR = terrace.ptr();
 	for (int lj = 0; lj < wh; lj++) {
 		int64_t cj = cj0 + lj - MARGIN;
 		double z = ((double)cj + 0.5) * CELL + z0;
@@ -179,7 +182,27 @@ Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedF
 					}
 				}
 			}
-			hq[(size_t)lj * w + li] = (int)std::round(hh * 4.0 / (double)unit) * unit;
+			// Terrace steps broken up (RegionPageField._cells_gd): patches of half-up levels and of 0.25 m ramps, and a
+			// wandering step line, eased in from Belorgard's border.
+			bool half_up = false;
+			double hc = hh;
+			if (terr && (unit == 2 || unit == 4) && !padded && rd >= 6.0 && hh >= wl - 0.2) {
+				double bdx = std::fabs(x) - 256.0, bdz = std::fabs(z) - 256.0;
+				bdx = bdx > 0.0 ? bdx : 0.0;
+				bdz = bdz > 0.0 ? bdz : 0.0;
+				double tf = sstep(TR[0], TR[1], std::sqrt(bdx * bdx + bdz * bdz));
+				if (tf > 0.0) {
+					hc = hh + (vnoise(x * 0.83 + 5.5, z * 0.83 - 2.5, seed + 709) - 0.5) * TR[2] * (double)unit * tf;
+					if (unit == 2 && sl < 0.34) { // TERRACE_SLOPE
+						double pp = vnoise(x * 0.11 + 17.0, z * 0.11 - 29.0, seed + 701) * 0.78 + vnoise(x * 0.47 - 3.0, z * 0.47 + 13.0, seed + 703) * 0.22;
+						if (pp > 1.0 - TR[3] * tf) unit = 1;
+						else if (pp < TR[4] * tf) half_up = true;
+					}
+				}
+			}
+			int q = (int)std::round(hc * 4.0 / (double)unit) * unit;
+			if (half_up) q = (int)std::round(hc * 2.0 + 0.5) * 2 - 1;
+			hq[(size_t)lj * w + li] = q;
 			if (inner_j && li >= MARGIN && li < MARGIN + nw) {
 				int o = (lj - MARGIN) * nw + (li - MARGIN);
 				double fl = bil(FO), dr = bil(DY), rk = bil(RK), ms = bil(MS);

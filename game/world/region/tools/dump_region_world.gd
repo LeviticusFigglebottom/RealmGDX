@@ -10,6 +10,7 @@ extends SceneTree
 ##                       heights, with the river's water where a page draws it and a dot per tree of the flora scatter;
 ##   <name>_relief.png   the same cells as shaded relief with a contour every 5 m, roads, bridges, hamlet pads,
 ##                       the plan's bounds (white) and page borders (faint), to look for lips, kinks and lattice lines.
+## It first prints the `river check` line (`_river_check`); river_only=1 stops after it (seconds, no page built).
 ## profiles=1 also writes profile_<road>.png and profile_river.png: ground, road bed and water along each highroad
 ## and along the river, and prints the steepest stretch of each.
 ## Belorgard's own square is drawn from its own field. Pages are built one at a time (native kernel if present).
@@ -71,6 +72,10 @@ func _run() -> void:
 	design = RegionDesign.new()
 	design.setup(bel, seed_v, D.make_plan(seed_v, [], 0, overrides), use_native)
 	print("design: half %.0f, pages %d..%d, setup %d ms, native %s, biomes %s" % [design.half, design.page_min, design.page_max, design.setup_ms, design.native != null, str(design.biome_ids)])
+	var river_ok := _river_check()
+	if String(args.get("river_only", "0")) != "0":
+		quit(0 if river_ok else 1)
+		return
 	var views: Array[View] = []
 	var spec := String(args.get("views", "valley:%d,%d,%d,%d,2" % [-design.ext, -design.ext, design.ext, design.ext]))
 	for vs: String in spec.split(";", false):
@@ -350,6 +355,74 @@ static func _line(img: Image, v: View, a: Vector2, b: Vector2, col: Color) -> vo
 		var j := int(p.y)
 		if i >= 0 and j >= 0 and i < v.w and j < v.h:
 			img.set_pixel(i, j, col)
+
+
+## The river against the ground beside it, from the design alone (no page is built; `river_only=1` stops after it):
+## every 4 m along the river outside Belorgard's square and inside the plan's bounds,
+##   the least depth of the water over the bed in the river's middle (the design's bed; cells round it by 0.125 m);
+##   the lowest ground, against the river's level there, on lines square to the course from 16 m to 150 m off either
+##     bank edge, every 6 m (places inside Belorgard's square or within 12 m of another stretch of river left out).
+## Passes when the water is at least 0.5 m deep everywhere and no ground beside the river lies under its level.
+func _river_check() -> bool:
+	var sp := design.river_spline
+	var least := INF
+	var least_at := Vector2.ZERO
+	var low := INF
+	var low_at := Vector2.ZERO
+	var low_from := Vector2.ZERO
+	var stations := 0
+	var beside := 0
+	var under := 0
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	var carry := 0.0
+	for i in sp.size() - 1:
+		var a := sp[i]
+		var b := sp[i + 1]
+		var l := a.distance_to(b)
+		if l < 0.001:
+			continue
+		var dir := (b - a) / l
+		var t := carry
+		while t < l:
+			var p := a + dir * t
+			t += 4.0
+			if maxf(absf(p.x), absf(p.y)) <= 256.0 or maxf(absf(p.x), absf(p.y)) > design.half:
+				continue
+			var w := design.water_at(p.x, p.y)
+			if w < -999.0:
+				continue
+			stations += 1
+			var dpt := w - design.design_height(p.x, p.y)
+			if dpt < least:
+				least = dpt
+				least_at = p
+			design._river(p.x, p.y, o)
+			var hw := o[D.O_HW]
+			for side: float in [-1.0, 1.0]:
+				var nrm := Vector2(-dir.y, dir.x) * side
+				var off := hw + 16.0
+				while off <= hw + 150.0:
+					var q := p + nrm * off
+					off += 6.0
+					if maxf(absf(q.x), absf(q.y)) <= 256.0:
+						continue
+					design._river(q.x, q.y, o)
+					if o[D.O_EDGE] < 12.0:
+						continue
+					beside += 1
+					var g := design.design_height(q.x, q.y) - w
+					if g < 0.0:
+						under += 1
+					if g < low:
+						low = g
+						low_at = q
+						low_from = p
+		carry = t - l
+	var ok := stations > 0 and least >= 0.5 and low >= 0.0
+	print("river check: %s: %d stations; least depth of water over its bed %.2f m at (%.1f, %.1f); ground under river level beside it at %d of %d places, the lowest %.2f m %s the river's level at (%.1f, %.1f), beside (%.1f, %.1f)" % [
+		"PASS" if ok else "FAIL", stations, least, least_at.x, least_at.y, under, beside, absf(low), "over" if low >= 0.0 else "under", low_at.x, low_at.y, low_from.x, low_from.y])
+	return ok
 
 
 ## Ground (green), road bed (brown) and water (blue) along a line, 2 m a pixel across, 0.25 m a pixel up.

@@ -40,6 +40,9 @@ const SCARP_W_M := 46.0               # ... and is this wide: it ends before the
 const BANK_FLOOR_M := 1.25            # ground within FLOOR_NEAR_M of the river lies at least this far over its surface
 const FLOOR_NEAR_M := 150.0
 const FLOOR_FAR_M := 240.0
+const RIM_FROM_M := 300.0             # the far ring's closing rim begins this far past the open pages' edge,
+const RIM_FULL_M := 640.0             # ... stands in full from here to the ring's end (768 m),
+const RIM_Y := 230.0                  # ... and is this high at least (`sample_vista_height`)
 const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
 const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
 const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
@@ -1513,9 +1516,25 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 
 
 ## The far ring samples the same ground: it climbs from the bounds on, out to the horizon. (The design's own: a
-## farmstead's yard is a few far-ring cells at most and is not drawn there.)
+## farmstead's yard is a few far-ring cells at most and is not drawn there.) Toward its end the ring's ground is held
+## over a rim, RIM_Y and more: a gorge or a pass that ran out low to the ring's end left a slot through which a viewer
+## on high ground looked down past the end of the world. The rim is higher than any ground a player can reach, so
+## every sight line from reachable ground ends on ground (test_region_far). Nothing changes within RIM_FROM_M of the
+## open pages, so the ring still meets them without a step.
 func sample_vista_height(x: float, z: float) -> float:
-	return design_height(x, z)
+	var h := design_height(x, z)
+	var d := maxf(absf(x), absf(z)) - ext
+	if d > RIM_FROM_M:
+		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (RIM_Y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383))
+		if h < rim:
+			h = rim
+	return h
+
+
+## The far plane a camera needs so that the ground that closes its view is never cut off: the furthest the ring's rim
+## lies from any place a player can stand (corner to corner). 4,231 m for the default valley.
+func view_far_m() -> float:
+	return sqrt(2.0) * (half + WALL_M + ext + RIM_FULL_M)
 
 
 # ------------------------------------------------------------------ the sites' pads, off a built page
