@@ -26,7 +26,7 @@ class RegionKernel : public RefCounted {
 	int dg = 0;
 	int64_t seed = 1, gi = 0, gj = 0; // gi, gj: the region cell of this page's cell 0 (broad shade fields run on it)
 	double dx0 = 0, dz0 = 0, d_max = 0, x0 = 0, z0 = 0;
-	PackedFloat64Array terrace; // RegionPageField.terrace: [near, far, wander, ramp, half], or empty
+	PackedFloat64Array terrace; // RegionPageField.terrace: [near, far, wander, ramp, half, then x, z, r of each calm circle], or empty
 	PackedFloat32Array h, road, bed, river, slope, hw, forest, water, dry, rock, moss;
 	PackedByteArray kind, dir;
 

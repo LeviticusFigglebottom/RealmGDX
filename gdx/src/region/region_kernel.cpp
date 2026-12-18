@@ -126,7 +126,7 @@ Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedF
 	const float *H = h.ptr(), *RD = road.ptr(), *BD = bed.ptr(), *RV = river.ptr(), *SL = slope.ptr(), *HW = hw.ptr(), *FO = forest.ptr();
 	const float *WA = water.ptr(), *DY = dry.ptr(), *RK = rock.ptr(), *MS = moss.ptr();
 	const uint8_t *KD = kind.ptr(), *DR = dir.ptr();
-	const bool terr = terrace.size() == 5;
+	const bool terr = terrace.size() >= 5;
 	const double *TR = terrace.ptr();
 	for (int lj = 0; lj < wh; lj++) {
 		int64_t cj = cj0 + lj - MARGIN;
@@ -191,6 +191,11 @@ Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedF
 				bdx = bdx > 0.0 ? bdx : 0.0;
 				bdz = bdz > 0.0 ? bdz : 0.0;
 				double tf = sstep(TR[0], TR[1], std::sqrt(bdx * bdx + bdz * bdz));
+				// Hamlet pads and their skirts: as they were (RegionPageField.setup_page lists them after the five).
+				for (int k = 5; k < (int)terrace.size() - 2; k += 3) {
+					double qx = x - TR[k], qz = z - TR[k + 1];
+					if (qx * qx + qz * qz < TR[k + 2] * TR[k + 2]) { tf = 0.0; break; }
+				}
 				if (tf > 0.0) {
 					hc = hh + (vnoise(x * 0.83 + 5.5, z * 0.83 - 2.5, seed + 709) - 0.5) * TR[2] * (double)unit * tf;
 					if (unit == 2 && sl < 0.34) { // TERRACE_SLOPE

@@ -28,6 +28,7 @@ const TERRACE_SLOPE := 0.34               # patches only on ground gentler than 
 ## The five numbers above as the cell pass and the kernel read them; empty cuts every terrace on the one set of levels
 ## (as before the shape lane's second round: tools measure against it).
 var terrace := PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, TERRACE_WANDER, TERRACE_RAMP, TERRACE_HALF])
+const TERRACE_PAD_SKIRT_M := 28.0        # ... nor on a hamlet pad or within this of its edge (the design's skirt is 26 m)
 const LIP_SCALE := 0.31                   # grass over the lip (VoxelTerrainMesher.lip_drape): patches some 3 m across,
 const LIP_SHARE := 0.55                   # ... and the noise under this (times the ease from Belorgard's border) drapes it
 ## The mesher's turf lips: [near, far, noise scale, share, seed] (`setup_page` fills the seed); empty meshes every lip as
@@ -72,6 +73,10 @@ func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := tr
 	page = p
 	seed_val = p_seed
 	lip = PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, LIP_SCALE, LIP_SHARE, float(p_seed + 977)])
+	# The design's hamlet pads (x, z, radius, y) with their 26 m skirts: no terrace is broken up there.
+	terrace = PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, TERRACE_WANDER, TERRACE_RAMP, TERRACE_HALF])
+	for k in range(0, design._pads.size(), 4):
+		terrace.append_array(PackedFloat64Array([design._pads[k], design._pads[k + 1], design._pads[k + 2] + TERRACE_PAD_SKIRT_M]))
 	water_level = D.NO_WATER              # no one level: see d_water
 	var r := RegionGrid.page_rect(p)
 	x0 = r.position.x
@@ -363,7 +368,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 	mm.resize(nw * nh)
 	var rr := PackedByteArray()
 	rr.resize(nw * nh)
-	var terr := terrace.size() == 5
+	var terr := terrace.size() >= 5
 	for lj in wh:
 		var cj := cj0 + lj - MARGIN
 		var z := (float(cj) + 0.5) * CELL + z0
@@ -435,6 +440,13 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 				var bdx := maxf(absf(x) - 256.0, 0.0)
 				var bdz := maxf(absf(z) - 256.0, 0.0)
 				var tf := _sstep(terrace[0], terrace[1], sqrt(bdx * bdx + bdz * bdz))
+				# Hamlet pads and their skirts are cut as they were: pads win (`setup_page` lists them after the five).
+				for k in range(5, terrace.size() - 2, 3):
+					var qx := x - terrace[k]
+					var qz := z - terrace[k + 1]
+					if qx * qx + qz * qz < terrace[k + 2] * terrace[k + 2]:
+						tf = 0.0
+						break
 				if tf > 0.0:
 					hc = h + (ValleyLandscapeBuilder._vnoise(x * 0.83 + 5.5, z * 0.83 - 2.5, seed_val + 709) - 0.5) * terrace[2] * float(unit) * tf
 					if unit == 2 and slope < TERRACE_SLOPE:

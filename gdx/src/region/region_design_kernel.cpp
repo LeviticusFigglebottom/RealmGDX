@@ -286,7 +286,7 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	double fl = -200.0;
 	if (floor_.size() > 0) {
 		fl = lattice(floor_.ptr(), en, eorg, ecell, x, z);
-		if (h < fl) h = fl;
+		if (h < fl) h += (fl - h) * (1.0 - pad); // a hamlet's pad wins (RegionDesign._height)
 	}
 	o.water = NO_WATER;
 	if (edge < RIVER_REACH_M) {

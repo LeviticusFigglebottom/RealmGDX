@@ -1377,12 +1377,13 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 	var rise := _rise(x, z)
 	o[O_RISE] = rise
 	h += rise
-	# Beside the river the ground never lies under its surface (`_floor_ground`).
+	# Beside the river the ground never lies under its surface (`_floor_ground`); a hamlet's pad wins over it (the pad
+	# is the plan's level; its skirt eases from the pad to the floor).
 	var fl := -200.0
 	if not _floor.is_empty():
 		fl = _lattice(_floor, _en, _eorg, _ecell, x, z)
 		if h < fl:
-			h = fl
+			h += (fl - h) * (1.0 - pad)
 	# The river: banks never under its surface, then the channel.
 	o[O_WATER] = NO_WATER
 	if edge < RIVER_REACH_M:
