@@ -55,8 +55,9 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 
 ## Phase A round eight (2026-12-18, on integration `abe8c832`)
 
-**His own view is the game's first person.** `frames/r8_handover_*.png`: the hero backs from 3.6 m to 0.45 m off a wall and
-out again, one frame every 0.1 s (`roster_sheet.gd handover=1`). When the indoor lens comes inside 1.25 m of his head
+**His own view is the game's first person.** `frames/r8_handover_hero_room.png` and `frames/r8_handover_larder_barracks.png`:
+the hero backs from 3.6 m to 0.45 m off a wall and out again, one frame every 0.1 s, read left to right (`roster_sheet.gd
+handover=1`; in the larder and barracks a step aside so the wall behind him is stone, not the door). When the indoor lens comes inside 1.25 m of his head
 (level) it blends to his eye over 0.22 s and the weapons lane's view model comes up: hands, weapon, the shield's rim. Out
 again at 1.4 m the same way. Built on my side only (`PlayerController.own_view_t`, `first_person_picture()`); no hook was
 needed in the first-person code (note in `requests/weapons.md`).
@@ -68,6 +69,10 @@ needed in the first-person code (note in `requests/weapons.md`).
   and block impact play, the trail rides the view model's blade, the crosshair shows, block sparks sit at guard height.
   **Timing stays third person** (`view` is still `tp`): a wall at his back does not change his weapon's speed.
 - The near plane goes to first person's while the picture is his own (no wall clipping at 0.03 m).
+- Held 0.3 s once in: standing still 1 m off the cistern's wall the view went in and out a few times a second
+  (`OWN_VIEW` 0.00 .. 0.68 over 30 frames in `roster_sheet rooms=1`): the arm's side step and its length feed each other
+  near a wall. In at once; out only after the arm has been past 1.4 m for 0.3 s (in the strips the hand back comes
+  0.2 s later than without it). A teleport lets the hold go.
 
 **The alcove** (item 2): a small light goes with his eye while the view is his own (`InteriorView.own_view`, 0.9 m behind
 and 0.25 m above the lens, energy 0.7, reach 4 m, falloff 1.0). The first try (at the lens, 0.9, falloff 1.4) turned a
@@ -76,8 +81,8 @@ grey stone with its courses; it is mine (InteriorView), no other lane's.
 
 **Over the shoulder** (item 3): the lens stands 0.70 m right and 1.62 m up (was 0.55 / 1.52). Tried 0.85: the arm hit the
 side walls, the guardroom and the hero room went to his own view and in the cistern the lens left the room; back to 0.70.
-`frames/r8_rooms_foes.png` is the seven rooms with the occupants drawn, `frames/r8_spider_fight.png` and
-`frames/r8_goblin_fight.png` the two fights (fight_log, policy new). The helmet and shield are about 29% of the width and
+`frames/r8_rooms_foes.png` is the seven rooms with the occupants drawn (`rooms=1 foes=1`), `frames/r8_spider_fight.png`
+(cistern) and `frames/r8_goblin_fight.png` (guardroom) the two fights (fight_log, policy new, peak frames). The helmet and shield are about 29% of the width and
 half the height in an unlocked room frame at 1.6 m; locked, the fight framing puts him in the middle at a tenth of the frame.
 
 **Props in front of the lens** (item 5): the interior cut's tube widens near the lens (0.45-0.75 m at the hero, 0.80-1.10 m
@@ -92,8 +97,35 @@ Scenes told in `requests/prod-scenes.md`.
 **skeleton_risen** (item 7): creatures wrote that the poses exist; mapped in DungeonBestiary (`CREATURE_OF`, three crowds by
 `uid % 3`: bare; ragged with sword; mailed with axe, two-handed `rear_2h`/`strike_2h`; `heap` while dormant, `rise` when
 woken, `dead` held while waiting to knit, `reassemble`). It switches on only when `CreatureLibrary.has("skeleton_risen")`,
-i.e. once `claude/prod-creatures` reaches an integration. Win rates untouched: combat-anim has not written that its keys
+i.e. once `claude/prod-creatures` reaches an integration. Seen in `frames/r8_crypt_skeleton_risen.png` (the crypt fight on a
+throwaway merge of creatures fb73fe64+ with this branch, deleted after): the three looks stand, fight and lie. Win rates untouched: combat-anim has not written that its keys
 are on new frames. No crash this round (`+0x30c692a`).
+
+**Still wrong (honest):**
+- In the crypt's own-view frames a pillar beside a wall torch fills half the frame, burned near white at arm's length
+  (`r8_crypt_skeleton_risen` hit_1, hit_taken_0). It is the torch (2.4, my round-four light), not the own-view light; it
+  was there in round seven too. Nothing stands between lens and hero there: the lens is his eye.
+- The first frame of the hand-over still shows his helmet large beside the rising sword (one frame, 0.1 s).
+- Over the shoulder unlocked at 1.6 m the helmet and shield still read big (about a seventh of the frame by area, a third
+  of the width). Moving further right than 0.70 m costs more than it gives (see above). Locked fights frame him smaller.
+- In the spider fight he is in his own view more often than not: the cistern's walls are near wherever he backs.
+- Door jambs cut near the lens show as a dithered curtain (`r8_goblin_fight` kill_1, `r8_crypt` hit_0): cut, as asked,
+  but the dither reads as smoke at that size.
+
+| Check (round eight) | Result |
+|---|---|
+| feel_integrated | 49 of 49 |
+| live_rules | 5 of 5 |
+| valley_spell_hud | 13 of 13 |
+| camera, lock-on, cursor | 60 of 60 |
+| actor fade, stick | 45 of 45 |
+| two players | 19 of 19 |
+| vault fight (`-- --player-session`) | 18 of 18 |
+| vault hero | 11 of 11 |
+| ws8 occupants, ws8b species hooks | 11 of 11, 10 of 10 |
+| save_audit --check | OK (a stale row for `roster_sheet.gd` removed: the tool writes no JSON since round six) |
+
+Skipped: the whole suites, fight_log win-rate tables (no retune this round), data_tools_ci (no data touched).
 
 ## Phase A round seven (2026-12-17, on integration `ef298243`)
 

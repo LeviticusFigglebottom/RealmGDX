@@ -1061,6 +1061,9 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 ## own pitch; under TP_HEAD_HIDE_BOOM his head, chest and arms are hidden and the view is his own.
 const INTERIOR_POST_M := 0.95             # what this much of the boom's path holds is a post, not a wall
 const INTERIOR_OWN_BLEND_S := 0.22        # the hand-over to his eye and back
+const INTERIOR_OWN_HOLD_S := 0.3          # once his own view, the arm must be out past the mark this long before it hands back
+var _own_hold_t := 0.0
+var _tp_pivot_jumped := false
 const INTERIOR_OWN_HEAD_BACK := 0.3       # his head is hidden past this much of the blend (drawn again under it) ...
 const INTERIOR_OWN_HANDS_AT := 0.1        # ... and his hands are up from this much, rising from below the frame until
 const INTERIOR_OWN_HANDS_UP := 0.45       # this much: the two overlap, so no frame of the blend shows an empty room ...
@@ -1332,9 +1335,11 @@ func update_camera(dt: float = -1.0) -> void:
 	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
 	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
 	if snap or target_base.distance_to(_tp_pivot_pos) > 2.5:
+		_tp_pivot_jumped = _tp_pivot_init and not snap      # (a teleport: what held the last place's view lets go)
 		_tp_pivot_pos = target_base
 		_tp_pivot_init = true
 	else:
+		_tp_pivot_jumped = false
 		var kh := 1.0 - exp(-TP_FOLLOW_HORIZ_RATE * eff_dt)
 		var kv := 1.0 - exp(-TP_FOLLOW_VERT_RATE * eff_dt)
 		_tp_pivot_pos.x = lerpf(_tp_pivot_pos.x, target_base.x, kh)
@@ -1432,7 +1437,15 @@ func update_camera(dt: float = -1.0) -> void:
 	# Indoors his own view is the game's first person (round eight): the lens goes on to his eye over a short blend and
 	# the view model (hands, weapon, shield rim) comes up; out again the same way. `view` stays third person, so the
 	# weapon's timing table does not change because he backed into a wall.
-	var want_own := 1.0 if (hide_head and inside) else 0.0
+	# Held for a moment once in: standing still in the cistern the arm pumped (its side step and its length feed each other
+	# near a wall) and the view went in and out a few times a second. In at once, out only after INTERIOR_OWN_HOLD_S clear.
+	if hide_head and inside:
+		_own_hold_t = INTERIOR_OWN_HOLD_S
+	elif snap or not inside or _tp_pivot_jumped:
+		_own_hold_t = 0.0
+	else:
+		_own_hold_t = maxf(0.0, _own_hold_t - eff_dt)
+	var want_own := 1.0 if (inside and (hide_head or _own_hold_t > 0.0)) else 0.0
 	own_view_t = want_own if snap else move_toward(own_view_t, want_own, eff_dt / INTERIOR_OWN_BLEND_S)
 	# Indoors the head goes with the blend (half way), not on the frame the arm comes inside the mark; outdoors as before.
 	var hide_now := own_view_t > INTERIOR_OWN_HEAD_BACK if inside else hide_head
