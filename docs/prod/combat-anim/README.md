@@ -638,3 +638,29 @@ from behind, the held heavy wind-up, guard, front ready, front relaxed carry), `
 Gates (final tree 44224067): windup face 98/98; weapon_fit 3p 10 failed (Dane axe light left edge now passes); hand_grip
 777 checks, 48 failed, 0 waiting (no right-hand thrust failures; left hand: spear thrust 87, halberd thrust 80); arm_clear
 20; test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302; swing_contact 30/30; fp_ribbon 197/197.
+
+## Round eleven: not started (where the round ten session stopped, 2026-12-18)
+
+Tip b36b2082 holds round ten. No round eleven code was written. Notes for the next session:
+
+- **Item 5, hit_zones numbers already measured** (test_rig, heavy thrust at the two-handers' ready): with feet 0.6/6.0/35 it
+  failed "heavy thrust lands on the leg (torso) at height 0.86 m, -0.000 m from that box"; with `_FEET_GREAT` 2.2/6.0/45 at
+  0.84 m. The current stagger 0.4/4.0/30 passes (174/174). The blow lands exactly on the torso/leg box edge: a hurtbox
+  rule, not the pose, is what decides it (the lead's call with combat-feel).
+- **Item 1, free hand akimbo:** `_L_HANG` (wrist 6.0, 2.2, 1.2, forearm level and forward) is what reads as a fist on the
+  hip in the relaxed carries (blade_1h, heavy_2h, polearm, blade_2h, staff, dagger rest), and `_L_GUARD` at ready. Bow rest
+  uses `_R_CARRY` for the empty right hand. Plan: a hanging `_L_HANG` (wrist lower, near 5.6, 0.2, 0.8) checked with
+  `tools/combat_anim/stick.py` (the shield rest has its own left arm and is unaffected); the lone sword's ready free hand as
+  the dagger's warding hand (wrist 4.8, 5.2, 5.6, out 0.6, 0.2, 0.8).
+- **Item 2, spear couch from the front:** in the torso frame the body turns about 60 degrees (hips -38, torso -22), so the
+  couch's `fwd` x/z sets the world angle: 60 - atan(x/z) degrees right. Now 20 right; about 8-10 right is x 0.76, z 0.60,
+  y 0.25 (check the wrist with `sug.py`; it will show less shaft from behind).
+- **Item 3, dagger:** same sum (trunk 34 degrees): `fwd` (0.45, 0.45, 0.77) puts the point about 5 degrees right of the foe.
+- **Item 4, the edge look-ahead (design, not written):** in `RigActor._edge_roll`, when `_edge_side == 0` (the cut's ramp
+  begins), save `fsm.clip_t`, set a planning flag (so `_edge_roll` returns at once while planning), and `_pose_at(t)` at
+  about 9 times from active[0] to active[1]; at each read the tip, the weapon basis and the hand/forearm, take the travel
+  from the tip deltas, and for each edge (+Z `ang`, -Z `other`) sum `|m - _wrist_kept(hand, axis, m)|`. Choose the edge with
+  the smaller cost (weigh the arc's end), hold it through the cut (no switch), then `_pose_at(saved)`. Prove with
+  `GATES=probe PROBES="arming_sword:right:0 arming_sword:left:0"` (today: right flips at t18, left at t19) and keep
+  weapon_fit at 10.
+- Item 6 unchanged from round ten (Dane axe and hammer right wind-up 90 at WINDUP 0.17; arm surfaces 1.70-2.19).
