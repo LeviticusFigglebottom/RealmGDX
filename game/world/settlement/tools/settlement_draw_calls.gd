@@ -28,6 +28,8 @@ func _main() -> void:
 	root.add_child(r.vw)
 	r.vw.build_valley(null, 0, {"region": true, "build_visuals": true, "build_dungeon": false, "build_nav": false, "seed": seed})
 	r.dc = DC.new()
+	if r.vw.region != null:                       # the pager looks where the runner stands (as Runner.build sets it)
+		r.vw.region.focus_fn = func() -> Array[Vector3]: return [r.at] as Array[Vector3]
 	print("valley built (region on, seed %d) in %d ms" % [seed, Time.get_ticks_msec() - t0])
 	var worst := 0
 	var recs: Array = r.vw.region.design.settlement_recs if r.vw.region != null and r.vw.region.design != null else []
@@ -38,7 +40,7 @@ func _main() -> void:
 	for rec: Dictionary in recs:
 		var c: Vector2 = rec["pos"]
 		var arr: Vector2 = rec["arrival"]
-		var settled: bool = await r.settle(Vector3(c.x, 0.0, c.y), 300.0)
+		var settled: bool = await r.stand(Vector3(c.x, 0.0, c.y), 300.0)
 		r.collect()
 		var views: Array = []
 		var look := (c - arr).normalized()
