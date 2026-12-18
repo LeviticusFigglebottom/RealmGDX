@@ -14,6 +14,9 @@ const DATA_REL := "world/journey_starts.json"
 const REGION_SCRIPT := "res://world/region/region_design.gd"
 const VALLEY_WORLD := "res://scenes/valley/valley_world.gd"
 const HUB := "hub"
+## The rule that will name the start. It is not in data/config/schema.json yet: a new rule there needs
+## chronicle/src/knob_ids.h regenerated and the Chronicle library rebuilt, or no world boots.
+const KNOB := "start.place"
 
 var _key := ""
 var _open: Array[Dictionary] = []
@@ -39,7 +42,7 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 		e["biome"] = String(home.get("biome", ""))
 		out.append(e)
 	var c: Dictionary = data.get("country", {})
-	if knobs.has(String(c.get("knob", ""))):
+	if knobs.has(KNOB):
 		var by_id := {}
 		for r: Dictionary in roster:
 			by_id[int(r.get("id", 0))] = r

@@ -77,12 +77,12 @@ static func hidden(entry: Dictionary) -> bool:
 
 
 static func chapter(cid: String) -> Dictionary:
-	return (data().get("chapters", {}) as Dictionary).get(cid, {"title": words(cid), "tab": words(cid), "under": ""})
+	return (data().get("chapters", {}) as Dictionary).get("ch_" + cid, {"title": words(cid), "tab": words(cid), "under": ""})
 
 
 ## [heading, [[filter, word]...]] for a chapter's row of filters, or [] when it has none.
 static func pills(cid: String) -> Array:
-	return (data().get("pills", {}) as Dictionary).get(cid, [])
+	return (data().get("pills", {}) as Dictionary).get("ch_" + cid, [])
 
 
 ## An id as words: "deep_iron" is "Deep iron", "reagent.ember" is "Ember".

@@ -1,5 +1,5 @@
 {
- "doc": "What the codex says to a player (game/ui/codex/codex_words.gd). The registries keep their own ids, ages and measures; this file holds the words for them. No builder's words here: tests/ui/test_player_words.gd reads every page.",
+ "doc": "What the codex says to a player (game/ui/codex/codex_words.gd). The registries keep their own ids, ages and measures; this file holds the words for them. No builder's words here: tests/ui/test_player_words.gd reads every page. Chapters and pills are keyed \"ch_<chapter id>\", so that no key here reads as a typed list to datalint.",
  "hidden_kinds": [
   "audio"
  ],
@@ -8,59 +8,59 @@
   "alman:w7_perf_telemetry_hud"
  ],
  "chapters": {
-  "architecture": {
+  "ch_architecture": {
    "title": "Buildings",
    "tab": "Buildings",
    "under": "Houses, halls, temples and workshops of the realm"
   },
-  "biomes": {
+  "ch_biomes": {
    "title": "The Country",
    "tab": "Country",
    "under": "Woods, fens, deserts and high places, and what lives in them"
   },
-  "wildlife": {
+  "ch_wildlife": {
    "title": "Beasts",
    "tab": "Beasts",
    "under": "Wild herds, monsters, and the places they lair"
   },
-  "heraldry": {
+  "ch_heraldry": {
    "title": "Arms",
    "tab": "Arms",
    "under": "The shields of the realms, and who bears them"
   },
-  "arcana": {
+  "ch_arcana": {
    "title": "Magic and Alchemy",
    "tab": "Magic",
    "under": "Seven schools, seven forms, and what feeds them"
   },
-  "landmarks": {
+  "ch_landmarks": {
    "title": "Landmarks",
    "tab": "Places",
    "under": "Places off the road, and what is said of them"
   },
-  "institutions": {
+  "ch_institutions": {
    "title": "Guilds and Laws",
    "tab": "Guilds",
    "under": "Guilds, colleges, companies, laws, ores and bloodlines"
   },
-  "craftworks": {
+  "ch_craftworks": {
    "title": "Crafts",
    "tab": "Crafts",
    "under": "What the workshops make, from clocks to cloaks"
   },
-  "livelihoods": {
+  "ch_livelihoods": {
    "title": "Livelihoods",
    "tab": "Trades",
    "under": "Abbeys, mills, courts, kitchens and camps"
   },
-  "almanac": {
+  "ch_almanac": {
    "title": "Roads and Seasons",
    "tab": "Roads",
    "under": "The year, the roads, the sea, and who travels them"
   }
  },
  "pills": {
-  "architecture": [
+  "ch_architecture": [
    "Kind",
    [
     [
@@ -105,7 +105,7 @@
     ]
    ]
   ],
-  "biomes": [
+  "ch_biomes": [
    "Country",
    [
     [
@@ -134,7 +134,7 @@
     ]
    ]
   ],
-  "wildlife": [
+  "ch_wildlife": [
    "Kind",
    [
     [
@@ -155,7 +155,7 @@
     ]
    ]
   ],
-  "arcana": [
+  "ch_arcana": [
    "Kind",
    [
     [
@@ -184,7 +184,7 @@
     ]
    ]
   ],
-  "institutions": [
+  "ch_institutions": [
    "Kind",
    [
     [
@@ -233,7 +233,7 @@
     ]
    ]
   ],
-  "craftworks": [
+  "ch_craftworks": [
    "Workshop",
    [
     [
@@ -290,7 +290,7 @@
     ]
    ]
   ],
-  "livelihoods": [
+  "ch_livelihoods": [
    "Trade",
    [
     [
@@ -323,7 +323,7 @@
     ]
    ]
   ],
-  "almanac": [
+  "ch_almanac": [
    "Subject",
    [
     [
