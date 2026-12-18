@@ -89,6 +89,15 @@ func _init() -> void:
 	_rebuild_subsystems(1)
 
 
+## P1 perf (round five, wave7 P24): called once the valley that owns this session is freed. Its subsystems hold
+## the session (adapters, bound callables) and each other, so the graph was a ring of reference cycles and every
+## valley's session (about 125 MB) outlived it. Dropping the session's own object members breaks them.
+func release() -> void:
+	for pr: Dictionary in get_property_list():
+		if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and int(pr["type"]) == TYPE_OBJECT:
+			set(pr["name"], null)
+
+
 func _rebuild_subsystems(seed_val: int) -> void:
 	game_session = GameSession.new(seed_val, "", true)
 	game_session.set_threads(4)
@@ -1030,7 +1039,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 			body = String(body_map.get(deed_kind, "")),
 		})
 		surfaces.submit(player_slot, &"add_map_pin", {
-			pos = Vector2i(int(valley_map.hamlet_by_settlement(sid).get("index", 0)), deed_history.size() + 1),
+			pos = SettlementReasons.pin_pos(self, sid, Vector2i(int(valley_map.hamlet_by_settlement(sid).get("index", 0)), deed_history.size() + 1)),  # B1: region on, the settlement's place
 			label = String(title_map.get(deed_kind, deed_kind)),
 			confidence = 100,
 		})

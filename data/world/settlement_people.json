@@ -1,0 +1,19 @@
+{
+  "format": "realm-settlement-people",
+  "schema_version": 1,
+  "doc": "Tunables of game/world/settlement/settlement_people.gd: who lives in an outlying settlement, what they do by the hour. Kind names are those of settlement_rules.json (building types, centre piece types).",
+  "entity_base": 4700,
+  "household": {"size_by_wealth": [[2, 3], [2, 4], [3, 5], [4, 6]], "elder_p": 0.2, "youth_p": 0.4, "male_p": 0.5},
+  "workers": {"base": 1, "extra_wealth": 2, "extra": 1},
+  "jobs": {
+    "granary": "farmer", "fishery": "fisher", "sawmill": "woodcutter", "charcoal_camp": "woodcutter",
+    "mine_head": "miner", "smithy": "smith", "trading_post": "trader", "tavern": "innkeep"
+  },
+  "home_role": "commoner",
+  "child_role": "child",
+  "notable_job_roles": ["innkeep", "smith", "trader", "farmer", "fisher", "woodcutter", "miner", "merchant", "baker", "weaver"],
+  "bed": {"price_by_wealth": [3, 5, 8, 14]},
+  "stall": {"market_piece": "market_stall"},
+  "age_bands": {"child_below": 14, "youth_below": 24, "elder_from": 60},
+  "schedule": {"wake": 6, "work_from": 7, "midday": 12, "back_to_work": 13, "evening": 18, "home": 21, "inn_p": 0.4, "centre_p": 0.6, "idle_centre": 10}
+}
