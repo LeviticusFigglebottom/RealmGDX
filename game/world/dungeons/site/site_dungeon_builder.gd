@@ -1692,11 +1692,13 @@ class _B extends RefCounted:
 				a += bay
 				continue
 			# find the walls across at this bay
+			# in a room the posts stand inside its own walls (never out in a doorway's corridor)
+			var reach := 0 if not rm.is_empty() else 6
 			var w0 := cm
-			while w0 > c0 - 6 and air(u if ax == 0 else w0 - 1, fy + 2, w0 - 1 if ax == 0 else u):
+			while w0 > c0 - reach and air(u if ax == 0 else w0 - 1, fy + 2, w0 - 1 if ax == 0 else u):
 				w0 -= 1
 			var w1 := cm
-			while w1 < c1 + 6 and air(u if ax == 0 else w1 + 1, fy + 2, w1 + 1 if ax == 0 else u):
+			while w1 < c1 + reach and air(u if ax == 0 else w1 + 1, fy + 2, w1 + 1 if ax == 0 else u):
 				w1 += 1
 			for t in 2:
 				for side: int in [w0, w0 + 1, w1 - 1, w1]:

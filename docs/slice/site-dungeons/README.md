@@ -34,6 +34,36 @@ Everything is data-first: `data/dungeons/site_rules.json` (core: tiers, styles, 
 Two kinds share one style (flooded and lava depth); they differ in hazard, mechanics weights (water level vs lever
 bridges), purposes, factions and dressing.
 
+## Variants: no two seeds give the same place
+
+Each style has structural variants, chosen per level by weight (`site_rules.json` `styles.<style>.variants`, a
+kind may override them with its own `variants`), and every variant jitters room sizes, spine and branch lengths,
+grid extents and door points, so even the same variant differs. The level records its `variant`.
+
+| style (kinds) | variants |
+|---|---|
+| axial (barrow) | long_barrow (transepts at uneven spacing and length, a great end chamber), dog_leg (the way bends twice), one_flank (chambers on one side only), twin_passage (two passage graves from one forecourt), ring_mound (a ring passage round the central mound chamber), court_cairn (a wide forecourt with flanking cists, a gallery of chambers in series); any may keep a collapsed spur (a crawl to a dead chamber) |
+| great_halls (delve_hold) | long_hall (a chasm and winch bridge at a varying place along it), cross_hall (the hall across the axis), stepped (halls in series, each a tier lower: floors 56/40/24), quarter (a gallery off the hall to workshops behind doors); every variant may have a gatehouse with a killing corridor, sometimes bent, and a hall one or two cells wide |
+| concentric (sunken_temple) | cloister (1x1, 2x2 or 3x3 sanctum), off_centre (sanctum against one side, an L or U cloister, chapels beyond), double_ring, cruciform (nave, crossing, uneven transepts, the sanctum as the apse), court (an avenue up to a small cloister court) |
+| stack (spire, per storey) | radial (some rooms two cells long, small closets), turrets (a ring of rooms, round corner turrets), split_level (half the storey a half-flight up), gallery (the well at the end of a long gallery), offset_well; the storey turns, the ground storey is the widest |
+| lattice (catacomb) | block, long, cross_plan (corners left in the rock), ring (galleries round a solid core), nave (a long central gallery hall) |
+| channel_grid (sewer) | grid (from any corner), trunk (branch channels ending in cisterns), ring_main (cross channels inside), outfall (a fan from one wall) |
+| drift (mine) | straight, bent (the drift turns with the vein), twin (main and return drifts joined by cross-cuts), incline (every working on one side, raised) |
+| den (lair) | chain, branching, hub (a great central cavern reached by one tunnel), fork (two arms from near the mouth) |
+| terraced (flooded / lava depth) | lake (centred), offset (against one side), long (elongated) |
+| organic, compound, burrow | grown footprints (already different every seed) |
+
+Rooms are split over the levels unevenly (each level weighted 0.75-1.3). Gate: `test_site_dungeon_plan.gd` V:<kind>.
+
+## Room scale (docs/SCALE.md: 16 voxels a metre, people 26 tall, capsule radius 4.5)
+
+`room_half` / `pitch` per kind (kinds.json): barrow 28-40 / 116, delve_hold 30-43 / 122, sunken_temple 28-40 / 112,
+cave 28-42 / 122, ruin_hideout 28-40 / 94, spire 26-36 / 100, flooded and lava depth 26-36 / 104, lair 34-50 / 144;
+narrow kinds catacomb and warren 22-28 / 84, mine 22-32 / 100, sewer 22-30 / 112. Rooms tagged `great` (end
+chambers, mounds, stepped halls, the great den) and boss rooms fill their cells; set pieces are the largest rooms.
+Every style keeps its grid within `geometry.max_level_xz` (640): at the default `dungeon.depth` 1-3 a tier 5-6
+barrow, temple or depth fits fewer rooms per level than the tier asks (lint floor 5 holds; at depth 1-6 all fit).
+
 ## Depth tiers (site_rules.json `tiers`)
 
 | tier | rooms | levels (before `dungeon.depth`) | secrets | locks | traps per room | mechanics | rewards |
@@ -77,8 +107,11 @@ with the tier (guards 1+t/3 .. 2+t/2, a boss escort from tier 2, a second boss b
 - `test_site_dungeon_plan.gd`: 13 kinds x 200 seeds x tiers 1-6 lint clean (solvable, every room reached, keys before
   locks, boss behind every spine lock, secrets hidden, shortcut deep-to-shallow, rooms and corridors inside the level
   and clear of each other, stairs at rise 4 per going 6, corridors >= 20 x 32); rooms grow with tier; same record ->
-  same digest; next seed differs; every layout style has its own topology signature; each of the six `dungeon.*`
-  knobs changed in a test changes the plan; a lava tube in the ashlands is mostly a lava depth. 48/48, ~32 s.
+  same digest; next seed differs; corridors of different edges keep (w_a + w_b) / 2 + min_rock apart except where
+  both leave one room by different walls (CORRIDORS_TOO_CLOSE); per kind at tiers 2-5, 24 consecutive seeds never
+  give neighbours the same first level (topology plus room boxes to the metre) and take >= 8 topologies; every
+  layout style has its own topology signature; each of the six `dungeon.*` knobs changed in a test changes the plan;
+  a lava tube in the ashlands is mostly a lava depth. 61/61, ~55 s.
 - Voxels, occupants, lights, budgets, play rules and the voxel playthrough: [REALIZER.md](REALIZER.md)
   (`test_site_dungeon_build.gd`, `test_site_dungeon_play.gd`, `site_dungeon_viewer.gd --budget`); frames/ and
   [CAMERAS.md](CAMERAS.md); live wiring for the lead: [WIRING.md](WIRING.md); entrances: [ENTRANCES.md](ENTRANCES.md);

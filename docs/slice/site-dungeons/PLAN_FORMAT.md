@@ -38,7 +38,7 @@ stats {rooms, levels, edges, loops, secrets, locks, dead_ends}, digest String (s
 ### Level
 
 ```
-index int, size Vector3i (voxels, level-local volume), floors [int] (floor y tiers used),
+index int, size Vector3i (voxels, level-local volume), floors [int] (floor y tiers used), variant String (the style's structural variant, "" for none),
 entry String (room id where this level is entered), exit_down String ("" on the last level),
 rooms {id: Room}, edges [Edge]
 ```
@@ -82,6 +82,7 @@ Mechanic {id, kind "lever_bridge"|"collapse_floor"|"water_level"|"portcullis"|"l
   secret edge; the boss room is reached only after every lock on the spine.
 - No key behind its own lock; a level's exit is reachable; the shortcut's `from_room` is deeper than its `to_room`.
 - Rooms and corridor boxes lie inside the level volume with a 6-voxel rock margin; rooms never overlap each other;
-  corridors cross rooms only at their own ends.
+  corridors cross rooms only at their own ends; corridors of different edges leave at least `geometry.min_rock` of
+  rock between them, except two leaving one room through different walls.
 - Counts by tier (data): rooms, levels, secrets, locks; deeper tiers add mechanics and traps.
 - Same record and knobs -> byte-equal plan (digest); a different seed -> a different plan.
