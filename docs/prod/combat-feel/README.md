@@ -55,12 +55,19 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 
 ## Where I stopped (kept current after every push)
 
-Round eleven is partly done. The full status is in `realm_claude/requests/lead_combat-feel_r11.md`, outside git, and
-in the section below. Owed:
+Round twelve is in progress: the r11 next steps, and why the hero goes down. Full status is in
+`realm_claude/requests/lead_combat-feel_r12.md`, outside git.
 
-- the vault lock-on strip: lock-on does not acquire in that run;
-- the 124-spot census run;
-- why the hero goes down while the occupants are frozen (tool runs only).
+Found and fixed:
+- **The hero going down with frozen monsters is a tool artefact.** The host ticks the bestiary itself, so disabling the
+  node froze nothing. The new `DungeonBestiary.hold_still` really holds the occupants.
+- **The vault lock-on miss has the same cause.** The skeletons had walked off behind pillars.
+- **The lock now also sees a low foe's top**, so clutter on the floor no longer breaks a lock on a spider.
+- **A rest now frames whole bodies**, head to feet, for him and for the foe.
+
+Owed:
+- reruns of the windowed strips: the barrow and vault lock-on orbits, and the rest with foes;
+- the 124-spot census run (the windowed runs wait behind other lanes for both render locks).
 
 ## Phase A round eleven (2026-12-18, partial; on integration `6453f306`)
 
