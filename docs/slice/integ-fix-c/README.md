@@ -341,3 +341,25 @@ one `want_region` line in `build_valley`. `data/config/schema.json`, `chronicle/
 **Frames owed:** none (no visual change).
 
 **Not done:** the INBOX 01:14 StringName determinism scan was not in this session's brief.
+
+## Hand-over addendum (integration `eaaf71f4`)
+
+- `7094e32e` merges `eaaf71f4`. One conflict, the header of `test_m6_integrated.gd`: kept both (43 client prefs,
+  37 per player, from integration; 276 knobs from `start.place`). The assertions merged by themselves.
+- `79fb4214`: on that merge P4-06 failed again, 9/10 with `unranged=2`, `DungeonBestiary/Occupants_skeleton_mailed`
+  and `Occupants_skeleton_ragged` (the per-look skeleton crowds). They now get the barrow's `draw_range` in
+  `_build_visuals`, the same fix as the spider crowd in round three: 10/10, `unranged=0`.
+  `test_config_validator_and_calendar_hud` G01 still expected 40 prefs (34 per player) on integration; it now
+  expects 43 (37), the same line `claude/cloud-c-config` has, so the two merge cleanly. 27/28 -> 28/28.
+- Trial merge of `claude/cloud-c-config` `2288e7da` on top (scratch worktree, not pushed): two conflicts.
+  `data/config/schema.json`, end of `knobs`: config adds `reach`/`reach_waits_on` to `rng.salt.plr` where
+  `start.place` is appended. Fix: keep config's lines and then `start.place`, plus `"reach": "pending"` and a
+  `reach_waits_on` (config gives every knob a `reach`). `test_m6_integrated.gd` at two widget-count checks: take
+  config's `offered_keys()` form (a hidden knob is not offered). After that, `gen_knob_ids.py` leaves `knob_ids.h`
+  as it is, `config_docs.py` gives the auto-merged `CONFIG_SCHEMA.md` again, and `data_tools_ci.sh` passes 57/57.
+
+Gates on `79fb4214` (integration `eaaf71f4` merged, toolchain rerun): test_m6_integrated PASSED=18034 FAILED=0;
+test_config_validator_and_calendar_hud 28/28; test_overhaul_p6b_live_combat 11/11; test_overhaul_p4_valley_world 10/10;
+test_ws7_economy 57/57; test_bandit_captain_notice 8/8; test_step0_core 509/509; test_valley_region_on and
+test_settlement_start PASS; Chronicle goldens 6/6 OK and m4_regressions ALL PASS (Linux); data_tools_ci.sh 55/55.
+Further shared file edited: `game/world/dungeons/dungeon_bestiary.gd` (`_build_visuals`, one line).
