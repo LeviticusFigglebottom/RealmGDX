@@ -53,6 +53,21 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
+## Where I stopped (kept current after every push)
+
+Round eleven is in progress. The full status, the run commands and the queued runs are in
+`realm_claude/requests/lead_combat-feel_r11.md`, which is outside git.
+
+- Done:
+  - own view from 1.0 m;
+  - a rest frames a foe within 12 m;
+  - the lock-on keeps the foe in frame and recentres after a dodge;
+  - the vault lock-on provider.
+- Owed:
+  - strips: rest with foes, barrow and vault lock-on orbits, and the 124-spot vault census;
+  - gate reruns;
+  - the round-eleven README section.
+
 ## Phase A round ten (2026-12-18, on integration `4881c47a` + `origin/claude/prod-scenes`)
 
 Strips: `frames/r10_sit.png` (larder: hand-over, sit down, rest, get up, hand-back), `frames/r10_handback.png`
