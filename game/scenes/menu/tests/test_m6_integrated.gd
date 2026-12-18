@@ -258,11 +258,21 @@ func _test_client_prefs_store() -> void:
 # T3: M6SchemaConfig (275 knobs, 6 presets, dynamic knob, GameSession parity, Forecast)
 # ------------------------------------------------------------------------------
 
+func _schema_file_knob_count() -> int:
+	var path := ProjectSettings.globalize_path("res://").path_join("../data/config/schema.json").simplify_path()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary and (parsed as Dictionary).get("knobs") is Array:
+		return ((parsed as Dictionary)["knobs"] as Array).size()
+	return -1
+
+
 func _test_schema_config() -> void:
 	var cfg := M6SchemaConfig.new()
 	var lr := cfg.load_all()
 	_check(bool(lr["ok"]), "schema_load_ok", String(lr.get("error", "")))
-	_check(int(lr["knob_count"]) == 275, "schema_275_knobs", "got %d" % int(lr["knob_count"]))
+	# Lane M: the count follows data/config/schema.json (275 at the M6 pin, lanes add knobs) instead of a fixed number.
+	var file_knobs := _schema_file_knob_count()
+	_check(file_knobs >= 275 and int(lr["knob_count"]) == file_knobs, "schema_275_knobs", "got %d of %d" % [int(lr["knob_count"]), file_knobs])
 	_check(int(lr["group_count"]) == 25, "schema_25_groups", "got %d" % int(lr["group_count"]))
 	_check(int(lr["preset_count"]) == 6, "schema_6_presets", "got %d" % int(lr["preset_count"]))
 
@@ -271,7 +281,7 @@ func _test_schema_config() -> void:
 	root.add_child(host)
 	var ui := cfg.build_ui(host, {"default_tier": "basic"})
 	var reg: Dictionary = ui["widget_registry"]
-	_check(reg.size() == 275, "schema_ui_275_widgets", "got %d" % reg.size())
+	_check(reg.size() == file_knobs, "schema_ui_275_widgets", "got %d" % reg.size())
 	host.queue_free()
 
 	var dyn_cfg := cfg.clone_model()
@@ -284,7 +294,7 @@ func _test_schema_config() -> void:
 		"range": [0.5, 4.0],
 		"doc": "Dynamic integration verification knob.",
 	})
-	_check(bool(dyn_res["ok"]) and dyn_cfg.knobs_ordered.size() == 276, "schema_276th_dynamic_knob")
+	_check(bool(dyn_res["ok"]) and dyn_cfg.knobs_ordered.size() == file_knobs + 1, "schema_276th_dynamic_knob")
 
 	# Macro slider + Experimental detection + GameSession.validate_config_overrides parity
 	_check(bool(cfg.apply_preset("old_empire")["ok"]), "schema_apply_old_empire")
@@ -491,7 +501,7 @@ func _test_main_menu_scene() -> void:
 	menu.select_preset("free_cities")
 	menu.set_world_seed(7)
 	menu.set_wizard_step(2)
-	_check(menu.schema_ui_handle.has("widget_registry") and (menu.schema_ui_handle["widget_registry"] as Dictionary).size() == 275, "menu_wizard_275_knobs")
+	_check(menu.schema_ui_handle.has("widget_registry") and (menu.schema_ui_handle["widget_registry"] as Dictionary).size() == _schema_file_knob_count(), "menu_wizard_275_knobs")
 	menu.set_wizard_step(3)
 	_check(M6WatchMode._is_live_chronicle(menu.watch_mode.ch), "menu_wizard_watch_live")
 	menu.set_wizard_step(4)
