@@ -32,6 +32,7 @@ const HamletShadowCastersT := preload("res://world/hamlet/hamlet_shadow_casters.
 const ActivityStationsT := preload("res://scenes/hamlet/hamlet_activity_stations.gd")
 const LivingEventsT := preload("res://scenes/hamlet/hamlet_living_events.gd")
 const PlayerHudT := preload("res://ui/hud/scene_player_hud.gd")
+const HeroArmsT := preload("res://scenes/hamlet/hamlet_hero_arms.gd")
 const _DevGate := preload("res://core/dev_gate.gd")
 const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 ## Lane scenes: what the interact key does at each station and fair event, in the player's words.
@@ -111,6 +112,7 @@ var _npc_glow: ShaderMaterial
 var _style: RigStyle
 var _npc_root: Node3D
 var _hud_layer: CanvasLayer
+var hero_loadout: WeaponLoadoutController    # what the hero carries here, shown in the HUD's weapon sockets
 var player_hud: PlayerHudT           # lane scenes: the player's HUD (ui/hud/scene_player_hud.gd)
 var _dev_shortcuts := false
 var _prompt_accum := 0.0
@@ -643,6 +645,7 @@ func load_history(p_ignite_year: int) -> bool:
 		"prefs_store": prefs_store,
 		"input_binder": input_binder,
 	})
+	hero_loadout = HeroArmsT.arm(player_actor, player_ctrl, local_slot)
 	if pause_menu != null:
 		move_child(pause_menu, -1)
 	if world_hud != null:
@@ -1226,6 +1229,7 @@ func _update_player_hud(dt: float) -> void:
 	if player_hud == null or not is_instance_valid(player_hud):
 		return
 	player_hud.update_actor(player_actor, dt)
+	player_hud.set_loadout(hero_loadout, false)
 	var st_open := hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open()
 	var ev_open := hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open()
 	var blocked := _is_station_prompt_suppressed() or st_open or ev_open

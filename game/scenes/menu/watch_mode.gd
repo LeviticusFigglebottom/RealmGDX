@@ -1,6 +1,7 @@
 class_name M6WatchMode
 extends RefCounted
 
+const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 ## Integrated M6 Live Watch Mode Engine, Map Modes (Political/Terrain/Provinces), Event Cards with
 ## `why()` Causal Trees & Procedural Voxel Postcards, and 3-Preset Story Differentiation Analyzer.
@@ -934,7 +935,7 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	top.add_theme_constant_override(&"separation", 6)
 	vb.add_child(top)
 	top.add_child(_make_pill(String(card.get("tag_label", "Event")).capitalize(), accent.darkened(0.50), Color("#fff5e6")))
-	top.add_child(_make_label(String(card.get("date", "")), 11, Color("#c7bca7")))
+	top.add_child(_make_label(PlayerWordsT.dated(String(card.get("date", ""))), 11, Color("#c7bca7")))
 	var place_s := String(card.get("place_name", ""))
 	var biome_s := String(card.get("biome", "")).replace("_", " ").capitalize()
 	if not place_s.is_empty():
@@ -973,7 +974,7 @@ static func _because(line: String) -> String:
 			break
 	if not body.ends_with("."):
 		body += "."
-	return ("Because in %s, %s" % [String(parts[0]).strip_edges(), body]) if parts.size() > 1 else "Because " + body
+	return ("Because in %s, %s" % [PlayerWordsT.dated(String(parts[0]).strip_edges()), body]) if parts.size() > 1 else "Because " + body
 
 
 static func _build_comparison_strip(comparison: Dictionary) -> PanelContainer:

@@ -23,9 +23,12 @@ const TOP_M := 0.62                                  # the picture: from this fa
 const FOOT_M := 0.62                                 # ...to this far under it (the shoulders)
 const FOV_MAX := 84.0
 const WORLD_MASK := 1
-const FACE_LIGHT := 0.8                              # the lens's own small light on the face
+const FACE_LIGHT := 0.8                              # the lens's own small light on the face, by day
+const ROOM_LIGHT := 2.1                              # ...and where no sun falls: a candle held up, the colour of the rooms' own flames
+const CANDLE := Color(1.0, 0.84, 0.66)
 
 var _key: OmniLight3D = null
+var _fill: OmniLight3D = null                        # the same light, softer, from the other side of the lens
 var _hidden := {}                                    # the listener's figure while we look past it: geometry -> its layers
 var _top := -1.0                                     # the panel's edge as framed: it follows a panel that grows with its words
 var _face := Vector3.INF                             # the face as framed: it follows the head slowly, so a nod is a nod
@@ -60,6 +63,12 @@ func enter(own: Camera3D, listener: Node3D) -> void:
 	make_current()
 
 
+## The one light every speaker has, whatever the scene.
+func _light(energy: float) -> void:
+	_key.light_energy = energy
+	_fill.light_energy = energy * 0.4
+
+
 func leave(own: Camera3D) -> void:
 	_hide(null)
 	if current and own != null and own.is_inside_tree():
@@ -85,7 +94,8 @@ func meet_sun(sun: DirectionalLight3D, face: Vector3, at: Vector3, skip: Array[R
 	var lit := 0.0
 	if sun != null and sun.is_visible_in_tree() and not _blocked(get_world_3d().direct_space_state, face, face + sun.global_basis.z * 60.0, skip):
 		lit = clampf(sun.light_energy, 0.0, 1.0) * clampf(0.35 + sun.global_basis.z.dot((at - face).normalized()), 0.0, 1.0)
-	_key.light_energy = FACE_LIGHT * (1.0 - 0.9 * lit)
+	var day := clampf(sun.light_energy, 0.0, 1.0) if sun != null and sun.is_visible_in_tree() else 0.0
+	_light(lerpf(ROOM_LIGHT, FACE_LIGHT, day) * (1.0 - 0.9 * lit))
 
 
 ## A cut: the next frame() does not glide from the last speaker's face.
@@ -101,13 +111,17 @@ func _init() -> void:
 	cull_mask = 0xFFFFF & ~ViewModel.VM_LAYER
 	_key = OmniLight3D.new()
 	_key.name = "TalkKey"
-	_key.light_color = Color(1.0, 0.84, 0.66)
-	_key.light_energy = FACE_LIGHT
+	_key.light_color = CANDLE
+	_key.light_energy = ROOM_LIGHT
 	_key.light_specular = 0.0
 	_key.omni_range = 3.6
 	_key.omni_attenuation = 0.8
 	_key.shadow_enabled = false
 	add_child(_key)
+	_fill = _key.duplicate() as OmniLight3D
+	_fill.name = "TalkFill"
+	_fill.light_energy = ROOM_LIGHT * 0.4
+	add_child(_fill)
 
 
 ## Puts the lens at `at`, the face (`face`, the middle of the head) above the panel whose top edge is `panel_top` of the
@@ -119,7 +133,9 @@ func frame(at: Vector3, face: Vector3, face_yaw: float, panel_top: float, top :=
 	fov = fov_of(at, _face, panel_top, top)
 	global_transform = aim(at, _face, panel_top, top)
 	var look := Vector3(sin(face_yaw), 0.0, cos(face_yaw))
-	_key.position = Vector3(0.7 * signf(global_basis.x.dot(look) + 0.0001), 0.45, -0.35)
+	var side := signf(global_basis.x.dot(look) + 0.0001)
+	_key.position = Vector3(0.7 * side, 0.45, -0.35)
+	_fill.position = Vector3(-0.8 * side, 0.05, -0.25)
 
 
 ## The tilt and the lens angle (rad) that put `top` over the face (a tall hat or hair needs more than TOP_M) at the top

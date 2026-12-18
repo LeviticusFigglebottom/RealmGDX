@@ -416,7 +416,7 @@ func refresh() -> void:
 	var sname: String = scene.session.settlement_name()
 	_title.text = sname if sname != "" else DEFAULT_PLACE
 	_title.tooltip_text = _title.text
-	var date_str := _humanize_date(String(scene.session.chronicle.call(&"get_date")))
+	var date_str := preload("res://ui/kit/player_words.gd").date_words(String(scene.session.chronicle.call(&"get_date")))
 	var time_str := _format_time_of_day()
 	_status.text = ("%s · %s" % [date_str, time_str]) if time_str != "" else date_str
 	_status.tooltip_text = _status.text
@@ -443,20 +443,6 @@ func _resume_hint() -> String:
 		if not keys.is_empty():
 			return "%s: back to the world" % InputBinder.human_label(keys[0])
 	return ""
-
-
-## "y2 m01 d14" style chronicle dates read as "Year 2, Month 1, Day 14"; anything else is shown as given.
-static func _humanize_date(raw: String) -> String:
-	var re := RegEx.new()
-	if re.compile("^\\s*[yY]\\s*(\\d+)\\s*[mM]\\s*(\\d+)(?:\\s*[dD]\\s*(\\d+))?\\s*$") != OK:
-		return raw
-	var m := re.search(raw)
-	if m == null:
-		return raw
-	var out := "Year %d, Month %d" % [int(m.get_string(1)), int(m.get_string(2))]
-	if m.get_string(3) != "":
-		out += ", Day %d" % int(m.get_string(3))
-	return out
 
 
 func _format_time_of_day() -> String:

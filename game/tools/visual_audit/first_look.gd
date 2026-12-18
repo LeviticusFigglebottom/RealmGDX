@@ -120,6 +120,8 @@ func _run() -> void:
 		await _hours(v)
 	if _wants("far"):
 		await _hours(v, true)
+	if _wants("place"):
+		await _place(v)
 	if _wants("land"):
 		await _land(v)
 	if _wants("yard"):
@@ -131,6 +133,8 @@ func _run() -> void:
 		await _cost(v)
 	if _wants("resume"):
 		await _resume(v)
+	if _wants("huds"):
+		await _huds(v)
 	if _wants("talk"):
 		await _talk(v)
 	DoorTest._rm_tree(tmp)
@@ -333,6 +337,21 @@ func _enter_inn(v: LivingValley) -> Node:
 		return null
 	await _seconds(2.0)
 	return sc
+
+
+## The HUD of the places past the valley: the barrow's dark, the Sunken Vault, and the hamlet down the road.
+func _huds(v: LivingValley) -> void:
+	v.action_toggle_dungeon()
+	await _seconds(3.5)
+	await _save("hud_barrow")
+	for place: String in ["dungeon", "hamlet"]:
+		var r: Dictionary = _launcher.call(&"travel_to_realm", place)
+		print("first_look: travel %s %s" % [place, r.get("reason", "ok")])
+		var t0 := Time.get_ticks_msec()
+		while (String(_launcher.get("active_scene_id")) != place or (_launcher.call(&"loading_veil") as CanvasLayer).visible) and Time.get_ticks_msec() - t0 < 60000:
+			await process_frame
+		await _seconds(4.0)
+		await _save("hud_%s" % place)
 
 
 ## Save, go back to the title and Continue, as the menus do it: once on the lane outdoors, once in the Flagon.
@@ -558,6 +577,28 @@ func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle :
 	v.player_ctrl.cam_yaw = yaw
 	v.player_ctrl.cam_pitch = pitch
 	await _seconds(settle)
+
+
+## `only=place`: the picture the New Journey page shows of Belorgard (scenes/menu/places/belorgard.jpg is cut from it):
+## the arrival's own view at the arrival's hour, with nobody's back and no HUD in it.
+func _place(v: LivingValley) -> void:
+	var p := v.player_actor.global_position
+	var fwd := Vector3(-sin(v.player_ctrl.cam_yaw), 0, -cos(v.player_ctrl.cam_yaw))
+	v.hud_orchestrator.visible = false
+	v.player_actor.visible = false
+	var cam := Camera3D.new()
+	v.add_child(cam)
+	cam.far = GraphicsQuality.VIEW_FAR_M
+	cam.fov = 50.0
+	for s: Array in [["near", 2.0, 2.4, -0.02], ["back", -2.0, 3.2, -0.04], ["high", -5.0, 5.0, -0.10]]:
+		cam.global_position = p + fwd * float(s[1]) + Vector3.UP * float(s[2])
+		cam.rotation = Vector3(float(s[3]), v.player_ctrl.cam_yaw, 0)
+		cam.make_current()
+		await _seconds(1.5)
+		await _save("place_%s" % s[0])
+	cam.queue_free()
+	v.player_actor.visible = true
+	v.hud_orchestrator.visible = true
 
 
 func _land(v: LivingValley) -> void:
