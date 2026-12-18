@@ -87,6 +87,8 @@ func _run() -> void:
 		push_error("first_look: the creator did not open")
 		quit(1)
 		return
+	if _wants("creator"):
+		await _creator_faces(cc)
 	cc.apply_preset(String(_a.preset))
 	cc.set_page("lifepath")
 	var stages := CreatorRules.stage_ids()
@@ -126,6 +128,8 @@ func _run() -> void:
 		await _land(v)
 	if _wants("yard"):
 		await _yard(v)
+	if _wants("quest"):
+		await _quest(v)
 	if _wants("faces"):
 		await _faces_valley(v)
 		await _faces_inn(v)
@@ -581,6 +585,65 @@ func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle :
 
 ## `only=place`: the picture the New Journey page shows of Belorgard (scenes/menu/places/belorgard.jpg is cut from it):
 ## the arrival's own view at the arrival's hour, with nobody's back and no HUD in it.
+## `only=choice,creator`: the creator's faces, each preset from the front, three-quarters and the side, as its own page
+## shows them (the page whole once, then the preview's own picture).
+func _creator_faces(cc: CharacterCreator) -> void:
+	cc.set_page("look")
+	await _seconds(0.8)
+	var n := 0
+	for p: Dictionary in HeroLook.presets():
+		cc.apply_preset(String(p["id"]))
+		cc.preview.auto_turn = false
+		cc.preview.set_framing(&"face")
+		for ang: Array in [["front", 0.0], ["three_quarter", 0.7], ["side", PI * 0.5]]:
+			cc.preview.set_yaw(float(ang[1]))
+			await _seconds(0.7)
+			if n == 0 and String(ang[0]) == "three_quarter":
+				await _save("05_creator_page")
+			await RenderingServer.frame_post_draw
+			var img := cc.preview.picture()
+			img.convert(Image.FORMAT_RGB8)
+			img.save_jpg("%s/%s_06_face_%02d_%s_%s.jpg" % [_a.out, _a.tag, n, String(p["id"]), ang[0]], 0.92)
+		n += 1
+	print("first_look: creator faces, %d presets" % n)
+
+
+## `only=choice,quest`: The Road In from its first step to its last: at each step's place, the card and the marker as the
+## player has them; then the step's own counters are recorded (the acts themselves have their own tests) and on to the next.
+func _quest(v: LivingValley) -> void:
+	var o: Node = v.get_node_or_null("ValleyOrientation")
+	if o == null:
+		return
+	var l: OrientationLine = o.call(&"line")
+	var slot := int(o.get("slot"))
+	if not l.is_active(slot):
+		o.call(&"choose", "begin")
+		await _seconds(0.6)
+	v.atmosphere_rig.set_hour(18.0)
+	var places: Dictionary = l.places
+	var n := 0
+	while l.is_active(slot) and n < 12:
+		var sid := l.current_step_id(slot)
+		var at: Vector3 = l.place_pos(String(l.step_def(sid).get("place", "")))
+		var from := at + (Vector3(2.0, 0.0, 5.0) - at).limit_length(9.0)     # nine metres short of it, on the side of the square
+		if sid == "yard":
+			from = Vector3(27.0, 0.0, 12.5)             # the lane into the yard: the straight line ends against the smithy's wall
+		if sid == "rest" or sid == "errand":
+			v.atmosphere_rig.set_hour(8.0)              # the night at the Flagon is behind her
+		await _stand(v, Vector3(from.x, 0.0, from.z), Vector3(at.x, 0.0, at.z), -0.10, 2.5)
+		await _seconds(1.2)
+		await _save("70_quest_%d_%s" % [n, sid], "checklist=%s" % str(l.checklist(slot)))
+		for c: Dictionary in l.checklist(slot):
+			l.record(slot, String(c["counter"]), int(c["need"]) - int(c["have"]))
+		await _seconds(1.0)
+		if l.current_step_id(slot) == sid and l.is_active(slot):
+			push_error("first_look: step %s did not complete" % sid)
+			break
+		n += 1
+	await _seconds(0.8)
+	await _save("70_quest_%d_done" % n, "status=%s" % l.status(slot))
+
+
 func _place(v: LivingValley) -> void:
 	var p := v.player_actor.global_position
 	var fwd := Vector3(-sin(v.player_ctrl.cam_yaw), 0, -cos(v.player_ctrl.cam_yaw))
@@ -627,4 +690,10 @@ func _yard(v: LivingValley) -> void:
 	var e := FlagonDoor.of(v).entry()
 	var p0: Vector3 = (e["outside"] as Vector3) + (e["out_dir"] as Vector3) * 1.5
 	await _stand(v, p0, p0 + Vector3(10, 0, 8))
-	await _walk_to(v, [Vector3(-14, 0, -11), Vector3(2, 0, -1), Vector3(12, 0, 8), Vector3(27, 0, 12.5), Vector3(31, 0, 14)], "60_yard", 1.6, 70.0)
+	if String(_a.get("yard", "")) == "walk":
+		await _walk_to(v, [Vector3(-14, 0, -11), Vector3(2, 0, -1), Vector3(12, 0, 8), Vector3(27, 0, 12.5), Vector3(31, 0, 14)], "60_yard", 1.6, 70.0)
+	# The yard itself, from each side and from within (the straight walk from the square ends against a hand cart).
+	var yard := Vector3(34.0, 0.0, 16.0)
+	for s: Array in [["west", Vector3(-8, 0, -2)], ["south", Vector3(0, 0, 9)], ["east", Vector3(9, 0, 1)], ["north", Vector3(1, 0, -9)], ["within", Vector3(-2.5, 0, 1.5)]]:
+		await _stand(v, yard + (s[1] as Vector3), yard, -0.12, 1.5)
+		await _save("61_yard_%s" % s[0])

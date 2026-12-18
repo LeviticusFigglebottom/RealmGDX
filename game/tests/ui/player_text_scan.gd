@@ -11,13 +11,16 @@ const BAD := [
 	"\\b[a-z0-9]+_[a-z0-9_]+\\b", "\\b[a-z]{2,}\\.[a-z]{2,}(?:\\.[a-z]+)*\\b", "\\b(?:Milli|Bps?|Cp)\\b", "\\$[a-z]\\w*", "#[0-9a-fA-F]{6}\\b", "%[sdf]", "(?i)\\b(?:null|nil|nan)\\b",
 ]
 
+## Names of our own world, which the game's world does not have.
+const OUR_WORLD := "\\b(?:Murano|Veni(?:ce|tian)|Venetian|Baltic|Mediterranean|Atlantic|St\\.? Bernard|Saint Bernard|Bernsteinregal|Domesday|Romans?|Greeks?|Vikings?|Norse|Europe(?:an)?|England|English|France|French|Flemish|Flanders|Dutch|German[ys]?|Ital(?:y|ian)|Spain|Spanish|Chinese|Japan(?:ese)?|Persian?|Arab(?:ia|ian|ic)?|Turk(?:ish|ey)|Ottoman|Byzantine|Egypt(?:ian)?|India|Damascus|Toledo|Florentine|Florence|Geno(?:a|ese)|Hanse(?:atic)?|Hansa|Tyrian|Bordeaux|Cremona|Solingen|Christian|Bible|Biblical|Latin|Tudor|Moorish|Saracen|Cistercian|Benedictine|Templar|Alps|Habachtal|Ostsee|Carrara|Corn(?:ish|wall)|Sheffield|Delft|Limoges|Meissen|Castil(?:e|ian)|Catalan|Sicil(?:y|ian)|Lombardy?|Tuscan[y]?|Burgund(?:y|ian)|Brabant|Hamburg|Danzig|Novgorod|Iceland(?:ic)?|Swed(?:en|ish)|Norw(?:ay|egian)|Danish|Denmark|Polish|Poland|Hungar(?:y|ian)|Indian|Indies|Ceylon|Malabar|Levant(?:ine)?|Cypr(?:us|iot)|Cret(?:e|an)|Syrian?|Morocc(?:o|an)|Simplon|Gotthard|Aosta|Martigny|Como|Milan(?:ese)?|Augsburg|Britt?any|Breton|Gascon[y]?|Provence|Andalusian?|Portug(?:al|uese)|Lisbon|Antwerp|Ghent|Ypres|Kentish|Devon|Flemings?|Saxony|Bavarian?|Tyrol(?:ean)?|Savoy(?:ard)?|Piedmont|Lucca|Pisan?|Naples|Neapolitan|Constantinople|Jerusalem|Mecca|Baghdad|Cairo|Africa[n]?|Asian?|Americas?|Rhine|Danube|Nile|Paris|London|Rome|Cologne|Bruges|Lyon|Nuremberg|Bohemian?|Saxon|Norman|Celtic|Gaelic|Welsh|Scottish|Irish|Swiss|Russian|Mongol|Carolingian|Medieval|Renaissance)\\b"
+
 static var _re: Array = []
 
 
 ## The first builders' word in `t`, or "".
 static func bad_word(t: String) -> String:
 	if _re.is_empty():
-		for p: String in BAD:
+		for p: String in BAD + [OUR_WORLD]:
 			_re.append(RegEx.create_from_string(p))
 	for r: RegEx in _re:
 		var m := r.search(t)

@@ -149,7 +149,23 @@ static func page(entry: Dictionary, known: bool) -> Dictionary:
 		out["notes"] = String(own["notes"])
 	if not known:
 		out["notes"] = ""
+	for k: String in ["title", "kind", "under", "line", "notes"]:
+		out[k] = our_names(String(out[k]))
+	for f: Variant in out["facts"]:
+		var fa: Array = f
+		for i in fa.size():
+			if fa[i] is String:
+				fa[i] = our_names(fa[i])
 	return out
+
+
+## The registries still carry some names of our own world (a glassmakers' island, a northern sea); the game's world has
+## its own. `names` in the data lists each with what is said instead.
+static func our_names(t: String) -> String:
+	for n: Variant in data().get("names", []):
+		if t.contains(String(n[0])):
+			t = t.replace(String(n[0]), String(n[1]))
+	return t
 
 
 static func _title(t: String) -> String:

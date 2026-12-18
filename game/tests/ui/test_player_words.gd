@@ -81,7 +81,7 @@ func _entries() -> void:
 					var b := Scan.bad_word(t)
 					if b != "":
 						bad.append([e["id"], b, t.substr(0, 80)])
-	for b: Array in bad.slice(0, 60):
+	for b: Array in bad.slice(0, 300):
 		print("    ", b)
 	for b: Array in thin.slice(0, 20):
 		print("    thin ", b)
@@ -110,6 +110,9 @@ func _places(menu: MainMenu) -> void:
 	var ch: Object = menu.watch_mode.ch
 	var without := q.open(roster, ch.call(&"get_settlements"), 1, {}, {})
 	var knobs := {"start.place": {"key": "start.place"}}
+	var shut := q.open(roster, ch.call(&"get_settlements"), 1, {}, knobs).size()      # the data as shipped: the knob alone opens nothing
+	q.country_open = true
+	var no_knob := q.open(roster, ch.call(&"get_settlements"), 1, {}, {}).size()
 	var with_knob := q.open(roster, ch.call(&"get_settlements"), 1, {}, knobs)
 	menu.journey_places = q
 	var had: Dictionary = menu.schema_config.knobs_by_key
@@ -125,14 +128,17 @@ func _places(menu: MainMenu) -> void:
 	# The region's own plan, with its switch on: its hamlets come by themselves, under the Chronicle's names.
 	var was := OS.get_environment("REALM_REGION")
 	OS.set_environment("REALM_REGION", "1")
-	var real := JourneyPlaces.new().open(roster, ch.call(&"get_settlements"), menu.schema_config.active_seed, {}, knobs)
+	var real_shut := JourneyPlaces.new().open(roster, ch.call(&"get_settlements"), menu.schema_config.active_seed, {}, knobs).size()
+	var opened := JourneyPlaces.new()
+	opened.country_open = true
+	var real := opened.open(roster, ch.call(&"get_settlements"), menu.schema_config.active_seed, {}, knobs)
 	OS.set_environment("REALM_REGION", was)
 	var named := real.filter(func(w: Dictionary) -> bool: return String(w["name"]) != "" and String(w["place"]) != "" and Scan.bad_word(String(w["line"])) == "")
-	_gate("PW8", real.size() > 1 and named.size() == real.size(), "the region's hamlets join the list by themselves", real.map(func(w: Dictionary) -> String: return "%s (%s)" % [w["name"], w["line"]]))
+	_gate("PW8", real_shut == 1 and real.size() > 1 and named.size() == real.size(), "the region's hamlets join the list once the data opens the country (shut: %d place)" % real_shut, real.map(func(w: Dictionary) -> String: return "%s (%s)" % [w["name"], w["line"]]))
 	menu.choose_start_place("hub")
 	await _frames(1)
 	_gate("PW2", one.size() == 1 and String(one[0]["name"]) == ValleyMap.HOME_NAME and alone and pictured and not said.contains("souls") and not said.contains("City")
-			and without.size() == 1 and with_knob.size() == 2 and String(with_knob[1]["place"]) == "hamlet_1" and cards == 2 and chosen == "hamlet_1" and refused == "hub",
+			and without.size() == 1 and shut == 1 and no_knob == 1 and with_knob.size() == 2 and String(with_knob[1]["place"]) == "hamlet_1" and cards == 2 and chosen == "hamlet_1" and refused == "hub",
 		"only places one arrives in are offered", "picture %s; today %d of %d settlements; with the region %d, cards %d, chosen %s, unknown falls back to %s" % [pictured, one.size(), roster.size(), with_knob.size(), cards, chosen, refused])
 
 
@@ -233,7 +239,7 @@ func _valley(v: LivingValley) -> void:
 	look.call("photo")
 	v.action_toggle_photo_mode(false)
 	await _frames(2)
-	for b: Array in bad.slice(0, 60):
+	for b: Array in bad.slice(0, 300):
 		print("    ", b)
 	_gate("PW4", pages >= 20 and bad.is_empty(), "the valley's pages are in plain words", "%d pages, %d words" % [pages, bad.size()])
 	_gate("PW5", alm == "YEAR %d" % year and paused_at.contains("Year %d" % year) and PlayerWords.date_words("Y5 M07 D17") == "17 Ciderfall, Year 5",
