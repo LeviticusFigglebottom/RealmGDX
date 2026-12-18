@@ -22,6 +22,7 @@ const RATTLE_CAPTION := "Bones rattle and stir on the floor"
 const HEAP_RING_M := Vector2(3.0, 7.0)   # the heaps lie this far from the altar
 const HEAP_APART_M := 2.0
 const DOOR_LINE_CLEAR_M := 1.6         # none on the walk from the hall's way in to the altar
+const TRAP_CLEAR_M := 1.8              # no heap on or beside a pressure plate (the hazards warden's trap_0..2)
 const FIRE_CLEAR_M := 2.6              # no heap, and no stand cell, this near a fire (it would burn the bone white)
 const OPEN_VOX := 12                   # a heap's floor is open 0.75 m around it (eight ways)
 const NEAR_SHAFT := 48                 # the heaps are drawn from this many good cells nearest the daylight shaft
@@ -190,6 +191,19 @@ func _fire_points(cfg: DungeonSceneConfig) -> Array[Vector2]:
 	return out
 
 
+## The vault's pressure plates (the hazards warden's traps), in voxels on the floor plan; none when it is not mounted.
+func trap_points(cfg: DungeonSceneConfig) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var hw: Variant = dungeon.get(&"hazards_warden")
+	if hw is Object and is_instance_valid(hw) and (hw as Object).has_method(&"get_trap_position"):
+		for i in 3:
+			var at: Vector3 = (hw as Object).call(&"get_trap_position", "trap_%d" % i)
+			if at != Vector3.ZERO:
+				var v := _to_voxel(at, cfg)
+				out.append(Vector2(v.x, v.z))
+	return out
+
+
 static func _drop_near(reach: Dictionary, pts: Array[Vector2], r_vox: float) -> void:
 	for p_v: Variant in reach.keys():
 		var p: Vector3i = p_v
@@ -205,6 +219,7 @@ static func _drop_near(reach: Dictionary, pts: Array[Vector2], r_vox: float) -> 
 func _lay_heaps(altar: Vector2, cfg: DungeonSceneConfig, vault_seed: int) -> Array:
 	var vs := cfg.voxel_scale
 	var shaft := Vector2(DungeonBuilder.SHAFT)
+	var traps := trap_points(cfg)
 	var good: Array[Vector3i] = []
 	for p_v: Variant in _reach.keys():
 		var p: Vector3i = p_v
@@ -213,6 +228,13 @@ func _lay_heaps(altar: Vector2, cfg: DungeonSceneConfig, vault_seed: int) -> Arr
 		if d < HEAP_RING_M.x or d > HEAP_RING_M.y:
 			continue
 		if _seg_dist(q, HALL_DOOR_VOX, altar) * vs < DOOR_LINE_CLEAR_M:
+			continue
+		var on_trap := false
+		for t: Vector2 in traps:
+			if q.distance_to(t) * vs < TRAP_CLEAR_M:
+				on_trap = true
+				break
+		if on_trap:
 			continue
 		var open := true
 		for k in 8:

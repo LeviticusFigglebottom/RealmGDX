@@ -91,6 +91,12 @@ func _run() -> void:
 			if o_v != c_v:
 				heap_ok = heap_ok and q.distance_to(Vector2((o_v as Vector3i).x, (o_v as Vector3i).z)) * cfg.voxel_scale >= VaultFight.HEAP_APART_M - 0.01
 	_ok(heap_ok, "each heap on its own cell, 2 m apart, %.1f m from fire (%d fires), off the door-altar walk (%s)" % [VaultFight.FIRE_CLEAR_M, fires.size(), str(heaps)])
+	var traps: Array[Vector2] = vf.trap_points(cfg)
+	var trap_ok := true
+	for c_v: Variant in heaps:
+		for t: Vector2 in traps:
+			trap_ok = trap_ok and Vector2((c_v as Vector3i).x, (c_v as Vector3i).z).distance_to(t) * cfg.voxel_scale >= VaultFight.TRAP_CLEAR_M - 0.01
+	_ok(trap_ok, "no heap within %.1f m of a pressure plate (%d plates)" % [VaultFight.TRAP_CLEAR_M, traps.size()])
 
 	# The same seed, planned again: the same bones.
 	var h1 := String(best.layout.get("layout_hash", ""))

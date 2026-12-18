@@ -6,6 +6,7 @@ render_mode unshaded;
 // Baked by occupant_body.gd, which also computes the pose.
 
 uniform int plan = 1;            // 0 bones (they come apart), 1 flesh on two legs, 2 spider
+const float HEAP_SCALE = 1.35;    // the vault's heaps of old bones, larger than the risen figure's parts
 
 mat3 rx(float a) { float c = cos(a), s = sin(a); return mat3(vec3(1, 0, 0), vec3(0, c, s), vec3(0, -s, c)); }
 mat3 ry(float a) { float c = cos(a), s = sin(a); return mat3(vec3(c, 0, -s), vec3(0, 1, 0), vec3(s, 0, c)); }
@@ -61,7 +62,7 @@ void vertex() {
 		else if (p == 4) { f = ry(0.55) * rz(-1.48); home = vec3(0.20, 0.17, 0.02); }
 		else if (p == 5) { f = ry(-0.60) * rz(1.50); home = vec3(-0.22, 0.19, -0.06); }
 		m = f;
-		at = home + f * (VERTEX - j);
+		at = (home + f * (VERTEX - j)) * HEAP_SCALE;     // a heap reads at a glance: the skull as big as a head
 		at.y = max(at.y, 0.012);
 	} else if (plan == 0 && fall > 0.0) {
 		// The bones let go of one another: each drops from its joint, turns flat and rests where it rolled.
