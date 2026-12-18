@@ -671,20 +671,20 @@ func _eyes(own: Array) -> void:
 	match f.get("eyes", "level"):
 		"wide":
 			open = [".LLLL.", "cwPPwl", "cWPPW.", "cWIJW.", ".ssss."]
-		# Narrow and heavy eyes are as open as any: a lid drawn half down reads as bored at every distance. Narrow eyes are
-		# shorter from corner to corner; heavy ones sit under the shadow of the brow.
-		# Open is open: no shadowed lid over the lash line, white beside the pupil and the iris, the lash's flick at the
-		# outer corner. A darkened row over the lash reads as a lid half down (the creator's sheet: four looked bored).
+		# Open is open. The white of the eye is painted on the floor of the socket, rows 1 to 3; the lash line lies on row 0,
+		# over it, never across it: a lash on row 1 left two rows of eye under a lid, which read as half shut and bored
+		# (the creator's sheet). The iris is three rows, its top under the lid, the pupil and its light in the middle.
+		# Narrow eyes are shorter from corner to corner; heavy and deep ones sit under the brow's shadow.
 		"narrow":
-			open = [".ssss.", ".LLLLl", ".wPPwl", ".WIJW.", ".ssss."]
+			open = [".LLLLl", ".wIJw.", ".WPPW.", ".sJJs.", ".ssss."]
 		"heavy":
-			open = [".kkkk.", "nLLLLl", "cwPPwl", "cWIJW.", ".ssss."]
+			open = ["nLLLLl", "cwIJwl", "cWPPW.", ".sJJs.", ".ssss."]
 		"deep":
-			open = [".SSSS.", "nLLLLl", "cwPPw.", "cWIJW.", ".SSSS."]
+			open = ["nLLLLl", "cwIJw.", "cWPPW.", ".SJJS.", ".SSSS."]
 		"close":
-			open = [".sSSs.", "LLLLl.", "WPPw..", "WIJW..", ".sss.."]
+			open = ["LLLLl.", "wIJw..", "WPPW..", "sJJs..", ".sss.."]
 		_:
-			open = [".sSSs.", "nLLLLl", "cwPPw.", "cWIJW.", ".ssss."]
+			open = ["nLLLLl", "cwIJw.", "cWPPW.", ".wJJw.", ".ssss."]
 	if child:
 		open = [".LLLL.", "cWPPWl", "cWPPW.", "cWIJW.", ".kkkk."]
 	var sets := {
