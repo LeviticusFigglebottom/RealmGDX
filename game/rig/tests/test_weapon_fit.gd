@@ -13,13 +13,15 @@ extends SceneTree
 ##   rest    at rest and walking the shield's face is not edge-on to somebody in front (REST_DEG) and its top is up
 ##   draw    at full draw the arrow lies on the aim line, the string on the archer's side
 ##   staff   the staff's head is up at rest, walking and on guard; a Flame cast ends with it at the threat (CAST_DEG)
-##   ground  nothing held dips below the floor
+##   ground  nothing held dips below the floor; a heavy two-handed blow may touch it, its tip 0 to 3 cm in
 ##   cross   the weapon does not pass through the shield
 ## Clipping with the body is gear_clearance_probe's job.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_weapon_fit.gd
 ##      [-- view=3p|1p  only=<item>  kit=soldier  out=<json>  all=1 (print passes too)]
 
 const S := 1.0 / 16.0
+## Weapons swung in both hands, whose heavy blows may touch the ground (the ground rule).
+const TWO_HANDED: Array[String] = ["bastard_longsword", "great_dane_axe", "lucerne_warhammer", "halberd", "ash_spear"]
 const DT := 1.0 / 60.0
 const GRIP_CM := 2.0
 const EDGE_DEG := 25.0
@@ -287,7 +289,10 @@ func _third_person(stage: Node3D) -> void:
 					if actor.fsm.state == ActionFSM.State.IDLE:
 						break
 				_judge_swing("3p", label, arch, dir, best)
-				_check(low > -0.02, "3p", "ground", "%s: lowest point %.0f cm" % [label, low * 100.0])
+				# The ground rule (the lead, 12-17): a light blow ends above the ground; a heavy two-handed blow may be
+				# carried down until the tip touches, 0 to 3 cm into it, and no further.
+				var floor_cm := -3.0 if heavy and arch in TWO_HANDED else -2.0
+				_check(low * 100.0 > floor_cm, "3p", "ground", "%s: lowest point %.0f cm (limit %.0f)" % [label, low * 100.0, floor_cm])
 				if sh != null:
 					_check(not cross, "3p", "cross", "%s: weapon clear of the shield" % label)
 	actor.queue_free()

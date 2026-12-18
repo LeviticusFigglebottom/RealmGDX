@@ -57,11 +57,12 @@ static func _default() -> RigStyle:
 		upper_leg_l = _v(-82, 0, 8), lower_leg_l = _v(12), foot_l = _v(-10),
 		upper_arm_r = _v(20, 0, -18), lower_arm_r = _v(-10), upper_arm_l = _v(20, 0, 18), lower_arm_l = _v(-10)}
 	# Riding (combat-anim round two; RigAnimator._ride_pose). Astride: the thighs spread round her barrel and
-	# forward, the knees bent so the shins hug her sides, heels down in the stirrups; seated deep and upright.
+	# forward and down, the knees below the hips (the lead, 12-17: a long leg, not a jockey's), the shins hugging her
+	# sides and the heels under the hips, down in the stirrups; seated deep and upright.
 	# The arms come from RigStances.RIDE (rein fists at the pommel), not from here.
 	p[&"ride"] = {hips_offset = _v(0, 2.0, -0.4), hips = _v(-4), torso = _v(6), head = _v(-6),
-		upper_leg_r = _v(-100, -4, -37), lower_leg_r = _v(116, 0, -24), foot_r = _v(-22, 0, 0),
-		upper_leg_l = _v(-100, 4, 37), lower_leg_l = _v(116, 0, 24), foot_l = _v(-22, 0, 0)}
+		upper_leg_r = _v(-58, -4, -30), lower_leg_r = _v(84, 0, -18), foot_r = _v(-30, 0, 0),
+		upper_leg_l = _v(-58, 4, 30), lower_leg_l = _v(84, 0, 18), foot_l = _v(-30, 0, 0)}
 	# The rise of the posting trot: up out of the saddle and forward over the knee on every other beat.
 	p[&"ride_post"] = {hips_offset = _v(0, 4.6, 1.0), hips = _v(8), torso = _v(16), head = _v(-14),
 		upper_leg_r = _v(-67, 17, -53), lower_leg_r = _v(105, 0, -4), foot_r = _v(-46, 0, 0),

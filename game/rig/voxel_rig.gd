@@ -61,6 +61,9 @@ var sockets := {}        # name -> Node3D
 var skins: Array[MeshInstance3D] = []   # the drawn meshes (one per render-layer group)
 var height := 1.625
 var leg_k := 1.0                  # leg length against the builders' board (RigPhysique): scales hips_offset
+## How far forward the drawn body may step off its capsule this tick (metres, rig frame; INF: no limit). The owner of the
+## rig casts for it (RigActor._step_room) so a drawn lunge never carries the body into a wall or a foe.
+var step_room := INF
 var eye_local := Vector3.ZERO     # the eye point in head-bone space (metres)
 var desc: Dictionary
 var bind := {}           # bone -> Basis (authored orientation); empty = neutral figure
@@ -517,6 +520,8 @@ func set_pose(pose: Dictionary) -> void:
 	var hy: float = (rest[&"hips"] as Vector3).y
 	if not pose.has(&"hips_abs"):           # a pose with it has measured the hips on this rig already
 		ho = real_hips(ho, leg_k, hy)
+	if ho.z > step_room:
+		ho.z = maxf(step_room, 0.0)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r"):
 		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
