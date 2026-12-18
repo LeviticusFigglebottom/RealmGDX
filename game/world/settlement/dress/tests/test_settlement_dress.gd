@@ -95,10 +95,10 @@ func _run() -> void:
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home":
 					homes += 1
-			print("     %s %s (%s, %s): %d buildings, %d homes, %d ringed yards, %d paddocks, %d rings built, %d props, %d trees, %d pads, rails %d, model repeats %d" % [
+			print("     %s %s (%s, %s): %d buildings, %d homes, %d ringed yards, %d paddocks, %d rings built, %d props, %d trees, %d pads, rails %d, stalls %d, model repeats %d" % [
 				String(rec["id"]), String(rec["name"]), String(rec["trade"]), String(rec["pattern"]), (rec["buildings"] as Array).size(), homes,
 				(sum.get("yards", []) as Array).size(), (sum.get("paddocks", []) as Array).size(), chains, int(sum.get("props", 0)), trees, pads,
-				int(sum.get("rails", 0)), int(sum.get("repeats", 0))])
+				int(sum.get("rails", 0)), int(sum.get("stalls", 0)), int(sum.get("repeats", 0))])
 	# ---- 3 planted faults, each on a fresh design
 	var rec0: Dictionary = {}
 	var f := _design(1)
@@ -116,6 +116,12 @@ func _run() -> void:
 	b0 = rec0["buildings"][0]
 	_first_prop(f, rec0)["pos"] = (b0["door"] as Vector2) + SettlementDress._facing(b0) * 2.0
 	_ok(_caught(f, "door path"), "planted: a prop on a door path is named")
+	f = _design(1)
+	rec0 = f.settlement_recs[0]
+	var pl0: Dictionary = SettlementPlanner.plots_of(rec0)[0]
+	var pth: PackedVector2Array = pl0["path"]
+	_first_prop(f, rec0)["pos"] = pth[pth.size() / 2] if not pth.is_empty() else (pl0["door"] as Vector2) + (pl0["front"] as Vector2)
+	_ok(_caught(f, "keeps free"), "planted: a prop on a step of the planner's door path (plots_of keep_free) is named")
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
 	_first_prop(f, rec0)["pos"] = rec0["centre_pieces"][0]["pos"]
@@ -154,6 +160,7 @@ func _run() -> void:
 	f = _design(1)
 	f.settlement_recs[0]["dress"]["entrance"] = Vector2.INF
 	f.settlement_recs[0]["dress"]["rails"] = 0
+	f.settlement_recs[0]["dress"]["inn_pen"] = false
 	_ok(_caught(f, "no name board"), "planted: a settlement without its name board is named")
 	var has_inn := false
 	for b: Dictionary in f.settlement_recs[0]["buildings"]:

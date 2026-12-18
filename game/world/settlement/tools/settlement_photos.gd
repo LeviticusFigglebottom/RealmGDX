@@ -128,6 +128,17 @@ func _run() -> void:
 			var dv: Vector2 = inn["door"]
 			var out_d := (dv - (inn["pos"] as Vector2)).normalized()
 			views.append(["c_inn", dv + out_d * 9.0, dv])
+		# A home's back yard (SettlementPlanner.plots_of): from 10 m to the side of it, looking into it.
+		for pl: Dictionary in SettlementPlanner.plots_of(rec):
+			if String(pl["role"]) != "home":
+				continue
+			var fr2: Vector2 = pl["front"]
+			var hs: PackedVector2Array = pl["house"]
+			var hc := (hs[0] + hs[2]) * 0.5
+			var deep := absf((hs[2] - hs[0]).dot(fr2)) * 0.5
+			var yc := hc - fr2 * (deep + 3.0)
+			views.append(["y_yard", yc + Vector2(-fr2.y, fr2.x) * 10.0 + fr2 * 1.5, yc])
+			break
 		if _extra or _belorgard:
 			var side := Vector2(-to_c.y, to_c.x)
 			views.append(["d_approach", arr - to_c * 55.0, c])
