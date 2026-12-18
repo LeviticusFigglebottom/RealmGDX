@@ -908,6 +908,11 @@
       "urgency": "next_visit",
       "example": "The Redmere wagons will not come. Their goods climb on the board, the merchant house hangs black cloth, and carters start asking for guards."
     },
+    "event.BanditCaptainSlain": {
+      "channels": ["rumour", "notice_board", "news_on_arrival", "npc_behaviour", "map_marker"],
+      "urgency": "next_visit",
+      "example": "The raider captain is dead. The wanted poster on the board has a line struck through it, carters take the road without guards, and the camp on the map is only a camp."
+    },
     "event.Promoted": {
       "channels": ["rumour", "npc_behaviour"],
       "urgency": "background",
@@ -1236,5 +1241,9 @@
   },
   "not_surfaced": {
     "event.DebugNudge": "a developer tool's nudge; never emitted in a normal game, and showing it would break the fiction"
-  }
+  },
+  "notice_only_events": {
+    "BanditCaptainSlain": "raised by ValleySession.perform_deed for the kill_bandit_captain deed, into the acting slot's notice feed only; the Chronicle records the kill as the deed itself (SiteCleared stays background), so there is no EventKind and no digest change"
+  },
+  "notice_only_events_doc": "Events the game raises in the notice feed alone, with no Chronicle EventKind behind them. Each row says who raises it. They are mapped in world_events like any event; surfacing_lint refuses a name that is a real EventKind (E12)."
 }

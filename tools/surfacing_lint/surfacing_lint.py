@@ -12,6 +12,8 @@ an urgency and a plain-English example. This tool checks that table against the 
     data/quests/clocks.json
   - EventKind enum in docs/SIM_CONTRACT.md (section 6.12); without a contract, the `major_world_events` list in
     channels.json itself
+  - the `notice_only_events` block of channels.json: events the game raises in the notice feed alone (from a deed),
+    with no Chronicle EventKind and no digest; each needs a reason and must not name a real EventKind
 
 Nothing is hardcoded about those lists: they are read from the files. What this tool does own is the channel and
 urgency vocabulary (REQUIRED_CHANNELS, REQUIRED_URGENCIES), which channels.json must declare.
@@ -25,6 +27,7 @@ Errors (fail --strict):
   E09 channels.json does not declare a required channel or urgency, or declares one twice
   E10 a covered_elsewhere / not_surfaced row is invalid (unknown target, empty reason)
   E11 a `now` entry has no valid toast text in themes/*/dialogue/notices.json (or a theme dialogue pack lacks notices.json)
+  E12 a `notice_only_events` row is invalid (names a real EventKind, or has no reason)
 Warnings (reported, never fail): W01 a channel nobody feeds; W02 a channel listed twice in one entry;
 W03 a `now` entry with no `toast_when` (the feed cannot tell when to fire the toast);
 W04 an entry in themes/*/dialogue/notices.json that does not match any `now` entry in channels.json.
@@ -124,7 +127,7 @@ def ladder_id(raw):
 def gather_sources(data_dir, contract_path, table):
     """Returns the source lists. Each list value is (id -> where it came from)."""
     src = {"deeds": {}, "situations": {}, "ladders": {}, "events": {}, "event_aliases": set(),
-           "has_event_enum": False, "has_deed_enum": False, "notes": []}
+           "has_event_enum": False, "has_deed_enum": False, "notes": [], "notice_only": {}}
     if contract_path:
         enums, aliases = parse_contract(contract_path)
         src["has_deed_enum"] = bool(enums.get("DeedKind"))
@@ -145,6 +148,15 @@ def gather_sources(data_dir, contract_path, table):
             if isinstance(name, str):
                 src["events"][f"event.{name}"] = "channels.json major_world_events"
         src["notes"].append("no EventKind enum; world events come from channels.json major_world_events")
+    # Notice-feed-only events: raised by the game session from a deed, never written to the Chronicle. They must be
+    # mapped like any event (E01), and check() refuses one that shadows a real EventKind (E12).
+    notice_only = table.get("notice_only_events") or {}
+    if isinstance(notice_only, dict):
+        for name, reason in notice_only.items():
+            if isinstance(name, str):
+                key = f"event.{name}"
+                src["notice_only"][key] = reason
+                src["events"].setdefault(key, "channels.json notice_only_events")
 
     judg = load_json(os.path.join(data_dir, JUDGEMENT_REL))
     rows = ((judg.get("judgement") or {}).get("deeds") or {}) if isinstance(judg, dict) else {}
@@ -306,6 +318,12 @@ def check(table, src):
         why = "an alias of the Deed kind; map it under deeds" if item.split(".", 1)[-1] in src["event_aliases"] \
             else "not an EventKind" + _hint(item, src["events"])
         rep.err("E02", item, why)
+
+    for key, reason in sorted(src["notice_only"].items()):
+        if src["events"].get(key) != "channels.json notice_only_events":
+            rep.err("E12", key, f"notice_only_events names a real EventKind ({src['events'][key]}); map it as a world event")
+        if not isinstance(reason, str) or not reason.strip():
+            rep.err("E12", key, "notice_only_events needs a reason (who raises it, and why no EventKind)")
 
     # --- covered_elsewhere / not_surfaced
     for key, target in elsewhere.items():

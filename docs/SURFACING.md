@@ -31,6 +31,10 @@ events the job named (price shock, famine, raid, succession, war and peace, foun
 rebuilding, lost caravans, plague). The lint requires each of them and uses the list as its event source if the
 contract ever loses its EventKind enum.
 
+`notice_only_events` names events the game raises in the notice feed alone, with no EventKind and no Chronicle
+digest behind them, each with the reason (who raises it). They are mapped in `world_events` like any event. Today:
+`BanditCaptainSlain`, raised by `ValleySession.perform_deed` for `kill_bandit_captain`.
+
 Each entry has `channels`, `urgency`, `example` (one or two sentences of what the player actually sees, in the
 game's voice) and, for `now` entries, `toast_when` (when the on-screen notice fires).
 
@@ -109,7 +113,8 @@ loaded (missing or malformed JSON, missing contract).
 `Arson` is pointed to `deeds`) · E03 no non-dialogue channel · E04 unknown channel · E05 invalid urgency · E06 no
 example · E07 `now` without a toast, or a toast that is not `now` · E08 `next_visit` with nowhere to queue · E09 a
 required channel or urgency not declared · E10 a bad `covered_elsewhere` or `not_surfaced` row · E11 a `now` entry
-missing valid toast text in `themes/*/dialogue/notices.json` (or a theme dialogue pack missing `notices.json`).
+missing valid toast text in `themes/*/dialogue/notices.json` (or a theme dialogue pack missing `notices.json`) · E12 a
+`notice_only_events` row that names a real EventKind or has no reason.
 
 **Warnings** (never fail): W01 a channel nobody feeds · W02 a channel listed twice in one entry · W03 a `now`
 entry with no `toast_when` · W04 an entry in `themes/*/dialogue/notices.json` that does not match any `now` entry in
