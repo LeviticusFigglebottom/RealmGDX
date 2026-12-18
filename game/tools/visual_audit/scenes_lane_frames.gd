@@ -43,6 +43,14 @@ var _headings := false
 ## waypost: in the hamlet (through the launcher), a frame of the waypost from 4 m, its arms readable.
 var _waypost := false
 var _vault_fight := false
+## cut_ab: the vault's voxels under InteriorView's cut (round nine). A post between the hero's own lens and him, found in
+## the hall; that lens with the cut held at 0 and with it on; then, the view off, one fixed frame with the vault's
+## materials as now and as before (voxel_glow.gdshader), and the same again a frame later for the noise floor.
+var _cut_ab := false
+## hand_lens: the vault fight frames with the round-eight lens placed by hand (side-on, 3.2 m) instead of the hero's own.
+var _hand_lens := false
+## hamlet_hours: the hamlet at noon and at dusk, the green near and far, residents checked against the voxels.
+var _hamlet_hours := false
 var _rows: Array = []
 
 
@@ -80,6 +88,12 @@ func _initialize() -> void:
 			_waypost = true
 		elif a == "vault_fight":
 			_vault_fight = true
+		elif a == "cut_ab":
+			_cut_ab = true
+		elif a == "hand_lens":
+			_hand_lens = true
+		elif a == "hamlet_hours":
+			_hamlet_hours = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -205,6 +219,61 @@ func _solid(world: Node, wp: Vector3) -> bool:
 	if c.x < 0 or c.y < 0 or c.z < 0 or c.x >= sz.x or c.y >= sz.y or c.z >= sz.z:
 		return false
 	return vol.get_voxel(c.x, c.y, c.z) != 0
+
+
+## The hamlet at noon and at dusk (round nine): the green from four sides near and far, and every resident checked
+## against the voxels (feet on a floor, chest not in a wall); the first few odd ones framed close.
+func _hamlet_hours_frames(w: Node, pc: Object, pa: Node3D) -> void:
+	var world: Node = w.get("world")
+	var hamlet: Dictionary = w.get("hamlet")
+	var gc: Vector3i = (hamlet.get("anchors", {}) as Dictionary).get("green_centre", Vector3i.ZERO)
+	var centre: Vector3 = world.call("world_pos", Vector3(gc))
+	var cam: Camera3D = pc.get("cam")
+	pc.call("set_view", &"tp")
+	pc.set("camera_override", true)
+	var rig: Node = w.get("atmosphere_rig")
+	for hr: Array in [["noon", 12.0], ["dusk", 19.4]]:
+		var tag: String = hr[0]
+		var hour: float = hr[1]
+		w.call("set_day_time", hour / 24.0)
+		if rig != null:
+			rig.call("set_hour", hour, true)
+		await _seconds(3.0)
+		for k in 4:
+			var ang := TAU * float(k) / 4.0 + 0.4
+			var dir := Vector3(sin(ang), 0.0, cos(ang))
+			for far: bool in [false, true]:
+				var r := 26.0 if far else 11.0
+				cam.global_position = centre + dir * r + Vector3(0, 9.0 if far else 3.2, 0)
+				cam.look_at(centre + Vector3(0, 1.0, 0), Vector3.UP)
+				await _frames(6)
+				await _save("hamlet_%s_%s_%d" % [tag, "far" if far else "near", k])
+		var odd := 0
+		var n_res := 0
+		for npc: Node in w.get("npc_actors"):
+			if not is_instance_valid(npc):
+				continue
+			n_res += 1
+			var f: Vector3 = (npc as Node3D).global_position
+			var grounded := false
+			for i in 8:
+				if _solid(world, f - Vector3(0, 0.05 + 0.05 * i, 0)):
+					grounded = true
+					break
+			var in_wall := _solid(world, f + Vector3(0, 1.2, 0)) or _solid(world, f + Vector3(0, 0.6, 0))
+			if grounded and not in_wall:
+				continue
+			odd += 1
+			print("scenes_lane: HAMLET_ODD %s %s at %s: %s%s (full_sim=%s seated=%s)" % [tag, String(npc.name), str(f.snapped(Vector3.ONE * 0.01)),
+				"" if grounded else "no floor within 0.45 m ", "chest or hips in voxels" if in_wall else "", str(npc.get("full_sim")), str(npc.get("_seated_now"))])
+			if odd <= 3:
+				var yaw := float(npc.get("face_yaw"))
+				cam.global_position = f + Vector3(sin(yaw), 0, cos(yaw)) * 3.0 + Vector3(0, 1.8, 0)
+				cam.look_at(f + Vector3(0, 1.0, 0), Vector3.UP)
+				await _frames(6)
+				await _save("hamlet_%s_odd_%d" % [tag, odd])
+		print("scenes_lane: HAMLET_HOURS %s: %d residents, %d off the floor or in a wall" % [tag, n_res, odd])
+	pc.set("camera_override", false)
 
 
 func _probe_stalls(w: Node, pc: Object, pa: Node3D) -> void:
@@ -367,6 +436,9 @@ func _hamlet(w: Node) -> void:
 	if _stall_probe:
 		await _probe_stalls(w, pc, pa)
 		return
+	if _hamlet_hours:
+		await _hamlet_hours_frames(w, pc, pa)
+		return
 	await _save("hamlet_01_start")
 	if _waypost:
 		await _waypost_frame(w, pc)
@@ -495,6 +567,10 @@ func _hamlet(w: Node) -> void:
 
 func _dungeon(w: Node) -> void:
 	await _seconds(1.0)
+	if _cut_ab:
+		await _vault_cut_ab(w)
+		if not _vault_fight:
+			return
 	if _vault_fight:
 		await _vault_fight_frames(w)
 		return
@@ -648,6 +724,124 @@ func _clear_lens(space: PhysicsDirectSpaceState3D, focus: Vector3, also: Vector3
 	return best_c
 
 
+## The hero's own third-person lens, snapped (no blend): he faces `yaw` (RigActor.face_yaw) and the lens is behind him.
+func _own_lens(hero: Node3D, hpc: Object, yaw: float, pitch := -0.2) -> void:
+	hpc.set("camera_override", false)
+	hpc.call(&"set_view", &"tp")
+	hero.set("face_yaw", yaw)
+	hero.rotation.y = yaw
+	hpc.set("cam_yaw", yaw + PI)
+	hpc.set("cam_pitch", pitch)
+	await _frames(2)
+	hpc.call(&"_reset_tp_blend")
+	hpc.call(&"update_camera", 0.0)
+
+
+func _vault_cut_ab(w: Node) -> void:
+	w.call("mount_vault_fight", true)
+	await _frames(4)
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	var vf: Node = w.get("vault_fight")
+	var vb: DungeonBuilder = w.get("builder")
+	var vcfg: DungeonSceneConfig = w.call("_ensure_scene_config")
+	if hero == null or hpc == null or vf == null or vb == null:
+		print("scenes_lane: CUT_AB no hero, controller or fight")
+		return
+	hpc.set("input_enabled", false)
+	await _own_lens(hero, hpc, float(hero.get("face_yaw")))
+	await _frames(3)
+	var view: InteriorView = hpc.get("interior")
+	print("scenes_lane: CUT_AB view on the controller: %s" % str(view != null))
+	if view == null:
+		return
+	var best: DungeonBestiary = vf.get("bestiary")
+	var solid_at := func(p: Vector3) -> bool:
+		var v := p / vcfg.voxel_scale - vcfg.voxel_offset
+		return vb.solid(floori(v.x), floori(v.y), floori(v.z))
+	# Fraction along a->b of the first solid voxel (every voxel along the line), -1 when the line is clear.
+	var first_solid := func(a: Vector3, b: Vector3) -> float:
+		var n := maxi(2, int(ceil(a.distance_to(b) / vcfg.voxel_scale)))
+		for i in range(1, n):
+			if solid_at.call(a.lerp(b, float(i) / float(n))):
+				return float(i) / float(n)
+		return -1.0
+	# Candidates on the hall's floor: a post (a thin solid, clear a metre either side) between where his lens would be
+	# and his chest. The lens itself is then read off the controller, and the line checked again from it.
+	var reach: Dictionary = vf.get("_reach")
+	var cands: Array = []
+	for p_v: Variant in reach.keys():
+		var p: Vector3i = p_v
+		if p.x % 8 != 0 or p.z % 8 != 0:
+			continue
+		var feet := best.cell_to_world(Vector3(p))
+		var chest := feet + Vector3(0, 1.2, 0)
+		for k in 16:
+			var yaw := TAU * float(k) / 16.0
+			var back := -Vector3(sin(yaw), 0.0, cos(yaw))
+			var right := back.cross(Vector3.UP).normalized()
+			var guess := feet + Vector3(0, 1.62, 0) + back * 3.1 - right * 0.7
+			if solid_at.call(guess):
+				continue
+			var f: float = first_solid.call(guess, chest)
+			if f < 0.2 or f > 0.8:
+				continue
+			var side := (chest - guess).cross(Vector3.UP).normalized()
+			if float(first_solid.call(guess + side * 0.9, chest + side * 0.9)) >= 0.0 or float(first_solid.call(guess - side * 0.9, chest - side * 0.9)) >= 0.0:
+				continue
+			cands.append([feet, yaw, absf(f - 0.5)])
+	cands.sort_custom(func(x: Array, y: Array) -> bool: return float(x[2]) < float(y[2]))
+	print("scenes_lane: CUT_AB %d candidate spots with a post between lens and hero" % cands.size())
+	var found := false
+	for c: Array in cands.slice(0, 60):
+		hero.global_position = (c[0] as Vector3) + Vector3(0, 0.05, 0)
+		w.call("notify_body_teleported", hero, hero.global_position)
+		await _own_lens(hero, hpc, float(c[1]))
+		await _frames(2)
+		var cam: Camera3D = hpc.get("cam")
+		var lens := cam.global_position
+		var chest := hero.global_position + Vector3(0, 1.2, 0)
+		var f: float = first_solid.call(lens, chest)
+		if f > 0.15 and f < 0.85 and not bool(solid_at.call(lens)) and view.cut > 0.99:
+			found = true
+			print("scenes_lane: CUT_AB hero %s yaw %.3f lens %s (%.2f m), a post %.2f of the way to his chest" % [
+				str(hero.global_position.snapped(Vector3.ONE * 0.01)), float(c[1]), str(lens.snapped(Vector3.ONE * 0.01)), lens.distance_to(chest), f])
+			break
+	if not found:
+		print("scenes_lane: CUT_AB no spot where the lens stands behind a post")
+		return
+	var held := InteriorView.new()                  # never followed: its cut stays 0
+	w.call("use_interior_view", held)
+	await _frames(3)
+	var mv: ShaderMaterial = w.get("_mat_voxel")
+	print("scenes_lane: CUT_AB cut held off: canopy_cut %s" % str(mv.get_shader_parameter(&"canopy_cut")))
+	await _save("vault_cut_01_post_cut_held_off")
+	w.call("use_interior_view", null)
+	await _frames(3)
+	print("scenes_lane: CUT_AB cut on: view.cut %.2f canopy_cut %s" % [view.cut, str(mv.get_shader_parameter(&"canopy_cut"))])
+	await _save("vault_cut_02_post_cut_on")
+	# The view off: the same lens held by hand (the controller then says `follow(off)`), the vault's materials as now,
+	# then as before (the glow surfaces back on voxel_glow.gdshader), then as now again.
+	var cam2: Camera3D = hpc.get("cam")
+	var keep := cam2.global_transform
+	hpc.set("camera_override", true)
+	await _frames(3)
+	cam2.global_transform = keep
+	await _frames(3)
+	print("scenes_lane: CUT_AB view off: view.cut %.2f canopy_cut %s" % [view.cut, str(mv.get_shader_parameter(&"canopy_cut"))])
+	var mg: ShaderMaterial = w.get("_mat_glow")
+	var now_sh := mg.shader
+	await _frames(1)
+	await _save("vault_cut_03_off_now_a")
+	mg.shader = load("res://shaders/voxel_glow.gdshader")
+	await _frames(1)
+	await _save("vault_cut_04_off_before")
+	mg.shader = now_sh
+	await _frames(1)
+	await _save("vault_cut_05_off_now_b")
+	hpc.set("camera_override", false)
+
+
 func _vault_fight_frames(w: Node) -> void:
 	var t0 := Time.get_ticks_msec()
 	var summ: Dictionary = w.call("mount_vault_fight", true)
@@ -707,14 +901,23 @@ func _vault_fight_frames(w: Node) -> void:
 			mid = hp
 			break
 	var from_hero := func() -> void:
+		if not _hand_lens:
+			# His own lens at fight distance: he stands 2 m off the heap on the clear bearing, facing it.
+			var away := (heap_cam - mid) if heap_cam.is_finite() else (hero.global_position - mid)
+			away.y = 0.0
+			away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+			hero.global_position = mid + away * 2.0 + Vector3(0, 0.05, 0)
+			w.call("notify_body_teleported", hero, hero.global_position)
+			await _own_lens(hero, hpc, atan2(-away.x, -away.z), -0.3)
+			return
 		if heap_cam.is_finite():
 			cam.global_position = heap_cam
 		else:
 			cam.global_position = mid + (hero.global_position - mid).normalized() * 3.0 + Vector3(0, 1.6, 0)
 		cam.look_at(mid + Vector3(0, 0.2, 0), Vector3.UP)
-	hero.visible = false
+	hero.visible = _hand_lens == false
 	print("scenes_lane: VAULT_FIGHT heap view at %s, %.1f m from the heap" % [str(heap_cam), heap_cam.distance_to(mid) if heap_cam.is_finite() else -1.0])
-	from_hero.call()
+	await from_hero.call()
 	await _frames(12)
 	await _save("vault_fight_01_bones")
 	var rb: Object = w.get("reliquary_bridge")
@@ -723,13 +926,13 @@ func _vault_fight_frames(w: Node) -> void:
 	rb.call("action_align_rune_obelisk", 0)
 	print("scenes_lane: VAULT_FIGHT seal %s state %s" % [str(rb.call("get_puzzle_progress").get("locks_engaged")), str(vf.call("state"))])
 	await _seconds(0.5)
-	from_hero.call()
+	await from_hero.call()
 	await _save("vault_fight_02_stirring")
 	await _seconds(0.9)
 	await _save("vault_fight_03_rising")
 	hero.visible = true
 	await _seconds(1.6)
-	from_hero.call()
+	await from_hero.call()
 	await _save("vault_fight_04_opening")
 	print("scenes_lane: VAULT_FIGHT after %s hero_hp=%s" % [str(vf.call("state")), str(hero.get("vitals").get("hp") if hero.get("vitals") != null else "?")])
 	# The fight, as a player has it: the hero walks up to the nearest skeleton and strikes (ActionFSM.begin_attack:
@@ -762,6 +965,9 @@ func _vault_fight_frames(w: Node) -> void:
 		var d := foe_at - hero.global_position
 		d.y = 0.0
 		d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+		if not _hand_lens:
+			await _own_lens(hero, hpc, atan2(d.x, d.z))
+			return
 		var middle := foe_at.lerp(hero.global_position, 0.5) + Vector3(0, 1.0, 0)
 		var others: Array = props.duplicate()
 		for rec: Dictionary in best.occupants:
@@ -838,19 +1044,19 @@ func _vault_fight_frames(w: Node) -> void:
 				alive += 1
 			if bool(rec.alive) and fell_at.has(String(rec.id)) and not shots.has("reassembled"):
 				shots["reassembled"] = true
-				lens.call(rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3)))
+				await lens.call(rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3)))
 				await _seconds(0.3)
 				await _save("vault_fight_07_reassembled")
 			elif not fell_at.has(String(rec.id)) and not bool(rec.alive):
 				fell_at[String(rec.id)] = true
 				if not shots.has("falling"):
 					shots["falling"] = true
-					lens.call(best.cell_to_world(rec.cell as Vector3))
+					await lens.call(best.cell_to_world(rec.cell as Vector3))
 					await _seconds(0.45)
 					await _save("vault_fight_06_falling_apart")
 			if bool(rec.get("risen", false)) and bool(rec.alive) and not shots.has("reassembled"):
 				shots["reassembled"] = true
-				lens.call(rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3)))
+				await lens.call(rec.get("drawn_at", best.cell_to_world(rec.cell as Vector3)))
 				await _frames(3)
 				await _save("vault_fight_07_reassembled")
 		var waiting := 0                      # down, but their bones will stand again (the one reassembly)
@@ -875,7 +1081,7 @@ func _vault_fight_frames(w: Node) -> void:
 		hero.face_yaw = atan2(to.x, to.z)
 		hero.rotation.y = hero.face_yaw
 		hpc.set("cam_yaw", hero.face_yaw + PI)
-		lens.call(feet)
+		await lens.call(feet)
 		var before_hits := int(shots.get("hits", 0))
 		if hero.fsm != null and not hero.fsm.is_busy():
 			hero.fsm.begin_attack(&"right")
@@ -894,7 +1100,7 @@ func _vault_fight_frames(w: Node) -> void:
 	var stv: Dictionary = vf.call("state")
 	print("scenes_lane: VAULT_FIGHT end %s swings=%d" % [str(stv), int(shots.get("hits", 0))])
 	var last_at := hero.global_position + Vector3(sin(hero.face_yaw), 0, cos(hero.face_yaw)) * 1.2
-	lens.call(last_at)
+	await lens.call(last_at)
 	await _seconds(1.2)
 	await _save("vault_fight_08_last_down")
 	# The seals go on: the second set at the altar, the prompt counts it.
@@ -907,8 +1113,11 @@ func _vault_fight_frames(w: Node) -> void:
 	print("scenes_lane: VAULT_FIGHT seals %s" % str(rb.call("get_puzzle_progress").get("locks_engaged")))
 	var to_altar := ap - hero.global_position
 	hero.face_yaw = atan2(to_altar.x, to_altar.z)
-	cam.global_position = hero.global_position + Vector3(0, 2.2, 0) - Vector3(to_altar.x, 0, to_altar.z).normalized() * 2.4
-	cam.look_at(ap + Vector3(0, 0.8, 0), Vector3.UP)
+	if _hand_lens:
+		cam.global_position = hero.global_position + Vector3(0, 2.2, 0) - Vector3(to_altar.x, 0, to_altar.z).normalized() * 2.4
+		cam.look_at(ap + Vector3(0, 0.8, 0), Vector3.UP)
+	else:
+		await _own_lens(hero, hpc, atan2(to_altar.x, to_altar.z), -0.25)
 	await _seconds(0.8)
 	await _save("vault_fight_09_seals_continue")
 	hpc.set("camera_override", false)
