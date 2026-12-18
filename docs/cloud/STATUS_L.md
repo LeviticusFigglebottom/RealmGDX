@@ -12,8 +12,8 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 | 1b. biome flora: 42 new voxel variants (24 trees, 12 understory, 8 rocks; olive, cypress, maquis included), per-biome weighted sets for 21 biomes, stands and strays, interfingered borders | `claude/cloud-l-flora` | b5c0fe0b | done | test_biome_flora 17/17 (Belorgard flora digest unchanged; 62 of 64 borders >= 20 m, median 44 m), test_region_pages 39/39, valley_build 8/8, far 15/15, raw_rng_lint 0, shipped_cache_check PASS; draw calls per view -20..+4 (worst view 197) | 19 places in FLORA.md section 8 |
 | merge of the L lanes (+ shipped-cache key skips the region-only `themes/fantasy/lands` folder; `biome_pick` draws one uniform number per 10 m clump) | `claude/cloud-l-all` | in progress | looks + flora + roadside merged clean | running | - |
 | 2. macro landforms: mesas, canyons, dunes, crags, tors, hollows, hummocks, pools, cones/craters, lava, river terraces, cliffs, field benches (olive); lakes with water; falls and cave-mouth records | `claude/cloud-l-landforms` | 4a1f21fb | core done; now drawing page falls, cave mouths, fen mire, wider canyons | test_region_landforms 18/18 (kernel = GDScript on 6972 points, 14 designs), test_region_pages all but the cache-key line, sites 21/21, far 15/15, readers 35/35, callers 15/15, safety 83/83, raw_rng_lint 0; shipped_cache_check: names only (14 files md5-equal) | 6 places below |
-| 3. POI set pieces (15 kinds, layouts x states, story, hooks) | `claude/cloud-l-pois` | - | starting | - | - |
-| 0. registry: `olive_terraces` (Mediterranean band 15-20 C, medium rain) + other empty envelope bands on Map v2 (INBOX 11:19) | `claude/cloud-l-registry` | - | starting | - | - |
+| 3. POI set pieces: 15 kinds (watchtower, roadside shrine, standing stones, battlefield, farm, woodcutter/charcoal/sawpit camp, hunting lodge, bandit camp, mine, hermit, wizard's ruin, shipwreck, monster nest, old bridge, border post/toll gate), 3-4 grammar layouts each x 4 states, culture and biome styling, story records, leads to plan dungeons or quest kinds | `claude/cloud-l-pois` | 29939f63 | core done; now live hooks (NPC, loot, clue), planning off the main thread, far form, denser battlefields | test_poi_setpieces 74/74 (0 floaters in 192 builds; 6 seeds, all 15 kinds, 0 placement faults, 0 repeats between seeds), test_region_sites PASS, test_backlog_pois 37/37, raw_rng_lint 0; cache gates: key rename only | 40 places in docs/cloud/l/pois/CAMERA_PLACES.txt |
+| 0. registry: `olive_terraces`, `laurel_forest`, `cactus_scrub` + 7 widened envelopes; v2 land inside an envelope 40.7% -> 64.0%, no-fit 9.3% -> 1.7% | `claude/cloud-l-registry` | 6c6f4359 | done | config_lint 0/0, data_tools_ci 55/55, test_region_plan 71/71 (goldens re-measured), pages PASS, readers PASS, dungeon_roster 48/48, codex 22/22, shipped_cache rebaked (14 files sha256-equal); test_terrain_streamer 107/113 (base 108/113, walk-settle timing on 4 cores); m7/m8 structure tests not verified (timed out in parallel) | none (warm/hot worlds only) |
 | 4. roadside life: milestones by kingdom (11 culture styles), signposts at every junction naming the next places with road distances, Chronicle graves with epitaphs, cairns, carts, travellers (pedlars, pilgrims, drovers, patrols) as closed-form functions of (seed, time) | `claude/cloud-l-roadside` | d3035d30 | done | test_roadside PASS (seeds 1, 42), test_region_sites PASS, raw_rng_lint 0; shipped_cache_check FAIL and test_region_pages 1 FAIL only because a new JSON under data/themes changes the cache key (bytes equal with the file aside): one rebake after the merge | 9 places in docs/cloud/l/ROADSIDE.md / below |
 
 ## Log
@@ -96,3 +96,19 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 - Started `claude/cloud-l-all`: looks, flora and roadside merge without conflicts. Shipped-cache decision: `ShippedCache.DATA_SKIP`
   leaves the region-only folder `themes/fantasy/lands` out of the cache key, so no rebake and no renamed files (if the region is ever
   on in the baked journey, take it out of the list and rebake). PC: say in INBOX_L if you prefer a rebake.
+
+### 2026-12-18 16:30 UTC
+- Registry lane done (`claude/cloud-l-registry` 6c6f4359, docs/cloud/l/REGISTRY.md, coverage pictures docs/cloud/l/registry/). The
+  default seed 1 and 7 plans keep their biomes; plan digests move because `inputs.data_digest` hashes the registry; region plan goldens
+  re-measured. Still open, **PC decision**: wet cold uplands (-2..8 C, rain 1.0, >= 300 m) are 6% of wet-world land with no envelope;
+  widening `highland_moor` rain to 1.0 fixes it but highland_moor is in both default plans. Map tints suggested for the worldgen
+  lane's biome_tints.json: olive_terraces #a3a05a, laurel_forest #2f6a3a, cactus_scrub #cdb487.
+- POI lane core done (`claude/cloud-l-pois` 29939f63, docs/cloud/l/POIS.md, 15 sheets of six builds docs/cloud/l/pois/sheet_<kind>.png,
+  llvmpipe). Edits outside: `region_sites.gd` (`plan()` one call `PoiPlan.plan_into(design)` after settlements; `prefab()` a "poi"
+  branch), `region_pager.gd` `prepare()` (two lines), `settlement_planner.gd` `journey_inputs()` (returns `poi_knobs`; cloud F's file),
+  `test_region_pages.gd` (native-vs-GDScript height loop skips points under site pads).
+- **Request to the worldgen lane (claude/prod-worldgen):** no Chronicle events with a position reach the region, so every POI history
+  is seed-made today (`history_source: "seed"`). Please pass positioned events (battles, sacked or burned sites, lost caravans) as
+  `poi_events`; the planner already maps them through `chronicle_causes` in data/themes/fantasy/lands/pois/_rules.json.
+- Looks and flora agents are adding entries for the two new registry biomes and a polish pass (badlands strata toned down, hoodoo,
+  jungle crown, heather, glow).
