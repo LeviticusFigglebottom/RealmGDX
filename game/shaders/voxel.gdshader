@@ -157,8 +157,19 @@ void light() {
 		// sky) carry it, and sunlit ones most, so canopy rims glow and the inside of the crown stays dark.
 		float back = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 3.0);
 		float wrap = clamp(dot(-NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0);
-		float through = back * wrap * smoothstep(0.25, 0.9, openness) * mix(0.35, 1.0, ATTENUATION);
-		DIFFUSE_LIGHT += through * LIGHT_COLOR * shade * translucency * vec3(1.0, 1.08, 0.6) * 0.9 / PI;
+		float through = back * wrap * smoothstep(0.25, 0.9, openness);
+		vec3 glow = LIGHT_COLOR * shade * translucency * vec3(1.0, 1.08, 0.6) * 0.9 / PI;
+		if (LIGHT_IS_DIRECTIONAL) {
+			glow *= through * mix(0.35, 1.0, ATTENUATION);   // the sun: as it always was
+		} else {
+			// A lamp or a torch behind a tuft: its light falls off with distance like any other (ATTENUATION carries
+			// the falloff for omni and spot lights), at half strength, and never more than a tint: without this a
+			// watchman's lantern 7 m off blew the grass between him and the eye to flat yellow.
+			glow *= through * ATTENUATION * 0.5;
+			float peak = max(glow.r, max(glow.g, glow.b));
+			glow *= peak > 0.06 ? 0.06 / peak : 1.0;
+		}
+		DIFFUSE_LIGHT += glow;
 	}
 	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
 	vec3 h = normalize(VIEW + LIGHT);

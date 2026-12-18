@@ -15,5 +15,5 @@
   "bed": {"price_by_wealth": [3, 5, 8, 14]},
   "stall": {"market_piece": "market_stall"},
   "age_bands": {"child_below": 14, "youth_below": 24, "elder_from": 60},
-  "schedule": {"wake": 6, "work_from": 7, "midday": 12, "back_to_work": 13, "evening": 18, "home": 21, "inn_p": 0.4, "centre_p": 0.6, "idle_centre": 10}
+  "schedule": {"wake": 6, "work_from": 7, "midday": 12, "back_to_work": 13, "evening": 18, "home": 21, "inn_p": 0.4, "centre_p": 0.2, "idle_centre": 10, "idle_centre_p": 0.25}
 }

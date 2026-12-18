@@ -157,6 +157,37 @@ func _run() -> void:
 				farthest[dir] = d
 	_gate("SW-05", float(farthest[&"thrust"]) > float(farthest[&"right"]) + 0.05 and float(farthest[&"right"]) > 1.5,
 		"a thrust lands from farther off than a cut", {"farthest_m": farthest, "reach_m": used})
+	# SW-06 (round seven): the staff is also a stick. A light attack with a foe inside its thrust is a blow with the
+	# wood (no Will spent, the bolt's damage scaled down); from across the yard it is the bolt; with the Will gone
+	# every attack is a blow, and the spell HUD's word says so.
+	_lv.action_select_weapon_slot(4)
+	await _physics(30)
+	var sp := _lv._valley_spells()
+	var will := sp.will_of(_lv.player_actor.actor_id)
+	will.cur = float(will.max)
+	_stand(post + Vector3(0.0, 0.0, 1.5), post)
+	var near_word := _lv.staff_blow_wanted(false)
+	await _swing(0.0, post, false)
+	var st_near := {"hit": _hits.has("dummy_timber"), "will_spent": float(will.max) - float(will.cur), "swing": _lv.last_melee_swing.get("archetype", "")}
+	will.cur = float(will.max)
+	_stand(post + Vector3(0.0, 0.0, 7.0), post)
+	var far_word := _lv.staff_blow_wanted(false)
+	await _swing(0.0, post, false)
+	var st_far := {"will_spent": float(will.max) - float(will.cur), "swing": _lv.last_melee_swing.get("archetype", "")}
+	will.cur = -0.5 * float(will.max)
+	var dry_word := _lv.staff_blow_wanted(false) and _lv.staff_blow_wanted(true)
+	await _swing(0.0, post, false)
+	var st_dry := {"will_spent": -0.5 * float(will.max) - float(will.cur), "swing": _lv.last_melee_swing.get("archetype", "")}
+	var word := ""
+	if _lv.spell_hud != null and is_instance_valid(_lv.spell_hud):
+		_lv.spell_hud._process(0.0)
+		word = _lv.spell_hud._words[0].text
+	will.cur = float(will.max)
+	_gate("SW-06", bool(st_near.hit) and float(st_near.will_spent) < 0.01 and String(st_near.swing) == "spell_staff" and near_word
+			and float(st_far.will_spent) > 0.5 and String(st_far.swing) == "" and not far_word
+			and absf(float(st_dry.will_spent)) < 0.01 and String(st_dry.swing) == "spell_staff" and dry_word and word == ValleySpellHud.BLOW_WORD,
+		"the staff strikes at arm's length or with the Will gone, casts with room, and the HUD says which",
+		{"near": st_near, "far": st_far, "dry": st_dry, "hud_word": word})
 	print("STRIKE WINDOW: %d passed, %d failed" % [_passed, _failed])
 	_lv.queue_free()
 	await process_frame

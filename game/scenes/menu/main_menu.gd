@@ -262,7 +262,31 @@ var _codex_chronicle: Object = null
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preload("res://ui/kit/our_world_names.gd").ensure()   # names of our own world, put right on every page (first-look)
 	ensure_initialized()
+	_own_sound.call_deferred()
+
+
+## first-look, round seven: the title stood silent for the whole New Journey (nobody attached a SoundBank to the menu):
+## with a window and none given, the menu keeps its own, for the buttons' clicks and the town's tune under the title,
+## which the valley's own music takes over from when the journey begins.
+func _own_sound() -> void:
+	if DisplayServer.get_name() == "headless" or (sound_bank != null and is_instance_valid(sound_bank)) or not is_inside_tree():
+		return
+	var sb := SoundBank.new()
+	sb.name = "MenuSound"
+	add_child(sb)
+	attach_sound_bank(sb)
+	sb.set_music(&"shop_theme", 3.0, 0, -14.0)
+	visibility_changed.connect(_own_sound_follows)
+
+
+## The launcher only hides the menu under a journey (and stops its processing, so no fade): the tune stops at once
+## and starts again when the menu comes back.
+func _own_sound_follows() -> void:
+	var sb := get_node_or_null(^"MenuSound") as SoundBank
+	if sb != null:
+		sb.set_music(&"shop_theme" if is_visible_in_tree() else &"", 3.0 if is_visible_in_tree() else 0.0, 0, -14.0)
 
 
 func _exit_tree() -> void:
