@@ -12,7 +12,7 @@ Order of proof: integ-fix, config, theme; then region, verify, packs.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-integ-fix | `claude/cloud-c-integ-fix` | aea9dc4c | restarting: merge `ef298243`, re-prove P6B-08/09, P4-06, cart; then BanditCaptainSlain, `start.place` (one commit), `ValleyWorld.region_on()`, `why()` proposal | pending | tbd |
+| c-integ-fix | `claude/cloud-c-integ-fix` | eba1fef7 | **READY** (merged `07954815`) | p6b 11/11, p4 10/10, ws7 57/57, captain 8/8, step0 509/509, m6_integrated 17996/0, Chronicle goldens 6/6 (Linux), data_tools 55/55, overhaul 0 | none |
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
 | c-config | `claude/cloud-c-config` | 09cb60d5 | restarting: merge `ef298243` (230 behind), reconcile `reach` with what the region path now reads | pending | tbd |
 | c-theme | `claude/cloud-c-theme` | 554a5a03 | restarting: merge, re-baseline lint, audit the new planners | pending | tbd |
@@ -250,3 +250,31 @@ are now running Godot. Ready to merge: none yet.
 - Shared files edited: `tools/ci/data_tools_ci.sh`, `docs/FORK_DRIFT.md`, `game/combat/defeat_rules.gd`,
   `game/livelihoods/livelihoods_session.gd`. Frames owed: none.
 - After the people fix merges: `python tools/determinism_lint/stringname_order_lint.py shrink` takes culture_dress out of the baseline.
+
+### 2026-12-18 10:35 UTC: READY c-integ-fix (the merge wanted first)
+**Branch `claude/cloud-c-integ-fix`, commit `eba1fef7`, merged integration `abe8c832` then `07954815` (both clean).**
+- P6B-08/09 (fixed in the test, with live-aim check P6B-08L), P4-06 (barrow occupants and lair matter given a visibility range),
+  the camped cart (kept: on the merged head `test_ws7_economy` is 56/57 without the filter and 57/57 with it; the scenes lane's new
+  picker still takes caravans from `nearest()`), and `event.BanditCaptainSlain` (surfacing entry only, no new Chronicle kind).
+- `c730698a` **`start.place`, one commit**: appended at the end of `knobs` (id 275), enum `hub, hamlet_1..hamlet_4`, default `hub`,
+  hidden tier; `knob_ids.h` and `CONFIG_SCHEMA.md` regenerated; test_m6_integrated 275 -> 276 (dynamic check 276 -> 277).
+  **Decision for you: scope is `player`, not `world`.** As a world knob it entered the Chronicle's KNOB chunk and moved all six
+  Chronicle goldens from year 0, though no sim system reads it; as `player` the goldens are unchanged. Say if you want `world`.
+  F's planner also accepts `any`; the enum leaves it out, per your spec. Neither c-config nor c-region adds the knob.
+  Linux Chronicle library rebuilt from this branch and used for the runs below; **no Windows DLL built or committed**: build it
+  from `c730698a` and `ee64fa8e`.
+- `ee64fa8e` **"kind 24" cure**: `theme::describe` had no sentence for four kinds the sim emits (1 FOUNDED, 24 ARMY_RAISED,
+  25 ARMY_DISBANDED, 28 OFFICE_GRANTED; 26 already had one); sentences added for those and plot kinds 9, 10, 29. Text only,
+  goldens unchanged. New check `m4_regressions [5]`: 492 unworded events before, 0 after (of 29,439).
+- `8d0b7476` `static func region_on() -> bool` on ValleyWorld, wrapping the `REALM_REGION` switch; `build_valley` uses it.
+  Test `test_valley_region_on` 7/7.
+- Gates, all on `d9b9cdf6` (integration `07954815`): test_overhaul_p6b_live_combat 11/11, test_overhaul_p4_valley_world 10/10
+  (unranged 0), test_ws7_economy 57/57, test_bandit_captain_notice 8/8, test_step0_core 509/509, test_m6_integrated 17996 passed
+  0 failed, test_valley_region_on 7/7, test_valley_interact_pick 10/10, test_settlement_start pass, test_grounded_props 54/54,
+  Chronicle goldens 6/6, m4_regressions all pass, data_tools_ci 55/55, overhaul_checks exit 0 (69 pytest).
+- Shared files edited: `valley_world.gd` (PC-owned: `region_on()` and one line in `build_valley`), `data/config/schema.json`,
+  `chronicle/src/knob_ids.h`, `chronicle/theme/theme.cpp` (`describe` only), `chronicle/tests/m4_regressions.cpp`,
+  `docs/CONFIG_SCHEMA.md`, `game/scenes/menu/schema_config.gd` (a comment), `test_m6_integrated.gd`, plus the files listed in
+  earlier entries (surfacing channels, valley_session `perform_deed`, valley_caravan_parties, valley_grounded_props,
+  dungeon_bestiary, the P6B and P4 tests). Frames owed: none. Hand-over: `docs/slice/integ-fix-c/README.md`.
+- Core list not run on this branch (delta only, as per the brief); c-verify runs the core list on integration.
