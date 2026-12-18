@@ -140,12 +140,15 @@ static func play(p: Dictionary) -> Dictionary:
 	return {ok = why.is_empty(), why = why, levels = nl, locks = locks.size(), opened = opened, iterations = it, leaks = lock_leaks.size(), checked = checked}
 
 
-## The room beyond a lock: the lock edge's end away from the spine's start.
+## The room beyond a lock: the lock edge's end deeper from the entrance (plan room depth; an edge's a/b order says
+## nothing about which side a level is entered from).
 static func _far_room(p: Dictionary, lk: Dictionary) -> String:
 	var L: Dictionary = p.levels[int(lk.level)]
 	for e: Dictionary in L.edges:
 		if String(e.id) == String(lk.edge):
-			return String(e.b)
+			var da := int((L.rooms[e.a] as Dictionary).get("depth", 0))
+			var db := int((L.rooms[e.b] as Dictionary).get("depth", 0))
+			return String(e.a) if da > db else String(e.b)
 	return ""
 
 
