@@ -24,6 +24,9 @@ var _belorgard := false
 var _doors := false
 ## spot=x,z: instead, the extra views round that point of the world (a fault to look at), from 35 m east of it.
 var _spot := Vector2.INF
+## views=b_square,c_inn: only those views. breakdown=1: after each picture, its draw calls by layer (draw_breakdown.gd).
+var _views: Array[String] = []
+var _breakdown := false
 
 
 func _run() -> void:
@@ -40,6 +43,11 @@ func _run() -> void:
 			_belorgard = true
 		elif a == "doors=1":
 			_doors = true
+		elif a.begins_with("views="):
+			for vn: String in a.get_slice("=", 1).split(",", false):
+				_views.append(vn)
+		elif a == "breakdown=1":
+			_breakdown = true
 		elif a.begins_with("spot="):
 			_spot = Vector2(float(a.get_slice("=", 1).get_slice(",", 0)), float(a.get_slice("=", 1).get_slice(",", 1)))
 			_extra = true
@@ -135,6 +143,8 @@ func _run() -> void:
 			snap["hour"] = hour
 			snap["minute"] = 0
 			for v: Array in views:
+				if not _views.is_empty() and not _views.has(String(v[0])):
+					continue
 				var at: Vector2 = v[1]
 				var tgt: Vector2 = v[2]
 				var d := (tgt - at).normalized()
@@ -161,6 +171,9 @@ func _run() -> void:
 				rows.append({"name": name, "at": [at.x, at.y], "look": [tgt.x, tgt.y], "hour": hour, "calls": calls,
 					"trade": rec["trade"], "centre": rec["centre"], "pattern": rec["pattern"]})
 				await _save(name)
+				if _breakdown:
+					var bd: Dictionary = await _BreakdownT.measure(self, lv, world, 3)
+					print("settlement_photos: BREAKDOWN %s %s" % [name, bd["text"]])
 	_write("photos.json", {"gpu": RenderingServer.get_video_adapter_name(), "rows": rows})
 	quit()
 

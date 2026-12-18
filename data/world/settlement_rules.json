@@ -54,7 +54,7 @@
     "cross":   {"arms": "four", "sides": 2, "spacing": [12.0, 10.0], "setback": [2.5, 1.5], "arm_m": 55.0},
     "green":   {"arms": "ring", "sides": 1, "ring_m": 22.0, "spacing": [12.0, 10.0], "setback": [2.0, 1.5], "arm_m": 40.0},
     "strand":  {"arms": "through", "sides": 1, "spacing": [11.0, 9.0], "setback": [2.5, 1.5], "arm_m": 80.0},
-    "scatter": {"arms": "roads", "sides": 2, "spacing": [30.0, 24.0], "setback": [6.0, 4.0], "arm_m": 95.0},
+    "scatter": {"arms": "roads", "sides": 2, "spacing": [18.0, 14.0], "setback": [6.0, 4.0], "arm_m": 95.0},
     "ring":    {"arms": "ring", "sides": 1, "ring_m": 15.0, "spacing": [10.0, 9.0], "setback": [1.0, 1.0], "arm_m": 30.0}
   },
   "layout_bias": {
@@ -71,7 +71,7 @@
   "plots": {
     "count": [6, 9, 13, 18], "inn_roads": 1, "inn_wealth": 0, "jitter_step": 0.35, "jitter_setback_m": 2.5, "lamp_every_m": 18.0, "lamp_from": 1,
     "gap_m": 2.0, "road_clear_m": 1.0, "river_clear_m": 10.0, "relief_m": 2.5, "path_grade": 0.2,
-    "field": [14.0, 10.0], "yard_depth_m": 6.0
+    "field": [14.0, 10.0], "yard_rect": false, "yard_depth_m": 6.0
   },
   "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
   "sites": {"centre_m": 34.0, "max_reach_m": 56.0},

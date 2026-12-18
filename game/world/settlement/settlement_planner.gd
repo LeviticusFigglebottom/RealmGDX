@@ -774,7 +774,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			continue
 		var pads := PackedFloat64Array()
 		var steps := maxi(1, int(ceil(plen / 1.0)))
-		var bmat := float(F.Mat.YARD) if role != "home" else -1.0
+		var bmat := float(F.Mat.YARD) if role != "home" and bool(plots.get("yard_rect", true)) else -1.0      # false: the dressing lays worn ground instead
 		pads.append_array(PackedFloat64Array([bc.x, bc.y, 0.0, float(y), bmat, wh.x + 1.0, wh.y + 1.0, 2.5]))
 		# The door path is laid after the plot's pad (a later pad's material wins), and starts under the house: the
 		# rules' footprints are larger than the grown prefabs (SettlementDoors), so a path begun at the footprint's
