@@ -204,7 +204,7 @@ func _c2(j: Dictionary, sum: Dictionary) -> void:
 	var rep: Dictionary = (fl._slots[1]["factions"] as Dictionary)[fid]
 	rep["rank_index"] = 1
 	rep["rank_id"] = String((FactionLedger.RANK_LADDER[1] as Dictionary)["id"])
-	rep["standing"] = 60
+	rep["standing"] = 120
 	_ok("C2", int(rc._rank_of(1, owner).get("rank_index", -1)) == 1 and not bool(rc.toll_quote(1).waived), "slot 1 at Initiate pays again (not waived)", "init")
 
 
