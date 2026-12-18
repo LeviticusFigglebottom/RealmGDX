@@ -33,6 +33,10 @@ var _seated_now := false
 ## every `pose_every` seconds (0 = every tick). Defaults keep a resident spawned without the LOD pass fully physical.
 var full_sim := true
 var pose_every := 0.0
+## Metres to the nearest player, from the LOD pass (INF until it has run). Past VoxelRig.FAR_M a resident off the
+## full tick poses only its trunk and legs (the people lane's `set_pose_at`; the arms and head keep their last pose).
+var lod_dist := INF
+const FAR_POSE_FULL_M := 25.0             # VoxelRig.FAR_M on the people lane's branch
 var _pose_accum := 0.0
 const KIN_EASE_MPS := 2.2         # a kinematic resident closes the gap to its schedule point at most this fast
 
@@ -272,8 +276,11 @@ func _compute_make_way_dir() -> Vector3:
 
 
 func _pose(pose: Dictionary) -> void:
+	var p := pose
 	if look != null:
 		var is_sit := sitting != &"" or _seated_now
-		super._pose(NpcAssembler.apply_posture(pose, look, is_sit, _seat_h if is_sit else 7.0))
-	else:
-		super._pose(pose)
+		p = NpcAssembler.apply_posture(pose, look, is_sit, _seat_h if is_sit else 7.0)
+	if not full_sim and external_hold.is_empty() and lod_dist > FAR_POSE_FULL_M and rig != null and rig.has_method(&"set_pose_at"):
+		rig.call(&"set_pose_at", p, lod_dist)       # trunk and legs only (VoxelRig.FAR_M); no gear or edge follow-ups
+		return
+	super._pose(p)

@@ -8,7 +8,7 @@
     "one",
     "other"
   ],
-  "doc": "Canonical English (en) UI string table for RealmGDX (Gap G-35). Covers all player-facing menus, pause overlay, HUD, 12 RPG screens, all 40 client_prefs.json labels & 7 groups, and opening arrival hooks with named {placeholders} and ICU-style singular/plural rules.",
+  "doc": "Canonical English (en) UI string table for RealmGDX (Gap G-35). Covers all player-facing menus, pause overlay, HUD, 12 RPG screens, all 43 client_prefs.json labels & 7 groups, and opening arrival hooks with named {placeholders} and ICU-style singular/plural rules.",
   "strings": {
     "menu.game_title": "RealmGDX",
     "menu.subtitle": "A Living Chronicle of Hearth, Crown, and Cold Iron",
@@ -431,6 +431,7 @@
     "prefs.camera.perspective": "Camera Perspective",
     "prefs.camera.fov_deg": "Vertical Field of View ({deg}°)",
     "prefs.camera.head_bob": "First-Person Head Bob",
+    "prefs.camera.fp_weapon_distance": "First-Person Weapon Distance ({pct}%)",
     "prefs.camera.tp_fov_deg": "Third-Person Field of View ({deg}°)",
     "prefs.camera.tp_shoulder_offset_m": "Third-Person Shoulder Offset ({m} m)",
     "prefs.camera.tp_distance_m": "Third-Person Camera Distance ({m} m)",
@@ -446,6 +447,8 @@
     "prefs.accessibility.caption_speaker_names": "Show Speaker Names in Captions",
     "prefs.accessibility.colour_blind_cues": "Colour-Blind Cues & Shapes",
     "prefs.gameplay.combat_style": "Melee Combat Style",
+    "prefs.gameplay.always_on_guard": "Always On Guard",
+    "prefs.gameplay.guard_linger_s": "Stay On Guard After a Fight ({s} s)",
     "prefs.gameplay.gore": "Gore Presentation",
     "prefs.gameplay.aim_assist": "Aim Assist ({pct}%)",
     "prefs.save.autosave_slots": "Rotating Autosave Slots",

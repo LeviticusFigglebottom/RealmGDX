@@ -99,7 +99,51 @@ static func flavoured(v: Variant, flavour: String) -> Variant:
 
 static func step_text(step_id: String, field: String, flavour: String) -> String:
 	var v: Variant = flavoured(step_def(step_id).get(field, ""), flavour)
-	return String(v) if v != null else ""
+	return hours_words(String(v)) if v != null else ""
+
+
+static var _hours_cache := {}
+
+## `{hours:<resident key>:<activity>}` in a step's words: when that resident is at it, read from his schedule
+## (data/ai/belorgard_residents.json through ResidentScheduleTable) and said in the calendar's own words
+## (CalendarHud.phase_for_hour): "from Morning into Noon, 08:00 to 13:00". So the card never names hours the
+## schedule does not keep.
+static func hours_words(t: String) -> String:
+	if not t.contains("{hours:"):
+		return t
+	var re := RegEx.create_from_string("\\{hours:([a-z0-9_]+):([a-z0-9_]+)\\}")
+	var out := t
+	for m: RegExMatch in re.search_all(t):
+		var tok := m.get_string()
+		if not _hours_cache.has(tok):
+			_hours_cache[tok] = _span_words(m.get_string(1), m.get_string(2))
+		out = out.replace(tok, String(_hours_cache[tok]))
+	return out
+
+
+@warning_ignore("integer_division")
+static func _span_words(key: String, activity: String) -> String:
+	var table := ResidentScheduleTable.new(1, false)
+	var best := Vector2i(-1, -1)
+	var start := -1
+	for i in 49:                           # half hours over the day; 48 closes a span that runs to midnight
+		var on := false
+		if i < 48:
+			on = String(table.at(key, i * 30).get("activity", "")) == activity
+		if on and start < 0:
+			start = i
+		elif not on and start >= 0:
+			if best.x < 0 or i - start > best.y - best.x:
+				best = Vector2i(start, i)
+			start = -1
+	if best.x < 0:
+		return ""
+	var a := best.x * 30
+	var b := best.y * 30
+	var p0 := CalendarHud.phase_for_hour(a / 60)
+	var p1 := CalendarHud.phase_for_hour((b - 1) / 60)
+	var when := ("through the %s" % p0) if p0 == p1 else ("from %s into %s" % [p0, p1])
+	return "%s, %02d:%02d to %02d:%02d" % [when, a / 60, a % 60, (b / 60) % 24, b % 60]
 
 
 ## The step's requirements for `flavour`: counter -> amount.

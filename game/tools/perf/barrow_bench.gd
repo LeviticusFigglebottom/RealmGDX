@@ -28,4 +28,32 @@ func _initialize() -> void:
 		print("BARROW size %s plan %.0f build %.0f lint %.0f (grid %.0f flood %.0f) mesh %.0f ms; stands %d reach %d lint %s" % [str(dsz),
 			(t1 - t) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (t4 - t3) / 1000.0, (t5 - t4) / 1000.0, (t6 - t5) / 1000.0,
 			g.stands.size(), reach.size(), h.finish().hex_encode().substr(0, 16)])
+		# Round six: DungeonBestiary.setup's parts, in its order (valley_world: dungeon.bestiary, 435-476 ms in play).
+		var d_reach: Dictionary = walk.get("reach", {})
+		var be := DungeonBestiary.new()
+		root.add_child(be)
+		var b0 := Time.get_ticks_usec()
+		be.monster_data = MonsterData.new()
+		be.monster_data.load_all()
+		var b1 := Time.get_ticks_usec()
+		for p_v: Variant in d_reach.keys():
+			var p: Vector3i = p_v
+			var col := Vector2i(p.x, p.z)
+			var ys: PackedInt32Array = be._stand_cols.get(col, PackedInt32Array())
+			ys.append(p.y)
+			be._stand_cols[col] = ys
+		var b2 := Time.get_ticks_usec()
+		be.layout = DungeonOccupants.plan(built, d_reach, 4001, be.monster_data)
+		var b3 := Time.get_ticks_usec()
+		var pal := MonsterPalette.new(be.monster_data.palette_groups)
+		be._build_arenas(built, pal)
+		var b4 := Time.get_ticks_usec()
+		be._spawn_occupants()
+		var b5 := Time.get_ticks_usec()
+		be._build_visuals(pal)
+		var b6 := Time.get_ticks_usec()
+		print("BESTIARY data %.0f stand_cols %.0f plan %.0f arenas %.0f spawn %.0f visuals %.0f ms; reach %d occupants %d" % [
+			(b1 - b0) / 1000.0, (b2 - b1) / 1000.0, (b3 - b2) / 1000.0, (b4 - b3) / 1000.0, (b5 - b4) / 1000.0, (b6 - b5) / 1000.0,
+			d_reach.size(), be.occupants.size()])
+		be.free()
 	quit(0)

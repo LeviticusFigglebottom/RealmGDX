@@ -22,7 +22,11 @@ float between(vec3 p, vec3 lens, vec3 c) {
 	d /= len;
 	float t = dot(p - lens, d);
 	float off = length(p - lens - d * t);
-	return (1.0 - smoothstep(0.45, 0.75, off)) * (1.0 - smoothstep(len - 0.5, len - 0.3, t));
+	// Round nine: nothing within 0.9 m of the lens is cut. A door jamb a hand off the lens, cut through a dither, read as a
+	// curtain of smoke (round eight widened the tube there); left whole it is a jamb. Past that, the tube as before.
+	float near_lens = step(0.9, t);
+	// (and nothing at all while the lens is at his eye, his own view: there the stone a stride off is simply in front of him)
+	return near_lens * (1.0 - smoothstep(0.45, 0.75, off)) * (1.0 - smoothstep(len - 0.5, len - 0.3, t)) * smoothstep(0.7, 1.1, len);
 }
 
 float grain(vec2 p) {

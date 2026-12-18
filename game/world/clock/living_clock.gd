@@ -49,6 +49,7 @@ signal day_rolled(day_start_tick: int, days_crossed: int)
 
 const TICKS_PER_DAY := 1440
 const DEFAULT_STEP_MINUTES := 60
+const PUMP_S := 0.25                 # seconds between reads of the sky clock (P1 perf, round six)
 ## Decision Q4: a new journey arrives at dusk.
 const DEFAULT_JOURNEY_START_HOUR := 18.0
 ## Weather and sky are refreshed at most this often (game minutes) between day rollovers.
@@ -84,6 +85,7 @@ var _known_tick: int = -1
 var _event_cursor: int = 0
 var _minutes_since_scene: int = 0
 var _jobs: Array[StringName] = []
+var _pump_wait := 0.0
 
 # Perf (main thread, microseconds).
 var _steps: int = 0
@@ -108,7 +110,14 @@ func _init(p_session: ValleySession = null, p_rig: AtmosphereRig = null) -> void
 		bind_rig(p_rig)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# P1 perf (round six): the clock is read PUMP_S apart (4 Hz; the Chronicle moves in steps of an hour, 75 s of
+	# play at the default day). Refresh jobs, and the soundscape prewarm while it runs, still take one a frame.
+	_pump_wait -= delta
+	if _pump_wait > 0.0 and _jobs.is_empty() and (_prewarm == null or bool(_prewarm.call(&"is_done"))) \
+			and not _step_due():
+		return
+	_pump_wait = PUMP_S
 	pump()
 
 
@@ -210,6 +219,13 @@ func pump() -> StringName:
 	var us := Time.get_ticks_usec() - us0
 	_max_pump_usec = maxi(_max_pump_usec, us)
 	return did
+
+
+## The sky has run far enough for a Chronicle step (then the clock pumps this frame, not at its next read).
+func _step_due() -> bool:
+	if not enabled or rig == null or not is_instance_valid(rig):
+		return false
+	return _pending_minutes + rig.get_run_minutes() - _last_run_minutes >= float(step_minutes)
 
 
 ## Moves the Chronicle `minutes` ticks through this clock (signals, refresh jobs). See the class notes.

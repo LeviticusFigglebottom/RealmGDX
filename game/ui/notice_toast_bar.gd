@@ -10,6 +10,7 @@ extends Control
 ##   - Auto-fades cleanly without stealing focus, and hides cleanly when suppressed by dialogue or pause menus.
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const Layout := preload("res://ui/kit/hud_layout.gd")
@@ -515,7 +516,7 @@ func _push_toast_card(item: Dictionary) -> void:
 
 	var body := Label.new()
 	body.name = "ToastBody"
-	body.text = text
+	body.text = PlayerWordsT.our_names(text)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.max_lines_visible = 3
 	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -558,7 +559,7 @@ func _update_active_toast(seq: int, new_count: int, new_text: String) -> bool:
 				rec["text"] = new_text
 				var body_lbl: Label = rec["body_lbl"]
 				if is_instance_valid(body_lbl):
-					body_lbl.text = new_text
+					body_lbl.text = PlayerWordsT.our_names(new_text)
 				_layout()
 			return true
 	return false

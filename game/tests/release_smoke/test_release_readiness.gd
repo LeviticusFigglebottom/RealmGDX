@@ -5,7 +5,7 @@ extends SceneTree
 ##   RS01..RS05: Project/export preset integrity, DataRoot JSON resolution, live C++ Chronicle
 ##               world creation + stepping, live C++ realm_voxel volume round-trip, and UiSkin
 ##               Theme builds across neutral, dark, and all 11 cultural skins (13/13 WCAG AA).
-##   RS06..RS09: ClientPrefsStore (40 prefs) + InputBinder (127 actions), SaveGame Format-3 .rlmsav
+##   RS06..RS09: ClientPrefsStore (every pref of the data) + InputBinder (127 actions), SaveGame Format-3 .rlmsav
 ##               round-trip (lossless $i64), Format-3 tamper rejection negative control, and all 7
 ##               playable PackedScene resources.
 ##   RS10..RS21: RealmLauncher boot check + route/CLI resolution + MainMenu (3 themes, Co-op,
@@ -237,13 +237,13 @@ func _run_section_1_packaging_and_natives() -> void:
 	var rs02_ok := (
 		data_err == ""
 		and schema_v is Dictionary and not (schema_v as Dictionary).is_empty()
-		and prefs_v is Dictionary and pref_count == 40
+		and prefs_v is Dictionary and pref_count > 0
 		and actions_v is Dictionary and action_count == 127
 		and channels_v is Dictionary and not (channels_v as Dictionary).is_empty()
 		and neutral_v is Dictionary and not (neutral_v as Dictionary).is_empty()
 	)
 	_gate("RS02", rs02_ok,
-		"DataRoot resolves schema.json, client_prefs.json (40), actions.json (127), channels.json & neutral.json",
+		"DataRoot resolves schema.json, client_prefs.json, actions.json (127), channels.json & neutral.json",
 		"prefs=%d actions=%d" % [pref_count, action_count])
 	_digest_payload["rs02"] = {"data_ok": data_err == "", "prefs": pref_count, "actions": action_count}
 
@@ -322,7 +322,7 @@ func _run_section_1_packaging_and_natives() -> void:
 func _run_section_2_core_save_and_scene_resources() -> void:
 	print("\n=== SECTION 2: ClientPrefs/InputBinder, SaveGame Format-3 & Scene Resources (RS06..RS09) ===")
 
-	# RS06: ClientPrefsStore (40) + InputBinder(127) for slot=0
+	# RS06: ClientPrefsStore + InputBinder(127) for slot=0
 	var tmp_prefs := _make_temp_dir("core_prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp_prefs)
 	ps.load_slot(0)
@@ -335,9 +335,12 @@ func _run_section_2_core_save_and_scene_resources() -> void:
 	for rec: Dictionary in ib.actions_ordered:
 		if InputMap.has_action(StringName(String(rec["id"]))):
 			mapped += 1
-	var rs06_ok := ps.pref_count() == 40 and ps.per_player_count() == 34 and ps.host_count() == 6 and ib.action_count() == 127 and mapped == 127
+	# the counts are the data's own (data/config/client_prefs.json), not a number held here: a new setting moves them
+	var want := RealmLauncher.prefs_in_data()
+	var rs06_ok: bool = want["all"] > 0 and ps.pref_count() == want["all"] and ps.per_player_count() == want["per_player"] and ps.host_count() == want["host"] \
+		and ib.action_count() == 127 and mapped == 127
 	_gate("RS06", rs06_ok,
-		"ClientPrefsStore (40 prefs) & InputBinder (127 canonical InputMap actions) initialize for slot=0",
+		"ClientPrefsStore (every pref of client_prefs.json) & InputBinder (127 canonical InputMap actions) initialize for slot=0",
 		"prefs=%d actions=%d/%d" % [ps.pref_count(), mapped, ib.action_count()])
 	_digest_payload["rs06"] = {"prefs": ps.pref_count(), "mapped": mapped}
 

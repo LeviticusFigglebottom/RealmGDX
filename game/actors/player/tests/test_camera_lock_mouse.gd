@@ -350,6 +350,21 @@ func _camera() -> void:
 	var back_in := -Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw))
 	var behind_wall := func() -> float: return (cam.global_position - p.global_position).dot(back_in)
 	check(behind_wall.call() < 0.85, "interior: a wall 1 m at his back keeps the lens on his side of it (%.2f m back)" % behind_wall.call())
+	# Round seven: it never climbs for lack of room. At or under his eyes, level with the player's own pitch. Round nine
+	# (lead): the boom shortens first and his own view is the last resort, at 0.8 m behind his head along the view; here
+	# the room-walk turns the view to where there is room, so it is his own only if the lens came that close.
+	var up_in: float = cam.global_position.y - p.global_position.y
+	var pitch_in: float = -cam.global_transform.basis.z.y
+	check(up_in < 1.625 + 0.5 and up_in > 1.2, "interior: against the wall the lens is at eye height, not under the ceiling (%.2f m up)" % up_in)
+	check(absf(asin(clampf(pitch_in, -1.0, 1.0)) - pc.cam_pitch) < 0.2, "interior: it looks where the player looks, not down on his helmet (%.2f against %.2f)" % [asin(clampf(pitch_in, -1.0, 1.0)), pc.cam_pitch])
+	var head_seen := false
+	for mi: Node in p.find_children("*", "MeshInstance3D", true, false):
+		if String(p.get_path_to(mi)).contains("/head/") and ((mi as MeshInstance3D).layers & cam.cull_mask) != 0:
+			head_seen = true
+	var own_in := pc.own_view_t > 0.5
+	var behind_in := float(pc.get("_own_d"))
+	check(own_in == (behind_in < PlayerController.INTERIOR_OWN_VIEW_M) and own_in == ((cam.cull_mask & PlayerController.OWN_VIEW_HIDE) == 0 and not head_seen),
+		"interior: his own view (head on no layer the lens draws) only with the lens under 0.8 m behind his head (%.2f m, own view %s)" % [behind_in, own_in])
 	var q_in := PhysicsRayQueryParameters3D.create(cam.global_position, foe.lock_on_point(), 1, [p.get_rid()])
 	check(p.get_world_3d().direct_space_state.intersect_ray(q_in).is_empty(), "interior: nothing stands between the lens and the foe")
 	pc.press_lock_on()
