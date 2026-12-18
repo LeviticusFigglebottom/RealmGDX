@@ -813,7 +813,7 @@ static func wall_ring(cx: _Ctx, buildings: Array, fields: Array, wtype: String, 
 			var g := "w%d_%d" % [side, int(k / 5.0)]
 			_pad(cx, g, pads)
 			_part(cx, g, "%s_w%d" % [sid, n], "structure", type, _snap(p), rot, 211 + n * 17 + cx.s % 83, float(y), style)
-			cx.occupied.append(foot)
+			cx.occupied.append(foot.grow(-0.5))          # the footprint is 0.8 m longer than the 8 m run: neighbours touch
 			n += 1
 			out["gates" if crossed else "runs"] = int(out["gates" if crossed else "runs"]) + 1
 		# The tower at this side's first corner.
