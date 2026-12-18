@@ -1,7 +1,7 @@
 class_name M6SchemaConfig
 extends RefCounted
 ## M6 Track 1 — Schema-Driven Config Model, 6-Preset Loader, Dynamic UI Generator & Live Forecast Validator.
-## Reads `data/config/schema.json` (all 275 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
+## Reads `data/config/schema.json` (all 276 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
 ## from `data/config/presets/*.json` dynamically with ZERO hardcoded knob lists.
 
 const _DataRoot = preload("res://core/data_root.gd")

@@ -242,7 +242,7 @@ func _gate_q2_live_chronicle_and_moot(qdata: _QuestData) -> void:
 	var h0 := String(ch.state_hash())
 	var v: Object = ch.view()
 	var view_safe: bool = (v != null) and (not v.has_method("get_seed")) and (not v.has_method("world_seed"))
-	check("Q2", created and h0 == "0xf7f325546020968b" and view_safe,
+	check("Q2", created and h0 == "0x5b9e0046949f886f" and view_safe,
 		"old_empire seed 1 y0 hash matches M4 golden (%s) & ChronicleView is read-only/seed-free" % h0)
 
 	# Advance to jump-in year 8 (has open organic shortages + open organic threat at Belorgard!)
