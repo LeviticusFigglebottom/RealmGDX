@@ -62,6 +62,8 @@ var box_hi := PackedVector3Array()
 var centre := PackedVector3Array()
 var reach := PackedFloat32Array()     # half the box's diagonal: a quick distance cull
 var vr := PackedVector4Array()        # visibility range: begin, end, begin margin, end margin
+var vparent := PackedInt32Array()     # the row of its visibility_parent (-1: none): drawn only while that one is nearer
+                                      # than its begin (the engine's HLOD rule; the pager's middle far trees)
 var block := PackedInt32Array()       # index in `blocks` for a pager block's nodes, else -1
 var species := PackedInt32Array()     # index in `species_names` for trees, else -1
 var shown := PackedByteArray()        # visible in the tree when collected
@@ -114,6 +116,9 @@ func collect(root: Node, include_hidden := false, keep_hints := false) -> void:
 	shown = PackedByteArray()
 	site = PackedInt32Array()
 	box_lo.clear(); box_hi.clear(); centre.clear(); reach.clear(); vr.clear(); shadow_reach.clear(); shadow_box.clear()
+	vparent = PackedInt32Array()
+	var parent_of: Array = []         # per row: the visibility parent's node instance id, or 0
+	var row_of := {}                  # node instance id -> row
 	# `keep_hints`: the boxes of Belorgard's own MultiMeshes are taken from the last collect (they never change; reading
 	# them again walks every tree), for a caller that collects at many places of one valley.
 	if not keep_hints:
@@ -129,6 +134,12 @@ func collect(root: Node, include_hidden := false, keep_hints := false) -> void:
 				if is_instance_valid(mi):
 					dyn[mi.get_instance_id()] = [pair[1], rec["centre"], float(rec["half"])]
 		_collect_tree_shadow(ow)
+	# The pager's far_shadows casters (bridges, sites): shadows within its CASTER_M of a player.
+	for pg: Node in _find_all(root, func(n: Node) -> bool: return n.get_script() != null and n.get(&"_casters") != null and n.has_method(&"_caster_shadows")):
+		for rec2: Dictionary in (pg.get(&"_casters") as Array):
+			var mi2: Node = rec2.get("mi")
+			if is_instance_valid(mi2):
+				dyn[mi2.get_instance_id()] = [float(pg.get(&"CASTER_M")), rec2["centre"], float(rec2["half"])]
 	var sun := _find_sun(root)
 	has_sun = sun != null
 	if sun != null:
@@ -185,6 +196,9 @@ func collect(root: Node, include_hidden := false, keep_hints := false) -> void:
 		centre.append((row["lo"] as Vector3 + row["hi"] as Vector3) * 0.5)
 		reach.append(((row["hi"] as Vector3) - (row["lo"] as Vector3)).length() * 0.5)
 		vr.append(Vector4(gi.visibility_range_begin, gi.visibility_range_end, gi.visibility_range_begin_margin, gi.visibility_range_end_margin))
+		row_of[gi.get_instance_id()] = i
+		var vpn: Node = gi.get_node_or_null(gi.visibility_parent) if not gi.visibility_parent.is_empty() else null
+		parent_of.append(vpn.get_instance_id() if vpn is GeometryInstance3D else 0)
 		block.append(bi)
 		var sp := -1
 		if c == 1 or c == 2 or c == CAT_SHADOW_ONLY:
@@ -202,6 +216,9 @@ func collect(root: Node, include_hidden := false, keep_hints := false) -> void:
 		var d: Array = dyn.get(gi.get_instance_id(), [])
 		shadow_reach.append(float(d[0]) if not d.is_empty() else 0.0)
 		shadow_box.append(Vector4((d[1] as Vector3).x, (d[1] as Vector3).z, float(d[2]), 0.0) if not d.is_empty() else Vector4())
+	vparent.resize(names.size())
+	for j0 in names.size():
+		vparent[j0] = int(row_of.get(parent_of[j0], -1)) if int(parent_of[j0]) != 0 else -1
 	# Keys used by one element only can never merge: mark them -1 so count() skips the bookkeeping.
 	for j in raw_keys.size():
 		var k2: String = raw_keys[j]
@@ -341,7 +358,7 @@ static func category_of(n: Node, where: Dictionary = {}) -> int:
 	var ss := site_of(n, where)
 	if ss == SITE_LIVE or ss == SITE_SMOKE:
 		return 7
-	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))) or (where["region"] and nm.begins_with("PageGround")):
+	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))):
 		return 0
 	if nm == "VoxelWater" or (in_block and nm == "Water"):
 		return 5
@@ -710,8 +727,14 @@ static func box_in(fr: Dictionary, lo: Vector3, hi: Vector3) -> bool:
 	return true
 
 
-## Whether row i passes its visibility range for a camera at `cp` (state-free: margins widen fading ranges only).
+## Whether row i passes its visibility range for a camera at `cp` (state-free: margins widen fading ranges only), and
+## its visibility parent's: drawn only while the parent is hidden for being nearer than its begin.
 func _in_range(i: int, cp: Vector3) -> bool:
+	var p := vparent[i] if i < vparent.size() else -1
+	if p >= 0:
+		var rp := vr[p]
+		if not (rp.x > 0.0 and cp.distance_to(centre[p]) < rp.x):
+			return false
 	var r := vr[i]
 	if r.x <= 0.0 and r.y <= 0.0:
 		return true

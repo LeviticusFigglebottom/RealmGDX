@@ -30,9 +30,10 @@ const SEASON_BIAS := 2.0             # AtmosphereRig._season_elev_bias("Spring")
 
 ## A configuration: the pager's switches for the far country (RegionPager): "before" is the far country as it was
 ## (eef96e2f), "after" as it stands.
+const SWITCHES: Array[String] = ["far_tree_parent", "one_ground", "far_shadows", "merge_bridges"]
 const CONFIGS := {
-	"before": {"far_page_trees": false, "page_ground": false, "far_shadows": false},
-	"after": {"far_page_trees": true, "page_ground": true, "far_shadows": true},
+	"before": {"far_tree_parent": false, "one_ground": false, "far_shadows": false, "merge_bridges": false},
+	"after": {"far_tree_parent": true, "one_ground": true, "far_shadows": true, "merge_bridges": true},
 }
 
 
@@ -101,9 +102,8 @@ class Views extends RefCounted:
 		await r.call(&"build", {"region": true, "page256": true, "under": true})
 		var vw: ValleyWorld = r.get(&"vw")
 		var rg := vw.region
-		rg.far_page_trees = bool(cfg["far_page_trees"])
-		rg.page_ground = bool(cfg["page_ground"])
-		rg.far_shadows = bool(cfg["far_shadows"])
+		for sw: String in SWITCHES:
+			rg.set(sw, bool(cfg[sw]))
 		say("settlement_draw_calls: config %s %s" % [cname, str(cfg)])
 		var rows: Array = []
 		for v: Dictionary in views(rg.design.settlement_recs, only, extra):

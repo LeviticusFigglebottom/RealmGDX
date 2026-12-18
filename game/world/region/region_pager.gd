@@ -48,10 +48,15 @@ var merge_sites := true             # a site's parts merged into one mesh per ma
                                     # STREAMING.md)
 var under_instanced := true         # a block's undergrowth is a MultiMesh per variant (false: one merged mesh, about 6 MB
                                     # of buffers a block more; STREAMING.md)
-var far_page_trees := true          # a page's far trees past the middle band as one MultiMesh per species for the page
-                                    # (false: one per quad, as before; DRAW_CALLS.md section 10)
-var page_ground := true             # a page's ground past the near ring as one mesh (false: every live block's own)
-var far_shadows := true             # a site casts its shadow only while a cascade can reach it (false: always)
+# Draw calls of the far country (DRAW_CALLS.md section 10). Each switch false gives the way before it.
+var far_tree_parent := true         # a block's middle-distance far trees are hidden, per camera, wherever their quad's far
+                                    # trees draw (visibility_parent: the same mesh in the same place, so nothing shows)
+var one_ground := true              # a block's ground is one mesh, its steep tiles in it (false: a mesh per steep tile);
+                                    # a block with a steep tile casts its whole ground's shadow near a player
+var far_shadows := true             # sites and bridges cast shadows only within CASTER_M of a player, beyond every
+                                    # preset's last cascade (false: always)
+var merge_bridges := true           # a bridge is one mesh in vertex colours (false: a box and a material a part)
+const CASTER_M := 240.0             # Ultra's shadow distance is 220 m, its last 20 % fading out
 
 enum { IDLE, WORKING, COMMITTING, LIVE, FREEING }
 
@@ -80,6 +85,7 @@ class Block:
 	var fence: StaticBody3D = null
 	var ground_live := false
 	var relief: Array = []
+	var casters: Array = []          # far_shadows: [{mi, centre, half}] its bridges' and sites' shadow casters
 	var trees := {}                  # species -> Array of hash keys this block added
 	var sites: Array = []            # the design's sites whose `pos` lies in this block: it builds and frees them
 	var runs: Array[SiteRun] = []    # ... and their state in the pager
@@ -127,6 +133,7 @@ var focus_fn := Callable()            # () -> Array[Vector3]
 var priority_fn := Callable()         # () -> Array[Vector3]: places a held arrival waits at; the block under each goes first
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
+var _casters: Array = []              # far_shadows: the live blocks' casters (Block.casters), shadows by distance
 var commit_frames := PackedFloat32Array()   # whole length (ms) of each frame that committed or freed something, and of the next
 var _last_us := 0
 var _did := 0
@@ -445,6 +452,9 @@ func _process(_dt: float) -> void:
 	tw = Time.get_ticks_usec()
 	_want_far(focus)
 	_note_step("_want_far", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
+	_caster_shadows(focus)
+	_note_step("_caster_shadows", Time.get_ticks_usec() - tw)
 	_run_steps(t0)
 	_dispatch_uploads()
 	_free_unhung()
@@ -708,6 +718,7 @@ func _block_task(b: Block) -> void:
 		for i in 2:
 			tiles.append((b.at.y * 2 + j) * F.TILES + b.at.x * 2 + i)
 	b.relief = []
+	b.casters = []
 	# Belorgard's own scatter, cover and water code over this page's field; one per task, so tasks share nothing.
 	var gen := VoxelOverworld.new()
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
@@ -921,6 +932,11 @@ func _step_site_commit(run: SiteRun) -> void:
 		run.fence.free()
 		run.fence = null
 	run.state = LIVE
+	if far_shadows:
+		var n0 := b.casters.size()
+		for gi: Node in (run.out["node"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
+			_add_caster(b, gi as GeometryInstance3D, (gi as GeometryInstance3D).global_transform * (gi as GeometryInstance3D).get_aabb())
+		_casters.append_array(b.casters.slice(n0))
 	_apply_site_mask(b.page.id)
 	(stats.get_or_add("site_step_us", []) as Array).append(Time.get_ticks_usec() - t)
 	(stats.get_or_add("site_ms", []) as Array).append(run.out["ms"])
@@ -1134,6 +1150,7 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 	var mat := overworld.terrain_material()
 	var flat := PackedInt32Array()
 	var batch := Kit.Batch.new()
+	var steep := false
 	for t in tiles:
 		var arrays: Array
 		var lo := INF
@@ -1149,22 +1166,33 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 			for k in range(0, v.size(), 7):
 				lo = minf(lo, v[k].y)
 				hi = maxf(hi, v[k].y)
-		if hi - lo > RELIEF_M:
+		if hi - lo > RELIEF_M and not one_ground:
 			var mi := _mesh_node(arrays, mat, "Tile_%d" % t, Vector3.ZERO, ups)
 			root.add_child(mi)
 			b.relief.append({"mi": mi, "half": F.TILE_M * 0.5, "centre": Vector3(f.x0 + (float(t % F.TILES) + 0.5) * F.TILE_M, 0.0, f.z0 + (float(t / F.TILES) + 0.5) * F.TILE_M)})
 		elif f.native != null:
+			if hi - lo > RELIEF_M:
+				steep = true
 			flat.append(t)
 		else:
+			if hi - lo > RELIEF_M:
+				steep = true
 			batch.add_arrays(arrays, Transform3D.IDENTITY)
+	var gm: MeshInstance3D = null
 	if not flat.is_empty():
-		root.add_child(_mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO, ups))
+		gm = _mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO, ups)
+		root.add_child(gm)
 	elif not batch.is_empty():
-		var gm := MeshInstance3D.new()
+		gm = MeshInstance3D.new()
 		gm.name = "Ground"
 		pend_mesh(gm, batch_surfaces(batch, mat, mat), ups)
 		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(gm)
+	# one_ground: the steep tiles are in the block's one mesh, drawn in one call wherever it is seen. Their shadows
+	# came from their own meshes within RELIEF_SHADOW_M of a player; now the block's ground casts as a whole there
+	# (its flat tiles too: their steps are a quarter metre, and a steep tile's own flats cast already).
+	if steep and gm != null:
+		b.relief.append({"mi": gm, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
 
 
 func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
@@ -1206,7 +1234,14 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 			for side: float in [-1.0, 1.0]:
 				parts.append([Vector3(px, -0.375 - drop * 0.5, side * (hw - 0.5)), Vector3(0.5, drop, 0.5), Color("#4a3a28")])
 			parts.append([Vector3(px, -0.5625, 0.0), Vector3(0.375, 0.375, hw * 2.0), Color("#4a3a28")])
-		for part: Array in parts:
+		if merge_bridges:
+			var mi2 := MeshInstance3D.new()
+			mi2.name = "Deck"
+			mi2.mesh = bridge_mesh(parts)
+			mi2.material_override = _bridge_material()
+			node.add_child(mi2)
+			_add_caster(b, mi2, node.transform * mi2.mesh.get_aabb())
+		for part: Array in ([] if merge_bridges else parts):
 			var bm := BoxMesh.new()
 			bm.size = part[1]
 			var mi := MeshInstance3D.new()
@@ -1217,7 +1252,73 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 			sm.roughness = 0.9
 			mi.material_override = sm
 			node.add_child(mi)
+			_add_caster(b, mi, node.transform * (Transform3D(Basis.IDENTITY, part[0] as Vector3) * bm.get_aabb()))
 		root.add_child(node)
+
+
+## merge_bridges: a bridge's boxes as one mesh, each box's colour in its vertices (the material takes them as sRGB,
+## as each box's own material took its albedo): the same faces, normals and colours, one draw call.
+static func bridge_mesh(parts: Array) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var ix := PackedInt32Array()
+	for part: Array in parts:
+		var bm := BoxMesh.new()
+		bm.size = part[1]
+		var a := bm.get_mesh_arrays()
+		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var pi: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var base := v.size()
+		var off: Vector3 = part[0]
+		for k in pv.size():
+			v.append(pv[k] + off)
+			n.append(pn[k])
+			c.append(part[2] as Color)
+		for k2 in pi.size():
+			ix.append(base + pi[k2])
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = ix
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+var _bridge_mat: StandardMaterial3D = null
+var _bridge_mat_lock := Mutex.new()
+
+func _bridge_material() -> StandardMaterial3D:
+	_bridge_mat_lock.lock()
+	if _bridge_mat == null:
+		_bridge_mat = StandardMaterial3D.new()
+		_bridge_mat.vertex_color_use_as_albedo = true
+		_bridge_mat.vertex_color_is_srgb = true
+		_bridge_mat.roughness = 0.9
+	_bridge_mat_lock.unlock()
+	return _bridge_mat
+
+
+## far_shadows: a shadow caster of block `b` (a bridge's or a site's part), its world box; _caster_shadows turns its
+## shadow on only within CASTER_M of a player.
+func _add_caster(b: Block, gi: GeometryInstance3D, box: AABB) -> void:
+	if not far_shadows or gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		return
+	var cc := box.get_center()
+	b.casters.append({"mi": gi, "centre": Vector3(cc.x, 0.0, cc.z), "half": maxf(box.size.x, box.size.z) * 0.5})
+
+
+## Each frame (far_shadows): a caster's shadow on while a player is within CASTER_M of its box, off beyond. Every
+## preset's directional shadows end nearer (Ultra 220 m, fading from 176 m), so a caster turned off could only reach
+## a cascade's last fading metres with a shadow over 20 m long. Belorgard's craft does the same within 60 m.
+func _caster_shadows(focus: Array[Vector3]) -> void:
+	if _casters.is_empty():
+		return
+	overworld._shadows_by_distance(_casters, focus, CASTER_M)
 
 
 func _decks_of(b: Block) -> Array:
@@ -1771,6 +1872,12 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		for bi3 in 4:
 			if not (per[vname2][bi3] as Array).is_empty():
 				reach = maxf(reach, (boxes[bi3] as AABB).get_center().distance_to(whole.get_center()))
+		# The quad's MultiMesh first: it is in the tree before its blocks' (a visibility parent must be there when its
+		# children enter, or they never find it), and out of it after them (_step_unhang takes the last child first).
+		if used > 1:
+			var far := _mmi(root, "%s_far" % vname2, mesh, all, [], ups)
+			far.position = qc
+			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M + reach + 2.0
 		for bi4 in 4:
 			var list2: Array = per[vname2][bi4]
 			if list2.is_empty():
@@ -1784,10 +1891,12 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 			mid.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 			if used > 1:
 				mid.visibility_range_end = VoxelOverworld.TREE_NEAR_M + 2.0 * reach + 4.0
-		if used > 1:
-			var far := _mmi(root, "%s_far" % vname2, mesh, all, [], ups)
-			far.position = qc
-			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M + reach + 2.0
+				# far_tree_parent: drawn only while the quad's MultiMesh is not, because the camera is nearer its
+				# centre than its begin (the engine's HLOD rule, decided per camera each frame). Where the quad's
+				# draws, it holds these very trees with the same mesh, so a block's middle trees are never drawn twice
+				# and never missing; the end above stays as the bound it always was.
+				if far_tree_parent:
+					mid.visibility_parent = NodePath("../%s_far" % vname2)
 	q.out["root"] = root
 	q.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 
@@ -2009,6 +2118,7 @@ func _step_show(b: Block) -> void:
 		overworld.add_shadow_trees(vname, hash[vname])
 	b.trees = hash
 	overworld._relief_tiles.append_array(b.relief)
+	_casters.append_array(b.casters)
 
 
 ## The block's meshes into the tree from child `from` on, for at most PIECE_US (at least one); the rest in a step of
@@ -2056,6 +2166,16 @@ func _step_hide(b: Block) -> void:
 				keep.append(rec2)
 		overworld._relief_tiles.assign(keep)
 	b.relief = []
+	if not b.casters.is_empty():
+		var gone2 := {}
+		for rec3: Dictionary in b.casters:
+			gone2[rec3["mi"]] = true
+		var keep2: Array = []
+		for rec4: Dictionary in _casters:
+			if not gone2.has(rec4.get("mi")):
+				keep2.append(rec4)
+		_casters.assign(keep2)
+	b.casters = []
 	for run in b.runs:
 		if run.state == LIVE:
 			run.state = IDLE
