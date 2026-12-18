@@ -401,10 +401,10 @@ func _arms() -> void:
 		if s.rolled and not bare and kind == "" and int(piece("bracers", -1)) < 0:
 			fore = m(&"skin")
 			fop = {}
-		o.cone(lo, fore, el, 0.8 * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else 0.95, 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
+		o.cone(lo, fore, el, 0.8 * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else (1.1 if s.mats.has(&"glove") else 0.55), 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
 		if fore != m(&"skin") and not s.wounds.get("lost_hand", false):
 			# the wrist inside the cuff: no gap opens between sleeve and hand
-			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.5 * limb, wr + Vector3(0, 0.1, 0), 0.5 * limb)
+			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		if fore == m(&"skin"):
 			o.ell(lo, fore, el + Vector3(0, -0.65, 0.05), Vector3(0.78, 0.95, 0.82) * r, {k = 0.4})
 			if not bare:
@@ -417,7 +417,7 @@ func _arms() -> void:
 			# a robe's sleeve opens toward the hand
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.5, x - side * 0.1, az, 0.5 * r, 0.5 * r]], op)
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.2, x, az - 0.05, 1.0 * r, 1.04 * r], [wrist + 0.45, x, az - 0.05, 1.0 * r, 1.04 * r]], {mode = FigureOps.PAINT, shade = 1.4})      # the dark inside it
-			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.5 * limb, wr + Vector3(0, 0.1, 0), 0.5 * limb)
+			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 1.2, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		elif kind == "":
 			# the cuff
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [wrist + 0.9, x, az, 0.76 * r, 0.8 * r]], {shade = -0.4})
@@ -431,75 +431,17 @@ func _arms() -> void:
 			o.box(up, m(&"rag"), el + Vector3(side * 0.8, 0.4, 0), Vector3(0.9, 0.6, 0.7), 0.0, {mode = FigureOps.SHELL, thick = 0.26})
 
 
-## The hand itself: wrist and palm on the hand bone, and two sets of fingers (closed on a grip, hanging open) as
-## interchangeable bones. A grip runs along z through the point 1.5 below the wrist, where VoxelRig holds things.
+## Hands are not sculpted: HandMesh draws them, and FigureModel puts them into the same mesh. Only a stump is.
 func _hands() -> void:
-	var r := (0.97 if fem and not child else 1.0) * (0.92 if child else 1.0)
-	var glove: int = int(s.mats.get(&"glove", m(&"skin")))
-	var plated: bool = piece("plate", false)
-	for side: int in [-1, 1]:
-		var b := "_r" if side < 0 else "_l"
-		var base := StringName("hand" + b)
-		var wr := Vector3(side * half, wrist, az)
-		if s.wounds.get("lost_hand", false) and side < 0:
-			o.ell(base, m(&"linen"), wr + Vector3(0, -0.1, 0), Vector3(0.85, 0.6, 0.85), {pat = FigureOps.ROWS, pf = 1.5, ps = 0.5})
-			if s.wounds.get("hook", false):
-				var st_m := m(&"metal")
-				o.cone(base, st_m, wr + Vector3(0, -0.4, 0), 0.6, wr + Vector3(0, -0.8, 0), 0.4)
-				o.tube(base, st_m, [[wr.x, wrist - 0.8, az, 0.26], [wr.x, wrist - 1.6, az - 0.35, 0.26], [wr.x, wrist - 2.3, az + 0.1, 0.24], [wr.x, wrist - 2.1, az + 0.75, 0.16]])
-			continue
-		var v := func(x: float, y: float, z: float) -> Vector3:
-			return wr + Vector3(side * x, y, z) * r          # x: + = the back of the hand, away from the body
-		o.ell(base, glove, wr, Vector3(0.42, 0.42, 0.42) * r)                  # the wrist: a ball, it turns inside the cuff
-		o.cone(base, glove, wr + Vector3(0, -0.1, 0) * r, 0.42 * r, wr + Vector3(0, -0.7, 0) * r, 0.53 * r)
-		# closed: the back of the hand outside, four fingers round the grip, the thumb across them
-		var grip := StringName("hand%s_grip" % b)
-		o.box(grip, glove, v.call(0.5, -1.22, 0.0), Vector3(0.42, 0.76, 1.0) * r, 0.34, {shade = -0.1})
-		o.box(grip, glove, v.call(0.0, -0.78, 0.0), Vector3(0.6, 0.32, 0.8) * r, 0.3, {k = 0.2})
-		for i in 4:
-			var z := -0.78 + i * 0.52
-			var sh := 0.08 if i % 2 == 0 else -0.04
-			var pts: Array = []
-			for p: Vector3 in [v.call(0.6, -1.65, z), v.call(0.2, -2.3, z), v.call(-0.45, -2.15, z), v.call(-0.62, -1.45, z)]:
-				pts.append([p.x, p.y, p.z, 0.3 * r])
-			if s.wounds.get("lost_fingers", false) and side < 0 and i < 2:
-				pts = pts.slice(0, 2)
-			o.tube(grip, glove, pts, {shade = sh})
-			if i < 3:
-				# the crease to the next finger, and no hole where two fingertips meet the palm
-				o.box(grip, glove, v.call(-0.5, -1.5, z + 0.26), Vector3(0.14, 0.4, 0.2) * r, 0.0, {shade = 0.5, rot = Vector3(0, 0.001, 0)})
-				o.box(grip, -1, v.call(0.0, -2.0, z + 0.26), Vector3(1.4, 0.75, 0.1) * r, 0.0, {mode = FigureOps.PAINT, shade = 0.5, rot = Vector3(0, 0.001, 0)})
-		var t0: Vector3 = v.call(0.15, -0.8, 0.9)
-		var t1: Vector3 = v.call(-0.4, -0.85, 1.15)
-		var t2: Vector3 = v.call(-0.75, -1.35, 0.85)
-		o.tube(grip, glove, [[t0.x, t0.y, t0.z, 0.36 * r], [t1.x, t1.y, t1.z, 0.33 * r], [t2.x, t2.y, t2.z, 0.28 * r]], {shade = -0.1})
-		# open: fingers a little bent, as a hand hangs
-		var open := StringName("hand%s_open" % b)
-		o.box(open, glove, v.call(0.1, -1.2, 0.0), Vector3(0.4, 0.74, 0.96) * r, 0.36, {shade = -0.05})
-		for i in 4:
-			var z := -0.75 + i * 0.5
-			var ln: float = [0.78, 0.95, 1.0, 0.9][i]
-			if s.wounds.get("lost_fingers", false) and side < 0 and i < 2:
-				ln = 0.25
-			var pts: Array = []
-			for p: Vector3 in [v.call(0.12, -1.65, z), v.call(0.0, -1.65 - 0.7 * ln, z * 0.96), v.call(-0.3, -1.65 - 1.35 * ln, z * 0.9)]:
-				pts.append([p.x, p.y, p.z, 0.27 * r])
-			o.tube(open, glove, pts, {shade = 0.06 if i % 2 == 0 else -0.04})
-			if i < 3:
-				o.box(open, -1, v.call(0.0, -2.4, z + 0.25), Vector3(1.4, 0.8, 0.1) * r, 0.0, {mode = FigureOps.PAINT, shade = 0.5, rot = Vector3(0, 0.001, 0)})
-		var a0: Vector3 = v.call(-0.05, -0.8, 0.8)
-		var a1: Vector3 = v.call(-0.25, -1.25, 1.2)
-		var a2: Vector3 = v.call(-0.4, -1.85, 1.2)
-		o.tube(open, glove, [[a0.x, a0.y, a0.z, 0.36 * r], [a1.x, a1.y, a1.z, 0.31 * r], [a2.x, a2.y, a2.z, 0.25 * r]], {shade = -0.1})
-		if plated:
-			for g: StringName in [grip, open]:
-				o.box(g, m(&"iron"), v.call(0.62, -0.95, 0.0), Vector3(0.4, 0.85, 1.1) * r, 0.2, {pat = FigureOps.ROWS, pf = 1.6, ps = 0.6, shade = -0.2})
-		if s.rings:
-			for g: StringName in [grip, open]:
-				o.box(g, m(&"metal"), v.call(0.3, -1.85, 0.25), Vector3(0.6, 0.16, 0.3) * r, 0.0, {mode = FigureOps.PAINT})
-		if s.soot:
-			for g: StringName in [grip, open]:
-				o.box(g, -1, v.call(0.0, -1.7, 0.0), Vector3(2, 0.9, 2), 0.0, {mode = FigureOps.PAINT, pat = FigureOps.FUR, pf = 1.0, ps = 0.7, shade = 0.7})
+	if not s.wounds.get("lost_hand", false):
+		return
+	var base := &"hand_r"
+	var wr := Vector3(-half, wrist, az)
+	o.ell(base, m(&"linen"), wr + Vector3(0, -0.1, 0), Vector3(0.85, 0.6, 0.85), {pat = FigureOps.ROWS, pf = 1.5, ps = 0.5})
+	if s.wounds.get("hook", false):
+		var st_m := m(&"metal")
+		o.cone(base, st_m, wr + Vector3(0, -0.4, 0), 0.6, wr + Vector3(0, -0.8, 0), 0.4)
+		o.tube(base, st_m, [[wr.x, wrist - 0.8, az, 0.26], [wr.x, wrist - 1.6, az - 0.35, 0.26], [wr.x, wrist - 2.3, az + 0.1, 0.24], [wr.x, wrist - 2.1, az + 0.75, 0.16]])
 
 
 # ---------- over-garments ----------
@@ -699,9 +641,6 @@ func _armour() -> void:
 			o.loft(lo, br, 0, 2, [[wrist + 0.45, x, az, 0.76 * r, 0.8 * r], [elbow - 0.35, x, az, 0.94 * r, 0.96 * r]], {shade = 0.0})
 			for i in 2:
 				o.loft(lo, br, 0, 2, [[wrist + 0.45 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07], [wrist + 0.7 + i * 0.75, x, az, 0.88 * r + i * 0.07, 0.92 * r + i * 0.07]], {shade = 0.8})
-		elif s.mats.has(&"glove") and not piece("plate", false):
-			# the glove's cuff
-			o.cone(lo, m(&"glove"), Vector3(x, wrist + 0.72, az), 0.74 * r, Vector3(x, wrist + 1.1, az), 0.98 * r, {shade = 0.1})
 		if piece("mail_sleeve", false):
 			o.cone(StringName("upper_arm" + b), m(&"mail"), Vector3(x - side * 0.8, tt - 2.0, az * 0.4), 1.06 * r, Vector3(x - side * 0.25, elbow + 0.75, az), 0.98 * r, {pat = FigureOps.MAIL, pf = 4.0, ps = 0.6})
 		var grade: int = piece("spaulder_r" if side < 0 else "spaulder_l", 0)
@@ -781,8 +720,7 @@ func _plate() -> void:
 		o.cone(ua, iron, Vector3(ax - side * 0.7, tt - 1.8, az * 0.5), 1.1 * r, Vector3(ax, elbow + 0.3, az), 0.95 * r)
 		o.loft(la, iron, 0, 8, [[elbow - 0.75, ax, az, 0.85 * r, 0.9 * r], [elbow, ax, az, 1.12 * r, 1.2 * r], [elbow + 0.75, ax, az, 0.85 * r, 0.9 * r]], {shade = -0.35})                              # the couter
 		o.ell(la, iron, Vector3(ax, elbow - 0.05, az - 1.0), Vector3(0.5, 0.6, 0.6))
-		o.loft(la, iron, 0, 8, [[wrist + 0.1, ax, az, 1.0 * r, 1.04 * r], [wrist + 0.8, ax, az, 0.8 * r, 0.84 * r], [elbow - 0.6, ax, az, 0.94 * r, 0.98 * r]], {})
-		o.loft(la, iron, 0, 8, [[wrist + 0.05, ax, az, 1.06 * r, 1.1 * r], [wrist + 0.3, ax, az, 1.03 * r, 1.07 * r]], rim)
+		o.loft(la, iron, 0, 8, [[wrist + 0.8, ax, az, 0.8 * r, 0.84 * r], [elbow - 0.6, ax, az, 0.94 * r, 0.98 * r]], {})
 	_greaves()
 
 

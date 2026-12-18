@@ -53,7 +53,7 @@ func _run() -> void:
 		f.sculptor.call(&"set_relax", int(a.get("relax", str(FigureSculpt.RELAX))))
 		var t2 := Time.get_ticks_usec()
 		var verts := 0
-		var fold := FigureSculpt.folded(a.grip == "1", a.grip == "1")
+		var fold := FigureSculpt.folded()
 		# unskinned meshes are bone-local, so each bone is baked alone here; the timing is of one bake of them all
 		var arr_all: Array = f.sculptor.call(&"bake", PackedInt32Array(range(15)), int(a.factor), fold, true)
 		verts = (arr_all[0] as PackedVector3Array).size()

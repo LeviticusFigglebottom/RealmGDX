@@ -61,7 +61,8 @@ func start(sites: Array) -> void:
 func _grow(i: int) -> void:
 	var st: Dictionary = _specs[i]
 	var t0 := Time.get_ticks_msec()
-	var pf: Dictionary = _pf_lookup(String(keys[i]))
+	# A job filled by hand (RegionSites.prefab: _specs only, no keys) grows without the user cache, as before it.
+	var pf: Dictionary = _pf_lookup(String(keys[i])) if i < keys.size() else {}
 	if not pf.is_empty():
 		_hits_mutex.lock()
 		pf_hits += 1

@@ -153,7 +153,7 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 					_tick(actor, vm, 60, item, vitem, 0.0)
 					live = _meets_at(actor, vm, item, vitem, _dir if arch != "spell_staff" else &"thrust")
 					actor.vitals.stamina = actor.vitals.max_stamina
-					actor.fsm.begin_attack(_dir if arch != "spell_staff" else &"thrust", _heavy, false)
+					_begin(actor, _dir if arch != "spell_staff" else &"thrust")
 					var w := float(actor.style.clip(actor.fsm.clip).get("windup", 0.25))
 					for i in 200:
 						if actor.fsm.state != ActionFSM.State.WINDUP or actor.fsm.clip_t >= w - DT * 1.5:
@@ -199,12 +199,21 @@ func _sheet(stage: Node3D, cam: Camera3D, actor: RigActor, desc: Dictionary, arc
 	await process_frame
 
 
+## Begins a blow; one whose clip the actor's style does not have is not begun (the FSM would read its timing off an
+## empty clip: action_fsm "windup" / rig_actor "active" SCRIPT ERRORs).
+func _begin(actor: RigActor, dir: StringName) -> void:
+	actor.fsm.begin_attack(dir, _heavy, false)
+	if actor.fsm.is_attack() and actor.style.clip(actor.fsm.clip).is_empty():
+		print("arm_sheet: the style has no clip ", actor.fsm.clip, "; the blow is skipped")
+		actor.fsm._enter(ActionFSM.State.IDLE)
+
+
 ## Plays the swing once unseen: how many ticks into the live frames the tip is farthest ahead of him,
 ## which is where a cut meets somebody in front (test_weapon_fit's `meet`).
 func _meets_at(actor: RigActor, vm: ViewModel, item: Node3D, vitem: Node3D, dir: StringName) -> int:
 	var tip := item.get_node_or_null("Tip") as Node3D
 	actor.vitals.stamina = actor.vitals.max_stamina
-	actor.fsm.begin_attack(dir, _heavy, false)
+	_begin(actor, dir)
 	var best := -1e9
 	var at := 0
 	var n := -1

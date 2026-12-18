@@ -162,6 +162,7 @@ public:
 	int get_op_blame() const { return op_blame; }
 	int get_blame(const Vector3i &c);
 	PackedInt32Array blame_histogram(const Vector3i &from, const Vector3i &to);
+	PackedInt32Array count_box_phases(const Vector3i &from, const Vector3i &to, int stride = 1);
 	int remap_blame(int from_slot, int to_slot);
 	void set_focus_points(const PackedVector3Array &points, float r);
 	PackedVector3Array get_focus_points() const;
