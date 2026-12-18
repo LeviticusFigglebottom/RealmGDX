@@ -133,11 +133,15 @@ street is blocked 1.7 m out by its own cottage (a forward wing or porch beside t
 
 ### Where I stopped (keep current)
 
-- Branch tip 679274ce, pushed. Uncommitted: nothing that matters (.userdata only).
-- Running or owed: the doors diagnostic (straight out 2.5 m, then to the street); photos `.userdata/r4c`
-  (`bash .userdata/shots_all.sh r4c`); then the walk (`bash .userdata/walk.sh`, out walk_r4b → set a new out dir)
-  and sheets: aerials before (`.userdata/r4/*f_above*`, round-three tree) and after (r4c), wattle (`w_wattle`), boards
-  (`n_board`). Then the shipped-cache check (region off byte-equal) and the hand-back.
-- Walk status before the merge: the player climbs the ramp and gets inside (y 10.4) but stops 0.8 m short of the goal
-  point. The M4 tavern's front table and stools moved this round (voxel probe: the lane straight in is clear for 14
-  voxels); not yet proven with the walk.
+- The lead's "checkered screen on posts" was the fish net poles, not the wattle (crop of Draunbrook's y_yard view,
+  round four). The net is now an open diamond mesh on 1.6 m poles (475fa4e2). The new wattle is the brown woven
+  panel in `hamlet_3_12_w_wattle`.
+- Integration 6453f306 merged (0f8bb165, no conflicts; the worldgen bridge's `plan` path sets its own arm length
+  and target, so my `plots` knobs stay compatible: they only apply where no plan is given or shape the plots inside it).
+- Running: `.userdata/gates5.sh` (gates + extent, summary `.userdata/logs/gates5_summary.txt`) and
+  `.userdata/walk5.sh` (walk to `.userdata/walk_r4m`, log `logs/walk_r4m.log`, then photos to `.userdata/r4m`).
+- Then: sheets (`python ../tools/tile.py OUT .userdata/r4m f_above`, and `w_wattle n_board y_yard`), the
+  shipped-cache check (region off byte-equal), update this README and `requests/lead_settle_r4.md`, push, hand back.
+- Known red before the merge: doors 29/30, seed 1 hamlet_1_b4. The straight line from its step to the nearest
+  street point clips its own cottage 1.7 m out. The way straight out 2.5 m and then to the street is clear. The check
+  is left strict.
