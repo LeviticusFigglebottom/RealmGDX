@@ -616,8 +616,11 @@ func _update_vm(dt: float) -> void:
 			vm.set_family(actor.family)
 	# combat-anim: in the saddle the hands are on the reins (shown); hidden while climbing on or off. And only before the
 	# player's own lens: in a talk another one looks, and their hands would hang in its corner.
+	# Round nine: indoors his own view hands back before he sits or lies; the hands go down with that blend (they are
+	# not taken away on the frame he sits, which left the room with nothing of him in it).
+	var seat_ok := view != &"fp" or actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)
 	vm.set_shown((view == &"fp" or own_view_t > INTERIOR_OWN_HANDS_AT) and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
-		and (actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)) and not actor.anim.mount_active() and not actor.yielded)
+		and seat_ok and not actor.anim.mount_active() and not actor.yielded)
 	vm.update(cam, dt)
 	# Handed over to his own view indoors, the hands come up from below the frame over the blend's last part, and go
 	# down the same way on the way out, instead of appearing whole in one frame.
@@ -625,6 +628,46 @@ func _update_vm(dt: float) -> void:
 		var down := 1.0 - smoothstep(INTERIOR_OWN_HANDS_AT, INTERIOR_OWN_HANDS_UP, own_view_t)
 		if down > 0.0:
 			vm.global_position -= cam.global_transform.basis.y.normalized() * INTERIOR_OWN_HANDS_DROP_M * down
+
+
+## Round nine: no first person indoors while he sits, lies, is down, yields or rides (or is getting on or off): it hands
+## back to over the shoulder first (on the frame he is told to sit) and stays there until he is half way up: getting up
+## with his back to a wall, the lens a hand off his helmet, waiting until he was fully up showed the helmet whole.
+func _own_view_barred() -> bool:
+	return actor.sitting != &"" or actor.anim.sit_w > 0.5 or actor.is_down() or actor.yielded or actor.is_riding() \
+		or actor.anim.mount_active()
+
+
+## Round ten: sitting (told to, or half way down or up): the rest's own camera, before him.
+func _seated_rest() -> bool:
+	return actor.sitting != &"" or actor.anim.sit_w > 0.5
+
+
+## Before him at SEAT_CAM_M, turned SEAT_CAM_TURN to the side with more room (kept for the whole rest), at his head's
+## height, looking at his face; pulled in (not below 0.7 m) by what stands there.
+func _seat_camera(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transform3D:
+	var head: Vector3 = (actor.rig.bones[&"head"] as Node3D).global_position if actor.rig != null and actor.rig.bones.has(&"head") \
+		else actor.global_position + Vector3(0.0, 1.0, 0.0)
+	var fwd := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
+	var best := -1.0
+	var best_dir := fwd
+	var sides: Array[float] = [1.0, -1.0]
+	if _seat_side != 0.0 and _seated_cam:
+		sides = [_seat_side]
+	for side: float in sides:
+		var dir := (fwd.rotated(Vector3.UP, side * SEAT_CAM_TURN) + Vector3(0.0, SEAT_CAM_UP_M / SEAT_CAM_M, 0.0)).normalized()
+		_tp_probe_query.exclude = excl
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, head)
+		_tp_probe_query.motion = dir * SEAT_CAM_M * body_scale
+		var r := space.cast_motion(_tp_probe_query)
+		var room := SEAT_CAM_M * body_scale * (float(r[0]) if r.size() == 2 else 1.0)
+		if room > best + 0.05:
+			best = room
+			best_dir = dir
+			_seat_side = side
+	var at := head + best_dir * maxf(0.7 * body_scale, best - TP_PULL_MARGIN)
+	var look := head + Vector3(0.0, -0.1 * body_scale, 0.0) - at
+	return Transform3D(Basis.looking_at(look, Vector3.UP), at)
 
 
 ## The host's word that the hero went into (null: out of) an interior with its own third-person view.
@@ -1072,15 +1115,23 @@ const INTERIOR_POST_M := 0.95             # what this much of the boom's path ho
 const INTERIOR_OWN_BLEND_S := 0.22        # the hand-over to his eye and back
 const INTERIOR_OWN_SMOOTH_S := 0.25      # the lens-to-head distance the hand-over is judged on lets out this slowly (s)
 var _own_d := 9.0
+var _seated_cam := false
+var _seat_side := 0.0
+const ROOM_INSET_M := 0.25                # round ten: the lens keeps this far inside the walls of the hero's room
+const SEAT_CAM_M := 2.1                   # seated or lying in a rest: the lens this far before him, a quarter turned ...
+const SEAT_CAM_TURN := 0.7                # ... (rad, to whichever side has room), at his head's height plus ...
+const SEAT_CAM_UP_M := 0.15               # ... this, looking at his face
 var _tp_pivot_jumped := false
-const INTERIOR_OWN_HEAD_BACK := 0.3       # his head is hidden past this much of the blend (drawn again under it) ...
-const INTERIOR_OWN_HANDS_AT := 0.1        # ... and his hands are up from this much, rising from below the frame until
-const INTERIOR_OWN_HANDS_UP := 0.45       # this much: the two overlap, so no frame of the blend shows an empty room ...
-const INTERIOR_OWN_HANDS_DROP_M := 0.3    # ... by this much, in the lens's own space
-const INTERIOR_OWN_VIEW_M := 1.25           # lens to his head (m, level): nearer than this indoors and the view is his own ...
-const INTERIOR_OWN_VIEW_OFF_M := 1.4      # ... until it is longer than this
+const INTERIOR_OWN_HEAD_BACK := 0.0       # his head is hidden past this much of the blend: from its first frame (round nine) ...
+const INTERIOR_OWN_HANDS_AT := 0.0        # ... and his hands are up from the same frame, rising from a little below until
+const INTERIOR_OWN_HANDS_UP := 0.4        # this much, so no frame of the blend shows an empty room nor his helmet ...
+const INTERIOR_OWN_HANDS_DROP_M := 0.2    # ... by this much, in the lens's own space
+const INTERIOR_OWN_VIEW_M := 0.8          # lens behind his head (m, along the level view): nearer than this indoors and the
+const INTERIOR_OWN_VIEW_OFF_M := 0.95     # view is his own, until it is further than this. Round nine: the boom shortens first
+                                          # (along the shoulder line), first person is the last resort (was 1.25 / 1.4, level)
 const INTERIOR_SIDE_M := 0.70             # pulled in by a wall, the lens stands this far right of his head and looks past it
 const INTERIOR_EYE_M := 1.62
+const INTERIOR_SIDE_SHORT_K := 0.55       # ... but never more than this times the boom (+5 cm): his head stays in the frame
 const INTERIOR_SIDE_FROM_M := 1.1         # boom (m): shorter than this the side step is full ...
 const INTERIOR_SIDE_AT_M := 2.4           # ... and longer than this there is none
 const INTERIOR_LOCK_PITCHES: Array[float] = [-0.30]     # locked in a small room: level, never down on his helmet
@@ -1242,10 +1293,39 @@ func _lock_room(body_origin: Vector3, to_foe: Vector3, ang: float, pitch: float)
 	_tp_probe_query.motion = back * far
 	var space := actor.get_world_3d().direct_space_state
 	var r := space.cast_motion(_tp_probe_query)
+	var cap := _room_cap(body_origin, _tp_probe_query.transform.origin, back * far) if interior != null else INF
 	if interior != null and r.size() == 2 and float(r[0]) < 1.0 \
 			and _only_a_post(space, body_origin, _tp_probe_query.transform.origin, back * far, float(r[0])):
-		return far
-	return far * (float(r[0]) if r.size() == 2 else 1.0)
+		return minf(far, cap)
+	return minf(far * (float(r[0]) if r.size() == 2 else 1.0), cap)
+
+
+## Round ten: how far along `want` from `from` the lens may go and still be inside the room the hero at `feet` stands in
+## (0.25 m in from its walls, level only). INF when he is in no room (a passage) or the view knows no rooms.
+func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
+	if interior == null or interior.rooms.is_empty():
+		return INF
+	var p := feet + Vector3(0.0, 0.5, 0.0)
+	for box: AABB in interior.rooms:
+		if not box.grow(0.1).has_point(p):
+			continue
+		var lo := Vector2(box.position.x + ROOM_INSET_M, box.position.z + ROOM_INSET_M)
+		var hi := Vector2(box.end.x - ROOM_INSET_M, box.end.z - ROOM_INSET_M)
+		var o := Vector2(from.x, from.z)
+		var d := Vector2(want.x, want.z)
+		if o.x < lo.x or o.y < lo.y or o.x > hi.x or o.y > hi.y:
+			return 0.0
+		var u := 1.0
+		if d.x > 0.0001:
+			u = minf(u, (hi.x - o.x) / d.x)
+		elif d.x < -0.0001:
+			u = minf(u, (lo.x - o.x) / d.x)
+		if d.y > 0.0001:
+			u = minf(u, (hi.y - o.y) / d.y)
+		elif d.y < -0.0001:
+			u = minf(u, (lo.y - o.y) / d.y)
+		return maxf(0.0, u) * want.length()
+	return INF
 
 
 ## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
@@ -1306,6 +1386,12 @@ func update_camera(dt: float = -1.0) -> void:
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
 		want_shoulder = lerpf(want_shoulder, maxf(want_shoulder, INTERIOR_SIDE_M), near)
 		want_pivot_h = lerpf(want_pivot_h, maxf(want_pivot_h, INTERIOR_EYE_M), near)     # eye level, where the foe is
+		# Round nine: with the boom short (the hand-over now waits until 0.8 m) the full side step put his head at the
+		# frame's left edge, and seated out of it: the step shrinks with the boom, so he stays some 30 degrees off centre.
+		var side_cap := INTERIOR_SIDE_SHORT_K * _tp_smooth_dist / body_scale + 0.05
+		if _own_view_barred():
+			side_cap = minf(side_cap, 0.35)
+		want_shoulder = minf(want_shoulder, maxf(0.0, side_cap)) if want_shoulder > 0.0 else maxf(want_shoulder, -side_cap)
 	if inside:
 		want_dist = interior.boom * (want_dist / TP_DISTANCE)
 	if tp_profile == &"locked" and lock_tight:
@@ -1395,6 +1481,11 @@ func update_camera(dt: float = -1.0) -> void:
 	if r.size() == 2 and float(r[0]) < 1.0 and not (inside and _only_a_post(space, body.origin, pivot, want, float(r[0]))):
 		hit = true
 		raw_dist = maxf(TP_MIN_BOOM, _tp_dist_goal_cur * float(r[0]) - TP_PULL_MARGIN)
+	# Round ten: in a room, the lens stays in that room (it stood 3 m back in the passage, looking in through the door).
+	var room_cap := _room_cap(body.origin, pivot, want) if inside else INF
+	if room_cap < raw_dist:
+		hit = true
+		raw_dist = maxf(TP_MIN_BOOM, room_cap)
 	tp_target_distance = raw_dist
 	_tp_tight_t = _tp_tight_t + eff_dt if (hit and raw_dist < TP_TIGHT_DISTANCE) else 0.0
 
@@ -1444,16 +1535,25 @@ func update_camera(dt: float = -1.0) -> void:
 		# Judged on a distance that follows the lens in at once and out only smoothed over a quarter second: near a wall the
 		# arm's side step and its length feed each other and the lens pumps a few centimetres either side of the mark, which
 		# turned the view in and out a few times a second standing still.
-		var level := Vector2(from_head.x, from_head.z).length()
+		var back_dir := Vector2(cb.z.x, cb.z.z)
+		var level := Vector2(from_head.x, from_head.z).dot(back_dir.normalized()) if back_dir.length_squared() > 0.0001 \
+			else Vector2(from_head.x, from_head.z).length()
 		_own_d = level if (snap or _tp_pivot_jumped or level < _own_d) else lerpf(_own_d, level, 1.0 - exp(-eff_dt / INTERIOR_OWN_SMOOTH_S))
 		hide_head = _own_d < hide_at * body_scale
 	_tp_head_hidden = hide_head
 	# Indoors his own view is the game's first person (round eight): the lens goes on to his eye over a short blend and
 	# the view model (hands, weapon, shield rim) comes up; out again the same way. `view` stays third person, so the
 	# weapon's timing table does not change because he backed into a wall.
-	var want_own := 1.0 if (inside and hide_head) else 0.0
-	own_view_t = want_own if snap else move_toward(own_view_t, want_own, eff_dt / INTERIOR_OWN_BLEND_S)
-	# Indoors the head goes with the blend (half way), not on the frame the arm comes inside the mark; outdoors as before.
+	var want_own := 1.0 if (inside and hide_head and not _own_view_barred()) else 0.0
+	# Round ten (lead: no frame of a helmet a hand off the lens, none of a falling sword without him): into his own view
+	# is the short blend, his body gone and the hands up from its first frame; out of it, and in or out of a rest, is a
+	# cut, so the frame that shows him again is the frame the lens is back behind him.
+	var seated_now := inside and _seated_rest()
+	if snap or want_own < 0.5 or (_seated_cam and not seated_now):
+		own_view_t = want_own
+	else:
+		own_view_t = move_toward(own_view_t, want_own, eff_dt / INTERIOR_OWN_BLEND_S)
+	_seated_cam = seated_now
 	var hide_now := own_view_t > INTERIOR_OWN_HEAD_BACK if inside else hide_head
 	var mask := (0xFFFFF & ~OWN_VIEW_HIDE if hide_now else 0xFFFFF) & ~ViewModel.VM_LAYER
 	if cam.cull_mask != mask:
@@ -1475,6 +1575,12 @@ func update_camera(dt: float = -1.0) -> void:
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
 	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
+	# Round ten: seated (a rest) the lens stands before him a quarter turned, level with his head, Dark Souls style; a
+	# wall behind the lens or between is the room's cut (InteriorView), not a reason to look down on him from above.
+	if _seated_cam:
+		cam.global_transform = _seat_camera(space, excl)
+		cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
+		cam_hit_distance = cam.global_position.distance_to(pivot)
 	if own_view_t > 0.0:
 		var k := smoothstep(0.0, 1.0, own_view_t)
 		var head_b: Node3D = actor.rig.bones[&"head"]

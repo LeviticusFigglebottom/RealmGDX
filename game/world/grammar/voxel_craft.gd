@@ -19,6 +19,11 @@ var _cache := {}
 func _init() -> void:
 	pal = VoxelPalette.new()
 	pal.register_group(&"ember", ["#e8540f", "#c2400e", "#8e2c0a"], 0.0, true)        # coals: the flame over them is the bright part
+	# The pen kit (_kit_*): water a voxel under a trough's rim, the sky caught on it, weathered and shadowed boards.
+	pal.register_group(&"kitwater", ["#2c4650", "#35525a", "#3e5d63"], 0.0, false, VoxelPalette.Surface.GLASS)
+	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
+	pal.register_group(&"kitpale", ["#8e7a60", "#7e6c54", "#9a8a70"], 0.0, false, VoxelPalette.Surface.WOOD)
+	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
 
 
 # ------------------------------------------------------------------ pen
@@ -243,25 +248,58 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 	return finish_structure(grow_structure(kind, seed_v, ctx))
 
 
+## The town and city structures (halls, temples, market halls, keeps; M7 / M8 builders) a settlement's Chronicle plan
+## asks for (worldgen v2, docs/prod/worldgen/RECORDS.md section 2): 7 M7, 8 M8 town, 9 M8 city, 0 none. The frame-first
+## house types (CottageGrammar.TYPES: longhouse, townhouse ...) keep their own grammar.
+static func civic_builder(kn: StringName) -> int:
+	if String(kn) in CottageGrammar.TYPES or kn in CottageGrammar.TYPES:
+		return 0
+	if kn in M7StructureBuilder.ALL_TYPES:
+		return 7
+	if kn in M8TownStructureBuilder.ALL_TYPES:
+		return 8
+	if kn in M8CityStructureBuilder.ALL_TYPES:
+		return 9
+	return 0
+
+
 ## The slow half of a building: its grammar fills a volume. Returns {vol, meta}; meta holds only ints, floats,
 ## strings, arrays and dictionaries of them (it is written as JSON by the craft job's cache).
 func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
-	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES:
-		var m5 := kn in M5StructureBuilder.ALL_TYPES
+	var civic := civic_builder(kn)
+	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
+		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
+		var m5 := kn in M5StructureBuilder.ALL_TYPES or civic != 0
 		var plan: Dictionary
-		if m5:
+		if civic == 7:
+			plan = M7StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 8:
+			plan = M8TownStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 9:
+			plan = M8CityStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif m5:
 			plan = M5StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		else:
 			plan = M4StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		if ctx.has("wealth"):
+			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
+			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
+			plan["region"] = true
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
 		var gy := 14
 		vol.create(Vector3i(lot.x + 4, lot.y + gy + 4, lot.z + 4))
 		var res: Dictionary
-		if m5:
+		if civic == 7:
+			res = M7StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 8:
+			res = M8TownStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 9:
+			res = M8CityStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif m5:
 			res = M5StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		else:
 			res = M4StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
@@ -1502,20 +1540,309 @@ func _flower_tubs(sd: int) -> Dictionary:
 
 
 ## A hitching rail with a water trough, a hay net and a mounting block.
+## The inn's pen kit: a hitching rail with a trough, hay and a mounting block, and the lone trough. Three styles:
+## 0 rustic (a hollowed log, a haycock or a bale, a sawn round and squared timbers), 1 planked (a boarded trough with
+## iron bands, strapped bales, rough fieldstone steps), 2 dressed stone (an ashlar trough with a spout, stacked bales,
+## ashlar steps with an iron ring). A seed from KIT_BASE up carries the style its settlement chose from culture and
+## wealth (SettlementDress: KIT_BASE + style * 16 + seed); a smaller seed takes the style from itself.
+const KIT_BASE := 1000
+
+
+static func kit_style(sd: int) -> int:
+	return clampi((sd - KIT_BASE) >> 4, 0, 2) if sd >= KIT_BASE else posmod(sd, 3)
+
+
+static func kit_seed(style: int, sd: int) -> int:
+	return KIT_BASE + clampi(style, 0, 2) * 16 + (sd & 15)
+
+
 func _hitching_rail(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 96, 40, 40, sd)
+	var style := kit_style(sd)
+	# Posts with a rounded head, the rail let into them just below; iron tie rings hang from it.
+	var post: StringName = &"kitpale" if style == 0 else &"oak"
 	for px: int in [-34, -1, 32]:
-		p.box(&"oak", px, 0, -1, px + 2, 18, 1)
-	p.box(&"oak", -36, 16, -1, 36, 18, 1)
-	p.slab(&"plank", -30, 0, 6, -4, 7, 14, 4)
-	p.clear(-28, 3, 8, -6, 7, 12)
-	p.fill(p.one(&"lead", 0), -28, 3, 8, -6, 5, 12)
-	p.slab(&"hay", 8, 0, 5, 22, 8, 14, 3)
-	p.fill(p.one(&"rope", 0), 8, 4, 5, 22, 4, 14)
-	p.slab(&"stone", 28, 0, 6, 38, 3, 14, 2)
-	p.slab(&"stone", 32, 4, 6, 38, 7, 14, 2)
-	p.drum(&"plank", -38, 10, 0, 5, 2.6)
+		if style == 2:
+			p.slab(&"ashlar", px - 1, 0, -2, px + 3, 2, 2, 3)          # a stone footing
+		p.box(post, px, 0, -1, px + 2, 19, 1)
+		for c: Array in [[px, -1], [px + 2, -1], [px, 1], [px + 2, 1]]:
+			p.clear(int(c[0]), 19, int(c[1]), int(c[0]), 19, int(c[1]))
+	p.slab(post, -36, 15, -1, 36, 17, 1, 2)
+	p.fill(p.one(&"kitdark", 0), -36, 15, -1, 36, 15, -1)                      # the rail's shadowed under edge
+	for rx: int in [-18, 15]:
+		var iron := p.one(&"iron", 1)
+		p.fill(iron, rx, 14, 2, rx, 14, 2)
+		p.fill(iron, rx - 1, 11, 2, rx - 1, 13, 2)
+		p.fill(iron, rx + 1, 11, 2, rx + 1, 13, 2)
+		p.fill(iron, rx, 10, 2, rx, 10, 2)
+	if style == 0:
+		p.fill(p.one(&"bark", 1), -36, 15, -1, -36, 17, 1)
+		p.fill(p.one(&"bark", 2), 36, 15, -1, 36, 17, 1)
+	_kit_trough(p, -30, -5, 5, 14, style)
+	_kit_bucket(p, -38, 9)
+	_kit_hay(p, 13, 9, style, (sd & 15) % 3)
+	_kit_block(p, 27, 5, style)
 	return _finish(p)
+
+
+func _water_trough(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 64, 24, 32, sd)
+	var style := kit_style(sd)
+	_kit_trough(p, -23, 22, -6, 5, style)
+	_kit_bucket(p, 28, 0)
+	return _finish(p)
+
+
+func _kit_water(p: Pen, x0: int, x1: int, z0: int, z1: int, y: int) -> void:
+	p.fill(p.one(&"kitwater", 0), x0, y - 2, z0, x1, y - 1, z1)
+	p.box(&"kitwater", x0, y, z0, x1, y, z1)
+	for i in 6:                                     # the sky caught on the water, and a straw or two afloat
+		var gx := x0 + int(p.r(40 + i) * float(x1 - x0 + 1))
+		var gz := z0 + int(p.r(60 + i) * float(z1 - z0 + 1))
+		p.fill(p.one(&"kitglint" if i < 4 else &"straw", i), gx, y, gz, mini(gx + (1 if i & 1 else 0), x1), y, gz)
+
+
+## A trough from x0 to x1 and z0 to z1, the water a voxel under its rim.
+func _kit_trough(p: Pen, x0: int, x1: int, z0: int, z1: int, style: int) -> void:
+	match style:
+		0:      # a hollowed log on two chocks: bark without, pale cut ends with their rings
+			var zc := (z0 + z1) * 0.5
+			var rad := (z1 - z0) * 0.5 + 0.4
+			var yc := rad + 0.5
+			for cx2: int in [x0 + 4, x1 - 4]:
+				p.fill(p.one(&"kitdark", 1), cx2 - 1, 0, z0 + 1, cx2 + 1, 1, z1 - 1)
+			for y in range(1, int(yc) + 1):
+				for z in range(z0 - 1, z1 + 2):
+					var d := Vector2(float(z) - zc, float(y) - yc).length()
+					if d > rad:
+						continue
+					var inner := d < rad - 1.6 and float(y) > yc - rad + 2.0
+					if inner:
+						if y < int(yc):
+							p.fill(p.one(&"kitwater", 0), x0 + 1, y, z, x1 - 1, y, z)
+						for x: int in [x0, x1]:
+							p.fill(p.one(&"plank", 2 if d < 1.5 else 0), x, y, z, x, y, z)
+					else:
+						for x in range(x0, x1 + 1):
+							p.set_v(&"bark" if d > rad - 0.9 or p.r(x * 13 + y * 7 + z) < 0.5 else &"wood", x, y, z)
+						for x: int in [x0, x1]:
+							p.fill(p.one(&"kitpale" if d > rad - 1.0 else &"plank", 0), x, y, z, x, y, z)
+			_kit_water(p, x0 + 1, x1 - 1, int(ceil(zc - rad + 1.7)), int(floor(zc + rad - 1.7)), int(yc) - 1)
+		2:      # dressed stone: a plinth, chamfered rim, courses with their joints, a lead spout and moss at the foot
+			p.slab(&"dstone", x0 - 1, 0, z0 - 1, x1 + 1, 0, z1 + 1, 1)
+			p.slab(&"ashlar", x0, 1, z0, x1, 9, z1, 3)
+			p.clear(x0 + 2, 3, z0 + 2, x1 - 2, 9, z1 - 2)
+			for x in range(x0, x1 + 1):
+				for z: int in [z0, z1]:
+					p.clear(x, 9, z, x, 9, z)
+			for z in range(z0, z1 + 1):
+				for x: int in [x0, x1]:
+					p.clear(x, 9, z, x, 9, z)
+			var mortar := p.one(&"mortar", 0)
+			for course in 3:
+				var cy := 1 + course * 3
+				p.fill(mortar, x0, cy, z0, x1, cy, z0)
+				p.fill(mortar, x0, cy, z1, x1, cy, z1)
+				var off := 0 if course % 2 == 0 else 5
+				for jx in range(x0 + 4 + off, x1, 10):
+					p.fill(mortar, jx, cy, z0, jx, cy + 2, z0)
+					p.fill(mortar, jx, cy, z1, jx, cy + 2, z1)
+			for i in 14:
+				var mx := x0 + int(p.r(90 + i) * float(x1 - x0 + 1))
+				p.fill(p.one(&"moss", i), mx, 1, z0 if i & 1 else z1, mx + int(p.r(120 + i) * 3.0), 1 + int(p.r(150 + i) * 2.0), z0 if i & 1 else z1)
+			p.fill(p.one(&"lead", 0), x0 - 2, 8, (z0 + z1) / 2, x0, 8, (z0 + z1) / 2 + 1)
+			p.fill(p.one(&"iron", 0), x1 + 1, 5, (z0 + z1) / 2, x1 + 1, 7, (z0 + z1) / 2)
+			_kit_water(p, x0 + 2, x1 - 2, z0 + 2, z1 - 2, 7)
+		_:      # boarded: two boards a side with a dark seam under each, upright end boards, iron bands, a pale worn rim
+			for lx: int in [x0 + 2, x1 - 3]:
+				p.fill(p.one(&"kitdark", 1), lx, 0, z0 + 1, lx + 1, 1, z0 + 2)
+				p.fill(p.one(&"kitdark", 1), lx, 0, z1 - 2, lx + 1, 1, z1 - 1)
+			p.fill(p.one(&"plank", 1), x0, 2, z0, x1, 2, z1)
+			for c in 2:
+				var by := 3 + c * 3
+				for z: int in [z0, z1]:
+					p.fill(p.one(&"plank", [0, 2][c]), x0, by, z, x1, by + 2, z)
+					p.fill(p.one(&"kitdark", 0), x0, by, z, x1, by, z)
+			p.fill(p.one(&"kitpale", 0), x0, 9, z0, x1, 9, z0)
+			p.fill(p.one(&"kitpale", 0), x0, 9, z1, x1, 9, z1)
+			for x: int in [x0 - 1, x1 + 1]:
+				for z in range(z0, z1 + 1):
+					p.fill(p.one(&"plank", z & 1), x, 2, z, x, 9, z)
+			for bx: int in [x0 + (x1 - x0) / 4, x1 - (x1 - x0) / 4]:
+				p.fill(p.one(&"iron", 0), bx, 3, z0 - 1, bx, 8, z0 - 1)
+				p.fill(p.one(&"iron", 0), bx, 3, z1 + 1, bx, 8, z1 + 1)
+				p.fill(p.one(&"iron", 1), bx, 2, z0 - 1, bx, 2, z1 + 1)
+			_kit_water(p, x0, x1, z0 + 1, z1 - 1, 8)
+
+
+## A wooden bucket with two iron hoops, water in it and a rope handle.
+func _kit_bucket(p: Pen, x: int, z: int) -> void:
+	p.drum(&"plank", x, z, 0, 5, 2.6)
+	p.drum(&"iron", x, z, 1, 1, 2.75)
+	p.drum(&"iron", x, z, 4, 4, 2.75)
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			p.clear(x + dx, 3, z + dz, x + dx, 5, z + dz)
+			p.fill(p.one(&"kitwater", 0), x + dx, 3, z + dz, x + dx, 3, z + dz)
+	p.fill(p.one(&"kitwater", 1), x, 4, z, x, 4, z)
+	p.fill(p.one(&"rope", 0), x - 2, 6, z, x - 2, 7, z)
+	p.fill(p.one(&"rope", 0), x + 2, 6, z, x + 2, 7, z)
+	p.fill(p.one(&"rope", 1), x - 1, 8, z, x + 1, 8, z)
+
+
+## One bale `l` long along x (or z), `w` across and `h` high, its foot at y: hay with its corners worn round, stalk
+## ends paler on the cut faces, twine straps a third in from each end, stalks standing out of its top.
+func _kit_bale(p: Pen, x0: int, y0: int, z0: int, l: int, w: int, h: int, along_x: bool, k: int) -> void:
+	var sx := l if along_x else w
+	var sz := w if along_x else l
+	var hay: Array = pal.groups[&"hay"]
+	for a in l:                                # pressed flakes across its length, each its own shade
+		var base := int(p.r(k * 211 + a) * 3.0) + 1
+		for y in range(y0, y0 + h):
+			for b in w:
+				var sh := base + (1 if p.r(k * 307 + a * 31 + y * 7 + b) < 0.07 else 0) - (1 if p.r(k * 311 + a * 29 + y * 5 + b) < 0.05 else 0)
+				var id_v: int = hay[clampi(sh, 0, hay.size() - 1)]
+				if along_x:
+					p.fill(id_v, x0 + a, y, z0 + b, x0 + a, y, z0 + b)
+				else:
+					p.fill(id_v, x0 + b, y, z0 + a, x0 + b, y, z0 + a)
+	for x in range(x0, x0 + sx):            # worn round on the long top edges
+		for z in range(z0, z0 + sz):
+			var edge_x := x == x0 or x == x0 + sx - 1
+			var edge_z := z == z0 or z == z0 + sz - 1
+			if (edge_x and edge_z) or ((edge_x or edge_z) and p.r(k * 97 + x * 7 + z) < 0.2):
+				p.clear(x, y0 + h - 1, z, x, y0 + h - 1, z)
+	# the cut ends show the stalks' ends: paler straw
+	for e: int in ([x0, x0 + sx - 1] if along_x else [z0, z0 + sz - 1]):
+		for y in range(y0, y0 + h - 1):
+			for q in range(z0 if along_x else x0, (z0 + sz) if along_x else (x0 + sx)):
+				if p.r(k * 131 + y * 17 + q) < 0.6:
+					if along_x:
+						p.set_v(&"straw", e, y, q)
+					else:
+						p.set_v(&"straw", q, y, e)
+	var tw := p.one(&"belt", 0)              # dark twine, so the straps read against the hay
+	for f: float in [0.28, 0.72]:
+		var s := int(round(float(l - 1) * f))
+		for y in range(y0, y0 + h):
+			for q: int in [0, w - 1]:
+				_kit_on_bale(p, tw, along_x, x0, z0, s, y, q)
+		for q in range(1, w - 1):
+			_kit_on_bale(p, tw, along_x, x0, z0, s, y0 + h - 1, q)
+	for i in 4:                              # a few stalks standing out of the top
+		var tx := x0 + int(p.r(k * 53 + i) * float(sx))
+		var tz := z0 + int(p.r(k * 59 + i) * float(sz))
+		p.set_v(&"straw", tx, y0 + h, tz)
+
+
+func _kit_on_bale(p: Pen, id_v: int, along_x: bool, x0: int, z0: int, s: int, y: int, q: int) -> void:
+	if along_x:
+		p.fill(id_v, x0 + s, y, z0 + q, x0 + s, y, z0 + q)
+	else:
+		p.fill(id_v, x0 + q, y, z0 + s, x0 + q, y, z0 + s)
+
+
+## Loose straw spilled on the ground round (x, z): one thin ragged layer, thick near the hay and thinning out.
+func _kit_straw(p: Pen, x: int, z: int, rad: float, n: int, k: int) -> void:
+	var r := int(ceil(rad))
+	for dz in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var d := Vector2(dx, (dz - 2) * 1.3).length() / rad     # spread most toward the front, where it is pulled from
+			if d > 1.0 or p.r(k * 71 + (dx + 40) * 97 + dz) > pow(1.0 - d, 0.6) * 0.8 * float(n) / 30.0:
+				continue
+			p.set_v(&"straw" if p.r(k * 73 + dx * 5 + dz) < 0.6 else &"hay", x + dx, 0, z + dz)
+
+
+## The hay by the rail: 0 one strapped bale, 1 two bales stacked crosswise, 2 a bale opened into a heap with the
+## fork stuck in it (a rustic yard keeps a haycock instead of the second bale).
+func _kit_hay(p: Pen, x: int, z: int, style: int, v: int) -> void:
+	match (v + style) % 3:
+		0:
+			_kit_bale(p, x - 7, 0, z - 4, 14, 8, 7, true, 1)
+			_kit_straw(p, x, z, 10.0, 26, 1)
+		1:
+			_kit_bale(p, x - 7, 0, z - 4, 14, 8, 7, true, 2)
+			_kit_bale(p, x - 3, 7, z - 6, 13, 7, 6, false, 3)
+			_kit_straw(p, x, z, 10.0, 22, 2)
+		_:
+			if style == 0:
+				p.dome(&"hay", x, z, 0, 12, 7.5, 0.9)
+				p.dome(&"straw", x, z, 11, 2, 2.0)
+			else:
+				_kit_bale(p, x - 7, 0, z - 4, 14, 8, 6, true, 4)
+				p.dome(&"hay", x + 2, z + 1, 6, 4, 5.0, 1.4)
+			_kit_straw(p, x, z, 11.0, 34, 3)
+			p.beam(&"kitpale", Vector3(x - 2, 1, z + 1), Vector3(x - 6, 17, z - 3), 1)      # the fork's haft
+			for t in 3:
+				p.fill(p.one(&"iron", 0), x - 1 + t - 1, 0, z + 2, x - 1 + t - 1, 1, z + 2)
+
+
+## A mounting block 11 x 9 voxels from (x0, z0), its steps rising toward +x: 0 a sawn round before a block of squared
+## timbers; 1 rough fieldstone, two steps; 2 dressed ashlar, three steps, an iron ring set in its side.
+func _kit_block(p: Pen, x0: int, z0: int, style: int) -> void:
+	var x1 := x0 + 10
+	var z1 := z0 + 8
+	match style:
+		0:
+			p.drum(&"bark", x0 + 2, z0 + 4, 0, 4, 3.6)
+			p.drum(&"kitpale", x0 + 2, z0 + 4, 4, 4, 2.9)
+			p.fill(p.one(&"plank", 2), x0 + 2, 4, z0 + 4, x0 + 2, 4, z0 + 4)
+			for c in 2:                                   # squared timbers, two courses laid crosswise to each other
+				var cy := c * 4
+				if c == 0:
+					for zz: int in [z0, z0 + 5]:
+						p.slab(&"plank", x0 + 5, cy, zz, x1, cy + 3, zz + 3, 4)
+						p.fill(p.one(&"kitdark", 0), x0 + 5, cy, zz + 3, x1, cy + 3, zz + 3)
+				else:
+					for xx: int in [x0 + 5, x0 + 8]:
+						p.slab(&"plank", xx, cy, z0, xx + 2, cy + 3, z1, 4)
+						p.fill(p.one(&"kitdark", 0), xx + 2, cy, z0, xx + 2, cy + 3, z1)
+			p.fill(p.one(&"iron", 0), x0 + 7, 7, z0, x0 + 7, 7, z0)
+			p.fill(p.one(&"iron", 0), x1 - 1, 7, z0, x1 - 1, 7, z0)
+		1:
+			p.box(&"stone", x0, 0, z0, x1, 4, z1)
+			p.box(&"stone", x0 + 5, 5, z0, x1, 8, z1)
+			for i in 12:                                  # knocked corners: it is fieldstone
+				var cx2 := x0 + int(p.r(200 + i) * 11.0)
+				var cz2 := [z0, z1][i & 1] as int
+				var cy2 := [4, 8][(i >> 1) & 1] as int
+				if cy2 == 8 and cx2 < x0 + 5:
+					continue
+				p.clear(cx2, cy2, cz2, cx2, cy2, cz2)
+			var m := p.one(&"dstone", 0)
+			p.fill(m, x0, 2, z0, x1, 2, z0)
+			p.fill(m, x0, 2, z1, x1, 2, z1)
+			for jx: int in [x0 + 3, x0 + 8]:
+				p.fill(m, jx, 0, z0, jx, 1, z0)
+				p.fill(m, jx, 0, z1, jx, 1, z1)
+				p.fill(m, jx - 2, 3, z0, jx - 2, 4, z0)
+				p.fill(m, jx - 2, 3, z1, jx - 2, 4, z1)
+			for i in 8:
+				var mx := x0 + int(p.r(230 + i) * 11.0)
+				p.fill(p.one(&"moss", i), mx, 0, z0 if i & 1 else z1, mx + 1, int(p.r(240 + i) * 2.0), z0 if i & 1 else z1)
+			p.fill(p.one(&"stone", 2), x0 + 1, 4, z0 + 2, x0 + 3, 4, z1 - 2)        # the tread worn pale
+		_:
+			var steps := [[x0, 3], [x0 + 4, 6], [x0 + 7, 9]]
+			for st: Array in steps:
+				p.slab(&"ashlar", int(st[0]), 0, z0, x1, int(st[1]) - 1, z1, 3)
+			var mortar := p.one(&"mortar", 0)
+			for st2: Array in steps:
+				var sy := int(st2[1]) - 1
+				p.fill(p.one(&"ashlar", 3), int(st2[0]), sy, z0, int(st2[0]), sy, z1)     # a pale nosing on each step
+			for jy: int in [2, 5]:
+				p.fill(mortar, x0 + (jy / 2) * 3, jy, z0, x1, jy, z0)
+				p.fill(mortar, x0 + (jy / 2) * 3, jy, z1, x1, jy, z1)
+			for jx: int in [x0 + 2, x0 + 6, x0 + 9]:
+				p.fill(mortar, jx, 0, z0, jx, 1, z0)
+				p.fill(mortar, jx, 0, z1, jx, 1, z1)
+			p.fill(mortar, x1, 0, z0 + 4, x1, 8, z0 + 4)
+			var ir := p.one(&"iron", 1)
+			p.fill(ir, x1 + 1, 6, z0 + 3, x1 + 1, 6, z0 + 5)
+			p.fill(ir, x1 + 1, 3, z0 + 3, x1 + 1, 3, z0 + 5)
+			p.fill(ir, x1 + 1, 4, z0 + 2, x1 + 1, 5, z0 + 2)
+			p.fill(ir, x1 + 1, 4, z0 + 6, x1 + 1, 5, z0 + 6)
+			for i in 6:
+				p.set_v(&"tuft", x0 - 1 + int(p.r(260 + i) * 13.0), 0, z0 - 1 if i & 1 else z1 + 1)
 
 
 ## The barrow trailhead: two banded stone pillars and a lintel over the south trail, an iron fire basket on each
@@ -2239,17 +2566,6 @@ func _smith_stock(sd: int) -> Dictionary:
 
 
 ## A stone water trough by the hitching rail, a bucket beside it.
-func _water_trough(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 64, 24, 32, sd)
-	p.slab(&"ashlar", -24, 0, -7, 23, 9, 6, 3)
-	p.clear(-22, 3, -5, 21, 9, 4)
-	p.fill(p.one(&"lead", 0), -22, 3, -5, 21, 7, 4)
-	p.fill(p.one(&"tunic", 2), -21, 7, -4, 20, 7, 3)
-	p.drum(&"plank", 28, 0, 0, 6, 3.2, 2.2)
-	p.fill(p.one(&"iron", 0), 25, 7, 0, 31, 7, 0)
-	return _finish(p)
-
-
 ## A hen house on legs with a ramp, a run fenced with wattle, five hens.
 func _chicken_coop(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 96, 48, 80, sd)

@@ -66,6 +66,9 @@
   ],
   "poor_drop": [
    "hide_lodge"
+  ],
+  "lodging_kinds": [
+   "guest_hut"
   ]
  }
 }

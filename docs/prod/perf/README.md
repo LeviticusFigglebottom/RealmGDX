@@ -23,6 +23,92 @@ structures, world, themes, magic) and of any data pack or non-default theme. A m
 prefab data therefore misses every shipped file and builds cold (test_shipped_cache SC05). An edit to the repo's own
 data makes `test_shipped_cache_fresh` fail until someone rebakes.
 
+## Round nine (December 18): corner-only borders, waste on the Continue path, the post-merge crashes
+
+The owner's direction for this round: no performance number is a target any more. The bar is "effectively optimized
+without compromising quality", so the Continue work below removes only waste and trades nothing in the picture. No
+before/after tables (the lead's ruling); every run named was on a loaded PC.
+
+**Corner-only borders** (`VoxelVolume.build_mesh_merged`, realm_voxel rebuilt for both targets).
+- *What changed:* round eight made every lattice point on a merged face's border a vertex, so no long edge passes a
+  neighbour's corner. A border point only needs to be a vertex where another face has a corner, though. While the
+  bands mesh, every face's corners are now marked in one bit grid over the tile's lattice. Then each band's fans keep
+  only the marked points, plus every point on the tile's own sides, because the faces past those belong to another
+  tile. A fan left with only its four corners becomes the plain two-triangle quad.
+- *A/B switch:* `VoxelVolume.set_merged_all_borders(true)` brings back round eight's borders. It is process-wide and
+  exists for the A/B check.
+- *Hashes* (`tools/perf/mesh_hash.gd`, the dungeon's tiles):
+  - `all=1` gives exactly round eight's digest: `2d92dff3...`, 23,310,426 vertices.
+  - Corner-only gives `85def4c0...`, 22,325,672 vertices (4.2% fewer).
+  - In the scenes, the Flagon's tiles fell from 15.10 M to 14.56 M vertices and the dungeon's from 16.03 M to 15.54 M.
+- *Why so little:* most border points really are corners: of the neighbouring faces with other AO or sky, and of the
+  walls standing on them.
+- *Mesh time:* the same within noise. Tile 0 takes 1.32 to 1.48 s corner-only and 1.51 to 1.60 s with all borders,
+  against 2.8 to 3.1 s for the old mesher.
+- *Frames* (`mesh_ab_frames.gd frozen=1 vs=all`: time stopped, the tiles' meshes swapped in place for the all-borders
+  build, eight views of the Flagon and the dungeon):
+  - 46 pixels in all differ by more than 8/255, between 1 and 13 per 1920x1080 frame.
+  - Every one lies on the edge between two faces and took the colour of the face on the other side. Each equals a
+    neighbouring pixel's colour in the all-borders frame: no crack, no new colour.
+  - Every other pixel differs by at most 1/255, the same as the frame-to-frame noise.
+  - Frames: `r9_corner_dungeon_hearth_corners.png` / `_allborders.png` (the hearth, chair and mantel, the same
+    picture), and `r9_corner_dungeon_hearth_edge_x16.png` (one such pixel at 16x, corner-only left: the step of a
+    brick edge falls one pixel later).
+
+**Waste taken off the Continue path** (nothing drawn changes).
+- *The card waits for the GPU work only* (`InnEvening.meshes_drawn`, `RealmLauncher._inn_tiles_behind_card`).
+  - Round eight kept the card up until the whole "inn.meshes" step was past. That step ends with the Flagon's
+    collision bodies (`dungeon.bodies`, about 0.95 s), which are physics only. The player is in the valley, not the
+    inn.
+  - The card now comes down once the tiles are added and their shadow soups and caster sets are made. The bodies
+    follow behind play, 3 ms a frame, as every other staged step does. `INN_TILES_CARD` prints `past_bodies`.
+  - On Continue the card was held 4.2 s in r9card8 and 3.1 s in r10a, r10b and r10c. After the step starts it now
+    stays up 0.2 s, against 1.9 s before.
+  - Walks after Continue, frames over 100 ms:
+    - r10a: two, at 104 and 105 ms, during `inn.people` (the inn's residents, a later step; not the bodies).
+    - r10b and r10c: none.
+- *The field boundaries are chosen while the craft chunks merge* (`VoxelOverworld._boundary_pieces`).
+  - The main thread used to wait for the merge workers (`t_merge`, 1.2 to 1.5 s), then spent 0.7 to 0.9 s choosing
+    the boundary pieces (`t_bound`).
+  - Those pieces read only the plan, the craft and the field, so they are now chosen inside the wait: `t_bound`
+    0.27 to 0.31 s, and the wait left after it is still 1.3 to 1.5 s.
+  - Their census counts are still made where they were, so the census keeps its order.
+  - test_world_grammar 49/49 and test_valley_ground 16/16 pass.
+- *What is left on the path,* by LoadTrace span (r10c, CPU 50%; Continue's first frame at 11.4 s, card down at
+  14.2 s):
+
+| part | ms | what it is |
+|---|---|---|
+| overworld dressing | 2,400 to 3,100 | mostly the wait for the craft chunks' merge workers |
+| overworld flora | about 1,100 | |
+| economy: mounts | 480 to 900 | `mounts.stable_place` 350 ms (the stable's search for level ground), `stable_mesh` 110, the stablemaster 100 |
+| economy: grounded props, restored state | 300 to 600 each | |
+| HUD: codex, photo, atlas | 300 to 500 | now split by `bw.codex_sync` and `bw.photo` marks |
+
+- *Creature bakes:* all 25 are current. `tools/perf/creature_bake_probe.gd` checks each one against its data's hash:
+  a stale bake would be rebuilt and painted on the main thread at every launch. None is.
+
+**The two crashes after the de96c99c merge** (settle9 and r9card2, segfaults; the runs after `--import` were clean).
+- *The replay:*
+  - 90ef9136's `game/` was exported to a scratch folder and imported.
+  - de96c99c's changed files were then laid over it without re-importing: the state the two crashed runs had.
+  - In that state, door_perf (New Journey, Flagon door, Continue) and two settlement censuses (REALM_REGION=1,
+    Draunbrook) ran clean. Three more door_perf runs on this branch under a crash catcher were also clean.
+- *What `--import` changed in that state:* only `uid_cache.bin` (the new files' uids) and the editor's filesystem
+  cache.
+  - The merge added no `class_name`, no `.gdextension` and no DLL, and no asset needed importing.
+  - The two new or changed `.res` files are baked creatures, loaded by path.
+  - No class cache, imported asset or extension list changed.
+- *Conclusion:* the import was not the fix. The two crashes were an intermittent native fault in the region and
+  Continue loads, and later runs have not reproduced it.
+- *For the next one:* `tools/perf/crash_catch.py` wraps a run as its debugger and writes the faulting module and
+  offset (realm_voxel, chronicle, godot or a driver) and a stack scan.
+- *For players:* `tools/release_pkg/build_windows_release.ps1` runs `--import` before `--export-release`, and the
+  export packs `.godot/imported` and the caches. A player's build cannot be in the un-imported state, so nothing more
+  needs to ship.
+- *For developers:* every `--import` in a worktree re-imports 330 to 420 sounds, because their `.import` files are
+  untracked and the stray-file rule deletes them before each commit.
+
 ## Round eight (December 18): the inn's matter spikes, merged voxel faces
 
 There are no before/after tables, by the lead's ruling. The numbers below name what changed, and the run that shows
@@ -98,6 +184,45 @@ These tests still pass: matter_watch_moves 10/10, attribution 19/19, matter test
 - *Vertices after the fix:* the extra border vertices cost part of the saving. The Flagon's voxel meshes are now
   15.10 M (19.06 M old, 13.09 M with cracks) and the dungeon's 16.03 M (19.80 M old).
 - *Tests:* ws9 census_dungeon 16/16 and flagon_door 12/12 pass with the rebuilt DLLs.
+
+**The Continue frame: the Flagon's tiles upload behind the card** (`launcher._inn_tiles_behind_card`):
+- *The change:* the staged inn now starts under the valley's card, not 1.5 s after it. The card stays up until the
+  inn is past `inn.meshes`, so its tiles are meshed, uploaded and added, and their shadow soups and bodies too. It
+  then waits two more frames so the queued uploads reach the GPU behind the card. The rest of the inn (people, world
+  HUD) is still built behind play.
+- *Settings:* `inn_tiles_behind_card` turns it on and off, and `door_perf tilescard=0` is the ablation.
+  `inn_tiles_card_budget_us` (12 ms) is the inn's share of a card frame. `inn_tiles_card_max_ms` (15 s) is a safety
+  cap. `INN_TILES_CARD` prints how long the card was held and when each step began.
+- *The mesher is faster too, with the same bytes:* `build_mesh_merged` meshes bands of 8 layers on up to 8 threads
+  and joins them in layer order. Each thread reuses its own masks, and the merge pass visits only the mask entries
+  each layer set. `tools/perf/mesh_hash.gd` digests every dungeon tile's arrays: the SHA-256 is the same as
+  90ef9136's DLL (2d92dff3...). The Flagon's 512 x 512 tile meshes in 1.5 s, against 3.4 s before and 2.0 s for the
+  old mesher.
+- *Measured* (the same loaded PC, back to back, `doorsamp`; door_perf's card-down time and the 10 s walk after each
+  load):
+  - Continue: the card came down at 14.39 s with the change and 14.14 s without (+0.25 s). Holding the card took
+    about 3 s, but most of it overlapped the card's own work.
+  - Worst frame after Continue: 69 ms with the change. Without it there were six frames over 100 ms (worst 215 ms),
+    the first at 1.1 s.
+  - Every walk after the change: no frame over 100 ms (the worst was 74 ms). Without it the worst was 215 ms.
+- *The 12 s gate:* on a quieter run the card came down at 9.4 s (r9card3). The loaded runs (14 s) are over 12 s with
+  or without the change. The quiet-PC figure is the ship gate's.
+
+**The valley behind a settlement's inn** (`VoxelOverworld._cull_from_outside`):
+- *The cause:* from Draunbrook's inn door, the whole of Belorgard's valley 390 to 850 m away was drawn behind the
+  forest: 41 terrain meshes, 66 far-tree MultiMeshes and 22 crafts. The camera's far plane is 1,900 m, and the
+  overworld had no distance limit. The region's own pages stop at 416 m.
+- *The rule:* with the region on, while every local camera is off Belorgard's page, a valley mesh is drawn only
+  within 416 m (RegionPager.load_m) of its box. On Belorgard's page nothing changes. Without the region the function
+  returns at once, so region-off play is byte-equal. test_world_grammar 49/49 and test_valley_ground 16/16 pass.
+- *What it keeps:* the horizon tier (MountainHorizonVista2km), shadow-only sets and meshes whose own range is
+  already 416 m or less.
+- *Draunbrook census* (settlement_census, seed 1, High, 1080p):
+  - Inn door at 21:00: 393 calls before, 272 after (overworld terrain 41 to 6, far trees 66 to 5, crafts 22 to 0).
+  - Inn door at 12:00: 406 before, 285 after.
+  - Entrance and square: unchanged.
+- *Frames:* `r8_cull_draunbrook_inn_{before,after,diff}.png`. The valley was hidden behind the forest, so the
+  picture is the same; the diff shows only the horses' poses and the trees' sway.
 
 **How the realm_voxel DLLs were rebuilt** (both `game/bin/realm_voxel.windows.template_{debug,release}.x86_64.dll`,
 from `gdx/src` of the same commit: first 046937c1, then the T-junction fix):

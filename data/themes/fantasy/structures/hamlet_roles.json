@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-hamlet-roles/1",
  "theme": "fantasy",
- "doc": "How the hamlet planners (HamletResidents, HamletSchedule via game/world/hamlet/hamlet_theme.gd) read this theme's building types and resident roles. building_groups: which building type ids count as a smith's, a merchant's or a farm household, a workplace, a notable's fallback home. resident_roles: the cottage and spouse role draws (order matters: seeded picks index them), roles that rank one wealth band up, roles that sit on benches, roles that tend the shrine. female_name_hints: given-name starts read as female. Moved out of the hamlet planners (docs/prod/theme/AUDIT.md finding 19). work_order: per resident role, the work-site kinds it goes to in order (barn, stall, farm, craft, yard); a role not listed uses the planner's default. settlement_types: the building type ids the settlement planner (game/world/settlement/settlement_planner.gd) adds by rule: lodging, the type of the house of rest (role inn) it gives a settlement on a road; homes, the homes of a trade that lists none; rich_homes, added to the homes of a wealthy (tier 3) settlement; poor_drop, removed from the homes of a poor (tier 0) one. Moved out of the planner (finding 50).",
+ "doc": "How the hamlet planners (HamletResidents, HamletSchedule via game/world/hamlet/hamlet_theme.gd) read this theme's building types and resident roles. building_groups: which building type ids count as a smith's, a merchant's or a farm household, a workplace, a notable's fallback home. resident_roles: the cottage and spouse role draws (order matters: seeded picks index them), roles that rank one wealth band up, roles that sit on benches, roles that tend the shrine. female_name_hints: given-name starts read as female. Moved out of the hamlet planners (docs/prod/theme/AUDIT.md finding 19). work_order: per resident role, the work-site kinds it goes to in order (barn, stall, farm, craft, yard); a role not listed uses the planner's default. settlement_types: the building type ids the settlement planner (game/world/settlement/settlement_planner.gd) adds by rule: lodging, the type of the house of rest (role inn) it gives a settlement on a road; homes, the homes of a trade that lists none; rich_homes, added to the homes of a wealthy (tier 3) settlement; poor_drop, removed from the homes of a poor (tier 0) one; lodging_kinds, the work building types (from the plan) that also count as the house of rest (role inn). Moved out of the planner (finding 50).",
  "building_groups": {
   "notable_home_fallback": [
    "wayside_shrine",
@@ -197,6 +197,11 @@
   "poor_drop": [
    "townhouse",
    "shop_house"
+  ],
+  "lodging_kinds": [
+   "tavern",
+   "inn",
+   "wayside_inn"
   ]
  }
 }

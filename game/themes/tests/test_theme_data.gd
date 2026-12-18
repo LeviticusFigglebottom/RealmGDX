@@ -148,6 +148,7 @@ func _snapshot() -> Dictionary:
 	out["settlement_inn"] = HamletThemeT.settlement_lodging_type()
 	out["settlement_homes"] = str([HamletThemeT.settlement_types("homes"), HamletThemeT.settlement_types("rich_homes"),
 		HamletThemeT.settlement_types("poor_drop")])
+	out["settlement_lodging_kinds"] = str(HamletThemeT.settlement_types("lodging_kinds"))
 	return out
 
 
@@ -177,6 +178,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"fantasy words for the chronicle's unworded event kinds unchanged (%s)" % fan["prose_kind_25"])
 	_check(fan["settlement_inn"] == "tavern" and fan["settlement_homes"] == str([["cottage"], ["townhouse"], ["townhouse", "shop_house"]]),
 		"fantasy settlement types unchanged (lodging tavern, homes cottage, rich townhouse, poor drops townhouse and shop_house)")
+	_check(fan["settlement_lodging_kinds"] == str(["tavern", "inn", "wayside_inn"]), "fantasy plan lodging kinds unchanged (tavern, inn, wayside_inn)")
 	_check(fan["due_day"] == "12th of Snowend, Year 0" and fan["calendar_tick"] == "Day 2 of Firstthaw, Year 1",
 		"fantasy month names in chronicle dates unchanged (%s; %s)" % [fan["due_day"], fan["calendar_tick"]])
 	_check(fan["site_outskirts"] == "Ashford Outskirts" and fan["m5_site_ridge"] == "The Wolf Ridge above Ashford",
@@ -209,6 +211,7 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"stub theme: ChronicleFormat words for unworded event kinds come from the theme (%s)" % pre["prose_kind_25"])
 	_check(pre["settlement_inn"] == "guest_hut" and pre["settlement_homes"] == str([["pit_dwelling"], ["hide_lodge"], ["hide_lodge"]]),
 		"stub theme: SettlementPlanner's rule-added building types come from the theme")
+	_check(pre["settlement_lodging_kinds"] == str(["guest_hut"]), "stub theme: SettlementPlanner's lodging kinds come from the theme")
 	_check(pre["due_day"] == "12th of Crust Moon, Year 0" and pre["calendar_tick"] == "Day 2 of Melt Moon, Year 1",
 		"stub theme: ChronicleFormat month names come from the theme")
 	_check(pre["site_outskirts"] == "the hunting grounds of Ashford" and pre["m5_site_ridge"] == "the wolf rocks above Ashford",
@@ -355,7 +358,7 @@ func _moved_table_output() -> Array[String]:
 	for k: int in [24, 25, 26, 99]:
 		out.append(ChronicleFormat.unworded_event(k))
 	out.append(HamletThemeT.settlement_lodging_type())
-	for g: String in ["homes", "rich_homes", "poor_drop"]:
+	for g: String in ["homes", "rich_homes", "poor_drop", "lodging_kinds"]:
 		for t: Variant in HamletThemeT.settlement_types(g):
 			out.append(String(t))
 	out.append_array(ChronicleFormat.month_names())

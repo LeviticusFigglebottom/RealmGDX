@@ -2606,7 +2606,10 @@ static func _build_tavern(st: _BuildState) -> void:
 
 	_interior_hearth(st, cb.x0 + 2, g_y, cb.z0 + 34, Vector3i(1, 0, 0), 33, 6)
 	_rug(st, cb.x0 + 12, g_y, cb.z0 + 25, 20, 20, 0, 2)
-	st.kit.cat(Vector3i(cb.x0 + 18, g_y, cb.z0 + 28), &"ginger")
+	# A region settlement's inn (plan.region, VoxelCraft.grow_structure) keeps the line in from its door clear: its
+	# first table stands on the rug by the hearth, not 2.4 m in straight before the door, and the cat sits by the fire.
+	var walk_in := bool(st.plan.get("region", false))
+	st.kit.cat(Vector3i(cb.x0 + 10, g_y, cb.z0 + 46) if walk_in else Vector3i(cb.x0 + 18, g_y, cb.z0 + 28), &"ginger")
 	_wall_shield(st, Vector3i(cb.x0 + 2, g_y + 22, cb.z1 - 16), Vector3i(1, 0, 0), int(st.plan.seed) + 3)
 
 	var bar_o := Vector3i(cb.x1 - 32, g_y, cb.z0 + 30)
@@ -2626,7 +2629,7 @@ static func _build_tavern(st: _BuildState) -> void:
 	st.kit.plate(kit_o + Vector3i(11, 12, 4), &"bread", 6)
 	st.kit.candle(kit_o + Vector3i(15, 12, 2), 3)
 
-	var tbl1 := Vector3i(cb.x0 + 32, g_y, cb.z0 + 27)
+	var tbl1 := Vector3i(cb.x0 + 13, g_y, cb.z0 + 27) if walk_in else Vector3i(cb.x0 + 32, g_y, cb.z0 + 27)
 	st.kit.table(tbl1, 16, 10, 13)
 	st.kit.bench(tbl1 + Vector3i(2, 0, -4), 12)
 	st.kit.bench(tbl1 + Vector3i(2, 0, 11), 12)

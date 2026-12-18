@@ -1030,6 +1030,14 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 				borders,
 			]
 
+			# Worldgen v2 (docs/prod/worldgen/RECORDS.md section 3): how the realm is ruled, when it was founded, its story.
+			var gov := String(r.get("government", ""))
+			var story := String(r.get("story", "")).strip_edges()
+			if gov != "" and r.has("founded_year"):
+				var fy := int(r["founded_year"])
+				field_notes += "\nGovernment: %s · Founded: %s." % [_titleize_slug(gov), ("year %d" % fy) if fy >= 0 else ("%d years before the chronicle opens" % -fy)]
+			if story != "":
+				field_notes += "\n\n" + story
 			var aliases: Array[String] = ["realm_%d" % fid]
 			var name_slug := _slugify(fname)
 			if name_slug != "":
@@ -1070,6 +1078,10 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 					"alive": alive,
 					"capital_name": cap_name,
 					"leader_name": leader,
+					"government": gov,
+					"founded_year": int(r.get("founded_year", 0)),
+					"heraldry_seed": int(r.get("heraldry_seed", 0)),
+					"story": story,
 					"territory_cells": cells,
 					"border_cells": borders,
 					"rule_of_tincture_ok": bool(arms.get("rule_of_tincture_ok", false)),
