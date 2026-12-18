@@ -26,6 +26,7 @@ const _DataRoot = preload("res://core/data_root.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
+const _TownName = preload("res://scenes/valley/town_name.gd")
 const _ValleyPillarHub = preload("res://scenes/valley/valley_pillar_hub.gd")
 const _ValleyActivityStations = preload("res://scenes/valley/valley_activity_stations.gd")
 const _ValleyRoadEncounters = preload("res://scenes/valley/valley_road_encounters.gd")
@@ -490,6 +491,7 @@ func _ready() -> void:
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
+	var lt_boot := Time.get_ticks_usec()
 	var boot_res := session.boot(_journey_boot_opts({
 		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
@@ -502,8 +504,11 @@ func _ready() -> void:
 		_fail_fast("REALM Living Valley: session boot failed: " + String(boot_res.get("error", "")), 1)
 		return
 
+	LoadTrace.add("session.boot", lt_boot)
 	if _initial_load_path != "" and FileAccess.file_exists(_initial_load_path):
+		lt_boot = Time.get_ticks_usec()
 		var init_ld := session.load_valley(_initial_load_path)
+		LoadTrace.add("session.load_valley", lt_boot)
 		if bool(init_ld.get("ok", false)):
 			var loaded_idx := hamlet_index_for(session.active_settlement_id)
 			if loaded_idx >= 0:
@@ -511,6 +516,7 @@ func _ready() -> void:
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
 
+	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	_rt_mark(&"session_boot_and_load")  # P1 perf: _ready phases
 	weather_sim = session.weather_sim
 	_load_mark("input_prefs_session_boot")
@@ -571,6 +577,10 @@ func _ready() -> void:
 	_rt_mark(&"audio")  # P1 perf: _ready phases
 	_load_mark("audio_stack")
 	_spawn_local_player()
+	if _initial_load_path == "" and world.region != null:      # cloud F: New Journey's start.place (region on only)
+		var start_at := world.start_place()
+		if start_at.is_finite():
+			world.arrive(player_actor, start_at)
 	_rt_mark(&"player")  # P1 perf: _ready phases
 	_load_mark("player")
 	_mount_autosave()
@@ -645,6 +655,13 @@ func _exit_tree() -> void:
 	prepare_for_teardown()
 
 
+func _notification(what: int) -> void:
+	# P1 perf (round five, wave7 P24): the session's subsystems refer to each other in cycles; break them when the
+	# valley itself goes (not at teardown: a parked valley keeps its session).
+	if what == NOTIFICATION_PREDELETE and session != null:
+		session.release()
+
+
 ## Clean idempotent teardown hook called both by RealmLauncher.return_to_menu() and _exit_tree().
 ## Disconnects all audio/HUD/autosave hooks and drains background workers -> 0 orphan nodes / 0 leaks.
 func prepare_for_teardown() -> void:
@@ -652,6 +669,7 @@ func prepare_for_teardown() -> void:
 		return
 	_torn_down = true
 	_ready_done = false
+	_town_name = _TownName.swap(_town_name, "")
 	set_process(false)
 	set_physics_process(false)
 	set_process_unhandled_input(false)
@@ -679,7 +697,7 @@ func prepare_for_teardown() -> void:
 			hud_orchestrator.suppression_changed.disconnect(_on_orchestrator_suppression_changed)
 		if hud_orchestrator.photo_mode_toggled.is_connected(_on_orchestrator_photo_mode_toggled):
 			hud_orchestrator.photo_mode_toggled.disconnect(_on_orchestrator_photo_mode_toggled)
-		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.map_screen != null:
+		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.is_screen_built(&"map"):
 			hud_orchestrator.screens_host.map_screen.set_travel_callback(Callable())
 		hud_orchestrator.prepare_for_teardown()
 
@@ -964,10 +982,13 @@ func _mount_autosave() -> void:
 
 
 func _mount_hud_and_pause() -> void:
+	var lt := Time.get_ticks_usec()       # P1 perf: load-trace spans for the parts of this phase
 	hud = _ValleyHUD.new()
 	hud.name = "ValleyHUD"
 	hud.active_slot = local_slot
 	add_child(hud)
+	LoadTrace.add("hud.valley_hud", lt)
+	lt = Time.get_ticks_usec()
 
 	hud_orchestrator = WorldHudOrchestrator.new()
 	hud_orchestrator.name = "WorldHudOrchestrator"
@@ -979,21 +1000,29 @@ func _mount_hud_and_pause() -> void:
 	# while ValleyHUD stacks its Draidor Market Slate cleanly below the top-left Status Card.
 	hud.set_external_orchestrator_active(true)
 
+	LoadTrace.add("hud.orchestrator_built", lt)
+	lt = Time.get_ticks_usec()
 	pause_menu = _ValleyPauseMenu.new()
 	pause_menu.name = "ValleyPauseMenu"
 	pause_menu.scene = self
 	add_child(pause_menu)
+	LoadTrace.add("hud.pause_menu", lt)
+	lt = Time.get_ticks_usec()
 
 	_bind_hud_orchestrator()
+	LoadTrace.add("hud.orchestrator_bind", lt)
+	lt = Time.get_ticks_usec()
 	hud_orchestrator.connect_pause_menu(pause_menu)
 	if not pause_menu.visibility_changed.is_connected(_on_pause_menu_visibility_changed):
 		pause_menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
 	hud_orchestrator.modal_state_changed.connect(_on_orchestrator_modal_state_changed)
 	hud_orchestrator.suppression_changed.connect(_on_orchestrator_suppression_changed)
 	hud_orchestrator.photo_mode_toggled.connect(_on_orchestrator_photo_mode_toggled)
+	hud_orchestrator.season_almanac_toggled.connect(_on_season_almanac_toggled)
 	_mount_spell_hud(_spells)  # ws6b: the spell HUD (shown while the staff is in hand)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	LoadTrace.add("hud.spell_refresh", lt)
 
 
 func _bind_activity_stations() -> void:
@@ -1244,6 +1273,7 @@ func _bind_hud_orchestrator() -> void:
 		"valley_session": session,
 		"weather": String(_current_calendar_weather_extra().get("weather", "")),
 		"in_dungeon": _in_dungeon,
+		"defer_acoustics": "auto" if not _ready_done else false,  # P1 perf: the soundscape a few frames after load
 		"music_context": _build_valley_music_context(),
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
 		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),
@@ -1321,6 +1351,9 @@ func _on_hub_worldline_requested(slot: int) -> void:
 		action_toggle_worldline_ledger()
 
 
+var _town_name: Translation = null   # the home town under the name players know (town_name.gd)
+
+
 func _refresh_orchestrator_context() -> void:
 	if hud_orchestrator == null or session == null:
 		return
@@ -1331,18 +1364,21 @@ func _refresh_orchestrator_context() -> void:
 	if session.chronicle != null:
 		hud_orchestrator.update_calendar_from_chronicle(session.chronicle, sname, _current_calendar_weather_extra())
 	if hud_orchestrator.screens_host != null:
-		if hud_orchestrator.screens_host.map_screen != null:
-			hud_orchestrator.screens_host.map_screen.set_sites(_build_orchestrator_sites())
-		if hud_orchestrator.screens_host.chronicle_screen != null:
-			hud_orchestrator.screens_host.chronicle_screen.set_settlement(sid)
-		if hud_orchestrator.screens_host.market_screen != null:
-			var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
-			hud_orchestrator.screens_host.market_screen.bind(
-				local_slot, ValleyEconomyBinding.of(self).ledger(), ValleyEconomyBinding.of(self).market_state(),
-				session.chronicle, session.notice_feed,
-				session.game_session.bus if session.game_session != null else null,
-				actor_id, cult, _in_dungeon, false
-			)
+		# P1 perf: the pages are built on first open; these reach them then (or now, if built).
+		var host := hud_orchestrator.screens_host
+		var sites := _build_orchestrator_sites()
+		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
+		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
+		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
+		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
+		var mstate: Variant = ValleyEconomyBinding.of(self).market_state()
+		var chron: Variant = session.chronicle
+		var nfeed: Variant = session.notice_feed
+		var bus: Variant = session.game_session.bus if session.game_session != null else null
+		var slot := local_slot
+		var dk := _in_dungeon
+		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
+			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false))
 
 
 func _on_map_travel_requested(target_site_id: int) -> void:
@@ -1850,6 +1886,11 @@ func action_toggle_photo_mode(force_open: Variant = null) -> Dictionary:
 	return res
 
 
+func _on_season_almanac_toggled(sl: int, open: bool) -> void:
+	if sl == local_slot and hud != null:
+		hud.set_almanac_open(open)
+
+
 func _on_orchestrator_suppression_changed(sl: int, _suppressed: bool, _reasons: Array[StringName]) -> void:
 	if sl != local_slot:
 		return
@@ -2089,6 +2130,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 	_close_road_encounter_if_open()
 	_close_wilderness_site_if_open()
 	_in_dungeon = not _in_dungeon
+	if player_ctrl != null:
+		player_ctrl.enter_interior(world.dungeon_view if _in_dungeon else null)
 	if _in_dungeon:
 		world.teleport_player(player_actor, world.dungeon_entrance_world())
 		if audio_bridge != null and is_instance_valid(audio_bridge):
@@ -2108,7 +2151,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
+		world.teleport_player(player_actor, SettlementEntrances.way_back(self, p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2155,6 +2198,8 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 	_drop_valley_spells()  # review F4: the caster is rebuilt lazily against the new world, body and residents
 	_hamlet_idx = idx
 	_in_dungeon = false
+	if player_ctrl != null:
+		player_ctrl.enter_interior(null)
 	world.build_valley(session, _hamlet_idx, {
 		build_visuals = DisplayServer.get_name() != "headless",
 		enable_streamer = true,
@@ -2433,9 +2478,14 @@ func action_context_interact() -> void:
 			if best_kind == "wilderness_site":
 				action_open_wilderness_site(best_id)
 				return
+	if not _in_dungeon and SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
 	if not _in_dungeon and FlagonDoor.of(self).try_interact(pos):  # WS2: the Flagon's door enters the inn
 		return
 	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
+		return
+	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
+		return
+	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
 	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
@@ -2472,7 +2522,7 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
 		var err_res := {"ok": false, "code": "ironman", "error": "quicksave is disabled in ironman mode"}
 		if hud != null:
-			hud.show_toast("Quick Save disabled in Ironman mode")
+			hud.show_toast("This journey keeps itself: there is no quick save in Ironman.")
 		return err_res
 	var save_summary := session.last_voxel_state_summary.duplicate(true)
 	if road_encounters != null and is_instance_valid(road_encounters):
@@ -2483,15 +2533,13 @@ func action_quick_save(quiet := false) -> Dictionary:
 	if not bool(res.get("ok", false)) and not quiet:
 		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
 	if hud != null:
-		hud.show_toast("Quick Saved (.rlmsav v%d, hash %s)" % [
-			int(res.get("format_version", 3)),
-			String(res.get("chronicle_state_hash", "")).substr(0, 12),
-		] if bool(res.get("ok", false)) else "Save failed: " + String(res.get("error", "")))
+		hud.show_toast("Journey saved." if bool(res.get("ok", false)) else "The journey could not be saved.")
 	return res
 
 
 func action_quick_load(quiet := false) -> Dictionary:
 	var res := session.load_valley(quick_save_path())
+	_town_name = _TownName.swap(_town_name, session.recorded_name(session.valley_map.hub_settlement_id()))
 	if bool(res.get("ok", false)):
 		var idx := hamlet_index_for(session.active_settlement_id)
 		if idx < 0:
@@ -2516,15 +2564,12 @@ func action_quick_load(quiet := false) -> Dictionary:
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
-			hud.show_toast("Loaded (.rlmsav v%d, hash %s)" % [
-				int(res.get("format_version", 3)),
-				String(res.get("chronicle_state_hash", "")).substr(0, 12),
-			])
+			hud.show_toast("Journey restored.")
 	else:
 		if not quiet:
 			push_warning("REALM Living Valley: quick load failed: " + String(res.get("error", "")))
 		if hud != null:
-			hud.show_toast("Load failed: " + String(res.get("error", "")))
+			hud.show_toast("There is no quick save to go back to." if not FileAccess.file_exists(quick_save_path()) else "The saved journey could not be opened.")
 	return res
 
 
@@ -2866,35 +2911,15 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	_refresh_hud_if_dirty()
 
 
-func _short_weapon_label(archetype: String) -> String:
-	match archetype:
-		"arming_sword": return "Sword"
-		"bastard_longsword": return "Longsword"
-		"falchion": return "Falchion"
-		"battle_axe": return "Battle Axe"
-		"great_dane_axe": return "Dane Axe"
-		"flanged_mace": return "Mace"
-		"lucerne_warhammer": return "Hammer"
-		"ash_spear": return "Spear"
-		"halberd": return "Halberd"
-		"rondel_dagger": return "Dagger"
-		"recurve_bow": return "Bow"
-		"spell_staff": return "Staff"
-		_: return archetype.replace("_", " ").capitalize()
-
-
 func _sync_hud_weapon_bar() -> void:
 	if hud == null or weapon_loadout == null:
 		return
 	var labels: Array[String] = []
 	for s in range(1, WeaponLoadoutController.SLOT_COUNT + 1):
 		var slot_d := weapon_loadout.get_slot(s)
-		labels.append(_short_weapon_label(String(slot_d.get("archetype", "arming_sword"))))
+		labels.append(HeroPlates.short_name(String(slot_d.get("archetype", "arming_sword"))))
 	var active := weapon_loadout.get_active_loadout()
-	var arch_name := String(active.get("archetype", "arming_sword")).replace("_", " ").capitalize()
-	var sh_kind := String(active.get("shield_kind", ""))
-	var full_title := ("%s & %s" % [arch_name, sh_kind.replace("_", " ").capitalize()]) if not sh_kind.is_empty() else arch_name
-	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, full_title)
+	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, HeroPlates.title_of(active))
 
 
 ## The ray under the crosshair (the lens through the screen centre, either view). With no camera (headless
@@ -3061,6 +3086,9 @@ func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 		_land_melee_swing(_swing_ctx, row, _swing_rec["point"] as Vector3)
 
 
+const LUNGE_TO_FOE_M := 0.3
+
+
 ## A swing's first half: the combo step, the whoosh, the trail, the step in. Reach, the hit cone, the lunge, poise
 ## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it. Reach and cone
 ## are what the voxel weapon's tip was measured to cover (profiles.json reach_doc), so a swing that visibly connects
@@ -3111,7 +3139,8 @@ func _begin_melee_swing(heavy: bool) -> Dictionary:
 		if not row.is_empty():
 			var t_feet: Vector3 = row.get("feet", row["point"])
 			var gap := Vector2(t_feet.x - player_actor.global_position.x, t_feet.z - player_actor.global_position.z).length()
-			step_m = clampf(gap - float(row.get("radius", 0.45)) - 0.55, 0.0, lunge)
+			# A foe at the edge of reach draws the hero a little further in: the steel must meet the body.
+			step_m = clampf(gap - float(row.get("radius", 0.45)) - 0.55, 0.0, lunge + LUNGE_TO_FOE_M)
 		if step_m > 0.01:
 			player_actor.knock += Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) * (step_m / 0.19)
 			last_melee_swing["lunge_m"] = step_m

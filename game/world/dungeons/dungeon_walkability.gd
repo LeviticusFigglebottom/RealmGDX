@@ -61,7 +61,7 @@ static func lint(built: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	# 2. Enforce SCALE.md H1 headroom >= 32 over every reached floor & stair tread.
 	var min_head_seen := 999
 	for p: Vector3i in reach:
-		var h := grid.headroom(p.x, p.y, p.z)
+		var h := grid.headroom(p.x, p.y, p.z, min_head_seen)   # a column taller than the lowest so far cannot lower it
 		if h < min_head_seen:
 			min_head_seen = h
 	if reach.is_empty():
@@ -237,6 +237,7 @@ class _WalkGrid:
 	var solid: PackedByteArray
 	var sx := 0
 	var sz := 0
+	var sy := 0
 	var lo: Vector3i
 	var hi: Vector3i
 	var ny := 0
@@ -256,17 +257,54 @@ class _WalkGrid:
 		hi = Vector3i(b.x, mini(b.y, size.y - CAP_H - 1), b.z)
 		offs = o
 		ny = (hi.y + CAP_H) - lo.y
-		pre.resize(sx * sz * (ny + 1))
+		sy = size.y
+		# P1 perf (round five): the prefix sums and the stand columns row by row on the WorkerThreadPool (the valley's
+		# barrow took 2.2 s here on one thread). Same arrays, same stand order (z, then x) as the serial loops.
+		var rows: Array = []
+		rows.resize(sz)
+		var grp := WorkerThreadPool.add_group_task(_pre_row.bind(rows), sz, -1, false, "walk grid prefix")
+		WorkerThreadPool.wait_for_group_task_completion(grp)
+		pre = PackedInt32Array()
 		for z in sz:
-			for x in sx:
-				var base := (z * sx + x) * (ny + 1)
-				var acc := 0
-				pre[base] = 0
-				for k in ny:
-					var y := lo.y + k
-					acc += solid[data[x + sx * (z + sz * y)]]
-					pre[base + k + 1] = acc
+			pre.append_array(rows[z])
+		var srows: Array = []
+		srows.resize(sz)
+		grp = WorkerThreadPool.add_group_task(_stand_row.bind(srows), sz, -1, false, "walk grid stands")
+		WorkerThreadPool.wait_for_group_task_completion(grp)
 		for z in range(5, sz - 5):
+			var row_st: Dictionary = srows[z]
+			for col: Vector2i in row_st:
+				stands[col] = row_st[col]
+		for col: Vector2i in stands:
+			var clear := 0
+			for r in range(1, 5):
+				var ring_ok := true
+				for d: Vector2i in [Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
+					if not stands.has(col + d):
+						ring_ok = false
+						break
+				if ring_ok:
+					clear = r
+				else:
+					break
+			clearance[col] = clear
+
+	func _pre_row(z: int, rows: Array) -> void:
+		var r := PackedInt32Array()
+		r.resize(sx * (ny + 1))
+		for x in sx:
+			var base := x * (ny + 1)
+			var acc := 0
+			r[base] = 0
+			for k in ny:
+				var y := lo.y + k
+				acc += solid[data[x + sx * (z + sz * y)]]
+				r[base + k + 1] = acc
+		rows[z] = r
+
+	func _stand_row(z: int, srows: Array) -> void:
+		var out := {}
+		if z >= 5 and z < sz - 5:
 			for x in range(5, sx - 5):
 				var base := (z * sx + x) * (ny + 1)
 				var ys := PackedInt32Array()
@@ -284,29 +322,26 @@ class _WalkGrid:
 					if ok:
 						ys.append(lo.y + k)
 				if not ys.is_empty():
-					stands[Vector2i(x, z)] = ys
-		for col: Vector2i in stands:
-			var clear := 0
-			for r in range(1, 5):
-				var ring_ok := true
-				for d: Vector2i in [Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
-					if not stands.has(col + d):
-						ring_ok = false
-						break
-				if ring_ok:
-					clear = r
-				else:
-					break
-			clearance[col] = clear
+					out[Vector2i(x, z)] = ys
+		srows[z] = out
 
 	func is_solid(x: int, y: int, z: int) -> bool:
 		if x < 0 or z < 0 or x >= sx or z >= sz or y < 0 or y >= vol.get_size().y:
 			return false
 		return solid[vol.get_voxel(x, y, z)] == 1
 
-	func headroom(x: int, y: int, z: int) -> int:
+	## Open voxels above (x, y, z), at most `cap` (80). P1 perf: reads the volume's bytes, not get_voxel per voxel.
+	func headroom(x: int, y: int, z: int, cap := 80) -> int:
+		var lim := mini(cap, 80)
+		if x < 0 or z < 0 or x >= sx or z >= sz:
+			return lim
+		var col := x + sx * z
+		var layer := sx * sz
 		var k := 0
-		while k < 80 and not is_solid(x, y + k, z):
+		while k < lim:
+			var yy := y + k
+			if yy >= 0 and yy < sy and solid[data[col + layer * yy]] == 1:
+				break
 			k += 1
 		return k
 

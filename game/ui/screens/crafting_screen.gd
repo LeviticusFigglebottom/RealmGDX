@@ -140,6 +140,8 @@ func _ready() -> void:
 	name = "CraftingScreen"
 	rotation = 0.0
 	_ensure_ui()
+	if _ledger != null and _data != null:
+		return    # P1 perf: bound before it entered the tree (PlayerScreensHost), so already skinned and drawn
 	apply_skin(station_culture, is_dark_place, is_rot_site)
 	refresh()
 

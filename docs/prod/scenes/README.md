@@ -5,6 +5,59 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round five (2026-12-17)
+
+### Dual-paraboloid lamp shadows, switched on
+
+`rendering/light_pool.gd` now gives every pooled lamp `OmniLight3D.SHADOW_DUAL_PARABOLOID` (two shadow passes a lamp
+instead of six). Before pushing, `tools/visual_audit/lamp_shadow_ab.gd` (`place=barrow|flagon|vault`) listed every
+omni light and photographed the player's view and the four nearest shadowed lamps from 3 m, cube against dual
+paraboloid:
+
+| Place | Omni lights | Shadowed | Pixels that differ, cube vs DP | Seams or light leaks |
+|---|---|---|---|---|
+| Hollowbone Barrow (from the valley) | 91 | 0 | 0.96% (flames and critters moving) | none possible: no lamp in the barrow casts a shadow, so the switch does not reach it |
+| Sunken Flagon | 84 | 4 (pooled) | 0.4% to 1.9% | none seen |
+| Sunken Vault | 86 | 4 (pooled) | 0.4% to 1.9% | none seen |
+
+The vault's hall drops from 340 to 283 draw calls (p50) and from 377 to 323 (max). No lamp kept cube shadows.
+Frames: `r5_flagon_lamp_cube_left_dp_right.png`, `r5_flagon_hall_cube_left_dp_right.png`,
+`r5_vault_torch_cube_left_dp_right.png` (cube on the left, DP on the right). perf was told in `requests/perf.md`.
+
+### Hearthfolk residents in imperial houses: left as it is (the layout would change)
+
+The hamlet's Chronicle site (old_empire, seed 1, settlement 4, "Belorgard") is culture 2 (imperial) on all 23
+buildings, so the cottage builder uses the "market" bay (20 voxels); the residents are hearthfolk. Stamping the same
+site with the hearthfolk culture keeps every slot, lot, facing and pad height, but 17 of the 23 buildings change:
+the "lowland" bay is 16, so footprints shrink (farmstead 2: 108x78 to 96x69 voxels) and shift inside their lots,
+the lean-tos on slots 6 and 8 disappear and roof forms change. The ruling was to leave it if the layout moves, so
+nothing was changed; the question is with world in `requests/world.md`.
+
+### The waypost counts leagues from where it stands
+
+The waypost arms carried fixed valley distances, so in the hamlet the Flagon's arm read "2 Leagues" while the
+hamlet-to-inn leg is 4. `ui/realm_travel_waypost_3d.gd` now reads `RealmTravelSignpost.ROUTE_LEG_SPECS` for the
+post's own place, and the HERE arm shows no distance. Checked by building the post for each place and reading its
+labels: hamlet: valley 3, Flagon 4, vault 7; inn: valley 2, hamlet 4, vault 6; vault: valley 5, hamlet 7, Flagon 6;
+valley: unchanged (3, 2, 5). Not yet seen in a game frame.
+
+On the names: the hamlet and the valley's town are two scenes 3 leagues apart, and both are called Belorgard. The
+valley shows "Belorgard Village" in its place banner (contact sheet 13a), the travel post says "Belorgard Hamlet",
+and the hamlet's label and stations take "Belorgard" from the Chronicle site (old_empire, seed 1, settlement 4) and
+the faction ledger (settlement 1002). The valley's pause menu and telemetry say "Draidor" (settlement 1001, the
+active settlement id there). So the data treats the hamlet as Belorgard itself, and the valley town has two names.
+I did not rename anything: giving the hamlet a new name means a new name in the Chronicle site, the ledger, the
+deeds and the travel post together, and the valley's Belorgard/Draidor split is not in my files. It needs one
+decision: which place is Belorgard, and what the other is called.
+
+### Phase A audit rehearsal
+
+`docs/visual-audit/OVERHAUL_REPORT.md` is started, with the rehearsal's verdicts on 34ba8c93: shots 01-05 and
+07-10 pass, 06 (bow), 11 (combat spacing, sparks), 12 (frame rate) and 13 (first-person dagger and axe) fail;
+gates: rig_scale, road_vignettes and ui_layout pass, gear_clearance, ground_confetti and perf_budget fail. Requests
+went to weapons, prod-combat-anim, prod-combat-feel, world, perf and prod-ui. `tests/overhaul_checks/perf_probe.gd`
+now applies the preset it names and records the window's size (it reported 1600x900 and measured the last preset).
+
 ## Round four (2026-12-17)
 
 ### The rows of residents by the barns

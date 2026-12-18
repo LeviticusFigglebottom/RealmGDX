@@ -4,6 +4,7 @@ extends SceneTree
 ##   MIRROR  left and right are the same size and shape: each mirrored part is its twin's reflection, vertex for vertex
 ##   TACK    nothing of the body stands proud of what is worn over it (every wrap lies outside the loft it covers)
 ##   PLANT   a foot on the ground stays where it is: the slide of every planted sole, in the world, at the gait's speed
+##   FLOOR   in no clip does the trunk, the head or the tail of an animal go into the ground it stands, sits or lies on
 ##   BEAT    the horse's hooves land on HorseBody.BEATS, so what is heard is what is seen
 ##   REACH   no leg is asked to go further than it can (the foot joint gets to where the clip puts it)
 ##   CROWD   the herd's sampled poses are the rig's poses; a model built twice is the same
@@ -13,6 +14,7 @@ extends SceneTree
 ## Run: godot --headless --path game --script res://creatures/tests/test_creatures.gd
 
 const S := 1.0 / 16.0
+const FLOOR_M := 0.035            # what may press into the turf: a belly, a rooting snout, a grazing muzzle
 
 var _passed := 0
 var _failed := 0
@@ -70,6 +72,7 @@ func _species(id: String) -> void:
 	var sp := CreatureLibrary.spec_of(id)
 	var m := CreatureMotion.new(sp)
 	_plant(id, m)
+	_floor(id, sp, m)
 
 
 func _mirror(key: String, cm: CreatureMesh, spec: Dictionary) -> void:
@@ -199,6 +202,38 @@ func _plant(id: String, m: CreatureMotion) -> void:
 			worst = maxf(worst, hi - lo)
 		_ok("PLANT", "%s %s: a planted foot does not slide" % [id, c.name], worst < 0.02, "slides %.1f mm in a %.2f m stance, sinks %.1f mm" % [worst * 1000.0, c.stride * c.duty, sunk * 1000.0])
 		_ok("REACH", "%s %s: every foot gets where it is sent" % [id, c.name], short < 0.03, "short by %.1f mm" % (short * 1000.0))
+
+
+## Every vertex but the legs', in every clip done on the ground (a bat's are not), against the ground at 0. Legs are left
+## out: a toe rolls under as it leaves the ground, and a beast that lies down has its legs folded beneath it.
+func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
+	if id == "bat":
+		return
+	var arr: Array = CreatureMesh.new(spec).arrays({})
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var deep: Array[String] = []
+	var worst := 0.0
+	for c in m.clip_list:
+		if c.name in [&"fly", &"glide"]:
+			continue
+		var lo := INF
+		var at := 0
+		for i in 13:
+			m.begin()
+			m.add(c, i / 12.0)
+			m.solve()
+			for v in vs.size():
+				if m.leg_bone[bi[v * 4]] == 1:
+					continue
+				var y := (m.xf[bi[v * 4]] * vs[v]).y
+				if y < lo:
+					lo = y
+					at = bi[v * 4]
+		worst = minf(worst, lo)
+		if lo < -FLOOR_M:
+			deep.append("%s: %s %.0f mm" % [c.name, m.names[at], -lo * 1000.0])
+	_ok("FLOOR", "%s: no part of it is in the ground" % id, deep.is_empty(), "lowest %.1f mm %s" % [worst * 1000.0, deep])
 
 
 func _beat() -> void:

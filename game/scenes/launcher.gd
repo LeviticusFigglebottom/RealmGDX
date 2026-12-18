@@ -654,6 +654,8 @@ func _on_menu_start_world(session_config: Dictionary) -> void:
 	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
 		return
 	var where := String(session_config.get("settlement_name", ""))
+	if where != "" and String(session_config.get("scene", SCENE_VALLEY)) == SCENE_VALLEY:
+		where = ValleyMap.HOME_NAME
 	_veiled(where if where != "" else "The Living Valley", "The road ends at dusk, at a village with its lamps already lit.",
 		"A new journey", _start_and_prewarm.bind(start_world_from_config.bind(session_config)))
 

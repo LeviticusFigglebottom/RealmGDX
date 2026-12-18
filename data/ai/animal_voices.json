@@ -1,0 +1,144 @@
+{
+  "schema": "realm-ai/1",
+  "id": "animal_voices",
+  "version": 1,
+  "doc": "What each animal says and how often, read by game/creatures/creature_voices.gd. A call: `cue` (game/audio/creature_sounds.json) with `n` variants, `loud` its loudness class and `db` the level tools/audio_synth/voice_levels.py sets from it, `reach` in metres, `caption` for players who cannot hear it. `idle.every_s` is the wait of one animal between calls, `gap_s` the least time between two of its species, `when` day, night or any. `clips` plays a call as a clip starts. `foot` sounds by the metres gone.",
+  "rules": {
+    "idle_gap_s": 4,
+    "caption_m": 28,
+    "caption_gap_s": 12,
+    "caption_gap_idle_s": 45,
+    "caption_again_s": 180
+  },
+  "species": {
+    "cow": {
+      "reach": 60,
+      "mouth_m": 1.3,
+      "idle": {"cue": "cow_moo", "n": 3, "loud": "call", "every_s": [50, 130], "gap_s": 18, "caption": "A cow lows", "db": -9.7},
+      "greet": {"cue": "cow_low", "loud": "small", "near_m": 3.2, "rest_s": 90, "reach": 14, "caption": "The cow lows softly", "db": -14.5},
+      "alarm": {"cue": "cow_bawl", "loud": "loud", "gap_s": 8, "caption": "A cow bawls", "db": -7.5},
+      "foot": {"cue": "step_heavy", "n": 2, "loud": "step", "walk_m": 0.55, "run_m": 0.9, "reach": 9, "db": -22.7}
+    },
+    "sheep": {
+      "reach": 50,
+      "mouth_m": 0.8,
+      "idle": {"cue": "sheep_baa", "n": 3, "loud": "call", "every_s": [40, 110], "gap_s": 9, "caption": "Sheep bleat", "db": -9.2},
+      "alarm": {"cue": "sheep_alarm", "n": 2, "loud": "call", "gap_s": 1.6, "caption": "The sheep bleat and run", "db": -8.9},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 0.7, "reach": 12, "db": -21.5}
+    },
+    "goat": {
+      "reach": 45,
+      "mouth_m": 0.8,
+      "idle": {"cue": "goat_bleat", "n": 3, "loud": "call", "every_s": [35, 90], "gap_s": 12, "caption": "A goat bleats", "db": -10.0},
+      "alarm": {"cue": "goat_alarm", "loud": "call", "gap_s": 3, "caption": "A goat bleats and runs", "db": -8.4},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 0.7, "reach": 12, "db": -21.5}
+    },
+    "pig": {
+      "reach": 24,
+      "mouth_m": 0.4,
+      "idle": {"cue": "pig_grunt", "n": 3, "loud": "small", "every_s": [30, 80], "gap_s": 12, "caption": "Pigs grunt", "db": -13.3},
+      "alarm": {"cue": "pig_squeal", "loud": "call", "gap_s": 5, "reach": 45, "caption": "A pig squeals", "db": -13.3},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 0.6, "reach": 12, "db": -21.5}
+    },
+    "hen": {
+      "reach": 20,
+      "mouth_m": 0.35,
+      "clips": {"flap": "wings", "sit": "settle"},
+      "idle": {"cue": "hen_cluck", "n": 3, "loud": "small", "every_s": [30, 80], "gap_s": 9, "caption": "Hens cluck", "db": -9.7},
+      "settle": {"cue": "hen_croon", "loud": "soft", "reach": 8, "db": -20.2},
+      "alarm": {"cue": "hen_alarm", "loud": "call", "gap_s": 5, "reach": 35, "caption": "A hen squawks", "db": -8.7},
+      "wings": {"cue": "wing_flap", "loud": "soft", "reach": 14, "db": -14.1}
+    },
+    "cockerel": {
+      "reach": 90,
+      "mouth_m": 0.55,
+      "clips": {"crow": "crow", "flap": "wings"},
+      "crow": {"cue": "cock_crow", "n": 2, "loud": "loud", "caption_m": 25, "caption": "A cockerel crows", "db": -7.7},
+      "alarm": {"cue": "hen_alarm", "pitch": 0.86, "loud": "call", "gap_s": 5, "reach": 35, "caption": "The cockerel scolds", "db": -8.7},
+      "wings": {"cue": "wing_flap", "pitch": 0.92, "loud": "soft", "reach": 14, "db": -14.1}
+    },
+    "dog": {
+      "reach": 70,
+      "mouth_m": 0.6,
+      "clips": {"bark": "bark"},
+      "bark": {"cue": "dog_bark", "n": 3, "loud": "call", "caption": "A dog barks", "db": -7.1},
+      "idle": {"cue": "dog_bark", "n": 3, "loud": "call", "every_s": [150, 360], "gap_s": 60, "when": "night", "caption": "A dog barks in the dark", "db": -7.1},
+      "greet": {"cue": "dog_whine", "loud": "small", "runs_up": true, "rest_s": 50, "reach": 14, "caption": "The dog whines happily", "db": -16.5},
+      "alarm": {"cue": "dog_yelp", "loud": "call", "gap_s": 6, "caption": "A dog yelps", "db": -7.1},
+      "foot": {"cue": "step_paw", "n": 3, "loud": "step", "walk_m": 0.42, "run_m": 0.5, "reach": 7, "db": -23.8}
+    },
+    "cat": {
+      "reach": 18,
+      "mouth_m": 0.3,
+      "idle": {"cue": "cat_meow", "n": 2, "loud": "small", "every_s": [70, 180], "gap_s": 30, "when": "any", "caption": "A cat mews", "db": -16.6},
+      "greet": {"cue": "cat_purr", "loud": "soft", "near_m": 2.2, "rest_s": 40, "reach": 6, "caption": "The cat purrs", "db": -8.7},
+      "alarm": {"cue": "cat_hiss", "loud": "small", "gap_s": 8, "caption": "A cat hisses", "db": -16.1}
+    },
+    "horse": {
+      "reach": 30,
+      "mouth_m": 1.6,
+      "idle": {"cue": "horse_nicker", "n": 2, "loud": "small", "db": -11.8, "every_s": [60, 160], "gap_s": 40, "caption": "A horse nickers"},
+      "greet": {"cue": "horse_nicker", "n": 2, "loud": "small", "db": -11.8, "near_m": 3.0, "rest_s": 90, "reach": 12, "caption": "The horse nickers to you"},
+      "foot": {"cue": "hoof_turf", "n": 3, "loud": "step", "db": -20.2, "walk_m": 0.5, "run_m": 0.9, "reach": 10}
+    },
+    "mule": {
+      "reach": 60,
+      "mouth_m": 1.4,
+      "idle": {"cue": "mule_bray", "n": 2, "loud": "call", "every_s": [70, 200], "gap_s": 60, "when": "any", "caption": "A mule brays", "db": -8.2},
+      "foot": {"cue": "hoof_dirt", "n": 3, "loud": "step", "walk_m": 0.5, "run_m": 0.9, "reach": 16, "db": -20.2}
+    },
+    "deer": {
+      "reach": 50,
+      "mouth_m": 1.2,
+      "idle": {"cue": "deer_bleat", "n": 2, "loud": "small", "every_s": [60, 160], "gap_s": 25, "reach": 30, "caption": "A hind calls softly", "db": -12.5},
+      "alarm": {"cue": "deer_alarm", "loud": "call", "gap_s": 4, "caption": "A deer barks a warning", "db": -6.5},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 1.5, "pitch": 0.85, "reach": 18, "db": -21.5}
+    },
+    "stag": {
+      "reach": 120,
+      "mouth_m": 0.2,
+      "idle": {"cue": "stag_roar", "loud": "loud", "every_s": [140, 320], "gap_s": 110, "when": "any", "caption_m": 60, "caption": "A stag roars in the wood", "db": -5.6},
+      "alarm": {"cue": "deer_alarm", "pitch": 0.8, "loud": "call", "gap_s": 4, "caption": "A stag barks a warning", "db": -6.5},
+      "pain": {"cue": "deer_cry", "pitch": 0.8, "loud": "call", "caption": "The stag cries out", "db": -9.6}
+    },
+    "boar": {
+      "reach": 40,
+      "mouth_m": 0.5,
+      "idle": {"cue": "boar_grunt", "n": 2, "loud": "small", "every_s": [18, 50], "gap_s": 10, "when": "any", "caption_m": 24, "caption": "A boar grunts", "db": -12.7},
+      "alarm": {"cue": "boar_squeal", "loud": "call", "gap_s": 5, "caption": "A boar squeals", "db": -12.4},
+      "foot": {"cue": "step_cloven", "n": 3, "loud": "step", "run_only": true, "run_m": 0.8, "pitch": 0.75, "reach": 16, "db": -21.5}
+    },
+    "fox": {
+      "reach": 70,
+      "mouth_m": 0.4,
+      "idle": {"cue": "fox_bark", "n": 2, "loud": "call", "every_s": [60, 180], "gap_s": 50, "when": "night", "caption_m": 40, "caption": "A fox barks", "db": -5.9},
+      "alarm": {"cue": "fox_scream", "loud": "call", "gap_s": 20, "reach": 40, "caption": "A fox screams", "db": -9.5}
+    },
+    "rabbit": {
+      "reach": 16,
+      "mouth_m": 0.0,
+      "alarm": {"cue": "rabbit_thump", "loud": "small", "gap_s": 4, "caption": "A rabbit thumps the ground", "db": -13.8}
+    },
+    "crow": {
+      "reach": 80,
+      "mouth_m": 0.3,
+      "idle": {"cue": "crow_caw", "n": 3, "loud": "call", "every_s": [45, 130], "gap_s": 20, "caption_m": 30, "caption": "A crow caws", "db": -9.7},
+      "alarm": {"cue": "crow_alarm", "loud": "call", "gap_s": 6, "caption": "Crows fly up cawing", "db": -9.3},
+      "wings": {"cue": "wing_flutter", "pitch": 0.75, "loud": "soft", "reach": 20, "db": -14.2}
+    },
+    "songbird": {
+      "reach": 35,
+      "mouth_m": 0.2,
+      "idle": {"cue": "bird_song", "n": 3, "loud": "small", "every_s": [25, 80], "gap_s": 8, "caption": "A bird sings", "db": -17.3},
+      "alarm": {"cue": "bird_alarm", "loud": "small", "gap_s": 5, "reach": 25, "caption": "Small birds fly up", "db": -18.6},
+      "wings": {"cue": "wing_flutter", "loud": "soft", "reach": 18, "db": -14.2}
+    },
+    "wolf": {
+      "reach": 150,
+      "mouth_m": 0.0,
+      "idle": {"cue": "wolf_howl", "n": 2, "loud": "far", "every_s": [240, 480], "gap_s": 200, "when": "night", "caption_m": 150, "caption": "A wolf howls far off", "db": 0.0},
+      "alarm": {"cue": "wolf_howl", "n": 2, "loud": "far", "caption_m": 60, "always": true, "caption": "The pack leader howls", "db": 0.0},
+      "strike": {"cue": "wolf_snarl", "n": 2, "loud": "call", "reach": 30, "db": -9.9}
+    }
+  }
+}

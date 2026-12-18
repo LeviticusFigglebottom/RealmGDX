@@ -24,6 +24,7 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 
 const TAB_ORDER: Array[StringName] = [&"active", &"settled", &"rumours", &"chronicle"]
 const HINT_LEVELS: PackedStringArray = ["full", "light", "none"]
@@ -769,7 +770,7 @@ func _format_row_button_text(r: Dictionary) -> String:
 		return prefix
 	# Rumour or Notice
 	var bdg: String = String(r.get("badge", "◆ RUMOUR"))
-	var date_s: String = String(r.get("date", ""))
+	var date_s: String = PlayerWords.dated(String(r.get("date", "")))
 	var line_s: String = String(r.get("text", "")).strip_edges()
 	if line_s.length() > 76:
 		line_s = line_s.substr(0, 73) + "..."
@@ -810,7 +811,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 			pin_txt,
 		]
 	elif st == "completed":
-		status_badge.text = "● SETTLED · %s" % FormatLib.format_tick_short(int(q.get("closed_tick", 0)))
+		status_badge.text = "● SETTLED · %s" % PlayerWords.dated(FormatLib.format_tick_short(int(q.get("closed_tick", 0))))
 	elif st == "moot":
 		status_badge.text = "— MOOT (RESOLVED WITHOUT YOU)"
 	else:
@@ -832,7 +833,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 	sub.text = ("%s · %s · Accepted %s" % [
 		giver if giver != "" else "Local Word",
 		place,
-		FormatLib.format_tick_short(int(q.get("accepted_tick", 0))),
+		PlayerWords.dated(FormatLib.format_tick_short(int(q.get("accepted_tick", 0)))),
 	])
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.custom_minimum_size = Vector2(80, 0)
@@ -957,7 +958,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	bdg.theme_type_variation = "SectionLabel"
 	bdg.text = "%s · %s · %s" % [
 		String(item.get("badge", "◆ RUMOUR")),
-		String(item.get("date", "")),
+		PlayerWords.dated(String(item.get("date", ""))),
 		String(item.get("source", "")).to_upper(),
 	]
 	_right_box.add_child(bdg)
@@ -1004,7 +1005,7 @@ func _render_chronicle_tab() -> void:
 
 	var sname: String = String(_cached_chronicle.get("settlement_name", "Valley"))
 	var rname: String = String(_cached_chronicle.get("realm_name", ""))
-	var dt: String = String(_cached_chronicle.get("date", ""))
+	var dt: String = PlayerWords.dated(String(_cached_chronicle.get("date", "")))
 	var pop: int = int(_cached_chronicle.get("population", 0))
 	var wl_cnt: int = int(_cached_chronicle.get("worldline_count", 0))
 	var ann_cnt: int = int(_cached_chronicle.get("annals_count", 0))
@@ -1045,7 +1046,7 @@ func _render_chronicle_tab() -> void:
 			var e: Dictionary = e_v
 			var wl_pref: String = "◆ " if bool(e.get("worldline", false)) else "• "
 			var eline := Label.new()
-			eline.text = "%s%s — %s" % [wl_pref, String(e.get("date", "")), String(e.get("body", e.get("text", "")))]
+			eline.text = "%s%s — %s" % [wl_pref, PlayerWords.dated(String(e.get("date", ""))), String(e.get("body", e.get("text", "")))]
 			eline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			eline.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(eline)
