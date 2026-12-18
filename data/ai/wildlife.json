@@ -16,7 +16,7 @@
       {"what": "bandit camp", "radius_m": 40, "xz": [-42.0, 172.0]},
       {"what": "wolf den", "radius_m": 40, "xz": [108.0, 136.0]}
     ],
-    "fixed_herds": [{"id": "woodland_stags", "animal": "red_deer", "xz": [158.0, 108.0], "radius_m": 28}],
+    "settlements": {"margin_m": 8.0, "edge_m": 20.0, "twilight_h": [[4.5, 7.5], [18.0, 21.5]], "doc": "region on: no wild animal within margin_m of an outlying settlement's farthest house, street or centre piece (never nearer than the hamlet's radius); deer, boar, foxes and rabbits come into the next edge_m only between the twilight hours, and walk out again when day or night comes. Songbirds and crows may come in."}, "fixed_herds": [{"id": "woodland_stags", "animal": "red_deer", "xz": [158.0, 108.0], "radius_m": 28}],
     "habits": {"deer": "graze in the open within 30 m of a wood edge", "rabbit": "sit on verges", "birds": "sit on fences and roofs and walk the fields"}
   },
   "gaits": {
