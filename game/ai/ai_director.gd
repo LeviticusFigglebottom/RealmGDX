@@ -18,6 +18,7 @@ var residents: ValleyResidents = null
 var traffic: RoadTraffic = null
 var wildlife: WildlifeHerds = null
 var yard: YardAnimals = null
+var voices: CreatureVoices = null      # what the animals say
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -105,6 +106,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		yard.name = "YardAnimals"
 		add_child(yard)
 		yard.setup(world, clock, nav, common)
+	voices = CreatureVoices.new(world_seed)
+	voices.play = _animal_sound
+	voices.caption_free = func() -> bool: return gate != null and gate.visible_count() == 0
 	_sync_duelist()
 	_bind_sound_clock(true)
 
@@ -205,6 +209,7 @@ func teardown() -> void:
 	traffic = null
 	wildlife = null
 	yard = null
+	voices = null
 	places = null
 	nav = null
 	table = null
@@ -278,12 +283,23 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 			and bool(combat.call(&"is_player_in_combat"))
 		if fighting and not _in_combat_last and not pts.is_empty():
 			wildlife.notify_combat(pts[0] as Vector3)
+			for h: Node in get_tree().get_nodes_in_group(&"horses"):
+				var hv := h.get_node_or_null(^"Voice") as HorseVoice
+				if hv != null and (h as Node3D).global_position.distance_to(pts[0] as Vector3) < 25.0:
+					hv.alarm()
 		_in_combat_last = fighting
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
 		wildlife.tick(dt, threats)
 	if yard != null:
 		yard.tick(dt, threats)
 	tp = _part(parts, "wildlife", tp)
+	if voices != null:
+		for i in actors.size():
+			var sl: Variant = (actors[i] as Node3D).get(&"slot")
+			if sl == null or int(sl) < 0 or int(sl) == local_slot:      # heard from where this screen's player stands
+				voices.tick(dt, pts[i] as Vector3, String((threats[i] as Dictionary)["gait"]), yard != null and yard._is_night(), yard, wildlife, traffic, combat)
+				break
+	tp = _part(parts, "voices", tp)
 	# Ambient lines go to the caption strip of the local slot, heard from where that player stands.
 	var listener := _listener()
 	if not listener.is_empty():
@@ -293,6 +309,12 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 			traffic.tick_barks(listener["pos"] as Vector3, listener["fwd"] as Vector3)
 	tp = _part(parts, "barks", tp)
 	_perf_record(parts, tp - t0)
+
+
+func _animal_sound(cue: StringName, p: Vector3, db: float, reach: float, pitch: float, caption: String) -> void:
+	var br: Variant = valley.get(&"audio_bridge") if valley != null and is_instance_valid(valley) else null
+	if br is WorldAudioBridge and is_instance_valid(br):
+		(br as WorldAudioBridge).on_animal_sound(cue, p, local_slot, db, reach, pitch, caption)
 
 
 func _part(parts: Dictionary, k: String, since: int) -> int:

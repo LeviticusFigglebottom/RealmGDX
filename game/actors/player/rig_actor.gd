@@ -881,10 +881,32 @@ func _animate(dt: float) -> void:
 	anim.torso_lead_rad = torso_lead_rad
 	anim.sprint_blend = sprint_blend
 	anim.landing_impact = landing_impact
+	_step_room()
 	var pose := anim.evaluate(dt)
 	if carrier != null and is_instance_valid(carrier):
 		carrier.call(&"rider_pose", pose)      # lane prod-mount: seated astride
 	_pose(pose)
+
+
+## The room before the body for a blow's drawn step (VoxelRig.step_room): the capsule does not move with the lunge,
+## so the drawn hips stop short of a wall or a foe in front (the lead, 12-17). One ray at the waist while attacking.
+const STEP_CAST := 0.45
+func _step_room() -> void:
+	if rig == null:
+		return
+	if fsm == null or not fsm.is_attack() or not is_inside_tree():
+		rig.step_room = INF
+		return
+	var fwd := global_basis.z.normalized()
+	var from := global_position + Vector3.UP * HEIGHT * 0.45
+	var q := PhysicsRayQueryParameters3D.create(from, from + fwd * (RADIUS + STEP_CAST), 1 | ACTOR_LAYER, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		rig.step_room = INF
+		return
+	# Rig frame metres: the hit's distance past the capsule's front, less a skin, in the rig's own scale.
+	var k := rig.global_basis.get_scale().z
+	rig.step_room = maxf(0.0, from.distance_to(hit.position as Vector3) - RADIUS - 0.03) / maxf(k, 1e-3)
 
 
 ## Astride a mount (lane prod-mount's carrier). Not `sitting`: a rider claims no bench and is posed by the

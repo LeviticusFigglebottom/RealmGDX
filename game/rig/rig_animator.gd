@@ -1087,7 +1087,8 @@ func _ride_pose(dt: float) -> Dictionary:
 	var nod := cos(ph * 2.0) * 0.5 * ww + cos(ph) * 1.0 * wc + cos(ph) * 1.4 * wg
 	var hand := Vector3(0.0, -1.4 * post - 0.6 * wg, nod + 1.0 * wg - 0.9 * post)
 	var ws := get_effective_weapon_stance()
-	var rr: Dictionary = (RigStances.RIDE[&"staff_r"] if ws == &"staff_channel" else RigStances.RIDE[&"r"]).duplicate()
+	var rk := &"staff_r" if ws == &"staff_channel" else (&"blade_r" if ws in [&"blade_1h", &"shield_guard", &"dagger"] else &"r")
+	var rr: Dictionary = (RigStances.RIDE[rk] as Dictionary).duplicate()
 	var rl: Dictionary = (RigStances.RIDE[&"bow_l"] if ws == &"bow_draw" else RigStances.RIDE[&"l"]).duplicate()
 	rr.fist = (rr.fist as Vector3) + hand
 	rl.fist = (rl.fist as Vector3) + hand
