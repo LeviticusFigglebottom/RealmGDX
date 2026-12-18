@@ -647,11 +647,11 @@ void intent_caravan(Ctx& c) {
 //            the uplands and mountains, x1.5 in wetland, x economy.caravan_weather_delay: held 1-2 days (winter 1-3);
 //   war      TRV_Encounter (key = tick): a host at war with the caravan's realm within 8 km of it (or 3 km of its
 //            goal): 40 % x economy.caravan_war_delay of a 1-3 day detour (the 2 km raid stays the daily pass's);
-//   road     TRV_Encounter (key = tick ^ "ROAD"): danger = province danger + (0.75 - safety of the nearest town)+ +
+//   road     TRV_Encounter (key = tick ^ "ROAD"): danger = half the province danger + (0.5 - safety of the nearest town)+ +
 //            half the threat of the worst lair within 4 km, clamped to 1. A loaded caravan is plundered with
-//            danger x 3 % x economy.caravan_raid_rate (EK_CARAVAN_LOST, subkind bandits | beasts, actor 1 = the town
+//            danger x 1 % x economy.caravan_raid_rate (EK_CARAVAN_LOST, subkind bandits | beasts, actor 1 = the town
 //            it was lost near; a caravan_missing Situation as the army raid opens), else held 1-2 days with
-//            danger x 25 % x the same knob.
+//            danger x 15 % x the same knob.
 // The days add up (at most 5 a day) and push the leg's depart and arrive alike (the leg, and so the return leg,
 // keeps its length); the start point is moved so the caravan stays where it stands (EK_CARAVAN_DELAYED, subkind =
 // the hazard that cost most days, place = the town nearest to it, payload {days, new arrival}). Each draw is one
@@ -735,7 +735,7 @@ void caravan_hazards(World& w, Tick t) {
         }
         if (P.car_raid > 0) {
             const Settlement& ns = w.settlement(near);
-            fx bandits = fx_add(prov < w.provinces.size() ? w.provinces[prov].danger : 0, fx_max(0, fx_sub(F(3, 4), ns.safety)));
+            fx bandits = fx_add(fx_mul(prov < w.provinces.size() ? w.provinces[prov].danger : 0, F(1, 2)), fx_max(0, fx_sub(F(1, 2), ns.safety)));
             fx beasts = 0; EntityId lair = 0;
             const i64 lim = 64001ll * 64001ll;
             for (u32 li : lairs) {
@@ -751,9 +751,9 @@ void caravan_hazards(World& w, Tick t) {
                 bool loaded = false;
                 for (int g = 0; g < NUM_GOODS; ++g) if (p.cargo[g] > 0) loaded = true;
                 RngCursor r(w.R, pid, Stream::TRV_Encounter, (u64)t ^ (0x524F4144ull << 32));   // "ROAD"
-                const bool plundered = r.chance(fx_mul(fx_mul(danger, F(3, 100)), P.car_raid));
+                const bool plundered = r.chance(fx_mul(fx_mul(danger, F(1, 100)), P.car_raid));
                 if (plundered && loaded) { caravan_raided(w, p, near, why, who); continue; }
-                if (r.chance(fx_mul(fx_mul(danger, F(25, 100)), P.car_raid))) { days[why] = 1 + r.below(2); agent[why] = who; }
+                if (r.chance(fx_mul(fx_mul(danger, F(15, 100)), P.car_raid))) { days[why] = 1 + r.below(2); agent[why] = who; }
             }
         }
         u32 total = 0; u8 main = CH_NONE;
