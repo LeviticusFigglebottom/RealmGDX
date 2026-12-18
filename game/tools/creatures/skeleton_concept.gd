@@ -6,7 +6,7 @@ extends SceneTree
 const VARIANTS := [["bare", [], "bare"], ["ragged", ["skeleton_rags", "skeleton_sword"], "peat"], ["mailed", ["skeleton_mail", "skeleton_axe"], "tomb"]]
 const GAP := 1.45
 
-var _a := {"out": "user://skeleton_concept.png", "clip": "stand", "phase": "0.2", "baked": "0", "cell": "1920x760"}
+var _a := {"out": "user://skeleton_concept.png", "clip": "stand", "phase": "0.2", "baked": "0", "cell": "1920x700"}
 var _vp: SubViewport = null
 
 
@@ -89,11 +89,18 @@ func _run() -> void:
 	cam.global_position = Vector3(0, 0.98, 12)
 	cam.look_at(Vector3(0, 0.98, 0))
 	var rows: Array[Image] = []
-	for side: bool in [false, true]:
+	for turn: float in [0.0, -PI * 0.5, PI]:             # front, side, back
 		for i in figs.size():
 			figs[i].position = Vector3((float(i) - (figs.size() - 1) * 0.5) * GAP, 0, 0)
-			figs[i].rotation.y = -PI * 0.5 if side else 0.0
+			figs[i].rotation.y = turn
 		rows.append(await _grab())
+	# The heads, close: front, three quarters, side.
+	for i in figs.size():
+		figs[i].rotation.y = [0.0, 0.0, -0.75, -PI * 0.5][i]
+		figs[i].position = Vector3((float(i) - 1.5) * 0.62, 0, 0) if i > 0 else Vector3(-50, 0, 0)
+	cam.size = 0.72
+	cam.global_position = Vector3(-0.31, 1.52, 12)
+	rows.append(await _grab())
 	var sheet := Image.create_empty(cell.x, cell.y * rows.size(), false, Image.FORMAT_RGB8)
 	for y in rows.size():
 		rows[y].convert(Image.FORMAT_RGB8)
