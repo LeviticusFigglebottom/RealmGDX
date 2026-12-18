@@ -2,19 +2,20 @@
 
 ## NOW (session 7, from 09:05 UTC 2026-12-18): read this first
 
-Head under test: integration **`abe8c832`** merged into this branch (`1b766f7f`, clean merge; this branch adds only the
+Head under test: integration **`07954815`** (INBOX 09:26) merged into this branch (`9671bb9e`, clean; `abe8c832` before it at `1b766f7f`; this branch adds only the
 script-error rule, its gate and cloud I's five CI rows). The box rebooted at 09:04: the shared toolchain cache is being
 rebuilt by another lane, so the Godot numbers come after it. Core suites run one at a time through the slot wrapper
 (`--extra NAME=SCRIPT` per suite, script-error rule on), results appended to the core table below as they come.
 
 **Known failures per head (for the other C lanes: a core failure listed here is not yours):**
 
-| Head | core | data_tools | overhaul_checks | Known failures |
-|---|---|---|---|---|
-| `abe8c832` (+ this branch) | running (see "Core on abe8c832") | **56/56** (409 s) | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS (28 vignettes / 1004 m), ui_layout static clean; 4 NEEDS_PC by design | none so far |
-| `ef298243` (+ this branch) | not run (toolchain rebuild, then the head moved) | 56/56 | exit 0; pytest 68/68 | none |
-| `0df08346` (+ this branch) | 54/120 run, 54 pass (stopped when the head moved) | 56/56 | exit 0 | none |
-| `e5dcbf03` | 101/114 run, 0 failures | 56/56 | exit 0 | none |
+| Head | core | data_tools | overhaul_checks | other | Known failures |
+|---|---|---|---|---|---|
+| `07954815` (+ this branch) | running (see "Core on 07954815"); **F19 test_combat_sys real** | **56/56** (378 s); runner PY rows 5/5 | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS; 4 NEEDS_PC by design | shipped_cache_check **PASS** on Linux, 14 files / 30,772,094 bytes byte-identical (F13c); script-error self-test **7/7** (F8c) | F19 |
+| `abe8c832` (+ this branch) | not run (head moved before the toolchain was ready) | **56/56** (409 s) | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS (28 vignettes / 1004 m), ui_layout static clean; 4 NEEDS_PC by design | - | none so far |
+| `ef298243` (+ this branch) | not run (toolchain rebuild, then the head moved) | 56/56 | exit 0; pytest 68/68 | - | none |
+| `0df08346` (+ this branch) | 54/120 run, 54 pass (stopped when the head moved) | 56/56 | exit 0 | - | none |
+| `e5dcbf03` | 101/114 run, 0 failures | 56/56 | exit 0 | - | none |
 
 On integration itself (without this branch) data_tools is N-1 of this branch's count: the script_error_check gate lives here.
 
@@ -24,6 +25,10 @@ under load). **Real, intermittent:** test_valley_load_stress script error at exi
 e5dcbf03).
 
 **Open findings (real unless marked):**
+- **F19 (new, real): test_combat_sys 108/120 on 07954815** (combo chains and rhythm, 9 checks; then a SCRIPT ERROR at
+  test_combat_sys.gd:342 that the new rule catches). The test pins the old arming-sword numbers; combat-feel's accepted
+  timing table changed them. Owner: combat-feel. Details below.
+- test_ai_round_three R3-PERF-02 (p95 4.38 ms vs 4 ms at load ~9): the known load-timing case, rerun alone queued.
 - F18 (new): trial merge of the unmerged tips onto abe8c832. combat-feel `4f80cbb3` no longer merges onto integration
   alone (scenes' swing move and dungeon roster are in abe8c832: F17 points 2-4 are now combat-feel x integration);
   three new small conflicts (weapons x combat-anim comment line, perf x settle craft-job cache key, weapons x people
@@ -32,11 +37,61 @@ e5dcbf03).
   from a downloaded archive was refused by this session's permission policy). Allow-list empty.
 - F2/F11: see history.
 
-### Core on abe8c832 (this session, one suite per slot)
+### Core on 07954815 (this session, one suite per slot)
 
-| Suite | Result | Seconds |
+Progress: **49/119 run, 47 pass, 2 fail** (one suite per slot; seconds include the wait for a slot).
+
+| Suite | Result | Seconds (incl. slot wait) |
 |---|---|---|
-| (filled in as the run goes) | | |
+| lint_player_singleton | PASS | 273 |
+| test_step0_core | PASS | 103 |
+| test_commands | PASS | 0 |
+| test_zero_raw_rng_determinism | PASS | 3 |
+| test_world_grammar | PASS | 4 |
+| test_valley_load_stress | PASS | 74 |
+| test_day_clock | PASS | 5 |
+| test_valley_ground | PASS | 67 |
+| test_load_paths | PASS | 11 |
+| test_tavern_interior | PASS | 37 |
+| test_landmarks_dry | PASS | 43 |
+| test_living_clock | PASS | 19 |
+| test_living_clock_valley | PASS | 50 |
+| test_config_validator_and_calendar_hud | PASS | 6 |
+| test_audio_bank | PASS | 6 |
+| test_audio_pack_146 | PASS | 2 |
+| test_world_audio_bridge | PASS | 32 |
+| test_ui_skin | PASS | 4 |
+| test_ui_safe_zone | PASS | 42 |
+| test_hud_layout | PASS | 26 |
+| test_hub_window_rule | PASS | 7 |
+| test_hub_empty_states | PASS | 6 |
+| test_pad_pages | PASS | 68 |
+| test_pad_creator | PASS | 4 |
+| test_windup_pose_face | PASS | 20 |
+| test_combat_feedback_vfx | PASS | 0 |
+| test_combat_sys | FAIL(script-error?) rc=1 | 2 |
+| test_phase_r0_ui_triage | PASS | 30 |
+| test_release_readiness | PASS | 229 |
+| test_journey_continuity | PASS | 126 |
+| test_release_dev_gate | PASS | 79 |
+| test_release_flow_probe | PASS | 89 |
+| test_freed_arrow_regression | PASS | 11 |
+| test_resident_schedules | PASS | 1 |
+| test_combat_brains | PASS | 22 |
+| test_ai_round_three | FAIL rc=1 | 186 |
+| test_rig | PASS | 122 |
+| test_swing_contact | PASS | 101 |
+| test_village | PASS | 59 |
+| test_bow_draw_pose | PASS | 3 |
+| test_npc_kits | PASS | 3 |
+| test_anim_events | PASS | 4 |
+| test_enemy_telegraph | PASS | 1 |
+| test_figures | PASS | 4 |
+| test_ws8_dungeon_occupants | PASS | 35 |
+| test_ws8b_ranged_spells | PASS | 12 |
+| test_ws8b_barrow_save | PASS | 47 |
+| test_ws8b_species_hooks | PASS | 15 |
+| test_ws8c_lurk_lock | PASS | 12 |
 
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
@@ -631,4 +686,39 @@ Each alone onto abe8c832: all clean except **combat-feel**. Every pair (integrat
 Sequential trial (integration, combat-anim, weapons, perf, scenes, first-look, creatures, settle, people, then
 combat-feel) in a throwaway worktree, never pushed, resolved as suggested above: everything up to people merges;
 combat-feel stops on the four files of its rows.
+
+### F19. test_combat_sys fails on integration `abe8c832` / `07954815`: stale numbers after the accepted timing table (real)
+
+- Result: `COMBAT SYS: 120 checks, 12 failed`, exit 12, plus `SCRIPT ERROR: Out of bounds get index '0' (on base:
+  'Array[Dictionary]') at: _combo (res://combat/systems/tests/test_combat_sys.gd:342)` (the `combo_reset` event list is
+  empty because the window moved). Failing checks, all in "combo chains and rhythm": first press Right Slash 14
+  stamina; on the beat 11.2; off the beat 16.1 finisher; wrap to step 0; combo_step x4; the buffered press; window_missed
+  reset; the restart; heavy 30-tick wind-up 30 stamina. Deterministic (tick-based, 1.3 s); rerun alone queued.
+- Cause: `data/combat/profiles.json` arming_sword third-person light r 20 -> 22, heavy w 30 -> 32 / r 28 -> 32, stamina
+  14/30 -> 17/33, `chain_from_f` 8 -> 12, `cancel.recovery_from` 12 -> 14: commit `f4c907f6` "Swing timing by weight
+  ... (the lead's accepted table)" (combat-feel round six). `_combo()` in test_combat_sys.gd hard-codes the old values
+  (`14.0`, `16 + 6 + 8`, `30`, `30 + 7 + 28 + 12`). It reached integration inside the scenes merge `360a1f03` (scenes had
+  merged combat-feel round six), so first bad integration head is `abe8c832`; it passed on `0df08346` (this lane's
+  core run). No tip changes test_combat_sys.gd (checked combat-feel, combat-anim, weapons, scenes).
+- Not environment. The game is as the lead wanted; the test is stale. Suggested fix (combat-feel, game/combat/ is a PC
+  lane's): read the numbers in `_combo()` from `CombatProfiles.resolve("arming_sword", ...)` (light w/a/r, stamina,
+  `chain_from_f`) instead of literals, or set them to 17 / 16+6+12 / 32 / 32+7+32+12 (and the window close 12 after the
+  recover if that rule is unchanged), then guard line 342 with a size check so a miss is a failed check, not a script
+  error.
+
+### F13c. Shipped caches on `07954815`: a Linux bake is byte-identical (INBOX 12:44)
+
+`tools/ci/shipped_cache_check.sh` on this branch at `9671bb9e` (= integration `07954815` + this lane's CI files):
+`14 files, 30772094 bytes shipped ... PASS (rebaked bytes equal the shipped ones)`. The generator does not depend on
+the platform (third time: F13 on e5dcbf03, F13b on 0df08346).
+
+### F8c. Script-error rule on `07954815`: proven again
+
+`tools/script_error_check/selftest_godot.sh` through the slot wrapper: **7/7** (parse error + exit 0 fails; runtime
+error + exit 0 fails; clean passes; exit 1 fails; a row lets its own suite pass; a row does not cover another suite; a
+row without a reason stops the runner). The rule caught a real one in this core run (F19's script error at
+test_combat_sys.gd:342, behind a non-zero exit). The .ps1 twin is unchanged and still untested on Windows: no
+PowerShell on this box, and fetching one was refused by this session's permission policy. The PC lead should run
+`powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -SkipPython` once on this branch (needs
+Python on PATH even with -SkipPython).
 
