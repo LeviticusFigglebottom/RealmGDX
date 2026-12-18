@@ -90,6 +90,10 @@ func _mount_feel() -> void:
 		# lies below FY, and the vault's walls are drawn with its own material, so nothing is cut away to need it.
 		var bottom_y := (cfg.voxel_offset.y - 8.0) * cfg.voxel_scale
 		interior_view.furnish(dungeon, bottom_y, Vector3(mid.x, 0.0, mid.z), maxf(hi.x - lo.x, hi.z - lo.z) * 0.5 + 6.0)
+		# Round ten: the hall is a room the lens keeps to, and inside it a post between lens and hero is seen past (the
+		# scenes lane's cut takes it out of the picture) instead of pulling the lens into his own view: in 125 of their 240
+		# spots it did.
+		interior_view.rooms.append(dungeon.global_transform * AABB(lo, hi - lo))
 	c.enter_interior(interior_view)
 	_view_on = c
 
