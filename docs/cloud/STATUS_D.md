@@ -6,11 +6,12 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| **Settlements of the country read from the plan** (INBOX 01:42) | `claude/cloud-d-places` | **dff6cef5** (has integration `07954815`) | **READY to look at** (11:40 UTC 12-18); my own run on the merged tip at 12:45: places 31/31, pages, callers, readers and sites pass; safety 81/83, the W1 coin toss of INBOX 10:09 | places 31/31, safety 83/83, pages 39/39, callers 15/15, readers 35/35, sites 21/21, player_words 8/8, 0 SCRIPT ERROR; region off ALL 3e95bf4336ff5bad (= integration) | six views, 11:40 entry |
+| Settlements of the country read from the plan | `claude/cloud-d-places` | dff6cef5 | **merged** by the PC (integration `28a14763`) | as reported 11:40 and 12:45 | six views, 11:40 entry |
+| **test_region_pages: the shipped field check** (INBOX 11:43) | `claude/cloud-d-pagescheck` | **f45d3dcc** (from integration `28a14763`, test file only) | **READY** (14:15 UTC 12-18) | pages PASS three ways: clean user dir, a user cache left by an earlier run, and no shipped files | none |
 | FIRST MERGE: plan + safety + pads | `claude/cloud-d-plan` | 350d174b | **merged** by the PC (integration `292dada3`) | as reported 18:36 12-17; Windows suites all 0 (INBOX 19:25) | farmstead five views, safety three views (13:38 and 14:06 entries), if not yet taken |
 | SECOND MERGE: draw calls, far country, site fixes | `claude/cloud-d-country` | 2f61f2d2 | **merged** by the PC (integration `3e2e735d`); Windows equals Linux on every parity line (INBOX 22:51) | as reported 18:31 12-17 | nine far-country and three draw-call views (14:06 entry), if not yet taken |
 | Sites cheap, seen from afar, never hold a block; then frames over 100 ms and video memory (ride faults 2 and 3) | `claude/cloud-d-sitecost` | 4f0ed797 (WIP of the stopped session) | round one `1abba9de` was gated and is **not in integration**. Round two **restarted 09:10 UTC 12-18** (Opus helper) from 4f0ed797: finish, merge integration `abe8c832`, gate. **Not ready**; do not take `1abba9de` alone any more, it predates F's merge | round one only (19:16 entry) | five views in the 19:05 entry |
-| The shape of the land (reach water, scarp, perched river, terraces, the flat plane). **Kernel ABI 3** | `claude/cloud-d-shape` | **51243532** (has integration `07954815`) | **READY** (11:40 UTC 12-18) after my own gate run; one open fault (safety crash 1 in 3, below) | my run: pages, sites, callers, readers, plan, sweep, valley_build, far, draw_call_count all rc 0, 0 SCRIPT ERROR; safety 83/83 twice, crashed once | eleven views, PLAN_WORLD.md section 9a |
+| The shape of the land, **kernel ABI 3** | `claude/cloud-d-shape` | 90360b66 (integration `28a14763` merged) | **NOT ready any more** (14:15): after the merge, pages fails 'hamlet pads are level (10 of 241356 cells off)'. The helper is fixing it | places 31/31, sites PASS, pages 1 FAILED; others not re-run | eleven views, PLAN_WORLD.md section 9a |
 | Dungeon entrances, step 2 of the roster proposal (a trigger at each dungeon site's mouth to that site's own dungeon and back) | not started | - | queued behind the settlements lane, as INBOX 01:42 orders | - | - |
 
 ## Log
@@ -501,3 +502,22 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   building per slot and writes it into docs/slice/b1/ENTRANCES.md for the dungeon thread to agree to. Until that thread's step 3 lands, slot 0's
   barrow serves every slot, but the exit returns to the mouth the player came in by and names that place.
 - Sitecost round two is still running, now with the held-block-alone pager fix and the settlement draw-call asks of INBOX 10:09.
+
+### 2026-12-18 14:15 UTC
+- INBOX_D 11:43 read: places is merged in `28a14763`. Both running helpers were told to merge it.
+- **READY: `claude/cloud-d-pagescheck` f45d3dcc** (test file only: `game/world/region/tests/test_region_pages.gd`, section 0).
+  - Cause of the PC's failure: `VoxelTerrainField.build` reads the shipped field only when no user cache file exists at the field's
+    user path. A machine with a user cache from an earlier run therefore reads that, and both "shipped" flags are false although the
+    digests agree. No lookup is wrong; the check asked which copy this run read.
+  - The check now asks that region on and off name the same shipped identity, and that the shipped file's own cells (read directly)
+    equal the field built fresh. It prints which copy each build read.
+  - Proof on Linux, all PASS: a clean user dir (both read `ship:field_d71e1b2b4bcbe8c38526df11.bin`, shipped f37e314f55ec0a2d); a user
+    cache made by an earlier run with REALM_NO_SHIPPED_CACHE=1 (both read `user:...`, the shipped file checked directly gives
+    f37e314f55ec0a2d, which is the PC's case); and REALM_NO_SHIPPED_CACHE=1 itself.
+  - I chose not to change the lookup order: a user cache made from the same scripts holds the same cells, and reading it first is
+    what the perf lane designed.
+- **Shape is pulled back from READY.** I merged `28a14763` into `claude/cloud-d-shape` (90360b66). Conflicts: `valley_world.gd` `build_valley`,
+  where the region's far view and the plan roster adoption are both kept; `region_sites.gd` `prefab`, the same key fix with integration's
+  line kept. On that tip, places 31/31 and sites PASS, but pages fails "hamlet pads are level (10 of 241356 cells off their pad's height)".
+  The terrace breakup most likely now reaches cells of F's new pads. The shape helper is fixing it in both the GDScript reference and the
+  kernel. **Do not take 51243532 alone either**: it predates F's merge.
