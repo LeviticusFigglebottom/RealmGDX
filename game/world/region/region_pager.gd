@@ -1167,7 +1167,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		var br := Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M))
 		var ko := RegionSites.keep_outs(design.sites, br)    # as the block's own task: no tree on a site
 		gen.keep_rects = ko[0]
-		gen.keep_clear = ko[1]
+		gen.keep_clear = ko[1] + (roadside.keep_clear(br) if roadside != null else [])    # and off the roadside props
 		gen.scatter_flora(buckets, br)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		for key: String in buckets:

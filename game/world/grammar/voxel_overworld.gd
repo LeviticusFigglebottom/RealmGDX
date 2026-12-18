@@ -1622,6 +1622,12 @@ func _build_dressing(between := Callable()) -> void:
 		var tb := Time.get_ticks_msec()
 		between.call()
 		tt += Time.get_ticks_msec() - tb      # t_merge counts only the wait left after it
+	# P1 perf round nine: the field boundaries' pieces are chosen while the chunks merge (they read only the plan,
+	# the craft and the field; the main thread only waited here). Their census counts are made below, where they were.
+	var tbd := Time.get_ticks_msec()
+	var bnd := _boundary_pieces(plan)
+	stats["t_bound"] = Time.get_ticks_msec() - tbd
+	tt += Time.get_ticks_msec() - tbd
 	LoadTrace.wait_group(grp2)
 	stats["t_merge"] = Time.get_ticks_msec() - tt
 	tt = Time.get_ticks_msec()
@@ -1736,62 +1742,11 @@ func _build_dressing(between := Callable()) -> void:
 		body.add_child(cs)
 		root.add_child(body)
 	stats["craft_col_tris"] = col_tris
-	# ---- field boundaries: pieces on the 0.5 m lattice, one batch per 128 m block with a visibility range
-	var b_batches := {}
-	var b_cols := {}
-	var seen := {}
-	var piece_n := 0
-	for run: Dictionary in plan.get("runs"):
-		var type := String(run["type"])
-		var pts: PackedVector2Array = run["pts"]
-		var prev := Vector2i(1 << 20, 0)
-		var chain: Array[Vector2i] = []
-		for p: Vector2 in pts:
-			var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
-			if prev.x == (1 << 20):
-				chain.append(c)
-				prev = c
-				continue
-			while prev != c:
-				if prev.x != c.x:
-					prev.x += signi(c.x - prev.x)
-				else:
-					prev.y += signi(c.y - prev.y)
-				chain.append(prev)
-		for k in chain.size():
-			var c2 := chain[k]
-			if seen.has(c2):
-				continue
-			seen[c2] = true
-			var wx := (float(c2.x) + 0.5) * 0.5
-			var wz := (float(c2.y) + 0.5) * 0.5
-			if field.road_edge_at(wx, wz) < 1.2 or field.river_edge_at(wx, wz) < 1.5:
-				continue
-			var hr := field.height_range(wx, wz, 0.25, 0.25)
-			if hr.x < field.water_level + 0.2:
-				continue
-			if hr.y - hr.x >= 0.75 or Vector2(wx + 14.0, wz - 136.0).length() < preload("res://world/grammar/valley_site_plan.gd").BARROW_OPEN_M:
-				continue                  # a fence hung on a cliff's face, or across the barrow's mouth
-			var pick := boundary_pick(craft, type, chain, k, int(_h2(c2.x, c2.y, world_seed + 77) * 1000.0))
-			if pick.is_empty():
-				continue
-			var arr: Array = pick[0]
-			var rot: int = pick[1]
-			var solid_h: float = pick[2]
-			var key2 := clampi(int((wz + 256.0) / REGION_M), 0, 3) * 4 + clampi(int((wx + 256.0) / REGION_M), 0, 3)
-			if not b_batches.has(key2):
-				b_batches[key2] = Kit.Batch.new()
-				b_cols[key2] = PackedVector3Array()
-			if visuals:
-				(b_batches[key2] as Kit.Batch).add_arrays(arr, Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(wx, hr.x, wz)))
-			_count(wx, wz, "boundary")
-			# A 0.5 m box per piece: walls, hedges and fences stop the hero and the camera.
-			var bf: PackedVector3Array = b_cols[key2]
-			_box_faces(bf, Vector3(wx - 0.25, hr.x - 0.25, wz - 0.25), Vector3(wx + 0.25, hr.x + solid_h, wz + 0.25))
-			b_cols[key2] = bf
-			piece_n += 1
-	stats["boundary_pieces"] = piece_n
-	stats["t_bound"] = Time.get_ticks_msec() - tt
+	var b_batches: Dictionary = bnd["batches"]
+	var b_cols: Dictionary = bnd["cols"]
+	for cp2: Vector2 in (bnd["counts"] as PackedVector2Array):
+		_count(cp2.x, cp2.y, "boundary")
+	stats["boundary_pieces"] = int(bnd["n"])
 	tt = Time.get_ticks_msec()
 	var all_glow := Kit.Batch.new()
 	for key: int in batches:
@@ -1842,6 +1797,67 @@ func _build_dressing(between := Callable()) -> void:
 		_build_smoke(root)
 		_build_fires(root)
 	stats["t_commit"] = Time.get_ticks_msec() - tt
+
+
+## The field boundaries' pieces on the 0.5 m lattice, one batch per 128 m block (given a visibility range when
+## committed): {batches, cols, counts (each piece's census point, in order), n}. Reads only the plan, the craft and the
+## field, so it runs while the craft chunks merge on workers.
+func _boundary_pieces(plan: RefCounted) -> Dictionary:
+	var b_batches := {}
+	var b_cols := {}
+	var counts := PackedVector2Array()
+	var seen := {}
+	var piece_n := 0
+	for run: Dictionary in plan.get("runs"):
+		var type := String(run["type"])
+		var pts: PackedVector2Array = run["pts"]
+		var prev := Vector2i(1 << 20, 0)
+		var chain: Array[Vector2i] = []
+		for p: Vector2 in pts:
+			var c := Vector2i(int(floor(p.x * 2.0)), int(floor(p.y * 2.0)))
+			if prev.x == (1 << 20):
+				chain.append(c)
+				prev = c
+				continue
+			while prev != c:
+				if prev.x != c.x:
+					prev.x += signi(c.x - prev.x)
+				else:
+					prev.y += signi(c.y - prev.y)
+				chain.append(prev)
+		for k in chain.size():
+			var c2 := chain[k]
+			if seen.has(c2):
+				continue
+			seen[c2] = true
+			var wx := (float(c2.x) + 0.5) * 0.5
+			var wz := (float(c2.y) + 0.5) * 0.5
+			if field.road_edge_at(wx, wz) < 1.2 or field.river_edge_at(wx, wz) < 1.5:
+				continue
+			var hr := field.height_range(wx, wz, 0.25, 0.25)
+			if hr.x < field.water_level + 0.2:
+				continue
+			if hr.y - hr.x >= 0.75 or Vector2(wx + 14.0, wz - 136.0).length() < preload("res://world/grammar/valley_site_plan.gd").BARROW_OPEN_M:
+				continue                  # a fence hung on a cliff's face, or across the barrow's mouth
+			var pick := boundary_pick(craft, type, chain, k, int(_h2(c2.x, c2.y, world_seed + 77) * 1000.0))
+			if pick.is_empty():
+				continue
+			var arr: Array = pick[0]
+			var rot: int = pick[1]
+			var solid_h: float = pick[2]
+			var key2 := clampi(int((wz + 256.0) / REGION_M), 0, 3) * 4 + clampi(int((wx + 256.0) / REGION_M), 0, 3)
+			if not b_batches.has(key2):
+				b_batches[key2] = Kit.Batch.new()
+				b_cols[key2] = PackedVector3Array()
+			if visuals:
+				(b_batches[key2] as Kit.Batch).add_arrays(arr, Transform3D(Basis(Vector3.UP, float(rot) * PI * 0.5), Vector3(wx, hr.x, wz)))
+			counts.append(Vector2(wx, wz))
+			# A 0.5 m box per piece: walls, hedges and fences stop the hero and the camera.
+			var bf: PackedVector3Array = b_cols[key2]
+			_box_faces(bf, Vector3(wx - 0.25, hr.x - 0.25, wz - 0.25), Vector3(wx + 0.25, hr.x + solid_h, wz + 0.25))
+			b_cols[key2] = bf
+			piece_n += 1
+	return {"batches": b_batches, "cols": b_cols, "counts": counts, "n": piece_n}
 
 
 ## The boundary piece at `chain[k]` (cells of the 0.5 m lattice, in order along a run): [mesh arrays, quarter turn,

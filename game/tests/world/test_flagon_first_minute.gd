@@ -180,10 +180,23 @@ func _first_frame(sc: Node) -> void:
 				near += 1
 	var share := near / 576.0
 	var eye := pc.actor.global_position + Vector3.UP * 1.5
-	var ahead := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3(sin(pc.actor.rotation.y), 0.0, cos(pc.actor.rotation.y)) * 6.0, 1))
+	# Round eight: he faces 17 degrees toward the bar (Marta and the hearth both in the first picture); the long table
+	# before the bar stands 3.8 m out along that line, so "open ahead" is 3.5 m (it was 6 m straight down the room).
+	var ahead := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3(sin(pc.actor.rotation.y), 0.0, cos(pc.actor.rotation.y)) * 3.5, 1))
 	var lit := 0
 	for s: Dictionary in (sc.get("lights") as LightPool)._sources:
 		if (s.pos as Vector3).distance_to(eye) < 3.5 and (s.pos as Vector3).z < eye.z:
 			lit += 1
-	_gate("FF05", share <= 0.12 and ahead.is_empty() and lit >= 2, "coming in: no post fills the view, the room lies open ahead, light on the hero's back",
-		"near the lens %.0f %%, ahead %s, lights behind %d" % [share * 100.0, "open" if ahead.is_empty() else "%.1f m" % eye.distance_to(ahead.position), lit])
+	# Round eight: Marta at the bar is in the first picture (her head inside the frame, in front of the lens).
+	var b: Object = sc.get("bubble")
+	var on := -1.0
+	if b != null and b.get("npcs") is Dictionary:
+		var mid: Variant = b.get("store").call(&"person_by_key", &"marta")
+		var mt: Variant = (b.get("npcs") as Dictionary).get(mid)
+		if mt is Node3D:
+			var head := (mt as Node3D).global_position + Vector3(0, 1.6, 0)
+			if not cam.is_position_behind(head):
+				on = cam.unproject_position(head).x / root.get_visible_rect().size.x
+	_gate("FF05", share <= 0.12 and ahead.is_empty() and lit >= 2 and on > 0.02 and on < 0.98,
+		"coming in: no post fills the view, the room lies open ahead, light on the hero's back, Marta in the picture",
+		"near the lens %.0f %%, ahead %s, lights behind %d, Marta at %.0f %% across" % [share * 100.0, "open" if ahead.is_empty() else "%.1f m" % eye.distance_to(ahead.position), lit, on * 100.0])
