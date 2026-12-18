@@ -79,6 +79,21 @@ func _open_floor(from: Vector3, clear: float, first := 0) -> Vector3:
 	return best
 
 
+## Any standing figure within 2.5 m of the spot (the vault's own delver stands by the altar): out of the picture.
+## Figure-sized only (1.2 to 2.4 m high, under 1.2 m across), so walls, braziers and the floor stay.
+func _clear_figures() -> void:
+	for n: Node in _d.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		var bb: AABB = g.global_transform * g.get_aabb()
+		var c := bb.get_center()
+		if Vector2(c.x - _at.x, c.z - _at.z).length() > 2.5 or bb.size.y < 1.2 or bb.size.y > 2.4 or maxf(bb.size.x, bb.size.z) > 1.2:
+			continue
+		print("hid figure %s at %s" % [g.get_path(), c])
+		g.visible = false
+
+
 ## The longest clear line of sight from the floor spot, for the camera.
 func _long_view() -> float:
 	var best := 0.0
@@ -153,6 +168,7 @@ func _run() -> void:
 	print("altar at %s" % altar)
 	_at = _open_floor(altar, 4.0, 2)
 	var far := _long_view()
+	_clear_figures()
 	_torch = OmniLight3D.new()
 	_torch.light_color = Color(1.0, 0.72, 0.42)
 	_torch.light_energy = 2.2

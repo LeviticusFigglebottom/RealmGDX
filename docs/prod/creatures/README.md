@@ -133,7 +133,8 @@ round the people's grip (`life.points` `weapon_r`, `weapon_l`: the middle of the
 - **Pictures:** `game/tools/creatures/skeleton_concept.gd` (sheet beside a villager; `clip=`, `phase=`), and
   `game/tools/creatures/skeleton_frames.gd` (in `scenes/dungeon/dungeon.tscn` under a torch and under cool light;
   `only=variants,heap,rise,idle,walk,blow_1h,blow_2h,hit,fall,reassemble,blow_1h_close,blow_2h_close`; on the vault hall's stone floor near the altar, the lens at a player's eye height 3.5 m off, the close rows 1.8 m off). Frames: `skeleton_concept`, `skeleton_dungeon`,
-  `skeleton_poses`.
+  `skeleton_poses`, `skeleton_heap` (the folded heap under both lights, and a moment of each blow close). The tool hides the
+  hall's scale figure (`ScaleFigure_0`) and the hero.
 
 ## Who uses what
 
