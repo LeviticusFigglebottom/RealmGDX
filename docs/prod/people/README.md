@@ -60,19 +60,23 @@ away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); wha
 
 ## Where I stopped (keep current)
 
-- Branch `claude/prod-people`:
-  - pushed at the README commit after 3ba7c4b6;
-  - integration 4881c47a merged as c5f8fee5.
-- **Running when I stopped:** the scratchpad script `renders_a.sh` (faces in three lights, then the trade sheet into `.userdata/trade3/trades.png`), behind other lanes' window locks.
-  - The noon, dusk and inn face frames are done. The noon frame predates the beard and glow change; dusk and inn are newer.
-  - **The trade sheet on the merged tree was not yet rendered.** To redo it: `bash ../tools/gdrun.sh -w -t 1500 -- bash -c '"$GODOT" --path game --script res://rig/figure/tools/trade_sheet.gd -- out=<abs path>'`, then judge the props and the smith's left hand.
-  - Write any prop still wrong to `requests/weapons.md` (the hammer head is already there).
-- **Next, in order:**
-  1. The fur-cloak planted collar check (`test_cover.gd`, `_planted`): find why the fjordfolk woman's neck reads one surface out to 1.3 units on the head bone (print `f.ops._surfaces` and the materials she has).
-  2. The seven measured collar gaps (heroes' green cowl at the front, the kit traveller's mantle, the hoods of garren_pike and edyth_barrow): pull them in, re-shoot, rerun `test_cover.gd`.
-  3. The elder's mask: a greyer beard tone on dark skin, or a beard that thins at the cheek.
-  4. Re-shoot the noon faces, then copy the sheets into `frames/`. Delete the raw frames in `.userdata/h/fa|fb|fc` and `.userdata/p3` when the sheets are made.
-  5. Remove the scratch worktree: `git worktree remove` on `...\claude\s\683564861972\scratchpad\pre`.
+- **Branch:** `claude/prod-people` at f9fb5ca3 or later, pushed. Integration 6453f306 is merged.
+- **Round three done:**
+  - The seven wide collars are closed: rolled hood ends sit beside the neck; the mantle top is drawn in.
+  - test_cover no longer counts the air across a hood's face opening (to chin or hair) as a collar gap.
+  - A hood drawn round the throat counts as its own collar.
+  - Light hair and beards on dark skin are toned to silver.
+  - The beard goes to stubble up the cheek on dark skin.
+  - A veil under a metal cap is linen.
+- **Queued behind other lanes' window locks when last checked:**
+  - the trade sheet, into `.userdata/trade3/trades.png`;
+  - faces in three lights, by the scratchpad script `faces.sh`, into `.userdata/h/fa|fb|fc`.
+  - Make the sheets with `facesheet.py`, judge them, then copy them into `frames/`.
+- **Open:**
+  1. Fur-cloak plant, the cause narrowed: the fjordfolk woman's neck cells read surface METAL in `surface_at`, out to 1.3 units from the neck axis, at every height from -0.6 to 0.6. Her skin material's own surface is SKIN. It is not her cap and not a veil: the result is the same with both removed. Next: dump the material index (not the surface) at those cells, through a debug call in `gdx_figure` or by sculpting her one layer at a time.
+  2. Judge the trade sheet's props and the smith's left hand. Write any wrong prop to `requests/weapons.md`.
+  3. Judge the elder (silver beard, stubble at the cheek) in all three lights.
+- **Raw frames:** the old ones in `.userdata/h` and `.userdata/p3` are deleted. The scratch worktree `pre` is removed.
 
 ## Gates
 
