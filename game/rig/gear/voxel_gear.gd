@@ -49,12 +49,13 @@ const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, -0.25708055, 0.96638998),
 ## RigPoseKit.UNSLANT, and the hand shows HandMesh's *_thrust shape past one half.
 const THRUST_SLANT := 0.36
 ## How far to roll a weapon about its haft (degrees, about item +Y) when it is carried and not striking, so the head
-## shows its face to a camera in front or behind and reads as what it is (lead, 12-17: the great Dane axe at rest was
-## edge on and read as a spear). Measured on the current carry (rig/tests/tools/probe_rest_roll.gd): `relaxed`, the
-## upright carry, turns the edge out to his right, away from the body; `ready`, the level hold, turns it down. The
-## carry pose (combat-anim) applies it and lets it go before a cut's live frames, where the edge leads as before.
+## shows its face and reads as what it is (lead, 12-17: the great Dane axe at rest was edge on and read as a spear).
+## Measured on the current carry (rig/tests/tools/probe_rest_roll.gd, re-run 12-18 on combat-anim's shoulder carry):
+## `relaxed`, haft on the right shoulder and head behind it, stands the edge up, away from the neck, so the face shows
+## from either side (-90 had laid the face to the sky); `ready`, the level hold, turns it down, so the face looks at
+## the chase camera. The carry pose (combat-anim) applies it and lets it go before a cut's live frames.
 ## On every built weapon as meta `rest_roll` {relaxed, ready}.
-const REST_ROLL := {"great_dane_axe": {relaxed = -90.0, ready = 90.0}}
+const REST_ROLL := {"great_dane_axe": {relaxed = -7.0, ready = 90.0}}
 
 
 static func grip_frame(thrust := 0.0) -> Basis:
