@@ -23,6 +23,7 @@ const SUB_NAME := "manor"
 const SCHEMA_VERSION := 1
 const DATA_PATH := "progression/manor_live.json"
 const CHOICE_PREFIX := "manor_"
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const TICKS_PER_DAY := 1440
 const DAYS_PER_WEEK := 7
 const MAX_DAYS_PER_ROLL := 14            # a long sleep rolls at most two weeks of raids (bounded cost)
@@ -669,7 +670,7 @@ func save_shared_dict() -> Dictionary:
 	if sim == null:
 		return {"schema_version": SCHEMA_VERSION, "sim": {}}
 	var snap := sim.export_state_dict()
-	for k: String in ["slots", "estates", "retainers", "command_history", "raid_log"]:
+	for k: String in ["slots", "estates", "retainers"]:   # per slot (to_dict); the logs stay shared, in order
 		snap.erase(k)
 	return {"schema_version": SCHEMA_VERSION, "sim": snap}
 
@@ -686,8 +687,6 @@ func load_shared_dict(d: Variant) -> Dictionary:
 	_pending = (sd as Dictionary).duplicate(true)
 	for k: String in ["slots", "estates", "retainers"]:
 		_pending[k] = {}
-	_pending["command_history"] = []
-	_pending["raid_log"] = []
 	var y := int(_pending.get("current_year", 1))
 	sim = ManorEstateSim.new(int(_pending.get("world_seed", 1)), int(_pending.get("current_tick", 1440)), maxi(1, y))
 	var r := sim.import_state_dict(_pending)
