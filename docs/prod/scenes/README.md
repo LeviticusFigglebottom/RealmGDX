@@ -5,6 +5,111 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round seven (2026-12-17)
+
+### One interact rule for the whole game
+The valley and the Flagon now choose with InteractPick, as the hamlet and the vault do. The order is: in reach, then in view, then the lowest score. Two new parts:
+- Priorities are score offsets (`bias_deg`). Combat props in the cone get -30, and the Flagon's strongbox gets InteractPick.PRIORITY_DEG.
+- Stickiness keeps the last pick while it stays in reach and in view.
+
+Valley:
+- `living_valley.gd` gains `interact_candidates`, `interact_target`, `interact_prompt` and `use_interact_target`, used by `action_context_interact` (commit 4093a9e4).
+- The candidates are combat props, caravans, kiosks, the Flagon door, the nearest resident to talk to, the deeds board, the granary and the stall keeper.
+- The portal, tavern and smithy fallbacks are kept.
+
+Flagon:
+- `inn_evening.gd` gains `interaction_candidates` and `interaction` through InteractPick (commit 87980049).
+- The returned dicts are the same as before.
+
+Tests:
+- New: `test_valley_interact_pick` 10/10 and `test_inn_interact_pick` 7/7. Each puts a resident in front of a board; the player gets whichever of the two is looked at.
+- Valley suites unchanged: grounded_props 54/54, waystone_stones 37/37, prop_collision 35/35, valley_deeds_live 18/18, ws5b 14/14, ws5c 22/22, inn_purse 10/10, orientation_live 16/16, first_ten_minutes 9/9, flagon_door 12/12, ws3_valley_talk_live 11/11, live_play_fixes_a 5/5.
+- prop_collision: the test now faces the hero toward the prop before pressing the key.
+- Inn suites unchanged: wave8 inn activities 36/36, wave10 inn tales 38/38.
+- The shared lines touched are listed for first-look and combat-feel in `requests/`.
+
+### DungeonFight (behaviour-neutral move)
+The hero's melee swing moved unchanged out of LivingValley into `game/combat/dungeon_fight.gd` (commit e455f4a4). The scene is the host, through `fight_*` calls.
+- What moved: the target pick, both halves of the swing, the strike host, and the per-slot state.
+- `last_melee_swing` stays a getter and setter of the same name on the valley.
+- `combat_hit`, the profiles, CombatImpactFeel, CombatFeelHooks, MeleeContact and the camera stay combat-feel's.
+
+The gates gave the same results before and after, on the same build:
+
+| Gate | Result |
+|---|---|
+| blow_order | 9/9 |
+| feel_integrated | 49/49 |
+| live_rules | 5/5 |
+| strike_window (fixed-fps 60) | 5/5 |
+| ws8 valley dungeon | 6/6 |
+| ws8b barrow | 7/7 |
+| ws8 occupants | 11/11 |
+| ws8c lurk | 6/6 |
+
+`fight_log enc=goblins policy=all runs=8` gave the same 24 RESULT lines before and after.
+
+### The vault's skeletons
+Commit dc4ecc62.
+
+Before the seal, the bones lie in three heaps on open floor near the shaft, chosen with RealmRng and keyed per heap:
+- skull uppermost, ribs, and the weapon beside;
+- at least 2 m apart;
+- off the door-to-altar line, with a clear line to the altar;
+- never within 2.6 m of a fire (braziers, hearths and warm room lights).
+
+In its last second a heap shakes. Then dust puffs, and the caption "Bones rattle and stir on the floor" shows once per wake.
+
+The skeletons are lit like the hero's rig: no glow, not unshaded. They read pale under the cool light and dark away from it. The look still comes from the species row, so the creatures lane can swap the figure by id.
+
+The vault mounts DungeonFight with itself as host, so the hero's blade lands through the valley's contact path.
+
+The travel post moved to the stair head by the entrance tunnel, 2.1 m from the spawn.
+
+Tests:
+- `test_vault_fight` 17/17: heaps clear of fire and the door line, dust and caption, strike bound, a swing lands (hp 64 -> 49).
+- `ws8_vault_hud` 3/3 and ws8 occupants 11/11.
+
+Frames:
+- `r7_vault_01_bones_before_seal`: a heap under the cool alcove light.
+- `r7_vault_05_blow_lands`: the hero's blade in a skeleton, two more behind.
+- `r7_vault_06_falling_apart`: bones across the floor at the hero's feet.
+- `r7_vault_07_reassembled`: the one reassembly, with a skeleton standing again past the pillar.
+- `r7_vault_08_last_down`: the last heap at the hero's feet.
+- `r7_vault_09_seals_continue`: the altar at 2 of 5 seals.
+- `r7_vault_post_stair_head`: the post at the stair head.
+
+### Hamlet: the plate and the post from the hearth
+- The pause plate reads Halungard from `place_name`, the one source of the name (commit 664adde0). `settlement_name` stays the Chronicle key used by saves and people.
+- From the hearth, in first person, the post stands 6.04 m off. A player 1.6 m from the hearth toward the post is 4.45 m from any part of it at eye height, so no arm crosses the view (`r7_hamlet_hearth_fp_post`, commit 04a26f01).
+
+### The hamlet's physics step, split below the tick (under load)
+Both runs used `gdrun -m`, headless, measured over 240 physics frames. Other lanes had four Godot processes running throughout, so these numbers were taken under load: the PC was not quiet.
+
+| Hamlet state | p50 ms (run 1) | p50 ms (run 2) |
+|---|---|---|
+| all on (median of the all-on rows) | 5.0 | 5.0 |
+| residents stopped | 1.54 | 1.32 |
+| residents past 25 m stopped | 6.20 | 4.16 |
+| residents' bodies out of collision | 5.74 | 4.92 |
+| all areas off | 6.16 | 5.12 |
+| residents' bodies and areas out of the space | - | 14.56 (a load spike: the all-on row after it read 19.17) |
+| split:Area3D (11 hurtboxes on each resident) | 3.92 | 4.50 |
+| split:MeshInstance3D | 3.87 | 4.63 |
+| split:CollisionShape3D | 4.09 | 4.83 |
+| split:Node3D | 4.21 | 5.43 |
+| valley, all on | 1.78 | - |
+
+What the split found:
+- Census under the 50 residents: 550 Area3D (hurtboxes), 600 CollisionShape3D, 827 MeshInstance3D and 1000 Node3D. None of them has a physics callback. Only the 50 Node3D have a process callback, and process callbacks are not in the physics frame.
+- So nothing below the tick runs on its own. Turning off one class at a time saves 0.5 ms at most, which is within the noise.
+- The residents' own tick, timed, is 1.2 ms.
+- The rest of the ~3.5 ms they cost goes into moving them: each pose pushes the body and ~60 child transforms (hurtboxes into the broadphase, meshes into the renderer).
+
+The target, a steady ≤3 ms, is not reached: about 5 ms under load, against 1.3 to 1.5 ms with the residents stopped.
+
+The next step would be to take the far residents' hurtboxes out of the physics space while they are posed. That changes what a long bow shot can hit, so it is asked of combat-feel first. The other option is to pose fewer nodes per resident, which is the people lane's rig.
+
 ## Round six, second half (2026-12-17)
 
 ### The interact key goes to what the player looks at

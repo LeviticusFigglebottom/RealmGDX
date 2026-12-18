@@ -8,6 +8,10 @@ extends SceneTree
 ##   residents_ghost   their bodies taken out of collision (layer and mask 0), scripts still running
 ##   areas_off         every Area3D stops monitoring and being monitored
 ##   animals_off       every other moving body (not the player, not a resident) stopped
+##   residents_out_of_space  their bodies and areas out of the physics space, scripts and poses still running
+##   split:<Class>     below the residents' own tick: every node of that class under a resident stopped
+##                     (process off), the resident itself still running; one state per class that processes
+## then a census of what processes under the residents (physics, process, their internal kinds) by class.
 ## Rows go to physics_probe.json and to stdout as "physics_probe: ROW {...}".
 
 const PHYS_FRAMES := 240
@@ -204,7 +208,56 @@ func _probe(sc: String, w: Node) -> void:
 	await _with_off(sc, "animals_off", g.animals, func(n: Node) -> bool: return true)
 	await _measure(sc, "all_on")
 	if not (g.residents as Array).is_empty():
+		# The residents' bodies and every area under them out of the physics space (scripts and poses still running):
+		# what the server's side of moving them costs (broadphase, body sync), apart from the scripts and transforms.
+		var space := (g.residents[0] as Node3D).get_world_3d().space
+		var outs: Array = []
+		for r: Node in g.residents:
+			outs.append([true, (r as CollisionObject3D).get_rid()])
+			for ar: Node in r.find_children("*", "Area3D", true, false):
+				outs.append([false, (ar as Area3D).get_rid()])
+		for o_v: Array in outs:
+			if bool(o_v[0]):
+				PhysicsServer3D.body_set_space(o_v[1], RID())
+			else:
+				PhysicsServer3D.area_set_space(o_v[1], RID())
+		await _measure(sc, "residents_out_of_space")
+		for o_v: Array in outs:
+			if bool(o_v[0]):
+				PhysicsServer3D.body_set_space(o_v[1], space)
+			else:
+				PhysicsServer3D.area_set_space(o_v[1], space)
+		await _measure(sc, "all_on")
 		_resident_costs(sc, g.residents)
+		await _child_split(sc, g.residents)
+
+
+## What processes under the residents, by class, and the physics frame with each class stopped in turn.
+func _child_split(sc: String, residents: Array) -> void:
+	var by_class := {}
+	var census := {}
+	for r: Node in residents:
+		for n: Node in r.find_children("*", "", true, false):
+			var k := n.get_class()
+			var c: Dictionary = census.get(k, {"n": 0, "phys": 0, "phys_int": 0, "proc": 0, "proc_int": 0})
+			c.n = int(c.n) + 1
+			c.phys = int(c.phys) + int(n.is_physics_processing())
+			c.phys_int = int(c.phys_int) + int(n.is_physics_processing_internal())
+			c.proc = int(c.proc) + int(n.is_processing())
+			c.proc_int = int(c.proc_int) + int(n.is_processing_internal())
+			census[k] = c
+			var arr: Array = by_class.get(k, [])
+			arr.append(n)
+			by_class[k] = arr
+	var row := {"scene": sc, "state": "resident_children", "census": census}
+	print("physics_probe: ROW ", JSON.stringify(row))
+	_rows.append(row)
+	for k: String in ["AnimationPlayer", "AnimationTree", "Area3D", "Label3D", "AudioStreamPlayer3D", "OmniLight3D", "SpotLight3D",
+			"MeshInstance3D", "Skeleton3D", "CollisionShape3D", "GPUParticles3D", "CPUParticles3D", "Node3D", "Timer"]:
+		if not by_class.has(k):
+			continue
+		await _with_off(sc, "split:" + k, by_class[k], func(_n: Node) -> bool: return true)
+		await _measure(sc, "all_on")
 
 
 ## Where one resident's physics tick goes: each resident's own tick timed as it runs now (its tier), then the parts
