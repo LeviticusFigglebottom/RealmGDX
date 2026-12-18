@@ -2,7 +2,7 @@
   "format": "realm-config-schema",
   "schema_version": 2,
   "theme": "fantasy",
-  "doc": "Single declaration of every tunable. See docs/CONFIG_SCHEMA.md. C++ (Chronicle) and GDScript both read this file; resolved configs are sparse overrides on these defaults. schema_version 2 = the 2026-12-10 registry integration pass (CONFIG_SCHEMA \u00a715).",
+  "doc": "Single declaration of every tunable. See docs/CONFIG_SCHEMA.md. C++ (Chronicle) and GDScript both read this file; resolved configs are sparse overrides on these defaults. schema_version 2 = the 2026-12-10 registry integration pass (CONFIG_SCHEMA §15).",
   "types": {
     "bool": "true/false",
     "int": "integer within range",
@@ -144,7 +144,7 @@
     {
       "id": "rng",
       "label": "Randomness",
-      "doc": "Per-domain salts: reroll one domain (names, politics, terrain...) while keeping the rest of the world. SIM_CONTRACT \u00a713.2."
+      "doc": "Per-domain salts: reroll one domain (names, politics, terrain...) while keeping the rest of the world. SIM_CONTRACT §13.2."
     }
   ],
   "systems": {
@@ -1571,8 +1571,10 @@
         "high": 1.6,
         "rampant": 2.5
       },
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.war_frequency",
@@ -1694,8 +1696,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.law_harshness",
@@ -1715,8 +1719,10 @@
         2.0
       ],
       "owner_decision": 3,
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it, or valley talk that reads it (two Chronicles grown 20 years apart in it were the same)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.succession_laws",
@@ -1989,7 +1995,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Save keyframe cadence (a multiple of 10). Golden hashes are always per decade (SIM_CONTRACT \u00a716), independent of this.",
+      "doc": "Save keyframe cadence (a multiple of 10). Golden hashes are always per decade (SIM_CONTRACT §16), independent of this.",
       "range": [
         10,
         50
@@ -2325,7 +2331,10 @@
         1.0,
         1000.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "time.days_per_season",
@@ -2605,7 +2614,10 @@
         "personality",
         "anyone"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "magic.backlash",
@@ -2643,7 +2655,7 @@
         "magic",
         "chronicle.people"
       ],
-      "doc": "Enabled schools, by core substance id (one school = one substance = one skill, MAGIC \u00a72). Default: the 6 v1 schools; rot, mind and air come in at M9 (lead decision 2026-12-10). Theme names (Pyre, Rime, Tempest, Tide, Earthcraft, Litany...) live in the theme pack.",
+      "doc": "Enabled schools, by core substance id (one school = one substance = one skill, MAGIC §2). Default: the 6 v1 schools; rot, mind and air come in at M9 (lead decision 2026-12-10). Theme names (Pyre, Rime, Tempest, Tide, Earthcraft, Litany...) live in the theme pack.",
       "options": [
         "heat",
         "cold",
@@ -2712,7 +2724,10 @@
         200000
       ],
       "scope": "machine",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "combat.style",
@@ -2930,7 +2945,7 @@
         "dialogue",
         "content.text"
       ],
-      "doc": "off: no blood, empty nooses, shrouded mounds, bloodless gibs (wood/cloth chips). low (the reference's level): dried stains, bones, hooded hanged figures cut down within a day, dry remains in gibbets, no flesh. full: fresh blood that dries into stains, voxel gibs, remains keep their clothing, bodies left at gallows and battlefields. Never on children; never in cosy interiors except as an event. Display only: the sim state and hash never depend on it (STYLE_RULES \u00a77.2, SIM_CONTRACT \u00a714.4).",
+      "doc": "off: no blood, empty nooses, shrouded mounds, bloodless gibs (wood/cloth chips). low (the reference's level): dried stains, bones, hooded hanged figures cut down within a day, dry remains in gibbets, no flesh. full: fresh blood that dries into stains, voxel gibs, remains keep their clothing, bodies left at gallows and battlefields. Never on children; never in cosy interiors except as an event. Display only: the sim state and hash never depend on it (STYLE_RULES §7.2, SIM_CONTRACT §14.4).",
       "options": [
         "off",
         "low",
@@ -2954,7 +2969,7 @@
         "content.poi",
         "fire_response"
       ],
-      "doc": "Game days for event gore to be cleaned, buried or cut down by NPCs (visible remediation, STYLE_RULES \u00a77.2).",
+      "doc": "Game days for event gore to be cleaned, buried or cut down by NPCs (visible remediation, STYLE_RULES §7.2).",
       "range": [
         0.5,
         30.0
@@ -2983,8 +2998,10 @@
         2.0
       ],
       "owner_decision": 3,
-      "reach": "pending",
-      "reach_waits_on": "the valley hiding its dark places (today only the inn's opening reads it, with no gate yet)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "content.dark_events",
@@ -3440,7 +3457,10 @@
       "unavailable": [
         "full"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.companion_cap",
@@ -3456,7 +3476,10 @@
         0,
         4
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.companion_death",
@@ -3481,7 +3504,7 @@
         "conditions",
         "crafting"
       ],
-      "doc": "Survival needs (GAPS G-5). off: none. wet_cold: body temperature from MatterSim ambient + soak + clothing insulation; cold slows stamina regen then grip; hypothermia downs you (a 'rescued' defeat). full: wet_cold + hunger (one meal per game day restores; two missed meals give -25% stamina regen; never kills, it downs) + fatigue (sleep resets; 48 h awake blurs vision and slows Will regen). Cooked-food buffs apply at every setting (CRAFTING \u00a79). full lands at M11.",
+      "doc": "Survival needs (GAPS G-5). off: none. wet_cold: body temperature from MatterSim ambient + soak + clothing insulation; cold slows stamina regen then grip; hypothermia downs you (a 'rescued' defeat). full: wet_cold + hunger (one meal per game day restores; two missed meals give -25% stamina regen; never kills, it downs) + fatigue (sleep resets; 48 h awake blurs vision and slows Will regen). Cooked-food buffs apply at every setting (CRAFTING §9). full lands at M11.",
       "options": [
         "off",
         "wet_cold",
@@ -3528,7 +3551,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.background_mode",
@@ -3665,7 +3691,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "systems.succession_crises",
@@ -3677,7 +3706,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "systems.dynamic_roads",
@@ -3813,7 +3845,10 @@
         64.0
       ],
       "scope": "machine",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "rng.salt.sys",
@@ -3824,7 +3859,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'sys' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'sys' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3840,7 +3875,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'wg' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'wg' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3856,7 +3891,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'gen' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'gen' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3872,7 +3907,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'dem' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'dem' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3888,7 +3923,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'eco' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'eco' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3904,7 +3939,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'ppl' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'ppl' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3920,7 +3955,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'pol' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'pol' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3936,7 +3971,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'inj' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'inj' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3952,7 +3987,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'fire' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'fire' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3968,7 +4003,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'mon' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'mon' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -3985,7 +4020,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'qst' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'qst' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -4001,7 +4036,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'cnt' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'cnt' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -4018,7 +4053,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'trv' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'trv' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -4035,7 +4070,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'mag' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'mag' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -4686,7 +4721,10 @@
         400000
       ],
       "scope": "machine",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "magic.npc_cast_budget",
@@ -4722,7 +4760,10 @@
         40000
       ],
       "scope": "machine",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "combat.arms_level",
@@ -5032,7 +5073,10 @@
         "deep"
       ],
       "scope": "player",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "crafting.variance",
@@ -5363,7 +5407,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "people.disease_virulence",
@@ -5535,7 +5582,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'crf' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'crf' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -5552,7 +5599,7 @@
       "read_by": [
         "chronicle.history"
       ],
-      "doc": "Salt mixed into every 'plr' stream (SIM_CONTRACT \u00a74.1). Change it to reroll this domain only.",
+      "doc": "Salt mixed into every 'plr' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only.",
       "range": [
         0,
         4294967295
@@ -5593,7 +5640,10 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.watch_reach_km",
@@ -5612,7 +5662,10 @@
         20.0
       ],
       "unit": "km",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.levy_named_max",
@@ -5630,7 +5683,10 @@
         0,
         8
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.levy_fell_rate",
@@ -5648,7 +5704,10 @@
         0.0,
         0.9
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.levy_wounded_rate",
@@ -5666,7 +5725,10 @@
         0.0,
         0.9
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.recent_succession_days",
@@ -5685,7 +5747,10 @@
         3650
       ],
       "unit": "days",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.directive_days",
@@ -5885,7 +5950,10 @@
         500
       ],
       "live": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.requisition_days",
@@ -5903,7 +5971,10 @@
         60
       ],
       "live": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.levy_days",
@@ -5921,7 +5992,10 @@
         60
       ],
       "live": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.war_band_scale",
@@ -5939,7 +6013,10 @@
         3.0
       ],
       "live": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.manor_raid_rate",
@@ -5957,7 +6034,10 @@
         4.0
       ],
       "live": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.manor_produce_scale",
@@ -5975,7 +6055,10 @@
         3.0
       ],
       "live": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "player.manor_war_tax",
@@ -5993,7 +6076,10 @@
         2000
       ],
       "live": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.battle_troops_per_soldier",
@@ -6011,7 +6097,10 @@
         1,
         1000
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.battle_slice_min",
@@ -6029,7 +6118,10 @@
         2,
         40
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.battle_slice_max",
@@ -6047,7 +6139,10 @@
         2,
         40
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.battle_meet_km",
@@ -6065,7 +6160,10 @@
         0.1,
         20.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.battle_leave_m",
@@ -6083,7 +6181,10 @@
         10.0,
         500.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.tithe_every_days",
@@ -6102,7 +6203,10 @@
         60
       ],
       "unit": "days",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.tithe_war_bp",
@@ -6121,7 +6225,10 @@
         2000
       ],
       "unit": "bp",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.toll_base_cp",
@@ -6140,7 +6247,10 @@
         200
       ],
       "unit": "cp",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.toll_max_cp",
@@ -6159,7 +6269,10 @@
         1000
       ],
       "unit": "cp",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.refugee_walkers_max",
@@ -6178,7 +6291,10 @@
         8
       ],
       "unit": "people",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "politics.refugee_food_bp",
@@ -6197,7 +6313,10 @@
         3000
       ],
       "unit": "bp",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_phase_b_reach.gd"
+      ]
     },
     {
       "key": "time.live_politics_days",
@@ -7001,7 +7120,7 @@
       "knobs": [
         "rng.salt.sys"
       ],
-      "doc": "Structural: apply-order shuffle, ID-hash salt, diagnostics. No intensity; salt only (SIM_CONTRACT \u00a713.3)."
+      "doc": "Structural: apply-order shuffle, ID-hash salt, diagnostics. No intensity; salt only (SIM_CONTRACT §13.3)."
     },
     {
       "stream": "worldgen.provinces",
@@ -7176,7 +7295,7 @@
         "magic.fire_spread_in_towns",
         "settlement.firebreak_density"
       ],
-      "doc": "Abstract spread outside the Bubble (SIM_CONTRACT \u00a712)."
+      "doc": "Abstract spread outside the Bubble (SIM_CONTRACT §12)."
     },
     {
       "stream": "fire.casualties",
@@ -7306,7 +7425,7 @@
         "quests.reward_scale",
         "dungeon.loot_richness"
       ],
-      "doc": "Quest rewards (split from content.loot, QUESTS \u00a712)."
+      "doc": "Quest rewards (split from content.loot, QUESTS §12)."
     },
     {
       "stream": "content.text",
@@ -8042,7 +8161,7 @@
   "option_migrations": {
     "magic.schools": {
       "since_schema": 2,
-      "doc": "theme school names -> core substance ids (MAGIC \u00a72); Tide had no school in v1",
+      "doc": "theme school names -> core substance ids (MAGIC §2); Tide had no school in v1",
       "map": {
         "pyre": "heat",
         "rime": "cold",

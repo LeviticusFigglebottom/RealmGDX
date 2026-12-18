@@ -833,6 +833,7 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> void:
 	if hub_notables == null:
 		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
+		_JourneyKnobs.apply_notables(hub_notables, _JourneyKnobs.overrides_of(self))
 		var sr := hub_notables.seed_from_chronicle(chronicle, 48)
 		if not bool(sr.get("ok", false)):
 			hub_notables = null

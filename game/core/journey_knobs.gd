@@ -45,10 +45,17 @@ const DEFAULT_WEATHER_BIOME := "temperate_meadow"
 ## The history a journey opens on when the realm's rules leave history.epoch_years alone (the established prologue).
 const DEFAULT_PROLOGUE_YEARS := 5
 
-## ValleySpellCaster.knobs keys that are world knobs (the machine-scope budgets stay the machine's).
+## ValleySpellCaster.knobs keys (world magic/fire knobs + explicit machine-scope budgets).
 const CASTER_KEYS: Array[String] = [
 	"magic.cost_scale", "magic.backlash", "magic.cast_variance", "magic.will_regen", "magic.schools",
+	"magic.cell_cap", "magic.cells_per_second", "magic.burning_cells_cap", "perf.matter_radius_m",
 	"sim.fire_response", "sim.fire_response_delay_s",
+]
+
+## NotablesV2Sim.configure keys (Council politics, plots, elections, succession crises & law harshness).
+const NOTABLES_KEYS: Array[String] = [
+	"politics.law_harshness", "politics.election_volatility", "politics.plot_rate",
+	"politics.succession_crisis_rate", "systems.plots", "systems.succession_crises",
 ]
 
 ## WeaponSkills.configure keys (the valley's use-based weapon skills, ProgressionWorld.weapon_skills).
@@ -165,21 +172,48 @@ static func apply_caster(knobs: Dictionary, ov: Dictionary) -> void:
 			knobs[k] = ov[k]
 
 
-## Sets the journey's skill knobs on a ProgressionWorld's weapon skills (nothing when the journey leaves them alone).
-## Returns configure()'s result ({"ok": true} when nothing applies).
+## Sets the journey's progression knobs on ProgressionWorld (weapon_skills, companion_party, property_deeds).
+## Returns {"ok": true} when nothing applies or all applied cleanly.
 static func apply_progression(progression: Object, ov: Dictionary) -> Dictionary:
 	if progression == null or ov.is_empty():
 		return {"ok": true}
+	var last_res: Dictionary = {"ok": true}
 	var cfg := {}
 	for k: String in SKILL_KEYS:
 		if ov.has(k):
 			cfg[SKILL_KEYS[k]] = float(ov[k])
 	var ws: Variant = progression.get(&"weapon_skills")
-	if cfg.is_empty() or not (ws is Object) or ws == null:
+	if not cfg.is_empty() and ws is Object and ws != null:
+		last_res = (ws as Object).call(&"configure", cfg)
+		if not bool(last_res.get("ok", false)):
+			push_warning("JourneyKnobs: the weapon skills refused the journey's knobs: %s" % String(last_res.get("error", "")))
+	if ov.has("player.companion_cap"):
+		var cp: Variant = progression.get(&"companion_party")
+		if cp is Object and cp != null:
+			(cp as Object).set(&"companion_cap", clampi(int(ov["player.companion_cap"]), 0, 4))
+	if ov.has("player.property_upkeep"):
+		var pd: Variant = progression.get(&"property_deeds")
+		if pd is Object and pd != null and (pd as Object).has_method(&"configure_upkeep"):
+			var pr: Dictionary = (pd as Object).call(&"configure_upkeep", float(ov["player.property_upkeep"]))
+			if not bool(pr.get("ok", false)):
+				push_warning("JourneyKnobs: property_deeds refused player.property_upkeep: %s" % String(pr.get("error", "")))
+				last_res = pr
+	return last_res
+
+
+## Sets the journey's Council / politics knobs on NotablesV2Sim. Returns configure()'s result.
+static func apply_notables(notables: Object, ov: Dictionary) -> Dictionary:
+	if notables == null or ov.is_empty():
 		return {"ok": true}
-	var res: Dictionary = (ws as Object).call(&"configure", cfg)
+	var cfg := {}
+	for k: String in NOTABLES_KEYS:
+		if ov.has(k):
+			cfg[k] = ov[k]
+	if cfg.is_empty():
+		return {"ok": true}
+	var res: Dictionary = notables.call(&"configure", cfg)
 	if not bool(res.get("ok", false)):
-		push_warning("JourneyKnobs: the weapon skills refused the journey's knobs: %s" % String(res.get("error", "")))
+		push_warning("JourneyKnobs: notables refused the journey's knobs: %s" % String(res.get("error", "")))
 	return res
 
 

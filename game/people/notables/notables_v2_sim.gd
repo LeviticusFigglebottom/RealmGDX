@@ -486,12 +486,19 @@ func configure(overrides: Dictionary) -> Dictionary:
 					return {"ok": false, "error": "election_volatility out of range [0.0, 2.0]"}
 				next_evol = fv
 			"plot_rate_scale", "politics.plot_rate":
-				if not _is_finite_number(v):
-					return {"ok": false, "error": "invalid plot_rate_scale"}
-				var fv := float(v)
-				if fv < 0.0 or fv > 3.0:
-					return {"ok": false, "error": "plot_rate_scale out of range [0.0, 3.0]"}
-				next_prate = fv
+				if v is String or v is StringName:
+					var ps := String(v).strip_edges().to_lower()
+					const PLOT_RATE_ENUM := {"none": 0.0, "low": 0.5, "medium": 1.0, "high": 1.5, "rampant": 2.5}
+					if not PLOT_RATE_ENUM.has(ps):
+						return {"ok": false, "error": "invalid politics.plot_rate enum: %s" % ps}
+					next_prate = float(PLOT_RATE_ENUM[ps])
+				else:
+					if not _is_finite_number(v):
+						return {"ok": false, "error": "invalid plot_rate_scale"}
+					var fv := float(v)
+					if fv < 0.0 or fv > 3.0:
+						return {"ok": false, "error": "plot_rate_scale out of range [0.0, 3.0]"}
+					next_prate = fv
 			"succession_crisis_rate", "politics.succession_crisis_rate":
 				if not _is_finite_number(v):
 					return {"ok": false, "error": "invalid succession_crisis_rate"}
