@@ -38,7 +38,10 @@ const DATA_FILE := "combat/voxel_gear_volumes.json"
 const DEFAULT_TIER := "steel"
 const SURFACES := {"MATTE": 0, "LEAF": 1, "STONE": 2, "WOOD": 3, "METAL": 4, "GLASS": 5, "SOIL": 6, "CLOTH": 7, "SKIN": 8}
 const FORM_TO_ITEM := Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0))
-const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0))
+## A handle lies slanted across the palm (HandMesh): GRIP_FRAME turned by this about the bone's x, blade end away from
+## the forearm. RigPoseKit and ViewModel turn the hand back by it, so a pose still says where the weapon points.
+const GRIP_SLANT := 0.26
+const GRIP_FRAME := Basis(Vector3(1, 0, 0), Vector3(0, -0.25708055, 0.96638998), Vector3(0, -0.96638998, -0.25708055))
 const FOREARM_FRAME := Basis(Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0))
 ## Crease shading by how many of a corner's three neighbours are solid (3 = open). Softer than the world's
 ## 0.5 / 0.68 / 0.84: at a centimetre a voxel the world's values draw a black line round every ring and rivet.
@@ -65,7 +68,10 @@ static var _mesh_cache := {}
 ## Interactive bow: the limbs bend through the exported draw steps (rest to full; a step's mesh is built the
 ## first time it is shown), while the nock marker and the nocked arrow slide smoothly between them.
 class BowRig extends Node3D:
+	const ARROW_SIDE := 0.0205      # from the riser's middle to the shaft
 	var draw_amount := 0.0
+	var empty := false              # first person: the arrow has gone, only the string moves
+	var laid := 0.0                 # first person: an arrow lies ready on the undrawn bow (0 none .. 1 on the string)
 	var mesh_inst: MeshInstance3D
 	var nock: Marker3D
 	var arrow_node: Node3D
@@ -90,8 +96,12 @@ class BowRig extends Node3D:
 		var b: Vector3 = frames[mini(i + 1, frames.size() - 1)].nock
 		nock.position = a.lerp(b, k - float(i))
 		if arrow_node != null:
-			arrow_node.visible = draw_amount > 0.02
-			arrow_node.position = nock.position
+			var on := 1.0 if draw_amount > 0.02 and not empty else laid
+			arrow_node.visible = on > 0.02
+			# It lies against the bow's left side, on top of the hand, and slides on from behind.
+			var along := (Vector3(ARROW_SIDE, nock.position.y, 0.0) - nock.position).normalized()
+			arrow_node.basis = Basis(Vector3.UP.cross(along).normalized(), Vector3.UP, along)
+			arrow_node.position = nock.position - along * 0.6 * (1.0 - on)
 
 
 ## Interactive staff: the crystal's glow voxels brighten with charge (an instance parameter on the shared

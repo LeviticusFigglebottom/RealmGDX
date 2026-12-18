@@ -3074,6 +3074,7 @@ func _begin_melee_swing(heavy: bool) -> Dictionary:
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
 		var in_hand := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
 		weapon_trail_vfx.near_fade = WeaponTrailVfx.NEAR_FADE_HAND if in_hand else WeaponTrailVfx.NEAR_FADE_WORLD
+		weapon_trail_vfx.lens = player_ctrl.cam if in_hand else null
 		var steel := _equipped_vm_weapon if in_hand else _equipped_world_weapon
 		if is_instance_valid(steel):
 			weapon_trail_vfx.attach_to_weapon(steel)      # the one this view shows
@@ -3219,6 +3220,14 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
+	# little way out along that sight line (the bow in the view is drawn small and near).
+	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
+	if fp_bow:
+		var eye: Vector3 = player_ctrl.cam.global_position
+		proj.show_from(eye + (ViewModel.seen_at(player_ctrl.cam, _equipped_vm_weapon.global_position) - eye).normalized() * 1.1)
+	elif is_instance_valid(_equipped_world_weapon):
+		proj.show_from(_equipped_world_weapon.global_position)
 
 	_set_bow_rig_draw(0.0)
 	_bow_draw_t = 0.0

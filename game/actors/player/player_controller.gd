@@ -289,6 +289,8 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 	if vm != null:
 		vm.look_sway_enabled = not motion_reduction
 		vm.sway_strength = 0.0 if motion_reduction else clampf(0.4 + 0.6 * head_bob, 0.0, 1.2)
+		if prefs_store.has_pref("camera.fp_weapon_distance"):
+			vm.set_distance(float(prefs_store.get_pref(slot, "camera.fp_weapon_distance")))
 		if motion_reduction:
 			vm.reset_springs()
 	if cam != null:

@@ -2479,7 +2479,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g33_ok := (
 		bool(en_rep.get("ok", false)) and bool(ps_rep.get("ok", false))
-		and en_keys == 380 and ps_keys == 380 and plural_count == 19
+		and en_keys >= 380 and ps_keys == en_keys and plural_count == 19  # a new setting adds its key: both tables must hold the same
 		and bool(parity.get("ok", false)) and float(parity.get("parity_pct", 0.0)) == 100.0
 		and (parity.get("placeholder_mismatches", []) as Array).is_empty()
 		and bool(exp_stats.get("all_ge_135", false)) and float(exp_stats.get("min_ratio", 0.0)) >= 1.35
@@ -2678,11 +2678,11 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g35_ok := (
 		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
-		and rel_pref_cnt == 42 and rel_act_cnt == 127   # Ctrl+F1 dev chord (c2a39d6a) made it 127, as the label and InputBinder say
+		and rel_pref_cnt == 43 and rel_act_cnt == 127   # Ctrl+F1 dev chord (c2a39d6a) made it 127, as the label and InputBinder say
 		and rel_boot_ok and rel_orph_delta == 0
 	)
 	_gate("G35", "Pillar 5", g35_ok,
-		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (42 prefs/127 actions) & bootable launcher.tscn",
+		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (43 prefs/127 actions) & bootable launcher.tscn",
 		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta])
 	_metrics["windows_release_ready"] = g35_ok
 	_digest_records["g35_windows_release"] = {"main_scene": main_sc, "preset_ok": preset_ok, "scenes": sc7_present, "boot_ok": rel_boot_ok}

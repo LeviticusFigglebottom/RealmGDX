@@ -431,6 +431,7 @@
     "prefs.camera.perspective": "Camera Perspective",
     "prefs.camera.fov_deg": "Vertical Field of View ({deg}°)",
     "prefs.camera.head_bob": "First-Person Head Bob",
+    "prefs.camera.fp_weapon_distance": "First-Person Weapon Distance ({pct}%)",
     "prefs.camera.tp_fov_deg": "Third-Person Field of View ({deg}°)",
     "prefs.camera.tp_shoulder_offset_m": "Third-Person Shoulder Offset ({m} m)",
     "prefs.camera.tp_distance_m": "Third-Person Camera Distance ({m} m)",

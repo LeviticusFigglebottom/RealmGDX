@@ -119,6 +119,7 @@ var _edge_tip := Vector3.ZERO  # the weapon tip (actor space) at the last posed 
 var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
+var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
@@ -354,7 +355,7 @@ func _press_attack(d: StringName) -> void:
 		return
 	_auto_swing = d == &"auto"
 	if _auto_swing:
-		var chain := CombatData.simple_chain(family)
+		var chain := CombatData.simple_chain(_chain_family())
 		if _clock - _last_attack_clock > CHAIN_RESET:
 			_chain = 0
 		d = chain[_chain % chain.size()] if not chain.is_empty() else &"right"
@@ -372,6 +373,14 @@ func _press_attack(d: StringName) -> void:
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
 		_last_attack_clock = _clock      # buffered into the combo window
+
+
+## Whose chain of simple blows the weapon in hand follows: a spear leads with the thrust (movesets.json, polearm), in
+## both views; its timing, cost and reach stay those of the family it is armed as.
+func _chain_family() -> StringName:
+	if weapon != null and is_instance_valid(weapon) and String(weapon.get_meta(&"archetype", "")) == "ash_spear":
+		return &"polearm"
+	return family
 
 
 func _set_block(on: bool, d: StringName) -> void:
@@ -443,7 +452,7 @@ func tick(dt: float) -> void:
 		_block_t += dt
 	# Simple style: a held auto swing turns into the family's heavy direction.
 	if _auto_swing and fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
-		fsm.retarget(CombatData.simple_heavy(family))
+		fsm.retarget(CombatData.simple_heavy(_chain_family()))
 	fsm.tick(dt)
 	if fsm.heavy and fsm.is_attack() and _paid_heavy != fsm.swing_id:
 		_paid_heavy = fsm.swing_id      # the heavy surcharge, once per swing
@@ -926,6 +935,7 @@ func play_gesture(kind: StringName) -> void:
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
+	_face_turn()
 	_edge_roll()
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
 	var off := rig.held(&"weapon_l")
@@ -934,7 +944,29 @@ func _pose(pose: Dictionary) -> void:
 
 ## Gear without an edge to lead with, and gear with one true edge (the rest lead with whichever is nearer).
 const EDGE_NONE: Array[String] = ["flanged_mace", "spell_staff", "recurve_bow"]
-const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", "halberd"]
+const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", "halberd", "lucerne_warhammer"]
+## Weapons with a second face for the heavy blow: the war hammer lands light blows with the hammer (the item's +Z) and
+## heavy ones with the beak (-Z), in both views (weapons lane, 12-17; first person: ViewModel._face).
+const FACE_TURNS: Array[String] = ["lucerne_warhammer"]
+## Round hafts: the edge is brought onto the cut by rolling the haft in the hands, not by turning the wrist (a wrist
+## cannot follow a cut through a quarter turn and more; the fingers let a round haft through).
+const HAFT_ROLLS: Array[String] = ["lucerne_warhammer", "great_dane_axe", "halberd", "battle_axe", "ash_spear"]
+
+
+## Every pose starts from the weapon's own place in the hand (the edge roll of a round haft turns it from there). And the
+## war hammer's haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
+## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
+func _face_turn() -> void:
+	if weapon == null or not (String(weapon.get_meta(&"archetype", "")) in HAFT_ROLLS):
+		return
+	if not weapon.has_meta(&"face_base"):
+		weapon.set_meta(&"face_base", weapon.basis)
+	var turn := 0.0
+	if String(weapon.get_meta(&"archetype", "")) in FACE_TURNS and fsm != null and fsm.is_attack() and fsm.heavy and fsm.clip != &"":
+		var c := style.clip(fsm.clip)
+		var a1 := float(c.active[1])
+		turn = smoothstep(0.0, float(c.windup) * 0.6, fsm.clip_t) * (1.0 - smoothstep(lerpf(a1, float(c.length), 0.5), float(c.length), fsm.clip_t))
+	weapon.basis = (weapon.get_meta(&"face_base") as Basis) * Basis(Vector3.UP, PI * turn)
 
 
 ## Through a cut's live frames the fist rolls the weapon about its own line so the edge leads the tip's travel
@@ -958,6 +990,8 @@ func _edge_roll() -> void:
 		var v := (tip - _edge_tip) / (ct - _edge_ct)
 		if v.length() > 0.05:
 			_edge_dir = v.normalized()
+	if _edge_clip != fsm.clip or ct < _edge_ct - 1e-5:
+		_edge_side = 0                             # a new cut chooses anew
 	if absf(ct - _edge_ct) > 1e-5 or _edge_clip != fsm.clip:
 		_edge_tip = tip
 		_edge_ct = ct
@@ -976,10 +1010,27 @@ func _edge_roll() -> void:
 	if want.length_squared() < 1e-4:
 		return
 	want = want.normalized()
+	if arch in FACE_TURNS and fsm.heavy:
+		want = -want                               # the beak leads
 	var ang := b.z.signed_angle_to(want, axis)
-	if not (arch in EDGE_SINGLE) and absf(ang) > PI * 0.5:
-		ang -= signf(ang) * PI                     # two edges: lead with the nearer
 	var hand := rig.bones[&"hand_r"] as Node3D
+	if not (arch in EDGE_SINGLE):
+		# Two edges: the one that leads is kept through the cut while the wrist can bring it on. Where it cannot (the
+		# keyed pose has the flat leading and the wrist at its limit), the other edge is taken if the wrist can bring
+		# that one nearer: choosing by the nearer angle alone left the flat leading for a tick at the tip's fastest.
+		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
+		if _edge_side == 0:
+			_edge_side = -1 if absf(ang) > PI * 0.5 else 1
+		var mine := ang if _edge_side > 0 else other
+		var theirs := other if _edge_side > 0 else ang
+		var left_mine := absf(mine * w - _wrist_kept(hand, axis, mine * w))
+		if left_mine > deg_to_rad(15.0) and absf(theirs * w - _wrist_kept(hand, axis, theirs * w)) < left_mine - deg_to_rad(10.0):
+			_edge_side = -_edge_side
+			mine = theirs
+		ang = mine
+	if arch in HAFT_ROLLS:
+		weapon.basis = weapon.basis * Basis(Vector3.UP, ang * w)      # (set anew from its base each pose, _face_turn)
+		return
 	var roll := _wrist_kept(hand, axis, ang * w)
 	if absf(roll) < 1e-5:
 		return
