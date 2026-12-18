@@ -41,24 +41,66 @@ Measured with `rig/figure/tools/bench_figures.gd` (50 villagers through `CrowdRi
 One mesh, one material and one draw per person; 15 body bones plus 16 for the face and hands. Residents more than 25 m
 away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); what that saves in physics is not measured.
 
+## Round two (2026-12-18), what changed
+
+- **Hair masses** (`figure_head.gd`, `_masses` and `_band`):
+  - tones in bands along the strands;
+  - a darker nape and part, a lit crown;
+  - hair is MATTE, with a warm wrap light in `rig_voxel.gdshader` and a faint bounce for grey and white hair.
+- **Elder** (bald with a beard):
+  - the scalp is in the skin's tone;
+  - sideburn locks join the horseshoe to the beard;
+  - the beard's cheek line is lower (all beards).
+- **Moustache**: rooted under the nose, proud of the lip, a darker underside.
+- **Smith**: the left hand stays on the anvil through the stroke (`resident_poses.gd`, AI-lane file, noted in `requests/people.md`).
+- **Hoe and shoulder carry**: the grip axis is reversed for the weapons lane's `down` fit. The ledger lies along the forearm (`ai_props.gd`).
+- **Kneel and crouch_fire** drop the animator's planted stance. That fixes canopy_kin's bare feet through the hems, a regression from the merge.
+- **Cloak, mantle, plaid, fur and hood collars** are pulled to the neck. The belt goes under the cloak.
+- **test_cover** measures every collar kind, as open air beside the neck. Hair is not counted as neck. A wholly covered neck is proven with a planted nape lump.
+
+## Where I stopped (keep current)
+
+- Branch `claude/prod-people`:
+  - pushed at the README commit after 3ba7c4b6;
+  - integration 4881c47a merged as c5f8fee5.
+- **Running when I stopped:** the scratchpad script `renders_a.sh` (faces in three lights, then the trade sheet into `.userdata/trade3/trades.png`), behind other lanes' window locks.
+  - The noon, dusk and inn face frames are done. The noon frame predates the beard and glow change; dusk and inn are newer.
+  - **The trade sheet on the merged tree was not yet rendered.** To redo it: `bash ../tools/gdrun.sh -w -t 1500 -- bash -c '"$GODOT" --path game --script res://rig/figure/tools/trade_sheet.gd -- out=<abs path>'`, then judge the props and the smith's left hand.
+  - Write any prop still wrong to `requests/weapons.md` (the hammer head is already there).
+- **Next, in order:**
+  1. The fur-cloak planted collar check (`test_cover.gd`, `_planted`): find why the fjordfolk woman's neck reads one surface out to 1.3 units on the head bone (print `f.ops._surfaces` and the materials she has).
+  2. The seven measured collar gaps (heroes' green cowl at the front, the kit traveller's mantle, the hoods of garren_pike and edyth_barrow): pull them in, re-shoot, rerun `test_cover.gd`.
+  3. The elder's mask: a greyer beard tone on dark skin, or a beard that thins at the cheek.
+  4. Re-shoot the noon faces, then copy the sheets into `frames/`. Delete the raw frames in `.userdata/h/fa|fb|fc` and `.userdata/p3` when the sheets are made.
+  5. Remove the scratch worktree: `git worktree remove` on `...\claude\s\683564861972\scratchpad\pre`.
+
 ## Gates
 
-Run on `claude/prod-people` after merging `claude/overhaul-integration` at abe8c832. Every test ended with rc 0 and no
-script errors.
+Round two, run on `claude/prod-people` after merging integration at 4881c47a. Every test ended with no script errors.
 
 | gate | result |
 |---|---|
-| `rig/figure/tests/test_cover.gd -- all` (179 people, 612 poses with the trade loops) | 942 passed, 0 failed |
-| `test_cover.gd` default (185 people with the settlement's strangers, 563 poses) | 908 passed, 0 failed |
-| planted faults in test_cover (neck, nape, shoulder, armpit, wrist, waist, hip, collar) | all caught |
-| test_body_rules | 2327 / 0 |
+| `test_cover.gd` default (people, strangers, planted faults) | 867 passed, 10 failed (below) |
+| `test_cover.gd -- all pose=stand` (179 people) | 885 passed, 7 failed (the same seven collars) |
+| `test_cover.gd -- all who=canopy_kin` (all poses, after the kneel fix) | 33 / 0 |
+| planted wide collars: flat collar, mantle, plate, hood, carried gear, plaid, cloak | all caught (22 to 97 mm) |
+| planted wide collar under a fur cloak | **not caught: the neck reads as unmeasured** |
+| planted skin through a wholly covered neck | caught |
+| test_body_rules | 1969 / 0 |
 | test_headgear | 557 / 0 |
 | test_hero_look | 301 / 301 |
-| test_windup_pose_face | 98 / 0 |
-| test_resident_schedules, test_valley_life | 13 / 0, 17 / 0 |
-| test_figure_sculpt, test_figures, test_rig, test_weapon_fit, test_shoulder_attach, test_swing_contact, test_arm_clear, test_bow_draw_pose, test_enemy_telegraph, test_npc_kits, test_anim_events, test_viewmodel_coverage | pass |
+| test_figures | 95 / 0 |
+| test_valley_life, test_resident_schedules | 17 / 0, 13 / 0 |
+| test_figure_sculpt | 13 / 1: hero drover, wayfarer and veteran "hand does not close round the grip". The hands are HandMesh's since the merge; the same with the people lane's elbow cap removed |
 
-Worst collar gap 6.3 mm; worst skin showing over a rim 3.1 mm; no skin through cloth in any blow, fall or death.
+Not rerun this round (nothing of theirs changed here): test_windup_pose_face, test_shoulder_attach, test_soles,
+test_relaxed_no_cost. test_arm_clear (12 failed), test_weapon_fit (10 failed) and test_hand_grip (41 failed) fail on
+the merged tree with or without the people lane's elbow cap: written to `requests/weapons.md`.
+
+**Collars measured but too wide (real, not fixed):** kit traveller 22 mm, hero masc lean short 38, hero masc heavy
+average 28, hero fem average short 38, hero fem broad tall 25, garren_pike 25 (hood), edyth_barrow 34 (hood). All are
+open air beside the neck at 0.15 to 0.75 above its joint. On the heroes it is the green shoulder cowl, which stands
+off at the front; from behind it lies close (`frames/cloaks_*`).
 
 ## Frames
 
@@ -69,21 +111,21 @@ Worst collar gap 6.3 mm; worst skin showing over a rim 3.1 mm; no skin through c
 | `work.png` | baker at work, smith, hoe, ledger and shoulder carry, four headings |
 | `ride_death.png` | the baker's bent elbow in a thrust, a rider from behind at halt and gallop, death_a |
 | `cloaks_front.png`, `cloaks_back.png` | six cloaks and mantles and a knight's plate, front and back (taken before the belt went under the cloak: the belt drawn on the cloaks' backs is gone since 694e3e8f) |
+| `cloaks_r2_upper.png` | round two: four cloaks, front (top) and back (bottom), shoulders and neck, after the belt fix and the collars pulled in |
 | `cloaks_belt_under.png` | two of them again after that fix: the belt in front, the cloak's back clear |
 | `heads_noon.png`, `heads_dusk.png`, `heads_inn.png` | 33 heads, 8 headings and 3 pitches |
 | `01_`, `02_`, `03_`, `leather.png` | turnarounds, the square at talking distance, leather under a low sun |
 
 ## Not done
 
-- **Collars test_cover cannot measure (they count as failures until it can).** It gives up where something lies over the
-  collar: a mantle (11 people), hood (10), cloak (10), plaid (7), fur cloak (1), plate (1), gear carried behind the neck
-  (12), the head's own bone over the rim (21). It also gives up where no cloth is beside the neck above its joint (33)
-  or where skin and cloth never meet (3), and for one soldier with no bare neck or cuff.
-- **Faces in profile** have a brow ledge, a dip at the root of the nose and a chin, but they are still shallow next to a
-  drawn face. The veteran's grey crop is warm now but still a cap of one tone.
-- **Props held in the trades** belong to the AI lane: the ledger is a closed block, the scythe blade is thin and the
-  smith's hammer is large for the hand.
-- **The smith's left hand** steadies the work only in the strike; while the hammer is up it hangs low and forward.
-- **Grey hair at dusk** still turns slate on its shaded side (the veteran), because the sky light is blue; at noon and by
-  the fire it reads warm.
+- **The fur-cloak collar check.** It is still unmeasured. Every fur-cloak wearer is a fjordfolk woman with long hair. The
+  probe reads her neck as one surface out to 1.3 units on the head bone, wider than the planted ring, so the ring is never
+  "beside" it. The cause is not found yet. Unmeasured counts as failed: the check fails.
+- **The elder** has an ebony skin tone, chosen by the preset, and a long white beard. The scalp is now in the skin's own
+  tone, and sideburns join the horseshoe to the beard. The beard's cheek line is lower. Read small, though, the face is
+  still a dark band between white brows and a white beard. The next step would be a lighter, greyer beard tone for dark
+  skin, or a beard that thins at the cheek.
+- **The veteran's crop** is banded (crown light, nape dark) and warm by the fire, but at dusk its shaded side is grey,
+  not slate.
+- **The smith's hammer head** is still forearm-sized (`requests/weapons.md`).
 - **No Linux build** of `gdx_figure`.
