@@ -956,8 +956,8 @@ func _vault_fight_frames(w: Node) -> void:
 			for turn_i in 16:
 				var at0: Vector3 = (mid + away * 2.0) / cfg0.voxel_scale - cfg0.voxel_offset
 				var clear := true
-				for t0: Vector2 in plates0:
-					clear = clear and Vector2(at0.x, at0.z).distance_to(t0) >= 32.0
+				for pl0: Vector2 in plates0:
+					clear = clear and Vector2(at0.x, at0.z).distance_to(pl0) >= 32.0
 				if clear:
 					break
 				away = away.rotated(Vector3.UP, 0.4 * (1.0 if turn_i % 2 == 0 else -1.0) * float(turn_i + 1))
