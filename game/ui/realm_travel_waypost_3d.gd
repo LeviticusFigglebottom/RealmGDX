@@ -63,6 +63,8 @@ const INTERACT_RADIUS_M := 3.6
 ## The valley's waypost (world metres): Belorgard square's east edge, on the highroad's north verge.
 const VALLEY_POST_XZ := Vector2(23.5, -7.75)
 const VALLEY_POST_YAW_DEG := 0.0
+const VAULT_POST_VOX := Vector2i(52, 246)     # the Sunken Vault: entrance tunnel, north side, past the stair foot
+const VAULT_POST_YAW_DEG := 90.0
 
 var current_scene_id: String = "valley"
 var dark_register: bool = false
@@ -147,21 +149,22 @@ static func compute_grounded_placement(scene_id: String, world_inst: Node) -> Di
 			return {"ok": false, "position": Vector3.ZERO, "yaw_deg": 0.0, "grounded": false, "scene_id": sid, "reason": "travel_by_door"}
 
 		"dungeon":
-			# Seated near the Sunken Vault hall threshold verge, clear of the Reliquary Altar (283,196)
-			# and Wave 8B traps/braziers.
+			# At the stair head: in the entrance tunnel (DungeonBuilder.TUNNEL_A) a few steps on from where the
+			# stair lets the player down, against its north wall, so it reads as the way-marker of the way in and
+			# not as a prop in the hall (lane scenes, round seven).
 			if world_inst.has_method(&"vpos"):
 				var floor_y := 48.0
 				var scfg: Variant = world_inst.get("scene_config")
 				if scfg != null and scfg.get("floor_y") != null:
 					floor_y = float(scfg.get("floor_y"))
-				var wpos_d: Vector3 = world_inst.call(&"vpos", Vector3(246.5, floor_y, 266.5))
+				var wpos_d: Vector3 = world_inst.call(&"vpos", Vector3(VAULT_POST_VOX.x + 0.5, floor_y, VAULT_POST_VOX.y + 0.5))
 				return {
 					"ok": wpos_d.is_finite(),
 					"position": wpos_d,
-					"yaw_deg": -36.0,
+					"yaw_deg": VAULT_POST_YAW_DEG,
 					"grounded": wpos_d.is_finite(),
 					"scene_id": sid,
-					"voxel": Vector3i(246, int(floor_y), 266),
+					"voxel": Vector3i(VAULT_POST_VOX.x, int(floor_y), VAULT_POST_VOX.y),
 				}
 			return {"ok": true, "position": Vector3(-2.4, 3.0, 0.4), "yaw_deg": -36.0, "grounded": true, "scene_id": sid}
 

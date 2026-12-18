@@ -75,6 +75,22 @@ func _run() -> void:
 		var d := Vector2(best.cell_to_world(rec.cell as Vector3).x - ap.x, best.cell_to_world(rec.cell as Vector3).z - ap.z).length()
 		ring_ok = ring_ok and d >= 2.9 and d <= 7.6 * sqrt(2.0)
 	_ok(ring_ok, "the bones lie around the altar, 3 m out and no farther than the hall's ring")
+	# Round seven: three heaps (or two) on open floor, apart, clear of fire and of the walk from the door to the altar.
+	var heaps: Array = summ.get("heaps", [])
+	var cfg: DungeonSceneConfig = dung.call("_ensure_scene_config")
+	var fires: Array[Vector2] = vf._fire_points(cfg)
+	var av := VaultFight._to_voxel(ap, cfg)
+	var heap_ok := heaps.size() == n
+	for c_v: Variant in heaps:
+		var c: Vector3i = c_v
+		var q := Vector2(c.x, c.z)
+		for f: Vector2 in fires:
+			heap_ok = heap_ok and q.distance_to(f) * cfg.voxel_scale >= VaultFight.FIRE_CLEAR_M - 0.01
+		heap_ok = heap_ok and VaultFight._seg_dist(q, VaultFight.HALL_DOOR_VOX, Vector2(av.x, av.z)) * cfg.voxel_scale >= VaultFight.DOOR_LINE_CLEAR_M
+		for o_v: Variant in heaps:
+			if o_v != c_v:
+				heap_ok = heap_ok and q.distance_to(Vector2((o_v as Vector3i).x, (o_v as Vector3i).z)) * cfg.voxel_scale >= VaultFight.HEAP_APART_M - 0.01
+	_ok(heap_ok, "each heap on its own cell, 2 m apart, %.1f m from fire (%d fires), off the door-altar walk (%s)" % [VaultFight.FIRE_CLEAR_M, fires.size(), str(heaps)])
 
 	# The same seed, planned again: the same bones.
 	var h1 := String(best.layout.get("layout_hash", ""))
@@ -110,6 +126,7 @@ func _run() -> void:
 	await _seconds(DungeonBestiary.STIR_S * 0.6)
 	st = vf.state()
 	_ok(int(st.up) == 0 and stirred.size() == n, "they stir first (%d rattles), none up yet: the warning" % stirred.size())
+	_ok(vf.dust_puffs == n and vf.captions_shown >= 1, "the warning is seen too: %d heaps shed dust, the rattle's caption on the player's strip (%d)" % [vf.dust_puffs, vf.captions_shown])
 	await _seconds(DungeonBestiary.STIR_S * 0.4 + 0.5)
 	st = vf.state()
 	_ok(int(st.up) == n, "after the stir they stand (%s)" % str(st))
@@ -117,6 +134,41 @@ func _run() -> void:
 	for rec: Dictionary in best.occupants:
 		full = full and (rec.ai as MonsterAI).hp >= (rec.ai as MonsterAI).max_hp - 0.01 and not bool(rec.risen)
 	_ok(full, "they rise at full health, their one reassembly kept for later")
+	# The hero's blow reaches them through DungeonFight (the valley's swing, unchanged).
+	await _frames(2)
+	_ok(hero.strike_host.is_valid() and vf.fight != null, "the hero's strike is bound to DungeonFight")
+	# The hero steps up to a skeleton, a metre off on a side with no stone between (rays from his chest).
+	var sp3 := hero.get_world_3d().direct_space_state
+	var row: Dictionary = {}
+	var stand := Vector3.INF
+	for r_v: Variant in best.get_lock_on_candidates(int(dung.get("local_slot")), false):
+		var r: Dictionary = r_v
+		if not stand.is_finite() and bool(r.get("valid", false)):
+			var f: Vector3 = r.get("feet", r["point"])
+			for k in 8:
+				var c := f + Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, TAU * float(k) / 8.0) + Vector3(0, 0.05, 0)
+				var q := PhysicsRayQueryParameters3D.create(c + Vector3(0, 1.1, 0), r["point"], HitSweeper.WORLD_LAYER, vf.fight_shot_exclude(0))
+				var down := PhysicsRayQueryParameters3D.create(c + Vector3(0, 1.0, 0), c + Vector3(0, -0.5, 0), HitSweeper.WORLD_LAYER, vf.fight_shot_exclude(0))
+				if sp3.intersect_ray(q).is_empty() and not sp3.intersect_ray(down).is_empty():
+					stand = c
+					row = r
+					break
+	var target: Dictionary = best.occupants[0]
+	for rec: Dictionary in best.occupants:
+		if String(rec.id) == String(row.get("id", "")):
+			target = rec
+	var tw: Vector3 = row.get("feet", Vector3.ZERO)
+	hero.global_position = stand if stand.is_finite() else hero.global_position
+	var to := Vector3(tw.x - hero.global_position.x, 0.0, tw.z - hero.global_position.z)
+	hero.face_yaw = atan2(to.x, to.z)
+	hero.rotation.y = hero.face_yaw
+	var hpc: PlayerController = dung.get("vault_hero_pc")
+	if hpc != null:
+		hpc.cam_yaw = atan2(-to.x, -to.z)      # (in first person the blade goes where the player looks)
+		hpc.cam_pitch = 0.0
+	var hp0 := (target.ai as MonsterAI).hp
+	var res: Dictionary = vf.fight.perform_swing(int(dung.get("local_slot")), false)
+	_ok(bool(res.get("hit", false)) and (target.ai as MonsterAI).hp < hp0, "a swing in reach lands on a skeleton (%s, hp %.0f -> %.0f) %s row=%s" % [String(res.get("target_id", "")), hp0, (target.ai as MonsterAI).hp, str(vf.fight.last_of(int(dung.get("local_slot")))), str(row).left(200)])
 	_finish(launcher)
 
 

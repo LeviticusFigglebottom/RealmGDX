@@ -1,4 +1,9 @@
 shader_type spatial;
+// Lit the way the hero is (game/rig/rig_voxel.gdshader): Lambert diffuse, a small matte sheen, the same light()
+// and no ambient-occlusion darkening of the light, so bone and the hero's cloth answer a fire the same way.
+render_mode diffuse_lambert, specular_schlick_ggx;
+
+#include "res://shaders/include/clouds.gdshaderinc"
 // P3 combat-feel: the barrow's occupants, one multimesh per species, whose parts move about their own joints.
 // CUSTOM0 = (joint of the part in rig space, part code: 0 trunk, 1 head, 2 arm_l, 3 arm_r, 4 leg_l, 5 leg_r,
 // 6 a spider's abdomen, 11..18 its legs). INSTANCE_CUSTOM = (weapon arm rad, trunk twist rad, leg swing rad, fall 0..1).
@@ -9,6 +14,8 @@ uniform int plan = 1;            // 0 bones (they come apart), 1 flesh on two le
 mat3 rx(float a) { float c = cos(a), s = sin(a); return mat3(vec3(1, 0, 0), vec3(0, c, s), vec3(0, -s, c)); }
 mat3 ry(float a) { float c = cos(a), s = sin(a); return mat3(vec3(c, 0, -s), vec3(0, 1, 0), vec3(s, 0, c)); }
 mat3 rz(float a) { float c = cos(a), s = sin(a); return mat3(vec3(c, s, 0), vec3(-s, c, 0), vec3(0, 0, 1)); }
+
+varying vec3 world_pos;
 
 void vertex() {
 	vec3 j = CUSTOM0.xyz;
@@ -47,7 +54,22 @@ void vertex() {
 	}
 	mat3 m = trunk * r;
 	vec3 at = trunk * j + m * (VERTEX - j);
-	if (plan == 0 && fall > 0.0) {
+	if (plan == 0 && fall > 1.5) {
+		// A heap (bones that have lain a long while: the vault's, INSTANCE_CUSTOM.w = 2): the ribs flat on their back,
+		// the legs and the left arm crossed over them, the skull sitting upright on top, the weapon arm laid beside.
+		int p = clamp(part, 0, 5);
+		mat3 f = mat3(1.0);
+		vec3 home = vec3(0.0, 0.14, 0.0);
+		if (p == 0) { f = rx(-1.40); home = vec3(0.0, 0.12, 0.12); }
+		else if (p == 1) { f = ry(0.45) * rx(-0.12); home = vec3(0.02, 0.30, -0.16); }
+		else if (p == 2) { f = ry(1.05) * rz(-1.50); home = vec3(0.16, 0.24, -0.30); }
+		else if (p == 3) { f = ry(-0.25) * rz(1.52); home = vec3(0.30, 0.05, -0.10); }
+		else if (p == 4) { f = ry(0.55) * rz(-1.48); home = vec3(0.20, 0.17, 0.02); }
+		else if (p == 5) { f = ry(-0.60) * rz(1.50); home = vec3(-0.22, 0.19, -0.06); }
+		m = f;
+		at = home + f * (VERTEX - j);
+		at.y = max(at.y, 0.012);
+	} else if (plan == 0 && fall > 0.0) {
 		// The bones let go of one another: each drops from its joint, turns flat and rests where it rolled.
 		float late[6] = float[](0.16, 0.0, 0.10, 0.04, 0.26, 0.22);
 		vec2 roll[6] = vec2[](vec2(0.02, -0.10), vec2(-0.34, 0.30), vec2(-0.36, 0.10), vec2(0.30, 0.16), vec2(-0.16, -0.06), vec2(0.20, 0.02));
@@ -68,6 +90,7 @@ void vertex() {
 		at.y = max(at.y, 0.012);
 	}
 	VERTEX = at;
+	world_pos = (MODEL_MATRIX * vec4(at, 1.0)).xyz;
 	NORMAL = normalize(m * NORMAL);
 }
 
@@ -81,4 +104,18 @@ void fragment() {
 	}
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 0.92;
+	SPECULAR = 0.25;
+	AO_LIGHT_AFFECT = 0.0;
+}
+
+void light() {
+	float shade = 1.0;
+	if (LIGHT_IS_DIRECTIONAL) {
+		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
+	}
+	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	vec3 h = normalize(VIEW + LIGHT);
+	float s = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 64.0, 0.08)) * 0.25 * 0.35;
+	SPECULAR_LIGHT += s * ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
 }

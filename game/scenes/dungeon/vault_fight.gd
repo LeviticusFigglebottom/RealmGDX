@@ -6,8 +6,10 @@ extends Node
 ## warning), then stand, never within 3 m of the hero. They use the barrow's bestiary unchanged: its brains, its
 ## EncounterTuning numbers, its bodies. No number of the fight is written here.
 ##
-## Not yet: the hero's swing against them goes through DungeonFight (the next step, agreed with combat-feel), so
-## the dungeon mounts this only when asked (`Dungeon.mount_vault_fight`, the frame tools); players do not meet it.
+## The hero's swing reaches them through DungeonFight (combat/dungeon_fight.gd, the valley's swing moved out
+## unchanged): this node is its host for the vault and points the hero's RigActor.strike_host at it. The vault owns
+## no number of the fight; combat-feel owns the profiles. The dungeon mounts this only when asked
+## (`Dungeon.mount_vault_fight`, the frame tools and tests); players do not meet it until combat-feel's swing lands.
 ## One per vault; `rows` carries one entry per joined player slot.
 
 const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room", matter = ""}]
@@ -16,6 +18,14 @@ const HERO_CLEAR_M := 3.0              # none stands within this of a hero when 
 const HEADROOM_VOX := 28               # a stand cell has this much air above it (1.75 m)
 const DOWNED_S := 3.0                  # a downed hero stands again at the altar after this (the vault's revive)
 const RATTLE := &"bone_rattle"
+const RATTLE_CAPTION := "Bones rattle and stir on the floor"
+const HEAP_RING_M := Vector2(3.0, 7.0)   # the heaps lie this far from the altar
+const HEAP_APART_M := 2.0
+const DOOR_LINE_CLEAR_M := 1.6         # none on the walk from the hall's way in to the altar
+const FIRE_CLEAR_M := 2.6              # no heap, and no stand cell, this near a fire (it would burn the bone white)
+const OPEN_VOX := 12                   # a heap's floor is open 0.75 m around it (eight ways)
+const NEAR_SHAFT := 48                 # the heaps are drawn from this many good cells nearest the daylight shaft
+const HALL_DOOR_VOX := Vector2(160.0, 264.0)   # where the entrance tunnel (DungeonBuilder.TUNNEL_A) meets the hall
 
 var dungeon: Node3D = null
 var bestiary: DungeonBestiary = null
@@ -23,6 +33,11 @@ var seal_set := false                  # the first seal is in: the bones are (or
 var woken := false
 var summary: Dictionary = {}
 var _reach: Dictionary = {}
+var dust_puffs := 0                    # the visible warnings shown (tests)
+var captions_shown := 0                # the rattle's caption, pushed to a shown strip (tests)
+var fight: DungeonFight = null
+var _hitstop_t := 0.0
+var _said_this_wake := false
 var _downed_t: Dictionary = {}         # slot -> seconds down
 
 
@@ -38,6 +53,8 @@ func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionar
 	var lo: Vector3i = DungeonBuilder.HALL.lo
 	var hi: Vector3i = DungeonBuilder.HALL.hi
 	_reach = _hall_reach(b, lo, hi)
+	var fires := _fire_points(cfg)
+	_drop_near(_reach, fires, FIRE_CLEAR_M / cfg.voxel_scale)
 	var c := Vector3i(roundi(altar_v.x), DungeonBuilder.FY, roundi(altar_v.z))
 	var room_lo := Vector3i(maxi(lo.x, c.x - RING_MAX_VOX), lo.y, maxi(lo.z, c.z - RING_MAX_VOX))
 	var room_hi := Vector3i(mini(hi.x, c.x + RING_MAX_VOX), hi.y, mini(hi.z, c.z + RING_MAX_VOX))
@@ -47,6 +64,8 @@ func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionar
 	add_child(bestiary)
 	summary = bestiary.setup(built, _reach, vault_seed, dungeon.global_position, cfg.voxel_offset, build_visuals, ROSTER)
 	summary["dormant"] = bestiary.lie_dormant()
+	summary["heaps"] = _lay_heaps(Vector2(altar_v.x, altar_v.z), cfg, vault_seed)
+	summary["fires"] = fires.size()
 	summary["reach_cells"] = _reach.size()
 	bestiary.stirring.connect(_on_stirring)
 	var rb: Variant = dungeon.get(&"reliquary_bridge")
@@ -54,7 +73,195 @@ func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionar
 		(rb as DungeonReliquaryBridge).mechanism_updated.connect(_on_mechanism)
 		(rb as DungeonReliquaryBridge).panel_closed.connect(func(_s: int) -> void: _wake_if_due())
 	summary["ok"] = bestiary.occupants.size() > 0
+	fight = DungeonFight.new(self)
+	_bind_strike()
 	return summary
+
+
+## The hero's strike ticks go to DungeonFight (as the valley's do). Bows and staves do not strike.
+func _bind_strike() -> void:
+	var hero: Variant = dungeon.get(&"vault_hero")
+	if not (hero is RigActor) or not is_instance_valid(hero):
+		return
+	var sl := int(dungeon.get(&"local_slot"))
+	(hero as RigActor).strike_host = func(a: RigActor, t0: float, t1: float, a1: float) -> void:
+		if String(fight_archetype(sl)) in ["recurve_bow", "spell_staff"]:
+			return
+		fight.on_strike(sl, a, t0, t1, a1)
+
+
+# ------------------------------------------------------------------ DungeonFight host (the vault's)
+
+func fight_actor(_slot: int) -> RigActor:
+	var h: Variant = dungeon.get(&"vault_hero")
+	return h as RigActor if h is RigActor and is_instance_valid(h) else null
+
+
+func fight_ctrl(_slot: int) -> PlayerController:
+	var c: Variant = dungeon.get(&"vault_hero_pc")
+	return c as PlayerController if c is PlayerController and is_instance_valid(c) else null
+
+
+func fight_loadout(_slot: int) -> WeaponLoadoutController:
+	return dungeon.get(&"vault_loadout") as WeaponLoadoutController
+
+
+func fight_foes(_slot: int) -> Variant:
+	return bestiary
+
+
+func fight_profile(slot: int) -> String:
+	var c := fight_ctrl(slot)
+	return CombatProfiles.view_profile(c.view if c != null else &"tp")
+
+
+func fight_archetype(slot: int) -> String:
+	var l := fight_loadout(slot)
+	if l == null:
+		return CombatProfiles.ARCHETYPE_DEFAULT
+	return String(l.get_active_loadout().get("archetype", CombatProfiles.ARCHETYPE_DEFAULT))
+
+
+func fight_aim_ray(slot: int) -> Dictionary:
+	var c := fight_ctrl(slot)
+	if c != null and c.actor != null:
+		return c.aim_ray()
+	var a := fight_actor(slot)
+	var fy := a.face_yaw if a != null else 0.0
+	return {"origin": (a.global_position if a != null else Vector3.ZERO) + Vector3(0.0, 1.34, 0.0), "forward": Vector3(sin(fy), 0.0, cos(fy))}
+
+
+func fight_shot_exclude(slot: int) -> Array[RID]:
+	var out: Array[RID] = []
+	var a := fight_actor(slot)
+	if a == null:
+		return out
+	out.append(a.get_rid())
+	for hb_v: Variant in a._hurt_areas():
+		if hb_v is CollisionObject3D:
+			out.append((hb_v as CollisionObject3D).get_rid())
+	var w: Variant = dungeon.get(&"_walker")
+	if w is CollisionObject3D:
+		out.append((w as CollisionObject3D).get_rid())
+	return out
+
+
+func fight_feel(_slot: int) -> CombatFeelHooks:
+	return null          # combat-feel's hooks join the vault with its own round (requests/prod-combat-feel.md)
+
+
+func fight_trail(_slot: int) -> WeaponTrailVfx:
+	return null
+
+
+func fight_weapons(_slot: int) -> Array:
+	var a := fight_actor(0)
+	return [null, a.weapon if a != null else null]
+
+
+func fight_combat_sys() -> CombatSys:
+	return null
+
+
+func fight_audio(_slot: int) -> WorldAudioBridge:
+	return null
+
+
+func fight_hitstop(_slot: int, seconds: float) -> void:
+	_hitstop_t = seconds
+
+
+## Fire in the hall, as voxel (x, z): the builder's braziers and hearths, and every warm light the scene hung
+## big enough to burn bone white (fire bowls, the warden's braziers; not candles). Cold lamps and the daylight are
+## not fire.
+func _fire_points(cfg: DungeonSceneConfig) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var b: DungeonBuilder = dungeon.get(&"builder")
+	for key: String in ["braziers", "hearth"]:
+		for v: Variant in b.anchors.get(key, []):
+			if v is Vector3 or v is Vector3i:
+				out.append(Vector2(float(v.x), float(v.z)))
+	for n: Node in dungeon.find_children("*", "OmniLight3D", true, false):
+		var l := n as OmniLight3D
+		if l.light_color.r > l.light_color.b * 1.3 and l.light_energy >= 1.0 and l.omni_range >= 4.0 and l.is_inside_tree():
+			var v := _to_voxel(l.global_position, cfg)
+			if v.y < DungeonBuilder.FY + 40:          # at a standing height: wall torches high up do not burn bone
+				out.append(Vector2(v.x, v.z))
+	return out
+
+
+static func _drop_near(reach: Dictionary, pts: Array[Vector2], r_vox: float) -> void:
+	for p_v: Variant in reach.keys():
+		var p: Vector3i = p_v
+		for f: Vector2 in pts:
+			if Vector2(p.x, p.z).distance_to(f) < r_vox:
+				reach.erase(p)
+				break
+
+
+## Where the bones lie: open floor near the daylight shaft (the room's cool light), 3 to 7 m from the altar, clear of
+## fire and of the walk from the hall's way in to the altar, 2 m apart, in sight of the altar. The draw is RealmRng
+## on the vault seed among the good cells nearest the shaft, so one seed gives one layout. Returns the cells.
+func _lay_heaps(altar: Vector2, cfg: DungeonSceneConfig, vault_seed: int) -> Array:
+	var vs := cfg.voxel_scale
+	var shaft := Vector2(DungeonBuilder.SHAFT)
+	var good: Array[Vector3i] = []
+	for p_v: Variant in _reach.keys():
+		var p: Vector3i = p_v
+		var q := Vector2(p.x, p.z)
+		var d := q.distance_to(altar) * vs
+		if d < HEAP_RING_M.x or d > HEAP_RING_M.y:
+			continue
+		if _seg_dist(q, HALL_DOOR_VOX, altar) * vs < DOOR_LINE_CLEAR_M:
+			continue
+		var open := true
+		for k in 8:
+			var a := TAU * float(k) / 8.0
+			if not _reach.has(Vector3i(p.x + roundi(cos(a) * OPEN_VOX), p.y, p.z + roundi(sin(a) * OPEN_VOX))):
+				open = false
+				break
+		if open:
+			good.append(p)
+	good.sort_custom(func(x: Vector3i, y: Vector3i) -> bool:
+		var dx := Vector2(x.x, x.z).distance_squared_to(shaft)
+		var dy := Vector2(y.x, y.z).distance_squared_to(shaft)
+		return dx < dy or (dx == dy and (x.x < y.x or (x.x == y.x and x.z < y.z))))
+	var chosen: Array = []
+	var space := dungeon.get_world_3d().direct_space_state if dungeon.is_inside_tree() else null
+	var altar_eye: Vector3 = (dungeon.call(&"get_reliquary_altar_position") as Vector3) + Vector3(0, 1.6, 0)
+	for rec: Dictionary in bestiary.occupants:
+		if not bool(rec.get("dormant", false)):
+			continue
+		var pool := mini(good.size(), NEAR_SHAFT)
+		for t in 96:
+			if pool <= 0:
+				break
+			var i := RealmRng.draw_int_range(vault_seed, DungeonOccupants.FACTION_ENTITY, RealmRng.STREAM_MON_SPAWN, 7000 + int(rec.uid), t, 0, pool - 1)
+			if t >= 64:
+				pool = good.size()          # the near ones are all taken: any good cell
+			var c: Vector3i = good[i]
+			var ok := true
+			for o: Variant in chosen:
+				if Vector2(c.x, c.z).distance_to(Vector2((o as Vector3i).x, (o as Vector3i).z)) * vs < HEAP_APART_M:
+					ok = false
+					break
+			if ok and space != null:
+				var at := bestiary.cell_to_world(Vector3(c)) + Vector3(0, 0.3, 0)
+				ok = space.intersect_ray(PhysicsRayQueryParameters3D.create(altar_eye, at, 1)).is_empty()
+			if ok:
+				chosen.append(c)
+				rec.cell = Vector3(c)
+				rec.home = Vector3(c)
+				break
+	if bestiary.visuals_built:
+		bestiary.call(&"_sync_visuals", 0.0)
+	return chosen
+
+
+static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return p.distance_to(a + ab * t)
 
 
 static func _to_voxel(w: Vector3, cfg: DungeonSceneConfig) -> Vector3:
@@ -132,10 +339,59 @@ static func _clear(at: Vector3, heroes: Array[Vector3]) -> bool:
 	return true
 
 
+## The warning, three ways: the rattle, its caption on each player's strip, and for those who play without either
+## the heap shaking (OccupantBody) and shedding a puff of dust.
 func _on_stirring(_id: String, at: Vector3) -> void:
 	var au: Variant = dungeon.get(&"_audio")
 	if au is DungeonAudio and (au as DungeonAudio).has(RATTLE):
 		(au as DungeonAudio).play(RATTLE, at, 2.0, 24.0, 0.15)
+	var rb: Variant = dungeon.get(&"reliquary_bridge")
+	if rb is DungeonReliquaryBridge and not _said_this_wake:
+		_said_this_wake = true                      # one line for the whole heap-field, not one per skeleton
+		for r: Dictionary in rows():
+			var strip: CaptionStrip = (rb as DungeonReliquaryBridge).get_slot_caption_strip(int(r.slot))
+			if strip == null:
+				strip = (rb as DungeonReliquaryBridge).ensure_slot_caption_strip(int(r.slot))
+			if strip != null and strip.push_caption(RATTLE, RATTLE_CAPTION, SoundBank.BUS_SFX):
+				captions_shown += 1
+	_dust(at)
+
+
+func _dust(at: Vector3) -> void:
+	dust_puffs += 1
+	if DisplayServer.get_name() == "headless":
+		return
+	var dust := CPUParticles3D.new()
+	dust.name = "BoneDust"
+	dust.one_shot = true
+	dust.amount = 56
+	dust.lifetime = 1.8
+	dust.explosiveness = 0.4
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	dust.emission_sphere_radius = 0.45
+	dust.direction = Vector3.UP
+	dust.spread = 70.0
+	dust.initial_velocity_min = 0.2
+	dust.initial_velocity_max = 0.6
+	dust.gravity = Vector3(0, -0.2, 0)
+	dust.scale_amount_min = 0.06
+	dust.scale_amount_max = 0.13
+	var q := QuadMesh.new()
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 1.0
+	q.material = m
+	dust.mesh = q
+	var g := Gradient.new()
+	g.set_color(0, Color(0.66, 0.62, 0.54, 0.6))
+	g.set_color(1, Color(0.58, 0.55, 0.49, 0.0))
+	dust.color_ramp = g
+	add_child(dust)
+	dust.global_position = at + Vector3(0, 0.15, 0)
+	dust.emitting = true
+	get_tree().create_timer(dust.lifetime + 0.5).timeout.connect(dust.queue_free)
 
 
 ## The players in the vault: one row per joined slot (the vault has its hero for its local slot today).
@@ -152,7 +408,12 @@ func _process(dt: float) -> void:
 	if bestiary == null or dungeon == null:
 		return
 	var frozen := bool(dungeon.call(&"is_reliquary_open")) or bool(dungeon.call(&"is_hazards_panel_open")) \
-		or bool(dungeon.call(&"is_alchemy_alcove_open"))
+		or bool(dungeon.call(&"is_alchemy_alcove_open")) or _hitstop_t > 0.0
+	_hitstop_t = maxf(0.0, _hitstop_t - dt)
+	if fight != null:
+		var hero: Variant = dungeon.get(&"vault_hero")
+		if hero is RigActor and is_instance_valid(hero) and not (hero as RigActor).strike_host.is_valid():
+			_bind_strike()                     # (a host freed under it, or the hero mounted after the fight)
 	var rs := rows()
 	bestiary.tick_combat(0.0 if frozen else dt, rs, frozen)
 	if frozen:
