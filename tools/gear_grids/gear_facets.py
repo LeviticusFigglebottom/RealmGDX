@@ -1,6 +1,6 @@
 """Faceted forms for the gear forge: the parts whose stepped edge would look false (blades, axe bits, hafts, bow
-limbs, shield faces) as low-poly geometry with crisp planes, painted in texels of the item's own grid. Parts that are
-carved (pommels, guards, bosses, rivets, ornament) stay voxels; both end in one mesh (gear_forge.cut).
+limbs, shield faces, guards, pommels) as low-poly geometry with crisp planes, painted in texels of the item's own grid.
+A part can ask to stay voxels (`"facet": false`); both end in one mesh (gear_forge.cut).
 
 Same part fields as the voxel ops in gear_forge.py. A face is four points (cm) and a material; a triangle repeats its
 last point. Docs: tools/gear_grids/README.md.
@@ -9,7 +9,6 @@ import math
 
 import numpy as np
 
-CARVED_ROLES = {"fitting", "inlay", "gem"}      # guards, rings and inlaid plates in these stay voxels unless they ask (`"facet": {}`)
 FACET_OPS = {}
 
 
@@ -19,7 +18,7 @@ def wants(p):
         return False
     if f is not None:
         return True
-    return p["op"] in FACET_OPS and (p["op"] == "loft" or p["role"] not in CARVED_ROLES)
+    return p["op"] in FACET_OPS
 
 
 def face(c, pts, role, shade, out):
@@ -216,6 +215,70 @@ def along(pts, n=None, at=None):
     return np.stack([np.interp(t, d, pts[:, k]) for k in range(pts.shape[1])], 1)
 
 
+def flat_shade(s):
+    return float(s) if not isinstance(s, (dict, list)) else float((s["s"] if isinstance(s, dict) else s)[0])
+
+
+def ball(f, c, p):
+    """A knob cut like a stone, or a wheel pommel: flat faces across its thinnest way, a bevel, a rim of plane sides."""
+    o, r = np.array(p["at"], float), np.array(p["r"], float)
+    ax = int(np.argmin(r))
+    u, v = [k for k in range(3) if k != ax]
+    n = p.get("sides", 6 if max(r) < 1.2 else (8 if max(r) < 2.8 else 12))
+    s = flat_shade(p.get("s", 1))
+    sec = [(math.cos(2 * math.pi * (i + 0.5) / n), math.sin(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
+    rings = []
+    for x, k in ((-1.0, 0.62), (-0.5, 1.03), (0.5, 1.03), (1.0, 0.62)):
+        ring = []
+        for a, b in sec:
+            q = o.copy()
+            q[ax] += x * r[ax]
+            q[u] += a * k * r[u]
+            q[v] += b * k * r[v]
+            ring.append(q)
+        rings.append(ring)
+    for k, dark in enumerate((0.45, 0.8, 0.45)):
+        for i in range(n):
+            j = (i + 1) % n
+            q = [rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]]
+            face(c, q, p["role"], s + dark, sum(q) / 4 - o)
+    for k, d in ((0, -1.0), (3, 1.0)):
+        out = np.zeros(3)
+        out[ax] = d
+        cap(c, rings[k], p["role"], s, out)
+
+
+def box(f, c, p):
+    """A block with its long edges planed off."""
+    lo = np.array([min(p[k]) for k in "xyz"], float)
+    hi = np.array([max(p[k]) for k in "xyz"], float)
+    ax = int(np.argmax(hi - lo))
+    u, v = [k for k in range(3) if k != ax]
+    h, o = (hi - lo) / 2, (hi + lo) / 2
+    b = min(0.22 * min(h[u], h[v]) * 2, 0.5)
+    s = flat_shade(p.get("s", 1))
+    sec = [(h[u], -h[v] + b), (h[u], h[v] - b), (h[u] - b, h[v]), (-h[u] + b, h[v]),
+           (-h[u], h[v] - b), (-h[u], -h[v] + b), (-h[u] + b, -h[v]), (h[u] - b, -h[v])]
+    rings = []
+    for x in (-h[ax], h[ax]):
+        ring = []
+        for a, e in sec:
+            q = o.copy()
+            q[ax] += x
+            q[u] += a
+            q[v] += e
+            ring.append(q)
+        rings.append(ring)
+    for i in range(8):
+        j = (i + 1) % 8
+        q = [rings[0][i], rings[0][j], rings[1][j], rings[1][i]]
+        face(c, q, p["role"], s + (0.0 if i % 2 == 0 else 0.35), sum(q) / 4 - o)
+    for k, d in ((0, -1.0), (1, 1.0)):
+        out = np.zeros(3)
+        out[ax] = d
+        cap(c, rings[k], p["role"], s + 0.2, out)
+
+
 def plate(f, c, p):
     """A flat piece cut from its outline; with an `edge` and shade steps it is an axe bit (see bit)."""
     s = p.get("s", 1)
@@ -272,7 +335,9 @@ def earclip(q):
                 continue
             if any(cr(q[i], q[j], q[o]) >= 0 and cr(q[j], q[m], q[o]) >= 0 and cr(q[m], q[i], q[o]) >= 0 for o in idx if o not in (i, j, m)):
                 continue
-            ln = np.linalg.norm(q[i] - q[m])
+            # Rounded so mirrored ears tie exactly on every numpy build and CPU (the first one wins); a BLAS norm
+            # can differ in the last bit between machines and reorder the faces of a symmetric outline.
+            ln = round(math.hypot(float(q[i][0] - q[m][0]), float(q[i][1] - q[m][1])), 9)
             if best is None or ln < best[0]:
                 best = (ln, k, (i, j, m))
         if best is None:
@@ -390,8 +455,10 @@ def crystal(f, c, p):
 
 
 def board(f, c, p):
-    """A shield's board: flat planks set round the arm, painted in texels, bound by a rim that follows the outline;
-    rivets and boss stay carved."""
+    """A shield's board: flat planks set round the arm, painted in texels, bound by a rim that follows the outline.
+    Without `planks` it is a dished round of metal (dish)."""
+    if "planks" not in p:
+        return dish(f, c, p)
     g = c.g
     out = np.array(f.svg_path(p["path"]))
     a, b = np.meshgrid(c.X, c.Y, indexing="ij")
@@ -428,7 +495,7 @@ def board(f, c, p):
             lay &= d > t["inset"]
         ts = t.get("s", 1)
         front = np.where(lay, np.where(seam, ink(t["role"], ts + 0.5), ink(t["role"], ts)), front)
-    keep = f.inside(out, a, b) & (d > 0.8)
+    keep = f.inside(out, a, b) & (d > 1.1)         # no corner of a texel comes through the rim
     for grid, off, o in ((front, p["thick"], 1), (back, 0.0, -1)):
         key = np.where(keep, grid, 0)
         done = np.zeros(key.shape, bool)
@@ -442,12 +509,73 @@ def board(f, c, p):
             while i + w < key.shape[0] and pi[i + w, j] == pi[i, j] and (key[i + w, j:j + h] == k).all() and not done[i + w, j:j + h].any():
                 w += 1
             done[i:i + w, j:j + h] = True
-            x0, x1 = c.X[i] - g / 2, c.X[i + w - 1] + g / 2
-            y0, y1 = c.Y[j] - g / 2, c.Y[j + h - 1] + g / 2
+            lap = g / 2 + 0.03                     # a hair over the neighbour: no sky through the seams
+            x0, x1 = c.X[i] - lap, c.X[i + w - 1] + lap
+            y0, y1 = c.Y[j] - lap, c.Y[j + h - 1] + lap
             za, zb = zat(x0) + off, zat(x1) + off
             c.facets.append((np.array([(x0, y0, za), (x1, y0, zb), (x1, y1, zb), (x0, y1, za)][::o]), int(k)))
     rim(f, c, p, out, zat)
-    f.op_board(c, p, carved_only=True)
+    for q in p.get("rivets", []):
+        for sx in ((1, -1) if abs(q["at"][0]) > 0.1 else (1,)):
+            x = sx * q["at"][0]
+            dome(c, x, q["at"][1], zat(x) + p["thick"] - 0.15, [(1.25, 0.0), (0.85, 0.75)], 6, q["role"], [q["s"]] * 3)
+    if p.get("boss"):
+        b = p["boss"]
+        boss(c, b, zat(b["at"][0]) + p["thick"] - 0.2)
+
+
+def dome(c, x, y, z, keys, n, role, s, inner=False):
+    """A round of flat faces: `keys` (radius, height) from the foot to the top; `s` its shades lit, level, turned away."""
+    rings = [[np.array([x + r * np.cos(2 * np.pi * (i + 0.5) / n), y + r * np.sin(2 * np.pi * (i + 0.5) / n), z + h])
+              for i in range(n)] for r, h in keys]
+    for A, B in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            mid = (A[i] + A[j]) / 2
+            out = np.array([mid[0] - x, mid[1] - y, 0.0]) / max(keys[0][0], 1e-6)
+            t = s[1] + (s[0] - s[1]) * max(out[1], 0) + (s[2] - s[1]) * max(-out[1], 0)
+            out[2] = 0.6
+            face(c, [A[i], A[j], B[j], B[i]], role, t, -out if inner else out)
+    cap(c, rings[-1], role, s[0] if not inner else s[2], np.array([0, 0, -1.0 if inner else 1.0]))
+
+
+def boss(c, b, z):
+    r, h = b["r"], b["h"]
+    dome(c, b["at"][0], b["at"][1], z, [(r * 1.18, 0.0), (r * 1.14, 0.7), (r * 0.94, 0.8), (r * 0.84, h * 0.55),
+                                         (r * 0.56, h * 0.88), (r * 0.2, h)], 12, b["role"], b["s"])
+
+
+def dish(f, c, p):
+    """A round hollow shield of sheet metal: facets from rim to boss, raised ribs, room for the fist under the boss."""
+    n, big = 16, float(np.abs(np.array(f.svg_path(p["path"]))).max())
+    b, k = p["boss"], p.get("curve", 0.0)
+    s = float(p.get("s", 1))
+    radii = [big - 0.6, big * 0.72, b["r"] * 0.98]
+
+    def zed(r):
+        return p["z"] - k * r * r
+    for off, sign in ((p["thick"], 1), (0.0, -1)):
+        for r0, r1 in zip(radii, radii[1:]):
+            for i in range(n):
+                t0, t1 = 2 * np.pi * (i + 0.5) / n, 2 * np.pi * (i + 1.5) / n
+                q = [np.array([r * np.cos(t), r * np.sin(t), zed(r) + off]) for r, t in ((r0, t0), (r0, t1), (r1, t1), (r1, t0))]
+                lit = -0.35 * np.sin((t0 + t1) / 2) + (0.25 if r0 == radii[0] else 0.0)
+                face(c, q, p["role"], max(s + lit + (0.6 if sign < 0 else 0.0), 0), np.array([0, 0, float(sign)]))
+    for t in p.get("ribs", []):
+        for i in range(t["n"]):
+            a = 2 * np.pi * i / t["n"]
+            e, w = np.array([np.cos(a), np.sin(a), 0.0]), np.array([-np.sin(a), np.cos(a), 0.0])
+            lo, hi = [np.array([0, 0, zed(x) + p["thick"] - 0.1]) + e * x for x in t["r"]]
+            up = np.array([0, 0, t["up"] + 0.1])
+            A = [lo - w * t["w"] * 0.5, lo + up * 0.8, lo + w * t["w"] * 0.5]
+            B = [hi - w * t["w"] * 0.5, hi + up, hi + w * t["w"] * 0.5]
+            for m, side in ((0, -w), (1, w)):
+                face(c, [A[m], A[m + 1], B[m + 1], B[m]], t["role"], t["s"] + (0.0 if side[1] > -0.1 else 0.8), side + np.array([0, 0, 0.7]))
+            face(c, B, t["role"], t["s"] + 0.6, e)
+    rim(f, c, p, np.array(f.svg_path(p["path"])), lambda x: zed(big))
+    boss(c, b, zed(b["r"]) + p["thick"] - 0.2)
+    if b.get("hollow"):
+        dome(c, 0, 0, zed(b["r"]), [(b["r"] * 0.99, 0.0), (b["r"] * 0.8, b["h"] * 0.6), (b["r"] * 0.45, b["h"] * 0.92)], 12, p["role"], [1.4, 1.7, 2.2], True)
 
 
 def rim(f, c, p, q, zat):
@@ -464,7 +592,7 @@ def rim(f, c, p, q, zat):
     area = np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1])
     hw, hh = r["w"] * 0.5 + 0.15, p["thick"] * 0.5 + r.get("bead", 0.45)
     cy = p.get("cy", 0.0)
-    sec = [(1, -.45), (1, .45), (.45, 1), (-.6, 1), (-1, .6), (-1, -.6), (-.6, -1), (.45, -1)]
+    sec = [(1, -.45), (1, .45), (.45, 1), (-.8, 1), (-1.25, .6), (-1.25, -.6), (-.8, -1), (.45, -1)]
     rings = []
     for k in range(n):
         e = q[(k + 1) % n] - q[k - 1]
@@ -487,4 +615,4 @@ def rim(f, c, p, q, zat):
 
 
 FACET_OPS.update({"loft": loft, "blade": blade, "plate": plate, "tube": tube, "helix": helix, "limbs": limbs,
-                  "crystal": crystal, "board": board})
+                  "crystal": crystal, "board": board, "ball": ball, "box": box})

@@ -1,0 +1,41 @@
+# Settle lane: the region's settlements as real places
+
+Lane `claude/prod-settle`. Region on only (`REALM_REGION=1`); with it off the game is byte-equal (shipped caches: the
+same 14 files' contents by sha256; their names move whenever `data/world` changes, so the lead rebakes).
+
+Design notes: `docs/slice/b1/SETTLEMENTS.md` (cloud F's planner and this lane's knobs). The dressing:
+`game/world/settlement/dress/settlement_dress.gd`, data `data/world/settlement_dress.json`, gate
+`game/world/settlement/dress/tests/test_settlement_dress.gd` (the rule plus one planted fault per rule).
+
+## Pictures
+
+`REALM_REGION=1 godot --path game --script res://world/settlement/tools/settlement_photos.gd -- out=<dir>
+--saves-root=<dir> --prefs-dir=<dir> hours=12 extra=1` gives per settlement: a_entrance, b_square, c_inn, y_yard (a home's
+back yard, from `SettlementPlanner.plots_of`), d_approach, e_middle, f_above. `breakdown=1` adds draw calls by layer.
+The walk test (`settlement_walk.gd only=hamlet_3`) rides to a settlement, talks, uses a stall and a bed, walks in at the
+inn's door.
+
+## Round two (December 18)
+
+Taken over from a session stopped by its usage limit (its uncommitted edits finished and committed in f67ff218).
+
+Done:
+- Merged integration abe8c832 and cloud F bbaffaa7 (inn variants, house looks, `plots_of`, F's craft-job key fix; the
+  perf lane's 6b6514bd fixes the same bug another way and was not cherry-picked: `RegionSites.prefab` also sets the
+  job's `keys`).
+- Dressing on F's plot hook: every plot's `keep_free` (door apron, the real door path's steps, the street strip) is
+  solid to the dressing and audited (planted fault). Market stalls on the square, the trade's goods or a cart beside.
+  Inn rail: more spots, then along a side wall; an inn whose horses the animals' plan rings counts as tied up. Denser
+  trees, shrubs and yard things; hay wagons for grain.
+- A dressed site draws its buildings as one shadow-casting mesh and its props and dressing as one more.
+- Fenothas inn door: the door fell back to the plan's (walk_in false) because `SettlementDoors` keyed a dressed
+  house's prefab by its raw part, while `RegionSites.prefab` grows it under its look. Fixed (`SettlementDoors.key_of`).
+- test_region_safety W1 flake: a race between the held arrival's block and a neighbour started beside it (JOBS = 2).
+  Proven by a planted delay; patch for cloud D in `requests/cloud-d_held_block_alone.patch` (not committed: D's file).
+- Draw-call asks for cloud D and the overworld's owner in `requests/cloud-d.md`.
+
+Open / not mine:
+- Cloud D's places fix (`claude/cloud-d-places`, WIP 1a336dcd) has not landed: inside a settlement the game still says
+  Belorgard (walk test: "place name now 'Belorgard'"). Test when it lands.
+- The inns' front set (trough, hay block, mounting block) reads as plain boxes: creatures lane's pen kit.
+- Deer graze in Ithenholt's square: wild animals inside a settlement (creatures / AI).

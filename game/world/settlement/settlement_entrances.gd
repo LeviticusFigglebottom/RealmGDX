@@ -9,6 +9,8 @@ extends Node
 ##   SettlementEntrances.way_in(valley, fallback) -> Vector3   the way in: the mouth's dungeon slot's entry
 ##   SettlementEntrances.leave(valley) -> Dictionary       the way out: {pos, yaw, place} of the mouth gone in by, or {}
 ##   SettlementEntrances.way_back(valley, fallback) -> Vector3   leave's pos, else `fallback`
+##   SettlementEntrances.enter_line(valley, fallback) / out_line(valley, fallback) -> String   the toasts going in and
+##     out: the site's own name (its POI's, data/biomes/_pois.json) and the settlement nearest its mouth, not Belorgard's
 ## Region off (no entrances) all return at once and nothing is made. One node per local slot under the valley; the
 ## mouth to go back to is kept per player slot, and saved with that player's record (`to_save` / `from_save`), so a
 ## load inside a dungeon still comes out at its mouth.
@@ -21,6 +23,8 @@ const STEP_OUT_M := 0.75          # the way out stands this far past the mouth (
 var host: Node = null
 var back: Dictionary = {}     # player slot -> {id, pos: Vector3, yaw, place, slot (the dungeon's)}
 var last: Dictionary = {}     # the last entrance gone through (tests, captures)
+var came_out: Dictionary = {} # slot -> {site, near}: the mouth the last way out set the slot down at (out_line)
+const POIS_REL := "biomes/_pois.json"
 
 
 static func entrances_of(valley: Node) -> Array:
@@ -91,6 +95,9 @@ static func leave(valley: Node) -> Dictionary:
 	var s := _slot(valley)
 	var rec: Dictionary = b.get(s, {})
 	b.erase(s)
+	(n as SettlementEntrances).came_out.erase(s)
+	if not rec.is_empty():
+		(n as SettlementEntrances).came_out[s] = {"site": String(rec.get("site", "")), "near": String(rec.get("near", ""))}
 	return rec
 
 
@@ -116,39 +123,10 @@ static func way_in(valley: Node, fallback: Vector3) -> Vector3:
 	return ((w as Object).call(&"dungeon_entry", ds) as Transform3D).origin
 
 
-## The name of the place a mouth stands at, for the player: its site's own (the POI's name) and the nearest settlement
-## of the country other than the hub ("Haunted Manor near Fenunmere"); the POI's name alone when there is none.
+## The name of the place a mouth stands at, for the player: its site's own (the POI's name) and the nearest outlying
+## settlement ("Haunted Manor near Evilmund"); the site's name alone when there is none.
 static func place_name(valley: Node, e: Dictionary) -> String:
-	var poi := _poi_name(String(e.get("poi", "")))
-	var w: Variant = valley.get(&"world") if valley != null else null
-	var s: Variant = valley.get(&"session") if valley != null else null
-	var places: Variant = (w as Object).get(&"hamlet_places") if w is Object else null
-	var near := ""
-	if places is Array and s is Object and (s as Object).get(&"valley_map") is Object:
-		var roster: Array = ((s as Object).get(&"valley_map") as Object).get(&"hamlets")
-		var hub := int((w as Object).get(&"built_hamlet_idx"))
-		var m: Vector2 = e["mouth"]
-		var bd := INF
-		for p: Dictionary in places:
-			var k := int(p.get("idx", -1))
-			if k == hub or k < 0 or k >= roster.size():
-				continue
-			var d := (p["pos"] as Vector2).distance_to(m)
-			if d < bd:
-				bd = d
-				near = String((roster[k] as Dictionary).get("name", ""))
-	if near == "":
-		return poi
-	return "%s near %s" % [poi, near]
-
-
-static func _poi_name(poi: String) -> String:
-	var v: Variant = DataRoot.load_json("biomes/_pois.json")
-	if v is Dictionary:
-		for p: Variant in (v as Dictionary).get("pois", []):
-			if p is Dictionary and String((p as Dictionary).get("id", "")) == poi:
-				return String((p as Dictionary).get("name", poi))
-	return poi.capitalize()
+	return _line("%s", "%s near %s", site_name(e), near_name(valley, e), String(e.get("poi", "")).capitalize())
 
 
 ## The local player's mouth for their save record ({} when they went in by none): whole millimetres and milliradians.
@@ -161,7 +139,8 @@ static func to_save(valley: Node) -> Dictionary:
 		return {}
 	var p: Vector3 = rec["pos"]
 	return {"id": String(rec.get("id", "")), "pos_mm": [roundi(p.x * 1000.0), roundi(p.y * 1000.0), roundi(p.z * 1000.0)],
-		"yaw_mrad": roundi(float(rec.get("yaw", 0.0)) * 1000.0), "place": String(rec.get("place", "")), "slot": int(rec.get("slot", 0))}
+		"yaw_mrad": roundi(float(rec.get("yaw", 0.0)) * 1000.0), "place": String(rec.get("place", "")), "slot": int(rec.get("slot", 0)),
+		"site": String(rec.get("site", "")), "near": String(rec.get("near", ""))}
 
 
 ## Puts a saved mouth back as the local player's way out (`d` from to_save; anything else forgets it).
@@ -176,7 +155,8 @@ static func from_save(valley: Node, d: Variant) -> void:
 	var dd: Dictionary = d
 	var p: Array = dd["pos_mm"]
 	of(valley).back[_slot(valley)] = {"id": String(dd.get("id", "")), "pos": Vector3(float(p[0]), float(p[1]), float(p[2])) / 1000.0,
-		"yaw": float(dd.get("yaw_mrad", 0)) / 1000.0, "place": String(dd.get("place", "")), "slot": int(dd.get("slot", 0))}
+		"yaw": float(dd.get("yaw_mrad", 0)) / 1000.0, "place": String(dd.get("place", "")), "slot": int(dd.get("slot", 0)),
+		"site": String(dd.get("site", "")), "near": String(dd.get("near", ""))}
 
 
 ## A saved mouth's shape ("" when it is fine or absent): ValleyEconomySave.validate_player_slot asks.
@@ -196,6 +176,61 @@ static func validate_save(d: Variant) -> String:
 		if not ((v2 is int) or (v2 is float and is_finite(float(v2)) and float(v2) == floorf(float(v2)))):
 			return "mouth.%s must be a whole number" % k
 	return ""
+
+
+## The toast on going in: "Entered the <site> near <settlement>" when `valley`'s slot went in by a plan entrance,
+## else `fallback` (Belorgard's barrow line).
+static func enter_line(valley: Node, fallback: String) -> String:
+	var n := valley.get_node_or_null(NODE_NAME) if valley != null else null
+	if not (n is SettlementEntrances) or not (n as SettlementEntrances).back.has(_slot(valley)):
+		return fallback
+	var b: Dictionary = (n as SettlementEntrances).back[_slot(valley)]
+	return _line("Entered the %s", "Entered the %s near %s", String(b.get("site", "")), String(b.get("near", "")), fallback)
+
+
+## The toast on coming out: "Came out at the <site> near <settlement>" when the last way out (way_back) used a plan
+## entrance's mouth, else `fallback`. Read once: it is cleared as it is given.
+static func out_line(valley: Node, fallback: String) -> String:
+	var n := valley.get_node_or_null(NODE_NAME) if valley != null else null
+	if not (n is SettlementEntrances) or not (n as SettlementEntrances).came_out.has(_slot(valley)):
+		return fallback
+	var c: Dictionary = (n as SettlementEntrances).came_out[_slot(valley)]
+	(n as SettlementEntrances).came_out.erase(_slot(valley))
+	return _line("Came out at the %s", "Came out at the %s near %s", String(c.get("site", "")), String(c.get("near", "")), fallback)
+
+
+static func _line(alone: String, with_near: String, site: String, near: String, fallback: String) -> String:
+	if site == "":
+		return fallback
+	return with_near % [site, near] if near != "" else alone % site
+
+
+## The name a player reads for an entrance: its POI's own name, else "".
+static func site_name(e: Dictionary) -> String:
+	var v: Variant = DataRoot.load_json(POIS_REL)
+	if v is Dictionary:
+		for p: Variant in (v as Dictionary).get("pois", []):
+			if p is Dictionary and String((p as Dictionary).get("id", "")) == String(e.get("poi", "")):
+				return String((p as Dictionary).get("name", ""))
+	return ""
+
+
+## The name of the region settlement nearest an entrance's mouth ("" when the region has none).
+static func near_name(valley: Node, e: Dictionary) -> String:
+	var w: Variant = valley.get(&"world") if valley != null else null
+	var r: Variant = (w as Object).get(&"region") if w is Object and is_instance_valid(w) else null
+	var d: Variant = (r as Object).get(&"design") if r is Object and is_instance_valid(r) else null
+	if not (d is RegionDesign):
+		return ""
+	var m: Vector2 = e["mouth"]
+	var best := ""
+	var bd := INF
+	for rec: Dictionary in (d as RegionDesign).settlement_recs:
+		var dd := m.distance_to(rec["pos"] as Vector2)
+		if dd < bd and String(rec.get("name", "")) != "":
+			bd = dd
+			best = String(rec["name"])
+	return best
 
 
 static func of(valley: Node) -> SettlementEntrances:
@@ -221,7 +256,7 @@ func enter(e: Dictionary) -> bool:
 	var out_dir: Vector2 = e.get("out", (m - (e["pos"] as Vector2)).normalized())
 	var place := place_name(host, e)
 	back[_slot(host)] = {"id": String(e["id"]), "pos": exit_point(e, w as Object if w is Object else null),
-		"yaw": atan2(out_dir.x, out_dir.y), "place": place, "slot": int(e.get("slot", 0))}
+		"yaw": atan2(out_dir.x, out_dir.y), "place": place, "slot": int(e.get("slot", 0)), "site": site_name(e), "near": near_name(host, e)}
 	last = {"id": String(e["id"]), "plan_site": String(e["plan_site"]), "poi": String(e.get("poi", "")), "slot": int(e.get("slot", 0)), "place": place}
 	host.call(&"action_toggle_dungeon")
 	return true

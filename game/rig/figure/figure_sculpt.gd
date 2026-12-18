@@ -11,8 +11,8 @@ const SETS := {
 	&"eyes": [&"eyes_open", &"eyes_half", &"eyes_shut"],
 	&"brow": [&"brow_rest", &"brow_angry", &"brow_up", &"brow_sad"],
 	&"mouth": [&"mouth_rest", &"mouth_smile", &"mouth_grim", &"mouth_talk", &"mouth_shout"],
-	&"hand_r": [&"hand_r_open", &"hand_r_grip"],
-	&"hand_l": [&"hand_l_open", &"hand_l_grip"],
+	&"hand_r": [&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast", &"hand_r_grip_thrust", &"hand_r_haft_thrust"],
+	&"hand_l": [&"hand_l_open", &"hand_l_grip", &"hand_l_haft", &"hand_l_thin", &"hand_l_bow", &"hand_l_draw", &"hand_l_cast"],
 }
 
 var ops := FigureOps.new()
@@ -79,14 +79,10 @@ func sculpt(res := RES) -> void:
 	sculptor.call(&"set_relax", RELAX)
 
 
-## The resting face and the given hands laid onto their own bones: [from, to, ...] for FigureSculptor.bake.
-static func folded(grip_r := false, grip_l := false, face := {}) -> PackedInt32Array:
+## The resting face laid onto its own bones: [from, to, ...] for FigureSculptor.bake.
+static func folded(face := {}) -> PackedInt32Array:
 	var f := PackedInt32Array()
 	for k: StringName in SETS:
 		var b: StringName = face.get(k, SETS[k][0])
-		if k == &"hand_r" and grip_r:
-			b = &"hand_r_grip"
-		elif k == &"hand_l" and grip_l:
-			b = &"hand_l_grip"
 		f.append_array([FigureOps.bone_index(b), FigureOps.bone_index(parent_of(b))])
 	return f
