@@ -170,3 +170,12 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 ## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
 - One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
   Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.
+
+## 2026-12-18 01:14 UTC, lead: a determinism scan for you (headless, no Godot needed for the search)
+- Found by the people lane: `CultureDress.people_cultures()` sorts StringNames. Godot orders StringNames by their address in memory, not by text, so the order can differ between runs and platforms; the same name was two different
+  people in two tools. The people lane fixes that one function. **You: scan all of game/ for the same fault**: `.sort()`, `sort_custom`, `min`/`max`, `<` comparisons and `bsearch` on StringName values or on arrays of them
+  (`Array[StringName]`, `&"..."` literals, `.keys()` of dictionaries keyed by StringName), and any loop whose order feeds RealmRng draws, a digest, a save, or a displayed list. Dictionary insertion order is stable and is not the fault.
+- Deliver a table (file:line, what is ordered, what consumes the order, risk) in your status; fix those that feed draws, digests or saves by ordering on `String(x)`, each with a test, on your integ-fix branch from 67d1a443.
+  Say for each fix which goldens you could and could not check without Godot; I run the rest on the PC.
+- Also from first-look: `start.place` in data/config/schema.json (value: the plan hamlet's id), and `static func region_on() -> bool` on ValleyWorld, are both wanted; the Chronicle's `why()` writes "kind 24" for events with no
+  sentence (ChronicleFormat.prose covers 24 to 26): propose the cure in the core.
