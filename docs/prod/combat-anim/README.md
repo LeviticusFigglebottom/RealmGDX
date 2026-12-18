@@ -691,3 +691,36 @@ What the round eleven sheets show (opened myself; `look_front_ready.jpg` is a cl
   shot (or the shaft's world direction) in Godot before turning `fwd` again.
 - Dagger from the front: the blade is foreshortened toward the camera now; it is small and hard to read at this distance.
 - The lone sword's ready blade still points out to his right and down from the front, not at the camera.
+
+## Round twelve (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r12/` — `sheet_one_handed.jpg`, `sheet_two_handed.jpg` (a new column `front_far`: the
+same guard with the boom at 4.5 m), `look_front_ready.jpg` (spear, halberd, dagger, lone sword; top front_ready, bottom
+front_far), `facing.txt` (the film's FACING lines), `tp_<kit>.mp4`.
+
+1. **Measured first.** `game/rig/tests/tools/probe_facing.gd` (headless) and a `FACING` line in `tp_film.gd` at each front shot:
+   actor yaw = face_yaw = 0, camera on his facing line (yaw 0, 4.0 m from the head, 4.5 m in front_far), looking straight at
+   him, no lock-on. So the front shot is honest: it looks from where a foe would stand. Yaw from his facing (+ = his right):
+   spear and halberd trunk +60, weapon +8, pitch +19; lone sword trunk +8, weapon +15; dagger trunk +34, weapon +31 (was +5).
+   The "50 degrees" in the picture is the point 1.2 m nearer the lens and 0.46 m to his right, with the rear fist behind
+   his right hip: the shaft is short in depth and reads sideways even at +8. front_far reads the same.
+   Tried turning the keys in: spear to 0 and the lone sword to 0, then both halfway (+4, +8). Spear at 0: arm_clear
+   12 -> 14 (the haft hand into the belly on the thrusts), the spear and halberd right recovery wrists at 80. Halfway: still
+   14. Lone sword at 0 or +8: face 96/98 (the fist crosses the face from the right three-quarter in the overhead blend).
+   **Taken back: the keys stay at +8 and +15.** Turning further needs the thrusts' haft hand and the overhead blend
+   redrawn with them.
+2. **Lone sword ward** (`_L_WARD_LOW`): wrist (5.2, 3.6, 6.2), about 20 cm before the chest, the hand angled open to the
+   foe. At wrist height 4.6 it crossed the face from the front (face 86/98).
+3. **Dagger:** fwd (0.05, 0.35, 0.94): about 30 degrees right of the foe and 20 up (measured +31); its length now shows.
+4. **The backhand's end** (`blade_left_end`): a true backhand. The arm is out at the right at shoulder height (fist -9.0, 5.6,
+   3.0), the blade 20 degrees right of the trunk's front and level, the hand turned so the edge that led still faces the
+   sweep (up (0.94, 0, 0.34); before, the trailing edge faced forward). Probe on the arming sword: left cut edge 0-7 degrees
+   from t13 to t20 with no change of edge (it changed at t19 before); heavy left 0-13. weapon_fit still 10, the same list.
+   hand_grip 41 -> 35: the one-handers' backhand wrists pass (84-91 before). The fallback switch in `_edge_roll` stays.
+5. **Arm surfaces:** not fixed. The spear thrust's wind-up was moved (rear fist 0.6 in, point up) and made it worse
+   (2.26, and the left wrist 107); taken back. Longsword overheads (1.75/1.71), Dane axe and hammer heavy overhead (1.71) and
+   spear and halberd thrusts (1.70) are as they were.
+
+Gates on the final tree a0d423a2 (the film's tree): windup face 98/98; weapon_fit 3p 523, 10 failed (the round ten list);
+hand_grip 777, 35 failed; arm_clear 604, 12 failed; test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302;
+swing_contact 30/30; fp_ribbon 197/197.

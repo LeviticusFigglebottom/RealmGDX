@@ -108,6 +108,7 @@ func refresh() -> void:
 				# every fourth tick); the phase comes from the resident's place in the list (golden-ratio spread).
 				a.set("_pose_accum", fposmod(float(order[i][2]) * 0.618034, 1.0) * every)
 			a.set("pose_every", every)
+			a.set("lod_dist", d_i)
 			_collide(a, sim or d_i <= COLLIDE_M + (COLLIDE_HYST if bool(a.get_meta(&"lod_collides", true)) else 0.0))
 			_hurt_full(a, sim or d_i <= HURT_FULL_M + (HURT_HYST if bool(a.get_meta(&"lod_hurt_full", true)) else 0.0))
 		var was := _on.has(a.get_instance_id())
