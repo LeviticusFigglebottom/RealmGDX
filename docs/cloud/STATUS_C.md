@@ -14,7 +14,7 @@ and packs merge it and rerun their gates before a "READY" entry.
 | c-integ-fix | `claude/cloud-c-integ-fix` | 500868b6 | **READY** (merged `6453f306`) | m6_integrated 18034/0, validator 28/28, p6b 11/11, p4 10/10, ws7 57/57, captain 8/8, step0 509/509, Chronicle goldens 6/6, data_tools 55/55, overhaul 0 | none |
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
 | c-config | `claude/cloud-c-config` | 2288e7da | **READY** (merged `c8ac3ee2`) | data_tools 57/57, overhaul 0, 9 config_live suites + validator pass, region_reach 38/38, m6_integrated, journey_continuity, flagon_door, pad_creator, creator_journey pass | as in its README |
-| c-theme | `claude/cloud-c-theme` | 57294d53 | **READY** (merged `c8ac3ee2`) | theme lint 0 errors (gate 12,810), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 56/56, fantasy digest 4/4, quests digest unchanged; shipped cache STALE by keys only (rebake needed) | none |
+| c-theme | `claude/cloud-c-theme` | 67c5b2f9 | **READY** (merged `6453f306`) | theme lint 0 errors (gate 12,862), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 60/60, fantasy digest 4/4, 11 settlement suites pass, hamlet_resident_lod 19/19; shipped cache STALE by keys only (rebake at merge) | none |
 | c-region | `claude/cloud-c-region` | 1768a635 | restarting: merge `4881c47a`, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
 | c-verify | `claude/cloud-c-verify` | 6ca83c4e | restarting: baseline delta on `4881c47a`, tips, trial merge, CI rows | pending | none |
 | c-packs | `claude/cloud-c-packs` | 1ac2e7c0 | **READY** (merged `eaaf71f4`; gates on the `4881c47a` merge) | test_data_packs 569/569, shipped_cache 6/6 + fresh 2/2, shipped_cache_check PASS, region_plan 71/71, six settlement suites pass, data_tools 60/60, overhaul 0, mod_lint 159/159 | none |
@@ -421,3 +421,20 @@ both edit `schema.json` and `test_m6_integrated.gd`; config will trial-merge int
   p6b 11/11, p4 10/10, ws7 57/57, captain notice 8/8, step0 509/509, test_valley_region_on and test_settlement_start pass,
   Chronicle goldens 6/6 (on integration's new values), m4_regressions pass (no unworded event), data_tools 55/55, overhaul exit 0.
 - Added shared files: `dungeon_bestiary.gd` (one line), the validator suite, `test_live_play_fixes_b.gd`. No DLL committed.
+
+### 2026-12-18 15:50 UTC: READY c-theme, again, on 6453f306 (supersedes 13:05)
+**Branch `claude/cloud-c-theme`, commit `67c5b2f9` (gates ran on `c26e7296`; the commit after it is the README only), merged
+integration `6453f306` at `a7870107`.** Conflicts: `docs/FORK_DRIFT.md` (regenerated) and `settlement_planner.gd`, where the worldgen
+bridge is kept whole and its house-of-rest test (`tavern`, `inn`, `wayside_inn`) now reads a new theme list,
+`settlement_types.lodging_kinds` in `hamlet_roles.json` (same values under fantasy). Native code rebuilt after the merge.
+- Lint 12,810 -> 12,862: +55 from the merge, 3 moved back out; each listed with its lane in `baseline.json` "raised":
+  worldgen v2 bridge `settlement_planner.gd` +6 and C++ `site_plan.cpp`, `world_data.cpp`, `chronicle_gd.cpp` +23 (AUDIT finding
+  58, owed with 7, 18, 23); `voxel_craft.gd` +20 (pen-kit colour groups and metal parts); prod-settle `settlement_dress.gd` +3,
+  `dress_props.gd` -2; prod-scenes `hamlet_schedule.gd` +3 `GATHER_HALLS`, moved to theme data at the merge (`gather_hall`, finding
+  57, back to 0); `world_codex_model.gd` +2; report-only scopes `game/scenes` +8, `pc_models` +1.
+- Gates on `c26e7296`: theme lint 0 errors, lint tests 21/21, data_tools 57/57, overhaul_checks OK, test_theme_data 60/60,
+  test_theme_fantasy_digest 4/4 identical, 11 settlement suites pass with 0 script errors (planner, services, reasons 53/53, start,
+  doors, people, places, actors, animals, build), test_hamlet_resident_lod 19/19.
+- shipped_cache_check.sh: STALE by file names only (scratch bake byte-identical, 14 files, 30,772,094 bytes); CONTENT_VERSION stays 1;
+  **rebake with `--write` at the merge.** FORK_DRIFT.md conflicts on every merge; regenerate it.
+- For the PC lead: findings 52, 54, 56, 9 (13:05 entry) still stand, plus 58 for prod-worldgen.
