@@ -58,6 +58,8 @@ var fp := false               # seen from the 1st-person camera (lift the arms i
 var stance := &""             # &"guard" | &"flow" | &"press" | &"" (none)
 var authored := {}            # bone -> Vector3 radians: the figure as its builder drew it (RigParts authored_pose)
 var authored_w := 0.0         # 1 = stand exactly as authored (kit figures at rest)
+var plant_w := 0.0            # how far the feet are set flat on the ground this tick (VoxelRig.plant_feet)
+var plant_on := true          # Player-Deep, NPC-Cheap: a far villager posed at a low rate skips the leg solve
 # ---- Phase 5/6 locomotion feel & upper-body stance inputs ----
 var move_bank_rad := 0.0      # lateral lean/banking angle into turns & strafes (rad)
 var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
@@ -325,6 +327,15 @@ func evaluate(dt: float) -> Dictionary:
 		_act(p)
 	if dead:
 		_death(p, dt)
+	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
+	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
+	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
+	standing *= (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 if plant_on else 0.0)
+	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
+	if plant_w > 0.001:
+		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
+		var deep := fsm != null and fsm.is_attack() and ((fsm.heavy and _last_weapon_stance in TWO_HAND_STANCES) or (_last_weapon_stance == &"polearm" and fsm.dir == &"thrust"))
+		p[&"plant"] = Vector3(plant_w, 0.16 if deep else 0.07, 0.0)
 	_last = p
 	return _to_radians(p)
 
@@ -549,6 +560,8 @@ func _stance(p: Dictionary, dt: float) -> void:
 			_add(p, &"torso", v * body_w * gait_w)
 		elif b == &"hips_offset":
 			_add(p, b, v * S * body_w)
+		elif b == &"feet":
+			_add(p, b, v * free_w)                   # the stance's footing holds through a blow; a blow adds its step
 		elif b == &"gear_ik":
 			pass
 		else:
@@ -557,7 +570,12 @@ func _stance(p: Dictionary, dt: float) -> void:
 	# bow's draw. Always present under a weapon stance, so a free hand stays free.
 	# z = how far up the haft the main hand holds it (voxels, from the stance; a swing takes its own grip).
 	var slide := (spec.get("gear_ik", Vector3.ZERO) as Vector3).z * free_w * (1.0 - attack_w)
-	p[&"gear_ik"] = Vector3(1.0 if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
+	# The off hand is on a two-handed haft as far as the stance says (a carry out of the fight may leave it free:
+	# the greatsword on the shoulder, the spear upright); a stance that does not say holds it.
+	var two := clampf((spec.get("gear_ik", Vector3.ZERO) as Vector3).x, 0.0, 1.0)
+	if fsm != null and fsm.is_attack():
+		two = 1.0
+	p[&"gear_ik"] = Vector3(two if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
 		_bow_string() if ws == &"bow_draw" else 0.0, slide)
 	if ws == &"bow_draw":
 		_bow_tremble(p)
@@ -569,8 +587,9 @@ func _stance(p: Dictionary, dt: float) -> void:
 				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _ws_xfrom[b], xk)
 	# Stance silhouettes: additive, blended toward the current stance over the switch time.
 	for sid: StringName in [&"guard", &"flow", &"press"]:
-		var target := 1.0 if stance == sid and ready else 0.0
-		var w := lerpf(float(stance_w.get(sid, 0.0)), target, 1.0 - exp(-10.0 * dt))
+		var target := 1.0 if stance == sid and (ready or attacking) else 0.0
+		# A blow from the relaxed carry stands exactly as a blow from guard (CombatReadiness: no cost, the same blade).
+		var w := target if attacking else lerpf(float(stance_w.get(sid, 0.0)), target, 1.0 - exp(-10.0 * dt))
 		stance_w[sid] = w
 		if w > 0.001:
 			var sp := style.pose(StringName("stance_%s" % sid))
@@ -775,6 +794,20 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 	var sp: Dictionary
 	var seg := RigCombatMotion.key_at(c, ct, fsm != null and fsm.heavy) if not c.is_empty() else []
 	var free_l := 0.0
+	if not seg.is_empty() and (int(seg[0]) == 1 or int(seg[0]) == 2):
+		# Through the live frames the weapon's point moves at an even pace (the lead, 12-17: steps within a factor of
+		# two): the window is shared between wind -> mid and mid -> end by how far the point travels on each.
+		var u := (float(seg[0]) - 1.0 + float(seg[1])) * 0.5
+		var a: Dictionary = _key_spec(keys[1][1])
+		var m: Dictionary = _key_spec(keys[2][1])
+		var e: Dictionary = _key_spec(keys[3][1])
+		var d1 := _tip_travel(a, m)
+		var d2 := _tip_travel(m, e)
+		var r := clampf(d1 / maxf(d1 + d2, 0.001), 0.2, 0.8)
+		if u < r:
+			seg = [1, u / r]
+		else:
+			seg = [2, (u - r) / (1.0 - r)]
 	if not seg.is_empty():
 		var i := int(seg[0])
 		sp = RigPoseKit.mix(_key_spec(keys[i][1]), _key_spec(keys[i + 1][1]), float(seg[1]))
@@ -803,6 +836,20 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 	return out
 
 
+## How far a weapon's point travels between two keys (voxels, torso frame; a point 8 voxels out along the weapon,
+## and the torso's own turn swinging it about the spine).
+static func _tip_travel(a: Dictionary, b: Dictionary) -> float:
+	if not (a.has("r") and b.has("r")):
+		return 1.0
+	var ra: Dictionary = a["r"]
+	var rb: Dictionary = b["r"]
+	if not (ra.has("fist") and rb.has("fist")):
+		return 1.0
+	var ta := Basis(Vector3.UP, deg_to_rad(float((a.get("torso", Vector3.ZERO) as Vector3).y))) * ((ra.fist as Vector3) + (ra.fwd as Vector3).normalized() * 8.0)
+	var tb := Basis(Vector3.UP, deg_to_rad(float((b.get("torso", Vector3.ZERO) as Vector3).y))) * ((rb.fist as Vector3) + (rb.fwd as Vector3).normalized() * 8.0)
+	return ta.distance_to(tb)
+
+
 ## 1 when a swing key lets go of the haft with the off hand (RigStances.ATTACKS free_l).
 func _key_free_l(name: StringName) -> float:
 	return float((RigStances.ATTACKS.get(name, {}) as Dictionary).get("free_l", 0.0))
@@ -817,7 +864,7 @@ func _aim_low(sp: Dictionary) -> Dictionary:
 	var r: Dictionary = sp["r"]
 	if not (r.has("fist") and r.has("pole") and r.has("shoulder")):
 		r = RigPoseKit.arm(-1, r).canon
-	var rot := Basis(Vector3.RIGHT, clampf(-aim_pitch * 0.22, 0.0, 0.35))
+	var rot := Basis(Vector3.RIGHT, clampf(-aim_pitch * 0.3, 0.0, 0.5))   # deeper since the lighter sink of the 12-17 blows
 	var sh := Vector3(-RigPoseKit.SHOULDER.x, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z)
 	var low := r.duplicate()
 	low.fist = sh + rot * ((r.fist as Vector3) - sh)
@@ -835,6 +882,13 @@ func _key_spec(name: StringName) -> Dictionary:
 	var sp := RigStances.attack_spec(name)
 	if sp.is_empty():
 		return _stance_arms
+	var cls: String = RigStances.CLASS_SWINGS.get(_last_weapon_stance, "")
+	if cls != "" and not (_last_weapon_stance == &"shield_guard" and not shield_raised and weapon_stance != &"shield_guard"):
+		# A blow drawn for this weapon class: "<family>_<dir>_<part>" -> "<class>_<dir>_<part>".
+		var n := String(name)
+		var c := RigStances.attack_spec(StringName(cls + n.substr(n.find("_"))))
+		if not c.is_empty():
+			return c
 	var own: String = RigStances.STANCE_SWINGS.get(_last_weapon_stance, "")
 	if own != "":
 		var part := String(name).get_slice("_", String(name).get_slice_count("_") - 1)
@@ -1395,7 +1449,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

@@ -966,9 +966,38 @@ func _edge_roll() -> void:
 	if not (arch in EDGE_SINGLE) and absf(ang) > PI * 0.5:
 		ang -= signf(ang) * PI                     # two edges: lead with the nearer
 	var hand := rig.bones[&"hand_r"] as Node3D
+	var roll := _wrist_kept(hand, axis, ang * w)
+	if absf(roll) < 1e-5:
+		return
 	var p := sock.global_position
-	var r := Transform3D(Basis(axis, ang * w), Vector3.ZERO)
+	var r := Transform3D(Basis(axis, roll), Vector3.ZERO)
 	hand.global_transform = Transform3D(Basis.IDENTITY, p) * r * Transform3D(Basis.IDENTITY, -p) * hand.global_transform
+
+
+## The edge roll as far as the wrist allows (the lead's limit, 12-17: no hand more than 80 degrees from its forearm on
+## any tick): the hand turns about the weapon's axis, so its own axis sweeps round; past EDGE_WRIST_DEG from the forearm
+## the roll stops there, and a roll that would only make a bad wrist worse is not made.
+const EDGE_WRIST_DEG := 74.0
+
+
+func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
+	var fore := (rig.bones[&"lower_arm_r"] as Node3D).global_basis.y.normalized()
+	var hy := hand.global_basis.y.normalized()
+	var fp := fore - axis * fore.dot(axis)
+	var r := fp.length()
+	if r < 1e-4:
+		return roll
+	var t0 := fp.signed_angle_to(hy - axis * hy.dot(axis), axis)   # where the hand's axis is, from the forearm's
+	var t1 := wrapf(t0 + roll, -PI, PI)
+	var c := cos(deg_to_rad(EDGE_WRIST_DEG)) / r
+	if c >= 1.0:
+		return roll if absf(t1) < absf(t0) else 0.0
+	var room := acos(maxf(c, -1.0))
+	if absf(t1) <= room:
+		return roll
+	if absf(t0) > room:
+		return roll if absf(t1) < absf(t0) else 0.0
+	return wrapf(clampf(t1, -room, room) - t0, -PI, PI)
 
 
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the
