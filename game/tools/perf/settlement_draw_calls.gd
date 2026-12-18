@@ -104,6 +104,11 @@ class Views extends RefCounted:
 		var rg := vw.region
 		for sw: String in SWITCHES:
 			rg.set(sw, bool(cfg[sw]))
+		# The overworld's own distance rules follow the camera as in the game (ValleyWorld gives it the local cameras):
+		# its shadows by distance and, with the region on, Belorgard seen from another page only within 416 m
+		# (VoxelOverworld._cull_from_outside). The report's Runner leaves it without a focus.
+		var rr: RefCounted = r
+		vw.overworld.focus_fn = func() -> Array[Vector3]: return [rr.get(&"at")] as Array[Vector3]
 		say("settlement_draw_calls: config %s %s" % [cname, str(cfg)])
 		var rows: Array = []
 		for v: Dictionary in views(rg.design.settlement_recs, only, extra):
@@ -170,6 +175,9 @@ class Views extends RefCounted:
 		var cam := cam_of(v, FAR_CENSUS)
 		await r.call(&"stand", cam["pos"])
 		await sites_live(vw.region)
+		var t_ow := Time.get_ticks_msec() + 300          # the overworld looks at its focus every 0.25 s
+		while Time.get_ticks_msec() < t_ow:
+			await tree.process_frame
 		r.call(&"collect")
 		var dc: RefCounted = r.get(&"dc")
 		var row := {"name": v["name"], "place": v["place"], "pos": [snappedf(cam["pos"].x, 0.1), snappedf(cam["pos"].y, 0.1), snappedf(cam["pos"].z, 0.1)],
