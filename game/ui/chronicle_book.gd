@@ -173,6 +173,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			})
 
 	var all_caravans: Array = view.get_active_caravans()
+	var now_tick := int(chronicle.call(&"get_tick")) if chronicle.has_method(&"get_tick") else 0
 	var local_caravans: Array[Dictionary] = []
 	var valley_caravans: Array[Dictionary] = []
 	for c in all_caravans:
@@ -188,6 +189,9 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			"progress": int(c.get("progress", 0)),
 			"troops": int(c.get("troops", 0)),
 			"guard_strength": float(c.get("guard_strength", 0.0)),
+			# Lane M: ETA = arrive - now ("due in 1 day 4 hours" / "overdue by 5 hours"), from the Party itself.
+			"arrive": int(c.get("arrive", 0)),
+			"eta": String(_ChronicleFormat.caravan_eta(int(c.get("arrive", 0)), now_tick, String(c.get("status", "idle"))).get("text", "")),
 		}
 		if row["origin"] == settlement_id or row["destination"] == settlement_id:
 			local_caravans.append(row)
@@ -788,6 +792,8 @@ func _render_ledger(ledger: Dictionary) -> void:
 				int(c["troops"]),
 				float(c["guard_strength"]),
 			]
+			if String(c.get("eta", "")) != "":
+				txt += "  |  %s" % _ChronicleFormat.capitalize_first(String(c["eta"]))
 			card.add_child(_ink_label(txt, 13, Color("#2b1b0e"), true))
 			_body_box.add_child(card)
 
