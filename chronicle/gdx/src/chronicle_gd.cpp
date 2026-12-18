@@ -301,6 +301,7 @@ Array Chronicle::events_since(int64_t index, double min_importance, bool major_o
         d["realms"] = realms;
         d["home"] = (int64_t)home;
         d["payload0"] = (int64_t)e.payload[0];
+        d["payload1"] = (int64_t)e.payload[1]; d["subkind"] = (int64_t)e.subkind;
         out.push_back(d);
     }
     return out;
@@ -1133,6 +1134,41 @@ Array Chronicle::battle_rejections(int64_t since_index) const {
     return out;
 }
 
+// ---- tax at the collector (SIM_CONTRACT §20.10): submit journals an OP_P_TAX PlayerCommand ----
+bool Chronicle::submit_tax(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t paid_cp, int64_t outcome, int64_t settlement_id,
+                           int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_TAX;
+    pc.args[0] = realm_id; pc.args[1] = paid_cp; pc.args[2] = outcome; pc.args[3] = settlement_id;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Array Chronicle::tax_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] <= 300 || g[i + 3] >= 300 + chr::TR_COUNT) continue;   // tax rejections carry 300 + TaxReject
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 300); d["reason"] = String(chr::tax_reject_token((chr::u8)(g[i + 3] - 300)));
+        out.push_back(d);
+    }
+    return out;
+}
+Dictionary Chronicle::realm_standing(int64_t realm_id, int64_t person_id) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    const chr::TaxStanding st = chr::tax_standing(w, (chr::EntityId)realm_id, (chr::EntityId)person_id);
+    d["ruler"] = (int64_t)st.ruler; d["officers_mean"] = (int64_t)st.mean; d["officers"] = (int64_t)st.officers;
+    d["cp_per_coin"] = (int64_t)w.P.tax_cp_per_coin; d["refuse_unrest"] = fxd(w.P.tax_refuse_unrest);
+    d["refuse_opinion"] = (int64_t)w.P.tax_refuse_opinion;
+    return d;
+}
+
 void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("create", "preset_path", "seed", "schema_path"), &Chronicle::create);
     ClassDB::bind_method(D_METHOD("create_with", "preset_path", "seed", "schema_path", "sets"), &Chronicle::create_with);
@@ -1207,6 +1243,9 @@ void Chronicle::_bind_methods() {
     // The instanced battle (GAME_PLAN §4.5) — appended at the end of the bind list.
     ClassDB::bind_method(D_METHOD("submit_battle", "actor_id", "slot", "our_army", "enemy_army", "phase_outcome", "counts", "client_seq"), &Chronicle::submit_battle);
     ClassDB::bind_method(D_METHOD("battle_rejections", "since_index"), &Chronicle::battle_rejections);
+    ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
+    ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);
+    ClassDB::bind_method(D_METHOD("realm_standing", "realm_id", "person_id"), &Chronicle::realm_standing);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

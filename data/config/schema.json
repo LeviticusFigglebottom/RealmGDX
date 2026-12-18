@@ -5734,6 +5734,108 @@
       ],
       "live": true,
       "staged": true
+    },
+    {
+      "key": "politics.tax_cp_per_coin",
+      "type": "int",
+      "default": 10,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Tax at the collector (OP_P_TAX): copper pennies (the valley purse's unit) per coin of a realm's treasury; a paid tax of N cp adds N / this to the treasury (1 coin = 1 crown = 10 cp, as the market's prices). Staged: enters KNOB only when set.",
+      "range": [
+        1,
+        1000
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.tax_refuse_unrest",
+      "type": "float",
+      "default": 0.05,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Tax at the collector (OP_P_TAX): unrest (0..1) a refusal adds at once to the town where the collector stood; it eases back toward its daily target like any unrest. Staged: enters KNOB only when set.",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.tax_refuse_opinion",
+      "type": "int",
+      "default": 80,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Tax at the collector (OP_P_TAX): opinion (of -1000..1000) a refusal costs the refuser with the realm's ruler, heir, office holders, nobles and officials. Staged: enters KNOB only when set.",
+      "range": [
+        0,
+        1000
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "economy.caravan_weather_delay",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "economy",
+      "read_by": [
+        "chronicle.economy"
+      ],
+      "doc": "Live caravan hazards: multiplier on a caravan's daily chance of being held up by the season's weather (mud, storms, snow; more in the hills) while a player slot is joined. 0 = off. Worlds without a player are the same at any value. Staged: enters KNOB only when set.",
+      "range": [
+        0.0,
+        10.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "economy.caravan_war_delay",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "economy",
+      "read_by": [
+        "chronicle.economy"
+      ],
+      "doc": "Live caravan hazards: multiplier on a caravan's daily chance of a detour around a hostile host near the road while a player slot is joined. 0 = off. Staged: enters KNOB only when set.",
+      "range": [
+        0.0,
+        10.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "economy.caravan_raid_rate",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "economy",
+      "read_by": [
+        "chronicle.economy"
+      ],
+      "doc": "Live caravan hazards: multiplier on a caravan's daily chance of being held up or plundered on a dangerous road (province danger, a lawless town, a lair near the road) while a player slot is joined. 0 = off. Staged: enters KNOB only when set.",
+      "range": [
+        0.0,
+        10.0
+      ],
+      "live": true,
+      "staged": true
     }
   ],
   "rng_streams": [

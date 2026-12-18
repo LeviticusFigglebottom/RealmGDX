@@ -156,6 +156,7 @@ EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
 
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
+    if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
     if (c.op >= OP_P_DIRECTIVE) { apply_directive(w, c); return; }
     if (c.op != OP_UPRISING) {                                    // OP_UPRISING (v2 politics) is applied below
         if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }

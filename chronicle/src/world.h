@@ -413,6 +413,15 @@ struct Params {
     // same at any value. live_pol_days 30 = the monthly pass only (the pre-knob scheduler).
     i32 live_pol_days = 30;
     fx live_war_boost = FX_ONE, live_peace_boost = FX_ONE, army_speed = FX_ONE, siege_rate = FX_ONE;
+    // Tax at the collector (OP_P_TAX, §20.10; staged politics.tax_* knobs, players.cpp resolve_live_params):
+    // copper pennies per treasury coin, the unrest a refusal adds to the town, the opinion it costs with the
+    // realm's ruler and officers (of +-1000).
+    i32 tax_cp_per_coin = 10, tax_refuse_opinion = 80;
+    fx tax_refuse_unrest = 0;
+    // Live caravan hazards (§20.11; staged economy.caravan_* knobs): multipliers on the per-day chances of a
+    // weather hold-up, a war detour and a road raid (banditry / beasts) of a caravan on the road while a player is
+    // joined. 0 switches that hazard off.
+    fx car_weather = FX_ONE, car_war = FX_ONE, car_raid = FX_ONE;
 };
 
 class Knobs;

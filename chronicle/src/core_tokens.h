@@ -73,9 +73,12 @@ enum EventKind : u16 {
     EK_SPELL_DISCOVERED, EK_DUEL, EK_BRAWL, EK_ROUT, EK_MONSTER_RAID, EK_FLOOD, EK_SHIPWRECK, EK_BUILDING_CONVERTED,
     EK_CRAFTED, EK_FEAST, EK_FEAST_SICKNESS, EK_TECHNIQUE_LEARNED, EK_PATTERN_WRITTEN, EK_TRIAL, EK_VERDICT,
     EK_ELECTION, EK_INHERITANCE, EK_MASSACRE, EK_PLAYER_JOINED, EK_PLAYER_LEFT,
+    // Live caravan hazards (SIM_CONTRACT §20.11; only while a player is joined): subkind = CaravanHazard,
+    // payload {days late, new arrival tick}, place = the settlement nearest to where it was held up.
+    EK_CARAVAN_DELAYED,
     EK_COUNT
 };
-static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103, "EventKind numbering (§6.12)");
+static_assert(EK_COLONY_JOINED == 46 && EK_DEED == 47 && EK_PLAYER_LEFT == 103 && EK_CARAVAN_DELAYED == 104, "EventKind numbering (§6.12)");
 // §10.1 DeedKind (u16, append-only). Kinds 35-40 have no judgement rows yet (DIALOGUE, M4).
 enum DeedKind : u16 {
     DK_NONE = 0, DK_KILL, DK_WOUND, DK_ASSAULT, DK_THEFT, DK_ARSON, DK_VANDALISM, DK_TRESPASS, DK_RESCUE, DK_HEAL,
@@ -117,7 +120,16 @@ enum Op : u16 {
     // Instanced battle (GAME_PLAN §4.5; SIM_CONTRACT §20.9): target = the player's side's army, a0 = the enemy army,
     // a1 = BattlePhase | outcome << 4, a2 = the slice's counts (ours_n | ours_lost << 16 | theirs_n << 32 | theirs_lost << 48).
     OP_P_BATTLE,
+    // Tax at the collector (SIM_CONTRACT §20.10): target = the realm, a0 = coin paid in copper pennies (cp),
+    // a1 = TaxOutcome, a2 = the settlement where the collector stood (the slot's town).
+    OP_P_TAX,
 };
+// OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
+enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };
+enum TaxReject : u8 { TR_OK = 0, TR_NO_ACTOR = 1, TR_BAD_REALM = 2, TR_BAD_OUTCOME = 3, TR_BAD_AMOUNT = 4, TR_BAD_SETTLEMENT = 5, TR_COUNT };
+// Why a caravan was held up or lost on the road while a player is joined (EK_CARAVAN_DELAYED.subkind, and
+// EK_CARAVAN_LOST.subkind of a road loss; 0 = the classic army raid). APPEND-ONLY.
+enum CaravanHazard : u8 { CH_NONE = 0, CH_WEATHER = 1, CH_WAR = 2, CH_BANDITS = 3, CH_BEASTS = 4, CH_COUNT };
 // OP_P_BATTLE phases (a1 & 15) and outcomes (a1 >> 4 & 15). APPEND-ONLY.
 enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1 };
 enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABANDONED = 3 };

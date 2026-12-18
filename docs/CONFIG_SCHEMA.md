@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 315 knobs: 29 basic, 255 advanced and 31 hidden (34 flagged *live*, changeable during play). By scope: 270 world, 35 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 321 knobs: 29 basic, 261 advanced and 31 hidden (40 flagged *live*, changeable during play). By scope: 276 world, 35 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -360,6 +360,9 @@ Goods, prices, caravans, roads.
 | `economy.road_decay` | float | 0.0..3.0 | `1.0` | advanced | chronicle.economy, content.settlement | economy.roads | How fast unused roads fade. |
 | `economy.price_band` | float | 2.0..8.0 | `4.0` | hidden | chronicle.economy | - | Max price multiple (clamp 1/x .. x). |
 | `economy.starting_wealth` | float | 0.25..3.0 | `1.0` | advanced | chronicle.economy | - | Initial treasury/stock scale. |
+| `economy.caravan_weather_delay` | float | 0.0..10.0 | `1.0` | advanced | chronicle.economy | - | Live caravan hazards: multiplier on a caravan's daily chance of being held up by the season's weather (mud, storms, snow; more in the hills) while a player slot is joined. 0 = off. Worlds without a player are the same at any value. Staged: enters KNOB only when set. *(live)* |
+| `economy.caravan_war_delay` | float | 0.0..10.0 | `1.0` | advanced | chronicle.economy | - | Live caravan hazards: multiplier on a caravan's daily chance of a detour around a hostile host near the road while a player slot is joined. 0 = off. Staged: enters KNOB only when set. *(live)* |
+| `economy.caravan_raid_rate` | float | 0.0..10.0 | `1.0` | advanced | chronicle.economy | - | Live caravan hazards: multiplier on a caravan's daily chance of being held up or plundered on a dangerous road (province danger, a lawless town, a lair near the road) while a player slot is joined. 0 = off. Staged: enters KNOB only when set. *(live)* |
 
 ### Politics (`politics`)
 
@@ -416,6 +419,9 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.live_peace_boost` | float | 0.0..1000.0 | `1.0` | advanced | chronicle.politics | - | Multiplier on a realm's chance to make peace in each of its wars while a player slot is joined (1 = no change). Staged: enters KNOB only when set. *(live)* |
 | `politics.army_speed` | float | 0.25..20.0 | `1.0` | advanced | chronicle.politics | - | Multiplier on how far a realm's host marches per hour while a player slot is joined (1 = no change: 600 m per game hour, 160 voxels a tick). Above ~1.6 two hosts marching head-on can pass each other between the hourly 1 km meeting checks. Staged: enters KNOB only when set. *(live)* |
 | `politics.siege_rate` | float | 0.25..20.0 | `1.0` | advanced | chronicle.politics | - | Multiplier on hourly siege progress (and its cap: at least 10 days at 1) while a player slot is joined. Staged: enters KNOB only when set. *(live)* |
+| `politics.tax_cp_per_coin` | int | 1..1000 | `10` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): copper pennies (the valley purse's unit) per coin of a realm's treasury; a paid tax of N cp adds N / this to the treasury (1 coin = 1 crown = 10 cp, as the market's prices). Staged: enters KNOB only when set. *(live)* |
+| `politics.tax_refuse_unrest` | float | 0.0..1.0 | `0.05` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): unrest (0..1) a refusal adds at once to the town where the collector stood; it eases back toward its daily target like any unrest. Staged: enters KNOB only when set. *(live)* |
+| `politics.tax_refuse_opinion` | int | 0..1000 | `80` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): opinion (of -1000..1000) a refusal costs the refuser with the realm's ruler, heir, office holders, nobles and officials. Staged: enters KNOB only when set. *(live)* |
 
 ### Factions (`factions`)
 

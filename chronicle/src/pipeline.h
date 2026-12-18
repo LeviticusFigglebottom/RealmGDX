@@ -166,6 +166,19 @@ void apply_directive(World& w, const Command& c);
 // The instanced battle (apply.cpp, OP_P_BATTLE open/close; GAME_PLAN §4.5). Diagnostics reason = 200 + code.
 void apply_player_battle(World& w, const Command& c);
 void expire_directives(World& w, Tick t);
+// Tax at the collector (players.cpp, OP_P_TAX, §20.10). Diagnostics reason = 300 + TaxReject.
+TaxReject tax_check(const World& w, EntityId issuer, EntityId faction, i64 paid_cp, i64 outcome, EntityId settlement);
+void apply_player_tax(World& w, const Command& c);
+const char* tax_reject_token(u8 reason);          // "bad_settlement" ...
+const char* tax_outcome_token(u8 outcome);        // "paid" | "pleaded" | "refused"
+// A person's standing with a realm: its ruler's opinion of them and the mean of its officers' (ruler, heir, office
+// holders, nobles and officials sworn to it; the person excluded), of -1000..1000.
+struct TaxStanding { i32 ruler = 0, mean = 0, officers = 0; };
+TaxStanding tax_standing(const World& w, EntityId faction, EntityId person);
+// Live caravan hazards (sys_economy.cpp, §20.11): serial, daily before the caravan pass, only while a player slot
+// is active (the caller checks World::live_player). Weather, war detours and road raids on TRV_* streams.
+void caravan_hazards(World& w, Tick t);
+const char* caravan_hazard_token(u8 hazard);      // "weather" | "war" | "bandits" | "beasts"
 const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...
 // The realm's monthly tax rate (sys_politics.cpp): the ruler's greed, then an active tax directive.
