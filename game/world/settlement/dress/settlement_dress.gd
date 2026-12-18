@@ -374,6 +374,8 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 				cx.solid.append([Rect2((p["pos"] as Vector2) - ph, ph * 2.0).grow(0.25), pid.get_slice("_yard", 0).get_slice("_field", 0) + "_own" if (pid.ends_with("_yard") or pid.ends_with("_field")) else "piece"])
 	for fr: Rect2 in rec.get("fields", []):
 		cx.solid.append([fr, "field"])
+	for w: Dictionary in rec.get("walls", []):     # a town's wall runs, towers and gates (cloud F, SettlementTown)
+		cx.solid.append([Rect2((w["pos"] as Vector2) - (w["half"] as Vector2), (w["half"] as Vector2) * 2.0).grow(0.5), "wall"])
 	var pens: Array = []
 	for row: Dictionary in SettlementAnimals.plan(rec, design.seed_val):
 		if bool(row.get("ring", row.get("pen", false))) and row.get("at") is Vector2:

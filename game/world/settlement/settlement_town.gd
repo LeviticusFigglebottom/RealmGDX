@@ -303,11 +303,32 @@ static func _radial(design: RegionDesign, c: Vector2, out: Array, tr: Dictionary
 		for k in 12:
 			var rr := reach * float(rf) * (1.0 + jitter * (RealmRng.draw_f01(s, ent, S_NET, 800 + k + 20 * ri) - 0.5))
 			corners.append(c + dirs[k] * rr)
+		# One lane for each unbroken stretch of the ring (a dropped arc or water breaks it), so its plots follow on.
+		var cur := PackedVector2Array()
+		var arcs: Array = []
 		for k2 in 12:
-			if RealmRng.draw_f01(s, ent, S_NET, 900 + k2 + 20 * ri) < drop:
-				continue
-			for run3: PackedVector2Array in _dry_runs(design, corners[k2], corners[(k2 + 1) % 12], 4.0, 2.0):
-				var lane := _lane(run3, hw)
+			var dropped := RealmRng.draw_f01(s, ent, S_NET, 900 + k2 + 20 * ri) < drop
+			var runs3 := [] if dropped else _dry_runs(design, corners[k2], corners[(k2 + 1) % 12], 4.0, 2.0)
+			var whole := runs3.size() == 1 and (runs3[0] as PackedVector2Array)[0].distance_to(corners[k2]) < 0.5 \
+					and (runs3[0] as PackedVector2Array)[1].distance_to(corners[(k2 + 1) % 12]) < 0.5
+			for run3: PackedVector2Array in runs3:
+				if cur.is_empty() or cur[cur.size() - 1].distance_to(run3[0]) > 0.5:
+					if cur.size() >= 2:
+						arcs.append(cur)
+					cur = PackedVector2Array([run3[0]])
+				cur.append(run3[1])
+			if not whole and cur.size() >= 2:
+				arcs.append(cur)
+				cur = PackedVector2Array()
+		if cur.size() >= 2:
+			if not arcs.is_empty() and (arcs[0] as PackedVector2Array)[0].distance_to(cur[cur.size() - 1]) < 0.5:
+				cur.append_array((arcs[0] as PackedVector2Array).slice(1))   # the ring closes over its start
+				arcs[0] = cur
+			else:
+				arcs.append(cur)
+		for arc: PackedVector2Array in arcs:
+			if SettlementPlanner.poly_len(arc) >= 8.0:
+				var lane := _lane(arc, hw)
 				lane["ring_arc"] = true
 				out.append(lane)
 
@@ -441,8 +462,10 @@ static func district_of_type(type: String, ds: Array) -> String:
 ## buildings' grown footprints): an axis-aligned ring (the craft turns in quarter turns), segment by segment along
 ## each side; a gatehouse where a street goes out, towers at the corners (and every tiers.walls.tower_every
 ## segments for stone). A segment over water, on ground too rough, or on a plot is left out (a gap the river or
-## the slope closes). Returns [{type, pos, rot, y, gate: bool, side}], rot facing outward.
-static func wall_ring(design: RegionDesign, cx: Object, walls: Dictionary, rects: Array, streets: Array, tr: Dictionary) -> Array:
+## the slope closes); `blockers` are what a run may not stand on (houses, yards, a field's rick: not the field
+## itself, which the wall crosses). Returns [{type, variant, pos, rot, y, gate: bool, side}], rot facing outward.
+static func wall_ring(design: RegionDesign, cx: Object, walls: Dictionary, rects: Array, streets: Array, tr: Dictionary,
+		blockers: Array = []) -> Array:
 	var wtype := String(walls.get("type", "none"))
 	var wr: Dictionary = (tr.get("walls", {}) as Dictionary).get(wtype, {})
 	if wtype == "none" or wr.is_empty() or rects.is_empty():
@@ -487,7 +510,7 @@ static func wall_ring(design: RegionDesign, cx: Object, walls: Dictionary, rects
 			for q: Vector2 in [cell.position, cell.end, p]:
 				if design._query_river_info(q.x, q.y).x < 4.0 or design.water_at(q.x, q.y) > RegionDesign.NO_WATER:
 					wet = true
-			if wet or not bool(cx.call(&"free_rect", thin)):
+			if wet or blockers.any(func(br: Rect2) -> bool: return br.intersects(thin)):
 				continue
 			var y: Variant = cx.call(&"level", thin.grow(0.5), float(wr.get("relief_m", 3.0)))
 			if y == null:
@@ -495,15 +518,23 @@ static func wall_ring(design: RegionDesign, cx: Object, walls: Dictionary, rects
 			var t := String(wr.get("gate", "")) if gate else String(wr.get("segment", ""))
 			if gate and t == "":
 				continue                                           # a palisade without a gatehouse: the way stays open
+			if gate:
+				var gr := Rect2(p - Vector2(4.5, 4.5), Vector2(9, 9))   # a gate is deeper than the run: room for it, else a gap
+				if blockers.any(func(br: Rect2) -> bool: return br.intersects(gr)):
+					continue
 			if not gate and tower_every > 0 and k % tower_every == tower_every - 1 and String(wr.get("tower", "")) != "":
-				t = String(wr["tower"])
-			out.append({"type": t, "pos": p, "rot": int(sd["rot"]), "y": float(y), "gate": gate, "side": String(sd["id"])})
+				var tr2 := Rect2(p - Vector2(4.5, 4.5), Vector2(9, 9))    # a tower is deeper than the run: room for it, else a run
+				if not blockers.any(func(br: Rect2) -> bool: return br.intersects(tr2)):
+					t = String(wr["tower"])
+			var variant := String(wr.get("segment_variant", "")) if t == String(wr.get("segment", "")) and not gate else ""
+			out.append({"type": t, "variant": variant, "pos": p, "rot": int(sd["rot"]), "y": float(y), "gate": gate, "side": String(sd["id"]),
+				"run_half": wr.get("run_half", []) if variant != "" else []})
 	if String(wr.get("tower", "")) != "":
 		for corner: Vector2 in [bb.position, bb.end, Vector2(bb.position.x, bb.end.y), Vector2(bb.end.x, bb.position.y)]:
-			var cr := Rect2(corner - Vector2(3, 3), Vector2(6, 6))
-			if design.water_at(corner.x, corner.y) > RegionDesign.NO_WATER:
+			var cr := Rect2(corner - Vector2(4.5, 4.5), Vector2(9, 9))
+			if design.water_at(corner.x, corner.y) > RegionDesign.NO_WATER or blockers.any(func(br: Rect2) -> bool: return br.intersects(cr)):
 				continue
 			var cy: Variant = cx.call(&"level", cr, float(wr.get("relief_m", 3.0)))
 			if cy != null:
-				out.append({"type": String(wr["tower"]), "pos": SettlementPlanner._snap(corner), "rot": 0, "y": float(cy), "gate": false, "side": "corner"})
+				out.append({"type": String(wr["tower"]), "pos": SettlementPlanner._snap(corner), "rot": 0, "y": float(cy), "gate": false, "side": "corner", "variant": "", "run_half": []})
 	return out

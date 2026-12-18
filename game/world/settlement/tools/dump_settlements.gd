@@ -179,8 +179,7 @@ func _picture(rec: Dictionary, path: String, m: float, span: float) -> void:
 			_frame(img, px.call(bp - wh.abs() - g), px.call(bp + wh.abs() + g), dc)
 		_dot(img, px.call(b["door"]), Color(0, 0, 0), 2)
 	for w2: Dictionary in rec.get("walls", []):
-		var wfp: Array = SettlementPlanner.rules()["footprints"].get(String(w2["type"]), [4.0, 1.6])
-		var whh := SettlementPlanner._world_half(Vector2(float(wfp[0]), float(wfp[1])), int(w2["rot"]))
+		var whh: Vector2 = w2["half"]
 		_rect(img, px.call((w2["pos"] as Vector2) - whh), px.call((w2["pos"] as Vector2) + whh),
 			Color(0.6, 0.25, 0.15) if bool(w2["gate"]) else (Color(0.2, 0.2, 0.22) if String(w2["type"]) != "wall_tower" else Color(0.1, 0.1, 0.1)), false)
 	for ds: Dictionary in rec.get("districts", []):
