@@ -263,6 +263,9 @@ func _step(label: String, trigger: Callable, ready_pred: Callable, shot: String)
 	if w != null and w.get("world") != null:
 		row["world_stages"] = (w.get("world") as Object).get("build_timings")
 		row["valley_ready"] = w.get("ready_timings")
+		var who: Variant = w.get("hud_orchestrator")
+		if who is Object and is_instance_valid(who):
+			row["whud_ms"] = ((who as Object).get("build_ms") as Dictionary).duplicate()
 		var ow: Variant = (w.get("world") as Object).get("overworld")
 		if ow != null and (ow as Object).get("stats") is Dictionary:
 			var keep := {}
@@ -312,6 +315,14 @@ func _after_load(kind: String) -> void:
 		return " bubble host %.1f people %.1f slow_ticks %d%s" % [float((b.get("perf") as Dictionary).get("host", 0.0)),
 			float((b.get("perf") as Dictionary).get("people", 0.0)), (b.get("slow_ticks") as Array).size(), sd]
 	var diag0: String = inn_diag.call()
+	# P1 perf: which load-trace spans (the parked inn's steps, ...) and how many new player pages ran in a long frame.
+	var spans_prev := LoadTrace.snapshot()
+	var pages_of := func() -> int:
+		var wh: Variant = lv.get("hud_orchestrator") if lv.get("hud_orchestrator") != null else lv.get("world_hud")
+		if wh == null or not is_instance_valid(wh) or (wh as Object).get("screens_host") == null:
+			return 0
+		return ((wh as Object).get("screens_host").get("page_build_ms") as Dictionary).size()
+	var pages_prev: int = pages_of.call()
 	while true:
 		var t := float(Time.get_ticks_usec() - t0) / 1e6
 		if t >= _walk:
@@ -329,13 +340,23 @@ func _after_load(kind: String) -> void:
 		last = now
 		frames.append(dt)
 		var nodes := int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
+		var spans_now := LoadTrace.snapshot()
+		var pages_now: int = pages_of.call()
 		if dt > 33.0:
 			over_33 += 1
 		if dt > 100.0:
-			over_100.append("%.0f ms at %.1f s [proc %.1f phys %.1f nodes %+d pipelines c/m/s/d/sp %s%s]" % [dt, t,
+			var ran: Array[String] = []
+			for k: String in spans_now:
+				var d := float(spans_now[k]) - float(spans_prev.get(k, 0.0))
+				if d >= 5.0:
+					ran.append("%s %.0f" % [k, d])
+			over_100.append("%.0f ms at %.1f s [proc %.1f phys %.1f nodes %+d pipelines c/m/s/d/sp %s%s pages %+d spans %s]" % [dt, t,
 				Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
-				nodes - last_nodes, "/".join(_pipes().map(func(x: int) -> String: return str(x))), inn_diag.call()])
+				nodes - last_nodes, "/".join(_pipes().map(func(x: int) -> String: return str(x))), inn_diag.call(),
+				pages_now - pages_prev, ", ".join(ran)])
 		last_nodes = nodes
+		spans_prev = spans_now
+		pages_prev = pages_now
 	if pc != null and is_instance_valid(pc):
 		(pc as Object).set("input_enabled", true)
 	var s := frames.duplicate()

@@ -9,6 +9,17 @@ static var spans := {}   # tag -> total ms (float) since the last reset()
 ## and each worker wait (`wait_group`, `wait_task`) calls `pump`, which the launcher sets while its card is up so the
 ## card can draw a frame (LoadingVeil.pump_frame throttles itself). Unset (headless, tests), it costs one check.
 static var pump := Callable()
+## P1 perf: main-thread work that may run while the main thread waits on workers (wait_group, wait_task). Each
+## callable does one small piece and returns true if it did something (false: nothing to do now). Main thread only.
+static var idle: Array[Callable] = []
+
+
+## Runs one piece of idle work; true if any callable did something.
+static func run_idle() -> bool:
+	for c: Callable in idle.duplicate():
+		if c.is_valid() and bool(c.call()):
+			return true
+	return false
 
 
 static func add(tag: String, t0_usec: int) -> void:
@@ -27,19 +38,23 @@ static func tick() -> void:
 
 ## WorkerThreadPool.wait_for_group_task_completion, letting the card draw while the workers run.
 static func wait_group(grp: int) -> void:
-	if pump.is_valid() and OS.get_thread_caller_id() == OS.get_main_thread_id():
+	if (pump.is_valid() or not idle.is_empty()) and OS.get_thread_caller_id() == OS.get_main_thread_id():
 		while not WorkerThreadPool.is_group_task_completed(grp):
-			pump.call()
-			OS.delay_usec(1000)
+			if pump.is_valid():
+				pump.call()
+			if not run_idle():
+				OS.delay_usec(1000)
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 
 
 ## WorkerThreadPool.wait_for_task_completion, letting the card draw while the worker runs.
 static func wait_task(task: int) -> void:
-	if pump.is_valid() and OS.get_thread_caller_id() == OS.get_main_thread_id():
+	if (pump.is_valid() or not idle.is_empty()) and OS.get_thread_caller_id() == OS.get_main_thread_id():
 		while not WorkerThreadPool.is_task_completed(task):
-			pump.call()
-			OS.delay_usec(1000)
+			if pump.is_valid():
+				pump.call()
+			if not run_idle():
+				OS.delay_usec(1000)
 	WorkerThreadPool.wait_for_task_completion(task)
 
 
