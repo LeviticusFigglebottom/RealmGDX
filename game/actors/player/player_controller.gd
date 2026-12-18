@@ -651,7 +651,9 @@ func _seat_camera(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transfo
 	var fwd := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
 	var best := -1.0
 	var best_dir := fwd
-	var sides: Array[float] = [_seat_side] if _seat_side != 0.0 and _seated_cam else [1.0, -1.0]
+	var sides: Array[float] = [1.0, -1.0]
+	if _seat_side != 0.0 and _seated_cam:
+		sides = [_seat_side]
 	for side: float in sides:
 		var dir := (fwd.rotated(Vector3.UP, side * SEAT_CAM_TURN) + Vector3(0.0, SEAT_CAM_UP_M / SEAT_CAM_M, 0.0)).normalized()
 		_tp_probe_query.exclude = excl
