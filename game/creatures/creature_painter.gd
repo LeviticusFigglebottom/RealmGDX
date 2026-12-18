@@ -4,7 +4,7 @@ extends RefCounted
 ## coat's own, each an operation on the texels it selects by where they are on the animal:
 ##   {"color": name|#hex, "a": 0..1, "parts": [...], "mats": [...], "space": "model"|"part",
 ##    "x"/"y"/"z": [lo, hi] (voxels; "ax" takes |x|), "n": [x,y,z] + "nmin" (facing), "soft": voxels of dithered edge,
-##    "spots": {"scale", "min", "max", "seed", "stretch", "kind": "noise"|"cells"}, "ball": {"at", "r"},
+##    "spots": {"scale", "min", "max", "seed", "stretch", "kind": "noise"|"cells"|"weave"}, "ball": {"at", "r"},
 ##    "chance": 0..1, "mode": "mix"|"mul"|"cut"|"fringe"}   fringe cuts each column of texels off somewhere along z: hair ends
 ## In "part" space x/y/z are across / up / along the part's own frame (a blaze is drawn along the head whichever
 ## way she carries it). `finish` sets the hair grain, the light on top and the shade below, per mat.
@@ -68,7 +68,7 @@ static func paint(m: CreatureMesh, coat: String) -> Image:
 						if lp.z > lerpf(zs.x, zs.y, hash01(x * 7 + si * 131, 4409, seed0)):
 							alpha = 0.0
 						continue
-					var k := _cover(o, lp if local else p, ln if local else n, hash01(x + si * 131, y + 977, seed0))
+					var k := _cover(o, lp if local else p, ln if local else n, hash01(x + si * 131, y + 977, seed0), Vector2i(x, y))
 					if k <= 0.0:
 						continue
 					var oc := o["color"] as Color
@@ -122,13 +122,13 @@ static func _compile(o: Dictionary, colors: Dictionary) -> Dictionary:
 		"part_space": String(o.get("space", "model")) == "part", "r": rng, "ax": o.has("ax"), "soft": float(o.get("soft", 0.0)),
 		"has_n": o.has("n"), "n": CreatureSpec.v3(o.get("n")).normalized(), "nmin": float(o.get("nmin", 0.5)),
 		"spots": not sp.is_empty(), "sscale": float(sp.get("scale", 3.0)), "smin": float(sp.get("min", 0.5)), "smax": float(sp.get("max", 9.0)),
-		"sseed": int(sp.get("seed", 1)), "sstretch": CreatureSpec.v3(sp.get("stretch"), Vector3.ONE), "cells": String(sp.get("kind", "noise")) == "cells",
+		"sseed": int(sp.get("seed", 1)), "sstretch": CreatureSpec.v3(sp.get("stretch"), Vector3.ONE), "cells": String(sp.get("kind", "noise")) == "cells", "weave": String(sp.get("kind", "noise")) == "weave",
 		"ball": not ball.is_empty(), "bat": CreatureSpec.v3(ball.get("at")), "br": CreatureSpec.v3(ball.get("r"), Vector3.ONE),
 		"chance": float(o.get("chance", 1.0)), "mode": int({"mix": 0, "mul": 1, "cut": 2, "fringe": 3}.get(String(o.get("mode", "mix")), 0))}
 
 
 ## 0..1: how much of this operation the texel takes. A soft edge is dithered in three steps, never blurred.
-static func _cover(o: Dictionary, p: Vector3, n: Vector3, dith: float) -> float:
+static func _cover(o: Dictionary, p: Vector3, n: Vector3, dith: float, t := Vector2i.ZERO) -> float:
 	if bool(o["has_n"]) and n.dot(o["n"] as Vector3) < float(o["nmin"]):
 		return 0.0
 	var soft: float = o["soft"]
@@ -157,7 +157,13 @@ static func _cover(o: Dictionary, p: Vector3, n: Vector3, dith: float) -> float:
 		return 0.0
 	if bool(o["spots"]):
 		var q := p * (o["sstretch"] as Vector3) / float(o["sscale"])
-		var v := cells(q, int(o["sseed"])) if bool(o["cells"]) else noise(q, int(o["sseed"]))
+		var v := 0.0
+		if bool(o["weave"]):
+			v = weave(t, int(o["sscale"]))
+		elif bool(o["cells"]):
+			v = cells(q, int(o["sseed"]))
+		else:
+			v = noise(q, int(o["sseed"]))
 		if v < float(o["smin"]) or v > float(o["smax"]):
 			return 0.0
 	if k >= 1.0:
@@ -183,6 +189,20 @@ static func noise(p: Vector3, s: int) -> float:
 				var w := (f.x if dx == 1 else 1.0 - f.x) * (f.y if dy == 1 else 1.0 - f.y) * (f.z if dz == 1 else 1.0 - f.z)
 				out += w * hash01((i.x + dx) * 73 + s, (i.y + dy) * 179 + s, (i.z + dz) * 283 + s)
 	return out
+
+
+## Mail: rows of rings `s` texels across, every other row set over by half a ring. 1 on the glint at a ring's top,
+## 0 in the gap below it, 0.5 on the rest of the ring. Counted in the strip's own texels, so it never swims.
+static func weave(t: Vector2i, s: int) -> float:
+	s = maxi(2, s)
+	var row := floori(float(t.y) / float(s))
+	var u := posmod(t.x + (row % 2) * (s >> 1), s)
+	var w := posmod(t.y, s)
+	if u == 0 and w == 0:
+		return 1.0
+	if u == s - 1 and w == s - 1:
+		return 0.0
+	return 0.5
 
 
 ## 1 at a cell's middle, 0 at its edge (dapples, rosettes, scales).
