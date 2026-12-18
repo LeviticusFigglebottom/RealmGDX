@@ -129,6 +129,7 @@ All on this branch, after merging integration 07954815. Linux, Godot 4.8-beta5, 
 | test_register_ops_order | e22e322c | 2 checks, 0 failed |
 | test_combat_rules | e22e322c | 55 checks, 0 failed |
 | test_m11_livelihoods_integrated | e22e322c | 26 PASS, 0 FAIL, 0 script errors (digests, `.rlmsav` round-trip) |
+| test_rig (its `downed` check carries a preview) | fae5be61 | **not run to the end**: killed by my 20-min timeout, which counted the wait for a shared Godot slot too, with no output. It checks only that the preview is not empty, so the PC run covers it |
 
 ## 6. Limits of the scanner
 
