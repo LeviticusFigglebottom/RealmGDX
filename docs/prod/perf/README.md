@@ -34,7 +34,7 @@ on top of that. Whoever picks this lane up: the lead's round ten has three items
      - Then builds `copies=N` (up to 24) more copies of its sites round it on a worker, as the pager does, and
        adds them as extra towns of the SettlementCrowd.
      - Rides again and prints TOWN_STRESS lines and town_stress.json.
-   - The run script is the scratchpad's `tstress.sh <name> copies=8`, which wraps
+   - The run script is `tools/perf/town_stress.sh <name> copies=8` (from the worktree root; `TS_ENV="REALM_MERGED_CRAFT=1"` to pass an env var), which wraps
      `gdrun.sh -m ... REALM_REGION=1 godot --path game --script res://tools/perf/town_stress.gd -- out=...`.
    - First "before" ride, one 8-building town (Ithenholt):
      - frame p50 12.7 ms, p99 39.8 ms, max 68 ms, no frames over 100 ms;
@@ -68,7 +68,14 @@ on top of that. Whoever picks this lane up: the lead's round ten has three items
 It is the same picture with far fewer vertices.
 - It is off unless `REALM_MERGED_CRAFT=1`.
 - `PF_VERSION` is now 2, and the prefab cache key carries "m" when the mesher is on.
-- To verify it, run `tools/perf/craft_merge_probe.gd` headless. It grows every M4/M5/cottage type and meshes each
+- **The probe is clean (run after the push, on the main thread).**
+  - It meshed 68 prefabs: every M4/M5 type and the six cottage types, two seeds each.
+  - Vertices fell from 20.53 M to 13.99 M (68%). Houses come to 69–76% of their old count; dungeon-like
+    structures to 48–59%.
+  - Total meshing time fell from 3.55 s to 2.99 s.
+  - Every prefab kept the same bounds, and there was no crash.
+  - What is left is the threaded game path and frames.
+- To repeat the check, run `tools/perf/craft_merge_probe.gd` headless. It grows every M4/M5/cottage type and meshes each
   both ways on the main thread, printing vertex counts, times and whether the bounds agree. A crash there names
   the prefab in the line before it.
 - If it is clean, run `tstress.sh` with `REALM_MERGED_CRAFT=1` against a run without it, then mesh_ab_frames-style
