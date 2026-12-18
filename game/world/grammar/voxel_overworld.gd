@@ -792,7 +792,7 @@ func _add_shadow_set(species: String) -> bool:
 	_tree_hash[species] = {}
 	var smm := MultiMesh.new()
 	smm.transform_format = MultiMesh.TRANSFORM_3D
-	smm.mesh = bank.mesh_of(species)
+	smm.mesh = bank.shadow_mesh_of(species)
 	smm.instance_count = SHADOW_CAP
 	smm.visible_instance_count = 0
 	var smi := MultiMeshInstance3D.new()
