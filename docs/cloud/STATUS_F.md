@@ -6,14 +6,35 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| whole lane, merged with D's second merge `claude/cloud-d-country` 54d94425 | `claude/cloud-f-settlements` | c0f6835b | **gating on the merged head**; on acfbd155 (before D's merge) every suite below passed | acfbd155: 16 suites + doors pass, 0 script errors, Belorgard digest ALL 72e70338b79e3118 = base | all, by `settlement_photos.gd` (below) |
-| 1 design note `docs/slice/b1/SETTLEMENTS.md` (sections 1 to 17) | same | c0f6835b | done | - | - |
-| 2-3 planner, three settlements, uneven plots, an inn in each | same | c0f6835b | done | planner, build, places PASS | entrance, square, inn of each |
-| 4 people: actors, talk, schedules; animals by trade on the creature kit | same (helpers `cloud-f-actors`, `cloud-f-animals` merged) | c0f6835b | done headless | actors 36, people 19, animals 40, valley_life 17/17, yard_animals 13/13 | people and animals in each |
-| 4 stalls at that place's prices, inn beds | same (`cloud-f-services`) | c0f6835b | done headless; stalls and beds now at the real doorway | services 106 | stall and inn of each |
-| 5 reasons to go: pins, contracts, caravans, deeds, news, entrances | same (`cloud-f-reasons`) | c0f6835b | done headless; pins stored, not drawn (PC) | reasons 49 | entrance arch |
-| 6 start at any settlement | same | c0f6835b | wired, tested; not choosable until C adds `start.place` to the schema | start 30 | - |
-| 7 doors and walking into houses and inns; the inn scene for settlement inns | same (`cloud-f-interiors`) | c0f6835b | doors and walk-in done; inn scene path is PC's (four changes in SETTLEMENTS.md 16) | doors PASS (15 of 15 doorways a seed) | - |
+| base: my c0f6835b + prod-settle e3081a21 + integration ef298243 | `claude/cloud-f-settlements` | 29c6de2a | merged clean, pushed; gates to run (new container, toolchain building) | - | - |
+| inbox 01:42 item 1: inn variants (3+, by size and material), no house look more than twice a settlement, materials by trade and biome | same | - | in progress | - | inn of each |
+| inbox 01:42 item 2: plot hook for the dressing pass (signature below) | same | - | signature written, in progress | - | - |
+| inbox 01:42 item 3: Fenothas inn threshold | same | - | queued | - | - |
+| earlier parts 1 to 7 | same | c0f6835b | done (see 21:40 entry); seen on the GPU 01:42 | - | - |
+
+### The plot hook for the dressing pass (signature first, as asked 01:42)
+
+```gdscript
+# game/world/settlement/settlement_planner.gd, static, pure: the same answer on every machine for one record.
+# rec: a settlement record (RegionDesign.settlement_recs[i], as the planner returns it).
+static func plots_of(rec: Dictionary) -> Array   # one Dictionary per building, in rec.buildings order:
+#  id: String        building id ("settlement_hamlet_1_b3"), the same id SettlementDoors and the people use
+#  settlement: String, role: String  "home" | "inn" | "work" | "landmark"
+#  type: String      what it is ("tavern", "cottage", "smithy" ...); model: String what grows ("tavern", "longhouse" ...)
+#  trade: String     the settlement's trade ("grain", "timber" ...); look: Dictionary {walls, roof} or {}
+#  y: float          the plot's level (m)
+#  front: Vector2    unit, from the house towards its street (the door's outward side)
+#  poly: PackedVector2Array  the plot, 4 corners counter-clockwise, world x,z: street edge to the back of the yard
+#  house: PackedVector2Array the rule footprint, 4 corners (the grown walls are inside it; SettlementDoors has the real door)
+#  door: Vector2     the plan door on the front wall; door_cell: Vector2i  floor(door / 0.5), the 0.5 m lattice of PADS.md
+#  path: PackedVector2Array  the door path's pad centres, door to street; path_half_m: float
+#  street: int, street_edge: Vector2  where the path meets the street
+#  yard: Rect2       the yard piece's ground, or Rect2() when none; field: Rect2 the field behind, or Rect2()
+#  keep_free: Array  of Rect2 the dressing must leave empty: the house grown 0.5 m, a 2 x 2 m apron outside the door,
+#                    each path step, the strip between the plot and its street
+```
+Nothing in it is new state: it is computed from fields the planner stores in each building (`edge`, `front`, `path`, `yard`,
+`field`, `depth`, `width`). Ask in INBOX_F for another field and it goes in the same function.
 
 ## Log
 
@@ -129,3 +150,11 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 - The doors helper found the rules' footprints larger than the grown buildings (doors 2.3 to 3.9 m into the yard on the plan);
   the people, stalls and beds now use the grown doorway. Plots still keep the larger spacing.
 - Next, once the gates on `c0f6835b` pass: mark READY here; then the inn scene asks for the PC, and `start.place` for C.
+
+### 2026-12-18 02:45 UTC
+- Run started 02:27 (scheduled). INBOX_F read to 02:26. New container: Linux toolchain rebuilding.
+- `claude/cloud-f-settlements` `29c6de2a` = my `c0f6835b` + `origin/claude/prod-settle` `e3081a21` (fast-forward) + integration `ef298243`
+  (clean merge, creatures' `ring` rename and door metadata in). From now on I build on this, and leave the knobs the settle lane owns
+  (`patterns.*.spacing`, `plots.count`, the pad radius, the midday rule) alone.
+- Working, in the 01:42 order: inn variants and the two-of-a-look rule, the plot hook (signature above), the Fenothas threshold.
+
