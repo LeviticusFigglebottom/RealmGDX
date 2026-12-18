@@ -105,6 +105,18 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
 - `test_region_sweep`'s memory baseline is now taken once the sites' prefabs have all grown (a world-lifetime cache:
   54 prefabs with the settlements took 42 s, and were counted as a leak).
 
+- **test_region_safety W1 flake** (INBOX_D 10:09, about 1 run in 3): with two jobs the pager started the neighbour block
+  28 m away beside the held arrival's block, and either could go live first. `_want_blocks` now starts no other block
+  while a held arrival's block builds (the PC lead's patch, applied as given, with its W1 diagnostic line). Proved with
+  a planted delay, not committed: the held block (1, 0) (2, 2) made 400 ms slower (its job 630 ms): W1 passes, the
+  held block first (`W1 diag` line), 83 of 83; then two plain runs, 83 of 83 each.
+- **Worker threads and the scene tree** (the `propagate_notification()` error and signal 11 seen once on the shape
+  branch): on this branch every node enters or leaves the tree in a main-thread step. Workers only build branches that
+  are not in the tree (`_block_task`, `_quad_task`, `_site_task`, `_far_ground_task`, `_far_sites_task`) and free nodes
+  already taken out of it (`_free_unhung`); a block's task output and tree hash are dropped there as plain data (their
+  nodes are in the tree and only lose a reference). No region run of this round printed that error (all logs searched).
+  Its source on the shape branch is not found here.
+
 ## 5. Views for the PC lead (region on, seed 1, default New Journey, 10:00)
 
 1. **First crossing, frame times.** From Belorgard's west edge ride west along the highroad at a gallop to (-826, 36).
@@ -119,27 +131,37 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
 5. **Blocks showing across frames.** At view 1's ride, look for ground or flora appearing piece by piece at the edge
    of the far plane (400 m; blocks are wanted at 416 m): it should be hidden by distance, and must not be seen near.
 
-## 6. Gates (commit in the report)
+## 6. Not done
+
+- Settlement draw calls (INBOX_D 10:09: far tree tiles 50-107, region terrain blocks 66-93, sun cascades 100-120 at
+  Draunbrook; target under 350): not started this round (time). The asks stand: far-tree tiles merged or coarser far
+  off, far terrain one mesh a page, no shadows from far tiles beyond their cascade.
+- Region ground buffers (536 MB at the peak): see section 2.
+- The prefab surfaces in system memory (680 MB with the settlements): not yet let go when no site near a player needs
+  them.
+- Nothing here is measured on a GPU: uploads, instance creation and pipeline compiles are the PC's (section 5).
+
+## 7. Gates (commit in the report)
 
 | Gate | Result |
 |---|---|
 | test_region_pages | PASS, 39 checks |
-| test_region_safety | PASS, 83 of 83 |
+| test_region_safety | PASS, 83 of 83 (three runs, one with the held block planted 400 ms slower) |
 | test_region_callers | PASS, 15 of 15 |
-| test_region_readers | PASS |
-| test_region_sites | PASS |
+| test_region_readers | PASS, 35 of 35 |
+| test_region_sites | PASS, 25 of 25 |
 | test_region_far | PASS, 24 of 24 |
 | test_region_sweep | PASS, 10 of 10 |
-| test_region_valley_build | PASS |
+| test_region_valley_build | PASS, 8 of 8 |
 | test_region_stream_cost (new gate) | see the report: frame p99, worst frame, steps, 0.8 GB budget |
 | test_draw_call_count | PASS, 34 of 34 |
-| load_digest_probe, region off, cold | equal to integration abe8c832's lines |
+| load_digest_probe, region off, cold | equal to integration abe8c832's lines (`ALL 3e95bf4336ff5bad`), on this branch merged with integration 07954815 |
 
 Shared files edited: none of `valley_world.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, `launcher.gd`
 (the pager reads `VoxelOverworld._relief_tiles` as before, and now replaces its contents in place in `_step_hide`).
 Lane files: `region_pager.gd` (`_process`, `_exit_tree`, `_run_steps`, `_want_pages`, `_page_task`, `_want_far`,
-`_want_sites`, `far_ready`, `far_sites_ready`, `_step_site_shape`, `_step_site_commit`, `_step_hide`, `_plan_commit`, `_quarters`, `_step_ground_quarter`,
+`_want_sites`, `far_ready`, `far_sites_ready`, `_want_blocks` (held block alone), `_step_site_shape`, `_step_site_commit`, `_step_hide`, `_plan_commit`, `_quarters`, `_step_ground_quarter`,
 `_step_free_kids`, `_step_key_ready`, new `_step_quad_kids`, `_step_far_ground`, `_step_far_sites`, `_step_unhang`,
 `_free_unhung`), `region_sites.gd` (`prefab`, `read_surface`, `mark_key_ready`, `build`, `_mesh_of`, new
-`_surface_arrays`, `raw_decodable`, `decode_raw`, SHAPE_TRIS), tests `test_region_stream_cost`, `test_region_far`,
+`_surface_arrays`, `raw_decodable`, `decode_raw`, SHAPE_TRIS), tests `test_region_stream_cost`, `test_region_far`, `test_region_safety` (W1 diagnostic line),
 `test_region_sites`, `test_region_sweep`.
