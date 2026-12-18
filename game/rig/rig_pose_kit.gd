@@ -224,6 +224,7 @@ static func _wrist_pole(dir: Vector3, side_axis: Vector3, hand: Basis, a: float,
 	# lies no deeper in the torso than at the authored place, or than the gate's line limit.
 	var room := maxf(_arm_depth(sh, wrist, wrist + (dir * along + radial * reach_out)), ARM_DEPTH)
 	var lat := absf((wrist + dir * along + radial * reach_out).x) - ELBOW_IN   # the elbow may come no nearer the midline
+	var face := _before_face(wrist + dir * along + radial * reach_out, wrist)      # nor the forearm further before the face
 	var best_phi := 0.0
 	var best_cost := INF
 	var allowed := INF
@@ -232,7 +233,8 @@ static func _wrist_pole(dir: Vector3, side_axis: Vector3, hand: Basis, a: float,
 		var phi := (float(i) - 36.0) * PI / 36.0
 		var off := (radial * cos(phi) + ortho * sin(phi)) * reach_out
 		var f := (dir * along + off) / LOWER
-		var deep := maxf(0.0, _arm_depth(sh, wrist, wrist + dir * along + off) - room) + maxf(0.0, lat - absf((wrist + dir * along + off).x))
+		var deep := maxf(0.0, _arm_depth(sh, wrist, wrist + dir * along + off) - room) + _medial(wrist + dir * along + off, lat) \
+				+ maxf(0.0, _before_face(wrist + dir * along + off, wrist) - face)
 		var c := wrist_excess(hand, f) + deep
 		if c < best_cost:
 			best_cost = c
@@ -249,13 +251,38 @@ static func _wrist_pole(dir: Vector3, side_axis: Vector3, hand: Basis, a: float,
 			var mid := (lo + hi) * 0.5
 			var om := (radial * cos(mid) + ortho * sin(mid)) * reach_out
 			var fm := (dir * along + om) / LOWER
-			if wrist_excess(hand, fm) <= 0.0 and _arm_depth(sh, wrist, wrist + dir * along + om) <= room and absf((wrist + dir * along + om).x) >= lat:
+			if wrist_excess(hand, fm) <= 0.0 and _arm_depth(sh, wrist, wrist + dir * along + om) <= room and _medial(wrist + dir * along + om, lat) <= 0.0 \
+					and _before_face(wrist + dir * along + om, wrist) <= face:
 				lo = mid
 			else:
 				hi = mid
 		phi = lo
 	var best := radial * cos(phi) + ortho * sin(phi)
 	return dir.cross(best).normalized()
+
+
+## How far an elbow has come in toward the midline past `lat` (voxels): only beside or behind the chest (an elbow out
+## before the chest may cross it; one beside the ribs drawn inward puts the upper arm through them, test_arm_clear).
+static func _medial(elbow: Vector3, lat: float) -> float:
+	if elbow.z > TORSO_BOX.end.z or elbow.y > TORSO_BOX.end.y:
+		return 0.0
+	return maxf(0.0, lat - absf(elbow.x))
+
+
+## How far the forearm (elbow -> wrist, body space) lies in the space before the face (voxels; test_windup_pose_face:
+## swinging an elbow out of the chest must not lift the forearm across the face instead).
+const FACE_BOX := AABB(Vector3(-2.6, 5.6, 0.0), Vector3(5.2, 6.0, 9.0))
+static func _before_face(elbow: Vector3, wrist: Vector3) -> float:
+	var worst := 0.0
+	for k in 6:
+		var q := elbow.lerp(wrist, float(k) / 5.0) - FACE_BOX.get_center()
+		var h := FACE_BOX.size * 0.5
+		var dx := h.x - absf(q.x)
+		var dy := h.y - absf(q.y)
+		var dz := h.z - absf(q.z)
+		if dx > 0.0 and dy > 0.0 and dz > 0.0:
+			worst = maxf(worst, minf(dx, minf(dy, dz)))
+	return worst
 
 
 ## How deep the arm (shoulder -> elbow -> wrist, body space) lies inside the torso's box, past the joint (voxels).
