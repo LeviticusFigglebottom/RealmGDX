@@ -1,0 +1,22 @@
+{
+  "id": "skeleton_axe",
+  "doc": "A long war axe for two hands, the right fist below the head and the haft running back along the hand's z. For skeleton_risen. Written by tools/creatures/make_skeleton.py.",
+  "parts": [
+    {"name": "axe_haft", "mat": "haft", "bone": "hand_r", "tube": [[-3.22, 11.5, -9.3, 0.2, 0.2], [-3.22, 11.5, 7.7, 0.18, 0.18]]},
+    {"name": "axe_head", "mat": "iron", "bone": "hand_r", "up": [0, 0, 1], "tube": [[-3.22, 11.7, 6.1, 0.09, 0.3], [-3.22, 10.0, 5.8, 0.07, 1.0], [-3.22, 8.5, 5.2, 0.03, 1.75]]},
+    {"name": "axe_spike", "mat": "iron", "bone": "hand_r", "tube": [[-3.22, 11.5, 7.7, 0.16, 0.16], [-3.22, 11.5, 9.1, 0.03, 0.03]]}
+  ],
+  "mats": {
+    "iron": {"kind": "metal", "color": "iron"},
+    "haft": {"kind": "matte", "color": "haft"}
+  },
+  "finish": {
+    "iron": {"grain": 0.14, "streak": 1, "edge": 0.0},
+    "haft": {"grain": 0.12, "streak": 3, "edge": 0.0}
+  },
+  "colors": {"iron": "#62615f", "haft": "#3a2c20", "rust": "#6a4329", "rust_deep": "#3f271a"},
+  "paint": [
+    {"color": "rust", "a": 0.7, "parts": ["axe_head", "axe_spike"], "spots": {"scale": 1.2, "min": 0.5, "seed": 3}},
+    {"color": "rust_deep", "a": 0.7, "parts": ["axe_head", "axe_spike"], "spots": {"scale": 0.6, "min": 0.64, "seed": 4}}
+  ]
+}

@@ -173,7 +173,7 @@ func _tube(p: Dictionary, name: String, mirrored: bool) -> void:
 			wp.append(_mx(cs[i] + u * c.x + v * c.y, mirrored))
 		rings.append({"p": wp, "bone": _bone(String(bn[i]) if i < bn.size() else bone, mirrored), "c": _mx(cs[i], mirrored), "s": float(i)})
 	part_frames[name] = fr
-	_strips_of(name, rings, String(p.get("mat", "coat")), fr, mirrored, [], p.get("caps", [true, true]) as Array)
+	_strips_of(name, rings, String(p.get("mat", "coat")), fr, mirrored, [], p.get("caps", [true, true]) as Array, bool(p.get("two_sided", false)))
 
 
 ## A skin over the named loft between `s` (along its frame): {wrap, s: [a, b], grow, sides: [...], cut: {side: [t0, t1]}}.
