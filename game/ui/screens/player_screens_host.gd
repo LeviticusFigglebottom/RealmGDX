@@ -53,6 +53,14 @@ const SCREEN_ORDER: Array[StringName] = [
 ]
 
 ## Largest window (spec 3.7); it shrinks to the safe canvas on smaller canvases and the pages scroll.
+const SCREEN_TYPES := {
+	&"journal": JournalScreenT, &"inventory": InventoryScreenT, &"map": MapScreenT, &"market": MarketScreenT,
+	&"crafting": CraftingScreenT, &"chronicle": ChronicleViewerScreenT, &"character": CharacterScreenT,
+	&"companions": CompanionsPropertyScreenT, &"council": BankingCouncilScreenT, &"crime": CrimeStatusScreenT,
+}
+const BIND_BEFORE_TREE: Array[StringName] = [&"crafting"]
+## Pages whose _ensure_ui needs no tree (prebuild_step makes their controls a step before adding them).
+const UI_BEFORE_TREE: Array[StringName] = [&"crafting"]
 const WINDOW_MAX_SIZE := Vector2(1180, 780)
 const SCRIM_ALPHA := 0.45
 ## Tab id of the tab that switches between the Journey and the Realm group.
@@ -125,16 +133,39 @@ var active_theme: Theme = null
 ## The Theme the window and the open page are drawn with.
 var window_theme: Theme = null
 
-var journal_screen: JournalScreen
-var inventory_screen: InventoryScreen
-var map_screen: MapScreen
-var market_screen: MarketScreen
-var crafting_screen: CraftingScreen
-var chronicle_screen: ChronicleViewerScreen
-var character_screen: CharacterScreen
-var companions_screen: CompanionsPropertyScreen
-var council_screen: BankingCouncilScreen
-var crime_screen: CrimeStatusScreen
+## P1 perf: the ten pages are built on first use (first open, or first access from code), not with the host: they
+## were about a third of a second of every HUD's build (the valley's load and the inn's door). Calls made to a page
+## before it exists (bind, set_player_slot) are kept and replayed in order when it is built (_defer).
+var journal_screen: JournalScreen:
+	get:
+		return _scr(&"journal") as JournalScreen
+var inventory_screen: InventoryScreen:
+	get:
+		return _scr(&"inventory") as InventoryScreen
+var map_screen: MapScreen:
+	get:
+		return _scr(&"map") as MapScreen
+var market_screen: MarketScreen:
+	get:
+		return _scr(&"market") as MarketScreen
+var crafting_screen: CraftingScreen:
+	get:
+		return _scr(&"crafting") as CraftingScreen
+var chronicle_screen: ChronicleViewerScreen:
+	get:
+		return _scr(&"chronicle") as ChronicleViewerScreen
+var character_screen: CharacterScreen:
+	get:
+		return _scr(&"character") as CharacterScreen
+var companions_screen: CompanionsPropertyScreen:
+	get:
+		return _scr(&"companions") as CompanionsPropertyScreen
+var council_screen: BankingCouncilScreen:
+	get:
+		return _scr(&"council") as BankingCouncilScreen
+var crime_screen: CrimeStatusScreen:
+	get:
+		return _scr(&"crime") as CrimeStatusScreen
 
 var _open: bool = false
 var _active_screen_id: StringName = &""
@@ -156,7 +187,8 @@ var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's ta
 var _group_btn: Button
 var _book_btn: Button
 var _worldline_btn: Button
-var _screens: Dictionary = {}            # StringName -> Control
+var _screens: Dictionary = {}            # StringName -> Control (built pages only)
+var _pending: Dictionary = {}            # StringName -> Array[Callable(page)] for pages not built yet
 var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
 var _page_themes: Dictionary = {}        # StringName -> Theme
 var _shown_title: String = ""
@@ -184,6 +216,14 @@ func _exit_tree() -> void:
 	var tree := get_tree()
 	if tree != null and tree.node_added.is_connected(_on_tree_node_added):
 		tree.node_added.disconnect(_on_tree_node_added)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for n: Variant in _pre_made.values():     # prebuilt pages never added: freed with us (0 orphans)
+			if is_instance_valid(n):
+				(n as Node).free()
+		_pre_made.clear()
 
 
 func _ensure_ui() -> void:
@@ -269,68 +309,152 @@ func _ensure_ui() -> void:
 	_win.content().add_child(_page_ground)
 	_page_ground.add_child(_content_stack)
 
-	journal_screen = JournalScreenT.new()
-	inventory_screen = InventoryScreenT.new()
-	map_screen = MapScreenT.new()
-	market_screen = MarketScreenT.new()
-	crafting_screen = CraftingScreenT.new()
-	chronicle_screen = ChronicleViewerScreenT.new()
-	character_screen = CharacterScreenT.new()
-	companions_screen = CompanionsPropertyScreenT.new()
-	council_screen = BankingCouncilScreenT.new()
-	crime_screen = CrimeStatusScreenT.new()
-
-	_screens = {
-		&"journal": journal_screen,
-		&"inventory": inventory_screen,
-		&"map": map_screen,
-		&"market": market_screen,
-		&"crafting": crafting_screen,
-		&"chronicle": chronicle_screen,
-		&"character": character_screen,
-		&"companions": companions_screen,
-		&"council": council_screen,
-		&"crime": crime_screen,
-	}
-	for sid: StringName in SCREEN_ORDER:
-		var scr: Control = _screens[sid]
-		if "page_material" in scr:
-			scr.set("page_material", String(SCREEN_MATERIALS[sid]))
-		scr.anchor_right = 1.0
-		scr.anchor_bottom = 1.0
-		scr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		scr.visible = false
-		scr.rotation = 0.0
-		_content_stack.add_child(scr)
-		_adopt_page(sid)
-
-	# Cross-screen navigation & live sync
-	journal_screen.show_on_map_requested.connect(func(_slot: int, sid: int, _qid: String) -> void:
-		open_screen(&"map")
-		if sid != 0:
-			map_screen.select_site(sid)
-	)
-	journal_screen.open_chronicle_requested.connect(func(_slot: int, sid: int) -> void:
-		if sid != 0:
-			chronicle_screen.set_settlement(sid)
-		open_screen(&"chronicle")
-	)
-	crafting_screen.item_crafted.connect(func(_slot: int, _item: ItemModel) -> void:
-		inventory_screen.refresh()
-	)
-	character_screen.promotion_requested.connect(func(_slot: int, _fid: String, _res: Dictionary) -> void:
-		council_screen.refresh()
-	)
-	council_screen.council_vote_cast.connect(func(_slot: int, _fid: String, _mid: String, _v: String, _res: Dictionary) -> void:
-		character_screen.refresh()
-	)
-	crime_screen.fine_paid.connect(func(_slot: int, _jur: String, _amt: int, _res: Dictionary) -> void:
-		market_screen.refresh()
-	)
+	_screens = {}
 
 	_apply_embed_layout()
 	_apply_all_skins()
+
+
+## The page `sid`, built now if it is not yet (null for an unknown id).
+func _scr(sid: StringName) -> Control:
+	if _screens.has(sid):
+		return _screens[sid] as Control
+	if not SCREEN_TYPES.has(sid):
+		return null
+	var t0 := Time.get_ticks_usec()
+	_ensure_ui()
+	var scr: Control = _pre_made.get(sid, null) as Control
+	_pre_made.erase(sid)
+	if scr == null:
+		scr = (SCREEN_TYPES[sid] as Script).new()
+	_screens[sid] = scr
+	if "page_material" in scr:
+		scr.set("page_material", String(SCREEN_MATERIALS[sid]))
+	scr.anchor_right = 1.0
+	scr.anchor_bottom = 1.0
+	scr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scr.visible = false
+	scr.rotation = 0.0
+	var calls: Array = _pending.get(sid, [])
+	_pending.erase(sid)
+	if sid in BIND_BEFORE_TREE:
+		# The Crafting page's _ready loads a CraftingData of its own when it has none yet (about 0.1 s): bound
+		# first, it uses the ledger's.
+		for c: Callable in calls:
+			c.call(scr)
+		calls = []
+	var tp := Time.get_ticks_usec()
+	page_build_ms[String(sid) + ".pre"] = (tp - t0) / 1000.0
+	_content_stack.add_child(scr)
+	var at := 0
+	for o: StringName in SCREEN_ORDER:
+		if o == sid:
+			break
+		if _screens.has(o):
+			at += 1
+	_content_stack.move_child(scr, at)
+	_adopt_page(sid)
+	_wire_page(sid, scr)
+	scr.set("viewport_h_override", viewport_h_override)
+	page_build_ms[String(sid) + ".tree"] = (Time.get_ticks_usec() - tp) / 1000.0
+	tp = Time.get_ticks_usec()
+	for c: Callable in calls:
+		c.call(scr)
+	page_build_ms[String(sid) + ".calls"] = (Time.get_ticks_usec() - tp) / 1000.0
+	_apply_skin_one(sid)
+	_sync_host_skin_to_active()
+	_sync_tab_bar()
+	_floor_dirty = true
+	page_build_ms[sid] = (Time.get_ticks_usec() - t0) / 1000.0
+	return scr
+
+
+## P1 perf: the pages not opened yet are built behind play, a half page a step (the node, then the page in the
+## tree, bound and skinned) every PREBUILD_EVERY frames once PREBUILD_AFTER frames have passed, so that no first
+## opening builds one. True when every page is built.
+func prebuild_step() -> bool:
+	for sid: StringName in PREBUILD_ORDER:
+		if _screens.has(sid):
+			continue
+		if not _pre_made.has(sid):
+			var t := Time.get_ticks_usec()
+			var scr: Control = (SCREEN_TYPES[sid] as Script).new()
+			if sid in UI_BEFORE_TREE:
+				scr.call(&"_ensure_ui")
+			_pre_made[sid] = scr
+			page_build_ms[String(sid) + ".node"] = (Time.get_ticks_usec() - t) / 1000.0
+		else:
+			_scr(sid)
+		return false
+	return true
+
+
+const PREBUILD_AFTER := 180
+const PREBUILD_EVERY := 4
+const PREBUILD_ORDER: Array[StringName] = [&"journal", &"inventory", &"map", &"character", &"market", &"chronicle",
+	&"companions", &"council", &"crime", &"crafting"]
+var prebuild_idle := true          # false: pages are built only when first used
+var page_build_ms := {}            # page -> ms its build took (and "<page>.node" for the prebuilt node)
+var _pre_made := {}                # page -> its node, made by prebuild_step and not in the tree yet
+var _pb_frames := 0
+
+
+## Runs `call` on the page now if it is built, else when it is.
+func _defer(sid: StringName, call: Callable) -> void:
+	if _screens.has(sid):
+		call.call(_screens[sid])
+		return
+	if not _pending.has(sid):
+		_pending[sid] = []
+	(_pending[sid] as Array).append(call)
+
+
+## Public _defer: runs `call` (taking the page) now if the page is built, else when it is built.
+func with_screen(sid: StringName, call: Callable) -> void:
+	_defer(sid, call)
+
+
+## True when the page has been built (tests, the perf probe).
+func is_screen_built(sid: StringName) -> bool:
+	return _screens.has(sid)
+
+
+## Cross-page navigation and live sync: each page's own signals (the page they name is built when they fire).
+func _wire_page(sid: StringName, scr: Control) -> void:
+	match sid:
+		&"journal":
+			var js := scr as JournalScreen
+			js.show_on_map_requested.connect(func(_slot: int, site: int, _qid: String) -> void:
+				open_screen(&"map")
+				if site != 0:
+					map_screen.select_site(site)
+			)
+			js.open_chronicle_requested.connect(func(_slot: int, site: int) -> void:
+				if site != 0:
+					chronicle_screen.set_settlement(site)
+				open_screen(&"chronicle")
+			)
+		&"crafting":
+			(scr as CraftingScreen).item_crafted.connect(func(_slot: int, _item: ItemModel) -> void:
+				if _screens.has(&"inventory"):
+					inventory_screen.refresh()
+			)
+		&"character":
+			(scr as CharacterScreen).promotion_requested.connect(func(_slot: int, _fid: String, _res: Dictionary) -> void:
+				if _screens.has(&"council"):
+					council_screen.refresh()
+			)
+		&"council":
+			(scr as BankingCouncilScreen).council_vote_cast.connect(func(_slot: int, _fid: String, _mid: String, _v: String, _res: Dictionary) -> void:
+				if _screens.has(&"character"):
+					character_screen.refresh()
+			)
+		&"crime":
+			(scr as CrimeStatusScreen).fine_paid.connect(func(_slot: int, _jur: String, _amt: int, _res: Dictionary) -> void:
+				if _screens.has(&"market"):
+					market_screen.refresh()
+			)
 
 
 func set_embed_mode(enabled: bool) -> void:
@@ -367,7 +491,7 @@ func are_m7_tabs_enabled() -> bool:
 
 func get_screen(screen_id: StringName) -> Control:
 	_ensure_ui()
-	return _screens.get(screen_id, null) as Control
+	return _scr(screen_id)
 
 
 ## Convenience binder wiring core screens (and optional M7/M8 systems when provided) for one `player_slot`.
@@ -408,12 +532,20 @@ func bind_all(ctx: Dictionary) -> void:
 	var eff_craft_cult: String = crafting_culture if crafting_culture.strip_edges() != "" else (settlement_culture if settlement_culture.strip_edges() != "" else origin_culture)
 	var eff_writer_cult: String = writer_culture if writer_culture.strip_edges() != "" else (settlement_culture if settlement_culture.strip_edges() != "" else origin_culture)
 
-	journal_screen.bind(player_slot, quest_log, notice_feed, chronicle, setl_id, origin_culture, is_dark_place, is_rot_site)
-	inventory_screen.bind(player_slot, ledger, _command_bus, _actor_id, origin_culture, is_dark_place, is_rot_site, _seq_provider)
-	map_screen.bind(player_slot, notice_feed, chronicle, sites, origin_culture, is_dark_place, is_rot_site, travel_cb, _command_bus, _actor_id, _seq_provider)
-	market_screen.bind(player_slot, ledger, market_st, chronicle, notice_feed, _command_bus, _actor_id, settlement_culture, is_dark_place, is_rot_site, _seq_provider)
-	crafting_screen.bind(player_slot, ledger, cdata, _command_bus, _actor_id, eff_craft_cult, is_dark_place, is_rot_site, craft_station, _seq_provider, req_mats)
-	chronicle_screen.bind(player_slot, chronicle, setl_id, quest_log, eff_writer_cult, is_dark_place, is_rot_site)
+	var ps := player_slot
+	var oc := origin_culture
+	var sc := settlement_culture
+	var dk := is_dark_place
+	var rs := is_rot_site
+	var bus := _command_bus
+	var aid := _actor_id
+	var seqp := _seq_provider
+	_defer(&"journal", func(s: Control) -> void: (s as JournalScreen).bind(ps, quest_log, notice_feed, chronicle, setl_id, oc, dk, rs))
+	_defer(&"inventory", func(s: Control) -> void: (s as InventoryScreen).bind(ps, ledger, bus, aid, oc, dk, rs, seqp))
+	_defer(&"map", func(s: Control) -> void: (s as MapScreen).bind(ps, notice_feed, chronicle, sites, oc, dk, rs, travel_cb, bus, aid, seqp))
+	_defer(&"market", func(s: Control) -> void: (s as MarketScreen).bind(ps, ledger, market_st, chronicle, notice_feed, bus, aid, sc, dk, rs, seqp))
+	_defer(&"crafting", func(s: Control) -> void: (s as CraftingScreen).bind(ps, ledger, cdata, bus, aid, eff_craft_cult, dk, rs, craft_station, seqp, req_mats))
+	_defer(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).bind(ps, chronicle, setl_id, quest_log, eff_writer_cult, dk, rs))
 
 	var has_m7_keys := _ctx_has_m7_keys(ctx)
 	if has_m7_keys:
@@ -501,22 +633,21 @@ func bind_m7_m8(
 	var eff_setl: String = settlement_culture if settlement_culture.strip_edges() != "" else origin_culture
 	var eff_jur: String = jurisdiction_culture if jurisdiction_culture.strip_edges() != "" else eff_setl
 
-	character_screen.bind(
-		player_slot, progression_world, origin_culture, is_dark_place, is_rot_site,
-		_command_bus, _actor_id, extra_honours, promote_cb, _seq_provider
-	)
-	companions_screen.bind(
-		player_slot, progression_world, origin_culture, is_dark_place, is_rot_site,
-		_command_bus, _actor_id, stewardship, cbs, _seq_provider
-	)
-	council_screen.bind(
-		player_slot, econ, progression_world, pol, eff_setl, is_dark_place, is_rot_site,
-		travel, _command_bus, _actor_id, cbs, _seq_provider
-	)
-	crime_screen.bind(
-		player_slot, cc_session, eff_jur, is_dark_place, is_rot_site,
-		_command_bus, _actor_id, cbs, _seq_provider
-	)
+	var ps := player_slot
+	var oc := origin_culture
+	var dk := is_dark_place
+	var rs := is_rot_site
+	var bus := _command_bus
+	var aid := _actor_id
+	var seqp := _seq_provider
+	_defer(&"character", func(s: Control) -> void: (s as CharacterScreen).bind(
+		ps, progression_world, oc, dk, rs, bus, aid, extra_honours, promote_cb, seqp))
+	_defer(&"companions", func(s: Control) -> void: (s as CompanionsPropertyScreen).bind(
+		ps, progression_world, oc, dk, rs, bus, aid, stewardship, cbs, seqp))
+	_defer(&"council", func(s: Control) -> void: (s as BankingCouncilScreen).bind(
+		ps, econ, progression_world, pol, eff_setl, dk, rs, travel, bus, aid, cbs, seqp))
+	_defer(&"crime", func(s: Control) -> void: (s as CrimeStatusScreen).bind(
+		ps, cc_session, eff_jur, dk, rs, bus, aid, cbs, seqp))
 
 	_apply_all_skins()
 
@@ -526,16 +657,11 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 	player_slot = p_slot
 	if p_actor_id >= 0:
 		_actor_id = p_actor_id
-	journal_screen.set_player_slot(p_slot)
-	inventory_screen.set_player_slot(p_slot, p_actor_id)
-	map_screen.set_player_slot(p_slot)
-	market_screen.set_player_slot(p_slot, p_actor_id)
-	crafting_screen.set_player_slot(p_slot, p_actor_id)
-	chronicle_screen.set_player_slot(p_slot)
-	character_screen.set_player_slot(p_slot, p_actor_id)
-	companions_screen.set_player_slot(p_slot, p_actor_id)
-	council_screen.set_player_slot(p_slot, p_actor_id)
-	crime_screen.set_player_slot(p_slot, p_actor_id)
+	_defer(&"journal", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
+	_defer(&"map", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
+	_defer(&"chronicle", func(s: Control) -> void: s.call(&"set_player_slot", p_slot))
+	for sid: StringName in [&"inventory", &"market", &"crafting", &"character", &"companions", &"council", &"crime"]:
+		_defer(sid, func(s: Control) -> void: s.call(&"set_player_slot", p_slot, p_actor_id))
 	_sync_tab_bar()
 
 
@@ -563,13 +689,13 @@ func set_culture_context(
 
 func open_screen(screen_id: StringName) -> bool:
 	_ensure_ui()
-	if not _screens.has(screen_id):
+	if _scr(screen_id) == null:
 		return false
 	var was_open: bool = _open
 	_open = true
 	_active_screen_id = screen_id
 
-	for sid: StringName in SCREEN_ORDER:
+	for sid: StringName in _screens:
 		(_screens[sid] as Control).visible = (sid == screen_id)
 
 	_restore_page_theme(screen_id)
@@ -641,7 +767,7 @@ func close() -> void:
 	var prev: StringName = _active_screen_id
 	_open = false
 	_active_screen_id = &""
-	for sid: StringName in SCREEN_ORDER:
+	for sid: StringName in _screens:
 		(_screens[sid] as Control).visible = false
 	_sync_visibility()
 
@@ -841,16 +967,8 @@ func _ctx_has_m7_keys(ctx: Dictionary) -> bool:
 
 
 func _propagate_viewport_overrides() -> void:
-	journal_screen.viewport_h_override = viewport_h_override
-	inventory_screen.viewport_h_override = viewport_h_override
-	map_screen.viewport_h_override = viewport_h_override
-	market_screen.viewport_h_override = viewport_h_override
-	crafting_screen.viewport_h_override = viewport_h_override
-	chronicle_screen.viewport_h_override = viewport_h_override
-	character_screen.viewport_h_override = viewport_h_override
-	companions_screen.viewport_h_override = viewport_h_override
-	council_screen.viewport_h_override = viewport_h_override
-	crime_screen.viewport_h_override = viewport_h_override
+	for scr: Control in _screens.values():   # pages built later take it in _scr()
+		scr.set("viewport_h_override", viewport_h_override)
 
 
 func _any_action_pressed(event: InputEvent, actions: Array[StringName]) -> bool:
@@ -883,6 +1001,17 @@ func _format_tab_text(spec: Dictionary) -> String:
 func _apply_all_skins() -> void:
 	if not _ui_built:
 		return
+	for sid: StringName in SCREEN_ORDER:
+		if _screens.has(sid):
+			_apply_skin_one(sid)
+
+	_sync_host_skin_to_active()
+	_sync_tab_bar()
+	_floor_dirty = true
+
+
+## One page's culture skin (what _apply_all_skins does for each built page).
+func _apply_skin_one(sid: StringName) -> void:
 	var m_cult: String = settlement_culture if settlement_culture.strip_edges() != "" else origin_culture
 	var c_cult: String = crafting_culture if crafting_culture.strip_edges() != "" else m_cult
 	var w_cult: String = writer_culture if writer_culture.strip_edges() != "" else m_cult
@@ -892,16 +1021,11 @@ func _apply_all_skins() -> void:
 		&"crafting": c_cult, &"chronicle": w_cult, &"character": origin_culture, &"companions": origin_culture,
 		&"council": m_cult, &"crime": j_cult,
 	}
-	for sid: StringName in SCREEN_ORDER:
-		var scr: Control = _screens[sid]
-		if "page_culture_skin" in scr:
-			scr.set("page_culture_skin", sid in culture_skinned_screens)
-		scr.call("apply_skin", String(cultures[sid]), is_dark_place, is_rot_site, text_scale, viewport_h_override)
-		_capture_page_skin(sid)
-
-	_sync_host_skin_to_active()
-	_sync_tab_bar()
-	_floor_dirty = true
+	var scr: Control = _screens[sid]
+	if "page_culture_skin" in scr:
+		scr.set("page_culture_skin", sid in culture_skinned_screens)
+	scr.call("apply_skin", String(cultures[sid]), is_dark_place, is_rot_site, text_scale, viewport_h_override)
+	_capture_page_skin(sid)
 
 
 ## Reads the culture skin a page just resolved, then settles the Theme it is drawn with.
@@ -1098,14 +1222,18 @@ func _sync_visibility() -> void:
 
 
 func _process(_dt: float) -> void:
+	if prebuild_idle and _pb_frames >= 0:
+		_pb_frames += 1
+		if _pb_frames >= PREBUILD_AFTER and _pb_frames % PREBUILD_EVERY == 0 and prebuild_step():
+			_pb_frames = -1
 	if not _open:
 		return
 	_sync_window_titles()
 	if _floor_dirty:
 		_floor_dirty = false
 		for sid: StringName in M7_SCREEN_ORDER:
-			var scr: Control = _screens[sid]
-			if scr.visible and not scr.has_method("page_theme"):
+			var scr: Control = _screens.get(sid, null) as Control
+			if scr != null and scr.visible and not scr.has_method("page_theme"):
 				Page.enforce_text_floor(scr)
 				_adopt_page(sid)
 

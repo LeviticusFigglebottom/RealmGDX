@@ -40,7 +40,8 @@ func _run() -> void:
 	bel = vw.landscape.voxel_field
 	var d := rg.design
 	# ---- 1 the plan of sites
-	_ok(d.sites.size() == 1, "the design holds %d site(s)" % d.sites.size())
+	var farms := d.sites.filter(func(x: Dictionary) -> bool: return String(x["kind"]) == "farmstead")
+	_ok(farms.size() == 1 and String(d.sites[0]["kind"]) == "farmstead", "the design holds one farmstead, first of %d site(s) (the rest are settlements, SETTLEMENTS.md)" % d.sites.size())
 	if d.sites.is_empty():
 		print("REGION SITES: %d FAILED" % (fails + 1))
 		quit(1)
@@ -434,7 +435,7 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 	await physics_frame
 	var n_bodies := 0
 	for ch in rg.get_children():
-		if String(ch.name).begins_with("SiteCollision_"):
+		if String(ch.name) == "SiteCollision_%s" % String(st["id"]):      # other sites near (settlements, entrances) count apart
 			n_bodies += 1
 	var roof3 := _ray(space, Vector3(hp.x + 0.13, y + 30.0, hp.y + 0.07), Vector3(hp.x + 0.13, y - 5.0, hp.y + 0.07))
 	_ok(n_bodies == 1 and _name(roof3) == body_name, "loaded again: %d site body, the roof is back (%s)" % [n_bodies, _name(roof3)])

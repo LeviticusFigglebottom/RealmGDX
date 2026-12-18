@@ -797,7 +797,7 @@ static func _generate_builder(cfg: DungeonSceneConfig, use_cache: bool, known_ke
 	var key := known_key if known_key != "" else _generator_key_for(cfg) + "|" + cfg.config_fingerprint()
 	var ship_id := _ship_identity(cfg)
 	if use_cache:
-		var hit := _read_volume(CACHE, key, builder, plan)
+		var hit := not _Shipped.baking() and _read_volume(CACHE, key, builder, plan)
 		if not hit:
 			# P1 perf: the copy shipped in the package for the default inn (keyed by content, not scripts).
 			var shipped := _Shipped.find("dungeon", ship_id)

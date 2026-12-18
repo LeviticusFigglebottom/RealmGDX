@@ -500,6 +500,7 @@ func _ready() -> void:
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
+	var lt_boot := Time.get_ticks_usec()
 	var boot_res := session.boot(_journey_boot_opts({
 		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
@@ -512,8 +513,11 @@ func _ready() -> void:
 		_fail_fast("REALM Living Valley: session boot failed: " + String(boot_res.get("error", "")), 1)
 		return
 
+	LoadTrace.add("session.boot", lt_boot)
 	if _initial_load_path != "" and FileAccess.file_exists(_initial_load_path):
+		lt_boot = Time.get_ticks_usec()
 		var init_ld := session.load_valley(_initial_load_path)
+		LoadTrace.add("session.load_valley", lt_boot)
 		if bool(init_ld.get("ok", false)):
 			var loaded_idx := hamlet_index_for(session.active_settlement_id)
 			if loaded_idx >= 0:
@@ -582,6 +586,10 @@ func _ready() -> void:
 	_rt_mark(&"audio")  # P1 perf: _ready phases
 	_load_mark("audio_stack")
 	_spawn_local_player()
+	if _initial_load_path == "" and world.region != null:      # cloud F: New Journey's start.place (region on only)
+		var start_at := world.start_place()
+		if start_at.is_finite():
+			world.arrive(player_actor, start_at)
 	_rt_mark(&"player")  # P1 perf: _ready phases
 	_load_mark("player")
 	_mount_autosave()
@@ -656,6 +664,13 @@ func _exit_tree() -> void:
 	prepare_for_teardown()
 
 
+func _notification(what: int) -> void:
+	# P1 perf (round five, wave7 P24): the session's subsystems refer to each other in cycles; break them when the
+	# valley itself goes (not at teardown: a parked valley keeps its session).
+	if what == NOTIFICATION_PREDELETE and session != null:
+		session.release()
+
+
 ## Clean idempotent teardown hook called both by RealmLauncher.return_to_menu() and _exit_tree().
 ## Disconnects all audio/HUD/autosave hooks and drains background workers -> 0 orphan nodes / 0 leaks.
 func prepare_for_teardown() -> void:
@@ -691,7 +706,7 @@ func prepare_for_teardown() -> void:
 			hud_orchestrator.suppression_changed.disconnect(_on_orchestrator_suppression_changed)
 		if hud_orchestrator.photo_mode_toggled.is_connected(_on_orchestrator_photo_mode_toggled):
 			hud_orchestrator.photo_mode_toggled.disconnect(_on_orchestrator_photo_mode_toggled)
-		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.map_screen != null:
+		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.is_screen_built(&"map"):
 			hud_orchestrator.screens_host.map_screen.set_travel_callback(Callable())
 		hud_orchestrator.prepare_for_teardown()
 
@@ -976,10 +991,13 @@ func _mount_autosave() -> void:
 
 
 func _mount_hud_and_pause() -> void:
+	var lt := Time.get_ticks_usec()       # P1 perf: load-trace spans for the parts of this phase
 	hud = _ValleyHUD.new()
 	hud.name = "ValleyHUD"
 	hud.active_slot = local_slot
 	add_child(hud)
+	LoadTrace.add("hud.valley_hud", lt)
+	lt = Time.get_ticks_usec()
 
 	hud_orchestrator = WorldHudOrchestrator.new()
 	hud_orchestrator.name = "WorldHudOrchestrator"
@@ -991,12 +1009,18 @@ func _mount_hud_and_pause() -> void:
 	# while ValleyHUD stacks its Draidor Market Slate cleanly below the top-left Status Card.
 	hud.set_external_orchestrator_active(true)
 
+	LoadTrace.add("hud.orchestrator_built", lt)
+	lt = Time.get_ticks_usec()
 	pause_menu = _ValleyPauseMenu.new()
 	pause_menu.name = "ValleyPauseMenu"
 	pause_menu.scene = self
 	add_child(pause_menu)
+	LoadTrace.add("hud.pause_menu", lt)
+	lt = Time.get_ticks_usec()
 
 	_bind_hud_orchestrator()
+	LoadTrace.add("hud.orchestrator_bind", lt)
+	lt = Time.get_ticks_usec()
 	hud_orchestrator.connect_pause_menu(pause_menu)
 	if not pause_menu.visibility_changed.is_connected(_on_pause_menu_visibility_changed):
 		pause_menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
@@ -1007,6 +1031,7 @@ func _mount_hud_and_pause() -> void:
 	_mount_spell_hud(_spells)  # ws6b: the spell HUD (shown while the staff is in hand)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	LoadTrace.add("hud.spell_refresh", lt)
 
 
 func _bind_activity_stations() -> void:
@@ -1257,6 +1282,7 @@ func _bind_hud_orchestrator() -> void:
 		"valley_session": session,
 		"weather": String(_current_calendar_weather_extra().get("weather", "")),
 		"in_dungeon": _in_dungeon,
+		"defer_acoustics": "auto" if not _ready_done else false,  # P1 perf: the soundscape a few frames after load
 		"music_context": _build_valley_music_context(),
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
 		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),
@@ -1347,18 +1373,21 @@ func _refresh_orchestrator_context() -> void:
 	if session.chronicle != null:
 		hud_orchestrator.update_calendar_from_chronicle(session.chronicle, sname, _current_calendar_weather_extra())
 	if hud_orchestrator.screens_host != null:
-		if hud_orchestrator.screens_host.map_screen != null:
-			hud_orchestrator.screens_host.map_screen.set_sites(_build_orchestrator_sites())
-		if hud_orchestrator.screens_host.chronicle_screen != null:
-			hud_orchestrator.screens_host.chronicle_screen.set_settlement(sid)
-		if hud_orchestrator.screens_host.market_screen != null:
-			var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
-			hud_orchestrator.screens_host.market_screen.bind(
-				local_slot, ValleyEconomyBinding.of(self).ledger(), ValleyEconomyBinding.of(self).market_state(),
-				session.chronicle, session.notice_feed,
-				session.game_session.bus if session.game_session != null else null,
-				actor_id, cult, _in_dungeon, false
-			)
+		# P1 perf: the pages are built on first open; these reach them then (or now, if built).
+		var host := hud_orchestrator.screens_host
+		var sites := _build_orchestrator_sites()
+		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
+		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
+		var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
+		var ledger: Variant = ValleyEconomyBinding.of(self).ledger()
+		var mstate: Variant = ValleyEconomyBinding.of(self).market_state()
+		var chron: Variant = session.chronicle
+		var nfeed: Variant = session.notice_feed
+		var bus: Variant = session.game_session.bus if session.game_session != null else null
+		var slot := local_slot
+		var dk := _in_dungeon
+		host.with_screen(&"market", func(s: Control) -> void: (s as MarketScreen).bind(
+			slot, ledger, mstate, chron, nfeed, bus, actor_id, cult, dk, false))
 
 
 func _on_map_travel_requested(target_site_id: int) -> void:
@@ -2131,7 +2160,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
+		world.teleport_player(player_actor, SettlementEntrances.way_back(self, p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2559,6 +2588,13 @@ func action_context_interact() -> void:
 			return
 		if use_interact_target(interact_target()):
 			return
+	# Region-on places InteractPick does not list yet (integration): a settlement's stall or inn bed, its residents,
+	# a dungeon entrance's mouth.
+	if not _in_dungeon and SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
+	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
+		return
+	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
+		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
