@@ -9,6 +9,14 @@ edits)). Nothing under `game/rig/`, `game/mounts/`, `game/actors/critters/`, `gd
 `chronicle/` is edited. Cloud lead C. Rule from the PC lead: **a knob the menu offers must change what the player
 gets, or it is not offered.**
 
+## Sixth session (2026-12-18, in progress)
+
+- Merged integration `abe8c832` (36ddb8bd) and `07954815` (c8b00820): no conflicts; the c-config hooks in `main_menu.gd`
+  and `living_valley.gd` are still in place. Toolchain rebuilt for this worktree.
+- WIP `e904a04a` (schema `reach_region` + `proof_region` for the 19 rules the region reads; lint R6/W2; the menu offers
+  them when the region is on; `test_config_region_reach`): `config_reach check` 0 errors (43 live, 47 chronicle,
+  185 pending; 88 offered, 101 with the region on, 19 region-live); config_reach pytest 15/15. Godot gates running.
+
 ## The five groups a player sees at once (PC lead, 13:31)
 
 "Valley path" = what a New Journey's player meets in the Living Valley. *chronicle* = the knob changes the Chronicle
