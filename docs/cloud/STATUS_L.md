@@ -9,7 +9,8 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 |---|---|---|---|---|---|
 | base: `RegionDesign.biome_weights` / `biome_pick` (dithered, clumped biome draw at any point) | `claude/cloud-l-lands` | 1a6af0b9 | pushed | test_region_plan 71/71 PASS, test_region_pages PASS | - |
 | 1. biome looks: 18 biomes (the 15 asked + deepwood, lakeland, olive_terraces), 17 material classes each, strata, snowline, water, fog/sky/light; per-viewer atmosphere, weather and ambience by biome; far ground tinted | `claude/cloud-l-looks` | 819f3144 | done | test_biome_looks 30/30 (borders blend over 26-61 m), test_region_plan 71/71, test_region_valley_build, test_region_far 15/15, raw_rng_lint 0, config_lint 0; test_region_pages 1 FAIL + shipped_cache_check FAIL: the cache-key rename only (contents sha256-equal) | 5 places below; per-biome tiles in docs/cloud/l/looks/index.json |
-| 1b. biome flora: distinct tree/shrub/rock silhouettes per biome, scatter by biome | `claude/cloud-l-flora` | - | starting | - | - |
+| 1b. biome flora: 42 new voxel variants (24 trees, 12 understory, 8 rocks; olive, cypress, maquis included), per-biome weighted sets for 21 biomes, stands and strays, interfingered borders | `claude/cloud-l-flora` | b5c0fe0b | done | test_biome_flora 17/17 (Belorgard flora digest unchanged; 62 of 64 borders >= 20 m, median 44 m), test_region_pages 39/39, valley_build 8/8, far 15/15, raw_rng_lint 0, shipped_cache_check PASS; draw calls per view -20..+4 (worst view 197) | 19 places in FLORA.md section 8 |
+| merge of the L lanes (+ shipped-cache key skips the region-only `themes/fantasy/lands` folder; `biome_pick` draws one uniform number per 10 m clump) | `claude/cloud-l-all` | in progress | looks + flora + roadside merged clean | running | - |
 | 2. macro landforms: mesas, canyons, dunes, crags, tors, hollows, hummocks, pools, cones/craters, lava, river terraces, cliffs, field benches (olive); lakes with water; falls and cave-mouth records | `claude/cloud-l-landforms` | 4a1f21fb | core done; now drawing page falls, cave mouths, fen mire, wider canyons | test_region_landforms 18/18 (kernel = GDScript on 6972 points, 14 designs), test_region_pages all but the cache-key line, sites 21/21, far 15/15, readers 35/35, callers 15/15, safety 83/83, raw_rng_lint 0; shipped_cache_check: names only (14 files md5-equal) | 6 places below |
 | 3. POI set pieces (15 kinds, layouts x states, story, hooks) | `claude/cloud-l-pois` | - | starting | - | - |
 | 0. registry: `olive_terraces` (Mediterranean band 15-20 C, medium rain) + other empty envelope bands on Map v2 (INBOX 11:19) | `claude/cloud-l-registry` | - | starting | - | - |
@@ -83,3 +84,15 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
   ground): badlands cam 560,-120,+25 at 650,-238; desert_dunes 600,-300,+12 at 700,-230; ashlands 470,-110,+30 at 454,-406;
   alpine 700,0,+40 at 900,-300; fen 500,-300,+6 at 560,-360; lakeland 250,-440,+10 at 325,-525. Unforced seed 1: stand on the
   east highroad at (660, 264) and look south-west to the moor tors round (500, 600).
+
+### 2026-12-18 15:20 UTC
+- Flora lane done (`claude/cloud-l-flora` b5c0fe0b, docs/cloud/l/FLORA.md, lineup docs/cloud/l/flora/lineup.png, llvmpipe frames in
+  docs/cloud/l/flora/frames/). Edits outside the lane: `voxel_overworld.gd` (`page_flora` branch of `_scatter_flora`, taken only on
+  pages; `setup_page`; `add_shadow_trees`; new `_add_shadow_set`), `voxel_flora_bank.gd` (additive), `region_pager.gd` (`start`,
+  `_flora`, `_quad_task`), `test_region_far.gd` (one line).
+- Lead judgement of the lineup: every biome now has its own skyline (white birch, snow spruce, larch, cypress columns, olive, acacia,
+  palm, saguaro, bog alder, charred snag, krummholz, jungle giant with lianas, witch tree). Weak: hoodoo stripes read cartoony, the
+  jungle giant's crown is flat discs, heather reads as dark mounds; ember/charm glow is colour only (the instanced mesher drops glow).
+- Started `claude/cloud-l-all`: looks, flora and roadside merge without conflicts. Shipped-cache decision: `ShippedCache.DATA_SKIP`
+  leaves the region-only folder `themes/fantasy/lands` out of the cache key, so no rebake and no renamed files (if the region is ever
+  on in the baked journey, take it out of the list and rebake). PC: say in INBOX_L if you prefer a rebake.
