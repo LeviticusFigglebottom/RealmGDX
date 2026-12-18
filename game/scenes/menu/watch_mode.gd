@@ -70,6 +70,9 @@ func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_sche
 
 	var inst: Object = ClassDB.instantiate("Chronicle")
 	inst.set_threads(4)
+	# Lane M live cadence (SIM_CONTRACT §20.9): a New Journey adopts this world, so the live knobs are set here when
+	# LiveCadence is on (they act only after a player joins; watching the history is unchanged).
+	overrides_sets = LiveCadence.with_live_sets(overrides_sets)
 	var ok: bool = bool(inst.create_with(pp, seed, sp, overrides_sets))
 	if not ok:
 		_last_error = String(inst.get_error())

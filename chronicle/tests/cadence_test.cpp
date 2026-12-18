@@ -96,8 +96,11 @@ std::string show(const Tally& t) {
 const Sets kDefaults = {{"time.live_politics_days", "30"}, {"politics.live_war_boost", "1.0"},
                         {"politics.army_speed", "1.0"}, {"politics.siege_rate", "1.0"}};
 // The proposed live set (game/core/game_session.gd LIVE_CADENCE_KNOBS mirrors it).
+// Hosts already march 600 m per game hour (160 voxels a tick), a town or two per real half hour, so the live set keeps
+// politics.army_speed at 1 (faster hosts can step past the 1 km meeting radius); sieges (at least 10 days) are the
+// slow part.
 const Sets kLive = {{"time.live_politics_days", "1"}, {"politics.live_war_boost", "300.0"}, {"politics.live_peace_boost", "60.0"},
-                    {"politics.army_speed", "8.0"}, {"politics.siege_rate", "8.0"}};
+                    {"politics.siege_rate", "8.0"}};
 const Sets kLive3 = {{"time.live_politics_days", "3"}, {"politics.live_war_boost", "6.0"},
                      {"politics.army_speed", "4.0"}, {"politics.siege_rate", "4.0"}};
 } // namespace
@@ -181,14 +184,15 @@ int main() {
     }
     // ---------------------------------------------------------------- [4] army speed
     {
-        // Twins with the live set, one with politics.army_speed 1: identical until a host first marches; the
-        // first hour a host moves, the fast twin's host covers ~8x the ground.
-        Sets slow = kLive;
-        for (auto& kv : slow) if (kv.first == "politics.army_speed") kv.second = "1.0";
+        // Twins with the live set, one also with politics.army_speed 4: identical until a host first marches; the
+        // first hour a host moves, the fast twin's host covers up to 4x the ground (less when it reaches its goal).
+        const Sets& slow = kLive;
+        Sets fast = kLive;
+        fast.push_back({"politics.army_speed", "4.0"});
         bool done = false;
         for (u64 s = 1; s <= 16 && !done; ++s) {
             Chronicle a(nullptr, 64), b(nullptr, 64);
-            make_world(a, s, slow); make_world(b, s, kLive);
+            make_world(a, s, slow); make_world(b, s, fast);
             a.run_until(T0, nullptr); b.run_until(T0, nullptr);
             const EntityId sid = a.world().faction(pick_realm(a.world())).capital;
             join(a, sid); join(b, sid);
@@ -203,7 +207,7 @@ int main() {
                 const i64 da = std::abs((i64)wa.party(h).x - ax) + std::abs((i64)wa.party(h).z - az);
                 const i64 db = std::abs((i64)wb.party(h).x - bx) + std::abs((i64)wb.party(h).z - bz);
                 if (da == 0) continue;
-                check(db >= 4 * da, "army.speed_after_join", "seed " + std::to_string(s) + " day " + std::to_string((t - T0) / TICKS_PER_DAY) +
+                check(db >= 2 * da, "army.speed_after_join", "seed " + std::to_string(s) + " day " + std::to_string((t - T0) / TICKS_PER_DAY) +
                       ": " + std::to_string(da) + " -> " + std::to_string(db) + " map units in one hour");
                 done = true;
             }
@@ -221,7 +225,7 @@ int main() {
         Chronicle r(nullptr, 64); std::string err;
         const bool ok = r.load_bytes(snap, kSchema, err);
         check(ok && r.state_hash(nullptr) == a.state_hash(nullptr) && r.world().P.live_pol_days == 3 &&
-              r.world().P.live_war_boost == fx_from_int(6), "save.round_trip_knobs", err);
+              r.world().P.live_war_boost == fx_from_int(6) && r.world().P.army_speed == fx_from_int(4), "save.round_trip_knobs", err);
         a.run_until(T0 + 15 * TICKS_PER_DAY, nullptr); r.run_until(T0 + 15 * TICKS_PER_DAY, nullptr);
         check(a.state_hash(nullptr) == r.state_hash(nullptr), "save.continues_identically", hex(a.state_hash(nullptr)));
     }

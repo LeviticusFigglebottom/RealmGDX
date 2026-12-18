@@ -218,6 +218,8 @@ func apply_session_config(cfg: Dictionary) -> void:
 ## the wizard's world, start settlement, background and adopted person, and the OPENING start (18:00).
 func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var opts := base.duplicate(true)
+	if session_config.has(LiveCadence.OPT_KEY):  # lane M: a session may turn the live politics cadence on/off
+		opts[LiveCadence.OPT_KEY] = bool(session_config[LiveCadence.OPT_KEY])
 	var mode := String(session_config.get("mode", ""))
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if travel_back:

@@ -5586,7 +5586,7 @@
       "read_by": [
         "chronicle.politics"
       ],
-      "doc": "Multiplier on how far a realm's host marches per hour while a player slot is joined (1 = no change, about 10 m per game hour on the road). Staged: enters KNOB only when set.",
+      "doc": "Multiplier on how far a realm's host marches per hour while a player slot is joined (1 = no change: 600 m per game hour, 160 voxels a tick). Above ~1.6 two hosts marching head-on can pass each other between the hourly 1 km meeting checks. Staged: enters KNOB only when set.",
       "range": [
         0.25,
         20.0

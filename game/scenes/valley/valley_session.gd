@@ -472,6 +472,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var req_setl := int(opts.get("settlement_id", 0))
 	var join_slots: Array = opts.get("player_slots", [0])
 	var overrides: Dictionary = opts.get("config_overrides", {}) if opts.get("config_overrides") is Dictionary else {}
+	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
+	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
+	overrides = LiveCadence.with_live_knobs(overrides, opts)
 	var req_needs_v: Variant = opts.get("player_needs", overrides.get("player.needs", ""))
 	if String(req_needs_v).strip_edges() != "":
 		set_player_needs_mode(StringName(String(req_needs_v).strip_edges().to_lower()))
