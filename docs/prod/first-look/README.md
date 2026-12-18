@@ -102,6 +102,32 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 
 ## Gates
 
+Round four, after merging integration `3e2e735d`:
+
+| Check | Result |
+|---|---|
+| test_player_words (new): PW1 924 codex pages, PW2 places, PW3 title pages, PW4 valley pages, PW5 year, PW6 control, PW7 old saves, PW8 the region's plan | 8/8 |
+| test_first_look, test_flagon_first_minute | 14/14, 5/5 |
+| test_followups, with F5 (new): the bar and the hearth's mouth from the doorway | pass; bar 6/6, hearth 7/7 points |
+| test_m2_fixes, test_m2_ux_and_knobs, test_knobs, test_ui_reskin, test_inn_captions_prose | pass (two-shot 119/119), pass, pass, pass, 10/10 |
+| test_crime_chain, test_presenter, dialogue test_multiplayer, test_opening, test_opening_g32_scene_gate | 50/50, 5/5, 12/12, 55/55, 28/28 |
+| test_first_ten_minutes, test_flagon_door, test_inn_purse, test_orientation_live | 9/9, 12/12, 10/10, 16/16 |
+| test_playable_slice_release, wave4, wave5, wave3, test_unified_playable_audit, test_overhaul_p1_ui_detox | 36/36, 29/29, 36/36, pass, pass, 20/20 |
+| test_world_codex_integrated, test_wave10_codex_and_guide, test_m6_integrated, test_m14_ship_quality | 22/22, 28/28, 17996/0, 235/0 |
+| test_calendar_and_console, config_validator_and_calendar_hud, astronomy, festivals, weather | 106/106, 28/28, 22/22, 22/22, 1120/1120 |
+| test_hamlet_integration, test_wave7_hamlet_stations, test_wave9_realm_travel, test_launcher | 61/61, 30/30, 36/36, pass |
+| test_ws3_talk, hamlet_talk_live, valley_talk_live, talk_face_hamlet, talk_face_valley | 19/19, 5/5, 11/11, 14/14, 15/15 |
+| test_hud_layout, test_ui_safe_zone, test_creator_journey, test_wave10_inn_tales, test_wave8_inn_activities | 124/124, 382/382, 28/28, 38/38, 36/36 |
+| test_player_screens, test_extra_screens, test_quests_integrated, test_settle_drain | pass |
+| Lints: input `--strict-raw --scan game`, raw RNG, mouse capture, shortcut clash, UI skins | 0 errors each |
+| test_settle_arson | 4/6, then 5/6: its wall-time limits (worst pass 30 ms, note_bricks 5 ms) were missed (69.8 ms; then 6.9 ms) while other runs shared the machine |
+| test_fall | 0 falls in all eight parts (the first run stopped at 700 s; the second ran to its end); it fails on one line, the same wall-time limit (worst settle pass 83 ms of 30) |
+
+Tests whose meaning changed in round four: test_calendar_and_console expects the Chronicle's year (one less than before).
+test_followups has F5. No check was removed.
+
+Earlier rounds:
+
 Round three, on the tree of `f9ac08cd`:
 
 | Check | Result |
