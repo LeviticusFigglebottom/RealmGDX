@@ -211,3 +211,15 @@ full CI lists.
    lairs from wild cells by monsters.pressure), then roads by caravan use (`road` layer in map_layers), cultures from
    homeland biomes, the map notes (break biome stripes, varied island shapes). Rebuild DLLs the same way; goldens must
    stay unchanged on classic.
+
+### Late additions (end of session)
+- Plan picture of the wall ring: docs/prod/worldgen/pics/v2_wall_ring_zanenwick_y100.jpg (seed 4 y100, palisade).
+  What is wrong in it: the ring is a loose axis-aligned rectangle, far too wide on the north and west because the
+  fields are inside it (wall the houses and yards; fields belong outside), and the SE road meets the ring at its
+  corner tower. Next: exclude fields, hug the built outline in 8 m steps, put gates exactly where roads cross.
+- The start-place GPU rerun was still queued for a render slot (perf held both windows) when this session ended:
+  bash process running scratchpad frames.sh (C:\Users\Aaron\AppData\Local\Temp\claude\s\683564861972\scratchpad\frames.sh),
+  frames to scratchpad\fr, log scratchpad\fr_start.log. Note: the first run hung ~25 min after its last frame before
+  gdrun killed it (quit() after the bed card); add a hard quit or close the card first. If those files are gone,
+  rerun: REALM_REGION=1 gdrun.sh -w -- bash -c '"$GODOT" --path game --script res://world/worldgen/tools/bridge_frames.gd
+  -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> seed=4 years=100 start=hamlet_3'.
