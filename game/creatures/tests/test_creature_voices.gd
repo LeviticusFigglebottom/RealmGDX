@@ -194,6 +194,49 @@ func _run() -> void:
 	for e in v.said:
 		howl = e if e["kind"] == "alarm" else howl
 	_ok("EVENTS", "the pack's leader howls, with its caption, and snarls as it springs", _count(v, "wolf", "alarm") == 1 and _count(v, "wolf", "strike") == 1 and String(howl.get("caption", "")) != "", str(howl.get("caption", "")))
+	# ---- the fight's own calls: a growl as the wind-up begins (once), a yelp when hurt, a whimper as it dies
+	v.said.clear()
+	var hp0 := float(lead["hp"])
+	var no_yards: Array[YardAnimals] = []
+	lead["state"] = "windup"
+	for _i in 3:
+		v.tick(0.1, by_pack, "walk", false, no_yards, null, null, lv.combat_encounters)
+	lead["state"] = "staggered"
+	lead["hp"] = hp0 - 10.0
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, lv.combat_encounters)
+	lead["alive"] = false
+	lead["hp"] = 0.0
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, lv.combat_encounters)
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, lv.combat_encounters)
+	var cues := []
+	for e in v.said:
+		cues.append(String(e["cue"]))
+	_ok("FIGHT", "a wolf growls once as it gathers, yelps when hurt and whimpers once as it dies",
+		_count(v, "wolf", "windup") == 1 and _count(v, "wolf", "hurt") == 1 and _count(v, "wolf", "kill") == 1 and "wolf_yelp_1" in cues and "wolf_whimper_1" in cues, str(cues))
+	lead["alive"] = true
+	lead["hp"] = hp0
+	# a dungeon's beasts, as a bestiary's rows give them: the spider hisses as it rears, shrieks when hurt and dying
+	v.said.clear()
+	var at := by_pack + Vector3(3.0, 0.0, 0.0)
+	var spider := {"id": "barrow_spider_t", "kind": "giant_spider", "pos": at, "state": "chase", "hp": 60.0, "fallen": false}
+	var rat := {"id": "barrow_rat_t", "kind": "no_such_beast", "pos": at, "state": "windup", "hp": 5.0, "fallen": false}
+	v.fighters = func() -> Array: return [spider, rat]
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
+	spider["state"] = "windup"
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
+	spider["hp"] = 40.0
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
+	spider["hp"] = 30.0                        # a second cut within the gap is not a second shriek
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
+	spider["fallen"] = true
+	spider["hp"] = 0.0
+	v.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
+	v.fighters = Callable()
+	cues.clear()
+	for e in v.said:
+		cues.append(String(e["cue"]))
+	_ok("FIGHT", "a barrow spider hisses as it rears, shrieks once when hurt and as it dies; a kind with no row is silent",
+		cues == ["spider_hiss_1", "spider_shriek_1", "spider_shriek_1"], str(cues))
 	lead["state"] = "patrol"
 
 	# ---- night

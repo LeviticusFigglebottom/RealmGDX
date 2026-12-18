@@ -95,10 +95,10 @@ func _run() -> void:
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home":
 					homes += 1
-			print("     %s %s (%s, %s): %d buildings, %d homes, %d ringed yards, %d paddocks, %d rings built, %d props, %d trees, %d pads, rails %d, stalls %d, model repeats %d" % [
+			print("     %s %s (%s, %s): %d buildings, %d homes, %d ringed yards, %d paddocks, %d rings built, %d props, %d trees, %d pads, rails %d, stalls %d, model repeats %d; rings %s" % [
 				String(rec["id"]), String(rec["name"]), String(rec["trade"]), String(rec["pattern"]), (rec["buildings"] as Array).size(), homes,
 				(sum.get("yards", []) as Array).size(), (sum.get("paddocks", []) as Array).size(), chains, int(sum.get("props", 0)), trees, pads,
-				int(sum.get("rails", 0)), int(sum.get("stalls", 0)), int(sum.get("repeats", 0))])
+				int(sum.get("rails", 0)), int(sum.get("stalls", 0)), int(sum.get("repeats", 0)), str(sum.get("ring_why", {}))])
 	# ---- 3 planted faults, each on a fresh design
 	var rec0: Dictionary = {}
 	var f := _design(1)
@@ -136,6 +136,16 @@ func _run() -> void:
 				yd["cells"] = cells
 				holed = true
 	_ok(holed and _caught(f, "is not closed"), "planted: a ring with one cell out is named")
+	f = _design(1)
+	var gated := false
+	for rec: Dictionary in f.settlement_recs:
+		for fr: Dictionary in rec["dress"].get("fronts", []):
+			if not gated:
+				var run: PackedVector2Array = (fr["runs"] as Array)[0]
+				run.append(fr["gate"])                      # the gate fenced shut
+				(fr["runs"] as Array)[0] = run
+				gated = true
+	_ok(gated and _caught(f, "has no gate"), "planted: a front fence closed across its gate is named")
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
 	var victim := ""
