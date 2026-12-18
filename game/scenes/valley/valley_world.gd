@@ -134,6 +134,7 @@ var villagers: Array[Dictionary] = []
 var caravan_nodes: Array[Dictionary] = []
 var dungeon_built: Dictionary = {}
 var dungeon_walk_report: Dictionary = {}
+var dungeon_view: InteriorView = null          # how the third-person camera looks into the barrow
 var dungeon_bestiary: DungeonBestiary = null   # WS8: the Hollowbone Barrow's occupants (built with the dungeon)
 
 var granary_voxel_hash: String = ""
@@ -256,6 +257,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	dungeon_built.clear()
 	dungeon_walk_report.clear()
 	dungeon_bestiary = null
+	dungeon_view = null
 	dungeon_water_field = null
 	foliage_stats.clear()
 	mill_wheel = null
@@ -1500,10 +1502,14 @@ func _build_embedded_dungeon() -> void:
 		var bmi := MeshInstance3D.new()
 		bmi.name = "BatchedStaticMesh"
 		bmi.mesh = vis_mesh
+		dungeon_view = InteriorView.new()
 		for si in vis_mesh.get_surface_count():
-			bmi.set_surface_override_material(si, _glow if vis_mesh.surface_get_name(si) == "glow" else _mat)
+			bmi.set_surface_override_material(si, dungeon_view.glow_material() if vis_mesh.surface_get_name(si) == "glow" else dungeon_view.material())
 		bmi.set_meta(_GraphicsQualityT.META_NO_BATCH, true)
 		d_vis_holder.add_child(bmi)
+		dungeon_view.furnish(_dungeon_root, -0.5, Vector3.ZERO, 70.0)
+		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
+			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S, Vector3(dr.hi - dr.lo) * S))
 
 	LoadTrace.add("dungeon.chunks_merge", lt)
 	lt = Time.get_ticks_usec()
@@ -1513,7 +1519,16 @@ func _build_embedded_dungeon() -> void:
 		wf.set(&"offset", d_off)
 		dungeon_water_field = wf
 		if want_vis:
+			# Dry columns hold 0.0, which the mesher draws as a sheet of water under the whole barrow: seen now that the
+			# walls are cut away. Sink it below the dark while meshing.
+			var wet: PackedFloat32Array = wf.get("levels")
+			var sunk := wet.duplicate()
+			for wi in sunk.size():
+				if sunk[wi] <= 0.0:
+					sunk[wi] = -64.0
+			wf.set("levels", sunk)
 			var wm: ArrayMesh = wf.call(&"build_liquid_mesh", 8)
+			wf.set("levels", wet)
 			if wm != null and wm.get_surface_count() > 0:
 				var wmi := MeshInstance3D.new()
 				wmi.name = "ReliquaryWaterMesh"
@@ -1535,6 +1550,14 @@ func _build_embedded_dungeon() -> void:
 				l.omni_range = 6.0
 				l.omni_attenuation = 1.7
 				_dungeon_root.add_child(l)
+		for ll: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).lair_lights:
+			var p := OmniLight3D.new()
+			p.position = ((ll.pos as Vector3) + d_off) * S
+			p.light_color = ll.color
+			p.light_energy = float(ll.energy)
+			p.omni_range = float(ll.range)
+			p.omni_attenuation = 1.4
+			_dungeon_root.add_child(p)
 		var hero_v: Vector3i = dungeon_built["hero_room_pos"]
 		var hl := OmniLight3D.new()
 		hl.position = (Vector3(float(hero_v.x), float(hero_v.y + 34), float(hero_v.z)) + d_off) * S
@@ -1560,7 +1583,7 @@ func _start_dungeon_prefetch() -> void:
 	_dungeon_pre_mesh = mesh_out
 	var want_vis := build_visuals_enabled
 	_dungeon_task = WorkerThreadPool.add_task(func() -> void:
-		var plan := DungeonGrammar.generate(d_seed, &"lakeland", d_theme, &"low")
+		var plan := BarrowHalls.plan_for(d_seed, &"lakeland", d_theme)
 		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 		out[0] = plan
 		out[1] = built

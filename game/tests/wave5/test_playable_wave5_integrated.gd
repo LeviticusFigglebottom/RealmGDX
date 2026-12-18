@@ -183,23 +183,43 @@ func _run() -> void:
 	)
 
 	# W5-04: CalendarSeasonHud visible, upright & zero overlap with Atlas Pill, CalendarHud & StatusCard
+	# The quiet HUD: the ribbon is off while walking and comes when it is asked for (`force_ambient_season_hud`).
+	var csh_quiet := not csh.visible and not orch.show_season_calendar_hud
+	orch.show_season_calendar_hud = true
+	orch.sync_season_calendar_hud(true)
+	orch._sync_suppression()
+	# The place's name shows for a few seconds on arrival, in the same middle; the open almanac holds it back.
+	valley.hud.show_location_banner("Belorgard Village")
+	valley.action_toggle_season_almanac(true)
+	await _render_frames(1)
+	var name_waits := not valley.hud.ambient_panel_rects().has("location_banner")
+	valley.action_toggle_season_almanac(false)
+	var t_name := Time.get_ticks_msec()
+	while valley.hud.ambient_panel_rects().has("location_banner") and Time.get_ticks_msec() - t_name < 10000:
+		await _render_frames(1)
 	var csh_rect := orch.get_season_calendar_screen_rect()
 	var pill_rect := orch.atlas_status_pill.get_global_rect()
 	var cal_rect := orch.calendar_hud.get_global_rect()
-	var status_rect: Rect2 = valley.hud.ambient_panel_rects().get("status_card", Rect2()) as Rect2
+	# What stands on the quiet HUD now (compass, bars, weapons, prompt, banner, target, word): the ribbon is in the
+	# middle of the canvas and clear of every one of them.
+	var hit: Array[String] = []
+	var ambient: Dictionary = valley.hud.ambient_panel_rects()
+	for k: String in ambient:
+		if (ambient[k] as Rect2).size != Vector2.ZERO and csh_rect.intersects(ambient[k] as Rect2):
+			hit.append(k)
 	var csh_no_overlap := (
 		(not csh_rect.intersects(pill_rect))
 		and (not csh_rect.intersects(cal_rect))
-		and (status_rect.size == Vector2.ZERO or not csh_rect.intersects(status_rect))
-		and csh_rect.position.x > 500.0
+		and not ambient.is_empty() and hit.is_empty()
+		and absf(csh_rect.get_center().x - 800.0) < 4.0
 		and csh_rect.position.y >= pill_rect.end.y
 		and csh_rect.size.y <= 220.0
 	)
 	_ok(
-		csh.visible and orch.show_season_calendar_hud and csh.weather_sim != null and csh.astronomy_sim != null
+		csh_quiet and name_waits and csh.visible and orch.show_season_calendar_hud and csh.weather_sim != null and csh.astronomy_sim != null
 		and is_zero_approx(csh.rotation) and orch.is_all_upright() and csh_no_overlap,
-		"W5-04 CalendarSeasonHud (G-48) mounted live, upright & zero-overlap with AtlasPill/CalendarHud/StatusCard",
-		"csh=%s pill=%s cal=%s" % [str(csh_rect), str(pill_rect), str(cal_rect)]
+		"W5-04 CalendarSeasonHud (G-48) mounted live, quiet until asked for, upright & zero-overlap with AtlasPill/CalendarHud/StatusCard",
+		"csh=%s pill=%s cal=%s in the way=%s of %s" % [str(csh_rect), str(pill_rect), str(cal_rect), hit, ambient.keys()]
 	)
 
 	# W5-05: Live sync across all 4 seasons + weather + astronomy omens + culture switch
@@ -655,25 +675,55 @@ func _run() -> void:
 	var qs := valley.action_quick_save(true)
 	var ql := valley.action_quick_load(true)
 	await _render_frames(2)
+	# A loaded journey walks with the quiet HUD again; the almanac still comes when asked for, and goes.
+	var csh_after := orch.calendar_season_hud
+	var after_quiet := csh_after != null and not csh_after.visible
+	valley.action_toggle_season_almanac(true)
+	await _render_frames(1)
+	var after_shown := csh_after != null and csh_after.visible and csh_after.almanac_expanded
+	valley.action_toggle_season_almanac(false)
+	await _render_frames(1)
 	_ok(
 		bool(qs.get("ok", false)) and bool(ql.get("ok", false))
 		and valley.config_validator != null and not valley.last_config_validation.is_empty()
 		and valley.pillar_hub != null and valley.pillar_hub.waystone_count() == 5
-		and orch.calendar_season_hud != null and orch.calendar_season_hud.visible,
+		and after_quiet and after_shown and not csh_after.visible,
 		"W5-32 Quick Save & Reload re-validates ConfigOverrideValidator and preserves PillarHub & CalendarSeasonHud",
 		"qs=%s ql=%s ws=%d csh_vis=%s modal=%s" % [
 			str(qs.get("ok", false)), str(ql.get("ok", false)),
 			valley.pillar_hub.waystone_count() if valley.pillar_hub != null else 0,
-			str(orch.calendar_season_hud.visible if orch.calendar_season_hud != null else false),
+			"%s/%s" % [after_quiet, after_shown],
 			str(orch.get_active_suppression_reasons()),
 		]
 	)
 
 	var pm_codex_btn := valley.pause_menu.find_child("CodexMenuButton", true, false) as Button
 	var pm_alm_btn := valley.pause_menu.find_child("AlmanacMenuButton", true, false) as Button
+	# Pressed, not only found: each one leaves the pause menu and opens its surface; Back folds the almanac away.
+	var codex_way := false
+	var alm_way := false
+	if pm_codex_btn != null and pm_alm_btn != null:
+		valley.pause_menu.open()
+		await _render_frames(1)
+		pm_codex_btn.pressed.emit()
+		await _render_frames(1)
+		codex_way = orch.is_codex_open() and not valley.pause_menu.visible
+		valley.action_close_codex()
+		valley.pause_menu.open()
+		await _render_frames(1)
+		pm_alm_btn.pressed.emit()
+		await _render_frames(1)
+		alm_way = csh_after.visible and csh_after.almanac_expanded and not valley.pause_menu.visible
+		var back := InputEventAction.new()
+		back.action = &"menu_back"
+		back.pressed = true
+		valley.pause_menu._unhandled_input(back)
+		await _render_frames(1)
+		alm_way = alm_way and not csh_after.visible and not valley.pause_menu.visible
 	_ok(
-		pm_codex_btn != null and pm_alm_btn != null and orch.is_all_upright(),
-		"W5-33 ValleyPauseMenu exposes Codex & 4-Season Almanac buttons while keeping all controls upright"
+		codex_way and alm_way and orch.is_all_upright(),
+		"W5-33 ValleyPauseMenu exposes Codex & 4-Season Almanac buttons while keeping all controls upright",
+		"codex=%s almanac=%s" % [codex_way, alm_way]
 	)
 
 	# Build canonical deterministic digest BEFORE teardown

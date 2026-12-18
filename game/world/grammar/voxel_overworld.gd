@@ -1522,6 +1522,7 @@ func _build_fires(root: Node3D) -> void:
 			i += 1
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "ValleyFires"
+	mmi.visibility_range_end = 800.0        # one set, one draw, for every fire of the valley: in range all over it, not from outside
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-320, -20, -320), Vector3(640, 80, 640))
@@ -1775,6 +1776,7 @@ func _build_falls_rocks() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "FallsRocks"
 	mmi.multimesh = mm
+	mmi.visibility_range_end = 400.0
 	add_child(mmi)
 
 

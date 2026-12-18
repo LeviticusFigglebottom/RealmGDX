@@ -739,7 +739,7 @@ func _grant_starting_kit(player_slot: int, person_id: int, tick: int) -> Diction
 			return {"ok": false, "error": "no biome profiles"}
 		biome = String(keys[0])
 	var year := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
-	var rolled := LootRoller.roll_npc_weapon(led.data, biome, settlement_name(active_settlement_id), person_id,
+	var rolled := LootRoller.roll_npc_weapon(led.data, biome, recorded_name(active_settlement_id), person_id,
 		"Wayfarer", "middling", world_seed, year, tick, "wpn.blade.arming")
 	if not bool(rolled.get("ok", false)):
 		return rolled
@@ -800,6 +800,12 @@ func settlement_name(settlement_id: int = 0) -> String:
 			if s is Dictionary and int((s as Dictionary)["id"]) == sid:
 				return String((s as Dictionary).get("name", "Valley"))
 	return "Valley"
+
+
+## What the Chronicle and the ledger call it, for records (an item's origin); players read `settlement_name`.
+func recorded_name(settlement_id: int = 0) -> String:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	return String(valley_map.hamlet_by_settlement(sid).get("recorded_name", settlement_name(sid)))
 
 
 func settlement_culture(settlement_id: int = 0) -> String:
