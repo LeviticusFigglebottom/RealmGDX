@@ -641,27 +641,27 @@
       },
       "overrides": [
         {
-          "from": "06:00",
-          "to": "07:00",
-          "zone": "yard",
-          "activity": "drilling_alone",
-          "why": "Spec 06:00; NpcBrain's noble sleeps until 07:00.",
-          "inferred_window": true
-        },
-        {
-          "from": "07:30",
-          "to": "08:30",
+          "from": "04:00",
+          "to": "05:30",
           "zone": "shrine",
           "activity": "kneeling_prayer",
-          "why": "The 30-minute day (valley_clock.json time_scale 48): the walk from the homes to the wayside shrine is about 100 m, some 55 in-game minutes, so he sets out at 07:30 to be kneeling well before 09:00 instead of at 08:30 (round three, LIFE-04).",
+          "why": "Lead's ruling, 12-17: the shrine before 08:00. NpcBrain's noble sleeps until 07:00; he keeps a vigil before dawn: the walk from the homes (about 100 m, some 55 game minutes at time_scale 48) has him kneeling by about 05:00.",
           "inferred_window": true
         },
         {
-          "from": "10:00",
+          "from": "05:30",
+          "to": "08:00",
+          "zone": "yard",
+          "activity": "drilling_alone",
+          "why": "Spec 06:00 (drilling alone). He walks from the shrine to the yard at first light and drills alone until the recruits come at 08:00.",
+          "inferred_window": true
+        },
+        {
+          "from": "08:00",
           "to": "13:00",
           "zone": "yard",
           "activity": "drilling_recruits",
-          "why": "Spec 12:00; NpcBrain's noble browses the market.",
+          "why": "Spec 12:00; on his post through the forenoon, as the quest card says (lead's ruling, 12-17). NpcBrain's noble would pray and browse the market.",
           "inferred_window": true
         },
         {

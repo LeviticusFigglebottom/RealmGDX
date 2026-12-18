@@ -62,12 +62,12 @@ poses = {
 &"upper_arm_r": Vector3(-8, 0, -6)
 },
 &"blade_left_end": {
-&"hand_r": Vector3(12.473574, 0.097650245, 0.4521043),
+&"hand_r": Vector3(3.5571246, 1.2558302, 19.459843),
 &"head": Vector3(0, 25, 0),
-&"lower_arm_r": Vector3(53.022606, -30.728123, 154.59851),
+&"lower_arm_r": Vector3(52.609287, 22.847208, 198.50813),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(0, -35, 0),
-&"upper_arm_r": Vector3(10.9524, -16.762877, 294.48688)
+&"upper_arm_r": Vector3(-8.267652, -56.78049, 67.84057)
 },
 &"blade_left_mid": {
 &"hand_l": Vector3(1.7075473e-06, -1.0672172e-07, 4.2688683e-07),

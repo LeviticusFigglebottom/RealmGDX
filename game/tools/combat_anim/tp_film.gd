@@ -56,6 +56,28 @@ func _film(part: String, n: int) -> void:
 		_n += 1
 
 
+## Round twelve: where the hero faces, his trunk and weapon point, and where the camera stands, as yaw from his facing (+ = to
+## his right), and the lock target if any: a front shot is honest when the camera sits near yaw 0.
+func _facing(a: RigActor, pc: PlayerController, part: String) -> String:
+	var inv := a.global_transform.basis.inverse()
+	var yaw := func(v: Vector3) -> float:
+		var l := inv * v
+		return rad_to_deg(atan2(-l.x, l.z))
+	var torso := a.rig.bones[&"torso"] as Node3D
+	var head := (a.rig.bones[&"head"] as Node3D).global_position
+	var line := "FACING %s %s: actor yaw %.0f (face_yaw %.0f), torso %+.0f" % [_dir.get_file(), part, rad_to_deg(a.rotation.y),
+		rad_to_deg(a.face_yaw), yaw.call(torso.global_basis.z)]
+	if a.weapon != null and a.weapon.has_node("Tip"):
+		var tip := (a.weapon.get_node("Tip") as Node3D).global_position
+		var base := (a.weapon.get_node("Base") as Node3D).global_position
+		line += ", weapon %+.0f, tip %.2f m from the lens" % [yaw.call(tip - base), tip.distance_to(pc.cam.global_position)]
+	line += ", camera at %+.0f, %.2f m from the head, looking %+.0f" % [yaw.call(pc.cam.global_position - head), pc.cam.global_position.distance_to(head),
+		yaw.call(-pc.cam.global_basis.z)]
+	line += ", lock %s" % str(pc.is_locked())
+	print(line)
+	return line
+
+
 ## One blow, filmed from the press until the fighter is idle again (and `tail` frames more).
 func _blow(a: RigActor, part: String, dir: StringName, heavy: bool, tail: int) -> void:
 	a.vitals.stamina = a.vitals.max_stamina
@@ -147,6 +169,14 @@ func _main() -> void:
 		a.face_yaw = 0.0
 		await _film("turn", 14)
 		await _film("front_ready", 10)
+		_log.append(_facing(a, pc, "front_ready"))
+		# Round twelve (the lead: is the front shot honest?): the same guard with the boom at its longest, so a point that
+		# comes at the lens is not stretched sideways by a near camera.
+		var boom := pc.tp_distance
+		pc.tp_distance = PlayerController.TP_ZOOM_MAX
+		await _film("front_far", 24)
+		_log.append(_facing(a, pc, "front_far"))
+		pc.tp_distance = boom
 		# Out of the fight (round ten): the controller's CombatReadiness keeps him on guard for linger_s after a blow and
 		# while a foe (the post counts) is near, so both are switched off for the shot and back on after it.
 		var rd: CombatReadiness = pc.readiness
