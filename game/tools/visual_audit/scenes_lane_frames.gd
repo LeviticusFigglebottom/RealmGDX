@@ -1021,13 +1021,17 @@ func _waypost_frame(w: Node, pc: Object) -> void:
 	cam.global_transform = keep
 	pc.set("camera_override", false)
 	# A player at the hearth, first person: where the post's arms are against the eyes (first-look's frame 23).
-	var st: Variant = w.get("activity_stations")
+	var st: Variant = w.get("hamlet_stations")
 	var hero: Variant = w.get("player_actor")
+	if not (st is Object and hero is Node3D):
+		print("scenes_lane: HEARTH_POST no stations or hero")
 	if st is Object and hero is Node3D:
 		var hearth_at := Vector3.INF
 		for site: Dictionary in (st as Object).call(&"pick_sites"):
 			if String(site.site_id) == "hamlet_wayfarer_hearth":
 				hearth_at = site.pos
+		if not hearth_at.is_finite():
+			print("scenes_lane: HEARTH_POST no hearth site")
 		if hearth_at.is_finite():
 			var me := hearth_at + (post.global_position - hearth_at).normalized() * 1.6
 			(hero as Node3D).global_position = me + Vector3(0, 0.3, 0)
