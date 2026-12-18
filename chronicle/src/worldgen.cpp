@@ -310,7 +310,8 @@ void generate_world(World& w) {
         u32 tier = r.pick_weighted(tier_w.data(), 4);
         if (tier > max_tier) tier = max_tier;
         s.tier = (u8)tier;
-        u32 pop = (u32)r.range((i32)pop_lo[tier], (i32)pop_hi[tier]);
+        // v2: hamlets are 6-15 households (data/structures/settlements.json hamlet households), not 15-30.
+        u32 pop = P.gen_v2 && tier == 0 ? (u32)r.range(28, 70) : (u32)r.range((i32)pop_lo[tier], (i32)pop_hi[tier]);
         // Households of 2-7 members: a head, maybe a spouse, children; trades by local yields.
         fxl gw[NUM_GOODS] = {fxl_mul(fxl_from_int(52), s.yield[GOOD_STAPLE]), fxl_mul(fxl_from_int(14), s.yield[GOOD_FARE]),
                              fxl_mul(fxl_from_int(6), s.yield[GOOD_FUEL]), fxl_mul(fxl_from_int(5), s.yield[GOOD_BUILD]),

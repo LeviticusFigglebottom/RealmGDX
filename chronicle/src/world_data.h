@@ -29,8 +29,20 @@ struct BiomeDef {
 
 // v2 governments (Faction.government): classic uses 1 (major) / 2 (minor) / 3 (colony); v2 uses 11..15 in the
 // order of politics.government_mix's domain.
+// One settlement kind of data/structures/settlements.json (structure lists kept as their data text; the site plan,
+// site_plan.cpp, reads them: "a|b" alternatives, "x2"/"x2+"/"x N" counts, "?" maybe, "(GOV)"/"(threat)" conditions).
+struct KindDef {
+    std::string id;
+    u8 tier_lo = 0, tier_hi = 4;
+    std::vector<std::string> required, typical, optional, districts;
+    std::vector<std::pair<std::string, u32>> layout;   // layout id, weight
+    std::string walls;
+    u32 hh_lo = 0, hh_hi = 0;
+};
 enum GovV2 : u8 { GOV_MONARCHY = 11, GOV_COUNCIL, GOV_THEOCRACY, GOV_FREE_CITY, GOV_CHIEFDOM };
 struct WorldData {
+    std::vector<KindDef> kinds;      // data/structures/settlements.json kinds (v2 site plans), data order
+    std::vector<std::string> structure_types;   // data/themes/fantasy/structures/types.json ids, sorted
     fx gov_w[5] = {};                // politics.government_mix weights (monarchy, council, theocracy, free_city, chiefdom)
     bool loaded = false;
     std::vector<BiomeDef> biomes;   // enabled surface, non-overlay biomes, sorted by id

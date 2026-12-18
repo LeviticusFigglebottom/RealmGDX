@@ -746,7 +746,19 @@ int main(int argc, char** argv) {
             o += (i ? ",{" : "{");
             o += "\"id\":" + std::to_string(id_serial(s.id)) + ",\"x\":" + std::to_string(s.x) + ",\"z\":" + std::to_string(s.z)
                + ",\"tier\":" + std::to_string(s.tier) + ",\"pop\":" + std::to_string(s.population) + ",\"owner\":" + std::to_string(s.owner ? id_serial(s.owner) : 0)
-               + ",\"culture\":" + std::to_string(s.culture) + ",\"name\":\"" + theme::place_name(s.name_seed) + "\"}";
+               + ",\"culture\":" + std::to_string(s.culture) + ",\"name\":\"" + theme::place_name(s.name_seed) + "\"";
+            {   // v2 site plan essentials (kind by role, tier name, walls) for the map sheet
+                SiteDescriptor sd;
+                std::string pj = site_descriptor(w, s.id, sd) ? site_plan_json(w, sd) : std::string("null");
+                auto field = [&](const char* k) -> std::string {
+                    size_t p = pj.find(std::string("\"") + k + "\":\"");
+                    if (p == std::string::npos) return "";
+                    p += std::strlen(k) + 4; size_t q = pj.find('"', p);
+                    return pj.substr(p, q - p);
+                };
+                o += ",\"kind_id\":\"" + field("kind_id") + "\",\"tier_name\":\"" + field("tier_name") + "\",\"walls\":\"" + field("type") + "\"";
+            }
+            o += "}";
         }
         o += "],\"realms\":[";
         bool first = true;

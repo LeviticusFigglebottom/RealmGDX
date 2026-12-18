@@ -142,6 +142,19 @@ def panel(d, scale, title):
         dr.ellipse([x - r - 1, z - r - 1, x + r + 1, z + r + 1], fill=(20, 20, 20))
         dr.ellipse([x - r, z - r, x + r, z + r], fill=(245, 240, 225) if s["id"] not in caps else (255, 215, 60))
         dr.ellipse([x - r / 2, z - r / 2, x + r / 2, z + r / 2], fill=c)
+    # v2 site plans: a short kind label beside towns and up, a ring for walls.
+    fk = font(max(9, scale * 3))
+    short = {"capital": "CAP", "city": "city", "market_town": "town", "port": "port", "fortress_town": "fort",
+             "mining_camp": "mine", "monastery_town": "abbey", "colony": "colony", "village": "", "hamlet": ""}
+    for s in st:
+        k = s.get("kind_id", "")
+        x, z = s["x"] / cv * scale, s["z"] / cv * scale
+        if s.get("walls", "none") not in ("", "none"):
+            r = [2, 3, 4, 6, 8][min(4, s["tier"])] * max(1, scale // 2) + 3
+            dr.ellipse([x - r, z - r, x + r, z + r], outline=(40, 30, 20), width=2 if s.get("walls") == "curtain_wall" else 1)
+        lab = short.get(k, k)
+        if lab:
+            dr.text((x + 6, z + 2), lab, fill=(20, 15, 10), font=fk)
     # Labels: realm names at capitals.
     f = font(max(11, scale * 4))
     byid = {s["id"]: s for s in st}
@@ -162,8 +175,11 @@ def panel(d, scale, title):
             cnt[ids[rb[i]]] = cnt.get(ids[rb[i]], 0) + 1
             land += 1
     tiers = {}
+    kinds = {}
     for s in st:
         tiers[s["tier"]] = tiers.get(s["tier"], 0) + 1
+        if s.get("kind_id"):
+            kinds[s["kind_id"]] = kinds.get(s["kind_id"], 0) + 1
     fs = font(13)
     leg_w = 240
     out = Image.new("RGB", (img.width + leg_w, max(img.height, 40 + 18 * (len(cnt) + 8))), (24, 24, 26))
@@ -175,7 +191,11 @@ def panel(d, scale, title):
     od.text((img.width + 8, yy), "year %d, %d biomes, %d realms" % (d["year"], len(cnt), len(d["realms"])), fill=(220, 220, 220), font=fs)
     yy += 18
     od.text((img.width + 8, yy), "tiers " + " ".join("%s:%d" % (["ham", "vil", "town", "city", "metro"][min(4, k)], v) for k, v in sorted(tiers.items())), fill=(220, 220, 220), font=fs)
-    yy += 22
+    yy += 18
+    if kinds:
+        od.text((img.width + 8, yy), " ".join("%s:%d" % kv for kv in sorted(kinds.items())), fill=(220, 220, 220), font=font(11))
+        yy += 16
+    yy += 4
     for bid, c in sorted(cnt.items(), key=lambda kv: -kv[1]):
         od.rectangle([img.width + 8, yy + 2, img.width + 20, yy + 14], fill=hexc(TINTS["biomes"].get(bid, TINTS["default"])))
         od.text((img.width + 26, yy), "%s %.0f%%" % (bid, 100.0 * c / max(1, land)), fill=(230, 230, 230), font=fs)

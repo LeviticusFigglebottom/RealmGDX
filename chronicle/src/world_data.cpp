@@ -70,6 +70,33 @@ bool load_world_data(WorldData& d, const std::string& data_dir, const Knobs& k, 
             d.gov_w[g] = fx_max(0, num(v, g == 0 ? FX_ONE : 0));
         }
     }
+    {   // Settlement kinds and the structure type registry (v2 site plans; a missing file is an error under v2).
+        json::Value sj;
+        if (!read_json(data_dir + "/structures/settlements.json", sj, err)) return false;
+        const json::Value* kinds = sj.get("kinds");
+        if (!kinds || kinds->type != json::Value::Obj) { err = "structures/settlements.json has no kinds{}"; return false; }
+        auto strs = [](const json::Value* v, std::vector<std::string>& out) {
+            if (v && v->type == json::Value::Arr) for (auto& e : v->a) if (e.type == json::Value::Str) out.push_back(e.s);
+        };
+        for (auto& kv : kinds->o) {
+            KindDef kd; kd.id = kv.first;
+            const json::Value& v = kv.second;
+            if (const json::Value* t = v.get("tier")) if (t->type == json::Value::Arr && t->a.size() >= 2) { kd.tier_lo = tier_of(&t->a[0]); kd.tier_hi = tier_of(&t->a[1]); }
+            strs(v.get("required"), kd.required); strs(v.get("typical"), kd.typical); strs(v.get("optional"), kd.optional);
+            strs(v.get("districts"), kd.districts);
+            if (const json::Value* l = v.get("layout")) if (l->type == json::Value::Obj)
+                for (auto& lw : l->o) kd.layout.push_back({lw.first, (u32)std::max<i64>(0, fx_floor(num(&lw.second, 0)))});
+            if (const json::Value* wl = v.get("walls")) if (wl->type == json::Value::Str) kd.walls = wl->s;
+            if (const json::Value* hh = v.get("households")) if (hh->type == json::Value::Arr && hh->a.size() >= 2) {
+                kd.hh_lo = (u32)std::max<i64>(0, fx_floor(num(&hh->a[0], 0))); kd.hh_hi = (u32)std::max<i64>(0, fx_floor(num(&hh->a[1], 0)));
+            }
+            d.kinds.push_back(kd);
+        }
+        json::Value tj;
+        if (!read_json(data_dir + "/themes/fantasy/structures/types.json", tj, err)) return false;
+        if (const json::Value* ty = tj.get("types")) if (ty->type == json::Value::Obj) for (auto& kv : ty->o) d.structure_types.push_back(kv.first);
+        std::sort(d.structure_types.begin(), d.structure_types.end());
+    }
     const json::Value& weights = k.raw(KnobId::biomes_weights);
     for (auto& e : list->a) {
         const json::Value* id = e.get("id");

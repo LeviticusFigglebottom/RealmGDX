@@ -65,6 +65,17 @@ func _initialize() -> void:
 	for r in fc.get_realms():
 		fc_govs[str(r.get("government", ""))] = true
 	_check("v2_free_cities_governments", fc_ok and fc_govs.has("free_city"), str(fc_govs.keys()))
+	var kinds := {}
+	var plans := 0
+	for st in s:
+		var js := str(v.get_site_descriptor_json(int(st["id"])))
+		var parsed: Variant = JSON.parse_string(js)
+		if parsed is Dictionary and (parsed as Dictionary).get("plan") is Dictionary:
+			var plan: Dictionary = (parsed as Dictionary)["plan"]
+			kinds[str(plan.get("kind_id", ""))] = true
+			if (plan.get("structures", []) as Array).size() > 0:
+				plans += 1
+	_check("v2_site_plans", plans == s.size() and kinds.size() >= 3, "plans=%d/%d kinds=%s" % [plans, s.size(), str(kinds.keys())])
 	v.run_years(5)
 	_check("v2_runs", int(v.get_summary().get("year", 0)) == 5, str(v.get_summary().get("year", -1)))
 	print("MAPCHK DONE fail=%d" % _fail)

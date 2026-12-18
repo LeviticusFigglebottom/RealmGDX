@@ -76,19 +76,26 @@ demolished, cleared. **Content replays this history in order** (GAME_PLAN 4.11):
 old core, a run of `built` in good years is the boom quarter, `burned` + `rebuilt` rows are the burned
 district. Settlement-level `history` lists tier changes, fires, sacks and captures.
 
-**v2** additions to the descriptor (schema stays `/1`, new keys only):
+**Live (2026-12-18), v2 worlds only**: the descriptor gains one key, `plan` (schema `realm-site-plan/1`; the
+descriptor schema stays `/1`). It is a pure view (`chronicle/src/site_plan.cpp`: no draws, no state, no hash
+effect), computed from the settlement, its Site history, the Map and `data/structures/settlements.json`:
 
 | key | meaning |
 |---|---|
-| `tier_name` | `farmstead`, `hamlet`, `village`, `town`, `city`, `capital` (capital = seat of a realm) |
-| `kind_id` | key of `data/structures/settlements.json` `kinds`: hamlet, village, market_town, city, capital, port, mining_camp, fortress_town, monastery_town, nomad_camp, warren |
-| `culture_id` | registry culture id (`data/cultures/<id>.json`) |
-| `realm` | owning realm id (0 = free hold) |
-| `structures` | `{required: [type ids], typical: [..], optional: [..]}` from settlements.json for the kind and tier, alternatives resolved; repeated ids are counts |
-| `walls` | `none`, `hedge`, `palisade`, `curtain`, `double`, with `gates` (int) |
-| `districts`, `layout`, `square`, `castle` | district ids, layout id, bool, `""`/`motte`/`keep`/`castle`/`citadel` |
-| `river`, `coast` | bool |
-| `buildings[].type` | also the new structure types (temple, inn, market_hall, smithy, ...), placed by tier as the town grows, with their own history rows |
+| `kind_id` | settlements.json kind, chosen by role: `capital` (a realm's seat, city and up), `port` (within about 250 m of the sea, village and up), `mining_camp` (founded on a mine, up to town), `fortress_town` (frontier towns, some much-fought villages), `monastery_town` (under a holy see), `colony` (charter realms), else `hamlet` / `village` / `market_town` / `city` by tier |
+| `tier_name` | `farmstead` (under 3 households), `hamlet`, `village`, `town`, `city`, `metropolis`, `capital` |
+| `capital`, `coast`, `river`, `frontier` | bools (`frontier`: a road neighbour under another lord) |
+| `captured` | years the place was taken |
+| `layout` | the kind's layout id, by its weights and the plan seed |
+| `walls` | `{type: none / palisade / curtain_wall, rings, gates}`; capitals 2 rings, fortress towns always walled, walled towns of prosperity 0.6+ and cities stone, taken or frontier places a palisade |
+| `castle` | true when a keep, citadel, castle, fortified manor, palace or hillfort stands |
+| `districts` | the kind's districts that apply (docks by water, garrison by walls, noble from town, slum from city) |
+| `quarters` | `old_core` (founding year), `boom_quarter` (year and tier of the latest rise), one `burned_district` per sack |
+| `structures` | `[{type, count, need (required/typical/optional), resolved, when?, since, fate [{year, change: burned/rebuilt}]}]`: the kind's lists with alternatives picked by tier ("market_cross|market_hall": a village has the cross, a town the hall), counts ("x2", "x3..6"), maybes, the seat by government (palace, council hall, temple citadel, clan hall), and walls-type structures only where the walls stand. `resolved` false marks a data token that is not a `structures/types.json` id (for example `craft` = the craft workshops of the district; the planner expands it) |
+
+Dwelling rows (`buildings[]`) stay as before and still carry the per-house history; v2 hamlets are 6-15
+households (28-70 people). Planners: build `required` first in the old core, `typical` from `since`, put
+`burned_district` houses in the rebuilt style, and the walls and gates from `walls`.
 
 ## 3. Realms (kingdoms)
 
