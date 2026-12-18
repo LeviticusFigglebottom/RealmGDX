@@ -55,6 +55,10 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 | `test_release_readiness`, `test_launcher`, `test_l10n_string_table` | 24/24, pass, pass (pref counts read from the data) |
 | `test_combat_rules`, `test_projectile_aim`, `test_overhaul_p6a_weapons` | 55/55, 14/14, pass |
 | `gear_grids.py check`, pytest of `tools/gear_grids` and `tools/client_prefs` | 17 items 0 errors, 42 passed |
+| `test_rig` | 174 checks, 0 failed |
+| `test_grand_full_game_e2e` | 44/44 |
+| `test_overhaul_p5_locomotion`, `p2_perf_and_viewmodel`, `p6b_live_combat` | pass; 165/166 (the DLL mirror of this worktree); 8/10 (P6B-08 and P6B-09, the same two as on integration) |
+| `tools/ci/data_tools_ci.sh` | 53 steps pass, 2 fail: save_audit, two entry points of `game/tools/perf` not in `docs/SAVES.md` (perf's) |
 
 **Hit reach.** `reach_m` is the farthest the tip gets in the cuts, within 30 degrees of the aim; `thrust_reach_m` is the same for the thrusts, which lunge 14 to 50 cm further (lead's rulings). Both are measured by `measure_weapon_reach.gd`, side reach is printed apart, and P07 compares cuts with cuts and thrusts with thrusts. The staff's blows are pushes, so its hit cone is 30 degrees (was 70). The game code does not read `thrust_reach_m` yet; that is combat-feel's.
 
