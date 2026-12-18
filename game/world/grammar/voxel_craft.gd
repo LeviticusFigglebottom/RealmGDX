@@ -256,6 +256,10 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan = M5StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		else:
 			plan = M4StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		if ctx.has("wealth"):
+			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
+			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
+			plan["region"] = true
 		var lot: Vector3i = plan.lot_size
 		var vol := VoxelVolume.new()
 		var gy := 14
@@ -297,6 +301,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var cctx := {culture = String(culture), biome = String(biome)}
 	if ctx.has("wealth"):
 		cctx["wealth"] = ctx["wealth"]          # region settlements (SETTLEMENTS.md); Belorgard passes no wealth
+	if ctx.get("look") is Dictionary:
+		cctx["look"] = ctx["look"]              # a region house's walls and roof (SETTLEMENTS.md 18); Belorgard passes none
 	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
 		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)

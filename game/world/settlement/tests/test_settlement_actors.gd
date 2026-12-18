@@ -10,9 +10,11 @@ const D := preload("res://world/region/region_design.gd")
 const SEEDS: Array[int] = [1, 4]
 
 var fails := 0
+var checks := 0
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("PASS " if c else "FAIL ") + what)
 	if not c:
 		fails += 1
@@ -322,4 +324,5 @@ func _run() -> void:
 	_free(db, wb)
 
 	print("PASS" if fails == 0 else "FAILED (%d)" % fails)
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)

@@ -15,6 +15,7 @@ var _shots := true
 var _free_probe := false
 var _square := false
 var _no_inn := false
+var _tiles_card_off := false
 var _mesh_diff := false   # meshdiff=1: from 1 s to 5 s of each walk, name the meshes that changed in a long frame
 var _launcher: Node
 var _rows: Array = []
@@ -44,6 +45,8 @@ func _initialize() -> void:
 			_no_inn = true
 		elif a == "meshdiff=1":
 			_mesh_diff = true
+		elif a == "tilescard=0":   # ablation: the inn's tiles upload behind play, not under the card
+			_tiles_card_off = true
 		elif a == "freeprobe=1":   # after New Journey: time the valley's teardown, exit from the tree and free; quit
 			_free_probe = true
 	call_deferred("_run")
@@ -131,6 +134,8 @@ func _run() -> void:
 	root.add_child(_launcher)
 	if _no_inn:
 		_launcher.set("prewarm_inn_on_start", false)
+	if _tiles_card_off:
+		_launcher.set("inn_tiles_behind_card", false)
 	var boot := await _until_drawn(t_boot, func() -> bool: return _menu() != null)
 	var q := load("res://polish/graphics_quality.gd")
 	var start_q := str(q.call("get_current_preset_name"))

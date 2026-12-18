@@ -36,6 +36,10 @@ const WALK_IN_SPEED := 0.5
 const DOOR_W := 1.25
 const DOOR_H := 2.375
 const OUT_STEP_M := 1.15
+## Walking out, the hero steps this far onto the forecourt (less if something stands in the way): the camera's 4 m boom
+## then hangs outside the walls too. From the plain door step it went back through the open doorway, and the first
+## sight of the valley was the hollow inside of the Flagon's shell (first-look, round seven).
+const ARRIVE_OUT_M := 4.4
 const IN_STEP_M := 1.05
 const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
 const _LandscapeT := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -361,13 +365,37 @@ func arrive_from_interior(entry_minute: int, elapsed_min: int) -> Dictionary:
 	return res
 
 
+## Where the hero stands, walking out: ARRIVE_OUT_M straight out of the door, or short of the first thing in the way
+## (a ray at waist height), never nearer than the door step `outside`.
+func arrive_point(e: Dictionary, body: CollisionObject3D = null) -> Vector3:
+	var outside: Vector3 = e["outside"]
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var d := ARRIVE_OUT_M
+	if body != null and body.is_inside_tree():
+		var from := Vector3(outside.x, outside.y + 0.9, outside.z)
+		var q := PhysicsRayQueryParameters3D.create(from, from + od * (ARRIVE_OUT_M - OUT_STEP_M + 0.6))
+		q.exclude = [body.get_rid()]
+		var hit := body.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			d = clampf(OUT_STEP_M + from.distance_to(hit["position"] as Vector3) - 0.6, OUT_STEP_M, ARRIVE_OUT_M)
+	if d <= OUT_STEP_M + 0.01:
+		return outside
+	var p := door + od * d
+	var ls := _landscape()
+	var gy: float = float(ls.call(&"ground_y_at", p.x, p.z)) if ls != null else outside.y
+	if absf(gy - outside.y) > 0.8:
+		return outside          # a step or a bank out there: the door step it is
+	return Vector3(p.x, gy, p.z)
+
+
 func _stand_outside() -> bool:
 	var e := entry()
 	var actor: Variant = host.get("player_actor")
 	if e.is_empty() or not (actor is CharacterBody3D) or not is_instance_valid(actor):
 		return false
 	var a := actor as CharacterBody3D
-	a.global_position = (e["outside"] as Vector3) + Vector3(0.0, 0.05, 0.0)
+	a.global_position = arrive_point(e, a) + Vector3(0.0, 0.05, 0.0)
 	a.velocity = Vector3.ZERO
 	var yaw_out := float(e["yaw_out"])
 	# RigActor.face_yaw is the body's heading; the controller's camera yaw looks the same way out of the door.

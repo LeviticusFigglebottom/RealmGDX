@@ -28,12 +28,23 @@ static func cfg() -> Dictionary:
 	return d if d is Dictionary else {}
 
 
+## The prefab key of a part as RegionSites.prefab grows it: a dressed house grows with its look (SettlementDress._styles)
+## in place of its style, so its key is the look's. Keyed on the raw part, a dressed house's door was never found and
+## fell back to the plan's (walk_in false).
+static func key_of(part: Dictionary) -> String:
+	if part.has("look"):
+		var cp := part.duplicate()
+		cp["style"] = part["look"]
+		return _CraftJob.key_of(cp)
+	return _CraftJob.key_of(part)
+
+
 ## Remembers a grown prefab's doorway (prefab space). Returns it ({} when the prefab has none).
 static func learn(part: Dictionary, pf: Dictionary) -> Dictionary:
 	var loc := doorway_of(pf)
 	if not loc.is_empty():
 		_mutex.lock()
-		_local[_CraftJob.key_of(part)] = loc
+		_local[key_of(part)] = loc
 		_mutex.unlock()
 	return loc
 
@@ -73,7 +84,7 @@ static func part_of(design: Object, b: Dictionary) -> Dictionary:
 static func known(part: Dictionary, kit: Object = null) -> Dictionary:
 	if part.is_empty():
 		return {}
-	var key := _CraftJob.key_of(part)
+	var key := key_of(part)
 	_mutex.lock()
 	var hit: Variant = _local.get(key)
 	_mutex.unlock()
