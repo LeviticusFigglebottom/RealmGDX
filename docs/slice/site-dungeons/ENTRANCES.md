@@ -98,6 +98,26 @@ ash), flora and trees. The seed jitters every proportion and placement.
   between height changes.
 - P0: a real planner plan of every kind builds a walkable entrance.
 
+### Last run (20 seeds, 2 walk seeds): 68 passed, 0 failed, 802 s
+
+| entrance id | max cells | max solid | max volume width | build mean / max |
+|---|---|---|---|---|
+| barrow_mound | 7.45 M | 2.49 M | 12.0 m | 156 / 276 ms |
+| cave_mouth | 7.14 M | 1.71 M | 12.4 m | 140 / 263 ms |
+| crypt_stair | 5.81 M | 2.02 M | 9.8 m | 233 / 410 ms |
+| drowned_shaft | 5.10 M | 2.17 M | 11.2 m | 268 / 438 ms |
+| hold_gate | 13.60 M | 4.02 M | 17.8 m | 304 / 556 ms |
+| lair_mouth | 7.76 M | 2.09 M | 13.6 m | 158 / 200 ms |
+| mine_adit | 6.51 M | 1.56 M | 11.2 m | 115 / 184 ms |
+| ruined_stair | 8.40 M | 2.42 M | 12.4 m | 171 / 261 ms |
+| sewer_grate | 4.49 M | 1.87 M | 11.1 m | 110 / 135 ms |
+| smoking_vent | 8.11 M | 1.80 M | 12.6 m | 132 / 234 ms |
+| temple_steps | 14.83 M | 3.61 M | 17.5 m | 432 / 595 ms |
+| tower_door | 9.17 M | 1.81 M | 11.5 m | 757 / 1097 ms |
+| warren_hole | 3.84 M | 1.04 M | 9.7 m | 74 / 109 ms |
+
+Widths are the volume's, apron included. The full run takes about 13 minutes; `--seeds 2` takes about 2.
+
 ## Pictures and in-game camera places
 
 `entrances/<entrance_id>_<n>.png`, 480x320, made by
