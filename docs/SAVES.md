@@ -342,7 +342,7 @@ folders) to a chunk.
 | `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
 | `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`) |
-| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state) |
+| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md) |
 | `game/people/creator/creator_rules.gd` | `TRVL` | mixed | character creator chunk (`realm-creator/1`: name, appearance, lifepath, discipline, derived, digest) inside the shared section's `journey` (`creator`, `creator_slot`, per-slot `creator_slots`); docs/slice/creator/SCHEMA.md section 5 |
 | `game/scenes/valley/valley_people_save.gd` | `ENVELOPE` | - | WS5b valley adapters (shared section 255, typed canonical JSON, no `var_to_bytes`): `CRIM` (Belorgard's PersonStore, dialogue memories, barks, deed log; Crime page `CcSession`), `NOTB` (notice board proclamations + M5 `SituationDensityDirector`), `ECON` (Council `M8Session`) |
 | `game/scenes/valley/valley_mount_save.gd` | `TRVL` | mixed | prod-mount valley adapter `valley_mounts` (typed canonical JSON, no `var_to_bytes`): per slot the horses owned, each one's state (`stabled` / `at_large` / `ridden`), position (whole cm) and facing (mrad), stamina (tenths); live capture `ValleyMounts.capture_slot`, applied after the world is ready |
@@ -393,7 +393,8 @@ folders) to a chunk.
 | `**/world/plans/npc_look.gd` | `none:plan-cache` | - | regenerated from the person's seed |
 | `**/scenes/dungeon/dungeon.gd` | `none:cache` | - | region build cache (`store_var`) |
 | `game/core/shipped_cache.gd` | `none:cache` | - | P1 perf: copies a freshly written field, craft or dungeon cache into the export's `res://shipped_cache/` (bake mode only, `REALM_BAKE_SHIPPED`); read-only in the game |
-| `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; rebuilt when missing |
+| `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; and their finished meshes (`user://cache/craftpf_<key>.bin`, same key plus the native library's stamp); rebuilt when missing |
+| `game/world/grammar/voxel_overworld.gd` | `none:cache` | - | P1 perf: finished valley terrain meshes (`user://cache/voxel_terrain_<key>.bin`, zstd), keyed by the field's source key, the mesher script and the engine version; written on a worker and renamed into place, rebuilt when missing |
 | `game/world/grammar/voxel_terrain_field.gd` | `none:cache` | - | valley voxel field cache (`user://cache/voxel_field_<key>.bin`, zstd), keyed by its inputs; rebuilt when missing |
 | `**/actors/player/fall_net.gd` | `none:debug-log` | - | |
 | `spikes/rig/scenes/rig/rig_village.gd` | `none:debug-log` | - | fall log |
@@ -410,9 +411,11 @@ folders) to a chunk.
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
-| `game/tools/perf/bake_shipped_cache.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (`tools/ci/shipped_cache_check.sh`) |
+| `game/tools/perf/shipped_bake.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (run by `tools/perf/bake_shipped_cache.gd` from `tools/ci/shipped_cache_check.sh`, and by `tests/prod_perf/test_shipped_cache_fresh.gd`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
+| `game/tools/perf/draw_call_report.gd` | `none:tooling` | - | cloud D: headless draw-call report, JSON to the path in `DRAW_CALL_JSON` (docs/slice/b1/DRAW_CALLS.md) |
+| `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |

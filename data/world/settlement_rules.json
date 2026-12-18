@@ -1,0 +1,94 @@
+{
+  "format": "realm-settlement-rules",
+  "schema_version": 1,
+  "doc": "Every tunable of game/world/settlement/ (the region's outlying settlements) and every kind name it writes. Building types are VoxelCraft structure kinds (CottageGrammar, M4/M5 builders); props are VoxelCraft prop kinds. Trades are the economy goods of the biome registry (data/biomes/*.json settlement.economy). Packs override this file through DataRoot like any data/world file. Design: docs/slice/b1/SETTLEMENTS.md.",
+  "entity_base": 4300,
+  "hub_form": {"pattern": "cross", "centre": "market"},
+  "wealth": {
+    "tier_base": [0, 1, 1, 2, 3, 3],
+    "pop_rich": 160, "pop_poor": 40,
+    "prosperity_rich": 0.7, "prosperity_poor": 0.3
+  },
+  "fit": {
+    "river_near_m": 150.0, "river_far_m": 320.0,
+    "relief_m": 6.0, "relief_probe_m": 60.0,
+    "woods_near": 0.35,
+    "roads_meet": 3,
+    "site_near_m": 420.0,
+    "draw": 0.12
+  },
+  "trades": [
+    {"id": "grain", "landmarks": ["churchyard", "chapel"], "economy": "grain", "fit": {"flat": 0.5},
+     "work": ["granary"], "homes": ["longhouse", "cottage", "croft"], "yard": ["hay_rick_and_wain", "field_corner_scarecrow", "beehive_garden"], "fields": true,
+     "centres": ["green", "fold", "well_square"], "goods": ["grain", "ale"]},
+    {"id": "fish", "landmarks": ["chapel", "grove_sanctuary"], "economy": "meat_fish", "fit": {"river": 1.0}, "needs": {"river": 0.15},
+     "work": ["fishery"], "homes": ["cottage", "croft"], "yard": ["washing_line", "barrels"], "fields": false,
+     "centres": ["well_square", "green", "shrine_close"], "goods": ["meat_fish"]},
+    {"id": "timber", "landmarks": ["grove_sanctuary", "watchtower"], "economy": "timber", "fit": {"woods": 1.0},
+     "work": ["sawmill", "charcoal_camp"], "homes": ["longhouse", "cottage"], "yard": ["woodpile", "handcart"], "fields": false,
+     "centres": ["timber_yard", "green", "well_square"], "goods": ["timber", "charcoal"]},
+    {"id": "stone", "landmarks": ["watchtower", "chapel"], "economy": "stone", "fit": {"relief": 1.0},
+     "work": ["mine_head"], "homes": ["croft", "cottage"], "yard": ["crates", "handcart"], "fields": false,
+     "centres": ["shrine_close", "well_square", "timber_yard"], "goods": ["stone"]},
+    {"id": "iron", "landmarks": ["watchtower", "churchyard"], "economy": "iron", "fit": {"relief": 0.5, "site": 0.5},
+     "work": ["smithy"], "homes": ["smithy_house", "cottage"], "yard": ["smith_stock", "water_trough"], "fields": false,
+     "centres": ["forge_yard", "well_square"], "goods": ["iron"]},
+    {"id": "cloth", "landmarks": ["churchyard", "grove_sanctuary"], "economy": "cloth", "fit": {"flat": 0.3},
+     "work": ["granary"], "homes": ["cottage", "croft", "longhouse"], "yard": ["washing_line", "shepherd_fold"], "fields": true,
+     "centres": ["fold", "green", "shrine_close"], "goods": ["cloth", "wool"]},
+    {"id": "trade", "landmarks": ["chapel", "watchtower"], "economy": "luxury", "fit": {"roads": 1.0},
+     "work": ["trading_post", "tavern"], "homes": ["shop_house", "townhouse", "cottage"], "yard": ["barrels", "crates", "hitching_rail"], "fields": false,
+     "centres": ["market", "well_square", "green"], "goods": ["luxury", "cloth"]}
+  ],
+  "centres": {
+    "green":       {"radius": 11.0, "ground": "", "pieces": [["village_well", 0.0, 0.0], ["tree_ring", 0.0, 6.5], ["bench", 4.5, -3.0], ["bench", -4.5, -3.0], ["bunting", 0.0, -7.0]]},
+    "market":      {"radius": 10.0, "ground": "COBBLE", "pieces": [["market_cross", 0.0, 0.0], ["market_stall", 5.5, 3.0], ["market_stall", -5.5, 3.0], ["market_stall", 5.5, -4.0], ["notice_board", -6.0, -4.0], ["barrels", 0.0, 6.5]]},
+    "well_square": {"radius": 7.5, "ground": "GRAVEL", "pieces": [["roadside_well", 0.0, 0.0], ["bench", 3.5, 2.5], ["notice_board", -3.5, 3.0], ["lamp_post", 3.5, -3.5]]},
+    "forge_yard":  {"radius": 9.0, "ground": "YARD", "pieces": [["forge_yard", 0.0, -1.0], ["smith_stock", 5.0, 3.0], ["water_trough", -4.5, 3.5], ["hitching_rail", 0.0, 6.0]]},
+    "timber_yard": {"radius": 10.0, "ground": "DIRT", "pieces": [["woodcutters_camp", 0.0, -1.0], ["woodpile", 6.0, 3.0], ["hay_wagon", -6.0, 3.5], ["handcart", 0.0, 6.5]]},
+    "fold":        {"radius": 11.0, "ground": "", "pieces": [["shepherd_fold", 0.0, 0.0], ["water_trough", 6.0, 5.0], ["hay_rick_and_wain", -6.5, 4.5]]},
+    "shrine_close":{"radius": 8.0, "ground": "FLAG", "pieces": [["wayside_shrine", 0.0, -1.5], ["flower_tubs", 3.0, 3.0], ["flower_tubs", -3.0, 3.0], ["bench", 0.0, 5.0]]}
+  },
+  "patterns": {
+    "street":  {"arms": "through", "sides": 2, "spacing": [13.0, 10.0], "setback": [3.0, 1.5], "arm_m": 70.0},
+    "cross":   {"arms": "four", "sides": 2, "spacing": [12.0, 10.0], "setback": [2.5, 1.5], "arm_m": 55.0},
+    "green":   {"arms": "ring", "sides": 1, "ring_m": 22.0, "spacing": [12.0, 10.0], "setback": [2.0, 1.5], "arm_m": 40.0},
+    "strand":  {"arms": "through", "sides": 1, "spacing": [11.0, 9.0], "setback": [2.5, 1.5], "arm_m": 80.0},
+    "scatter": {"arms": "roads", "sides": 2, "spacing": [30.0, 24.0], "setback": [6.0, 4.0], "arm_m": 95.0},
+    "ring":    {"arms": "ring", "sides": 1, "ring_m": 15.0, "spacing": [10.0, 9.0], "setback": [1.0, 1.0], "arm_m": 30.0}
+  },
+  "layout_bias": {
+    "organic": {"green": 3.0, "cross": 1.0, "street": 1.0},
+    "linear_valley": {"street": 4.0, "strand": 1.0},
+    "causeway_linear": {"street": 3.0, "strand": 2.0},
+    "scattered_crofts": {"scatter": 4.0, "ring": 1.0},
+    "shoreline": {"strand": 4.0, "street": 1.0},
+    "camp_ring": {"ring": 4.0, "green": 1.0},
+    "valley_spring_line": {"street": 3.0, "strand": 1.0},
+    "": {"street": 2.0, "green": 2.0, "scatter": 1.0}
+  },
+  "culture_layout": {"organic": {"green": 1.0, "cross": 0.5}, "linear": {"street": 1.0, "strand": 0.5}},
+  "plots": {
+    "count": [6, 9, 13, 18], "inn_roads": 1, "inn_wealth": 0, "jitter_step": 0.35, "jitter_setback_m": 2.5, "lamp_every_m": 18.0, "lamp_from": 1,
+    "gap_m": 2.0, "road_clear_m": 1.0, "river_clear_m": 10.0, "relief_m": 2.5, "path_grade": 0.2,
+    "field": [14.0, 10.0], "yard_depth_m": 6.0
+  },
+  "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
+  "sites": {"centre_m": 34.0, "max_reach_m": 56.0},
+  "entrances": {"entity_base": 4400, "by_poi": {}, "default": {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}, "relief_m": 3.0},
+  "footprints": {
+    "cottage": [3.6, 4.2], "croft": [3.4, 3.8], "longhouse": [5.6, 3.6], "townhouse": [3.8, 4.8],
+    "smithy_house": [4.2, 4.4], "shop_house": [4.0, 4.6],
+    "granary": [4.0, 4.0], "smithy": [4.2, 4.0], "market_cross": [2.8, 2.8], "trading_post": [4.6, 4.2],
+    "tavern": [6.5, 5.0], "fishery": [4.6, 4.0], "sawmill": [5.0, 4.0], "charcoal_camp": [4.0, 4.0], "mine_head": [4.0, 4.0],
+    "chapel": [4.6, 6.0], "grove_sanctuary": [6.0, 6.0], "watchtower": [3.5, 3.5], "churchyard": [7.0, 7.0]
+  },
+  "prices": {"own_goods": 0.8, "other_goods": 1.1, "wealth_adj": [1.12, 1.0, 0.96, 0.92], "min": 0.5, "max": 2.0, "doc": "Fallback price multipliers when the Chronicle has none: a settlement's own goods are cheap, others dear, the poor pay more."},
+  "services": {"reach_m": 3.0, "stock_own": 30, "stock_other": 4, "merchant_coin_by_wealth": [300, 600, 1200, 2400], "rest_hours": 8, "card_sells_max": 5, "doc": "SettlementServices (docs/slice/b1/SETTLEMENTS.md 13): interact reach at a stall or inn door, a settlement market's first stock of its own goods and of the other market goods, its merchant's purse by wealth, hours slept at an inn, and how many sell rows a stall card shows."},
+  "doors": {"day_from": 6, "night_from": 21, "out_step_m": 1.15, "in_step_m": 1.05, "threshold_m": 0.3, "walk_in": ["house", "inn"], "doc": "SettlementDoors (docs/slice/b1/SETTLEMENTS.md 16): a stranger finds a home open from day_from to night_from while one of its household is scheduled home, an inn while its keeper is scheduled there, a work building while one of its workers is at work there, a landmark by day; the household, keeper or workers always. outside / inside: the step out of and into the doorway (m); threshold: where a resident going in is last drawn; walk_in: the kinds whose own volume is walked into."},
+  "names": {
+    "landmark": {"chapel": "the chapel", "grove_sanctuary": "the sacred grove", "watchtower": "the watchtower", "churchyard": "the old churchyard"},
+    "trade": {"grain": "grain", "fish": "fish", "timber": "timber", "stone": "stone", "iron": "iron", "cloth": "wool and cloth", "trade": "trade"},
+    "centre": {"green": "the green", "market": "the market", "well_square": "the well", "forge_yard": "the forge yard", "timber_yard": "the timber yard", "fold": "the fold", "shrine_close": "the shrine"}
+  }
+}

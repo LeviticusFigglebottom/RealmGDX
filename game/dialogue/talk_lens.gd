@@ -12,8 +12,8 @@ const IDEAL_M := 2.05
 const DISTANCES := [2.05, 2.25, 1.92, 1.7, 1.5, 1.35]
 const RISES := [0.0, 0.14, 0.30, -0.12, 0.48, 0.66]        # lens over the eyes, m
 const ANGLES := [34.0, 44.0, 24.0, 56.0, 14.0, 70.0, 90.0, 115.0, 140.0, 165.0]   # from the line to the listener, deg, both sides
-const THREE_QUARTER := 32.0                          # the face is turned this far off the lens at most, when the body can follow
-const OFF_FACE_MAX := 52.0                           # past this the far eye is gone: not a portrait
+const THREE_QUARTER := 20.0                          # the face is turned this far off the lens at most, when the body can follow
+const OFF_FACE_MAX := 42.0                           # past this the far eye is gone: not a portrait
 const CLEAR_M := 0.18                                # a ball of this radius at the lens touches no wall
 const SIGHT_M := 0.36                                # nobody's axis this near the line from the lens to the face
 const HEAD_R := 0.36                                 # half a head and its hat
@@ -23,10 +23,14 @@ const TOP_M := 0.62                                  # the picture: from this fa
 const FOOT_M := 0.62                                 # ...to this far under it (the shoulders)
 const FOV_MAX := 84.0
 const WORLD_MASK := 1
-const FACE_LIGHT := 0.8                              # the lens's own small light on the face
+const FACE_LIGHT := 0.8                              # the lens's own small light on the face, by day
+const ROOM_LIGHT := 2.1                              # ...and where no sun falls: a candle held up, the colour of the rooms' own flames
+const CANDLE := Color(1.0, 0.84, 0.66)
 
 var _key: OmniLight3D = null
+var _fill: OmniLight3D = null                        # the same light, softer, from the other side of the lens
 var _hidden := {}                                    # the listener's figure while we look past it: geometry -> its layers
+var _top := -1.0                                     # the panel's edge as framed: it follows a panel that grows with its words
 var _face := Vector3.INF                             # the face as framed: it follows the head slowly, so a nod is a nod
 
 
@@ -34,6 +38,18 @@ var _face := Vector3.INF                             # the face as framed: it fo
 static func face_of(rig: VoxelRig) -> Vector3:
 	var neck := (rig.bones[&"head"] as Node3D).global_transform
 	return neck.origin + neck.basis.y.normalized() * 0.25 * rig.height / 1.625
+
+
+## Which way a figure's face really looks (yaw, rad): its bench, its stance and what its hands do all turn the head.
+static func gaze_of(rig: VoxelRig) -> float:
+	var z := (rig.bones[&"head"] as Node3D).global_basis.z
+	return atan2(z.x, z.z)
+
+
+## The neck's turn (RigAnimator.look_yaw) for this step so that the face comes to look along `face_yaw`, whatever the
+## body's pose adds to it; never past `most`.
+static func turn_neck(rig: VoxelRig, look_yaw: float, face_yaw: float, most: float, dt: float) -> float:
+	return clampf(look_yaw + angle_difference(gaze_of(rig), face_yaw) * minf(1.0, 5.0 * dt), -most, most)
 
 
 ## Takes the screen from `own` (this slot's camera) with the same reach and exposure; `listener`'s figure, which would
@@ -45,6 +61,12 @@ func enter(own: Camera3D, listener: Node3D) -> void:
 		environment = own.environment
 	_hide((listener as RigActor).rig if listener is RigActor else null)
 	make_current()
+
+
+## The one light every speaker has, whatever the scene.
+func _light(energy: float) -> void:
+	_key.light_energy = energy
+	_fill.light_energy = energy * 0.4
 
 
 func leave(own: Camera3D) -> void:
@@ -72,12 +94,14 @@ func meet_sun(sun: DirectionalLight3D, face: Vector3, at: Vector3, skip: Array[R
 	var lit := 0.0
 	if sun != null and sun.is_visible_in_tree() and not _blocked(get_world_3d().direct_space_state, face, face + sun.global_basis.z * 60.0, skip):
 		lit = clampf(sun.light_energy, 0.0, 1.0) * clampf(0.35 + sun.global_basis.z.dot((at - face).normalized()), 0.0, 1.0)
-	_key.light_energy = FACE_LIGHT * (1.0 - 0.9 * lit)
+	var day := clampf(sun.light_energy, 0.0, 1.0) if sun != null and sun.is_visible_in_tree() else 0.0
+	_light(lerpf(ROOM_LIGHT, FACE_LIGHT, day) * (1.0 - 0.9 * lit))
 
 
 ## A cut: the next frame() does not glide from the last speaker's face.
 func cut() -> void:
 	_face = Vector3.INF
+	_top = -1.0
 
 
 func _init() -> void:
@@ -87,23 +111,31 @@ func _init() -> void:
 	cull_mask = 0xFFFFF & ~ViewModel.VM_LAYER
 	_key = OmniLight3D.new()
 	_key.name = "TalkKey"
-	_key.light_color = Color(1.0, 0.84, 0.66)
-	_key.light_energy = FACE_LIGHT
+	_key.light_color = CANDLE
+	_key.light_energy = ROOM_LIGHT
 	_key.light_specular = 0.0
 	_key.omni_range = 3.6
 	_key.omni_attenuation = 0.8
 	_key.shadow_enabled = false
 	add_child(_key)
+	_fill = _key.duplicate() as OmniLight3D
+	_fill.name = "TalkFill"
+	_fill.light_energy = ROOM_LIGHT * 0.4
+	add_child(_fill)
 
 
 ## Puts the lens at `at`, the face (`face`, the middle of the head) above the panel whose top edge is `panel_top` of the
 ## way down the screen. The light stands over the lens, on the side the speaker looks to.
 func frame(at: Vector3, face: Vector3, face_yaw: float, panel_top: float, top := TOP_M) -> void:
 	_face = face if _face == Vector3.INF else _face.lerp(face, 1.0 - exp(-2.5 * get_process_delta_time()))
+	_top = panel_top if _top < 0.0 else lerpf(_top, panel_top, 1.0 - exp(-5.0 * get_process_delta_time()))
+	panel_top = _top
 	fov = fov_of(at, _face, panel_top, top)
 	global_transform = aim(at, _face, panel_top, top)
 	var look := Vector3(sin(face_yaw), 0.0, cos(face_yaw))
-	_key.position = Vector3(0.7 * signf(global_basis.x.dot(look) + 0.0001), 0.45, -0.35)
+	var side := signf(global_basis.x.dot(look) + 0.0001)
+	_key.position = Vector3(0.7 * side, 0.45, -0.35)
+	_fill.position = Vector3(-0.8 * side, 0.05, -0.25)
 
 
 ## The tilt and the lens angle (rad) that put `top` over the face (a tall hat or hair needs more than TOP_M) at the top
@@ -194,7 +226,7 @@ static func judge(space: PhysicsDirectSpaceState3D, at: Vector3, face: Vector3, 
 			crowd = maxf(crowd, HEAD_R * 1.5 * (1.0 / dh + 1.0 / d) - (h - at).angle_to(face - at))
 	var dl := at.distance_to(listener)
 	crossed = crossed or _in_line(at, face, listener)
-	var cost := maxf(0.0, off - 40.0) * 0.12 + maxf(0.0, LISTENER_LENS_M - dl) * 1.5 + crowd * 4.0
+	var cost := maxf(0.0, off - 26.0) * 0.12 + maxf(0.0, LISTENER_LENS_M - dl) * 1.5 + crowd * 4.0
 	var out := {"at": at, "face_yaw": fy, "off_face": off, "hidden": 0, "shoulders": 2, "wall_clear": true,
 		"other_near": near, "crossed": crossed, "d": d, "ok": false, "cost": cost}
 	if crossed or near < OTHER_LENS_M or dl < 0.7 or off > OFF_FACE_MAX:

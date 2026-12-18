@@ -4,10 +4,12 @@ extends CanvasLayer
 ## Screen-space, so it reads the same in the first-person and the top-down camera. Follows docs/UI_STYLE.md §2–§4 and
 ## the S09 target of docs/UI_GODOT_AUDIT_SPEC.md (plate `dialogue.html`):
 ##   - a bottom panel at most 1100 × 360 du, centred inside the safe frame, clear of the HUD bars below it;
-##   - the portrait oval (140 × 170 du) in its own left cell, so it never covers text;
-##   - a name plaque above the speech column; the speech column scrolls, it never clips;
-##   - the choices as ONE vertical list, numbered 1-9 (the `dialogue_choice_N` bindings), in their own column with
-##     its own scroll; reachable by keys and pad through actions: `dialogue_prev` / `dialogue_next` (and the GUI's
+##   - under a talk's camera (`sits_low`) the panel fits its words: as wide and as tall as the speech and the choices
+##     need, so the speaker's face has the rest of the screen; no oval and no plaque there, the face stands above;
+##   - else the portrait oval (140 × 170 du) in its own left cell, so it never covers text, and a name plaque;
+##   - the speech grows the panel up to its limit and then scrolls, it never clips;
+##   - the choices as ONE list read downwards, numbered 1-9 (the `dialogue_choice_N` bindings), in their own column
+##     with its own scroll (under a face a list of more than five goes on in a second column beside the first); reachable by keys and pad through actions: `dialogue_prev` / `dialogue_next` (and the GUI's
 ##     `ui_up` / `ui_down` focus moves), `dialogue_confirm` / `ui_accept` say the highlighted one;
 ##   - skin follows the speaker's culture (`speaker_culture`), falling back to place culture / default_culture /
 ##     neutral, with dark-place override (`is_dark_place` / `place_kind`) via UiSkin.resolve_skin_id();
@@ -33,6 +35,13 @@ const MAX_PANEL_W := 1100.0
 const MAX_PANEL_H := 360.0
 const MAX_PANEL_H_FRAC := 0.42
 const CHOICE_COL_W := 330.0
+const CHOICE_PAIR_W := 262.0         # each of the two columns a long list is set in
+const ONE_COLUMN_MAX := 5            # more choices than this go on in a second column (a panel under a face only)
+const CHOICE_GAP := 18.0
+const SCROLLBAR_W := 12.0
+const SPEECH_W := 480.0              # a line of speech is about this long, du
+const SPEECH_MIN_W := 320.0
+const SPEECH_LINES := 6.0
 const CELL_GAP := 22.0
 const BODY_FONT_DU := 18.0
 const BODY_FONT_FLOOR := 17
@@ -80,6 +89,9 @@ var selected := -1
 
 var _root: PanelContainer
 var _row: HBoxContainer
+var _column: VBoxContainer
+var _head: HBoxContainer
+var _body: HBoxContainer
 var _portrait: DialoguePortrait
 var _text_col: VBoxContainer
 var _choice_col: VBoxContainer
@@ -89,9 +101,8 @@ var _plaque: PanelContainer
 var _name: Label
 var _text_scroll: ScrollContainer
 var _text: RichTextLabel
-var _choices_label: Label
 var _choice_scroll: ScrollContainer
-var _choices: VBoxContainer
+var _choices: ChoiceList
 var _more: Label                     # under the choices: how many rows are out of sight, and which way
 var _history: Array = []             # [{kind: "line"|"emote"|"player", text: String}]
 var _menu: Array = []
@@ -176,7 +187,8 @@ func _build() -> void:
 	_root.rotation = 0.0
 	add_child(_root)
 
-	# One row of three cells: the portrait, the speech column, the choices (S09).
+	# The portrait in its own cell; beside it the head (who speaks, the keys), a rule, and under that the words and the
+	# choices side by side.
 	_row = HBoxContainer.new()
 	_row.name = "DialogueRow"
 	_row.add_theme_constant_override("separation", int(CELL_GAP))
@@ -186,48 +198,61 @@ func _build() -> void:
 	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_row.add_child(_portrait)
 
-	_text_col = VBoxContainer.new()
-	_text_col.name = "DialogueColumn"
-	_text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_text_col.add_theme_constant_override("separation", 4)
-	_row.add_child(_text_col)
+	_column = VBoxContainer.new()
+	_column.name = "DialogueColumn"
+	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_column.add_theme_constant_override("separation", 4)
+	_row.add_child(_column)
 
-	# Eyebrow row: a place of dread is named here; the quiet key hint sits on the right.
-	var top_row := HBoxContainer.new()
-	top_row.name = "EyebrowRow"
-	top_row.add_theme_constant_override("separation", 12)
-	_text_col.add_child(top_row)
+	_head = HBoxContainer.new()
+	_head.name = "SpeakerRow"
+	_head.add_theme_constant_override("separation", 16)
+	_column.add_child(_head)
 
-	_eyebrow = Label.new()
-	_eyebrow.name = "CultureEyebrow"
-	_eyebrow.theme_type_variation = "SectionLabel"
-	_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_eyebrow.clip_text = true
-	top_row.add_child(_eyebrow)
-
-	_hint_label = Label.new()
-	_hint_label.name = "KeyHint"
-	_hint_label.theme_type_variation = "SectionLabel"
-	_hint_label.text = "1–9 choose · Esc leave"
-	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	top_row.add_child(_hint_label)
-
-	# The name plaque above the speech column, in the speaker culture's display font (UI_STYLE.md §4).
+	# The name in the speaker culture's display font (UI_STYLE.md §4); a plaque of its own where no face stands above.
 	_plaque = PanelContainer.new()
 	_plaque.name = "NamePlaque"
 	_plaque.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_text_col.add_child(_plaque)
+	_head.add_child(_plaque)
 	_name = Label.new()
 	_name.name = "SpeakerName"
 	_name.theme_type_variation = "TitleLabel"
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_plaque.add_child(_name)
 
+	# A place of dread is named here; the quiet key hint sits on the right.
+	_eyebrow = Label.new()
+	_eyebrow.name = "CultureEyebrow"
+	_eyebrow.theme_type_variation = "SectionLabel"
+	_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_eyebrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_eyebrow.clip_text = true
+	_head.add_child(_eyebrow)
+
+	_hint_label = Label.new()
+	_hint_label.name = "KeyHint"
+	_hint_label.theme_type_variation = "SectionLabel"
+	_hint_label.text = "1–9 choose · Esc leave"
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_head.add_child(_hint_label)
+
 	var top_sep := HSeparator.new()
 	top_sep.add_theme_constant_override("separation", 6)
-	_text_col.add_child(top_sep)
+	_column.add_child(top_sep)
 
-	# Scrollable speech column (EB Garamond body; grows cleanly and scrolls at large text_scale without clipping)
+	_body = HBoxContainer.new()
+	_body.name = "DialogueBody"
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", int(CELL_GAP))
+	_column.add_child(_body)
+
+	_text_col = VBoxContainer.new()
+	_text_col.name = "SpeechColumn"
+	_text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(_text_col)
+
+	# Scrollable speech column (EB Garamond body; the panel grows with it, and it scrolls only past the panel's limit)
 	_text_scroll = ScrollContainer.new()
 	_text_scroll.name = "SpeechScroll"
 	_text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -246,17 +271,11 @@ func _build() -> void:
 	_text.custom_minimum_size = Vector2(240.0, 0.0)
 	_text_scroll.add_child(_text)
 
-	# The choices: one vertical, numbered list in its own column.
+	# The choices: one numbered list read downwards, in its own column; a long one goes on in a second column beside it.
 	_choice_col = VBoxContainer.new()
 	_choice_col.name = "ChoiceColumn"
 	_choice_col.add_theme_constant_override("separation", 4)
-	_row.add_child(_choice_col)
-
-	_choices_label = Label.new()
-	_choices_label.name = "ChoicesHeading"
-	_choices_label.theme_type_variation = "SectionLabel"
-	_choices_label.text = "Ask about"
-	_choice_col.add_child(_choices_label)
+	_body.add_child(_choice_col)
 
 	_choice_scroll = ScrollContainer.new()
 	_choice_scroll.name = "ChoiceScroll"
@@ -266,10 +285,9 @@ func _build() -> void:
 	_choice_scroll.follow_focus = true
 	_choice_col.add_child(_choice_scroll)
 
-	_choices = VBoxContainer.new()
+	_choices = ChoiceList.new()
 	_choices.name = "ChoicesList"
 	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_choices.add_theme_constant_override("separation", 2)
 	_choice_scroll.add_child(_choices)
 
 	# When the list is longer than its column it stops on a whole row and says what is out of sight.
@@ -377,77 +395,88 @@ func _fit() -> void:
 	_root.rotation = 0.0
 	_skin_portrait()
 
-	var margin_px: int = int(active_theme.get_meta("content_margin", SkinLib.MIN_CONTENT_MARGIN_1080P))
 	var ts := Metrics.text_scale(text_scale)
 	var body_fs: int = Metrics.font(BODY_FONT_DU, text_scale, BODY_FONT_FLOOR)
-	var name_fs: int = Metrics.font(26.0, text_scale, 20)
+	var name_fs: int = Metrics.font(26.0 if not sits_low else 24.0, text_scale, 20)
 	var choice_fs: int = Metrics.font(17.0, text_scale, Metrics.FLOOR_BODY)
 	var label_fs: int = Metrics.font(13.0, text_scale, Metrics.FLOOR_LABEL)
 	_name.add_theme_font_size_override("font_size", name_fs)
-	for lbl: Label in [_eyebrow, _hint_label, _choices_label, _more]:
+	for lbl: Label in [_eyebrow, _hint_label, _more]:
 		lbl.add_theme_font_size_override("font_size", label_fs)
 	for fs_name: String in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size"]:
 		_text.add_theme_font_size_override(fs_name, body_fs)
+	# Over a low panel stands the speaker's own face: no initials in an oval beside it, no second frame round the name.
+	_portrait.visible = not sits_low
 	_portrait.set_scale_k(minf(ts, 1.25))
+	if sits_low:
+		_plaque.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
 	# The HUD layout's dialogue region (P4 ui, game/ui/kit/hud_layout.gd): at most 1100 du wide, centred in the HUD
 	# frame, its bottom above the spell slot and the vitals row. The pieces it covers stand aside while it is open.
 	var safe: Rect2 = Metrics.safe_rect(vs)
 	var dreg: Rect2 = Layout.region(Layout.DIALOGUE, vs)
-	var w: float = minf(MAX_PANEL_W, dreg.size.x)
 	var sb: StyleBox = _root.get_theme_stylebox("panel")
-	var pad_x: float = (sb.content_margin_left + sb.content_margin_right) if sb != null else float(margin_px * 2)
-	var pad_y: float = (sb.content_margin_top + sb.content_margin_bottom) if sb != null else float(margin_px * 2)
-	var inner_w: float = maxf(480.0, w - pad_x)
-	var choice_w: float = minf(CHOICE_COL_W * minf(ts, 1.3), floorf(inner_w * 0.38))
-	var text_w: float = maxf(200.0, inner_w - _portrait.custom_minimum_size.x - choice_w - CELL_GAP * 2.0)
-	_choice_col.custom_minimum_size = Vector2(choice_w, 0.0)
-	_text_col.custom_minimum_size = Vector2(text_w, 0.0)
-	# The plaque hugs the name; a name longer than the column takes the column and ends in an ellipsis.
-	# A label that may end in an ellipsis reports no width of its own (the plaque used to shrink to an empty frame), so
-	# the name is measured here.
+	var margin_px: float = float(active_theme.get_meta("content_margin", SkinLib.MIN_CONTENT_MARGIN_1080P))
+	var pad := Vector2(margin_px * 2.0, margin_px * 2.0)
+	if sb != null:
+		pad = Vector2(sb.content_margin_left + sb.content_margin_right, sb.content_margin_top + sb.content_margin_bottom)
+	var max_inner: float = maxf(480.0, minf(MAX_PANEL_W, dreg.size.x) - pad.x)
+	var side: float = 0.0 if sits_low else _portrait.custom_minimum_size.x + CELL_GAP
+
+	# The choices take the width of their words; the rest is the speech's, and no more than the speech needs.
+	var btns := choice_buttons()
+	_choices.columns = 2 if sits_low and btns.size() > ONE_COLUMN_MAX else 1
+	var choice_w := 0.0
+	if not btns.is_empty():
+		var col_w := _fit_choices(btns, choice_fs, (CHOICE_COL_W if _choices.columns == 1 else CHOICE_PAIR_W) * minf(ts, 1.3), floorf(max_inner * (0.4 if _choices.columns == 1 else 0.29)))
+		choice_w = col_w * _choices.columns + CHOICE_GAP * (_choices.columns - 1) + SCROLLBAR_W
+	var room: float = max_inner - side - (choice_w + CELL_GAP if choice_w > 0.0 else 0.0)
+	var text_w: float = maxf(200.0, room)
+	if sits_low:
+		text_w = minf(text_w, _speech_width(body_fs, ts))
+	# The name is measured: a label that may end in an ellipsis reports no width of its own.
 	var plaque_sb: StyleBox = _plaque.get_theme_stylebox("panel")
-	var plaque_pad: float = (plaque_sb.content_margin_left + plaque_sb.content_margin_right) if plaque_sb != null else 0.0
+	var plaque_pad: float = maxf(0.0, plaque_sb.get_minimum_size().x) if plaque_sb != null else 0.0
 	var name_w: float = ceilf(_name.get_theme_font("font").get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_fs).x) + 2.0
-	_name.custom_minimum_size.x = minf(name_w, maxf(40.0, text_w - plaque_pad))
-	_plaque.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var hint_w: float = _hint_label.get_combined_minimum_size().x + 32.0
+	if _eyebrow.text != "":
+		hint_w += 16.0 + _eyebrow.get_theme_font("font").get_string_size(_eyebrow.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label_fs).x
+	var inner_w: float = side + text_w + (choice_w + CELL_GAP if choice_w > 0.0 else 0.0)
+	var short: float = minf(side + name_w + plaque_pad + hint_w, max_inner) - inner_w
+	if short > 0.0:
+		text_w += short
+		inner_w += short
+	_name.custom_minimum_size.x = minf(name_w, maxf(40.0, inner_w - side - plaque_pad - hint_w))
+	var w: float = inner_w + pad.x
 
-	for b in _choices.get_children():
-		if b is Button:
-			var btn := b as Button
-			btn.add_theme_font_size_override("font_size", choice_fs)
-			btn.custom_minimum_size = Vector2(choice_w - 14.0, 0.0)
-
-	_text.custom_minimum_size = Vector2(text_w - 8.0, 0.0)
-	_text.size.x = text_w - 8.0
 	var bottom_gap: float = float(Metrics.SAFE) if sits_low else maxf(maxf(Metrics.SAFE, bottom_px), vs.y - dreg.end.y)
 	var max_h: float = minf(MAX_PANEL_H * maxf(1.0, ts), minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE))
-	max_h = maxf(max_h, _portrait.custom_minimum_size.y + pad_y)
-	var min_scroll_h: float = float(body_fs) * 1.3
-	_text_scroll.custom_minimum_size = Vector2(text_w, min_scroll_h)
-	_choice_scroll.custom_minimum_size = Vector2(choice_w, min_scroll_h)
+	if not sits_low:
+		max_h = maxf(max_h, _portrait.custom_minimum_size.y + pad.y)
+	var one_line: float = float(body_fs) * 1.3
+	_text.custom_minimum_size = Vector2(text_w - 8.0, 0.0)
+	_text.size.x = text_w - 8.0
+	_text_col.custom_minimum_size = Vector2(text_w, 0.0)
+	_text_scroll.custom_minimum_size = Vector2(text_w, one_line)
+	_choice_col.custom_minimum_size = Vector2(choice_w, 0.0)
+	_choice_scroll.custom_minimum_size = Vector2(choice_w, one_line)
 	_more.visible = false
 	_root.custom_minimum_size = Vector2(w, 0.0)
-	# The text column's chrome (eyebrow, plaque, rule) and the choice heading, with one line in each scroll.
-	var text_chrome: float = _text_col.get_combined_minimum_size().y - min_scroll_h
-	var choice_chrome: float = _choice_col.get_combined_minimum_size().y - min_scroll_h
-	var content_h: float = float(_text.get_content_height())
-	if content_h <= 1.0:
-		content_h = min_scroll_h * float(maxi(1, _history.size()))
-	var list_h: float = _choices.get_combined_minimum_size().y if _choice_col.visible else 0.0
-	var avail: float = max_h - pad_y
-	var want_text: float = clampf(content_h + 2.0, min_scroll_h, maxf(min_scroll_h, avail - text_chrome))
-	var want_list: float = clampf(list_h, min_scroll_h, maxf(min_scroll_h, avail - choice_chrome))
-	var row_h: float = maxf(_portrait.custom_minimum_size.y, text_chrome + want_text)
-	if _choice_col.visible:
-		row_h = maxf(row_h, choice_chrome + want_list)
-	row_h = minf(row_h, avail)
-	_text_scroll.custom_minimum_size = Vector2(text_w, maxf(min_scroll_h, row_h - text_chrome))
-	var list_room: float = maxf(min_scroll_h, row_h - choice_chrome)
+	var head_h: float = _column.get_combined_minimum_size().y - one_line
+	var words_h: float = float(_text.get_content_height())
+	if words_h <= 1.0:
+		words_h = one_line * float(maxi(1, _history.size()))
+	var list_h: float = _choices.get_minimum_size().y if _choice_col.visible else 0.0
+	var body_h: float = maxf(one_line, maxf(words_h + 2.0, list_h))
+	if not sits_low:
+		body_h = maxf(body_h, _portrait.custom_minimum_size.y - head_h)
+	body_h = minf(body_h, max_h - pad.y - head_h)
+	_text_scroll.custom_minimum_size = Vector2(text_w, body_h)
+	var list_room := body_h
 	_choice_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if _choice_col.visible and list_h > list_room + 1.0:
+	if _choice_col.visible and list_h > body_h + 1.0:
 		_more.visible = true
-		list_room = _whole_rows(list_room - _more.get_combined_minimum_size().y - float(_choice_col.get_theme_constant("separation")))
+		list_room = _choices.whole_rows(body_h - _more.get_combined_minimum_size().y - float(_choice_col.get_theme_constant("separation")))
 		_choice_scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_choice_scroll.custom_minimum_size = Vector2(choice_w, list_room)
 
@@ -459,21 +488,47 @@ func _fit() -> void:
 	_sync_more()
 
 
+## Sizes every choice for a column no wider than `cap` (and `most`): as wide as the longest label needs, a longer label
+## on two lines. Returns the column's width.
+func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> float:
+	var font: Font = btns[0].get_theme_font("font")
+	var margins := Vector2.ZERO
+	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+		var row_sb := active_theme.get_stylebox(st, "FlatChoiceButton").duplicate() as StyleBox
+		if sits_low:
+			row_sb.content_margin_top = 2.0
+			row_sb.content_margin_bottom = 2.0
+		margins = Vector2(row_sb.content_margin_left + row_sb.content_margin_right, row_sb.content_margin_top + row_sb.content_margin_bottom)
+		for b: Button in btns:
+			b.add_theme_stylebox_override(st, row_sb)
+	var widest := 0.0
+	for b2: Button in btns:
+		b2.add_theme_font_size_override("font_size", fs)
+		widest = maxf(widest, font.get_string_size(b2.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var w := minf(minf(cap, most), ceilf(widest + margins.x) + 6.0) if sits_low else minf(cap, most) - SCROLLBAR_W
+	for b3: Button in btns:
+		b3.custom_minimum_size = Vector2(w, ceilf(font.get_multiline_string_size(b3.text, HORIZONTAL_ALIGNMENT_LEFT, w - margins.x - 2.0, fs).y + margins.y))
+	return w
+
+
+## How wide the words want to be: a short answer on its own line, a long one in lines of a comfortable length, wider again
+## only when it would run past SPEECH_LINES of those.
+func _speech_width(fs: int, ts: float) -> float:
+	var font: Font = _text.get_theme_font("normal_font")
+	var k := minf(ts, 1.3)
+	var widest := 0.0
+	var lines := 0.0
+	for l: String in speech_text().split("\n"):
+		var lw := font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		widest = maxf(widest, lw)
+		lines += maxf(1.0, ceilf(lw / (SPEECH_W * k * 0.94)))
+	var most := SPEECH_W * k * clampf(lines / SPEECH_LINES, 1.0, 1.35)
+	return clampf(ceilf(widest) + 20.0, SPEECH_MIN_W, most)
+
+
 ## The panel's rectangle on the screen (the talk camera frames the speaker above it).
 func panel_rect() -> Rect2:
 	return _root.get_global_rect() if _root != null and visible else Rect2()
-
-
-## The tallest list window inside `room` that ends on a whole row (at least one row).
-func _whole_rows(room: float) -> float:
-	var gap := float(_choices.get_theme_constant("separation"))
-	var h := 0.0
-	for b: Button in choice_buttons():
-		var next := h + (gap if h > 0.0 else 0.0) + b.get_combined_minimum_size().y
-		if next > room and h > 0.0:
-			break
-		h = next
-	return h
 
 
 ## The line under a list that is longer than its column: "3 more below", "2 more above", or both.
@@ -544,6 +599,12 @@ func show_response(resp: Dictionary) -> void:
 		else:
 			_history.append({"kind": "line", "text": safe})
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
+	if sits_low:
+		# The question just asked and its answer: what was said before it has been read.
+		for k in range(_history.size() - 1, 0, -1):
+			if String(_history[k].kind) == "player":
+				_history = _history.slice(k)
+				break
 	_render_history()
 
 	_menu = resp.get("menu", [])
@@ -572,7 +633,6 @@ func show_response(resp: Dictionary) -> void:
 	_link_focus()
 
 	var has_menu: bool = not _menu.is_empty()
-	_choices_label.visible = has_menu
 	_choice_scroll.visible = has_menu
 	_choice_col.visible = has_menu
 	selected = 0 if has_menu else -1
@@ -682,7 +742,9 @@ func measure(res: Vector2i = Vector2i.ZERO) -> Dictionary:
 		var br := _rect_of(b, k)
 		if not btn_rects.is_empty():
 			var prev: Rect2 = btn_rects[btn_rects.size() - 1]
-			vertical = vertical and absf(br.position.x - prev.position.x) < 1.0 and br.position.y >= prev.end.y - 0.5
+			var under := absf(br.position.x - prev.position.x) < 1.0 and br.position.y >= prev.end.y - 0.5
+			var next_col := br.position.x >= prev.end.x - 0.5 and absf(br.position.y - (btn_rects[0] as Rect2).position.y) < 1.0
+			vertical = vertical and (under or next_col)
 		btn_rects.append(br)
 		# The label fits its button: no clipping, the wrapped text's height is inside the button.
 		var font: Font = b.get_theme_font("font")
@@ -708,13 +770,14 @@ func measure(res: Vector2i = Vector2i.ZERO) -> Dictionary:
 			upright = false
 	var h_cap := maxf(MAX_PANEL_H * maxf(1.0, Metrics.text_scale(text_scale)), _portrait.custom_minimum_size.y + 120.0)
 	return {
-		"canvas": vs, "panel": _rect_of(_root, k), "portrait": _rect_of(_portrait, k), "text_col": _rect_of(_text_col, k),
+		"canvas": vs, "panel": _rect_of(_root, k), "portrait": _rect_of(_portrait, k), "text_col": _rect_of(_text_col, k), "choices_scroll": _more.visible,
+		"words_scroll": _text.get_content_height() > _text_scroll.size.y + 2.0,
 		"choice_col": _rect_of(_choice_col, k), "choices": btn_rects, "choices_vertical": vertical and btn_rects.size() >= 2,
-		"portrait_left_of_text": _portrait.global_position.x + _portrait.size.x <= _text_col.global_position.x + 0.5,
+		"portrait_left_of_text": not _portrait.visible or _portrait.global_position.x + _portrait.size.x <= _text_col.global_position.x + 0.5,
 		"portrait_du": _portrait.size, "panel_du": _root.size,
 		"fits_safe": _root.size.x > 1.0 and safe.encloses(panel_r.grow(-0.5)),
 		"panel_max_ok": _root.size.x <= MAX_PANEL_W + 0.5 and _root.size.y <= h_cap + 0.5,
-		"text_fits": text_fits and _text.size.x <= _text_scroll.size.x + 0.5 and _name.size.x <= _text_col.size.x + 0.5,
+		"text_fits": text_fits and _text.size.x <= _text_scroll.size.x + 0.5 and _name.size.x <= _head.size.x + 0.5,
 		"upright": upright,
 		"contrast": {"body": SkinLib.contrast_ratio(ink, ground), "label": SkinLib.contrast_ratio(label_ink, ground),
 			"choice": SkinLib.contrast_ratio(choice_ink, ground), "name": SkinLib.contrast_ratio(name_ink, ground),
@@ -784,3 +847,63 @@ func _unhandled_input(e: InputEvent) -> void:
 			confirm_selection()
 			get_viewport().set_input_as_handled()
 			return
+
+
+## The numbered choices, read downwards; with two columns the second half stands beside the first.
+class ChoiceList extends Container:
+	const GAP := 2.0
+	var columns := 1:
+		set(v):
+			columns = v
+			update_minimum_size()
+			queue_sort()
+
+	func _rows() -> PackedFloat32Array:
+		var b := _items()
+		var per := ceili(float(b.size()) / columns)
+		var out := PackedFloat32Array()
+		out.resize(per)
+		for i in b.size():
+			out[i % per] = maxf(out[i % per], b[i].get_combined_minimum_size().y)
+		return out
+
+	func _items() -> Array[Control]:
+		var out: Array[Control] = []
+		for c in get_children():
+			if c is Control and not c.is_queued_for_deletion():
+				out.append(c as Control)
+		return out
+
+	func _get_minimum_size() -> Vector2:
+		var w := 0.0
+		for c: Control in _items():
+			w = maxf(w, c.get_combined_minimum_size().x)
+		var h := 0.0
+		for r: float in _rows():
+			h += r + GAP
+		return Vector2(w * columns + CHOICE_GAP * (columns - 1), maxf(0.0, h - GAP))
+
+	## The tallest window inside `room` that ends on a whole row (at least one row).
+	func whole_rows(room: float) -> float:
+		var h := 0.0
+		for r: float in _rows():
+			var next := h + (GAP if h > 0.0 else 0.0) + r
+			if next > room and h > 0.0:
+				break
+			h = next
+		return h
+
+	func _notification(what: int) -> void:
+		if what != NOTIFICATION_SORT_CHILDREN:
+			return
+		var b := _items()
+		if b.is_empty():
+			return
+		var rows := _rows()
+		var w := b[0].get_combined_minimum_size().x
+		var y := 0.0
+		for i in b.size():
+			var r := i % rows.size()
+			y = 0.0 if r == 0 else y
+			fit_child_in_rect(b[i], Rect2(floorf(float(i) / rows.size()) * (w + CHOICE_GAP), y, w, rows[r]))
+			y += rows[r] + GAP

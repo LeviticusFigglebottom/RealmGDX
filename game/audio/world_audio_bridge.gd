@@ -780,6 +780,16 @@ func on_mount_sound(cue: StringName, pos: Vector3, slot: int = -1, vol_db: float
 	return _record_bridge_event(&"mount", r, {"cue": cue, "pitch": p, "vol_db": vol_db})
 
 
+## creatures: an animal's call or footfall (CreatureVoices). Exact cue names from game/audio/creature_sounds.json; the
+## caption goes with it through SoundBank (its settings hold). Recorded as category &"animal".
+func on_animal_sound(cue: StringName, pos: Vector3, slot: int, vol_db: float, max_distance: float, pitch: float, caption := "") -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var p := _next_pitch("animal:" + String(cue), eff_slot, pitch, 0.025)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db, max_distance, caption)
+	return _record_bridge_event(&"animal", r, {"cue": cue, "pitch": p, "vol_db": vol_db})
+
+
 ## Direct trigger for combat armour impacts (and optional target body hurt cue).
 func on_combat_hit(
 	armour_material: String,
