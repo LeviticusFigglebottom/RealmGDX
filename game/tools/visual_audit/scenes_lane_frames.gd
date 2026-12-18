@@ -898,8 +898,13 @@ func _vault_playthrough(w: Node) -> void:
 	await _save("play_stop_01_entrance")
 	var hw: Node = w.get("hazards_warden")
 	var stops: Array = []
-	# the first fight: the nearest heap of bones
+	# the first fight: the nearest heap of bones (the fight mounts a little after the scene: wait for it, up to 20 s)
 	var vf: Node = w.get("vault_fight")
+	for _i in 200:
+		if vf != null and vf.get("bestiary") != null:
+			break
+		await _seconds(0.1)
+		vf = w.get("vault_fight")
 	if vf != null and vf.get("bestiary") != null:
 		var best: DungeonBestiary = vf.get("bestiary")
 		var hp := Vector3.INF
@@ -917,7 +922,7 @@ func _vault_playthrough(w: Node) -> void:
 	stops.append(["loot", w.call("get_reliquary_altar_position") as Vector3, 1.4])
 	var al: Node = w.get("alcove_sanctuary")
 	if al != null:
-		stops.append(["alcove", al.call("get_station_position", "alchemy_bench") as Vector3, 1.4])
+		stops.append(["alcove", al.call("get_station_position", "alchemy_bench") as Vector3, 2.4])
 	stops.append(["seals", w.call("get_reliquary_altar_position") as Vector3, 1.6])
 	for n: Node in w.find_children("*", "", true, false):
 		if n is RealmTravelWaypost3D:
@@ -935,6 +940,8 @@ func _vault_playthrough(w: Node) -> void:
 			"trap":
 				await _seconds(0.6)
 				await _save("play_stop_%02d_trap_caption" % si)
+				await _seconds(3.0)            # (the hurt line follows the trap's own sound caption)
+				await _save("play_stop_%02d_trap_caption_b" % si)
 			"loot":
 				await _key(&"interact")
 				await _seconds(1.0)
