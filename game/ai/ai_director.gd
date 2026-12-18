@@ -130,8 +130,17 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices = CreatureVoices.new(world_seed)
 	voices.play = _animal_sound
 	voices.caption_free = func() -> bool: return gate != null and gate.visible_count() == 0
+	voices.fighters = _barrow_fighters
 	_sync_duelist()
 	_bind_sound_clock(true)
+
+
+## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
+func _barrow_fighters() -> Array:
+	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null
+	if b != null and is_instance_valid(b) and b is DungeonBestiary:
+		return (b as DungeonBestiary).get_lock_on_candidates()
+	return []
 
 
 ## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the

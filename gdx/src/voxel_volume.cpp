@@ -443,13 +443,17 @@ Ref<ArrayMesh> VoxelVolume::build_mesh(const Vector2i &from, const Vector2i &to,
 // kept). Every other face is emitted exactly as mesh_region_y emits it.
 struct MergeKey { uint8_t id; uint8_t ao; float sky; bool used; };
 
-void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, SurfBuf *sb) const {
+void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb) const {
 	const int W = x1 - x0, D = z1 - z0;
 	if (W <= 0 || D <= 0) return;
-	std::vector<MergeKey> mask[6];
-	for (int f = 0; f < 6; f++) mask[f].assign((size_t)W * D, MergeKey{ 0, 0, 0.0f, false });
+	// The masks are kept per thread and reused: the merge pass clears every entry it sets, so they are empty again
+	// at the end of each layer (a fresh 19 MB fill per call was most of the time on a 512 x 512 tile).
+	thread_local std::vector<MergeKey> mask[6];
+	if (mask[0].size() != (size_t)W * D)
+		for (int f = 0; f < 6; f++) mask[f].assign((size_t)W * D, MergeKey{ 0, 0, 0.0f, false });
+	std::vector<int> used[6];          // this layer's mask entries in z-then-x order (the merge visits only these)
 	static const int QB[6] = { 1, 3, 2, 1, 0, 3 };
-	for (int y = 0; y < size.y; y++) {
+	for (int y = MAX(y0, 0); y < MIN(y1, size.y); y++) {
 		// (the masks are empty here: the merge pass below clears every entry it uses)
 		for (int z = z0; z < z1; z++)
 			for (int x = x0; x < x1; x++) {
@@ -488,6 +492,7 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 					float skyv = sample_sky(Vector3((float)F.n[0] * h + (float)x + 0.5f, (float)F.n[1] * h + (float)y + 0.5f, (float)F.n[2] * h + (float)z + 0.5f));
 					if (ao[0] == ao[1] && ao[1] == ao[2] && ao[2] == ao[3]) {
 						mask[f][(size_t)(z - z0) * W + (x - x0)] = MergeKey{ id, (uint8_t)ao[0], skyv, true };
+						used[f].push_back((z - z0) * W + (x - x0));
 						continue;
 					}
 					// not uniform: the single face, exactly as mesh_region_y makes it
@@ -512,9 +517,9 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 			const bool along_x = F.n[0] == 0;            // may grow along x (up/down, north/south faces)
 			const bool along_z = F.n[2] == 0;            // may grow along z (up/down, east/west faces)
 			std::vector<MergeKey> &M = mask[f];
-			for (int z = 0; z < D; z++)
-				for (int x = 0; x < W; x++) {
-					MergeKey k = M[(size_t)z * W + x];
+			for (int pos : used[f]) {
+					const int z = pos / W, x = pos % W;
+					MergeKey k = M[(size_t)pos];
 					if (!k.used) continue;
 					auto same = [&](int xx, int zz) {
 						const MergeKey &o = M[(size_t)zz * W + xx];
@@ -590,6 +595,7 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 					}
 					for (int i = 0; i < 6; i++) B.idx.push_back(base + QB[i]);
 				}
+			used[f].clear();
 		}
 	}
 }
@@ -598,7 +604,43 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 	Ref<ArrayMesh> mesh;
 	if (vox.empty()) return mesh;
 	SurfBuf sb[3];
-	mesh_region_merged(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, sb);
+	// Layers are independent (each layer's faces and merges read the volume only), so bands of layers mesh on
+	// threads and are joined in layer order: the same arrays, in the same order, as one pass over every layer.
+	const int x0 = MAX(from.x, 0), x1 = MIN(to.x, size.x), z0 = MAX(from.y, 0), z1 = MIN(to.y, size.z);
+	const int BAND = 8;
+	const int nb = (size.y + BAND - 1) / BAND;
+	unsigned cpus = std::thread::hardware_concurrency();
+#ifdef _WIN32
+	if (cpus == 0) { SYSTEM_INFO si; GetSystemInfo(&si); cpus = (unsigned)si.dwNumberOfProcessors; }
+#endif
+	int nt = (int)MIN(MAX(cpus / 2u, 1u), 8u);
+	nt = MIN(nt, nb);
+	if (nt <= 1) {
+		mesh_region_merged(x0, x1, z0, z1, 0, size.y, scale, offset, sb);
+	} else {
+		std::vector<SurfBuf> bands((size_t)nb * 3);
+		std::atomic<int> next(0);
+		std::vector<std::thread> th;
+		for (int t = 0; t < nt; t++)
+			th.emplace_back([&]() {
+				for (int b = next++; b < nb; b = next++)
+					mesh_region_merged(x0, x1, z0, z1, b * BAND, (b + 1) * BAND, scale, offset, &bands[(size_t)b * 3]);
+			});
+		for (std::thread &t : th) t.join();
+		for (int s = 0; s < 3; s++) {
+			SurfBuf &o = sb[s];
+			for (int b = 0; b < nb; b++) {
+				SurfBuf &p = bands[(size_t)b * 3 + s];
+				const int32_t base = (int32_t)o.v.size();
+				o.v.insert(o.v.end(), p.v.begin(), p.v.end());
+				o.n.insert(o.n.end(), p.n.begin(), p.n.end());
+				o.col.insert(o.col.end(), p.col.begin(), p.col.end());
+				o.uv.insert(o.uv.end(), p.uv.begin(), p.uv.end());
+				o.uv2.insert(o.uv2.end(), p.uv2.begin(), p.uv2.end());
+				for (int32_t i : p.idx) o.idx.push_back(base + i);
+			}
+		}
+	}
 	mesh.instantiate();
 	commit_surfaces(mesh, sb);
 	return mesh;

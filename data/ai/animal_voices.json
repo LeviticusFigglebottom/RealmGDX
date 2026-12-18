@@ -138,7 +138,17 @@
       "mouth_m": 0.0,
       "idle": {"cue": "wolf_howl", "n": 2, "loud": "far", "every_s": [240, 480], "gap_s": 200, "when": "night", "caption_m": 150, "caption": "A wolf howls far off", "db": 0.0},
       "alarm": {"cue": "wolf_howl", "n": 2, "loud": "far", "caption_m": 60, "always": true, "caption": "The pack leader howls", "db": 0.0},
-      "strike": {"cue": "wolf_snarl", "n": 2, "loud": "call", "reach": 30, "db": -9.9}
+      "strike": {"cue": "wolf_snarl", "n": 2, "loud": "call", "reach": 30, "db": -9.9},
+      "windup": {"cue": "wolf_growl", "n": 2, "loud": "small", "reach": 25, "caption_m": 12, "caption": "A wolf growls low", "db": -14.5},
+      "hurt": {"cue": "wolf_yelp", "n": 1, "loud": "call", "reach": 35, "db": -7.4},
+      "kill": {"cue": "wolf_whimper", "n": 1, "loud": "small", "reach": 25, "db": -12.4}
+    },
+    "giant_spider": {
+      "reach": 30,
+      "mouth_m": 0.3,
+      "windup": {"cue": "spider_hiss", "n": 1, "loud": "small", "reach": 22, "caption_m": 12, "caption": "A spider hisses", "db": -14.5},
+      "hurt": {"cue": "spider_shriek", "n": 1, "loud": "call", "reach": 30, "db": -11.0},
+      "kill": {"cue": "spider_shriek", "n": 1, "loud": "call", "reach": 30, "db": -11.0}
     }
   }
 }
