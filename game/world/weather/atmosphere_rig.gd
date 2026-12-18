@@ -69,6 +69,8 @@ var _vis_m: int = 800
 var _is_sub: bool = false
 var _sky_tint: Color = Color("#9cc8ee")
 var _light_tint: Color = Color("#fff2d8")
+var _biome_fog_dens: float = 0.0     # region biome looks (RegionBiomeLook.tint_snapshot): 0 = none, the rig as before
+var _biome_fog_col: Color = Color("#c8d8e4")
 var _yaw_override_deg: float = NAN
 var _apply_globals: bool = true
 
@@ -393,6 +395,9 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	_is_sub = is_sub
 	_sky_tint = Color.html(sky_tint_hex) if Color.html_is_valid(sky_tint_hex) else Color("#9cc8ee")
 	_light_tint = Color.html(light_tint_hex) if Color.html_is_valid(light_tint_hex) else Color("#fff2d8")
+	_biome_fog_dens = clampf(float(snapshot.get("biome_fog_density", 0.0)), 0.0, 0.02)
+	var bfc := String(snapshot.get("biome_fog_color", ""))
+	_biome_fog_col = Color.html(bfc) if Color.html_is_valid(bfc) else Color("#c8d8e4")
 	_yaw_override_deg = float(opts["sun_yaw_override_deg"]) if opts.has("sun_yaw_override_deg") else NAN
 	_apply_globals = bool(opts.get("apply_shader_globals", true))
 	_has_weather = true
@@ -787,6 +792,11 @@ func _apply_lighting(hour_f: float) -> void:
 			if w_state == "clear" or w_state == "heatwave":
 				star_t = smoothstep(0.35, 1.0, night_t)
 
+		# Region biome air (only when a snapshot carries it): a floor under the fog's density, tinted to the biome by day.
+		if _biome_fog_dens > 0.0 and not is_sub:
+			fog_on = true
+			fog_dens = maxf(fog_dens, _biome_fog_dens)
+			fog_col = fog_col.lerp(_biome_fog_col, 0.55 * (1.0 - night_t))
 		# Scale fog subtly with visibility_m
 		var vis_scale := clampf(160.0 / float(maxi(18, vis_m)), 0.55, 1.45)
 		if fog_on and w_state != "clear":

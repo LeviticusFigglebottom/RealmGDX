@@ -1,0 +1,92 @@
+{
+ "bottom": "look off (Belorgard's material)",
+ "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)",
+ "seed": 1,
+ "shots": [
+  {
+   "biome_at": "temperate_meadow",
+   "biome_from": "birch_hills",
+   "dir": [
+    -0.11,
+    -0.35,
+    0.93
+   ],
+   "from": [
+    390.0,
+    41.5,
+    -85.0
+   ],
+   "look_at": [
+    380.0,
+    10.0,
+    0.0
+   ],
+   "name": "border_birch_hills_temperate_meadow",
+   "png": "/home/user/wt-looks/docs/cloud/l/looks/frames/border_birch_hills_temperate_meadow.png"
+  },
+  {
+   "biome_at": "birch_hills",
+   "biome_from": "birch_hills",
+   "dir": [
+    -0.77,
+    -0.32,
+    0.55
+   ],
+   "from": [
+    541.9,
+    80.0,
+    466.6
+   ],
+   "look_at": [
+    472.4,
+    51.5,
+    516.6
+   ],
+   "name": "border_birch_hills_highland_moor",
+   "png": "/home/user/wt-looks/docs/cloud/l/looks/frames/border_birch_hills_highland_moor.png"
+  },
+  {
+   "biome_at": "mixed_forest",
+   "biome_from": "temperate_meadow",
+   "dir": [
+    -0.48,
+    -0.35,
+    -0.81
+   ],
+   "from": [
+    -258.5,
+    45.3,
+    304.1
+   ],
+   "look_at": [
+    -302.1,
+    13.0,
+    230.5
+   ],
+   "name": "border_mixed_forest_temperate_meadow",
+   "png": "/home/user/wt-looks/docs/cloud/l/looks/frames/border_mixed_forest_temperate_meadow.png"
+  },
+  {
+   "biome_at": "deepwood",
+   "biome_from": "deepwood",
+   "dir": [
+    0.28,
+    -0.27,
+    -0.92
+   ],
+   "from": [
+    -398.9,
+    26.0,
+    14.4
+   ],
+   "look_at": [
+    -374.0,
+    2.3,
+    -67.4
+   ],
+   "name": "border_deepwood_temperate_meadow",
+   "png": "/home/user/wt-looks/docs/cloud/l/looks/frames/border_deepwood_temperate_meadow.png"
+  }
+ ],
+ "top": "look on (page material)"
+}

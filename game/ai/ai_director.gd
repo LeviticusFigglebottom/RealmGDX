@@ -23,6 +23,8 @@ var voices: CreatureVoices = null      # what the animals say
 var settlements: SettlementCrowd = null
 ## Their tame animals (region on only): world/settlement/settlement_animals.gd, through YardAnimals.
 var settlement_animals: SettlementAnimals = null
+## Travellers on the region's roads (region on only): world/roadside/roadside_traveller_view.gd (cloud L roadside).
+var roadside_travellers: RoadsideTravellerView = null
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -103,6 +105,11 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		settlement_animals = SettlementAnimals.new()
 		add_child(settlement_animals)
 		settlement_animals.setup(world, clock, des as RegionDesign, a_opts)
+	var rs_v: Variant = (reg as Object).get(&"roadside") if reg is Object and is_instance_valid(reg) else null
+	if rs_v is RegionRoadside and bool(opts.get("ai_roadside", true)):
+		roadside_travellers = RoadsideTravellerView.new()
+		add_child(roadside_travellers)
+		roadside_travellers.setup(world, clock, rs_v as RegionRoadside, common)
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
 		residents.name = "ValleyResidents"
@@ -220,13 +227,14 @@ func teardown() -> void:
 		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
 	if rigs != null:
 		rigs.close()
-	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements]:
+	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements, roadside_travellers]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
 				n.get_parent().remove_child(n)
 			n.free()
 	residents = null
+	roadside_travellers = null
 	traffic = null
 	wildlife = null
 	yard = null
@@ -299,6 +307,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		residents.tick(dt, pts)
 	if settlements != null:
 		settlements.tick(dt, pts)
+	if roadside_travellers != null:
+		roadside_travellers.tick(dt, pts)
 	tp = _part(parts, "residents", tp)
 	if traffic != null:
 		traffic.tick(dt, pts)
@@ -474,6 +484,8 @@ func drawn_mesh_count() -> int:
 		n += settlements.drawn_mesh_count()
 	if settlement_animals != null:
 		n += settlement_animals.drawn_mesh_count()
+	if roadside_travellers != null:
+		n += roadside_travellers.drawn_mesh_count()
 	return n
 
 

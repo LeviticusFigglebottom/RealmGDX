@@ -262,7 +262,7 @@ func _run() -> void:
 			if q2.state == RegionPager.LIVE and q2.rect.encloses(b2.rect):
 				in_live_quad = true
 		for c2 in b2.root.get_children():
-			if c2 is MultiMeshInstance3D and String(c2.name) in VoxelOverworld.Bank.TREES and in_live_quad:
+			if c2 is MultiMeshInstance3D and rg.overworld.bank.is_tree(String(c2.name)) and in_live_quad:
 				trees_b += (c2 as MultiMeshInstance3D).multimesh.instance_count
 			if c2 is MultiMeshInstance3D and String(c2.name).ends_with("_far"):
 				block_far += 1

@@ -45,10 +45,12 @@ var chimneys: Array[Vector3] = []   # where smoke rises
 var visuals := true
 ## Region paging (RegionPager): the far ring's design and the open pages it leaves out. Empty: Belorgard alone.
 var ring_design: ValleyLandscapeBuilder = null
+var ring_look: Object = null         # RegionBiomeLook (region on): tints the ring's tops to the biomes' hue; null keeps the bands
 var ring_holes: Array = []
 var far_trees_256 := false          # Belorgard's far trees also per species per 256 m (REALM_FAR_TREES_256=1); off:
                                     # it adds MultiMeshes, so Belorgard's MultiMesh digest changes with it
 var _page := false                  # scatters a region page instead of Belorgard (setup_page)
+var page_flora: RefCounted = null   # a page's biome flora chooser (docs/cloud/l/FLORA.md); null for Belorgard
 var _tree_cells := {}               # Vector2i (4 m cells) with a tree: grass gathers under them
 var _edge_cells := {}               # Vector2i (4 m cells) with a wall, hedge or fence
 var _tuft_inv := Color(1, 1, 1, 1)
@@ -426,6 +428,7 @@ func _start_far_rows() -> void:
 	tops.resize(RING_N)
 	var L := ring_design if ring_design != null else landscape
 	var holes := ring_holes
+	var lk := ring_look
 	# Belorgard alone: 8 m cells out to 1024 m, hazed by distance from its own edge. With the region (a RegionDesign):
 	# 16 m cells from the open pages' edge to 768 m past it, hazed by distance from that edge: the pages' own ground
 	# (live blocks and RegionPager's far ground) carries no baked haze, since a player can stand on it and the engine's
@@ -462,7 +465,12 @@ func _start_far_rows() -> void:
 			else:
 				r[i] = int(round(L.sample_vista_height(x, z) / RING_STEP))
 				var d := maxf(absf(x), absf(z))
-				tc[i] = _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
+				if lk != null:
+					var c0 := _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, 0.0)
+					var yy := float(r[i]) * RING_STEP
+					tc[i] = (lk.call(&"far_tint", c0, x, z, yy, yy > 140.0) as Color).lerp(haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
+				else:
+					tc[i] = _ring_colour(r[i], (x + 1024.0) / RING_CELL - 0.5, (z + 1024.0) / RING_CELL - 0.5, cols, haze, clampf((d - haze_from) / 1100.0, 0.0, 0.62))
 		rows[j] = r
 		tops[j] = tc,
 		n, -1, true, "voxel far ring")
@@ -685,7 +693,16 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				continue
 			var vname := ""
 			var is_tree := false
-			if roll < p_tree:
+			# Region pages: each point's biome picks its own trees, shrubs and rocks (RegionFlora). Belorgard: none.
+			var pf: Array = page_flora.call(&"choose", x, z, gi, gj, s, b, road, clump, copse) if page_flora != null else []
+			if not pf.is_empty():
+				if String(pf[0]) == "":
+					continue
+				vname = pf[0]
+				is_tree = bool(pf[1])
+				if not _clear_of_keepouts(x, z, 3.5 if is_tree else 1.5):
+					continue
+			elif roll < p_tree:
 				if not _clear_of_keepouts(x, z, 3.5):
 					continue
 				is_tree = true
@@ -754,6 +771,8 @@ func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverwor
 	_tuft_inv = from._tuft_inv
 	world_seed = p_seed
 	_page = true
+	if bank != null and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
+		page_flora = bank.region_flora(p_design as RegionDesign)
 
 
 func scatter_flora(buckets: Dictionary, r: Rect2) -> Vector2i:
@@ -765,10 +784,32 @@ func scatter_flora(buckets: Dictionary, r: Rect2) -> Vector2i:
 
 ## A block's trees (32 m cell -> [Transform3D]; a cell lies in one block) join or leave the shadow set.
 func add_shadow_trees(species: String, cells: Dictionary) -> void:
-	if not _tree_shadow.has(species):
+	if not _tree_shadow.has(species) and not _add_shadow_set(species):
 		return
 	(_tree_hash[species] as Dictionary).merge(cells, true)
 	_shadow_focus.clear()
+
+
+## A biome flora tree species a page brings (docs/cloud/l/FLORA.md) gets its shadow-only MultiMesh the first time it
+## comes, like Belorgard's five get theirs in _build_flora. Main thread.
+func _add_shadow_set(species: String) -> bool:
+	var root := get_node_or_null(^"VoxelFlora")
+	if not visuals or root == null or bank == null or species in Bank.TREES or not bank.is_tree(species):
+		return false
+	_tree_hash[species] = {}
+	var smm := MultiMesh.new()
+	smm.transform_format = MultiMesh.TRANSFORM_3D
+	smm.mesh = bank.mesh_of(species)
+	smm.instance_count = SHADOW_CAP
+	smm.visible_instance_count = 0
+	var smi := MultiMeshInstance3D.new()
+	smi.name = "%s_shadow" % species
+	smi.multimesh = smm
+	smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	root.add_child(smi)
+	_tree_shadow[species] = smi
+	_shadow_focus.clear()
+	return true
 
 
 func remove_shadow_trees(species: String, cells: Dictionary) -> void:
