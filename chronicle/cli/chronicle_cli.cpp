@@ -266,7 +266,7 @@ bool read_file(const std::string& p, std::vector<u8>& b) {
 } // namespace
 
 int main(int argc, char** argv) {
-    std::string preset, schema, load_path, vr_key, vr_snap;
+    std::string preset, schema, load_path, vr_key, vr_snap, map_dump;
     u64 seed = 1; i64 years = 100; i64 extra_days = 0; int threads = 8; u32 par_min = 64;
     bool hash = false, quiet = false, summary = false, trace = false, profile = false, rules_only = false, no_rules = false;
     fx min_imp = FXR(5, 10);
@@ -309,6 +309,7 @@ int main(int argc, char** argv) {
         else if (a == "--ignite") { JournalEntry e; if (!parse_ignite(next(), e)) { usage(); return 2; } nudges.push_back(e); }
         else if (a == "--site") site_ref = next();
         else if (a == "--site-out") site_out = next();
+        else if (a == "--map-dump") map_dump = next();
         else if (a == "--json") site_json = true;
         else if (a == "--animals") {
             show_animals = true;
@@ -379,7 +380,7 @@ int main(int argc, char** argv) {
                                  h.action.empty() ? "" : ("  {" + h.action + "}").c_str());
             if (rr.errors) { std::fprintf(stderr, "config rejected by %d error rule(s) (--no-rules to override)\n", rr.errors); return 1; }
         }
-        ch.create(knobs, seed);
+        if (!ch.create(knobs, seed)) { std::fprintf(stderr, "create: %s\n", ch.world().wd_error.c_str()); return 1; }
         if (stream_scale >= 0) {
             const RngCtx& R = ch.world().R;
             const u32 k = stream_slot((Stream)stream_scale);
@@ -722,6 +723,59 @@ int main(int argc, char** argv) {
             const Event& e = w.event(ev);
             std::printf("  #%llu [%s] %s\n", (unsigned long long)id_serial(e.id), theme::date(e.tick).c_str(), theme::describe(w, e).c_str());
         }
+    }
+
+    if (!map_dump.empty()) {
+        // Worldgen lane: the Map layers, settlements and realms at the end of the run, as one JSON object for
+        // tools/worldgen/map_sheet.py (fx values printed as raw 16.16 integers).
+        const Map& m = w.map;
+        std::string o = "{\"w\":" + std::to_string(m.w) + ",\"h\":" + std::to_string(m.h) + ",\"cell_vox\":" + std::to_string(m.cell_vox)
+            + ",\"year\":" + std::to_string((long long)year_of(w.tick)) + ",\"v2\":" + (m.water.empty() ? "false" : "true")
+            + ",\"river_min_flow\":" + std::to_string(m.river_min_flow) + ",\"wind\":" + std::to_string(m.wind) + ",\"biome_ids\":[";
+        for (size_t b = 0; b < w.wd.biomes.size(); ++b) o += (b ? ",\"" : "\"") + w.wd.biomes[b].id + "\"";
+        o += "]";
+        auto arr8 = [&](const char* k, const std::vector<u8>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
+        auto arr32 = [&](const char* k, const std::vector<i32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
+        auto arru = [&](const char* k, const std::vector<u32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
+        arr8("height", m.height); arr8("biome", m.biome); arr8("water", m.water); arr8("rbiome", m.rbiome);
+        arr32("elev", m.elev); arr32("temp", m.temp); arr32("rain", m.rain); arru("flow", m.flow);
+        std::vector<i32> prov(m.province.begin(), m.province.end()); arr32("province", prov);
+        o += ",\"settlements\":[";
+        for (size_t i = 0; i < w.settlements.size(); ++i) {
+            const Settlement& s = w.settlements[i];
+            o += (i ? ",{" : "{");
+            o += "\"id\":" + std::to_string(id_serial(s.id)) + ",\"x\":" + std::to_string(s.x) + ",\"z\":" + std::to_string(s.z)
+               + ",\"tier\":" + std::to_string(s.tier) + ",\"pop\":" + std::to_string(s.population) + ",\"owner\":" + std::to_string(s.owner ? id_serial(s.owner) : 0)
+               + ",\"culture\":" + std::to_string(s.culture) + ",\"name\":\"" + theme::place_name(s.name_seed) + "\"";
+            {   // v2 site plan essentials (kind by role, tier name, walls) for the map sheet
+                SiteDescriptor sd;
+                std::string pj = site_descriptor(w, s.id, sd) ? site_plan_json(w, sd) : std::string("null");
+                auto field = [&](const char* k) -> std::string {
+                    size_t p = pj.find(std::string("\"") + k + "\":\"");
+                    if (p == std::string::npos) return "";
+                    p += std::strlen(k) + 4; size_t q = pj.find('"', p);
+                    return pj.substr(p, q - p);
+                };
+                o += ",\"kind_id\":\"" + field("kind_id") + "\",\"tier_name\":\"" + field("tier_name") + "\",\"walls\":\"" + field("type") + "\"";
+            }
+            o += "}";
+        }
+        o += "],\"realms\":[";
+        bool first = true;
+        for (auto& f : w.factions) {
+            if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM) continue;
+            o += first ? "{" : ",{"; first = false;
+            o += "\"id\":" + std::to_string(id_serial(f.id)) + ",\"name\":\"" + theme::realm_name(w, f.id) + "\",\"capital\":" + std::to_string(f.capital ? id_serial(f.capital) : 0)
+               + ",\"settlements\":" + std::to_string(f.settlements.size()) + ",\"culture\":" + std::to_string(f.culture)
+               + ",\"government\":" + std::to_string(f.government) + ",\"created\":" + std::to_string((long long)f.created)
+               + ",\"claims\":" + std::to_string(f.claims.size()) + ",\"pacts\":" + std::to_string(f.treaties.size()) + "}";
+        }
+        o += "],\"routes\":[";
+        first = true;
+        for (size_t i = 0; i < w.routes.size(); ++i) for (u32 j : w.routes[i]) if (j > i) { o += first ? "" : ","; first = false; o += "[" + std::to_string(i) + "," + std::to_string(j) + "]"; }
+        o += "]}";
+        FILE* f = std::fopen(map_dump.c_str(), "wb");
+        if (f) { std::fwrite(o.data(), 1, o.size(), f); std::fclose(f); }
     }
 
     if (summary) {

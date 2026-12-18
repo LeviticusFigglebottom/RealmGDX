@@ -108,6 +108,43 @@ y.setup(world, clock, null, {
   eight species cost the same draws as eight animals.
 - **To place them:** `game/tools/creatures/pen_map.gd` draws the ground round a landmark from above, headless.
 
+## Wild animals and the settlements
+
+With the region on, every outlying settlement keeps the wilds out (`WildlifeHerds.towns`, `data/ai/wildlife.json`
+`placement.settlements`). Its ring reaches `margin_m` past its farthest house, street and centre piece (from the settlement's
+plan, never less than the hamlet's radius); no deer, boar, fox or rabbit is placed, grazes, ambles or bolts inside it, and a
+bolt does not run through it. Songbirds and crows may come in. The next `edge_m` is the edge: the shy ones may stand there only
+between the `twilight_h` hours (dawn and dusk by the AI clock, which `AiDirector` hands it every tick); when day or night comes,
+one standing there walks out past it and grazes there. `ai/tests/test_wild_keep_out.gd` checks the rings, the hours and the
+walk out (with dawn as the control). Belorgard keeps its own `keep_out` rows as before.
+
+## Lying down
+
+A lying farm animal lies on its belly with its legs folded under it (cow, sheep, goat, pig, dog): the pig used to lie on her
+side, which read as dead. On its side is only the `dead` clip.
+
+## The inn's pen kit
+
+The hitching rail every inn has (`VoxelCraft._hitching_rail`), with its trough, bucket, hay and mounting block, and the lone
+`water_trough`, in three styles, all on the 1/16 m craft grid:
+
+| Style | Trough | Mounting block |
+| --- | --- | --- |
+| 0 rustic | a hollowed log on two chocks, bark without | a sawn round before squared timbers |
+| 1 planked | two boards a side with dark seams, upright end boards, iron bands, a pale worn rim | rough fieldstone, two steps, knocked corners, moss |
+| 2 stone | ashlar on a plinth, chamfered rim, coursed joints, a lead spout, moss at the foot | dressed ashlar, three steps with pale nosings, an iron ring |
+
+Water stands a voxel under the rim, with the sky caught on it and a straw afloat (palette groups `kitwater`, `kitglint`; the
+boards' `kitpale`, `kitdark`). The hay is one strapped bale, two stacked crosswise, or a bale opened into a heap with the fork in
+it (a rustic yard keeps a haycock), with straw spilled before it; the seed's low bits pick it.
+- **Who picks the style:** `SettlementDress._kit` from the settlement's wealth and culture (`data/world/settlement_dress.json`
+  `pen_kit`), recorded as `kit` on the dress prop; the build hands VoxelCraft `kit_seed(style, seed)` (a seed from 1000 up).
+  Placement, sizes and the `put` call are as they were. Belorgard's rail and trough and the farmsteads' troughs keep their own
+  seeds; with a seed under 1000 the style is the seed's (Belorgard's rail is planked, its trough stone).
+- **Pictures:** `game/tools/creatures/pen_kit_sheet.gd` (every style and hay from 3 m and 10 m under a noon sun) and
+  `game/tools/creatures/settlement_kit_photos.gd` (REALM_REGION=1, the real game: each settlement's rail from 3 m and 10 m,
+  its square and a yard, and the wild animals counted in its ring and edge).
+
 ## The risen skeleton
 
 `skeleton_risen` is the first undead made with the creature kit: a jointed bone figure 1.72 m high with a villager's shoulder
@@ -175,17 +212,21 @@ round the people's grip (`life.points` `weapon_r`, `weapon_l`: the middle of the
 `CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
 0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
 
-## Gates (2026-12-18: test_creatures 182/182 rerun on integration abe8c832 merged with the weave; 2026-12-17: the first six rerun with integration ef298243 merged in, the rest as of 0c73f7d5)
+## Gates (2026-12-18 round five, on integration cd896c90/4881c47a merged in; test_horse_ride, test_valley_mounts, test_valley_soak, world_audio_bridge, dungeon occupants as of 0c73f7d5)
 
 | Gate | Result |
 | --- | --- |
 | `creatures/tests/test_creatures.gd` (mirror, tack, planted feet, nothing in the ground, hoofbeats, mod pack) | 182/182 |
 | `ai/tests/test_yard_animals.gd` (place, pens as closed rings, terrain digest, level feet, greeting, night, draws) | 19/19 |
-| `creatures/tests/test_creature_voices.gd` | 14/14 |
-| `world/settlement/tests/test_settlement_animals.gd` (cloud F's; region on and off) | 42 lines pass, none fail |
+| `creatures/tests/test_creature_voices.gd` (with the fight hand-over) | 17/17 |
+| `ai/tests/test_wild_keep_out.gd` (rings from the plan, edges at dawn and dusk, walking out) | 8/8 |
+| datalint, save_audit --check | 0 errors, OK |
+| shipped_cache_check | STALE: all 14 keys, from the pen kit in voxel_craft.gd; the lead rebakes |
+| `world/settlement/tests/test_settlement_animals.gd` (cloud F's; region on and off) | 41/41 |
+| `world/settlement/dress/tests/test_settlement_dress.gd` | PASS |
 | `world/canopy/tests/test_canopy_fade.gd` | 14/14 |
 | `world/dungeons/tests/test_ws8_dungeon_occupants.gd` | 11/11 |
-| test_ride_pose (legs against the horse as drawn, feet on the treads) | 31/31 |
+| test_ride_pose (legs against the horse as drawn, feet on the treads) | 37/37 |
 | test_horse_ride, test_valley_mounts | 39/39, 100/100 |
 | test_valley_life, test_ai_round_three, test_combat_brains, test_valley_soak | 17/17, 9/9, 17/17, 9/9 |
 | test_world_audio_bridge | 83/83 |
@@ -220,10 +261,11 @@ Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the dra
 - **Canopies**: the rule is written (`game/world/canopy/canopy_fade.gd`, `game/shaders/canopy_cut.gdshaderinc`, tested, and seen
   in the valley with `only=canopy`). It is not in the game yet: the tree material is cloud D's and the camera is combat-feel's. The
   patch for the first is in the requests folder; the second calls `CanopyFade.follow` once a frame.
-- **The rider's seat** is combat-anim's: at the halt his knee joint is above his hip joint, which reads as a jockey's seat. At the
-  gallop his knee is so far forward that the stirrup leather stands off his leg. Their new seat (c8050682) is not in integration
-  yet; the leather at the gallop is to be looked at again when it is.
+- **The rider's seat** is combat-anim's (now in integration). Seen again 2026-12-18 at walk, trot and gallop from both sides
+  and behind (`creature_frames.gd only=ride`): the leather hangs from the saddle to the iron by the boot at every gait; from
+  behind the irons sit a hand wide of the boots and the boots ride high (a short, jockey-like leather). The horse's tail at
+  the gallop now streams back level (`tail_stream` 0.55) but from straight behind it reads as a dark disc on the rump.
+- **Rustic pen kit**: the timber mounting block reads as a dark box at 10 m; the crosswise stacked bales are lumpy.
 - **Farm animals have no pain calls in play**, because nothing can hurt them. The takes exist.
 - **The skeleton's heap** keeps thigh and shin joined (one chain); the knees are folded flat so the legs lie in the pile.
-- **The rider's stirrup leather at the gallop** waits for combat-anim's seat (c8050682), still not in integration abe8c832.
 - **skeleton_risen in play** is combat-feel's mapping in DungeonBestiary (asked 2026-12-18); scenes retakes the vault frames after.

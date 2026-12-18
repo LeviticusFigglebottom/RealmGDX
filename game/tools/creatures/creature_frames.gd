@@ -1,7 +1,7 @@
 extends SceneTree
 ## Lane creatures: frames of the animals as the game shows them, from the real Living Valley (seed 1). Run it with
 ## --fixed-fps 30, so that a strip's frames are a thirtieth of a second apart however long each takes to draw.
-##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow,draws,lie,root,dead,canopy
+##   godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,ride,herd,wolf,yard,pens,road,pack,barrow,draws,lie,root,dead,canopy
 
 const KEYS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"crouch"]
 const SIZE := Vector2i(960, 540)
@@ -115,7 +115,7 @@ func _run() -> void:
 	cam.far = 600.0
 	lv.add_child(cam)
 	cam.make_current()
-	for part: String in ["turn", "gaits", "feet", "herd", "wolf", "yard", "pens", "road", "pack", "barrow", "draws", "lie", "root", "dead", "canopy"]:
+	for part: String in ["turn", "gaits", "feet", "ride", "herd", "wolf", "yard", "pens", "road", "pack", "barrow", "draws", "lie", "root", "dead", "canopy"]:
 		if _wants(part):
 			print("-- %s" % part)
 			await call(StringName("_" + part))
@@ -369,6 +369,40 @@ func _feet() -> void:
 	await _frames(20)
 
 
+## The rider's seat and his stirrup leathers at walk, trot and gallop: from his left side and from behind, the lens
+## going with them, at three moments of the stride (ride_<gait>_<left|right|behind>_<k>).
+func _ride() -> void:
+	var hb := _bramble()
+	var vm := ValleyMounts.of(lv)
+	if not vm.is_mounted(lv.local_slot):
+		hb.place(_ground(4.0, 24.0), 0.0)
+		await _mount(hb)
+	for g: Array in [["walk", [&"move_forward", &"crouch"]], ["trot", [&"move_forward"]], ["gallop", [&"move_forward", &"sprint"]]]:
+		hb.stamina = 100.0
+		hb.place(_ground(4.0, 24.0), 0.0)
+		_keys(g[1])
+		for i in 220:
+			lv.player_ctrl.cam_yaw = hb.heading + PI
+			await process_frame
+			if i > 30 and String(hb.gait) == String(g[0]):
+				break
+		await _frames(10)
+		for view: String in ["left", "right", "behind"]:
+			for k in 3:
+				for _w in (4 if k > 0 else 1):
+					lv.player_ctrl.cam_yaw = hb.heading + PI
+					hb.stamina = 100.0
+					await process_frame
+				var at := hb.global_position + Vector3(0, 1.45, 0)
+				var yaw := hb.heading + ({"left": PI * 0.5, "right": -PI * 0.5}.get(view, PI) as float)
+				_look(at, yaw, 4.2 if view != "behind" else 3.8, 0.1 if view != "behind" else 0.35, 45.0)
+				await _shot("ride_%s_%s_%d" % [g[0], view, k])
+		print("ride %s: gait %s" % [g[0], hb.gait])
+	_keys([])
+	vm.dismount(lv.local_slot, true)
+	await _frames(20)
+
+
 ## A mule train on the road, from three sides and a step apart. Which groups walk is the world seed's: if this one has
 ## no train it says so (try seed=N).
 func _pack() -> void:
@@ -502,7 +536,7 @@ func _lie() -> void:
 	var y := lv.ai_director.yard
 	lv.ai_director.set_hour(23.0)
 	lv.atmosphere_rig.set_hour(11.0, true)             # the animals' clock says night; the light stays, to see them by
-	for sp: String in ["cow", "pig", "goat", "dog"]:
+	for sp: String in ["cow", "pig", "sheep", "goat", "dog"]:
 		var who: YardAnimals.Beast = null
 		for b in y.beasts:
 			if b.species == sp:

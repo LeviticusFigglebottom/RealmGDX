@@ -31,6 +31,8 @@ struct CollisionGrid {
 
 struct PaletteEntry { Color color; float sway = 0.0f; bool glow = false; float surface = 0.0f; };
 
+struct MergeOut;   // voxel_volume.cpp: one band's merged fans and the tile's corner grid (corner-only borders)
+
 class VoxelVolume : public RefCounted {
 	GDCLASS(VoxelVolume, RefCounted)
 protected:
@@ -75,7 +77,11 @@ public:
 	Ref<ArrayMesh> build_mesh(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
 	// P1 perf: build_mesh with same-looking solid faces merged per layer (the same picture, far fewer vertices).
 	Ref<ArrayMesh> build_mesh_merged(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
-	void mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb) const;
+	void mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb, MergeOut *mo = nullptr) const;
+	// P1 perf round nine: true = every lattice point on a merged face's border is a vertex (round eight); false (the
+	// default) = only the points where another face has a corner. Process-wide; for the A/B check.
+	static void set_merged_all_borders(bool p_all);
+	static bool get_merged_all_borders();
 	void bake_sky(const Vector3i &from = Vector3i(), const Vector3i &to = Vector3i());
 	void fill_blob(const Vector3 &centre, const Vector3 &radii, const PackedInt32Array &ids, float roughness = 0.25f, int seed = 0, bool only_air = false);
 	void fill_taper(const Vector3 &a, const Vector3 &b, float radius_a, float radius_b, const PackedInt32Array &ids, int seed = 0, bool only_air = false);
