@@ -274,9 +274,11 @@ static func cull_all(root: Node) -> void:
 			stack.append(ch)
 
 
-static func _cull_now(scroll: ScrollContainer) -> void:
-	if not is_instance_valid(scroll):
+static func _cull_now(scroll_v: Variant) -> void:
+	# Variant: a deferred call may arrive after the page was freed (a typed argument then fails to convert).
+	if not is_instance_valid(scroll_v) or not (scroll_v is ScrollContainer):
 		return
+	var scroll := scroll_v as ScrollContainer
 	for content in scroll.get_children():
 		var body := content as Control
 		if body == null:

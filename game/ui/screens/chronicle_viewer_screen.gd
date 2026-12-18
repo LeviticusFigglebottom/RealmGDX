@@ -24,6 +24,7 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 
 const CHAPTER_ORDER: Array[StringName] = [
 	&"annals",
@@ -479,7 +480,7 @@ func _populate_chapters_from_book_data() -> void:
 			"_chapter": &"annals",
 			"event_id": eid,
 			"title": body_s,
-			"subtitle": "%s · %s" % [date_s, pname if pname != "" else "Realm"],
+			"subtitle": "%s · %s" % [PlayerWords.dated(date_s), pname if pname != "" else "Realm"],
 			"date": date_s,
 			"tag": tlbl.to_upper() if tlbl != "" else "ANNAL",
 			"place_id": int(e.get("place", 0)),
@@ -654,7 +655,7 @@ func _populate_chapters_from_book_data() -> void:
 				"_chapter": &"your_deeds",
 				"event_id": 0,
 				"title": "Overheard in %s" % pname,
-				"subtitle": "%s · Slot %d Rumour" % [FormatLib.format_tick_short(rtick), player_slot],
+				"subtitle": "%s · a rumour you heard" % PlayerWords.dated(FormatLib.format_tick_short(rtick)),
 				"date": FormatLib.format_tick_short(rtick),
 				"tag": "RUMOUR",
 				"place_id": int(dr.get("place", focus_sid)),
@@ -984,7 +985,7 @@ func _render_all() -> void:
 		var flag_s := (" · " + " and ".join(flags)) if not flags.is_empty() else ""
 		_vitals_lbl.text = "%s · %s · %s souls · granaries %.0f%% · unrest %.0f%%%s" % [
 			rname,
-			String(_book_data.get("date", "")),
+			PlayerWords.dated(String(_book_data.get("date", ""))),
 			FormatLib.format_int_commas(int(_book_data.get("population", 0))),
 			float(_book_data.get("food_security", 1.0)) * 100.0,
 			float(_book_data.get("unrest", 0.0)) * 100.0,
@@ -1104,7 +1105,7 @@ func _render_inspector() -> void:
 		var date_s := String(_selected_entry.get("date", ""))
 		ctx_lbl.text = "Inked in the annals of %s (%s). What led to it is set down below." % [
 			place_nm if place_nm != "" else "the Realm",
-			date_s if date_s != "" else "current year",
+			PlayerWords.dated(date_s) if date_s != "" else "this year",
 		]
 		ctx_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ctx_lbl.custom_minimum_size = Vector2(80, 0)
@@ -1140,7 +1141,7 @@ func _render_inspector() -> void:
 			var wl := Label.new()
 			wl.name = "WhyStep_%d" % wi
 			wl.theme_type_variation = "" if wi == 0 else "SubtitleLabel"
-			wl.text = prefix + why_chain[wi]
+			wl.text = prefix + PlayerWords.dated(why_chain[wi])
 			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			wl.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(wl)
