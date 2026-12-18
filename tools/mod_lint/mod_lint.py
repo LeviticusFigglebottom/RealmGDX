@@ -60,6 +60,12 @@ def datalint_new(resolver, data_root, contract):
 
 
 def main(argv=None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     ap = argparse.ArgumentParser(description="Validate REALM data packs.")
     ap.add_argument("packs", nargs="*", help="pack folders")
     ap.add_argument("--data", default=os.path.join(REPO, "data"), help="the game's data root")

@@ -27,12 +27,13 @@ const _BeatEngine = preload("res://quests/m5_beat_engine.gd")
 const _Engine = preload("res://quests/emergent/rumour_contract_engine.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
-## Section -> hash at claude/overhaul-integration 11bc98df (pre-move producers).
+## Section -> hash at claude/overhaul-integration 11bc98df (pre-move producers),
+## with `tg` updated after cloud-m-all added DECREE and REPEAL tags to data/themes/fantasy/chronicle/tags.json.
 const EXPECTED := {
 	"m4": "bf6b050eb07c422c695420500286fd843620ab60c9da21787b7250415cfecf09",
 	"m5": "b8843c8b600300232788fb1ed516ec09de0959e6828ad1e6361ac3b2df0b1828",
 	"em": "f8bd41babce4ea983b328bf0630458eb2b7b6d78824451630f0b74d72075e03d",
-	"tg": "e1a3f33118c9ece5e00b2fc460f6f33a2eb7f32b1841ba5a5ba7aa44918644d3",
+	"tg": "03d25d52bdfb8cbffdf237969e6d2bf09aeeeb20728778d75b955d62b8657dce",
 }
 
 var _dump_dir := ""

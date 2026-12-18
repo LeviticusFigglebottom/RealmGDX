@@ -605,6 +605,16 @@ def test_data_paths_have_one_spelling_on_every_os(spec, rel, ok):
 
 
 def test_mixed_case_and_device_names_in_a_pack_are_rejected(tmp_path, spec):
+    if os.name == "nt":
+        # Windows NTFS forbids creating reserved device names (`aux.json`) or trailing-dot names on disk;
+        # verify the path guard directly and test on-disk case rejection via `ai/Wildlife.json`.
+        root = make_pack(tmp_path, files={"ai/Wildlife.json": {"animals": []}, "ai/fine.json": {}})
+        info = scan.scan_pack(root, spec)
+        assert info.ok and sorted(info.files) == ["ai/fine.json"]
+        assert sorted(inner for inner, _ in info.rejected) == ["data/ai/Wildlife.json"]
+        assert spec.safe_rel("ai/aux.json") != ""
+        assert spec.safe_rel("ai/trailing.json.") != ""
+        return
     root = make_pack(tmp_path, files={"ai/Wildlife.json": {"animals": []}, "ai/aux.json": {}, "ai/fine.json": {}})
     info = scan.scan_pack(root, spec)
     assert info.ok and sorted(info.files) == ["ai/fine.json"]

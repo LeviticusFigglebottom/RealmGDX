@@ -2940,6 +2940,78 @@
      "required": []
     }
    ]
+  },
+  {
+   "id": "combat.warband",
+   "match": "combat/warband.json",
+   "collections": [
+    {
+     "path": "orders",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "retainer_kinds",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "path": "companion_kits",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "progression.manor_live",
+   "match": "progression/manor_live.json",
+   "collections": [
+    {
+     "path": "tiers",
+     "kind": "list",
+     "key": "dwelling",
+     "required": [
+      "dwelling"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "progression.rank_privileges",
+   "match": "progression/rank_privileges.json",
+   "collections": [
+    {
+     "path": "verbs",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "surfacing.realm_collectors",
+   "match": "surfacing/realm_collectors.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.realm_heralds",
+   "match": "surfacing/realm_heralds.json",
+   "collections": []
+  },
+  {
+   "id": "themes.chronicle.calendar",
+   "match": "themes/*/chronicle/calendar.json",
+   "collections": []
+  },
+  {
+   "id": "themes.settlements.services",
+   "match": "themes/*/settlements/services.json",
+   "collections": []
   }
  ]
 }

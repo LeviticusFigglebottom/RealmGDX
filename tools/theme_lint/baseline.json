@@ -8,8 +8,8 @@
       "rule": 1
     },
     "chronicle/src/knob_ids.h": {
-      "noun": 7,
-      "rule": 5
+      "rule": 5,
+      "noun": 7
     },
     "chronicle/src/m4_views.cpp": {
       "noun": 1
@@ -306,6 +306,9 @@
       "palette": 136,
       "rule": 78
     },
+    "game/world/clock/valley_clock_hooks.gd": {
+      "noun": 1
+    },
     "game/world/cottage_interior.gd": {
       "rule": 11
     },
@@ -573,6 +576,21 @@
     "game/world/prisoner_builder.gd": {
       "rule": 2
     },
+    "game/world/realm/directive_desk.gd": {
+      "rule": 2
+    },
+    "game/world/realm/realm_collectors.gd": {
+      "rule": 48,
+      "noun": 4,
+      "path": 1
+    },
+    "game/world/realm/realm_knobs.gd": {
+      "rule": 2
+    },
+    "game/world/realm/realm_watch.gd": {
+      "noun": 2,
+      "path": 1
+    },
     "game/world/region/region_design.gd": {
       "rule": 1
     },
@@ -755,24 +773,6 @@
     "game/world/weather/weather_climate_sim.gd": {
       "palette": 4,
       "rule": 1
-    },
-    "game/world/clock/valley_clock_hooks.gd": {
-      "noun": 1
-    },
-    "game/world/realm/directive_desk.gd": {
-      "rule": 2
-    },
-    "game/world/realm/realm_collectors.gd": {
-      "noun": 4,
-      "rule": 48,
-      "path": 1
-    },
-    "game/world/realm/realm_knobs.gd": {
-      "rule": 2
-    },
-    "game/world/realm/realm_watch.gd": {
-      "noun": 2,
-      "path": 1
     }
   },
   "raised": [
@@ -933,12 +933,14 @@
       "rule:horse": 1
     },
     "chronicle/src/knob_ids.h": {
-      "noun:dragon": 1,
+      "rule:guilds": 1,
       "noun:undead": 2,
-      "noun:witch": 1,
-      "rule:empire": 1,
       "rule:guild": 1,
-      "rule:guilds": 1
+      "noun:witch": 1,
+      "noun:manor": 3,
+      "rule:tithe": 2,
+      "noun:dragon": 1,
+      "rule:empire": 1
     },
     "chronicle/src/m4_views.cpp": {
       "noun:tavern": 1
@@ -3252,6 +3254,9 @@
       "rule:royal": 2,
       "rule:steel": 12
     },
+    "game/world/clock/valley_clock_hooks.gd": {
+      "noun:mercenary": 1
+    },
     "game/world/cottage_interior.gd": {
       "rule:brass": 1,
       "rule:iron": 10
@@ -5104,6 +5109,28 @@
     },
     "game/world/prisoner_builder.gd": {
       "rule:iron": 2
+    },
+    "game/world/realm/directive_desk.gd": {
+      "rule:coin": 2
+    },
+    "game/world/realm/realm_collectors.gd": {
+      "rule:tithe": 36,
+      "rule:liege": 1,
+      "noun:reeve": 2,
+      "rule:purse": 8,
+      "noun:manor": 2,
+      "rule:crowns": 1,
+      "rule:forge": 1,
+      "rule:iron": 1,
+      "path:fantasy": 1
+    },
+    "game/world/realm/realm_knobs.gd": {
+      "rule:tithe": 2
+    },
+    "game/world/realm/realm_watch.gd": {
+      "noun:mercenary": 1,
+      "noun:herald": 1,
+      "path:fantasy": 1
     },
     "game/world/region/region_design.gd": {
       "rule:cart": 1

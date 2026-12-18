@@ -950,9 +950,15 @@ func _test_hardening() -> void:
 	for rel: String in ["ai/wildlife.json", "ai/console.json", "themes/fantasy/ui/dark.json"]:
 		rel_ok = rel_ok and spec.safe_rel(rel) == ""
 	_check(rel_ok, "paths.one_spelling_on_every_os")
-	var cased := _make_pack("paths", "case_pack", {"ai/Wildlife.json": {"animals": []}, "ai/aux.json": {}, "ai/fine.json": {}})
+	var is_win := OS.get_name() == "Windows"
+	var case_files := {"ai/Wildlife.json": {"animals": []}, "ai/fine.json": {}}
+	if not is_win:
+		case_files["ai/aux.json"] = {}
+	var cased := _make_pack("paths", "case_pack", case_files)
 	var cinfo := DataPackScan.scan_pack(cased, spec)
-	_check(cinfo.ok and cinfo.files.keys() == ["ai/fine.json"] and cinfo.rejected.size() == 2, "paths.mixed_case_and_device_names_rejected",
+	var want_rej := 1 if is_win else 2
+	_check(cinfo.ok and cinfo.files.keys() == ["ai/fine.json"] and cinfo.rejected.size() == want_rej
+			and spec.safe_rel("ai/aux.json") != "", "paths.mixed_case_and_device_names_rejected",
 			str(cinfo.files.keys()))
 	# No query, however it is spelled, reaches outside data/ through the resolver.
 	DataPacks.configure({"pack_dirs": [cased]})
