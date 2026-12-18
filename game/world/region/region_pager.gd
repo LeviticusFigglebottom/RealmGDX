@@ -48,6 +48,10 @@ var merge_sites := true             # a site's parts merged into one mesh per ma
                                     # STREAMING.md)
 var under_instanced := true         # a block's undergrowth is a MultiMesh per variant (false: one merged mesh, about 6 MB
                                     # of buffers a block more; STREAMING.md)
+var far_page_trees := true          # a page's far trees past the middle band as one MultiMesh per species for the page
+                                    # (false: one per quad, as before; DRAW_CALLS.md section 10)
+var page_ground := true             # a page's ground past the near ring as one mesh (false: every live block's own)
+var far_shadows := true             # a site casts its shadow only while a cascade can reach it (false: always)
 
 enum { IDLE, WORKING, COMMITTING, LIVE, FREEING }
 

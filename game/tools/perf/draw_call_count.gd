@@ -41,6 +41,14 @@ const SITE_FAR := 2
 const SITE_SMOKE := 3
 const SITE_KEYS: Array[String] = ["", "live", "far", "smoke"]
 
+## Sources, as the perf lane's settlement census splits a frame (tools/perf/settlement_census.gd): everything that is
+## not the pager's ("valley": Belorgard's overworld and whatever else the scene holds), the pager's far trees (a quad's
+## and a block's `_far` MultiMeshes), its terrain (a block's ground, relief tiles and water, and a page's ground mesh
+## past the near ring), the flora a live block stands up (near trees, undergrowth, cover), the far country (far
+## ground, the far stand-ins of sites), the settlements' own sites (meshes and smoke), and the rest of the pager's
+## (bridges). count() returns by_source, and shadow_by_source for the sun's cascades.
+const SOURCES: Array[String] = ["valley", "far_trees", "region_terrain", "region_flora", "far_country", "settlement", "region_other"]
+
 # One row per GeometryInstance3D, in packed columns (the search runs thousands of views over them).
 var names: Array[String] = []
 var paths: Array[NodePath] = []
@@ -304,6 +312,23 @@ static func site_of(n: Node, where: Dictionary = {}) -> int:
 	return SITE_NONE
 
 
+## Index into SOURCES of a row from its category, flags and site kind.
+static func source_index(c: int, fl: int, st: int) -> int:
+	if not (fl & F_REGION):
+		return 0
+	if st == SITE_LIVE or st == SITE_SMOKE:
+		return 5
+	if c == 2:
+		return 1
+	if c == 0 or c == 5:
+		return 2
+	if c == 1 or c == 3 or c == 4 or c == CAT_SHADOW_ONLY:
+		return 3
+	if c == 6:
+		return 4
+	return 6
+
+
 ## Category index (into CATS; CAT_SHADOW_ONLY for the shadow-only tree set) from the names the builders give.
 static func category_of(n: Node, where: Dictionary = {}) -> int:
 	if where.is_empty():
@@ -316,7 +341,7 @@ static func category_of(n: Node, where: Dictionary = {}) -> int:
 	var ss := site_of(n, where)
 	if ss == SITE_LIVE or ss == SITE_SMOKE:
 		return 7
-	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))):
+	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))) or (where["region"] and nm.begins_with("PageGround")):
 		return 0
 	if nm == "VoxelWater" or (in_block and nm == "Water"):
 		return 5
@@ -728,6 +753,9 @@ func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var merged := 0
 	var rows: Array = []
 	var by_site := {"live": 0, "far": 0, "smoke": 0}
+	var by_src := PackedInt32Array()
+	by_src.resize(SOURCES.size())
+	var by_src_cat := {}
 	var live := _block_live(cp, live_m)
 	var n := names.size()
 	for i in n:
@@ -756,6 +784,12 @@ func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				seen[k] = true
 			d += 1
 		by_cat[c] += d
+		var si := source_index(c, fl, site[i])
+		by_src[si] += d
+		if d > 0:
+			if not by_src_cat.has(SOURCES[si]):
+				by_src_cat[SOURCES[si]] = {}
+			by_src_cat[SOURCES[si]][CATS[c]] = int(by_src_cat[SOURCES[si]].get(CATS[c], 0)) + d
 		if site[i] != SITE_NONE:
 			by_site[SITE_KEYS[site[i]]] = int(by_site[SITE_KEYS[site[i]]]) + d
 		var bi := block[i]
@@ -775,11 +809,17 @@ func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	for k2 in CATS.size():
 		total += by_cat[k2]
 		bc[CATS[k2]] = by_cat[k2]
+	var bs := {}
+	for k3 in SOURCES.size():
+		bs[SOURCES[k3]] = by_src[k3]
 	var out := {"total": total, "opaque": total, "by_cat": bc, "by_block": by_block, "by_block_cat": by_block_cat,
-		"by_species_far": by_sp_far, "merged": merged, "sites": by_site}
+		"by_species_far": by_sp_far, "merged": merged, "sites": by_site, "by_source": bs,
+		"by_source_cat": by_src_cat}
 	if bool(opts.get("shadows", true)):
-		var sh := shadow_draws(cam, opts)
+		var sh_src := {}
+		var sh := shadow_draws(cam, opts, sh_src)
 		out["shadow"] = sh
+		out["shadow_by_source"] = sh_src
 		var st := 0
 		for v: int in sh:
 			st += v
@@ -817,7 +857,10 @@ func _shown(i: int, fl: int, hide_region: bool, live: PackedByteArray, live_m: f
 ## the cascade's light-space box, which reaches without limit towards the sun. Visibility ranges apply as in the
 ## colour pass. The tree shadow set belongs to the overworld, not the pager: hide_region leaves it as it is (as
 ## hiding the pager node does in the game). tighter_shadow_caster_culling is off in project.godot, so the engine culls no further.
-func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
+## `by_source` (optional): filled with the draws of all cascades by SOURCES name (the overworld's tree shadow set,
+## which holds the trees near the camera whoever planted them, counts as "valley" in Belorgard's square and as
+## "region_flora" outside it).
+func shadow_draws(cam: Dictionary, opts: Dictionary = {}, by_source: Variant = null) -> Array:
 	if not has_sun:
 		return []
 	var hide_region := bool(opts.get("hide_region", false))
@@ -848,7 +891,7 @@ func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
 			continue
 		if not _shown(i, fl, hide_region, live, live_m) or not _in_range(i, cp):
 			continue
-		casters.append([box_lo[i], box_hi[i], draws[i], key_from[i]])
+		casters.append([box_lo[i], box_hi[i], draws[i], key_from[i], source_index(cat[i], fl, site[i])])
 	for sp: String in tree_shadow:
 		var ts: Dictionary = tree_shadow[sp]
 		var lo := cp
@@ -871,7 +914,7 @@ func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
 					hi = hi.max(p + (ts["hi"] as Vector3))
 					m += 1
 		if m > 0:
-			casters.append([lo, hi, int(ts["draws"]), -1])
+			casters.append([lo, hi, int(ts["draws"]), -1, 0 if maxf(absf(cp.x), absf(cp.z)) < 256.0 else 3])
 	var out: Array = []
 	for k2 in shadow_cascades:
 		var sub := frustum(cam, dist[k2], dist[k2 + 1])
@@ -896,6 +939,9 @@ func shadow_draws(cam: Dictionary, opts: Dictionary = {}) -> Array:
 						continue
 					seen[key] = true
 				nd += 1
+				if by_source != null:
+					var sk: String = SOURCES[int(c[4])]
+					by_source[sk] = int((by_source as Dictionary).get(sk, 0)) + 1
 		out.append(nd)
 	return out
 
