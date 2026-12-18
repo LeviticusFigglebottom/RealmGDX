@@ -490,7 +490,7 @@ func _run() -> void:
 		and String(cr_b0.get("cue_id", "")) == "ui_notice_chime"
 		and int(s0_post_crier["proclamations_heard"]) == 1
 		and int(s0_post_crier["last_proclamation_id_i64"]) > (1 << 53)
-		and String(s0_post_crier["last_proclamation_text"]).find("Belorgard") >= 0
+		and String(s0_post_crier["last_proclamation_text"]).find(RealmTravelSignpost.HAMLET_PLACE_NAME) >= 0
 		and notices_after > notices_before,
 		"Town Crier [0] Hear Proclamation mints >2^53 $i64 ID, posts NoticeFeed toast & plays `ui_notice_chime`",
 		"heard=%d notices=%d->%d" % [int(s0_post_crier["proclamations_heard"]), notices_before, notices_after]
@@ -500,7 +500,7 @@ func _run() -> void:
 		bool(cr_b1.get("ok", false))
 		and String(cr_b1.get("cue_id", "")) == "page_turn"
 		and int(s0_post_crier["rumours_asked"]) == 1
-		and String(s0_post_crier["last_rumour_text"]).find("Belorgard") >= 0,
+		and String(s0_post_crier["last_rumour_text"]).find(RealmTravelSignpost.HAMLET_PLACE_NAME) >= 0,
 		"Town Crier [1] Ask Regional Prices & Rumours updates market word & plays `page_turn`",
 		"rumours=%d" % int(s0_post_crier["rumours_asked"])
 	)
