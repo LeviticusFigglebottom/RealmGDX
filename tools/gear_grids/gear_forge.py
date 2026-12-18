@@ -570,7 +570,7 @@ def parts_for(form, tier, draw=0.0, facets=True):
 def bow_string(form, draw):
     """The string at a draw: two straight rods [[x, y, z], [x, y, z], half thickness] and the nock point (cm)."""
     b = form["bow"]
-    mid = form["markers"]["pivot"][1]
+    mid = b.get("mid", form["markers"]["pivot"][1])
     _, nock, ny = bow_limb(draw, b)
     pt = [0.0, ny, mid]
     return [[[0.0, float(nock[0]), mid + float(nock[1])], pt, b["string_r"]],

@@ -108,6 +108,34 @@ y.setup(world, clock, null, {
   eight species cost the same draws as eight animals.
 - **To place them:** `game/tools/creatures/pen_map.gd` draws the ground round a landmark from above, headless.
 
+## The risen skeleton
+
+`skeleton_risen` is the first undead made with the creature kit: a jointed bone figure 1.72 m high with a villager's shoulder
+span, written by `tools/creatures/make_skeleton.py` (run it to rewrite `data/creatures/skeleton_risen.json` and the four outfits;
+`--check` says whether the files match). Skull with a hinged jaw, brow ridges and a faint cold light deep in the sockets (the only
+emission), a rib cage one can see through, spine, pelvis, collar bones, shoulder blades, long bones with knobbed ends, hands closed
+round the people's grip (`life.points` `weapon_r`, `weapon_l`: the middle of the fist, the grip along the hand bone's z).
+
+- **Three variants:** bare (coat `bare`); ragged (outfits `skeleton_rags`, `skeleton_sword`, coat `peat`); mailed (`skeleton_mail`,
+  `skeleton_axe`, coat `tomb`). Weapons are outfits, so that a whole crowd of them is still one draw.
+- **Mail** is painted with the painter's `"kind": "weave"` spots: rows of rings two texels across, every other row set over by
+  half a ring, counted in the strip's own texels (a dark gap under each ring, a pale glint on its crown), rust at the hems and
+  round the tears. Any species or outfit can use it.
+- **Every piece is rigid on one bone**, so the figure can come apart. The heap, the rise, the fall and the reassembly are written in
+  the generator as where each piece lies on the floor, and worked back to joint values there (`locals_of`, `sequence`).
+- **Clips:** `stand`, `walk`, `rear` and `strike` (one hand), `rear_2h` and `strike_2h`, `hurt`, `dead` (falls apart, 0.9 s),
+  `heap` (bones on the floor, skull uppermost), `rise` (1 s, from the ground up, skull last), `reassemble` (from `dead`, 1.2 s).
+  One-shots are played by phase, so the fight sets the clock.
+- **It is not named `skeleton` on purpose.** `DungeonBestiary` draws any species the kit has, so that name would have swapped the
+  look in by itself. The swap is combat-feel's or scenes'; the hook proposed is in the requests note.
+- **Cost:** 2064 triangles bare, 2348 ragged, 2448 mailed; 18 bones. The bare figure is baked. A figure with outfits is built when
+  its crowd is first made (1 to 2 s on this PC), so make the crowds while the dungeon loads, not when the first one rises.
+- **Pictures:** `game/tools/creatures/skeleton_concept.gd` (sheet beside a villager; `clip=`, `phase=`), and
+  `game/tools/creatures/skeleton_frames.gd` (in `scenes/dungeon/dungeon.tscn` under a torch and under cool light;
+  `only=variants,heap,rise,idle,walk,blow_1h,blow_2h,hit,fall,reassemble,blow_1h_close,blow_2h_close`; on the vault hall's stone floor near the altar, the lens at a player's eye height 3.5 m off, the close rows 1.8 m off). Frames: `skeleton_concept`, `skeleton_dungeon`,
+  `skeleton_poses`, `skeleton_heap` (the folded heap under both lights, and a moment of each blow close). The tool hides the
+  hall's scale figure (`ScaleFigure_0`) and the hero.
+
 ## Who uses what
 
 - **Bramble** (`game/mounts/horse_body.gd`): gait phase comes from the ride's own stride, so `footfall` and the hooves
@@ -136,25 +164,31 @@ y.setup(world, clock, null, {
   a caption only within 28 m.
 - **Level:** `tools/audio_synth/voice_levels.py` sets every `db` from the measured loudness; `--check` fails if one has drifted.
 - **Bramble** nickers when her rider comes back to her and neighs when a fight starts within 25 m (`game/mounts/horse_voice.gd`).
-- **Dungeon rats and bats** keep the cues they had. The wolves' and spiders' hurt and wind-up sounds are asked of combat-feel.
+- **Dungeon rats and bats** keep the cues they had.
+- **In a fight** (`_fight_voice`): a wolf growls as its wind-up begins, yelps when its hp drops (not twice within 0.45 s) and
+  whimpers as it dies; a giant spider hisses and shrieks. Rows `windup`, `hurt`, `kill` in `animal_voices.json`; any kind with
+  those rows speaks. Wolves come from the valley's encounters; a dungeon's beasts from `voices.fighters` (rows as a
+  bestiary's `get_lock_on_candidates` gives them; AiDirector hands it the valley's barrow) or `watch_fighters(rows)`.
 
 ## Standing on stepped ground
 
 `CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
 0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
 
-## Gates (2026-12-17, with integration 0c73f7d5 and cloud F's c0f6835b merged in)
+## Gates (2026-12-18: test_creatures 182/182 rerun on integration abe8c832 merged with the weave; 2026-12-17: the first six rerun with integration ef298243 merged in, the rest as of 0c73f7d5)
 
 | Gate | Result |
 | --- | --- |
-| `creatures/tests/test_creatures.gd` (mirror, tack, planted feet, nothing in the ground, hoofbeats, mod pack) | 177/177 |
+| `creatures/tests/test_creatures.gd` (mirror, tack, planted feet, nothing in the ground, hoofbeats, mod pack) | 182/182 |
 | `ai/tests/test_yard_animals.gd` (place, pens as closed rings, terrain digest, level feet, greeting, night, draws) | 19/19 |
 | `creatures/tests/test_creature_voices.gd` | 14/14 |
 | `world/settlement/tests/test_settlement_animals.gd` (cloud F's; region on and off) | 42 lines pass, none fail |
 | `world/canopy/tests/test_canopy_fade.gd` | 14/14 |
-| test_ride_pose (legs against the horse as drawn, feet on the treads), test_horse_ride, test_valley_mounts | 31/31, 39/39, 100/100 |
+| `world/dungeons/tests/test_ws8_dungeon_occupants.gd` | 11/11 |
+| test_ride_pose (legs against the horse as drawn, feet on the treads) | 31/31 |
+| test_horse_ride, test_valley_mounts | 39/39, 100/100 |
 | test_valley_life, test_ai_round_three, test_combat_brains, test_valley_soak | 17/17, 9/9, 17/17, 9/9 |
-| ws8 occupants, test_world_audio_bridge | 11/11, 83/83 |
+| test_world_audio_bridge | 83/83 |
 
 Run before that merge, on integration 0df08346: species hooks 10, lurk lock 6, ranged spells 8, valley barrow 5, casters 27, raw RNG 12
 (all pass); data_tools_ci 55/55; test_overhaul_p6b_live_combat 8/10 (P6B-08 and P6B-09, older failures listed in
@@ -166,10 +200,10 @@ Draw calls from eye height, mean and worst of eight headings, with the tame anim
 | --- | --- | --- |
 | Square | 167 / 204 | 162 / 197 |
 | Stable paddock | 165 / 228 | 160 / 217 |
-| Cow field | 156 / 248 | 150 / 237 |
-| Sheep fold | 166 / 224 | 158 / 218 |
+| Cow field | 157 / 256 | 151 / 242 |
+| Sheep fold | 166 / 230 | 159 / 223 |
 
-These were counted before the goat pen and the sheep fold moved and the cow field shrank; they have not been counted again.
+Counted again on ef298243, after the goat pen and the sheep fold moved and the cow field shrank (`only=draws`).
 
 ## Frames
 
@@ -187,6 +221,9 @@ Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the dra
   in the valley with `only=canopy`). It is not in the game yet: the tree material is cloud D's and the camera is combat-feel's. The
   patch for the first is in the requests folder; the second calls `CanopyFade.follow` once a frame.
 - **The rider's seat** is combat-anim's: at the halt his knee joint is above his hip joint, which reads as a jockey's seat. At the
-  gallop his knee is so far forward that the stirrup leather stands off his leg.
-- **The lying cow's tail** lies a hand above the grass.
+  gallop his knee is so far forward that the stirrup leather stands off his leg. Their new seat (c8050682) is not in integration
+  yet; the leather at the gallop is to be looked at again when it is.
 - **Farm animals have no pain calls in play**, because nothing can hurt them. The takes exist.
+- **The skeleton's heap** keeps thigh and shin joined (one chain); the knees are folded flat so the legs lie in the pile.
+- **The rider's stirrup leather at the gallop** waits for combat-anim's seat (c8050682), still not in integration abe8c832.
+- **skeleton_risen in play** is combat-feel's mapping in DungeonBestiary (asked 2026-12-18); scenes retakes the vault frames after.

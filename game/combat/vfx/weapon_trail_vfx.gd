@@ -44,6 +44,10 @@ var trail_color: Color = TRAIL_PRESETS["steel"]
 var fade_duration: float = DEFAULT_FADE_SEC
 var min_sample_dist: float = 0.008
 var near_fade := NEAR_FADE_WORLD
+## The eye a first-person weapon is drawn for, or null. That weapon has a field of view of its own (ViewModel.VM_FOV), so
+## its sockets' world places are not where it is seen; and it moves with the eye. With a lens the samples are kept
+## in the eye's own frame and laid out where the weapon is seen (ViewModel.seen_at).
+var lens: Camera3D = null
 
 var _ribbon_mi: MeshInstance3D = null
 var _ribbon_mesh: ArrayMesh = null
@@ -67,6 +71,7 @@ var _built: bool = false
 func _init() -> void:
 	name = "WeaponTrailVfx"
 	top_level = true
+	process_priority = 100        # after the hands: the ribbon ends at the steel as it is drawn this frame
 	_ensure_built()
 
 
@@ -203,6 +208,10 @@ func clear() -> void:
 ## Records one world-space (base, tip) sample into the 14-slot ring buffer and rebuilds the ribbon.
 func sample_points(base_world: Vector3, tip_world: Vector3) -> void:
 	_ensure_built()
+	if _through_lens():
+		var to_eye := lens.global_transform.affine_inverse()
+		base_world = to_eye * base_world
+		tip_world = to_eye * tip_world
 	if not _samples.is_empty():
 		var last: Dictionary = _samples[_samples.size() - 1]
 		var db := (last["base"] as Vector3).distance_to(base_world)
@@ -263,6 +272,10 @@ func spawn_clash_sparks(
 
 	_sync_sparks_multimesh()
 	return spawn_n
+
+
+func _through_lens() -> bool:
+	return lens != null and is_instance_valid(lens) and lens.is_inside_tree()
 
 
 func _process(delta: float) -> void:
@@ -405,6 +418,11 @@ func _rebuild_ribbon_mesh() -> void:
 	var m := smooth_base.size()
 	if m < 2:
 		return
+	if _through_lens():
+		var from_eye := lens.global_transform
+		for i in m:
+			smooth_base[i] = ViewModel.seen_at(lens, from_eye * smooth_base[i])
+			smooth_tip[i] = ViewModel.seen_at(lens, from_eye * smooth_tip[i])
 
 	var inv_xf := global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null

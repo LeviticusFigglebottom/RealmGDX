@@ -495,7 +495,8 @@ func t_fp_viewmodel() -> void:
 					clear += 1
 		check(total >= 20 and clear >= total * 0.9, "%s: the target's head is in view and not behind the weapon (%d of %d samples clear)" % [fam, clear, total])
 		# The rest pose is low and to the right: the grip in the lower-right quarter of the screen.
-		var g := pc.vm.camera.global_transform.affine_inverse() * (pc.vm.weapon.global_position)
+		# the grip is where the hand is: a long haft is held some way up (ViewStances.CHOKE), so the weapon's own origin is not it
+		var g := pc.vm.camera.global_transform.affine_inverse() * ((pc.vm.arm_r.get_node("Socket") as Node3D).global_position)
 		var gn := Vector2(g.x / -g.z / (tan(deg_to_rad(pc.vm.camera.fov) * 0.5) * 16.0 / 9.0), g.y / -g.z / tan(deg_to_rad(pc.vm.camera.fov) * 0.5))
 		check(gn.x > 0.3 and gn.y < -0.3, "%s held low-right (grip at screen %.2f, %.2f)" % [fam, gn.x, gn.y])
 		await _clear()

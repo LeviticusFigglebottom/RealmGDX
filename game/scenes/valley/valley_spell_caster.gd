@@ -490,6 +490,16 @@ func will_of(actor_id: int) -> Dictionary:
 	return will[actor_id]
 
 
+## True when the slot's readied bolt would be refused for Will (charge_will's own rule), so the staff strikes instead.
+func will_short(player_slot: int) -> bool:
+	var p: Dictionary = players.get(player_slot, {})
+	if p.is_empty():
+		return false
+	var w := will_of(int(p.actor))
+	var cost := float(data.spell(String(spell_of(player_slot).bolt)).get("will_cost", 0.0)) * float(knobs["magic.cost_scale"])
+	return float(w.cur) - cost < -0.5 * float(w.max)
+
+
 ## Spends a spell's Will for `actor_id` (MagicSystem's rule: overcast into debt down to -50 % of the pool, refused
 ## below). Returns {why ("" or "not enough will"), cost, over (the overspend: MagicSystem's backlash chance)}.
 func charge_will(actor_id: int, spell_id: String) -> Dictionary:

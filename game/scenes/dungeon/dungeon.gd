@@ -193,6 +193,16 @@ func _ready() -> void:
 
 ## A player's session: a real window, the game's own main loop (no `--script` test or capture), no view argument;
 ## or `--player-session` after `--`.
+## The name the vault's puzzles and traps write on the strip: in a player's session the created hero's own name
+## ("Delver Slot 0" read as a developer's label there); elsewhere (tests, tools) the old label, as their checks expect.
+func _delver_name() -> String:
+	if _player_session():
+		var cr: Variant = HeroLook.creator_for_slot(local_slot).get("name", "")
+		if cr is String and String(cr).strip_edges() != "":
+			return String(cr).strip_edges()
+	return "Delver Slot %d" % local_slot
+
+
 func _player_session() -> bool:
 	if player_session_override >= 0:
 		return player_session_override == 1   # set before the vault enters the tree (tests)
@@ -465,7 +475,7 @@ func _build_reliquary_bridge() -> void:
 	add_child(reliquary_bridge)
 	reliquary_bridge.setup(altar_pos, DungeonReliquaryBridge.DEFAULT_SEED, DungeonReliquaryBridge.DEFAULT_VAULT_NAME, null, _audio)
 	reliquary_bridge.register_slot(local_slot, 5001 + local_slot, {
-		"actor_name": "Delver Slot %d" % local_slot,
+		"actor_name": _delver_name(),
 		"weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG,
 	})
 	reliquary_bridge.panel_closed.connect(_on_reliquary_panel_closed)
@@ -570,7 +580,7 @@ func _hazards_build_warden() -> void:
 		"warden": w_pos,
 		"warden_voxel": w_xz,
 	}, DungeonHazardsWarden.DEFAULT_SEED, null, _audio, cfg.collision_enabled)
-	hazards_warden.register_slot(local_slot, {"actor_name": "Delver Slot %d" % local_slot})
+	hazards_warden.register_slot(local_slot, {"actor_name": _delver_name()})
 	hazards_warden.panel_closed.connect(_hazards_on_panel_closed)
 
 
@@ -674,7 +684,7 @@ func _alcove_build_sanctuary() -> void:
 		"stations": stations_w,
 		"station_voxels": stations_v,
 	}, DungeonAlchemyAlcove.DEFAULT_SEED, null, _audio, hazards_warden, cfg.collision_enabled)
-	alcove_sanctuary.register_slot(local_slot, {"actor_name": "Delver Slot %d" % local_slot})
+	alcove_sanctuary.register_slot(local_slot, {"actor_name": _delver_name()})
 	alcove_sanctuary.panel_closed.connect(_alcove_on_panel_closed)
 
 
@@ -968,7 +978,7 @@ func _make_materials() -> void:
 	_mat_voxel.set_shader_parameter(&"conditions", cfg.voxel_conditions)
 	_mat_voxel.set_shader_parameter(&"sky_floor", cfg.voxel_sky_floor)
 	_mat_glow = ShaderMaterial.new()
-	_mat_glow.shader = load("res://shaders/voxel_glow.gdshader")
+	_mat_glow.shader = VAULT_GLOW_SHADER       # voxel_glow's look, with the interior cut (0 unless a view is in)
 	_mat_glow.set_shader_parameter(&"energy", cfg.voxel_glow_energy)
 
 
@@ -1047,8 +1057,12 @@ func start_visual_tiles() -> void:
 	var tiles := _xz_tiles(vol.get_size(), visual_chunk_voxels)
 	var meshes: Array = []
 	meshes.resize(tiles.size())
+	# P1 perf (round eight): same-looking solid faces merged (VoxelVolume.build_mesh_merged: the same picture, the
+	# Flagon's tiles were 13.5 M vertices and a 150-200 ms GPU upload behind play)
+	var merged := vol.has_method(&"build_mesh_merged") and OS.get_environment("REALM_NO_MERGED_MESH") == ""
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
-		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
+		meshes[i] = vol.build_mesh_merged(tiles[i].position, tiles[i].end, sc, off) if merged \
+			else vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
 		tiles.size(), -1, true, "dungeon visual tiles")
 	# The collision chunks' greedy face soup is also what the solid voxels cast (WS9b, world/shadow_proxy.gd), so
 	# it is built even without collision.
@@ -2271,7 +2285,67 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 
 
+## InteriorView on the vault's own voxels (scenes lane, round eight; combat-feel mounts the view). The vault keeps its
+## own material; while a view is set its cut (the view's `cut`, hero and foe) drives the voxel shader's CanopyFade test
+## (shaders/canopy_cut.gdshaderinc, the same sum and grain as world/interior_cut.gdshader, at the interior's 0.45-0.75 m
+## radius), so walls and posts between the lens and the fight drop out. With no view, canopy_cut stays 0: the shader
+## and every parameter are as before, so the vault looks exactly as it did.
+const INTERIOR_CUT_RADIUS := Vector2(0.45, 0.75)
+const VAULT_GLOW_SHADER := preload("res://scenes/dungeon/vault_glow_cut.gdshader")
+var _iview: InteriorView = null
+
+
+## Combat-feel's mount calls this with its view on the way in, and with null on the way out.
+func use_interior_view(v: InteriorView) -> void:
+	_iview = v
+	if v != null:
+		v.material()                 # (the view writes its hero and foe into its material: make sure there is one)
+	_sync_interior_cut()
+
+
+## The view in force: the one given to use_interior_view, else the one combat-feel's mount set on the hero's
+## controller (PlayerController.interior, vault_fight.gd `_mount_feel`), so the mount needs no call into this file.
+func interior_view_in_use() -> InteriorView:
+	if _iview != null:
+		return _iview
+	if vault_hero_pc != null and is_instance_valid(vault_hero_pc):
+		return vault_hero_pc.interior
+	return null
+
+
+func _sync_interior_cut() -> void:
+	if _mat_voxel == null:
+		return
+	var v := interior_view_in_use()
+	var cut := 0.0
+	if v != null:
+		v.material()                 # (the view writes its hero and foe only into a material it has made)
+		cut = v.cut
+	var mats: Array[ShaderMaterial] = [_mat_voxel]
+	if _mat_glow != null and _mat_glow.shader == VAULT_GLOW_SHADER:
+		mats.append(_mat_glow)
+	if cut <= 0.0:
+		for m: ShaderMaterial in mats:
+			var now: Variant = m.get_shader_parameter(&"canopy_cut")
+			if now != null and float(now) != 0.0:
+				m.set_shader_parameter(&"canopy_cut", 0.0)
+		return
+	var vm := v.material()
+	var hero_v: Variant = vm.get_shader_parameter(&"hero")
+	var foe_v: Variant = vm.get_shader_parameter(&"foe")
+	var hero: Vector3 = hero_v if hero_v is Vector3 else Vector3.ZERO
+	var foe: Vector3 = foe_v if foe_v is Vector3 else hero + Vector3(0, 1, 0)
+	for m: ShaderMaterial in mats:
+		m.set_shader_parameter(&"canopy_cut", cut)
+		m.set_shader_parameter(&"canopy_hero", hero + Vector3(0.0, 1.0, 0.0))
+		m.set_shader_parameter(&"canopy_foes", PackedVector4Array([Vector4(foe.x, foe.y, foe.z, 1.0), Vector4(), Vector4(), Vector4()]))
+		m.set_shader_parameter(&"canopy_radius", INTERIOR_CUT_RADIUS)
+		# Nothing at or below the hero's feet is cut (the interior's 0.15 m): measured from the voxels' own origin.
+		m.set_shader_parameter(&"canopy_trunk_m", hero.y - global_position.y + 0.15)
+
+
 func _process(delta: float) -> void:
+	_sync_interior_cut()
 	var hud_blocked := is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open() \
 		or (vault_hud != null and is_instance_valid(vault_hud) and vault_hud.is_any_modal_open())
 	_update_player_hud(delta, hud_blocked)

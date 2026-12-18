@@ -771,7 +771,7 @@ func _format_row_button_text(r: Dictionary) -> String:
 	# Rumour or Notice
 	var bdg: String = String(r.get("badge", "◆ RUMOUR"))
 	var date_s: String = PlayerWords.dated(String(r.get("date", "")))
-	var line_s: String = String(r.get("text", "")).strip_edges()
+	var line_s: String = PlayerWords.our_names(String(r.get("text", ""))).strip_edges()
 	if line_s.length() > 76:
 		line_s = line_s.substr(0, 73) + "..."
 	return "%s (%s) — %s" % [bdg, date_s, line_s]
@@ -965,7 +965,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 
 	var dtitle := Label.new()
 	dtitle.theme_type_variation = "HeadingLabel"
-	dtitle.text = String(item.get("title", "Notice"))
+	dtitle.text = PlayerWords.our_names(String(item.get("title", "Notice")))
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dtitle.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(dtitle)
@@ -1046,7 +1046,7 @@ func _render_chronicle_tab() -> void:
 			var e: Dictionary = e_v
 			var wl_pref: String = "◆ " if bool(e.get("worldline", false)) else "• "
 			var eline := Label.new()
-			eline.text = "%s%s — %s" % [wl_pref, PlayerWords.dated(String(e.get("date", ""))), String(e.get("body", e.get("text", "")))]
+			eline.text = "%s%s — %s" % [wl_pref, PlayerWords.dated(String(e.get("date", ""))), PlayerWords.our_names(String(e.get("body", e.get("text", ""))))]
 			eline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			eline.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(eline)

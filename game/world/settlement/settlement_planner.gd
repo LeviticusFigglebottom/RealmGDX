@@ -409,6 +409,11 @@ static func profiles(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 			if not used_l.has(String(lm)):
 				landmark = String(lm)
 				break
+		if landmark == "":                                # the trade's own are taken: any other trade's not yet in the valley
+			for tr_l: Dictionary in r["trades"]:
+				for lm: Variant in tr_l.get("landmarks", []):
+					if landmark == "" and not used_l.has(String(lm)):
+						landmark = String(lm)
 		pf["landmark"] = landmark
 		used_l[landmark] = true
 		used_p[best_p] = true
@@ -610,7 +615,7 @@ class _Ctx:
 	## The level of ground under `rc`: the hamlet's own when inside its disc, else the mean (null when too rough).
 	## A pad whose apron could reach the hamlet's level disc takes the disc's level: the plan's pad stays level
 	## (test_region_pages) and the plot sits flush with the street.
-	func level(rc: Rect2) -> Variant:
+	func level(rc: Rect2, limit := -1.0) -> Variant:
 		var c: Vector2 = hm["pos"]
 		var far := maxf(maxf(absf(rc.position.x - c.x), absf(rc.end.x - c.x)), maxf(absf(rc.position.y - c.y), absf(rc.end.y - c.y)))
 		if far * 1.415 <= level_r:
@@ -628,7 +633,7 @@ class _Ctx:
 				hi = maxf(hi, h)
 				z += 2.0
 			x += 2.0
-		if hi - lo > float(r["plots"]["relief_m"]):
+		if hi - lo > (float(r["plots"]["relief_m"]) if limit < 0.0 else limit):
 			return null
 		if on_disc:
 			return float(hm["ground_y"])
@@ -755,6 +760,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			if cx.pads_ok(pad):
 				_pad(cx, _group(cx, at, si, k), pad)
 			k += float(lanes["step_m"])
+	# The arrival, known before any plot: the lines from it to the landmark and the inn are kept clear (plots.sight_m wide).
+	var arrival := _arrival(design, hm, c, cx.streets)
+	var sight_half := float(plots.get("sight_m", 0.0)) * 0.5 * spread
+	var sight_to: Array[Vector2] = []                # the landmark and the inn, once they stand
 	# ---- plots along the frontages, round-robin over the streets so every street grows.
 	var target := int((plots["count"] as Array)[wealth])
 	var pop := int(hm.get("population", 0))
@@ -800,9 +809,24 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var tries := 0
 	var head_since := 0
 	var open := range(cx.streets.size())
+	# A trade's water work (trades[].work_by_water: the fishery) waits for a frontage near the river: within
+	# plots.water_slack_m of the street point nearest it, at most plots.water_patience tries, never past the room left.
+	var by_water: Array = tr.get("work_by_water", [])
+	var water_best := INF
+	if not by_water.is_empty():
+		for st_w: Dictionary in cx.streets:
+			var pts_w: PackedVector2Array = st_w["points"]
+			var kw := 0.0 if bool(st_w["ring"]) else rc + 3.0
+			while kw <= poly_len(pts_w):
+				var pw: Vector2 = poly_at(pts_w, kw)[0]
+				water_best = minf(water_best, float(RegionPlan.river_at(cx.design.plan, pw.x, pw.y)["edge_m"]))
+				kw += 4.0
+	var water_slack := float(plots.get("water_slack_m", 18.0))
+	var water_patience := int(plots.get("water_patience", 60))
 	while buildings.size() < target and not open.is_empty() and tries < 400:
 		tries += 1
-		if not work.is_empty() and tries - head_since > 24:
+		var waits := not work.is_empty() and by_water.has(String(work[0])) and tries - head_since <= water_patience
+		if not work.is_empty() and tries - head_since > (water_patience + 24 if by_water.has(String(work[0])) else 24):
 			cx.miss("dropped_" + String(work[0]))       # no room for it here: the next one tries
 			work.remove_at(0)
 			head_since = tries
@@ -842,7 +866,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var nrm := Vector2(-tg.y, tg.x) * side
 		var role := "home"
 		var type2 := ""
-		if not work.is_empty():
+		var far_water := waits and float(RegionPlan.river_at(cx.design.plan, p0.x, p0.y)["edge_m"]) > water_best + water_slack
+		if far_water and buildings.size() + work.size() >= target:
+			cx.miss("water_wait")                         # the last room is the water work's: this frontage stays open
+			continue
+		if not work.is_empty() and not far_water:
 			type2 = String(work[0])
 			role = "inn" if type2 == "tavern" else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
 		else:
@@ -876,9 +904,17 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		if not cx.dry(foot):
 			cx.miss("wet")
 			continue
+		if sight_half > 0.0 and sight_to.any(func(tgt: Vector2) -> bool: return _crosses(foot.grow(sight_half), arrival, tgt)) \
+				and (role == "home" or tries - head_since <= 12):
+			cx.miss("sight")                              # the views from the arrival to the landmark and the inn stay open
+			continue
 		var y: Variant = cx.level(foot.grow(1.0))
 		if y == null:
 			cx.miss("relief")
+			continue
+		# A home needs level ground round it for its yard (the dressing's ringed yard and garden).
+		if role == "home" and cx.level(foot.grow(float(plots.get("yard_room_m", 0.0))), float(plots.get("yard_relief_m", 1.5))) == null:
+			cx.miss("yard_relief")
 			continue
 		var door := bc + SitePlan.turn(rot, Vector2(0.0, half.y))
 		var edge := p0 + nrm * float(st3["half_width"])
@@ -933,7 +969,9 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		_pad(cx, g, pads)
 		_part(cx, g, bid, "structure", model, bc, rot, 101 + buildings.size() * 13 + (cx.s % 89), float(y), bstyle)
 		cx.occupied.append(grown)
-		if not work.is_empty():
+		if role == "landmark" or role == "inn":
+			sight_to.append(bc)
+		if not work.is_empty() and not far_water:
 			work.remove_at(0)
 			head_since = tries
 		var across := absf(tg.x) * wh.x + absf(tg.y) * wh.y
@@ -1093,7 +1131,24 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		"pattern": String(pf["pattern"]), "landmark": String(pf.get("landmark", "")), "inn": String(inn_v.get("id", "")), "fit": pf["fit"], "buildings": buildings, "centre_pieces": pieces,
 		"lamps": lamps, "streets": street_recs, "fields": fields, "sites": sites.map(func(x: Dictionary) -> String: return String(x["id"])),
 		"max_reach": max_reach, "misses": cx.why}
-	# Where a traveller arrives: on the first real road just inside the settlement's edge, looking in (first impression).
+	var arr := arrival
+	rec["arrival"] = _snap(arr)
+	rec["arrival_look"] = c
+	rec["signature"] = signature(rec)
+	return {"record": rec, "sites": sites}
+
+
+## True when the segment a-b passes through `rc` (sampled every 0.5 m).
+static func _crosses(rc: Rect2, a: Vector2, b: Vector2) -> bool:
+	var n := maxi(1, int(ceil(a.distance_to(b) / 0.5)))
+	for i in n + 1:
+		if rc.has_point(a.lerp(b, float(i) / float(n))):
+			return true
+	return false
+
+
+## Where a traveller arrives at a settlement: on the first real road just inside its edge, looking in (first impression).
+static func _arrival(design: RegionDesign, hm: Dictionary, c: Vector2, streets_of: Array) -> Vector2:
 	# Inside, so the hamlet the traveller is at (ValleyWorld.hamlet_containing: the plan pad) is this one on arrival.
 	# The plan's own road is walked out from the hamlet's node to the first point past the edge (a street inside may
 	# stop short of it); without one, the first real street, else due east.
@@ -1127,14 +1182,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 				arr_found = true
 				break
 	if not arr_found:
-		for st6: Dictionary in cx.streets:
+		for st6: Dictionary in streets_of:
 			if bool(st6["real"]):
 				arr = poly_at(st6["points"], minf(arr_m, poly_len(st6["points"])))[0]
 				break
-	rec["arrival"] = _snap(arr)
-	rec["arrival_look"] = c
-	rec["signature"] = signature(rec)
-	return {"record": rec, "sites": sites}
+	return arr
 
 
 # ------------------------------------------------------------------ the whole valley

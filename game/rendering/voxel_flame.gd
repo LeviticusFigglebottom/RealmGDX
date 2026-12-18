@@ -4,6 +4,8 @@ extends MultiMeshInstance3D
 ## amber to deep red. One MultiMesh per flame; `size` scales it (torch ~0.6, brazier ~1.4).
 ## WS9b: with `field` set (a VoxelFlameField, rendering/voxel_flame_field.gd) the flame draws nothing itself and the
 ## field draws every registered flame's cubes, the same cubes, colours and motion, in one MultiMesh.
+## P1 perf (round six): a fielded flame runs no script after _ready; the field's shader (rendering/voxel_fire.gdshader)
+## moves its cubes on the GPU from the seeds and phase set here. A lone flame still poses its own cubes.
 
 const HEAT: Array[Color] = [Color(1.25, 0.70, 0.20), Color(1.20, 0.42, 0.06), Color(0.95, 0.17, 0.02), Color(0.36, 0.03, 0.005)]
 
@@ -14,8 +16,6 @@ var _seeds: PackedFloat32Array
 var _t := 0.0
 var _t0 := 0.0                        # the flame's own phase, 0..1
 var field: Node = null               # VoxelFlameField, set before _ready (null: this flame draws itself)
-var xforms: Array[Transform3D] = []  # with a field: each cube's local transform this frame (cube size `voxel`)
-var colors: PackedColorArray
 var last_xform := Transform3D()      # the last cube posed (tests compare a fielded and a lone flame)
 var last_color := Color()
 
@@ -41,10 +41,19 @@ func _ready() -> void:
 	_t0 = RealmRng.draw_f01(1, eid, RealmRng.STREAM_FIRE_SPREAD, key, cubes)
 	_t = _t0 * 10.0
 	if field != null:
-		xforms.resize(cubes)
-		colors.resize(cubes)
 		multimesh.visible_instance_count = 0
 		field.call(&"register", self)
+		set_process(false)
+
+
+## The cubes' seeds (the field's shader reads them per instance).
+func seeds() -> PackedFloat32Array:
+	return _seeds
+
+
+## The flame's own phase, 0..1.
+func phase() -> float:
+	return _t0
 
 
 func _process(delta: float) -> void:
@@ -56,12 +65,8 @@ func _process(delta: float) -> void:
 		var c := heat(posed[2])
 		last_xform = x
 		last_color = c
-		if field != null:
-			xforms[i] = x
-			colors[i] = c
-		else:
-			multimesh.set_instance_transform(i, x)
-			multimesh.set_instance_color(i, c)
+		multimesh.set_instance_transform(i, x)
+		multimesh.set_instance_color(i, c)
 
 
 ## One cube of a flame `t` seconds old: [place in voxels over the base, scale in voxels, heat 0 the core .. 1 the dying
