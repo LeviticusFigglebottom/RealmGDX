@@ -456,6 +456,9 @@ func _hours(v: LivingValley, far := false) -> void:
 	if String(_a.get("views", "")) == "rim":            # close under the mountains, and across the whole valley to the far side
 		views = [["east_out", Vector3(225, 0, 60), Vector3(300, 0, 60)], ["corner_across", Vector3(-225, 0, 225), Vector3(0, 0, 0)],
 			["north_out", Vector3(90, 0, -225), Vector3(90, 0, -300)], ["west_along", Vector3(-225, 0, -60), Vector3(-225, 0, -300)]]
+	var keep := String(_a.get("views", ""))
+	if keep != "" and keep != "rim":                     # views=square: one view an hour (the dusk-to-dawn sheet)
+		views = views.filter(func(vw: Array) -> bool: return String(vw[0]) in keep.split(","))
 	v.hud.visible = false
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = false
@@ -465,12 +468,50 @@ func _hours(v: LivingValley, far := false) -> void:
 		for vw: Array in views:
 			await _stand(v, vw[1], vw[2], 0.16 if far else -0.14)
 			await _save("%s_%05.2f_%s" % ["41_far" if far else "40_hour", float(hs), vw[0]])
+			if String(_a.get("probe", "")) != "":
+				_probe_near(v.player_actor.global_position, float(_a.probe))
 	v.player_ctrl.cam.far = own_far
 	v.atmosphere_rig.set_hour(18.0, false)
 	v.hud.visible = true
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = true
 	v.player_ctrl.input_enabled = true
+
+
+## `probe=R`: every light within R m of the hero, and every drawn thing within R m with an unshaded or glowing look.
+func _probe_near(at: Vector3, r: float) -> void:
+	for n: Node in root.find_children("*", "Light3D", true, false):
+		var l := n as Light3D
+		if l.is_visible_in_tree() and l.global_position.distance_to(at) < r + (l.get("omni_range") if l is OmniLight3D else 0.0):
+			print("first_look: probe light %s d=%.1f e=%.2f range=%s col=%s shadow=%s" % [l.get_path(), l.global_position.distance_to(at), l.light_energy, l.get("omni_range"), l.light_color, l.shadow_enabled])
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		var box := g.global_transform * g.get_aabb()
+		if box.grow(r).has_point(at) and box.size.length() < 60.0:
+			var mats := []
+			var mo := g.material_override
+			if mo != null:
+				mats.append(mo)
+			if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
+				for i in (g as MeshInstance3D).mesh.get_surface_count():
+					var m := (g as MeshInstance3D).get_active_material(i)
+					if m != null:
+						mats.append(m)
+			elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null and (g as MultiMeshInstance3D).multimesh.mesh != null:
+				var mm := (g as MultiMeshInstance3D).multimesh.mesh
+				for i in mm.get_surface_count():
+					if mm.surface_get_material(i) != null:
+						mats.append(mm.surface_get_material(i))
+			var notes := []
+			for m: Material in mats:
+				if m is BaseMaterial3D:
+					var bm := m as BaseMaterial3D
+					notes.append("std unshaded=%s emit=%s %s" % [bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, bm.emission_enabled, bm.emission if bm.emission_enabled else ""])
+				elif m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+					notes.append("shader %s" % (m as ShaderMaterial).shader.resource_path.get_file())
+			print("first_look: probe geom %s box=%s %s" % [g.get_path(), box, notes])
 
 
 ## `only=cost` (run it alone on the PC: `gdrun.sh -m`): what the view distance, the fires, the mist and a talk's camera
@@ -694,8 +735,23 @@ func _yard(v: LivingValley) -> void:
 	await _stand(v, p0, p0 + Vector3(10, 0, 8))
 	if String(_a.get("yard", "walk")) == "walk":
 		await _walk_to(v, [Vector3(-14, 0, -11), Vector3(2, 0, -1), Vector3(12, 0, 8), Vector3(27, 0, 12.5), Vector3(31, 0, 14)], "60_yard", 1.6, 70.0)
+	# Who is on the post: Ser Aldric's schedule row and the yard's duelist (he is one man: the duelist shows him).
+	if v.ai_director != null and v.ai_director.residents != null:
+		var al: Variant = v.ai_director.residents.agent("ser_aldric")
+		if al != null:
+			print("first_look: yard %s: ser_aldric zone=%s activity=%s phase=%s pos=%s" % [_a.get("yard_hour", "12"), al.zone, al.activity, al.phase, al.pos])
+		var st: Dictionary = v.combat_encounters.call(&"get_target_status", "duelist_ser_aldric") if v.combat_encounters != null else {}
+		print("first_look: yard duelist present=%s pos=%s on_post=%s" % [st.get("present", "?"), st.get("pos", "?"), v.ai_director.residents.is_duelist_on_post()])
 	# The yard itself, from each side and from within (the straight walk from the square ends against a hand cart).
 	var yard := Vector3(34.0, 0.0, 16.0)
 	for s: Array in [["west", Vector3(-8, 0, -2)], ["south", Vector3(0, 0, 9)], ["east", Vector3(9, 0, 1)], ["north", Vector3(1, 0, -9)], ["within", Vector3(-2.5, 0, 1.5)]]:
 		await _stand(v, yard + (s[1] as Vector3), yard, -0.12, 1.5)
 		await _save("61_yard_%s" % s[0])
+	if v.combat_encounters != null:                  # Ser Aldric himself, from four steps off, as a player who comes to spar
+		var dst: Dictionary = v.combat_encounters.call(&"get_target_status", "duelist_ser_aldric")
+		if bool(dst.get("present", false)):
+			var at: Vector3 = dst["pos"]
+			var off := (yard - at).normalized() if (yard - at).length() > 0.5 else Vector3(0, 0, 1)
+			var side := Vector3(-off.z, 0.0, off.x)
+			await _stand(v, at + off * 4.0 - side * 1.2, at + side * 1.8, -0.10, 1.5)   # the hero a step aside, so he is not behind her
+			await _save("61_yard_aldric")

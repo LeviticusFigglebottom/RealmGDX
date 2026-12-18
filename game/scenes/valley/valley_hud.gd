@@ -883,6 +883,8 @@ func _sync_compass_and_prompt_from_parent() -> void:
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
+	if parent_scene.has_method(&"interact_prompt"):   # scenes, round seven: the prompt and the key come from one pick
+		return String(parent_scene.call(&"interact_prompt"))
 	var flagon_txt := FlagonDoor.prompt_for(parent_scene, player_pos)  # WS2: the Flagon's door
 	if flagon_txt != "":
 		return flagon_txt

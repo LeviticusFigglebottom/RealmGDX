@@ -293,6 +293,22 @@ static func blue_factor_for_hour(hour_f: float) -> float:
 	return smoothstep(18.6, 19.7, hour_f) * (1.0 - smoothstep(20.0, 21.2, hour_f))
 
 
+## Rose-hour weight: the afterglow between the gold and the blue (round six): the sun just under the hills, the haze
+## and the far snow pink. Evening full 19:12-19:30, gone by 20:06; at dawn full 05:12-05:24.
+static func rose_factor_for_hour(hour_f: float) -> float:
+	if hour_f < 12.0:
+		return smoothstep(4.6, 5.2, hour_f) * (1.0 - smoothstep(5.4, 6.1, hour_f))
+	return smoothstep(18.6, 19.2, hour_f) * (1.0 - smoothstep(19.5, 20.1, hour_f))
+
+
+## How far the sun's own light has sunk (0 by day, 1 once it is under the hills): the key light fades through the
+## gold, 18:12-19:24 in the evening and 05:12-06:36 at dawn, so 19:00 is no longer full day (round six).
+static func sun_sink_for_hour(hour_f: float) -> float:
+	if hour_f < 12.0:
+		return 1.0 - smoothstep(5.2, 6.6, hour_f)
+	return smoothstep(18.2, 19.4, hour_f)
+
+
 ## Stars for the sky's cover layer: small square lights, the same sky on every machine (a fixed hash, no RNG).
 static func _star_cover() -> ImageTexture:
 	var w := 2048
@@ -747,6 +763,9 @@ func _apply_lighting(hour_f: float) -> void:
 				fog_sky_aff = 0.25
 				fog_scatter = 0.58
 
+		# The sun sinks: its light fades through the gold, whatever the weather, before the night darkens the rest.
+		sun_energy *= lerpf(1.0, 0.38, sun_sink_for_hour(hour_f))
+
 		# Dawn and dusk. Gold: a low amber sun, a warm haze that keeps the far hills, violet in the shadows (never grey).
 		# Then blue: the sun gone, the sky deep and clear with a rose edge. An overcast evening gets half of it.
 		if w_state == "clear" or w_state == "overcast":
@@ -764,6 +783,15 @@ func _apply_lighting(hour_f: float) -> void:
 				fog_dens = lerpf(fog_dens, maxf(fog_dens, 0.0012), g)
 				glow_int = lerpf(glow_int, 0.52, g)
 				sky_night_val = maxf(sky_night_val, g * 0.16)
+			# Rose: the afterglow, the haze and the far snow pink and the sun's last light the colour of embers.
+			var r := rose_factor_for_hour(hour_f) * share
+			if r > 0.0:
+				sky_hor = sky_hor.lerp(Color("#e8908a"), r * 0.75)
+				sky_top = sky_top.lerp(Color("#4a4c8c"), r * 0.45)
+				gnd_hor = gnd_hor.lerp(Color("#9a6266"), r * 0.60)
+				sun_col = sun_col.lerp(Color("#ff7f6a"), r * 0.80)
+				fog_col = fog_col.lerp(Color("#d6939a"), r * 0.75)
+				fill_col = fill_col.lerp(Color("#9a84c8"), r * 0.60)
 			var b := blue_t * share
 			if b > 0.0:
 				sky_top = sky_top.lerp(Color("#1c3068"), b * 0.80)

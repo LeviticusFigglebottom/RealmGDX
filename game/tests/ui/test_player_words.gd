@@ -9,6 +9,9 @@ extends SceneTree
 ##   PW8  the region plan in the tree, switched on, puts its own hamlets in the list
 ##   PW9  names of our own world outside the codex: every one the game's scripts carry in a line of text is put right by
 ##        PlayerWords.our_names, and the notice toast shows them so
+##   PW10 at the display layer: with OurWorldNames installed, any Control draws those names put right (a panel's,
+##        a market row's or a map label's line, written by a sim), together with the home town's, and leaves other lines be
+##   PW11 the yard's card names Ser Aldric's hours from his schedule, in the calendar's words
 ##   PW6  control: the scan finds the words it is there to find
 ##   godot --headless --path game --script res://tests/ui/test_player_words.gd
 
@@ -16,8 +19,10 @@ const Scan := preload("res://tests/ui/player_text_scan.gd")
 const Words := preload("res://ui/codex/codex_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
+const OurWorldNames := preload("res://ui/kit/our_world_names.gd")
+const TownName := preload("res://scenes/valley/town_name.gd")
 
-const GATES := 9
+const GATES := 11
 
 var _passed := 0
 var _failed := 0
@@ -103,6 +108,22 @@ func _entries() -> void:
 	bar.queue_free()
 	_gate("PW9", carried.size() > 50 and left.is_empty() and shown != "" and world_re.search(shown) == null,
 		"names of our own world are put right wherever a line is shown", "%d lines carry one, %d not put right; the toast says: %s" % [carried.size(), left.size(), shown])
+	OurWorldNames.ensure()
+	var lab := Label.new()
+	lab.text = "Murano Wharf pays the Baltic Strand-Right Crown; mules wait at the Aosta Foothill Gate for the COMO SILK STAPLE"
+	root.add_child(lab)
+	await _frames(1)
+	var drawn := lab.atr(lab.text)
+	var held := TownName.swap(null, "Galormar")
+	var both := lab.atr("Galormar buys Murano glass")
+	held = TownName.swap(held, "")
+	var plain := "The inn on the square. Marta keeps the fire."
+	var plain_drawn := lab.atr(plain)
+	lab.queue_free()
+	_gate("PW10", world_re.search(drawn) == null and drawn != lab.text and both.begins_with(ValleyMap.HOME_NAME) and world_re.search(both) == null and plain_drawn == plain,
+		"a sim's line is drawn with the world's own names, the home town's too; other lines stay", "%s | %s" % [drawn, both])
+	var hint := OrientationLine.step_text("yard", "hint", "blade")
+	_gate("PW11", hint.contains("Morning") and hint.contains("08:00 to 13:00") and not hint.contains("{hours"), "the yard's card names Ser Aldric's hours", hint)
 	var env := {"chunks_by_tag": {"VALL": {"decoded_sections": {"255": {"valley_map": {"hamlets": [{"name": "Galormar"}]}}}}}}
 	var named := [MainMenu.home_named("Galormar (Autosave)", env), MainMenu.home_named("Galormar", env), MainMenu.home_named("My Galormar run", env), MainMenu.home_named("Galormar (x)", {})]
 	_gate("PW7", named == ["Belorgard (Autosave)", "Belorgard", "My Galormar run", "Galormar (x)"], "an older save shows the village's name, and only there", named)

@@ -117,24 +117,53 @@ func _staged() -> void:
 	root.add_child(sc)
 	var t0 := Time.get_ticks_msec()
 	while not bool(sc.get("build_done")) and Time.get_ticks_msec() - t0 < 180000:
+		sc.call(&"build_step")              # as the launcher does: a step a frame
 		await process_frame
 	await _seconds(0.5)
 	var Inn: GDScript = sc.get_script()
-	var vol: VoxelVolume = sc.get("builder").volume
 	var o := Vector3i(DungeonInn.LO.x + 26, DungeonBuilder.FY, DungeonInn.HEARTH_Z - 34)
 	var before_fire := 0
 	for x in range(o.x + 4, o.x + 14):
 		for y in range(o.y + 6, o.y + 26):
 			for z in range(o.z, o.z + 14):
-				before_fire += int(vol.get_voxel(x, y, z) != 0)
+				before_fire += int(_vox(sc, x, y, z) != 0)
 	var at: Vector3 = Inn.get("FIRE_BASKET_V")
-	var grate := vol.get_voxel(int(at.x), DungeonBuilder.FY + 6, int(at.z)) != 0
+	var basket := 0                                     # the basket's iron, coals and logs (InnEvening._build_fire_basket)
+	for x in range(DungeonInn.LO.x + 1, DungeonInn.LO.x + 10):
+		for y in range(DungeonBuilder.FY + 6, DungeonBuilder.FY + 10):
+			for z in range(DungeonInn.HEARTH_Z - 7, DungeonInn.HEARTH_Z + 8):
+				basket += int(_vox(sc, x, y, z) != 0)
+	var grate := basket >= 120
 	var flames := sc.find_children("*", "VoxelFlame", true, false).filter(func(f: Node) -> bool: return (f as Node3D).global_position.distance_to(sc.call(&"vpos", at)) < 0.05).size()
-	_gate("FF06", bool(sc.get("build_done")) and before_fire == 0 and grate and flames == 1, "built behind play, the room is dressed the same",
-		"built %s in %d ms; chair voxels left before the fire %d, grate %s, flames at the basket %d" % [sc.get("build_done"), Time.get_ticks_msec() - t0, before_fire, grate, flames])
+	var wh: Variant = sc.get("world_hud")              # its parts were steps of their own (inn.people_whud_parts)
+	var hud_ok := wh == null or (bool((wh as Object).get("_built")) and (wh as Object).get("screens_host") != null)
+	_gate("FF06", bool(sc.get("build_done")) and before_fire == 0 and grate and flames == 1 and hud_ok, "built behind play, the room is dressed the same",
+		"built %s in %d ms; chair voxels left before the fire %d, basket voxels %d, flames at the basket %d, world HUD %s (worst step %s)" % [sc.get("build_done"), Time.get_ticks_msec() - t0, before_fire, basket, flames,
+			"none" if wh == null else str((wh as Object).get("build_ms")), _worst_step(sc.get("build_step_ms"))])
 	sc.queue_free()
 	await process_frame
 	await process_frame
+
+
+## A voxel of the room as it stands: the taproom is carved out of the world volume into the live MatterRegion.
+func _vox(sc: Node, x: int, y: int, z: int) -> int:
+	var reg: MatterRegion = sc.get("region") as MatterRegion
+	if reg != null and reg.volume != null:
+		var l := Vector3i(x, y, z) - reg.origin
+		var sz := reg.volume.get_size()
+		if l.x >= 0 and l.y >= 0 and l.z >= 0 and l.x < sz.x and l.y < sz.y and l.z < sz.z:
+			return reg.volume.get_voxel(l.x, l.y, l.z)
+	return (sc.get("builder").volume as VoxelVolume).get_voxel(x, y, z)
+
+
+func _worst_step(ms: Variant) -> String:
+	var best := ""
+	var top := -1.0
+	for k: Variant in (ms as Dictionary if ms is Dictionary else {}):
+		if float(ms[k]) > top:
+			top = float(ms[k])
+			best = "%s %.0f ms" % [k, top]
+	return best
 
 
 ## Rays over the arrival picture: what solid thing stands within 1.6 m of the lens, how the hero stands in the doorway.
