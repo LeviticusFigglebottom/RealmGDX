@@ -25,6 +25,8 @@ var settlements: SettlementCrowd = null
 var settlement_animals: SettlementAnimals = null
 ## Travellers on the region's roads (region on only): world/roadside/roadside_traveller_view.gd (cloud L roadside).
 var roadside_travellers: RoadsideTravellerView = null
+## The people standing at the region's places of interest (region on only): world/pois/setpieces/poi_people_view.gd.
+var poi_people: PoiPeopleView = null
 ## Crowd rigs for residents and road people, described on a worker thread and built at most one a frame.
 var rigs: CrowdRigFactory = null
 
@@ -110,6 +112,10 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		roadside_travellers = RoadsideTravellerView.new()
 		add_child(roadside_travellers)
 		roadside_travellers.setup(world, clock, rs_v as RegionRoadside, common)
+	if des is RegionDesign and bool(opts.get("ai_poi_people", true)):
+		poi_people = PoiPeopleView.new()
+		add_child(poi_people)
+		poi_people.setup(world, des, common)
 	if bool(opts.get("ai_residents", true)):
 		residents = ValleyResidents.new()
 		residents.name = "ValleyResidents"
@@ -227,7 +233,7 @@ func teardown() -> void:
 		combat.disconnect(&"projectile_landed", wildlife.notify_arrow_impact)
 	if rigs != null:
 		rigs.close()
-	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements, roadside_travellers]:
+	for n: Node in [residents, traffic, wildlife, yard, settlement_animals, settlements, roadside_travellers, poi_people]:
 		if n != null and is_instance_valid(n):
 			n.call(&"teardown")
 			if n.get_parent() != null:
@@ -235,6 +241,7 @@ func teardown() -> void:
 			n.free()
 	residents = null
 	roadside_travellers = null
+	poi_people = null
 	traffic = null
 	wildlife = null
 	yard = null
@@ -309,6 +316,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		settlements.tick(dt, pts)
 	if roadside_travellers != null:
 		roadside_travellers.tick(dt, pts)
+	if poi_people != null:
+		poi_people.tick(dt, pts)
 	tp = _part(parts, "residents", tp)
 	if traffic != null:
 		traffic.tick(dt, pts)

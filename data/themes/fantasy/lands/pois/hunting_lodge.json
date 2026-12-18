@@ -1,0 +1,351 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "hunting_lodge",
+ "registry_poi": "hunting_lodge",
+ "dark": false,
+ "place": "woods",
+ "road_m": [
+  14,
+  160
+ ],
+ "half": [
+  10.0,
+  9.0
+ ],
+ "height": 8,
+ "relief_max": 2.5,
+ "weight": 1.0,
+ "woods_min": 0.25,
+ "biomes": {
+  "families": {
+   "temperate": 1.4,
+   "cold": 1.6,
+   "highland": 1.3,
+   "tropical": 0.7
+  },
+  "default": 0.3
+ },
+ "states": {
+  "intact": 1.0,
+  "ruined": 1.2,
+  "occupied": 1.8,
+  "abandoned": 1.6
+ },
+ "hooks": {
+  "loot": 1.2,
+  "person": 1.4,
+  "clue": 1.0
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 3.0
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.3,
+  "quest": 1.2,
+  "none": 0.8
+ },
+ "causes": {
+  "ruined": {
+   "fire": 1.5,
+   "beast_attack": 1.5
+  },
+  "abandoned": {
+   "lord_died": 2,
+   "game_failed": 1
+  },
+  "occupied": {
+   "hunting_party": 2,
+   "poachers": 1.2
+  },
+  "intact": {
+   "keeper_lives_here": 2
+  }
+ },
+ "layouts": [
+  {
+   "id": "lodge_kennel",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "hut",
+     "at": [
+      -0.2,
+      -0.45
+     ],
+     "params": {
+      "w": [
+       5.5,
+       6.5
+      ],
+      "d": [
+       3.8,
+       4.4
+      ],
+      "h": [
+       2.3,
+       2.6
+      ],
+      "roof": {
+       "gable": 2,
+       "hip": 1
+      },
+      "walls": "log",
+      "chimney": true,
+      "antlers": true
+     }
+    },
+    {
+     "sym": "kennel",
+     "at": [
+      0.62,
+      -0.45
+     ],
+     "params": {}
+    },
+    {
+     "sym": "drying_rack",
+     "scatter": "any",
+     "n": [
+      1,
+      2
+     ],
+     "params": {}
+    },
+    {
+     "sym": "logpile",
+     "scatter": "side",
+     "n": 1,
+     "params": {
+      "len": [
+       1.6,
+       2.4
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    },
+    {
+     "sym": "carcass",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "longlodge",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "hut",
+     "at": [
+      0,
+      -0.5
+     ],
+     "params": {
+      "w": [
+       8.0,
+       9.5
+      ],
+      "d": [
+       3.6,
+       4.2
+      ],
+      "h": [
+       2.2,
+       2.5
+      ],
+      "roof": {
+       "gable": 2,
+       "hip": 2
+      },
+      "walls": "log",
+      "chimney": true,
+      "antlers": true
+     }
+    },
+    {
+     "sym": "hut",
+     "at": [
+      0.6,
+      0.4
+     ],
+     "params": {
+      "w": [
+       2.4,
+       2.8
+      ],
+      "d": [
+       2.4,
+       2.8
+      ],
+      "h": [
+       1.8,
+       2.1
+      ],
+      "roof": {
+       "gable": 1,
+       "cone": 1
+      },
+      "walls": "timber"
+     }
+    },
+    {
+     "sym": "drying_rack",
+     "scatter": "any",
+     "n": [
+      2,
+      3
+     ],
+     "params": {}
+    },
+    {
+     "sym": "bench",
+     "scatter": "front",
+     "n": 1,
+     "params": {}
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    },
+    {
+     "sym": "carcass",
+     "scatter": "any",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "high_seat",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "stilt_tower",
+     "at": [
+      0.45,
+      -0.45
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.2
+      ],
+      "h": [
+       3.6,
+       4.6
+      ],
+      "roof": {
+       "lean": 1,
+       "gable": 1
+      }
+     }
+    },
+    {
+     "sym": "lean_to",
+     "at": [
+      -0.45,
+      -0.4
+     ],
+     "params": {
+      "w": [
+       3.0,
+       3.8
+      ],
+      "d": [
+       2.2,
+       2.8
+      ],
+      "h": [
+       1.8,
+       2.1
+      ]
+     }
+    },
+    {
+     "sym": "drying_rack",
+     "scatter": "any",
+     "n": [
+      1,
+      2
+     ],
+     "params": {}
+    },
+    {
+     "sym": "fire",
+     "at": [
+      -0.1,
+      0.25
+     ],
+     "params": {}
+    },
+    {
+     "sym": "logpile",
+     "scatter": "edge",
+     "n": 1,
+     "params": {
+      "len": [
+       1.5,
+       2.2
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "carcass",
+     "scatter": "any",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "keeper",
+   "worker",
+   "outlaw"
+  ],
+  "loot": [
+   "provisions",
+   "tools",
+   "old_weapon"
+  ],
+  "clue": [
+   "tracks",
+   "letter"
+  ]
+ }
+}

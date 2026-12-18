@@ -2609,6 +2609,8 @@ func action_context_interact() -> void:
 		return
 	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
+	if not _in_dungeon and PoiHooks.interact(self, pos):  # cloud L pois: a place's chest, clue or person (region on only)
+		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))

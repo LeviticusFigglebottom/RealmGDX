@@ -90,7 +90,8 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 		if f.ends_with(".json"):
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
-		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
+		if not DATA_SKIP.has(rel.path_join(sub)):     # a whole folder of region-only data (cloud L pois)
+			_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
 
 
 ## The data-pack content key (cloud C's DataPacks, when the game has it): "" for the game as shipped.
