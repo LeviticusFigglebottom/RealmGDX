@@ -4,10 +4,10 @@
    "origin_story": "crypt",
    "style": "axial",
    "entrance": "barrow_mound",
-   "pitch": 84,
+   "pitch": 116,
    "room_half": [
-    16,
-    26
+    28,
+    40
    ],
    "corridor_w": [
     20,
@@ -140,10 +140,10 @@
    "origin_story": "crypt",
    "style": "lattice",
    "entrance": "crypt_stair",
-   "pitch": 64,
+   "pitch": 84,
    "room_half": [
-    12,
-    16
+    22,
+    28
    ],
    "corridor_w": [
     20,
@@ -270,10 +270,10 @@
    "origin_story": "cave",
    "style": "organic",
    "entrance": "cave_mouth",
-   "pitch": 86,
+   "pitch": 122,
    "room_half": [
-    16,
-    34
+    28,
+    42
    ],
    "corridor_w": [
     20,
@@ -396,10 +396,10 @@
    "origin_story": "mine",
    "style": "drift",
    "entrance": "mine_adit",
-   "pitch": 80,
+   "pitch": 100,
    "room_half": [
-    14,
-    24
+    22,
+    32
    ],
    "corridor_w": [
     22,
@@ -530,10 +530,10 @@
    "origin_story": "ruin_keep",
    "style": "compound",
    "entrance": "ruined_stair",
-   "pitch": 66,
+   "pitch": 94,
    "room_half": [
-    20,
-    28
+    28,
+    40
    ],
    "corridor_w": [
     20,
@@ -662,10 +662,10 @@
    "origin_story": "crypt",
    "style": "concentric",
    "entrance": "temple_steps",
-   "pitch": 74,
+   "pitch": 112,
    "room_half": [
-    16,
-    26
+    28,
+    40
    ],
    "corridor_w": [
     20,
@@ -793,10 +793,10 @@
    "origin_story": "mine",
    "style": "great_halls",
    "entrance": "hold_gate",
-   "pitch": 92,
+   "pitch": 122,
    "room_half": [
-    20,
-    32
+    30,
+    43
    ],
    "corridor_w": [
     24,
@@ -807,7 +807,8 @@
    "occupancy": 0.9,
    "floors": [
     24,
-    40
+    40,
+    56
    ],
    "ceil": [
     56,
@@ -927,10 +928,10 @@
    "origin_story": "ruin_keep",
    "style": "stack",
    "entrance": "tower_door",
-   "pitch": 70,
+   "pitch": 100,
    "room_half": [
-    14,
-    20
+    26,
+    36
    ],
    "corridor_w": [
     20,
@@ -940,7 +941,8 @@
    "loop_bias": 0.3,
    "occupancy": 1.0,
    "floors": [
-    24
+    24,
+    40
    ],
    "ceil": [
     48,
@@ -1054,10 +1056,10 @@
    "origin_story": "sewer",
    "style": "channel_grid",
    "entrance": "sewer_grate",
-   "pitch": 96,
+   "pitch": 112,
    "room_half": [
-    12,
-    18
+    22,
+    30
    ],
    "corridor_w": [
     24,
@@ -1181,10 +1183,10 @@
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "warren_hole",
-   "pitch": 64,
+   "pitch": 84,
    "room_half": [
-    12,
-    16
+    22,
+    28
    ],
    "corridor_w": [
     20,
@@ -1303,10 +1305,10 @@
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "drowned_shaft",
-   "pitch": 88,
+   "pitch": 104,
    "room_half": [
-    16,
-    26
+    26,
+    36
    ],
    "corridor_w": [
     20,
@@ -1433,10 +1435,10 @@
    "origin_story": "cave",
    "style": "terraced",
    "entrance": "smoking_vent",
-   "pitch": 88,
+   "pitch": 104,
    "room_half": [
-    16,
-    26
+    26,
+    36
    ],
    "corridor_w": [
     20,
@@ -1560,10 +1562,10 @@
    "origin_story": "cave",
    "style": "den",
    "entrance": "lair_mouth",
-   "pitch": 110,
+   "pitch": 144,
    "room_half": [
-    26,
-    42
+    34,
+    50
    ],
    "corridor_w": [
     28,

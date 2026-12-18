@@ -94,9 +94,7 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	var nlev := levels * storeys
 	var min_per := 2 if storeys > 1 else 4
 	total = maxi(total, nlev * min_per)
-	var per: Array = []
-	for i in nlev:
-		per.append(total / nlev + (1 if i >= nlev - (total % nlev) else 0))
+	var per := _split_rooms(total, nlev, min_per, RS)
 	var loop_ratio := float(knobs.get("loop_ratio", 0.3))
 	# history in the rock: a breach era (a later delving, a collapse, a flood, a squatters' rebuild) turns one middle
 	# level into the breaching hand's own structure: miners' drifts under a barrow, natural cave where a hold fell in.
@@ -118,7 +116,8 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 			layer = "breach"
 		var LK: Dictionary = (TH.kinds as Dictionary)[lk]
 		var ctx := {style = String(LK.style), level = i, n = int(per[i]), kind = LK, geo = RU.geometry, first = i == 0,
-			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio}
+			last = i == nlev - 1, rng = R.fork(K_LEVEL + i), loop_ratio = loop_ratio,
+			variants = variant_weights(RU, LK)}
 		var lay := SiteLayouts.build(ctx)
 		lay["index"] = i
 		lay["kind"] = lk
@@ -148,6 +147,41 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 	p.stats = stats(p)
 	p.digest = digest(p)
 	return p
+
+
+## The rooms of the dungeon split over its levels, unevenly (each level weighted 0.75..1.3) so no two levels, and no
+## two seeds, cut the same; every level keeps at least `min_per`.
+static func _split_rooms(total: int, nlev: int, min_per: int, R: SiteRng) -> Array:
+	var w: Array = []
+	var sw := 0.0
+	for i in nlev:
+		var x := 0.75 + R.f() * 0.55
+		w.append(x)
+		sw += x
+	var per: Array = []
+	var given := 0
+	for i in nlev:
+		var k := maxi(min_per, int(floor(total * float(w[i]) / sw)))
+		per.append(k)
+		given += k
+	var i := 0
+	while given < total:
+		per[i % nlev] = int(per[i % nlev]) + 1
+		given += 1
+		i += 1
+	return per
+
+
+## The structural variants of a level's layout style: site_rules.json styles.<style>.variants, overridden per kind
+## by the theme's `variants` ({} = the style's one plan).
+static func variant_weights(RU: Dictionary, LK: Dictionary) -> Dictionary:
+	var st: Dictionary = (RU.get("styles", {}) as Dictionary).get(String(LK.get("style", "")), {})
+	var w: Dictionary = (st.get("variants", {}) as Dictionary).duplicate()
+	var over: Variant = LK.get("variants", null)
+	if over is Dictionary:
+		for k: String in (over as Dictionary).keys():
+			w[k] = float(over[k])
+	return w
 
 
 ## The kind for a record: the record's own when the theme has it, else the POI's weights (biome family bias), else

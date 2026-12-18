@@ -251,40 +251,98 @@
  },
  "styles": {
   "axial": {
-   "doc": "Processional: a straight spine from the way in to the end chamber, chambers paired off both flanks, few loops, a deeper spine per level."
+   "doc": "Processional: a way from the forecourt to the end chamber, chambers off its flanks, few loops. Variants: long_barrow (straight spine, transepts at uneven spacing and length), dog_leg (the way bends twice), one_flank (chambers on one side only), twin_passage (two passages from one forecourt), ring_mound (a ring passage round the central mound chamber), court_cairn (a wide forecourt with flanking cists, a gallery of chambers in series).",
+   "variants": {
+    "long_barrow": 3,
+    "dog_leg": 2,
+    "one_flank": 1.5,
+    "twin_passage": 1.5,
+    "ring_mound": 1.5,
+    "court_cairn": 2
+   }
   },
   "lattice": {
-   "doc": "Catacomb lattice: a dense orthogonal grid of narrow galleries and niche crossings, many loops, chapels on merged cells."
+   "doc": "Catacomb lattice: a dense orthogonal grid of narrow galleries and niche crossings, many loops, chapels on merged cells. Variants: block, long (galleries twice as long as wide), cross_plan (corners left in the rock), ring (galleries round a solid core), nave (a long central gallery hall).",
+   "variants": {
+    "block": 2,
+    "long": 1.5,
+    "cross_plan": 1,
+    "ring": 1,
+    "nave": 1.5
+   }
   },
   "organic": {
    "doc": "Natural caverns: jittered blob chambers of mixed size, wandering tunnels, empty rock between, drops between tiers."
   },
   "drift": {
-   "doc": "Mine: one long main drift, cross-cuts off it at intervals with stopes at their ends, a return airway loop, a shaft at the far end."
+   "doc": "Mine: a main drift, cross-cuts off it with stopes at their ends, a return airway loop, a shaft at the far end. Variants: straight, bent (the drift follows the vein round a turn), twin (main and return drifts joined by cross-cuts), incline (every working on one side, raised).",
+   "variants": {
+    "straight": 2,
+    "bent": 1.5,
+    "twin": 1.5,
+    "incline": 1
+   }
   },
   "compound": {
    "doc": "Ruined compound: rooms wall-to-wall around a central yard with short doors, collapsed wings blocking, a cellar stair."
   },
   "concentric": {
-   "doc": "Temple: a central sanctum ringed by a cloister of rooms (a loop), approached along one axis from the outer ring."
+   "doc": "Temple: a sunken sanctum reached last, after the cloister round it. Variants: cloister (ring round a centred sanctum), off_centre (sanctum against one side, an L or U cloister, chapels beyond), double_ring (outer and inner cloisters), cruciform (nave, crossing, uneven transepts, the sanctum as the apse), court (an avenue up to a small cloister court).",
+   "variants": {
+    "cloister": 2,
+    "off_centre": 1.5,
+    "double_ring": 1.5,
+    "cruciform": 1.5,
+    "court": 1.5
+   }
   },
   "great_halls": {
-   "doc": "Hold: a pillared great hall on the main axis with halls off both flanks, a chasm with a winch bridge, grand and symmetric."
+   "doc": "Hold: a gatehouse (sometimes a killing corridor, sometimes bent), the great hall, halls off it on raised galleries, the throne at the far end. Variants: long_hall (on the axis, a chasm and winch bridge somewhere along it), cross_hall (across the axis), stepped (halls in series, each a tier lower), quarter (a gallery off the hall to a quarter of workshops behind doors).",
+   "variants": {
+    "long_hall": 2.5,
+    "cross_hall": 2,
+    "stepped": 1.5,
+    "quarter": 1.5
+   }
   },
   "stack": {
-   "doc": "Tower: each storey a round stair-well hall with up to four rooms around it, spiral links stacked up the tower."
+   "doc": "Tower: each storey its own plan round a round stair well, spiral links stacked up the tower. Variants per storey: radial (rooms off the well, corner rooms off them), turrets (a ring of rooms, round turrets at the corners), split_level (half the storey a half-flight up), gallery (the well at the end of a long gallery), offset_well (the well against the wall, a hall across).",
+   "variants": {
+    "radial": 2,
+    "turrets": 1.5,
+    "split_level": 1.5,
+    "gallery": 1.5,
+    "offset_well": 1.5
+   }
   },
   "channel_grid": {
-   "doc": "Sewer: a street-grid of long channels between junction chambers, most cells linked (many loops), cisterns at the corners."
+   "doc": "Sewer: channels between junction chambers, cisterns at the corners, many loops. Variants: grid (a street grid), trunk (one trunk with branch channels ending in cisterns), ring_main (a ring main with cross channels inside), outfall (a fan from the outfall in one wall).",
+   "variants": {
+    "grid": 2,
+    "trunk": 1.5,
+    "ring_main": 1.5,
+    "outfall": 1
+   }
   },
   "burrow": {
    "doc": "Warren: many small burrows packed tight, twisting tunnels, many loops and dead ends, crawls, tiers mixed."
   },
   "terraced": {
-   "doc": "Depth: a great lake or magma hall at the heart, ledges around it on falling tiers, causeways and winch bridges across."
+   "doc": "Depth: a great lake or magma hall, ledges around it on falling tiers, causeways and winch bridges across. Variants: lake (centred), offset (the lake against one side), long (an elongated lake).",
+   "variants": {
+    "lake": 2,
+    "offset": 1.5,
+    "long": 1.5
+   }
   },
   "den": {
-   "doc": "Lair: a few huge chambers joined by wide trampled tunnels, the great den at the far end, whelp dens off the side."
+   "doc": "Lair: a few huge chambers joined by wide trampled tunnels, the great den at the far end, whelp dens off the side. Variants: chain (one winding trail), branching (the trail forks again and again), hub (a great central cavern reached by one tunnel), fork (the trail splits in two arms near the mouth).",
+   "variants": {
+    "chain": 1.5,
+    "branching": 2,
+    "hub": 1.5,
+    "fork": 1.5
+   }
   }
  },
  "tier_rules": {
