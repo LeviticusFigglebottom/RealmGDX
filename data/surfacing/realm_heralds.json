@@ -20,7 +20,9 @@
     "army_near": "A host on the road to {goal}",
     "levy": "The levy of {realm}",
     "levy_return": "The levy comes home",
-    "refugees": "Refugees from {place}"
+    "refugees": "Refugees from {place}",
+    "battle": "Battle by {valley}",
+    "battle_end": "The field by {valley}"
   },
   "lines": {
     "war_new": "Hear ye! {realm} is at war with {enemy}, declared {date}. {enemy} holds {enemy_settlements} towns and {enemy_pop} souls; {realm} holds {realm_settlements} and {realm_pop}.",
@@ -40,11 +42,18 @@
     "refugees_captured": "Refugees from {place}, taken by {owner}: families with handcarts on the road to {valley}, {dist} away.",
     "refugees_sacked": "{place} burns. Refugees with nothing are on the road to {valley}, {dist} away.",
     "refugees_besieged": "People slip out of besieged {place} at night and come to {valley}, {dist} away.",
-    "refugees_famine": "Hungry folk from {place}, where the granaries are empty, beg at {valley}'s gate."
+    "refugees_famine": "Hungry folk from {place}, where the granaries are empty, beg at {valley}'s gate.",
+    "battle_open": "{realm}'s host of {troops} under {leader} meets {enemy_troops} of {enemy} under {enemy_leader} by {valley}. Slice of {troops} vs {enemy_troops}: {n} vs {m} here.",
+    "battle_won": "{realm} holds the field by {valley}: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {enemy} falls back with {enemy_after} of {enemy_troops}; {realm}'s host is {after} of {troops}.",
+    "battle_lost": "{enemy} holds the field by {valley}: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {realm}'s host falls back with {after} of {troops}; {enemy} keeps {enemy_after} of {enemy_troops}.",
+    "battle_undecided": "The fight by {valley} is broken off: of our {n}, {lost} fell or fled; of their {m}, {their_lost}. {realm}'s host is {after} of {troops}, {enemy}'s {enemy_after} of {enemy_troops}.",
+    "battle_levy_fell": "{names} of {valley} fell on the field.",
+    "battle_levy_stood": "{names} of {valley} stood and march on with the host."
   },
   "rumours": {
     "levy_fell": "They say {name} fell with the levy of {realm}. There is an empty place at the table, and the chapel will bury an empty grave.",
     "levy_hurt": "{name} is back from the levy, limping, and will not talk about it.",
-    "levy_marched": "{name} went with the levy of {realm}; the house is quiet without them."
+    "levy_marched": "{name} went with the levy of {realm}; the house is quiet without them.",
+    "battle_fell": "They say {name} fell in the battle by {valley}, with the host of {realm}; they carried the body off the field."
   }
 }

@@ -11,6 +11,11 @@ const LEVY_NAMED_MAX := "politics.levy_named_max"
 const LEVY_FELL_RATE := "politics.levy_fell_rate"
 const LEVY_WOUNDED_RATE := "politics.levy_wounded_rate"
 const RECENT_SUCCESSION_DAYS := "politics.recent_succession_days"
+const BATTLE_TROOPS_PER_SOLDIER := "politics.battle_troops_per_soldier"
+const BATTLE_SLICE_MIN := "politics.battle_slice_min"
+const BATTLE_SLICE_MAX := "politics.battle_slice_max"
+const BATTLE_MEET_KM := "politics.battle_meet_km"
+const BATTLE_LEAVE_M := "politics.battle_leave_m"
 
 const FALLBACK := {
 	NEWS_FLOOR_REALM: 0.15,
@@ -19,6 +24,11 @@ const FALLBACK := {
 	LEVY_FELL_RATE: 0.15,
 	LEVY_WOUNDED_RATE: 0.25,
 	RECENT_SUCCESSION_DAYS: 90,
+	BATTLE_TROOPS_PER_SOLDIER: 28,
+	BATTLE_SLICE_MIN: 12,
+	BATTLE_SLICE_MAX: 30,
+	BATTLE_MEET_KM: 2.5,
+	BATTLE_LEAVE_M: 70.0,
 }
 
 static var _defaults: Dictionary = {}

@@ -23,7 +23,7 @@ extends Node3D
 
 const NODE_NAME := "ValleyWarBand"
 const ACTIONS := {&"warband_follow": "follow", &"warband_hold": "hold", &"warband_charge": "charge", &"warband_fall_back": "fall_back"}
-const HOSTILE_KINDS := ["bandit", "wolf"]
+const HOSTILE_KINDS := ["bandit", "wolf", "soldier"]   # soldier: an instanced battle's other side (never "friendly")
 const LOD_M := 55.0
 const LOD_STEP_S := 0.1
 const CORPSE_S := 25.0
@@ -299,6 +299,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func frame(dt: float) -> void:
 	if auto_tick:
 		tick(dt)
+	if host != null:
+		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
 
 
 func tick(dt: float) -> void:
@@ -341,7 +343,7 @@ func _foes() -> Array:
 	var out: Array = []
 	for r_v: Variant in enc.get_lock_on_candidates(0, false):
 		var r: Dictionary = r_v
-		if bool(r.get("valid", false)) and String(r.get("kind", "")) in HOSTILE_KINDS:
+		if bool(r.get("valid", false)) and String(r.get("kind", "")) in HOSTILE_KINDS and not bool(r.get("friendly", false)):
 			out.append(r)
 	return out
 
@@ -731,6 +733,9 @@ func member_person(slot: int, m: Dictionary) -> int:
 
 
 func _victim_person(tid: String) -> int:
+	if tid.begins_with(ValleyBattle.ID_PREFIX) and host != null:
+		var vb := host.get_node_or_null(ValleyBattle.NODE_NAME)
+		return int(vb.call(&"soldier_person", tid)) if vb != null else 0
 	var dl := _deeds_ledger()
 	if dl == null or not (tid in ValleyDeeds.BANDIT_KEYS):
 		return 0
@@ -803,7 +808,7 @@ func _deed_to_store(d: Dictionary) -> void:
 			targets.append(tp)
 	if targets.is_empty():
 		return                                       # a wolf: no Person to have killed (the hero's wolf kills are not journaled either)
-	var place := int(st.call(&"place_by_key", &"crag"))
+	var place := int(st.call(&"place_by_key", &"crag")) if String(d.get("subkind", "")) != "soldier" else 0
 	if place == 0:
 		place = int(st.get(&"venue"))
 	var rec := {"kind": String(CombatDeeds.NAMES.get(int(d["kind"]), "Kill")), "subkind": String(d.get("subkind", "")), "agent": agent, "targets": targets,
@@ -1118,8 +1123,40 @@ func muster_choices(slot: int) -> Array:
 	if not live.is_empty():
 		var last: Dictionary = live[live.size() - 1]
 		out.append({"id": "dismiss:" + String(last["id"]), "text": String(mu.get("dismiss_text", "Send %s home")) % String(last["name"]), "hint": "", "enabled": true})
+	var mh := march_choice(slot)
+	if not mh.is_empty():
+		out.append(mh)
 	out.append({"id": "leave", "text": String(mu.get("leave_text", "Leave")), "hint": "", "enabled": true})
 	return out
+
+
+## Lane M instanced battle: "March with the levy" while the valley realm's host is in the field (ValleyBattle.march_with;
+## when it meets an enemy host the battle is instanced around the player). {} when the realm has no host out.
+func march_choice(slot: int) -> Dictionary:
+	var s := _session()
+	if s == null or s.get(&"chronicle") == null or host == null:
+		return {}
+	var vb := ValleyBattle.of(host)
+	var rb := vb.realm_battle()
+	var sid := rb.slot_settlement(slot)
+	var owner := 0
+	for st_v: Variant in s.chronicle.call(&"get_settlements"):
+		if int((st_v as Dictionary)["id"]) == sid:
+			owner = int((st_v as Dictionary).get("owner", 0))
+	var realm: Dictionary = {}
+	for r_v: Variant in s.chronicle.call(&"get_realms"):
+		if int((r_v as Dictionary)["id"]) == owner:
+			realm = r_v
+	var aid := int(realm.get("army", 0))
+	var host_row: Dictionary = rb.armies().get(aid, {})
+	if host_row.is_empty():
+		return {}
+	if int(vb.marching.get(slot, 0)) == aid:
+		return {"id": "march:0", "text": "Stay in the valley (you march with the host of %s)" % String(realm.get("name", "the realm")),
+			"hint": "", "enabled": true}
+	return {"id": "march:%d" % aid, "text": "March with the levy of %s (%s under %s)" % [String(realm.get("name", "the realm")),
+		RealmWatch._num(int(host_row.get("troops", 0))), RealmWatch._leader_name(host_row)],
+		"hint": "When the host meets the enemy, you and your band stand in its line.", "enabled": true}
 
 
 func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
@@ -1148,6 +1185,10 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 	if choice_id.begins_with("dismiss:"):
 		var r := dismiss(slot, choice_id.substr(8))
 		return r
+	if choice_id.begins_with("march:") and host != null:
+		var aid := int(choice_id.substr(6))
+		ValleyBattle.of(host).march_with(slot, aid)
+		return {"ok": true, "line": "You fall in with the host." if aid != 0 else "You stay in the valley."}
 	return {"ok": false}
 
 
