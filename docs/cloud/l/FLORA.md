@@ -132,8 +132,13 @@ worst PC-style country view stays under 200 + 114 = 314 by the model, as before.
 
 ## 5. Other gates (run on this branch)
 
-See the lead's report for the list; summarised in the hand-off: test_region_pages, test_region_valley_build,
-test_region_far, shipped_cache_check, raw_rng_lint.
+| gate | result |
+|---|---|
+| `test_region_pages.gd` | PASS, 39 ok, 0 fail |
+| `test_region_valley_build.gd` | PASS, 8 ok; 36 blocks round the crossroads live in 70.9 s with the biome flora, 70.9 s with `REALM_BIOME_FLORA=0` (the variant build hides behind the first pages' fields; a crowded shared machine) |
+| `test_region_far.gd` | PASS, 15 ok (the far quads hold the blocks' trees tree for tree, with the new species and `far_as`) |
+| `tools/ci/shipped_cache_check.sh` | PASS after `DATA_SKIP` (below); STALE before it |
+| `raw_rng_lint check` | PASS, 0 findings (before and after) |
 
 `tools/ci/shipped_cache_check.sh` first went STALE on this branch with no byte of any cache changed: the cache names
 hash every JSON under `data/themes/`, so adding `themes/fantasy/lands/biome_flora.json` renamed all 14 files
