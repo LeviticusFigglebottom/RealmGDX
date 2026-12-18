@@ -928,6 +928,11 @@ func _sample_targets(keys: Array, ct: float, c: Dictionary = {}) -> Dictionary:
 				sp = RigPoseKit.mix(_key_spec(a[1]), _key_spec(b[1]), f)
 				break
 	sp = _aim_low(sp)
+	if thrust_grip > 0.0 and sp.has("r"):
+		var rr: Dictionary = (sp["r"] as Dictionary).duplicate()
+		rr["thrust"] = thrust_grip                     # RigPoseKit.arm turns the hand by VoxelGear.unslant(thrust_grip)
+		sp = sp.duplicate()
+		sp["r"] = rr
 	var out := RigPoseKit.pose(sp)
 	out.erase(&"gear_ik")
 	if free_l > 0.001:

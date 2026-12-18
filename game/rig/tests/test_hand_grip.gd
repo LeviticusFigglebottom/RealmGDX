@@ -30,6 +30,7 @@ var _table: FileAccess
 var _label := ""
 var _planting := false        # a fault stands on purpose: _check only notes that it was seen
 var _seen := 0
+const THRUST_WAITS := false   # true: list thrust-grip ticks as waiting (before the hand side existed)
 var _waiting := 0             # blows whose thrust-grip ticks are past the limit until the hand can hold a thrust grip
 
 
@@ -236,7 +237,8 @@ func _tick(actor: RigActor, n: int, m: Dictionary) -> void:
 			var hand := actor.rig.bones[StringName("hand_" + side)] as Node3D
 			var b := rad_to_deg(lo.angle_to(hand.global_basis.y))
 			both.append(b)
-			if side == "r" and actor.anim.thrust_grip > 0.01:
+			# 12-18 (the lead): the thrust grip is built (weapons 4aa299b4, wired by combat-anim): its ticks count again.
+			if THRUST_WAITS and side == "r" and actor.anim.thrust_grip > 0.01:
 				# A thrust key (RigStances `grip = "thrust"`, the lead's ruling 12-17): the hammer grip cannot make it; the
 				# thrust grip is the weapons lane's to build. Until then these ticks are listed as waiting, not failed.
 				if b > float(m.get("wait", -1.0)):

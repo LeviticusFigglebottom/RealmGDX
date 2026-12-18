@@ -936,6 +936,7 @@ func play_gesture(kind: StringName) -> void:
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
+	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
 	_edge_roll()
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
@@ -979,7 +980,13 @@ func _face_turn() -> void:
 		turn = tin * (1.0 - smoothstep(lerpf(a1, float(c.length), 0.5), float(c.length), fsm.clip_t))
 	else:
 		_face_on = -1.0
-	weapon.basis = (weapon.get_meta(&"face_base") as Basis) * Basis(Vector3.UP, PI * turn)
+	# The carry's roll (weapons lane, VoxelGear.REST_ROLL: degrees about the item's length, relaxed and on guard) so the
+	# head shows its face, not its edge, out of a blow; it is let go as a swing starts (attack_w), before the live frames.
+	var rest_roll := 0.0
+	if weapon.has_meta(&"rest_roll") and anim != null:
+		var rr: Dictionary = weapon.get_meta(&"rest_roll")
+		rest_roll = deg_to_rad(lerpf(float(rr.get("relaxed", 0.0)), float(rr.get("ready", 0.0)), anim.ready_w)) * (1.0 - anim.attack_w)
+	weapon.basis = (weapon.get_meta(&"face_base") as Basis) * Basis(Vector3.UP, PI * turn + rest_roll)
 
 
 ## Through a cut's live frames the fist rolls the weapon about its own line so the edge leads the tip's travel
