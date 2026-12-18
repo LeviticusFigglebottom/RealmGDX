@@ -225,7 +225,7 @@ Values match GAME_PLAN §5.2. Two cells there were prose and are now encoded exp
 | 8 | Fire burns towns, with visible remediation, plus a setting | `magic.fire_spread_in_towns` (on), `magic.fire_spread_rate`, `sim.fire_response` none/basic/**organised**, `sim.fire_response_delay_s`, `sim.fire_brigade_share`, `sim.firebreak_demolition`, `sim.town_fire_rate`, `sim.rebuild_rate`, `settlement.firebreak_density` |
 
 | 9 | Every gap is valid and is implemented | v2 GAPS knobs: `player.gather_yield`, `monsters.fauna_density`, `player.farm_variance`, `content.lock_rate`, `people.hardship_imprint`, `politics.election_volatility`, `people.disease_virulence`, `tone.audio_variety`, `player.gamble_luck`; `player.needs` gains `full` (hunger plus fatigue; never kills) |
-| 10 | Multiplayer later, built for now | knob `scope` (§3): 11 `player` knobs (`camera.default`, `combat.style`, `combat.directional_assist`, `combat.hit_stop`, `combat.helmet_vision`, `content.gore`, `quests.journal_hints`, `dialogue.verbosity`, `monsters.harvest_display`, `crafting.complexity`, `tone.audio_variety`) and 10 `machine` knobs (`perf.*` radii and pools, `magic.cell_cap`, `magic.cells_per_second`, `magic.npc_cast_budget`, `magic.burning_cells_cap`, `perf.quality`). SIM_CONTRACT §20. |
+| 10 | Multiplayer later, built for now | knob `scope` (§3): 12 `player` knobs (`camera.default`, `combat.style`, `combat.directional_assist`, `combat.hit_stop`, `combat.helmet_vision`, `content.gore`, `quests.journal_hints`, `dialogue.verbosity`, `monsters.harvest_display`, `crafting.complexity`, `tone.audio_variety`, `start.place`) and 10 `machine` knobs (`perf.*` radii and pools, `magic.cell_cap`, `magic.cells_per_second`, `magic.npc_cast_budget`, `magic.burning_cells_cap`, `perf.quality`). SIM_CONTRACT §20. |
 | 11 | Structures, crafting and the friend's mechanics | v2 `crafting` group (15 knobs from `data/crafting/_index.json`, `crafting.complexity` is a player preference), `settlement.district_contrast`, `settlement.seat_grandeur`, `settlement.rural_spread`, `content.history_marks`, `settlement.identity_strength` |
 
 ### 9.1 What `sim.fire_response` means on screen
@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 275 knobs: 29 basic, 232 advanced and 14 hidden (12 flagged *live*, changeable during play). By scope: 254 world, 11 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 276 knobs: 29 basic, 232 advanced and 15 hidden (12 flagged *live*, changeable during play). By scope: 254 world, 12 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -629,6 +629,7 @@ Progression, needs, companions, camera, crime.
 | `player.gather_yield` | float | 0.0..3.0 | `1.0` | advanced | player, chronicle.player | player.gather | Yield of mining, foraging, hunting and fishing (PLR_Gather). |
 | `player.farm_variance` | float | 0.0..2.0 | `1.0` | advanced | player, chronicle.player | player.farm | Spread of crop and livestock yields on the player's farm (PLR_Farm). |
 | `player.gamble_luck` | float | 0.0..2.0 | `1.0` | advanced | chronicle.player | player.gamble | House edge in dice and card games (PLR_Gamble; 1 = the owner's Greed sets the edge). |
+| `start.place` | enum | hub \| hamlet_1 \| hamlet_2 \| hamlet_3 \| hamlet_4 | `"hub"` | hidden | ui, player | - | Where a New Journey begins: 'hub' is Belorgard, 'hamlet_N' that region-plan hamlet (ValleyWorld.start_place, region on only). Per player: never read by a sim system, so the world hash is unchanged. Hidden until the game obeys it. *(scope: player)* |
 
 ### Travel (`travel`)
 

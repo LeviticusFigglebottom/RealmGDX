@@ -5045,6 +5045,26 @@
         0,
         4294967295
       ]
+    },
+    {
+      "key": "start.place",
+      "type": "enum",
+      "default": "hub",
+      "tier": "hidden",
+      "group": "player",
+      "read_by": [
+        "ui",
+        "player"
+      ],
+      "doc": "Where a New Journey begins: 'hub' is Belorgard, 'hamlet_N' that region-plan hamlet (ValleyWorld.start_place, region on only). Per player: never read by a sim system, so the world hash is unchanged. Hidden until the game obeys it.",
+      "options": [
+        "hub",
+        "hamlet_1",
+        "hamlet_2",
+        "hamlet_3",
+        "hamlet_4"
+      ],
+      "scope": "player"
     }
   ],
   "rng_streams": [
