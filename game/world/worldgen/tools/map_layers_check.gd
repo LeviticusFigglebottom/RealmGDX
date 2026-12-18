@@ -51,6 +51,20 @@ func _initialize() -> void:
 	_check("v2_settlements_on_land", s.size() > 0 and on_water == 0, "settlements=%d on_water=%d" % [s.size(), on_water])
 	var c0: Dictionary = v.cell_at(100 * 256, 100 * 256)
 	_check("v2_cell_at", c0.has("biome") and c0.has("temperature_c"), str(c0))
+	var realms: Array = v.get_realms()
+	var govs := {}
+	var with_story := 0
+	for r in realms:
+		govs[str(r.get("government", ""))] = true
+		if str(r.get("story", "")).length() > 20 and int(r.get("founded_year", 0)) < 0:
+			with_story += 1
+	_check("v2_realms_story", realms.size() >= 2 and with_story == realms.size(), "realms=%d with_story=%d govs=%s first=%s" % [realms.size(), with_story, str(govs.keys()), str(realms[0].get("story", "")) if realms.size() > 0 else ""])
+	var fc: Object = ClassDB.instantiate("Chronicle")
+	var fc_ok: bool = bool(fc.create_with(DataRoot.preset_path("free_cities"), 1, DataRoot.schema_path(), {"world.generator": "v2"}))
+	var fc_govs := {}
+	for r in fc.get_realms():
+		fc_govs[str(r.get("government", ""))] = true
+	_check("v2_free_cities_governments", fc_ok and fc_govs.has("free_city"), str(fc_govs.keys()))
 	v.run_years(5)
 	_check("v2_runs", int(v.get_summary().get("year", 0)) == 5, str(v.get_summary().get("year", -1)))
 	print("MAPCHK DONE fail=%d" % _fail)

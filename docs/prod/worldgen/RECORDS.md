@@ -94,9 +94,20 @@ district. Settlement-level `history` lists tier changes, fires, sacks and captur
 
 `get_realms()` gives `id, serial, name, color, alive, settlements, population, cohesion, legitimacy,
 admin_capacity, admin_load, treasury, leader, leader_name, heir, capital, wars, origin`.
-**v2**: `culture_id`, `government` (`monarchy`, `council`, `theocracy`, `free_city`, `chiefdom`), `heraldry_seed`
-(feed `HeraldryGenerator.generate_arms(seed, id, culture_id)`), `relations {realm_id: allied|friendly|neutral|
-rival|war}`, `founded_year`.
+**Live (2026-12-18)** on every world: `government` (`monarchy`, `council`, `theocracy`, `free_city`, `chiefdom`,
+`colony`; classic realms read `monarchy`), `founded_year` (negative = before the chronicle opens), `culture_index`,
+`heraldry_seed` (feed it to `HeraldryGenerator.generate_arms(heraldry_seed, serial, culture_id)` in place of the
+world seed; planners never read the seed), `claims`, `pacts`, `at_war_with` (PackedInt64Array of realm ids) and
+`story` (one paragraph: founding or rising, seat, claims, marriage ties). Under v2 the governments come from
+`politics.government_mix`, every realm has a founding year 20-380 years back, and neighbours start with claims
+(30 percent of road-sharing pairs) or marriage pacts (20 percent). A town that rises (`EK_REVOLT` with a
+one-settlement agent) becomes a `free_city`. `culture_id` as a registry id comes with cultures from homeland
+biomes (v2 step 4).
+
+v2 politics in short (`sys_politics.cpp`, all behind `world.generator=v2`): townsfolk muster and man the walls,
+wars end after a few towns (`War.kind` counts them), foreign holdings double the admin load, overstretch frays
+cohesion, `politics.max_realm_share` holds in play, and towns rise (`OP_UPRISING`). Soak, realms at years
+0/50/100 over 6 seeds: free_cities 4-5/3-5/2-6, shattered_provinces 11-15/6-9/7-10, old_empire 3-4/5-9/5-8.
 
 ## 4. POI sites and dungeon sites (v2)
 

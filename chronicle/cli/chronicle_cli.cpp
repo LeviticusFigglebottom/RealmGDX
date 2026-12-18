@@ -754,7 +754,9 @@ int main(int argc, char** argv) {
             if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM) continue;
             o += first ? "{" : ",{"; first = false;
             o += "\"id\":" + std::to_string(id_serial(f.id)) + ",\"name\":\"" + theme::realm_name(w, f.id) + "\",\"capital\":" + std::to_string(f.capital ? id_serial(f.capital) : 0)
-               + ",\"settlements\":" + std::to_string(f.settlements.size()) + ",\"culture\":" + std::to_string(f.culture) + "}";
+               + ",\"settlements\":" + std::to_string(f.settlements.size()) + ",\"culture\":" + std::to_string(f.culture)
+               + ",\"government\":" + std::to_string(f.government) + ",\"created\":" + std::to_string((long long)f.created)
+               + ",\"claims\":" + std::to_string(f.claims.size()) + ",\"pacts\":" + std::to_string(f.treaties.size()) + "}";
         }
         o += "],\"routes\":[";
         first = true;

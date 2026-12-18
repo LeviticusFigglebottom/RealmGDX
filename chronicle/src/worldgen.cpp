@@ -559,6 +559,40 @@ void generate_world(World& w) {
             w.spawn_person(s.id, s.owner, extra_roles[ar.below(6)], 0, -(Tick)ar.range(18, 60) * TICKS_PER_YEAR);
     }
 
+    // 7b. v2: realms come with a past. Founding year (Faction.created, before year 0: 20-320 years for the
+    //     first realm-kind draw), and relations at year 0 between realms that share a road: a claim of the
+    //     larger on the smaller (a grudge to fight over), a marriage pact, or nothing. Draws on WG_Factions,
+    //     entity 0, keys 0x7000+ (no other WG_Factions draw uses entity 0).
+    if (P.gen_v2) {
+        for (auto& f : w.factions) {
+            if (f.kind != FK_REALM) continue;
+            u64 r = rng(w.R, 0, Stream::WG_Factions, 0x7000 + id_serial(f.id), 0);
+            i64 age = 20 + (i64)((r >> 40) % 300);
+            if (f.government == GOV_FREE_CITY || f.government == GOV_COUNCIL) age += 60;   // old charters
+            f.created = -(Tick)age * TICKS_PER_YEAR;
+        }
+        for (size_t a = 0; a < w.factions.size(); ++a)
+            for (size_t b = a + 1; b < w.factions.size(); ++b) {
+                Faction& fa = w.factions[a]; Faction& fb = w.factions[b];
+                if (fa.kind != FK_REALM || fb.kind != FK_REALM) continue;
+                bool nb = false;
+                for (EntityId s : fa.settlements) { for (u32 j : w.routes[id_index(s)]) if (w.settlements[j].owner == fb.id) { nb = true; break; } if (nb) break; }
+                if (!nb) continue;
+                fx u = (fx)(rng(w.R, 0, Stream::WG_Factions, 0x8000 + a * 1024 + b, 0) >> 48);
+                if (u < FXR(30, 100)) {                              // the larger claims the smaller's land
+                    bool a_big = w.realm_population(fa.id) >= w.realm_population(fb.id);
+                    Faction& big = a_big ? fa : fb; EntityId small = a_big ? fb.id : fa.id;
+                    big.claims.insert(std::lower_bound(big.claims.begin(), big.claims.end(), small), small);
+                } else if (u < FXR(50, 100)) {                       // a marriage pact between the houses
+                    auto add = [](Faction& x, EntityId o) {
+                        War t{o, 0, 0, 0};
+                        x.treaties.insert(std::lower_bound(x.treaties.begin(), x.treaties.end(), t, [](const War& p, const War& q) { return p.other < q.other; }), t);
+                    };
+                    add(fa, fb.id); add(fb, fa.id);
+                }
+            }
+    }
+
     // 8. Caravans: one per settlement tier (hamlets have none), at most three.
     for (u32 i = 0; i < N; ++i) {
         u32 n = std::min<u32>(3, w.settlements[i].tier);

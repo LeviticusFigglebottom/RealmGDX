@@ -107,6 +107,37 @@ Array Chronicle::get_realms() const {
         d["leader"] = (int64_t)f.leader; d["leader_name"] = S(theme::person_name(w, f.leader));
         d["heir"] = (int64_t)f.heir; d["capital"] = (int64_t)f.capital;
         d["wars"] = (int64_t)f.wars.size(); d["origin"] = (int64_t)f.origin;
+        // Worldgen lane (RECORDS.md section 3): government, founding, relations, heraldry seed, founding story.
+        static const char* kGov[] = {"monarchy", "council", "theocracy", "free_city", "chiefdom"};
+        String gov = f.government == 3 ? String("colony") : (f.government >= 11 && f.government <= 15 ? String(kGov[f.government - 11])
+                                                            : String("monarchy"));
+        d["government"] = gov;
+        const int64_t founded = (int64_t)chr::year_of(f.created) - (f.created < 0 && f.created % chr::TICKS_PER_YEAR ? 1 : 0);
+        d["founded_year"] = founded;
+        d["culture_index"] = (int64_t)f.culture;
+        d["heraldry_seed"] = (int64_t)f.name_seed;     // feed HeraldryGenerator with this, not the world seed
+        PackedInt64Array claims, pacts, at_war;
+        for (chr::EntityId x : f.claims) claims.push_back((int64_t)x);
+        for (auto& t : f.treaties) pacts.push_back((int64_t)t.other);
+        for (auto& x : f.wars) at_war.push_back((int64_t)x.other);
+        d["claims"] = claims; d["pacts"] = pacts; d["at_war_with"] = at_war;
+        std::string story = theme::realm_name(w, f.id);
+        if (f.origin) story += " rose against " + theme::realm_name(w, f.origin) + " in year " + std::to_string((long long)chr::year_of(f.created));
+        else if (f.created < 0) story += " was founded " + std::to_string((long long)-founded) + " years before the chronicle opens";
+        else story += " stood at the opening of the chronicle";
+        if (f.capital) story += ", its seat at " + theme::town(w, f.capital);
+        story += ".";
+        if (!f.claims.empty()) {
+            story += " It claims the lands of";
+            for (size_t i = 0; i < f.claims.size(); ++i) story += (i ? (i + 1 == f.claims.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.claims[i]);
+            story += ".";
+        }
+        if (!f.treaties.empty()) {
+            story += " Its house is bound by marriage to";
+            for (size_t i = 0; i < f.treaties.size(); ++i) story += (i ? (i + 1 == f.treaties.size() ? " and " : ", ") : " ") + theme::realm_name(w, f.treaties[i].other);
+            story += ".";
+        }
+        d["story"] = S(story);
         out.push_back(d);
     }
     return out;
