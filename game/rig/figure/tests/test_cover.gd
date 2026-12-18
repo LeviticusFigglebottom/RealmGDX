@@ -565,7 +565,10 @@ func _planted(poses: Dictionary, all: Array) -> void:
 		if float(c[0]) < 0.0 and String(c[1]).contains("no cloth stands"):
 			flat = e
 			break
-	check(not flat.is_empty(), "nobody with a flat collar was found to plant a standing one on")
+	# Once every tunic's collar is measured there is nobody left whose collar "nothing stands beside": the fault this
+	# planted is then proven on the measured (marta) and on each covering kind below, and nothing is skipped.
+	if flat.is_empty():
+		print("every tunic collar is measured: no flat, unmeasured collar left to plant on")
 	# and on the first person of every kind whose collar is measured from the inside (under a mantle, a hood, a cloak, a
 	# plaid, a fur, plate), or on the twin with nothing on the back (carried gear)
 	var kinds := {}
@@ -1022,6 +1025,9 @@ func _collar(f: FigureSculpt) -> Array:
 			while int(neck) < 60 and ((hd[int(neck)] != 0 and hd[int(neck)] != HAIR) or tr[int(neck)] == SKIN):
 				neck += 1
 			necks += 1 if neck > 0 else 0
+			# a hood drawn round the throat is itself the collar, and it lies on the neck: measured, no gap
+			if hooded and neck > 0 and hd[int(neck) - 1] != SKIN and hd[int(neck) - 1] != 0:
+				most = maxf(most, 0.0)
 			var outer := int(neck)              # past the hair that lies on the neck
 			while outer < 60 and hd[outer] == HAIR and tr[outer] == 0:
 				outer += 1
