@@ -235,21 +235,23 @@ Read at `origin/claude/cloud-c-packs` @ `3566a736` (`game/core/data_packs.gd`, `
 
 ## Gates
 
-Seventh session, final head `5d669407` (integration `c8ac3ee2` merged), Linux, Godot through `godot_slot.sh`:
+Seventh session, final head `c26e7296` (integration `6453f306` merged at `a7870107`; toolchain rebuilt for its C++),
+Linux, Godot through `godot_slot.sh`:
 
 | Gate | Result |
 |---|---|
-| `theme_lint.py check` | 0 errors, 12,810 in 187 files (baseline 12,810) |
+| `theme_lint.py check` | 0 errors, 12,862 in 189 files (baseline 12,862) |
 | `tools/theme_lint/tests` | 21/21 |
 | `tools/ci/data_tools_ci.sh` | 57/57 |
 | `tools/ci/overhaul_checks_ci.sh` | OK (report-only) |
-| `test_theme_data` | 56/56 (10 new: settlement types, unworded events, month names, site names, card words, under fantasy and the fixture) |
-| `test_theme_fantasy_digest` | PASS, 4/4 sections identical to the `11bc98df` hashes (quests, M5 beats, rumour contracts, tag labels) |
-| `test_settlement_planner`, `_services` | PASS (also `_reasons` 53/53 and `_start` on `0dab96a7`) |
-| `test_quests_integrated` | PASS, digest `461a11e6...` (same on `79d3e4c5`, `3f7bc90f` and `5d669407`) |
-| `shipped_cache_check.sh` | STALE by **names only**: a scratch bake gives the same 14 files byte for byte as `game/shipped_cache` (sha256 multiset equal, 30,772,094 bytes, CONTENT_VERSION 1); the keys hash `data/themes/`, which this lane's theme documents change. Rebake (`--write`) at the merge, as the lead does on the PC. No world-generation output changed, so CONTENT_VERSION stays. |
+| `test_theme_data` | 60/60 (14 new this session: settlement types and lodging kinds, unworded events, month names, site names, card words, gathering halls, under fantasy and the fixture) |
+| `test_theme_fantasy_digest` | PASS, 4/4 sections identical to the `11bc98df` hashes |
+| settlement suites | all 11 PASS, 0 script errors: planner, services, reasons 53/53, start, doors, people, places, actors, animals, build |
+| `test_hamlet_resident_lod` | 19/19 (covers the dusk gathering whose halls moved to theme data) |
+| `shipped_cache_check.sh` | STALE by **keys only** (expected): a scratch bake gives the same 14 files byte for byte as `game/shipped_cache` (sha256 multiset equal, 30,772,094 bytes, CONTENT_VERSION 1); the keys hash `data/themes/`, which this lane's theme documents change. Rebake (`--write`) at the merge. No world-generation output changed, so CONTENT_VERSION stays. |
 
-Earlier heads this session: `79d3e4c5` (integration `07954815`): data_tools 57/57, overhaul OK, the same suites PASS;
+`5d669407` (integration `c8ac3ee2`): the same gates passed (test_theme_data 56/56, `test_quests_integrated` digest
+`461a11e6...` unchanged). Earlier heads this session: `79d3e4c5` (integration `07954815`): data_tools 57/57, overhaul OK, the same suites PASS;
 `test_settlement_reasons` there had 152 SCRIPT ERRORs (`region_sites.gd:464` -> `voxel_craft_job.gd:64`), the same 152 on
 a clean `07954815` checkout, so not this lane's; gone from `502242af` on.
 
@@ -297,5 +299,5 @@ text; no palette, scene or UI change).
 
 ## Ready to merge
 
-READY at `5d669407` (contains integration `c8ac3ee2`). Merge note: `docs/FORK_DRIFT.md` conflicts on every merge
+READY at `c26e7296` plus this README commit (contains integration `6453f306`). Merge note: `docs/FORK_DRIFT.md` conflicts on every merge
 (regenerate it); the shipped caches need a rebake for new keys (contents unchanged).
