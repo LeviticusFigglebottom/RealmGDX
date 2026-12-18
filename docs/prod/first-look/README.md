@@ -7,7 +7,8 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 
 ## What changed, round six
 
-Sheets: `frames/26_dusk_to_dawn.jpg` (12 hours, the square, 18:00 to 06:30), `frames/25_aldrics_yard.jpg` (10:00).
+Sheets: `frames/26_dusk_to_dawn.jpg` (12 hours, the square, 18:00 to 06:30), `frames/25_aldrics_yard.jpg` (10:00, him
+on his post with the spar prompt, and the yard from five sides), `frames/28_inn_basket_perf_flames.jpg`.
 
 - **The inn's draw calls** (census inn 176 against 170): the two door fills in `InnEvening._light_the_way_in` are the
   inn's own `OmniLight3D`s, range 5 m, no shadows (they were pooled torches whose shadows reached the taproom).
@@ -17,6 +18,12 @@ Sheets: `frames/26_dusk_to_dawn.jpg` (12 hours, the square, 18:00 to 06:30), `fr
   (`sun_sink_for_hour`: 18:12-19:24, to 38 %; at dawn 05:12-06:36), then a rose hour (`rose_factor_for_hour`: full
   19:12-19:30, gone by 20:06; dawn 05:12-05:24), then the blue hour (full 19:42-20:00) and night (18:54-20:36). From
   full day to night is about two hours, and 19:00 is no longer full day.
+- **The bright yellow bush at 20:30: not fixed.** It shows only when the night watch's torches stand in the square
+  (sheet two, 20:30); in a later run at 20:30, with the watch elsewhere, the same tuft is dark green. No unshaded or
+  emissive material is within 4 m of the hero there (probe `probe=4` in first_look.gd: only the voxel shaders, the
+  hero's rig, the dog, a dressing lamp at 11.6 m). Most likely the torches' light behind ground foliage that uses
+  `shaders/foliage_blade.gdshader`, whose BACKLIGHT term is tinted yellow (`backlight_tint` 1.05, 1.12, 0.55,
+  strength 0.58-0.72 from `world/foliage/organic_prop_materials.gd`). Asked of its owner in `requests/first-look.md`.
 - **Ser Aldric keeps his yard 08:00-13:00** (lead's ruling): `data/ai/belorgard_residents.json` has him at the shrine
   04:00-05:30 (a vigil before dawn), drilling alone in the yard from 05:30 and with the recruits 08:00-13:00 (the spec's
   06:00 sample stays "yard, drilling alone"). DAY.md and golden.json regenerated. The yard step's hint says
