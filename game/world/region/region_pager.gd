@@ -120,7 +120,10 @@ var visuals := true
 var open_pages: Array[Vector2i] = []     # every page of the plan's valley but Belorgard's (RegionDesign.open_pages)
 var pages := {}                       # Vector2i -> Page
 var focus_fn := Callable()            # () -> Array[Vector3]
-var priority_fn := Callable()         # () -> Array[Vector3]: places a held arrival waits at; the block under each goes first
+var priority_fn := Callable()         # () -> Array[Vector3]: places a held arrival waits at; the blocks there go first
+## A held place's blocks: the one under it and any whose edge is within this of it (ValleyWorld sets the body down
+## only when the ground this far round it is live too, so its first step does not cross into a block still to come).
+const HELD_REACH_M := 2.0
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
 var commit_frames := PackedFloat32Array()   # whole length (ms) of each frame that committed or freed something, and of the next
@@ -625,10 +628,10 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				_commit.append(b)                # its steps were planned by its task (_plan_commit)
 			else:
 				busy += 1
-				held_working = held_working or (not first.is_empty() and _distance(b.rect, first) <= 0.0)
+				held_working = held_working or (not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M)
 			continue
 		var d := _distance(b.rect, focus)
-		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= 0.0:
+		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
 		if b.state == IDLE and b.page.ready and d < best_d:
 			best = b
@@ -707,7 +710,7 @@ func _held_to_front() -> bool:
 		return false
 	for k in _commit.size():
 		var b := _commit[k]
-		if _distance(b.rect, _first) <= 0.0:
+		if _distance(b.rect, _first) <= HELD_REACH_M:
 			if k > 0:
 				_commit.remove_at(k)
 				_commit.push_front(b)
@@ -854,7 +857,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 ## How much a site is needed now: -1 when its block holds an arrival, else the distance from its footprint to the
 ## nearest focus point.
 func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> float:
-	if not first.is_empty() and _distance(run.block.rect, first) <= 0.0:
+	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
 		return -1.0
 	return _distance(run.rect, focus)
 
