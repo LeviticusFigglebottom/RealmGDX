@@ -1605,6 +1605,7 @@ func _vault_lock_orbit(w: Node) -> void:
 	best.wake_dormant(0.0)
 	await _seconds(3.0)
 	best.process_mode = Node.PROCESS_MODE_DISABLED
+	best.hold_still = true                   # (the vault ticks the bones itself: this is what holds them)
 	var lk: Object = hpc.get("lock")
 	var foe_at := Vector3.INF
 	for r: Dictionary in lk.call("candidates", self):

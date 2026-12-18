@@ -107,6 +107,7 @@ func _main() -> void:
 	var world: ValleyWorld = lv.get("world")
 	if world.dungeon_bestiary != null:
 		world.dungeon_bestiary.process_mode = Node.PROCESS_MODE_DISABLED     # the dressing is judged; the occupants are not the spec's yet
+		world.dungeon_bestiary.hold_still = true                             # (the valley ticks them too: this is what holds them)
 		world.dungeon_bestiary.visible = _foes
 	var plan: DungeonGrammar.Plan = world.dungeon_built["plan"]
 	var a: Node3D = lv.get("player_actor")
