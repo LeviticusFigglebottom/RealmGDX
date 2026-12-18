@@ -681,6 +681,7 @@ func _seat_camera(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transfo
 ## Round eleven: the live foes within SEAT_FOE_M of a rest that he can see (on his floor), the nearest first.
 func _seat_foes(head: Vector3) -> Array[Vector3]:
 	var out: Array[Vector3] = []
+	_seat_foe_h.clear()
 	if lock == null:
 		return out
 	for r: Dictionary in lock.candidates(get_tree()):
@@ -696,6 +697,7 @@ func _seat_foes(head: Vector3) -> Array[Vector3]:
 		if not hit.is_empty() and (hit["position"] as Vector3).distance_to(p) > 0.6:
 			continue                           # behind a wall (the next room): not in this rest's picture
 		out.append(p)
+		_seat_foe_h[p] = float(r.get("height", 1.2))
 	out.sort_custom(func(x: Vector3, y: Vector3) -> bool: return x.distance_squared_to(head) < y.distance_squared_to(head))
 	return out
 
@@ -721,7 +723,7 @@ func _seat_camera_foe(space: PhysicsDirectSpaceState3D, excl: Array[RID], head: 
 		var front := absf(angle_difference(0.0, a))
 		if front > 2.0:                        # never from behind him: it is his face the rest shows
 			continue
-		for far: float in [2.1, 2.8, 3.6]:
+		for far: float in [2.1, 2.8, 3.6, 4.5]:
 			var reach := far * body_scale
 			_tp_probe_query.exclude = excl
 			_tp_probe_query.transform = Transform3D(Basis.IDENTITY, head)
@@ -730,12 +732,15 @@ func _seat_camera_foe(space: PhysicsDirectSpaceState3D, excl: Array[RID], head: 
 			if r.size() == 2 and float(r[0]) < 1.0:
 				continue
 			var at := head + (dir + Vector3(0.0, SEAT_CAM_UP_M / SEAT_CAM_M, 0.0)).normalized() * reach
-			var aim := head.lerp(foe, 0.4) + Vector3(0.0, -0.1 * body_scale, 0.0)
+			var aim := ((head + feet) * 0.5 + Vector3(0.0, 0.15 * body_scale, 0.0)).lerp(foe, 0.4)
 			var b := Basis.looking_at(aim - at, Vector3.UP)
 			var ok := true
-			for p: Vector3 in [head, foe]:
+			# Round twelve: whole bodies, not points: his helmet and his feet, the foe's head and feet (the goblins a metre
+			# off lost their heads at the frame's top edge when only the lock points were framed).
+			var fh := float(_seat_foe_h.get(foe, 1.2))
+			for p: Vector3 in [head + Vector3(0.0, 0.25 * body_scale, 0.0), feet, foe + Vector3(0.0, fh * 0.45, 0.0), foe - Vector3(0.0, fh * 0.6, 0.0)]:
 				var l := b.inverse() * (p - at)
-				if l.z > -0.3 or absf(atan2(l.x, -l.z)) > half_h * 0.8 or absf(atan2(l.y, -l.z)) > half_v * 0.8:
+				if l.z > -0.3 or absf(atan2(l.x, -l.z)) > half_h * 0.85 or absf(atan2(l.y, -l.z)) > half_v * 0.85:
 					ok = false
 			if not ok:
 				continue
@@ -1220,6 +1225,7 @@ const ROOM_INSET_M := 0.25                # round ten: the lens keeps this far i
 const SEAT_CAM_M := 2.1                   # seated or lying in a rest: the lens this far before him, a quarter turned ...
 const SEAT_CAM_TURN := 0.7                # ... (rad, to whichever side has room), at his head's height plus ...
 const SEAT_CAM_UP_M := 0.15               # ... this, looking at his face
+var _seat_foe_h := {}                     # round eleven: the framed foes' heights (lock point -> m), for head-to-foot framing
 const SEAT_FOE_M := 12.0                  # round eleven: a foe this near a rest is in the rest's picture too
 var _tp_pivot_jumped := false
 const INTERIOR_OWN_HEAD_BACK := 0.0       # his head is hidden past this much of the blend: from its first frame (round nine) ...

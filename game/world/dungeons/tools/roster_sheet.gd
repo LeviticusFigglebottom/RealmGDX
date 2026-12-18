@@ -110,6 +110,14 @@ func _main() -> void:
 		world.dungeon_bestiary.visible = _foes
 	var plan: DungeonGrammar.Plan = world.dungeon_built["plan"]
 	var a: Node3D = lv.get("player_actor")
+	# Round eleven: the hero went down with every occupant frozen. Say what hurts him, and when.
+	a.connect(&"hit_taken", func(info: Dictionary) -> void:
+		print("roster_sheet: HURT %s" % str(info).left(400)))
+	a.connect(&"downed", func(info: Dictionary) -> void:
+		print("roster_sheet: DOWNED %s" % str(info).left(300)))
+	a.connect(&"landed", func(impact: float, fall_speed: float) -> void:
+		if fall_speed > 6.0:
+			print("roster_sheet: LANDED impact %.2f fall %.2f" % [impact, fall_speed]))
 	if _rooms:
 		var ids := plan.rooms.keys()
 		ids.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
@@ -353,7 +361,9 @@ func _orbit_strip(lv: Node, a: Node3D, pc: Variant, rlo: Vector3, rhi: Vector3, 
 			if not foe_at.is_finite() or pt.distance_to(box.get_center()) < foe_at.distance_to(box.get_center()):
 				foe_at = pt
 	if not foe_at.is_finite():
-		print("roster_sheet: ORBIT %s no occupant in the room" % name)
+		print("roster_sheet: ORBIT %s no occupant in the room %s" % [name, str(box)])
+		for r: Dictionary in lk.call("candidates", self):
+			print("roster_sheet: ORBIT   candidate %s at %s valid %s" % [str(r.get("id")), str((r.get("point", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01)), str(r.get("valid"))])
 		return
 	for k: String in ["hud", "hud_orchestrator", "caption_layer"]:
 		var layer: Variant = lv.get(k)

@@ -1631,6 +1631,17 @@ func _vault_lock_orbit(w: Node) -> void:
 		hpc.call("press_lock_on")
 	hpc.call("press_lock_on")
 	print("scenes_lane: ORBIT vault foe at %s, locked %s on %s" % [str(foe_at.snapped(Vector3.ONE * 0.01)), str(hpc.call("is_locked")), str(lk.get("target_id"))])
+	if not bool(hpc.call("is_locked")):         # why not: each candidate against the acquire rule (range, angle, sight)
+		var eye: Vector3 = hpc.call(&"_lock_eye")
+		var syaw := float(hpc.get("cam_yaw")) + float(hpc.get("_int_walk_off"))
+		var fwd := Vector3(-sin(syaw), 0.0, -cos(syaw))
+		for r: Dictionary in lk.call("candidates", self):
+			var pt: Vector3 = r.get("point", Vector3.INF)
+			var q := PhysicsRayQueryParameters3D.create(eye, pt, 1, hpc.call(&"_sight_exclude"))
+			var hit := space.intersect_ray(q)
+			print("scenes_lane: ORBIT why %s valid %s dist %.2f angle %.1f sight %s (hit %s at %s) walk_off %.2f" % [str(r.get("id")), str(r.get("valid")),
+				Vector2(pt.x - hero.global_position.x, pt.z - hero.global_position.z).length(), LockOnTargeter.side_angle_deg(hero.global_position, fwd, pt),
+				str(hit.is_empty()), str(hit.get("collider")), str((hit.get("position", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01)), float(hpc.get("_int_walk_off"))])
 	var plan: Array = []
 	for rad: float in [2.5, 5.0]:
 		var steps := int(TAU * 0.75 * rad / 0.05)
