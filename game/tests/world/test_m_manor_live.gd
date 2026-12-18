@@ -122,7 +122,15 @@ func _run() -> void:
 		"produce is sold at the market's grain price", "%d x %d" % [int(last["produce_units"]), int(last["produce_price_cp"])])
 	u.check(int(last["wages_cp"]) == 28 + 26 and String(last["wage_from"]) == "paid from your purse" and s.purse.coin(0) <= p2 - 54,
 		"wages (54 cp) come from the purse", "%d -> %d" % [p2, s.purse.coin(0)])
-	u.check(int(last["tax_cp"]) > 0 and int(last["tax_rate_bp"]) >= 800, "the realm takes its tax", "%d cp at %d bp" % [int(last["tax_cp"]), int(last["tax_rate_bp"])])
+	# The rate is the realm's own Chronicle tax (get_realm_policy, lane 3b) when exposed, else the estate's base + war surcharge.
+	var est_rid := int((m.sim.estates[eid] as Dictionary).get("chronicle_realm_id", 0))
+	var want_bp := -1
+	if s.chronicle != null and s.chronicle.has_method(&"get_realm_policy") and est_rid != 0:
+		var pol: Variant = s.chronicle.call(&"get_realm_policy", est_rid)
+		if pol is Dictionary and (pol as Dictionary).has("tax_rate"):
+			want_bp = clampi(int(round(float((pol as Dictionary)["tax_rate"]) * 10000.0)), 0, 5000)
+	var rate_ok := int(last["tax_rate_bp"]) == want_bp if want_bp >= 0 else int(last["tax_rate_bp"]) >= 800
+	u.check(int(last["tax_cp"]) > 0 and rate_ok, "the realm takes its tax (at the realm's Chronicle rate)", "%d cp at %d bp (realm %d bp)" % [int(last["tax_cp"]), int(last["tax_rate_bp"]), want_bp])
 	u.check(_notices(s, 0, "ledger for").size() >= 1, "the steward's balance sheet is in slot 0's notices", String(last["sheet"]).left(160))
 	print("SHEET ", last["sheet"])
 	var deed2 := s.progression.property_deeds.get_property(int(buy["building_id"]))
