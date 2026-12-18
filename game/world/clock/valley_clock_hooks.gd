@@ -10,6 +10,8 @@ extends RefCounted
 ## its saved minute. `bind_rig` applies `time.day_length_min` from the validated world overrides to the sky clock,
 ## couples the Chronicle to it and hands the clock the scene's weather/sky refresh, toast poll and acoustics director
 ## (for the off-thread weather soundscape prewarm).
+## Lane M: `mount` also binds the session's RealmWatch to the clock and runs it once at journey start; `bind_rig`
+## hands it the toast poll and the road encounters' mercenary board (for its daily refresh).
 
 const _LivingClock = preload("res://world/clock/living_clock.gd")
 
@@ -28,6 +30,12 @@ static func mount(valley: Node) -> Node:
 		if cfg is Dictionary and (cfg as Dictionary).has("start_hour"):
 			start_h = clampf(float((cfg as Dictionary)["start_hour"]), 0.0, 23.99)
 		clock.call(&"begin_journey", start_h)
+	# Lane M: the realm watch follows the clock (two day jobs) and proclaims what is already going on now, so a war
+	# or a host in the field is visible in the first session (GAME_PLAN 4.2).
+	var rw: RealmWatch = sess.realm_watch
+	if rw != null:
+		rw.bind_clock(clock)
+		rw.update(true)
 	return clock
 
 
@@ -50,6 +58,14 @@ static func bind_rig(valley: Node, clock: Node) -> void:
 	if valley.has_method(&"_poll_active_notice_bar"):
 		clock.set(&"notice_poll", Callable(valley, &"_poll_active_notice_bar"))
 	var wv: WeakRef = weakref(valley)
+	var sess: ValleySession = valley.get("session") as ValleySession
+	if sess != null and sess.realm_watch != null:
+		if valley.has_method(&"_poll_active_notice_bar"):
+			sess.realm_watch.notice_poll = Callable(valley, &"_poll_active_notice_bar")
+		sess.realm_watch.mercenary_getter = func() -> Object:
+			var v2: Object = wv.get_ref()
+			var re: Variant = v2.get("road_encounters") if v2 != null else null
+			return re.get("mercenary_sim") if re is Object and is_instance_valid(re) else null
 	clock.set(&"soundscape_director_getter", func() -> Object:
 		var v: Object = wv.get_ref()
 		var orch: Variant = v.get("hud_orchestrator") if v != null else null

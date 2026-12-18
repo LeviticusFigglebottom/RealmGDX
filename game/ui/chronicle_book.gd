@@ -113,8 +113,8 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 		var txt := String(ev.get("text", "")).strip_edges()
 		var is_wl: bool = bool(view.worldline(eid))
 		var is_arrival := txt.begins_with("PLAYER ")
-		if is_arrival:
-			continue
+		if is_arrival or bool(ev.get("secret", false)):
+			continue  # lane M: a secret plot (EF_SECRET) is no annal
 		var is_deed_ev := txt.begins_with("DEED ")
 		var is_cleared_glue := txt.begins_with("CLEARED ") and resolved_threat_ticks.has("%d|%d" % [place, ev_tick])
 		if is_cleared_glue:

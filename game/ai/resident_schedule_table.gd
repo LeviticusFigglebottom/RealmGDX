@@ -12,6 +12,9 @@ var jitter_min := 20
 ## One row per PERSON: a data row with count 2 becomes two people. {key, row_key, name, speaker, role, home, look,
 ## patrol_loop, shift_min, index}
 var people: Array[Dictionary] = []
+## Lane M: residents away from the valley (store key -> reason, e.g. "levy"): they take the road out and stay away.
+## Held by reference from RealmWatch.absent_keys (AiDirector.setup), which only ever changes it in place.
+var absent: Dictionary = {}
 var _rows: Dictionary = {}       # row key -> data row
 var _brains: Dictionary = {}     # row key -> NpcBrain
 var _zone_map: Array = []
@@ -130,4 +133,7 @@ func at(row_key: String, minute: int, market_day: bool = false, shift_min: int =
 
 ## The same for one person (their own jitter applied).
 func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dictionary:
+	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
+		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
+			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
 	return at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
