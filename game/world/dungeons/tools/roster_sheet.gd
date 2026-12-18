@@ -9,6 +9,9 @@ extends SceneTree
 ##   ... -- out=<dir> handover=1  his own view, step by step: in each of four rooms he backs from 3.6 m to 0.45 m off a
 ##                               wall and out again, a frame every 0.1 s (the hand-over to first person and back)
 ##   ... -- out=<dir> handover=1 sit=1   and in the larder he sits on the floor in his own view and stands again
+##   ... -- out=<dir> handover=1 sit=1 foes=1   and also in the guardroom, its goblins standing by (the rest with a foe near)
+##   ... -- out=<dir> orbit=1    (round eleven) locked on the cistern's spider and a guardroom goblin, he circles it at
+##                               2.5 m and 4 m and dodges; a frame every 10 steps: both in frame, the lens behind him
 ##   ... -- share=1             (windowed: headless has no InteriorView) in every room, a standing spot every 1.5 m and eight ways to face:
 ##                               the share of spots whose view settles in his own view, the rest over the shoulder
 ## The twelve sites are named here (biome and POI); everything else is the roster's own choice for world seed 42.
@@ -28,6 +31,7 @@ var _foes := false
 var _handover := false
 var _sit := false
 var _share := false
+var _orbit := false
 var _bad := 0
 
 
@@ -45,6 +49,7 @@ func _initialize() -> void:
 			"handover": _handover = true; _rooms = true
 			"sit": _sit = true
 			"share": _share = true; _rooms = true
+			"orbit": _orbit = true; _rooms = true; _foes = true
 	_main.call_deferred()
 
 
@@ -112,7 +117,8 @@ func _main() -> void:
 		for sp: Variant in plan.lairs:
 			lair_of[plan.lairs[sp]] = String(sp)
 		for rid: StringName in ids:
-			if _handover and not String(rid) in ["alcove_1", "hero_room", "room_3", "room_4"]:
+			if _handover and not String(rid) in ["alcove_1", "hero_room", "room_3", "room_4"] \
+					and not (_sit and _foes and String(rid) == "room_2"):
 				continue
 			var r: Dictionary = plan.rooms[rid]
 			var rlo := world.dungeon_world_pos(Vector3(r.lo))
@@ -123,6 +129,10 @@ func _main() -> void:
 			var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, rlo.y + 2.0, at.z), Vector3(at.x, rlo.y - 3.0, at.z), 1))
 			at.y = (fl["position"] as Vector3).y + 0.1 if not fl.is_empty() else rlo.y + 0.3
 			var tag := "%s%s" % [String(r.get("kind", rid)), ("_" + String(lair_of[rid])) if lair_of.has(rid) else ""]
+			if _orbit:
+				if String(rid) in ["room_1", "room_2"]:
+					await _orbit_strip(lv, a, pc, rlo, rhi, "orbit_%s" % String(r.get("kind", rid)))
+				continue
 			if _share:
 				await _view_share(lv, a, pc, rlo, rhi, "%s (%s)" % [String(rid), tag])
 				continue
@@ -131,7 +141,7 @@ func _main() -> void:
 				# (the small rooms' doors are in the middle of the wall behind him: a step to one side, so it is stone)
 				var aside := ax.cross(Vector3.UP) * (1.1 if String(rid) in ["room_3", "room_4"] else 0.0)
 				await _handover_strip(lv, a, pc, at + aside, ax, minf(2.6, room_len - 1.6), "handover_%s" % String(rid),
-					_sit and String(rid) == "room_3")
+					_sit and String(rid) in ["room_3", "room_2"])
 				continue
 			await _shot(lv, a, pc, at, ax, "room_%s_%s" % [String(rid), tag])
 			var lens: Vector3 = (pc.get("cam") as Camera3D).global_position
@@ -326,3 +336,104 @@ func _probe(n: Node, root: Node) -> void:
 		print("roster_sheet: MESH %s layers %x overlay %s override %s %s" % [str(root.get_path_to(mi)), mi.layers, str(mi.material_overlay), str(mi.material_override), d])
 	for c in n.get_children(true):
 		_probe(c, root)
+
+
+## Round eleven (lead: Dark Souls lock-on): locked on the room's nearest occupant he circles it, at 2.5 m and then 4 m,
+## three quarters of the way round each, at a walk (a step every frame, 30 fps), then dodges to one side. Every 10th
+## step a frame and a line: both in the frame, how far round behind him the lens is (0 = right behind him, on the
+## line from the foe), the boom.
+func _orbit_strip(lv: Node, a: Node3D, pc: Variant, rlo: Vector3, rhi: Vector3, name: String) -> void:
+	var world: ValleyWorld = lv.get("world")
+	var box := AABB(rlo, rhi - rlo).abs()
+	var foe_at := Vector3.INF
+	var lk: Variant = pc.get("lock")
+	for r: Dictionary in lk.call("candidates", self):
+		var pt: Vector3 = r.get("point", Vector3.INF)
+		if pt.is_finite() and box.grow(0.6).has_point(Vector3(pt.x, clampf(pt.y, box.position.y + 0.1, box.end.y - 0.1), pt.z)):
+			if not foe_at.is_finite() or pt.distance_to(box.get_center()) < foe_at.distance_to(box.get_center()):
+				foe_at = pt
+	if not foe_at.is_finite():
+		print("roster_sheet: ORBIT %s no occupant in the room" % name)
+		return
+	for k: String in ["hud", "hud_orchestrator", "caption_layer"]:
+		var layer: Variant = lv.get(k)
+		if layer is CanvasLayer or layer is CanvasItem:
+			layer.set("visible", false)
+	var floor_at := func(p: Vector3) -> Vector3:
+		var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.5, 0.0), p - Vector3(0.0, 2.5, 0.0), 1, [(a as CollisionObject3D).get_rid()]))
+		return Vector3(p.x, (fl["position"] as Vector3).y + 0.02, p.z) if not fl.is_empty() else p
+	var inset := box.grow(-0.7)
+	var on_ring := func(ang: float, rad: float) -> Vector3:
+		var p := foe_at + Vector3(sin(ang), 0.0, cos(ang)) * rad
+		p.x = clampf(p.x, inset.position.x, inset.end.x)
+		p.z = clampf(p.z, inset.position.z, inset.end.z)
+		return floor_at.call(Vector3(p.x, foe_at.y, p.z))
+	var start_ang := atan2(box.get_center().x - foe_at.x, box.get_center().z - foe_at.z)
+	var p0: Vector3 = on_ring.call(start_ang, 2.5)
+	world.teleport_player(a, p0)
+	var face := func(p: Vector3) -> float: return atan2(foe_at.x - p.x, foe_at.z - p.z)
+	a.set("face_yaw", face.call(p0))
+	pc.set("cam_yaw", float(face.call(p0)) + PI)
+	pc.set("cam_pitch", -0.15)
+	for i in 30:
+		a.call("command", &"look", {"yaw": face.call(p0)})
+		await process_frame
+	if bool(pc.call("is_locked")):
+		pc.call("press_lock_on")
+	pc.call("press_lock_on")
+	print("roster_sheet: ORBIT %s foe at %s, locked %s on %s" % [name, str(foe_at.snapped(Vector3.ONE * 0.01)), str(pc.call("is_locked")), str(lk.get("target_id"))])
+	Engine.max_fps = 30
+	var cam: Camera3D = pc.get("cam")
+	var n := 0
+	var both := 0
+	var shots := 0
+	var step := 0
+	var dodge_at := -1
+	var plan: Array = []        # [angle, radius] per step
+	for rad: float in [2.5, 4.0]:
+		var steps := int(TAU * 0.75 * rad / 0.05)      # 1.5 m/s at 30 fps
+		for i in steps:
+			plan.append([start_ang + TAU * 0.75 * float(i) / float(steps), rad])
+	dodge_at = plan.size()
+	for i in 45:
+		plan.append(null)
+	for e: Variant in plan:
+		var p: Vector3
+		if e == null:
+			if step == dodge_at:
+				var side := Vector3(cos(float(a.get("face_yaw"))), 0.0, -sin(float(a.get("face_yaw"))))
+				a.call("command", &"dodge", {"dir": side})
+			p = a.global_position
+		else:
+			p = on_ring.call(float(e[0]), float(e[1]))
+			a.global_position = p
+			a.set("velocity", Vector3.ZERO)
+		a.call("command", &"look", {"yaw": face.call(a.global_position)})
+		await process_frame
+		var every := 3 if e == null else 10
+		if step % every == 0:
+			await RenderingServer.frame_post_draw
+			var vp := root.get_visible_rect().size
+			var seen := func(q: Vector3) -> bool:
+				if cam.is_position_behind(q):
+					return false
+				var s2 := cam.unproject_position(q)
+				return s2.x > 0.0 and s2.y > 0.0 and s2.x < vp.x and s2.y < vp.y
+			var hero_c := a.global_position + Vector3(0.0, 1.0, 0.0)
+			var in_both: bool = seen.call(hero_c) and seen.call(foe_at)
+			var lens := cam.global_position
+			var to_hero := Vector2(a.global_position.x - lens.x, a.global_position.z - lens.z)
+			var to_foe := Vector2(foe_at.x - a.global_position.x, foe_at.z - a.global_position.z)
+			var round_deg := rad_to_deg(absf(to_hero.angle_to(to_foe)))
+			shots += 1
+			both += 1 if in_both else 0
+			root.get_texture().get_image().save_png(_out.path_join("%s_%03d.png" % [name, n]))
+			print("roster_sheet: ORBIT %s %03d %s r %.1f both in frame %s, lens %.0f deg round from behind him, boom %.2f, own_view %.2f, locked %s" % [name, n,
+				"dodge" if e == null else "circle", a.global_position.distance_to(Vector3(foe_at.x, a.global_position.y, foe_at.z)),
+				str(in_both), round_deg, float(pc.get("cam_hit_distance")), float(pc.get("own_view_t")), str(pc.call("is_locked"))])
+			n += 1
+		step += 1
+	Engine.max_fps = 0
+	if bool(pc.call("is_locked")):
+		pc.call("press_lock_on")
+	print("roster_sheet: ORBIT %s both in frame %d of %d" % [name, both, shots])
