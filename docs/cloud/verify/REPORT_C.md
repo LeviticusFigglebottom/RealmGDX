@@ -904,3 +904,20 @@ worktree, never pushed). F22's settlement_rules.json conflict is gone (settle me
 all-eight tree (with this branch's gate): **56/56**. Text merges cleanly; the Godot gates of the combined tree are the
 tips' own (not run here as one tree).
 
+
+### F26. F25 plus worldgen: nine tips, still no conflict; overlaps and native rebuilds (second helper, 14:10 UTC)
+
+- Python gates on the integration head itself (`4881c47a`, detached worktree): data_tools **55/55**, overhaul_checks
+  exit 0 (rig_scale and road_vignettes PASS, gear_clearance / ground_confetti / perf_budget / ui_layout NEEDS_PC).
+- The new lane **prod-worldgen** `c95ec0b1` (14 ahead; Chronicle worldgen v2, its bridge to region settlements, a
+  `world.generator` knob in `data/config/schema.json`) was not in F25's list. With it the nine tips (combat-anim
+  `32a1c994`, combat-feel `bcaf96c5`, creatures `e9063a51` (one README commit newer than F25's `853e7342`),
+  first-look `03fe79ac`, perf `c0be7c8b`, scenes `e0bc45b3`, weapons `dfe22710`, worldgen `c95ec0b1`, people
+  `c5f8fee5`) merge with **no conflict**: alone, every pair, and all nine in sequence (`git merge-tree`).
+- Files two tips change (clean text merges; look at them when the second lands): `game/rig/voxel_rig.gd` (people,
+  weapons); `game/world/grammar/voxel_craft.gd` (creatures, worldgen: both can change what the craft bake makes, so
+  shipped_cache_check after each); `game/scenes/inn/inn_evening.gd` and `game/scenes/launcher.gd` (first-look, perf);
+  `game/world/settlement/settlement_planner.gd` (worldgen; region only).
+- Native rebuilds a merge brings: perf (`gdx/src/voxel_volume.*`, new Windows realm_voxel DLLs), people
+  (`gdx_figure/src/figure_sculptor.cpp`, realm_figure DLLs), worldgen (`chronicle/src`, `chronicle/gdx/src`, chronicle
+  DLLs and 30 regenerated goldens under `chronicle/tests/goldens/`).
