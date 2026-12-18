@@ -16,6 +16,9 @@ extends RefCounted
 ##   4. A fixed thing within CENTRE_DEG of the centre takes FIXED_BONUS_DEG off: with a board and a passer-by both
 ##      near the centre, the board wins (a resident who stops in front of it cannot take the key).
 ##   5. The thing chosen last time takes STICKY_DEG off, so a small turn does not swap the prompt back and forth.
+##   6. A candidate may carry "bias_deg", taken off its score: a scene's hard priority (the valley's combat props
+##      in the cone, the Flagon's strongbox) is PRIORITY_DEG, which nothing else can outscore once it is in reach
+##      and in view.
 
 const MAX_RISE_M := 2.5
 const CLOSE_M := 1.3
@@ -26,6 +29,7 @@ const DEG_PER_M := 6.0
 const CENTRE_DEG := 30.0
 const FIXED_BONUS_DEG := 20.0
 const STICKY_DEG := 8.0
+const PRIORITY_DEG := 1000.0
 
 ## The id chosen last time ("" when nothing was in reach).
 var held_id := ""
@@ -63,6 +67,7 @@ static func choose(cands: Array, pos: Vector3, fwd: Vector3, held: String = "") 
 		var s := ang + d * DEG_PER_M
 		if fixed and ang <= CENTRE_DEG:
 			s -= FIXED_BONUS_DEG
+		s -= float(c.get("bias_deg", 0.0))
 		var id := String(c.get("id", ""))
 		if held != "" and id == held:
 			s -= STICKY_DEG

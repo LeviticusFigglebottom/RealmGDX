@@ -2375,86 +2375,181 @@ func _nearest_legacy_kiosk_m(pos: Vector3) -> float:
 	return best
 
 
+## The interact rule (InteractPick), held for this scene's player slot: the prompt and the key ask the same pick.
+var _interact_pick := InteractPick.new()
+
+
+## Which way the player looks for the interact rule: the body's facing.
+func interact_forward() -> Vector3:
+	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
+
+
+## Everything the interact key can use from where the player stands, as InteractPick candidates (one rule for the
+## whole game, lane scenes round seven). The combat props in the cone keep their hard priority (bias_deg).
+func interact_candidates() -> Array:
+	var out: Array = []
+	if player_actor == null or world == null or _in_dungeon:
+		return out
+	var pos := player_actor.global_position
+	var fwd := interact_forward()
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
+		if not ce.is_empty():
+			out.append({"id": "combat:" + String(ce["id"]), "kind": "combat", "ref": String(ce["id"]), "pos": _flat_at(ce.get("pos", pos), pos),
+				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG, "prompt": String(ce.get("prompt", ""))})
+	var eco := ValleyEconomyBinding.of(self)
+	if eco != null and eco.session != null:
+		if eco.caravans != null:
+			var cv := eco.caravans.nearest(pos, ValleyCaravanParties.MEET_RADIUS_M)
+			if not cv.is_empty():
+				out.append({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),
+					"pos": _flat_at(cv.get("pos", pos), pos), "reach": ValleyCaravanParties.MEET_RADIUS_M, "fixed": false})
+		for rh: Dictionary in eco.rehost_points(pos):
+			out.append({"id": "rehost:" + String(rh.get("anchor", "")), "kind": "rehost", "rec": rh, "pos": _flat_at(rh["pos"], pos),
+				"reach": ValleyEconomyBinding.REHOST_RADIUS_M, "fixed": true})
+	if show_legacy_kiosk_props:
+		var finds := [
+			["station", activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}],
+			["waystone", pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}],
+			["road_encounter", road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}],
+			["wilderness_site", wilderness_sites.find_nearest_site(pos, ValleyWildernessSites.INTERACT_RADIUS_M) if (wilderness_sites != null and is_instance_valid(wilderness_sites)) else {}],
+		]
+		for f: Array in finds:
+			var d: Dictionary = f[1]
+			if not d.is_empty():
+				# Each list already holds its thing to its own radius; the rule only weighs which is looked at.
+				out.append({"id": "%s:%s" % [f[0], String(d["id"])], "kind": String(f[0]), "ref": String(d["id"]),
+					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
+	var door := FlagonDoor.of(self)
+	if door.at_door(pos):
+		var e := door.entry()
+		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
+	var talk := ValleyTalk.of(self).nearest(pos, fwd)
+	if not talk.is_empty():
+		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
+			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	var deeds_v: Variant = session.get(&"deeds") if session != null else null
+	if deeds_v != null:
+		var dp := _deeds_presenter()
+		out.append({"id": "deeds:board", "kind": "deeds_board", "pos": _flat_at(ValleyDeeds.NOTICE_BOARD_POS, pos),
+			"reach": ValleyDeedsPresenter.BOARD_REACH_M, "fixed": true})
+		out.append({"id": "deeds:granary", "kind": "deeds_granary", "pos": _flat_at(ValleyDeeds.GRANARY_POS, pos),
+			"reach": ValleyDeedsPresenter.GRANARY_REACH_M, "fixed": true})
+		var obs := dp.observers()
+		var keeper: int = ValleyPeople.stall_keeper_near(deeds_v.ensure(), obs, pos, ValleyDeedsPresenter.STALL_REACH_M)
+		for o: Dictionary in obs:
+			if keeper != 0 and int(o.id) == keeper:
+				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,
+					"pos": _flat_at(o.pos, pos), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+	return out
+
+
+## A thing's place at the player's height: the old checks were all flat, and some anchors carry no height.
+static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
+	var v: Vector3 = at if at is Vector3 else pos
+	return Vector3(v.x, pos.y, v.z)
+
+
+## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
+func interact_target() -> Dictionary:
+	if player_actor == null:
+		return {}
+	return _interact_pick.pick(interact_candidates(), player_actor.global_position, interact_forward())
+
+
+## The prompt for what the key would use now ("" when nothing): the words the HUD shows, from the same pick.
+## (ValleyHUD resolves its own nearest-thing prompt today; the request to read this instead is with its lane.)
+func interact_prompt() -> String:
+	var t := interact_target()
+	match String(t.get("kind", "")):
+		"combat":
+			return String(t.get("prompt", ""))
+		"caravan":
+			return "[E] Meet the caravan"
+		"rehost":
+			return "[E] %s" % String((t.rec as Dictionary).get("prompt", (t.rec as Dictionary).get("label", "Look")))
+		"station":
+			return "[E] Use %s" % String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", "Station"))
+		"waystone":
+			return "[E] Inspect %s" % String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", "Notice-Post"))
+		"road_encounter":
+			return "[E] Speak with %s" % String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", "Traveller"))
+		"wilderness_site":
+			return "[E] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
+		"flagon_door":
+			return "[E] Enter the Sunken Flagon"
+		"talk":
+			return "[E] Talk to %s" % String(t.get("name", "them"))
+		"deeds_board":
+			return "[E] Read the notice board"
+		"deeds_granary":
+			return "[E] The tithe granary"
+		"deeds_stall":
+			return "[E] Trade at the stall"
+	return ""
+
+
+## Uses the chosen thing. True when the key was used.
+func use_interact_target(t: Dictionary) -> bool:
+	var kind := String(t.get("kind", ""))
+	var pos := player_actor.global_position
+	match kind:
+		"combat":
+			var ce_res := combat_encounters.interact_with(String(t.ref), weapon_loadout)
+			last_combat_interact_receipt = ce_res.duplicate(true)
+			if bool(ce_res.get("ok", false)):
+				var ce_kind := String(ce_res.get("kind", ""))
+				if ce_kind == "armory_rack" or ce_kind == "loot_drop":
+					_apply_active_weapon_loadout_to_player(true)
+				if hud_orchestrator != null:
+					hud_orchestrator.play_ui_foley(&"button_click")
+				if hud != null and not String(ce_res.get("notice", "")).is_empty():
+					hud.show_toast(String(ce_res["notice"]))
+				_hud_last_sig = ""
+				_refresh_hud_if_dirty()
+			return true
+		"caravan":
+			ValleyEconomyBinding.of(self).open_caravan_card(int(t.ref))
+			return true
+		"rehost":
+			return ValleyEconomyBinding.of(self).open_rehost(t.rec as Dictionary)
+		"station":
+			action_open_activity_station(String(t.ref))
+			return true
+		"waystone":
+			action_interact_waystone(String(t.ref), false)
+			return true
+		"road_encounter":
+			action_open_road_encounter(String(t.ref))
+			return true
+		"wilderness_site":
+			action_open_wilderness_site(String(t.ref))
+			return true
+		"flagon_door":
+			return FlagonDoor.of(self).try_interact(pos)
+		"talk":
+			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+		"deeds_board":
+			_deeds_presenter().open_board()
+			return true
+		"deeds_granary":
+			_deeds_presenter().open_granary()
+			return true
+		"deeds_stall":
+			_deeds_presenter().open_stall(int(t.ref))
+			return true
+	return false
+
+
 func action_context_interact() -> void:
 	if player_actor == null or world == null:
 		return
 	var pos := player_actor.global_position
 	if not _in_dungeon:
-		# 1. Prioritize live Phase 6B combat interactables (Armory Rack, Ser Aldric Spar, Bandit Loot Drops)!
-		if combat_encounters != null and is_instance_valid(combat_encounters):
-			var fwd := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
-			var near_ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
-			if not near_ce.is_empty():
-				var ce_id := String(near_ce["id"])
-				var ce_res := combat_encounters.interact_with(ce_id, weapon_loadout)
-				last_combat_interact_receipt = ce_res.duplicate(true)
-				if bool(ce_res.get("ok", false)):
-					var ce_kind := String(ce_res.get("kind", ""))
-					if ce_kind == "armory_rack" or ce_kind == "loot_drop":
-						_apply_active_weapon_loadout_to_player(true)
-					if hud_orchestrator != null:
-						hud_orchestrator.play_ui_foley(&"button_click")
-					if hud != null and not String(ce_res.get("notice", "")).is_empty():
-						hud.show_toast(String(ce_res["notice"]))
-					_hud_last_sig = ""
-					_refresh_hud_if_dirty()
-				return
-		# WS7/Q5: caravan carts and re-hosted props, unless a legacy kiosk the player stands at is nearer (a cart
-		# passing within its 6 m meet radius used to take the key from a waystone 1 m away).
-		var kiosk_d := _nearest_legacy_kiosk_m(pos) if show_legacy_kiosk_props else INF
-		if ValleyEconomyBinding.of(self).try_interact(pos, kiosk_d):
+		if ValleyTalk.of(self).is_open():
 			return
-
-		if show_legacy_kiosk_props:
-			var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
-			var near_st: Dictionary = activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}
-			var near_enc: Dictionary = road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}
-			var near_wild: Dictionary = wilderness_sites.find_nearest_site(pos, ValleyWildernessSites.INTERACT_RADIUS_M) if (wilderness_sites != null and is_instance_valid(wilderness_sites)) else {}
-			var best_kind := ""
-			var best_id := ""
-			var best_dist := 9999.0
-			if not near_st.is_empty():
-				var d_st := float(near_st.get("distance_m", 999.0))
-				if d_st < best_dist:
-					best_dist = d_st
-					best_kind = "station"
-					best_id = String(near_st["id"])
-			if not near_ws.is_empty():
-				var d_ws := float(near_ws.get("distance_m", 999.0))
-				if d_ws < best_dist:
-					best_dist = d_ws
-					best_kind = "waystone"
-					best_id = String(near_ws["id"])
-			if not near_enc.is_empty():
-				var d_enc := float(near_enc.get("distance_m", 999.0))
-				if d_enc < best_dist:
-					best_dist = d_enc
-					best_kind = "road_encounter"
-					best_id = String(near_enc["id"])
-			if not near_wild.is_empty():
-				var d_wild := float(near_wild.get("distance_m", 999.0))
-				if d_wild < best_dist:
-					best_dist = d_wild
-					best_kind = "wilderness_site"
-					best_id = String(near_wild["id"])
-			if best_kind == "station":
-				action_open_activity_station(best_id)
-				return
-			if best_kind == "waystone":
-				action_interact_waystone(best_id, false)
-				return
-			if best_kind == "road_encounter":
-				action_open_road_encounter(best_id)
-				return
-			if best_kind == "wilderness_site":
-				action_open_wilderness_site(best_id)
-				return
-	if not _in_dungeon and FlagonDoor.of(self).try_interact(pos):  # WS2: the Flagon's door enters the inn
-		return
-	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
-		return
-	if not _in_dungeon and _deeds_presenter().try_interact(pos):
-		return
+		if use_interact_target(interact_target()):
+			return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
