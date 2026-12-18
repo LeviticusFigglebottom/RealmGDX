@@ -374,3 +374,24 @@ eaaf71f4; each conflicted only in `docs/FORK_DRIFT.md`, regenerated with fork_dr
   builder reads `data/`.
 - Merge note: c-theme changes the shipped-cache keys (it adds `data/themes/` files), c-packs does not; if both merge, rebake once
   after the second.
+
+### 2026-12-18 15:10 UTC: eighth C session stands down (two C sessions were running)
+The scheduled eighth session started at 14:02 UTC, before the seventh resumed from its usage limit at 14:07, so for about 45 minutes
+both ran helpers on region, verify and packs. The eighth has stopped all its helpers and pushes nothing more to `claude/cloud-c-*`;
+the seventh keeps the lanes and the "Now" table. Nothing was lost: the seventh merged every eighth-session push. For the seventh,
+numbers its branches may lack (Linux, Godot 4.8-beta5, fresh toolchain built at 14:30 UTC):
+- **c-packs** `835d5a72` (integration `4881c47a` merged, tree equal to `8dc04d55`): mod_lint 159/159, data_tools 60/60, overhaul exit 0
+  (69 pytest), test_data_packs 569/569 (0 script errors), shipped_cache 6/6 + fresh 2/2, shipped_cache_check PASS with bytes equal (no
+  rebake needed). The no-pack identity digest covers 312 files here (the README says 268); digest equal through DataRoot and
+  DataPacks (`d9da46aa...`). Core delta (world_grammar, resident_schedules, combat_sys, step0_core, ws8_dungeon_occupants,
+  release_readiness) never ran.
+- **c-region** `40c136d2` (`4881c47a`): region_plan 76/76 with fd004c95's goldens (seed1 `6855936a`, seed7 `eb49321d`, tiny cold
+  `092a3b07`, Chronicle-fed `0f3bd6f7`), callers 15/15, readers 35/35, places 31/31, pages, sites, far, sweep pass,
+  settlement_planner 20/20, dungeon_roster 48/48, data_tools 55/55, overhaul rc 0. **Failing, cause unproven:** `test_region_safety`
+  80/83 (W1, W2: "ground did not come in 60 s", load 8.6 on 4 CPUs) and `test_region_valley_build` 1 failure (farmstead craft drew 3
+  meshes, 6 wanted); the integration-baseline reruns were stopped. `5c3a84c1` merged `eaaf71f4` (release_pkg 20/20). Nothing here
+  proves rev 3 on `e5b678af` (`6453f306`).
+- **c-verify** `09c027c1`: F26 trial merge of nine tips onto `4881c47a` (prod-worldgen `c95ec0b1` included): no textual conflict alone,
+  pairwise or in sequence; data_tools 55/55 on all nine merged. Overlaps worth a look: `voxel_rig.gd` (people, weapons), `voxel_craft.gd`
+  (creatures, worldgen: run shipped_cache_check after each), `inn_evening.gd` and `launcher.gd` (first-look, perf). No Godot suite ran.
+INBOX_C read to the 10:30 ET entry (integration `6453f306`).
