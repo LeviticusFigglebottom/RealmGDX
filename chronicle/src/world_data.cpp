@@ -1,0 +1,103 @@
+// Host data loader for the v2 world generator (see world_data.h). Decimal text -> fx through parse_decimal_fx
+// only (SIM_CONTRACT 3.3 crossing point 1).
+#include <algorithm>
+#include "world_data.h"
+#include "json.h"
+#include "knobs.h"
+#include "knob_ids.h"
+
+namespace chr {
+namespace {
+bool read_json(const std::string& path, json::Value& v, std::string& err) {
+    std::string text;
+    if (!json::read_file(path, text)) { err = "cannot read " + path; return false; }
+    if (!json::parse(text, v, err)) { err = path + ": " + err; return false; }
+    return true;
+}
+fx num(const json::Value* v, fx fallback) {
+    if (!v || v->type != json::Value::Num) return fallback;
+    bool ok = true; fx r = parse_decimal_fx(v->s, ok);
+    return ok ? r : fallback;
+}
+void range(const json::Value* v, fx& lo, fx& hi) {
+    if (!v || v->type != json::Value::Arr || v->a.size() < 2) return;
+    lo = num(&v->a[0], lo); hi = num(&v->a[1], hi);
+}
+u8 need(const json::Value* v) {
+    if (!v || v->type != json::Value::Str) return BN_ANY;
+    return v->s == "required" ? BN_REQUIRED : (v->s == "prefer" ? BN_PREFER : BN_ANY);
+}
+u8 tier_of(const json::Value* v) {
+    if (!v || v->type != json::Value::Str) return 4;
+    const std::string& s = v->s;
+    return s == "hamlet" ? 0 : s == "village" ? 1 : s == "town" ? 2 : s == "city" ? 3 : 4;
+}
+// Trees per hectare from the flora table (ops that grow a tree).
+fx tree_density(const json::Value* flora) {
+    fx sum = 0;
+    if (!flora || flora->type != json::Value::Arr) return 0;
+    static const char* trees[] = {"oak", "pine", "birch", "planned:palm", "planned:willow", "planned:mangrove",
+                                  "planned:rowan", "planned:yew", "planned:juniper", "planned:baobab", "planned:fruit_tree",
+                                  "planned:hawthorn", "planned:flat_crown", "planned:giant_cap"};
+    for (auto& f : flora->a) {
+        const json::Value* op = f.get("op");
+        if (!op || op->type != json::Value::Str) continue;
+        for (const char* t : trees) if (op->s == t) { sum = fx_add(sum, num(f.get("density_per_ha"), 0)); break; }
+    }
+    return sum;
+}
+// The coarse class the World tier economy keys on, from the registry's family, envelope and trees.
+u8 class_of(const BiomeDef& b, fx trees) {
+    if (b.family == "wetland") return BC_WETLAND;
+    if (b.e_lo >= 900 || (b.family == "cold" && b.t_hi <= fx_from_int(-4))) return BC_MOUNTAIN;
+    if (trees >= fx_from_int(15) || b.family == "tropical") return BC_FOREST;
+    if (b.family == "highland" || b.e_lo >= 300) return BC_UPLAND;
+    return BC_MEADOW;
+}
+} // namespace
+
+bool load_world_data(WorldData& d, const std::string& data_dir, const Knobs& k, std::string& err) {
+    d = WorldData();
+    json::Value idx;
+    if (!read_json(data_dir + "/biomes/_index.json", idx, err)) return false;
+    const json::Value* list = idx.get("biomes");
+    if (!list || list->type != json::Value::Arr) { err = "biomes/_index.json has no biomes[]"; return false; }
+    const json::Value& weights = k.raw(KnobId::biomes_weights);
+    for (auto& e : list->a) {
+        const json::Value* id = e.get("id");
+        if (!id || id->type != json::Value::Str) continue;
+        const json::Value* ov = e.get("overlay");
+        if (ov && ov->type == json::Value::Bool && ov->b) continue;
+        const json::Value* layer = e.get("layer");
+        if (layer && layer->type == json::Value::Str && layer->s != "surface") continue;
+        if (!k.set_contains(KnobId::biomes_enabled, id->s, true)) continue;
+        json::Value b;
+        if (!read_json(data_dir + "/biomes/" + id->s + ".json", b, err)) return false;
+        const json::Value* pl = b.get("placement");
+        if (!pl) continue;
+        BiomeDef def;
+        def.id = id->s;
+        if (const json::Value* f = b.get("family")) if (f->type == json::Value::Str) def.family = f->s;
+        def.t_lo = fx_from_int(-50); def.t_hi = fx_from_int(50);
+        range(pl->get("temperature_c"), def.t_lo, def.t_hi);
+        range(pl->get("rainfall"), def.r_lo, def.r_hi);
+        fx elo = fx_from_int(-1000), ehi = fx_from_int(9000);
+        range(pl->get("elevation_m"), elo, ehi);
+        def.e_lo = fx_floor(elo); def.e_hi = fx_floor(ehi);
+        def.coast = need(pl->get("coast")); def.river = need(pl->get("river"));
+        def.min_patch_km2 = num(pl->get("min_patch_km2"), FX_ONE / 2);
+        def.slope_max = num(pl->get("slope_max"), fx_from_int(3));
+        fx w = num(b.get("default_weight"), FX_ONE);
+        if (weights.type == json::Value::Obj) if (const json::Value* kw = weights.get(def.id)) w = fx_mul(w, num(kw, FX_ONE));
+        def.weight = w;
+        def.hab = num(b.get("habitability"), FX_ONE / 2);
+        if (const json::Value* st = b.get("settlement")) def.max_tier = tier_of(st->get("max_tier"));
+        def.cls = class_of(def, tree_density(b.get("flora")));
+        if (def.weight > 0) d.biomes.push_back(def);
+    }
+    std::sort(d.biomes.begin(), d.biomes.end(), [](const BiomeDef& a, const BiomeDef& b) { return a.id < b.id; });
+    if (d.biomes.empty()) { err = "no enabled surface biome in " + data_dir + "/biomes"; return false; }
+    d.loaded = true;
+    return true;
+}
+} // namespace chr

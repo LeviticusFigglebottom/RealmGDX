@@ -69,6 +69,21 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.fauna_density = k.fixed(KnobId::monsters_fauna_density, FX_ONE);
     P.days_per_season = fx_floor(k.fixed(KnobId::time_days_per_season, fx_from_int(90)));
     if (P.days_per_season < 30) P.days_per_season = 30;
+    // world.generator (worldgen lane): v2 reads the climate, hydrology and biome knobs and the biome registry.
+    P.gen_v2 = k.option(KnobId::world_generator, "classic") == "v2";
+    P.climate_c = k.fixed(KnobId::world_climate, fx_from_int(9));
+    P.climate_spread = k.fixed(KnobId::world_climate_spread, FX_ONE);
+    P.climate_axis = k.option(KnobId::world_climate_axis, "north_south");
+    P.river_density = k.fixed(KnobId::world_river_density, FX_ONE);
+    P.lake_density = k.fixed(KnobId::world_lake_density, FX_ONE);
+    P.patch_km = fx_max(FXR(1, 4), k.fixed(KnobId::biomes_patch_scale_km, FX_ONE));
+    P.climate_fidelity = fx_clamp(k.fixed(KnobId::biomes_climate_fidelity, FXR(75, 100)), 0, FX_ONE);
+    P.biome_target = fx_floor(k.fixed(KnobId::biomes_target_count, 0));
+    w.wd = WorldData();
+    if (P.gen_v2) {
+        std::string err;
+        if (!load_world_data(w.wd, k.data_dir(), k, err)) w.wd_error = err;
+    }
 
     // RNG: seed, per-domain salts (rng.salt.<domain>) and the stream intensity table of
     // SIM_CONTRACT §13.3 (chance() and bell() apply these automatically).
@@ -243,6 +258,7 @@ void generate_world(World& w) {
                 Settlement s;
                 s.x = (i32)r.below((u32)edge); s.z = (i32)r.below((u32)edge);
                 if (round < 12 && w.map.biome[(size_t)w.map.cell_of(s.x, s.z)] == BC_WATER) continue;
+                if (P.gen_v2 && w.map.water[(size_t)w.map.cell_of(s.x, s.z)] != 0) continue;   // v2: never in sea, lake or river
                 fx res[NUM_RES];
                 site_resources(w, s.x, s.z, res);
                 if (round < 12 && site_score(res) < thr) continue;

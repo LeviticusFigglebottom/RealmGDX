@@ -23,21 +23,38 @@ worlds, so read it with a default. Ask in `realm_claude/requests/worldgen.md`.
 Today: `render_map(mode)` (Image, 0 political / 1 terrain / 2 provinces), `biome_raster()` (PackedByteArray of
 `BiomeClass`: 0 water, 1 meadow, 2 forest, 3 upland, 4 mountain, 5 wetland), `province_raster()`.
 
-**v2** `map_layers() -> Dictionary` (one call, all PackedArrays row-major `z * size + x`):
+**Live (2026-12-18)** `map_layers() -> Dictionary` (one call, all PackedArrays row-major `z * size + x`). The
+full layers exist only when the world was made with `world.generator = v2` (`generator` says which; a classic
+world has `water` 0/1 from the biome class, `biome` all 255, and a nominal `height_m` from the height byte):
 
 | key | type | meaning |
 |---|---|---|
-| `size`, `cell_m` | int, float | cells per side, metres per cell |
-| `height_m` | PackedFloat32Array | ground height above sea (negative under water) |
+| `size`, `cell_m`, `generator` | int, float, String | cells per side, metres per cell, `classic` or `v2` |
+| `height_m` | PackedFloat32Array | ground height above sea in metres (negative under the sea; a lake cell holds its surface) |
 | `water` | PackedByteArray | 0 land, 1 sea, 2 lake, 3 river |
-| `river_flow` | PackedFloat32Array | catchment in cells (0 off rivers) |
-| `temperature_c`, `rainfall` | PackedFloat32Array | mean annual, after altitude lapse; rainfall 0..1 |
-| `biome` | PackedByteArray | index into `biome_ids` |
-| `biome_ids` | PackedStringArray | registry ids (`data/biomes/<id>.json`) present in this world |
-| `province`, `realm` | PackedInt32Array | province index; realm serial (0 = none) at the current tick |
-| `road` | PackedByteArray | 0 none, 1 track, 2 lane, 3 highroad, 4 royal (from caravan use) |
+| `river_flow` | PackedFloat32Array | v2: catchment of a river cell in rain-weighted cells (0 off rivers) |
+| `temperature_c`, `rainfall` | PackedFloat32Array | v2: mean annual, after the altitude lapse; rainfall 0..1 |
+| `biome` | PackedByteArray | index into `biome_ids` (255 = sea or lake) |
+| `biome_ids` | PackedStringArray | the surface registry ids this world could use (`data/biomes/<id>.json`, sorted, `biomes.enabled` and zero weights applied); count what `biome` holds for the ones present |
+| `biome_class` | PackedByteArray | the 6 classes the World-tier systems read (as `biome_raster()`) |
+| `province`, `realm` | PackedInt32Array | province index; owning realm serial of the province (0 = none) at the current tick |
+| `road` | - | not yet: comes with roads by caravan use (v2 step 4) |
 
-`cell_at(x_vox, z_vox) -> Dictionary` returns the same fields for one cell (biome as an id string).
+`cell_at(x_vox, z_vox) -> Dictionary` returns the same fields for one cell (`biome` as an id string, empty on
+water or classic). A check: `game/world/worldgen/tools/map_layers_check.gd`. Offline pictures from the CLI:
+`chronicle_cli ... --set world.generator=v2 --map-dump f.json`, then `python -I tools/worldgen/map_sheet.py out.png f.json ...`
+(tints in `data/themes/fantasy/maps/biome_tints.json`).
+
+How v2 decides (`chronicle/src/map_v2.cpp`, all draws `rng(seed, 0, WG_*, key)`): the landmass by
+`world.landmass` (coastline: sea on a seeded side of 16; continent and island: a seeded ellipse; archipelago:
+6-13 seeded islands; inland: no sea), warped relief with ridged ranges, the sea as the `world.sea_level` share of
+the map (at least 35 / 55 / 62 percent for continent / island / archipelago), relief scaled to the world size
+(a 4 km world peaks near 800 m), a priority-flood fill whose order carries rivers (`world.river_density`) and whose
+basins deeper than about 3.5 percent of the relief become lakes (`world.lake_density`), temperature from
+`world.climate` + `world.climate_axis` x `world.climate_spread` + a seeded lean of up to 2.5 C - 6.5 C per km,
+rainfall from `world.rainfall` + sea air + uplift - rain shadow along a seeded wind, then the biome with the best
+envelope fit (temperature, rainfall, elevation, slope, coast, river from `data/biomes`) mixed with patch noise by
+`world.climate_fidelity`, cut to `biomes.target_count` and smoothed.
 
 ## 2. Settlements and their Site (SiteDescriptor)
 

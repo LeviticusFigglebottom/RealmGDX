@@ -347,7 +347,7 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     // every contract table is then replaced by the snapshot.
     Knobs k;
     if (!k.load_resolved(schema_path, knobs_text, err)) return false;
-    create(k, seed);
+    if (!create(k, seed)) { err = "world data: " + w_.wd_error; return false; }
     if (w_.knob_text != knobs_text) { err = "knob table does not round-trip through the schema"; return false; }
     World& w = w_;
     w.persons.clear(); w.hpersons.clear(); w.households.clear(); w.settlements.clear(); w.provinces.clear();

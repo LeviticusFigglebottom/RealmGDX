@@ -90,6 +90,9 @@ public:
     Ref<Image> render_map(int64_t mode) const;      // 0 political, 1 terrain, 2 provinces
     PackedByteArray biome_raster() const;
     PackedInt32Array province_raster() const;
+    // Worldgen lane (docs/prod/worldgen/RECORDS.md section 1): every Map layer in one Dictionary, and one cell of it.
+    Dictionary map_layers() const;
+    Dictionary cell_at(int64_t x_vox, int64_t z_vox) const;
 
     // M3 content view (SIM_CONTRACT §17.2 `site_descriptor`; chronicle/src/sites.h): the SiteDescriptor of a
     // settlement (footprint, roads, plots, buildings with types/roles and per-building history). Ids are int.
