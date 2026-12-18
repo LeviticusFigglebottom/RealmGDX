@@ -289,6 +289,13 @@ func build_steps_left() -> int:
 const DOOR_STEPS := ["inn.life_critters", "inn.people_binds", "inn.people_prefs", "inn.ready"]
 
 
+## P1 perf (round nine): true once the staged build's tiles are added and their shadow soups and caster sets made:
+## everything of the inn's that reaches the GPU. Only the collision bodies of "inn.meshes" may be left (physics only,
+## built behind play in the usual slices), so the Continue card need not wait for them.
+func meshes_drawn() -> bool:
+	return staged_past("inn.meshes") or (not _mb.is_empty() and int(_mb.get("phase", 0)) >= 5)
+
+
 ## True when a staged build has done all it does behind play (only the door's steps are left, or none).
 func staged_ready() -> bool:
 	return _steps.is_empty() or String((_steps[0] as Array)[0]) in DOOR_STEPS
