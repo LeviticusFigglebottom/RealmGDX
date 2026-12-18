@@ -102,6 +102,10 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
 - Integration's prefab cache (`CraftJob._grow` reads `keys[i]`) broke `RegionSites.prefab` (every growth an error):
   the job is now given its key; a prefab read whole from that cache brings its surfaces, so nothing is read back.
 - `RegionPager._key_t0` was read for a growth begun before a test swapped the kit (an error in `test_region_sites`).
+- `test_region_sites` waited a fixed 10 s after the farmstead's block for its arrivals; the site follows its prefabs,
+  and the longhouse grows in 5 s on a quiet box and 11-14 s on a busy one, so it now waits for the site's commit (two
+  minutes at most), then 10 s. Its last check counted every site fence in the valley; with cloud F's settlements other
+  live blocks' sites can still be coming, so it counts the farmstead's own.
 - `test_region_sweep`'s memory baseline is now taken once the sites' prefabs have all grown (a world-lifetime cache:
   54 prefabs with the settlements took 42 s, and were counted as a leak).
 
@@ -149,11 +153,11 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
 | test_region_safety | PASS, 83 of 83 (three runs, one with the held block planted 400 ms slower) |
 | test_region_callers | PASS, 15 of 15 |
 | test_region_readers | PASS, 35 of 35 |
-| test_region_sites | PASS, 25 of 25 |
+| test_region_sites | PASS, 25 of 25 (two checks fixed, section 4) |
 | test_region_far | PASS, 24 of 24 |
 | test_region_sweep | PASS, 10 of 10 |
 | test_region_valley_build | PASS, 8 of 8 |
-| test_region_stream_cost (new gate) | see the report: frame p99, worst frame, steps, 0.8 GB budget |
+| test_region_stream_cost (new gate) | PASS, 5 of 5: frame p99 4.82 ms at the cold load, 2.36 ms on the ride; worst frame 17.0 / 12.1 ms; every step kind seen 200 times under 2 ms p99; region 696.5 MB of 0.8 GB (load average 4.5-7.4) |
 | test_draw_call_count | PASS, 34 of 34 |
 | load_digest_probe, region off, cold | equal to integration abe8c832's lines (`ALL 3e95bf4336ff5bad`), on this branch merged with integration 07954815 |
 
@@ -163,5 +167,5 @@ Lane files: `region_pager.gd` (`_process`, `_exit_tree`, `_run_steps`, `_want_pa
 `_want_sites`, `far_ready`, `far_sites_ready`, `_want_blocks` (held block alone), `_step_site_shape`, `_step_site_commit`, `_step_hide`, `_plan_commit`, `_quarters`, `_step_ground_quarter`,
 `_step_free_kids`, `_step_key_ready`, new `_step_quad_kids`, `_step_far_ground`, `_step_far_sites`, `_step_unhang`,
 `_free_unhung`), `region_sites.gd` (`prefab`, `read_surface`, `mark_key_ready`, `build`, `_mesh_of`, new
-`_surface_arrays`, `raw_decodable`, `decode_raw`, SHAPE_TRIS), tests `test_region_stream_cost`, `test_region_far`, `test_region_safety` (W1 diagnostic line),
+`_surface_arrays`, `raw_decodable`, `decode_raw`, SHAPE_TRIS), tests `test_region_stream_cost`, `test_region_far`, `test_region_safety` (W1 diagnostic line), `test_region_sites` (`_run` wait, `_slow` fence count),
 `test_region_sites`, `test_region_sweep`.

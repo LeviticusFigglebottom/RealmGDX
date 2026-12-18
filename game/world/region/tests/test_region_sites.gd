@@ -336,7 +336,13 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 		await process_frame
 	var t_wait := Time.get_ticks_msec()
 	hold_base_ms = t_wait - t
-	while Time.get_ticks_msec() - t_wait < 10000 and arrivals.any(func(cb: CharacterBody3D) -> bool: return vw.is_held(cb)):
+	# The site follows its block once its prefabs have grown: the longhouse takes 5 s here on a quiet box and 11-14 s
+	# on a busy one, so the wait runs to the site's commit (at most two minutes), then 10 s for the set-down.
+	var srun: RegionPager.SiteRun = owner.runs[0] if not owner.runs.is_empty() else null
+	while srun != null and srun.state != RegionPager.LIVE and Time.get_ticks_msec() - t_wait < 120000:
+		await process_frame
+	var t_site_live := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_site_live < 10000 and arrivals.any(func(cb: CharacterBody3D) -> bool: return vw.is_held(cb)):
 		await physics_frame
 	await physics_frame
 	var space0 := vw.get_world_3d().direct_space_state
@@ -356,7 +362,7 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 		var on_yard := not under.is_empty() and _name(under).begins_with("Ground_") and absf((under["position"] as Vector3).y - y) < 0.01
 		if vw.is_held(cb) or absf(p.y - (y + ValleyWorld.ARRIVAL_LIFT)) > 0.02 or not inside.is_empty() or not on_yard:
 			bad.append("%s at %s: held %s, in %s, under it %s" % [cb.name, p, vw.is_held(cb), str(inside), _name(under)])
-	_ok(bad.is_empty(), "the arrivals are set down %d ms after the block is live, standing on the yard (%.2f m) in nothing solid: %s" % [Time.get_ticks_msec() - t_wait, y + ValleyWorld.ARRIVAL_LIFT, str(bad) if not bad.is_empty() else "all %d" % arrivals.size()])
+	_ok(bad.is_empty(), "the arrivals are set down %d ms after the block is live (%d ms after its site), standing on the yard (%.2f m) in nothing solid: %s" % [Time.get_ticks_msec() - t_wait, Time.get_ticks_msec() - t_site_live, y + ValleyWorld.ARRIVAL_LIFT, str(bad) if not bad.is_empty() else "all %d" % arrivals.size()])
 	for cb in arrivals:
 		cb.queue_free()
 	# Every block the site's pads reach, live as well (the ground under its hedge and track).
@@ -559,10 +565,12 @@ func _slow(vw: ValleyWorld, st: Dictionary) -> void:
 		"with every prefab growth %d ms slower, the arrival off the site is set down when its block is live (%d ms, the block %d ms; the usual hold %d ms), long before the site (%d ms): no wait on any building" % [DELAY, t_off, t_block, hold_base_ms, t_site])
 	_ok(bool(r1["held"]) and t_site >= DELAY and t_on >= t_site and not on_before_site and inside.is_empty(),
 		"the arrival on the site is held until the site is live (%d ms), then set down in nothing solid (%s)" % [t_site, str(inside)])
+	# The farmstead's own fence (cloud F's settlements in other live blocks may still be on their way, theirs up).
 	var fences := 0
 	for ch in rg.get_children():
-		if String(ch.name).begins_with("SiteFence"):
+		if String(ch.name).begins_with("SiteFence") and ch == run.fence:
 			fences += 1
+	fences += 1 if run.fence != null else 0
 	_ok(fences == 0 and rg.get_node_or_null(NodePath("SiteCollision_%s" % String(st["id"]))) != null, "the site came on its own after its block (%d fence(s) left, its body in)" % fences)
 	for cb in bodies:
 		cb.queue_free()
