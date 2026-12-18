@@ -638,7 +638,7 @@ the arrival, a point 4 m over the building's floor, the ground with its pads and
 | landmark seen from the arrival | 19 | 24 |
 | inn seen from the arrival | 20 | 24 |
 
-**Dungeon toasts.** `SettlementEntrances.enter_line` / `out_line`: "Entered the Barrow Mound near Draunbrook", "Came out at
+**Dungeon toasts.** `SettlementEntrances.enter_line` / `out_line`: "Entered the Barrow near Draunbrook", "Came out at
 the ... near ..." (the POI's name from `data/biomes/_pois.json`, the nearest settlement of the region). Belorgard's portal
 keeps its own lines. Every entrance still leads into the one barrow (slot 0) until the dungeon roster is wired
 (`docs/slice/dungeon-roster/PROPOSAL.md`, the lead's decisions).
