@@ -136,6 +136,9 @@ var caravans: Array[Dictionary] = []
 var _by_settlement_id: Dictionary = {}   # int -> hamlet idx
 var _by_key: Dictionary = {}             # String -> Dictionary (hamlet or zone)
 var _baseline_ruined: Dictionary = {}    # settlement_id -> initial ruined count
+## Region on (docs/slice/b1/PLACES.md): the region plan's hamlets this roster was made from (adopt_plan). Empty with
+## the region off, and then nothing here differs from the four fixed slots.
+var plan_hamlets: Array[Dictionary] = []
 
 
 func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> void:
@@ -239,8 +242,114 @@ func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> vo
 			"length_m": pa.distance_to(pb),
 		})
 
+	if not plan_hamlets.is_empty() and int(plan_hamlets[0].get("settlement_id", 0)) == int(hamlets[0]["settlement_id"]):
+		_apply_plan(chronicle, all_setls)          # a roster built again (a load) is the country's again
+
 	if chronicle != null:
 		sync_from_chronicle(chronicle, {})
+
+
+## Region on: the settlements of this country are the region plan's (PLAN_FORMAT.md `hamlets`: the hub, then the
+## Chronicle settlements nearest it), so the roster becomes the plan, in the plan's order: roster index k is plan
+## hamlet k, under that hamlet's settlement id and position. The hub keeps its entry (Belorgard, the focus). Each entry
+## carries `plan_id` (the plan hamlet's `id`), which RegionPlaces matches on. A plan hamlet with no Chronicle
+## settlement gets a roster-only id, as the fixed slots do. Kept, so a roster built again from the Chronicle (a load)
+## is this country's again while the focus is the same.
+func adopt_plan(plan_in: Array, chronicle: Object, structure_states: Dictionary = {}) -> void:
+	var hub := {}
+	var rest: Array[Dictionary] = []
+	for h: Variant in plan_in:
+		if not (h is Dictionary):
+			continue
+		var d := {"id": String((h as Dictionary).get("id", "")), "settlement_id": int((h as Dictionary).get("settlement_id", 0)),
+			"name": String((h as Dictionary).get("name", "")), "pos": RegionPlaces.hamlet_pos(h as Dictionary),
+			"biome": String((h as Dictionary).get("biome", "")), "culture": String((h as Dictionary).get("culture", ""))}
+		if bool((h as Dictionary).get("hub", false)) and hub.is_empty():
+			hub = d
+		else:
+			rest.append(d)
+	if hamlets.is_empty() or hub.is_empty():
+		return
+	hub["settlement_id"] = int(hamlets[0]["settlement_id"])
+	plan_hamlets.clear()
+	plan_hamlets.append(hub)
+	plan_hamlets.append_array(rest)
+	var all_setls: Array = chronicle.call(&"get_settlements") if chronicle != null else []
+	_apply_plan(chronicle, all_setls)
+	if chronicle != null:
+		sync_from_chronicle(chronicle, structure_states)
+
+
+func _apply_plan(_chronicle: Object, all_setls: Array) -> void:
+	var by_id := {}
+	for s: Variant in all_setls:
+		if s is Dictionary:
+			by_id[int((s as Dictionary)["id"])] = s
+	var hub: Dictionary = hamlets[0]
+	hub["plan_id"] = String(plan_hamlets[0]["id"])
+	for k in hamlets.size():
+		_by_key.erase(String(hamlets[k]["key"]))
+		_by_settlement_id.erase(int(hamlets[k]["settlement_id"]))
+	hamlets.clear()
+	hamlets.append(hub)
+	_by_settlement_id[int(hub["settlement_id"])] = 0
+	_by_key[String(hub["key"])] = hub
+	for k in range(1, plan_hamlets.size()):
+		var ph: Dictionary = plan_hamlets[k]
+		var sid := int(ph["settlement_id"])
+		if sid == 0 or _by_settlement_id.has(sid):
+			sid = (3 << 56) | (k + 1)
+		var srec: Dictionary = by_id.get(sid, {})
+		var slot_def: Dictionary = HAMLET_SLOTS[mini(k, HAMLET_SLOTS.size() - 1)]
+		var sname := String(srec.get("name", ph["name"] if String(ph["name"]) != "" else "Valley Hamlet %d" % (k + 1)))
+		var cult := String(ph["culture"]) if String(ph["culture"]) != "" else String(srec.get("culture", ""))
+		var key := String(ph["id"]) if String(ph["id"]) != "" else "country_%d" % k
+		var h := {
+			"index": k,
+			"key": key,
+			"plan_id": String(ph["id"]),
+			"kind": "hamlet",
+			"settlement_id": sid,
+			"name": sname,
+			"recorded_name": sname,
+			"pos_m": ph["pos"],
+			"biome": StringName(String(ph["biome"])) if String(ph["biome"]) != "" else slot_def.biome,
+			"culture": StringName(cult) if cult != "" else slot_def.culture,
+			"structures": (slot_def.structures as Array).duplicate(true),
+			"population": int(srec.get("population", 45)),
+			"unrest": float(srec.get("unrest", 0.0)),
+			"food_security": float(srec.get("food_security", 1.0)),
+			"famine_months": int(srec.get("famine_months", 0)),
+			"ruined": int(srec.get("ruined", 0)),
+			"famine": false,
+			"burned_granary": false,
+			"bandits_cleared": false,
+			"granary_resupplied": false,
+			"grain_price": 1.0,
+			"grain_band": "fair",
+			"prices": {},
+			"active_situations": [],
+			"alert_badges": [],
+		}
+		if not _baseline_ruined.has(sid):
+			_baseline_ruined[sid] = int(srec.get("ruined", 0))
+		hamlets.append(h)
+		_by_settlement_id[sid] = k
+		_by_key[key] = h
+	roads.clear()
+	var edges: Array = []
+	for k in range(1, hamlets.size()):
+		edges.append([String(hub["key"]), String(hamlets[k]["key"])])
+	for edge: Array in ROAD_EDGES:
+		edges.append(edge)
+	for edge: Array in edges:
+		var ka := String(edge[0])
+		var kb := String(edge[1])
+		if not (_by_key.has(ka) and _by_key.has(kb)):
+			continue
+		var pa: Vector2 = _by_key[ka]["pos_m"]
+		var pb: Vector2 = _by_key[kb]["pos_m"]
+		roads.append({"from": ka, "to": kb, "a": pa, "b": pb, "length_m": pa.distance_to(pb)})
 
 
 func hub_hamlet() -> Dictionary:

@@ -101,9 +101,9 @@ var _crowd_2h: Dictionary = {}          # crowd key -> true when the variant swi
 ## The creature kit's figure for an occupant species whose id differs (round eight: creatures' risen skeleton). Drawn
 ## only once the kit has it (CreatureLibrary.has), so without it the barrow keeps its baked figure.
 const CREATURE_OF := {"skeleton": "skeleton_risen"}
-## Its looks, picked by the occupant's uid % 3: [name, outfits, coat, two-handed].
+## Its looks, picked by the occupant's uid % 2: [name, outfits, coat, two-handed]. Each look is a crowd (a draw call);
+## round nine dropped the bare one so the faction stays inside its six calls (ws8b S6 counted seven with three).
 const CREATURE_VARIANTS := {"skeleton": [
-	["bare", [], "bare", false],
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
 ]}
@@ -117,6 +117,9 @@ var _bounds_hi := Vector3.ZERO
 var dungeon_seed: int = 0
 var _token_free_at := 0.0               # P3: when the next occupant may begin a wind-up (one blow at a time)
 var _roster: Array = []                 # the place's own roster lines (empty: DungeonOccupants.ROSTER)
+## P1 perf (round six): plan_data's result, made on a worker before setup (ValleyWorld's dungeon prefetch); {} = setup
+## makes it itself, on the calling thread. Used only when it was planned for the same roster as setup's.
+var pre_planned: Dictionary = {}
 
 
 ## Builds the occupants of `built` (DungeonGrammar.build) on the stand cells of `reach`. `world_base` and `off`
@@ -128,18 +131,16 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 	world_base = p_world_base
 	local_off = off
 	name = "DungeonBestiary"
-	monster_data = MonsterData.new()
-	var md_res := monster_data.load_all()
+	var pre := pre_planned
+	if pre.is_empty() or pre.get("roster", []) != roster:
+		pre = plan_data(built, reach, world_seed, roster)
+	pre_planned = {}
+	monster_data = pre["monster_data"]
+	var md_res: Dictionary = pre["md_res"]
 	if not bool(md_res.get("ok", false)):
 		push_warning("DungeonBestiary: monster data did not load: %s" % str(md_res.get("errors", [])))
-	_stand_cols.clear()
-	for p_v: Variant in reach.keys():
-		var p: Vector3i = p_v
-		var col := Vector2i(p.x, p.z)
-		var ys: PackedInt32Array = _stand_cols.get(col, PackedInt32Array())
-		ys.append(p.y)
-		_stand_cols[col] = ys
-	layout = DungeonOccupants.plan(built, reach, world_seed, monster_data, roster)
+	_stand_cols = pre["stand_cols"]
+	layout = pre["layout"]
 	dungeon_seed = p_seed
 	var vol_v: Variant = built.get("volume", null)
 	if vol_v is VoxelVolume:
@@ -153,6 +154,23 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 	if build_visuals:
 		_build_visuals(pal)
 	return summary()
+
+
+## The node-free part of setup: the monster data, the stand cells by column and the occupants' plan. Touches no node
+## and no state of this class, so a worker thread may make it (P1 perf, round six: 400-1000 ms of the barrow's setup).
+## `roster` as setup's (empty = the barrow's).
+static func plan_data(built: Dictionary, reach: Dictionary, p_seed: int, roster: Array = []) -> Dictionary:
+	var md := MonsterData.new()
+	var md_res := md.load_all()
+	var cols := {}
+	for p_v: Variant in reach.keys():
+		var p: Vector3i = p_v
+		var col := Vector2i(p.x, p.z)
+		var ys: PackedInt32Array = cols.get(col, PackedInt32Array())
+		ys.append(p.y)
+		cols[col] = ys
+	return {monster_data = md, md_res = md_res, stand_cols = cols, roster = roster,
+		layout = DungeonOccupants.plan(built, reach, p_seed, md, roster)}
 
 
 func summary() -> Dictionary:

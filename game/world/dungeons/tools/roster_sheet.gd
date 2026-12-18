@@ -8,6 +8,9 @@ extends SceneTree
 ##   ... -- out=<dir> rooms=1 foes=1    the same with the occupants drawn where they stand (held still)
 ##   ... -- out=<dir> handover=1  his own view, step by step: in each of four rooms he backs from 3.6 m to 0.45 m off a
 ##                               wall and out again, a frame every 0.1 s (the hand-over to first person and back)
+##   ... -- out=<dir> handover=1 sit=1   and in the larder he sits on the floor in his own view and stands again
+##   ... -- share=1             (windowed: headless has no InteriorView) in every room, a standing spot every 1.5 m and eight ways to face:
+##                               the share of spots whose view settles in his own view, the rest over the shoulder
 ## The twelve sites are named here (biome and POI); everything else is the roster's own choice for world seed 42.
 
 const RES := Vector2i(1280, 720)
@@ -23,6 +26,8 @@ var _list := false
 var _rooms := false
 var _foes := false
 var _handover := false
+var _sit := false
+var _share := false
 var _bad := 0
 
 
@@ -38,11 +43,13 @@ func _initialize() -> void:
 			"rooms": _rooms = true
 			"foes": _foes = true
 			"handover": _handover = true; _rooms = true
+			"sit": _sit = true
+			"share": _share = true; _rooms = true
 	_main.call_deferred()
 
 
 func _process(_d: float) -> bool:
-	if Time.get_ticks_msec() > 400000:
+	if Time.get_ticks_msec() > (2400000 if _share else 400000):
 		printerr("roster_sheet: wall clock limit")
 		quit(3)
 	return false
@@ -86,7 +93,8 @@ func _main() -> void:
 		await process_frame
 	var pc: Variant = lv.get("player_ctrl")
 	pc.set("input_enabled", false)
-	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	if not _share:
+		load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(RES)
 	MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
@@ -115,11 +123,15 @@ func _main() -> void:
 			var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, rlo.y + 2.0, at.z), Vector3(at.x, rlo.y - 3.0, at.z), 1))
 			at.y = (fl["position"] as Vector3).y + 0.1 if not fl.is_empty() else rlo.y + 0.3
 			var tag := "%s%s" % [String(r.get("kind", rid)), ("_" + String(lair_of[rid])) if lair_of.has(rid) else ""]
+			if _share:
+				await _view_share(lv, a, pc, rlo, rhi, "%s (%s)" % [String(rid), tag])
+				continue
 			if _handover:
 				var room_len := maxf(rhi.x - rlo.x, rhi.z - rlo.z)
 				# (the small rooms' doors are in the middle of the wall behind him: a step to one side, so it is stone)
 				var aside := ax.cross(Vector3.UP) * (1.1 if String(rid) in ["room_3", "room_4"] else 0.0)
-				await _handover_strip(lv, a, pc, at + aside, ax, minf(2.6, room_len - 1.6), "handover_%s" % String(rid))
+				await _handover_strip(lv, a, pc, at + aside, ax, minf(2.6, room_len - 1.6), "handover_%s" % String(rid),
+					_sit and String(rid) == "room_3")
 				continue
 			await _shot(lv, a, pc, at, ax, "room_%s_%s" % [String(rid), tag])
 			var lens: Vector3 = (pc.get("cam") as Camera3D).global_position
@@ -179,9 +191,21 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 	a.set("face_yaw", atan2(look.x, look.z))
 	pc.set("cam_yaw", atan2(look.x, look.z) + PI)
 	pc.set("cam_pitch", -0.22)
+	var ov_lo := 1.0
+	var ov_hi := 0.0
+	var flips := 0
+	var was_own := false
 	for i in 90:
 		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
 		await process_frame
+		if i >= 60:
+			ov_lo = minf(ov_lo, float(pc.get("own_view_t")))
+			ov_hi = maxf(ov_hi, float(pc.get("own_view_t")))
+			var own := float(pc.get("own_view_t")) > 0.5
+			if i > 60 and own != was_own:
+				flips += 1
+			was_own = own
+	print("roster_sheet: OWN_VIEW %s over the last 30 frames %.2f .. %.2f, %d flips" % [name, ov_lo, ov_hi, flips])
 	for k: String in ["hud", "hud_orchestrator", "caption_strip", "caption_layer"]:      # the dressing is judged, not the HUD
 		var layer: Variant = lv.get(k)
 		if layer is CanvasLayer or layer is CanvasItem:
@@ -202,7 +226,8 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 ## He stands `at` (his back to the wall behind, `look` the way he faces), is put `out_m` further into the room, and backs
 ## to the wall and out again in even steps: 30 steps each way, one frame every third step at 30 frames a second, so the
 ## camera's own blend is what is seen. Each frame's line says the lens's distance, own_view_t and whether the hands show.
-func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, out_m: float, name: String) -> void:
+## With `sit`, against the wall he sits on the floor for 1.5 s and stands (round nine: his own view hands back first).
+func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, out_m: float, name: String, sit := false) -> void:
 	var world: ValleyWorld = lv.get("world")
 	var start := at + look * out_m
 	world.teleport_player(a, start)
@@ -222,7 +247,8 @@ func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector
 	var path: Array[Vector3] = []
 	for i in 31:
 		path.append(start.lerp(at - look * 0.55, float(i) / 30.0))
-	for i in 12:
+	var hold := 66 if sit else 12
+	for i in hold:
 		path.append(path[-1])                     # a moment against the wall
 	for i in 31:
 		path.append((at - look * 0.55).lerp(start, float(i) / 30.0))
@@ -234,6 +260,10 @@ func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector
 		a.global_position = p
 		a.set("velocity", Vector3.ZERO)
 		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
+		if sit and i == 40:
+			a.call("command", &"sit", {"pose": &"sit_ground"})
+		elif sit and i == 85:
+			a.call("command", &"sit", {"pose": &""})
 		await process_frame
 		if i % 3 != 0:
 			continue
@@ -242,11 +272,45 @@ func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector
 		img.save_png(_out.path_join("%s_%02d.png" % [name, n]))
 		var cam: Camera3D = pc.get("cam")
 		var vm: Variant = pc.get("vm")
-		print("roster_sheet: HANDOVER %s %02d lens %.2f m from his head, own_view %.2f, hands %s, near %.3f" % [name, n,
+		print("roster_sheet: HANDOVER %s %02d lens %.2f m from his head, own_view %.2f, hands %s, near %.3f, sitting %s" % [name, n,
 			cam.global_position.distance_to(a.global_position + Vector3(0.0, 1.5, 0.0)), float(pc.get("own_view_t")),
-			str(vm != null and bool(vm.get("visible"))), cam.near])
+			str(vm != null and bool(vm.get("visible"))), cam.near, String(a.get("sitting"))])
 		n += 1
 	Engine.max_fps = 0
+
+
+## Every 1.5 m of the room's floor (0.6 m in from its walls), eight ways to face, the lens behind him as the game puts it
+## after 0.4 s (run with --fixed-fps 60): how many settle in his own view.
+func _view_share(lv: Node, a: Node3D, pc: Variant, rlo: Vector3, rhi: Vector3, name: String) -> void:
+	var world: ValleyWorld = lv.get("world")
+	var lo := rlo.min(rhi) + Vector3(0.6, 0.0, 0.6)
+	var hi := rlo.max(rhi) - Vector3(0.6, 0.0, 0.6)
+	var own := 0
+	var all := 0
+	var x := lo.x
+	while x <= hi.x + 0.01:
+		var z := lo.z
+		while z <= hi.z + 0.01:
+			var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, rlo.y + 2.0, z), Vector3(x, rlo.y - 3.0, z), 1))
+			if not fl.is_empty():
+				var p := (fl["position"] as Vector3) + Vector3(0.0, 0.1, 0.0)
+				for k in 8:
+					var yaw := TAU * k / 8.0
+					world.teleport_player(a, p)
+					a.set("velocity", Vector3.ZERO)
+					a.set("face_yaw", yaw)
+					pc.set("cam_yaw", yaw + PI)
+					pc.set("cam_pitch", -0.12)
+					for i in 24:
+						a.call("command", &"look", {"yaw": yaw})
+						await process_frame
+					all += 1
+					if float(pc.get("own_view_t")) > 0.5:
+						own += 1
+			z += 1.5
+		x += 1.5
+	print("roster_sheet: SHARE %s: own view %d of %d (%.0f%%), over the shoulder %.0f%%" % [name, own, all,
+		100.0 * own / maxf(1.0, all), 100.0 - 100.0 * own / maxf(1.0, all)])
 
 
 func _probe(n: Node, root: Node) -> void:

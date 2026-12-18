@@ -288,7 +288,7 @@ static func cast(rec: Dictionary, seed: int, notables: Array = []) -> Dictionary
 			plan.append([int(sch.get("back_to_work", 13)), "work", String(r["work"])])
 			_evening(plan, r, inn_id, pc_pick, sch, seed, ent, rkey)
 		else:
-			if pc_pick != "":
+			if pc_pick != "" and RealmRng.draw_f01(seed, ent, S_CAST, 15000 + rkey, 0) < float(sch.get("idle_centre_p", 1.0)):
 				plan.append([int(sch.get("idle_centre", 10)), "centre", pc_pick])
 				plan.append([midday + 1, "home", String(r["home"])])
 			if r["age_band"] != "child":

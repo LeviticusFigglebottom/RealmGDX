@@ -55,7 +55,7 @@ func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void
 	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 2.0, 12.0)
 	_key = _body_light(host, "InteriorHeroKey", Color(1.0, 0.90, 0.78), 2.2, 12.0)
 	_key.light_cull_mask = HERO_LAYER
-	_near = _body_light(host, "InteriorOwnView", Color(1.0, 0.86, 0.70), 0.0, OWN_VIEW_REACH_M)
+	_near = _body_light(host, "InteriorOwnView", Color(1.0, 0.74, 0.50), 0.0, OWN_VIEW_REACH_M)
 	_near.light_cull_mask = 0xFFFFF
 	_near.omni_attenuation = 1.0
 	var pm := PlaneMesh.new()
@@ -77,7 +77,7 @@ func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void
 ## His own view, pushed there by a wall at his back, often faces another wall a metre off in a room with no torch:
 ## a black frame. Eyes that close to stone make it out, so a small light rides the lens while the view is his own.
 const OWN_VIEW_REACH_M := 4.0
-const OWN_VIEW_ENERGY := 0.4         # a wall 0.8 m off reads as lit stone, not as a white sheet (0.9 did)
+const OWN_VIEW_ENERGY := 0.7         # from 0.9 m behind his eye: a wall 0.8 m ahead reads as lit stone, a pillar a hand off is not burned white
 var _near: OmniLight3D
 
 

@@ -8,6 +8,7 @@ extends RefCounted
 const FALLBACK := "Traveller"
 
 static var _names: Dictionary = {}   # player_slot -> hero name
+static var _world_names: Array = []  # [[a name of our own world, what the game's world says], ...]
 
 
 ## The journey names this slot's hero (living_valley, on binding the HUD). An empty name forgets it.
@@ -55,6 +56,26 @@ static func humanize(text: String, slot: int) -> String:
 		m = re.search(out, m.get_start() + who.length())
 		guard += 1
 	return out
+
+
+## The crafts' and trades' records still carry names of our own world (a glassmakers' island, a northern sea, an
+## alpine town); the game's world has its own. `names` in data/ui/codex_words.json lists each with what is said
+## instead. Every page that shows such a line (the codex, the notices, the journal) passes it through here; the
+## records themselves stay as they are. A name in capitals is answered in capitals.
+static func our_names(text: String) -> String:
+	if _world_names.is_empty():
+		var raw: Variant = DataRoot.load_json("ui/codex_words.json")
+		var list: Variant = (raw as Dictionary).get("names", []) if raw is Dictionary else []
+		for n: Variant in (list as Array):
+			_world_names.append([String(n[0]), String(n[1])])
+			if String(n[0]).to_upper() != String(n[0]):
+				_world_names.append([String(n[0]).to_upper(), String(n[1]).to_upper()])
+		if _world_names.is_empty():
+			_world_names.append(["", ""])
+	for n: Array in _world_names:
+		if n[0] != "" and text.contains(n[0]):
+			text = text.replace(n[0], n[1])
+	return text
 
 
 ## A Chronicle date ("Y5 M07 D17") as people say it: "17 Ciderfall, Year 5". Anything else is given back as it came.
