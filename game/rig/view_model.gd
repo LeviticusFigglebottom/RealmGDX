@@ -511,6 +511,8 @@ static func kit_for(weapon_node: Node3D, family_name: StringName, has_shield := 
 
 func _rekit() -> void:
 	fp_kit = kit_for(weapon, family, shield != null)
+	if shield != null:
+		shield.visible = not _shield_slung()
 	if arm_l != null:
 		arm_l.visible = weapon != null or shield != null
 	_cur_l = {}
@@ -534,11 +536,17 @@ func _length() -> float:
 	return tip.position.y - _upper() if tip != null else 0.7
 
 
+## Lead's ruling 12-18: a strapped shield goes on the back (out of this view) while the bow is drawn or the staff
+## is held for casting; a buckler stays on the left fist for the staff and goes to the belt for the bow (VoxelRig.SLING).
+func _shield_slung() -> bool:
+	return shield != null and (fp_kit == &"bow" or (fp_kit == &"staff" and shield.get_meta(&"gear_mount", &"shield_l") == &"shield_l"))
+
+
 ## Which ViewStances.OFF row the left arm uses (&"" = it follows the weapon's GripL).
 func _off_kit() -> StringName:
 	if fp_kit == &"bow":
 		return &"bow"
-	if shield != null:
+	if shield != null and not _shield_slung():
 		return &"shield" if shield.get_parent() == _shield_mount else &"buckler"
 	if fp_kit in [&"two_hand", &"polearm"] and weapon != null and weapon.get_node_or_null("GripL") != null and _ride_cur < 0.5:
 		return &""

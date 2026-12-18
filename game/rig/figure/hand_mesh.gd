@@ -550,7 +550,7 @@ func _long_sleeve() -> void:
 		var ym := 0.31
 		var k := 0
 		while ym < 1.30:
-			var ym1 := minf(ym + 0.05 + 0.08 * clampf((ym - 0.31) / 0.5, 0.0, 1.0), 1.30)
+			var ym1 := minf(ym + 0.05 + 0.03 * clampf((ym - 0.31) / 0.5, 0.0, 1.0), 1.30)
 			var w0 := lerpf(0.047, 0.064, (ym - 0.31) / 0.99)
 			var w1 := lerpf(0.047, 0.064, (ym1 - 0.31) / 0.99)
 			_sleeve([[ym, w0, w0 + 0.002, 0.0], [ym1 - 0.008, w1 * 1.05, w1 * 1.05 + 0.002, 0.0], [ym1, w1 * 0.98, w1 * 0.98 + 0.002, 0.0]], 12, 1.45 if k % 2 == 0 else 1.15, false)
@@ -567,17 +567,18 @@ func _long_sleeve() -> void:
 		return
 	# Cloth from the forearm up: in a two-handed blow the arm passes close to the eye, where one long plane of one tone
 	# read as a flat slab. Short bands of cloth instead, each a little fuller in its middle (a fold) and of its own tone,
-	# round in twelve sides; past the elbow the bands grow longer, for there it is seen only in passing.
+	# round in twelve sides. They stay short all the way up (long bands past the elbow still read as a slab in the
+	# wind-ups, round 6), and the sleeve tapers past the elbow instead of widening to the shoulder.
 	var yb := 0.17
 	var i := 0
 	while yb < 1.30:
-		var len_b := 0.045 + 0.10 * clampf((yb - 0.17) / 0.6, 0.0, 1.0)
+		var len_b := 0.045 + 0.03 * clampf((yb - 0.17) / 0.6, 0.0, 1.0)
 		var y1 := minf(yb + len_b, 1.30)
 		var r0 := _sleeve_r(yb)
 		var r1 := _sleeve_r(y1)
-		var full := 1.06 if i % 2 == 0 else 1.035
+		var full := 1.09 if i % 2 == 0 else 1.045
 		var rm := (r0 + r1) * 0.5 * full
-		_sleeve([[yb, r0, r0 + 0.002, 0.0], [(yb + y1) * 0.5, rm, rm + 0.002, 0.0], [y1, r1, r1 + 0.002, 0.0]], 12, [1.0, 1.16, 0.9, 1.08][i % 4], false)
+		_sleeve([[yb, r0, r0 + 0.002, 0.0], [(yb + y1) * 0.5, rm, rm + 0.002, 0.0], [y1, r1, r1 + 0.002, 0.0]], 12, [1.0, 1.24, 0.84, 1.12][i % 4], false)
 		yb = y1
 		i += 1
 
@@ -586,7 +587,7 @@ func _long_sleeve() -> void:
 static func _sleeve_r(y: float) -> float:
 	if y <= 0.29:
 		return lerpf(0.0430, 0.0480, clampf((y - 0.17) / 0.12, 0.0, 1.0))
-	return lerpf(0.0480, 0.0640, clampf((y - 0.29) / 1.01, 0.0, 1.0))
+	return lerpf(0.0480, 0.0540, clampf((y - 0.29) / 1.01, 0.0, 1.0))
 
 
 ## What the sculpted forearm wears, read from its own mesh: the tone and surface that cover most of it.
