@@ -559,3 +559,47 @@ Gates (only those the change touches; the whole list was not run):
 | test_arm_clear | 604, 22 failed | 18. New: the spear's and halberd's LIGHT overhead (surface 2.19, was under the limit) and their heavy overhead is worse (2.09, was 1.75 to 1.88): the couched ready starts them with the left arm nearer the chest. Neither is in a chain. |
 | test_weapon_fit 3p | 523, 11 failed | 10. New: buckler light right "meet" 31 degrees (it now cuts as the lone sword, which fails the same). Kite and heater "cross" on the right cut are still there |
 | test_hand_grip | 765, 42 failed, 0 waiting | 47 |
+
+### Round nine, second session (2026-12-18, taken over after the usage limit)
+
+Committed the first session's work as it was filmed (34fc08f0), then:
+
+- **Longsword overhead** (`great_overhead_wind`): the point now rises steeply (55 degrees) back over the right shoulder from the
+  same fist place. Through the held heavy the blade used to lie flat across the top of the helmet: the body's coil turned the
+  backward-pointing blade into a crosswise one.
+- **Dane axe and war hammer guard** (`heavy_2h` block): port arms raised and pushed out, the haft rising 40 degrees across the
+  chest, not level to the left.
+- **Port arms** (`heavy_2h` ready) lowered from 44 to 35 degrees: at 44 the haft hand crossed the face in the blend into the
+  heavy overhead and right wind-ups (windup face 94/98; now 98/98).
+- **War hammer face turn** (`RigActor._face_turn`): it turns on real time (`FACE_TURN_S` 0.3 s) from the tick a held swing
+  becomes heavy (hold past `ActionFSM.HOLD_T`), not on clip time. The clip is already at its held coil then, so the old
+  turn snapped half round in one tick.
+- **Tried and taken back:** (a) locking a two-edged blade's leading edge once the cut is live (item 7, the edge change one
+  tick before the peak): weapon_fit's edge/meet went from 11 to 54 failures, so the switch is needed as it is. The tick-66
+  flip is still there. (b) Wide feet at the two-handed ready: test_rig hit_zones failed (the heavy thrust landed on a leg).
+- **Merged** prod-weapons 59999d48 and integration abe8c832. The one conflict was in `living_valley.gd`: integration moved
+  the swing into `combat/dungeon_fight.gd`. I took integration's file, moved the weapons lane's trail `lens` line into
+  `dungeon_fight.gd`, and kept its arrow `show_from` lines.
+
+Films: `realm_claude/films_combat_anim_r9/` (`tp_<kit>.mp4`, `look_<kit>_a.jpg` ready, light blow, front; `look_<kit>_b.jpg`
+heavy, guard).
+
+Gates (final tree; one batch each, only those the change touches):
+
+| gate | now | round nine start |
+|---|---|---|
+| windup_pose_face | 98/98 | 98 |
+| test_weapon_fit 3p | 523, 11 failed (the same 11) | 11 |
+| test_arm_clear | 604, 20 failed | 22. Dane axe and hammer LIGHT overhead now pass. Longsword light overhead is new at 1.75 (steep wind); heavy 1.71 |
+| test_hand_grip | 765, 46 failed | 42. New: Dane axe and hammer right wind-up 90 (blend from the lower port arms); longsword overhead 101 -> 115 at WINDUP 0.17 |
+| test_rig | 174/174 | 174 |
+| test_swing_contact 30/30, test_step_room 6/6, test_soles 136/136 (25.5 us), test_shoulder_attach 302/302, fp_ribbon 197/197 | green | green |
+
+What the final films show (opened myself, `look_*`): the longsword's held overhead now stands up and back over the right
+shoulder (no longer flat on the helmet); the axe's guard rises across the chest with its head up; port arms shows the head
+past the left shoulder from both sides; sword and board read from behind and the front. Still wrong: the bow's string hand
+is held stiffly out from the side in ready (behind and front); the longsword's blade is hidden behind the body in guard;
+the arming sword's heavy overhead wind-up points the blade at the camera (a stub from behind); the two-handers stand
+square-footed at the ready (wide feet broke hit_zones); the player has no out-of-fight state, so `front_rest` films the
+ready stance. Item 7's edge flip (ticks 66-67) is not fixed. Kite, buckler, halberd, hammer and lone-sword films are from the
+first session's run (`tp_*.mp4` of 23:13); the final run filmed seven kits.
