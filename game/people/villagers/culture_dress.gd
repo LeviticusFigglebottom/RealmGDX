@@ -118,6 +118,8 @@ static func people_cultures() -> Array[StringName]:
 		if raw.get("kind", "") == "people":
 			_cache[id] = raw
 			out.append(id)
-	out.sort()
+	# by text: a bare sort() orders StringNames by where they lie in memory, which differs from run to run and between
+	# machines, and resolve_id(int) picks by position in this list
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	_people_cache = out
 	return out.duplicate()

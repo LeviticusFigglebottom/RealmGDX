@@ -46,7 +46,11 @@ static func people() -> Array:
 	for r: StringName in [&"smith", &"baker", &"farmer", &"fisher", &"miner", &"woodcutter", &"hunter", &"merchant", &"priest", &"bard", &"scholar", &"healer"]:
 		for sex: StringName in [&"m", &"f"]:
 			out.append(["%s %s" % [r, sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 500 + out.size(), role = r, sex = sex, age_band = &"adult", culture = &"hearthfolk"}, {culture = &"hearthfolk"}))])
-	for c: StringName in CultureDress.people_cultures():
+	# by name: StringNames sort by where they lie in memory, which is another order in another program
+	var lands: Array = Array(CultureDress.people_cultures()).map(func(c: StringName) -> String: return String(c))
+	lands.sort()
+	for land: String in lands:
+		var c := StringName(land)
 		for ag: StringName in [&"child", &"youth", &"adult", &"elder"]:
 			for sex: StringName in [&"m", &"f"]:
 				out.append(["%s %s %s" % [c, ag, sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for({person_seed = 300 + out.size(), age_band = ag, sex = sex, culture = c}, {culture = c}))])
