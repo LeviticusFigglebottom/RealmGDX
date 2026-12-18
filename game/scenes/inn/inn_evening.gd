@@ -53,8 +53,12 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## 12-17, round three: in from the cold. The hero stands at the doorway, 2.8 m nearer than the threshold (SPAWN_V, from
 ## where the way back out is offered), the lens behind him past the first posts, and the torches of the passage are on
 ## his back and the floor (_light_the_way_in).
-const ARRIVE_V := Vector3(190.0, DungeonBuilder.FY, 390.0)
-const SPAWN_YAW := -0.17
+## 12-17, round four: he stands just inside, with the door's posts behind the lens, so that the fire is seen on the one
+## side and the bar on the other (ArrivalViewT); Tobble and Wendel's armchair are out of the way (InnLayout.MOVED).
+const ARRIVE_V := Vector3(198.0, DungeonBuilder.FY, 406.0)
+const SPAWN_YAW := 0.0
+const DOORWAY_V := Vector3(190.0, DungeonBuilder.FY, 390.0)     # the way out ends here, and the torches light it
+const ArrivalViewT := preload("res://scenes/inn/inn_arrival_view.gd")
 const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
 const OLD_SPAWN_YAW := 0.35
 const STRONG_DOOR_NO := 3                        # guest room 3: Marta's strongroom, locked; burnable
@@ -280,10 +284,9 @@ func build_steps_left() -> int:
 	return _steps.size()
 
 
-## P1 perf: the steps left for the door's card. The world HUD's screens (about 1 s in one piece, UI code) are built
-## when the player comes through the door, behind its card, never in a frame of play.
-const DOOR_STEPS := ["inn.life_critters", "inn.people_whud_node", "inn.people_whud_bind", "inn.people_binds",
-	"inn.people_prefs", "inn.ready"]
+## P1 perf: the steps left for the door's card (they matter only inside: the critters, the binds, the prefs). The
+## world HUD is built behind play now, its pages on first open (PlayerScreensHost) and its bind in parts.
+const DOOR_STEPS := ["inn.life_critters", "inn.people_binds", "inn.people_prefs", "inn.ready"]
 
 
 ## True when a staged build has done all it does behind play (only the door's steps are left, or none).
@@ -309,8 +312,22 @@ func _build_steps() -> Array:
 	st.append(["inn.dress", func() -> void:
 		if staged_build:
 			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
+			_dress_split = true
+			_stamp_strong_door()     # P1 perf: staged, each piece of the dressing is a step of its own
+			return
 		_dress()
 		_bt["t1"] = Time.get_ticks_msec()])
+	for pc: Array in [["inn.dress_butt", _build_butt], ["inn.dress_well", _build_courtyard_well],
+			["inn.dress_thatch", _build_tobble_thatch], ["inn.dress_yard", _build_yard_well_thatch]]:
+		var f: Callable = pc[1]
+		st.append([pc[0], func() -> void:
+			if _dress_split:
+				f.call()])
+	st.append(["inn.dress_gibbet", func() -> void:
+		if _dress_split:
+			if dark_places_enabled():
+				_build_gibbet()
+			_bt["t1"] = Time.get_ticks_msec()])
 	st.append(["inn.region", func() -> void:
 		_region_registry()
 		_make_materials()
@@ -377,9 +394,29 @@ func _build_steps() -> Array:
 			_life_critters()])
 	st.append(["inn.patrons", _build_patrons])
 	st.append(["inn.sound_sources", _build_sound_sources])
-	st.append(["inn.matter_view", func() -> void:
+	st.append(["inn.matter_clone", func() -> void:
+		# P1 perf: staged, the matter view's snapshot of the region (a copy and its sky bake) is made on a worker
+		if staged_build and region != null:
+			var vol: VoxelVolume = region.volume
+			var pal: VoxelPalette = builder.pal
+			var out: Array = [null, -1]
+			var reg := region
+			_clone_job = {"out": out, "task": WorkerThreadPool.add_task(func() -> void:
+				var c := ViewT.CollisionStreamT.copy_of(vol, pal)
+				c.bake_sky()
+				out[1] = 1 if ViewT.clone_matches(reg, c) else 0   # round five: the mesh check off the main thread
+				out[0] = c, false, "inn matter clone")}])
+	st.append(["inn.matter_view", func() -> Variant:
+		if not _clone_job.is_empty():
+			if staged_build and not WorkerThreadPool.is_task_completed(int(_clone_job["task"])):
+				return false
+			WorkerThreadPool.wait_for_task_completion(int(_clone_job["task"]))
+			_pre_clone = (_clone_job["out"] as Array)[0]
+			_pre_clone_ok = int((_clone_job["out"] as Array)[1])
+			_clone_job = {}
 		_stream_split = staged_build
-		_build_matter_view()])
+		_build_matter_view()
+		return true])
 	st.append(["inn.matter_stream", func() -> void:
 		if _stream_split:
 			_build_matter_stream()])
@@ -413,12 +450,23 @@ func _build_steps() -> Array:
 		bubble.people_hold = is_interior()
 		mview.stream.lockstep = is_interior() and not control_slowbuild   # TM09: the room's collision by sim frame, not by worker finish
 		_build_audio_bridge()
-		_start_collision()])
+		_col_split = staged_build
+		if not _col_split:
+			_start_collision()])
+	st.append(["inn.p.start_collision", func() -> void:
+		if _col_split:
+			_start_collision()])
 	st.append(["inn.p.to_hearth", func() -> void:
 		_edge_walls()
 		_build_stair_ramp()
 		_build_hearth_activities()])
-	st.append(["inn.p.to_tales_gear", _build_patron_tales_gear])
+	st.append(["inn.p.to_tales_gear", func() -> void:
+		_build_patron_tales_gear(not staged_build)])
+	st.append(["inn.p.tales_gear_visuals", func() -> Variant:
+		# P1 perf (round five): staged, the stations' visuals one a frame (all at once was 80-100 ms behind play)
+		if not staged_build or patron_tales_gear == null or not is_instance_valid(patron_tales_gear):
+			return true
+		return patron_tales_gear.build_next_station_visual()])
 	st.append(["inn.people", func() -> void:
 		if auto_local_player:
 			_blp_join()])
@@ -440,6 +488,14 @@ func _build_steps() -> Array:
 	st.append(["inn.people_whud_bind", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_bind()])
+	st.append(["inn.people_whud_rest", func() -> bool:
+		# the world HUD's theme, soundscape and season ribbon, one a step (staged: bind_world deferred them)
+		if world_hud == null or not is_instance_valid(world_hud):
+			return true
+		if not staged_build:
+			world_hud.finish_deferred_bind_all()
+			return true
+		return not world_hud.finish_deferred_bind()])
 	st.append(["inn.people_binds", func() -> void:
 		if auto_local_player:
 			_blp_binds()])
@@ -572,6 +628,7 @@ func dark_places_enabled() -> bool:
 
 func _dress() -> void:
 	_stamp_strong_door()
+	_shift_armchair()
 	_build_butt()
 	_build_courtyard_well()
 	_build_tobble_thatch()
@@ -616,6 +673,23 @@ func _stamp_strong_door() -> void:
 				hi = hi.max(p)
 	strong_door.cells_lo = lo
 	strong_door.cells_hi = hi
+
+
+## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
+## its back hid the fire's mouth from everyone who came in.
+func _shift_armchair() -> void:
+	var o := Vector3i(DungeonInn.LO.x + 26, DungeonBuilder.FY, DungeonInn.HEARTH_Z - 34)
+	var vol := builder.volume
+	var cells := {}
+	for x in range(o.x, o.x + 14):
+		for y in range(o.y, o.y + 26):
+			for z in range(o.z, o.z + 14):
+				var v := vol.get_voxel(x, y, z)
+				if v != 0:
+					cells[Vector3i(x + InnLayout.CHAIR_SHIFT, y, z)] = v
+					vol.set_voxel(x, y, z, 0)
+	for c: Vector3i in cells:
+		vol.set_voxel(c.x, c.y, c.z, cells[c])
 
 
 ## A water butt by the bar's south end: a plank tub the region fills with water (the bucket source).
@@ -1112,6 +1186,10 @@ func _build_matter_view() -> void:
 	mview.mat_voxel.set_shader_parameter(&"sky_floor", 0.5)
 	mview.mat_glow.set_shader_parameter(&"energy", 2.4)
 	mview.pal_for_clone = builder.pal             # WS9b: tiles rebuilt on workers from a snapshot (inn_matter_view.gd)
+	mview.pre_clone = _pre_clone                  # P1 perf: made on a worker by the staged build (inn.matter_clone)
+	mview.pre_clone_ok = _pre_clone_ok if _pre_clone != null else -1
+	_pre_clone = null
+	_pre_clone_ok = -1
 	mview.caster_sets = light_caster_sets
 	mview.bind_wait = not staged_build     # P1 perf: staged, the first tiles are polled (inn.matter_view_wait)
 	mview.bind(region)
@@ -1446,6 +1524,11 @@ func _build_bubble() -> void:
 var _npc_queue: Array = []
 var _npcs_staged := false
 var _life_split := false
+var _clone_job := {}
+var _pre_clone: VoxelVolume = null
+var _pre_clone_ok := -1                    # P1 perf: the clone worker's mesh check (1 / 0), -1 when not run
+var _dress_split := false
+var _col_split := false
 var _stream_split := false
 
 
@@ -1538,6 +1621,8 @@ func _blp_join() -> void:
 	pc.cam.make_current()
 	if prefs.camera == "third_person":
 		pc.set_view(&"tp")
+	if not control_oldspawn:
+		ArrivalViewT.start(pc, self)
 	a.hit_taken.connect(func(info: Dictionary) -> void: _gore(a, info))
 	a.noise.connect(func(kind: StringName, at: Vector3) -> void: _actor_noise(kind, at))
 
@@ -1833,6 +1918,7 @@ func _mwh_bind(p: Dictionary) -> void:
 	var wdir_res := autosave_manager.resolve_world_dir(game_session.world_id)
 	var save_dir_s := String(wdir_res.get("path", "")) if bool(wdir_res.get("ok", false)) else ""
 	world_hud.bind_world({
+		"defer_acoustics": staged_build,   # P1 perf: theme, soundscape, season ribbon as steps (inn.people_whud_rest)
 		"player_slot": local_slot,
 		"actor_id": int(p.person),
 		"game_session": game_session,
@@ -2053,13 +2139,13 @@ func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 	_help_before_activity_modal = false
 
 
-func _build_patron_tales_gear() -> void:
+func _build_patron_tales_gear(visuals := true) -> void:
 	if patron_tales_gear != null and is_instance_valid(patron_tales_gear):
 		return
 	patron_tales_gear = PatronTalesGearT.new(0x5EED)
 	patron_tales_gear.name = "InnPatronTalesAndGear"
 	add_child(patron_tales_gear)
-	patron_tales_gear.build_stations(self, true)
+	patron_tales_gear.build_stations(self, visuals)
 
 
 func _bind_patron_tales_gear(p: Dictionary) -> void:
@@ -2912,6 +2998,8 @@ func reenter_interior(cfg: Dictionary) -> Dictionary:
 		a.face_yaw = a.rotation.y
 		pc.cam_yaw = a.rotation.y + PI
 		a.reset_physics_interpolation()
+		if not control_oldspawn:
+			ArrivalViewT.start(pc, self)
 		if pc.cam != null:
 			pc.cam.make_current()
 	return {"ok": true, "minute": int(interior_entry.get("minute", -1)), "start_tick": _interior_start_tick}
@@ -2927,7 +3015,7 @@ func interior_elapsed_minutes() -> int:
 ## The two torches by the door light whoever comes in: their own flames, a little off the wall, so that the light falls on
 ## a back and on the floor and not only on the stones behind them.
 func _light_the_way_in() -> void:
-	var way := vpos(ARRIVE_V)
+	var way := vpos(DOORWAY_V)
 	for p: Vector3 in builder.anchors.get("torches", []):
 		var at := vpos(p)
 		var off := way - at
@@ -2942,7 +3030,7 @@ func _light_the_way_in() -> void:
 
 ## Between the threshold and the doorway the player arrived in, turned toward the way out.
 func at_interior_exit(feet: Vector3, fwd: Vector3) -> bool:
-	var ex := Geometry3D.get_closest_point_to_segment(feet, vpos(SPAWN_V), vpos(ARRIVE_V))
+	var ex := Geometry3D.get_closest_point_to_segment(feet, vpos(SPAWN_V), vpos(DOORWAY_V))
 	if Vector2(feet.x - ex.x, feet.z - ex.z).length() > INTERIOR_EXIT_REACH_M or absf(feet.y - ex.y) > 1.5:
 		return false
 	return Vector2(fwd.x, fwd.z).normalized().dot(Vector2(0.0, -1.0)) > 0.3

@@ -49,7 +49,10 @@ const vec3 WET[13] = vec3[](
 const float HANG = 11.0;     // VoxelPalette.Surface.HANG: strands hanging from a ceiling, tips move
 const float SEEP = 12.0;     // VoxelPalette.Surface.SEEP: a wet streak; a slick of water creeps down it
 
+#include "res://shaders/canopy_cut.gdshaderinc"   // CanopyFade: tree crowns between the lens and a fight (off unless a material sets canopy_cut)
+
 void vertex() {
+	canopy_foot_y = canopy_foot(MODEL_MATRIX);
 	float sway = UV.x;
 	foliage = sway > 0.0 ? 1.0 : 0.0;
 	openness = COLOR.a;
@@ -104,6 +107,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (canopy_cut_test(world_pos, FRAGCOORD.xy, CAMERA_POSITION_WORLD, IN_SHADOW_PASS)) {
+		discard;
+	}
 	vec3 alb = COLOR.rgb * albedo_gain;
 	float rough = 0.92;
 	float spec = 0.25;

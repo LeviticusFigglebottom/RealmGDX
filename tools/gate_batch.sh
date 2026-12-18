@@ -1,9 +1,10 @@
 # Usage, from a worktree's root (combat-anim's script, shared with the weapons lane):
 #   GATES="fit13 grip arm ribbon cover rig" bash ../tools/gdrun.sh -t 900 -- bash tools/gate_batch.sh
 #   GATES=probe PROBES="arming_sword:right:1 rondel_dagger:right:1" bash ../tools/gdrun.sh -- bash tools/gate_batch.sh
+#   GATES="combat/tests/test_combat_rules.gd tests/l10n/test_l10n_string_table.gd" ... runs any test by its path under game/.
 # The styles are rebuilt first, so the gates read what the code makes now.
 # One Godot queue slot, several gates. Every gate prints its count line; failure lists are never cut.
-G() { "$GODOT" --headless --fixed-fps 60 --path game --script "$@" 2>&1 | grep -a "passed=\|FAILED\|FAIL\]\|SUMMARY\|checks,\|SCRIPT ERROR\|Parse Error\|cost" | grep -v "^  ok"; }
+G() { "$GODOT" --headless --fixed-fps 60 --path game --script "$@" 2>&1 | grep -a "passed=\|FAILED\|FAIL\]\|FAIL \|PASS\|SUMMARY\|checks,\|SCRIPT ERROR\|Parse Error\|cost" | grep -v "^  ok"; }
 "$GODOT" --headless --path game --script res://rig/tools/make_styles.gd 2>&1 | grep -a "STYLE\|ERROR"
 for t in $GATES; do
   case $t in
@@ -27,5 +28,6 @@ for t in $GATES; do
     ribbon) echo "== fp_ribbon"; G res://rig/tests/test_fp_ribbon.gd ;;
     cover) echo "== viewmodel_coverage"; G res://rig/tests/test_viewmodel_coverage.gd ;;
     figures) echo "== figures"; G res://rig/tests/test_figures.gd ;;
+    *.gd) echo "== $t"; "$GODOT" --headless --fixed-fps 60 --path game --script res://$t > /dev/null 2>&1; echo "   exit $?" ;;   # any other test, by its path under game/
   esac
 done

@@ -33,6 +33,7 @@ const BALL := 1.15                  # how far before his ankle the ball of the r
 const FIST := Vector3(0.0, -RigPhysique.FIST, 0.0)    # the middle of his fist from the hand bone, where his hand has no socket
 const STIRRUP_REACH := 13.0          # voxels the irons and reins may be drawn from where they hang
 const REIN_REACH := 9.0
+const CALF := 2.4                    # voxels from the middle of his shin to where the leather lies on it
 const SEAT_FALLBACK := 0.36          # m from the rider's origin to his seated hips, until it is measured
 ## mount-b: when in the stride (phase 0..1, one `_a`/`_b` frame pair) each hoof lands. Beat 0 is on the swap to the
 ## `_a` frame. Walk: four even beats; trot: two diagonal pairs, one on each frame; canter: three beats close
@@ -552,6 +553,12 @@ func _meet_rider(dt: float) -> void:
 		var f: Variant = rider.rig.bones.get(StringName("foot_" + sd))
 		if f is Node3D:
 			rig.pull("stirrup_" + sd, inv * ((f as Node3D).global_transform * _ball_of(sd)), STIRRUP_REACH)
+			# The leather runs from the saddle's bar over the outside of his knee and down his calf to the iron's eye, so it is seen.
+			var shin: Variant = rider.rig.bones.get(StringName("lower_leg_" + sd))
+			if shin is Node3D:
+				var calf := inv * (shin as Node3D).global_position.lerp((f as Node3D).global_position, 0.1)
+				calf.x += CALF * S * (1.0 if sd == "l" else -1.0)
+				rig.pull("leather_" + sd, calf, STIRRUP_REACH)
 		var h: Variant = rider.rig.bones.get(StringName("hand_" + sd))
 		if h is Node3D:
 			var grip := rider.rig.sockets.get(StringName("weapon_" + sd)) as Node3D

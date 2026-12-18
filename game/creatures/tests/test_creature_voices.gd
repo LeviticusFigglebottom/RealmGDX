@@ -84,6 +84,7 @@ func _run() -> void:
 	lv.set_physics_process(false)
 	var d := lv.ai_director
 	var y := d.yard
+	var ys: Array[YardAnimals] = [y]
 	var wild := d.wildlife
 	d.set_hour(11.0, 0)
 	var cow: YardAnimals.Beast = null
@@ -120,7 +121,7 @@ func _run() -> void:
 		lv.caption_strip._process(0.1)          # captions grow old by the same clock as the animals
 		var before := v.said.size()
 		var t0 := v.now
-		v.tick(0.1, ear, "walk", false, y, wild, null, null)
+		v.tick(0.1, ear, "walk", false, ys, wild, null, null)
 		for k in range(before if v.said.size() >= before else 0, v.said.size()):
 			var e := v.said[k]
 			if float(e["t"]) <= t0:
@@ -146,49 +147,49 @@ func _run() -> void:
 	# ---- events
 	v.said.clear()
 	hen.mode = YardAnimals.Mode.DO
-	v.tick(0.1, Vector3(hen.pos.x + 3.0, hen.y, hen.pos.y), "walk", false, y, wild, null, null)
+	v.tick(0.1, Vector3(hen.pos.x + 3.0, hen.y, hen.pos.y), "walk", false, ys, wild, null, null)
 	for _i in 6:
 		y.tick(0.1, [{"pos": Vector3(hen.pos.x + 0.8, hen.y, hen.pos.y), "gait": "run"}])
-		v.tick(0.1, Vector3(hen.pos.x + 3.0, hen.y, hen.pos.y), "run", false, y, wild, null, null)
+		v.tick(0.1, Vector3(hen.pos.x + 3.0, hen.y, hen.pos.y), "run", false, ys, wild, null, null)
 	_ok("EVENTS", "a hen that is run at squawks and beats her wings", _count(v, "hen", "alarm") + _count(v, "cockerel", "alarm") >= 1 and _count(v, "hen", "wings") + _count(v, "cockerel", "wings") >= 1)
 	v.said.clear()
 	var by_dog := Vector3(dog.pos.x + 4.0, dog.y, dog.pos.y)
 	dog.mode = YardAnimals.Mode.GO
-	v.tick(0.1, by_dog, "walk", false, y, wild, null, null)
+	v.tick(0.1, by_dog, "walk", false, ys, wild, null, null)
 	dog.mode = YardAnimals.Mode.GREET
-	v.tick(0.1, by_dog, "walk", false, y, wild, null, null)
-	v.tick(0.1, by_dog, "walk", false, y, wild, null, null)
+	v.tick(0.1, by_dog, "walk", false, ys, wild, null, null)
+	v.tick(0.1, by_dog, "walk", false, ys, wild, null, null)
 	_ok("EVENTS", "a dog that runs up whines, once", _count(v, "dog", "greet") == 1, "%d" % _count(v, "dog", "greet"))
 	dog.mode = YardAnimals.Mode.DO
 	v.said.clear()
 	cock.mode = YardAnimals.Mode.DO
 	cock.clip = "peck"
 	var by_cock := Vector3(cock.pos.x + 6.0, cock.y, cock.pos.y)
-	v.tick(0.1, by_cock, "walk", false, y, wild, null, null)
+	v.tick(0.1, by_cock, "walk", false, ys, wild, null, null)
 	cock.clip = "crow"
-	v.tick(0.1, by_cock, "walk", false, y, wild, null, null)
+	v.tick(0.1, by_cock, "walk", false, ys, wild, null, null)
 	_ok("EVENTS", "the cockerel is heard as his crow begins", _count(v, "cockerel", "crow") == 1)
 	v.said.clear()
 	var hind := wild.nearest("deer", Vector3.ZERO)
 	var by_herd := Vector3(hind.pos.x + 12.0, hind.y, hind.pos.y)
-	v.tick(0.1, by_herd, "run", false, y, wild, null, null)
+	v.tick(0.1, by_herd, "run", false, ys, wild, null, null)
 	var herd := 0
 	for a in wild.animals:
 		herd += 1 if a.herd == hind.herd else 0
 	wild.notify_arrow_impact(Vector3(hind.pos.x, hind.y, hind.pos.y))
 	for _i in 12:
 		wild.tick(0.1, [{"pos": by_herd, "gait": "sneak"}])
-		v.tick(0.1, by_herd, "run", false, y, wild, null, null)
+		v.tick(0.1, by_herd, "run", false, ys, wild, null, null)
 	_ok("EVENTS", "a herd that bolts gives one warning, not one each, and its hooves are heard", _count(v, "deer", "alarm") == 1 and _count(v, "deer", "foot") >= 1 and herd > 1, "%d deer, %d hoofbeats" % [herd, _count(v, "deer", "foot")])
 	v.said.clear()
 	var pack: Array = lv.combat_encounters.get(&"_wolves")
 	var lead: Dictionary = pack[0]
 	var by_pack := (lead["pos"] as Vector3) + Vector3(8.0, 0.0, 0.0)
-	v.tick(0.1, by_pack, "walk", false, null, null, null, lv.combat_encounters)
+	v.tick(0.1, by_pack, "walk", false, [] as Array[YardAnimals], null, null, lv.combat_encounters)
 	lead["state"] = "howl"
-	v.tick(0.1, by_pack, "walk", false, null, null, null, lv.combat_encounters)
+	v.tick(0.1, by_pack, "walk", false, [] as Array[YardAnimals], null, null, lv.combat_encounters)
 	lead["state"] = "active"
-	v.tick(0.1, by_pack, "walk", false, null, null, null, lv.combat_encounters)
+	v.tick(0.1, by_pack, "walk", false, [] as Array[YardAnimals], null, null, lv.combat_encounters)
 	var howl := {}
 	for e in v.said:
 		howl = e if e["kind"] == "alarm" else howl
@@ -199,11 +200,11 @@ func _run() -> void:
 	d.set_hour(23.0, 0)
 	for _i in 600:
 		y.tick(0.1, none)
-		v.tick(0.1, ear, "sneak", true, y, null, null, null)
+		v.tick(0.1, ear, "sneak", true, ys, null, null, null)
 	v.said.clear()
 	for _i in 3000:
 		y.tick(0.1, none)
-		v.tick(0.1, ear, "sneak", true, y, null, null, null)
+		v.tick(0.1, ear, "sneak", true, ys, null, null, null)
 	var woke := 0
 	for e in v.said:
 		woke += 1 if e["species"] in ["cow", "sheep", "goat", "pig", "hen", "cockerel"] and e["kind"] in ["idle", "crow", "alarm"] else 0

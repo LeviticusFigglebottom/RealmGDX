@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shipped caches (game/core/shipped_cache.gd): the voxel field, craft prefabs and inn volume of the default New
+# Shipped caches (game/core/shipped_cache.gd): the voxel field, its terrain meshes, craft prefabs and inn volume of the default New
 # Journey, baked once and packed into the game so a new player does not wait for them.
 #   bash tools/ci/shipped_cache_check.sh           rebake into a scratch folder; fail if any byte differs from
 #                                                  game/shipped_cache (the shipped caches are stale)

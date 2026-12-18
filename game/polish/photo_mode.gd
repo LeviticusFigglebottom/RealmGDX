@@ -52,6 +52,8 @@ const FILTER_PRESETS: Array[StringName] = [
 	&"woodcut_high_contrast",
 ]
 
+const KeyCapKit := preload("res://ui/kit/ui_keycap.gd")
+
 const PRESET_LABELS := {
 	&"natural": "Natural Daylight",
 	&"parchment_sepia": "Parchment Sepia",
@@ -126,6 +128,7 @@ var player_slot: int = 0
 var active: bool = false
 var hud_hidden: bool = false
 var export_dir: String = DEFAULT_EXPORT_DIR
+var _pictures_taken := 0
 
 # Anchor & orbit camera state
 var anchor_pos: Vector3 = Vector3.ZERO
@@ -553,7 +556,7 @@ func handle_input_event(event: InputEvent) -> bool:
 		reset_camera()
 		return true
 	if _is_action_pressed(event, ACTION_CAPTURE):
-		capture_viewport_photo()
+		_take_picture()
 		return true
 	return false
 
@@ -649,7 +652,7 @@ func build_hud(viewport_h: int = 900, text_scale: float = 0.90) -> CanvasLayer:
 	var eyebrow := Label.new()
 	eyebrow.name = "PhotoEyebrow"
 	eyebrow.theme_type_variation = &"SectionLabel"
-	eyebrow.text = "PHOTO MODE  ·  NEUTRAL CHRONICLE"
+	eyebrow.text = "PHOTO MODE"
 	eyebrow.rotation = 0.0
 	vb.add_child(eyebrow)
 
@@ -726,31 +729,19 @@ func _refresh_hud_text() -> void:
 	_preset_lbl.text = "Filter: %s" % pname
 	var pos := compute_bounded_camera_pos()
 	var dist := pos.distance_to(anchor_pos)
-	_metrics_lbl.text = "Orbit %.1f/%.0fm  ·  FOV %.0f°  ·  Roll %+.0f°\nExposure %.2fx  ·  Vignette %.0f%%  ·  Floor +%.2fm" % [
-		dist,
-		MAX_ORBIT_RADIUS_M,
+	_metrics_lbl.text = "%.0f steps away  ·  View %.0f° wide  ·  Tilt %.0f°\nBrightness %.0f%%  ·  Dark edges %.0f%%" % [
+		dist / 0.75,
 		fov_deg,
 		roll_deg,
-		exposure,
+		exposure * 100.0,
 		vignette * 100.0,
-		pos.y - sample_floor_y(pos.x, pos.z),
 	]
-	var cap_hint := _binding_hint(String(ACTION_CAPTURE), "Capture")
-	var hid_hint := _binding_hint(String(ACTION_TOGGLE_HUD), "Hide HUD")
-	var flt_hint := _binding_hint(String(ACTION_FILTER_NEXT), "Filter")
-	var ext_hint := _binding_hint(String(ACTION_EXIT), "Exit")
+	var cap_hint := KeyCapKit.prompt_line(ACTION_CAPTURE, "Take the picture")
+	var hid_hint := KeyCapKit.prompt_line(ACTION_TOGGLE_HUD, "Hide this card")
+	var flt_hint := KeyCapKit.prompt_line(ACTION_FILTER_NEXT, "Filter")
+	var ext_hint := KeyCapKit.prompt_line(ACTION_EXIT, "Leave")
 	_hints_lbl.text = "%s  ·  %s  ·  %s  ·  %s" % [cap_hint, hid_hint, flt_hint, ext_hint]
-	_status_lbl.text = "SLOT %d  ·  HUD %s  ·  EXPORT %s" % [
-		player_slot,
-		"HIDDEN" if hud_hidden else "VISIBLE",
-		export_dir,
-	]
-
-
-func _binding_hint(action_id: String, short_name: String) -> String:
-	if _input_binder != null and _input_binder.has_action(action_id):
-		return "%s: %s" % [short_name, _input_binder.get_binding_display(player_slot, action_id)]
-	return "%s (%s)" % [short_name, action_id]
+	_status_lbl.text = "Pictures are kept in the game's photos folder." if _pictures_taken == 0 else "Picture taken. It is in the game's photos folder."
 
 
 func hud_panel_visible() -> bool:
@@ -964,6 +955,21 @@ func export_photo(
 	}
 	photo_exported.emit(player_slot, receipt)
 	return receipt
+
+
+## A picture of the scene without this card in it: the card steps aside for one drawn frame.
+func _take_picture() -> void:
+	var card_shown := is_instance_valid(_hud_root) and _hud_root.visible
+	if card_shown and DisplayServer.get_name() != "headless":
+		_hud_root.visible = false
+		await RenderingServer.frame_post_draw
+	var r := capture_viewport_photo()
+	if bool(r.get("ok", false)):
+		_pictures_taken += 1
+	if not is_inside_tree():
+		return
+	_sync_hud_visibility()
+	_refresh_hud_text()
 
 
 func capture_viewport_photo(raw_filename: String = "", base_dir: String = "") -> Dictionary:
