@@ -17,6 +17,10 @@ for r, k in enumerate(kits):
     fs = sorted(f for f in os.listdir(d) if f.endswith('.jpg'))
     for c, (part, at) in enumerate(cols):
         sel = [f for f in fs if f[4:-4] == part]
+        if not sel and part == 'heavy':
+            # The bow has no heavy blow: its held heavy is the held full draw (round thirteen: the cell was empty).
+            sel = [f for f in fs if f[4:-4] == 'bowdraw']
+            at = 0.8
         if not sel:
             continue
         f = sel[-1] if at == 'last' else sel[int(len(sel) * at)]
