@@ -27,7 +27,7 @@ class RegionDesignKernel : public RefCounted {
 	double bcell = 20, borg = -1000;
 	PackedFloat64Array bparam, rx, rz, rw, rs, sax, saz, sbx, sbz, shw, sha, shb, pads, gaps;
 	// Landforms (RegionDesign._lfk, _lf_has, _lakes).
-	PackedFloat64Array lfk, lakes, falls_s;
+	PackedFloat64Array lfk, lakes, falls_s, falls_p;
 	PackedByteArray lf_has;
 	double s_mid = 0, s_in = 0, s_out = 0, up_base = 0, dn_base = 0;
 	PackedInt32Array rb_start, rb_items, sb_start, sb_items;

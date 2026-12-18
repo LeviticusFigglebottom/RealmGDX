@@ -9,11 +9,16 @@ extends SceneTree
 ##   3 a border fades one biome's landforms into the other's over tens of metres;
 ##   4 roads are untouched (the ground under a road is the ground without landforms; beds stay under the grade
 ##     limit); hamlet pads stay level; cave mouths stand on cliffs, clear of roads;
-##   5 the page's design time with and without landforms (kernel).
+##   5 the falls of seed 1 (the river's steepest stretch) is in the design and on its page: the water steps down at
+##     the lip and runs lower below it, never rising; a sheet, spray and mist are built there; cave mouths are drawn
+##     (a dark recess, a rock lip, scree) on their pages; the fen's mire is one wide sheet of water with islands;
+##     canyons have walkable floors between walls;
+##   6 the page's design time with and without landforms (kernel).
 ## godot --headless --path game --script res://world/region/tests/test_region_landforms.gd
 
 const D := preload("res://world/region/region_design.gd")
 const Probe := preload("res://world/region/tools/landform_probe.gd")
+const Features := preload("res://world/region/region_features.gd")
 
 var fails := 0
 var bel: ValleyLandscapeBuilder
@@ -124,6 +129,10 @@ func _run() -> void:
 	_pads(dd)
 	_caves(designs["badlands"])
 	_caves(designs["alpine"])
+	_canyons(designs["badlands"])
+	_mire(designs["fen"])
+	_falls(dd)
+	_dress_caves(designs["badlands"])
 	# ---- 5 time
 	if native:
 		_timing(dd, "default plan")
@@ -379,6 +388,128 @@ func _caves(d: RegionDesign) -> void:
 	if not cv.is_empty():
 		first = "first at (%.0f, %.1f, %.0f) facing (%.2f, %.2f), %.1f m, relief %.0f m" % [(cv[0]["pos"] as Vector2).x, float(cv[0]["y"]), (cv[0]["pos"] as Vector2).y, (cv[0]["facing"] as Vector2).x, (cv[0]["facing"] as Vector2).y, float(cv[0]["size"]), float(cv[0]["relief"])]
 	_ok(cv.size() > 0 and bad == 0, "%s: %d cave mouths at the feet of cliffs, each with rock behind it and clear of roads (%d faults; %d ms); %s" % [d.biome_ids, cv.size(), bad, Time.get_ticks_msec() - t0, first])
+
+
+func _canyons(d: RegionDesign) -> void:
+	# The canyon shape alone (depth 1), 2 m apart: of the ground at full depth, how much is a level floor.
+	var n := 210
+	var v := PackedFloat64Array()
+	v.resize(n * n)
+	for j in n:
+		for i in n:
+			v[j * n + i] = d._lf_shape(D.LF_CANYON, WX0 + float(i) * 2.0, WZ0 + float(j) * 2.0, 9.0, 420.0)
+	var deep := 0
+	var flat := 0
+	var widest := 0
+	for j in range(1, n - 1):
+		var run := 0
+		for i in range(1, n - 1):
+			var k := j * n + i
+			if v[k] < -6.0:
+				deep += 1
+				var gx := (v[k + 1] - v[k - 1]) / 4.0
+				var gz := (v[k + n] - v[k - n]) / 4.0
+				if sqrt(gx * gx + gz * gz) < 0.1:
+					flat += 1
+				run += 1
+				widest = maxi(widest, run)
+			else:
+				run = 0
+	_ok(deep > 0 and float(flat) / float(deep) > 0.5 and widest * 2 >= 16, "badlands canyons: %.0f%% of their deep ground is a level floor, its longest level run on the grid %d m (2 m grid)" % [float(flat) * 100.0 / float(maxi(deep, 1)), widest * 2])
+
+
+func _mire(d: RegionDesign) -> void:
+	# The largest connected sheet of standing water (1 m grid) and the dry islands inside the mires.
+	var n := int(WW)
+	var wet := PackedByteArray()
+	wet.resize(n * n)
+	var isles := 0
+	for j in n:
+		for i in n:
+			var v := Probe.node_values(d, WX0 + float(i), WZ0 + float(j))
+			if v[D.O_WATER + 1] > D.NO_WATER:
+				if v[0] < v[D.O_WATER + 1] - 0.1:
+					wet[j * n + i] = 1
+				elif v[0] > v[D.O_WATER + 1] + 0.1 and v[D.O_EDGE + 1] < -2.0:
+					isles += 1
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var best := 0
+	for k0 in n * n:
+		if wet[k0] == 0 or seen[k0] == 1:
+			continue
+		var stack: Array[int] = [k0]
+		seen[k0] = 1
+		var size := 0
+		while not stack.is_empty():
+			var k: int = stack.pop_back()
+			size += 1
+			for o: int in [1, -1, n, -n]:
+				var q := k + o
+				if q >= 0 and q < n * n and absi((q % n) - (k % n)) <= 1 and wet[q] == 1 and seen[q] == 0:
+					seen[q] = 1
+					stack.append(q)
+		best = maxi(best, size)
+	_ok(best >= 800 and isles >= 20, "fen: a mire of %d m2 of connected open water (1 m grid), %d m2 of hummock islands standing in the mires" % [best, isles])
+
+
+func _falls(d: RegionDesign) -> void:
+	_ok(d.falls.size() >= 1, "seed %d has a falls: %s" % [seed_v, str(d.falls)])
+	if d.falls.is_empty():
+		return
+	var fr: Dictionary = d.falls[0]
+	var p: Vector2 = fr["pos"]
+	var dr: Vector2 = fr["dir"]
+	var up := d.water_at(p.x - dr.x * 3.0, p.y - dr.y * 3.0)
+	var dn := d.water_at(p.x + dr.x * 3.0, p.y + dr.y * 3.0)
+	# Bit parity of the nodes round the lip (the kernel's level with falls).
+	var bad := 0
+	var o := PackedFloat64Array()
+	o.resize(D.O_N)
+	for k in 400:
+		var x := p.x + (float(k % 20) - 10.0) * 1.3
+		var z := p.y + (float(k / 20) - 10.0) * 1.3
+		var h := d.node(x, z, o)
+		if d.native != null:
+			var nv: PackedFloat64Array = d.native.call(&"node_values", x, z)
+			if nv[0] != h or nv[D.O_WATER + 1] != o[D.O_WATER]:
+				bad += 1
+	# On the page: the water's top above and below the lip, and the dressing built.
+	var f := RegionPageField.new()
+	f.setup_page(d, RegionGrid.page_at(p.x, p.y), seed_v, true)
+	f.build_page()
+	var root := Node3D.new()
+	var res := Features.dress(d, f, Rect2(p - Vector2(1, 1), Vector2(2, 2)), root)
+	var names := root.get_children().map(func(c: Node) -> String: return String(c.name))
+	var fu := f.water_at(p.x - dr.x * 4.0, p.y - dr.y * 4.0)
+	var fd := f.water_at(p.x + dr.x * 4.0, p.y + dr.y * 4.0)
+	_ok(absf(up - dn - float(fr["drop"])) < 0.3 and absf(fu - fd - float(fr["drop"])) < 0.3 and bad == 0 and res["falls"] == 1 and names.has("FallsSheet") and names.has("FallsSpray") and names.has("FallsMist"),
+		"the falls at %s drops %.2f m: the design's water %.2f above the lip, %.2f below; the page's %.2f / %.2f; kernel equal round the lip (%d differ); sheet, spray and mist built %s" % [p, float(fr["drop"]), up, dn, fu, fd, bad, str(names)])
+	root.free()
+
+
+func _dress_caves(d: RegionDesign) -> void:
+	var cv: Dictionary = d.cave_mouths()[0]
+	var p: Vector2 = cv["pos"]
+	var f := RegionPageField.new()
+	f.setup_page(d, RegionGrid.page_at(p.x, p.y), seed_v, true)
+	f.build_page()
+	var root := Node3D.new()
+	var t0 := Time.get_ticks_usec()
+	var rect := RegionGrid.page_rect(RegionGrid.page_at(p.x, p.y))
+	var res := Features.dress(d, f, rect, root)
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0
+	var mi := root.get_node_or_null("CaveMouths") as MeshInstance3D
+	var dark := 0
+	var verts := 0
+	if mi != null:
+		var arr := mi.mesh.surface_get_arrays(0)
+		verts = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		for c: Color in arr[Mesh.ARRAY_COLOR]:
+			if c.get_luminance() < 0.08:
+				dark += 1
+	_ok(mi != null and int(res["caves"]) >= 1 and dark > 20 and verts > 200, "cave mouths drawn on the page of %s: %d mouths in one mesh (%d vertices, %d of them the dark recess), %.1f ms" % [p, int(res["caves"]), verts, dark, ms])
+	root.free()
 
 
 func _timing(d: RegionDesign, what: String) -> void:

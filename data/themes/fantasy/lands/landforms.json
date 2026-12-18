@@ -12,6 +12,7 @@
     "max_rim_relief_m": 7.0},
   "falls": {"per_river": 1, "window_m": 80.0, "min_window_drop_m": 0.75, "height_m": [2.0, 3.5], "clear_belorgard_m": 60.0, "min_gap_m": 300.0},
   "mire": {"cell_m": 130.0, "depth_m": 0.6, "isle": 0.62},
+  "cave_dress": {"rock": "#6f6558", "scree": "#857a6b", "dark": "#0b0a0a", "scree_stones": 16},
   "caves": {"grid_m": 14.0, "min_slope": 1.1, "min_relief_m": 5.0, "max": 24, "min_gap_m": 110.0, "clear_road_m": 24.0, "clear_water_m": 20.0},
   "biomes": {
     "badlands":        {"rough": 0.3, "mesa": [18.0, 170.0], "canyon": [9.0, 420.0], "terrace": [0.8, 1.5], "lake": 0.0},

@@ -61,7 +61,7 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 	sb_start = p["sb_start"]; sb_items = p["sb_items"];
 	bk0 = p["bk0"]; bkn = p["bkn"];
 	pads = p["pads"]; gaps = p["gaps"];
-	lfk = p["lfk"]; lf_has = p["lf_has"]; lakes = p["lakes"]; falls_s = p["falls_s"];
+	lfk = p["lfk"]; lf_has = p["lf_has"]; lakes = p["lakes"]; falls_s = p["falls_s"]; falls_p = p["falls_p"];
 	if (lfk.size() < K_N) {
 		lfk.resize(K_N);
 		lfk.fill(0.0);
@@ -575,7 +575,19 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 			}
 		}
 	}
-	if (lf_on) h = basins(x, z, h, o);
+	if (lf_on) {
+		const double *FP = falls_p.ptr();
+		for (int k = 0; k + 4 <= (int)falls_p.size(); k += 4) {
+			double fx = x - FP[k], fz = z - FP[k + 1];
+			double fr = FP[k + 3] + 10.0;
+			double fd2 = fx * fx + fz * fz;
+			if (fd2 < fr * fr && o.edge > -0.5) {
+				double sh = FP[k + 2] + 0.4 - maxd(std::sqrt(fd2) - FP[k + 3] - 2.0, 0.0) * 0.3;
+				if (h < sh) h = sh;
+			}
+		}
+		h = basins(x, z, h, o);
+	}
 	if (t < 1.0) {
 		double tr = t;
 		if (edge < 18.0) tr = t + (ss(0.0, 14.0, bd) - t) * (1.0 - ss(BANK_M, 18.0, edge));

@@ -16,6 +16,7 @@ const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const Bank := preload("res://world/foliage/voxel_flora_bank.gd")
 const Water := preload("res://world/region/region_water.gd")
+const Features := preload("res://world/region/region_features.gd")
 
 var load_m := 416.0                 # a block is wanted inside this distance (the player camera's far plane is 400 m)
 var unload_m := 480.0               # ... and let go beyond this
@@ -561,6 +562,9 @@ func _block_task(b: Block) -> void:
 		_water_mesh(f, tiles, root)
 		_bridge_decks(b, root)
 		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
+		t = Time.get_ticks_usec()
+		Features.dress(design, f, b.rect, root)            # the landforms' falls and cave mouths (cloud L landforms)
+		mark["features"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	b.out["col"] = _collision_heights(f, b.at)
 	mark["heights"] = (Time.get_ticks_usec() - t) / 1000.0

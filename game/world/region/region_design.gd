@@ -77,6 +77,7 @@ var _lfk := PackedFloat64Array()
 var _lf_has := PackedByteArray()
 var _lakes := PackedFloat64Array()
 var _falls_s := PackedFloat64Array()     # [the plan's river surface at a lip, the drop (m)] per falls
+var _falls_p := PackedFloat64Array()     # [lip x, lip z, the water's top there, the river's half width] per falls
 var lake_liking := PackedFloat64Array()  # per biome, 0..1
 var landform_data := {}
 ## The lakes as records for later lanes: {pos: Vector2, radius, level, depth}.
@@ -185,7 +186,7 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 		"up_base": _up_base, "dn_base": _dn_base, "rb_start": _rb_start, "rb_items": _rb_items,
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
-		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s}
+		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s, "falls_p": _falls_p}
 	native = null
 	if use_native and RegionPageField.kernel_ok():
 		native = ClassDB.instantiate(&"RegionDesignKernel")
@@ -751,6 +752,7 @@ func _setup_lakes() -> void:
 ## lower (_level_f), must stay inside the same clear ground. At most falls.per_river, falls.min_gap_m apart.
 func _choose_falls() -> void:
 	_falls_s = PackedFloat64Array()
+	_falls_p = PackedFloat64Array()
 	var cfg: Dictionary = landform_data.get("falls", {})
 	var want := int(cfg.get("per_river", 1))
 	var win := float(cfg.get("window_m", 80.0))
@@ -820,6 +822,7 @@ func _choose_falls() -> void:
 		lips.append(lip)
 		_falls_s.append(_rs[i])
 		_falls_s.append(dh)
+		_falls_p.append_array(PackedFloat64Array([_rx[i], _rz[i], _level(_rs[i]), _rw[i]]))
 
 
 ## The plan's region bridges' positions (Vector2 each): _choose_falls runs before _setup_roads records them.
@@ -857,9 +860,18 @@ var _caves_done := false
 ## Clear of roads, water, hamlets and sites; spaced; the highest cliffs first. Built on first call; pure: the same
 ## list for the same plan and seed.
 func cave_mouths() -> Array:
-	if _caves_done:
-		return _caves
-	_caves_done = true
+	_caves_mutex.lock()
+	if not _caves_done:
+		_find_caves()
+		_caves_done = true
+	_caves_mutex.unlock()
+	return _caves
+
+
+var _caves_mutex := Mutex.new()
+
+
+func _find_caves() -> void:
 	var cfg: Dictionary = landform_data.get("caves", {})
 	var g := float(cfg.get("grid_m", 14.0))
 	var min_slope := float(cfg.get("min_slope", 1.1))
@@ -936,7 +948,6 @@ func cave_mouths() -> Array:
 		cv["size"] = clampf(float(cv["relief"]) * 0.35, 2.0, 6.0)
 		cv["biome"] = biome_at(p.x, p.y)
 		_caves.append(cv)
-	return _caves
 
 
 # ------------------------------------------------------------------ pure pieces (mirrored in RegionDesignKernel)
@@ -1551,6 +1562,16 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 				var bed := level - depth
 				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5, BANK_M, edge)
 	if lf_on:
+		# Rock shoulders either side of a falls: the banks by the lip stand over the upper water.
+		for k in range(0, _falls_p.size(), 4):
+			var fx := x - _falls_p[k]
+			var fz := z - _falls_p[k + 1]
+			var fr := _falls_p[k + 3] + 10.0
+			var fd2 := fx * fx + fz * fz
+			if fd2 < fr * fr and o[O_EDGE] > -0.5:
+				var sh := _falls_p[k + 2] + 0.4 - maxf(sqrt(fd2) - _falls_p[k + 3] - 2.0, 0.0) * 0.3
+				if h < sh:
+					h = sh
 		h = _basins(x, z, h, o)
 	if t < 1.0:
 		# Over the skirt: from Belorgard's border value to the region's own. Along the river the region's channel
