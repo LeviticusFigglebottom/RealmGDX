@@ -7,7 +7,7 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 
 | Part | Branch | Commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base: `RegionDesign.biome_weights` / `biome_pick` (dithered, clumped biome draw at any point) | `claude/cloud-l-lands` | 1a6af0b9 | pushed | not yet run (toolchain building) | - |
+| base: `RegionDesign.biome_weights` / `biome_pick` (dithered, clumped biome draw at any point) | `claude/cloud-l-lands` | 1a6af0b9 | pushed | test_region_plan 71/71 PASS, test_region_pages PASS | - |
 | 1. biome looks: ground palette by material class, water, fog/sky/light, weather odds, ambience, fauna, 13 biomes | `claude/cloud-l-looks` | - | starting | - | - |
 | 1b. biome flora: distinct tree/shrub/rock silhouettes per biome, scatter by biome | `claude/cloud-l-flora` | - | starting | - | - |
 | 2. macro landforms by biome (GDScript + RegionDesignKernel, bit-equal) | `claude/cloud-l-landforms` | - | starting | - | - |
@@ -27,3 +27,10 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
   the PC rebuilds the Windows DLL, pages fall back to the GDScript design, which gives the same bits); (3) POI set pieces as
   region sites; (4) roadside life. Five subagents in their own worktrees.
 - Linux toolchain building.
+
+### 2026-12-18 11:50 UTC
+- Linux toolchain built (both extensions, Godot 4.8-beta5), import OK, native smoke OK.
+- Base 1a6af0b9: test_region_plan 71/71 PASS, test_region_pages PASS (bit-equal GDScript/kernel, 0 orphans).
+- Real frames are possible here: xvfb + `--rendering-driver opengl3` renders through Mesa llvmpipe (Compatibility renderer, not
+  Forward+), so cloud frames are labelled as such; the look is still the PC's to judge on the GPU.
+- Five lanes running in parallel worktrees: looks, flora, landforms, pois, roadside.
