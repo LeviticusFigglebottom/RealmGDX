@@ -403,6 +403,8 @@ func _landform_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 	var lake_designs := 0
 	var wrecks_lake_world := 0
 	var free_turns := 0
+	var at_cave := 0
+	var cave_bad: Array = []
 	var kinds_ms := {}
 	for mix: String in mixes:
 		for sd: int in [1, 2, 3, 4, 5, 6]:
@@ -416,6 +418,13 @@ func _landform_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 				var why := Check.fault(d, st)
 				if why != "":
 					faults.append("%s %d %s: %s" % [mix, sd, st["id"], why])
+				if st.has("cave"):
+					at_cave += 1
+					var cm: Dictionary = st["poi"]["cave_mouth"]
+					var back := (st["pos"] as Vector2) - PoiSetpiecePlan.turn_yaw(PoiSetpiecePlan.yaw_of(st), Vector2(0.0, (st["local_half"] as Vector2).y))
+					var fwd := PoiSetpiecePlan.turn_yaw(PoiSetpiecePlan.yaw_of(st), Vector2(0.0, 1.0))
+					if back.distance_to(cm["pos"]) > 1.5 or fwd.dot(cm["facing"]) < 0.99 or not String(st["poi"]["layout"]).begins_with("cave_"):
+						cave_bad.append(String(st["id"]))
 				if kind == "shipwreck" and not d.lakes.is_empty():
 					wrecks_lake_world += 1
 					if String(st.get("shore_of", "")) == "lake":
@@ -433,6 +442,7 @@ func _landform_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 	_ok(faults.is_empty(), "landforms (%s, seeds 1-6): %d places, none in water, on a road, a cliff or an edge: %d faults %s" % [",".join(mixes), places, faults.size(), str(faults.slice(0, 5))])
 	_ok(fit_bad.is_empty(), "landforms: grown set pieces on the page ground (seeds 1-2): %d columns at 0.5 m, %d floating, %d buried %s" % [fit["columns"], fit["floating"], fit["buried"], str(fit_bad.slice(0, 5))])
 	_ok(lake_designs == 0 or (lake_wrecks > 0 and lake_wrecks * 2 >= wrecks_lake_world), "wrecks on lake shores where there are lakes: %d of %d wrecks in %d valleys with a lake" % [lake_wrecks, wrecks_lake_world, lake_designs])
+	_ok(at_cave > 0 and cave_bad.is_empty(), "mines and nests at landform cave mouths: %d, each facing out of the cliff, its back at the mouth, a cave layout (%d wrong %s)" % [at_cave, cave_bad.size(), str(cave_bad.slice(0, 4))])
 	_ok(free_turns > 0, "free turns: %d places stand more than 20 degrees off every axis (bridges, road posts, roadside places, wrecks)" % free_turns)
 	print("  check+grow ms per kind (worst): ", JSON.stringify(kinds_ms))
 

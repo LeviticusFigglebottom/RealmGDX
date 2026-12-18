@@ -5,7 +5,7 @@ extends RefCounted
 ## `fault(d, st)`: "" or why the place breaks the rules: a footprint point in water (river, lake, pool, mire) unless the
 ## kind spans the river; on a road unless it is a road post; the ground under it rising more than its kind allows (a
 ## cliff, a mesa's or canyon's wall); a drop of more than EDGE_DROP_M within EDGE_M of its footprint (on a mesa's rim,
-## a canyon's lip, a crag's edge; a road post stands in its road's own graded cut and is not asked); outside the playable bounds; a road post off its road.
+## a canyon's lip, a crag's edge; the cliff behind a place at a cave mouth is meant; a road post stands in its road's own graded cut and is not asked); outside the playable bounds; a road post off its road.
 ## `fit(d, st)`: the grown set piece against the ground the pages will draw (pads in): columns whose footing ends
 ## over a gap (floating) and columns sunk under the ground (buried).
 
@@ -57,6 +57,8 @@ static func fault(d: RegionDesign, st: Dictionary) -> String:
 		for a in 36:
 			var ang := TAU * float(a) / 36.0
 			var dir := Vector2(cos(ang), sin(ang))
+			if st.has("cave") and dir.y < 0.25:
+				continue                       # a place at a cave mouth has its back to the cliff, as it should
 			var rim := Vector2(clampf(dir.x * 1.0e3, -lh.x, lh.x), clampf(dir.y * 1.0e3, -lh.y, lh.y))
 			var p2 := _local_to_world(st, rim + dir * out)
 			if PoiSetpiecePlan.wet(d, p2.x, p2.y) or RegionSites._road_at(d, p2.x, p2.y).x < 1.0:

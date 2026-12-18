@@ -93,6 +93,10 @@ static func plan_into(design: RegionDesign) -> void:
 		design.site_pads.append_array(st["pads"])
 	design.set_meta(&"poi_plan_ms", (Time.get_ticks_usec() - t0) / 1000.0)
 	design.set_meta(&"poi_why", why)
+	# The cave mouths were read before the places' pads were laid: whoever asks next gets them afresh, clear of the
+	# places (a mouth a mine or a nest took is theirs).
+	design._caves_done = false
+	design._caves = []
 
 
 static func plan(design: RegionDesign, knobs: Dictionary, why := {}) -> Array:
@@ -241,12 +245,34 @@ static func _pool_of(design: RegionDesign, kind: String, def: Dictionary, s: int
 			tiers.append(lake)
 		tiers.append(river)
 	else:
+		# A kind that may stand at a landform's cave mouth (its `cave` entry) tries the mouths in reach first.
+		if not (def.get("cave", {}) as Dictionary).is_empty():
+			var ct := _filter_road(design, _cave_candidates(design, def, segs), def, segs)
+			if not ct.is_empty():
+				tiers.append(ct)
 		tiers.append(all)
 	pools[kind] = tiers
 	return tiers
 
 
 const GRID_PLACES := ["remote", "woods", "open", "rise", "rocky"]
+
+
+## A cave kind's spots at the design's cave mouths (RegionDesign.cave_mouths, docs/cloud/l/LANDFORMS.md): the place
+## stands in front of the mouth, its back (local -Z) to the cliff, facing out along the mouth's facing; the
+## footprint is the kind's `cave.half`, its back edge `cave.inset_m` in front of the mouth.
+static func _cave_candidates(design: RegionDesign, def: Dictionary, segs: Dictionary) -> Array:
+	var cv: Dictionary = def["cave"]
+	var ch: Array = cv.get("half", [7.0, 7.0])
+	var out: Array = []
+	for m: Dictionary in design.cave_mouths():
+		if float(m.get("size", 0.0)) < float(cv.get("min_size_m", 2.0)):
+			continue
+		var f: Vector2 = (m["facing"] as Vector2).normalized()
+		var c := _facing({"pos": ((m["pos"] as Vector2) + f * (float(ch[1]) - float(cv.get("inset_m", 1.0)))).snapped(SNAP), "cave": m}, f, true)
+		c["rd"] = _road_dist(segs, c["pos"])
+		out.append(c)
+	return out
 
 
 ## Whether a place of this kind turns freely (any yaw) rather than in quarter turns (_rules.json free_yaw_places).
@@ -465,6 +491,9 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 	var has_yaw := cand.has("yaw")
 	var yaw := float(cand["yaw"]) if has_yaw else float(rot) * PI * 0.5
 	var hv: Array = def.get("half", [8, 8])
+	var cave: Dictionary = cand.get("cave", {})
+	if not cave.is_empty():
+		hv = (def.get("cave", {}) as Dictionary).get("half", hv)
 	var lh := Vector2(float(hv[0]), float(hv[1]))
 	var along := turn_yaw(yaw, Vector2(0.0, 1.0))      # local +Z in the world
 	var across := turn_yaw(yaw, Vector2(1.0, 0.0))     # local +X
@@ -634,11 +663,13 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 			ez.append(wp2.y)
 		var eh := design.design_heights(ex, ez)
 		for a2 in en:
+			if not cave.is_empty() and Vector2.from_angle(TAU * float(a2) / float(en)).y < float((def.get("cave", {}) as Dictionary).get("back_dir", 0.25)):
+				continue                    # the cliff behind a cave's mouth is the point of it
 			if absf(eh[a2] - y) > drop and not wet(design, ex[a2], ez[a2]) and RegionSites._road_at(design, ex[a2], ez[a2]).x >= 1.0:
 				why["edge"] = int(why.get("edge", 0)) + 1
 				return {}
-	# The kind's own ground: woods, a rise, rock.
-	match place:
+	# The kind's own ground: woods, a rise, rock (a cave's mouth is its own).
+	match (place if cave.is_empty() else "cave"):
 		"woods":
 			if design.woods(centre.x, centre.y) < float(def.get("woods_min", 0.25)):
 				why["woods"] = int(why.get("woods", 0)) + 1
@@ -708,6 +739,9 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 		out["yaw"] = yaw
 	if cand.has("shore_of"):
 		out["shore_of"] = String(cand["shore_of"])
+	if not cave.is_empty():
+		out["cave"] = cave
+		extras["half"] = [lh.x, lh.y]
 	return out
 
 
@@ -738,8 +772,10 @@ static func _story(design: RegionDesign, st: Dictionary, def: Dictionary, r: Dic
 	var kind := String(st["kind"]).substr(4)
 	var key := K_STORY * 100 + idx
 	var ids: Array = []
+	var at_cave := st.has("cave")
 	for l: Dictionary in def.get("layouts", []):
-		ids.append(String(l["id"]))
+		if bool(l.get("cave", false)) == at_cave:
+			ids.append(String(l["id"]))
 	var nth := int(lay_n.get(kind, 0))
 	lay_n[kind] = nth + 1
 	var chron := not row.is_empty()
@@ -845,13 +881,16 @@ static func _story(design: RegionDesign, st: Dictionary, def: Dictionary, r: Dic
 		"years_ago": years_ago, "cause": cause, "state": state, "hook": hook, "hook_detail": detail, "leads_to": leads_to,
 		"history_source": source, "registry_poi": reg_poi, "dark": bool(def.get("dark", false)),
 		"situations": situations, "plan_seed": pseed}
+	if at_cave:
+		var cm: Dictionary = st["cave"]
+		st["poi"]["cave_mouth"] = {"pos": cm["pos"], "y": float(cm["y"]), "facing": cm["facing"], "size": float(cm.get("size", 0.0))}
+		st["poi"]["entrance_pos"] = cm["pos"]
 	if chron:
 		st["poi"]["chronicle_id"] = row.get("id", 0)
 		st["poi"]["role"] = String(row.get("role", ""))
 		st["poi"]["history"] = row.get("history", [])
 	# Where the hook is: its anchor (data) in the place's own axes, and in the world.
-	var hv: Array = def.get("half", [8, 8])
-	var lh := Vector2(float(hv[0]), float(hv[1]))
+	var lh: Vector2 = st["local_half"]
 	if lh.x <= 0.0:
 		lh.x = float((st["extras"] as Dictionary).get("span_half", 9.0))
 	var anchors: Dictionary = (PoiStyle._json(HOOKS_REL).get("anchors", {}) as Dictionary).duplicate()

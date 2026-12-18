@@ -280,6 +280,211 @@
      "params": {}
     }
    ]
+  },
+  {
+   "id": "cave_lair",
+   "weight": 1.0,
+   "cave": true,
+   "slots": [
+    {
+     "sym": "outcrop",
+     "at": [
+      0,
+      -0.8
+     ],
+     "params": {
+      "w": [
+       8.0,
+       11.0
+      ],
+      "d": [
+       2.5,
+       3.5
+      ],
+      "h": [
+       3.0,
+       4.5
+      ]
+     }
+    },
+    {
+     "sym": "burrow",
+     "at": [
+      0,
+      -0.62
+     ],
+     "params": {
+      "r": [
+       1.2,
+       1.6
+      ]
+     }
+    },
+    {
+     "sym": "bones",
+     "scatter": "front",
+     "n": [
+      4,
+      7
+     ],
+     "params": {}
+    },
+    {
+     "sym": "carcass",
+     "scatter": "front",
+     "n": 1,
+     "params": {}
+    },
+    {
+     "sym": "nest",
+     "at": [
+      0.55,
+      0.35
+     ],
+     "p": 0.5,
+     "params": {
+      "r": [
+       1.4,
+       1.8
+      ],
+      "h": [
+       0.5,
+       0.8
+      ]
+     }
+    },
+    {
+     "sym": "deadtree",
+     "scatter": "edge",
+     "n": [
+      0,
+      1
+     ],
+     "params": {
+      "h": [
+       3.0,
+       4.2
+      ]
+     }
+    },
+    {
+     "sym": "carrion",
+     "scatter": "any",
+     "n": 1,
+     "p": 0.6,
+     "params": {
+      "n": [
+       2,
+       4
+      ],
+      "r": [
+       4.0,
+       6.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cave_den",
+   "weight": 1.0,
+   "cave": true,
+   "slots": [
+    {
+     "sym": "outcrop",
+     "at": [
+      0,
+      -0.8
+     ],
+     "params": {
+      "w": [
+       8.0,
+       11.0
+      ],
+      "d": [
+       2.5,
+       3.5
+      ],
+      "h": [
+       3.5,
+       5.0
+      ]
+     }
+    },
+    {
+     "sym": "burrow",
+     "at": [
+      -0.3,
+      -0.62
+     ],
+     "params": {
+      "r": [
+       1.0,
+       1.4
+      ]
+     }
+    },
+    {
+     "sym": "web",
+     "scatter": "any",
+     "n": [
+      2,
+      3
+     ],
+     "params": {}
+    },
+    {
+     "sym": "eggs",
+     "scatter": "side",
+     "n": 1,
+     "params": {
+      "n": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "sym": "bones",
+     "scatter": "any",
+     "n": [
+      3,
+      6
+     ],
+     "params": {}
+    },
+    {
+     "sym": "spires",
+     "at": [
+      0.45,
+      -0.1
+     ],
+     "p": 0.5,
+     "params": {
+      "n": [
+       2,
+       4
+      ],
+      "h": [
+       1.6,
+       2.8
+      ],
+      "r": [
+       0.5,
+       0.8
+      ]
+     }
+    },
+    {
+     "sym": "carcass",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
   }
  ],
  "hook_details": {
@@ -295,5 +500,15 @@
    "tracks",
    "carved_name"
   ]
+ },
+ "cave": {
+  "doc": "At a landform cave mouth in reach, before any other spot: a lair in the mouth, its back to the cliff; layouts marked cave. back_dir: the edge ring is not asked in directions whose local z is below it (the cliff behind and round the mouth).",
+  "half": [
+   7.0,
+   7.0
+  ],
+  "inset_m": 1.0,
+  "min_size_m": 2.0,
+  "back_dir": 0.25
  }
 }

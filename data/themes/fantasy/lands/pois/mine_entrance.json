@@ -402,6 +402,248 @@
      "params": {}
     }
    ]
+  },
+  {
+   "id": "cave_adit",
+   "weight": 1.0,
+   "cave": true,
+   "slots": [
+    {
+     "sym": "outcrop",
+     "at": [
+      0,
+      -0.8
+     ],
+     "params": {
+      "w": [
+       9.0,
+       12.0
+      ],
+      "d": [
+       2.5,
+       3.5
+      ],
+      "h": [
+       3.5,
+       5.0
+      ]
+     }
+    },
+    {
+     "sym": "adit",
+     "at": [
+      0,
+      -0.72
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "h": [
+       2.2,
+       2.6
+      ]
+     }
+    },
+    {
+     "sym": "rails",
+     "at": [
+      0,
+      0.1
+     ],
+     "params": {
+      "len": [
+       4.0,
+       6.0
+      ]
+     }
+    },
+    {
+     "sym": "spoil",
+     "scatter": "side",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "r": [
+       1.2,
+       1.8
+      ]
+     }
+    },
+    {
+     "sym": "cart",
+     "scatter": "front",
+     "n": 1,
+     "params": {
+      "broken": false
+     }
+    },
+    {
+     "sym": "lean_to",
+     "scatter": "side",
+     "n": 1,
+     "p": 0.5,
+     "params": {
+      "w": [
+       2.6,
+       3.2
+      ],
+      "d": [
+       2.0,
+       2.4
+      ],
+      "h": [
+       1.8,
+       2.1
+      ]
+     }
+    },
+    {
+     "sym": "crates",
+     "scatter": "front",
+     "n": 1,
+     "states": [
+      "occupied",
+      "intact"
+     ],
+     "params": {
+      "n": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cave_cut",
+   "weight": 1.0,
+   "cave": true,
+   "slots": [
+    {
+     "sym": "outcrop",
+     "at": [
+      0,
+      -0.8
+     ],
+     "params": {
+      "w": [
+       10.0,
+       12.5
+      ],
+      "d": [
+       2.5,
+       3.5
+      ],
+      "h": [
+       4.0,
+       5.5
+      ],
+      "terraced": true
+     }
+    },
+    {
+     "sym": "adit",
+     "at": [
+      0.35,
+      -0.72
+     ],
+     "params": {
+      "w": [
+       1.6,
+       2.0
+      ],
+      "h": [
+       2.0,
+       2.4
+      ]
+     }
+    },
+    {
+     "sym": "ladder_up",
+     "at": [
+      -0.4,
+      -0.6
+     ],
+     "params": {
+      "h": [
+       3.0,
+       4.0
+      ]
+     }
+    },
+    {
+     "sym": "spoil",
+     "scatter": "front",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "r": [
+       1.0,
+       1.6
+      ]
+     }
+    },
+    {
+     "sym": "logpile",
+     "scatter": "side",
+     "n": 1,
+     "params": {
+      "len": [
+       1.5,
+       2.2
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "lean_to",
+     "at": [
+      -0.5,
+      0.45
+     ],
+     "params": {
+      "w": [
+       2.6,
+       3.2
+      ],
+      "d": [
+       2.0,
+       2.4
+      ],
+      "h": [
+       1.8,
+       2.1
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {},
+     "states": [
+      "occupied"
+     ]
+    }
+   ]
   }
  ],
  "hook_details": {
@@ -433,5 +675,15 @@
    -0.6,
    0.7
   ]
+ },
+ "cave": {
+  "doc": "At a landform cave mouth (RegionDesign.cave_mouths) in reach, before any other spot: the place stands in front of the mouth, its back to the cliff; layouts marked cave. back_dir: the edge ring is not asked in directions whose local z is below it (the cliff behind and round the mouth).",
+  "half": [
+   7.0,
+   7.0
+  ],
+  "inset_m": 1.0,
+  "min_size_m": 2.0,
+  "back_dir": 0.25
  }
 }

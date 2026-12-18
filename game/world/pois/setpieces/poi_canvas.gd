@@ -22,6 +22,7 @@ var sz := 0
 var cx := 0
 var cz := 0
 var gy := 8                             # first voxel layer above the ground; below it is footing
+var footing_v := 6                      # how far (voxels) whatever touches the ground goes on into it
 var seed_v := 0
 var state := "intact"
 var gore := "low"
@@ -470,7 +471,7 @@ func footing() -> void:
 		for i in range(BORDER, sx - BORDER):
 			var v := data[row + i]
 			if v != 0 and data[row + i - lay] == 0:
-				vol.fill_column(i, k, maxi(gy - 6, 1), gy - 1, v)
+				vol.fill_column(i, k, maxi(gy - footing_v, 1), gy - 1, v)
 
 
 ## Keeps only what is joined (6-neighbour) to the ground layer or the canvas floor: no voxel floats. Returns how

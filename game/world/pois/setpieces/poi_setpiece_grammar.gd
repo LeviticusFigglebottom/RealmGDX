@@ -118,13 +118,19 @@ static func grow(spec: Dictionary) -> Dictionary:
 	style["drop_m"] = float(ex.get("drop_m", 3.0))
 	var hv: Array = def.get("half", [8.0, 8.0])
 	var half := Vector2(float(hv[0]), float(hv[1]))
+	if ex.has("half"):
+		half = Vector2(float(ex["half"][0]), float(ex["half"][1]))     # a place at a cave mouth: its own size
 	if half.x <= 0.0:
 		half.x = float(ex.get("span_half", 9.0))
-	var footing := 1.0
+	# Footing: 0.75 m into the ground under whatever touches it (a kind may ask more: `footing_m`, a road post whose
+	# road falls away at its shoulders).
+	var fill_m := float(def.get("footing_m", 0.75))
+	var footing := maxf(1.0, fill_m + 0.25)
 	if def.get("place", "") == "river_span":
 		footing = float(style["drop_m"]) + 1.0
 	var state := String(spec.get("state", "intact"))
 	var c := PoiCanvas.new(style, half, float(def.get("height", 10.0)), footing, int(spec["seed"]), state, String(spec.get("gore", "low")))
+	c.footing_v = int(roundf(fill_m * PoiCanvas.INV))
 	var syms := _symbols()
 	var mirror: bool = c.r01() < 0.5 and String(def.get("place", "")) != "river_span"
 	var slots: Array = lay.get("slots", [])

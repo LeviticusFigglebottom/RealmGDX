@@ -31,6 +31,8 @@ func _initialize() -> void:
 	var kinds := {}
 	var shore := {"lake": 0, "river": 0}
 	var grow_ms := {}
+	var at_caves := {}
+	var cave_kind_n := {}
 	for mix: String in mixes:
 		var mix_places := 0
 		var mix_faults := 0
@@ -47,6 +49,10 @@ func _initialize() -> void:
 				kinds[kind] = int(kinds.get(kind, 0)) + 1
 				if kind == "shipwreck":
 					shore["lake" if String(st.get("shore_of", "river")) == "lake" else "river"] += 1
+				if (PoiSetpieceGrammar.kind_def(kind).get("cave", {}) as Dictionary).size() > 0:
+					cave_kind_n[kind] = int(cave_kind_n.get(kind, 0)) + 1
+					if st.has("cave"):
+						at_caves[kind] = int(at_caves.get(kind, 0)) + 1
 				var why := Check.fault(d, st)
 				if why != "":
 					mix_faults += 1
@@ -74,6 +80,7 @@ func _initialize() -> void:
 	print("PLACES %d  FAULTS %s" % [places, JSON.stringify(totals)])
 	print("KINDS ", JSON.stringify(kinds))
 	print("SHIPWRECKS ", JSON.stringify(shore))
+	print("CAVES at a mouth %s of %s" % [JSON.stringify(at_caves), JSON.stringify(cave_kind_n)])
 	if do_fit:
 		print("FIT ", JSON.stringify(fit_tot))
 		print("GROW_MS_WORST ", JSON.stringify(grow_ms))

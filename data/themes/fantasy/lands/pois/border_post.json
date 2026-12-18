@@ -14,6 +14,7 @@
   7.0
  ],
  "height": 12,
+ "footing_m": 1.5,
  "relief_max": 2.0,
  "weight": 1.2,
  "road_lane_m": 3.2,
