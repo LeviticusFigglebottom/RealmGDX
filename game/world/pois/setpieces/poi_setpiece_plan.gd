@@ -153,7 +153,7 @@ static func _candidates(design: RegionDesign, place: String, def: Dictionary, s:
 					for side: float in [-1.0, 1.0]:
 						var nrm := Vector2(-tg.y, tg.x) * side
 						var rot := RegionSites.SitePlan.quarter(-nrm)
-						var hz := float(hv[1]) if (rot & 1) == 0 else float(hv[0])
+						var hz := float(hv[1])               # local +Z faces the road, whatever the turn
 						var gap := lerpf(float(rm[0]), float(rm[1]), _d(s, 9, q, int(side + 1.0)))
 						var hw := 3.0
 						out.append({"pos": (poly[q] + nrm * (hw + gap + hz)).snapped(SNAP), "rot": rot})
@@ -164,6 +164,8 @@ static func _candidates(design: RegionDesign, place: String, def: Dictionary, s:
 				var poly2: PackedVector2Array = design.road_splines[id2]
 				for q2 in range(2, poly2.size() - 2):
 					var tg2 := (poly2[q2 + 1] - poly2[q2 - 1]).normalized()
+					if not pr.has_point(poly2[q2]):
+						continue                      # past the bounds: the highroad's climb out of the valley
 					if absf(tg2.x) > 0.94 or absf(tg2.y) > 0.94:
 						# Road along local Z: rot 0 when it runs north-south, 1 when east-west.
 						out.append({"pos": poly2[q2].snapped(SNAP), "rot": 0 if absf(tg2.y) > 0.94 else 1, "road": id2})
@@ -185,9 +187,24 @@ static func _candidates(design: RegionDesign, place: String, def: Dictionary, s:
 					for side2: float in [-1.0, 1.0]:
 						var nrm2 := Vector2(-tg3.y, tg3.x) * side2
 						var rot2 := RegionSites.SitePlan.quarter(-nrm2)  # +Z (the bow) toward the water
-						var hz2 := float(hv2[1]) if (rot2 & 1) == 0 else float(hv2[0])
-						for back: float in [-8.0, -4.0, 0.0, 4.0, 8.0, 12.0, 16.0, 22.0, 30.0]:
-							out.append({"pos": (p + nrm2 * (hw3 + hz2 + back)).snapped(SNAP), "rot": rot2})
+						var hz2 := float(hv2[1])             # the bow (local +Z) toward the water
+						if q3 % 2 == 1:
+							continue
+						# Walk out to the design's own water's edge (its river wanders off the plan's line).
+						var t := 0.0
+						var edge := INF
+						if design._query_river_info(p.x, p.y).x >= 0.0:
+							continue
+						while t < hw3 + 40.0:
+							var ep := p + nrm2 * t
+							if design._query_river_info(ep.x, ep.y).x >= 0.0:
+								edge = t
+								break
+							t += 1.5
+						if edge == INF:
+							continue
+						for back: float in [1.0, 3.0, 5.0]:
+							out.append({"pos": (p + nrm2 * (edge + hz2 + back)).snapped(SNAP), "rot": rot2})
 		_:
 			var g := float(PoiSetpieceGrammar.rules().get("candidate_grid_m", 36.0))
 			var nx := int(pr.size.x / g)
@@ -296,6 +313,9 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 			return {}
 	var half := lh if (rot & 1) == 0 else Vector2(lh.y, lh.x)
 	var reach := half.length()
+	if not design.playable().grow(-20.0 - reach).has_point(centre):
+		why["bounds"] = int(why.get("bounds", 0)) + 1
+		return {}
 	# Spacing.
 	for o: Dictionary in placed:
 		var dd := (o["pos"] as Vector2).distance_to(centre)

@@ -294,6 +294,8 @@ func _placement_fault(d: RegionDesign, st: Dictionary) -> String:
 				return "on a road at (%.1f, %.1f)" % [p.x, p.y]
 	if hi - lo > float(def.get("relief_max", 2.5)) + 0.01:
 		return "on a cliff: relief %.1f m" % (hi - lo)
+	if not d.playable().has_point(c):
+		return "outside the playable bounds"
 	if place == "on_road" and RegionSites._road_at(d, c.x, c.y).x > 0.0:
 		return "a road post off its road"
 	return ""
