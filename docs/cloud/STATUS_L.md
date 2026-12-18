@@ -12,6 +12,7 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 | 1b. biome flora: distinct tree/shrub/rock silhouettes per biome, scatter by biome | `claude/cloud-l-flora` | - | starting | - | - |
 | 2. macro landforms by biome (GDScript + RegionDesignKernel, bit-equal) | `claude/cloud-l-landforms` | - | starting | - | - |
 | 3. POI set pieces (15 kinds, layouts x states, story, hooks) | `claude/cloud-l-pois` | - | starting | - | - |
+| 0. registry: `olive_terraces` (Mediterranean band 15-20 C, medium rain) + other empty envelope bands on Map v2 (INBOX 11:19) | `claude/cloud-l-registry` | - | starting | - | - |
 | 4. roadside life (milestones, signposts, graves, carts, travellers) | `claude/cloud-l-roadside` | - | starting | - | - |
 
 ## Log
@@ -34,3 +35,8 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 - Real frames are possible here: xvfb + `--rendering-driver opengl3` renders through Mesa llvmpipe (Compatibility renderer, not
   Forward+), so cloud frames are labelled as such; the look is still the PC's to judge on the GPU.
 - Five lanes running in parallel worktrees: looks, flora, landforms, pois, roadside.
+
+### 2026-12-18 12:15 UTC
+- INBOX_L 11:19 read (Map v2 places registry biomes by envelope; gap at 15-20 C medium rain). Sixth lane `registry` adds
+  `olive_terraces` and sweeps the envelopes for other empty bands; looks, flora and landforms lanes told to cover it and to check
+  on Map v2 worlds.
