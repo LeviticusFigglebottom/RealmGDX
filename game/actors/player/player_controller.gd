@@ -631,9 +631,10 @@ func _update_vm(dt: float) -> void:
 
 
 ## Round nine: no first person indoors while he sits, lies, is down, yields or rides (or is getting on or off): it hands
-## back to over the shoulder first and stays there until he stands.
+## back to over the shoulder first (on the frame he is told to sit) and stays there until he is half way up: getting up
+## with his back to a wall, the lens a hand off his helmet, waiting until he was fully up showed the helmet whole.
 func _own_view_barred() -> bool:
-	return actor.sitting != &"" or actor.anim.sit_w > 0.01 or actor.is_down() or actor.yielded or actor.is_riding() \
+	return actor.sitting != &"" or actor.anim.sit_w > 0.5 or actor.is_down() or actor.yielded or actor.is_riding() \
 		or actor.anim.mount_active()
 
 
@@ -1082,6 +1083,7 @@ const INTERIOR_POST_M := 0.95             # what this much of the boom's path ho
 const INTERIOR_OWN_BLEND_S := 0.22        # the hand-over to his eye and back
 const INTERIOR_OWN_SMOOTH_S := 0.25      # the lens-to-head distance the hand-over is judged on lets out this slowly (s)
 var _own_d := 9.0
+var _seat_look_k := 0.0
 var _tp_pivot_jumped := false
 const INTERIOR_OWN_HEAD_BACK := 0.0       # his head is hidden past this much of the blend: from its first frame (round nine) ...
 const INTERIOR_OWN_HANDS_AT := 0.0        # ... and his hands are up from the same frame, rising from a little below until
@@ -1092,6 +1094,7 @@ const INTERIOR_OWN_VIEW_OFF_M := 0.95     # view is his own, until it is further
                                           # (along the shoulder line), first person is the last resort (was 1.25 / 1.4, level)
 const INTERIOR_SIDE_M := 0.70             # pulled in by a wall, the lens stands this far right of his head and looks past it
 const INTERIOR_EYE_M := 1.62
+const INTERIOR_SIDE_SHORT_K := 0.55       # ... but never more than this times the boom (+5 cm): his head stays in the frame
 const INTERIOR_SIDE_FROM_M := 1.1         # boom (m): shorter than this the side step is full ...
 const INTERIOR_SIDE_AT_M := 2.4           # ... and longer than this there is none
 const INTERIOR_LOCK_PITCHES: Array[float] = [-0.30]     # locked in a small room: level, never down on his helmet
@@ -1317,6 +1320,12 @@ func update_camera(dt: float = -1.0) -> void:
 		var near := 1.0 - smoothstep(INTERIOR_SIDE_FROM_M, INTERIOR_SIDE_AT_M, _tp_smooth_dist / body_scale)
 		want_shoulder = lerpf(want_shoulder, maxf(want_shoulder, INTERIOR_SIDE_M), near)
 		want_pivot_h = lerpf(want_pivot_h, maxf(want_pivot_h, INTERIOR_EYE_M), near)     # eye level, where the foe is
+		# Round nine: with the boom short (the hand-over now waits until 0.8 m) the full side step put his head at the
+		# frame's left edge, and seated out of it: the step shrinks with the boom, so he stays some 30 degrees off centre.
+		var side_cap := INTERIOR_SIDE_SHORT_K * _tp_smooth_dist / body_scale + 0.05
+		if _own_view_barred():
+			side_cap = minf(side_cap, 0.35)
+		want_shoulder = minf(want_shoulder, maxf(0.0, side_cap)) if want_shoulder > 0.0 else maxf(want_shoulder, -side_cap)
 	if inside:
 		want_dist = interior.boom * (want_dist / TP_DISTANCE)
 	if tp_profile == &"locked" and lock_tight:
@@ -1488,6 +1497,20 @@ func update_camera(dt: float = -1.0) -> void:
 	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
 	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0) + kick_rot
 	cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
+	# Round nine: seated or lying with the boom short (his back to a wall), level over the shoulder looked over his head
+	# at an empty room. The lens keeps its place and turns down to him (his head a little under the frame's middle).
+	if inside and _own_view_barred() and actor.rig != null and actor.rig.bones.has(&"head"):
+		var seat_k := 1.0 - smoothstep(0.9 * body_scale, 1.8 * body_scale, boom)
+		_seat_look_k = seat_k if snap else lerpf(_seat_look_k, seat_k, 1.0 - exp(-6.0 * eff_dt))
+	else:
+		_seat_look_k = 0.0 if snap else lerpf(_seat_look_k, 0.0, 1.0 - exp(-6.0 * eff_dt))
+	if _seat_look_k > 0.01:
+		var head_p: Vector3 = (actor.rig.bones[&"head"] as Node3D).global_position + Vector3(0.0, 0.25 * body_scale, 0.0)
+		var to_head := head_p - cam.global_position
+		if to_head.length_squared() > 0.01 and absf(to_head.normalized().y) < 0.98:
+			var look_b := Basis.looking_at(to_head, Vector3.UP)
+			var cg := cam.global_transform
+			cam.global_transform = Transform3D(cg.basis.orthonormalized().slerp(look_b, _seat_look_k), cg.origin)
 	if own_view_t > 0.0:
 		var k := smoothstep(0.0, 1.0, own_view_t)
 		var head_b: Node3D = actor.rig.bones[&"head"]
