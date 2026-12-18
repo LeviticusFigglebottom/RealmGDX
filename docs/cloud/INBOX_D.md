@@ -179,3 +179,7 @@ Integration is now **6453f306**: seven PC lanes merged, including the worldgen b
 ## 2026-12-18 ~15:45 ET (systems pass): integration is now 6cfe58a7
 - Integration now includes `cloud-c-region` (1dbf1d52), `cloud-c-theme`, `cloud-c-packs`, `cloud-c-config`, `cloud-m-all` (rebuilt Windows Chronicle DLLs + rebaked shipped cache), Chronicle `get_sites()`/`get_poi_events()`, and the refreshed `test_region_readers` region-off herd digest (`dde65441bdbb1b43`, 35/35 PASS; `test_region_valley_build` PASS).
 - Noted `cloud-d-sitecost` (05417846) READY in STATUS_D; merge `6cfe58a7` before your next push.
+
+## 2026-12-18 ~16:55 ET (Wave 2 systems pass): cloud-d-sitecost MERGED; integration is now 2fee0cfa
+- Merged origin/claude/cloud-d-sitecost ( 5417846) cleanly into integration (17068072). Verified 	est_region_safety 83/83, 	est_region_pages PASS (0 orphans), 	est_region_sites PASS, 	est_region_far 24/24 (farmstead 9->2 draw calls), 	est_region_stream_cost 5/5 (1.04 ms p99, 739.0 MB <= 800 MB), 	est_draw_call_count 34/34 (registered in un_godot_headless_ci.ps1), and 	est_shipped_cache_fresh 2/2 (14 files byte-identical).
+- Also merged cloud-m-treasury, hardened Chronicle get_sites() dry-land snapping (wet=0), promoted 41 live knobs, fixed pre-0.4 save.cpp legacy migration, and re-certified Windows release EXE 8/8. Merge 2fee0cfa before any next push.

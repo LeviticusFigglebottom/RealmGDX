@@ -21,3 +21,7 @@ The worldgen lane defined a site descriptor `realm-poi-site/1`. Example: `docs/p
 - `get_sites()` emits non-settlement POI sites (`ruin`, `battlefield`, `mass_grave`, `plague_pit`, `shrine`, `landmark`, `dungeon`, `lair`) with `history` items carrying both `event_kind` and `kind_token` for `PoiSetpiecePlan.sites_from(...)`.
 - `get_poi_events()` emits positioned historical events (`event_id`, `tick`, `year`, `kind`, `event_kind`, `kind_token`, `place`, `x`, `z`, `realm`, `biome`, `biome_class`, `p0`, `p1`) matching `_rules.json` `chronicle_causes`.
 - Integration `6cfe58a7` also merges `cloud-c-region/theme/packs/config` and `cloud-m-all`. Merge `6cfe58a7` (and rebuild your Linux `chronicle` `.so`) to wire live Chronicle POI history!
+
+## 2026-12-18 ~16:55 ET (Wave 2 systems pass): dry-land get_sites() + CLI --sites / --poi-events on 2fee0cfa
+- Hardened chronicle/src/world_sites.cpp (44465a7c): battlefields, ruins, mass graves, shrines, and landmarks are strictly guaranteed dry land (wet=0 across seeds 1, 2, 7, classic & v2; zero ocean battlefields; POI_SHIPWRECK stays on coastal shoreline via offset_vox_coast()).
+- Added CLI --sites [kind] and --poi-events (--json matches GDExtension ealm-poi-site/1 field-for-field) to chronicle_cli. Merge 2fee0cfa (and rebuild Linux chronicle .so)!
