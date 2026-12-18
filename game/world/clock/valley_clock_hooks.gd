@@ -11,7 +11,8 @@ extends RefCounted
 ## couples the Chronicle to it and hands the clock the scene's weather/sky refresh, toast poll and acoustics director
 ## (for the off-thread weather soundscape prewarm).
 ## Lane M: `mount` also binds the session's RealmWatch to the clock and runs it once at journey start; `bind_rig`
-## hands it the toast poll and the road encounters' mercenary board (for its daily refresh).
+## hands it the toast poll and the road encounters' mercenary board (for its daily refresh). Part 3: the same for
+## RealmCollectors (collector, toll, refugees), and `bind_rig` mounts their bodies (RealmArrivalsView).
 
 const _LivingClock = preload("res://world/clock/living_clock.gd")
 
@@ -36,6 +37,11 @@ static func mount(valley: Node) -> Node:
 	if rw != null:
 		rw.bind_clock(clock)
 		rw.update(true)
+	# Lane M part 3: the tax collector's visits, the bridge toll and the refugees in person (RealmCollectors).
+	var rc := RealmCollectors.of(sess)
+	if rc != null:
+		rc.bind_clock(clock)
+		rc.update(true)
 	return clock
 
 
@@ -66,6 +72,11 @@ static func bind_rig(valley: Node, clock: Node) -> void:
 			var v2: Object = wv.get_ref()
 			var re: Variant = v2.get("road_encounters") if v2 != null else null
 			return re.get("mercenary_sim") if re is Object and is_instance_valid(re) else null
+	var rc := RealmCollectors.of(sess) if sess != null else null
+	if rc != null:
+		if valley.has_method(&"_poll_active_notice_bar"):
+			rc.notice_poll = Callable(valley, &"_poll_active_notice_bar")
+		RealmArrivalsView.of(valley)   # their bodies on the road and the green; their cards
 	clock.set(&"soundscape_director_getter", func() -> Object:
 		var v: Object = wv.get_ref()
 		var orch: Variant = v.get("hud_orchestrator") if v != null else null

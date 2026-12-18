@@ -192,6 +192,9 @@ func market_state() -> Dictionary:
 		"merchant_coin": int(sm.get("merchant_coin", 0)),
 		"goods": goods,
 	}, true)
+	var rcol := RealmCollectors.of(session)   # lane M: the bridge toll and the refugees' food prices, with reasons
+	if rcol != null:
+		_market_state["quote"] = rcol.market_line(_slot())
 	_wire_market()
 	return _market_state
 

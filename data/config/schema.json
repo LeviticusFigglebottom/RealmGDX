@@ -5518,6 +5518,114 @@
         10.0,
         500.0
       ]
+    },
+    {
+      "key": "politics.tithe_every_days",
+      "type": "int",
+      "default": 7,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Days between the realm's tax collector's visits to the valley (the first comes the morning after a journey starts). He walks in from the road to the notice board and asks each player there the realm's rate (Chronicle get_realm_policy tax_rate, plus politics.tithe_war_bp per war) on purse and holdings. Lane M RealmCollectors presentation (game/world/realm/realm_collectors.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        1,
+        60
+      ],
+      "unit": "days"
+    },
+    {
+      "key": "politics.tithe_war_bp",
+      "type": "int",
+      "default": 150,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Basis points the collector adds to the realm's own tax rate for each war the realm fights (the war surcharge, shown with its reason). Lane M RealmCollectors presentation (game/world/realm/realm_collectors.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0,
+        2000
+      ],
+      "unit": "bp"
+    },
+    {
+      "key": "politics.toll_base_cp",
+      "type": "int",
+      "default": 3,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "The bridge toll in a realm with a full treasury at peace (copper); the realm's treasury pressure and each war raise it, up to politics.toll_max_cp. Sworn and above, or a lord of a manor in the realm, are waved through. Lane M RealmCollectors presentation (game/world/realm/realm_collectors.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0,
+        200
+      ],
+      "unit": "cp"
+    },
+    {
+      "key": "politics.toll_max_cp",
+      "type": "int",
+      "default": 30,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "The most the bridge toll asks (copper). Lane M RealmCollectors presentation (game/world/realm/realm_collectors.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0,
+        1000
+      ],
+      "unit": "cp"
+    },
+    {
+      "key": "politics.refugee_walkers_max",
+      "type": "int",
+      "default": 3,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Most named refugees who walk into the valley from one captured, sacked, besieged or starving place within reach (fewer from a small place); they stay by the green a few days and tell where they fled. Lane M RealmCollectors presentation (game/world/realm/realm_collectors.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0,
+        8
+      ],
+      "unit": "people"
+    },
+    {
+      "key": "politics.refugee_food_bp",
+      "type": "int",
+      "default": 400,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "While refugees are in the valley, the valley market's food prices rise by this many basis points per group (GDScript market only; the Chronicle's prices are not touched). Lane M RealmCollectors presentation (game/world/realm/realm_collectors.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0,
+        3000
+      ],
+      "unit": "bp"
     }
   ],
   "rng_streams": [

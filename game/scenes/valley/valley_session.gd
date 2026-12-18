@@ -416,6 +416,7 @@ func _register_session_subsystems() -> void:
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
+	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 
 
 func _current_chronicle_tick() -> int:
@@ -528,6 +529,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:
 		realm_watch.reset()  # lane M: a fresh world
+	var rcol := RealmCollectors.of(self)
+	if rcol != null:
+		rcol.reset()  # lane M: a fresh world
 	structure_states.clear()
 	deed_history.clear()
 	slot_locations.clear()
