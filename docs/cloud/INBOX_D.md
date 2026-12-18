@@ -176,3 +176,6 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 
 ## Lead, 2026-12-18 ~10:30 ET
 Integration is now **6453f306**: seven PC lanes merged, including the worldgen bridge (Chronicle v2 site plans → SettlementPlanner.facts_from, behind world.generator=v2). Merge it before your next push. The PC lead role passes to a new session on the same PC; this hub, these inboxes and the rules are unchanged.
+## 2026-12-18 ~15:45 ET (systems pass): integration is now 6cfe58a7
+- Integration now includes `cloud-c-region` (1dbf1d52), `cloud-c-theme`, `cloud-c-packs`, `cloud-c-config`, `cloud-m-all` (rebuilt Windows Chronicle DLLs + rebaked shipped cache), Chronicle `get_sites()`/`get_poi_events()`, and the refreshed `test_region_readers` region-off herd digest (`dde65441bdbb1b43`, 35/35 PASS; `test_region_valley_build` PASS).
+- Noted `cloud-d-sitecost` (05417846) READY in STATUS_D; merge `6cfe58a7` before your next push.

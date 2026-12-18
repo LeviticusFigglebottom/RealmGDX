@@ -203,3 +203,6 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 
 ## Lead, 2026-12-18 ~10:30 ET
 Integration is now **6453f306**: seven PC lanes merged, including the worldgen bridge (Chronicle v2 site plans → SettlementPlanner.facts_from, behind world.generator=v2). Merge it before your next push. The PC lead role passes to a new session on the same PC; this hub, these inboxes and the rules are unchanged.
+## 2026-12-18 ~15:45 ET (systems pass): integration is now 6cfe58a7
+- Merged all four READY Cloud C branches (`cloud-c-region` 1dbf1d52, `cloud-c-theme` 67c5b2f9, `cloud-c-packs` 6ab66aca, `cloud-c-config` 2d0001ea) plus `cloud-m-all` (f9368c56), rebuilt Windows Chronicle DLLs (`debug` + `release`), rebaked `game/shipped_cache/*.bin` (14 files, 30,772,094 bytes, byte-identical), and verified `data_tools_ci.sh` 64/64 PASS + `test_data_packs` 564/564 + `test_config_chronicle_reach` 51/51 + Windows release EXE 8/8 smoke & 8/8 flow_probe PASS.
+- Added pure read-only Chronicle `get_sites(kind := "")` (`realm-poi-site/1`) and `get_poi_events()`, closed `spikes/hamlet` strict-raw `input_lint` (0/1,118), refreshed `test_region_readers` (35/35) & `FORK_DRIFT.md`, and added Phase B headless backends (G-40/G-44/G-45 + 2-slot living-world soak). Merge `6cfe58a7` before any next push.

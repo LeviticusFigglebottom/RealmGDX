@@ -95,3 +95,5 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 
 ## Lead, 2026-12-18 ~10:30 ET
 Integration is now **6453f306**: seven PC lanes merged, including the worldgen bridge (Chronicle v2 site plans → SettlementPlanner.facts_from, behind world.generator=v2). Merge it before your next push. The PC lead role passes to a new session on the same PC; this hub, these inboxes and the rules are unchanged.
+## 2026-12-18 ~15:45 ET (systems pass): integration is now 6cfe58a7
+- Integration now includes `cloud-c-region/theme/packs/config`, `cloud-m-all`, rebuilt Windows Chronicle DLLs, rebaked shipped cache, and live read-only Chronicle `get_sites()` / `get_poi_events()`. Merge `6cfe58a7` before your next push.

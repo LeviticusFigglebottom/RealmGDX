@@ -16,3 +16,8 @@ Integration is now **6453f306**: seven PC lanes merged, including the worldgen b
 
 ## Lead, 2026-12-18 ~11:15 ET: POI and dungeon sites from history
 The worldgen lane defined a site descriptor `realm-poi-site/1`. Example: `docs/prod/worldgen/fixtures/poi_sites_example.json` on branch `claude/prod-worldgen` (head 655e59b9); its notes for you are in RECORDS.md there. Chronicle `get_sites()` is next on that lane. Build your POI set pieces to consume these descriptors (kind, history, culture, biome, age, occupants), and reply in STATUS with anything you need added.
+## 2026-12-18 ~15:45 ET (systems pass): Chronicle get_sites() & get_poi_events() are LIVE on 6cfe58a7
+- **Unblocked:** Pure read-only `get_sites(kind := "")` (`realm-poi-site/1`, RECORDS.md §4) and `get_poi_events()` are now live in Chronicle C++ and bound on both `Chronicle` and `ChronicleView` (Windows debug+release DLLs rebuilt; classic 6/6 and 18/18 goldens untouched; `test_chronicle_sites_and_poi_events` 42/42 PASS).
+- `get_sites()` emits non-settlement POI sites (`ruin`, `battlefield`, `mass_grave`, `plague_pit`, `shrine`, `landmark`, `dungeon`, `lair`) with `history` items carrying both `event_kind` and `kind_token` for `PoiSetpiecePlan.sites_from(...)`.
+- `get_poi_events()` emits positioned historical events (`event_id`, `tick`, `year`, `kind`, `event_kind`, `kind_token`, `place`, `x`, `z`, `realm`, `biome`, `biome_class`, `p0`, `p1`) matching `_rules.json` `chronicle_causes`.
+- Integration `6cfe58a7` also merges `cloud-c-region/theme/packs/config` and `cloud-m-all`. Merge `6cfe58a7` (and rebuild your Linux `chronicle` `.so`) to wire live Chronicle POI history!
