@@ -276,7 +276,8 @@ func _facets(out: Dictionary, d: RegionDesign) -> void:
 
 
 ## The country as ValleyWorld.build_valley makes it with the region on (valley_world.gd, the "B1 S0" block: the valley's
-## landscape prepared for the seed, RegionDesign.plan_for, SettlementPlanner.journey_inputs, the design set up on it),
+## landscape prepared for the seed, RegionDesign.plan_for, SettlementPlanner.journey_inputs, the design set up on it,
+## the session's roster adopted from the plan (_adopt_plan_roster), the places a player can arrive in),
 ## without the overworld, collision and pages the player's world adds around it. R0 holds it to the full build.
 func _fast(ov: Dictionary, seed_v := 1) -> Dictionary:
 	var ck := "fast|%s|%d" % [JSON.stringify(ov, "", true), seed_v]
@@ -304,6 +305,16 @@ func _fast(ov: Dictionary, seed_v := 1) -> Dictionary:
 	var out := {"ok": true, "region": true, "ground": String(h["biome"])}
 	var wb := d.playable()
 	out["extent"] = [snappedf(wb.size.x, 0.1), snappedf(wb.size.y, 0.1), snappedf(wb.position.x, 0.1)]
+	var src: Array = []                          # ValleyWorld._adopt_plan_roster: the session's hamlets become the plan's
+	for ph: Variant in (d.plan.get("hamlets", []) as Array):
+		if not (ph is Dictionary):
+			continue
+		var dh := (ph as Dictionary).duplicate()
+		var rec := SettlementPlanner.record_at(d.settlement_recs, RegionPlaces.hamlet_pos(dh))
+		if not rec.is_empty() and String(rec.get("culture", "")) != "":
+			dh["culture"] = String(rec["culture"])
+		src.append(dh)
+	s.valley_map.adopt_plan(src, s.chronicle, s.structure_states)
 	var roster: Array = s.valley_map.hamlets
 	out["places"] = (RegionPlaces.hamlet_places(d.plan["hamlets"] as Array, roster) if d.plan.get("hamlets") is Array
 		else RegionPlaces.hamlet_places(roster, roster)).size()
