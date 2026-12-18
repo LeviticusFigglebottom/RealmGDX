@@ -55,18 +55,58 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 
 ## Where I stopped (kept current after every push)
 
-Round eleven is in progress. The full status, the run commands and the queued runs are in
-`realm_claude/requests/lead_combat-feel_r11.md`, which is outside git.
+Round eleven is partly done. The full status is in `realm_claude/requests/lead_combat-feel_r11.md`, outside git, and
+in the section below. Owed:
 
-- Done:
-  - own view from 1.0 m;
-  - a rest frames a foe within 12 m;
-  - the lock-on keeps the foe in frame and recentres after a dodge;
-  - the vault lock-on provider.
-- Owed:
-  - strips: rest with foes, barrow and vault lock-on orbits, and the 124-spot vault census;
-  - gate reruns;
-  - the round-eleven README section.
+- the vault lock-on strip: lock-on does not acquire in that run;
+- the 124-spot census run;
+- why the hero goes down while the occupants are frozen (tool runs only).
+
+## Phase A round eleven (2026-12-18, partial; on integration `6453f306`)
+
+Strips:
+- `frames/r11_rest_foes.png`: a rest in the guardroom with goblins at about 1 m, and in the larder.
+- `frames/r11_orbit_cistern.png`: locked on the cistern spider, circling at 2.5 m and 4 m, then a dodge.
+- `frames/r11_orbit_vault_unlocked.png`: the vault circle. **The lock did not take**, so these frames are the free
+  camera, kept for the record only.
+
+1. **Own view from 1.0 m.** `INTERIOR_OWN_VIEW_M` is now 1.0 (was 0.8) and `INTERIOR_OWN_VIEW_OFF_M` is now 1.15
+   (was 0.95).
+   - The camera test now accepts either view in the band between the two marks. That band is the existing
+     hysteresis; the test never landed in it before.
+2. **A rest with a foe near.** GAME_PLAN has no rule against resting near foes, so the rest camera frames the foe.
+   - Code: `_seat_foes` and `_seat_camera_foe`.
+   - Foes counted: within 12 m and in line of sight.
+   - Lens search: 16 headings at 2.1, 2.8 and 3.6 m, never from behind him.
+   - Both he and the foe stay inside the middle 80% of the frame.
+   - No foe body within 1.2 m of the lens, or between the lens and him.
+   - In the strip, goblins 1 m off still take the right third of the frame and lose their heads at the top. This is
+     the tool's placement, but the frame is not yet good.
+3. **Lock-on, Dark Souls style.**
+   - `_lock_view_score` now penalises a lens that puts the foe outside the middle 70% of the frame.
+   - A dodge's end re-runs the room search and turns at the open-air rate for 0.45 s.
+   - Cistern results, while locked (frames 000-030): both in frame on 28 of 31. The misses are the ring's jump from
+     2.5 m to 4 m.
+   - The lock broke at frame 031: line of sight to the spider was lost for 1.5 s. The white web voxels in the cistern
+     probably block the lock's ray. Not fixed.
+   - **Bug fixed:** the vault hero's targeter had no provider, so there was no lock-on in the vault at all.
+     `vault_fight._mount_feel` now adds the bestiary's candidates.
+   - The vault orbit still did not acquire, although the candidate was found: acquire is within 35 degrees and needs
+     line of sight from his eyes. Not yet diagnosed.
+4. **Census of the 124 vault spots.** The tool is ready: `scenes_lane_frames.gd cut_ab spots=<file>`. The run did not
+   reach the GPU before I stopped.
+
+Also seen: in the tools, the hero went down twice (guardroom hand-back, cistern dodge) while the occupants were
+process-disabled. Not investigated.
+
+Gates, on the code before the merge of `6453f306`, all with 0 SCRIPT ERROR:
+- camera 60/60
+- feel_integrated 49/49
+- rig 174/174
+- vault_fight 18/18
+- vault_hero 11/11
+- two_players 19/19
+- vault_interior_cut: not rerun since round ten (8/8 then)
 
 ## Phase A round ten (2026-12-18, on integration `4881c47a` + `origin/claude/prod-scenes`)
 
