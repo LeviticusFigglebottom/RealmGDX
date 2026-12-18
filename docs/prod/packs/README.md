@@ -340,6 +340,12 @@ required. Knobs registered at run time through `register_dynamic_knob` are outsi
 
 ## Gates
 
+Sixth session (WIP, Linux, Godot through the shared limiter), on `22492204` (+ `c744edd9`, test only): `test_data_packs`
+**567/567**, `test_shipped_cache` **6/6**, `test_shipped_cache_fresh` **2/2**, 0 script errors; mod_lint pytest
+159/159; `data_tools_ci.sh` **60/60** (on `16ff8191`, before the `07954815` merge; 58/60 on the first merge, before
+the rule rows); `overhaul_checks_ci.sh` exit 0 (pytest 69/69). Queued behind other lanes' Godot runs:
+`shipped_cache_check.sh`, the six `test_settlement_*` suites, `test_region_plan`.
+
 WIP (19:00 UTC, fifth session): the full core list is running on `8895c493` (50 of 117 done, 0 failures; the
 Godot slots are shared by six lanes). This commit differs from that tree only in pack-only paths: the report wording
 for a pack's own remove-then-add, 19 more forbidden extensions in the rule file, tests, docs. Measured on this
