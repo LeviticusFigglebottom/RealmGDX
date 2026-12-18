@@ -119,6 +119,7 @@ var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
 var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the block tasks (PADS.md)
 var _warm_task := -1                  # grows the sites' prefabs once the valley is built
+var roadside: RegionRoadside = null   # cloud L roadside (docs/cloud/l/ROADSIDE.md): milestones, signposts, graves, carts, travellers
 
 
 # ------------------------------------------------------------------ before the overworld is built
@@ -136,6 +137,8 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
 	look.start(design)
 	open_pages = design.open_pages()
+	roadside = RegionRoadside.new()
+	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	stats["design_ms"] = design.setup_ms
 	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
 		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
@@ -561,7 +564,7 @@ func _block_task(b: Block) -> void:
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
 	var ko := RegionSites.keep_outs(design.sites, b.rect)    # flora and cover keep off every site that reaches the block
 	gen.keep_rects = ko[0]
-	gen.keep_clear = ko[1]
+	gen.keep_clear = ko[1] + (roadside.keep_clear(b.rect) if roadside != null else [])
 	var mark := {}
 	var t := Time.get_ticks_usec()
 	if visuals:
@@ -586,6 +589,9 @@ func _block_task(b: Block) -> void:
 		t = Time.get_ticks_usec()
 		_sites(b, root)
 		mark["sites"] = (Time.get_ticks_usec() - t) / 1000.0
+	t = Time.get_ticks_usec()
+	_roadside(b, root)
+	mark["roadside"] = (Time.get_ticks_usec() - t) / 1000.0
 	b.out["root"] = root
 	b.out["parts"] = mark
 	b.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -603,6 +609,20 @@ func _sites(b: Block, root: Node3D) -> void:
 		ms.append(res["ms"])
 	b.out["site_bodies"] = bodies
 	b.out["site_ms"] = ms
+
+
+## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root, its body committed
+## with the sites' bodies.
+func _roadside(b: Block, root: Node3D) -> void:
+	if roadside == null:
+		return
+	var f := b.page.field
+	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+		overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
+	if res.is_empty():
+		return
+	root.add_child(res["node"] as Node3D)
+	(b.out.get_or_add("site_bodies", []) as Array).append(res["body"])
 
 
 func _reap_warm() -> void:
