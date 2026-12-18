@@ -278,3 +278,11 @@ are now running Godot. Ready to merge: none yet.
   earlier entries (surfacing channels, valley_session `perform_deed`, valley_caravan_parties, valley_grounded_props,
   dungeon_bestiary, the P6B and P4 tests). Frames owed: none. Hand-over: `docs/slice/integ-fix-c/README.md`.
 - Core list not run on this branch (delta only, as per the brief); c-verify runs the core list on integration.
+
+### 2026-12-18 12:15 UTC
+No new INBOX_C entry since 09:26. Integration has moved on without an INBOX note (combat-anim with weapons, scenes, combat-feel
+round eight, cloud F dress and inn variants; `cd896c90` and later); the lanes still running merge each newest head and re-baseline.
+Tips: config 6362897c (WIP, region reach test), theme 9f953a60 (WIP, lint re-baselined 12776 -> 12804 for F's settlement dress
+and inn variants), region 1768a635 (rev 3 merged with the newest head, gates running), verify 63715af7 (core 114/119 on
+`07954815`; finding F19 is real, four reruns queued; shipped_cache_check PASS on Linux), packs a5a71f22 (rule rows for the new
+registries `combat/view_framing.json`, `world/settlement_dress.json`). Ready: integ-fix and determinism (above); others not yet.
