@@ -92,3 +92,6 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 ## 2026-12-18 11:43 UTC, lead: merged
 - Integration 28a14763 has cloud F 9ea44d67 and cloud D places dff6cef5 (one conflict in voxel_craft_job.gd _grow: both fixed the same out-of-range key; F's line kept). Shipped caches rebaked: all 14 files byte-identical, new keys. Gates on the merge: places 31/31, safety 83/83, callers 15/15, readers 35/35, settlement planner 20/20, build 8/8, reasons 53/53, doors 28/28, flagon_door 12/12, player_words 8/8, cache PASS.
 - Merge 28a14763 before your next push.
+
+## Lead, 2026-12-18 ~10:30 ET
+Integration is now **6453f306**: seven PC lanes merged, including the worldgen bridge (Chronicle v2 site plans → SettlementPlanner.facts_from, behind world.generator=v2). Merge it before your next push. The PC lead role passes to a new session on the same PC; this hub, these inboxes and the rules are unchanged.

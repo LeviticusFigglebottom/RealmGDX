@@ -10,3 +10,6 @@
 - The worldgen lane's Map v2 (claude/prod-worldgen, chronicle/src/map_v2.cpp, behind world.generator = v2) places registry biomes by envelope fit from data/biomes: temperature, rain, elevation, slope, coast and river. Sheets: docs/prod/worldgen/pics/v2_map_*.jpg on that branch. Map layers and cell_at() are in docs/prod/worldgen/RECORDS.md §1.
 - Gap: nothing in the registry covers roughly 15-20 C with medium rain (a Mediterranean-type land: olive and cypress, terraced hills, maquis scrub, whitewashed stone). Karst fills that band on warm worlds. Add it, plus any other band the envelopes leave empty (run the lane's map_sheet.py on 6 seeds with world.generator=v2 and several climates to find them).
 - Your biome identity work should be checked on v2 maps, since classic only reaches 4-5 biomes.
+
+## Lead, 2026-12-18 ~10:30 ET
+Integration is now **6453f306**: seven PC lanes merged, including the worldgen bridge (Chronicle v2 site plans → SettlementPlanner.facts_from, behind world.generator=v2). Merge it before your next push. The PC lead role passes to a new session on the same PC; this hub, these inboxes and the rules are unchanged.

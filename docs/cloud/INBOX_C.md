@@ -200,3 +200,6 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 
 ## 2026-12-18 09:26 UTC, lead: integration is 07954815
 - Merged: creatures (skeleton_risen: a new jointed skeleton, three variants, with heap, rise and reassemble clips; not yet mapped into DungeonBestiary) and the scenes test fixes. The lanes are now on Opus 5.5 until Fable returns; nothing about the plan changes.
+
+## Lead, 2026-12-18 ~10:30 ET
+Integration is now **6453f306**: seven PC lanes merged, including the worldgen bridge (Chronicle v2 site plans → SettlementPlanner.facts_from, behind world.generator=v2). Merge it before your next push. The PC lead role passes to a new session on the same PC; this hub, these inboxes and the rules are unchanged.
