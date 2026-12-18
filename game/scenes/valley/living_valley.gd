@@ -2155,7 +2155,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
+				hud.show_toast(SettlementEntrances.enter_line(self, "Entered Hollowbone Barrow (Flooded Reliquary Dungeon)"))  # B1: the site gone in by
 		if not restoring:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
@@ -2173,7 +2173,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
+				hud.show_toast(SettlementEntrances.out_line(self, "Returned to %s Valley Hamlet" % session.settlement_name()))  # B1: the mouth come out by
 
 
 func _travel_to_hamlet(next_idx: int) -> void:
