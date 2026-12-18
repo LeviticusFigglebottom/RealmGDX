@@ -603,3 +603,38 @@ the arming sword's heavy overhead wind-up points the blade at the camera (a stub
 square-footed at the ready (wide feet broke hit_zones); the player has no out-of-fight state, so `front_rest` films the
 ready stance. Item 7's edge flip (ticks 66-67) is not fixed. Kite, buckler, halberd, hammer and lone-sword films are from the
 first session's run (`tp_*.mp4` of 23:13); the final run filmed seven kits.
+
+## Round ten (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r10/` — `sheet_one_handed.jpg` and `sheet_two_handed.jpg` (one row per kit: ready
+from behind, the held heavy wind-up, guard, front ready, front relaxed carry), `look_axe_*`, `look_spear_*`, `tp_<kit>.mp4`.
+`tools/combat_anim/kitsheet.py` makes the sheets.
+
+- Sword overhead wind (`blade_overhead_wind`): point up and back, 58 degrees; from behind the blade stands over the right
+  shoulder (it pointed at the camera).
+- Longsword guard: a high guard at the right, the blade upright above the right shoulder (it hid behind the body).
+- Bow ready: the string hand hangs easy at the right hip (`_L_GUARD` mirrored); it stood out stiffly.
+- Dagger ready: the free hand is up and forward at the breast. The blade still reads sideways from the front (the bladed
+  trunk turns it): not fixed.
+- Two-handers' ready: feet staggered front to back (`_FEET_STAGGER` 0.4 / 4.0 / 30). Wider (0.6 / 6.0) failed hit_zones
+  again. The stagger is subtle in the films.
+- Out of a fight: `CombatReadiness` (relaxed unless a cue in the last 6 s or a foe within 12 m) was already in place;
+  `tp_film.gd` now turns it off for the `front_rest` shot, so the films show the real relaxed carry for the first time.
+  Sword and board: the sword low at the side, point down, the shield on the arm at the hip. Dane axe and war hammer: on the
+  right shoulder, as the longsword (they stood upright like a staff). Spear and halberd: upright. Bow: in the left hand,
+  down. `test_relaxed_no_cost` 176/176. The people lane's walk with a carry was not looked at.
+- Merged prod-weapons 4aa299b4. Wired the thrust grip (`RigPoseKit.arm` turns the hand by `VoxelGear.unslant(thrust)`;
+  `RigAnimator` puts `thrust` into the right arm's spec; `RigActor._pose` calls `rig.set_thrust_grip`). Applied the Dane
+  axe's `rest_roll` in `_face_turn`, let go by `attack_w`: from behind and the front the head's face now shows at the
+  ready. `test_hand_grip` counts thrust ticks again (`THRUST_WAITS := false`, the lead's word).
+- Item 3 (the edge flip): probe_edge on the arming sword shows the two-edged switch late in the live frames, not before the
+  peak: right cut at t18 (27 m/s, after the 40 m/s peak at t14), left cut at t19. It is the wrist limit at the arc's end
+  choosing the other edge. Not fixed: moving the choice into the wind-up needs either the keys' roll redrawn so one edge can
+  be held to the end, or a look-ahead in `_edge_roll`.
+- Item 4: the Dane axe and hammer right wind-up (90 at WINDUP 0.17): a rear fist cocked nearer the chest cleared the wrist
+  but put the haft hand across the face (face 96/98) and the left upper arm into the chest on the right blows (arm_clear
+  20 -> 36); reverted. Not fixed. Forearm surfaces (longsword light overhead 1.75, spear and halberd 1.70-2.19): not changed.
+
+Gates (final tree 44224067): windup face 98/98; weapon_fit 3p 10 failed (Dane axe light left edge now passes); hand_grip
+777 checks, 48 failed, 0 waiting (no right-hand thrust failures; left hand: spear thrust 87, halberd thrust 80); arm_clear
+20; test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302; swing_contact 30/30; fp_ribbon 197/197.
