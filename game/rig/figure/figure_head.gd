@@ -79,7 +79,8 @@ static func _warm(ramp: Array) -> Array:
 		var grey := clampf(1.0 - c.s / 0.18, 0.0, 1.0)
 		if c.h > 0.45 and c.h < 0.75 and c.s < 0.4:
 			grey = 1.0
-		out.append(c.lerp(Color(c.v * 1.03, c.v * 0.93, c.v * 0.74), 0.85 * grey * clampf((c.v - 0.2) / 0.2, 0.0, 1.0)))
+		# the shade tones too: in the sky's light a neutral shadow turns slate, and a slate head of hair is a mail coif
+		out.append(c.lerp(Color(c.v * 1.04, c.v * 0.92, c.v * 0.7), 0.9 * grey * clampf((c.v - 0.08) / 0.2, 0.0, 1.0)))
 	return out
 
 
@@ -164,15 +165,19 @@ func _skull() -> void:
 		[h + chin_y, 0, 1.15, chin_w * w, 1.12],
 		[h + chin_y + 0.7, 0, 0.75, jaw_w * w, 1.72],
 		[h + 2.5, 0, 0.35, (cheek - 0.04) * w, 2.2],
-		[h + 3.5, 0, 0.5, 2.44 * w, 2.05],
+		[h + 3.5, 0, 0.4, 2.44 * w, 2.05],
 		[h + 4.7, 0, 0.6, 2.5 * w, 1.96],
 		[h + 5.8, 0, 0.42, 2.05 * w, 1.68],
 		[h + 6.6, 0, 0.0, 1.1 * w, 0.95]], {k = 0.5})
 	# Chin, cheekbones, brow ridge.
 	var cr := 0.5 if fem else 0.62
 	var jut := 0.22 if f.get("chin", "plain") == "jut" else 0.0
-	if not fem or jut > 0.0:
-		o.ell(HEAD, skin, v(0, chin_y + 0.35, 1.95 + jut), Vector3(cr * 1.35, 0.55, 0.62), {k = 0.5})
+	# The profile (the owner: faces "look off at a few angles"; from the side they read as a plane with a nose nub). A
+	# face in profile is brow, the dip at the root of the nose, the nose, the mouth standing a little forward, the
+	# chin: each of them stands off the plane of the cheeks.
+	var cz := (2.12 if not (fem or child) else 2.02) + jut
+	o.ell(HEAD, skin, v(0, chin_y + 0.3, cz), Vector3(cr * 1.35, 0.5, 0.62), {k = 0.5})
+	o.ell(HEAD, skin, v(0, 2.2, 2.2), Vector3(1.05 * w, 0.62, 0.5 if not child else 0.42), {k = 0.6})       # the mouth's own forward curve
 	for s: int in [-1, 1]:
 		o.ell(HEAD, skin, v(s * 1.62 * w, 2.95, 1.78), Vector3(0.72, 0.5, 0.82) if not fem else Vector3(0.6, 0.5, 0.56), {k = 0.45 if not fem else 1.0, shade = -0.1})
 		if stout > (0.3 if not fem else 0.5):
@@ -184,8 +189,9 @@ func _skull() -> void:
 	var ridge := 0.1 if fem or child else 0.14
 	if f.get("brows", "") == "heavy" or f.get("eyes", "") == "deep":
 		ridge += 0.06
-	if not (fem or child) or ridge > 0.2:
-		o.box(HEAD, skin, v(0, 4.72, 2.25 + ridge * 0.4), Vector3(1.75 * w, 0.22, 0.3 + ridge * 0.4), 0.0, {k = 0.8})
+	# the brow: a ledge over the eyes for everyone (a woman's and a child's softer), with the dip at the root of the nose
+	o.box(HEAD, skin, v(0, 4.72, 2.3 + ridge * 0.6), Vector3(1.75 * w, 0.24, 0.3 + ridge * 0.6), 0.0, {k = 0.8})
+	o.ell(HEAD, skin, v(0, 4.45, 2.74 + ridge * 0.6), Vector3(0.3, 0.2, 0.16), {mode = FigureOps.CUT, k = 0.8})
 	# Sockets, with the white of the eye on the floor of them: nothing stands out past the temple.
 	var ez := 2.8 if f.get("eyes", "") == "deep" else 2.95
 	for s: int in [-1, 1]:
@@ -667,10 +673,12 @@ func _eyes(own: Array) -> void:
 			open = [".LLLL.", "cwPPwl", "cWPPW.", "cWIJW.", ".ssss."]
 		# Narrow and heavy eyes are as open as any: a lid drawn half down reads as bored at every distance. Narrow eyes are
 		# shorter from corner to corner; heavy ones sit under the shadow of the brow.
+		# Open is open: no shadowed lid over the lash line, white beside the pupil and the iris, the lash's flick at the
+		# outer corner. A darkened row over the lash reads as a lid half down (the creator's sheet: four looked bored).
 		"narrow":
-			open = [".sSSs.", ".LLLLl", ".wPPw.", ".WIJW.", ".sSSs."]
+			open = [".ssss.", ".LLLLl", ".wPPwl", ".WIJW.", ".ssss."]
 		"heavy":
-			open = [".KKKK.", "nLLLLl", "cWPPW.", "cWIJW.", ".SssS."]
+			open = [".kkkk.", "nLLLLl", "cwPPwl", "cWIJW.", ".ssss."]
 		"deep":
 			open = [".SSSS.", "nLLLLl", "cwPPw.", "cWIJW.", ".SSSS."]
 		"close":
