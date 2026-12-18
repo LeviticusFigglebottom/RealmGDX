@@ -111,6 +111,39 @@ func _run() -> void:
 		var rr := space.intersect_ray(q)
 		hit = not rr.is_empty() and float((rr["position"] as Vector3).y) > rg.ground_y(at.x, at.y) + 1.0
 		_ok(hit, "the fingerpost's post is solid (a ray from above stops %.2f m over the ground)" % (float((rr.get("position", Vector3.ZERO) as Vector3).y) - rg.ground_y(at.x, at.y)))
+	# ---- the drawn pool: travellers near a viewer get figures and beasts, at most the pool's caps
+	var clk := ValleyClock.new()
+	clk.set_free_running(600.0)
+	var view := RoadsideTravellerView.new()
+	root.add_child(view)
+	var fac := CrowdRigFactory.new(false, &"hearthfolk")
+	view.setup(vw, clk, rs, {"visuals": true, "world_seed": rg.seed_val, "rigs": fac})
+	var t := RoadsideTravellerView.clock_seconds(clk)
+	var vp := Vector3.INF
+	var best_n := 0
+	for i in rs.travellers.roster.size():
+		var ms: Array = rs.travellers.members(i, t)
+		if ms.size() > best_n:
+			best_n = ms.size()
+			var p: Vector2 = ms[0]["pos"]
+			vp = Vector3(p.x, 0.0, p.y)
+	_ok(vp != Vector3.INF, "someone is on the road at minute 600 (a group of %d)" % best_n)
+	var most_people := 0
+	var most_calls := 0
+	for f in 40:
+		fac.begin_frame()
+		view.tick(1.0 / 30.0, [vp])
+		await process_frame
+		most_people = maxi(most_people, view._people.size())
+		most_calls = maxi(most_calls, view.drawn_mesh_count())
+	var pool: Dictionary = rs.rules["travellers"]["pool"]
+	_ok(not view.drawn.is_empty() and most_people <= int(pool["people_max"]) and most_calls > 0,
+		"near a viewer the pool draws %d group(s), at most %d figure(s) of %d and %d draw call(s)" % [view.drawn.size(), most_people, int(pool["people_max"]), most_calls])
+	view.tick(1.0 / 30.0, [Vector3(5000, 0, 5000)])
+	_ok(view._people.is_empty() and view.drawn.is_empty(), "far from every viewer nobody is drawn")
+	view.teardown()
+	view.free()
+	fac.close()
 	vw.queue_free()
 	print("ROADSIDE: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
