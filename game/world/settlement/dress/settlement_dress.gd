@@ -1211,7 +1211,8 @@ static func digest(design: RegionDesign) -> String:
 
 static func _prefab(sites: Object, craft: Craft, type: String, sd: int) -> Dictionary:
 	if not DressProps.has(type):
-		return sites.call("prefab", {"id": "dress", "kind": "prop", "type": type, "seed": sd})
+		# RegionSites lets a prefab's mesh go once its surfaces are read (sites merge from those): ask for one to draw.
+		return sites.call(&"prefab_drawable" if sites.has_method(&"prefab_drawable") else &"prefab", {"id": "dress", "kind": "prop", "type": type, "seed": sd})
 	var key := "%s|%d" % [type, sd]
 	_mutex.lock()
 	var pf: Dictionary = _prefabs.get(key, {})
