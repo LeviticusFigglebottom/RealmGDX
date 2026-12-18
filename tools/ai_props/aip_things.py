@@ -17,6 +17,7 @@ PAL = {
     "turnip": ("#cbbd9f", "MATTE"), "turnip_p": ("#7b5a6a", "MATTE"), "loaf": ("#a9783f", "MATTE"), "loaf_d": ("#8a5d2c", "MATTE"),
     "sack": ("#a08f70", "CLOTH"), "sack_d": ("#84745a", "CLOTH"), "soup": ("#a4763a", "MATTE"),
     "foam": ("#d9d2bd", "MATTE"), "page": ("#cfc2a1", "CLOTH"), "red": ("#6f2a24", "CLOTH"),
+    "brass": ("#8f7440", "METAL"), "water": ("#3f5560", "GLASS"),
     "glow": ("#ffb84d", "MATTE", True), "glass": ("#c9a257", "GLASS"),
 }
 TONES = ("wood", "wood_d", "wood_l", "wood")
@@ -422,11 +423,11 @@ def tools():
     s.box(-2, -4, 17, 2, -4, 17, "steel")                              # worn bright at the edge
     out["hoe"] = s
 
-    s = held()                                                         # scythe: snath, two grips, a long curved blade
+    s = held()                                                         # scythe: snath and a long curved blade
+    # No nibs: the two fists close on the snath itself (AiProps.FIT), and nibs where no hand takes them read as stubs.
     s.box(0, 0, -9, 0, 0, 19, "wood_l")
-    s.box(0, 0, 4, 0, 0, 5, "wood")
-    s.box(0, -2, 6, 0, -1, 6, "wood_d")                                # grips, where the two fists take it (AiProps.FIT)
-    s.box(0, -2, 13, 0, -1, 13, "wood_d")
+    s.box(0, 0, 5, 0, 0, 7, "wood")                                    # worn where the fists take it
+    s.box(0, 0, 12, 0, 0, 14, "wood")
     s.box(0, -1, 19, 0, 0, 20, "iron_d")                               # ring and tang
     pts = [(-1, 20), (-2, 21), (-3, 21), (-4, 21), (-5, 21), (-6, 21), (-7, 20), (-8, 20), (-9, 19), (-10, 19), (-11, 18), (-12, 17), (-13, 16)]
     for i, (y, z) in enumerate(pts):
@@ -487,24 +488,48 @@ def tools():
     s = held()                                                         # ledger
     # An open ledger, modelled at twice the size and shown at half (AiProps.FIT): leather boards, two blocks of pages
     # with ruled lines, the gutter and a ribbon.
-    s.box(-4, 2, 0, 4, 2, 11, "leather")
+    s.box(-4, 2, 0, 4, 2, 11, "wood_d")                                # boards: a dark border round a leather panel
+    s.box(-3, 2, 1, 3, 2, 10, "leather")
+    for x in (-4, 4):                                                  # brass corners
+        for z in (0, 11):
+            s.put(x, 2, z, "brass")
     s.box(0, 1, 0, 0, 1, 11, "leather")                                # the spine
+    s.box(0, 1, 2, 0, 1, 2, "brass")                                   # bands across it
+    s.box(0, 1, 9, 0, 1, 9, "brass")
     for side in (-1, 1):
-        s.box(side * 1, 3, 1, side * 3, 3, 10, "page")
-        s.box(side * 1, 4, 1, side * 2, 4, 10, "page")                 # the pages rise toward the gutter
+        s.box(side * 1, 3, 1, side * 3, 3, 10, "page")                 # a thick block of pages, its edge seen from the side
+        s.box(side * 1, 4, 1, side * 3, 4, 10, "page")
+        s.box(side * 1, 5, 1, side * 2, 5, 10, "page")                 # the pages rise toward the gutter
         for z in (3, 5, 7, 9):
-            s.box(side * 1, 4, z, side * 2, 4, z, "leather")           # ruled lines of writing
-    s.box(0, 3, 0, 0, 3, 6, "red")                                     # ribbon in the gutter
+            s.box(side * 1, 5, z, side * 2, 5, z, "leather")           # ruled lines of writing
+    s.box(0, 3, 0, 0, 4, 6, "red")                                     # ribbon in the gutter
     out["ledger"] = s
 
     s = held()                                                         # water pail
-    s.rounded(-2, -8, -2, 2, -4, 2, "wood", 1)
-    s.box(-1, -5, -1, 1, -4, 1, None)
-    s.box(-2, -7, -2, 2, -7, 2, "iron")
-    s.box(-2, -5, -2, 2, -5, 2, "iron")
-    s.box(-1, -7, -1, 1, -7, 1, "wood_d")
-    for (x, y) in ((-2, -4), (-2, -3), (-2, -2), (-1, -2), (-1, -1), (0, -1), (1, -1), (1, -2), (2, -2), (2, -3), (2, -4)):
-        s.put(x, y, 0, "rope")
+    # Modelled at twice the size and shown at half (AiProps.FIT; it hangs plumb, HangingProp): a staved pail, round,
+    # a little wider at the mouth, two iron hoops, water inside, and an iron bail whose bar runs through the fist
+    # along +z (the fist's own axis), so the hand closes round it. The origin is the bar.
+    for y in range(-14, -5):
+        r = 4.45 if y >= -10 else 3.95
+        for x in range(-4, 5):
+            for z in range(-4, 5):
+                d = math.hypot(x, z)
+                if d > r:
+                    continue
+                if y > -14 and d <= r - 1.2:
+                    if y == -8:
+                        s.put(x, y, z, "water")
+                    continue                                           # hollow above the bottom; water below the rim
+                if y in (-7, -12):
+                    s.put(x, y, z, "iron")                             # hoops
+                else:
+                    stave = int((math.atan2(z, x) + math.pi) / (2 * math.pi) * 14)
+                    s.put(x, y, z, "wood" if stave % 2 == 0 else "wood_d")
+    s.box(0, 0, -2, 0, 0, 2, "iron")                                   # the bail: its bar in the fist, down to the ears
+    for sz in (-1, 1):
+        for (y, z) in ((0, 3), (-1, 3), (-1, 4), (-2, 4), (-2, 5), (-3, 5), (-4, 5), (-5, 5), (-6, 5)):
+            s.put(0, y, sz * z, "iron")
+        s.box(0, -6, sz * 5, 0, -8, sz * 5, "iron_d")                 # the ears on the rim
     out["pail"] = s
 
     s = held()                                                         # pilgrim's staff
