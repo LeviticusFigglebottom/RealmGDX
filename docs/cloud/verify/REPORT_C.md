@@ -937,3 +937,23 @@ thread-safety slip somewhere in the valley load (perf's threaded mesher or a pre
 - Native rebuilds a merge brings: perf (`gdx/src/voxel_volume.*`, new Windows realm_voxel DLLs), people
   (`gdx_figure/src/figure_sculptor.cpp`, realm_figure DLLs), worldgen (`chronicle/src`, `chronicle/gdx/src`, chronicle
   DLLs and 30 regenerated goldens under `chronicle/tests/goldens/`).
+
+### Delta on integration `4881c47a` (this branch at `a13026b9`; suites alone through the slot wrapper)
+
+data_tools **56/56** (this branch; 55/55 on integration itself, F26); shipped_cache_check **PASS** (14 files,
+30,772,094 bytes, byte-identical Linux bake). Godot: 48 suites (F19-F24, rig, census, vault, dungeon, flagon, region,
+settlement, valley load, first ten minutes, creature voices): **42/48 pass**.
+
+| Suite | Result | Verdict |
+|---|---|---|
+| test_combat_sys | 108/120 + script error | F19 |
+| test_ws9_census_hamlet | baked_parts 428 | F20 |
+| test_talk_face_hamlet | H1 slid 0.295 m | F21 |
+| test_ws9_census_valley | mesh_surfaces 30 (29), geometry 28 (27) | F23 |
+| test_overhaul_p6b_live_combat | 8/10 (P6B-08, P6B-09) | known open |
+| **test_flagon_first_minute** | 3/6: `[FF05] coming in: ... near the lens 19 %`, `[FF01] the valley's quiet HUD in the inn -- vitals 0.35 weapons 0.45 words 0 spell bar 0.00`, `[FF02] the spell bar comes with a change of school and goes -- 0.40 then 1.00` | **F27 new**: passed on c8ac3ee2 (13:16). Between them: combat-feel round nine (`5d9b6caa` own view only under 0.8 m, boom shortens first; `68cd5a9c` seated view) for FF05's lens, perf `e45133b4` (the Flagon's tiles upload behind the Continue card) for FF01/FF02's HUD fades. Rerun on 6453f306 below; owners combat-feel (FF05) and first-look / perf (FF01, FF02) |
+
+Passed: test_strike_window (F24 did not repeat), shipped cache x2, rig x9, figures, npc_kits, vault x3, barrow, roster,
+valley_load_stress, first_ten_minutes, census dungeon / inn, furnished inn, flagon_door, region pages / places,
+settlement x12, living_valley_integrated, creature_voices (14/14 now; F16 closed), camera_lock_mouse.
+
