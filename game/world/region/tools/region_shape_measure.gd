@@ -310,7 +310,7 @@ func _sky(design: RegionDesign, views: int) -> void:
 			# The same with the view cut at the player's far plane.
 			var cut := -INF
 			for q in xs.size():
-				if ds[q] > GraphicsQuality.VIEW_FAR_M:
+				if ds[q] > GraphicsQuality.view_far_m():
 					break
 				cut = maxf(cut, (hh[q] - eye) / ds[q])
 			if cut < 0.0:
@@ -340,4 +340,4 @@ func _sky(design: RegionDesign, views: int) -> void:
 		pts.size(), float(pts[0][0]) if not pts.is_empty() else 0.0, float(pts[0][1]) if not pts.is_empty() else 0.0, float(pts[0][2]) if not pts.is_empty() else 0.0,
 		float(pts[pts.size() - 1][0]) if not pts.is_empty() else 0.0, open_views, worst_n, worst_band, worst_at.x, worst_at.z, worst_at.y, worst_bearing, lowest_sky, need_far, need_at.x, need_at.z])
 	print("shape_measure: sky, cut at the player's far plane (%.0f m): from %d of the %d viewpoints all the ground within it lies under the eye's level on some bearing (%d bearings of 360 at the worst); the deepest band of nothing under the horizon is %.2f degrees, from (%.0f, %.0f) at eye %.1f m, bearing %.0f. RegionDesign.view_far_m() is %.0f m" % [
-		GraphicsQuality.VIEW_FAR_M, cut_views, pts.size(), cut_worst, cut_band, cut_at.x, cut_at.z, cut_at.y, cut_bearing, design.view_far_m()])
+		GraphicsQuality.view_far_m(), cut_views, pts.size(), cut_worst, cut_band, cut_at.x, cut_at.z, cut_at.y, cut_bearing, design.view_far_m()])

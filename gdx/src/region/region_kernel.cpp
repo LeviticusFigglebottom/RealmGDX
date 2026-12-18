@@ -323,7 +323,21 @@ struct Tables {
 	PackedColorArray top, strata, earth, wet;
 	PackedFloat32Array kind;
 	PackedByteArray cls;
+	PackedFloat64Array lip;   // RegionPageField.lip (the field dict's "lip"); empty: one voxel of turf at every lip
 };
+
+// VoxelTerrainMesher.lip_drape: how many cells of turf hang over a turf step's lip at (x, z).
+int lip_drape(const PackedFloat64Array &lp, double x, double z) {
+	double bdx = std::fabs(x) - 256.0, bdz = std::fabs(z) - 256.0;
+	bdx = bdx > 0.0 ? bdx : 0.0;
+	bdz = bdz > 0.0 ? bdz : 0.0;
+	double tf = sstep(lp[0], lp[1], std::sqrt(bdx * bdx + bdz * bdz));
+	if (tf <= 0.0) return 1;
+	double n = RegionKernel::vnoise(x * lp[2] + 3.1, z * lp[2] - 8.3, (int64_t)lp[4]);
+	if (n < lp[3] * tf * 0.35) return 3;
+	if (n < lp[3] * tf) return 2;
+	return 1;
+}
 
 // VoxelTerrainMesher._road_grade. Returns false when no cell is graded (sm is then all zero and ch unused).
 bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh, std::vector<uint8_t> &sm, std::vector<float> &ch) {
@@ -433,7 +447,7 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 	}
 }
 
-void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo) {
+void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo, int drape) {
 	const Color top = tb.top[mb];
 	int y_hi = c;
 	bool first = true;
@@ -443,7 +457,7 @@ void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int 
 		double kind = KIND_SOIL;
 		int band = floordiv2(y_hi - 1);
 		if (cls == 0 && first) {
-			y_lo = MAX(nh, c - 1);
+			y_lo = MAX(nh, c - drape);
 			col = scale(top, 0.74);
 			kind = KIND_GRASS;
 		} else if (cls == 3) {
@@ -532,13 +546,14 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 				buf.quad(V(x0, y, z0), V(x1, y, z0), V(x1, y, z1), V(x0, y, z1), up, scale(col, l0), scale(col, l1), scale(col, l3), scale(col, l2), kd, l0 + l3 < l1 + l2, mb);
 			}
 		}
+	const bool lip = tb.lip.size() == 5;
 	for (int dir = 0; dir < 4; dir++) {
 		bool along_x = dir >= 2;
 		int nb = dir == 0 ? -1 : (dir == 1 ? 1 : (dir == 2 ? -W : W));
 		for (int a = 0; a < T; a++) {
-			int start = -1, rc = 0, rn = 0, rcls = 0, rmb = 0;
+			int start = -1, rc = 0, rn = 0, rcls = 0, rmb = 0, rdr = 1;
 			for (int b = 0; b <= T; b++) {
-				int c = 0, nh = 0, cls = 0, mb = 0;
+				int c = 0, nh = 0, cls = 0, mb = 0, dr = 1;
 				bool has = false;
 				if (b < T) {
 					int i = along_x ? b : a, j = along_x ? a : b, p = (j + 1) * W + (i + 1);
@@ -548,13 +563,14 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 						has = true;
 						mb = own_m[j * T + i];
 						cls = tb.cls[mb >> 2];
+						if (cls == 0 && lip) dr = lip_drape(tb.lip, xo + ((double)i + 0.5) * CELL, zo + ((double)j + 0.5) * CELL);
 					}
 				}
-				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || (cls == 0 && mb != rmb))) {
-					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo);
+				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || (cls == 0 && (mb != rmb || dr != rdr)))) {
+					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo, rdr);
 					start = -1;
 				}
-				if (has && start < 0) { start = b; rc = c; rn = nh; rcls = cls; rmb = mb; }
+				if (has && start < 0) { start = b; rc = c; rn = nh; rcls = cls; rmb = mb; rdr = dr; }
 			}
 		}
 	}
@@ -623,6 +639,7 @@ PackedFloat32Array RegionKernel::node_heights(const Dictionary &f, int ni0, int 
 Array RegionKernel::mesh_tiles(const Dictionary &f, const Dictionary &tt, const PackedInt32Array &tiles) {
 	Tables tb;
 	tb.top = tt["top"]; tb.strata = tt["strata"]; tb.earth = tt["earth"]; tb.wet = tt["wet"]; tb.kind = tt["kind"]; tb.cls = tt["cls"];
+	if (f.has("lip") && f["lip"].get_type() == Variant::PACKED_FLOAT64_ARRAY) tb.lip = f["lip"];
 	Held hd(f);
 	Buf buf;
 	for (int i = 0; i < tiles.size(); i++) build_tile(buf, hd.g, hd.km[tiles[i]].ptr(), tb, tiles[i], f["x0"], f["z0"]);

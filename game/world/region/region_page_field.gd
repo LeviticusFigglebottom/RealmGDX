@@ -28,6 +28,11 @@ const TERRACE_SLOPE := 0.34               # patches only on ground gentler than 
 ## The five numbers above as the cell pass and the kernel read them; empty cuts every terrace on the one set of levels
 ## (as before the shape lane's second round: tools measure against it).
 var terrace := PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, TERRACE_WANDER, TERRACE_RAMP, TERRACE_HALF])
+const LIP_SCALE := 0.31                   # grass over the lip (VoxelTerrainMesher.lip_drape): patches some 3 m across,
+const LIP_SHARE := 0.55                   # ... and the noise under this (times the ease from Belorgard's border) drapes it
+## The mesher's turf lips: [near, far, noise scale, share, seed] (`setup_page` fills the seed); empty meshes every lip as
+## Belorgard does, one voxel of grass over earth. The pager hands it to the kernel in the field's dictionary.
+var lip := PackedFloat64Array()
 
 var page := Vector2i.ZERO
 var native: Object = null
@@ -66,6 +71,7 @@ func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := tr
 	landscape = design
 	page = p
 	seed_val = p_seed
+	lip = PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, LIP_SCALE, LIP_SHARE, float(p_seed + 977)])
 	water_level = D.NO_WATER              # no one level: see d_water
 	var r := RegionGrid.page_rect(p)
 	x0 = r.position.x

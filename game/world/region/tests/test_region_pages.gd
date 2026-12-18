@@ -351,6 +351,8 @@ func _parity(design: RegionDesign) -> void:
 	for who: Array in [[bel, [0, 7, 18, 27, 31, 36, 39, 63]], [page, [0, 24, 32, 36, 40, 7]]]:
 		var f: F = who[0]
 		var fd := {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+		if f is RegionPageField:
+			fd["lip"] = (f as RegionPageField).lip
 		for tile: int in who[1]:
 			var t1 := Time.get_ticks_usec()
 			var na: Array = (n.call(&"mesh_tiles", fd, tables, PackedInt32Array([tile])) as Array)[0]

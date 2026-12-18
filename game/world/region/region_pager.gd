@@ -623,7 +623,7 @@ func _assign_sites() -> void:
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
-	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0, "lip": f.lip}
 
 
 func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3) -> MeshInstance3D:

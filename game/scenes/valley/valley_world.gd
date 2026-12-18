@@ -191,6 +191,8 @@ func _exit_tree() -> void:
 		stream_col.call(&"finish")
 	if granary_mesh != null:
 		granary_mesh.cancel()           # WS5b: a patch still in flight leaves no off-tree body behind
+	if region != null:
+		GraphicsQuality.set_region_far(get_tree(), 0.0)
 
 
 func _init_materials() -> void:
@@ -285,6 +287,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		var rplan := RegionDesign.plan_for(session, settlement_id, world_seed_val, opts)
 		region.prepare(landscape, world_seed_val, rplan, SettlementPlanner.journey_inputs(session, rplan))
 		world_bounds = region.bounds()
+	# Every player's camera sees to the end of the far ring with the region on (the sky's green ground showed past
+	# 1.9 km from high ground); the preset's own distance alone with it off.
+	GraphicsQuality.set_region_far(get_tree() if is_inside_tree() else null, region.design.view_far_m() if region != null else 0.0)
 	hamlet_places = _region_hamlet_places(opts) if region != null else ([] as Array[Dictionary])
 	SettlementReasons.bind(session, self if region != null else null)   # cloud F: work points into this country (region on only)
 
