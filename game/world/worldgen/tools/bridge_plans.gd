@@ -91,3 +91,10 @@ func _bridge_line(year: int, rec: Dictionary) -> void:
 		year, String(rec["hamlet_id"]), String(rec["name"]), String(pl.get("kind_id", "?")), String(pl.get("tier_name", "?")),
 		int(full.get("households", 0)), homes, str(raised), dated, str(refused), str(pl.get("walls", {})), str(pl.get("captured", [])),
 		(pl.get("quarters", []) as Array).size()])
+	var back := 0
+	var slen := 0.0
+	for st: Dictionary in rec.get("streets", []):
+		slen += SettlementPlanner.poly_len(st["points"])
+		if bool(st.get("back", false)):
+			back += 1
+	print("BRIDGE   streets %d (back lanes %d, %.0f m), misses %s, ring %s" % [(rec.get("streets", []) as Array).size(), back, slen, str(rec.get("misses", {})), str(rec.get("ring", {}))])

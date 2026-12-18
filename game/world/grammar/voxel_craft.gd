@@ -255,6 +255,8 @@ static func civic_builder(kn: StringName) -> int:
 		return 8
 	if kn in M8CityStructureBuilder.ALL_TYPES:
 		return 9
+	if kn in TownWallBuilder.ALL_TYPES:
+		return 10                                   # worldgen: a run of a settlement's wall ring
 	return 0
 
 
@@ -275,6 +277,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan = M8TownStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		elif civic == 9:
 			plan = M8CityStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 10:
+			plan = TownWallBuilder.plan_for({type = kn, seed = seed_v}, {biome = biome, culture = culture})
 		elif m5:
 			plan = M5StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		else:
@@ -294,6 +298,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			res = M8TownStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		elif civic == 9:
 			res = M8CityStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 10:
+			res = TownWallBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		elif m5:
 			res = M5StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		else:

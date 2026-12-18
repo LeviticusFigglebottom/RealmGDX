@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 276 knobs: 29 basic, 233 advanced and 14 hidden (12 flagged *live*, changeable during play). By scope: 255 world, 11 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 277 knobs: 29 basic, 233 advanced and 15 hidden (12 flagged *live*, changeable during play). By scope: 255 world, 12 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -630,6 +630,7 @@ Progression, needs, companions, camera, crime.
 | `player.gather_yield` | float | 0.0..3.0 | `1.0` | advanced | player, chronicle.player | player.gather | Yield of mining, foraging, hunting and fishing (PLR_Gather). |
 | `player.farm_variance` | float | 0.0..2.0 | `1.0` | advanced | player, chronicle.player | player.farm | Spread of crop and livestock yields on the player's farm (PLR_Farm). |
 | `player.gamble_luck` | float | 0.0..2.0 | `1.0` | advanced | chronicle.player | player.gamble | House edge in dice and card games (PLR_Gamble; 1 = the owner's Greed sets the edge). |
+| `start.place` | enum | hub \| any \| hamlet_1 \| hamlet_2 \| hamlet_3 \| hamlet_4 \| hamlet_5 \| hamlet_6 \| hamlet_7 \| hamlet_8 | `"hub"` | hidden | player | - | Where this player's New Journey begins: hub = Belorgard (the hand-built village, the default), hamlet_N = that settlement of the region round it (only offered when the region is on and data/world/journey_starts.json opens the country; the New Journey page lists them by name), any = one of them chosen by the seed. The traveller arrives on the settlement's road at dusk with a bed waiting at its inn. Never read by the Chronicle. *(scope: player)* |
 
 ### Travel (`travel`)
 

@@ -14,8 +14,7 @@ const DATA_REL := "world/journey_starts.json"
 const REGION_SCRIPT := "res://world/region/region_design.gd"
 const VALLEY_WORLD := "res://scenes/valley/valley_world.gd"
 const HUB := "hub"
-## The rule that will name the start. It is not in data/config/schema.json yet: a new rule there needs
-## chronicle/src/knob_ids.h regenerated and the Chronicle library rebuilt, or no world boots.
+## The rule that names the start (data/config/schema.json, a player-scope knob: never in the Chronicle's hash).
 const KNOB := "start.place"
 ## Tests say here whether the game can start in the country's hamlets; null reads `country.open` from the data.
 var country_open: Variant = null
@@ -55,8 +54,14 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 			if bool(hd.get("hub", false)) or not by_id.has(sid) or sid == int(home.get("id", 0)):
 				continue
 			var biome := String(hd.get("biome", (by_id[sid] as Dictionary).get("biome", "")))
+			# The kind by the settlement's tier now (a hamlet that grew is a village when the journey jumps in later).
+			var kinds: Array = c.get("kind_by_tier", [])
+			var tier := int(hd.get("tier", (by_id[sid] as Dictionary).get("tier", -1)))
+			var kind := String(kinds[clampi(tier, 0, kinds.size() - 1)]) if tier >= 0 and not kinds.is_empty() else String(c.get("kind", "Village"))
+			var line := String(c.get("line", "%s"))
+			line = line % [kind.to_lower(), biome.replace("_", " ")] if line.count("%s") == 2 else line % biome.replace("_", " ")
 			out.append({"place": String(hd.get("id", "")), "settlement_id": sid, "name": String((by_id[sid] as Dictionary).get("name", "")),
-				"kind": String(c.get("kind", "Village")), "line": String(c.get("line", "%s")) % biome.replace("_", " "),
+				"kind": kind, "line": line,
 				"arrive": String(c.get("arrive", "")), "picture": "", "sights": [], "biome": biome})
 	_key = key
 	_open = out

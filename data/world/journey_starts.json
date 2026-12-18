@@ -15,9 +15,10 @@
     }
   ],
   "country": {
-    "open": false,
+    "open": true,
     "kind": "Village",
-    "line": "A village in the %s.",
-    "arrive": "You come in by its road at dusk."
+    "kind_by_tier": ["Hamlet", "Village", "Town", "City", "City"],
+    "line": "A %s in the %s, with an inn for the night.",
+    "arrive": "You come in by its road at dusk. The inn keeps a bed for travellers."
   }
 }

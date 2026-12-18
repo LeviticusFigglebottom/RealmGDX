@@ -2490,6 +2490,12 @@ func interact_candidates() -> Array:
 	if door.at_door(pos):
 		var e := door.entry()
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
+	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
+	if SettlementServices.design_of(self) != null:
+		var sp := SettlementServices.of(self).point_near(pos)
+		if not sp.is_empty():
+			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
+				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
@@ -2544,6 +2550,11 @@ func interact_prompt() -> String:
 			return "[E] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
 		"flagon_door":
 			return "[E] Enter the Sunken Flagon"
+		"settlement_service":
+			var sp: Dictionary = t.get("pt", {})
+			if String(sp.get("kind", "")) == "bed":
+				return "[E] Take a bed at the inn" if String(sp.get("seller", "")) == "" else "[E] Ask %s for a bed" % String(sp["seller"])
+			return "[E] Trade" if String(sp.get("seller", "")) == "" else "[E] Trade with %s" % String(sp["seller"])
 		"talk":
 			return "[E] Talk to %s" % String(t.get("name", "them"))
 		"deeds_board":
@@ -2593,6 +2604,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return true
 		"flagon_door":
 			return FlagonDoor.of(self).try_interact(pos)
+		"settlement_service":
+			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
 		"deeds_board":

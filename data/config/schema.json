@@ -5061,6 +5061,30 @@
         "classic",
         "v2"
       ]
+    },
+    {
+      "key": "start.place",
+      "type": "enum",
+      "default": "hub",
+      "tier": "hidden",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Where this player's New Journey begins: hub = Belorgard (the hand-built village, the default), hamlet_N = that settlement of the region round it (only offered when the region is on and data/world/journey_starts.json opens the country; the New Journey page lists them by name), any = one of them chosen by the seed. The traveller arrives on the settlement's road at dusk with a bed waiting at its inn. Never read by the Chronicle.",
+      "options": [
+        "hub",
+        "any",
+        "hamlet_1",
+        "hamlet_2",
+        "hamlet_3",
+        "hamlet_4",
+        "hamlet_5",
+        "hamlet_6",
+        "hamlet_7",
+        "hamlet_8"
+      ],
+      "scope": "player"
     }
   ],
   "rng_streams": [

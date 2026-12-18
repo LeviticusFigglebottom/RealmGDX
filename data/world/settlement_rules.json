@@ -73,6 +73,30 @@
     "gap_m": 1.0, "retry_step_m": 1.5, "road_clear_m": 1.0, "river_clear_m": 10.0, "relief_m": 2.5, "path_grade": 0.2,
     "field": [14.0, 10.0], "yard_rect": false, "yard_depth_m": 6.0, "yard_half_m": {"shepherd_fold": 6.0}, "water_slack_m": 18.0, "water_patience": 60, "sight_m": 4.0, "yard_room_m": 2.5, "yard_relief_m": 1.5
   },
+  "districts": {
+    "doc": "Worldgen v2 (docs/prod/worldgen/RECORDS.md section 5): a plan place's districts (its plan.districts, in order) each take a main street and its back lanes. `types`: the plan's work that waits up to `patience` tries for a frontage on its district's street (water work never waits here: plots.water_* rule it). `homes`: the home kinds of a district's street. `rebuilt_look`: walls and roofs of the homes on a sacked place's burned district (its last main street), newer than the place's own.",
+    "patience": 16,
+    "types": {
+      "market": ["market_hall", "merchant_house", "warehouse", "trading_post", "counting_house", "guildhall"],
+      "craft": ["smithy", "brewery", "bakery", "tannery", "dyeworks", "weavers_hall", "sawmill", "charcoal_camp", "granary", "pottery", "cooperage"],
+      "temple": ["temple", "chapel", "churchyard", "almshouse", "grove_sanctuary", "shrine", "monastery", "cathedral"],
+      "noble": ["manor_house", "fortified_manor", "tower_house"],
+      "palace": ["palace", "keep", "castle", "concentric_castle"],
+      "garrison": ["barracks", "gaol", "lockup", "gallows", "armoury", "watchtower"],
+      "docks": ["harbour", "boathouse", "net_loft"]
+    },
+    "homes": {
+      "market": ["shop_house", "townhouse"],
+      "craft": ["smithy_house", "shop_house", "cottage"],
+      "noble": ["townhouse"],
+      "palace": ["townhouse"],
+      "temple": ["cottage", "croft"],
+      "slum": ["croft", "cottage"],
+      "garrison": ["longhouse", "cottage"],
+      "docks": ["longhouse", "cottage"]
+    },
+    "rebuilt_look": {"walls": ["brick", "whitewash", "ashlar"], "roofs": ["slate", "tile_terracotta", "shingle"]}
+  },
   "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
   "sites": {"centre_m": 34.0, "max_reach_m": 56.0},
   "entrances": {"entity_base": 4400, "by_poi": {}, "default": {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}, "relief_m": 3.0},
