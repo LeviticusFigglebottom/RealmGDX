@@ -12,7 +12,7 @@
     "dread": 0.5
   },
   "placement": {
-    "temperature_c": [22, 32],
+    "temperature_c": [22, 36],
     "rainfall": [0.6, 1.0],
     "elevation_m": [-2, 5],
     "slope_max": 0.1,
