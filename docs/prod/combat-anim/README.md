@@ -639,28 +639,55 @@ Gates (final tree 44224067): windup face 98/98; weapon_fit 3p 10 failed (Dane ax
 777 checks, 48 failed, 0 waiting (no right-hand thrust failures; left hand: spear thrust 87, halberd thrust 80); arm_clear
 20; test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302; swing_contact 30/30; fp_ribbon 197/197.
 
-## Round eleven: not started (where the round ten session stopped, 2026-12-18)
+## Round eleven (2026-12-18)
 
-Tip b36b2082 holds round ten. No round eleven code was written. Notes for the next session:
+Pictures: `realm_claude/films_combat_anim_r11/` (`sheet_one_handed.jpg`, `sheet_two_handed.jpg`, `tp_<kit>.mp4`), made with
+`tp_film.gd` and `tools/combat_anim/kitsheet.py` as in round ten.
 
-- **Item 5, hit_zones numbers already measured** (test_rig, heavy thrust at the two-handers' ready): with feet 0.6/6.0/35 it
-  failed "heavy thrust lands on the leg (torso) at height 0.86 m, -0.000 m from that box"; with `_FEET_GREAT` 2.2/6.0/45 at
-  0.84 m. The current stagger 0.4/4.0/30 passes (174/174). The blow lands exactly on the torso/leg box edge: a hurtbox
-  rule, not the pose, is what decides it (the lead's call with combat-feel).
-- **Item 1, free hand akimbo:** `_L_HANG` (wrist 6.0, 2.2, 1.2, forearm level and forward) is what reads as a fist on the
-  hip in the relaxed carries (blade_1h, heavy_2h, polearm, blade_2h, staff, dagger rest), and `_L_GUARD` at ready. Bow rest
-  uses `_R_CARRY` for the empty right hand. Plan: a hanging `_L_HANG` (wrist lower, near 5.6, 0.2, 0.8) checked with
-  `tools/combat_anim/stick.py` (the shield rest has its own left arm and is unaffected); the lone sword's ready free hand as
-  the dagger's warding hand (wrist 4.8, 5.2, 5.6, out 0.6, 0.2, 0.8).
-- **Item 2, spear couch from the front:** in the torso frame the body turns about 60 degrees (hips -38, torso -22), so the
-  couch's `fwd` x/z sets the world angle: 60 - atan(x/z) degrees right. Now 20 right; about 8-10 right is x 0.76, z 0.60,
-  y 0.25 (check the wrist with `sug.py`; it will show less shaft from behind).
-- **Item 3, dagger:** same sum (trunk 34 degrees): `fwd` (0.45, 0.45, 0.77) puts the point about 5 degrees right of the foe.
-- **Item 4, the edge look-ahead (design, not written):** in `RigActor._edge_roll`, when `_edge_side == 0` (the cut's ramp
-  begins), save `fsm.clip_t`, set a planning flag (so `_edge_roll` returns at once while planning), and `_pose_at(t)` at
-  about 9 times from active[0] to active[1]; at each read the tip, the weapon basis and the hand/forearm, take the travel
-  from the tip deltas, and for each edge (+Z `ang`, -Z `other`) sum `|m - _wrist_kept(hand, axis, m)|`. Choose the edge with
-  the smaller cost (weigh the arc's end), hold it through the cut (no switch), then `_pose_at(saved)`. Prove with
-  `GATES=probe PROBES="arming_sword:right:0 arming_sword:left:0"` (today: right flips at t18, left at t19) and keep
-  weapon_fit at 10.
-- Item 6 unchanged from round ten (Dane axe and hammer right wind-up 90 at WINDUP 0.17; arm surfaces 1.70-2.19).
+- **Free arms at ease** (`_L_HANG`): the free arm hangs nearly straight (elbow about 145 degrees), the hand by the thigh a
+  little forward; it was a level forearm with the fist on the hip (wrist 6.0, 2.2, 1.2). Every relaxed carry that uses it
+  changes (lone sword, dagger, longsword, Dane axe, hammer, spear, halberd, staff).
+- **Lone sword** (`blade_1h`): at ready the fist is forward of the right hip with the elbow by the side and the point at the
+  foe (`_R_POINT_FWD`), the free hand wards before the left hip (`_L_WARD_LOW`; at the dagger's height, `_L_WARD`, it
+  crossed the face in the wind-ups from the front-left, face 86/98). Out of a fight it carries as the sword behind a board
+  (`_R_SWORD_SIDE`, low at the side). The first `_R_POINT_FWD` (fist 5.4 forward) crossed the face from the right
+  three-quarter in the overhead blend; it is now 4.0 forward, 6.8 out.
+- **Spear and halberd couch** (`_R_SPEAR_COUCH`): fwd (0.75, 0.28, 0.60), the point about 8 degrees right of the foe and up
+  to his chest (was 20 degrees right, 12 up). The rear fist and the couch from behind are as they were.
+- **Dagger**: fwd (0.45, 0.45, 0.77), the point turned in at the foe (was 0.15, 0.55, 0.82).
+- **Two-handers' stagger** (lead's ruling): `_FEET_STAGGER` 0.6 / 6.0 / 35. hit_zones then failed: the heavy thrust met the
+  FRONT THIGH's box (0.86-0.89 m), not the torso. The heavy thrust (`heavy_thrust_*`) is raised along its own line: fists
+  0.4 / 1.4 / 1.4 higher (wind / mid / end) and the blade 8 degrees up (fwd y 0.08 throughout; mid and end were -0.06).
+  Tried on the way: the aim alone (fwd up) did not lift the contact (0.85-0.87 m); a wind-up fist 1.2 higher put the haft
+  hand across the face (face 94/98); mid/end aimed 10 degrees above the wind-up's line failed the Dane axe's light thrust
+  (point 28 off its motion). No hurtbox was changed.
+- **Dane axe and hammer right wind-up** (`heavy_right_wind`): rear fist 0.8 higher (y 2.4) and the hand rolled 20 degrees
+  about the haft. The 90 at WINDUP 0.17 is gone (the arm ran straight in the blend from port arms and the hand folded;
+  found offline with `kit.py` blends). hand_grip 48 -> 41.
+- **Spear overhead** (`spear_overhead_wind`, new class key): as `heavy_overhead_wind` but the free hand goes out FORWARD of the
+  left hip (z 5.2, was 2.8); from the couch it swept through the chest. arm_clear 20 -> 12 (spear and halberd overheads pass).
+- **Edge look-ahead** (`RigActor._plan_edge`): when a two-edged cut's ramp begins, the body is posed at 9 clip times through
+  the live frames (no edge roll while planning, `_edge_planning`), and the edge whose roll the wrist can give best (later
+  samples weighed more) is chosen; then the tick is re-posed. **The switch is kept as a fallback, and here is why** (probe
+  on the arming sword, both versions): the right cut does NOT flip; its "meet 31" at t18 is the wrist running out (edge 31
+  off with the same edge in both the old and the new code). The left cut (backhand) needs the other edge from t19: the
+  backhand's end key holds the trailing edge forward with a natural wrist (offline: turning that hand over to keep the
+  edge puts the elbow up by the head, fold 46 side 35). Holding the planned edge to the end left the FLAT leading at t19-20
+  (22 m/s) and failed the longsword's heavy left (34): weapon_fit 11. With the fallback switch: 10, the same list as round
+  ten. To lose the flip the backhand's end key must be redrawn (a different cut, not a roll), and the right cut's meet 31
+  needs the end key's wrist room, which offline is already past the limit (side 83 at `blade_right_end`).
+
+Gates on the final tree (e1236171): windup face 98/98; weapon_fit 3p 523, 10 failed (the round ten list); hand_grip 777,
+41 failed (48); arm_clear 604, 12 failed (20; left: longsword light/heavy overhead 1.75/1.71, Dane axe and hammer heavy
+overhead 1.71, spear light/heavy thrust 1.70, each in soldier and knight); test_rig 174/174; relaxed 176/176; soles 136/136;
+shoulder 302/302; swing_contact 30/30; fp_ribbon 197/197. Not run: test_step_room, npc_kits, ride (untouched paths).
+
+What the round eleven sheets show (opened myself; `look_front_ready.jpg` is a close crop of four front-ready frames):
+- Fixed: no fist on the hip in any relaxed carry; free arms hang (lone sword, dagger, longsword, Dane axe, hammer, spear,
+  halberd). The lone sword's ready holds the blade out before the right hip with the free hand up at the left breast.
+- **Not fixed: spear and halberd from the front.** The shaft still runs out to his right at roughly 50 degrees off the
+  camera line, the head at belt to chest height. The plan's sum (trunk turned 60, so fwd x/z sets 60 - atan(x/z)) does not
+  match the picture, where the chest is nearly square to the camera. Next: measure the torso's real yaw at the front
+  shot (or the shaft's world direction) in Godot before turning `fwd` again.
+- Dagger from the front: the blade is foreshortened toward the camera now; it is small and hard to read at this distance.
+- The lone sword's ready blade still points out to his right and down from the front, not at the camera.
