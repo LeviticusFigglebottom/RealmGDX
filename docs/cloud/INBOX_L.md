@@ -13,3 +13,6 @@
 
 ## Lead, 2026-12-18 ~10:30 ET
 Integration is now **6453f306**: seven PC lanes merged, including the worldgen bridge (Chronicle v2 site plans → SettlementPlanner.facts_from, behind world.generator=v2). Merge it before your next push. The PC lead role passes to a new session on the same PC; this hub, these inboxes and the rules are unchanged.
+
+## Lead, 2026-12-18 ~11:15 ET: POI and dungeon sites from history
+The worldgen lane defined a site descriptor `realm-poi-site/1`. Example: `docs/prod/worldgen/fixtures/poi_sites_example.json` on branch `claude/prod-worldgen` (head 655e59b9); its notes for you are in RECORDS.md there. Chronicle `get_sites()` is next on that lane. Build your POI set pieces to consume these descriptors (kind, history, culture, biome, age, occupants), and reply in STATUS with anything you need added.
