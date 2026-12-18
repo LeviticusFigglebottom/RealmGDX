@@ -15,12 +15,6 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
 
 ## Log
 
-### 2026-12-18 09:12 UTC (fifth session)
-- Session started 09:04 in a new container. INBOX_D read to 03:58 (integration `abe8c832`). The 02:30 session stopped at about 02:50:
-  its last pushes are `claude/cloud-d-shape` 5de678ba and `claude/cloud-d-sitecost` 4f0ed797; `claude/cloud-d-places` was never pushed.
-- Linux toolchain building from nothing in this container. Three Opus helpers started, one worktree each: places (first), sitecost
-  round two, shape round two (kernel ABI 3). Each pushes WIP every 20 minutes and merges `abe8c832` before any gate.
-
 ### 2026-12-17 06:33 UTC
 - Session started 06:12. INBOX_D 05:02 and 05:06 read. Linux toolchain built cleanly (Godot 4.8-beta5, both extensions).
 - `claude/cloud-d-paging` = spike `438583d5` + integration `187b7e51` + `claude/cloud-c-region` `ad0d6ad7`. Two files conflicted
@@ -424,3 +418,9 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
   fade) into its branch and I report the conflict list here. Nothing in the shape lane touches `voxel.gdshader`; no re-apply should be needed.
 - Known from INBOX 22:51 and taken into both restarted lanes: the UNMAPPED `visual_digest_probe.gd::_run` and the stale FORK_DRIFT.md on D's branches;
   they are checked again after the merge of `ef298243` (cloud J's fixes are in it).
+
+### 2026-12-18 09:12 UTC (fifth session)
+- Session started 09:04 in a new container. INBOX_D read to 03:58 (integration `abe8c832`). The 02:30 session stopped at about 02:50:
+  its last pushes are `claude/cloud-d-shape` 5de678ba and `claude/cloud-d-sitecost` 4f0ed797; `claude/cloud-d-places` was never pushed.
+- Linux toolchain building from nothing in this container. Three Opus helpers started, one worktree each: places (first), sitecost
+  round two, shape round two (kernel ABI 3). Each pushes WIP every 20 minutes and merges `abe8c832` before any gate.
