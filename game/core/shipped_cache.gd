@@ -23,7 +23,7 @@ const MANIFEST := "manifest.json"
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
 ## Files under those folders that no generator of a shipped cache reads (region-page data only: the region is off in
 ## the default New Journey the caches are baked for), so adding or tuning them does not rename every cache.
-const DATA_SKIP := ["themes/fantasy/lands/biome_flora.json"]
+const DATA_SKIP := ["themes/fantasy/lands"]
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -87,7 +87,8 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 		if f.ends_with(".json") and not DATA_SKIP.has(rel.path_join(f)):
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
-		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
+		if not DATA_SKIP.has(rel.path_join(sub)):     # a whole folder of region-only data (cloud L pois)
+			_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
 
 
 ## The data-pack content key (cloud C's DataPacks, when the game has it): "" for the game as shipped.
