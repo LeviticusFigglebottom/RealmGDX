@@ -643,12 +643,14 @@ func _armour() -> void:
 					_stud(m(&"metal"), side * 1.375, tt - 2.6 - i * 1.2, 0.125, 0.125)
 	var mantle: int = piece("mantle", -1)
 	if mantle >= 0:
-		o.loft(TORSO, mantle, 0, 3, [[tt - 2.3, 0, -0.15, half - 0.8, 2.75], [tt - 1.0, 0, -0.2, half - 1.4, 2.45], [tt + 0.35, 0, -0.25, neck() + 0.5, neck() + 0.45]], {mode = FigureOps.SHELL, thick = 0.4, pat = FigureOps.PLEATS, pf = 11.0, ps = 0.25, pd = 0.08})
+		o.loft(TORSO, mantle, 0, 3, [[tt - 2.3, 0, -0.15, half - 0.8, 2.75], [tt - 1.0, 0, -0.2, half - 1.4, 2.45], [tt + 0.35, 0, -0.2, neck() + 0.42, neck() + 0.4]], {mode = FigureOps.SHELL, thick = 0.4, pat = FigureOps.PLEATS, pf = 11.0, ps = 0.25, pd = 0.08})
 		o.ell(TORSO, -1, Vector3(0, tt + 0.1, 2.2), Vector3(0.8, 1.2, 1.2), {mode = FigureOps.CUT})
 		if piece("hood_roll", false):
 			# the hood rolled down lies against the nape, not a hand behind it
+			# and its ends come round to the sides of the neck, not a hand out over the shoulders (test_cover, heroes)
 			var nb := -0.25 - neck()
-			o.tube(TORSO, mantle, [[-2.0, tt + 0.1, 0.2, 0.55], [-1.5, tt + 0.2, nb - 0.35, 0.72], [0, tt - 0.1, nb - 0.85, 0.92], [1.5, tt + 0.2, nb - 0.35, 0.72], [2.0, tt + 0.1, 0.2, 0.55]], {shade = 0.1})
+			var w := neck() + 0.45
+			o.tube(TORSO, mantle, [[-w, tt + 0.1, 0.25, 0.45], [-w * 0.85, tt + 0.25, nb - 0.2, 0.7], [0, tt + 0.0, nb - 0.6, 0.92], [w * 0.85, tt + 0.25, nb - 0.2, 0.7], [w, tt + 0.1, 0.25, 0.45]], {shade = 0.1})
 			o.ell(TORSO, mantle, Vector3(0, tt - 1.5, -2.7), Vector3(1.5, 1.6, 0.8), {k = 0.4, shade = 0.2})
 		_stud(m(&"metal"), 0.0, tt - 1.5, 0.5, 0.5)
 	if piece("badge", false):
