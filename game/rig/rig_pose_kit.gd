@@ -33,8 +33,20 @@ const SHOULDER := Vector3(3.85, 4.75, 0.3)   # left; the right is mirrored in x
 const UPPER := 4.4
 const LOWER := 3.9
 const FIST := RigPhysique.FIST               # wrist joint to fist centre (VoxelRig.FIST_DROP)
+const UNSLANT := Basis(Vector3(1, 0, 0), Vector3(0, 0.96638998, -0.25708055), Vector3(0, 0.25708055, 0.96638998))   # about x by -VoxelGear.GRIP_SLANT
 const MAX_PROTRACT := 1.4                    # how far a shoulder may roll toward a far target (voxels; test_shoulder_attach)
-const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset"]
+## How far a gripping hand may bend from its forearm (degrees): folding toward the palm or its back, and sideways
+## toward the thumb or the little finger (the lead's limits 80 and 35, on every tick; the springs and blends between
+## solved poses need a margin). arm() swings the elbow about the shoulder-wrist line, no further from the authored pole
+## than it must, to keep the wrist within both.
+const WRIST_FOLD := 72.0
+const WRIST_SIDE := 31.0
+## The torso's box in body space (voxels; test_arm_clear measures against the drawn one) and how deep the arm's line
+## may lie in it (the gate's line limit, less a margin for the blends between solved poses).
+const TORSO_BOX := AABB(Vector3(-5.1, -1.0, -3.0), Vector3(10.2, 7.7, 6.8))   # the soldier's drawn torso, a voxel larger all round (the arm's own thickness)
+const ARM_DEPTH := 0.0
+const ELBOW_IN := 0.4     # voxels the wrist's elbow swing may bring the elbow toward the midline
+const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset", "feet"]   # feet: VoxelRig.plant_feet
 ## An elbow bends 145 degrees at most: past that the forearm would lie inside the upper arm and its sleeve (test_cover,
 ## rolled sleeves in the blade wind-ups). A fist asked for nearer the shoulder than that stays this far out along the
 ## same line: shoulder to wrist never shorter than the third side of the triangle with 35 degrees at the elbow.
@@ -69,6 +81,9 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	var wrist: Vector3
 	var hand := Basis.IDENTITY
 	var has_hand := spec.has("fist")
+	# The thrust grip (the lead, 12-17; weapons 12-18): a key flagged grip = "thrust" lays the handle further across the
+	# palm, so the hand turns by VoxelGear.unslant(w) with the weight the animator carries (`thrust` in the arm spec).
+	var us := VoxelGear.unslant(float(spec.get("thrust", 0.0)))
 	if has_hand:
 		var z := (spec.fwd as Vector3).normalized()
 		var up: Vector3 = spec.get("up", Vector3.UP)
@@ -76,8 +91,8 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 		if y.length_squared() < 1e-6:
 			y = Vector3.UP - z * Vector3.UP.dot(z) if absf(z.y) < 0.95 else Vector3.BACK - z * Vector3.BACK.dot(z)
 		y = y.normalized()
-		hand = Basis(y.cross(z), y, z)
-		wrist = to_body(spec.fist) + y * FIST
+		hand = Basis(y.cross(z), y, z) * us          # the weapon lies slanted in the palm: the hand turns, it does not
+		wrist = to_body(spec.fist) + hand.y * FIST
 	else:
 		wrist = to_body(spec.wrist)
 	var to := wrist - s0
@@ -97,6 +112,8 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	if side_axis.length_squared() < 1e-5:
 		side_axis = dir.cross(Vector3(float(side), 0, 0))
 	side_axis = side_axis.normalized()
+	if has_hand:
+		side_axis = _wrist_pole(dir, side_axis, hand, a, d, sh, wrist)
 	var upper_dir := dir.rotated(side_axis, a)
 	var elbow := sh + upper_dir * UPPER
 	var lower_dir := (sh + dir * d - elbow).normalized()
@@ -113,7 +130,8 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	out[StringName("hand" + sfx)] = _deg((fb.inverse() * hand).get_euler())
 	out[StringName("shoulder" + sfx)] = roll + shift
 	out["reach"] = miss
-	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = hand.z, up = hand.y, pole = pole, out = fb.x, shoulder = roll}
+	var gear := hand * us.inverse()
+	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = gear.z, up = gear.y, pole = pole, out = fb.x, shoulder = roll}
 	return out
 
 
@@ -144,7 +162,9 @@ static func mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 			out[k] = {fist = (x.fist as Vector3).lerp(y.fist, t), fwd = _dir_lerp(x.fwd, y.fwd, t), up = _dir_lerp(x.up, y.up, t),
 				pole = (x.pole as Vector3).lerp(y.pole, t), out = _dir_lerp(x.out, y.out, t),
 				shoulder = (x.shoulder as Vector3).lerp(y.shoulder, t)}
-		elif a.has(k):
+		elif a.has(k) and t < 1.0:
+			# Only the first has this arm (a relaxed carry's free hand): it holds until the second is wholly in,
+			# then the arm is left to the layer below, as the second pose leaves it.
 			out[k] = a[k]
 		elif b.has(k):
 			out[k] = b[k]
@@ -186,12 +206,119 @@ static func reach_miss(spec: Dictionary) -> float:
 static func unwrap(prev: Dictionary, next: Dictionary) -> Dictionary:
 	var out := next.duplicate()
 	for b in next:
-		if b == &"hips_offset" or b == &"gear_ik" or String(b).begins_with("shoulder"):
+		if b == &"hips_offset" or b == &"gear_ik" or b == &"feet" or String(b).begins_with("shoulder"):
 			continue
 		var v: Vector3 = next[b]
 		var p: Vector3 = prev.get(b, Vector3.ZERO)
 		out[b] = Vector3(_near(v.x, p.x), _near(v.y, p.y), _near(v.z, p.z))
 	return out
+
+
+## The elbow lies on a circle about the shoulder-wrist line; where on it decides how the wrist bends. The bend is
+## measured in the hand's own frame: folding (toward the palm or the back of the hand, about the handle's axis) and
+## sideways (toward the thumb or the little finger, which a wrist does far less). Returns the side axis for the place on
+## the circle nearest the authored one at which both are within WRIST_FOLD and WRIST_SIDE, or the place with the least
+## excess if none is (then the pose itself asks for a wrist no arm has: redraw it).
+static func _wrist_pole(dir: Vector3, side_axis: Vector3, hand: Basis, a: float, d: float, sh: Vector3, wrist: Vector3) -> Vector3:
+	var radial := side_axis.cross(dir).normalized()      # where the authored elbow leaves the line
+	var reach_out := UPPER * sin(a)
+	if reach_out < 1e-4:
+		return side_axis
+	var along := UPPER * cos(a) - d                       # the elbow's place along the line, from the wrist
+	var ortho := dir.cross(radial)
+	if wrist_excess(hand, (dir * along + radial * reach_out) / LOWER) <= 0.0:
+		return side_axis
+	# The elbow may not be swung into the chest to save the wrist (test_arm_clear): a place is allowed only if the arm
+	# lies no deeper in the torso than at the authored place, or than the gate's line limit.
+	var room := maxf(_arm_depth(sh, wrist, wrist + (dir * along + radial * reach_out)), ARM_DEPTH)
+	var lat := absf((wrist + dir * along + radial * reach_out).x) - ELBOW_IN   # the elbow may come no nearer the midline
+	var face := _before_face(wrist + dir * along + radial * reach_out, wrist)      # nor the forearm further before the face
+	var best_phi := 0.0
+	var best_cost := INF
+	var allowed := INF
+	var allowed_phi := 0.0
+	for i in 72:
+		var phi := (float(i) - 36.0) * PI / 36.0
+		var off := (radial * cos(phi) + ortho * sin(phi)) * reach_out
+		var f := (dir * along + off) / LOWER
+		var deep := maxf(0.0, _arm_depth(sh, wrist, wrist + dir * along + off) - room) + _medial(wrist + dir * along + off, lat) \
+				+ maxf(0.0, _before_face(wrist + dir * along + off, wrist) - face)
+		var c := wrist_excess(hand, f) + deep
+		if c < best_cost:
+			best_cost = c
+			best_phi = phi
+		if c <= 0.0 and absf(phi) < allowed:
+			allowed = absf(phi)
+			allowed_phi = phi
+	var phi := best_phi
+	if allowed < INF:
+		# Back toward the authored place as far as the limits let it go (bisection on the step to the next sample).
+		var lo := allowed_phi
+		var hi := allowed_phi - signf(allowed_phi) * PI / 36.0
+		for k in 6:
+			var mid := (lo + hi) * 0.5
+			var om := (radial * cos(mid) + ortho * sin(mid)) * reach_out
+			var fm := (dir * along + om) / LOWER
+			if wrist_excess(hand, fm) <= 0.0 and _arm_depth(sh, wrist, wrist + dir * along + om) <= room and _medial(wrist + dir * along + om, lat) <= 0.0 \
+					and _before_face(wrist + dir * along + om, wrist) <= face:
+				lo = mid
+			else:
+				hi = mid
+		phi = lo
+	var best := radial * cos(phi) + ortho * sin(phi)
+	return dir.cross(best).normalized()
+
+
+## How far an elbow has come in toward the midline past `lat` (voxels): only beside or behind the chest (an elbow out
+## before the chest may cross it; one beside the ribs drawn inward puts the upper arm through them, test_arm_clear).
+static func _medial(elbow: Vector3, lat: float) -> float:
+	if elbow.z > TORSO_BOX.end.z or elbow.y > TORSO_BOX.end.y:
+		return 0.0
+	return maxf(0.0, lat - absf(elbow.x))
+
+
+## How far the forearm (elbow -> wrist, body space) lies in the space before the face (voxels; test_windup_pose_face:
+## swinging an elbow out of the chest must not lift the forearm across the face instead).
+const FACE_BOX := AABB(Vector3(-2.6, 5.6, 0.0), Vector3(5.2, 6.0, 9.0))
+static func _before_face(elbow: Vector3, wrist: Vector3) -> float:
+	var worst := 0.0
+	for k in 6:
+		var q := elbow.lerp(wrist, float(k) / 5.0) - FACE_BOX.get_center()
+		var h := FACE_BOX.size * 0.5
+		var dx := h.x - absf(q.x)
+		var dy := h.y - absf(q.y)
+		var dz := h.z - absf(q.z)
+		if dx > 0.0 and dy > 0.0 and dz > 0.0:
+			worst = maxf(worst, minf(dx, minf(dy, dz)))
+	return worst
+
+
+## How deep the arm (shoulder -> elbow -> wrist, body space) lies inside the torso's box, past the joint (voxels).
+static func _arm_depth(sh: Vector3, wrist: Vector3, elbow: Vector3) -> float:
+	var worst := 0.0
+	for k in 7:
+		var t := float(k) / 6.0
+		var p := sh.lerp(elbow, t) if k < 4 else elbow.lerp(wrist, (t - 0.5) * 2.0)
+		if p.distance_to(sh) < 2.5:
+			continue
+		var q := p - TORSO_BOX.get_center()
+		var h := TORSO_BOX.size * 0.5
+		var dx := h.x - absf(q.x)
+		var dy := h.y - absf(q.y)
+		var dz := h.z - absf(q.z)
+		if dx > 0.0 and dy > 0.0 and dz > 0.0:
+			worst = maxf(worst, minf(dx, minf(dy, dz)))
+	return worst
+
+
+## How far a wrist is past its limits: the forearm `f` (unit, from the wrist toward the elbow) against the hand's
+## frame (y: the way the forearm should leave the wrist, z: along the handle, toward the thumb's side, x: the palm's
+## normal). <= 0: within both limits.
+static func wrist_excess(hand: Basis, f: Vector3) -> float:
+	var fy := f.dot(hand.y)
+	var fold := rad_to_deg(atan2(absf(f.dot(hand.x)), fy))
+	var side := rad_to_deg(atan2(absf(f.dot(hand.z)), fy))
+	return maxf(fold / WRIST_FOLD, side / WRIST_SIDE) - 1.0
 
 
 static func _dir_lerp(a: Vector3, b: Vector3, t: float) -> Vector3:

@@ -9,6 +9,7 @@
 #include <godot_cpp/templates/sort_array.hpp>
 #include <godot_cpp/classes/worker_thread_pool.hpp>
 #include <cmath>
+#include <cstring>
 #include <limits>
 #include <cstdlib>
 
@@ -1788,12 +1789,53 @@ PackedInt32Array MatterSim::blame_histogram(const Vector3i &from, const Vector3i
 	int x0 = a.x > 0 ? a.x : 0, y0 = a.y > 0 ? a.y : 0, z0 = a.z > 0 ? a.z : 0;
 	int x1 = b.x < size.x - 1 ? b.x : size.x - 1, y1 = b.y < size.y - 1 ? b.y : size.y - 1, z1 = b.z < size.z - 1 ? b.z : size.z - 1;
 	int32_t *w = h.ptrw();
+	// P1 perf (round eight): almost every cell is unblamed (0), so eight zero bytes are counted at once; the same
+	// counts as the byte-by-byte loop (the inn's census of its whole region was 12 ms once a second).
 	for (int y = y0; y <= y1; y++)
 		for (int z = z0; z <= z1; z++) {
 			const uint8_t *row = blame.data() + idx(0, y, z);
-			for (int x = x0; x <= x1; x++) w[row[x]]++;
+			int x = x0;
+			for (; x + 8 <= x1 + 1; x += 8) {
+				uint64_t v;
+				memcpy(&v, row + x, 8);
+				if (v == 0) {
+					w[0] += 8;
+				} else {
+					for (int k = 0; k < 8; k++) w[row[x + k]]++;
+				}
+			}
+			for (; x <= x1; x++) w[row[x]]++;
 		}
 	return h;
+}
+
+// P1 perf (round eight): MatterRegion.count_box in native code (MatterWatch's footprint check, 8-12 ms in GDScript).
+// The same lattice (every `stride` cells from the clamped low corner, y then z then x) and the same buckets: id 0 is
+// air, any other cell counts by its material's phase. Returns [solid, powder, liquid, gas, air, total].
+PackedInt32Array MatterSim::count_box_phases(const Vector3i &from, const Vector3i &to, int stride) {
+	_wait();
+	PackedInt32Array out;
+	out.resize(6);
+	out.fill(0);
+	if (count == 0) return out;
+	if (stride < 1) stride = 1;
+	Vector3i a = from.min(to), b = from.max(to);
+	int x0 = a.x > 0 ? a.x : 0, y0 = a.y > 0 ? a.y : 0, z0 = a.z > 0 ? a.z : 0;
+	int x1 = b.x < size.x - 1 ? b.x : size.x - 1, y1 = b.y < size.y - 1 ? b.y : size.y - 1, z1 = b.z < size.z - 1 ? b.z : size.z - 1;
+	int32_t n[6] = { 0, 0, 0, 0, 0, 0 };
+	for (int y = y0; y <= y1; y += stride)
+		for (int z = z0; z <= z1; z += stride) {
+			const uint8_t *row = cells.data() + idx(0, y, z);
+			for (int x = x0; x <= x1; x += stride) {
+				uint8_t m = row[x];
+				n[5]++;
+				if (m == 0) n[4]++;
+				else n[mats[m].phase <= PHASE_GAS ? mats[m].phase : PHASE_GAS]++;
+			}
+		}
+	int32_t *w = out.ptrw();
+	for (int k = 0; k < 6; k++) w[k] = n[k];
+	return out;
 }
 
 int MatterSim::remap_blame(int from_slot, int to_slot) {
@@ -1877,6 +1919,7 @@ void MatterSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_op_blame"), &MatterSim::get_op_blame);
 	ClassDB::bind_method(D_METHOD("get_blame", "cell"), &MatterSim::get_blame);
 	ClassDB::bind_method(D_METHOD("blame_histogram", "from", "to"), &MatterSim::blame_histogram);
+	ClassDB::bind_method(D_METHOD("count_box_phases", "from", "to", "stride"), &MatterSim::count_box_phases, DEFVAL(1));
 	ClassDB::bind_method(D_METHOD("remap_blame", "from_slot", "to_slot"), &MatterSim::remap_blame);
 	ClassDB::bind_method(D_METHOD("set_focus_points", "points", "radius"), &MatterSim::set_focus_points);
 	ClassDB::bind_method(D_METHOD("get_focus_points"), &MatterSim::get_focus_points);

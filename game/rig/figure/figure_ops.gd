@@ -19,7 +19,9 @@ const EXTRA: Array[StringName] = [
 	&"eyes_open", &"eyes_half", &"eyes_shut",
 	&"brow_rest", &"brow_angry", &"brow_up", &"brow_sad",
 	&"mouth_rest", &"mouth_smile", &"mouth_grim", &"mouth_talk", &"mouth_shout",
-	&"hand_r_grip", &"hand_r_open", &"hand_l_grip", &"hand_l_open",
+	&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast",
+	&"hand_l_open", &"hand_l_grip", &"hand_l_haft", &"hand_l_thin", &"hand_l_bow", &"hand_l_draw", &"hand_l_cast",
+	&"hand_r_grip_thrust", &"hand_r_haft_thrust",       # the weapon hand in a thrust (HandMesh.SHAPES, right hand only)
 ]
 const CELL := 0.25                 # one face cell: 1/64 m
 
@@ -91,6 +93,14 @@ static func full_ramp(src: Array) -> Array:
 	if r.size() == 3:
 		r.append((r[2] as Color).darkened(0.28))
 	return r
+
+
+## A material's shades (linear, lit to dark).
+func ramp_of(i: int) -> Array:
+	var at := 0
+	for k in i:
+		at += _counts[k]
+	return Array(_colors.slice(at, at + _counts[i]))
 
 
 func materials_to(s: Object) -> void:

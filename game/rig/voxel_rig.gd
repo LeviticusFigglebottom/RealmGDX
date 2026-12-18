@@ -61,6 +61,9 @@ var sockets := {}        # name -> Node3D
 var skins: Array[MeshInstance3D] = []   # the drawn meshes (one per render-layer group)
 var height := 1.625
 var leg_k := 1.0                  # leg length against the builders' board (RigPhysique): scales hips_offset
+## How far forward the drawn body may step off its capsule this tick (metres, rig frame; INF: no limit). The owner of the
+## rig casts for it (RigActor._step_room) so a drawn lunge never carries the body into a wall or a foe.
+var step_room := INF
 var eye_local := Vector3.ZERO     # the eye point in head-bone space (metres)
 var desc: Dictionary
 var bind := {}           # bone -> Basis (authored orientation); empty = neutral figure
@@ -87,6 +90,7 @@ var _flash := &""        # a mood that passes (a blow taken), until _flash_ms
 var _flash_ms := 0
 var _talk_ms := 0
 var _actor: Node         # the RigActor this is the body of, once found
+var reins := false       # in the saddle: an empty hand closes on the reins (RigAnimator)
 var _grip_l := false     # the pose itself closes a hand: on a haft, on a bowstring
 var _grip_r := false
 
@@ -415,10 +419,48 @@ func _face_step() -> void:
 
 
 func _hands_step() -> void:
-	var slot_r := held(&"weapon_r") != null
-	var slot_l := held(&"weapon_l") != null
-	_show(&"hand_r", &"hand_r_grip" if slot_r or _grip_r else &"hand_r_open")
-	_show(&"hand_l", &"hand_l_grip" if slot_l or _grip_l else &"hand_l_open")
+	var main := held(&"weapon_r")
+	var off := held(&"weapon_l")
+	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
+		off = main                       # a bow: carried in the main slot, held in the left fist
+		main = null
+	var right := HandMesh.shape_for(main)
+	if main == null and reins:
+		right = &"thin"
+	elif main == null and off != null and off.has_method(&"set_draw_amount"):
+		right = &"draw" if _grip_r else &"open"
+	var left := HandMesh.shape_for(off)
+	if off == null:
+		if reins:
+			left = &"thin"
+		elif _grip_l:
+			left = right
+		elif main != null and float(main.get(&"charge_amount") if main.get(&"charge_amount") != null else 0.0) > 0.05:
+			left = &"cast"
+	if thrust_grip > 0.5 and (right == &"grip" or right == &"haft"):
+		right = StringName(String(right) + "_thrust")
+	if not _full:
+		right = HandMesh.FAR[right]
+		left = HandMesh.FAR[left]
+	_show(&"hand_r", StringName("hand_r_" + right))
+	_show(&"hand_l", StringName("hand_l_" + left))
+
+
+## The thrust grip (VoxelGear.THRUST_SLANT): 0..1, the weight of the thrust keys in the pose (RigAnimator.thrust_grip).
+## The weapon hand's socket lays the handle further across the palm by it, and past one half the hand shows the shape
+## that closes round a handle lying so. Whoever poses the arm turns the hand by VoxelGear.unslant() with the same
+## weight, so the weapon's line and the fist's place stay where the pose put them.
+var thrust_grip := 0.0
+
+
+func set_thrust_grip(w: float) -> void:
+	w = clampf(w, 0.0, 1.0)
+	if is_equal_approx(w, thrust_grip):
+		return
+	thrust_grip = w
+	var sn := sockets.get(&"weapon_r", null) as Node3D
+	if sn != null:
+		sn.basis = VoxelGear.grip_frame(w)
 
 
 func _show(part: StringName, bone: StringName) -> void:
@@ -528,6 +570,8 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	var hy: float = (rest[&"hips"] as Vector3).y
 	if not pose.has(&"hips_abs"):           # a pose with it has measured the hips on this rig already
 		ho = real_hips(ho, leg_k, hy)
+	if ho.z > step_room:
+		ho.z = maxf(step_room, 0.0)
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + ho
 	if pose.has(&"shoulder_r") and not far:
 		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
@@ -537,9 +581,17 @@ func set_pose(pose: Dictionary, far := false) -> void:
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
+	var plant := float((pose.get(&"plant", Vector3.ZERO) as Vector3).x)
+	if plant > 0.001 and rr == Vector3.ZERO:
+		var pl: Vector3 = pose[&"plant"]
+		var step: Vector3 = pose.get(&"step", Vector3.ZERO)
+		# A blow's step goes no further than the room before the body (step_room), and a hand's width past it.
+		step.x = minf(step.x, maxf(step_room, 0.0) + 0.12)
+		plant_feet(plant, pose.get(&"feet", Vector3.ZERO), pl.y if pl.y > 0.0 else 0.08, step)
 	if far:
 		return
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
+	reins = pose.has(&"reins")
 	_hands_posed = pose.has(&"gear_ik")
 	_grip_l = _hands_posed and (pose[&"gear_ik"] as Vector3).x > 0.4
 	_grip_r = _hands_posed and (pose[&"gear_ik"] as Vector3).y > 0.02
@@ -547,6 +599,158 @@ func set_pose(pose: Dictionary, far := false) -> void:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
 		_in_gear_ik = false
+
+
+## A bone's transform in the body's frame with every joint at rest (the bind pose).
+func _rest_in_body(b: StringName) -> Transform3D:
+	var par: StringName = RigParts.PARENT[b]
+	var pb: Basis = bind.get(par, Basis.IDENTITY)
+	var local := Transform3D(pb * (_bind_inv.get(b, Basis.IDENTITY) as Basis), rest[b])
+	return local if par == &"" else _rest_in_body(par) * local
+
+
+## Feet on the ground (combat-anim, the owner's 12-17 direction: soles on flat ground on every tick of every stance
+## and blow). The poses bend the knees by rule of thumb and lower the hips by their own numbers, so a deep guard or
+## a lunge left the soles in the floor or above it. This bends each leg (two bones, the knee kept on the side the
+## pose bent it) so that the ankle stands at its rest height where the pose put it over the ground, and lays the
+## foot flat, keeping the way it points. `w` 0..1: how much (the animator gives 0 for a foot meant to be in the
+## air: walking, jumping, rolling, kicking, riding, sitting, falling dead).
+## `step` (metres, the body's frame): a blow's step: x the front (left) foot forward of its place, y that foot off the
+## ground on the way, z the back foot drawn up after it.
+func plant_feet(w: float, feet := Vector3.ZERO, max_sink := 0.08, step := Vector3.ZERO) -> void:
+	var g := _body.global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
+	# Where each sole goes: under where the pose put the ankle, or, when the pose gives a stance (`feet`, voxels: x half
+	# the spread added outward on each side, y the split, the left (front) foot forward and the right back by half each,
+	# z degrees the back foot turns out), there, in the body's own frame: a fighter's feet stay put while the hips turn.
+	var targets := {}
+	var yaws := {}
+	for sd: String in ["_r", "_l"]:
+		var rest_ft := _rest_in_body(StringName("foot" + sd))
+		var ankle := g * _global_of(bones[StringName("foot" + sd)] as Node3D)
+		var t := Vector3(ankle.x, rest_ft.origin.y, ankle.z)
+		if feet != Vector3.ZERO:
+			var out := signf(rest_ft.origin.x) if absf(rest_ft.origin.x) > 1e-4 else (1.0 if sd == "_l" else -1.0)
+			var front := 1.0 if sd == "_l" else -1.0
+			t = Vector3(rest_ft.origin.x + out * feet.x * S, rest_ft.origin.y, rest_ft.origin.z + front * feet.y * 0.5 * S)
+			yaws[sd] = deg_to_rad(-feet.z) if sd == "_r" else deg_to_rad(feet.z * 0.25)
+		targets[sd] = ankle.lerp(t, w)
+	# A foot the straight leg cannot bring down to its place lowers the hips until it can, but never more than
+	# `max_sink` (the lead, 12-17: a light blow sinks a little, only a heavy two-handed blow or a spear's lunge deep);
+	# past that the foot steps in toward the hips instead, and a back foot far behind comes up onto its toes.
+	var drop := 0.0
+	var legs := {}
+	for sd: String in ["_r", "_l"]:
+		var hip0 := g * _global_of(bones[StringName("upper_leg" + sd)] as Node3D)
+		var knee0 := g * _global_of(bones[StringName("lower_leg" + sd)] as Node3D)
+		var ank0 := g * _global_of(bones[StringName("foot" + sd)] as Node3D)
+		var leg := (hip0.distance_to(knee0) + knee0.distance_to(ank0)) * 0.995
+		legs[sd] = [hip0, leg]
+		var t: Vector3 = targets[sd]
+		var horiz := Vector2(t.x - hip0.x, t.z - hip0.z).length()
+		if horiz < leg:
+			drop = maxf(drop, (hip0.y - t.y) - sqrt(leg * leg - horiz * horiz))
+	drop = minf(drop, max_sink)
+	# A blow's step moves the feet only after the sink is settled: the step never lowers the body (a blade's height at
+	# contact is the keys'), and a foot that cannot reach its stepped place steps as far as the leg allows.
+	if step != Vector3.ZERO:
+		targets["_l"] = (targets["_l"] as Vector3) + Vector3(0.0, step.y, step.x) * w
+		targets["_r"] = (targets["_r"] as Vector3) + Vector3(0.0, 0.0, step.z) * w
+	var heel := {}
+	for sd: String in ["_r", "_l"]:
+		var hip0: Vector3 = legs[sd][0]
+		var leg: float = legs[sd][1]
+		var t: Vector3 = targets[sd]
+		var v := hip0.y - drop * w - t.y
+		var h := Vector2(t.x - hip0.x, t.z - hip0.z)
+		var room := sqrt(maxf(leg * leg - v * v, 0.0)) * 0.98
+		if h.length() > room and h.length() > 1e-5:
+			h = h * (room / h.length())
+			t = Vector3(hip0.x + h.x, t.y, hip0.z + h.y)
+		# The back foot far behind the hips rises onto its toes (heel up), the ankle lifted by the toes' lever.
+		var k := clampf((h.length() / maxf(leg, 1e-4) - 0.45) / 0.3, 0.0, 1.0) if sd == "_r" and h.y < 0.0 and feet != Vector3.ZERO else 0.0
+		if k > 0.0:
+			heel[sd] = deg_to_rad(32.0) * k
+			t.y += sin(float(heel[sd])) * 2.2 * S
+		targets[sd] = t
+	if drop > 0.0:
+		(bones[&"hips"] as Node3D).position.y -= drop * w
+	for sd: String in ["_r", "_l"]:
+		var up_n := bones[StringName("upper_leg" + sd)] as Node3D
+		var lo_n := bones[StringName("lower_leg" + sd)] as Node3D
+		var ft_n := bones[StringName("foot" + sd)] as Node3D
+		var rest_ft := _rest_in_body(StringName("foot" + sd))
+		var rest_fwd := rest_ft.basis.orthonormalized()
+		var hip := g * _global_of(up_n)
+		var knee := g * _global_of(lo_n)
+		var ankle := g * _global_of(ft_n)
+		var target: Vector3 = targets[sd]
+		var l1 := hip.distance_to(knee)
+		var l2 := knee.distance_to(ankle)
+		var to := target - hip
+		var d := clampf(to.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.0005)
+		var dir := to.normalized()
+		# The foot's heading: the stance's, or where the pose pointed it.
+		var fb := (g.basis * _gbasis_of(ft_n)).orthonormalized()
+		var cur := fb * (rest_fwd.inverse() * Vector3(0, 0, 1))
+		var yaw := atan2(cur.x, cur.z) if Vector2(cur.x, cur.z).length() > 0.05 else 0.0
+		if yaws.has(sd):
+			yaw = lerp_angle(yaw, float(yaws[sd]), w)
+		# The knee goes over the toes, as a real knee does.
+		var toes := Vector3(sin(yaw), 0.0, cos(yaw))
+		var bend := toes - dir * toes.dot(dir)
+		if bend.length_squared() < 1e-6:
+			bend = (knee - hip) - dir * (knee - hip).dot(dir)
+		bend = bend.normalized()
+		var a := acos(clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0))
+		var knee_new := hip + (dir * cos(a) + bend * sin(a)) * l1
+		var ankle_new := hip + dir * d
+		_turn_bone(up_n, g, knee - hip, knee_new - hip)
+		var knee_now := g * _global_of(lo_n)
+		_turn_bone(lo_n, g, (g * _global_of(ft_n)) - knee_now, ankle_new - knee_now)
+		# Flat, turned only about the vertical.
+		fb = (g.basis * _gbasis_of(ft_n)).orthonormalized()
+		var flat := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, float(heel.get(sd, 0.0)) * w) * rest_fwd
+		_set_gbasis(ft_n, g.basis.inverse() * (fb.slerp(flat, w) if fb.is_conformal() else flat))
+
+
+func _global_of(n: Node3D) -> Vector3:
+	return n.global_position if n.is_inside_tree() else _body_space(n).origin
+
+
+func _gbasis_of(n: Node3D) -> Basis:
+	return n.global_basis if n.is_inside_tree() else _body_space(n).basis
+
+
+func _set_gbasis(n: Node3D, b: Basis) -> void:
+	if n.is_inside_tree():
+		var sc := n.global_basis.get_scale()
+		n.global_basis = b.orthonormalized().scaled_local(sc)
+	else:
+		var par := n.get_parent() as Node3D
+		n.basis = _body_space(par).basis.inverse() * b if par != _body else b
+
+
+func _body_space(n: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var cur := n
+	while cur != null and cur != _body:
+		t = cur.transform * t
+		cur = cur.get_parent() as Node3D
+	return t
+
+
+## Turns a bone (about its own origin, in the body's frame) so that `from` (body frame) comes to lie along `to`.
+func _turn_bone(n: Node3D, g: Transform3D, from: Vector3, to: Vector3) -> void:
+	if from.length_squared() < 1e-10 or to.length_squared() < 1e-10:
+		return
+	var f := from.normalized()
+	var t := to.normalized()
+	var ax := f.cross(t)
+	if ax.length_squared() < 1e-12:
+		return
+	var rot := Basis(ax.normalized(), f.signed_angle_to(t, ax.normalized()))
+	var cur := (g.basis * _gbasis_of(n))
+	_set_gbasis(n, g.basis.inverse() * (rot * cur))
 
 
 ## Hands that must meet the gear they hold (the pose asks, the held items decide; see set_pose).
@@ -590,14 +794,46 @@ func _gear_ik(g: Vector3) -> void:
 				var fk_fist := hand_l.global_position + (hand_l.global_position - elbow).normalized() * FIST_DROP * S
 				target = fk_fist.lerp(target, g.x)
 				pole = elbow.lerp(pole, g.x)
-			reach(&"_l", target, pole, FIST_DROP * S, 1.4 * S)
+			# A hand that lies on the haft reaches less far than a straight one: slide it on until it is really there.
+			var least := minf(GRIP_MIN * S, y_full)
+			while _take(&"_l", target, main.global_transform.basis.y, pole, g.x, Vector3(0.0, -FIST_DROP * S, 0.0), true) > 0.003 \
+					and g.x > 0.999 and grip.position.y > least + 0.001:
+				grip.position.y = maxf(grip.position.y - 0.4 * S, least)
+				target = grip.global_position
 	var bow := _held_with(&"set_draw_amount")
 	if bow != null:
 		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
 			bow.call(&"set_draw_amount", g.y)
 		var nock := bow.get_node_or_null("StringNock") as Node3D
 		if nock != null and g.y > 0.02:
-			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.9, 0.1, -0.35), FIST_DROP * S, 1.4 * S)
+			_take(&"_r", nock.global_position, bow.global_transform.basis.y, torso.global_transform * Vector3(-0.9, 0.1, -0.35), 1.0,
+				HandMesh.string_at(true, float((desc.get("physique", {}) as Dictionary).get("hand", RigPhysique.HAND)) / RigPhysique.HAND), false)
+
+
+## Puts a hand ON something long: `at` (world) comes to the point `hook` of the hand, the thing's direction `axis` lies
+## across the palm with the thumb toward its head, and round it the hand turns the way that bends the wrist least. The
+## arm then reaches for that wrist. `w` = how far the hand has left the way the pose held it. `slant`: lies as a
+## handle does (VoxelGear.GRIP_SLANT); a bowstring lies straight across the fingers. Returns by how much (m) the arm was
+## too short.
+func _take(side: StringName, at: Vector3, axis: Vector3, pole: Vector3, w: float, hook: Vector3, slant: bool) -> float:
+	var hand: Node3D = bones[StringName("hand" + side)]
+	var lo: Node3D = bones[StringName("lower_arm" + side)]
+	var size := global_transform.basis.get_scale().y
+	var was := hand.global_transform.basis.orthonormalized()
+	axis = axis.normalized()
+	var turned := was
+	for i in 3:
+		var back := (lo.global_position - at).normalized()
+		var y := back - axis * back.dot(axis)
+		y = y.normalized() if y.length_squared() > 0.001 else (was.y - axis * was.y.dot(axis)).normalized()
+		turned = Basis(y.cross(axis), y, axis)
+		if slant:
+			turned = turned * RigPoseKit.UNSLANT
+		if w < 0.999:
+			turned = was.slerp(turned, w)
+		reach(side, at - turned * hook * size, pole, 0.0, 1.4 * S)
+	hand.global_basis = turned.scaled(Vector3.ONE * size) * (_bind_inv.get(StringName("hand" + side), Basis.IDENTITY) as Basis)
+	return hand.global_position.distance_to(at - turned * hook * size)
 
 
 func _held_with(method: StringName) -> Node3D:

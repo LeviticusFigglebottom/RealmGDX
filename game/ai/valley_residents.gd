@@ -563,6 +563,8 @@ func tick(dt: float, players: Array = []) -> void:
 			a.drawn = want_draw
 			if want_draw:
 				a.pose_every = _pose_every(a, eyes)
+				if a.anim != null:
+					a.anim.plant_on = a.pose_every == 1      # feet planted only where they are seen up close
 				if a.pose_every > 1 and (frame + a.eid) % a.pose_every != 0:
 					a.pose_accum += dt              # this frame's time joins the next pose
 					a.rig.position = a.pos

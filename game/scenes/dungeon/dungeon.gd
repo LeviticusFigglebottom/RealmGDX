@@ -1047,8 +1047,12 @@ func start_visual_tiles() -> void:
 	var tiles := _xz_tiles(vol.get_size(), visual_chunk_voxels)
 	var meshes: Array = []
 	meshes.resize(tiles.size())
+	# P1 perf (round eight): same-looking solid faces merged (VoxelVolume.build_mesh_merged: the same picture, the
+	# Flagon's tiles were 13.5 M vertices and a 150-200 ms GPU upload behind play)
+	var merged := vol.has_method(&"build_mesh_merged") and OS.get_environment("REALM_NO_MERGED_MESH") == ""
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void:
-		meshes[i] = vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
+		meshes[i] = vol.build_mesh_merged(tiles[i].position, tiles[i].end, sc, off) if merged \
+			else vol.build_mesh(tiles[i].position, tiles[i].end, sc, off),
 		tiles.size(), -1, true, "dungeon visual tiles")
 	# The collision chunks' greedy face soup is also what the solid voxels cast (WS9b, world/shadow_proxy.gd), so
 	# it is built even without collision.

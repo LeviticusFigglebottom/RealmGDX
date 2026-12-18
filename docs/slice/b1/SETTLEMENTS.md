@@ -578,3 +578,67 @@ Camera places for the PC (seed 1, region on, New Journey without a Chronicle pla
 the positions come from the Chronicle's plan, read `region.design.settlement_recs[i].arrival` and `.pos`): stand at each
 `arrival` at 10:30 and look at `pos`: hamlet_1 (27, -691) toward (60, -700); hamlet_2 (-464, -268) toward (-480, -300);
 hamlet_3 (-190, 527) toward (-180, 560). Then from each centre a full circle at 10:30 and at 19:00 (lamps, people at the inn).
+
+## 18. Inns by variant, house looks, the plot hook (the lead's 01:42 list, items 1 and 2)
+
+**Inns.** `rules.inns` lists the variants: `coaching_inn` (the M4 tavern: two storeys, jettied, wealth 2 and up),
+`alehouse` (a CottageGrammar longhouse: long and low, wealth 0 to 1), `inn_house` (a townhouse: tall and narrow, wealth 1
+and up), `wayside_inn` (a shop house, any wealth). `SettlementPlanner.inn_variant` gives each settlement one its wealth allows,
+not yet taken in the valley while others last, weighted by the seed and by the variant's `trades`. The building stays
+`type: "tavern"`, `role: "inn"` (people, doors, beds, animals key on those); what grows is its `model`. Seeds 1 to 8: all four
+models stand, no valley repeats one.
+
+**Looks.** A house's look is its walls and roof (CottageGrammar INFILL and ROOF tokens). `SettlementPlanner.looks_for` lists a
+place's looks: the biome's own walls and roofs first (data/biomes `settlement.materials.walls`, `roof_styles`), then the
+trade's (`rules.looks.by_trade`), paired so that each new look changes both, turned by the seed. Houses take them in turn,
+none on more than `looks.max_each` (2) buildings; the models that take one are `looks.models` (CottageGrammar's types; the
+M4 work buildings and the coaching inn keep their builders' materials). The look goes in the part's `style.look`, from there
+into the grammar ctx (`voxel_craft.gd`, two lines) and the prefab key (`voxel_craft_job.gd style_tag`: appended only when there
+is a look). `cottage_grammar.gd plan_for` applies it after every draw, so no draw moves: two lines for the roof (not
+terracotta in an alpine biome), two for the walls. Without `ctx.look` nothing changes: Belorgard passes none.
+`signature(rec).models` counts `model_key` (model plus look); `test_settlement_looks` holds every settlement of seeds 1 to 8
+to 2 of a look, and no two settlements of a valley to one set of looks.
+
+**The plot hook** (`SettlementPlanner.plots_of(rec)`, signature in docs/cloud/STATUS_F.md): per building its plot polygon
+(street edge to the back of the yard, counter-clockwise), the rule footprint, the plan door and its 0.5 m cell, the path pad
+centres, the yard and field rects, and `keep_free` (house + 0.5 m, a 2 x 2 m apron before the door, each path step, the strip
+along the street). Built from fields the planner now stores in each building (`edge`, `front`, `tangent`, `plot_depth`,
+`plot_half`, `path`, `path_half_m`, `yard`, `field`, `model`, `look`). Gated in `test_settlement_looks` (every plot holds its
+house and door, its path reaches the street, no house stands in another plot's keep_free).
+
+**Shared files edited:** `game/world/grammar/cottage_grammar.gd` (`plan_for`: ctx.look, four lines and a trace),
+`voxel_craft.gd` (`grow_structure`: ctx.look into the grammar ctx), `voxel_craft_job.gd` (`style_tag`: the look appended).
+
+**The Fenothas inn threshold (item 3).** Probed headless (the grown coaching inn, voxels along the line in from its door):
+nothing stands from 0.6 m outside the door to 2.4 m inside it at any height a walker meets; there the first table's bench
+begins (2.4 to 2.7 m, 0.8 m high), the table follows (2.9 to 3.8 m). The walker aimed at a point 2 m past the inside step,
+3.05 m in: inside that table. So the sill and steps were not the fault. `settlement_walk.gd` now aims 0.8 m past the inside step
+(about 1.9 m in) and passes only within 0.6 m of it. The longhouse inn is clear 4.5 m in; the townhouse and shop-house inns
+have a rug (one voxel) from 2.2 m and a wall 3.9 m in. Not run in play here (no GPU).
+
+## 19. First impressions: water work by the water, a landmark everywhere, open views from the arrival
+
+**Water work.** A trade's `work_by_water` (data: `fish` -> `fishery`) waits for a frontage near the river: the planner
+first finds the street point nearest the river (`RegionPlan.river_at`, every 4 m of every street), and while the work
+waits a plot farther than that plus `plots.water_slack_m` (18 m) takes a home instead; when only the work's room is left,
+such a frontage stays empty. After `plots.water_patience` (60) tries it takes the next plot. Seeds 1 to 8, the three
+fisheries: 90 m (unchanged), 157 -> 126 m, 134 -> 94 m from the river; each nearer it than its settlement's centre.
+
+**A landmark for every settlement.** When a trade's own landmarks are all taken in the valley, the settlement takes the
+first landmark of any trade not yet there (seed 8: the cloth hamlet had none, now a chapel).
+
+**Open views.** The arrival (where the road brings a traveller in, `rec.arrival`) depends only on the plan's roads and the
+streets, so it is computed before the plots (`_arrival`, the same code as before). Once the landmark and the inn stand, no
+later plot may cross the line from the arrival to either, `plots.sight_m` (4 m) wide times `rural_spread`; a home simply
+skips that frontage, a work building after 12 tries no longer waits. `tools/landmark_sight.gd` measures it (eye 1.7 m over
+the arrival, a point 4 m over the building's floor, the ground with its pads and every other building as a 5 m box):
+
+| seeds 1 to 8, 24 settlements | before | after |
+|---|---|---|
+| landmark seen from the arrival | 19 | 24 |
+| inn seen from the arrival | 20 | 24 |
+
+**Dungeon toasts.** `SettlementEntrances.enter_line` / `out_line`: "Entered the Barrow near Draunbrook", "Came out at
+the ... near ..." (the POI's name from `data/biomes/_pois.json`, the nearest settlement of the region). Belorgard's portal
+keeps its own lines. Every entrance still leads into the one barrow (slot 0) until the dungeon roster is wired
+(`docs/slice/dungeon-roster/PROPOSAL.md`, the lead's decisions).

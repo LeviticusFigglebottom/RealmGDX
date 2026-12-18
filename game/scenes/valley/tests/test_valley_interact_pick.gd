@@ -44,6 +44,9 @@ func _run() -> void:
 	lv.prefs_dir = tmp
 	lv.enable_autosave = false
 	root.add_child(lv)
+	var t_wait := Time.get_ticks_msec()          # the valley is up when its world and hero are (a cap, not a clock)
+	while (lv.world == null or lv.player_actor == null) and Time.get_ticks_msec() - t_wait < 90000:
+		await process_frame
 	await _settle(6)
 	var board := ValleyDeeds.NOTICE_BOARD_POS
 	var gy := float(lv.world.landscape.ground_y_at(board.x, board.z + 2.0)) + 0.1
