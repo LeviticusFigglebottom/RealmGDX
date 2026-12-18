@@ -46,7 +46,10 @@ const _L_HANG := {wrist = Vector3(6.4, 1.2, 2.0), out = Vector3(1.0, 0.0, 0.0)}
 const _L_WARD := {wrist = Vector3(4.8, 5.2, 5.6), out = Vector3(0.6, 0.2, 0.8), pole = Vector3(0.6, -0.8, -0.3)}
 ## The same ward lower, before the left hip (the trunk is hardly turned: at the dagger's height the hand crossed the face
 ## from the front-left in the wind-ups, test_windup_pose_face).
-const _L_WARD_LOW := {wrist = Vector3(5.6, 3.6, 4.6), out = Vector3(0.6, 0.2, 0.8), pole = Vector3(0.6, -0.8, -0.3)}
+## Round twelve (the lead: it lay flat on the chest like a hand on the heart): forward of the chest by about 20 cm, the
+## forearm reaching out and the hand angled open toward the foe, at the old height (higher, at 4.6, it crossed the face
+## from the front, face 86/98; was wrist 5.6, 3.6, 4.6).
+const _L_WARD_LOW := {wrist = Vector3(5.2, 3.6, 6.2), out = Vector3(0.8, 0.3, 0.5), pole = Vector3(0.6, -0.8, -0.3)}
 ## Round eleven (the lead: the lone sword's fist sat on the hip at the ready): the fist forward of the right hip, the elbow
 ## in by the side, the point out at the foe's belly, a little down.
 const _R_POINT_FWD := {fist = Vector3(-6.80, 2.00, 4.00), fwd = Vector3(-0.12, 0.00, 0.99), up = Vector3(-0.64, 0.77, -0.08), pole = Vector3(-1.00, -0.60, -0.20)}
@@ -182,7 +185,9 @@ const STANCES := {
 			# foe, the free hand up and forward at the breast, warding.
 			# Round eleven (the lead: from the front the blade still read sideways): the wrist turned in, the point at the foe
 			# (the trunk is turned 34 degrees; fwd was (0.15, 0.55, 0.82)).
-			r = {fist = Vector3(-7.80, 2.40, 3.00), fwd = Vector3(0.45, 0.45, 0.77), up = Vector3(0.17, 0.81, -0.57), pole = Vector3(-0.60, -0.60, -0.50)},
+			# Round twelve (the lead: from the front the blade was foreshortened to a dot): about 30 degrees right of the foe
+			# and 20 up, so its length shows (probe_facing: weapon yaw was +5).
+			r = {fist = Vector3(-7.80, 2.40, 3.00), fwd = Vector3(0.05, 0.35, 0.94), up = Vector3(-0.20, 0.92, -0.33), pole = Vector3(-0.60, -0.60, -0.50)},
 			l = _L_WARD},
 		block = {torso = Vector3(0, 10, 0), head = Vector3(0, -10, 0),
 			r = {fist = Vector3(-3.6, 6.0, 6.2), fwd = Vector3(0.82, 0.52, 0.22), up = Vector3(-0.15, 0.58, -0.80), pole = Vector3(-1.00, -0.10, -0.20)}, l = _L_GUARD},
@@ -278,7 +283,11 @@ const ATTACKS := {
 		r = {fist = Vector3(-4.5, 5.2, 6.0), fwd = Vector3(0.0, 0.0, 1.0), up = Vector3(1.0, 0.0, 0.0)},
 		l = {wrist = Vector3(7.4, 1.8, -0.6), out = Vector3(1.0, 0.0, 0.0), pole = Vector3(0.3, -0.3, -1.0)}},
 	&"blade_left_end": {torso = Vector3(0, -35, 0), head = Vector3(0, 25, 0),
-		r = {fist = Vector3(-8.4, 4.6, 3.0), fwd = Vector3(-0.75, -0.10, 0.65), up = Vector3(-0.64, -0.13, -0.76), pole = Vector3(-1.00, -0.50, 0.00)}},
+		# Round twelve (the lead: a true backhand that keeps its leading edge forward, so the edge need not flip): the arm
+		# out at the right at shoulder height, the blade 20 degrees right of the trunk's front and level, the hand turned so
+		# the edge that led through the cut still faces the sweep (right and back). It was fist (-8.4, 4.6, 3.0), the blade
+		# 49 degrees right and the TRAILING edge forward (up (-0.64, -0.13, -0.76)), which made the edge roll change edge at t19.
+		r = {fist = Vector3(-9.0, 5.6, 3.0), fwd = Vector3(-0.34, 0.00, 0.94), up = Vector3(0.94, 0.00, 0.34), pole = Vector3(-1.00, -0.50, 0.00)}},
 	# Raised beside the head, a voxel further out and back than the cut's own line, the face turned away from
 	# the fist: from the front three-quarter the arm frames the face instead of lying across it (AI round 3).
 	# The empty guard hand drops out and down for balance while the sword goes up (combat-anim, lead 12-16: left
