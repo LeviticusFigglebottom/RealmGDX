@@ -118,6 +118,9 @@ round the people's grip (`life.points` `weapon_r`, `weapon_l`: the middle of the
 
 - **Three variants:** bare (coat `bare`); ragged (outfits `skeleton_rags`, `skeleton_sword`, coat `peat`); mailed (`skeleton_mail`,
   `skeleton_axe`, coat `tomb`). Weapons are outfits, so that a whole crowd of them is still one draw.
+- **Mail** is painted with the painter's `"kind": "weave"` spots: rows of rings two texels across, every other row set over by
+  half a ring, counted in the strip's own texels (a dark gap under each ring, a pale glint on its crown), rust at the hems and
+  round the tears. Any species or outfit can use it.
 - **Every piece is rigid on one bone**, so the figure can come apart. The heap, the rise, the fall and the reassembly are written in
   the generator as where each piece lies on the floor, and worked back to joint values there (`locals_of`, `sequence`).
 - **Clips:** `stand`, `walk`, `rear` and `strike` (one hand), `rear_2h` and `strike_2h`, `hurt`, `dead` (falls apart, 0.9 s),
@@ -167,7 +170,7 @@ round the people's grip (`life.points` `weapon_r`, `weapon_l`: the middle of the
 `CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
 0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
 
-## Gates (2026-12-17; the first six rerun with integration ef298243 merged in, the rest as of 0c73f7d5)
+## Gates (2026-12-18: test_creatures 182/182 rerun on integration abe8c832 merged with the weave; 2026-12-17: the first six rerun with integration ef298243 merged in, the rest as of 0c73f7d5)
 
 | Gate | Result |
 | --- | --- |
@@ -220,3 +223,7 @@ Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the dra
   `spider_hiss_1`) in `game/audio/creature_sounds.json`, not in `sounds.json`: three gates of other lanes count exactly 146 entries
   there. Combat-feel's catalogue check has to read both files; the note is in the requests folder.
 - **The skeleton's heap** has its legs out long beside the pile: thigh and shin are one chain in this rig and cannot lie apart.
+- **The rider's stirrup leather at the gallop** waits for combat-anim's seat (c8050682), still not in integration abe8c832.
+- **Wolf and spider hurt and wind-up voices** wait on a ruling: read `creature_sounds.json` beside `sounds.json`, or move them in
+  and raise the three counts of 146 (note in `requests/prod-combat-feel.md`, 2026-12-18).
+- **skeleton_risen in play** is combat-feel's mapping in DungeonBestiary (asked 2026-12-18); scenes retakes the vault frames after.
