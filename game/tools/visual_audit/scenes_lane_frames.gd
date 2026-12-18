@@ -829,7 +829,77 @@ func _play_tick(tag: String) -> void:
 		await _save("play_%02d_t%03d_%s" % [_play_n, int(t), tag])
 
 
+## A walkable route over the vault's floor from `a` to `b` (world metres), as a player would pick it: a breadth-first
+## search on a 0.5 m grid of floor cells with 1.8 m of headroom and a body's width clear of stone, then thinned to
+## the turns. Empty when there is none.
+func _vault_route(w: Node, a: Vector3, b: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var vb: DungeonBuilder = w.get("builder")
+	var cfg: DungeonSceneConfig = w.call("_ensure_scene_config")
+	if vb == null or cfg == null:
+		return out
+	const STEP := 8
+	var to_v := func(p: Vector3) -> Vector3: return p / cfg.voxel_scale - cfg.voxel_offset
+	var to_w := func(v: Vector3) -> Vector3: return (v + cfg.voxel_offset) * cfg.voxel_scale
+	var av: Vector3 = to_v.call(a)
+	var bv: Vector3 = to_v.call(b)
+	var fy := floori(av.y + 0.1)
+	var open := func(x: int, z: int) -> bool:
+		if not vb.solid(x, fy - 1, z):
+			return false
+		for dx: int in [-4, 0, 4]:
+			for dz: int in [-4, 0, 4]:
+				for y in [fy, fy + 10, fy + 20, fy + 28]:
+					if vb.solid(x + dx, y, z + dz):
+						return false
+		return true
+	var start := Vector2i(roundi(av.x / STEP), roundi(av.z / STEP))
+	var goal := Vector2i(roundi(bv.x / STEP), roundi(bv.z / STEP))
+	var prev := {start: start}
+	var q: Array[Vector2i] = [start]
+	var best_c := start
+	var best_d := INF
+	var qi := 0
+	while qi < q.size() and qi < 40000:
+		var c: Vector2i = q[qi]
+		qi += 1
+		var dd := Vector2(c - goal).length()
+		if dd < best_d:
+			best_d = dd
+			best_c = c
+		if c == goal:
+			break
+		for n: Vector2i in [c + Vector2i(1, 0), c + Vector2i(-1, 0), c + Vector2i(0, 1), c + Vector2i(0, -1)]:
+			if prev.has(n):
+				continue
+			if not bool(open.call(n.x * STEP, n.y * STEP)) and n != goal:
+				continue
+			prev[n] = c
+			q.append(n)
+	var cells: Array[Vector2i] = []
+	var cur := best_c
+	while cur != start:
+		cells.push_front(cur)
+		cur = prev[cur]
+	# thin to the turns
+	var last_dir := Vector2i.ZERO
+	for i in cells.size():
+		var dir := cells[i] - (cells[i - 1] if i > 0 else start)
+		if i == cells.size() - 1 or (i + 1 < cells.size() and cells[i + 1] - cells[i] != dir):
+			out.append(to_w.call(Vector3(cells[i].x * STEP + 0.5, fy, cells[i].y * STEP + 0.5)))
+		last_dir = dir
+	return out
+
+
 func _play_walk(w: Node, hero: Node3D, hpc: Object, goal: Vector3, near: float, give_up: float, tag: String) -> float:
+	# along the route's turns, then the goal itself
+	var route := _vault_route(w, hero.global_position, goal)
+	for i in maxi(0, route.size() - 1):
+		await _play_walk_straight(w, hero, hpc, route[i], 0.45, 20.0, tag)
+	return await _play_walk_straight(w, hero, hpc, goal, near, give_up, tag)
+
+
+func _play_walk_straight(w: Node, hero: Node3D, hpc: Object, goal: Vector3, near: float, give_up: float, tag: String) -> float:
 	var vf: Node = w.get("vault_fight")
 	var best: DungeonBestiary = vf.get("bestiary") if vf != null else null
 	var sl := int(w.get("local_slot"))
