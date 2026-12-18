@@ -15,6 +15,14 @@ gets, or it is not offered.**
   rewrote it from CRLF to LF; took theirs and re-added the c-config preload and `merge_combat` call; the hooks in
   `main_menu.gd` and `living_valley.gd` are still in place; toolchain rebuilt after each merge that changed `gdx/` or
   added classes). Line numbers in "Shared files edited" are on the `c8ac3ee2` merge.
+- Merged integration `6453f306` (`56ebff07`): conflicts in `schema.json` (integration appended `world.generator`;
+  its knob order kept, the knob given `reach: chronicle`, since Chronicle reads it (`worldgen.cpp`), and
+  `test_config_chronicle_reach` grows two Chronicles for it like every chronicle knob) and `test_m6_integrated.gd`
+  (kept the offered-widget checks; integration's 276-knob count kept). `gen_knob_ids --check` up to date,
+  `config_docs.py` regenerates `CONFIG_SCHEMA.md` unchanged. Trial merge of `claude/cloud-c-integ-fix` (`42091d2e`,
+  which appends `start.place`) on top, in a scratch worktree, not pushed: conflicts in the same two files, both
+  mechanical (keep `world.generator`'s `reach` then append `start.place`; keep the offered-widget checks); after that
+  `config_reach check` 0 errors (W2 for `start.place`, hidden, counted pending), `gen_knob_ids --check` up to date.
 - `c8ac3ee2` made `ValleyWorld.build_valley` adopt the plan's hamlets as the session's roster (`_adopt_plan_roster`)
   before it counts the places a player can arrive in; the region test's R1 builder does the same (R0 caught it).
 - Finished the WIP `e904a04a`: the schema gives each of the 19 rules the country round Belorgard reads (the region:
