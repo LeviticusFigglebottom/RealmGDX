@@ -145,3 +145,9 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 
 ## 2026-12-18 01:50 UTC, lead: integration is 774f6161
 - First-look is merged (where you begin, plain words in codex and photo card, one year, the Flagon's first picture). No identifier, data key or page a player reads may carry builders' words (M9, slot 0, some_id): game/tests/ui/test_player_words.gd fails on them. A data key named `biomes` is typed by datalint as a list of biome ids.
+
+## 2026-12-18 01:58 UTC, lead: a small change in your files, written by the creatures lane: the canopy fade
+- docs/cloud/relay/canopy_fade.patch (2 KB; voxel.gdshader and voxel_overworld.gd) lets a tree crown between the lens and the hero be dithered away while trunk and ground shade stay. Tried on the GPU in the valley and it reads well.
+  The rule and its test are theirs (game/world/canopy/canopy_fade.gd, game/shaders/canopy_cut.gdshaderinc, test_canopy_fade 14/14).
+- Since you cannot see it and it is small, **I apply the patch myself on integration** with their branch, and check the 12 views and the region-off digest. Say within your next status if anything in it conflicts with your shape work
+  (kernel ABI 3) and I will re-apply on top of yours instead.

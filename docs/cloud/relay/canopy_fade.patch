@@ -1,0 +1,56 @@
+--- a/game/shaders/voxel.gdshader
++++ b/game/shaders/voxel.gdshader
+@@ -49,7 +49,10 @@
+ const float HANG = 11.0;     // VoxelPalette.Surface.HANG: strands hanging from a ceiling, tips move
+ const float SEEP = 12.0;     // VoxelPalette.Surface.SEEP: a wet streak; a slick of water creeps down it
+ 
++#include "res://shaders/canopy_cut.gdshaderinc"   // CanopyFade: tree crowns between the lens and a fight (off unless a material sets canopy_cut)
++
+ void vertex() {
++	canopy_foot_y = canopy_foot(MODEL_MATRIX);
+ 	float sway = UV.x;
+ 	foliage = sway > 0.0 ? 1.0 : 0.0;
+ 	openness = COLOR.a;
+@@ -104,6 +107,9 @@
+ }
+ 
+ void fragment() {
++	if (canopy_cut_test(world_pos, FRAGCOORD.xy, CAMERA_POSITION_WORLD, IN_SHADOW_PASS)) {
++		discard;
++	}
+ 	vec3 alb = COLOR.rgb * albedo_gain;
+ 	float rough = 0.92;
+ 	float spec = 0.25;
+--- a/game/world/grammar/voxel_overworld.gd
++++ b/game/world/grammar/voxel_overworld.gd
+@@ -23,6 +23,7 @@
+ var _mat: ShaderMaterial
+ var _glow: ShaderMaterial
+ var _terrain_mat: ShaderMaterial
++var _tree_mat: ShaderMaterial
+ var _terrain_root: Node3D
+ var _lod_timer := 0.0
+ var bank: Bank
+@@ -66,6 +67,14 @@
+ 	return _mat
+ 
+ 
++## The near trees' own copy of the voxel material: CanopyFade (world/canopy/canopy_fade.gd) cuts their crowns out of
++## the way of a fight through it, and buildings, hedges and far trees, which keep `material()`, are never cut.
++func tree_material() -> ShaderMaterial:
++	if _tree_mat == null:
++		_tree_mat = material().duplicate() as ShaderMaterial
++	return _tree_mat
++
++
+ ## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
+ func terrain_material() -> ShaderMaterial:
+ 	if _terrain_mat == null:
+@@ -590,6 +599,7 @@
+ 		var mmi := _mmi(root, "%s_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2] as Mesh, list2)
+ 		mmi.position = centre
+ 		mmi.visibility_range_end = TREE_NEAR_M
++		mmi.material_override = tree_material()      # the same look; its own uniforms (canopy_cut)
+ 		var far := _mmi(root, "%s_far_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2 + Bank.FAR_SUFFIX] as Mesh, list2)
+ 		far.position = centre
+ 		far.visibility_range_begin = TREE_NEAR_M

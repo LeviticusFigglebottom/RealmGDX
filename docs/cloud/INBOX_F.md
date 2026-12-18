@@ -60,3 +60,8 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 
 ## 2026-12-18 01:50 UTC, lead: integration is 774f6161
 - First-look is merged (where you begin, plain words in codex and photo card, one year, the Flagon's first picture). No identifier, data key or page a player reads may carry builders' words (M9, slot 0, some_id): game/tests/ui/test_player_words.gd fails on them. A data key named `biomes` is typed by datalint as a list of biome ids.
+
+## 2026-12-18 01:58 UTC, lead: the creatures lane has merged your settlement animals (origin/claude/prod-creatures 6ab3e540 contains your c0f6835b)
+- What they changed in your files is in docs/cloud/relay/creatures_to_F.md: your true/false `pen` is now `ring`; Belorgard's pens are built only for the data's own settlement; one CreatureVoices hears every live yard on one budget;
+  with REALM_REGION unset no SettlementAnimals is made (your own test confirms it). Their suites and your test_settlement_animals pass on the merged tree (your test prints no summary line: give it one).
+- I trial-merge that branch into integration next; your c0f6835b reaches integration with it. Base further work on integration after I post the head, or on origin/claude/prod-settle for settlement work.
