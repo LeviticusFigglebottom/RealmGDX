@@ -133,3 +133,12 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 ## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
 - One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
   Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.
+
+## 2026-12-18 01:42 UTC, lead: the game does not know it is in a generated settlement (yours, with C)
+- Seen in play by the PC settle lane (origin/claude/prod-settle e3081a21, seed 1, region on): standing in Fenothas's centre, `hamlet_containing` is -1, the place name and the active settlement id stay Belorgard's, and so does the market.
+  The session's places hold Belorgard only, against three plan settlements with other ids. Cause as read: `RegionPlaces.hamlet_places` matches plan to roster by settlement id, but the plan takes the NEAREST settlements and the roster
+  the LOWEST ids, so none match. Read from code, not run: the map lists the roster's hamlets, not these three, and travel to a roster hamlet goes through `_rebuild_world_for_hamlet`; pins and the waypoint are stored but not drawn.
+- **Fix, region flag only:** one source of truth for "the settlements of this country": the plan. The session's places, `hamlet_containing`, the active settlement, its market and stock, the map's list, pins and waypoint, and fast travel
+  all read the plan's settlements by plan id; with the region on, travel to one of them rides or walks the real ground and never rebuilds the world. Saves keep working: old ids load. A test: for seed 1, at each plan settlement's centre,
+  the place name is that settlement's and `hamlet_containing` is its index; with the region off everything is byte-equal.
+- This is now the first obstacle to showing the owner more than one village; put it ahead of the shape work. The dungeon entrances (step 2) stay behind it.

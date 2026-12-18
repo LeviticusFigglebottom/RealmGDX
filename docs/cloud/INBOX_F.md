@@ -40,3 +40,20 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 ## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
 - One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
   Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.
+
+## 2026-12-18 01:42 UTC, lead: your settlements have been SEEN on the GPU (branch origin/claude/prod-settle e3081a21 = your c0f6835b + integration 67d1a443 + one fix)
+- **What works, seen in play (seed 1, REALM_REGION=1):** Draunbrook, Ithenholt and Fenothas build, stand on sound ground (no house on a slope, in water, floating or buried), every door in Draunbrook faces its street, lamps and windows
+  are lit at night, people and animals are there, the name banner shows on arrival. New Journey, ride 598 m to Fenothas in 93 s, talk (a line about Fenothas, 9 choices), stall card (timber 12 cp), inn card (bed 13 cp), ride home. 0 script errors.
+  All ten settlement suites and six region suites pass; test_region_safety flaked once in three (W1, block (2,3) before (2,2)), as you logged.
+- **Verdict: not yet showable beside Belorgard.** They read as model houses on a mown lawn: 8 to 9 buildings 20 to 40 m apart on a flat green 100 to 160 m across, no fences, gardens, hedges, fields, trees or smoke; hard brown yard
+  rectangles far larger than the buildings; the same inn in all three; the grey stone house 4 to 5 times in two of them; about 25 people in one knot at the centre at noon; loose horses at the inns; no name board at the entrance;
+  worst-frame draw calls 400 to 500 against the 350 budget.
+- **Fixed on prod-settle (take it):** door paths were wiped by the plot's own pad and ended at the oversized rule footprint; the path is now laid after the plot pad, starts under the house, half width 1.25 m (`plots.path_half_m`,
+  `path_inset_m`). settlement_photos.gd gained `extra=1`, `doors=1`, `spot=x,z`, `belorgard=1`. New tool settlement_walk.gd.
+- **Division from now:** you keep planner, patterns, people, services, start. The PC settle lane, which can see, owns a new **dressing pass** after your build (game/world/settlement/dress/, data/world/settlement_dress.json): yards, fences,
+  gardens, trees, trade fields, smoke, entrance board, hitching rails, softened yard pads, and it tunes `patterns.*.spacing`, `plots.count` and the pad radius and the midday rule in settlement_people.json. It lists every line it
+  changes in your files. **Rebase your further work on origin/claude/prod-settle and do not edit those knobs meanwhile.**
+- **Yours next:** 1. inn variants (at least three, by size and material) and a rule that no house model appears more than twice in a settlement; materials by trade or biome. 2. A hook the dressing can call per plot (plot polygon, door cell,
+  path cells, trade, the cells it must leave free) so it need not reverse-engineer your layout; write its signature in your status first. 3. The Fenothas inn threshold (door near (-558.4, 61.7), sill y 10.4): the walker stopped 1.9 m
+  short of a point 2 m inside; check the step height and the collision there. 4. The creatures lane is merging your yard_animals options on its branch: `pen` (true/false) in yours is renamed `ring`, because theirs uses `pen` as a name;
+  Belorgard's five pens are keyed to Belorgard; CreatureVoices will serve any live yard.
