@@ -55,7 +55,8 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 
 ## Phase A round eight (2026-12-18, on integration `abe8c832`)
 
-**His own view is the game's first person.** `frames/r8_handover_hero_room.png` and `frames/r8_handover_larder_barracks.png`:
+**His own view is the game's first person.** `frames/r8_handover_hero_room.png` (taken with the 0.3 s hold, below) and
+`frames/r8_handover_larder.png` (the alcove's wall first, then the larder; final code):
 the hero backs from 3.6 m to 0.45 m off a wall and out again, one frame every 0.1 s, read left to right (`roster_sheet.gd
 handover=1`; in the larder and barracks a step aside so the wall behind him is stone, not the door). When the indoor lens comes inside 1.25 m of his head
 (level) it blends to his eye over 0.22 s and the weapons lane's view model comes up: hands, weapon, the shield's rim. Out
@@ -74,7 +75,8 @@ needed in the first-person code (note in `requests/weapons.md`).
   each other and the lens pumps a few centimetres either side of 1.25 m. The distance the hand-over is judged on now
   follows the lens in at once and lets out over 0.25 s (`INTERIOR_OWN_SMOOTH_S`); a teleport resets it. A 0.3 s hold
   tried first still flipped in the hero room; a plain quarter-second smoothing made `test_camera_lock_mouse` flaky (the
-  lens there sits at 1.28 m on average).
+  lens there sits at 1.28 m on average). With the final rule the seven rooms read 0 flips over their last 30 frames,
+  the cistern 1 (settling in); in the last hero-room strip the lens stopped at 1.37 m and he stayed over the shoulder.
 
 **The alcove** (item 2): a small light goes with his eye while the view is his own (`InteriorView.own_view`, 0.9 m behind
 and 0.25 m above the lens, energy 0.7, reach 4 m, falloff 1.0). The first try (at the lens, 0.9, falloff 1.4) turned a
@@ -110,6 +112,9 @@ are on new frames. No crash this round (`+0x30c692a`).
 - The first frame of the hand-over still shows his helmet large beside the rising sword (one frame, 0.1 s).
 - Over the shoulder unlocked at 1.6 m the helmet and shield still read big (about a seventh of the frame by area, a third
   of the width). Moving further right than 0.70 m costs more than it gives (see above). Locked fights frame him smaller.
+- In the barracks strip he walked back onto the bed and sat (hands go on sitting, by combat-anim's rule) while the view was
+  still his own: 0.3 s with only the wall and the chest in view, no body, no hands. Sitting in his own view should hand
+  back first; not done this round.
 - In the spider fight he is in his own view more often than not: the cistern's walls are near wherever he backs.
 - Door jambs cut near the lens show as a dithered curtain (`r8_goblin_fight` kill_1, `r8_crypt` hit_0): cut, as asked,
   but the dither reads as smoke at that size.
