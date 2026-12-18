@@ -272,4 +272,72 @@ an interact filter. A PC look at the falls from beyond 170 m (rocks should fade 
 - Core list: restarted at 19:20 UTC (the first run shared its log folder with another lane's run and its results
   could not be told apart; discarded).
 
-GATES_SECTION
+## Hand-over (seventh session, integration `07954815`)
+
+Branch `claude/cloud-c-integ-fix`; merged `abe8c832` (`9184171f`, clean) and then `07954815` (`d9b9cdf6`, clean).
+All gates below ran on the `07954815` merge (`d9b9cdf6` plus this README), Linux headless, Godot 4.8-beta5, the
+lane's own rebuilt Chronicle/voxel/figure libraries (toolchain rerun after the knob commit).
+
+### Commits of this session
+
+| Commit | What it fixes |
+|---|---|
+| `c730698a` | `start.place` knob, ONE commit: appended last in `data/config/schema.json` `knobs` (`start_place = 275`), enum `hub, hamlet_1..hamlet_4`, default `hub`, tier hidden, **scope `player`**; `knob_ids.h` (gen_knob_ids.py) and `docs/CONFIG_SCHEMA.md` (config_docs.py) regenerated; test_m6_integrated 275 -> 276 (dynamic knob 276th -> 277th). No Windows DLL. |
+| `ee64fa8e` | Chronicle `why()` "kind 24": core cure in `chronicle/theme/theme.cpp`, check `m4_regressions [5]`. |
+| `8d0b7476` | `static func region_on() -> bool` on ValleyWorld, test `test_valley_region_on`. |
+
+**Why scope `player`.** As a world-scope knob (the default) `start.place` entered the Chronicle's KNOB chunk, and
+**all six Chronicle goldens moved at year 0** (e.g. old_empire y0 `0xf7f3...968b` -> `0x96bb...1b85`). No sim system
+reads where a journey starts, and in multiplayer it is each player's own choice, so it is `player` scope, like
+`camera.default` and `combat.style`; the 6 goldens are then unchanged. GameSession passes player-scope overrides
+through `config_overrides` as before, so `ValleyWorld.start_place()` reads it unchanged. The planner also accepts
+`any` (`SettlementPlanner.start_record`); the enum does not offer it, as the INBOX spec says (add it later
+append-only if wanted). Neither `claude/cloud-c-config` (`36ddb8bd`) nor `claude/cloud-c-region` (`982ed7e6`) has
+`start.place` in its schema, so there is no duplicate.
+
+**`why()` writes "kind 24": cause and cure.** `Chronicle::why` (chronicle_gd.cpp) prints `theme::describe` for every
+event of the chain; `describe` had no case for four kinds the simulation emits, EK_FOUNDED (1), EK_ARMY_RAISED (24),
+EK_ARMY_DISBANDED (25) and EK_OFFICE_GRANTED (28), so they fell to `default: "EVENT     kind %u"`. (26,
+EK_CAPITAL_MOVED, already had a sentence.) An army raised is the cause of most war events, so "kind 24" turned up
+in why chains. Cure in the core: sentences for those four and for the secret plot kinds 9, 10, 29 that a chain can
+reach. Presentation only (no hash, save or digest reads describe): 6/6 goldens unchanged. New check
+`m4_regressions [5]`: 40 years of old_empire, shattered_provinces, dark_age (29,439 events): before 492 unworded
+(kinds 1, 28, 24, 25), after 0. `ChronicleFormat.UNWORDED_EVENTS` (GDScript) stays as the fallback for an older DLL.
+
+**`region_on()`.** Wraps the switch `build_valley` already read (`REALM_REGION == "1"`), and `build_valley` now asks
+it (same answer). `JourneyPlaces.region_on()` already forwards to it when it exists; the test checks both agree
+for `1`, `0` and empty.
+
+**Camped-cart fix vs the scenes merge.** The scenes lane's picker (`action_context_interact` candidates,
+living_valley.gd ~2441) still takes caravans from `ValleyCaravanParties.nearest`, so a camped cart at the origin
+would again be a candidate. Kept. Failing-then-passing on the `07954815` merge: with the `nearest()` filter taken
+out `test_ws7_economy` 56/57 (`camped cart ... nearest=105`); with it 57/57.
+
+### Gates on `d9b9cdf6` (integration `07954815` merged)
+
+| Gate | Result |
+|---|---|
+| test_overhaul_p6b_live_combat | 11/11 (10 + P6B-08L, `off=0.00/0.01deg`, no fallback), exit 0 |
+| test_overhaul_p4_valley_world | 10/10, P4-06 `unranged=0`, exit 0 |
+| test_ws7_economy (cart CARAV) | 57/57 (56/57 without the filter) |
+| test_bandit_captain_notice | 8/8, exit 0 |
+| test_step0_core | 509/509 |
+| test_m6_integrated (276 knobs) | PASSED=17996 FAILED=0 |
+| test_valley_region_on (new) | 7/7 |
+| test_valley_interact_pick, test_settlement_start, test_grounded_props | 10/10, PASS, 54/54 |
+| Chronicle goldens (Linux CLI, `tests/goldens.sh`) | 6/6 OK |
+| chronicle m4_regressions | ALL PASS (incl. [5]) |
+| data_tools_ci.sh | 55/55 |
+| overhaul_checks_ci.sh | exit 0, pytest 69 passed; rig_scale, road_vignettes PASS; 4 NEEDS_PC as everywhere |
+
+Linux Chronicle library: rebuilt from this branch by `cloud_linux_toolchain.sh` (schema + theme change in it) and
+used by the Godot suites above. Windows DLL: not built, not committed (the lead builds it from `c730698a`/`ee64fa8e`).
+
+**Shared / PC-owned files edited this session:** `game/scenes/valley/valley_world.gd` (PC): new `region_on()` and the
+one `want_region` line in `build_valley`. `data/config/schema.json`, `chronicle/src/knob_ids.h`,
+`chronicle/theme/theme.cpp` (`describe` only), `docs/CONFIG_SCHEMA.md`, `game/scenes/menu/schema_config.gd`
+(comment count), `game/scenes/menu/tests/test_m6_integrated.gd`, `chronicle/tests/m4_regressions.cpp`.
+
+**Frames owed:** none (no visual change).
+
+**Not done:** the INBOX 01:14 StringName determinism scan was not in this session's brief.
