@@ -49,8 +49,8 @@ Then (`38811281` merged, word list grown at the first spot-check, fixes in): **1
 Now (`11bc98df` merged, word list grown again at the third-session spot-check, this session's fixes in): **12,692 in 175
 files gated**, 15,822 in 239 files with the audit-only scopes (`FINDINGS.md`). At `0df08346` (fifth session, new
 report-only scope `pc_models`): **12,694 in 175 files gated**, 20,666 in 320 files in all scopes; at `292dada3`:
-**12,714 in 180 files gated**, 20,687 in all scopes. The tables below are
-the audit-time snapshot.
+**12,714 in 180 files gated**, 20,687 in all scopes; at `ef298243`: 12,793 (12,790 with 49 and 50 fixed); at
+`abe8c832`: **12,792**; with 53-55 fixed: **12,773 in 185 files gated**. The tables below are the audit-time snapshot.
 
 ### Per category
 
@@ -317,6 +317,35 @@ cover). Measured file by file on this branch before (`dfd3702f`) and after the m
 | # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
 |---|---|---|---|---|---|
 | 48 | S3 | combat-feel (+12): `game/world/dungeons/barrow_halls.gd:176-290` (new: `goblin_tribe` lair, 4 light-pool colours), `dungeon_bestiary.gd` (`barrow` +1), `dungeon_occupants.gd:27` (`goblin_tribe` row), `game/world/interior_view.gd:59-61` (new: indoor rim/fill/key light colours); cloud D (+8): `game/world/region/region_pager.gd:670-679,829` (bridge browns, haze), `region_sites.gd:236` (`longhouse` structure kind for the byre), `region_design.gd:224` (`cart` in a planned-prop filter) | dungeon species and lair ids, light and bridge colours, a structure kind and a prop word | noun/palette/rule | The barrow still houses goblins and the 2 km valley still builds a longhouse byre and timber bridges in these browns; lights are mood, theme-neutral in practice. Owed by their lanes: colours with palettes as data (8), lair and structure kinds with 7 and 39. Weak: `cart` is a prop-op filter, nothing shown. |
+
+### Sixth- and seventh-session checks (at `ef298243` and `abe8c832`)
+
+New planners since `292dada3`: cloud F's settlements (`game/world/settlement/`, region flag only), cloud D's paged
+far country (`region_pager.gd`), the quest and dungeon groundwork (`game/quests/dynamic/`, `dungeon_roster.gd`),
+first-look's codex words and hero plates, combat-feel round six and the vault fight. Measured file by file before
+and after each merge (`baseline.json` "raised" has every file and line):
+
+- `ef298243` (merged at `74776080`): **gated 12,714 -> 12,793** (+79: cloud F +38, cloud D +2, first-look +39 net).
+  The quest and dungeon groundwork and five of cloud F's files add **none** (they read data).
+- `abe8c832` (merged at `93f8249d`): **gated 12,790 -> 12,792** (+2: combat-feel's second-fire light pools in
+  `barrow_halls.gd:241,271`), `boot` +2 (`game/scenes/dungeon/vault_fight.gd` bone-dust ramp), `pc_models` +1
+  (`game/combat/dungeon_fight.gd` `steel`).
+- This lane's fixes since: 12,792 -> **12,773** (49, 50, 53, 54, two compiled-token lines marked).
+
+| # | Sev. | Where | Hardcoded | Cat. | Under `prehistoric` |
+|---|---|---|---|---|---|
+| 49 | S3 | `game/core/chronicle_format.gd` `UNWORDED_EVENTS` (integ-fix): words for the event kinds the compiled chronicle writes as "kind 24" ("an army is raised", "the capital is moved", fallback "something the annals do not name") | event words | noun/rule | Chronicle lines about armies and capitals in a world of bands. **Fixed**: `chronicle/tags.json` `unworded_events`, `unworded_fallback` (`ChronicleFormat.unworded_event`). |
+| 50 | S2 | `game/world/settlement/settlement_planner.gd:696-748` (cloud F): every settlement on a road gets a `tavern`; homes default `cottage`, rich add `townhouse`, poor drop `townhouse`/`shop_house` | building types added by rule | noun | Every road settlement grows a tavern, whatever the theme. **Fixed**: `structures/hamlet_roles.json` `settlement_types` (`HamletTheme.settlement_lodging_type`, `settlement_types`); a theme that names no lodging gets none by rule. |
+| 51 | S3 | cloud F ids: role and door kind `inn` (`settlement_planner.gd:699,748`, `settlement_people.gd:81,183,280,345`, `settlement_doors.gd:20,124,202`, craft prefix `settlement_inn`), `settlement_crowd.gd:44` (`LOOK_ROLE` `innkeep` -> `innkeeper` look id), rule keys `inn_roads`/`inn_wealth` in `data/world/settlement_rules.json` | role, door-kind and look ids | noun | Ids, not text: nothing is shown, and the building type behind the role is now the theme's (50). Renaming them changes plans, door metadata and craft keys (CONTENT_VERSION). Accepted as ids until roles are designed with 7 and 39; the look id belongs with the people data (39). |
+| 52 | S3 | first-look: `game/ui/codex/codex_words.gd` (new: the codex's coin/purse/forge/guild/cart words, 53 hits, 23 moved from `world_codex_screen.gd`), `game/ui/hud/hero_plates.gd` (PC HUD: `iron` plate tints, sword/longsword/mace labels) | codex words, HUD weapon labels and tints | rule/noun | The codex explains coin and forges; the HUD names a longsword. `codex_words.gd` is one table already: move it whole to `ui/codex_words.json` when first-look is done with it (owed by first-look / PC after Phase A); weapon labels with 47. |
+| 53 | S3 | `game/world/settlement/settlement_services.gd:297-382` (cloud F): the stall and bed cards and toasts ("Buy %s for %d cp", "Your purse", "The Inn", "Slept the night at the inn of %s"), card material `forge_iron` | shown text, currency unit, art-kit material | rule/noun | A prehistoric settlement sells in copper pennies at an inn with an iron card. **Fixed**: `settlements/services.json` (`SettlementServices.word`, card material through `_with_material`); the code keeps neutral stand-ins only. |
+| 54 | S3 | `game/core/chronicle_format.gd:16` `MONTH_NAMES` (with the unused copy `quest_director.gd:23`); copies in `game/ui/calendar_hud.gd:35` (used by `game/ui/kit/player_words.gd:66`) and `game/scenes/menu/menu_format.gd:11` (PC) | month names (rest of 24) | noun | Dates in quests and the chronicle say Firstthaw and Snowend. **Fixed in core**: `chronicle/calendar.json` `months` (`ChronicleFormat.month_names`); the compiled chronicle writes months as numbers, so nothing has to match it. The HUD and menu copies are PC-owned: owed after Phase A (call `ChronicleFormat.month_names()`). |
+| 55 | S3 | `game/quests/quest_director.gd:585-587`, `game/quests/m5_beat_engine.gd:1244`: the `#site#` of a threat quest, "%s Outskirts" and "The Wolf Ridge above %s" (not in the word list) | shown place words | noun | Harmless words, but fixed text in two engines. **Fixed**: `quests/director_prose.json` `bindings` and `quests/resolution_branches.json` `prose` (`site_outskirts`, `site_wolf_ridge`). |
+
+Also from these merges, folded into 48 (owed by their lanes): `region_pager.gd:35-37` far-country wood/water/road
+colours (cloud D, `ef298243`), `barrow_halls.gd:241,271` second-fire light pools (combat-feel, `abe8c832`). Report only:
+`vault_fight.gd:410-411` bone-dust ramp (prod-scenes), `dungeon_fight.gd:179` `steel` (the weapon-trail preset
+key, moved unchanged out of `living_valley.gd`), `region_sites.gd:355` `longhouse` byre type (48, with 7).
 
 ## What a prehistoric run would see today
 
