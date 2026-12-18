@@ -21,6 +21,7 @@ const PEOPLE: Array = [
 	["mower, scythe", &"scythe", &"", &"mow", &"commoner"],
 	["drinker, tankard", &"tankard", &"", &"stand_drink", &"commoner"],
 	["clerk, ledger", &"", &"ledger", &"tally", &"commoner"],
+	["water carrier, pail", &"pail", &"", &"", &"commoner"],
 	["watch, spear and lantern", &"spear", &"lantern", &"guard", &"commoner"],
 ]
 ## [name, weapon, shield, on guard]

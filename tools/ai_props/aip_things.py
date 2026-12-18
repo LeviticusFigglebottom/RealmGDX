@@ -425,8 +425,8 @@ def tools():
     s = held()                                                         # scythe: snath, two grips, a long curved blade
     s.box(0, 0, -9, 0, 0, 19, "wood_l")
     s.box(0, 0, 4, 0, 0, 5, "wood")
-    s.box(0, -2, 0, 0, -1, 0, "wood_d")                                # grips
-    s.box(0, -2, 10, 0, -1, 10, "wood_d")
+    s.box(0, -2, 6, 0, -1, 6, "wood_d")                                # grips, where the two fists take it (AiProps.FIT)
+    s.box(0, -2, 13, 0, -1, 13, "wood_d")
     s.box(0, -1, 19, 0, 0, 20, "iron_d")                               # ring and tang
     pts = [(-1, 20), (-2, 21), (-3, 21), (-4, 21), (-5, 21), (-6, 21), (-7, 20), (-8, 20), (-9, 19), (-10, 19), (-11, 18), (-12, 17), (-13, 16)]
     for i, (y, z) in enumerate(pts):
@@ -437,10 +437,24 @@ def tools():
     out["scythe"] = s
 
     s = held()                                                         # tankard
-    s.rounded(-1, -1, 0, 1, 3, 2, "wood_d", 0)
-    s.box(-1, 0, 0, 1, 0, 2, "iron")
-    s.box(-1, 3, 0, 1, 3, 2, "foam")
-    s.box(0, 0, 3, 0, 2, 3, "iron")
+    # A staved mug held by its handle: modelled at twice the size and shown at half (AiProps.FIT), mouth toward the
+    # thumb (+z), the body beyond the knuckles (-y), the handle's bar in the fist.
+    for x in range(-2, 3):
+        for y in range(-7, -2):
+            if abs(x) == 2 and y in (-7, -3):
+                continue
+            rim = abs(x) == 2 or y in (-7, -3) or (abs(x) == 1 and y in (-7, -3))
+            for z in range(-3, 4):
+                if z == 3 and not rim:
+                    s.put(x, y, z, "foam")
+                elif z in (-2, 2) and (abs(x) == 2 or y in (-7, -3)):
+                    s.put(x, y, z, "iron")
+                else:
+                    s.put(x, y, z, "wood_d" if (x + y) % 2 == 0 else "wood")
+    s.box(-1, -6, 4, 1, -4, 4, "foam")                                 # the head stands above the rim
+    s.box(0, -2, 2, 0, 0, 2, "iron")                                   # handle: two lugs and the bar
+    s.box(0, -2, -2, 0, 0, -2, "iron")
+    s.box(0, 0, -2, 0, 0, 2, "iron")
     out["tankard"] = s
 
     s = held()                                                         # fire poker
@@ -471,10 +485,16 @@ def tools():
     out["spear"] = s
 
     s = held()                                                         # ledger
-    s.box(-2, 1, 0, 2, 1, 5, "leather")
-    s.box(-2, 2, 0, 1, 2, 5, "page")
-    s.box(2, 2, 0, 2, 2, 5, "leather")
-    s.put(0, 2, 2, "red")
+    # An open ledger, modelled at twice the size and shown at half (AiProps.FIT): leather boards, two blocks of pages
+    # with ruled lines, the gutter and a ribbon.
+    s.box(-4, 2, 0, 4, 2, 11, "leather")
+    s.box(0, 1, 0, 0, 1, 11, "leather")                                # the spine
+    for side in (-1, 1):
+        s.box(side * 1, 3, 1, side * 3, 3, 10, "page")
+        s.box(side * 1, 4, 1, side * 2, 4, 10, "page")                 # the pages rise toward the gutter
+        for z in (3, 5, 7, 9):
+            s.box(side * 1, 4, z, side * 2, 4, z, "leather")           # ruled lines of writing
+    s.box(0, 3, 0, 0, 3, 6, "red")                                     # ribbon in the gutter
     out["ledger"] = s
 
     s = held()                                                         # water pail
