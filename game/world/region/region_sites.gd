@@ -439,6 +439,9 @@ func prefab(part: Dictionary) -> Dictionary:
 	if part.has("look"):                 # the dressing's materials for this building (SettlementDress._styles)
 		part = part.duplicate()
 		part["style"] = part["look"]
+	if part.has("prefab_seed"):          # a variant (requests/worldgen.md, round ten): plots of one variant share it
+		part = part.duplicate()
+		part["seed"] = int(part["prefab_seed"])
 	var key := CraftJob.key_of(part)
 	_mutex.lock()
 	var pf: Variant = _prefabs.get(key)
@@ -494,6 +497,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 	var faces := PackedVector3Array()
 	var dressed := st.has("dress")       # a dressed settlement site: its small props join the dress mesh (one draw)
 	var dbatch := Kit.Batch.new()
+	var inst := {}                       # prefab mesh id -> {mesh, xfs, tints, wears, shadow}: the variants
 	var sbatch := Kit.Batch.new()        # and its buildings one mesh that casts shadows (one draw a pass, not one a house)
 	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
@@ -510,7 +514,16 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 		var msh: ArrayMesh = pf["mesh"]
 		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
-		if dressed:
+		if p.has("variant"):
+			# P1 perf (round ten): a variant is an instance of its prefab's one mesh (no vertices copied), with the
+			# plot's tint and wear; grouped per prefab below.
+			var ik := str(msh.get_instance_id())
+			if not inst.has(ik):
+				inst[ik] = {"mesh": msh, "xfs": [], "tints": [], "wears": [], "shadow": String(p["kind"]) == "structure"}
+			(inst[ik]["xfs"] as Array).append(xf)
+			(inst[ik]["tints"] as Array).append(p.get("tint", Color.WHITE))
+			(inst[ik]["wears"] as Array).append(float(p.get("wear", 0.0)))
+		elif dressed:
 			(sbatch if String(p["kind"]) == "structure" else dbatch).add_mesh(msh, xf)
 		else:
 			var mi := MeshInstance3D.new()
@@ -532,6 +545,13 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 			ol.distance_fade_length = 10.0
 			ol.position = xf * (l["pos"] as Vector3)
 			node.add_child(ol)
+	for ik2: String in inst:
+		var g: Dictionary = inst[ik2]
+		_mutex.lock()
+		var imi := Craft.instance_layer(g["mesh"], g["xfs"], g["tints"], g["wears"], mat, glow_mat)
+		_mutex.unlock()
+		imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(g["shadow"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(imi)
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
 	if dressed and not sbatch.is_empty():

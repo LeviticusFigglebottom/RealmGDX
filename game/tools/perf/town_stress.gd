@@ -15,6 +15,9 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 var _copies := 8
 var _hour := 21
 var _speed := 6.0
+## variants=1: the copies' buildings as variants (requests/worldgen.md): instances of the original's prefab meshes,
+## each with a slight tint, instead of batched copies of their vertices.
+var _variants := false
 var _rows: Array = []
 
 
@@ -24,6 +27,8 @@ func _run() -> void:
 			_copies = clampi(int(a.get_slice("=", 1)), 0, 24)
 		elif a.begins_with("hour="):
 			_hour = int(a.get_slice("=", 1))
+		elif a == "variants=1":
+			_variants = true
 		elif a.begins_with("speed="):
 			_speed = float(a.get_slice("=", 1))
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -117,6 +122,22 @@ func _run() -> void:
 		var dy := world.ground_y_at(c.x + off.x, c.y + off.y) - world.ground_y_at(c.x, c.y)
 		var out: Array = []
 		out.resize(sites.size())
+		var bsites := sites
+		if _variants:
+			bsites = []
+			for st0: Dictionary in sites:
+				var st1 := st0.duplicate()
+				var parts: Array = []
+				for pr: Dictionary in st0["parts"]:
+					var p1 := pr.duplicate()
+					if String(pr["kind"]) == "structure":
+						p1["variant"] = 0
+						var h := float(RealmRng.hash_string("%s%d" % [String(pr["id"]), k]) % 1000) / 1000.0
+						p1["tint"] = Color.from_hsv(0.08, 0.04, 0.94 + 0.12 * h)
+						p1["wear"] = h
+					parts.append(p1)
+				st1["parts"] = parts
+				bsites.append(st1)
 		var tw0 := Time.get_ticks_usec()
 		# One worker task for the copy's sites, as the pager builds a block (the meshers inside use the pool too: a
 		# group of builds waited on from the main thread can starve them). The main thread keeps drawing meanwhile.
@@ -124,7 +145,7 @@ func _run() -> void:
 		var glow := world.overworld.glow_material()
 		var task := WorkerThreadPool.add_task(func() -> void:
 			for i in sites.size():
-				out[i] = rg.sites_kit.build(sites[i], true, mat, glow), false, "town stress sites")
+				out[i] = rg.sites_kit.build(bsites[i], true, mat, glow), false, "town stress sites")
 		while not WorkerThreadPool.is_task_completed(task):
 			await process_frame
 		WorkerThreadPool.wait_for_task_completion(task)
@@ -167,6 +188,20 @@ func _run() -> void:
 			await process_frame
 	print("TOWN_STRESS build per copy (worker wall ms, sum of sites ms) %s; main-thread add ms %s" % [str(build_ms), str(add_ms)])
 	await _seconds(2.0)
+	# shots=1: the original town and the first copy from the same relative eye (the copy's buildings as variants
+	# with variants=1: their tint should read as the same houses in slightly different light, nothing more).
+	if OS.get_cmdline_user_args().has("shots=1") and not offsets.is_empty():
+		for pair: Array in [["town", Vector2.ZERO], ["copy0", offsets[0]]]:
+			var o: Vector2 = pair[1]
+			var eye2 := c + o + Vector2(-radius * 0.6, -radius * 0.6)
+			world.teleport_player(rider, Vector3(eye2.x - 3.0, world.ground_y_at(eye2.x - 3.0, eye2.y - 3.0) + 0.3, eye2.y - 3.0))
+			await _until(func() -> bool: return rg.collision_live(eye2.x, eye2.y), 30.0)
+			await _seconds(2.0)
+			cam.global_position = Vector3(eye2.x, world.ground_y_at(eye2.x, eye2.y) + 6.0, eye2.y)
+			cam.look_at(Vector3(c.x + o.x, world.ground_y_at(c.x + o.x, c.y + o.y) + 2.0, c.y + o.y))
+			cam.make_current()
+			await _seconds(1.5)
+			await _save("town_stress_%s" % pair[0])
 	await _ride("after", lv, world, rider, cam, path)
 	_write("town_stress.json", {"gpu": RenderingServer.get_video_adapter_name(), "town": rec["hamlet_id"],
 		"buildings": (rec["buildings"] as Array).size(), "copies": offsets.size(), "one_town": orig, "one_copy": one,
@@ -253,6 +288,8 @@ static func _tally(n: Node, t: Dictionary) -> void:
 			t["casters"] += 1
 	elif n is MultiMeshInstance3D:
 		t["multimesh"] += 1
+		if String(n.name) == "Variants":
+			t["variant_instances"] = int(t.get("variant_instances", 0)) + (n as MultiMeshInstance3D).multimesh.instance_count
 		if (n as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			t["casters"] += 1
 	elif n is OmniLight3D:

@@ -196,6 +196,33 @@ static func mesh_of(vol: VoxelVolume, from: Vector2i, to: Vector2i, scale: float
 	return vol.build_mesh(from, to, scale, offset)
 
 
+## P1 perf (round ten): repeats of one prefab (a settlement's building variants, requests/worldgen.md) as instances of
+## its one mesh: a MultiMeshInstance3D with a transform per plot, the plot's tint as the instance colour (multiplied
+## into the vertex colour; the sky term in alpha is left alone, so tint alpha is forced to 1) and its wear (0..1) as
+## custom data .r, for a material that reads INSTANCE_CUSTOM. The mesh's surfaces take `mat` / `glow_mat` (set once on
+## the shared mesh: the caller holds a lock if workers share it). Safe on a worker (the node is not in the tree).
+static func instance_layer(mesh: ArrayMesh, xfs: Array, tints: Array, wears: Array, mat: Material, glow_mat: Material) -> MultiMeshInstance3D:
+	for si in mesh.get_surface_count():
+		var want := glow_mat if mesh.surface_get_name(si) == "glow" else mat
+		if want != null and mesh.surface_get_material(si) != want:
+			mesh.surface_set_material(si, want)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+		var c: Color = tints[i] if i < tints.size() else Color.WHITE
+		mm.set_instance_color(i, Color(c.r, c.g, c.b, 1.0))
+		mm.set_instance_custom_data(i, Color(float(wears[i]) if i < wears.size() else 0.0, 0.0, 0.0, 0.0))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Variants"
+	mmi.multimesh = mm
+	return mmi
+
+
 static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array) -> void:
 	var sz := vol.get_size()
 	var data := vol.get_data()
