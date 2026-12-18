@@ -1,0 +1,46 @@
+extends SceneTree
+## HamletPeople name rules (headless): a rule may be a list of [text, weight] or a single string
+## (docs/CULTURES.md "Grammar": `rules{symbol: [[text, weight, gloss?], ...]}`, or a single string).
+##   N1  single-string rules expand: wellfolk `family` (-> <nisba>), goblin_warren and imperial `given_f`
+##       give real names, not "", for 40 entities each
+##   N2  a single-string terminal (imperial `cognomen_rufus`) gives its own text
+##   N3  same seed and entity give the same name twice (deterministic); two entities differ somewhere
+##   N4  list-only cultures (hearthfolk given_m / family) still give names in bounds
+##   godot --headless --path game --script res://people/tests/test_hamlet_people_names.gd
+
+var _fails := 0
+var _checks := 0
+
+
+func _ok(cond: bool, what: String) -> void:
+	_checks += 1
+	if not cond:
+		_fails += 1
+		print("FAIL ", what)
+
+
+func _initialize() -> void:
+	for pair: Array in [["wellfolk", "family"], ["goblin_warren", "given_f"], ["imperial", "given_f"]]:
+		var empty := 0
+		for e in 40:
+			if HamletPeople.generate(pair[0], pair[1], 11, 1000 + e) == "":
+				empty += 1
+		_ok(empty == 0, "N1 %s.%s: %d of 40 empty" % [pair[0], pair[1], empty])
+	var ruf := HamletPeople.generate("imperial", "cognomen_rufus", 11, 7)
+	_ok(ruf == "Rufus", "N2 imperial cognomen_rufus = '%s'" % ruf)
+	var a := HamletPeople.generate("wellfolk", "family", 5, 42)
+	var b := HamletPeople.generate("wellfolk", "family", 5, 42)
+	_ok(a == b, "N3 same draw twice: '%s' vs '%s'" % [a, b])
+	var seen := {}
+	for e in 20:
+		seen[HamletPeople.generate("wellfolk", "family", 5, e)] = true
+	_ok(seen.size() > 1, "N3 twenty wellfolk families are all '%s'" % a)
+	for rule: String in ["given_m", "family"]:
+		var bad := 0
+		for e in 40:
+			var n := HamletPeople.generate("hearthfolk", rule, 3, e)
+			if n.length() < 3 or n.length() > 13:
+				bad += 1
+		_ok(bad == 0, "N4 hearthfolk.%s: %d of 40 out of bounds" % [rule, bad])
+	print("test_hamlet_people_names: %d/%d" % [_checks - _fails, _checks])
+	quit(1 if _fails > 0 else 0)
