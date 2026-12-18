@@ -62,6 +62,12 @@ var visuals := true
 var animals: Array[Animal] = []
 var counts := {"deer": 0, "rabbit": 0, "birds": 0, "crow": 0, "boar": 0, "fox": 0, "fleeing": 0, "wary": 0, "drawn": 0, "stood_ground": 0, "ambling": 0}
 var keep_out: Array = []       # [{c: Vector2, r: float, what}]
+## The outlying settlements, from their plans: no wild animal within `r` (the houses, streets and centre pieces and a
+## margin); the shy ones (SHY) come into the ring out to `e` only at dawn and dusk (wildlife.json placement.settlements).
+var towns: Array = []          # [{c: Vector2, r: float, e: float, id}]
+var hour := 12.0               # the AI clock's hour; AiDirector sets it every tick
+var town_leavers := 0          # animals sent out of a settlement's edge as the light came (telemetry, tests)
+const SHY := ["deer", "boar", "fox", "rabbit"]
 var flee_events := 0
 
 var _doc: Dictionary = {}
@@ -91,6 +97,7 @@ var _stream_wait := 0.0          # the cells are looked at five times a second (
 ## Region on (cloud L fauna): (species, Vector2) -> bool, whether a herd of that species belongs at a point of the
 ## country (RegionFauna.wildlife_allows, by the biomes there). Unset = everywhere, as before; Belorgard always.
 var allow_fn := Callable()
+var _twilight: Array = [[4.5, 7.5], [18.0, 21.5]]
 
 
 func setup(p_world: Object, opts: Dictionary = {}) -> void:
@@ -140,7 +147,14 @@ func _ground(x: float, z: float) -> float:
 	return 0.0
 
 
-func _place_ok(p: Vector2) -> bool:
+## `species` "" is any animal; `edges`: a shy one may stand in a settlement's edge ring (at placement, and at twilight).
+func _place_ok(p: Vector2, species := "", edges := true) -> bool:
+	for t: Dictionary in towns:
+		var dt := p.distance_to(t["c"] as Vector2)
+		if dt < float(t["r"]) and not (species in ["birds", "crow"]):
+			return false
+		if dt < float(t["e"]) and species in SHY and not edges:
+			return false
 	if streamed:
 		if not _area.has_point(p):
 			return false
@@ -196,12 +210,61 @@ func _place_all(landmarks: Dictionary) -> void:
 			var h := h_v as Dictionary
 			var c: Vector2 = h["pos"]
 			if not ValleyLandscapeBuilder.WORLD_BOUNDS.has_point(c):
-				keep_out.append({"c": c, "r": float(h["radius_m"]) + 20.0, "what": "hamlet"})
+				var ring := town_ring(_settlement_rec(c), c, float(h["radius_m"]), pl.get("settlements", {}) as Dictionary)
+				ring["id"] = int(h.get("idx", -1))
+				towns.append(ring)
+		var tw: Variant = (pl.get("settlements", {}) as Dictionary).get("twilight_h")
+		if tw is Array and not (tw as Array).is_empty():
+			_twilight = tw
 		return                    # cells are placed round the players as they go (_stream_cells)
 	var half := int(ceil(_bounds / cell))
 	for cz in range(-half, half):
 		for cx in range(-half, half):
 			_place_cell(cx, cz)
+
+
+## The settlement record the region planned at `c` ({} when it has none).
+func _settlement_rec(c: Vector2) -> Dictionary:
+	var rg: Variant = world.get(&"region") if world != null else null
+	var ds: Variant = (rg as Object).get(&"design") if rg is Object else null
+	if not (ds is Object) or not (&"settlement_recs" in (ds as Object)):
+		return {}
+	return SettlementPlanner.record_at((ds as Object).get(&"settlement_recs") as Array, c)
+
+
+## A settlement's rings: `r` reaches past its farthest house, street and centre piece by `margin_m` (never less than the
+## hamlet's own radius), `e` a further `edge_m`. Without a plan, the hamlet's radius and 20 m as before.
+static func town_ring(rec: Dictionary, c: Vector2, radius_m: float, knobs: Dictionary) -> Dictionary:
+	var margin := float(knobs.get("margin_m", 8.0))
+	var edge := float(knobs.get("edge_m", 20.0))
+	if rec.is_empty():
+		return {"c": c, "r": radius_m + 20.0, "e": radius_m + 20.0 + edge}
+	var far := 0.0
+	for b: Dictionary in rec.get("buildings", []):
+		far = maxf(far, (b["pos"] as Vector2).distance_to(c) + (b["half"] as Vector2).length())
+	for st: Dictionary in rec.get("streets", []):
+		for q: Vector2 in st["points"]:
+			far = maxf(far, q.distance_to(c))
+	for pc: Dictionary in rec.get("centre_pieces", []):
+		far = maxf(far, (pc["pos"] as Vector2).distance_to(c) + 2.0)
+	var r := maxf(far + margin, float(rec.get("radius", radius_m)))
+	return {"c": c, "r": r, "e": r + edge}
+
+
+## Dawn or dusk by the AI clock (wildlife.json placement.settlements.twilight_h).
+func twilight() -> bool:
+	for w: Variant in _twilight:
+		if hour >= float((w as Array)[0]) and hour < float((w as Array)[1]):
+			return true
+	return false
+
+
+## The settlement whose edge ring (or nearer) `p` is in; {} when none.
+func in_town_edge(p: Vector2) -> Dictionary:
+	for t: Dictionary in towns:
+		if p.distance_to(t["c"] as Vector2) < float(t["e"]):
+			return t
+	return {}
 
 
 ## Places one 64 m cell's herd (or none) from the world seed: the same animals whenever it is placed.
@@ -395,6 +458,7 @@ func tick(dt: float, threats: Array) -> void:
 		if _stream_wait <= 0.0:
 			_stream_wait = 0.2
 			_stream_cells(threats)
+	var day := not towns.is_empty() and not twilight()
 	for a: Animal in animals:
 		a.t += dt
 		var near := INF
@@ -433,6 +497,8 @@ func tick(dt: float, threats: Array) -> void:
 					break
 		match a.state:
 			GRAZE:
+				if day and a.walk_to == Vector2.INF and a.species in SHY and a.t > 2.0 and near > radius * _wary_mult:
+					_leave_town(a)
 				if a.walk_to != Vector2.INF and near > radius * _wary_mult and cart_near == Vector2.INF:
 					ambling += 1
 					_amble(a, dt)
@@ -551,7 +617,7 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 			d *= float(amb[2])
 		var p := a.pos + Vector2(sin(ang), cos(ang)) * d
 		var lv := _level(a, p, ang)
-		if not lv.is_empty() and (lv[0] as Vector2).distance_to(a.home) < 8.0 and _place_ok(lv[0]):
+		if not lv.is_empty() and (lv[0] as Vector2).distance_to(a.home) < 8.0 and _place_ok(lv[0], a.species, twilight()):
 			p = lv[0]
 			a.stand_yaw = float(lv[1])
 			if amb.is_empty():
@@ -561,6 +627,31 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 			else:
 				a.walk_to = p
 				a.head_down = false
+
+
+## Day has come and a shy animal is in a settlement's edge ring: it walks out, away from the middle, to a level place
+## past the ring, and grazes there (its home now).
+func _leave_town(a: Animal) -> void:
+	var t := in_town_edge(a.pos)
+	if t.is_empty():
+		return
+	var c: Vector2 = t["c"]
+	var out := a.pos - c
+	out = out.normalized() if out.length() > 0.1 else Vector2(sin(a.yaw), cos(a.yaw))
+	for k in 7:
+		var dir := out.rotated(0.35 * float((k + 1) >> 1) * (1.0 if k & 1 else -1.0))
+		var to := c + dir * (float(t["e"]) + 3.0)
+		var lv := _level(a, to, atan2(dir.x, dir.y))
+		if not lv.is_empty():
+			to = lv[0]
+		if _place_ok(to, a.species, false):
+			a.walk_to = to
+			a.home = to
+			a.stand_yaw = float(lv[1]) if not lv.is_empty() else INF
+			a.head_down = false
+			town_leavers += 1
+			return
+	a.t = 0.0                    # nowhere level to go: looks again in two seconds
 
 
 ## One step of an amble: turn, walk, arrive and put the head back down.
@@ -592,7 +683,8 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 	var to := a.pos + away * dist
 	# Never into the town, a camp or the river: turn along the edge instead.
 	var tries := 0
-	while not _place_ok(to) and tries < 6:
+	var tw := twilight()
+	while not (_place_ok(to, a.species, tw) and _place_ok(a.pos.lerp(to, 0.5), a.species, tw)) and tries < 6:
 		tries += 1
 		away = away.rotated(0.6 if (a.id & 1) == 0 else -0.6)
 		to = a.pos + away * dist

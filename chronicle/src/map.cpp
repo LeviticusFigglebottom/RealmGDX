@@ -42,6 +42,7 @@ struct Fbm {
 } // namespace
 
 void generate_map_terrain(World& w) {
+    if (w.P.gen_v2) { generate_map_v2(w); return; }
     Map& m = w.map;
     const Params& P = w.P;
     m.cell_vox = 256;
@@ -105,6 +106,15 @@ void cell_resources(const World& w, i32 cx, i32 cz, fx out[NUM_RES]) {
     fx hi = fx_max(0, fx_sub(FXR(m.height[i], 255), F(5, 10)));
     out[RES_ORE] = fx_mul(fx_mul(fx_max(0, fx_sub(lode, F(35, 100))), fx_add(F(3, 10), fx_mul(hi, fx_from_int(6)))), w.P.resource_richness);
     out[RES_WATER] = b == BC_WATER ? FX_ONE : 0;
+    if (!m.water.empty()) {                              // v2: the registry biome's habitability; rivers are water
+        u8 rb = m.rbiome[i];
+        if (rb < w.wd.biomes.size()) {
+            fx hab = fx_add(FXR(2, 10), fx_mul(FXR(8, 10), w.wd.biomes[rb].hab));
+            out[RES_FERTILITY] = fx_mul(out[RES_FERTILITY], hab);
+            out[RES_PASTURE] = fx_mul(out[RES_PASTURE], hab);
+        }
+        if (m.water[i] != 0) out[RES_WATER] = FX_ONE;
+    }
 }
 
 void assign_map_provinces(World& w) {
