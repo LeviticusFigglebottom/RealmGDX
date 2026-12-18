@@ -687,10 +687,12 @@ func _land(v: LivingValley) -> void:
 ## From the Flagon's door to Ser Aldric's yard, by day.
 func _yard(v: LivingValley) -> void:
 	v.atmosphere_rig.set_hour(10.0)
+	if v.ai_director != null:
+		v.ai_director.set_hour(10.0)                 # the people keep their own clock: without this they stay at dusk
 	var e := FlagonDoor.of(v).entry()
 	var p0: Vector3 = (e["outside"] as Vector3) + (e["out_dir"] as Vector3) * 1.5
 	await _stand(v, p0, p0 + Vector3(10, 0, 8))
-	if String(_a.get("yard", "")) == "walk":
+	if String(_a.get("yard", "walk")) == "walk":
 		await _walk_to(v, [Vector3(-14, 0, -11), Vector3(2, 0, -1), Vector3(12, 0, 8), Vector3(27, 0, 12.5), Vector3(31, 0, 14)], "60_yard", 1.6, 70.0)
 	# The yard itself, from each side and from within (the straight walk from the square ends against a hand cart).
 	var yard := Vector3(34.0, 0.0, 16.0)

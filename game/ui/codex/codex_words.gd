@@ -10,6 +10,7 @@ extends RefCounted
 ## Pure and static; preload it, no class_name.
 
 const DATA_REL := "ui/codex_words.json"
+const PlayerWordsT := preload("res://ui/kit/player_words.gd")
 const COIN := ValleyDeeds.COIN_WORD
 
 static var _data: Dictionary = {}
@@ -162,10 +163,7 @@ static func page(entry: Dictionary, known: bool) -> Dictionary:
 ## The registries still carry some names of our own world (a glassmakers' island, a northern sea); the game's world has
 ## its own. `names` in the data lists each with what is said instead.
 static func our_names(t: String) -> String:
-	for n: Variant in data().get("names", []):
-		if t.contains(String(n[0])):
-			t = t.replace(String(n[0]), String(n[1]))
-	return t
+	return PlayerWordsT.our_names(t)
 
 
 static func _title(t: String) -> String:

@@ -7,6 +7,8 @@ extends SceneTree
 ##   PW5  the almanac, the pause menu and the Chronicle say the same year
 ##   PW7  a save labelled with the Chronicle's name for the village shows the village's; other labels stay
 ##   PW8  the region plan in the tree, switched on, puts its own hamlets in the list
+##   PW9  names of our own world outside the codex: every one the game's scripts carry in a line of text is put right by
+##        PlayerWords.our_names, and the notice toast shows them so
 ##   PW6  control: the scan finds the words it is there to find
 ##   godot --headless --path game --script res://tests/ui/test_player_words.gd
 
@@ -15,7 +17,7 @@ const Words := preload("res://ui/codex/codex_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
 
-const GATES := 8
+const GATES := 9
 
 var _passed := 0
 var _failed := 0
@@ -52,7 +54,55 @@ func _control() -> void:
 	_gate("PW6", missed.is_empty() and wrong.is_empty(), "the scan knows builders' words from a player's", "missed %s, wrongly caught %s" % [missed, wrong])
 
 
+## Every quoted text in the game's scripts (not tests, not tools, not comments) that names a place or people of our
+## own world: [file, name, text].
+func _our_world_lines() -> Array:
+	var re := RegEx.create_from_string(Scan.OUR_WORLD)
+	var lit := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var out := []
+	var dirs := ["res://"]
+	while not dirs.is_empty():
+		var d: String = dirs.pop_back()
+		for sub: String in DirAccess.get_directories_at(d):
+			if not (sub in ["tests", "tools", "addons", ".godot", "bin"]):
+				dirs.append(d.path_join(sub))
+		for f: String in DirAccess.get_files_at(d):
+			if not f.ends_with(".gd") or f.begins_with("test_") or f.begins_with("capture_"):
+				continue
+			var src := FileAccess.get_file_as_string(d.path_join(f))
+			if re.search(src) == null:
+				continue
+			for line: String in src.split("\n"):
+				if line.strip_edges().begins_with("#"):
+					continue
+				for m: RegExMatch in lit.search_all(line):
+					var hit := re.search(m.get_string(1))
+					if hit != null:
+						out.append([d.path_join(f), hit.get_string(), m.get_string(1)])
+	return out
+
+
 func _entries() -> void:
+	var world_re := RegEx.create_from_string(Scan.OUR_WORLD)
+	var carried := _our_world_lines()
+	var left := []
+	for c: Array in carried:
+		var after := world_re.search(PlayerWords.our_names(String(c[2])))
+		if after != null:
+			left.append([c[0], after.get_string(), String(c[2]).substr(0, 70)])
+	for l: Array in left.slice(0, 200):
+		print("    ", l)
+	var bar := NoticeToastBar.new()
+	root.add_child(bar)
+	await _frames(2)
+	bar._push_toast_card({"seq": 9001, "count": 1, "text": "MURANO CRISTALLO MONOPOLY CHARTER GRANTED to Matteo of Murano Wharf (Baltic Strand-Right Crown)"})
+	await _frames(2)
+	var shown := ""
+	for b: Node in bar.find_children("ToastBody", "Label", true, false):
+		shown = (b as Label).text
+	bar.queue_free()
+	_gate("PW9", carried.size() > 50 and left.is_empty() and shown != "" and world_re.search(shown) == null,
+		"names of our own world are put right wherever a line is shown", "%d lines carry one, %d not put right; the toast says: %s" % [carried.size(), left.size(), shown])
 	var env := {"chunks_by_tag": {"VALL": {"decoded_sections": {"255": {"valley_map": {"hamlets": [{"name": "Galormar"}]}}}}}}
 	var named := [MainMenu.home_named("Galormar (Autosave)", env), MainMenu.home_named("Galormar", env), MainMenu.home_named("My Galormar run", env), MainMenu.home_named("Galormar (x)", {})]
 	_gate("PW7", named == ["Belorgard (Autosave)", "Belorgard", "My Galormar run", "Galormar (x)"], "an older save shows the village's name, and only there", named)
@@ -248,7 +298,7 @@ func _valley(v: LivingValley) -> void:
 
 func _run() -> void:
 	_control()
-	_entries()
+	await _entries()
 	var tmp := OS.get_user_data_dir().path_join("player_words_tmp_%d" % OS.get_process_id())
 	DoorTest._rm_tree(tmp)
 	DirAccess.make_dir_recursive_absolute(tmp)

@@ -275,22 +275,22 @@ static func _season_elev_bias(season: String) -> float:
 ## 1 in full night, 0 by day, smooth through dawn (04:42-05:54) and dusk (18:54-20:06).
 static func night_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
-		return 1.0 - smoothstep(4.7, 5.9, hour_f)
-	return smoothstep(18.9, 20.1, hour_f)
+		return 1.0 - smoothstep(4.3, 5.9, hour_f)
+	return smoothstep(18.9, 20.6, hour_f)      # about a hundred minutes from the last gold to full night, and back at dawn
 
 
-## Golden-hour weight: full 06:12-06:42 and 17:30-18:42, zero at its feet so nothing pops as the clock passes.
+## Golden-hour weight: full 06:12-06:42 and 17:30-18:30, gone by 19:42, zero at its feet so nothing pops as the clock passes.
 static func golden_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
 		return smoothstep(4.9, 6.2, hour_f) * (1.0 - smoothstep(6.7, 8.8, hour_f))
-	return smoothstep(15.3, 17.5, hour_f) * (1.0 - smoothstep(18.7, 19.8, hour_f))
+	return smoothstep(15.3, 17.5, hour_f) * (1.0 - smoothstep(18.4, 19.9, hour_f))
 
 
-## Blue-hour weight: the half light after sunset (18:48-20:54) and before dawn, when the lit windows carry the village.
+## Blue-hour weight: the half light after sunset (18:42-21:12, full 19:30-20:00) and before dawn, when the lit windows carry the village.
 static func blue_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
-		return smoothstep(3.9, 4.8, hour_f) * (1.0 - smoothstep(5.1, 6.1, hour_f))
-	return smoothstep(18.8, 19.6, hour_f) * (1.0 - smoothstep(19.8, 20.9, hour_f))
+		return smoothstep(3.7, 4.7, hour_f) * (1.0 - smoothstep(5.1, 6.1, hour_f))
+	return smoothstep(18.6, 19.7, hour_f) * (1.0 - smoothstep(20.0, 21.2, hour_f))
 
 
 ## Stars for the sky's cover layer: small square lights, the same sky on every machine (a fixed hash, no RNG).

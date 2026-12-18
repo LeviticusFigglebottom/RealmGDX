@@ -3060,7 +3060,19 @@ func _light_the_way_in() -> void:
 		var at := vpos(p)
 		var off := way - at
 		if absf(off.x) < 2.5 and off.z > 0.5 and off.z < 5.0:
-			lights.add(LightPool.Kind.TORCH, at + Vector3(signf(off.x) * 1.0, 0.5, 0.4), 0.55)
+			# Its own small light, without shadows: as a pooled torch it stood nearest the eye, took the shadow slot and
+			# threw the taproom's bodies into its cube (shadow draws 34 -> 144, ws9 census inn 176 of 170).
+			var look: Dictionary = LightPool.LOOK[LightPool.Kind.TORCH]
+			var fill := OmniLight3D.new()
+			fill.name = "DoorFill"
+			fill.light_color = look.color
+			fill.light_energy = float(look.energy) * 0.55
+			fill.omni_range = 5.0
+			fill.omni_attenuation = float(look.atten)
+			fill.light_specular = 0.2
+			fill.shadow_enabled = false
+			add_child(fill)
+			fill.global_position = at + Vector3(signf(off.x) * 1.0, 0.5, 0.4)
 	# The fire at the end of the room is what one comes in for: it lights the boards before it, and is seen from the door.
 	for h: Vector3 in builder.anchors.get("hearth", []):
 		var fire := vpos(h)
