@@ -195,6 +195,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 				pg.quads.append(q)
 				_quads.append(q)
 	_build_outer_walls()
+	overworld.bank.start_region(design, overworld.material() if visuals else null)    # biome flora (FLORA.md)
 	if visuals:
 		_start_far_ground()
 	_assign_sites()
@@ -750,14 +751,14 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
 		var list: Array = buckets[key]
-		var is_tree := vname in Bank.TREES
+		var is_tree := overworld.bank.is_tree(vname)
 		var sc := Bank.TREE_SCALE if is_tree else 1.0
 		for xf: Transform3D in list:
 			var tk := int((xf.origin.z - b.rect.position.y) / FLORA_BODY_M) * 4 + int((xf.origin.x - b.rect.position.x) / FLORA_BODY_M)
 			if not boxes.has(tk):
 				boxes[tk] = []
 			var rot := xf.basis.orthonormalized()
-			var bl: Array = overworld.bank.boxes.get(vname, [])
+			var bl: Array = overworld.bank.boxes_for(vname)
 			for k in bl.size():
 				(boxes[tk] as Array).append(["%s|%d" % [vname, k], (bl[k][1] as Vector3) * sc, Transform3D(rot, xf * (bl[k][0] as Vector3))])
 		if not visuals:
@@ -770,7 +771,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 					(under_n[vname] as Array).append(Transform3D(xf2.basis, xf2.origin - centre))
 				continue
 			for xf2: Transform3D in list:
-				under.add_arrays(overworld.bank.arrays[vname] as Array, xf2)
+				under.add_arrays(overworld.bank.arrays_of(vname), xf2)
 			continue
 		if not hash.has(vname):
 			hash[vname] = {}
@@ -781,18 +782,18 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 				hash[vname][hk] = []
 			(hash[vname][hk] as Array).append(xf3)
 			rel.append(Transform3D(xf3.basis, xf3.origin - centre))
-		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel)
+		var near := _mmi(root, vname, overworld.bank.mesh_of(vname), rel)
 		near.position = centre
 		near.visibility_range_end = VoxelOverworld.TREE_NEAR_M
 		if not far_trees_256:               # else the page's quads draw the far trees (_quad_task)
-			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel)
+			var far := _mmi(root, vname + "_far", overworld.bank.far_mesh_of(vname), rel)
 			far.position = centre
 			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 	# Undergrowth as instances: the same few shapes over and over, a MultiMesh per variant (2 or 3 a block, so 1 to 2
 	# more draws a block than the merged mesh, for about half a page's video memory).
 	var inst := 0
 	for vname2: String in under_n:
-		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array)
+		var um := _mmi(root, "Under_" + vname2, overworld.bank.mesh_of(vname2), under_n[vname2] as Array)
 		um.position = centre
 		um.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
 		um.visibility_range_end_margin = 12.0
@@ -1132,7 +1133,7 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		gen.scatter_flora(buckets, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
-			if not (vname in Bank.TREES):
+			if not overworld.bank.is_tree(vname):
 				continue
 			if not per.has(vname):
 				per[vname] = [[], [], [], []]
@@ -1144,8 +1145,8 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 	var names := per.keys()
 	names.sort()
 	for vname2: String in names:
-		var mesh: Mesh = overworld.bank.meshes[vname2 + Bank.FAR_SUFFIX]
-		var mb: AABB = _far_boxes[vname2]
+		var mesh: Mesh = overworld.bank.far_mesh_of(vname2)
+		var mb: AABB = _far_boxes[vname2] if _far_boxes.has(vname2) else mesh.get_aabb()
 		var boxes: Array = []
 		var all: Array = []
 		var whole := AABB()
