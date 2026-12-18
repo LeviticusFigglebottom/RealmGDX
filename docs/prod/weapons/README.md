@@ -90,7 +90,7 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 - **Hammer heavy end:** `HOMEWARD.two` keeps the head near and below the edge on its way home. There is no small head low in the middle.
 - **People lane:** the two thrust-grip hand bones are asked about in `requests/people.md` (with a pointer in `prod-people.md`).
 - **Where I stopped** (the full report is in `realm_claude/requests/lead_weapons_r7.md`):
-  - The kite sling picture after the sign flip is not yet shot or checked.
+  - Kite sling: `frames/shield_sling_r7.jpg`. It hangs high and ends above the knee, but from behind its top is still on his RIGHT. Flipping the sign of `SLING_TILT` did not change the picture; see `requests/lead_weapons_r7.md`, "Update", for how to check.
   - Small brown diamonds still show on the first-person sleeve; I suspect the glove cuff.
   - Gates: full weapon_fit 523 checks, 10 failed; arm_clear 604 checks, 12 failed. All are third-person poses (combat-anim's) and are listed in that report.
 
