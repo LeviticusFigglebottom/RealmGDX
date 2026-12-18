@@ -138,8 +138,11 @@ street is blocked 1.7 m out by its own cottage (a forward wing or porch beside t
   panel in `hamlet_3_12_w_wattle`.
 - Integration 6453f306 merged (0f8bb165, no conflicts; the worldgen bridge's `plan` path sets its own arm length
   and target, so my `plots` knobs stay compatible: they only apply where no plan is given or shape the plots inside it).
-- Running: `.userdata/gates5.sh` (gates + extent, summary `.userdata/logs/gates5_summary.txt`) and
-  `.userdata/walk5.sh` (walk to `.userdata/walk_r4m`, log `logs/walk_r4m.log`, then photos to `.userdata/r4m`).
+- Gates on 6453f306 merged (done): planner 20/20, looks 10/10, places 8/8, doors 29/30 (b4 below), build 8/8,
+  dress PASS, region_sites PASS; extent the same 38.0 m mean, 50.1 m worst. Shipped caches: a scratch bake makes the
+  same 13 contents by sha256 as game/shipped_cache (names differ: lead rebake as usual), so region off is unchanged.
+- Running: `.userdata/walk5.sh` (walk to `.userdata/walk_r4m`, log `logs/walk_r4m.log`, then photos to `.userdata/r4m`);
+  it waits for a render slot (other lanes hold both).
 - Then: sheets (`python ../tools/tile.py OUT .userdata/r4m f_above`, and `w_wattle n_board y_yard`), the
   shipped-cache check (region off byte-equal), update this README and `requests/lead_settle_r4.md`, push, hand back.
 - Known red before the merge: doors 29/30, seed 1 hamlet_1_b4. The straight line from its step to the nearest
