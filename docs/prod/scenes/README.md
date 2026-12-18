@@ -5,6 +5,25 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round eleven (2026-12-18)
+
+- Merged integration 4881c47a (e0bc45b3; one `--import`, strays cleaned).
+- **Trap captions, at the source.** `LockpickTrapStealthSim` built "%s suffers trap impact (-%d HP)"; it now says what
+  happened per trap (`TRAP_HURT_LINES`: "A bolt springs from the wall and catches Edda.") with `caption_name()` (the
+  first name; a slot label is never shown, "the delver" instead) and `set_display_name()`. The warden's bare
+  `register_slot(sid)` (called on every step) put "Delver Slot N" back over the hero's name; now only a given name
+  renames, and the sim is told. `CaptionStrip._format_caption_text` brackets sound tags ("[Rain on the roof]") but no
+  longer a told sentence (`is_narration`: capital to full stop). Gates `trap_words` + planted `trap_words_planted` in
+  `test_vault_hero` (13/13).
+- **talk_face H1** passes after the merge (12 frames, 0.071 m): the trace shows the held resident (full tick) braking
+  smoothly from 1.20 m/s to still in 17 frames; the 0.237 m slide on 67852e45 was the rig's brake before the people
+  lane's rig_actor changes in 4881c47a, not the schedule.
+- **Dusk cap per 8 m area** (`GATHER_AREA` 128 vox, `GATHER_AREA_CAP` 8) as well as per 4 m cell (`gather_full`);
+  `gather_spread` checks both with a planted area fill: 28 cells, fullest 4, fullest 8 m area 8, 14 at doorsteps.
+- **r11_vault_01_bones**: lens on his sword side (`_see_from(..., off_shield)`, the heap must show right of him).
+- Still wrong: at 19:24 the green still looks busy because many residents are walking home through it (the caps
+  govern where they stand, not the lanes they walk); trap captions not yet seen in a GPU frame (headless proof only).
+
 ## Round ten (2026-12-18)
 
 - **Keep-out.** `HamletSchedule.keep_clear(schedule_info, zones, nav)` runs after the stations and the fair are placed
