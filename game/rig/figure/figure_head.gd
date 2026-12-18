@@ -23,6 +23,7 @@ var blush := 0
 var hair := 0
 var beard := 0
 var stub := 0
+var dark_face := false              # a dark skin: white hair is toned to silver, a beard thins up the cheek
 var white := 0
 var iris := 0
 var pupil := 0
@@ -72,6 +73,15 @@ func build() -> void:
 
 
 ## Grey and white hair a little toward straw: a neutral grey takes the blue of the sky in shade and reads as mail.
+## Light hair toned to silver-grey (only its light shades move; dark hair is left as it is).
+static func _silver(ramp: Array) -> Array:
+	var out: Array = []
+	for c: Color in ramp:
+		var lift := clampf((c.get_luminance() - 0.45) / 0.3, 0.0, 1.0)
+		out.append(c.lerp(Color(c.v * 0.74, c.v * 0.72, c.v * 0.68), 0.55 * lift))
+	return out
+
+
 static func _warm(ramp: Array) -> Array:
 	var out: Array = []
 	for c: Color in ramp:
@@ -93,6 +103,11 @@ func _materials() -> void:
 	blush = o.mat(&"blush", [(sk[0] as Color).lerp(warm, 0.16), base.lerp(warm, 0.15 if not dark else 0.1), (sk[2] as Color).lerp(warm, 0.2 if not dark else 0.1), (sk[3] as Color).lerp(warm, 0.15 if not dark else 0.06)], SKIN)
 	var hr := _warm(FigureOps.full_ramp(f.hair))
 	var br := _warm(FigureOps.full_ramp(f.beard_ramp))
+	dark_face = dark
+	if dark:
+		# White hair on dark skin is silver, not paper: a bright white beard round a dark face read as a mask (the elder)
+		hr = _silver(hr)
+		br = _silver(br)
 	# MATTE, not CLOTH: the rig's shader warms grey hair in the sky's shade (rig_voxel.gdshader), not grey cloth
 	hair = o.mat(&"hair", hr, VoxelPalette.Surface.MATTE)
 	beard = o.mat(&"beard", br, VoxelPalette.Surface.MATTE)
@@ -598,6 +613,10 @@ func _beard() -> void:
 	# the beard's edge climbs the cheek to the ear
 	for s: int in [-1, 1]:
 		o.box(HEAD, beard, v(s * 2.15, 1.85, 1.1), Vector3(1.0, 0.5, 1.5), 0.05, {mode = FigureOps.SHELL, thick = thick * 0.8, only = skin, rot = Vector3(0, 0, s * 0.6)})
+	if dark_face:
+		# the beard thins out up the cheek: its top edge goes to stubble in broken strands, not a hard line under the eye
+		for s: int in [-1, 1]:
+			o.box(HEAD, stub, v(s * 2.0, 1.55, 1.3), Vector3(1.3, 0.45, 1.6), 0.1, {mode = FigureOps.PAINT, only = beard, pat = FigureOps.STRANDS, pf = 4.6, ps = 0.5, pd = 0.4})
 	# clear the lips and the cheek above them
 	o.ell(HEAD, skin, v(0, 2.0, 3.05), Vector3(0.85, 0.27, 0.7), {mode = FigureOps.CUT})
 	o.box(HEAD, skin, v(0, 2.02, 2.5), Vector3(0.7, 0.27, 0.4), 0.1)       # the lips stand forward, or the moustache throws its shadow over them like an open mouth

@@ -285,6 +285,11 @@ func _person(who: String, d: Dictionary, poses: Dictionary, posed: bool) -> void
 		for k: StringName in f.ops.mats:
 			if int(f.ops._surfaces[f.ops.mats[k]]) % 256 == VoxelPalette.Surface.SKIN:
 				as_skin.append(k)
+		var metal := []
+		for k: StringName in f.ops.mats:
+			if int(f.ops._surfaces[f.ops.mats[k]]) % 256 == VoxelPalette.Surface.METAL:
+				metal.append(k)
+		print("  materials with a metal surface: %s; cells on the head bone: %d" % [metal, int(f.sculptor.call(&"cell_count", FigureOps.bone_index(&"head")))])
 		print("%s: hat %s, back %s, garb %s, over %s, rolled %s, materials with the skin's surface: %s; all: %s; pieces %s; bare here: %s" % [who, f.spec.get("hat", ""), f.spec.get("back", ""), f.spec.garb, f.spec.over, f.spec.rolled, as_skin, f.spec.mats, f.spec.pieces, _bare(f)])
 	if tell:
 		var lk: NpcLook = d.get("look")
@@ -596,14 +601,15 @@ func _planted(poses: Dictionary, all: Array) -> void:
 			var k := f.scales[t] if f.scales.size() > t else 1.0
 			f.sculpt()
 			var before := _collar(f)
-			if float(before[0]) < 0.0 and String(f.spec.hat) != "":
+			if (float(before[0]) < 0.0 and String(f.spec.hat) != "") or (f.spec.veil and not "(hood)" in String(who[0])):
 				# Every wearer of this kind has the neck under a coif or a helm's mail (fjordfolk in fur cloaks): a fault
 				# under metal all round is unseen and rightly uncalled. Planted with the headgear off, the cloak's own
 				# collar must still be measured, and the fault caught.
 				f = FigureSculpt.new()
 				f.plan(who[1])
-				print("(%s: planted with the %s off, the neck under it unmeasurable)" % [who[0], f.spec.hat])
+				print("(%s: planted with the %s and veil off: a fault under them is unseen and rightly uncalled)" % [who[0], f.spec.hat])
 				f.spec.hat = ""
+				f.spec.veil = false
 				f.sculpt()
 				before = _collar(f)
 			var neck := 0.0
@@ -1033,7 +1039,10 @@ func _collar(f: FigureSculpt) -> Array:
 				var first := int(neck)
 				while first < 60 and tr[first] == 0 and (not hooded or hd[first] == 0):
 					first += 1
-				if first < mini(int(neck) + 32, 60):
+				# what ends the air must be cloth: across a hood's face opening the ray meets the chin, or hair hanging in
+				# front, and that is a face in its hood, not a collar standing off (edyth_barrow, garren_pike)
+				var is_cloth: bool = first < 60 and ((tr[first] != 0 and tr[first] != SKIN) or (hooded and hd[first] != SKIN and hd[first] != HAIR))
+				if first < mini(int(neck) + 32, 60) and is_cloth:
 					cloth = maxi(cloth, first + 1)
 			if neck > 0 and cloth > int(neck):
 				rims += 1

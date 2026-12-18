@@ -125,7 +125,8 @@ func headwear() -> void:
 		"bascinet":
 			_bascinet()
 	if s.veil:
-		var vl := m(&"veil") if b.has(&"veil") else g
+		# a veil is cloth: under an iron cap (fjordfolk) the cap's own stuff made it a metal wimple, and a dull one
+		var vl := m(&"veil") if b.has(&"veil") else (g if int(o._surfaces[g]) % 256 == VoxelPalette.Surface.CLOTH else m(&"linen"))
 		o.loft(HEAD, vl, 0, 3, [[h - 1.2, 0, -2.9, 2.9, 0.9], [h + 2.0, 0, -2.9, 3.1, 0.85], [h + 5.6, 0, -2.2, 3.0, 1.3]], {pat = FigureOps.FOLDS, pf = 14.0, ps = 0.5, pd = 0.12})
 	if s.pieces.get("half_mask", false):
 		# an outlaw's scarf, pulled up over the nose

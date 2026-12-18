@@ -650,7 +650,7 @@ func _armour() -> void:
 			# and its ends come round to the sides of the neck, not a hand out over the shoulders (test_cover, heroes)
 			var nb := -0.25 - neck()
 			var w := neck() + 0.45
-			o.tube(TORSO, mantle, [[-w, tt + 0.1, 0.25, 0.45], [-w * 0.85, tt + 0.25, nb - 0.2, 0.7], [0, tt + 0.0, nb - 0.6, 0.92], [w * 0.85, tt + 0.25, nb - 0.2, 0.7], [w, tt + 0.1, 0.25, 0.45]], {shade = 0.1})
+			o.tube(TORSO, mantle, [[-w, tt + 0.1, -0.2, 0.45], [-w * 0.85, tt + 0.25, nb - 0.2, 0.7], [0, tt + 0.0, nb - 0.6, 0.92], [w * 0.85, tt + 0.25, nb - 0.2, 0.7], [w, tt + 0.1, -0.2, 0.45]], {shade = 0.1})
 			o.ell(TORSO, mantle, Vector3(0, tt - 1.5, -2.7), Vector3(1.5, 1.6, 0.8), {k = 0.4, shade = 0.2})
 		_stud(m(&"metal"), 0.0, tt - 1.5, 0.5, 0.5)
 	if piece("badge", false):
