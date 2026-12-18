@@ -2,8 +2,8 @@
 
 Only a starting aid for authors: the game reads the JSON, and a species may as well be written by hand (the horse,
 the birds, the bat and the spider are). The written files have been
-corrected by hand since (poses, eyes): running this again for a species that exists throws those corrections away. Lengths in voxels (1/16 m); y up, z forward, x to the animal's left.
-    python tools/creatures/make_species.py [id ...]
+corrected by hand since (poses, eyes), so a species that exists is left alone unless --force is given. Lengths in voxels (1/16 m); y up, z forward, x to the animal's left.
+    python tools/creatures/make_species.py [--force] [id ...]
 """
 import copy
 import json
@@ -604,13 +604,22 @@ for small in species_small.ALL:
 
 
 def main():
-    want = sys.argv[1:]
+    force = "--force" in sys.argv[1:]
+    want = [a for a in sys.argv[1:] if a != "--force"]
+    kept = []
     for i, P in SPECIES.items():
         if want and i not in want:
+            continue
+        if os.path.exists(os.path.join(OUT, i + ".json")) and not force:
+            kept.append(i)                   # corrected by hand since it was written: not ours to throw away
             continue
         with open(os.path.join(OUT, i + ".json"), "w", encoding="utf-8", newline="\n") as f:
             f.write(dump(P.get("build", quad)(P)) + "\n")
         print(i)
+    if kept:
+        print("kept as they are (already written; --force overwrites, and loses what was corrected by hand): " + ", ".join(kept))
+        if want:
+            sys.exit(2)
 
 
 if __name__ == "__main__":

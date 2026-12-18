@@ -55,20 +55,36 @@ Nothing needs baking: an unbaked species is built on first use. For the game's o
 `godot --headless --path game --script res://tools/creatures/bake_creatures.gd [-- only=horse,mule]` after a change.
 A barding set is an outfit file with `wrap` parts; name it in `data/ai/mounts.json` `tack`.
 
+## The rider on her back
+`HorseBody._meet_rider` runs every frame after both are posed: the irons go to the balls of his feet, the reins to his grips, and the
+stirrup leather (`strap_l`, bone `leather_l` in `data/creatures/horse.json`) runs from the saddle's bar over the outside of his knee
+and down his calf to the iron's eye. `CALF` is how far outside his shin it lies. Nothing here names a rider's size.
+
 ## Giving another settlement its own stock
 A settlement's animals are rows of data, read by `YardAnimals` (`game/ai/yard_animals.gd`); no code names Belorgard.
-Belorgard's rows are in `data/ai/yard_animals.json`. Another settlement answers one function on its world object:
+Belorgard's rows are in `data/ai/yard_animals.json`, which says whose they are (`"settlement": "belorgard"`). Another
+settlement makes its own `YardAnimals` and hands it its rows (`SettlementAnimals`, cloud F, does this for every
+settlement of the region, only with `REALM_REGION=1`):
 
 ```gdscript
-func get_stock() -> Dictionary:      # rows as in data/ai/yard_animals.json
-	return {
-		"pens": [{"id": "green_fold", "near": "market_cross", "offset": [14, -6], "half": [7, 6], "gates": [["s", 0, 2.5]]}],
-		"flocks": [
-			{"id": "green_sheep", "species": "sheep", "n": 6, "coats": ["cream", "grey"], "near": "market_cross", "pen": "green_fold", "habit": "flock"},
-			{"id": "quay_cat", "species": "cat", "n": 1, "coats": ["black"], "near": "quay", "offset": [3, 2], "radius_m": 5, "habit": "cat"},
-		]}
+var y := YardAnimals.new()
+y.setup(world, clock, null, {
+	"world_seed": seed, "visuals": true,
+	"settlement": "hamlet_3",            # whose animals these are
+	"flocks": [                          # given: nothing of Belorgard's is placed or fenced here
+		{"id": "fold", "species": "sheep", "n": 6, "coats": ["cream", "grey"], "at": Vector2(812, -340), "radius_m": 5, "habit": "flock", "ring": true},
+		{"id": "quay_cat", "species": "cat", "n": 1, "coats": ["black"], "near": "quay", "offset": [3, 2], "radius_m": 5, "habit": "cat"}],
+	"pens": [{"id": "green_fold", "near": "market_cross", "offset": [14, -6], "half": [7, 6], "gates": [["s", 0, 2.5]]}],
+	"habits": {},                        # merged over the doc's habits
+	"keep_out": Callable(),              # func(Vector2) -> bool: walls, streets
+	"trunks": []})                       # the trees about it, when the caller has them already
 ```
 
+- **Where a flock is kept**: `"pen": "<id>"` is a fenced rectangle of `pens` (it needs no offset or radius); `"ring": true` is
+  a hard circle at `radius_m` with no fence drawn; with neither it strays about its point and drifts home.
+- **`at`** is a point of the world (Vector2 x, z). Without it the flock stands by the landmark `near` plus `offset`.
+- **Voices**: every live yard is heard. `AiDirector._yards()` hands Belorgard's and the settlements' yards to the one
+  `CreatureVoices`, so there is one budget of calls a minute wherever the player is.
 - **A flock** is a species (a file in `data/creatures/`), a number, its coats, a landmark with an offset in metres (x east, z south),
   a radius to stray in, and a habit. With `pen` it lives in that pen instead, and needs no offset or radius.
 - **`near`** is a key of the world's `get_landmarks()`. A row whose landmark or species does not exist is left out without an error,
@@ -76,6 +92,11 @@ func get_stock() -> Dictionary:      # rows as in data/ai/yard_animals.json
 - **A pen** is a rectangle of the valley's own post-and-rail (`StockPens`): half sizes in metres and gates as `[side, metres from the
   middle, width]`. It leaves out pieces on a road, in water, at a step of 0.75 m or more, at a trunk and in a wall, so it can close
   against a building. It is built after the world, so no terrain or site plan digest moves.
+- **A pen is a closed ring with one gate.** Where a trunk, a wall or a road stands in its line the pieces are left out, and that is
+  an opening: move the pen. `test_yard_animals` walks every fence piece to piece and fails on a second opening.
+  `pen_map.gd ... find=<pen>,<pen> clear=1.5` prints the nearest place where no tree stands in the pen or within `clear` metres of it.
+- **Trunks are read from the flora's collision boxes** (`YardAnimals.flora_solids`), which exist with and without a window. The
+  overworld's own tree list is filled only when it draws: a headless check that reads it sees no trees at all.
 - **The world object** must answer `get_landmarks()` and `ground_y_at(x, z)`. `is_walkable(pos)`, `landscape.voxel_field` (grass and
   roads) and `overworld` (trunks and the fence pieces) are used when they are there; pens need both of the last two.
 - **Habits** (speeds, what they do, how shy, how they sleep) and **voices** (`data/ai/animal_voices.json`) belong to the species and are
@@ -122,13 +143,15 @@ func get_stock() -> Dictionary:      # rows as in data/ai/yard_animals.json
 `CreatureGround.settle` finds the nearest place and heading where all four feet are on one level (the ground goes in
 0.25 m steps). Herds and tame animals use it wherever they are placed and wherever they stop.
 
-## Gates (2026-12-17, with integration 3e2e735d merged in)
+## Gates (2026-12-17, with integration 0c73f7d5 and cloud F's c0f6835b merged in)
 
 | Gate | Result |
 | --- | --- |
 | `creatures/tests/test_creatures.gd` (mirror, tack, planted feet, nothing in the ground, hoofbeats, mod pack) | 177/177 |
-| `ai/tests/test_yard_animals.gd` (place, pens, terrain digest, level feet, greeting, night, draws) | 18/18 |
+| `ai/tests/test_yard_animals.gd` (place, pens as closed rings, terrain digest, level feet, greeting, night, draws) | 19/19 |
 | `creatures/tests/test_creature_voices.gd` | 14/14 |
+| `world/settlement/tests/test_settlement_animals.gd` (cloud F's; region on and off) | 42 lines pass, none fail |
+| `world/canopy/tests/test_canopy_fade.gd` | 14/14 |
 | test_ride_pose (legs against the horse as drawn, feet on the treads), test_horse_ride, test_valley_mounts | 31/31, 39/39, 100/100 |
 | test_valley_life, test_ai_round_three, test_combat_brains, test_valley_soak | 17/17, 9/9, 17/17, 9/9 |
 | ws8 occupants, test_world_audio_bridge | 11/11, 83/83 |
@@ -146,6 +169,8 @@ Draw calls from eye height, mean and worst of eight headings, with the tame anim
 | Cow field | 156 / 248 | 150 / 237 |
 | Sheep fold | 166 / 224 | 158 / 218 |
 
+These were counted before the goat pen and the sheep fold moved and the cow field shrank; they have not been counted again.
+
 ## Frames
 
 In `frames/`: `before_and_after`, `bramble_turnaround`, `bramble_at_ease`, `irons_and_dust` (feet on the treads from both sides at
@@ -154,13 +179,14 @@ halt, walk, trot, gallop; then the dust), `gaits`, `herd`, `wolf_attack`, `barro
 
 `game/tools/creatures/creature_frames.gd` takes them in the live valley, `vermin_frames.gd` in the dungeon:
 `godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow`.
-Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the draw counts.
+Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the draw counts. `only=lie,root,dead` shows animals on the ground in play, `only=canopy` the crown cut.
 
 ## Still open
 
-- **Canopies** can hide the circling wolves. The proposal for one shared fade rule is in combat-feel's requests file and has no answer yet.
-- **The rider's seat** is combat-anim's: at the halt his knee joint is above his hip joint, which reads as a jockey's seat.
-- **Other settlements' animals** (cloud F's `SettlementAnimals`) need a small merge with this lane's `yard_animals.gd`, and a list of yards
-  for `CreatureVoices`, or they are silent. Both are written out in the lane's requests file.
-- **The stirrup leathers hardly show**, because the rider's feet are so high. They lengthen by themselves with a longer leg.
+- **Canopies**: the rule is written (`game/world/canopy/canopy_fade.gd`, `game/shaders/canopy_cut.gdshaderinc`, tested, and seen
+  in the valley with `only=canopy`). It is not in the game yet: the tree material is cloud D's and the camera is combat-feel's. The
+  patch for the first is in the requests folder; the second calls `CanopyFade.follow` once a frame.
+- **The rider's seat** is combat-anim's: at the halt his knee joint is above his hip joint, which reads as a jockey's seat. At the
+  gallop his knee is so far forward that the stirrup leather stands off his leg.
+- **The lying cow's tail** lies a hand above the grass.
 - **Farm animals have no pain calls in play**, because nothing can hurt them. The takes exist.

@@ -79,6 +79,9 @@ static func plan(design: RegionDesign) -> void:
 	if not st.is_empty():
 		design.sites.append(st)
 		design.site_pads.append_array(st["pads"])
+	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
+	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
+	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
 	design.index_site_pads()
 
 

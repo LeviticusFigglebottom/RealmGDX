@@ -24,6 +24,7 @@ var focus_fn := Callable()          # () -> Array[Vector3]: camera positions of 
 var _mat: ShaderMaterial
 var _glow: ShaderMaterial
 var _terrain_mat: ShaderMaterial
+var _tree_mat: ShaderMaterial
 var _terrain_root: Node3D
 var _lod_timer := 0.0
 var bank: Bank
@@ -65,6 +66,14 @@ func material() -> ShaderMaterial:
 		_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
 		_mat.set_shader_parameter(&"sky_occlusion", 1.0)
 	return _mat
+
+
+## The near trees' own copy of the voxel material: CanopyFade (world/canopy/canopy_fade.gd) cuts their crowns out of
+## the way of a fight through it, and buildings, hedges and far trees, which keep `material()`, are never cut.
+func tree_material() -> ShaderMaterial:
+	if _tree_mat == null:
+		_tree_mat = material().duplicate() as ShaderMaterial
+	return _tree_mat
 
 
 ## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
@@ -847,6 +856,7 @@ func _build_flora() -> void:
 		var mmi := _mmi(root, "%s_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2] as Mesh, list2)
 		mmi.position = centre
 		mmi.visibility_range_end = TREE_NEAR_M
+		mmi.material_override = tree_material()      # the same look; its own uniforms (canopy_cut)
 		var far := _mmi(root, "%s_far_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2 + Bank.FAR_SUFFIX] as Mesh, list2)
 		far.position = centre
 		far.visibility_range_begin = TREE_NEAR_M

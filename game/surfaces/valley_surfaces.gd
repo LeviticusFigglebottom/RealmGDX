@@ -96,6 +96,15 @@ var market: Dictionary = {
 	price_mult_bp = {},
 }
 
+## cloud F (docs/slice/b1/SETTLEMENTS.md 13): the outlying settlements' own markets and inns, region on only (empty
+## otherwise, and then neither is saved, so Belorgard's digests are unchanged). Opened by SettlementServices from the
+## settlement's data and prices; a buy or sell with args.market = id trades there, a rent_room at a registered inn
+## costs that inn's rate.
+##   markets: id -> {name, merchant_coin, stock {good: int}, price_mult_bp {good: int}}
+##   inns:    inn id -> {name, rate}
+var markets: Dictionary = {}
+var inns: Dictionary = {}
+
 
 func _init(p_seed := 1, p_needs: RefCounted = null, p_audio: MaterialAudio = null,
 		p_slots: PlayerSlots = null, p_bus: CommandBus = null) -> void:
@@ -231,16 +240,60 @@ func credit_goods(player_slot: int, good: StringName, delta: int) -> int:
 	return int(inv[good])
 
 
-func buy_price(good: StringName) -> int:
+func buy_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
-	var mult: int = int(market.price_mult_bp.get(good, BP))
+	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
 	return maxi(1, (base * mult) / BP)
 
 
-func sell_price(good: StringName) -> int:
+func sell_price(good: StringName, market_id: StringName = &"") -> int:
 	var base: int = int(BASE_PRICES.get(good, 10))
-	var mult: int = int(market.price_mult_bp.get(good, BP))
+	var mult: int = int(market_of(market_id).get("price_mult_bp", {}).get(good, BP))
 	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
+
+
+## cloud F: the market a trade goes to: Belorgard's own (`market`) for "", else an opened settlement market ({} if none).
+func market_of(market_id: StringName = &"") -> Dictionary:
+	if market_id == &"":
+		return market
+	return markets.get(market_id, {})
+
+
+## cloud F: opens (or re-prices) an outlying settlement's market. Stock and purse are set only the first time, so what
+## players bought and sold stays; the price multipliers follow the place's prices every time.
+func open_market(market_id: StringName, p_name: String, mult_bp: Dictionary, stock: Dictionary, merchant_coin: int) -> Dictionary:
+	if market_id == &"":
+		return market
+	var m: Dictionary = markets.get(market_id, {})
+	if m.is_empty():
+		m = {name = p_name, merchant_coin = clampi(merchant_coin, 0, MAX_COIN), stock = {}, price_mult_bp = {}}
+		for g: Variant in stock:
+			if BASE_PRICES.has(StringName(str(g))):
+				m.stock[StringName(str(g))] = clampi(int(stock[g]), 0, MAX_QTY)
+		markets[market_id] = m
+	m.name = p_name
+	for g2: Variant in mult_bp:
+		if BASE_PRICES.has(StringName(str(g2))):
+			m.price_mult_bp[StringName(str(g2))] = clampi(int(mult_bp[g2]), MIN_PRICE_MULT_BP, MAX_PRICE_MULT_BP)
+	return m
+
+
+## cloud F: registers an outlying settlement's inn and its rate per night.
+func open_inn(inn_id: StringName, p_name: String, rate_cp: int) -> void:
+	if inn_id != &"":
+		inns[inn_id] = {name = p_name, rate = clampi(rate_cp, 1, MAX_COIN)}
+
+
+func room_rate(inn_id: StringName) -> int:
+	return int((inns.get(inn_id, {}) as Dictionary).get("rate", INN_ROOM_RATE))
+
+
+func _place_name(id: StringName) -> String:
+	if inns.has(id):
+		return String(inns[id].name)
+	if markets.has(id):
+		return String(markets[id].name)
+	return display_name(id)
 
 
 # ---------- deterministic command queue (routed through CommandBus + PlayerSlots) ----------
@@ -318,6 +371,8 @@ static func _validate_arg_types(op: StringName, args: Dictionary) -> String:
 		&"buy", &"sell":
 			if args.has("qty") and typeof(args["qty"]) != TYPE_INT:
 				return "%s: arg qty must be int" % op
+			if args.has("market") and not (typeof(args["market"]) in [TYPE_STRING, TYPE_STRING_NAME]):
+				return "%s: arg market must be String or StringName" % op
 		&"pay":
 			var is_fine: bool = StringName(str(args.get("kind", ""))) == &"fine" or args.has("fine_id")
 			if is_fine:
@@ -393,7 +448,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var nights := int(a.get("nights", 1))
 			if nights <= 0 or nights > MAX_NIGHTS:
 				return {ok = false, reason = "invalid nights %d (must be 1..%d)" % [nights, MAX_NIGHTS]}
-			var cost := INN_ROOM_RATE * nights
+			var cost := room_rate(inn_id) * nights
 			if cost <= 0 or int(p.coin) < cost:
 				return {ok = false, reason = "insufficient coin for room (%d < %d)" % [int(p.coin), cost]}
 			p.coin = int(p.coin) - cost
@@ -404,7 +459,7 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
 			leases[inn_id] = cur_nights + nights
 			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
-			_add_journal_entry(p, &"lodging", "Rented room at %s" % display_name(inn_id), "Paid %d copper for %d night(s)." % [cost, nights])
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % _place_name(inn_id), "Paid %d copper for %d night(s)." % [cost, nights])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
 			return {ok = true}
@@ -567,18 +622,22 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "invalid qty %d (must be 1..%d)" % [qty, MAX_QTY]}
 			if not BASE_PRICES.has(good):
 				return {ok = false, reason = "unknown good %s" % good}
-			var avail: int = int(market.stock.get(good, 0))
+			var mid := StringName(str(a.get("market", "")))
+			var mk := market_of(mid)
+			if mk.is_empty():
+				return {ok = false, reason = "unknown market %s" % mid}
+			var avail: int = int(mk.stock.get(good, 0))
 			if avail < qty:
 				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
-			var unit := buy_price(good)
+			var unit := buy_price(good, mid)
 			var total := unit * qty
 			if total <= 0 or int(p.coin) < total:
 				return {ok = false, reason = "insufficient coin (%d < %d)" % [int(p.coin), total]}
 			p.coin = int(p.coin) - total
-			market.merchant_coin = mini(MAX_COIN, int(market.merchant_coin) + total)
-			market.stock[good] = avail - qty
+			mk.merchant_coin = mini(MAX_COIN, int(mk.merchant_coin) + total)
+			mk.stock[good] = avail - qty
 			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
-			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], "Paid %d copper (%d each) at %s." % [total, unit, display_name(market.settlement_id)])
+			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], "Paid %d copper (%d each) at %s." % [total, unit, display_name(market.settlement_id) if mid == &"" else _place_name(mid)])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
 			return {ok = true}
@@ -593,15 +652,19 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			var have: int = int(p.inventory.get(good, 0))
 			if have < qty:
 				return {ok = false, reason = "slot %d short on %s (%d < %d)" % [s, good, have, qty]}
-			var unit := sell_price(good)
+			var smid := StringName(str(a.get("market", "")))
+			var smk := market_of(smid)
+			if smk.is_empty():
+				return {ok = false, reason = "unknown market %s" % smid}
+			var unit := sell_price(good, smid)
 			var payout := unit * qty
-			if payout <= 0 or int(market.merchant_coin) < payout:
-				return {ok = false, reason = "merchant purse too low (%d < %d)" % [int(market.merchant_coin), payout]}
+			if payout <= 0 or int(smk.merchant_coin) < payout:
+				return {ok = false, reason = "merchant purse too low (%d < %d)" % [int(smk.merchant_coin), payout]}
 			p.inventory[good] = have - qty
 			p.coin = mini(MAX_COIN, int(p.coin) + payout)
-			market.merchant_coin = int(market.merchant_coin) - payout
-			market.stock[good] = int(market.stock.get(good, 0)) + qty
-			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], "Received %d copper (%d each) at %s." % [payout, unit, display_name(market.settlement_id)])
+			smk.merchant_coin = int(smk.merchant_coin) - payout
+			smk.stock[good] = int(smk.stock.get(good, 0)) + qty
+			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], "Received %d copper (%d each) at %s." % [payout, unit, display_name(market.settlement_id) if smid == &"" else _place_name(smid)])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Always buying—here's your coin.")
 			return {ok = true}
@@ -687,7 +750,7 @@ func _complete_sleep(s: int, inn_id: StringName, hours: int) -> void:
 	p.hp = int(p.max_hp)
 	p.rest_count = int(p.rest_count) + 1
 	needs.call(&"warm_and_dry", s)
-	_add_journal_entry(p, &"rest", "Rested at %s" % display_name(inn_id), "Slept %dh; HP restored to %d, warmed and dried." % [hours, int(p.hp)])
+	_add_journal_entry(p, &"rest", "Rested at %s" % _place_name(inn_id), "Slept %dh; HP restored to %d, warmed and dried." % [hours, int(p.hp)])
 	audio.play_sfx(s, &"sleep_chime")
 
 
@@ -858,7 +921,7 @@ func to_dict() -> Dictionary:
 			"payload": pl_out,
 		})
 
-	return {
+	var out := {
 		"version": SAVE_VERSION,
 		"seed": seed,
 		"world_hour": world_hour,
@@ -883,6 +946,25 @@ func to_dict() -> Dictionary:
 		"players": players_out,
 		"deeds_log": deeds_out,
 	}
+	# cloud F: the settlements' markets and inns ride along only when there are any (region on).
+	if not markets.is_empty():
+		var mk_out := {}
+		for mid: Variant in markets:
+			var m: Dictionary = markets[mid]
+			var st_o := {}
+			var mu_o := {}
+			for g: Variant in m.stock:
+				st_o[String(g)] = int(m.stock[g])
+			for g2: Variant in m.price_mult_bp:
+				mu_o[String(g2)] = int(m.price_mult_bp[g2])
+			mk_out[String(mid)] = {"name": String(m.name), "merchant_coin": int(m.merchant_coin), "stock": st_o, "price_mult_bp": mu_o}
+		out["markets"] = mk_out
+	if not inns.is_empty():
+		var inn_out := {}
+		for iid: Variant in inns:
+			inn_out[String(iid)] = {"name": String(inns[iid].name), "rate": int(inns[iid].rate)}
+		out["inns"] = inn_out
+	return out
 
 
 func encode_json() -> String:
@@ -915,6 +997,15 @@ static func from_dict(d: Dictionary, p_needs: RefCounted = null, p_audio: Materi
 		var raw_mult: Dictionary = md.get("price_mult_bp", {})
 		for mk in raw_mult:
 			sim.market.price_mult_bp[StringName(str(mk))] = int(raw_mult[mk])
+
+	if d.get("markets") is Dictionary:
+		for mk2: Variant in d["markets"]:
+			var md2: Dictionary = d["markets"][mk2]
+			sim.open_market(StringName(str(mk2)), String(md2.get("name", "")), md2.get("price_mult_bp", {}), md2.get("stock", {}), int(md2.get("merchant_coin", 0)))
+	if d.get("inns") is Dictionary:
+		for ik2: Variant in d["inns"]:
+			var idd: Dictionary = d["inns"][ik2]
+			sim.open_inn(StringName(str(ik2)), String(idd.get("name", "")), int(idd.get("rate", INN_ROOM_RATE)))
 
 	if d.has("pending_compression") and d["pending_compression"] is Dictionary:
 		var pc: Dictionary = d["pending_compression"]
