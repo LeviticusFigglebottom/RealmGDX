@@ -11,6 +11,7 @@
 #include "fixed.h"
 #include "ids.h"
 #include "map.h"
+#include "world_data.h"
 #include "rng.h"
 #include "sim_time.h"
 
@@ -382,6 +383,12 @@ struct Params {
     fx quests_density = FX_ONE, quests_clock_speed = FX_ONE, fauna_density = FX_ONE;
     bool quests_moot_enabled = true;
     i32 days_per_season = 90;
+    // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
+    bool gen_v2 = false;
+    fx climate_c = 0, climate_spread = FX_ONE, river_density = FX_ONE, lake_density = FX_ONE;
+    fx patch_km = FX_ONE, climate_fidelity = FX_ONE;
+    std::string climate_axis;
+    i32 biome_target = 0;
 };
 
 class Knobs;
@@ -417,6 +424,8 @@ struct World {
 
     // Map (regenerated from seed + knobs; immutable in M1, so not saved and not hashed).
     Map map;
+    WorldData wd;                                  // v2 host data (biome envelopes); loaded with the knobs, not saved
+    std::string wd_error;                          // why v2 host data failed to load (create refuses the world)
     std::vector<std::vector<u32>> routes;          // settlement index -> neighbour indices (sorted)
     std::vector<std::vector<i64>> route_dist;      // parallel to routes: distance in voxels (settlements never move)
     std::vector<std::vector<u32>> province_hops;   // province index -> hop distance to every province

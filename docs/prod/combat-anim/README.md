@@ -724,3 +724,48 @@ front_far), `facing.txt` (the film's FACING lines), `tp_<kit>.mp4`.
 Gates on the final tree a0d423a2 (the film's tree): windup face 98/98; weapon_fit 3p 523, 10 failed (the round ten list);
 hand_grip 777, 35 failed; arm_clear 604, 12 failed; test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302;
 swing_contact 30/30; fp_ribbon 197/197.
+
+## Round thirteen (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r13/` — `look_front_ready.jpg` (spear, halberd, lone sword, dagger; top front_ready,
+bottom front_far; `tools/combat_anim/closeup.py`), `sheet_one_handed.jpg`, `sheet_two_handed.jpg` (the bow's heavy cell is now the
+held draw, cropped from the aim camera), `facing.txt`, `tp_<kit>.mp4`. Merged integration cd896c90 first.
+
+**Measured how the weapon AIMS, not only which way it lies:** `game/rig/tests/tools/probe_aim.gd` prints, at the ready and
+through blows, the tip and both fists (right, height, ahead from his feet) and where the weapon's line crosses the plane 2 m
+ahead (the foe), against his chest. `tools/combat_anim/aim.py` draws a hold from where the fists and the target should be in
+the world and writes the torso-frame key (offline, kit.py's solver; Godot's probe has the last word).
+
+1. **Spear and halberd, drawn as a set at the foe.** Guard (`_R_SPEAR_COUCH`): rear fist just before the right hip (0.27 m
+   right, 1.00 m high, level with the hip), lead hand 0.37 m ahead on the haft, the point on the line to a target 2 m ahead on
+   his centre line at 1.35 m: probe at 2 m, 0.09 m left of centre, 1.36 m high (was 0.56 m right and 1.68 m high, i.e. parallel
+   to his facing and out at his right). Trunk still bladed 60. The first version aimed at his own chest (1.11 m: the hero is
+   short); from the raised third-person camera the point then dipped toward the ground in front of him, so the target was
+   raised to a grown man's chest. Thrusts (`spear_thrust_wind/mid/end/back`): drawn back, driven and drawn home on the guard's
+   own line, trunk squaring from 70 to 40 degrees as he steps, the rear fist staying right of the centre line. Light thrust
+   meets at 1.2 m high on his centre line; the heavy one's held coil swings the point 0.4 m right (the body's extra coil) and
+   it strikes at 0.9 m, 0.1 m right. Overhead: the wind-up is as before; its way home has its own key
+   (`spear_overhead_back`): hauled onto the guard's line with the point low at the foe's knees, then up to the guard.
+   The old arm-in-belly is re-solved, not avoided: the haft hand no longer comes back across the belly because the rear fist
+   never crosses the centre line. arm_clear for spear and halberd 0 (was 4 + 2), hand_grip 0 (was 8: overhead r 98, thrust l 82-88).
+2. **Lone sword** (`_R_POINT_FWD`): the point turned in at his chest 2 m ahead (probe: 0.04 m left, 1.15 m high; was 0.81 m
+   right). Its overhead wind-up has a key of its own (`lone_overhead_wind`, `CLASS_SWINGS` blade_1h -> "lone"): the fist drawn
+   further out and back on the way up (from the turned-in ready the family's wind-up carried the fist across the face).
+3. **Ward hand** (`_L_WARD_LOW`): forward of the belly, just left of his centre line, back of the hand turned to him so the
+   palm faces the foe (wrist (4.0, 2.8, 6.4)). Higher or more central it crossed the face in the overhead blend: (3.0, 3.4, 5.6)
+   face 96/98 at -15 degrees, (3.8, 3.0, 6.2) at +15.
+4. **Arm surfaces.** Longsword overhead (`great_overhead_wind`): fists a voxel forward, blade steeper (65 degrees, fwd
+   (-0.30, 0.90, -0.30)): the left hand on the grip rises before the chest instead of swinging back into it (1.75/1.71 -> pass);
+   its wind-up wrist (already failing) went 115 -> 120. Dane axe and war hammer heavy overhead (`heavy_overhead_wind` l): the
+   free hand waits further out to the side, (10.4, 0.8, 3.3) (1.71 -> pass). Tried: forward of the hip as the spear's (arm
+   passed, but its way off the haft at port arms crossed the face, 94/98), (10.0, 1.0, 3.6) (face 96/98), (10.2, 0.6, 3.0)
+   (surface 1.63). The hammer's left wrist at ACTIVE 0.42 now fails light and heavy (82-84; light only before).
+5. **Bow** held heavy in the sheet: `kitsheet.py` takes the held full draw (`bowdraw`, the aim camera, cropped to him).
+
+Gates (final keys for every kit but the polearm on 8da8c727, all of them; spear and halberd raised on a8810c40, then rerun
+for what they touch): windup face 98/98; weapon_fit 3p 523, 10 failed (the round ten list); hand_grip 777, 28 failed (35);
+arm_clear 604, 0 failed (12); test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302; swing_contact 30/30;
+fp_ribbon 197/197. On a8810c40 rerun: arm, grip and fit for spear and halberd (0, 0, 0), test_rig, swing, soles, shoulder
+(all green). Not rerun there: face (no polearm case), relaxed and fp_ribbon (rest and first-person keys untouched).
+Note: in single-kit runs (`only=great_dane_axe`) the Dane axe's light thrust reads 25.0 (limit 25) on this merged tree with or
+without this round's free-hand change; in the full list it passes. Borderline, not from these keys.
