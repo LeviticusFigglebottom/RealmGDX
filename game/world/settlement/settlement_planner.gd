@@ -17,6 +17,7 @@ extends RefCounted
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
+const _HamletTheme := preload("res://world/hamlet/hamlet_theme.gd")
 const RULES_REL := "world/settlement_rules.json"
 const CULTURES_REL := "cultures/_index.json"
 
@@ -693,14 +694,18 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if String(pf.get("landmark", "")) != "":
 		work.insert(0, String(pf["landmark"]))            # the thing worth the ride stands first, nearest the centre
 	var road_count := int(pf["fit"].get("road_count", 0))
-	if road_count >= int(plots["inn_roads"]) and wealth >= int(plots.get("inn_wealth", 1)) and not work.has("tavern"):
-		work.insert(1 if not work.is_empty() else 0, "tavern")
-	var homes: Array = (tr.get("homes", ["cottage"]) as Array).duplicate()
-	if wealth >= 3 and not homes.has("townhouse"):
-		homes.append("townhouse")
+	# The building types added by rule are the theme's (structures/hamlet_roles.json "settlement_types", HamletTheme).
+	var lodging_type := _HamletTheme.settlement_lodging_type()
+	if lodging_type != "" and road_count >= int(plots["inn_roads"]) and wealth >= int(plots.get("inn_wealth", 1)) and not work.has(lodging_type):
+		work.insert(1 if not work.is_empty() else 0, lodging_type)
+	var homes: Array = (tr.get("homes", _HamletTheme.settlement_types("homes")) as Array).duplicate()
+	if wealth >= 3:
+		for rh: Variant in _HamletTheme.settlement_types("rich_homes"):
+			if not homes.has(rh):
+				homes.append(rh)
 	if wealth == 0:
-		homes.erase("townhouse")
-		homes.erase("shop_house")
+		for ph: Variant in _HamletTheme.settlement_types("poor_drop"):
+			homes.erase(ph)
 	var buildings: Array = []
 	var fields: Array = []
 	var lamps: Array = []
@@ -740,7 +745,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var type2 := ""
 		if not work.is_empty():
 			type2 = String(work[0])
-			role = "inn" if type2 == "tavern" else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
+			role = "inn" if type2 == lodging_type else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
 		else:
 			var hi := mini(int(RealmRng.draw_f01(cx.s, cx.ent, S_MIX, buildings.size()) * homes.size()), homes.size() - 1)
 			type2 = String(homes[hi])

@@ -228,8 +228,18 @@ static func format_why_prose(raw: String) -> String:
 	return ("%s — %s" % [String(p["date"]), line]) if String(p["date"]) != "" else line
 
 
-## EventKinds that the Chronicle core writes as "kind 24" (chronicle/src/core_tokens.h), told in words.
-const UNWORDED_EVENTS := {24: "an army is raised", 25: "an army goes home", 26: "the capital is moved"}
+## EventKinds that the Chronicle core writes as "kind 24" (chronicle/src/core_tokens.h), told in words. The words
+## are theme data: chronicle/tags.json "unworded_events" (keyed by the kind number as text) and "unworded_fallback"
+## (any other kind), read through ThemeData. The fallback below is used only when no theme ships them.
+const UNWORDED_NEUTRAL := "an unnamed event"
+
+
+static func unworded_event(kind: int) -> String:
+	var t := _ThemeData.table(TAG_LABELS_REL)
+	var ev: Variant = t.get("unworded_events", {})
+	if ev is Dictionary and (ev as Dictionary).has(str(kind)):
+		return String((ev as Dictionary)[str(kind)])
+	return String(t.get("unworded_fallback", UNWORDED_NEUTRAL))
 
 
 ## The Chronicle's state words told as prose. Situation states ("threat opens in Draidor", "feud moot in Draidor")
@@ -242,7 +252,7 @@ static func prose(tag: String, body: String) -> String:
 	var re_kind := RegEx.create_from_string("(?i)^kind (\\d+)$")     # the core has no sentence for this event yet
 	var km := re_kind.search(b)
 	if km != null:
-		b = String(UNWORDED_EVENTS.get(int(km.get_string(1)), "something the annals do not name"))
+		b = unworded_event(int(km.get_string(1)))
 	var re_sit := RegEx.new()
 	re_sit.compile("(?i)^(.+?)\\s+(opens|moot|resolved|expired)\\s+in\\s+(.+)$")
 	var m := re_sit.search(b)

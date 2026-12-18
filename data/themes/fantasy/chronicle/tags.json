@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-chronicle-tags/1",
  "theme": "fantasy",
- "doc": "Player-facing label for each Chronicle event tag (the upper-case tokens the compiled chronicle prints, ChronicleFormat.CLI_TAGS). A tag without a label shows capitalised. Moved out of game/core/chronicle_format.gd (docs/prod/theme/AUDIT.md finding 24).",
+ "doc": "Player-facing label for each Chronicle event tag (the upper-case tokens the compiled chronicle prints, ChronicleFormat.CLI_TAGS). A tag without a label shows capitalised. Moved out of game/core/chronicle_format.gd (docs/prod/theme/AUDIT.md finding 24). unworded_events: the words for an event the compiled chronicle writes only as \"kind <n>\" (ChronicleFormat.unworded_event, keyed by the kind number as text); unworded_fallback: for any other such kind. Moved out of game/core/chronicle_format.gd (finding 49).",
  "labels": {
   "WAR": "War",
   "PEACE": "Peace",
@@ -51,5 +51,11 @@
   "MISSING": "Missing",
   "PLAYER": "Traveller",
   "EVENT": "Event"
- }
+ },
+ "unworded_events": {
+  "24": "an army is raised",
+  "25": "an army goes home",
+  "26": "the capital is moved"
+ },
+ "unworded_fallback": "something the annals do not name"
 }

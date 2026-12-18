@@ -14,5 +14,11 @@
   "CARAVAN": "Trade Band",
   "PLAYER": "Wanderer",
   "BUCKETS": "Fire Watch"
- }
+ },
+ "unworded_events": {
+  "24": "the hunters gather",
+  "25": "the hunters disperse",
+  "26": "the clans move their hearth"
+ },
+ "unworded_fallback": "a thing the elders do not tell"
 }

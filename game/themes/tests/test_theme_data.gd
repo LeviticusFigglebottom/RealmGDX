@@ -135,6 +135,12 @@ func _snapshot() -> Dictionary:
 	out["bounty_badge"] = String(bh.get("badge", ""))
 	out["bounty_escrow"] = "%s:%d" % [type_string(typeof(bh.get("base_escrow_cp"))), int(bh.get("base_escrow_cp", -1))]
 	out["n_archetypes"] = RumourContractEngine.archetype_specs().size()
+	out["unworded_24"] = ChronicleFormat.unworded_event(24)
+	out["unworded_other"] = ChronicleFormat.unworded_event(99)
+	out["prose_kind_25"] = ChronicleFormat.prose("EVENT", "kind 25")
+	out["settlement_inn"] = HamletThemeT.settlement_lodging_type()
+	out["settlement_homes"] = str([HamletThemeT.settlement_types("homes"), HamletThemeT.settlement_types("rich_homes"),
+		HamletThemeT.settlement_types("poor_drop")])
 	return out
 
 
@@ -159,6 +165,11 @@ func _second_theme_stub(gs: GameSession) -> void:
 	_check(fan["furnish_tavern"] == "tavern_common" and fan["furnish_pit"] == "", "fantasy furnish table has tavern, no pit_dwelling")
 	_check(fan["bounty_badge"] == "BOUNTY WARRANT" and fan["bounty_escrow"] == "int:240" and fan["n_archetypes"] == 6,
 		"fantasy contract archetypes unchanged (6, BOUNTY WARRANT, escrow int 240)")
+	_check(fan["unworded_24"] == "an army is raised" and fan["unworded_other"] == "something the annals do not name"
+		and fan["prose_kind_25"].to_lower().contains("an army goes home"),
+		"fantasy words for the chronicle's unworded event kinds unchanged (%s)" % fan["prose_kind_25"])
+	_check(fan["settlement_inn"] == "tavern" and fan["settlement_homes"] == str([["cottage"], ["townhouse"], ["townhouse", "shop_house"]]),
+		"fantasy settlement types unchanged (lodging tavern, homes cottage, rich townhouse, poor drops townhouse and shop_house)")
 
 	ThemeData.set_pack_root("prehistoric", STUB_DIR)
 	gs.theme_id = "prehistoric"
@@ -180,6 +191,11 @@ func _second_theme_stub(gs: GameSession) -> void:
 		"stub theme: StructureRegistry furnish table comes from the theme")
 	_check(pre["bounty_badge"] == "BLOOD-DEBT MARK" and pre["bounty_escrow"] == "int:7" and pre["n_archetypes"] == 1,
 		"stub theme: RumourContractEngine archetypes come from the theme (integers stay ints)")
+	_check(pre["unworded_24"] == "the hunters gather" and pre["unworded_other"] == "a thing the elders do not tell"
+		and pre["prose_kind_25"].to_lower().contains("the hunters disperse"),
+		"stub theme: ChronicleFormat words for unworded event kinds come from the theme (%s)" % pre["prose_kind_25"])
+	_check(pre["settlement_inn"] == "guest_hut" and pre["settlement_homes"] == str([["pit_dwelling"], ["hide_lodge"], ["hide_lodge"]]),
+		"stub theme: SettlementPlanner's rule-added building types come from the theme")
 	_theme_words_check(_moved_table_output(), "stub theme")
 	var changed := 0
 	for k: String in fan:
@@ -317,6 +333,12 @@ func _moved_table_output() -> Array[String]:
 	# Chronicle tag labels, quest names, hamlet groups, furnish table.
 	for tag: String in ChronicleFormat.CLI_TAGS:
 		out.append(String(ChronicleFormat.parse_event_line("%s Riverbend" % tag).get("tag_label", "")))
+	for k: int in [24, 25, 26, 99]:
+		out.append(ChronicleFormat.unworded_event(k))
+	out.append(HamletThemeT.settlement_lodging_type())
+	for g: String in ["homes", "rich_homes", "poor_drop"]:
+		for t: Variant in HamletThemeT.settlement_types(g):
+			out.append(String(t))
 	for lst: Array in [QuestNamesT.meeting_house_names(), QuestNamesT.rival_names(), QuestNamesT.male_given_names(),
 			QuestNamesT.female_given_names()]:
 		for n: Variant in lst:

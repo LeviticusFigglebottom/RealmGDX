@@ -55,5 +55,17 @@
    "yard",
    "stall"
   ]
+ },
+ "settlement_types": {
+  "lodging": "guest_hut",
+  "homes": [
+   "pit_dwelling"
+  ],
+  "rich_homes": [
+   "hide_lodge"
+  ],
+  "poor_drop": [
+   "hide_lodge"
+  ]
  }
 }

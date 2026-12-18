@@ -50,3 +50,16 @@ static func female_name_hints() -> Array:
 static func work_order(role: StringName, fallback: Array) -> Array:
 	var v: Variant = _section("work_order").get(String(role), null)
 	return v if v is Array else fallback
+
+
+## The building type id of the house of rest the settlement planner gives a settlement ("" when the theme names
+## none: then no settlement gets one by rule). structures/hamlet_roles.json "settlement_types" "lodging" (finding 50).
+static func settlement_lodging_type() -> String:
+	return String(_section("settlement_types").get("lodging", ""))
+
+
+## A list of building type ids from "settlement_types": homes (a trade that lists none), rich_homes (added to a
+## wealthy settlement's homes), poor_drop (removed from a poor one's). A fresh copy, in the file's order.
+static func settlement_types(key: String) -> Array:
+	var v: Variant = _section("settlement_types").get(key, [])
+	return (v as Array).duplicate() if v is Array else []
