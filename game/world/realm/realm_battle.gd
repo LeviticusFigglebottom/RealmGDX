@@ -239,6 +239,7 @@ func _submit(slot: int, ours: int, theirs: int, phase_outcome: int, counts: int)
 	if pid == 0:
 		return {"ok": false, "reason": "no_slot"}
 	var rej0: int = (ch.call(&"battle_rejections", 0) as Array).size()
+	var seq0 := _chronicle_seq(slot)
 	var gs: Object = session.get(&"game_session") as Object
 	_ensure_sink(gs)
 	var bus: CommandBus = gs.get(&"bus") as CommandBus if gs != null else null
@@ -252,11 +253,19 @@ func _submit(slot: int, ours: int, theirs: int, phase_outcome: int, counts: int)
 		bus.flush()
 	else:
 		_to_chronicle(slot, args)                   # no bus slot (a bare Chronicle host)
-	# The Chronicle applies a player command at its next minute (P0), as a deed is.
-	ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+	# The Chronicle applies a player command at its next arrival tick (P0), as a deed is: usually the next minute; the
+	# Chronicle's own schedule may put it a little later (at most its next hour), so it runs on until the slot's
+	# sequence number moves.
+	var t0 := int(ch.call(&"get_tick"))
+	for k: int in [1, 2, 5, 15, 30, 60]:
+		ch.call(&"run_to_tick", t0 + k)
+		if _chronicle_seq(slot) > seq0 or (ch.call(&"battle_rejections", 0) as Array).size() > rej0:
+			break
 	var rej: Array = ch.call(&"battle_rejections", 0)
 	if rej.size() > rej0:
 		return {"ok": false, "reason": String((rej.back() as Dictionary).get("reason", "rejected"))}
+	if _chronicle_seq(slot) <= seq0:
+		return {"ok": false, "reason": "pending"}
 	return {"ok": true, "reason": ""}
 
 

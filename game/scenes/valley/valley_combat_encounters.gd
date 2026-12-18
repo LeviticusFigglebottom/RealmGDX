@@ -2418,7 +2418,18 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
 	actor.overlay = _fighter_overlay(f)
-	var step := actor.encounter_tick(dt)
+	# Lane M battle perf: a soldier not swinging, struck or staggered is posed every other tick (alternating), as the
+	# war band's walking members are; the skipped tick's time goes into the next one.
+	var pose_dt := float(f.get("pose_acc", 0.0)) + dt
+	if kind == "soldier" and not actor.fsm.is_attack() and actor.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] \
+			and pose_dt < 0.11 and not bool(f.get("pose_flip", false)):
+		f["pose_flip"] = true
+		f["pose_acc"] = pose_dt
+		_sync_fighter(f, actor, pool, dist, engaged)
+		return
+	f["pose_flip"] = false
+	f["pose_acc"] = 0.0
+	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
 		pos += step
 		pos.y = _ground_y(pos.x, pos.z, pos.y)

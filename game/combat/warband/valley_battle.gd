@@ -36,6 +36,8 @@ const ROUT_LOSS := 0.5
 const FLEE_M := 34.0
 const CORPSE_CLEAR_S := 20.0
 const ROW_SLOT_BASE := 7000
+## The lines dress for this long before they advance (the player and his band take their place).
+const DRESS_S := 4.0
 const E := preload("res://people/people_enums.gd")
 
 var host: Node = null
@@ -344,8 +346,8 @@ func _spawn(enc: ValleyCombatEncounters, sid: String, side_i: int, k: int, spot:
 	if f.is_empty():
 		return
 	f["yaw"] = float(spot[1])
-	f["aggro"] = true
-	f["state"] = "chase"
+	f["aggro"] = false                             # dressing the line: the advance comes at DRESS_S
+	f["state"] = "idle"
 	f["home_pos"] = (spot[0] as Vector3) + dir * (FLEE_M if side_i == 1 else -FLEE_M)   # the rear: where a broken line runs
 	var rs := ROW_SLOT_BASE + int(battle.seq) % 100 * 100 + side_i * 50 + k
 	f["row_slot"] = rs
@@ -393,6 +395,14 @@ func _tick_field(dt: float) -> void:
 	if enc == null:
 		return
 	var b := battle
+	if not bool(b.get("advanced", false)) and sim_time - float(b.t0) >= DRESS_S:
+		b["advanced"] = true
+		for sid: String in soldiers:
+			var g: Dictionary = enc._targets_by_id.get(sid, {})
+			if not g.is_empty() and bool(g.get("alive", false)):
+				g["aggro"] = true
+				g["state"] = "chase"
+		_caption("The lines advance.")
 	if bool(b.closed):
 		b["clear_t"] = float(b.get("clear_t", 0.0)) + dt
 		if float(b.clear_t) >= CORPSE_CLEAR_S:
