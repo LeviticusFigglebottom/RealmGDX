@@ -61,7 +61,7 @@ var absent_keys: Dictionary = {}
 # Shared state (saved).
 var proclaimed: Dictionary = {}     # herald id -> tick
 var wars_seen: Dictionary = {}      # "R|E" -> {realm, enemy, since}
-var leaders: Dictionary = {}        # realm id -> leader id
+var leaders: Dictionary = {}        # realm id -> [leader id, leader name]
 var levies: Dictionary = {}         # army id -> {realm, raised, troops0, troops_last, town_levy, share_pm, marched, fates, closed, closed_tick}
 var owners_seen: Dictionary = {}    # settlement id -> owner (settlements within reach)
 var famine_seen: Dictionary = {}    # settlement id -> true while starving
@@ -266,11 +266,12 @@ func _watch_realm(w: _World, rid: int, now: int, ongoing: bool) -> int:
 	var leader := int(r.get("leader", 0))
 	var lname := String(r.get("leader_name", ""))
 	var cap := String((w.setl.get(int(r.get("capital", 0)), {}) as Dictionary).get("name", "the capital"))
-	var known := int(leaders.get(rid, 0))
-	leaders[rid] = leader
+	var was: Array = leaders.get(rid, [0, ""])
+	var known := int(was[0])
+	leaders[rid] = [leader, lname]
 	if known != 0 and known != leader and leader != 0:
 		n += _herald("ruler|%d|%d" % [rid, leader], "new_ruler", {"realm": rname, "ruler": lname, "capital": cap,
-			"old": "The old ruler"}, rid, now, 0.75, "event.Succession")
+			"old": String(was[1]) if String(was[1]) != "" else "The old ruler"}, rid, now, 0.75, "event.Succession")
 	elif known == 0 and ongoing and leader != 0:
 		var ls := int(r.get("last_succession_tick", -1))
 		var recent := RealmKnobs.i(session, RealmKnobs.RECENT_SUCCESSION_DAYS)

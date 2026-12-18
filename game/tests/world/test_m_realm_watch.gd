@@ -91,6 +91,7 @@ func _run() -> void:
 	var summary := _test_journey_start(j)
 	_test_days(j)
 	_test_levy_home(j)
+	_test_realm_changes(j)
 	_test_save_load(j)
 	_end(j)
 	_test_knobs()
@@ -420,6 +421,44 @@ func _test_levy_home(j: Dictionary) -> void:
 	rw.absent_keys.merge(absent_before)
 	rw.proclaimed.erase("levy_return|%d" % aid)
 	rw._apply_absence()
+
+
+# ------------------------------------------------------------------ W7
+func _test_realm_changes(j: Dictionary) -> void:
+	print("\n-- W7. A new ruler, a succession crisis and a peace of the valley's realm are heralded --")
+	var s: ValleySession = j["session"]
+	var rw: RealmWatch = s.realm_watch
+	var snap := rw.to_save_dict()
+	var now := int(s.chronicle.call(&"get_tick"))
+	var w := rw._read_world(s.chronicle)
+	var vrealm := 0
+	for st: Dictionary in s.chronicle.call(&"get_settlements"):
+		if int(st.id) == s.active_settlement_id:
+			vrealm = int(st.owner)
+	var r: Dictionary = (w.realms[vrealm] as Dictionary).duplicate()
+	var n0 := rw.log.size()
+	r["leader"] = int(r.leader) + 7
+	r["leader_name"] = "Queen Test of Somewhere"
+	w.realms[vrealm] = r
+	rw._watch_realm(w, vrealm, now, false)
+	r["crisis_claimant"] = 12345
+	r["crisis_claimant_name"] = "Lord Rival"
+	r["crisis_since"] = now
+	rw._watch_realm(w, vrealm, now, false)
+	r["enemies"] = PackedInt64Array()
+	r["war_since"] = PackedInt64Array()
+	r["wars"] = 0
+	rw._watch_realm(w, vrealm, now, false)
+	var kinds: Array = rw.log.slice(n0).map(func(x: Dictionary) -> String: return String(x.kind))
+	for x2: Dictionary in rw.log.slice(n0):
+		print("     %s | %s" % [String(x2.title), String(x2.text)])
+	_ok("W7", kinds == ["new_ruler", "crisis", "peace"], "heralds in order: %s" % str(kinds), "kinds")
+	var keys := {}
+	for t: Dictionary in s.notice_feed.get_toasts(0) + s.notice_feed.get_pending_toasts(0):
+		keys[String(t.entry_key)] = true
+	_ok("W7", keys.has("event.Succession") and keys.has("event.SuccessionCrisis") and keys.has("event.Peace"),
+		"each is told on screen to slot 0 (Succession and Peace are next_visit entries, told now for the own realm)", "toasts")
+	rw.from_save_dict(snap)
 
 
 # ------------------------------------------------------------------ W4
