@@ -53,3 +53,51 @@ Where I stopped: all of the above committed and pushed; pictures in the worktree
 (round one) and `.userdata/sheet_r2dress_h*.jpg` (now). Gates run this round: settlement dress, doors, build, looks,
 places PASS; test_region_safety 3/3 PASS plus the planted-race runs; datalint 0; raw_rng_lint 0; shipped caches the same
 14 contents (names moved by the data hash: lead rebake).
+
+## Round three (December 18)
+
+Spacing (`data/world/settlement_rules.json`, measured with `tools/settlement_extent.gd`, seeds 1-8, 24 settlements;
+"built radius" is the farthest building corner from the centre):
+
+| | built radius mean | worst | buildings |
+|---|---|---|---|
+| round two | 52.7 m | 73.5 m | 6-11 |
+| round three | 40.8 m | 52.1 m | 6-10 |
+
+Tighter pattern spacing and setbacks, shorter arms, rings 13.5 m (green) and 12.5 m (ring), and `plots.retry_step_m`:
+a plot that meets its neighbour slides on 1.5 m and tries again (a small edit in cloud F's planner, marked). The houses
+now stand 3.5-7 m apart. Not reached: a hamlet inside 30-40 m across. The street forms still run 45-52 m from the
+centre, and the green forms are bounded by their 11 m centre piece plus the ring road.
+
+`plots.yard_half_m`: the planner's yard piece takes its own size (the 12 m shepherd fold had a 3.5 m rect). Once the
+plots were close, it stood across a neighbour's door path (doors test, caught with a new "what blocks" message). It
+also keeps off earlier door paths now.
+
+Fences: every home's ring is laid in a first pass, before any yard is filled, and encloses the planner's own yard piece.
+A home with no room for a full ring gets a front fence, with its gate where the door path crosses it (audited, with a
+planted fault). The kind is drawn from trade weights mixed with `boundary_biome` and `boundary_culture`. There is a new
+wattle hurdle (`DressProps.wattle`).
+
+Name board: the settlement's name is painted on both faces as a Label3D, in the codex title face (IM Fell English SC,
+`UiArt.FONT_TITLE`). The board is a plain face with a sill under the lettering.
+
+Inn door: region inns only (`grow_structure` sees `wealth`, which only region settlements pass). In the M4 tavern, the
+first table moves onto the rug by the hearth and the cat moves by the fire. Region off is unchanged (shipped caches: the
+same 14 contents by sha256; only the manifest's names moved).
+
+Judged on the pictures (`.userdata/sheet_r3final_h*.jpg`, `sheet_r3final_boards.jpg`, noon, seed 1):
+- The name boards read: "Draunbrook" dark on the pale board, "Fenothas" cream on the dark one. Ithenholt found no
+  clear spot for its post this time, so it has no board.
+- Fences show along fronts and yards: rails and wattle in Fenothas, rails in Ithenholt's yard.
+- The places are tighter by the numbers, but the photo seed's three barely moved. Ithenholt (a 6-building street) is
+  the same layout, and Draunbrook's green is still a ring of houses round open grass. They do not read as 30-40 m.
+- Draunbrook's back-yard view shows a tall checkered screen on posts beside a house. It was in the first round-three
+  pictures too; not yet identified.
+
+Walk test (Fenothas, `only=hamlet_3`): still red, for a new reason. The walker now stops at the foot of the inn's
+entrance steps: the ground is at y 10.0 and the sill at 10.4. In round two the ground there was level with the sill and
+the walker got 1.1 m in. So the moved table is not proven by the walk. The doors suite's doorway check passes.
+
+Gates this round: settlement planner 18/18, looks 10/10, places 8/8, doors 28/28, build 8/8, dress PASS; datalint 0;
+raw_rng_lint 0; shipped caches the same 14 contents. Not rerun: region safety, pages and sites, because nothing in the
+pager or block code changed.
