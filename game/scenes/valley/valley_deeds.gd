@@ -243,12 +243,16 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		var prev_skip: bool = bool(qd.get(&"skip_settled_closed")) if qd != null and (&"skip_settled_closed" in qd) else false
 		if qd != null and (&"skip_settled_closed" in qd):
 			qd.set(&"skip_settled_closed", true)
+		var csid := ValleyDeedConsequences.deed_settlement(session, slot, popts)
+		var before := ValleyDeedConsequences.snapshot(session, csid)
 		ch_res = session.perform_deed(slot, ch_kind, popts)
 		if bool(ch_res.get("ok", false)):
 			# The Chronicle applies a deed at its next tick: one minute on, the world has taken it in.
 			session.chronicle.call(&"run_to_tick", chronicle_tick() + 1)
 			session.sync_all()
 			sync()
+			# What it did, in the Chronicle's numbers (docs/cloud/m/DEEDS.md): the Worldline page and the town's talk.
+			ch_res["consequences"] = ValleyDeedConsequences.note(session, slot, ch_kind, csid, before, ev_id)
 		if qd != null and (&"skip_settled_closed" in qd):
 			qd.set(&"skip_settled_closed", prev_skip)
 		_granary_cache.clear()
