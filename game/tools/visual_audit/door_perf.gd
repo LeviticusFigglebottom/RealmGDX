@@ -375,6 +375,8 @@ func _after_load(kind: String) -> void:
 				RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu(),
 				RenderingServer.viewport_get_measured_render_time_gpu(vp_rid),
 				"/".join(range(5).map(func(i: int) -> String: return str(pipes_now[i] - pipes_prev[i])))]
+			# Wall clock of the frame's end, so an outside sampler (tools/perf/main_thread_sampler.py) can line up with it.
+			over_100[over_100.size() - 1] += " wall %.3f" % Time.get_unix_time_from_system()
 		stp["ph"] = 0
 		pipes_prev = pipes_now
 		last_nodes = nodes

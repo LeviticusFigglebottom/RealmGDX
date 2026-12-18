@@ -42,8 +42,96 @@ func _run() -> void:
 	keys.sort_custom(func(a: String, b: String) -> bool: return int(groups[a][0]) > int(groups[b][0]))
 	for k: String in keys.slice(0, 40):
 		print("INN_BODIES %4d bodies %5d shapes %7d tris  %s" % [groups[k][0], groups[k][1], groups[k][2], k])
-	# Each big group of static bodies out of the space for 3 s: what the physics tick costs without it.
-	for parent_name: String in ["", "Voxels", "RegionCollision", "InnBubble"]:
+	# Each big group of static bodies out of the space for 3 s: what the physics tick costs without it. After 20 s of
+	# settling (the physics time falls for the first 10-15 s), and alternated with the full set, so drift shows.
+	for _f in 1200:
+		await physics_frame
+	# Round seven: the scripts' share of the physics tick, between a node that runs first and one that runs last in
+	# the physics pass, against the engine's physics time; then each physics-processing script off in turn.
+	var gd := GDScript.new()
+	gd.source_code = "extends Node\nvar t := 0\nfunc _physics_process(_d: float) -> void:\n\tt = Time.get_ticks_usec()\n"
+	gd.reload()
+	var head := Node.new()
+	head.set_script(gd)
+	head.process_physics_priority = -(1 << 30)
+	root.add_child(head)
+	var tail := Node.new()
+	tail.set_script(gd)
+	tail.process_physics_priority = 1 << 30
+	root.add_child(tail)
+	# The rest of the tick: from the physics_frame signal to the first node (signal handlers, physics timers and
+	# tweens, deferred calls, transform notifications), and from the last node to the next process_frame (deferred
+	# calls, the transform flush, the physics server's step).
+	var marks := {"pf": 0, "pr": 0, "pre": 0.0, "post": 0.0}
+	var on_pf := func() -> void:
+		marks["pf"] = Time.get_ticks_usec()
+	var on_pr := func() -> void:
+		marks["pr"] = Time.get_ticks_usec()
+	physics_frame.connect(on_pf)
+	process_frame.connect(on_pr)
+	var measure := func(n: int) -> Array:
+		var sc := 0.0
+		var ph := 0.0
+		marks["pre"] = 0.0
+		marks["post"] = 0.0
+		for _f in n:
+			await physics_frame
+			await process_frame
+			sc += float(int(tail.get("t")) - int(head.get("t"))) / 1000.0
+			ph += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+			marks["pre"] = float(marks["pre"]) + float(int(head.get("t")) - int(marks["pf"])) / 1000.0
+			marks["post"] = float(marks["post"]) + float(int(marks["pr"]) - int(tail.get("t"))) / 1000.0
+			marks["max_sc"] = maxf(float(marks.get("max_sc", 0.0)), float(int(tail.get("t")) - int(head.get("t"))) / 1000.0)
+			marks["max_tick"] = maxf(float(marks.get("max_tick", 0.0)), float(int(marks["pr"]) - int(marks["pf"])) / 1000.0)
+			marks["sum_tick"] = float(marks.get("sum_tick", 0.0)) + float(int(marks["pr"]) - int(marks["pf"])) / 1000.0
+		# Performance's TIME_PHYSICS_PROCESS is the longest tick of the last second (main.cpp keeps a max and hands it
+		# over once a second), not the tick's mean: the per-tick numbers are these.
+		print("INN_PHYS_PARTS signal to first node %.2f ms, last node to process_frame %.2f ms; whole tick mean %.2f max %.2f ms, scripts max %.2f ms" % [
+			float(marks["pre"]) / n, float(marks["post"]) / n, float(marks["sum_tick"]) / n, float(marks["max_tick"]), float(marks["max_sc"])])
+		marks["max_sc"] = 0.0
+		marks["max_tick"] = 0.0
+		marks["sum_tick"] = 0.0
+		return [sc / n, ph / n]
+	var base: Array = await measure.call(240)
+	print("INN_PHYS_SPLIT scripts %.2f ms of physics %.2f ms, navigation %.2f ms, physics ticks/s %.0f" % [base[0], base[1],
+		Performance.get_monitor(Performance.TIME_NAVIGATION_PROCESS) * 1000.0, Engine.physics_ticks_per_second])
+	print("INN_PHYS_SERVER active objects %d, collision pairs %d, islands %d" % [
+		Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS), Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS),
+		Performance.get_monitor(Performance.PHYSICS_3D_ISLAND_COUNT)])
+	# The physics server's own step and sync, alternated off and on: what is left when it is off is the scene tree's tick.
+	for rep in 4:
+		var off := rep % 2 == 1
+		PhysicsServer3D.set_active(not off)
+		var rs: Array = await measure.call(120)
+		print("INN_PHYS_SERVER %s  scripts %.2f physics %.2f ms" % ["off" if off else "on ", rs[0], rs[1]])
+	PhysicsServer3D.set_active(true)
+	# The hit-box areas (they move with every rig, every tick) out of the space, alternated with them in.
+	var areas := w.find_children("*", "Area3D", true, false)
+	for rep in 4:
+		var off := rep % 2 == 1
+		for a: Node in areas:
+			a.process_mode = Node.PROCESS_MODE_DISABLED if off else Node.PROCESS_MODE_INHERIT
+		var r0: Array = await measure.call(120)
+		print("INN_PHYS_AREAS %s  scripts %.2f physics %.2f ms" % ["off" if off else "on ", r0[0], r0[1]])
+	var by_script := {}
+	for n: Node in w.find_children("*", "Node", true, false):
+		if n.is_physics_processing():
+			var s: Script = n.get_script()
+			var k := s.resource_path.get_file() if s != null else n.get_class()
+			if not by_script.has(k):
+				by_script[k] = []
+			(by_script[k] as Array).append(n)
+	for k: String in by_script.keys():
+		var ns: Array = by_script[k]
+		for n: Node in ns:
+			n.set_physics_process(false)
+		var r: Array = await measure.call(120)
+		for n: Node in ns:
+			if is_instance_valid(n):
+				n.set_physics_process(true)
+		var again: Array = await measure.call(60)
+		print("INN_PHYS_SCRIPT %-36s nodes %3d  scripts %.2f -> %.2f ms  physics %.2f -> %.2f ms" % [k, ns.size(), again[0], r[0], again[1], r[1]])
+	for parent_name: String in []:
 		var off: Array = []
 		if parent_name != "":
 			for b: Node in w.find_children("*", "CollisionObject3D", true, false):

@@ -373,7 +373,10 @@ func _build_steps() -> Array:
 		_build_lights()
 		_light_the_way_in()])
 	st.append(["inn.dust", _build_dust])
-	st.append(["inn.trader", _build_trader])
+	# P1 perf (round seven): the three dungeon NPCs one a step (inn.trader was 60-87 ms in play)
+	st.append(["inn.trader", _build_trader_only])
+	st.append(["inn.prisoner", _build_prisoner])
+	st.append(["inn.priest", _build_priest])
 	st.append(["inn.doors", _build_doors])
 	st.append(["inn.steam_camera", func() -> void:
 		_build_steam()
@@ -472,9 +475,13 @@ func _build_steps() -> Array:
 		if not staged_build or patron_tales_gear == null or not is_instance_valid(patron_tales_gear):
 			return true
 		return patron_tales_gear.build_next_station_visual()])
+	# P1 perf (round seven): the player's body and controller, then the session and autosave (was one 73-81 ms step)
 	st.append(["inn.people", func() -> void:
 		if auto_local_player:
-			_blp_join()])
+			_blp_join_body()])
+	st.append(["inn.people_session", func() -> void:
+		if auto_local_player:
+			_blp_join_session()])
 	st.append(["inn.people_audio", func() -> void:
 		if auto_local_player:
 			_blp_audio()])
@@ -1431,17 +1438,29 @@ func has_floor(pos: Vector3) -> bool:
 
 ## The innkeeper is a living RigActor now (Marta); the trader, prisoner and goblin priest stay as they were.
 func _build_trader() -> void:
+	_build_trader_only()
+	_build_prisoner()
+	_build_priest()
+
+
+func _build_trader_only() -> void:
 	var t := TraderBuilder.new(builder.pal)
 	t.build()
 	var tp := t.parts()
 	tp.cues = [[&"trader_hum", 12.0, 26.0]]
 	_place_npc(tp, builder.anchors.trader)
+
+
+func _build_prisoner() -> void:
 	var pr := PrisonerBuilder.new(builder.pal)
 	pr.build()
 	var pp := pr.parts()
 	pp.voice = &"prisoner_mutter"
 	pp.cues = [[&"bars_rattle", 18.0, 40.0], [&"cough", 12.0, 30.0]]
 	_place_npc(pp, builder.anchors.prisoner)
+
+
+func _build_priest() -> void:
 	var gp := GoblinPriestBuilder.new(builder.pal)
 	gp.build()
 	var gpp := gp.parts()
@@ -1607,6 +1626,11 @@ var _blp_p := {}
 
 
 func _blp_join() -> void:
+	_blp_join_body()
+	_blp_join_session()
+
+
+func _blp_join_body() -> void:
 	prefs = PrefsT.load_prefs(local_slot)
 	input_binder = InputBinder.new(true)
 	input_binder.load_slot(local_slot)
@@ -1630,7 +1654,11 @@ func _blp_join() -> void:
 		ArrivalViewT.start(pc, self)
 	a.hit_taken.connect(func(info: Dictionary) -> void: _gore(a, info))
 	a.noise.connect(func(kind: StringName, at: Vector3) -> void: _actor_noise(kind, at))
+	_blp_p = p
 
+
+func _blp_join_session() -> void:
+	var p: Dictionary = _blp_p
 	# Unified GameSession + AutosaveManager + shared per-slot NoticeFeed (zero singletons)
 	var safe_wid := AutosaveManager.sanitize_world_id(world_id)
 	world_id = safe_wid if safe_wid != "" else "sunken_flagon_inn"
