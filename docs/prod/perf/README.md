@@ -31,13 +31,30 @@ The lead accepted round ten. Its rulings and the work items, in order:
   is the instance colour; the wear is custom data `.r`, which waits for a material hook.
 - `RegionSites.build` instances any part with `variant` and keys a prefab by `prefab_seed`. This is data-gated:
   nothing carries those keys until the planner emits them, so nothing changes today.
-- To measure it: `TS_ENV="REALM_MERGED_CRAFT=1" bash tools/perf/town_stress.sh ts5 copies=8 variants=1 shots=1`.
-  The copies become variants of the original's prefabs. Expect video memory to grow by roughly nothing per copy
-  instead of 175–240 MB, and look at the two PNGs (town against copy0).
-  - Run ts5 was still waiting for both window slots when I last looked. Read `.userdata/perf/ts5/log.txt` if it
-    finished. Its build had no `shots=1`, so rerun with it.
-  - If the instance tint does not show, Godot may not be multiplying the MultiMesh instance colour into COLOR for
-    this material. Check the voxel material's shader.
+- **Measured (ts5, `REALM_MERGED_CRAFT=1 ... copies=8 variants=1`).** The copies' buildings are variants of the
+  original's prefabs, while their yard dressing is still batched.
+
+  | | Video memory growth, 8 copies | Worker build per copy | Draw calls p50 after | Frame p99 after | Frames >100 ms |
+  |---|---|---|---|---|---|
+  | Batched, mesher off (ts3) | +1938 MB | 1.75 s | 401 | 33.7 ms | 0 |
+  | Batched, merged mesher (ts4) | +1402 MB | 1.5 s | 406 | 34.0 ms | 0 |
+  | Variants, instanced (ts5) | **+533 MB** | **0.6 s** | 530 | 26.7 ms | 0 |
+
+  - What is left per copy is the yard dressing, about 1.0 M vertices, still unique per plot.
+  - Instancing costs about 125 more draw calls for 72 buildings: one draw per prefab per site, plus shadows. That
+    is fine on this GPU. If a capital's count grows too high, group one prefab's instances per settlement instead
+    of per site.
+  - One finding about the tool's tally: the Variants nodes are named `@Variants@N` after the first in a site, so
+    its `variant_instances` count only sees the first per site.
+  - Not yet looked at: the instance tint. Run `shots=1` next time; that build had no shots.
+- **The native batching helper was tried and dropped. It saves nothing.**
+  - A native `MeshBatch` (C++, std::vector buffers) gave arrays identical to Kit.Batch, but four adds of a
+    townhouse plus the commit took 322 ms against Kit.Batch's 324 ms.
+  - The cost is Godot's own GPU read-back (`surface_get_arrays`, about 20 ms a house) and the upload and
+    compression in `add_surface_from_arrays`, not GDScript.
+  - The C++ and the DLLs were reverted. `craft_merge_probe.gd batch=1` keeps the comparison, which runs only if a
+    `MeshBatch` class exists.
+  - The real fixes are variants (above), which skip the work, or keeping CPU arrays of prefabs, which costs RAM.
 
 **Next steps, in the lead's order:**
 1. **Picture comparison, then the merged mesher on by default.**
@@ -50,8 +67,8 @@ The lead accepted round ten. Its rulings and the work items, in order:
    - Then re-run the inn suites, test_region_valley_build and test_valley_site_draw (they count vertices).
    - Then rebake the shipped cache if `test_shipped_cache_fresh` fails. The craft cache holds volumes, not meshes,
      so it should not.
-2. **Native batching helper.** `Kit.Batch.add_mesh` costs about 80 ms a house: read-back 25 ms, then array copies
-   and growth.
+2. **Native batching helper: tried, no gain, dropped** (see above). Earlier plan, kept for the record: `Kit.Batch.add_mesh`
+   costs about 80 ms a house.
    - The plan is a small native `MeshBatch` (RefCounted, std::vector buffers reserved once):
      - `add_arrays(arrays, xf, glow)` transforms positions, normals and UV2 and offsets the indices in C++;
      - `commit(mat, glow_mat)` returns the ArrayMesh.

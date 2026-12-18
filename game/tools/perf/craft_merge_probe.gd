@@ -114,3 +114,21 @@ func _batch_parts(craft: Object) -> void:
 	var t5 := Time.get_ticks_usec()
 	print("craft_merge_probe: BATCH townhouse verts %d idx %d: read-back %.1f ms, transforms %.1f ms, index loop %.1f ms; add_mesh x4 %.1f ms; commit %.1f ms (%d verts)" % [
 		av.size(), idx.size(), (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (t4 - t3) / 1000.0, (t5 - t4) / 1000.0, _verts(cm)])
+	if ClassDB.class_exists(&"MeshBatch"):
+		var nb: Object = ClassDB.instantiate(&"MeshBatch")
+		var t6 := Time.get_ticks_usec()
+		for k in 4:
+			nb.call(&"add_mesh", m, xf)
+		var t7 := Time.get_ticks_usec()
+		var nm: ArrayMesh = nb.call(&"commit", null, null)
+		var t8 := Time.get_ticks_usec()
+		var same := nm.get_surface_count() == cm.get_surface_count()
+		for si in mini(nm.get_surface_count(), cm.get_surface_count()):
+			var x: Array = nm.surface_get_arrays(si)
+			var y: Array = cm.surface_get_arrays(si)
+			for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]:
+				if x[slot] != y[slot]:
+					same = false
+					print("craft_merge_probe: NATIVE surface %d slot %d differs" % [si, slot])
+		print("craft_merge_probe: NATIVE add_mesh x4 %.1f ms; commit %.1f ms; arrays %s" % [(t7 - t6) / 1000.0, (t8 - t7) / 1000.0,
+			"identical to Kit.Batch" if same else "DIFFER"])
