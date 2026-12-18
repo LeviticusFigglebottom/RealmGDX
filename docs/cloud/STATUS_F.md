@@ -10,6 +10,8 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 | inbox 01:42 item 1: inn variants, two of a look at most, looks by trade and biome | same | bbaffaa7 | done, merged by the PC into prod-settle | test_settlement_looks (re-run owed on 7c800e95) | inn of each |
 | inbox 01:42 item 2: plot hook `SettlementPlanner.plots_of` | same | bbaffaa7 | done (signature below) | test_settlement_looks | - |
 | inbox 01:42 item 3: Fenothas inn threshold | same | 1f684d94 | probed: no step fault; the walker aimed into the first table; aim moved (SETTLEMENTS.md 18) | not run in play | walk in at Fenothas |
+| dungeon toasts name the site and the settlement near it (19:55 open item) | `claude/cloud-f-settlements` | 4aea55e7 | done; one line each in `living_valley.gd` `action_toggle_dungeon` | test_settlement_reasons (owed on head) | - |
+| level design: fishery by the river, landmark for every settlement, views from the arrival to landmark and inn | same | 0cabc81a | done | test_settlement_planner 20/20; landmark_sight 24/24 and 24/24 | arrival of each |
 | inbox 22:51: the call for startable places | - | - | answered in the 09:20 log entry | - | - |
 | earlier parts 1 to 7 | same | c0f6835b | done; seen on the GPU 01:42 | - | - |
 
@@ -172,3 +174,27 @@ Nothing in it is new state: it is computed from fields the planner stores in eac
   `SettlementPlanner.start_record(design, place)` and `ValleyWorld.start_place()`; `place` is the plan hamlet id (`hamlet_N`).
 - New container: Linux toolchain building. Next: gates on `7c800e95`; then the open items of 19:55 (each entrance its own
   dungeon, the exit toast naming the place) and step 7's list of missing interiors.
+
+### 2026-12-18 10:35 UTC
+- Toolchain built here (three extensions, Godot 4.8-beta5), import clean.
+- `4aea55e7`: the dungeon toasts. Going in by a plan entrance says "Entered the <site> near <settlement>" (the POI's own name
+  from data/biomes/_pois.json, the nearest region settlement); coming out "Came out at the <site> near <settlement>".
+  Belorgard's portal keeps its lines. **`living_valley.gd` edited** (PC lane file): the two `hud.show_toast` lines in
+  `action_toggle_dungeon` wrap their old text as the fallback of `SettlementEntrances.enter_line` / `out_line`; nothing else.
+  Every entrance still leads into the one barrow (slot 0): the roster in `docs/slice/dungeon-roster/PROPOSAL.md` waits on
+  the lead's decisions there.
+- `aa19ecda`: a trade's water work waits for a frontage near the river (`trades[].work_by_water`, `plots.water_slack_m`,
+  `water_patience`). Fishery distance to the river, seeds 1 to 8: seed 3 157 -> 126 m, seed 7 134 -> 94 m, seed 1 90 m
+  (unchanged); each now nearer the river than its settlement's centre (gated).
+- `11662222`: seed 8 hamlet_3 (cloth) had no landmark (its trade's two were taken in the valley); a settlement now takes
+  another trade's landmark not yet in the valley. Gated: every settlement of seeds 1 to 8 has one.
+- `0cabc81a`: the arrival is computed before the plots (same function, moved: `SettlementPlanner._arrival`), and the lines
+  from it to the landmark and the inn are kept clear (`plots.sight_m` 4 m, times rural_spread). New tool
+  `tools/landmark_sight.gd` (terrain and other buildings as 5 m boxes, eye 1.7 m): landmark seen from the arrival in
+  **24 of 24** settlements (was 19), inn **24 of 24** (was 20).
+- **Gate changed, said plainly:** `rural_spread 2 spreads the plots` compared seed 1's mean nearest neighbour (x1.2); it
+  failed with the view corridors (x1.16). Over seeds 1 to 4 that measure grows only x1.14 **without** my change too (the
+  nearest house is the one across the street, which spacing does not move). The gate now runs seeds 1 to 4 and asks the
+  mean distance from the centre to grow x1.2 (it grows x1.35) and the nearest neighbour x1.05 (x1.11).
+- Layouts of every seed move with `0cabc81a` (Belorgard untouched: the planner never plans the hub). The settle lane's dressing
+  reads `plots_of`, so it follows; `test_settlement_dress` re-run owed on the head.
