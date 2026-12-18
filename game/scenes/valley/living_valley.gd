@@ -1133,6 +1133,8 @@ func _build_orchestrator_sites() -> Array:
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
 			"reachable": true,
+			"badges": (h.get("alert_badges", []) as Array).duplicate(),  # cloud M part 4: what deeds did here
+			"status": ValleyDeedConsequences._badge_text(h.get("alert_badges", [])).capitalize() if not (h.get("alert_badges", []) as Array).is_empty() else "",
 		})
 	for z: Dictionary in session.valley_map.zones:
 		var zpos: Vector2 = z.get("pos_m", Vector2.ZERO)
