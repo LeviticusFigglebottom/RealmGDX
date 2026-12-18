@@ -43,7 +43,8 @@ func _run() -> void:
 				"pts": Array(rd["points"] as PackedVector2Array).map(func(p: Vector2) -> Array: return [p.x, p.y])})
 		var items: Array = []
 		for it: Dictionary in rs.items:
-			var e := {"kind": it["kind"], "pos": [(it["pos"] as Vector2).x, (it["pos"] as Vector2).y], "culture": it["culture"], "prefab": it["prefab"], "text": it.get("text", "")}
+			var e := {"kind": it["kind"], "pos": [(it["pos"] as Vector2).x, (it["pos"] as Vector2).y], "culture": it["culture"], "prefab": it["prefab"], "text": it.get("text", ""), "y": snappedf(d.sample_height((it["pos"] as Vector2).x, (it["pos"] as Vector2).y), 0.1),
+				"face": [(it["face"] as Vector2).x, (it["face"] as Vector2).y], "node": it.get("node", "")}
 			if it.has("arms"):
 				e["arms"] = (it["arms"] as Array).map(func(a: Dictionary) -> Dictionary: return {"dir": [(a["dir"] as Vector2).x, (a["dir"] as Vector2).y], "text": a["text"]})
 			items.append(e)
