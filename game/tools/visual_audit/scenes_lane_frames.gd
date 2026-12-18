@@ -843,19 +843,26 @@ func _vault_route(w: Node, a: Vector3, b: Vector3) -> Array[Vector3]:
 	var to_w := func(v: Vector3) -> Vector3: return (v + cfg.voxel_offset) * cfg.voxel_scale
 	var av: Vector3 = to_v.call(a)
 	var bv: Vector3 = to_v.call(b)
-	var fy := floori(av.y + 0.1)
-	var open := func(x: int, z: int) -> bool:
-		if not vb.solid(x, fy - 1, z):
-			return false
-		for dx: int in [-4, 0, 4]:
-			for dz: int in [-4, 0, 4]:
-				for y in [fy, fy + 10, fy + 20, fy + 28]:
-					if vb.solid(x + dx, y, z + dz):
-						return false
-		return true
+	var fy0 := floori(av.y + 0.1)
+	# a cell's floor: the standing height within 6 voxels of its neighbour's (a stair step), -9999 when none
+	var floor_at := func(x: int, z: int, near_y: int) -> int:
+		for dy: int in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]:
+			var fy := near_y + dy
+			if not vb.solid(x, fy - 1, z) or vb.solid(x, fy, z):
+				continue
+			var ok := true
+			for dx: int in [-4, 0, 4]:
+				for dz: int in [-4, 0, 4]:
+					for y: int in [fy + 1, fy + 10, fy + 20, fy + 28]:
+						if vb.solid(x + dx, y, z + dz):
+							ok = false
+			if ok:
+				return fy
+		return -9999
 	var start := Vector2i(roundi(av.x / STEP), roundi(av.z / STEP))
 	var goal := Vector2i(roundi(bv.x / STEP), roundi(bv.z / STEP))
 	var prev := {start: start}
+	var fys := {start: fy0}
 	var q: Array[Vector2i] = [start]
 	var best_c := start
 	var best_d := INF
@@ -872,8 +879,10 @@ func _vault_route(w: Node, a: Vector3, b: Vector3) -> Array[Vector3]:
 		for n: Vector2i in [c + Vector2i(1, 0), c + Vector2i(-1, 0), c + Vector2i(0, 1), c + Vector2i(0, -1)]:
 			if prev.has(n):
 				continue
-			if not bool(open.call(n.x * STEP, n.y * STEP)) and n != goal:
+			var nfy: int = floor_at.call(n.x * STEP, n.y * STEP, int(fys[c]))
+			if nfy == -9999:
 				continue
+			fys[n] = nfy
 			prev[n] = c
 			q.append(n)
 	var cells: Array[Vector2i] = []
@@ -886,7 +895,7 @@ func _vault_route(w: Node, a: Vector3, b: Vector3) -> Array[Vector3]:
 	for i in cells.size():
 		var dir := cells[i] - (cells[i - 1] if i > 0 else start)
 		if i == cells.size() - 1 or (i + 1 < cells.size() and cells[i + 1] - cells[i] != dir):
-			out.append(to_w.call(Vector3(cells[i].x * STEP + 0.5, fy, cells[i].y * STEP + 0.5)))
+			out.append(to_w.call(Vector3(cells[i].x * STEP + 0.5, float(fys[cells[i]]), cells[i].y * STEP + 0.5)))
 		last_dir = dir
 	return out
 
