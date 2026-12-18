@@ -94,8 +94,8 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
   or neither; a site never holds its block; `arrive` holds only on a site not yet live (`test_region_sites`).
 - With cloud F's settlements (14 sites, 54 prefabs): the far test counts one stand-in call per page with sites
   (the farmstead's page one; other pages add theirs) instead of exactly 1 in view.
-- Region off byte-equal: `load_digest_probe` cold on this branch gives integration abe8c832's lines exactly
-  (`ALL 3e95bf4336ff5bad`, `field 6bdb5b12793e285d`, `mesh 219126af2f25306f`, `tree 510a1e9f26b4d3ba`, ...).
+- Region off byte-equal: `load_digest_probe` cold on this branch gives integration 28a14763's lines exactly, both run
+  here (`ALL d1045a9eba39e530`).
 
 ## 4. Found on the way
 
@@ -120,6 +120,17 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
   already taken out of it (`_free_unhung`); a block's task output and tree hash are dropped there as plain data (their
   nodes are in the tree and only lose a reference). No region run of this round printed that error (all logs searched).
   Its source on the shape branch is not found here.
+
+- **Merged with integration 28a14763** (cloud F's dressed settlements, D places): `RegionSites.build` keeps F's
+  dressed path (buildings as one shadow-casting "Structures" mesh, now through the upload steps; small props in the
+  dress mesh; the dress's own smoke) and feeds it from the merged surfaces. A part with a `look` now has one prefab key
+  everywhere (`RegionSites.part_key`): before, the pager asked for and read the plain key while the prefab was stored
+  under the styled one, so 427 MB of dressed buildings' meshes stayed on the card and their surfaces were never read.
+  Dress props drawn by their own mesh ask `RegionSites.prefab_drawable` (a let-go mesh made again from its surfaces
+  and kept: 16.5 MB held). The page smoke leaves out dressed sites (their dress smokes while live, to 260 m, inside
+  the 416 m at which a block is live). Edit outside the lane: `settlement_dress.gd` `_prefab`, one line.
+  After the merge: region 693.5 MB at the most on the ride (710 MB with the kept props), surfaces in system memory
+  612 MB for 54 prefabs.
 
 ## 5. Views for the PC lead (region on, seed 1, default New Journey, 10:00)
 
@@ -150,18 +161,18 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
 | Gate | Result |
 |---|---|
 | test_region_pages | PASS, 39 checks |
-| test_region_safety | PASS, 83 of 83 (three runs, one with the held block planted 400 ms slower) |
+| test_region_safety | PASS, 83 of 83 (before the last merge: three runs, one with the held block planted 400 ms slower); after it: one run 82 of 83 (W2: the two on foot set down after 49 s on the overloaded box, then not on live ground 90 frames later), the rerun 83 of 83 (set down after 23 s). Not yet explained; reported |
 | test_region_callers | PASS, 15 of 15 |
 | test_region_readers | PASS, 35 of 35 |
 | test_region_sites | PASS, 25 of 25 (two checks fixed, section 4) |
 | test_region_far | PASS, 24 of 24 |
 | test_region_sweep | PASS, 10 of 10 |
 | test_region_valley_build | PASS, 8 of 8 |
-| test_region_stream_cost (new gate) | PASS, 5 of 5: frame p99 4.82 ms at the cold load, 2.36 ms on the ride; worst frame 17.0 / 12.1 ms; every step kind seen 200 times under 2 ms p99; region 696.5 MB of 0.8 GB (load average 4.5-7.4) |
+| test_region_stream_cost (new gate) | PASS, 5 of 5: frame p99 4.80 ms at the cold load, 3.92 ms on the ride; worst frame 12.5 / 14.8 ms; every step kind seen 200 times under 2 ms p99; region 710 MB of 0.8 GB (load average 4-7) |
 | test_draw_call_count | PASS, 34 of 34 |
-| load_digest_probe, region off, cold | equal to integration abe8c832's lines (`ALL 3e95bf4336ff5bad`), on this branch merged with integration 07954815 |
+| load_digest_probe, region off, cold | every line equal to integration 28a14763's, run here on both (`ALL d1045a9eba39e530`); before that merge equal to abe8c832's (`ALL 3e95bf4336ff5bad`) |
 
-Shared files edited: none of `valley_world.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, `launcher.gd`
+Shared files edited: `game/world/settlement/dress/settlement_dress.gd` `_prefab` (one line, cloud F's file); none of `valley_world.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, `launcher.gd`
 (the pager reads `VoxelOverworld._relief_tiles` as before, and now replaces its contents in place in `_step_hide`).
 Lane files: `region_pager.gd` (`_process`, `_exit_tree`, `_run_steps`, `_want_pages`, `_page_task`, `_want_far`,
 `_want_sites`, `far_ready`, `far_sites_ready`, `_want_blocks` (held block alone), `_step_site_shape`, `_step_site_commit`, `_step_hide`, `_plan_commit`, `_quarters`, `_step_ground_quarter`,
