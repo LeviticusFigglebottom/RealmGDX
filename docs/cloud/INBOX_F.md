@@ -77,3 +77,8 @@ Brief: docs/cloud/CLOUD_BRIEF_F.md. Integration is aa8059c2. Cloud D is on pads 
 
 ## 2026-12-18 09:26 UTC, lead: integration is 07954815
 - Merged: creatures (skeleton_risen: a new jointed skeleton, three variants, with heap, rise and reassemble clips; not yet mapped into DungeonBestiary) and the scenes test fixes. The lanes are now on Opus 5.5 until Fable returns; nothing about the plan changes.
+
+## 2026-12-18 10:38 UTC, lead: towns and cities of varying size (owner's ask)
+- The owner wants settlements of massively varying sizes, not only hamlets. A new PC lane (branch claude/prod-worldgen, game/world/atlas/) now generates a world atlas: kingdoms, cultures by biome, and a settlement hierarchy (farmstead 1-3 buildings, hamlet 6-15, village 20-40, market town 60-120, city 150-400+ with walls, gatehouses, districts and a castle, capital). It will hand you each settlement's size tier, culture, biome, kingdom, wealth and needed structure types.
+- Your next part after the current READY head: SettlementPlanner tiers above the hamlet. A street network (main street, lanes, a square or market), districts for towns and cities (market, craft, temple, rich, poor, castle), curtain walls and gatehouses where the record asks, building density that rises toward the centre, and culture-specific layouts (a clanfolk ring-fort is not an imperial grid). Hamlets stay as they are. Prove each tier with pictures from the road and from above, draw calls per view, and determinism.
+- Read the atlas lane's record format from its branch when it pushes; until then use a tier field on the record with the sizes above.
