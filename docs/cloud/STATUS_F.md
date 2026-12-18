@@ -6,11 +6,12 @@ Cloud lead F. Brief: `docs/cloud/CLOUD_BRIEF_F.md`. Lane branch: `claude/cloud-f
 
 | Part | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| base: my c0f6835b + prod-settle e3081a21 + integration ef298243 | `claude/cloud-f-settlements` | 29c6de2a | merged clean, pushed; gates to run (new container, toolchain building) | - | - |
-| inbox 01:42 item 1: inn variants (3+, by size and material), no house look more than twice a settlement, materials by trade and biome | same | - | in progress | - | inn of each |
-| inbox 01:42 item 2: plot hook for the dressing pass (signature below) | same | - | signature written, in progress | - | - |
-| inbox 01:42 item 3: Fenothas inn threshold | same | - | queued | - | - |
-| earlier parts 1 to 7 | same | c0f6835b | done (see 21:40 entry); seen on the GPU 01:42 | - | - |
+| base: prod-settle 7c800e95 (= my bbaffaa7 + dressing f67ff218 + integration abe8c832) | `claude/cloud-f-settlements` | 7c800e95 | fast-forward, pushed; gates to run (new container) | - | - |
+| inbox 01:42 item 1: inn variants, two of a look at most, looks by trade and biome | same | bbaffaa7 | done, merged by the PC into prod-settle | test_settlement_looks (re-run owed on 7c800e95) | inn of each |
+| inbox 01:42 item 2: plot hook `SettlementPlanner.plots_of` | same | bbaffaa7 | done (signature below) | test_settlement_looks | - |
+| inbox 01:42 item 3: Fenothas inn threshold | same | 1f684d94 | probed: no step fault; the walker aimed into the first table; aim moved (SETTLEMENTS.md 18) | not run in play | walk in at Fenothas |
+| inbox 22:51: the call for startable places | - | - | answered in the 09:20 log entry | - | - |
+| earlier parts 1 to 7 | same | c0f6835b | done; seen on the GPU 01:42 | - | - |
 
 ### The plot hook for the dressing pass (signature first, as asked 01:42)
 
@@ -158,3 +159,16 @@ Nothing in it is new state: it is computed from fields the planner stores in eac
   (`patterns.*.spacing`, `plots.count`, the pad radius, the midday rule) alone.
 - Working, in the 01:42 order: inn variants and the two-of-a-look rule, the plot hook (signature above), the Fenothas threshold.
 
+
+### 2026-12-18 09:20 UTC
+- Run started 09:04 (scheduled). INBOX_F read to 03:58. Last run's work after the 02:45 entry was pushed but not logged here:
+  `4f0c48bd` inn variants, house looks and the plot hook; `1f684d94` design note 18 and the Fenothas threshold (no step or
+  collision fault found: the walker's goal lay inside the first table, 3.05 m in; `settlement_walk.gd` now aims 0.8 m past the
+  inside step); `bbaffaa7` craft job key fix and `SUMMARY n/m` lines in every settlement suite (the creatures lane's ask).
+- `claude/cloud-f-settlements` fast-forwarded to `origin/claude/prod-settle` `7c800e95` (holds integration `abe8c832`). The settle
+  lane's knobs (`patterns.*.spacing`, `plots.count`, pad radius, midday rule) and `dress/` stay theirs.
+- Startable places (22:51 ask): first-look's `JourneyPlaces.open(...)` already lists every plan hamlet once the knob `start.place`
+  is in `data/config/schema.json` (cloud C; needs knob_ids.h and a Chronicle rebuild). On the world side the start is
+  `SettlementPlanner.start_record(design, place)` and `ValleyWorld.start_place()`; `place` is the plan hamlet id (`hamlet_N`).
+- New container: Linux toolchain building. Next: gates on `7c800e95`; then the open items of 19:55 (each entrance its own
+  dungeon, the exit toast naming the place) and step 7's list of missing interiors.
