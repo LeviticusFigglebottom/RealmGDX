@@ -134,6 +134,6 @@
         {"bones": ["tail0", "tail1"], "ch": "rz", "amp": 16, "k": 3}
       ]
     },
-    "lie": {"cycle_s": 3.4, "attach": 1, "pose": {"body": [0, 0, 80, 0, -4.8, 0], "head": [-4, 0, 0]}, "feet": {"fore_l": [0, 0, 1], "hind_l": [0, 0, -1]}, "osc": [{"bone": "chest", "ch": "x", "amp": 0.12}, {"bone": "ear_l", "ch": "rx", "amp": 6, "k": 2}]}
+    "lie": {"cycle_s": 3.4, "attach": 1, "pose": {"body": [0, 0, 80, 0, -3.1, 0], "head": [-4, 0, 0]}, "feet": {"fore_l": [0, 0, 1], "hind_l": [0, 0, -1]}, "osc": [{"bone": "chest", "ch": "x", "amp": 0.12}, {"bone": "ear_l", "ch": "rx", "amp": 6, "k": 2}]}
   }
 }

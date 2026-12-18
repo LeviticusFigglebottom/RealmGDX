@@ -21,6 +21,8 @@ const HOOF_REACH_M := 30.0
 const NEIGH_REACH_M := 90.0
 const SNORT_NEAR_M := 14.0
 const BLOWN_BREATH_S := 1.35
+const NICKER_NEAR_M := 4.5          # she nickers to her rider when he comes this near on foot ...
+const NICKER_AWAY_M := 12.0         # ... after he has been this far away
 ## Where each beat's hoof is, in her frame (m): x across, z along (her nose is +z). By gait, beat order.
 const HOOVES := {
 	&"walk": [Vector3(-0.15, 0, -0.75), Vector3(-0.15, 0, 0.6), Vector3(0.15, 0, -0.75), Vector3(0.15, 0, 0.6)],
@@ -40,11 +42,14 @@ var breaths := 0
 var dust_puffs := 0
 var snorts := 0
 var neighs := 0
+var nickers := 0
+var alarms := 0
 var greeted := false                 # the first-mount neigh is once a session
 var _clock := 0.0
 var _idle_t := 0.0
 var _next_snort := 11.0
 var _blown_t := 0.0
+var _away := false
 var _neigh_due := -1.0
 var _neigh_cue := &""
 
@@ -141,6 +146,13 @@ func neigh(kind: StringName) -> bool:
 	return true
 
 
+## Something near has frightened her (a wolf's howl, a fight beside her): one hard blow through the nose.
+func alarm() -> void:
+	alarms += 1
+	_play(&"horse_alarm_1", body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.7, 0.0), -6.0, 40.0)
+	_note({"cue": "horse_alarm_1", "gait": String(body.gait)})
+
+
 func _process(dt: float) -> void:
 	if body == null or not is_instance_valid(body):
 		return
@@ -170,6 +182,18 @@ func _process(dt: float) -> void:
 		_idle_t = 0.0
 		return
 	_idle_t += dt
+	var at: Variant = ctx.call(&"listener_pos") if (ctx != null and ctx.has_method(&"listener_pos")) else null
+	if at is Vector3 and (at as Vector3).is_finite():
+		var gap := (at as Vector3).distance_to(body.global_position)
+		if gap > NICKER_AWAY_M:
+			_away = true
+		elif gap < NICKER_NEAR_M and _away:
+			_away = false
+			nickers += 1
+			_idle_t = 0.0
+			_play(StringName("horse_nicker_%d" % (1 + nickers % 2)), body.global_position + body.forward() * 1.3 + Vector3(0.0, 1.6, 0.0), -10.0, 20.0)
+			_note({"cue": "horse_nicker", "gait": "halt"})
+			return
 	if _idle_t < _next_snort:
 		return
 	_idle_t = 0.0

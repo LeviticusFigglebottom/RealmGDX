@@ -182,7 +182,7 @@ func _wake(h: Herd) -> void:
 	var y := YardAnimals.new()
 	y.name = "Animals_%s" % String(h.rec["id"])
 	add_child(y)
-	y.setup(world, clock, null, {"world_seed": seed_val, "visuals": visuals, "flocks": h.flocks, "habits": _habits,
+	y.setup(world, clock, null, {"world_seed": seed_val, "visuals": visuals, "settlement": String(h.rec["id"]), "flocks": h.flocks, "habits": _habits,
 		"keep_out": func(p: Vector2) -> bool: return SettlementAnimals.blocked(ctx, p, [], false), "trunks": _trunks_round(h.rec)})
 	h.yard = y
 
@@ -219,6 +219,15 @@ func _trunks_round(rec: Dictionary) -> PackedVector2Array:
 	return out
 
 
+## The yards that are awake now (AiDirector hands them to CreatureVoices, so these animals are heard too).
+func yards() -> Array[YardAnimals]:
+	var out: Array[YardAnimals] = []
+	for h: Herd in herds:
+		if h.yard != null and is_instance_valid(h.yard):
+			out.append(h.yard)
+	return out
+
+
 func drawn_mesh_count() -> int:
 	var n := 0
 	for h: Herd in herds:
@@ -235,13 +244,13 @@ func animals() -> Array:
 			continue
 		for b: YardAnimals.Beast in h.yard.beasts:
 			out.append({"settlement": String(h.rec["id"]), "species": b.species, "pos": b.pos, "y": b.y, "home": b.home,
-				"radius": b.radius, "pen": b.pen})
+				"radius": b.radius, "ring": b.ring})
 	return out
 
 
 # ------------------------------------------------------------------ the plan (pure)
 
-## The flocks of a settlement, YardAnimals' flock rows: {id, species, n, coats, at, radius_m, habit, pen, rule}.
+## The flocks of a settlement, YardAnimals' flock rows: {id, species, n, coats, at, radius_m, habit, ring, rule}.
 ## Pure: the record, the data and the seed.
 static func plan(rec: Dictionary, seed_v: int) -> Array:
 	var doc := data()
@@ -285,7 +294,7 @@ static func plan(rec: Dictionary, seed_v: int) -> Array:
 				coats = coats.slice(k) + coats.slice(0, k)
 			out.append({"id": "%s/%s/%d" % [String(rec["id"]), String(rule["id"]), ti], "rule": String(rule["id"]),
 				"species": sp, "n": n, "coats": coats, "at": a[0], "radius_m": a[1], "habit": String(rule.get("habit", "fowl")),
-				"pen": true, "avoid": sd.get("avoid", [])})
+				"ring": true, "avoid": sd.get("avoid", [])})
 			(ctx["pens"] as Array).append(Vector3((a[0] as Vector2).x, (a[0] as Vector2).y, a[1]))
 			for av: Vector3 in sd.get("avoid", []):
 				(ctx["avoid"] as Array).append(av)
