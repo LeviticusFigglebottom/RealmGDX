@@ -878,8 +878,30 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
+		_prompt_to_target_side(p, actor.global_position)
 	elif _in_dungeon and not _manual_prompt_active and _prompt_text != "":
 		_apply_prompt("")               # what stood beside him above ground does not follow him down
+
+
+## First-look round nine: the prompt stands at the side of its band where the thing it names is, never over the hero.
+const _PromptSide := preload("res://ui/kit/prompt_side.gd")
+var prompt_side := 0.5
+func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
+	if _prompt_panel == null or _prompt_text.strip_edges() == "":
+		return
+	var at: Variant = null
+	if parent_scene.has_method(&"interact_target"):
+		var t: Variant = parent_scene.call(&"interact_target")
+		if t is Dictionary and not (t as Dictionary).is_empty():
+			at = (t as Dictionary).get("pos")
+	if at == null:
+		var door := FlagonDoor.of(parent_scene)
+		if door != null and door.at_door(player_pos):
+			at = door.entry().get("door")
+	var side := _PromptSide.of(get_viewport().get_camera_3d() if get_viewport() != null else null, at, prompt_side)
+	if side != prompt_side:
+		prompt_side = side
+		_pin(_prompt_panel, side, 1.0, Vector2.ZERO)
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:

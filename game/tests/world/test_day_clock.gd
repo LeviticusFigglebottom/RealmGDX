@@ -215,7 +215,7 @@ func _test_sun_above_at_noon_below_at_midnight() -> void:
 		"12:00: sun %.1f deg above the horizon, key light from high up, energy %.2f" % [noon_alt, noon_energy],
 		"alt=%.1f|e=%.2f" % [noon_alt, noon_energy])
 	_ok("MIDNIGHT", night_alt < -10.0 and float(night["sun_altitude_deg"]) < -10.0 and float(night["night_factor"]) == 1.0
-			and night_energy <= 0.33 and night_amb < noon_amb,
+			and night_energy <= AtmosphereRig.NIGHT_MOON_ENERGY + 0.01 and night_energy < noon_energy * 0.3 and night_amb < noon_amb,   # lead's round nine: a moonlit floor (0.5, was 0.32)
 		"00:00: sun %.1f deg below the horizon; the key light is the moon at energy %.2f, ambient %.2f < %.2f" % [
 			night_alt, night_energy, night_amb, noon_amb],
 		"alt=%.1f|e=%.2f" % [night_alt, night_energy])

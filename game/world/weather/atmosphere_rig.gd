@@ -274,6 +274,15 @@ static func _season_elev_bias(season: String) -> float:
 
 
 ## 1 in full night, 0 by day, smooth through dawn (04:42-05:54) and dusk (18:54-20:06).
+## Round nine (first look): the night's floor, so a road reads at 10 m by moonlight: the moon's height, its light, the
+## sky's bounce and a little more exposure. Nights stay dark and blue; the lit windows still carry the eye. Static vars,
+## not consts, only so first_look's `nightab` can set round eight's night beside this one (12, 0.32, 0.34, 0, 0).
+static var NIGHT_MOON_ELEV_DEG := 30.0
+static var NIGHT_MOON_ENERGY := 0.5
+static var NIGHT_AMBIENT := 0.44
+static var NIGHT_EXPOSURE_LIFT := 0.12
+static var NIGHT_FILL := 0.16
+
 static func night_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
 		return 1.0 - smoothstep(4.3, 5.9, hour_f)
@@ -483,8 +492,9 @@ func _apply_lighting(hour_f: float) -> void:
 	var star_t := 0.0
 	# 0..1: how far the warm low-sun look is in (full from golden_t 0.3 up).
 	var warm_t := smoothstep(0.0, 0.3, golden_t)
-	# The key light is the sun by day and the moon (12 degrees up) by night.
-	var sun_elev_deg := lerpf(clampf(5.0 + day_arc * (51.0 + season_elev_bias), 5.0, 66.0), 12.0, night_t)
+	# The key light is the sun by day and the moon by night. Round nine: the moon stands 30 degrees up (it was 12), so
+	# its light falls on roofs and the paths between the houses instead of grazing them.
+	var sun_elev_deg := lerpf(clampf(5.0 + day_arc * (51.0 + season_elev_bias), 5.0, 66.0), NIGHT_MOON_ELEV_DEG, night_t)
 
 	# The compass: yaw 0 puts the sun in the south (+Z), 90 in the east (+X). By day it goes from the east by the south
 	# to the west, so evening light comes down the west road; by night it eases back, so its yaw never jumps at midnight.
@@ -809,9 +819,11 @@ func _apply_lighting(hour_f: float) -> void:
 			gnd_bot = gnd_bot.lerp(Color("#0c1218"), 0.75 * dark_t)
 			gnd_hor = gnd_hor.lerp(Color("#162028"), 0.75 * dark_t)
 			fog_col = fog_col.lerp(Color("#1b2740"), 0.82 * dark_t)
-			sun_col = sun_col.lerp(Color("#88a8d8"), night_t)
-			sun_energy = lerpf(sun_energy, minf(sun_energy, 0.32), night_t)
-			amb_energy = lerpf(amb_energy, minf(amb_energy, 0.34), night_t)
+			sun_col = sun_col.lerp(Color("#9cb8e4"), night_t)
+			sun_energy = lerpf(sun_energy, NIGHT_MOON_ENERGY, night_t)
+			amb_energy = lerpf(amb_energy, NIGHT_AMBIENT, night_t)
+			exposure += NIGHT_EXPOSURE_LIFT * night_t
+			fill_energy = lerpf(fill_energy, maxf(fill_energy, NIGHT_FILL), night_t)
 			if w_state == "clear" or w_state == "heatwave":
 				star_t = smoothstep(0.35, 1.0, night_t)
 

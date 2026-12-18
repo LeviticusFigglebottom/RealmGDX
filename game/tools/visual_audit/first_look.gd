@@ -305,18 +305,36 @@ func _walk_to(v: LivingValley, pts: Array, shot: String, every := 1.6, max_s := 
 	var n := 0
 	var t0 := Time.get_ticks_msec()
 	var t_shot := 0
-	for p: Vector3 in pts:
+	var queue: Array = pts.duplicate()
+	var tried: Array = []                                # the ways round already used for the current point
+	while not queue.is_empty():
+		var p: Vector3 = queue.pop_front()
+		var detour := queue.size() > 0 and bool(p.y == -1000.0)
+		if detour:
+			p.y = 0.0
 		var best := INF
 		var t_best := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
 			var d := Vector2(p.x - a.global_position.x, p.z - a.global_position.z).length()
-			if d < 0.9:
+			if d < (1.4 if detour else 0.9):
+				if not detour:
+					tried.clear()
 				break
 			if d < best - 0.15:
 				best = d
 				t_best = Time.get_ticks_msec()
 			elif Time.get_ticks_msec() - t_best > 2500:
-				print("first_look: STUCK %s at %s toward %s (%.1f m left)" % [shot, a.global_position, p, d])
+				# As a player would: step round what is in the way (the clearer side, 3 m), then on to the point.
+				if detour:                               # a way round that is itself shut: give it up, back to the point
+					break
+				var side := _round_side(v, p, tried)
+				if side != Vector3.INF:
+					print("first_look: round an obstacle (%s) at %s toward %s, by %s" % [shot, a.global_position, p, side])
+					queue.push_front(p)
+					queue.push_front(Vector3(side.x, -1000.0, side.z))
+				else:
+					print("first_look: STUCK %s at %s toward %s (%.1f m left)" % [shot, a.global_position, p, d])
+					tried.clear()
 				break
 			var dv := p - a.global_position
 			v.player_ctrl.cam_yaw = lerp_angle(v.player_ctrl.cam_yaw, atan2(-dv.x, -dv.z), 0.08)
@@ -324,11 +342,30 @@ func _walk_to(v: LivingValley, pts: Array, shot: String, every := 1.6, max_s := 
 			await process_frame
 			if Time.get_ticks_msec() - t_shot > int(every * 1000.0):
 				t_shot = Time.get_ticks_msec()
-				await _save("%s_%02d" % [shot, n], "pos=%s" % a.global_position)
+				await _save("%s_%02d" % [shot, n], "pos=%s road10=%.3f" % [a.global_position, _road_luma(v)])
 				n += 1
 	Input.action_release(&"move_forward")
 	await _seconds(0.6)
 	await _save("%s_%02d_end" % [shot, n], "pos=%s" % a.global_position)
+
+
+## Where to step to get round what stops the hero on the way to `p`: the first way (60, 100, 140 degrees to either side,
+## then straight back) with 3 m clear at the waist, or INF. `tried` holds the ways already used for this point.
+func _round_side(v: LivingValley, p: Vector3, tried: Array = []) -> Vector3:
+	var a := v.player_actor
+	var fwd := Vector3(p.x - a.global_position.x, 0.0, p.z - a.global_position.z).normalized()
+	var space := v.get_world_3d().direct_space_state
+	var eye := a.global_position + Vector3.UP * 0.9
+	for deg: float in [60.0, -60.0, 100.0, -100.0, 140.0, -140.0, 180.0]:
+		if tried.has(deg):
+			continue
+		var dir := fwd.rotated(Vector3.UP, deg_to_rad(deg))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + dir * 3.5, 1, [a.get_rid()]))
+		var free_len := 3.5 if hit.is_empty() else eye.distance_to(hit.position)
+		if free_len >= 3.0:
+			tried.append(deg)
+			return a.global_position + dir * (free_len - 0.6)
+	return Vector3.INF
 
 
 ## From where the journey opens to the Flagon's door, on foot.
@@ -589,10 +626,13 @@ func _town(v: LivingValley) -> void:
 	for o: Dictionary in dp.call(&"observers"):
 		var ex: Dictionary = store.extra.get(int(o.id), {})
 		if String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]:
-			var d := (o.pos as Vector3).distance_to(board)    # one keeping a stall in the market, by the board
+			var d := _to_stall(v, o.pos as Vector3)          # one standing at a market stall
+			print("first_look: trader %s (%s) %.1f m from a stall" % [store.display_name(int(o.id)), String(ex.get("job", "")), d])
 			if d < bd:
 				bd = d
 				best = o
+	if not best.is_empty() and bd > 4.0:
+		print("first_look: no trader stands at a stall at this hour (nearest %.1f m); the nearest one is used" % bd)
 	if not best.is_empty():
 		var kp: Vector3 = best.pos
 		await _walk_to(v, [kp + (v.player_actor.global_position - kp).normalized() * 1.8], "84_to_stall", 6.0, 40.0)
@@ -651,6 +691,38 @@ func _town(v: LivingValley) -> void:
 	await _walk_to(v, pts, "88_road_out", 25.0, 240.0)
 	_face(v, Vector3(ms.x, 0.0, ms.y), -0.1)
 	await _hold(10.0, "89_milestone")
+
+
+## How far a point is from the nearest market stall of the square (the site plan's `market_stall` props).
+func _to_stall(v: LivingValley, at: Vector3) -> float:
+	var plan: Object = v.world.landscape.get("site_plan")
+	var best := INF
+	if plan != null:
+		for st: Dictionary in plan.get("sites"):
+			if String(st.get("type", "")) == "market_stall":
+				best = minf(best, (st["pos"] as Vector2).distance_to(Vector2(at.x, at.z)))
+	return best
+
+
+## The road 10 m ahead of the hero at night: the picture's mean brightness (0..1, sRGB) in a small box there.
+func _road_luma(v: LivingValley) -> float:
+	var a := v.player_actor
+	var cam := v.player_ctrl.cam
+	var fwd := Vector3(-cam.global_basis.z.x, 0.0, -cam.global_basis.z.z).normalized()
+	var p := a.global_position + fwd * 10.0
+	if cam.is_position_behind(p):
+		return -1.0
+	var img := root.get_texture().get_image()
+	var sp := cam.unproject_position(p) * Vector2(img.get_size()) / root.get_visible_rect().size
+	var sum := 0.0
+	var n := 0
+	for dx in range(-24, 25, 4):
+		for dy in range(-10, 11, 4):
+			var x := clampi(int(sp.x) + dx, 0, img.get_width() - 1)
+			var y := clampi(int(sp.y) + dy, 0, img.get_height() - 1)
+			sum += img.get_pixel(x, y).get_luminance()
+			n += 1
+	return sum / maxf(1.0, float(n))
 
 
 ## `only=...,talk,leave`: from the talk with Marta to the door, on foot, turned to the way out, the interact key; then the
@@ -781,6 +853,17 @@ func _hours(v: LivingValley, far := false) -> void:
 		v.atmosphere_rig.set_hour(float(hs))
 		for vw: Array in views:
 			await _stand(v, vw[1], vw[2], 0.16 if far else -0.14)
+			if _wants("nightab"):                             # round eight's night, then round nine's, from the same spot
+				for nine: bool in [false, true]:
+					AtmosphereRig.NIGHT_MOON_ELEV_DEG = 30.0 if nine else 12.0
+					AtmosphereRig.NIGHT_MOON_ENERGY = 0.5 if nine else 0.32
+					AtmosphereRig.NIGHT_AMBIENT = 0.44 if nine else 0.34
+					AtmosphereRig.NIGHT_EXPOSURE_LIFT = 0.12 if nine else 0.0
+					AtmosphereRig.NIGHT_FILL = 0.16 if nine else 0.0
+					v.atmosphere_rig.set_hour(float(hs))
+					await _seconds(1.0)
+					await _save("42_night_%05.2f_%s_%s" % [float(hs), vw[0], "r9" if nine else "r8"], "road10=%.3f" % _road_luma(v))
+				continue
 			await _save("%s_%05.2f_%s" % ["41_far" if far else "40_hour", float(hs), vw[0]])
 			if String(_a.get("probe", "")) != "":
 				_probe_near(v.player_actor.global_position, float(_a.probe))
