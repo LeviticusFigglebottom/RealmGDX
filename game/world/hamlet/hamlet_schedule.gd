@@ -14,6 +14,7 @@ extends RefCounted
 ##   - Meaningful idle facing (hearths, tables, well, stalls, shrine, benches) + seated bench postures.
 ##   - Pure & deterministic, zero singletons, batched via VoxelNav.find_paths().
 
+const _HamletTheme = preload("res://world/hamlet/hamlet_theme.gd")  # building/role groups: theme data
 const LEG_NAMES := ["home_to_work", "work_to_market", "market_to_home"]
 const DAY_SECONDS := 480.0        # 8-minute canonical cycle so realistic 1.18-1.52 m/s road walks never clamp
 const VOX_PER_M := 16.0
@@ -29,25 +30,11 @@ const GATHER_CELL_CAP := 4
 ## stalls cannot all fill (round eleven).
 const GATHER_AREA := 128
 const GATHER_AREA_CAP := 8
-const GATHER_HALLS := ["tavern", "tavern_hall", "longhouse"]
+## The halls a dusk gathering fills (several steps in, not a doorstep): building_groups "gather_hall" in the theme's
+## structures/hamlet_roles.json (HamletTheme.building_in; docs/prod/theme/AUDIT.md finding 57).
 ## Where each trade works, in order of preference ("yard" = any farmstead or craft yard).
-const WORK_ORDER := {
-	&"farmer": ["barn", "farm", "yard", "stall"],
-	&"herder": ["barn", "farm", "yard", "stall"],
-	&"woodcutter": ["yard", "barn", "stall"],
-	&"hunter": ["yard", "barn", "stall"],
-	&"fisher": ["stall", "yard", "barn"],
-	&"baker": ["stall", "craft", "yard", "barn"],
-	&"merchant": ["stall", "craft", "yard", "barn"],
-	&"trader": ["stall", "craft", "yard", "barn"],
-	&"weaver": ["stall", "craft", "yard", "barn"],
-	&"tailor": ["stall", "craft", "yard", "barn"],
-	&"innkeep": ["stall", "craft", "yard", "barn"],
-	&"artisan": ["craft", "stall", "yard", "barn"],
-	&"smith": ["craft", "stall", "yard", "barn"],
-	&"healer": ["craft", "yard", "stall", "barn"],
-	&"bard": ["stall", "yard", "barn"],
-}
+## Which trades work where (role -> site kinds in order) is theme data: hamlet_roles.json "work_order"
+## (HamletTheme.work_order); a role it does not list uses WORK_ORDER_DEFAULT.
 const WORK_ORDER_DEFAULT := ["yard", "stall", "barn"]
 
 
@@ -101,7 +88,7 @@ static func plan_day(hamlet: Dictionary, residents_info: Dictionary, nav_info: D
 		elif kind in [&"standing", &"rebuilt"] and not is_abn:
 			if btype == "farmstead":
 				active_farms.append(rec)
-			if btype in ["smithy", "smithy_house", "shop_house", "trading_post", "general_store", "cottage", "farmstead", "longhouse"]:
+			if _HamletTheme.building_in("workplace", btype):
 				active_crafts.append(rec)
 
 	var res_list: Array = residents_info.get("residents", [])
@@ -700,13 +687,13 @@ static func _build_market_pool(hamlet: Dictionary, nav: VoxelNav, well_rec: Dict
 		var info: Dictionary = rec.get("info", {})
 		var door_v: Vector3i = info.get("street", Vector3i.ZERO)
 		var face := Vector3(float(door_v.x) + 0.5, float(door_v.y), float(door_v.z) + 0.5)
-		var n_steps := 4 if btype in GATHER_HALLS else 1
+		var n_steps := 4 if _HamletTheme.building_in("gather_hall", btype) else 1
 		for v in n_steps:
 			var dp := HamletNav.pick_exterior_stand(nav, rec, hub, v + 1, agent, used_pts, min_sep, avoid_rects)
 			if dp == Vector3.INF:
 				continue
 			used_pts.append(dp)
-			pool.append({label = "hall" if btype in GATHER_HALLS else "doorstep", slot = int(rec.get("slot", 0)), pos = dp,
+			pool.append({label = "hall" if _HamletTheme.building_in("gather_hall", btype) else "doorstep", slot = int(rec.get("slot", 0)), pos = dp,
 					face_target = face, sitting = false, seat_h = 0.0})
 
 	# 2. Active market stalls: customer stands cleanly outside stall_rects.grow(6), facing the counter!
@@ -753,7 +740,7 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 	all_excl.append_array(res_work)
 
 	# Assign elders, priests, or resting residents to available wooden green benches (1 resident per bench).
-	var want_bench: bool = (r.get("age_band", &"adult") == &"elder" or r.role in [&"priest", &"elder", &"scholar", &"weaver"] or (ri % 6 == 2))
+	var want_bench: bool = (r.get("age_band", &"adult") == &"elder" or _HamletTheme.role_in("bench", r.role) or (ri % 6 == 2))
 	if want_bench:
 		for bi in bench_spots.size():
 			if bench_used[bi] == 1:
@@ -918,7 +905,7 @@ static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, 
 	var sep := STAND_MIN_SEP if reserve_stands else 0.0
 
 	# 1. Priests tend the wayside shrine (each priest gets a distinct stand facing the shrine).
-	if role == &"priest" and not shrine_rec.is_empty():
+	if _HamletTheme.role_in("shrine_keeper", role) and not shrine_rec.is_empty():
 		var sp := HamletNav.pick_exterior_stand(nav, shrine_rec, hub, idx, agent, excl_w, sep, avoid_rects)
 		if sp != Vector3.INF:
 			return {
@@ -980,7 +967,7 @@ static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, 
 	#    farmers/herders: barns, then farmsteads; sellers: the market stalls; makers: the craft yards; the rest: any.
 	var cx := {hamlet = hamlet, nav = nav, home_c = home_c, home_slot = home_slot, hub = hub, idx = idx,
 			agent = agent, excl_w = excl_w, sep = sep, avoid_rects = avoid_rects, site_load = site_load}
-	var order: Array = WORK_ORDER.get(role, WORK_ORDER_DEFAULT)
+	var order: Array = _HamletTheme.work_order(role, WORK_ORDER_DEFAULT)
 	var none: Array[Dictionary] = []
 	for kind: String in order:
 		var got := {}
@@ -1060,9 +1047,10 @@ static func _work_at_yard(cx: Dictionary, farms: Array[Dictionary], crafts: Arra
 	for cr: Dictionary in crafts:
 		if int(cr.slot) != home_slot and not pool.has(cr):
 			pool.append(cr)
+	var first_types := _HamletTheme.building_group("workplace_first")
 	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var a_farm := 0 if String(a.get("type", "")) in ["farmstead", "smithy", "smithy_house", "shop_house"] else 1
-		var b_farm := 0 if String(b.get("type", "")) in ["farmstead", "smithy", "smithy_house", "shop_house"] else 1
+		var a_farm := 0 if String(a.get("type", "")) in first_types else 1
+		var b_farm := 0 if String(b.get("type", "")) in first_types else 1
 		if a_farm != b_farm:
 			return a_farm < b_farm
 		var da := home_c.distance_squared_to(Vector2((a.lot as Rect2i).get_center()))

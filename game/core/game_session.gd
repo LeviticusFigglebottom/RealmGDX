@@ -18,7 +18,10 @@ const GAME_BUILD := "realmgdx-step0"
 
 var world_seed: int = 0
 var world_id: String = ""
-var theme_id: String = "fantasy"
+var theme_id: String = ThemeData.DEFAULT_ID:
+	set(value):
+		theme_id = value
+		ThemeData.set_active(value)   # theme data reads follow the session's theme (docs/prod/theme/AUDIT.md)
 var preset_name: String = "old_empire"
 var ironman: bool = false
 var config_overrides: Dictionary = {}

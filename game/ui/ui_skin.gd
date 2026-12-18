@@ -132,7 +132,7 @@ static func known_skin_ids() -> PackedStringArray:
 
 ## Default directory where JOB-036 external skin JSON files live (resolved via Step 0 DataRoot).
 static func default_skin_dir() -> String:
-	return DataRoot.path("themes/fantasy/ui")
+	return ThemeData.dir_path("ui")
 
 
 ## Returns true when the given screen/context represents a blighted/rot site that swaps

@@ -323,6 +323,7 @@ folders) to a chunk.
 | `**/combat/vitals.gd` | `BUBL/ACTR` | world | |
 | `**/core/commands/game_command.gd` | `JRNL` | world | commands are journal entries (§15.3) |
 | `game/core/data_root.gd` | `none:data-loader` | - | unified portable data root (`load_json`) |
+| `game/themes/theme_data.gd` | `none:data-loader` | - | active-theme data paths over `DataRoot.load_json` (c-theme, B5) |
 | `game/core/client_prefs_store.gd` | `none:client-prefs` | - | per-slot `prefs_<slot>.cfg` and `host_prefs.cfg` outside world saves (MULTIPLAYER_READY rule 10) |
 | `game/core/client_prefs_store.gd::to_dict` | `PLYR` | slot | mirrors player-scope prefs into `PLYR` slot section |
 | `game/core/client_prefs_store.gd::from_dict` | `PLYR` | slot | restores mirrored player-scope prefs from `PLYR` slot section |

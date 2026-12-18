@@ -29,6 +29,8 @@
 #  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
+#  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
+#                                       planners and UI must not rise above tools/theme_lint/baseline.json
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -278,6 +280,8 @@ gate "raw_rng_lint check"                                         $PY -I -B tool
 gate "ai_budget tests"                                            pytest_suite tools/ai_budget/tests
 gate "ai_budget check"                                            $PY -I -B tools/ai_budget/ai_budget.py check
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
+gate "theme_lint tests"                                           pytest_suite tools/theme_lint/tests
+gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tools/theme_lint/theme_lint.py check
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"
