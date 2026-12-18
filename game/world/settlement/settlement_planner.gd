@@ -615,7 +615,7 @@ class _Ctx:
 	## The level of ground under `rc`: the hamlet's own when inside its disc, else the mean (null when too rough).
 	## A pad whose apron could reach the hamlet's level disc takes the disc's level: the plan's pad stays level
 	## (test_region_pages) and the plot sits flush with the street.
-	func level(rc: Rect2) -> Variant:
+	func level(rc: Rect2, limit := -1.0) -> Variant:
 		var c: Vector2 = hm["pos"]
 		var far := maxf(maxf(absf(rc.position.x - c.x), absf(rc.end.x - c.x)), maxf(absf(rc.position.y - c.y), absf(rc.end.y - c.y)))
 		if far * 1.415 <= level_r:
@@ -633,7 +633,7 @@ class _Ctx:
 				hi = maxf(hi, h)
 				z += 2.0
 			x += 2.0
-		if hi - lo > float(r["plots"]["relief_m"]):
+		if hi - lo > (float(r["plots"]["relief_m"]) if limit < 0.0 else limit):
 			return null
 		if on_disc:
 			return float(hm["ground_y"])
@@ -874,6 +874,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var y: Variant = cx.level(foot.grow(1.0))
 		if y == null:
 			cx.miss("relief")
+			continue
+		# A home needs level ground round it for its yard (the dressing's ringed yard and garden).
+		if role == "home" and cx.level(foot.grow(float(plots.get("yard_room_m", 0.0))), float(plots.get("yard_relief_m", 1.5))) == null:
+			cx.miss("yard_relief")
 			continue
 		var door := bc + SitePlan.turn(rot, Vector2(0.0, half.y))
 		var edge := p0 + nrm * float(st3["half_width"])
