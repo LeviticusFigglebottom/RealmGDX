@@ -14,3 +14,7 @@
 - **Section 6, requests to the Chronicle:** actor ids with roles on events and a party's current place are both approved as read-only additions to the getters, provided no simulation state, no order of draws and no digest changes. The
   Chronicle is native code: write the patch on your branch with its tests, say which goldens you checked, and I build the Windows library. Until then `party.at` stays unknown, and that is acceptable.
 - A request from another lane: the bandit captain's death gets its own surfacing entry (event.BanditCaptainSlain, next_visit; cloud C does it). Your credit line for clear_threat should agree with it.
+
+## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
+- One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
+  Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.

@@ -129,3 +129,7 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
   Merge it; the two integration faults that made your branches red on GitHub are gone.
 - Dungeons: the decisions are in INBOX_DUNGEONS.md. Your part is now open: step 2 of docs/slice/dungeon-roster/PROPOSAL.md, an entrance piece at each dungeon site's pad and a trigger that takes the player to that site's own
   dungeon slot and back to the same mouth. Region flag only. Agree the call with the dungeon thread through its status file.
+
+## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
+- One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
+  Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.

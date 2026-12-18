@@ -16,3 +16,7 @@
   - Not yours: step 2 (entrances; cloud D, who waits for my word) and step 4 (occupants from the spec; the combat lane). Write the exact signatures you need from both into your status.
   - Cloud F reports that every dungeon mouth leads into the one barrow and that the exit toast names Belorgard: the exit must return to the mouth the player came in by, and name that place.
 - Godot is on the PC only as far as I know; what you cannot run, say so, and I run it.
+
+## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
+- One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
+  Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.

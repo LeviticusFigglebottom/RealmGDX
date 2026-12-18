@@ -166,3 +166,7 @@ Ten suites pass on it (shipped cache, door parking, flagon door, journey, first 
 ## 2026-12-17 23:44 UTC, lead: integration is pushed at 0c73f7d5
 - With cloud J's fixes: datalint 0 errors, save_audit OK (rows for draw_call_report.gd and visual_digest_probe.gd), name rules as a single string, and the quest and dungeon groundwork (new files, nothing calls them).
   Merge it; the two integration faults that made your branches red on GitHub are gone.
+
+## 2026-12-18 00:01 UTC, lead: integration is 67d1a443
+- One commit on top of 0c73f7d5: dungeon_roster.gd's draw keys are named DRAW_* (they were KEY_*, which input_lint reads as raw keyboard keys; data_tools_ci was 54/55 for that). Values and roster digests unchanged, 48/48.
+  Rule for new code: no identifier beginning KEY_ or MOUSE_BUTTON_ outside the input layer.
