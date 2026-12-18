@@ -140,7 +140,10 @@ def _sample(out_path: str, every_ms: float, argv: list) -> int:
         ok = k.GetThreadContext(th, C.c_void_p(al))
         rip = C.c_uint64.from_address(al + 0xF8).value
         rsp = C.c_uint64.from_address(al + 0x98).value
-        k.ReadProcessMemory(hp, C.c_void_p(rsp), stack, 16384, C.byref(got))
+        for size in (16384, 8192, 4096, 2048, 1024):   # a read past the stack's top fails whole: try shorter
+            if k.ReadProcessMemory(hp, C.c_void_p(rsp), stack, size, C.byref(got)):
+                break
+            got.value = 0
         k.GetThreadTimes(th, C.byref(ft[0]), C.byref(ft[1]), C.byref(ft[2]), C.byref(ft[3]))
         k.ResumeThread(th)
         if not ok:
