@@ -9,7 +9,12 @@ const VARIANTS := {"bare": [[], "bare"], "ragged": [["skeleton_rags", "skeleton_
 ## clip rows: [name, variant, clips in order (a wind-up runs into its blow), moments]
 const ROWS := [["heap", "bare", ["heap"], 1], ["rise", "bare", ["rise"], 6], ["idle", "ragged", ["stand"], 3], ["walk", "ragged", ["walk"], 6],
 	["blow_1h", "ragged", ["rear", "strike"], 6], ["blow_2h", "mailed", ["rear_2h", "strike_2h"], 6], ["hit", "mailed", ["hurt"], 3],
-	["fall", "ragged", ["dead"], 6], ["reassemble", "ragged", ["reassemble"], 6]]
+	["fall", "ragged", ["dead"], 6], ["reassemble", "ragged", ["reassemble"], 6],
+	["blow_1h_close", "ragged", ["rear", "strike"], 6, true], ["blow_2h_close", "mailed", ["rear_2h", "strike_2h"], 6, true]]
+## The lens stands where a player's eyes would be (the dungeon's own EYE, 1.5 m), 3.5 m off; the close rows 1.8 m off.
+const EYE_M := 1.5
+const FIGHT_M := 3.5
+const CLOSE_M := 1.8
 
 var _out := ""
 var _only: PackedStringArray = []
@@ -47,11 +52,12 @@ func _ray(a: Vector3, b: Vector3) -> Dictionary:
 	return _d.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b))
 
 
-## An open piece of floor near `from`: nothing within `clear` metres of it at knee and at head height.
-func _open_floor(from: Vector3, clear: float) -> Vector3:
+## An open piece of floor near `from`: nothing within `clear` metres of it at knee and at head height. Rings start at
+## `first` (1.5 m apart), so the altar itself is never the floor.
+func _open_floor(from: Vector3, clear: float, first := 0) -> Vector3:
 	var best := Vector3.INF
 	var best_room := 0.0
-	for ring in range(0, 7):
+	for ring in range(first, 7):
 		for k in 16:
 			var c := from + Vector3(sin(TAU * k / 16.0), 0.0, cos(TAU * k / 16.0)) * (1.5 * ring)
 			var down := _ray(c + Vector3(0, 0.5, 0), c + Vector3(0, -4.0, 0))
@@ -130,8 +136,10 @@ func _run() -> void:
 	_cam = Camera3D.new()
 	_cam.near = 0.03
 	_d.add_child(_cam)
-	var hero: Camera3D = _d.get(&"_cam")
-	_at = _open_floor(hero.global_position, 3.0)
+	# The vault hall's stone floor by the altar, where the bones lie in play (VaultFight's heaps are 3 to 7 m from it),
+	# not the timber landing the hero starts on.
+	var altar: Vector3 = _d.call(&"get_reliquary_altar_position") if _d.has_method(&"get_reliquary_altar_position") else (_d.get(&"_cam") as Camera3D).global_position
+	_at = _open_floor(altar, 4.0, 2)
 	var far := _long_view()
 	_torch = OmniLight3D.new()
 	_torch.light_color = Color(1.0, 0.72, 0.42)
@@ -167,11 +175,11 @@ func _run() -> void:
 		for cool: bool in [false, true]:
 			_light(cool)
 			var tag := "cool" if cool else "torch"
-			_look(_at + Vector3(0, 0.95, 0), 0.0, 3.4, 0.35)
+			_look(_at + Vector3(0, 0.95, 0), 0.0, FIGHT_M, EYE_M - 0.95)
 			await _shot("variants_near_%s" % tag)
 			_look(_at + Vector3(0, 0.95, 0), 0.0, minf(far - 0.4, 10.0), 0.6, 38.0)
 			await _shot("variants_far_%s" % tag)
-			_look(_at + Vector3(0, 0.95, 0), PI, minf(3.4, 3.4), 0.35)
+			_look(_at + Vector3(0, 0.95, 0), PI, FIGHT_M, EYE_M - 0.95)
 			await _shot("variants_back_%s" % tag)
 		for v: String in _rigs:
 			(_rigs[v] as CreatureRig).visible = false
@@ -196,7 +204,9 @@ func _run() -> void:
 					ph = float(k) / float(n)
 				rig.speed = c.stride if c.stride > 0.0 else 0.0
 				_pose(rig, String(clips[ci]), ph)
-				_look(_at + Vector3(0, 0.8, 0), 0.0, 3.6, 0.5)
+				var close: bool = row.size() > 4 and bool(row[4])
+				var aim_y: float = 1.1 if close else 0.85
+				_look(_at + Vector3(0, aim_y, 0), 0.0, CLOSE_M if close else FIGHT_M, EYE_M - aim_y, 50.0 if close else 42.0)
 				await _shot("%s_%s_%d" % [row[0], "cool" if cool else "torch", k])
 		rig.visible = false
 	print("SKELETON_FRAMES done")
