@@ -883,8 +883,15 @@ func _sync_compass_and_prompt_from_parent() -> void:
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
-	if parent_scene.has_method(&"interact_prompt"):   # scenes, round seven: the prompt and the key come from one pick
-		return String(parent_scene.call(&"interact_prompt"))
+	# Scenes, round seven: where the player stands, the prompt is the key's own pick (InteractPick). When the pick has
+	# nothing, the key falls back to the scene's old portal/tavern/smithy uses, and so does the prompt below (the
+	# Flagon door's rest offer among them). The pick reads the player's own place, so another spot asks the old rule.
+	if parent_scene.has_method(&"interact_prompt"):
+		var actor_v: Variant = parent_scene.get("player_actor")
+		if actor_v is Node3D and is_instance_valid(actor_v) and (actor_v as Node3D).global_position.distance_to(player_pos) < 0.05:
+			var picked := String(parent_scene.call(&"interact_prompt"))
+			if picked != "":
+				return picked
 	var flagon_txt := FlagonDoor.prompt_for(parent_scene, player_pos)  # WS2: the Flagon's door
 	if flagon_txt != "":
 		return flagon_txt
