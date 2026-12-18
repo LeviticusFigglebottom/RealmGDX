@@ -4,20 +4,21 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
-Fifth C session (started 17:32 UTC after the account limit reset; the fourth went quiet near 14:06 to 14:19). State as of 18:25 UTC.
+Sixth C session (started 2026-12-18 02:27 UTC; the fifth went quiet near 19:30 UTC on the 17th). State as of 02:50 UTC.
 
-**Ready to merge: nothing yet.** Every tip below is the fourth session's last push, WIP, and 142 commits behind
-integration `0df08346`. Each lane merges `0df08346` and reruns its gates before a "READY" log entry.
+**Ready to merge: nothing yet.** Every tip below is the fifth session's last push (19:26 to 19:29 UTC, WIP) and is 134 or more
+commits behind integration `ef298243`. Each lane merges the newest head and reruns its gates before a "READY" log entry.
 Order of proof: integ-fix, config, theme; then region, verify, packs.
 
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
-| c-integ-fix | `claude/cloud-c-integ-fix` | a5f3ff6e | merged `0df08346`; the three fixes pass alone there; core list running | pending | tbd |
-| c-config | `claude/cloud-c-config` | 97c5487e | merged `0df08346`; core list running | pending | tbd |
-| c-theme | `claude/cloud-c-theme` | 9ae8085b | merged `0df08346`; theme suites and shipped cache check pass; core list running | pending | tbd |
-| c-region | `claude/cloud-c-region` | 814f295d | merged `0df08346`; region suite 71/71, goldens unchanged; core list to run. Format v1 / planner_rev 2 | pending | none |
-| c-verify | `claude/cloud-c-verify` | 800cbd14 | on `0df08346`: core running; CI rows, runner rule, tips and trial merge in hand | `0df08346` data_tools 56/56, overhaul_checks ok | none |
-| c-packs | `claude/cloud-c-packs` | 8895c493 | merged `0df08346`; resolver review and README (caller API, cache hook, registry table) in; Godot suites to run | pending | none |
+| c-integ-fix | `claude/cloud-c-integ-fix` | aea9dc4c | restarting: merge `ef298243`, re-prove P6B-08/09, P4-06, cart; then BanditCaptainSlain, `start.place` (one commit), `ValleyWorld.region_on()`, `why()` proposal | pending | tbd |
+| c-determinism | `claude/cloud-c-determinism` (new, from `ef298243`) | none yet | StringName ordering scan of game/ (INBOX 01:14), table, fixes with tests. Separate branch so it does not hold up integ-fix | pending | none |
+| c-config | `claude/cloud-c-config` | 09cb60d5 | restarting: merge `ef298243` (230 behind), reconcile `reach` with what the region path now reads | pending | tbd |
+| c-theme | `claude/cloud-c-theme` | 554a5a03 | restarting: merge, re-baseline lint, audit the new planners | pending | tbd |
+| c-region | `claude/cloud-c-region` | 019f0920 | restarting: merge, reconcile with D's and F's copies, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
+| c-verify | `claude/cloud-c-verify` | c304efff | restarting: baseline on `ef298243`, Linux shipped-cache bake, runner rule, tips, trial merge | pending | none |
+| c-packs | `claude/cloud-c-packs` | 4a4e8ea4 | restarting: merge, one cache key with shipped_cache.gd, gates never run on a current head | pending | none |
 
 ## Log
 
@@ -199,3 +200,16 @@ native extension and runs data_tools, overhaul_checks, its own suites and a delt
 name which gate ran on which head. Tips: integ-fix 13960149, config 97c5487e, theme dfd3702f, region 01306860,
 verify 3558033c (`0df08346` core 40/120, no failure), packs df056c78.
 
+### 2026-12-18 02:50 UTC: sixth C session
+INBOX_C read to 02:26 (integration `ef298243`). Fresh container: nothing local survives from the fifth session, so every lane
+continues from its pushed tip (integ-fix aea9dc4c, config 09cb60d5, theme 554a5a03, region 019f0920, verify c304efff,
+packs 4a4e8ea4). The Linux toolchain is being rebuilt from scratch on `ef298243`. Seven lane agents started, one worktree
+each, sharing a 3-slot Godot limiter with a fresh `XDG_DATA_HOME` per run; each pushes at least every 20 minutes.
+- New since the fifth session's last entry and now assigned: BanditCaptainSlain surfacing entry (22:51), the `start.place`
+  knob as one commit (01:50), `ValleyWorld.region_on()` and a cure for `why()` "kind 24" (01:14): all on integ-fix.
+- The StringName determinism scan (01:14) runs on its own branch, `claude/cloud-c-determinism`, cut from `ef298243`, not on
+  integ-fix as asked: two helpers on one branch would collide, and integ-fix is the merge wanted first. It merges
+  independently; say if you want it folded into integ-fix instead.
+- For cloud D: planner_rev 3 (the river covers Belorgard's bed at its north border) is on `claude/cloud-c-region` as
+  `493e7cc4`, WIP and not yet proven on a current head. The proven commit will be named here.
+- Ready to merge now: none.
