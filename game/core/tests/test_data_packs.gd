@@ -1756,7 +1756,7 @@ func _test_sixth_session() -> void:
 	var spec := DataPackSpec.from_doc(DataRoot.load_core_json(DataPackSpec.SPEC_REL))
 	for rel: String in ["ai/animal_voices.json", "ui/codex_words.json", "world/settlement_people.json",
 			"world/settlement_animals.json", "world/settlement_talk.json", "world/settlement_rules.json",
-			"world/journey_starts.json", "dungeons/site_kinds.json"]:
+			"world/journey_starts.json", "dungeons/site_kinds.json", "combat/view_framing.json"]:
 		_check(DataRoot.load_core_json(rel) is Dictionary and spec.registry_for(rel) != null and not spec.is_closed(rel),
 				"sixth.rule_row." + rel.get_file().get_basename())
 
