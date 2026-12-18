@@ -13,7 +13,7 @@ able to turn the region on). Round one (sites, stand-ins, per-site readiness) is
   ready for the tree goes into a step of its own (`_misc_steps`), so nothing of size runs outside the budget: the far
   ground (`_step_far_ground`), a page's stand-ins and smoke (`_step_far_sites`), a quad's far trees (`_step_quad_show`
   then `_step_quad_kids`, a few MultiMeshes a step), a quad let go (`_step_unhang`). Each want is timed as a step.
-- **Steps** run until `frame_budget_us` (now **1.5 ms**, was 2 ms) is spent, at least one a frame; misc steps (sites,
+- **Steps** run until `frame_budget_us` (now **1 ms**, was 2 ms; at 60 frames a second that is 60 ms of steps a second, about five blocks, where a ride at a gallop needs one or two) is spent, at least one a frame; misc steps (sites,
   prefab reads, quads, far) first, then the blocks' commits in the order their tasks finished. The frame's time and its
   longest step are kept (`frame_us`, `stats.over`, per-step histograms in `stats.steps`).
 - **A block's commit**, planned on its worker (`_plan_commit`): its ground collision a 129 x 65 piece a step, eight a block

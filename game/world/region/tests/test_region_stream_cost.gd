@@ -10,7 +10,7 @@ extends SceneTree
 
 const VC := preload("res://tools/perf/vram_count.gd")
 const BUDGET_GB := 0.8                   # buffers the region may add over Belorgard alone, at the most on a ride (STREAMING.md)
-const FRAME_MS := 5.0                    # the pager's frame budget (1.5 ms), one step's overrun (under 2 ms 99 times in 100)
+const FRAME_MS := 5.0                    # the pager's frame budget (1 ms), one step's overrun (under 2 ms 99 times in 100)
                                          # and the scheduler on this shared 4-core box, 99th percentile (runs: 3.0 to 5.7 ms
                                          # at load averages 4 to 6; STREAMING.md)
 const WORST_MS := 35.0                   # the worst frame headless on this shared box (the PC's budget: no frame over 100 ms
