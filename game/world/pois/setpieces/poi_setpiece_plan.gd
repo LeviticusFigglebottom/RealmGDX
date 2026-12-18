@@ -358,9 +358,6 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 			if ra.x < float(r.get("road_clear_m", 3.0)):
 				why["road"] = int(why.get("road", 0)) + 1
 				return {}
-		if water_ok and dry:
-			var lx := (xs[k] - centre.x) if (rot & 1) == 0 else (zs[k] - centre.y)
-			bank[0 if lx < 0.0 else 1].append(k)
 	if place == "on_road":
 		# The road must run through the middle, along local Z, and nothing else cross the place.
 		var ra2 := RegionSites._road_at(design, centre.x, centre.y)

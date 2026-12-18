@@ -9,6 +9,8 @@ const G := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
 
 var _fails := 0
 var _passes := 0
+var _region_done := false
+var _grammar_done := false
 
 
 func _ok(cond: bool, what: String) -> void:
@@ -23,8 +25,10 @@ func _ok(cond: bool, what: String) -> void:
 func _initialize() -> void:
 	var quick := OS.get_environment("REALM_POI_QUICK") == "1"
 	_grammar_checks()
+	_ok(_grammar_done, "the grammar checks ran to their end")
 	if not quick:
 		_region_checks()
+		_ok(_region_done, "the region checks ran to their end")
 	print("test_poi_setpieces: %d passed, %d failed" % [_passes, _fails])
 	if _passes == 0:
 		_fails += 1
@@ -112,6 +116,7 @@ func _grammar_checks() -> void:
 	var x1 := G.grow({"kind": "hermit_hut", "layout": "turf_hut", "state": "intact", "seed": 5, "biome": "temperate_meadow", "culture": "hearthfolk"})
 	var x2 := G.grow({"kind": "hermit_hut", "layout": "turf_hut", "state": "intact", "seed": 5, "biome": "taiga", "culture": "fjordfolk"})
 	_ok(String(x1["vdigest"]) != String(x2["vdigest"]), "culture and biome change the build")
+	_grammar_done = true
 
 
 ## An independent floater count: 6-neighbour flood from the ground layer and the floor over every solid voxel.
@@ -254,6 +259,7 @@ func _region_checks() -> void:
 	_ok(float(built["ms"]) < 100.0, "RegionSites.build of a place once its prefab is grown: %.1f ms (< 100)" % float(built["ms"]))
 	(built["node"] as Node).free()
 	(built["body"] as Node).free()
+	_region_done = true
 
 
 func _with_knobs(vw: ValleyWorld, rg: RegionPager, knobs: Dictionary) -> Array:
