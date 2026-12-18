@@ -203,7 +203,9 @@ func _region_checks() -> void:
 			for st2: Dictionary in recs:
 				var c: Vector2 = st2["pos"]
 				var poi2: Dictionary = st2["poi"]
-				print("    CAMERA seed %d %-16s %-15s %-9s at (%.1f, %.2f, %.1f) facing %s; %s %s, era %s (%d y), cause %s, hook %s/%s, leads %s" % [sd, poi2["kind"], poi2["layout"], poi2["state"], c.x, float(st2["y"]), c.y, ["+z", "+x", "-z", "-x"][int(st2["rot"])], poi2["culture"], poi2["biome"], poi2["era"], int(poi2["years_ago"]), poi2["cause"], poi2["hook"], poi2["hook_detail"], poi2["leads_to"]])
+				var fwd := PoiSetpiecePlan.turn_yaw(PoiSetpiecePlan.yaw_of(st2), Vector2(0.0, 22.0))
+				var y2 := float(st2["y"])
+				print("CAMERA seed %d  %-16s %-16s %-9s place (%.1f, %.2f, %.1f) yaw %.0f deg  camera (%.1f, %.1f, %.1f) look_at (%.1f, %.1f, %.1f)  | %s %s, era %s (%d y), cause %s, hook %s/%s, leads %s, history %s" % [sd, poi2["kind"], poi2["layout"], poi2["state"], c.x, y2, c.y, rad_to_deg(PoiSetpiecePlan.yaw_of(st2)), c.x + fwd.x, y2 + 11.0, c.y + fwd.y, c.x, y2 + 2.0, c.y, poi2["culture"], poi2["biome"], poi2["era"], int(poi2["years_ago"]), poi2["cause"], poi2["hook"], poi2["hook_detail"], poi2["leads_to"], poi2["history_source"]])
 	_ok(all_kinds.size() >= 17, "all kinds stand somewhere over %d seeds: %d kinds, %s" % [seeds.size(), all_kinds.size(), JSON.stringify(all_kinds)])
 	_ok(total >= seeds.size() * 12, "%d places over %d seeds (>= 12 a valley)" % [total, seeds.size()])
 	_ok(bad_place.is_empty(), "placement: none in water, on a road or a cliff unless meant, pads allowed (%d faults) %s" % [bad_place.size(), str(bad_place.slice(0, 6))])
@@ -264,6 +266,7 @@ func _region_checks() -> void:
 	(built["body"] as Node).free()
 	_hook_checks(vw, rg)
 	_layout_checks(lists, seeds)
+	_signpost_checks(vw, rg)
 	_landform_checks(vw, rg)
 	_chronicle_checks(vw, rg)
 	_region_done = true
@@ -518,3 +521,22 @@ func _chronicle_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 	d2.set_meta(&"poi_sites", rows)
 	d2.setup(vw.landscape, 1, plan, rg.use_native)
 	_ok(RegionSites.digest(d2) == RegionSites.digest(d), "Chronicle-made places are deterministic (%s)" % RegionSites.digest(d))
+
+
+## Fingerposts may name a place of interest on or beside the arm's road (roadside.json signposts.poi_names).
+func _signpost_checks(vw: ValleyWorld, rg: RegionPager) -> void:
+	var named: Array = []
+	var posts := 0
+	for sd: int in [1, 2, 3, 4, 5, 6]:
+		var d := RegionDesign.new()
+		d.setup(vw.landscape, sd, RegionDesign.make_plan(sd), rg.use_native)
+		var rr := RegionRoadside.new()
+		rr.setup(d, sd)
+		for it: Dictionary in rr.items:
+			if String(it["kind"]) != "signpost":
+				continue
+			posts += 1
+			for a: Dictionary in it["arms"]:
+				if String(a["ref"]).begins_with("poi_"):
+					named.append("seed %d: %s" % [sd, a["text"]])
+	_ok(not named.is_empty(), "fingerposts name places of interest on their roads: %d arms of %d posts %s" % [named.size(), posts, str(named.slice(0, 6))])

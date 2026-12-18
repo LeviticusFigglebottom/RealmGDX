@@ -8,9 +8,9 @@ clue) and somewhere it leads (a dungeon of the plan, or a quest). Region off: no
 
 | Path | What |
 |---|---|
-| `data/themes/fantasy/lands/pois/_index.json` | the kinds (15) |
+| `data/themes/fantasy/lands/pois/_index.json` | the kinds (18: 15, and waystation, mass_grave, pilgrim_cairn in round two) |
 | `data/themes/fantasy/lands/pois/<kind>.json` | one kind: placement, size, biome fit, state odds, hooks, leads, causes, layouts (slots) |
-| `data/themes/fantasy/lands/pois/_rules.json` | counts, spacing, clearances, eras, Chronicle cause map, hook tables, quests by hook |
+| `data/themes/fantasy/lands/pois/_rules.json` | counts, spacing, clearances, edges, free turns, eras, Chronicle maps (causes, states, registry POI -> kind, site role -> kind), hook tables, quests by hook |
 | `data/themes/fantasy/lands/pois/_style.json` | material roles (culture/biome tokens), biome-family traits, colour table, palette budget |
 | `game/world/pois/setpieces/poi_style.gd` | `PoiStyle`: a place's palette and roles from its culture and biome |
 | `game/world/pois/setpieces/poi_canvas.gd` | `PoiCanvas`: the 1/8 m voxel canvas, primitives, state and biome passes, floater sweep, digests |
@@ -18,6 +18,8 @@ clue) and somewhere it leads (a dungeon of the plan, or a quest). Region off: no
 | `game/world/pois/setpieces/poi_setpiece_grammar.gd` | `PoiSetpieceGrammar`: spec -> canvas -> prefab (worker) |
 | `game/world/pois/setpieces/poi_setpiece_plan.gd` | `PoiSetpiecePlan`: where they stand in the region, and their story records |
 | `game/world/pois/tests/test_poi_setpieces.gd` | the gates |
+| `game/world/pois/tests/poi_place_check.gd` | placement faults (water, road, cliff, edge, bounds) and the grown set piece against the page ground (floating, buried) |
+| `game/world/pois/tools/poi_landform_probe.gd` | faults over seeds and forced biome mixes (`-- seeds=1,2 mixes=badlands,fen fit=1`) |
 | `game/world/pois/tools/capture_poi_sheets.gd` | the picture sheets (real frames under xvfb) |
 | `docs/cloud/l/pois/sheet_<kind>.png` | six builds of each kind |
 | `docs/cloud/l/pois/CAMERA_PLACES.txt` | where to photograph them on the PC (seeds 1 and 2) |
@@ -29,7 +31,7 @@ clue) and somewhere it leads (a dungeon of the plan, or a quest). Region off: no
 | watchtower | rise, 10-110 m off a road | round_keep, square_yard, motte_timber, signal_spire | ruined_tower |
 | roadside_shrine | roadside, 2-7 m from the edge | canopy, niche_wall, cairn_post, spring_basin | wayshrine |
 | standing_stones | open, 18-260 m off a road | ring, avenue, dolmen_mound, henge | standing_stones |
-| battlefield (dark) | open | grave_rows, mass_barrow, scattered_fallen | battlefield |
+| battlefield (dark) | open | grave_rows, mass_barrow, scattered_fallen, siege_line | battlefield |
 | outlying_farm | roadside, 6-26 m | longhouse_yard, courtyard, croft_fields | - |
 | woodcutter_camp | woods (woods >= 0.3) | logging, charcoal, sawpit | woodcutters_camp |
 | hunting_lodge | woods | lodge_kennel, longlodge, high_seat | hunting_lodge |
@@ -37,10 +39,13 @@ clue) and somewhere it leads (a dungeon of the plan, or a quest). Region off: no
 | mine_entrance | rocky (rock weight or 3 m of relief round it) | adit_portal, headframe, cut_face | abandoned_mine |
 | hermit_hut | remote, 70 m and more from a road | turf_hut, rock_shelter, stilt_hut | hermit_cottage |
 | wizards_ruin | remote | spire, observatory, sunken_study | necromancer_tower |
-| shipwreck | shore of the river (no coast in the region yet), bow to the water | heeled_hull, broken_back, beached_boat | shipwreck |
+| shipwreck | a lake's shore when the valley has a lake, else the river's banks (no coast in the region), bow to the water | heeled_hull, broken_back, beached_boat | shipwreck |
 | monster_nest (dark) | remote, 90 m and more | twig_nest, burrow, spire_hive | monster_lair |
-| old_bridge | across the river, 2.5 x 45 m and more from a road bridge | stone_arches, timber_trestle, clapper | toll_bridge |
-| border_post | on a highroad, the road through its middle | toll_gate, gate_towers, blockhouse | toll_bridge |
+| old_bridge | across the river, any heading, 2.5 x 45 m and more from a road bridge | stone_arches, timber_trestle, clapper | toll_bridge |
+| border_post | on a highroad, any heading, the road through its middle | toll_gate, gate_towers, blockhouse | toll_bridge |
+| waystation | roadside, 5-16 m | inn_ruin, coaching_yard, posthouse | caravanserai (role waystation) |
+| mass_grave (dark) | open, 30-240 m off a road | lime_pit, burial_trench, barrow_field | plague_pit (roles burial, mass_grave, plague_pit) |
+| pilgrim_cairn | rise, 14-140 m off a road | great_cairn, waymark_stele, cairn_ring | - (role landmark) |
 
 ## Layouts: a grammar, not stamps
 
@@ -74,7 +79,10 @@ deadtree, fire, bedroll, bench, flowers, logpile, stumps, sawhorse, plankstack, 
 barrels, cart, barricade, drying_rack, kennel, haystack, field, scarecrow, garden, adit, rails, headframe, ladder_up,
 hull (keel, ribs, strakes, heel, split, mast), hull_shelter, net_rack, nest, eggs, burrow, spires, web, obelisk,
 ritual_circle, crystals, rotunda, stair_down, bridge (arch, trestle, clapper), barrier (raised: never shuts the road),
-signboard. Symbols speak shapes and roles; nouns are the data's.
+signboard; round two: scorch (char and ash blots), weapon_field (swords standing, spears leaning or snapped, shields,
+helms), carrion (dark birds on the tallest things near, each a `carrion` hook point for the creatures lane; the same at
+every gore level), pit (spoil rim, lime, bones by gore), trench (a burial trench with end markers), great_cairn,
+prayer_flags. Symbols speak shapes and roles; nouns are the data's.
 
 ## States
 
@@ -106,8 +114,13 @@ Every place's site carries `poi`:
 ```
 {kind, layout, culture, biome, era, years_ago, cause, state, hook: loot|person|clue, hook_detail,
  leads_to: "dungeon:<plan site id>" | "quest:<quest kind>" | "none", history_source: chronicle|seed, registry_poi, dark,
- situations}
+ situations, plan_seed, hook_pos, hook_y, hook_facing; for a Chronicle site also chronicle_id, role, history}
 ```
+
+- layout: a kind walks its layouts from a start and with a stride of its own (a hash of the kind's name, the stride
+  sharing no factor with the layout count), one step a seed: two seeds in a row never show a kind's first place in the
+  same layout; its later places in a valley step on. A Chronicle site takes its role's layout (`role_layouts`: a
+  plague pit is a lime pit, a burial a barrow field), else one from its plan seed.
 
 - era: from `_rules.json` `eras`, limited by the state (`state_eras`: a ruin is old, an abandoned place recent).
 - cause: by state, from the kind's `causes` (siege, fire, frontier_moved, plague, brood_season, flood_took_the_span ...).
@@ -121,15 +134,31 @@ Every place's site carries `poi`:
   (`data/quests/quest_kinds_m4.json`: clear_threat, find_missing, recover_caravan, end_feud, settle_debt,
   relieve_shortage), else the hook's (`quests_by_hook`).
 
-**History and the Chronicle (INBOX rule).** A ruin's or a battlefield's cause should be a Chronicle event. The
-planner reads `design.get_meta("poi_events")` (Chronicle events: `kind_token`, from `site_descriptor_json`'s event
-list) and maps them through `_rules.json` `chronicle_causes` (sacked -> battlefield, watchtower, border_post,
-outlying_farm; settlement_captured; building_burned; caravan_lost; famine; missing_presumed_dead). No such events
-reach the region today, so every record says `history_source: "seed"`: its era and cause come from the plan's frozen
-seed. **Request for the worldgen lane:** emit, per region, the Chronicle events with a position (battles with their
-field, sacked or burned sites, lost caravans, abandoned mines) and hand them to `RegionPager.prepare` (as
-`p_settle["poi_events"]`, set on the design as meta `poi_events`), so a battlefield stands where the battle was and
-names it; until then the seed's history is consistent with itself but not with the Chronicle.
+**History and the Chronicle (GAME_PLAN 3.3-3.4: the Chronicle owns history; planners take frozen records and their
+own seed).** Two ways in:
+
+- **Chronicle sites** (`Chronicle.get_sites`, docs/prod/worldgen/RECORDS.md section 4; designed, not in the
+  Chronicle yet, so guarded with `has_method`): `PoiSetpiecePlan.sites_from(chronicle, plan)` (called by
+  `SettlementPlanner.journey_inputs`, handed through `RegionPager.prepare` as design meta `poi_sites`) keeps the rows
+  of this region's cut and turns each into a row the planner reads. Positions are voxels (1/16 m, origin the world's
+  north-west corner); the focus settlement stands at the region's centre; a row whose `near` settlement is one of the
+  region's hamlets keeps its offset from that hamlet (the cut moves hamlets: they are placed by bearing, not
+  distance), else its offset from the focus, and rows outside the region's half are left out. Its kind: the registry
+  POI's (`chronicle_pois`: ruined_tower and hillfort -> watchtower, wayshrine -> roadside_shrine, abandoned_mine ->
+  mine_entrance, caravanserai -> waystation, plague_pit, bone_pit, barrow -> mass_grave, kurgan and tor ->
+  pilgrim_cairn, toll_bridge and troll_bridge -> old_bridge, ... 33 ids), else the site role's (`chronicle_roles`:
+  ruin, shrine, battlefield, burial, mass_grave, plague_pit, landmark, waystation, lair, resource); `dungeon` rows
+  are cloud K's and are left out. The planner places these first (before any seed-made place), each at the first
+  of its kind's candidates within `chronicle_snap_m` (160 m) of the recorded spot that passes every rule but the
+  biome draw and the same-kind spacing; then `history_source: "chronicle"`, the row's `plan_seed` grows the set
+  piece, the first history event whose token `chronicle_causes` maps to the kind gives the cause, `chronicle_states`
+  the state (a sack or a battle ruins, a plague or a famine empties), the event's `years_ago` (or the Chronicle's
+  date minus its `year`) the years and the era; an occupant makes it occupied. Seed-made places fill only what is
+  left of the valley's count.
+- **Chronicle events with a place** (`design.get_meta("poi_events")`, `kind_token`): a seed-made ruin or abandoned
+  place whose kind an event names takes that cause (`history_source: "chronicle"`). Nothing sends them yet.
+
+Without either every record says `history_source: "seed"`: its era and cause come from the plan's frozen seed.
 
 ## Placement
 
@@ -138,21 +167,54 @@ names it; until then the seed's history is consistent with itself but not with t
 - count: `per_km2` (5) x open region km2 x `world.poi_density`, capped at 24 (20 in a medium valley);
 - kinds from a deck: every kind (weight x biome fit, dark kinds x `content.dark_places`) once before any twice; a
   valley never holds the same kind, layout and state twice;
-- candidates by `place`: road probes every 18 m on both sides (roadside), highroad points running within 20 degrees
-  of an axis (on_road: the road along the place's Z), river points within 20 degrees of an axis and at most 9 m half
-  width (river_span), river banks 4-11 m back with the bow to the water (shore), a jittered 36 m grid kept to the
-  kind's road distance (a chamfer distance field of every road) for the rest;
+- candidates by `place`: road probes every 18 m on both sides (roadside), highroad points on a straight enough
+  stretch (on_road: the road along the place's Z; `straight_deg` 14 over four points), river points at most 9 m half
+  width (river_span: the span along local X, square across the water), river banks 1-5 m back from the design's own
+  water's edge with the bow to the water and every lake's shore walked every 9 m (shore: lakes first, the river as
+  the fallback), a jittered 36 m grid kept to the kind's road distance (a chamfer distance field of every road) for
+  the rest;
+- free turns (`free_yaw_places`: roadside, on_road, river_span, shore): the place takes the heading of its road, its
+  river or its shore at that point (a `yaw`, radians about +Y; `rot` keeps the nearest quarter turn for whoever reads
+  quarter turns); its footprint, keep rectangle (the turned footprint's box) and pads follow; a turned rectangle is
+  padded with a chain of discs along its long axis (pads are rectangles on the world's axes or discs). An old bridge
+  must have water a span's half width up and down stream too; a road post must have the carriageway at both ends;
 - every spot must: keep 70 m from other places (380 m from its own kind), hamlet radius + 50 m, every other site's
   keep rectangle + 24 m, 45 m from bridges (112 m for an old bridge), 26 m from dungeon sites; have no footprint point
-  within 3 m of a road (a road post: the road runs through it), none in the water (the river's water can stand up to
-  12 m from its edge where the ground is low: dry means above it); its ground within the kind's relief (1.5-5 m: no
-  cliffs); woods, a rise or rock as the kind asks; the biome family's fit (`biomes.families`) passing a draw; every
-  pad allowed (`RegionSites.pad_allowed`);
-- pads: one rectangle (material kept, 3 m apron), or the two banks of a bridge; its keep rectangle keeps the flora out.
+  within 3 m of a road (a road post: the road runs through it), none in any water: the design node's own (`wet`: the
+  river, a lake, a fen's pools, a mire; under the shore's edge or at or under the water's level); its ground within
+  the kind's relief (1.5-5 m: no cliffs, mesa edges or canyon walls under it); **no drop beside it**: no ground more
+  than `edge_drop_m` (4 m) plus half the kind's relief above or below the place on a ring `edge_ring_m` (9 m) past its
+  footprint, 32 points (a mesa's rim, a canyon's lip, a crag's edge; water and road beds skipped; a road post stands
+  in its road's own graded cut and is not asked); a road post's bed within `road_bed_dev_m` (0.5 m) of its level along
+  the place and 0.8 m at its shoulders (the canvas is level: a grade would bury one end and leave the other on air);
+  woods, a rise or rock as the kind asks; the biome family's fit (`biomes.families`) passing a draw; every pad allowed
+  (`RegionSites.pad_allowed`);
+- pads: one rectangle (material kept, 3 m apron), a chain of discs when turned freely, or the two banks of a bridge;
+  its keep rectangle keeps the flora out.
 
-The site gets one part `{kind: "poi", type, pos, rot, seed, y, spec}`; `RegionSites.prefab` grows it with
-`PoiSetpieceGrammar.prefab(spec)` on the block's worker (and in the warm task), shared and cached like the other
-prefabs; `RegionSites.build` hangs its mesh, lights and collision under the block.
+The site gets one part `{kind: "poi", type, pos, rot, yaw (free turns), seed, y, spec}`; `RegionSites.prefab` grows it
+with `PoiSetpieceGrammar.prefab(spec)` on the block's worker (and in the warm task), shared and cached like the other
+prefabs; `RegionSites.build` hangs its mesh, lights and collision under the block, turned by the part's yaw when it
+has one.
+
+### With the landforms in the ground (round two)
+
+Landforms (docs/cloud/l/LANDFORMS.md: mesas, canyons, dunes, crags, tors, fen pools and mires, lakes) were merged
+after the first round. `tools/poi_landform_probe.gd` over seeds 1-6 and ten biome mixes (default, forced badlands,
+desert_dunes, alpine, fen, lakeland, coastal_cliffs, redrock_canyon, highland_moor, and badlands|lakeland split at
+x 0), with `poi_place_check.gd` (faults) and its `fit` (each place grown and its canvas read every 0.5 m against
+the page ground, pads in: a column whose footing ends more than 0.3 m over the ground floats, ground more than 1 m
+over the base buries; a bridge counts only its abutments and piers):
+
+| | Before (round one's planner) | After |
+|---|---|---|
+| places | 1197 | 1184 (alpine 117 -> 104: its crags leave fewer spots) |
+| in water (fen pools and mires, moor pools) | 19 | 0 |
+| on a cliff (relief under the footprint) | 2 | 0 |
+| on an edge (a drop of more than 4 m + half the relief within 9 m) | 111 (alpine 40, redrock 25, badlands 19, coastal 16, moor 8) | 4 -> 0 after the ring went to 32 points |
+| floating columns (places) | 5542 (84: old bridges 73, the check counting arches; border posts 11) | 10 (4 border posts, 0.31-0.46 m) -> 0 after the shoulder check |
+| buried columns (places) | 244 (10 border posts on a grade, up to 1.9 m) | 0 |
+| shipwrecks on a lake's shore / the river's | 0 / 61 | 24 / 71 (every valley with a lake puts its wreck there) |
 
 ## Knobs
 

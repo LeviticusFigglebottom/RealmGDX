@@ -45,7 +45,11 @@
     "radius_m": 0.6,
     "arm_format": "{place} {dist} {unit}",
     "arm_format_far": "{place}",
-    "label_range_m": 30.0
+    "label_range_m": 30.0,
+    "poi_names": {"border_post": {"_": "Border Post", "ruined": "Old Border Post"}, "waystation": {"_": "Waystation", "ruined": "Ruined Waystation", "abandoned": "Old Waystation"}, "watchtower": {"_": "Watchtower", "ruined": "Ruined Tower"}, "roadside_shrine": {"_": "Wayshrine"}, "old_bridge": {"_": "Old Bridge"}},
+    "poi_road_m": 30.0,
+    "poi_min_m": 25.0,
+    "pois_per_arm": 1
   },
   "graves": {
     "doc": "Wayside graves. With a Chronicle, a grave for each death-like event (`event_kinds`: EK numbers of chronicle/src/core_tokens.h: death, battle, execution, caravan lost, fell in battle, missing presumed dead, duel, monster raid, massacre) at a plan settlement, on a road out of it within `reach_m`, at most `chronicle_max` (newest first); the event's text is its epitaph. Then seeded graves at `per_km` by road kind. The grave's form is the culture's burial custom (data/cultures/<id>.json death_customs.burial, weighted) through `burial_forms`.",
