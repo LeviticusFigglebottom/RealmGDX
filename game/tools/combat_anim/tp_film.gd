@@ -147,10 +147,17 @@ func _main() -> void:
 		a.face_yaw = 0.0
 		await _film("turn", 14)
 		await _film("front_ready", 10)
-		for i in 22:
-			a.anim.ready = false
-			await _film("front_rest", 1)
-		a.anim.ready = true
+		# Out of the fight (round ten): the controller's CombatReadiness keeps him on guard for linger_s after a blow and
+		# while a foe (the post counts) is near, so both are switched off for the shot and back on after it.
+		var rd: CombatReadiness = pc.readiness
+		var linger := rd.linger_s
+		rd.linger_s = 0.0
+		rd._since = 1e9
+		rd._scan_t = 1e9
+		rd._foe_near = false
+		await _film("front_rest", 40)
+		rd.linger_s = linger
+		rd._scan_t = 0.0
 		a.face_yaw = PI
 		await _film("turn", 14)
 		if _wall:
