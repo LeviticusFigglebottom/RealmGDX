@@ -4,7 +4,7 @@ extends SceneTree
 ## for each kind four rooms (the entrance, a typical room, a set piece or hall, the boss room) of one fixed plan,
 ## written to docs/slice/site-dungeons/frames/<kind>_<n>.png with a cameras.json of every eye (CAMERAS.md).
 ## godot --headless --path game --script res://world/dungeons/tools/site_room_frames.gd -- [--kinds a,b]
-##     [--seed 4242] [--tier 4] [--w 480] [--h 270]
+##     [--seed 4242] [--tier 4] [--w 480] [--h 270] [--biome mixed_forest] [--out DIR]
 
 const OUT_REL := "../docs/slice/site-dungeons/frames"
 var W := 480
@@ -12,6 +12,8 @@ var H := 270
 var SEED := 4242
 var TIER := 4
 var KINDS: Array = []
+var BIOME := "mixed_forest"
+var OUT := ""
 
 
 func _initialize() -> void:
@@ -23,6 +25,8 @@ func _initialize() -> void:
 			"--tier": TIER = int(args[i + 1])
 			"--w": W = int(args[i + 1])
 			"--h": H = int(args[i + 1])
+			"--biome": BIOME = String(args[i + 1])
+			"--out": OUT = String(args[i + 1])
 	call_deferred("_run")
 
 
@@ -32,11 +36,11 @@ func _run() -> void:
 	var knobs := DungeonRoster.resolve_knobs({"dungeon.depth": [1, 6]})
 	var kinds: Array = (TH.kinds as Dictionary).keys() if KINDS.is_empty() else KINDS
 	kinds.sort()
-	var out_dir := ProjectSettings.globalize_path("res://").path_join(OUT_REL).simplify_path()
+	var out_dir := OUT if OUT != "" else ProjectSettings.globalize_path("res://").path_join(OUT_REL).simplify_path()
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var cams := {}
 	for kind: String in kinds:
-		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "frames", seed = SEED, kind = kind, tier = TIER, biome = "mixed_forest"}), knobs)
+		var p := SiteDungeonPlanner.plan(SiteDungeonRecord.from_dict({site_id = "frames", seed = SEED, kind = kind, tier = TIER, biome = BIOME}), knobs)
 		var shots := pick_rooms(p)
 		var built_cache := {}
 		var list: Array = []

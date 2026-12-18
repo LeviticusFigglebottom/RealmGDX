@@ -21,6 +21,15 @@ const STAND_MIN_SEP := 13.0       # >= 13 vox keeps 9-vox capsules + shoulders c
 const CROSS_PHASE_SEP := 11.0
 ## At most this many residents share one work site (one barn, one stall, one yard).
 const WORK_SITE_CAP := 4
+## The evening gathering (market phase) spreads: at most this many residents stand in one GATHER_CELL x GATHER_CELL
+## voxel cell (4 m), and the gathering includes doorsteps and the tavern or longhouse, not the green alone.
+const GATHER_CELL := 64
+const GATHER_CELL_CAP := 4
+## ... and at most GATHER_AREA_CAP in one GATHER_AREA x GATHER_AREA voxel area (8 m), so neighbouring cells round the
+## stalls cannot all fill (round eleven).
+const GATHER_AREA := 128
+const GATHER_AREA_CAP := 8
+const GATHER_HALLS := ["tavern", "tavern_hall", "longhouse"]
 ## Where each trade works, in order of preference ("yard" = any farmstead or craft yard).
 const WORK_ORDER := {
 	&"farmer": ["barn", "farm", "yard", "stall"],
@@ -680,6 +689,26 @@ static func _build_market_pool(hamlet: Dictionary, nav: VoxelNav, well_rec: Dict
 				try_add.call(Vector3(wf.x + cos(ang) * rad, py, wf.z + sin(ang) * rad),
 						"well", int(well_rec.slot), wf)
 
+	# 1b. Doorsteps: one stand outside each standing house (four at a tavern or longhouse), facing its door, so the
+	# evening is also spent at home doors and the hall, not all on the green (lane scenes, round ten).
+	for rec: Dictionary in hamlet.get("placed", []):
+		var btype := String(rec.get("type", ""))
+		var st: Dictionary = rec.get("state", {})
+		if btype in ["well", "barn", "wayside_shrine"] or bool(st.get("abandoned", false)) \
+				or not (st.get("kind", &"standing") in [&"standing", &"rebuilt"]):
+			continue
+		var info: Dictionary = rec.get("info", {})
+		var door_v: Vector3i = info.get("street", Vector3i.ZERO)
+		var face := Vector3(float(door_v.x) + 0.5, float(door_v.y), float(door_v.z) + 0.5)
+		var n_steps := 4 if btype in GATHER_HALLS else 1
+		for v in n_steps:
+			var dp := HamletNav.pick_exterior_stand(nav, rec, hub, v + 1, agent, used_pts, min_sep, avoid_rects)
+			if dp == Vector3.INF:
+				continue
+			used_pts.append(dp)
+			pool.append({label = "hall" if btype in GATHER_HALLS else "doorstep", slot = int(rec.get("slot", 0)), pos = dp,
+					face_target = face, sitting = false, seat_h = 0.0})
+
 	# 2. Active market stalls: customer stands cleanly outside stall_rects.grow(6), facing the counter!
 	var stalls: Array = hamlet.anchors.get("stalls", [])
 	for si in stalls.size():
@@ -731,7 +760,8 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 				continue
 			var bs: Dictionary = bench_spots[bi]
 			if HamletNav._stand_allowed(bs.pos as Vector3, res_market, STAND_MIN_SEP, []) \
-					and HamletNav._stand_allowed(bs.seat_pos as Vector3, all_excl, CROSS_PHASE_SEP, []):
+					and HamletNav._stand_allowed(bs.seat_pos as Vector3, all_excl, CROSS_PHASE_SEP, []) \
+					and not gather_full(bs.pos as Vector3, res_market):
 				bench_used[bi] = 1
 				return bs
 
@@ -743,7 +773,8 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 		var cp: Vector3 = cand.pos
 		if HamletNav._stand_allowed(cp, res_market, STAND_MIN_SEP, avoid_rects) \
 				and HamletNav._stand_allowed(cp, res_home, CROSS_PHASE_SEP, []) \
-				and HamletNav._stand_allowed(cp, res_work, CROSS_PHASE_SEP, []):
+				and HamletNav._stand_allowed(cp, res_work, CROSS_PHASE_SEP, []) \
+				and not gather_full(cp, res_market):
 			return cand
 
 	# Pass 2: clear of market phase (>= STAND_MIN_SEP) and cross-phase (>= 6.0, zero exact stacks!).
@@ -753,17 +784,127 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 		var cp: Vector3 = cand.pos
 		if HamletNav._stand_allowed(cp, res_market, STAND_MIN_SEP, avoid_rects) \
 				and HamletNav._stand_allowed(cp, res_home, 6.0, []) \
-				and HamletNav._stand_allowed(cp, res_work, 6.0, []):
+				and HamletNav._stand_allowed(cp, res_work, 6.0, []) \
+				and not gather_full(cp, res_market):
 			return cand
 
 	# Pass 3: expand search around green_centre for an unreserved stand clear of all phases.
 	var hub_v := Vector3i(roundi(green_focus.x), roundi(green_focus.y), roundi(green_focus.z))
-	var extra := HamletNav.pick_near_point(nav, hub_v, hub, [20, 34, 48, 64, 80, 96, 116], agent, all_excl, CROSS_PHASE_SEP, avoid_rects, ri)
+	var extra := Vector3.INF
+	for vi in 8:                                     # (a variant whose 4 m cell is not already full)
+		extra = HamletNav.pick_near_point(nav, hub_v, hub, [20, 34, 48, 64, 80, 96, 116, 136, 160], agent, all_excl, CROSS_PHASE_SEP, avoid_rects, ri + vi * 5)
+		if extra != Vector3.INF and not gather_full(extra, res_market):
+			break
+		extra = Vector3.INF
 	if extra == Vector3.INF:
 		extra = HamletNav.pick_near_point(nav, hub_v, hub, [20, 34, 48, 64, 80, 96, 116], agent, res_market, STAND_MIN_SEP, avoid_rects, ri)
 	if extra != Vector3.INF:
 		return {label = "green_plaza", slot = 0, pos = extra, face_target = green_focus, sitting = false, seat_h = 0.0}
 	return market_pool[ri % n]
+
+
+## True when the GATHER_CELL cell or the GATHER_AREA area of `p` already holds its cap of `pts`.
+static func gather_full(p: Vector3, pts: Array) -> bool:
+	return gather_cell_count(p, pts) >= GATHER_CELL_CAP or gather_cell_count(p, pts, GATHER_AREA) >= GATHER_AREA_CAP
+
+
+## How many of `pts` stand in the `cell`-voxel square of `p` (same storey).
+static func gather_cell_count(p: Vector3, pts: Array, cell: int = GATHER_CELL) -> int:
+	var cx := floori(p.x / float(cell))
+	var cz := floori(p.z / float(cell))
+	var n := 0
+	for q_v: Variant in pts:
+		if q_v is Vector3:
+			var q: Vector3 = q_v
+			if floori(q.x / float(cell)) == cx and floori(q.z / float(cell)) == cz and absf(q.y - p.y) <= 8.0:
+				n += 1
+	return n
+
+
+## Keep every stand clear of fire, forge, hearth and hazard props placed after the day was planned (the scene's
+## stations and fair). `zones`: [{centre: Vector2 (voxel x, z), r: float (voxels)}]. A home, work or gathering stand
+## inside a zone moves to the nearest free stand outside every zone, on the side away from the zone's centre, and
+## the legs that end or start there gain that last step (so they still join). A seat inside a zone is given up.
+## Returns the number of stands moved.
+static func keep_clear(schedule_info: Dictionary, zones: Array, nav: VoxelNav) -> int:
+	var moved := 0
+	var plans: Array = schedule_info.get("schedules", [])
+	var taken: Array[Vector3] = []
+	for pl: Dictionary in plans:
+		for k: String in ["home_pos", "work_pos", "market_pos"]:
+			if pl.get(k) is Vector3:
+				taken.append(pl[k] as Vector3)
+	for pl: Dictionary in plans:
+		if bool(pl.get("market_sitting", false)) and pl.get("market_seat_pos") is Vector3 \
+				and in_zone(pl.market_seat_pos as Vector3, zones) >= 0:
+			pl["market_sitting"] = false
+		for k: String in ["home_pos", "work_pos", "market_pos"]:
+			if not (pl.get(k) is Vector3):
+				continue
+			var p: Vector3 = pl[k]
+			var zi := in_zone(p, zones)
+			if zi < 0:
+				continue
+			var mk: Array[Vector3] = []
+			if k == "market_pos":
+				for o: Dictionary in plans:
+					if o != pl and o.get("market_pos") is Vector3:
+						mk.append(o.market_pos as Vector3)
+			var np := _clear_of_zones(p, zones[zi] as Dictionary, zones, nav, taken, mk)
+			if np == Vector3.INF:
+				continue
+			pl[k] = np
+			taken.append(np)
+			moved += 1
+			var legs: Array = pl.get("legs", [])
+			if legs.size() < 3:
+				continue
+			# home: start of leg 0, end of leg 2; work: end of 0, start of 1; market: end of 1, start of 2.
+			var ends := {"home_pos": [[0, true], [2, false]], "work_pos": [[0, false], [1, true]], "market_pos": [[1, false], [2, true]]}
+			for e: Array in ends[k]:
+				var lg: Dictionary = legs[int(e[0])]
+				for key: String in ["raw_points", "points"]:
+					var pts: PackedVector3Array = lg.get(key, PackedVector3Array())
+					if pts.is_empty():
+						continue
+					if bool(e[1]):
+						pts.insert(0, np)
+					else:
+						pts.append(np)
+					lg[key] = pts
+	return moved
+
+
+## The index of the zone `p` stands in, or -1.
+static func in_zone(p: Vector3, zones: Array) -> int:
+	for i in zones.size():
+		var z: Dictionary = zones[i]
+		if Vector2(p.x, p.z).distance_to(z.centre as Vector2) < float(z.r):
+			return i
+	return -1
+
+
+static func _clear_of_zones(p: Vector3, z: Dictionary, zones: Array, nav: VoxelNav, taken: Array[Vector3], gathered: Array[Vector3] = []) -> Vector3:
+	var c: Vector2 = z.centre
+	var out := Vector2(p.x, p.z) - c
+	var base := atan2(out.y, out.x) if out.length() > 0.5 else 0.0
+	for extra: float in [4.0, 10.0, 18.0, 28.0]:
+		for k in 9:
+			var ang := base + float((k + 1) / 2) * 0.45 * (1.0 if k % 2 == 0 else -1.0)
+			var rr := float(z.r) + extra
+			var cand := Vector3(c.x + cos(ang) * rr, p.y, c.y + sin(ang) * rr)
+			var sn := nav.nearest_stand(cand, 4)
+			if sn == HamletNav.INVALID_STAND:
+				continue
+			var q := Vector3(float(sn.x) + 0.5, float(sn.y), float(sn.z) + 0.5)
+			if in_zone(q, zones) >= 0 or not nav.capsule_clear(q):
+				continue
+			if not HamletNav._stand_allowed(q, taken, CROSS_PHASE_SEP, []):
+				continue
+			if not gathered.is_empty() and gather_full(q, gathered):
+				continue
+			return q
+	return Vector3.INF
 
 
 static func _pick_work_target(hamlet: Dictionary, nav: VoxelNav, r: Dictionary, home_rec: Dictionary,

@@ -13,7 +13,7 @@ extends RefCounted
 
 const SUB_NAME := "site_dungeons"
 const SCHEMA_VERSION := 1
-const SHARED_SETS := ["locks_opened", "secrets_opened", "traps_sprung", "rewards_looted", "packs_slain"]
+const SHARED_SETS := ["locks_opened", "secrets_opened", "oneways_opened", "traps_sprung", "rewards_looted", "packs_slain"]
 const SHARED_FLAGS := ["shortcut_opened", "boss_slain", "cleared"]
 const SLOT_SETS := ["keys_taken", "secrets_found", "rewards_taken", "packs_slain"]
 const SLOT_INT_SETS := ["levels_visited"]
@@ -164,6 +164,13 @@ func open_shortcut(player_slot: int, site_id: String) -> Dictionary:
 	var first := int(st.shortcut_opened) == 0
 	st.shortcut_opened = 1
 	return _r(true, first)
+
+
+## A one-way door (a loop that skipped a lock) opened from its deep side: open for everyone from then on.
+func open_oneway(player_slot: int, site_id: String, edge_id: String) -> Dictionary:
+	if not is_valid_slot(player_slot) or site_id == "" or edge_id == "":
+		return _r(false, false)
+	return _r(true, _add(_site(site_id).oneways_opened, edge_id))
 
 
 func spring_trap(site_id: String, trap_id: String) -> Dictionary:

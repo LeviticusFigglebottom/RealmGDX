@@ -8,6 +8,8 @@ extends RefCounted
 ## boss) reached; headroom >= 32 over every reached floor; doors >= 12 x 32 clear across their depth; stairs >= 16
 ## wide, rise <= 4, going >= 5, headroom >= 32, both ends reached. Locked doors, gates, seals and secret walls
 ## (built.blockers) count as open: this checks geometry, the plan lint already checks keys and order.
+## `opts.closed` ({blocker id: true}) keeps those blockers shut (SiteDungeonPlay's voxel playthrough); the result then
+## also lists `reached_points` and `reached_links` (ids), and a point or link behind a shut blocker is no violation.
 ##
 ## Speed (the gate runs thousands of levels): DungeonWalkability's _WalkGrid prefix-sums every column of the whole
 ## volume; here only the columns under the plan's rooms and corridors (+6, wider than the disc) are read, each over
@@ -28,7 +30,8 @@ const K := 4                         # air runs kept per column
 
 static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Dictionary = {}) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
-	var G := Grid.new(built, plan, level)
+	var closed: Dictionary = opts.get("closed", {})
+	var G := Grid.new(built, plan, level, closed)
 	var t1 := Time.get_ticks_usec()
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var violations: Array[String] = []
@@ -57,15 +60,21 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 	var lps: Dictionary = built.get("link_points", {})
 	var lkeys: Array = lps.keys()
 	lkeys.sort()
+	var reached_links: Array[String] = []
+	var reached_points: Array[String] = []
 	for k: Variant in lkeys:
-		if not G.near((lps[k] as Vector3i) - origin, 10, 4):
+		if G.near((lps[k] as Vector3i) - origin, 10, 4):
+			reached_links.append(String(k))
+		elif closed.is_empty():
 			violations.append("UNREACHABLE_LINK:%s@%s" % [String(k), (lps[k] as Vector3i) - origin])
 	var mps: Dictionary = built.get("mission_points", {})
 	var mkeys: Array = mps.keys()
 	mkeys.sort()
 	for k: Variant in mkeys:
 		var m: Dictionary = mps[k]
-		if not G.near((m.pos as Vector3i) - origin, 10, 4):
+		if G.near((m.pos as Vector3i) - origin, 10, 4):
+			reached_points.append(String(k))
+		elif closed.is_empty():
 			violations.append("UNREACHABLE_POINT:%s@%s" % [String(k), (m.pos as Vector3i) - origin])
 	# headroom over every reached floor
 	var min_head := G.min_headroom()
@@ -104,6 +113,9 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 		min_headroom = min_head, stands = G.stand_count, roi_columns = G.roi_cols,
 		ms = {grid = (t1 - t0) / 1000.0, grid_phases = G.phase_ms, flood = (t2 - t1) / 1000.0, checks = (t3 - t2) / 1000.0, total = (t3 - t0) / 1000.0},
 	}
+	if not closed.is_empty():
+		out["reached_points"] = reached_points
+		out["reached_links"] = reached_links
 	if bool(opts.get("keep_reach", false)):
 		out["reach"] = G.reach_dict()
 	return out
@@ -135,7 +147,7 @@ class Grid extends RefCounted:
 	var min_head_at := Vector3i.ZERO
 	var phase_ms: Array = []
 
-	func _init(built: Dictionary, plan: Dictionary, level: int) -> void:
+	func _init(built: Dictionary, plan: Dictionary, level: int, closed: Dictionary = {}) -> void:
 		var vol: VoxelVolume = built.volume
 		var pal: VoxelPalette = built.pal
 		var origin: Vector3i = built.get("origin", Vector3i.ZERO)
@@ -147,6 +159,8 @@ class Grid extends RefCounted:
 		data = vol.get_data()
 		# blockers (closed doors, gates, seals, secret walls) are open for the geometry check
 		for b: Dictionary in built.get("blockers", []):
+			if closed.has(String(b.id)):
+				continue
 			var lo: Vector3i = (b.lo as Vector3i) - origin
 			var hi: Vector3i = (b.hi as Vector3i) - origin
 			for y in range(maxi(lo.y, 0), mini(hi.y, sy)):

@@ -145,18 +145,24 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	if ad != null:
 		ad.capture_slot = Callable(self, &"capture_slot")
 	if p_world != world or stable.is_empty():
+		var lt := Time.get_ticks_usec()       # P1 perf round nine: load-trace spans for the parts of the build
 		_clear()
 		world = p_world
 		visuals = p_visuals
 		terrain = HorseTerrain.new(world)
 		_place_stable()
+		LoadTrace.add("mounts.stable", lt)
+		lt = Time.get_ticks_usec()
 		_build_master()
+		LoadTrace.add("mounts.master", lt)
+		lt = Time.get_ticks_usec()
 		dust_node = HoofDust.new()
 		add_child(dust_node)
 		for pair: Array in [[mounted, _on_mounted_voice], [horse_called, _on_called_voice]]:
 			if not (pair[0] as Signal).is_connected(pair[1]):
 				(pair[0] as Signal).connect(pair[1])
 		_ensure_bodies(_slot())
+		LoadTrace.add("mounts.horses", lt)
 	if ad != null and ad.load_seq != _seen_load:
 		_seen_load = ad.load_seq
 		apply_restored(_slot(), ad.take_restored(_slot()))
@@ -201,8 +207,10 @@ func _place_stable() -> void:
 		"face": String(sd.get("face", "road")), "road_min": float(sd.get("road_min", 2.0))}
 	var gp := ValleyGroundedProps.of(host)
 	var rec: Dictionary = {}
+	var lt := Time.get_ticks_usec()
 	if gp.world == world:
 		rec = gp._place(spec)
+	LoadTrace.add("mounts.stable_place", lt)
 	if rec.is_empty():
 		push_warning("ValleyMounts: no clear ground for the stable near %s; standing it there anyway" % spec["want"])
 		var w: Vector2 = spec["want"]
@@ -217,12 +225,16 @@ func _place_stable() -> void:
 		stable[k] = Vector3(w3.x, terrain.ground_y(w3.x, w3.z), w3.z)
 	stable["trough"] = _stable_point(TROUGH_AT)
 	stable["stall_r_groom"] = _stable_point(GROOM_AT)
+	lt = Time.get_ticks_usec()
 	stable_body = _make_stable_body(xf)
+	LoadTrace.add("mounts.stable_body", lt)
 	# Later props and the residents' make-way keep off it.
 	var c := xf * Vector3(fp.get_center().x, 0.0, fp.get_center().y)
 	gp._keep.append(Vector3(c.x, c.z, fp.size.length() * 0.5 + 0.5))
 	if visuals:
+		lt = Time.get_ticks_usec()
 		var me := AiVoxelModels.merged(ValleyGroundedProps.parts_of(String(spec["id"])))
+		LoadTrace.add("mounts.stable_mesh", lt)
 		if me != null:
 			_stable_node = MeshInstance3D.new()
 			_stable_node.name = "Prop_belorgard_stable"

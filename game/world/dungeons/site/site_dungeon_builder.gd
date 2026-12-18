@@ -178,6 +178,12 @@ class _B extends RefCounted:
 	func _palette() -> void:
 		pal = VoxelPalette.new(&"dungeon")
 		pal.apply_biome_tint(StringName(String(plan.get("biome", ""))))
+		# the rock and earth of the biome family the place was cut into (data/dungeons/site_tints.json; colours only)
+		var tints: Variant = SiteDungeonBuilder.data("dungeons/site_tints.json")
+		if tints is Dictionary:
+			var fam: Dictionary = ((tints as Dictionary).get("families", {}) as Dictionary).get(String(plan.get("family", "")), {})
+			for g: String in fam.keys():
+				pal._tint_group(StringName(g), fam[g])
 		# the dungeon kit holds 244 of the 255 ids: the site realizer's own stones reuse groups no dungeon level shows
 		_regroup(&"quilt", &"sashlar", ["#8a8276", "#7a7268", "#6a6258", "#948c7e"], 0.0, false, VoxelPalette.Surface.STONE)
 		_regroup(&"meat", &"sbrick", ["#6e3a26", "#5c3020", "#7c4430", "#4e2a1c"], 0.0, false, VoxelPalette.Surface.STONE)
@@ -2132,18 +2138,41 @@ class _B extends RefCounted:
 						continue
 					if not (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
 						continue
-					# stacked skulls in courses: 3 x 3 faces, a dark socket, the long bones between the courses
+					# Skulls stacked by hand, not tiled: the wall runs in bays (12 wide) that are skull courses, long-bone
+					# stacks or plain earth where the ossuary ran short; each course is its own height, each skull its
+					# own shade, some sockets gape and some skulls are gone. hash3 only (the volume's own hash).
 					var u := x + z
-					var cu := posmod(u + (posmod(floori((y - fy) / 4.0), 2)) * 2, 4)
-					var cy := posmod(y - fy, 4)
-					if cy == 3:
-						put(x, y, z, &"bone", 0)
-					elif cu == 3:
-						put(x, y, z, &"dmortar", 0)
-					elif cu == 1 and cy == 1:
-						put(x, y, z, &"dark")
+					var bay := floori(u / 12.0)
+					var hb := VoxelVolume.hash3(bay, fy, 71)
+					var top := fy + 14 + int(VoxelVolume.hash3(bay, fy, 73) * 16.0)
+					if y > top:
+						continue
+					if hb < 0.22:
+						continue                                  # bare wall: the dead ran out here
+					var dy := y - fy - 6
+					if hb < 0.42:
+						# long bones laid in stacks, ends out: rows of pale dots in a darker packing
+						var lb := VoxelVolume.hash3(u, floori(dy / 2.0), 79)
+						if posmod(dy, 2) == 0 and lb > 0.25:
+							put(x, y, z, &"bone", 0 if lb < 0.8 else 1)
+						else:
+							put(x, y, z, &"sash", int(VoxelVolume.hash3(x, y, z) * 1.99))
+						continue
+					var ch := 4 + int(VoxelVolume.hash3(bay, floori(dy / 5.0), 83) * 1.99)   # course height 4..5
+					var row := floori(dy / float(ch))
+					var cy := posmod(dy, ch)
+					var shift := int(VoxelVolume.hash3(bay, row, 89) * 3.99)
+					var cu := posmod(u + shift, 4)
+					var skull := floori((u + shift) / 4.0)
+					var hs := VoxelVolume.hash3(skull, row, 97)
+					if cy == ch - 1:
+						put(x, y, z, &"bone", 0)                           # the long bone between courses
+					elif cu == 3 or hs < 0.08:
+						put(x, y, z, &"sash", int(VoxelVolume.hash3(x, y, z) * 1.99))                    # packing, or a skull that is gone
+					elif cu == 1 and cy == 1 and hs > 0.2:
+						put(x, y, z, &"dark")                          # the socket
 					else:
-						put(x, y, z, &"bone", 1 if cy == 0 else 2)
+						put(x, y, z, &"bone", 0 if hs < 0.55 else (1 if hs < 0.93 else 2))
 
 	func _throne(rm: Dictionary, junk: bool) -> void:
 		var p := spot(rm, 14, 12, 24, true, 30)
@@ -2562,8 +2591,10 @@ class _B extends RefCounted:
 		return {}
 
 	## A closed thing across corridor `e` at its b end (at_b) or a end: a door leaf, a portcullis, a sluice gate, a
-	## seal or a secret wall. Recorded in blockers (the walk treats it as open); returns the stand point before it.
-	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String) -> Vector3i:
+	## seal or a secret wall. Recorded in blockers (the walk treats it as open); returns the stand point before it: in
+	## the room at that end (a secret wall's finder, a one-way door's deep side) or, with `near_side`, on the side nearer
+	## the entrance (a lock's user).
+	func _block_edge(e: Dictionary, at_b: bool, kind: String, id: String, near_side := false) -> Vector3i:
 		var path: Array = e.path
 		var p: Vector3i = path[path.size() - 1] if at_b else path[0]
 		var q: Vector3i = path[path.size() - 2] if at_b else path[1]
@@ -2603,6 +2634,14 @@ class _B extends RefCounted:
 					hi = Vector3i(maxi(hi.x, v.x + 1), maxi(hi.y, v.y + 1), maxi(hi.z, v.z + 1))
 		if hi.x > lo.x:
 			blockers.append({id = id, edge = String(e.id), kind = kind, lo = lo, hi = hi})
+		if near_side:
+			# a lock is used from the side nearer the entrance: in the room at this end when that room is the nearer,
+			# else in the corridor before the leaf
+			var other := String(e.a) if at_b else String(e.b)
+			var d_here := int(((rooms[rid] as Dictionary).r as Dictionary).get("depth", 0)) if rooms.has(rid) else 0
+			var d_other := int(((rooms[other] as Dictionary).r as Dictionary).get("depth", 0)) if rooms.has(other) else 0
+			if d_other <= d_here:
+				return p + into * 12
 		return p - into * 6
 
 	func _mission() -> void:
@@ -2613,7 +2652,7 @@ class _B extends RefCounted:
 				if not e.is_empty():
 					var lk := String(lock.kind)
 					var bk := "door" if lk == "key" else ("gate" if lk == "lever" else lk)
-					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id))
+					var pos := _block_edge(e, true, bk, "lock:" + String(lock.id), true)
 					mission_points["lock:" + String(lock.id)] = {kind = "lock", lock_kind = lk, edge = String(e.id), pos = pos, room = String(e.b)}
 			if int(lock.get("key_level", -1)) == level and rooms.has(String(lock.key_room)):
 				var rm: Dictionary = rooms[String(lock.key_room)]

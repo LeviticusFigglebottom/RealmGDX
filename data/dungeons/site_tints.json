@@ -1,0 +1,19 @@
+{
+ "format": "realm-site-dungeon-tints",
+ "schema_version": 1,
+ "doc": "Colour of natural rock (drock), floor earth (ddirt) and old timber (dtimber) in site dungeons by biome family (data/biomes/<id>.json family): the stone, moisture and light of the place the cave or delving was cut into. Applied by SiteDungeonBuilder._palette after VoxelPalette.apply_biome_tint, colours only (voxel ids and voxel_hash do not change). Four shades each, dark to light.",
+ "families": {
+  "temperate": {"drock": ["#33322e", "#3c3a35", "#46433d", "#504c45"]},
+  "wetland": {"drock": ["#252a27", "#2d332f", "#363d38", "#404842"], "ddirt": ["#221e17", "#2a251c", "#332d22", "#3c3528"], "dtimber": ["#2f2a1e", "#3a3425", "#463e2d", "#524835"]},
+  "coastal": {"drock": ["#55524a", "#615d54", "#6d685e", "#797468"], "ddirt": ["#4a443a", "#544d41", "#5e5649", "#686051"]},
+  "highland": {"drock": ["#39393b", "#434345", "#4e4e50", "#59595b"]},
+  "cold": {"drock": ["#2b3039", "#333943", "#3c434e", "#464e59"], "ddirt": ["#2e3034", "#373a3e", "#404448", "#4a4e53"], "dtimber": ["#3e3a36", "#4a4540", "#56504a", "#625c55"]},
+  "arid": {"drock": ["#584430", "#644e38", "#71583f", "#7e6347"], "ddirt": ["#6a593f", "#766346", "#826d4e", "#8e7756"], "dtimber": ["#6e5a44", "#7c674e", "#8a7458", "#988262"]},
+  "hot": {"drock": ["#533125", "#5f382a", "#6c4030", "#784836"], "ddirt": ["#5b3d2b", "#664531", "#714d37", "#7c553d"]},
+  "tropical": {"drock": ["#3a3f33", "#43493b", "#4d5444", "#575f4d"], "ddirt": ["#2a2418", "#322b1d", "#3a3222", "#433a27"]},
+  "volcanic": {"drock": ["#1c1a1b", "#242122", "#2d292a", "#363132"], "ddirt": ["#3a3836", "#44413e", "#4e4b47", "#585450"], "dtimber": ["#2a201a", "#352820", "#403026", "#4b382c"]},
+  "arcane": {"drock": ["#312d39", "#393443", "#423c4d", "#4b4557"], "ddirt": ["#2b2730", "#332e39", "#3b3542", "#433c4b"]},
+  "dark": {"drock": ["#1d1d20", "#242427", "#2b2b2f", "#333337"], "ddirt": ["#201c16", "#27221b", "#2e2820", "#352f25"], "dtimber": ["#2a241e", "#332c24", "#3c342a", "#453c30"]},
+  "subterranean": {}
+ }
+}

@@ -131,7 +131,7 @@ func _run() -> void:
 	var h0 := String(ch.state_hash())
 	ch.run_years(8)
 	var h8 := String(ch.state_hash())
-	_check("BOOT", created and h0 == "0xf7f325546020968b",
+	_check("BOOT", created and h0 == "0x5b9e0046949f886f",
 		"Live Chronicle old_empire seed 1 booted cleanly (y0=%s, y8=%s, events=%d)" % [h0, h8, int(ch.event_count())])
 
 	# Set up NoticeFeed, ItemLedger, PlayerSlots, CommandBus & RumourContractEngine
