@@ -284,6 +284,21 @@ eye 2.6 m up), 360 bearings each:
 | 1,900 m (before) | 21 of 24 | 70 of 360 | 2.83 degrees, from (785, -619) at eye 90 m, bearing 216 |
 | 4,231 m (now) | 0 of 24 | 0 | 0; the lowest skyline stands 2.49 degrees over the eye, the furthest 3,954 m off |
 
+| 4,231 m, a climber (`climb=1.0`: jumps and mantles every 1 m terrace), rim 230 m | 1 of 60 | 21 of 360 | 0.62 degrees, from (-1071, -865) at eye 286 m (the west wall), bearing 172 |
+| 4,231 m, any ground inside the wall (`anywhere=1`), rim 230 m | 5 of 60 | 51 of 360 | 1.18 degrees, from (-1071, -501) at eye 301 m, bearing 192 |
+| 4,231 m, rim over the highest ground inside the wall (now) | 0 of 24, 0 of 60, 0 of 60 | 0 | 0; the lowest skyline 3.71, 1.01 and 0.69 degrees over the eye |
+
+**The rim over every eye** (third round): the wall walk's 0.42 slope is a walker's; a player jumps 0.65 m and mantles
+0.5 m more from the air, so the 1 m terraces (slope 0.42 to 1.0) are a climb, not a wall, and the first rise up to the
+unseen wall is his: 284 m at the west wall. The 230 m rim left him the band in the table. `RegionDesign._setup_rim`
+takes the highest ground inside the wall (a 16 m lattice outside Belorgard and every 2 m along the wall's line;
+20 to 50 ms at setup) and `rim_y` holds the rim `RIM_OVER_M` (12 m) over it: 301.3 m found, the rim 313.3 m and more
+at seed 1 (328 m at the lowest as drawn). No ground a player can stand on, climbed or not, sees past the ring's end
+under the horizon. `test_region_far` checks the drawn rim against the highest ground plus a rider's eye. The far plane
+is enough: from every viewpoint the ground inside 4,231 m already closes the view over the eye (the skyline at the far
+corner lies 4,398 m off; cut at 4,231 m the nearer rim stands over the eye). The south's saddle now ends in a rim some
+80 m higher than before at the ring's end, 2 km off: for the PC lead to judge (section 9a view 12).
+
 So yes: before, a player on a hilltop could see the plane. A camera that is not a player's (the PC's free camera at
 170 m) can still look past the ring's end; the ring is designed to be seen from reachable ground.
 
@@ -493,9 +508,26 @@ east = +x; a bearing is degrees clockwise from north.
 | 9 | y, z | The highest reachable ground | (-635, -893), 98 m | a full circle, slowly | 12:00 | the far ring closing every bearing; no flat bright green plane under the horizon (it was the sky's ground, past a 1.9 km far plane) |
 | 10 | y, z | Where the plane showed most | (785, -619), 90 m | bearing 216 (south-south-west) | 12:00 | the band that was 2.83 degrees of sky's ground under the horizon at 1.9 km: now ground to the ring's rim, 2.5 degrees over the eye at the least |
 | 11 | new | The scarp before the wall, and the river's banks | (-560, -560), then (24, -328) | north-west; then toward the river (east-north-east) | 12:00 | the last scarp: a slope too steep to walk rising before the unseen wall; then ground beside the upper river lying over its water, not under it (it was 2 m under there) |
+| 12 | new | A climber at the west wall | (-1071, -865), 284 m (up the 1 m terraces from the west pass) | bearing 172 (south), then a full circle | 12:00 | the ring's rim (313 m and more) closing the south under the horizon: no green band; whether the higher rim reads as mountains or as a wall |
 
 The free camera of `region_ride` (y_above_seam, z_above_page) now sees as far as a player; the flat green plane
 should be gone from those too, except past the ring's end from a height no player reaches.
+
+**Gates, shape lane third round** (Linux, seed 1, kernel ABI 3 built from this source, one Godot at a time; the
+branch with integration `eaaf71f4` merged, which holds `4881c47a`; the hamlet pads over the river's floor and the
+terrace breakup, `593070ff`, and the rim over every eye, section 5f): `test_region_pages` 42 of 42 (hamlet pads level:
+0 of 241,356 cells off; the integration merge had left 10), again 42 of 42 after the rim; `test_region_sites` 21 of 21;
+`test_region_places` 31 of 31; `test_region_plan` 71 of 71; `test_region_callers` 18 of 18; `test_region_readers` 35 of
+35; `test_region_safety` 83 of 83 twice; `test_region_far -- all=1` 36 of 36 (one new: the rim); `test_draw_call_count`
+32 of 32; 0 SCRIPT ERROR in any. Region off, `load_digest_probe` cold (`REALM_NO_FIELD_CACHE=1`): all 11 lines equal
+bare integration `4881c47a` (ALL bbd4f0bee05c005c). `shipped_cache_check.sh`: PASS (14 files, 30,772,094 bytes);
+CONTENT_VERSION not raised.
+`region_parity_digest -- gd=1` (each page also built with every native step off), seed 1, kernel true, 24 open pages:
+plan 336fd4d0c403c3c8, design_gd 433ca67de54c5388, design_native 433ca67de54c5388, sites 1e048a671b67f17b, bel
+f37e314f55ec0a2d, page 1,0 dc1c5a2dc4c7a826 (page_gd the same), page -1,1 2f4aea22363739fb (same), page 2,2
+4441d392c9f88902 (same), page -2,-1 a26329a8409579e8 (same), ALL 9b70a54f6b3d31cf; without `gd=1` ALL
+e11a04a4c057b547. Against the second round design_gd/design_native and sites changed (the hamlet pads); the four
+pages and bel did not. The ring is not in the digest.
 
 ### 9b. Far ground (the far-country lane's views, as before)
 
