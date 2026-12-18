@@ -14,6 +14,9 @@ const S := 1.0 / 16.0
 const DT := 1.0 / 60.0
 const MAX_VERTS := 3000
 const SCENARIOS := ["idle", "walk", "sprint", "block", "parry", "bow_draw", "staff_cast", "light_swing", "heavy_swing"]
+## Shields only: the shield slung on the back (VoxelRig.SLING_STANCES, lead 12-18) while he runs with the bow, the
+## arms at their widest swing. Sampled and limited like the rest; not in config required_scenarios.
+const SHIELD_ONLY := ["sling_sprint"]
 
 var _out := "user://overhaul_checks/gear_clearance.json"
 var _frames := 10
@@ -80,7 +83,7 @@ func _run() -> void:
 		var sh := WeaponKit.make_shield(kind)
 		actor.rig.hold(&"weapon_l", sh)
 		_note_item(kind, "shield", sh)
-		for sc: String in SCENARIOS:
+		for sc: String in SCENARIOS + SHIELD_ONLY:
 			_sample(actor, sc, kind, "shield", &"weapon_l", sh, true)
 
 	var doc := {
@@ -142,6 +145,10 @@ func _sample(actor: RigActor, sc: String, item_name: String, kind: String, socke
 			anim.bow_draw_weight = 1.0
 		"staff_cast":
 			anim.set_weapon_stance(&"staff_channel")
+		"sling_sprint":
+			anim.set_weapon_stance(&"bow_draw")
+			anim.speed = 5.5
+			anim.sprint_blend = 1.0
 		"light_swing":
 			fsm.begin_attack(&"right", false, false)
 		"heavy_swing":
