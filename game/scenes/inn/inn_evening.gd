@@ -56,9 +56,9 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## 12-17, round four: he stands just inside, with the door's posts behind the lens, so that the fire is seen on the one
 ## side and the bar on the other (ArrivalViewT); Tobble and Wendel's armchair are out of the way (InnLayout.MOVED).
 const ARRIVE_V := Vector3(198.0, DungeonBuilder.FY, 406.0)
-## Round eight: turned 10 degrees toward the bar, so the arrival's wide view has Marta at the bar on the one side and
+## Round eight: turned 17 degrees toward the bar, so the arrival's wide view has Marta at the bar on the one side and
 ## the hearth on the other (from the lens just outside the door they are 98 degrees apart).
-const SPAWN_YAW := 0.18
+const SPAWN_YAW := 0.30
 ## Marta's place behind the bar, where the bar's own warm light hangs over the counter so her face reads from the door.
 const BAR_LAMP_V := Vector3(300.0, DungeonBuilder.FY + 34.0, 444.0)
 const DOORWAY_V := Vector3(190.0, DungeonBuilder.FY, 390.0)     # the way out ends here, and the torches light it

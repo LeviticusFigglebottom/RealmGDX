@@ -82,7 +82,8 @@ func _run() -> void:
 	for st: int in [MainMenu.STEP_REALM, MainMenu.STEP_RULES, MainMenu.STEP_HISTORY, MainMenu.STEP_ORIGIN]:
 		menu.set_wizard_step(st)
 		await _seconds(0.4 if st != MainMenu.STEP_HISTORY else 2.0)
-		await _hold(7.0, "01_journey_%d" % st)
+		# A first journey leaves the Advanced pages (rules, history) alone: a glance, not a read.
+		await _hold(7.0, "01_journey_%d" % st, 8.0 if st in [MainMenu.STEP_RULES, MainMenu.STEP_HISTORY] else 50.0)
 	if _wants("pause"):
 		await _save("origin_page")
 	(menu.find_child("WizardNextButton", true, false) as Button).pressed.emit()
@@ -97,11 +98,11 @@ func _run() -> void:
 	await _hold(10.0, "02_creator")
 	cc.apply_preset(String(_a.preset))
 	cc.set_page("lifepath")
-	await _hold(8.0, "03_lifepath")
+	await _hold(8.0, "03_lifepath", 25.0)
 	var stages := CreatorRules.stage_ids()
 	for i in stages.size():
 		cc.choose_option(stages[i], String((PATHS["blade"] as Array)[i]), false)
-		await _hold(4.0, "")                               # tour: a player reads each stage's choices
+		await _hold(4.0, "", 20.0)                         # tour: a player reads each stage's choices, skims the rest
 	cc.choose_discipline(String(_a.disc))
 	cc.set_character_name("Maud Fenwick")
 	cc.set_page("summary")
@@ -175,21 +176,24 @@ var _tour_on := false
 var _tour_t0 := 0
 
 
-func _hold(sec: float, shot: String) -> void:
+func _hold(sec: float, shot: String, cap := 50.0) -> void:
 	if not _wants("tour"):
 		return
 	if shot != "":
 		await _save(shot)
 	# `pace`: as long as a player takes to read what is on the screen (about 230 words a minute), never less than `sec`.
 	var read_s := _words_on_screen() / 3.8 if _wants("pace") else 0.0
-	var hold := clampf(maxf(sec, read_s), sec, 50.0)
+	var hold := clampf(maxf(sec, read_s), sec, maxf(cap, sec))
 	print("first_look: hold %.0f s (%.0f s to read) %s" % [hold, read_s, shot])
 	await _seconds(hold)
 
 
-## The words a player can see: every visible Label and RichTextLabel on screen (the HUD's small numbers count little).
+## The words a player has not read yet: every visible Label, RichTextLabel and Button on screen whose text was not
+## there at the last hold (the pinned quest card and the HUD are read once, not again at every stop).
+var _read_before := {}
 func _words_on_screen() -> float:
 	var n := 0
+	var now := {}
 	for c: Node in root.find_children("*", "", true, false):
 		var t := ""
 		if c is Label and (c as Label).is_visible_in_tree():
@@ -199,7 +203,10 @@ func _words_on_screen() -> float:
 		elif c is Button and (c as Button).is_visible_in_tree():
 			t = (c as Button).text
 		if t != "" and (c as CanvasItem).modulate.a > 0.2:
-			n += t.split(" ", false).size()
+			now[t] = true
+			if not _read_before.has(t):
+				n += t.split(" ", false).size()
+	_read_before.merge(now)
 	return float(n)
 
 
@@ -492,7 +499,13 @@ func _talk(v: LivingValley) -> void:
 	var sc := await _enter_inn(v)
 	if sc == null:
 		return
-	await _save("71_inn_first")
+	var bm: Object = sc.get("bubble")
+	var pcm: PlayerController = sc.get("pc")
+	var mt: RigActor = bm.get("npcs")[bm.get("store").call(&"person_by_key", &"marta")]
+	var head := mt.global_position + Vector3(0, 1.6, 0)
+	var vs := root.get_visible_rect().size
+	var sp := pcm.cam.unproject_position(head)
+	await _save("71_inn_first", "marta on screen at %.0f%%, %.0f%% (behind=%s)" % [sp.x / vs.x * 100.0, sp.y / vs.y * 100.0, pcm.cam.is_position_behind(head)])
 	await _hold(6.0, "")
 	if _wants("tour"):                                   # a player looks about: the hearth, then back to the bar
 		var pcl: PlayerController = sc.get("pc")
@@ -576,7 +589,7 @@ func _town(v: LivingValley) -> void:
 	for o: Dictionary in dp.call(&"observers"):
 		var ex: Dictionary = store.extra.get(int(o.id), {})
 		if String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]:
-			var d := (o.pos as Vector3).distance_to(v.player_actor.global_position)
+			var d := (o.pos as Vector3).distance_to(board)    # one keeping a stall in the market, by the board
 			if d < bd:
 				bd = d
 				best = o
