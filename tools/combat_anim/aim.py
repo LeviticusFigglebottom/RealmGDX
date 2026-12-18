@@ -41,8 +41,6 @@ def design(hy, ty, ho, F, T, lgrip=8.0, roll=0.0, up_hint=None, iters=6, thrust=
     spec = None
     for _ in range(iters):
         up = n(up - z * np.dot(up, z))
-        if roll:
-            up = rot(up, z, math.radians(roll))
         spec = dict(fist=fist, fwd=z, up=up, pole=V(-1.0, -0.5, 0.0))
         i = arm(-1, spec)
         f = n(i['elbow'] - i['wrist'])
@@ -50,6 +48,9 @@ def design(hy, ty, ho, F, T, lgrip=8.0, roll=0.0, up_hint=None, iters=6, thrust=
         fy = n(f - z * np.dot(f, z))
         target_up = n(fy * 0.96638998 + z * 0.25708055 * 0 )
         up = n(up * 0.5 + target_up * 0.5)
+    if roll:
+        # turned about the haft after the wrist's best (round fourteen: the halberd's blade along the line to the foe)
+        spec = dict(spec, up=n(rot(spec['up'], z, math.radians(roll))))
     i = arm(-1, spec)
     g = fb + z * lgrip                         # the lead hand on the haft, body frame
     sh = V(SH[0], SH[1], SH[2]); to = g - sh; dl = np.linalg.norm(to)

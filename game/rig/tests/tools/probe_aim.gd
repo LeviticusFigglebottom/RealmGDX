@@ -4,6 +4,7 @@ extends SceneTree
 ## the weapon's yaw and pitch from his facing (+ = to his right / up), and where its line meets the plane 2 m ahead
 ## (the foe's place): how far right of his centre line and at what height, against the target at his chest height.
 ## Args: kits=<arch>[,...]  swings=<dir>:<0|1>[,...] (light or heavy)  every=<ticks>
+##   grip_l=<m>: put the forward hand's marker this far up the haft (a what-if for the weapons lane's GripL)
 const DT := 1.0 / 60.0
 const FOE := 2.0
 
@@ -44,6 +45,7 @@ func _run() -> void:
 	var kits := ["ash_spear", "halberd", "arming_sword"]
 	var swings: Array = []
 	var every := 4
+	var grip_l := -1.0
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("kits="):
 			kits = Array(a.substr(5).split(","))
@@ -51,6 +53,8 @@ func _run() -> void:
 			swings = Array(a.substr(7).split(","))
 		elif a.begins_with("every="):
 			every = int(a.substr(6))
+		elif a.begins_with("grip_l="):
+			grip_l = float(a.substr(7))
 	for kit: String in kits:
 		for sw: String in [""] + swings:
 			var stage := Node3D.new()
@@ -65,6 +69,11 @@ func _run() -> void:
 			actor.anim.family = fam
 			actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 			var item := WeaponKit.make_archetype(kit)
+			var gl := item.get_node_or_null("GripL") as Node3D
+			if grip_l > 0.0 and gl != null:
+				var base_y := (item.get_node("Base") as Node3D).position.y
+				gl.position.y = grip_l * signf(base_y if absf(base_y) > 0.001 else 1.0)
+				item.set_meta(&"grip_l_y", gl.position.y)
 			actor.rig.hold(&"weapon_r", item)
 			actor.weapon = item
 			actor.anim.ready_w = 1.0
@@ -73,6 +82,13 @@ func _run() -> void:
 				actor._pose(actor.anim.evaluate(DT))
 			if sw == "":
 				print("AIM %s ready: %s" % [kit, _line(actor, item)])
+				var hr := _loc(actor, (actor.rig.bones[&"hand_r"] as Node3D).global_position)
+				var hl := _loc(actor, (actor.rig.bones[&"hand_l"] as Node3D).global_position)
+				var ib := actor.global_transform.basis.inverse() * item.global_transform.basis.orthonormalized()
+				var mi := item.get_node_or_null("Mesh") as MeshInstance3D
+				print("AIM %s hands %.2f m apart (GripL %s); item x %s y %s z %s (actor frame, x = his left); mesh box %s" % [kit, hr.distance_to(hl),
+					str(gl.position) if gl != null else "-", str(ib.x.snappedf(0.01)), str(ib.y.snappedf(0.01)), str(ib.z.snappedf(0.01)),
+					str((mi.transform * mi.get_aabb()).size.snappedf(0.01)) if mi != null else "-"])
 			else:
 				var dir := StringName(sw.get_slice(":", 0))
 				var heavy := sw.get_slice(":", 1) == "1"
