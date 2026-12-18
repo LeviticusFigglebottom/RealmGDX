@@ -13,7 +13,7 @@ Order of proof: integ-fix, config, theme; then region, verify, packs.
 | Lane | Branch | Last commit | State | Gates | Frames owed |
 |---|---|---|---|---|---|
 | c-integ-fix | `claude/cloud-c-integ-fix` | aea9dc4c | restarting: merge `ef298243`, re-prove P6B-08/09, P4-06, cart; then BanditCaptainSlain, `start.place` (one commit), `ValleyWorld.region_on()`, `why()` proposal | pending | tbd |
-| c-determinism | `claude/cloud-c-determinism` (new, from `ef298243`) | none yet | StringName ordering scan of game/ (INBOX 01:14), table, fixes with tests. Separate branch so it does not hold up integ-fix | pending | none |
+| c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
 | c-config | `claude/cloud-c-config` | 09cb60d5 | restarting: merge `ef298243` (230 behind), reconcile `reach` with what the region path now reads | pending | tbd |
 | c-theme | `claude/cloud-c-theme` | 554a5a03 | restarting: merge, re-baseline lint, audit the new planners | pending | tbd |
 | c-region | `claude/cloud-c-region` | 019f0920 | restarting: merge, reconcile with D's and F's copies, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
@@ -226,3 +226,27 @@ pushed) and restarts from `abe8c832`. Linux toolchain rebuilding from scratch on
 INBOX_C 09:26 read (integration `07954815`); every lane told to merge it before READY, c-verify to baseline on it. Linux toolchain
 built cleanly from scratch (realm_voxel, chronicle, realm_figure; Godot 4.8-beta5 SHA512 verified; native smoke OK) and lanes
 are now running Godot. Ready to merge: none yet.
+
+### 2026-12-18 10:20 UTC: READY c-determinism
+**Branch `claude/cloud-c-determinism`, commit `ab4efed0`, merged integration `07954815`.**
+- Premise confirmed on Linux Godot 4.8-beta5 with a standalone probe (`tools/determinism_lint/probe/`): `Array[StringName].sort()`,
+  untyped `sort()`, `keys().sort()` and `sort_custom(a < b)` order StringNames by creation, not text (the same eight names came out
+  in different orders when created in reverse); `bsearch` on that is wrong too. `String(x)` order is right; `hash()` is stable;
+  `min`/`max` and `StringName < String` raise errors rather than misorder.
+- Scan (`tools/determinism_lint/stringname_order_lint.py`): 1185 sort sites in game/ (tests excluded): 11 order StringNames, 1047
+  Strings or numbers, 129 untyped and all read by hand (none StringName). No bare `<`/`>` on a StringName. gdx/ and chronicle/ C++
+  never order StringNames. Table in `docs/slice/determinism/README.md`. Risk: high 1, med 1, low 9.
+  - High: `culture_dress.gd:121`: already fixed on `claude/prod-people`, not yet on integration; left to the people lane.
+  - Med, fixed: `defeat_rules.gd:66` (the seeded draw in `preview()` walked weights in address order; feeds the `downed` payload
+    and the "You are down" caption). Test `game/combat/tests/test_defeat_order.gd` fails on the old code (841 of 4400 draws differ),
+    passes 3/3 now.
+  - Low, fixed: `livelihoods_session.gd:61` (`register_ops` order). Test `game/livelihoods/tests/test_register_ops_order.gd` 2/2.
+  - Low, baselined: the eight structure builders' `_compute_world_hash` (`RealmRng.canonical_json` re-sorts by String, so the
+    hash never sees the order). Switching them is the PC lead's call; no hash would change.
+- Goldens checked on Linux: test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26 (digests and `.rlmsav` round trip); no
+  golden pins a preview outcome. **Not checked:** test_rig (killed by a 20 min timeout that included waiting for a Godot slot; it
+  only asserts the preview is non-empty). Please run it on the PC.
+- Gates: data_tools_ci 56/56 (the lint is now a gate there, baseline 9, about 20 s), overhaul_checks exit 0, lint pytest 15 passed.
+- Shared files edited: `tools/ci/data_tools_ci.sh`, `docs/FORK_DRIFT.md`, `game/combat/defeat_rules.gd`,
+  `game/livelihoods/livelihoods_session.gd`. Frames owed: none.
+- After the people fix merges: `python tools/determinism_lint/stringname_order_lint.py shrink` takes culture_dress out of the baseline.
