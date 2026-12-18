@@ -50,7 +50,8 @@ const BYRE_AT := Vector2(6.0, -5.5)
 ## of FAR_GRID m, from the parts' own tops down to FAR_BASE under the yard; its yard lies FAR_YARD_SINK under the
 ## yard's level, so that while the block is live and the site still to come it stays under the live yard.
 const FAR_GRID := 0.5
-const SHAPE_TRIS := 256                # a site's collision triangles per main-thread step (about 2 us each to build)
+const SHAPE_TRIS := 128                # a site's collision triangles per main-thread step (about 2 us each to build;
+                                       # 256 made a 4.2-4.9 ms step on the PC)
 const FAR_BASE := 7.0                  # the stand-in's sides reach this far under the yard (the far ground lies 2-6 m under it)
 const FAR_YARD_SINK := 0.25
 const FAR_YARD := "#8c6e48"            # the YARD ground's second shade (voxel_terrain_mesher.gd), the stand-in's yard
@@ -477,6 +478,7 @@ func prefab(part: Dictionary) -> Dictionary:
 	job.craft = Craft.new()
 	job._src_hash = src
 	job._specs = [part.duplicate(true)]
+	job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
 	job.built.resize(1)
 	job._grow(0)
 	if grow_delay_ms > 0:
@@ -485,6 +487,9 @@ func prefab(part: Dictionary) -> Dictionary:
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
+	if out.has("surfaces") and out.get("mesh") == null:
+		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
+		_surfs[key] = out["surfaces"]
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
 	_mutex.unlock()
 	kl.unlock()
@@ -518,9 +523,10 @@ func read_surface(key: String, si: int) -> void:
 	if pf.is_empty() or pf.get("mesh") == null:
 		return
 	var msh: ArrayMesh = pf["mesh"]
-	# Merging needs the whole arrays (decoded by the rendering server, here); the stand-ins need only positions,
-	# normals and colours, which a worker reads from the raw buffers (far cheaper here: a copy, no decoding).
-	var rec := [msh.surface_get_arrays(si) if drop_meshes else {"raw": RenderingServer.mesh_get_surface(msh.get_rid(), si)}, msh.surface_get_name(si) == "glow"]
+	# The raw buffers only (a copy): a worker decodes them (decode_raw) for merging and reads them for the stand-ins.
+	# Decoded here by the rendering server they cost the main thread 13 ms a surface on average, 87 ms at worst.
+	var raw := RenderingServer.mesh_get_surface(msh.get_rid(), si)
+	var rec := [{"raw": raw} if raw_decodable(raw) else msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"]
 	_mutex.lock()
 	if not _surfs.has(key):
 		_surfs[key] = []
@@ -544,7 +550,7 @@ func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
 	if pf.get("mesh") != null:
 		return pf["mesh"]
 	var m := ArrayMesh.new()
-	for sf: Array in _surfaces(key):
+	for sf: Array in _surface_arrays(key):
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
 		m.surface_set_name(m.get_surface_count() - 1, "glow" if bool(sf[1]) else "solid")
 	return m
@@ -565,6 +571,103 @@ func _surfaces(key: String) -> Array:
 	var s: Array = _surfs.get(key, [])
 	_mutex.unlock()
 	return s
+
+
+## A prefab's surfaces as whole mesh arrays ([[arrays, glow]]), raw ones decoded once (on the worker that first asks)
+## and kept in their place.
+func _surface_arrays(key: String) -> Array:
+	var s := _surfaces(key)
+	var out: Array = []
+	var changed := false
+	for sf: Array in s:
+		if sf[0] is Dictionary:
+			out.append([decode_raw((sf[0] as Dictionary)["raw"]), sf[1]])
+			changed = true
+		else:
+			out.append(sf)
+	if changed:
+		_mutex.lock()
+		_surfs[key] = out
+		_mutex.unlock()
+	return out
+
+
+## True when a raw surface (RenderingServer.mesh_get_surface) has the plain layout decode_raw reads: 32-bit float
+## positions, octahedral normals, 8-bit colours, float UVs, no compression, no skin.
+static func raw_decodable(raw: Dictionary) -> bool:
+	var fmt := int(raw.get("format", 0))
+	var n := int(raw.get("vertex_count", 0))
+	if n <= 0 or (fmt & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES) != 0 or (fmt & (Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS)) != 0:
+		return false
+	if (fmt & (Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRAY_FORMAT_CUSTOM2 | Mesh.ARRAY_FORMAT_CUSTOM3)) != 0:
+		return false
+	if int(raw.get("primitive", Mesh.PRIMITIVE_TRIANGLES)) != Mesh.PRIMITIVE_TRIANGLES:
+		return false
+	return RenderingServer.mesh_surface_get_format_vertex_stride(fmt, n) == 12 and (fmt & Mesh.ARRAY_FORMAT_NORMAL) != 0
+
+
+static func _oct(vd: PackedByteArray, o: int) -> Vector3:
+	var ox := float(vd.decode_u16(o)) / 65535.0 * 2.0 - 1.0
+	var oy := float(vd.decode_u16(o + 2)) / 65535.0 * 2.0 - 1.0
+	var nv := Vector3(ox, oy, 1.0 - absf(ox) - absf(oy))
+	if nv.z < 0.0:
+		nv = Vector3((1.0 - absf(oy)) * signf(ox), (1.0 - absf(ox)) * signf(oy), nv.z)
+	return nv.normalized()
+
+
+## A raw surface (raw_decodable) as mesh arrays, safe on a worker: the rendering server's own decoding
+## (surface_get_arrays) runs on the main thread. Positions, normals, colours, UV, UV2 and indices; tangents are not
+## kept (the voxel materials do not use them).
+static func decode_raw(raw: Dictionary) -> Array:
+	var n := int(raw["vertex_count"])
+	var fmt := int(raw["format"])
+	var vd: PackedByteArray = raw["vertex_data"]
+	var ad: PackedByteArray = raw.get("attribute_data", PackedByteArray())
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	var pos := vd.slice(0, n * 12).to_float32_array()
+	var v := PackedVector3Array()
+	v.resize(n)
+	for i in n:
+		v[i] = Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+	a[Mesh.ARRAY_VERTEX] = v
+	var off_n := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_NORMAL)
+	var nts := RenderingServer.mesh_surface_get_format_normal_tangent_stride(fmt, n)
+	var nr := PackedVector3Array()
+	nr.resize(n)
+	for i2 in n:
+		nr[i2] = _oct(vd, off_n + i2 * nts)
+	a[Mesh.ARRAY_NORMAL] = nr
+	var ast := RenderingServer.mesh_surface_get_format_attribute_stride(fmt, n)
+	if (fmt & Mesh.ARRAY_FORMAT_COLOR) != 0:
+		var off_c := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_COLOR)
+		var cl := PackedColorArray()
+		cl.resize(n)
+		for i3 in n:
+			var co := off_c + i3 * ast
+			cl[i3] = Color(float(ad[co]) / 255.0, float(ad[co + 1]) / 255.0, float(ad[co + 2]) / 255.0, float(ad[co + 3]) / 255.0)
+		a[Mesh.ARRAY_COLOR] = cl
+	for slot: int in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+		var bit := Mesh.ARRAY_FORMAT_TEX_UV if slot == Mesh.ARRAY_TEX_UV else Mesh.ARRAY_FORMAT_TEX_UV2
+		if (fmt & bit) == 0:
+			continue
+		var off_u := RenderingServer.mesh_surface_get_format_offset(fmt, n, slot)
+		var uv := PackedVector2Array()
+		uv.resize(n)
+		for i4 in n:
+			var uo := off_u + i4 * ast
+			uv[i4] = Vector2(ad.decode_float(uo), ad.decode_float(uo + 4))
+		a[slot] = uv
+	var ic := int(raw.get("index_count", 0))
+	if ic > 0:
+		var idd: PackedByteArray = raw["index_data"]
+		var wide := idd.size() >= ic * 4
+		var ix := PackedInt32Array()
+		ix.resize(ic)
+		for i5 in ic:
+			ix[i5] = idd.decode_u32(i5 * 4) if wide else idd.decode_u16(i5 * 2)
+		a[Mesh.ARRAY_INDEX] = ix
+	return a
 
 
 static func part_xf(p: Dictionary) -> Transform3D:
@@ -595,10 +698,10 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
 			faces.append_array(xf * cf)
-		if not visuals or not pf.has("mesh"):
+		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
 		if merged:
-			for sf: Array in _surfaces(CraftJob.key_of(p)):
+			for sf: Array in _surface_arrays(CraftJob.key_of(p)):
 				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
 		else:
 			var msh := _mesh_of(CraftJob.key_of(p), pf)

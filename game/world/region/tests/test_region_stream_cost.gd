@@ -177,7 +177,8 @@ func _run() -> void:
 	lines.sort()
 	print("     steps, the whole run: " + "; ".join(lines))
 	_ok(worst_p99 <= 2000, "every kind of step stays under about 2 ms headless 99 times in 100 (the slowest: %s under %d us); the single worst steps %d us %s at the load, %d us %s on the ride" % [worst_p99_name, worst_p99, step_load, step_load_name, int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
-	var region_most := int(worst["region"]) - int(worst["by_cat"]["sites"]) + kit_bytes
+	# Per part, a live site draws its prefabs' shared meshes (counted whole in kit_bytes); merged, each site's own.
+	var region_most := int(worst["region"]) - (0 if rg.merge_sites else int(worst["by_cat"]["sites"])) + kit_bytes
 	_ok(float(region_most) <= BUDGET_GB * 1073741824.0, "the region's buffers stay within %.1f GB over Belorgard's: at most %s on the ride, its site prefabs counted whole (Belorgard's own %s)" % [BUDGET_GB, VC.mb(region_most), VC.mb(int(worst["by_cat"]["belorgard"]))])
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()

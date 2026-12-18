@@ -42,8 +42,10 @@ const QUAD_M := 256.0
 var far_tree_m := 416.0             # a quad's far trees are wanted inside this distance (of its rectangle) ...
 const FAR_TREE_KEEP_M := 64.0       # ... and let go this much further out
 var far_trees_256 := true           # false: far trees per block, as before (for the draw-call report's "before" column)
-var merge_sites := false             # true: a site's parts merged into one mesh per material (2 calls a site, but its
-                                    # buffers made again at every load and held per site; STREAMING.md)
+var merge_sites := true             # a site's parts merged into one mesh per material: 2 calls a site, and the
+                                    # prefabs' own meshes let go once read (false: each part draws its prefab's mesh,
+                                    # every prefab of the valley held on the card, 0.58 GB with cloud F's settlements;
+                                    # STREAMING.md)
 var under_instanced := true         # a block's undergrowth is a MultiMesh per variant (false: one merged mesh, about 6 MB
                                     # of buffers a block more; STREAMING.md)
 
@@ -132,6 +134,9 @@ var _up_task := -1                    # the last frame's uploads, at work on a w
 const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_commit"]
 const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
 var _frame_top := ["", 0]             # the longest step of this frame and its us
+var _unhung: Array[Node] = []         # nodes out of the tree, to be freed on a worker (_free_unhung)
+var _free_task := -1
+var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
@@ -352,6 +357,13 @@ func _exit_tree() -> void:
 	if _up_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_up_task)
 		_up_task = -1
+	if _free_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_free_task)
+		_free_task = -1
+	for nd: Node in _unhung:
+		if is_instance_valid(nd):
+			nd.free()
+	_unhung.clear()
 	for run in site_runs:
 		if run.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(run.task)
@@ -406,14 +418,23 @@ func _process(_dt: float) -> void:
 		_did = 2
 	_frame_bytes = 0
 	_frame_top = ["", 0]
+	# The wants only look and dispatch: whatever they find to hand to the tree goes into a step of its own (_misc_steps),
+	# so each is timed here and counted with the frame.
+	var tw := Time.get_ticks_usec()
 	_want_sites(focus)
+	_note_step("_want_sites", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
 	_want_pages(focus)
+	_note_step("_want_pages", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
 	_want_blocks(focus)
-	var t_far := Time.get_ticks_usec()
+	_note_step("_want_blocks", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
 	_want_far(focus)
-	_note_step("_want_far", Time.get_ticks_usec() - t_far)
+	_note_step("_want_far", Time.get_ticks_usec() - tw)
 	_run_steps(t0)
 	_dispatch_uploads()
+	_free_unhung()
 	frame_us = Time.get_ticks_usec() - t0
 	if frame_us > frame_budget_us:
 		var ov: Dictionary = stats["over"]
@@ -806,12 +827,19 @@ func _step_site_upload(run: SiteRun, up: Array) -> void:
 		_step_upload(up)
 
 
-## One step: SHAPE_TRIS of the site's collision triangles as a shape on its body (not yet in the tree).
+## One step: SHAPE_TRIS of the site's collision triangles as a shape on its body. The body enters the space empty
+## with the first of them and takes each shape as it comes (adding a body of hundreds of shapes in one step put
+## every shape into the broadphase at once); the site's fence still keeps walkers out until the commit, and the body
+## is the block's from then on (freed with it).
 func _step_site_shape(run: SiteRun, from: int) -> void:
 	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
 		return
 	var t := Time.get_ticks_usec()
-	RegionSites.add_shape(run.out["body"], run.out["faces"], from)
+	var body: StaticBody3D = run.out["body"]
+	if body.get_parent() == null:
+		add_child(body)
+		run.block.bodies.append(body)
+	RegionSites.add_shape(body, run.out["faces"], from)
 	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
@@ -846,8 +874,9 @@ func _step_site_commit(run: SiteRun) -> void:
 	(run.out["node"] as Node3D).visible = true
 	var t_node := Time.get_ticks_usec() - t
 	var body: StaticBody3D = run.out["body"]
-	add_child(body)
-	b.bodies.append(body)
+	if body.get_parent() == null:              # a site with no collision faces
+		add_child(body)
+		b.bodies.append(body)
 	(stats.get_or_add("site_step_parts_us", []) as Array).append([t_node, Time.get_ticks_usec() - t - t_node])
 	if run.fence != null:
 		run.fence.free()
@@ -1011,7 +1040,7 @@ func far_sites_ready() -> bool:
 	for run in site_runs:
 		if not _site_far_started.has(run.block.page.id):
 			return false
-	return _site_far_jobs.is_empty()
+	return _site_far_jobs.is_empty() and _site_far_pending == 0
 
 
 ## True when every prefab the sites need has grown (and been read back, with visuals).
@@ -1336,7 +1365,7 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 
 ## True when every open page's far ground is in the tree.
 func far_ready() -> bool:
-	return _far_jobs.is_empty()
+	return _far_jobs.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
 ## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
@@ -1490,13 +1519,7 @@ func _want_far(focus: Array[Vector3]) -> void:
 		if WorkerThreadPool.is_task_completed(job[0]):
 			WorkerThreadPool.wait_for_task_completion(job[0])
 			_far_jobs.remove_at(k)
-			var slot: Dictionary = job[1]
-			var mi: MeshInstance3D = slot["node"]
-			add_child(mi)
-			far_ground[job[2]] = mi
-			far_stats["verts"] = int(far_stats["verts"]) + int(slot["verts"])
-			far_stats["ms"] = float(far_stats["ms"]) + float(slot["ms"])
-			far_stats["pages"] = int(far_stats["pages"]) + 1
+			_misc_steps.append(_step_far_ground.bind(job[1] as Dictionary, job[2] as Vector2i))
 			break
 	# A page's site stand-ins and smoke: one page a frame, its live blocks' sites folded away from the start.
 	for k2 in _site_far_jobs.size():
@@ -1504,16 +1527,8 @@ func _want_far(focus: Array[Vector3]) -> void:
 		if WorkerThreadPool.is_task_completed(sj[0]):
 			WorkerThreadPool.wait_for_task_completion(sj[0])
 			_site_far_jobs.remove_at(k2)
-			var sslot: Dictionary = sj[1]
-			if sslot.get("node") != null:
-				add_child(sslot["node"] as Node)
-				far_sites[sj[2]] = sslot["node"]
-				_apply_site_mask(sj[2])
-			if sslot.get("smoke") != null:
-				add_child(sslot["smoke"] as Node)
-				site_smoke[sj[2]] = sslot["smoke"]
-			far_stats["site_verts"] = int(far_stats.get("site_verts", 0)) + int(sslot["verts"])
-			far_stats["site_ms"] = maxf(float(far_stats.get("site_ms", 0.0)), float(sslot["ms"]))
+			_site_far_pending += 1
+			_misc_steps.append(_step_far_sites.bind(sj[1] as Dictionary, sj[2] as Vector2i))
 			break
 	if not visuals or not far_trees_256:
 		return
@@ -1540,7 +1555,8 @@ func _want_far(focus: Array[Vector3]) -> void:
 			best = q2
 			best_d = dq
 		elif q2.state == LIVE and (dq > far_tree_m + FAR_TREE_KEEP_M or not q2.page.ready):
-			q2.root.queue_free()
+			# Out of the tree a few nodes a step, then freed on a worker (_step_unhang).
+			_misc_steps.append(_step_unhang.bind(q2.root, 0))
 			q2.root = null
 			q2.state = IDLE
 	if best != null:
@@ -1550,13 +1566,94 @@ func _want_far(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_quad_task.bind(best, best.page.field), false, "region far trees")
 
 
-## A quad's far trees go into the tree once their buffers are uploaded (the page stays busy until then).
+## A quad's far trees go into the tree once their buffers are uploaded (the page stays busy until then): its root
+## empty first, then its MultiMeshes for at most PIECE_US a step (_step_quad_kids); it is LIVE with the last.
 func _step_quad_show(q: Quad) -> void:
+	var root: Node3D = q.out["root"]
+	var kids := root.get_children()
+	for k in kids:
+		root.remove_child(k)
+	q.out["kids"] = kids
+	add_child(root)
+	_misc_steps.push_front(_step_quad_kids.bind(q, 0))
+
+
+func _step_quad_kids(q: Quad, from: int) -> void:
+	var root: Node3D = q.out["root"]
+	var kids: Array = q.out["kids"]
+	var t0 := Time.get_ticks_usec()
+	var k := from
+	while k < kids.size():
+		root.add_child(kids[k] as Node)
+		k += 1
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			break
+	if k < kids.size():
+		_misc_steps.push_front(_step_quad_kids.bind(q, k))
+		return
 	q.page.busy -= 1
-	q.root = q.out["root"]
+	q.root = root
 	q.out = {}
 	q.state = LIVE
-	add_child(q.root)
+
+
+## A page's far ground into the tree (its mesh was made on the worker; one node).
+func _step_far_ground(slot: Dictionary, p: Vector2i) -> void:
+	var mi: MeshInstance3D = slot["node"]
+	add_child(mi)
+	far_ground[p] = mi
+	far_stats["verts"] = int(far_stats["verts"]) + int(slot["verts"])
+	far_stats["ms"] = float(far_stats["ms"]) + float(slot["ms"])
+	far_stats["pages"] = int(far_stats["pages"]) + 1
+
+
+## A page's site stand-ins and smoke into the tree, its live sites folded away in the same step.
+func _step_far_sites(sslot: Dictionary, p: Vector2i) -> void:
+	_site_far_pending -= 1
+	if sslot.get("node") != null:
+		add_child(sslot["node"] as Node)
+		far_sites[p] = sslot["node"]
+		_apply_site_mask(p)
+	if sslot.get("smoke") != null:
+		add_child(sslot["smoke"] as Node)
+		site_smoke[p] = sslot["smoke"]
+	far_stats["site_verts"] = int(far_stats.get("site_verts", 0)) + int(sslot["verts"])
+	far_stats["site_ms"] = maxf(float(far_stats.get("site_ms", 0.0)), float(sslot["ms"]))
+
+
+## A node let go: its children out of the tree for at most PIECE_US a step (leaving the tree frees each one's
+## rendering instance on the main thread), then the node and all of them freed on a worker, out of the tree, where
+## their meshes' and buffers' memory goes back without the main thread waiting on it.
+func _step_unhang(n: Node, _from: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	if n.is_inside_tree():
+		while n.get_child_count() > 0:
+			var ch := n.get_child(n.get_child_count() - 1)
+			n.remove_child(ch)
+			_unhung.append(ch)
+			if Time.get_ticks_usec() - t0 > PIECE_US and n.get_child_count() > 0:
+				_misc_steps.push_front(_step_unhang.bind(n, 0))
+				return
+		n.get_parent().remove_child(n)
+	_unhung.append(n)
+	_free_unhung()
+
+
+## The nodes let go so far, freed on a worker (one task at a time; the next batch waits for it).
+func _free_unhung() -> void:
+	if _unhung.is_empty():
+		return
+	if _free_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_free_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_free_task)
+		_free_task = -1
+	var batch := _unhung
+	_unhung = []
+	_free_task = WorkerThreadPool.add_task(func() -> void:
+		for nd: Node in batch:
+			if is_instance_valid(nd):
+				nd.free(), false, "region free")
 
 
 ## True when every quad within reach of `focus` has its far trees in the tree (tests and the draw-call report wait).
@@ -1899,8 +1996,16 @@ func _step_hide(b: Block) -> void:
 	for vname: String in b.trees:
 		overworld.remove_shadow_trees(vname, b.trees[vname])
 	b.trees = {}
-	for rec: Dictionary in b.relief:
-		overworld._relief_tiles.erase(rec)
+	if not b.relief.is_empty():
+		# By the tile's node, in one pass (erase() compared whole Dictionaries against every entry, once a tile).
+		var gone := {}
+		for rec: Dictionary in b.relief:
+			gone[rec["mi"]] = true
+		var keep: Array = []
+		for rec2: Dictionary in overworld._relief_tiles:
+			if not gone.has(rec2.get("mi")):
+				keep.append(rec2)
+		overworld._relief_tiles.assign(keep)
 	b.relief = []
 	for run in b.runs:
 		if run.state == LIVE:
@@ -1909,24 +2014,31 @@ func _step_hide(b: Block) -> void:
 		_apply_site_mask(b.page.id)
 
 
-## The block's nodes freed here (not at the end of the frame, where their cost would go uncounted), the last child
-## first, for at most PIECE_US a step (at least one node); the root with the last of them.
+## The block's nodes out of the tree, the last child first, for at most PIECE_US a step (at least one node; a site
+## of many parts a few of its own children at a time); the root with the last of them. Out of the tree they are freed
+## on a worker (_free_unhung): leaving the tree is the main thread's part (each node's rendering instance), freeing
+## their meshes and buffers is not.
 func _step_free_kids(b: Block) -> void:
 	var t0 := Time.get_ticks_usec()
 	while b.root.get_child_count() > 0:
 		var ch := b.root.get_child(b.root.get_child_count() - 1)
 		if ch.get_child_count() > 8:           # a site of many parts: its own children first, a few at a time
 			while ch.get_child_count() > 0 and Time.get_ticks_usec() - t0 <= PIECE_US:
-				ch.get_child(ch.get_child_count() - 1).free()
+				var gc := ch.get_child(ch.get_child_count() - 1)
+				ch.remove_child(gc)
+				_unhung.append(gc)
 			if ch.get_child_count() > 0:
 				b.steps.push_front(_step_free_kids.bind(b))
 				return
-		ch.free()
+		b.root.remove_child(ch)
+		_unhung.append(ch)
 		if Time.get_ticks_usec() - t0 > PIECE_US:
 			b.steps.push_front(_step_free_kids.bind(b))
 			return
-	b.root.free()
+	remove_child(b.root)
+	_unhung.append(b.root)
 	b.root = null
+	_free_unhung()
 
 
 func _step_free_body(body: StaticBody3D) -> void:
