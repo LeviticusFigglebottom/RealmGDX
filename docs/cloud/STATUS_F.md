@@ -213,3 +213,15 @@ Nothing in it is new state: it is computed from fields the planner stores in eac
 - Belorgard `load_digest_probe`, region off, cold: head and base, **11 of 11 lines equal**, ALL `3e95bf4336ff5bad`.
 - **READY: `claude/cloud-f-settlements` `9ea44d67`.** Photos: the settle lane's command (docs/prod/settle/README.md) at each
   arrival, looking in; the landmark and the inn should both be in view from every arrival now.
+
+### 2026-12-18 10:50 UTC
+- `settlement_draw_calls.gd` was broken by D's harness rename (`Runner.settle` -> `stand`) and never pointed the pager:
+  fixed in `99208a02` on `claude/cloud-f-settlements` (tool only; READY head content unchanged otherwise).
+- Draw calls, calculated headless on the READY head (seed 1, region on, dressing in, pager settled at each place, eye
+  views): colour pass 101 to 170, shadows 10 to 56; with SettlementCrowd's cap (28 rigs, 3 shadow casters) the worst view is
+  **198 of 350** (hamlet_2 from its centre looking east; was 212 before the dressing's one-mesh pass). Animals are not in
+  this count. The PC measured 400 to 500 at 01:42 on an older head; the gap between this calculation and the PC is still
+  open, and only a PC measurement closes it.
+- Still open, not mine: every entrance leads into the one barrow (the roster waits on the lead's decisions); `start.place`
+  is not in the schema (cloud C), so New Journey cannot start at a settlement yet; inside a settlement the game still says
+  Belorgard (cloud D's places fix); settlement inn interiors need the inn lane's door contract (SETTLEMENTS.md 16 c).
