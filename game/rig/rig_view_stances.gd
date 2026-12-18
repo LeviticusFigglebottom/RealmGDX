@@ -119,13 +119,16 @@ const SWINGS := {
 	&"two": {
 		&"right_wind": {fist = [0.90, 0.30, 0.50], blade = Vector3(0.50, 0.80, 0.34), fore = Vector3(0.50, -0.70, 0.50)},
 		&"right_mid": {fist = [0.68, 0.84, 0.46], blade = Vector3(-0.58, 0.46, -0.67), fore = Vector3(0.40, -0.80, 0.45)},
-		&"right_end": {fist = [0.10, 0.97, 0.50], blade = Vector3(-0.78, -0.02, -0.62), fore = Vector3(0.45, -0.75, 0.48)},
+		# the head carries on out past the side edge, near, instead of coming to rest small at the bottom corner
+		&"right_end": {fist = [0.12, 0.95, 0.46], blade = Vector3(-0.92, -0.05, -0.38), fore = Vector3(0.45, -0.75, 0.48)},
 		&"left_wind": {fist = [0.14, 0.34, 0.50], blade = Vector3(-0.50, 0.80, 0.34), fore = Vector3(0.40, -0.75, 0.52)},
 		&"left_mid": {fist = [0.38, 0.84, 0.46], blade = Vector3(0.56, 0.46, -0.69), fore = Vector3(0.35, -0.82, 0.45)},
-		&"left_end": {fist = [0.92, 0.97, 0.50], blade = Vector3(0.78, -0.02, -0.62), fore = Vector3(0.35, -0.78, 0.52)},
+		&"left_end": {fist = [0.90, 0.95, 0.46], blade = Vector3(0.92, -0.05, -0.38), fore = Vector3(0.35, -0.78, 0.52)},
 		&"overhead_wind": {fist = [0.70, 0.18, 0.46], blade = Vector3(0.30, 0.70, 0.64), fore = Vector3(0.26, -0.86, 0.44)},
 		&"overhead_mid": {fist = [0.62, 0.62, 0.46], blade = Vector3(-0.32, 0.56, -0.76), fore = Vector3(0.32, -0.82, 0.47)},
-		&"overhead_end": {fist = [0.46, 0.90, 0.50], blade = Vector3(-0.20, -0.34, -0.92), fore = Vector3(0.40, -0.62, 0.68)},
+		# the head falls on out through the bottom edge and does not shrink away to the middle of the road; the haft stays
+		# ahead of the eye (a steeper end swept the forward hand across the lens)
+		&"overhead_end": {fist = [0.50, 1.00, 0.50], blade = Vector3(-0.15, -0.55, -0.82), fore = Vector3(0.40, -0.62, 0.68)},
 		&"thrust_wind": {fist = [0.80, 1.08, 0.34], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_mid": {fist = [0.62, 0.76, 0.70], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
 		&"thrust_end": {fist = [0.56, 0.67, 1.05], blade = Vector3(-0.17, 0.05, -0.98), fore = Vector3(0.40, -0.42, 0.81)},
@@ -148,12 +151,18 @@ const SWINGS := {
 const FROM_THE_RIGHT := {
 		&"overhead_wind": {fist = [0.88, 0.18, 0.46], blade = Vector3(0.52, 0.66, 0.54), fore = Vector3(0.26, -0.86, 0.44)},
 		&"overhead_mid": {fist = [0.74, 0.62, 0.46], blade = Vector3(-0.46, 0.50, -0.73), fore = Vector3(0.32, -0.82, 0.47)},
-		&"overhead_end": {fist = [0.36, 0.90, 0.50], blade = Vector3(-0.48, -0.26, -0.84), fore = Vector3(0.40, -0.62, 0.68)},
+		# the head follows through out past the lower left edge, near and large, instead of settling small on the road ahead
+		&"overhead_end": {fist = [0.40, 1.00, 0.50], blade = Vector3(-0.76, -0.52, -0.39), fore = Vector3(0.40, -0.62, 0.68)},
 }
 ## A dagger is too short to reach into the view from a fist beyond its edge, as a sword does: its fist stays in view.
 const SHORT := {
 		&"right_wind": {fist = [0.93, 0.44, 0.52], blade = Vector3(0.62, 0.74, 0.10), fore = Vector3(0.55, -0.60, 0.58)},
 		&"left_wind": {fist = [0.09, 0.50, 0.50], blade = Vector3(-0.66, 0.70, 0.10), fore = Vector3(0.50, -0.62, 0.60)},
+		# The ends stay up in the view with the blade across and the forearm running in behind the fist: a dagger's end
+		# pointed away from the eye left only a pommel and a knuckle floating at the bottom edge.
+		&"right_end": {fist = [0.14, 0.80, 0.48], blade = Vector3(-0.85, 0.05, -0.52), fore = Vector3(0.60, -0.55, 0.58)},
+		&"left_end": {fist = [0.86, 0.80, 0.48], blade = Vector3(0.85, 0.05, -0.52), fore = Vector3(0.40, -0.65, 0.64)},
+		&"overhead_end": {fist = [0.50, 0.84, 0.48], blade = Vector3(-0.35, 0.25, -0.90), fore = Vector3(0.40, -0.60, 0.69)},
 }
 ## The longsword is raised beside the head and no higher: hilt and crossguard stay in the frame, where higher hands
 ## left nothing to see but two sleeves.
@@ -165,7 +174,9 @@ const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE
 ## The lowest place of the way back to the hold, along the bottom of the view.
 const HOMEWARD := {
 	one = {fist = [0.80, 0.93, 0.50], blade = Vector3(0.10, -0.30, -0.95), fore = FORE},
-	two = {fist = [0.66, 0.91, 0.50], blade = Vector3(0.18, -0.28, -0.94), fore = Vector3(0.50, -0.72, 0.46)},
+	two = {fist = [0.66, 0.91, 0.50], blade = Vector3(0.20, -0.62, -0.76), fore = Vector3(0.50, -0.72, 0.46)},   # the head below the edge
+	# a dagger comes home point up and the fist high enough that the forearm is seen behind it, not a pommel alone
+	dagger = {fist = [0.82, 0.86, 0.48], blade = Vector3(-0.20, 0.45, -0.87), fore = Vector3(0.45, -0.55, 0.70)},
 }
 
 ## The off hand. `grip` the fist, `up` the hand's +z (a bow's upper limb), `elbow` the way the forearm leaves the fist, `aim`

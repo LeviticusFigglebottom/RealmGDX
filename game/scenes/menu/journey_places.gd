@@ -6,7 +6,7 @@ extends RefCounted
 ##   open(roster, settlements, seed, overrides, knobs) -> [{place, settlement_id, name, kind, line, arrive, picture, sights, biome}]
 ##
 ## The first is always the hub (Belorgard), from data/world/journey_starts.json. The region's other hamlets join by
-## themselves when the world can start there: the knob `start.place` is in the schema, the region is on, and the
+## themselves when the world can start there: the data says so (`country.open`), the knob `start.place` is in the schema, the region is on, and the
 ## region plan (world/region/region_design.gd) lists them. `place` is the value that knob takes.
 ## Pure: no state but the last plan's answer per menu instance.
 
@@ -17,6 +17,8 @@ const HUB := "hub"
 ## The rule that will name the start. It is not in data/config/schema.json yet: a new rule there needs
 ## chronicle/src/knob_ids.h regenerated and the Chronicle library rebuilt, or no world boots.
 const KNOB := "start.place"
+## Tests say here whether the game can start in the country's hamlets; null reads `country.open` from the data.
+var country_open: Variant = null
 
 var _key := ""
 var _open: Array[Dictionary] = []
@@ -42,7 +44,8 @@ func open(roster: Array, settlements: Array, world_seed: int, overrides: Diction
 		e["biome"] = String(home.get("biome", ""))
 		out.append(e)
 	var c: Dictionary = data.get("country", {})
-	if knobs.has(KNOB):
+	var is_open: bool = bool(c.get("open", false)) if country_open == null else bool(country_open)
+	if is_open and knobs.has(KNOB):
 		var by_id := {}
 		for r: Dictionary in roster:
 			by_id[int(r.get("id", 0))] = r
