@@ -1964,6 +1964,10 @@ func _mwh_node() -> void:
 
 
 func _mwh_bind(p: Dictionary) -> void:
+	# One score: the world HUD's music director plays the tavern's (inn_theme) and the skald's moods; the area beds
+	# played it a second time beside it, out of step (first-look, round seven).
+	if _audio != null and is_instance_valid(_audio):
+		_audio.music_on = false
 	var setl_id := int(bubble.store.settlement_id)
 	var cur_tick := int(bubble.store.tick)
 	var hook_txt := String(p.opening.get("hook", ""))

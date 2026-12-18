@@ -68,7 +68,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"short_label": "Taproom Kettle",
 		"prompt_label": "Use Taproom Kettle & Mead Cask",
 		"verb": "Warm your hands at the kettle",
-		"subtitle": "CampcraftHearthSim · Spiced Ale, Mutton Stew & Flagon Cheer",
+		"subtitle": "Spiced ale, mutton stew and a seat by the fire",
 		"voxel": Vector3(282.0, 48.0, 402.0),
 		"yaw_deg": 0.0,
 		"accent_hex": "#9b3d1e",
@@ -77,7 +77,7 @@ const STATION_SPECS: Array[Dictionary] = [
 			{
 				"id": "order_spiced_ale",
 				"label": "1. Order Spiced Hearth Ale (3 coppers)",
-				"hint": "Warm spiced cup (+warmth, +stamina, +morale via Hearth Sim)",
+				"hint": "Warm spiced cup (+warmth, +stamina, +morale)",
 				"cue": "ui_coin_clink",
 			},
 			{
@@ -100,7 +100,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"short_label": "Knucklebones",
 		"prompt_label": "Play Knucklebones & Hazard Dice",
 		"verb": "Sit in on the knucklebones",
-		"subtitle": "DeterministicRng Hazard · 2d6 Bone Dice vs Flagon Challenger",
+		"subtitle": "Two bone dice against whoever sits down across from you",
 		"voxel": Vector3(264.0, 48.0, 530.0),
 		"yaw_deg": 180.0,
 		"accent_hex": "#8a5a18",
@@ -138,7 +138,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"short_label": "Bounty Post",
 		"prompt_label": "Read Flagon Bounty & Rumour Post",
 		"verb": "Read the bounty notices",
-		"subtitle": "PlayerQuestLog · RumourContractEngine · Belongard Valley Notices",
+		"subtitle": "Bills, writs and rumours pinned up by the door",
 		"voxel": Vector3(242.0, 48.0, 401.0),
 		"yaw_deg": 0.0,
 		"accent_hex": "#7a2a22",
@@ -1386,7 +1386,7 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 				}, cur_tick)
 			accepted_list.append(ROAD_SALT_QUEST_ID)
 			var cues := [_play_sfx(sid, &"page_turn"), _play_sfx(sid, &"ui_notice_chime")]
-			var line := "Accepted 'Belongard Valley Road-Salt Escort' (18 coppers) — added to Slot %d Quest Log!" % sid
+			var line := "Accepted 'Belongard Valley Road-Salt Escort' (18 coppers). It is in your journal."
 			var notice := _post_notice(sid, "inn_bounty_post", line, true)
 			return {
 				"ok": true,
@@ -1444,7 +1444,7 @@ func _exec_bounty_action(sid: int, st: Dictionary, act_id: String) -> Dictionary
 					"ok": true,
 					"already_claimed": true,
 					"badge": "PROVISION ALREADY COLLECTED",
-					"detail": "Marta's evening warmth provision was already claimed by Slot %d." % sid,
+					"detail": "You have already had Marta's evening provision.",
 					"cues": cues_c,
 				}
 			bounty["provision_claimed"] = true
@@ -1694,7 +1694,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "HearthEyebrow"
-	_modal_eyebrow.text = "THE SUNKEN FLAGON · HEARTHSIDE ACTIVITY · SLOT 0"
+	_modal_eyebrow.text = "THE SUNKEN FLAGON"
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.add_theme_font_override(&"font", label_font)
@@ -1914,7 +1914,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "HearthFooter"
-	_footer_lbl.text = "E Interact · Esc Close · Per-Slot Isolated Purse & Ledger"
+	_footer_lbl.text = "E choose · Esc close"
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
 	_footer_lbl.add_theme_color_override(&"font_color", muted_col)
@@ -2063,7 +2063,7 @@ func _refresh_modal() -> void:
 	var st := _slot_ref(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "THE SUNKEN FLAGON · HEARTHSIDE TAVERN · SLOT %d" % _active_slot_id
+	_modal_eyebrow.text = "THE SUNKEN FLAGON"
 	_modal_title.text = String(spec["title"])
 	_modal_subtitle.text = String(spec["subtitle"])
 
