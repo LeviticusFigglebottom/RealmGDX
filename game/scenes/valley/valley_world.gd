@@ -1550,18 +1550,22 @@ func _start_dungeon_prefetch() -> void:
 		var built := DungeonGrammar.build(plan, null, Vector3i.ZERO)
 		out[0] = plan
 		out[1] = built
-		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
-		# P1 perf: the collision chunks (the same chunks, in the same order, as before) and the visual mesh too.
+		# P1 perf: the collision chunks (the same chunks, in the same order, as before) and the visual mesh too, on a
+		# second worker while this one lints (round five: the barrow's lint is the longest part).
 		var dvol: VoxelVolume = built["volume"]
 		var dsz := dvol.get_size()
 		var d_off := Vector3(-float(dsz.x) * 0.5, 0.0, -float(dsz.z) * 0.5)
-		var faces: Array = []
-		for cz in range(0, dsz.z, CHUNK):
-			for cx in range(0, dsz.x, CHUNK):
-				faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
-		mesh_out[0] = faces
-		if want_vis:
-			mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
+		var geo := WorkerThreadPool.add_task(func() -> void:
+			var faces: Array = []
+			for cz in range(0, dsz.z, CHUNK):
+				for cx in range(0, dsz.x, CHUNK):
+					faces.append(dvol.build_collision(Vector2i(cx, cz), Vector2i(mini(dsz.x, cx + CHUNK), mini(dsz.z, cz + CHUNK)), S, d_off))
+			mesh_out[0] = faces
+			if want_vis:
+				mesh_out[1] = dvol.build_mesh(Vector2i(0, 0), Vector2i(dsz.x, dsz.z), S, d_off),
+			true, "valley dungeon geometry")
+		out[2] = DungeonWalkability.lint(built, {keep_reach = true})
+		WorkerThreadPool.wait_for_task_completion(geo),
 		true, "valley dungeon prefetch")
 
 
