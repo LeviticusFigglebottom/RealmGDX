@@ -13,13 +13,14 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## planner_rev 3 (format version 1 unchanged): the river's surface covers Belorgard's own bed above its falls (cloud
 ## D's request, PLAN_WORLD.md 8a), which moves the river's levels and the elevation, hamlet heights and bridges
 ## that follow them. Also depends on Belorgard's design ground (valley_landscape_builder.gd sample_height), which
-## the inputs sample for the seed. planner_rev 2 goldens (2d900ce6 to the fifth session's merge): seed1 56768f31...,
+## the inputs sample for the seed. planner_rev 3 at 493e7cc4 (reach keys still in region_rules.json, so another
+## data_digest): seed1 38f2c583..., seed7 4ac182b2..., seed424242_tiny_cold 7b210d7e.... planner_rev 2 goldens (2d900ce6 to the fifth session's merge): seed1 56768f31...,
 ## seed7 edf9d108..., seed424242_tiny_cold b8d57b97...; planner_rev 1 (ad0d6ad7): seed1 8c6d114a..., seed7
 ## 008b52e2..., seed424242_tiny_cold a61f8718...; README "Changes for consumers" says what moved.
 const GOLDENS := {
-	"seed1_default": "38f2c583b9a56001417dec440ec2e32226d7825311e220d59cd65b312f2c0a3e",
-	"seed7_default": "4ac182b221a3cc6d7cc2a158039cea5beeaa14f397eb327806f006d14c21c680",
-	"seed424242_tiny_cold": "7b210d7ee886902fb31c5d17b5589955ce3a546e5a03987c4ab3c09e91d4a845",
+	"seed1_default": "6855936a1a6440063b0b0c1f88488314219f61e859da2f04342c0ef043c22d88",
+	"seed7_default": "eb49321df0561628e96b9ca551a5ded70ec4af3ac559ead6356c197fa03fc215",
+	"seed424242_tiny_cold": "092a3b07c419436289a0869900229a116071f32425b2b9651e2f86f16c309c30",
 }
 
 var _passed := 0
