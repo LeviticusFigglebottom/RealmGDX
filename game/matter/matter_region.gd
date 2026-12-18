@@ -26,6 +26,8 @@ var registry: MatterRegistry = null
 var blame: BlameTable = null
 var ids: Dictionary = {}               # material name -> id
 var phase_of := PackedByteArray()      # material id -> phase
+## P1 perf (round eight): count_box through MatterSim.count_box_phases when the extension has it (false: GDScript).
+var native_count := false
 const GROUND := ["stone", "dirt"]       # settle_unsupported(ground_holds): these hold what touches them
 var _ground := PackedByteArray()        # material id -> 1 if GROUND
 var electric_of := PackedFloat32Array()
@@ -89,6 +91,7 @@ func create_from_local(vol: VoxelVolume, p_pal: VoxelPalette, p_registry: Matter
 	ids = registry.define_into(sim, pal, volume)
 	var n: int = sim.get_material_count()
 	phase_of.resize(n)
+	native_count = sim.has_method(&"count_box_phases")
 	_ground.resize(n)
 	electric_of.resize(n)
 	fuel_of.resize(n)
@@ -390,6 +393,10 @@ func scan(p: Vector3, radius_m: float, field: String, stride := 2) -> Dictionary
 
 ## Counts phases in a cell box on a lattice: {solid, powder, liquid, gas, air, total, burning}.
 func count_box(from_cell: Vector3i, to_cell: Vector3i, stride := 1) -> Dictionary:
+	if native_count:
+		# P1 perf (round eight): the same lattice and buckets in native code (MatterSim.count_box_phases)
+		var c: PackedInt32Array = sim.count_box_phases(from_cell, to_cell, stride)
+		return {solid = c[0], powder = c[1], liquid = c[2], gas = c[3], air = c[4], total = c[5]}
 	var a := from_cell.min(to_cell).max(Vector3i.ZERO)
 	var b := from_cell.max(to_cell).min(size - Vector3i.ONE)
 	var out := {solid = 0, powder = 0, liquid = 0, gas = 0, air = 0, total = 0}

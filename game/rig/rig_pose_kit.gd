@@ -76,6 +76,9 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	var wrist: Vector3
 	var hand := Basis.IDENTITY
 	var has_hand := spec.has("fist")
+	# The thrust grip (the lead, 12-17; weapons 12-18): a key flagged grip = "thrust" lays the handle further across the
+	# palm, so the hand turns by VoxelGear.unslant(w) with the weight the animator carries (`thrust` in the arm spec).
+	var us := VoxelGear.unslant(float(spec.get("thrust", 0.0)))
 	if has_hand:
 		var z := (spec.fwd as Vector3).normalized()
 		var up: Vector3 = spec.get("up", Vector3.UP)
@@ -83,7 +86,7 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 		if y.length_squared() < 1e-6:
 			y = Vector3.UP - z * Vector3.UP.dot(z) if absf(z.y) < 0.95 else Vector3.BACK - z * Vector3.BACK.dot(z)
 		y = y.normalized()
-		hand = Basis(y.cross(z), y, z) * UNSLANT          # the weapon lies slanted in the palm: the hand turns, it does not
+		hand = Basis(y.cross(z), y, z) * us          # the weapon lies slanted in the palm: the hand turns, it does not
 		wrist = to_body(spec.fist) + hand.y * FIST
 	else:
 		wrist = to_body(spec.wrist)
@@ -122,7 +125,7 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	out[StringName("hand" + sfx)] = _deg((fb.inverse() * hand).get_euler())
 	out[StringName("shoulder" + sfx)] = roll + shift
 	out["reach"] = miss
-	var gear := hand * UNSLANT.inverse()
+	var gear := hand * us.inverse()
 	out["canon"] = {fist = to_board(wrist - hand.y * FIST), fwd = gear.z, up = gear.y, pole = pole, out = fb.x, shoulder = roll}
 	return out
 

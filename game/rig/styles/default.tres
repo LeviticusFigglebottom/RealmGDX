@@ -62,19 +62,19 @@ poses = {
 &"upper_arm_r": Vector3(-8, 0, -6)
 },
 &"blade_left_end": {
-&"hand_r": Vector3(33.309345, -19.687914, -33.086933),
+&"hand_r": Vector3(12.473574, 0.097650245, 0.4521043),
 &"head": Vector3(0, 25, 0),
-&"lower_arm_r": Vector3(64.97419, 363.62872, 183.28885),
+&"lower_arm_r": Vector3(53.022606, -30.728123, 154.59851),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(0, -35, 0),
-&"upper_arm_r": Vector3(30.73787, -58.804802, 99.81599)
+&"upper_arm_r": Vector3(10.9524, -16.762877, 294.48688)
 },
 &"blade_left_mid": {
 &"hand_l": Vector3(1.7075473e-06, -1.0672172e-07, 4.2688683e-07),
 &"hand_r": Vector3(48.934673, -50.625313, -58.252724),
 &"head": Vector3(-8, 0, 0),
 &"lower_arm_l": Vector3(-68.70104, 55.719048, -53.80933),
-&"lower_arm_r": Vector3(38.895313, 249.14832, 58.758118),
+&"lower_arm_r": Vector3(38.895313, -110.85169, 58.758118),
 &"shoulder_l": Vector3(0, 0, 0),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(10, 4, 0),
@@ -83,15 +83,15 @@ poses = {
 },
 &"blade_left_wind": {
 &"hand_l": Vector3(0, 1.0672172e-07, -6.403303e-07),
-&"hand_r": Vector3(29.162544, -2.1365328, -4.3780227),
+&"hand_r": Vector3(6.648458, 0.040112812, 0.34639207),
 &"head": Vector3(0, -28, 0),
 &"lower_arm_l": Vector3(-61.73133, 37.319237, -33.877754),
-&"lower_arm_r": Vector3(-38.491467, 73.04525, -63.903133),
+&"lower_arm_r": Vector3(-69.642166, -7.5670104, 7.09935),
 &"shoulder_l": Vector3(0, 0, 0),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(4, 38, 0),
 &"upper_arm_l": Vector3(43.63723, -2.8518183, 15.248092),
-&"upper_arm_r": Vector3(-28.788868, 45.534348, -22.799389)
+&"upper_arm_r": Vector3(-10.912301, 65.093864, -52.83444)
 },
 &"blade_overhead_end": {
 &"hand_r": Vector3(41.062023, 10.649003, 15.973742),
@@ -110,15 +110,15 @@ poses = {
 },
 &"blade_overhead_wind": {
 &"hand_l": Vector3(-1.7075473e-06, 0, -1.7075473e-06),
-&"hand_r": Vector3(-22.239664, 6.1238194, -15.8266325),
+&"hand_r": Vector3(1.4313194, 0.0018566832, 0.074265644),
 &"head": Vector3(8, 18, 0),
 &"lower_arm_l": Vector3(-56.623627, 64.28827, -60.03144),
-&"lower_arm_r": Vector3(20.482443, -72.67602, 131.71432),
+&"lower_arm_r": Vector3(37.76028, -58.6848, 134.81291),
 &"shoulder_l": Vector3(0, 0, 0),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(-12, -10, 0),
 &"upper_arm_l": Vector3(26.01616, -23.343838, 22.662804),
-&"upper_arm_r": Vector3(-56.31748, -15.672181, -84.627464)
+&"upper_arm_r": Vector3(-59.250374, -19.302443, -84.404434)
 },
 &"blade_ready": {
 &"hand_r": Vector3(15, 0, 0),
@@ -140,7 +140,7 @@ poses = {
 &"blade_right_end": {
 &"hand_r": Vector3(69.86726, -69.89194, -71.03023),
 &"head": Vector3(0, -28, 0),
-&"lower_arm_r": Vector3(59.541233, -178.57716, 361.22653),
+&"lower_arm_r": Vector3(59.541233, -178.57716, 1.2265413),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(0, 38, 0),
 &"upper_arm_r": Vector3(14.183018, 65.06999, -85.86669)
@@ -148,18 +148,18 @@ poses = {
 &"blade_right_mid": {
 &"hand_r": Vector3(53.185455, 19.387735, 23.729107),
 &"head": Vector3(-6, 0, 0),
-&"lower_arm_r": Vector3(77.66597, -187.0845, 353.07742),
+&"lower_arm_r": Vector3(77.66597, -187.0845, -6.9225783),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(6, 0, 0),
 &"upper_arm_r": Vector3(11.599682, 34.62713, -90.13163)
 },
 &"blade_right_wind": {
-&"hand_r": Vector3(-30.965588, -0.6297016, 1.2237178),
+&"hand_r": Vector3(-1.1956943, -0.030063644, 1.4404263),
 &"head": Vector3(0, 30, 0),
-&"lower_arm_r": Vector3(-2.388413, -265.67755, 208.8702),
+&"lower_arm_r": Vector3(10.984382, -80.599266, 130.98749),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(4, -40, 0),
-&"upper_arm_r": Vector3(1.3938111, -55.994366, -209.41594)
+&"upper_arm_r": Vector3(-19.379387, -80.30757, -38.963913)
 },
 &"blade_shove_hit": {
 &"hand_l": Vector3(-4.8024765e-07, -1.0672172e-07, 0),
@@ -186,13 +186,13 @@ poses = {
 &"upper_arm_r": Vector3(35.24534, 74.91596, -29.943779)
 },
 &"blade_thrust_end": {
-&"hand_r": Vector3(55.506702, 18.929985, 22.593073),
+&"hand_r": Vector3(54.69535, 18.185638, 21.92654),
 &"head": Vector3(-3, 3, 0),
 &"hips_offset": Vector3(0, -0.2, 1.4),
-&"lower_arm_r": Vector3(33.073215, -180.52675, -0.28745833),
+&"lower_arm_r": Vector3(33.647526, -181.68723, -0.93505),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(5, -4, 0),
-&"upper_arm_r": Vector3(71.420334, -5.5793943, -191.67096)
+&"upper_arm_r": Vector3(69.98469, -16.243494, 156.76015)
 },
 &"blade_thrust_mid": {
 &"hand_r": Vector3(23.236202, -14.548773, -33.337837),
@@ -201,15 +201,15 @@ poses = {
 &"lower_arm_r": Vector3(37.36307, -60.64975, 132.81859),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(2, -7, 0),
-&"upper_arm_r": Vector3(21.855288, 23.831608, -126.377525)
+&"upper_arm_r": Vector3(21.855288, 23.831608, 233.62247)
 },
 &"blade_thrust_wind": {
-&"hand_r": Vector3(30.434101, -5.9494967, -11.625391),
+&"hand_r": Vector3(-30.958933, -0.97689044, 1.8984962),
 &"head": Vector3(0, 9, 0),
-&"lower_arm_r": Vector3(-7.4587083, -118.931244, 166.78355),
+&"lower_arm_r": Vector3(-21.865036, -101.92099, 119.54774),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(0, -10, 0),
-&"upper_arm_r": Vector3(38.77885, -73.02028, -129.49344)
+&"upper_arm_r": Vector3(66.63472, 177.4653, 82.14658)
 },
 &"crouch": {
 &"foot_l": Vector3(-45, 0, 0),
@@ -332,36 +332,36 @@ poses = {
 &"upper_arm_r": Vector3(-48.407566, 55.761086, -22.482328)
 },
 &"heavy_overhead_end": {
-&"hand_r": Vector3(28.820885, 11.828818, 23.482464),
+&"hand_r": Vector3(18.480902, 0.45455784, 1.433716),
 &"head": Vector3(-8, 34, 0),
 &"hips": Vector3(0, -6, 0),
 &"hips_offset": Vector3(0, -1, 0.5),
-&"lower_arm_r": Vector3(-21.03314, 442.85114, -70.737686),
+&"lower_arm_r": Vector3(4.7225995, 91.90656, -67.98569),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(12, -34, 0),
-&"upper_arm_r": Vector3(-34.22406, 41.41019, -34.29186)
+&"upper_arm_r": Vector3(-38.734715, 26.473888, -16.664682)
 },
 &"heavy_overhead_mid": {
 &"hand_r": Vector3(26.238024, -17.087786, -34.812096),
 &"head": Vector3(-2, 32, 0),
 &"hips": Vector3(0, -6, 0),
-&"lower_arm_r": Vector3(-33.72335, 280.75192, 71.11766),
+&"lower_arm_r": Vector3(-33.72335, -79.24808, 71.11766),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(4, -32, 0),
 &"upper_arm_r": Vector3(12.633254, 75.02234, -87.39496)
 },
 &"heavy_overhead_wind": {
 &"hand_l": Vector3(0, 0, 4.2688688e-07),
-&"hand_r": Vector3(32.861137, 95.950356, 93.2369),
+&"hand_r": Vector3(28.43389, -0.40830585, -0.85747844),
 &"head": Vector3(8, 24, 0),
 &"hips": Vector3(0, -10, 0),
 &"lower_arm_l": Vector3(-0.3996188, 77.04555, -1.736691),
-&"lower_arm_r": Vector3(56.47576, 103.35008, -74.11011),
+&"lower_arm_r": Vector3(18.803148, 85.07603, -104.96465),
 &"shoulder_l": Vector3(0.43462777, -1.25737, 0.4360271),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(-12, -24, 0),
 &"upper_arm_l": Vector3(19.20458, -87.64073, 18.904894),
-&"upper_arm_r": Vector3(-0.43514267, -83.242096, -118.345894)
+&"upper_arm_r": Vector3(-54.28283, 216.86642, 45.763344)
 },
 &"heavy_ready": {
 &"hand_r": Vector3(5, 40, 0),
@@ -382,7 +382,7 @@ poses = {
 &"lower_arm_r": Vector3(4.4462805, -90.65826, 81.57002),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(14, 28, 0),
-&"upper_arm_r": Vector3(68.02727, -38.628956, -252.95712)
+&"upper_arm_r": Vector3(68.02727, -398.62897, -252.95712)
 },
 &"heavy_right_mid": {
 &"hand_r": Vector3(16.444078, -26.600239, -60.520927),
@@ -391,16 +391,16 @@ poses = {
 &"lower_arm_r": Vector3(10.083398, -97.23096, 54.069828),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(8, -44, 0),
-&"upper_arm_r": Vector3(81.56101, 121.36599, -80.500694)
+&"upper_arm_r": Vector3(81.56101, -238.634, -80.500694)
 },
 &"heavy_right_wind": {
-&"hand_r": Vector3(-35.056377, -123.41701, 110.75571),
+&"hand_r": Vector3(-47.181805, -11.821491, 15.925669),
 &"head": Vector3(0, 26, 0),
 &"hips": Vector3(0, -20, 0),
-&"lower_arm_r": Vector3(-1.7407383, -12.36542, 0.38156384),
-&"shoulder_r": Vector3(-0.11143572, -1.016541, 0.9561517),
+&"lower_arm_r": Vector3(-19.836359, 1.3170147, -0.44698727),
+&"shoulder_r": Vector3(0.019958848, -0.95875263, 1.0199975),
 &"torso": Vector3(0, -34, 0),
-&"upper_arm_r": Vector3(-29.948635, 44.083855, -32.166367)
+&"upper_arm_r": Vector3(-6.922501, -69.13008, 44.028572)
 },
 &"heavy_shove_hit": {
 &"hand_r": Vector3(27.078678, 11.013459, 23.148872),
@@ -410,11 +410,11 @@ poses = {
 &"upper_arm_r": Vector3(-36.36923, 48.53384, -48.27277)
 },
 &"heavy_shove_wind": {
-&"hand_r": Vector3(14.344721, -27.764002, -64.7971),
-&"lower_arm_r": Vector3(-40.44456, -98.56545, 103.071434),
+&"hand_r": Vector3(13.936765, -0.16663422, -0.6918239),
+&"lower_arm_r": Vector3(-8.508221, 90.54403, -93.67214),
 &"shoulder_r": Vector3(0, 0, 0),
 &"torso": Vector3(0, 8, 0),
-&"upper_arm_r": Vector3(46.93371, 42.059467, -135.07169)
+&"upper_arm_r": Vector3(-29.180092, 23.69537, -14.5696335)
 },
 &"heavy_thrust_end": {
 &"hand_r": Vector3(7.2165155, -0.2816336, -2.240837),

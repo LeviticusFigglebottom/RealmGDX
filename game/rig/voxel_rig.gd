@@ -573,7 +573,10 @@ func set_pose(pose: Dictionary) -> void:
 	var plant := float((pose.get(&"plant", Vector3.ZERO) as Vector3).x)
 	if plant > 0.001 and rr == Vector3.ZERO:
 		var pl: Vector3 = pose[&"plant"]
-		plant_feet(plant, pose.get(&"feet", Vector3.ZERO), pl.y if pl.y > 0.0 else 0.08)
+		var step: Vector3 = pose.get(&"step", Vector3.ZERO)
+		# A blow's step goes no further than the room before the body (step_room), and a hand's width past it.
+		step.x = minf(step.x, maxf(step_room, 0.0) + 0.12)
+		plant_feet(plant, pose.get(&"feet", Vector3.ZERO), pl.y if pl.y > 0.0 else 0.08, step)
 	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
 	reins = pose.has(&"reins")
 	_hands_posed = pose.has(&"gear_ik")
@@ -599,7 +602,9 @@ func _rest_in_body(b: StringName) -> Transform3D:
 ## pose bent it) so that the ankle stands at its rest height where the pose put it over the ground, and lays the
 ## foot flat, keeping the way it points. `w` 0..1: how much (the animator gives 0 for a foot meant to be in the
 ## air: walking, jumping, rolling, kicking, riding, sitting, falling dead).
-func plant_feet(w: float, feet := Vector3.ZERO, max_sink := 0.08) -> void:
+## `step` (metres, the body's frame): a blow's step: x the front (left) foot forward of its place, y that foot off the
+## ground on the way, z the back foot drawn up after it.
+func plant_feet(w: float, feet := Vector3.ZERO, max_sink := 0.08, step := Vector3.ZERO) -> void:
 	var g := _body.global_transform.affine_inverse() if is_inside_tree() else Transform3D.IDENTITY
 	# Where each sole goes: under where the pose put the ankle, or, when the pose gives a stance (`feet`, voxels: x half
 	# the spread added outward on each side, y the split, the left (front) foot forward and the right back by half each,
@@ -632,6 +637,11 @@ func plant_feet(w: float, feet := Vector3.ZERO, max_sink := 0.08) -> void:
 		if horiz < leg:
 			drop = maxf(drop, (hip0.y - t.y) - sqrt(leg * leg - horiz * horiz))
 	drop = minf(drop, max_sink)
+	# A blow's step moves the feet only after the sink is settled: the step never lowers the body (a blade's height at
+	# contact is the keys'), and a foot that cannot reach its stepped place steps as far as the leg allows.
+	if step != Vector3.ZERO:
+		targets["_l"] = (targets["_l"] as Vector3) + Vector3(0.0, step.y, step.x) * w
+		targets["_r"] = (targets["_r"] as Vector3) + Vector3(0.0, 0.0, step.z) * w
 	var heel := {}
 	for sd: String in ["_r", "_l"]:
 		var hip0: Vector3 = legs[sd][0]

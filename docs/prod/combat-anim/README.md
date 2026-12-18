@@ -423,3 +423,244 @@ The owner's direction (third person like Dark Souls, one stance per weapon class
   - dagger heavy right edge 65 deg;
   - kite shield heavy right cross.
 - windup face 92/98: the one-handed backhand wind-up (`blade left`) and one frame of the staff's storm gesture. Both came from the elbow rule above. Not yet fixed.
+
+## Round seven (12-17, evening; commit be250d41, written up in round eight)
+
+Longsword hands further forward at guard and in the wind-ups, its left blow's edge and the overhead's ground rule; the
+spear couched along the right flank (the lead's ruling); the wrist's elbow swing may not lift the forearm further before
+the face (`RigPoseKit._before_face`).
+
+## Round eight (12-17, night): hand frames that follow the forearm, the merge with weapons, the first films
+
+Tip: see `git log`; merged `claude/prod-weapons` 9840c504 (their `_edge_roll`, `HAFT_ROLLS`, `_face_turn`, the slanted
+grip `RigPoseKit.UNSLANT`, `test_hand_grip`, `tools/gate_batch.sh`, `game/rig/tests/tools/probe_edge.gd`).
+`game/actors/player/rig_actor.gd` is this lane's again.
+
+### What was wrong and what changed
+
+- **Elbows before the chin.** Many keys asked for a weapon roll (`up`) that no wrist allows with the elbow where an arm
+  hangs. `RigPoseKit._wrist_pole` then swung the elbow 90 to 175 degrees round the shoulder-wrist line, often up before
+  the chest and chin, and the elbow jumped 3 voxels in one tick when a blend crossed from a swung key to a natural one
+  (the one-handed guard into the backhand wind-up; the longsword's ready into its right wind-up).
+- **The cure in the keys:** in the stances (rest, ready, block), the wind-ups and the follow-throughs, `up` now points
+  along the forearm of the elbow the pole asks for, so the solver has nothing to swing. Fist places and weapon lines
+  (`fist`, `fwd`) are unchanged, so reach and contact are unchanged; only the weapon's roll about its own length and the
+  elbow's place moved. 38 right-hand specs changed. The mid keys (the live frames) were NOT changed: their roll is the
+  edge, and four keys were put back because the edge or a hit zone suffered (heavy thrust wind and end, heavy right end,
+  blade right end).
+- **Backhand wind-up (`blade_left_wind`):** the blade is cocked up and back over the left shoulder with the forearm
+  straight behind the fist. Face gate 98/98 without an opt-out in the elbow rule.
+- **Opened elbows (people lane's rolled sleeves):** `blade_right_wind` 29 -> 51 degrees between upper arm and forearm,
+  `blade_thrust_wind` 14 -> 52 (the fist is chambered at the hip, not at the shoulder), `shield_right_wind` 32 -> 58.
+  Not done: `staff_wind` (33) and the live frames.
+- **Storm gesture:** the raised fist is 1.2 voxels further back and the elbow out to the side; the one face frame is gone.
+- **Longsword:** ready fist 0.8 voxel nearer the midline, the overhead's wind-up 0.6.
+
+### Tools
+
+- `game/tools/combat_anim/tp_film.gd`: third-person films through the game's own camera (walk in, draw, the kit's
+  three simple-chain blows, the held heavy, guard, roll; `wall=1` adds a lunge at a wall, not yet run). 1920x1080, one
+  jpg per game frame at `--fixed-fps 30`. The spear uses the `polearm` chain (thrust, thrust, right; heavy thrust).
+- Offline pose maths (not committed; a Python port of `RigPoseKit.arm` with the slant, in the session's scratch folder
+  `ca8/kit.py`, `sug.py`, `gen2.py`): prints per key the elbow's place, the solver's swing, the wrist's fold and side
+  angles and the elbow angle, and proposes the `up` that needs no swing. Worth porting into `game/rig/tools` as a
+  GDScript probe if the next session keeps redrawing keys: it turns a 15 minute queue wait into a second.
+- After a merge that adds `class_name`s, run `"$GODOT" --headless --path game --import` once in a gdrun slot before any
+  gate or film: without it every test prints "0 checks" (HandMesh, ViewStances not declared). Delete the stray `*.uid`
+  and `*.import` files it leaves (`git clean -f -- '*.uid' '*.import'`).
+
+### Gates (merged tree, after the last change; one batch through `tools/gate_batch.sh`)
+
+| gate | result | before (weapons' reading of the merged tree, or be250d41) |
+|---|---|---|
+| test_windup_pose_face | 98/98 | 92/98 |
+| test_arm_clear | 604 checks, 18 failed | 20. Left: longsword heavy overhead (surface 1.68, limit 1.6; the line is now 0.91), Dane axe and war hammer heavy overhead 1.71, spear and halberd overhead 1.75 / 1.88, spear thrust 1.70; soldier and knight alike. All are the forearm's SURFACE; no line fails any more |
+| test_weapon_fit 3p | 523 checks, 10 failed | 8. Mine and new: arming sword light right "meet" 31 degrees (from the new right wind-up). Dane axe heavy right 33, heavy overhead 36, light left 25; longsword heavy thrust point 29; bow string hand 6.0 cm; kite and heater "cross" light and heavy right |
+| test_hand_grip | 765 checks, 47 failed | 56. Gone: the Dane axe / hammer / spear / halberd right 107. Left: one-handers 84 at RECOVER 0.34 (right) and 83 to 91 at ACTIVE 0.28 (left); longsword 87, 88, 101 at WINDUP 0.14 to 0.17; two-handers 85 (right) and 95 to 98 (overhead) in the wind-up; left hands 82 to 86 |
+| test_swing_contact | 30/30 | 30/30 |
+| test_rig | 174/174 | 174/174 |
+| shoulder 302/302, soles 136/136 (26.7 us), telegraph 17/17, relaxed 176/176, step_room 6/6, ride 37/37, events 11/11, bow 8/8, npc 8/8, figures 95/95, fp_ribbon 197/197 | green | green |
+
+### What the films show (my own reading of the strips; none of this is good enough for `main` yet)
+
+- **Spear: still wrong from behind.** At the ready only the top third shows, beside the right arm, and it is
+  foreshortened because it points along the camera. In the thrust itself it is hidden by the body. In every recovery
+  it swings out level to the LEFT at shoulder height, which reads as a sideways swipe. The thrust does not read as
+  going out along the right side. Next: move the couch outward (rear fist further right and lower, point 15 to 20
+  degrees out to the right of the camera's line), and give the recovery a key of its own so it comes back along the
+  thrust's line.
+- **Sword and shield:** at the ready the sword cannot be seen from behind at all (it is before the body); the wind-up
+  reads; in the cut the shield swings far out with the body's turn; in recovery the sword is a stub level at the hip.
+- **Longsword:** the ready reads (blade down and back at the right). In the heavy overhead the blade lies flat across
+  the top of the helmet for several frames.
+- **Dane axe:** reads best; the heavy overhead is big and clear. The haft lies level to the left in guard and recovery.
+- **Dagger:** he stands square with both arms held out from the sides, the dagger upright: not the low, forward,
+  deep-kneed stance of the direction.
+- **Bow and staff:** drawing or casting switches the game camera to the aim view, and the shoulder and arm fill the
+  frame (camera lane). Outside it the arms are held stiffly out.
+- The films stand by a market stall with a barrel before the hero; he should stand in the open with a dummy.
+
+### Not done (in the lead's order)
+
+- Item 2: longsword surface 1.68 (heavy overhead), Dane axe follow-through edge, kite / heater "cross".
+- Item 3: the spear's look (above); the same carry for the halberd.
+- Item 4: elbows in the live frames. Item 5: the mid keys' wrists; the bow at full draw (6.0 cm).
+- Item 6: the wall lunge frame (`tp_film.gd wall=1` is written, not run).
+- The edge change one tick before the peak (sword, ticks 66 to 67) and the war hammer's snap at commit on a held
+  heavy: not looked at.
+- **A finding for the lead:** a thrust with the arm straight behind the point needs the blade 150 to 170 degrees from
+  the forearm; the fist holds the handle at 90 plus the 15 degree slant, and the wrist may give 31 more: 136 at most.
+  So every straight-arm thrust key breaks the wrist limit by construction, and the solver bends the elbow out to make
+  up for it. Either thrusts are drawn with the elbow out and the fist before the breastbone (less reach: tell
+  combat-feel in metres), or thrusting weapons get a steeper slant in the hand.
+
+## Round nine (2026-12-17 night): stances that read from behind, the shield arm, the step
+
+Films: `films_combat_anim_r9/` beside the worktrees (not in the repo): `tp_<kit>.mp4` and `strip_<kit>.jpg` for twelve kits
+(sword and heater, kite, buckler, lone sword, longsword, spear, halberd, Dane axe, war hammer, dagger, bow, staff), each filmed
+in the training yard 2 m before the timber post with the game camera, then a lunge at a wall, then turned to the camera on guard
+and with the weapon carried. `side_<kit>.png` are side views of one heavy blow (the step shows there).
+
+What changed:
+
+- **Ready stances** (`RigStances`): sword and board bladed 30 degrees with the board before the left side and the sword at the
+  right hip, blade up and out past the shoulder (`_R_SWORD_HIP`, `_L_SHIELD_FORE`); dagger low and bladed, the blade out past the
+  right hip; spear and halberd couched outward (`_R_SPEAR_COUCH`: rear fist low at the right flank, point 20 degrees right of the
+  camera line and 12 up); Dane axe and war hammer at port arms, head out past the left shoulder; bow and staff with bent, hung
+  arms. One-handed weapons out of the fight are carried bent-armed, head up and forward (`_R_CARRY_UP`), not hung.
+- **The shield arm in cuts**: the board's keys (`shield_right_*`, `shield_left_*`) carry a left arm of their own and the hips'
+  turn is scaled by `RigAnimator.SHIELD_YAW_K` (0.35), so the board stays before the body: 5 / 26 / 17 cm from its guard place
+  at wind / mid / end of the right cut (34 / 26 / 49 before). The backhand's wind-up is the one place it yields (40 to 50 cm,
+  down and left): a backhand cannot be wound across a board. A buckler takes the lone sword's keys.
+- **The blow's body no longer snaps square**: a keyed swing's first and last key are now the stance WITH its body turn
+  (`_stance_body`), and the stance layer's body share is off while a keyed swing runs. Before, every blow began and ended with
+  the hips square, which swung a couched spear level to the left in each recovery.
+- **A key for the way home** (`<class or family>_<dir>_back`, `RigAnimator._key_back`, at `BACK_AT` 0.5 of the recovery):
+  `shield_right_back` (the blade drawn back low on the right of the board) and `spear_thrust_back` (back along the thrust line).
+- **The step** (`RigAnimator._step_target`, `_step`; `VoxelRig.plant_feet(..., step)`): the lead foot goes out 0.36 m on a light
+  blow and 0.52 m on a heavy one (dagger 0.8 of that, thrusts 1.15), lifted 7 cm on the way, and comes home in the second half
+  of the recovery. It is applied after the sink is settled, so it never lowers the body, and it is clamped by `step_room`.
+  `test_soles` allows the lifted foot while `0 < step_w < 1`.
+- **The thrust grip flag**: `grip = "thrust"` on 14 keys, read as `RigAnimator.thrust_grip` (0..1). The ask to the weapons lane
+  is in `requests/weapons.md`. `test_hand_grip` prints such blows as WAITING and does not count their ticks.
+- Tools: `tools/combat_anim/stick.py` (stick figures of any stance or key from behind and from the side, offline, in a second)
+  and `strip.py` (close strips from a film's frames).
+
+Gates (only those the change touches; the whole list was not run):
+
+| gate | now | round eight |
+|---|---|---|
+| test_soles | 136, 0 failed | 0 |
+| test_step_room | 6, 0 failed | 0 |
+| test_swing_contact | 30, 0 failed | 0 |
+| windup_pose_face | 98 passed | 98 |
+| test_shoulder_attach | 302, 0 failed | 0 |
+| test_rig | 174, 0 failed | 0 |
+| test_arm_clear | 604, 22 failed | 18. New: the spear's and halberd's LIGHT overhead (surface 2.19, was under the limit) and their heavy overhead is worse (2.09, was 1.75 to 1.88): the couched ready starts them with the left arm nearer the chest. Neither is in a chain. |
+| test_weapon_fit 3p | 523, 11 failed | 10. New: buckler light right "meet" 31 degrees (it now cuts as the lone sword, which fails the same). Kite and heater "cross" on the right cut are still there |
+| test_hand_grip | 765, 42 failed, 0 waiting | 47 |
+
+### Round nine, second session (2026-12-18, taken over after the usage limit)
+
+Committed the first session's work as it was filmed (34fc08f0), then:
+
+- **Longsword overhead** (`great_overhead_wind`): the point now rises steeply (55 degrees) back over the right shoulder from the
+  same fist place. Through the held heavy the blade used to lie flat across the top of the helmet: the body's coil turned the
+  backward-pointing blade into a crosswise one.
+- **Dane axe and war hammer guard** (`heavy_2h` block): port arms raised and pushed out, the haft rising 40 degrees across the
+  chest, not level to the left.
+- **Port arms** (`heavy_2h` ready) lowered from 44 to 35 degrees: at 44 the haft hand crossed the face in the blend into the
+  heavy overhead and right wind-ups (windup face 94/98; now 98/98).
+- **War hammer face turn** (`RigActor._face_turn`): it turns on real time (`FACE_TURN_S` 0.3 s) from the tick a held swing
+  becomes heavy (hold past `ActionFSM.HOLD_T`), not on clip time. The clip is already at its held coil then, so the old
+  turn snapped half round in one tick.
+- **Tried and taken back:** (a) locking a two-edged blade's leading edge once the cut is live (item 7, the edge change one
+  tick before the peak): weapon_fit's edge/meet went from 11 to 54 failures, so the switch is needed as it is. The tick-66
+  flip is still there. (b) Wide feet at the two-handed ready: test_rig hit_zones failed (the heavy thrust landed on a leg).
+- **Merged** prod-weapons 59999d48 and integration abe8c832. The one conflict was in `living_valley.gd`: integration moved
+  the swing into `combat/dungeon_fight.gd`. I took integration's file, moved the weapons lane's trail `lens` line into
+  `dungeon_fight.gd`, and kept its arrow `show_from` lines.
+
+Films: `realm_claude/films_combat_anim_r9/` (`tp_<kit>.mp4`, `look_<kit>_a.jpg` ready, light blow, front; `look_<kit>_b.jpg`
+heavy, guard).
+
+Gates (final tree; one batch each, only those the change touches):
+
+| gate | now | round nine start |
+|---|---|---|
+| windup_pose_face | 98/98 | 98 |
+| test_weapon_fit 3p | 523, 11 failed (the same 11) | 11 |
+| test_arm_clear | 604, 20 failed | 22. Dane axe and hammer LIGHT overhead now pass. Longsword light overhead is new at 1.75 (steep wind); heavy 1.71 |
+| test_hand_grip | 765, 46 failed | 42. New: Dane axe and hammer right wind-up 90 (blend from the lower port arms); longsword overhead 101 -> 115 at WINDUP 0.17 |
+| test_rig | 174/174 | 174 |
+| test_swing_contact 30/30, test_step_room 6/6, test_soles 136/136 (25.5 us), test_shoulder_attach 302/302, fp_ribbon 197/197 | green | green |
+
+What the final films show (opened myself, `look_*`): the longsword's held overhead now stands up and back over the right
+shoulder (no longer flat on the helmet); the axe's guard rises across the chest with its head up; port arms shows the head
+past the left shoulder from both sides; sword and board read from behind and the front. Still wrong: the bow's string hand
+is held stiffly out from the side in ready (behind and front); the longsword's blade is hidden behind the body in guard;
+the arming sword's heavy overhead wind-up points the blade at the camera (a stub from behind); the two-handers stand
+square-footed at the ready (wide feet broke hit_zones); the player has no out-of-fight state, so `front_rest` films the
+ready stance. Item 7's edge flip (ticks 66-67) is not fixed. Kite, buckler, halberd, hammer and lone-sword films are from the
+first session's run (`tp_*.mp4` of 23:13); the final run filmed seven kits.
+
+## Round ten (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r10/` — `sheet_one_handed.jpg` and `sheet_two_handed.jpg` (one row per kit: ready
+from behind, the held heavy wind-up, guard, front ready, front relaxed carry), `look_axe_*`, `look_spear_*`, `tp_<kit>.mp4`.
+`tools/combat_anim/kitsheet.py` makes the sheets.
+
+- Sword overhead wind (`blade_overhead_wind`): point up and back, 58 degrees; from behind the blade stands over the right
+  shoulder (it pointed at the camera).
+- Longsword guard: a high guard at the right, the blade upright above the right shoulder (it hid behind the body).
+- Bow ready: the string hand hangs easy at the right hip (`_L_GUARD` mirrored); it stood out stiffly.
+- Dagger ready: the free hand is up and forward at the breast. The blade still reads sideways from the front (the bladed
+  trunk turns it): not fixed.
+- Two-handers' ready: feet staggered front to back (`_FEET_STAGGER` 0.4 / 4.0 / 30). Wider (0.6 / 6.0) failed hit_zones
+  again. The stagger is subtle in the films.
+- Out of a fight: `CombatReadiness` (relaxed unless a cue in the last 6 s or a foe within 12 m) was already in place;
+  `tp_film.gd` now turns it off for the `front_rest` shot, so the films show the real relaxed carry for the first time.
+  Sword and board: the sword low at the side, point down, the shield on the arm at the hip. Dane axe and war hammer: on the
+  right shoulder, as the longsword (they stood upright like a staff). Spear and halberd: upright. Bow: in the left hand,
+  down. `test_relaxed_no_cost` 176/176. The people lane's walk with a carry was not looked at.
+- Merged prod-weapons 4aa299b4. Wired the thrust grip (`RigPoseKit.arm` turns the hand by `VoxelGear.unslant(thrust)`;
+  `RigAnimator` puts `thrust` into the right arm's spec; `RigActor._pose` calls `rig.set_thrust_grip`). Applied the Dane
+  axe's `rest_roll` in `_face_turn`, let go by `attack_w`: from behind and the front the head's face now shows at the
+  ready. `test_hand_grip` counts thrust ticks again (`THRUST_WAITS := false`, the lead's word).
+- Item 3 (the edge flip): probe_edge on the arming sword shows the two-edged switch late in the live frames, not before the
+  peak: right cut at t18 (27 m/s, after the 40 m/s peak at t14), left cut at t19. It is the wrist limit at the arc's end
+  choosing the other edge. Not fixed: moving the choice into the wind-up needs either the keys' roll redrawn so one edge can
+  be held to the end, or a look-ahead in `_edge_roll`.
+- Item 4: the Dane axe and hammer right wind-up (90 at WINDUP 0.17): a rear fist cocked nearer the chest cleared the wrist
+  but put the haft hand across the face (face 96/98) and the left upper arm into the chest on the right blows (arm_clear
+  20 -> 36); reverted. Not fixed. Forearm surfaces (longsword light overhead 1.75, spear and halberd 1.70-2.19): not changed.
+
+Gates (final tree 44224067): windup face 98/98; weapon_fit 3p 10 failed (Dane axe light left edge now passes); hand_grip
+777 checks, 48 failed, 0 waiting (no right-hand thrust failures; left hand: spear thrust 87, halberd thrust 80); arm_clear
+20; test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302; swing_contact 30/30; fp_ribbon 197/197.
+
+## Round eleven: not started (where the round ten session stopped, 2026-12-18)
+
+Tip b36b2082 holds round ten. No round eleven code was written. Notes for the next session:
+
+- **Item 5, hit_zones numbers already measured** (test_rig, heavy thrust at the two-handers' ready): with feet 0.6/6.0/35 it
+  failed "heavy thrust lands on the leg (torso) at height 0.86 m, -0.000 m from that box"; with `_FEET_GREAT` 2.2/6.0/45 at
+  0.84 m. The current stagger 0.4/4.0/30 passes (174/174). The blow lands exactly on the torso/leg box edge: a hurtbox
+  rule, not the pose, is what decides it (the lead's call with combat-feel).
+- **Item 1, free hand akimbo:** `_L_HANG` (wrist 6.0, 2.2, 1.2, forearm level and forward) is what reads as a fist on the
+  hip in the relaxed carries (blade_1h, heavy_2h, polearm, blade_2h, staff, dagger rest), and `_L_GUARD` at ready. Bow rest
+  uses `_R_CARRY` for the empty right hand. Plan: a hanging `_L_HANG` (wrist lower, near 5.6, 0.2, 0.8) checked with
+  `tools/combat_anim/stick.py` (the shield rest has its own left arm and is unaffected); the lone sword's ready free hand as
+  the dagger's warding hand (wrist 4.8, 5.2, 5.6, out 0.6, 0.2, 0.8).
+- **Item 2, spear couch from the front:** in the torso frame the body turns about 60 degrees (hips -38, torso -22), so the
+  couch's `fwd` x/z sets the world angle: 60 - atan(x/z) degrees right. Now 20 right; about 8-10 right is x 0.76, z 0.60,
+  y 0.25 (check the wrist with `sug.py`; it will show less shaft from behind).
+- **Item 3, dagger:** same sum (trunk 34 degrees): `fwd` (0.45, 0.45, 0.77) puts the point about 5 degrees right of the foe.
+- **Item 4, the edge look-ahead (design, not written):** in `RigActor._edge_roll`, when `_edge_side == 0` (the cut's ramp
+  begins), save `fsm.clip_t`, set a planning flag (so `_edge_roll` returns at once while planning), and `_pose_at(t)` at
+  about 9 times from active[0] to active[1]; at each read the tip, the weapon basis and the hand/forearm, take the travel
+  from the tip deltas, and for each edge (+Z `ang`, -Z `other`) sum `|m - _wrist_kept(hand, axis, m)|`. Choose the edge with
+  the smaller cost (weigh the arc's end), hold it through the cut (no switch), then `_pose_at(saved)`. Prove with
+  `GATES=probe PROBES="arming_sword:right:0 arming_sword:left:0"` (today: right flips at t18, left at t19) and keep
+  weapon_fit at 10.
+- Item 6 unchanged from round ten (Dane axe and hammer right wind-up 90 at WINDUP 0.17; arm surfaces 1.70-2.19).

@@ -118,9 +118,11 @@ func _test_new_journey_starts_in_the_morning_and_runs() -> void:
 		"75 simulated seconds at day_length_min=30 move the clock 08:30 -> 09:30 and the sun climbs (%.1f -> %.1f deg)" % [
 			elev_before, elev_after],
 		"h=%.3f|e0=%.1f|e1=%.1f" % [rig.get_hour(), elev_before, elev_after])
-	# 0.25 s is 15 frames at 60 FPS; float accumulation makes it 15 or 16, so 3.75 to 4 relights a second.
-	_ok("RATE", relights >= 270 and relights <= 300,
-		"lighting is re-applied at most 4 times a second, not every frame (%d relights in 4500 frames / 75 s)" % relights,
+	# One relight per AtmosphereRig.RELIGHT_INTERVAL_S (1 s since perf round six; it was 0.25 s): float accumulation
+	# adds a frame now and then, so between 94% and 100% of 75 / interval.
+	var want := 75.0 / AtmosphereRig.RELIGHT_INTERVAL_S
+	_ok("RATE", relights >= int(want * 0.94) and relights <= int(want),
+		"lighting is re-applied once every %.2f s, not every frame (%d relights in 4500 frames / 75 s)" % [AtmosphereRig.RELIGHT_INTERVAL_S, relights],
 		"n=%d" % relights)
 
 	# A later event re-applies the same midnight-tick snapshot (weather change, deed, +3 days): the hour is kept.

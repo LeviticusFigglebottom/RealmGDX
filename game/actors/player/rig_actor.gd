@@ -120,6 +120,7 @@ var _edge_ct := -1.0
 var _edge_clip := &""
 var _edge_dir := Vector3.ZERO  # actor space: where the tip travels through the live swing
 var _edge_side := 0            # a two-edged blade: which edge leads this cut (1 the near one at its start, -1 the other; 0 not yet chosen)
+var _face_on := -1.0           # the war hammer: state_t (WINDUP) when this blow was known to be heavy; -1 not yet
 var _hit_ids := {}            # swing_id -> {actor: true}
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
@@ -935,6 +936,7 @@ func play_gesture(kind: StringName) -> void:
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
+	rig.set_thrust_grip(anim.thrust_grip)   # the weapons lane's hand side of the thrust grip (VoxelGear.grip_frame)
 	_face_turn()
 	_edge_roll()
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
@@ -948,6 +950,7 @@ const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", 
 ## Weapons with a second face for the heavy blow: the war hammer lands light blows with the hammer (the item's +Z) and
 ## heavy ones with the beak (-Z), in both views (weapons lane, 12-17; first person: ViewModel._face).
 const FACE_TURNS: Array[String] = ["lucerne_warhammer"]
+const FACE_TURN_S := 0.3
 ## Round hafts: the edge is brought onto the cut by rolling the haft in the hands, not by turning the wrist (a wrist
 ## cannot follow a cut through a quarter turn and more; the fingers let a round haft through).
 const HAFT_ROLLS: Array[String] = ["lucerne_warhammer", "great_dane_axe", "halberd", "battle_axe", "ash_spear"]
@@ -962,11 +965,28 @@ func _face_turn() -> void:
 	if not weapon.has_meta(&"face_base"):
 		weapon.set_meta(&"face_base", weapon.basis)
 	var turn := 0.0
-	if String(weapon.get_meta(&"archetype", "")) in FACE_TURNS and fsm != null and fsm.is_attack() and fsm.heavy and fsm.clip != &"":
+	# Round nine (the lead: the hammer snapped half round at the commit of a held heavy): a held swing is heavy from the
+	# tick its hold passes ActionFSM.HOLD_T (the heavy_commit beat), and the clip is then already at its held coil, so the
+	# turn runs on real time from that tick (FACE_TURN_S), not on clip time.
+	var committed := fsm != null and fsm.is_attack() and fsm.clip != &"" and (fsm.heavy or (fsm.charging and fsm.hold >= ActionFSM.HOLD_T))
+	if String(weapon.get_meta(&"archetype", "")) in FACE_TURNS and committed:
 		var c := style.clip(fsm.clip)
 		var a1 := float(c.active[1])
-		turn = smoothstep(0.0, float(c.windup) * 0.6, fsm.clip_t) * (1.0 - smoothstep(lerpf(a1, float(c.length), 0.5), float(c.length), fsm.clip_t))
-	weapon.basis = (weapon.get_meta(&"face_base") as Basis) * Basis(Vector3.UP, PI * turn)
+		var tin := 1.0
+		if fsm.state == ActionFSM.State.WINDUP:
+			if _face_on < 0.0 or fsm.state_t < _face_on:
+				_face_on = fsm.state_t
+			tin = smoothstep(_face_on, _face_on + FACE_TURN_S, fsm.state_t)
+		turn = tin * (1.0 - smoothstep(lerpf(a1, float(c.length), 0.5), float(c.length), fsm.clip_t))
+	else:
+		_face_on = -1.0
+	# The carry's roll (weapons lane, VoxelGear.REST_ROLL: degrees about the item's length, relaxed and on guard) so the
+	# head shows its face, not its edge, out of a blow; it is let go as a swing starts (attack_w), before the live frames.
+	var rest_roll := 0.0
+	if weapon.has_meta(&"rest_roll") and anim != null:
+		var rr: Dictionary = weapon.get_meta(&"rest_roll")
+		rest_roll = deg_to_rad(lerpf(float(rr.get("relaxed", 0.0)), float(rr.get("ready", 0.0)), anim.ready_w)) * (1.0 - anim.attack_w)
+	weapon.basis = (weapon.get_meta(&"face_base") as Basis) * Basis(Vector3.UP, PI * turn + rest_roll)
 
 
 ## Through a cut's live frames the fist rolls the weapon about its own line so the edge leads the tip's travel
