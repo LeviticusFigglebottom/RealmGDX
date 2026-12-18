@@ -30,13 +30,18 @@ const SHAPES := {
 	&"haft": {handle = {hx = 0.0175, hy = 0.0205}},
 	&"thin": {handle = {hx = 0.0085, hy = 0.0095}},
 	&"bow": {handle = {hx = 0.0180, hy = 0.0205}, loose = 0.22},
+	# The thrust grip (lead's ruling 12-17): the same handles laid further across the palm (VoxelGear.THRUST_SLANT), so
+	# blade and forearm can stand 150 to 170 degrees apart. Weapon hand only; VoxelRig shows them while `thrust_grip`.
+	&"grip_thrust": {handle = {hx = 0.0145, hy = 0.0168}, thrust = true, right_only = true},
+	&"haft_thrust": {handle = {hx = 0.0175, hy = 0.0205}, thrust = true, right_only = true},
 	&"draw": {},
 	&"cast": {},
 }
 ## For first person only, beside SHAPES: the glove's cuff and a hand half closed.
 const VIEW_SHAPES: Array[StringName] = [&"cuff", &"easy"]
 ## The two that everybody has at any distance; the rest are in the near mesh only and stand in as one of these.
-const FAR := {&"open": &"open", &"cast": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip"}
+const FAR := {&"open": &"open", &"cast": &"open", &"draw": &"grip", &"grip": &"grip", &"haft": &"grip", &"thin": &"grip", &"bow": &"grip",
+	&"grip_thrust": &"grip", &"haft_thrust": &"grip"}
 
 ## Fingers from the first to the little one: place across the palm, knuckle's distance from the wrist, the three
 ## segments, width. Real proportions, the whole a little large for the arm, the tips a little blunter.
@@ -164,7 +169,7 @@ func _make(shape: StringName, given: Dictionary, coarse: bool, lost: int) -> voi
 	var sh: Dictionary = SHAPES.get(shape, {})
 	var handle: Dictionary = (given if not given.is_empty() else sh.get("handle", {})).duplicate()
 	var holds := not handle.is_empty()
-	var slant := SLANT if holds else 0.0
+	var slant := (SLANT + (VoxelGear.THRUST_SLANT if bool(sh.get("thrust", false)) else 0.0)) if holds else 0.0
 	for key: String in handle:
 		handle[key] = float(handle[key]) / _k
 	# the palm's face lies against the handle; an empty hand's palm is about the arm's own middle

@@ -80,9 +80,10 @@ const GUARDS := {
 const HOLD_AS := {&"halberd": &"two_hand"}
 
 ## Where the edge (or the beak) of a weapon with one working side looks in every hold: away from the player, into the world,
-## turned just enough off the line of sight that the head keeps its shape. In a cut the edge leads the motion (ViewModel).
+## turned just enough off the line of sight that the head keeps its shape (the Dane axe 30 degrees: at 0 its broad head was
+## seen edge on and read as a blade, audit shot 13b). In a cut the edge leads the motion (ViewModel).
 const AWAY := {
-	&"battle_axe": Vector3(-0.38, 0.0, -1.0), &"great_dane_axe": Vector3(0.05, 0.0, -1.0), &"halberd": Vector3(0.05, 0.0, -1.0),
+	&"battle_axe": Vector3(-0.38, 0.0, -1.0), &"great_dane_axe": Vector3(-0.50, 0.0, -0.87), &"halberd": Vector3(0.05, 0.0, -1.0),
 	&"lucerne_warhammer": Vector3(0.05, 0.0, -1.0), &"falchion": Vector3(-0.60, 0.0, -0.80),
 }
 
