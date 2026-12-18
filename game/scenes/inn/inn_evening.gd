@@ -395,10 +395,12 @@ func _build_steps() -> Array:
 		if staged_build and region != null:
 			var vol: VoxelVolume = region.volume
 			var pal: VoxelPalette = builder.pal
-			var out: Array = [null]
+			var out: Array = [null, -1]
+			var reg := region
 			_clone_job = {"out": out, "task": WorkerThreadPool.add_task(func() -> void:
 				var c := ViewT.CollisionStreamT.copy_of(vol, pal)
 				c.bake_sky()
+				out[1] = 1 if ViewT.clone_matches(reg, c) else 0   # round five: the mesh check off the main thread
 				out[0] = c, false, "inn matter clone")}])
 	st.append(["inn.matter_view", func() -> Variant:
 		if not _clone_job.is_empty():
@@ -406,6 +408,7 @@ func _build_steps() -> Array:
 				return false
 			WorkerThreadPool.wait_for_task_completion(int(_clone_job["task"]))
 			_pre_clone = (_clone_job["out"] as Array)[0]
+			_pre_clone_ok = int((_clone_job["out"] as Array)[1])
 			_clone_job = {}
 		_stream_split = staged_build
 		_build_matter_view()
@@ -453,7 +456,13 @@ func _build_steps() -> Array:
 		_edge_walls()
 		_build_stair_ramp()
 		_build_hearth_activities()])
-	st.append(["inn.p.to_tales_gear", _build_patron_tales_gear])
+	st.append(["inn.p.to_tales_gear", func() -> void:
+		_build_patron_tales_gear(not staged_build)])
+	st.append(["inn.p.tales_gear_visuals", func() -> Variant:
+		# P1 perf (round five): staged, the stations' visuals one a frame (all at once was 80-100 ms behind play)
+		if not staged_build or patron_tales_gear == null or not is_instance_valid(patron_tales_gear):
+			return true
+		return patron_tales_gear.build_next_station_visual()])
 	st.append(["inn.people", func() -> void:
 		if auto_local_player:
 			_blp_join()])
@@ -1156,7 +1165,9 @@ func _build_matter_view() -> void:
 	mview.mat_glow.set_shader_parameter(&"energy", 2.4)
 	mview.pal_for_clone = builder.pal             # WS9b: tiles rebuilt on workers from a snapshot (inn_matter_view.gd)
 	mview.pre_clone = _pre_clone                  # P1 perf: made on a worker by the staged build (inn.matter_clone)
+	mview.pre_clone_ok = _pre_clone_ok if _pre_clone != null else -1
 	_pre_clone = null
+	_pre_clone_ok = -1
 	mview.caster_sets = light_caster_sets
 	mview.bind_wait = not staged_build     # P1 perf: staged, the first tiles are polled (inn.matter_view_wait)
 	mview.bind(region)
@@ -1493,6 +1504,7 @@ var _npcs_staged := false
 var _life_split := false
 var _clone_job := {}
 var _pre_clone: VoxelVolume = null
+var _pre_clone_ok := -1                    # P1 perf: the clone worker's mesh check (1 / 0), -1 when not run
 var _dress_split := false
 var _col_split := false
 var _stream_split := false
@@ -2103,13 +2115,13 @@ func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 	_help_before_activity_modal = false
 
 
-func _build_patron_tales_gear() -> void:
+func _build_patron_tales_gear(visuals := true) -> void:
 	if patron_tales_gear != null and is_instance_valid(patron_tales_gear):
 		return
 	patron_tales_gear = PatronTalesGearT.new(0x5EED)
 	patron_tales_gear.name = "InnPatronTalesAndGear"
 	add_child(patron_tales_gear)
-	patron_tales_gear.build_stations(self, true)
+	patron_tales_gear.build_stations(self, visuals)
 
 
 func _bind_patron_tales_gear(p: Dictionary) -> void:
