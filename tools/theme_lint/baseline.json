@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'); ef298243 brought +79 (12793, see 'raised'), 3 moved to theme data at the merge (12790). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'); ef298243 brought +79 (12793, see 'raised'), 3 moved to theme data at the merge (12790); abe8c832 brought +2 (12792, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 1
@@ -341,7 +341,7 @@
     },
     "game/world/dungeons/barrow_halls.gd": {
       "noun": 3,
-      "palette": 4
+      "palette": 6
     },
     "game/world/dungeons/dungeon_barrow_save.gd": {
       "noun": 9
@@ -749,6 +749,15 @@
   },
   "raised": [
     {
+      "at": "abe8c832 (integration: prod-scenes 15ed0387 with combat-feel round six df3e5bfe/0b3f6782, vault fight dc4ecc62/3f477ccf, DungeonFight e455f4a4; merged into this lane at 93f8249d)",
+      "files": {
+        "game/combat/dungeon_fight.gd (pc_models, report only)": "new file (DungeonFight moved out of LivingValley): rule +1 ('steel')",
+        "game/scenes/dungeon/vault_fight.gd (report only)": "new file (prod-scenes vault fight): palette +2 (bone-dust particle ramp, lines 410-411)",
+        "game/world/dungeons/barrow_halls.gd": "palette +2 (combat-feel round six: the second fire's light pools, wall torch Color(1.0, 0.55, 0.22) line 241 and Color(1.0, 0.52, 0.20) line 271; 4 -> 6)"
+      },
+      "why": "merged integration code, gated 12790 -> 12792 (+2, combat-feel light colours, with finding 48); this lane adds none"
+    },
+    {
       "at": "ef298243 (integration: first-look 774f6161 with codex words and hero plates, prod-creatures 6ab3e540 with cloud F's settlements c0f6835b, prod-perf fb75c6fa, integ-fix; merged into this lane at 74776080)",
       "files": {
         "game/quests/dynamic/, game/world/dungeons/dungeon_roster.gd, game/world/settlement/settlement_{talk,reasons,animals,places,entrances}.gd": "new, none (they read data)",
@@ -831,7 +840,7 @@
       "why": "merged integration code; owed (finding 38)"
     }
   ],
-  "total": 12790,
+  "total": 12792,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -918,9 +927,9 @@
     "game/world/dungeon_prison.gd": {"noun:bread": 1, "rule:books": 2, "rule:brass": 3, "rule:gold": 2, "rule:iron": 22},
     "game/world/dungeon_shop.gd": {"noun:potion": 1, "rule:books": 3, "rule:brass": 4, "rule:coins": 3, "rule:gold": 4, "rule:iron": 9},
     "game/world/dungeon_undercroft.gd": {"noun:potion": 1, "rule:iron": 2},
-    "game/world/dungeons/barrow_halls.gd": {"noun:goblin": 3, "palette:color(0.30, 0.86, 0.80)": 1, "palette:color(0.56, 0.68, 0.95)": 1, "palette:color(0.58, 0.70, 0.96)": 1, "palette:color(1.0, 0.52, 0.20)": 1},
+    "game/world/dungeons/barrow_halls.gd": {"noun:goblin": 3, "palette:color(0.30, 0.86, 0.80)": 1, "palette:color(0.56, 0.68, 0.95)": 1, "palette:color(0.58, 0.70, 0.96)": 1, "palette:color(1.0, 0.52, 0.20)": 2, "palette:color(1.0, 0.55, 0.22)": 1},
     "game/world/dungeons/dungeon_barrow_save.gd": {"noun:barrow": 9},
-    "game/world/dungeons/dungeon_bestiary.gd": {"noun:armor": 1, "noun:barrow": 10, "noun:goblin": 3, "noun:mace": 1, "palette:color(0.16, 0.13, 0.11)": 1, "palette:color(0.32, 0.31, 0.30)": 1, "palette:color(0.78, 0.66, 0.36)": 1, "palette:color(0.93, 0.92, 0.86)": 1, "palette:color(1.0, 0.55, 0.16)": 1, "rule:coin": 6},
+    "game/world/dungeons/dungeon_bestiary.gd": {"noun:armor": 1, "noun:barrow": 10, "noun:goblin": 3, "noun:mace": 1, "palette:color(0.16, 0.13, 0.11)": 1, "palette:color(0.32, 0.31, 0.30)": 1, "palette:color(0.50, 0.40, 0.20)": 1, "palette:color(0.93, 0.92, 0.86)": 1, "palette:color(1.0, 0.55, 0.16)": 1, "rule:coin": 6},
     "game/world/dungeons/dungeon_grammar.gd": {"noun:barracks": 4, "noun:bread": 1, "noun:crypt": 8, "rule:books": 1, "rule:brass": 3, "rule:gold": 2, "rule:iron": 11},
     "game/world/dungeons/dungeon_occupants.gd": {"noun:barrow": 2, "noun:goblin": 2},
     "game/world/dungeons/mission_dungeon_builder.gd": {"noun:crypt": 1, "noun:goblin": 1, "rule:brass": 10, "rule:gold": 21, "rule:iron": 45},
