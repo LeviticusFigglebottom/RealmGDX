@@ -105,6 +105,12 @@ func _run() -> void:
 			_check(_seen > 0, "planted fault not seen: the hammer turned over")
 		vm.queue_free()
 		await process_frame
+	# third person: the same faces on the body's own hammer (the poses are combat-anim's, the rule is the weapon's)
+	_arm(actor, "lucerne_warhammer")
+	for heavy: bool in [false, true]:
+		for dir: StringName in [&"right", &"left", &"overhead"]:
+			var deg := _face_3p(actor, dir, heavy)
+			_check(deg <= FACE_DEG, "face 3p lucerne_warhammer %s %s: the %s is %.0f deg off the motion (limit %.0f)" % ["heavy" if heavy else "light", dir, "beak" if heavy else "hammer", deg, FACE_DEG])
 	# the chain of simple blows
 	for e: Array in [["ash_spear", &"thrust"], ["great_dane_axe", &"right"]]:
 		_arm(actor, e[0])
@@ -121,6 +127,34 @@ func _run() -> void:
 	await process_frame
 	print("FP RIBBON: %d checks, %d failed, worst %.2f cm" % [_n, _fail, _worst])
 	quit(1 if _fail > 0 else 0)
+
+
+## Third person: degrees between the leading face (hammer on a light blow, beak on a heavy one) and the motion of the
+## body's own weapon at its fastest live tick.
+func _face_3p(actor: RigActor, dir: StringName, heavy: bool) -> float:
+	for i in 90:
+		actor.fsm.tick(DT)
+		actor._pose(actor.anim.evaluate(DT))
+	actor.vitals.stamina = actor.vitals.max_stamina
+	actor.fsm.begin_attack(dir, false, heavy)
+	var item: Node3D = actor.weapon
+	var tip := item.get_node("Tip") as Node3D
+	var was := tip.global_position
+	var fastest := 0.0
+	var face := 180.0
+	for i in 300:
+		actor.fsm.tick(DT)
+		actor._pose(actor.anim.evaluate(DT))
+		var now := tip.global_position
+		var v := (now - was) / DT
+		was = now
+		if actor.fsm.state == ActionFSM.State.ACTIVE and v.length() > fastest:
+			fastest = v.length()
+			var b := item.global_transform.basis.orthonormalized()
+			face = rad_to_deg((b.z * (-1.0 if heavy else 1.0)).angle_to(v - b.y * v.dot(b.y)))
+		if actor.fsm.state == ActionFSM.State.IDLE:
+			break
+	return face
 
 
 ## Plays one cut. {gap: the worst distance (cm, the weapon's own measure) between the ribbon's newest edge and the drawn

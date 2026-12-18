@@ -95,6 +95,10 @@ var _rest_edge := Vector3.ZERO     # the pose's own `edge`, smoothed
 ## camera.fp_weapon_distance; a pack may change the offset). Only where they are drawn.
 var distance := float(CombatData.combat("view_framing").get("default_distance", 0.0))
 const SHEATHE_T := 0.22
+## Share of the recovery the arm stays at the end of its arc before it comes home. The eye's own: the body's
+## (RigCombatMotion.HOLD_*) is shorter, and at that the follow-through is gone from the view before it is seen.
+const HOLD_LIGHT := 0.16
+const HOLD_HEAVY := 0.30
 var _next: Node3D = null            # the weapon that waits while the one in hand is put away
 var _next_family := &""
 var _has_next := false
@@ -942,7 +946,7 @@ func _off_counter(off: StringName) -> Vector3:
 		&"thrust":
 			reach = Vector3(-0.02, 0.0, 0.08)
 			pull = Vector3(-0.06, -0.06, 0.20)
-	if off == &"shield":
+	if off in [&"shield", &"buckler"]:
 		# a little only: the board's top rim stays in the lower left corner through the cut (lead, 12-17)
 		pull *= 0.25
 		reach *= 0.5
@@ -1105,22 +1109,23 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 	# the strike snaps out through the mid key without a stop, the follow-through holds, then the hand comes home.
 	var seg := RigCombatMotion.key_at(c, ct, fsm.heavy)
 	if not seg.is_empty():
-		var i := int(seg[0])
-		a = _pose_for(keys[i][1], ready)
-		b = _pose_for(keys[i + 1][1], ready)
-		home = _is_ready_key(keys[i + 1][1]) and not _is_ready_key(keys[i][1])
-		f = float(seg[1])
 		# The contact stays where the body has it; before and after it the eye needs longer than the body to read the cut: the
 		# arm sets out in the last moment of the wind-up and runs on to the end of its arc through the first of the hold.
 		var w := float(c.windup)
-		var live := float((c.active as Array)[1]) - w
-		var hit := w + live * (1.0 - pow(0.5, 1.0 / RigCombatMotion.STRIKE_POW))
+		var a1 := float((c.active as Array)[1])
+		var live := a1 - w
+		# (the moment a first-person blow lands is MeleeContact.fp_contact_t, combat-feel's: one place says when, this draws it there)
+		var hit := MeleeContact.fp_contact_t(c, &"right")
 		# (long enough that the blade is seen on its way in, also at 30 frames a second; not before half the coil is wound)
 		var early := 0.0 if fsm.charging else minf(0.16 if fsm.heavy else 0.12, w * 0.5)
-		if i <= 1 and ct > w - early:
-			i = 1
-			a = _pose_for(keys[1][1], ready)
-			b = _pose_for(keys[2][1], ready)
+		# Which keys the hand is between is the eye's own count of the clip's time, not the body's curve (key_at only says
+		# that this is a five-key swing): the body may spread its sweep over the window as it likes, the blade before the
+		# eye still sets out early, is at the middle key when the blow lands, and runs on.
+		var i := 3 if ct >= a1 else (2 if ct > hit else (1 if ct > w - early else 0))
+		a = _pose_for(keys[i][1], ready)
+		b = _pose_for(keys[i + 1][1], ready)
+		home = _is_ready_key(keys[i + 1][1]) and not _is_ready_key(keys[i][1])
+		if i == 1:
 			f = pow(clampf((ct - w + early) / (hit - w + early), 0.0, 1.0), 1.7)
 		elif i == 0:
 			f = RigCombatMotion.smootherstep(ct / maxf(w - early, 0.0001))
@@ -1131,8 +1136,7 @@ func _sample(fsm: ActionFSM) -> Dictionary:
 				a = _between(_pose_for(keys[2][1], ready), a, f)
 		if i == 3:
 			# Home at leisure: quick while nobody sees it, slow into the hold.
-			var a1 := float((c.active as Array)[1])
-			var hold := RigCombatMotion.HOLD_HEAVY if fsm.heavy else RigCombatMotion.HOLD_LIGHT
+			var hold := HOLD_HEAVY if fsm.heavy else HOLD_LIGHT
 			var u := clampf(((ct - a1) / maxf(float(c.length) - a1, 0.0001) - hold) / (1.0 - hold), 0.0, 1.0)
 			f = 1.0 - pow(1.0 - u * u * (2.0 - u), 1.5)
 	elif ct > float(keys[0][0]):

@@ -934,6 +934,7 @@ func play_gesture(kind: StringName) -> void:
 func _pose(pose: Dictionary) -> void:
 	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
+	_face_turn()
 	_edge_roll()
 	# A buckler is held in the fist, not strapped: the animator guards with it differently (next frame on).
 	var off := rig.held(&"weapon_l")
@@ -942,7 +943,25 @@ func _pose(pose: Dictionary) -> void:
 
 ## Gear without an edge to lead with, and gear with one true edge (the rest lead with whichever is nearer).
 const EDGE_NONE: Array[String] = ["flanged_mace", "spell_staff", "recurve_bow"]
-const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", "halberd"]
+const EDGE_SINGLE: Array[String] = ["falchion", "battle_axe", "great_dane_axe", "halberd", "lucerne_warhammer"]
+## Weapons with a second face for the heavy blow: the war hammer lands light blows with the hammer (the item's +Z) and
+## heavy ones with the beak (-Z), in both views (weapons lane, 12-17; first person: ViewModel._face).
+const FACE_TURNS: Array[String] = ["lucerne_warhammer"]
+
+
+## The haft is rolled half round in the hands as a heavy blow is wound up, and back as it is recovered: the hands
+## stay as they are (no wrist turns), the head comes round. Against clip time, as the edge roll.
+func _face_turn() -> void:
+	if weapon == null or not (String(weapon.get_meta(&"archetype", "")) in FACE_TURNS):
+		return
+	if not weapon.has_meta(&"face_base"):
+		weapon.set_meta(&"face_base", weapon.basis)
+	var turn := 0.0
+	if fsm != null and fsm.is_attack() and fsm.heavy and fsm.clip != &"":
+		var c := style.clip(fsm.clip)
+		var a1 := float(c.active[1])
+		turn = smoothstep(0.0, float(c.windup) * 0.6, fsm.clip_t) * (1.0 - smoothstep(lerpf(a1, float(c.length), 0.5), float(c.length), fsm.clip_t))
+	weapon.basis = (weapon.get_meta(&"face_base") as Basis) * Basis(Vector3.UP, PI * turn)
 
 
 ## Through a cut's live frames the fist rolls the weapon about its own line so the edge leads the tip's travel
@@ -984,6 +1003,8 @@ func _edge_roll() -> void:
 	if want.length_squared() < 1e-4:
 		return
 	want = want.normalized()
+	if arch in FACE_TURNS and fsm.heavy:
+		want = -want                               # the beak leads
 	var ang := b.z.signed_angle_to(want, axis)
 	if not (arch in EDGE_SINGLE) and absf(ang) > PI * 0.5:
 		ang -= signf(ang) * PI                     # two edges: lead with the nearer
