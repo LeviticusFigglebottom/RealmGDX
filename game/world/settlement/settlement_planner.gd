@@ -820,11 +820,20 @@ static func _pad(cx: _Ctx, group: String, pads: PackedFloat64Array) -> void:
 	cx.items.append({"group": group, "pads": pads})
 
 
+## Tools only (town_plans, settlement_draw_calls): the tier index of hamlet_1, hamlet_2 ... in turn, as a Chronicle
+## record would give it; empty in the game.
+static var tool_tiers: Array = []
+
+
 ## Plans one settlement from its profile. Returns {record, sites}.
 static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {}) -> Dictionary:
 	var plan := plan_of(pf)
 	var r := rules_for_plan(rules(), plan)
 	var hm: Dictionary = pf["hamlet"]
+	var hk := String(hm.get("id", "")).trim_prefix("hamlet_").to_int() - 1
+	if hk >= 0 and hk < tool_tiers.size():
+		hm = hm.duplicate()
+		hm["tier"] = int(tool_tiers[hk])
 	var cx := _Ctx.new()
 	cx.design = design
 	cx.hm = hm
@@ -973,8 +982,13 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var lamps: Array = []
 	# Looks (SETTLEMENTS.md 18): no look on more than `looks.max_each` buildings of the place; the inn its variant's model.
 	var looks := looks_for(r, String(hm.get("biome", "")), String(pf["trade"]), cx.s, cx.ent)
+	if not tw.is_empty() and looks.size() > int(tw.get("looks_per_town", 4)):
+		looks = looks.slice(0, int(tw.get("looks_per_town", 4)))   # a town's few house looks, built in rows
 	var look_models: Array = (r.get("looks", {}) as Dictionary).get("models", [])
 	var look_max := int((r.get("looks", {}) as Dictionary).get("max_each", 2))
+	if not tw.is_empty():
+		# A town builds in rows of a kind (tiers.looks_max_each): fewer prefabs to grow before its blocks stand.
+		look_max = int(tw.get("looks_max_each", 999))
 	var look_used := {}
 	var look_next := 0
 	var inn_v: Dictionary = pf.get("inn", {})
@@ -1181,7 +1195,12 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			bstyle = bstyle.duplicate()
 			bstyle["look"] = look.duplicate()
 		_pad(cx, g, pads)
-		_part(cx, g, bid, "structure", model, bc, rot, 101 + buildings.size() * 13 + (cx.s % 89), float(y), bstyle)
+		var bseed := 101 + buildings.size() * 13 + (cx.s % 89)
+		if not tw.is_empty() and role == "home":
+			# A town's homes of one model and look share one grown prefab (a row of a kind; a few prefabs to grow, not one
+			# a house): the seed comes from the model and look, not the plot.
+			bseed = 101 + (absi(RealmRng.hash_string("%s|%s|%d" % [model, model_key({"model": model, "look": look}), int(bstyle.get("wealth", wealth))])) % 997) * 13 + (cx.s % 89)
+		_part(cx, g, bid, "structure", model, bc, rot, bseed, float(y), bstyle)
 		cx.occupied.append(grown)
 		if role == "landmark" or role == "inn":
 			sight_to.append(bc)

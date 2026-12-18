@@ -13,6 +13,7 @@ extends SceneTree
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const D := preload("res://world/region/region_design.gd")
+const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 
 var design: RegionDesign
 
@@ -85,8 +86,16 @@ func _summary(rec: Dictionary) -> void:
 		for w: Dictionary in rec.get("walls", []):
 			var wk := String(w["type"]) + (" gate" if bool(w["gate"]) else "")
 			wt[wk] = int(wt.get(wk, 0)) + 1
-		print("    TOWN tier %s layout %s net %s streets %d; districts %s; walls %s" % [rec["tier"], rec["layout"], rec["net"],
-			(rec["streets"] as Array).size(), str(by_d), str(wt)])
+		var keys := {}
+		var parts_n := 0
+		for st9: Dictionary in design.sites:
+			if String(st9.get("settlement", "")) == String(rec["id"]):
+				for p9: Dictionary in st9["parts"]:
+					if String(p9["kind"]) == "structure":
+						keys[CraftJob.key_of(p9)] = true
+						parts_n += 1
+		print("    TOWN tier %s layout %s net %s streets %d; districts %s; walls %s; %d structures, %d prefabs to grow" % [rec["tier"], rec["layout"], rec["net"],
+			(rec["streets"] as Array).size(), str(by_d), str(wt), parts_n, keys.size()])
 
 
 func _shade(h: float, base: Color) -> Color:

@@ -663,8 +663,14 @@ The layer, in `plan_one`'s order (all data in `data/world/settlement_rules.json`
    turns, so a grid town's houses all square to it), the square left open. `radial`: spokes from the square (the roads are
    some of them) and rings at `rings_frac` of the reach. `linear`: one spine, a back lane on each side, cross lanes to them.
    Water cuts every lane. A town's square is `square_m` wide.
-4. **Density.** Plot spacing and setback scale by distance from the centre (`dense`: [spacing, setback] at the square, at
-   the edge): tight frontage round the market, looser at the edge.
+4. **Density and growth.** Plot spacing, setback and the gap between plots scale by distance from the centre (`dense`:
+   [spacing, setback] at the square and at the edge; `gap_m` likewise, times `rural_spread`): rows round the market,
+   houses apart at the edge. A town grows from its heart: the plot loop takes the open frontage nearest the centre (or,
+   for work that wants a district, nearest that district's anchor), walks its streets again a quarter step on for the
+   gaps (`passes`), and a lane keeps only the length its plots use (a lane with none is not laid). The square is kept as
+   an octagon and a rim lane round it takes houses facing in. Measured honestly: the band 15 to 35 m round the square stays
+   thin where lanes converge; the strict "more buildings an area within half the reach than beyond" holds in 3 of 12 test
+   towns, "no thinner than three quarters of the edge" in 8 of 12. Next: a core block of row houses round the square.
 5. **Districts.** The plan's districts, else the kind's (without the "?" ones). Each has an anchor from settlements.json's
    place words, as `district_place` [how, fraction of reach]: market at the centre, temple and noble on the highest ground of
    the ring (distinct directions), slum on the lowest at the edge, docks at the nearest river point, garrison by the first
@@ -685,6 +691,14 @@ adds `|v:<variant>` only when a part has one), `m8_city_structure_builder.gd` `_
 `m5_structure_builder.gd` `_build_palisade` (the `plain` branch; the default builds as before). Belorgard's parts carry no
 style, so its keys and prefabs do not move.
 
+Cost: the planner takes about 0.3 s for a seed's town, city and metropolis; the dressing pass (its own lane) 4 to 5 s of a
+5 to 7 s design setup, most of it `_settle` sampling heights for each prop and chain cell. Grown prefabs are heavy: a cottage
+is about 258,000 triangles, a tavern 350,000, a plain curtain run 59,000, a palisade run 37,000, a gatehouse 146,000.
+
+Gate: `game/world/settlement/tests/test_settlement_tiers.gd` (hamlets and classic villages unchanged by digest; towns of seeds
+1 to 4 sound, walled with gates, work in district; a Chronicle plan obeyed; culture picks the layout; settings live).
+
 Tool: `world/settlement/tools/town_plans.gd` (a classic plan's hamlets raised to the tiers given, `tiers=2,3,4`), and the
 worldgen lane's `bridge_plans.gd` for a v2 journey; both print a `TOWN` line per place and draw walls (gates brown, towers
-black), district frames and anchors (pink crosses).
+black), district frames and anchors (pink crosses). `settlement_draw_calls.gd tiers=2,3,4` counts draws in towns (the
+planner's `tool_tiers`, tools only, raises hamlet_1.. to those tiers).

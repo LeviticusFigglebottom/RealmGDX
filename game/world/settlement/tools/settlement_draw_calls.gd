@@ -1,7 +1,7 @@
 extends SceneTree
 ## Calculated draw calls inside the valley's outlying settlements (docs/slice/b1/SETTLEMENTS.md), with cloud D's
 ## counter (tools/perf/draw_call_count.gd) on the region-on valley built headless with its visuals:
-##   godot --headless --path game --script res://world/settlement/tools/settlement_draw_calls.gd [-- seed=1]
+##   godot --headless --path game --script res://world/settlement/tools/settlement_draw_calls.gd [-- seed=1] [tiers=2,3,4]
 ## Per settlement: the pager is settled at its arrival point (every block in load range live, sites grown), then
 ## five eye views are counted (arrival looking at the centre; centre looking N, E, S, W), colour pass and shadows.
 ## People and animals are not in this valley (no AiDirector): their cap is added as a line of its own
@@ -22,6 +22,8 @@ func _main() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):
 			seed = int(a.get_slice("=", 1))
+		if a.begins_with("tiers="):                  # towns: hamlet_1, hamlet_2 ... raised to these tiers (SETTLEMENTS.md 20)
+			SettlementPlanner.tool_tiers = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
 	var r := Report.Runner.new(self)
 	var t0 := Time.get_ticks_msec()
 	r.vw = ValleyWorld.new()
