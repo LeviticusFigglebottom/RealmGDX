@@ -37,9 +37,19 @@ e5dcbf03).
   from a downloaded archive was refused by this session's permission policy). Allow-list empty.
 - F2/F11: see history.
 
+### Tip deltas on 07954815 (tip merged onto integration in a scratch worktree, never pushed)
+
+| Tip | data_tools | Suites (pass / run) | Failures |
+|---|---|---|---|
+| combat-feel `fd177ba2` | **53/55**: save_audit tests + mapping, STALE row docs/SAVES.md:420 `game/world/dungeons/tools/roster_sheet.gd` (its write moved; fix the row) | 5/8 | test_overhaul_p6b_live_combat (FAIL), test_combat_sys (FAIL(script-error?)), test_vault_fight (FAIL) |
+| first-look `46116173` | 55/55 | 3/3 | none |
+| settle `3c972a83` | 55/55 | 3/3 (running) | none |
+| combat-anim `41ec0da3` + weapons `e6a273a0` | 55/55 each | queued | |
+| perf `046937c1` | **54/55**: fork_drift doc (47/167/155 vs 48/166/154: regenerate docs/FORK_DRIFT.md on merge, routine) | queued | |
+
 ### Core on 07954815 (this session, one suite per slot)
 
-Progress: **49/119 run, 47 pass, 2 fail** (one suite per slot; seconds include the wait for a slot).
+Progress: **81/119 run, 78 pass, 3 fail** (one suite per slot; seconds include the wait for a slot).
 
 | Suite | Result | Seconds (incl. slot wait) |
 |---|---|---|
@@ -92,6 +102,38 @@ Progress: **49/119 run, 47 pass, 2 fail** (one suite per slot; seconds include t
 | test_ws8b_barrow_save | PASS | 47 |
 | test_ws8b_species_hooks | PASS | 15 |
 | test_ws8c_lurk_lock | PASS | 12 |
+| test_ws8c_barrow_fire_save | PASS | 104 |
+| test_m4_proof | PASS | 18 |
+| test_valley_crime_chain | PASS | 13 |
+| test_valley_quest_board | PASS | 27 |
+| test_valley_deeds_live | PASS | 64 |
+| test_m4_proof_live_clock | PASS | 13 |
+| test_crime_chain | PASS | 1 |
+| test_next_day | PASS | 1 |
+| test_opening | PASS | 1 |
+| test_creator_rules | PASS | 2 |
+| test_creator_journey | PASS | 12 |
+| test_valley_spell_matter | PASS | 28 |
+| test_valley_spell_deed | PASS | 16 |
+| test_valley_fire_crew | PASS | 26 |
+| test_valley_matter_perf | PASS | 96 |
+| test_valley_spell_granary | PASS | 17 |
+| test_valley_site_draw | PASS | 53 |
+| test_valley_spell_hud | PASS | 27 |
+| test_matter_watch_moves | PASS | 0 |
+| test_valley_spell_barrow | PASS | 27 |
+| test_ws7_economy | PASS | 77 |
+| test_grounded_props | PASS | 45 |
+| test_ws5b_granary_mesh | FAIL rc=1 | 69 |
+| test_ws5b_people_save | PASS | 22 |
+| test_ws5b_watch_pursuit | PASS | 75 |
+| test_ws5b_market_price | PASS | 36 |
+| test_ws5c_one_purse | PASS | 61 |
+| test_ws5c_granary_lights | PASS | 57 |
+| test_horse_ride | PASS | 5 |
+| test_ride_pose | PASS | 5 |
+| test_valley_mounts | PASS | 131 |
+| test_flagon_door | PASS | 87 |
 
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
