@@ -892,3 +892,15 @@ suites the merges touched, and F19-F21): **54/63 pass**. Failures:
 | test_arm_clear | 604 checks, 12 failed | known open count (combat-anim README: 12) |
 | test_weapon_fit | 786 checks, 10 failed (known count), then killed by the 900 s guard after its last line | known count; the timeout is the loaded box (no row in CI) |
 
+### F25. Trial merge of the unmerged PC tips onto integration `4881c47a` (tips fetched 14:15 UTC)
+
+Integration moved to `4881c47a` (~13:30-14:00: settle r3, perf, creatures, scenes, combat-feel round nine, weapons; no
+INBOX entry). Tips ahead: combat-feel `bcaf96c5` (4), combat-anim `32a1c994` (5), perf `c0be7c8b` (2), scenes `e0bc45b3`
+(2), first-look `03fe79ac` (4), weapons `dfe22710` (2), creatures `853e7342` (5), people `c5f8fee5` (23; newest commit
+a merge of 4881c47a, not WIP). None ahead: settle, creator, ui, mount-b.
+
+**No conflict at all**: each alone, every pair, and all eight in sequence merge cleanly onto 4881c47a (throwaway
+worktree, never pushed). F22's settlement_rules.json conflict is gone (settle merged in 31313d58). data_tools on the
+all-eight tree (with this branch's gate): **56/56**. Text merges cleanly; the Godot gates of the combined tree are the
+tips' own (not run here as one tree).
+
