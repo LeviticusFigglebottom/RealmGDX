@@ -161,6 +161,8 @@ DirectiveReject directive_check(const World& w, EntityId issuer, EntityId factio
 // count_fame = false: only office, crown, heir or a ruler/heir/noble/official role (the "station" of the person).
 bool directive_officer(const World& w, EntityId person, EntityId faction, bool count_fame = true);
 void apply_directive(World& w, const Command& c);
+// The instanced battle (apply.cpp, OP_P_BATTLE open/close; GAME_PLAN §4.5). Diagnostics reason = 200 + code.
+void apply_player_battle(World& w, const Command& c);
 void expire_directives(World& w, Tick t);
 const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
 const char* directive_reject_token(u8 reason);    // "not_officer" ...

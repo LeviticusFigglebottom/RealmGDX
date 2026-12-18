@@ -63,6 +63,8 @@ public:
     Array get_directives() const;
     Dictionary get_realm_policy(int64_t faction_id) const;
     Array directive_rejections(int64_t since_index) const;
+    bool submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, int64_t enemy_army, int64_t phase_outcome, int64_t counts, int64_t client_seq);
+    Array battle_rejections(int64_t since_index) const;
     PackedStringArray directive_kinds() const;
     int64_t event_count() const;
     Array events_since(int64_t index, double min_importance, bool major_only) const;

@@ -5433,6 +5433,91 @@
         2000
       ],
       "live": true
+    },
+    {
+      "key": "politics.battle_troops_per_soldier",
+      "type": "int",
+      "default": 28,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Chronicle troops one real soldier stands for in an instanced battle: the slice is (troops of both armies) / this, between the min and max below, split between the sides by their troops (406 vs 310 -> 14 vs 11). Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        1,
+        1000
+      ]
+    },
+    {
+      "key": "politics.battle_slice_min",
+      "type": "int",
+      "default": 12,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Fewest real soldiers (both sides together) in an instanced battle. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        2,
+        40
+      ]
+    },
+    {
+      "key": "politics.battle_slice_max",
+      "type": "int",
+      "default": 30,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Most real soldiers (both sides together) in an instanced battle; the war band comes on top. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        2,
+        40
+      ]
+    },
+    {
+      "key": "politics.battle_meet_km",
+      "type": "float",
+      "default": 2.5,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "Two hostile armies within reach of the player and this close to each other (or bound for the same place) are about to fight: the battle is instanced around the player. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        0.1,
+        20.0
+      ]
+    },
+    {
+      "key": "politics.battle_leave_m",
+      "type": "float",
+      "default": 70.0,
+      "tier": "hidden",
+      "group": "politics",
+      "read_by": [
+        "ui",
+        "content.text"
+      ],
+      "scope": "player",
+      "doc": "A player farther than this from the battle's field (with his war band) has left it: the slice is closed undecided with what it has done so far. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value).",
+      "range": [
+        10.0,
+        500.0
+      ]
     }
   ],
   "rng_streams": [

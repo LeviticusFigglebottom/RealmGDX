@@ -248,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 298 knobs: 29 basic, 249 advanced and 20 hidden (29 flagged *live*, changeable during play). By scope: 271 world, 17 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 303 knobs: 29 basic, 249 advanced and 25 hidden (29 flagged *live*, changeable during play). By scope: 271 world, 22 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -400,6 +400,11 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.directive_wall_cost` | int | 0..30000 | `1000` | advanced | chronicle.politics | - | Build a wall: coin the realm's treasury pays at once to raise a town's walls by one level. *(live)* |
 | `politics.directive_wall_max` | int | 1..8 | `3` | advanced | chronicle.politics | - | Build a wall: the highest wall level a town can be raised to. *(live)* |
 | `politics.directive_min_fame` | float | 0.0..100.0 | `1.0` | advanced | chronicle.politics | - | Fame a sworn member of a realm needs to issue a directive without holding office, a noble rank or the crown. *(live)* |
+| `politics.battle_troops_per_soldier` | int | 1..1000 | `28` | hidden | ui, content.text | - | Chronicle troops one real soldier stands for in an instanced battle: the slice is (troops of both armies) / this, between the min and max below, split between the sides by their troops (406 vs 310 -> 14 vs 11). Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.battle_slice_min` | int | 2..40 | `12` | hidden | ui, content.text | - | Fewest real soldiers (both sides together) in an instanced battle. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.battle_slice_max` | int | 2..40 | `30` | hidden | ui, content.text | - | Most real soldiers (both sides together) in an instanced battle; the war band comes on top. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.battle_meet_km` | float | 0.1..20.0 | `2.5` | hidden | ui, content.text | - | Two hostile armies within reach of the player and this close to each other (or bound for the same place) are about to fight: the battle is instanced around the player. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
+| `politics.battle_leave_m` | float | 10.0..500.0 | `70.0` | hidden | ui, content.text | - | A player farther than this from the battle's field (with his war band) has left it: the slice is closed undecided with what it has done so far. Lane M instanced battle (game/world/realm/realm_battle.gd); never read by the Chronicle, so it is kept out of the world KnobTable and hash (scope player; a shared valley uses the host's value). *(scope: player)* |
 
 ### Factions (`factions`)
 

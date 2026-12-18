@@ -510,6 +510,8 @@ func _levy_home(aid: int, lv: Dictionary, lr: Dictionary, valley_sid: int, now: 
 		var nm := String(lv.names[i])
 		var u := cur.below(1000)
 		var fate := "fell" if u < int(fell_p * 1000.0) else ("hurt" if u < int((fell_p + hurt_p) * 1000.0) else "whole")
+		if String(fates.get(key, "")) == "fell":
+			fate = "fell"                              # fell on an instanced battle's field (ValleyBattle): no draw changes it
 		fates[key] = fate
 		if fate == "fell":
 			fell.append(nm)
@@ -636,6 +638,57 @@ func refresh_snapshots() -> Dictionary:
 	max_refresh_usec = maxi(max_refresh_usec, last_refresh_usec)
 	out["usec"] = last_refresh_usec
 	return out
+
+
+# ------------------------------------------------------------------ the instanced battle (ValleyBattle)
+
+## A battle's news: the board, an on-screen notice for every slot in `sid` (or within reach of it), the log. Returns
+## the text. `tpl`/`title` are keys of the herald words (data/surfacing/realm_heralds.json).
+func battle_notice(hid: String, title: String, tpl: String, vars: Dictionary, realm: int, sid: int, importance: float,
+		extra: Dictionary = {}) -> String:
+	var text := _fill(_line(tpl), vars)
+	var ttl := _fill(_title(title), vars)
+	if proclaimed.has(hid):
+		return text
+	var now := int(session.chronicle.call(&"get_tick"))
+	proclaimed[hid] = now
+	_post_board(hid, "battle", ttl, text, now)
+	for slot: int in _slots():
+		if _slot_here(slot) == sid:
+			_notify(slot, "event.Battle", text, sid, now, importance)
+	_log(hid, tpl, ttl, text, now, realm, extra)
+	if notice_poll.is_valid():
+		notice_poll.call(now * 1000)
+	return text
+
+
+## The levy resident `key` fell on a battle's field: away for good, a grief rumour in every slot in the valley.
+func levy_fell_in_battle(army_id: int, key: String, name: String, vars: Dictionary) -> void:
+	absent_keys[key] = "fell"
+	var lv: Dictionary = levies.get(army_id, {})
+	if not lv.is_empty():
+		(lv["fates"] as Dictionary)[key] = "fell"
+	var now := int(session.chronicle.call(&"get_tick"))
+	var sid := int(session.active_settlement_id)
+	var v := vars.duplicate()
+	v["name"] = name
+	for slot: int in _slots():
+		if _slot_here(slot) == sid:
+			_rumour(slot, "battle_fell_%d_%s" % [army_id, key], _fill(_rumour_line("battle_fell"), v), sid, now)
+	_apply_absence()
+
+
+func words(kind: String, key: String) -> String:
+	match kind:
+		"title":
+			return _title(key)
+		"rumour":
+			return _rumour_line(key)
+	return _line(key)
+
+
+static func fill(tpl: String, vars: Dictionary) -> String:
+	return _fill(tpl, vars)
 
 
 # ------------------------------------------------------------------ surfaces

@@ -204,6 +204,7 @@ Array Chronicle::get_parties() const {
         d["leader"] = (int64_t)p.leader; d["moving"] = p.kind != chr::PK_CARAVAN || p.order != chr::PO_IDLE;
         d["goal"] = (int64_t)p.goal; d["home"] = (int64_t)p.home; d["created"] = (int64_t)p.created;
         d["leader_name"] = p.leader && w.person_exists(p.leader) ? S(theme::person_name(w, p.leader)) : String();
+        d["morale"] = fxd(p.morale); d["strength"] = fxd(p.strength); d["in_bubble"] = (p.flags & chr::PTF_IN_BUBBLE) != 0;
         out.push_back(d);
     }
     return out;
@@ -979,7 +980,7 @@ Array Chronicle::directive_rejections(int64_t since_index) const {
     if (!ok()) return out;
     const std::vector<chr::i64>& g = ch_->world().diagnostics;
     for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
-        if (g[i + 3] < 100) continue;                      // directive rejections carry 100 + DirectiveReject
+        if (g[i + 3] < 100 || g[i + 3] >= 200) continue;   // directive rejections carry 100 + DirectiveReject
         Dictionary d;
         d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
         d["reason_code"] = (int64_t)(g[i + 3] - 100); d["reason"] = String(chr::directive_reject_token((chr::u8)(g[i + 3] - 100)));
@@ -990,6 +991,32 @@ Array Chronicle::directive_rejections(int64_t since_index) const {
 PackedStringArray Chronicle::directive_kinds() const {
     PackedStringArray out;
     for (int k = 0; k < chr::DIR_COUNT; ++k) out.push_back(String(chr::directive_kind_token((chr::u8)k)));
+    return out;
+}
+
+// ---- the instanced battle (GAME_PLAN §4.5): submit journals an OP_P_BATTLE PlayerCommand (open / close) ----
+bool Chronicle::submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, int64_t enemy_army, int64_t phase_outcome,
+                              int64_t counts, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_BATTLE;
+    pc.args[0] = our_army; pc.args[1] = enemy_army; pc.args[2] = phase_outcome; pc.args[3] = counts;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Array Chronicle::battle_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    static const char* why[] = {"ok", "not_player", "bad_army", "not_at_war", "in_battle", "not_open"};
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] < 200 || g[i + 3] > 205) continue;     // battle rejections carry 200 + code
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 200); d["reason"] = String(why[g[i + 3] - 200]);
+        out.push_back(d);
+    }
     return out;
 }
 
@@ -1061,6 +1088,9 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_realm_policy", "faction_id"), &Chronicle::get_realm_policy);
     ClassDB::bind_method(D_METHOD("directive_rejections", "since_index"), &Chronicle::directive_rejections);
     ClassDB::bind_method(D_METHOD("directive_kinds"), &Chronicle::directive_kinds);
+    // The instanced battle (GAME_PLAN §4.5) — appended at the end of the bind list.
+    ClassDB::bind_method(D_METHOD("submit_battle", "actor_id", "slot", "our_army", "enemy_army", "phase_outcome", "counts", "client_seq"), &Chronicle::submit_battle);
+    ClassDB::bind_method(D_METHOD("battle_rejections", "since_index"), &Chronicle::battle_rejections);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----
