@@ -10,7 +10,60 @@ evening. Each run records the other jobs (`ctx.txt`) and the total CPU load samp
 compared below all had CPU at 41 to 50% on average (p10 23 to 32%, p90 73 to 83%), so they are compared like with
 like, but every fps figure is a lower bound for a quiet PC.
 
-## Where I stopped (round ten, December 18, kept current after every push)
+## Where I stopped (round eleven, December 18, kept current after every push)
+
+The lead accepted round ten. Its rulings and the work items, in order:
+
+**(a) `.import` files: done** (commit 217feade).
+- 284 `.import` files are tracked: 161 sounds and 123 UI textures. They hold import settings only, and none is
+  under reference/ or refs.
+- An empty `.gdignore` is in each of the 118 `tests/results` folders. The round ten proposal said 14 folders; the
+  real count is 118, holding 133 PNGs plus 5 json/md files. Tests write there with FileAccess, and nothing loads
+  them as resources.
+- The stray-file rule (`git ls-files -o ... | grep .import`) no longer touches these files, since they are tracked.
+
+**(b) Variants plus instancing: spec written, perf side built.**
+- The spec is in `requests/worldgen.md` ("From perf, 2026-12-18"). It covers:
+  - the cap per type, culture, wealth and look;
+  - `variant` and `prefab_seed` on a part;
+  - per-instance `tint` and `wear`.
+- `VoxelCraft.instance_layer` draws repeats of one prefab as a MultiMeshInstance3D of its one shared mesh. The tint
+  is the instance colour; the wear is custom data `.r`, which waits for a material hook.
+- `RegionSites.build` instances any part with `variant` and keys a prefab by `prefab_seed`. This is data-gated:
+  nothing carries those keys until the planner emits them, so nothing changes today.
+- To measure it: `TS_ENV="REALM_MERGED_CRAFT=1" bash tools/perf/town_stress.sh ts5 copies=8 variants=1 shots=1`.
+  The copies become variants of the original's prefabs. Expect video memory to grow by roughly nothing per copy
+  instead of 175–240 MB, and look at the two PNGs (town against copy0).
+  - Run ts5 was still waiting for both window slots when I last looked. Read `.userdata/perf/ts5/log.txt` if it
+    finished. Its build had no `shots=1`, so rerun with it.
+  - If the instance tint does not show, Godot may not be multiplying the MultiMesh instance colour into COLOR for
+    this material. Check the voxel material's shader.
+
+**Next steps, in the lead's order:**
+1. **Picture comparison, then the merged mesher on by default.**
+   - Run `bash tools/perf/town_ab_photos.sh ab1 only=hamlet_2 hours=12`. It photographs the settlement with the
+     merged mesher off and on.
+   - Open the pairs and diff them. People, smoke and sway differ between runs anyway; look at the buildings'
+     faces and edges.
+   - If clean, change `merged_on()` in `game/world/grammar/voxel_craft.gd` to default on, keeping
+     `REALM_NO_MERGED_MESH=1` as the off switch.
+   - Then re-run the inn suites, test_region_valley_build and test_valley_site_draw (they count vertices).
+   - Then rebake the shipped cache if `test_shipped_cache_fresh` fails. The craft cache holds volumes, not meshes,
+     so it should not.
+2. **Native batching helper.** `Kit.Batch.add_mesh` costs about 80 ms a house: read-back 25 ms, then array copies
+   and growth.
+   - The plan is a small native `MeshBatch` (RefCounted, std::vector buffers reserved once):
+     - `add_arrays(arrays, xf, glow)` transforms positions, normals and UV2 and offsets the indices in C++;
+     - `commit(mat, glow_mat)` returns the ArrayMesh.
+   - Kit.Batch calls it when `ClassDB.class_exists("MeshBatch")`.
+   - Build it with the hymn DLL build (see round nine: `gdxbuild.sh` from the session scratchpad, which is now
+     shared between lanes. Copy it into the worktree first).
+3. **24 copies:** `town_stress.sh ts6 copies=24` (with and without `variants=1`).
+4. **The residents' wake:** the tool prints `TOWN_STRESS wake one town (N residents): X ms`. If that is long for
+   a city-sized cast, spread `SettlementCrowd._wake` over frames: the graph first, then residents in chunks,
+   `tw.live` once all are in.
+
+## Where I stopped (round ten, December 18, superseded by round eleven above)
 
 Branch `claude/prod-perf`. The last merged integration is 4881c47a (merge commit c0be7c8b). The round ten commit sits
 on top of that. Whoever picks this lane up: the lead's round ten has three items. Their state:
