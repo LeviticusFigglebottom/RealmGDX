@@ -92,19 +92,27 @@ static func _drying_rack(craft: Craft, sd: int) -> Dictionary:
 	return craft._finish(p)
 
 
-## Nets hung to dry between three poles, a cork float line along the top, a coil of rope at the foot.
+## Nets hung to dry between three poles, a cork float line along the top, a coil of rope at the foot. Round four:
+## the old net was a close checker 2.1 m high that read as a screen beside a house; now 1.6 m poles, an open diamond
+## mesh (one strand in four) that hangs in a deeper belly, and a weighted foot line, so it reads as netting.
 static func _net_poles(craft: Craft, sd: int) -> Dictionary:
 	var p := Craft.Pen.new(craft.pal, 64, 48, 24, sd)
 	for px: int in [-22, 0, 22]:
-		p.box(&"oak", px, 0, 0, px, 34, 0)
+		p.box(&"oak", px, 0, 0, px, 26, 0)
 	p.col_mark()
 	for x in range(-21, 22):
-		var sag := int(round(3.0 * sin(float(x + 22) / 22.0 * PI)))
-		for y in range(6, 31 - absi(sag)):
-			if (x + y) % 3 == 0 or (x - y) % 4 == 0:
+		if x == 0:
+			continue
+		var sag := int(round(2.0 * sin(float(absi(x)) / 22.0 * PI)))          # the top line dips between poles
+		var belly := int(round(5.0 * sin(float(absi(x)) / 22.0 * PI)))        # the net's foot hangs lower mid-span
+		var top := 24 - sag
+		var foot := 12 - belly
+		for y in range(foot, top):
+			if (x + y + sd) % 4 == 0 or (x - y + 64) % 4 == 0:
 				p.vol.set_voxel(p.cx + x, p.gy + y, p.cz, p.one(&"rope", x + y))
+		p.vol.set_voxel(p.cx + x, p.gy + foot, p.cz, p.one(&"oak", x))           # the weighted foot line
 		if x % 5 == 0:
-			p.fill(p.one(&"plank", x), x, 31 - absi(sag), 0, x, 32 - absi(sag), 0)
+			p.fill(p.one(&"plank", x), x, top, 0, x, top + 1, 0)                 # the corks
 	p.drum(&"rope", 14, 6, 0, 2, 3.0, 1.0)
 	return craft._finish(p)
 
