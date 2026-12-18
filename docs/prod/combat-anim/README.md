@@ -381,3 +381,45 @@ The owner's direction (third person like Dark Souls, one stance per weapon class
 
 - The longsword's own keys for the left, overhead and thrust blows, and the heavy-blow ground rule (stop at 0 to -3 cm). The family wrist keys (80-132 degrees on the right hand). Bow draw at full stretch. Other weapons and the enemies.
 - Seen from behind, the spear is hidden by the body while it is pointed at the foe. Lead's call.
+
+## Round six (12-17, late night): arms out of the chest again, the longsword's own blows, rider, drawn step
+
+### What a player will notice
+
+- Arms no longer run through the chest in sword-and-shield, axe, mace and dagger blows. Round five had caused this.
+- The longsword has its own left, overhead and thrust blows, and its right blow is redrawn. Both hands stay in front of the chest. At the ready the point goes back past the right hip, only a little down.
+- On horseback the rider's legs hang long: the knee is below the hip and the heel under the hip. A drawn one-handed weapon is carried outward and up, clear of the horse's neck and shoulder.
+- A blow's lunge stops short of a wall or a foe directly in front.
+
+### Code
+
+- `RigPoseKit._wrist_pole`: to keep the wrist within its limit, it swings the elbow around the shoulder-wrist line. Round five could swing the elbow inward, beside or behind the chest, which put the upper arm through the ribs. That broke test_arm_clear: 80 failures against 0 before, and I wrongly reported it as 12 because my gate script cut off the output. Now an elbow beside or behind the chest may not come more than `ELBOW_IN` (0.4 voxels) nearer the midline. An elbow in front of the chest may still cross it.
+- `RigStances`:
+  - `great_left/overhead/thrust_*` are new; `great_right_*` is redrawn.
+  - The longsword ready and `_R_CROSS_GUARD` hold the hands in front of the belly.
+  - `RIDE.blade_r` is new.
+- `rig_style_defaults.gd` `ride`: thighs forward and down; knee bend 84.
+- `VoxelRig.step_room` and `RigActor._step_room`: while a blow is live, one ray at the waist clamps the drawn hips 3 cm short of what it hits (layers 1 and actor).
+- `test_weapon_fit` ground rule: a light blow may go no lower than -2 cm. A heavy two-handed blow (longsword, Dane axe, Lucerne hammer, halberd, spear) may touch the ground with its tip, 0 to 3 cm in.
+- New `test_step_room`: reach per class, and the wall check. `test_ride_pose` gains KNEE and SWORD checks; it is built on the creatures lane's drawn-horse version (merged from claude/prod-creatures 6703be70).
+
+### Gates (headless, soldier unless noted)
+
+- step_room 6/6.
+- soles 136/136; cost 23.6 us per figure per tick.
+- shoulder 302/302.
+- swing_contact 30/30.
+- test_rig 174/174.
+- relaxed 176/176.
+- ride 37/37.
+- npc 8/8, telegraph 17/17, events 11/11, bow 8/8, figures 95/95.
+- arm_clear 295/302: only the longsword, its left arm's line 1.04-1.31 voxels inside the torso (limit 1.0) at the block and early in the wind-ups.
+- weapon_fit 3p, 13 of 514 failed:
+  - longsword left-blow edge 29-33 deg;
+  - longsword overhead ground -10 / -17 cm;
+  - longsword heavy thrust point 29 deg;
+  - arming sword heavy right edge 63 deg;
+  - Dane axe edge 25-36 deg;
+  - dagger heavy right edge 65 deg;
+  - kite shield heavy right cross.
+- windup face 92/98: the one-handed backhand wind-up (`blade left`) and one frame of the staff's storm gesture. Both came from the elbow rule above. Not yet fixed.
