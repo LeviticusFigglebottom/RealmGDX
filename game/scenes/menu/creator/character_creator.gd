@@ -107,7 +107,7 @@ func open(seed_val: int, names: Array = [], keep: Dictionary = {}) -> void:
 		creator = keep.duplicate(true)
 	else:
 		creator = CreatorRules.default_creator()
-		creator.appearance = HeroLook.random_appearance(seed_val)
+		creator.appearance = young_adult(HeroLook.random_appearance(seed_val), seed_val)
 		creator.name = name_suggestions[0] if not name_suggestions.is_empty() else FALLBACK_NAMES[absi(seed_val) % FALLBACK_NAMES.size()]
 		creator = CreatorRules.finalize(creator)
 	page = "look"
@@ -117,6 +117,20 @@ func open(seed_val: int, names: Array = [], keep: Dictionary = {}) -> void:
 	if is_inside_tree():
 		_refresh_preview(true)
 		_rebuild_page()
+
+
+## The first face a New Journey shows is a young adult (lead's ruling, round eight: it was a white-bearded elder before
+## anything was chosen): grey or white hair takes a colour of youth, picked from the same seed. Presets, Randomise and
+## the player's own choices still reach every colour.
+static func young_adult(appearance: Dictionary, seed_val: int) -> Dictionary:
+	var a := appearance.duplicate(true)
+	var hair: Dictionary = a.get("hair", {}) as Dictionary
+	if String(hair.get("colour", "")) in ["grey", "white"]:
+		var dark: bool = String(a.get("skin", "")) in ["bronze", "umber", "ebony"]
+		var pool: Array = ["black", "dark_brown"] if dark else ["black", "dark_brown", "brown", "auburn", "ginger", "blond"]
+		hair["colour"] = String(pool[absi(seed_val * 7 + 3) % pool.size()])
+		a["hair"] = hair
+	return HeroLook.normalize(a)
 
 
 func result() -> Dictionary:
