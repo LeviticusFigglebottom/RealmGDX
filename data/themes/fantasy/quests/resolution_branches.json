@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-quest-resolutions/1",
  "theme": "fantasy",
- "doc": "How each quest situation kind can be resolved (M5BeatEngine._build_resolution_options): per kind, 3+ branches across the diplomatic, violent, dark and lawful categories. label and hook are #token# templates; coin is the reward in the theme's purse unit; deed is a chronicle deed kind; consequence a quests/consequences id. Order matters (seeded picks index it). Moved out of game/quests/m5_beat_engine.gd (docs/prod/theme/AUDIT.md finding 31). prose: the callback line (place, solver as %s), who settles a quest nobody took (moot_solvers), contest prizes, and the official used when the quest nouns name none; seeded picks index the lists.",
+ "doc": "How each quest situation kind can be resolved (M5BeatEngine._build_resolution_options): per kind, 3+ branches across the diplomatic, violent, dark and lawful categories. label and hook are #token# templates; coin is the reward in the theme's purse unit; deed is a chronicle deed kind; consequence a quests/consequences id. Order matters (seeded picks index it). Moved out of game/quests/m5_beat_engine.gd (docs/prod/theme/AUDIT.md finding 31). prose: the callback line (place, solver as %s), who settles a quest nobody took (moot_solvers), contest prizes, and the official used when the quest nouns name none; seeded picks index the lists. site_outskirts / site_wolf_ridge: the #site# binding of a threat quest (%s is the place), the second for the wolf threat (finding 55).",
  "kinds": {
   "shortage": [
    {
@@ -749,6 +749,8 @@
   ],
   "official_fallback": [
    "reeve"
-  ]
+  ],
+  "site_outskirts": "%s Outskirts",
+  "site_wolf_ridge": "The Wolf Ridge above %s"
  }
 }

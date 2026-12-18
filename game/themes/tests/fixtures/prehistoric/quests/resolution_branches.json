@@ -45,6 +45,8 @@
   ],
   "official_fallback": [
    "elder"
-  ]
+  ],
+  "site_outskirts": "the hunting grounds of %s",
+  "site_wolf_ridge": "the wolf rocks above %s"
  }
 }

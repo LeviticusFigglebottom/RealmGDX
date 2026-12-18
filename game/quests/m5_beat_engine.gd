@@ -1241,7 +1241,7 @@ func _build_bindings(
 		cult_name = String(cd.get("name", cult_name))
 		cult_symbol = String(cd.get("symbol", cult_symbol))
 
-	var site_name := ("The Wolf Ridge above %s" % place_name) if (sit_kind == "threat" and subkind == 1) else ("%s Outskirts" % place_name)
+	var site_name := (String(beat_prose().get("site_wolf_ridge", "%s")) % place_name) if (sit_kind == "threat" and subkind == 1) else (String(beat_prose().get("site_outskirts", "%s")) % place_name)
 	var prize_name := String(_Rng.pick_from(_prose_list("contest_prizes", ["a prize"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 25, 0))
 
 	return {

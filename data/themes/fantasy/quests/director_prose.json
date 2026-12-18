@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-quest-director-prose/1",
  "theme": "fantasy",
- "doc": "Stand-in prose QuestDirector uses when the quest catalog has no line: complication titles and prose keyed '<situation>:<complication>', fallback beat prose keyed '<template>.<beat>', and fixed bindings. #token# templates. Moved out of game/quests/quest_director.gd (docs/prod/theme/AUDIT.md finding 32). organic_resolution: the cause line of a quest the world settled alone, per situation kind ('_' for any other; %s is ' in <place>' or ''). bindings.official_fallback: the official named when the quest nouns have none.",
+ "doc": "Stand-in prose QuestDirector uses when the quest catalog has no line: complication titles and prose keyed '<situation>:<complication>', fallback beat prose keyed '<template>.<beat>', and fixed bindings. #token# templates. Moved out of game/quests/quest_director.gd (docs/prod/theme/AUDIT.md finding 32). organic_resolution: the cause line of a quest the world settled alone, per situation kind ('_' for any other; %s is ' in <place>' or ''). bindings.official_fallback: the official named when the quest nouns have none. site_outskirts / site_wolf_ridge: the #site# binding of a threat quest (%s is the place), the second for the wolf threat (finding 55).",
  "complication_titles": {
   "shortage:feud": "Accusations of Hoarding",
   "shortage:heresy": "Doomsday Preacher",
@@ -72,7 +72,9 @@
   "prize": "silver",
   "official_fallback": [
    "reeve"
-  ]
+  ],
+  "site_outskirts": "%s Outskirts",
+  "site_wolf_ridge": "The Wolf Ridge above %s"
  },
  "organic_resolution": {
   "missing_person": "Resolved organically%s — the missing person was found or returned home without player intervention",

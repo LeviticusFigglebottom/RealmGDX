@@ -582,9 +582,9 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	var item_token := _pick_from(tokens_pool, world_seed, sid, _Rng.STREAM_CNT_TEXT, 16)
 	var med_pool: Array = goods_by_tag.get("medicine", ["feverfew"])
 	var med_name := _pick_from(med_pool, world_seed, sid, _Rng.STREAM_CNT_TEXT, 17)
-	var site_name := "%s Outskirts" % place_name if sit_kind == "threat" else place_name
+	var site_name := String(_prose("bindings").get("site_outskirts", "%s")) % place_name if sit_kind == "threat" else place_name
 	if sit_kind == "threat" and subkind == 1:
-		site_name = "The Wolf Ridge above %s" % place_name
+		site_name = String(_prose("bindings").get("site_wolf_ridge", "%s")) % place_name
 
 	var bindings := {
 		"place": place_name,

@@ -72,7 +72,9 @@
   "prize": "red ochre",
   "official_fallback": [
    "elder"
-  ]
+  ],
+  "site_outskirts": "the hunting grounds of %s",
+  "site_wolf_ridge": "the wolf rocks above %s"
  },
  "organic_resolution": {
   "missing_person": "Settled by the band itself%s",
