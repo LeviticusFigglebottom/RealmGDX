@@ -96,7 +96,8 @@ func _run() -> void:
 						bare += 1
 			elif ch is OmniLight3D:
 				lights += 1
-	_ok(meshes >= parts and bare == 0, "the craft is drawn: %d meshes for %d parts, %d surfaces, %d without a material, %d lights" % [meshes, parts, surfaces, bare, lights])
+	# A dressed site draws its buildings as one mesh and its props with the dressing as another (SettlementDress).
+	_ok(meshes >= 2 and surfaces >= meshes and bare == 0, "the craft is drawn: %d meshes for %d parts, %d surfaces, %d without a material, %d lights" % [meshes, parts, surfaces, bare, lights])
 	# ---- 2 it stands
 	var w := vw.get_world_3d()
 	var roofless := 0

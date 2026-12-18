@@ -346,7 +346,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 		cx.solid.append([fr, "field"])
 	var pens: Array = []
 	for row: Dictionary in SettlementAnimals.plan(rec, design.seed_val):
-		if bool(row.get("pen", false)) and row.get("at") is Vector2:
+		if bool(row.get("ring", row.get("pen", false))) and row.get("at") is Vector2:
 			pens.append(row)
 	var summary := {"yards": [], "paddocks": [], "styles": {}, "repeats": 0, "entrance": Vector2.INF, "rails": 0}
 	_styles(cx, summary)

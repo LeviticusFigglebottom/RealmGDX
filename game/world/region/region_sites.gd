@@ -463,6 +463,7 @@ func prefab(part: Dictionary) -> Dictionary:
 	job.craft = Craft.new()
 	job._src_hash = src
 	job._specs = [part.duplicate(true)]
+	job.keys = [key]                     # _grow reads the prefab cache by key (since the perf lane's user cache)
 	job.built.resize(1)
 	job._grow(0)
 	var out: Dictionary = job.built[0]
@@ -493,6 +494,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 	var faces := PackedVector3Array()
 	var dressed := st.has("dress")       # a dressed settlement site: its small props join the dress mesh (one draw)
 	var dbatch := Kit.Batch.new()
+	var sbatch := Kit.Batch.new()        # and its buildings one mesh that casts shadows (one draw a pass, not one a house)
 	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
@@ -508,8 +510,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 		var msh: ArrayMesh = pf["mesh"]
 		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
-		if dressed and String(p["kind"]) != "structure":
-			dbatch.add_mesh(msh, xf)
+		if dressed:
+			(sbatch if String(p["kind"]) == "structure" else dbatch).add_mesh(msh, xf)
 		else:
 			var mi := MeshInstance3D.new()
 			mi.name = String(p["id"])
@@ -532,6 +534,11 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 			node.add_child(ol)
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
+	if dressed and not sbatch.is_empty():
+		var smi := MeshInstance3D.new()
+		smi.name = "Structures"
+		smi.mesh = sbatch.commit(mat, glow_mat)
+		node.add_child(smi)
 	if dressed:
 		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys)
 	var batch := Kit.Batch.new()
