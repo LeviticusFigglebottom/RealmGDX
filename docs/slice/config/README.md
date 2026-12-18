@@ -11,8 +11,12 @@ gets, or it is not offered.**
 
 ## Sixth session (2026-12-18)
 
-- Merged integration `abe8c832`, `07954815` and `2b115976` (no conflicts; the c-config hooks in `main_menu.gd` and
-  `living_valley.gd` are still in place; toolchain rebuilt after `2b115976`, which changed `gdx/`).
+- Merged integration `abe8c832`, `07954815`, `2b115976` and `c8ac3ee2` (one conflict, `rig_actor.gd`: integration
+  rewrote it from CRLF to LF; took theirs and re-added the c-config preload and `merge_combat` call; the hooks in
+  `main_menu.gd` and `living_valley.gd` are still in place; toolchain rebuilt after each merge that changed `gdx/` or
+  added classes). Line numbers in "Shared files edited" are on the `c8ac3ee2` merge.
+- `c8ac3ee2` made `ValleyWorld.build_valley` adopt the plan's hamlets as the session's roster (`_adopt_plan_roster`)
+  before it counts the places a player can arrive in; the region test's R1 builder does the same (R0 caught it).
 - Finished the WIP `e904a04a`: the schema gives each of the 19 rules the country round Belorgard reads (the region:
   `game/world/region/`, cloud F's `game/world/settlement/`) a second reach, `reach_region: "live"` with `proof_region`.
   `reach` stays what the rule does in the shipped default (region off); `reach_region` is what it does when
@@ -50,6 +54,9 @@ default (region off), proof in the core list. *chronicle* = the rule changes the
 valley adopts (book, map, people, prices, caravans, the hamlets' names): `test_config_chronicle_reach`. *region-live*
 = with the region on, two values give two different countries round Belorgard: `test_config_region_reach` (R1; R2
 shows the same rules leave the region-off valley as shipped). *pending* = no row while the region is off.
+Lane-owned edits this session: `schema.json` (`reach_region`, `proof_region`, `reach_waits_on` on 19 knobs),
+`schema_config.gd` (`region_view`, `region_offered`, `is_offered`), `config_reach.py` + its pytest, the core-list row
+for `test_config_region_reach` in `run_godot_headless_ci.ps1`, the two suites' client-prefs counts.
 
 | group | live (region off; proof) | chronicle only (region off) | region-live (offered when the region is on; `test_config_region_reach` R1 facet) | pending, and on whom |
 |---|---|---|---|---|
@@ -276,6 +283,19 @@ default's shipped field is the right one under any climate (no stale world, noth
 keyed by its own kind and seed. Nothing this branch changes moves the default journey's generated output:
 `tools/ci/shipped_cache_check.sh` rebakes byte-identical (see Gates); `CONTENT_VERSION` untouched.
 
+## Gates (sixth session)
+
+Linux cloud box, Godot 4.8-beta5 through the shared slot limiter, 2026-12-18, other lanes running. Head: this branch
+with integration `c8ac3ee2` merged (`6362897c`; the region test after its fix at `997e434f`, the only change since).
+
+| gate | result |
+|---|---|
+| `data_tools_ci.sh` (includes `config_reach` pytest 15/15 and `check`) | **57/57** on `6362897c`; `config_reach check`: 43 live, 47 chronicle, 185 pending; 88 offered (101 with the region on, 19 region-live); 0 errors, 39 warnings (W1) |
+| `overhaul_checks_ci.sh` | exit 0 on `6362897c`; pytest 69/69; rig_scale PASS, road_vignettes PASS; gear_clearance / ground_confetti / perf_budget / ui_layout NEEDS_PC (by design) |
+| config suites (`tests/config_live/` 9 + `test_config_validator_and_calendar_hud`) | on `6362897c`: menu_offer, live_people, live_quests, live_magic, live_combat, live_world, chronicle_reach, seed_worlds, validator_and_calendar_hud PASS; region_reach FAIL there (R0 / R3: `places` 1 against 4, the `_adopt_plan_roster` change), fixed in `997e434f`: **PASS 38/38** (511 s; was 1789 s and 2 failures on the WIP) |
+| menu / journey suites | `test_m6_integrated` PASS (after the 40 -> 43 prefs count; failed 3 checks on the integration head itself), `test_journey_continuity`, `test_flagon_door`, `test_pad_creator`, `test_creator_journey` PASS, all on `6362897c` |
+| delta | the lane changed the menu's offer rule (`schema_config.gd`) and added schema fields the C++ and the validator ignore (`gen_knob_ids --check` and datalint in data_tools pass); the suites that drive the menu's schema config are the menu / journey row above. No field, craft or dungeon generation changed: `CONTENT_VERSION` untouched, `shipped_cache_check.sh` not rerun |
+
 ## Gates (fifth session)
 
 On this branch with integration `0df08346` merged (`5a786fd9`, plus the `reach_waits_on` text in `5f62ad36`); Linux
@@ -310,14 +330,14 @@ and two integration merges, so these numbers do not cover them.
 
 | file | function | lines (this branch) | change |
 |---|---|---|---|
-| `game/scenes/menu/main_menu.gd` | consts | 38 | `const JourneyKnobsT := preload("res://core/journey_knobs.gd")` |
-| `game/scenes/menu/main_menu.gd` | `prepare_spawn_picker` | 848, 850 | `or JourneyKnobsT.watch_world_stale(...)`; `start_watch_world(JourneyKnobsT.prologue_years(schema_config))` |
-| `game/scenes/menu/main_menu.gd` | `launch_new_world` | 870, 872 | same two |
-| `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1900 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
-| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2412, 2415 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
-| `game/scenes/valley/living_valley.gd` | `_ready` | 490 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
-| `game/scenes/valley/living_valley.gd` | `_bind_hud_orchestrator` (ctx `"biome_id"`) | 1235 | `String(world.biome_id)` -> `session.surface_biome(String(world.biome_id))` (unchanged when the journey sets no climate) |
-| `game/actors/player/rig_actor.gd` (not `game/rig/`; CRLF kept) | consts; `setup` | 29, 176 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
+| `game/scenes/menu/main_menu.gd` | consts | 39 | `const JourneyKnobsT := preload("res://core/journey_knobs.gd")` |
+| `game/scenes/menu/main_menu.gd` | `prepare_spawn_picker` | 882, 884 | `or JourneyKnobsT.watch_world_stale(...)`; `start_watch_world(JourneyKnobsT.prologue_years(schema_config))` |
+| `game/scenes/menu/main_menu.gd` | `launch_new_world` | 904, 906 | same two |
+| `game/scenes/menu/main_menu.gd` | `_build_new_game_view` (Next button) | 1965 | `set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(...) and ... else STEP_ORIGIN)` |
+| `game/scenes/menu/main_menu.gd` | `_rebuild_advanced_body` | 2511, 2514 | stale check in `needs_boot`; `start_watch_world(prologue_years)` |
+| `game/scenes/valley/living_valley.gd` | `_ready` | 500 | `preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)` |
+| `game/scenes/valley/living_valley.gd` | `_bind_hud_orchestrator` (ctx `"biome_id"`) | 1273 | `String(world.biome_id)` -> `session.surface_biome(String(world.biome_id))` (unchanged when the journey sets no climate) |
+| `game/actors/player/rig_actor.gd` (not `game/rig/`; LF since integration `c8ac3ee2`, which converted the file: the merge took theirs and re-added the two lines) | consts; `setup` | 29, 184 | preload; `_JourneyKnobs.merge_combat(self)` after `config = ...` |
 | `game/scenes/hamlet/hamlet_demo.gd` | member vars | 66 | `var hamlet_overrides: Dictionary = {}` |
 | `game/scenes/hamlet/hamlet_demo.gd` | `apply_session_config` | 416, 417 | keep `cfg["overrides"]` in `hamlet_overrides` |
 | `game/scenes/hamlet/hamlet_demo.gd` | `load_history` (SiteSource cfg) | 584 | `sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),` |
