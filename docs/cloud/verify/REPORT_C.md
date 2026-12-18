@@ -29,7 +29,9 @@ e5dcbf03).
 - **F19 (new, real): test_combat_sys 108/120 on 07954815** (combo chains and rhythm, 9 checks; then a SCRIPT ERROR at
   test_combat_sys.gd:342 that the new rule catches). The test pins the old arming-sword numbers; combat-feel's accepted
   timing table changed them. Owner: combat-feel. Details below.
-- test_ai_round_three R3-PERF-02 (p95 4.38 ms vs 4 ms at load ~9): the known load-timing case, rerun alone queued.
+- test_ai_round_three R3-PERF-02 (p95 4.38 ms vs 4 ms at load ~9): the known load-timing case; test_ws5b_granary_mesh (F10,
+  load); test_talk_face_hamlet H1 (slid 0.237 m vs < 0.15 m after the talk opens; stop frame 20 is in limit): passed on
+  e5dcbf03, likely load (physics catch-up), rerun alone queued after the core list.
 - F18 (new): trial merge of the unmerged tips onto abe8c832. combat-feel `4f80cbb3` no longer merges onto integration
   alone (scenes' swing move and dungeon roster are in abe8c832: F17 points 2-4 are now combat-feel x integration);
   three new small conflicts (weapons x combat-anim comment line, perf x settle craft-job cache key, weapons x people
@@ -44,13 +46,13 @@ e5dcbf03).
 |---|---|---|---|
 | combat-feel `fd177ba2` | **53/55**: save_audit tests + mapping, STALE row docs/SAVES.md:420 `game/world/dungeons/tools/roster_sheet.gd` (its write moved; fix the row) | 5/8 | test_overhaul_p6b_live_combat (FAIL), test_combat_sys (FAIL(script-error?)), test_vault_fight (FAIL) |
 | first-look `46116173` | 55/55 | 3/3 | none |
-| settle `3c972a83` | 55/55 | 12/12 (running) | none |
+| settle `3c972a83` | 55/55 | 12/13 | test_region_valley_build (FAIL) |
 | combat-anim `41ec0da3` + weapons `e6a273a0` | 55/55 each | queued | |
 | perf `046937c1` | **54/55**: fork_drift doc (47/167/155 vs 48/166/154: regenerate docs/FORK_DRIFT.md on merge, routine) | queued | |
 
 ### Core on 07954815 (this session, one suite per slot)
 
-Progress: **85/119 run, 82 pass, 3 fail** (one suite per slot; seconds include the wait for a slot).
+Progress: **105/119 run, 100 pass, 5 fail** (one suite per slot; seconds include the wait for a slot).
 
 | Suite | Result | Seconds (incl. slot wait) |
 |---|---|---|
@@ -139,6 +141,26 @@ Progress: **85/119 run, 82 pass, 3 fail** (one suite per slot; seconds include t
 | test_shipped_cache | PASS | 30 |
 | test_shipped_cache_fresh | PASS | 94 |
 | test_first_ten_minutes | PASS | 369 |
+| test_first_ten_minutes_stress | PASS | 427 |
+| test_core_init_counts | PASS | 33 |
+| test_world_furnished_inn | PASS | 38 |
+| test_ws3_talk | PASS | 39 |
+| test_ws3_dialogue_s09 | PASS | 2 |
+| test_ws3_valley_talk_live | PASS | 70 |
+| test_ws3_hamlet_talk_live | PASS | 157 |
+| test_orientation_line | PASS | 14 |
+| test_orientation_live | PASS | 168 |
+| test_talk_face_valley | PASS | 76 |
+| test_talk_face_hamlet | FAIL rc=1 | 170 |
+| test_ws9_prop_baker | PASS | 1 |
+| test_ws9_census_dungeon | PASS | 41 |
+| test_ws9_census_inn | PASS | 45 |
+| test_ws9_census_valley | PASS | 75 |
+| test_ws9_census_hamlet | FAIL rc=1 | 174 |
+| test_waystone_stones | PASS | 59 |
+| test_prop_collision | PASS | 81 |
+| test_inn_purse | PASS | 206 |
+| test_ws9b_casters | PASS | 1 |
 
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
