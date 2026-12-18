@@ -109,7 +109,8 @@ func _foot(ft: StringName, lo: StringName, x: float, side: int, bare: bool) -> v
 	var out := side * 0.12
 	if bare:
 		var sk := m(&"skin")
-		o.cone(ft, sk, Vector3(x, 2.1, -0.1), 0.86 * r, Vector3(x, 0.9, -0.35), 0.82 * r)
+		# the ankle goes up into the trouser leg narrower than its hem (0.88 by 0.98 at 1.7), so no skin stands on the cloth
+		o.cone(ft, sk, Vector3(x, 2.1, -0.04), 0.7 * r, Vector3(x, 0.9, -0.35), 0.82 * r)
 		o.ell(ft, sk, Vector3(x + out, 0.62, 0.75), Vector3(0.98 * r, 0.68, 1.75), {k = 0.4})
 		o.box(ft, sk, Vector3(x + out, 0.1, 0.4), Vector3(0.85 * r, 0.12, 1.7), 0.1, {k = 0.3, shade = 0.4})
 		for i in 4:

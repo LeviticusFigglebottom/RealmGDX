@@ -284,6 +284,8 @@ func _person(who: String, d: Dictionary, poses: Dictionary, posed: bool) -> void
 			first += int(f.ops._counts[i])
 		print("  seed %d of %d people; slots %s; the body's skin is %s, material 0 is %s" % [lk.seed, 0, lk.slots, (f.ops._colors[first] as Color).linear_to_srgb().to_html(false), (f.ops._colors[0] as Color).linear_to_srgb().to_html(false)])
 	var why := _no_collar(f)
+	if why == "" and String(f.spec.get("back", "")) != "":
+		_tally("collar behind the neck NOT MEASURED: a %s is carried there" % f.spec.back, who)
 	var c := _collar(f)
 	if why != "":
 		_tally("collar NOT MEASURED: made to stand off or covered by a " + why, who)
@@ -490,6 +492,18 @@ func _planted(poses: Dictionary, all: Array) -> void:
 				"toe": fit = f.spec.mats.has(&"boot") and not f.spec.clogs
 			if not fit:
 				continue
+			if site == "elbow":
+				# A bare forearm is skin beside its sleeve by right, so a lump on it is no fault. The fault at an elbow is the
+				# fold: the forearm laid into the upper arm. Folded to a right angle nothing may be called; folded shut it must be.
+				for deg: float in [90.0, 150.0, 165.0, 178.0]:
+					var bent := {StringName("fold %d" % int(deg)): {&"lower_arm_r": Vector3(-deg_to_rad(deg), 0, 0)}}
+					var got := String(_verdict(e[1], bent, "", 0.0)[1]).split(", ")
+					print("planted an elbow folded %d degrees on %s: caught by: %s" % [int(deg), e[0], ", ".join(got)])
+					if deg <= 90.0:
+						check(not "posed" in got, "%s: an elbow bent to a right angle is called a fault" % e[0])
+					elif deg >= 178.0:           # between, the forearm lies on the front of the sleeve and is let pass: printed, not judged
+						check("posed" in got, "%s: a forearm folded %d degrees into its upper arm is not noticed" % [e[0], int(deg)])
+				break
 			var sound := String(_verdict(e[1], some, "", 0.0)[1]).split(", ")
 			for cm: float in [0.5, 1.0]:
 				var v := _verdict(e[1], some, site, cm)
@@ -521,6 +535,7 @@ func _planted(poses: Dictionary, all: Array) -> void:
 			f.sculpt()
 			var before := _collar(f)
 			var neck := 0.0
+			# the neck's own width just under its joint: skin, or the band that turns with the head
 			for v: float in _reach(f, [&"head"], &"head", -0.2, 0.0, Vector3(0, 0, -0.15), -2):
 				neck = maxf(neck, v)
 			f.ops.physique = {}
@@ -723,6 +738,22 @@ func _through(f: FigureSculpt, rig: VoxelRig, mine: Node3D, sk: Array, near: Arr
 					wide = maxf(wide, v)
 				_ends[o] = wide + 0.25
 			ball = _ends[o]
+		if shut:
+			# Folded shut, the far side of the forearm comes out through the front of the sleeve, where a forearm merely laid on
+			# it is let pass. What tells them apart is the forearm's own middle: 12 cm and more from the elbow it has no
+			# business inside the upper arm.
+			for y: float in [2.0, 2.2, 2.4, 2.6]:
+				var mid := to * Vector3(0, -y, 0)
+				if (f.sculptor.call(&"surface_at", bi, PackedVector3Array([mid])) as PackedInt32Array)[0] == 0:
+					continue
+				var sunk := 0.0
+				while sunk < 1.5 and (f.sculptor.call(&"surface_at", bi, PackedVector3Array([mid + Vector3(0, 0, sunk + 0.05)])) as PackedInt32Array)[0] != 0:
+					sunk += 0.05
+				hits += 1
+				deep = maxf(deep, sunk)
+				where = mid - to.origin
+				if tell:
+					print("  the middle of the forearm, %.1f from the elbow, lies %.0f mm inside %s" % [y, sunk * S * 1000.0, o])
 		for i in n:
 			if (at[i].y - to.origin.y) * back > rim and a[i] == 0 and (b[i] if b[i] != 0 else c[i]) not in [0, SKIN]:
 				if (folded and at[i].z < -0.8) or (shut and at[i].z > 0.5) or pts[i].length() < ball:
@@ -831,6 +862,7 @@ func _collar(f: FigureSculpt) -> Array:
 	var most := -1.0
 	var necks := 0
 	var at := ""
+	var carried := String(f.spec.get("back", "")) != ""
 	for row in 6:
 		var y := 0.15 * row
 		var above := y > 0.29              # below this the shoulder itself rises to the neck: there only open air counts
@@ -845,8 +877,10 @@ func _collar(f: FigureSculpt) -> Array:
 				t.append(p + up)
 			var hd: PackedInt32Array = f.sculptor.call(&"surface_at", head, line)
 			var tr: PackedInt32Array = f.sculptor.call(&"surface_at", torso, t)
+			# the neck is what turns with the head, skin or a band round it (a neckcloth, a closed collar's own band), and the
+			# trunk's skin where the throat lies open
 			var neck := 0.0
-			while int(neck) < 60 and hd[int(neck)] == SKIN:
+			while int(neck) < 60 and (hd[int(neck)] != 0 or tr[int(neck)] == SKIN):
 				neck += 1
 			necks += 1 if neck > 0 else 0
 			# what hangs on the back is further off than a collar can be
@@ -855,6 +889,8 @@ func _collar(f: FigureSculpt) -> Array:
 				if tr[i] != 0 and tr[i] != SKIN and tr[i] != VoxelPalette.Surface.WOOD + 1:
 					cloth = i + 1
 			var gap := 0
+			if carried and cos(a) < 0.0:
+				continue                           # what is carried on the back (a quiver, a shield, a pick) stands off the nape by right
 			if neck > 0 and cloth > int(neck):
 				rims += 1
 				most = maxf(most, 0.0)

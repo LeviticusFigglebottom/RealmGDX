@@ -35,6 +35,11 @@ func _run() -> void:
 			"pose": pose = StringName(a.get_slice("=", 1))
 	var d := {}
 	var cast: Array = (load("res://rig/figure/tests/test_body_rules.gd") as GDScript).people()
+	if who.begins_with("stranger"):
+		# the fixed strangers of test_cover, made as a settlement makes people; a match on the start of the name is enough
+		for e: Array in (load("res://rig/figure/tests/test_cover.gd") as GDScript).crowd(6, 1):
+			if String(e[0]).replace("_", " ").begins_with(who):
+				cast.append([who, e[1]])
 	if OS.get_cmdline_user_args().has("cast"):
 		for i in cast.size():
 			var lk: NpcLook = cast[i][1].get("look")
