@@ -459,6 +459,7 @@ func prefab(part: Dictionary) -> Dictionary:
 	job.craft = Craft.new()
 	job._src_hash = src
 	job._specs = [part.duplicate(true)]
+	job.keys = [key]                     # _grow reads the prefab cache by key (since the perf lane's user cache)
 	job.built.resize(1)
 	job._grow(0)
 	var out: Dictionary = job.built[0]

@@ -14,7 +14,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/region/tests/test_region_places.gd      (two to four minutes)
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
-const WAIT_MS := 150000
+const WAIT_MS := 330000
 
 var fails := 0
 var passes := 0
@@ -132,6 +132,7 @@ func _region_on() -> void:
 	_ok(vw != null and vw.region != null, "P1 the valley is up with the region on")
 	if vw == null or vw.region == null:
 		return
+	vw.arrival_timeout_s = 300.0       # a cold first page out there may take past a minute on a shared machine: places, not load time, are tested here
 	var slot := lv.local_slot
 	var plan: Array = vw.region.design.plan["hamlets"]
 	var roster: Array = lv.session.valley_map.hamlets
