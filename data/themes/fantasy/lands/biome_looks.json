@@ -28,13 +28,13 @@
   "clump_wavelength_m": 26.0,
   "clump_gain": 0.85,
   "sharpen": 0.9,
+  "blur_m": 18.0,
   "belorgard_hold_m": 6.0,
   "belorgard_fade_m": 120.0,
   "belorgard_ragged_m": 40.0,
   "shader_dither": 0.55,
   "shader_grain_m": 1.5,
-  "far_ring_mix": 0.85,
-  "blur_m": 18.0
+  "far_ring_mix": 0.85
  },
  "life_from_registry": {
   "ambience": "ambience",
@@ -607,8 +607,8 @@
     "light_tint": "#f0f4ff"
    },
    "snow": {
-    "line_y": 14.0,
-    "soft_m": 14.0,
+    "line_y": 70.0,
+    "soft_m": 30.0,
     "hex": [
      "#eef0f4",
      "#e2e6ee",
@@ -773,12 +773,12 @@
    "doc": "Moor and heath: heather turf purple-brown, rust bracken, black peat, grey granite tors.",
    "ground": {
     "meadow": [
-     "#7a5e64",
-     "#6e545a",
-     "#624a50",
-     "#584248",
-     "#8a4a7a",
-     "#9a5a2a"
+     "#76605e",
+     "#6a5654",
+     "#5e4c4a",
+     "#544442",
+     "#7e5068",
+     "#8e5a30"
     ],
     "lush": [
      "#5e6a3a",
@@ -1201,7 +1201,7 @@
      "#5c8a34",
      "#548230",
      "#8ab84e",
-     "#5a6aa8"
+     "#5c7a5a"
     ],
     "lush": [
      "#5a9040",
@@ -1332,8 +1332,8 @@
     "light_tint": "#f8f8ff"
    },
    "snow": {
-    "line_y": 42.0,
-    "soft_m": 12.0,
+    "line_y": 100.0,
+    "soft_m": 18.0,
     "hex": [
      "#f2f4f8",
      "#e6eaf0",
@@ -1729,9 +1729,9 @@
     ],
     "rock": [
      "#b85848",
-     "#a8483a",
-     "#c08a40",
-     "#7a5a70",
+     "#ac5244",
+     "#a04a3e",
+     "#944438",
      "#e0d0b0",
      "#5a5048"
     ],

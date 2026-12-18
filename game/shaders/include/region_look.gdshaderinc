@@ -52,16 +52,22 @@ vec3 lk_slot(int s, int ms, int face, vec3 wp) {
 	float sc = max(pb.x, 0.5);
 	float m2 = lk_n(wp.xz / sc + vec2(0.3, -0.7));
 	int mat = ms / 4;
-	if (m2 > 0.7) {
-		vec4 p = lk_pal(s, 88 + mat * 2);
-		if (p.a > 0.5) {
-			c.rgb = p.rgb;
-		}
-	} else if (m2 < 0.3) {
-		vec4 p = lk_pal(s, 89 + mat * 2);
-		if (p.a > 0.5) {
-			c.rgb = p.rgb;
-		}
+	vec4 pa0 = lk_pal(s, 146);
+	if (pa0.w > 0.5 && (mat == 12 || mat == 13)) {
+		// Layered rock (badlands, desert, ash): bare tops take the band of their height, at the shade's tone.
+		int cnt = max(int(pb.z + 0.5), 1);
+		vec3 st = lk_pal(s, 132 + int(mod(floor(wp.y / max(pa0.z, 0.25)), float(cnt)))).rgb;
+		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+		float tone = dot(c.rgb, lw) / max(dot(lk_pal(s, mat * 4).rgb, lw), 0.0001);
+		c.rgb = st * tone / 0.8 * 0.85;
+	}
+	vec4 pl = lk_pal(s, 88 + mat * 2);
+	if (pl.a > 0.5) {
+		c.rgb = mix(c.rgb, pl.rgb, smoothstep(0.66, 0.8, m2) * 0.7);
+	}
+	vec4 pd = lk_pal(s, 89 + mat * 2);
+	if (pd.a > 0.5) {
+		c.rgb = mix(c.rgb, pd.rgb, smoothstep(0.34, 0.2, m2) * 0.7);
 	}
 	vec3 col = c.rgb * (1.0 + (m2 - 0.5) * pb.y);
 	if (c.a > 1.5 && pb.w > 0.5) {

@@ -66,12 +66,15 @@ static func load_looks() -> Dictionary:
 
 
 ## Prepares the palette and starts the ground map on worker threads (low priority). Pure of the design and seed.
-func start(p_design: RegionDesign, wait_now := false) -> void:
+## `remap` (pictures only): draw a slot's biome with another biome's look, e.g. a coast biome on inland ground.
+func start(p_design: RegionDesign, wait_now := false, remap := {}) -> void:
 	design = p_design
 	seed_val = design.seed_val
 	looks = load_looks()
 	blend = looks.get("blend", {})
-	slot_ids = design.biome_ids.duplicate()
+	slot_ids = []
+	for id: Variant in design.biome_ids:
+		slot_ids.append(String(remap.get(String(id), String(id))))
 	if slot_ids.size() > MAX_SLOTS:
 		slot_ids.resize(MAX_SLOTS)
 	_load_registry()
@@ -334,14 +337,19 @@ func _slot_top(s: int, ms: int, x: float, y: float, z: float, mottle := true) ->
 	var pb := _pc(s, C_PARAM_B)
 	var m2 := VLB._vnoise(x / maxf(pb.r, 0.5) + 0.3, z / maxf(pb.r, 0.5) - 0.7, 917) if mottle else 0.5
 	var mat := ms / 4
-	if m2 > 0.7:
-		var p := _pc(s, C_PATCH + mat * 2)
-		if p.a > 0.5:
-			c = Color(p.r, p.g, p.b, c.a)
-	elif m2 < 0.3:
-		var p2 := _pc(s, C_PATCH + mat * 2 + 1)
-		if p2.a > 0.5:
-			c = Color(p2.r, p2.g, p2.b, c.a)
+	var pa0 := _pc(s, C_PARAM_A)
+	if pa0.a > 0.5 and (mat == F.Mat.ROCK or mat == F.Mat.SCREE):
+		# Layered rock (badlands, desert, ash): bare tops take the band of their height, at the shade's tone.
+		var cnt := maxi(int(pb.b + 0.5), 1)
+		var st := _pc(s, C_STRATA + posmod(int(floor(y / maxf(pa0.b, 0.25))), cnt))
+		var tone := _pc(s, ms).get_luminance() / maxf(_pc(s, mat * 4).get_luminance(), 0.0001)
+		c = Color(st.r * tone / 0.8 * M.TONE, st.g * tone / 0.8 * M.TONE, st.b * tone / 0.8 * M.TONE, c.a)
+	var p := _pc(s, C_PATCH + mat * 2)
+	if p.a > 0.5:
+		c = c.lerp(Color(p.r, p.g, p.b, c.a), smoothstep(0.66, 0.8, m2) * 0.7)
+	var p2 := _pc(s, C_PATCH + mat * 2 + 1)
+	if p2.a > 0.5:
+		c = c.lerp(Color(p2.r, p2.g, p2.b, c.a), smoothstep(0.34, 0.2, m2) * 0.7)
 	var k := 1.0 + (m2 - 0.5) * pb.g
 	var snow_able := c.a > 1.5
 	c = Color(c.r * k, c.g * k, c.b * k, 1.0)

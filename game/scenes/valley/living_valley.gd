@@ -113,6 +113,8 @@ var _hamlet_idx := 0
 var _in_dungeon := false
 var _dark_dread_override := false
 var _last_near_hearth := false
+var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
+var _look_t := 0.0
 var _last_deed := "burn_granary"
 var _ready_done := false
 var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
@@ -877,7 +879,14 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "error": "session unavailable"}
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
+	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
+	var look_at := player_actor.global_position if (player_actor != null and is_instance_valid(player_actor)) else Vector3.ZERO
+	if rlook != null:                      # cloud L looks: the region's biome where this viewer stands
+		target_biome = rlook.biome_at(look_at)
+		_look_key = rlook.viewer_key(look_at)
 	var snap := session.sync_weather_to_world(target_biome, -1, true)
+	if rlook != null:
+		snap = rlook.tint_snapshot(snap, look_at)
 	weather_sim = session.weather_sim
 
 	var center := Vector3.ZERO
@@ -1613,6 +1622,11 @@ func _process(dt: float) -> void:
 					true
 				)
 	world.pump_streamer(1, 2000)
+	_look_t += dt
+	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
+		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
+		if world.region.look.viewer_key(player_actor.global_position) != _look_key:
+			apply_live_weather_to_scene()
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
