@@ -59,11 +59,8 @@ static func _name_post(craft: Craft, sd: int) -> Dictionary:
 	# The board, framed in oak, banded.
 	p.fill(p.one(&"oak", 0), -12, 26, -1, 12, 44, 0)
 	var face: StringName = [&"canvas", &"hay", &"plank"][sd % 3]
-	p.fill(p.one(face, 1), -11, 28, -2, 11, 42, 1)
-	p.fill(p.one(&"oak", 1), -11, 34, -2, 11, 35, 1)
-	for k in 5:
-		p.fill(p.one(&"iron", 0), -9 + k * 4, 38, -2, -8 + k * 4, 40, 1)      # the name, as cut letters read from afar
-		p.fill(p.one(&"iron", 0), -9 + k * 4, 30, -2, -9 + k * 4, 32, 1)
+	p.fill(p.one(face, 1), -11, 28, -2, 11, 42, 1)       # one plain face: the name is painted on it (SettlementDress._board_names)
+	p.fill(p.one(&"oak", 1), -11, 28, -2, 11, 28, 1)        # a sill under the lettering
 	# The lantern on its arm.
 	p.fill(p.one(&"iron", 0), 15, 40, 0, 22, 40, 0)
 	p.fill(p.one(&"iron", 0), 20, 36, 0, 20, 39, 0)
@@ -205,3 +202,46 @@ static func _flail_floor(craft: Craft, sd: int) -> Dictionary:
 	p.beam(&"plank", Vector3(-2, 0, 14), Vector3(8, 1, 18), 1)
 	p.fill(p.one(&"oak", 0), 9, 1, 18, 14, 1, 19)
 	return craft._finish(p)
+
+
+# ------------------------------------------------------------------ wattle (a boundary piece of the dressing's own)
+
+const _Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+static var _wattle := {}
+static var _wattle_mutex := Mutex.new()
+
+
+## A wattle hurdle on the 0.5 m lattice (8 x 8 voxels, like VoxelCraft.boundary_piece): two hazel stakes and withies
+## woven between them, each course passing in front of one stake and behind the next, in two shades of wood, with a
+## ragged top. Along local X. `variant` 0..2 shifts the weave and the height. {arrays}, greedy-meshed and cached.
+static func wattle(craft: Craft, variant: int) -> Array:
+	var key := "wattle|%d" % variant
+	_wattle_mutex.lock()
+	var hit: Variant = _wattle.get(key)
+	_wattle_mutex.unlock()
+	if hit is Array:
+		return hit
+	var pal: VoxelPalette = craft.pal
+	var p := Craft.Pen.new(pal, 8, 28, 8, 900 + variant * 31)
+	p.cx = 0
+	p.cz = 0
+	var woods: Array = pal.groups[&"wood"]
+	var oaks: Array = pal.groups[&"oak"]
+	var top := 11 + variant % 2
+	for sx: int in [1, 5]:                                  # the stakes, a little proud of the weave
+		p.vol.fill_box(Vector3i(sx, p.gy, 3), Vector3i(sx, p.gy + top + 1, 4), oaks[0])
+	for y in range(1, top):
+		var shade: int = woods[(y + variant) % woods.size()]
+		var front := (y + variant) % 2 == 0                 # in front of the first stake, behind the second, then the other way
+		p.vol.fill_box(Vector3i(0, p.gy + y, 2 if front else 5), Vector3i(2, p.gy + y, 2 if front else 5), shade)
+		p.vol.fill_box(Vector3i(2, p.gy + y, 3), Vector3i(4, p.gy + y, 4), shade)
+		p.vol.fill_box(Vector3i(4, p.gy + y, 5 if front else 2), Vector3i(7, p.gy + y, 5 if front else 2), shade)
+	for xx in range(0, 8, 3):                                # a few withy ends standing above the top course
+		if VoxelVolume.hash3(xx + variant * 5, 41, 7) > 0.5:
+			p.vol.fill_box(Vector3i(xx, p.gy + top, 3), Vector3i(xx, p.gy + top, 3), woods[0])
+	p.footing()
+	var arr: Array = _Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(4.0, float(p.gy), 4.0), false)
+	_wattle_mutex.lock()
+	_wattle[key] = arr
+	_wattle_mutex.unlock()
+	return arr
