@@ -195,6 +195,18 @@ The dump tool's figure is not the same measure before and after. It used to take
 of the lip and -1.6 m south of it; it now reads Belorgard's water as Belorgard draws it (its falls' ledges among
 it) and the reach. The 0.30 m is on Belorgard's own falls; the profile's "steepest stretch 132 %" is the falls too.
 
+### 5b. Belorgard's reach is water to the game (shape lane, second round)
+
+The reach drawn in Belorgard's upper channel is water to every reader, region on only (`RegionPager.reach_water_y`,
+`RegionDesign.bel_reach_level`): `ValleyWorld.query_water_y` answers the drawn surface there, `water_level_at` the
+reach's level and `is_walkable` treats it as the river. Everything that acts on water reads `query_water_y`: the
+session's swimmer (wading, swimming, breath; the HUD and the fire a wet body puts out read its `in_water`),
+footfalls and splashes (`ValleyGround.surface_at`: water under the foot) and the horse (`HorseTerrain`).
+`test_region_callers` checks the drawn surface against all of them at ten stations from the border to the lip
+(18.95, 17.45, 14.95, 12.95, 12.70, 12.70, 12.70, 12.45, 12.20, 11.95 m; 0 differ), and that a foot on the bed is in
+water to the swimmer and to footfalls at all ten. Elsewhere in Belorgard's north-west quarter every answer is the
+region-off one. With the region off nothing is drawn and nothing answers differently.
+
 ### 5c. The highroads' grade
 
 A highroad's bed was held to 16.5 % between its points, then cut into 0.25 m cells: each end of a 10 m stretch can
@@ -218,6 +230,74 @@ line beside the border. The cover now has its own weight (`O_COVER`): Belorgard'
 36 to 150 m, by a seeded noise some 90 m across, and end in tongues and bays. The flora scatter (`sample_biome`)
 eases Belorgard's woods into the region's by the same weight. Inside Belorgard nothing changes: the straight inner
 edges of its woods are its own.
+
+### 5e. Terraces as contour lines, broken up (shape lane, second round)
+
+On gentle slopes every 0.5 m terrace was one even band along its contour for hundreds of metres: a turf lip of one
+voxel over a course of earth, the dark band. Three things now break it, all on the pages only, eased in from 6 m to
+56 m outside Belorgard's border (so nothing changes at the border, and no Belorgard cell changes):
+
+- **The step line wanders** (`RegionPageField._cells_gd`, kernel `cells_padded`): the height that is cut into steps
+  carries a noise of 0.11 m per 0.25 m of step, so a step's line meanders a metre or so off the contour.
+- **Half steps and ramps**: on slopes gentler than 0.34, in patches some 9 m across, the levels are the odd quarter
+  metres (a half step where two patches meet) or the ground is cut in 0.25 m steps (a ramp, whose risers are turf
+  alone). Steep ground keeps its 1 m steps (a half step there would be a stair up a slope closed to walkers): no step
+  edge of 0.75 m appears.
+- **Grass over the lip** (`VoxelTerrainMesher.lip_drape`, kernel `lip_drape`; `RegionPageField.lip`): in patches some
+  3 m across the turf hangs 2 voxels down a turf step (a 0.5 m step all grass, no earth band) or 3 (a tuft over a
+  taller one); elsewhere it stays Belorgard's one voxel. Belorgard's field has no `lip` and meshes as before.
+
+`region_shape_measure.gd -- terraces=1`, seed 1, kernel, the old cut against the new:
+
+| | page (1, 0) old | page (1, 0) new | page (1, 1) old | page (1, 1) new |
+|---|---|---|---|---|
+| 0.5 m steps, length | 32.5 km | 22.2 km | 55.6 km | 32.5 km |
+| ... on runs over 48 m | 79 % | 17 % | 93 % | 2 % |
+| ... the run an average metre lies on | 131 m | 24 m | 404 m | 13 m |
+| ... the longest run | 342 m | 150 m | 816 m | 89 m |
+| 0.5 m turf step edges showing the earth band | 126,968 (100 %) | 47,772 (55 % of 86,461) | 211,669 (100 %) | 53,646 (44 % of 123,113) |
+| step edges of 0.75 m | 0 | 0 | 0 | 0 |
+
+Not done: grass tufts as instances along the lips (the undergrowth scatter is the pager's and the overworld's; the
+3-voxel drape stands in for it on the mesh).
+
+### 5f. The flat green plane past the far ground (shape lane, second round)
+
+What it is: the sky. Godot's procedural sky draws its lower half as "ground" (`AtmosphereRig`, clear day: `#7ca866`,
+bright green), and every camera ended at 1,900 m (`GraphicsQuality.VIEW_FAR_M`). With the region on the valley is
+2.1 km wide and its far ring runs to 2,048 m from the centre, so from high ground the view was cut before the ground
+that closes it and the sky's green ground filled the band under the horizon.
+
+- **The far plane**: with the region on every camera that sees far (`GraphicsQuality.see_far`, the `world_lens`
+  group) sees to `RegionDesign.view_far_m()`, 4,231 m: the ring's end from the opposite corner
+  (`GraphicsQuality.set_region_far`, set by `ValleyWorld.build_valley`, cleared at `_exit_tree`). With the region off
+  nothing is touched (1,900 m as before). `region_ride`'s free camera takes the same.
+- **The closing rim**: toward its end the ring's ground is held over 230 m and more (`sample_vista_height`), from
+  300 m past the open pages to full at 640 m: a pass or gorge that ran out low to the ring's end left a slot through
+  which high ground looked down past the end of the world.
+
+`region_shape_measure.gd -- sky=1`, seed 1: the 24 highest reachable places at least 120 m apart (65.6 to 98.0 m;
+eye 2.6 m up), 360 bearings each:
+
+| Far plane | Viewpoints that see nothing under the horizon on some bearing | Bearings at the worst | Deepest band |
+|---|---|---|---|
+| 1,900 m (before) | 21 of 24 | 70 of 360 | 2.83 degrees, from (785, -619) at eye 90 m, bearing 216 |
+| 4,231 m (now) | 0 of 24 | 0 | 0; the lowest skyline stands 2.49 degrees over the eye, the furthest 3,954 m off |
+
+So yes: before, a player on a hilltop could see the plane. A camera that is not a player's (the PC's free camera at
+170 m) can still look past the ring's end; the ring is designed to be seen from reachable ground.
+
+### 5g. The scarp before the wall and the river against its banks
+
+- **Scarp**: all round, 18 m past the bounds (give or take 7 m) the ground climbs 22 to 28 m in 46 m, too steeply to
+  walk, and ends before the unseen wall; a pass or gorge opens it. `test_region_pages` walks from Belorgard over every
+  place with slope at most 0.42 on a 2 m grid: 0 m of the wall is reached outside a pass or gorge.
+- **Perched river**: ground within 150 m of the river lies at least 1.25 m over the river's surface at the nearest
+  place of its course (`_floor_ground`). `dump_region_world.gd -- river_only=1` checks every 4 m along the river
+  outside Belorgard: least depth over the bed 1.19 m; ground under the river's level beside it at 2 of 19,600 places,
+  the lowest 0.12 m under, at (106.7, -318.2), 62 m off Belorgard's north border, where the ground eases to Belorgard's
+  frozen cells under the lifted river (before the floor: 2 m under at (24, -328)). The check prints FAIL for these two;
+  they are left, since lifting them would move ground in Belorgard's blend.
 
 ## 6. The far country (this lane)
 
