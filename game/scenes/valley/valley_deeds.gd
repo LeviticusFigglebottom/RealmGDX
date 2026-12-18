@@ -74,8 +74,17 @@ func ensure() -> Object:
 	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick())
 	dialogue = Svc.new(store)
 	dialogue.coin_word = COIN_WORD
+	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	barks = Barks.new(store)
 	return store
+
+
+## The Prices topic's board: the active settlement's Chronicle prices and its neighbours (ValleyEconomyNews).
+func dialogue_prices() -> Dictionary:
+	var s: Object = session
+	if s == null or not (s is ValleySession) or s.get(&"chronicle") == null:
+		return {}
+	return ValleyEconomyNews.new(s as ValleySession).dialogue_prices()
 
 
 ## The player's Person in Belorgard's store for `slot` (joined on first use).

@@ -332,6 +332,20 @@ func push_event(player_slot: int, event_kind: String, ctx: Dictionary = {}) -> D
 	return _route_entry(player_slot, entry, ctx)
 
 
+## Ingests a notice the game reads from Chronicle STATE because the Chronicle emits no Event for it (a caravan's
+## arrival: OP_CARAVAN_ARRIVE emits none). `entry_key` must not shadow a channels.json entry; the entry is built here
+## ({urgency, channels, toast_when}) and routed exactly like a world event for that slot.
+func push_presented(player_slot: int, entry_key: String, entry: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {"ok": false, "routed": "invalid_slot", "error": "unregistered or invalid player_slot %d" % player_slot}
+	if _event_entries.has(entry_key) or _deed_entries.has(entry_key):
+		return {"ok": false, "routed": "unknown", "error": "%s is a channels.json entry; use push_event" % entry_key}
+	var rec := entry.duplicate(true)
+	rec["key"] = entry_key
+	rec["block"] = "presented"
+	return _route_entry(player_slot, rec, ctx)
+
+
 ## Ingests a situation stage change or close for a player slot.
 func push_situation(player_slot: int, situation_kind: String, stage: String, ctx: Dictionary = {}) -> Dictionary:
 	if not is_valid_slot(player_slot) or not _slots.has(player_slot):

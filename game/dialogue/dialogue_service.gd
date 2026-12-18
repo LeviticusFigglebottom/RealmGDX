@@ -36,6 +36,10 @@ var topics: Dictionary = {}
 ## The coin the people count in, as the player reads it in a guard's fine ("crowns" at the inn; the valley, whose
 ## people keep the player's purse in copper, sets "coppers": ValleyDeeds.ensure).
 var coin_word := "crowns"
+## The live price board for the Prices topic: Callable() -> Dictionary (ValleyEconomyNews.dialogue_prices shape:
+## {settlement, goods: [{good, now_cp, base_cp, delta_pct, band, cause_kind, cause_place}], mover, cheap_good,
+## dear_place, dear_place_pays_more}). Unset (the inn, headless tests without a Chronicle): the people's own facts.
+var price_board_fn: Callable = Callable()
 
 
 func _init(p_store: Object, p_grammar: Object = null) -> void:
@@ -560,18 +564,52 @@ func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 
 
 func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var live: Dictionary = price_board_fn.call() if price_board_fn.is_valid() else {}
+	if not live.is_empty() and not (live.get("goods", []) as Array).is_empty():
+		_topic_prices_live(player_id, npc, c, lines, live)
+		return
+	# No live board: what the speaker has heard (a PriceShock fact), with no invented numbers.
 	for r: Dictionary in store.info_of(npc):
 		var ev: Dictionary = store.events.get(int(r.event), {})
 		if ev.is_empty() or E.EVENT_KINDS[int(ev.kind)] != &"PriceShock":
 			continue
 		var f := Ctx.fact(store, npc, r, player_id, grammar)
-		c.price = {"good": f.good, "now": 6, "base": 4, "delta_pct": 40, "cheap_good": "cloth", "dear_place": "Mossby"}
+		c.price = {"good": f.good, "delta_pct": "sharply"}
 		if f.has("cause"):
 			c.price.cause = f.cause
 		_line(lines, npc, _say(c, "prices.up", _seed(npc, "prices", int(r.event)), player_id), "topic")
 		return
-	c.price = {"good": "drink", "now": 4, "base": 4, "delta_pct": 0, "cheap_good": "cloth", "dear_place": "Mossby"}
+	c.price = {"good": "drink", "delta_pct": 0}
 	_line(lines, npc, _say(c, "prices.stable", _seed(npc, "prices"), player_id), "topic")
+
+
+## The Prices topic on the Chronicle's board: the good that moved most (its change against the smoothed price, its
+## price now, the event behind it), then where the good cheapest here fetches most among the neighbours.
+func _topic_prices_live(player_id: int, npc: int, c: Dictionary, lines: Array, live: Dictionary) -> void:
+	var goods: Array = live.goods
+	var g: Dictionary = goods[clampi(int(live.get("mover", 0)), 0, goods.size() - 1)]
+	var delta := int(g.get("delta_pct", 0))
+	c.price = {"good": String(g.good), "now": int(g.get("now_cp", 0)), "base": int(g.get("base_cp", 0)),
+		"delta_pct": "%d%%" % absi(delta), "cheap_good": String(live.get("cheap_good", "")),
+		"dear_place": String(live.get("dear_place", ""))}
+	if String(g.get("cause_kind", "")) != "":
+		c.price.cause = {"kind": String(g.cause_kind), "place": String(g.get("cause_place", ""))}
+	var band := String(g.get("band", "fair"))
+	var sym := "prices.stable"
+	if delta >= 10:
+		sym = "prices.up"
+	elif delta <= -10:
+		sym = "prices.down"
+	elif band == "scarce":
+		sym = "prices.scarce"
+	elif band == "glut":
+		sym = "prices.glut"
+	var line := _say(c, sym, _seed(npc, "prices", delta), player_id)
+	if sym != "prices.stable":
+		line += " (%d %s now, against %d in a fair season.)" % [int(c.price.now), coin_word, int(c.price.base)]
+	_line(lines, npc, line, "topic")
+	if bool(live.get("dear_place_pays_more", false)) and String(c.price.dear_place) != "" and String(c.price.cheap_good) != "":
+		_line(lines, npc, _say(c, "prices.advice", _seed(npc, "prices_advice"), player_id), "topic")
 
 
 func _wanted_situation(npc: int) -> Dictionary:
