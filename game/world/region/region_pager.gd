@@ -496,10 +496,12 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			_near_blocks.append_array(pg.blocks)
 		if pg.task >= 0:
 			if WorkerThreadPool.is_task_completed(pg.task):
+				var tp := Time.get_ticks_usec()
 				WorkerThreadPool.wait_for_task_completion(pg.task)
 				pg.task = -1
 				pg.ready = true
 				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
+				_note_step("_page_done", Time.get_ticks_usec() - tp)
 			else:
 				building += 1
 			continue
@@ -508,11 +510,13 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			next_d = d
 		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
 			# Its last reference let go on a worker: a page field's arrays are tens of megabytes to give back.
+			var td := Time.get_ticks_usec()
 			var hold := [pg.field]
 			pg.field = null
 			pg.ready = false
 			_drop_tasks.append(WorkerThreadPool.add_task(func() -> void: hold.clear(), false, "region page drop"))
 			_log("page %s field dropped" % p)
+			_note_step("_page_drop", Time.get_ticks_usec() - td)
 	# One page field at a time, the nearest first. A page task hands its cells to the pool and waits for them; a waiting
 	# task holds its thread, so as many waiting pages as the pool has threads would wait for ever (a 4-thread machine
 	# at a corner where four pages meet). It runs at high priority so that it never holds the low-priority slot its

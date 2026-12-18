@@ -151,6 +151,16 @@ func _run() -> void:
 		if pf.get("mesh") != null:
 			kit_bytes += VC.mesh_bytes(pf["mesh"])
 	print("     site prefabs held by the pager (all of them, drawn or not): %s" % VC.mb(kit_bytes))
+	var surf_bytes := 0
+	for key: String in rg.sites_kit._surfs:
+		for sf: Array in rg.sites_kit._surfs[key]:
+			if sf[0] is Dictionary:
+				var raw: Dictionary = (sf[0] as Dictionary)["raw"]
+				surf_bytes += (raw["vertex_data"] as PackedByteArray).size() + (raw.get("attribute_data", PackedByteArray()) as PackedByteArray).size() + (raw.get("index_data", PackedByteArray()) as PackedByteArray).size()
+			else:
+				var a: Array = sf[0]
+				surf_bytes += int(RegionPager.arrays_bytes(a)) + (a[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() * 8 + (a[Mesh.ARRAY_COLOR] as PackedColorArray).size() * 12 if a[Mesh.ARRAY_COLOR] != null else int(RegionPager.arrays_bytes(a))
+	print("     the prefabs' surfaces kept in system memory for merging and stand-ins: %s (%d prefabs); Godot's static memory in all %s" % [VC.mb(surf_bytes), rg.sites_kit._surfs.size(), VC.mb(OS.get_static_memory_usage())])
 	var bb: Dictionary = worst["by_block"]
 	var big := 0
 	for k: String in bb:
@@ -162,7 +172,7 @@ func _run() -> void:
 		slow += 1 if fm > 8.0 else 0
 	for fm2 in frames:
 		slow += 1 if fm2 > 8.0 else 0
-	print("     frames over 8 ms: %d of %d (load average %s: the box is shared, and a thread put aside by the scheduler shows here as a slow frame of whatever step it was in)" % [slow, ride.size() + frames.size(), FileAccess.get_file_as_string("/proc/loadavg").strip_edges()])
+	print("     frames over 8 ms: %d of %d (load average %s: the box is shared, and a thread put aside by the scheduler shows here as a slow frame of whatever step it was in)" % [slow, ride.size() + frames.size(), _loadavg()])
 	_ok(load_worst <= WORST_MS and _pct(ride, 1.0) <= WORST_MS, "the pager's worst main-thread time in one frame: %.2f ms at the cold load, %.2f ms on the ride (budget %.0f ms headless)" % [load_worst, _pct(ride, 1.0), WORST_MS])
 	# Each step's 99th percentile (the worst single ones on this shared 4-core box include the scheduler's).
 	var lines: Array[String] = []
@@ -201,6 +211,14 @@ func _run() -> void:
 	_ok(counter.n == 0, "no error was printed (%d; first: %s)" % [counter.n, counter.first])
 	print("REGION STREAM COST: %s (%d checks)" % ["PASS" if fails == 0 else "%d FAILED" % fails, passes + fails])
 	quit(0 if fails == 0 else 1)
+
+
+static func _loadavg() -> String:
+	var f := FileAccess.open("/proc/loadavg", FileAccess.READ)
+	if f == null:
+		return "unknown"
+	var l := f.get_line()
+	return "%s %s %s" % [l.get_slice(" ", 0), l.get_slice(" ", 1), l.get_slice(" ", 2)]
 
 
 func _settled(rg: RegionPager, p: Vector3) -> bool:
