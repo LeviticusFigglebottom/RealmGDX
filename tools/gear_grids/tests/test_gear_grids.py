@@ -97,7 +97,8 @@ def test_blade_facets_close_on_a_true_edge_and_point(data):
     pts = np.vstack([p for p, i in m["facets"] if m["mats"][i - 1][0] == "blade"])
     tip = pts[pts[:, 2].argmax()]
     assert tip[2] == pytest.approx(item["markers"]["Tip"][1]) and abs(tip[0]) < 0.1
-    at = pts[np.abs(pts[:, 2] - 46.0) < 1e-6]
+    z = next(p for p in item["parts"] if p["name"] == "blade")["w"][1][0]   # the second width station (was 46 cm)
+    at = pts[np.abs(pts[:, 2] - z) < 1e-6]
     assert abs(at[at[:, 1].argmin()][0]) < 1e-6, "the edge must be sharp"
     assert 0.9 < np.ptp(at[:, 0]) < 1.7
 
@@ -131,7 +132,8 @@ def test_shipped_forms_have_no_errors(data):
 
 
 def test_blades_taper_and_are_thin(data):
-    for name, zs in {"arming_sword": (36, 60, 80), "bastard_longsword": (48, 80, 104), "rondel_dagger": (34, 44, 52.6)}.items():
+    # Heights in cm along each blade: low, middle, near the tip (the dagger's blade now ends at 51 cm).
+    for name, zs in {"arming_sword": (36, 60, 80), "bastard_longsword": (48, 80, 104), "rondel_dagger": (30, 41, 50.3)}.items():
         m, g = gg.cut_item(data["items"][name], "steel", facets=False)
         w = [width(m, g, z) for z in zs]
         assert w[0] > w[1] > w[2], (name, w)

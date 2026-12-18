@@ -77,6 +77,8 @@ var _v0: Vector3 = Vector3.ZERO        # launch velocity,
 var _t: float = 0.0                    # and seconds since launch
 var _expect_pos: Vector3 = Vector3.ZERO
 var _expect_vel: Vector3 = Vector3.ZERO
+var _shown_off: Vector3 = Vector3.ZERO  # where the drawn arrow started, beside the true path (show_from)
+var _shown_p0: Vector3 = Vector3.ZERO
 
 
 func _init(p_variant: String = "arrow", p_tier: String = "steel", p_element: String = "arcane") -> void:
@@ -147,6 +149,27 @@ func launch(origin: Vector3, initial_velocity: Vector3) -> void:
 	state = State.FLYING
 	_rebase(origin, initial_velocity)
 	_align_to_velocity()
+
+
+## Only what is drawn: the arrow is seen to leave from `world` (the bow) and joins its true path within JOIN_M. The
+## path, the sweep and the hit are untouched.
+const JOIN_M := 6.0
+func show_from(world: Vector3) -> void:
+	_shown_p0 = global_position if is_inside_tree() else position
+	_shown_off = world - _shown_p0
+	_place_shown()
+
+
+func _place_shown() -> void:
+	if _visual_root == null or _shown_off == Vector3.ZERO:
+		return
+	var here := global_position if is_inside_tree() else position
+	var left := 1.0 - smoothstep(0.0, JOIN_M, here.distance_to(_shown_p0)) if state == State.FLYING else 0.0
+	if left <= 0.0:
+		_shown_off = Vector3.ZERO
+		_visual_root.position = Vector3.ZERO
+		return
+	_visual_root.position = (global_basis if is_inside_tree() else basis).inverse() * (_shown_off * left)
 
 
 func _rebase(at: Vector3, vel: Vector3) -> void:
@@ -247,6 +270,7 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 	else:
 		position = pos_to
 	_align_to_velocity()
+	_place_shown()
 
 	if flight_time >= MAX_FLIGHT_SEC:
 		_expire_and_release()
@@ -280,6 +304,7 @@ func lodge_at(
 
 	velocity = Vector3.ZERO
 	state = State.LODGED
+	_place_shown()
 	lodge_timer = LODGE_DURATION_SEC if variant != "spell_bolt" else 0.20
 
 	if parent_to_collider and variant != "spell_bolt" and collider is Node3D and is_inside_tree():

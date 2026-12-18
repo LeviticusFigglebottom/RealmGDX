@@ -123,6 +123,7 @@ var can_recapture_mouse: Callable = Callable()   # kept for hosts that still set
 var force_captured_input_for_test: bool = false
 var mouse_owner: MouseCaptureOwner   # the cursor mode's one writer for this slot (found on first use)
 var lock: LockOnTargeter          # lock-on state for this slot
+var readiness := CombatReadiness.new()   # relaxed carry vs on guard for this slot (combat-anim; prefs gameplay.guard_*)
 var fader: ActorFader             # fades figures between the third-person lens and the hero (spec 2.4)
 var lock_toggle := true           # false: hold lock_on to stay locked (pref camera.lock_on_toggle)
 var aim_assist := 1.0             # scales the soft-lock angles (pref gameplay.aim_assist)
@@ -209,6 +210,7 @@ var _block_stun_prev := 0.0
 ## player tools); otherwise commands go through the bus, validated against `p_slot`.
 func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
 	actor = a
+	readiness.watch(a)
 	slot = p_slot
 	a.step_over = true                      # the player's step (RigActor._step_up)
 	if prefs.get("input_binder", null) is InputBinder:
@@ -272,6 +274,10 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 		lock_toggle = bool(prefs_store.get_pref(slot, "camera.lock_on_toggle"))
 	if prefs_store.has_pref("gameplay.aim_assist"):
 		aim_assist = clampf(float(prefs_store.get_pref(slot, "gameplay.aim_assist")), 0.0, 1.0)
+	if prefs_store.has_pref("gameplay.always_on_guard"):
+		readiness.always = bool(prefs_store.get_pref(slot, "gameplay.always_on_guard"))
+	if prefs_store.has_pref("gameplay.guard_linger_s"):
+		readiness.linger_s = clampf(float(prefs_store.get_pref(slot, "gameplay.guard_linger_s")), 0.0, 60.0)
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
@@ -283,6 +289,8 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 	if vm != null:
 		vm.look_sway_enabled = not motion_reduction
 		vm.sway_strength = 0.0 if motion_reduction else clampf(0.4 + 0.6 * head_bob, 0.0, 1.2)
+		if prefs_store.has_pref("camera.fp_weapon_distance"):
+			vm.set_distance(float(prefs_store.get_pref(slot, "camera.fp_weapon_distance")))
 		if motion_reduction:
 			vm.reset_springs()
 	if cam != null:
@@ -924,7 +932,8 @@ func poll(dt: float) -> void:
 		_state(&"swim", {"vertical": swim_v})
 	elif actor.swim_controller != null and _sent.has(&"swim") and float((_sent[&"swim"] as Dictionary).get("vertical", 0.0)) != 0.0:
 		_state(&"swim", {"vertical": 0.0})
-	actor.anim.ready = actor.family != &"" and not sprint      # presentation: the weapon carried low while sprinting
+	# Presentation: the weapon carried low while sprinting, and relaxed out of a fight (CombatReadiness).
+	actor.anim.ready = readiness.tick(dt, actor, is_locked(), lock, get_tree() if is_inside_tree() else null) and actor.family != &"" and not sprint
 	if jump_edge:
 		_send(&"jump")
 	if dodge_edge:
