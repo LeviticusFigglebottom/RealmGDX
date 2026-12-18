@@ -275,6 +275,21 @@
       "doc": "First-person stride camera bob intensity (0.0 = off, 1.0 = full). Forced to 0.0 whenever accessibility.motion_reduction is true (GAPS G-33)."
     },
     {
+      "key": "camera.fp_weapon_distance",
+      "type": "float",
+      "default": 0.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "scale",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "How far the first-person hands and weapon are set back from the eye (0.0 = near and large, as drawn; 1.0 = the whole offset of data/combat/view_framing.json, smaller and lower). Presentation only; contact, reach and timing never change."
+    },
+    {
       "key": "camera.tp_fov_deg",
       "type": "float",
       "default": 52.0,
@@ -461,6 +476,30 @@
       "per_player": true,
       "legacy_key": "combat.style",
       "doc": "Per-player melee input mode (simple = tap light / hold heavy; directional = mouse-direction swings). Exact match to game/scenes/inn/player_prefs.gd (STYLES, default simple, legacy key combat.style). Reaches the actor via the prefs command only (MULTIPLAYER_READY rule 10)."
+    },
+    {
+      "key": "gameplay.always_on_guard",
+      "type": "bool",
+      "default": false,
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Keep the hero's weapon raised on guard at all times. Off: he carries it relaxed (polearms upright, blades low) unless a fight is near (CombatReadiness). Presentation only; attack timing and reach never change."
+    },
+    {
+      "key": "gameplay.guard_linger_s",
+      "type": "float",
+      "default": 6.0,
+      "range": [
+        0.0,
+        30.0
+      ],
+      "step": 1.0,
+      "unit": "s",
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Seconds the hero stays on guard after the last sign of a fight (an attack, block, dodge, aim, cast, lock-on, a hit, or a foe aware of him within 12 m). Presentation only."
     },
     {
       "key": "gameplay.gore",

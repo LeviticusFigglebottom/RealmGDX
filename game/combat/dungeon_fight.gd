@@ -173,6 +173,7 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 		var vm_w: Variant = weapons[0]
 		var in_hand := ctrl != null and is_instance_valid(ctrl) and ctrl.view == &"fp" and is_instance_valid(vm_w)
 		trail.near_fade = WeaponTrailVfx.NEAR_FADE_HAND if in_hand else WeaponTrailVfx.NEAR_FADE_WORLD
+		trail.lens = ctrl.cam if in_hand else null      # first person: the ribbon is laid out where the drawn blade is seen
 		var steel: Variant = vm_w if in_hand else weapons[1]
 		if is_instance_valid(steel):
 			trail.attach_to_weapon(steel)      # the one this view shows
