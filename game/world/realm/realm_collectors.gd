@@ -531,11 +531,11 @@ func toll_quote(slot: int) -> Dictionary:
 	for e_v: Variant in Array(r.get("enemies", PackedInt64Array())):
 		enemies.append(String((w.realms.get(int(e_v), {}) as Dictionary).get("name", "the enemy")))
 	var rname := String(r.get("name", "the realm"))
-	var parts: Array = [_fill(_line("toll_why_base"), {"base": base})]
+	var parts: Array = [_sub(_line("toll_why_base"), {"base": base})]
 	if pressure_bp > 0:
-		parts.append(_fill(_line("toll_why_treasury"), {"realm": rname, "treasury": _num(int(round(treasury))), "pop": _num(pop), "pressure": _pct(pressure_bp)}).to_lower())
+		parts.append(_sub(_line("toll_why_treasury"), {"realm": rname, "treasury": _num(int(round(treasury))), "pop": _num(pop), "pressure": _pct(pressure_bp)}))
 	if war_bp > 0:
-		parts.append(_fill(_line("toll_why_war"), {"enemies": _join(enemies), "war": _pct(war_bp)}).to_lower())
+		parts.append(_sub(_line("toll_why_war"), {"enemies": _join(enemies), "war": _pct(war_bp)}))
 	out.merge({"realm_name": rname, "amount": amount, "base": base, "pressure_bp": pressure_bp, "war_bp": war_bp,
 		"treasury": treasury, "pop": pop, "wars": wars, "enemies": enemies, "why": "; ".join(PackedStringArray(parts))}, true)
 	var waive := _waiver(slot, rid, rname)
@@ -1027,6 +1027,14 @@ func _road_name(id: String) -> String:
 
 static func _fill(tpl: String, vars: Dictionary) -> String:
 	return RealmWatch.fill(tpl, vars)
+
+
+## Placeholders only (no sentence case): for clauses set inside a sentence.
+static func _sub(tpl: String, vars: Dictionary) -> String:
+	var out := tpl
+	for k: String in vars.keys():
+		out = out.replace("{%s}" % k, str(vars[k]))
+	return out
 
 
 static func _join(names: Array) -> String:

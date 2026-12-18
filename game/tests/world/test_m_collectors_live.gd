@@ -1,0 +1,504 @@
+extends SceneTree
+## Lane M part 3: the realm felt through people who arrive (RealmCollectors / RealmArrivalsView), on seed 12 (the
+## valley's realm is at war at journey start, its host besieging a town 0.6 km away), two player slots:
+##   C1  RealmCollectors is a session subsystem bound to the clock; journey start tells each slot the bridge toll with
+##       its reasons (notice + journal) and puts the first collector on the next morning;
+##   C2  the toll follows the realm: base, treasury pressure and war from the Chronicle (numbers match), capped; the
+##       knobs are read live; crossing pays once a game day; a Sworn slot is waved through, an Initiate pays;
+##   C3  the collector arrives on the hour of the visit: a named official of the valley's realm, the realm's own rate
+##       (get_realm_policy) + the war surcharge, board proclamation and notices for both slots;
+##   C4  per-slot dues: purse + holdings at the rate (exact numbers on the card, "why higher" at war);
+##   C5  slot 0 (Outsider) pleads (refused, naming the rank), then pays: the purse falls by the due, a civic deed;
+##   C6  slot 1 (Initiate) pleads (25% relief), then refuses: a deed against standing, a rumour heard by slot 0, the
+##       debt carried as arrears; at the next visit it comes back with the surcharge; the visit closes with an absent
+##       slot's due written as arrears;
+##   C7  refugees in person: the siege's refugees are named walkers on the road from the place they fled, rumours name
+##       the place, the GDScript market's food is dearer while they stay and back to the board's price when they go;
+##   C8  save / load keeps the visit, the dues, the arrears and the refugees; C9 determinism (two boots, same names
+##       and numbers);
+##   C10 in the real Living Valley: the arrivals are drawn, the collector walks in from the road to the notice board,
+##       the interact rule offers him and his card has pay / plead / refuse; the warden stands by the bridge and
+##       crossing it charges the toll; the market page's line carries the toll.
+##
+##   godot --headless --path game --script res://tests/world/test_m_collectors_live.gd
+
+const _LivingClockT := preload("res://world/clock/living_clock.gd")
+const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
+const SEED := 12
+const BOOT := {"preset": "old_empire", "seed": SEED, "jump_in_year": 2, "player_slots": [0, 1]}
+
+var _passed := 0
+var _failed := 0
+var _digest: PackedStringArray = []
+var _tmp_dirs: Array[String] = []
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _ok(tag: String, cond: bool, msg: String, token: String = "") -> void:
+	if cond:
+		_passed += 1
+		print("  [PASS][%s] %s" % [tag, msg])
+	else:
+		_failed += 1
+		printerr("  [FAIL][%s] %s" % [tag, msg])
+		print("  [FAIL][%s] %s" % [tag, msg])
+	_digest.append("%s|%s|%s" % [tag, "1" if cond else "0", token])
+
+
+func _boot() -> ValleySession:
+	var s := ValleySession.new()
+	var r := s.boot(BOOT.duplicate(true))
+	if not bool(r.get("ok", false)):
+		printerr("boot failed: %s" % str(r))
+		return null
+	return s
+
+
+func _journey() -> Dictionary:
+	var s := _boot()
+	if s == null:
+		return {}
+	var clock: Node = _LivingClockT.new(s)
+	root.add_child(clock)
+	clock.set_process(false)
+	clock.call(&"begin_journey", 18.0)
+	s.realm_watch.bind_clock(clock)
+	s.realm_watch.update(true)
+	var rc := RealmCollectors.of(s)
+	rc.bind_clock(clock)
+	var first := rc.update(true)
+	return {"session": s, "clock": clock, "rc": rc, "first": first}
+
+
+func _end(j: Dictionary) -> void:
+	var c: Node = j.get("clock")
+	if c != null:
+		c.get_parent().remove_child(c)
+		c.free()
+	var s: ValleySession = j.get("session")
+	if s != null:
+		s.release()
+
+
+func _set_rank(s: ValleySession, slot: int, standing: int, trust: int, deeds: int) -> Dictionary:
+	var fl := s.progression.faction_ledger
+	var fid := ValleyRankVerbs.of(s).home_faction(slot)
+	var rep: Dictionary = (fl._slots[slot]["factions"] as Dictionary)[fid]
+	rep["standing"] = standing
+	rep["trust"] = trust
+	rep["positive_deeds"] = deeds
+	return fl.promote_rank(slot, fid, true, 0)
+
+
+func _to(j: Dictionary, tick: int) -> void:
+	var s: ValleySession = j.session
+	var now := int(s.chronicle.call(&"get_tick"))
+	if tick > now:
+		j.clock.call(&"advance_minutes", tick - now)
+		j.clock.call(&"flush_jobs")
+
+
+func _notices(s: ValleySession, slot: int, key: String) -> Array:
+	return (s.notice_feed.get_toasts(slot) + s.notice_feed.get_pending_toasts(slot)).filter(func(t: Dictionary) -> bool: return String(t.entry_key) == key)
+
+
+func _rumours(s: ValleySession, slot: int, needle: String) -> Array:
+	return s.quest_log.get_rumors(slot).filter(func(r: Dictionary) -> bool: return String(r.get("text", "")).contains(needle))
+
+
+func _run() -> void:
+	print("\n==========================================================================")
+	print("LANE M: COLLECTORS, TOLLS AND REFUGEES IN PERSON (seed %d)" % SEED)
+	print("==========================================================================")
+	if not ClassDB.class_exists(&"Chronicle"):
+		_ok("ENV", false, "Chronicle GDExtension class is not registered")
+		_finish()
+		return
+	var base_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	var j := _journey()
+	if j.is_empty():
+		_ok("ENV", false, "the valley session boots")
+		_finish()
+		return
+	var sum := {}
+	_c1(j, sum)
+	_c2(j, sum)
+	_c3(j, sum)
+	_c4_c6(j, sum)
+	_c7(j, sum)
+	_c8(j)
+	_end(j)
+	_c9(sum)
+	await _c10()
+	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans
+	_ok("ORPHANS", orphans <= 0, "no orphan nodes left (delta=%d)" % orphans, "o")
+	_finish()
+
+
+# ------------------------------------------------------------------ C1
+func _c1(j: Dictionary, sum: Dictionary) -> void:
+	print("\n-- C1. Subsystem, clock, the toll told on arrival --")
+	var s: ValleySession = j.session
+	var rc: RealmCollectors = j.rc
+	_ok("C1", s.game_session.get_subsystem("realm_collectors") == rc, "realm_collectors is a GameSession subsystem", "sub")
+	var jobs: Array = (j.clock.get(&"_day_job_order") as Array)
+	_ok("C1", &"realm_collectors" in jobs and j.clock.is_connected(&"chronicle_advanced", rc._on_advanced), "bound to the clock (day job + every step)", "bound")
+	var now := int(s.chronicle.call(&"get_tick"))
+	_ok("C1", rc.anchor_day == now / 1440 + 1, "the first collector is due the next morning (day %d)" % rc.anchor_day, "anchor")
+	for slot in [0, 1]:
+		var t := _notices(s, slot, "event.Toll")
+		var jr := _rumours(s, slot, "Toll at")
+		_ok("C1", t.size() >= 1 and jr.size() >= 1, "slot %d is told the toll on arrival and it is in the journal: %s" % [slot, String(t[0].text) if not t.is_empty() else "-"], "told%d" % slot)
+
+
+# ------------------------------------------------------------------ C2
+func _c2(j: Dictionary, sum: Dictionary) -> void:
+	print("\n-- C2. The toll follows the realm --")
+	var s: ValleySession = j.session
+	var rc: RealmCollectors = j.rc
+	var ch: Object = s.chronicle
+	var q := rc.toll_quote(0)
+	var owner := 0
+	for st: Dictionary in ch.call(&"get_settlements"):
+		if int(st.id) == s.active_settlement_id:
+			owner = int(st.owner)
+	var pol: Dictionary = ch.call(&"get_realm_policy", owner)
+	var realm: Dictionary = {}
+	for r: Dictionary in ch.call(&"get_realms"):
+		if int(r.id) == owner:
+			realm = r
+	print("     toll: %d cp · %s (treasury %.1f, pop %d, wars %d)" % [int(q.amount), String(q.why), float(pol.get("treasury", 0.0)), int(realm.get("population", 0)), int(realm.get("wars", 0))])
+	_ok("C2", int(q.realm) == owner and owner != 0, "the toll is the valley's realm's (%s)" % String(q.get("realm_name", "")), "realm")
+	var tph := float(pol.get("treasury", 0.0)) / float(maxi(1, int(realm.get("population", 1))))
+	var pbp := int(round(clampf((2.0 - tph) / 2.0, 0.0, 1.0) * 10000.0))
+	var wbp := int(realm.get("wars", 0)) * 5000
+	var want := clampi(int(round(3.0 * float(10000 + pbp + wbp) / 10000.0)), 0, 30)
+	_ok("C2", int(q.pressure_bp) == pbp and int(q.war_bp) == wbp and int(q.amount) == want,
+		"base 3 cp x (1 + treasury %d bp + war %d bp) = %d cp, from the Chronicle's numbers" % [pbp, wbp, want], "amount=%d" % want)
+	_ok("C2", int(realm.get("wars", 0)) > 0 and String(q.why).contains("war"), "the reason names the war: %s" % String(q.why), "why")
+	sum["toll"] = int(q.amount)
+	s.game_session.config_overrides["politics.toll_base_cp"] = 10
+	var q2 := rc.toll_quote(0)
+	s.game_session.config_overrides["politics.toll_max_cp"] = 5
+	var q3 := rc.toll_quote(0)
+	s.game_session.config_overrides.erase("politics.toll_base_cp")
+	s.game_session.config_overrides.erase("politics.toll_max_cp")
+	_ok("C2", int(q2.amount) > int(q.amount) and int(q3.amount) == 5, "knobs live: base 10 -> %d cp; capped at 5 -> %d cp" % [int(q2.amount), int(q3.amount)], "knobs")
+	var p0 := rc._purse(0)
+	var pay := rc.pass_toll(0)
+	var again := rc.pass_toll(0)
+	_ok("C2", String(pay.get("outcome", "")) == "paid" and rc._purse(0) == p0 - int(q.amount) and not bool(again.get("ok", true)),
+		"slot 0 (Outsider) pays %d cp crossing, once a day (purse %d -> %d)" % [int(q.amount), p0, rc._purse(0)], "paid")
+	var pr := _set_rank(s, 1, 300, 150, 3)
+	var p1 := rc._purse(1)
+	var w1 := rc.pass_toll(1)
+	_ok("C2", int(pr.get("rank_index", 0)) == 2 and String(w1.get("outcome", "")) == "waived" and rc._purse(1) == p1,
+		"slot 1, Sworn, is waved through: %s" % String(w1.get("text", "")), "waived")
+	# Back to Initiate for the plea below.
+	var fl := s.progression.faction_ledger
+	var fid := ValleyRankVerbs.of(s).home_faction(1)
+	var rep: Dictionary = (fl._slots[1]["factions"] as Dictionary)[fid]
+	rep["rank_index"] = 1
+	rep["rank_id"] = String((FactionLedger.RANK_LADDER[1] as Dictionary)["id"])
+	rep["standing"] = 60
+	_ok("C2", int(rc._rank_of(1, owner).get("rank_index", -1)) == 1 and not bool(rc.toll_quote(1).waived), "slot 1 at Initiate pays again (not waived)", "init")
+
+
+# ------------------------------------------------------------------ C3
+func _c3(j: Dictionary, sum: Dictionary) -> void:
+	print("\n-- C3. The collector arrives --")
+	var s: ValleySession = j.session
+	var rc: RealmCollectors = j.rc
+	var ch: Object = s.chronicle
+	var arrive := rc.anchor_day * 1440 + 540
+	_to(j, arrive - 60)
+	_ok("C3", not rc.collector_here() and int(rc.visit.get("day", -1)) == rc.anchor_day, "the visit is scheduled for day %d, not yet here at 08:00" % rc.anchor_day, "sched")
+	_to(j, arrive)
+	var v := rc.visit
+	_ok("C3", rc.collector_here() and String(v.get("collector", "")) != "", "on the hour he is here: %s (%s), from the %s" % [String(v.get("collector", "")), String(v.get("collector_role", "")), String(v.get("road", ""))], "here")
+	if not rc.collector_here():
+		return
+	var liege := 0
+	for n: Dictionary in ch.call(&"get_notables", 512):
+		if int(n.id) == int(v.collector_id):
+			liege = int(n.liege)
+	_ok("C3", int(v.collector_id) == 0 or liege == int(v.realm), "a notable of the valley's realm (liege == realm), or its reeve", "liege")
+	var pol: Dictionary = ch.call(&"get_realm_policy", int(v.realm))
+	var base_bp := int(round(float(pol.get("tax_rate", 0.0)) * 10000.0))
+	_ok("C3", int(v.base_bp) == base_bp and int(v.war_bp) == int(v.wars) * 150 and int(v.rate_bp) == base_bp + int(v.wars) * 150 and int(v.wars) > 0,
+		"rate %d bp = the realm's own %d bp + %d war(s) x 150 bp" % [int(v.rate_bp), base_bp, int(v.wars)], "rate=%d" % int(v.rate_bp))
+	var procs: Array = s.quest_board.proclamations.filter(func(p: Dictionary) -> bool: return String(p.get("kind", "")) == "collector")
+	_ok("C3", procs.size() == 1 and _notices(s, 0, "event.TaxCollector").size() >= 1 and _notices(s, 1, "event.TaxCollector").size() >= 1,
+		"on the board and told to both slots: %s" % (String(procs[0].text) if not procs.is_empty() else "-"), "told")
+	sum["collector"] = String(v.collector)
+	sum["rate"] = int(v.rate_bp)
+
+
+# ------------------------------------------------------------------ C4-C6
+func _c4_c6(j: Dictionary, sum: Dictionary) -> void:
+	print("\n-- C4. Dues, per slot --")
+	var s: ValleySession = j.session
+	var rc: RealmCollectors = j.rc
+	if not rc.collector_here():
+		_ok("C4", false, "the collector is here")
+		return
+	var d0 := rc.assess(0)
+	var want := (int(d0.base) * int(d0.rate_bp) + 9999) / 10000
+	_ok("C4", int(d0.base) == int(d0.purse) + int(d0.holdings) and int(d0.tax) == want and int(d0.amount) == want and want > 0,
+		"slot 0: purse %d + holdings %d = %d at %d bp -> %d cp" % [int(d0.purse), int(d0.holdings), int(d0.base), int(d0.rate_bp), want], "due0=%d" % want)
+	var card := rc.tithe_card(0)
+	var keys := {}
+	for f: Dictionary in card.facts:
+		keys[String(f.k)] = String(f.v)
+	var ids: Array = (card.choices as Array).map(func(c: Dictionary) -> String: return String(c.id))
+	_ok("C4", keys.has("Rate") and keys.has("Assessed on") and keys.has("Why higher") and String(keys.get("Owed now", "")) == "%d cp" % want
+		and ids == ["pay", "plead", "refuse", "leave"], "the card shows rate (%s), base, why higher (%s) and pay/plead/refuse" % [keys.get("Rate", ""), keys.get("Why higher", "")], "card")
+	print("     %s" % String(card.body))
+	print("\n-- C5. Slot 0: plead (Outsider), pay --")
+	var pl := rc.tithe_act(0, "plead")
+	_ok("C5", String(pl.get("outcome", "")) == "plead_refused" and String(pl.get("text", "")).contains("Initiate"), "an Outsider's plea is refused, naming the rank: %s" % String(pl.get("text", "")), "plead0")
+	var p0 := rc._purse(0)
+	var fl := s.progression.faction_ledger
+	var fid := ValleyRankVerbs.of(s).home_faction(0)
+	var st0 := int(fl.get_faction_rep(0, fid).get("standing", 0))
+	var pay := rc.tithe_act(0, "pay")
+	_ok("C5", String(pay.get("outcome", "")) == "paid" and rc._purse(0) == p0 - want and int(fl.get_faction_rep(0, fid).get("standing", 0)) >= st0,
+		"slot 0 pays %d cp (purse %d -> %d), a civic deed (standing %d -> %d)" % [want, p0, rc._purse(0), st0, int(fl.get_faction_rep(0, fid).get("standing", 0))], "pay0")
+	_ok("C5", not bool(rc.tithe_act(0, "refuse").get("ok", true)), "a paid slot cannot then refuse", "paid_done")
+	print("\n-- C6. Slot 1: plead (Initiate), refuse; arrears; absence --")
+	var d1 := rc.assess(1)
+	var a1 := int(d1.amount)
+	var pl1 := rc.tithe_act(1, "plead")
+	var relief := (a1 * 2500 + 9999) / 10000
+	_ok("C6", String(pl1.get("outcome", "")) == "relief" and int(pl1.get("relief", -1)) == relief and int(rc.assess(1).amount) == a1 - relief,
+		"an Initiate wins 25%% relief: %d -> %d cp (%s)" % [a1, a1 - relief, String(pl1.get("text", ""))], "relief")
+	var st1 := int(fl.get_faction_rep(1, fid).get("standing", 0))
+	var rf := rc.tithe_act(1, "refuse")
+	var heard := _rumours(s, 0, "empty-handed")
+	_ok("C6", String(rf.get("outcome", "")) == "refused" and int(fl.get_faction_rep(1, fid).get("standing", 0)) < st1 and int(rc.slot_state(1).arrears) == a1 - relief,
+		"slot 1 refuses: standing %d -> %d (%s), %d cp in arrears" % [st1, int(fl.get_faction_rep(1, fid).get("standing", 0)), String(rf.get("deed_kind", "")), int(rc.slot_state(1).get("arrears", 0))], "refuse")
+	_ok("C6", heard.size() == 1 and _notices(s, 0, "event.TaxCollector").size() >= 2, "slot 0 hears it in the square: %s" % (String(heard[0].text) if not heard.is_empty() else "-"), "heard")
+	_to(j, rc.anchor_day * 1440 + 1020)
+	_ok("C6", not rc.collector_here() and bool(rc.visit.get("closed", false)), "he leaves the valley at 17:00", "left")
+	var every := RealmKnobs.i(s, RealmKnobs.TITHE_EVERY_DAYS)
+	_to(j, (rc.anchor_day + every) * 1440 + 540)
+	_ok("C6", rc.collector_here() and int(rc.visit.get("day", -1)) == rc.anchor_day + every, "the next visit comes %d days on" % every, "next")
+	var d1b := rc.assess(1)
+	var arrears := a1 - relief
+	_ok("C6", int(d1b.get("arrears", -1)) == arrears and int(d1b.get("arrears_with", -1)) == arrears + arrears * 2500 / 10000 and int(d1b.get("amount", -1)) == int(d1b.get("tax", 0)) + int(d1b.get("arrears_with", 0)),
+		"slot 1's arrears come back with the surcharge: %d + %d = %d cp owed" % [int(d1b.get("tax", 0)), int(d1b.get("arrears_with", 0)), int(d1b.get("amount", 0))], "arrears")
+	var a0 := int(rc.assess(0).get("amount", 0))
+	_to(j, (rc.anchor_day + every) * 1440 + 1020)
+	_ok("C6", int(rc.slot_state(0).get("arrears", 0)) == a0 and a0 > 0 and _rumours(s, 0, "did not come to the board").size() == 1,
+		"slot 0 never came to the board: %d cp written as arrears when he left" % a0, "absent")
+	sum["due0"] = want
+
+
+# ------------------------------------------------------------------ C7
+func _c7(j: Dictionary, sum: Dictionary) -> void:
+	print("\n-- C7. Refugees in person --")
+	var s: ValleySession = j.session
+	var rc: RealmCollectors = j.rc
+	var rw: RealmWatch = s.realm_watch
+	var raised := rw.log.filter(func(r: Dictionary) -> bool: return String(r.kind) == "refugees")
+	var walked := rc.log.filter(func(r: Dictionary) -> bool: return String(r.kind) == "refugees_walk")
+	_ok("C7", not raised.is_empty() and walked.size() == raised.size(), "every refugee herald of RealmWatch (%d) put named walkers on the road (%d)" % [raised.size(), walked.size()], "raised")
+	if walked.is_empty():
+		return
+	var first: Dictionary = walked[0]
+	var names: Array = first.get("names", [])
+	sum["refugees"] = names.duplicate()
+	_ok("C7", names.size() >= 1 and names.size() <= 3 and String(names[0]).contains(" "), "named: %s" % ", ".join(PackedStringArray(names)), "names")
+	var told := _rumours(s, 0, String(names[0]))
+	_ok("C7", told.size() >= 1 and String(told[0].text).contains("fled"), "a rumour names them and where they fled: %s" % (String(told[0].text) if not told.is_empty() else "-"), "rumour")
+	# Bring a fresh group in now (the journey-start ones may have left by now) to check the walkers and the market.
+	var now0 := int(s.chronicle.call(&"get_tick"))
+	var from := int(first.get("from", 0))
+	var g := rc.refugees_arrive("ref|test|%d" % now0, "refugees_besieged", from, {"place": s.settlement_name(from)}, now0)
+	var ws := rc.walkers().filter(func(w: Dictionary) -> bool: return String(w.role) == "refugee" and String(w.phase) == "stay")
+	_ok("C7", not g.is_empty() and ws.size() >= (g.names as Array).size(), "they are walkers for the valley, on the %s (%d standing)" % [String(g.get("road", "")), ws.size()], "walkers")
+	s._sync_market_prices_from_chronicle(s.active_settlement_id)
+	var base := int(s.surfaces.market.price_mult_bp[&"grain"])
+	rc.apply_market()
+	var bumped := int(s.surfaces.market.price_mult_bp[&"grain"])
+	rc.apply_market()
+	var twice := int(s.surfaces.market.price_mult_bp[&"grain"])
+	var bp := rc._food_bp()
+	_ok("C7", bp > 0 and bumped == clampi(base * (10000 + bp) / 10000, ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP) and twice == bumped,
+		"grain on the valley market %d -> %d bp while they stay (+%d bp, not applied twice)" % [base, bumped, bp], "bump")
+	var line := rc.market_line(0)
+	_ok("C7", line.to_lower().contains("toll") and line.to_lower().contains("refugees from"), "the market line: %s" % line, "line")
+	var last := 0
+	for g2: Dictionary in rc.refugees:
+		last = maxi(last, int(g2.leave_tick))
+	_to(j, last + 60)
+	var after := int(s.surfaces.market.price_mult_bp[&"grain"])
+	var tid := String(g.hid)
+	var mine := rc.walkers().filter(func(w: Dictionary) -> bool: return String(w.id).begins_with("refugee:%s:" % tid) and String(w.phase) == "stay")
+	var active := rc.refugees.filter(func(g3: Dictionary) -> bool: return not bool(g3.get("left", false))).size()
+	_ok("C7", mine.is_empty() and rc._food_bp() == active * 400 and (active > 0 or rc.market_bump.is_empty()),
+		"they move on after their stay; the bump follows who is left (%d group(s), grain %d bp)" % [active, after], "gone")
+
+
+# ------------------------------------------------------------------ C8
+func _c8(j: Dictionary) -> void:
+	print("\n-- C8. Save / load --")
+	var s: ValleySession = j.session
+	var rc: RealmCollectors = j.rc
+	rc.summon_collector(300)
+	rc.assess(0)
+	var now0 := int(s.chronicle.call(&"get_tick"))
+	rc.refugees_arrive("ref|save|%d" % now0, "refugees_famine", s.active_settlement_id, {"place": "Testford"}, now0)
+	var tmp := OS.get_user_data_dir().path_join("m_collectors_live")
+	DirAccess.make_dir_recursive_absolute(tmp)
+	_tmp_dirs.append(tmp)
+	var path := tmp.path_join("collect.rlmsav")
+	var sv: Dictionary = s.save_valley(path)
+	_ok("C8", bool(sv.get("ok", false)), "the journey saves %s" % str(sv.get("error", "")), "save")
+	var s2 := ValleySession.new()
+	var ld: Dictionary = s2.load_valley(path)
+	var rc2 := RealmCollectors.of(s2)
+	_ok("C8", bool(ld.get("ok", false)) and rc2 != null and rc2.visit == rc.visit and rc2.anchor_day == rc.anchor_day,
+		"the visit and the schedule survive (%s)" % (String(rc2.visit.get("collector", "")) if rc2 != null else "-"), "visit")
+	_ok("C8", rc2 != null and rc2.slot_state(0) == rc.slot_state(0) and rc2.slot_state(1) == rc.slot_state(1) and rc2.refugees == rc.refugees and not rc2.refugees.is_empty(),
+		"per-slot dues, arrears and the refugees survive", "slots")
+	s2.release()
+
+
+# ------------------------------------------------------------------ C9
+func _c9(sum: Dictionary) -> void:
+	print("\n-- C9. Determinism --")
+	var j2 := _journey()
+	var rc: RealmCollectors = j2.rc
+	var walked := rc.log.filter(func(r: Dictionary) -> bool: return String(r.kind) == "refugees_walk")
+	var names: Array = (walked[0] as Dictionary).get("names", []) if not walked.is_empty() else []
+	var toll := int(rc.toll_quote(0).amount)
+	_to(j2, rc.anchor_day * 1440 + 540)
+	var same: bool = String(rc.visit.get("collector", "")) == String(sum.get("collector", "?")) and int(rc.visit.get("rate_bp", -1)) == int(sum.get("rate", -2)) \
+		and toll == int(sum.get("toll", -3)) and names == sum.get("refugees", [])
+	_ok("C9", same, "a second boot of seed %d: same collector, rate, toll and refugees (%s; %s)" % [SEED, String(rc.visit.get("collector", "")), ", ".join(PackedStringArray(names))], "det")
+	_end(j2)
+
+
+# ------------------------------------------------------------------ C10
+func _tmp(tag: String) -> String:
+	var d := OS.get_user_data_dir().path_join("test_m_collectors_live_" + tag)
+	DirAccess.make_dir_recursive_absolute(d)
+	_tmp_dirs.append(d)
+	return d
+
+
+func _c10() -> void:
+	print("\n-- C10. In the Living Valley --")
+	var ps: PackedScene = ResourceLoader.load(VALLEY_SCENE)
+	var sc: Node = ps.instantiate()
+	sc.call(&"apply_session_config", {"seed": SEED, "jump_in_year": 2, "enable_autosave": false,
+		"saves_root": _tmp("saves"), "prefs_dir": _tmp("prefs")})
+	root.add_child(sc)
+	for _i in 3:
+		await process_frame
+	var session: ValleySession = sc.get("session")
+	var view := sc.get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+	var rc := RealmCollectors.of(session) if session != null else null
+	_ok("C10", view != null and rc != null and rc.anchor_day >= 0, "the valley mounted RealmArrivalsView and the collectors ran at journey start", "mounted")
+	if view == null or rc == null:
+		await _teardown(sc)
+		return
+	# Headless runs the AI stack without bodies; the photographer's build draws them. Draw them here too.
+	sc.call(&"_mount_ai_stack", true)
+	for _i in 60:
+		await process_frame
+	var roster := view.roster()
+	var wait := 0
+	while wait < 1500 and not roster.filter(func(r: Dictionary) -> bool: return String(r.role) == "toll_keeper" and not bool(r.drawn)).is_empty():
+		await process_frame
+		wait += 1
+		roster = view.roster()
+	var keeper := roster.filter(func(r: Dictionary) -> bool: return String(r.role) == "toll_keeper")
+	var refs := roster.filter(func(r: Dictionary) -> bool: return String(r.role) == "refugee")
+	var bc3 := Vector3(ValleyLandscapeBuilder.BRIDGE_CENTER.x, 0.0, ValleyLandscapeBuilder.BRIDGE_CENTER.y)
+	_ok("C10", keeper.size() == 1 and Vector2((keeper[0].pos as Vector3).x, (keeper[0].pos as Vector3).z).distance_to(ValleyLandscapeBuilder.BRIDGE_CENTER) < 30.0,
+		"the bridge-warden %s stands by the bridge at %s" % [String(keeper[0].name) if not keeper.is_empty() else "-", str(keeper[0].pos) if not keeper.is_empty() else "-"], "keeper")
+	_ok("C10", refs.size() >= 1, "%d refugee(s) in the valley (%s)" % [refs.size(), ", ".join(PackedStringArray(refs.map(func(r: Dictionary) -> String: return "%s at %s" % [String(r.name), str(r.pos)])))], "refs")
+	var drawn := roster.filter(func(r: Dictionary) -> bool: return bool(r.drawn))
+	_ok("C10", drawn.size() >= 1 and not keeper.is_empty() and bool(keeper[0].drawn), "the warden is drawn (a crowd figure) after %d frames; %d of %d arrivals drawn (the far ones wait until within %d m)" % [wait, drawn.size(), roster.size(), int(RealmArrivalsView.DRAW_M)], "drawn_all")
+	var v := rc.summon_collector(480)
+	view._refresh_t = 0.0
+	view.tick(0.0)
+	var cid := "collector:%d" % int(v.get("day", -1))
+	var w0: RealmArrivalsView.Walker = view.walkers.get(cid, null)
+	var stand := RealmCollectors.COLLECTOR_STAND
+	var d0 := Vector2(w0.pos.x, w0.pos.z).distance_to(stand) if w0 != null else -1.0
+	_ok("C10", w0 != null and d0 > 60.0, "summoned, %s appears on the %s, %.0f m out at %s" % [String(v.get("collector", "")), String(v.get("road", "")), d0, str(w0.pos) if w0 != null else "-"], "spawn")
+	if w0 == null:
+		await _teardown(sc)
+		return
+	for _i in 30:
+		view.tick(0.5)
+	var d1 := Vector2(w0.pos.x, w0.pos.z).distance_to(stand)
+	_ok("C10", d1 < d0 - 15.0, "he walks in: %.0f m -> %.0f m from the notice board after 15 s" % [d0, d1], "walk")
+	var guard := 0
+	while not w0.at_stand and guard < 1200:
+		view.tick(0.5)
+		guard += 1
+	var at := Vector2(w0.pos.x, w0.pos.z)
+	_ok("C10", w0.at_stand and at.distance_to(stand) < 1.0, "he reaches the notice board (%.0f s of walking)" % (15.0 + guard * 0.5), "arrived")
+	var wait2 := 0
+	while wait2 < 1500 and (w0.rig == null or not w0.rig.visible):
+		await process_frame
+		wait2 += 1
+	_ok("C10", w0.rig != null and w0.rig.visible, "he is drawn (a crowd figure, %s)" % (w0.rig.name if w0.rig != null else "-"), "drawn")
+	var cands := view.interact_candidates(Vector3(at.x, 0.0, at.y + 1.5))
+	var spec := view.card_spec(cid)
+	var ids: Array = (spec.get("choices", []) as Array).map(func(c: Dictionary) -> String: return String(c.id))
+	_ok("C10", cands.size() >= 1 and String(cands[0].kind) == "realm_arrival" and ids == ["pay", "plead", "refuse", "leave"],
+		"the interact rule offers him (%s) and his card asks pay / plead / refuse" % (RealmArrivalsView.prompt_for(cands[0]) if not cands.is_empty() else "-"), "card")
+	var pa: Variant = sc.get("player_actor")
+	var slot := int(sc.get("local_slot"))
+	var p0 := rc._purse(slot)
+	if pa is Node3D:
+		(pa as Node3D).global_position = bc3 + Vector3(0.0, 3.0, 0.0)
+		view._toll_inside = false
+		view.tick(0.016)
+	var st := rc.slot_state(slot)
+	var paid := p0 - rc._purse(slot)
+	_ok("C10", int(st.get("toll_day", -1)) >= 0 and (paid == int(rc.toll_quote(slot).amount) or bool(rc.toll_quote(slot).waived)),
+		"standing on the bridge charges the toll (%d cp)" % paid, "toll")
+	var eco := ValleyEconomyBinding.of(sc)
+	var ms: Dictionary = eco.market_state() if eco != null else {}
+	_ok("C10", String(ms.get("quote", "")).contains("toll"), "the market page's line: %s" % String(ms.get("quote", "")), "market")
+	print("  [PERF] collectors day job %.2f ms max" % (rc.max_usec / 1000.0))
+	await _teardown(sc)
+
+
+func _teardown(sc: Node) -> void:
+	if sc != null and is_instance_valid(sc):
+		if sc.has_method(&"prepare_for_teardown"):
+			sc.call(&"prepare_for_teardown")
+		sc.queue_free()
+	for _i in 6:
+		await process_frame
+
+
+static func _rm(path: String) -> void:
+	if path.is_empty() or not DirAccess.dir_exists_absolute(path):
+		return
+	for f in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(f))
+	for d in DirAccess.get_directories_at(path):
+		_rm(path.path_join(d))
+	DirAccess.remove_absolute(path)
+
+
+func _finish() -> void:
+	for d: String in _tmp_dirs:
+		_rm(d)
+	print("\n==========================================================================")
+	print("COLLECTORS IN PERSON: %d passed, %d failed" % [_passed, _failed])
+	print("DIGEST: %s" % "|".join(_digest).sha256_text())
+	print("==========================================================================")
+	quit(0 if _failed == 0 else 1)
