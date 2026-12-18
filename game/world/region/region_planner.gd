@@ -296,7 +296,7 @@ func _build_river() -> void:
 	var grade_down := float(rr["grade_down"])
 	# Belorgard's reach above its falls (planner_rev 3): the water covers the highest bed from each point down to
 	# the falls by reach_depth_m, so it only falls, and the river above comes in at that level.
-	_setup_reach_cover(_reach_in, float(rr.get("reach_depth_m", 0.95)))
+	_setup_reach_cover(_reach_in, float(rr.get("reach_depth_m", P.REACH_DEPTH_M)))
 	sy_first = maxf(sy_first, _reach_cover(float(first.y)))
 	r_hw.resize(r_pts.size())
 	r_sy.resize(r_pts.size())

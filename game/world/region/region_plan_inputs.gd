@@ -6,6 +6,7 @@ extends RefCounted
 const RULES_REL := "world/region_rules.json"
 const BASIN_REL := "world/region_basin.json"
 const LandscapeBuilder := preload("res://scenes/valley/valley_landscape_builder.gd")
+const P := preload("res://world/region/region_plan.gd")
 
 ## The knobs the planner honours: schema key -> key in inputs.knobs.
 const KNOB_MAP := {
@@ -208,8 +209,8 @@ static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary) -> Dict
 	var zs := PackedFloat64Array()
 	var beds := PackedFloat64Array()
 	var rr: Dictionary = rules.get("river", {})
-	var step := float(rr.get("reach_step_m", 0.5))
-	var probe := float(rr.get("reach_probe_m", 1.5))
+	var step := float(rr.get("reach_step_m", P.REACH_STEP_M))
+	var probe := float(rr.get("reach_probe_m", P.REACH_PROBE_M))
 	var steps: Array = basin["river"]["surface_steps"]
 	var lip_z := float((steps[0] as Dictionary)["z_below"])
 	var upper_y := float((steps[0] as Dictionary)["surface_y"])

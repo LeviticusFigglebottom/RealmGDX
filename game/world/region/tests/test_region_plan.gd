@@ -233,7 +233,7 @@ func _run() -> void:
 	_check(rz.size() > 100 and rz.size() == rbed.size() and rz[0] < -250.0 and rz[rz.size() - 1] < float(steps0["z_below"]),
 			"[RGN-C7] the inputs carry Belorgard's bed from its north border down to the falls",
 			"%d stations, %s to %s" % [rz.size(), str(rz[0]) if rz.size() > 0 else "-", str(rz[rz.size() - 1]) if rz.size() > 0 else "-"])
-	var depth_r := float(inputs["rules"]["river"]["reach_depth_m"])
+	var depth_r := float((inputs["rules"]["river"] as Dictionary).get("reach_depth_m", RegionPlan.REACH_DEPTH_M))
 	var top_bed := -INF
 	for v: float in rbed:
 		top_bed = maxf(top_bed, v)
@@ -427,7 +427,7 @@ func _run() -> void:
 	for e: Variant in hr_errs:
 		hr_hit = hr_hit or String(e).contains("not on the valley's edge")
 	_check(_consumer_contract(cut_hr, inputs["rules"]) != "" and hr_hit, "[RGN-I2] the check and validator rule 6c bite: highroads turned to lanes are refused", str(hr_errs))
-	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node on the bounds, node ids match their kinds, synthetic hamlets have settlement_id 0" % swept.size(), contract)
+	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node on the bounds, node ids match their kinds, synthetic hamlets have settlement_id 0; hamlet ids are hub then hamlet_1.. without a gap, 3 or 4 outlying, none unplaced (start.place)" % swept.size(), contract)
 
 	# ---------------------------------------------------------------- H. purity of the sources
 	var forbidden := RegEx.new()
@@ -522,6 +522,21 @@ func _consumer_contract(plan: Dictionary, rules: Dictionary) -> String:
 	for h: Dictionary in plan["hamlets"]:
 		if bool(h["synthetic"]) != (int(h["settlement_id"]) == 0):
 			out += "hamlet %s synthetic %s with settlement_id %d; " % [String(h["id"]), str(h["synthetic"]), int(h["settlement_id"])]
+	# start.place (data/config/schema.json enum hub, hamlet_1..hamlet_4): the hub first as "hub", then the outlying
+	# hamlets as hamlet_1.. in order with no gap, each its own node, never more than rules.hamlets.max_outlying (4),
+	# and none left unplaced (so hamlet_k is always the k-th nearest settlement given).
+	var hl: Array = plan["hamlets"]
+	var hr: Dictionary = rules["hamlets"]
+	if hl.is_empty() or String((hl[0] as Dictionary)["id"]) != "hub" or not bool((hl[0] as Dictionary)["hub"]):
+		out += "hamlets[0] is not the hub; "
+	for k in range(1, hl.size()):
+		var h: Dictionary = hl[k]
+		if String(h["id"]) != "hamlet_%d" % k or String(h["node"]) != String(h["id"]) or bool(h["hub"]):
+			out += "hamlets[%d] is %s (node %s), not hamlet_%d; " % [k, String(h["id"]), String(h["node"]), k]
+	if hl.size() - 1 < int(hr["min_outlying"]) or hl.size() - 1 > int(hr["max_outlying"]) or int(hr["max_outlying"]) != 4:
+		out += "%d outlying hamlets (rules %d..%d, start.place offers 4); " % [hl.size() - 1, int(hr["min_outlying"]), int(hr["max_outlying"])]
+	if (plan.get("stats", {}) as Dictionary).has("hamlets_unplaced"):
+		out += "%d hamlet(s) unplaced; " % int(plan["stats"]["hamlets_unplaced"])
 	return out
 
 

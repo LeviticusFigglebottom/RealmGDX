@@ -14,8 +14,7 @@
     "ctrl_step_m": 120.0, "meander_m": 105.0, "max_abs_x_frac": 0.55,
     "grade_up": 0.013, "grade_down": 0.004,
     "half_width_north_edge": 4.0, "half_width_south_edge": 11.0,
-    "depth_m": 2.25,
-    "reach_depth_m": 0.95, "reach_step_m": 0.5, "reach_probe_m": 1.5
+    "depth_m": 2.25
   },
   "terrain": {
     "floor_min_m": 50.0, "floor_max_m": 150.0,
