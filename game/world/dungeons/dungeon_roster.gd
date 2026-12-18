@@ -18,12 +18,12 @@ const VERSION := 1
 const KINDS_REL := "dungeons/site_kinds.json"
 
 ## RealmRng keys (STREAM_CNT_DUNGEON_PLAN, entity = the site's seed).
-const KEY_THEME := 1
-const KEY_BUILDER := 2
-const KEY_OCCUPANT := 3
-const KEY_HERO := 4
-const KEY_DEPTH := 5
-const KEY_SET_PIECES := 6
+const DRAW_THEME := 1
+const DRAW_BUILDER := 2
+const DRAW_OCCUPANT := 3
+const DRAW_HERO := 4
+const DRAW_DEPTH := 5
+const DRAW_SET_PIECES := 6
 
 ## The dungeon knobs of data/config/schema.json, read into a spec so their consumers find them in one place.
 const DUNGEON_KNOBS := {
@@ -130,10 +130,10 @@ static func plan(sites: Array, world_seed: int, knobs: Dictionary, kinds: Dictio
 		if gb == "":
 			errors.append("unmapped_biome:%s:%s" % [sid, biome])
 			gb = String(DungeonGrammar.resolve_biome(StringName(biome)))
-		var theme := _pick(ow.get("grammar_theme", {}), world_seed, sseed, KEY_THEME)
-		var builder := _pick(ow.get("builder_era", {}), world_seed, sseed, KEY_BUILDER)
-		var occupant := _pick(ow.get("occupant_era", {}), world_seed, sseed, KEY_OCCUPANT)
-		var hero := _pick(ow.get("hero_template", {}), world_seed, sseed, KEY_HERO)
+		var theme := _pick(ow.get("grammar_theme", {}), world_seed, sseed, DRAW_THEME)
+		var builder := _pick(ow.get("builder_era", {}), world_seed, sseed, DRAW_BUILDER)
+		var occupant := _pick(ow.get("occupant_era", {}), world_seed, sseed, DRAW_OCCUPANT)
+		var hero := _pick(ow.get("hero_template", {}), world_seed, sseed, DRAW_HERO)
 		for pair: Array in [["grammar_theme", theme], ["builder_era", builder], ["occupant_era", occupant], ["hero_template", hero]]:
 			if String(pair[1]) == "":
 				errors.append("empty_weights:%s:%s" % [sid, pair[0]])
@@ -162,8 +162,8 @@ static func plan(sites: Array, world_seed: int, knobs: Dictionary, kinds: Dictio
 			builder_era = builder,
 			occupant_era = occupant,
 			hero_template = hero,
-			depth = RealmRng.draw_int_range(world_seed, sseed, RealmRng.STREAM_CNT_DUNGEON_PLAN, KEY_DEPTH, 0, int(depth[0]), int(depth[1])),
-			set_pieces = RealmRng.draw_int_range(world_seed, sseed, RealmRng.STREAM_CNT_DUNGEON_PLAN, KEY_SET_PIECES, 0, int(pieces[0]), int(pieces[1])),
+			depth = RealmRng.draw_int_range(world_seed, sseed, RealmRng.STREAM_CNT_DUNGEON_PLAN, DRAW_DEPTH, 0, int(depth[0]), int(depth[1])),
+			set_pieces = RealmRng.draw_int_range(world_seed, sseed, RealmRng.STREAM_CNT_DUNGEON_PLAN, DRAW_SET_PIECES, 0, int(pieces[0]), int(pieces[1])),
 			era_layers = int(knobs.get("era_layers", 1)),
 			loop_ratio = float(knobs.get("loop_ratio", 0.0)),
 			trap_rate = float(knobs.get("trap_rate", 1.0)),
