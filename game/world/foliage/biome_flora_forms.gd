@@ -149,7 +149,7 @@ func _spire() -> void:
 	var rough := num("rough", 0.25)
 	for i in tiers:
 		var t := float(i) / tiers
-		var rad := width * (1.0 - t * 0.85)
+		var rad := width * (1.0 - t * num("taper", 0.85))
 		var by := base.y + start + i * step
 		vol.fill_cone(Vector3(base.x, by, base.z), step * droop, rad, 1.0, g["needle"], rough, sd + i * 13, true)
 	vol.fill_cone(Vector3(base.x, base.y + h - step * 0.5, base.z), step * 1.6, 2.6, 0.5, g["needle"], 0.1, sd + 99, true)
@@ -532,8 +532,9 @@ func _twisted() -> void:
 			bp.append(cur)
 		_chain(bp, 2.2, 0.9, g["bark"], sd + 80 + i * 5)
 		hooks.append(bp)
-		var lc: Vector3 = bp[2]
-		vol.fill_blob(lc + Vector3(0, 3.0, 0), Vector3(5.0, 3.6, 5.0) * (0.8 + r(110 + i) * 0.4), g["leaf"], 0.55, sd + 120 + i, true)
+		var lc: Vector3 = bp[int(num("leaf_at", 2))]
+		var lr := num("leaf_r", 5.0)
+		vol.fill_blob(lc + Vector3(0, lr * 0.6, 0), Vector3(lr, lr * 0.72, lr) * (0.8 + r(110 + i) * 0.4), g["leaf"], num("leaf_rough", 0.55), sd + 120 + i, true)
 	if has("strand"):
 		var charms := int(num("charms", 5))
 		for k in charms:

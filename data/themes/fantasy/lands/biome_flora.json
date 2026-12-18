@@ -3,7 +3,11 @@
   "schema_version": 1,
   "doc": "Trees, shrubs and rocks of each biome on the region's pages (docs/cloud/l/FLORA.md). `palette`: the extra voxel groups the variants use (sRGB shades, sway per docs/BIOMES.md 5: 0.5 broadleaf crowns, 0.35-0.4 needles and bush, 1.0 grass and reeds, 0.95 hanging strands, 0 solid); each variant is grown in its own volume with the overworld palette plus only the groups it names, so it stays under 255 ids. `variants`: id -> form (a shape the code knows), the palette group for each of the form's roles, a seed, the volume (1/16 m voxels), the mesh grid (`down` 2 = 1/8 m) and the form's numbers. `tree` variants get a far mesh, a shadow set and the hero scale; `solid` ones get collision boxes. The eight shared variants of Belorgard (oak_a, oak_b, birch_a, pine_a, pine_b, rocks, deadfall, thicket) may be named too. `biomes`: per biome the weighted picks of trees, understory, rocks and waterside trees, how dense (forest_mul, forest_add, under_mul, under_add, rock_share), how the trees gather (cluster: forest, copse, groves or scattered; grove_p, grove_scale and grove_cut for groves, scatter_p for scattered), and lone_tree, the odds of a single tree on any open candidate. A biome not listed keeps the shared variants.",
   "salt": 17,
-  "stand_scale": 0.024,
+  "stand_m": 36.0,
+  "stray": 0.25,
+  "warp_m": 30.0,
+  "warp_fine_m": 6.0,
+  "clump_m": 10.0,
   "palette": {
     "birchwhite": {"hex": ["#ebe7dc", "#dcd7ca", "#f3f0e8", "#cfc9bb"], "sway": 0.0, "surface": "WOOD"},
     "birchmark": {"hex": ["#24201d", "#36302b", "#4a423b"], "sway": 0.0, "surface": "WOOD"},
@@ -69,6 +73,11 @@
     "maple": {"hex": ["#3a6224", "#46722a", "#528232", "#2e521e"], "sway": 0.5, "surface": "LEAF"},
     "rowanberry": {"hex": ["#d0381e", "#e8502a"], "sway": 0.5, "surface": "LEAF"},
     "beechbark": {"hex": ["#8a8a82", "#7a7a72", "#9a9a90"], "sway": 0.0, "surface": "WOOD"},
+    "olivebark": {"hex": ["#6a6258", "#5a5248", "#7a7266", "#4a443c"], "sway": 0.0, "surface": "WOOD"},
+    "oliveleaf": {"hex": ["#8a9a7a", "#9aa88a", "#7a8a6a", "#a8b49a"], "sway": 0.5, "surface": "LEAF"},
+    "cypress": {"hex": ["#1a2e1a", "#20361e", "#264024", "#162816"], "sway": 0.35, "surface": "LEAF"},
+    "maquis": {"hex": ["#4a5a32", "#56663a", "#3e4e2a", "#6a7448"], "sway": 0.4, "surface": "LEAF"},
+    "maquisbloom": {"hex": ["#e8e0d0", "#d8a0b8", "#c8b0d8"], "sway": 0.4, "surface": "LEAF"},
     "bracken": {"hex": ["#a06a2a", "#b47a32", "#8a5a24", "#6a7a2a"], "sway": 1.0, "surface": "LEAF"}
   },
   "variants": {
@@ -91,6 +100,9 @@
     "tree_fern": {"form": "tree_fern", "tree": true, "solid": true, "seed": 193, "vol": [96, 112, 96], "groups": {"bark": "fernbark", "leaf": "treefern"}, "p": {"height": 62, "fronds": 11}},
     "witch_tree": {"form": "twisted", "tree": true, "solid": true, "seed": 197, "groups": {"bark": "witchbark", "leaf": "emberleaf", "strand": "charm", "bead": "charmbead"}, "p": {"height": 104, "branches": 7, "charms": 6}},
     "willow": {"form": "weeping", "tree": true, "solid": true, "clear": false, "seed": 199, "groups": {"bark": "bark", "leaf": "willowleaf", "strand": "willowstrand"}, "p": {"height": 78, "strands": 46}},
+    "olive": {"form": "twisted", "tree": true, "solid": true, "seed": 331, "groups": {"bark": "olivebark", "leaf": "oliveleaf"}, "p": {"height": 62, "branches": 6, "charms": 0, "leaf_r": 11, "leaf_rough": 0.4, "leaf_at": 3}},
+    "cypress": {"form": "spire", "tree": true, "solid": true, "seed": 337, "groups": {"bark": "pinebark", "needle": "cypress"}, "p": {"height": 150, "width": 9, "tiers": 16, "droop": 2.4, "rough": 0.18, "taper": 0.45}},
+    "maquis": {"form": "mound", "solid": true, "seed": 347, "groups": {"leaf": "maquis", "flower": "maquisbloom"}, "p": {"mounds": 4, "r": 8, "flat": 0.7, "bloom": 0.08, "rough": 0.5}},
     "heather": {"form": "mound", "solid": false, "seed": 211, "groups": {"leaf": "heathstem", "flower": "heather"}, "p": {"mounds": 6, "r": 6, "flat": 0.5, "bloom": 0.55}},
     "gorse": {"form": "mound", "solid": true, "seed": 223, "groups": {"leaf": "gorse", "flower": "gorsebloom"}, "p": {"mounds": 3, "r": 9, "flat": 0.75, "bloom": 0.33, "rough": 0.55}},
     "juniper_low": {"form": "mound", "solid": true, "seed": 227, "groups": {"leaf": "juniper"}, "p": {"mounds": 3, "r": 10, "flat": 0.45}},
@@ -151,6 +163,8 @@
       "cluster": "scattered", "scatter_p": 0.008, "lone_tree": 0.003, "under_mul": 1.0, "under_add": 0.03, "rock_share": 0.45},
     "jungle": {"trees": {"jungle_giant": 3, "tree_fern": 3, "palm": 1}, "under": {"broadleaf": 5, "thicket": 1}, "rocks": {"mossy_stones": 1}, "waterside": {"palm": 2, "tree_fern": 1},
       "cluster": "forest", "forest_mul": 1.6, "forest_add": 0.25, "lone_tree": 0.006, "under_mul": 1.6, "under_add": 0.05, "rock_share": 0.06},
+    "olive_terraces": {"trees": {"olive": 5, "cypress": 2}, "under": {"maquis": 5, "thornbush": 1}, "rocks": {"chalk_stack": 1, "sandstone_rocks": 1}, "waterside": {"cypress": 1, "willow": 1},
+      "cluster": "groves", "grove_p": 0.35, "grove_scale": 0.03, "grove_cut": 0.5, "lone_tree": 0.006, "under_mul": 1.6, "under_add": 0.04, "rock_share": 0.15},
     "witchwood": {"trees": {"witch_tree": 5, "oak_b": 1}, "under": {"witch_bramble": 4, "deadfall": 2}, "rocks": {"mossy_stones": 1}, "waterside": {"witch_tree": 1},
       "cluster": "forest", "forest_mul": 1.1, "forest_add": 0.1, "lone_tree": 0.006, "under_mul": 1.2, "rock_share": 0.1}
   }
