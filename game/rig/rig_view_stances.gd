@@ -174,7 +174,8 @@ const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE
 ## The lowest place of the way back to the hold, along the bottom of the view.
 const HOMEWARD := {
 	one = {fist = [0.80, 0.93, 0.50], blade = Vector3(0.10, -0.30, -0.95), fore = FORE},
-	two = {fist = [0.66, 0.91, 0.50], blade = Vector3(0.20, -0.62, -0.76), fore = Vector3(0.50, -0.72, 0.46)},   # the head below the edge
+	# the head below the edge and near: a long haft pointed forward-down showed a small head low in the middle (hammer, round 6)
+	two = {fist = [0.68, 1.04, 0.44], blade = Vector3(0.34, -0.80, -0.49), fore = Vector3(0.50, -0.72, 0.46)},
 	# a dagger comes home point up and the fist high enough that the forearm is seen behind it, not a pommel alone
 	dagger = {fist = [0.82, 0.86, 0.48], blade = Vector3(-0.20, 0.45, -0.87), fore = Vector3(0.45, -0.55, 0.70)},
 }
