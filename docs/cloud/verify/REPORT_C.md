@@ -1,16 +1,18 @@
 # Cloud C verify lane: full headless gates on Linux
 
-## NOW (session 6, from 02:27 UTC 2026-12-18): read this first
+## NOW (session 7, from 09:05 UTC 2026-12-18): read this first
 
-Head under test: integration **`ef298243`** merged into this branch (`374d83f1`, clean merge; this branch adds only the
-script-error rule, its gate and cloud I's five CI rows). The box rebooted at 02:27: the shared toolchain cache is being
-rebuilt (another lane holds the build lock), so no Godot number on ef298243 yet.
+Head under test: integration **`abe8c832`** merged into this branch (`1b766f7f`, clean merge; this branch adds only the
+script-error rule, its gate and cloud I's five CI rows). The box rebooted at 09:04: the shared toolchain cache is being
+rebuilt by another lane, so the Godot numbers come after it. Core suites run one at a time through the slot wrapper
+(`--extra NAME=SCRIPT` per suite, script-error rule on), results appended to the core table below as they come.
 
 **Known failures per head (for the other C lanes: a core failure listed here is not yours):**
 
 | Head | core | data_tools | overhaul_checks | Known failures |
 |---|---|---|---|---|
-| `ef298243` (+ this branch) | pending (toolchain rebuild) | **56/56** | exit 0; pytest 68/68; rig_scale PASS, road_vignettes PASS, ui_layout static clean; 3 NEEDS_PC by design | none so far |
+| `abe8c832` (+ this branch) | running (see "Core on abe8c832") | **56/56** (409 s) | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS (28 vignettes / 1004 m), ui_layout static clean; 4 NEEDS_PC by design | none so far |
+| `ef298243` (+ this branch) | not run (toolchain rebuild, then the head moved) | 56/56 | exit 0; pytest 68/68 | none |
 | `0df08346` (+ this branch) | 54/120 run, 54 pass (stopped when the head moved) | 56/56 | exit 0 | none |
 | `e5dcbf03` | 101/114 run, 0 failures | 56/56 | exit 0 | none |
 
@@ -22,11 +24,19 @@ under load). **Real, intermittent:** test_valley_load_stress script error at exi
 e5dcbf03).
 
 **Open findings (real unless marked):**
-- F17 (new): trial merge of the unmerged tips onto ef298243: four conflicting places (scenes x integration
-  `living_valley.gd` interact; scenes x combat-feel/weapons the moved melee swing; scenes x combat-feel/perf the dungeon
-  roster; perf x combat-feel `valley_world.gd` prefetch; weapons x people the ride pose). Details below.
-- F8b: script-error rule done in both runners; the .ps1 half untested on Windows (no PowerShell here). Allow-list empty.
+- F18 (new): trial merge of the unmerged tips onto abe8c832. combat-feel `4f80cbb3` no longer merges onto integration
+  alone (scenes' swing move and dungeon roster are in abe8c832: F17 points 2-4 are now combat-feel x integration);
+  three new small conflicts (weapons x combat-anim comment line, perf x settle craft-job cache key, weapons x people
+  `rig_voxel.gdshader` wood/leather sheen); the ride pose (F17 point 5) stands. Details below.
+- F8b: script-error rule done in both runners; the .ps1 half untested on Windows (no PowerShell here; installing one
+  from a downloaded archive was refused by this session's permission policy). Allow-list empty.
 - F2/F11: see history.
+
+### Core on abe8c832 (this session, one suite per slot)
+
+| Suite | Result | Seconds |
+|---|---|---|
+| (filled in as the run goes) | | |
 
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
@@ -594,3 +604,31 @@ ci-actions-budget, 4vobnw. Conflicts:
    `(116, 0, -28)`. Suggested: weapons' values (the lead's 12-17 decision), then regenerate the .tres files from
    the defaults rather than hand-merging them; people checks on the PC whether its wider spread is still needed for the
    new body's barrel. Frame check (riding, side and front).
+
+## Session 7 findings
+
+### F18. Trial merge of the unmerged PC tips onto integration `abe8c832` (tips fetched 09:15 UTC 2026-12-18)
+
+Tips with commits not in integration (`git log origin/claude/overhaul-integration..<tip>`): combat-anim `ef0951e5`
+(59, already merged abe8c832), weapons `e6a273a0` (53), perf `fdebec89` (7, merged abe8c832), creatures `50e2912d` (7),
+settle `7c800e95` (11, carries cloud F `bbaffaa7`), first-look `46116173` (4), scenes `487f31f0` (1), combat-feel
+`4f80cbb3` (6), people (tip `cbf7a4e4` is "Work in progress", so newest non-WIP without WIP ancestors `b23aaaef`).
+No commits ahead: creator `e1f296b8`, ui `07f8be36`, mount-b `7460c522`. Tips move while this runs (combat-anim and
+perf each merged abe8c832 between 09:10 and 09:15); the shas above are the ones tested.
+
+Each alone onto abe8c832: all clean except **combat-feel**. Every pair (integration+A, then B, `git merge-tree`):
+
+| Pair | File | Where | Suggested resolution |
+|---|---|---|---|
+| combat-feel x integration (and so x every tip) | `game/scenes/valley/living_valley.gd` | `_on_hero_strike()`, `_begin_melee_swing()`, `_land_melee_swing()` | F17 point 2: keep integration's one-line delegations to `DungeonFight` (`game/combat/dungeon_fight.gd`) and port combat-feel's staff blow (`_staff_strikes(fsm)` gate, staff `damage_mult` from `family_extras("spell_staff")`, `thrust_reach_m`) into `DungeonFight.on_strike` / `begin_swing`. Taking "theirs" drops the staff blow; taking "ours" too. Best done by combat-feel merging abe8c832 itself |
+| combat-feel x integration | `game/world/dungeons/dungeon_occupants.gd` `plan()`, `dungeon_bestiary.gd` `setup()` / `_build_arenas()` / `plan_data()` | the place's own roster | F17 point 3 (unchanged): one `lines` = passed-in roster, else `roster_of(bp)`; bestiary keeps perf's `pre_planned` and scenes' `_roster` |
+| combat-feel x perf | `game/scenes/valley/valley_world.gd` `_start_dungeon_prefetch()` | seed/theme/biome/pack from `dungeon_spec` vs the 4-slot `out` | F17 point 4: combat-feel's four lines with perf's `out := [null, {}, {}, {}]` |
+| weapons x combat-anim | `game/combat/dungeon_fight.gd` `begin_swing()` | `trail.lens = ctrl.cam if in_hand else null` | same code on both sides, only the trailing comment differs: take either |
+| perf x settle | `game/world/grammar/voxel_craft_job.gd` `_grow()` | the out-of-bounds `keys[i]` for a one-part job from `RegionSites.prefab` | both fix the same bug: perf `6b6514bd` skips the user cache (`{}`), cloud F `bbaffaa7` keys by the part (`key_of(st)`). Region-only either way. Take cloud F's if region prefabs should hit the cache (it is the newer and keeps `pf_hits` honest), else perf's; not both. Rerun test_settlement_build, test_region_valley_build, test_valley_load_stress |
+| weapons x people (b23aaaef) | `game/rig/rig_voxel.gdshader` `fragment()` | wood/leather sheen | weapons `82871b59` adds `else if KIND_WOOD: spec = 0.10`, people `ecf539bc` adds `uniform float leather_spec = 0.06` and `else if KIND_WOOD: spec = leather_spec`. A textual merge keeps BOTH branches (the second is dead code). Keep people's uniform and one branch; the lead picks the default (0.06 or 0.10) on frames. Frame check: hands, boots, hafts |
+| weapons/combat-anim x people | `game/rig/rig_style_defaults.gd` `_default()` `p[&"ride"]`, `game/rig/styles/default.tres`, `brute.tres` | ride pose legs | F17 point 5 (unchanged): weapons' long leg (the lead's 12-17 decision), regenerate the .tres from the defaults |
+
+Sequential trial (integration, combat-anim, weapons, perf, scenes, first-look, creatures, settle, people, then
+combat-feel) in a throwaway worktree, never pushed, resolved as suggested above: everything up to people merges;
+combat-feel stops on the four files of its rows.
+
