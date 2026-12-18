@@ -1,0 +1,1148 @@
+class_name ValleyWarBand
+extends Node3D
+## The war band in the Living Valley (P5): every member of every player slot's WarBand as a body in the field that
+## follows its leader in formation, holds a place, charges, falls back, fights the valley's hostiles (the crag
+## bandits, the Deepwood wolves) and can be struck, downed and killed by them.
+##
+## One node under LivingValley (`of()`), ticked by one line in LivingValley._process (`frame`). It owns no rules:
+##   - Orders are WarBand commands (warband_order ...) from four input actions (data/input/actions.json:
+##     warband_follow / warband_hold / warband_charge / warband_fall_back); the shout is a caption, the members
+##     answer with barks over their heads.
+##   - A member's blow is ValleyCombatEncounters.apply_ally_melee_hit: the same armour, poise, stagger, fall and loot
+##     rules as the hero's own blow. Its result comes back on `ally_hit` (never combat_hit, which is the hero's), and
+##     a kill is a Kill deed whose agent is the member (his Person in Belorgard's store), with the leader or another
+##     member as instruments under DamageShare (>= 30 % of the damage in the last 60 s, SIM_CONTRACT 10.2) - never the
+##     player's own Kill.
+##   - Enemies strike members through the shared swept blow (RigActor.receive_hit on the member's body): the member
+##     rows go into the encounter's target rows (ValleyCombatEncounters.ally_rows_fn).
+##   - Morale is the slot's CompanionRetinueSim gauge; at "routed" the members run (flee pose, barks, the HUD says so).
+##   - Hiring: the interact key at the training yard's rail opens a muster card; coin comes out of the one purse.
+##   - The numbers (P3): a small panel lists the band, the order and the morale.
+## Per player slot throughout (MULTIPLAYER_READY): `leaders` maps every slot to its leader's body; the local slot's is
+## LivingValley.player_actor. Draws: RealmRng only.
+
+const NODE_NAME := "ValleyWarBand"
+const ACTIONS := {&"warband_follow": "follow", &"warband_hold": "hold", &"warband_charge": "charge", &"warband_fall_back": "fall_back"}
+const HOSTILE_KINDS := ["bandit", "wolf"]
+const LOD_M := 55.0
+const LOD_STEP_S := 0.1
+const CORPSE_S := 25.0
+const YARD_FALLBACK := Vector3(34.0, 2.64, 16.0)
+const E := preload("res://people/people_enums.gd")
+
+var host: Node = null
+var auto_tick := true
+var sim_time := 0.0
+var deeds := CombatDeeds.new()
+## Extra leaders: slot -> RigActor (a second local or remote player). The local slot's leader is the host's player_actor.
+var leaders: Dictionary = {}
+var bodies: Dictionary = {}          # "slot:member_id" -> body record
+var shout_log: Array = []            # {slot, order, shout, acks, t, ok}
+var kill_log: Array = []             # {slot, member, target_id, deed}
+var fall_log: Array = []             # {slot, member, how}
+var caption_log: Array = []          # every line this node put on the caption strip
+var bark_log: Array = []             # {slot, member, line}
+var last_hud_text := ""
+var last_prompt := ""
+var hud_visible := true
+
+var _style: RigStyle = null
+var _enc_bound: Object = null
+var _damage: Dictionary = {}         # target_id -> [[t, dmg, who]] (who: "p:<slot>" or "m:<slot>:<member>")
+var _calm_t: Dictionary = {}         # slot -> seconds without a hostile near the leader
+var _morale_seen: Dictionary = {}    # slot -> last morale state shown
+var _hud_layer: CanvasLayer = null
+var _hud_label: Label = null
+var _hud_acc := 0.0
+var _card: InteractionCardPresenter = null
+var _card_slot := 0
+var _prompt_owned := false
+var _person_of_actor: Dictionary = {}  # RigActor.actor_id -> Person id in the valley's store
+
+
+static func of(p_host: Node) -> ValleyWarBand:
+	var n := p_host.get_node_or_null(NODE_NAME)
+	if n is ValleyWarBand:
+		return n as ValleyWarBand
+	var wb := ValleyWarBand.new()
+	wb.name = NODE_NAME
+	wb.host = p_host
+	p_host.add_child(wb)
+	return wb
+
+
+func _ready() -> void:
+	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+	deeds.sink = _deed_to_store
+	deeds.slot_of = func(id: int) -> int:
+		var st := _store()
+		return int(st.call(&"slot_of", id)) if st != null and id != 0 else -1
+
+
+func _exit_tree() -> void:
+	var enc: ValleyCombatEncounters = null
+	if is_instance_valid(_enc_bound):
+		enc = _enc_bound as ValleyCombatEncounters
+	if enc != null:
+		if enc.ally_rows_fn == Callable(self, &"encounter_rows"):
+			enc.ally_rows_fn = Callable()
+		if enc.ally_hit.is_connected(_on_ally_hit):
+			enc.ally_hit.disconnect(_on_ally_hit)
+		if enc.combat_hit.is_connected(_on_player_hit):
+			enc.combat_hit.disconnect(_on_player_hit)
+	_enc_bound = null
+
+
+# ------------------------------------------------------------------ wiring
+
+func _session() -> Object:
+	var s: Variant = host.get(&"session") if host != null else null
+	return s as Object if s != null and is_instance_valid(s) else null
+
+
+func band() -> WarBand:
+	var s := _session()
+	if s == null:
+		return null
+	var b := WarBandSave.band_of(s)
+	if b != null and not b.max_size_fn.is_valid():
+		b.world_seed = int(s.get(&"world_seed")) if s.get(&"world_seed") != null else b.world_seed
+		b.max_size_fn = _knob_max_size
+		b.purse_coin_fn = _purse_coin
+		b.purse_debit_fn = _purse_debit
+		b.companions_fn = _companions
+		if not b.member_left.is_connected(_on_member_left):
+			b.member_left.connect(_on_member_left)
+	return b
+
+
+func _enc() -> ValleyCombatEncounters:
+	var e: Variant = host.get(&"combat_encounters") if host != null else null
+	return e as ValleyCombatEncounters if e != null and is_instance_valid(e) else null
+
+
+func _bind_encounters() -> void:
+	var enc := _enc()
+	if enc == _enc_bound:
+		return
+	_enc_bound = enc
+	if enc == null:
+		return
+	enc.ally_rows_fn = encounter_rows
+	if not enc.ally_hit.is_connected(_on_ally_hit):
+		enc.ally_hit.connect(_on_ally_hit)
+	if not enc.combat_hit.is_connected(_on_player_hit):
+		enc.combat_hit.connect(_on_player_hit)
+
+
+func local_slot() -> int:
+	var v: Variant = host.get(&"local_slot") if host != null else 0
+	return int(v) if v != null else 0
+
+
+func leader(slot: int) -> RigActor:
+	var a: Variant = leaders.get(slot, null)
+	if a == null and slot == local_slot() and host != null:
+		a = host.get(&"player_actor")
+	if a is RigActor and is_instance_valid(a) and (a as RigActor).is_inside_tree():
+		return a as RigActor
+	return null
+
+
+func bind_leader(slot: int, actor: RigActor) -> void:
+	leaders[slot] = actor
+
+
+## The live cap: the host's `player.warband_cap` config override when it has one, else data/combat/warband.json
+## `max_size` (read again on every hire; clamped to WarBand.HARD_CAP).
+func _knob_max_size() -> int:
+	var s := _session()
+	var gs: Variant = s.get(&"game_session") if s != null else null
+	if gs != null and gs is Object:
+		var ov: Variant = (gs as Object).get(&"config_overrides")
+		if ov is Dictionary and (ov as Dictionary).has(WarBand.KNOB):
+			var v: Variant = (ov as Dictionary)[WarBand.KNOB]
+			if (v is int or v is float) and not (v is bool):
+				return clampi(int(v), 0, WarBand.HARD_CAP)
+	return WarBand.data_max_size()
+
+
+func _purse_coin(slot: int) -> int:
+	var s := _session()
+	var sf: Variant = s.get(&"surfaces") if s != null else null
+	if sf == null or not (sf as Object).call(&"has_player", slot):
+		return -1
+	var pu: Variant = s.get(&"purse")
+	if pu != null:
+		(pu as Object).call(&"reconcile", slot)
+	return int((sf as Object).call(&"coin_of", slot))
+
+
+## The one purse (as ValleyMounts.buy_horse): ValleySurfaces is debited, then every mirror and the player's Person.
+func _purse_debit(slot: int, cp: int) -> bool:
+	var s := _session()
+	var sf: Variant = s.get(&"surfaces") if s != null else null
+	if sf == null or not (sf as Object).call(&"has_player", slot) or int((sf as Object).call(&"coin_of", slot)) < cp:
+		return false
+	(sf as Object).call(&"credit_coin", slot, -cp)
+	var pu: Variant = s.get(&"purse")
+	if pu != null:
+		(pu as Object).call(&"reconcile", slot)
+	var dl: Variant = s.get(&"deeds")
+	if dl != null and (dl as Object).has_method(&"reconcile_purse"):
+		(dl as Object).call(&"reconcile_purse", slot)
+	return true
+
+
+func _companions(slot: int) -> Array:
+	var s := _session()
+	var pr: Variant = s.get(&"progression") if s != null else null
+	if pr == null:
+		return []
+	var cp: Variant = (pr as Object).get(&"companion_party")
+	if cp == null or not (cp as CompanionParty).has_slot(slot):
+		return []
+	return (cp as CompanionParty).get_party(slot)
+
+
+# ------------------------------------------------------------------ commands (the only way state changes)
+
+## Shouts `order` for `slot` (FOLLOW, HOLD, CHARGE, FALL BACK): the band's command, then the shout as a caption and
+## the members' answers as barks. Returns the WarBand result.
+func shout(slot: int, order: String) -> Dictionary:
+	var b := band()
+	var lead := leader(slot)
+	if b == null:
+		return {"ok": false, "error": "no session"}
+	var at := lead.global_position if lead != null else Vector3.ZERO
+	var yaw := lead.rotation.y if lead != null else 0.0
+	var r := b.submit(slot, &"warband_order", {"order": order, "at": at, "yaw": yaw, "now": sim_time}, lead.actor_id if lead != null else 0)
+	shout_log.append({"slot": slot, "order": order, "ok": bool(r.get("ok", false)), "shout": String(r.get("shout", "")),
+		"acks": r.get("acks", []), "t": sim_time})
+	if not bool(r.get("ok", false)):
+		if slot == local_slot():
+			_toast(String(r.get("line", "")))
+		return r
+	if slot == local_slot():
+		_caption(&"warband_shout", String(r["shout"]), String(WarBandData.doc().get("speaker", "You")), true)
+	for a: Dictionary in r.get("acks", []):
+		_bark(slot, String(a["id"]), String(a["line"]))
+	if bool(r.get("rallied", false)):
+		_on_rally(slot)
+	for k: String in bodies.keys():
+		var bd: Dictionary = bodies[k]
+		if int(bd["slot"]) == slot:
+			bd["target_id"] = ""
+	return r
+
+
+func hire(slot: int, kind: String) -> Dictionary:
+	var b := band()
+	if b == null:
+		return {"ok": false, "error": "no session"}
+	var lead := leader(slot)
+	var r := b.submit(slot, &"warband_hire", {"kind": kind}, lead.actor_id if lead != null else 0)
+	if bool(r.get("ok", false)):
+		var m: Dictionary = r["member"]
+		_spawn_body(slot, m, _yard_pos() + Vector3(1.5, 0.0, 0.0), 0.0)
+		_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("joined"), b.world_seed, slot * 1000 + int(m["num"]), 1, 0))
+		if slot == local_slot():
+			_toast(String(r.get("line", "")))
+	return r
+
+
+func muster_companions(slot: int) -> Dictionary:
+	var b := band()
+	if b == null:
+		return {"ok": false, "error": "no session"}
+	var r := b.submit(slot, &"warband_muster", {})
+	if bool(r.get("ok", false)) and slot == local_slot():
+		for m: Dictionary in r.get("added", []):
+			_toast(WarBandData.caption("joined") % String(m["name"]))
+	return r
+
+
+func dismiss(slot: int, member_id: String) -> Dictionary:
+	var b := band()
+	return b.submit(slot, &"warband_dismiss", {"member": member_id}) if b != null else {"ok": false}
+
+
+# ------------------------------------------------------------------ input (the local slot; a child hears it first)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if host == null or not is_inside_tree():
+		return
+	if host.has_method(&"is_automated_mode") and bool(host.call(&"is_automated_mode")):
+		return
+	if host.has_method(&"_is_any_modal_open") and bool(host.call(&"_is_any_modal_open")):
+		return
+	if bool(host.get(&"_in_dungeon")):
+		return
+	var slot := local_slot()
+	for act: StringName in ACTIONS:
+		if InputMap.has_action(act) and event.is_action_pressed(act, false, true):
+			shout(slot, String(ACTIONS[act]))
+			get_viewport().set_input_as_handled()
+			return
+	if InputMap.has_action(&"interact") and event.is_action_pressed(&"interact", false, true) and near_muster(slot):
+		open_muster_card(slot)
+		get_viewport().set_input_as_handled()
+
+
+# ------------------------------------------------------------------ every frame
+
+## LivingValley._process: one line. Tests drive `tick` themselves with auto_tick off.
+func frame(dt: float) -> void:
+	if auto_tick:
+		tick(dt)
+
+
+func tick(dt: float) -> void:
+	var b := band()
+	if b == null:
+		return
+	_bind_encounters()
+	var step := clampf(dt, 0.0, 0.1)
+	sim_time += step
+	var in_dungeon := bool(host.get(&"_in_dungeon")) if host != null else false
+	var keep: Dictionary = {}
+	for slot: int in b.slots():
+		for m: Dictionary in b.members(slot):
+			keep["%d:%s" % [slot, String(m["id"])]] = true
+		if not in_dungeon:
+			_tick_slot(b, slot, step)
+	for k: String in bodies.keys():
+		var bd: Dictionary = bodies[k]
+		if keep.has(k) or (float(bd.get("corpse_t", -1.0)) > 0.0 and not in_dungeon):
+			if not keep.has(k):
+				_tick_corpse(bd, step)
+			continue
+		_free_body(k)
+	for k: String in bodies.keys():
+		var a := (bodies[k] as Dictionary).get("actor") as EncounterActor
+		if a != null and is_instance_valid(a):
+			a.visible = not in_dungeon
+	_hud_acc += step
+	if _hud_acc >= 0.2:
+		_hud_acc = 0.0
+		_update_hud(b)
+		_sync_prompt()
+
+
+func _foes() -> Array:
+	var enc := _enc()
+	if enc == null:
+		return []
+	var out: Array = []
+	for r_v: Variant in enc.get_lock_on_candidates(0, false):
+		var r: Dictionary = r_v
+		if bool(r.get("valid", false)) and String(r.get("kind", "")) in HOSTILE_KINDS:
+			out.append(r)
+	return out
+
+
+func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
+	var lead := leader(slot)
+	var live := b.living(slot)
+	if lead == null:
+		return
+	var lp := lead.global_position
+	var lyaw := lead.rotation.y
+	var order := b.order_of(slot)
+	var foes := _foes()
+	var routed := b.is_routed(slot)
+	var shown := String(_morale_seen.get(slot, "steady"))
+	var now_state := b.morale_state(slot)
+	if now_state != shown:
+		_morale_seen[slot] = now_state
+		if now_state == "routed":
+			_on_rout(slot)
+		elif shown == "routed":
+			_on_rally(slot)
+	# Calm: no hostile that is up and angry near the leader for a while is a rest (campfire_rest), once per calm.
+	var near_foe := false
+	for f: Dictionary in foes:
+		if bool(f.get("aggro", false)) and _flat(lp, f["pos"]) <= float(WarBandData.morale().get("calm_radius_m", 25.0)):
+			near_foe = true
+			break
+	_calm_t[slot] = 0.0 if near_foe else float(_calm_t.get(slot, 0.0)) + dt
+	if not near_foe and now_state != "steady" and float(_calm_t[slot]) >= float(WarBandData.morale().get("calm_rest_s", 8.0)):
+		_calm_t[slot] = 0.0
+		b.morale_restore(slot, String(WarBandData.morale().get("rest", "campfire_rest")))
+	var n := live.size()
+	var spots := _spots(b, slot, order, n, lp, lyaw)
+	var allies: Array = []
+	for i in n:
+		var m: Dictionary = live[i]
+		var key := "%d:%s" % [slot, String(m["id"])]
+		if not bodies.has(key):
+			_spawn_body(slot, m, spots[i][0], float(spots[i][1]))
+		allies.append(bodies[key])
+	for i in n:
+		var bd: Dictionary = allies[i]
+		var lod_far := _flat(bd["pos"], lp) > LOD_M
+		bd["acc"] = float(bd.get("acc", 0.0)) + dt
+		if lod_far and float(bd["acc"]) < LOD_STEP_S:
+			continue
+		var sdt := float(bd["acc"])
+		bd["acc"] = 0.0
+		_tick_member(b, slot, bd, live[i], spots[i], sdt, foes, allies, lp, order, routed)
+
+
+## Each living member's place for the order: [Vector3 on the ground, yaw].
+func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: float) -> Array:
+	var out: Array = []
+	var anchor := lp
+	var yaw := lyaw
+	var key := order
+	if order == "hold":
+		anchor = b.hold_point(slot)
+		yaw = b.hold_yaw(slot)
+	var fm := WarBandData.formation(key)
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
+	for i in n:
+		var p := anchor
+		if order == "fall_back":
+			var per := maxi(1, int(fm.get("per_ring", 6)))
+			var ring := i / per
+			var ang := float(i % per) / float(per) * TAU + float(ring) * 0.5 + yaw
+			var r := float(fm.get("ring_m", 2.2)) + float(ring) * float(fm.get("ring_step_m", 1.3))
+			p = anchor + Vector3(sin(ang), 0.0, cos(ang)) * r
+		else:
+			var per := maxi(1, int(fm.get("per_rank", 4)))
+			var rank := i / per
+			var in_rank := mini(per, n - rank * per)
+			var file := i % per
+			var lateral := (float(file) - float(in_rank - 1) * 0.5) * float(fm.get("file_m", 1.7))
+			var back := float(fm.get("first_rank_m", 2.6)) + float(rank) * float(fm.get("rank_m", 1.9))
+			if order == "hold":
+				back = float(rank) * float(fm.get("rank_m", 1.4))
+			p = anchor - fwd * back + right * lateral
+		p.y = _ground(p.x, p.z, anchor.y)
+		out.append([p, yaw])
+	return out
+
+
+func _pick_target(bd: Dictionary, spot: Vector3, foes: Array, lp: Vector3, order: String, routed: bool) -> Dictionary:
+	if routed:
+		return {}
+	var pos: Vector3 = bd["pos"]
+	var cur := String(bd.get("target_id", ""))
+	var best: Dictionary = {}
+	var best_d := INF
+	for f: Dictionary in foes:
+		var fp: Vector3 = f["pos"]
+		var d := _flat(pos, fp)
+		var ok := false
+		match order:
+			"charge":
+				ok = _flat(lp, fp) <= WarBandData.fight_f("charge_m", 45.0)
+			"follow":
+				ok = bool(f.get("aggro", false)) and d <= WarBandData.fight_f("engage_m", 9.0) and _flat(lp, fp) <= WarBandData.fight_f("leash_m", 16.0)
+				if String(f["id"]) == cur:
+					ok = bool(f.get("aggro", false)) and _flat(lp, fp) <= WarBandData.fight_f("leash_m", 16.0)
+			"hold":
+				ok = _flat(spot, fp) <= WarBandData.fight_f("hold_engage_m", 4.5)
+			"fall_back":
+				ok = d <= WarBandData.fight_f("fall_back_engage_m", 2.2)
+		if not ok:
+			continue
+		if String(f["id"]) == cur:
+			d -= 2.0                                 # stick with the one already fought
+		if d < best_d:
+			best_d = d
+			best = f
+	return best
+
+
+func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Array, dt: float, foes: Array, allies: Array,
+		lp: Vector3, order: String, routed: bool) -> void:
+	var actor := bd.get("actor") as EncounterActor
+	if actor == null or not is_instance_valid(actor):
+		return
+	var pos: Vector3 = bd["pos"]
+	var yaw := float(bd["yaw"])
+	var speed := float(m["move_speed"])
+	var moved := 0.0
+	m["hp"] = maxf(0.0, actor.hp)
+	# Down or dead (the enemy's blow came through RigActor.receive_hit on this body).
+	if actor.dead:
+		_member_fell(b, slot, bd, m, "dead")
+		return
+	if actor.is_down():
+		if not bool(m["down"]):
+			b.member_downed(slot, String(m["id"]))
+			fall_log.append({"slot": slot, "member": String(m["id"]), "how": "downed"})
+			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("downed"), b.world_seed, slot * 1000 + int(m["num"]), fall_log.size(), 0))
+			bd["down_t"] = 0.0
+		bd["down_t"] = float(bd.get("down_t", 0.0)) + dt
+		actor.move_speed_now = 0.0
+		actor.targets = []
+		actor.encounter_tick(dt)
+		if float(bd["down_t"]) >= WarBandData.fight_f("downed_get_up_s", 12.0):
+			actor.stand_up(pos, yaw)
+			actor.collision_layer = 0
+			actor.vitals.max_hp = float(m["max_hp"])
+			actor.vitals.hp = float(m["max_hp"]) * WarBandData.fight_f("get_up_hp_frac", 0.35)
+			m["down"] = false
+			bd["down_t"] = 0.0
+			_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("stand_up"), b.world_seed, slot * 1000 + int(m["num"]), 3, 0))
+		return
+	var spot_p: Vector3 = spot[0]
+	var spot_yaw := float(spot[1])
+	bd["cooldown"] = maxf(0.0, float(bd.get("cooldown", 0.0)) - dt)
+	var tgt := _pick_target(bd, spot_p, foes, lp, order, routed)
+	bd["target_id"] = String(tgt.get("id", ""))
+	var state := "form"
+	var fs := actor.fsm.state
+	var attacking := actor.fsm.is_attack()
+	if routed:
+		state = "rout"
+		# Run from the nearest hostile (toward the leader's far side when none is near).
+		var nearest: Dictionary = {}
+		var nd := INF
+		for f: Dictionary in foes:
+			var d := _flat(pos, f["pos"])
+			if d < nd:
+				nd = d
+				nearest = f
+		var away := Vector3.ZERO
+		if not nearest.is_empty() and nd < 30.0:
+			var fp: Vector3 = nearest["pos"]
+			away = Vector3(pos.x - fp.x, 0.0, pos.z - fp.z)
+		elif _flat(pos, lp) > 6.0:
+			away = Vector3(lp.x - pos.x, 0.0, lp.z - pos.z)
+		if away.length() > 0.05 and not attacking:
+			var dir := away.normalized()
+			var sp := speed * WarBandData.fight_f("run_speed_mult", 1.45)
+			pos += dir * sp * dt
+			moved = sp
+			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(8.0 * dt, 0.0, 1.0))
+	elif not tgt.is_empty():
+		state = "engage"
+		var fp: Vector3 = tgt["pos"]
+		var to := Vector3(fp.x - pos.x, 0.0, fp.z - pos.z)
+		var d := to.length()
+		var dir := to / d if d > 0.01 else Vector3(sin(yaw), 0.0, cos(yaw))
+		var reach := actor.reach_m() + float(tgt.get("radius", 0.45))
+		if not attacking:
+			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(10.0 * dt, 0.0, 1.0))
+		if not attacking and d > reach - 0.15:
+			var sp := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > 3.0 else 1.0)
+			pos += dir * minf(sp * dt, maxf(0.0, d - (reach - 0.35)))
+			moved = sp
+		elif not attacking and float(bd["cooldown"]) <= 0.0 and fs in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+			_begin_swing(b, slot, bd, m)
+	else:
+		var to_s := Vector3(spot_p.x - pos.x, 0.0, spot_p.z - pos.z)
+		var d := to_s.length()
+		if d > WarBandData.fight_f("teleport_m", 60.0):
+			pos = spot_p                             # the leader travelled: the band catches up off-screen
+			d = 0.0
+		if d > 0.35 and not attacking:
+			var dir := to_s / d
+			var sp := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > WarBandData.fight_f("catch_up_m", 6.0) else 1.0)
+			sp = minf(sp, d / maxf(dt, 0.001))
+			pos += dir * sp * dt
+			moved = sp
+			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(8.0 * dt, 0.0, 1.0))
+		else:
+			yaw = lerp_angle(yaw, spot_yaw, clampf(4.0 * dt, 0.0, 1.0))
+	# Keep apart from each other (never stacked in one place) and off the leader.
+	var apart := WarBandData.fight_f("apart_m", 1.1)
+	for o_v: Variant in allies:
+		var o: Dictionary = o_v
+		if o == bd:
+			continue
+		var gap := Vector3(pos.x - (o["pos"] as Vector3).x, 0.0, pos.z - (o["pos"] as Vector3).z)
+		var gl := gap.length()
+		if gl < apart and gl > 0.001:
+			pos += gap / gl * (apart - gl) * 0.5
+	var lg := Vector3(pos.x - lp.x, 0.0, pos.z - lp.z)
+	if lg.length() < 1.0 and lg.length() > 0.001:
+		pos = Vector3(lp.x, pos.y, lp.z) + lg.normalized() * 1.0
+	pos.y = _ground(pos.x, pos.z, pos.y)
+	bd["pos"] = pos
+	bd["yaw"] = yaw
+	bd["state"] = state
+	actor.place(pos, yaw)
+	actor.targets = []                               # a member's blow is resolved by the encounter's rules, not the sweep
+	actor.move_speed_now = moved
+	actor.overlay = _overlay(state)
+	var shielded := String(m["shield"]) != "" and state != "rout" and not actor.fsm.is_attack()
+	actor.anim.shield_raised = shielded and (order == "hold" or state == "engage")
+	var step := actor.encounter_tick(dt)
+	if step != Vector3.ZERO:
+		bd["pos"] = actor.global_position
+	# The blow lands on the first ACTIVE frame of the swing.
+	if actor.fsm.state == ActionFSM.State.ACTIVE and not bool(bd.get("swing_done", true)):
+		bd["swing_done"] = true
+		_resolve_swing(b, slot, bd, m)
+
+
+func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
+	var actor := bd["actor"] as EncounterActor
+	var heavy := actor.family == &"heavy"
+	var n := int(bd.get("swings", 0)) + 1
+	var spec := {"id": "warband_cut", "windup_s": WarBandData.fight_f("windup_s", 0.55) * (1.25 if heavy else 1.0),
+		"active_s": WarBandData.fight_f("active_s", 0.16), "recover_s": WarBandData.fight_f("recover_s", 0.5) * (1.3 if heavy else 1.0),
+		"dir": "overhead" if heavy else ("right" if (n & 1) == 1 else "left"), "heavy": heavy, "damage": 0.0, "poise": 0.0,
+		"guard_break": heavy, "kind": &"swing", "seg": &"", "ranged": false}
+	if not actor.begin(spec):
+		return
+	bd["swings"] = n
+	bd["swing_done"] = false
+	var cd: Array = WarBandData.fight().get("cooldown_s", [1.0, 1.7])
+	var c := RealmRng.draw_float_range(b.world_seed, slot * 1000 + int(m["num"]) + 1, WarBand.STREAM_FIGHT, n, 0, float(cd[0]), float(cd[1]))
+	if b.morale_state(slot) == "wavering":
+		c *= float(WarBandData.morale().get("wavering_cooldown_mult", 1.5))
+	bd["cooldown"] = c + float(spec["windup_s"])
+
+
+func _resolve_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:
+	var enc := _enc()
+	var tid := String(bd.get("target_id", ""))
+	if enc == null or tid == "":
+		return
+	var actor := bd["actor"] as EncounterActor
+	var yaw := float(bd["yaw"])
+	var res := enc.apply_ally_melee_hit(tid, {
+		"damage": float(m["attack_damage"]), "armor_pierce": float(m["armor_pierce"]), "poise_damage": float(m["poise_damage"]),
+		"guard_break": actor.family == &"heavy", "heavy": actor.family == &"heavy",
+		"from": bd["pos"], "dir": Vector3(sin(yaw), 0.0, cos(yaw)),
+		"reach_m": actor.reach_m() + WarBandData.fight_f("reach_slack_m", 0.35), "arc_deg": WarBandData.fight_f("arc_deg", 110.0),
+		"row_slot": WarBand.row_slot(slot, int(m["num"])),
+		"credit": {"slot": slot, "member": String(m["id"]), "name": String(m["name"]), "source": String(m["source"])},
+	})
+	bd["last_result"] = res
+
+
+func _overlay(state: String) -> Dictionary:
+	var D := PI / 180.0
+	if state == "rout":
+		return {&"torso": Vector3(18.0, 0.0, 0.0) * D, &"head": Vector3(8.0, 0.0, 0.0) * D}
+	return {}
+
+
+# ------------------------------------------------------------------ hits, kills and deeds
+
+func _on_player_hit(hit: Dictionary) -> void:
+	_note_damage(String(hit.get("target_id", "")), float(hit.get("damage", 0.0)), "p:%d" % local_slot())
+
+
+func _note_damage(tid: String, dmg: float, who: String) -> void:
+	if tid == "" or dmg <= 0.0:
+		return
+	var arr: Array = _damage.get(tid, [])
+	arr.append([sim_time, dmg, who])
+	var win := WarBandData.fight_f("damage_share_window_s", 60.0)
+	while not arr.is_empty() and sim_time - float(arr[0][0]) > win:
+		arr.pop_front()
+	_damage[tid] = arr
+
+
+## The others who did >= damage_share_frac of the damage on `tid` in the window (SIM_CONTRACT 10.2 DamageShare).
+func damage_shares(tid: String, killer: String) -> Array:
+	var per := {}
+	var total := 0.0
+	var win := WarBandData.fight_f("damage_share_window_s", 60.0)
+	for e: Array in _damage.get(tid, []):
+		if sim_time - float(e[0]) <= win:
+			per[String(e[2])] = float(per.get(String(e[2]), 0.0)) + float(e[1])
+			total += float(e[1])
+	var out: Array = []
+	for w: String in per:
+		if w != killer and total > 0.0 and float(per[w]) / total >= WarBandData.fight_f("damage_share_frac", 0.3):
+			out.append(w)
+	out.sort()
+	return out
+
+
+func _on_ally_hit(hit: Dictionary) -> void:
+	var cr: Dictionary = hit.get("credit", {})
+	var slot := int(cr.get("slot", -1))
+	var mid := String(cr.get("member", ""))
+	var who := "m:%d:%s" % [slot, mid]
+	_note_damage(String(hit.get("target_id", "")), float(hit.get("damage", 0.0)), who)
+	if not bool(hit.get("defeated", false)):
+		return
+	var b := band()
+	if b == null or slot < 0:
+		return
+	var m := b.member(slot, mid)
+	var tid := String(hit.get("target_id", ""))
+	var shares := damage_shares(tid, who)
+	var d := _record_kill(slot, m, hit, shares)
+	kill_log.append({"slot": slot, "member": mid, "target_id": tid, "target_kind": String(hit.get("target_kind", "")),
+		"deed": d, "shares": shares})
+	b.member_kill(slot, mid)
+	if not m.is_empty():
+		_bark(slot, mid, WarBandData.pick(WarBandData.barks("kill"), b.world_seed, slot * 1000 + int(m["num"]), kill_log.size(), 0))
+
+
+func _store() -> Object:
+	var s := _session()
+	var dl: Variant = s.get(&"deeds") if s != null else null
+	if dl == null:
+		return null
+	var st: Variant = (dl as Object).get(&"store")
+	return st as Object if st != null else null
+
+
+func _deeds_ledger() -> Object:
+	var s := _session()
+	var dl: Variant = s.get(&"deeds") if s != null else null
+	return dl as Object if dl != null else null
+
+
+## The member's Person in the valley's store (made on first need, keyed "warband:<slot>:<member>").
+func member_person(slot: int, m: Dictionary) -> int:
+	var dl := _deeds_ledger()
+	if dl == null or m.is_empty():
+		return 0
+	var st: Object = dl.call(&"ensure")
+	if st == null:
+		return 0
+	var key := StringName("warband:%d:%s" % [slot, String(m["id"])])
+	var pid := int(st.call(&"person_by_key", key))
+	if pid == 0:
+		var nm := String(m["name"])
+		pid = int(st.call(&"add_person", {"name": nm, "first": nm.split(" ")[0], "sex": "x", "role": "role.guard",
+			"traits": [0, 0, 0, 0, 0, 0, 0, 0], "wealth": 5, "key": key, "location": int(st.get(&"venue")),
+			"flags": E.P_ALIVE | E.P_PERMANENT | E.P_COMPANION}))   # one of the band, not a notable
+	var b := bodies.get("%d:%s" % [slot, String(m["id"])], {}) as Dictionary
+	if b.has("actor") and is_instance_valid(b["actor"]):
+		_person_of_actor[(b["actor"] as RigActor).actor_id] = pid
+	return pid
+
+
+func _victim_person(tid: String) -> int:
+	var dl := _deeds_ledger()
+	if dl == null or not (tid in ValleyDeeds.BANDIT_KEYS):
+		return 0
+	dl.call(&"ensure")
+	return int(dl.call(&"person_by_key", tid))
+
+
+func _who_person(slot: int, who: String) -> int:
+	var dl := _deeds_ledger()
+	if dl == null:
+		return 0
+	if who.begins_with("p:"):
+		return int(dl.call(&"join_slot", int(who.substr(2))))
+	var parts := who.split(":")
+	if parts.size() >= 3:
+		var b := band()
+		var m := b.member(int(parts[1]), ":".join(parts.slice(2))) if b != null else {}
+		return member_person(int(parts[1]), m)
+	return 0
+
+
+## The Kill deed of an allied kill (SIM_CONTRACT 10.1): agent = the member's Person, target = the victim's, the
+## others with >= 30 % of the damage as instruments (DamageShare). Emitted through the band's CombatDeeds, whose sink
+## journals it into Belorgard's store (the same Chronicle-shaped inbox the hero's Kill goes to).
+func _record_kill(slot: int, m: Dictionary, hit: Dictionary, shares: Array) -> Dictionary:
+	var tid := String(hit.get("target_id", ""))
+	var agent := member_person(slot, m)
+	var victim := _victim_person(tid)
+	var inst: Array = []
+	for w: String in shares:
+		var p := _who_person(slot, w)
+		if p != 0 and p != agent:
+			inst.append(p)
+	var at: Vector3 = hit.get("spark_pos", Vector3.ZERO)
+	var wit := _witnesses(agent, victim, at)
+	deeds.default_slot = slot
+	var kind := String(hit.get("target_kind", ""))
+	return deeds.emit(CombatDeeds.KILL, agent, [victim] if victim != 0 else [], at, {
+		"subkind": StringName(kind if kind != "bandit" or tid != ValleyDeeds.CAPTAIN_KEY else "bandit_captain"),
+		"instruments": inst, "attribution": &"DamageShare" if not inst.is_empty() else &"Direct",
+		"magnitude": 0.8, "payload": [0, CombatDeeds.FLAG_SELF_DEFENCE], "witnesses": wit})
+
+
+func _witnesses(agent: int, victim: int, at: Vector3) -> Array:
+	var st := _store()
+	if st == null or host == null or not host.has_method(&"_deeds_presenter"):
+		return []
+	var pres: Variant = host.call(&"_deeds_presenter")
+	if pres == null:
+		return []
+	var obs: Array = (pres as Object).call(&"observers")
+	return CrimeWitness.witnesses(st, agent, victim, at, obs, Callable(), "")
+
+
+## CombatDeeds sink: a deed of the band's (or done to it) into Belorgard's store. Ids that are bodies are mapped to
+## their Persons (members by key; the crag bandits by their combat keys); deeds with nobody known as agent are kept
+## in `deeds.records` only.
+func _deed_to_store(d: Dictionary) -> void:
+	var dl := _deeds_ledger()
+	var st := _store()
+	if dl == null or st == null or int(d.get("kind", 0)) != CombatDeeds.KILL:
+		return                                       # Assault/Defeat on a body stay in deeds.records (the sim's are the kills)
+	var agent := _map_actor(int(d.get("agent", 0)))
+	if agent == 0:
+		return
+	var targets: Array = []
+	for t: Variant in d.get("targets", []):
+		var tp := _map_actor(int(t))
+		if tp != 0:
+			targets.append(tp)
+	var place := int(st.call(&"place_by_key", &"crag"))
+	if place == 0:
+		place = int(st.get(&"venue"))
+	var rec := {"kind": String(CombatDeeds.NAMES.get(int(d["kind"]), "Kill")), "subkind": String(d.get("subkind", "")), "agent": agent, "targets": targets,
+		"place": place, "magnitude": float(d.get("magnitude", 1.0)), "payload": d.get("payload", [0, 0]),
+		"witnesses": d.get("witnesses", []), "trace": int(d.get("trace", 1)),
+		"attribution": 4 if StringName(d.get("attribution", &"Direct")) == &"DamageShare" else 0,
+		"instruments": d.get("instruments", []), "slot": int(d.get("slot", 0)), "bubble_seq": int(d.get("bubble_seq", 0))}
+	st.call(&"submit_deed", rec)
+	st.call(&"advance_ticks", 0)
+	d["store_agent"] = agent
+	d["store_targets"] = targets
+	if int(d["kind"]) == CombatDeeds.KILL and not targets.is_empty():
+		var victim := int(targets[0])
+		var persons: Dictionary = st.get(&"persons")
+		if persons.has(victim):
+			# The victim is dead in the store, as ValleyDeeds.bandit_slain leaves him.
+			persons[victim].death_tick = int(st.get(&"tick"))
+			persons[victim].flags = int(persons[victim].flags) & ~E.P_ALIVE
+			st.call(&"_touch", "persons", victim)
+	var barks: Variant = dl.get(&"barks")
+	if barks != null and (barks as Object).has_method(&"on_deed"):
+		(barks as Object).call(&"on_deed", rec)
+
+
+func _map_actor(id: int) -> int:
+	if id == 0:
+		return 0
+	if _person_of_actor.has(id):
+		return int(_person_of_actor[id])
+	var st := _store()
+	if st != null and (st.get(&"persons") as Dictionary).has(id):
+		return id                                    # already a Person id (an allied kill names Persons)
+	for k: String in bodies:
+		var bd: Dictionary = bodies[k]
+		var a := bd.get("actor") as RigActor
+		if a != null and is_instance_valid(a) and a.actor_id == id:
+			var b := band()
+			return member_person(int(bd["slot"]), b.member(int(bd["slot"]), String(bd["id"])) if b != null else {})
+	for k: String in ValleyDeeds.BANDIT_KEYS:
+		if AiData.key_id(k) == id:
+			var p := _victim_person(k)
+			_person_of_actor[id] = p
+			return p
+	return 0
+
+
+func _member_fell(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, how: String) -> void:
+	var mid := String(m["id"])
+	fall_log.append({"slot": slot, "member": mid, "how": how, "name": String(m["name"])})
+	member_person(slot, m)
+	_bark(slot, mid, WarBandData.pick(WarBandData.barks("fallen"), b.world_seed, slot * 1000 + int(m["num"]), fall_log.size(), 0))
+	if slot == local_slot():
+		_toast(WarBandData.caption("fallen") % String(m["name"]))
+	bd["corpse_t"] = CORPSE_S
+	if String(m["source"]) == "companion":
+		var s := _session()
+		var pr: Variant = s.get(&"progression") if s != null else null
+		if pr != null and (pr as Object).get(&"companion_party") != null:
+			((pr as Object).get(&"companion_party") as CompanionParty).dismiss_companion(slot, String(m["companion_id"]), "fell_in_battle")
+	b.member_died(slot, mid)
+
+
+func _on_member_left(_slot: int, _m: Dictionary, _why: String) -> void:
+	pass                                             # the body goes on the next tick (dead ones after CORPSE_S)
+
+
+func _on_rout(slot: int) -> void:
+	var b := band()
+	if slot == local_slot():
+		_caption(&"warband_rout", WarBandData.caption("rout"), "", false)
+	var n := 0
+	for m: Dictionary in b.living(slot):
+		if n >= 2:
+			break
+		_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("rout"), b.world_seed, slot * 1000 + int(m["num"]), int(sim_time * 10.0), 0))
+		n += 1
+
+
+func _on_rally(slot: int) -> void:
+	var b := band()
+	if slot == local_slot():
+		_caption(&"warband_rally", WarBandData.caption("rally"), "", false)
+	for m: Dictionary in b.living(slot):
+		_bark(slot, String(m["id"]), WarBandData.pick(WarBandData.barks("rally"), b.world_seed, slot * 1000 + int(m["num"]), int(sim_time * 10.0), 0))
+		break
+
+
+# ------------------------------------------------------------------ bodies
+
+func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
+	var key := "%d:%s" % [slot, String(m["id"])]
+	if bodies.has(key):
+		return
+	if _style == null:
+		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+	var seed_i := int(m.get("look_seed", 0))
+	var look: NpcLook = NpcAssembler.look_for({
+		person_seed = seed_i, lineage_seed = seed_i / 3, culture = &"hearthfolk", role = StringName(String(m.get("role", "guard"))),
+		gear_kit = StringName(String(m.get("gear_kit", "watch"))), wealth = &"common",
+		sex = &"f" if (seed_i & 3) == 1 else &"m", age_band = &"adult",
+	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	var actor := EncounterActor.new()
+	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
+	actor.encounter_id = String(m["id"])
+	add_child(actor)
+	actor.setup_fighter(NpcAssembler.build_rig_desc(look), _style, String(m["archetype"]), String(m["tier"]), String(m["shield"]),
+		AiData.key_id("warband:%d:%s" % [slot, String(m["id"])]))
+	actor.collision_layer = 0                        # placed like the encounter's fighters; never in the hero's way
+	actor.set_meta(&"warband_member", String(m["id"]))
+	actor.set_meta(&"warband_slot", slot)
+	actor.deeds = deeds
+	var p := at
+	p.y = _ground(p.x, p.z, at.y)
+	actor.place(p, yaw)
+	actor.vitals.max_hp = float(m["max_hp"])
+	actor.vitals.hp = maxf(1.0, float(m["hp"]))
+	if bool(m.get("down", false)):
+		m["down"] = false
+	bodies[key] = {"key": key, "slot": slot, "id": String(m["id"]), "actor": actor, "pos": p, "yaw": yaw, "state": "form",
+		"target_id": "", "cooldown": 0.6, "swing_done": true, "swings": 0, "acc": 0.0, "corpse_t": -1.0,
+		"row_slot": WarBand.row_slot(slot, int(m["num"]))}
+
+
+func _tick_corpse(bd: Dictionary, dt: float) -> void:
+	bd["corpse_t"] = float(bd["corpse_t"]) - dt
+	var a := bd.get("actor") as EncounterActor
+	if a != null and is_instance_valid(a):
+		a.targets = []
+		a.move_speed_now = 0.0
+		if float(bd["corpse_t"]) > CORPSE_S - 3.0:
+			a.encounter_tick(dt)
+	if float(bd["corpse_t"]) <= 0.0:
+		_free_body(String(bd["key"]))
+
+
+func _free_body(key: String) -> void:
+	var bd: Dictionary = bodies.get(key, {})
+	bodies.erase(key)
+	var a: Variant = bd.get("actor")
+	if a != null and is_instance_valid(a):
+		(a as Node).queue_free()
+
+
+func body_of(slot: int, member_id: String) -> Dictionary:
+	return bodies.get("%d:%s" % [slot, member_id], {})
+
+
+## ValleyCombatEncounters.ally_rows_fn: every member who is on the field as a target row (spec 5.2's rows), with
+## his own row slot so the enemies' attack tokens and grudges are his.
+func encounter_rows() -> Array:
+	var out: Array = []
+	if host != null and bool(host.get(&"_in_dungeon")):
+		return out
+	for k: String in bodies:
+		var bd: Dictionary = bodies[k]
+		var a := bd.get("actor") as EncounterActor
+		if a == null or not is_instance_valid(a) or a.dead or float(bd.get("corpse_t", -1.0)) > 0.0:
+			continue
+		out.append({"slot": int(bd["row_slot"]), "actor": a, "pos": a.global_position, "sprinting": false,
+			"gait": "run" if a.move_speed_now > 3.6 else ("walk" if a.move_speed_now > 0.1 else ""),
+			"untouchable": false, "down": a.is_down(), "proxy": false, "ally": true, "band_slot": int(bd["slot"])})
+	return out
+
+
+func _ground(x: float, z: float, fallback: float) -> float:
+	var w: Variant = host.get(&"world") if host != null else null
+	if w != null and is_instance_valid(w) and (w as Object).has_method(&"ground_y_at"):
+		return float((w as Object).call(&"ground_y_at", x, z))
+	return fallback
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+# ------------------------------------------------------------------ words: caption, barks, toasts
+
+func _caption(cue: StringName, text: String, speaker: String, dialogue: bool) -> void:
+	if text == "":
+		return
+	caption_log.append(text)
+	var cs: Variant = host.get(&"caption_strip") if host != null else null
+	if cs != null and is_instance_valid(cs) and (cs as Object).has_method(&"push_caption"):
+		(cs as Object).call(&"push_caption", cue, text, SoundBank.BUS_VOICE, speaker, dialogue)
+
+
+func _bark(slot: int, member_id: String, line: String) -> void:
+	if line == "":
+		return
+	bark_log.append({"slot": slot, "member": member_id, "line": line})
+	var bd := body_of(slot, member_id)
+	var a := bd.get("actor") as EncounterActor
+	if a == null or not is_instance_valid(a) or not is_inside_tree() or slot != local_slot():
+		return
+	BarkLabel.spawn(self, a.global_position + Vector3(0.0, a.figure_height, 0.0), line, 2.6, 30, a.actor_id)
+
+
+func _toast(line: String) -> void:
+	if line == "":
+		return
+	caption_log.append(line)
+	var h: Variant = host.get(&"hud") if host != null else null
+	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
+		(h as Object).call(&"show_toast", line)
+
+
+# ------------------------------------------------------------------ the numbers (P3): the band panel
+
+func hud_text(slot: int) -> String:
+	var b := band()
+	if b == null or b.living(slot).is_empty():
+		return ""
+	var s := b.summary(slot)
+	var lines: Array = ["War band %d/%d  %s  Morale %s %d" % [int(s["members"]), int(s["cap"]), String(s["hud_order"]),
+		String(s["morale_state"]).capitalize(), int(s["morale"])]]
+	for e: Dictionary in s["list"]:
+		var tag := "down" if bool(e["down"]) else "%d/%d" % [ceili(float(e["hp"])), roundi(float(e["max_hp"]))]
+		if bool(s["routed"]) and not bool(e["down"]):
+			tag += " fleeing"
+		lines.append("  %s %s" % [String(e["name"]), tag])
+	return "\n".join(PackedStringArray(lines))
+
+
+func _update_hud(_b: WarBand) -> void:
+	var txt := hud_text(local_slot())
+	last_hud_text = txt
+	if not hud_visible or DisplayServer.get_name() == "headless":
+		if _hud_label != null:
+			_hud_label.visible = false
+		return
+	if _hud_layer == null:
+		_hud_layer = CanvasLayer.new()
+		_hud_layer.name = "WarBandPanel"
+		_hud_layer.layer = 5
+		add_child(_hud_layer)
+		_hud_label = Label.new()
+		_hud_label.name = "WarBandLines"
+		_hud_label.position = Vector2(18.0, 190.0)
+		_hud_label.add_theme_font_size_override(&"font_size", 15)
+		_hud_label.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.82))
+		_hud_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.04, 0.03, 0.9))
+		_hud_label.add_theme_constant_override(&"outline_size", 6)
+		_hud_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hud_layer.add_child(_hud_label)
+	_hud_label.text = txt
+	_hud_label.visible = txt != ""
+
+
+# ------------------------------------------------------------------ the muster at the training yard
+
+func _yard_pos() -> Vector3:
+	var w: Variant = host.get(&"world") if host != null else null
+	if w != null and is_instance_valid(w) and (w as Object).has_method(&"get_combat_anchors"):
+		var anc: Dictionary = (w as Object).call(&"get_combat_anchors")
+		var ty: Dictionary = anc.get("village_training_yard", {})
+		if ty.get("center") is Vector3:
+			return (ty["center"] as Vector3) + Vector3(5.0, 0.0, 0.4)
+	return YARD_FALLBACK + Vector3(5.0, 0.0, 0.4)
+
+
+func near_muster(slot: int) -> bool:
+	var lead := leader(slot)
+	return lead != null and _flat(lead.global_position, _yard_pos()) <= float(WarBandData.muster().get("reach_m", 4.0))
+
+
+func _sync_prompt() -> void:
+	var slot := local_slot()
+	var txt := ("[@interact] %s" % String(WarBandData.muster().get("prompt", "Hire swords"))) if near_muster(slot) and not _card_open() else ""
+	last_prompt = txt
+	var h: Variant = host.get(&"hud") if host != null else null
+	if h == null or not is_instance_valid(h) or not (h as Object).has_method(&"show_prompt"):
+		return
+	if txt != "":
+		(h as Object).call(&"show_prompt", txt)
+		_prompt_owned = true
+	elif _prompt_owned:
+		_prompt_owned = false
+		(h as Object).call(&"clear_prompt")
+
+
+func _card_open() -> bool:
+	return _card != null and is_instance_valid(_card) and _card.is_open()
+
+
+func muster_choices(slot: int) -> Array:
+	var b := band()
+	var out: Array = []
+	if b == null:
+		return out
+	var mu := WarBandData.muster()
+	var coin := _purse_coin(slot)
+	var full := b.living(slot).size() >= b.max_size()
+	var num := int(b.ensure_slot(slot)["next_num"])
+	for k_v: Variant in WarBandData.retainer_kinds():
+		var k: Dictionary = k_v
+		var cost := int(k.get("cost_cp", 40))
+		out.append({"id": "hire:" + String(k["id"]), "text": String(mu.get("hire_text", "Hire %s, %s (%d copper)")) % [
+			WarBandData.retainer_name(b.world_seed, slot, num), String(k.get("title", "")), cost],
+			"hint": (WarBandData.caption("full") % b.max_size()) if full else ("Your purse holds %d copper." % coin),
+			"enabled": not full and coin >= cost})
+	var waiting := 0
+	for c: Dictionary in _companions(slot):
+		if b.member(slot, String(c.get("companion_id", ""))).is_empty():
+			waiting += 1
+	if waiting > 0:
+		out.append({"id": "muster", "text": String(mu.get("companions_text", "Call your companions")), "hint": "%d waiting" % waiting, "enabled": not full})
+	var live := b.living(slot)
+	if not live.is_empty():
+		var last: Dictionary = live[live.size() - 1]
+		out.append({"id": "dismiss:" + String(last["id"]), "text": String(mu.get("dismiss_text", "Send %s home")) % String(last["name"]), "hint": "", "enabled": true})
+	out.append({"id": "leave", "text": String(mu.get("leave_text", "Leave")), "hint": "", "enabled": true})
+	return out
+
+
+func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
+	_card_slot = slot
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "MusterCard"
+		add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(host.get(&"hud_orchestrator"), slot)
+	var b := band()
+	var mu := WarBandData.muster()
+	_card.present({"title": String(mu.get("title", "Muster")), "subtitle": String(mu.get("subtitle", "")), "body": String(mu.get("body", "")),
+		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.max_size()]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)}],
+		"notice": notice, "choices": muster_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
+	if host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)
+
+
+func choose(slot: int, choice_id: String) -> Dictionary:
+	if choice_id.begins_with("hire:"):
+		return hire(slot, choice_id.substr(5))
+	if choice_id == "muster":
+		return muster_companions(slot)
+	if choice_id.begins_with("dismiss:"):
+		var r := dismiss(slot, choice_id.substr(8))
+		return r
+	return {"ok": false}
+
+
+func _on_card_choice(choice_id: String) -> void:
+	if choice_id == "leave" or choice_id == "":
+		_card.dismiss()
+		return
+	var r := choose(_card_slot, choice_id)
+	var line := String(r.get("line", ""))
+	if line == "" and String(r.get("error", "")) == "short":
+		line = WarBandData.caption("short") % ["a retainer", int(r.get("cost", 0)), int(r.get("purse", 0))]
+	open_muster_card(_card_slot, {"title": String(WarBandData.muster().get("title", "")), "text": line})
+
+
+func _on_card_dismissed() -> void:
+	if host != null and host.has_method(&"sync_modal_input_state"):
+		host.call(&"sync_modal_input_state", true)

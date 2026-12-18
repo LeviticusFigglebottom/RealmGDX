@@ -29,6 +29,9 @@ signal spar_completed(spar_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
+## A blow by a war band member (apply_ally_melee_hit) that landed: the hit record, with `credit` (WarBand).
+## Not combat_hit: that one is the local player's own blow (his feel, his HUD bar, his Kill deed).
+signal ally_hit(hit_info: Dictionary)
 
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 
@@ -110,6 +113,9 @@ var peak_simultaneous_swings := 0
 var swept_blows := 0
 var swing_results: Dictionary = {}
 var _player_targets: Array = []
+## P5 war band: () -> Array of target rows for the allied fighters (ValleyWarBand.encounter_rows). Enemies may strike
+## them as they strike a player; each row has a member's own `slot` (WarBand.row_slot) and `ally = true`.
+var ally_rows_fn: Callable = Callable()
 var _rows: Array = []
 var _proxy: RigActor = null
 var _events: Array = []
@@ -1114,6 +1120,44 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 	})
 
 
+## P5 war band: one blow of an allied fighter (ValleyWarBand) on `target_id`, resolved by the same rules as the
+## hero's own (armour and pierce, a raised shield, poise and stagger, the fall, the loot). `p`: {damage,
+## armor_pierce, poise_damage, guard_break, heavy, from: Vector3 (the striker's feet), dir, reach_m, row_slot (the
+## member's WarBand.row_slot: the struck enemy turns on him), credit: {slot, member, name, ...}}. The result is sent
+## on `ally_hit`, never on combat_hit. {hit: false} when the target is gone, out of reach or not in front.
+func apply_ally_melee_hit(target_id: String, p: Dictionary) -> Dictionary:
+	var tgt: Dictionary = _targets_by_id.get(target_id, {}) as Dictionary
+	if tgt.is_empty() or not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)):
+		return {"hit": false, "target_id": target_id, "reason": "gone"}
+	var kind := String(tgt.get("kind", ""))
+	if not (kind in ["bandit", "wolf"]):
+		return {"hit": false, "target_id": target_id, "reason": "not hostile"}
+	var from: Vector3 = p.get("from", tgt["pos"]) as Vector3
+	var tpos: Vector3 = tgt["pos"] as Vector3
+	var d := _flat_dist(from, tpos)
+	if d > float(p.get("reach_m", 1.6)) + float(tgt.get("radius", 0.45)):
+		return {"hit": false, "target_id": target_id, "reason": "reach"}
+	var fwd: Vector3 = p.get("dir", Vector3.ZERO) as Vector3
+	var to := Vector3(tpos.x - from.x, 0.0, tpos.z - from.z)
+	if fwd.length_squared() > 1e-6 and d > 0.25 and (to / d).dot(Vector3(fwd.x, 0.0, fwd.z).normalized()) < cos(deg_to_rad(float(p.get("arc_deg", 110.0)) * 0.5)):
+		return {"hit": false, "target_id": target_id, "reason": "arc"}
+	return _apply_damage_to_target(tgt, {
+		"raw_damage": float(p.get("damage", 12.0)),
+		"armor_pierce": float(p.get("armor_pierce", 0.1)),
+		"poise_damage": float(p.get("poise_damage", 14.0)),
+		"guard_break": bool(p.get("guard_break", false)),
+		"hit_stop_ms": 0,
+		"hit_pos": tpos + Vector3(0.0, float(tgt.get("height", 1.4)) * 0.62, 0.0),
+		"heavy": bool(p.get("heavy", false)),
+		"hit_dir": to.normalized() if d > 0.01 else Vector3.FORWARD,
+		"is_headshot": false,
+		"source": "ally_melee",
+		"attacker_slot": int(p.get("row_slot", -1)),
+		"attacker_pos": from,
+		"credit": (p.get("credit", {}) as Dictionary).duplicate(),
+	})
+
+
 func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictionary:
 	var tid := String(target["id"])
 	var kind := String(target["kind"])
@@ -1290,6 +1334,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
 	}
+	if params.has("credit"):
+		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
+		ally_hit.emit(result)
+		return result
 	_last_hit_target_id = tid
 	_last_hit_event = result.duplicate(true)
 	combat_hit.emit(result)
@@ -1375,11 +1423,16 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 		out.append({"slot": int(r.get("slot", a.slot)), "actor": a, "pos": a.global_position,
 			"sprinting": bool(r.get("sprinting", a.sprint)), "gait": String(r.get("gait", "")),
 			"untouchable": bool(r.get("untouchable", false)), "down": a.is_down(), "proxy": false})
+	var allies: Array = []
+	if ally_rows_fn.is_valid():
+		var a_rows: Variant = ally_rows_fn.call()
+		if a_rows is Array:
+			allies = a_rows
 	if not out.is_empty():
-		return out
+		return out + allies
 	_ensure_proxy()
 	if _proxy == null:
-		return out
+		return out + allies
 	# The stand-in faces whoever is nearest and hostile, holds its guard as the booleans say, and never tires.
 	var yaw := _proxy.rotation.y
 	var best_d := 30.0
@@ -1407,7 +1460,7 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 		_proxy.fsm.set_block(true)
 		_proxy._block_t = 0.0 if parry_window else 99.0
 	out.append({"slot": 0, "actor": _proxy, "pos": player_pos, "sprinting": sprinting, "gait": "", "untouchable": false, "down": false, "proxy": true})
-	return out
+	return out + allies
 
 
 func _ensure_proxy() -> void:
@@ -1470,6 +1523,8 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 	var best: Dictionary = {}
 	var best_score := INF
 	for r: Dictionary in rows:
+		if bool(r.get("ally", false)) and not bool(f.get("hostile", true)):
+			continue                                 # Ser Aldric spars with the hero, not with his band
 		var score := _flat_dist(pos, r["pos"] as Vector3)
 		if bool(r["down"]):
 			score += 500.0
@@ -1480,6 +1535,8 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 		if score < best_score:
 			best_score = score
 			best = r
+	if best.is_empty():
+		return {}
 	if int(best["slot"]) != cur:
 		_release_tokens(String(f["id"]))
 		f["target_slot"] = int(best["slot"])
@@ -1508,6 +1565,12 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	if result == "dead":
 		return
 	var target := info.get("target") as RigActor
+	if target != null and is_instance_valid(target) and target.has_meta(&"warband_member"):
+		# A war band member took it: RigActor.receive_hit has resolved it on his body and his band hears it there
+		# (hit_taken). It is not the local player's blow to feel, so nothing is sent on.
+		src["attack_connected"] = true
+		swept_blows += 1
+		return
 	var lost := float(info.get("hp_lost", 0.0))
 	var is_proxy := _proxy != null and target == _proxy
 	var res := result
