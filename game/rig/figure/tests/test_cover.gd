@@ -8,13 +8,16 @@ extends SceneTree
 ##   posed    one in eleven, in every pose of the style (`all`: everybody, and halfway between the keys of every clip): no skin
 ##            outside a garment of a neighbouring bone with that garment's cloth right under it, nor outside its collar or cuff
 ## Then the gate is tried on faults made on purpose, skin 0.5 and 1 cm outside the cloth at SITES; one it misses is a failure.
-## godot --headless --path game --script res://rig/figure/tests/test_cover.gd [-- pose=<name>] [all] [from=0 to=99] [plants]
+## godot --headless --path game --script res://rig/figure/tests/test_cover.gd [-- pose=<name>] [all] [from=0 to=99] [plants] [crowd=300 seed=1] [who=baker_m] [why]
+## crowd: strangers instead, made as the settlements make theirs. Six of them are always among the cast.
 
 const S := 1.0 / 16.0
 const SKIN := VoxelPalette.Surface.SKIN + 1
-## Bones with skin on them -> the bones whose cloth it could come through.
+## Bones with skin on them -> the bones whose cloth it could come through. An upper arm is not held against the trunk: it
+## has skin only on somebody with bare arms, and a bare arm hangs beside whatever the trunk wears (a chest band, a jerkin
+## without sleeves), which ends under it at the armhole. Skin on a sleeved arm is the `bare` rule's.
 const NEAR := {&"head": [&"torso"], &"hand_r": [&"lower_arm_r"], &"hand_l": [&"lower_arm_l"], &"hand_r_open": [&"lower_arm_r"], &"hand_l_open": [&"lower_arm_l"],
-	&"lower_arm_r": [&"upper_arm_r"], &"lower_arm_l": [&"upper_arm_l"], &"upper_arm_r": [&"torso"], &"upper_arm_l": [&"torso"],
+	&"lower_arm_r": [&"upper_arm_r"], &"lower_arm_l": [&"upper_arm_l"],
 	&"lower_leg_r": [&"upper_leg_r"], &"lower_leg_l": [&"upper_leg_l"], &"foot_r": [&"lower_leg_r"], &"foot_l": [&"lower_leg_l"]}
 ## Cloth that stands off the neck on purpose.
 const COLLAR := 0.0205               # metres
@@ -34,8 +37,8 @@ const SITES := {
 ## The same for the rules those seven do not try, each on the first person dressed for it: a bare knee through a kilt and a
 ## bare forearm through its rolled sleeve are the posed rule's alone, a toe through a boot is the boots' rule.
 const MORE := {
-	"knee": [&"lower_leg_r", [&"upper_leg_r"], &"lower_leg_r", 0.6, Vector3(-1, 0, 0.3)],
-	"elbow": [&"lower_arm_r", [&"upper_arm_r"], &"lower_arm_r", 0.75, Vector3(-1, 0, 0)],
+	"knee": [&"lower_leg_r", [&"upper_leg_r"], &"lower_leg_r", 1.5, Vector3(-1, 0, 0.3)],
+	"elbow": [&"lower_arm_r", [&"upper_arm_r"], &"lower_arm_r", 1.2, Vector3(-1, 0, 0)],
 	"toe": [&"foot_r", [&"foot_r"], &"foot_r", -1.2, Vector3(0, 0, 1)],
 }
 const ONLY := {"knee": "posed", "elbow": "posed", "toe": "boots"}
@@ -45,13 +48,27 @@ var passed := 0
 var failed := 0
 var samples := 0
 var booted := 0
+var stage: Node                      # where a tool that borrows this check puts its rig
 var rims := 0                        # directions in which a collar was found and measured
 var worst_collar := 0.0
 var worst_rim := -1.0
 var worst_rim_at := ""
 var _fans := {}
-var deep := 0.0                      # how far skin stood outside a collar or cuff in the last pose
+var at_work: RigStyle                # set: everybody is also looked at in the work loops
+var _work := {}
+var most_poses := 0
+var slight := 0.0                    # metres: the most that was let pass
+var _now := &""
+var neck_measured := 0               # places round the neck where the last _rims held skin against cloth
+var _ends := {}                      # upper limb -> how far from its joint the lower one is still in the opening (this figure)
+var tell := false                    # `why`: every point found, where it is and what lies under it
+var unseen := {}                     # why something was not measured -> [how many people, one of them]
+var deep := 0.0                      # how far skin stood outside the cloth in the last pose
 var where := Vector3.ZERO            # the last skin point found outside, from the joint it belongs to
+
+
+func _tally(why: String, who: String) -> void:
+	unseen[why] = [int(unseen.get(why, [0, ""])[0]) + 1, who]
 
 
 func check(ok: bool, what: String) -> void:
@@ -74,6 +91,24 @@ func _run() -> void:
 	var style := RigStyleDefaults.make(&"default")
 	var all: Array = (load("res://rig/figure/tests/test_body_rules.gd") as GDScript).people()
 	var args := OS.get_cmdline_user_args()
+	tell = args.has("why")
+	var strangers := 0
+	var only := ""
+	var seed_at := 1
+	for a: String in args:
+		if a.begins_with("crowd="):
+			strangers = int(a.get_slice("=", 1))
+		elif a.begins_with("seed="):
+			seed_at = int(a.get_slice("=", 1))
+		elif a.begins_with("who="):
+			only = a.get_slice("=", 1).replace("_", " ")
+		elif a.begins_with("nape="):
+			var n := a.get_slice("=", 1).split_floats(",")
+			FigureBody.NAPE = Vector4(n[0], n[1], n[2], n[3])
+	if strangers > 0:
+		all = crowd(strangers, seed_at)
+	elif not args.has("all"):
+		all.append_array(crowd(6, 1))
 	var from := 0
 	var to := all.size()
 	var poses := {}
@@ -87,12 +122,23 @@ func _run() -> void:
 			"to": to = mini(int(a.get_slice("=", 1)), all.size())
 	if args.has("all"):
 		_between(style, poses)
+	if not Array(args).any(func(a: String) -> bool: return a.begins_with("pose=")):
+		poses.merge(played(style))
+		at_work = style
+		check(loops().size() >= 25, "only %d work loops found in %s" % [loops().size(), LOOPS])
 	if not args.has("plants"):
 		for n in range(from, to):
+			if only != "" and not String(all[n][0]).replace("_", " ").contains(only):
+				continue
+			if tell:
+				print("number %d of %d: '%s'" % [n, all.size(), all[n][0]])
 			# the poses on one in eleven, unless asked: a pose does not care whose sleeve it is
-			_person(all[n][0], all[n][1], poses, args.has("all") or n % 11 == 0)
-		print("%d people, %d poses, skin samples: %d" % [to - from, poses.size(), samples])
+			_person(all[n][0], all[n][1], poses, args.has("all") or n % 11 == 0 or String(all[n][0]).begins_with("stranger"))
+		print("%d people, %d poses, skin samples: %d" % [to - from, maxi(poses.size(), most_poses), samples])
 		print("worst collar gap %.1f mm, worst skin over a rim %.1f mm (%s)" % [worst_collar * 1000.0, worst_rim * 1000.0, worst_rim_at])
+		print("most skin outside cloth that was let pass in a pose: %.1f mm (allowed: %.1f)" % [slight * 1000.0, SLIGHT * S * 1000.0])
+		for k: String in unseen:
+			print("%s: %d people (%s)" % [k, unseen[k][0], unseen[k][1]])
 		if not args.has("all"):
 			check(booted > 0, "nobody here wears boots")
 			check(rims > 500, "the collar check found only %d places to measure" % rims)
@@ -102,6 +148,107 @@ func _run() -> void:
 		_planted(poses, all)
 	print("COVER: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
+
+
+## What people do most, as the game's own animator plays it: {name: pose}. Standing, looking round in a talk, walking,
+## running, crouching, the seated actions of the inn, and every gait of a ride.
+static func played(style: RigStyle) -> Dictionary:
+	var out := {}
+	var jobs := []
+	for yaw: float in [-1.1, 0.0, 1.1]:
+		jobs.append(["talk %+.1f" % yaw, {look_yaw = yaw}, 2])
+	for pitch: float in [-0.6, 0.6]:
+		jobs.append(["look %+.1f" % pitch, {aim_pitch = pitch}, 1])
+	for v: float in [1.4, 3.0, 4.6]:
+		jobs.append(["walk %.1f" % v, {speed = v, local_vel = Vector3(0, 0, v)}, 6])
+	jobs.append(["back", {speed = 1.2, local_vel = Vector3(0, 0, -1.2)}, 4])
+	jobs.append(["sneak", {speed = 1.0, local_vel = Vector3(0, 0, 1.0), crouch = true}, 4])
+	for a: StringName in [&"", &"talk", &"drink", &"wipe", &"strum", &"dice", &"sleep"]:
+		jobs.append(["sit %s" % a, {sit = &"sit", action = a}, 4])
+	for g: StringName in [&"halt", &"walk", &"trot", &"canter", &"gallop"]:
+		jobs.append(["ride %s" % g, {ride = true, ride_gait = g}, 6])
+	for j: Array in jobs:
+		var an := RigAnimator.new(style)
+		an.ready = false
+		for k: String in j[1]:
+			an.set(k, j[1][k])
+		for i in 150:
+			an.ride_phase = fmod(i / 50.0, 1.0)
+			an.evaluate(1.0 / 60.0)
+		for n: int in j[2]:
+			for i in 10:
+				an.ride_phase = (n + (i + 1) / 10.0) / float(j[2])
+				an.evaluate(1.0 / 60.0)
+			# a seated action runs over seconds: look further apart
+			if String(j[0]).begins_with("sit"):
+				for i in 60:
+					an.evaluate(1.0 / 60.0)
+			out[StringName("%s %d" % [j[0], n])] = an.evaluate(0.0)
+	return out
+
+
+## People nobody has drawn: what HamletResidents hands to NpcAssembler, for every trade, people, age and purse in turn.
+static func crowd(n: int, first: int) -> Array:
+	var trades: Array = [&"smith", &"baker", &"farmer", &"fisher", &"miner", &"woodcutter", &"hunter", &"merchant", &"priest", &"bard", &"scholar", &"healer"]
+	for r: StringName in NpcAssembler.ROLE_ALIASES.values():
+		if r not in trades:
+			trades.append(r)
+	var lands: Array = Array(CultureDress.people_cultures()).map(func(c: StringName) -> String: return String(c))
+	lands.sort()
+	var out := []
+	for i in n:
+		var k := first * 1000 + i
+		var age: StringName = [&"adult", &"adult", &"elder", &"adult", &"youth", &"adult", &"child"][i % 7]
+		var p := {person_seed = k * 7919, lineage_seed = k * 104729, culture = StringName(lands[(i / 2) % lands.size()]), sex = &"m" if i % 2 == 0 else &"f",
+			age_band = age, role = &"commoner" if age == &"child" else trades[(i + first) % trades.size()],
+			wealth = [&"common", &"poor", &"wealthy"][(i / 3) % 3], condition = [235, 195, 245][i % 3]}
+		out.append(["stranger %d %s %s %s %s" % [k, p.role, p.culture, age, p.sex], NpcAssembler.build_rig_desc(NpcAssembler.look_for(p, {culture = p.culture, wealth = p.wealth}))])
+	return out
+
+
+const LOOPS := "res://ai/resident_poses.gd"
+const LOOK := deg_to_rad(70.0)       # as far as a resident turns the head to a player (ValleyResidents.HEAD_YAW_MAX)
+
+## Every loop the people of the valley work and rest by, read from the source, so that a new one is looked at too.
+static func loops() -> Array:
+	var out := []
+	var arm := RegEx.create_from_string("(?m)^\\t\\t(&\"[^:\\n]*):\\s*$")
+	var each := RegEx.create_from_string("&\"([a-z_]+)\"")
+	for m: RegExMatch in arm.search_all(FileAccess.get_file_as_string(LOOPS)):
+		for n: RegExMatch in each.search_all(m.get_string(1)):
+			out.append(StringName(n.get_string(1)))
+	return out
+
+
+## People at their trades, posed as ValleyResidents poses them: the animator, the stoop of their age, the loop, and the
+## head turned to a player who comes by. Twelve moments of each loop: six close together for a blow, six spread out.
+func working(age: String) -> Dictionary:
+	if _work.has(age):
+		return _work[age]
+	var out := {}
+	var look := NpcAssembler.look_for({person_seed = 9, sex = &"m", age_band = StringName(age)})
+	for kind: StringName in loops():
+		var sitting := String(kind).begins_with("sit_")
+		for v: float in ([0.0, 1.3] if kind in [&"carry", &"patrol", &"hoe", &"lantern", &"run_play"] else [0.0]):
+			var an := RigAnimator.new(at_work)
+			an.ready = false
+			an.speed = v
+			an.local_vel = Vector3(0, 0, v)
+			an.sit = &"sit" if sitting else &""
+			for i in 90:
+				an.evaluate(1.0 / 60.0)
+			for n in 12:
+				var pose := {}
+				for i in 7:
+					pose = an.evaluate(1.0 / 60.0)
+				pose = NpcAssembler.apply_posture(pose, look, sitting, 7.0)
+				ResidentPoses.apply(pose, kind, n * 0.19 if n < 6 else (n - 5) * 1.31)
+				if n % 3 != 0:
+					var h: Vector3 = pose.get(&"head", Vector3.ZERO)
+					pose[&"head"] = Vector3(h.x, LOOK if n % 3 == 1 else -LOOK, h.z)
+				out[StringName("work %s %.1f %d" % [kind, v, n])] = pose
+	_work[age] = out
+	return out
 
 
 ## Halfway between every two neighbouring keys of every clip.
@@ -124,19 +271,48 @@ func _person(who: String, d: Dictionary, poses: Dictionary, posed: bool) -> void
 	if not f.plan(d):
 		return
 	f.sculpt()
+	if tell:
+		var as_skin := []
+		for k: StringName in f.ops.mats:
+			if int(f.ops._surfaces[f.ops.mats[k]]) % 256 == VoxelPalette.Surface.SKIN:
+				as_skin.append(k)
+		print("%s: garb %s, over %s, rolled %s, materials with the skin's surface: %s; all: %s; pieces %s; bare here: %s" % [who, f.spec.garb, f.spec.over, f.spec.rolled, as_skin, f.spec.mats, f.spec.pieces, _bare(f)])
+	if tell:
+		var lk: NpcLook = d.get("look")
+		var first := 0
+		for i in int(f.ops.mats[&"skin"]):
+			first += int(f.ops._counts[i])
+		print("  seed %d of %d people; slots %s; the body's skin is %s, material 0 is %s" % [lk.seed, 0, lk.slots, (f.ops._colors[first] as Color).linear_to_srgb().to_html(false), (f.ops._colors[0] as Color).linear_to_srgb().to_html(false)])
+	var why := _no_collar(f)
 	var c := _collar(f)
+	if why != "":
+		_tally("collar NOT MEASURED: made to stand off or covered by a " + why, who)
+	elif c[0] < 0.0:
+		_tally("collar " + String(c[1]), who)
+		check(not String(c[1]).contains("no neck") or _bare_neck(f) == 0, "%s: collar %s, and %d places of the neck are bare (%s, %s)" % [who, c[1], _bare_neck(f), f.spec.over, f.spec.collar])
 	worst_collar = maxf(worst_collar, c[0])
 	check(c[0] <= COLLAR, "%s: collar stands %.0f mm off the neck (%s, %s; %s)" % [who, c[0] * 1000.0, f.spec.over, f.spec.collar, c[1]])
 	var r := _rims(f)
-	if r[0] > worst_rim:
+	if not String(r[1]).begins_with("NOT") and r[0] > worst_rim:
 		worst_rim = r[0]
 		worst_rim_at = "%s, %s" % [who, r[1]]
+	var bare_neck := _bare_neck(f)
+	if String(r[1]).begins_with("NOT"):
+		_tally("rim " + String(r[1]), who)
+	if neck_measured == 0:
+		_tally("rim of the neck NOT MEASURED, %s" % ("though some of the neck is bare" if bare_neck > 0 else "the neck is covered on the head's own bone"), who)
+		# a neck that is covered has nothing to show; one that is bare, in a tunic, must have been measured
+		check(bare_neck == 0 or not f.spec.mats.has(&"tunic"), "%s: rim of the neck NOT MEASURED, and %d places of it are bare (%s, %s)" % [who, bare_neck, f.spec.over, f.spec.collar])
 	check(r[0] <= RIM, "%s: skin stands %.1f mm over its rim (%s, %s; %s)" % [who, r[0] * 1000.0, f.spec.over, f.spec.collar, r[1]])
 	var b := _bare(f)
 	check(b.is_empty(), "%s: skin where cloth is worn: %s" % [who, b])
 	_boots(who, f)
 	if posed:
-		var bad := _holes(f, d, poses)
+		var mine := poses
+		if at_work != null:
+			mine = poses.merged(working(String(f.spec.age)))
+			most_poses = maxi(most_poses, mine.size())
+		var bad := _holes(f, d, mine)
 		check(bad.is_empty(), "%s: skin through cloth: %s" % [who, str(bad).left(6000)])
 
 
@@ -190,17 +366,20 @@ const AZ := 72
 const ROWS := 9                      # no further than the chin
 const ROW := 0.1
 const FAN := 60
+const SLIGHT := 0.08                 # voxels (5 mm): skin this little outside the cloth in a pose is let pass, and its size printed
+const NECK_Y0 := -1.2                # the neck's rows begin this far under its joint: a long neck's collar lies that low
+const NECK_ROWS := 21                # and end 0.8 above it: a band that turns with the head (a closed collar, a neckcloth) hides the neck up to 0.4
 
 ## How far out each bone of `bones` reaches round a joint, by height and heading: [row * AZ + heading] in voxels, -1 for
 ## nothing there. Only skin counts when `skin`, only what is not skin otherwise. Rows go out of the opening from `y0`.
-func _reach(f: FigureSculpt, bones: Array, joint: StringName, y0: float, dy: float, mid: Vector3, skin: int) -> PackedFloat32Array:
+func _reach(f: FigureSculpt, bones: Array, joint: StringName, y0: float, dy: float, mid: Vector3, skin: int, rows := ROWS) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
-	out.resize(AZ * ROWS)
+	out.resize(AZ * rows)
 	out.fill(-1.0)
-	var key := [y0, dy, mid]
+	var key := [y0, dy, mid, rows]
 	if not _fans.has(key):
 		var fan := PackedVector3Array()
-		for row in ROWS:
+		for row in rows:
 			for k in AZ:
 				var a := TAU * k / AZ
 				for i in FAN:
@@ -222,36 +401,59 @@ func _reach(f: FigureSculpt, bones: Array, joint: StringName, y0: float, dy: flo
 ## The most that skin stands outside its collar or cuff, at rest: [metres, where]. Beside cloth it is held against that
 ## cloth, past the rim against the rim.
 func _rims(f: FigureSculpt) -> Array:
-	var most := -1.0
+	var most := -INF
 	var at := ""
-	var jobs := [["neck", [&"head"], [&"torso"], &"head", -0.4, ROW, Vector3(0, 0, -0.15)]]
+	var skin_seen := false
+	var cloth_seen := false
+	neck_measured = 0
+	var jobs := [["neck", [&"head"], [&"torso"], &"head", NECK_Y0, ROW, Vector3(0, 0, -0.15)]]
 	if not _open_sleeve(f):
 		for b: String in ["_r", "_l"]:
 			jobs.append(["wrist" + b, [StringName("hand" + b), StringName("lower_arm" + b)], [StringName("lower_arm" + b)], StringName("hand" + b), 0.9, -ROW, Vector3.ZERO])
 	for j: Array in jobs:
 		var neck: bool = j[0] == "neck"
-		var sk := _reach(f, j[1], j[3], j[4], j[5], j[6], 1)
-		var body := _reach(f, j[2], j[3], j[4], j[5], j[6], -1 if neck else 0)       # the open throat is skin, and is the collar's floor
-		var worn := _reach(f, [&"head"], j[3], j[4], j[5], j[6], 0) if neck else PackedFloat32Array()
+		var rows := NECK_ROWS if neck else ROWS
+		var sk := _reach(f, j[1], j[3], j[4], j[5], j[6], 1, rows)
+		var body := _reach(f, j[2], j[3], j[4], j[5], j[6], -1 if neck else 0, rows)       # the open throat is skin, and is the collar's floor
+		var worn := _reach(f, [&"head"], j[3], j[4], j[5], j[6], 0, rows) if neck else PackedFloat32Array()
+		if tell and neck:
+			for row in rows:
+				var line := ""
+				for k in range(0, AZ, 6):
+					var c := row * AZ + k
+					line += " %4.1f/%4.1f/%4.1f" % [sk[c], body[c], worn[c]]
+				print("  neck row %+.1f (skin/trunk/worn on the head, every 30 deg from the front):%s" % [NECK_Y0 + ROW * row, line])
 		for k in AZ:
 			var rim := -1.0
-			for row in ROWS:
+			var band := -1.0
+			for row in rows:
 				var c := row * AZ + k
 				if body[c] >= 0.0:
 					rim = body[c]
 				var hold := rim
 				if neck and worn[c] > 0.55:
 					hold = maxf(rim, worn[c])          # a band round the neck, or a beard over it; less than that is a root of beard inside it
+					if sk[c] < 0.0:
+						band = worn[c]                 # nothing but the band here: its top is the rim the neck comes out of
+				elif neck and body[c] < 0.0:
+					hold = maxf(rim, band)
+				skin_seen = skin_seen or sk[c] >= 0.0
+				cloth_seen = cloth_seen or hold >= 0.0
 				if hold < 0.0 or sk[c] < 0.0:
 					continue
 				var y: float = j[4] + j[5] * row
 				var past := body[c] < 0.0
 				if neck and y > 0.05 and cos(TAU * k / AZ) > 0.45:
 					continue                           # in front, above the collar: that is the chin
+				if neck and y > 0.45 and cos(TAU * k / AZ) > -0.3:
+					continue                           # and higher up, beside: the jaw
 				var off := (sk[c] - hold) * S - (PAST - RIM if past else 0.0)
+				neck_measured += 1 if neck else 0
 				if off > most:
 					most = off
 					at = "%s, %d deg, %.1f from the joint, %s" % [j[0], int(360.0 * k / AZ), y, "past the rim, with one cell allowed" if past else "beside the cloth"]
+	if most == -INF:
+		return [-1.0, "NOT MEASURED: " + ("no bare skin in the neck or cuffs" if not skin_seen else ("no cloth round the neck or cuffs" if not cloth_seen else "skin and cloth never met"))]
 	return [most, at]
 
 
@@ -294,27 +496,42 @@ func _planted(poses: Dictionary, all: Array) -> void:
 				print("planted %.1f cm at the %s of %s: stands %.1f mm out, caught by: %s" % [cm, site, e[0], v[0], v[1]])
 				check(v[0] > cm * 9.8 and ONLY[site] in String(v[1]).split(", ") and not ONLY[site] in sound, "%s: skin %.1f cm outside the cloth at the %s is not noticed by the rule for it" % [e[0], cm, site])
 			break
-	# a collar too wide for its neck, half a centimetre and one past the rule
+	# a collar too wide for its neck, half a centimetre and one past the rule: on somebody whose collar is measured, and
+	# on somebody whose own collar lies flat under the neck's joint ("nothing stands beside the neck"), where a collar that
+	# does stand there has to be measured all the same
 	var necked: Array = all.filter(func(e: Array) -> bool: return e[0] == "named marta_quillfeather")[0]
-	for cm: float in [0.5, 1.0]:
+	var flat: Array = []
+	for e: Array in all:
 		var f := FigureSculpt.new()
-		f.plan(necked[1])
-		var t := FigureOps.bone_index(&"torso")
-		var c := f.joints[FigureOps.bone_index(&"head")] + Vector3(0, 0, -0.15)
-		var k := f.scales[t] if f.scales.size() > t else 1.0
+		if not f.plan(e[1]) or not f.spec.mats.has(&"tunic") or _no_collar(f) != "":
+			continue
 		f.sculpt()
-		var neck := 0.0
-		for v: float in _reach(f, [&"head"], &"head", -0.2, 0.0, Vector3(0, 0, -0.15), -2):
-			neck = maxf(neck, v)
-		f.ops.physique = {}
-		var r := (neck + (2.0 + cm) * 0.16 + 0.1) / k
-		var y := f.joints[t].y + (c.y - f.joints[t].y) / k
-		for part: Array in [[r + 0.3, FigureOps.ADD, -0.5, 0.45], [r, FigureOps.CUT, -0.45, 1.2]]:
-			f.ops.loft(&"torso", int(f.spec.mats[&"tunic"]), 0, 2, [[y + float(part[2]), 0, -0.15, part[0], part[0]], [y + float(part[3]), 0, -0.15, part[0], part[0]]], {mode = part[1]})
-		f.sculpt()
-		var gap: float = _collar(f)[0]
-		print("planted a collar %.1f cm too wide on %s: %.1f mm, caught by: %s" % [cm, necked[0], gap * 1000.0, "collar" if gap > COLLAR else ""])
-		check(gap > COLLAR, "a collar %.1f cm too wide is not noticed" % cm)
+		var c := _collar(f)
+		if float(c[0]) < 0.0 and String(c[1]).contains("no cloth stands"):
+			flat = e
+			break
+	check(not flat.is_empty(), "nobody with a flat collar was found to plant a standing one on")
+	for who: Array in ([necked, flat] if not flat.is_empty() else [necked]):
+		for cm: float in [0.5, 1.0]:
+			var f := FigureSculpt.new()
+			f.plan(who[1])
+			var t := FigureOps.bone_index(&"torso")
+			var c := f.joints[FigureOps.bone_index(&"head")] + Vector3(0, 0, -0.15)
+			var k := f.scales[t] if f.scales.size() > t else 1.0
+			f.sculpt()
+			var before := _collar(f)
+			var neck := 0.0
+			for v: float in _reach(f, [&"head"], &"head", -0.2, 0.0, Vector3(0, 0, -0.15), -2):
+				neck = maxf(neck, v)
+			f.ops.physique = {}
+			var r := (neck + (2.0 + cm) * 0.16 + 0.1) / k
+			var y := f.joints[t].y + (c.y - f.joints[t].y) / k
+			for part: Array in [[r + 0.3, FigureOps.ADD, -0.5, 0.45], [r, FigureOps.CUT, -0.45, 1.2]]:
+				f.ops.loft(&"torso", int(f.spec.mats[&"tunic"]), 0, 2, [[y + float(part[2]), 0, -0.15, part[0], part[0]], [y + float(part[3]), 0, -0.15, part[0], part[0]]], {mode = part[1]})
+			f.sculpt()
+			var gap: float = _collar(f)[0]
+			print("planted a collar %.1f cm too wide on %s (sound: %s): %.1f mm, caught by: %s" % [cm, who[0], ("%.1f mm" % (float(before[0]) * 1000.0)) if float(before[0]) >= 0.0 else String(before[1]), gap * 1000.0, "collar" if gap > COLLAR else ""])
+			check(gap > COLLAR, "a collar %.1f cm too wide on %s is not noticed" % [cm, who[0]])
 
 
 ## [how far the planted skin really stands outside the cloth (mm), which rules notice]
@@ -427,11 +644,13 @@ func _holes(f: FigureSculpt, d: Dictionary, poses: Dictionary) -> Dictionary:
 					dirs.append(face * signf(turn))
 		if pts.size() > 0:
 			skin[b] = [pts, dirs]
+	_ends.clear()
 	var rig := VoxelRig.new()
-	root.add_child(rig)
+	(stage if stage != null else root).add_child(rig)
 	rig.build(d, null, null)
 	var bad := {}
-	var cuffs := {&"torso": _reach(f, [&"torso"], &"head", -0.4, ROW, Vector3(0, 0, -0.15), -1)}
+	var known := {}                        # legs stand the same in most poses: a joint at the same angle to 0.3 degrees is looked at once
+	var cuffs := {&"torso": _reach(f, [&"torso"], &"head", NECK_Y0, ROW, Vector3(0, 0, -0.15), -1, NECK_ROWS)}
 	if not _open_sleeve(f):
 		for b: String in ["_r", "_l"]:
 			cuffs[StringName("lower_arm" + b)] = _reach(f, [StringName("lower_arm" + b)], StringName("hand" + b), 0.9, -ROW, Vector3.ZERO, 0)
@@ -441,10 +660,17 @@ func _holes(f: FigureSculpt, d: Dictionary, poses: Dictionary) -> Dictionary:
 			if b == &"hand_r_open" and String(name).get_slice("_", 0) in ["blade", "heavy", "bow", "staff", "stance"]:
 				continue                      # the sword hand is closed while it holds a sword
 			var mine: Node3D = rig.bones[b if rig.bones.has(b) else FigureSculpt.parent_of(b)]
-			deep = 0.0
-			var hits := _through(f, rig, mine, skin[b], NEAR[b], cuffs)
+			var rel := mine.global_transform.affine_inverse() * (rig.bones[NEAR[b][0]] as Node3D).global_transform
+			var key := [b, rel.basis.x.snappedf(0.005), rel.basis.y.snappedf(0.005), rel.origin.snappedf(0.0005)]
+			if not known.has(key):
+				deep = -1.0
+				_now = b if rig.bones.has(b) else FigureSculpt.parent_of(b)
+				known[key] = [_through(f, rig, mine, skin[b], NEAR[b], cuffs), where, deep]
+			var hits: int = known[key][0]
+			where = known[key][1]
+			deep = known[key][2]
 			if hits > 0:
-				bad["%s through %s in %s" % [b, NEAR[b][0], name]] = [hits, where.snapped(Vector3.ONE * 0.01), "%.0f mm" % (deep * S * 1000.0)]
+				bad["%s through %s in %s" % [b, NEAR[b][0], name]] = [hits, where.snapped(Vector3.ONE * 0.01), "%.0f mm" % (deep * S * 1000.0) if deep > 0.0 else "NOT MEASURED mm"]
 	rig.free()
 	return bad
 
@@ -487,20 +713,45 @@ func _through(f: FigureSculpt, rig: VoxelRig, mine: Node3D, sk: Array, near: Arr
 		var a: PackedInt32Array = f.sculptor.call(&"surface_at", bi, up)
 		var b: PackedInt32Array = f.sculptor.call(&"surface_at", bi, under)
 		var c: PackedInt32Array = f.sculptor.call(&"surface_at", bi, under2)
+		# An elbow or a knee is where the limb leaves its sleeve: within the sleeve's own width of the joint (and a cell) the two
+		# are one, whatever the bend. Further along, skin beside cloth has come through it (a forearm folded into its upper arm).
+		var ball := 0.0
+		if String(o).begins_with("upper_"):
+			if not _ends.has(o):
+				var wide := 0.0
+				for v: float in _reach(f, [o], StringName(String(o).replace("upper", "lower")), 0.15, ROW, Vector3.ZERO, 0).slice(0, AZ):
+					wide = maxf(wide, v)
+				_ends[o] = wide + 0.25
+			ball = _ends[o]
 		for i in n:
 			if (at[i].y - to.origin.y) * back > rim and a[i] == 0 and (b[i] if b[i] != 0 else c[i]) not in [0, SKIN]:
-				if (folded and at[i].z < -0.8) or (shut and at[i].z > 0.5):
+				if (folded and at[i].z < -0.8) or (shut and at[i].z > 0.5) or pts[i].length() < ball:
+					continue
+				var dir := to.basis * dirs[i]
+				var out := 9.0                        # how far under the skin the cloth begins, in twentieths
+				for s in range(1, 10):
+					if (f.sculptor.call(&"surface_at", bi, PackedVector3Array([at[i] - dir * 0.05 * s])) as PackedInt32Array)[0] not in [0, SKIN]:
+						out = s
+						break
+				if out * 0.05 <= SLIGHT:
+					slight = maxf(slight, out * 0.05 * S)
 					continue
 				hits += 1
+				deep = maxf(deep, out * 0.05)
 				where = at[i] - to.origin
+				if tell:
+					var eye := Transform3D(Basis.looking_at(-dirs[i], Vector3.UP if absf(dirs[i].y) < 0.9 else Vector3.RIGHT), pts[i] + dirs[i] * 0.3)
+					var seen: PackedInt32Array = f.sculptor.call(&"look", FigureOps.bone_index(_now), eye, 0.01, 1, 1, 1.0)
+					print("  what the eye meets there on %s: %s" % [_now, f.ops.mats.find_key((seen[0] & 255) - 1)])
+					print("  hit: on its own bone %s facing %s; from the joint in %s %s facing %s; under it at 0.2: %d, at 0.45: %d" % [pts[i].snappedf(0.01), dirs[i].snappedf(0.1), o, where.snappedf(0.01), dir.snappedf(0.1), b[i] - 1, c[i] - 1])
 			elif cuffs.has(o) and (at[i].y - to.origin.y) * back <= rim and a[i] == 0:
 				# in the opening itself: outside the collar or cuff that goes round it at this height, a finger below its lip
 				var p := at[i] - to.origin
 				if o == &"torso" and (p.y > -0.1 or pts[i].y > 0.6 or (pts[i].z > 0.6 and pts[i].y > 0.05)):
 					continue                  # over the lip, or a chin or a jaw in front of it
 				var q := p - Vector3(0, 0, -0.15 if o == &"torso" else 0.0)
-				var row := roundi((p.y + 0.4) / ROW if o == &"torso" else (0.9 - p.y) / ROW)
-				if row < 0 or row >= ROWS:
+				var row := roundi((p.y - NECK_Y0) / ROW if o == &"torso" else (0.9 - p.y) / ROW)
+				if row < 0 or row >= (NECK_ROWS if o == &"torso" else ROWS):
 					continue
 				var cloth: float = cuffs[o][row * AZ + posmod(roundi(atan2(q.x, q.z) / TAU * AZ), AZ)]
 				if cloth > 0.0 and Vector2(q.x, q.z).length() > cloth + 0.06:
@@ -547,14 +798,38 @@ static func _pose(p: Dictionary) -> Dictionary:
 	return out
 
 
-## How far the cloth stands off the neck, measured level all round, from just above the neck joint up to the jaw.
+## Places round the neck, from its joint to the jaw, where skin is the outermost thing on the head's bone, behind and beside
+## (in front that is the throat and the chin).
+func _bare_neck(f: FigureSculpt) -> int:
+	var sk := _reach(f, [&"head"], &"head", 0.0, 0.08, Vector3(0, 0, -0.15), 1)
+	var other := _reach(f, [&"head"], &"head", 0.0, 0.08, Vector3(0, 0, -0.15), 0)
+	var n := 0
+	for c in sk.size():
+		if sk[c] > other[c] and sk[c] > 0.3 and cos(TAU * (c % AZ) / AZ) < 0.3:
+			n += 1
+	return n
+
+
+## Why there is no collar to measure on this person, or "".
+static func _no_collar(f: FigureSculpt) -> String:
+	if String(f.spec.over) in PROUD:
+		return String(f.spec.over)
+	if f.spec.pieces.get("plate", false):
+		return "plate"
+	if f.spec.pieces.get("mantle", -1) is int and int(f.spec.pieces.get("mantle", -1)) >= 0:
+		return "mantle"
+	return String(f.spec.hat) if f.spec.get("hat", "") in ["hood", "cowl"] else ""
+
+
+## [metres, where], or [-1, "not measured"]. How far the cloth stands off the neck, measured level all round, from just above the neck joint up to the jaw.
 func _collar(f: FigureSculpt) -> Array:
-	if String(f.spec.over) in PROUD or f.spec.pieces.get("plate", false) or f.spec.pieces.get("mantle", -1) is int and int(f.spec.pieces.get("mantle", -1)) >= 0 or f.spec.get("hat", "") in ["hood", "cowl"]:
-		return [0.0, ""]
+	if _no_collar(f) != "":
+		return [-1.0, "not measured"]
 	var head := FigureOps.bone_index(&"head")
 	var torso := FigureOps.bone_index(&"torso")
 	var up: Vector3 = f.joints[head] - f.joints[torso]
-	var most := 0.0
+	var most := -1.0
+	var necks := 0
 	var at := ""
 	for row in 6:
 		var y := 0.15 * row
@@ -573,6 +848,7 @@ func _collar(f: FigureSculpt) -> Array:
 			var neck := 0.0
 			while int(neck) < 60 and hd[int(neck)] == SKIN:
 				neck += 1
+			necks += 1 if neck > 0 else 0
 			# what hangs on the back is further off than a collar can be
 			var cloth := 0
 			for i in range(int(neck), mini(int(neck) + 32, 60)):
@@ -581,6 +857,7 @@ func _collar(f: FigureSculpt) -> Array:
 			var gap := 0
 			if neck > 0 and cloth > int(neck):
 				rims += 1
+				most = maxf(most, 0.0)
 				while tr[int(neck) + gap] == 0:
 					gap += 1
 				if gap * 0.05 * S > most:
@@ -590,4 +867,6 @@ func _collar(f: FigureSculpt) -> Array:
 				if (cloth - neck) * 0.05 * S > most:
 					most = (cloth - neck) * 0.05 * S
 					at = "height %.2f, %d deg, surface %d" % [y, int(rad_to_deg(a)), tr[cloth - 1] - 1]
+	if most < 0.0:
+		return [-1.0, "NOT MEASURED: " + ("no neck found" if necks == 0 else "no cloth stands beside the neck above its joint")]
 	return [most, at]

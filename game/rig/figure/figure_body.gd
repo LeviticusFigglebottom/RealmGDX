@@ -264,6 +264,11 @@ func _shoulder(side: int, mat: int, r: float, op := {}) -> void:
 	o.physique = body
 
 
+## The rise of the back behind the neck: how far under the joint it is centred (and nearly as high), how far behind the
+## neck's middle, and how wide and deep, the last three in neck widths.
+static var NAPE := Vector4(0.3, 0.9, 1.8, 1.25)
+
+
 ## Half the width of the neck in the trunk's own units.
 func neck() -> float:
 	return FigureHead.neck_r(fem, child, st) * 0.67
@@ -279,9 +284,10 @@ func _trunk() -> void:
 	for side: int in ([] if plated else [-1, 1]):
 		_shoulder(side, cm, limb)
 	if not plated:
-		# the back climbs to the neck, so that a head thrown back (a rider's) lays its nape on cloth and not over the rim
-		var by := 0.85 if child else (1.3 if fem else 1.0)          # a woman's trunk is laid on a narrower body than her head
-		o.ell(TORSO, cm, Vector3(0, tt - 0.48, -0.75 * by), Vector3(1.35 * by, 0.5, 0.85 * by), {k = 0.3})
+		# the back climbs to the neck as the muscle under it does, by the neck's own width: a head thrown back (a rider's)
+		# lays its nape on cloth and not out over the rim
+		var nk := neck()
+		o.ell(TORSO, cm, Vector3(0, tt - NAPE.x, -0.2 - nk * NAPE.y), Vector3(nk * NAPE.z, NAPE.x + 0.08, nk * NAPE.w), {k = 0.3})
 	if not bare_chest and not child and not s.belly and not plated and int(piece("jerkin", -1)) < 0:
 		for side: int in [-1, 1]:
 			var at := ty + 0.4 * (tt - ty)
@@ -412,6 +418,8 @@ func _arms() -> void:
 		if fore == m(&"skin"):
 			o.ell(lo, fore, el + Vector3(0, -0.65, 0.05), Vector3(0.78, 0.95, 0.82) * r, {k = 0.4})
 			if not bare:
+				# the round end of the forearm, inside the sleeve, is sleeve: a bent elbow shows cloth
+				o.box(lo, sleeve, Vector3(x, elbow + 1.72, az), Vector3(3.0, 2.0, 3.0), 0.0, {mode = FigureOps.PAINT, only = m(&"skin")})
 				# two turns of cloth just over the elbow; above them the sleeve keeps its own slope from the shoulder
 				for i in 2:
 					o.loft(lo if i == 0 else up, sleeve, 0, 2, [[elbow - 0.35 + i * 0.36, x - side * 0.15, az, 0.9 * r, 0.9 * r], [elbow + 0.02 + i * 0.2, x - side * 0.18, az, 0.92 * r, 0.92 * r]], {shade = -0.3 + i * 0.35})
@@ -583,15 +591,17 @@ func _overs() -> void:
 ## An apron: bib, skirt and strings.
 func apron(g: int, hem: float, leather: bool) -> void:
 	var op := {}
-	_panel(g, -2.1, 2.1, ty + 2.0, tt - 2.0, false, 0.26, op)
+	# the straps lie where the shoulder is flat: clear of the neck, and of the rise of the back to the nape
+	var at := maxf(half * 0.39, neck() * NAPE.z + 0.5)
+	_panel(g, -at - 0.35, at + 0.35, ty + 2.0, tt - 2.0, false, 0.26, op)
 	_panel(g, -3.0, 3.0, hem, ty + 2.4, false, 0.26, op)
 	_panel(-1, -3.0, 3.0, hem, hem + 0.35, false, 0.26, {mode = FigureOps.PAINT, shade = 0.5})
 	for side: int in [-1, 1]:
 		# the strings go straight over the shoulder, cut along the grid
-		o.box(TORSO, g, Vector3(side * 1.75, tt - 0.75, 0), Vector3(0.25, 1.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = 0.3})
+		o.box(TORSO, g, Vector3(side * at, tt - 0.75, 0), Vector3(0.25, 1.5, 9.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = 0.3})
 	if leather:
 		for side: int in [-1, 1]:
-			o.box(TORSO, m(&"metal"), Vector3(side * 1.75, tt - 2.35, 2.7), Vector3(0.2, 0.2, 0.3), 0.0)
+			o.box(TORSO, m(&"metal"), Vector3(side * at, tt - 2.35, 2.7), Vector3(0.2, 0.2, 0.3), 0.0)
 		o.box(TORSO, -1, Vector3(0, tt - 2.25, 3.0), Vector3(2.2, 0.16, 1.2), 0.0, {mode = FigureOps.PAINT, shade = -0.5})
 
 

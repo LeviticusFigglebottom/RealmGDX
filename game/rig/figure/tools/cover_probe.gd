@@ -3,12 +3,15 @@ extends SceneTree
 ## along the LIGHTING normals calls skin through cloth (the test's old way), the same points probed along the surface they
 ## lie on, every triangle of the head probed that way, and what both find when the neck is made thicker step by step.
 ## Windowed it also draws that: front, side, above, below; the old points marked in the second row; a planted fault in the third.
-##   godot --path game --script res://rig/figure/tools/cover_probe.gd -- out=<png> [who=hero_masc_heavy_tall] [pose=death_a]
+##   godot --path game --script res://rig/figure/tools/cover_probe.gd -- out=<png> [who=hero_masc_heavy_tall] [pose=death_a] [plain] [at=hand_r]
+## plain: only the first row, of anybody in any pose (stand: at rest), round the neck or another bone.
 
 const S := 1.0 / 16.0
 const SKIN := VoxelPalette.Surface.SKIN + 1
 const TILE := Vector2i(640, 640)
 var T: GDScript
+var _far := 0.85
+var _back := false                   # from behind, behind and beside, the side, and over the nape
 
 
 func _initialize() -> void:
@@ -20,25 +23,56 @@ func _run() -> void:
 	var out := ""
 	var who := "hero masc heavy tall"
 	var pose := &"death_a"
+	var plain := OS.get_cmdline_user_args().has("plain")
+	var look_at := &"head"
 	for a: String in OS.get_cmdline_user_args():
 		match a.get_slice("=", 0):
 			"out": out = a.get_slice("=", 1)
+			"back": _back = true
 			"who": who = a.get_slice("=", 1).replace("_", " ")
+			"far": _far = float(a.get_slice("=", 1))
+			"at": look_at = StringName(a.get_slice("=", 1))
 			"pose": pose = StringName(a.get_slice("=", 1))
 	var d := {}
-	for e: Array in (load("res://rig/figure/tests/test_body_rules.gd") as GDScript).people():
-		if e[0] == who:
+	var cast: Array = (load("res://rig/figure/tests/test_body_rules.gd") as GDScript).people()
+	if OS.get_cmdline_user_args().has("cast"):
+		for i in cast.size():
+			var lk: NpcLook = cast[i][1].get("look")
+			print("PROBE %d %s over=%s hat=%s garb=%s" % [i, cast[i][0], lk.acc(&"over", &"") if lk != null else "?", lk.acc(&"hat", &"") if lk != null else "?", lk.acc(&"garb", &"") if lk != null else "?"])
+	for e: Array in cast:
+		if String(e[0]).replace("_", " ") == who:
+			print("PROBE found '%s' with seed %d" % [e[0], (e[1].look as NpcLook).seed])
 			d = e[1]
-	var keys: Dictionary = T._pose(RigStyleDefaults.make(&"default").poses[pose])
 	var f := FigureSculpt.new()
-	f.plan(d)
+	if not f.plan(d):
+		push_error("nobody here is called '%s'" % who)
+		quit(1)
+		return
 	f.sculpt()
-	print("PROBE %s in %s; over '%s', collar '%s'" % [who, pose, f.spec.over, f.spec.collar])
+	var style := RigStyleDefaults.make(&"default")
+	var keys: Dictionary = T._pose(style.poses.get(pose, {}))
+	if not style.poses.has(pose) and pose != &"stand":
+		# one the animator plays, or a trade's: ride_gallop_2, work_hammer_0.0_3
+		var t: SceneTree = T.new()
+		t.at_work = style
+		var more: Dictionary = T.played(style).merged(t.working(String(f.spec.age)))
+		t.free()
+		for k: StringName in more:
+			if String(k).replace(" ", "_") == pose:
+				keys = more[k]
+		if keys.is_empty():
+			push_error("no pose '%s'" % pose)
+	print("PROBE %s in %s; over '%s', collar '%s', garb %s, tunic %s, slots %s" % [who, pose, f.spec.over, f.spec.collar, f.spec.garb, f.spec.mats.has(&"tunic"), [(d.look as NpcLook).seed, (d.look as NpcLook).slots]])
 	var rig := VoxelRig.new()
 	root.add_child(rig)
 	rig.build(d, RigBake.material(), null)
 	rig.set_pose(keys)
 	var marks: Array[Vector3] = []
+	if plain:
+		await _draw(rig, d, keys, marks, out, 1, look_at)
+		rig.free()
+		quit()
+		return
 	var m := _mesh(f)
 	var old := _old(m)
 	for i: int in _bad(f, rig, old[0], old[1]):
@@ -48,20 +82,14 @@ func _run() -> void:
 		print("PROBE   the same point probed along its surface: %s" % ("FAILS" if not _bad(f, rig, PackedVector3Array([p]), PackedVector3Array([near])).is_empty() else "clear"))
 		marks.append(p * S)
 	print("PROBE every triangle of the head along its surface: %d of %d fail" % [_bad(f, rig, m[0], m[1]).size(), m[0].size()])
-	for cm: float in [0.25, 0.5, 1.0, 1.5, 2.0]:
-		var g := FigureSculpt.new()
-		g.plan(d)
-		T.plant(g, "neck", cm)
-		g.sculpt()
-		var gm := _mesh(g)
-		var go := _old(gm)
-		var tenth := [PackedVector3Array(), PackedVector3Array()]
-		for i in range(0, gm[0].size(), 10):
-			tenth[0].append(gm[0][i])
-			tenth[1].append(gm[1][i])
-		print("PROBE neck %.2f cm thicker: old probe %d, the test's %d, every triangle %d" % [cm, _bad(g, rig, go[0], go[1]).size(), _bad(g, rig, tenth[0], tenth[1]).size(), _bad(g, rig, gm[0], gm[1]).size()])
+	for cm: float in [0.5, 1.0]:
+		for site: String in ["neck", "nape"]:
+			var t: SceneTree = T.new()
+			t.stage = root
+			print("PROBE %.1f cm of skin outside the cloth at the %s: test_cover says %s" % [cm, site, t._verdict(d, {pose: keys}, site, cm)])
+			t.free()
 	if out != "" and DisplayServer.get_name() != "headless":
-		await _draw(rig, d, keys, marks, out)
+		await _draw(rig, d, keys, marks, out, 3, look_at)
 	rig.free()
 	quit()
 
@@ -121,8 +149,9 @@ func _bad(f: FigureSculpt, rig: VoxelRig, pts: PackedVector3Array, dirs: PackedV
 	return out
 
 
-func _draw(rig: VoxelRig, d: Dictionary, keys: Dictionary, marks: Array[Vector3], out: String) -> void:
+func _draw(rig: VoxelRig, d: Dictionary, keys: Dictionary, marks: Array[Vector3], out: String, rows: int, look_at: StringName) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	DisplayServer.window_set_size(TILE)
 	var we := WorldEnvironment.new()
 	we.environment = Environment.new()
@@ -139,9 +168,9 @@ func _draw(rig: VoxelRig, d: Dictionary, keys: Dictionary, marks: Array[Vector3]
 	cam.near = 0.02
 	root.add_child(cam)
 	cam.make_current()
-	var sheet := Image.create_empty(TILE.x * 4, TILE.y * 3, false, Image.FORMAT_RGB8)
+	var sheet := Image.create_empty(TILE.x * 4, TILE.y * rows, false, Image.FORMAT_RGB8)
 	var faulty := VoxelRig.new()
-	for row in 3:
+	for row in rows:
 		var r := rig
 		if row == 2:
 			rig.visible = false
@@ -151,16 +180,17 @@ func _draw(rig: VoxelRig, d: Dictionary, keys: Dictionary, marks: Array[Vector3]
 			r.set_pose(keys)
 			var g := FigureSculpt.new()
 			g.plan(d)
-			T.plant(g, "neck", 1.0)
-			g.sculpt()
-			var mesh := _part(g, &"head")
+			T.plant(g, d, "neck", 1.0)
 			for c: Node in r.find_children("*", "MeshInstance3D", true, false):
 				(c as MeshInstance3D).visible = false
-			for b: StringName in [&"torso", &"head", &"upper_arm_r", &"upper_arm_l"]:
+			var parts: Array = RigParts.BONES.duplicate()
+			for k: StringName in FigureSculpt.SETS:
+				parts.append(FigureSculpt.SETS[k][0])
+			for b: StringName in parts:
 				var mi := MeshInstance3D.new()
-				mi.mesh = mesh if b == &"head" else _part(g, b)
+				mi.mesh = _part(g, b)
 				mi.material_override = RigBake.material()
-				r.bones[b].add_child(mi)
+				r.bones[b if b in RigParts.BONES else FigureSculpt.parent_of(b)].add_child(mi)
 		var head: Node3D = r.bones[&"head"]
 		if row == 1:
 			for p: Vector3 in marks:
@@ -176,10 +206,10 @@ func _draw(rig: VoxelRig, d: Dictionary, keys: Dictionary, marks: Array[Vector3]
 				dot.material_override = red
 				head.add_child(dot)
 				dot.position = p
-		var at := head.global_position
+		var at := (r.bones[look_at] as Node3D).global_position
 		var k := 0
-		for dir: Vector3 in [Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0.02), Vector3(0.25, -0.75, 0.8)]:
-			cam.look_at_from_position(at + dir.normalized() * 1.3, at)
+		for dir: Vector3 in ([Vector3(0, 0.15, -1), Vector3(-0.8, 0.3, -0.8), Vector3(1, 0.1, -0.15), Vector3(0, 1, -0.5)] if _back else [Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0.02), Vector3(0.25, -0.75, 0.8)]):
+			cam.look_at_from_position(at + dir.normalized() * _far, at)
 			sun.look_at_from_position(dir.normalized() + Vector3(0.5, 0.6, 0.2), Vector3.ZERO)
 			var t0 := Time.get_ticks_msec()
 			while Time.get_ticks_msec() - t0 < 6000 and not rig._full:
@@ -199,5 +229,7 @@ func _draw(rig: VoxelRig, d: Dictionary, keys: Dictionary, marks: Array[Vector3]
 func _part(g: FigureSculpt, b: StringName) -> ArrayMesh:
 	var arr: Array = g.sculptor.call(&"bake", PackedInt32Array([FigureOps.bone_index(b)]), 1, PackedInt32Array(), false)
 	var mesh := ArrayMesh.new()
+	if arr.is_empty():
+		return mesh
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return mesh
