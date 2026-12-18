@@ -14,7 +14,7 @@ Order of proof: integ-fix, config, theme; then region, verify, packs.
 |---|---|---|---|---|---|
 | c-integ-fix | `claude/cloud-c-integ-fix` | eba1fef7 | **READY** (merged `07954815`) | p6b 11/11, p4 10/10, ws7 57/57, captain 8/8, step0 509/509, m6_integrated 17996/0, Chronicle goldens 6/6 (Linux), data_tools 55/55, overhaul 0 | none |
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
-| c-config | `claude/cloud-c-config` | 09cb60d5 | restarting: merge `ef298243` (230 behind), reconcile `reach` with what the region path now reads | pending | tbd |
+| c-config | `claude/cloud-c-config` | 2288e7da | **READY** (merged `c8ac3ee2`) | data_tools 57/57, overhaul 0, 9 config_live suites + validator pass, region_reach 38/38, m6_integrated, journey_continuity, flagon_door, pad_creator, creator_journey pass | as in its README |
 | c-theme | `claude/cloud-c-theme` | 554a5a03 | restarting: merge, re-baseline lint, audit the new planners | pending | tbd |
 | c-region | `claude/cloud-c-region` | 019f0920 | restarting: merge, reconcile with D's and F's copies, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
 | c-verify | `claude/cloud-c-verify` | c304efff | restarting: baseline on `ef298243`, Linux shipped-cache bake, runner rule, tips, trial merge | pending | none |
@@ -286,3 +286,30 @@ Tips: config 6362897c (WIP, region reach test), theme 9f953a60 (WIP, lint re-bas
 and inn variants), region 1768a635 (rev 3 merged with the newest head, gates running), verify 63715af7 (core 114/119 on
 `07954815`; finding F19 is real, four reruns queued; shipped_cache_check PASS on Linux), packs a5a71f22 (rule rows for the new
 registries `combat/view_framing.json`, `world/settlement_dress.json`). Ready: integ-fix and determinism (above); others not yet.
+
+### 2026-12-18 12:50 UTC: READY c-config
+**Branch `claude/cloud-c-config`, commit `2288e7da`, merged integration `c8ac3ee2`** (abe8c832, 07954815, 2b115976 clean; one
+conflict at c8ac3ee2 in `rig_actor.gd`, where integration changed the file from CRLF to LF: integration's version kept, the two
+c-config lines (preload, `merge_combat` call) put back).
+- The 19 rules the region reads get `reach_region: "live"` and `proof_region` in the schema; `reach` still describes the shipped
+  default (region off). A separate field rather than a fourth `reach` value, because `world.climate` is live in both modes and five
+  rules are chronicle with the region off but live with it on. The menu offers the 13 region-only rules only when
+  `JourneyPlaces.region_on()` is true. Lint: new error R6, new warning W2 (a hidden knob with no `reach` passes as pending, so
+  integ-fix's `start.place` passes).
+- `test_config_region_reach` builds the country the way `ValleyWorld.build_valley` does (check R0 holds that equal to a full build;
+  1789 s -> 511 s). `world.dungeon_density`: plan sites 0 vs 6, entrances 0 vs 1. `settlement.identity_strength`: 0.0 vs 2.0 over
+  seeds 1 to 6. **For cloud F:** on seed 1 only 1 of 6 dungeon sites keeps an entrance (the `plan_entrances` relief rule).
+- README holds one table for the five owner-visible groups (biome mix, climate, settlement density, chaos, start): live,
+  chronicle-only, region-live, pending and on whom.
+- **Integration fault fixed on this branch:** client prefs went from 40 to 43 (37 per player) on integration, and
+  `test_m6_integrated` (3 checks) and `test_config_validator_and_calendar_hud` G01 failed on the integration head itself; counts
+  updated in both suites.
+- Gates (all on the `c8ac3ee2` merge, `6362897c`, except region_reach on `997e434f`, whose only change is that test): data_tools
+  57/57 (config_reach: 0 errors, 43 live, 47 chronicle, 185 pending, 88 offered, 101 with the region on), overhaul_checks exit 0
+  (69 pytest), the nine config_live suites and the validator suite pass, `test_config_region_reach` 38/38, test_m6_integrated,
+  test_journey_continuity, test_flagon_door, test_pad_creator, test_creator_journey pass. shipped_cache_check not run: no
+  generated output changed, CONTENT_VERSION untouched.
+- Shared files edited: `main_menu.gd`, `living_valley.gd` (same small hooks as before), `rig_actor.gd` (2 lines); full list in
+  `docs/slice/config/README.md`. Frames owed: as listed in that README.
+- **Decisions for you:** (1) turn the region on by default? Then the 19 region-live rules become `reach: live` with rows for every
+  journey. (2) the `history.epoch_years` default (still under Decisions in the README).
