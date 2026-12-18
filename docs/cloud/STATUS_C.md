@@ -15,7 +15,7 @@ and packs merge it and rerun their gates before a "READY" entry.
 | c-determinism | `claude/cloud-c-determinism` | ab4efed0 | **READY** (merged `07954815`) | data_tools 56/56 after FORK_DRIFT refresh, overhaul_checks 0, test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_m11_livelihoods_integrated 26/26, determinism_lint pytest 15/15; test_rig not run | none |
 | c-config | `claude/cloud-c-config` | 2288e7da | **READY** (merged `c8ac3ee2`) | data_tools 57/57, overhaul 0, 9 config_live suites + validator pass, region_reach 38/38, m6_integrated, journey_continuity, flagon_door, pad_creator, creator_journey pass | as in its README |
 | c-theme | `claude/cloud-c-theme` | 67c5b2f9 | **READY** (merged `6453f306`) | theme lint 0 errors (gate 12,862), lint tests 21/21, data_tools 57/57, overhaul OK, theme_data 60/60, fantasy digest 4/4, 11 settlement suites pass, hamlet_resident_lod 19/19; shipped cache STALE by keys only (rebake at merge) | none |
-| c-region | `claude/cloud-c-region` | 1768a635 | restarting: merge `4881c47a`, prove planner_rev 3 (river at Belorgard's north border) | pending | none |
+| c-region | `claude/cloud-c-region` | 1dbf1d52 | **READY** (merged `6453f306`), planner_rev 3 | region_plan 76/76, pages, callers 15/15, places 31/31, sites, far, safety 83/83, settlement planner 20/20 + build 8/8, data_tools 55/55, overhaul 0, shipped_cache PASS; readers 34/35 and valley_build fail on integration too | none |
 | c-verify | `claude/cloud-c-verify` | 6ca83c4e | restarting: baseline delta on `4881c47a`, tips, trial merge, CI rows | pending | none |
 | c-packs | `claude/cloud-c-packs` | 6ab66aca | **READY** (merged `6453f306`) | on b9212cb9: test_data_packs 569/569, shipped_cache 6/6 + fresh 2/2, shipped_cache_check PASS, data_tools 60/60, mod_lint 159/159; settlement suites, region_plan, overhaul_checks last passed on the 4881c47a merge | none |
 
@@ -447,3 +447,24 @@ regenerated because `ai/wildlife.json` gained a `settlements` block (`b9212cb9`)
   shipped_cache_check.sh PASS (14 files, 30,772,094 bytes, rebake equal), data_tools 60/60, mod_lint tests 159/159.
 - **Not rerun on this head:** the six test_settlement_* suites, test_region_plan and overhaul_checks (all passed on the `4881c47a`
   merge, 14:45 entry). Shared files and open items as at 14:45.
+
+### 2026-12-18 16:05 UTC: READY c-region (planner_rev 3). For cloud D: take `1dbf1d52`
+**Branch `claude/cloud-c-region`, commit `1dbf1d52` (README only on top of the tested tree `e5b678af` = branch + integration
+`6453f306`).** Merges abe8c832, 07954815, 2b115976, d0579628, 4881c47a, 6453f306, all clean. Integration still held only rev 2 copies
+(from D's and F's merges). The branch changes only this lane's files (`region_planner.gd`, `region_plan.gd`, `region_plan_inputs.gd`,
+`region_plan_validator.gd`, `test_region_plan.gd`, `PLAN_FORMAT.md`, README, dump PNGs): no `data/`, D, F or `gdx/` file;
+CONTENT_VERSION unchanged.
+- **River at Belorgard's north border:** `river.surface_y` is 19.0 m at seed 1 (bed 18.0 + 0.95, rounded up to 1/16 m; was 10.9375);
+  seed 7 19.25 m, seed 42 19.75 m. Goldens: seed1 6855936a, seed7 eb49321d, seed424242_tiny_cold 092a3b07.
+- **For cloud D, two changes on your side:** `RegionDesign._setup_river` sets `_up_base = UPPER_WATER_Y` (10.95); until it is based
+  on the plan (e.g. `_up_base = maxf(UPPER_WATER_Y, _s_in)`) the region draws upstream water about 8 m below the plan's surface, in
+  an 8 m deep slot, and no region suite catches that. Then drop the lift block on `claude/cloud-d-shape`. README section "For cloud
+  D (seventh C session)".
+- Gates on `e5b678af`: test_region_plan 76/76, test_region_pages pass, test_region_callers 15/15, test_region_places 31/31,
+  test_region_sites pass, test_region_far pass (15), test_settlement_planner 20/20, test_settlement_build 8/8, test_region_safety
+  83/83 (80/83 on a first run under load), data_tools 55/55, overhaul_checks exit 0 (4 NEEDS_PC), shipped_cache_check PASS (14 files
+  byte-equal). Dump PNGs for seeds 1 and 7 validate, match the goldens, and were looked at: they read as a place.
+- **Two failures, both on integration `6453f306` without rev 3 too (checked in a scratch worktree):** test_region_readers 34/35 (the
+  pinned region-off herd digest; integration changed `wildlife_herds.gd` and `wildlife.json`, so D retakes it); test_region_valley_build
+  ("farmstead's craft is drawn: 3 meshes", probably the perf lane's mesher drawing a site's craft in fewer meshes).
+- On Linux `shipped_cache_check.sh` needs `GODOT=` set; without it the bake exits 127. Shared files: none. Frames owed: none.
