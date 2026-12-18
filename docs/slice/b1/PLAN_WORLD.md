@@ -388,6 +388,30 @@ where it was, (695.5, 218.0), digest `feed55dc29d40111`), `test_region_plan` 71 
 the engine's own complaints at exit (the PagedAllocator line after `test_region_pages` and `test_region_sites`,
 leaked physics RIDs after `test_region_safety`) are there as before.
 
+**Shape lane, second round** (Linux, seed 1, kernel built from this source, ABI 3, one Godot at a time):
+`test_region_pages` 42 of 42 (native meshes equal GDScript's with the lips), `test_region_sweep` 10 of 10,
+`test_region_valley_build` 8 of 8, `test_region_far -- all=1` 35 of 35, `test_region_callers` 18 of 18 (three new:
+the reach's water to the swimmer, footfalls and splashes), `test_region_sites` 21 of 21, `test_region_safety` 83 of 83,
+`test_region_readers` 35 of 35, `test_region_plan` 71 of 71, `test_draw_call_count` 32 of 32; 0 SCRIPT ERROR in any
+of them. The first five ran on this branch just before the merge of integration `07954815` (which touches no region
+file); the rest, the digests and the cache check on the merged tree.
+`region_parity_digest`: plan 336fd4d0c403c3c8, design_gd a29b4b9923ad9e71, design_native a29b4b9923ad9e71, sites
+3be4578c3ef28603, bel f37e314f55ec0a2d, page 1,0 dc1c5a2dc4c7a826, page -1,1 2f4aea22363739fb, page 2,2
+4441d392c9f88902, page -2,-1 a26329a8409579e8, ALL ad4273b81a6d91d4 (bel unchanged; the rest change with the shape).
+Region off, `load_digest_probe` cold: all 11 lines equal integration `abe8c832` (ALL 3e95bf4336ff5bad).
+`shipped_cache_check.sh`: PASS (14 files, 30,772,094 bytes); CONTENT_VERSION not raised (no shipped byte changes).
+
+Two faults of integration fixed here, since they broke region-on sites (files of the site lane, function-scoped):
+`RegionSites.prefab` gave its one-site craft job no `keys` (integration's `_grow` reads `keys[i]`: SCRIPT ERROR and no
+prefab), and a prefab found in the user cache comes as `surfaces` without a `mesh` (the farmstead drew 3 of 6 meshes).
+
+Shared functions edited this round: `VoxelTerrainMesher.build_tile`, `_emit_riser` (a `drape` argument, 1 by
+default), new `lip_drape`; `GraphicsQuality.see_far`, `apply` (the view distance line), new `region_far_m`,
+`view_far_m`, `set_region_far`; `ValleyWorld.build_valley` (one call after the region is prepared) and
+`ValleyWorld._exit_tree` (one call); `RegionPager._field_dict` (the `lip` key); `RegionSites.prefab`. Kernel:
+`gdx/src/region/region_kernel.cpp` (`Tables.lip`, `lip_drape`, `emit_riser`, `build_tile`, `mesh_tiles`); no new
+operation, ABI 3.
+
 The paragraph below is the far-country lane's, as it stood before:
 `world/region/tests/test_region_sites` (the pads lane's) also passes here, 18 of 18. `test_region_safety`,
 `test_region_callers` and `test_region_readers` were not run (the first two known broken on the base, all another
