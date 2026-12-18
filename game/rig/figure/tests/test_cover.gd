@@ -617,8 +617,17 @@ func _planted(poses: Dictionary, all: Array) -> void:
 				before = _collar(f)
 			var neck := 0.0
 			# the neck's own width just under its joint: skin, or the band that turns with the head
-			for v: float in _reach(f, [&"head"], &"head", -0.2, 0.0, Vector3(0, 0, -0.15), -2):
-				neck = maxf(neck, v)
+			# (walked out from the middle, through the neck only: long hair hanging round it is not its width)
+			for kk in 24:
+				var dir := Vector3(sin(TAU * kk / 24.0), 0, cos(TAU * kk / 24.0))
+				var line := PackedVector3Array()
+				for i in 60:
+					line.append(Vector3(0, -0.1, -0.15) + dir * (i * 0.05))
+				var got: PackedInt32Array = f.sculptor.call(&"surface_at", FigureOps.bone_index(&"head"), line)
+				var i := 0
+				while i < 60 and got[i] != 0 and got[i] != HAIR:
+					i += 1
+				neck = maxf(neck, i * 0.05)
 			f.ops.physique = {}
 			var r := (neck + (2.0 + cm) * 0.16 + 0.1) / k
 			var y := f.joints[t].y + (c.y - f.joints[t].y) / k

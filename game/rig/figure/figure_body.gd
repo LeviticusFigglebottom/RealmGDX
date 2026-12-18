@@ -516,6 +516,9 @@ func _overs() -> void:
 			if s.over == "fur_cloak":
 				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
 				o.ell(TORSO, -1, Vector3(0, tt + 0.1, 1.9), Vector3(1.0, 1.3, 1.3), {mode = FigureOps.CUT})
+				# the fur is a solid roll: hollow it where the neck is, or it fills the throat under the skin and its own
+				# inside, the collar's, can be neither seen nor measured (test_cover, fjordfolk)
+				o.loft(TORSO, m(&"fur"), 0, 2, [[tt - 0.6, 0, -0.2, neck() + 0.05, neck() + 0.05], [tt + 1.4, 0, -0.2, neck() + 0.05, neck() + 0.05]], {mode = FigureOps.CUT, only = m(&"fur")})
 			_stud(m(&"metal"), -1.5, tt - 1.5, 0.5, 0.5)
 		"mantle":
 			band(g, 1.5, 1, 0.42, {pat = FigureOps.ROWS, pf = 1.1, ps = 0.3, pd = 0.05})
