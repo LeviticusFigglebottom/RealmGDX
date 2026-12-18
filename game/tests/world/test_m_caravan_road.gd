@@ -231,9 +231,9 @@ func _run() -> void:
 	var told := {}
 	for r: Dictionary in road:
 		told[int(r.event_id)] = true
-	var missed := evs.filter(func(e: Dictionary) -> bool: return not told.has(int(e.id))).size()
-	var made_up := road.filter(func(r: Dictionary) -> bool: return not road_ids.has(int(r.event_id))).size()
-	_ok("R3", evs.size() > 0 and missed == 0 and made_up == 0,
+	var missed_told := evs.filter(func(e: Dictionary) -> bool: return not told.has(int(e.id))).size()
+	var made_up_r3 := road.filter(func(r: Dictionary) -> bool: return not road_ids.has(int(r.event_id))).size()
+	_ok("R3", evs.size() > 0 and missed_told == 0 and made_up_r3 == 0,
 		"the Chronicle held up or lost the valley's caravans (%d events): every one told, nothing told that the Chronicle did not do (%d told)" % [evs.size(), road.size()])
 	_ok("R3", late_n > 0 and late_ok == late_n, "%d arrival(s) after a hold-up say \"late by N days because ...\" with the Chronicle's days, landing no earlier than the new due" % late_n)
 	_ok("R3", eta_checked > 0 and eta_ok == eta_checked, "a held caravan's ETA follows its new arrival (%d/%d checks)" % [eta_ok, eta_checked])
