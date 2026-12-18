@@ -198,8 +198,12 @@ func _seed(seed: int) -> void:
 			if hit.is_empty():
 				clear += 1
 			else:
-				bad.append("%s: the way to the street is blocked at %s (%.1f m out of %.1f)" % [dr["id"], str(hit["position"]),
-					Vector2(o3.x, o3.z).distance_to(Vector2(hit["position"].x, hit["position"].z)), Vector2(o3.x, o3.z).distance_to(sp)])
+				bad.append("%s: the way to the street is blocked at %s (%.1f m out of %.1f; door %s, outside %s, sill %.2f m over the ground)" % [dr["id"], str(hit["position"]),
+					Vector2(o3.x, o3.z).distance_to(Vector2(hit["position"].x, hit["position"].z)), Vector2(o3.x, o3.z).distance_to(sp), str(door), str(o3),
+					float(dr["floor_y"]) - gy])
+				var o_l := o3 + od * 2.5
+				var l_way := _ray(Vector3(o3.x, gy + 0.6, o3.z), Vector3(o_l.x, gy + 0.6, o_l.z)).is_empty() and _ray(Vector3(o_l.x, gy + 0.6, o_l.z), Vector3(sp.x, gy + 0.6, sp.y)).is_empty()
+				bad.append("    straight out 2.5 m, then to the street: %s" % ("clear" if l_way else "blocked too"))
 				bad.append("    what stands there: %s; the collider: %s" % [_near_dress(rec, Vector2(hit["position"].x, hit["position"].z)),
 					str((hit["collider"] as Object).get_meta(&"part", "?")) if hit.get("collider") is Node else "?"])
 			var fy := float(dr["floor_y"]) + 1.0

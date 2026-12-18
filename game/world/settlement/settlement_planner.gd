@@ -822,11 +822,18 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 				water_best = minf(water_best, float(RegionPlan.river_at(cx.design.plan, pw.x, pw.y)["edge_m"]))
 				kw += 4.0
 	var water_slack := float(plots.get("water_slack_m", 18.0))
+	var water_centre := float(RegionPlan.river_at(cx.design.plan, c.x, c.y)["edge_m"])
+	var water_lim := water_best + water_slack
+	if water_best < water_centre - 2.0:
+		water_lim = minf(water_lim, water_centre - 2.0)
 	var water_patience := int(plots.get("water_patience", 60))
 	while buildings.size() < target and not open.is_empty() and tries < 400:
 		tries += 1
 		var waits := not work.is_empty() and by_water.has(String(work[0])) and tries - head_since <= water_patience
-		if not work.is_empty() and tries - head_since > (water_patience + 24 if by_water.has(String(work[0])) else 24):
+		# (settle lane) with side cursors each street side takes its turn: the patience grows with the sides past four
+		# (a cross's eight), so a big landmark gets as many tries on each as on a two-street place.
+		var pat_n := 24 * maxi(1, cx.streets.size() * (2 if two_cur else 1) / 4)
+		if not work.is_empty() and tries - head_since > (water_patience + pat_n if by_water.has(String(work[0])) else pat_n):
 			cx.miss("dropped_" + String(work[0]))       # no room for it here: the next one tries
 			work.remove_at(0)
 			head_since = tries
@@ -866,7 +873,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var nrm := Vector2(-tg.y, tg.x) * side
 		var role := "home"
 		var type2 := ""
-		var far_water := waits and float(RegionPlan.river_at(cx.design.plan, p0.x, p0.y)["edge_m"]) > water_best + water_slack
+		# (settle lane) never farther from the water than the centre is, when a frontage nearer than the centre exists;
+		# measured where the house would stand (its side of the street), not on the street.
+		var p_w := p0 + nrm * (float(st3["half_width"]) + setback_j + 4.0)
+		var far_water := waits and float(RegionPlan.river_at(cx.design.plan, p_w.x, p_w.y)["edge_m"]) > water_lim
 		if far_water and buildings.size() + work.size() >= target:
 			cx.miss("water_wait")                         # the last room is the water work's: this frontage stays open
 			continue
@@ -890,8 +900,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		if not cx.free_rect(grown):
 			cx.miss("taken")
 			# plots.retry_step_m (settle lane): a plot that meets its neighbour slides along by that much and tries again,
-			# instead of skipping a whole step: a tight street stays tight past a wide house. Absent: as before.
-			var rs := float(plots.get("retry_step_m", 0.0)) * spread
+			# instead of skipping a whole step: a tight street stays tight past a wide house. Absent: as before. A landmark,
+			# inn or work slides twice as far: a big footprint near the centre must find its room before its patience runs
+			# out (four short arms of a cross share the tries).
+			var rs := float(plots.get("retry_step_m", 0.0)) * spread * (1.0 if role == "home" else 2.0)
 			if rs > 0.0:
 				if on_b:
 					cur_b[si2] = minf(float(cur_b[si2]), s_at + rs)
