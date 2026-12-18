@@ -25,8 +25,10 @@ const CHILD_QUIRKS := ["hums_while_working", "whistles", "curious", "whittles", 
 
 ## A PersonStore for the hamlet. `residents` is HamletResidents.populate()'s `residents` array; `site` the Chronicle
 ## site (name, culture, wealth); `start_tick` the hamlet's Chronicle tick.
+## `display_name` is what people call the place in talk (the hamlet's own name); the key stays `settlement_name`.
 static func build(seed: int, start_tick: int, residents: Array, site: Dictionary, settlement_name: String,
-		culture: String) -> Object:
+		culture: String, display_name: String = "") -> Object:
+	var shown := display_name if display_name != "" else settlement_name
 	var s: Object = Store.new(seed)
 	s.set_tick(start_tick)
 	var wealth := clampi(int(site.get("wealth_tier", 1)), 0, 3)
@@ -35,8 +37,8 @@ static func build(seed: int, start_tick: int, residents: Array, site: Dictionary
 		if bool(r.get("is_notable", false)) and String(r.get("role", "")) in ["noble", "official", "priest"]:
 			ruler = String(r.get("name", ""))
 			break
-	s.settlement_id = s.add_place(E.T_SETTLEMENT, &"settlement", settlement_name, 0, StringName(settlement_name.to_lower()))
-	s.settlement_info = {"key": settlement_name.to_lower(), "name": settlement_name, "tier": 0,
+	s.settlement_id = s.add_place(E.T_SETTLEMENT, &"settlement", shown, 0, StringName(settlement_name.to_lower()))
+	s.settlement_info = {"key": settlement_name.to_lower(), "name": shown, "tier": 0,
 		"ruler": ruler if ruler != "" else "the reeve", "government": "council", "safety": 0.6,
 		"prosperity": 0.35 + 0.15 * float(wealth), "food_security": 0.55, "unrest": 0.15, "garrison": 0, "walls": 0,
 		"biome": String(site.get("biome", "temperate_meadow")), "region": "the uplands"}

@@ -52,6 +52,17 @@ def test_single_island_on_ground_fails(tmp_path):
     assert w["top_groups"][0][0] == "flora"
 
 
+def test_report_only_target_is_noted_not_failed(tmp_path):
+    g, v = flat()
+    v[9, 10, 10] = FLOWER
+    p = str(tmp_path / "region.rvxd")
+    gcf.write_dump(p, dict(HDR, target="region"), g, v)
+    r = gcf.evaluate([p], config())
+    w = r.metrics["worlds"][0]
+    assert r.status == oc.PASS and w["single_islands"] == 1 and w["report_only"]
+    assert not r.findings and any("report only" in n for n in r.notes)
+
+
 def test_tiny_cluster_is_counted_and_big_prop_is_not(tmp_path):
     g, v = flat()
     v[9, 5, 5] = v[9, 5, 6] = STONE                     # 2-voxel pebble
