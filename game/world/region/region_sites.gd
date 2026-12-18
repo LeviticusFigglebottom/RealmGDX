@@ -463,6 +463,14 @@ func prefab(part: Dictionary) -> Dictionary:
 	job.built.resize(1)
 	job._grow(0)
 	var out: Dictionary = job.built[0]
+	if not out.has("mesh") and out.has("surfaces"):
+		# A prefab from the user cache (the valley's own buildings write it) comes as surfaces, not a mesh.
+		var m := ArrayMesh.new()
+		for sf: Array in out["surfaces"]:
+			m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+			if bool(sf[1]):
+				m.surface_set_name(m.get_surface_count() - 1, "glow")
+		out["mesh"] = m
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
