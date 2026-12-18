@@ -55,7 +55,7 @@ func furnish(host: Node3D, floor_y: float, centre: Vector3, half: float) -> void
 	_fill = _body_light(host, "InteriorFill", Color(1.0, 0.84, 0.68), 2.0, 12.0)
 	_key = _body_light(host, "InteriorHeroKey", Color(1.0, 0.90, 0.78), 2.2, 12.0)
 	_key.light_cull_mask = HERO_LAYER
-	_near = _body_light(host, "InteriorOwnView", Color(1.0, 0.86, 0.70), 0.0, OWN_VIEW_REACH_M)
+	_near = _body_light(host, "InteriorOwnView", Color(1.0, 0.74, 0.50), 0.0, OWN_VIEW_REACH_M)
 	_near.light_cull_mask = 0xFFFFF
 	_near.omni_attenuation = 1.0
 	var pm := PlaneMesh.new()
