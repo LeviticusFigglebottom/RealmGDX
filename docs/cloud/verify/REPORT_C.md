@@ -12,7 +12,7 @@ rebuilt by another lane, so the Godot numbers come after it. Core suites run one
 | Head | core | data_tools | overhaul_checks | other | Known failures |
 |---|---|---|---|---|---|
 | `2b115976` (integration moved at ~10:45, no INBOX entry yet: combat-anim + weapons, perf round eight, scenes' vault test) | after the 07954815 core finishes (delta) | **56/56** (scratch worktree, this branch + 2b115976) | exit 0; pytest 69/69; 4 NEEDS_PC by design | - | pending |
-| `07954815` (+ this branch) | running (see "Core on 07954815"); **F19 test_combat_sys real** | **56/56** (378 s); runner PY rows 5/5 | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS; 4 NEEDS_PC by design | shipped_cache_check **PASS** on Linux, 14 files / 30,772,094 bytes byte-identical (F13c); script-error self-test **7/7** (F8c) | F19 |
+| `07954815` (+ this branch) | **114/119** (Godot core, one suite per slot): F19 test_combat_sys real; test_ai_round_three, test_ws5b_granary_mesh, test_talk_face_hamlet, test_ws9_census_hamlet (F20) rerun alone | **56/56** (378 s); runner PY rows 5/5 | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS; 4 NEEDS_PC by design | shipped_cache_check **PASS** on Linux, 14 files / 30,772,094 bytes byte-identical (F13c); script-error self-test **7/7** (F8c) | F19 |
 | `abe8c832` (+ this branch) | not run (head moved before the toolchain was ready) | **56/56** (409 s) | exit 0; pytest 69/69; rig_scale PASS, road_vignettes PASS (28 vignettes / 1004 m), ui_layout static clean; 4 NEEDS_PC by design | - | none so far |
 | `ef298243` (+ this branch) | not run (toolchain rebuild, then the head moved) | 56/56 | exit 0; pytest 68/68 | - | none |
 | `0df08346` (+ this branch) | 54/120 run, 54 pass (stopped when the head moved) | 56/56 | exit 0 | - | none |
@@ -32,6 +32,8 @@ e5dcbf03).
 - test_ai_round_three R3-PERF-02 (p95 4.38 ms vs 4 ms at load ~9): the known load-timing case; test_ws5b_granary_mesh (F10,
   load); test_talk_face_hamlet H1 (slid 0.237 m vs < 0.15 m after the talk opens; stop frame 20 is in limit): passed on
   e5dcbf03, likely load (physics catch-up), rerun alone queued after the core list.
+- F20 test_ws9_census_hamlet `min_baked_parts`: baked_parts 428 (at least 450), load_ms 169,961 (box at load ~9);
+  15/16. Rerun alone queued: if it passes alone it is the scene being censused before its bakes finished (load).
 - F18 (new): trial merge of the unmerged tips onto abe8c832. combat-feel `4f80cbb3` no longer merges onto integration
   alone (scenes' swing move and dungeon roster are in abe8c832: F17 points 2-4 are now combat-feel x integration);
   three new small conflicts (weapons x combat-anim comment line, perf x settle craft-job cache key, weapons x people
@@ -52,7 +54,7 @@ e5dcbf03).
 
 ### Core on 07954815 (this session, one suite per slot)
 
-Progress: **105/119 run, 100 pass, 5 fail** (one suite per slot; seconds include the wait for a slot).
+Progress: **119/119 run, 114 pass, 5 fail** (one suite per slot; seconds include the wait for a slot).
 
 | Suite | Result | Seconds (incl. slot wait) |
 |---|---|---|
@@ -161,6 +163,20 @@ Progress: **105/119 run, 100 pass, 5 fail** (one suite per slot; seconds include
 | test_prop_collision | PASS | 81 |
 | test_inn_purse | PASS | 206 |
 | test_ws9b_casters | PASS | 1 |
+| test_hamlet_resident_lod | PASS | 176 |
+| test_hamlet_people_names | PASS | 1 |
+| test_vault_hero | PASS | 40 |
+| test_review_loot_rebuild | PASS | 24 |
+| test_review_spell_refusal_text | PASS | 2 |
+| test_review_props_travel | PASS | 125 |
+| test_review_spells_rebuild | PASS | 120 |
+| test_review_loot_provenance_text | PASS | 1 |
+| test_review_empty_state_refresh | PASS | 1 |
+| test_wave7_hamlet_stations | PASS | 152 |
+| test_swim_and_needs | PASS | 27 |
+| test_input_and_prefs_wiring | PASS | 27 |
+| test_living_valley_integrated | PASS | 299 |
+| test_region_plan | PASS | 46 |
 
 ## Summary (session 5, from 17:35 UTC 2026-12-17)
 
