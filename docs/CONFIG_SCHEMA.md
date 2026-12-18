@@ -57,7 +57,6 @@ Each entry in `schema.json → knobs[]`:
 | `milestone` | optional | The knob exists but its system arrives later; the UI shows a "coming in …" tag. |
 | `live` | optional | `true` = may change during play (SIM_CONTRACT §13.1). Sim-affecting live knobs change through a journaled `SetKnob` command; all others are frozen at world creation. |
 | `scope` | optional | v2. `world` (default): host-owned, frozen into the save and the sim's `KnobTable`, part of the hash. `player`: a per-player client preference (camera, combat style, gore, verbosity, crafting complexity…), stored per player slot in the save's `PLYR` chunk, never read by a sim system. `machine`: a performance budget of the machine running it (bubble and MatterSim radii, spell cell caps, quality preset), kept in the user profile. Lint L12/L13; SIM_CONTRACT §13.1 and MULTIPLAYER_READY rule 10. |
-| `staged` | optional, `world` only | 2026-12-18. `true` = a world knob added after the goldens: its line enters the canonical knob table (save header, `KNOB`, hash) only when the value differs from the default, so adding it moves no golden and older saves still load (SIM_CONTRACT §13.1). The `politics.directive_*` knobs (P5 directives, SIM_CONTRACT §20.8) are the first. |
 | `presets` | optional, `enum` | v2. `{option: {knob: value}}`: choosing that option writes the listed knobs, like a macro stop (e.g. `perf.quality`). Targets must not be `world` knobs (lint L14). An option with no entry (e.g. `custom`) writes nothing. |
 | `divides` / `multiple_of` | optional, `int` | Extra integer constraints checked by lint L5: e.g. `time.days_per_season` must divide 360 (the calendar year) and `history.snapshot_interval_years` must be a multiple of 10 (golden decades). |
 
@@ -249,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 291 knobs: 29 basic, 242 advanced and 20 hidden (22 flagged *live*, changeable during play). By scope: 264 world, 17 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 298 knobs: 29 basic, 249 advanced and 20 hidden (29 flagged *live*, changeable during play). By scope: 271 world, 17 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -646,6 +645,13 @@ Progression, needs, companions, camera, crime.
 | `player.gather_yield` | float | 0.0..3.0 | `1.0` | advanced | player, chronicle.player | player.gather | Yield of mining, foraging, hunting and fishing (PLR_Gather). |
 | `player.farm_variance` | float | 0.0..2.0 | `1.0` | advanced | player, chronicle.player | player.farm | Spread of crop and livestock yields on the player's farm (PLR_Farm). |
 | `player.gamble_luck` | float | 0.0..2.0 | `1.0` | advanced | chronicle.player | player.gamble | House edge in dice and card games (PLR_Gamble; 1 = the owner's Greed sets the edge). |
+| `player.watch_shift_pay` | int | 0..500 | `18` | advanced | player | - | Copper the road watch pays a ranked member (Initiate and up) for one guard shift; doubled while the realm is at war (P5 rank verbs, data/progression/rank_privileges.json). *(live)* |
+| `player.requisition_days` | int | 1..60 | `7` | advanced | player | - | Days between two requisitions of gear from the realm's stores at the drill ring (Sworn rank verb). *(live)* |
+| `player.levy_days` | int | 1..60 | `7` | advanced | player | - | Days the realm's levy garrisons the player's estate when a Warden calls on it. *(live)* |
+| `player.war_band_scale` | float | 0.25..3.0 | `1.0` | advanced | player | - | Multiplier on the war band a rank may lead (max_band_size: 0/2/4/8/12/20 fighters from Outsider to Councillor). *(live)* |
+| `player.manor_raid_rate` | float | 0.0..4.0 | `1.0` | advanced | player | - | Multiplier on the daily raid risk of the player's estate (from hostile hosts near the town, its unrest and a siege). *(live)* |
+| `player.manor_produce_scale` | float | 0.0..3.0 | `1.0` | advanced | player | - | Multiplier on the produce the estate's tenants deliver each week (sold at the valley market's price). *(live)* |
+| `player.manor_war_tax` | int | 0..2000 | `150` | advanced | player | - | Basis points added to an estate's tax rate for each war its realm fights (when Chronicle does not expose the realm's own tax rate). *(live)* |
 
 ### Travel (`travel`)
 

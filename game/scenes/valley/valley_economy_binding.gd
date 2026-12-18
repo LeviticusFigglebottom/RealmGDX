@@ -141,6 +141,8 @@ func hub_ctx() -> Dictionary:
 		"progression_world": session.progression,
 		"m8_econ": session.hub_m8,
 		"cc_session": session.hub_cc,
+		"political_actions": session.hub_political,  # P5: the Council page's verbs (rank-gated, council_seat)
+		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
 		"enable_m7_tabs": true,
 	}

@@ -535,6 +535,7 @@ func _ready() -> void:
 
 	living_clock = _ValleyClockHooks.mount(self)  # WS4: a new journey starts at dusk (Q4) before the world is built
 	session.deeds.bind_clock(living_clock)  # WS5: Belorgard's people and the notice board follow the living clock
+	session.bind_p5_clock(living_clock)  # P5: ledger refresh from the Chronicle and the estate's days
 	_load_mark("living_clock")
 	world = ValleyWorld.new()
 	add_child(world)

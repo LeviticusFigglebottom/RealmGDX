@@ -1,0 +1,755 @@
+class_name ValleyManor
+extends RefCounted
+## P5 "your place in the world at personal scale" (GAME_PLAN 4.9 Property): a ManorEstateSim estate the player owns
+## in the live valley, tied to the valley's Chronicle settlement, living on the Chronicle's days.
+##   Acquire  at the Royal Assize & Exchequer waystone (its card), through the property path: the estate is
+##            registered with ProgressionWorld.property_deeds and bought with PropertyDeeds.purchase_property, so the
+##            one purse (ValleyPurse) pays and the deed stands on the P page (label carrying the live numbers).
+##            A lord's manor asks the rank verb `hold_manor` (Sworn) of the realm that holds the town.
+##   Daily    (LivingClock.day_rolled) a raid roll on the counter RNG (RealmRng STREAM_MON_RAID, key = estate,
+##            Chronicle day): the risk and the raiders' strength come from hostile hosts near the town
+##            (Chronicle get_parties), its unrest and a siege, times player.manor_raid_rate. The watchman
+##            (ManorEstateSim.resolve_night_raid) or the realm's levy (rank verb call_levy, Warden) defends.
+##   Weekly   ManorEstateSim.tick_weekly with the valley's weather, rent valued at the Chronicle price board (grain
+##            index), tenant produce sold at the valley market's grain price (player.manor_produce_scale), tax from
+##            the realm (the realm's own rate when Chronicle exposes get_realm_policy, else the settlement's rate +
+##            player.manor_war_tax per war); staff wages paid from the player's purse when it can (else the
+##            estate's treasury). One steward's balance sheet per week through the NoticeFeed.
+##   Saves    a GameSession subsystem ("manor", ECON chunk, mixed): section 255 the sim's counters and settlement
+##            roll, each slot's section its own estates, retainers and the wrapper's numbers (per-slot isolation).
+## Strictly per player slot; no singletons; no randf/randi (RealmRng counter draws only); nouns from data.
+
+const SUB_NAME := "manor"
+const SCHEMA_VERSION := 1
+const DATA_PATH := "progression/manor_live.json"
+const CHOICE_PREFIX := "manor_"
+const PlayerWords := preload("res://ui/kit/player_words.gd")
+const TICKS_PER_DAY := 1440
+const DAYS_PER_WEEK := 7
+const MAX_DAYS_PER_ROLL := 14            # a long sleep rolls at most two weeks of raids (bounded cost)
+const BP := 10000
+
+static var _cfg: Dictionary = {}
+
+var session: Object = null               # ValleySession (duck-typed)
+var sim: ManorEstateSim = null
+var meta: Dictionary = {}                # estate_id -> {building_id, days, levy_until_day, levy_defence, base_tax_bp, last: {...}, risk_bp, raids_rolled}
+var last_day_usec := 0
+var max_day_usec := 0
+var _pending: Dictionary = {}            # staged snapshot while a load lands
+
+
+static func live_cfg() -> Dictionary:
+	if _cfg.is_empty():
+		var raw: Variant = DataRoot.load_json(DATA_PATH)
+		_cfg = (raw as Dictionary) if raw is Dictionary else {"tiers": [], "raid": {}, "words": {}}
+	return _cfg
+
+
+static func word(key: String, args: Dictionary = {}) -> String:
+	return String((live_cfg().get("words", {}) as Dictionary).get(key, key)).format(args)
+
+
+# ------------------------------------------------------------------ registry
+
+static func register(p_session: Object) -> ValleyManor:
+	var gs: GameSession = p_session.get(&"game_session") as GameSession if p_session != null else null
+	if gs == null:
+		return null
+	var cur: Object = gs.get_subsystem(SUB_NAME)
+	if cur is ValleyManor:
+		(cur as ValleyManor).session = p_session
+		return cur as ValleyManor
+	var m := ValleyManor.new()
+	m.session = p_session
+	gs.register_subsystem(SUB_NAME, m)
+	return m
+
+
+static func of(p_session: Object) -> ValleyManor:
+	var gs: GameSession = p_session.get(&"game_session") as GameSession if p_session != null else null
+	if gs == null:
+		return null
+	var cur: Object = gs.get_subsystem(SUB_NAME)
+	if cur is ValleyManor:
+		return cur as ValleyManor
+	return register(p_session)
+
+
+# ------------------------------------------------------------------ session helpers
+
+func _chronicle() -> Object:
+	return session.get(&"chronicle") as Object if session != null else null
+
+
+func now_tick() -> int:
+	var ch := _chronicle()
+	return int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0
+
+
+func today() -> int:
+	return now_tick() / TICKS_PER_DAY
+
+
+func _rank() -> ValleyRankVerbs:
+	return ValleyRankVerbs.of(session)
+
+
+func place_of(slot: int) -> int:
+	return _rank().place_of(slot)
+
+
+func _surfaces() -> ValleySurfaces:
+	var s: Variant = session.get(&"surfaces")
+	return s as ValleySurfaces if s is ValleySurfaces else null
+
+
+func _deeds_book() -> PropertyDeeds:
+	var prog: Variant = session.get(&"progression")
+	return (prog as ProgressionWorld).property_deeds if prog is ProgressionWorld else null
+
+
+func _reconcile(slot: int) -> void:
+	var purse: Variant = session.get(&"purse")
+	if purse is ValleyPurse:
+		(purse as ValleyPurse).reconcile(slot)
+	var deeds: Variant = session.get(&"deeds")
+	if deeds is Object and (deeds as Object).has_method(&"reconcile_purse"):
+		(deeds as Object).call(&"reconcile_purse", slot)
+
+
+## The slot's purse (the authority), after carrying every mirror's change into it.
+func purse_of(slot: int) -> int:
+	var surf := _surfaces()
+	if surf == null or not surf.has_player(slot):
+		return -1
+	var purse: Variant = session.get(&"purse")
+	if purse is ValleyPurse:
+		(purse as ValleyPurse).reconcile(slot)
+	return surf.coin_of(slot)
+
+
+## Moves `delta` copper in or out of the slot's purse (refuses a debit it cannot pay). True when done.
+func purse_move(slot: int, delta: int) -> bool:
+	var have := purse_of(slot)
+	if have < 0 or have + delta < 0:
+		return false
+	_surfaces().credit_coin(slot, delta)
+	_reconcile(slot)
+	return true
+
+
+func ensure_sim() -> ManorEstateSim:
+	if sim == null:
+		var ch := _chronicle()
+		var year := int(ch.call(&"get_year")) if ch != null and ch.has_method(&"get_year") else 100
+		sim = ManorEstateSim.new(int(session.get(&"world_seed")), maxi(1440, now_tick()), maxi(1, year))
+		if ch != null:
+			sim.bind_chronicle(ch)
+	var nf: Variant = session.get(&"notice_feed")
+	if nf is NoticeFeed and sim.notice_feed != nf:
+		sim.notice_feed = nf as NoticeFeed
+	return sim
+
+
+func _sim_index_of(sid: int) -> int:
+	for i in sim.settlements.size():
+		if int((sim.settlements[i] as Dictionary).get("chronicle_settlement_id", 0)) == sid:
+			return i
+	return -1
+
+
+func _ensure_sim_slot(slot: int) -> void:
+	if not sim.is_slot_active(slot):
+		var gs: GameSession = session.get(&"game_session") as GameSession
+		var pid := int(gs.slots.person_of(slot)) if gs != null and gs.slots.is_active(slot) else 1000 + slot
+		sim.join_slot(slot, pid, PlayerWords.name_for(slot), 0, String(session.call(&"settlement_culture", place_of(slot))) if session.has_method(&"settlement_culture") else "hearthfolk")
+
+
+## The estates the slot owns (sorted ids).
+func estates_of(slot: int) -> Array[int]:
+	var out: Array[int] = []
+	if sim == null:
+		return out
+	for eid: int in sim.list_estate_ids():
+		var e: Dictionary = sim.estates[eid]
+		if int(e.get("owner_slot", -1)) == slot and not bool(e.get("sold", false)):
+			out.append(eid)
+	return out
+
+
+## The slot's estate in the place it stands (0 when none).
+func estate_here(slot: int) -> int:
+	var sid := place_of(slot)
+	for eid: int in estates_of(slot):
+		if int((sim.estates[eid] as Dictionary).get("chronicle_settlement_id", 0)) == sid:
+			return eid
+	return 0
+
+
+func _tier_row(tier_id: String) -> Dictionary:
+	for t: Variant in (live_cfg().get("tiers", []) as Array):
+		if String((t as Dictionary).get("tier", "")) == tier_id:
+			return t as Dictionary
+	return {}
+
+
+# ------------------------------------------------------------------ acquire, staff, treasury, levy
+
+## Buys the deed to an estate of `tier_id` in the slot's place through the property path. {ok, estate_id, ...} or
+## {ok: false, error, reason_text}.
+func acquire(slot: int, tier_id: String) -> Dictionary:
+	var row := _tier_row(tier_id)
+	if row.is_empty() or not ManorEstateSim.ESTATE_TIERS.has(tier_id):
+		return {"ok": false, "error": "unknown_tier", "reason_text": "There is no such holding."}
+	ensure_sim()
+	var have_eid := estate_here(slot)
+	if have_eid != 0:
+		return {"ok": false, "error": "already_hold", "reason_text": word("already", {"estate": String((sim.estates[have_eid] as Dictionary)["name"])})}
+	var verb := String(row.get("rank_verb", ""))
+	if verb != "":
+		var g := _rank().gate(slot, verb)
+		if not bool(g.get("ok", false)):
+			return {"ok": false, "error": String(g.get("reason", "rank")), "reason_text": String(g.get("reason_text", "")), "gate": g}
+	var sid := place_of(slot)
+	var idx := _sim_index_of(sid)
+	if idx < 0:
+		sim.bind_chronicle(_chronicle())
+		idx = _sim_index_of(sid)
+	if idx < 0:
+		return {"ok": false, "error": "no_place", "reason_text": word("no_place")}
+	var tdef: Dictionary = ManorEstateSim.ESTATE_TIERS[tier_id]
+	var price := int(tdef["deed_price_cp"])
+	var have := purse_of(slot)
+	if have < price:
+		return {"ok": false, "error": "insufficient_coin", "reason_text": word("no_coin", {"price": price, "have": maxi(0, have)})}
+	var book := _deeds_book()
+	if book == null or not book.has_slot(slot):
+		return {"ok": false, "error": "no_property_book", "reason_text": "The exchequer cannot find your name on its rolls."}
+	_ensure_sim_slot(slot)
+	(sim.slots[slot] as Dictionary)["coin_cp"] = price          # the sim's own purse carries exactly the price
+	sim.current_tick = maxi(sim.current_tick, now_tick())
+	var res := sim.purchase_deed(slot, tier_id, idx, "")
+	if not bool(res.get("ok", false)):
+		(sim.slots[slot] as Dictionary)["coin_cp"] = 0
+		return {"ok": false, "error": String(res.get("error", "refused")), "reason_text": String(res.get("error", "The clerk refuses."))}
+	var eid := int(res["estate_id"])
+	var est: Dictionary = sim.estates[eid]
+	# The property path: the estate as a dwelling on the deeds roll, bought with the deeds purse (ValleyPurse mirror).
+	var lot_c: Dictionary = live_cfg().get("lot", {})
+	var seq := sim.next_estate_seq
+	var x0 := int(lot_c.get("origin_x", 40000000)) + seq * int(lot_c.get("stride", 256))
+	var z0 := int(lot_c.get("origin_z", 40000000))
+	var sz := int(lot_c.get("size", 128))
+	var bid := int(live_cfg().get("building_id_base", 9000000000)) + seq
+	var reg := book.register_property({
+		"building_id": bid, "settlement_id": sid, "settlement_name": String(est["settlement_name"]),
+		"label": String(est["name"]), "building_type": String(row.get("dwelling", "cottage")),
+		"culture": String(est.get("culture_id", "hearthfolk")), "lot": [x0, z0, x0 + sz, z0 + sz],
+		"storeys": int(row.get("storeys", 1)), "plan_seed": eid & 0x7FFFFFFF, "condition": "new", "deed_value": price,
+		"upkeep_cp": int(est["base_upkeep_cp"]) * 4, "min_standing": 0, "available_for_sale": true,
+		"storage_chest_id": "estate_%s" % RealmRng.to_hex64(eid), "npc_owner_id": 0,
+	})
+	_reconcile(slot)
+	var bought := book.purchase_property(slot, bid, 0, now_tick()) if bool(reg.get("ok", false)) else reg
+	if not bool(bought.get("ok", false)):
+		sim.estates.erase(eid)
+		((sim.slots[slot] as Dictionary)["owned_estate_ids"] as Array).erase(eid)
+		if bool(reg.get("ok", false)):
+			book.properties.erase(bid)
+		return {"ok": false, "error": "deed_refused", "reason_text": String(bought.get("error", "The deed was refused."))}
+	_reconcile(slot)
+	meta[eid] = {"building_id": bid, "days": 0, "levy_until_day": -1, "levy_defence": 0,
+		"base_tax_bp": int(est["tax_rate_bp"]), "risk_bp": 0, "strength": 0, "raids_rolled": 0, "weeks": 0, "last": {}}
+	_refresh_live_numbers(eid)
+	_sync_page(eid)
+	return {"ok": true, "estate_id": eid, "building_id": bid, "price_cp": price, "estate": est.duplicate(true),
+		"purse": purse_of(slot)}
+
+
+## Hires a retainer (steward, cook, watchman, groom) for the slot's estate here; the fee from the purse.
+func hire(slot: int, role: String) -> Dictionary:
+	var eid := estate_here(slot)
+	if eid == 0:
+		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
+	if not ManorEstateSim.RETAINER_ROLES.has(role):
+		return {"ok": false, "error": "unknown_role", "reason_text": "There is no such post."}
+	var fee := int((ManorEstateSim.RETAINER_ROLES[role] as Dictionary)["hire_fee_cp"])
+	var have := purse_of(slot)
+	if have < fee:
+		return {"ok": false, "error": "insufficient_coin", "reason_text": word("no_coin", {"price": fee, "have": maxi(0, have)})}
+	(sim.slots[slot] as Dictionary)["coin_cp"] = fee
+	sim.current_tick = maxi(sim.current_tick, now_tick())
+	var res := sim.hire_retainer(slot, eid, role)
+	(sim.slots[slot] as Dictionary)["coin_cp"] = 0
+	if not bool(res.get("ok", false)):
+		return {"ok": false, "error": String(res.get("error", "refused")), "reason_text": String(res.get("error", "No one will take the post.")).replace("_", " ")}
+	purse_move(slot, -fee)
+	_sync_page(eid)
+	return res
+
+
+## Moves the estate's treasury into the slot's purse.
+func collect(slot: int) -> Dictionary:
+	var eid := estate_here(slot)
+	if eid == 0:
+		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
+	var est: Dictionary = sim.estates[eid]
+	var amt := maxi(0, int(est["treasury_cp"]))
+	if amt <= 0:
+		return {"ok": false, "error": "empty", "reason_text": "The treasury is empty."}
+	est["treasury_cp"] = 0
+	purse_move(slot, amt)
+	_sync_page(eid)
+	return {"ok": true, "collected_cp": amt, "purse": purse_of(slot)}
+
+
+## Rank verb call_levy (Warden): the realm's levy garrisons the slot's estate here for player.levy_days days.
+func call_levy(slot: int) -> Dictionary:
+	var g := _rank().gate(slot, "call_levy")
+	if not bool(g.get("ok", false)):
+		return {"ok": false, "error": String(g.get("reason", "rank")), "reason_text": String(g.get("reason_text", "")), "gate": g}
+	var eid := estate_here(slot)
+	if eid == 0:
+		return {"ok": false, "error": "no_estate", "reason_text": word("no_estate")}
+	var days := int(RankPrivileges.knob(session, "player.levy_days", 7))
+	var m: Dictionary = meta[eid]
+	m["levy_until_day"] = today() + days
+	m["levy_defence"] = int(RankPrivileges.verb("call_levy").get("levy_defence", 70))
+	var text := word("levy_on", {"realm": _rank().realm_name(String(g["faction"])), "estate": String((sim.estates[eid] as Dictionary)["name"]),
+		"until": int(m["levy_until_day"]), "defence": int(m["levy_defence"])})
+	_notice(slot, "event.OfficeGranted", text, 0.7)
+	_sync_page(eid)
+	return {"ok": true, "until_day": int(m["levy_until_day"]), "defence": int(m["levy_defence"]), "text": text}
+
+
+# ------------------------------------------------------------------ the Chronicle's numbers
+
+func _settlement_row(sid: int) -> Dictionary:
+	var ch := _chronicle()
+	if ch == null:
+		return {}
+	for s_v: Variant in ch.call(&"get_settlements"):
+		if int((s_v as Dictionary).get("id", 0)) == sid:
+			return s_v as Dictionary
+	return {}
+
+
+func _realm_row(rid: int) -> Dictionary:
+	var ch := _chronicle()
+	if ch == null or rid == 0:
+		return {}
+	for r_v: Variant in ch.call(&"get_realms"):
+		if int((r_v as Dictionary).get("id", 0)) == rid:
+			return r_v as Dictionary
+	return {}
+
+
+## Today's raid risk (bp per day) and raiders' strength at estate `eid`, from the Chronicle.
+func raid_outlook(eid: int) -> Dictionary:
+	var est: Dictionary = sim.estates[eid]
+	var sid := int(est["chronicle_settlement_id"])
+	var srow := _settlement_row(sid)
+	var rc: Dictionary = live_cfg().get("raid", {})
+	var owner := int(srow.get("owner", 0))
+	var sx := int(srow.get("x", 0))
+	var sz := int(srow.get("z", 0))
+	var radius := int(live_cfg().get("hostile_radius_vox", 2400))
+	var hostile := 0
+	var troops := 0
+	var ch := _chronicle()
+	if ch != null:
+		for p_v: Variant in ch.call(&"get_parties"):
+			var p: Dictionary = p_v
+			if String(p.get("kind", "")) == "caravan" or int(p.get("owner", 0)) == owner:
+				continue
+			var dx := int(p.get("x", 0)) - sx
+			var dz := int(p.get("z", 0)) - sz
+			if dx * dx + dz * dz <= radius * radius:
+				hostile += 1
+				troops += int(p.get("troops", 0))
+	var unrest_bp := int(round(clampf(float(srow.get("unrest", 0.0)), 0.0, 1.0) * float(BP)))
+	var besieged := bool(srow.get("besieged", false))
+	var risk := int(rc.get("base_daily_bp", 60)) + hostile * int(rc.get("per_hostile_party_bp", 300)) \
+		+ troops * int(rc.get("per_100_troops_bp", 40)) / 100 + unrest_bp * int(rc.get("unrest_bp", 1200)) / BP \
+		+ (int(rc.get("besieged_bp", 2500)) if besieged else 0)
+	var scale := float(RankPrivileges.knob(session, "player.manor_raid_rate", 1.0))
+	risk = clampi(int(round(float(risk) * maxf(0.0, scale))), 0, int(rc.get("max_daily_bp", 5000)))
+	var strength := clampi(int(rc.get("strength_base", 45)) + troops * int(rc.get("strength_per_100_troops", 6)) / 100
+		+ unrest_bp * int(rc.get("strength_unrest", 40)) / BP, 1, int(rc.get("strength_max", 160)))
+	return {"risk_bp": risk, "strength": strength, "hostile_parties": hostile, "hostile_troops": troops,
+		"unrest_bp": unrest_bp, "besieged": besieged, "owner": owner}
+
+
+## Re-reads the estate's grain index (price board), tax rate (realm) and realm from the Chronicle.
+func _refresh_live_numbers(eid: int) -> void:
+	var est: Dictionary = sim.estates[eid]
+	var m: Dictionary = meta[eid]
+	var sid := int(est["chronicle_settlement_id"])
+	if session.has_method(&"price_board"):
+		var pb: Dictionary = session.call(&"price_board", sid)
+		for r: Dictionary in pb.get("goods", []):
+			if String(r.get("theme_id", "")) == String((live_cfg().get("produce", {}) as Dictionary).get("good", "grain")):
+				est["grain_index_bp"] = clampi(int(round(float(r.get("index_ratio", 1.0)) * float(BP))), 2500, 40000)
+	var srow := _settlement_row(sid)
+	var rid := int(srow.get("owner", est.get("chronicle_realm_id", 0)))
+	var realm := _realm_row(rid)
+	if not realm.is_empty():
+		est["chronicle_realm_id"] = rid
+		est["realm_name"] = String(realm.get("name", est.get("realm_name", "")))
+	var tax := int(m.get("base_tax_bp", est["tax_rate_bp"]))
+	var ch := _chronicle()
+	if ch != null and ch.has_method(&"get_realm_policy") and rid != 0:
+		var pol: Variant = ch.call(&"get_realm_policy", rid)
+		if pol is Dictionary and (pol as Dictionary).has("tax_rate"):
+			tax = clampi(int(round(float((pol as Dictionary)["tax_rate"]) * float(BP))), 0, 5000)
+	else:
+		tax += int(realm.get("wars", 0)) * int(RankPrivileges.knob(session, "player.manor_war_tax", 150))
+	est["tax_rate_bp"] = clampi(tax, 0, 5000)
+	var out := raid_outlook(eid)
+	m["risk_bp"] = int(out["risk_bp"])
+	m["strength"] = int(out["strength"])
+	m["outlook"] = out
+
+
+func _levy_active(eid: int) -> bool:
+	return int((meta[eid] as Dictionary).get("levy_until_day", -1)) >= today()
+
+
+## LivingClock.day_rolled: each estate rolls its raids for the days crossed and keeps its weekly reckoning.
+func on_day(_day_start: int = 0, days: int = 1) -> Dictionary:
+	if sim == null or sim.estates.is_empty():
+		return {"ok": true, "estates": 0}
+	var t0 := Time.get_ticks_usec()
+	ensure_sim()
+	var d := clampi(days, 1, MAX_DAYS_PER_ROLL)
+	var day0 := today() - d + 1
+	var out: Array = []
+	for eid: int in sim.list_estate_ids():
+		var est: Dictionary = sim.estates[eid]
+		if bool(est.get("sold", false)) or not meta.has(eid):
+			continue
+		_refresh_live_numbers(eid)
+		var m: Dictionary = meta[eid]
+		var raids: Array = []
+		for k in d:
+			var day := day0 + k
+			var roll := RealmRng.draw_int_range(int(session.get(&"world_seed")), eid, RealmRng.STREAM_MON_RAID, day, 0, 0, BP - 1)
+			m["raids_rolled"] = int(m["raids_rolled"]) + 1
+			if roll < int(m["risk_bp"]):
+				raids.append(_raid(eid, int(m["strength"]), day))
+		m["days"] = int(m["days"]) + d
+		var weeks: Array = []
+		while int(m["days"]) >= DAYS_PER_WEEK:
+			m["days"] = int(m["days"]) - DAYS_PER_WEEK
+			weeks.append(_week(eid))
+		_sync_page(eid)
+		out.append({"estate_id": eid, "raids": raids, "weeks": weeks})
+	last_day_usec = Time.get_ticks_usec() - t0
+	max_day_usec = maxi(max_day_usec, last_day_usec)
+	return {"ok": true, "estates": out.size(), "results": out, "usec": last_day_usec}
+
+
+func _raid(eid: int, strength: int, day: int) -> Dictionary:
+	var est: Dictionary = sim.estates[eid]
+	var m: Dictionary = meta[eid]
+	var owner := int(est["owner_slot"])
+	sim.current_tick = maxi(sim.current_tick, day * TICKS_PER_DAY)
+	if _levy_active(eid) and int(m.get("levy_defence", 0)) >= strength:
+		est["raids_repelled"] = int(est["raids_repelled"]) + 1
+		var text := word("levy_repelled", {"estate": String(est["name"]), "strength": strength})
+		_notice(owner, "event.MonsterRaid", text, 0.8)
+		return {"day": day, "strength": strength, "repelled": true, "by": "levy", "stolen_coin_cp": 0}
+	var res := sim.resolve_night_raid(eid, strength)
+	return {"day": day, "strength": strength, "repelled": bool(res.get("repelled", false)), "by": "watchman" if bool(res.get("repelled", false)) else "",
+		"stolen_coin_cp": int(res.get("stolen_coin_cp", 0))}
+
+
+func _week(eid: int) -> Dictionary:
+	var est: Dictionary = sim.estates[eid]
+	var m: Dictionary = meta[eid]
+	var owner := int(est["owner_slot"])
+	sim.current_tick = maxi(sim.current_tick, now_tick() - ManorEstateSim.TICKS_PER_WEEK)
+	# The sim's own steward line is replaced by the fuller sheet below: notices off for the reckoning.
+	var nf := sim.notice_feed
+	sim.notice_feed = null
+	var wx: Variant = session.get(&"weather_sim")
+	var res := sim.tick_weekly(eid, wx as WeatherClimateSim if wx is WeatherClimateSim else null)
+	sim.notice_feed = nf
+	if not bool(res.get("ok", false)):
+		return res
+	var rep: Dictionary = res["report"]
+	# Tenant produce sold at the valley market's price for the good.
+	var pc: Dictionary = live_cfg().get("produce", {})
+	var good := String(pc.get("good", "grain"))
+	var units := int(round(float(int(est["tenant_holdings"]) * int(pc.get("units_per_holding", 3)))
+		* float(RankPrivileges.knob(session, "player.manor_produce_scale", 1.0))))
+	var price := 0
+	var surf := _surfaces()
+	if surf != null:
+		price = surf.sell_price(StringName(good))
+	var produce_cp := units * maxi(0, price)
+	est["treasury_cp"] = int(est["treasury_cp"]) + produce_cp
+	est["cumulative_net_cp"] = int(est["cumulative_net_cp"]) + produce_cp
+	# Wages from the player's purse when it can pay (the sim took them from the treasury: hand them back).
+	var wages := int(rep.get("wages_cp", 0))
+	var wage_from := "none due"
+	if wages > 0:
+		if purse_move(owner, -wages):
+			est["treasury_cp"] = int(est["treasury_cp"]) + wages
+			wage_from = "paid from your purse"
+		else:
+			wage_from = "your purse was short: paid from the treasury"
+	var net := int(rep.get("net_income_cp", 0)) + produce_cp + (wages if wage_from == "paid from your purse" else 0)
+	m["weeks"] = int(m["weeks"]) + 1
+	var stw := sim.get_active_retainer_by_role(eid, "steward")
+	var who := word("sheet_steward", {"name": String(stw.get("name", ""))}) if not stw.is_empty() else word("sheet_nobody")
+	var extra := ""
+	for n: Variant in (rep.get("notices_emitted", []) as Array):
+		if String(n) == "storm_damage":
+			extra += "; storm damage to the roof"
+		elif String(n) == "neglect_warning":
+			extra += "; neglect: the hall is cold or the roof failing"
+	if _levy_active(eid):
+		extra += "; the levy stands guard until day %d" % int(m["levy_until_day"])
+	var tax := int(rep.get("crown_tax_cp", 0)) + int(rep.get("church_tithe_cp", 0))
+	var sheet := word("sheet", {"who": who, "estate": String(est["name"]), "week": int(m["weeks"]), "rent": int(rep.get("collected_rent_cp", 0)),
+		"grain": int(est["grain_index_bp"]) / 100, "produce": produce_cp, "units": units, "good": good, "price": price,
+		"upkeep": int(rep.get("upkeep_cp", 0)), "tax": tax, "tax_pct": "%d.%02d" % [int(est["tax_rate_bp"]) / 100, int(est["tax_rate_bp"]) % 100],
+		"wages": wages, "wage_from": wage_from, "net": ("%+d" % net), "treasury": int(est["treasury_cp"]),
+		"risk": "%d.%02d" % [int(m["risk_bp"]) / 100, int(m["risk_bp"]) % 100], "extra": extra})
+	var last := {"week": int(m["weeks"]), "rent_cp": int(rep.get("collected_rent_cp", 0)), "produce_cp": produce_cp, "produce_units": units,
+		"produce_price_cp": price, "upkeep_cp": int(rep.get("upkeep_cp", 0)), "tax_cp": tax, "tax_rate_bp": int(est["tax_rate_bp"]),
+		"grain_index_bp": int(est["grain_index_bp"]), "wages_cp": wages, "wage_from": wage_from, "net_cp": net,
+		"treasury_cp": int(est["treasury_cp"]), "risk_bp": int(m["risk_bp"]), "sheet": sheet}
+	m["last"] = last
+	_notice(owner, "event.PolicyEnacted", sheet, 0.76)
+	return last
+
+
+func _notice(slot: int, kind: String, text: String, importance: float) -> void:
+	var nf: Variant = session.get(&"notice_feed")
+	if not (nf is NoticeFeed) or not (nf as NoticeFeed).has_slot(slot):
+		return
+	(nf as NoticeFeed).push_event(slot, kind, {"settlement_id": place_of(slot), "tick": now_tick(), "importance": importance,
+		"player_caused": false, "in_settlement": true, "text": text})
+
+
+## The P page: the estate's deed carries its live numbers (label, monthly costs, condition).
+func _sync_page(eid: int) -> void:
+	var book := _deeds_book()
+	if book == null or not meta.has(eid):
+		return
+	var bid := int((meta[eid] as Dictionary)["building_id"])
+	if not book.properties.has(bid):
+		return
+	var est: Dictionary = sim.estates[eid]
+	var m: Dictionary = meta[eid]
+	var last: Dictionary = m.get("last", {})
+	var p: Dictionary = book.properties[bid]
+	p["label"] = word("label", {"estate": String(est["name"]), "treasury": int(est["treasury_cp"]),
+		"net": ("%+d" % int(last.get("net_cp", 0))) if not last.is_empty() else "-",
+		"risk": "%d.%02d" % [int(m.get("risk_bp", 0)) / 100, int(m.get("risk_bp", 0)) % 100]})
+	if not last.is_empty():
+		p["upkeep_cp"] = maxi(0, (int(last.get("upkeep_cp", 0)) + int(last.get("wages_cp", 0))) * 4)
+	var roof := int(est.get("roof_integrity_bp", BP))
+	p["condition"] = "sound" if roof >= 8000 else ("worn" if roof >= 5000 else "failing")
+
+
+## What the exchequer card shows the slot: {facts, choices}.
+func card(slot: int) -> Dictionary:
+	ensure_sim()
+	var facts: Array[Dictionary] = []
+	var choices: Array[Dictionary] = []
+	var sid := place_of(slot)
+	var eid := estate_here(slot)
+	var r := _rank().rep(slot)
+	var fid := _rank().home_faction(slot)
+	facts.append({"k": "Your purse", "v": "%d cp" % maxi(0, purse_of(slot))})
+	if not r.is_empty():
+		facts.append({"k": "Your rank", "v": "%s of %s (standing %d)" % [RankPrivileges.rank_label(int(r.get("rank_index", 0))),
+			_rank().realm_name(fid), int(r.get("standing", 0))]})
+	if eid == 0:
+		var place := String(session.call(&"settlement_name", sid)) if session.has_method(&"settlement_name") else "here"
+		for t: Variant in (live_cfg().get("tiers", []) as Array):
+			var tid := String((t as Dictionary)["tier"])
+			var td: Dictionary = ManorEstateSim.ESTATE_TIERS[tid]
+			var hint := word("offer_hint", {"holdings": String(td["tenant_label"]), "upkeep": int(td["base_upkeep_cp"]),
+				"retainers": int(td["max_retainers"])})
+			var verb := String((t as Dictionary).get("rank_verb", ""))
+			if verb != "":
+				hint += " (%s)" % RankPrivileges.rank_label(int(RankPrivileges.verb(verb).get("min_rank", 0)))
+			choices.append({"id": CHOICE_PREFIX + "buy_" + tid, "text": word("offer", {"tier": String(td["name"]), "place": place,
+				"price": int(td["deed_price_cp"])}), "hint": hint, "enabled": true})
+		return {"facts": facts, "choices": choices}
+	var est: Dictionary = sim.estates[eid]
+	var m: Dictionary = meta[eid]
+	var last: Dictionary = m.get("last", {})
+	facts.append({"k": "Estate", "v": "%s (%s)" % [String(est["name"]), String((ManorEstateSim.ESTATE_TIERS[String(est["tier_id"])] as Dictionary)["name"])]})
+	facts.append({"k": "Treasury", "v": "%d cp · last week %s cp" % [int(est["treasury_cp"]), ("%+d" % int(last.get("net_cp", 0))) if not last.is_empty() else "-"]})
+	facts.append({"k": "Tax and grain", "v": "tax %d.%02d%% · grain index %d%%" % [int(est["tax_rate_bp"]) / 100, int(est["tax_rate_bp"]) % 100, int(est["grain_index_bp"]) / 100]})
+	var out: Dictionary = m.get("outlook", {})
+	facts.append({"k": "Raid risk", "v": "%d.%02d%% a day · raiders %d · %d hostile band(s) near · unrest %d%%" % [int(m.get("risk_bp", 0)) / 100,
+		int(m.get("risk_bp", 0)) % 100, int(m.get("strength", 0)), int(out.get("hostile_parties", 0)), int(out.get("unrest_bp", 0)) / 100]})
+	var staff: Array[String] = []
+	for rid_v: Variant in (est["retainer_ids"] as Array):
+		var rr := sim.get_retainer(int(rid_v))
+		if bool(rr.get("active", false)):
+			staff.append("%s (%s, %d cp/wk)" % [String(rr["name"]), String(rr["role"]), int(rr["weekly_wage_cp"])])
+	facts.append({"k": "Household", "v": ", ".join(staff) if not staff.is_empty() else "no one"})
+	if _levy_active(eid):
+		facts.append({"k": "Levy", "v": "garrison until day %d (defence %d)" % [int(m["levy_until_day"]), int(m["levy_defence"])]})
+	for role: String in ["steward", "watchman", "cook", "groom"]:
+		if sim.has_active_retainer(eid, role) or (est["retainer_ids"] as Array).size() >= int(est["max_retainers"]):
+			continue
+		var rd: Dictionary = ManorEstateSim.RETAINER_ROLES[role]
+		choices.append({"id": CHOICE_PREFIX + "hire_" + role, "text": word("hire", {"title": String(rd["title"]), "fee": int(rd["hire_fee_cp"]),
+			"wage": int(rd["weekly_wage_cp"])}), "hint": String(rd["summary"]), "enabled": true})
+	choices.append({"id": CHOICE_PREFIX + "collect", "text": word("collect", {"treasury": int(est["treasury_cp"])}), "hint": "",
+		"enabled": int(est["treasury_cp"]) > 0})
+	var lv := RankPrivileges.verb("call_levy")
+	choices.append({"id": CHOICE_PREFIX + "levy", "text": word("levy", {"estate": String(est["name"])}),
+		"hint": word("levy_hint", {"days": int(RankPrivileges.knob(session, "player.levy_days", 7))}) + " (%s)" % RankPrivileges.rank_label(int(lv.get("min_rank", 3))),
+		"enabled": true})
+	return {"facts": facts, "choices": choices}
+
+
+static func is_manor_choice(choice_id: String) -> bool:
+	return choice_id.begins_with(CHOICE_PREFIX)
+
+
+## Runs a card choice ("manor_buy_<tier>", "manor_hire_<role>", "manor_collect", "manor_levy"):
+## {ok, title, text} for the card's notice.
+func perform(choice_id: String, slot: int) -> Dictionary:
+	var c := choice_id.substr(CHOICE_PREFIX.length())
+	var res: Dictionary = {}
+	var title := ""
+	var text := ""
+	if c.begins_with("buy_"):
+		res = acquire(slot, c.substr(4))
+		title = "Deed sealed" if bool(res.get("ok", false)) else "Refused"
+		text = ("%s is yours for %d cp." % [String((res.get("estate", {}) as Dictionary).get("name", "")), int(res.get("price_cp", 0))]) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+	elif c.begins_with("hire_"):
+		res = hire(slot, c.substr(5))
+		title = "Hired" if bool(res.get("ok", false)) else "Refused"
+		text = ("%s takes the post." % String((res.get("retainer", {}) as Dictionary).get("name", ""))) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+	elif c == "collect":
+		res = collect(slot)
+		title = "Treasury" if bool(res.get("ok", false)) else "Refused"
+		text = ("%d cp into your purse." % int(res.get("collected_cp", 0))) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+	elif c == "levy":
+		res = call_levy(slot)
+		title = "The levy" if bool(res.get("ok", false)) else "Refused"
+		text = String(res.get("text", "")) if bool(res.get("ok", false)) else String(res.get("reason_text", ""))
+	else:
+		return {"ok": false, "title": "Refused", "text": "The clerk does not understand."}
+	res["title"] = title
+	res["text"] = text
+	return res
+
+
+# ------------------------------------------------------------------ GameSession subsystem (ECON, mixed)
+
+func save_chunk_tag() -> String:
+	return "ECON"
+
+
+func save_chunk_scope() -> String:
+	return "mixed"
+
+
+func on_join_slot(_slot: int, _person_id: int = 0, _tick: int = 0) -> void:
+	pass
+
+
+func on_leave_slot(_slot: int) -> void:
+	pass
+
+
+func save_shared_dict() -> Dictionary:
+	if sim == null:
+		return {"schema_version": SCHEMA_VERSION, "sim": {}}
+	var snap := sim.export_state_dict()
+	for k: String in ["slots", "estates", "retainers"]:   # per slot (to_dict); the logs stay shared, in order
+		snap.erase(k)
+	return {"schema_version": SCHEMA_VERSION, "sim": snap}
+
+
+func load_shared_dict(d: Variant) -> Dictionary:
+	if not (d is Dictionary) or int((d as Dictionary).get("schema_version", 0)) != SCHEMA_VERSION:
+		return {"ok": false, "error": "manor shared section: bad schema"}
+	var sd: Variant = (d as Dictionary).get("sim", {})
+	meta.clear()
+	_pending.clear()
+	if not (sd is Dictionary) or (sd as Dictionary).is_empty():
+		sim = null
+		return {"ok": true, "error": ""}
+	_pending = (sd as Dictionary).duplicate(true)
+	for k: String in ["slots", "estates", "retainers"]:
+		_pending[k] = {}
+	var y := int(_pending.get("current_year", 1))
+	sim = ManorEstateSim.new(int(_pending.get("world_seed", 1)), int(_pending.get("current_tick", 1440)), maxi(1, y))
+	var r := sim.import_state_dict(_pending)
+	if not bool(r.get("ok", false)):
+		return {"ok": false, "error": "manor: %s" % String(r.get("error", ""))}
+	return {"ok": true, "error": ""}
+
+
+func to_dict(slot: int = -1) -> Dictionary:
+	if sim == null or slot < 0 or not sim.slots.has(slot):
+		return {}
+	var ests: Dictionary = {}
+	var rets: Dictionary = {}
+	var mets: Dictionary = {}
+	for eid: int in sim.list_estate_ids():
+		var e: Dictionary = sim.estates[eid]
+		if int(e.get("owner_slot", -1)) != slot:
+			continue
+		ests[RealmRng.to_hex64(eid)] = e.duplicate(true)
+		for rid_v: Variant in (e["retainer_ids"] as Array):
+			if sim.retainers.has(int(rid_v)):
+				rets[RealmRng.to_hex64(int(rid_v))] = (sim.retainers[int(rid_v)] as Dictionary).duplicate(true)
+		if meta.has(eid):
+			mets[RealmRng.to_hex64(eid)] = (meta[eid] as Dictionary).duplicate(true)
+	return {"schema_version": SCHEMA_VERSION, "slot": (sim.slots[slot] as Dictionary).duplicate(true), "estates": ests,
+		"retainers": rets, "meta": mets}
+
+
+func from_dict(slot: Variant, d: Variant = null) -> Dictionary:
+	if not (slot is int):
+		return {"ok": false, "error": "ECON.manor needs a slot"}
+	var s := int(slot)
+	if not (d is Dictionary):
+		return {"ok": false, "error": "ECON[%d].manor is not a Dictionary" % s}
+	var dd: Dictionary = d
+	if dd.is_empty():
+		return {"ok": true, "error": ""}
+	if int(dd.get("schema_version", 0)) != SCHEMA_VERSION or not (dd.get("estates") is Dictionary) or not (dd.get("slot") is Dictionary):
+		return {"ok": false, "error": "ECON[%d].manor: bad schema" % s}
+	if _pending.is_empty():
+		return {"ok": false, "error": "ECON[%d].manor: no shared section" % s}
+	(_pending["slots"] as Dictionary)[str(s)] = (dd["slot"] as Dictionary).duplicate(true)
+	for k: Variant in (dd["estates"] as Dictionary).keys():
+		var e: Dictionary = (dd["estates"] as Dictionary)[k]
+		if int(e.get("owner_slot", -1)) != s:
+			return {"ok": false, "error": "ECON[%d].manor: estate of another slot" % s}
+		(_pending["estates"] as Dictionary)[String(k)] = e.duplicate(true)
+	for k: Variant in (dd.get("retainers", {}) as Dictionary).keys():
+		(_pending["retainers"] as Dictionary)[String(k)] = ((dd["retainers"] as Dictionary)[k] as Dictionary).duplicate(true)
+	var r := sim.import_state_dict(_pending)
+	if not bool(r.get("ok", false)):
+		return {"ok": false, "error": "manor[%d]: %s" % [s, String(r.get("error", ""))]}
+	for k: Variant in (dd.get("meta", {}) as Dictionary).keys():
+		var hx := RealmRng.from_hex64(String(k), true)
+		if bool(hx.get("ok", false)):
+			meta[int(hx["value"])] = ((dd["meta"] as Dictionary)[k] as Dictionary).duplicate(true)
+	return {"ok": true, "error": ""}
+
+
+func state_hash() -> String:
+	if sim == null:
+		return ""
+	var mo: Dictionary = {}
+	for eid: Variant in meta.keys():
+		mo[RealmRng.to_hex64(int(eid))] = meta[eid]
+	return RealmRng.hash_variant({"sim": sim.export_state_dict(), "meta": mo})

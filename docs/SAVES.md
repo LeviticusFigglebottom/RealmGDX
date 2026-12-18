@@ -383,6 +383,8 @@ folders) to a chunk.
 | `game/stealth/stealth_sim.gd` | `BUBL/STLH` | world | light, sound, and witness awareness state |
 | `game/quests/player_quest_log.gd` | `PLYR` | slot | per-slot quest journal, bookmarks, and rumours |
 | `game/quests/orientation/orientation_line.gd` | `PLYR` | slot | prod-quest: the orientation questline "The Road In" (subsystem `orientation`): per-slot step, counters, discipline flavour, steps done / set aside, rewards paid (coin total, item ids as hex), pins; canonical JSON, no `var_to_bytes`; `read_slot_from_save` reads it back from a save for the Flagon's interior card |
+| `game/scenes/valley/valley_rank_verbs.gd` | `PLYR` | slot | P5 rank verbs (subsystem `rank_verbs`): per slot the last Chronicle day each rank verb was used (cooldowns), paid shifts and their pay, unpaid watches, requisitions; canonical JSON, no `var_to_bytes` |
+| `game/scenes/valley/valley_manor.gd` | `ECON` | mixed | P5 manor live (subsystem `manor`): section 255 the ManorEstateSim counters, settlement roll, command history and raid log; each slot's section its own estates, retainers (hex64 keys, `$i64` ids) and the wrapper's numbers (days, levy, last weekly sheet, raid risk); staged and re-imported slot by slot |
 | `game/quests/quest_director.gd` | `QDIR` | mixed | shared Chronicle situation-to-quest bindings |
 | `game/quests/m5_beat_engine.gd` | `QDIR` | mixed | multi-beat quest stage progression and resolutions |
 | `game/quests/density_director.gd` | `QDIR` | mixed | shared density director + per-slot pacing state |

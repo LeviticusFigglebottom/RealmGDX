@@ -85,6 +85,9 @@ var hub_m8: M8Session = null
 var hub_cc: CcSession = null
 ## P5: the realm's directive desk (raise/lower taxes, seek peace, muster, raise walls), built on first use.
 var _directive_desk: DirectiveDesk = null
+## P5: the Council page's notables and rank-gated political verbs (built with the hub models).
+var hub_notables: NotablesV2Sim = null
+var hub_political: PoliticalActions = null
 
 
 func _init() -> void:
@@ -180,6 +183,8 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 	_progression_chronicle_bound = false
 	hub_m8 = null
 	hub_cc = null
+	hub_notables = null
+	hub_political = null
 	if purse == null:
 		purse = ValleyPurse.new()
 	purse.bind(surfaces, m9_world.item_ledger, progression)
@@ -409,6 +414,8 @@ func _register_session_subsystems() -> void:
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
+	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
+	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 
 
 func _current_chronicle_tick() -> int:
@@ -788,6 +795,52 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
 			settlement_culture(active_settlement_id), pid)
+	_ensure_hub_politics(player_slot, display_name, home)
+
+
+## P5: the Council page's notables and political verbs (NotablesV2Sim seeded from the live Chronicle; the verbs
+## gated by the slot's ledger rank, rank verb council_seat). Built on first use; not saved yet (README).
+func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> void:
+	if hub_notables == null:
+		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
+		var sr := hub_notables.seed_from_chronicle(chronicle, 48)
+		if not bool(sr.get("ok", false)):
+			hub_notables = null
+			return
+		var rv := ValleyRankVerbs.of(self)
+		hub_political = RankGatedPoliticalActions.new(hub_notables, notice_feed, Callable(rv, &"gate") if rv != null else Callable())
+	if hub_political != null and not hub_political.slot_ledgers.has(player_slot):
+		var realm := 0
+		for s_v: Variant in chronicle.call(&"get_settlements"):
+			if int((s_v as Dictionary).get("id", 0)) == home:
+				realm = int((s_v as Dictionary).get("owner", 0))
+		if not hub_notables.realms.has(realm):
+			var rk := hub_notables.realms.keys()
+			rk.sort()
+			realm = int(rk[0]) if not rk.is_empty() else 0
+		var sid := home if hub_notables.settlements.has(home) else 0
+		if sid == 0:
+			var sk := hub_notables.settlements.keys()
+			sk.sort()
+			sid = int(sk[0]) if not sk.is_empty() else 0
+		if realm != 0 and sid != 0:
+			hub_political.join_slot(player_slot, display_name, realm, sid, maxi(0, purse.coin(player_slot)) if purse != null else 150)
+
+
+## P5: LivingClock.day_rolled -> the ledger's daily refresh from the Chronicle (ValleyRankVerbs) and the estates'
+## days (ValleyManor). Resolves the subsystems at call time, so a rebuilt session is followed.
+func bind_p5_clock(clock: Object) -> void:
+	if clock != null and clock.has_signal(&"day_rolled") and not clock.is_connected(&"day_rolled", _on_p5_day):
+		clock.connect(&"day_rolled", _on_p5_day)
+
+
+func _on_p5_day(day_start: int, days: int) -> void:
+	var rv := ValleyRankVerbs.of(self)
+	if rv != null:
+		rv.on_day(day_start, days)
+	var mn := ValleyManor.of(self)
+	if mn != null:
+		mn.on_day(day_start, days)
 
 
 ## P5 leader verbs: the session's DirectiveDesk (per-slot options and issue(); chronicle/src/players.cpp rules).
@@ -1629,6 +1682,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			purse.adopt(sl_j)
 	hub_m8 = null
 	hub_cc = null
+	hub_notables = null
+	hub_political = null
 
 	_wire_live_hooks()
 
