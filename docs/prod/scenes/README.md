@@ -5,6 +5,22 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round twelve (2026-12-18), where I stopped
+
+- Done:
+  - Homeward spread at dusk. `HamletSchedule._homeward_rim` and `opts.homeward_spread`: a resident leaving from the
+    green walks out to its rim (118 vox) on their own side, round it in steps of 60 degrees or less, then home.
+  - Road waypoints within 70 vox of the green's centre are dropped for every homeward leg.
+  - Check `homeward_spread` in `test_hamlet_resident_lod` (20/20). It replans the day with the spread off as the
+    negative control. The busiest 4 m cell of the green's middle is crossed by 4 of 50 homeward legs, against 12
+    without the spread.
+  - Merged integration 6453f306.
+  - The p1_ui_detox SETTINGS failure (the test wants 40 prefs; there are 43) is passed to first-look in requests.
+- Not done yet:
+  - Dusk GPU frames of the spread (`hamlet_hours`).
+  - The ten-minute play-through of the barrow and the vault (a frame every 25 s plus the key stops). Plan and
+    commands are in `realm_claude/requests/lead_scenes_r12.md`.
+
 ## Round eleven (2026-12-18)
 
 - Merged integration 4881c47a (e0bc45b3; one `--import`, strays cleaned).
