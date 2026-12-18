@@ -5,6 +5,38 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 `before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left),
 `before_and_after_5.jpg` (round five: the hearth from the door, before and after).
 
+## What changed, round eight
+
+Sheet: `frames/32_ten_real_minutes.jpg` is the New Journey walked at a player's pace, about ten real minutes. It has a
+frame every 25 s (labelled in seconds) and the key stops: title, creator, the road in, the Flagon, Marta, the notice
+board, a stall, and the road out to the first milestone. `first_look.gd`'s `pace` holds each page as long as its
+unread words take at about 230 a minute. Text already read, such as the pinned quest card, does not count again. The
+Advanced pages get only a glance, and lifepath stages are capped at 20 s.
+
+- **The first face is a young adult** (`CharacterCreator.young_adult`, used by the creator and by the menu's own
+  fallback). Grey or white hair takes a colour of youth from the same seed. Before this, seed 1 opened on a
+  white-bearded elder. Presets and Randomise still reach every colour.
+- **The first look inside** (frame `71_inn_first`): the hero faces 17 degrees toward the bar (`SPAWN_YAW` 0.30). The
+  arrival view widens by 22 degrees instead of 15. Marta stands at 14 % across the screen (logged) and the hearth
+  is at the right. The door fills are brighter (0.8 of a torch, was 0.55), and the bar has its own warm fill
+  (`BarLamp`). FF05 now also requires Marta's head
+  in the first picture (14 % across). The old yaw puts her at -13 %, off screen, and fails it (planted). Its "open
+  ahead" ray is now 3.5 m rather than 6 m, because the long table stands 3.8 m out along the new line.
+- **Dates in the realm's words**: "Dusk, the 17th of Ciderfall", on the inn's clock, the pause menu and the rest
+  caption. The date comes from the valley's Chronicle day (`interior_day_tick` through the door), not from the inn's
+  own count. FD13 checks it: before the launcher passed the key, the inn said "the 1st of Haytide" against the
+  valley's 17th of Ciderfall.
+- **Pickpocketing only while crouched**: "[T] Lift Marta's purse" shows only to a crouched hero (inn_hud), and the
+  controls help says "(crouched)". The stall card's "Lift something" choice is unchanged: it is a card, not a prompt,
+  and test_pad_pages counts its two choices.
+- **What the long walk showed (not fixed, in requests):**
+  - The notice board (`ValleyDeeds.NOTICE_BOARD_POS`) cannot be reached from the square. A market stall stands in
+    the way, and 10 m short the prompt is "Look", not the board.
+  - The nearest "stall keeper" by the board is Dain Copper, a broker standing by a house, not at a stall. His
+    "stall" card opens there. At the stall the prompt was empty.
+  - The pinned quest card stays at full size over the lower left for the whole evening.
+  - The night outside after the inn is dark, but it reads.
+
 ## What changed, round seven
 
 Sheets: `frames/30_first_ten_minutes.jpg` (the walk: title to Marta and out into the square, a frame every 25 s and
@@ -314,6 +346,7 @@ Draw calls in the arrival shot: at most 240 (blade; limit 350).
 | 16 | The mountains at 05:36, 17:30 and 20:30: east, north, south, west. At noon and 08:00 they are pale (sheet 3) |
 | 17 | A long answer: the panel grows, every choice stays in sight |
 | 30 | Round seven: the first minutes walked as a player, title to Marta and out into the square at dusk (24 frames, in order) |
+| 32 | Round eight: ten real minutes at a player's pace, a frame every 25 s and the key stops (40 frames, in order) |
 | 31 | Round seven: a lantern behind the square's grass at 20:30 (3.5 and 6.5 m) and noon, before and after; a close-up of the tuft at the bottom |
 | 18 | The vault with the valley's HUD |
 | 19 | Round three: the New Journey page, the pause menu, the annals, the almanac |
