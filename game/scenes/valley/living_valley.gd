@@ -135,9 +135,6 @@ var _was_blocking := false
 var combat_sys: CombatSys = null
 var _combat_sys_accum := 0.0
 var _hitstop_t := 0.0
-var _last_swing_id_resolved := -1
-var _swing_ctx: Dictionary = {}      # P3: the melee swing in flight (_begin_melee_swing) ...
-var _swing_rec: Dictionary = {}      # ... and where its blade is (MeleeContact.record)
 var _bow_draw_t := 0.0
 var _staff_charge_t := 0.0
 var _slot_swap_frame := -100
@@ -146,7 +143,19 @@ var aim_hud: AimHudAdapter = null
 var combat_feedback_vfx: CombatFeedbackVfx = null
 ## P3 combat-feel: hit-stop, camera kick and shake, impact VFX and layered audio for every blow (combat_feel_hooks.gd).
 var combat_feel: CombatFeelHooks = null
-var last_melee_swing: Dictionary = {}
+## The last melee swing's report (DungeonFight keeps it per slot; this is the local slot's).
+var last_melee_swing: Dictionary:
+	get:
+		return dungeon_fight().last_of(local_slot)
+	set(v):
+		dungeon_fight().set_last(local_slot, v)
+var _dungeon_fight: DungeonFight = null
+## The swing id last resolved (the bow and the staff share it with the melee strike): DungeonFight's, per slot.
+var _last_swing_id_resolved: int:
+	get:
+		return dungeon_fight().last_swing_id_resolved(local_slot)
+	set(v):
+		dungeon_fight().set_last_swing_id_resolved(local_slot, v)
 var last_enemy_attack_event: Dictionary = {}
 var _downed_t := -1.0
 var _revive_grace_t := 0.0
@@ -2405,90 +2414,187 @@ func _nearest_legacy_kiosk_m(pos: Vector3) -> float:
 	return best
 
 
+## The interact rule (InteractPick), held for this scene's player slot: the prompt and the key ask the same pick.
+var _interact_pick := InteractPick.new()
+
+
+## Which way the player looks for the interact rule: the body's facing.
+func interact_forward() -> Vector3:
+	return Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) if player_actor != null else Vector3.FORWARD
+
+
+## Everything the interact key can use from where the player stands, as InteractPick candidates (one rule for the
+## whole game, lane scenes round seven). The combat props in the cone keep their hard priority (bias_deg).
+func interact_candidates() -> Array:
+	var out: Array = []
+	if player_actor == null or world == null or _in_dungeon:
+		return out
+	var pos := player_actor.global_position
+	var fwd := interact_forward()
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		var ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
+		if not ce.is_empty():
+			out.append({"id": "combat:" + String(ce["id"]), "kind": "combat", "ref": String(ce["id"]), "pos": _flat_at(ce.get("pos", pos), pos),
+				"reach": 3.4, "fixed": true, "bias_deg": InteractPick.PRIORITY_DEG, "prompt": String(ce.get("prompt", ""))})
+	var eco := ValleyEconomyBinding.of(self)
+	if eco != null and eco.session != null:
+		if eco.caravans != null:
+			var cv := eco.caravans.nearest(pos, ValleyCaravanParties.MEET_RADIUS_M)
+			if not cv.is_empty():
+				out.append({"id": "caravan:%d" % int(cv["traffic_id"]), "kind": "caravan", "ref": int(cv["traffic_id"]),
+					"pos": _flat_at(cv.get("pos", pos), pos), "reach": ValleyCaravanParties.MEET_RADIUS_M, "fixed": false})
+		for rh: Dictionary in eco.rehost_points(pos):
+			out.append({"id": "rehost:" + String(rh.get("anchor", "")), "kind": "rehost", "rec": rh, "pos": _flat_at(rh["pos"], pos),
+				"reach": ValleyEconomyBinding.REHOST_RADIUS_M, "fixed": true})
+	if show_legacy_kiosk_props:
+		var finds := [
+			["station", activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}],
+			["waystone", pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}],
+			["road_encounter", road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}],
+			["wilderness_site", wilderness_sites.find_nearest_site(pos, ValleyWildernessSites.INTERACT_RADIUS_M) if (wilderness_sites != null and is_instance_valid(wilderness_sites)) else {}],
+		]
+		for f: Array in finds:
+			var d: Dictionary = f[1]
+			if not d.is_empty():
+				# Each list already holds its thing to its own radius; the rule only weighs which is looked at.
+				out.append({"id": "%s:%s" % [f[0], String(d["id"])], "kind": String(f[0]), "ref": String(d["id"]),
+					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
+	var door := FlagonDoor.of(self)
+	if door.at_door(pos):
+		var e := door.entry()
+		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
+	var talk := ValleyTalk.of(self).nearest(pos, fwd)
+	if not talk.is_empty():
+		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
+			"pos": talk.pos, "reach": ResidentTalk.TALK_REACH_M, "fixed": false})
+	var deeds_v: Variant = session.get(&"deeds") if session != null else null
+	if deeds_v != null:
+		var dp := _deeds_presenter()
+		out.append({"id": "deeds:board", "kind": "deeds_board", "pos": _flat_at(ValleyDeeds.NOTICE_BOARD_POS, pos),
+			"reach": ValleyDeedsPresenter.BOARD_REACH_M, "fixed": true})
+		out.append({"id": "deeds:granary", "kind": "deeds_granary", "pos": _flat_at(ValleyDeeds.GRANARY_POS, pos),
+			"reach": ValleyDeedsPresenter.GRANARY_REACH_M, "fixed": true})
+		var obs := dp.observers()
+		var keeper: int = ValleyPeople.stall_keeper_near(deeds_v.ensure(), obs, pos, ValleyDeedsPresenter.STALL_REACH_M)
+		for o: Dictionary in obs:
+			if keeper != 0 and int(o.id) == keeper:
+				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,
+					"pos": _flat_at(o.pos, pos), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+	return out
+
+
+## A thing's place at the player's height: the old checks were all flat, and some anchors carry no height.
+static func _flat_at(at: Variant, pos: Vector3) -> Vector3:
+	var v: Vector3 = at if at is Vector3 else pos
+	return Vector3(v.x, pos.y, v.z)
+
+
+## What the interact key would use now ({} when nothing is in reach); the prompt asks the same.
+func interact_target() -> Dictionary:
+	if player_actor == null:
+		return {}
+	return _interact_pick.pick(interact_candidates(), player_actor.global_position, interact_forward())
+
+
+## The prompt for what the key would use now ("" when nothing): the words the HUD shows, from the same pick.
+## (ValleyHUD resolves its own nearest-thing prompt today; the request to read this instead is with its lane.)
+func interact_prompt() -> String:
+	var t := interact_target()
+	match String(t.get("kind", "")):
+		"combat":
+			return String(t.get("prompt", ""))
+		"caravan":
+			return "[E] Meet the caravan"
+		"rehost":
+			return "[E] %s" % String((t.rec as Dictionary).get("prompt", (t.rec as Dictionary).get("label", "Look")))
+		"station":
+			return "[E] Use %s" % String(activity_stations.find_nearest_station(player_actor.global_position).get("short_label", "Station"))
+		"waystone":
+			return "[E] Inspect %s" % String(pillar_hub.find_nearest_waystone(player_actor.global_position).get("short_label", "Notice-Post"))
+		"road_encounter":
+			return "[E] Speak with %s" % String(road_encounters.find_nearest_encounter(player_actor.global_position, ValleyRoadEncounters.INTERACT_RADIUS_M).get("short_label", "Traveller"))
+		"wilderness_site":
+			return "[E] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
+		"flagon_door":
+			return "[E] Enter the Sunken Flagon"
+		"talk":
+			return "[E] Talk to %s" % String(t.get("name", "them"))
+		"deeds_board":
+			return "[E] Read the notice board"
+		"deeds_granary":
+			return "[E] The tithe granary"
+		"deeds_stall":
+			return "[E] Trade at the stall"
+	return ""
+
+
+## Uses the chosen thing. True when the key was used.
+func use_interact_target(t: Dictionary) -> bool:
+	var kind := String(t.get("kind", ""))
+	var pos := player_actor.global_position
+	match kind:
+		"combat":
+			var ce_res := combat_encounters.interact_with(String(t.ref), weapon_loadout)
+			last_combat_interact_receipt = ce_res.duplicate(true)
+			if bool(ce_res.get("ok", false)):
+				var ce_kind := String(ce_res.get("kind", ""))
+				if ce_kind == "armory_rack" or ce_kind == "loot_drop":
+					_apply_active_weapon_loadout_to_player(true)
+				if hud_orchestrator != null:
+					hud_orchestrator.play_ui_foley(&"button_click")
+				if hud != null and not String(ce_res.get("notice", "")).is_empty():
+					hud.show_toast(String(ce_res["notice"]))
+				_hud_last_sig = ""
+				_refresh_hud_if_dirty()
+			return true
+		"caravan":
+			ValleyEconomyBinding.of(self).open_caravan_card(int(t.ref))
+			return true
+		"rehost":
+			return ValleyEconomyBinding.of(self).open_rehost(t.rec as Dictionary)
+		"station":
+			action_open_activity_station(String(t.ref))
+			return true
+		"waystone":
+			action_interact_waystone(String(t.ref), false)
+			return true
+		"road_encounter":
+			action_open_road_encounter(String(t.ref))
+			return true
+		"wilderness_site":
+			action_open_wilderness_site(String(t.ref))
+			return true
+		"flagon_door":
+			return FlagonDoor.of(self).try_interact(pos)
+		"talk":
+			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+		"deeds_board":
+			_deeds_presenter().open_board()
+			return true
+		"deeds_granary":
+			_deeds_presenter().open_granary()
+			return true
+		"deeds_stall":
+			_deeds_presenter().open_stall(int(t.ref))
+			return true
+	return false
+
+
 func action_context_interact() -> void:
 	if player_actor == null or world == null:
 		return
 	var pos := player_actor.global_position
 	if not _in_dungeon:
-		# 1. Prioritize live Phase 6B combat interactables (Armory Rack, Ser Aldric Spar, Bandit Loot Drops)!
-		if combat_encounters != null and is_instance_valid(combat_encounters):
-			var fwd := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
-			var near_ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
-			if not near_ce.is_empty():
-				var ce_id := String(near_ce["id"])
-				var ce_res := combat_encounters.interact_with(ce_id, weapon_loadout)
-				last_combat_interact_receipt = ce_res.duplicate(true)
-				if bool(ce_res.get("ok", false)):
-					var ce_kind := String(ce_res.get("kind", ""))
-					if ce_kind == "armory_rack" or ce_kind == "loot_drop":
-						_apply_active_weapon_loadout_to_player(true)
-					if hud_orchestrator != null:
-						hud_orchestrator.play_ui_foley(&"button_click")
-					if hud != null and not String(ce_res.get("notice", "")).is_empty():
-						hud.show_toast(String(ce_res["notice"]))
-					_hud_last_sig = ""
-					_refresh_hud_if_dirty()
-				return
-		# WS7/Q5: caravan carts and re-hosted props, unless a legacy kiosk the player stands at is nearer (a cart
-		# passing within its 6 m meet radius used to take the key from a waystone 1 m away).
-		var kiosk_d := _nearest_legacy_kiosk_m(pos) if show_legacy_kiosk_props else INF
-		if ValleyEconomyBinding.of(self).try_interact(pos, kiosk_d):
+		if ValleyTalk.of(self).is_open():
 			return
-
-		if show_legacy_kiosk_props:
-			var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
-			var near_st: Dictionary = activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}
-			var near_enc: Dictionary = road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}
-			var near_wild: Dictionary = wilderness_sites.find_nearest_site(pos, ValleyWildernessSites.INTERACT_RADIUS_M) if (wilderness_sites != null and is_instance_valid(wilderness_sites)) else {}
-			var best_kind := ""
-			var best_id := ""
-			var best_dist := 9999.0
-			if not near_st.is_empty():
-				var d_st := float(near_st.get("distance_m", 999.0))
-				if d_st < best_dist:
-					best_dist = d_st
-					best_kind = "station"
-					best_id = String(near_st["id"])
-			if not near_ws.is_empty():
-				var d_ws := float(near_ws.get("distance_m", 999.0))
-				if d_ws < best_dist:
-					best_dist = d_ws
-					best_kind = "waystone"
-					best_id = String(near_ws["id"])
-			if not near_enc.is_empty():
-				var d_enc := float(near_enc.get("distance_m", 999.0))
-				if d_enc < best_dist:
-					best_dist = d_enc
-					best_kind = "road_encounter"
-					best_id = String(near_enc["id"])
-			if not near_wild.is_empty():
-				var d_wild := float(near_wild.get("distance_m", 999.0))
-				if d_wild < best_dist:
-					best_dist = d_wild
-					best_kind = "wilderness_site"
-					best_id = String(near_wild["id"])
-			if best_kind == "station":
-				action_open_activity_station(best_id)
-				return
-			if best_kind == "waystone":
-				action_interact_waystone(best_id, false)
-				return
-			if best_kind == "road_encounter":
-				action_open_road_encounter(best_id)
-				return
-			if best_kind == "wilderness_site":
-				action_open_wilderness_site(best_id)
-				return
+		if use_interact_target(interact_target()):
+			return
+	# Region-on places InteractPick does not list yet (integration): a settlement's stall or inn bed, its residents,
+	# a dungeon entrance's mouth.
 	if not _in_dungeon and SettlementServices.interact(self, pos): return  # cloud F: a settlement's stall or inn bed (region on)
-	if not _in_dungeon and FlagonDoor.of(self).try_interact(pos):  # WS2: the Flagon's door enters the inn
-		return
-	if not _in_dungeon and ValleyTalk.of(self).interact_from_player():  # WS3: talk to the resident in front
-		return
 	if not _in_dungeon and SettlementTalk.interact(self):  # B1: a settlement's resident in front (region on only)
 		return
 	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
-		return
-	if not _in_dungeon and _deeds_presenter().try_interact(pos):
 		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
@@ -3003,228 +3109,94 @@ func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictio
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft}
 
 
-## Which encounter target a swing reaches: inside the weapon's reach (capsule centre to tip, plus the
-## target's radius), inside the swing arc in front of the hero, and with no wall between (HitSweeper).
-## The locked target wins when it qualifies; otherwise the nearest. {} = the swing hits air.
+## The hero's melee swing (DungeonFight, lane scenes round seven: one component for the valley, its barrow and the
+## Sunken Vault). This scene is its host: the fight_* calls below answer for the local slot.
+func dungeon_fight() -> DungeonFight:
+	if _dungeon_fight == null:
+		_dungeon_fight = DungeonFight.new(self)
+	return _dungeon_fight
+
+
+func fight_actor(_slot: int) -> RigActor:
+	return player_actor
+
+
+func fight_ctrl(_slot: int) -> PlayerController:
+	return player_ctrl
+
+
+func fight_loadout(_slot: int) -> WeaponLoadoutController:
+	return weapon_loadout
+
+
+func fight_foes(_slot: int) -> Variant:
+	return _melee_foes()
+
+
+func fight_profile(_slot: int) -> String:
+	return _active_combat_profile()
+
+
+func fight_archetype(_slot: int) -> String:
+	return _active_archetype()
+
+
+func fight_aim_ray(_slot: int) -> Dictionary:
+	return _player_aim_ray()
+
+
+func fight_shot_exclude(_slot: int) -> Array[RID]:
+	return _player_shot_exclude()
+
+
+func fight_feel(slot: int) -> CombatFeelHooks:
+	return combat_feel if slot == local_slot else null    # one per scene: the owning slot's
+
+
+func fight_trail(_slot: int) -> WeaponTrailVfx:
+	return weapon_trail_vfx
+
+
+func fight_weapons(_slot: int) -> Array:
+	return [_equipped_vm_weapon, _equipped_world_weapon]
+
+
+func fight_combat_sys() -> CombatSys:
+	return combat_sys
+
+
+func fight_audio(_slot: int) -> WorldAudioBridge:
+	return audio_bridge
+
+
+func fight_hitstop(_slot: int, seconds: float) -> void:
+	_hitstop_t = seconds
+
+
+## Which encounter target a swing reaches (DungeonFight.pick_target). {} = the swing hits air.
 func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
-	var foes: Variant = _melee_foes()
-	if player_actor == null or foes == null:
-		return {}
-	var hero := player_actor.global_position
-	var chest := hero + Vector3(0.0, 1.10, 0.0)
-	# Where the blade goes: the way the body points during its strike (the aim, before that).
-	var striking := player_actor.fsm != null and player_actor.fsm.state == ActionFSM.State.ACTIVE
-	var yaw := player_actor.rotation.y if striking else player_actor.face_yaw
-	var face := Vector3(sin(yaw), 0.0, cos(yaw))
-	var fp := player_ctrl != null and player_ctrl.view == &"fp"
-	if fp:
-		var cf: Vector3 = _player_aim_ray()["forward"]
-		cf.y = 0.0
-		if cf.length_squared() > 0.0001:
-			face = cf.normalized()
-	var space: PhysicsDirectSpaceState3D = player_actor.get_world_3d().direct_space_state if player_actor.is_inside_tree() else null
-	var locked_id := player_ctrl.lock.target_id if (player_ctrl != null and player_ctrl.lock != null) else ""
-	var sight_excl := _player_shot_exclude()
-	var best: Dictionary = {}
-	var best_d := INF
-	for row_v: Variant in foes.get_lock_on_candidates(local_slot, false):
-		var row: Dictionary = row_v
-		if not bool(row.get("valid", false)):
-			continue
-		var feet: Vector3 = row.get("feet", row["point"])
-		var to := Vector3(feet.x - hero.x, 0.0, feet.z - hero.z)
-		var dist := to.length()
-		if dist > reach + float(row.get("radius", 0.45)):
-			continue
-		if absf(feet.y - hero.y) > 1.8:
-			continue
-		if dist > 0.25 and (to / dist).dot(face) < arc_cos:
-			continue
-		# (the target's own radius is its body, not a wall: a yard's straw men are drawn and collided as world)
-		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl, float(row.get("radius", 0.45))):
-			continue
-		if String(row["id"]) == locked_id:
-			return row
-		if dist < best_d:
-			best_d = dist
-			best = row
-	return best
+	return dungeon_fight().pick_target(local_slot, reach, arc_cos)
 
 
 ## One melee swing against the valley's encounter targets, begun and landed in one call (tools and tests that have no
-## swing playing). In play the two halves are apart: `_on_hero_strike` begins the swing on the strike's first frame
-## and lands it when the blade meets the body (MeleeContact).
+## swing playing). In play the two halves are apart (DungeonFight.on_strike).
 func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
-	var sw := _begin_melee_swing(heavy)
-	if sw.is_empty():
-		return {"hit": false}
-	var row := _pick_melee_target(float(sw["reach"]), float(sw["arc_cos"]))
-	return _land_melee_swing(sw, row, (row.get("point", Vector3.ZERO) as Vector3) if not row.is_empty() else Vector3.ZERO)
+	return dungeon_fight().perform_swing(local_slot, heavy)
 
 
-## RigActor.strike_host: one physics tick of the hero's strike (P3 combat-feel). The whoosh, the trail and the step in
-## belong to the first tick; the damage, the hit-stop and everything the blow feels like wait for the steel.
+## RigActor.strike_host: one physics tick of the hero's strike, to DungeonFight (bows and staves do not strike).
 func _on_hero_strike(actor: RigActor, t0: float, t1: float, a1: float) -> void:
 	if actor != player_actor or weapon_loadout == null or _active_archetype() in ["recurve_bow", "spell_staff"]:
 		return
-	var fsm := actor.fsm
-	if fsm.swing_id != _last_swing_id_resolved:
-		_last_swing_id_resolved = fsm.swing_id
-		_swing_ctx = _begin_melee_swing(fsm.heavy)
-		_swing_rec = MeleeContact.record(fsm.swing_id, fsm.heavy)
-	if _swing_ctx.is_empty() or int(_swing_rec.get("swing_id", -1)) != fsm.swing_id or bool(_swing_rec["landed"]) or bool(_swing_rec["over"]):
-		return
-	var row := _pick_melee_target(float(_swing_ctx["reach"]), float(_swing_ctx["arc_cos"]))
-	var fp := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp"
-	if MeleeContact.step(actor, _swing_rec, row, t0, t1, a1, fp):
-		last_melee_swing["contact_gap_m"] = float(_swing_rec["gap"])
-		last_melee_swing["contact_clip_t"] = float(_swing_rec["ct"])
-		if not row.is_empty():
-			var t_feet: Vector3 = row.get("feet", row["point"])
-			var off := Vector2(t_feet.x - actor.global_position.x, t_feet.z - actor.global_position.z)
-			last_melee_swing["contact_dist_m"] = off.length()
-			last_melee_swing["contact_off_deg"] = rad_to_deg(angle_difference(actor.rotation.y, atan2(off.x, off.y)))
-		_land_melee_swing(_swing_ctx, row, _swing_rec["point"] as Vector3)
+	dungeon_fight().on_strike(local_slot, actor, t0, t1, a1)
 
 
-const LUNGE_TO_FOE_M := 0.3
-
-
-## A swing's first half: the combo step, the whoosh, the trail, the step in. Reach, the hit cone, the lunge, poise
-## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it. Reach and cone
-## are what the voxel weapon's tip was measured to cover (profiles.json reach_doc), so a swing that visibly connects
-## hits and one that visibly falls short does not. {} = no weapon or nobody to fight.
 func _begin_melee_swing(heavy: bool) -> Dictionary:
-	if player_actor == null or weapon_loadout == null or _melee_foes() == null:
-		return {}
-	var mv := weapon_loadout.get_active_moveset()
-	var step := weapon_loadout.advance_combo()
-	CombatSysLiveBridge.swing(combat_sys, local_slot, heavy, step)
-	var swing_mv := mv.duplicate(true)
-	swing_mv["dmg_mult"] = float(step.get("dmg_mult", 1.0)) * (1.35 if heavy else 1.0)
-	var swing_dir := StringName(String(step.get("direction", "right")))
-	if player_actor.fsm != null and player_actor.fsm.is_attack():
-		swing_dir = player_actor.fsm.dir           # the cut the body is playing
-
-	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
-		var in_hand := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
-		weapon_trail_vfx.near_fade = WeaponTrailVfx.NEAR_FADE_HAND if in_hand else WeaponTrailVfx.NEAR_FADE_WORLD
-		var steel := _equipped_vm_weapon if in_hand else _equipped_world_weapon
-		if is_instance_valid(steel):
-			weapon_trail_vfx.attach_to_weapon(steel)      # the one this view shows
-		weapon_trail_vfx.begin_swing(swing_mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
-	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
-		player_ctrl.vm.trigger_swing_impulse(swing_dir, heavy)
-	var prof := _active_combat_profile()
-	var arch := _active_archetype()
-	if combat_feel != null:
-		combat_feel.on_swing_start(arch, heavy, player_actor.global_position + Vector3(0.0, 1.2, 0.0))
-	elif audio_bridge != null and is_instance_valid(audio_bridge):
-		audio_bridge.on_weapon_swing(StringName(String(swing_mv.get("audio_family", "blade"))), player_actor.global_position, heavy, local_slot, player_actor.actor_id)
-	var tuned := CombatProfiles.resolve(arch, prof)
-	var rules := CombatProfiles.view_rules(prof)
-	var reach := float(mv.get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
-	if tuned.get("reach_m", null) != null:
-		reach = float(tuned["reach_m"])
-	reach += float(rules.get("forgiveness_capsule_m", 0.0))
-	# Third person: the hero steps into the swing (lunge_m) during ACTIVE; half of that step is reach.
-	var lunge := float(tuned.get("lunge_m", 0.0)) if prof == "tp" else 0.0
-	reach += lunge * 0.5
-	var arc_cos := cos(deg_to_rad(float(tuned.get("arc_deg", 120.0)) * 0.5))
-	var row := _pick_melee_target(reach, arc_cos)
-	last_melee_swing = {"hit": false, "reach_m": reach, "arc_deg": float(tuned.get("arc_deg", 120.0)), "lunge_m": 0.0, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
-	# The step in: the full lunge at air, less when the target is already close (never into its body). It is an
-	# impulse on the actor's own knock channel (about 0.19 m per m/s), so walls and ledges stop it as usual.
-	if lunge > 0.0 and player_actor.is_on_floor():
-		var step_m := lunge
-		if not row.is_empty():
-			var t_feet: Vector3 = row.get("feet", row["point"])
-			var gap := Vector2(t_feet.x - player_actor.global_position.x, t_feet.z - player_actor.global_position.z).length()
-			# A foe at the edge of reach draws the hero a little further in: the steel must meet the body.
-			step_m = clampf(gap - float(row.get("radius", 0.45)) - 0.55, 0.0, lunge + LUNGE_TO_FOE_M)
-		if step_m > 0.01:
-			player_actor.knock += Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) * (step_m / 0.19)
-			last_melee_swing["lunge_m"] = step_m
-	return {"heavy": heavy, "mv": mv, "swing_mv": swing_mv, "swing_dir": swing_dir, "tuned": tuned, "prof": prof, "arch": arch,
-		"reach": reach, "arc_cos": arc_cos}
+	return dungeon_fight().begin_swing(local_slot, heavy)
 
 
-## A swing's second half: the blow lands on `row` (a lock-on candidate; {} = air) with the edge at `contact`.
 func _land_melee_swing(sw: Dictionary, row: Dictionary, contact: Vector3) -> Dictionary:
-	if row.is_empty():
-		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
-	var heavy := bool(sw["heavy"])
-	var mv: Dictionary = sw["mv"]
-	var swing_mv: Dictionary = sw["swing_mv"]
-	var swing_dir: StringName = sw["swing_dir"]
-	var tuned: Dictionary = sw["tuned"]
-	var prof := String(sw["prof"])
-	var arch := String(sw["arch"])
-	var reach := float(sw["reach"])
-	var kind := "heavy" if heavy else "light"
-	var hit_stop_ms := int((tuned.get("hitstop_ms", {}) as Dictionary).get(kind, mv.get("hit_stop_ms", 60)))
-	var hero := player_actor.global_position
-	var feet: Vector3 = row.get("feet", row["point"])
-	var to := Vector3(feet.x - hero.x, 0.0, feet.z - hero.z)
-	var dist := to.length()
-	var dir := to / dist if dist > 0.01 else Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
-	# Family rules: a dagger in the back doubles, a polearm point-blank halves (spec 4.3 C and D).
-	var extras := CombatProfiles.family_extras(arch, prof)
-	if extras.has("backstab"):
-		var bs: Dictionary = extras["backstab"]
-		var t_face := Vector3(sin(float(row.get("yaw", 0.0))), 0.0, cos(float(row.get("yaw", 0.0))))
-		if t_face.dot(dir) >= cos(deg_to_rad(float(bs.get("arc_deg", 60.0)))):
-			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(bs.get("damage_mult", 2.0))
-	if extras.has("point_blank"):
-		var pb: Dictionary = extras["point_blank"]
-		if dist < float(pb.get("within_m", 1.0)):
-			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(pb.get("damage_mult", 0.5))
-	if tuned.has("poise"):
-		swing_mv["poise_damage"] = float((tuned["poise"] as Dictionary).get(kind, 14)) / 18.0
-	# P3: a blow on a reeling enemy (parried, guard broken, poise broken) or inside the parry's riposte window is a
-	# riposte: it hits harder and breaks more poise (data/combat/impact_feel.json riposte).
-	var feel_ctx := combat_feel.riposte_context(row) if combat_feel != null else {}
-	if bool(feel_ctx.get("riposte", false)):
-		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(feel_ctx.get("damage_mult", 1.0))
-		swing_mv["poise_damage"] = float(swing_mv.get("poise_damage", 1.0)) * float(feel_ctx.get("poise_mult", 1.0))
-	swing_mv["hit_stop_ms"] = hit_stop_ms
-	# The reach, arc and wall test above already chose: the encounter is told which target, and the same resolved
-	# reach and arc, so the two can never disagree.
-	swing_mv["target_id"] = String(row["id"])
-	swing_mv["reach_total_m"] = reach
-	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
-	swing_mv["contact_point"] = contact
-	swing_mv["heavy"] = heavy
-	var res: Dictionary = _melee_foes().apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
-	if bool(res.get("hit", false)):
-		# The rig's contact beat (P2 combat-anim), on the frame the blow is decided, with what it met.
-		var contact_res := &"hit"
-		if bool(res.get("guard_broken", false)):
-			contact_res = &"guard_break"
-		elif bool(res.get("blocked", false)):
-			contact_res = &"blocked"
-		elif bool(res.get("defeated", false)):
-			contact_res = &"killed"
-		var contact_at: Vector3 = res.get("spark_pos", feet + Vector3(0.0, 1.1, 0.0))
-		player_actor.notify_contact(contact_res, contact_at, String(res.get("target_id", "")))
-		if combat_feel != null:
-			# Hit-stop (both sides hold the frame, spec 4.4 item 4), kick, shake, impact VFX, layered audio, knockback
-			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
-			var side := {"right": -1.0, "left": 1.0}.get(String(swing_dir), 0.0) as float
-			var face := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
-			var feel := combat_feel.on_player_hit(res, {"archetype": arch, "heavy": heavy, "riposte": bool(feel_ctx.get("riposte", false)),
-				"dir": dir, "swing_side": side, "swing_dir": face.cross(Vector3.UP) * side if side != 0.0 else Vector3.UP})
-			last_melee_swing["feel"] = feel
-			last_melee_swing["riposte"] = bool(feel_ctx.get("riposte", false))
-		else:
-			var hs := clampf(float(hit_stop_ms) / 1000.0, 0.02, 0.16)
-			_hitstop_t = hs
-			if player_actor.fsm != null:
-				player_actor.fsm.hitstop = hs            # the attacker freezes too (spec 4.4 item 4)
-	last_melee_swing["hit"] = bool(res.get("hit", false))
-	last_melee_swing["target_id"] = String(res.get("target_id", ""))
-	last_melee_swing["hit_stop_ms"] = hit_stop_ms
-	return res
+	return dungeon_fight().land_swing(local_slot, sw, row, contact)
 
 
 ## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand).

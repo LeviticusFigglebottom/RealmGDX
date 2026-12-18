@@ -27,7 +27,7 @@ Settings > Controls, and a gamepad works too.
 
     PLAY_REALMGDX.bat --continue         Resume your latest journey
     PLAY_REALMGDX.bat --scene valley     Go straight to the Living Valley
-    PLAY_REALMGDX.bat --scene hamlet     Go straight to Belorgard Hamlet
+    PLAY_REALMGDX.bat --scene hamlet     Go straight to Halungard Hamlet
     PLAY_REALMGDX.bat --scene inn        Go straight to the Sunken Flagon
     PLAY_REALMGDX.bat --scene dungeon    Go straight to the Sunken Vault
 
@@ -79,7 +79,7 @@ Settings > Controls, and a gamepad works too.
     - The people themselves: walk up to anyone out and about and press E
       while you face them. They stop what they are doing, turn to you, and
       talk; when you take your leave they go back about their day. The
-      folk of Belorgard Hamlet will talk with you the same way. Ask
+      folk of Halungard Hamlet will talk with you the same way. Ask
       them about the village, its people, prices, rumours, or simply pass
       the time. Each has a way of their own, and someone who has met you
       before (or has heard of you) will say so. A rumour comes with its
@@ -201,7 +201,7 @@ Settings > Controls, and a gamepad works too.
   OTHER PLACES: THE WAYPOST (F7)
     Press F7 to open the waypost and take the road to another place. Open it
     again anywhere to come back to the valley.
-    - Belorgard Hamlet, a second settlement on the hillside. It is still
+    - Halungard Hamlet, a second settlement on the hillside. It is still
       being finished and can run slowly.
     - The Sunken Flagon on its own, for a whole evening among its patrons.
       Press F1 there for a reminder of the keys.

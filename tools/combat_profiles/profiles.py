@@ -46,11 +46,11 @@ MELEE_ATTACKS = ("light", "heavy")
 # The spec's own summary line (section 4.3, last paragraph): third person,
 # light attack. Family -> (total frames, stamina, parry ms, i-frames ms).
 SPEC_SUMMARY_TP = {
-    "dagger": (26, 9, 150, 367),
-    "one_hand_shield": (42, 14, 167, 300),
-    "polearm": (51, 16, 117, 267),
+    "dagger": (27, 10, 150, 367),
+    "one_hand_shield": (44, 17, 167, 300),
+    "polearm": (56, 20, 117, 267),
     "staff": (46, 10, 133, 300),
-    "two_hand_heavy": (64, 24, 100, 250),
+    "two_hand_heavy": (73, 28, 100, 250),
 }
 
 

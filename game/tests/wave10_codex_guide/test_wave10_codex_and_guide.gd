@@ -621,7 +621,7 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 	var legacy_tokens: Array[String] = [
 		"RealmGDX.exe", "PLAY_REALMGDX.bat", "--scene valley", "--scene hamlet", "--scene inn", "--scene dungeon",
 		"--continue", "--check-boot", "Continue", "New Journey", "Load Journey", "Settings", "Begin Journey", "Co-op",
-		"LIVING VALLEY", "Belorgard Hamlet", "Sunken Flagon", "Sunken Vault",
+		"LIVING VALLEY", "Halungard Hamlet", "Sunken Flagon", "Sunken Vault",
 		"Photo mode", "F5", "F9", ".rlmsav", "Save Journey", "Return to Title",
 		"J  Journal", "I  Inventory", "M  Map", "L  Chronicle", "Chronicle book",
 	]
@@ -680,7 +680,7 @@ func _section_4_guide_hygiene_and_digest(base_orphans: int) -> void:
 
 	# W10C-25: Belorgard Hamlet and the Sunken Flagon as the player meets them.
 	var ham_inn_tokens: Array[String] = [
-		"Belorgard Hamlet, a second settlement", "can run slowly",
+		"Halungard Hamlet, a second settlement", "can run slowly",
 		"Sunken Flagon on its own", "Talk to them (E)", "Press F1 there",
 	]
 	var miss_ham_inn: Array[String] = []
