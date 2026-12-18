@@ -72,10 +72,14 @@ away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); wha
   - the trade sheet, into `.userdata/trade3/trades.png`;
   - faces in three lights, by the scratchpad script `faces.sh`, into `.userdata/h/fa|fb|fc`.
   - Make the sheets with `facesheet.py`, judge them, then copy them into `frames/`.
+- **test_cover default: 876 passed, 0 failed.**
+  - Every collar is measured; the worst collar gap is 18.8 mm.
+  - Planted wide collars are caught on every kind: flat, mantle, plate, hood, carried gear, plaid, cloak and fur cloak.
+  - The fur-cloak cause: the plant measured the neck's width as the outermost head cell. Long hair hanging round the neck put the ring 2.95 out, past where a collar is looked for. The fur roll is now also hollow where the neck is.
 - **Open:**
-  1. Fur-cloak plant, the cause narrowed: the fjordfolk woman's neck cells read surface METAL in `surface_at`, out to 1.3 units from the neck axis, at every height from -0.6 to 0.6. Her skin material's own surface is SKIN. It is not her cap and not a veil: the result is the same with both removed. Next: dump the material index (not the surface) at those cells, through a debug call in `gdx_figure` or by sculpting her one layer at a time.
-  2. Judge the trade sheet's props and the smith's left hand. Write any wrong prop to `requests/weapons.md`.
-  3. Judge the elder (silver beard, stubble at the cheek) in all three lights.
+  1. Judge the trade sheet's props and the smith's left hand. Write any wrong prop to `requests/weapons.md`.
+  2. Judge the elder (silver beard, stubble at the cheek) in all three lights.
+  3. Run `test_cover.gd -- all` (every pose on everybody). It was not rerun after round three's collar changes; the default run poses one person in eleven plus the strangers.
 - **Raw frames:** the old ones in `.userdata/h` and `.userdata/p3` are deleted. The scratch worktree `pre` is removed.
 
 ## Gates
