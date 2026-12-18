@@ -2132,18 +2132,41 @@ class _B extends RefCounted:
 						continue
 					if not (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
 						continue
-					# stacked skulls in courses: 3 x 3 faces, a dark socket, the long bones between the courses
+					# Skulls stacked by hand, not tiled: the wall runs in bays (12 wide) that are skull courses, long-bone
+					# stacks or plain earth where the ossuary ran short; each course is its own height, each skull its
+					# own shade, some sockets gape and some skulls are gone. hash3 only (the volume's own hash).
 					var u := x + z
-					var cu := posmod(u + (posmod(floori((y - fy) / 4.0), 2)) * 2, 4)
-					var cy := posmod(y - fy, 4)
-					if cy == 3:
-						put(x, y, z, &"bone", 0)
-					elif cu == 3:
-						put(x, y, z, &"dmortar", 0)
-					elif cu == 1 and cy == 1:
-						put(x, y, z, &"dark")
+					var bay := floori(u / 12.0)
+					var hb := VoxelVolume.hash3(bay, fy, 71)
+					var top := fy + 14 + int(VoxelVolume.hash3(bay, fy, 73) * 16.0)
+					if y > top:
+						continue
+					if hb < 0.22:
+						continue                                  # bare wall: the dead ran out here
+					var dy := y - fy - 6
+					if hb < 0.42:
+						# long bones laid in stacks, ends out: rows of pale dots in a darker packing
+						var lb := VoxelVolume.hash3(u, floori(dy / 2.0), 79)
+						if posmod(dy, 2) == 0 and lb > 0.25:
+							put(x, y, z, &"bone", 0 if lb < 0.8 else 1)
+						else:
+							put(x, y, z, &"sash", int(VoxelVolume.hash3(x, y, z) * 1.99))
+						continue
+					var ch := 4 + int(VoxelVolume.hash3(bay, floori(dy / 5.0), 83) * 1.99)   # course height 4..5
+					var row := floori(dy / float(ch))
+					var cy := posmod(dy, ch)
+					var shift := int(VoxelVolume.hash3(bay, row, 89) * 3.99)
+					var cu := posmod(u + shift, 4)
+					var skull := floori((u + shift) / 4.0)
+					var hs := VoxelVolume.hash3(skull, row, 97)
+					if cy == ch - 1:
+						put(x, y, z, &"bone", 0)                           # the long bone between courses
+					elif cu == 3 or hs < 0.08:
+						put(x, y, z, &"sash", int(VoxelVolume.hash3(x, y, z) * 1.99))                    # packing, or a skull that is gone
+					elif cu == 1 and cy == 1 and hs > 0.2:
+						put(x, y, z, &"dark")                          # the socket
 					else:
-						put(x, y, z, &"bone", 1 if cy == 0 else 2)
+						put(x, y, z, &"bone", 0 if hs < 0.55 else (1 if hs < 0.93 else 2))
 
 	func _throne(rm: Dictionary, junk: bool) -> void:
 		var p := spot(rm, 14, 12, 24, true, 30)
