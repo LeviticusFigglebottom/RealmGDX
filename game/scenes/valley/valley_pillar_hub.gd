@@ -518,12 +518,13 @@ func _present_waystone_card(ws: Dictionary, slot: int, orchestrator: WorldHudOrc
 
 func _present_card_body(ws: Dictionary, notice: Dictionary) -> Dictionary:
 	var facts: Array[Dictionary] = []
-	var choices: Array[Dictionary] = []
+	var choices: Array[Dictionary] = [
+		{"id": "open_codex", "text": "Read more in the codex", "hint": "Opens the codex at this waystone's chapter.", "enabled": true},
+	]
 	if String(ws["id"]) == DEEDS_WAYSTONE and _card_session != null:   # P5: the deeds office (ValleyManor)
 		var mc := ValleyManor.of(_card_session).card(_card_slot)
 		facts.append_array(mc.get("facts", []) as Array)
 		choices.append_array(mc.get("choices", []) as Array)
-	choices.append({"id": "open_codex", "text": "Read more in the codex", "hint": "Opens the codex at this waystone's chapter.", "enabled": true})
 	return _presenter.present({
 		"title": String(ws["title"]),
 		"subtitle": String(ws.get("short_label", "")),
