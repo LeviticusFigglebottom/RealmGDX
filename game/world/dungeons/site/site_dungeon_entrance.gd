@@ -270,6 +270,11 @@ class _B:
 				vol.set_voxel(x, G - 2, z, int(sid[(int(n * 5.3) + 1) % sid.size()]))
 				vol.set_voxel(x, G - 1, z, pal.ppick(top, x, G - 1, z))
 
+	## A height eased down to the ground within `margin` of the volume's sides and back, so hills never end in a cut.
+	func fall(x: int, z: int, h: int, margin: float) -> int:
+		var k := clampf(minf(minf(x, W - 1 - x), z) / margin, 0.0, 1.0)
+		return int(h * k * k * (3.0 - 2.0 * k))
+
 	## A heightfield column above the ground: body then the top two rows of `top`.
 	func hcol(x: int, z: int, h: int, body: StringName, top: StringName) -> void:
 		if h <= 0:
@@ -402,7 +407,7 @@ class _B:
 
 	## Moss, snow, sand or ash on upward faces of stone in the box (keeps geometry: replaces the top voxel).
 	func cover_tops(x0: int, z0: int, x1: int, z1: int, g: StringName, frac: float, ymin: int, skip: Array = []) -> void:
-		var gr: Array = pal.groups[gnd()]
+		var gr: Array = (pal.groups[gnd()] as Array) + (pal.groups[&"water"] as Array) + (pal.groups[&"ember"] as Array) + (pal.groups[&"dark"] as Array) + (pal.groups[&"lamp"] as Array)
 		for z in range(maxi(z0, 0), mini(z1, Dz - 1) + 1):
 			for x in range(maxi(x0, 0), mini(x1, W - 1) + 1):
 				var y := vol.get_column_top(x, z)
@@ -480,11 +485,18 @@ class _B:
 					vol.fill_cone(Vector3(x, by, z), th * 0.3, 16.0 - k * 3.0, 1.0, ids(&"pine"), 0.3, salt % 89, true)
 			"dead", "char":
 				var g := &"deadwood" if kind == "dead" else &"char"
-				var top := Vector3(x + R.i(-4, 4), y + th * 0.8, z + R.i(-4, 4))
-				vol.fill_taper(Vector3(x, y - 2, z), top, 3.5, 1.5, ids(g), salt % 97)
-				for k in R.i(2, 4):
-					var a := Vector3(x, y + th * (0.4 + 0.15 * k), z).lerp(top, 0.3)
-					vol.fill_taper(a, a + Vector3(R.i(-16, 16), R.i(6, 14), R.i(-16, 16)), 1.6, 0.8, ids(g), salt % 97)
+				var lean := Vector3(R.i(-6, 6), 0, R.i(-6, 6))
+				var top := Vector3(x, y + th * 0.75, z) + lean
+				vol.fill_taper(Vector3(x, y - 2, z), top, 4.0, 1.4, ids(g), salt % 97)
+				for k in R.i(3, 5):
+					var t := 0.35 + 0.15 * k
+					var a := Vector3(x, y - 2, z).lerp(top, t)
+					var ang := R.f() * TAU
+					var ln := th * (0.35 - 0.05 * k)
+					var e := a + Vector3(cos(ang) * ln, ln * (0.4 + R.f() * 0.5), sin(ang) * ln)
+					vol.fill_taper(a, e, 1.8 - 0.2 * k, 0.6, ids(g), salt % 97)
+					var e2 := e + Vector3(cos(ang + 0.9) * ln * 0.4, ln * 0.35, sin(ang + 0.9) * ln * 0.4)
+					vol.fill_taper(e.lerp(a, 0.3), e2, 0.9, 0.5, ids(g), salt % 97)
 
 	func trees(x0: int, z0: int, x1: int, z1: int) -> void:
 		var tr: Array = fam.get("trees", [0, 1])
@@ -492,7 +504,7 @@ class _B:
 			tree(R.i(x0, x1), R.i(z0, z1), String(fam.get("tree", "")))
 
 	## A skull on the ground (or on a stake top): bone with dark sockets, facing +z.
-	func skull(x: int, y: int, z: int, sz := 4) -> void:
+	func skull(x: int, y: int, z: int, sz := 3) -> void:
 		box(Vector3i(x - sz / 2, y, z - sz / 2), Vector3i(x + sz / 2 - 1, y + sz - 1, z + sz / 2 - 1), &"bone")
 		var dk: int = pal.groups[&"dark"][0]
 		vol.set_voxel(x - 1, y + sz / 2, z + sz / 2 - 1, dk)
@@ -510,7 +522,7 @@ class _B:
 				continue
 			match R.i(0, 3):
 				0:
-					skull(x, y, z, 4)
+					skull(x, y, z, 3)
 				1, 2:
 					var len := R.i(5, 10)
 					var along := R.chance(0.5)
@@ -614,15 +626,14 @@ class _B:
 				var y := vol.get_column_top(x, z) + 1
 				if y <= G + 2:
 					vol.fill_column(x, z, y, y + 1, mason(lin, z, y, x))
-		# forecourt horns of standing stones
+		# forecourt horns of standing stones: a crescent whose ends swing forward
 		for side: int in [-1, 1]:
 			for k in R.i(3, 5):
-				var t := deg_to_rad(15.0 + k * 18.0 + R.f() * 8.0)
-				var x := cx + side * int(hw + 14 + (a * 0.85) * cos(t) * 0.8)
-				var z := zf - 4 + int(a * 0.6 * sin(t))
-				if absi(x - cx) < hw + 10 or z >= Dz - 6:
+				var x := cx + side * (hw + 12 + k * 10 + R.i(-2, 2))
+				var z := zf - 10 + int(k * k * 2.6) + R.i(-2, 2)
+				if absi(x - cx) < hw + 10 or z >= Dz - 6 or x < 6 or x >= W - 6:
 					continue
-				var sh := R.i(16, 30) * s
+				var sh := (R.i(18, 30) - k * 3) * s
 				if h01(x, z) < wear * 0.4:
 					blob(Vector3(x, G, z), Vector3(sh * 0.5, 3.5, 4), kerb, 0.2)
 				else:
@@ -771,7 +782,13 @@ class _B:
 			blob(c, Vector3(a * (0.35 + R.f() * 0.25), hm * (0.3 + R.f() * 0.3), b * (0.3 + R.f() * 0.3)), rock if k % 2 == 0 else rock2, 0.4)
 		for side: int in [-1, 1]:
 			blob(Vector3(cx + side * (hw + 16 + R.i(0, 8)), G + 12, zc + b * 0.85), Vector3(16, 24 * s, 14), rock, 0.4)
-		blob(Vector3(cx, G + wh + 12, zc + b * 0.8), Vector3(hw + 20, 16, 14), rock2, 0.35)
+		blob(Vector3(cx, G + wh + 12, zc + b * 0.8), Vector3(hw + 20, 16, 14), rock, 0.45)
+		for k in R.i(6, 10):
+			var bx := cx + R.i(-a * 3 / 4, a * 3 / 4)
+			var bz := zc + R.i(-b / 2, b / 2)
+			var by := vol.get_column_top(bx, bz)
+			if by > G + 10:
+				blob(Vector3(bx, by - 2, bz), Vector3(R.i(7, 14), R.i(6, 12), R.i(7, 14)), rock, 0.5)
 		# the mouth
 		var n := desc / RISE
 		var going := 10
@@ -825,11 +842,14 @@ class _B:
 		var slope := 1.2 + R.f() * 0.4
 		for z in range(0, Dz):
 			for x in W:
-				var zf := z_face + int(16.0 * (1.0 - pow((x - cx) / (W * 0.5), 2.0)))
+				var zf := z_face + int(16.0 * (1.0 - pow((x - cx) / (W * 0.5), 2.0))) + int((nz(x, 0, 22.0, 3) - 0.5) * 18.0)
 				if z >= zf:
 					continue
-				var h := int(minf((zf - z) * slope, hm * (0.85 + 0.3 * nz(x, z, 20.0))) + (nz(x, z, 9.0, 1) - 0.5) * 8.0 * clampf((zf - z) / 12.0, 0.0, 1.0))
-				hcol(x, z, h, hill, top)
+				var t := clampf((zf - z) * slope / hm, 0.0, 1.0)
+				var sx := 1.0 - 0.75 * pow(absf(x - cx) / (W * 0.5), 2.2)
+				var hh := hm * sx * (0.8 + 0.4 * nz(x, z, 26.0)) * (t * t * (3.0 - 2.0 * t) * 0.6 + t * 0.4)
+				var h := int(hh + (nz(x, z, 9.0, 1) - 0.5) * 8.0 * t)
+				hcol(x, z, fall(x, z, h, 34.0), hill, top)
 		for k in R.i(5, 8):
 			var x := R.i(8, W - 8)
 			if absi(x - cx) < hw + 14:
@@ -1029,7 +1049,7 @@ class _B:
 		for z in range(8, z_t - 8):
 			for x in range(x0 - 10, x1 + 11):
 				var h := int(30.0 * clampf((z_t - 8 - z) / 30.0, 0.0, 1.0) * clampf(1.0 - pow((x - cx) / (cw * 0.55), 4.0), 0.0, 1.0) + nz(x, z, 12.0) * 8.0)
-				hcol(x, z, h, StringName(String(fam.get("soil", "dirt"))), gnd())
+				hcol(x, z, fall(x, z, h, 20.0), StringName(String(fam.get("soil", "dirt"))), gnd())
 		# the court and the broad steps
 		air(Vector3i(x0, flo, z_t + 1), Vector3i(x1, H - 1, zr))
 		box(Vector3i(x0, flo - 1, z_t + 1), Vector3i(x1, flo - 1, z_cf), fl)
@@ -1044,7 +1064,14 @@ class _B:
 			box(Vector3i(xa - 1, G + 3, z_t - 2), Vector3i(xa + 8, G + 5, zr + 2), trim)
 		# the façade with its great door, a portico and its pediment
 		var fz0 := z_t - 9
-		wall(Vector3i(x0, flo - 2, fz0), Vector3i(x1, flo + hc + 10, z_t), walls, true, false)
+		var cwid := hw + 44
+		wall(Vector3i(maxi(x0, cx - cwid), flo - 2, fz0), Vector3i(mini(x1, cx + cwid), flo + hc + 10, z_t), walls, true, false)
+		var wing := flo + int(hc * 0.55)
+		wall(Vector3i(x0, flo - 2, fz0), Vector3i(x1, wing, z_t), walls, true, false)
+		box(Vector3i(x0, wing + 1, fz0 - 1), Vector3i(x1, wing + 3, z_t + 2), trim)
+		box(Vector3i(maxi(x0, cx - cwid) - 2, flo + hc + 11, fz0 - 1), Vector3i(mini(x1, cx + cwid) + 2, flo + hc + 14, z_t + 3), trim)
+		for x in range(maxi(x0, cx - cwid), mini(x1, cx + cwid) + 1, 8):
+			box(Vector3i(x, wing + 4, z_t + 1), Vector3i(x + 3, flo + hc + 10, z_t + 2), trim)
 		var dw := int(2 * hw + 8)
 		var dh := arch_h(dw, wh + 10, arch_kind)
 		arch_cut(cx, flo, dw, dh, arch_kind, fz0 - 2, z_t)
@@ -1127,7 +1154,7 @@ class _B:
 		for z in range(0, Dz):
 			for x in W:
 				var zf := z_face + int(36.0 * pow((x - cx) / (W * 0.5), 2.0)) + int((nz(x, 0, 16.0) - 0.5) * 12.0)
-				var h := int(minf((zf - z) * 4.0, hcl * (0.8 + 0.25 * nz(x, z, 24.0, 2))))
+				var h := fall(x, z, int(minf((zf - z) * 4.0, hcl * (0.8 + 0.25 * nz(x, z, 24.0, 2)))), W * 0.2)
 				if h <= 0:
 					continue
 				var y := G
@@ -1143,7 +1170,10 @@ class _B:
 			if absi(x - cx) < 70:
 				continue
 			var zf := z_face + int(36.0 * pow((x - cx) / (W * 0.5), 2.0))
-			blob(Vector3(x, G + R.i(10, hcl - 20), zf - R.i(0, 12)), Vector3(R.i(10, 18), R.i(10, 20), R.i(8, 14)), rock, 0.45)
+			var bz := zf - R.i(4, 14)
+			var cap := vol.get_column_top(x, bz - 12)
+			if cap > G + 24:
+				blob(Vector3(x, G + R.i(10, cap - G - 8), bz), Vector3(R.i(10, 18), R.i(10, 20), R.i(8, 14)), rock, 0.45)
 		# the dressed panel
 		var pw := mini(int(W * 0.62), 176)
 		var ph := mini(hcl - 18, int(118 * s))
@@ -1428,8 +1458,11 @@ class _B:
 		var lz := z_s - 4
 		box(Vector3i(lx - 2, G, lz - 2), Vector3i(lx + 2, G + 2, lz + 2), trim)
 		vol.fill_column(lx, lz, G + 3, G + 50, pal.pick(metal, 0, 0, 0))
-		box(Vector3i(lx - 2, G + 51, lz - 2), Vector3i(lx + 2, G + 55, lz + 2), &"lamp")
-		box(Vector3i(lx - 3, G + 56, lz - 3), Vector3i(lx + 3, G + 57, lz + 3), metal)
+		box(Vector3i(lx - 2, G + 50, lz - 2), Vector3i(lx + 2, G + 50, lz + 2), metal)
+		box(Vector3i(lx - 1, G + 51, lz - 1), Vector3i(lx + 1, G + 54, lz + 1), &"lamp")
+		for d: Vector2i in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]:
+			vol.fill_column(lx + d.x, lz + d.y, G + 51, G + 54, pal.pick(metal, 0, 0, 0))
+		vol.fill_cone(Vector3(lx, G + 55, lz), 4.0, 4.0, 0.5, ids(metal), 0.0, 1)
 		anchors.lamps.append(Vector3(lx, G + 53, lz))
 		for k in R.i(3, 7):
 			var x := R.i(8, W - 9)
@@ -1454,8 +1487,9 @@ class _B:
 				var t := clampf((zb - z) / 44.0, 0.0, 1.0)
 				if t <= 0.0:
 					continue
-				var h := int(hb * t * t * (3.0 - 2.0 * t) + (nz(x, z, 8.0, 1) - 0.5) * 10.0 * clampf(t * 4.0, 0.0, 1.0))
-				hcol(x, z, h, bank, top)
+				var sx := 1.0 - 0.7 * pow(absf(x - cx) / (W * 0.5), 2.0)
+				var h := int(hb * sx * (0.8 + 0.4 * nz(x, z, 24.0, 5)) * t * t * (3.0 - 2.0 * t) + (nz(x, z, 8.0, 1) - 0.5) * 10.0 * clampf(t * 4.0, 0.0, 1.0))
+				hcol(x, z, fall(x, z, h, 30.0), bank, top)
 		var n := desc / RISE
 		var going := 8
 		var z_m := z_bank + 18
@@ -1507,7 +1541,7 @@ class _B:
 				var lx := x + lean * (yy - y) / sh
 				box(Vector3i(lx, yy, zz), Vector3i(lx + 1, yy, zz + 1), stake)
 			if h01(k, 9) < 0.45:
-				skull(x + lean, y + sh, zz, 4)
+				skull(x + lean, y + sh, zz, 3)
 		# junk and bones
 		var junk := m("junk")
 		for k in R.i(3, 6):
@@ -1535,9 +1569,12 @@ class _B:
 		var pole_z := z_m + 2
 		var py := vol.get_column_top(pole_x, pole_z) + 1
 		box(Vector3i(pole_x, py, pole_z), Vector3i(pole_x + 1, py + 40, pole_z + 1), stake)
-		box(Vector3i(pole_x + 2, py + 22, pole_z), Vector3i(pole_x + 10, py + 38, pole_z), &"canvas")
-		for y in range(py + 26, py + 34):
-			vol.set_voxel(pole_x + 6, y, pole_z, pal.pick(&"paint", 0, 0, 0))
+		for y in range(py + 22, py + 38):
+			var ln := 9 - int(h01(y, 3) * 4.0 * float(py + 38 - y) / 16.0)
+			for x in range(pole_x + 2, pole_x + 2 + ln):
+				vol.set_voxel(x, y, pole_z, pal.pick(&"rag" if pal.groups.has(&"rag") else &"trous", x, y, 0))
+		for y in range(py + 27, py + 33):
+			vol.set_voxel(pole_x + 5 + (y - py - 27) / 2, y, pole_z, pal.groups[&"paint"][0])
 		bones(int(20 * s), 6, z_m - 4, W - 7, Dz - 6)
 		cover_tops(0, 0, W - 1, Dz - 1, StringName(String(fam.get("cover", "moss"))), 0.1, G + 6)
 		path_strip(z_m - 2, floor)
@@ -1644,7 +1681,7 @@ class _B:
 		for k in R.i(4, 6):
 			var ang := R.f() * TAU
 			var d := rb * (0.55 + R.f() * 0.3)
-			blob(Vector3(cx + cos(ang) * d, G + R.i(4, 16), zc + sin(ang) * d), Vector3(R.i(14, 22), R.i(10, 18), R.i(14, 22)), rock2 if k % 2 else rock, 0.4)
+			blob(Vector3(cx + cos(ang) * d, G + R.i(2, 10), zc + sin(ang) * d), Vector3(R.i(9, 15), R.i(6, 11), R.i(9, 15)), rock2 if k % 2 else rock, 0.5)
 		vol.fill_cone(Vector3(cx, G + hc - 20, zc), 40.0, rt * 0.4, rt * 1.4, PackedInt32Array([0]), 0.25, salt % 43)
 		for z in range(zc - int(rt), zc + int(rt) + 1):
 			for x in range(cx - int(rt), cx + int(rt) + 1):
@@ -1715,14 +1752,20 @@ class _B:
 		var floor := m("floor")
 		var z_rf := int(Dz * 0.42)
 		var rz := (Dz - z_rf) * 0.75
-		var rx := bw * 0.5
+		var rx := bw * 0.42
 		var zb := z_rf + rz * 0.5
 		var n := desc / RISE
 		var tl := maxi(10, int(rz * 1.1) / n)
 		# the rock mass behind
-		blob(Vector3(cx, G + hr * 0.35, z_rf - 34), Vector3(bw * 0.55, hr * 0.85, 46), rock, 0.35)
-		for k in R.i(4, 7):
-			blob(Vector3(cx + R.i(-bw / 2, bw / 2), G + R.i(hr / 3, hr), z_rf - R.i(10, 50)), Vector3(R.i(16, 28), R.i(14, 24), R.i(14, 24)), rock2 if k % 2 else rock, 0.45)
+		blob(Vector3(cx, G + hr * 0.3, z_rf - 34), Vector3(bw * 0.55, hr * 0.75, 46), rock, 0.45)
+		for k in R.i(10, 15):
+			var lx := cx + R.i(-bw / 2, bw / 2)
+			var lz := z_rf - R.i(4, 60)
+			var ly := vol.get_column_top(lx, lz)
+			if ly > G:
+				blob(Vector3(lx, ly - 4, lz), Vector3(R.i(12, 22), R.i(5, 9), R.i(10, 18)), rock2 if k % 3 == 0 else rock, 0.55)
+		for side: int in [-1, 1]:
+			blob(Vector3(cx + side * (hw + 22), G + 10, z_rf + 2), Vector3(16, 34, 14), rock, 0.5)
 		blob(Vector3(cx, G + wh - desc + 18, z_rf + 6), Vector3(hw + 26, 16, 18), rock, 0.35)
 		# the hollow, terraced on the way
 		for z in range(z_rf - 2, Dz):
@@ -1753,12 +1796,6 @@ class _B:
 					if vol.get_voxel(x, y, zz) == 0:
 						vol.set_voxel(x, y, zz, pal.ppick(floor, x, y, zz))
 			air(Vector3i(cx - hw, fz, zz), Vector3i(cx + hw - 1, fz + wh - 1, zz))
-		# fangs from the brow at the edges
-		for k in 6:
-			var side := -1 if k % 2 == 0 else 1
-			var x := cx + side * (hw + 2 + (k / 2) * 5)
-			var y := flo + wh + 14
-			vol.fill_taper(Vector3(x, y, z_rf + 6), Vector3(x + side * 2, flo + R.i(8, 26), z_rf + 8), 4.0, 0.8, ids(&"bone" if k < 2 else rock2), salt % 41)
 		way_end(flo, z_back)
 		keep_way(z_back)
 		# a great rib cage and a skull to one side, scattered bones, claw gouges
@@ -1779,13 +1816,16 @@ class _B:
 		var sx := bx - side * 6
 		var sz := bz + 28
 		var sy := vol.get_column_top(sx, sz) + 1
-		blob(Vector3(sx, sy + 6, sz), Vector3(9, 7, 12), &"bone", 0.15)
+		blob(Vector3(sx, sy + 5, sz - 2), Vector3(8, 6, 8), &"bone", 0.2)
+		vol.fill_taper(Vector3(sx, sy + 4, sz + 2), Vector3(sx, sy + 3, sz + 14), 5.0, 3.0, ids(&"bone"), 3)
 		var dk: int = pal.groups[&"dark"][0]
-		for dx: int in [-4, 4]:
-			box(Vector3i(sx + dx - 1, sy + 7, sz + 7), Vector3i(sx + dx + 1, sy + 9, sz + 12), &"dark")
-		for dx: int in [-5, -2, 2, 5]:
-			vol.fill_column(sx + dx, sz + 11, sy, sy + 3, pal.pick(&"bone", 0, 0, 0))
-		bones(int(30 * s), 6, z_rf, W - 7, Dz - 6)
+		for dx: int in [-4, 3]:
+			box(Vector3i(sx + dx, sy + 7, sz + 2), Vector3i(sx + dx + 1, sy + 8, sz + 5), &"dark")
+		for dx: int in [-3, 3]:
+			vol.fill_taper(Vector3(sx + dx, sy + 3, sz + 12), Vector3(sx + dx * 2, sy - 1, sz + 18), 1.5, 0.5, ids(&"bone"), 5)
+		for dx: int in [-6, 6]:
+			vol.fill_taper(Vector3(sx + dx, sy + 9, sz - 4), Vector3(sx + dx * 2, sy + 16, sz - 10), 2.0, 0.6, ids(&"bone"), 7)
+		bones(int(55 * s), 6, z_rf, W - 7, Dz - 6)
 		for k in 3:
 			var gx := cx + side * -1 * (hw + 14) + k * 4
 			for t in 30:

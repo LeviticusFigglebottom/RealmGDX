@@ -7,7 +7,7 @@
   "ash": ["#6a6660", "#57534e", "#7c7872", "#4a4642"],
   "basalt": ["#2e2a28", "#38342f", "#433e39", "#24201e"],
   "turf": ["#5a6a2c", "#4e5e26", "#66783a", "#3e4a20"],
-  "bone": ["#b4ac94", "#c8c0a8", "#dcd6c0", "#9c947c"],
+  "bone": ["#a49a82", "#b6ae96", "#c8c0a8", "#8c846c"],
   "drystone": ["#7a756c", "#686258", "#8c867a", "#5c574f"],
   "rubble": ["#7a7468", "#6a645a", "#8a8478", "#5a554c"],
   "brick": ["#8e4a30", "#7c3f28", "#9c5638", "#6c3622"],
@@ -65,7 +65,7 @@
                     "materials": {"bank": "@soil", "floor": "mud", "junk": "plank", "stake": "wood", "bone": "bone", "roots": "trunk"}},
   "drowned_shaft": {"style": "well_head", "mood": "dark", "w": [84, 92], "d": [84, 92], "h": [14, 20], "grow": 0.04, "descend": 40, "way_w": 24, "way_h": 44,
                     "materials": {"walls": "@masonry", "trim": "@accent", "water": "water", "timber": "oak", "rope": "rope", "floor": "@accent"}},
-  "smoking_vent":  {"style": "cone", "mood": "dark", "w": [120, 140], "d": [120, 140], "h": [56, 72], "grow": 0.06, "descend": 16, "way_w": 24, "way_h": 50,
+  "smoking_vent":  {"style": "cone", "mood": "dark", "w": [116, 136], "d": [120, 140], "h": [76, 96], "grow": 0.06, "descend": 16, "way_w": 24, "way_h": 50,
                     "materials": {"rock": "basalt", "rock2": "drock", "glow": "ember", "ground": "ash", "floor": "ash"}},
   "lair_mouth":    {"style": "maw", "mood": "dark", "w": [140, 156], "d": [150, 166], "h": [66, 80], "grow": 0.05, "descend": 24, "way_w": 56, "way_h": 60,
                     "materials": {"rock": "@rock", "rock2": "drock", "floor": "mud", "bone": "bone", "wood": "deadwood"}}
