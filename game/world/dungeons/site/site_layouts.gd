@@ -88,13 +88,13 @@ class Lay extends RefCounted:
 	func in_grid(c: Vector2i) -> bool:
 		return c.x >= 0 and c.y >= 0 and c.x < cols and c.y < rows
 
-	func free(c: Vector2i) -> bool:
+	func is_free(c: Vector2i) -> bool:
 		return in_grid(c) and not cell.has(c)
 
 	func block_free(b: Rect2i) -> bool:
 		for y in range(b.position.y, b.end.y):
 			for x in range(b.position.x, b.end.x):
-				if not free(Vector2i(x, y)):
+				if not is_free(Vector2i(x, y)):
 					return false
 		return true
 
@@ -151,11 +151,11 @@ class Lay extends RefCounted:
 		var out := {}
 		for x in range(b.position.x, b.end.x):
 			for c: Vector2i in [Vector2i(x, b.position.y - 1), Vector2i(x, b.end.y)]:
-				if free(c):
+				if is_free(c):
 					out[c] = true
 		for y in range(b.position.y, b.end.y):
 			for c: Vector2i in [Vector2i(b.position.x - 1, y), Vector2i(b.end.x, y)]:
-				if free(c):
+				if is_free(c):
 					out[c] = true
 		var ks := out.keys()
 		ks.sort_custom(func(p: Vector2i, q: Vector2i) -> bool: return p.y < q.y or (p.y == q.y and p.x < q.x))
@@ -297,8 +297,8 @@ class Lay extends RefCounted:
 			if String(r.shape) in ["round", "octagon", "tower"]:
 				hx = mini(hx, hz)
 				hz = hx
-			hx = maxi(hx, wmax / 2 + 8)
-			hz = maxi(hz, wmax / 2 + 8)
+			hx = clampi(hx, wmax / 2 + 8, maxi(hx_max, wmax / 2 + 8))
+			hz = clampi(hz, wmax / 2 + 8, maxi(hz_max, wmax / 2 + 8))
 			var cx := margin + b.position.x * pitch + bw / 2
 			var cz := margin + b.position.y * pitch + bd / 2
 			var fx := maxi(0, hx_max - hx)
@@ -536,7 +536,7 @@ static func _axial(L: Lay) -> void:
 				break
 			var c := Vector2i(mid + side * reach, row)
 			var inner := Vector2i(mid + side * (reach - 1), row)
-			if not L.free(c) or not L.cell.has(inner):
+			if not L.is_free(c) or not L.cell.has(inner):
 				continue
 			var fid := L.add1(c, "room", int(L.room(L.cell[inner]).floor_y))
 			L.link(L.cell[inner], fid)
@@ -568,17 +568,11 @@ static func _lattice(L: Lay) -> void:
 			if L.block_free(b):
 				L.add(b, "room")
 				break
-	var cells: Array = []
-	for y in L.rows:
-		for x in L.cols:
-			cells.append(Vector2i(x, y))
-	cells = L.R.shuffled(cells)
-	for c: Vector2i in cells:
-		if L.rooms.size() >= n:
-			break
-		if L.free(c):
-			L.add1(c, "junction")
-	# keep only rooms reachable over adjacency from the entrance (all are, the lattice is dense)
+	# fill outward from the stair: the lattice stays one piece
+	L.grow(L.entry, n, "junction")
+	for r: Dictionary in L.rooms:
+		if String(r.role) == "room" and not _touches(L, String(r.id)):
+			L.room(String(r.id)).role = "junction"
 	L.tree(L.entry, true)
 	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.9), [L.entry])
 	_end_rooms(L, true)
@@ -635,7 +629,7 @@ static func _drift(L: Lay) -> void:
 		var reach := 1
 		while reach <= mid:
 			var c := Vector2i(x, mid + dirn * reach)
-			if L.free(c):
+			if L.is_free(c):
 				var inner: String = L.cell[Vector2i(x, mid + dirn * (reach - 1))]
 				var fy := tier_hi if (dirn < 0 and L.floors.size() > 1) else _fl(L, 0)
 				var id := L.add1(c, "room", fy)
@@ -681,18 +675,11 @@ static func _compound(L: Lay) -> void:
 	var yc := Vector2i((side - yard_size) / 2, (side - yard_size) / 2)
 	var yard := L.add(Rect2i(yc, Vector2i(yard_size, yard_size)), "hall")
 	(L.room(yard).features as Array).append({id = "open_sky"})
-	var gate := Vector2i(side / 2, side - 1)
+	var gate := Vector2i(yc.x, side - 1)
 	L.entry = L.add1(gate, "entrance")
-	var cells: Array = []
-	for y in side:
-		for x in side:
-			cells.append(Vector2i(x, y))
-	cells = L.R.shuffled(cells)
-	for c: Vector2i in cells:
-		if L.rooms.size() >= n:
-			break
-		if L.free(c):
-			L.add1(c, "room")
+	for y in range(yc.y + yard_size, side - 1):
+		L.add1(Vector2i(gate.x, y), "room")
+	L.grow(yard, n, "room")
 	L.tree(L.entry, false)
 	L.loops(clampf(float(L.ctx.loop_ratio) * float(L.K.get("loop_bias", 1.0)), 0.0, 0.8), [L.entry])
 	for e: Dictionary in L.edges:
@@ -736,8 +723,9 @@ static func _concentric(L: Lay) -> void:
 	var step := 1
 	while arc.size() < keep:
 		for s: int in [step, -step]:
-			if arc.size() < keep:
-				arc.append(posmod(gate_i + s, ring.size()))
+			var ri := posmod(gate_i + s, ring.size())
+			if arc.size() < keep and not arc.has(ri):
+				arc.append(ri)
 		step += 1
 	arc.sort()
 	for i: int in arc:
@@ -831,7 +819,7 @@ static func _great_halls(L: Lay) -> void:
 		if L.rooms.size() >= n:
 			break
 		var inner: Vector2i = Vector2i(mid, c.y)
-		if not L.cell.has(inner) or not L.free(c):
+		if not L.cell.has(inner) or not L.is_free(c):
 			continue
 		var id := L.add1(c, "room", hi_tier if L.R.chance(0.5) else _fl(L, 0))
 		L.link(L.cell[inner], id)
@@ -845,7 +833,7 @@ static func _great_halls(L: Lay) -> void:
 			if L.rooms.size() >= n:
 				break
 			var inner := Vector2i(mid + signi(c.x - mid), c.y)
-			if not L.cell.has(inner) or not L.free(c):
+			if not L.cell.has(inner) or not L.is_free(c):
 				continue
 			var id := L.add1(c, "room", int(L.room(L.cell[inner]).floor_y))
 			L.link(L.cell[inner], id)
@@ -879,14 +867,14 @@ static func _stack(L: Lay) -> void:
 	for c: Vector2i in orth:
 		if L.rooms.size() >= n:
 			break
-		if L.free(c):
+		if L.is_free(c):
 			var id := L.add1(c, "room")
 			L.link(well, id)
 	var corners := L.R.shuffled([Vector2i(0, 0), Vector2i(2, 0), Vector2i(0, 2), Vector2i(2, 2)])
 	for c: Vector2i in corners:
 		if L.rooms.size() >= n:
 			break
-		if not L.free(c):
+		if not L.is_free(c):
 			continue
 		var nbs: Array = []
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -922,7 +910,7 @@ static func _channel_grid(L: Lay) -> void:
 	for c: Vector2i in cells:
 		if L.rooms.size() >= n:
 			break
-		if L.free(c):
+		if L.is_free(c):
 			var corner := (c.x == 0 or c.x == c_cols - 1) and (c.y == 0 or c.y == c_rows - 1)
 			var id := L.add1(c, "room" if corner else "junction")
 			if corner:
@@ -975,18 +963,17 @@ static func _terraced(L: Lay) -> void:
 	for y in side:
 		for x in side:
 			var c := Vector2i(x, y)
-			if L.free(c):
+			if L.is_free(c):
 				ring.append(c)
 	var gate := Vector2i(side / 2, side - 1)
 	var top_tier := int(L.floors[L.floors.size() - 1])
 	L.entry = L.add1(gate, "entrance", top_tier)
-	ring = L.R.shuffled(ring)
-	for c: Vector2i in ring:
-		if L.rooms.size() >= n:
-			break
-		if L.free(c):
+	# ledges grow round the rim from the gate, each on a tier of its own
+	var grown := L.grow(L.entry, n - 1, "room")
+	for id: String in grown:
+		if id != L.entry:
 			var t := L.R.i(1, L.floors.size() - 1) if L.floors.size() > 1 else 0
-			L.add1(c, "room", _fl(L, t))
+			L.room(id).floor_y = _fl(L, t)
 	# the ledges join along the ring (tree), then some come down to the lake by stair or winch bridge
 	var ring_ids: Array = []
 	for r: Dictionary in L.rooms:
@@ -1024,13 +1011,17 @@ static func _terraced(L: Lay) -> void:
 			var e := L.link(id, hub, true)
 			if not e.is_empty() and L.R.chance(0.5):
 				e.kind = "bridge"
-	for id: String in ring_ids:
-		if not seen.has(id):
-			for nb: String in L.neighbours(id):
-				if seen.has(nb):
-					L.link(nb, id)
-					seen[id] = true
-					break
+	var more := true
+	while more:
+		more = false
+		for id: String in ring_ids:
+			if not seen.has(id):
+				for nb: String in L.neighbours(id):
+					if seen.has(nb) or nb == hub:
+						L.link(nb, id)
+						seen[id] = true
+						more = true
+						break
 	if bool(L.ctx.last):
 		L.boss = hub
 	else:
@@ -1054,6 +1045,10 @@ static func _den(L: Lay) -> void:
 		if L.degree(id) == 1 and id != L.entry:
 			L.room(id).role = "side"
 	_end_rooms(L, true)
+
+
+static func _touches(L: Lay, id: String) -> bool:
+	return not L.neighbours(id).is_empty()
 
 
 ## Common: the farthest room is the boss room (last level) or the way down; the biggest block is preferred for the

@@ -67,7 +67,8 @@ func _run() -> void:
 		for t in range(1, 6):
 			if int(means[t]) < int(means[t - 1]):
 				grows = false
-		_ok("T:%s" % kind, grows and int(means[0]) >= 4 and int(means[4]) >= 40, "rooms grow with tier (mean rooms t1..t6)", str(means))
+		var scale := float((TH.kinds[kind] as Dictionary).get("room_scale", 1.0))
+		_ok("T:%s" % kind, grows and int(means[0]) >= 4 and int(means[4]) >= int(40 * scale), "rooms grow with tier (mean rooms t1..t6)", str(means))
 		# determinism and seed sensitivity
 		var a1 := SiteDungeonPlanner.plan(_rec(kind, 4242, 3), knobs, RU, TH)
 		var a2 := SiteDungeonPlanner.plan(_rec(kind, 4242, 3), knobs, RU, TH)

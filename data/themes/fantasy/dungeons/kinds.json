@@ -140,9 +140,9 @@
    "origin_story": "crypt",
    "style": "lattice",
    "entrance": "crypt_stair",
-   "pitch": 60,
+   "pitch": 64,
    "room_half": [
-    10,
+    12,
     16
    ],
    "corridor_w": [
@@ -1180,14 +1180,14 @@
    "origin_story": "cave",
    "style": "burrow",
    "entrance": "warren_hole",
-   "pitch": 58,
+   "pitch": 64,
    "room_half": [
-    11,
-    18
+    12,
+    16
    ],
    "corridor_w": [
     20,
-    22
+    20
    ],
    "corridor_h": 36,
    "loop_bias": 1.6,

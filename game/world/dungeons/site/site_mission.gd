@@ -148,8 +148,13 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 		var lb: Array = path_locks.get(e.b, [])
 		if _same(la, lb):
 			continue
-		# deep side = the one with more locks behind it; one-way when the shallow side's locks are a subset
-		var deep := String(e.a) if la.size() > lb.size() else String(e.b)
+		# deep side = the superset side; one-way only when the shallow side's locks are a subset, else walled up
+		var a_sup := _subset(lb, la)
+		var b_sup := _subset(la, lb)
+		if not a_sup and not b_sup:
+			e.kind = "walled"
+			continue
+		var deep := String(e.a) if a_sup else String(e.b)
 		var shallow := String(e.b) if deep == String(e.a) else String(e.a)
 		e.kind = "oneway"
 		e["from"] = deep
@@ -157,7 +162,10 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 
 	# --- the shortcut back toward the entrance
 	var best_sc: Dictionary = {}
+	var walk: Dictionary = SiteDungeonLint.solve(plan, entrance, {}).steps
 	for o: Dictionary in oneways:
+		if int(walk.get(o.shallow, 0)) >= int(walk.get(o.deep, 0)):
+			continue
 		if best_sc.is_empty() or int(o.gain) > int(best_sc.gain) or (int(o.gain) == int(best_sc.gain) and int(depth_of.get(o.shallow, 0)) < int(depth_of.get(best_sc.shallow, 0))):
 			best_sc = o
 	if not best_sc.is_empty() and int(best_sc.gain) > 0 and _lvl(String(best_sc.deep)) == plan.levels.size() - 1:
@@ -280,7 +288,9 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 			if have >= n_mech:
 				break
 			var r: Dictionary = room(plan, id)
-			if String(r.role) in ["hall", "room", "junction"] and _lvl(id) < plan.levels.size() - 1 and R.chance(0.5):
+			var here: Dictionary = plan.levels[_lvl(id)]
+			var same_zone := _same(path_locks.get(id, []), path_locks.get(String(here.exit_down), ["?"]))
+			if same_zone and String(r.role) in ["hall", "room", "junction"] and _lvl(id) < plan.levels.size() - 1 and R.chance(0.5):
 				var nxt: Dictionary = plan.levels[_lvl(id) + 1]
 				var link := {id = "K%02d" % (plan.links as Array).size(), from_level = _lvl(id), from_room = id,
 					to_level = _lvl(id) + 1, to_room = String(nxt.entry), kind = "drop", oneway = true, shortcut = false}
@@ -361,7 +371,7 @@ static func graph(plan: Dictionary) -> Dictionary:
 		(G[e.a] as Array).append([e.b, e.id, bool(e.loop)])
 		(G[e.b] as Array).append([e.a, e.id, bool(e.loop)])
 	for k: Dictionary in plan.links:
-		if bool(k.get("oneway", false)):
+		if bool(k.get("oneway", false)) or not G.has(String(k.from_room)) or not G.has(String(k.to_room)):
 			continue
 		(G[k.from_room] as Array).append([k.to_room, k.id, false])
 		(G[k.to_room] as Array).append([k.from_room, k.id, false])
@@ -422,6 +432,13 @@ static func _path_locks(plan: Dictionary, tree: Dictionary, root: String) -> Dic
 				ls.append(String(e.lock))
 		out[id] = ls
 	return out
+
+
+static func _subset(small: Array, big: Array) -> bool:
+	for x: Variant in small:
+		if not big.has(x):
+			return false
+	return true
 
 
 static func _same(a: Array, b: Array) -> bool:

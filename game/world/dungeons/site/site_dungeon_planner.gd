@@ -118,6 +118,8 @@ static func plan(record: Dictionary, knobs: Dictionary, p_rules: Dictionary = {}
 				er.role = "stair_up" if String(er.role) in ["entrance", "room", "junction"] else String(er.role)
 
 	SiteMission.apply(p, K, TR, knobs, R.fork(K_MISSION))
+	for L: Dictionary in p.levels:
+		L.edges = (L.edges as Array).filter(func(e: Dictionary) -> bool: return String(e.kind) != "walled")
 	_purposes(p, K, R.fork(K_PURPOSE))
 	_occupants(p, K, TH, R.fork(K_OCCUPANTS))
 	_story(p, record, K, R.fork(K_STORY))
