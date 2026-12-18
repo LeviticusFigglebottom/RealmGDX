@@ -697,12 +697,29 @@ func _on_ally_hit(hit: Dictionary) -> void:
 	var m := b.member(slot, mid)
 	var tid := String(hit.get("target_id", ""))
 	var shares := damage_shares(tid, who)
+	var dl := _deeds_ledger()
+	var captain := tid == ValleyDeeds.CAPTAIN_KEY and dl != null and bool(dl.call(&"captain_alive"))
 	var d := _record_kill(slot, m, hit, shares)
 	kill_log.append({"slot": slot, "member": mid, "target_id": tid, "target_kind": String(hit.get("target_kind", "")),
 		"deed": d, "shares": shares})
 	b.member_kill(slot, mid)
+	if captain:
+		_captain_deed(slot, mid, int(d.get("store_agent", member_person(slot, m))), hit.get("spark_pos", Vector3.ZERO))
 	if not m.is_empty():
 		_bark(slot, mid, WarBandData.pick(WarBandData.barks("kill"), b.world_seed, slot * 1000 + int(m["num"]), kill_log.size(), 0))
+
+
+## The crag captain fell to a member: the M4 captain deed for the leader's slot, the member its agent
+## (ValleyDeeds.band_slew_captain); the local player's presenter refreshes the atlas and autosaves as for his own kill.
+func _captain_deed(slot: int, mid: String, agent: int, at: Vector3) -> void:
+	var dl := _deeds_ledger()
+	if dl == null:
+		return
+	var rec: Dictionary = dl.call(&"band_slew_captain", slot, agent, at, mid)
+	if slot == local_slot() and host != null and host.has_method(&"_deeds_presenter"):
+		var pres: Variant = host.call(&"_deeds_presenter")
+		if pres != null and (pres as Object).has_method(&"on_band_deed"):
+			(pres as Object).call(&"on_band_deed", rec)
 
 
 func _store() -> Object:

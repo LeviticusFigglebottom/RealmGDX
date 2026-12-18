@@ -295,129 +295,198 @@ func _init_default_world() -> void:
 ## Bind live Chronicle realms, settlements, and seated notable councillors (exact 64-bit EntityIds).
 ## Councillors are the realm's own sworn notables (liege == realm id), rulers/heirs/nobles/officials first.
 ## Safe to call again (ValleyRankVerbs refreshes it each Chronicle day): motions and enacted policies are kept.
+## One-shot form of the resumable bind (bind_chronicle_begin + bind_chronicle_step until done): the same result.
 func bind_chronicle(chronicle: Object) -> Dictionary:
-	if chronicle == null or not chronicle.has_method(&"get_realms") or not chronicle.has_method(&"get_settlements"):
-		return {"ok": false, "error": "invalid Chronicle object", "faction_keys": [], "settlement_ids": []}
+	var job := bind_chronicle_begin(chronicle)
+	while not bind_chronicle_step(job):
+		pass
+	return job["result"]
 
-	var realms: Array = chronicle.call(&"get_realms")
-	var setls: Array = chronicle.call(&"get_settlements")
-	var notables: Array = chronicle.call(&"get_notables", COUNCIL_NOTABLE_SCAN) if chronicle.has_method(&"get_notables") else []
-	# P5: each realm's council is its own sworn notables (liege == realm id), the realm's officers first.
-	var sworn_by_realm: Dictionary = {}
-	for n_v: Variant in notables:
+
+## Realms registered per bind_chronicle_step; settlements bound per step (ValleyRankVerbs slices the daily re-read
+## across frames, ValleySession.pump_p5_day).
+const BIND_REALMS_PER_STEP := 4
+const BIND_SETTLEMENTS_PER_STEP := 48
+
+
+## A resumable bind_chronicle: run bind_chronicle_step(job) until it returns true; job["result"] is then what
+## bind_chronicle returns. The Chronicle is read in the first steps (realms and settlements together, then the
+## notables), so a job split over frames binds one Chronicle state as long as the Chronicle does not move between them.
+func bind_chronicle_begin(chronicle: Object) -> Dictionary:
+	var job := {"phase": "read", "chronicle": chronicle, "result": {}}
+	if chronicle == null or not chronicle.has_method(&"get_realms") or not chronicle.has_method(&"get_settlements"):
+		job["phase"] = "done"
+		job["result"] = {"ok": false, "error": "invalid Chronicle object", "faction_keys": [], "settlement_ids": []}
+	return job
+
+
+## One slice of a bind_chronicle_begin job. True when the job is done (job["result"] set).
+func bind_chronicle_step(job: Dictionary) -> bool:
+	match String(job["phase"]):
+		"done":
+			return true
+		"read":
+			var ch: Object = job["chronicle"]
+			job["realms"] = ch.call(&"get_realms")
+			job["setls"] = ch.call(&"get_settlements")
+			job["phase"] = "notables"
+		"notables":
+			var ch2: Object = job["chronicle"]
+			var notables: Array = ch2.call(&"get_notables", COUNCIL_NOTABLE_SCAN) if ch2.has_method(&"get_notables") else []
+			# P5: each realm's council is its own sworn notables (liege == realm id), the realm's officers first.
+			var sworn_by_realm: Dictionary = {}
+			for n_v: Variant in notables:
+				if not (n_v is Dictionary):
+					continue
+				var lg := int((n_v as Dictionary).get("liege", 0))
+				if lg == 0 or int((n_v as Dictionary).get("id", 0)) <= 0 or String((n_v as Dictionary).get("role", "")) == "child":
+					continue
+				if not sworn_by_realm.has(lg):
+					sworn_by_realm[lg] = []
+				(sworn_by_realm[lg] as Array).append(n_v)
+			job["sworn_by_realm"] = sworn_by_realm
+			job["sort_keys"] = sworn_by_realm.keys()
+			job["i"] = 0
+			job["phase"] = "sort"
+		"sort":
+			var sbr: Dictionary = job["sworn_by_realm"]
+			var sk: Array = job["sort_keys"]
+			var i0 := int(job["i"])
+			var i1 := mini(sk.size(), i0 + BIND_REALMS_PER_STEP * 2)
+			for k in range(i0, i1):
+				(sbr[sk[k]] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+					var pa := _council_role_priority(String(a.get("role", "")))
+					var pb := _council_role_priority(String(b.get("role", "")))
+					if pa != pb:
+						return pa < pb
+					return int(a.get("id", 0)) < int(b.get("id", 0))
+				)
+			job["i"] = i1
+			if i1 >= sk.size():
+				job["i"] = 0
+				job["realm_key_by_id"] = {}
+				job["faction_keys"] = [] as Array[String]
+				job["realm_ids"] = [] as Array[int]
+				job["phase"] = "realms"
+		"realms":
+			var realms: Array = job["realms"]
+			var i0 := int(job["i"])
+			var i1 := mini(realms.size(), i0 + BIND_REALMS_PER_STEP)
+			for k in range(i0, i1):
+				_bind_realm(job, realms[k])
+			job["i"] = i1
+			if i1 >= realms.size():
+				job["i"] = 0
+				job["setl_ids"] = [] as Array[int]
+				job["slot_ids"] = active_slots()
+				job["phase"] = "settlements"
+		"settlements":
+			var setls: Array = job["setls"]
+			var i0 := int(job["i"])
+			var i1 := mini(setls.size(), i0 + BIND_SETTLEMENTS_PER_STEP)
+			var rkbi: Dictionary = job["realm_key_by_id"]
+			var setl_ids: Array[int] = job["setl_ids"]
+			for k in range(i0, i1):
+				var s_v: Variant = setls[k]
+				if not (s_v is Dictionary):
+					continue
+				var s: Dictionary = s_v
+				var sid := int(s.get("id", 0))
+				if sid <= 0:
+					continue
+				var owner_id := int(s.get("owner", 0))
+				var ctrl := String(rkbi.get(owner_id, "iron_crown"))
+				settlements[sid] = {
+					"id": sid,
+					"name": String(s.get("name", "Settlement")),
+					"controlling_faction": ctrl,
+				}
+				setl_ids.append(sid)
+				for slot_id: int in job["slot_ids"]:
+					if not _slots.has(slot_id):
+						continue
+					var smap: Dictionary = _slots[slot_id]["settlements"]
+					if not smap.has(sid):
+						smap[sid] = _make_blank_settlement_rep(sid)
+			job["i"] = i1
+			if i1 >= setls.size():
+				job["result"] = {
+					"ok": true,
+					"realm_ids": job["realm_ids"],
+					"faction_keys": job["faction_keys"],
+					"settlement_ids": setl_ids,
+				}
+				for k2: String in ["chronicle", "realms", "setls", "sworn_by_realm", "sort_keys", "realm_key_by_id", "slot_ids"]:
+					job.erase(k2)
+				job["phase"] = "done"
+				return true
+	return false
+
+
+func _bind_realm(job: Dictionary, r_v: Variant) -> void:
+	if not (r_v is Dictionary):
+		return
+	var r: Dictionary = r_v
+	if not bool(r.get("alive", true)):
+		return
+	var rid := int(r.get("id", 0))
+	if rid <= 0:
+		return
+	var axes := CompanionParty.TRAIT_AXES
+	var fid := "chron_realm_%d" % int(r.get("serial", rid & 0xFFFF))
+	(job["realm_key_by_id"] as Dictionary)[rid] = fid
+	(job["realm_ids"] as Array).append(rid)
+
+	var councillors: Array = []
+	for n_v: Variant in ((job["sworn_by_realm"] as Dictionary).get(rid, []) as Array):
+		if councillors.size() >= 5:
+			break
 		if not (n_v is Dictionary):
 			continue
-		var lg := int((n_v as Dictionary).get("liege", 0))
-		if lg == 0 or int((n_v as Dictionary).get("id", 0)) <= 0 or String((n_v as Dictionary).get("role", "")) == "child":
+		var n: Dictionary = n_v
+		var nid := int(n.get("id", 0))
+		if nid <= 0:
 			continue
-		if not sworn_by_realm.has(lg):
-			sworn_by_realm[lg] = []
-		(sworn_by_realm[lg] as Array).append(n_v)
-	for lg_k: Variant in sworn_by_realm.keys():
-		(sworn_by_realm[lg_k] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-			var pa := _council_role_priority(String(a.get("role", "")))
-			var pb := _council_role_priority(String(b.get("role", "")))
-			if pa != pb:
-				return pa < pb
-			return int(a.get("id", 0)) < int(b.get("id", 0))
-		)
-
-	var realm_key_by_id: Dictionary = {}
-	var faction_keys: Array[String] = []
-	var realm_ids: Array[int] = []
-	var axes := CompanionParty.TRAIT_AXES
-
-	for r_v: Variant in realms:
-		if not (r_v is Dictionary):
-			continue
-		var r: Dictionary = r_v
-		if not bool(r.get("alive", true)):
-			continue
-		var rid := int(r.get("id", 0))
-		if rid <= 0:
-			continue
-		var fid := "chron_realm_%d" % int(r.get("serial", rid & 0xFFFF))
-		realm_key_by_id[rid] = fid
-		realm_ids.append(rid)
-
-		var councillors: Array = []
-		for n_v: Variant in (sworn_by_realm.get(rid, []) as Array):
-			if councillors.size() >= 5:
-				break
-			if not (n_v is Dictionary):
-				continue
-			var n: Dictionary = n_v
-			var nid := int(n.get("id", 0))
-			if nid <= 0:
-				continue
-			var n_traits: Dictionary = {}
-			var raw_t: Variant = n.get("traits", PackedInt32Array())
-			for i in axes.size():
-				var tv := 0
-				if raw_t is PackedInt32Array and i < (raw_t as PackedInt32Array).size():
-					tv = clampi(int((raw_t as PackedInt32Array)[i]), -100, 100)
-				elif raw_t is Array and i < (raw_t as Array).size():
-					tv = clampi(int((raw_t as Array)[i]), -100, 100)
-				n_traits[axes[i]] = tv
-			councillors.append({
-				"id": nid,
-				"name": String(n.get("name", "Councillor")),
-				"role": String(n.get("role", "councillor")),
-				"traits": n_traits,
-			})
-
-		var prev_motions: Variant = (factions[fid] as Dictionary).get("motions") if factions.has(fid) else null
-		var prev_enacted: Variant = (factions[fid] as Dictionary).get("enacted_policies") if factions.has(fid) else null
-		register_faction({
-			"id": fid,
-			"name": String(r.get("name", fid)),
-			"kind": "realm",
-			"lawful": true,
-			"max_infamy_for_rank": 350,
-			"rivals": [],
-			"allies": [],
-			"ethos": {"bold": 35, "kind": 20, "honest": 55, "greedy": 20, "pious": 25, "ambitious": 45, "loyal": 65, "hot": -10},
-			"councillors": councillors,
-			"chronicle_faction_id": rid,
-			"chronicle_capital_id": int(r.get("capital", 0)),
-			"chronicle_leader_id": int(r.get("leader", 0)),
+		var n_traits: Dictionary = {}
+		var raw_t: Variant = n.get("traits", PackedInt32Array())
+		for i in axes.size():
+			var tv := 0
+			if raw_t is PackedInt32Array and i < (raw_t as PackedInt32Array).size():
+				tv = clampi(int((raw_t as PackedInt32Array)[i]), -100, 100)
+			elif raw_t is Array and i < (raw_t as Array).size():
+				tv = clampi(int((raw_t as Array)[i]), -100, 100)
+			n_traits[axes[i]] = tv
+		councillors.append({
+			"id": nid,
+			"name": String(n.get("name", "Councillor")),
+			"role": String(n.get("role", "councillor")),
+			"traits": n_traits,
 		})
-		# A re-bind (the daily refresh) keeps the council's open motions and enacted policies.
-		if prev_motions is Dictionary:
-			(factions[fid] as Dictionary)["motions"] = prev_motions
-		if prev_enacted is Array:
-			(factions[fid] as Dictionary)["enacted_policies"] = prev_enacted
-		(factions[fid] as Dictionary)["chronicle_wars"] = int(r.get("wars", 0))
-		(factions[fid] as Dictionary)["chronicle_alive"] = true
-		faction_keys.append(fid)
 
-	var setl_ids: Array[int] = []
-	for s_v: Variant in setls:
-		if not (s_v is Dictionary):
-			continue
-		var s: Dictionary = s_v
-		var sid := int(s.get("id", 0))
-		if sid <= 0:
-			continue
-		var owner_id := int(s.get("owner", 0))
-		var ctrl := String(realm_key_by_id.get(owner_id, "iron_crown"))
-		settlements[sid] = {
-			"id": sid,
-			"name": String(s.get("name", "Settlement")),
-			"controlling_faction": ctrl,
-		}
-		setl_ids.append(sid)
-		for slot_id: int in active_slots():
-			var smap: Dictionary = _slots[slot_id]["settlements"]
-			if not smap.has(sid):
-				smap[sid] = _make_blank_settlement_rep(sid)
-
-	return {
-		"ok": true,
-		"realm_ids": realm_ids,
-		"faction_keys": faction_keys,
-		"settlement_ids": setl_ids,
-	}
+	var prev_motions: Variant = (factions[fid] as Dictionary).get("motions") if factions.has(fid) else null
+	var prev_enacted: Variant = (factions[fid] as Dictionary).get("enacted_policies") if factions.has(fid) else null
+	register_faction({
+		"id": fid,
+		"name": String(r.get("name", fid)),
+		"kind": "realm",
+		"lawful": true,
+		"max_infamy_for_rank": 350,
+		"rivals": [],
+		"allies": [],
+		"ethos": {"bold": 35, "kind": 20, "honest": 55, "greedy": 20, "pious": 25, "ambitious": 45, "loyal": 65, "hot": -10},
+		"councillors": councillors,
+		"chronicle_faction_id": rid,
+		"chronicle_capital_id": int(r.get("capital", 0)),
+		"chronicle_leader_id": int(r.get("leader", 0)),
+	})
+	# A re-bind (the daily refresh) keeps the council's open motions and enacted policies.
+	if prev_motions is Dictionary:
+		(factions[fid] as Dictionary)["motions"] = prev_motions
+	if prev_enacted is Array:
+		(factions[fid] as Dictionary)["enacted_policies"] = prev_enacted
+	(factions[fid] as Dictionary)["chronicle_wars"] = int(r.get("wars", 0))
+	(factions[fid] as Dictionary)["chronicle_alive"] = true
+	(job["faction_keys"] as Array).append(fid)
 
 
 static func _council_role_priority(role: String) -> int:

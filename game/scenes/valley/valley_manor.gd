@@ -37,6 +37,7 @@ var meta: Dictionary = {}                # estate_id -> {building_id, days, levy
 var last_day_usec := 0
 var max_day_usec := 0
 var _pending: Dictionary = {}            # staged snapshot while a load lands
+var _tick_override := -1                 # the tick a sliced day began at, while its steps run
 
 
 static func live_cfg() -> Dictionary:
@@ -83,6 +84,8 @@ func _chronicle() -> Object:
 
 
 func now_tick() -> int:
+	if _tick_override >= 0:
+		return _tick_override               # a sliced day runs at the tick it began (day_step)
 	var ch := _chronicle()
 	return int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0
 
@@ -381,8 +384,14 @@ func raid_outlook(eid: int) -> Dictionary:
 		"unrest_bp": unrest_bp, "besieged": besieged, "owner": owner}
 
 
-## Re-reads the estate's grain index (price board), tax rate (realm) and realm from the Chronicle.
+## Re-reads the estate's grain index (price board), tax rate (realm) and realm from the Chronicle, and its raid outlook.
 func _refresh_live_numbers(eid: int) -> void:
+	_refresh_prices_tax(eid)
+	_refresh_outlook(eid)
+
+
+## The grain index, realm and tax part of _refresh_live_numbers.
+func _refresh_prices_tax(eid: int) -> void:
 	var est: Dictionary = sim.estates[eid]
 	var m: Dictionary = meta[eid]
 	var sid := int(est["chronicle_settlement_id"])
@@ -406,6 +415,11 @@ func _refresh_live_numbers(eid: int) -> void:
 	else:
 		tax += int(realm.get("wars", 0)) * int(RankPrivileges.knob(session, "player.manor_war_tax", 150))
 	est["tax_rate_bp"] = clampi(tax, 0, 5000)
+
+
+## The raid outlook part of _refresh_live_numbers (risk and strength from the Chronicle's hosts and unrest).
+func _refresh_outlook(eid: int) -> void:
+	var m: Dictionary = meta[eid]
 	var out := raid_outlook(eid)
 	m["risk_bp"] = int(out["risk_bp"])
 	m["strength"] = int(out["strength"])
@@ -417,37 +431,104 @@ func _levy_active(eid: int) -> bool:
 
 
 ## LivingClock.day_rolled: each estate rolls its raids for the days crossed and keeps its weekly reckoning.
-func on_day(_day_start: int = 0, days: int = 1) -> Dictionary:
+## One-shot form of the resumable day (day_begin + day_step until done): the same result. `usec` is the work's time;
+## the live valley slices it across frames instead (ValleySession.pump_p5_day).
+func on_day(day_start: int = 0, days: int = 1) -> Dictionary:
+	var job := day_begin(day_start, days)
+	while not day_step(job):
+		pass
+	return job["result"]
+
+
+## A resumable estate day: run day_step(job) until it returns true; job["result"] is then on_day's result. The day
+## is the one it began on (the tick is held while its steps run). Per estate, in order: the price board, realm and
+## tax; the raid outlook; the raids for the days crossed; each week's reckoning; the P page.
+func day_begin(_day_start: int = 0, days: int = 1) -> Dictionary:
+	var job := {"phase": "start", "days": days, "usec": 0, "max_step_usec": 0, "steps": 0, "result": {}}
 	if sim == null or sim.estates.is_empty():
-		return {"ok": true, "estates": 0}
+		job["phase"] = "done"
+		job["result"] = {"ok": true, "estates": 0}
+	return job
+
+
+## One slice of a day_begin job. True when done (job["result"] set). Each slice's time is added to job["usec"].
+func day_step(job: Dictionary) -> bool:
+	if String(job["phase"]) == "done":
+		return true
 	var t0 := Time.get_ticks_usec()
-	ensure_sim()
-	var d := clampi(days, 1, MAX_DAYS_PER_ROLL)
-	var day0 := today() - d + 1
-	var out: Array = []
-	for eid: int in sim.list_estate_ids():
-		var est: Dictionary = sim.estates[eid]
-		if bool(est.get("sold", false)) or not meta.has(eid):
-			continue
-		_refresh_live_numbers(eid)
-		var m: Dictionary = meta[eid]
-		var raids: Array = []
-		for k in d:
-			var day := day0 + k
-			var roll := RealmRng.draw_int_range(int(session.get(&"world_seed")), eid, RealmRng.STREAM_MON_RAID, day, 0, 0, BP - 1)
-			m["raids_rolled"] = int(m["raids_rolled"]) + 1
-			if roll < int(m["risk_bp"]):
-				raids.append(_raid(eid, int(m["strength"]), day))
-		m["days"] = int(m["days"]) + d
-		var weeks: Array = []
-		while int(m["days"]) >= DAYS_PER_WEEK:
-			m["days"] = int(m["days"]) - DAYS_PER_WEEK
-			weeks.append(_week(eid))
-		_sync_page(eid)
-		out.append({"estate_id": eid, "raids": raids, "weeks": weeks})
-	last_day_usec = Time.get_ticks_usec() - t0
-	max_day_usec = maxi(max_day_usec, last_day_usec)
-	return {"ok": true, "estates": out.size(), "results": out, "usec": last_day_usec}
+	_tick_override = int(job.get("tick", -1))
+	var done := _day_slice(job)
+	_tick_override = -1
+	var dt := Time.get_ticks_usec() - t0
+	job["usec"] = int(job["usec"]) + dt
+	job["max_step_usec"] = maxi(int(job["max_step_usec"]), dt)
+	job["steps"] = int(job["steps"]) + 1
+	if done:
+		last_day_usec = int(job["usec"])
+		max_day_usec = maxi(max_day_usec, last_day_usec)
+		(job["result"] as Dictionary)["usec"] = last_day_usec
+		(job["result"] as Dictionary)["max_step_usec"] = int(job["max_step_usec"])
+		(job["result"] as Dictionary)["steps"] = int(job["steps"])
+	return done
+
+
+func _day_slice(job: Dictionary) -> bool:
+	match String(job["phase"]):
+		"start":
+			ensure_sim()
+			job["tick"] = now_tick()
+			var d := clampi(int(job["days"]), 1, MAX_DAYS_PER_ROLL)
+			job["d"] = d
+			job["day0"] = (int(job["tick"]) / TICKS_PER_DAY) - d + 1
+			job["eids"] = sim.list_estate_ids()
+			job["i"] = -1
+			job["out"] = []
+			job["phase"] = "next"
+		"next":
+			var eids: Array = job["eids"]
+			var i := int(job["i"]) + 1
+			while i < eids.size():
+				var est: Dictionary = sim.estates[int(eids[i])]
+				if not bool(est.get("sold", false)) and meta.has(int(eids[i])):
+					break
+				i += 1
+			job["i"] = i
+			if i >= eids.size():
+				job["result"] = {"ok": true, "estates": (job["out"] as Array).size(), "results": job["out"]}
+				job["phase"] = "done"
+				return true
+			job["eid"] = int(eids[i])
+			_refresh_prices_tax(int(job["eid"]))
+			job["phase"] = "outlook"
+		"outlook":
+			_refresh_outlook(int(job["eid"]))
+			job["phase"] = "raids"
+		"raids":
+			var eid := int(job["eid"])
+			var m: Dictionary = meta[eid]
+			var d2 := int(job["d"])
+			var raids: Array = []
+			for k in d2:
+				var day := int(job["day0"]) + k
+				var roll := RealmRng.draw_int_range(int(session.get(&"world_seed")), eid, RealmRng.STREAM_MON_RAID, day, 0, 0, BP - 1)
+				m["raids_rolled"] = int(m["raids_rolled"]) + 1
+				if roll < int(m["risk_bp"]):
+					raids.append(_raid(eid, int(m["strength"]), day))
+			m["days"] = int(m["days"]) + d2
+			job["raids"] = raids
+			job["weeks"] = []
+			job["phase"] = "weeks"
+		"weeks":
+			var eid2 := int(job["eid"])
+			var m2: Dictionary = meta[eid2]
+			if int(m2["days"]) >= DAYS_PER_WEEK:
+				m2["days"] = int(m2["days"]) - DAYS_PER_WEEK
+				(job["weeks"] as Array).append(_week(eid2))
+			else:
+				_sync_page(eid2)
+				(job["out"] as Array).append({"estate_id": eid2, "raids": job["raids"], "weeks": job["weeks"]})
+				job["phase"] = "next"
+	return false
 
 
 func _raid(eid: int, strength: int, day: int) -> Dictionary:

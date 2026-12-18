@@ -100,6 +100,8 @@ func _init() -> void:
 ## the session (adapters, bound callables) and each other, so the graph was a ring of reference cycles and every
 ## valley's session (about 125 MB) outlived it. Dropping the session's own object members breaks them.
 func release() -> void:
+	_p5_jobs.clear()
+	_p5_stop_pump()
 	for pr: Dictionary in get_property_list():
 		if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and int(pr["type"]) == TYPE_OBJECT:
 			set(pr["name"], null)
@@ -799,7 +801,8 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 
 
 ## P5: the Council page's notables and political verbs (NotablesV2Sim seeded from the live Chronicle; the verbs
-## gated by the slot's ledger rank, rank verb council_seat). Built on first use; not saved yet (README).
+## gated by the slot's ledger rank, rank verb council_seat). Built on first use; saved through ValleyPeopleSave's
+## valley_politics (NOTB: the shared notables and lobby tallies, each slot's political ledger), applied when built.
 func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> void:
 	if hub_notables == null:
 		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
@@ -809,6 +812,9 @@ func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> 
 			return
 		var rv := ValleyRankVerbs.of(self)
 		hub_political = RankGatedPoliticalActions.new(hub_notables, notice_feed, Callable(rv, &"gate") if rv != null else Callable())
+		var perr := ValleyPeopleSave.apply_politics(self)  # a loaded journey's Council politics
+		if perr != "":
+			push_warning("ValleySession: %s" % perr)
 	if hub_political != null and not hub_political.slot_ledgers.has(player_slot):
 		var realm := 0
 		for s_v: Variant in chronicle.call(&"get_settlements"):
@@ -829,18 +835,94 @@ func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> 
 
 ## P5: LivingClock.day_rolled -> the ledger's daily refresh from the Chronicle (ValleyRankVerbs) and the estates'
 ## days (ValleyManor). Resolves the subsystems at call time, so a rebuilt session is followed.
+## Time-sliced: with a clock in the scene tree the day's work is a queue of resumable steps (ValleyRankVerbs.day_step,
+## then ValleyManor.day_step) run on the following frames, P5_DAY_FRAME_BUDGET_USEC of work a frame (pump_p5_day);
+## the results are those of the one-shot on_day calls. Without a tree (headless tools) it runs at once.
 func bind_p5_clock(clock: Object) -> void:
 	if clock != null and clock.has_signal(&"day_rolled") and not clock.is_connected(&"day_rolled", _on_p5_day):
 		clock.connect(&"day_rolled", _on_p5_day)
+	_p5_clock = weakref(clock) if clock != null else null
+
+
+## Work a frame for the sliced P5 day (the per-job aim is 8 ms a frame; a step is started only while the frame's
+## work so far plus the longest step seen in this job stays under it).
+const P5_DAY_FRAME_BUDGET_USEC := 6000
+
+var _p5_clock: WeakRef = null
+var _p5_jobs: Array = []                 # [{obj: ValleyRankVerbs | ValleyManor, job: Dictionary}], in order
+var _p5_tree: SceneTree = null           # the tree whose process_frame pumps the queue (connected while it runs)
+var p5_frame_last_usec := 0              # the P5 day's work in the last frame it ran
+var p5_frame_max_usec := 0               # the most P5 day work any one frame did
+var p5_frames := 0                       # frames the P5 day queue has run on
 
 
 func _on_p5_day(day_start: int, days: int) -> void:
+	flush_p5_day()                       # a day still in its slices finishes first: days land in order
 	var rv := ValleyRankVerbs.of(self)
 	if rv != null:
-		rv.on_day(day_start, days)
+		_p5_jobs.append({"obj": rv, "job": rv.day_begin(day_start, days)})
 	var mn := ValleyManor.of(self)
 	if mn != null:
-		mn.on_day(day_start, days)
+		_p5_jobs.append({"obj": mn, "job": mn.day_begin(day_start, days)})
+	var clock: Object = _p5_clock.get_ref() if _p5_clock != null else null
+	var tree: SceneTree = (clock as Node).get_tree() if clock is Node and (clock as Node).is_inside_tree() else null
+	if tree == null:
+		flush_p5_day()
+		return
+	_p5_tree = tree
+	if not tree.process_frame.is_connected(_p5_frame):
+		tree.process_frame.connect(_p5_frame)
+
+
+func _p5_frame() -> void:
+	pump_p5_day(P5_DAY_FRAME_BUDGET_USEC)
+
+
+## Runs queued P5 day steps for up to `budget_usec` of work (at least one step). True when the queue is empty.
+func pump_p5_day(budget_usec: int = P5_DAY_FRAME_BUDGET_USEC) -> bool:
+	var t0 := Time.get_ticks_usec()
+	var longest := 0
+	while not _p5_jobs.is_empty():
+		var e: Dictionary = _p5_jobs[0]
+		var obj: Object = e["obj"]
+		var job: Dictionary = e["job"]
+		var ts := Time.get_ticks_usec()
+		var done: bool = obj.call(&"day_step", job)
+		longest = maxi(longest, Time.get_ticks_usec() - ts)
+		if done:
+			_p5_jobs.pop_front()
+		var spent := Time.get_ticks_usec() - t0
+		if spent + maxi(longest, int(job.get("max_step_usec", 0))) > budget_usec:
+			break
+	var used := Time.get_ticks_usec() - t0
+	p5_frame_last_usec = used
+	p5_frame_max_usec = maxi(p5_frame_max_usec, used)
+	p5_frames += 1
+	if _p5_jobs.is_empty():
+		_p5_stop_pump()
+		return true
+	return false
+
+
+## Runs the queued P5 day to the end now (a save, a new day, a test). True when anything ran.
+func flush_p5_day() -> bool:
+	var ran := not _p5_jobs.is_empty()
+	while not _p5_jobs.is_empty():
+		var e: Dictionary = _p5_jobs[0]
+		if (e["obj"] as Object).call(&"day_step", e["job"]):
+			_p5_jobs.pop_front()
+	_p5_stop_pump()
+	return ran
+
+
+func p5_day_pending() -> bool:
+	return not _p5_jobs.is_empty()
+
+
+func _p5_stop_pump() -> void:
+	if _p5_tree != null and is_instance_valid(_p5_tree) and _p5_tree.process_frame.is_connected(_p5_frame):
+		_p5_tree.process_frame.disconnect(_p5_frame)
+	_p5_tree = null
 
 
 ## P5 leader verbs: the session's DirectiveDesk (per-slot options and issue(); chronicle/src/players.cpp rules).
@@ -1415,6 +1497,7 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
+	flush_p5_day()  # a P5 day still in its slices is finished before it is written
 	var save_path := normalize_save_path(path)
 	if save_path == "":
 		return {"ok": false, "error": "save path must not be empty"}
@@ -1494,6 +1577,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
 	if not quest_data.loaded:
 		quest_data.load_all()
+	flush_p5_day()  # the day in progress belongs to the journey being left
 	var save_path := normalize_save_path(path)
 	if save_path == "":
 		return {"ok": false, "error": "load path must not be empty"}
