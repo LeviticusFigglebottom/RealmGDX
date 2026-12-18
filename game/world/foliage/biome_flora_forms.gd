@@ -62,6 +62,10 @@ func build(form: String) -> void:
 		"rounded": _rounded()
 		"hoodoo": _hoodoo()
 		"columns": _columns()
+		"bearded": _bearded()
+		"paddles": _paddles()
+		"rosette": _rosette()
+		"whips": _whips()
 		_: push_warning("biome flora: unknown form %s" % form)
 
 
@@ -875,3 +879,115 @@ func _columns() -> void:
 		vol.fill_cone(Vector3(c + cc.x, gy - 3, c + cc.y), hh + 3.0, rad, rad * 0.97, id, 0.0, sd + i)
 	if has("cap"):
 		_cap(g["cap"], 0.12)
+
+
+# ------------------------------------------------------------------ laurel cloudwood and cactus scrub
+
+## Bearded evergreen: a few leaning stems from one foot, a dense, uneven, dark dome of overlapping clusters, and
+## pale beards of lichen hanging from the boughs under it (cloud forest).
+func _bearded() -> void:
+	var h := num("height", 70) * (0.9 + r(1) * 0.2)
+	var base := _base()
+	var stems := int(num("stems", 3))
+	var tops: Array = []
+	for i in stems:
+		var a := i * TAU / stems + r(10 + i) * 0.9
+		var lean := Vector3(cos(a), 0, sin(a)) * (5.0 + r(20 + i) * 7.0)
+		var top := base + Vector3(0, h * (0.7 + r(30 + i) * 0.25), 0) + lean
+		_chain([base, base.lerp(top, 0.5) + lean * 0.2, top], 3.4 - i * 0.4, 1.4, g["bark"], sd + i * 3)
+		tops.append(top)
+	var crown := num("crown", 16)
+	var low := gy + 1 + CLEAR + 4.0
+	for i in tops.size():
+		var t0: Vector3 = tops[i]
+		t0.y = maxf(t0.y, low + crown * 0.4)
+		_lumps(t0 + Vector3(0, 2.0, 0), crown * (0.85 + r(40 + i) * 0.3), sd + 200 + i * 40)
+	if has("beard"):
+		var n := int(num("beards", 30))
+		for k in n:
+			var t1: Vector3 = tops[k % tops.size()]
+			var a2 := r(300 + k) * TAU
+			var rr := crown * (0.2 + r(320 + k) * 0.6)
+			var at := Vector3(t1.x + cos(a2) * rr, maxf(t1.y - crown * 0.25, low + 6.0), t1.z + sin(a2) * rr)
+			# Hang from the crown's underside: start inside it, so the strand is joined.
+			_strand(at + Vector3(0, 2.0, 0), 6.0 + r(340 + k) * 10.0, g["beard"], low, sd + 400 + k * 2)
+	if has("flower"):
+		_freckle(g["leaf"], g["flower"], num("bloom", 0.03))
+
+
+## Paddle cactus: flat oval pads, each standing on the edge of the one below and turned a little, a few fruit on
+## the rims.
+func _paddles() -> void:
+	var n := int(num("pads", 9))
+	var pads: Array = [Vector4(c, gy + 4.0, c, r(1) * PI)]      # x, y, z, facing angle
+	for i in n:
+		var parent: Vector4 = pads[int(r(10 + i) * pads.size()) % pads.size()]
+		var a := parent.w + (r(20 + i) - 0.5) * 1.6
+		var side := -1.0 if r(25 + i) < 0.5 else 1.0
+		var along := Vector3(cos(parent.w), 0, sin(parent.w)) * side * 3.0
+		var tilt := (r(30 + i) - 0.5) * 6.0
+		var p := Vector3(parent.x, parent.y, parent.z) + along + Vector3(0, 6.5, 0) + Vector3(cos(a), 0, sin(a)) * tilt * 0.3
+		if p.y > gy + 34.0:
+			continue
+		pads.append(Vector4(p.x, p.y, p.z, a))
+	for k in pads.size():
+		var pd: Vector4 = pads[k]
+		var d := Vector3(cos(pd.w), 0, sin(pd.w))
+		# A pad: an oval plate, thin across, built as a squashed blob turned by stepping along its facing.
+		for q in 5:
+			var u := (float(q) - 2.0) / 2.0
+			var cc := Vector3(pd.x, pd.y, pd.z) + d * u * 2.6
+			var w := 4.2 * sqrt(maxf(0.0, 1.0 - u * u * 0.7))
+			vol.fill_blob(cc, Vector3(maxf(absf(d.x) * w, 1.3), 4.6 * (1.0 - absf(u) * 0.35), maxf(absf(d.z) * w, 1.3)), g["pad"], 0.08, sd + k * 7 + q)
+	if has("fruit"):
+		for k2 in range(1, pads.size(), 2):
+			var pd2: Vector4 = pads[k2]
+			var top := Vector3i(int(pd2.x), int(pd2.y + 4.6), int(pd2.z))
+			vol.fill_box(top, top + Vector3i(1, 1, 1), (g["fruit"] as PackedInt32Array)[k2 % (g["fruit"] as PackedInt32Array).size()])
+
+
+## Rosette (agave): thick pointed leaves from one heart, the inner ones upright, the outer ones arching out and down
+## at the tips; an old one sends up a flower stalk.
+func _rosette() -> void:
+	var n := int(num("leaves", 16))
+	var reach := num("reach", 16)
+	var root := Vector3(c + 0.5, gy + 1.0, c + 0.5)
+	for i in n:
+		var ring := float(i) / n
+		var a := i * 2.4 + r(10 + i) * 0.3
+		var d := Vector3(cos(a), 0, sin(a))
+		var ln := reach * (0.55 + ring * 0.6)
+		var up := lerpf(1.6, 0.55, ring)
+		var mid := root + d * ln * 0.45 + Vector3(0, ln * 0.45 * up, 0)
+		var tip := root + d * ln + Vector3(0, ln * (0.55 * up - 0.12 * ring), 0)
+		vol.fill_taper(root, mid, 2.4, 1.9, g["leaf"], sd + i * 3)
+		vol.fill_taper(mid, tip, 1.9, 0.7, g["leaf"], sd + i * 3 + 1)
+	if num("stalk", 0) > 0.5:
+		var top := root + Vector3(1.0, num("stalk_h", 60), 0.5)
+		vol.fill_taper(root, top, 1.6, 1.0, g["stalk"] if has("stalk") else g["leaf"], sd + 90)
+		for k in 4:
+			var at := root.lerp(top, 0.65 + 0.1 * k)
+			var a2 := k * 1.7
+			vol.fill_blob(at + Vector3(cos(a2) * 3.0, 1.0, sin(a2) * 3.0), Vector3(2.2, 1.6, 2.2), g["flower"] if has("flower") else g["leaf"], 0.2, sd + 95 + k)
+
+
+## Whip-stems (ocotillo): a crown of long thin straight canes from one root, leaning out in a vase, a scatter of
+## small leaves along them and red flower tips.
+func _whips() -> void:
+	var n := int(num("canes", 14))
+	var h := num("height", 56)
+	var root := Vector3(c + 0.5, gy - 1.0, c + 0.5)
+	for i in n:
+		var a := i * 2.4 + r(10 + i) * 0.5
+		var lean := 0.12 + r(20 + i) * 0.22
+		var hh := h * (0.65 + r(30 + i) * 0.4)
+		var tip := root + Vector3(cos(a) * hh * lean, hh, sin(a) * hh * lean)
+		var bend := root.lerp(tip, 0.5) + Vector3(cos(a), 0, sin(a)) * (r(40 + i) - 0.3) * 2.0
+		_chain([root, bend, tip], 1.25, 0.95, g["cane"], sd + i * 3)
+		if has("leaf"):
+			for k in 4:
+				var at := root.lerp(tip, 0.3 + 0.15 * k)
+				vol.fill_box(Vector3i(at) + Vector3i(1, 0, 0), Vector3i(at) + Vector3i(2, 1, 0), (g["leaf"] as PackedInt32Array)[(i + k) % (g["leaf"] as PackedInt32Array).size()])
+		if has("flower"):
+			var t := Vector3i(tip)
+			vol.fill_box(t, t + Vector3i(1, 3, 1), (g["flower"] as PackedInt32Array)[i % (g["flower"] as PackedInt32Array).size()])

@@ -448,4 +448,4 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 	var nb := (runs[0][0] as Array).size()
 	print("     page flora: %s" % str(runs[0][1]))
 	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
-	_ok(new_max <= 8, "E tree species a block (a near MultiMesh and a far MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	_ok(new_max <= 10, "E tree species a block (at most 10 where three biomes meet) (a near MultiMesh and a far MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
