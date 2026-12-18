@@ -10,7 +10,7 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
 | base: `RegionDesign.biome_weights` / `biome_pick` (dithered, clumped biome draw at any point) | `claude/cloud-l-lands` | 1a6af0b9 | pushed | test_region_plan 71/71 PASS, test_region_pages PASS | - |
 | 1. biome looks: 18 biomes (the 15 asked + deepwood, lakeland, olive_terraces), 17 material classes each, strata, snowline, water, fog/sky/light; per-viewer atmosphere, weather and ambience by biome; far ground tinted | `claude/cloud-l-looks` | 819f3144 | done | test_biome_looks 30/30 (borders blend over 26-61 m), test_region_plan 71/71, test_region_valley_build, test_region_far 15/15, raw_rng_lint 0, config_lint 0; test_region_pages 1 FAIL + shipped_cache_check FAIL: the cache-key rename only (contents sha256-equal) | 5 places below; per-biome tiles in docs/cloud/l/looks/index.json |
 | 1b. biome flora: distinct tree/shrub/rock silhouettes per biome, scatter by biome | `claude/cloud-l-flora` | - | starting | - | - |
-| 2. macro landforms by biome (GDScript + RegionDesignKernel, bit-equal) | `claude/cloud-l-landforms` | - | starting | - | - |
+| 2. macro landforms: mesas, canyons, dunes, crags, tors, hollows, hummocks, pools, cones/craters, lava, river terraces, cliffs, field benches (olive); lakes with water; falls and cave-mouth records | `claude/cloud-l-landforms` | 4a1f21fb | core done; now drawing page falls, cave mouths, fen mire, wider canyons | test_region_landforms 18/18 (kernel = GDScript on 6972 points, 14 designs), test_region_pages all but the cache-key line, sites 21/21, far 15/15, readers 35/35, callers 15/15, safety 83/83, raw_rng_lint 0; shipped_cache_check: names only (14 files md5-equal) | 6 places below |
 | 3. POI set pieces (15 kinds, layouts x states, story, hooks) | `claude/cloud-l-pois` | - | starting | - | - |
 | 0. registry: `olive_terraces` (Mediterranean band 15-20 C, medium rain) + other empty envelope bands on Map v2 (INBOX 11:19) | `claude/cloud-l-registry` | - | starting | - | - |
 | 4. roadside life: milestones by kingdom (11 culture styles), signposts at every junction naming the next places with road distances, Chronicle graves with epitaphs, cairns, carts, travellers (pedlars, pilgrims, drovers, patrols) as closed-form functions of (seed, time) | `claude/cloud-l-roadside` | d3035d30 | done | test_roadside PASS (seeds 1, 42), test_region_sites PASS, raw_rng_lint 0; shipped_cache_check FAIL and test_region_pages 1 FAIL only because a new JSON under data/themes changes the cache key (bytes equal with the file aside): one rebake after the merge | 9 places in docs/cloud/l/ROADSIDE.md / below |
@@ -68,3 +68,18 @@ Base branch: `claude/cloud-l-lands` (from `claude/overhaul-integration` 2b115976
   need an environment per camera (`atmosphere_at` is per viewer already); no GPU cost numbers yet (no extra draw calls).
 - Camera places (seed 1, default plan, region on, midday): birch hills / moor border from (541.9, 80, 466.6) to (472.4, 51.5,
   516.6); birch / meadow from (390, 41.5, -85) to (380, 10, 0); deepwood / meadow from (-398.9, 26, 14.4) to (-374, 2.3, -67.4).
+
+### 2026-12-18 14:40 UTC
+- Landforms core done (`claude/cloud-l-landforms` 4a1f21fb, docs/cloud/l/LANDFORMS.md, hillshade maps and sections in
+  docs/cloud/l/landforms/). Thirteen landform kinds blend by biome weight inside the design (`bparam` 9 -> 35 numbers a biome),
+  fade off roads, river, pads and into Belorgard; road beds are unchanged; lakes write their level into the design's water so the
+  existing water meshes draw them. Page design time 370 -> 380 ms (default), on the worker.
+- **PC: the Windows DLL needs a rebuild** (gdx/src/region changed; KERNEL_ABI 2 -> 3). With the old DLL the pages fall back to
+  the GDScript design (same ground bits, about 40x slower per page, still on workers). Asking for it at merge time.
+- Edit outside the lane: `test_region_safety.gd` `_watch` measures W2's margin against the built cells' `ground_y` instead of the
+  smooth design height (cells step 0.5 m on slopes over 0.11).
+- Same agent continues: falls drawn on pages, cave mouths drawn, fen pools merged into a mire, canyons widened.
+- Camera places (seed 1, forced biome via `game/world/region/tools/landform_frames.gd -- biome=<id> cam=x,h,z at=x,z`, h above
+  ground): badlands cam 560,-120,+25 at 650,-238; desert_dunes 600,-300,+12 at 700,-230; ashlands 470,-110,+30 at 454,-406;
+  alpine 700,0,+40 at 900,-300; fen 500,-300,+6 at 560,-360; lakeland 250,-440,+10 at 325,-525. Unforced seed 1: stand on the
+  east highroad at (660, 264) and look south-west to the moor tors round (500, 600).
