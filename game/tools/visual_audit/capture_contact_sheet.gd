@@ -384,7 +384,9 @@ func _valley_shots() -> void:
 		var tav: Vector3 = lm.get("tavern", Vector3(-28, 2.5, -24))
 		var door: Vector3 = lm.get("tavern_door", Vector3(-14.5, 3.2, -14.5))
 		var dir := (Vector2(door.x, door.z) - Vector2(tav.x, tav.z)).normalized()
-		var stand := Vector2(door.x, door.z) + dir * 8.0
+		# 5 m out, not 8: from 8 m the lens stood against a bunting pole that cut the left third of the frame, and a
+		# step to the right puts it under a stall's awning (rehearsal of the Phase A audit, 2026-12-17).
+		var stand := Vector2(door.x, door.z) + dir * 5.0
 		await _place(stand.x, stand.y, Vector2(tav.x, tav.z), 0.02)
 		await _save("08_cottage_flagon")
 

@@ -111,6 +111,7 @@ func on_player_hit(hit_info: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		"crit": bool(hit_info.get("is_headshot", false)),
 		"staggered": bool(hit_info.get("staggered", false)),
 		"material": String(hit_info.get("impact_material", "flesh")),
+		"foe": String(hit_info.get("target_kind", "")) + " " + String(hit_info.get("target_id", "")),
 		"damage_frac": float(hit_info.get("damage", 0.0)) / max_hp,
 		"reduced_motion": reduced_motion(),
 		"hit_stop_scale": _hit_stop_scale(),

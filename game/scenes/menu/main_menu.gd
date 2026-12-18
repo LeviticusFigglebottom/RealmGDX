@@ -1735,7 +1735,7 @@ func _build_realm_tools_modal(_parent: Control) -> void:
 		_play_menu_foley(&"button_click")
 		set_realm_tools_open(false)
 		launch_world_scene("valley"))
-	_quick_hamlet_btn = _tools_button(realms_grid, "QuickHamletButton", "Belorgard Hamlet", func() -> void:
+	_quick_hamlet_btn = _tools_button(realms_grid, "QuickHamletButton", RealmTravelSignpost.HAMLET_TITLE, func() -> void:
 		_play_menu_foley(&"button_click")
 		set_realm_tools_open(false)
 		launch_world_scene("hamlet"))
@@ -1748,7 +1748,7 @@ func _build_realm_tools_modal(_parent: Control) -> void:
 		set_realm_tools_open(false)
 		launch_world_scene("dungeon"))
 	_quick_valley_btn.tooltip_text = "Walk straight into the living valley, its roads, farms and weather."
-	_quick_hamlet_btn.tooltip_text = "Step into Belorgard hamlet among its villagers and market stalls."
+	_quick_hamlet_btn.tooltip_text = "Step into %s among its villagers and market stalls." % RealmTravelSignpost.HAMLET_TITLE
 	_quick_inn_btn.tooltip_text = "Open the door of The Sunken Flagon, the hamlet's inn."
 	_quick_dungeon_btn.tooltip_text = "Descend into The Sunken Vault beneath the valley."
 
