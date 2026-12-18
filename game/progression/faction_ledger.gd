@@ -354,13 +354,7 @@ func bind_chronicle_step(job: Dictionary) -> bool:
 			var i0 := int(job["i"])
 			var i1 := mini(sk.size(), i0 + BIND_REALMS_PER_STEP * 2)
 			for k in range(i0, i1):
-				(sbr[sk[k]] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-					var pa := _council_role_priority(String(a.get("role", "")))
-					var pb := _council_role_priority(String(b.get("role", "")))
-					if pa != pb:
-						return pa < pb
-					return int(a.get("id", 0)) < int(b.get("id", 0))
-				)
+				sbr[sk[k]] = _council_order(sbr[sk[k]])
 			job["i"] = i1
 			if i1 >= sk.size():
 				job["i"] = 0
@@ -487,6 +481,37 @@ func _bind_realm(job: Dictionary, r_v: Variant) -> void:
 	(factions[fid] as Dictionary)["chronicle_wars"] = int(r.get("wars", 0))
 	(factions[fid] as Dictionary)["chronicle_alive"] = true
 	(job["faction_keys"] as Array).append(fid)
+
+
+## `sworn` (notable rows) in council order: role priority (COUNCIL_ROLE_ORDER), then id. The order of a
+## sort_custom on (priority, id), done as native sorts per role (ids are unique EntityIds): a few times faster.
+static func _council_order(sworn: Array) -> Array:
+	var by_prio: Dictionary = {}
+	for n_v: Variant in sworn:
+		var n: Dictionary = n_v
+		var pr := _council_role_priority(String(n.get("role", "")))
+		if not by_prio.has(pr):
+			by_prio[pr] = {}
+		(by_prio[pr] as Dictionary)[int(n.get("id", 0))] = n
+	var prios := by_prio.keys()
+	prios.sort()
+	var out: Array = []
+	for pr_v: Variant in prios:
+		var rows: Dictionary = by_prio[pr_v]
+		var ids := rows.keys()
+		ids.sort()
+		for id_v: Variant in ids:
+			out.append(rows[id_v])
+	if out.size() != sworn.size():          # a repeated id (never from the Chronicle): the plain comparator sort
+		out = sworn.duplicate()
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var pa := _council_role_priority(String(a.get("role", "")))
+			var pb := _council_role_priority(String(b.get("role", "")))
+			if pa != pb:
+				return pa < pb
+			return int(a.get("id", 0)) < int(b.get("id", 0))
+		)
+	return out
 
 
 static func _council_role_priority(role: String) -> int:
