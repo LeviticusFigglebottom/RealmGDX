@@ -212,6 +212,12 @@ func _init_materials() -> void:
 	_style = load("res://rig/styles/default.tres")
 
 
+## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
+## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
+static func region_on() -> bool:
+	return OS.get_environment("REALM_REGION") == "1"
+
+
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.
 func build(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionary = {}) -> Dictionary:
 	return build_valley(p_session, hamlet_idx, opts)
@@ -231,7 +237,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var build_nav := bool(opts.get("build_nav", true))
 	var world_seed_val := int(opts.get("seed", 1))
 	var foliage_density := float(opts.get("foliage_density", 0.72))
-	var want_region := bool(opts.get("region", OS.get_environment("REALM_REGION") == "1"))
+	var want_region := bool(opts.get("region", region_on()))
 	_drop_holds()
 	if want_region:
 		hamlet_idx = 0                   # the country is one world: its home page is the hub, whichever hamlet a player is in
