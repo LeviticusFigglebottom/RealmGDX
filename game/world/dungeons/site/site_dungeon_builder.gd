@@ -147,6 +147,8 @@ class _B extends RefCounted:
 	var fam: Dictionary = {}
 	var ids_cache := {}
 	var rock_id := 0
+	var snap := PackedByteArray()
+	var snap_on := false
 
 	func _init(p: Dictionary, lvl: int, g: StringName) -> void:
 		plan = p
@@ -324,11 +326,29 @@ class _B extends RefCounted:
 		if inb(x, y, z):
 			vol.set_voxel(x, y, z, id)
 
+	## Air / solid reads. Inside a snap_begin()/snap_end() bracket they read a byte snapshot of the volume (a pass
+	## that only repaints solid voxels or reads before it writes leaves air and solid where they were).
 	func air(x: int, y: int, z: int) -> bool:
-		return inb(x, y, z) and vol.get_voxel(x, y, z) == 0
+		if x < 0 or y < 0 or z < 0 or x >= size.x or y >= size.y or z >= size.z:
+			return false
+		if snap_on:
+			return snap[x + size.x * (z + size.z * y)] == 0
+		return vol.get_voxel(x, y, z) == 0
 
 	func solid(x: int, y: int, z: int) -> bool:
-		return inb(x, y, z) and vol.get_voxel(x, y, z) != 0
+		if x < 0 or y < 0 or z < 0 or x >= size.x or y >= size.y or z >= size.z:
+			return false
+		if snap_on:
+			return snap[x + size.x * (z + size.z * y)] != 0
+		return vol.get_voxel(x, y, z) != 0
+
+	func snap_begin() -> void:
+		snap = vol.get_data()
+		snap_on = true
+
+	func snap_end() -> void:
+		snap_on = false
+		snap = PackedByteArray()
 
 	## A textured box of `g` (hi exclusive).
 	func box(lo: Vector3i, hi: Vector3i, g: StringName) -> void:
@@ -356,11 +376,23 @@ class _B extends RefCounted:
 
 	# ------------------------------------------------------------------------------------------ the run
 
+	var prof := {}
+	var _t := 0
+
+	func _tick(name: String) -> void:
+		var t := Time.get_ticks_usec()
+		prof[name] = float(prof.get(name, 0.0)) + (t - _t) / 1000.0
+		_t = t
+
 	func run() -> void:
+		_t = Time.get_ticks_usec()
 		vol.create(size)
 		_palette()
+		_tick("_palette")
 		_materials()
+		_tick("_materials")
 		vol.fill_box(Vector3i.ZERO, size - Vector3i.ONE, rock_id)
+		_tick("fill_box")
 		room_ids = (L.rooms as Dictionary).keys()
 		room_ids.sort()
 		for id: String in room_ids:
@@ -369,45 +401,72 @@ class _B extends RefCounted:
 		edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.id) < String(b.id))
 		for id: String in room_ids:
 			_carve_room(rooms[id])
+		_tick("carve_rooms")
 		for e: Dictionary in edges:
 			_carve_edge(e)
+		_tick("carve_edges")
 		for id: String in room_ids:
 			_skin_room(rooms[id])
+		_tick("skin_rooms")
 		for cb: Dictionary in corr_boxes:
 			_skin_corridor(cb)
+		_tick("skin_corr")
 		_links()
+		_tick("_links")
 		_style_pass()
+		_tick("_style_pass")
 		for id: String in room_ids:
 			_sunk_features(rooms[id])
+		_tick("sunk")
 		for id: String in room_ids:
 			_features(rooms[id])
+		_tick("features")
 		_door_dressing()
+		_tick("_door_dressing")
 		_mission()
+		_tick("_mission")
 		_breach_overlay()
+		_tick("_breach_overlay")
 		_faction_overlay()
+		_tick("_faction_overlay")
 		_lights()
+		_tick("_lights")
 		_life()
+		_tick("_life")
 		_gore()
+		_tick("_gore")
+		var d := vol.get_data()
+		var sol := PackedByteArray()
+		sol.resize(256)
+		var e: Array = pal.get("_entries")
+		for i in range(1, mini(256, e.size())):
+			sol[i] = 1 if float(e[i][1]) <= 0.0 else 0
 		for id: String in room_ids:
-			_headroom_guard(rooms[id])
+			_headroom_guard(rooms[id], d, sol)
+		_tick("guard")
 
 	## No standing surface near a room's floor (rubble slopes, the dais, props) under less than 32 of headroom: a
 	## low ceiling over one is cut back (only the rock between 26 and 32 above it).
-	func _headroom_guard(rm: Dictionary) -> void:
+	func _headroom_guard(rm: Dictionary, d: PackedByteArray, sol: PackedByteArray) -> void:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
-		for z in range(lo.z - 2, hi.z + 2):
-			for x in range(lo.x - 2, hi.x + 2):
-				var below := solid(x, fy - 2, z)
+		var sx := size.x
+		var lay := size.x * size.z
+		var ytop := size.y - 1
+		for z in range(maxi(lo.z - 2, 0), mini(hi.z + 2, size.z)):
+			for x in range(maxi(lo.x - 2, 0), mini(hi.x + 2, sx)):
+				var base := x + sx * z
+				var below := sol[d[base + lay * (fy - 2)]] == 1
 				for y in range(fy - 1, fy + 14):
-					var s := solid(x, y, z)
+					var s := sol[d[base + lay * y]] == 1
 					if below and not s:
 						for k in range(26, MIN_HEAD):
-							if solid(x, y + k, z):
-								vol.fill_column(x, z, y + k, y + MIN_HEAD - 1, 0)
+							if y + k < ytop and sol[d[base + lay * (y + k)]] == 1:
+								vol.fill_column(x, z, y + k, mini(ytop, y + MIN_HEAD - 1), 0)
 								break
 					below = s
+
 	func _rm(r: Dictionary) -> Dictionary:
 		var lo: Vector3i = r.lo
 		var hi: Vector3i = r.hi
@@ -506,7 +565,7 @@ class _B extends RefCounted:
 			var ox := (R.f() * 2.0 - 1.0) * 0.4
 			var oz := (R.f() * 2.0 - 1.0) * 0.4
 			lobes.append([Vector2(ox * hx, oz * hz), Vector2(hx * (0.97 - absf(ox)), hz * (0.97 - absf(oz))), 0.5 + R.f() * 0.2])
-		var shell := ids(wall_g)
+		var shell := _shell_ids(rm)
 		for lb: Array in lobes:
 			var o: Vector2 = lb[0]
 			var rad: Vector2 = lb[1]
@@ -525,6 +584,31 @@ class _B extends RefCounted:
 			for x in range(lo.x - 3, hi.x + 3):
 				if air(x, fy, z) and not air(x, fy + MIN_HEAD + 1, z):
 					vol.fill_column(x, z, fy, fy + MIN_HEAD + 1, wid)
+
+	## The onion-shell stones of a blob room: the wall rock with flowstone, a second rock and the room's own tint
+	## mixed in (fill_blob picks by noise along the list, so the mix reads as patches and bands).
+	func _shell_ids(rm: Dictionary) -> PackedInt32Array:
+		var out := PackedInt32Array()
+		var base := ids(wall_g)
+		var h := VoxelVolume.hash3(int(rm.c.x), int(rm.fy), int(rm.c.y))
+		out.append(base[0])
+		out.append(base[mini(1, base.size() - 1)])
+		if wall_g == &"ddirt":
+			out.append(gid(&"drock", 2))
+			out.append(base[mini(2, base.size() - 1)])
+			out.append(gid(&"ddirt", 3))
+		elif rock_g == &"sbasalt":
+			out.append(gid(&"sbasalt", 2))
+			out.append(gid(&"drock", 3))
+			out.append(gid(&"sash", 0))
+		else:
+			out.append(gid(&"dcobble", 2 if h < 0.5 else 3))
+			out.append(base[mini(2, base.size() - 1)])
+			out.append(gid(&"dplaster", 0) if moist > 0.3 else gid(&"drock", 3))
+			out.append(base[base.size() - 1])
+			if h > 0.6:
+				out.append(gid(&"dcobble", 4))
+		return out
 
 	# ------------------------------------------------------------------------------------------ corridors
 
@@ -2048,13 +2132,18 @@ class _B extends RefCounted:
 						continue
 					if not (air(x + 1, y, z) or air(x - 1, y, z) or air(x, y, z + 1) or air(x, y, z - 1)):
 						continue
-					var h := VoxelVolume.hash3(x / 2, y / 2, z / 2)
-					if posmod(y, 4) == 0:
+					# stacked skulls in courses: 3 x 3 faces, a dark socket, the long bones between the courses
+					var u := x + z
+					var cu := posmod(u + (posmod(floori((y - fy) / 4.0), 2)) * 2, 4)
+					var cy := posmod(y - fy, 4)
+					if cy == 3:
 						put(x, y, z, &"bone", 0)
-					elif h < 0.55:
-						put(x, y, z, &"bone", 2 if VoxelVolume.hash3(x, y, z) < 0.7 else 1)
-					elif h < 0.62:
+					elif cu == 3:
+						put(x, y, z, &"dmortar", 0)
+					elif cu == 1 and cy == 1:
 						put(x, y, z, &"dark")
+					else:
+						put(x, y, z, &"bone", 1 if cy == 0 else 2)
 
 	func _throne(rm: Dictionary, junk: bool) -> void:
 		var p := spot(rm, 14, 12, 24, true, 30)
@@ -2257,18 +2346,45 @@ class _B extends RefCounted:
 			box(Vector3i(q.x + 1, q.y, q.z + 1), Vector3i(q.x + 5, q.y + 4, q.z + 3), &"iron")
 			box(Vector3i(q.x, q.y + 4, q.z), Vector3i(q.x + 6, q.y + 6, q.z + 4), &"iron")
 
+	## A rectangle against a wall with its long side along the wall: {r, out} (out = the wall's normal), or {}.
+	func wall_piece(rm: Dictionary, along: int, depth: int, ht: int, tries := 16) -> Dictionary:
+		for t in tries:
+			var flip := R.chance(0.5)
+			var sx := along if not flip else depth
+			var sz := depth if not flip else along
+			var p := spot(rm, sx, sz, ht, true, 1)
+			if p == NONE:
+				continue
+			var r := Rect2i(p.x, p.z, sx, sz)
+			var out := _wall_dir(rm, r)
+			if (out.x != 0) == (sz == along):
+				return {r = r, out = out}
+			(rm.props as Array).pop_back()
+		return {}
+
 	func _bookshelf(rm: Dictionary) -> void:
-		var p := spot(rm, 14, 4, 24, true)
-		if p == NONE:
+		var wp := wall_piece(rm, 14, 4, 24)
+		if wp.is_empty():
 			return
-		box(Vector3i(p.x, p.y, p.z), Vector3i(p.x + 14, p.y + 22, p.z + 4), &"dplank")
+		var r: Rect2i = wp.r
+		var out: Vector2i = wp.out
+		var fy := int(rm.fy)
+		box(Vector3i(r.position.x, fy, r.position.y), Vector3i(r.end.x, fy + 22, r.end.y), &"dplank")
 		for shelf in 4:
-			var y0 := p.y + 1 + shelf * 5
-			for x in range(p.x + 1, p.x + 13):
-				var bh := 3 + int(VoxelVolume.hash3(x, y0, 3) * 2.0)
-				for y in range(y0, y0 + bh):
-					for z in range(p.z + 1, p.z + 3):
-						put(x, y, z, &"book", int(VoxelVolume.hash3(x, y0, 9) * 4.99))
+			var y0 := fy + 1 + shelf * 5
+			for z in range(r.position.y, r.end.y):
+				for x in range(r.position.x, r.end.x):
+					# the two layers facing the room, inside the frame
+					var dd := (x - r.position.x if out.x > 0 else r.end.x - 1 - x) if out.x != 0 else (z - r.position.y if out.y > 0 else r.end.y - 1 - z)
+					var u := z if out.x != 0 else x
+					var edge := u == (r.position.y if out.x != 0 else r.position.x) or u == (r.end.y if out.x != 0 else r.end.x) - 1
+					if dd > 2 or dd < 1 or edge:
+						continue
+					var bh := 3 + int(VoxelVolume.hash3(u, y0, 3) * 2.0)
+					for y in range(y0, y0 + bh):
+						put(x, y, z, &"book", int(VoxelVolume.hash3(u, y0, 9) * 4.99))
+					for y in range(y0 + bh, y0 + 4):
+						vol.set_voxel(x, y, z, 0)
 
 	func _alchemy(rm: Dictionary) -> void:
 		var p := spot(rm, 12, 6, 14, true)
@@ -2878,9 +2994,9 @@ class _B extends RefCounted:
 		var seed := int(rm.c.x) + int(rm.c.y) * 3
 		for z in range(lo.z - 1, hi.z + 1):
 			for x in range(lo.x - 1, hi.x + 1):
-				if VoxelVolume.value_noise(x / 7.0, z / 7.0, seed) < 1.0 - m * 0.55:
+				if VoxelVolume.value_noise(x / 7.0, z / 7.0, seed) < 1.0 - m * 0.5:
 					continue
-				if solid(x, fy - 1, z) and air(x, fy, z):
+				if solid(x, fy - 1, z) and air(x, fy, z) and (solid(x + 3, fy + 2, z) or solid(x - 3, fy + 2, z) or solid(x, fy + 2, z + 3) or solid(x, fy + 2, z - 3)):
 					if vol.get_voxel(x, fy - 1, z) != gid(&"dplank", 1):
 						put(x, fy - 1, z, &"dmoss")
 				elif solid(x, fy, z) and (air(x + 1, fy, z) or air(x - 1, fy, z) or air(x, fy, z + 1) or air(x, fy, z - 1)):
@@ -3053,5 +3169,5 @@ class _B extends RefCounted:
 			entrance_pos = Vector3i(int(ent_rm.c.x), int(ent_rm.fy), int(ent_rm.c.y)) + origin,
 			hero_room_pos = Vector3i(int(hero_rm.c.x), int(hero_rm.fy), int(hero_rm.c.y)) + origin,
 			doors = dr, stair_links = st, blockers = bl, water_pools = wp, dark_anchors = da, anchors = an,
-			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx,
+			link_points = lp, mission_points = mp, floors = fl, voxel_hash = hx, hash = hx, ms = prof,
 		}

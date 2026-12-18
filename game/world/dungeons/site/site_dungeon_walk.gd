@@ -102,7 +102,7 @@ static func lint(built: Dictionary, plan: Dictionary = {}, level := -1, opts: Di
 	var out := {
 		ok = violations.is_empty(), violations = violations, reached_cells = G.reached, reached_rooms = reached_rooms,
 		min_headroom = min_head, stands = G.stand_count, roi_columns = G.roi_cols,
-		ms = {grid = (t1 - t0) / 1000.0, flood = (t2 - t1) / 1000.0, checks = (t3 - t2) / 1000.0, total = (t3 - t0) / 1000.0},
+		ms = {grid = (t1 - t0) / 1000.0, grid_phases = G.phase_ms, flood = (t2 - t1) / 1000.0, checks = (t3 - t2) / 1000.0, total = (t3 - t0) / 1000.0},
 	}
 	if bool(opts.get("keep_reach", false)):
 		out["reach"] = G.reach_dict()
@@ -128,10 +128,12 @@ class Grid extends RefCounted:
 	var st_r := PackedByteArray()      # reached flags
 	var cols := PackedInt32Array()     # region columns
 	var offs: Array[Vector2i] = []
+	var edge: Array[Vector2i] = []      # the disc's right edge (one column per row)
 	var reached := 0
 	var stand_count := 0
 	var roi_cols := 0
 	var min_head_at := Vector3i.ZERO
+	var phase_ms: Array = []
 
 	func _init(built: Dictionary, plan: Dictionary, level: int) -> void:
 		var vol: VoxelVolume = built.volume
@@ -164,13 +166,26 @@ class Grid extends RefCounted:
 			for dx in range(-5, 6):
 				if dx * dx + dz * dz <= 20:
 					offs.append(Vector2i(dx, dz))
+		for o: Vector2i in offs:
+			if o.x >= 0 and not offs.has(o + Vector2i(1, 0)):
+				edge.append(o)
+		# far columns first: a wall or a prop is met sooner, the disc test fails early
+		offs.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			var da := a.x * a.x + a.y * a.y
+			var db := b.x * b.x + b.y * b.y
+			return da > db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
 		ylo.resize(layer)
 		ylo.fill(-1)
 		yhi.resize(layer)
 		yhi.fill(-1)
+		var t0 := Time.get_ticks_usec()
 		_region(built, plan, level, origin)
+		var t1 := Time.get_ticks_usec()
 		_runs()
+		var t2 := Time.get_ticks_usec()
 		_stands()
+		var t3 := Time.get_ticks_usec()
+		phase_ms = [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0, (t3 - t2) / 1000.0]
 
 	func _mark(r: Rect2i, y0: int, y1: int) -> void:
 		for z in range(maxi(r.position.y, 1), mini(r.end.y, sz - 1)):
@@ -189,8 +204,20 @@ class Grid extends RefCounted:
 			var lo: Vector3i = (r.lo as Vector3i) - origin
 			var hi: Vector3i = (r.hi as Vector3i) - origin
 			var fy := int(r.floor_y) - origin.y
-			# rooms reach out by an annex of up to 32 beside a wall
-			_mark(Rect2i(lo.x - 38, lo.z - 38, hi.x - lo.x + 76, hi.z - lo.z + 76), fy - 14, fy + 26)
+			_mark(Rect2i(lo.x - 8, lo.z - 8, hi.x - lo.x + 16, hi.z - lo.z + 16), fy - 6, fy + 16)
+		# stairs (corridor flights, stairwells, landings, spirals) and every link and mission point with its annex
+		for st: Dictionary in built.get("stair_links", []):
+			var slo: Vector3i = (st.lo as Vector3i) - origin
+			var shi: Vector3i = (st.hi as Vector3i) - origin
+			var top: Vector3i = (st.top as Vector3i) - origin
+			var foot: Vector3i = (st.foot as Vector3i) - origin
+			_mark(Rect2i(slo.x - 8, slo.z - 8, shi.x - slo.x + 16, shi.z - slo.z + 16), mini(slo.y, foot.y) - 4, maxi(top.y, foot.y) + 4)
+		var pts: Array = (built.get("link_points", {}) as Dictionary).values()
+		for m: Dictionary in (built.get("mission_points", {}) as Dictionary).values():
+			pts.append(m.pos)
+		for q: Vector3i in pts:
+			var lq := q - origin
+			_mark(Rect2i(lq.x - 24, lq.z - 24, 49, 49), lq.y - 6, lq.y + 6)
 		var edges: Array = []
 		if level >= 0 and plan.has("levels"):
 			edges = (plan.levels[level] as Dictionary).get("edges", [])
@@ -222,35 +249,56 @@ class Grid extends RefCounted:
 
 	## Air runs of every region column over [ylo - 1, yhi + CAP_H + 2].
 	func _runs() -> void:
+		# kind per palette id: 0 air, 1 solid, 2 solid that no one stands on (lava)
+		var kind := PackedByteArray()
+		kind.resize(256)
+		for i in 256:
+			kind[i] = 0 if solid[i] == 0 else (2 if hazard[i] == 1 else 1)
+		var dat := data
+		var lay := layer
+		var need := CAP_H - STEP           # the shortest air run that can matter (a disc's clear band)
 		for ci: int in cols:
 			var y0 := ylo[ci] - 1
 			var y1 := mini(sy - 1, yhi[ci] + CAP_H + 2)
+			# all rock at a stride shorter than any run that matters: no run here can matter (exact, not a guess)
+			var any_air := false
+			var yy := y0
+			while yy <= y1:
+				if kind[dat[ci + lay * yy]] == 0:
+					any_air = true
+					break
+				yy += need - 1
+			if not any_air and kind[dat[ci + lay * y1]] != 0:
+				rn[ci] = 0
+				continue
 			var n := 0
 			var in_air := false
 			var start := 0
 			var on_solid := false
-			var below_solid := false
-			var below_haz := false
+			var below := 0
+			var idx := ci + lay * y0
 			for y in range(y0, y1 + 1):
-				var v := data[ci + layer * y]
-				var s := solid[v] == 1
-				if not s and not in_air:
-					in_air = true
-					start = y
-					on_solid = below_solid and not below_haz and y > y0
-				elif s and in_air:
+				var kv := kind[dat[idx]]
+				idx += lay
+				if kv == 0:
+					if not in_air:
+						in_air = true
+						start = y
+						on_solid = below == 1 and y > y0
+				elif in_air:
 					in_air = false
 					if n < K:
-						ra[ci * K + n] = start
-						rb[ci * K + n] = y
-						rs[ci * K + n] = 1 if on_solid else 0
+						var o := ci * K + n
+						ra[o] = start
+						rb[o] = y
+						rs[o] = 1 if on_solid else 0
 						n += 1
-				below_solid = s
-				below_haz = hazard[v] == 1
+				below = kv
 			if in_air and n < K:
-				ra[ci * K + n] = start
-				rb[ci * K + n] = y1 + 1 + 80     # open above the band: treat as tall
-				rs[ci * K + n] = 1 if on_solid else 0
+				var o2 := ci * K + n
+				ra[o2] = start
+				rb[o2] = y1 + 1 + 80     # open above the band: treat as tall
+				rs[o2] = 1 if on_solid else 0
 				n += 1
 			rn[ci] = n
 
@@ -278,8 +326,15 @@ class Grid extends RefCounted:
 					continue
 				if rb[ci * K + k] - y < CAP_H:
 					continue
+				# the column to the left stands at the same y: its disc was clear at this y, so only the disc's new
+				# right edge needs testing (the same test, done incrementally along the row)
+				var test: Array[Vector2i] = offs
+				for k2 in st_n[ci - 1]:
+					if st_y[(ci - 1) * K + k2] == y:
+						test = edge
+						break
 				var ok := true
-				for o: Vector2i in offs:
+				for o: Vector2i in test:
 					var cj := ci + o.x + sx * o.y
 					if ylo[cj] < 0 or not clear(cj, y + STEP, y + CAP_H):
 						ok = false

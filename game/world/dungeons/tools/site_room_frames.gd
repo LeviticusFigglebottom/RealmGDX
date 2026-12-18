@@ -81,7 +81,7 @@ static func pick_rooms(p: Dictionary) -> Array:
 		ids.sort()
 		for id: String in ids:
 			var r: Dictionary = L.rooms[id]
-			if typical.is_empty() and String(r.role) in ["room", "junction", "key", "reward"] and li <= 1:
+			if typical.is_empty() and String(r.role) in ["room", "junction", "key", "reward", "side"] and id != String(L.entry) and li <= 2:
 				typical = {what = "room", level = li, room = id}
 			if grand.is_empty() and ("set_piece" in (r.tags as Array) or String(r.role) == "set_piece"):
 				grand = {what = "set_piece", level = li, room = id}
