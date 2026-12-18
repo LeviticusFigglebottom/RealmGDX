@@ -459,5 +459,10 @@
    "letter",
    "ledger_page"
   ]
- }
+ },
+ "situations": [
+  "shortage",
+  "missing_person",
+  "debt"
+ ]
 }

@@ -504,6 +504,7 @@ static func _story(design: RegionDesign, st: Dictionary, def: Dictionary, r: Dic
 		"person": detail = String(RealmRng.pick_from(own.get("person", hooks_r.get("person", {}).get("roles", ["keeper"])), s, ENT, STREAM, key, 7))
 		_: detail = String(RealmRng.pick_from(own.get("clue", hooks_r.get("clue", {}).get("kinds", ["letter"])), s, ENT, STREAM, key, 7))
 	var lead := _pick(def.get("leads_to", {"none": 1.0}), s, key, 8)
+	var situations: Array = def.get("situations", _registry_situations(String(def.get("registry_poi", ""))))
 	var leads_to := "none"
 	var near_d := INF
 	var near_id := ""
@@ -515,16 +516,49 @@ static func _story(design: RegionDesign, st: Dictionary, def: Dictionary, r: Dic
 	if lead == "dungeon" and near_id != "" and near_d <= float(r.get("leads_to_dungeon_m", 320.0)):
 		leads_to = "dungeon:" + near_id
 	elif lead != "none":
-		leads_to = "quest:" + String((r.get("quests_by_hook", {}) as Dictionary).get(hook, "clear_threat"))
+		# The quest its situations ask for (the registry POI's situations, data/biomes/_pois.json, and the M4 quest
+		# kinds' situation_kind), else the hook's.
+		var q := ""
+		var q_of := _quest_by_situation()
+		if not situations.is_empty():
+			var sit := String(situations[int(_d(s, key, 11) * float(situations.size())) % situations.size()])
+			q = String(q_of.get(sit, ""))
+			if q == "":
+				for sit2: String in situations:
+					if q_of.has(sit2):
+						q = String(q_of[sit2])
+						break
+		if q == "":
+			q = String((r.get("quests_by_hook", {}) as Dictionary).get(hook, "clear_threat"))
+		leads_to = "quest:" + q
 	var pseed := int(RealmRng.draw_u64(s, ENT, STREAM, key, 9) & 0x7fffffff)
 	st["poi"] = {"kind": kind, "layout": layout, "culture": culture, "biome": String(st["biome"]), "era": era,
 		"years_ago": years_ago, "cause": cause, "state": state, "hook": hook, "hook_detail": detail, "leads_to": leads_to,
-		"history_source": source, "registry_poi": String(def.get("registry_poi", "")), "dark": bool(def.get("dark", false))}
+		"history_source": source, "registry_poi": String(def.get("registry_poi", "")), "dark": bool(def.get("dark", false)),
+		"situations": situations}
 	var spec := {"kind": kind, "layout": layout, "state": state, "culture": culture, "biome": String(st["biome"]),
 		"seed": pseed, "gore": String(knobs.get("gore", "low")), "cause": cause, "era": era, "extras": st["extras"]}
 	st["parts"] = [{"id": String(st["id"]) + "_set", "kind": "poi", "type": kind, "pos": st["pos"], "rot": st["rot"],
 		"seed": pseed, "y": st["y"], "spec": spec}]
 	st.erase("extras")
+
+
+## The situations the POI registry (data/biomes/_pois.json) gives a POI id.
+static func _registry_situations(poi_id: String) -> Array:
+	if poi_id == "":
+		return []
+	for p: Dictionary in (PoiStyle._json("biomes/_pois.json") as Dictionary).get("pois", []):
+		if String(p.get("id", "")) == poi_id:
+			return p.get("situations", [])
+	return []
+
+
+## situation kind -> the M4 quest kind that answers it (data/quests/quest_kinds_m4.json).
+static func _quest_by_situation() -> Dictionary:
+	var out := {}
+	for k: Dictionary in (PoiStyle._json("quests/quest_kinds_m4.json") as Dictionary).get("kinds", []):
+		out[String(k.get("situation_kind", ""))] = String(k.get("id", ""))
+	return out
 
 
 ## The culture of a place: the nearest settlement's within 700 m, else a people whose home biomes hold its biome.

@@ -341,5 +341,10 @@
    "old_seal",
    "letter"
   ]
- }
+ },
+ "situations": [
+  "debt",
+  "feud",
+  "threat"
+ ]
 }

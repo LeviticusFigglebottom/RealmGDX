@@ -105,7 +105,8 @@ Every place's site carries `poi`:
 
 ```
 {kind, layout, culture, biome, era, years_ago, cause, state, hook: loot|person|clue, hook_detail,
- leads_to: "dungeon:<plan site id>" | "quest:<quest kind>" | "none", history_source: chronicle|seed, registry_poi, dark}
+ leads_to: "dungeon:<plan site id>" | "quest:<quest kind>" | "none", history_source: chronicle|seed, registry_poi, dark,
+ situations}
 ```
 
 - era: from `_rules.json` `eras`, limited by the state (`state_eras`: a ruin is old, an abandoned place recent).
@@ -113,8 +114,12 @@ Every place's site carries `poi`:
 - hook: the kind's weights, raised by state (`hooks_by_state`: an occupied place has a person); detail from
   the kind's `hook_details` (a hermit at a hermit's hut, an outlaw at a bandit camp), else `_rules.json` `hooks`. The grammar also leaves hook points in the prefab
   (`hooks`: door, campfire, loot, offering, entrance, hold, nest, toll, notice, circle, study...).
+- situations: the registry POI's (`data/biomes/_pois.json`: a bandit camp's threat and caravan_missing, a hermit's
+  missing_person and lost_item ...), or the kind's own `situations`.
 - leads_to: a `dungeon` lead takes the nearest of the plan's dungeon sites within 320 m (cloud K's roster reads
-  them); otherwise a quest kind by hook (`quests_by_hook`: relieve_shortage, find_missing, clear_threat).
+  them); a `quest` lead the M4 quest kind whose `situation_kind` is one of the place's situations
+  (`data/quests/quest_kinds_m4.json`: clear_threat, find_missing, recover_caravan, end_feud, settle_debt,
+  relieve_shortage), else the hook's (`quests_by_hook`).
 
 **History and the Chronicle (INBOX rule).** A ruin's or a battlefield's cause should be a Chronicle event. The
 planner reads `design.get_meta("poi_events")` (Chronicle events: `kind_token`, from `site_descriptor_json`'s event
