@@ -15,10 +15,12 @@ const SEEDS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
 const MIN_FORM_DISTANCE := 1.5
 
 var fails := 0
+var checks := 0
 var bel: ValleyLandscapeBuilder
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if not c:
 		fails += 1
@@ -275,4 +277,5 @@ func _run() -> void:
 	print("     design setup with settlements %.0f ms; planner at most %.1f ms a settlement" % [setup_ms, plan_ms])
 	_ok(plan_ms < 400.0, "the planner costs %.1f ms a settlement at load (gate 400 ms)" % plan_ms)
 	print("SETTLEMENT PLANNER: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)

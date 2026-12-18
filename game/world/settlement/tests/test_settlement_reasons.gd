@@ -17,11 +17,13 @@ const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const WAIT_MS := 150000
 
 var fails := 0
+var checks := 0
 var passes := 0
 var _tmp_dirs: Array[String] = []
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if c:
 		passes += 1
@@ -83,6 +85,7 @@ func _run() -> void:
 	for d in _tmp_dirs:
 		OS.move_to_trash(d)
 	print("SETTLEMENT REASONS: %s (%d passed, %d failed)" % ["PASS" if fails == 0 else "FAILED", passes, fails])
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
 
 

@@ -65,7 +65,8 @@ func start(sites: Array) -> void:
 func _grow(i: int) -> void:
 	var st: Dictionary = _specs[i]
 	var t0 := Time.get_ticks_msec()
-	var pf: Dictionary = _pf_lookup(String(keys[i]))
+	# RegionSites.prefab grows one part through a job of its own and sets _specs, not keys: the key from the part then.
+	var pf: Dictionary = _pf_lookup(String(keys[i]) if i < keys.size() else key_of(st))
 	if not pf.is_empty():
 		_hits_mutex.lock()
 		pf_hits += 1

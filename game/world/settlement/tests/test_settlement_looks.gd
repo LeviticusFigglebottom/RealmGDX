@@ -154,5 +154,5 @@ func _run() -> void:
 		p_b.materials.plaster, p_b.roof.style, p_0.materials.plaster, p_0.roof.style])
 	_ok(p_a.materials.plaster != p_b.materials.plaster and p_a.roof.style != p_b.roof.style, "two looks grow different walls and roofs")
 	_ok(p_a.bays_x == p_b.bays_x and p_a.bays_z == p_b.bays_z and p_a.bays_x == p_0.bays_x, "a look changes materials, not the massing")
-	print("SUMMARY test_settlement_looks: %d/%d %s" % [checks - fails, checks, "PASS" if fails == 0 else "FAIL"])
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)

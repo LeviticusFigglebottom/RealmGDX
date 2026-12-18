@@ -9,6 +9,7 @@ extends SceneTree
 ## godot --headless --path game --script res://world/settlement/tests/test_settlement_build.gd [-- which=0]
 
 var fails := 0
+var checks := 0
 
 
 class ErrCount extends Logger:
@@ -24,6 +25,7 @@ class ErrCount extends Logger:
 
 
 func _ok(c: bool, what: String) -> void:
+	checks += 1
 	print(("ok   " if c else "FAIL ") + what)
 	if not c:
 		fails += 1
@@ -145,4 +147,5 @@ func _run() -> void:
 	OS.remove_logger(counter)
 	_ok(counter.n == 0, "no error was printed (%d; first: %s)" % [counter.n, counter.first])
 	print("SETTLEMENT BUILD: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	print("SUMMARY %d/%d" % [checks - fails, checks])
 	quit(0 if fails == 0 else 1)
