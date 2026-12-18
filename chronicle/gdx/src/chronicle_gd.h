@@ -108,6 +108,9 @@ public:
     Dictionary get_site_descriptor(int64_t settlement_id) const;
     String get_site_descriptor_json(int64_t settlement_id) const;   // byte-identical to chronicle_cli --site <id> --json
     String get_site_plan_json(int64_t settlement_id) const;         // the descriptor's v2 `plan` alone ("null" on classic)
+    // Worldgen / Cloud K & L pure read-only site & positioned-event views (RECORDS.md §4; world_sites.h).
+    Array get_sites(const String& kind = String()) const;
+    Array get_poi_events() const;
 
     // Commands (journaled)
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
@@ -154,6 +157,8 @@ public:
     Dictionary site_descriptor(int64_t settlement_id) const;
     Dictionary get_site_descriptor(int64_t settlement_id) const;
     String get_site_descriptor_json(int64_t settlement_id) const;
+    Array get_sites(const String& kind = String()) const;
+    Array get_poi_events() const;
 
 protected:
     static void _bind_methods();

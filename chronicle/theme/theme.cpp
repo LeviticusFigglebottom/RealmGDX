@@ -256,4 +256,113 @@ u32 biome_color(int b, int height) {
     auto ch = [&](int sh) { int v = (int)((c >> sh) & 255) + shade; return (u32)(v < 0 ? 0 : (v > 255 ? 255 : v)); };
     return ch(16) << 16 | ch(8) << 8 | ch(0);
 }
+
+const char* poi_id(u16 poi_code) {
+    switch (poi_code) {
+    case POI_RUIN_SEAT: return "haunted_manor";
+    case POI_RUIN_SANCTUM: return "crypt";
+    case POI_BATTLEFIELD: return "battlefield";
+    case POI_BURIAL_MOUND: return "barrow";
+    case POI_PLAGUE_PIT: return "plague_pit";
+    case POI_STANDING_STONES: return "standing_stones";
+    case POI_WILD_LAIR: return "wolf_den";
+    case POI_ABANDONED_MINE: return "abandoned_mine";
+    case POI_CAVE_MOUTH: return "cave_mouth";
+    case POI_RUINED_TOWER: return "ruined_tower";
+    case POI_WAYSHRINE: return "wayshrine";
+    case POI_OUTPOST_CAMP: return "bandit_camp";
+    case POI_SHIPWRECK: return "shipwreck";
+    default: return "ruined_tower";
+    }
+}
+
+const char* dungeon_origin_id(u8 origin) {
+    switch (origin) {
+    case DO_RUIN_KEEP: return "ruin_keep";
+    case DO_MINE: return "mine";
+    case DO_CAVE: return "cave";
+    case DO_SANCTUM: return "crypt";
+    default: return "";
+    }
+}
+
+const char* occupant_id(u8 occ) {
+    switch (occ) {
+    case OCC_RAIDER_HOLD: return "bandit_hold";
+    case OCC_SECT_SANCTUM: return "cult_sanctum";
+    case OCC_BURROW_PACK: return "goblin_warren";
+    case OCC_NEST: return "spider_nest";
+    case OCC_FLOODED_RUIN: return "flooded_ruin";
+    default: return "";
+    }
+}
+
+std::string site_history_detail(const World& w, const PoiSiteHistory& h) {
+    char b[160];
+    if (h.occupant_code != OCC_NONE) return occupant_id(h.occupant_code);
+    if (h.event_kind == EK_BATTLE && h.count_val > 0) {
+        std::snprintf(b, sizeof b, "%d dead", h.count_val);
+        return b;
+    }
+    if (h.event_kind == EK_PLAGUE) return "fever outbreak";
+    if (h.event_kind == EK_SACKED) return "town sacked";
+    if (h.event_kind == EK_ORE_STRIKE) return "old vein";
+    if (h.event_kind == EK_MONSTER_RAID) return "wild beasts";
+    if (h.event_kind == EK_SHIPWRECK) return "wrecked hull";
+    if (h.actor && id_type(h.actor) == T_FACTION && id_index(h.actor) < w.factions.size())
+        return realm_name(w, h.actor);
+    return "";
+}
+
+std::string site_story(const World& w, const PoiSiteRow& r) {
+    char b[320];
+    const std::string near_name = (r.near && id_type(r.near) == T_SETTLEMENT && id_index(r.near) < w.settlements.size())
+                                ? town(w, r.near) : std::string("the borderlands");
+    switch (r.kind) {
+    case SR_RUIN:
+        std::snprintf(b, sizeof b, "Ruined outer works near %s, burned in year %lld and left to the weeds.",
+                      near_name.c_str(), (long long)r.since);
+        return b;
+    case SR_DUNGEON:
+        if (r.origin == DO_MINE) {
+            std::snprintf(b, sizeof b, "Abandoned shafts beyond %s, dug in year %lld and long since flooded.",
+                          near_name.c_str(), (long long)r.since);
+        } else if (r.origin == DO_SANCTUM) {
+            std::snprintf(b, sizeof b, "Sealed stone vaults near %s, silent since year %lld.",
+                          near_name.c_str(), (long long)r.since);
+        } else if (r.origin == DO_RUIN_KEEP) {
+            std::snprintf(b, sizeof b, "Cellars beneath a fallen hold near %s, scarred since year %lld.",
+                          near_name.c_str(), (long long)r.since);
+        } else {
+            std::snprintf(b, sizeof b, "Deep limestone caverns in the wilds beyond %s.", near_name.c_str());
+        }
+        return b;
+    case SR_LAIR:
+        std::snprintf(b, sizeof b, "A hidden den beyond %s; herders lose stock near it every winter.", near_name.c_str());
+        return b;
+    case SR_BATTLEFIELD:
+        std::snprintf(b, sizeof b, "Field of the year %lld clash near %s: %d fallen.",
+                      (long long)r.since, near_name.c_str(), r.src_dead);
+        return b;
+    case SR_MASS_GRAVE:
+    case SR_BURIAL:
+        std::snprintf(b, sizeof b, "Long burial mound raised after the fighting of year %lld near %s.",
+                      (long long)r.since, near_name.c_str());
+        return b;
+    case SR_PLAGUE_PIT:
+        std::snprintf(b, sizeof b, "Lime and turf mound outside %s from the sickness of year %lld.",
+                      near_name.c_str(), (long long)r.since);
+        return b;
+    case SR_SHRINE:
+        std::snprintf(b, sizeof b, "Weathered stones standing above %s, older than the realms.", near_name.c_str());
+        return b;
+    case SR_LANDMARK:
+        std::snprintf(b, sizeof b, "Broken timbers on the shoals off %s from year %lld.",
+                      near_name.c_str(), (long long)r.since);
+        return b;
+    default:
+        std::snprintf(b, sizeof b, "Weathered site in the country beyond %s.", near_name.c_str());
+        return b;
+    }
+}
 } // namespace theme

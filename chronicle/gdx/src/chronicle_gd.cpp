@@ -7,6 +7,7 @@
 #include "rules.h"
 #include "theme.h"
 #include "sites.h"
+#include "world_sites.h"
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
@@ -964,6 +965,97 @@ Dictionary Chronicle::get_site_descriptor(int64_t settlement_id) const {
     return out;
 }
 
+Array Chronicle::get_sites(const String& kind) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const std::string filt = kind.is_empty() ? std::string() : std::string(kind.utf8().get_data());
+    for (const chr::PoiSiteRow& r : chr::build_world_sites(w, filt)) {
+        Dictionary d;
+        d["schema"] = "realm-poi-site/1";
+        d["id"] = (int64_t)r.id;
+        d["kind"] = String(chr::site_role_token(r.kind));
+        d["poi"] = String(theme::poi_id(r.poi_code));
+        d["x"] = (int64_t)r.x;
+        d["z"] = (int64_t)r.z;
+        const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+        d["biome"] = S(bname);
+        d["biome_class"] = (int64_t)r.biome_class;
+        d["realm"] = (int64_t)r.realm;
+        d["near"] = (int64_t)r.near;
+        d["near_m"] = (double)r.near_dm / 10.0;
+        d["year"] = (int64_t)r.year;
+        d["since"] = (int64_t)r.since;
+        d["threat"] = fxd(r.threat);
+        d["dark"] = r.dark != 0;
+        d["occupant"] = String(theme::occupant_id(r.occupant_code));
+        d["hoard_value"] = (int64_t)r.hoard_value;
+        d["sanctity"] = fxd(r.sanctity);
+        d["story"] = S(theme::site_story(w, r));
+        d["plan_seed"] = (int64_t)r.plan_seed;
+        if (r.kind == chr::SR_DUNGEON) {
+            d["origin"] = String(theme::dungeon_origin_id(r.origin));
+            d["depth_tier"] = (int64_t)r.depth_tier;
+        } else if (r.kind == chr::SR_LAIR) {
+            d["depth_tier"] = (int64_t)r.depth_tier;
+        }
+        Array hist;
+        for (const chr::PoiSiteHistory& h : r.history) {
+            Dictionary hd;
+            const char* tok = chr::event_kind_token(h.event_kind);
+            hd["year"] = (int64_t)h.year;
+            hd["change"] = String(chr::site_history_change_token(h.change));
+            hd["event_kind"] = String(tok);
+            hd["kind_token"] = String(tok);
+            hd["detail"] = S(theme::site_history_detail(w, h));
+            hist.push_back(hd);
+        }
+        d["history"] = hist;
+        Dictionary src;
+        if (r.src_event && r.src_dead > 0) {
+            src["battle"] = (int64_t)r.src_event;
+            Array sides;
+            if (r.src_sides[0]) sides.push_back((int64_t)r.src_sides[0]);
+            if (r.src_sides[1]) sides.push_back((int64_t)r.src_sides[1]);
+            src["sides"] = sides;
+            src["dead"] = (int64_t)r.src_dead;
+        } else if (r.src_settlement) {
+            src["settlement"] = (int64_t)r.src_settlement;
+            src["tier"] = String(chr::tier_token(r.src_tier));
+        }
+        d["source"] = src;
+        out.push_back(d);
+    }
+    return out;
+}
+
+Array Chronicle::get_poi_events() const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (const chr::PoiEventRow& r : chr::build_poi_events(w)) {
+        Dictionary d;
+        const char* tok = chr::event_kind_token(r.event_kind);
+        d["event_id"] = (int64_t)r.event_id;
+        d["tick"] = (int64_t)r.tick;
+        d["year"] = (int64_t)r.year;
+        d["kind"] = (int64_t)r.event_kind;
+        d["event_kind"] = String(tok);
+        d["kind_token"] = String(tok);
+        d["place"] = (int64_t)r.place;
+        d["x"] = (int64_t)r.x;
+        d["z"] = (int64_t)r.z;
+        d["realm"] = (int64_t)r.realm;
+        const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+        d["biome"] = S(bname);
+        d["biome_class"] = (int64_t)r.biome_class;
+        d["p0"] = (int64_t)r.p0;
+        d["p1"] = (int64_t)r.p1;
+        out.push_back(d);
+    }
+    return out;
+}
+
 // ---- players (SIM_CONTRACT §20): every call journals an entry that P0 applies at the next tick ----
 chr::Tick Chronicle::next_arrival() const { return std::max<chr::Tick>(ch_->world().next_tick, ch_->world().tick + 1); }
 bool Chronicle::player_join(int64_t slot, int64_t settlement_id, int64_t adopt_person) {
@@ -1207,6 +1299,9 @@ void Chronicle::_bind_methods() {
     // The instanced battle (GAME_PLAN §4.5) — appended at the end of the bind list.
     ClassDB::bind_method(D_METHOD("submit_battle", "actor_id", "slot", "our_army", "enemy_army", "phase_outcome", "counts", "client_seq"), &Chronicle::submit_battle);
     ClassDB::bind_method(D_METHOD("battle_rejections", "since_index"), &Chronicle::battle_rejections);
+    // Worldgen / Cloud K & L pure read-only site & positioned-event views (RECORDS.md §4).
+    ClassDB::bind_method(D_METHOD("get_sites", "kind"), &Chronicle::get_sites, DEFVAL(String()));
+    ClassDB::bind_method(D_METHOD("get_poi_events"), &Chronicle::get_poi_events);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----
@@ -1229,6 +1324,8 @@ bool ChronicleView::worldline(int64_t event_id) const { return owner_.is_valid()
 Dictionary ChronicleView::site_descriptor(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor(settlement_id) : Dictionary(); }
 Dictionary ChronicleView::get_site_descriptor(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor(settlement_id) : Dictionary(); }
 String ChronicleView::get_site_descriptor_json(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor_json(settlement_id) : String(); }
+Array ChronicleView::get_sites(const String& kind) const { return owner_.is_valid() ? owner_->get_sites(kind) : Array(); }
+Array ChronicleView::get_poi_events() const { return owner_.is_valid() ? owner_->get_poi_events() : Array(); }
 
 void ChronicleView::_bind_methods() {
     ClassDB::bind_method(D_METHOD("animal", "animal_id"), &ChronicleView::animal);
@@ -1250,4 +1347,6 @@ void ChronicleView::_bind_methods() {
     ClassDB::bind_method(D_METHOD("site_descriptor", "settlement_id"), &ChronicleView::site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &ChronicleView::get_site_descriptor);
     ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &ChronicleView::get_site_descriptor_json);
+    ClassDB::bind_method(D_METHOD("get_sites", "kind"), &ChronicleView::get_sites, DEFVAL(String()));
+    ClassDB::bind_method(D_METHOD("get_poi_events"), &ChronicleView::get_poi_events);
 }

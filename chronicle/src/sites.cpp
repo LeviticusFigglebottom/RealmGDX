@@ -674,6 +674,14 @@ const char* event_kind_token(u16 k) {
     case EK_DEBT_FORGIVEN: return "debt_forgiven";
     case EK_DEBT_COLLECTED: return "debt_collected";
     case EK_MISSING_PRESUMED_DEAD: return "missing_presumed_dead";
+    case EK_FOUNDED: return "founded";
+    case EK_BATTLE: return "battle";
+    case EK_PLAGUE: return "plague";
+    case EK_ORE_STRIKE: return "mine_strike";
+    case EK_MONSTER_RAID: return "monster_raid";
+    case EK_FLOOD: return "flood";
+    case EK_SHIPWRECK: return "shipwreck";
+    case EK_RITE: return "rite";
     default: return "event";
     }
 }

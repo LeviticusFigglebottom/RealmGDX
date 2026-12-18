@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Unified strictly-headless Godot + Python hygiene regression runner for RealmGDX (Windows).
 
@@ -244,7 +244,9 @@ $godotSuites = @(
     @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" },
     # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
-    @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" }
+    @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
+    # Chronicle read-only POI/dungeon site & positioned event views (RECORDS.md §4; unblocks Cloud K & L).
+    @{ Name = "test_chronicle_sites_and_poi_events"; Script = "res://tests/world/test_chronicle_sites_and_poi_events.gd" }
 )
 
 if ($Profile -eq "full") {

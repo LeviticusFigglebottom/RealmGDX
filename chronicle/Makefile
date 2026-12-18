@@ -70,3 +70,10 @@ build/linux/cadence_test: tests/cadence_test.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/cadence_test.cpp $(LIB_LOBJ) -o $@ -pthread
 cadence_test: build/linux/cadence_test
 .PHONY: cadence_test
+
+# Worldgen / Cloud K & L read-only site & poi_events view (tests/world_sites.sh)
+build/linux/world_sites_test: tests/world_sites_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/world_sites_test.cpp $(LIB_LOBJ) -o $@ -pthread
+world_sites_test: build/linux/world_sites_test
+.PHONY: world_sites_test
