@@ -593,6 +593,9 @@
           "speed_mps": 34,
           "gravity_scale": 1.2
         },
+        "blow": {
+          "damage_mult": 0.6
+        },
         "hitstop_ms": {
           "light": 40,
           "heavy": 70
@@ -643,6 +646,9 @@
           "speed_mps": 34,
           "gravity_scale": 1.2
         },
+        "blow": {
+          "damage_mult": 0.6
+        },
         "hitstop_ms": {
           "light": 30,
           "heavy": 50
@@ -667,7 +673,7 @@
         "hyper_armour": {}
       },
       "today": "plays the heavy clip, charge +2.2/s, fires at ACTIVE",
-      "notes": "light is the bolt cast, heavy the charged bolt; the jab uses the shared shove. tp recovery cancel is not stated (recorded as null, inferred none).",
+      "notes": "light is the bolt cast, heavy the charged bolt; the jab uses the shared shove. A light attack with a foe inside thrust_reach_m, or any attack with Will too short for the bolt, is a blow with the wood at blow.damage_mult of the listed damage. tp recovery cancel is not stated (recorded as null, inferred none).",
       "members": [
         "spell_staff"
       ]

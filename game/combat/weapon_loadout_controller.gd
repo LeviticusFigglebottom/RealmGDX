@@ -341,8 +341,25 @@ func build_active_shield_node() -> Node3D:
 	var st := get_active_loadout()
 	var sh_kind := String(st.get("shield_kind", ""))
 	if sh_kind.is_empty():
+		st = carried_shield_slot()
+		sh_kind = String(st.get("shield_kind", ""))
+	if sh_kind.is_empty():
 		return null
 	return WeaponMeshFactory.build_shield(sh_kind, String(st.get("material_tier", "steel")))
+
+
+## With the bow or the staff out, a shield from another slot is not left behind: it is carried, slung on the back
+## (VoxelRig.sling, lead's ruling 12-18), and comes back to the arm with that slot's weapon. Only its look: the
+## active slot's stats (no shield) do not change. The lowest other slot that has one; {} for none.
+func carried_shield_slot() -> Dictionary:
+	var stance := String(get_active_moveset().get("stance_id", ""))
+	if stance not in ["bow_draw", "staff_channel"]:
+		return {}
+	for s in range(1, SLOT_COUNT + 1):
+		var cur: Dictionary = _slots.get(s, {})
+		if s != active_slot and not String(cur.get("shield_kind", "")).is_empty():
+			return cur
+	return {}
 
 
 func export_state_dict() -> Dictionary:

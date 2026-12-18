@@ -82,6 +82,7 @@ static func plan(design: RegionDesign) -> void:
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
+	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
 	design.index_site_pads()
 
 
@@ -435,6 +436,9 @@ static func keep_outs(sites: Array, r: Rect2) -> Array:
 ## caller for the same prefab waits on its key's lock while the first grows it (the grower is already running, so
 ## the wait cannot hold up the pool).
 func prefab(part: Dictionary) -> Dictionary:
+	if part.has("look"):                 # the dressing's materials for this building (SettlementDress._styles)
+		part = part.duplicate()
+		part["style"] = part["look"]
 	var key := CraftJob.key_of(part)
 	_mutex.lock()
 	var pf: Variant = _prefabs.get(key)
@@ -459,6 +463,7 @@ func prefab(part: Dictionary) -> Dictionary:
 	job.craft = Craft.new()
 	job._src_hash = src
 	job._specs = [part.duplicate(true)]
+	job.keys = [key]                     # _grow reads the prefab cache by key (since the perf lane's user cache)
 	job.built.resize(1)
 	job._grow(0)
 	var out: Dictionary = job.built[0]
@@ -487,6 +492,10 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 	var node := Node3D.new()
 	node.name = "Site_%s" % String(st["id"])
 	var faces := PackedVector3Array()
+	var dressed := st.has("dress")       # a dressed settlement site: its small props join the dress mesh (one draw)
+	var dbatch := Kit.Batch.new()
+	var sbatch := Kit.Batch.new()        # and its buildings one mesh that casts shadows (one draw a pass, not one a house)
+	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -499,14 +508,19 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 		if not visuals or not pf.has("mesh"):
 			continue
 		var msh: ArrayMesh = pf["mesh"]
-		var mi := MeshInstance3D.new()
-		mi.name = String(p["id"])
-		mi.mesh = msh
-		mi.transform = xf
-		for si in msh.get_surface_count():
-			mi.set_surface_override_material(si, glow_mat if msh.surface_get_name(si) == "glow" else mat)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if String(p["kind"]) == "structure" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.add_child(mi)
+		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
+			chimneys.append(xf * (pf["top"] as Vector3))
+		if dressed:
+			(sbatch if String(p["kind"]) == "structure" else dbatch).add_mesh(msh, xf)
+		else:
+			var mi := MeshInstance3D.new()
+			mi.name = String(p["id"])
+			mi.mesh = msh
+			mi.transform = xf
+			for si in msh.get_surface_count():
+				mi.set_surface_override_material(si, glow_mat if msh.surface_get_name(si) == "glow" else mat)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if String(p["kind"]) == "structure" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.add_child(mi)
 		for l: Dictionary in pf.get("lights", []):
 			var ol := OmniLight3D.new()
 			ol.light_color = l["color"]
@@ -520,6 +534,13 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 			node.add_child(ol)
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
+	if dressed and not sbatch.is_empty():
+		var smi := MeshInstance3D.new()
+		smi.name = "Structures"
+		smi.mesh = sbatch.commit(mat, glow_mat)
+		node.add_child(smi)
+	if dressed:
+		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys)
 	var batch := Kit.Batch.new()
 	var y := float(st["y"])
 	var chain: Array[Vector2i] = []
