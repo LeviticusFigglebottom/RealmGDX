@@ -820,9 +820,14 @@ func _strap(strap: int, buckle: int) -> void:
 	var cord: bool = piece("cord", false)
 	var y := ty + 1.9
 	var tall := 0.28 if cord else 0.46
+	# A cloak hangs over the belt: the belt is the gown's, under the cloak, so it shows only in front of the cloak's edges
+	# (wrapped round the whole, it was drawn on the cloak's back, the cloaks sheet from behind).
+	var cloaked: bool = s.over in ["cloak", "fur_cloak"]
+	var bz := 6.9 if cloaked else 0.0
+	var bd := 6.0 if cloaked else 12.0
 	for bone: StringName in [HIPS, TORSO]:
 		# the hips wear it; on the trunk it is only the same line, under it, for when the waist bends
-		o.box(bone, strap, Vector3(0, y, 0), Vector3(12, tall if bone == HIPS else tall - 0.1, 12), 0.0, {mode = FigureOps.SHELL, thick = 0.42 if bone == HIPS else 0.2, shade = 0.0, pat = FigureOps.ROWS if cord else 0, pf = 2.0, ps = 0.3})
+		o.box(bone, strap, Vector3(0, y, bz), Vector3(12, tall if bone == HIPS else tall - 0.1, bd), 0.0, {mode = FigureOps.SHELL, thick = 0.42 if bone == HIPS else 0.2, shade = 0.0, pat = FigureOps.ROWS if cord else 0, pf = 2.0, ps = 0.3})
 	var z := 2.5 + st * 0.45 + (0.75 if s.belly else 0.0) + (0.3 if s.over in ["apron", "leather_apron", "coat", "wrap_coat", "tabard"] or int(piece("jerkin", -1)) >= 0 else 0.0)
 	if cord:
 		# a square knot, and the two ends hanging
