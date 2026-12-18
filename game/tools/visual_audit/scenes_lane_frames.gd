@@ -725,12 +725,12 @@ func _clear_lens(space: PhysicsDirectSpaceState3D, focus: Vector3, also: Vector3
 
 
 ## The hero's own third-person lens, snapped (no blend): he faces `yaw` (RigActor.face_yaw) and the lens is behind him.
-func _own_lens(hero: Node3D, hpc: Object, yaw: float, pitch := -0.2) -> void:
+func _own_lens(hero: Node3D, hpc: Object, yaw: float, pitch := -0.2, look_off := 0.0) -> void:
 	hpc.set("camera_override", false)
 	hpc.call(&"set_view", &"tp")
 	hero.set("face_yaw", yaw)
 	hero.rotation.y = yaw
-	hpc.set("cam_yaw", yaw + PI)
+	hpc.set("cam_yaw", yaw + PI + look_off)        # look_off: the lens a little round him, so he does not hide the foe
 	hpc.set("cam_pitch", pitch)
 	await _frames(2)
 	hpc.call(&"_reset_tp_blend")
@@ -780,20 +780,25 @@ func _vault_cut_ab(w: Node) -> void:
 			var yaw := TAU * float(k) / 16.0
 			var back := -Vector3(sin(yaw), 0.0, cos(yaw))
 			var right := back.cross(Vector3.UP).normalized()
-			var guess := feet + Vector3(0, 1.62, 0) + back * 3.1 - right * 0.7
-			if solid_at.call(guess):
-				continue
-			var f: float = first_solid.call(guess, chest)
-			if f < 0.2 or f > 0.8:
-				continue
-			var side := (chest - guess).cross(Vector3.UP).normalized()
-			if float(first_solid.call(guess + side * 0.9, chest + side * 0.9)) >= 0.0 or float(first_solid.call(guess - side * 0.9, chest - side * 0.9)) >= 0.0:
-				continue
-			cands.append([feet, yaw, absf(f - 0.5)])
+			# (the lens rides about 2 m over his feet, 3.2 m back, a shoulder to one side: try both shoulders and none)
+			for lat: float in [0.0, 0.7, -0.7]:
+				var guess := feet + Vector3(0, 2.0, 0) + back * 3.2 + right * lat
+				if solid_at.call(guess):
+					continue
+				var f: float = first_solid.call(guess, chest)
+				if f < 0.2 or f > 0.8:
+					continue
+				var side := (chest - guess).cross(Vector3.UP).normalized()
+				if float(first_solid.call(guess + side * 0.9, chest + side * 0.9)) >= 0.0 or float(first_solid.call(guess - side * 0.9, chest - side * 0.9)) >= 0.0:
+					continue
+				cands.append([feet, yaw, absf(f - 0.5)])
+				break
 	cands.sort_custom(func(x: Array, y: Array) -> bool: return float(x[2]) < float(y[2]))
 	print("scenes_lane: CUT_AB %d candidate spots with a post between lens and hero" % cands.size())
 	var found := false
-	for c: Array in cands.slice(0, 60):
+	var tries := 0
+	var pulled_in := 0                              # the lens in his own view (a post or wall close behind him)
+	for c: Array in cands.slice(0, 240):
 		hero.global_position = (c[0] as Vector3) + Vector3(0, 0.05, 0)
 		w.call("notify_body_teleported", hero, hero.global_position)
 		await _own_lens(hero, hpc, float(c[1]))
@@ -802,24 +807,63 @@ func _vault_cut_ab(w: Node) -> void:
 		var lens := cam.global_position
 		var chest := hero.global_position + Vector3(0, 1.2, 0)
 		var f: float = first_solid.call(lens, chest)
-		if f > 0.15 and f < 0.85 and not bool(solid_at.call(lens)) and view.cut > 0.99:
+		if tries < 8:
+			print("scenes_lane: CUT_AB try hero %s yaw %.2f lens %s (%.2f m from the chest) first solid at %.2f, lens in stone %s, cut %.2f, view %s" % [
+				str(hero.global_position.snapped(Vector3.ONE * 0.01)), float(c[1]), str(lens.snapped(Vector3.ONE * 0.01)), lens.distance_to(chest), f,
+				str(solid_at.call(lens)), view.cut, String(hpc.get("view"))])
+		tries += 1
+		if lens.distance_to(chest) < 1.0:
+			pulled_in += 1
+		if f > 0.15 and f < 0.85 and lens.distance_to(chest) > 2.0 and not bool(solid_at.call(lens)) and view.cut > 0.99:
 			found = true
 			print("scenes_lane: CUT_AB hero %s yaw %.3f lens %s (%.2f m), a post %.2f of the way to his chest" % [
 				str(hero.global_position.snapped(Vector3.ONE * 0.01)), float(c[1]), str(lens.snapped(Vector3.ONE * 0.01)), lens.distance_to(chest), f])
 			break
-	if not found:
-		print("scenes_lane: CUT_AB no spot where the lens stands behind a post")
-		return
+	print("scenes_lane: CUT_AB %d spots tried, %d with the lens pulled into his own view" % [tries, pulled_in])
 	var held := InteriorView.new()                  # never followed: its cut stays 0
+	var forced: InteriorView = null
+	if not found:
+		# His own lens never stood behind a post (it pulls into his own view, or goes round): the shader is shown on
+		# a hand-placed lens behind a post, as round eight's fight lens stood, with a view whose cut is forced to 1.
+		print("scenes_lane: CUT_AB no spot where his own lens stands behind a post; a hand-placed lens instead")
+		for c: Array in cands:
+			var feet: Vector3 = c[0]
+			var yaw := float(c[1])
+			var back := -Vector3(sin(yaw), 0.0, cos(yaw))
+			var chest := feet + Vector3(0, 1.2, 0)
+			for lat: float in [0.0, 0.7, -0.7]:
+				var at := feet + Vector3(0, 2.0, 0) + back * 3.2 + back.cross(Vector3.UP).normalized() * lat
+				var f: float = first_solid.call(at, chest)
+				if bool(solid_at.call(at)) or f < 0.2 or f > 0.8:
+					continue
+				hero.global_position = feet + Vector3(0, 0.05, 0)
+				w.call("notify_body_teleported", hero, hero.global_position)
+				await _own_lens(hero, hpc, yaw)
+				hpc.set("camera_override", true)
+				var cm: Camera3D = hpc.get("cam")
+				cm.global_position = at
+				cm.look_at(chest, Vector3.UP)
+				found = true
+				print("scenes_lane: CUT_AB hand lens %s, hero %s, a post %.2f of the way to his chest" % [str(at.snapped(Vector3.ONE * 0.01)), str(feet.snapped(Vector3.ONE * 0.01)), f])
+				break
+			if found:
+				break
+		if not found:
+			return
+		forced = InteriorView.new()
+		forced.cut = 1.0
+		forced.material().set_shader_parameter(&"hero", hero.global_position)
+		forced.material().set_shader_parameter(&"foe", hero.global_position + Vector3(0, 1, 0))
 	w.call("use_interior_view", held)
 	await _frames(3)
 	var mv: ShaderMaterial = w.get("_mat_voxel")
 	print("scenes_lane: CUT_AB cut held off: canopy_cut %s" % str(mv.get_shader_parameter(&"canopy_cut")))
 	await _save("vault_cut_01_post_cut_held_off")
-	w.call("use_interior_view", null)
+	w.call("use_interior_view", forced)
 	await _frames(3)
 	print("scenes_lane: CUT_AB cut on: view.cut %.2f canopy_cut %s" % [view.cut, str(mv.get_shader_parameter(&"canopy_cut"))])
 	await _save("vault_cut_02_post_cut_on")
+	w.call("use_interior_view", null)
 	# The view off: the same lens held by hand (the controller then says `follow(off)`), the vault's materials as now,
 	# then as before (the glow surfaces back on voxel_glow.gdshader), then as now again.
 	var cam2: Camera3D = hpc.get("cam")
@@ -906,9 +950,20 @@ func _vault_fight_frames(w: Node) -> void:
 			var away := (heap_cam - mid) if heap_cam.is_finite() else (hero.global_position - mid)
 			away.y = 0.0
 			away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+			# (off the pressure plates: a plate under him springs its trap and writes to the strip)
+			var cfg0: DungeonSceneConfig = w.call("_ensure_scene_config")
+			var plates0: Array[Vector2] = vf.call(&"trap_points", cfg0)
+			for turn_i in 16:
+				var at0: Vector3 = (mid + away * 2.0) / cfg0.voxel_scale - cfg0.voxel_offset
+				var clear := true
+				for t0: Vector2 in plates0:
+					clear = clear and Vector2(at0.x, at0.z).distance_to(t0) >= 32.0
+				if clear:
+					break
+				away = away.rotated(Vector3.UP, 0.4 * (1.0 if turn_i % 2 == 0 else -1.0) * float(turn_i + 1))
 			hero.global_position = mid + away * 2.0 + Vector3(0, 0.05, 0)
 			w.call("notify_body_teleported", hero, hero.global_position)
-			await _own_lens(hero, hpc, atan2(-away.x, -away.z), -0.3)
+			await _own_lens(hero, hpc, atan2(-away.x, -away.z), -0.3, 0.45)
 			return
 		if heap_cam.is_finite():
 			cam.global_position = heap_cam
@@ -966,7 +1021,7 @@ func _vault_fight_frames(w: Node) -> void:
 		d.y = 0.0
 		d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
 		if not _hand_lens:
-			await _own_lens(hero, hpc, atan2(d.x, d.z))
+			await _own_lens(hero, hpc, atan2(d.x, d.z), -0.2, 0.45)
 			return
 		var middle := foe_at.lerp(hero.global_position, 0.5) + Vector3(0, 1.0, 0)
 		var others: Array = props.duplicate()
