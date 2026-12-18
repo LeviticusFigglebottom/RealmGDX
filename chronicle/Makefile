@@ -49,3 +49,10 @@ build/linux/m4_regressions: tests/m4_regressions.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/m4_regressions.cpp $(LIB_LOBJ) -o $@ -pthread
 m4_regressions: build/linux/m4_regressions
 .PHONY: m4_regressions
+
+# Player directives (P5): validation, effects, hash neutrality, save/load and delta (tests/directives.sh)
+build/linux/directives_test: tests/directives_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/directives_test.cpp $(LIB_LOBJ) -o $@ -pthread
+directives_test: build/linux/directives_test
+.PHONY: directives_test

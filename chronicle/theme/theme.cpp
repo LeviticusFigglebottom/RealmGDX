@@ -188,6 +188,25 @@ std::string describe(const World& w, const Event& e) {
     case EK_MISSING_PRESUMED_DEAD:
         std::snprintf(b, sizeof b, "MISSING   %s is presumed lost near %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
         break;
+    case EK_POLICY_ENACTED: {                    // a leader's directive (players.cpp apply_directive)
+        const std::string who = person_name(w, A(0)), realm = realm_name(w, A(1));
+        switch (e.subkind) {
+        case DIR_RAISE_TAXES: std::snprintf(b, sizeof b, "DECREE    %s raises the taxes of %s", who.c_str(), realm.c_str()); break;
+        case DIR_LOWER_TAXES: std::snprintf(b, sizeof b, "DECREE    %s lowers the taxes of %s", who.c_str(), realm.c_str()); break;
+        case DIR_MAKE_PEACE: std::snprintf(b, sizeof b, "DECREE    %s bids %s seek peace with its enemies", who.c_str(), realm.c_str()); break;
+        case DIR_MUSTER: std::snprintf(b, sizeof b, "DECREE    %s calls the levies of %s to arms", who.c_str(), realm.c_str()); break;
+        case DIR_BUILD_WALL: std::snprintf(b, sizeof b, "DECREE    %s orders the walls of %s raised at the cost of %s", who.c_str(),
+                                           town(w, e.place).c_str(), realm.c_str()); break;
+        default: std::snprintf(b, sizeof b, "DECREE    %s issues a decree for %s", who.c_str(), realm.c_str()); break;
+        }
+        break;
+    }
+    case EK_POLICY_REPEALED: {
+        static const char* what[] = {"decree", "higher taxes", "lower taxes", "call for peace", "muster", "wall-building"};
+        std::snprintf(b, sizeof b, "REPEAL    the decree of %s for %s (%s) comes to an end", person_name(w, A(0)).c_str(),
+                      realm_name(w, A(1)).c_str(), e.subkind < DIR_COUNT ? what[e.subkind] : "decree");
+        break;
+    }
     case EK_PLAYER_JOINED:
         std::snprintf(b, sizeof b, "PLAYER    %s arrives at %s (slot %lld)", person_name(w, A(0)).c_str(),
                       town(w, e.place).c_str(), (long long)e.payload[0]);

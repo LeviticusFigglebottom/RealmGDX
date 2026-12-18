@@ -21,7 +21,7 @@ const CLI_TAGS: Array[String] = [
 	"SITUATION", "RECOGNISE", "FIREBREAK", "RECONCILE",
 	"MARRIAGE",
 	"CAPTURE", "GALLOWS", "DROUGHT", "BUCKETS", "REBUILT", "CHARTER", "CLEARED", "CARAVAN", "MISSING",
-	"MUTINY", "CRISIS", "PLAGUE", "FAMINE", "FALLEN", "BURNED", "FEALTY", "GROWTH", "PRICES", "THREAT", "PLAYER", "BATTLE",
+	"MUTINY", "CRISIS", "DECREE", "REPEAL", "PLAGUE", "FAMINE", "FALLEN", "BURNED", "FEALTY", "GROWTH", "PRICES", "THREAT", "PLAYER", "BATTLE",
 	"PEACE", "ANNEX", "CROWN", "EXILE", "DEATH", "COURT", "NUDGE", "BIRTH", "EVENT",
 	"FALL", "PLOT", "PACT", "FIRE", "SACK", "RAID", "RISE", "DEED", "FEUD", "DEBT",
 	"WAR", "ORE",
@@ -30,6 +30,8 @@ const CLI_TAGS: Array[String] = [
 const TAG_LABELS := {
 	"WAR": "War",
 	"PEACE": "Peace",
+	"DECREE": "Decree",
+	"REPEAL": "Decree Lapsed",
 	"MUTINY": "Mutiny",
 	"RECOGNISE": "Treaty",
 	"FALL": "Fall",

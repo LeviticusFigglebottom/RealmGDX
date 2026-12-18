@@ -607,7 +607,7 @@ void resolve_directive_params(World& w, const Knobs& k) {
     P.dir_unrest_lower = k.fixed(KnobId::politics_directive_unrest_lower, F(5, 100));
     P.dir_peace_bonus = k.fixed(KnobId::politics_directive_peace_bonus, F(15, 100));
     P.dir_muster_levy = k.fixed(KnobId::politics_directive_muster_levy, F(3, 2));
-    P.dir_wall_cost = fxl_from_int(std::max<i32>(0, fx_floor(k.fixed(KnobId::politics_directive_wall_cost, fx_from_int(400)))));
+    P.dir_wall_cost = fxl_from_int(std::max<i32>(0, fx_floor(k.fixed(KnobId::politics_directive_wall_cost, fx_from_int(1000)))));
     P.dir_wall_max = std::max<i32>(1, fx_floor(k.fixed(KnobId::politics_directive_wall_max, fx_from_int(3))));
     P.dir_min_fame = k.fixed(KnobId::politics_directive_min_fame, FX_ONE);
 }
@@ -625,14 +625,14 @@ const char* directive_reject_token(u8 r) {
 // Who may direct a realm (the rule, SIM_CONTRACT §20.8): a living person sworn to it (liege == faction) who is
 // its ruler or heir, holds an office (governs a province), has a ruler/heir/noble/official role, or has earned
 // politics.directive_min_fame. Players are Persons, so an adopted noble directs at once and a newcomer earns it.
-bool directive_officer(const World& w, EntityId pid, EntityId fid) {
+bool directive_officer(const World& w, EntityId pid, EntityId fid, bool count_fame) {
     const Person* p = w.find_person(pid);
     if (!p || !(p->flags & PF_ALIVE) || p->liege != fid || !fid) return false;
     if (id_type(fid) != T_FACTION || id_index(fid) >= w.factions.size()) return false;
     const Faction& f = w.faction(fid);
     if (f.leader == pid || f.heir == pid || p->office) return true;
     if (p->role == ROLE_RULER || p->role == ROLE_HEIR || p->role == ROLE_NOBLE || p->role == ROLE_OFFICIAL) return true;
-    return p->fame >= w.P.dir_min_fame;
+    return count_fame && p->fame >= w.P.dir_min_fame;
 }
 
 DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u8 kind, EntityId target) {

@@ -5170,7 +5170,7 @@
     {
       "key": "politics.directive_wall_cost",
       "type": "int",
-      "default": 400,
+      "default": 1000,
       "tier": "advanced",
       "group": "politics",
       "read_by": [

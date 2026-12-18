@@ -10,6 +10,7 @@
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
+#include "pipeline.h"
 
 using namespace godot;
 
@@ -126,6 +127,7 @@ Array Chronicle::get_settlements() const {
         d["besieged"] = s.besieger != 0 && (w.party(s.besieger).flags & chr::PTF_ALIVE) && w.party(s.besieger).goal == s.id;
         d["food_security"] = fxd(s.food_security); d["prosperity"] = fxd(s.prosperity); d["unrest"] = fxd(s.unrest);
         d["founding_reason"] = (int64_t)s.founding_reason; d["caravans"] = (int64_t)s.caravans;
+        d["walls"] = (int64_t)s.walls; d["garrison"] = (int64_t)s.garrison;
         out.push_back(d);
     }
     return out;
@@ -828,6 +830,95 @@ PackedInt64Array Chronicle::region_provinces() const {
 }
 int64_t Chronicle::compression_factor() const { return ok() ? (int64_t)ch_->world().compression_factor() : 1; }
 
+// ---- player directives (P5): submit journals an OP_P_DIRECTIVE PlayerCommand; the reads are views ----
+bool Chronicle::submit_directive(int64_t actor_id, int64_t slot, int64_t kind, int64_t settlement_id, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254 || kind <= chr::DIR_NONE || kind >= chr::DIR_COUNT) return false;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = chr::OP_P_DIRECTIVE;
+    pc.args[0] = p ? (int64_t)p->liege : 0;                // the realm the actor is sworn to
+    pc.args[1] = kind; pc.args[2] = settlement_id;
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t settlement_id) const {
+    Dictionary d;
+    if (!ok()) { d["ok"] = false; d["reason"] = "no_world"; d["reason_code"] = -1; return d; }
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    const chr::u8 k = kind > 0 && kind < chr::DIR_COUNT ? (chr::u8)kind : (chr::u8)chr::DIR_NONE;
+    chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, k, (chr::EntityId)settlement_id);
+    d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r)); d["reason_code"] = (int64_t)r;
+    d["faction"] = (int64_t)fid; d["kind"] = (int64_t)k; d["kind_token"] = String(chr::directive_kind_token(k));
+    d["officer"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid);
+    d["station"] = fid && chr::directive_officer(w, (chr::EntityId)actor_id, fid, false);   // officer without fame
+    d["fame"] = p ? fxd(p->fame) : 0.0; d["min_fame"] = fxd(w.P.dir_min_fame);
+    if (const chr::Directive* a = fid ? w.directive_of(fid) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
+    return d;
+}
+Array Chronicle::get_directives() const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (const chr::Directive& x : w.directives) {
+        Dictionary d;
+        d["faction"] = (int64_t)x.faction; d["realm_name"] = S(theme::realm_name(w, x.faction));
+        d["kind"] = (int64_t)x.kind; d["kind_token"] = String(chr::directive_kind_token(x.kind));
+        d["issuer"] = (int64_t)x.issuer; d["issuer_name"] = S(theme::person_name(w, x.issuer));
+        d["since"] = (int64_t)x.since; d["until"] = (int64_t)x.until; d["event"] = (int64_t)x.event;
+        d["days_left"] = (int64_t)std::max<chr::Tick>(0, (x.until - w.tick + chr::TICKS_PER_DAY - 1) / chr::TICKS_PER_DAY);
+        d["target"] = (int64_t)x.target; d["target_name"] = x.target ? S(theme::town(w, x.target)) : String();
+        out.push_back(d);
+    }
+    return out;
+}
+Dictionary Chronicle::get_realm_policy(int64_t faction_id) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    const chr::EntityId fid = (chr::EntityId)faction_id;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size()) return d;
+    const chr::Faction& f = w.faction(fid);
+    d["faction"] = (int64_t)fid; d["name"] = S(theme::realm_name(w, fid)); d["alive"] = (f.flags & chr::FF_ALIVE) != 0;
+    d["treasury"] = (double)f.treasury / 65536.0;
+    d["tax_rate"] = fxd(chr::realm_tax_rate(w, f));
+    const bool army = f.army && chr::id_index(f.army) < w.parties.size() && (w.party(f.army).flags & chr::PTF_ALIVE);
+    d["army"] = army ? (int64_t)f.army : (int64_t)0; d["army_troops"] = army ? (int64_t)w.party(f.army).troops : (int64_t)0;
+    d["wars"] = (int64_t)f.wars.size(); d["cohesion"] = fxd(f.cohesion); d["legitimacy"] = fxd(f.legitimacy);
+    d["capital"] = (int64_t)f.capital;
+    if (f.capital && chr::id_index(f.capital) < w.settlements.size()) d["capital_walls"] = (int64_t)w.settlement(f.capital).walls;
+    if (const chr::Directive* x = w.directive_of(fid)) {
+        Dictionary a;
+        a["kind"] = (int64_t)x->kind; a["kind_token"] = String(chr::directive_kind_token(x->kind));
+        a["issuer"] = (int64_t)x->issuer; a["issuer_name"] = S(theme::person_name(w, x->issuer));
+        a["since"] = (int64_t)x->since; a["until"] = (int64_t)x->until; a["target"] = (int64_t)x->target;
+        a["days_left"] = (int64_t)std::max<chr::Tick>(0, (x->until - w.tick + chr::TICKS_PER_DAY - 1) / chr::TICKS_PER_DAY);
+        d["directive"] = a;
+    }
+    return d;
+}
+Array Chronicle::directive_rejections(int64_t since_index) const {
+    Array out;
+    if (!ok()) return out;
+    const std::vector<chr::i64>& g = ch_->world().diagnostics;
+    for (size_t i = since_index < 0 ? 0 : (size_t)since_index * 4; i + 3 < g.size(); i += 4) {
+        if (g[i + 3] < 100) continue;                      // directive rejections carry 100 + DirectiveReject
+        Dictionary d;
+        d["index"] = (int64_t)(i / 4); d["tick"] = (int64_t)g[i]; d["slot"] = (int64_t)g[i + 1]; d["seq"] = (int64_t)g[i + 2];
+        d["reason_code"] = (int64_t)(g[i + 3] - 100); d["reason"] = String(chr::directive_reject_token((chr::u8)(g[i + 3] - 100)));
+        out.push_back(d);
+    }
+    return out;
+}
+PackedStringArray Chronicle::directive_kinds() const {
+    PackedStringArray out;
+    for (int k = 0; k < chr::DIR_COUNT; ++k) out.push_back(String(chr::directive_kind_token((chr::u8)k)));
+    return out;
+}
+
 void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("create", "preset_path", "seed", "schema_path"), &Chronicle::create);
     ClassDB::bind_method(D_METHOD("create_with", "preset_path", "seed", "schema_path", "sets"), &Chronicle::create_with);
@@ -889,6 +980,13 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("players"), &Chronicle::get_players);
     ClassDB::bind_method(D_METHOD("region_provinces"), &Chronicle::region_provinces);
     ClassDB::bind_method(D_METHOD("compression_factor"), &Chronicle::compression_factor);
+    // Player directives (P5) — appended at the end of the bind list.
+    ClassDB::bind_method(D_METHOD("submit_directive", "actor_id", "slot", "kind", "settlement_id", "client_seq"), &Chronicle::submit_directive);
+    ClassDB::bind_method(D_METHOD("directive_check", "actor_id", "kind", "settlement_id"), &Chronicle::directive_check);
+    ClassDB::bind_method(D_METHOD("get_directives"), &Chronicle::get_directives);
+    ClassDB::bind_method(D_METHOD("get_realm_policy", "faction_id"), &Chronicle::get_realm_policy);
+    ClassDB::bind_method(D_METHOD("directive_rejections", "since_index"), &Chronicle::directive_rejections);
+    ClassDB::bind_method(D_METHOD("directive_kinds"), &Chronicle::directive_kinds);
 }
 
 // ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----

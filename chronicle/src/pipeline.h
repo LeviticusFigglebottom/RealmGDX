@@ -158,7 +158,8 @@ bool apply_player(World& w, const Command& c, const i64* ext);   // player ops a
 // applier and the bindings (DirectiveReject). The applier pushes {tick, slot, seq, 100 + reason} to diagnostics.
 void resolve_directive_params(World& w, const Knobs& k);
 DirectiveReject directive_check(const World& w, EntityId issuer, EntityId faction, u8 kind, EntityId target);
-bool directive_officer(const World& w, EntityId person, EntityId faction);
+// count_fame = false: only office, crown, heir or a ruler/heir/noble/official role (the "station" of the person).
+bool directive_officer(const World& w, EntityId person, EntityId faction, bool count_fame = true);
 void apply_directive(World& w, const Command& c);
 void expire_directives(World& w, Tick t);
 const char* directive_kind_token(u8 kind);        // "raise_taxes" ...
