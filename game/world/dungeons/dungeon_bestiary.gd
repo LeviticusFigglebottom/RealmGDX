@@ -94,7 +94,19 @@ var _matter_accum := 0.0
 var _matter_dirty := true
 var _hit_seq := 0
 var _species_mm: Dictionary = {}        # species -> MultiMeshInstance3D
-var _crowds: Dictionary = {}            # species -> CreatureCrowd (those the animal kit has)
+var _crowds: Dictionary = {}            # species (or "species#variant") -> CreatureCrowd (those the animal kit has)
+var _crowd_coat: Dictionary = {}        # crowd key -> coat index (variants only)
+var _crowd_2h: Dictionary = {}          # crowd key -> true when the variant swings two-handed (rear_2h / strike_2h)
+
+## The creature kit's figure for an occupant species whose id differs (round eight: creatures' risen skeleton). Drawn
+## only once the kit has it (CreatureLibrary.has), so without it the barrow keeps its baked figure.
+const CREATURE_OF := {"skeleton": "skeleton_risen"}
+## Its looks, picked by the occupant's uid % 3: [name, outfits, coat, two-handed].
+const CREATURE_VARIANTS := {"skeleton": [
+	["bare", [], "bare", false],
+	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
+	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
+]}
 var _matter_mm: MultiMeshInstance3D = null
 var _rig_height: Dictionary = {}        # species -> metres
 var _notice_cool: Dictionary = {}       # kind -> sim_time when it may show again
@@ -197,7 +209,7 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var rooms: Dictionary = built.get("rooms", {})
 	var lair_rooms: Dictionary = layout.get("lair_rooms", {})
-	for line: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
+	for line: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.roster_of(built.get("plan", null))):
 		var matter := String(line.matter)
 		if matter == "" or not lair_rooms.has(String(line.species)):
 			continue
@@ -353,6 +365,20 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		if not bool(rig.get("ok", false)):
 			continue
 		_rig_height[String(sid)] = float(rig.get("height_m", 1.4))
+		var cid := String(CREATURE_OF.get(String(sid), ""))
+		if cid != "" and CreatureLibrary.has(cid):
+			# One crowd a look (outfitted figures are one model each); built here, at load, as creatures asks.
+			var vs: Array = CREATURE_VARIANTS.get(String(sid), [["plain", [], "", false]])
+			for vi in vs.size():
+				var v: Array = vs[vi]
+				var vc := CreatureCrowd.make("Occupants_%s_%s" % [String(sid), String(v[0])], cid, v[1] as Array, int(count_by[sid]), true)
+				vc.layers |= InteriorView.BODY_LAYER
+				add_child(vc)
+				var key := "%s#%d" % [String(sid), vi]
+				_crowds[key] = vc
+				_crowd_coat[key] = maxi(0, Array(vc.model.coats).find(String(v[2])))
+				_crowd_2h[key] = bool(v[3])
+			continue
 		if CreatureLibrary.has(String(sid)):
 			# A living creature of the animal kit (game/creatures): moves instead of one frozen pose.
 			var crowd := CreatureCrowd.make("Occupants_%s" % String(sid), String(sid), [], int(count_by[sid]), true)
@@ -2275,7 +2301,11 @@ func _sync_crowds(dt: float) -> void:
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).begin()
 	for rec: Dictionary in occupants:
-		var crowd: CreatureCrowd = _crowds.get(String(rec.species), null)
+		var key := String(rec.species)
+		if not _crowds.has(key):
+			var nv := (CREATURE_VARIANTS.get(key, []) as Array).size()
+			key = "%s#%d" % [key, posmod(int(rec.uid), maxi(nv, 1))]
+		var crowd: CreatureCrowd = _crowds.get(key, null)
 		if crowd == null:
 			continue
 		var pos := (Vector3(rec.cell) + local_off) * S
@@ -2296,11 +2326,19 @@ func _sync_crowds(dt: float) -> void:
 		var clip := "stand"
 		var phase := -1.0
 		var lunge := 0.0
-		if not bool(rec.alive):
+		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
+		if not bool(rec.alive) and mends and bool(rec.get("dormant", false)):
+			clip = "heap"
+		elif not bool(rec.alive) and mends and float(rec.rise_at) >= 0.0 and not bool(rec.bones_broken):
+			clip = "dead"                                 # waiting to knit: it lies as it fell, and does not sink
+		elif not bool(rec.alive):
 			if float(rec.corpse_t) > CORPSE_S:
 				continue
 			clip = "dead"
 			at.y -= clampf((float(rec.corpse_t) - (CORPSE_S - 2.0)) / 2.0, 0.0, 1.0) * 0.5
+		elif mends and float(rec.rise_anim_t) >= 0.0:
+			clip = "reassemble" if bool(rec.get("risen", false)) else "rise"
+			phase = clampf(float(rec.rise_anim_t) / RISE_ANIM_S, 0.0, 1.0)
 		elif float(rec.hold_t) > 0.0:
 			var w := _cur_windup(rec)
 			if float(rec.hold_t) <= OccupantBody.STRIKE_S and w < 100.0:
@@ -2326,6 +2364,8 @@ func _sync_crowds(dt: float) -> void:
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
+		if bool(_crowd_2h.get(key, false)) and clip in ["rear", "strike"] and crowd.has_clip(clip + "_2h"):
+			clip += "_2h"
 		if not crowd.has_clip(clip):
 			clip = "stand"
 		# It glides back from the lunge rather than snapping home.
@@ -2335,7 +2375,7 @@ func _sync_crowds(dt: float) -> void:
 		crowd.advance(play, clip, dt, metres, 0.05 if clip == "strike" else 0.1)
 		if phase >= 0.0:
 			play.phase = phase
-		crowd.add(Transform3D(basis, at), play)
+		crowd.add(Transform3D(basis, at), play, int(_crowd_coat.get(key, 0)))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()
 

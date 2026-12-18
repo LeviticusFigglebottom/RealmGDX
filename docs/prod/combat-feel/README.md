@@ -53,6 +53,88 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
+## Phase A round seven (2026-12-17, on integration `ef298243`)
+
+**The indoor lens.** The climb is gone. `frames/r7_rooms_lens_at_eye_height.png` is the same seven rooms, the hero put a metre from a wall in each.
+
+| Room | Before (round six) | Now |
+|---|---|---|
+| alcove (1.8 x 1.4 m) | under the ceiling, down on his helmet | his own view |
+| hero room | under the ceiling | his own view from the bridge end, the hoard ahead |
+| cistern (spider) | under the ceiling | over his right shoulder at eye height |
+| guardroom (goblins) | under the ceiling | over his right shoulder at eye height |
+| larder | behind him in the doorway | his own view |
+| barracks, vestibule | behind him | unchanged, the full 3.3 m arm |
+
+- Rule as built: with a wall behind, the lens comes in along its arm, steps 0.55 m to his right (full under 1.1 m of arm, none over 2.4 m) and stands at 1.52 m. Pitch is the player's. Locked in a small room it no longer tilts down or lifts its foot.
+- His own view begins when the lens is within 1.25 m of his head, measured level, and ends at 1.4 m. The lead's figure was about 0.9 m; at 1.0 m the helmet still filled a fifth of the frame and stood in front of the foe when locked, so the number went up on the evidence of the frames.
+- **A bug found on the way:** indoors his head was never hidden, in third or first person. `InteriorView.light_body` puts his meshes on the two body-light layers as well, and the lens only left out the first-person layer. `PlayerController.OWN_VIEW_HIDE` leaves out all three.
+- Not done: in his own view no hands or weapon are drawn (the first-person view model is not switched on by the third-person lens), and his tabard shows at the bottom edge in some frames. `frames/r7_spider_fight_lens.png` and `frames/r7_crypt_fight_lens.png` are the two fights; the helmet-only frames are gone, and in the close ones the foe is seen from his eyes.
+
+**The white shield** was the hit flash, not a light. It was an unshaded white laid over every mesh that is not an internal child, so on the hero it covered only shield and blade (his merged skin is internal), and underground an unshaded white is ten times brighter than the room. It is now a multiply overlay (1.7) over the whole body. Why it showed with no foe in the roster's hall shots I did not establish; it did not repeat in a re-shot of site 7.
+
+**Occupants from the spec.** `BarrowHalls.plan_for(..., roster)` and `DungeonOccupants.plan` field the site's pack; `DungeonRoster.grammar_plan` passes it. With no pack the barrow keeps its three lines, draws and ids. A goblin line that names the hero room becomes a side-room warren. `ValleyWorld.dungeon_spec.pack` is read by tools only.
+
+**The staff strikes.** A light attack with a foe inside 1.8 m and 45 degrees, or any attack with Will too short for the bolt, is a blow with the wood at 0.6 of the listed damage. The spell HUD's word reads "Strike" then. Decision of mine: "no spell readied" means a tap at arm's length; a held attack still casts.
+
+**Win rates.** Foes untouched; no retune, because the animation lanes have not said their keys are on the new frames. The honest script once, spider with the facing gate on, 32 fights a policy: careless .19, new .63, skilled .94 (targets .25 to .50, .75 to .90, skilled at or above new). It ran to the end without the crash.
+
+**Human foes:** the half page is in the requests file; nothing built.
+
+| Check | Result |
+|---|---|
+| camera, lock-on, cursor | 60 of 60 |
+| barrow halls (P1 ids, P2 packs) | 10 of 10 |
+| strike window (SW-06 staff) | 6 of 6 |
+| valley barrow (L0, L0b stale prompt) | 9 of 9 |
+| dungeon roster | 48 of 48 |
+| ws8 occupants, ws8b save | 11 of 11 each |
+| combat feedback vfx | 29 of 29 |
+
+## Phase A round six (2026-12-17, on integration `0c73f7d5`)
+| what a player sees | where |
+|---|---|
+| Indoors the lens is behind the hero as outdoors: 3.3 m back, free to turn, pulled in by walls. It never leaves the room, so the void beyond the walls is never shown. There is no raised view any more | `PlayerController.update_camera`, `InteriorView` |
+| With a wall at his back the lens climbs under the ceiling and looks over his helmet at what he fights | `INTERIOR_CLIMB_*` |
+| Free camera, back to a wall, a foe on him: the view walks up to 31 degrees round to where there is room. Only the view turns (`_int_walk_off`); the aim stays where the player put it, and his hand or the lock takes over from where the view stands | `_walk_to_room` |
+| A post between lens and fight is dithered away; nothing else is cut | `interior_cut.gdshader` |
+| The goblin hall has fire at every burrow mouth and a second fire across the room (a wall torch) | `barrow_halls.gd` |
+| The pale sheets on its floor were the goblins' straw beds, drawn flat in one colour read wrongly. They are straw now | `dungeon_bestiary.gd` |
+| Swings have weight: two-handed weapons strike for 10 (light) and 12 (heavy) frames; recoveries are longer by class | `data/combat/profiles.json`, `docs/combat-profiles/RESOLVED.md` |
+| A thrust reaches as far as its point does (`thrust_reach_m`), a cut as far as its edge | `living_valley.gd` `_begin_melee_swing` |
+| The drawn bow is aimed over the shoulder; the helm no longer fills the lower third | `TP_PROFILES["aim"]` |
+| A prompt from above ground (Ser Aldric's, the barrow door's) no longer hangs on the screen below ground | `valley_hud.gd` |
+
+### Win rates, old timing against new timing on the same code (`0c73f7d5`, headless, third person, seed 7)
+careless / new / skilled. "Old" is the timing before `f4c907f6`, set through `fight_log.gd set=`; hit-stop is the new one in both.
+
+| cell (fights per policy) | old timing | new timing |
+|---|---|---|
+| goblins (48) | .46 / .81 / .94 | .27 / .69 / .88 |
+| spider (32) | .09 / .75 / .63 | .19 / .78 / .69 |
+| crypt (16) | .75 / .88 / .94 | .44 / .94 / 1.0 |
+| bandits (8) | .50 / .75 / 1.0 | .13 / .63 / .88 |
+| Aldric (8) | .25 / 1.0 / 1.0 | .38 / 1.0 / 1.0 |
+
+- The crypt costs a careless player again (.44, target .4 to .6). The new player is not down at the spider or in the crypt.
+- Goblins: the new player is down from .81 to .69. It is the frames, not the cost: with the old stamina cost and the new frames it is .21 / .63 / .92. The longer recovery leaves him open among three.
+- Spider, skilled below new: the script's fault. It swung while the body still faced the other spider (27 of 35 recorded misses were "cone"). With `gate=1` (now the default: swing only when the body faces the foe) an earlier run gave .19 / .66 / .94.
+- Numbers from before the 18:01 merge are not comparable: the same timing gave other rates on the older code.
+
+### Checks
+- `test_strike_window.gd` (needs `--fixed-fps 60`): one swing lands once; nothing lands outside the cone; a thrust lands from 2.4 m where a cut lands from 2.0 m.
+- `roster_sheet.gd rooms=1`: one frame in each of the barrow's seven rooms with his back 1 m from a wall; nothing stands between lens and hero in any of them (`frames/r6_rooms_lens_inside.png`).
+- Reach re-measured on `0c73f7d5` (`measure_weapon_reach.gd`): every cut and thrust within 0.01 m of the last measurement, so `profiles.json` is unchanged.
+
+### Roster dungeons (`world/dungeons/tools/roster_sheet.gd`)
+Twelve `DungeonRoster` specs built in the real valley in place of the barrow (`ValleyWorld.dungeon_spec`, set only by the tool), one frame at the entrance and one in the largest hall: `frames/r6_roster_1_6.png`, `frames/r6_roster_7_12.png`. Occupants are hidden; they are not the spec's yet.
+
+### Not done
+- The retune on the animation lanes' new keys (they had not landed).
+- Canopy fade and the first-person ribbon (`ViewModel.seen_at`): waiting on other lanes.
+- The staff's push cannot be reached in play (the staff always casts), so its thrust reach and 30 degree cone are untested in play.
+- Engine crash 0xC0000005 at `Godot+0x30c692a` reading 0x40: seen twice this round; logs in `.userdata/crash_r6_*`.
+
 ## Phase A round five (2026-12-17, on integration `166a7737`)
 | what a player sees | where |
 |---|---|
