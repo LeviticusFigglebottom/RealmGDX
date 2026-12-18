@@ -564,3 +564,12 @@ Cloud lead D. Brief: `docs/cloud/CLOUD_BRIEF_D.md`. Base branch of the lane: `cl
     have the sitecost pager. Its W1 and sitecost's W2 fail at the same block, which points at something new there since `28a14763` (F's
     settlements). The sitecost helper is on it.
 - **Draw calls in settlement views** (INBOX 10:09) started on `claude/cloud-d-drawcalls3` from sitecost eef96e2f, since sitecost had no time for it.
+
+### 2026-12-18 14:25 UTC (sixth session)
+- Session started 14:02 UTC (scheduled). INBOX_D read to the 11:43 entry; nothing newer. Integration head is now `4881c47a`. A note on times: the
+  fifth session's last three log headings (14:15, 15:05) were written ahead of the clock; its last pushes were at 12:17 to 12:54 UTC.
+- No helper of the fifth session is alive (last pushes over an hour old). Restarted from the pushed tips, three Opus helpers, one worktree each:
+  - sitecost eef96e2f: merge `4881c47a`, find and fix the safety failure at block (600, 100) (W2 here, W1 on entrances), three clean safety runs.
+  - shape 593070ff: merge `4881c47a`, gate the pad fix (pages' 'hamlet pads are level'), parity lines GDScript against kernel, the hilltop view question.
+  - drawcalls3 9361e279: settlement views under 350 (INBOX 10:09 asks).
+- `claude/cloud-d-pagescheck` f45d3dcc stays READY (test file only). Entrances waits for sitecost's safety cause.
