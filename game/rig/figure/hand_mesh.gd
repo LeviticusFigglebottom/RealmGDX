@@ -553,7 +553,8 @@ func _long_sleeve() -> void:
 			var ym1 := minf(ym + 0.05 + 0.03 * clampf((ym - 0.31) / 0.5, 0.0, 1.0), 1.30)
 			var w0 := lerpf(0.047, 0.064, (ym - 0.31) / 0.99)
 			var w1 := lerpf(0.047, 0.064, (ym1 - 0.31) / 0.99)
-			_sleeve([[ym, w0, w0 + 0.002, 0.0], [ym1 - 0.008, w1 * 1.05, w1 * 1.05 + 0.002, 0.0], [ym1, w1 * 0.98, w1 * 0.98 + 0.002, 0.0]], 12, 1.45 if k % 2 == 0 else 1.15, false)
+			_sleeve([[ym, w0, w0 + 0.002, 0.0], [ym1 - 0.010, w1 * 1.05, w1 * 1.05 + 0.002, 0.0]], 12, 0.0 if k % 2 == 0 else 1.0, false)
+			_sleeve([[ym1 - 0.010, w1 * 1.05, w1 * 1.05 + 0.002, 0.0], [ym1, w1 * 0.98, w1 * 0.98 + 0.002, 0.0]], 12, 2.3, false)   # the row's shadowed lip
 			ym = ym1
 			k += 1
 		return
@@ -562,8 +563,19 @@ func _long_sleeve() -> void:
 		_sleeve([[0.028, 0.026, 0.028, 0.0], [0.028, 0.0345, 0.0365, 0.0], [0.050, 0.0360, 0.0380, 0.0], [0.050, 0.0330, 0.0350, 0.0]], 8, 0.45, false)
 	_sleeve([[0.005 if kind == &"skin" else 0.045, 0.0325 * slim, 0.0345 * slim, 0.0], [0.17, 0.0430 * slim, 0.0455 * slim, 0.0]], 8 if kind == &"skin" else 12, 1.0, false)
 	if kind == &"skin":
-		_sleeve([[0.17, 0.0430 * slim, 0.0455 * slim, 0.0], [0.29, 0.0480 * slim, 0.0500 * slim, 0.0]], 8, 1.25, false)
-		_sleeve([[0.29, 0.0480 * slim, 0.0500 * slim, 0.0], [0.62, 0.0560 * slim, 0.0580 * slim, 0.0], [1.30, 0.0600 * slim, 0.0620 * slim, 0.0]], 10, 1.0, false)
+		# What sleeve_of reads as skin is often a close-fitting sleeve the colour of the body (the soldier's, round 6
+		# planted test): eight long planes read as a slab. Round in twelve sides, in short segments that swell a little
+		# in their middles and alternate a half step of tone, tapering past the elbow.
+		var ys := 0.17
+		var j := 0
+		while ys < 1.30:
+			var ye := minf(ys + 0.06 + 0.03 * clampf((ys - 0.17) / 0.6, 0.0, 1.0), 1.30)
+			var a0 := _sleeve_r(ys) * slim
+			var a1 := _sleeve_r(ye) * slim
+			var am := (a0 + a1) * 0.5 * (1.05 if j % 2 == 0 else 1.025)
+			_sleeve([[ys, a0, a0 + 0.002, 0.0], [(ys + ye) * 0.5, am, am + 0.002, 0.0], [ye, a1, a1 + 0.002, 0.0]], 12, [0.0, 1.0, 0.0, 1.0][j % 4], false)
+			ys = ye
+			j += 1
 		return
 	# Cloth from the forearm up: in a two-handed blow the arm passes close to the eye, where one long plane of one tone
 	# read as a flat slab. Short bands of cloth instead, each a little fuller in its middle (a fold) and of its own tone,
@@ -578,7 +590,10 @@ func _long_sleeve() -> void:
 		var r1 := _sleeve_r(y1)
 		var full := 1.09 if i % 2 == 0 else 1.045
 		var rm := (r0 + r1) * 0.5 * full
-		_sleeve([[yb, r0, r0 + 0.002, 0.0], [(yb + y1) * 0.5, rm, rm + 0.002, 0.0], [y1, r1, r1 + 0.002, 0.0]], 12, [1.0, 1.24, 0.84, 1.12][i % 4], false)
+		# a dark seam (the fold's shadow) at the foot of each band, then the band in its own tone: steps on the ramp,
+		# whole steps: the view model's shader lands a tone on the palette, so +-0.3 did not show at all on screen (round 6)
+		_sleeve([[yb, r0, r0 + 0.002, 0.0], [yb + 0.007, r0 * 1.01, r0 * 1.01 + 0.002, 0.0]], 12, 3.0, false)
+		_sleeve([[yb + 0.007, r0 * 1.01, r0 * 1.01 + 0.002, 0.0], [(yb + y1) * 0.5, rm, rm + 0.002, 0.0], [y1, r1, r1 + 0.002, 0.0]], 12, [0.0, 1.0, 2.0, 1.0][i % 4], false)
 		yb = y1
 		i += 1
 
