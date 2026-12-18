@@ -502,7 +502,7 @@ func _lie() -> void:
 	var y := lv.ai_director.yard
 	lv.ai_director.set_hour(23.0)
 	lv.atmosphere_rig.set_hour(11.0, true)             # the animals' clock says night; the light stays, to see them by
-	for sp: String in ["cow", "pig", "goat", "dog"]:
+	for sp: String in ["cow", "pig", "sheep", "goat", "dog"]:
 		var who: YardAnimals.Beast = null
 		for b in y.beasts:
 			if b.species == sp:

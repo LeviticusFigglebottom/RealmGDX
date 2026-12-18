@@ -16,6 +16,7 @@
   },
   "worn": {"work": [9, 13], "home": [3, 5], "radius_m": [1.5, 2.7], "verge_step_m": 3.0, "verge_p": 0.55},
   "paddock_rules": ["inn_horses", "inn_mule", "smithy_horse", "haul_mules", "granary_oxen"],
+  "pen_kit": {"doc": "The inn's rail, trough, hay and mounting block (VoxelCraft._hitching_rail, _water_trough): a style by the settlement's wealth (0..3), then a step by its culture; 0 rustic timber, 1 planked, 2 dressed stone.", "wealth": [0, 1, 1, 2], "culture": {"imperial": 1, "forgefolk": 1, "clanfolk": 1, "wellfolk": 1, "fenfolk": -1, "hedgefolk": -1, "canopy_kin": -1, "steppe_riders": -1}},
   "smoke_p": 0.75,
   "default": {
     "boundary": {"fence": 0.5, "hedge": 0.4, "wall": 0.1},
