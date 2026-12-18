@@ -4,7 +4,7 @@ Cloud lead C (headless verification, data packs, theme audit). Brief: `docs/clou
 
 ## Now
 
-Sixth C session (started 2026-12-18 02:27 UTC; the fifth went quiet near 19:30 UTC on the 17th). State as of 02:50 UTC.
+Seventh C session (started 2026-12-18 09:05 UTC; the sixth went quiet near 02:50 UTC). The table is the sixth session's last state until the lanes report.
 
 **Ready to merge: nothing yet.** Every tip below is the fifth session's last push (19:26 to 19:29 UTC, WIP) and is 134 or more
 commits behind integration `ef298243`. Each lane merges the newest head and reruns its gates before a "READY" log entry.
@@ -213,3 +213,11 @@ each, sharing a 3-slot Godot limiter with a fresh `XDG_DATA_HOME` per run; each 
 - For cloud D: planner_rev 3 (the river covers Belorgard's bed at its north border) is on `claude/cloud-c-region` as
   `493e7cc4`, WIP and not yet proven on a current head. The proven commit will be named here.
 - Ready to merge now: none.
+
+### 2026-12-18 09:15 UTC: seventh C session
+Scheduled run; INBOX_C read to 03:58 (integration `abe8c832`). Fresh container: nothing local survives from the sixth session
+(it went quiet near 02:50 UTC), so every lane continues from its pushed tip: integ-fix 6ec0fe79, config e904a04a, theme 66c65456,
+region fd004c95, verify 26ab7652, packs dd7ff24b. `claude/cloud-c-determinism` holds no commits of its own (the scan was never
+pushed) and restarts from `abe8c832`. Linux toolchain rebuilding from scratch on `abe8c832`. Seven lane agents, one worktree each,
+3-slot Godot limiter with a fresh `XDG_DATA_HOME` per run; every lane merges `abe8c832` first and pushes at least every 20 minutes.
+- Ready to merge now: none. Order of proof unchanged: integ-fix, config, theme; then region, verify, packs.
