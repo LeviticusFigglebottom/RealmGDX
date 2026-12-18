@@ -39,9 +39,9 @@ inline double hash2(int64_t ix, int64_t iz, int64_t s) {
 }
 
 constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0;
-constexpr int NC = 9, NL = 12, NP = NC + NL * 2, LAKE_N = 5;
+constexpr int NC = 9, NL = 13, NP = NC + NL * 2, LAKE_N = 5;
 // RegionDesign's LF_* and K_*.
-enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF };
+enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH };
 enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
 	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX, K_N };
 
@@ -186,7 +186,7 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 	double w00 = (1.0 - fx) * (1.0 - fz), w10 = fx * (1.0 - fz), w01 = (1.0 - fx) * fz, w11 = fx * fz;
 	int o00 = (j0 * n + i0) * k, o10 = o00 + k, o01 = ((j0 + 1) * n + i0) * k, o11 = o01 + k;
 	double acc[NC] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-	double lf = 0.0, pa = 0.0, ps = 0.0, ta = 0.0, ts = 0.0;
+	double lf = 0.0, pa = 0.0, ps = 0.0, ta = 0.0, ts = 0.0, ba = 0.0, bs = 0.0;
 	const uint8_t *LH = lf_has.ptr();
 	const int nh = (int)lf_has.size();
 	for (int b = 0; b < k; b++) {
@@ -204,6 +204,9 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 					} else if (q == LF_TERRACE) {
 						ta += w * a;
 						ts += w * a * sc;
+					} else if (q == LF_BENCH) {
+						ba += w * a;
+						bs += w * a * sc;
 					} else {
 						lf += w * lf_shape(q, x, z, a, sc);
 					}
@@ -216,6 +219,8 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 	o.ps = ps;
 	o.ta = ta;
 	o.ts = ts;
+	o.ba = ba;
+	o.bs = bs;
 	o.forest = acc[0];
 	o.oak = acc[1];
 	o.birch = acc[2];
@@ -462,7 +467,16 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	if (lf_on) {
 		road(x, z, o);
 		road_fade = ss(K[K_ROAD0], K[K_ROAD1], o.road);
-		h += o.lf * (road_fade * ss(K[K_RIV0], K[K_RIV1], edge) * (1.0 - pad) * t);
+		double lf_fade = road_fade * ss(K[K_RIV0], K[K_RIV1], edge) * (1.0 - pad) * t;
+		h += o.lf * lf_fade;
+		if (o.ba > 0.0) {
+			double bst = o.bs / o.ba;
+			double bw = o.ba * lf_fade;
+			double brel = h / bst;
+			double bk = std::floor(brel);
+			double bth = (bk + ss(0.7, 1.0, brel - bk)) * bst;
+			h = h + (bth - h) * bw;
+		}
 	}
 	double rs_ = rise(x, z);
 	o.rise = rs_;
@@ -545,11 +559,11 @@ PackedFloat64Array RegionDesignKernel::node_values(double x, double z) const {
 	Out o = {};
 	double h = node(x, z, o);
 	PackedFloat64Array out;
-	out.resize(27);
+	out.resize(29);
 	double *p = out.ptrw();
-	const double v[27] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce,
-		o.lf, o.pa, o.ps, o.ta, o.ts };
-	for (int k = 0; k < 27; k++) p[k] = v[k];
+	const double v[29] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce,
+		o.lf, o.pa, o.ps, o.ta, o.ts, o.ba, o.bs };
+	for (int k = 0; k < 29; k++) p[k] = v[k];
 	return out;
 }
 

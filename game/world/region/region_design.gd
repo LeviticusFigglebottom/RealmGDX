@@ -32,19 +32,20 @@ const BANK_M := 3.0                   # the bank eases into the channel over thi
 const COUNTRY_REL := "world/region_country.json"
 const LANDFORMS_REL := "themes/fantasy/lands/landforms.json"
 const NC := 9                         # country numbers per biome at the head of its `bparam` block
-const NL := 12                        # landform kinds; each biome has [amplitude, scale] per kind after its country
+const NL := 13                        # landform kinds; each biome has [amplitude, scale] per kind after its country
 const NP := NC + NL * 2               # numbers per biome in `bparam`
 enum { P_FOREST, P_OAK, P_BIRCH, P_PINE, P_SPRUCE, P_ROCK, P_DRY, P_MOSS, P_ROUGH }
 ## Landform kinds, in the order of landforms.json "kinds".
-enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF }
-const LF_NAMES: Array[String] = ["mesa", "canyon", "dune", "crag", "tor", "hollow", "hummock", "pool", "cone", "lava", "terrace", "cliff"]
+enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH }
+const LF_NAMES: Array[String] = ["mesa", "canyon", "dune", "crag", "tor", "hollow", "hummock", "pool", "cone", "lava", "terrace", "cliff", "bench"]
 ## The landforms' global numbers (`_lfk`), from landforms.json.
 enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
 	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX, K_N }
 const LAKE_N := 5                     # numbers per lake in `_lakes`: x, z, radius, level, depth
 ## What `node()` writes into its scratch array. O_LF: the landforms' relief before it fades (m); O_PA / O_PS: the
-## pools' blended density and density x radius; O_TA / O_TS: the river terraces' strength and strength x step.
-enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_N }
+## pools' blended density and density x radius; O_TA / O_TS: the river terraces' strength and strength x step;
+## O_BA / O_BS: the hillside benches' (field terraces') strength and strength x step.
+enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_BA, O_BS, O_N }
 
 var bel: ValleyLandscapeBuilder
 var plan := {}
@@ -251,6 +252,8 @@ func _landform_params() -> void:
 	for k in _bk:
 		var p: Dictionary = table.get(String(biome_ids[k]), {})
 		lake_liking[k] = float(p.get("lake", 0.0))
+		if p.has("rough"):
+			bparam[k * NP + P_ROUGH] = float(p["rough"])     # the plain between the landforms (a mesa field's flats)
 		for q in NL:
 			var v: Variant = p.get(LF_NAMES[q], [0.0, 1.0])
 			var a := float((v as Array)[0]) if v is Array and (v as Array).size() >= 2 else 0.0
@@ -1027,6 +1030,8 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	var ps := 0.0
 	var ta := 0.0
 	var ts := 0.0
+	var ba := 0.0
+	var bs := 0.0
 	for b in k:
 		var w := (float(_bio[o00 + b]) * w00 + float(_bio[o10 + b]) * w10 + float(_bio[o01 + b]) * w01 + float(_bio[o11 + b]) * w11) / 255.0
 		var pb := b * NP
@@ -1052,6 +1057,9 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 					elif q == LF_TERRACE:
 						ta += w * a
 						ts += w * a * sc
+					elif q == LF_BENCH:
+						ba += w * a
+						bs += w * a * sc
 					else:
 						lf += w * _lf_shape(q, x, z, a, sc)
 	o[O_LF] = lf
@@ -1059,6 +1067,8 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	o[O_PS] = ps
 	o[O_TA] = ta
 	o[O_TS] = ts
+	o[O_BA] = ba
+	o[O_BS] = bs
 	o[O_FOREST] = acc0
 	o[O_OAK] = acc1
 	o[O_BIRCH] = acc2
@@ -1340,7 +1350,16 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 	if lf_on:
 		_road(x, z, o)
 		road_fade = _ss(_lfk[K_ROAD0], _lfk[K_ROAD1], o[O_ROAD])
-		h += o[O_LF] * (road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t)
+		var lf_fade := road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t
+		h += o[O_LF] * lf_fade
+		if o[O_BA] > 0.0:
+			# Field terraces: the hillside cut into level benches of `step` metres, a short bank between each.
+			var bst := o[O_BS] / o[O_BA]
+			var bw := o[O_BA] * lf_fade
+			var brel := h / bst
+			var bk := floorf(brel)
+			var bth := (bk + _ss(0.7, 1.0, brel - bk)) * bst
+			h = h + (bth - h) * bw
 	# The climb to the mountains past the bounds.
 	var rise := _rise(x, z)
 	o[O_RISE] = rise
