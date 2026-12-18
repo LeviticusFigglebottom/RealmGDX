@@ -29,6 +29,18 @@ const POSE_FAR_HZ := 5.0
 ## there, and 50 bodies moved every pose kept ~110 broadphase pairs alive (physics probe: 114 pairs, 1 with them still).
 const COLLIDE_M := 12.0
 const COLLIDE_HYST := 2.0
+## Past this a resident's eleven bone hurtboxes give way to one body capsule on the resident itself (zone torso): an
+## arrow still hits it, but a pose no longer moves eleven areas through the broadphase (the Lead's ruling, round
+## eight). The full set is back inside HURT_FULL_M.
+const HURT_FULL_M := 15.0
+const HURT_HYST := 1.5
+const CAPSULE_R := 0.3
+const CAPSULE_H := 1.75
+## Past this a resident no player is looking toward is stepped once a second (the step sums the time, so its
+## schedule keeps its place); one in view keeps its band's rate.
+const UNSEEN_M := 25.0
+const UNSEEN_EVERY_S := 1.0
+const SEEN_HALF_DEG := 70.0        # wider than half the view, so one at the edge of the screen is in view
 
 var world: HamletWorld
 var actors: Array = []          # HamletNpcActor
@@ -58,10 +70,12 @@ func _process(delta: float) -> void:
 
 func refresh() -> void:
 	var eyes: Array[Vector3] = []
+	var looks: Array[Vector3] = []     # each player's view direction (flat)
 	if world != null:
 		for p: RigActor in world.players:
 			if is_instance_valid(p):
 				eyes.append(p.global_position)
+				looks.append(_look_of(p))
 	var order: Array = []
 	for k in actors.size():
 		var a = actors[k]
@@ -87,12 +101,15 @@ func refresh() -> void:
 			a.set("full_sim", sim)
 			var every := 0.0 if (sim or d_i <= POSE_FULL_M) else (1.0 / POSE_NEAR_HZ if d_i <= POSE_NEAR_M \
 				else (1.0 / POSE_MID_HZ if d_i <= POSE_FAR_M else 1.0 / POSE_FAR_HZ))
+			if not sim and d_i > UNSEEN_M and not _seen(a.global_position, eyes, looks):
+				every = UNSEEN_EVERY_S
 			if every != float(a.get("pose_every")) and every > 0.0:
 				# Staggered: residents on one rate pose on different ticks (all on one tick was a 3 ms spike
 				# every fourth tick); the phase comes from the resident's place in the list (golden-ratio spread).
 				a.set("_pose_accum", fposmod(float(order[i][2]) * 0.618034, 1.0) * every)
 			a.set("pose_every", every)
 			_collide(a, sim or d_i <= COLLIDE_M + (COLLIDE_HYST if bool(a.get_meta(&"lod_collides", true)) else 0.0))
+			_hurt_full(a, sim or d_i <= HURT_FULL_M + (HURT_HYST if bool(a.get_meta(&"lod_hurt_full", true)) else 0.0))
 		var was := _on.has(a.get_instance_id())
 		var lim := RADIUS + (HYST if was else 0.0)
 		var rank_ok := n < NEAREST or (was and i < NEAREST + 2)
@@ -104,6 +121,53 @@ func refresh() -> void:
 	_on = on
 	casting = n
 	full_sim = n_sim
+
+
+## Where a player looks: the camera's flat forward when this player's view is the one drawn, else the way it faces.
+func _look_of(p: RigActor) -> Vector3:
+	var cam := p.get_viewport().get_camera_3d() if p.is_inside_tree() else null
+	var f := Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw))
+	if cam != null and world != null and world.players.size() == 1:
+		f = -cam.global_transform.basis.z
+	f.y = 0.0
+	return f.normalized() if f.length() > 0.01 else Vector3.FORWARD
+
+
+## True when some player looks toward `at` (within SEEN_HALF_DEG of its view).
+static func _seen(at: Vector3, eyes: Array[Vector3], looks: Array[Vector3]) -> bool:
+	for i in eyes.size():
+		var d := Vector3(at.x - eyes[i].x, 0.0, at.z - eyes[i].z)
+		if d.length() < 0.01 or rad_to_deg(looks[i].angle_to(d)) <= SEEN_HALF_DEG:
+			return true
+	return false
+
+
+## The resident's hurtboxes: the full set on the bones, or (far) one body capsule on the resident, the bones' boxes'
+## shapes disabled so a pose moves nothing through the broadphase. The capsule is made once and kept.
+static func _hurt_full(a: Node3D, full: bool) -> void:
+	if bool(a.get_meta(&"lod_hurt_full", true)) == full:
+		return
+	var cap: Hurtbox = a.get_meta(&"lod_hurt_capsule") if a.has_meta(&"lod_hurt_capsule") else null
+	if cap == null and not full:
+		cap = Hurtbox.make(a, &"torso", AABB(Vector3(-CAPSULE_R, 0.0, -CAPSULE_R), Vector3(CAPSULE_R * 2.0, CAPSULE_H, CAPSULE_R * 2.0)))
+		cap.name = "Hurt_body_far"
+		var cs := cap.get_child(0) as CollisionShape3D
+		var c := CapsuleShape3D.new()
+		c.radius = CAPSULE_R
+		c.height = CAPSULE_H
+		cs.shape = c
+		a.add_child(cap)
+		a.set_meta(&"lod_hurt_capsule", cap)
+		var rids: Variant = a.get(&"_hurt_rids")
+		if rids is Array:
+			(rids as Array).append(cap.get_rid())     # (its own swings pass through it, as through the bone boxes)
+	for n: Node in a.find_children("Hurt_*", "", true, false):
+		if not (n is Hurtbox):
+			continue
+		var cs2 := n.get_child(0) as CollisionShape3D if n.get_child_count() > 0 else null
+		if cs2 != null:
+			cs2.set_deferred(&"disabled", full if n == cap else not full)
+	a.set_meta(&"lod_hurt_full", full)
 
 
 ## The resident's body in or out of the physics world (its own layer and mask kept in metas while out).
