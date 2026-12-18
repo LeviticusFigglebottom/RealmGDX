@@ -48,6 +48,10 @@ private:
     bool assign(const std::string& key, const json::Value& v, std::string& err, bool from_preset = false, bool from_save = false);
     std::vector<json::Value> values_;                 // [kKnobCount]
     std::vector<json::Value> enum_values_;            // [kKnobCount] schema values{} (enums), else Null
+    // Staged world knobs (schema `"staged": true`, CONFIG_SCHEMA §3): their line enters KNOB (and so the state
+    // hash) only when the value differs from the schema default, so adding one moves no golden and an older
+    // save (which lacks the line) still round-trips. staged_default_ holds the canonical default text.
+    std::vector<std::string> staged_default_;        // [kKnobCount] canonical default of a staged knob, else ""
     std::vector<std::pair<std::string, std::string>> aliases_;                 // requested_aliases (rejected with hint)
     std::vector<std::string> biome_ids_;              // sorted biome registry ids (for biome_set / biome_registry weights)
     mutable std::vector<std::string> missing_;

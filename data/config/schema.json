@@ -5045,6 +5045,178 @@
         0,
         4294967295
       ]
+    },
+    {
+      "key": "politics.directive_days",
+      "type": "int",
+      "default": 180,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Days a leader's directive (raise or lower taxes, make peace, muster, build a wall) binds the realm before it lapses (P5).",
+      "range": [
+        30,
+        1080
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_tax_raise",
+      "type": "float",
+      "default": 1.5,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Raise taxes: multiplier on the realm's tax rate while the directive holds (income up).",
+      "range": [
+        1.0,
+        3.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_tax_lower",
+      "type": "float",
+      "default": 0.5,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Lower taxes: multiplier on the realm's tax rate while the directive holds (income down).",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_unrest_raise",
+      "type": "float",
+      "default": 0.1,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics",
+        "chronicle.economy"
+      ],
+      "doc": "Raise taxes: added to the unrest target of every town of the realm while the directive holds.",
+      "range": [
+        0.0,
+        0.5
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_unrest_lower",
+      "type": "float",
+      "default": 0.05,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics",
+        "chronicle.economy"
+      ],
+      "doc": "Lower taxes: taken off the unrest target of every town of the realm while the directive holds.",
+      "range": [
+        0.0,
+        0.5
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_peace_bonus",
+      "type": "float",
+      "default": 0.15,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Make peace: added to the realm's monthly chance of ending each of its wars while the directive holds.",
+      "range": [
+        0.0,
+        1.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_muster_levy",
+      "type": "float",
+      "default": 1.5,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Muster: multiplier on the levy; the host is raised at once, even in peace, and stays under arms while the directive holds.",
+      "range": [
+        1.0,
+        3.0
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_wall_cost",
+      "type": "int",
+      "default": 400,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Build a wall: coin the realm's treasury pays at once to raise a town's walls by one level.",
+      "range": [
+        0,
+        30000
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_wall_max",
+      "type": "int",
+      "default": 3,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Build a wall: the highest wall level a town can be raised to.",
+      "range": [
+        1,
+        8
+      ],
+      "live": true,
+      "staged": true
+    },
+    {
+      "key": "politics.directive_min_fame",
+      "type": "float",
+      "default": 1.0,
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "Fame a sworn member of a realm needs to issue a directive without holding office, a noble rank or the crown.",
+      "range": [
+        0.0,
+        100.0
+      ],
+      "live": true,
+      "staged": true
     }
   ],
   "rng_streams": [

@@ -36,6 +36,7 @@ bool Chronicle::create(const Knobs& knobs, u64 seed) {
     cached_sett_n_ = 0;
     notable_cache_.fac_gen = 0;
     resolve_params(w_, knobs, seed);
+    resolve_directive_params(w_, knobs);              // players.cpp (staged politics.directive_* knobs)
     generate_world(w_);
     w_.next_tick = 0;
     return true;
@@ -1122,6 +1123,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     const bool day = minute_of_day(t) == 0;
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.
     if (day) {
+        if (!w.directives.empty()) expire_directives(w, t);   // players.cpp: serial, no draw (DIRV)
         ensure_sett_slices();
         w.ensure_sett_rng();
         run_economy_pass();
