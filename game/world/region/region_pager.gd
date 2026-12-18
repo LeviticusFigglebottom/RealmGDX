@@ -1794,7 +1794,7 @@ func _plan_commit(b: Block) -> void:
 	var made: Array[StaticBody3D] = [ground]
 	b.out["new_bodies"] = made
 	b.steps = []
-	for q in 4:
+	for q in GROUND_PIECES:
 		b.steps.append(_step_ground_quarter.bind(b, ground, q))
 	b.steps.append(_step_ground_shape.bind(b, ground))
 	var boxes: Dictionary = b.out["boxes"]
@@ -1819,39 +1819,42 @@ func _plan_commit(b: Block) -> void:
 	b.steps.append(_step_show_kids.bind(b, 0))
 
 
-## The block's 257 x 257 collision heights as four 129 x 129 quarters (sharing their edge rows), on the worker: the
-## main-thread step then only hands one to the physics server.
+## The block's 257 x 257 collision heights as GROUND_PIECES pieces, 2 across and 4 down: 129 x 65 nodes each,
+## sharing their edge rows, cut on the worker; the main-thread step then only hands one to the physics server (whose
+## height-map tree is built there: a 129 x 129 quarter was up to 2.5 ms, 99 times in 100, on a busy 4-core box).
+const GROUND_PIECES := 8
+const PIECE_W := (NODES - 1) / 2         # cells across a piece
+const PIECE_D := (NODES - 1) / 4         # cells down a piece
+
 static func _quarters(col: PackedFloat32Array) -> Array:
-	const HALF := (NODES - 1) / 2
 	var out: Array = []
-	for q in 4:
+	for q in GROUND_PIECES:
 		var qx := q % 2
 		var qz := q / 2
 		var data := PackedFloat32Array()
-		data.resize((HALF + 1) * (HALF + 1))
-		for j in HALF + 1:
-			var row := (qz * HALF + j) * NODES + qx * HALF
-			for i in HALF + 1:
-				data[j * (HALF + 1) + i] = col[row + i]
+		data.resize((PIECE_W + 1) * (PIECE_D + 1))
+		for j in PIECE_D + 1:
+			var row := (qz * PIECE_D + j) * NODES + qx * PIECE_W
+			for i in PIECE_W + 1:
+				data[j * (PIECE_W + 1) + i] = col[row + i]
 		out.append(data)
 	return out
 
 
-## A quarter of the block's ground collision (129 x 129 nodes, sharing its edge rows with its neighbours): the same
-## heights as one 257 x 257 map, so the same ground to a ray or a body. The height map's tree is built here.
+## A piece of the block's ground collision (129 x 65 nodes, sharing its edge rows with its neighbours): the same
+## heights as one 257 x 257 map, so the same ground to a ray or a body.
 func _step_ground_quarter(b: Block, body: StaticBody3D, q: int) -> void:
-	const HALF := (NODES - 1) / 2
 	var qx := q % 2
 	var qz := q / 2
 	var shape := HeightMapShape3D.new()
-	shape.map_width = HALF + 1
-	shape.map_depth = HALF + 1
+	shape.map_width = PIECE_W + 1
+	shape.map_depth = PIECE_D + 1
 	shape.map_data = (b.out["col_q"] as Array)[q]
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	cs.scale = Vector3(0.5, 0.5, 0.5)
-	# Its centre, in the body's frame: a quarter of the block either way (nodes are 0.5 m apart).
-	cs.position = Vector3((float(qx) - 0.5) * float(HALF) * 0.5, 0.0, (float(qz) - 0.5) * float(HALF) * 0.5)
+	# Its centre, in the body's frame (the block's centre; nodes are 0.5 m apart).
+	cs.position = Vector3((float(qx) + 0.5) * float(PIECE_W) * 0.5 - float(NODES - 1) * 0.25, 0.0, (float(qz) + 0.5) * float(PIECE_D) * 0.5 - float(NODES - 1) * 0.25)
 	body.add_child(cs)
 
 

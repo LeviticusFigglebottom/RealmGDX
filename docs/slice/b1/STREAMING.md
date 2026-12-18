@@ -16,8 +16,8 @@ able to turn the region on). Round one (sites, stand-ins, per-site readiness) is
 - **Steps** run until `frame_budget_us` (now **1.5 ms**, was 2 ms) is spent, at least one a frame; misc steps (sites,
   prefab reads, quads, far) first, then the blocks' commits in the order their tasks finished. The frame's time and its
   longest step are kept (`frame_us`, `stats.over`, per-step histograms in `stats.steps`).
-- **A block's commit**, planned on its worker (`_plan_commit`): its ground collision a 129 x 129 quarter a step (heights
-  cut into quarters on the worker), the ground body; its flora boxes 32 a step on bodies of at most 32 boxes, each body
+- **A block's commit**, planned on its worker (`_plan_commit`): its ground collision a 129 x 65 piece a step, eight a block
+  (cut on the worker; a 129 x 129 quarter reached 2.5 ms, 99 times in 100, on the busy box), the ground body; its flora boxes 32 a step on bodies of at most 32 boxes, each body
   added in a step of its own (`_step_add_body` was a whole 32 m cell's boxes in round one: the PC's 8.7-10.9 ms); its
   decks; its buffers, one mesh or MultiMesh a step within `upload_budget_bytes` (4 MB) a frame, packed on a worker;
   then its root, and its children **a few a step** (`_step_show_kids`, 0.4 ms of them a step), so a block's meshes
@@ -35,7 +35,7 @@ able to turn the region on). Round one (sites, stand-ins, per-site readiness) is
   its body enters the space empty with the first of them, so the commit no longer puts hundreds of shapes into the
   broadphase at once (the fence keeps walkers out until the commit, as before).
 
-Nothing on the main thread grows with a block's size: a step is a quarter height map, 32 boxes, one buffer, 0.4 ms of
+Nothing on the main thread grows with a block's size: a step is an eighth of a block's height map, 32 boxes, one buffer, 0.4 ms of
 nodes, 128 triangles or one prefab surface. Not visible headless (no renderer): the GPU side of uploads, rendering
 instances and pipeline compiles; the PC measures those.
 
@@ -138,7 +138,7 @@ hairline cracks where two blocks' meshes meet, and need the PC's eyes; a coarser
 Shared files edited: none of `valley_world.gd`, `voxel_overworld.gd`, `voxel_terrain_field.gd`, `launcher.gd`
 (the pager reads `VoxelOverworld._relief_tiles` as before, and now replaces its contents in place in `_step_hide`).
 Lane files: `region_pager.gd` (`_process`, `_exit_tree`, `_run_steps`, `_want_pages`, `_page_task`, `_want_far`,
-`_want_sites`, `far_ready`, `far_sites_ready`, `_step_site_shape`, `_step_site_commit`, `_step_hide`,
+`_want_sites`, `far_ready`, `far_sites_ready`, `_step_site_shape`, `_step_site_commit`, `_step_hide`, `_plan_commit`, `_quarters`, `_step_ground_quarter`,
 `_step_free_kids`, `_step_key_ready`, new `_step_quad_kids`, `_step_far_ground`, `_step_far_sites`, `_step_unhang`,
 `_free_unhung`), `region_sites.gd` (`prefab`, `read_surface`, `mark_key_ready`, `build`, `_mesh_of`, new
 `_surface_arrays`, `raw_decodable`, `decode_raw`, SHAPE_TRIS), tests `test_region_stream_cost`, `test_region_far`,
