@@ -588,7 +588,8 @@ func _refresh_arch_status() -> void:
 		var st: Variant = scene.bubble.get("store")
 		if st != null:
 			var t: int = int(st.tick)
-			txt = "Day %d · %02d:%02d" % [int(st.day_of(t)), int(st.hour_of(t)), t % 60]
+			var dw := String(scene.call(&"realm_date")) if scene.has_method(&"realm_date") else "day %d" % int(st.day_of(t))
+			txt = "%s · %02d:%02d" % [dw.substr(0, 1).to_upper() + dw.substr(1), int(st.hour_of(t)), t % 60]
 	_arch_status.text = txt
 
 

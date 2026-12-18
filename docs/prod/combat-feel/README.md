@@ -53,6 +53,39 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
+## Phase A round ten (2026-12-18, on integration `4881c47a` + `origin/claude/prod-scenes`)
+
+Strips: `frames/r10_sit.png` (larder: hand-over, sit down, rest, get up, hand-back), `frames/r10_handback.png`
+(barracks hand-over and hand-back, hero room), `frames/r10_rooms_foes.png` (every room with its foes),
+`frames/r10_vault_post_cut.jpg` (vault post: cut held off / cut on, lens stays 3.35 m back).
+
+1. **Seated against a wall: no top-down shot.** The round-nine look-down (`_seat_look_k`) is gone. A rest
+   (`sitting != ""` or `sit_w > 0.5`) has its own camera (`_seat_camera`): 2.1 m before him, turned 0.7 rad to the side
+   with more room (kept for the whole rest), at head height + 0.15 m, looking at his face; pulled in (never under
+   0.7 m) by what stands there. With the lens before him the wall is behind *him*, not between, so nothing needs
+   cutting; anything between is the room's cut as before. Level, front three-quarter (r10_sit frames 14-28).
+2. **No helmet frame getting up, no sword-only frame on hand-back.** Into his own view is still the 0.22 s blend
+   (body hidden and hands up from its first frame); out of it, and in or out of a rest, is now a cut: `own_view_t`
+   goes to 0 on the frame the lens is back behind him, so the frame that shows him is the frame the lens is out
+   (r10_sit 38 -> 39, r10_handback room_4 19 -> 20). Getting up goes rest camera -> own view in one frame (28 -> 29).
+3. **Lens in the hero's room.** `_room_cap`: in a room of `InteriorView.rooms`, the boom (and the lock's room probe)
+   stops 0.25 m inside that room's walls, level. Barracks and vestibule: the lens no longer stands 3 m back in the
+   passage; with the door behind him it comes in and the view is his own (rooms run: "in this room true" for all 7).
+4. **Cistern jamb.** With the room cap the lens is 1.71 m back inside the cistern; the jamb is a sliver at the left edge
+   (r10_rooms_foes cistern), not a third of the frame.
+5. **Vault posts.** The vault hall is now a room of the vault's `InteriorView` (`vault_fight.gd`), so `_only_a_post`
+   applies there: a post between lens and hero is seen past (scenes' cut takes it out) instead of pulling the lens in.
+   Scenes' `cut_ab` (merged prod-scenes): of 8 spots tried, 7 keep the lens at 3.35 m with the post cut; 1 (hero
+   -9.0, -11.38, yaw 3.53) is a hall wall behind him, where his own view is the rule. I did not rerun the 240-spot
+   census (the tool tries 8); the scenes lane's list was not in the requests file.
+
+Still wrong / not done: the frame before the blend at 1.0 m still shows the helmet large at the left edge (the 0.8 m
+spec, r10_handback room_4 08); the seat camera has no foe logic (a rest is not a fight, `_own_view_barred` keeps a
+foe-locked hero out of it only by `sitting`).
+
+Gates (after merging 4881c47a): camera 60/60, feel_integrated 49/49, rig 174/174, vault_fight 18/18, 0 SCRIPT ERROR. Skipped: win rates (no combat numbers touched), m6 full list,
+two_players/actor_fade/vault_hero/vault_interior_cut were run before the integration merge (19/19, 45/45, 11/11, 8/8).
+
 ## Phase A round nine (2026-12-18, on integration `2b115976`)
 
 Strips first. `frames/r9_handover_larder_sit.png` (final code; larder, a frame every 0.1 s, read left to right): he backs

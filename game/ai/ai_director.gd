@@ -342,6 +342,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 					hv.alarm()
 		_in_combat_last = fighting
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
+		wildlife.hour = clock.hour_f() if clock != null else 12.0     # shy animals keep to a settlement's edge only at dawn and dusk
 		wildlife.tick(dt, threats)
 	if yard != null:
 		yard.tick(dt, threats)
