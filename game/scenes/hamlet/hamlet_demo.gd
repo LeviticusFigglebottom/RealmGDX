@@ -674,6 +674,7 @@ func load_history(p_ignite_year: int) -> bool:
 	_bind_world_hud_to_hamlet(site)
 	_mount_hamlet_stations(site)
 	_mount_hamlet_events(site)
+	stands_moved_clear = HamletSchedule.keep_clear(schedule_info, keep_out_zones(), nav_info.nav)
 	_adopt_station_prompts()
 	if player_hud != null and is_instance_valid(player_hud):
 		player_hud.set_place(String(place_name))
@@ -681,6 +682,32 @@ func load_history(p_ignite_year: int) -> bool:
 	if pause_menu != null:
 		pause_menu.refresh()
 	return true
+
+
+## Where no resident may stand (lane scenes, round ten): the forge and the wayfarer's hearth (fire), the notice
+## board, the market stall and the fair's butts (hazard: arrows), as voxel circles round each. The day is planned
+## before these are placed, so HamletSchedule.keep_clear moves any stand inside one (stands_moved_clear counts them).
+const KEEP_OUT_VOX := {
+	"hamlet_blacksmith_anvil": 34.0, "hamlet_wayfarer_hearth": 34.0,
+	"hamlet_notice_board": 16.0, "hamlet_market_stall": 24.0, "archery_butts": 28.0,
+}
+var stands_moved_clear := 0
+
+
+func keep_out_zones() -> Array:
+	var recs: Array = []
+	if hamlet_stations != null and is_instance_valid(hamlet_stations):
+		recs.append_array(hamlet_stations.list_stations())
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		recs.append_array(hamlet_events.list_events())
+	var zones: Array = []
+	for rec: Dictionary in recs:
+		var id := String(rec.get("id", ""))
+		if not KEEP_OUT_VOX.has(id) or not (rec.get("voxel") is Vector3i):
+			continue
+		var v: Vector3i = rec["voxel"]
+		zones.append({"id": id, "centre": Vector2(float(v.x) + 0.5, float(v.z) + 0.5), "r": float(KEEP_OUT_VOX[id])})
+	return zones
 
 
 func _mount_hamlet_stations(site: Dictionary) -> void:

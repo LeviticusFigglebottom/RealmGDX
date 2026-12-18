@@ -111,13 +111,32 @@ func _body(parent: Node3D, part: Dictionary, pf: Dictionary) -> void:
 		return
 	var pos: Vector2 = part["pos"]
 	var xf := Transform3D(Basis(Vector3.UP, float(int(part["rot"])) * PI * 0.5), Vector3(pos.x, float(part["y"]), pos.y))
+	var n0 := parent.get_child_count()
 	RigWorld.add_collision(parent, xf * cf)
+	for c in range(n0, parent.get_child_count()):
+		parent.get_child(c).set_meta(&"part", "%s %s at %s" % [String(part.get("kind", "")), String(part.get("type", "")), str(pos)])
 
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from, to)
 	q.collision_mask = 1
 	return root.get_world_3d().direct_space_state.intersect_ray(q)
+
+
+## The dressing near a point (the blocked-way message): the nearest fence cell and prop of the settlement.
+func _near_dress(rec: Dictionary, p: Vector2) -> String:
+	var best := "nothing of the dressing within 1.5 m"
+	var bd := 1.5
+	var sm: Dictionary = rec.get("dress", {})
+	for key: String in ["yards", "fronts"]:
+		for y: Dictionary in sm.get(key, []):
+			var runs: Array = y["runs"] if key == "fronts" else [y["cells"]]
+			for run: PackedVector2Array in runs:
+				for c: Vector2 in run:
+					if c.distance_to(p) < bd:
+						bd = c.distance_to(p)
+						best = "%s cell of %s %.2f m off" % [key, String(y["building"]), bd]
+	return best
 
 
 static func _nearest_on(pts: PackedVector2Array, p: Vector2) -> Vector2:
@@ -173,10 +192,14 @@ func _seed(seed: int) -> void:
 			else:
 				bad.append("%s faces %s, street at %s" % [dr["id"], od, to_st])
 			var gy := float(dr["ground_y"])
-			if _ray(Vector3(o3.x, gy + 0.6, o3.z), Vector3(sp.x, gy + 0.6, sp.y)).is_empty():
+			var hit := _ray(Vector3(o3.x, gy + 0.6, o3.z), Vector3(sp.x, gy + 0.6, sp.y))
+			if hit.is_empty():
 				clear += 1
 			else:
-				bad.append("%s: the way to the street is blocked" % dr["id"])
+				bad.append("%s: the way to the street is blocked at %s (%.1f m out of %.1f)" % [dr["id"], str(hit["position"]),
+					Vector2(o3.x, o3.z).distance_to(Vector2(hit["position"].x, hit["position"].z)), Vector2(o3.x, o3.z).distance_to(sp)])
+				bad.append("    what stands there: %s; the collider: %s" % [_near_dress(rec, Vector2(hit["position"].x, hit["position"].z)),
+					str((hit["collider"] as Object).get_meta(&"part", "?")) if hit.get("collider") is Node else "?"])
 			var fy := float(dr["floor_y"]) + 1.0
 			var i3: Vector3 = dr["inside"]
 			if _ray(Vector3(o3.x, fy, o3.z), Vector3(i3.x, fy, i3.z)).is_empty():

@@ -817,6 +817,7 @@ func bind_world(ctx: Dictionary) -> void:
 	_codex_skin_id = _resolve_codex_skin(origin_c, dark_on)
 	if codex_model != null and chronicle != null:
 		codex_model.sync_from_chronicle(chronicle)
+	_pm("bw.codex_sync")   # P1 perf round nine: finer marks inside what was bw.codex_photo_atlas
 
 	# 10. M14 PhotoModeController binding
 	if photo_mode != null and is_instance_valid(photo_mode):
@@ -824,6 +825,7 @@ func bind_world(ctx: Dictionary) -> void:
 		if _input_binder != null:
 			photo_mode.bind_input_binder(_input_binder, player_slot)
 
+	_pm("bw.photo")
 	# 11. Wave 4 Cartography & Astronomy HUD Pill sync
 	if show_atlas_pill or route_open_map_to_atlas:
 		sync_atlas_and_astronomy(false)

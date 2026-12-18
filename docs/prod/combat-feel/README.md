@@ -53,6 +53,135 @@ real game in `fight_log.gd`) and keep the data shapes: `impact_feel.json` `ripos
 `encounter_tuning.json` (hp, poise, damage, wind-up, recover, reel, gap). Both branches edit
 `valley_combat_encounters.gd`, `dungeon_bestiary.gd` and `living_valley.gd` in small, function-scoped places.
 
+## Phase A round ten (2026-12-18, on integration `4881c47a` + `origin/claude/prod-scenes`)
+
+Strips: `frames/r10_sit.png` (larder: hand-over, sit down, rest, get up, hand-back), `frames/r10_handback.png`
+(barracks hand-over and hand-back, hero room), `frames/r10_rooms_foes.png` (every room with its foes),
+`frames/r10_vault_post_cut.jpg` (vault post: cut held off / cut on, lens stays 3.35 m back).
+
+1. **Seated against a wall: no top-down shot.** The round-nine look-down (`_seat_look_k`) is gone. A rest
+   (`sitting != ""` or `sit_w > 0.5`) has its own camera (`_seat_camera`): 2.1 m before him, turned 0.7 rad to the side
+   with more room (kept for the whole rest), at head height + 0.15 m, looking at his face; pulled in (never under
+   0.7 m) by what stands there. With the lens before him the wall is behind *him*, not between, so nothing needs
+   cutting; anything between is the room's cut as before. Level, front three-quarter (r10_sit frames 14-28).
+2. **No helmet frame getting up, no sword-only frame on hand-back.** Into his own view is still the 0.22 s blend
+   (body hidden and hands up from its first frame); out of it, and in or out of a rest, is now a cut: `own_view_t`
+   goes to 0 on the frame the lens is back behind him, so the frame that shows him is the frame the lens is out
+   (r10_sit 38 -> 39, r10_handback room_4 19 -> 20). Getting up goes rest camera -> own view in one frame (28 -> 29).
+3. **Lens in the hero's room.** `_room_cap`: in a room of `InteriorView.rooms`, the boom (and the lock's room probe)
+   stops 0.25 m inside that room's walls, level. Barracks and vestibule: the lens no longer stands 3 m back in the
+   passage; with the door behind him it comes in and the view is his own (rooms run: "in this room true" for all 7).
+4. **Cistern jamb.** With the room cap the lens is 1.71 m back inside the cistern; the jamb is a sliver at the left edge
+   (r10_rooms_foes cistern), not a third of the frame.
+5. **Vault posts.** The vault hall is now a room of the vault's `InteriorView` (`vault_fight.gd`), so `_only_a_post`
+   applies there: a post between lens and hero is seen past (scenes' cut takes it out) instead of pulling the lens in.
+   Scenes' `cut_ab` (merged prod-scenes): of 8 spots tried, 7 keep the lens at 3.35 m with the post cut; 1 (hero
+   -9.0, -11.38, yaw 3.53) is a hall wall behind him, where his own view is the rule. I did not rerun the 240-spot
+   census (the tool tries 8); the scenes lane's list was not in the requests file.
+
+Still wrong / not done: the frame before the blend at 1.0 m still shows the helmet large at the left edge (the 0.8 m
+spec, r10_handback room_4 08); the seat camera has no foe logic (a rest is not a fight, `_own_view_barred` keeps a
+foe-locked hero out of it only by `sitting`).
+
+Gates (after merging 4881c47a): camera 60/60, feel_integrated 49/49, rig 174/174, vault_fight 18/18, 0 SCRIPT ERROR. Skipped: win rates (no combat numbers touched), m6 full list,
+two_players/actor_fade/vault_hero/vault_interior_cut were run before the integration merge (19/19, 45/45, 11/11, 8/8).
+
+## Phase A round nine (2026-12-18, on integration `2b115976`)
+
+Strips first. `frames/r9_handover_larder_sit.png` (final code; larder, a frame every 0.1 s, read left to right): he backs
+to the wall, the view hands over (08 over the shoulder, 09 his own: no helmet in it), he is told to sit (13), the view
+hands back on that frame and turns down to him seated against the wall (15, 24, 28), he stands (29, the helmet a hand off
+the lens for one frame) and is in his own view again (30-33). `frames/r9_handover_hero_room.png` (final code): the alcove's
+wall (top left), then the hero room in (06-08 over the shoulder, 09 his own, no helmet) and out (18 his own, 19 the
+sword going down with nothing of him yet, 20 over the shoulder), and the barracks in and out. `frames/r9_rooms_foes.png`: the seven rooms with occupants.
+
+1. **Seated, lying, down, yielded, riding or mounting: no first person indoors** (`PlayerController._own_view_barred`). It
+   hands back on the frame he is told to sit and stays out until he is half way up (`sit_w` 0.5; waiting for 0.01 showed
+   his helmet whole for 0.3 s as he rose against the wall). The view-model hands no longer vanish on the frame he sits;
+   they go down with the blend. Seated with his back to a wall the level lens looked over him at an empty room (the
+   barracks strip of round eight, and this round's first two tries: a lower pivot, then a narrower side step, still left
+   him out of the frame), so the lens now keeps its place and turns down to his head (`_seat_look_k`): a view from above
+   him, which reads, but is a bird's eye.
+2. **The alcove wall** was the grammar's `ashlar` (14 x 7 voxel blocks of one shade each, `dungeon_grammar.gd`
+   `_wall_voxel_m4`), not a material fallback: a hand off the lens a block is a flat panel. `BarrowHalls` now gives the alcove
+   its host's walls (cobble, the barrow's stone; ashlar hosts get cobble too). The own-view light is a torch's colour now
+   (1.0, 0.74, 0.50) so the stone reads warm as in the larder.
+3. **The boom shortens first.** His own view only when the lens is under 0.8 m behind his head along the level view (was
+   1.25 m to his head, any direction); out at 0.95 m. With the boom short the side step shrinks with it (0.55 x boom +
+   5 cm, at most 0.70 m), so his head stays about 30 degrees off centre and not at the frame's edge. Share of views per
+   room (`roster_sheet.gd share=1`: a spot every 1.5 m, 0.6 m in from the walls, eight facings, the view after 0.4 s;
+   this was measured before the narrower side step and the seat rules, which do not change a standing hero's hand-over):
+
+   | room | spots x facings | his own view | over the shoulder |
+   |---|---|---|---|
+   | alcove (1.8 x 1.4 m) | 8 | 88% | 13% |
+   | hero room | 216 | 29% | 71% |
+   | cistern (spider) | 288 | 15% | 85% |
+   | guardroom (goblins) | 288 | 18% | 82% |
+   | larder (4.8 m) | 72 | 43% | 57% |
+   | barracks (4.8 m) | 72 | 33% | 67% |
+   | vestibule (4.8 m) | 72 | 35% | 65% |
+
+   Round eight's rule was not measured the same way (the tool is new), so there is no before column.
+4. **No helmet in the first blend frame:** head, chest and arms leave the picture on the blend's first frame
+   (`INTERIOR_OWN_HEAD_BACK` 0) and the hands are shown from it, rising 0.2 m from below until 0.4 of the blend.
+5. **Door jambs:** nothing within 0.9 m of the lens is cut any more (the near-lens widening of round eight is gone): a jamb
+   by the lens is a jamb, not a dithered curtain. Past 0.9 m the tube as in round seven.
+6. **Crypt torch:** written to `requests/prod-scenes.md` (the lead gave it to scenes).
+7. **Win rates on combat-anim's round-ten keys** (integration `2b115976`, fight_log, headless, 60 Hz, 32 fights a cell):
+   see the table below.
+8. **Prefs pins:** `test_m6_integrated` pins 43 prefs, 37 per player, 43 settings widgets (`camera.fp_weapon_distance`,
+   `gameplay.always_on_guard`, `gameplay.guard_linger_s` joined the 40); `docs/GAPS.md` "Runtime config",
+   `docs/RELEASE_BUILD.md` `--check-boot` text, `launcher.gd` comments and the two l10n doc strings say 43. 17996 passed.
+9. **skeleton_risen** keeps two looks (ragged with sword, mailed with axe): with three, `test_ws8b_species_hooks` S6 counted
+   seven draw calls for the faction (six allowed) once the creature kit had the figure.
+
+**Win rates** (targets: careless .25 to .50, new .75 to .90, skilled at or above new). Fight_log, headless, 60 Hz fixed
+step, real game; `data/combat/encounter_tuning.json` barrow species. Win rate / mean seconds:
+
+| spider (cistern) | careless | new | skilled |
+|---|---|---|---|
+| before: hp 90, damage 17 (16 fights a cell) | .19 / 6.4 | .75 / 9.5 | .94 / 14.4 |
+| **now: hp 90, damage 15 (32 a cell)** | **.34 / 7.5** | **.72 / 9.6** | **.91 / 14.5** |
+
+| goblins (guardroom) | careless | new | skilled |
+|---|---|---|---|
+| before: hp 64, damage 17 (16 a cell) | .13 / 6.9 | .69 / 11.0 | .94 / 11.4 |
+| **now: hp 60, damage 16 (32 a cell)** | **.44 / 7.3** | **.88 / 11.9** | **1.00 / 10.2** |
+
+Tried on the way (16 or 32 a cell): spider hp 86 (careless .63), hp 88 (careless .63, skilled .81: at 88 the hero's
+blows kill in one fewer, a cliff); goblins hp 56 / damage 16 (careless .63), hp 58 / 16 (skilled .78 under new .88),
+hp 60 / 17 (new .63). Sixteen fights a cell swing by about .12, so the 32-fight rows are the ones to trust. The spider's
+new player sits at .72, just under the .75 floor; lower spider damage raised careless play faster than new, so it stays.
+
+**Still wrong (honest):**
+- Seated against a wall the view is from straight above him (a bird's eye). It shows him; it is not a good picture.
+- Handing back, one frame (hero room 19) shows the room and the falling sword but none of him: his body comes back only
+  when the blend is out (the price of item 4, which hides it from the blend's first frame in both directions).
+- Getting up, one frame (0.1 s) still has his helmet a hand off the lens before his own view takes it.
+- In the barracks and the vestibule (door in the middle of the wall behind him) the lens now stands out in the passage,
+  3 m back, looking through the door at him (`ROOM ... in this room false`); round eight's earlier hand-over hid that.
+  Nothing is between them, and the jambs frame him, but the lens is not in his room.
+- In the cistern frame the jamb of the door behind stands uncut at the right edge, a third of the frame (item 5's
+  choice: uncut rather than smoke).
+- The share table is from before the narrower side step; standing hand-overs are the same, framing differs.
+
+| Check (round nine, final code, 0 SCRIPT ERROR in each) | Result |
+|---|---|
+| camera, lock-on, cursor (interior check now: own view only under 0.8 m behind his head, the lead's round-nine rule) | 60 of 60 |
+| feel_integrated | 49 of 49 |
+| live_rules | 5 of 5 |
+| valley_spell_hud | 13 of 13 |
+| actor fade, stick | 45 of 45 |
+| two players | 19 of 19 |
+| rig | 174 of 174 (one run failed "camera eased up" once, mid-edit; the rerun on the same code passed) |
+| ws8 dungeon occupants | 11 of 11 |
+| ws8b species hooks (S6 six draws: two skeleton looks) | 10 of 10 |
+| m6 integrated (prefs 43 / 37 / 43) | 17996 passed, 0 failed |
+
+Skipped: the whole suites, vault_fight and vault_hero (vault files untouched this round), save_audit (no save entry
+points touched), the crypt and bandit win rates (the lead asked for spider and goblins), fight frame strips.
+
 ## Phase A round eight (2026-12-18, on integration `abe8c832`)
 
 **His own view is the game's first person.** `frames/r8_handover_hero_room.png` (taken with the 0.3 s hold, below) and

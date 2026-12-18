@@ -171,7 +171,7 @@
       "paint": [{"color": "white", "a": 1, "mats": ["coat"], "parts": ["torso", "hind_*", "neck", "fore_*"], "spots": {"scale": 7.5, "min": 0.52, "seed": 11}}]}
   },
   "life": {
-    "body": "body", "head": "head", "tail_stream": 0.95,
+    "body": "body", "head": "head", "tail_stream": 0.55,
     "look": [["neck1", 0.35, 0.3, 14], ["neck2", 0.3, 0.3, 10], ["head", 0.35, 0.4, -6]],
     "ears": ["ear_l", "ear_r"], "ears_flat": [-62, 0, -8],
     "lids": ["lid_l", "lid_r"], "lid_drop": [0, -0.86, -1.02],

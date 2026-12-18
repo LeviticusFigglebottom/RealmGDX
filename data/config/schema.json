@@ -5559,6 +5559,24 @@
       ],
       "reach": "pending",
       "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+
+    },
+    {
+      "key": "world.generator",
+      "type": "enum",
+      "default": "classic",
+      "tier": "advanced",
+      "group": "world",
+      "read_by": [
+        "worldgen",
+        "terrain_fn"
+      ],
+      "doc": "Which world generator Chronicle runs. classic = the M1 map (6 biome classes, fbm height, sea on one fixed side). v2 = the worldgen-lane map: landmass shaped from the seed, ridges and valleys, temperature and rainfall, rivers by flow and lakes, registry biomes chosen by climate envelopes (data/biomes), and everything built on it. The default flips to v2 once its pictures are approved (docs/prod/worldgen/AUDIT.md).",
+      "options": [
+        "classic",
+        "v2"
+      ],
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

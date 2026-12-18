@@ -21,7 +21,10 @@ var world_seed := 1
 var now := 0.0
 ## What was said, newest last (tests and tools): {species, kind, cue, pos, dist, db, caption, t}
 var said: Array[Dictionary] = []
-var counts := {"idle": 0, "clip": 0, "greet": 0, "alarm": 0, "foot": 0, "captions": 0}
+var counts := {"idle": 0, "clip": 0, "greet": 0, "alarm": 0, "foot": 0, "captions": 0, "fight": 0}
+## () -> Array of fighting rows ({id, kind, pos, state, hp, fallen}: a bestiary's get_lock_on_candidates) for the
+## beasts of a dungeon; their wind-up, hurt and death are spoken like the wolves' (`windup`, `hurt`, `kill` rows).
+var fighters: Callable
 
 var _doc: Dictionary = {}
 var _rules: Dictionary = {}
@@ -36,6 +39,7 @@ var _wait := 0.0
 var _n := 0
 var _ear := Vector3.INF
 var _night := false
+var told := {}                    # species whose wind-up voice combat-feel's tell already gives
 
 
 func _init(p_seed: int = 1) -> void:
@@ -43,6 +47,13 @@ func _init(p_seed: int = 1) -> void:
 	_doc = AiData.load_doc("animal_voices")
 	_rules = _doc.get("rules", {}) as Dictionary
 	_species = _doc.get("species", {}) as Dictionary
+	# combat-feel's sound tell (impact_feel.json audio.telegraph_tell.by_kind) is the wind-up's voice when it names this
+	# species' own wind-up cue: then it is not said here as well (one growl, one hiss).
+	var tells: Variant = ((CombatData.combat("impact_feel").get("audio", {}) as Dictionary).get("telegraph_tell", {}) as Dictionary).get("by_kind", {})
+	for kind: String in _species:
+		var wu: Variant = ((_species[kind] as Dictionary).get("windup", {}) as Dictionary).get("cue")
+		if wu is String and tells is Dictionary and String((tells as Dictionary).get(kind, "")).begins_with(String(wu)):
+			told[kind] = true
 
 
 func _f(id: int, lo: float, hi: float) -> float:
@@ -75,6 +86,43 @@ func tick(dt: float, ear: Vector3, gait: String, night: bool, yards: Array[YardA
 	if combat != null and is_instance_valid(combat):
 		_watch_pack(combat.get(&"_wolves"))
 		_watch_stags(combat.get(&"_stags"))
+	if fighters.is_valid():
+		watch_fighters(fighters.call() as Array)
+
+
+## A dungeon's fighting beasts (rows as `fighters` gives them). Only kinds with a row in animal_voices.json speak.
+func watch_fighters(rows: Array) -> void:
+	for row: Dictionary in rows:
+		var kind := String(row.get("kind", ""))
+		var sp: Dictionary = _species.get(kind, {}) as Dictionary
+		if sp.is_empty():
+			continue
+		var id := AiData.key_id(String(row.get("id", "")))
+		var r: Dictionary = _rec.get(id, {}) as Dictionary
+		if r.is_empty():
+			r = {"state": "", "hp": float(row.get("hp", 0.0)), "alive": not bool(row.get("fallen", false)), "hurt_t": -1000.0}
+			_rec[id] = r
+		var p := (row.get("pos", Vector3.ZERO) as Vector3) + Vector3(0.0, float(sp.get("mouth_m", 0.5)), 0.0)
+		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
+
+
+## The fight's own calls: a wind-up as it begins, a hurt when the hp drops (not twice within HURT_GAP_S), a death cry.
+const HURT_GAP_S := 0.45
+func _fight_voice(id: int, species: String, sp: Dictionary, r: Dictionary, st: String, alive: bool, hp: float, p: Vector3) -> void:
+	var d := p.distance_to(_ear)
+	var was_alive: bool = bool(r.get("alive", alive))
+	var was_hp := float(r.get("hp", hp))
+	var was_st := String(r.get("fstate", ""))
+	r["alive"] = alive
+	r["hp"] = hp
+	r["fstate"] = st
+	if was_alive and not alive:
+		_say(id, species, sp, "kill", p, d, "fight")
+	elif alive and hp < was_hp - 0.01 and now - float(r.get("hurt_t", -1000.0)) >= HURT_GAP_S:
+		r["hurt_t"] = now
+		_say(id, species, sp, "hurt", p, d, "fight")
+	elif alive and st == "windup" and was_st != "windup" and not told.has(species):
+		_say(id, species, sp, "windup", p, d, "fight")
 
 
 func _watch(id: int, species: String, p: Vector3, state: int, clip: String, running: bool, gait: String) -> void:
@@ -165,8 +213,8 @@ func _foot(species: String, sp: Dictionary, r: Dictionary, p: Vector3, d: float,
 	_say(int(r["n"]), species, sp, "foot", p, d, "foot")
 
 
-## The pack: its leader howls when it has seen somebody, and now and then at night; each snarls as it springs. The
-## wind-up and the hurt are combat-feel's sounds (data/combat/impact_feel.json).
+## The pack: its leader howls when it has seen somebody, and now and then at night; each snarls as it springs, growls
+## as it gathers to spring, yelps when hurt and whimpers as it dies (_fight_voice).
 func _watch_pack(wolves: Variant) -> void:
 	if not (wolves is Array):
 		return
@@ -189,6 +237,7 @@ func _watch_pack(wolves: Variant) -> void:
 			_say(id, "wolf", sp, "strike", p, d, "alarm")
 		elif alpha and st == "patrol":
 			_idle(id, "wolf", sp, r, p, d)
+		_fight_voice(id, "wolf", sp, r, st, bool(w["alive"]), float(w.get("hp", 0.0)), p)
 
 
 func _watch_stags(stags: Variant) -> void:

@@ -4,6 +4,8 @@
 #include <cstring>
 #include <thread>
 #include <atomic>
+#include <memory>
+#include <functional>
 #ifdef _WIN32
 #include <windows.h>
 #else
@@ -443,13 +445,115 @@ Ref<ArrayMesh> VoxelVolume::build_mesh(const Vector2i &from, const Vector2i &to,
 // kept). Every other face is emitted exactly as mesh_region_y emits it.
 struct MergeKey { uint8_t id; uint8_t ao; float sky; bool used; };
 
-void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, SurfBuf *sb) const {
+// Round nine: corner-only borders. A merged face needs a vertex on its border only where another face has a corner
+// (a long edge passing a corner is what cracks); the other lattice points on its border are dropped. While the bands
+// mesh, the corners of every face of the tile are marked in one bit grid over the tile's lattice; then each band's
+// fans keep only marked points, and every point on the tile's own sides (the faces past them are another tile's).
+// A fan left with its four corners becomes the plain two-triangle quad.
+struct CornerGrid {
+	int x0 = 0, x1 = 0, z0 = 0, z1 = 0, W1 = 0, D1 = 0, H1 = 0;
+	std::unique_ptr<std::atomic<uint32_t>[]> bits;
+	void init(int p_x0, int p_x1, int p_z0, int p_z1, int p_h) {
+		x0 = p_x0; x1 = p_x1; z0 = p_z0; z1 = p_z1;
+		W1 = x1 - x0 + 1; D1 = z1 - z0 + 1; H1 = p_h + 1;
+		size_t n = ((size_t)W1 * D1 * H1 + 31) / 32;
+		bits.reset(new std::atomic<uint32_t>[n]());
+	}
+	inline size_t at(int X, int Y, int Z) const { return ((size_t)Y * D1 + (size_t)(Z - z0)) * W1 + (size_t)(X - x0); }
+	inline void mark(int X, int Y, int Z) {
+		if (X < x0 || X > x1 || Z < z0 || Z > z1 || Y < 0 || Y >= H1) return;
+		size_t i = at(X, Y, Z);
+		bits[i >> 5].fetch_or(1u << (i & 31), std::memory_order_relaxed);
+	}
+	inline bool keep(int X, int Y, int Z) const {
+		if (X <= x0 || X >= x1 || Z <= z0 || Z >= z1 || Y < 0 || Y >= H1) return true;
+		size_t i = at(X, Y, Z);
+		return (bits[i >> 5].load(std::memory_order_relaxed) >> (i & 31)) & 1u;
+	}
+};
+struct FanRec { int vbase; int ibase; int ring; int L[4][3]; };
+struct godot::MergeOut {
+	CornerGrid *cg = nullptr;
+	std::vector<FanRec> fans;
+};
+static std::atomic<bool> s_merged_all_borders(false);
+void VoxelVolume::set_merged_all_borders(bool p_all) { s_merged_all_borders.store(p_all); }
+bool VoxelVolume::get_merged_all_borders() { return s_merged_all_borders.load(); }
+
+// The ring's lattice points of a fan, in emission order: side c runs from L[c] up to (not including) L[c + 1].
+template <typename Fn>
+static inline void fan_ring(const int (*L)[3], Fn fn) {
+	int r = 0;
+	for (int c = 0; c < 4; c++) {
+		const int *a = L[c], *b = L[(c + 1) & 3];
+		int sx = (b[0] > a[0]) - (b[0] < a[0]), sy = (b[1] > a[1]) - (b[1] < a[1]), sz = (b[2] > a[2]) - (b[2] < a[2]);
+		int n = MAX(MAX(ABS(b[0] - a[0]), ABS(b[1] - a[1])), ABS(b[2] - a[2]));
+		for (int t = 0; t < n; t++, r++) fn(r, t, a[0] + sx * t, a[1] + sy * t, a[2] + sz * t);
+	}
+}
+
+// Drops the unmarked border points of one band's fans (solid surface only) and re-indexes it.
+static void compact_fans(SurfBuf &S, const MergeOut &mo) {
+	if (mo.fans.empty()) return;
+	static const int QB[6] = { 1, 3, 2, 1, 0, 3 };
+	const CornerGrid &cg = *mo.cg;
+	const size_t nv = S.v.size();
+	std::vector<uint8_t> keep(nv, 1);
+	std::vector<int> kept(mo.fans.size());
+	for (size_t fi = 0; fi < mo.fans.size(); fi++) {
+		const FanRec &R = mo.fans[fi];
+		int k = 0;
+		fan_ring(R.L, [&](int r, int t, int px, int py, int pz) {
+			bool kp = t == 0 || cg.keep(px, py, pz);
+			keep[(size_t)R.vbase + 1 + r] = kp;
+			k += kp;
+		});
+		if (k == 4) keep[(size_t)R.vbase] = 0;      // the plain quad has no centre
+		kept[fi] = k;
+	}
+	std::vector<int32_t> remap(nv, -1);
+	size_t o = 0;
+	for (size_t i = 0; i < nv; i++) {
+		if (!keep[i]) continue;
+		remap[i] = (int32_t)o;
+		if (o != i) { S.v[o] = S.v[i]; S.n[o] = S.n[i]; S.col[o] = S.col[i]; S.uv[o] = S.uv[i]; S.uv2[o] = S.uv2[i]; }
+		o++;
+	}
+	S.v.resize(o); S.n.resize(o); S.col.resize(o); S.uv.resize(o); S.uv2.resize(o);
+	std::vector<int32_t> idx;
+	idx.reserve(S.idx.size());
+	size_t cur = 0;
+	std::vector<int32_t> kr;
+	for (size_t fi = 0; fi < mo.fans.size(); fi++) {
+		const FanRec &R = mo.fans[fi];
+		for (; cur < (size_t)R.ibase; cur++) idx.push_back(remap[S.idx[cur]]);
+		kr.clear();
+		for (int r = 0; r < R.ring; r++)
+			if (keep[(size_t)R.vbase + 1 + r]) kr.push_back(remap[(size_t)R.vbase + 1 + r]);
+		const int k = kept[fi];
+		if (k == 4) {
+			for (int i = 0; i < 6; i++) idx.push_back(kr[QB[i]]);
+		} else {
+			const int32_t c = remap[R.vbase];
+			for (int r = 0; r < k; r++) { idx.push_back(c); idx.push_back(kr[(r + 1) % k]); idx.push_back(kr[r]); }
+		}
+		cur = (size_t)R.ibase + (size_t)R.ring * 3;
+	}
+	for (; cur < S.idx.size(); cur++) idx.push_back(remap[S.idx[cur]]);
+	S.idx.swap(idx);
+}
+
+void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb, MergeOut *mo) const {
 	const int W = x1 - x0, D = z1 - z0;
 	if (W <= 0 || D <= 0) return;
-	std::vector<MergeKey> mask[6];
-	for (int f = 0; f < 6; f++) mask[f].assign((size_t)W * D, MergeKey{ 0, 0, 0.0f, false });
+	// The masks are kept per thread and reused: the merge pass clears every entry it sets, so they are empty again
+	// at the end of each layer (a fresh 19 MB fill per call was most of the time on a 512 x 512 tile).
+	thread_local std::vector<MergeKey> mask[6];
+	if (mask[0].size() != (size_t)W * D)
+		for (int f = 0; f < 6; f++) mask[f].assign((size_t)W * D, MergeKey{ 0, 0, 0.0f, false });
+	std::vector<int> used[6];          // this layer's mask entries in z-then-x order (the merge visits only these)
 	static const int QB[6] = { 1, 3, 2, 1, 0, 3 };
-	for (int y = 0; y < size.y; y++) {
+	for (int y = MAX(y0, 0); y < MIN(y1, size.y); y++) {
 		// (the masks are empty here: the merge pass below clears every entry it uses)
 		for (int z = z0; z < z1; z++)
 			for (int x = x0; x < x1; x++) {
@@ -459,6 +563,8 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 				int target = P.glow ? 2 : (P.sway > 0.0f ? 1 : 0);
 				if (target != 0) {
 					mesh_region_y(x, x + 1, z, z + 1, y, y + 1, scale, off, sb);   // as before, voxel by voxel
+					if (mo)
+						for (int c = 0; c < 8; c++) mo->cg->mark(x + (c & 1), y + ((c >> 1) & 1), z + (c >> 2));
 					continue;
 				}
 				SurfBuf &B = sb[0];
@@ -488,9 +594,12 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 					float skyv = sample_sky(Vector3((float)F.n[0] * h + (float)x + 0.5f, (float)F.n[1] * h + (float)y + 0.5f, (float)F.n[2] * h + (float)z + 0.5f));
 					if (ao[0] == ao[1] && ao[1] == ao[2] && ao[2] == ao[3]) {
 						mask[f][(size_t)(z - z0) * W + (x - x0)] = MergeKey{ id, (uint8_t)ao[0], skyv, true };
+						used[f].push_back((z - z0) * W + (x - x0));
 						continue;
 					}
 					// not uniform: the single face, exactly as mesh_region_y makes it
+					if (mo)
+						for (int k = 0; k < 4; k++) mo->cg->mark(F.c[k][0] + x, F.c[k][1] + y, F.c[k][2] + z);
 					int base = (int)B.v.size();
 					float u2x = ((float)x + 0.5f + off.x) * scale, u2z = ((float)z + 0.5f + off.z) * scale;
 					for (int k = 0; k < 4; k++) {
@@ -512,9 +621,9 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 			const bool along_x = F.n[0] == 0;            // may grow along x (up/down, north/south faces)
 			const bool along_z = F.n[2] == 0;            // may grow along z (up/down, east/west faces)
 			std::vector<MergeKey> &M = mask[f];
-			for (int z = 0; z < D; z++)
-				for (int x = 0; x < W; x++) {
-					MergeKey k = M[(size_t)z * W + x];
+			for (int pos : used[f]) {
+					const int z = pos / W, x = pos % W;
+					MergeKey k = M[(size_t)pos];
 					if (!k.used) continue;
 					auto same = [&](int xx, int zz) {
 						const MergeKey &o = M[(size_t)zz * W + xx];
@@ -552,6 +661,17 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 						const Color col(m * P.color.r, m * P.color.g, m * P.color.b, k.sky);
 						const Vector2 uv(P.sway, P.surface);
 						const Vector2 uv2c(((float)cx + 0.5f + off.x) * scale, ((float)cz + 0.5f + off.z) * scale);
+						if (mo) {
+							FanRec R;
+							R.vbase = base;
+							R.ibase = (int)B.idx.size();
+							for (int c = 0; c < 4; c++) {
+								mo->cg->mark(L[c][0], L[c][1], L[c][2]);
+								for (int e = 0; e < 3; e++) R.L[c][e] = L[c][e];
+							}
+							R.ring = 0;                     // set once the ring is emitted below
+							mo->fans.push_back(R);
+						}
 						float mx = 0.0f, my = 0.0f, mz = 0.0f;
 						for (int c = 0; c < 4; c++) { mx += (float)L[c][0]; my += (float)L[c][1]; mz += (float)L[c][2]; }
 						B.v.push_back(Vector3((mx * 0.25f + off.x) * scale, (my * 0.25f + off.y) * scale, (mz * 0.25f + off.z) * scale));
@@ -571,6 +691,7 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 							}
 						}
 						// the quads' winding (QB: corners 0..3 run against the front face): centre, next, this
+						if (mo) mo->fans.back().ring = ring;
 						for (int r = 0; r < ring; r++) {
 							B.idx.push_back(base);
 							B.idx.push_back(base + 1 + (r + 1) % ring);
@@ -581,6 +702,7 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 					for (int c = 0; c < 4; c++) {
 						int ex = F.c[c][0] ? (along_x ? w : 1) : 0;
 						int ez = F.c[c][2] ? (along_z ? d : 1) : 0;
+						if (mo) mo->cg->mark(cx + ex, F.c[c][1] + y, cz + ez);
 						B.v.push_back(Vector3(((float)(cx + ex) + off.x) * scale, ((float)(F.c[c][1] + y) + off.y) * scale, ((float)(cz + ez) + off.z) * scale));
 						B.n.push_back(Vector3((float)F.n[0], (float)F.n[1], (float)F.n[2]));
 						B.col.push_back(Color(m * P.color.r, m * P.color.g, m * P.color.b, k.sky));
@@ -590,6 +712,7 @@ void VoxelVolume::mesh_region_merged(int x0, int x1, int z0, int z1, float scale
 					}
 					for (int i = 0; i < 6; i++) B.idx.push_back(base + QB[i]);
 				}
+			used[f].clear();
 		}
 	}
 }
@@ -598,7 +721,58 @@ Ref<ArrayMesh> VoxelVolume::build_mesh_merged(const Vector2i &from, const Vector
 	Ref<ArrayMesh> mesh;
 	if (vox.empty()) return mesh;
 	SurfBuf sb[3];
-	mesh_region_merged(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, sb);
+	// Layers are independent (each layer's faces and merges read the volume only), so bands of layers mesh on
+	// threads and are joined in layer order: the same arrays, in the same order, as one pass over every layer.
+	const int x0 = MAX(from.x, 0), x1 = MIN(to.x, size.x), z0 = MAX(from.y, 0), z1 = MIN(to.y, size.z);
+	const int BAND = 8;
+	const int nb = (size.y + BAND - 1) / BAND;
+	unsigned cpus = std::thread::hardware_concurrency();
+#ifdef _WIN32
+	if (cpus == 0) { SYSTEM_INFO si; GetSystemInfo(&si); cpus = (unsigned)si.dwNumberOfProcessors; }
+#endif
+	int nt = (int)MIN(MAX(cpus / 2u, 1u), 8u);
+	nt = MIN(nt, nb);
+	// Round nine: the bands record their fans and mark every face corner; once all are marked, each band drops the
+	// border points no other face has a corner on (corner-only borders), then the bands are joined in order.
+	const bool corners = !s_merged_all_borders.load();
+	CornerGrid cg;
+	if (corners) cg.init(x0, x1, z0, z1, size.y);
+	std::vector<MergeOut> outs((size_t)nb);
+	for (MergeOut &m : outs) m.cg = &cg;
+	std::vector<SurfBuf> bands((size_t)nb * 3);
+	auto run = [&](const std::function<void(int)> &job) {
+		if (nt <= 1) {
+			for (int b = 0; b < nb; b++) job(b);
+			return;
+		}
+		std::atomic<int> next(0);
+		std::vector<std::thread> th;
+		for (int t = 0; t < nt; t++)
+			th.emplace_back([&]() {
+				for (int b = next++; b < nb; b = next++) job(b);
+			});
+		for (std::thread &t : th) t.join();
+	};
+	run([&](int b) {
+		mesh_region_merged(x0, x1, z0, z1, b * BAND, (b + 1) * BAND, scale, offset, &bands[(size_t)b * 3], corners ? &outs[(size_t)b] : nullptr);
+	});
+	if (corners)
+		run([&](int b) { compact_fans(bands[(size_t)b * 3], outs[(size_t)b]); });
+	{
+		for (int s = 0; s < 3; s++) {
+			SurfBuf &o = sb[s];
+			for (int b = 0; b < nb; b++) {
+				SurfBuf &p = bands[(size_t)b * 3 + s];
+				const int32_t base = (int32_t)o.v.size();
+				o.v.insert(o.v.end(), p.v.begin(), p.v.end());
+				o.n.insert(o.n.end(), p.n.begin(), p.n.end());
+				o.col.insert(o.col.end(), p.col.begin(), p.col.end());
+				o.uv.insert(o.uv.end(), p.uv.begin(), p.uv.end());
+				o.uv2.insert(o.uv2.end(), p.uv2.begin(), p.uv2.end());
+				for (int32_t i : p.idx) o.idx.push_back(base + i);
+			}
+		}
+	}
 	mesh.instantiate();
 	commit_surfaces(mesh, sb);
 	return mesh;
@@ -789,6 +963,8 @@ void VoxelVolume::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("fill_cone", "base", "height", "radius_base", "radius_top", "ids", "roughness", "seed", "only_air"), &VoxelVolume::fill_cone, DEFVAL(0.2), DEFVAL(0), DEFVAL(false));
 	ClassDB::bind_method(D_METHOD("build_mesh", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh);
 	ClassDB::bind_method(D_METHOD("build_mesh_merged", "from", "to", "scale", "offset"), &VoxelVolume::build_mesh_merged);
+	ClassDB::bind_static_method("VoxelVolume", D_METHOD("set_merged_all_borders", "all"), &VoxelVolume::set_merged_all_borders);
+	ClassDB::bind_static_method("VoxelVolume", D_METHOD("get_merged_all_borders"), &VoxelVolume::get_merged_all_borders);
 	ClassDB::bind_method(D_METHOD("bake_sky", "from", "to"), &VoxelVolume::bake_sky, DEFVAL(Vector3i()), DEFVAL(Vector3i()));
 	ClassDB::bind_method(D_METHOD("build_collision", "from", "to", "scale", "offset"), &VoxelVolume::build_collision);
 	ClassDB::bind_method(D_METHOD("build_height_image", "from", "size", "water", "water_size"), &VoxelVolume::build_height_image);
