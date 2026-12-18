@@ -57,6 +57,7 @@ var blocks: Array[String] = []        # "Block_px_pz_bx_bz"
 var block_rects: Array[Rect2] = []
 var species_names: Array[String] = []
 var unknown_aabb: Array[String] = []  # MultiMeshes whose box could not be found (counted as always in the frustum)
+var _hints := {}
 var hinted := 0                       # MultiMeshes boxed from the overworld's own records (headless builds)
 var tree_shadow := {}                 # species -> {pos: PackedVector3Array, lo, hi (mesh box, scaled), draws}
 var sun_basis := Basis.IDENTITY
@@ -86,7 +87,7 @@ static func camera_heading(pos: Vector3, yaw: float, pitch: float, fov: float, a
 ## recognised by the names voxel_overworld.gd and region_pager.gd give them. Visibility is read here: collect
 ## again after anything is shown, hidden, added or freed. `include_hidden`: rows for every hidden node too
 ## (count() still skips them unless live_m decides).
-func collect(root: Node, include_hidden := false) -> void:
+func collect(root: Node, include_hidden := false, keep_hints := false) -> void:
 	names.clear(); paths.clear(); nodes.clear(); blocks.clear(); block_rects.clear(); species_names.clear()
 	unknown_aabb.clear(); tree_shadow.clear()
 	hinted = 0
@@ -94,10 +95,15 @@ func collect(root: Node, include_hidden := false) -> void:
 	block = PackedInt32Array(); species = PackedInt32Array(); key_from = PackedInt32Array(); keys = PackedInt32Array()
 	shown = PackedByteArray()
 	box_lo.clear(); box_hi.clear(); centre.clear(); reach.clear(); vr.clear(); shadow_reach.clear(); shadow_box.clear()
-	var hints := {}
+	# `keep_hints`: the boxes of Belorgard's own MultiMeshes are taken from the last collect (they never change; reading
+	# them again walks every tree), for a caller that collects at many places of one valley.
+	if not keep_hints:
+		_hints = {}
+	var hints := _hints
 	var dyn := {}                     # node instance id -> [reach, centre, half]
 	for ow: Node in _find_all(root, func(n: Node) -> bool: return n.get_script() != null and n.has_method(&"scatter_flora") and n.get(&"_tree_hash") != null):
-		hints.merge(overworld_hints(ow))
+		if hints.is_empty():
+			hints.merge(overworld_hints(ow))
 		for pair: Array in [[ow.get(&"_relief_tiles"), 48.0], [ow.get(&"_craft_cells"), 60.0]]:
 			for rec: Dictionary in (pair[0] as Array):
 				var mi: Node = rec.get("mi")
@@ -162,7 +168,7 @@ func collect(root: Node, include_hidden := false) -> void:
 		block.append(bi)
 		var sp := -1
 		if c == 1 or c == 2 or c == CAT_SHADOW_ONLY:
-			var sn := species_of(String(gi.name), bname != "")
+			var sn := species_of(String(gi.name), bname != "" or bool(where["quad"]))
 			sp = species_names.find(sn)
 			if sp < 0:
 				sp = species_names.size()
@@ -219,16 +225,19 @@ static func _find_sun(root: Node) -> DirectionalLight3D:
 	return null
 
 
-## {region: bool, block: "Block_.." or "", proxy: bool} from the node's ancestors. A proxy is a mesh the pager
-## holds directly (its siblings share the name "Proxy", so most are auto-named).
+## {region: bool, block: "Block_.." or "", proxy: bool, quad: bool} from the node's ancestors. A proxy is a mesh the
+## pager holds directly that is not a page's far ground ("FarGround_px_pz"): the per-block stand-ins of the first
+## pager (their siblings share the name "Proxy", so most are auto-named). quad: under a "FarTrees_.." quad of the pager.
 static func _where(n: Node) -> Dictionary:
-	var out := {"region": false, "block": "", "proxy": false}
+	var out := {"region": false, "block": "", "proxy": false, "quad": false}
 	var p := n.get_parent()
-	if n is MeshInstance3D and _is_pager(p):
+	if n is MeshInstance3D and _is_pager(p) and not String(n.name).begins_with("FarGround"):
 		out["proxy"] = true
 	while p != null:
 		if String(p.name).begins_with("Block_") and _is_pager(p.get_parent()):
 			out["block"] = String(p.name)
+		if String(p.name).begins_with("FarTrees_") and _is_pager(p.get_parent()):
+			out["quad"] = true
 		if _is_pager(p):
 			out["region"] = true
 			break
@@ -270,18 +279,18 @@ static func category_of(n: Node, where: Dictionary = {}) -> int:
 	var nm := String(n.name)
 	var pn := String(n.get_parent().name) if n.get_parent() != null else ""
 	var in_block: bool = where["block"] != ""
-	if nm == "MountainHorizonVista2km" or where["proxy"]:
+	if nm == "MountainHorizonVista2km" or where["proxy"] or (nm.begins_with("FarGround") and where["region"]):
 		return 6
 	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))):
 		return 0
 	if nm == "VoxelWater" or (in_block and nm == "Water"):
 		return 5
-	if pn == "VoxelFlora" or in_block:
+	if pn == "VoxelFlora" or in_block or where.get("quad", false):
 		if nm.ends_with("_shadow"):
 			return CAT_SHADOW_ONLY
 		if nm.contains("_far"):
 			return 2
-		if nm.begins_with("under") or nm == "Under":
+		if nm.begins_with("under") or nm.begins_with("Under"):
 			return 3
 		if _is_cover(nm):
 			return 4
@@ -475,8 +484,8 @@ static func _xf_box(mb: AABB, xf: Transform3D, lo: Vector3, hi: Vector3) -> Arra
 
 
 ## Boxes of a VoxelOverworld's MultiMeshes that were filled one instance at a time (a headless server keeps no
-## per-instance data): trees from `_tree_hash` (by 128 m region and species), cover from `ground_layer` (by 64 m
-## tile and variant). A hint is used only when it holds as many instances as the MultiMesh.
+## per-instance data): trees from `_tree_hash` (by 128 m region and species), cover from `ground_layer` (per
+## variant, in the order the MultiMeshes were made), the falls' rocks from the overworld's table. A hint is used only when it holds as many instances as the MultiMesh.
 static func overworld_hints(ow: Node) -> Dictionary:
 	var out := {}
 	var flora: Node = ow.get_node_or_null("VoxelFlora")
@@ -485,9 +494,6 @@ static func overworld_hints(ow: Node) -> Dictionary:
 	var tree_hash: Dictionary = ow.get(&"_tree_hash")
 	var ground_layer: Array = ow.get(&"ground_layer")
 	var fld: Object = ow.get(&"field")
-	var x0 := float(fld.get(&"x0")) if fld != null else -256.0
-	var z0 := float(fld.get(&"z0")) if fld != null else -256.0
-	var tiles := 8
 	# Trees: region (rx, rz) of a world position as voxel_overworld.gd buckets them.
 	var by_region := {}               # "species|rx|rz" -> Array[Transform3D] (world)
 	for sp: String in tree_hash:
@@ -500,14 +506,17 @@ static func overworld_hints(ow: Node) -> Dictionary:
 				if not by_region.has(k):
 					by_region[k] = []
 				(by_region[k] as Array).append(tx)
-	var by_tile := {}                 # "variant|t" -> Array[Transform3D]
+	# Cover: `ground_layer` lists every cover instance in the order the MultiMeshes were made (tile by tile, variant
+	# by variant), so each cover MultiMesh takes the next run of its variant's records. Not by position: grass along a
+	# kerb belongs to the tile that sowed it and can stand a step inside the next one.
+	var by_variant := {}              # variant -> Array[Transform3D], in order
+	var taken := {}                   # variant -> records already handed out
 	for rec: Array in ground_layer:
-		var tx2: Transform3D = rec[1]
-		var t := int((tx2.origin.z - z0) / 64.0) * tiles + int((tx2.origin.x - x0) / 64.0)
-		var k2 := "%s|%d" % [String(rec[0]), t]
-		if not by_tile.has(k2):
-			by_tile[k2] = []
-		(by_tile[k2] as Array).append(tx2)
+		var vn := String(rec[0])
+		if not by_variant.has(vn):
+			by_variant[vn] = []
+			taken[vn] = 0
+		(by_variant[vn] as Array).append(rec[1])
 	for n: Node in flora.get_children():
 		if not (n is MultiMeshInstance3D) or (n as MultiMeshInstance3D).multimesh == null:
 			continue
@@ -516,8 +525,12 @@ static func overworld_hints(ow: Node) -> Dictionary:
 		var list: Array = []
 		var origin := (n as Node3D).position
 		if _is_cover(nm):
-			var at := nm.rfind("_c")
-			list = by_tile.get("%s|%s" % [nm.substr(0, at), nm.substr(at + 2)], [])
+			var vn2 := nm.substr(0, nm.rfind("_c"))
+			var from := int(taken.get(vn2, 0))
+			var src: Array = by_variant.get(vn2, [])
+			if from + mm.instance_count <= src.size():
+				list = src.slice(from, from + mm.instance_count)
+				taken[vn2] = from + mm.instance_count
 		elif not nm.ends_with("_shadow"):
 			var p := nm.split("_")
 			if p.size() < 3:
@@ -533,7 +546,29 @@ static func overworld_hints(ow: Node) -> Dictionary:
 			lo = r[0]
 			hi = r[1]
 		out[mm.get_instance_id()] = AABB(lo, hi - lo)
+	_falls_rocks_hint(ow, fld, out)
 	return out
+
+
+## The rocks in the falls' pool (VoxelOverworld._build_falls_rocks: one MultiMesh, filled an instance at a time, so a
+## headless server keeps no box): the same transforms from the overworld's own table and field.
+static func _falls_rocks_hint(ow: Node, fld: Object, out: Dictionary) -> void:
+	var mmi := ow.get_node_or_null("FallsRocks") as MultiMeshInstance3D
+	if mmi == null or mmi.multimesh == null or mmi.multimesh.mesh == null or fld == null or ow.get_script() == null:
+		return
+	var table: Variant = (ow.get_script() as Script).get_script_constant_map().get("FALLS_ROCKS")
+	if not (table is Array) or (table as Array).size() != mmi.multimesh.instance_count:
+		return
+	var mb := mmi.multimesh.mesh.get_aabb()
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for r: Array in (table as Array):
+		var bed := float(fld.call(&"cell_h", int(floor((float(r[0]) + 256.0) * 4.0)), int(floor((float(r[1]) + 256.0) * 4.0)))) * 0.25
+		var y := maxf(minf(bed, 8.0), float(fld.get(&"water_level")) - 0.9)
+		var box := _xf_box(mb, Transform3D(Basis(Vector3.UP, float(r[3]) * PI * 0.5).scaled(Vector3.ONE * float(r[2])), Vector3(r[0], y - 0.15, r[1])), lo, hi)
+		lo = box[0]
+		hi = box[1]
+	out[mmi.multimesh.get_instance_id()] = AABB(lo, hi - lo)
 
 
 ## The shadow-only tree set (one MultiMesh per species, refilled with the trees near the cameras): positions of

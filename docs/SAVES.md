@@ -394,7 +394,8 @@ folders) to a chunk.
 | `**/world/plans/npc_look.gd` | `none:plan-cache` | - | regenerated from the person's seed |
 | `**/scenes/dungeon/dungeon.gd` | `none:cache` | - | region build cache (`store_var`) |
 | `game/core/shipped_cache.gd` | `none:cache` | - | P1 perf: copies a freshly written field, craft or dungeon cache into the export's `res://shipped_cache/` (bake mode only, `REALM_BAKE_SHIPPED`); read-only in the game |
-| `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; rebuilt when missing |
+| `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; and their finished meshes (`user://cache/craftpf_<key>.bin`, same key plus the native library's stamp); rebuilt when missing |
+| `game/world/grammar/voxel_overworld.gd` | `none:cache` | - | P1 perf: finished valley terrain meshes (`user://cache/voxel_terrain_<key>.bin`, zstd), keyed by the field's source key, the mesher script and the engine version; written on a worker and renamed into place, rebuilt when missing |
 | `game/world/grammar/voxel_terrain_field.gd` | `none:cache` | - | valley voxel field cache (`user://cache/voxel_field_<key>.bin`, zstd), keyed by its inputs; rebuilt when missing |
 | `**/actors/player/fall_net.gd` | `none:debug-log` | - | |
 | `spikes/rig/scenes/rig/rig_village.gd` | `none:debug-log` | - | fall log |
@@ -411,9 +412,11 @@ folders) to a chunk.
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/core/load_trace.gd` | `none:debug-log` | - | b-load: in-memory per-phase load timing trace (`snapshot()`) |
-| `game/tools/perf/bake_shipped_cache.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (`tools/ci/shipped_cache_check.sh`) |
+| `game/tools/perf/shipped_bake.gd` | `none:tooling` | - | P1 perf: writes the shipped caches' `manifest.json` at export (run by `tools/perf/bake_shipped_cache.gd` from `tools/ci/shipped_cache_check.sh`, and by `tests/prod_perf/test_shipped_cache_fresh.gd`) |
 | `game/tools/perf/load_digest_probe.gd` | `none:tooling` | - | b-load: load digest probe writing JSON report |
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
+| `game/tools/perf/draw_call_report.gd` | `none:tooling` | - | cloud D: headless draw-call report, JSON to the path in `DRAW_CALL_JSON` (docs/slice/b1/DRAW_CALLS.md) |
+| `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |

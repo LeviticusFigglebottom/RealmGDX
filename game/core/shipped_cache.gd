@@ -10,22 +10,28 @@ extends RefCounted
 ## (tools/ci/shipped_cache_check.sh) rebakes into a scratch folder and fails when any byte differs, and the fix is
 ## to rebake (and bump CONTENT_VERSION when the change is wanted). Any other seed misses here and takes the cold path.
 ##
+## The data the generators read (DATA_DIRS under DataRoot.dir(), and any data pack or non-default theme) is part
+## of every name: a mod or pack that changes terrain or prefab data misses the shipped files and builds cold.
+##
 ## Bake: tools/ci/shipped_cache_check.sh --write (fresh user dir, REALM_BAKE_SHIPPED=<dir>, every loader copies what
 ## it wrote). REALM_NO_SHIPPED_CACHE=1 turns the lookup off.
 
 const CONTENT_VERSION := 1
 const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
+## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
+const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
+
+static var _data_key := ""
+static var _data_key_dir := ""
+static var _data_mutex := Mutex.new()
 
 
 ## The file name for one item: its kind and a hash of its identity and the content version.
 static func file_name(kind: String, identity: String) -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("%s|v%d|%s" % [kind, CONTENT_VERSION, identity]).to_utf8_buffer())
-	var layered := data_key()
-	if layered != "":
-		ctx.update(("|data %s" % layered).to_utf8_buffer())   # a pack or another theme: never a shipped file
+	ctx.update(("%s|v%d|%s|data %s" % [kind, CONTENT_VERSION, identity, data_key()]).to_utf8_buffer())
 	return "%s_%s.bin" % [kind, ctx.finish().hex_encode().substr(0, 24)]
 
 
@@ -37,17 +43,56 @@ static func find(kind: String, identity: String) -> String:
 	return p if FileAccess.file_exists(p) else ""
 
 
-## THE one key function for world caches and design data (agreed between the perf lane and lane c-packs; see
+## THE one key function for world caches and design data (the perf lane's, with the pack part from lane c-packs;
 ## docs/prod/packs/README.md "Caches"). `file_name` folds it into every shipped name, and the loaders' own user://
-## keys (VoxelTerrainField._cache_path, VoxelCraftJob._sources_hash) add the same value, so a data pack or another
-## theme that changes terrain or prefab data misses every cache made without it. The pack part is
-## DataPacks.content_key(): "" for the game as shipped (default theme, no theme overrides, no enabled pack), else a
-## SHA-256 of the active theme, its documents and the ordered packs' bytes.
-## MERGE NOTE: the perf lane's branch defines data_key() at this same place (it also hashes the generators' core
-## data folders and asks DataPacks.content_key() by name). When the two meet, keep the perf lane's function and
-## its `file_name` line, drop this one, and work the pack key out on every call instead of inside the memo.
+## keys (VoxelTerrainField._cache_path, VoxelCraftJob._sources_hash) add the same value.
+## SHA-256 over every JSON file the generators read (relative path and bytes, sorted): worked out once per data
+## folder (about 2 MB of JSON). When a pack layer or another theme is active, DataPacks.content_key() is folded in
+## on every call (it is "" for the game as shipped and memoised there), never inside the memo: a theme or pack set
+## after the first lookup must still move the key.
 static func data_key() -> String:
-	return DataPacks.content_key()
+	_data_mutex.lock()
+	var root := DataRoot.dir()
+	if _data_key == "" or _data_key_dir != root:
+		var files: Array[String] = []
+		for sub: String in DATA_DIRS:
+			_collect(root.path_join(sub), sub, files)
+		files.sort()
+		var ctx := HashingContext.new()
+		ctx.start(HashingContext.HASH_SHA256)
+		for rel: String in files:
+			ctx.update(("%s\n" % rel).to_utf8_buffer())
+			ctx.update(FileAccess.get_file_as_bytes(root.path_join(rel)))
+		_data_key = ctx.finish().hex_encode().substr(0, 32)
+		_data_key_dir = root
+	var out := _data_key
+	_data_mutex.unlock()
+	var packs := DataPacks.content_key()
+	return out if packs == "" else (out + packs).sha256_text().substr(0, 32)
+
+
+## Forget the data key (tests that change the data folder).
+static func reset_data_key() -> void:
+	_data_mutex.lock()
+	_data_key = ""
+	_data_key_dir = ""
+	_data_mutex.unlock()
+
+
+static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
+	var d := DirAccess.open(abs_dir)
+	if d == null:
+		return
+	for f: String in d.get_files():
+		if f.ends_with(".json"):
+			out.append(rel.path_join(f))
+	for sub: String in d.get_directories():
+		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
+
+
+## True while baking: the loaders skip their user:// caches (they must build), then copy what they wrote.
+static func baking() -> bool:
+	return bake_dir() != ""
 
 
 ## The folder a bake writes into (REALM_BAKE_SHIPPED), or "".

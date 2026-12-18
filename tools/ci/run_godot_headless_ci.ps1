@@ -169,6 +169,10 @@ $godotSuites = @(
     @{ Name = "test_flagon_door"; Script = "res://tests/slice_ws2/test_flagon_door.gd" },
     # P1 perf: the Flagon's door parks the valley and keeps the inn warm (no rebuild either way), 0 orphans.
     @{ Name = "test_door_parking"; Script = "res://tests/prod_perf/test_door_parking.gd" },
+    # P1 perf: the caches shipped in the package (manifest, hashes, export filter, lookups, a mod misses), and a
+    # rebake in process that fails when any shipped byte is stale (about 50 s).
+    @{ Name = "test_shipped_cache"; Script = "res://tests/prod_perf/test_shipped_cache.gd" },
+    @{ Name = "test_shipped_cache_fresh"; Script = "res://tests/prod_perf/test_shipped_cache_fresh.gd" },
     @{ Name = "test_first_ten_minutes"; Script = "res://tests/slice_ws2/test_first_ten_minutes.gd" },
     @{ Name = "test_first_ten_minutes_stress"; Script = "res://tests/slice_ws2/test_first_ten_minutes_stress.gd" },
     @{ Name = "test_core_init_counts"; Script = "res://scenes/tests/test_core_init_counts.gd" },
@@ -210,6 +214,7 @@ $godotSuites = @(
     @{ Name = "test_ws9b_casters"; Script = "res://tests/ws9/test_ws9b_casters.gd" },
     # Lane scenes: the hamlet's resident tiers (only the nearest run the full physics tick; counts and ratios, ~1 min).
     @{ Name = "test_hamlet_resident_lod"; Script = "res://scenes/hamlet/tests/test_hamlet_resident_lod.gd" },
+    @{ Name = "test_hamlet_people_names"; Script = "res://people/tests/test_hamlet_people_names.gd" },
     # Lane scenes: the Sunken Vault puts the player's created hero (body, weapon, controller) on its floor.
     @{ Name = "test_vault_hero"; Script = "res://scenes/dungeon/tests/test_vault_hero.gd" },
     # b-review regressions (docs/slice/b-review/README.md).

@@ -51,6 +51,38 @@
     }
    },
    "expect": []
+  },
+  {
+   "name": "region planner biome tunables are not biome ids",
+   "patch": {
+    "data/world/region_rules.json": {
+     "format": "realm-region-rules",
+     "biomes": {
+      "auto_count": 6,
+      "min_share": 0.08
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "unknown biome in a region data block is still caught",
+   "patch": {
+    "data/world/region_country.json": {
+     "biomes": {
+      "swamp": {
+       "far_tree": "oak"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R101",
+     "error",
+     "swamp"
+    ]
+   ]
   }
  ]
 }
