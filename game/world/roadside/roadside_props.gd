@@ -24,8 +24,14 @@ var _cache := {}
 var _mutex := Mutex.new()
 
 
-func _init() -> void:
+## `palette`: data's extra groups (roadside.json `palette`: group -> shades), registered on this kit's own palette.
+func _init(palette: Dictionary = {}) -> void:
 	_craft = Craft.new()
+	var ks: Array = palette.keys()
+	ks.sort()
+	for g: String in ks:
+		if palette[g] is Array and not _craft.pal.groups.has(StringName(g)):
+			_craft.pal.register_group(StringName(g), palette[g])
 
 
 ## The prefab for `key` ("milestone|<shape>|<stone>|<mark>|<mark_kind>", "post|<post>|<cap>", "arm|<group>",
@@ -72,7 +78,7 @@ func _group(g: StringName, fallback: StringName) -> StringName:
 ## The prefab carries "face": the centre of that face (m), where the label goes.
 func _milestone(shape: String, stone_g: StringName, mark_g: StringName, mark_kind: String) -> Dictionary:
 	var st := _group(stone_g, &"ashlar")
-	var mk := _group(mark_g, &"rpaint")
+	var mk := _group(mark_g, &"paint")
 	var p = _pen(36, 40, 36, 11 + SHAPES.find(shape))
 	var face := Vector3i(0, 10, 2)            # front face: x centre, y centre, z of the first voxel in front of it
 	match shape:
@@ -200,8 +206,8 @@ func _post(post_g: StringName, cap: String) -> Dictionary:
 			p.box(g, -1, POST_TOP + 1, -1, 0, POST_TOP + 2, 0)
 			p.set_v(g, 0, POST_TOP + 3, 0)
 		"horn":
-			p.beam(&"bone", Vector3(-1, POST_TOP, 0), Vector3(-4, POST_TOP + 5, 0), 1)
-			p.beam(&"bone", Vector3(1, POST_TOP, 0), Vector3(4, POST_TOP + 5, 0), 1)
+			p.beam(_group(&"bone", &"plast"), Vector3(-1, POST_TOP, 0), Vector3(-4, POST_TOP + 5, 0), 1)
+			p.beam(_group(&"bone", &"plast"), Vector3(1, POST_TOP, 0), Vector3(4, POST_TOP + 5, 0), 1)
 	p.tuft(6, 5, 4)
 	p.tuft(-6, -4, 5, &"tuft", &"flower")
 	p.hook("traveller_pause", 0, 10)
@@ -213,11 +219,12 @@ func _post(post_g: StringName, cap: String) -> Dictionary:
 func _arm(arm_g: StringName) -> Dictionary:
 	var g := _group(arm_g, &"plank")
 	var p = _pen(2 * (ARM_FROM + ARM_LEN + 4), 8, 6, 5)
-	p.slab(g, ARM_FROM, 0, 0, ARM_FROM + ARM_LEN - 2, 3, 0, 2)
-	p.box(g, ARM_FROM + ARM_LEN - 1, 1, 0, ARM_FROM + ARM_LEN - 1, 2, 0)
-	p.box(&"iron", ARM_FROM, 0, -1, ARM_FROM, 3, 1)
+	# Lifted a voxel off the pen's ground plane: what stands on it would get a footing (Pen.footing) down to the floor.
+	p.slab(g, ARM_FROM, 1, 0, ARM_FROM + ARM_LEN - 2, 4, 0, 2)
+	p.box(g, ARM_FROM + ARM_LEN - 1, 2, 0, ARM_FROM + ARM_LEN - 1, 3, 0)
+	p.box(_group(&"iron", &"dstone"), ARM_FROM, 1, -1, ARM_FROM, 4, 1)
 	var out: Dictionary = _craft._finish(p)
-	out["mid_y"] = 2.0 / 16.0                 # the board's middle above the prefab origin
+	out["mid_y"] = 3.0 / 16.0                 # the board's middle above the prefab origin
 	return out
 
 
@@ -298,8 +305,8 @@ func _cart(broken: bool, v: int) -> Dictionary:
 				y = 8 - ((z + 8) * 6) / 16
 			p.set_v(&"plank", x, y, z)
 			if absi(z) == 8 or x == -14 or x == 12:
-				p.set_v(&"dplank", x, y + 1, z)
-				p.set_v(&"dplank", x, y + 2, z)
+				p.set_v(_group(&"dplank", &"wood"), x, y + 1, z)
+				p.set_v(_group(&"dplank", &"wood"), x, y + 2, z)
 	for z2: int in [-5, 5]:
 		p.beam(&"oak", Vector3(12, 8 if not broken else 6, z2), Vector3(28, 0, z2), 1)
 	if not broken:
@@ -321,7 +328,7 @@ func _wheel(p: Object, cx: int, cy: int, z: int, r: float) -> void:
 		for dx in range(-ri, ri + 1):
 			var d := sqrt(float(dx * dx + dy * dy))
 			if d <= r and (d >= r - 1.3 or dx == 0 or dy == 0 or absi(dx) == absi(dy)):
-				p.set_v(&"dplank", cx + dx, cy + dy, z)
+				p.set_v(_group(&"dplank", &"wood"), cx + dx, cy + dy, z)
 	p.set_v(&"iron", cx, cy, z)
 
 
@@ -331,4 +338,4 @@ func _wheel_flat(p: Object, cx: int, cz: int, r: float) -> void:
 		for dx in range(-ri, ri + 1):
 			var d := sqrt(float(dx * dx + dz * dz))
 			if d <= r and (d >= r - 1.3 or dx == 0 or dz == 0):
-				p.set_v(&"dplank", cx + dx, 0, cz + dz)
+				p.set_v(_group(&"dplank", &"wood"), cx + dx, 0, cz + dz)

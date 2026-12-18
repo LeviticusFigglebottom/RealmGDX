@@ -45,7 +45,7 @@ var node_pos := {}                       # node id -> Vector2
 var dist_from := {}                      # place node id -> {node id: m}
 var names: RegionNames = null
 var travellers = null                    # RoadsideTravellers
-var kit = Props.new()                    # prefabs, shared by the block tasks
+var kit = null                           # RoadsideProps: prefabs, shared by the block tasks
 var plan_ms := 0.0
 var _culture_cache := {}
 var _bucket := {}                        # Vector2i(16 m cell) -> [item index]: the spacing test
@@ -59,6 +59,7 @@ func setup(p_design: RegionDesign, p_seed: int, p_facts: Dictionary = {}) -> voi
 	facts = p_facts
 	var raw: Variant = DataRoot.load_json(DATA_REL)
 	rules = raw if raw is Dictionary else {}
+	kit = Props.new(rules.get("palette", {}))
 	items = []
 	_bucket = {}
 	_graph()
@@ -773,6 +774,8 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 	var its := items_in(r)
 	if its.is_empty():
 		return {}
+	if kit == null:
+		kit = Props.new(rules.get("palette", {}))
 	var t0 := Time.get_ticks_usec()
 	var node := Node3D.new()
 	node.name = "Roadside_%d_%d" % [int(r.position.x), int(r.position.y)]
@@ -784,7 +787,7 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 		var y := stand_y(ground, p, float(it["radius"]))
 		var fc: Vector2 = it["face"]
 		var xf := Transform3D(Basis(Vector3.UP, atan2(fc.x, fc.y)), Vector3(p.x, y, p.y))
-		var pf := kit.prefab(String(it["prefab"]))
+		var pf: Dictionary = kit.prefab(String(it["prefab"]))
 		if pf.is_empty():
 			continue
 		if visuals:
@@ -796,7 +799,7 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 					var fp: Vector3 = pf.get("face", Vector3(0, 0.6, 0.15))
 					labels.append(_label(String(it["text"]), xf * fp, xf.basis, float(_v("milestones.label_range_m", 22.0)), 0.0022, Color("#2a2018"), Color("#d8ccb0", 0.0)))
 			"signpost":
-				var arm := kit.prefab(String(it["arm_prefab"]))
+				var arm: Dictionary = kit.prefab(String(it["arm_prefab"]))
 				var k := 0
 				for a: Dictionary in it["arms"]:
 					var d: Vector2 = a["dir"]
@@ -808,7 +811,7 @@ func build_block(r: Rect2, ground: Callable, visuals: bool, mat: Material, glow_
 						var range_m := float(_v("signposts.label_range_m", 30.0))
 						for side: float in [1.0, -1.0]:
 							var lb := Basis(Vector3.UP, atan2(-d.y, d.x) + (0.0 if side > 0.0 else PI))
-							labels.append(_label(String(a["text"]), mid + axf.basis.z * side * 0.045, lb, range_m, 0.0026, Color("#f2e5c8"), Color("#1e150e")))
+							labels.append(_label(String(a["text"]), mid + axf.basis.z * side * 0.045, lb, range_m, 0.0032, Color("#f2e5c8"), Color("#1e150e")))
 					k += 1
 	if visuals and not batch.is_empty():
 		var mi := MeshInstance3D.new()
@@ -839,7 +842,7 @@ static func _label(text: String, at: Vector3, basis: Basis, range_m: float, px: 
 	lbl.text = text
 	lbl.pixel_size = px
 	lbl.font_size = 28
-	lbl.outline_size = 6 if outline.a > 0.0 else 0
+	lbl.outline_size = 9 if outline.a > 0.0 else 0
 	lbl.modulate = col
 	lbl.outline_modulate = outline
 	lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
