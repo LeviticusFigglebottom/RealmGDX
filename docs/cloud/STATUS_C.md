@@ -343,3 +343,8 @@ Scheduled run; INBOX_C read to 09:26 (no newer entry). Integration seen here: `4
 round eight, creatures, settle merged since `c8ac3ee2`). Fresh container: Linux toolchain rebuilding from scratch. Integ-fix, determinism,
 config and theme stay READY on their stated heads; they are not re-merged unless you ask. Three lane agents restart from their tips
 (region 1768a635, verify 6ca83c4e, packs a5a71f22), one worktree each, a 3-slot Godot limiter, pushes at least every 20 minutes.
+
+### 2026-12-18 14:10 UTC
+The account's 5-hour usage limit stopped c-region, c-verify and c-packs between about 13:15 and 14:00 UTC; all three resumed at
+14:07 from where they stopped (nothing lost: region 40c136d2, verify 6ca83c4e and packs a5a71f22 are pushed; packs' last delta run
+is being redone). Ready so far: integ-fix, determinism, config, theme.
