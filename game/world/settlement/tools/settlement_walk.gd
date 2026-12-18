@@ -199,11 +199,13 @@ func _run() -> void:
 			continue
 		var outp := _flat(dr["outside"])
 		var inp := _flat(dr["inside"])
-		var deep := inp + (inp - outp).normalized() * 2.0
+		# 0.8 m past the inside step (about 1.9 m in from the door plane): the coaching inn's first table and bench stand
+		# 2.4 m in, straight in line with its door, and a point 2 m past the step lay in them (SETTLEMENTS.md 18).
+		var deep := inp + (inp - outp).normalized() * 0.8
 		await _go(PackedVector2Array([_p2(), outp]), false, "", 0.8)
 		await _go(PackedVector2Array([_p2(), inp, deep]), false, "", 0.8, 8.0)
-		var got := _p2().distance_to(deep) < 1.5
-		_step("walk in by the inn's door", got, "door from the %s, walk_in %s; ended %.1f m from a point 2 m inside; player at (%.1f, %.1f, %.1f), door sill y %.1f" % [
+		var got := _p2().distance_to(deep) < 0.6
+		_step("walk in by the inn's door", got, "door from the %s, walk_in %s; ended %.1f m from a point 0.8 m past the inside step; player at (%.1f, %.1f, %.1f), door sill y %.1f" % [
 			String(dr["source"]), str(dr.get("walk_in")), _p2().distance_to(deep), _rider.global_position.x, _rider.global_position.y, _rider.global_position.z, (dr["door"] as Vector3).y])
 		await _save("w09_inn_door")
 		await _go(PackedVector2Array([_p2(), inp, outp]), false, "", 0.8, 8.0)
