@@ -451,7 +451,10 @@ func _ride(vw: ValleyWorld, a: Vector2, b: Vector2) -> void:
 
 ## Integration's herds on Belorgard, seed 1, through the same 300 ticks, measured on unmodified integration 5c7e1292
 ## (the creatures lane stands every animal on level ground, which moved it from 1f476b63a6034103 at a000b81b).
-const HERDS_OFF_DIGEST := "e35c0161a4bb0dc7"
+## Re-measured on unmodified integration 6453f306: the creatures merge 205ad2e7 (prod-creatures e9063a51, wild animals
+## kept out of settlements, ecc7cdb0) moved it from e35c0161a4bb0dc7; still 116 animals and 54 bolts. No region code
+## is in this path (region off), so the region branches read the same digest as bare integration.
+const HERDS_OFF_DIGEST := "dde65441bdbb1b43"
 
 
 static func _herds_digest(w: WildlifeHerds) -> String:
