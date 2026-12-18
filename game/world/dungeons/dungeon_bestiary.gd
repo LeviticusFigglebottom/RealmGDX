@@ -101,9 +101,9 @@ var _crowd_2h: Dictionary = {}          # crowd key -> true when the variant swi
 ## The creature kit's figure for an occupant species whose id differs (round eight: creatures' risen skeleton). Drawn
 ## only once the kit has it (CreatureLibrary.has), so without it the barrow keeps its baked figure.
 const CREATURE_OF := {"skeleton": "skeleton_risen"}
-## Its looks, picked by the occupant's uid % 3: [name, outfits, coat, two-handed].
+## Its looks, picked by the occupant's uid % 2: [name, outfits, coat, two-handed]. Each look is a crowd (a draw call);
+## round nine dropped the bare one so the faction stays inside its six calls (ws8b S6 counted seven with three).
 const CREATURE_VARIANTS := {"skeleton": [
-	["bare", [], "bare", false],
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
 ]}

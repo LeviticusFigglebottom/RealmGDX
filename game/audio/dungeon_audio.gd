@@ -23,6 +23,7 @@ var _beds := {}                        # name -> AudioStreamPlayer (music and am
 var _music_pos := {}                   # track -> where it was left
 var _music := &""
 var _amb := &""
+var music_on := true               # false: a music director above this one plays the score (the inn's world HUD); beds only
 var _loops: Array = []                 # [{player, range}]
 var _pool: Array[AudioStreamPlayer3D] = []
 var _next := 0
@@ -173,7 +174,7 @@ func _process(delta: float) -> void:
 		return
 	var at: Vector3 = _listener.call()
 	var zone := _zone_at(at)
-	_set_bed(&"_music", zone.get("music", &""), &"Music", MUSIC_DB)
+	_set_bed(&"_music", zone.get("music", &"") if music_on else &"", &"Music", MUSIC_DB)
 	_set_bed(&"_amb", zone.get("amb", &""), &"Ambience", AMB_DB)
 	for p: AudioStreamPlayer in _beds.values():
 		var want: float = p.get_meta(&"want")
