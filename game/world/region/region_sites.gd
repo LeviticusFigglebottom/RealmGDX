@@ -538,10 +538,10 @@ func read_surface(key: String, si: int) -> void:
 ## Main thread, after a prefab's last read: sites that need it may merge it from now on. Its own mesh is let go (its
 ## buffers on the card): every site merges from the surfaces read back, kept in memory for the next time a site's
 ## block comes (STREAMING.md).
-func mark_key_ready(key: String) -> void:
+func mark_key_ready(key: String, no_visuals := false) -> void:
 	_mutex.lock()
 	_ready[key] = true
-	if drop_meshes and _prefabs.has(key) and _surfs.has(key):
+	if _prefabs.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
 		(_prefabs[key] as Dictionary)["mesh"] = null
 	_mutex.unlock()
 

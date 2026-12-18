@@ -68,6 +68,11 @@ func _run() -> void:
 	await _settle(rg, start, 240000)
 	at[0] = Vector3(1.0e6, 5, 0)
 	await _empty(rg, 120000)
+	# The sites' prefabs are grown once a world and kept (RegionSites): the baseline is taken once they all are.
+	var tw := Time.get_ticks_msec()
+	while not rg.site_prefabs_ready() and Time.get_ticks_msec() - tw < 300000:
+		await process_frame
+	print("     the sites' prefabs all grown %d ms after the first visit's let-go (%d prefabs)" % [Time.get_ticks_msec() - tw, rg.sites_kit._prefabs.size()])
 	var nodes0 := _count_nodes(rg)
 	var mem0 := OS.get_static_memory_usage()
 	var legs: Array = [

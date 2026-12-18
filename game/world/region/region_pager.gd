@@ -843,7 +843,7 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 
 func _step_key_ready(key: String) -> void:
 	_key_state[key] = 3
-	sites_kit.mark_key_ready(key)
+	sites_kit.mark_key_ready(key, not visuals)
 
 
 ## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in
