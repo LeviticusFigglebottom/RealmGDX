@@ -20,7 +20,7 @@ clue) and somewhere it leads (a dungeon of the plan, or a quest). Region off: no
 | `game/world/pois/tests/test_poi_setpieces.gd` | the gates |
 | `game/world/pois/tests/poi_place_check.gd` | placement faults (water, road, cliff, edge, bounds) and the grown set piece against the page ground (floating, buried) |
 | `game/world/pois/tools/poi_landform_probe.gd` | faults over seeds and forced biome mixes (`-- seeds=1,2 mixes=badlands,fen fit=1`) |
-| `game/world/pois/tools/capture_poi_sheets.gd` | the picture sheets (real frames under xvfb) |
+| `game/world/pois/tools/capture_poi_sheets.gd` | the picture sheets (real frames under xvfb; round two refreshed battlefield and added waystation, mass_grave, pilgrim_cairn) |
 | `docs/cloud/l/pois/sheet_<kind>.png` | six builds of each kind |
 | `docs/cloud/l/pois/CAMERA_PLACES.txt` | where to photograph them on the PC (seeds 1 and 2) |
 
@@ -206,22 +206,27 @@ x 0), with `poi_place_check.gd` (faults) and its `fit` (each place grown and its
 the page ground, pads in: a column whose footing ends more than 0.3 m over the ground floats, ground more than 1 m
 over the base buries; a bridge counts only its abutments and piers):
 
-| | Before (round one's planner) | After |
+| | Before (round one's planner) | After (final, after merging cloud-l-all 6f3c6e71) |
 |---|---|---|
-| places | 1197 | 1184 (alpine 117 -> 104: its crags leave fewer spots) |
+| places | 1197 | 1199 (alpine 117 -> 119) |
 | in water (fen pools and mires, moor pools) | 19 | 0 |
 | on a cliff (relief under the footprint) | 2 | 0 |
-| on an edge (a drop of more than 4 m + half the relief within 9 m) | 111 (alpine 40, redrock 25, badlands 19, coastal 16, moor 8) | 4 -> 0 after the ring went to 32 points |
-| floating columns (places) | 5542 (84: old bridges 73, the check counting arches; border posts 11) | 10 (4 border posts, 0.31-0.46 m) -> 0 after the shoulder check |
+| on an edge (a drop of more than 4 m + half the relief within 9 m) | 111 (alpine 40, redrock 25, badlands 19, coastal 16, moor 8) | 0 |
+| floating columns (places) | 5542 (84: old bridges 73, the check then counting arches; border posts 11) | 2 (1: an alpine border post, 0.42 m gap at one end) |
 | buried columns (places) | 244 (10 border posts on a grade, up to 1.9 m) | 0 |
-| shipwrecks on a lake's shore / the river's | 0 / 61 | 24 / 71 (every valley with a lake puts its wreck there) |
+| shipwrecks on a lake's shore / the river's | 0 / 61 | 19 / 49 (every valley with a lake puts its wreck there) |
+
+Worst grow + check per kind over those 1199 places (ms, worker): wizards_ruin 427, watchtower 378, outlying_farm 303,
+waystation 272, mine_entrance 241, battlefield 239, border_post 211, standing_stones 193, monster_nest 188, shipwreck
+179, bandit_camp 176, hunting_lodge 138, mass_grave 132, old_bridge 108, hermit_hut 89, woodcutter_camp 88,
+pilgrim_cairn 86, roadside_shrine 32. Plan at region prepare: 143-199 ms (seeds 1-6, default plan).
 
 ## Knobs
 
 | Knob | Effect |
 |---|---|
 | `world.poi_density` | count (0: none) |
-| `content.dark_places` | weight of dark kinds (battlefield, monster_nest; 0: none) |
+| `content.dark_places` | weight of dark kinds (battlefield, monster_nest, mass_grave; 0: none, Chronicle rows of those kinds too) |
 | `content.gore` | remains: off - shroud-covered mounds, an empty gibbet, a folded pelt; low - dry bones, a skull, a picked carcass, dry remains in the gibbet; full - the same with dried blood, fresh red kills, clothed remains. Display only: placement and story never depend on it |
 
 They reach the design through `SettlementPlanner.journey_inputs` (`poi_knobs`) and `RegionPager.prepare`
@@ -230,20 +235,29 @@ They reach the design through `SettlementPlanner.journey_inputs` (`poi_knobs`) a
 ## Edits outside game/world/pois
 
 - `game/world/region/region_sites.gd`: two preload consts; `plan()` one call `PoiPlan.plan_into(design)`; `prefab()`
-  a branch for parts of kind `poi`.
-- `game/world/region/region_pager.gd`: `prepare()` two lines (`design.set_meta(&"poi_knobs", ...)`, `poi_events`).
-- `game/world/settlement/settlement_planner.gd`: `journey_inputs()` returns `poi_knobs` too.
+  a branch for parts of kind `poi`; round two: `build()` turns a part by its `yaw` when it has one (3 lines).
+- `game/world/region/region_pager.gd`: `prepare()` three lines (`design.set_meta(&"poi_knobs", ...)`, `poi_events`,
+  round two `poi_sites`).
+- `game/world/settlement/settlement_planner.gd`: `journey_inputs()` returns `poi_knobs` and (round two) `poi_sites`
+  (`PoiSetpiecePlan.sites_from(chronicle, plan)`).
+- Round two, `game/world/roadside/region_roadside.gd`: `arms_at()` appends `_poi_entries(road, from_start)` (new
+  function, ~35 lines): an arm also names the nearest place of interest on or within 30 m of its road
+  (`data/themes/fantasy/lands/roadside.json` `signposts.poi_names` by kind and state: Border Post, Waystation /
+  Ruined Waystation, Watchtower / Ruined Tower, Wayshrine; `poi_road_m`, `poi_min_m`, `pois_per_arm`).
+- Data only under `data/themes/fantasy/lands/` (cache-key exempt).
 
-## Gates (cloud box, Linux, Godot 4.8-beta5 headless; branch claude/cloud-l-pois)
+## Gates (cloud box, Linux, Godot 4.8-beta5 headless; branch claude/cloud-l-pois2 merged with cloud-l-all 6f3c6e71)
 
 | Gate | Result |
 |---|---|
-| `game/world/pois/tests/test_poi_setpieces.gd` | PASS 74/74: 15 kinds; per kind 3-4 layouts with distinct structure digests (0.5 m occupancy) and all 4 states grow; 0 floating voxels in 192 builds (independent 6-neighbour flood); palette within budget (<= 96 ids used, at most 33; <= 255 registered); grammar worker time worst 120-160 ms, mean ~50 ms; determinism; 6 seeds of one layout give 6 structures; gore off/low/full differ; culture and biome change the build. Region, seeds 1-6: 20 places a valley (plan 100-260 ms at region prepare), all 15 kinds placed, 0 placement faults (water, road, cliff, bounds, pads), every story record complete, 0 repeats between consecutive seeds, no (kind, layout, state) twice in a valley, seed 1 twice equal, `world.poi_density` 0 -> none and 2 -> more, `content.dark_places` 0 -> no dark kinds, `content.gore` reaches every spec without moving a place; prefab on the site kit (mesh + collision) 15-490 ms worker per place; `RegionSites.build` of a grown place 7-20 ms |
-| `test_region_sites.gd` | PASS (its pager warms the POI prefabs too: 14-320 ms each) |
-| `test_region_pages.gd` | 1 FAIL, explained: "Belorgard's shipped field cache is used" is false because the shipped caches' names hash every JSON under `data/themes` (`ShippedCache.data_key`), and this lane adds `data/themes/fantasy/lands/pois/*.json`. The field built is byte-equal (digest f37e314f55ec0a2d with region on and off). Its heights check now skips points under a site's pad (edit listed) |
+| `game/world/pois/tests/test_poi_setpieces.gd` | PASS 125/125: 18 kinds, 3-4 layouts each, all states, 0 floating voxels in 232 builds, palette in budget, grammar worst 181 ms (watchtower), worker per place worst 325 ms, `RegionSites.build` 23 ms; region seeds 1-6: 20 places each (plan 143-199 ms), 18 kinds, 0 faults, 0 repeats, 0 consecutive-seed layout repeats (88 pairs); landforms (7 forced mixes x 6 seeds, 839 places): 0 faults, 0 floating / 0 buried columns of 53575; wrecks on lakes 12/12; 140 places turned more than 20 degrees off every axis; fingerposts name 24 POI arms; fake Chronicle: 3 rows kept (dungeon and out-of-cut rows dropped), all 3 placed within 160 m with plan seed, cause, state, era; deterministic |
+| `test_region_sites.gd` | PASS 21/21 |
 | `test_backlog_pois_integrated.gd` | PASS 37/37 |
-| `tools/ci/shipped_cache_check.sh` | FAIL (STALE names) for the same reason; with `data/themes/fantasy/lands` moved aside and every code change in: PASS (rebaked bytes equal the shipped ones). Needs a `--write` rebake at merge (or `data/themes/fantasy/lands` left out of `DATA_DIRS`: it is region-only data) |
-| `raw_rng_lint.py check` | PASS, 0 new |
+| `test_roadside.gd` | PASS 26/26 (its arm check now accepts arms naming a place of interest on or beside the arm's road) |
+| `test_region_landforms.gd` | PASS (17 checks) |
+| `test_region_pages.gd` | PASS (39 checks) |
+| `raw_rng_lint.py check` | 0 errors |
+| `tools/ci/shipped_cache_check.sh` | PASS (rebaked bytes equal the shipped ones; region off byte-equal) |
 
 ## Pictures
 
@@ -259,13 +273,23 @@ They reach the design through `SettlementPlanner.journey_inputs` (`poi_knobs`) a
 
 ## Open problems
 
-- History is seed-made until the Chronicle's positioned events reach the region (request above).
-- The region has no coast or lakes yet: shipwrecks lie on the river's banks.
-- Sites turn in quarter turns: old bridges and border posts only take river and highroad stretches within 20 degrees
-  of an axis.
+- The Chronicle has no `get_sites` yet (RECORDS.md section 4 is designed, not built): the consumer is written and
+  gated against a fake Chronicle in that format; every live record still says `history_source: "seed"`. The
+  `history` event format is not fixed in RECORDS.md: the reader takes dicts with `kind_token` (or `kind`, `event`)
+  and `years_ago` or `year` (against `get_date().year`), or bare tokens. Positions are mapped by the cut's anchor
+  (the row's `near` hamlet, else the focus); the cut places hamlets by bearing, so a row's absolute spot is not the
+  Chronicle's, only its offset from its settlement.
+- The region has no coast: wrecks lie on lake shores, else river banks. Coastal kinds wait for a sea.
+- Old bridges are never on a road (kept 112 m from road bridges), so a fingerpost never names one.
+- `_cycle_layout` ignores the layouts' `weight` (every layout equally often across seeds); the stride walk is what
+  keeps consecutive seeds apart.
+- One alpine border post (seed 5) still leaves a 0.42 m gap under two columns at one end: the road's shoulder falls away
+  between the shoulder samples. Woodcutter camps and hunting lodges are rare in forced treeless mixes (by design).
+- Cave mouths (`design.cave_mouths()`) are not used for mine entrances yet (mines still take any rocky spot).
 - `content.gore` is read when the region is planned (the journey's setting); a live change needs the places' prefabs
   regrown (they are cached by spec).
-- The prefab's hook points (door, campfire, loot, entrance, hold, toll...) and the story record are data for the NPC,
-  item and quest lanes; nothing spawns a person or mints loot into the ItemLedger yet.
+- The prefab's hook points (door, campfire, loot, entrance, hold, toll, carrion...) and the story record are data for
+  the NPC, creature, item and quest lanes; loot, clues and people work through `PoiHooks`, nothing spawns carrion
+  birds as creatures.
 - Big places (a spire, a keep) mesh to about 140 k vertices at 1/8 m; no LOD of their own (the block's range culls
   them).
