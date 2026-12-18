@@ -4,20 +4,16 @@ extends RefCounted
 ## Hollowbone Barrow, usable by any merged voxel interior whose material comes from here).
 ##
 ## A host that owns an interior makes one, draws the interior's mesh with `material()` / `glow_material()`, and sets
-## PlayerController.interior to it while the hero is inside (null again when he leaves). The controller then stands
-## the lens above and behind him, looking down into the room, without the wall probes of the open-air camera, and
-## calls `follow` every frame; the materials drop the walls in between. First person and aiming are as everywhere.
+## PlayerController.interior to it while the hero is inside (null again when he leaves). The controller then keeps its
+## usual third-person camera on this view's shorter boom and calls `follow` every frame; the materials drop the post or
+## beam that stands between the lens and the fight. Where a narrow place leaves no room behind him the controller raises
+## the lens, and only then are the near walls cut away. First person and aiming are as everywhere.
 ## One view per material: two third-person heroes in one interior would need a material each.
 
 const SHADER := preload("res://world/interior_cut.gdshader")
 const RATE := 8.0
 
-var boom := 6.6                  # metres
-var fov := 48.0                  # a longer lens than outdoors: upright walls stay upright in the frame
-var pitch := -0.66               # radians; the resting look down
-var pitch_min := -1.05
-var pitch_max := -0.42
-var side_angle := 0.85           # a locked fight: radians off the hero-foe line
+var boom := 3.3                  # metres behind the hero (a scale-1.0 body)
 var lean := 0.38                 # a locked fight: how far from the hero to the foe the lens is centred
 var yaw_rate := 3.0              # rad/s at most while locked
 var cut := 0.0
@@ -34,7 +30,6 @@ var _glow: ShaderMaterial
 var _rim: OmniLight3D
 var _fill: OmniLight3D
 var _key: OmniLight3D
-var _room := AABB()
 var _under: MeshInstance3D
 
 
@@ -142,28 +137,26 @@ func follow(hero_feet: Vector3, on: bool, dt: float, look_yaw: float = 0.0, foe:
 		_rim.global_position = hero_feet + away * 3.6 + Vector3(0.0, 3.4, 0.0)
 		_fill.global_position = hero_feet - away * 4.0 + Vector3(0.0, 4.0, 0.0)
 		_key.global_position = _fill.global_position
-	_track_room(hero_feet, dt)
 	var want := 1.0 if on else 0.0
 	cut = move_toward(cut, want, RATE * dt) if dt > 0.0 else want
 	for m: ShaderMaterial in [_mat, _glow]:
 		if m != null:
 			m.set_shader_parameter(&"cut", cut)
-			if not rooms.is_empty():
-				m.set_shader_parameter(&"room_lo", Vector2(_room.position.x, _room.position.z))
-				m.set_shader_parameter(&"room_hi", Vector2(_room.end.x, _room.end.z))
 			m.set_shader_parameter(&"hero", hero_feet)
 			m.set_shader_parameter(&"foe", foe if foe.is_finite() else hero_feet + Vector3(0.0, 1.0, 0.0))
 
 
-## The lit box glides from room to room as he walks; in a passage it is the passage about him and the rooms it joins
-## stay half seen.
-func _track_room(p: Vector3, dt: float) -> void:
-	if rooms.is_empty():
-		return
-	var want := AABB(p - Vector3(3.5, 1.0, 3.5), Vector3(7.0, 4.0, 7.0))
+## True when the hero at `feet` stands in an open room (false in a passage or a burrow's mouth).
+func in_room(feet: Vector3) -> bool:
 	for r: AABB in rooms:
-		if r.grow(0.1).has_point(p + Vector3(0.0, 0.5, 0.0)):
-			want = r
-			break
-	var k := 1.0 - exp(-6.0 * dt) if dt > 0.0 and _room.size != Vector3.ZERO else 1.0
-	_room = AABB(_room.position.lerp(want.position, k), _room.size.lerp(want.size, k))
+		if r.grow(0.1).has_point(feet + Vector3(0.0, 0.5, 0.0)):
+			return true
+	return false
+
+
+## True when `p` stands in the open room the hero at `feet` is in (never in a passage, never in the next room).
+func same_room(feet: Vector3, p: Vector3) -> bool:
+	for r: AABB in rooms:
+		if r.grow(0.1).has_point(feet + Vector3(0.0, 0.5, 0.0)):
+			return r.grow(-0.15).has_point(p)
+	return false

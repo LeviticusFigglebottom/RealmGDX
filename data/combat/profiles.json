@@ -86,16 +86,16 @@
         "light": {
           "w": 16,
           "a": 6,
-          "r": 20
+          "r": 22
         },
         "heavy": {
-          "w": 30,
+          "w": 32,
           "a": 7,
-          "r": 28
+          "r": 32
         },
         "stamina": {
-          "light": 14,
-          "heavy": 30
+          "light": 17,
+          "heavy": 33
         },
         "poise": {
           "light": 14,
@@ -117,27 +117,27 @@
         },
         "move_mult": 0.2,
         "lunge_m": 0.3,
-        "chain_from_f": 8,
+        "chain_from_f": 12,
         "cancel": {
           "windup": "none",
-          "recovery_from": 12
+          "recovery_from": 14
         },
         "hyper_armour": {}
       },
       "fp": {
         "light": {
-          "w": 11,
+          "w": 12,
           "a": 6,
-          "r": 13
+          "r": 14
         },
         "heavy": {
-          "w": 24,
+          "w": 26,
           "a": 7,
-          "r": 18
+          "r": 21
         },
         "stamina": {
-          "light": 4,
-          "heavy": 24
+          "light": 5,
+          "heavy": 25
         },
         "poise": {
           "light": 6,
@@ -159,7 +159,7 @@
         },
         "move_mult": 0.75,
         "lunge_m": 0.0,
-        "chain_from_f": 5,
+        "chain_from_f": 7,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -180,18 +180,18 @@
       "arc_deg": 150,
       "tp": {
         "light": {
-          "w": 26,
-          "a": 8,
-          "r": 30
+          "w": 29,
+          "a": 10,
+          "r": 34
         },
         "heavy": {
-          "w": 46,
-          "a": 9,
-          "r": 40
+          "w": 50,
+          "a": 12,
+          "r": 45
         },
         "stamina": {
-          "light": 24,
-          "heavy": 50
+          "light": 28,
+          "heavy": 53
         },
         "poise": {
           "light": 30,
@@ -213,10 +213,10 @@
         },
         "move_mult": 0.05,
         "lunge_m": 0.4,
-        "chain_from_f": 16,
+        "chain_from_f": 22,
         "cancel": {
           "windup": "none",
-          "recovery_from": 20
+          "recovery_from": 25
         },
         "hyper_armour": {
           "active": [
@@ -228,18 +228,18 @@
       },
       "fp": {
         "light": {
-          "w": 19,
-          "a": 8,
-          "r": 22
+          "w": 22,
+          "a": 10,
+          "r": 24
         },
         "heavy": {
-          "w": 36,
-          "a": 9,
-          "r": 28
+          "w": 41,
+          "a": 12,
+          "r": 30
         },
         "stamina": {
-          "light": 8,
-          "heavy": 35
+          "light": 10,
+          "heavy": 37
         },
         "poise": {
           "light": 14,
@@ -261,7 +261,7 @@
         },
         "move_mult": 0.55,
         "lunge_m": 0.0,
-        "chain_from_f": 11,
+        "chain_from_f": 15,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -281,18 +281,18 @@
       "arc_deg": 150,
       "tp": {
         "light": {
-          "w": 20,
+          "w": 21,
           "a": 7,
-          "r": 24
+          "r": 28
         },
         "heavy": {
-          "w": 36,
+          "w": 38,
           "a": 10,
-          "r": 34
+          "r": 38
         },
         "stamina": {
-          "light": 16,
-          "heavy": 34
+          "light": 20,
+          "heavy": 37
         },
         "poise": {
           "light": 18,
@@ -314,10 +314,10 @@
         },
         "move_mult": 0.15,
         "lunge_m": 0.25,
-        "chain_from_f": 12,
+        "chain_from_f": 16,
         "cancel": {
           "windup": "none",
-          "recovery_from": 14
+          "recovery_from": 18
         },
         "hyper_armour": {},
         "point_blank": {
@@ -328,18 +328,18 @@
       },
       "fp": {
         "light": {
-          "w": 14,
+          "w": 15,
           "a": 7,
-          "r": 16
+          "r": 18
         },
         "heavy": {
-          "w": 28,
+          "w": 31,
           "a": 10,
-          "r": 22
+          "r": 25
         },
         "stamina": {
-          "light": 5,
-          "heavy": 26
+          "light": 6,
+          "heavy": 28
         },
         "poise": {
           "light": 8,
@@ -361,7 +361,7 @@
         },
         "move_mult": 0.65,
         "lunge_m": 0.0,
-        "chain_from_f": 7,
+        "chain_from_f": 10,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -388,16 +388,16 @@
         "light": {
           "w": 9,
           "a": 4,
-          "r": 13
+          "r": 14
         },
         "heavy": {
           "w": 20,
           "a": 5,
-          "r": 22
+          "r": 24
         },
         "stamina": {
-          "light": 9,
-          "heavy": 20
+          "light": 10,
+          "heavy": 22
         },
         "poise": {
           "light": 7,
@@ -419,13 +419,13 @@
         },
         "move_mult": 0.4,
         "lunge_m": 0.45,
-        "chain_from_f": 4,
+        "chain_from_f": 6,
         "cancel": {
           "windup": [
             0,
             4
           ],
-          "recovery_from": 5
+          "recovery_from": 7
         },
         "hyper_armour": {},
         "backstab": {
@@ -442,11 +442,11 @@
         "heavy": {
           "w": 16,
           "a": 5,
-          "r": 14
+          "r": 15
         },
         "stamina": {
-          "light": 2,
-          "heavy": 15
+          "light": 3,
+          "heavy": 16
         },
         "poise": {
           "light": 3,
@@ -468,7 +468,7 @@
         },
         "move_mult": 0.9,
         "lunge_m": 0.0,
-        "chain_from_f": 3,
+        "chain_from_f": 4,
         "cancel": {
           "windup": "all",
           "recovery_from": 0
@@ -703,7 +703,7 @@
       "weapon_id": "wpn.heavy.axe",
       "hands": 1,
       "family": "one_hand_shield",
-      "frame_mult": 1.12,
+      "frame_mult": 1.15,
       "poise_mult": 1.4,
       "parry_mult": 0.6,
       "reach_m": 1.3,
@@ -715,7 +715,7 @@
       "weapon_id": "wpn.blunt.mace",
       "hands": 1,
       "family": "one_hand_shield",
-      "frame_mult": 1.12,
+      "frame_mult": 1.18,
       "poise_mult": 1.5,
       "parry_mult": 0.6,
       "reach_m": 1.25,
@@ -751,7 +751,7 @@
       "weapon_id": "wpn.blade.long",
       "hands": 2,
       "family": "two_hand_heavy",
-      "frame_mult": 0.78,
+      "frame_mult": 0.8,
       "poise_mult": 0.65,
       "parry_mult": 2.0,
       "reach_m": 1.4,
@@ -775,7 +775,7 @@
       "weapon_id": "wpn.polearm.halberd",
       "hands": 2,
       "family": "polearm",
-      "frame_mult": 1.15,
+      "frame_mult": 1.2,
       "poise_mult": 1.7,
       "parry_mult": 0.85,
       "reach_m": 2.0,

@@ -41,7 +41,7 @@ const HOT_HOLD_S := 6.0              # an arena is stepped this long after a hea
 
 const MATTER_COLORS := {
 	"mon_web": Color(0.93, 0.92, 0.86),
-	"thatch": Color(0.78, 0.66, 0.36),
+	"thatch": Color(0.50, 0.40, 0.20),
 	"fire": Color(1.0, 0.55, 0.16),
 	"ash": Color(0.32, 0.31, 0.30),
 	"char": Color(0.16, 0.13, 0.11),
@@ -384,6 +384,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		cube.size = Vector3.ONE * S
 		var cm := StandardMaterial3D.new()
 		cm.vertex_color_use_as_albedo = true
+		cm.vertex_color_is_srgb = true          # MATTER_COLORS are picked by eye; read as linear, straw was near white
 		cm.roughness = 0.95
 		cube.material = cm
 		var mm2 := MultiMesh.new()
@@ -2209,8 +2210,17 @@ func _refresh_matter_visual() -> void:
 			if m == fire_id:
 				burning = true
 			if _matter_mm != null:
-				xfs.append(Transform3D(Basis.IDENTITY, (a_origin + Vector3(c) + Vector3(0.5, 0.5, 0.5) + local_off) * S))
-				cols.append(MATTER_COLORS[String(ids[m])])
+				var col: Color = MATTER_COLORS[String(ids[m])]
+				var tall := 1.0
+				if String(ids[m]) == "thatch":       # trodden straw: stalks of several browns, lumpy, thin at the hem
+					var h := VoxelVolume.hash3(c.x / 3, c.y, c.z + c.x % 2)
+					col = col.darkened(0.45 * h) if h < 0.8 else col.lightened(0.12)
+					tall = 0.25 + 0.75 * VoxelVolume.hash3(c.x, c.y + 7, c.z)
+					for n: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+						if reactor.sim.get_cell(c + n) != m:
+							tall *= 0.45
+				xfs.append(Transform3D(Basis.from_scale(Vector3(1.0, tall, 1.0)), (a_origin + Vector3(c) + Vector3(0.5, 0.5 * tall, 0.5) + local_off) * S))
+				cols.append(col)
 		a["burning"] = burning
 	if _matter_mm == null or _matter_mm.multimesh == null:
 		return

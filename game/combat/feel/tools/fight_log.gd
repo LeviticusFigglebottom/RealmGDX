@@ -85,6 +85,15 @@ func _initialize() -> void:
 			"out": _out = kv[1]
 			"frames": _frames = kv[1] == "1"
 			"timeout": _timeout_s = float(kv[1])
+			"gate": _face_gate = kv[1] == "1"
+			"set":                       # try a number without touching the data: set=one_hand_shield.tp.stamina.light:16,...
+				for one: String in kv[1].split(",", false):
+					var at := (CombatProfiles.doc().get("families", {}) as Dictionary)
+					var path := one.get_slice(":", 0).split(".")
+					for i in path.size() - 1:
+						at = at[path[i]] as Dictionary
+					at[path[path.size() - 1]] = float(one.get_slice(":", 1))
+					_note("set %s" % one)
 			"wall": _wall_s = float(kv[1])
 			"view":
 				_views = kv[1].split(",", false)
@@ -368,6 +377,7 @@ func _fight(policy: String, run: int) -> Dictionary:
 			if bool(r.get("valid", false)) or bool(r.get("lurking", false)):
 				alive.append(r)
 		_watch(foes, a)
+		_watch_miss(a, foes)
 		_pull_hooks(hooks)
 		if a.call("is_down"):
 			outcome = "loss"
@@ -454,6 +464,8 @@ func _fight(policy: String, run: int) -> Dictionary:
 
 
 var _relock_at := 0.0
+const FACE_RAD := 0.7
+var _face_gate := true           # gate=0: the script as it was before round six
 
 
 ## How far off the hero's facing this foe stands, degrees.
@@ -495,6 +507,44 @@ func _pending_rise() -> bool:
 		if _in_encounter({"id": String(rec.id), "kind": String(rec.species)}) and not bool(rec.alive) and float(rec.rise_at) >= 0.0:
 			return true
 	return false
+
+
+## A strike that ended on air: which rule kept it off the nearest foe (so a whiff can be read from the log).
+var _was_active := false
+
+
+func _watch_miss(a: Object, foes: Array) -> void:
+	var on := int((a.get("fsm") as Object).get("state")) == ActionFSM.State.ACTIVE
+	var ended := _was_active and not on
+	_was_active = on
+	var sw: Dictionary = _lv.get("last_melee_swing")
+	if not ended or bool(sw.get("hit", false)) or not sw.has("reach_m"):
+		return
+	var actor := a as RigActor
+	var hero := actor.global_position
+	var near: Dictionary = {}
+	var nd := INF
+	for r: Dictionary in foes:
+		var p: Vector3 = r.get("feet", r.get("pos", Vector3.ZERO))
+		var d := Vector2(p.x - hero.x, p.z - hero.z).length()
+		if bool(r.get("valid", false)) and d < nd:
+			nd = d
+			near = r
+	if near.is_empty():
+		return
+	var feet: Vector3 = near.get("feet", near.get("pos", Vector3.ZERO))
+	var off := rad_to_deg(angle_difference(actor.rotation.y, atan2(feet.x - hero.x, feet.z - hero.z)))
+	var why := "edge"                                  # in reach, in the cone, in sight: the steel went by
+	if nd > float(sw.reach_m) + float(near.get("radius", 0.45)):
+		why = "reach"
+	elif absf(feet.y - hero.y) > 1.8:
+		why = "height"
+	elif absf(off) > float(sw.arc_deg) * 0.5:
+		why = "cone"
+	elif HitSweeper.world_blocks(actor.get_world_3d().direct_space_state, hero + Vector3(0.0, 1.10, 0.0), near.get("point", feet) as Vector3, [actor.get_rid()] as Array[RID], float(near.get("radius", 0.45))):
+		why = "wall"
+	_event("miss", {"why": why, "id": String(near.get("id", "")), "dist": snappedf(nd, 0.01), "off_deg": snappedf(off, 1.0),
+		"dy": snappedf(feet.y - hero.y, 0.01), "state": String(near.get("state", ""))})
 
 
 ## Enemy state edges -> events.
@@ -682,6 +732,9 @@ func _drive(policy: String, run: int, a: Object, alive: Array) -> void:
 			var safe := threat.is_empty() or float(threat.get("windup_sec", 0.5)) * (1.0 - float(threat.get("windup_frac", 0.0))) > 0.6
 			go = safe and (opening or (calm and _rand(run, 6) < 0.06) or (calm and bool(tgt.get("ranged_foe", false)))) and stam > 25.0
 			heavy = st == "staggered" or (opening and stam > 60.0 and _rand(run, 7) < 0.3)
+	# Nobody who looks at his foe cuts at one behind his back: new and skilled wait until the body has come round.
+	if _face_gate and policy != "careless" and absf(angle_difference((a as Node3D).rotation.y, atan2(to.x, to.z))) > FACE_RAD:
+		go = false
 	if not go:
 		return
 	a.call("command", &"attack_press", {"dir": &"auto"})
