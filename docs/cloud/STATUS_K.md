@@ -35,3 +35,6 @@ Brief: `docs/cloud/CLOUD_BRIEF_K.md`. Inbox read 11:18 UTC (Chronicle is the wor
 - 11:20: merged integration 502242af into claude/cloud-k-dungeons. raw_rng_lint 0, datalint 0/0/0.
 - 11:25: shipped_cache_check fixed (see above).
 - 11:05-11:18: plan format, kinds data, planner, mission layer, lint, plan pictures; 200 seeds per kind x tiers 1-6 lint-clean; knobs tested. Subagents started for the voxel realizer, entrances, story/saves/adapters.
+- 11:33: story/roster/saves branch claude/cloud-k-story pushed (10e29f06); merged into claude/cloud-k-dungeons.
+- 12:47: entrances branch claude/cloud-k-entrances (0b38e29b, 68/68 entrance gates, 802 s) merged into claude/cloud-k-dungeons (a75a3303).
+- 14:05: session resumed by the 14:02 scheduled run (previous session ended after 12:47). Inbox re-read (no new entry since 10:44). Merging claude/cloud-k-realizer (b2652d47) and integration 4881c47a into claude/cloud-k-dungeons; toolchain rebuilding in this container; then the voxel walk gates per kind, room frames and CAMERAS.md.
