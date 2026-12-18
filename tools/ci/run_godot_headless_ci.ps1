@@ -259,7 +259,9 @@ $godotSuites = @(
     @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
     @{ Name = "test_two_slot_valley_soak"; Script = "res://tests/multiplayer/test_two_slot_valley_soak.gd" },
     # G-41 automated headless gameplay QA & random-moment Format-3 save-fuzz bot.
-    @{ Name = "test_qa_first_hour_and_save_fuzz_bot"; Script = "res://tests/qa/test_qa_first_hour_and_save_fuzz_bot.gd" }
+    @{ Name = "test_qa_first_hour_and_save_fuzz_bot"; Script = "res://tests/qa/test_qa_first_hour_and_save_fuzz_bot.gd" },
+    # G-36 100-year save-at-scale budget, bit-flip CRC corruption recovery, ironman lock & legacy Format-2 migration.
+    @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" }
 )
 
 if ($Profile -eq "full") {

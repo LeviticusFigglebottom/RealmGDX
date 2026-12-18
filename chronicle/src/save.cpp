@@ -362,7 +362,28 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     Knobs k;
     if (!k.load_resolved(schema_path, knobs_text, err)) return false;
     if (!create(k, seed)) { err = "world data: " + w_.wd_error; return false; }
-    if (w_.knob_text != knobs_text) { err = "knob table does not round-trip through the schema"; return false; }
+    if (w_.knob_text != knobs_text) {
+        bool legacy_subset_ok = false;
+        if (mi < CONTRACT_VERSION_MINOR) {
+            // Legacy pre-0.4 saves predate later schema knobs (e.g. world.generator, biomes.climate_fidelity):
+            // accept when every saved line round-trips identically inside the upgraded canonical knob table.
+            legacy_subset_ok = true;
+            size_t pos = 0;
+            while (pos < knobs_text.size()) {
+                size_t nl = knobs_text.find('\n', pos);
+                if (nl == std::string::npos) nl = knobs_text.size();
+                std::string line = knobs_text.substr(pos, nl - pos);
+                pos = nl < knobs_text.size() ? nl + 1 : knobs_text.size();
+                if (line.empty()) continue;
+                std::string needle = line + '\n';
+                size_t hit = w_.knob_text.find(needle);
+                bool ok_line = (hit != std::string::npos) && (hit == 0 || w_.knob_text[hit - 1] == '\n');
+                if (!ok_line) { legacy_subset_ok = false; break; }
+            }
+        }
+        if (!legacy_subset_ok) { err = "knob table does not round-trip through the schema"; return false; }
+    }
+    const std::string canonical_knobs = w_.knob_text;
     World& w = w_;
     w.persons.clear(); w.hpersons.clear(); w.households.clear(); w.settlements.clear(); w.provinces.clear();
     w.factions.clear(); w.parties.clear(); w.situations.clear(); w.events.clear(); w.reactions.clear(); w.journal.clear();
@@ -406,6 +427,7 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
         if (!c.ok || c.pos != c.n) { err = std::string("malformed chunk ") + d.tag; return false; }
         in.pos += (size_t)len;
     }
+    if (mi < CONTRACT_VERSION_MINOR) w.knob_text = canonical_knobs;
     if (sites_missing) {                                    // pre-M3 save: migrate (sites.cpp generate_sites)
         w.rebuild_derived();
         for (auto& s : w.settlements) s.site = 0;
