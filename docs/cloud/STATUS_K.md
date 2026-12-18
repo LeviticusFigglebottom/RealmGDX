@@ -6,11 +6,13 @@ Brief: `docs/cloud/CLOUD_BRIEF_K.md`. Inbox read 11:18 UTC (Chronicle is the wor
 
 | part | branch | commit | state | gates | frames owed |
 |---|---|---|---|---|---|
-| 1. roster groundwork | claude/overhaul-integration | 8e3fa45a | already in integration; ran on Linux: **48/48 PASS** (180 s). Adopted as the slot/spec layer; site plans are built on top of its specs (`SiteDungeonRecord.from_roster_spec`) | test_dungeon_roster 48/48 | - |
-| 2-3. site dungeon planner: 13 kinds, 12 layout styles, tiers 1-6, mission spine | claude/cloud-k-dungeons | b32a7951 | plan layer done | test_site_dungeon_plan **48/48** (13 kinds x 200 seeds x tiers 1-6: solvable, no softlock, all rooms reached, boss behind every spine lock, secrets hidden, shortcut out, geometry clear; determinism; 6 dungeon.* knobs each changed in a test) | plan sheets in `docs/slice/site-dungeons/plans/` (6 seeds x tiers 1/3/5 per kind) |
-| 2-4. voxel realizer + walk lint + room frames | claude/cloud-k-realizer (subagent) | - | in progress | walk per kind: pending | headless frames + CAMERAS.md pending |
-| 4. entrances in the world (mound, cave mouth, adit, tower stair, grate, ...) | claude/cloud-k-entrances (subagent) | - | in progress | - | entrance frames pending |
-| 5-6. story text, notice/journal hooks, saves per slot, roster/atlas/Chronicle adapters | claude/cloud-k-story (subagent) | - | in progress | - | - |
+| 1. roster groundwork | claude/overhaul-integration | 8e3fa45a | adopted as the slot/spec layer | test_dungeon_roster 48/48 | - |
+| 2-3. site dungeon planner: 13 kinds, 12 styles, tiers 1-6, mission spine | claude/cloud-k-dungeons | 19590daa | done; layout variety + room scale pass running (claude/cloud-k-layouts, subagent): barrow/hold plans repeat a cross template across seeds, rooms ~half the barrow's size | test_site_dungeon_plan 48/48 | plan sheets in docs/slice/site-dungeons/plans/ (redo after the variety pass) |
+| 2-4. voxel realizer + capsule walk + occupants | claude/cloud-k-dungeons (realizer merged) | 19590daa | done; SiteDungeonOccupants new (every pack in its planned room, spill/trim in tight rooms) | test_site_dungeon_build --seeds 12: walk 13/13 kinds, occupants 13/13, determinism 13/13, cross-check vs DungeonWalkability 13/13 (6 seeds). 200 seeds per kind: to run after the variety pass | room frames (CPU raycaster) in progress; GPU: site_dungeon_viewer.gd --shots |
+| budgets | claude/cloud-k-dungeons | 19590daa | SiteDungeonLights + viewer --budget: per level <= 4 surfaces, <= 2.7 M verts, <= 48 lights, <= 12 lights within 8 m of a room (the barrow measures 2.64 M merged verts, 27 torches, 11 near a room) | 13 kinds x all levels (seed 4242 tier 4): 0 over | - |
+| 4. entrances in the world | claude/cloud-k-dungeons (merged) | 0b38e29b | done | test_site_dungeon_entrance 68/68 | entrance pictures in docs/slice/site-dungeons/entrances/ |
+| 5-6. story, notices/journal hooks, saves, adapters | claude/cloud-k-dungeons (merged) | 10e29f06 | done; SAVES.md rows added (save_audit 47 passed) | test_site_dungeon_story | - |
+| runtime mechanics (keys, locks, levers, secret walls) + voxel playthrough gate | - | - | next | - | - |
 
 ## What exists (claude/cloud-k-dungeons)
 
@@ -38,3 +40,4 @@ Brief: `docs/cloud/CLOUD_BRIEF_K.md`. Inbox read 11:18 UTC (Chronicle is the wor
 - 11:33: story/roster/saves branch claude/cloud-k-story pushed (10e29f06); merged into claude/cloud-k-dungeons.
 - 12:47: entrances branch claude/cloud-k-entrances (0b38e29b, 68/68 entrance gates, 802 s) merged into claude/cloud-k-dungeons (a75a3303).
 - 14:05: session resumed by the 14:02 scheduled run (previous session ended after 12:47). Inbox re-read (no new entry since 10:44). Merging claude/cloud-k-realizer (b2652d47) and integration 4881c47a into claude/cloud-k-dungeons; toolchain rebuilding in this container; then the voxel walk gates per kind, room frames and CAMERAS.md.
+- 14:05-15:00: realizer merged (e9d40609) and integration 4881c47a (d041701d). Linux toolchain rebuilt here (realm_voxel 181 s, chronicle 198 s). test_site_dungeon_build --seeds 6: 51/52 (spire occupants crowded) -> SiteDungeonOccupants (941a1ecf); --seeds 12 all occupants PASS. Ossuary walls de-tiled (frames showed a black/white checkerboard). SAVES.md rows (save_audit was failing on the frames tool's cameras.json: fixed). SiteDungeonLights + viewer/photographer tool + budget pass (19590daa). raw_rng_lint check: 0. Inbox: nothing new since 10:44.
