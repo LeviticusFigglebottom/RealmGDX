@@ -68,7 +68,7 @@ Worst collar gap 6.3 mm; worst skin showing over a rim 3.1 mm; no skin through c
 | `trades.png` | smith, hoe, clerk and the shoulder carry, 2 m and 5 m, three headings |
 | `work.png` | baker at work, smith, hoe, ledger and shoulder carry, four headings |
 | `ride_death.png` | the baker's bent elbow in a thrust, a rider from behind at halt and gallop, death_a |
-| `cloaks_front.png`, `cloaks_back.png` | six cloaks and mantles and a knight's plate, front and back |
+| `cloaks_front.png`, `cloaks_back.png` | six cloaks and mantles and a knight's plate, front and back (taken before the belt went under the cloak: the belt drawn on the cloaks' backs is gone since 694e3e8f) |
 | `heads_noon.png`, `heads_dusk.png`, `heads_inn.png` | 33 heads, 8 headings and 3 pitches |
 | `01_`, `02_`, `03_`, `leather.png` | turnarounds, the square at talking distance, leather under a low sun |
 
@@ -83,4 +83,6 @@ Worst collar gap 6.3 mm; worst skin showing over a rim 3.1 mm; no skin through c
 - **Props held in the trades** belong to the AI lane: the ledger is a closed block, the scythe blade is thin and the
   smith's hammer is large for the hand.
 - **The smith's left hand** steadies the work only in the strike; while the hammer is up it hangs low and forward.
+- **Grey hair at dusk** still turns slate on its shaded side (the veteran), because the sky light is blue; at noon and by
+  the fire it reads warm.
 - **No Linux build** of `gdx_figure`.
