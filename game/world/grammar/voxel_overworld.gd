@@ -1299,6 +1299,62 @@ func _process(dt: float) -> void:
 	_refresh_tree_shadows(focus)
 	_shadows_by_distance(_craft_cells, focus, CRAFT_SHADOW_M)
 	_shadows_by_distance(_relief_tiles, focus, RELIEF_SHADOW_M)
+	_cull_from_outside(focus)
+
+
+## P1 perf (round eight): with the region on (ring_design), Belorgard seen from another page is drawn as the region
+## pager draws its own pages: a mesh only while a local camera is within OUTSIDE_REACH_M (RegionPager.load_m) of its
+## box. From Draunbrook's inn door the whole valley behind the forest was drawn (terrain, far trees, crafts: some
+## 150 calls). While any local camera is on Belorgard's own page nothing changes, and without the region this never
+## runs. Hiding is visibility_range_end set just past the node's begin (each node's own range is restored after).
+const OUTSIDE_REACH_M := 416.0
+var _out_cull: Array = []           # [GeometryInstance3D, box centre (xz), box half size (xz), its own range end]
+var _out_culled := false
+
+
+func _cull_from_outside(focus: Array[Vector3]) -> void:
+	if ring_design == null or _page:
+		return
+	var home := RegionGrid.page_at(0.0, 0.0)
+	var outside := true
+	for f in focus:
+		if RegionGrid.page_at(f.x, f.z) == home:
+			outside = false
+			break
+	if not outside and not _out_culled:
+		return
+	if outside and not _out_culled:
+		_out_cull.clear()                # gathered as the player leaves: the valley's meshes as they are now
+		for n: Node in find_children("*", "GeometryInstance3D", true, false):
+			var gi := n as GeometryInstance3D
+			var end0 := gi.visibility_range_end
+			if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or (end0 > 0.0 and end0 <= OUTSIDE_REACH_M) \
+					or gi.name == &"MountainHorizonVista2km":   # the horizon tier stays
+				continue
+			var box := gi.global_transform * gi.get_aabb()
+			if not box.has_volume() and box.size == Vector3.ZERO:
+				continue
+			var c := box.get_center()
+			_out_cull.append([gi, Vector2(c.x, c.z), Vector2(box.size.x, box.size.z) * 0.5, end0])
+	_out_culled = outside
+	var r2 := OUTSIDE_REACH_M * OUTSIDE_REACH_M
+	for rec: Array in _out_cull:
+		var gi: GeometryInstance3D = rec[0]
+		if not is_instance_valid(gi):
+			continue
+		var near := not outside
+		if outside:
+			var c: Vector2 = rec[1]
+			var h: Vector2 = rec[2]
+			for f in focus:
+				var dx := maxf(absf(f.x - c.x) - h.x, 0.0)
+				var dz := maxf(absf(f.z - c.y) - h.y, 0.0)
+				if dx * dx + dz * dz < r2:
+					near = true
+					break
+		var want: float = float(rec[3]) if near else maxf(gi.visibility_range_begin, 0.0) + 0.001
+		if gi.visibility_range_end != want:
+			gi.visibility_range_end = want
 
 
 ## Turns a mesh's shadow on while a local camera is within `reach` metres of its box (centre, half), off beyond.

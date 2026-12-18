@@ -22,8 +22,9 @@ const BURROWS := 4
 const FACTION_ENTITY := 0x0B0B
 
 
-static func plan_for(seed_v: int, biome: StringName, theme: StringName, gore: StringName = &"low") -> DungeonGrammar.Plan:
-	return widen(DungeonGrammar.generate(seed_v, biome, theme, gore), seed_v)
+## `roster`: the site's occupant lines (a DungeonRoster spec's `pack`); empty = the Hollowbone Barrow's own three.
+static func plan_for(seed_v: int, biome: StringName, theme: StringName, gore: StringName = &"low", roster: Array = []) -> DungeonGrammar.Plan:
+	return widen(DungeonGrammar.generate(seed_v, biome, theme, gore), seed_v, roster)
 
 
 static func build(seed_v: int, biome: StringName, theme: StringName) -> Dictionary:
@@ -31,7 +32,8 @@ static func build(seed_v: int, biome: StringName, theme: StringName) -> Dictiona
 
 
 ## Spreads a DungeonGrammar plan in place and names its lairs.
-static func widen(plan: DungeonGrammar.Plan, seed_v: int) -> DungeonGrammar.Plan:
+static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) -> DungeonGrammar.Plan:
+	plan.roster = DungeonOccupants.fieldable(roster)
 	plan.lairs = _choose_lairs(plan, seed_v)
 	var lair_ids: Array = plan.lairs.values()
 	var old_rooms := {}
@@ -88,6 +90,9 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int) -> DungeonGrammar.Plan
 		r.lo = lo
 		r.hi = lo + deep
 		r.exits = [Vector3i(lo.x + deep.x / 2, r.floor_y, lo.z + deep.z / 2)]
+		# Round nine: the barrow's stone, its host's walls (the grammar's ashlar is big flat blocks of one shade: a hand
+		# off the lens, in his own view, it read as grey placeholder panels with black lines).
+		r.wall_style = host.get("wall_style", &"cobble") if host.get("wall_style", &"ashlar") != &"ashlar" else &"cobble"
 
 	# Passages run between the same two walls; their width and their offset from the cell's centre line stay.
 	var mid_shift := {}
@@ -159,9 +164,10 @@ static func _choose_lairs(plan: DungeonGrammar.Plan, seed_v: int) -> Dictionary:
 	free.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
 	var out := {}
 	var side_i := 0
-	for li in DungeonOccupants.ROSTER.size():
-		var line: Dictionary = DungeonOccupants.ROSTER[li]
-		if String(line.where) == "hero_room" or free.is_empty():
+	var roster: Array = DungeonOccupants.roster_of(plan)
+	for li in roster.size():
+		var line: Dictionary = roster[li]
+		if String(line.where) == "hero_room" or free.is_empty() or out.has(String(line.species)):
 			continue
 		var pick := RealmRng.draw_int_range(seed_v, FACTION_ENTITY, RealmRng.STREAM_MON_SPAWN, 100 + li, side_i, 0, free.size() - 1)
 		out[String(line.species)] = free[pick]

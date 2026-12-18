@@ -202,7 +202,7 @@ static func spec_for_slot(roster: Dictionary, slot: int) -> Dictionary:
 
 ## The layout of a spec through the live generator (the one the Hollowbone Barrow uses).
 static func grammar_plan(spec: Dictionary, gore: StringName = &"low") -> DungeonGrammar.Plan:
-	return BarrowHalls.plan_for(int(spec.seed), StringName(spec.grammar_biome), StringName(spec.grammar_theme), gore)
+	return BarrowHalls.plan_for(int(spec.seed), StringName(spec.grammar_biome), StringName(spec.grammar_theme), gore, spec.get("pack", []) as Array)
 
 
 ## The voxels of a spec (DungeonGrammar.build at the volume origin), ready for DungeonWalkability and
