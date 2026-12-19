@@ -377,6 +377,9 @@ folders) to a chunk.
 | `game/world/dungeons/mission_graph.gd` | `none:plan-cache` | - | §15.4 deterministic M5 MissionGraph plan cache |
 | `game/world/dungeons/dungeon_mechanics.gd` | `DUNG` | mixed | shared dungeon mechanism states (255) + per-slot keyrings/discoveries |
 | `game/world/dungeons/dungeon_barrow_save.gd` | `DUNG` | mixed | WS8b valley adapter "barrow": the Hollowbone Barrow's occupant faction (255: alive/dead, hp, coarse cell, facing, loot taken, skeleton rise; lair silk/straw/ash cells) + per-slot kills and hoards taken; staged until ValleyWorld mounts the barrow. WS8c (schema 2; 1 still loads): + per lair its flame cells, fuel cells alight, whole-degree temperatures of non-ambient cells and the spell's focus; + per occupant its awareness (awake, quarry slot, hurt-by slot, AI state, aggro x1000, last sight in whole cells); a load whose save has no barrow resets it to the fresh faction |
+| `game/world/dungeons/site/site_dungeon_save.gd` | `DUNG` | mixed | cloud K site dungeons, GameSession subsystem "site_dungeons" beside "barrow" (schema 1): 255 keyed by site id: locks opened, secret doors opened, traps sprung, reward rooms emptied, packs slain (`level/room/species`), shortcut opened, boss slain, cleared; per slot keyed by site id: keys taken, secrets found, rewards taken, packs slain, levels visited, errand stage (`""`/`open`/`done`). Sorted sets, whole numbers and strings only; a bad section is refused without touching the state. Registered only when the region is on (docs/slice/site-dungeons/WIRING.md 1); with it off nothing is written |
+| `game/world/dungeons/site/site_dungeon_save.gd` | `DUNG` | mixed | site dungeons adapter "site_dungeons" (schema 1, canonical JSON, no `var_to_bytes`): 255 = per site id the locks opened, secret doors opened, shortcut opened, traps sprung, reward rooms emptied, packs slain, boss slain, cleared; per slot = per site id the keys taken, secrets found, levels visited, rewards taken, packs slain and the errand stage (`""`/`open`/`done`); docs/slice/site-dungeons/STORY.md |
+| `game/world/dungeons/site/site_dungeon_record.gd` | `none:plan-cache` | - | frozen site dungeon record (plan input) normalised from a world site row; regenerated from the world records, never saved |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
@@ -414,6 +417,7 @@ folders) to a chunk.
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |
+| `game/world/dungeons/tools/site_room_frames.gd` | `none:tooling` | - | cloud K: headless room frames and their cameras.json under docs/slice/site-dungeons/frames |
 | `game/tools/creatures/bake_creatures.gd` | `none:tooling` | - | prod-creatures: writes the baked animal models into res://creatures/baked |
 | `game/tools/creatures/creature_dump.gd` | `none:tooling` | - | prod-creatures: poses as JSON for tools/creatures/preview.py |
 | `game/tools/golden.gd` | `none:tooling` | - | |
