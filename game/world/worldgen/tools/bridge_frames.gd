@@ -32,6 +32,10 @@ func _run() -> void:
 			"focus": _focus = v.to_int()
 			"start": _start = v
 	DirAccess.make_dir_recursive_absolute(_out)
+	# A hard quit: a card or hold that never closes must not keep a render slot for the whole gdrun timeout.
+	create_timer(float(OS.get_environment("BRIDGE_FRAMES_QUIT_S")) if OS.get_environment("BRIDGE_FRAMES_QUIT_S") != "" else 900.0).timeout.connect(func() -> void:
+		print("bridge_frames: hard quit (watchdog)")
+		quit(3))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
 	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
