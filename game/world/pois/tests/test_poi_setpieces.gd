@@ -269,6 +269,7 @@ func _region_checks() -> void:
 	_signpost_checks(vw, rg)
 	_landform_checks(vw, rg)
 	_chronicle_checks(vw, rg)
+	_live_chronicle_checks(vw, rg)
 	_region_done = true
 
 
@@ -521,6 +522,69 @@ func _chronicle_checks(vw: ValleyWorld, rg: RegionPager) -> void:
 	d2.set_meta(&"poi_sites", rows)
 	d2.setup(vw.landscape, 1, plan, rg.use_native)
 	_ok(RegionSites.digest(d2) == RegionSites.digest(d), "Chronicle-made places are deterministic (%s)" % RegionSites.digest(d))
+
+
+## The live Chronicle (old_empire, seed 1, 60 years): its own get_sites() rows and get_poi_events() in a journey's
+## region, as SettlementPlanner.journey_inputs hands them to the design. The Chronicle's places stand as places of
+## their kind (history_source chronicle); a seed-made ruin or abandoned place whose own history says nothing takes its
+## cause from the region's real events where chronicle_causes allows (no longer only the seed's).
+func _live_chronicle_checks(vw: ValleyWorld, rg: RegionPager) -> void:
+	print("-- live chronicle")
+	if not ClassDB.class_exists("Chronicle"):
+		_ok(true, "live Chronicle not registered: skipped")
+		return
+	var data := DataRoot.path("config")
+	var ch: Object = ClassDB.instantiate("Chronicle")
+	ch.set_threads(4)
+	if not ch.create(data.path_join("presets/old_empire.json"), 1, data.path_join("schema.json")):
+		_ok(false, "live Chronicle create: %s" % str(ch.get_error()))
+		return
+	ch.run_years(60)
+	var setl: Array = ch.call(&"get_settlements")
+	var best := {}
+	var best_n := -1
+	var all_sites: Array = ch.call(&"get_sites")
+	for st: Dictionary in setl:
+		var n := 0
+		for row: Dictionary in all_sites:
+			if int(row.get("near", 0)) == int(st["id"]):
+				n += 1
+		if n > best_n:
+			best_n = n
+			best = st
+	var focus := int(best.get("id", 0))
+	var plan := RegionDesign.make_plan(1, setl, focus)
+	_ok(not plan.has("error"), "a region plan round the live Chronicle's settlement %d (%d sites near it) %s" % [focus, best_n, str(plan.get("error", ""))])
+	if plan.has("error"):
+		return
+	var rows := PoiSetpiecePlan.sites_from(ch, plan)
+	var evs := PoiSetpiecePlan.events_from(ch, plan)
+	_ok(not rows.is_empty() and not evs.is_empty(), "live get_sites() and get_poi_events() reach the region: %d site rows, %d events" % [rows.size(), evs.size()])
+	var d := RegionDesign.new()
+	d.set_meta(&"poi_sites", rows)
+	d.set_meta(&"poi_events", evs)
+	d.setup(vw.landscape, 1, plan, rg.use_native)
+	var recs := PoiSetpiecePlan.records(d)
+	var placed := 0
+	var by_events := 0
+	var seed_ruins := 0
+	for st: Dictionary in recs:
+		var poi: Dictionary = st["poi"]
+		if poi.has("chronicle_id"):
+			placed += 1
+			continue
+		if String(poi["state"]) in ["ruined", "abandoned"]:
+			seed_ruins += 1
+			if String(poi["history_source"]) == "chronicle":
+				by_events += 1
+	_ok(placed >= 1, "the Chronicle's own places stand in the region (%d of %d rows; %d places in all)" % [placed, rows.size(), recs.size()])
+	_ok(seed_ruins == 0 or by_events >= 1, "seed-made ruins take their cause from the region's real events: %d of %d" % [by_events, seed_ruins])
+	var d2 := RegionDesign.new()
+	d2.set_meta(&"poi_sites", PoiSetpiecePlan.sites_from(ch, plan))
+	d2.set_meta(&"poi_events", PoiSetpiecePlan.events_from(ch, plan))
+	d2.setup(vw.landscape, 1, plan, rg.use_native)
+	_ok(RegionSites.digest(d2) == RegionSites.digest(d), "the live Chronicle's places are deterministic (%s)" % RegionSites.digest(d))
+	_ok(PoiSetpiecePlan.events_from(null, plan).is_empty(), "no Chronicle, no events")
 
 
 ## Fingerposts may name a place of interest on or beside the arm's road (roadside.json signposts.poi_names).

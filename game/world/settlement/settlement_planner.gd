@@ -163,7 +163,7 @@ static func journey_inputs(session: Object, plan: Dictionary) -> Dictionary:
 			over = (gs as Object).get("config_overrides")
 	var poi_plan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
 	return {"facts": facts_from(ch, plan), "knobs": knobs_from(over), "poi_knobs": poi_plan.knobs_from(over),
-		"poi_sites": poi_plan.sites_from(ch, plan)}
+		"poi_sites": poi_plan.sites_from(ch, plan), "poi_events": poi_plan.events_from(ch, plan)}
 
 
 # ------------------------------------------------------------------ worldgen v2: the Chronicle's plan of the place

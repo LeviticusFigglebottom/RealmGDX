@@ -600,6 +600,22 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 	if cnt == 0 or hi - lo > float(def.get("relief_max", 2.5)):
 		why["relief"] = int(why.get("relief", 0)) + 1
 		return {}
+	# The same footprint on a 9 x 9 lattice (the placement check's, tests/poi_place_check.gd): the metre grid above can
+	# step over a bank's lowest dry strip at the water's edge (an old bridge passed at 4.4 m that is 5.6 m).
+	var xl := PackedFloat64Array()
+	var zl := PackedFloat64Array()
+	for li in 9:
+		for lj in 9:
+			var lp := centre + turn_yaw(yaw, Vector2(lerpf(-lh.x, lh.x, float(li) / 8.0), lerpf(-lh.y, lh.y, float(lj) / 8.0)))
+			if not wet(design, lp.x, lp.y):
+				xl.append(lp.x)
+				zl.append(lp.y)
+	for hl in design.design_heights(xl, zl):
+		lo = minf(lo, hl)
+		hi = maxf(hi, hl)
+	if hi - lo > float(def.get("relief_max", 2.5)):
+		why["relief"] = int(why.get("relief", 0)) + 1
+		return {}
 	var y := snappedf(sum / float(cnt), 0.25)
 	if place == "on_road":
 		y = snappedf(RegionSites._road_at(design, centre.x, centre.y).y, 0.25)
@@ -1059,6 +1075,52 @@ static func sites_from(chronicle: Object, plan: Dictionary) -> Array:
 			"dx_m": o.x, "dz_m": o.y}
 		if now is Dictionary and (now as Dictionary).has("year"):
 			row["now_year"] = int((now as Dictionary)["year"])
+		out.append(row)
+	return out
+
+
+## The Chronicle's positioned events (Chronicle.get_poi_events, docs/prod/worldgen/RECORDS.md section 4) that fall in
+## a journey's region, as the rows the planner reads (design meta poi_events): {event_id, year, kind_token, place,
+## fx_m, fz_m (from the focus settlement), years_ago (when the Chronicle has a date)}, in event order. An event at a
+## settlement of the region counts wherever the cut moved it; any other only inside the region's square. A set piece
+## whose own history says nothing takes its cause from these (chronicle_causes), so a seed-placed ruin stands where
+## the region's real history (a sack, a fire, a plague) can explain it. Empty without a live Chronicle.
+static func events_from(chronicle: Object, plan: Dictionary) -> Array:
+	var out: Array = []
+	if chronicle == null or not chronicle.has_method(&"get_poi_events") or not chronicle.has_method(&"get_settlements"):
+		return out
+	var inputs: Dictionary = plan.get("inputs", {})
+	var focus := int(inputs.get("focus_settlement_id", 0))
+	var vox := {}
+	for st: Variant in chronicle.call(&"get_settlements"):
+		if st is Dictionary:
+			vox[int((st as Dictionary).get("id", 0))] = Vector2(float((st as Dictionary).get("x", 0)), float((st as Dictionary).get("z", 0)))
+	if not vox.has(focus):
+		return out
+	var fv: Vector2 = vox[focus]
+	var half := float((plan.get("bounds", {}) as Dictionary).get("half_m", 1000.0))
+	var region_ids := {}
+	for i: Variant in inputs.get("settlement_ids", []):
+		region_ids[int(i)] = true
+	region_ids[focus] = true
+	var r := PoiSetpieceGrammar.rules()
+	var vpm := float(r.get("chronicle_voxels_per_m", 16.0))
+	var cc: Dictionary = r.get("chronicle_causes", {})
+	var now: Variant = chronicle.call(&"get_date") if chronicle.has_method(&"get_date") else null
+	var now_year := int((now as Dictionary).get("year", 0)) if now is Dictionary else 0
+	var rows: Array = []
+	for v: Variant in chronicle.call(&"get_poi_events"):
+		if v is Dictionary and cc.has(String((v as Dictionary).get("kind_token", ""))):
+			rows.append(v)
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("event_id", 0)) < int(b.get("event_id", 0)))
+	for d: Dictionary in rows:
+		var f := (Vector2(float(d.get("x", 0)), float(d.get("z", 0))) - fv) / vpm
+		if not region_ids.has(int(d.get("place", 0))) and (absf(f.x) > half or absf(f.y) > half):
+			continue                       # outside the region's cut
+		var row := {"event_id": int(d.get("event_id", 0)), "year": int(d.get("year", 0)), "kind_token": String(d.get("kind_token", "")),
+			"place": int(d.get("place", 0)), "fx_m": f.x, "fz_m": f.y}
+		if now is Dictionary:
+			row["years_ago"] = maxi(0, now_year - int(d.get("year", 0)))
 		out.append(row)
 	return out
 
