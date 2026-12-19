@@ -1,5 +1,5 @@
 {
-  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'); ef298243 brought +79 (12793, see 'raised'), 3 moved to theme data at the merge (12790); abe8c832 brought +2 (12792, see 'raised'); this lane's fixes 12773; 502242af brought +3 (12776, see 'raised'); 28a14763 brought +28 (12804, see 'raised'); c8ac3ee2 brought +6 (12810, see 'raised'); 6453f306 brought +55, 3 moved out at the merge (12862, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
+  "doc": "Theme lint findings per file and category in the gated scopes (tools/theme_lint/terms.json). Added at 3dd7b6eb (10587), re-measured at 187b7e51 when terms.json grew (10558 -> 11145, docs/prod/theme/AUDIT.md 'Spot-check') and at the 11bc98df spot-check (10986 -> 12692, same reason); the 5b5e526d integration merge brought palette +3/-1 (12694, see 'raised'); aa8059c2 brought noun +1 (12695, see 'raised'). 0df08346 brought none in the gated scopes (12694; its audit-only findings are listed under 'raised'); 292dada3 brought +20 (12714, see 'raised'); ef298243 brought +79 (12793, see 'raised'), 3 moved to theme data at the merge (12790); abe8c832 brought +2 (12792, see 'raised'); this lane's fixes 12773; 502242af brought +3 (12776, see 'raised'); 28a14763 brought +28 (12804, see 'raised'); c8ac3ee2 brought +6 (12810, see 'raised'); 6453f306 brought +55, 3 moved out at the merge (12862, see 'raised'). claude/duet-k-dungeons (Cloud Duet: cloud-k-dungeons 8d6adb23, written before theme_lint, merged onto b0a01e7b) brought +130 in game/world/dungeons/site/ (13067, see 'raised'). The check fails when a file gains one. Only shrink it: move the noun/rule/palette into theme data, then run theme_lint.py shrink.",
   "files": {
     "chronicle/gdx/src/chronicle_gd.cpp": {
       "rule": 3
@@ -373,6 +373,31 @@
     "game/world/dungeons/occupant_body.gd": {
       "noun": 4,
       "palette": 2
+    },
+    "game/world/dungeons/site/site_dungeon_builder.gd": {
+      "noun": 8,
+      "palette": 20,
+      "rule": 46
+    },
+    "game/world/dungeons/site/site_dungeon_entrance.gd": {
+      "noun": 3,
+      "path": 1,
+      "rule": 7
+    },
+    "game/world/dungeons/site/site_dungeon_lights.gd": {
+      "palette": 7
+    },
+    "game/world/dungeons/site/site_dungeon_planner.gd": {
+      "path": 1
+    },
+    "game/world/dungeons/site/site_dungeon_story.gd": {
+      "path": 3
+    },
+    "game/world/dungeons/site/site_layouts.gd": {
+      "noun": 1
+    },
+    "game/world/dungeons/site/site_plan_picture.gd": {
+      "palette": 33
     },
     "game/world/fauna/fauna_ecology_sim.gd": {
       "path": 1,
@@ -922,9 +947,21 @@
         "game/world/realm/realm_watch.gd": "noun +2, path +1 (herald/mercenary + fallback theme path)"
       },
       "why": "concurrent Cloud M systems lane merged alongside c-theme; theme data externalization queued in Phase B"
+    },
+    {
+      "at": "claude/duet-k-dungeons (Cloud Duet: cloud-k-dungeons 8d6adb23 on integration b0a01e7b; the lane predates theme_lint)",
+      "files": {
+        "game/world/dungeons/site/site_dungeon_builder.gd": "{\"noun\": 8, \"palette\": 20, \"rule\": 46} (site dungeons: voxel material ids, room dressing, light colours and the plan picture's palette; to move into data/themes/fantasy/dungeons)",
+        "game/world/dungeons/site/site_dungeon_entrance.gd": "{\"noun\": 3, \"path\": 1, \"rule\": 7} (site dungeons: voxel material ids, room dressing, light colours and the plan picture's palette; to move into data/themes/fantasy/dungeons)",
+        "game/world/dungeons/site/site_dungeon_lights.gd": "{\"palette\": 7} (site dungeons: voxel material ids, room dressing, light colours and the plan picture's palette; to move into data/themes/fantasy/dungeons)",
+        "game/world/dungeons/site/site_dungeon_planner.gd": "{\"path\": 1} (site dungeons: voxel material ids, room dressing, light colours and the plan picture's palette; to move into data/themes/fantasy/dungeons)",
+        "game/world/dungeons/site/site_dungeon_story.gd": "{\"path\": 3} (site dungeons: voxel material ids, room dressing, light colours and the plan picture's palette; to move into data/themes/fantasy/dungeons)",
+        "game/world/dungeons/site/site_layouts.gd": "{\"noun\": 1} (site dungeons: voxel material ids, room dressing, light colours and the plan picture's palette; to move into data/themes/fantasy/dungeons)",
+        "game/world/dungeons/site/site_plan_picture.gd": "{\"palette\": 33} (site dungeons: voxel material ids, room dressing, light colours and the plan picture's palette; to move into data/themes/fantasy/dungeons)"
+      }
     }
   ],
-  "total": 12937,
+  "total": 13067,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:coin": 1, "rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -1020,6 +1057,13 @@
     "game/world/dungeons/mission_dungeon_builder.gd": {"noun:crypt": 1, "noun:goblin": 1, "rule:brass": 10, "rule:gold": 21, "rule:iron": 45},
     "game/world/dungeons/mission_graph.gd": {"noun:crypt": 7, "noun:goblin": 8, "rule:brass": 2, "rule:gold": 1, "rule:iron": 4},
     "game/world/dungeons/occupant_body.gd": {"noun:goblin": 4, "palette:color(0.0, 0.0, 0.0, 1.0 - smoothstep(0.)": 1, "palette:color(0.0, 0.0, 0.0, clampf((u - 0.4)": 1},
+    "game/world/dungeons/site/site_dungeon_builder.gd": {"noun:bread": 1, "noun:dragon": 1, "noun:horseshoe": 3, "noun:potion": 2, "noun:undead": 1, "palette:#2a2624": 1, "palette:#34302c": 1, "palette:#3e3a35": 1, "palette:#4e2a1c": 1, "palette:#5a5650": 1, "palette:#5a96f0": 1, "palette:#5ab8d8": 1, "palette:#5c3020": 1, "palette:#6a6258": 1, "palette:#6a6660": 1, "palette:#6e3a26": 1, "palette:#7a7268": 1, "palette:#7c4430": 1, "palette:#82b2c8": 1, "palette:#8a8276": 1, "palette:#948c7e": 1, "palette:#9cc6ff": 1, "palette:#9cc8da": 1, "palette:#b8dcea": 1, "palette:#d8d4c8": 1, "rule:book": 2, "rule:brass": 4, "rule:carts": 1, "rule:forge": 1, "rule:gold": 12, "rule:iron": 22, "rule:throne": 4},
+    "game/world/dungeons/site/site_dungeon_entrance.gd": {"noun:crypt": 2, "noun:horseshoe": 1, "path:themes/fantasy/dungeons/entrances.json": 1, "rule:iron": 7},
+    "game/world/dungeons/site/site_dungeon_lights.gd": {"palette:color(0.35, 0.85, 0.75)": 1, "palette:color(0.62, 0.72, 0.9)": 1, "palette:color(1.0, 0.32, 0.08)": 1, "palette:color(1.0, 0.52, 0.22)": 1, "palette:color(1.0, 0.60, 0.28)": 1, "palette:color(1.0, 0.72, 0.42)": 1, "palette:color(1.0, 0.78, 0.48)": 1},
+    "game/world/dungeons/site/site_dungeon_planner.gd": {"path:themes/fantasy/dungeons/kinds.json": 1},
+    "game/world/dungeons/site/site_dungeon_story.gd": {"path:themes/fantasy/cultures/%s.json": 1, "path:themes/fantasy/dungeons/site_text.json": 1, "path:themes/fantasy/monsters/species.json": 1},
+    "game/world/dungeons/site/site_layouts.gd": {"noun:gatehouse": 1},
+    "game/world/dungeons/site/site_plan_picture.gd": {"palette:color8(10, 10, 12)": 1, "palette:color8(105, 100, 92)": 1, "palette:color8(120, 10, 20)": 1, "palette:color8(120, 100, 80)": 1, "palette:color8(120, 112, 100)": 1, "palette:color8(140, 130, 110)": 1, "palette:color8(140, 180, 240)": 1, "palette:color8(150, 110, 70)": 1, "palette:color8(150, 140, 125)": 1, "palette:color8(150, 80, 200)": 1, "palette:color8(160, 90, 220)": 1, "palette:color8(170, 165, 155)": 1, "palette:color8(200, 40, 50)": 1, "palette:color8(200, 70, 20)": 1, "palette:color8(22, 20, 24)": 1, "palette:color8(220, 150, 60)": 1, "palette:color8(220, 40, 40)": 1, "palette:color8(235, 160, 30)": 1, "palette:color8(235, 200, 40)": 1, "palette:color8(240, 240, 240)": 1, "palette:color8(240, 90, 40)": 1, "palette:color8(250, 150, 30)": 2, "palette:color8(255, 255, 255)": 1, "palette:color8(255, 60, 60)": 2, "palette:color8(40, 90, 120)": 1, "palette:color8(60, 110, 220)": 1, "palette:color8(60, 160, 150)": 1, "palette:color8(60, 170, 170)": 1, "palette:color8(80, 190, 90)": 1, "palette:color8(80, 210, 230)": 1, "palette:color8(95, 90, 84)": 1},
     "game/world/fauna/fauna_ecology_sim.gd": {"path:fantasy": 1, "rule:coin": 12, "rule:quills": 1},
     "game/world/fauna/fauna_voxel_builder.gd": {"palette:#1c1918": 1, "palette:#1c6a8c": 1, "palette:#1d2228": 1, "palette:#1f505c": 1, "palette:#201b18": 1, "palette:#224a44": 1, "palette:#241812": 1, "palette:#2482a8": 1, "palette:#262a30": 1, "palette:#282422": 1, "palette:#286472": 1, "palette:#2c333c": 1, "palette:#2c5e56": 1, "palette:#2c6024": 1, "palette:#302a26": 1, "palette:#32221a": 1, "palette:#343940": 1, "palette:#347886": 1, "palette:#349cc2": 1, "palette:#383330": 1, "palette:#387266": 1, "palette:#38762e": 1, "palette:#3a261a": 1, "palette:#3f2010": 1, "palette:#424852": 1, "palette:#482a14": 1, "palette:#488c3a": 1, "palette:#4a3222": 1, "palette:#522c18": 1, "palette:#52b6d8": 1, "palette:#5a6b7e": 1, "palette:#5c381c": 1, "palette:#5c3e2a": 1, "palette:#5c646e": 1, "palette:#6c4b34": 1, "palette:#6d7e92": 1, "palette:#6e7680": 1, "palette:#704624": 1, "palette:#763c1c": 1, "palette:#786862": 1, "palette:#7f92a6": 1, "palette:#808994": 1, "palette:#8c4a26": 1, "palette:#929ba6": 1, "palette:#94807a": 1, "palette:#94a6b8": 1, "palette:#9c7a30": 1, "palette:#9eb2be": 1, "palette:#a0726c": 1, "palette:#a25a30": 1, "palette:#b46c3c": 1, "palette:#b88882": 1, "palette:#b8943e": 1, "palette:#b8c0ca": 1, "palette:#bcccd6": 1, "palette:#c63428": 1, "palette:#c86678": 1, "palette:#c88818": 1, "palette:#c8b898": 1, "palette:#cbe8f4": 1, "palette:#cca09a": 1, "palette:#cdd2d0": 1, "palette:#cfd5dc": 1, "palette:#d2b688": 1, "palette:#d4e2ea": 1, "palette:#d8b464": 1, "palette:#d8cbb0": 1, "palette:#d8ceb8": 1, "palette:#d8e4ea": 1, "palette:#ded4b8": 1, "palette:#df7e8e": 1, "palette:#dfd3b8": 1, "palette:#e0e2de": 1, "palette:#e24838": 1, "palette:#e2cca2": 1, "palette:#e2e6ec": 1, "palette:#e6decb": 1, "palette:#e8a828": 1, "palette:#e8f2f8": 1, "palette:#e8f6fc": 1, "palette:#ebe1cc": 1, "palette:#ecf2f5": 1, "palette:#ee9aa8": 1, "palette:#efe6d2": 1, "palette:#f09c1c": 1, "palette:#f0dca0": 1, "palette:#f2ead4": 1, "palette:#f2ece0": 1, "palette:#f2f2ee": 1, "palette:#f4efe2": 1, "palette:#f6c446": 1, "palette:#fbf8f0": 1, "palette:#ffbe34": 1, "rule:crown": 1, "rule:silver": 5},
     "game/world/festivals/festival_tourney_sim.gd": {"noun:ale": 4, "noun:armour": 1, "noun:barrow": 3, "noun:dragon": 2, "noun:goblin": 3, "noun:helm": 6, "noun:innkeeper": 1, "noun:knight": 5, "noun:lady": 1, "noun:lance": 10, "noun:tavern": 15, "noun:wine": 2, "noun:wyvern": 1, "path:fantasy": 1, "rule:brass": 1, "rule:coin": 22, "rule:crown": 6, "rule:crowns": 1, "rule:gold": 1, "rule:guild": 1, "rule:iron": 2, "rule:joust": 5, "rule:noble": 3, "rule:purse": 22, "rule:royal": 2, "rule:steel": 3, "rule:stirrups": 1, "rule:throne": 1, "rule:tournament": 28, "rule:tourney": 27, "rule:wagon": 1, "rule:warhorse": 1},

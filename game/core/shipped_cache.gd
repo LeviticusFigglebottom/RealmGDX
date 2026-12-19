@@ -22,7 +22,7 @@ const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
 ## Folders under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never shipped).
-const DATA_SKIP := ["themes/fantasy/dungeons"]
+const DATA_SKIP := ["themes/fantasy/dungeons"]   # theme-lint: ok (a folder left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""

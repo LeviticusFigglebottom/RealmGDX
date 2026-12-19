@@ -8,7 +8,7 @@ extends RefCounted
 ## rewards in side branches, set pieces, traps and hazards. Pure data; SiteRng only.
 
 const LOCK_KIND_OF := {"portcullis": "lever", "lever_bridge": "lever", "water_level": "valve", "seal": "seal"}
-const KEY_ROLE := {"key": "key", "lever": "lever", "valve": "lever", "seal": "lever"}
+const OPENER_ROLE := {"key": "key", "lever": "lever", "valve": "lever", "seal": "lever"}
 
 
 ## Fills plan.mission and room roles in place. `tier` is the tier row of site_rules.json; `K` the kind.
@@ -121,7 +121,7 @@ static func apply(plan: Dictionary, K: Dictionary, tier: Dictionary, knobs: Dict
 		lock.key_level = _lvl(best)
 		used[best] = true
 		var kr: Dictionary = room(plan, best)
-		kr.role = KEY_ROLE.get(String(lock.kind), "key")
+		kr.role = OPENER_ROLE.get(String(lock.kind), "key")
 	if not dropped.is_empty():
 		var kept: Array = []
 		for lock: Dictionary in mission.locks:
