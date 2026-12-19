@@ -19,6 +19,7 @@ const _ValleyMap = preload("res://scenes/valley/valley_map.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _JourneyKnobs = preload("res://core/journey_knobs.gd")
 const _M9Bridge = preload("res://magic/valley_m9_spell_bridge.gd")
+const _SimRouter = preload("res://scenes/valley/valley_sim_command_router.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -91,6 +92,7 @@ var _directive_desk: DirectiveDesk = null
 ## P5: the Council page's notables and rank-gated political verbs (built with the hub models).
 var hub_notables: NotablesV2Sim = null
 var hub_political: PoliticalActions = null
+var sim_router: _SimRouter = null
 
 
 func _init() -> void:
@@ -146,7 +148,9 @@ func _wire_live_hooks() -> void:
 	surfaces.bus = game_session.bus
 	quest_director.attach_notice_feed(notice_feed)
 	quest_log.attach_notice_feed(notice_feed)
-	game_session.bus.sim_sink = surfaces._on_bus_sim_command
+	if sim_router == null:
+		sim_router = _SimRouter.new(self)
+	game_session.bus.sim_sink = sim_router.on_bus_sim_command
 	quest_director.bind_command_bus(game_session.bus, quest_log, Callable(self, &"_current_chronicle_tick"))
 	if livelihoods != null:
 		livelihoods.bind_notice_feed(notice_feed)
@@ -962,6 +966,37 @@ func directive_desk() -> DirectiveDesk:
 	if _directive_desk == null:
 		_directive_desk = DirectiveDesk.new(self)
 	return _directive_desk
+
+
+## Submits ANY authoritative SIM-route verb (crafting, property, faction rank/council/directive,
+## livelihoods/needs, M8 siege/banking, maritime/shipyard, or market) through `game_session.bus`
+## strictly for `player_slot`, flushes deterministically, and returns the unified receipt.
+func submit_sim_command(player_slot: int, op: StringName, args: Dictionary = {}) -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {"ok": false, "error": "Session not booted"}
+	if not surfaces.has_player(player_slot) or not game_session.slots.is_active(player_slot):
+		return {"ok": false, "error": "Player slot %d is not active" % player_slot}
+	if sim_router == null:
+		sim_router = _SimRouter.new(self)
+	var actor_id := int(game_session.slots.person_of(player_slot))
+	var next_seq := int(game_session.slots.row(player_slot).get("last_client_seq", 0)) + 1
+	var cmd := GameCommand.make(actor_id, op, args, player_slot, next_seq)
+	game_session.bus.arrival = surfaces.tick
+	var sub_err := game_session.bus.submit(cmd)
+	if sub_err != "":
+		return {"ok": false, "error": sub_err, "op": String(op), "slot": player_slot}
+	game_session.bus.flush()
+	if purse != null:
+		purse.reconcile(player_slot)
+	var res := sim_router.last_result(player_slot)
+	return {
+		"ok": bool(res.get("ok", false)),
+		"error": String(res.get("error", res.get("reason", ""))),
+		"op": String(op),
+		"slot": player_slot,
+		"result": res,
+		"coin": purse.coin(player_slot) if purse != null else surfaces.coin_of(player_slot),
+	}
 
 
 ## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
