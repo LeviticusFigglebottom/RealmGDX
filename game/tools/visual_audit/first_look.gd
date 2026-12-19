@@ -853,16 +853,16 @@ func _hours(v: LivingValley, far := false) -> void:
 		v.atmosphere_rig.set_hour(float(hs))
 		for vw: Array in views:
 			await _stand(v, vw[1], vw[2], 0.16 if far else -0.14)
-			if _wants("nightab"):                             # round eight's night, then round nine's, from the same spot
-				for nine: bool in [false, true]:
-					AtmosphereRig.NIGHT_MOON_ELEV_DEG = 30.0 if nine else 12.0
-					AtmosphereRig.NIGHT_MOON_ENERGY = 0.5 if nine else 0.32
-					AtmosphereRig.NIGHT_AMBIENT = 0.44 if nine else 0.34
-					AtmosphereRig.NIGHT_EXPOSURE_LIFT = 0.12 if nine else 0.0
-					AtmosphereRig.NIGHT_FILL = 0.16 if nine else 0.0
+			if _wants("nightab"):                             # round nine's windows (as by day), then round ten's, from the same spot
+				var ow: Variant = v.world.get(&"overworld") if v.world != null else null
+				for ten: bool in [false, true]:
+					AtmosphereRig.NIGHT_WINDOW_GLOW = 0.9 if ten else 0.0
+					if ow != null:
+						ow.set(&"night_override", -1.0 if ten else 0.0)
+						ow.call(&"set_night", v.atmosphere_rig.get_night_factor() if ten else 0.0, true)
 					v.atmosphere_rig.set_hour(float(hs))
 					await _seconds(1.0)
-					await _save("42_night_%05.2f_%s_%s" % [float(hs), vw[0], "r9" if nine else "r8"], "road10=%.3f" % _road_luma(v))
+					await _save("42_night_%05.2f_%s_%s" % [float(hs), vw[0], "r10" if ten else "r9"], "road10=%.3f" % _road_luma(v))
 				continue
 			await _save("%s_%05.2f_%s" % ["41_far" if far else "40_hour", float(hs), vw[0]])
 			if String(_a.get("probe", "")) != "":

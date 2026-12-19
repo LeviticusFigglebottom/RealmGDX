@@ -113,6 +113,11 @@ func _process(delta: float) -> void:
 # Day clock
 # ------------------------------------------------------------------------------
 
+## How far into night the light now is: 0 by day, 1 in full night (night_factor_for_hour at the last relight).
+func get_night_factor() -> float:
+	return _night_t
+
+
 func get_hour() -> float:
 	return hour_of_day
 
@@ -282,6 +287,8 @@ static var NIGHT_MOON_ENERGY := 0.5
 static var NIGHT_AMBIENT := 0.44
 static var NIGHT_EXPOSURE_LIFT := 0.12
 static var NIGHT_FILL := 0.16
+## Round ten: the environment's glow strength at full night, so lit windows halo and read from across the valley.
+static var NIGHT_WINDOW_GLOW := 0.9
 
 static func night_factor_for_hour(hour_f: float) -> float:
 	if hour_f < 12.0:
@@ -824,6 +831,9 @@ func _apply_lighting(hour_f: float) -> void:
 			amb_energy = lerpf(amb_energy, NIGHT_AMBIENT, night_t)
 			exposure += NIGHT_EXPOSURE_LIFT * night_t
 			fill_energy = lerpf(fill_energy, maxf(fill_energy, NIGHT_FILL), night_t)
+			# Round ten: what burns brighter than white at night (lit panes, lanterns: VoxelOverworld's glow) haloes.
+			# Only the glow's strength: it is on all day, so no new pass; nothing under white is touched.
+			glow_int = lerpf(glow_int, maxf(glow_int, NIGHT_WINDOW_GLOW), night_t)
 			if w_state == "clear" or w_state == "heatwave":
 				star_t = smoothstep(0.35, 1.0, night_t)
 

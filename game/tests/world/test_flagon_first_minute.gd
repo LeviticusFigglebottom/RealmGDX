@@ -188,6 +188,16 @@ func _first_frame(sc: Node) -> void:
 	for s: Dictionary in (sc.get("lights") as LightPool)._sources:
 		if (s.pos as Vector3).distance_to(eye) < 3.5 and (s.pos as Vector3).z < eye.z:
 			lit += 1
+	# Round ten: he stands a step or two into the room (the lens inside it), past one of the passage's torches; the
+	# door's own fill light (not pooled, inn_evening._light_the_way_in) is on his back too, and counts while its own
+	# reach (5 m) lies over him.
+	var fills: Array = []
+	for f: Node in sc.find_children("DoorFill*", "OmniLight3D", true, false):
+		var fp := (f as Node3D).global_position
+		fills.append("%.1f m%s" % [fp.distance_to(eye), "" if fp.z < eye.z else " ahead"])
+		if fp.distance_to(eye) < (f as OmniLight3D).omni_range and fp.z < eye.z:     # its own reach lies over him
+			lit += 1
+	print("    FF05 door fills: %s" % [fills])
 	# Round eight: Marta at the bar is in the first picture (her head inside the frame, in front of the lens).
 	var b: Object = sc.get("bubble")
 	var on := -1.0
