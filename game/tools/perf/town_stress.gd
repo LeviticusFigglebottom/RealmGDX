@@ -179,12 +179,18 @@ func _run() -> void:
 	# rig request, in one frame), timed on the last copy and put back to sleep.
 	if crowd != null and crowd.towns.size() > 0:
 		var twl: SettlementCrowd.Town = crowd.towns[crowd.towns.size() - 1]
-		if not twl.live:
+		var was_live := twl.live
+		if was_live:
+			crowd.call("_sleep", twl)
+		if true:
 			var tw1 := Time.get_ticks_usec()
 			crowd.call("_wake", twl)
 			var wake_ms := (Time.get_ticks_usec() - tw1) / 1000.0
 			print("TOWN_STRESS wake one town (%d residents): %.1f ms on the main thread" % [twl.agents.size(), wake_ms])
 			crowd.call("_sleep", twl)
+			if was_live:
+				crowd.call("_wake", twl)
+			crowd.call("_rebuild_all", [])
 			await process_frame
 	print("TOWN_STRESS build per copy (worker wall ms, sum of sites ms) %s; main-thread add ms %s" % [str(build_ms), str(add_ms)])
 	await _seconds(2.0)

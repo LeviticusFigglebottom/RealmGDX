@@ -57,7 +57,22 @@ The lead accepted round ten. Its rulings and the work items, in order:
   - The real fixes are variants (above), which skip the work, or keeping CPU arrays of prefabs, which costs RAM.
 
 **Next steps, in the lead's order:**
-1. **Picture comparison, then the merged mesher on by default.**
+1. **Picture comparison: done. The merged mesher is now ON by default** (`REALM_MERGED_CRAFT=0` or
+   `REALM_NO_MERGED_MESH=1` turns it off).
+   - I ran `town_ab_photos.sh ab1 only=hamlet_2 hours=12` on Ithenholt, with the views entrance, square and inn.
+     Frames are kept in `frames/r11_town_ab_{b_square,c_inn}_off_on.png` (off on the left, on on the right).
+   - **Square:** 0.99% of pixels differ by more than 8.
+   - **Inn:** 1.59% differ. In both, the differences are all moving things: smoke, horses, people, a dog and
+     foliage sway.
+   - The building faces and edges are the same. I opened both pairs and the diff images.
+   - One difference was not motion: the pale rubble patches at the landmark tower's foot have a different shape.
+     That is a z-fight between the prefab's footing and the terrain, which is there both ways; the mesher only
+     changes where it lands. It is a pre-existing art issue (coplanar footing), not caused by this change. I am
+     reporting it to the lead.
+   - **Entrance:** 23% differs, because the whole frame is shifted by a sub-pixel camera or time difference
+     between runs (the edges light up everywhere, the player included). It is not usable as a diff, but side by
+     side it looks the same.
+   - Earlier plan, kept for the record:
    - Run `bash tools/perf/town_ab_photos.sh ab1 only=hamlet_2 hours=12`. It photographs the settlement with the
      merged mesher off and on.
    - Open the pairs and diff them. People, smoke and sway differ between runs anyway; look at the buildings'

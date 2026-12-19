@@ -10,6 +10,6 @@ for mode in off on; do
   rm -rf "$O"; mkdir -p "$O"
   OW=$(cygpath -m "$O" 2>/dev/null || echo "$O")
   ENVV=""; [ $mode = on ] && ENVV="REALM_MERGED_CRAFT=1"
-  bash ../tools/gdrun.sh -m -t 600 -- bash -c "REALM_REGION=1 $ENVV \"\$GODOT\" --path game --script res://world/settlement/tools/settlement_photos.gd -- out=$OW --saves-root=$OW/saves --prefs-dir=$OW/prefs $*" > "$O/log.txt" 2>&1
+  bash ../tools/gdrun.sh -w -t 600 -- bash -c "REALM_REGION=1 $ENVV \"\$GODOT\" --path game --script res://world/settlement/tools/settlement_photos.gd -- out=$OW --saves-root=$OW/saves --prefs-dir=$OW/prefs $*" > "$O/log.txt" 2>&1
   echo "rc=$?" >> "$O/log.txt"
 done

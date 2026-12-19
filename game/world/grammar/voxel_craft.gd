@@ -176,16 +176,16 @@ class Pen:
 ## P1 perf (round ten): a prefab's mesh through the merged mesher (VoxelVolume.build_mesh_merged: runs of
 ## same-looking solid faces as one quad, borders only where another face has a corner). The same picture with far
 ## fewer vertices, which a town pays for once a building in memory and again in every shadow pass. Sway and glow
-## faces are emitted voxel by voxel as before. Off unless REALM_MERGED_CRAFT=1 (see merged_on); REALM_NO_MERGED_MESH=1,
+## faces are emitted voxel by voxel as before. On by default (see merged_on); REALM_NO_MERGED_MESH=1,
 ## or a native library without the merged mesher, keeps one quad a voxel face.
 static var _merged := -1
 
 
 static func merged_on() -> bool:
 	if _merged < 0:
-		# Opt-in until verified (round ten: a New Journey with it on crashed once, cause not yet isolated; see
-		# docs/prod/perf/README.md "where I stopped"): REALM_MERGED_CRAFT=1 turns it on.
-		_merged = 1 if ClassDB.class_has_method(&"VoxelVolume", &"build_mesh_merged") and OS.get_environment("REALM_MERGED_CRAFT") == "1" \
+		# On since round eleven (the town photos A/B: buildings the same; docs/prod/perf/README.md). Off with
+		# REALM_NO_MERGED_MESH=1 or REALM_MERGED_CRAFT=0.
+		_merged = 1 if ClassDB.class_has_method(&"VoxelVolume", &"build_mesh_merged") and OS.get_environment("REALM_MERGED_CRAFT") != "0" \
 			and OS.get_environment("REALM_NO_MERGED_MESH") == "" else 0
 	return _merged == 1
 
