@@ -63,7 +63,8 @@ static func preview(victor_kind: StringName, traits: Dictionary, enabled: Array,
 		rng.seed = rng_seed
 		var r := rng.randf() * total
 		var keys := w.keys()
-		keys.sort()
+		# by text: a bare sort() orders StringNames by where they lie in memory, so the pick changed with load order
+		keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 		for k: StringName in keys:
 			r -= float(w[k])
 			if r <= 0.0 and float(w[k]) > 0.0:
