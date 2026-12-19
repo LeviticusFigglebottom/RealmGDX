@@ -331,6 +331,11 @@ folders) to a chunk.
 | `game/core/balance_telemetry.gd` | `none:debug-log` | - | opt-in local balance telemetry JSONL sidecar (G-40; never enters save) |
 | `game/core/input_binder.gd` | `none:client-prefs` | - | per-slot `bindings_<slot>.cfg` keybind overrides outside world saves |
 | `game/ui/screens/onboarding_overlay.gd` | `none:client-prefs` | - | per-slot `onboarding_<slot>.cfg` arrival guidance state outside world saves |
+| `game/ui/models/civic_cards_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/livelihood_hud_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/spell_composer_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/war_sea_cards_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/new_journey_model.gd` | `none:client-prefs` | - | per-slot New Journey panel state (discipline before Begin, first-evening beat) kept beside the save like `onboarding_overlay`; the discipline enters the world through `CreatorRules.finalize` |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/people/notables/notables_v2_sim.gd` | `NOTB` | mixed | shared notables ambitions/succession/elections sim (255) |
