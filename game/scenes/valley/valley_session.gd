@@ -17,6 +17,10 @@ const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _ValleyMap = preload("res://scenes/valley/valley_map.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
+const _JourneyKnobs = preload("res://core/journey_knobs.gd")
+const _M9Bridge = preload("res://magic/valley_m9_spell_bridge.gd")
+const _SimRouter = preload("res://scenes/valley/valley_sim_command_router.gd")
+const _AdaptiveMusic = preload("res://polish/adaptive_music.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -40,6 +44,7 @@ var audio: MaterialAudio
 var surfaces: ValleySurfaces
 var swim: SwimController
 var m9_world: M9WorldState = null
+var m9_spell_bridge: _M9Bridge = null
 var livelihoods: LivelihoodsSession = null
 var m13_session: M13Session = null
 var weather_sim: WeatherClimateSim = null
@@ -67,6 +72,8 @@ var journey: Dictionary = {}
 ## and the notice board's quest loop (QuestDirector + SituationDensityDirector/M5BeatEngine). Both follow sync_all.
 var deeds: ValleyDeeds = null
 var quest_board: ValleyQuestBoard = null
+## Lane M: the realm watch (heralds, levy, refugees, refresh of realm snapshots), daily on the living clock.
+var realm_watch: RealmWatch = null
 
 var _valley_adapter: _ValleyStateSaveAdapter
 var _econ_adapter: _EconSaveAdapter
@@ -81,6 +88,19 @@ var _progression_chronicle_bound := false
 ## Built on first use by ensure_hub_models(): the Council's counting houses and the Crime page's ledger.
 var hub_m8: M8Session = null
 var hub_cc: CcSession = null
+var maritime_sim: MaritimeShippingSim = null
+var shipyard_sim: ShipyardArmadaSim = null
+var _staged_maritime_state: Dictionary = {}
+var _staged_shipyard_state: Dictionary = {}
+## P5: the realm's directive desk (raise/lower taxes, seek peace, muster, raise walls), built on first use.
+var _directive_desk: DirectiveDesk = null
+## P5: the Council page's notables and rank-gated political verbs (built with the hub models).
+var hub_notables: NotablesV2Sim = null
+var hub_political: PoliticalActions = null
+var sim_router: _SimRouter = null
+var _quest_data_theme_id: String = ""
+var music_director: AdaptiveMusicDirector = null
+var _owns_music_director: bool = false
 
 
 func _init() -> void:
@@ -93,6 +113,16 @@ func _init() -> void:
 ## the session (adapters, bound callables) and each other, so the graph was a ring of reference cycles and every
 ## valley's session (about 125 MB) outlived it. Dropping the session's own object members breaks them.
 func release() -> void:
+	_p5_jobs.clear()
+	_p5_stop_pump()
+	if music_director != null and is_instance_valid(music_director):
+		if _owns_music_director:
+			music_director.teardown(true)
+			if music_director.get_parent() != null:
+				music_director.get_parent().remove_child(music_director)
+			music_director.free()
+	music_director = null
+	_owns_music_director = false
 	for pr: Dictionary in get_property_list():
 		if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and int(pr["type"]) == TYPE_OBJECT:
 			set(pr["name"], null)
@@ -134,7 +164,9 @@ func _wire_live_hooks() -> void:
 	surfaces.bus = game_session.bus
 	quest_director.attach_notice_feed(notice_feed)
 	quest_log.attach_notice_feed(notice_feed)
-	game_session.bus.sim_sink = surfaces._on_bus_sim_command
+	if sim_router == null:
+		sim_router = _SimRouter.new(self)
+	game_session.bus.sim_sink = sim_router.on_bus_sim_command
 	quest_director.bind_command_bus(game_session.bus, quest_log, Callable(self, &"_current_chronicle_tick"))
 	if livelihoods != null:
 		livelihoods.bind_notice_feed(notice_feed)
@@ -156,6 +188,8 @@ func _wire_live_hooks() -> void:
 
 func _rebuild_m9_m11_m13(seed_val: int) -> void:
 	m9_world = M9WorldState.new(seed_val)
+	m9_spell_bridge = _M9Bridge.new(seed_val, m9_world.spell_composer, m9_world.caster_law_morph)
+	m9_spell_bridge.bind_m9_world(m9_world)
 	livelihoods = LivelihoodsSession.new(seed_val, player_needs_mode, notice_feed, null, chronicle)
 	livelihoods.needs_disease.needs_sim = needs
 	livelihoods.needs_disease.set_mode(player_needs_mode)
@@ -176,6 +210,12 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 	_progression_chronicle_bound = false
 	hub_m8 = null
 	hub_cc = null
+	maritime_sim = null
+	shipyard_sim = null
+	_staged_maritime_state = {}
+	_staged_shipyard_state = {}
+	hub_notables = null
+	hub_political = null
 	if purse == null:
 		purse = ValleyPurse.new()
 	purse.bind(surfaces, m9_world.item_ledger, progression)
@@ -184,12 +224,14 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 
 
 func set_theme_id(p_theme_id: String) -> String:
-	var norm := p_theme_id.strip_edges().to_lower()
-	if norm == "":
-		norm = "fantasy"
+	var norm := ThemeData.normalize(p_theme_id)
 	theme_id = norm
+	ThemeData.set_active(norm)
 	if game_session != null:
 		game_session.theme_id = norm
+	if quest_data != null and (not quest_data.loaded or _quest_data_theme_id != norm):
+		if quest_data.load_all():
+			_quest_data_theme_id = norm
 	return theme_id
 
 
@@ -231,6 +273,71 @@ func detach_m9_m11_m13_audio() -> void:
 		m13_session.detach_audio()
 
 
+## Lazily creates & initializes the authoritative M14 AdaptiveMusicDirector backend (pure headless/audio state machine).
+func ensure_music_director(
+	listener_slot: int = 0,
+	prefs: ClientPrefsStore = null,
+	sound_bank: SoundBank = null
+) -> AdaptiveMusicDirector:
+	if music_director == null or not is_instance_valid(music_director):
+		music_director = _AdaptiveMusic.new()
+		_owns_music_director = true
+		music_director.setup(sound_bank, prefs, maxi(0, listener_slot), world_seed ^ 14014)
+	else:
+		if sound_bank != null:
+			music_director.bind_sound_bank(sound_bank)
+		if prefs != null:
+			music_director.bind_prefs(prefs, maxi(0, listener_slot))
+		else:
+			music_director.set_listener_slot(maxi(0, listener_slot))
+	return music_director
+
+
+## Attaches an externally owned AdaptiveMusicDirector (e.g. mounted inside a scene tree) without taking ownership.
+func bind_music_director(director: AdaptiveMusicDirector) -> void:
+	if music_director != null and is_instance_valid(music_director) and music_director != director and _owns_music_director:
+		music_director.teardown(true)
+		if music_director.get_parent() != null:
+			music_director.get_parent().remove_child(music_director)
+		music_director.free()
+	music_director = director
+	_owns_music_director = false
+
+
+## Evaluates AdaptiveMusicDirector mood against live ValleySession world state (settlement, siege threat, weather).
+func sync_music_context(player_slot: int = 0, ctx: Dictionary = {}, delta: float = 0.0) -> Dictionary:
+	var md := ensure_music_director(player_slot)
+	var merged := ctx.duplicate(true)
+	var sid := int(slot_locations.get(player_slot, active_settlement_id))
+	var explicit_place := (
+		merged.has("in_settlement")
+		or bool(merged.get("in_tavern", false))
+		or bool(merged.get("in_dungeon", false))
+		or bool(merged.get("in_dark_place", merged.get("dark_place", false)))
+	)
+	if not explicit_place:
+		merged["in_settlement"] = sid > 0
+	var threat := float(merged.get("threat", 0.0))
+	if not is_finite(threat):
+		threat = 0.0
+	if hub_m8 != null and hub_m8.civic != null and sid > 0 and hub_m8.civic.fortifications.has(sid):
+		var fort_v: Variant = hub_m8.civic.fortifications[sid]
+		if fort_v is Dictionary and bool((fort_v as Dictionary).get("under_siege", false)):
+			threat = maxf(threat, 0.72)
+	merged["threat"] = clampf(threat, 0.0, 1.0)
+	var ev := md.evaluate_context(merged, delta)
+	return {
+		"ok": bool(ev.get("ok", false)),
+		"state": md.current_state(),
+		"changed": bool(ev.get("changed", false)),
+		"suppressed": bool(ev.get("suppressed", false)),
+		"threat": merged["threat"],
+		"weather_state": weather_sim.weather_state if weather_sim != null else "",
+		"listener_slot": md.listener_slot(),
+		"eval": ev,
+	}
+
+
 func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 	return {
 		"theme_id": theme_id,
@@ -244,10 +351,23 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 		"weather_state": weather_sim.weather_state if weather_sim != null else "",
 		"weather_override": weather_override_state,
 		"post_m14_ready": post_m14 != null and (player_slot in post_m14.active_slots()),
+		"music_state": String(music_director.current_state()) if (music_director != null and is_instance_valid(music_director)) else "",
 	}
 
 
+## A surface biome as the journey sees it: the journey's world.climate biome when the realm's rules set one (the
+## weather already lives there), else `world_biome` unchanged (lane c-config; the HUD's bind context uses it).
+func surface_biome(world_biome: String) -> String:
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	return climate if climate != "" else world_biome
+
+
+## The biome the active hamlet lives under: the journey's world.climate when the realm's rules set one (lane
+## c-config: one valley, one climate; JourneyKnobs.CLIMATE_WEATHER), else the hamlet's own from the ValleyMap.
 func active_hamlet_biome() -> String:
+	var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+	if climate != "":
+		return climate
 	if valley_map != null:
 		var h := valley_map.hamlet_by_settlement(active_settlement_id)
 		if not h.is_empty():
@@ -263,6 +383,11 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	var target_biome := biome_override.strip_edges().to_lower()
 	if target_biome == "":
 		target_biome = active_hamlet_biome()
+	elif weather_sim != null and not bool(weather_sim.get_biome_meta(target_biome).get("surface_precipitation_blocked", false)):
+		# A surface biome (the valley world's own) lives under the journey's climate; underground ones keep theirs.
+		var climate := _JourneyKnobs.weather_biome(_JourneyKnobs.overrides_of(self))
+		if climate != "":
+			target_biome = climate
 	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
@@ -403,6 +528,11 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
+	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
+	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
+	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
+	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
+	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 
 
 func _current_chronicle_tick() -> int:
@@ -453,20 +583,24 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	preset_name = String(opts.get("preset", "old_empire"))
 	world_seed = int(opts.get("seed", 1))
 	jump_in_year = int(opts.get("jump_in_year", 2))
-	var req_theme := String(opts.get("theme_id", theme_id)).strip_edges().to_lower()
-	theme_id = req_theme if req_theme != "" else "fantasy"
 	var threads := int(opts.get("threads", 4))
 	var req_setl := int(opts.get("settlement_id", 0))
 	var join_slots: Array = opts.get("player_slots", [0])
 	var overrides: Dictionary = opts.get("config_overrides", {}) if opts.get("config_overrides") is Dictionary else {}
+	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
+	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
+	overrides = LiveCadence.with_live_knobs(overrides, opts)
+	var req_theme := String(opts.get("theme_id", overrides.get("theme", theme_id))).strip_edges().to_lower()
+	set_theme_id(req_theme)
 	var req_needs_v: Variant = opts.get("player_needs", overrides.get("player.needs", ""))
 	if String(req_needs_v).strip_edges() != "":
 		set_player_needs_mode(StringName(String(req_needs_v).strip_edges().to_lower()))
 	else:
 		player_needs_mode = NeedsSim.MODE_WET_COLD
 
-	if not quest_data.loaded:
-		quest_data.load_all()
+	if not quest_data.loaded or _quest_data_theme_id != theme_id:
+		if quest_data.load_all():
+			_quest_data_theme_id = theme_id
 
 	var wizard_ch: Object = opts.get("chronicle") as Object if opts.get("chronicle") is Object else null
 	var wizard_hash := String(opts.get("chronicle_state_hash", ""))
@@ -481,6 +615,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	var bg_in: Dictionary = (opts.get("background") as Dictionary).duplicate(true) if opts.get("background") is Dictionary else {}
 
 	_rebuild_subsystems(world_seed)
+	_JourneyKnobs.apply_climate(weather_sim, overrides)   # world.climate: the valley's weather (c-config)
 	_rebuild_m9_m11_m13(world_seed)
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
@@ -493,6 +628,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	game_session.theme_id = theme_id
 	if not overrides.is_empty() and m9_world != null:
 		m9_world.apply_knobs(overrides)
+	_JourneyKnobs.apply_progression(progression, overrides)   # player.skill_rate / perk_pace (c-config)
 
 	chronicle = game_session.chronicle
 	var replay_years := int(opts.get("history_years", jump_in_year))
@@ -513,6 +649,11 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	active_settlement_id = req_setl
 	deeds = ValleyDeeds.new(self)
 	quest_board = ValleyQuestBoard.new(self)
+	if realm_watch != null:
+		realm_watch.reset()  # lane M: a fresh world
+	var rcol := RealmCollectors.of(self)
+	if rcol != null:
+		rcol.reset()  # lane M: a fresh world
 	structure_states.clear()
 	deed_history.clear()
 	slot_locations.clear()
@@ -780,6 +921,216 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
 			settlement_culture(active_settlement_id), pid)
+	_ensure_hub_politics(player_slot, display_name, home)
+
+
+## Lazy-builds and joins `player_slot` on the Chronicle-backed MaritimeShippingSim (applying staged Format-3 state if any).
+func ensure_maritime_sim(player_slot: int, display_name: String = "Wayfarer") -> MaritimeShippingSim:
+	if chronicle == null:
+		return null
+	if maritime_sim == null:
+		maritime_sim = MaritimeShippingSim.new(world_seed, _current_chronicle_tick())
+		maritime_sim.attach_notice_feed(notice_feed)
+		maritime_sim.sync_from_chronicle(chronicle)
+		if weather_sim != null:
+			maritime_sim.sync_weather_from_climate(weather_sim)
+		if not _staged_maritime_state.is_empty():
+			maritime_sim.import_state_dict(_staged_maritime_state, true)
+			_staged_maritime_state = {}
+	if not maritime_sim.is_slot_active(player_slot):
+		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
+		maritime_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 800)
+	return maritime_sim
+
+
+## Lazy-builds and joins `player_slot` on the Chronicle-backed ShipyardArmadaSim (applying staged Format-3 state if any).
+func ensure_shipyard_sim(player_slot: int, display_name: String = "Wayfarer") -> ShipyardArmadaSim:
+	if chronicle == null:
+		return null
+	if shipyard_sim == null:
+		var yr := int(chronicle.call(&"get_year")) if chronicle.has_method(&"get_year") else 104
+		shipyard_sim = ShipyardArmadaSim.new(world_seed, _current_chronicle_tick(), yr)
+		shipyard_sim.attach_notice_feed(notice_feed)
+		if weather_sim != null:
+			shipyard_sim.attach_weather_sim(weather_sim)
+		if m9_world != null and m9_world.item_ledger != null:
+			shipyard_sim.attach_item_ledger(m9_world.item_ledger)
+		if maritime_sim != null:
+			shipyard_sim.attach_maritime_sim(maritime_sim)
+		if hub_m8 != null and hub_m8.civic != null:
+			shipyard_sim.attach_economy_sim(hub_m8.civic)
+		shipyard_sim.sync_from_chronicle(chronicle)
+		if not _staged_shipyard_state.is_empty():
+			shipyard_sim.import_state_dict(_staged_shipyard_state, true)
+			_staged_shipyard_state = {}
+	if not shipyard_sim.has_slot(player_slot):
+		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
+		shipyard_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 1000)
+	return shipyard_sim
+
+
+## P5: the Council page's notables and political verbs (NotablesV2Sim seeded from the live Chronicle; the verbs
+## gated by the slot's ledger rank, rank verb council_seat). Built on first use; saved through ValleyPeopleSave's
+## valley_politics (NOTB: the shared notables and lobby tallies, each slot's political ledger), applied when built.
+func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> void:
+	if hub_notables == null:
+		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
+		_JourneyKnobs.apply_notables(hub_notables, _JourneyKnobs.overrides_of(self))
+		var sr := hub_notables.seed_from_chronicle(chronicle, 48)
+		if not bool(sr.get("ok", false)):
+			hub_notables = null
+			return
+		var rv := ValleyRankVerbs.of(self)
+		hub_political = RankGatedPoliticalActions.new(hub_notables, notice_feed, Callable(rv, &"gate") if rv != null else Callable())
+		var perr := ValleyPeopleSave.apply_politics(self)  # a loaded journey's Council politics
+		if perr != "":
+			push_warning("ValleySession: %s" % perr)
+	if hub_political != null and not hub_political.slot_ledgers.has(player_slot):
+		var realm := 0
+		for s_v: Variant in chronicle.call(&"get_settlements"):
+			if int((s_v as Dictionary).get("id", 0)) == home:
+				realm = int((s_v as Dictionary).get("owner", 0))
+		if not hub_notables.realms.has(realm):
+			var rk := hub_notables.realms.keys()
+			rk.sort()
+			realm = int(rk[0]) if not rk.is_empty() else 0
+		var sid := home if hub_notables.settlements.has(home) else 0
+		if sid == 0:
+			var sk := hub_notables.settlements.keys()
+			sk.sort()
+			sid = int(sk[0]) if not sk.is_empty() else 0
+		if realm != 0 and sid != 0:
+			hub_political.join_slot(player_slot, display_name, realm, sid, maxi(0, purse.coin(player_slot)) if purse != null else 150)
+
+
+## P5: LivingClock.day_rolled -> the ledger's daily refresh from the Chronicle (ValleyRankVerbs) and the estates'
+## days (ValleyManor). Resolves the subsystems at call time, so a rebuilt session is followed.
+## Time-sliced: with a clock in the scene tree the day's work is a queue of resumable steps (ValleyRankVerbs.day_step,
+## then ValleyManor.day_step) run on the following frames, P5_DAY_FRAME_BUDGET_USEC of work a frame (pump_p5_day);
+## the results are those of the one-shot on_day calls. Without a tree (headless tools) it runs at once.
+func bind_p5_clock(clock: Object) -> void:
+	if clock != null and clock.has_signal(&"day_rolled") and not clock.is_connected(&"day_rolled", _on_p5_day):
+		clock.connect(&"day_rolled", _on_p5_day)
+	_p5_clock = weakref(clock) if clock != null else null
+
+
+## Work a frame for the sliced P5 day (the per-job aim is 8 ms a frame; a step is started only while the frame's
+## work so far plus the longest step seen in this job stays under it).
+const P5_DAY_FRAME_BUDGET_USEC := 4000
+
+var _p5_clock: WeakRef = null
+var _p5_jobs: Array = []                 # [{obj: ValleyRankVerbs | ValleyManor, job: Dictionary}], in order
+var _p5_tree: SceneTree = null           # the tree whose process_frame pumps the queue (connected while it runs)
+var p5_frame_last_usec := 0              # the P5 day's work in the last frame it ran
+var p5_frame_max_usec := 0               # the most P5 day work any one frame did
+var p5_frames := 0                       # frames the P5 day queue has run on
+
+
+func _on_p5_day(day_start: int, days: int) -> void:
+	flush_p5_day()                       # a day still in its slices finishes first: days land in order
+	var rv := ValleyRankVerbs.of(self)
+	if rv != null:
+		_p5_jobs.append({"obj": rv, "job": rv.day_begin(day_start, days)})
+	var mn := ValleyManor.of(self)
+	if mn != null:
+		_p5_jobs.append({"obj": mn, "job": mn.day_begin(day_start, days)})
+	var clock: Object = _p5_clock.get_ref() if _p5_clock != null else null
+	var tree: SceneTree = (clock as Node).get_tree() if clock is Node and (clock as Node).is_inside_tree() else null
+	if tree == null:
+		flush_p5_day()
+		return
+	_p5_tree = tree
+	if not tree.process_frame.is_connected(_p5_frame):
+		tree.process_frame.connect(_p5_frame)
+
+
+func _p5_frame() -> void:
+	pump_p5_day(P5_DAY_FRAME_BUDGET_USEC)
+
+
+## Runs queued P5 day steps for up to `budget_usec` of work (at least one step). True when the queue is empty.
+func pump_p5_day(budget_usec: int = P5_DAY_FRAME_BUDGET_USEC) -> bool:
+	var t0 := Time.get_ticks_usec()
+	var longest := 0
+	while not _p5_jobs.is_empty():
+		var e: Dictionary = _p5_jobs[0]
+		var obj: Object = e["obj"]
+		var job: Dictionary = e["job"]
+		var ts := Time.get_ticks_usec()
+		var done: bool = obj.call(&"day_step", job)
+		longest = maxi(longest, Time.get_ticks_usec() - ts)
+		if done:
+			_p5_jobs.pop_front()
+		var spent := Time.get_ticks_usec() - t0
+		if spent + maxi(longest, int(job.get("max_step_usec", 0))) > budget_usec:
+			break
+	var used := Time.get_ticks_usec() - t0
+	p5_frame_last_usec = used
+	p5_frame_max_usec = maxi(p5_frame_max_usec, used)
+	p5_frames += 1
+	if _p5_jobs.is_empty():
+		_p5_stop_pump()
+		return true
+	return false
+
+
+## Runs the queued P5 day to the end now (a save, a new day, a test). True when anything ran.
+func flush_p5_day() -> bool:
+	var ran := not _p5_jobs.is_empty()
+	while not _p5_jobs.is_empty():
+		var e: Dictionary = _p5_jobs[0]
+		if (e["obj"] as Object).call(&"day_step", e["job"]):
+			_p5_jobs.pop_front()
+	_p5_stop_pump()
+	return ran
+
+
+func p5_day_pending() -> bool:
+	return not _p5_jobs.is_empty()
+
+
+func _p5_stop_pump() -> void:
+	if _p5_tree != null and is_instance_valid(_p5_tree) and _p5_tree.process_frame.is_connected(_p5_frame):
+		_p5_tree.process_frame.disconnect(_p5_frame)
+	_p5_tree = null
+
+
+## P5 leader verbs: the session's DirectiveDesk (per-slot options and issue(); chronicle/src/players.cpp rules).
+func directive_desk() -> DirectiveDesk:
+	if _directive_desk == null:
+		_directive_desk = DirectiveDesk.new(self)
+	return _directive_desk
+
+
+## Submits ANY authoritative SIM-route verb (crafting, property, faction rank/council/directive,
+## livelihoods/needs, M8 siege/banking, maritime/shipyard, or market) through `game_session.bus`
+## strictly for `player_slot`, flushes deterministically, and returns the unified receipt.
+func submit_sim_command(player_slot: int, op: StringName, args: Dictionary = {}) -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {"ok": false, "error": "Session not booted"}
+	if not surfaces.has_player(player_slot) or not game_session.slots.is_active(player_slot):
+		return {"ok": false, "error": "Player slot %d is not active" % player_slot}
+	if sim_router == null:
+		sim_router = _SimRouter.new(self)
+	var actor_id := int(game_session.slots.person_of(player_slot))
+	var next_seq := int(game_session.slots.row(player_slot).get("last_client_seq", 0)) + 1
+	var cmd := GameCommand.make(actor_id, op, args, player_slot, next_seq)
+	game_session.bus.arrival = surfaces.tick
+	var sub_err := game_session.bus.submit(cmd)
+	if sub_err != "":
+		return {"ok": false, "error": sub_err, "op": String(op), "slot": player_slot}
+	game_session.bus.flush()
+	if purse != null:
+		purse.reconcile(player_slot)
+	var res := sim_router.last_result(player_slot)
+	return {
+		"ok": bool(res.get("ok", false)),
+		"error": String(res.get("error", res.get("reason", ""))),
+		"op": String(op),
+		"slot": player_slot,
+		"result": res,
+		"coin": purse.coin(player_slot) if purse != null else surfaces.coin_of(player_slot),
+	}
 
 
 ## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
@@ -1347,6 +1698,7 @@ static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: S
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
+	flush_p5_day()  # a P5 day still in its slices is finished before it is written
 	var save_path := normalize_save_path(path)
 	if save_path == "":
 		return {"ok": false, "error": "save path must not be empty"}
@@ -1426,6 +1778,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
 	if not quest_data.loaded:
 		quest_data.load_all()
+	flush_p5_day()  # the day in progress belongs to the journey being left
 	var save_path := normalize_save_path(path)
 	if save_path == "":
 		return {"ok": false, "error": "load path must not be empty"}
@@ -1435,6 +1788,9 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	player_save.begin_staged_load()
 	ValleyPeopleSave.begin_load(self)
 	ValleyMountSave.begin_load(self)  # prod-mount
+	if realm_watch != null and realm_watch._adapter != null:
+		realm_watch._adapter.begin_staged_load()  # lane M
+	WarBandSave.begin_load(self)  # P5 war band
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
@@ -1454,6 +1810,11 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var pre_player_needs_mode := player_needs_mode
 	var pre_weather_snap := weather_sim.export_state_dict(true) if weather_sim != null else {}
 	var pre_weather_override := weather_override_state
+	var pre_m9_world_snap := m9_world.save_json() if m9_world != null else ""
+	var pre_m9_bridge_snap := RealmRng.canonical_json(m9_spell_bridge.export_state_dict()) if m9_spell_bridge != null else ""
+	var pre_livelihoods_snap := RealmRng.canonical_json(livelihoods.export_state_dict()) if livelihoods != null else ""
+	var pre_maritime_snap: Dictionary = maritime_sim.export_state_dict(true) if maritime_sim != null else _staged_maritime_state.duplicate(true)
+	var pre_shipyard_snap: Dictionary = shipyard_sim.export_state_dict(true) if shipyard_sim != null else _staged_shipyard_state.duplicate(true)
 	var pre_slot_locs := slot_locations.duplicate(true)
 	var pre_econ_shared := _econ_adapter.save_shared_dict()
 	var pre_econ_slots := {}
@@ -1517,6 +1878,18 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		if weather_sim != null and not pre_weather_snap.is_empty():
 			weather_sim.import_state_dict(pre_weather_snap, true)
 		weather_override_state = pre_weather_override
+		if m9_world != null and pre_m9_world_snap != "":
+			m9_world.load_json(pre_m9_world_snap)
+		if m9_spell_bridge != null and pre_m9_bridge_snap != "":
+			var pb := RealmRng.parse_json_safe(pre_m9_bridge_snap)
+			if bool(pb.get("ok", false)):
+				m9_spell_bridge.import_state_dict(pb["value"])
+		if livelihoods != null and pre_livelihoods_snap != "":
+			var pl := RealmRng.parse_json_safe(pre_livelihoods_snap)
+			if bool(pl.get("ok", false)):
+				livelihoods.import_state_dict(pl["value"])
+		_staged_maritime_state = pre_maritime_snap
+		_staged_shipyard_state = pre_shipyard_snap
 		slot_locations = pre_slot_locs
 		_econ_adapter.load_shared_dict(pre_econ_shared)
 		for p_s: int in pre_econ_slots.keys():
@@ -1577,6 +1950,27 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if m9_world == null or livelihoods == null or m13_session == null or post_m14 == null:
 		_rebuild_m9_m11_m13(world_seed)
+	if m9_world != null and _valley_adapter.restored_m9_world_json != "":
+		var m9r := m9_world.load_json(_valley_adapter.restored_m9_world_json)
+		if bool(m9r.get("ok", false)) and m9_spell_bridge != null:
+			m9_spell_bridge.bind_m9_world(m9_world)
+		elif not bool(m9r.get("ok", false)):
+			push_warning("ValleySession.load_valley: m9_world restore failed: %s" % str(m9r))
+	if m9_spell_bridge != null and _valley_adapter.restored_m9_bridge_json != "":
+		var pbr := RealmRng.parse_json_safe(_valley_adapter.restored_m9_bridge_json)
+		if bool(pbr.get("ok", false)):
+			m9_spell_bridge.import_state_dict(pbr["value"])
+	if livelihoods != null and _valley_adapter.restored_livelihoods_json != "":
+		var pliv := RealmRng.parse_json_safe(_valley_adapter.restored_livelihoods_json)
+		if bool(pliv.get("ok", false)):
+			var lr := livelihoods.import_state_dict(pliv["value"])
+			if bool(lr.get("ok", false)):
+				livelihoods.needs_disease.needs_sim = needs
+				livelihoods.needs_disease.set_mode(player_needs_mode)
+	maritime_sim = null
+	shipyard_sim = null
+	_staged_maritime_state = _valley_adapter.restored_maritime_state.duplicate(true)
+	_staged_shipyard_state = _valley_adapter.restored_shipyard_state.duplicate(true)
 	var now_t_ld := _current_chronicle_tick()
 	for sl_k in valid_slots.keys():
 		var sl_i := int(sl_k)
@@ -1611,6 +2005,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			purse.adopt(sl_j)
 	hub_m8 = null
 	hub_cc = null
+	hub_notables = null
+	hub_political = null
 
 	_wire_live_hooks()
 
@@ -1706,6 +2102,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	var restored_player_needs_mode: StringName = &""
 	var restored_weather_state: Dictionary = {}
 	var restored_weather_override: String = ""
+	var restored_m9_world_json: String = ""
+	var restored_m9_bridge_json: String = ""
+	var restored_livelihoods_json: String = ""
+	var restored_maritime_state: Dictionary = {}
+	var restored_shipyard_state: Dictionary = {}
 
 	func _init(session: ValleySession) -> void:
 		_session = session
@@ -1722,6 +2123,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_player_needs_mode = &""
 		restored_weather_state = {}
 		restored_weather_override = ""
+		restored_m9_world_json = ""
+		restored_m9_bridge_json = ""
+		restored_livelihoods_json = ""
+		restored_maritime_state = {}
+		restored_shipyard_state = {}
 
 	func clear_staged_load() -> void:
 		restored_valley_map = {}
@@ -1729,6 +2135,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_player_needs_mode = &""
 		restored_weather_state = {}
 		restored_weather_override = ""
+		restored_m9_world_json = ""
+		restored_m9_bridge_json = ""
+		restored_livelihoods_json = ""
+		restored_maritime_state = {}
+		restored_shipyard_state = {}
 
 	func save_shared_dict() -> Dictionary:
 		var st_ser := {}
@@ -1758,6 +2169,20 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		}
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
+		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
+			out["m9_world_json"] = _session.m9_world.save_json()
+		if _session.m9_spell_bridge != null:
+			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
+			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+		if _session.maritime_sim != null:
+			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
+		elif not _session._staged_maritime_state.is_empty():
+			out["maritime_state"] = _session._staged_maritime_state.duplicate(true)
+		if _session.shipyard_sim != null:
+			out["shipyard_state"] = _session.shipyard_sim.export_state_dict(true)
+		elif not _session._staged_shipyard_state.is_empty():
+			out["shipyard_state"] = _session._staged_shipyard_state.duplicate(true)
 		if not _session.journey.is_empty():
 			out["journey"] = _session.journey.duplicate(true)
 		return out
@@ -1811,6 +2236,26 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_weather_state = (vs["weather_state"] as Dictionary).duplicate(true)
 		else:
 			restored_weather_state = {}
+		if vs.has("m9_world_json") and vs["m9_world_json"] is String:
+			restored_m9_world_json = String(vs["m9_world_json"])
+		else:
+			restored_m9_world_json = ""
+		if vs.has("m9_bridge_json") and vs["m9_bridge_json"] is String:
+			restored_m9_bridge_json = String(vs["m9_bridge_json"])
+		else:
+			restored_m9_bridge_json = ""
+		if vs.has("livelihoods_json") and vs["livelihoods_json"] is String:
+			restored_livelihoods_json = String(vs["livelihoods_json"])
+		else:
+			restored_livelihoods_json = ""
+		if vs.has("maritime_state") and vs["maritime_state"] is Dictionary:
+			restored_maritime_state = (vs["maritime_state"] as Dictionary).duplicate(true)
+		else:
+			restored_maritime_state = {}
+		if vs.has("shipyard_state") and vs["shipyard_state"] is Dictionary:
+			restored_shipyard_state = (vs["shipyard_state"] as Dictionary).duplicate(true)
+		else:
+			restored_shipyard_state = {}
 		_session.journey = (vs["journey"] as Dictionary).duplicate(true) if vs.get("journey") is Dictionary else {}
 		var cerr := CreatorRules.load_journey(_session.journey)  # b-classes: the creator chunk, byte-exact
 		if cerr != "":
@@ -1856,6 +2301,41 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			var wchk := WeatherClimateSim.new(1, "temperate_meadow", 0, false).import_state_dict(vs["weather_state"], true)
 			if not bool(wchk.get("ok", false)):
 				return "TRVL.weather_state invalid: %s" % String(wchk.get("error", "bad_weather"))
+		if vs.has("m9_world_json"):
+			if not (vs["m9_world_json"] is String):
+				return "TRVL.m9_world_json must be a String"
+			var pm9 := RealmRng.parse_json_safe(String(vs["m9_world_json"]))
+			if not bool(pm9.get("ok", false)) or not (pm9.get("value") is Dictionary):
+				return "TRVL.m9_world_json invalid JSON"
+			if String((pm9["value"] as Dictionary).get("format", "")) != M9WorldState.SCHEMA_FORMAT:
+				return "TRVL.m9_world_json invalid format"
+		if vs.has("m9_bridge_json"):
+			if not (vs["m9_bridge_json"] is String):
+				return "TRVL.m9_bridge_json must be a String"
+			var pbr2 := RealmRng.parse_json_safe(String(vs["m9_bridge_json"]))
+			if not bool(pbr2.get("ok", false)):
+				return "TRVL.m9_bridge_json invalid JSON"
+			var bchk := _M9Bridge.new(1).import_state_dict(pbr2["value"])
+			if not bool(bchk.get("ok", false)):
+				return "TRVL.m9_bridge_json invalid: %s" % String(bchk.get("error", "bad_bridge"))
+		if vs.has("livelihoods_json"):
+			if not (vs["livelihoods_json"] is String):
+				return "TRVL.livelihoods_json must be a String"
+			var pl2 := RealmRng.parse_json_safe(String(vs["livelihoods_json"]))
+			if not bool(pl2.get("ok", false)) or not (pl2.get("value") is Dictionary):
+				return "TRVL.livelihoods_json invalid JSON"
+		if vs.has("maritime_state"):
+			if not (vs["maritime_state"] is Dictionary):
+				return "TRVL.maritime_state must be a Dictionary"
+			var mchk := MaritimeShippingSim.new(1, 0).import_state_dict(vs["maritime_state"], true)
+			if not bool(mchk.get("ok", false)):
+				return "TRVL.maritime_state invalid: %s" % String(mchk.get("error", "bad_maritime"))
+		if vs.has("shipyard_state"):
+			if not (vs["shipyard_state"] is Dictionary):
+				return "TRVL.shipyard_state must be a Dictionary"
+			var schk := ShipyardArmadaSim.new(1, 0, 100).import_state_dict(vs["shipyard_state"], true)
+			if not bool(schk.get("ok", false)):
+				return "TRVL.shipyard_state invalid: %s" % String(schk.get("error", "bad_shipyard"))
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):

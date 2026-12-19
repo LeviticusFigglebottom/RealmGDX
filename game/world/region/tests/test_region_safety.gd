@@ -203,10 +203,14 @@ func _world_gates() -> void:
 	_ok(w.released and w.frames > 0, "W1 it is set down after %d ms (%d frames held)" % [w.ms, w.frames])
 	_ok(w.margin >= -0.02 and w.drift < 0.01, "W1 while held it never dropped under the design's ground (least %.3f m over it) nor moved (%.3f m), though told to run and jump" % [w.margin, w.drift])
 	var first_live := ""
+	var lives: Array[String] = []
 	for l in rg.log_lines:
 		if l.contains(" live: "):
-			first_live = l
-			break
+			if first_live == "":
+				first_live = l
+			if lives.size() < 3:
+				lives.append(l.left(260))
+	print("W1 diag: first lives: %s" % "\n  ".join(lives))
 	_ok(first_live.contains("block (1, 0) (2, 2) live"), "W1 the block under it was the first to come (%s)" % first_live.get_slice(" live:", 0))
 	await _frames(90)
 	_ok(_stands(vw, a) and a.is_on_floor() and Vector2(a.global_position.x - p1.x, a.global_position.z - p1.z).length() < 0.05, "W1 it stands on live ground where it was bound (%s)" % a.global_position)
@@ -258,6 +262,12 @@ func _world_gates() -> void:
 	b.move_dir = Vector3.ZERO
 	await _frames(90)
 	_ok(_stands(vw, a) and _stands(vw, c) and a.is_on_floor() and c.is_on_floor(), "W2 the two on foot stand on live ground (%s, %s)" % [a.global_position, c.global_position])
+	if not (_stands(vw, a) and _stands(vw, c) and a.is_on_floor() and c.is_on_floor()):
+		for q: RigActor in [a, c]:
+			var qp := q.global_position
+			print("W2 diag: %s held %s live %s floor %s y-ground %.2f" % [q.name, vw.is_held(q), vw.ground_live_at(qp.x, qp.z), q.is_on_floor(), qp.y - vw.ground_y_at(qp.x, qp.z)])
+		for l in rg.log_lines.slice(-40):
+			print("W2 diag log: " + l.left(220))
 	_ok(hb.is_physics_processing() and b.carrier == hb and absf(hb.global_position.y - vw.ground_y_at(hb.global_position.x, hb.global_position.z)) < 0.05
 			and Vector2(hb.global_position.x - p2.x, hb.global_position.z - p2.z).length() < 1.0, "W2 the horse stands on the ground with her rider, free to go (%s)" % hb.global_position)
 	_ok(vw.respawns == 0, "W2 the net caught nobody")

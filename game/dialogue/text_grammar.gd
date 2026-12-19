@@ -48,9 +48,9 @@ static var _shared: Object = null
 
 
 ## One grammar per process (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue.
-static func shared(theme: String = "fantasy") -> Object:
+static func shared(theme: String = "") -> Object:
 	if _shared == null:
-		_shared = load("res://dialogue/text_grammar.gd").new(theme)
+		_shared = load("res://dialogue/text_grammar.gd").new(theme if theme != "" else DataPacks.active_theme())
 	return _shared
 
 
@@ -62,10 +62,12 @@ func _init(theme: String = "fantasy") -> void:
 	voice = D.data("dialogue/voice.json")
 	quirk_hooks = D.data("dialogue/quirk_hooks.json")
 	var dir := D.root().path_join("themes/%s/dialogue" % theme)
-	for f in DirAccess.get_files_at(dir):
+	# Folder list and files through the layered resolver (docs/prod/packs/DESIGN.md): a pack can add a grammar
+	# file. With nothing layered this is the same listing and the same reads as before.
+	for f in DataPacks.files_at(dir):
 		if not f.ends_with(".json"):
 			continue
-		var d: Variant = D.load_path(dir.path_join(f))
+		var d: Variant = D.data("themes/%s/dialogue/%s" % [theme, f])
 		if not (d is Dictionary):
 			continue
 		if f == "lexicon.json":

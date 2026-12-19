@@ -394,6 +394,11 @@ static func _sources_hash() -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(("engine %s\n" % Engine.get_version_info().get("string", "")).to_utf8_buffer())
+	# A data pack or a non-default theme changes what is read here, so the one key function for design data,
+	# ShippedCache.data_key(), joins the key then (docs/prod/packs/README.md "Caches"). As shipped the key is
+	# what it was.
+	if DataPacks.content_key() != "":
+		ctx.update(("packs %s\n" % _Shipped.data_key()).to_utf8_buffer())
 	for f: String in files:
 		if f.ends_with(".gdc"):
 			var raw := FileAccess.get_file_as_bytes(f)

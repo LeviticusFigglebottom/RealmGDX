@@ -70,7 +70,8 @@ func _run() -> void:
 	while Time.get_ticks_msec() - t < 900000:
 		built = 0
 		for st2: Dictionary in sites:
-			if rg.find_child("SiteCollision_%s" % String(st2["id"]), true, false) != null:
+			var sn := rg.find_child("Site_%s" % String(st2["id"]), true, false) as Node3D
+			if rg.find_child("SiteCollision_%s" % String(st2["id"]), true, false) != null and sn != null and sn.visible:
 				built += 1
 		if built == sites.size():
 			break
@@ -132,6 +133,8 @@ func _run() -> void:
 		var mid := _ray(w, Vector3(step.x, y + 0.6, step.y), Vector3(best.x, y + 0.6, best.y))
 		if not mid.is_empty() and step.distance_to(best) > 1.0:
 			blocked += 1
+			print("       the way from %s's door is blocked at %s, %.1f m out of %.1f" % [b["id"], str(mid["position"]),
+				step.distance_to(Vector2((mid["position"] as Vector3).x, (mid["position"] as Vector3).z)), step.distance_to(best)])
 	_ok(roofless == 0, "a roof over every building (%d without)" % roofless)
 	_ok(door_off <= 0.3, "the ground before every front door is the building's level (worst %.2f m off)" % door_off)
 	_ok(blocked <= (rec["buildings"] as Array).size() / 4, "the way from a door to its street is open at knee height for most (%d blocked)" % blocked)

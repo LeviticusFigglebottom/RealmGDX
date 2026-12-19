@@ -87,7 +87,15 @@ static func from_chronicle(opts: Dictionary) -> Dictionary:
 	var dir := data_dir(opts)
 	var ch: Object = ClassDB.instantiate("Chronicle")
 	ch.set_threads(int(opts.get("threads", 6)))
-	if not ch.create(dir.path_join("presets/%s.json" % opts.get("preset", "old_empire")), int(opts.get("seed", 1)), dir.path_join("schema.json")):
+	# c-config: the journey's rule sets (key -> JSON text, JourneyKnobs.chronicle_sets) grow this Chronicle too.
+	var sets: Dictionary = opts.get("sets", {}) if opts.get("sets") is Dictionary else {}
+	var preset_p := dir.path_join("presets/%s.json" % opts.get("preset", "old_empire"))
+	var made := false
+	if sets.is_empty():
+		made = bool(ch.create(preset_p, int(opts.get("seed", 1)), dir.path_join("schema.json")))
+	else:
+		made = bool(ch.create_with(preset_p, int(opts.get("seed", 1)), dir.path_join("schema.json"), sets))
+	if not made:
 		push_error("SiteSource: Chronicle.create failed: " + str(ch.get_error()))
 		return {}
 	var serial := int(opts.get("settlement", 4))

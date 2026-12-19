@@ -10,15 +10,20 @@ const RegionPlanValidator := preload("res://world/region/region_plan_validator.g
 ## Golden digests, measured on Linux (Godot 4.8-beta5, x86_64). The planner uses only IEEE-exact arithmetic, so
 ## Windows must print the same. If data/biomes, data/world/region_rules.json or region_basin.json change on
 ## purpose, re-measure: the test prints the digests it got.
-## planner_rev 2 (format version 1 unchanged). The planner_rev 1 goldens (ad0d6ad7) were seed1 8c6d114a..., seed7
+## planner_rev 3 (format version 1 unchanged): the river's surface covers Belorgard's own bed above its falls (cloud
+## D's request, PLAN_WORLD.md 8a), which moves the river's levels and the elevation, hamlet heights and bridges
+## that follow them. Also depends on Belorgard's design ground (valley_landscape_builder.gd sample_height), which
+## the inputs sample for the seed. planner_rev 3 at 493e7cc4 (reach keys still in region_rules.json, so another
+## data_digest): seed1 38f2c583..., seed7 4ac182b2..., seed424242_tiny_cold 7b210d7e.... planner_rev 2 goldens (2d900ce6 to the fifth session's merge): seed1 56768f31...,
+## seed7 edf9d108..., seed424242_tiny_cold b8d57b97...; planner_rev 1 (ad0d6ad7): seed1 8c6d114a..., seed7
 ## 008b52e2..., seed424242_tiny_cold a61f8718...; README "Changes for consumers" says what moved.
 ## Re-measured for the cloud-L registry lane (3 new biomes, widened envelopes; docs/cloud/l/REGISTRY.md): the two
 ## default plans have the same content as before (seed1 56768f31..., seed7 edf9d108...); only inputs.data_digest
 ## moved. The tiny cold plan (b8d57b97...) now takes tundra instead of lakeland.
 const GOLDENS := {
-	"seed1_default": "4e75e7ccbef8d102aa48838e4b63e0c9c66908114c24b9ccca8fdadcfc8dd62c",
-	"seed7_default": "350dce4122c3916c0bbb4352ac49d124014b96b2876dba91177dc26f9958c009",
-	"seed424242_tiny_cold": "3769e5ead6d2163d3e3389488f88efdf32f8e00e431069335b3535dd9f713e8f",
+	"seed1_default": "6855936a1a6440063b0b0c1f88488314219f61e859da2f04342c0ef043c22d88",
+	"seed7_default": "eb49321df0561628e96b9ca551a5ded70ec4af3ac559ead6356c197fa03fc215",
+	"seed424242_tiny_cold": "092a3b07c419436289a0869900229a116071f32425b2b9651e2f86f16c309c30",
 }
 
 var _passed := 0
@@ -224,6 +229,60 @@ func _run() -> void:
 	var sy: PackedFloat32Array = plan["river"]["surface_y"]
 	_check(sy[0] > sy[b0] and sy[b0] > sy[b1] and sy[b1] > sy[sy.size() - 1], "[RGN-C6] the river falls all the way: north edge > basin in > basin out > south edge",
 			"%.2f %.2f %.2f %.2f" % [sy[0], sy[b0], sy[b1], sy[sy.size() - 1]])
+	# planner_rev 3: the water covers Belorgard's own bed along its reach above the falls (cloud D, PLAN_WORLD.md 8a).
+	var reach: Dictionary = inputs.get("basin_reach", {})
+	var rz := PackedFloat64Array(reach.get("z", []))
+	var rbed := PackedFloat64Array(reach.get("bed", []))
+	var steps0: Dictionary = (inputs["basin"]["river"]["surface_steps"] as Array)[0]
+	_check(rz.size() > 100 and rz.size() == rbed.size() and rz[0] < -250.0 and rz[rz.size() - 1] < float(steps0["z_below"]),
+			"[RGN-C7] the inputs carry Belorgard's bed from its north border down to the falls",
+			"%d stations, %s to %s" % [rz.size(), str(rz[0]) if rz.size() > 0 else "-", str(rz[rz.size() - 1]) if rz.size() > 0 else "-"])
+	var depth_r := float((inputs["rules"]["river"] as Dictionary).get("reach_depth_m", RegionPlan.REACH_DEPTH_M))
+	var top_bed := -INF
+	for v: float in rbed:
+		top_bed = maxf(top_bed, v)
+	# Seed 1: cloud D measured Belorgard's built field at the border, highest cell by the river's middle 18.0 m.
+	_check(int(plan["seed"]) == 1 and is_equal_approx(top_bed, 18.0) and float(sy[b0]) == 19.0,
+			"[RGN-C8] seed 1: the river comes into Belorgard at 19.0 m, its bed at the border (18.0 m, as D measured) + 0.95 m rounded up to 1/16 m",
+			"bed %.2f surface %.2f" % [top_bed, sy[b0]])
+	var covered := true
+	var cover_detail := ""
+	for i in range(b0, b1 + 1):
+		var need := -INF
+		for k in rz.size():
+			if rz[k] >= rpts[i].y:
+				need = maxf(need, rbed[k] + depth_r)
+		if sy[i] < need - 1.0 / 32.0 or (i > 0 and sy[i] > sy[i - 1]):
+			covered = false
+			cover_detail = "point %d z %.1f surface %.2f needs %.2f" % [i, rpts[i].y, sy[i], need]
+			break
+	_check(covered,
+			"[RGN-C9] along the reach the surface covers every bed below it by the depth and never rises downstream", cover_detail)
+	var made42 := _plan(42)
+	var p42: Dictionary = made42[0]
+	var bed42 := PackedFloat64Array((made42[1] as Dictionary)["basin_reach"]["bed"])
+	var top42 := -INF
+	for v: float in bed42:
+		top42 = maxf(top42, v)
+	var sy42: PackedFloat32Array = p42["river"]["surface_y"]
+	var b42 := int(p42["river"]["basin_range"][0])
+	_check(float(sy42[b42]) == ceilf((top42 + depth_r) * 16.0) / 16.0 and top42 != top_bed and _valid(p42, made42[1])["ok"],
+			"[RGN-C10] the level follows the seed's own ground (seed 42 has another bed, and its plan is valid)",
+			"seed 42 bed %.2f surface %.2f (seed 1 bed %.2f)" % [top42, sy42[b42], top_bed])
+	var low := plan.duplicate(true)
+	var low_sy: PackedFloat32Array = (low["river"]["surface_y"] as PackedFloat32Array).duplicate()
+	for i in range(0, b0 + 1):
+		low_sy[i] = minf(low_sy[i], RegionPlan.q16(float(steps0["surface_y"])) + float(b0 - i) * 0.0625)
+	for i in range(b0 + 1, b1 + 1):
+		low_sy[i] = minf(low_sy[i], RegionPlan.q16(float(steps0["surface_y"])))
+	low["river"]["surface_y"] = low_sy
+	low["digest"] = RegionPlan.compute_digest(low)
+	var low_errs: Array = _valid(low, inputs)["errors"]
+	var low_hit := false
+	for e: Variant in low_errs:
+		low_hit = low_hit or String(e).contains("does not cover Belorgard's bed")
+	_check(low_hit, "[RGN-C11] a plan whose river enters at Belorgard's upper water level (under the bed) is refused",
+			str(low_errs.slice(0, 3)))
 	builder = null
 
 	# ---------------------------------------------------------------- D. determinism
@@ -372,7 +431,7 @@ func _run() -> void:
 	for e: Variant in hr_errs:
 		hr_hit = hr_hit or String(e).contains("not on the valley's edge")
 	_check(_consumer_contract(cut_hr, inputs["rules"]) != "" and hr_hit, "[RGN-I2] the check and validator rule 6c bite: highroads turned to lanes are refused", str(hr_errs))
-	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node, node ids match their kinds, synthetic hamlets have settlement_id 0" % swept.size(), contract)
+	_check(contract == "", "[RGN-I1] on %d plans: a road at a basin gate is a highroad, the highroads from each gate run on to their own edge node on the bounds, node ids match their kinds, synthetic hamlets have settlement_id 0; hamlet ids are hub then hamlet_1.. without a gap, 3 or 4 outlying, none unplaced (start.place)" % swept.size(), contract)
 
 	# ---------------------------------------------------------------- H. purity of the sources
 	var forbidden := RegEx.new()
@@ -415,6 +474,7 @@ func _consumer_contract(plan: Dictionary, rules: Dictionary) -> String:
 		if String(ex["kind"]) == "road":
 			gates[String(ex["id"])] = true
 	var edges := {}
+	var half := float(plan["bounds"]["half_m"])
 	for nd: Dictionary in plan["nodes"]:
 		var id := String(nd["id"])
 		var k := String(nd["kind"])
@@ -422,6 +482,10 @@ func _consumer_contract(plan: Dictionary, rules: Dictionary) -> String:
 			out += "node %s kind %s; " % [id, k]
 		if k == edge_kind:
 			edges[id] = true
+			# RegionDesign runs a highroad on out of the valley square to the side its edge node lies on (within 1 m).
+			var p: Vector2 = nd["pos"]
+			if absf(absf(p.x) - half) > 0.01 and absf(absf(p.y) - half) > 0.01:
+				out += "edge node %s at %s is not on the bounds; " % [id, str(p)]
 		if k == gate_kind and not gates.has(id):
 			out += "gate node %s is no road exit; " % id
 	for rd: Dictionary in plan["roads"]:
@@ -462,6 +526,21 @@ func _consumer_contract(plan: Dictionary, rules: Dictionary) -> String:
 	for h: Dictionary in plan["hamlets"]:
 		if bool(h["synthetic"]) != (int(h["settlement_id"]) == 0):
 			out += "hamlet %s synthetic %s with settlement_id %d; " % [String(h["id"]), str(h["synthetic"]), int(h["settlement_id"])]
+	# start.place (data/config/schema.json enum hub, hamlet_1..hamlet_4): the hub first as "hub", then the outlying
+	# hamlets as hamlet_1.. in order with no gap, each its own node, never more than rules.hamlets.max_outlying (4),
+	# and none left unplaced (so hamlet_k is always the k-th nearest settlement given).
+	var hl: Array = plan["hamlets"]
+	var hr: Dictionary = rules["hamlets"]
+	if hl.is_empty() or String((hl[0] as Dictionary)["id"]) != "hub" or not bool((hl[0] as Dictionary)["hub"]):
+		out += "hamlets[0] is not the hub; "
+	for k in range(1, hl.size()):
+		var h: Dictionary = hl[k]
+		if String(h["id"]) != "hamlet_%d" % k or String(h["node"]) != String(h["id"]) or bool(h["hub"]):
+			out += "hamlets[%d] is %s (node %s), not hamlet_%d; " % [k, String(h["id"]), String(h["node"]), k]
+	if hl.size() - 1 < int(hr["min_outlying"]) or hl.size() - 1 > int(hr["max_outlying"]) or int(hr["max_outlying"]) != 4:
+		out += "%d outlying hamlets (rules %d..%d, start.place offers 4); " % [hl.size() - 1, int(hr["min_outlying"]), int(hr["max_outlying"])]
+	if (plan.get("stats", {}) as Dictionary).has("hamlets_unplaced"):
+		out += "%d hamlet(s) unplaced; " % int(plan["stats"]["hamlets_unplaced"])
 	return out
 
 

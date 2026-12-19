@@ -71,6 +71,38 @@ static func cfg() -> Dictionary:
 	return SettlementPlanner.rules().get("services", {})
 
 
+const _ThemeData = preload("res://themes/theme_data.gd")
+const WORDS_REL := "settlements/services.json"
+## Stand-ins with the same placeholders, used only when the theme ships no settlements/services.json "text" key.
+const _NEUTRAL_WORDS := {
+	"money": "%d", "buy": "Buy %s for %d", "buy_hint": "%d left. You hold %d.", "sell": "Sell %s for %d",
+	"sell_hint": "You carry %d.", "leave_stall": "Leave", "stall_title": "%s's Wares", "stall_title_anon": "Wares",
+	"stall_body": "Wares at %s's own prices.", "fact_purse": "You hold", "fact_stall_purse": "Seller holds",
+	"bed_title": "A Bed", "bed_body": "%s keeps a bed for travellers.", "bed_body_anon": "A bed for travellers.",
+	"fact_night": "A night", "sleep": "Sleep here", "sleep_hint": "Sleep until morning.", "not_tonight": "Not tonight",
+	"trade_title": "Trade", "bought": "You buy %s for %d.", "sold": "You sell %s for %d.", "no_trade_why": "No trade: %s.",
+	"no_trade": "No trade.", "rested": "Slept the night at %s for %d.", "rest_save": "%s — Rest",
+	"no_bed": "%s has no bed for you tonight (%d a night).",
+}
+
+
+## The active theme's word for a stall or bed card line (data/themes/<theme>/settlements/services.json "text",
+## through ThemeData; docs/prod/theme/AUDIT.md finding 53). Format strings keep their placeholders.
+static func word(key: String) -> String:
+	var t: Variant = _ThemeData.table(WORDS_REL).get("text", {})
+	if t is Dictionary and (t as Dictionary).has(key):
+		return String((t as Dictionary)[key])
+	return String(_NEUTRAL_WORDS.get(key, key))
+
+
+## The card spec with the theme's art-kit material, when it names one (else the card's own default).
+static func _with_material(spec: Dictionary) -> Dictionary:
+	var m := String(_ThemeData.table(WORDS_REL).get("card_material", ""))
+	if m != "":
+		spec["realm_material"] = m
+	return spec
+
+
 func _session() -> Object:
 	return host.get(&"session") if host != null else null
 
@@ -294,9 +326,9 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 		var gn := StringName(g)
 		var price := sf.buy_price(gn, mid)
 		var left := int(m.stock.get(gn, 0))
-		choices.append({"id": "buy:" + g, "text": "Buy %s for %d cp" % [ValleySurfaces.display_name(gn), price],
+		choices.append({"id": "buy:" + g, "text": word("buy") % [ValleySurfaces.display_name(gn), price],
 			"enabled": left > 0 and sf.coin_of(slot) >= price,
-			"hint": "%d left on the stall. Your purse holds %d cp." % [left, sf.coin_of(slot)]})
+			"hint": word("buy_hint") % [left, sf.coin_of(slot)]})
 	var sells := 0
 	var keys := ValleySurfaces.BASE_PRICES.keys()
 	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
@@ -305,16 +337,16 @@ func open_stall_card(pt: Dictionary, notice: Dictionary = {}) -> Dictionary:
 			continue
 		sells += 1
 		var sp := sf.sell_price(gk, mid)
-		choices.append({"id": "sell:" + String(gk), "text": "Sell %s for %d cp" % [ValleySurfaces.display_name(gk), sp],
-			"enabled": int(m.merchant_coin) >= sp, "hint": "You carry %d." % sf.goods_of(slot, gk)})
-	choices.append({"id": "leave", "text": "Leave the stall", "enabled": true, "hint": ""})
+		choices.append({"id": "sell:" + String(gk), "text": word("sell") % [ValleySurfaces.display_name(gk), sp],
+			"enabled": int(m.merchant_coin) >= sp, "hint": word("sell_hint") % sf.goods_of(slot, gk)})
+	choices.append({"id": "leave", "text": word("leave_stall"), "enabled": true, "hint": ""})
 	var seller := String(pt.get("seller", ""))
 	_card_ctx = {"kind": "stall", "pt": pt}
 	_ensure_card()
-	var res := _card.present({"title": ("%s's Stall" % seller.get_slice(" ", 0)) if seller != "" else "A Stall",
-		"subtitle": place_name(rec), "body": "Wares laid out at %s's own prices." % place_name(rec),
-		"facts": [{"k": "Your purse", "v": "%d cp" % sf.coin_of(slot)}, {"k": "Stall purse", "v": "%d cp" % int(m.merchant_coin)}],
-		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+	var res := _card.present(_with_material({"title": (word("stall_title") % seller.get_slice(" ", 0)) if seller != "" else word("stall_title_anon"),
+		"subtitle": place_name(rec), "body": word("stall_body") % place_name(rec),
+		"facts": [{"k": word("fact_purse"), "v": word("money") % sf.coin_of(slot)}, {"k": word("fact_stall_purse"), "v": word("money") % int(m.merchant_coin)}],
+		"notice": notice, "choices": choices, "show_hints": true}))
 	_sync_modal()
 	return res
 
@@ -327,14 +359,14 @@ func open_inn_card(pt: Dictionary) -> Dictionary:
 	var keeper := String(pt.get("seller", ""))
 	_card_ctx = {"kind": "bed", "pt": pt}
 	_ensure_card()
-	var res := _card.present({"title": "The Inn", "subtitle": place_name(rec),
-		"body": ("%s keeps a bed for travellers." % keeper) if keeper != "" else "A bed for travellers.",
-		"facts": [{"k": "A night", "v": "%d cp" % rate}, {"k": "Your purse", "v": "%d cp" % sf.coin_of(_slot())}],
+	var res := _card.present(_with_material({"title": word("bed_title"), "subtitle": place_name(rec),
+		"body": (word("bed_body") % keeper) if keeper != "" else word("bed_body_anon"),
+		"facts": [{"k": word("fact_night"), "v": word("money") % rate}, {"k": word("fact_purse"), "v": word("money") % sf.coin_of(_slot())}],
 		"choices": [
-			{"id": "sleep", "text": "Take a bed for the night", "enabled": sf.coin_of(_slot()) >= rate,
-				"hint": "Sleep until morning, warm and dry."},
-			{"id": "leave", "text": "Not tonight", "enabled": true, "hint": ""},
-		], "show_hints": true, "realm_material": "forge_iron"})
+			{"id": "sleep", "text": word("sleep"), "enabled": sf.coin_of(_slot()) >= rate,
+				"hint": word("sleep_hint")},
+			{"id": "leave", "text": word("not_tonight"), "enabled": true, "hint": ""},
+		], "show_hints": true}))
 	_sync_modal()
 	return res
 
@@ -360,10 +392,10 @@ func _on_choice(id: String) -> void:
 	_foley(&"coin_clink" if bool(r["ok"]) else &"button_click")
 	var line := ""
 	if bool(r["ok"]):
-		line = ("You buy %s for %d cp." if op == "buy" else "You sell %s for %d cp.") % [ValleySurfaces.display_name(StringName(good)), absi(int(r["paid"]))]
+		line = word("bought" if op == "buy" else "sold") % [ValleySurfaces.display_name(StringName(good)), absi(int(r["paid"]))]
 	else:
-		line = "No trade: %s." % String(r["error"]) if String(r["error"]) != "" else "No trade."
-	open_stall_card(pt, {"title": "Trade", "text": line})
+		line = word("no_trade_why") % String(r["error"]) if String(r["error"]) != "" else word("no_trade")
+	open_stall_card(pt, {"title": word("trade_title"), "text": line})
 
 
 ## The inn's rest for the host's slot, the way LivingValley.action_rest_tavern does the Flagon's.
@@ -375,11 +407,11 @@ func rest_here(pt: Dictionary) -> Dictionary:
 	_reconcile(slot)
 	if bool(r["ok"]):
 		ValleyOrientation.after_rest(host, int(r["rest_count_before"]))
-		_toast("Slept the night at the inn of %s for %d cp." % [place_name(pt["rec"]), int(r["paid"])])
+		_toast(word("rested") % [place_name(pt["rec"]), int(r["paid"])])
 		if host.has_method(&"request_valley_autosave"):
-			host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, "%s — Inn Rest" % place_name(pt["rec"]), true)
+			host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("rest_save") % place_name(pt["rec"]), true)
 	else:
-		_toast("The inn of %s has no bed for you tonight (%d cp a night)." % [place_name(pt["rec"]), int(r["rate"])])
+		_toast(word("no_bed") % [place_name(pt["rec"]), int(r["rate"])])
 	return r
 
 

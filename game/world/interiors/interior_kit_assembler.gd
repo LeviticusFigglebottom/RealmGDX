@@ -84,6 +84,13 @@ static func load_vocab(data_dir := "") -> Dictionary:
 	if _vocab_cache.has(ddir):
 		return (_vocab_cache[ddir] as Dictionary).duplicate(true)
 	var vpath := ddir.path_join("structures/_vocab.json")
+	var layered := DataPacks.overlaid_rel(vpath)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		var merged_vocab: Dictionary = merged if merged is Dictionary else {}
+		_vocab_cache[ddir] = merged_vocab
+		return merged_vocab.duplicate(true)
 	if not FileAccess.file_exists(vpath):
 		push_warning("InteriorKitAssembler: missing vocab file %s" % vpath)
 		return {}

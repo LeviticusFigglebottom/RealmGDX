@@ -294,9 +294,9 @@ func normalize_caster(caster: Dictionary) -> Dictionary:
 
 	var law_abiding := bool(caster.get("law_abiding", lawful >= 45 or (honest >= 45 and loyal >= 35) or caution >= 70))
 	return {
-		"id": String(caster.get("id", "npc_caster")),
-		"name": String(caster.get("name", "NPC Caster")),
-		"archetype": String(caster.get("archetype", "village_caster")),
+		"id": str(caster.get("id", "npc_caster")),
+		"name": str(caster.get("name", "NPC Caster")),
+		"archetype": str(caster.get("archetype", "village_caster")),
 		"has_licence": bool(caster.get("has_licence", false)),
 		"law_abiding": law_abiding,
 		"accept_outlaw_bounty": bool(caster.get("accept_outlaw_bounty", false)),

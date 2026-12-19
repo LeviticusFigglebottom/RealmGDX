@@ -12,6 +12,7 @@ extends SceneTree
 
 const D := preload("res://world/region/region_design.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
+const DC := preload("res://tools/perf/draw_call_count.gd")
 
 var fails := 0
 var passes := 0
@@ -76,6 +77,175 @@ static func _mm_box(mmi: MultiMeshInstance3D) -> AABB:
 	return box
 
 
+## Surfaces of the MeshInstance3Ds under a site's node: its draw calls in the colour pass.
+## The farmstead's views (PADS.md section 8, and two from afar), counted: [name, eye, looking at, far plane].
+static func _views(rg: RegionPager, st: Dictionary) -> Array:
+	var y := float(st["y"])
+	var c: Vector2 = st["pos"]
+	var door: Vector2 = st["door"]
+	var d := rg.design
+	return [["1 the way in", Vector3(695.5, y - 0.5 + 1.7, 186.5), Vector3(695.5, y + 2.0, 218.0), 400.0],
+		["2 the yard", Vector3(695.5, y + 1.7, 208.5), Vector3(door.x, y + 1.5, door.y), 400.0],
+		["4 from 60 m", Vector3(740.0, d.design_height(740.0, 170.0) + 1.7, 170.0), Vector3(c.x, y + 2.0, c.y), 400.0],
+		["far 450 m", Vector3(250.0, d.design_height(250.0, 150.0) + 1.7, 150.0), Vector3(c.x, y + 2.0, c.y), 2000.0],
+		["far 1.2 km", Vector3(-500.0, d.design_height(-500.0, 218.0) + 1.7, 218.0), Vector3(c.x, y + 2.0, c.y), 2000.0]]
+
+
+func _count_views(root_n: Node, views: Array, only: Array) -> Dictionary:
+	var dc := DC.new()
+	dc.collect(root_n)
+	var out := {}
+	for v: Array in views:
+		if not String(v[0]) in only:
+			continue
+		var eye: Vector3 = v[1]
+		var dir: Vector3 = (v[2] as Vector3) - eye
+		var yaw := atan2(-dir.x, -dir.z)
+		var pitch := atan2(dir.y, Vector2(dir.x, dir.z).length())
+		var r := dc.count(DC.camera_heading(eye, yaw, pitch, 52.0, 16.0 / 9.0, 0.05, float(v[3])))
+		out[v[0]] = [int(r["total"]), r["sites"], int(r.get("shadow_total", 0))]
+	return out
+
+
+static func _site_draws(n: Node) -> int:
+	var d := 0
+	for ch in n.get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
+			d += (ch as MeshInstance3D).mesh.get_surface_count()
+	return d
+
+
+func _sites(rg: RegionPager, at: Array) -> void:
+	var design := rg.design
+	if design.sites.is_empty():
+		_ok(false, "the design holds a site")
+		return
+	var t0 := Time.get_ticks_msec()
+	while not rg.far_sites_ready() and Time.get_ticks_msec() - t0 < 300000:
+		await process_frame
+	var st: Dictionary = design.sites[0]
+	var c: Vector2 = st["pos"]
+	var y := float(st["y"])
+	var owner := rg.block_at(c.x, c.y)
+	var run: RegionPager.SiteRun = owner.runs[0]
+	var folded := func(m: ShaderMaterial) -> bool:
+		var lm: PackedInt32Array = m.get_shader_parameter(&"live_mask")
+		return lm.size() == 4 and (lm[run.slot >> 5] >> (run.slot & 31)) & 1 != 0
+	var fs: MeshInstance3D = rg.far_sites.get(owner.page.id)
+	var fmat: ShaderMaterial = fs.mesh.surface_get_material(0) if fs != null else null
+	var fv := (fs.mesh as ArrayMesh).surface_get_array_len(0) if fs != null else 0
+	var box := fs.get_aabb() if fs != null else AABB()
+	var reads: Array = rg.stats.get("site_read_us", [])
+	var read_max := 0
+	var read_sum := 0
+	for u: int in reads:
+		read_max = maxi(read_max, u)
+		read_sum += u
+	_ok(fs != null and fs.visible and fs.is_inside_tree() and owner.state == RegionPager.IDLE and not folded.call(fmat),
+		"the farmstead's stand-in %s is in the tree %d ms after the far ground, before its block is live (block %s; %d vertices, box %s to %s, %.0f ms on a worker; prefab surfaces read back in %d main-thread steps, %d us at most, %d us in all)" % [
+		fs.name if fs != null else "-", Time.get_ticks_msec() - t0, owner.state, fv, box.position, box.end, float(rg.far_stats.get("site_ms", 0.0)), reads.size(), read_max, read_sum])
+	# Massing: the stand-in rises over the yard to the buildings' roofs and its top at the yard is the yard's level.
+	var hi_house := -INF
+	var at_yard := 0
+	var va: PackedVector3Array = (fs.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] if fs != null else PackedVector3Array()
+	var na: PackedVector3Array = (fs.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_NORMAL] if fs != null else PackedVector3Array()
+	var hp: Vector2 = (st["parts"] as Array)[0]["pos"]
+	for k in va.size():
+		if na[k].y > 0.99 and Vector2(va[k].x, va[k].z).distance_to(hp) < 3.0:
+			hi_house = maxf(hi_house, va[k].y)
+		if na[k].y > 0.99 and absf(va[k].y - (y - RegionSites.FAR_YARD_SINK)) < 0.001:
+			at_yard += 1
+	_ok(hi_house > y + 3.0 and at_yard > 0, "the stand-in stands up to %.2f m over the house (%.2f m over the yard) and lies %.2f m under the yard's level (%.2f m) over the yard (%d vertices)" % [hi_house, hi_house - y, RegionSites.FAR_YARD_SINK, y, at_yard])
+	var bits := PackedInt32Array([run.slot])
+	var a1 := rg.sites_kit.far_arrays([st], bits)
+	var a2 := rg.sites_kit.far_arrays([st], bits)
+	_ok(_sha(a1) == _sha(a2) and (a1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == fv, "the stand-in is the same made twice (%s)" % _sha(a1))
+	var views := _views(rg, st)
+	var far_views := _count_views(rg.get_parent(), views, ["far 450 m", "far 1.2 km"])
+	print("     counted, block not live (total, sites {live, far, smoke}, shadow passes): %s" % str(far_views))
+	# Cloud F's settlements stand on other pages, each page's stand-ins one call more: the farmstead's page draws one.
+	var other_pages := 0
+	for pp: Vector2i in rg.far_sites:
+		if pp != owner.page.id and (rg.far_sites[pp] as Node3D).visible:
+			other_pages += 1
+	_ok(int(far_views["far 450 m"][1]["far"]) >= 1 and int(far_views["far 1.2 km"][1]["far"]) >= 1 and int(far_views["far 1.2 km"][1]["far"]) <= 1 + other_pages and fs.visible,
+		"from 450 m and 1.2 km the farmstead is its stand-in: 1 draw call for its page (the stand-ins in view: %d and %d calls, one a page; %d other page(s) with settlements)" % [int(far_views["far 450 m"][1]["far"]), int(far_views["far 1.2 km"][1]["far"]), other_pages])
+	var smoke: MultiMeshInstance3D = rg.site_smoke.get(owner.page.id)
+	print("     chimney smoke of page %s: %s" % [owner.page.id, ("%d puffs, 1 MultiMesh" % smoke.multimesh.instance_count) if smoke != null else "none (no chimney cap on its buildings)"])
+	# Before and after: the same site built with each part its own mesh (as before) and merged per material.
+	var ow := rg.overworld
+	var old := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), false)
+	var new := rg.sites_kit.build(st, true, ow.material(), ow.glow_material(), true)
+	var d_old := _site_draws(old["node"])
+	var d_new := _site_draws(new["node"])
+	var shadow_old := 0
+	for ch in (old["node"] as Node).get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			shadow_old += (ch as MeshInstance3D).mesh.get_surface_count()
+	var shadow_new := 0
+	for ch2 in (new["node"] as Node).get_children():
+		if ch2 is MeshInstance3D and (ch2 as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			shadow_new += (ch2 as MeshInstance3D).mesh.get_surface_count()
+	_ok((not rg.merge_sites or (bool(new["merged"]) and d_new <= 2 and d_new < d_old)) and (new["body"] as StaticBody3D) != null,
+		"the farmstead live (merge_sites %s): %d draw calls if merged per material (%d meshes; %d of them cast shadows, a draw per cascade each), %d each part its own mesh (%d meshes, %d casting); built in %.1f ms on the worker merged, %.1f ms per part" % [
+		rg.merge_sites, d_new, (new["node"] as Node).get_child_count(), shadow_new, d_old, (old["node"] as Node).get_child_count(), shadow_old, float(new["ms"]), float(old["ms"])])
+	for r: Dictionary in [old, new]:
+		(r["node"] as Node).free()
+		(r["body"] as Node).free()
+	# Live: the site is merged, its stand-in folded away in the step that commits it; let go: the stand-in is back.
+	at[0] = Vector3(c.x, y + 2.0, c.y)
+	t0 = Time.get_ticks_msec()
+	var both := 0                            # frames with the site drawn live and its stand-in unfolded
+	var none := 0                            # frames with neither
+	var sname := NodePath("Site_%s" % String(st["id"]))
+	while Time.get_ticks_msec() - t0 < 600000 and run.state != RegionPager.LIVE:
+		await process_frame
+		var live := owner.root != null and owner.root.get_node_or_null(sname) != null
+		var shown: bool = fs.visible and not folded.call(fmat)
+		both += 1 if live and shown else 0
+		none += 1 if not live and not shown else 0
+	var t_site := Time.get_ticks_msec() - t0
+	var sn := owner.root.get_node_or_null(sname) if owner.root != null else null
+	var sd: Array = rg.stats.get("site_draws", [])
+	var steps: Array = rg.stats.get("site_step_us", [])
+	var masks: Array = rg.stats.get("site_mask_us", [])
+	var want_draws := 2 if rg.merge_sites else d_old
+	_ok(owner.state == RegionPager.LIVE and sn != null and _site_draws(sn) <= want_draws and not sd.is_empty() and (int(sd[-1]) > 0) == rg.merge_sites,
+		"the live farmstead (live %d ms after it was asked for) draws %d call(s) (%s; per site task %s, negative: not merged)" % [t_site, _site_draws(sn) if sn != null else -1, str((sn.get_children() if sn != null else []).map(func(n: Node) -> String: return String(n.name))), str(sd)])
+	_ok(both == 0 and none == 0 and folded.call(fmat) and not fs.visible,
+		"while it is live its stand-in is folded away and hidden (the only site of its page): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
+	if sn == null:
+		return
+	# The views close by, counted with the site merged and again with it as before (each part its own mesh).
+	var near := ["1 the way in", "2 the yard", "4 from 60 m"]
+	var after := _count_views(rg.get_parent(), views, near)
+	var old2 := rg.sites_kit.build(st, true, rg.overworld.material(), rg.overworld.glow_material(), not rg.merge_sites)
+	sn.visible = false
+	owner.root.add_child(old2["node"] as Node)
+	(old2["node"] as Node).name = "Site_other"
+	var before := _count_views(rg.get_parent(), views, near)
+	(old2["node"] as Node).free()
+	(old2["body"] as Node).free()
+	sn.visible = true
+	print("     counted, the farmstead live (total, sites {live, far, smoke}, shadow passes): as built (%s) %s; %s %s" % ["merged" if rg.merge_sites else "each part its own mesh, the prefabs' shared", str(after), "each part its own mesh" if rg.merge_sites else "merged per material (merge_sites)", str(before)])
+	var worst_step := 0
+	var shapes: Array = rg.stats.get("site_shape_us", [])
+	var shape_sum := 0
+	for u2: int in steps + masks + shapes:
+		worst_step = maxi(worst_step, u2)
+	for u3: int in shapes:
+		shape_sum += u3
+	var all_steps: Array = steps + masks + shapes
+	all_steps.sort()
+	var p95: int = all_steps[int(all_steps.size() * 0.95)] if not all_steps.is_empty() else 0
+	_ok(p95 < 1000 and int(steps.max()) < 1000, "the site's main-thread steps stay under a millisecond: its commit %s us, 95 %% of all its steps under %d us (worst %d us on this shared box; its collision in %d steps of %d triangles, %d us in all)" % [str(steps), p95, worst_step, shapes.size(), RegionSites.SHAPE_TRIS, shape_sum])
+	at[0] = Vector3(1.0e6, 5, 0)
+	t0 = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000 and (rg._all_blocks.any(func(b: RegionPager.Block) -> bool: return b.state != RegionPager.IDLE) or not rg._commit.is_empty()):
+		await process_frame
+	_ok(owner.state == RegionPager.IDLE and fs.visible and not folded.call(fmat), "let go: the stand-in is back (visible %s, mask %s)" % [fs.visible, str(fmat.get_shader_parameter(&"live_mask"))])
+
+
 func _run() -> void:
 	var counter := ErrCount.new()
 	OS.add_logger(counter)
@@ -107,6 +277,9 @@ func _run() -> void:
 	var ext := design.extent()
 	var rb := ring.get_aabb() if ring != null else AABB()
 	_ok(ring != null and absf(rb.position.x + ext.end.x + 768.0) < 0.01 and absf(rb.end.x - ext.end.x - 768.0) < 0.01, "the far ring runs from the open pages' edge (%.0f m) to %.0f m and stands up to %.0f m high" % [ext.end.x, rb.end.x, rb.end.y])
+
+	# ---- the sites: a stand-in from afar, few draw calls when live (PADS.md section 9)
+	await _sites(rg, at)
 
 	# ---- pure, and the same from both paths
 	var pages: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, -1), Vector2i(2, 2), Vector2i(-1, 1)]

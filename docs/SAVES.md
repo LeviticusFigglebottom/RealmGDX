@@ -323,9 +323,12 @@ folders) to a chunk.
 | `**/combat/vitals.gd` | `BUBL/ACTR` | world | |
 | `**/core/commands/game_command.gd` | `JRNL` | world | commands are journal entries (§15.3) |
 | `game/core/data_root.gd` | `none:data-loader` | - | unified portable data root (`load_json`) |
+| `game/themes/theme_data.gd` | `none:data-loader` | - | active-theme data paths over `DataRoot.load_json` (c-theme, B5) |
+| `game/core/data_packs.gd` | `none:data-loader` | - | layered data-pack resolver over `DataRoot` (`load_json`); reads design data and packs, writes nothing |
 | `game/core/client_prefs_store.gd` | `none:client-prefs` | - | per-slot `prefs_<slot>.cfg` and `host_prefs.cfg` outside world saves (MULTIPLAYER_READY rule 10) |
 | `game/core/client_prefs_store.gd::to_dict` | `PLYR` | slot | mirrors player-scope prefs into `PLYR` slot section |
 | `game/core/client_prefs_store.gd::from_dict` | `PLYR` | slot | restores mirrored player-scope prefs from `PLYR` slot section |
+| `game/core/balance_telemetry.gd` | `none:debug-log` | - | opt-in local balance telemetry JSONL sidecar (G-40; never enters save) |
 | `game/core/input_binder.gd` | `none:client-prefs` | - | per-slot `bindings_<slot>.cfg` keybind overrides outside world saves |
 | `game/ui/screens/onboarding_overlay.gd` | `none:client-prefs` | - | per-slot `onboarding_<slot>.cfg` arrival guidance state outside world saves |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |
@@ -345,7 +348,10 @@ folders) to a chunk.
 | `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md) |
 | `game/people/creator/creator_rules.gd` | `TRVL` | mixed | character creator chunk (`realm-creator/1`: name, appearance, lifepath, discipline, derived, digest) inside the shared section's `journey` (`creator`, `creator_slot`, per-slot `creator_slots`); docs/slice/creator/SCHEMA.md section 5 |
 | `game/scenes/valley/valley_people_save.gd` | `ENVELOPE` | - | WS5b valley adapters (shared section 255, typed canonical JSON, no `var_to_bytes`): `CRIM` (Belorgard's PersonStore, dialogue memories, barks, deed log; Crime page `CcSession`), `NOTB` (notice board proclamations + M5 `SituationDensityDirector`), `ECON` (Council `M8Session`) |
+| `game/scenes/valley/valley_deed_consequences.gd` | `none:derived` | - | read-only Chronicle settlement/situation snapshot helper (`snapshot`) for deed-consequence tracking |
+| `game/world/realm/realm_collectors.gd` | `NOTB` | mixed | section 255 collector schedule & per-slot `to_dict`/`from_dict` tithe/toll visit log (`cloud-m-all`) |
 | `game/scenes/valley/valley_mount_save.gd` | `TRVL` | mixed | prod-mount valley adapter `valley_mounts` (typed canonical JSON, no `var_to_bytes`): per slot the horses owned, each one's state (`stabled` / `at_large` / `ridden`), position (whole cm) and facing (mrad), stamina (tenths); live capture `ValleyMounts.capture_slot`, applied after the world is ready |
+| `game/combat/warband/war_band_save.gd` | `TRVL` | mixed | P5 war band adapter `valley_warband` (typed canonical JSON, no `var_to_bytes`): per slot `WarBand.slot_to_dict`: the members (companions and hired retainers, health in tenths, kit), the order in force, the HOLD point (whole cm) and facing (mrad), battle morale (milli); bodies are not saved, `ValleyWarBand` puts them back around the leader |
 | `game/scenes/inn/inn_evening.gd` | `BUBL/ACTR` | world | InnEvening quick-save bubble state adapter (`AutosaveManager` -> `BUBL`) |
 | `game/combat/m9_armour_materials.gd` | `BUBL/ACTR` | world | M9 material-derived armour wear, denting & conductivity state |
 | `game/combat/m9_directional_combat.gd` | `BUBL/ACTR` | world | M9 4-way directional combat guard/poise/stamina state |
@@ -382,6 +388,8 @@ folders) to a chunk.
 | `game/stealth/stealth_sim.gd` | `BUBL/STLH` | world | light, sound, and witness awareness state |
 | `game/quests/player_quest_log.gd` | `PLYR` | slot | per-slot quest journal, bookmarks, and rumours |
 | `game/quests/orientation/orientation_line.gd` | `PLYR` | slot | prod-quest: the orientation questline "The Road In" (subsystem `orientation`): per-slot step, counters, discipline flavour, steps done / set aside, rewards paid (coin total, item ids as hex), pins; canonical JSON, no `var_to_bytes`; `read_slot_from_save` reads it back from a save for the Flagon's interior card |
+| `game/scenes/valley/valley_rank_verbs.gd` | `PLYR` | slot | P5 rank verbs (subsystem `rank_verbs`): per slot the last Chronicle day each rank verb was used (cooldowns), paid shifts and their pay, unpaid watches, requisitions; canonical JSON, no `var_to_bytes` |
+| `game/scenes/valley/valley_manor.gd` | `ECON` | mixed | P5 manor live (subsystem `manor`): section 255 the ManorEstateSim counters, settlement roll, command history and raid log; each slot's section its own estates, retainers (hex64 keys, `$i64` ids) and the wrapper's numbers (days, levy, last weekly sheet, raid risk); staged and re-imported slot by slot |
 | `game/quests/quest_director.gd` | `QDIR` | mixed | shared Chronicle situation-to-quest bindings |
 | `game/quests/m5_beat_engine.gd` | `QDIR` | mixed | multi-beat quest stage progression and resolutions |
 | `game/quests/density_director.gd` | `QDIR` | mixed | shared density director + per-slot pacing state |

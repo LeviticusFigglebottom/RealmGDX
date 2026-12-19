@@ -1,0 +1,165 @@
+class_name ThemeData
+extends RefCounted
+## Caller-side accessor for the active theme's data folder, `data/themes/<active>/` (B5 / M10,
+## docs/prod/theme/AUDIT.md finding 1-5). Callers ask for a path *inside* the theme ("structures/heraldry.json")
+## and never spell `themes/fantasy/`.
+##
+## The active id follows `GameSession.theme_id` (its setter calls `set_active`). A file the active theme does
+## not ship falls back to the default theme's copy, so a partial pack still boots. This is a stand-in for the
+## layered resolver (core -> data/themes/<active>/ -> user://mods/<pack>/) the c-packs lane owns: when that
+## lands, `resolve_rel` / `load_json` should delegate to it and this file shrinks to a shim.
+##
+## Under the default theme every path is exactly the old literal, so fantasy output is byte-identical.
+
+const DEFAULT_ID := "fantasy"  # theme-lint: ok (the one home of the default theme id; schema.json "theme")
+
+static var _active := DEFAULT_ID
+## theme id -> folder laid out like `data/themes/<id>/`, read ahead of the data root. The slot the layered
+## resolver fills for a pack's theme folder; headless tests point it at a fixture (themes/tests/fixtures/).
+static var _pack_roots: Dictionary = {}
+static var _tables: Dictionary = {}       # "<theme>|<data root>|<sub>" -> parsed document (cached_json)
+static var _lock := Mutex.new()           # cached_json may be reached from planner worker tasks
+
+
+## The active theme id ("fantasy" unless a session chose another).
+static func active_id() -> String:
+	return _active
+
+
+## Sets the active theme id. Empty or malformed ids (anything but a-z, 0-9, '_') fall back to the default.
+static func set_active(theme_id: String) -> String:
+	_active = normalize(theme_id)
+	return _active
+
+
+static func normalize(theme_id: String) -> String:
+	var t := theme_id.strip_edges().to_lower()
+	if t == "":
+		return DEFAULT_ID
+	for i in t.length():
+		var c := t.unicode_at(i)
+		var ok := (c >= 97 and c <= 122) or (c >= 48 and c <= 57) or c == 95
+		if not ok:
+			return DEFAULT_ID
+	return t
+
+
+## `themes/<theme>/<sub>` relative to the data root (no fallback; `theme` defaults to the active one).
+static func rel(sub: String, theme_id: String = "") -> String:
+	var t := _active if theme_id == "" else normalize(theme_id)
+	var s := sub.trim_prefix("/")
+	return "themes/%s" % t if s == "" else "themes/%s/%s" % [t, s]
+
+
+## The theme-relative path to read: the active theme's copy when it exists under `base_dir` (default: the
+## data root), else the default theme's. Returns a path relative to the data root.
+static func resolve_rel(sub: String, base_dir: String = "") -> String:
+	var want := rel(sub)
+	if _active == DEFAULT_ID:
+		return want
+	var root := base_dir.strip_edges()
+	if root == "":
+		root = DataRoot.dir()
+	var full := root.path_join(want)
+	if FileAccess.file_exists(full) or DirAccess.dir_exists_absolute(full):
+		return want
+	return rel(sub, DEFAULT_ID)
+
+
+## Loads `<sub>` from the active theme (falling back to the default theme) via `DataRoot.load_json`.
+## THE ONE SWAP POINT for the c-packs resolver (docs/prod/theme/README.md "Meeting c-packs"): this and
+## `resolve_rel` become `DataRoot.load_json(DataPacks.theme_rel(sub))` / `DataPacks.theme_rel(sub)`, `set_active`
+## also calls `DataPacks.set_active_theme`, and `set_pack_root` becomes `DataPacks.configure({pack_dirs})` in tests.
+## Every caller (table, int_table, cached_json, dir_path) stays as it is.
+static func load_json(sub: String) -> Variant:
+	var v: Variant = null
+	var root := String(_pack_roots.get(_active, ""))
+	if root != "":
+		v = DataRoot.load_json(root.path_join(sub.trim_prefix("/")))
+		if v != null:
+			return v
+	v = DataRoot.load_json(rel(sub))
+	if v == null and _active != DEFAULT_ID:
+		v = DataRoot.load_json(rel(sub, DEFAULT_ID))
+	return v
+
+
+## Absolute folder for `<sub>` (e.g. "ui"), with the same fallback as `resolve_rel`.
+static func dir_path(sub: String) -> String:
+	return DataRoot.path(resolve_rel(sub))
+
+
+## `load_json(sub)` parsed once per theme and shared: callers read it, never change it. Planner tables
+## (quest resolution branches, chronicle tag labels...) come through here.
+static func cached_json(sub: String) -> Variant:
+	var key := "%s|%s|%s" % [_active, DataRoot.dir(), sub]
+	_lock.lock()
+	if not _tables.has(key):
+		var v: Variant = load_json(sub)
+		if v == null:
+			push_warning("ThemeData: no %s for theme '%s'" % [sub, _active])
+		_tables[key] = v
+	var res: Variant = _tables[key]
+	_lock.unlock()
+	return res
+
+
+## `cached_json(sub)` when it is a Dictionary, else {}.
+static func table(sub: String) -> Dictionary:
+	var v: Variant = cached_json(sub)
+	return v if v is Dictionary else {}
+
+
+## `table(sub)` with every whole-number float turned back into an int (JSON has one number type), for tables
+## that were integer-only GDScript constants: same values, same types, so their text and digests do not move.
+static func int_table(sub: String) -> Dictionary:
+	var key := "%s|%s|%s|ints" % [_active, DataRoot.dir(), sub]
+	_lock.lock()
+	var hit: Variant = _tables.get(key)
+	_lock.unlock()
+	if hit is Dictionary:
+		return hit
+	var out: Variant = ints(table(sub))
+	_lock.lock()
+	_tables[key] = out
+	_lock.unlock()
+	return out
+
+
+## A copy of `v` with whole-number floats (|x| < 2^53) as ints, through Dictionaries and Arrays.
+static func ints(v: Variant) -> Variant:
+	if v is float:
+		var f: float = v
+		if f == floorf(f) and absf(f) < 9007199254740992.0:
+			return int(f)
+		return f
+	if v is Dictionary:
+		var d := {}
+		for k: Variant in v:
+			d[k] = ints(v[k])
+		return d
+	if v is Array:
+		var a := []
+		for x: Variant in v:
+			a.append(ints(x))
+		return a
+	return v
+
+
+## Serves theme `theme_id`'s documents from `dir` (a folder laid out like data/themes/<id>/) ahead of the
+## data root; "" removes it. Clears the cached tables.
+static func set_pack_root(theme_id: String, dir: String) -> void:
+	var t := normalize(theme_id)
+	_lock.lock()
+	if dir.strip_edges() == "":
+		_pack_roots.erase(t)
+	else:
+		_pack_roots[t] = dir.strip_edges()
+	_tables.clear()
+	_lock.unlock()
+
+
+static func clear_cache() -> void:
+	_lock.lock()
+	_tables.clear()
+	_lock.unlock()

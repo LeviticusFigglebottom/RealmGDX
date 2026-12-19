@@ -7,7 +7,16 @@ const FORMAT := "realm-region-plan"
 const VERSION := 1
 ## Planner revision (additive key `planner_rev`, PLAN_FORMAT.md section 1): goes up when the planner's output for the
 ## same inputs changes while the layout (VERSION) stays the same. 1 = plans without the key (commit ad0d6ad7).
-const PLANNER_REV := 2
+const PLANNER_REV := 3
+
+## Belorgard's reach above its falls (planner_rev 3): the water covers the bed by REACH_DEPTH_M; the bed is sampled
+## every REACH_STEP_M along the river, the highest ground within REACH_PROBE_M of its middle. Defaults in code, not in
+## data/world/region_rules.json: every data/world/*.json is part of the shipped caches' key (core/shipped_cache.gd
+## DATA_DIRS), so a new key there would rename every shipped cache although the region is off. A rules file may
+## still override them as `river.reach_depth_m`, `reach_step_m`, `reach_probe_m` (then data_digest moves too).
+const REACH_DEPTH_M := 0.95
+const REACH_STEP_M := 0.5
+const REACH_PROBE_M := 1.5
 
 ## Quantisation steps (PLAN_FORMAT.md section 3).
 const Q_POS := 16.0        # positions, lengths, heights: 1/16 m

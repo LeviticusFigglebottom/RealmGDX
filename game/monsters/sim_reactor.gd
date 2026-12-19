@@ -79,6 +79,11 @@ func emit_fire_deed(culprit_species: String, provoked_by_slot: int, blame_slot: 
 
 
 static func _read_json_abs(path: String) -> Dictionary:
+	var layered := DataPacks.overlaid_rel(path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		return merged if merged is Dictionary else {}
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return {}

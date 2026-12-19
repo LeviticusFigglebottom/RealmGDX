@@ -16,6 +16,19 @@ const SIDES: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -
 var fails := 0
 var rg: RegionPager
 var bel: VoxelTerrainField
+var hold_base_ms := -1                   # the first hold: arrivals on the site until its block is live, nothing slowed
+
+
+class ErrCount extends Logger:
+	var n := 0
+	var first := ""
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			return
+		n += 1
+		if first == "":
+			first = "%s:%d %s %s %s" % [file, line, function, code, rationale]
 
 
 func _ok(c: bool, what: String) -> void:
@@ -29,6 +42,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var counter := ErrCount.new()
+	OS.add_logger(counter)
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false})
@@ -139,6 +154,9 @@ func _run() -> void:
 	_design_vs_field(d, st, built)
 	# ---- 4 streamed
 	await _streamed(vw, st)
+	await _slow(vw, st)
+	OS.remove_logger(counter)
+	_ok(counter.n == 0, "no error was printed (%d; first: %s)" % [counter.n, counter.first])
 	print("REGION SITES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	vw.queue_free()
 	await process_frame
@@ -317,7 +335,14 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 	while Time.get_ticks_msec() - t < 600000 and owner.state != RegionPager.LIVE:
 		await process_frame
 	var t_wait := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t_wait < 10000 and arrivals.any(func(cb: CharacterBody3D) -> bool: return vw.is_held(cb)):
+	hold_base_ms = t_wait - t
+	# The site follows its block once its prefabs have grown: the longhouse takes 5 s here on a quiet box and 11-14 s
+	# on a busy one, so the wait runs to the site's commit (at most two minutes), then 10 s for the set-down.
+	var srun: RegionPager.SiteRun = owner.runs[0] if not owner.runs.is_empty() else null
+	while srun != null and srun.state != RegionPager.LIVE and Time.get_ticks_msec() - t_wait < 120000:
+		await process_frame
+	var t_site_live := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_site_live < 10000 and arrivals.any(func(cb: CharacterBody3D) -> bool: return vw.is_held(cb)):
 		await physics_frame
 	await physics_frame
 	var space0 := vw.get_world_3d().direct_space_state
@@ -337,12 +362,14 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 		var on_yard := not under.is_empty() and _name(under).begins_with("Ground_") and absf((under["position"] as Vector3).y - y) < 0.01
 		if vw.is_held(cb) or absf(p.y - (y + ValleyWorld.ARRIVAL_LIFT)) > 0.02 or not inside.is_empty() or not on_yard:
 			bad.append("%s at %s: held %s, in %s, under it %s" % [cb.name, p, vw.is_held(cb), str(inside), _name(under)])
-	_ok(bad.is_empty(), "the arrivals are set down %d ms after the block is live, standing on the yard (%.2f m) in nothing solid: %s" % [Time.get_ticks_msec() - t_wait, y + ValleyWorld.ARRIVAL_LIFT, str(bad) if not bad.is_empty() else "all %d" % arrivals.size()])
+	_ok(bad.is_empty(), "the arrivals are set down %d ms after the block is live (%d ms after its site), standing on the yard (%.2f m) in nothing solid: %s" % [Time.get_ticks_msec() - t_wait, Time.get_ticks_msec() - t_site_live, y + ValleyWorld.ARRIVAL_LIFT, str(bad) if not bad.is_empty() else "all %d" % arrivals.size()])
 	for cb in arrivals:
 		cb.queue_free()
 	# Every block the site's pads reach, live as well (the ground under its hedge and track).
 	var reach: Array = rg._all_blocks.filter(func(b: RegionPager.Block) -> bool: return b.rect.grow(2.0).intersects(Rect2(c - (st["half"] as Vector2) - Vector2(45, 45), (st["half"] as Vector2) * 2.0 + Vector2(90, 90))))
 	while Time.get_ticks_msec() - t < 600000 and reach.any(func(b: RegionPager.Block) -> bool: return b.state != RegionPager.LIVE):
+		await process_frame
+	while Time.get_ticks_msec() - t < 600000 and (owner.runs[0] as RegionPager.SiteRun).state != RegionPager.LIVE:
 		await process_frame
 	_ok(owner.state == RegionPager.LIVE, "the farmstead's block %s %s is live after %d ms (%d blocks round it)" % [owner.page.id, owner.at, Time.get_ticks_msec() - t, reach.size()])
 	await physics_frame
@@ -426,10 +453,10 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 	await physics_frame
 	var roof2 := _ray(space, Vector3(hp.x + 0.13, y + 30.0, hp.y + 0.07), Vector3(hp.x + 0.13, y - 5.0, hp.y + 0.07))
 	_ok(owner.state == RegionPager.IDLE and rg.get_node_or_null(NodePath(body_name)) == null and _name(roof2) != body_name, "let go: the block is idle, the site's body is gone; a ray at the roof meets %s (the fence of a block that is not live)" % _name(roof2))
-	# ... and comes back whole.
+	# ... and comes back whole (the site follows its block as soon as its task is done).
 	at[0] = Vector3(c.x, y + 2.0, c.y)
 	t = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t < 600000 and owner.state != RegionPager.LIVE:
+	while Time.get_ticks_msec() - t < 600000 and (owner.runs[0] as RegionPager.SiteRun).state != RegionPager.LIVE:
 		await process_frame
 	await physics_frame
 	await physics_frame
@@ -441,7 +468,8 @@ func _streamed(vw: ValleyWorld, st: Dictionary) -> void:
 	_ok(n_bodies == 1 and _name(roof3) == body_name, "loaded again: %d site body, the roof is back (%s)" % [n_bodies, _name(roof3)])
 	var sm: Array = rg.stats.get("site_ms", [])
 	var su: Array = rg.stats.get("site_step_us", [])
-	print("     costs: site built on the worker in %s ms (prefabs grown or read: %s); main-thread steps for it: %d, %s us; worst step of the whole run %d us (%s)" % [str(sm), str(rg.sites_kit.grow_ms), su.size(), str(su), int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
+	print("     costs: site built on the worker in %s ms (prefabs grown or read: %s; raw surfaces decoded: %s); main-thread steps for it: %d, %s us (node, body: %s); its collision in %d steps of %d triangles, %d us at most, %d us in all; worst step of the whole run %d us (%s)" % [str(sm), str(rg.sites_kit.grow_ms), str(rg.sites_kit.decode_ms), su.size(), str(su), str(rg.stats.get("site_step_parts_us", [])),
+		(rg.stats.get("site_shape_us", []) as Array).size(), RegionSites.SHAPE_TRIS, (rg.stats.get("site_shape_us", [0]) as Array).max(), (rg.stats.get("site_shape_us", []) as Array).reduce(func(a: int, b: int) -> int: return a + b, 0), int(rg.stats["commit_us_max"]), rg.stats["step_max"]])
 	at[0] = Vector3(1.0e6, 5, 0)
 	t = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t < 600000 and (int(rg.stats["blocks_live"]) > 0 or rg._all_blocks.any(func(b: RegionPager.Block) -> bool: return b.state != RegionPager.IDLE)):
@@ -456,3 +484,97 @@ static func _count_nodes(n: Node) -> int:
 	for ch in n.get_children():
 		k += _count_nodes(ch)
 	return k
+
+
+## Prefabs slowed (every growth 6 s longer, so the farmstead's five wait some 18 s with two growing at a time), two
+## focus points (two players): an arrival in the farmstead's block but off the site is set down as soon as the block's
+## ground is in, never waiting on a building; one on the site is held until the site is live, then set down in
+## nothing solid; the site comes later on its own, without an error.
+func _slow(vw: ValleyWorld, st: Dictionary) -> void:
+	const DELAY := 6000
+	var c: Vector2 = st["pos"]
+	var y := float(st["y"])
+	var owner := rg.block_at(c.x, c.y)
+	var run: RegionPager.SiteRun = owner.runs[0]
+	rg.sites_kit = RegionSites.new()
+	rg.sites_kit.grow_delay_ms = DELAY
+	rg._key_state = {}
+	rg._key_t0 = {}
+	# Off the site: the point of the block nearest its centre on a 16 m grid, 8 m clear of the site, dry and level.
+	var off := Vector2.INF
+	var bc := owner.rect.get_center()
+	for j in range(1, 8):
+		for i in range(1, 8):
+			var q := owner.rect.position + Vector2(i, j) * 16.0
+			if run.rect.grow(8.0).has_point(q) or rg.design._query_river_info(q.x, q.y).x < 15.0 or rg.design._query_road_info(q.x, q.y).x < 4.0:
+				continue
+			if off == Vector2.INF or q.distance_to(bc) < off.distance_to(bc):
+				off = q
+	var door: Vector2 = st["door"]
+	var hp: Vector2 = (st["parts"] as Array)[0]["pos"]
+	var on := door + (door - hp).normalized() * 1.0
+	var other := Vector3(-700.0, 30.0, 300.0)              # a second player far off on another page
+	rg.focus_fn = func() -> Array[Vector3]: return [Vector3(off.x, y, off.y), other]
+	var bodies: Array[CharacterBody3D] = []
+	for k in 2:
+		var cb := CharacterBody3D.new()
+		cb.name = "SlowArrival%d" % k
+		var cs := CollisionShape3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.35
+		cap.height = 1.8
+		cs.shape = cap
+		cs.position.y = 0.9
+		cb.add_child(cs)
+		vw.add_child(cb)
+		bodies.append(cb)
+	var t0 := Time.get_ticks_msec()
+	var r0: Dictionary = vw.arrive(bodies[0], Vector3(off.x, rg.design.design_height(off.x, off.y) + 1.0, off.y))
+	var r1: Dictionary = vw.arrive(bodies[1], Vector3(on.x, y, on.y))
+	var t_off := -1
+	var t_block := -1
+	var t_site := -1
+	var t_on := -1
+	var on_before_site := false
+	while Time.get_ticks_msec() - t0 < 300000 and (t_on < 0 or t_site < 0):
+		await physics_frame
+		var t := Time.get_ticks_msec() - t0
+		if t_off < 0 and not vw.is_held(bodies[0]):
+			t_off = t
+		if t_block < 0 and owner.state == RegionPager.LIVE:
+			t_block = t
+		if t_site < 0 and run.state == RegionPager.LIVE:
+			t_site = t
+		if t_on < 0 and not vw.is_held(bodies[1]):
+			t_on = t
+			on_before_site = run.state != RegionPager.LIVE
+	await physics_frame
+	await physics_frame
+	var space := vw.get_world_3d().direct_space_state
+	var p := bodies[1].global_position
+	var qp := PhysicsShapeQueryParameters3D.new()
+	qp.shape = (bodies[1].get_child(0) as CollisionShape3D).shape
+	qp.transform = Transform3D(Basis.IDENTITY, p + Vector3(0.0, 0.9 + 0.02, 0.0))
+	qp.collision_mask = 1
+	qp.exclude = [bodies[1].get_rid()]
+	var inside: Array[String] = []
+	for hit: Dictionary in space.intersect_shape(qp, 8):
+		inside.append(String((hit["collider"] as Node).name))
+	print("     slowed prefabs (+%d ms each): held off the site %d ms, its block live at %d ms, the site live at %d ms, held on the site %d ms; the first hold (nothing slowed) was %d ms; prefabs %s" % [DELAY, t_off, t_block, t_site, t_on, hold_base_ms, str(rg.sites_kit.grow_ms)])
+	_ok(bool(r0["held"]) and t_off >= 0 and t_block >= 0 and t_off <= t_block + 100 and t_block < t_site and t_off <= hold_base_ms * 3 / 2 + 2000,
+		"with every prefab growth %d ms slower, the arrival off the site is set down when its block is live (%d ms, the block %d ms; the usual hold %d ms), long before the site (%d ms): no wait on any building" % [DELAY, t_off, t_block, hold_base_ms, t_site])
+	_ok(bool(r1["held"]) and t_site >= DELAY and t_on >= t_site and not on_before_site and inside.is_empty(),
+		"the arrival on the site is held until the site is live (%d ms), then set down in nothing solid (%s)" % [t_site, str(inside)])
+	# The farmstead's own fence (cloud F's settlements in other live blocks may still be on their way, theirs up).
+	var fences := 0
+	for ch in rg.get_children():
+		if String(ch.name).begins_with("SiteFence") and ch == run.fence:
+			fences += 1
+	fences += 1 if run.fence != null else 0
+	_ok(fences == 0 and rg.get_node_or_null(NodePath("SiteCollision_%s" % String(st["id"]))) != null, "the site came on its own after its block (%d fence(s) left, its body in)" % fences)
+	for cb in bodies:
+		cb.queue_free()
+	rg.focus_fn = func() -> Array[Vector3]: return [Vector3(1.0e6, 5, 0)]
+	var t1 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t1 < 120000 and (int(rg.stats["blocks_live"]) > 0 or rg._all_blocks.any(func(b: RegionPager.Block) -> bool: return b.state != RegionPager.IDLE)):
+		await process_frame
