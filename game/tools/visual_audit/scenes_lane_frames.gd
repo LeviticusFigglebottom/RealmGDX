@@ -47,6 +47,8 @@ var _vault_fight := false
 ## the hall; that lens with the cut held at 0 and with it on; then, the view off, one fixed frame with the vault's
 ## materials as now and as before (voxel_glow.gdshader), and the same again a frame later for the noise floor.
 var _cut_ab := false
+var _lock_orbit := false  # combat-feel round eleven: lock_orbit: the vault's bones woken, held, and circled locked on
+var _spots_file := ""     # combat-feel round eleven: cut_ab spots=<file>: replay every "hero (x, y, z) face_yaw f" line, no early stop
 ## hand_lens: the vault fight frames with the round-eight lens placed by hand (side-on, 3.2 m) instead of the hero's own.
 var _hand_lens := false
 ## hamlet_hours: the hamlet at noon and at dusk, the green near and far, residents checked against the voxels.
@@ -96,6 +98,10 @@ func _initialize() -> void:
 			_vault_fight = true
 		elif a == "cut_ab":
 			_cut_ab = true
+		elif a == "lock_orbit":
+			_lock_orbit = true
+		elif a.begins_with("spots="):
+			_spots_file = a.substr(6)
 		elif a == "hand_lens":
 			_hand_lens = true
 		elif a == "hamlet_hours":
@@ -577,6 +583,9 @@ func _dungeon(w: Node) -> void:
 	await _seconds(1.0)
 	if _playthrough:
 		await _vault_playthrough(w)
+		return
+	if _lock_orbit:
+		await _vault_lock_orbit(w)
 		return
 	if _cut_ab:
 		await _vault_cut_ab(w)
@@ -1102,6 +1111,9 @@ func _vault_cut_ab(w: Node) -> void:
 				cands.append([feet, yaw, absf(f - 0.5)])
 				break
 	cands.sort_custom(func(x: Array, y: Array) -> bool: return float(x[2]) < float(y[2]))
+	if _spots_file != "":
+		await _vault_spots_census(w, hero, hpc, view, first_solid)
+		return
 	print("scenes_lane: CUT_AB %d candidate spots with a post between lens and hero" % cands.size())
 	var found := false
 	var tries := 0
@@ -1781,3 +1793,141 @@ func _inn(w: Node) -> void:
 		bubble.call(&"_on_bark", int(ids[2]), "Truly, truly, *hums a little tune* a fine night for it.", 1, "idle", 6.0)
 		await _seconds(1.2)
 	await _save("inn_02_captions_ambient")
+
+
+## Combat-feel round eleven: the scenes lane's list of spots (lines "hero (x, y, z) face_yaw f"), each one stood on with the
+## hero's own lens, and counted: the lens under 1 m from his chest (pulled into his own view), and why (a post: room
+## past it; a wall: none).
+func _vault_spots_census(w: Node, hero: Node3D, hpc: Object, view: InteriorView, first_solid: Callable) -> void:
+	var f := FileAccess.open(_spots_file, FileAccess.READ)
+	if f == null:
+		print("scenes_lane: SPOTS cannot read %s" % _spots_file)
+		return
+	var re := RegEx.create_from_string("hero \\(([-0-9.]+), ([-0-9.]+), ([-0-9.]+)\\) face_yaw ([-0-9.]+)")
+	var spots: Array = []
+	while not f.eof_reached():
+		var m := re.search(f.get_line())
+		if m != null:
+			spots.append([Vector3(float(m.get_string(1)), float(m.get_string(2)), float(m.get_string(3))), float(m.get_string(4))])
+	var pulled := 0
+	var own := 0
+	for sp: Array in spots:
+		hero.global_position = sp[0] as Vector3
+		w.call("notify_body_teleported", hero, hero.global_position)
+		await _own_lens(hero, hpc, float(sp[1]))
+		await _frames(2)
+		var cam: Camera3D = hpc.get("cam")
+		var lens := cam.global_position
+		var chest := hero.global_position + Vector3(0, 1.2, 0)
+		var d := lens.distance_to(chest)
+		var ov := float(hpc.get("own_view_t"))
+		if d < 1.0:
+			pulled += 1
+		if ov > 0.5:
+			own += 1
+		print("scenes_lane: SPOTS hero %s face_yaw %.3f lens %s %.2f m from the chest, own_view %.2f, boom %.2f, post on the line %.2f, cut %.2f" % [
+			str(hero.global_position.snapped(Vector3.ONE * 0.01)), float(sp[1]), str(lens.snapped(Vector3.ONE * 0.01)), d, ov,
+			float(hpc.get("cam_hit_distance")), float(first_solid.call(lens, chest)), view.cut])
+	print("scenes_lane: SPOTS %d spots, %d with the lens under 1 m from his chest, %d in his own view" % [spots.size(), pulled, own])
+
+
+## Combat-feel round eleven (lead: Dark Souls lock-on): the vault's bones woken and stood, then held still; locked on the
+## nearest he circles it at 2.5 m and 5 m (three quarters round each, 1.5 m/s at 30 fps), then dodges to one side. A
+## frame every 10th step (every 3rd in the dodge) and a line: both in frame, how far round from behind him the lens is.
+func _vault_lock_orbit(w: Node) -> void:
+	w.call("mount_vault_fight", true)
+	await _frames(4)
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	var vf: Node = w.get("vault_fight")
+	if hero == null or hpc == null or vf == null:
+		print("scenes_lane: ORBIT no hero, controller or fight")
+		return
+	hpc.set("input_enabled", false)
+	var best: DungeonBestiary = vf.get("bestiary")
+	best.wake_dormant(0.0)
+	await _seconds(3.0)
+	best.process_mode = Node.PROCESS_MODE_DISABLED
+	best.hold_still = true                   # (the vault ticks the bones itself: this is what holds them)
+	var lk: Object = hpc.get("lock")
+	var foe_at := Vector3.INF
+	for r: Dictionary in lk.call("candidates", self):
+		var pt: Vector3 = r.get("point", Vector3.INF)
+		if bool(r.get("valid", true)) and pt.is_finite() and (not foe_at.is_finite() or pt.distance_to(hero.global_position) < foe_at.distance_to(hero.global_position)):
+			foe_at = pt
+	if not foe_at.is_finite():
+		print("scenes_lane: ORBIT no bones to lock on")
+		return
+	var space := hero.get_world_3d().direct_space_state
+	var floor_at := func(p: Vector3) -> Vector3:
+		var fl := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.5, 0.0), p - Vector3(0.0, 2.5, 0.0), 1, [(hero as CollisionObject3D).get_rid()]))
+		return Vector3(p.x, (fl["position"] as Vector3).y + 0.05, p.z) if not fl.is_empty() else p
+	var start_ang := atan2(hero.global_position.x - foe_at.x, hero.global_position.z - foe_at.z)
+	var on_ring := func(ang: float, rad: float) -> Vector3:
+		return floor_at.call(foe_at + Vector3(sin(ang), 0.0, cos(ang)) * rad)
+	var face := func(p: Vector3) -> float: return atan2(foe_at.x - p.x, foe_at.z - p.z)
+	var p0: Vector3 = on_ring.call(start_ang, 2.5)
+	hero.global_position = p0
+	w.call("notify_body_teleported", hero, p0)
+	await _own_lens(hero, hpc, float(face.call(p0)))
+	await _frames(10)
+	if bool(hpc.call("is_locked")):
+		hpc.call("press_lock_on")
+	hpc.call("press_lock_on")
+	print("scenes_lane: ORBIT vault foe at %s, locked %s on %s" % [str(foe_at.snapped(Vector3.ONE * 0.01)), str(hpc.call("is_locked")), str(lk.get("target_id"))])
+	if not bool(hpc.call("is_locked")):         # why not: each candidate against the acquire rule (range, angle, sight)
+		var eye: Vector3 = hpc.call(&"_lock_eye")
+		var syaw := float(hpc.get("cam_yaw")) + float(hpc.get("_int_walk_off"))
+		var fwd := Vector3(-sin(syaw), 0.0, -cos(syaw))
+		for r: Dictionary in lk.call("candidates", self):
+			var pt: Vector3 = r.get("point", Vector3.INF)
+			var q := PhysicsRayQueryParameters3D.create(eye, pt, 1, hpc.call(&"_sight_exclude"))
+			var hit := space.intersect_ray(q)
+			print("scenes_lane: ORBIT why %s valid %s dist %.2f angle %.1f sight %s (hit %s at %s) walk_off %.2f" % [str(r.get("id")), str(r.get("valid")),
+				Vector2(pt.x - hero.global_position.x, pt.z - hero.global_position.z).length(), LockOnTargeter.side_angle_deg(hero.global_position, fwd, pt),
+				str(hit.is_empty()), str(hit.get("collider")), str((hit.get("position", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01)), float(hpc.get("_int_walk_off"))])
+	var plan: Array = []
+	for rad: float in [2.5, 5.0]:
+		var steps := int(TAU * 0.75 * rad / 0.05)
+		for i in steps:
+			plan.append([start_ang + TAU * 0.75 * float(i) / float(steps), rad])
+	var dodge_at := plan.size()
+	for i in 45:
+		plan.append(null)
+	Engine.max_fps = 30
+	var cam: Camera3D = hpc.get("cam")
+	var n := 0
+	var both := 0
+	var step := 0
+	for e: Variant in plan:
+		if e == null:
+			if step == dodge_at:
+				var fy := float(hero.get("face_yaw"))
+				hero.call("command", &"dodge", {"dir": Vector3(cos(fy), 0.0, -sin(fy))})
+		else:
+			var p: Vector3 = on_ring.call(float(e[0]), float(e[1]))
+			hero.global_position = p
+			hero.set("velocity", Vector3.ZERO)
+		hero.call("command", &"look", {"yaw": face.call(hero.global_position)})
+		await process_frame
+		if step % (3 if e == null else 10) == 0:
+			await RenderingServer.frame_post_draw
+			var vp := root.get_visible_rect().size
+			var seen := func(q: Vector3) -> bool:
+				if cam.is_position_behind(q):
+					return false
+				var s2 := cam.unproject_position(q)
+				return s2.x > 0.0 and s2.y > 0.0 and s2.x < vp.x and s2.y < vp.y
+			var in_both: bool = seen.call(hero.global_position + Vector3(0.0, 1.0, 0.0)) and seen.call(foe_at)
+			var lens := cam.global_position
+			var to_hero := Vector2(hero.global_position.x - lens.x, hero.global_position.z - lens.z)
+			var to_foe := Vector2(foe_at.x - hero.global_position.x, foe_at.z - hero.global_position.z)
+			both += 1 if in_both else 0
+			root.get_texture().get_image().save_png("%s/orbit_vault_%03d.png" % [_out, n])
+			print("scenes_lane: ORBIT vault %03d %s r %.1f both in frame %s, lens %.0f deg round from behind him, boom %.2f, own_view %.2f, locked %s" % [n,
+				"dodge" if e == null else "circle", hero.global_position.distance_to(Vector3(foe_at.x, hero.global_position.y, foe_at.z)), str(in_both),
+				rad_to_deg(absf(to_hero.angle_to(to_foe))), float(hpc.get("cam_hit_distance")), float(hpc.get("own_view_t")), str(hpc.call("is_locked"))])
+			n += 1
+		step += 1
+	Engine.max_fps = 0
+	print("scenes_lane: ORBIT vault both in frame %d of %d" % [both, n])

@@ -140,7 +140,8 @@ func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vec
 		var ang := absf(side_angle_deg(hero, cam_fwd, pt))
 		if ang > half_angle_deg:
 			continue
-		if not _has_los(space, cam_pos, pt, exclude):
+		if not _has_los(space, cam_pos, pt, exclude) \
+				and not _has_los(space, cam_pos, pt + Vector3(0.0, maxf(0.3, float(r.get("height", 1.0)) * 0.4), 0.0), exclude):
 			continue
 		var score := ang + 2.0 * dist
 		if score < best_score - 0.0001 or (absf(score - best_score) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
@@ -271,7 +272,10 @@ func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
 	if Vector2(p.x - hero.x, p.z - hero.z).length() > BREAK_RANGE_M:
 		clear()
 		return
-	if _has_los(space, cam_pos, p, exclude):
+	# Round eleven: a low foe (a spider's point is half a metre up) behind ankle-high clutter (bones, silk on the floor) is
+	# still in sight if its top is: the lock is lost only when neither is seen.
+	var top := p + Vector3(0.0, maxf(0.3, float(row.get("height", 1.0)) * 0.4), 0.0)
+	if _has_los(space, cam_pos, p, exclude) or _has_los(space, cam_pos, top, exclude):
 		_los_lost_t = 0.0
 	else:
 		_los_lost_t += dt
