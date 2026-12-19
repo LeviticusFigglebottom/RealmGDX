@@ -141,8 +141,13 @@ street is blocked 1.7 m out by its own cottage (a forward wing or porch beside t
 - Gates on 6453f306 merged (done): planner 20/20, looks 10/10, places 8/8, doors 29/30 (b4 below), build 8/8,
   dress PASS, region_sites PASS; extent the same 38.0 m mean, 50.1 m worst. Shipped caches: a scratch bake makes the
   same 13 contents by sha256 as game/shipped_cache (names differ: lead rebake as usual), so region off is unchanged.
-- Running: `.userdata/walk5.sh` (walk to `.userdata/walk_r4m`, log `logs/walk_r4m.log`, then photos to `.userdata/r4m`);
-  it waits for a render slot (other lanes hold both).
+- Walk, inn door: the walker gets inside to the inside step (y 10.4 on the sill, so the ramp works). The walk picture
+  showed the boxed stair's side 1 m in. Fixed (55bff8aa): region stairs keep their screen out of the door's
+  keep-clear. Still red after that. Rays from where it stopped to the goal were clear at 0.35, 0.7 and 1.2 m: the
+  walk's own arrival radius (0.8 m) was larger than its pass radius (0.6 m), so it stopped where it counted as a
+  fail. Now it walks to 0.3 m (uncommitted when written: `settlement_walk.gd`). Rerun: `.userdata/walk8.sh` to
+  `.userdata/walk_r4p`.
+- Photos `.userdata/r4m` (`walk5.sh` tail) wait for a render slot.
 - Then: sheets (`python ../tools/tile.py OUT .userdata/r4m f_above`, and `w_wattle n_board y_yard`), the
   shipped-cache check (region off byte-equal), update this README and `requests/lead_settle_r4.md`, push, hand back.
 - Known red before the merge: doors 29/30, seed 1 hamlet_1_b4. The straight line from its step to the nearest

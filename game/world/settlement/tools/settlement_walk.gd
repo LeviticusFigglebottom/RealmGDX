@@ -203,7 +203,9 @@ func _run() -> void:
 		# 2.4 m in, straight in line with its door, and a point 2 m past the step lay in them (SETTLEMENTS.md 18).
 		var deep := inp + (inp - outp).normalized() * 0.8
 		await _go(PackedVector2Array([_p2(), outp]), false, "", 0.8)
-		await _go(PackedVector2Array([_p2(), inp, deep]), false, "", 0.8, 8.0)
+		# The walk stops within 0.3 m of the point; it stopped at 0.8 m (its old arrival radius) while the pass wanted
+		# 0.6, so a clear way failed (settle round four: rays from where it stopped to the point were clear).
+		await _go(PackedVector2Array([_p2(), inp, deep]), false, "", 0.3, 8.0)
 		var got := _p2().distance_to(deep) < 0.6
 		_step("walk in by the inn's door", got, "door from the %s, walk_in %s; ended %.1f m from a point 0.8 m past the inside step; player at (%.1f, %.1f, %.1f), door sill y %.1f" % [
 			String(dr["source"]), str(dr.get("walk_in")), _p2().distance_to(deep), _rider.global_position.x, _rider.global_position.y, _rider.global_position.z, (dr["door"] as Vector3).y])
