@@ -49,6 +49,7 @@ static func plan_day(hamlet: Dictionary, residents_info: Dictionary, nav_info: D
 	var road_graph: Dictionary = nav_info.get("road_graph", {})
 	var use_roads: bool = bool(opts.get("use_roads", true))
 	var reserve_stands: bool = bool(opts.get("reserve_stands", true))
+	var homeward_spread: bool = bool(opts.get("homeward_spread", true))
 	var agent := {open_doors = true, climb = true, door_cost = 40, smooth = true}
 
 	# Canonical connected hub stand on the village green/road (guarantees every chosen stop is mutually reachable!).
@@ -233,10 +234,27 @@ static func plan_day(hamlet: Dictionary, residents_info: Dictionary, nav_info: D
 			[work.pos as Vector3, mkt.pos as Vector3, int(work.slot), int(mkt.get("slot", 0))],
 			[mkt.pos as Vector3, home_pos, int(mkt.get("slot", 0)), home_slot],
 		]
-		for ld: Array in leg_defs:
+		for ldi in leg_defs.size():
+			var ld: Array = leg_defs[ldi]
 			var a: Vector3 = ld[0]
 			var b: Vector3 = ld[1]
 			var wps: Array[Vector3] = HamletNav.plan_road_waypoints(road_graph, a, b, int(ld[2]), int(ld[3])) if use_roads else ([] as Array[Vector3])
+			# Homeward at dusk (round twelve): leave the green by the rim on the side of one's own home, not by the one
+			# road across it, so the walk home fans out instead of making the green a highway.
+			if ldi == 2 and homeward_spread:
+				# no road waypoint in the green's middle for anyone walking home (the doorstep ones' roads too)
+				var kept: Array[Vector3] = []
+				for wq: Vector3 in wps:
+					if Vector2(wq.x - green_focus.x, wq.z - green_focus.z).length() >= HOMEWARD_CORE:
+						kept.append(wq)
+				wps = kept
+				var rim := _homeward_rim(nav, green_focus, a, b)
+				if not rim.is_empty():
+					var rest: Array[Vector3] = HamletNav.plan_road_waypoints(road_graph, rim[-1], b, -1, int(ld[3])) if use_roads else ([] as Array[Vector3])
+					wps = rim
+					for wq: Vector3 in rest:
+						if Vector2(wq.x - green_focus.x, wq.z - green_focus.z).length() >= HOMEWARD_CORE:
+							wps.append(wq)
 			var seg_start := batch_from.size()
 			var prev_p := a
 			for wp: Vector3 in wps:
@@ -788,6 +806,41 @@ static func _assign_market_spot(r: Dictionary, ri: int, bench_spots: Array[Dicti
 	if extra != Vector3.INF:
 		return {label = "green_plaza", slot = 0, pos = extra, face_target = green_focus, sitting = false, seat_h = 0.0}
 	return market_pool[ri % n]
+
+
+## How a resident leaving the green at `a` for home `b` steps off it without crossing its middle: out to the rim
+## (HOMEWARD_RIM voxels from the green's centre) on their own side, round the rim in steps of at most 60 degrees, and off
+## it on the bearing of home, each point a free stand (a few voxels' jitter per resident so the rim is no single file).
+## Empty when home is inside the rim or the straight walk home keeps clear of the middle (HOMEWARD_CORE) anyway.
+const HOMEWARD_RIM := 118.0
+const HOMEWARD_CORE := 70.0
+
+static func _homeward_rim(nav: VoxelNav, centre: Vector3, a: Vector3, b: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var c2 := Vector2(centre.x, centre.z)
+	var b2 := Vector2(b.x, b.z)
+	var a2 := Vector2(a.x, a.z)
+	if b2.distance_to(c2) <= HOMEWARD_RIM:
+		return out
+	# (only someone leaving from the green itself; the roads would take them back through its middle, the plaza
+	# portal, whatever the straight line does)
+	if a2.distance_to(c2) > HOMEWARD_RIM + 20.0:
+		return out
+	var a_ang := (a2 - c2).angle() if a2.distance_to(c2) > 4.0 else (b2 - c2).angle()
+	var b_ang := (b2 - c2).angle()
+	var sweep := angle_difference(a_ang, b_ang)
+	var steps := maxi(1, ceili(absf(sweep) / deg_to_rad(60.0)))
+	var jitter := (float(int(absf(a.x * 7.0 + a.z * 13.0)) % 5) - 2.0) * 6.0
+	for k in steps + 1:
+		var ang := a_ang + sweep * float(k) / float(steps)
+		var p := c2 + Vector2(cos(ang), sin(ang)) * (HOMEWARD_RIM + jitter)
+		var sn := nav.nearest_stand(Vector3(p.x, b.y, p.y), 10)
+		if sn == HamletNav.INVALID_STAND:
+			continue
+		var q := Vector3(float(sn.x) + 0.5, float(sn.y), float(sn.z) + 0.5)
+		if out.is_empty() or out[-1].distance_to(q) > 6.0:
+			out.append(q)
+	return out
 
 
 ## True when the GATHER_CELL cell or the GATHER_AREA area of `p` already holds its cap of `pts`.

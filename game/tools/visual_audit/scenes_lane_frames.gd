@@ -51,6 +51,12 @@ var _cut_ab := false
 var _hand_lens := false
 ## hamlet_hours: the hamlet at noon and at dusk, the green near and far, residents checked against the voxels.
 var _hamlet_hours := false
+## playthrough (round twelve): the vault played at a player's pace for PLAY_S seconds, the hero driven by the move and
+## attack actions (no teleports), a frame every PLAY_EVERY_S plus the key stops: entrance, first fight, a trap firing
+## (its caption on the strip), the loot, the alcove, the seals, the way out.
+var _playthrough := false
+const PLAY_S := 600.0
+const PLAY_EVERY_S := 25.0
 var _rows: Array = []
 
 
@@ -94,6 +100,8 @@ func _initialize() -> void:
 			_hand_lens = true
 		elif a == "hamlet_hours":
 			_hamlet_hours = true
+		elif a == "playthrough":
+			_playthrough = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -567,6 +575,9 @@ func _hamlet(w: Node) -> void:
 
 func _dungeon(w: Node) -> void:
 	await _seconds(1.0)
+	if _playthrough:
+		await _vault_playthrough(w)
+		return
 	if _cut_ab:
 		await _vault_cut_ab(w)
 		if not _vault_fight:
@@ -800,6 +811,238 @@ func _see_from(w: Node, hero: Node3D, hpc: Object, target: Vector3, dist: float,
 			return true
 	print("scenes_lane: SEE_FROM no bearing sees %s from %.1f m" % [str(target.snapped(Vector3.ONE * 0.01)), dist])
 	return false
+
+
+## Walks the hero toward `goal` by the move action, the camera turned toward it (the movement is camera-relative), until
+## within `near` m, `give_up` s pass, or a foe comes within 2.2 m (then it fights: faces the foe, the attack action).
+## Saves a frame every PLAY_EVERY_S on the run clock. Returns the distance left.
+var _play_t0 := 0
+var _play_next := 0.0
+var _play_n := 0
+var _play_log: Array = []
+
+func _play_tick(tag: String) -> void:
+	var t := float(Time.get_ticks_msec() - _play_t0) / 1000.0
+	if t >= _play_next:
+		_play_next += PLAY_EVERY_S
+		_play_n += 1
+		await _save("play_%02d_t%03d_%s" % [_play_n, int(t), tag])
+
+
+## A walkable route over the vault's floor from `a` to `b` (world metres), as a player would pick it: a breadth-first
+## search on a 0.5 m grid of floor cells with 1.8 m of headroom and a body's width clear of stone, then thinned to
+## the turns. Empty when there is none.
+func _vault_route(w: Node, a: Vector3, b: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var vb: DungeonBuilder = w.get("builder")
+	var cfg: DungeonSceneConfig = w.call("_ensure_scene_config")
+	if vb == null or cfg == null:
+		return out
+	const STEP := 8
+	var to_v := func(p: Vector3) -> Vector3: return p / cfg.voxel_scale - cfg.voxel_offset
+	var to_w := func(v: Vector3) -> Vector3: return (v + cfg.voxel_offset) * cfg.voxel_scale
+	var av: Vector3 = to_v.call(a)
+	var bv: Vector3 = to_v.call(b)
+	var fy0 := floori(av.y + 0.1)
+	# a cell's floor: the standing height within 6 voxels of its neighbour's (a stair step), -9999 when none
+	var floor_at := func(x: int, z: int, near_y: int) -> int:
+		for dy: int in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]:
+			var fy := near_y + dy
+			if not vb.solid(x, fy - 1, z) or vb.solid(x, fy, z):
+				continue
+			var ok := true
+			for dx: int in [-4, 0, 4]:
+				for dz: int in [-4, 0, 4]:
+					for y: int in [fy + 1, fy + 10, fy + 20, fy + 28]:
+						if vb.solid(x + dx, y, z + dz):
+							ok = false
+			if ok:
+				return fy
+		return -9999
+	var start := Vector2i(roundi(av.x / STEP), roundi(av.z / STEP))
+	var goal := Vector2i(roundi(bv.x / STEP), roundi(bv.z / STEP))
+	var prev := {start: start}
+	var fys := {start: fy0}
+	var q: Array[Vector2i] = [start]
+	var best_c := start
+	var best_d := INF
+	var qi := 0
+	while qi < q.size() and qi < 40000:
+		var c: Vector2i = q[qi]
+		qi += 1
+		var dd := Vector2(c - goal).length()
+		if dd < best_d:
+			best_d = dd
+			best_c = c
+		if c == goal:
+			break
+		for n: Vector2i in [c + Vector2i(1, 0), c + Vector2i(-1, 0), c + Vector2i(0, 1), c + Vector2i(0, -1)]:
+			if prev.has(n):
+				continue
+			var nfy: int = floor_at.call(n.x * STEP, n.y * STEP, int(fys[c]))
+			if nfy == -9999:
+				continue
+			fys[n] = nfy
+			prev[n] = c
+			q.append(n)
+	var cells: Array[Vector2i] = []
+	var cur := best_c
+	while cur != start:
+		cells.push_front(cur)
+		cur = prev[cur]
+	# thin to the turns
+	var last_dir := Vector2i.ZERO
+	for i in cells.size():
+		var dir := cells[i] - (cells[i - 1] if i > 0 else start)
+		if i == cells.size() - 1 or (i + 1 < cells.size() and cells[i + 1] - cells[i] != dir):
+			out.append(to_w.call(Vector3(cells[i].x * STEP + 0.5, float(fys[cells[i]]), cells[i].y * STEP + 0.5)))
+		last_dir = dir
+	return out
+
+
+func _play_walk(w: Node, hero: Node3D, hpc: Object, goal: Vector3, near: float, give_up: float, tag: String) -> float:
+	# along the route's turns, then the goal itself
+	var route := _vault_route(w, hero.global_position, goal)
+	for i in maxi(0, route.size() - 1):
+		await _play_walk_straight(w, hero, hpc, route[i], 0.45, 20.0, tag)
+	return await _play_walk_straight(w, hero, hpc, goal, near, give_up, tag)
+
+
+func _play_walk_straight(w: Node, hero: Node3D, hpc: Object, goal: Vector3, near: float, give_up: float, tag: String) -> float:
+	var vf: Node = w.get("vault_fight")
+	var best: DungeonBestiary = vf.get("bestiary") if vf != null else null
+	var sl := int(w.get("local_slot"))
+	var t_end := Time.get_ticks_msec() + int(give_up * 1000.0)
+	var last_p := hero.global_position
+	var last_check := Time.get_ticks_msec()
+	var side := 1.0
+	while Time.get_ticks_msec() < t_end and float(Time.get_ticks_msec() - _play_t0) / 1000.0 < PLAY_S:
+		await _play_tick(tag)
+		# a foe close by: fight it
+		var foe := Vector3.INF
+		if best != null:
+			for r_v: Variant in best.get_lock_on_candidates(sl, false):
+				var r: Dictionary = r_v
+				if bool(r.get("valid", false)):
+					var f: Vector3 = r.get("feet", r["point"])
+					if f.distance_to(hero.global_position) < 2.2 and (foe == Vector3.INF or f.distance_to(hero.global_position) < foe.distance_to(hero.global_position)):
+						foe = f
+		var target := foe if foe != Vector3.INF else goal
+		var d := target - hero.global_position
+		d.y = 0.0
+		if foe == Vector3.INF and d.length() < near:
+			Input.action_release(&"move_forward")
+			return d.length()
+		hpc.set("cam_yaw", atan2(d.x, d.z) + PI)   # (as _own_lens: the lens behind him, looking where he goes)
+		if foe != Vector3.INF:
+			Input.action_release(&"move_forward")
+			hero.set("face_yaw", atan2(d.x, d.z))
+			if d.length() > 1.3:
+				Input.action_press(&"move_forward")
+			_play_log.append("fight")
+			Input.action_press(&"attack")
+			await _frames(3)
+			Input.action_release(&"attack")
+			await _seconds(0.35)
+			continue
+		Input.action_press(&"move_forward")
+		await _frames(2)
+		if Time.get_ticks_msec() - last_check > 2500:
+			if hero.global_position.distance_to(last_p) < 0.5:
+				# stuck on a post or a wall: a side step, alternating sides
+				Input.action_release(&"move_forward")
+				var act := &"move_right" if side > 0.0 else &"move_left"
+				Input.action_press(act)
+				await _seconds(0.8)
+				Input.action_release(act)
+				side = -side
+			last_p = hero.global_position
+			last_check = Time.get_ticks_msec()
+	Input.action_release(&"move_forward")
+	var dl := goal - hero.global_position
+	dl.y = 0.0
+	return dl.length()
+
+
+func _vault_playthrough(w: Node) -> void:
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	if hero == null or hpc == null:
+		print("scenes_lane: PLAY no hero")
+		return
+	hpc.set("input_enabled", true)
+	hpc.call(&"set_view", &"tp")
+	_play_t0 = Time.get_ticks_msec()
+	_play_next = 0.0
+	await _save("play_stop_01_entrance")
+	var hw: Node = w.get("hazards_warden")
+	var stops: Array = []
+	# the first fight: the nearest heap of bones (the fight mounts a little after the scene: wait for it, up to 20 s)
+	var vf: Node = w.get("vault_fight")
+	for _i in 200:
+		if vf != null and vf.get("bestiary") != null:
+			break
+		await _seconds(0.1)
+		vf = w.get("vault_fight")
+	if vf != null and vf.get("bestiary") != null:
+		var best: DungeonBestiary = vf.get("bestiary")
+		var hp := Vector3.INF
+		for rec: Dictionary in best.occupants:
+			var c := best.cell_to_world(rec.cell as Vector3)
+			if hp == Vector3.INF or c.distance_to(hero.global_position) < hp.distance_to(hero.global_position):
+				hp = c
+		if hp != Vector3.INF:
+			stops.append(["first_fight", hp, 1.6])
+	if hw != null:
+		var tps: Dictionary = hw.get("_trap_positions")
+		for tid: Variant in tps:
+			stops.append(["trap", tps[tid] as Vector3, 0.35])
+			break
+	stops.append(["loot", w.call("get_reliquary_altar_position") as Vector3, 1.4])
+	var al: Node = w.get("alcove_sanctuary")
+	if al != null:
+		stops.append(["alcove", al.call("get_station_position", "alchemy_bench") as Vector3, 2.4])
+	stops.append(["seals", w.call("get_reliquary_altar_position") as Vector3, 1.6])
+	for n: Node in w.find_children("*", "", true, false):
+		if n is RealmTravelWaypost3D:
+			stops.append(["way_out", (n as Node3D).global_position, 1.6])
+			break
+	var si := 1
+	for st: Array in stops:
+		var left := await _play_walk(w, hero, hpc, st[1] as Vector3, float(st[2]), 120.0, String(st[0]))
+		si += 1
+		print("scenes_lane: PLAY stop %s reached=%s (%.1f m left) t=%.0f s" % [st[0], left < float(st[2]) + 0.3, left, float(Time.get_ticks_msec() - _play_t0) / 1000.0])
+		match String(st[0]):
+			"first_fight":
+				await _play_walk(w, hero, hpc, hero.global_position, 0.1, 40.0, "fight")
+				await _save("play_stop_%02d_first_fight" % si)
+			"trap":
+				await _seconds(0.6)
+				await _save("play_stop_%02d_trap_caption" % si)
+				await _seconds(3.0)            # (the hurt line follows the trap's own sound caption)
+				await _save("play_stop_%02d_trap_caption_b" % si)
+			"loot":
+				await _key(&"interact")
+				await _seconds(1.0)
+				await _save("play_stop_%02d_loot" % si)
+				w.call("action_close_reliquary")
+			"alcove":
+				await _key(&"interact")
+				await _seconds(1.0)
+				await _save("play_stop_%02d_alcove" % si)
+				w.call("action_close_alchemy_alcove")
+			"seals":
+				await _seconds(0.5)
+				await _save("play_stop_%02d_seals" % si)
+			"way_out":
+				await _save("play_stop_%02d_way_out" % si)
+	# the rest of the ten minutes at a player's pace: wander the hall between the stops, frames every 25 s
+	var k := 0
+	while float(Time.get_ticks_msec() - _play_t0) / 1000.0 < PLAY_S and not stops.is_empty():
+		var st2: Array = stops[k % stops.size()]
+		await _play_walk(w, hero, hpc, st2[1] as Vector3, 2.0, 60.0, "walk")
+		k += 1
+	print("scenes_lane: PLAY done %d frames, %d fight swings, %.0f s" % [_play_n, _play_log.size(), float(Time.get_ticks_msec() - _play_t0) / 1000.0])
 
 
 func _vault_cut_ab(w: Node) -> void:
