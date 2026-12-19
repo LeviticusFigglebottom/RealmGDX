@@ -17,7 +17,7 @@ extends RefCounted
 ## The kingdom of a stretch of road is the place nearest it along the roads (the hub or a hamlet); its culture styles
 ## the milestones and graves there.
 
-const DATA_REL := "themes/fantasy/lands/roadside.json"
+const DATA_REL := "lands/roadside.json"   # under the active theme (ThemeData)
 const Props := preload("res://world/roadside/roadside_props.gd")
 const Travellers := preload("res://world/roadside/roadside_travellers.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
@@ -57,7 +57,7 @@ func setup(p_design: RegionDesign, p_seed: int, p_facts: Dictionary = {}) -> voi
 	design = p_design
 	seed_val = p_seed
 	facts = p_facts
-	var raw: Variant = DataRoot.load_json(DATA_REL)
+	var raw: Variant = ThemeData.load_json(DATA_REL)
 	rules = raw if raw is Dictionary else {}
 	kit = Props.new(rules.get("palette", {}))
 	items = []
@@ -110,7 +110,7 @@ static func facts_from(chronicle: Object, plan: Dictionary) -> Dictionary:
 	var out := {"realms": {}, "settlements": {}, "deaths": []}
 	if chronicle == null or not chronicle.has_method(&"get_settlements"):
 		return out
-	var raw: Variant = DataRoot.load_json(DATA_REL)
+	var raw: Variant = ThemeData.load_json(DATA_REL)
 	var r: Dictionary = raw if raw is Dictionary else {}
 	var want := {}
 	for i: Variant in (plan.get("inputs", {}) as Dictionary).get("settlement_ids", []):

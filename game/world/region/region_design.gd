@@ -30,7 +30,7 @@ const CORNER_M := 260.0               # the climb past the bounds turns the vall
 const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never runs further than this
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
 const COUNTRY_REL := "world/region_country.json"
-const LANDFORMS_REL := "themes/fantasy/lands/landforms.json"
+const LANDFORMS_REL := "lands/landforms.json"   # under the active theme (ThemeData)
 const NC := 9                         # country numbers per biome at the head of its `bparam` block
 const NL := 14                        # landform kinds; each biome has [amplitude, scale] per kind after its country
 const NP := NC + NL * 2               # numbers per biome in `bparam`
@@ -244,7 +244,7 @@ func _country_params() -> void:
 ## landforms' global numbers in `_lfk`; which biomes have any (`_lf_has`) and their liking for a lake.
 func _landform_params() -> void:
 	var lf: Dictionary = {}
-	var raw: Variant = DataRoot.load_json(LANDFORMS_REL)
+	var raw: Variant = ThemeData.load_json(LANDFORMS_REL)
 	if raw is Dictionary:
 		lf = raw
 	var table: Dictionary = lf.get("biomes", {})

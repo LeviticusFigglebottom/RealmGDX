@@ -46,6 +46,7 @@ TUNABLE_BIOME_BLOCKS = {("world/region_rules.json", "$.biomes")}
 def rule_biome_refs(repo, reg):
     out = []
     for rel, path, key, val in _scan(repo):
+        orig = val
         toks = []
         if key in BIOME_DICT_KEYS:
             toks = _idents(val, dict_keys=True)
@@ -54,12 +55,19 @@ def rule_biome_refs(repo, reg):
                 continue
             toks = _idents(val)
         elif key == "biomes" and not rel.startswith("biomes/") and (rel, path) not in TUNABLE_BIOME_BLOCKS:
+            if isinstance(val, dict) and isinstance(val.get("families"), dict):
+                # A fit table (the region's set pieces): {default: weight, families: {family: weight}, <biome>: weight}:
+                # its families are checked as families below, its default is no id.
+                val = {k: v for k, v in val.items() if k not in ("default", "families")}
             toks = _idents(val, dict_keys=True)
+        toks = [t for t in toks if t != "doc"]       # a block's own note, not an id
         for t in toks:
             if t not in reg.biomes and t not in SENTINELS:
                 out.append(Finding("R101", "error", rel, t, f"unknown biome id '{t}'", path))
         ftoks = []
-        if key in FAMILY_DICT_KEYS:
+        if key == "biomes" and isinstance(orig, dict) and isinstance(orig.get("families"), dict) and not rel.startswith("biomes/"):
+            ftoks = _idents(orig["families"], dict_keys=True)
+        elif key in FAMILY_DICT_KEYS:
             ftoks = _idents(val, dict_keys=True)
         elif key in FAMILY_LIST_KEYS:
             ftoks = _idents(val)
@@ -82,6 +90,8 @@ def rule_culture_refs(repo, reg):
         if key == "cultures" and rel.startswith("cultures/"):
             continue
         for t in _idents(val, dict_keys=(key == "cultures")):
+            if t == "doc":
+                continue                             # a block's own note, not an id
             if t not in reg.cultures and t not in SENTINELS:
                 out.append(Finding("R102", "error", rel, t, f"unknown culture id '{t}'", path))
     # theme pack must not name a culture the core does not have, and vice versa

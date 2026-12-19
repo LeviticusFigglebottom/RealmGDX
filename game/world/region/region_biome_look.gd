@@ -16,7 +16,7 @@ extends RefCounted
 ## Viewer queries (pure, any position, any number of viewers): biome_at, weights_at, atmosphere_at, weather_odds_at,
 ## ambience_at, fauna_at, tint_snapshot, viewer_key. Every noise is a hash of position and seed (no RNG state).
 
-const LOOKS_REL := "themes/fantasy/lands/biome_looks.json"
+const LOOKS_REL := "lands/biome_looks.json"   # under the active theme (ThemeData)
 const M := preload("res://world/grammar/voxel_terrain_mesher.gd")
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const VLB := preload("res://scenes/valley/valley_landscape_builder.gd")
@@ -61,7 +61,7 @@ var _pal_f := PackedColorArray()       # the palette as colours, read by the CPU
 
 
 static func load_looks() -> Dictionary:
-	var raw: Variant = DataRoot.load_json(LOOKS_REL)
+	var raw: Variant = ThemeData.load_json(LOOKS_REL)
 	return raw if raw is Dictionary else {}
 
 

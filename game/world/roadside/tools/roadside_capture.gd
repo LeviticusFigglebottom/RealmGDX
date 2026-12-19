@@ -15,7 +15,7 @@ var cam: Camera3D = null
 
 func _initialize() -> void:
 	out_dir = OS.get_environment("REALM_ROADSIDE_SHOTS")
-	var raw: Variant = DataRoot.load_json(RegionRoadside.DATA_REL)
+	var raw: Variant = ThemeData.load_json(RegionRoadside.DATA_REL)
 	var rules: Dictionary = raw
 	var cultures: Array = (rules["cultures"] as Dictionary).keys().filter(func(k: String) -> bool: return k != "doc")
 	cultures.sort()
@@ -72,7 +72,7 @@ func _build(spec: Array) -> void:
 	ground.material_override = gm
 	stage.add_child(ground)
 	var rs := RegionRoadside.new()
-	rs.rules = DataRoot.load_json(RegionRoadside.DATA_REL)
+	rs.rules = ThemeData.load_json(RegionRoadside.DATA_REL)
 	var items: Array = []
 	var title := ""
 	if spec[0] == "culture":

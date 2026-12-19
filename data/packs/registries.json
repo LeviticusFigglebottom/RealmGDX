@@ -3014,6 +3014,21 @@
    "collections": []
   },
   {
+   "id": "themes.lands.file",
+   "match": "themes/*/lands/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.fauna_creature",
+   "match": "themes/*/lands/fauna_creatures/*.json",
+   "collections": []
+  },
+  {
+   "id": "themes.lands.pois",
+   "match": "themes/*/lands/pois/*.json",
+   "collections": []
+  },
+  {
    "id": "progression.hardship_imprint",
    "match": "progression/hardship_imprint.json",
    "collections": [

@@ -11,7 +11,7 @@ extends RefCounted
 ## The sky, light and fog tints cross over `fade_s` (AtmosphereRig, `tint_fade_s` on the snapshot).
 ## Data: data/themes/fantasy/lands/weather_carry.json. No randomness here: the sim's own seeded chain decides.
 
-const DATA_REL := "themes/fantasy/lands/weather_carry.json"
+const DATA_REL := "lands/weather_carry.json"   # under the active theme (ThemeData)
 
 var rules := {}
 var weather_biome := ""                # the biome the weather sim follows
@@ -23,7 +23,7 @@ var rerolls := 0                       # the old front gave way after hold_s
 
 func _init(p_rules: Dictionary = {}) -> void:
 	if p_rules.is_empty():
-		var raw: Variant = DataRoot.load_json(DATA_REL)
+		var raw: Variant = ThemeData.load_json(DATA_REL)
 		p_rules = raw as Dictionary if raw is Dictionary else {}
 	rules = p_rules
 
