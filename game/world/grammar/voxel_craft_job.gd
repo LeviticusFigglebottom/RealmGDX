@@ -41,6 +41,8 @@ static func style_tag(site: Dictionary) -> String:
 	var lk: Variant = d.get("look")
 	if lk is Dictionary and not (lk as Dictionary).is_empty():
 		tag += "|%s/%s" % [String((lk as Dictionary).get("walls", "")), String((lk as Dictionary).get("roof", ""))]   # a house's look (SETTLEMENTS.md 18)
+	if String(d.get("variant", "")) != "":
+		tag += "|v:%s" % String(d["variant"])         # a builder variant (a town wall's plain run, SETTLEMENTS.md 20)
 	return tag
 
 
