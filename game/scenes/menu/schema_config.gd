@@ -5,7 +5,7 @@ const Art := preload("res://ui/kit/ui_art.gd")
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 ## Integrated M6 Schema-Driven Config Model, 6-Preset Loader, Dynamic UI Generator & Live Forecast Validator.
 ## Built on canonical Step 0 `DataRoot` + `GameSession.validate_config_overrides` + live `Chronicle` DLL.
-## Reads `data/config/schema.json` (all 276 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
+## Reads `data/config/schema.json` (all 277 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
 ## from `data/config/presets/*.json` dynamically with ZERO hardcoded knob lists.
 
 const CANONICAL_PRESET_ORDER: Array[String] = [

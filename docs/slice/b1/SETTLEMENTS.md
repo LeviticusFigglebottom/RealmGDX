@@ -678,10 +678,13 @@ The layer, in `plan_one`'s order (all data in `data/world/settlement_rules.json`
    its nearest anchor (the market's pull stretched by `market_pull`). A work type named in a district's `types` waits up
    to `district_patience` tries for a frontage there (as the fishery waits for water); homes take `district_homes` (noble
    townhouses, market shop houses) and `district_wealth` (noble +1, slum -1: their look and roof).
-6. **Walls.** From `plan.walls` (a classic town: `classic_walls`, palisade for a town, curtain wall from city). An
-   axis-aligned ring round the plots (grown by `margin_m`), whole 8 m runs; a gate where a street goes out (gatehouse, or
-   the palisade's own gate), towers at the corners and every `tower_every` runs for stone. A run over water, on rough
-   ground or on a plot is left out. Runs are the builders' `curtain_wall` and `palisade` with a new **variant `plain`**
+6. **Walls.** From `plan.walls` (a classic town: `classic_walls`, palisade for a town, curtain wall from city). The ring
+   follows the built outline of the core (the buildings and yards grown by `margin_m`; the fields lie outside) in whole
+   `segment_m` steps (worldgen r8): cells of a grid centred on the place, one-cell notches closed, holes filled, only the
+   body round the centre kept. Every in/out cell edge is a run, facing out. The grid is shifted under one run so the roads
+   cross runs at their middle: that run is the gate (gatehouse, or the palisade's own gate) and a neighbour the same road
+   crosses stays open. Towers (stone) on the outline's outer corners, at least `tower_gap_m` apart, never beside a gate.
+   A run over water, on rough ground or on a plot is left out. Runs are the builders' `curtain_wall` and `palisade` with a new **variant `plain`**
    (the run end to end, no sally port, stair or hoarding; passed through the part's style, keyed in the prefab key).
 7. **Sites.** A town's parts group by 40 m cells (`group_cell_m`), not by street: a site's buildings are one mesh, so the
    draws stay a few per cell however many lanes there are.

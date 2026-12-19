@@ -471,83 +471,254 @@ static func district_of_type(type: String, ds: Array) -> String:
 
 # ------------------------------------------------------------------ walls
 
-## The wall ring of a plan's `walls` ({type: none / palisade / curtain_wall, rings, gates}) round `rects` (the
-## buildings' grown footprints): an axis-aligned ring (the craft turns in quarter turns), segment by segment along
-## each side; a gatehouse where a street goes out, towers at the corners (and every tiers.walls.tower_every
-## segments for stone). A segment over water, on ground too rough, or on a plot is left out (a gap the river or
-## the slope closes); `blockers` are what a run may not stand on (houses, yards, a field's rick: not the field
-## itself, which the wall crosses). Returns [{type, variant, pos, rot, y, gate: bool, side}], rot facing outward.
+## The wall ring of a plan's `walls` ({type: none / palisade / curtain_wall, rings, gates}) round `rects` (what is
+## built in the core: the buildings and their yards, grown by tiers.walls.margin_m; not the fields, which lie outside
+## as they would). Worldgen r8's outline, on the town layer: the ring follows the built outline in segment_m steps on a
+## grid centred on the place (`c`): a cell is in when something built reaches it, notches and inlets up to
+## tiers.walls.close_cells wide (2) are closed, holes
+## filled, and only the body round the centre is kept (an outlying farm stays outside, a suburb). Every cell edge
+## between in and out is one run (the craft still turns in quarter turns), facing out. The grid is shifted (under one
+## segment on each axis) so that the roads leaving the place cross the middle of a run: that run is the gate (the
+## gatehouse; a palisade's way stays open), and a run beside it that the same road also crosses stays open. A run on
+## wet ground leaves a gap (the river closes the ring there), as does one on ground too rough (relief_m) or on a
+## blocker; `blockers` are what a run may not stand on (houses, yards, a field's rick: not the field itself). Towers
+## stand on the outline's outer corners, at least tiers.walls.tower_gap_m apart (stone only). Returns [{type,
+## variant, pos, rot, y, gate: bool, side, run_half}], rot facing outward.
 static func wall_ring(design: RegionDesign, cx: Object, walls: Dictionary, rects: Array, streets: Array, tr: Dictionary,
-		blockers: Array = []) -> Array:
+		blockers: Array = [], c := Vector2(INF, INF)) -> Array:
 	var wtype := String(walls.get("type", "none"))
 	var wr: Dictionary = (tr.get("walls", {}) as Dictionary).get(wtype, {})
 	if wtype == "none" or wr.is_empty() or rects.is_empty():
 		return []
-	var bb: Rect2 = rects[0]
-	for rc: Rect2 in rects:
-		bb = bb.merge(rc)
-	bb = bb.grow(float(wr.get("margin_m", 6.0)))
 	var seg := float(wr.get("segment_m", 8.0))
-	# Whole segments: the ring's sides are multiples of the segment.
-	var nx := maxi(2, int(ceil(bb.size.x / seg)))
-	var nz := maxi(2, int(ceil(bb.size.y / seg)))
-	var cen := bb.get_center()
-	bb = Rect2(SettlementPlanner._snap(cen - Vector2(nx, nz) * seg * 0.5), Vector2(nx, nz) * seg)
+	var margin := float(wr.get("margin_m", 6.0))
+	var built: Array[Rect2] = []
+	for rc: Rect2 in rects:
+		built.append(rc.grow(margin))
+	if not c.is_finite():
+		var bb0: Rect2 = built[0]
+		for r0: Rect2 in built:
+			bb0 = bb0.merge(r0)
+		c = bb0.get_center()
+	built.append(Rect2(c - Vector2(seg, seg), Vector2(seg, seg) * 2.0))        # the centre (its square) is always in
+	var ways: Array = streets.filter(func(st: Dictionary) -> bool: return not bool(st.get("ring_arc", false)) and not bool(st.get("ring", false)))
+	# First pass unshifted: where do the roads cross? Then shift the grid so the crossings fall mid-run.
+	var shift := Vector2.ZERO
+	var close := int(wr.get("close_cells", 2))
+	var first := _ring_edges(design, built, c, shift, seg, ways, close)
+	var sx: Array = []
+	var sz: Array = []
+	for e: Dictionary in first:
+		if e["cross"] != null:
+			var dlt: Vector2 = (e["cross"] as Vector2) - (e["mid"] as Vector2)
+			if absf((e["n"] as Vector2).y) > 0.5:
+				sx.append(dlt.x)
+			else:
+				sz.append(dlt.y)
+	if not sx.is_empty() or not sz.is_empty():
+		shift = Vector2(_median(sx), _median(sz)).snapped(Vector2(0.5, 0.5))
+	var edges := _ring_edges(design, built, c, shift, seg, ways, close) if shift != Vector2.ZERO else first
+	if edges.is_empty():
+		return []
+	# Crossed runs in touching groups: the one the road crosses most squarely (the longest span on the road) is the gate.
+	var key := func(m: Vector2) -> String: return "%d,%d" % [roundi(m.x * 2.0), roundi(m.y * 2.0)]
+	var role := {}
+	for e: Dictionary in edges:
+		if e["cross"] == null or role.has(key.call(e["mid"])):
+			continue
+		var group: Array = [e]
+		var q: Array = [e]
+		role[key.call(e["mid"])] = "open"
+		while not q.is_empty():
+			var a: Dictionary = q.pop_back()
+			for e2: Dictionary in edges:
+				if e2["cross"] == null or role.has(key.call(e2["mid"])):
+					continue
+				if (e2["mid"] as Vector2).distance_to(a["mid"]) <= seg + 0.01:      # shares a corner
+					role[key.call(e2["mid"])] = "open"
+					group.append(e2)
+					q.append(e2)
+		var best: Dictionary = group[0]
+		for g: Dictionary in group:
+			if float(g["span"]) > float(best["span"]):
+				best = g
+		role[key.call(best["mid"])] = "gate"
 	var out: Array = []
-	var tower_every := int(wr.get("tower_every", 0))
-	# sides: north (z min, outward -z), south (z max, +z), west (x min, -x), east (x max, +x); local +Z faces out
-	var sides := [
-		{"a": bb.position, "d": Vector2(1, 0), "n": nx, "rot": SitePlan.quarter(Vector2(0, -1)), "id": "n"},
-		{"a": Vector2(bb.position.x, bb.end.y), "d": Vector2(1, 0), "n": nx, "rot": SitePlan.quarter(Vector2(0, 1)), "id": "s"},
-		{"a": bb.position, "d": Vector2(0, 1), "n": nz, "rot": SitePlan.quarter(Vector2(-1, 0)), "id": "w"},
-		{"a": Vector2(bb.end.x, bb.position.y), "d": Vector2(0, 1), "n": nz, "rot": SitePlan.quarter(Vector2(1, 0)), "id": "e"}]
-	for sd: Dictionary in sides:
-		var a: Vector2 = sd["a"]
-		var d: Vector2 = sd["d"]
-		for k in int(sd["n"]):
-			var p := SettlementPlanner._snap(a + d * (float(k) + 0.5) * seg)
-			var cell := Rect2(p - Vector2(seg, seg) * 0.5, Vector2(seg, seg))
-			var thin := Rect2(p - (d * seg * 0.5 + Vector2(-d.y, d.x) * 1.5).abs(), (d * seg + Vector2(-d.y, d.x) * 3.0).abs())
-			var gate := false
-			for st: Dictionary in streets:
-				if bool(st.get("ring_arc", false)) or bool(st["ring"]):
-					continue
-				var pts: PackedVector2Array = st["points"]
-				for i in range(1, pts.size()):
-					if SettlementPlanner._crosses(thin, pts[i - 1], pts[i]):
-						gate = true
-						break
-				if gate:
-					break
-			var wet := false
-			for q: Vector2 in [cell.position, cell.end, p]:
-				if design._query_river_info(q.x, q.y).x < 4.0 or design.water_at(q.x, q.y) > RegionDesign.NO_WATER:
-					wet = true
-			if wet or blockers.any(func(br: Rect2) -> bool: return br.intersects(thin)):
+	var relief := float(wr.get("relief_m", 3.0))
+	for e: Dictionary in edges:
+		var p := SettlementPlanner._snap(e["mid"])
+		var nv: Vector2 = e["n"]
+		var r_of := String(role.get(key.call(e["mid"]), "run"))
+		if r_of == "open":
+			continue
+		var gate := r_of == "gate"
+		var d := Vector2(-nv.y, nv.x)
+		var thin := Rect2(p - (d * seg * 0.5 + nv * 1.5).abs(), (d * seg + nv * 3.0).abs())
+		var cell := Rect2(p - Vector2(seg, seg) * 0.5, Vector2(seg, seg))
+		var wet := false
+		for wq: Vector2 in [p - d * seg * 0.5, p + d * seg * 0.5, p]:
+			if design._query_river_info(wq.x, wq.y).x < 4.0 or design.water_at(wq.x, wq.y) > RegionDesign.NO_WATER:
+				wet = true
+		if wet or (not gate and blockers.any(func(br: Rect2) -> bool: return br.intersects(thin))):
+			continue
+		var y: Variant = cx.call(&"level", thin.grow(0.5), relief)
+		if y == null:
+			continue
+		var t := String(wr.get("gate", "")) if gate else String(wr.get("segment", ""))
+		if gate and t == "":
+			continue                                           # a palisade without a gatehouse: the way stays open
+		if gate:
+			var gr := Rect2(p - Vector2(4.5, 4.5), Vector2(9, 9))   # a gate is deeper than the run: room for it, else a gap
+			if blockers.any(func(br: Rect2) -> bool: return br.intersects(gr)):
 				continue
-			var y: Variant = cx.call(&"level", thin.grow(0.5), float(wr.get("relief_m", 3.0)))
-			if y == null:
-				continue
-			var t := String(wr.get("gate", "")) if gate else String(wr.get("segment", ""))
-			if gate and t == "":
-				continue                                           # a palisade without a gatehouse: the way stays open
-			if gate:
-				var gr := Rect2(p - Vector2(4.5, 4.5), Vector2(9, 9))   # a gate is deeper than the run: room for it, else a gap
-				if blockers.any(func(br: Rect2) -> bool: return br.intersects(gr)):
-					continue
-			if not gate and tower_every > 0 and k % tower_every == tower_every - 1 and String(wr.get("tower", "")) != "":
-				var tr2 := Rect2(p - Vector2(4.5, 4.5), Vector2(9, 9))    # a tower is deeper than the run: room for it, else a run
-				if not blockers.any(func(br: Rect2) -> bool: return br.intersects(tr2)):
-					t = String(wr["tower"])
-			var variant := String(wr.get("segment_variant", "")) if t == String(wr.get("segment", "")) and not gate else ""
-			out.append({"type": t, "variant": variant, "pos": p, "rot": int(sd["rot"]), "y": float(y), "gate": gate, "side": String(sd["id"]),
-				"run_half": wr.get("run_half", []) if variant != "" else []})
+		var variant := String(wr.get("segment_variant", "")) if not gate else ""
+		var side := "n" if nv.y < -0.5 else "s" if nv.y > 0.5 else "w" if nv.x < -0.5 else "e"
+		out.append({"type": t, "variant": variant, "pos": p, "rot": SitePlan.quarter(nv), "y": float(y), "gate": gate, "side": side,
+			"run_half": wr.get("run_half", []) if variant != "" else [], "cell": cell})
 	if String(wr.get("tower", "")) != "":
-		for corner: Vector2 in [bb.position, bb.end, Vector2(bb.position.x, bb.end.y), Vector2(bb.end.x, bb.position.y)]:
-			var cr := Rect2(corner - Vector2(4.5, 4.5), Vector2(9, 9))
-			if design.water_at(corner.x, corner.y) > RegionDesign.NO_WATER or blockers.any(func(br: Rect2) -> bool: return br.intersects(cr)):
+		var tower_gap := float(wr.get("tower_gap_m", seg * 3.0))
+		var towers: Array[Vector2] = []
+		for cr: Array in edges[0]["corners"]:
+			var at := SettlementPlanner._snap(cr[0])
+			if towers.any(func(t0: Vector2) -> bool: return t0.distance_to(at) < tower_gap):
 				continue
-			var cy: Variant = cx.call(&"level", cr, float(wr.get("relief_m", 3.0)))
-			if cy != null:
-				out.append({"type": String(wr["tower"]), "pos": SettlementPlanner._snap(corner), "rot": 0, "y": float(cy), "gate": false, "side": "corner", "variant": "", "run_half": []})
+			var tr2 := Rect2(at - Vector2(4.5, 4.5), Vector2(9, 9))
+			if design.water_at(at.x, at.y) > RegionDesign.NO_WATER or blockers.any(func(br: Rect2) -> bool: return br.intersects(tr2)):
+				continue
+			if out.any(func(w0: Dictionary) -> bool: return bool(w0["gate"]) and (w0["pos"] as Vector2).distance_to(at) < 8.0):
+				continue                                       # a tower never crowds a gatehouse
+			var ty: Variant = cx.call(&"level", tr2, relief)
+			if ty == null:
+				continue
+			out.append({"type": String(wr["tower"]), "variant": "", "pos": at, "rot": SitePlan.quarter(cr[1]), "y": float(ty), "gate": false,
+				"side": "corner", "run_half": []})
+			towers.append(at)
+	for w1: Dictionary in out:
+		w1.erase("cell")
 	return out
+
+
+static func _median(a: Array) -> float:
+	if a.is_empty():
+		return 0.0
+	var s := a.duplicate()
+	s.sort()
+	return float(s[s.size() >> 1])
+
+
+## On a street of the plan (`ways`) or on a road of the region (its bed).
+static func _on_road(design: RegionDesign, ways: Array, p: Vector2) -> bool:
+	for st: Dictionary in ways:
+		if SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]):
+			return true
+	var o := PackedFloat64Array()
+	o.resize(RegionDesign.O_N)
+	design._road(p.x, p.y, o)
+	return o[RegionDesign.O_ROAD] < 0.5
+
+
+## The ring's runs on the `seg` grid whose cell (0, 0) is centred on `c + shift`: [{mid, n (outward), cross (the middle
+## of the road's span on this run, or null), span (metres of the run on a road)}], in a fixed order. The first edge
+## also carries `cells` (cells inside) and `corners` ([[point, diagonal out]] of the outline's outer corners).
+static func _ring_edges(design: RegionDesign, built: Array[Rect2], c: Vector2, shift: Vector2, S: float, ways: Array, close := 1) -> Array:
+	var o0 := c + shift - Vector2(S, S) * 0.5
+	var bb := built[0]
+	for r0: Rect2 in built:
+		bb = bb.merge(r0)
+	var i0 := int(floor((bb.position.x - o0.x) / S)) - 1 - close
+	var j0 := int(floor((bb.position.y - o0.y) / S)) - 1 - close
+	var w := int(ceil((bb.end.x - o0.x) / S)) - i0 + 1 + close
+	var h := int(ceil((bb.end.y - o0.y) / S)) - j0 + 1 + close
+	var cell := PackedByteArray()
+	cell.resize(w * h)
+	for i in w:
+		for j in h:
+			var rc := Rect2(o0 + Vector2(i + i0, j + j0) * S, Vector2(S, S)).grow(-1.0)
+			for r1: Rect2 in built:
+				if r1.intersects(rc):
+					cell[i + j * w] = 1
+					break
+	# Close notches and inlets up to `close` cells wide: grow by `close` cells (8-neighbours), then shrink by as many.
+	for pass_i in close * 2:
+		var grow := pass_i < close
+		var nxt := cell.duplicate()
+		for i in w:
+			for j in h:
+				var any := false
+				var all := true
+				for di in range(-1, 2):
+					for dj in range(-1, 2):
+						var ii := i + di
+						var jj := j + dj
+						var v: int = 0 if ii < 0 or jj < 0 or ii >= w or jj >= h else cell[ii + jj * w]
+						any = any or v == 1
+						all = all and v == 1
+				nxt[i + j * w] = (1 if any else 0) if grow else (1 if all else 0)
+		cell = nxt
+	# Keep the body round the centre (cell 0,0), holes filled: what the outside cannot reach is in.
+	var ci := -i0
+	var cj := -j0
+	var body := PackedByteArray()
+	body.resize(w * h)
+	var st: Array = []
+	if cell[ci + cj * w] == 1:
+		body[ci + cj * w] = 1
+		st.append(Vector2i(ci, cj))
+	while not st.is_empty():
+		var q: Vector2i = st.pop_back()
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nq := q + d
+			if nq.x >= 0 and nq.y >= 0 and nq.x < w and nq.y < h and cell[nq.x + nq.y * w] == 1 and body[nq.x + nq.y * w] == 0:
+				body[nq.x + nq.y * w] = 1
+				st.append(nq)
+	var outside := PackedByteArray()
+	outside.resize(w * h)
+	for i in w:
+		for j in h:
+			if (i == 0 or j == 0 or i == w - 1 or j == h - 1) and body[i + j * w] == 0:
+				outside[i + j * w] = 1
+				st.append(Vector2i(i, j))
+	while not st.is_empty():
+		var q2: Vector2i = st.pop_back()
+		for d2: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nq2 := q2 + d2
+			if nq2.x >= 0 and nq2.y >= 0 and nq2.x < w and nq2.y < h and body[nq2.x + nq2.y * w] == 0 and outside[nq2.x + nq2.y * w] == 0:
+				outside[nq2.x + nq2.y * w] = 1
+				st.append(nq2)
+	var is_in := func(i: int, j: int) -> bool: return i >= 0 and j >= 0 and i < w and j < h and outside[i + j * w] == 0
+	var edges: Array = []
+	var corners: Array = []
+	var n_in := 0
+	var dirs: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+	var half := S * 0.5
+	for j in h:
+		for i in w:
+			if not is_in.call(i, j):
+				continue
+			n_in += 1
+			var ctr := o0 + (Vector2(i + i0, j + j0) + Vector2(0.5, 0.5)) * S
+			for k in 4:
+				var d3 := dirs[k]
+				if is_in.call(i + d3.x, j + d3.y):
+					continue
+				var nv := Vector2(d3)
+				var mid := ctr + nv * half
+				var tan := Vector2(-nv.y, nv.x)
+				var on: Array = []
+				var t := -(half - 0.25)
+				while t <= half - 0.24:
+					if _on_road(design, ways, mid + tan * t):
+						on.append(t)
+					t += 0.5
+				var cross: Variant = null
+				if not on.is_empty():
+					cross = mid + tan * (float(on[0]) + float(on[-1])) * 0.5
+				edges.append({"mid": mid, "n": nv, "cross": cross, "span": on.size() * 0.5})
+				# An outer corner: this edge and the next one round (k + 1) both face out of the same cell.
+				var d4 := dirs[(k + 1) % 4]
+				if not is_in.call(i + d4.x, j + d4.y):
+					corners.append([ctr + (nv + Vector2(d4)) * half, (nv + Vector2(d4)).normalized()])
+	if not edges.is_empty():
+		edges[0]["cells"] = n_in
+		edges[0]["corners"] = corners
+	return edges

@@ -118,16 +118,26 @@ func _chronicle() -> Object:
 
 
 func try_interact(pos: Vector3) -> bool:
+	return use_point(point_near(pos))
+
+
+## The stall or bed the interact key would use at `pos`, {} when none is in reach (or the region is off). LivingValley's
+## InteractPick lists it, so the HUD shows its prompt ("[E] Take a bed at the inn") as it does the Flagon's door.
+func point_near(pos: Vector3) -> Dictionary:
 	var d := design_of(host)
 	var s := _session()
 	if d == null or s == null or s.get(&"surfaces") == null:
-		return false
+		return {}
 	# Again every few seconds: a building's door moves from the plan's to its grown prefab's doorway once it has grown.
 	if _points_design != d or Time.get_ticks_msec() - _points_ms > 3000:
 		_points = points_of(d, kit_of(host))
 		_points_design = d
 		_points_ms = Time.get_ticks_msec()
-	var pt := nearest(_points, pos, float(cfg().get("reach_m", 3.0)))
+	return nearest(_points, pos, float(cfg().get("reach_m", 3.0)))
+
+
+## Opens the card of a point from point_near. False for {}.
+func use_point(pt: Dictionary) -> bool:
 	if pt.is_empty():
 		return false
 	if String(pt["kind"]) == "bed":

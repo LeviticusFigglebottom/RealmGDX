@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 321 knobs: 29 basic, 261 advanced and 31 hidden (40 flagged *live*, changeable during play). By scope: 276 world, 35 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 322 knobs: 29 basic, 261 advanced and 32 hidden (40 flagged *live*, changeable during play). By scope: 276 world, 36 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -678,6 +678,7 @@ Progression, needs, companions, camera, crime.
 | `player.manor_raid_rate` | float | 0.0..4.0 | `1.0` | advanced | player | - | Multiplier on the daily raid risk of the player's estate (from hostile hosts near the town, its unrest and a siege). *(live)* *(scope: player)* |
 | `player.manor_produce_scale` | float | 0.0..3.0 | `1.0` | advanced | player | - | Multiplier on the produce the estate's tenants deliver each week (sold at the valley market's price). *(live)* *(scope: player)* |
 | `player.manor_war_tax` | int | 0..2000 | `150` | advanced | player | - | Basis points added to an estate's tax rate for each war its realm fights (when Chronicle does not expose the realm's own tax rate). *(live)* *(scope: player)* |
+| `start.place` | enum | hub \| any \| hamlet_1 \| hamlet_2 \| hamlet_3 \| hamlet_4 \| hamlet_5 \| hamlet_6 \| hamlet_7 \| hamlet_8 | `"hub"` | hidden | player | - | Where this player's New Journey begins: hub = Belorgard (the hand-built village, the default), hamlet_N = that settlement of the region round it (only offered when the region is on and data/world/journey_starts.json opens the country; the New Journey page lists them by name), any = one of them chosen by the seed. The traveller arrives on the settlement's road at dusk with a bed waiting at its inn. Never read by the Chronicle. *(scope: player)* |
 
 ### Travel (`travel`)
 

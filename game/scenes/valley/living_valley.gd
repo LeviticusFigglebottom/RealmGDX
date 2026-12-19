@@ -594,6 +594,9 @@ func _ready() -> void:
 		var start_at := world.start_place()
 		if start_at.is_finite():
 			world.arrive(player_actor, start_at)
+		var sp_ov: Variant = session.game_session.config_overrides.get("start.place", "") if session != null and session.game_session != null else ""
+		if String(sp_ov) != "":
+			print("journey start.place %s -> %s, player at %s" % [String(sp_ov), str(start_at), str(player_actor.global_position)])
 	_rt_mark(&"player")  # P1 perf: _ready phases
 	_load_mark("player")
 	_mount_autosave()
@@ -2510,6 +2513,12 @@ func interact_candidates() -> Array:
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
 		out.append_array(arrivals.interact_candidates(pos))
+	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
+	if SettlementServices.design_of(self) != null:
+		var sp := SettlementServices.of(self).point_near(pos)
+		if not sp.is_empty():
+			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
+				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
@@ -2570,6 +2579,11 @@ func interact_prompt() -> String:
 			return "[E] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
 		"flagon_door":
 			return "[E] Enter the Sunken Flagon"
+		"settlement_service":
+			var sp: Dictionary = t.get("pt", {})
+			if String(sp.get("kind", "")) == "bed":
+				return "[E] Take a bed at the inn" if String(sp.get("seller", "")) == "" else "[E] Ask %s for a bed" % String(sp["seller"])
+			return "[E] Trade" if String(sp.get("seller", "")) == "" else "[E] Trade with %s" % String(sp["seller"])
 		"talk":
 			return "[E] Talk to %s" % String(t.get("name", "them"))
 		"deeds_board":
@@ -2625,6 +2639,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return true
 		"flagon_door":
 			return FlagonDoor.of(self).try_interact(pos)
+		"settlement_service":
+			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
 		"dungeon_mouth":

@@ -43,6 +43,14 @@ func _run() -> void:
 	quit(0 if fails == 0 else 1)
 
 
+func _options() -> Array:
+	var sch: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataRoot.schema_path()))
+	for k: Variant in (sch as Dictionary).get("knobs", []):
+		if String((k as Dictionary).get("key", "")) == "start.place":
+			return (k as Dictionary).get("options", [])
+	return []
+
+
 func _at(vw: ValleyWorld, session: ValleySession, place: String) -> Vector3:
 	session.game_session.config_overrides["start.place"] = place
 	return vw.start_place()
@@ -73,6 +81,11 @@ func _seed(seed: int, session: ValleySession) -> void:
 		# disc. The planner measures the arrival along the road, so on a winding road it can be inside the disc.
 		_ok(road <= 0.0 and dist < float(rec["radius"]) + 12.0, "seed %d: %s's start is on its road (%.1f m inside the road's edge), %s its disc (radius %.0f m)" % [seed, hid, -road, "outside" if dist > float(rec["radius"]) else "inside", float(rec["radius"])])
 		_ok(_at(vw, session, hid) == p, "seed %d: %s starts at the same spot every time" % [seed, hid])
+		# A bed for the night (worldgen, the journey starts here): the place has an inn with a bed at its door, and the
+		# id is one the start.place knob takes (data/config/schema.json options).
+		var beds := SettlementServices.points_of(d).filter(func(pt: Dictionary) -> bool: return String(pt["kind"]) == "bed" and String(pt["settlement"]) == String(rec["id"]))
+		var bed_d := INF if beds.is_empty() else Vector2((beds[0]["pos"] as Vector3).x, (beds[0]["pos"] as Vector3).z).distance_to(arr)
+		_ok(not beds.is_empty() and bed_d < 120.0 and _options().has(hid), "seed %d: %s has an inn bed %.0f m from the arrival, and the knob takes \"%s\"" % [seed, hid, bed_d, hid])
 	var a1 := _at(vw, session, "any")
 	var a2 := _at(vw, session, "any")
 	var any_rec := SettlementPlanner.start_record(d, "any")
