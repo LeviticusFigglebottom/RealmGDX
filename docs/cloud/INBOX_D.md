@@ -197,3 +197,7 @@ un_godot_headless_ci.ps1), and 	est_shipped_cache_fresh 2/2 (14 files byte-ident
 
 ## 2026-12-19 ~07:50 ET (interim lead): integration is now 8d5fdb96
 - Wind-up voices settled (wolf_growl_1 / spider_hiss_1 as the combat tell; CreatureVoices quiet at the wind-up) and test_overhaul_p6b_live_combat 10/10 (test setup fixes only). Merge 8d5fdb96 before your next push. A trial of five PC lanes sits on branch trial/t39 (not integration yet).
+
+## 2026-12-19 ~08:55 ET (post-settle integration & Cloud Duet launch): integration is now 262be852 (code b0a01e7b)
+- Merged 7 of 10 PC lanes onto claude/overhaul-integration (creatures, scenes, combat-anim, combat-feel, weapons, first-look, settle), fixed 2 stale cloud-d-sitecost test lines (test_settlement_build 8/8, test_settlement_reasons 53/53; all 15/15 settlement & region suites PASS, 0 script errors), rebaked 14/14 byte-identical game/shipped_cache/*.bin (test_shipped_cache_fresh 2/2), and shrunk theme_lint baseline (12,937, 21/21).
+- Self-contained remote Cloud Duet handoff is live in docs/CLOUD_DUET_HANDOFF.md (+ updated docs/CLAUDE_RESUME_HANDOFF.md and docs/cloud/STATUS_DUET.md here). Merge 262be852 (code b0a01e7b) before any next push.
