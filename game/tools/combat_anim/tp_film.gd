@@ -170,8 +170,13 @@ func _main() -> void:
 		await _film("ready", 10)
 		# Round fifteen (the lead: judge the guard from the camera the owner plays with): locked on to the post 2 m ahead,
 		# the gameplay boom at its own height and distance, and held until the locked camera has settled.
+		# The training post is not a lock target (no foe there): the film offers it as one, its chest on his side of it.
+		var foe := post + Vector3(0.0, 1.35, 0.3)
+		var offer := func(_slot: int) -> Array: return [{"id": "film_post", "point": foe, "valid": true}]
+		pc.lock.providers.append(offer)
 		pc.press_lock_on()
 		await _film("lockon_ready", 40)
+		pc.lock.providers.erase(offer)
 		_log.append(_facing(a, pc, "lockon_ready"))
 		if pc.is_locked():
 			pc.press_lock_on()
