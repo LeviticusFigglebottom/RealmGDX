@@ -135,7 +135,55 @@ func try_interact(pos: Vector3) -> bool:
 	if keeper != 0:
 		open_stall(keeper)
 		return true
+	if shut_stall_near(pos) >= 0:
+		_toast(closed_stall_line())
+		return true
 	return false
+
+
+## The market stall (its index in the market's stall anchors) whose front `pos` stands at, -1 when none. Asked only
+## when nobody keeps a stall there (round ten: the card opens only at a manned stall).
+func shut_stall_near(pos: Vector3) -> int:
+	var r := _residents()
+	var places: Variant = r.get(&"places") if r != null else null
+	if places == null or not (places as Object).call(&"has_anchor", "market", "stall_front"):
+		return -1
+	var flat := Vector2(pos.x, pos.z)
+	for i in int((places as Object).call(&"anchor_count", "market", "stall_front")):
+		var front: Vector2 = (places as Object).call(&"anchor", "market", "stall_front", i)
+		if flat.distance_to(front) <= STALL_REACH_M:
+			return i
+	return -1
+
+
+## The front of stall `i` (world, at `y`), for the interact pick.
+func stall_front_at(i: int, y: float) -> Vector3:
+	var r := _residents()
+	var places: Variant = r.get(&"places") if r != null else null
+	if places == null:
+		return Vector3(0.0, y, 0.0)
+	var f: Vector2 = (places as Object).call(&"anchor", "market", "stall_front", i)
+	return Vector3(f.x, y, f.y)
+
+
+## What a shut stall says, by the hour: its keeper sleeps at night, drinks at the Flagon in the evening, opens at half
+## past seven, and is about the square at midday.
+func closed_stall_line() -> String:
+	var r := _residents()
+	var clock: Variant = r.get(&"clock") if r != null else null
+	var m := int((clock as Object).call(&"minute_of_day")) if clock != null else 12 * 60
+	return stall_line_at(m)
+
+
+static func stall_line_at(minute: int) -> String:
+	var h := posmod(minute, 1440) / 60.0
+	if h >= 22.0 or h < 6.0:
+		return "The stall is shuttered and its awning tied down. Its keeper has gone home to sleep."
+	if h < 7.5:
+		return "The stall is still shuttered. Its keeper opens it at half past seven."
+	if h >= 18.0:
+		return "The stall is shut for the day. Its keeper is at the Flagon; it opens again in the morning."
+	return "Nobody minds the stall just now. Its keeper is about the square; come back when someone stands behind the counter."
 
 
 func _stall_keeper_near(pos: Vector3) -> int:

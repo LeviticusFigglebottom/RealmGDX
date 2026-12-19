@@ -781,6 +781,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			ol.distance_fade_begin = VoxelOverworld.LIGHT_FADE_M
 			ol.distance_fade_length = 10.0
 			ol.position = xf * (l["pos"] as Vector3)
+			ol.add_to_group(VoxelOverworld.WINDOW_LIGHTS)   # first look r10: reaches further at night
 			node.add_child(ol)
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()

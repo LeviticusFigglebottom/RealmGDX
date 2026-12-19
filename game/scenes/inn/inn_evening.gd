@@ -55,10 +55,15 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## his back and the floor (_light_the_way_in).
 ## 12-17, round four: he stands just inside, with the door's posts behind the lens, so that the fire is seen on the one
 ## side and the bar on the other (ArrivalViewT); Tobble and Wendel's armchair are out of the way (InnLayout.MOVED).
-const ARRIVE_V := Vector3(198.0, DungeonBuilder.FY, 406.0)
+## Round ten (lead): a step or two into the room, to the hearth's side, so the lens stands inside the room (not in the
+## door) and Marta and the hearth's glow both sit inside the 15-degree picture, about 5 % in from each edge. From
+## anywhere nearer the bar or deeper in, the two stand further apart than the picture is wide.
+const ARRIVE_V := Vector3(172.0, DungeonBuilder.FY, 420.0)
 ## Round eight: turned 17 degrees toward the bar, so the arrival's wide view has Marta at the bar on the one side and
-## the hearth on the other (from the lens just outside the door they are 98 degrees apart).
-const SPAWN_YAW := 0.30
+## the hearth on the other (from the lens just outside the door they are 98 degrees apart). Round nine: with the arrival
+## view widened by 15 degrees (not 22) that is the picture's whole width: Marta stands 9 % in from the left and the
+## hearth's mouth at the right edge; its fire is seen a step in, from the doorway (followups F5, F6; first minute FF05).
+const SPAWN_YAW := 0.44
 ## Marta's place behind the bar, where the bar's own warm light hangs over the counter so her face reads from the door.
 const BAR_LAMP_V := Vector3(300.0, DungeonBuilder.FY + 34.0, 444.0)
 const DOORWAY_V := Vector3(190.0, DungeonBuilder.FY, 390.0)     # the way out ends here, and the torches light it
@@ -664,12 +669,12 @@ func dark_places_enabled() -> bool:
 	return float(resolved_knobs().get("content.dark_places", 1.0)) > 0.0
 
 
-## The dressing every way in shares, staged or not: the strong door, Wendel's chair beside the hearth, the fire basket.
+## The dressing every way in shares, staged or not: the strong door, Wendel's chair beside the hearth, the sooted mouth.
 ## (The staged build took only the door from here after a merge, and the chair stood before the fire again.)
 func _dress_first() -> void:
 	_stamp_strong_door()
 	_shift_armchair()
-	_build_fire_basket()
+	_soot_the_mouth()
 
 
 func _dress() -> void:
@@ -720,43 +725,32 @@ func _stamp_strong_door() -> void:
 	strong_door.cells_hi = hi
 
 
-## An iron fire basket in the mouth of the hearth, with burning logs: the great fire lies a full jamb's depth back, and low, so
-## from the door one saw its glow on the stones and no flame: the jamb and the settles hid it. The basket stands knee high. The flame is lit in `_light_the_way_in`.
-const FIRE_BASKET_V := Vector3(DungeonInn.LO.x + 5.0, DungeonBuilder.FY + 10.0, DungeonInn.HEARTH_Z + 0.5)
+## Round nine: the fire burns in the firebox, on the hearth's own logs under the spit, and the mouth that frames it is
+## soot-dark (round five's basket stood in the mouth itself, and from the door its flame seemed to float before the
+## chimney's lit stone). The flame sits a little south of the hearth's middle, where the line from the doorway clears
+## the north jamb and the back of Wendel's chair (moved north for it, InnLayout.CHAIR_SHIFT_Z). It is lit in `_light_the_way_in`.
+const HEARTH_FIRE_V := Vector3(DungeonInn.LO.x - 5.5, DungeonBuilder.FY + 4.0, DungeonInn.HEARTH_Z + 7.0)
+const SOOT_DEPTH := 3                  # voxels of soot into each face of the mouth (jambs, lintel, hearthstone sides)
 
-func _build_fire_basket() -> void:
+func _soot_the_mouth() -> void:
 	var vol := builder.volume
-	var iron: Array = builder.pal.groups[&"iron"]
-	var log_v: Array = builder.pal.groups[&"dtimber"]
-	var ember: Array = builder.pal.groups[&"ember"]
-	var x0 := DungeonInn.LO.x + 1
-	var x1 := DungeonInn.LO.x + 9
-	var z0 := DungeonInn.HEARTH_Z - 7
-	var z1 := DungeonInn.HEARTH_Z + 7
+	var x0 := DungeonInn.LO.x
+	var zc := DungeonInn.HEARTH_Z
 	var fy := DungeonBuilder.FY
-	for x in range(x0, x1 + 1):
-		for z in range(z0, z1 + 1):
-			var corner := (x == x0 or x == x1) and (z == z0 or z == z1)
-			var rim := x == x0 or x == x1 or z == z0 or z == z1
-			if corner:
-				for y in range(fy, fy + 11):                # four feet, standing a little above the bars
-					vol.set_voxel(x, y, z, iron[0])
-			elif rim:
-				if (x + z) % 2 == 0:
-					vol.set_voxel(x, fy + 7, z, iron[0])   # upright bars
-					vol.set_voxel(x, fy + 8, z, iron[0])
-				vol.set_voxel(x, fy + 6, z, iron[0])
-				vol.set_voxel(x, fy + 9, z, iron[0])
-			else:
-				vol.set_voxel(x, fy + 6, z, iron[0])       # the grate, knee high
-				vol.set_voxel(x, fy + 7, z, ember[(x * 3 + z) % ember.size()])
-	for i in 3:                                          # three logs across the coals
-		var zl := z0 + 2 + i * 4
-		for x in range(x0 + 1, x1):
-			for dz in 2:
-				vol.set_voxel(x, fy + 8, zl + dz, log_v[(x + i) % log_v.size()])
-				if i == 1:
-					vol.set_voxel(x, fy + 9, zl + dz, log_v[(x + 1) % log_v.size()])
+	var open := func(x: int, y: int, z: int) -> bool:
+		return x >= x0 and x < x0 + 12 and absi(z - zc) < 18 and y >= fy and y < fy + 28 - maxi(0, absi(z - zc) - 13)
+	for x in range(x0, x0 + 12):
+		for y in range(fy, fy + 32):
+			for z in range(zc - 22, zc + 22):
+				if open.call(x, y, z) or vol.get_voxel(x, y, z) == 0:
+					continue
+				var near := false
+				for k in range(1, SOOT_DEPTH + 1):
+					if open.call(x, y - k, z) or open.call(x, y, z - k) or open.call(x, y, z + k):
+						near = true
+						break
+				if near:
+					vol.set_voxel(x, y, z, builder.pal.ppick(&"drock", x, y, z, 4.0))
 
 
 ## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
@@ -770,7 +764,7 @@ func _shift_armchair() -> void:
 			for z in range(o.z, o.z + 14):
 				var v := vol.get_voxel(x, y, z)
 				if v != 0:
-					cells[Vector3i(x + InnLayout.CHAIR_SHIFT, y, z)] = v
+					cells[Vector3i(x + InnLayout.CHAIR_SHIFT, y, z + InnLayout.CHAIR_SHIFT_Z)] = v
 					vol.set_voxel(x, y, z, 0)
 	for c: Vector3i in cells:
 		vol.set_voxel(c.x, c.y, c.z, cells[c])
@@ -3065,10 +3059,12 @@ func interaction() -> Dictionary:
 			prompt_label = String(rec.get("prompt_label", "")),
 			verb = String(rec.get("verb", rec.get("prompt_label", ""))),
 			dist = float(t.distance_m),
+			at = t.pos,
 		}
 	var res: Dictionary = (t.out as Dictionary).duplicate()
 	if not res.has("dist") and res.kind != "door" and res.kind != "strongbox":
 		res["dist"] = float(t.distance_m)
+	res["at"] = t.pos                    # where the thing stands: the HUD sets its prompt to that side (round nine)
 	return res
 
 
@@ -3165,7 +3161,7 @@ func _light_the_way_in() -> void:
 		var fire := vpos(h)
 		if fire.distance_to(way) < 9.0:
 			lights.add(LightPool.Kind.FIRE, fire + Vector3(signf(way.x - fire.x) * 2.2, 1.1, 0.0), 1.1)
-			_flame(FIRE_BASKET_V, 2.2, 48)               # live fire in the basket, forward of the jambs and over the settles
+			_flame(HEARTH_FIRE_V, 2.2, 48)               # live fire on the hearth's logs, in the firebox under the spit
 
 
 ## Between the threshold and the doorway the player arrived in, turned toward the way out.

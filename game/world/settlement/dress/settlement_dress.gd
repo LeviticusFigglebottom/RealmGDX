@@ -1287,6 +1287,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			ol.distance_fade_begin = VoxelOverworld.LIGHT_FADE_M
 			ol.distance_fade_length = 10.0
 			ol.position = xf * (l["pos"] as Vector3)
+			ol.add_to_group(VoxelOverworld.WINDOW_LIGHTS)   # first look r10: reaches further at night
 			node.add_child(ol)
 	for ch: Dictionary in d["chains"]:
 		var cells: PackedVector2Array = ch["cells"]

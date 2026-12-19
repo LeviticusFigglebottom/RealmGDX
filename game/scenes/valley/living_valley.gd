@@ -2517,6 +2517,12 @@ func interact_candidates() -> Array:
 			if keeper != 0 and int(o.id) == keeper:
 				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,
 					"pos": _flat_at(o.pos, pos), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+		if keeper == 0:
+			# Round ten: a stall nobody keeps (night, the evening at the Flagon, its keeper about the square) says so.
+			var shut := dp.shut_stall_near(pos)
+			if shut >= 0:
+				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
+					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
 	return out
 
 
@@ -2562,6 +2568,8 @@ func interact_prompt() -> String:
 			return "[E] The tithe granary"
 		"deeds_stall":
 			return "[E] Trade at the stall"
+		"deeds_stall_shut":
+			return "[E] Look over the stall"
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
 	return ""
@@ -2615,6 +2623,10 @@ func use_interact_target(t: Dictionary) -> bool:
 			return true
 		"deeds_stall":
 			_deeds_presenter().open_stall(int(t.ref))
+			return true
+		"deeds_stall_shut":
+			var dp := _deeds_presenter()
+			dp._toast(dp.closed_stall_line())
 			return true
 		"realm_arrival":
 			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
