@@ -79,6 +79,9 @@ func _run() -> void:
 			continue
 		var c: Vector2 = rec["pos"]
 		var arr: Vector2 = rec["arrival"]
+		print("kit_photos: %s record: culture %s, wealth %s, biome %s, trade %s, inn %s, facts %s" % [hid, str(rec.get("culture", "")),
+			str(rec.get("wealth", "")), str(rec.get("biome", "")), str(rec.get("trade", "")), str((rec.get("inn", {}) as Dictionary).get("id", "")) if rec.get("inn") is Dictionary else str(rec.get("inn", "")),
+			str(rec.get("facts", {}))])
 		var views: Array = []
 		var rail := _prop_of(rg.design, rec, "hitching_rail")
 		if not rail.is_empty():
