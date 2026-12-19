@@ -49,3 +49,45 @@ build/linux/m4_regressions: tests/m4_regressions.cpp $(LIB_LOBJ) $(HDR)
 	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/m4_regressions.cpp $(LIB_LOBJ) -o $@ -pthread
 m4_regressions: build/linux/m4_regressions
 .PHONY: m4_regressions
+
+# Player directives (P5): validation, effects, hash neutrality, save/load and delta (tests/directives.sh)
+build/linux/directives_test: tests/directives_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/directives_test.cpp $(LIB_LOBJ) -o $@ -pthread
+directives_test: build/linux/directives_test
+.PHONY: directives_test
+
+# The instanced battle (OP_P_BATTLE): the hold, the close's numbers, save/load with a held pair, no draw (tests/battle.sh)
+build/linux/battle_test: tests/battle_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/battle_test.cpp $(LIB_LOBJ) -o $@ -pthread
+battle_test: build/linux/battle_test
+.PHONY: battle_test
+
+# Live politics cadence (time.live_politics_days etc., staged): neutrality, history, reach, save/load (tests/cadence.sh)
+build/linux/cadence_test: tests/cadence_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/cadence_test.cpp $(LIB_LOBJ) -o $@ -pthread
+cadence_test: build/linux/cadence_test
+.PHONY: cadence_test
+
+# Worldgen / Cloud K & L read-only site & poi_events view (tests/world_sites.sh)
+build/linux/world_sites_test: tests/world_sites_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/world_sites_test.cpp $(LIB_LOBJ) -o $@ -pthread
+world_sites_test: build/linux/world_sites_test
+.PHONY: world_sites_test
+
+# Tax at the collector (OP_P_TAX): treasury in coin, refusal's unrest and standing, rejections, save/load (tests/tax.sh)
+build/linux/tax_test: tests/tax_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/tax_test.cpp $(LIB_LOBJ) -o $@ -pthread
+tax_test: build/linux/tax_test
+.PHONY: tax_test
+
+# Live caravan hazards (economy.caravan_*, staged): no player = no change, delays/raids with a player, save/load (tests/caravan_delay.sh)
+build/linux/caravan_delay_test: tests/caravan_delay_test.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/caravan_delay_test.cpp $(LIB_LOBJ) -o $@ -pthread
+caravan_delay_test: build/linux/caravan_delay_test
+.PHONY: caravan_delay_test

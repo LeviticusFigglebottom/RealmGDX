@@ -1021,6 +1021,8 @@ func _render_factions_tab() -> void:
 			String(next_r["label"]), int(next_r["min_standing"]), int(next_r["min_trust"]), int(next_r["min_deeds"])
 		]
 		_right_box.add_child(_make_small_label(req_line, "SubtitleLabel", -2))
+	for p5_line: String in RankPrivileges.lines_for(_prog.faction_ledger if _prog != null else null, player_slot, String(sel_f["faction_id"])):
+		_right_box.add_child(_make_small_label(p5_line, "SubtitleLabel", -2))   # P5: what this rank opens in the valley
 
 	var act_row := HBoxContainer.new()
 	act_row.add_theme_constant_override("separation", 6)

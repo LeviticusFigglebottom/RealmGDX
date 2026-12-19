@@ -53,6 +53,8 @@ const REHOSTS: Array[Dictionary] = [
 var host: Node = null
 var session: ValleySession = null
 var caravans: ValleyCaravanParties = null
+## Lane M: prices with reasons, caravan ETAs and arrivals, small economy news on the LivingClock's midnight.
+var news: ValleyEconomyNews = null
 var last_skill_use: Dictionary = {}
 var last_loot_award: Dictionary = {}
 var last_trade: Dictionary = {}
@@ -90,6 +92,10 @@ func _sync_session() -> void:
 	if s is ValleySession and s != session:
 		session = s as ValleySession
 		caravans = ValleyCaravanParties.new(session, Callable(self, &"_traffic_roster"))
+		news = ValleyEconomyNews.new(session)
+		caravans.eta_source = news
+		news.day_news.connect(_on_day_news)
+	_bind_news_clock()
 	if session != null and session.player_save != null:
 		session.player_save.capture_slot = Callable(self, &"capture_player_slot")
 		session.player_save.capture_shared = Callable(self, &"capture_shared")
@@ -98,6 +104,8 @@ func _sync_session() -> void:
 
 
 func _exit_tree() -> void:
+	if news != null:
+		news.unbind_clock()
 	if session != null and session.player_save != null:
 		session.player_save.capture_slot = Callable()
 		session.player_save.capture_shared = Callable()
@@ -133,6 +141,8 @@ func hub_ctx() -> Dictionary:
 		"progression_world": session.progression,
 		"m8_econ": session.hub_m8,
 		"cc_session": session.hub_cc,
+		"political_actions": session.hub_political,  # P5: the Council page's verbs (rank-gated, council_seat)
+		"notables_sim": session.hub_notables,
 		"market_state": market_state(),
 		"enable_m7_tabs": true,
 	}
@@ -147,9 +157,11 @@ func market_state() -> Dictionary:
 	var pb := session.price_board(sid)
 	var goods: Array = []
 	var sm: Dictionary = session.surfaces.market if session.surfaces != null else {}
+	var why: Dictionary = news.price_reasons(sid) if news != null else {}
 	for r: Dictionary in pb.get("goods", []):
 		var gid := String(r.get("theme_id", "grain"))
 		var gsn := StringName(gid)
+		var rs: Dictionary = why.get(gid, {})
 		goods.append({
 			"id": gid,
 			"label": String(r.get("label", gid.capitalize())),
@@ -159,7 +171,11 @@ func market_state() -> Dictionary:
 			"sell_cp": session.surfaces.sell_price(gsn) if session.surfaces != null else 0,
 			"index_ratio": float(r.get("index_ratio", 1.0)),
 			"stock": int((sm.get("stock", {}) as Dictionary).get(gsn, 0)),
-			"cause": String(r.get("band", "fair")),
+			# Lane M: the change since yesterday, the smoothed price and the Chronicle's reason (last_shock_event).
+			"trend_pct": float(rs.get("trend_pct", 0.0)),
+			"trend_text": String(rs.get("trend_text", "")),
+			"price_smoothed": float(rs.get("price_smoothed", float(r.get("price", 1.0)))),
+			"cause": String(rs.get("cause", "")),
 		})
 	var sname := session.settlement_name(sid)
 	_market_state.clear()
@@ -176,8 +192,37 @@ func market_state() -> Dictionary:
 		"merchant_coin": int(sm.get("merchant_coin", 0)),
 		"goods": goods,
 	}, true)
+	var rcol := RealmCollectors.of(session)   # lane M: the bridge toll and the refugees' food prices, with reasons
+	if rcol != null:
+		_market_state["quote"] = rcol.market_line(_slot())
 	_wire_market()
 	return _market_state
+
+
+func _bind_news_clock() -> void:
+	if news == null or host == null:
+		return
+	var clk: Variant = host.get("living_clock")
+	if clk is Object and is_instance_valid(clk) and news.clock != clk:
+		news.bind_clock(clk as Object)
+
+
+## Lane M: after the clock's midnight the Market page shows today's board (not yesterday's snapshot) with reasons.
+func _on_day_news(_summary: Dictionary) -> void:
+	refresh_market_after_midnight()
+
+
+func refresh_market_after_midnight() -> void:
+	if session == null:
+		return
+	# The clock's own &"prices" job runs this same sync a few frames later; run it now so the page is today's.
+	session._sync_market_prices_from_chronicle(session.active_settlement_id)
+	market_state()
+	var sh := _screens_host()
+	if sh != null and sh.is_screen_built(&"market"):
+		var ms := sh.get_screen(&"market") as MarketScreen
+		if ms != null:
+			ms.refresh()
 
 
 func _screens_host() -> PlayerScreensHost:
@@ -273,6 +318,8 @@ func _on_surface_command(_rec: Dictionary) -> void:
 func after_world_ready() -> void:
 	var lt0 := Time.get_ticks_usec()
 	_sync_session()
+	if news != null:
+		news.reset()   # a fresh look after boot, Continue or a quick load: today's prices, the caravans on the roads
 	LoadTrace.add("economy.sync_session", lt0)
 	var ce: Variant = host.get("combat_encounters")
 	if ce is ValleyCombatEncounters:
@@ -620,6 +667,7 @@ func _present_card(notice: Dictionary) -> void:
 	var facts: Array[Dictionary] = [
 		{"k": "Bound for", "v": session.settlement_name(dest) if dest != 0 else "the next market"},
 		{"k": "Guards", "v": str(int(p["troops"]))},
+		{"k": "Due", "v": ChronicleFormat.capitalize_first(String(p.get("eta_text", ""))) if String(p.get("eta_text", "")) != "" else "No word"},
 		{"k": "Carter", "v": String(carters[0]) if not carters.is_empty() else "a weathered carter"},
 	]
 	var escorting := not caravans.escort_of(_slot()).is_empty()

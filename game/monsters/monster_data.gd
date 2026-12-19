@@ -51,6 +51,15 @@ var load_errors: Array[String] = []
 
 static func _read_json(rel_path: String) -> Dictionary:
 	var full := _DataRoot.dir().path_join(rel_path)
+	if DataPacks.has_overlay(rel_path):
+		# A theme override or a data pack touches this file: take the layered document
+		# (docs/prod/packs/DESIGN.md). Untouched files are read below exactly as before.
+		var merged: Variant = DataPacks.load_json(rel_path)
+		if merged == null:
+			return {"_error": "cannot_open:" + full}
+		if typeof(merged) != TYPE_DICTIONARY:
+			return {"_error": "json_root_not_dict:" + rel_path}
+		return merged
 	var f := FileAccess.open(full, FileAccess.READ)
 	if f == null:
 		return {"_error": "cannot_open:" + full}
@@ -101,13 +110,13 @@ func load_all() -> Dictionary:
 	var sr_doc := _load_required("monsters/sim_responses.json")
 	sim_responses = sr_doc.get("responses", {})
 
-	var tsp := _read_json("themes/fantasy/monsters/species.json")
+	var tsp := _read_json(DataPacks.theme_rel("monsters/species.json"))
 	if not tsp.has("_error"):
 		theme_species = tsp.get("species", {})
-	var tl := _read_json("themes/fantasy/monsters/lairs.json")
+	var tl := _read_json(DataPacks.theme_rel("monsters/lairs.json"))
 	if not tl.has("_error"):
 		theme_lairs = tl.get("lairs", {})
-	var tt := _read_json("themes/fantasy/monsters/tribes.json")
+	var tt := _read_json(DataPacks.theme_rel("monsters/tribes.json"))
 	if not tt.has("_error"):
 		theme_tribes = tt.get("tribes", {})
 

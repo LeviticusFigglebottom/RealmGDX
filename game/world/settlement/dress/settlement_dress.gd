@@ -472,16 +472,65 @@ static func _entrance(cx: _Cx, summary: Dictionary) -> void:
 	var side := Vector2(-d.y, d.x)
 	var rot := SitePlan.quarter(d)
 	var h := cx.half_of("name_post", rot)
+	var cands: Array = []                    # [pos, rot]
 	for back: float in [0.0, -3.0, -6.0, 3.0]:
 		for lat: float in [3.0, -3.0, 3.75, -3.75, 4.5, -4.5, 5.5, -5.5, 7.0, -7.0]:
-			var pos := arr + d * back + side * lat
+			cands.append([arr + d * back + side * lat, rot])
+	# Then the verge of the street the traveller comes in by: from its outer end inward, 2-4 m off its edge on
+	# either side, the board turned to face along that street (a place with no board is a breach: the audit).
+	var best_st: Dictionary = {}
+	var best_d := INF
+	for st: Dictionary in cx.rec["streets"]:
+		var pts: PackedVector2Array = st["points"]
+		for q in pts.size():
+			if pts[q].distance_to(arr) < best_d:
+				best_d = pts[q].distance_to(arr)
+				best_st = st
+	if not best_st.is_empty():
+		var pts2: PackedVector2Array = best_st["points"]
+		if pts2[pts2.size() - 1].distance_to(arr) < pts2[0].distance_to(arr):
+			pts2 = pts2.duplicate()
+			pts2.reverse()                       # from the arrival end inward
+		var hw := float(best_st["half_width"])
+		var walked := 0.0
+		for q2 in range(1, pts2.size()):
+			var a2 := pts2[q2 - 1]
+			var b2 := pts2[q2]
+			var seg := a2.distance_to(b2)
+			if seg < 0.01:
+				continue
+			var dir := (b2 - a2) / seg
+			var nrm := Vector2(-dir.y, dir.x)
+			var t := 0.0
+			while t < seg and walked + t < 30.0:
+				for off: float in [2.0, 3.0, 4.0]:
+					for sg: float in [1.0, -1.0]:
+						cands.append([a2 + dir * t + nrm * sg * (hw + off + 0.5), SitePlan.quarter(-dir)])
+				t += 1.5
+			walked += seg
+	for m: float in [1.5, -6.0]:             # on the levelled disc first; then the verge just past it, where level
+		for cand: Array in cands:
+			var pos: Vector2 = cand[0]
+			var r2 := int(cand[1])
+			var h2 := cx.half_of("name_post", r2)
 			pos = Vector2(snappedf(pos.x, 0.25), snappedf(pos.y, 0.25))
-			if cx.in_disc(pos, 1.5) and cx.clear(Rect2(pos - h, h * 2.0).grow(0.3), 0.6):
-				cx.put("name_post", pos, rot, "")
+			if cx.in_disc(pos, m) and cx.clear(Rect2(pos - h2, h2 * 2.0).grow(0.3), 0.6) and (m > 0.0 or _level(cx, Rect2(pos - h2, h2 * 2.0))):
+				cx.put("name_post", pos, r2, "")
 				((cx.dress_of(pos)["props"] as Array).back() as Dictionary)["seed"] = 3 + int(cx.tr.get("board", 1))
 				((cx.dress_of(pos)["props"] as Array).back() as Dictionary)["label"] = String(cx.rec.get("name", ""))
 				summary["entrance"] = pos
 				return
+
+
+## Level enough on the final ground for _settle to keep a prop there (its footing spans 0.5 m at most).
+static func _level(cx: _Cx, rc: Rect2) -> bool:
+	var lo := INF
+	var hi := -INF
+	for p: Vector2 in [rc.get_center(), rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y)]:
+		var y := roundf(cx.design.sample_height(p.x, p.y) * 4.0) * 0.25
+		lo = minf(lo, y)
+		hi = maxf(hi, y)
+	return hi - lo <= 0.25
 
 
 ## A fenced ring round each pen the animals' plan keeps horses, mules or oxen in, its gate toward the nearest street.
@@ -645,6 +694,18 @@ static func _front(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) ->
 	var df := clampf(room, 0.5, float(yd.get("front_fence_m", 2.0)))
 	var gate_half := float(yd.get("gate_half_m", 1.0))
 	var out := float(yd.get("front_side_m", 1.0))
+	# The straight way from the step before the door to the nearest point of its street stays open too (where the door
+	# path bends, a fence beside the gate stood across it).
+	var step0 := door + fdir * 0.75
+	var street_pt := step0
+	var sd0 := INF
+	if int(b.get("street", -1)) >= 0 and int(b["street"]) < (cx.rec["streets"] as Array).size():
+		var spts: PackedVector2Array = cx.rec["streets"][int(b["street"])]["points"]
+		for q0 in range(1, spts.size()):
+			var cp := Geometry2D.get_closest_point_to_segment(step0, spts[q0 - 1], spts[q0])
+			if cp.distance_to(step0) < sd0:
+				sd0 = cp.distance_to(step0)
+				street_pt = cp
 	# The line's cells on the 0.5 m lattice, local x from one corner past the house to the other.
 	var pts: Array[Vector2] = []
 	var x := -hl.x - out
@@ -657,8 +718,9 @@ static func _front(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) ->
 	for p: Vector2 in pts:
 		var c := Vector2(floorf(p.x * 2.0) * 0.5 + 0.25, floorf(p.y * 2.0) * 0.5 + 0.25)
 		var on_path := absf((c - door).dot(lat)) <= gate_half + 0.25
+		var on_line := Geometry2D.get_closest_point_to_segment(c, step0, street_pt).distance_to(c) <= 0.75
 		var rc := Rect2(c - Vector2(0.25, 0.25), Vector2(0.5, 0.5))
-		var free := not on_path and not cx.solid_hit(rc.grow(0.1), id) and not cx.path_hit(rc, PATH_R, id) and cx.off_streets(rc, 0.25)
+		var free := not on_path and not on_line and not cx.solid_hit(rc.grow(0.1), id) and not cx.path_hit(rc, PATH_R, id) and cx.off_streets(rc, 0.25)
 		if on_path and (gate == Vector2.INF or absf((c - door).dot(lat)) < absf((gate - door).dot(lat))):
 			gate = c                                  # the gate's middle: the cell nearest the door's line
 		if free and (cur.is_empty() or cur[cur.size() - 1].distance_to(c) <= 0.75):
@@ -684,7 +746,8 @@ static func _front(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) ->
 
 ## The inn's pen kit (rail, trough, hay, mounting block) in the settlement's style: its wealth, moved a step by its culture
 ## (settlement_dress.json `pen_kit`): 0 rustic timber, 1 planked, 2 dressed stone. Recorded on the prop just put as
-## `kit`; the build hands VoxelCraft the seed that carries it (VoxelCraft.kit_seed). Placement is not touched.
+## `kit`, with a seed of its own settlement and inn (1..16); the build hands VoxelCraft the seed that carries both
+## (VoxelCraft.kit_seed). Placement is not touched.
 static func _kit(cx: _Cx, at: Vector2) -> void:
 	var pk: Dictionary = cx.doc.get("pen_kit", {})
 	if pk.is_empty():
@@ -692,7 +755,11 @@ static func _kit(cx: _Cx, at: Vector2) -> void:
 	var by: Array = pk.get("wealth", [0, 1, 1, 2])
 	var st := int(by[clampi(int(cx.rec.get("wealth", 1)), 0, by.size() - 1)])
 	st += int((pk.get("culture", {}) as Dictionary).get(String(cx.rec.get("culture", "")), 0))
-	((cx.dress_of(at)["props"] as Array).back() as Dictionary)["kit"] = clampi(st, 0, 2)
+	var pr: Dictionary = (cx.dress_of(at)["props"] as Array).back()
+	pr["kit"] = clampi(st, 0, 2)
+	# Each inn its own arrangement (the hay, the wear): a seed of its settlement and building, not of the put order,
+	# which comes out alike in every settlement.
+	pr["seed"] = 1 + posmod(hash("%s/%s/%s" % [String(cx.rec.get("id", "")), String(pr["of"]), String(pr["type"])]), 16)
 
 
 ## The boundary kinds' weights for this place: the trade's, then the biome's (`boundary_biome`, added at full weight
@@ -792,6 +859,8 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			# The garden bed first, then the trade's things from a drawn start.
 			var type: String = String(plist[0]) if q2 == 0 else String(plist[1 + (s0 + q2 - 1) % maxi(plist.size() - 1, 1)])
 			cx.scatter(type, inner, id, 0.5, 16, foot.grow(0.3), inner)
+		if cx.n_props - before < 2:
+			_fill(cx, before, foot, id)               # a small ring with no room for its things: small ones round the house
 	if not ringed:
 		var plist2: Array = cx.tr.get("yard_props", [])
 		var s1 := int(cx.f() * float(maxi(plist2.size(), 1)))
@@ -809,6 +878,10 @@ static func _fill(cx: _Cx, before: int, foot: Rect2, id: String) -> void:
 			if cx.n_props - before >= 2:
 				return
 			cx.scatter(type, foot.grow(wide), id, 0.6, 20, foot.grow(0.4))
+	for type2: String in ["flower_tubs", "barrels", "crates"]:      # a close-packed plot: small things against the walls
+		if cx.n_props - before >= 2:
+			return
+		cx.scatter(type2, foot.grow(2.5), id, 0.3, 40, foot.grow(0.15))
 
 
 ## The worn ground: irregular dirt round each building (in place of the planner's yard rectangle) and along the
@@ -1082,6 +1155,15 @@ static func audit(design: RegionDesign) -> Array:
 		if sum.is_empty():
 			out.append("%s: not dressed" % id)
 			continue
+		var boards := 0
+		for st1: Dictionary in by_set.get(id, []):
+			for p1: Dictionary in st1["dress"]["props"]:
+				if String(p1["type"]) == "name_post":
+					boards += 1
+					if String(p1.get("label", "")) != String(rec.get("name", "")):
+						out.append("%s: its board reads '%s', not its name '%s'" % [id, String(p1.get("label", "")), String(rec.get("name", ""))])
+		if boards != 1:
+			out.append("%s: %d name boards (one wanted)" % [id, boards])
 		var things: Array = []           # [label, Rect2]
 		var per_plot := {}
 		for st2: Dictionary in by_set.get(id, []):
@@ -1211,7 +1293,8 @@ static func digest(design: RegionDesign) -> String:
 
 static func _prefab(sites: Object, craft: Craft, type: String, sd: int) -> Dictionary:
 	if not DressProps.has(type):
-		return sites.call("prefab", {"id": "dress", "kind": "prop", "type": type, "seed": sd})
+		# RegionSites lets a prefab's mesh go once its surfaces are read (sites merge from those): ask for one to draw.
+		return sites.call(&"prefab_drawable" if sites.has_method(&"prefab_drawable") else &"prefab", {"id": "dress", "kind": "prop", "type": type, "seed": sd})
 	var key := "%s|%d" % [type, sd]
 	_mutex.lock()
 	var pf: Dictionary = _prefabs.get(key, {})
@@ -1281,6 +1364,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			ol.distance_fade_begin = VoxelOverworld.LIGHT_FADE_M
 			ol.distance_fade_length = 10.0
 			ol.position = xf * (l["pos"] as Vector3)
+			ol.add_to_group(VoxelOverworld.WINDOW_LIGHTS)   # first look r10: reaches further at night
 			node.add_child(ol)
 	for ch: Dictionary in d["chains"]:
 		var cells: PackedVector2Array = ch["cells"]
@@ -1296,7 +1380,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			var pick: Array = []
 			if kind == "wattle":                     # the dressing's own hurdles (DressProps.wattle), turned along the run
 				var nb := chain[q + 1] if q + 1 < chain.size() else (chain[q - 1] if q > 0 else c2)
-				pick = [DressProps.wattle(craft, hsh % 3), 0 if nb.y == c2.y else 1, 0.75]
+				pick = [DressProps.wattle(craft, hsh % 3), 0 if nb.y == c2.y else 1, 1.1]
 			elif ends and kind != "wall":
 				pick = [craft.boundary_piece("fence_post", 0), 0, 0.9]
 			else:

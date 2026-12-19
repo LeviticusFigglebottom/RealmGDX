@@ -1,0 +1,7 @@
+{
+ "horses": "none",
+ "gaits": {
+  "$pack": "replace",
+  "walk": 1
+ }
+}

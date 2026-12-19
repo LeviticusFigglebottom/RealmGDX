@@ -132,7 +132,7 @@ static func known_skin_ids() -> PackedStringArray:
 
 ## Default directory where JOB-036 external skin JSON files live (resolved via Step 0 DataRoot).
 static func default_skin_dir() -> String:
-	return DataRoot.path("themes/fantasy/ui")
+	return ThemeData.dir_path("ui")
 
 
 ## Returns true when the given screen/context represents a blighted/rot site that swaps
@@ -205,7 +205,7 @@ static func resolve_skin_id(screen_kind: String, context: Dictionary = {}, json_
 	if resolved in SKIN_ORDER:
 		return resolved
 	var search_dir: String = json_dir if json_dir != "" else default_skin_dir()
-	if FileAccess.file_exists(search_dir.path_join(resolved + ".json")):
+	if DataPacks.file_exists(search_dir.path_join(resolved + ".json")):
 		return resolved
 	return "neutral"
 
@@ -371,9 +371,8 @@ static func _ensure_palette_loaded() -> void:
 					_palette_cache[key] = cols
 
 	var shared_path := DataRoot.path("cultures/_shared.json")
-	if FileAccess.file_exists(shared_path):
-		var txt := FileAccess.get_file_as_string(shared_path)
-		var parsed: Variant = JSON.parse_string(txt)
+	if DataPacks.file_exists(shared_path):
+		var parsed: Variant = DataRoot.load_json("cultures/_shared.json")
 		if parsed is Dictionary:
 			var req: Dictionary = parsed.get("requested_palette", {})
 			var groups: Dictionary = req.get("groups", {})
@@ -668,10 +667,15 @@ static func builtin_skin_specs() -> Dictionary:
 
 ## Loads a skin spec JSON file (supports both JOB-036 realm-ui-skin/1 and UI_STYLE.md §8 fields).
 static func load_skin_spec_from_json(json_path: String) -> Dictionary:
-	if not FileAccess.file_exists(json_path):
+	if not DataPacks.file_exists(json_path):
 		return {}
-	var raw_text: String = FileAccess.get_file_as_string(json_path)
-	var parsed: Variant = JSON.parse_string(raw_text)
+	var parsed: Variant = null
+	var layered := DataPacks.overlaid_rel(json_path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		parsed = DataPacks.load_json(layered)
+	else:
+		parsed = JSON.parse_string(FileAccess.get_file_as_string(json_path))
 	if not (parsed is Dictionary):
 		push_error("UiSkin: invalid JSON object at %s" % json_path)
 		return {}
@@ -711,7 +715,7 @@ static func get_skin_spec(skin_id: String, json_dir: String = "", use_rot_ground
 	var search_dir: String = json_dir if json_dir != "" else default_skin_dir()
 	var json_path: String = search_dir.path_join(sid + ".json")
 	var spec: Dictionary
-	if FileAccess.file_exists(json_path):
+	if DataPacks.file_exists(json_path):
 		var loaded: Dictionary = load_skin_spec_from_json(json_path)
 		if not loaded.is_empty():
 			spec = loaded

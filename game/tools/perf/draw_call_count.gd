@@ -32,6 +32,15 @@ const F_NO_MERGE := 32                # skinned / blend shapes: never drawn inst
 const F_PROXY := 64                   # a pager block's stand-in (shown while the block is not live)
 const F_FADE := 128                   # visibility range fade mode is not "disabled"
 
+## Region sites (docs/slice/b1/PADS.md section 9), also counted in by_cat: a live site's meshes (under a block's
+## "Site_<id>") as buildings, a page's stand-ins ("FarSites_<px>_<pz>") as far ring, its chimney smoke
+## ("SiteSmoke_<px>_<pz>") as buildings. count() returns their draws apart too, in `sites`.
+const SITE_NONE := 0
+const SITE_LIVE := 1
+const SITE_FAR := 2
+const SITE_SMOKE := 3
+const SITE_KEYS: Array[String] = ["", "live", "far", "smoke"]
+
 # One row per GeometryInstance3D, in packed columns (the search runs thousands of views over them).
 var names: Array[String] = []
 var paths: Array[NodePath] = []
@@ -52,6 +61,7 @@ var key_from := PackedInt32Array()    # merge keys of the instance's elements: k
 var keys := PackedInt32Array()        # -1: an element that cannot merge (or shares its key with nothing)
 var shadow_reach := PackedFloat32Array()   # > 0: casts only while a camera is this near its box (relief tiles, craft cells)
 var shadow_box := PackedVector4Array()     # x, z centre and half size of that box
+var site := PackedInt32Array()        # SITE_*: a region site's own meshes, its page's stand-ins, its page's smoke
 
 var blocks: Array[String] = []        # "Block_px_pz_bx_bz"
 var block_rects: Array[Rect2] = []
@@ -94,6 +104,7 @@ func collect(root: Node, include_hidden := false, keep_hints := false) -> void:
 	cat = PackedInt32Array(); flags = PackedInt32Array(); layers = PackedInt32Array(); draws = PackedInt32Array()
 	block = PackedInt32Array(); species = PackedInt32Array(); key_from = PackedInt32Array(); keys = PackedInt32Array()
 	shown = PackedByteArray()
+	site = PackedInt32Array()
 	box_lo.clear(); box_hi.clear(); centre.clear(); reach.clear(); vr.clear(); shadow_reach.clear(); shadow_box.clear()
 	# `keep_hints`: the boxes of Belorgard's own MultiMeshes are taken from the last collect (they never change; reading
 	# them again walks every tree), for a caller that collects at many places of one valley.
@@ -157,6 +168,7 @@ func collect(root: Node, include_hidden := false, keep_hints := false) -> void:
 		shown.append(1 if vis else 0)
 		var c := category_of(gi, where)
 		cat.append(c)
+		site.append(site_of(gi, where))
 		flags.append(fl)
 		layers.append(gi.layers)
 		draws.append(int(row["draws"]))
@@ -231,7 +243,7 @@ static func _find_sun(root: Node) -> DirectionalLight3D:
 static func _where(n: Node) -> Dictionary:
 	var out := {"region": false, "block": "", "proxy": false, "quad": false}
 	var p := n.get_parent()
-	if n is MeshInstance3D and _is_pager(p) and not String(n.name).begins_with("FarGround"):
+	if n is MeshInstance3D and _is_pager(p) and not String(n.name).begins_with("FarGround") and not String(n.name).begins_with("FarSites"):
 		out["proxy"] = true
 	while p != null:
 		if String(p.name).begins_with("Block_") and _is_pager(p.get_parent()):
@@ -272,6 +284,26 @@ func _proxy_block(c: Vector3) -> int:
 	return bi
 
 
+## SITE_* of a node: under a pager block's "Site_<id>", a page's "FarSites_..", a page's "SiteSmoke_..".
+static func site_of(n: Node, where: Dictionary = {}) -> int:
+	if where.is_empty():
+		where = _where(n)
+	if not where["region"]:
+		return SITE_NONE
+	var nm := String(n.name)
+	if nm.begins_with("FarSites_"):
+		return SITE_FAR
+	if nm.begins_with("SiteSmoke_"):
+		return SITE_SMOKE
+	if where["block"] != "":
+		var p := n.get_parent()
+		while p != null and not String(p.name).begins_with("Block_"):
+			if String(p.name).begins_with("Site_"):
+				return SITE_LIVE
+			p = p.get_parent()
+	return SITE_NONE
+
+
 ## Category index (into CATS; CAT_SHADOW_ONLY for the shadow-only tree set) from the names the builders give.
 static func category_of(n: Node, where: Dictionary = {}) -> int:
 	if where.is_empty():
@@ -279,8 +311,11 @@ static func category_of(n: Node, where: Dictionary = {}) -> int:
 	var nm := String(n.name)
 	var pn := String(n.get_parent().name) if n.get_parent() != null else ""
 	var in_block: bool = where["block"] != ""
-	if nm == "MountainHorizonVista2km" or where["proxy"] or (nm.begins_with("FarGround") and where["region"]):
+	if nm == "MountainHorizonVista2km" or where["proxy"] or ((nm.begins_with("FarGround") or nm.begins_with("FarSites")) and where["region"]):
 		return 6
+	var ss := site_of(n, where)
+	if ss == SITE_LIVE or ss == SITE_SMOKE:
+		return 7
 	if pn == "VoxelTerrain" or (in_block and (nm == "Ground" or nm.begins_with("Tile_"))):
 		return 0
 	if nm == "VoxelWater" or (in_block and nm == "Water"):
@@ -673,7 +708,7 @@ func _in_range(i: int, cp: Vector3) -> bool:
 ##   detail (bool)        also return rows: [[path, cat, draws, block, species]] of what was drawn;
 ##   shadows (bool)       also estimate the directional shadow passes (default true).
 ## Returns {total, opaque, by_cat {name: n}, by_block {name: n}, by_block_cat {block: {cat: n}}, by_species_far {sp: n},
-##          merged (elements saved by instancing), shadow [per cascade], shadow_total, rows?}.
+##          merged (elements saved by instancing), sites {live, far, smoke}, shadow [per cascade], shadow_total, rows?}.
 func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var hide_region := bool(opts.get("hide_region", false))
 	var live_m := float(opts.get("live_m", 0.0))
@@ -692,6 +727,7 @@ func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var seen := {}
 	var merged := 0
 	var rows: Array = []
+	var by_site := {"live": 0, "far": 0, "smoke": 0}
 	var live := _block_live(cp, live_m)
 	var n := names.size()
 	for i in n:
@@ -720,6 +756,8 @@ func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				seen[k] = true
 			d += 1
 		by_cat[c] += d
+		if site[i] != SITE_NONE:
+			by_site[SITE_KEYS[site[i]]] = int(by_site[SITE_KEYS[site[i]]]) + d
 		var bi := block[i]
 		if bi >= 0:
 			var bn := blocks[bi]
@@ -738,7 +776,7 @@ func count(cam: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		total += by_cat[k2]
 		bc[CATS[k2]] = by_cat[k2]
 	var out := {"total": total, "opaque": total, "by_cat": bc, "by_block": by_block, "by_block_cat": by_block_cat,
-		"by_species_far": by_sp_far, "merged": merged}
+		"by_species_far": by_sp_far, "merged": merged, "sites": by_site}
 	if bool(opts.get("shadows", true)):
 		var sh := shadow_draws(cam, opts)
 		out["shadow"] = sh

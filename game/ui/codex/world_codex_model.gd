@@ -302,6 +302,10 @@ static func _read_json_abs(data_dir: String, rel_path: String) -> Variant:
 	if data_dir.strip_edges() == "":
 		return DataRoot.load_json(rel_path)
 	var full := data_dir.path_join(rel_path)
+	var layered := DataPacks.overlaid_rel(full)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		return DataPacks.load_json(layered)
 	if not FileAccess.file_exists(full):
 		return null
 	return JSON.parse_string(FileAccess.get_file_as_string(full))
@@ -437,7 +441,7 @@ func _register_entry(entry: Dictionary) -> void:
 
 func _index_architecture(data_dir: String) -> void:
 	var cat := StructureRegistry.load_catalog(data_dir)
-	var theme_raw: Variant = _read_json_abs(data_dir, "themes/fantasy/structures/types.json")
+	var theme_raw: Variant = _read_json_abs(data_dir, ThemeData.resolve_rel("structures/types.json", data_dir))
 	var theme_types: Dictionary = (theme_raw as Dictionary).get("types", {}) if (theme_raw is Dictionary) else {}
 
 	var sorted_ids: Array[String] = []
@@ -460,7 +464,7 @@ func _index_architecture(data_dir: String) -> void:
 		var is_dark := bool(row.get("dark", false))
 		var is_tall := bool(row.get("tall", false))
 		var lot := StructureRegistry.lot_size_for(sn)
-		var furnishable := StructureRegistry.TYPE_TO_FURNISH_ARCHETYPE.has(sn)
+		var furnishable := StructureRegistry.furnish_archetypes().has(sn)
 
 		by_rollout[rollout] = int(by_rollout.get(rollout, 0)) + 1
 		by_group[group] = int(by_group.get(group, 0)) + 1
@@ -771,7 +775,7 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 
 	# 3B. Bestiary Species (`data/monsters/species.json` + fantasy theme lore)
 	var sp_doc: Variant = _read_json_abs(data_dir, "monsters/species.json")
-	var sp_theme_doc: Variant = _read_json_abs(data_dir, "themes/fantasy/monsters/species.json")
+	var sp_theme_doc: Variant = _read_json_abs(data_dir, ThemeData.resolve_rel("monsters/species.json", data_dir))
 	var monster_map: Dictionary = (sp_doc as Dictionary).get("species", {}) if (sp_doc is Dictionary) else {}
 	var monster_theme: Dictionary = (sp_theme_doc as Dictionary).get("species", {}) if (sp_theme_doc is Dictionary) else {}
 	var monster_ids := _sorted_str_keys(monster_map)
@@ -850,7 +854,7 @@ func _index_wildlife_and_bestiary(data_dir: String) -> void:
 
 	# 3C. Monster Lairs (`data/monsters/lairs.json` + fantasy theme names)
 	var lair_doc: Variant = _read_json_abs(data_dir, "monsters/lairs.json")
-	var lair_theme_doc: Variant = _read_json_abs(data_dir, "themes/fantasy/monsters/lairs.json")
+	var lair_theme_doc: Variant = _read_json_abs(data_dir, ThemeData.resolve_rel("monsters/lairs.json", data_dir))
 	var lair_classes: Dictionary = (lair_doc as Dictionary).get("classes", {}) if (lair_doc is Dictionary) else {}
 	var lair_map: Dictionary = (lair_doc as Dictionary).get("lairs", {}) if (lair_doc is Dictionary) else {}
 	var lair_theme: Dictionary = (lair_theme_doc as Dictionary).get("lairs", {}) if (lair_theme_doc is Dictionary) else {}
@@ -1160,9 +1164,9 @@ func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritor
 func _index_arcana_and_alchemy(data_dir: String) -> void:
 	var composer := M9SpellComposer.new(world_seed)
 	var forge := M9AlchemyForge.new(null, null, world_seed)
-	var reag_theme_raw: Variant = _read_json_abs(data_dir, "themes/fantasy/magic/reagents.json")
+	var reag_theme_raw: Variant = _read_json_abs(data_dir, ThemeData.resolve_rel("magic/reagents.json", data_dir))
 	var reag_nouns: Dictionary = (reag_theme_raw as Dictionary).get("reagents", {}) if (reag_theme_raw is Dictionary) else {}
-	var spell_theme_raw: Variant = _read_json_abs(data_dir, "themes/fantasy/magic/spells.json")
+	var spell_theme_raw: Variant = _read_json_abs(data_dir, ThemeData.resolve_rel("magic/spells.json", data_dir))
 	var spell_themes: Dictionary = (spell_theme_raw as Dictionary).get("spells", {}) if (spell_theme_raw is Dictionary) else {}
 
 	# 5A. 7 Canonical M9 Magic Schools
@@ -3986,7 +3990,7 @@ func pack_format3_envelope(slot_list: Array = []) -> Dictionary:
 	var header := {
 		"world_seed": world_seed,
 		"tick": current_tick,
-		"theme_id": "fantasy",
+		"theme_id": ThemeData.active_id(),
 		"registry_hash": RealmRng.hash_string(SCHEMA_FORMAT),
 		"game_build": "realmgdx-world-codex",
 		"schema_version": SCHEMA_VERSION,

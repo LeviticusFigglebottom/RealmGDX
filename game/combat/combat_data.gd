@@ -31,7 +31,15 @@ static func file(rel: String) -> Dictionary:
 		return _cache[rel]
 	var path := data_dir().path_join(rel)
 	var d := {}
-	if FileAccess.file_exists(path):
+	if root == "" and DataPacks.has_overlay(rel):
+		# A theme override or a data pack touches this file: take the layered document
+		# (docs/prod/packs/DESIGN.md). Untouched files, and a test `root`, are read below as before.
+		var merged: Variant = DataPacks.load_json(rel)
+		if merged is Dictionary:
+			d = merged
+		else:
+			push_warning("CombatData: missing %s" % path)
+	elif FileAccess.file_exists(path):
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if j is Dictionary:
 			d = j

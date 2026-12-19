@@ -5,6 +5,41 @@ Lane `claude/prod-first-look`. Frames are from the real New Journey flow, window
 `before_and_after_3.jpg` (round three), `before_and_after_4.jpg` (round four; before on the left),
 `before_and_after_5.jpg` (round five: the hearth from the door, before and after).
 
+## Where I stopped (keep this current after every push)
+
+Round nine is committed (f5053c07) and merged with integration 6453f306 (6baaa6d9). The full hand-off is in
+`realm_claude/requests/lead_first-look_r9.md`. Still open:
+- the night A/B pictures (`only=hours hours=22 views=square,west nightab`);
+- the second ten-minute tour, with the new walker;
+- sheet 33;
+- the Wendel chair or two-shot balance (m2_fixes M2).
+
+## What changed, round nine
+
+- **The quest card shrinks to a tracker.**
+  - It shows in full for its reading time (words / 3.8 a second, 6 to 30 s, not counting time hidden by talk or
+    menus).
+  - It then shrinks to one line: "Title · 2 of 5".
+  - A new step comes back in full, and an offer stays full until it is answered.
+  - The inn's story card does the same and keeps only its title.
+- **Prompts beside the target.** The interact prompt stands at the end of its band on the side where the thing it
+  names is (`ui/kit/prompt_side.gd`, in the inn and the valley), never over the hero.
+- **A floor under the night.** The moon stands 30 degrees up (was 12) at light 0.5 (was 0.32), with ambient 0.44,
+  exposure +0.12 and a 0.16 fill (`AtmosphereRig`). The tour prints `road10`, the picture's brightness 10 m ahead.
+- **The fire in the firebox.**
+  - The round-five basket is gone. The fire burns on the hearth's own logs under the spit.
+  - The mouth's jambs and lintel are soot-dark rock.
+  - Wendel's chair moves north so a head in the doorway sees the flame (followups F6). FF06 counts the soot.
+- **The arrival view widens by 15 degrees again.**
+  - From the arrival lens, Marta and the fire are 98 degrees apart: the whole width of that picture. Marta stands at
+    the left edge and the hearth's glow at the right.
+  - The fire itself is seen a step in.
+  - Tobble moved 5 voxels along his bench, out of the middle of the view (F4).
+- **The notice board can be reached on foot.** My old walker walked into a stall. With detours, the prompt at the
+  board is the board. The world.md item is withdrawn.
+- **Still true at night:** no trader stands at a stall (all four are 20 m or more away). Yet the stall card opens on
+  any trader within 2.6 m. Proposed to the lead: no lane owns `valley_deeds` / `valley_people` now.
+
 ## What changed, round eight
 
 Sheet: `frames/32_ten_real_minutes.jpg` is the New Journey walked at a player's pace, about ten real minutes. It has a

@@ -65,6 +65,8 @@ static func build_live_report(session: ValleySession, player_slot: int = 0, scan
 			"tick": tick,
 			"date": _ChronicleFormat.format_date_short(tick),
 			"followed": int(d.get("worldline_count", 0)),
+			# cloud M part 4: what the deed did, in the Chronicle's numbers, by surface (ValleyDeedConsequences).
+			"effects": ValleyDeedConsequences.effects_now(session, d, player_slot),
 		})
 	deeds.reverse()
 	var events: Array[Dictionary] = []
@@ -124,6 +126,8 @@ static func export_plain_text(p_report: Dictionary) -> String:
 	lines.append("Your deeds")
 	for d: Dictionary in deeds:
 		lines.append("%s, %s (%s)" % [String(d["line"]), String(d["place_name"]), String(d["date"])])
+		for fx: Dictionary in d.get("effects", []):
+			lines.append("    " + String(fx["text"]))
 	lines.append("What followed")
 	var evs: Array = p_report.get("events", [])
 	if evs.is_empty():
@@ -175,6 +179,8 @@ func _render() -> void:
 	_body.add_child(_ChronicleBook._ink_label("Your deeds", 19, INK))
 	for d: Dictionary in deeds:
 		_body.add_child(_ChronicleBook._ink_label("%s, at %s. %s" % [String(d["line"]), String(d["place_name"]), String(d["date"])], 17, INK, true))
+		for fx: Dictionary in d.get("effects", []):
+			_body.add_child(_ChronicleBook._ink_label("    " + String(fx["text"]), 15, INK_SOFT, true))
 	_body.add_child(HSeparator.new())
 	_body.add_child(_ChronicleBook._ink_label("What followed", 19, INK))
 	var evs: Array = report.get("events", [])

@@ -211,6 +211,14 @@ func biome_game_species(biome_id: String) -> Array[String]:
 
 
 func _read_json(abs_path: String, errors: Array[String]) -> Variant:
+	# Layered read (docs/prod/packs/DESIGN.md): a file under the data root that a theme override or a data pack
+	# touches comes from DataPacks; everything else is read below exactly as before.
+	var rel := DataPacks.rel_of(abs_path)
+	if rel != "" and DataPacks.has_overlay(rel):
+		var merged: Variant = DataPacks.load_json(rel)
+		if merged == null:
+			errors.append("missing_file:%s" % abs_path)
+		return merged
 	if not FileAccess.file_exists(abs_path):
 		errors.append("missing_file:%s" % abs_path)
 		return null

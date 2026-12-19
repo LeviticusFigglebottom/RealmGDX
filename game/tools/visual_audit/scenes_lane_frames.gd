@@ -47,10 +47,18 @@ var _vault_fight := false
 ## the hall; that lens with the cut held at 0 and with it on; then, the view off, one fixed frame with the vault's
 ## materials as now and as before (voxel_glow.gdshader), and the same again a frame later for the noise floor.
 var _cut_ab := false
+var _lock_orbit := false  # combat-feel round eleven: lock_orbit: the vault's bones woken, held, and circled locked on
+var _spots_file := ""     # combat-feel round eleven: cut_ab spots=<file>: replay every "hero (x, y, z) face_yaw f" line, no early stop
 ## hand_lens: the vault fight frames with the round-eight lens placed by hand (side-on, 3.2 m) instead of the hero's own.
 var _hand_lens := false
 ## hamlet_hours: the hamlet at noon and at dusk, the green near and far, residents checked against the voxels.
 var _hamlet_hours := false
+## playthrough (round twelve): the vault played at a player's pace for PLAY_S seconds, the hero driven by the move and
+## attack actions (no teleports), a frame every PLAY_EVERY_S plus the key stops: entrance, first fight, a trap firing
+## (its caption on the strip), the loot, the alcove, the seals, the way out.
+var _playthrough := false
+const PLAY_S := 600.0
+const PLAY_EVERY_S := 25.0
 var _rows: Array = []
 
 
@@ -90,10 +98,16 @@ func _initialize() -> void:
 			_vault_fight = true
 		elif a == "cut_ab":
 			_cut_ab = true
+		elif a == "lock_orbit":
+			_lock_orbit = true
+		elif a.begins_with("spots="):
+			_spots_file = a.substr(6)
 		elif a == "hand_lens":
 			_hand_lens = true
 		elif a == "hamlet_hours":
 			_hamlet_hours = true
+		elif a == "playthrough":
+			_playthrough = true
 	DirAccess.make_dir_recursive_absolute(_out)
 	call_deferred(&"_run")
 
@@ -567,6 +581,12 @@ func _hamlet(w: Node) -> void:
 
 func _dungeon(w: Node) -> void:
 	await _seconds(1.0)
+	if _playthrough:
+		await _vault_playthrough(w)
+		return
+	if _lock_orbit:
+		await _vault_lock_orbit(w)
+		return
 	if _cut_ab:
 		await _vault_cut_ab(w)
 		if not _vault_fight:
@@ -802,6 +822,238 @@ func _see_from(w: Node, hero: Node3D, hpc: Object, target: Vector3, dist: float,
 	return false
 
 
+## Walks the hero toward `goal` by the move action, the camera turned toward it (the movement is camera-relative), until
+## within `near` m, `give_up` s pass, or a foe comes within 2.2 m (then it fights: faces the foe, the attack action).
+## Saves a frame every PLAY_EVERY_S on the run clock. Returns the distance left.
+var _play_t0 := 0
+var _play_next := 0.0
+var _play_n := 0
+var _play_log: Array = []
+
+func _play_tick(tag: String) -> void:
+	var t := float(Time.get_ticks_msec() - _play_t0) / 1000.0
+	if t >= _play_next:
+		_play_next += PLAY_EVERY_S
+		_play_n += 1
+		await _save("play_%02d_t%03d_%s" % [_play_n, int(t), tag])
+
+
+## A walkable route over the vault's floor from `a` to `b` (world metres), as a player would pick it: a breadth-first
+## search on a 0.5 m grid of floor cells with 1.8 m of headroom and a body's width clear of stone, then thinned to
+## the turns. Empty when there is none.
+func _vault_route(w: Node, a: Vector3, b: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var vb: DungeonBuilder = w.get("builder")
+	var cfg: DungeonSceneConfig = w.call("_ensure_scene_config")
+	if vb == null or cfg == null:
+		return out
+	const STEP := 8
+	var to_v := func(p: Vector3) -> Vector3: return p / cfg.voxel_scale - cfg.voxel_offset
+	var to_w := func(v: Vector3) -> Vector3: return (v + cfg.voxel_offset) * cfg.voxel_scale
+	var av: Vector3 = to_v.call(a)
+	var bv: Vector3 = to_v.call(b)
+	var fy0 := floori(av.y + 0.1)
+	# a cell's floor: the standing height within 6 voxels of its neighbour's (a stair step), -9999 when none
+	var floor_at := func(x: int, z: int, near_y: int) -> int:
+		for dy: int in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]:
+			var fy := near_y + dy
+			if not vb.solid(x, fy - 1, z) or vb.solid(x, fy, z):
+				continue
+			var ok := true
+			for dx: int in [-4, 0, 4]:
+				for dz: int in [-4, 0, 4]:
+					for y: int in [fy + 1, fy + 10, fy + 20, fy + 28]:
+						if vb.solid(x + dx, y, z + dz):
+							ok = false
+			if ok:
+				return fy
+		return -9999
+	var start := Vector2i(roundi(av.x / STEP), roundi(av.z / STEP))
+	var goal := Vector2i(roundi(bv.x / STEP), roundi(bv.z / STEP))
+	var prev := {start: start}
+	var fys := {start: fy0}
+	var q: Array[Vector2i] = [start]
+	var best_c := start
+	var best_d := INF
+	var qi := 0
+	while qi < q.size() and qi < 40000:
+		var c: Vector2i = q[qi]
+		qi += 1
+		var dd := Vector2(c - goal).length()
+		if dd < best_d:
+			best_d = dd
+			best_c = c
+		if c == goal:
+			break
+		for n: Vector2i in [c + Vector2i(1, 0), c + Vector2i(-1, 0), c + Vector2i(0, 1), c + Vector2i(0, -1)]:
+			if prev.has(n):
+				continue
+			var nfy: int = floor_at.call(n.x * STEP, n.y * STEP, int(fys[c]))
+			if nfy == -9999:
+				continue
+			fys[n] = nfy
+			prev[n] = c
+			q.append(n)
+	var cells: Array[Vector2i] = []
+	var cur := best_c
+	while cur != start:
+		cells.push_front(cur)
+		cur = prev[cur]
+	# thin to the turns
+	var last_dir := Vector2i.ZERO
+	for i in cells.size():
+		var dir := cells[i] - (cells[i - 1] if i > 0 else start)
+		if i == cells.size() - 1 or (i + 1 < cells.size() and cells[i + 1] - cells[i] != dir):
+			out.append(to_w.call(Vector3(cells[i].x * STEP + 0.5, float(fys[cells[i]]), cells[i].y * STEP + 0.5)))
+		last_dir = dir
+	return out
+
+
+func _play_walk(w: Node, hero: Node3D, hpc: Object, goal: Vector3, near: float, give_up: float, tag: String) -> float:
+	# along the route's turns, then the goal itself
+	var route := _vault_route(w, hero.global_position, goal)
+	for i in maxi(0, route.size() - 1):
+		await _play_walk_straight(w, hero, hpc, route[i], 0.45, 20.0, tag)
+	return await _play_walk_straight(w, hero, hpc, goal, near, give_up, tag)
+
+
+func _play_walk_straight(w: Node, hero: Node3D, hpc: Object, goal: Vector3, near: float, give_up: float, tag: String) -> float:
+	var vf: Node = w.get("vault_fight")
+	var best: DungeonBestiary = vf.get("bestiary") if vf != null else null
+	var sl := int(w.get("local_slot"))
+	var t_end := Time.get_ticks_msec() + int(give_up * 1000.0)
+	var last_p := hero.global_position
+	var last_check := Time.get_ticks_msec()
+	var side := 1.0
+	while Time.get_ticks_msec() < t_end and float(Time.get_ticks_msec() - _play_t0) / 1000.0 < PLAY_S:
+		await _play_tick(tag)
+		# a foe close by: fight it
+		var foe := Vector3.INF
+		if best != null:
+			for r_v: Variant in best.get_lock_on_candidates(sl, false):
+				var r: Dictionary = r_v
+				if bool(r.get("valid", false)):
+					var f: Vector3 = r.get("feet", r["point"])
+					if f.distance_to(hero.global_position) < 2.2 and (foe == Vector3.INF or f.distance_to(hero.global_position) < foe.distance_to(hero.global_position)):
+						foe = f
+		var target := foe if foe != Vector3.INF else goal
+		var d := target - hero.global_position
+		d.y = 0.0
+		if foe == Vector3.INF and d.length() < near:
+			Input.action_release(&"move_forward")
+			return d.length()
+		hpc.set("cam_yaw", atan2(d.x, d.z) + PI)   # (as _own_lens: the lens behind him, looking where he goes)
+		if foe != Vector3.INF:
+			Input.action_release(&"move_forward")
+			hero.set("face_yaw", atan2(d.x, d.z))
+			if d.length() > 1.3:
+				Input.action_press(&"move_forward")
+			_play_log.append("fight")
+			Input.action_press(&"attack")
+			await _frames(3)
+			Input.action_release(&"attack")
+			await _seconds(0.35)
+			continue
+		Input.action_press(&"move_forward")
+		await _frames(2)
+		if Time.get_ticks_msec() - last_check > 2500:
+			if hero.global_position.distance_to(last_p) < 0.5:
+				# stuck on a post or a wall: a side step, alternating sides
+				Input.action_release(&"move_forward")
+				var act := &"move_right" if side > 0.0 else &"move_left"
+				Input.action_press(act)
+				await _seconds(0.8)
+				Input.action_release(act)
+				side = -side
+			last_p = hero.global_position
+			last_check = Time.get_ticks_msec()
+	Input.action_release(&"move_forward")
+	var dl := goal - hero.global_position
+	dl.y = 0.0
+	return dl.length()
+
+
+func _vault_playthrough(w: Node) -> void:
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	if hero == null or hpc == null:
+		print("scenes_lane: PLAY no hero")
+		return
+	hpc.set("input_enabled", true)
+	hpc.call(&"set_view", &"tp")
+	_play_t0 = Time.get_ticks_msec()
+	_play_next = 0.0
+	await _save("play_stop_01_entrance")
+	var hw: Node = w.get("hazards_warden")
+	var stops: Array = []
+	# the first fight: the nearest heap of bones (the fight mounts a little after the scene: wait for it, up to 20 s)
+	var vf: Node = w.get("vault_fight")
+	for _i in 200:
+		if vf != null and vf.get("bestiary") != null:
+			break
+		await _seconds(0.1)
+		vf = w.get("vault_fight")
+	if vf != null and vf.get("bestiary") != null:
+		var best: DungeonBestiary = vf.get("bestiary")
+		var hp := Vector3.INF
+		for rec: Dictionary in best.occupants:
+			var c := best.cell_to_world(rec.cell as Vector3)
+			if hp == Vector3.INF or c.distance_to(hero.global_position) < hp.distance_to(hero.global_position):
+				hp = c
+		if hp != Vector3.INF:
+			stops.append(["first_fight", hp, 1.6])
+	if hw != null:
+		var tps: Dictionary = hw.get("_trap_positions")
+		for tid: Variant in tps:
+			stops.append(["trap", tps[tid] as Vector3, 0.35])
+			break
+	stops.append(["loot", w.call("get_reliquary_altar_position") as Vector3, 1.4])
+	var al: Node = w.get("alcove_sanctuary")
+	if al != null:
+		stops.append(["alcove", al.call("get_station_position", "alchemy_bench") as Vector3, 2.4])
+	stops.append(["seals", w.call("get_reliquary_altar_position") as Vector3, 1.6])
+	for n: Node in w.find_children("*", "", true, false):
+		if n is RealmTravelWaypost3D:
+			stops.append(["way_out", (n as Node3D).global_position, 1.6])
+			break
+	var si := 1
+	for st: Array in stops:
+		var left := await _play_walk(w, hero, hpc, st[1] as Vector3, float(st[2]), 120.0, String(st[0]))
+		si += 1
+		print("scenes_lane: PLAY stop %s reached=%s (%.1f m left) t=%.0f s" % [st[0], left < float(st[2]) + 0.3, left, float(Time.get_ticks_msec() - _play_t0) / 1000.0])
+		match String(st[0]):
+			"first_fight":
+				await _play_walk(w, hero, hpc, hero.global_position, 0.1, 40.0, "fight")
+				await _save("play_stop_%02d_first_fight" % si)
+			"trap":
+				await _seconds(0.6)
+				await _save("play_stop_%02d_trap_caption" % si)
+				await _seconds(3.0)            # (the hurt line follows the trap's own sound caption)
+				await _save("play_stop_%02d_trap_caption_b" % si)
+			"loot":
+				await _key(&"interact")
+				await _seconds(1.0)
+				await _save("play_stop_%02d_loot" % si)
+				w.call("action_close_reliquary")
+			"alcove":
+				await _key(&"interact")
+				await _seconds(1.0)
+				await _save("play_stop_%02d_alcove" % si)
+				w.call("action_close_alchemy_alcove")
+			"seals":
+				await _seconds(0.5)
+				await _save("play_stop_%02d_seals" % si)
+			"way_out":
+				await _save("play_stop_%02d_way_out" % si)
+	# the rest of the ten minutes at a player's pace: wander the hall between the stops, frames every 25 s
+	var k := 0
+	while float(Time.get_ticks_msec() - _play_t0) / 1000.0 < PLAY_S and not stops.is_empty():
+		var st2: Array = stops[k % stops.size()]
+		await _play_walk(w, hero, hpc, st2[1] as Vector3, 2.0, 60.0, "walk")
+		k += 1
+	print("scenes_lane: PLAY done %d frames, %d fight swings, %.0f s" % [_play_n, _play_log.size(), float(Time.get_ticks_msec() - _play_t0) / 1000.0])
+
+
 func _vault_cut_ab(w: Node) -> void:
 	w.call("mount_vault_fight", true)
 	await _frames(4)
@@ -859,6 +1111,9 @@ func _vault_cut_ab(w: Node) -> void:
 				cands.append([feet, yaw, absf(f - 0.5)])
 				break
 	cands.sort_custom(func(x: Array, y: Array) -> bool: return float(x[2]) < float(y[2]))
+	if _spots_file != "":
+		await _vault_spots_census(w, hero, hpc, view, first_solid)
+		return
 	print("scenes_lane: CUT_AB %d candidate spots with a post between lens and hero" % cands.size())
 	var found := false
 	var tries := 0
@@ -1538,3 +1793,141 @@ func _inn(w: Node) -> void:
 		bubble.call(&"_on_bark", int(ids[2]), "Truly, truly, *hums a little tune* a fine night for it.", 1, "idle", 6.0)
 		await _seconds(1.2)
 	await _save("inn_02_captions_ambient")
+
+
+## Combat-feel round eleven: the scenes lane's list of spots (lines "hero (x, y, z) face_yaw f"), each one stood on with the
+## hero's own lens, and counted: the lens under 1 m from his chest (pulled into his own view), and why (a post: room
+## past it; a wall: none).
+func _vault_spots_census(w: Node, hero: Node3D, hpc: Object, view: InteriorView, first_solid: Callable) -> void:
+	var f := FileAccess.open(_spots_file, FileAccess.READ)
+	if f == null:
+		print("scenes_lane: SPOTS cannot read %s" % _spots_file)
+		return
+	var re := RegEx.create_from_string("hero \\(([-0-9.]+), ([-0-9.]+), ([-0-9.]+)\\) face_yaw ([-0-9.]+)")
+	var spots: Array = []
+	while not f.eof_reached():
+		var m := re.search(f.get_line())
+		if m != null:
+			spots.append([Vector3(float(m.get_string(1)), float(m.get_string(2)), float(m.get_string(3))), float(m.get_string(4))])
+	var pulled := 0
+	var own := 0
+	for sp: Array in spots:
+		hero.global_position = sp[0] as Vector3
+		w.call("notify_body_teleported", hero, hero.global_position)
+		await _own_lens(hero, hpc, float(sp[1]))
+		await _frames(2)
+		var cam: Camera3D = hpc.get("cam")
+		var lens := cam.global_position
+		var chest := hero.global_position + Vector3(0, 1.2, 0)
+		var d := lens.distance_to(chest)
+		var ov := float(hpc.get("own_view_t"))
+		if d < 1.0:
+			pulled += 1
+		if ov > 0.5:
+			own += 1
+		print("scenes_lane: SPOTS hero %s face_yaw %.3f lens %s %.2f m from the chest, own_view %.2f, boom %.2f, post on the line %.2f, cut %.2f" % [
+			str(hero.global_position.snapped(Vector3.ONE * 0.01)), float(sp[1]), str(lens.snapped(Vector3.ONE * 0.01)), d, ov,
+			float(hpc.get("cam_hit_distance")), float(first_solid.call(lens, chest)), view.cut])
+	print("scenes_lane: SPOTS %d spots, %d with the lens under 1 m from his chest, %d in his own view" % [spots.size(), pulled, own])
+
+
+## Combat-feel round eleven (lead: Dark Souls lock-on): the vault's bones woken and stood, then held still; locked on the
+## nearest he circles it at 2.5 m and 5 m (three quarters round each, 1.5 m/s at 30 fps), then dodges to one side. A
+## frame every 10th step (every 3rd in the dodge) and a line: both in frame, how far round from behind him the lens is.
+func _vault_lock_orbit(w: Node) -> void:
+	w.call("mount_vault_fight", true)
+	await _frames(4)
+	var hero: Node3D = w.get("vault_hero")
+	var hpc: Object = w.get("vault_hero_pc")
+	var vf: Node = w.get("vault_fight")
+	if hero == null or hpc == null or vf == null:
+		print("scenes_lane: ORBIT no hero, controller or fight")
+		return
+	hpc.set("input_enabled", false)
+	var best: DungeonBestiary = vf.get("bestiary")
+	best.wake_dormant(0.0)
+	await _seconds(3.0)
+	best.process_mode = Node.PROCESS_MODE_DISABLED
+	best.hold_still = true                   # (the vault ticks the bones itself: this is what holds them)
+	var lk: Object = hpc.get("lock")
+	var foe_at := Vector3.INF
+	for r: Dictionary in lk.call("candidates", self):
+		var pt: Vector3 = r.get("point", Vector3.INF)
+		if bool(r.get("valid", true)) and pt.is_finite() and (not foe_at.is_finite() or pt.distance_to(hero.global_position) < foe_at.distance_to(hero.global_position)):
+			foe_at = pt
+	if not foe_at.is_finite():
+		print("scenes_lane: ORBIT no bones to lock on")
+		return
+	var space := hero.get_world_3d().direct_space_state
+	var floor_at := func(p: Vector3) -> Vector3:
+		var fl := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.5, 0.0), p - Vector3(0.0, 2.5, 0.0), 1, [(hero as CollisionObject3D).get_rid()]))
+		return Vector3(p.x, (fl["position"] as Vector3).y + 0.05, p.z) if not fl.is_empty() else p
+	var start_ang := atan2(hero.global_position.x - foe_at.x, hero.global_position.z - foe_at.z)
+	var on_ring := func(ang: float, rad: float) -> Vector3:
+		return floor_at.call(foe_at + Vector3(sin(ang), 0.0, cos(ang)) * rad)
+	var face := func(p: Vector3) -> float: return atan2(foe_at.x - p.x, foe_at.z - p.z)
+	var p0: Vector3 = on_ring.call(start_ang, 2.5)
+	hero.global_position = p0
+	w.call("notify_body_teleported", hero, p0)
+	await _own_lens(hero, hpc, float(face.call(p0)))
+	await _frames(10)
+	if bool(hpc.call("is_locked")):
+		hpc.call("press_lock_on")
+	hpc.call("press_lock_on")
+	print("scenes_lane: ORBIT vault foe at %s, locked %s on %s" % [str(foe_at.snapped(Vector3.ONE * 0.01)), str(hpc.call("is_locked")), str(lk.get("target_id"))])
+	if not bool(hpc.call("is_locked")):         # why not: each candidate against the acquire rule (range, angle, sight)
+		var eye: Vector3 = hpc.call(&"_lock_eye")
+		var syaw := float(hpc.get("cam_yaw")) + float(hpc.get("_int_walk_off"))
+		var fwd := Vector3(-sin(syaw), 0.0, -cos(syaw))
+		for r: Dictionary in lk.call("candidates", self):
+			var pt: Vector3 = r.get("point", Vector3.INF)
+			var q := PhysicsRayQueryParameters3D.create(eye, pt, 1, hpc.call(&"_sight_exclude"))
+			var hit := space.intersect_ray(q)
+			print("scenes_lane: ORBIT why %s valid %s dist %.2f angle %.1f sight %s (hit %s at %s) walk_off %.2f" % [str(r.get("id")), str(r.get("valid")),
+				Vector2(pt.x - hero.global_position.x, pt.z - hero.global_position.z).length(), LockOnTargeter.side_angle_deg(hero.global_position, fwd, pt),
+				str(hit.is_empty()), str(hit.get("collider")), str((hit.get("position", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01)), float(hpc.get("_int_walk_off"))])
+	var plan: Array = []
+	for rad: float in [2.5, 5.0]:
+		var steps := int(TAU * 0.75 * rad / 0.05)
+		for i in steps:
+			plan.append([start_ang + TAU * 0.75 * float(i) / float(steps), rad])
+	var dodge_at := plan.size()
+	for i in 45:
+		plan.append(null)
+	Engine.max_fps = 30
+	var cam: Camera3D = hpc.get("cam")
+	var n := 0
+	var both := 0
+	var step := 0
+	for e: Variant in plan:
+		if e == null:
+			if step == dodge_at:
+				var fy := float(hero.get("face_yaw"))
+				hero.call("command", &"dodge", {"dir": Vector3(cos(fy), 0.0, -sin(fy))})
+		else:
+			var p: Vector3 = on_ring.call(float(e[0]), float(e[1]))
+			hero.global_position = p
+			hero.set("velocity", Vector3.ZERO)
+		hero.call("command", &"look", {"yaw": face.call(hero.global_position)})
+		await process_frame
+		if step % (3 if e == null else 10) == 0:
+			await RenderingServer.frame_post_draw
+			var vp := root.get_visible_rect().size
+			var seen := func(q: Vector3) -> bool:
+				if cam.is_position_behind(q):
+					return false
+				var s2 := cam.unproject_position(q)
+				return s2.x > 0.0 and s2.y > 0.0 and s2.x < vp.x and s2.y < vp.y
+			var in_both: bool = seen.call(hero.global_position + Vector3(0.0, 1.0, 0.0)) and seen.call(foe_at)
+			var lens := cam.global_position
+			var to_hero := Vector2(hero.global_position.x - lens.x, hero.global_position.z - lens.z)
+			var to_foe := Vector2(foe_at.x - hero.global_position.x, foe_at.z - hero.global_position.z)
+			both += 1 if in_both else 0
+			root.get_texture().get_image().save_png("%s/orbit_vault_%03d.png" % [_out, n])
+			print("scenes_lane: ORBIT vault %03d %s r %.1f both in frame %s, lens %.0f deg round from behind him, boom %.2f, own_view %.2f, locked %s" % [n,
+				"dodge" if e == null else "circle", hero.global_position.distance_to(Vector3(foe_at.x, hero.global_position.y, foe_at.z)), str(in_both),
+				rad_to_deg(absf(to_hero.angle_to(to_foe))), float(hpc.get("cam_hit_distance")), float(hpc.get("own_view_t")), str(hpc.call("is_locked"))])
+			n += 1
+		step += 1
+	Engine.max_fps = 0
+	print("scenes_lane: ORBIT vault both in frame %d of %d" % [both, n])

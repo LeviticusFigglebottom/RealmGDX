@@ -150,6 +150,15 @@ var _quest_beats: Dictionary = {}
 
 var _ui_built: bool = false
 var _snapping_card: bool = false
+## First-look round nine: a quest step shows in full for its reading time, then shrinks to a one-line tracker (title
+## and step); a new quest or step brings it back in full. Time under suppression (talk, pause, a screen) is not counted.
+const READ_WPS := 3.8
+const READ_MIN_S := 6.0
+const READ_MAX_S := 30.0
+var compact_quest := false
+var _quest_sig: Dictionary = {}          # slot -> quest id and step of the beat last shown in full
+var _full_left_s := 0.0
+var _foot_row: HBoxContainer
 var _anchor_box: Control
 var _card: PanelContainer
 var _column_vb: VBoxContainer
@@ -312,6 +321,15 @@ func set_quest_beat(slot: int, beat: Dictionary) -> void:
 	if not is_valid_slot(slot):
 		return
 	_quest_beats[slot] = beat.duplicate(true)
+	var sig := "%s|%s|%s" % [String(beat.get("quest_line", beat.get("quest_id", ""))), String(beat.get("step_id", "")),
+		String(beat.get("title", ""))]
+	if not beat.is_empty() and String(_quest_sig.get(slot, "")) != sig:
+		_quest_sig[slot] = sig
+		if slot == player_slot:
+			_full_left_s = reading_seconds(String(beat.get("title", "")) + " " + String(beat.get("body", "")) + " "
+				+ String(beat.get("checklist", "")) + " " + String(beat.get("hint_resolved", "")))
+			compact_quest = false
+			set_process(true)
 	if slot == player_slot:
 		_render_slot()
 
@@ -319,6 +337,27 @@ func set_quest_beat(slot: int, beat: Dictionary) -> void:
 func clear_quest_beat(slot: int) -> void:
 	_quest_beats.erase(slot)
 	if slot == player_slot:
+		_render_slot()
+
+
+## A player's reading time for `text`: about 230 words a minute, never under 6 s nor over 30 s.
+static func reading_seconds(text: String) -> float:
+	return clampf(float(text.split(" ", false).size()) / READ_WPS, READ_MIN_S, READ_MAX_S)
+
+
+func _process(delta: float) -> void:
+	if compact_quest or not has_quest_beat(player_slot):
+		set_process(false)
+		return
+	if not is_effectively_visible(player_slot):
+		return
+	var b: Dictionary = _quest_beats[player_slot]
+	if String(b.get("next_action", "")) == "begin":
+		return                                   # an offer waits for its answer in full
+	_full_left_s -= delta
+	if _full_left_s <= 0.0:
+		compact_quest = true
+		set_process(false)
 		_render_slot()
 
 
@@ -806,6 +845,7 @@ func _ensure_ui() -> void:
 	foot.focus_mode = Control.FOCUS_NONE
 	foot.add_theme_constant_override("separation", 8)
 	vb.add_child(foot)
+	_foot_row = foot
 
 	_hint_lbl = Label.new()
 	_hint_lbl.name = "OnboardingHint"
@@ -920,7 +960,7 @@ func _snap_card_height() -> void:
 	var r := Layout.region(Layout.ONBOARDING, vs)
 	var card_w: float = r.size.x
 	var content_h: float = _card.get_combined_minimum_size().y
-	var card_h: float = clampf(content_h, 96.0, minf(CARD_MAX_H, r.size.y))
+	var card_h: float = clampf(content_h, 0.0 if compact_quest and has_quest_beat(player_slot) else 96.0, minf(CARD_MAX_H, r.size.y))
 	_card.anchor_left = 0.0
 	_card.anchor_top = 0.0
 	_card.anchor_right = 0.0
@@ -991,6 +1031,9 @@ func _render_slot() -> void:
 		var cl := String(beat.get("checklist", "")).strip_edges()
 		_body_lbl.text = String(beat.get("body", "")) + ("\n" + cl if cl != "" else "")
 		_hint_lbl.text = String(beat.get("hint_resolved", ""))
+		_show_parts(not compact_quest)
+		if compact_quest:
+			_title_lbl.text = "%s  ·  %d of %d" % [String(beat.get("title", "")), qi + 1, qn]
 		_layout()
 		_sync_visibility()
 		return
@@ -1006,11 +1049,24 @@ func _render_slot() -> void:
 		_progress_lbl.text = "%s  (%d/%d)" % [" ".join(pips), idx + 1, total]
 		_next_btn.text = "Done" if idx >= total - 1 else "Next"
 
+	_show_parts(true)
 	_title_lbl.text = String(beat.get("title", ""))
 	_body_lbl.text = String(beat.get("body", ""))
 	_hint_lbl.text = String(beat.get("hint_resolved", ""))
 	_layout()
 	_sync_visibility()
+
+
+## Full card (eyebrow row, body, hint, choices) or the one-line tracker (the title row alone, a little fainter).
+func _show_parts(full: bool) -> void:
+	for c: Variant in [_body_lbl, _foot_row, _choices_row, _eyebrow_lbl.get_parent() if _eyebrow_lbl != null else null]:
+		if c is Control:
+			(c as Control).visible = full
+	if _title_lbl != null:
+		_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if full else TextServer.AUTOWRAP_OFF
+		_title_lbl.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING if full else TextServer.OVERRUN_TRIM_ELLIPSIS
+	if _card != null:
+		_card.modulate.a = 1.0 if full else 0.82
 
 
 func _sync_visibility() -> void:

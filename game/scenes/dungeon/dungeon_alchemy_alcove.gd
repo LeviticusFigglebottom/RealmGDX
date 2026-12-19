@@ -1167,7 +1167,7 @@ func open_station_panel(station_id: String = "alchemy_bench", slot_id: int = 0) 
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "Opened %s overlay." % String((DEFAULT_STATION_SPECS[st_id] as Dictionary)["label"]), "Vault Sanctuary")
+	_play_ui_cue(&"ui_panel_open", sid, "You step up to the %s." % String((DEFAULT_STATION_SPECS[st_id] as Dictionary)["label"]), "Vault Sanctuary")
 	_sync_all_3d_visuals()
 	_refresh_overlay_ui()
 	panel_opened.emit(st_id, sid)

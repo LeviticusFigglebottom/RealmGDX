@@ -190,6 +190,7 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		return out
 	if opening:
 		_offer.erase(npc)
+		_consequence_line(out, npc)
 		if _is_giver(npc):
 			var n := _hook_quest(npc)
 			if not n.is_empty():
@@ -205,6 +206,22 @@ func _decorate(resp: Dictionary, opening: bool) -> Dictionary:
 		menu.insert(at, {"id": "hook:accept", "label": ACCEPT_LABEL})
 		out["menu"] = menu
 	return out
+
+
+## Cloud M part 4 (docs/cloud/m/DEEDS.md): the town talks about what the player's newest deed here did, with
+## today's Chronicle numbers (the price of grain, days of bread, who has heard). "You" when the speaker holds a
+## memory of the deed, else the town's talk. One line per conversation, on opening.
+func _consequence_line(resp: Dictionary, npc: int) -> void:
+	var d := _deeds()
+	if d == null:
+		return
+	var knows := not d.fact_about_player(player_slot, npc).is_empty()
+	var t := ValleyDeedConsequences.talk_line(_session(), player_slot, knows)
+	if t == "":
+		return
+	var lines: Array = resp.get("lines", [])
+	lines.append({"who": npc, "text": t, "kind": "deed_consequence"})
+	resp["lines"] = lines
 
 
 ## The resident's face says the line: the mouth moves as long as it would take to say, and the brow follows how they

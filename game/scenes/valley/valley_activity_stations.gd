@@ -41,6 +41,10 @@ const SPARRING_DUMMY_OFFSET := 128
 
 ## Strictly positive 64-bit domain tag (> 2^53 - 1) exercising lossless $i64 JSON persistence.
 const STATION_STATE_TAG := 0x6B00000000000000
+## P5 realm decrees at the war-council map-table (DirectiveDesk): a second page of choices.
+const DECREES_OPEN := "realm_decrees"
+const DECREES_BACK := "decrees_back"
+const DECREE_PREFIX := "decree_"
 
 const STATION_ORDER: Array[String] = [
 	"sparring_ring",
@@ -1008,6 +1012,8 @@ func _calm_combat_pair(sid: int, dummy_sid: int) -> void:
 
 
 func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
+	if ValleyRankVerbs.is_rank_choice(act_id):   # P5: the yard's rank verbs (requisition gear)
+		return _exec_rank_verb(sid, slot_rec, "sparring_ring", act_id)
 	var dummy_sid := _sparring_dummy_slot(sid)
 	match act_id:
 		"perfect_parry":
@@ -1095,6 +1101,21 @@ func _exec_sparring_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			}
 		_:
 			return {"ok": false, "error": "unknown_sparring_action:" + act_id}
+
+
+## P5: a rank verb chosen on the card (ValleyRankVerbs, data/progression/rank_privileges.json). A refusal shows its
+## reason (the rank it needs) on the card.
+func _exec_rank_verb(sid: int, slot_rec: Dictionary, st_id: String, act_id: String) -> Dictionary:
+	var rv := ValleyRankVerbs.of(_session) if _session != null else null
+	if rv == null:
+		return {"ok": false, "error": "no_session"}
+	var res := rv.perform(act_id, sid)
+	if not bool(res.get("ok", false)):
+		(slot_rec["last_badge_by_station"] as Dictionary)[st_id] = "REFUSED"
+		(slot_rec["last_summary_by_station"] as Dictionary)[st_id] = String(res.get("reason_text", res.get("error", "")))
+		if _modal_open and _active_station_id == st_id and _active_slot_id == sid:
+			_refresh_modal()
+	return res
 
 
 func _exec_hearth_action(sid: int, _slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
@@ -1327,6 +1348,8 @@ func _exec_stables_action(sid: int, slot_rec: Dictionary, act_id: String, _opts:
 
 
 func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, opts: Dictionary) -> Dictionary:
+	if act_id.begins_with(DECREE_PREFIX):
+		return _exec_decree(sid, slot_rec, act_id.substr(DECREE_PREFIX.length()), opts)
 	match act_id:
 		"cycle_formation":
 			var target_form := String(opts.get("formation_id", "")).strip_edges().to_lower()
@@ -1389,6 +1412,54 @@ func _exec_war_council_action(sid: int, slot_rec: Dictionary, act_id: String, op
 			}
 		_:
 			return {"ok": false, "error": "unknown_war_council_action:" + act_id}
+
+
+## P5: the session's DirectiveDesk (null without a Chronicle-backed ValleySession).
+func _directive_desk() -> DirectiveDesk:
+	if _session == null or _session.chronicle == null or not _session.chronicle.has_method(&"submit_directive"):
+		return null
+	return _session.directive_desk()
+
+
+## The realm's numbers on the map-table card: treasury, tax rate, host and the decree in force.
+func _realm_tiles(slot_id: int) -> Array[Dictionary]:
+	var desk := _directive_desk()
+	if desk == null:
+		return []
+	var rs := desk.realm_state(slot_id)
+	if rs.is_empty() or int(rs.get("faction", 0)) == 0:
+		return []
+	var dec := "none"
+	if rs.get("directive") is Dictionary:
+		var d: Dictionary = rs["directive"]
+		dec = "%s (%d days left)" % [String(d.get("kind_token", "")).replace("_", " "), int(d.get("days_left", 0))]
+	return [
+		{"k": "REALM TREASURY & TAX", "v": "%d coin · tax %.1f%%" % [int(float(rs.get("treasury", 0.0))), float(rs.get("tax_rate", 0.0)) * 100.0]},
+		{"k": "REALM HOST & DECREE", "v": "%d under arms · %d wars · decree: %s" % [int(rs.get("army_troops", 0)), int(rs.get("wars", 0)), dec]},
+	]
+
+
+func _exec_decree(sid: int, slot_rec: Dictionary, directive_id: String, opts: Dictionary) -> Dictionary:
+	var desk := _directive_desk()
+	if desk == null:
+		return {"ok": false, "error": "no_chronicle"}
+	var res := desk.issue(sid, directive_id, opts)
+	if not bool(res.get("ok", false)):
+		(slot_rec["last_badge_by_station"] as Dictionary)["war_council_table"] = "DECREE REFUSED"
+		(slot_rec["last_summary_by_station"] as Dictionary)["war_council_table"] = String(res.get("reason_text", res.get("reason", "")))
+		return {"ok": false, "error": String(res.get("reason", "refused")), "reason_text": String(res.get("reason_text", ""))}
+	slot_rec["decree_mode"] = false
+	var realm: Dictionary = res.get("realm", {}) as Dictionary
+	var detail := "%s · treasury %d · tax %.1f%% · %d under arms" % [String(res.get("text", "")), int(float(realm.get("treasury", 0.0))),
+		float(realm.get("tax_rate", 0.0)) * 100.0, int(realm.get("army_troops", 0))]
+	return {
+		"ok": true,
+		"audio_cue": "ui_notice_chime",
+		"badge": "DECREE",
+		"detail": detail,
+		"notice_line": "Decree: %s" % String(res.get("text", "")),
+		"sim_result": res,
+	}
 
 
 func _exec_trailhead_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
@@ -1641,7 +1712,12 @@ func _ensure_modal_built() -> void:
 func _on_card_choice(choice_id: String) -> void:
 	if not is_modal_open() or not _by_id.has(_active_station_id):
 		return
+	if choice_id == DECREES_OPEN or choice_id == DECREES_BACK:   # P5: the map-table's realm decrees page
+		ensure_slot_initialized(_active_slot_id)["decree_mode"] = choice_id == DECREES_OPEN
+		_refresh_modal()
+		return
 	perform_station_action(_active_station_id, choice_id, _active_slot_id)
+	_refresh_modal()   # a refused decree has no receipt; its reason shows on the card
 
 
 func _on_viewport_resized() -> void:
@@ -1718,12 +1794,14 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var banter_tot := 0
 			for pk: Variant in pairs.keys():
 				banter_tot += int((pairs[pk] as Dictionary).get("banter_count", 0))
-			return [
+			var tiles: Array[Dictionary] = [
 				{"k": "ACTIVE FORMATION", "v": "%s %s (%d Sworn)" % [String(tac.get("emblem_badge", "[#]")), String(tac.get("short_code", "SHIELD_WALL")).replace("_", " ").capitalize(), int(tac.get("active_companions", 6))]},
 				{"k": "BATTLE MORALE GAUGE", "v": "%d%% · %s" % [int(rs.get("morale_milli", 78000)) / 1000, String(rs.get("morale_state", "steady")).to_upper()]},
 				{"k": "TACTICAL MODIFIERS", "v": "Guard %d%% · Shock %d%% · Evade %d%%" % [int(tac.get("frontal_defence_milli", 1000)) / 10, int(tac.get("charge_shock_milli", 1000)) / 10, int(tac.get("missile_evasion_milli", 1000)) / 10]},
 				{"k": "COUNCIL BANTER & BANNER", "v": "%d Banters · War-Banner %s" % [banter_tot, "NEAR" if bool(rs.get("war_banner_near", true)) else "FAR"]},
 			]
+			tiles.append_array(_realm_tiles(slot_id))
+			return tiles
 
 		_: # hunters_trailhead
 			var trails := wildlife_sim.get_slot_spoor_trails(slot_id)
@@ -1754,9 +1832,21 @@ func _refresh_modal() -> void:
 		facts.append({"k": _card_words(String(td["k"])), "v": _card_value(String(td["v"]))})
 
 	var choices: Array[Dictionary] = []
-	for ad_v: Variant in (spec.get("actions", []) as Array):
-		var ad: Dictionary = ad_v as Dictionary
-		choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+	var desk := _directive_desk() if _active_station_id == "war_council_table" else null
+	if desk != null and bool(slot_rec.get("decree_mode", false)):
+		for o: Dictionary in desk.options(_active_slot_id):
+			var on := bool(o["enabled"])
+			choices.append({"id": DECREE_PREFIX + String(o["id"]), "text": String(o["label"]),
+				"hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on})
+		choices.append({"id": DECREES_BACK, "text": "Back to the retinue", "hint": "", "enabled": true})
+	else:
+		for ad_v: Variant in (spec.get("actions", []) as Array):
+			var ad: Dictionary = ad_v as Dictionary
+			choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+		if desk != null:
+			choices.append({"id": DECREES_OPEN, "text": "Realm decrees", "hint": "Order the realm: taxes, peace, the levy, the walls", "enabled": true})
+		if _session != null:   # P5: rank verbs used here
+			choices.append_array(ValleyRankVerbs.of(_session).choices_for("station:" + _active_station_id, _active_slot_id))
 
 	var notice: Dictionary = {}
 	var last_badge := String((slot_rec["last_badge_by_station"] as Dictionary).get(_active_station_id, ""))
