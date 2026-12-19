@@ -359,9 +359,11 @@ func _test_main_menu_detox() -> void:
 		and menu.graphics_widget_registry.has("fps_cap")
 	)
 	var want_tabs := menu.settings_tab_ids().size()
-	_ok("SETTINGS", want_tabs >= 4 and tab_btns.size() == want_tabs and dot_key_hits.is_empty() and gfx_ok and menu.settings_widget_registry.size() == 40,
-		"Shared settings window shows its clean tabs (%s), Graphics Quality choices, 40 prefs bound, and ZERO raw dot-keys (hits=%s)" % [
-			", ".join(tab_labels), str(dot_key_hits)
+	var pref_count: int = ClientPrefsStore.new(true).pref_count()
+	var bound_count := menu.settings_widget_registry.size()
+	_ok("SETTINGS", want_tabs >= 4 and tab_btns.size() == want_tabs and dot_key_hits.is_empty() and gfx_ok and bound_count == pref_count and bound_count >= 40,
+		"Shared settings window shows its clean tabs (%s), Graphics Quality choices, %d/%d prefs bound, and ZERO raw dot-keys (hits=%s)" % [
+			", ".join(tab_labels), bound_count, pref_count, str(dot_key_hits)
 		])
 
 	menu.show_screen(MainMenu.SCREEN_TITLE)

@@ -241,6 +241,25 @@ func _check_river(inputs: Dictionary) -> void:
 				if pts[b0 + i] != want[i]:
 					_err("river.points[%d] differs from the basin's river" % (b0 + i))
 					break
+	# Rule 3b (planner_rev 3): along Belorgard's reach above its falls the water covers the bed from each point
+	# down to the falls by river.reach_depth_m (inputs.basin_reach, from the live builder for the plan's seed).
+	var reach: Variant = inputs.get("basin_reach", null)
+	if reach is Dictionary and (reach as Dictionary).has("z") and int(_plan.get("planner_rev", 1)) >= 3:
+		var zs := PackedFloat64Array((reach as Dictionary)["z"])
+		var beds := PackedFloat64Array((reach as Dictionary)["bed"])
+		var depth := float((inputs.get("rules", {}) as Dictionary).get("river", {}).get("reach_depth_m", P.REACH_DEPTH_M))
+		if zs.size() == beds.size() and zs.size() > 0:
+			for i in range(0, b1 + 1):
+				var z := pts[i].y
+				if z > zs[zs.size() - 1]:
+					break
+				var need := -INF
+				for k in zs.size():
+					if zs[k] >= z:
+						need = maxf(need, beds[k] + depth)
+				if sy[i] < need - 1.0 / 32.0:
+					_err("river.surface_y[%d] %.2f does not cover Belorgard's bed below it (needs %.2f)" % [i, sy[i], need])
+					break
 
 
 static func _pv(list: Array) -> PackedVector2Array:

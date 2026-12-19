@@ -684,7 +684,8 @@ static func _front(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) ->
 
 ## The inn's pen kit (rail, trough, hay, mounting block) in the settlement's style: its wealth, moved a step by its culture
 ## (settlement_dress.json `pen_kit`): 0 rustic timber, 1 planked, 2 dressed stone. Recorded on the prop just put as
-## `kit`; the build hands VoxelCraft the seed that carries it (VoxelCraft.kit_seed). Placement is not touched.
+## `kit`, with a seed of its own settlement and inn (1..16); the build hands VoxelCraft the seed that carries both
+## (VoxelCraft.kit_seed). Placement is not touched.
 static func _kit(cx: _Cx, at: Vector2) -> void:
 	var pk: Dictionary = cx.doc.get("pen_kit", {})
 	if pk.is_empty():
@@ -692,7 +693,11 @@ static func _kit(cx: _Cx, at: Vector2) -> void:
 	var by: Array = pk.get("wealth", [0, 1, 1, 2])
 	var st := int(by[clampi(int(cx.rec.get("wealth", 1)), 0, by.size() - 1)])
 	st += int((pk.get("culture", {}) as Dictionary).get(String(cx.rec.get("culture", "")), 0))
-	((cx.dress_of(at)["props"] as Array).back() as Dictionary)["kit"] = clampi(st, 0, 2)
+	var pr: Dictionary = (cx.dress_of(at)["props"] as Array).back()
+	pr["kit"] = clampi(st, 0, 2)
+	# Each inn its own arrangement (the hay, the wear): a seed of its settlement and building, not of the put order,
+	# which comes out alike in every settlement.
+	pr["seed"] = 1 + posmod(hash("%s/%s/%s" % [String(cx.rec.get("id", "")), String(pr["of"]), String(pr["type"])]), 16)
 
 
 ## The boundary kinds' weights for this place: the trade's, then the biome's (`boundary_biome`, added at full weight
@@ -1211,7 +1216,8 @@ static func digest(design: RegionDesign) -> String:
 
 static func _prefab(sites: Object, craft: Craft, type: String, sd: int) -> Dictionary:
 	if not DressProps.has(type):
-		return sites.call("prefab", {"id": "dress", "kind": "prop", "type": type, "seed": sd})
+		# RegionSites lets a prefab's mesh go once its surfaces are read (sites merge from those): ask for one to draw.
+		return sites.call(&"prefab_drawable" if sites.has_method(&"prefab_drawable") else &"prefab", {"id": "dress", "kind": "prop", "type": type, "seed": sd})
 	var key := "%s|%d" % [type, sd]
 	_mutex.lock()
 	var pf: Dictionary = _prefabs.get(key, {})

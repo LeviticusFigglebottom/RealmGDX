@@ -148,9 +148,9 @@ static func plan_for(spec: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		if cl.x > 0 and cl.y > 0 and cl.z > 0:
 			lot_sz = cl
 
-	# Read authentic monster tribe flavour from DataRoot (`themes/fantasy/monsters/tribes.json`)
+	# Read monster tribe flavour from the active theme (`themes/<theme>/monsters/tribes.json`, ThemeData)
 	var tribe_tag := "goblin_warren" if stype == &"goblin_palisade_warren" else ("troll_cairn" if stype == &"troll_cairn_bridge_den" else "bone_cult")
-	var tribes_json: Variant = DataRoot.load_json("themes/fantasy/monsters/tribes.json")
+	var tribes_json: Variant = ThemeData.load_json("monsters/tribes.json")
 	var tribe_motifs: Array = []
 	if tribes_json is Dictionary:
 		var tmap: Dictionary = (tribes_json as Dictionary).get("tribes", {})

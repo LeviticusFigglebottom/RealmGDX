@@ -16,7 +16,14 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     km = fx_clamp(km, FX_ONE, fx_from_int(64));
     P.world_edge_vox = (i32)fxl_round(fxl_mul(km, fxl_from_int(16000)));
     fx area = fx_mul(km, km);                                   // km^2
-    i32 n = fx_round(fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)));  // ~2.5/km^2
+    P.gen_v2 = k.option(KnobId::world_generator, "classic") == "v2";
+    P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
+    fx n_fx = fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)); // ~2.5/km^2
+    if (P.gen_v2 && P.wilderness != FXR(35, 100)) {
+        // v2 matches rules.cpp ($settlements.expected); classic & default 0.35 stay bit-exact with goldens.
+        n_fx = fx_mul(n_fx, fx_max(FXR(1, 10), fx_add(FX_ONE - P.wilderness, FXR(35, 100))));
+    }
+    i32 n = fx_round(n_fx);
     fx cap = k.fixed(KnobId::perf_max_settlements, 0);
     if (cap > 0 && n > fx_floor(cap)) n = fx_floor(cap);
     P.n_settlements = n < 3 ? 3 : n;
@@ -43,7 +50,6 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.mountainousness = k.fixed(KnobId::world_mountainousness, FX_ONE);
     P.rainfall = k.fixed(KnobId::world_rainfall, FX_ONE);
     P.resource_richness = k.fixed(KnobId::world_resource_richness, FX_ONE);
-    P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
     P.fire_brigade_share = k.fixed(KnobId::sim_fire_brigade_share, FXR(25, 100));
     P.fire_spread_rate = k.fixed(KnobId::magic_fire_spread_rate, FX_ONE);
     P.fire_lethality = k.fixed(KnobId::sim_fire_lethality, FX_ONE);

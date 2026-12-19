@@ -1,29 +1,45 @@
 """S rules: parse errors, duplicate JSON keys and required keys per area."""
 from __future__ import annotations
 
+import json
 import os
 
 from .base import Finding, dig
 
-# Required keys per area, inferred from docs/BIOMES.md §3, docs/CULTURES.md and the keys every current file shares.
-# Dotted names are nested paths. Only keys the engine or another area reads are listed, so
-# new optional blocks stay free.
-BIOME_REQUIRED = [
-    "id", "name", "family", "rollout", "tagline", "placement", "terrain", "palette", "palette.groups",
-    "palette.roles", "flora", "pois", "settlement", "settlement.special_buildings", "settlement.max_tier",
-    "quirks", "distinct_from", "rng_streams",
-]
-CULTURE_REQUIRED = [
-    "id", "kind", "rollout", "language_family", "theme_text", "seeding", "trait_means", "names",
-    "architecture", "settlement", "faith", "law", "death_customs", "biome_variants",
-]
-THEME_CULTURE_REQUIRED = ["culture", "display", "names"]
-PALETTE_GROUP_REQUIRED = ["hex", "sway", "glow", "surface"]
-QUIRK_REQUIRED = ["id", "kind", "doc"]
-POI_REQUIRED = ["poi", "weight"]
-STRUCTURE_TYPE_REQUIRED = ["id", "group", "role", "rollout"]
-QUEST_TEMPLATE_REQUIRED = ["id", "applies_to", "beats"]
-SPECIES_REQUIRED = ["archetype"]
+# Required keys per area come from the shared rule source data/packs/registries.json (docs/prod/packs/DESIGN.md):
+# the same lists the game's pack resolver and tools/mod_lint apply to pack rows, so the three cannot drift.
+# Each `required` list there is tagged with a `shape`; dotted names are nested paths. Only keys the engine or
+# another area reads are listed, so new optional blocks stay free.
+_SPEC_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data", "packs",
+                          "registries.json")
+
+
+def load_shapes(spec_path=_SPEC_PATH):
+    """shape name -> required keys, from every `document` and collection in the registry spec."""
+    with open(spec_path, encoding="utf-8") as f:
+        spec = json.load(f)
+    shapes = {}
+    for reg in spec["registries"]:
+        for block in [reg.get("document") or {}] + list(reg.get("collections") or []):
+            name = block.get("shape")
+            if not name:
+                continue
+            keys = list(block.get("required") or [])
+            if shapes.setdefault(name, keys) != keys:
+                raise ValueError(f"registries.json: shape '{name}' is declared with two different key lists")
+    return shapes
+
+
+_SHAPES = load_shapes()
+BIOME_REQUIRED = _SHAPES["biome"]
+CULTURE_REQUIRED = _SHAPES["culture"]
+THEME_CULTURE_REQUIRED = _SHAPES["theme_culture"]
+PALETTE_GROUP_REQUIRED = _SHAPES["palette_group"]
+QUIRK_REQUIRED = _SHAPES["quirk"]
+POI_REQUIRED = _SHAPES["biome_poi"]
+STRUCTURE_TYPE_REQUIRED = _SHAPES["structure_type"]
+QUEST_TEMPLATE_REQUIRED = _SHAPES["quest_template"]
+SPECIES_REQUIRED = _SHAPES["species"]
 
 
 def _missing(obj, keys):

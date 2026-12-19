@@ -56,6 +56,8 @@ const CLUE_KINDS: Array[String] = [
 	"rumour_corroboration",
 ]
 
+const _ThemeData = preload("res://themes/theme_data.gd")
+
 const EMERGENT_COMMANDS := [
 	[&"emergent_accept_contract",  CommandOps.Route.SIM, ["contract_id"], {"contract_id": TYPE_INT}],
 	[&"emergent_investigate_clue", CommandOps.Route.SIM, ["contract_id", "clue_id"], {"contract_id": TYPE_INT, "clue_id": TYPE_STRING}],
@@ -64,221 +66,32 @@ const EMERGENT_COMMANDS := [
 	[&"emergent_claim_bounty",     CommandOps.Route.SIM, ["contract_id"], {"contract_id": TYPE_INT}],
 ]
 
-const ARCHETYPE_SPECS := {
-	"bounty_hunt": {
-		"id": "bounty_hunt",
-		"badge": "BOUNTY WARRANT",
-		"seal_color": "#8a221c",
-		"notice_event": "event.BountyPosted",
-		"base_escrow_cp": 240,
-		"hush_mult_bps": 14500,
-		"standing_gain": 22,
-		"reputation_gain": 18,
-		"reward_loot_id": "magistrate_signet_ring",
-		"reward_title": "Magistrate's Wax-Sealed Signet",
-		"reward_tags": ["signet", "law", "provenance", "bounty"],
-		"headline_tpl": "Wanted Dead or Bound: The #place# Road-Slasher",
-		"brief_tpl": "Reeve #issuer# nails a crimson warrant for the orchestrator behind violent ambushes shaking #place# under #faction# rule.",
-		"culprit_trait_idx": 7,  # hot / volatile
-		"culprit_trait_sign": 1,
-		"motive_pool": [
-			"Nursing a blood-feud against #faction# bailiffs since the last muster.",
-			"Paying off warband mercenaries with silver lifted along #place# highway.",
-			"Eliminating rivals to seize toll rights on the approaches to #place#.",
-		],
-		"alibi_pool": [
-			"Claims to have stood watch by the south mill gate all evening.",
-			"Swears three carters shared ale with them at the Hearth & Barrel.",
-			"Insists they were auditing horseshoes at the smithy until bell-ring.",
-			"Maintains they spent the night nursing a fever behind bolted shutters.",
-		],
-	},
-	"caravan_relief": {
-		"id": "caravan_relief",
-		"badge": "CARAVAN RELIEF",
-		"seal_color": "#9a5d1f",
-		"notice_event": "event.CaravanLost",
-		"base_escrow_cp": 265,
-		"hush_mult_bps": 15000,
-		"standing_gain": 24,
-		"reputation_gain": 20,
-		"reward_loot_id": "guild_waybill_compass",
-		"reward_title": "Factor's Brass Waybill Compass",
-		"reward_tags": ["guild", "caravan", "provenance", "trade"],
-		"headline_tpl": "Overdue Convoys: Betrayal on the #place# Trade Road",
-		"brief_tpl": "#issuer# posts guild escrow after #faction# supply wagons vanished outside #place#, leaving market stalls dangerously thin.",
-		"culprit_trait_idx": 3,  # greedy
-		"culprit_trait_sign": 1,
-		"motive_pool": [
-			"Selling secret convoy departure schedules to roadside raiders for a third share.",
-			"Cornering #place#'s grain and salt prices by starving incoming wagons.",
-			"Covering massive counting-house debts with hijacked bullion crates.",
-		],
-		"alibi_pool": [
-			"Claims to have been tallying salt barrels at the wharf all afternoon.",
-			"Swears the customs clerk signed their gate-pass before dusk.",
-			"Insists their mule cart threw a wheel two leagues north of #place#.",
-			"Maintains they attended the guild-hall auction in plain sight.",
-		],
-	},
-	"stolen_relic_inquest": {
-		"id": "stolen_relic_inquest",
-		"badge": "RELIC INQUEST",
-		"seal_color": "#6f2e58",
-		"notice_event": "event.Judgement",
-		"base_escrow_cp": 290,
-		"hush_mult_bps": 15500,
-		"standing_gain": 26,
-		"reputation_gain": 22,
-		"reward_loot_id": "sanctuary_silver_censer",
-		"reward_title": "Consecrated Silver Relic Censer",
-		"reward_tags": ["relic", "sanctuary", "provenance", "heirloom"],
-		"headline_tpl": "Inquest of the Missing Reliquary at #place#",
-		"brief_tpl": "#issuer# seals an inquest brief: a venerated #faction# keepsake vanished from #place#'s locked vestry without a forced bolt.",
-		"culprit_trait_idx": 5,  # ambitious
-		"culprit_trait_sign": 1,
-		"motive_pool": [
-			"Pledging the stolen reliquary to an out-of-realm collector to fund a seat claim.",
-			"Leveraging the vanished heirloom to discredit #issuer# before the council.",
-			"Hiding the silver vessel until its ransom price doubles across #faction#.",
-		],
-		"alibi_pool": [
-			"Claims to have knelt at vespers beside the sexton during the theft.",
-			"Swears they handed their vestry key back to the deacon at noon.",
-			"Insists they were copying charters in the scriptorium all night.",
-			"Maintains the bell-ringer saw them locking their cellar before twilight.",
-		],
-	},
-	"smuggling_intercept": {
-		"id": "smuggling_intercept",
-		"badge": "SMUGGLING WRIT",
-		"seal_color": "#284c6e",
-		"notice_event": "event.PriceShock",
-		"base_escrow_cp": 250,
-		"hush_mult_bps": 16000,
-		"standing_gain": 20,
-		"reputation_gain": 16,
-		"reward_loot_id": "customs_stamped_lantern",
-		"reward_title": "Customs Warden's Proof-Stamped Lantern",
-		"reward_tags": ["customs", "contraband", "provenance", "watch"],
-		"headline_tpl": "Night-Barges & False Tallies Under #place# Bridge",
-		"brief_tpl": "Excise tallies in #place# fail to balance: #issuer# offers #faction# silver to unmask the ringleader running untaxed cargo past the gate.",
-		"culprit_trait_idx": 2,  # dishonest (-honest)
-		"culprit_trait_sign": -1,
-		"motive_pool": [
-			"Running untaxed iron and spices through the old flood-drain under false stamps.",
-			"Skimming bridge tariffs and blaming rising bread prices on rival merchants.",
-			"Supplying black-market blades to disaffected retainers across #faction#.",
-		],
-		"alibi_pool": [
-			"Claims their warehouse keys stayed locked in the reeve's strongbox.",
-			"Swears every cask in their yard bears the proper excise chalk-mark.",
-			"Insists they paid double toll at the east bridge before witnesses.",
-			"Maintains they were settling wool accounts at the counting-house.",
-		],
-	},
-	"heresy_inquiry": {
-		"id": "heresy_inquiry",
-		"badge": "HERESY INQUIRY",
-		"seal_color": "#4f2a6b",
-		"notice_event": "event.WitchTrial",
-		"base_escrow_cp": 275,
-		"hush_mult_bps": 14800,
-		"standing_gain": 24,
-		"reputation_gain": 19,
-		"reward_loot_id": "inquisitor_oath_medallion",
-		"reward_title": "Warden's Oath-Bound Doctrine Medallion",
-		"reward_tags": ["doctrine", "inquiry", "provenance", "shrine"],
-		"headline_tpl": "Chalk Sigils & Schism Pamphlets in #place#",
-		"brief_tpl": "#issuer# calls for a quiet inquiry after forbidden tracts and defaced shrine stones stirred sectarian unrest in #place#.",
-		"culprit_trait_idx": 4,  # profane (-pious)
-		"culprit_trait_sign": -1,
-		"motive_pool": [
-			"Printing schismatic broadsheets to split #place#'s parish from #faction# tithes.",
-			"Conducting forbidden midnight rites by the standing stones to rally converts.",
-			"Planting false heresy marks to spark a purge against a rival house.",
-		],
-		"alibi_pool": [
-			"Claims to have led the evening litany at the chapel threshold.",
-			"Swears their ink-stained fingers came solely from copying grain receipts.",
-			"Insists they barred their cottage door as soon as the dusk bell tolled.",
-			"Maintains two elders witnessed their charitable alms at the square.",
-		],
-	},
-	"predator_cull": {
-		"id": "predator_cull",
-		"badge": "PREDATOR CULL",
-		"seal_color": "#2f5a32",
-		"notice_event": "event.MonsterRaid",
-		"base_escrow_cp": 230,
-		"hush_mult_bps": 14000,
-		"standing_gain": 21,
-		"reputation_gain": 21,
-		"reward_loot_id": "huntsman_silvered_horn",
-		"reward_title": "Huntsman's Silver-Bound Cull Horn",
-		"reward_tags": ["hunt", "beast", "provenance", "warden"],
-		"headline_tpl": "Baited Pack on the Outskirts of #place#",
-		"brief_tpl": "Livestock raids outside #place# show deliberate tallow-baiting: #issuer# posts a cull and inquiry bounty to catch who is driving beasts onto #faction# pastures.",
-		"culprit_trait_idx": 1,  # cruel (-kind)
-		"culprit_trait_sign": -1,
-		"motive_pool": [
-			"Luring ridge wolves onto neighbouring pastures to buy up abandoned steadings cheap.",
-			"Harvesting bounty pelts by secretly feeding a breeding den near #place#.",
-			"Driving beasts across the ford to frighten rival shepherds off the commons.",
-		],
-		"alibi_pool": [
-			"Claims they spent the night mending sheep-hurdles with their farmhands.",
-			"Swears their hounds never left the kennel behind the tanner's yard.",
-			"Insists they traded all their tallow casks to the chandler last market day.",
-			"Maintains the night watch passed them warming by the bakehouse hearth.",
-		],
-	},
-}
+## Contract archetypes (badge, seal colour, escrow, gains, reward, headline/brief templates, motive and alibi
+## pools) and their clue templates are theme data: data/themes/<theme>/quests/emergent_contracts.json ("specs",
+## "clues"), read through ThemeData.int_table (integers stay ints, order kept, so seeded picks are unchanged).
+const CONTRACTS_REL := "quests/emergent_contracts.json"
 
-const ARCHETYPE_CLUE_TEMPLATES := {
-	"bounty_hunt": {
-		"red_herring": {"title": "Drunken Tavern Boast", "loc": "The Hearth & Barrel Taproom", "tpl": "A tipsy drover whispers that #herring# was seen sharpening a notched blade outside #place# before the ambush."},
-		"witness":     {"title": "South-Gate Watch Log", "loc": "South Watchtower", "tpl": "Gatekeeper swears #herring# never left #place# walls; the masked rider who slipped out matched the height and cloak of #culprit# or #inn2#."},
-		"ledger":      {"title": "Armourer's Debt Tally", "loc": "Town Counting-House", "tpl": "Audit clears #inn2# (paid lawful garrison dues in full) while exposing unexplained silver drafts drawn by #culprit# for road-blades."},
-		"physical":    {"title": "Snagged Wax-Stained Cloak Strip", "loc": "Ambush Milestone", "tpl": "Crimson weave torn on a bramble bears #culprit#'s distinctive brass clasp-mark, ruling out #inn3#'s undyed wool entirely."},
-		"corroborate": {"title": "Horse-Groom's Midnight Sighting", "loc": "Crossroads Stables", "tpl": "Stableboy confirms #culprit#'s lathered gelding returned past midnight, shattering #culprit#'s hearthside alibi."},
-	},
-	"caravan_relief": {
-		"red_herring": {"title": "Wharfside Whisper", "loc": "Market Cross", "tpl": "Porters gossip that #herring# grumbled bitterly about #faction# caravan fees the morning before the wagons went missing."},
-		"witness":     {"title": "Toll-Keeper's Slate", "loc": "East Bridge Tollhouse", "tpl": "Toll-keeper confirms #herring# waited openly at the bridge all dusk; the hooded courier riding toward the ambush spoke with #culprit# or #inn2#."},
-		"ledger":      {"title": "Duplicate Waybill Manifest", "loc": "Merchant Guildhall", "tpl": "Seal comparison exonerates #inn2#'s clean cargo tally and proves #culprit# forged a second route-bill diverting the wagons."},
-		"physical":    {"title": "Broken Wax-Seal Crate Sliver", "loc": "Sunken Hollow Clearing", "tpl": "Splintered crate timber hidden behind #culprit#'s byre matches the hijacked cargo brand, while #inn3#'s seal stamp has intact serifs."},
-		"corroborate": {"title": "Drover's Escaped Mule", "loc": "North Mill Track", "tpl": "A stray pack-mule trotted straight back to #culprit#'s grain loft, confirming who bought off the road-scouts."},
-	},
-	"stolen_relic_inquest": {
-		"red_herring": {"title": "Sexton's Nervous Rumour", "loc": "Chapel Courtyard", "tpl": "An anxious acolyte murmurs that #herring# lingered suspiciously near the reliquary grate during harvest bells."},
-		"witness":     {"title": "Bell-Ringer's Testimony", "loc": "Belfry Stair", "tpl": "Bell-ringer verifies #herring# sang vespers in full view; only #culprit# or #inn2# stepped into the north cloister passage."},
-		"ledger":      {"title": "Vestry Key & Wax Audit", "loc": "Chapter Scriptorium", "tpl": "Key-chest ledger clears #inn2# (key returned sealed at noon) and flags #culprit#'s unreturned impression wax requisition."},
-		"physical":    {"title": "Beeswax Impression & Filigree Chip", "loc": "Locked Vestry Lockbox", "tpl": "Micro-filings from the vestry bolt match a brass pick concealed in #culprit#'s satchel, exonerating #inn3#'s untouched key ring."},
-		"corroborate": {"title": "Fence's Coded Note", "loc": "Back-Alley Pawnshop", "tpl": "A pawn-broker confirms #culprit# inquired about melting #faction# temple silver two days before the inquest opened."},
-	},
-	"smuggling_intercept": {
-		"red_herring": {"title": "Alehouse Tariff Grudge", "loc": "The Sunken Flagon", "tpl": "Deckhands claim #herring# cursed #faction# excise collectors loudly enough to rattle tankards along the quay."},
-		"witness":     {"title": "Lantern-Watch River Log", "loc": "Old Flood-Drain Arch", "tpl": "River watchman confirms #herring# was pinned down mending nets under torchlight; figures hauling unmarked casks matched #culprit# or #inn2#."},
-		"ledger":      {"title": "Excise Chalk & Weight Audit", "loc": "Bridge Customs Desk", "tpl": "Scale-house ledger clears #inn2#'s balanced manifest and exposes 14 missing salt-and-iron casks signed under #culprit#'s mark."},
-		"physical":    {"title": "Counterfeit Customs Brand-Iron", "loc": "Under-Bridge Vault", "tpl": "A soot-warmed forged brand hidden in #culprit#'s coal bin matches the illicit casks, completely clearing #inn3#'s registered stamp."},
-		"corroborate": {"title": "Barge-Pole Pitch Trace", "loc": "Lower Wharf", "tpl": "Fresh pine-pitch from the night-barge coats #culprit#'s boots, disproving their counting-house alibi."},
-	},
-	"heresy_inquiry": {
-		"red_herring": {"title": "Market Square Accusation", "loc": "Well-Green", "tpl": "Frightened gossips point at #herring# for muttering old hill-rhymes during the last eclipse bell."},
-		"witness":     {"title": "Deacon's Threshold Witness", "loc": "Parish Chapel Steps", "tpl": "Two elders attest #herring# distributed bread at the chapel door; the figure chalking forbidden rings near dusk was #culprit# or #inn2#."},
-		"ledger":      {"title": "Paper-Mill & Ink Audit", "loc": "Scribe's Guild Stall", "tpl": "Stationer's ledger clears #inn2# (bought only brown parcel wraps) and traces rare indigo-oak ink to #culprit#'s private chest."},
-		"physical":    {"title": "Carved Woodblock & Red Chalk", "loc": "Standing Stones Hollow", "tpl": "The carved pamphlet woodblock bears #culprit#'s personal knife-nick and clears #inn3#'s dissimilar hand-script."},
-		"corroborate": {"title": "Night-Watch Lantern Witness", "loc": "West Postern Gate", "tpl": "Postern guard logged #culprit# returning from the standing stones with chalk-dusted sleeves past curfew."},
-	},
-	"predator_cull": {
-		"red_herring": {"title": "Shepherd's Panicked Tale", "loc": "Pasture Stile", "tpl": "A rattled herd-boy swears he saw #herring# whistling toward the ridge timberline before the sheepfold fell."},
-		"witness":     {"title": "Bakehouse Night Witness", "loc": "Village Bakehouse", "tpl": "Baker confirms #herring# hauled flour sacks until dawn; the lantern moving along the ridge bait-line belonged to #culprit# or #inn2#."},
-		"ledger":      {"title": "Chandler's Tallow Audit", "loc": "Market Tallow Stall", "tpl": "Tallow receipts exonerate #inn2# (zero raw suet bought) while showing #culprit# purchased six barrels of blood-tallow on credit."},
-		"physical":    {"title": "Notched Bait-Jar & Boot Track", "loc": "Wolf-Ridge Trail", "tpl": "Shattered suet jar stamped with #culprit#'s kiln-mark beside hobnailed tracks rules out #inn3#'s soft-soled moccasins."},
-		"corroborate": {"title": "Tanner's Pelt Ledger", "loc": "Tannery Yard", "tpl": "Tanner admits #culprit# quietly pre-sold wolf pelts from the ridge den, collapsing their alibi."},
-	},
-}
+
+## The active theme's contract archetypes by id (shared; do not change them).
+static func archetype_specs() -> Dictionary:
+	var v: Variant = _ThemeData.int_table(CONTRACTS_REL).get("specs", {})
+	return v if v is Dictionary else {}
+
+
+## A section of the active theme's contract text beyond specs/clues: "anchors" (per archetype: the chronicle
+## situation kinds and event words that seed it), "issuer_roles" (notable roles preferred as issuer), "prose"
+## (rumour line and issuer fallback, `%s` formats). Shared; do not change it.
+static func archetype_text(section: String) -> Variant:
+	var v: Variant = _ThemeData.table(CONTRACTS_REL).get(section, {})
+	if section == "issuer_roles":
+		return v if v is Array else []
+	return v if v is Dictionary else {}
+
+
+## The active theme's clue templates per archetype (shared; do not change them).
+static func archetype_clue_templates() -> Dictionary:
+	var v: Variant = _ThemeData.int_table(CONTRACTS_REL).get("clues", {})
+	return v if v is Dictionary else {}
 
 
 # ==============================================================================
@@ -868,7 +681,7 @@ func synthesize_from_chronicle(chronicle: Object, options: Dictionary = {}) -> D
 	if options.has("archetypes") and options["archetypes"] is Array:
 		for av in (options["archetypes"] as Array):
 			var ak := String(av)
-			if ARCHETYPE_SPECS.has(ak) and not (ak in target_archetypes):
+			if archetype_specs().has(ak) and not (ak in target_archetypes):
 				target_archetypes.append(ak)
 	else:
 		target_archetypes = ARCHETYPE_ORDER.duplicate()
@@ -908,25 +721,12 @@ func _pick_chronicle_anchor(
 ) -> Dictionary:
 	var preferred_sit_kinds: Array[String] = []
 	var keywords: Array[String] = []
-	match archetype:
-		"bounty_hunt":
-			preferred_sit_kinds = ["threat", "feud"]
-			keywords = ["raid", "war", "battle", "kill", "feud", "threat"]
-		"caravan_relief":
-			preferred_sit_kinds = ["caravan_missing", "shortage"]
-			keywords = ["caravan", "wagon", "shortage", "price", "famine", "trade"]
-		"stolen_relic_inquest":
-			preferred_sit_kinds = ["lost_item", "debt", "succession"]
-			keywords = ["heir", "crown", "succession", "debt", "theft", "lost", "built"]
-		"smuggling_intercept":
-			preferred_sit_kinds = ["shortage", "plot_forming", "debt"]
-			keywords = ["price", "plot", "tax", "tariff", "debt", "shortage", "seizure"]
-		"heresy_inquiry":
-			preferred_sit_kinds = ["heresy", "plot_forming"]
-			keywords = ["heresy", "omen", "plague", "shrine", "plot", "crisis", "revolt"]
-		"predator_cull":
-			preferred_sit_kinds = ["threat", "missing_person"]
-			keywords = ["monster", "wolf", "beast", "threat", "raid", "missing", "famine"]
+	# Which chronicle situations and event words feed each archetype: theme data ("anchors"), since the words
+	# follow the chronicle text the theme writes.
+	var anchor_def: Variant = (archetype_text("anchors") as Dictionary).get(archetype, {})
+	if anchor_def is Dictionary:
+		preferred_sit_kinds.assign((anchor_def as Dictionary).get("situation_kinds", []))
+		keywords.assign((anchor_def as Dictionary).get("keywords", []))
 
 	# 1. Try matching a real live Chronicle Situation first
 	for sk: String in preferred_sit_kinds:
@@ -1029,9 +829,10 @@ func _select_issuer_and_suspects(settlement_id: int, faction_id: int, archetype:
 	# Pick issuer (prefer local official / faction leader / first local notable)
 	var issuer_id := 0
 	var fac: Dictionary = factions.get(faction_id, {})
+	var issuer_roles: Array = archetype_text("issuer_roles")
 	for nid: int in local_nids:
 		var role := String((notables[nid] as Dictionary).get("role", "")).to_lower()
-		if role in ["lord", "official", "reeve", "steward", "priest", "guildmaster", "merchant"]:
+		if role in issuer_roles:
 			issuer_id = nid
 			break
 	if issuer_id == 0 and not local_nids.is_empty():
@@ -1043,7 +844,7 @@ func _select_issuer_and_suspects(settlement_id: int, faction_id: int, archetype:
 		issuer_id = pool[0]
 
 	# Build suspect candidate pool (distinct from issuer; 3..4 real Chronicle notables!)
-	var spec: Dictionary = ARCHETYPE_SPECS[archetype]
+	var spec: Dictionary = archetype_specs()[archetype]
 	var trait_idx := int(spec["culprit_trait_idx"])
 	var trait_sign := int(spec["culprit_trait_sign"])
 	var suspect_count := 3 + RealmRng.draw_int_range(world_seed, contract_id, RealmRng.STREAM_QST_DETECT, 2, 0, 0, 1)  # 3 or 4
@@ -1093,7 +894,7 @@ func _select_issuer_and_suspects(settlement_id: int, faction_id: int, archetype:
 
 
 func _generate_emergent_contract(archetype: String, anchor: Dictionary, is_escalation: bool, prior_contract_id: int, forced_culprit_id: int = 0) -> Dictionary:
-	if not ARCHETYPE_SPECS.has(archetype):
+	if not archetype_specs().has(archetype):
 		return {"ok": false, "error": "unknown_archetype"}
 	var sid := int(anchor.get("settlement_id", 0))
 	if not settlements.has(sid):
@@ -1104,7 +905,7 @@ func _generate_emergent_contract(archetype: String, anchor: Dictionary, is_escal
 	var fac_name := String((factions.get(fid, {}) as Dictionary).get("name", "Local Realm"))
 	var place_name := String(setl["name"])
 	var cid := _alloc_contract_id(sid, archetype)
-	var spec: Dictionary = ARCHETYPE_SPECS[archetype]
+	var spec: Dictionary = archetype_specs()[archetype]
 
 	var cast := _select_issuer_and_suspects(sid, fid, archetype, cid, forced_culprit_id)
 	var issuer_id := int(cast["issuer_id"])
@@ -1113,7 +914,7 @@ func _generate_emergent_contract(archetype: String, anchor: Dictionary, is_escal
 	if suspect_ids.size() < 3 or culprit_id == 0:
 		return {"ok": false, "error": "insufficient_chronicle_notables"}
 
-	var issuer_nd: Dictionary = notables.get(issuer_id, {"name": "Reeve of " + place_name, "role": "official"})
+	var issuer_nd: Dictionary = notables.get(issuer_id, {"name": String(archetype_text("prose").get("issuer_fallback", "%s")) % place_name, "role": "official"})
 	var issuer_name := String(issuer_nd["name"])
 
 	var pressure_score := int(anchor.get("pressure_score", 500))
@@ -1135,7 +936,7 @@ func _generate_emergent_contract(archetype: String, anchor: Dictionary, is_escal
 	if is_escalation:
 		title = "[ESCALATED] " + title
 	var brief := _render_tpl(String(spec["brief_tpl"]), bindings)
-	var rumour_line := "Tavern whispers in %s link recent trouble (%s) to a hand behind the scenes." % [
+	var rumour_line := String(archetype_text("prose").get("rumour_line", "%s: %s")) % [
 		place_name, String(anchor.get("source_summary", "local unrest"))
 	]
 
@@ -1246,7 +1047,7 @@ func _build_investigation_case(
 	ic.faction_name = faction_name
 	ic.true_culprit_id = true_culprit_id
 
-	var spec: Dictionary = ARCHETYPE_SPECS[archetype]
+	var spec: Dictionary = archetype_specs()[archetype]
 	var motive_pool: Array = spec["motive_pool"]
 	var alibi_pool: Array = spec["alibi_pool"]
 
@@ -1287,10 +1088,10 @@ func _build_investigation_case(
 		"faction": faction_name,
 		"culprit": culprit_name,
 		"herring": herring_name,
-		"inn2": inn2_name,
-		"inn3": inn3_name,
+		"inn2": inn2_name,  # theme-lint: ok (clue template binding keys, not shown)
+		"inn3": inn3_name,  # theme-lint: ok (clue template binding keys, not shown)
 	}
-	var c_tpls: Dictionary = ARCHETYPE_CLUE_TEMPLATES[archetype]
+	var c_tpls: Dictionary = archetype_clue_templates()[archetype]
 
 	# Decide deterministic clue count in 3..5:
 	# - 3 suspects -> 3 or 4 clues
@@ -1964,7 +1765,7 @@ func claim_bounty(player_slot: int, contract_id: int, ledger: ItemLedger = null)
 
 func _mint_provenance_reward(player_slot: int, contract: Dictionary, ledger: ItemLedger, payout_cp: int) -> Dictionary:
 	var arch := String(contract["archetype"])
-	var spec: Dictionary = ARCHETYPE_SPECS[arch]
+	var spec: Dictionary = archetype_specs()[arch]
 	var ldst: Dictionary = ledger.slot_state(player_slot)
 	var iid := ledger._alloc_item_id(player_slot)
 	var place_name := String(contract["settlement_name"])
@@ -2404,7 +2205,7 @@ func pack_format3_envelope(active_slots: Array = [0, 1], ledger: ItemLedger = nu
 	var header := {
 		"world_seed": world_seed,
 		"tick": current_tick,
-		"theme_id": "fantasy",
+		"theme_id": _ThemeData.active_id(),
 		"registry_hash": RealmRng.hash_string(SCHEMA_FORMAT),
 		"game_build": "realmgdx-emergent-contracts",
 		"schema_version": SCHEMA_VERSION,

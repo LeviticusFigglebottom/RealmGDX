@@ -93,6 +93,7 @@ func run(inputs: Dictionary) -> Dictionary:
 	poi_defs = inputs.get("pois", [])
 	settlements = inputs.get("settlements", [])
 	focus_id = int(inputs.get("focus_settlement_id", 0))
+	_reach_in = inputs.get("basin_reach", {})
 
 	_setup_extent()
 	_build_river()
@@ -293,6 +294,10 @@ func _build_river() -> void:
 	var sy_last := _basin_step(sy_steps, float(last.y), "surface_y")
 	var grade_up := float(rr["grade_up"]) * relief
 	var grade_down := float(rr["grade_down"])
+	# Belorgard's reach above its falls (planner_rev 3): the water covers the highest bed from each point down to
+	# the falls by reach_depth_m, so it only falls, and the river above comes in at that level.
+	_setup_reach_cover(_reach_in, float(rr.get("reach_depth_m", P.REACH_DEPTH_M)))
+	sy_first = maxf(sy_first, _reach_cover(float(first.y)))
 	r_hw.resize(r_pts.size())
 	r_sy.resize(r_pts.size())
 	for i in r_pts.size():
@@ -303,7 +308,7 @@ func _build_river() -> void:
 			r_sy[i] = P.q16(sy_first + grade_up * (float(first.y) - pz))
 		elif i <= r_basin_last:
 			r_hw[i] = P.q16(_basin_step(hw_steps, pz, "half_width"))
-			r_sy[i] = P.q16(_basin_step(sy_steps, pz, "surface_y"))
+			r_sy[i] = P.q16(maxf(_basin_step(sy_steps, pz, "surface_y"), _reach_cover(pz)))
 		else:
 			var t := clampf((pz - float(last.y)) / maxf(half - float(last.y), 1.0), 0.0, 1.0)
 			r_hw[i] = P.q16(hw_last + (float(rr["half_width_south_edge"]) - hw_last) * t)
@@ -333,6 +338,46 @@ func _build_river() -> void:
 				total += src[jj]
 				count += 1
 			row_sy_smooth[j] = total / float(count)
+
+
+## Suffix maxima of the reach's beds plus the depth: _cover_y[k] is the level that covers every bed from station k
+## down to the falls. Empty when the inputs carry no reach (then nothing is lifted).
+var _reach_in: Variant = {}
+var _cover_z := PackedFloat64Array()
+var _cover_y := PackedFloat64Array()
+
+
+func _setup_reach_cover(reach: Variant, depth: float) -> void:
+	_cover_z = PackedFloat64Array()
+	_cover_y = PackedFloat64Array()
+	if not (reach is Dictionary) or not (reach as Dictionary).has("z"):
+		return
+	var zs: PackedFloat64Array = PackedFloat64Array((reach as Dictionary)["z"])
+	var beds: PackedFloat64Array = PackedFloat64Array((reach as Dictionary)["bed"])
+	if zs.size() == 0 or zs.size() != beds.size():
+		return
+	_cover_z = zs
+	_cover_y.resize(zs.size())
+	var run := -1.0e9
+	for k in range(zs.size() - 1, -1, -1):
+		run = maxf(run, beds[k] + depth)
+		_cover_y[k] = ceilf(run * 16.0) / 16.0        # up to the plan's 1/16 m, so the depth is never short
+
+
+## The level that covers the reach's beds from latitude `z` down to the falls; -INF past the reach (or none).
+func _reach_cover(z: float) -> float:
+	var n_c := _cover_z.size()
+	if n_c == 0 or z > _cover_z[n_c - 1]:
+		return -INF
+	var lo := 0
+	var hi := n_c - 1
+	while lo < hi:
+		var mid := (lo + hi) >> 1
+		if _cover_z[mid] >= z:
+			hi = mid
+		else:
+			lo = mid + 1
+	return _cover_y[lo]
 
 
 ## [x, half_width, surface_y, segment] of the river where it crosses latitude `z` (z rises along the river).

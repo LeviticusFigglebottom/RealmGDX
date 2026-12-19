@@ -22,7 +22,7 @@ func _init() -> void:
 	# The pen kit (_kit_*): water a voxel under a trough's rim, the sky caught on it, weathered and shadowed boards.
 	pal.register_group(&"kitwater", ["#2c4650", "#35525a", "#3e5d63"], 0.0, false, VoxelPalette.Surface.GLASS)
 	pal.register_group(&"kitglint", ["#8fb0b4", "#a9c4c4"], 0.0, false, VoxelPalette.Surface.GLASS)
-	pal.register_group(&"kitpale", ["#8e7a60", "#7e6c54", "#9a8a70"], 0.0, false, VoxelPalette.Surface.WOOD)
+	pal.register_group(&"kitpale", ["#a08a6a", "#8e7a5e", "#ae9a7c"], 0.0, false, VoxelPalette.Surface.WOOD)
 	pal.register_group(&"kitdark", ["#3a2716", "#2e1f12"], 0.0, false, VoxelPalette.Surface.WOOD)
 
 
@@ -1580,7 +1580,7 @@ func _hitching_rail(sd: int) -> Dictionary:
 		p.fill(p.one(&"bark", 2), 36, 15, -1, 36, 17, 1)
 	_kit_trough(p, -30, -5, 5, 14, style)
 	_kit_bucket(p, -38, 9)
-	_kit_hay(p, 13, 9, style, (sd & 15) % 3)
+	_kit_hay(p, 13, 9, style, sd & 15)
 	_kit_block(p, 27, 5, style)
 	return _finish(p)
 
@@ -1753,52 +1753,57 @@ func _kit_straw(p: Pen, x: int, z: int, rad: float, n: int, k: int) -> void:
 			p.set_v(&"straw" if p.r(k * 73 + dx * 5 + dz) < 0.6 else &"hay", x + dx, 0, z + dz)
 
 
-## The hay by the rail: 0 one strapped bale, 1 two bales stacked crosswise, 2 a bale opened into a heap with the
-## fork stuck in it (a rustic yard keeps a haycock instead of the second bale).
+## The hay by the rail, by its inn's seed `v` (0..15): 0 one strapped bale, 1 two bales stacked square on each other,
+## 2 a bale opened into a heap with the fork stuck in it (a rustic yard keeps a haycock instead). The seed also turns
+## the bale's flakes and stalks and which side the straw spills and the fork stands.
 func _kit_hay(p: Pen, x: int, z: int, style: int, v: int) -> void:
+	var k := v * 5 + 1
+	var sg := 1 if v & 4 else -1                     # which hand the fork and the spill lean to
 	match (v + style) % 3:
 		0:
-			_kit_bale(p, x - 7, 0, z - 4, 14, 8, 7, true, 1)
-			_kit_straw(p, x, z, 10.0, 26, 1)
+			_kit_bale(p, x - 7, 0, z - 4, 14, 8, 7, true, k)
+			_kit_straw(p, x + sg * 2, z, 10.0, 26, k)
 		1:
-			_kit_bale(p, x - 7, 0, z - 4, 14, 8, 7, true, 2)
-			_kit_bale(p, x - 3, 7, z - 6, 13, 7, 6, false, 3)
-			_kit_straw(p, x, z, 10.0, 22, 2)
+			_kit_bale(p, x - 7, 0, z - 4, 14, 8, 7, true, k)
+			_kit_bale(p, x - 7 + (1 if v & 2 else 0), 7, z - 4, 13, 8, 6, true, k + 1)
+			_kit_straw(p, x, z, 9.0, 18, k + 2)
 		_:
 			if style == 0:
 				p.dome(&"hay", x, z, 0, 12, 7.5, 0.9)
 				p.dome(&"straw", x, z, 11, 2, 2.0)
 			else:
-				_kit_bale(p, x - 7, 0, z - 4, 14, 8, 6, true, 4)
-				p.dome(&"hay", x + 2, z + 1, 6, 4, 5.0, 1.4)
-			_kit_straw(p, x, z, 11.0, 34, 3)
-			p.beam(&"kitpale", Vector3(x - 2, 1, z + 1), Vector3(x - 6, 17, z - 3), 1)      # the fork's haft
+				_kit_bale(p, x - 7, 0, z - 4, 14, 8, 6, true, k + 3)
+				p.dome(&"hay", x + sg * 2, z + 1, 6, 4, 5.0, 1.4)
+			_kit_straw(p, x, z, 11.0, 34, k + 4)
+			p.beam(&"kitpale", Vector3(x - 2 * sg, 1, z + 1), Vector3(x - 6 * sg, 17, z - 3), 1)      # the fork's haft
 			for t in 3:
-				p.fill(p.one(&"iron", 0), x - 1 + t - 1, 0, z + 2, x - 1 + t - 1, 1, z + 2)
+				p.fill(p.one(&"iron", 0), x - sg + t - 1, 0, z + 2, x - sg + t - 1, 1, z + 2)
 
 
-## A mounting block 11 x 9 voxels from (x0, z0), its steps rising toward +x: 0 a sawn round before a block of squared
-## timbers; 1 rough fieldstone, two steps; 2 dressed ashlar, three steps, an iron ring set in its side.
+## A mounting block 11 x 9 voxels from (x0, z0), its steps rising toward +x: 0 a two-step box of pale planks with dark seams
+## and a step; 1 rough fieldstone, two steps; 2 dressed ashlar, three steps, an iron ring set in its side.
 func _kit_block(p: Pen, x0: int, z0: int, style: int) -> void:
 	var x1 := x0 + 10
 	var z1 := z0 + 8
 	match style:
-		0:
-			p.drum(&"bark", x0 + 2, z0 + 4, 0, 4, 3.6)
-			p.drum(&"kitpale", x0 + 2, z0 + 4, 4, 4, 2.9)
-			p.fill(p.one(&"plank", 2), x0 + 2, 4, z0 + 4, x0 + 2, 4, z0 + 4)
-			for c in 2:                                   # squared timbers, two courses laid crosswise to each other
-				var cy := c * 4
-				if c == 0:
-					for zz: int in [z0, z0 + 5]:
-						p.slab(&"plank", x0 + 5, cy, zz, x1, cy + 3, zz + 3, 4)
-						p.fill(p.one(&"kitdark", 0), x0 + 5, cy, zz + 3, x1, cy + 3, zz + 3)
-				else:
-					for xx: int in [x0 + 5, x0 + 8]:
-						p.slab(&"plank", xx, cy, z0, xx + 2, cy + 3, z1, 4)
-						p.fill(p.one(&"kitdark", 0), xx + 2, cy, z0, xx + 2, cy + 3, z1)
-			p.fill(p.one(&"iron", 0), x0 + 7, 7, z0, x0 + 7, 7, z0)
-			p.fill(p.one(&"iron", 0), x1 - 1, 7, z0, x1 - 1, 7, z0)
+		0:      # a plank box of two steps: pale boards laid along it, a dark seam between each, corner posts, worn treads
+			for st: Array in [[x0, 0, 3], [x0 + 5, 4, 8]]:
+				var sx0 := int(st[0])
+				for y in range(int(st[1]), int(st[2]) + 1):
+					var row := (y - int(st[1])) / 2
+					var board := p.one(&"kitpale" if (row + (1 if sx0 == x0 else 0)) % 2 == 0 else &"plank", row)
+					p.fill(board, sx0, y, z0, x1, y, z1)
+					if (y - int(st[1])) % 2 == 1 and y < int(st[2]):     # the seam shows on the faces, not through the box
+						var dk := p.one(&"kitdark", 0)
+						p.fill(dk, sx0, y, z0, x1, y, z0)
+						p.fill(dk, sx0, y, z1, x1, y, z1)
+						p.fill(dk, sx0, y, z0, sx0, y, z1)
+				for c: Array in [[sx0, z0], [sx0, z1], [x1, z0], [x1, z1]]:
+					p.fill(p.one(&"plank", 2), int(c[0]), int(st[1]), int(c[1]), int(c[0]), int(st[2]), int(c[1]))
+				p.fill(p.one(&"kitpale", 1), sx0 + 1, int(st[2]), z0 + 2, (sx0 + 3) if sx0 == x0 else (x1 - 1), int(st[2]), z1 - 2)   # the tread worn pale
+			for nx: int in [x0 + 2, x0 + 7, x1 - 1]:          # nail heads
+				var ny := 3 if nx < x0 + 5 else 8
+				p.fill(p.one(&"iron", 0), nx, ny, z0, nx, ny, z0)
 		1:
 			p.box(&"stone", x0, 0, z0, x1, 4, z1)
 			p.box(&"stone", x0 + 5, 5, z0, x1, 8, z1)

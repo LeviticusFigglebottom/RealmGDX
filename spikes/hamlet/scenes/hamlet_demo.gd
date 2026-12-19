@@ -443,20 +443,17 @@ func _process(dt: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ready_done or _rebuilding or is_automated_mode() or not (event is InputEventKey):
+	if not _ready_done or _rebuilding or is_automated_mode():
 		return
 	if pause_menu != null and pause_menu.visible:
 		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo:
-		return
-	if ke.keycode == KEY_T:
+	if event.is_action_pressed(&"debug_cycle_time", false):
 		cycle_time_of_day()
 		get_viewport().set_input_as_handled()
-	elif ke.keycode == KEY_F5:
+	elif event.is_action_pressed(&"debug_toggle_history", false):
 		request_history_toggle()
 		get_viewport().set_input_as_handled()
-	elif ke.keycode == KEY_H:
+	elif event.is_action_pressed(&"hamlet_toggle_hints", false):
 		_show_hints = not _show_hints
 		_update_hud()
 		get_viewport().set_input_as_handled()

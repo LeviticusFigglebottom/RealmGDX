@@ -1,0 +1,255 @@
+class_name DirectiveDesk
+extends RefCounted
+## The realm's directive desk (GAME_PLAN §1 P5, §4.5): "as a leader you give directives (raise taxes, make peace)
+## that bias the AI". Per player slot it says which directives the slot's person may issue and submits them as
+## commands; Chronicle is the authority (OP_P_DIRECTIVE, chronicle/src/players.cpp), this desk only explains and
+## routes.
+##
+## Who may issue (the mapping between Chronicle's rule and the GDScript faction rank):
+##   Chronicle (authoritative, `Chronicle.directive_check`): a living person sworn to the realm (liege) who is its
+##     ruler or heir, holds an office, has a ruler/heir/noble/official role, or has fame >= politics.directive_min_fame;
+##     one active directive per realm; make peace needs a war, muster needs coin, build a wall needs an own town
+##     below politics.directive_wall_max and politics.directive_wall_cost in the treasury.
+##   FactionLedger (GDScript): a commoner whose only Chronicle standing is fame must also hold rank Elder (index 4,
+##     the rank that unlocks "Sponsor Decree") in the realm's ledger faction `chron_realm_<serial>`. A person who
+##     holds Chronicle office, crown or a noble/official role (an adopted notable) is an officer by birth and needs
+##     no ledger rank.
+## Results are visible: the PolicyEnacted event (notice board, news, the station's notice), and the realm's
+## treasury, tax rate, host and walls in the F11 Chronicle book (ChronicleBook realm line, `get_realm_policy`).
+##
+## MULTIPLAYER_READY: every call names a player slot; the command goes through the session's CommandBus (slot owns
+## actor, client_seq) and on to Chronicle.submit_directive with the slot's Chronicle client_seq. No singletons.
+
+const OP := &"realm_directive"
+const UNLOCK_RANK_INDEX := 4            # FactionLedger.RANK_LADDER "elder"
+const UNLOCK_RANK_LABEL := "Elder"
+
+## Directive kinds in Chronicle order (DirectiveKind, core_tokens.h): id, kind, player-facing words.
+const KINDS: Array[Dictionary] = [
+	{"id": "raise_taxes", "kind": 1, "label": "Raise the taxes", "hint": "More coin for the treasury; the towns grow restless"},
+	{"id": "lower_taxes", "kind": 2, "label": "Lower the taxes", "hint": "Less coin; the towns grow calmer"},
+	{"id": "make_peace", "kind": 3, "label": "Seek peace", "hint": "The court leans toward ending its wars"},
+	{"id": "muster", "kind": 4, "label": "Muster the levies", "hint": "The host is called up at once and kept under arms"},
+	{"id": "build_wall", "kind": 5, "label": "Raise the town walls", "hint": "The treasury pays to fortify this town"},
+]
+
+## Chronicle refusal tokens (DirectiveReject) in the words a player reads.
+const REASONS := {
+	"no_actor": "You cannot give orders now.",
+	"bad_kind": "There is no such decree.",
+	"bad_realm": "You serve no realm that can be ordered.",
+	"not_sworn": "You are not sworn to this realm.",
+	"not_officer": "The court does not heed you: you hold no office and your name is not yet known.",
+	"active": "The realm already follows a decree.",
+	"at_peace": "The realm is at peace.",
+	"treasury": "The treasury cannot pay for it.",
+	"bad_settlement": "This town does not belong to the realm.",
+	"walls_max": "This town's walls are already as high as they go.",
+	"rank": "Your standing in the realm's ledger is too low (needs %s)." % UNLOCK_RANK_LABEL,
+	"no_slot": "That player slot is not in the world.",
+	"no_binding": "This Chronicle cannot take decrees.",
+}
+
+var session: Object = null              # ValleySession (duck-typed: chronicle, game_session, progression, slot_locations)
+var _sink: Callable = Callable()
+var _prev_sink: Callable = Callable()
+var _results: Dictionary = {}           # player_slot -> last issue() result
+
+
+func _init(p_session: Object = null) -> void:
+	session = p_session
+	CommandOps.register(OP, CommandOps.Route.SIM, ["kind", "settlement"])
+
+
+func _chronicle() -> Object:
+	return session.get(&"chronicle") as Object if session != null else null
+
+
+## The Chronicle person of `player_slot` (0 if the slot has not joined).
+func person_of(player_slot: int) -> int:
+	var ch := _chronicle()
+	if ch == null:
+		return 0
+	for row_v: Variant in ch.call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) == player_slot and bool(row.get("active", false)):
+			return int(row.get("person", 0))
+	return 0
+
+
+func _chronicle_seq(player_slot: int) -> int:
+	for row_v: Variant in _chronicle().call(&"players"):
+		var row: Dictionary = row_v
+		if int(row.get("slot", -1)) == player_slot:
+			return int(row.get("last_client_seq", 0)) + 1
+	return 1
+
+
+## The settlement a build_wall from this slot fortifies: where the slot stands.
+func home_settlement(player_slot: int) -> int:
+	var locs: Variant = session.get(&"slot_locations") if session != null else null
+	if locs is Dictionary and (locs as Dictionary).has(player_slot):
+		return int((locs as Dictionary)[player_slot])
+	return int(session.get(&"active_settlement_id")) if session != null else 0
+
+
+## The slot's ledger rank in the realm (FactionLedger key chron_realm_<serial>), -1 when unknown.
+func ledger_rank(player_slot: int, faction_id: int) -> int:
+	var prog: Object = session.get(&"progression") as Object if session != null else null
+	if prog == null or faction_id == 0:
+		return -1
+	var ledger: Object = prog.get(&"faction_ledger") as Object
+	if ledger == null:
+		return -1
+	var serial := 0
+	for r_v: Variant in _chronicle().call(&"get_realms"):
+		if int((r_v as Dictionary).get("id", 0)) == faction_id:
+			serial = int((r_v as Dictionary).get("serial", 0))
+	var rep: Dictionary = ledger.call(&"get_faction_rep", player_slot, "chron_realm_%d" % serial)
+	return int(rep.get("rank_index", -1)) if not rep.is_empty() else -1
+
+
+## The realm numbers a player reads before and after a decree (P3: every number visible).
+func realm_state(player_slot: int) -> Dictionary:
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	if ch == null or pid == 0 or not ch.has_method(&"directive_check"):
+		return {}
+	var chk: Dictionary = ch.call(&"directive_check", pid, 1, 0)
+	var fid := int(chk.get("faction", 0))
+	if fid == 0:
+		return {"faction": 0}
+	var pol: Dictionary = ch.call(&"get_realm_policy", fid)
+	pol["fame"] = float(chk.get("fame", 0.0))
+	pol["min_fame"] = float(chk.get("min_fame", 1.0))
+	pol["officer"] = bool(chk.get("officer", false))
+	pol["station"] = bool(chk.get("station", false))
+	pol["rank"] = ledger_rank(player_slot, fid)
+	return pol
+
+
+## Every directive kind for `player_slot`: {id, kind, label, hint, enabled, reason, reason_text}.
+func options(player_slot: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	for k: Dictionary in KINDS:
+		var row := k.duplicate()
+		var why := ""
+		if ch == null or not ch.has_method(&"directive_check"):
+			why = "no_binding"
+		elif pid == 0:
+			why = "no_slot"
+		else:
+			var target := home_settlement(player_slot) if String(k["id"]) == "build_wall" else 0
+			var chk: Dictionary = ch.call(&"directive_check", pid, int(k["kind"]), target)
+			why = "" if bool(chk.get("ok", false)) else String(chk.get("reason", "bad_kind"))
+			if why == "" or why == "active" or why == "at_peace" or why == "treasury" or why == "walls_max" or why == "bad_settlement":
+				# The officer test passed in Chronicle; a commoner directing by fame alone also needs the ledger rank.
+				# `station`: office, crown, heir or a noble/official role (Chronicle) - an officer by birth needs no rank.
+				if not bool(chk.get("station", false)) and ledger_rank(player_slot, int(chk.get("faction", 0))) < UNLOCK_RANK_INDEX:
+					why = "rank"
+		row["enabled"] = why == ""
+		row["reason"] = why
+		row["reason_text"] = String(REASONS.get(why, why))
+		out.append(row)
+	return out
+
+
+## Issues directive `directive_id` for `player_slot`. Goes CommandBus -> Chronicle.submit_directive; with
+## opts.apply_now (default true) the Chronicle runs one minute so P0 applies it and the result can be read at once.
+## Returns {ok, reason, reason_text, event_id, text, directive, realm}.
+func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dictionary:
+	var kind_row := {}
+	for k: Dictionary in KINDS:
+		if String(k["id"]) == directive_id:
+			kind_row = k
+	if kind_row.is_empty():
+		return _fail(player_slot, "bad_kind")
+	for o: Dictionary in options(player_slot):
+		if String(o["id"]) == directive_id and not bool(o["enabled"]):
+			return _fail(player_slot, String(o["reason"]))
+	var ch := _chronicle()
+	var gs: Object = session.get(&"game_session") as Object
+	var target := int(opts.get("settlement_id", home_settlement(player_slot) if directive_id == "build_wall" else 0))
+	var ev_before := int(ch.call(&"event_count"))
+	var rej_before: int = (ch.call(&"directive_rejections", 0) as Array).size()
+	_ensure_sink(gs)
+	var bus: CommandBus = gs.get(&"bus") as CommandBus if gs != null else null
+	var bus_slots: PlayerSlots = bus.slots if bus != null else null
+	if bus != null and bus_slots != null and bus_slots.is_active(player_slot):
+		var seq := int(bus_slots.row(player_slot).get("last_client_seq", 0)) + 1
+		var cmd := GameCommand.make(bus_slots.person_of(player_slot), OP, {"kind": int(kind_row["kind"]), "settlement": target}, player_slot, seq)
+		var err := bus.submit(cmd)
+		if err != "":
+			return _fail(player_slot, err)
+		bus.flush()
+	else:
+		_to_chronicle(player_slot, int(kind_row["kind"]), target)     # no bus slot (a bare Chronicle test host)
+	if bool(opts.get("apply_now", true)):
+		ch.call(&"run_to_tick", int(ch.call(&"get_tick")) + 1)
+	var res := {"ok": false, "directive": directive_id}
+	for ev_v: Variant in ch.call(&"events_since", ev_before, 0.0, false):
+		var ev: Dictionary = ev_v
+		if String(_event_kind_name(int(ev.get("kind", 0)))) == "PolicyEnacted":
+			res["ok"] = true
+			res["event_id"] = int(ev.get("id", 0))
+			res["text"] = _body(String(ev.get("text", "")), int(ev.get("tick", 0)))
+			res["place"] = int(ev.get("place", 0))
+	if not bool(res["ok"]):
+		var rej: Array = ch.call(&"directive_rejections", 0)
+		var why := String((rej.back() as Dictionary).get("reason", "pending")) if rej.size() > rej_before else "pending"
+		res["reason"] = why
+		res["reason_text"] = String(REASONS.get(why, "The order is on its way to the court."))
+	res["realm"] = realm_state(player_slot)
+	_results[player_slot] = res
+	return res
+
+
+func last_result(player_slot: int) -> Dictionary:
+	return (_results.get(player_slot, {}) as Dictionary).duplicate(true)
+
+
+func _fail(player_slot: int, why: String) -> Dictionary:
+	var r := {"ok": false, "reason": why, "reason_text": String(REASONS.get(why, why))}
+	_results[player_slot] = r
+	return r
+
+
+## Chains the session's SIM sink: realm_directive commands go to Chronicle, every other op where it went before.
+func _ensure_sink(gs: Object) -> void:
+	if gs == null:
+		return
+	var bus: CommandBus = gs.get(&"bus") as CommandBus
+	if bus == null:
+		return
+	if _sink.is_valid() and bus.sim_sink == _sink:
+		return
+	_prev_sink = bus.sim_sink
+	_sink = _on_sim_command
+	bus.sim_sink = _sink
+
+
+func _on_sim_command(cmd: GameCommand) -> void:
+	if cmd.op == OP:
+		_to_chronicle(cmd.slot, int(cmd.args.get("kind", 0)), int(cmd.args.get("settlement", 0)))
+		return
+	if _prev_sink.is_valid():
+		_prev_sink.call(cmd)
+
+
+func _to_chronicle(player_slot: int, kind: int, target: int) -> void:
+	var ch := _chronicle()
+	if ch == null or not ch.has_method(&"submit_directive"):
+		return
+	ch.call(&"submit_directive", person_of(player_slot), player_slot, kind, target, _chronicle_seq(player_slot))
+
+
+static func _event_kind_name(kind: int) -> StringName:
+	var kinds: Array = (load("res://people/people_enums.gd") as GDScript).get(&"EVENT_KINDS")
+	return kinds[kind] if kind >= 0 and kind < kinds.size() else &""
+
+
+static func _body(text: String, tick: int) -> String:
+	var fmt: GDScript = load("res://core/chronicle_format.gd")
+	return String((fmt.call(&"parse_event_line", text, tick) as Dictionary).get("body", text))

@@ -32,6 +32,26 @@ func _gate(gid: String, cond: bool, title: String, detail: String = "", token: S
 		printerr("  [FAIL] [%s] %s%s" % [gid, title, ("" if detail == "" else " -- " + detail)])
 
 
+## Turns the player's lens so its crosshair sits on `point` (the camera looks along -z of Basis(pitch, yaw)).
+## The third-person lens is smoothed and its place depends on its own yaw, so it is stepped (0.05 s at a time) and
+## re-aimed until it settles; update_camera(0.0) alone would not move it.
+func _aim_camera_at(lv: Node, point: Vector3) -> void:
+	var ctrl: Variant = lv.get("player_ctrl")
+	if ctrl == null or not is_instance_valid(ctrl):
+		return
+	if ctrl.has_method(&"_reset_tp_blend"):
+		ctrl.call(&"_reset_tp_blend")
+	for _i in 16:
+		var ar: Dictionary = ctrl.aim_ray()
+		var origin: Vector3 = ar["origin"]
+		var want := (point - origin).normalized()
+		var have := (ar["forward"] as Vector3).normalized()
+		# The third-person lens looks a little above its pitch (look_above), so steer on the measured error.
+		ctrl.cam_yaw += wrapf(atan2(-want.x, -want.z) - atan2(-have.x, -have.z), -PI, PI)
+		ctrl.cam_pitch += asin(clampf(want.y, -1.0, 1.0)) - asin(clampf(have.y, -1.0, 1.0))
+		ctrl.update_camera(0.05)
+
+
 func _orphan_count() -> int:
 	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
@@ -386,6 +406,9 @@ func _run() -> void:
 	lv.world.teleport_player(lv.player_actor, wolf_p + Vector3(0.0, 0.2, 8.0))
 	lv.player_actor.face_yaw = PI
 	lv.player_actor.aim_pitch = -0.08
+	# Shots go where the crosshair points (_solve_shot reads the controller's camera), so the lens is turned onto
+	# the wolf, not only the body; the old setup left the camera facing wherever it was and the arrow hit the ground.
+	_aim_camera_at(lv, wolf_p + Vector3(0.0, 0.55, 0.0))
 	var bow_fire := lv.action_fire_recurve_bow(1.0, "bodkin")
 	var arrow_proj: RangedArrowProjectile = bow_fire.get("projectile", null) as RangedArrowProjectile
 	var arrow_hit_wolf := false
@@ -409,6 +432,7 @@ func _run() -> void:
 	lv.world.teleport_player(lv.player_actor, wolf2_p + Vector3(0.0, 0.2, 6.0))
 	lv.player_actor.face_yaw = PI
 	lv.player_actor.aim_pitch = -0.06
+	_aim_camera_at(lv, wolf2_p + Vector3(0.0, 0.55, 0.0))
 	var bolt_fire := lv.action_cast_spell_bolt(1.0, "fire")
 	var bolt_proj: RangedArrowProjectile = bolt_fire.get("projectile", null) as RangedArrowProjectile
 	if bolt_proj != null:
@@ -449,7 +473,15 @@ func _run() -> void:
 		lv.world.teleport_player(lv.player_actor, lp + Vector3(0.0, 0.25, 0.0))
 		lv._sync_district_banner(false)
 		dist_seen.append(lv._last_district_name)
-	var banner_vis := lv.hud.is_location_banner_visible()
+	# The place name gives way to a fight by design (valley_hud.gd: it shares a slot with the target bar and would
+	# sit over an enemy's wind-up). The wolves above are still in the fight, so the banner is armed but held back;
+	# once the fight is over (vitals calm, no target) it must show.
+	var banner_armed := float(lv.hud.get("_location_timer")) > 0.0
+	lv.hud.set("_vitals_in_combat", false)
+	lv.hud.set("_target_timer", 0.0)
+	lv.hud.set("_target_locked", false)
+	lv.hud.call("_sync_ambient_visibility")
+	var banner_vis := banner_armed and lv.hud.is_location_banner_visible()
 
 	# Dirty-flag HUD check: first call refreshes, next 5 identical calls MUST skip!
 	lv._hud_last_sig = ""

@@ -15,6 +15,7 @@ extends RefCounted
 
 const _Catalog = preload("res://quests/m5_quest_catalog.gd")
 const _BeatEngine = preload("res://quests/m5_beat_engine.gd")
+const _QuestNames = preload("res://quests/quest_names.gd")  # tavern/rival/given names: theme data
 const _Rng = preload("res://core/rng.gd")
 const _TextFormat = preload("res://core/chronicle_format.gd")
 const _NoticeFeed = preload("res://core/notice_feed.gd")
@@ -167,10 +168,13 @@ func setup_default_valley() -> void:
 		}
 		_notables_by_setl[sid] = []
 		var base_nid := sid * 100
+		var male_n: Array = _QuestNames.male_given_names()
+		var female_n: Array = _QuestNames.female_given_names()
+		var rival_n: Array = _QuestNames.rival_names()
 		var local_names := [
-			String(_BeatEngine.MALE_GIVEN_NAMES[(sid + 1) % _BeatEngine.MALE_GIVEN_NAMES.size()]) + " of " + String(s["name"]),
-			String(_BeatEngine.FEMALE_GIVEN_NAMES[(sid + 3) % _BeatEngine.FEMALE_GIVEN_NAMES.size()]) + " of " + String(s["name"]),
-			String(_BeatEngine.RIVAL_NAMES[sid % _BeatEngine.RIVAL_NAMES.size()]),
+			String(male_n[(sid + 1) % male_n.size()]) + " of " + String(s["name"]),
+			String(female_n[(sid + 3) % female_n.size()]) + " of " + String(s["name"]),
+			String(rival_n[sid % rival_n.size()]),
 		]
 		for ni in local_names.size():
 			var nrec := {"id": base_nid + ni, "name": local_names[ni], "residence": sid, "role": "official" if ni == 0 else "merchant"}

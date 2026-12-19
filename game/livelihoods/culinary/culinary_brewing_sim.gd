@@ -612,7 +612,7 @@ func load_culture_traditions_from_data() -> Dictionary:
 
 	var idx_raw: Variant = DataRoot.load_json("cultures/_index.json")
 	var cuisines_raw: Variant = DataRoot.load_json("crafting/cuisines.json")
-	var dishes_theme_raw: Variant = DataRoot.load_json("themes/fantasy/crafting/dishes.json")
+	var dishes_theme_raw: Variant = DataRoot.load_json(DataPacks.theme_rel("crafting/dishes.json"))
 
 	var cuisines_map: Dictionary = cuisines_raw.get("cultures", {}) if (cuisines_raw is Dictionary and cuisines_raw.get("cultures") is Dictionary) else {}
 	var theme_dishes_map: Dictionary = dishes_theme_raw.get("culture_names", {}) if (dishes_theme_raw is Dictionary and dishes_theme_raw.get("culture_names") is Dictionary) else {}
@@ -641,7 +641,7 @@ func load_culture_traditions_from_data() -> Dictionary:
 		var style_fam := "mixed"
 		var kind_s := "people"
 		var homeland_biomes: Array[String] = []
-		var theme_rel := "themes/fantasy/cultures/%s.json" % cid
+		var theme_rel := DataPacks.theme_rel("cultures/%s.json" % cid)
 
 		if c_doc is Dictionary:
 			loaded_json = true

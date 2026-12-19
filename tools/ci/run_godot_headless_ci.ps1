@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Unified strictly-headless Godot + Python hygiene regression runner for RealmGDX (Windows).
 
@@ -49,7 +49,14 @@ $godot = Resolve-GodotConsole -Requested $GodotExe
 $godotSuites = @(
     @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
+    @{ Name = "test_data_packs"; Script = "res://core/tests/test_data_packs.gd" },
+    @{ Name = "test_mod_pack_multi_layer_stress"; Script = "res://core/tests/test_mod_pack_multi_layer_stress.gd" },
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
+    # c-theme (B5): theme data paths follow GameSession.theme_id, byte-identical under fantasy, fallback for partial packs.
+    @{ Name = "test_theme_data"; Script = "res://themes/tests/test_theme_data.gd" },
+    # c-theme: quest, rumour-contract and chronicle-tag text under fantasy is byte-identical to the producers before their
+    # tables moved to data/themes/fantasy/ (digests taken on integration 11bc98df; ~1 min, boots a Chronicle).
+    @{ Name = "test_theme_fantasy_digest"; Script = "res://themes/tests/test_theme_fantasy_digest.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one
@@ -65,6 +72,19 @@ $godotSuites = @(
     @{ Name = "test_living_clock"; Script = "res://tests/world/test_living_clock.gd" },
     @{ Name = "test_living_clock_valley"; Script = "res://tests/world/test_living_clock_valley.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
+    # Lane c-config (docs/slice/config/README.md): New Journey's rules govern the live world. The menu offers only rules
+    # something reads (schema `reach`); each live rule's two values give two results on the valley path; each Chronicle
+    # rule grows a different realm (about 2-7 min, 46 knobs x 20 years); the hamlet takes the journey's rules too.
+    @{ Name = "test_config_menu_offer"; Script = "res://tests/config_live/test_config_menu_offer.gd" },
+    @{ Name = "test_config_live_people"; Script = "res://tests/config_live/test_config_live_people.gd" },
+    @{ Name = "test_config_live_quests"; Script = "res://tests/config_live/test_config_live_quests.gd" },
+    @{ Name = "test_config_live_magic"; Script = "res://tests/config_live/test_config_live_magic.gd" },
+    @{ Name = "test_config_live_combat"; Script = "res://tests/config_live/test_config_live_combat.gd" },
+    @{ Name = "test_config_live_world"; Script = "res://tests/config_live/test_config_live_world.gd" },
+    @{ Name = "test_config_chronicle_reach"; Script = "res://tests/config_live/test_config_chronicle_reach.gd" },
+    @{ Name = "test_config_seed_worlds"; Script = "res://tests/config_live/test_config_seed_worlds.gd" },
+    @{ Name = "test_config_region_reach"; Script = "res://tests/config_live/test_config_region_reach.gd" },
+    @{ Name = "test_config_live_phase_b_reach"; Script = "res://tests/config_live/test_config_live_phase_b_reach.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
@@ -121,6 +141,7 @@ $godotSuites = @(
     @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
     @{ Name = "test_valley_quest_board"; Script = "res://scenes/valley/tests/test_valley_quest_board.gd" },
     @{ Name = "test_valley_deeds_live"; Script = "res://scenes/valley/tests/test_valley_deeds_live.gd" },
+    @{ Name = "test_directive_desk_live"; Script = "res://world/realm/tests/test_directive_desk_live.gd" },
     @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
     @{ Name = "test_next_day"; Script = "res://dialogue/tests/test_next_day.gd" },
@@ -187,6 +208,7 @@ $godotSuites = @(
     # pins, rewards, flavour, skip, save byte-exact and determinism; then played through from New Journey to the barrow
     # mouth by real game events (door, rest, market, board, Aldric's spar, straw men, the crag, the stable), and a skip.
     @{ Name = "test_orientation_line"; Script = "res://quests/tests/test_orientation_line.gd" },
+    @{ Name = "test_orientation_save_and_multislot"; Script = "res://quests/tests/test_orientation_save_and_multislot.gd" },
     @{ Name = "test_orientation_live"; Script = "res://tests/prod_quest/test_orientation_live.gd" },
     # talk-face: a resident being talked to stops, turns to face that slot's player, holds, and walks on afterwards
     # (ValleyResidents.external_hold in the valley, HamletNpcActor.external_hold in the hamlet), per player slot.
@@ -225,7 +247,24 @@ $godotSuites = @(
     @{ Name = "test_review_empty_state_refresh"; Script = "res://ui/tests/test_review_empty_state_refresh.gd" },
     # Lane c-region (B1): the region plan for the 2 x 2 km valley: format, validator, the untouched basin, golden
     # digests (Linux-measured), every honoured knob, real Chronicle settlements (docs/slice/region/README.md).
-    @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" }
+    @{ Name = "test_region_plan"; Script = "res://world/region/tests/test_region_plan.gd" },
+    # Chronicle read-only POI/dungeon site & positioned event views (RECORDS.md §4; unblocks Cloud K & L).
+    @{ Name = "test_chronicle_sites_and_poi_events"; Script = "res://tests/world/test_chronicle_sites_and_poi_events.gd" },
+    # Cloud M treasury/collectors, caravan road hazards & realm watch + Cloud D draw-call census.
+    @{ Name = "test_m_collectors_live"; Script = "res://tests/world/test_m_collectors_live.gd" },
+    @{ Name = "test_m_caravan_road"; Script = "res://tests/world/test_m_caravan_road.gd" },
+    @{ Name = "test_m_realm_watch"; Script = "res://tests/world/test_m_realm_watch.gd" },
+    @{ Name = "test_draw_call_count"; Script = "res://tools/perf/tests/test_draw_call_count.gd" },
+    # Phase B pure non-graphical backends (G-40 telemetry, G-44 hardship imprint, G-45 election campaigns) + 2-slot soak.
+    @{ Name = "test_hardship_imprint"; Script = "res://people/tests/test_hardship_imprint.gd" },
+    @{ Name = "test_balance_telemetry"; Script = "res://core/tests/test_balance_telemetry.gd" },
+    @{ Name = "test_election_campaign_sim"; Script = "res://politics/tests/test_election_campaign_sim.gd" },
+    @{ Name = "test_two_slot_valley_soak"; Script = "res://tests/multiplayer/test_two_slot_valley_soak.gd" },
+    @{ Name = "test_four_slot_lockstep_soak"; Script = "res://tests/multiplayer/test_four_slot_lockstep_soak.gd" },
+    # G-41 automated headless gameplay QA & random-moment Format-3 save-fuzz bot.
+    @{ Name = "test_qa_first_hour_and_save_fuzz_bot"; Script = "res://tests/qa/test_qa_first_hour_and_save_fuzz_bot.gd" },
+    # G-36 100-year save-at-scale budget, bit-flip CRC corruption recovery, ironman lock & legacy Format-2 migration.
+    @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" }
 )
 
 if ($Profile -eq "full") {

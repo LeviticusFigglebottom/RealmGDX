@@ -5,6 +5,8 @@ extends RefCounted
 
 const RULES_REL := "world/region_rules.json"
 const BASIN_REL := "world/region_basin.json"
+const LandscapeBuilder := preload("res://scenes/valley/valley_landscape_builder.gd")
+const P := preload("res://world/region/region_plan.gd")
 
 ## The knobs the planner honours: schema key -> key in inputs.knobs.
 const KNOB_MAP := {
@@ -193,4 +195,62 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		"pois": load_pois(),
 		"rules": rules,
 		"basin": basin,
+		"basin_reach": basin_reach(seed, basin as Dictionary, rules as Dictionary),
 	}
+
+
+## Belorgard's river bed above its falls, as the live landscape builder makes it for `seed` (its ground depends on
+## the seed): stations every `river.reach_step_m` along the basin's river from the basin's north border down to the
+## first surface step (the falls), each with the highest ground within `river.reach_probe_m` of the river's middle,
+## rounded to the voxel field's 0.25 m. It stops early where the channel is already cut under the basin's upper
+## water (Belorgard's own water from there on). The planner keeps the river's surface over these beds (planner_rev 3).
+## {"z": PackedFloat64Array, "bed": PackedFloat64Array}, z rising downstream; empty arrays when there is no reach.
+static func basin_reach(seed: int, basin: Dictionary, rules: Dictionary) -> Dictionary:
+	var zs := PackedFloat64Array()
+	var beds := PackedFloat64Array()
+	var rr: Dictionary = rules.get("river", {})
+	var step := float(rr.get("reach_step_m", P.REACH_STEP_M))
+	var probe := float(rr.get("reach_probe_m", P.REACH_PROBE_M))
+	var steps: Array = basin["river"]["surface_steps"]
+	var lip_z := float((steps[0] as Dictionary)["z_below"])
+	var upper_y := float((steps[0] as Dictionary)["surface_y"])
+	var half := float(basin["half_m"])
+	var b = LandscapeBuilder.new()
+	b.seed_val = seed
+	b.call("_build_splines_and_buckets")
+	var sp: PackedVector2Array = b.river_spline
+	var lanes := int(round(probe / step))
+	var carry := 0.0
+	var done := false
+	for i in sp.size() - 1:
+		var a := sp[i]
+		var c := sp[i + 1]
+		var l := a.distance_to(c)
+		if l < 0.001:
+			continue
+		var dir := (c - a) / l
+		var t := carry
+		while t < l:
+			var p := a + dir * t
+			t += step
+			if maxf(absf(p.x), absf(p.y)) >= half:
+				continue
+			if p.y >= lip_z:
+				done = true
+				break
+			var hi := -1.0e9
+			var lo := 1.0e9
+			for q in range(-lanes, lanes + 1):
+				var s := p + Vector2(-dir.y, dir.x) * (float(q) * step)
+				var h := roundf(float(b.sample_height(s.x, s.y)) * 4.0) / 4.0
+				hi = maxf(hi, h)
+				lo = minf(lo, h)
+			if lo < upper_y - 0.1:
+				done = true
+				break
+			zs.append(p.y)
+			beds.append(hi)
+		if done:
+			break
+		carry = t - l
+	return {"z": zs, "bed": beds}

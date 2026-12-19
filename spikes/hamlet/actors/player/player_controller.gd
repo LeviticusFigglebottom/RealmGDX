@@ -24,6 +24,7 @@ const ACTIONS := {
 	&"dodge": [KEY_ALT], &"shove": [KEY_F], &"swap_weapon": [KEY_Q], &"toggle_style": [KEY_B], &"sit": [KEY_X],
 	&"stance_cycle": [KEY_R], &"stance_guard": [KEY_1], &"stance_flow": [KEY_2], &"stance_press": [KEY_3],
 	&"yield": [KEY_Y],
+	&"pause": [KEY_ESCAPE], &"debug_cycle_time": [KEY_T], &"debug_toggle_history": [KEY_F5], &"hamlet_toggle_hints": [KEY_H],
 	&"attack": [-MOUSE_BUTTON_LEFT], &"block": [-MOUSE_BUTTON_RIGHT],
 }
 const FP_HIDE_LAYER := 1 << 10   # render layer 11: the player's own head, chest, arms and weapon, hidden in 1st person

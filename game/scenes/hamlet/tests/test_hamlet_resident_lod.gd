@@ -168,6 +168,37 @@ func _run() -> void:
 		and HamletSchedule.gather_cell_count(Vector3(30, 50, 30), four) == 4 and HamletSchedule.gather_cell_count(Vector3(70, 50, 30), four) == 0,
 		"evening stands over %d cells, the fullest holds %d (cap %d); the fullest 8 m area %d (cap %d); %d at doorsteps or the hall" % [cells.size(), crowd, HamletSchedule.GATHER_CELL_CAP, crowd8, HamletSchedule.GATHER_AREA_CAP, n_door])
 
+	# homeward (round twelve): the walk home at dusk fans out round the green's rim instead of one road across it.
+	# Measure: the most homeward legs passing through one 4 m cell of the green's middle (HOMEWARD_CORE; the first 4 m
+	# from one's own spot not counted), against the same day
+	# planned with homeward_spread off (the negative control, planned here).
+	var gcv: Vector3i = (h.get("hamlet") as Dictionary).anchors.green_centre
+	var busiest := func(si: Dictionary) -> Array:
+		var cell_legs := {}
+		var n_legs := 0
+		for pl: Dictionary in si.get("schedules", []):
+			var legs: Array = pl.get("legs", [])
+			if legs.size() < 3:
+				continue
+			n_legs += 1
+			var seen := {}
+			var lp: PackedVector3Array = legs[2].points
+			for q: Vector3 in lp:
+				# (through traffic: the first 4 m from one's own spot on the green is leaving it, not crossing it)
+				if Vector2(q.x - gcv.x, q.z - gcv.z).length() < HamletSchedule.HOMEWARD_CORE and q.distance_to(lp[0]) > 64.0:
+					seen["%d,%d" % [floori(q.x / 64.0), floori(q.z / 64.0)]] = true
+			for k: String in seen:
+				cell_legs[k] = int(cell_legs.get(k, 0)) + 1
+		var top := 0
+		for k: String in cell_legs:
+			top = maxi(top, int(cell_legs[k]))
+		return [top, n_legs]
+	var now_b: Array = busiest.call(sched)
+	var off_sched := HamletSchedule.plan_day(h.get("hamlet"), h.get("residents_info"), h.get("nav_info"), 4, {"homeward_spread": false})
+	var off_b: Array = busiest.call(off_sched)
+	_ok("homeward_spread", int(now_b[0]) * 2 <= int(off_b[0]) and int(sched.get("stuck", 0)) == 0,
+		"homeward legs passing through the busiest 4 m cell of the green's middle: %d of %d (without the spread: %d of %d)" % [now_b[0], now_b[1], off_b[0], off_b[1]])
+
 	# dress: the scene's people, varied clothes.
 	var ri: Dictionary = h.get("residents_info")
 	var want := StringName(String(h.get("active_culture_id")))

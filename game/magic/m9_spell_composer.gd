@@ -462,7 +462,7 @@ func load_data() -> Dictionary:
 				if iid != "":
 					interactions[iid] = row
 
-	var th_doc: Variant = DataRoot.load_json("themes/fantasy/magic/schools.json")
+	var th_doc: Variant = DataRoot.load_json(DataPacks.theme_rel("magic/schools.json"))
 	if th_doc is Dictionary:
 		theme_schools = (th_doc as Dictionary).get("schools", {})
 		theme_forms = (th_doc as Dictionary).get("forms", {})

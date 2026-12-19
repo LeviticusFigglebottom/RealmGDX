@@ -1,0 +1,417 @@
+{
+  "doc": "Fantasy theme vocabulary the theme lint looks for in string literals of core code, planners and UI (docs/prod/theme/AUDIT.md). One group per kind of assumption; 'category' is noun or rule. Terms match whole words inside a literal, where '_', '-', '/', '.', digits and spaces separate words, case-insensitive. Add terms here, not in the script. Words that are also plain English or Godot API (keep, mail, plate, press, mint, realm, lord, light, guard, bank, sir, scroll) are left out on purpose: they would drown the signal. Grown at the 187b7e51 spot-check (docs/prod/theme/AUDIT.md 'Spot-check'): metalworking and wheeled transport (forge, foundry, ingot, wagon, cart, carriage), armour, the prehistoric pack's forbidden_fantasy_terms that were missing (copper, silver, bread, church, mana), emperor and throne. Left out as theme-neutral or present in a prehistoric world: wolf, bandit, shrine, temple, market, tower, dungeon, brick, glass (a surface id), grain (also a material and texture word; the grain good id is AUDIT finding 12), spell and magic (the prehistoric pack has shamanism). Grown at the 11bc98df spot-check (c-theme, third session): church and civic offices (clergy, cleric, nun, friar, magistrate, bailiff, mayor, alderman, burgher, guildmaster), mercenaries, precious-metal crafts (goldsmith, silversmith, jeweller), royal/sovereign/regent/monarch/guild, brass, pewter, belfry, horses and their tack (horse, saddle, stirrup, mule), written documents (book, letter, quill, inkwell, writ, warrant, charter: group writing) and the fantasy month names (group calendar). Left out then: ink and paper (UI skin colour roles), ledger (the core ItemLedger and save keys), lantern and candle (every theme lights its houses), bell, seal (also an animal), wax (also beeswax), slate, shingle, mortar, thatch, tile (building surfaces, palette work), count (a plain word).",
+  "groups": {
+    "structure": {
+      "category": "noun",
+      "terms": [
+        "tavern",
+        "taverns",
+        "inn",
+        "inns",
+        "alehouse",
+        "castle",
+        "castles",
+        "cathedral",
+        "cathedrals",
+        "chapel",
+        "chapels",
+        "monastery",
+        "abbey",
+        "manor",
+        "manors",
+        "smithy",
+        "guildhall",
+        "guild_hall",
+        "barracks",
+        "palace",
+        "citadel",
+        "gatehouse",
+        "windmill",
+        "bakery",
+        "brewery",
+        "tannery",
+        "watchtower",
+        "undercroft",
+        "barrow",
+        "crypt",
+        "longhouse",
+        "mead_hall",
+        "keep_tower",
+        "curtain_wall",
+        "almshouse",
+        "mint_house",
+        "church",
+        "churches"
+      ]
+    },
+    "role": {
+      "category": "noun",
+      "terms": [
+        "knight",
+        "knights",
+        "squire",
+        "king",
+        "queen",
+        "baron",
+        "duke",
+        "duchess",
+        "earl",
+        "reeve",
+        "innkeeper",
+        "blacksmith",
+        "mage",
+        "mages",
+        "wizard",
+        "witch",
+        "priest",
+        "priests",
+        "monk",
+        "monks",
+        "abbot",
+        "bishop",
+        "paladin",
+        "sheriff",
+        "bard",
+        "alchemist",
+        "tavernkeeper",
+        "barkeep",
+        "serf",
+        "serfs",
+        "peasant",
+        "peasants",
+        "nobleman",
+        "noblewoman",
+        "lady",
+        "chancellor",
+        "herald",
+        "jester",
+        "clergy",
+        "cleric",
+        "abbess",
+        "chaplain",
+        "inquisitor",
+        "nun",
+        "nuns",
+        "friar",
+        "magistrate",
+        "bailiff",
+        "bailiffs",
+        "mayor",
+        "alderman",
+        "burgher",
+        "guildmaster",
+        "mercenary",
+        "mercenaries",
+        "sellsword",
+        "sellswords",
+        "goldsmith",
+        "silversmith",
+        "jeweller",
+        "countess",
+        "monarch"
+      ]
+    },
+    "item": {
+      "category": "noun",
+      "terms": [
+        "sword",
+        "swords",
+        "longsword",
+        "greatsword",
+        "shortsword",
+        "crossbow",
+        "halberd",
+        "lance",
+        "mace",
+        "flail",
+        "chainmail",
+        "plate_armour",
+        "plate_armor",
+        "helm",
+        "gauntlet",
+        "gauntlets",
+        "ale",
+        "mead",
+        "wine",
+        "potion",
+        "potions",
+        "tome",
+        "tomes",
+        "wand",
+        "staff_of",
+        "musket",
+        "horseshoe",
+        "parchment",
+        "armour",
+        "armor",
+        "armoury",
+        "armory",
+        "bread"
+      ]
+    },
+    "species": {
+      "category": "noun",
+      "terms": [
+        "goblin",
+        "goblins",
+        "orc",
+        "orcs",
+        "dragon",
+        "dragons",
+        "troll",
+        "trolls",
+        "elf",
+        "elves",
+        "elven",
+        "dwarf",
+        "dwarves",
+        "dwarven",
+        "ogre",
+        "ogres",
+        "kobold",
+        "kobolds",
+        "wraith",
+        "wraiths",
+        "undead",
+        "lich",
+        "vampire",
+        "werewolf",
+        "unicorn",
+        "griffin",
+        "gryphon",
+        "wyvern"
+      ]
+    },
+    "currency": {
+      "category": "rule",
+      "terms": [
+        "gold",
+        "coin",
+        "coins",
+        "coinage",
+        "crown",
+        "crowns",
+        "penny",
+        "pennies",
+        "shilling",
+        "shillings",
+        "florin",
+        "florins",
+        "ducat",
+        "ducats",
+        "denier",
+        "silver_piece",
+        "gold_piece",
+        "copper_piece",
+        "purse",
+        "banker",
+        "loan",
+        "mortgage",
+        "coppers",
+        "bankers",
+        "counting_house",
+        "copper",
+        "silver"
+      ]
+    },
+    "feudal": {
+      "category": "rule",
+      "terms": [
+        "kingdom",
+        "kingdoms",
+        "empire",
+        "duchy",
+        "principality",
+        "fief",
+        "fiefs",
+        "vassal",
+        "vassals",
+        "feudal",
+        "tithe",
+        "tithes",
+        "liege",
+        "fealty",
+        "nobility",
+        "noble",
+        "nobles",
+        "heraldry",
+        "coat_of_arms",
+        "crusade",
+        "tourney",
+        "tournament",
+        "joust",
+        "chivalry",
+        "chivalric",
+        "papal",
+        "diocese",
+        "parish",
+        "emperor",
+        "emperors",
+        "throne",
+        "royal",
+        "sovereign",
+        "regent",
+        "guild",
+        "guilds"
+      ]
+    },
+    "tech": {
+      "category": "rule",
+      "terms": [
+        "iron",
+        "steel",
+        "bronze",
+        "anvil",
+        "gunpowder",
+        "printing",
+        "printing_press",
+        "glassworks",
+        "clockwork",
+        "waterwheel",
+        "watermill",
+        "cannon",
+        "cannons",
+        "stained_glass",
+        "ironwork",
+        "wrought",
+        "forge",
+        "forges",
+        "foundry",
+        "ingot",
+        "ingots",
+        "wagon",
+        "wagons",
+        "cart",
+        "carts",
+        "carriage",
+        "carriages",
+        "brass",
+        "pewter",
+        "belfry",
+        "horse",
+        "horses",
+        "warhorse",
+        "stirrup",
+        "stirrups",
+        "saddle",
+        "saddles",
+        "mule",
+        "mules"
+      ]
+    },
+    "magic": {
+      "category": "rule",
+      "terms": [
+        "mana",
+        "spellbook",
+        "spellbooks"
+      ]
+    },
+    "writing": {
+      "category": "rule",
+      "terms": [
+        "book",
+        "books",
+        "letter",
+        "letters",
+        "quill",
+        "quills",
+        "inkwell",
+        "writ",
+        "writs",
+        "warrant",
+        "warrants",
+        "charter",
+        "charters"
+      ]
+    },
+    "calendar": {
+      "category": "noun",
+      "terms": [
+        "firstthaw",
+        "seedmoon",
+        "highsun",
+        "haytide",
+        "reapmoon",
+        "ciderfall",
+        "leafshed",
+        "frostcome",
+        "darkmoon",
+        "snowend"
+      ]
+    }
+  },
+  "other_senses": {
+    "doc": "Phrases where a listed word has a theme-neutral sense; they are blanked out of a literal before the words are matched. Keep each one narrow: a phrase here must never hide the theme's sense. Added at the c-packs trial merge (5b5e526d): 'letter' as in the alphabet ('lower-case letters, digits', 'letter case', 'starting with a letter') in id validation messages.",
+    "patterns": [
+      "(?:lower|upper)[- ]?case letters?",
+      "letters?[- ]case",
+      "letters?,? (?:and |or )?digits",
+      "(?:start|starts|starting|begin|begins|beginning) with an? letter"
+    ]
+  },
+  "scopes": {
+    "core": [
+      {
+        "include": [
+          "game/core",
+          "game/economy",
+          "chronicle/src",
+          "chronicle/gdx/src",
+          "gdx/src"
+        ]
+      },
+      {
+        "include": [
+          "game/themes"
+        ],
+        "shallow": true
+      }
+    ],
+    "planners": [
+      {
+        "include": [
+          "game/world",
+          "game/quests"
+        ]
+      }
+    ],
+    "ui": [
+      {
+        "include": [
+          "game/ui"
+        ]
+      }
+    ]
+  },
+  "report_only": {
+    "boot": [
+      {
+        "include": [
+          "game/scenes"
+        ]
+      }
+    ],
+    "theme_stand_in": [
+      {
+        "include": [
+          "chronicle/theme"
+        ]
+      }
+    ],
+    "pc_models": [
+      {
+        "include": [
+          "game/rig",
+          "game/mounts",
+          "game/actors",
+          "game/people",
+          "game/creatures",
+          "game/combat",
+          "gdx_figure/src"
+        ]
+      }
+    ]
+  },
+  "scopes_doc": "Gated scopes (check/shrink) and report-only scopes (report/json). Folders recurse unless shallow; tests/, tools/ (capture scripts), results/ and test_*.gd are skipped. A file belongs to the first scope that lists it. pc_models (added at the 0df08346 merge) is the PC lanes' figure, creature, mount, gear and combat code: any model kind (voxel, box, sculpted, low-poly); audited, never gated, so a PC lane is not blocked."
+}

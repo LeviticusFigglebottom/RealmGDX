@@ -1927,6 +1927,17 @@ func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:
 	light.omni_range = 7.4
 	light.shadow_enabled = false
 	root_n.add_child(light)
+	# Banked embers (round twelve): an unlit brazier still glows dull red in its bowl, so a passage whose brazier is
+	# not lit yet reads as dim, not black (the play-through walked into a pitch-black north-west passage). Its own light,
+	# not the brazier's: lighting the brazier is still the change from dim to bright, and the brazier's light stays 0.
+	var embers := OmniLight3D.new()
+	embers.name = "BrazierEmbers_%s" % brazier_id
+	embers.position = Vector3(0.0, 1.05, 0.0)
+	embers.light_color = Color("#c2481e")
+	embers.light_energy = 0.55
+	embers.omni_range = 5.0
+	embers.shadow_enabled = false
+	root_n.add_child(embers)
 
 	if collision_enabled:
 		var body := StaticBody3D.new()

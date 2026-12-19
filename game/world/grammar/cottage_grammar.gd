@@ -1565,7 +1565,15 @@ static func _load_locked(rel: String) -> Dictionary:
 		return _data_cache[rel]
 	var path := data_dir().path_join(rel)
 	var d := {}
-	if FileAccess.file_exists(path):
+	var layered := DataPacks.overlaid_rel(path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		if merged is Dictionary:
+			d = merged
+		else:
+			push_warning("CottageGrammar: missing data file %s" % path)
+	elif FileAccess.file_exists(path):
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if j is Dictionary:
 			d = j
