@@ -2170,8 +2170,9 @@ func action_toggle_dungeon(restoring := false) -> void:
 	_in_dungeon = not _in_dungeon
 	if player_ctrl != null:
 		player_ctrl.enter_interior(world.dungeon_view if _in_dungeon else null)
+	var by_mouth := SettlementEntrances.bound_for(self) if _in_dungeon else SettlementEntrances.leave(self)   # B1: a mouth's own dungeon
 	if _in_dungeon:
-		world.teleport_player(player_actor, world.dungeon_entrance_world())
+		world.teleport_player(player_actor, SettlementEntrances.way_in(self, world.dungeon_entrance_world()))
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2189,7 +2190,12 @@ func action_toggle_dungeon(restoring := false) -> void:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, SettlementEntrances.way_back(self, p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by
+		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
+		if by_mouth.has("yaw"):
+			player_actor.face_yaw = float(by_mouth["yaw"])
+			player_actor.rotation.y = player_actor.face_yaw
+			if player_ctrl != null and player_ctrl.get("cam_yaw") != null:
+				player_ctrl.set("cam_yaw", wrapf(player_actor.face_yaw + PI, -PI, PI))
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2497,6 +2503,10 @@ func interact_candidates() -> Array:
 	if door.at_door(pos):
 		var e := door.entry()
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
+	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
+	if not mouth.is_empty():
+		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
+			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
 		out.append_array(arrivals.interact_candidates(pos))
@@ -2568,6 +2578,8 @@ func interact_prompt() -> String:
 			return "[E] The tithe granary"
 		"deeds_stall":
 			return "[E] Trade at the stall"
+		"dungeon_mouth":
+			return "[E] Go down into the %s" % String(t.get("name", "dark"))
 		"deeds_stall_shut":
 			return "[E] Look over the stall"
 		"realm_arrival":
@@ -2615,6 +2627,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return FlagonDoor.of(self).try_interact(pos)
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+		"dungeon_mouth":
+			return SettlementEntrances.of(self).enter(t.rec as Dictionary)
 		"deeds_board":
 			_deeds_presenter().open_board()
 			return true
