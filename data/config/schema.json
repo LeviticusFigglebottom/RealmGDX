@@ -3167,7 +3167,8 @@
         1,
         6
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
     },
     {
       "key": "dungeon.loop_ratio",
@@ -3183,7 +3184,8 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
     },
     {
       "key": "dungeon.set_pieces",
@@ -3202,7 +3204,8 @@
         0,
         3
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
     },
     {
       "key": "dungeon.era_layers",
@@ -3218,7 +3221,8 @@
         1,
         2
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
     },
     {
       "key": "dungeon.trap_rate",
@@ -3234,7 +3238,8 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
     },
     {
       "key": "dungeon.loot_richness",
@@ -3250,7 +3255,8 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
     },
     {
       "key": "quests.density",
@@ -4001,8 +4007,7 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "rng.salt.qst",
@@ -4035,7 +4040,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "rng.salt.trv",
@@ -4051,8 +4056,7 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "rng.salt.mag",
@@ -4069,7 +4073,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "quests.reward_scale",
@@ -5580,7 +5584,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "rng.salt.plr",
@@ -5597,7 +5601,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "world.generator",
@@ -5760,7 +5764,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_tax_raise",
@@ -5778,7 +5782,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_tax_lower",
@@ -5796,7 +5800,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_unrest_raise",
@@ -5815,7 +5819,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_unrest_lower",
@@ -5834,7 +5838,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_peace_bonus",
@@ -5852,7 +5856,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_muster_levy",
@@ -5870,7 +5874,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_wall_cost",
@@ -5888,7 +5892,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_wall_max",
@@ -5906,7 +5910,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_min_fame",
@@ -5924,7 +5928,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "player.watch_shift_pay",
@@ -6326,7 +6330,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.live_war_boost",
@@ -6344,7 +6348,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.live_peace_boost",
@@ -6362,7 +6366,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.army_speed",
@@ -6380,7 +6384,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.siege_rate",
@@ -6398,7 +6402,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.tax_cp_per_coin",
@@ -6416,7 +6420,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.tax_refuse_unrest",
@@ -6434,7 +6438,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.tax_refuse_opinion",
@@ -6452,7 +6456,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "economy.caravan_weather_delay",
@@ -6470,7 +6474,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "economy.caravan_war_delay",
@@ -6488,7 +6492,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "economy.caravan_raid_rate",
@@ -6506,7 +6510,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

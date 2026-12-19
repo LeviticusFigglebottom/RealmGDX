@@ -27,6 +27,46 @@ const CONTEXT_OVERRIDES := {
 }
 
 
+## Chronicle knobs that act only while a player slot is joined (SIM_CONTRACT §20: decrees, taxes, the live cadence,
+## caravan hazards). Each is grown with a player (old_empire, or `preset`): the world runs to JOIN_YEARS, slot 0 joins
+## the first settlement of the realm with the most officials and nobles, as one of them (the New Journey's adopted
+## notable; `adopt` false: the journey's own newcomer, sworn to the realm), does
+## `act` once (a decree by Chronicle.submit_directive kind, or a tax paid / refused by Chronicle.submit_tax), and the
+## world runs `days` more. Both worlds take the same steps; only the knob differs. `base` as in CONTEXT_OVERRIDES.
+const JOIN_YEARS := 2
+## Wars need many realms: these scenarios grow shattered_provinces, whose realms are at war by year 2.
+const WARS := {"politics.war_frequency": "constant", "time.live_politics_days": 1}
+const WAR_PRESET := "shattered_provinces"
+const LIVE := {"time.live_politics_days": 1}
+const PLAYER_KNOBS := {
+	"politics.directive_days": {"act": "directive", "kind": 1, "days": 120},
+	"politics.directive_tax_raise": {"act": "directive", "kind": 1, "days": 75},
+	"politics.directive_tax_lower": {"act": "directive", "kind": 2, "days": 75},
+	"politics.directive_unrest_raise": {"act": "directive", "kind": 1, "days": 40},
+	"politics.directive_unrest_lower": {"act": "directive", "kind": 2, "days": 40},
+	"politics.directive_peace_bonus": {"act": "directive", "kind": 3, "days": 150, "base": {"politics.war_frequency": "constant"}, "preset": WAR_PRESET},
+	"politics.directive_muster_levy": {"act": "directive", "kind": 4, "days": 20},
+	"politics.directive_wall_cost": {"act": "directive", "kind": 5, "days": 20},
+	"politics.directive_wall_max": {"act": "directive", "kind": 5, "days": 240},
+	"politics.directive_min_fame": {"act": "directive", "kind": 1, "days": 75, "adopt": false},
+	"politics.tax_cp_per_coin": {"act": "tax", "outcome": 0, "days": 10},
+	"politics.tax_refuse_unrest": {"act": "tax", "outcome": 2, "days": 1},
+	"politics.tax_refuse_opinion": {"act": "tax", "outcome": 2, "days": 1},
+	"economy.caravan_weather_delay": {"act": "", "days": 90},
+	"economy.caravan_war_delay": {"act": "", "days": 180, "base": WARS, "preset": WAR_PRESET},
+	"economy.caravan_raid_rate": {"act": "", "days": 90},
+	"politics.army_speed": {"act": "", "days": 180, "base": WARS, "preset": WAR_PRESET},
+	"politics.siege_rate": {"act": "", "days": 240, "base": WARS, "preset": WAR_PRESET},
+	"time.live_politics_days": {"act": "", "days": 120, "base": {"politics.war_frequency": "constant"}, "preset": WAR_PRESET},
+	"politics.live_war_boost": {"act": "", "days": 90},
+	"politics.live_peace_boost": {"act": "", "days": 240, "base": WARS, "preset": WAR_PRESET},
+	# The salts of streams that draw only while a player is joined: monsters (the live passes' lair draws) and travel
+	# (caravan hazards on the road).
+	"rng.salt.mon": {"act": "", "days": 180, "base": LIVE},
+	"rng.salt.trv": {"act": "", "days": 180, "base": LIVE},
+}
+
+
 func _initialize() -> void:
 	var u = U.new("config_chronicle_reach")
 	var schema: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataRoot.schema_path()))
@@ -55,12 +95,17 @@ func _initialize() -> void:
 		var ctx: Dictionary = CONTEXT_OVERRIDES.get(key, {"preset": "old_empire", "base": {}})
 		var preset := String(ctx["preset"])
 		var base_ov: Dictionary = ctx["base"]
-		var ctx_base := _grow_ctx(preset, base_ov, base_cache)
+		var sc: Dictionary = PLAYER_KNOBS.get(key, {})
+		if not sc.is_empty():
+			base_ov = sc.get("base", {})
+		if not sc.is_empty():
+			preset = String(sc.get("preset", "old_empire"))
+		var ctx_base := _grow_ctx(preset, base_ov, base_cache) if sc.is_empty() else _grow_player(JK.chronicle_sets(base_ov), preset, sc)
 		var hit: Variant = null
 		for alt: Variant in alts:
 			var merged := base_ov.duplicate()
 			merged[key] = alt
-			var fp := _grow(JK.chronicle_sets(merged), preset)
+			var fp := _grow(JK.chronicle_sets(merged), preset) if sc.is_empty() else _grow_player(JK.chronicle_sets(merged), preset, sc)
 			if not fp.is_empty() and fp != ctx_base:
 				hit = alt
 				break
@@ -99,6 +144,72 @@ func _grow(sets: Dictionary, preset: String = "old_empire") -> String:
 		print("create_with failed: ", ch.get_error(), " ", str(sets))
 		return ""
 	ch.run_years(YEARS)
+	return _read(ch)
+
+
+## A Chronicle grown with `sets` and a player (PLAYER_KNOBS scenario `sc`), as the text of what a player can read of it.
+func _grow_player(sets: Dictionary, preset: String, sc: Dictionary) -> String:
+	var ch: Object = ClassDB.instantiate("Chronicle")
+	ch.set_threads(2)
+	if not bool(ch.create_with(DataRoot.preset_path(preset), SEED, DataRoot.schema_path(), sets)):
+		print("create_with failed: ", ch.get_error(), " ", str(sets))
+		return ""
+	ch.run_years(JOIN_YEARS)
+	# The realm with the most officials and nobles, one of them to adopt, and its first settlement.
+	var count := {}
+	var person := {}
+	for n_v: Variant in ch.get_notables(0):
+		var n: Dictionary = n_v
+		if String(n.get("role", "")) in ["official", "noble"] and int(n.get("liege", 0)) != 0:
+			var r := int(n["liege"])
+			count[r] = int(count.get(r, 0)) + 1
+			if not person.has(r) or int(n["id"]) < int(person[r]):
+				person[r] = int(n["id"])
+	if int(sc.get("kind", 0)) == 3:                     # a peace decree: only a realm at war may make peace
+		var at_war := {}
+		for rv: Variant in ch.get_realms():
+			if int((rv as Dictionary).get("wars", 0)) > 0:
+				at_war[int((rv as Dictionary)["id"])] = true
+		for r3: int in count.keys():
+			if not at_war.has(r3):
+				count.erase(r3)
+	var realm := 0
+	for r2: int in count:
+		if realm == 0 or int(count[r2]) > int(count[realm]) or (int(count[r2]) == int(count[realm]) and r2 < realm):
+			realm = r2
+	var town := 0
+	for s_v: Variant in ch.get_settlements():
+		if int((s_v as Dictionary).get("owner", 0)) == realm and (town == 0 or int((s_v as Dictionary)["id"]) < town):
+			town = int((s_v as Dictionary)["id"])
+	if realm == 0 or town == 0:
+		print("no realm with an official to adopt")
+		return ""
+	# adopt false: the journey's own newcomer, sworn to the realm, whose say rests on fame alone.
+	var me := int(person[realm]) if bool(sc.get("adopt", true)) else 0
+	ch.player_join(0, town, me)
+	ch.advance_days(1)
+	if me == 0:
+		var pl: Array = ch.players()
+		me = int((pl[0] as Dictionary).get("person", 0)) if not pl.is_empty() else 0
+	match String(sc.get("act", "")):
+		"directive":
+			ch.submit_directive(me, 0, int(sc["kind"]), town, 1)
+		"tax":
+			var refused := int(sc.get("outcome", 0)) == 2         # a refusal pays nothing (Chronicle: bad_amount otherwise)
+			ch.submit_tax(me, 0, realm, 0 if refused else 1000, int(sc.get("outcome", 0)), town, 1)
+	ch.advance_days(int(sc.get("days", 30)))
+	# What the player's desk and the court show besides the world: the decree desk's answer for the same decree (ok or
+	# its refusal), the court's opinion of the player, and any tax refusal (only outcomes, never a knob's own value).
+	var desk: Dictionary = ch.directive_check(me, maxi(int(sc.get("kind", 1)), 1), town)
+	var court: Dictionary = ch.realm_standing(realm, me)
+	var extra := [desk.get("ok", false), desk.get("reason", ""), desk.get("active_kind", ""), court.get("ruler", 0),
+		court.get("officers_mean", 0), court.get("officers", 0), ch.tax_rejections(0).size()]
+	return (_read(ch) + str(extra)).sha256_text()
+
+
+## What a player can read of a Chronicle, as one hash: events, date, summary, settlements, realms, notables, caravans,
+## provinces and their animals.
+func _read(ch: Object) -> String:
 	var provs: Array = ch.get_provinces()
 	var anim_summary: Array = []
 	for pv: Dictionary in provs:

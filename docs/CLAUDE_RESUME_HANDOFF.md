@@ -1,9 +1,13 @@
 # RealmGDX — Master Continuity Handoff & Full-Game Blueprint for Lead Claude Code Session
 
 > **CLOUD DUET REMOTE PROGRESS (Continuously Maintained by Remote Cloud Duet Sessions — Read First When Local PC Claude Resumes!):**
-> - **Full Remote Cloud Handoff & Living Branch Ledger:** See **`docs/CLOUD_DUET_HANDOFF.md`** (and `origin/claude/cloud-hub:docs/cloud/STATUS_DUET.md`).
-> - **Latest Remote Cloud Duet Status (2026-12-19):** Launching from verified `origin/claude/overhaul-integration` @ **`b0a01e7b`**. Cloud Duet executes Linux-verifiable Tracks 1–5 on `claude/duet-*` / `claude/duet-integration` branches and commits docs-only progress updates right here after every milestone.
-> - **Staged Ready Branches from Cloud Duet:** *(none yet — Cloud Duet will populate this list with exact SHAs, gate counts, and `[NEEDS WINDOWS DLL REBUILD]` / `[NEEDS SHIPPED CACHE REBAKE]` / `[NEEDS PC GPU REVIEW]` tags as it works)*
+> - **Full Remote Cloud Handoff & Living Branch Ledger:** See **`docs/CLOUD_DUET_HANDOFF.md`** §6 (and `origin/claude/cloud-hub:docs/cloud/STATUS_DUET.md`).
+> - **Latest Remote Cloud Duet Status (2026-12-19 ~16:45 UTC):** Track 1: `claude/duet-integration` `651f5979` (pushed) holds the quick wins plus the towns (F), site dungeons (K) and entrances (D) lanes, every Linux gate green. Lane L (all-wired pager, C++ KERNEL_ABI 3) and Track 2 worldgen are on their own branches, in progress.
+> - **Staged Ready Branches from Cloud Duet:**
+>   - `claude/duet-integration` @ `651f5979` — READY (staging; pushed); pure GDScript/data/Python; no DLL. Holds the quick wins (cloud-d-pagescheck, cloud-c-determinism, cloud-d-drawcalls3 + 3 fixes) and merges duet-f-settlements a56b7818, duet-k-dungeons 335a6d5d, duet-d-entrances d4c9c7a8. Shipped caches: F's rebake (content-equal). [NEEDS PC GPU REVIEW] towns (F) and site dungeons (K).
+>   - `claude/duet-f-settlements` @ `a56b7818` — MERGED into duet-integration; town layer (tw) keeps F; hamlets keep integration's settle rules. Fixes: flat town retry slide, town.reach_k replan when a town holds under 3/4 of its target, duplicate run_half removed. Caches rebaked (sha256 sets equal, 14 files). [NEEDS PC GPU REVIEW] town looks/walls.
+>   - `claude/duet-k-dungeons` @ `335a6d5d` — MERGED into duet-integration; SiteDungeonRoster.from_chronicle / live_sites read Chronicle.get_sites (dungeon + lair); occupant -> faction table in kinds.json. theme_lint baseline raised +130 for game/world/dungeons/site/* (recorded as 'raised'). [NEEDS PC GPU REVIEW] site_dungeon_viewer shots. Ruling wanted: shipped_cache DATA_SKIP line vs a rebake.
+>   - `claude/duet-d-entrances` @ `d4c9c7a8` — MERGED into duet-integration; living_valley keeps both dungeon_mouth and realm_arrival interactions.
 
 > **2026-12-19 Interim Claude Lead + Settle Wrap-Up (`8d5fdb96..b0a01e7b`, pushed on `origin/claude/overhaul-integration`):**
 > - **7 of 10 PC Lanes Now Merged onto `claude/overhaul-integration` (`b0a01e7b`):**
