@@ -52,12 +52,21 @@ const _L_WARD := {wrist = Vector3(4.8, 5.2, 5.6), out = Vector3(0.6, 0.2, 0.8), 
 ## Round thirteen (the lead: if it cannot go higher without crossing the face, bring it forward and left of the centre
 ## line, palm toward the foe): the hand out before the chest just left of his centre line, the forearm rising to it and
 ## the back of the hand turned to him, so the open palm faces the foe. (Was wrist (5.2, 3.6, 6.2), out (0.8, 0.3, 0.5).)
-const _L_WARD_LOW := {wrist = Vector3(4.0, 2.8, 6.4), out = Vector3(-0.30, 0.60, -0.75), pole = Vector3(0.6, -0.8, -0.3)}
+## Round fourteen (the lead: palm out, fingers up): nearer the body so the forearm can rise steeply from an elbow low by the
+## hip, the back of the hand turned to him.
+## Round fifteen: palm out and fingers up is a hand bent back at the wrist (`cock`, RigPoseKit), the back of the hand up
+## before the bend; the forearm rises only about 15 degrees before the belly (aim offline: an upright forearm puts the
+## elbow into the hip).
+const _L_WARD_LOW := {wrist = Vector3(4.2, 3.2, 4.8), out = Vector3(0.0, 1.0, 0.0), cock = 68.0, pole = Vector3(0.2, -1.0, 0.6)}
 ## Round eleven (the lead: the lone sword's fist sat on the hip at the ready): the fist forward of the right hip, the elbow
 ## in by the side, the point out at the foe's belly, a little down.
 ## Round thirteen (the lead: from the front the blade angled down and out to his right): the point turned in at the foe's
 ## chest, 2 m ahead on his centre line (probe_aim.gd; it lay 15 degrees right of his facing, fwd (-0.12, 0.00, 0.99)).
-const _R_POINT_FWD := {fist = Vector3(-6.80, 2.00, 4.00), fwd = Vector3(0.35, 0.04, 0.94), up = Vector3(-0.61, 0.77, 0.22), pole = Vector3(-1.00, -0.60, -0.20)}
+## Round fourteen (the lead: a guard reads by its point; it still hung down to his right with the elbow out): the hilt at
+## the navel just right of his centre line, the elbow down and in under it, the point at the foe's throat (1.5 m at 2 m).
+## (aim.py; with these arms and the wrist limit the hilt cannot sit on the navel itself with the elbow under it: the forearm
+## would have to run on in the blade's line. Tried: hilt (-1.6, 2.4, 5.0), wrist 120.)
+const _R_POINT_FWD := {fist = Vector3(-2.89, 1.77, 5.21), fwd = Vector3(0.27, 0.26, 0.93), up = Vector3(-0.37, 0.91, -0.15), pole = Vector3(-0.40, -1.00, -0.30)}
 # The free hand on guard: low and easy by the left hip, a little forward (it used to float out at the belt).
 const _L_GUARD := {wrist = Vector3(6.0, 2.6, 2.0), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 1.4)}
@@ -91,7 +100,9 @@ const _R_CROSS_GUARD := {fist = Vector3(-2.00, 2.80, 7.00), fwd = Vector3(0.55, 
 ## ahead on his centre line at a grown man's chest height (1.35 m; aimed at the hero's own chest, 1.1 m, the third-person
 ## camera, which stands above his head, saw the point dip toward the ground), so the point converges on the foe and the lead hand rides the haft forward
 ## near the centre line. probe_aim.gd measures it in the real body. (Was fist (-7.2, 2.0, 1.6), fwd (0.75, 0.28, 0.60).)
-const _R_SPEAR_COUCH := {fist = Vector3(-1.06, 2.35, 3.41), fwd = Vector3(0.92, 0.18, 0.36), up = Vector3(-0.28, 0.92, 0.26), pole = Vector3(-1.00, -0.50, 0.00)}
+## Round fourteen (the lead): the guard's point at the foe's face (1.5 m at 2 m), so that from the raised camera it reads at
+## his chest; the thrusts still drive at the chest (1.35 m), where the hit zones are.
+const _R_SPEAR_COUCH := {fist = Vector3(-1.06, 2.35, 3.41), fwd = Vector3(0.90, 0.25, 0.35), up = Vector3(-0.34, 0.92, 0.21), pole = Vector3(-1.00, -0.50, 0.00)}
 const _R_STAFF := {fist = Vector3(-9.0, 1.4, 3.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(0.0, 0.0, -1.0)}
 ## A polearm carried under a low lintel or awning (CombatReadiness casts for the room overhead): the haft tipped
 ## forward 60 degrees from upright, head before him, low enough to pass a door.
@@ -306,9 +317,10 @@ const ATTACKS := {
 		l = {wrist = Vector3(7.2, 1.8, 1.8), out = Vector3(1.0, 0.0, 0.2)}},
 	# Round thirteen: the lone sword's own overhead wind-up (CLASS_SWINGS "lone"). Its ready points in at the foe, and the
 	# family's wind-up, reached from there, carried the fist across the face from his right (windup face): the fist is
-	# drawn further out and back on its way up, the point the same.
-	&"lone_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(8, 18, 0),
-		r = {fist = Vector3(-8.80, 10.20, 0.40), fwd = Vector3(-0.40, 0.85, -0.35), up = Vector3(-0.53, -0.52, -0.66)},
+	# drawn further out and back on its way up, the point the same. (Round fourteen: further still, from the hilt at
+	# his centre; was fist (-8.8, 10.2, 0.4).)
+	&"lone_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(8, 27, 0),   # round fourteen: the head turned further from the rising fist (was 18; 30 met the left forearm)
+		r = {fist = Vector3(-10.40, 10.80, -0.60), fwd = Vector3(-0.40, 0.85, -0.35), up = Vector3(-0.53, -0.52, -0.66)},
 		l = {wrist = Vector3(7.2, 1.8, 1.8), out = Vector3(1.0, 0.0, 0.2)}},
 	&"blade_overhead_mid": {torso = Vector3(0, 10, 0),
 		r = {fist = Vector3(-6.6, 9.0, 5.0), fwd = Vector3(-0.10, 0.70, 0.70), up = Vector3(0.0, 0.7, -0.7)}},

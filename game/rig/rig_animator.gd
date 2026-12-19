@@ -657,14 +657,14 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 					p[&"gear_ik"] = Vector3(g.x * keep, g.y, g.z)
 				# A held (charged) swing winds deeper.
 				if fsm.is_attack() and fsm.charge() > 0.0 and fsm.clip_t >= float(c.get("windup", 0.0)) - 0.001:
-					cp = _scaled(cp, lerpf(1.0, style.t(&"heavy_wind_extra", 1.15), fsm.charge()))
+					cp = _scaled(cp, lerpf(1.0, style.t(&"heavy_wind_extra", 1.15), fsm.charge()), _on_line())
 				else:
 					# The held coil: a heavy draws back deeper through the hold, a light one settles a touch (let go
 					# over the first of the drive, so the blow starts from where the hold left it).
 					var tc := _tele_carry(c)
 					if tc.z > 0.0 and tc.y > 0.0:
 						var deeper := 0.1 * smoothstep(0.0, 1.0, tc.y) if telegraph_heavy else 0.04 * sin(tc.y * PI * 0.5)
-						cp = _scaled(cp, 1.0 + deeper * tc.z)
+						cp = _scaled(cp, 1.0 + deeper * tc.z, _on_line())
 				var fade := float(c.get("fade", 0.0))
 				var w := 1.0
 				if fade > 0.0 and name != &"death":
@@ -753,6 +753,11 @@ func _attack_body(p: Dictionary, c: Dictionary, dt: float) -> void:
 		charge = _tele_carry(c).z
 	var legs := (1.0 - gait_w) * (1.0 - crouch_w) * (1.0 - sit_w)
 	var bp := RigCombatMotion.attack_body(c, _tele_t(c), dir, heavy_body, charge, t, legs, scale)
+	if _on_line():
+		for bn: StringName in [&"hips", &"head", &"upper_leg_l", &"upper_leg_r"]:
+			if bp.has(bn):
+				var w: Vector3 = bp[bn]
+				bp[bn] = Vector3(w.x, 0.0, w.z)
 	if _last_weapon_stance == &"shield_guard" and not buckler:
 		# Behind a board the cut is the arm's and the shoulders': the hips turn a third as far, so the board stays
 		# before the body (the keys carry the rest, RigStances shield_*).
@@ -1529,12 +1534,22 @@ func _scaled_pose(name: StringName, w: float) -> Dictionary:
 	return out
 
 
-static func _scaled(pose: Dictionary, k: float) -> Dictionary:
+static func _scaled(pose: Dictionary, k: float, keep_yaw := false) -> Dictionary:
 	var out := {}
 	for b in pose:
 		# Only the body winds deeper; an arm's angles are a solved grip, not an amount.
-		out[b] = (pose[b] as Vector3) * (1.0 if (b == &"hips_offset" or b in ARMS) else k)
+		var v: Vector3 = (pose[b] as Vector3) * (1.0 if (b == &"hips_offset" or b in ARMS) else k)
+		if keep_yaw and not (b == &"hips_offset" or b in ARMS):
+			v.y = (pose[b] as Vector3).y            # a thrust on its line winds deeper in the knees, not round the spine
+		out[b] = v
 	return out
+
+
+## Round fourteen (the lead: the held heavy spear thrust swung its point 0.4 m to his right): a polearm's thrust is
+## drawn on the line to the foe (RigStances spear_thrust_*), so the held coil and the drive may not turn the trunk about
+## the spine: turned, the point leaves the foe. They still sink, lean and step.
+func _on_line() -> bool:
+	return _last_weapon_stance == &"polearm" and fsm != null and fsm.dir == &"thrust"
 
 
 static func _lerp_pose(a: Dictionary, b: Dictionary, f: float) -> Dictionary:
