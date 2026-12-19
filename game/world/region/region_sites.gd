@@ -132,7 +132,7 @@ static func roster_of(design: RegionDesign) -> Dictionary:
 ## own portal is (the settlement rules' `entrances` give its size), on one seed so it is one prefab grown once.
 static func entrance_piece(spec: Dictionary) -> Dictionary:
 	var er: Dictionary = SettlementPlanner.rules().get("entrances", {})
-	var def: Dictionary = {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}
+	var def: Dictionary = {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}   # theme-lint: ok (a craft prop id, the fallback when settlement_rules.json has no entrances)
 	var row: Dictionary = (er.get("by_poi", {}) as Dictionary).get(String(spec.get("poi", "")), er.get("default", def))
 	var hv: Array = row.get("half", def["half"])
 	return {"type": String(row.get("type", def["type"])), "half": Vector2(float(hv[0]), float(hv[1])),
