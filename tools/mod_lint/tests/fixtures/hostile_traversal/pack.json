@@ -1,0 +1,7 @@
+{
+ "format": "realm-pack/1",
+ "id": "hostile_traversal",
+ "name": "Tries to leave its folder",
+ "version": "1.0.0",
+ "remove_files": ["../../game/project.godot", "/etc/passwd", "ai\\\\wildlife.json", "biomes/../config/schema.json"]
+}

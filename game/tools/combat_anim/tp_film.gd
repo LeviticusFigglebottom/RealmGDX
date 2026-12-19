@@ -20,8 +20,10 @@ const KITS := {
 }
 
 var _out := "user://tp_film"
-var _only: PackedStringArray = ["sword", "longsword", "spear", "axe", "bow", "staff", "dagger"]
+var _only: PackedStringArray = ["sword", "longsword", "spear", "axe", "bow", "staff", "dagger", "kite", "buckler", "onehand",
+	"hammer", "halberd"]
 var _wall := false
+var _keep: PackedStringArray = []      # round fifteen: save only these parts (disk is tight); empty saves all
 var _lv: Node
 var _n := 0
 var _dir := ""
@@ -36,6 +38,8 @@ func _initialize() -> void:
 			_only = a.substr(5).split(",")
 		elif a == "wall=1":
 			_wall = true
+		elif a.begins_with("keep="):
+			_keep = a.substr(5).split(",")
 	_main.call_deferred()
 
 
@@ -48,6 +52,9 @@ func _film(part: String, n: int) -> void:
 	for i in n:
 		await process_frame
 		await RenderingServer.frame_post_draw
+		if not _keep.is_empty() and not _keep.has(part):
+			_n += 1
+			continue
 		var im := root.get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)
 		if im.get_width() != RES.x:
@@ -161,6 +168,19 @@ func _main() -> void:
 		await _film("guard", 30)
 		a.command(&"block", {"on": false})
 		await _film("ready", 10)
+		# Round fifteen (the lead: judge the guard from the camera the owner plays with): locked on to the post 2 m ahead,
+		# the gameplay boom at its own height and distance, and held until the locked camera has settled.
+		# The training post is not a lock target (no foe there): the film offers it as one, its chest on his side of it.
+		var foe := post + Vector3(0.0, 1.35, 0.3)
+		var offer := func(_slot: int) -> Array: return [{"id": "film_post", "point": foe, "valid": true}]
+		pc.lock.providers.append(offer)
+		pc.press_lock_on()
+		await _film("lockon_ready", 40)
+		pc.lock.providers.erase(offer)
+		_log.append(_facing(a, pc, "lockon_ready"))
+		if pc.is_locked():
+			pc.press_lock_on()
+		await _wait(10)
 		a.vitals.stamina = a.vitals.max_stamina
 		a.dodge(a.global_transform.basis.z)
 		await _film("roll", 36)

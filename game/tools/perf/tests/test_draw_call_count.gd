@@ -184,6 +184,33 @@ func _run() -> void:
 	_ok(int(rp2["by_cat"]["far_ring"]) == 1 and int(rp2["by_cat"]["far_trees"]) == 3, "the far ground and the quads' trees are drawn whether or not a block is live (%s)" % str(rp2["by_cat"]))
 	_ok(int(dcp.count(camp, {"hide_region": true})["total"]) == 0, "hiding the pager hides all of it")
 	sc3.free()
+	# Region sites (PADS.md section 9): a live site's meshes under its block are buildings, a page's stand-ins far ring
+	# (no stand-in for a block: drawn whatever live_m says, folded by its own shader), a page's smoke buildings.
+	var sc4 := Node3D.new()
+	root.add_child(sc4)
+	var pager4 := Node3D.new()
+	pager4.set_script(pager_src)
+	sc4.add_child(pager4)
+	var blk4 := Node3D.new()
+	blk4.name = "Block_1_0_3_3"
+	pager4.add_child(blk4)
+	var site4 := Node3D.new()
+	site4.name = "Site_farmstead_1_2"
+	blk4.add_child(site4)
+	_box(site4, Vector3(0, 0, -15), "SiteMesh", BoxMesh.new())
+	var glow4 := _box(site4, Vector3(0, 0, -15), "SiteGlow", BoxMesh.new())
+	glow4.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_box(pager4, Vector3(0, 0, -40), "FarSites_1_0", BoxMesh.new())
+	_mm(pager4, Vector3(0, 0, -15), "SiteSmoke_1_0", 26, shared)
+	var dc4 := DC.new()
+	dc4.collect(sc4)
+	var r4 := dc4.count(camp)
+	var s4: Dictionary = r4.get("sites", {})
+	_ok(int(s4.get("live", -1)) == 2 and int(s4.get("far", -1)) == 1 and int(s4.get("smoke", -1)) == 1 and int(r4["by_cat"]["buildings"]) == 3 and int(r4["by_cat"]["far_ring"]) == 1 and int(r4["total"]) == 4,
+		"a live site's two meshes, a page's stand-ins and its smoke: sites %s, by category %s" % [str(s4), str(r4["by_cat"])])
+	var r4b := dc4.count(camp, {"live_m": 1.0})
+	_ok(int((r4b["sites"] as Dictionary)["far"]) == 1, "a page's stand-ins are no block's proxy: drawn whatever live_m says (%s)" % str(r4b["sites"]))
+	sc4.free()
 	print("     synthetic checks took %d ms" % (Time.get_ticks_msec() - t0))
 	if OS.get_environment("DRAW_CALL_TEST_SYNTHETIC_ONLY") != "1":
 		await _valley_smoke()

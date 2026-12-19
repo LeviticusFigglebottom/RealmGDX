@@ -50,12 +50,12 @@
     "shrine_close":{"radius": 8.0, "ground": "FLAG", "pieces": [["wayside_shrine", 0.0, -1.5], ["flower_tubs", 3.0, 3.0], ["flower_tubs", -3.0, 3.0], ["bench", 0.0, 5.0]]}
   },
   "patterns": {
-    "street":  {"arms": "through", "sides": 2, "spacing": [8.0, 7.5], "setback": [1.0, 1.0], "arm_m": 50.0},
-    "cross":   {"arms": "four", "sides": 2, "spacing": [9.0, 8.0], "setback": [1.5, 1.0], "arm_m": 40.0},
-    "green":   {"arms": "ring", "sides": 1, "ring_m": 13.5, "spacing": [9.0, 8.0], "setback": [1.25, 1.0], "arm_m": 36.0},
-    "strand":  {"arms": "through", "sides": 1, "spacing": [8.0, 7.5], "setback": [1.0, 1.0], "arm_m": 50.0},
-    "scatter": {"arms": "roads", "sides": 2, "spacing": [10.0, 9.0], "setback": [2.0, 1.5], "arm_m": 55.0},
-    "ring":    {"arms": "ring", "sides": 1, "ring_m": 12.5, "spacing": [8.5, 8.0], "setback": [1.0, 1.0], "arm_m": 28.0}
+    "street":  {"arms": "through", "sides": 2, "spacing": [8.0, 7.5], "setback": [3.0, 3.0], "arm_m": 32.0},
+    "cross":   {"arms": "four", "sides": 2, "spacing": [9.0, 8.0], "setback": [3.0, 3.0], "arm_m": 32.0},
+    "green":   {"arms": "ring", "sides": 1, "ring_m": 12.5, "spacing": [9.0, 8.0], "setback": [1.25, 1.0], "arm_m": 22.0},
+    "strand":  {"arms": "through", "sides": 1, "spacing": [8.0, 7.5], "setback": [3.0, 3.0], "arm_m": 32.0},
+    "scatter": {"arms": "roads", "sides": 2, "spacing": [10.0, 9.0], "setback": [2.0, 1.5], "arm_m": 36.0},
+    "ring":    {"arms": "ring", "sides": 1, "ring_m": 11.5, "spacing": [8.5, 8.0], "setback": [1.0, 1.0], "arm_m": 20.0}
   },
   "layout_bias": {
     "organic": {"green": 3.0, "cross": 1.0, "street": 1.0},
@@ -69,9 +69,10 @@
   },
   "culture_layout": {"organic": {"green": 1.0, "cross": 0.5}, "linear": {"street": 1.0, "strand": 0.5}},
   "plots": {
-    "count": [6, 9, 13, 18], "inn_roads": 1, "inn_wealth": 0, "jitter_step": 0.35, "jitter_setback_m": 1.25, "lamp_every_m": 18.0, "lamp_from": 1,
+    "count": [6, 9, 13, 18], "inn_roads": 1, "inn_wealth": 0, "jitter_step": 0.35, "jitter_setback_m": 0.75, "lamp_every_m": 18.0, "lamp_from": 1,
     "gap_m": 1.0, "retry_step_m": 1.5, "road_clear_m": 1.0, "river_clear_m": 10.0, "relief_m": 2.5, "path_grade": 0.2,
-    "field": [14.0, 10.0], "yard_rect": false, "yard_depth_m": 6.0, "yard_half_m": {"shepherd_fold": 6.0}, "water_slack_m": 18.0, "water_patience": 60, "sight_m": 4.0, "yard_room_m": 2.5, "yard_relief_m": 1.5
+    "field": [14.0, 10.0], "yard_rect": false, "yard_depth_m": 6.0, "yard_half_m": {"shepherd_fold": 6.0}, "water_slack_m": 18.0, "water_patience": 60, "sight_m": 4.0, "yard_room_m": 2.5, "yard_relief_m": 1.5,
+    "yard_at": "behind", "round_centre": true, "arm_start_m": 6.0, "side_cursors": true, "arms_by_count": true
   },
   "lanes": {"half_width": 2.0, "ground": ["DIRT", "DIRT", "GRAVEL", "COBBLE"], "step_m": 1.5, "apron_m": 1.5},
   "sites": {"centre_m": 34.0, "max_reach_m": 56.0},

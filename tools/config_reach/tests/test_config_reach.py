@@ -1,0 +1,201 @@
+"""Tests for tools/config_reach/config_reach.py (a fake repo per test). No conftest.py."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.dirname(HERE)
+_spec = importlib.util.spec_from_file_location("config_reach_under_test", os.path.join(TOOL, "config_reach.py"))
+cr = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = cr
+_spec.loader.exec_module(cr)
+
+PS1 = '''$godotSuites = @(
+    @{ Name = "test_live"; Script = "res://tests/test_live.gd" },
+)
+if ($Profile -eq "full") {
+    $godotSuites += @(
+        @{ Name = "test_full_only"; Script = "res://tests/test_full_only.gd" },
+    )
+}
+'''
+WORLDGEN = '''void resolve_params(World& w, const Knobs& k, u64 seed) {
+    P.x = k.fixed(KnobId::world_drawn, FX_ONE);
+    static const struct { Stream s; KnobId k; } kBind[] = {
+        {Stream::A, KnobId::world_bound},
+    };
+}
+'''
+
+
+def make_repo(tmp_path, knobs, gd=None, tests=None):
+    root = tmp_path
+    (root / "data/config").mkdir(parents=True)
+    (root / "data/config/schema.json").write_text(json.dumps({"knobs": knobs}), encoding="utf-8")
+    (root / "tools/ci").mkdir(parents=True)
+    (root / "tools/ci/run_godot_headless_ci.ps1").write_text(PS1, encoding="utf-8")
+    (root / "chronicle/src").mkdir(parents=True)
+    (root / "chronicle/src/worldgen.cpp").write_text(WORLDGEN, encoding="utf-8")
+    (root / "game/tests").mkdir(parents=True)
+    (root / "game/scenes/menu").mkdir(parents=True)
+    for rel, text in (gd or {}).items():
+        p = root / "game" / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    for rel, text in (tests or {}).items():
+        (root / "game/tests" / rel).write_text(text, encoding="utf-8")
+    return str(root)
+
+
+def knob(key, reach, tier="advanced", **kw):
+    d = {"key": key, "type": "float", "default": 1.0, "tier": tier, "group": "world", "reach": reach}
+    d.update(kw)
+    return d
+
+
+def codes(res):
+    return sorted(e.split(" ")[0] for e in res["errors"])
+
+
+def test_clean_repo_passes(tmp_path):
+    root = make_repo(tmp_path, [
+        knob("world.live_one", "live", proof=["res://tests/test_live.gd"]),
+        knob("world.drawn", "chronicle"),
+        knob("world.unread", "pending"),
+    ], gd={"scenes/valley/reader.gd": 'var v = k.get("world.live_one")\n'},
+        tests={"test_live.gd": 'const K := "world.live_one"\n'})
+    res = cr.check(root)
+    assert res["errors"] == []
+    assert res["counts"] == {"live": 1, "chronicle": 1, "pending": 1, "offered": 2, "region_live": 0, "offered_region": 2}
+
+
+def test_missing_or_bad_reach_is_r1(tmp_path):
+    root = make_repo(tmp_path, [knob("world.a", None), knob("world.b", "maybe")])
+    assert codes(cr.check(root)) == ["R1", "R1"]
+
+
+def test_live_needs_proof_in_core_list_that_names_the_knob(tmp_path):
+    root = make_repo(tmp_path, [
+        knob("world.no_proof", "live"),
+        knob("world.missing", "live", proof=["res://tests/nope.gd"]),
+        knob("world.full_only", "live", proof=["res://tests/test_full_only.gd"]),
+        knob("world.unnamed", "live", proof=["res://tests/test_live.gd"]),
+    ], gd={"magic/reader.gd": '"world.no_proof" "world.missing" "world.full_only" "world.unnamed"\n'},
+        tests={"test_live.gd": "# nothing here\n", "test_full_only.gd": 'const K := "world.full_only"\n'})
+    errs = cr.check(root)["errors"]
+    assert any("world.no_proof" in e and e.startswith("R2") for e in errs)
+    assert any("world.missing" in e and "does not exist" in e for e in errs)
+    assert any("world.full_only" in e and "core list" in e for e in errs)
+    assert any("world.unnamed" in e and "never mentions" in e for e in errs)
+
+
+def test_live_knob_read_only_by_menu_tests_or_registries_is_r3(tmp_path):
+    root = make_repo(tmp_path, [knob("world.menu_only", "live", proof=["res://tests/test_live.gd"])],
+                     gd={"scenes/menu/schema_config.gd": '"world.menu_only"\n',
+                         "core/config_override_validator.gd": '"world.menu_only"\n',
+                         "magic/tests/test_x.gd": '"world.menu_only"\n'},
+                     tests={"test_live.gd": '"world.menu_only"\n'})
+    assert codes(cr.check(root)) == ["R3"]
+
+
+def test_chronicle_must_be_drawn_not_only_bound(tmp_path):
+    root = make_repo(tmp_path, [knob("world.drawn", "chronicle"), knob("world.bound", "chronicle")])
+    errs = cr.check(root)["errors"]
+    assert len(errs) == 1 and errs[0].startswith("R4 world.bound")
+
+
+def test_macro_writes_must_be_offered(tmp_path):
+    root = make_repo(tmp_path, [
+        knob("world.drawn", "chronicle"),
+        knob("world.unread", "pending"),
+        knob("world.slider", "chronicle", type="macro", writes=[{"at": 0, "set": {"world.drawn": 1}}]),
+        knob("world.bad_slider", "chronicle", type="macro", writes=[{"at": 0, "set": {"world.unread": 1}}]),
+    ])
+    errs = cr.check(root)["errors"]
+    assert len(errs) == 1 and errs[0].startswith("R4 world.bad_slider")
+
+
+def test_pending_with_proof_is_r5_and_pending_with_reader_warns(tmp_path):
+    root = make_repo(tmp_path, [knob("world.p", "pending", proof=["res://tests/test_live.gd"]), knob("world.drawn", "pending")],
+                     gd={"ai/x.gd": '"world.p"\n'})
+    res = cr.check(root)
+    assert codes(res) == ["R5"]
+    assert len(res["warnings"]) == 2
+
+
+def test_hidden_knobs_are_never_offered(tmp_path):
+    root = make_repo(tmp_path, [knob("world.drawn", "chronicle", tier="hidden")])
+    res = cr.check(root)
+    assert res["errors"] == [] and res["counts"]["offered"] == 0
+
+
+def test_cli_exit_codes(tmp_path):
+    good = make_repo(tmp_path / "good", [knob("world.drawn", "chronicle")])
+    bad = make_repo(tmp_path / "bad", [knob("world.drawn", "nope")])
+    assert cr.main(["check", "--root", good]) == 0
+    assert cr.main(["check", "--root", bad]) == 1
+    out = tmp_path / "r.json"
+    assert cr.main(["report", "--root", good, "--json", str(out)]) == 0
+    assert json.loads(out.read_text())["counts"]["chronicle"] == 1
+
+
+def test_real_schema_is_clean():
+    root = os.path.abspath(os.path.join(TOOL, "..", ".."))
+    res = cr.check(root)
+    assert res["errors"] == [], res["errors"]
+    assert res["counts"]["offered"] >= 60
+    for k in ("world.size", "biomes.target_count", "world.dungeon_density"):
+        row = next(r for r in res["rows"] if r["key"] == k)
+        assert row["reach"] == "pending" and not row["offered"]
+
+
+def test_hidden_knob_without_reach_is_pending_with_a_warning(tmp_path):
+    # Another lane may append a hidden enum knob (e.g. start.place) without `reach`: the check stays green.
+    root = make_repo(tmp_path, [knob("world.drawn", "chronicle"),
+                                {"key": "start.place", "type": "enum", "default": "hub", "tier": "hidden", "group": "start",
+                                 "values": {"hub": 0, "hamlet_1": 1}}])
+    res = cr.check(root)
+    assert res["errors"] == []
+    assert res["counts"]["pending"] == 1 and res["counts"]["offered"] == 1
+    assert any(w.startswith("W2 start.place") for w in res["warnings"])
+
+
+def test_shown_knob_without_reach_is_still_r1(tmp_path):
+    root = make_repo(tmp_path, [{"key": "start.place", "type": "enum", "default": "hub", "tier": "basic", "group": "start"}])
+    assert codes(cr.check(root)) == ["R1"]
+
+
+def test_region_reach_needs_a_core_proof_and_a_world_reader(tmp_path):
+    root = make_repo(tmp_path, [
+        knob("world.size", "pending", reach_region="live", proof_region=["res://tests/test_live.gd"]),
+        knob("world.no_reader", "pending", reach_region="live", proof_region=["res://tests/test_live.gd"]),
+        knob("world.no_proof", "pending", reach_region="live"),
+        knob("world.bad", "pending", reach_region="maybe"),
+        knob("world.stray", "pending", proof_region=["res://tests/test_live.gd"]),
+    ], gd={"world/region/inputs.gd": '"world.size" "world.no_proof"\n', "ai/x.gd": '"world.no_reader"\n'},
+        tests={"test_live.gd": '"world.size" "world.no_reader"\n'})
+    res = cr.check(root)
+    errs = res["errors"]
+    assert sorted(e.split(" ")[1].rstrip(":") for e in errs) == ["world.bad", "world.no_proof", "world.no_reader", "world.stray"]
+    assert all(e.startswith("R6") for e in errs)
+    row = next(r for r in res["rows"] if r["key"] == "world.size")
+    assert not row["offered"] and row["offered_region"]
+    assert not any(w.startswith("W1 world.size") for w in res["warnings"])
+    assert res["counts"]["region_live"] == 3
+
+
+def test_a_prefix_built_key_counts_as_read(tmp_path):
+    root = make_repo(tmp_path, [knob("settlement.rural_spread", "pending", reach_region="live", proof_region=["res://tests/test_live.gd"])],
+                     gd={"world/settlement/planner.gd": 'var get_k := func(k): return o.get("settlement." + k)\nvar v = get_k.call("rural_spread")\n'},
+                     tests={"test_live.gd": '"settlement.rural_spread"\n'})
+    assert cr.check(root)["errors"] == []
+
+
+def test_real_schema_region_knobs():
+    root = os.path.abspath(os.path.join(TOOL, "..", ".."))
+    rows = {r["key"]: r for r in cr.check(root)["rows"]}
+    for k in ("world.size", "biomes.target_count", "world.dungeon_density", "settlement.density", "world.climate"):
+        assert rows[k]["reach_region"] == "live" and rows[k]["offered_region"]

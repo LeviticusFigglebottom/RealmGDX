@@ -211,8 +211,10 @@ func _run() -> void:
 	var cues := []
 	for e in v.said:
 		cues.append(String(e["cue"]))
-	_ok("FIGHT", "a wolf growls once as it gathers, yelps when hurt and whimpers once as it dies",
-		_count(v, "wolf", "windup") == 1 and _count(v, "wolf", "hurt") == 1 and _count(v, "wolf", "kill") == 1 and "wolf_yelp_1" in cues and "wolf_whimper_1" in cues, str(cues))
+	# The wind-up is the combat tell's (impact_feel.json telegraph_tell.by_kind wolf -> wolf_growl_1, Lead ruling
+	# 2026-12-18), so CreatureVoices leaves the growl to it: the hurt yelp and the dying whimper are ours.
+	_ok("FIGHT", "a wolf yelps when hurt and whimpers once as it dies; its growl at the wind-up is the combat tell's",
+		v.told.has("wolf") and _count(v, "wolf", "windup") == 0 and _count(v, "wolf", "hurt") == 1 and _count(v, "wolf", "kill") == 1 and "wolf_yelp_1" in cues and "wolf_whimper_1" in cues, str(cues))
 	lead["alive"] = true
 	lead["hp"] = hp0
 	# a dungeon's beasts, as a bestiary's rows give them: the spider hisses as it rears, shrieks when hurt and dying
@@ -235,19 +237,18 @@ func _run() -> void:
 	cues.clear()
 	for e in v.said:
 		cues.append(String(e["cue"]))
-	_ok("FIGHT", "a barrow spider hisses as it rears, shrieks once when hurt and as it dies; a kind with no row is silent",
-		cues == ["spider_hiss_1", "spider_shriek_1", "spider_shriek_1"], str(cues))
-	# combat-feel's sound tell naming the spider's own hiss takes the wind-up over: it is not said twice
+	_ok("FIGHT", "a barrow spider shrieks once when hurt and as it dies (its hiss at the wind-up is the combat tell's); a kind with no row is silent",
+		v.told.has("giant_spider") and cues == ["spider_shriek_1", "spider_shriek_1"], str(cues))
+	# combat-feel's sound tell naming the species' own wind-up cue takes the wind-up over: it is not said twice
 	var cv := CreatureVoices.new(1)
-	var handed := not cv.told.has("giant_spider") and not cv.told.has("wolf")
-	cv.told["giant_spider"] = true
+	var handed := cv.told.has("giant_spider") and cv.told.has("wolf")
 	var sp_u := {"id": "barrow_spider_u", "kind": "giant_spider", "pos": at, "state": "chase", "hp": 60.0, "fallen": false}
 	cv.fighters = func() -> Array: return [sp_u]
 	cv.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
 	sp_u["state"] = "windup"
 	cv.tick(0.1, by_pack, "walk", false, no_yards, null, null, null)
 	cv.fighters = Callable()
-	_ok("FIGHT", "a wind-up the combat tell already voices is not voiced again (today's tells name none of ours)", handed and cv.said.is_empty(), str(cv.said))
+	_ok("FIGHT", "a wind-up the combat tell already voices is not voiced again (the tells name the growl and the hiss)", handed and cv.said.is_empty(), str(cv.said))
 	lead["state"] = "patrol"
 
 	# ---- night

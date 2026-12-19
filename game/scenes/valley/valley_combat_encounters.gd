@@ -29,6 +29,9 @@ signal spar_completed(spar_info: Dictionary)
 signal enemy_attack_resolved(event_info: Dictionary)
 ## Every player arrow or bolt that lands, hit or miss (the valley's wildlife startles at it).
 signal projectile_landed(at: Vector3)
+## A blow by a war band member (apply_ally_melee_hit) that landed: the hit record, with `credit` (WarBand).
+## Not combat_hit: that one is the local player's own blow (his feel, his HUD bar, his Kill deed).
+signal ally_hit(hit_info: Dictionary)
 
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 
@@ -110,6 +113,12 @@ var peak_simultaneous_swings := 0
 var swept_blows := 0
 var swing_results: Dictionary = {}
 var _player_targets: Array = []
+## P5 war band: () -> Array of target rows for the allied fighters (ValleyWarBand.encounter_rows). Enemies may strike
+## them as they strike a player; each row has a member's own `slot` (WarBand.row_slot) and `ally = true`.
+var ally_rows_fn: Callable = Callable()
+## Lane M instanced battle (game/world/realm/valley_battle.gd): (fighter, rows) -> the rows a battle soldier (a fighter
+## with a "side") fights: the other side's soldiers as rows, and the player/war band rows for the side against them.
+var battle_rows_fn: Callable = Callable()
 var _rows: Array = []
 var _proxy: RigActor = null
 var _events: Array = []
@@ -615,7 +624,7 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	var look: NpcLook = NpcAssembler.look_for({
 		person_seed = int(spec.get("person_seed", 701)),
 		lineage_seed = int(spec.get("person_seed", 701)) / 3,
-		culture = &"hearthfolk",
+		culture = spec.get("culture", &"hearthfolk"),       # lane M battle: the enemy line in its own realm's dress
 		role = spec.get("role", &"guard"),
 		gear_kit = spec.get("gear_kit", &""),
 		wealth = &"wealthy" if kind == "duelist" else &"common",
@@ -723,6 +732,45 @@ func _spawn_humanoid_fighter(parent: Node3D, p_spec: Dictionary) -> Dictionary:
 	}
 	actor.hit_dealt.connect(_on_fighter_blow.bind(f))
 	return f
+
+
+## Lane M instanced battle: one soldier through the bandits' own spawn (body, kit, collider) and CombatBrain (its
+## `brain_id` row). The record carries `side` ("a" = the player's side, "b" = against him), `friendly` and `hostile`.
+func spawn_battle_fighter(p_spec: Dictionary) -> Dictionary:
+	if _encounters_root == null:
+		return {}
+	var root := _encounters_root.get_node_or_null(^"BattleField") as Node3D
+	if root == null:
+		root = Node3D.new()
+		root.name = "BattleField"
+		_encounters_root.add_child(root)
+	if _brain != null and p_spec.has("brain_id"):
+		_brain.aliases[String(p_spec["id"])] = String(p_spec["brain_id"])
+	var f := _spawn_humanoid_fighter(root, p_spec)
+	for k: String in ["side", "friendly", "brain_id", "realm", "person_key"]:
+		if p_spec.has(k):
+			f[k] = p_spec[k]
+	_fighters.append(f)
+	_targets_by_id[String(f["id"])] = f
+	return f
+
+
+## Takes a battle soldier off the field (its body freed; its tokens given back).
+func remove_battle_fighter(id: String) -> void:
+	var f: Dictionary = _targets_by_id.get(id, {})
+	if f.is_empty() or not f.has("side"):
+		return
+	_release_tokens(id)
+	_fighters.erase(f)
+	_targets_by_id.erase(id)
+	if _brain != null:
+		_brain.aliases.erase(id)
+	var trail: Variant = f.get("trail")
+	if trail != null and is_instance_valid(trail):
+		(trail as Node).queue_free()
+	var a: Variant = f.get("actor")
+	if a != null and is_instance_valid(a):
+		(a as Node).queue_free()
 
 
 ## Ser Aldric's recruits: three townsfolk in the watch's kit with wooden wasters, drilling cuts in a line while he is
@@ -1022,7 +1070,7 @@ func apply_player_melee_hit(
 
 	for tgt_v: Variant in _all_targets():
 		var tgt: Dictionary = tgt_v as Dictionary
-		if not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)):
+		if not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)) or bool(tgt.get("friendly", false)):
 			continue
 		var tpos: Vector3 = tgt["pos"] as Vector3
 		var to := Vector3(tpos.x - attacker_pos.x, 0.0, tpos.z - attacker_pos.z)
@@ -1111,6 +1159,46 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 		"is_headshot": is_hs,
 		"source": variant,
 		"archetype": "spell_staff" if variant == "spell_bolt" else "recurve_bow",
+	})
+
+
+## P5 war band: one blow of an allied fighter (ValleyWarBand) on `target_id`, resolved by the same rules as the
+## hero's own (armour and pierce, a raised shield, poise and stagger, the fall, the loot). `p`: {damage,
+## armor_pierce, poise_damage, guard_break, heavy, from: Vector3 (the striker's feet), dir, reach_m, row_slot (the
+## member's WarBand.row_slot: the struck enemy turns on him), credit: {slot, member, name, ...}}. The result is sent
+## on `ally_hit`, never on combat_hit. {hit: false} when the target is gone, out of reach or not in front.
+func apply_ally_melee_hit(target_id: String, p: Dictionary) -> Dictionary:
+	var tgt: Dictionary = _targets_by_id.get(target_id, {}) as Dictionary
+	if tgt.is_empty() or not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)):
+		return {"hit": false, "target_id": target_id, "reason": "gone"}
+	var kind := String(tgt.get("kind", ""))
+	# A battle soldier is struck by the other side only (the war band is the player's side, "a").
+	var foe_soldier := kind == "soldier" and String(tgt.get("side", "")) != String(p.get("side", "a"))
+	if not (kind in ["bandit", "wolf"]) and not foe_soldier:
+		return {"hit": false, "target_id": target_id, "reason": "not hostile"}
+	var from: Vector3 = p.get("from", tgt["pos"]) as Vector3
+	var tpos: Vector3 = tgt["pos"] as Vector3
+	var d := _flat_dist(from, tpos)
+	if d > float(p.get("reach_m", 1.6)) + float(tgt.get("radius", 0.45)):
+		return {"hit": false, "target_id": target_id, "reason": "reach"}
+	var fwd: Vector3 = p.get("dir", Vector3.ZERO) as Vector3
+	var to := Vector3(tpos.x - from.x, 0.0, tpos.z - from.z)
+	if fwd.length_squared() > 1e-6 and d > 0.25 and (to / d).dot(Vector3(fwd.x, 0.0, fwd.z).normalized()) < cos(deg_to_rad(float(p.get("arc_deg", 110.0)) * 0.5)):
+		return {"hit": false, "target_id": target_id, "reason": "arc"}
+	return _apply_damage_to_target(tgt, {
+		"raw_damage": float(p.get("damage", 12.0)),
+		"armor_pierce": float(p.get("armor_pierce", 0.1)),
+		"poise_damage": float(p.get("poise_damage", 14.0)),
+		"guard_break": bool(p.get("guard_break", false)),
+		"hit_stop_ms": 0,
+		"hit_pos": tpos + Vector3(0.0, float(tgt.get("height", 1.4)) * 0.62, 0.0),
+		"heavy": bool(p.get("heavy", false)),
+		"hit_dir": to.normalized() if d > 0.01 else Vector3.FORWARD,
+		"is_headshot": false,
+		"source": "ally_melee",
+		"attacker_slot": int(p.get("row_slot", -1)),
+		"attacker_pos": from,
+		"credit": (p.get("credit", {}) as Dictionary).duplicate(),
 	})
 
 
@@ -1290,6 +1378,10 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		"loot_drop": drop_info,
 		"source": String(params.get("source", "melee")),
 	}
+	if params.has("credit"):
+		result["credit"] = params["credit"]          # P5: a war band member's blow (apply_ally_melee_hit)
+		ally_hit.emit(result)
+		return result
 	_last_hit_target_id = tid
 	_last_hit_event = result.duplicate(true)
 	combat_hit.emit(result)
@@ -1375,11 +1467,16 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 		out.append({"slot": int(r.get("slot", a.slot)), "actor": a, "pos": a.global_position,
 			"sprinting": bool(r.get("sprinting", a.sprint)), "gait": String(r.get("gait", "")),
 			"untouchable": bool(r.get("untouchable", false)), "down": a.is_down(), "proxy": false})
+	var allies: Array = []
+	if ally_rows_fn.is_valid():
+		var a_rows: Variant = ally_rows_fn.call()
+		if a_rows is Array:
+			allies = a_rows
 	if not out.is_empty():
-		return out
+		return out + allies
 	_ensure_proxy()
 	if _proxy == null:
-		return out
+		return out + allies
 	# The stand-in faces whoever is nearest and hostile, holds its guard as the booleans say, and never tires.
 	var yaw := _proxy.rotation.y
 	var best_d := 30.0
@@ -1407,7 +1504,7 @@ func _target_rows(player_pos: Vector3, blocking: bool, parry_window: bool, sprin
 		_proxy.fsm.set_block(true)
 		_proxy._block_t = 0.0 if parry_window else 99.0
 	out.append({"slot": 0, "actor": _proxy, "pos": player_pos, "sprinting": sprinting, "gait": "", "untouchable": false, "down": false, "proxy": true})
-	return out
+	return out + allies
 
 
 func _ensure_proxy() -> void:
@@ -1436,6 +1533,8 @@ func _ensure_proxy() -> void:
 func _row_actors(rows: Array) -> Array:
 	var out: Array = []
 	for r: Dictionary in rows:
+		if r.has("fighter_id"):
+			continue                                 # a battle soldier: his blows are resolved by rule (valley_battle.gd)
 		out.append(r["actor"])
 	return out
 
@@ -1470,6 +1569,8 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 	var best: Dictionary = {}
 	var best_score := INF
 	for r: Dictionary in rows:
+		if bool(r.get("ally", false)) and not bool(f.get("hostile", true)):
+			continue                                 # Ser Aldric spars with the hero, not with his band
 		var score := _flat_dist(pos, r["pos"] as Vector3)
 		if bool(r["down"]):
 			score += 500.0
@@ -1480,6 +1581,8 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 		if score < best_score:
 			best_score = score
 			best = r
+	if best.is_empty():
+		return {}
 	if int(best["slot"]) != cur:
 		_release_tokens(String(f["id"]))
 		f["target_slot"] = int(best["slot"])
@@ -1508,6 +1611,12 @@ func _report_blow(info: Dictionary, src: Dictionary, source: String) -> void:
 	if result == "dead":
 		return
 	var target := info.get("target") as RigActor
+	if target != null and is_instance_valid(target) and target.has_meta(&"warband_member"):
+		# A war band member took it: RigActor.receive_hit has resolved it on his body and his band hears it there
+		# (hit_taken). It is not the local player's blow to feel, so nothing is sent on.
+		src["attack_connected"] = true
+		swept_blows += 1
+		return
 	var lost := float(info.get("hp_lost", 0.0))
 	var is_proxy := _proxy != null and target == _proxy
 	var res := result
@@ -1600,7 +1709,8 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 	for t_v: Variant in _all_targets():
 		var t := t_v as Dictionary
 		var kind := String(t.get("kind", ""))
-		if lockable_only and kind == "stag":
+		var friendly := bool(t.get("friendly", false))     # a battle soldier of the player's side
+		if lockable_only and (kind == "stag" or friendly):
 			continue
 		var present := bool(t.get("present", true))
 		var h := float(t.get("height", 1.6))
@@ -1624,7 +1734,9 @@ func get_lock_on_candidates(_slot: int = 0, lockable_only := true) -> Array:
 			"windup_frac": clampf(float(t.get("windup_clock", t.get("state_t", 0.0))) / windup, 0.0, 1.0) if state == "windup" else 0.0,
 			"windup_sec": windup,
 			"heavy": bool(t.get("attack_heavy", false)) or bool(t.get("guard_break", false)),
-			"hostile": bool(t.get("aggro", false)) or bool(t.get("spar_active", false)),
+			"hostile": (bool(t.get("aggro", false)) or bool(t.get("spar_active", false))) and not friendly,
+			"friendly": friendly,
+			"side": String(t.get("side", "")),
 			"aggro": bool(t.get("aggro", false)),
 			"node": t.get("node", null),
 			"impact_material": String(t.get("impact_material", "flesh")),
@@ -2072,6 +2184,8 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	var actor := f.get("actor", null) as EncounterActor
 	if actor == null or not is_instance_valid(actor):
 		return
+	if f.has("side") and battle_rows_fn.is_valid():
+		rows = battle_rows_fn.call(f, rows)          # a battle soldier: its side's foes (lane M instanced battle)
 	var id := String(f["id"])
 	var pos: Vector3 = f["pos"] as Vector3
 	var row := _pick_target(f, rows)
@@ -2089,7 +2203,7 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 		_alert_bandit_camp(id)
 		state = String(f["state"])
 
-	var engaged := (kind == "duelist" and bool(f["spar_active"])) or (is_bandit and bool(f["aggro"]))
+	var engaged := (kind == "duelist" and bool(f["spar_active"])) or ((is_bandit or kind == "soldier") and bool(f["aggro"]))
 	var move_speed_actual := 0.0
 	f["cooldown_t"] = maxf(0.0, float(f["cooldown_t"]) - dt)
 	f["state_t"] = float(f["state_t"]) + dt
@@ -2304,7 +2418,18 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 	actor.move_speed_now = move_speed_actual
 	actor.anim.shield_raised = bool(f.get("blocking", false))
 	actor.overlay = _fighter_overlay(f)
-	var step := actor.encounter_tick(dt)
+	# Lane M battle perf: a soldier not swinging, struck or staggered is posed every other tick (alternating), as the
+	# war band's walking members are; the skipped tick's time goes into the next one.
+	var pose_dt := float(f.get("pose_acc", 0.0)) + dt
+	if kind == "soldier" and not actor.fsm.is_attack() and actor.fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] \
+			and pose_dt < 0.11 and not bool(f.get("pose_flip", false)):
+		f["pose_flip"] = true
+		f["pose_acc"] = pose_dt
+		_sync_fighter(f, actor, pool, dist, engaged)
+		return
+	f["pose_flip"] = false
+	f["pose_acc"] = 0.0
+	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
 		pos += step
 		pos.y = _ground_y(pos.x, pos.z, pos.y)
@@ -3081,15 +3206,19 @@ func get_armory_rack_position() -> Vector3:
 func get_encounter_summary() -> Dictionary:
 	var bandit_count := 0
 	var duelist_count := 0
+	var soldier_count := 0
 	for f: Dictionary in _fighters:
 		if String(f["kind"]) == "duelist":
 			duelist_count += 1
+		elif String(f["kind"]) == "soldier":
+			soldier_count += 1                       # lane M instanced battle
 		else:
 			bandit_count += 1
 	return {
 		"dummies": _dummies.size(),
 		"duelists": duelist_count,
 		"bandits": bandit_count,
+		"soldiers": soldier_count,
 		"wolves": _wolves.size(),
 		"stags": _stags.size(),
 		"armory_rack_pos": _armory_rack_pos,

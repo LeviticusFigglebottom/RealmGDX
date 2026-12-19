@@ -57,7 +57,10 @@ const SHIELD_MOUNT := Vector3(0.75, -1.9, 0.0)
 const SLING_STANCES: Array[StringName] = [&"bow_draw", &"staff_channel"]
 const SLING_GAP := 0.6           # voxels between the back (or hip) and the shield's back
 const SLING_DROP := 0.5          # voxels from the top of the back down to the shield's top edge
-const SLING_TILT := 10.0         # degrees: the shield hangs a little across the back, along the strap
+## Degrees the shield hangs across the back, its top toward his left shoulder blade, along the strap. The kite more
+## (lead, round 7: high and canted, the point toward the right hip, ending above the knee, not a board at his side).
+const SLING_TILT := {"kite_shield": 42.0, "heater_shield": 12.0}   # top toward his left shoulder blade, point toward his right hip (round 8: tilt-0 test upright, 42 mirrored, so the sign was the cause)
+const SLING_RISE := {"kite_shield": 0.6}   # voxels the top corner may stand above the top of the back (still under the helmet's rim)
 const SLING_STRAP := Color(0.36, 0.24, 0.14)
 const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.5, 0.0))   # a face or hand that is not showing
 ## Every built rig is in this group, so a camera can find the figures it may need to fade (ActorFader).
@@ -612,7 +615,7 @@ func _make_sling_sockets() -> void:
 		var sb := Node3D.new()
 		sb.name = "shield_back"
 		sb.position = Vector3(tb.get_center().x, tb.end.y - SLING_DROP * S, tb.position.z - SLING_GAP * S)
-		sb.basis = Basis(Vector3.UP, PI) * Basis(Vector3.BACK, deg_to_rad(SLING_TILT))
+		sb.basis = Basis(Vector3.UP, PI)
 		(bones[&"torso"] as Node3D).add_child(sb)
 		sockets[&"shield_back"] = sb
 		# the strap: from the left shoulder across the chest to the right of the waist, just off the front
@@ -670,18 +673,28 @@ func sling(stance: StringName) -> void:
 		return
 	sh.get_parent().remove_child(sh)
 	at.add_child(sh)
-	sh.transform = Transform3D.IDENTITY if to == home else Transform3D(Basis.IDENTITY, _sling_offset(sh))
+	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
 
 
-## In the sling socket's axes (item axes): the shield's back SLING_GAP behind the socket (which is on the body's
-## surface), its top edge at the socket (the back) or its middle there (the belt), centred across.
-func _sling_offset(sh: Node3D) -> Vector3:
+## In the sling socket's axes: the shield turned across by its SLING_TILT (on the back), its back against the socket
+## (which is SLING_GAP off the body), its highest point at the socket (the back) or its middle there (the belt),
+## centred across.
+func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 	var mi := sh.get_node_or_null("Mesh") as MeshInstance3D
 	if mi == null or mi.mesh == null:
-		return Vector3.ZERO
-	var box := mi.transform * mi.mesh.get_aabb()
-	var y := -box.end.y if sh.get_parent().name == "shield_back" else -box.get_center().y
-	return Vector3(-box.get_center().x, y, -box.position.z)
+		return Transform3D.IDENTITY
+	var back := to == &"shield_back"
+	var b := Basis(Vector3.BACK, deg_to_rad(float(SLING_TILT.get(String(sh.get_meta(&"shield_kind", "")), 0.0)))) if back else Basis.IDENTITY
+	# the real corners, not the turned box (that hung a canted kite a hand lower than it need be)
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		var p := b * (mi.transform * v)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var rise := float(SLING_RISE.get(String(sh.get_meta(&"shield_kind", "")), 0.0)) * S if back else 0.0
+	var y := rise - hi.y if back else -(lo.y + hi.y) * 0.5
+	return Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
 
 
 func _show_strap(on: bool) -> void:

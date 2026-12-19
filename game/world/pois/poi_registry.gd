@@ -994,7 +994,7 @@ func pack_format3_envelope(active_slots: Array = [0, 1], ledger: ItemLedger = nu
 	var header := {
 		"world_seed": world_seed,
 		"tick": current_tick,
-		"theme_id": "fantasy",
+		"theme_id": ThemeData.active_id(),
 		"registry_hash": RealmRng.hash_string(SCHEMA_FORMAT),
 		"game_build": "realmgdx-pois",
 		"schema_version": SCHEMA_VERSION,

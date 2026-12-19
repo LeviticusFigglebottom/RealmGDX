@@ -1,0 +1,87 @@
+{
+  "format": "realm-collectors/1",
+  "theme": "fantasy",
+  "area": "realm",
+  "doc": "Lane M RealmCollectors (game/world/realm/realm_collectors.gd): the words of the people who walk into the valley because of the realm: the tax collector and his card, the bridge toll and its keeper, the refugees. {placeholders} are filled from the Chronicle (realm, rate, treasury, wars, places) and the player's purse; the theme supplies only the words and the small tables below (how much relief a plea wins at each rank, how a toll reads the treasury). A theme may replace it with themes/<theme>/realm/collectors.json (same format); the default lives here, outside data/themes, because every byte under data/themes is part of the shipped-cache key (game/core/shipped_cache.gd DATA_DIRS).",
+  "tithe": {
+    "arrive_minute": 540,
+    "leave_minute": 1020,
+    "holdings_share_bp": 1000,
+    "plead_relief_bp_by_rank": [0, 2500, 5000, 5000, 7500, 10000],
+    "refuse_deed": "Trespass",
+    "refuse_deed_again": "Threaten",
+    "pay_deed": "civic_service",
+    "pay_deed_magnitude": 0.25,
+    "arrears_surcharge_bp": 2500,
+    "official_roles": ["official", "noble", "guard", "scholar", "merchant"],
+    "fallback_title": "Reeve"
+  },
+  "toll": {
+    "treasury_per_head_full": 2.0,
+    "pressure_max_bp": 10000,
+    "war_bp": 5000,
+    "waive_rank": 2,
+    "reach_m": 9.0,
+    "keeper_title": "Bridge-warden"
+  },
+  "refugees": {
+    "stay_days": 3,
+    "per_people": 400,
+    "food_goods": ["grain", "meat_fish"]
+  },
+  "titles": {
+    "tithe_coming": "The collector of {realm}",
+    "tithe_card": "{collector}, collector of {realm}",
+    "toll": "The toll at {bridge}",
+    "refugees_walk": "Refugees on the road"
+  },
+  "lines": {
+    "tithe_coming": "{collector}, collector of {realm}, walks in from the {road} with the realm's roll. He will stand by the notice board until evening and ask each of you {rate} on purse and holdings.",
+    "tithe_coming_war": "{collector}, collector of {realm}, walks in from the {road} with the realm's roll. War with {enemies}: he asks {rate} this time ({base_rate} and {war_rate} for the war) on purse and holdings, and stands by the notice board until evening.",
+    "tithe_body": "{collector} unrolls the roll of {realm} on the notice board. \"{player}: purse {purse} cp and holdings worth {holdings} cp. The realm asks {rate} of it.\"",
+    "tithe_body_war": "{collector} unrolls the roll of {realm} on the notice board. \"{player}: purse {purse} cp and holdings worth {holdings} cp. The realm asks {rate}: {base_rate} as ever and {war_rate} because {realm} is at war with {enemies}.\"",
+    "tithe_paid": "You paid {amount} cp to {collector} for {realm}. He marks your name paid on the roll.",
+    "tithe_paid_short": "Your purse holds {purse} cp of the {amount} cp due: {collector} takes it all and writes the rest, {left} cp, as arrears.",
+    "tithe_plead_ok": "{collector} hears you out. A {rank} of {realm}: he strikes {relief} off what you owe; {amount} cp remain.",
+    "tithe_plead_no": "{collector} does not look up from the roll. \"Relief is for the realm's own: an Initiate of {realm} at least.\"",
+    "tithe_plead_again": "You have already pleaded with {collector} today.",
+    "tithe_refused": "You send {collector} away with nothing. He writes your name, and {amount} cp in arrears, on the roll of {realm}; the square saw it.",
+    "tithe_left_unpaid": "{collector} left the valley at dusk. You did not come to the board: {amount} cp is written against you on the roll of {realm}.",
+    "tithe_effect_paid": "The treasury of {realm} takes it as {coin} coin ({treasury_before} → {treasury_after} coin).",
+    "tithe_effect_refused": "Unrest in {town} rises from {unrest_before} to {unrest_after}, and the ruler and officers of {realm} think {opinion} worse of you (the ruler's regard now {regard}).",
+    "tithe_gone": "The collector has gone.",
+    "tithe_nothing": "You owe the realm nothing this time.",
+    "tithe_arrears": "and {arrears} cp of arrears (+{surcharge}) from the last visit",
+    "toll_arrival": "Toll at {bridge}: {amount} cp for {realm} ({why}). Ask {keeper}.",
+    "toll_arrival_waived": "Toll at {bridge}: {amount} cp for {realm} ({why}); {keeper} waves you through as {waive}.",
+    "toll_paid": "{keeper} takes the toll at {bridge}: {amount} cp for {realm} ({why}).",
+    "toll_short": "You cannot pay the toll of {amount} cp at {bridge}: {keeper} lets you over and writes it against you.",
+    "toll_waived": "{keeper} waves you over {bridge} without the toll ({amount} cp): {waive}.",
+    "toll_quote": "Bridge toll {amount} cp: {why}",
+    "toll_why_base": "the realm's base toll {base} cp",
+    "toll_why_treasury": "the treasury of {realm} is low ({treasury} crowns for {pop} souls): +{pressure}",
+    "toll_why_war": "at war with {enemies}: +{war}",
+    "waive_rank": "a {rank} of {realm}",
+    "waive_manor": "the lord of {estate}",
+    "refugees_walk": "{names} come in on the {road} from {place}, with what they could carry.",
+    "refugees_market": "refugees from {place} in town: food dearer by {pct}"
+  },
+  "rumours": {
+    "tithe_refused": "They say {player} sent the collector of {realm} away empty-handed. The square saw it.",
+    "tithe_paid": "The collector of {realm} came for the week's tax: {rate}{war_note}.",
+    "tithe_war_note": ", the war's share included",
+    "refugee": "{name} fled {place}: {why}. Came to {valley} on foot with a bundle and {kin}."
+  },
+  "refugee_why": {
+    "refugees_captured": "{owner} took the town",
+    "refugees_sacked": "the town burned",
+    "refugees_besieged": "the siege; slipped out at night",
+    "refugees_famine": "the granaries are empty"
+  },
+  "refugee_kin": ["two children", "an old mother", "nobody", "a goat on a rope", "a brother with a bad leg", "the family's pot and nothing else"],
+  "roads": {
+    "west_bridge_mill": "west road over the bridge",
+    "east_caravan_highroad": "east highroad",
+    "north_quarry_road": "north quarry road"
+  }
+}
