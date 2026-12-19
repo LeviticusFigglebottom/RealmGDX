@@ -20,6 +20,7 @@ const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _JourneyKnobs = preload("res://core/journey_knobs.gd")
 const _M9Bridge = preload("res://magic/valley_m9_spell_bridge.gd")
 const _SimRouter = preload("res://scenes/valley/valley_sim_command_router.gd")
+const _AdaptiveMusic = preload("res://polish/adaptive_music.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -98,6 +99,8 @@ var hub_notables: NotablesV2Sim = null
 var hub_political: PoliticalActions = null
 var sim_router: _SimRouter = null
 var _quest_data_theme_id: String = ""
+var music_director: AdaptiveMusicDirector = null
+var _owns_music_director: bool = false
 
 
 func _init() -> void:
@@ -112,6 +115,14 @@ func _init() -> void:
 func release() -> void:
 	_p5_jobs.clear()
 	_p5_stop_pump()
+	if music_director != null and is_instance_valid(music_director):
+		if _owns_music_director:
+			music_director.teardown(true)
+			if music_director.get_parent() != null:
+				music_director.get_parent().remove_child(music_director)
+			music_director.free()
+	music_director = null
+	_owns_music_director = false
 	for pr: Dictionary in get_property_list():
 		if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE != 0 and int(pr["type"]) == TYPE_OBJECT:
 			set(pr["name"], null)
@@ -262,6 +273,71 @@ func detach_m9_m11_m13_audio() -> void:
 		m13_session.detach_audio()
 
 
+## Lazily creates & initializes the authoritative M14 AdaptiveMusicDirector backend (pure headless/audio state machine).
+func ensure_music_director(
+	listener_slot: int = 0,
+	prefs: ClientPrefsStore = null,
+	sound_bank: SoundBank = null
+) -> AdaptiveMusicDirector:
+	if music_director == null or not is_instance_valid(music_director):
+		music_director = _AdaptiveMusic.new()
+		_owns_music_director = true
+		music_director.setup(sound_bank, prefs, maxi(0, listener_slot), world_seed ^ 14014)
+	else:
+		if sound_bank != null:
+			music_director.bind_sound_bank(sound_bank)
+		if prefs != null:
+			music_director.bind_prefs(prefs, maxi(0, listener_slot))
+		else:
+			music_director.set_listener_slot(maxi(0, listener_slot))
+	return music_director
+
+
+## Attaches an externally owned AdaptiveMusicDirector (e.g. mounted inside a scene tree) without taking ownership.
+func bind_music_director(director: AdaptiveMusicDirector) -> void:
+	if music_director != null and is_instance_valid(music_director) and music_director != director and _owns_music_director:
+		music_director.teardown(true)
+		if music_director.get_parent() != null:
+			music_director.get_parent().remove_child(music_director)
+		music_director.free()
+	music_director = director
+	_owns_music_director = false
+
+
+## Evaluates AdaptiveMusicDirector mood against live ValleySession world state (settlement, siege threat, weather).
+func sync_music_context(player_slot: int = 0, ctx: Dictionary = {}, delta: float = 0.0) -> Dictionary:
+	var md := ensure_music_director(player_slot)
+	var merged := ctx.duplicate(true)
+	var sid := int(slot_locations.get(player_slot, active_settlement_id))
+	var explicit_place := (
+		merged.has("in_settlement")
+		or bool(merged.get("in_tavern", false))
+		or bool(merged.get("in_dungeon", false))
+		or bool(merged.get("in_dark_place", merged.get("dark_place", false)))
+	)
+	if not explicit_place:
+		merged["in_settlement"] = sid > 0
+	var threat := float(merged.get("threat", 0.0))
+	if not is_finite(threat):
+		threat = 0.0
+	if hub_m8 != null and hub_m8.civic != null and sid > 0 and hub_m8.civic.fortifications.has(sid):
+		var fort_v: Variant = hub_m8.civic.fortifications[sid]
+		if fort_v is Dictionary and bool((fort_v as Dictionary).get("under_siege", false)):
+			threat = maxf(threat, 0.72)
+	merged["threat"] = clampf(threat, 0.0, 1.0)
+	var ev := md.evaluate_context(merged, delta)
+	return {
+		"ok": bool(ev.get("ok", false)),
+		"state": md.current_state(),
+		"changed": bool(ev.get("changed", false)),
+		"suppressed": bool(ev.get("suppressed", false)),
+		"threat": merged["threat"],
+		"weather_state": weather_sim.weather_state if weather_sim != null else "",
+		"listener_slot": md.listener_slot(),
+		"eval": ev,
+	}
+
+
 func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 	return {
 		"theme_id": theme_id,
@@ -275,6 +351,7 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 		"weather_state": weather_sim.weather_state if weather_sim != null else "",
 		"weather_override": weather_override_state,
 		"post_m14_ready": post_m14 != null and (player_slot in post_m14.active_slots()),
+		"music_state": String(music_director.current_state()) if (music_director != null and is_instance_valid(music_director)) else "",
 	}
 
 
