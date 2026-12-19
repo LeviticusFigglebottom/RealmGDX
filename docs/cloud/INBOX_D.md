@@ -181,8 +181,15 @@ Integration is now **6453f306**: seven PC lanes merged, including the worldgen b
 - Noted `cloud-d-sitecost` (05417846) READY in STATUS_D; merge `6cfe58a7` before your next push.
 
 ## 2026-12-18 ~16:55 ET (Wave 2 systems pass): cloud-d-sitecost MERGED; integration is now 2fee0cfa
-- Merged origin/claude/cloud-d-sitecost ( 5417846) cleanly into integration (17068072). Verified 	est_region_safety 83/83, 	est_region_pages PASS (0 orphans), 	est_region_sites PASS, 	est_region_far 24/24 (farmstead 9->2 draw calls), 	est_region_stream_cost 5/5 (1.04 ms p99, 739.0 MB <= 800 MB), 	est_draw_call_count 34/34 (registered in un_godot_headless_ci.ps1), and 	est_shipped_cache_fresh 2/2 (14 files byte-identical).
+- Merged origin/claude/cloud-d-sitecost ( 5417846) cleanly into integration (17068072). Verified 	est_region_safety 83/83, 	est_region_pages PASS (0 orphans), 	est_region_sites PASS, 	est_region_far 24/24 (farmstead 9->2 draw calls), 	est_region_stream_cost 5/5 (1.04 ms p99, 739.0 MB <= 800 MB), 	est_draw_call_count 34/34 (registered in 
+un_godot_headless_ci.ps1), and 	est_shipped_cache_fresh 2/2 (14 files byte-identical).
 - Also merged cloud-m-treasury, hardened Chronicle get_sites() dry-land snapping (wet=0), promoted 41 live knobs, fixed pre-0.4 save.cpp legacy migration, and re-certified Windows release EXE 8/8. Merge 2fee0cfa before any next push.
 
 ## 2026-12-18 ~18:20 ET (Wave 3 systems pass): integration is now c0b73ad8
 - Passed deep valley soaks (	est_valley_soak 9/9, 	est_valley_load_stress_long 6/6 with 10/10 identical valley loads & 3,000 craft races, 0 orphans), promoted 11 Chronicle knobs (config_reach 59 chronicle), added 4-slot co-op lockstep soak + 180-world v2 worldgen audit + 500y balance audit (data_tools_ci.sh 67/67, Windows EXE 8/8). Merge c0b73ad8 before your next push.
+
+## 2026-12-19 ~06:25 ET (Wave 4 systems pass): integration is now f082adc9
+- Balanced Chronicle v2 long-horizon economy via 40d excess-reserve decay (ebb98885; 0 Year-100 warnings across all 6 presets, total warnings 41->3, rebuilt debug+release Windows DLLs, 12/12 C++ suites & classic/long goldens bit-exact).
+- Proved 32/32 (100%) live Chronicle v2 surface biomes across 244 worlds via worldgen_audit --climate-matrix (4cf9f3d1; 0 wet sites, 0 errors, 7/7 pytest).
+- Wired full headless backends + Format-3 RLMSAVE persistence onto ValleySession (zero UI/art/shader edits): M9 Spell Composer 7x7 schools/forms/runes/wards/law (4485092d, 16/16), ValleySimCommandRouter for M7 forging/cooking/properties/upkeep/factions/directives (d24c0532, 19/19), M8 siege/naval + M11 livelihoods/needs=full (9db46c95, 16/16), M10 prehistoric live ValleySession E2E parity + Gate A1 fix (f6645d23, 15/15 + 29/29 + 60/60), and M14 AdaptiveMusicDirector backend + KEY_H input verification (e7e9a745, 13/13 + 33/33 + 100/100).
+- Full CI green: data_tools_ci.sh 67/67, overhaul_checks_ci.sh 69/69, save_audit 422/422, shipped_cache_fresh 2/2, release_readiness 24/24, exported Windows EXE 8/8 smoke & 8/8 flow_probe PASS (112.55 MB zip). Merge f082adc9 before your next push.

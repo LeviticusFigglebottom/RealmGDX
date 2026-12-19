@@ -103,3 +103,9 @@ Integration is now **6453f306**: seven PC lanes merged, including the worldgen b
 
 ## 2026-12-18 ~18:20 ET (Wave 3 systems pass): integration is now c0b73ad8
 - Wired v2 world.wilderness_share + promoted 11 Chronicle knobs (config_reach 59 chronicle / 119 offered), swept 180 v2 worlds in docs/WORLDGEN_AUDIT.md (note: at default world.climate=9 C, settlements cluster in 5 temperate biomes across all 6 presets), and certified data_tools_ci.sh 67/67 + Windows EXE 8/8. Merge c0b73ad8 before your next push.
+
+## 2026-12-19 ~06:25 ET (Wave 4 systems pass): integration is now f082adc9
+- Balanced Chronicle v2 long-horizon economy via 40d excess-reserve decay (ebb98885; 0 Year-100 warnings across all 6 presets, total warnings 41->3, rebuilt debug+release Windows DLLs, 12/12 C++ suites & classic/long goldens bit-exact).
+- Proved 32/32 (100%) live Chronicle v2 surface biomes across 244 worlds via worldgen_audit --climate-matrix (4cf9f3d1; 0 wet sites, 0 errors, 7/7 pytest).
+- Wired full headless backends + Format-3 RLMSAVE persistence onto ValleySession (zero UI/art/shader edits): M9 Spell Composer 7x7 schools/forms/runes/wards/law (4485092d, 16/16), ValleySimCommandRouter for M7 forging/cooking/properties/upkeep/factions/directives (d24c0532, 19/19), M8 siege/naval + M11 livelihoods/needs=full (9db46c95, 16/16), M10 prehistoric live ValleySession E2E parity + Gate A1 fix (f6645d23, 15/15 + 29/29 + 60/60), and M14 AdaptiveMusicDirector backend + KEY_H input verification (e7e9a745, 13/13 + 33/33 + 100/100).
+- Full CI green: data_tools_ci.sh 67/67, overhaul_checks_ci.sh 69/69, save_audit 422/422, shipped_cache_fresh 2/2, release_readiness 24/24, exported Windows EXE 8/8 smoke & 8/8 flow_probe PASS (112.55 MB zip). Merge f082adc9 before your next push.
