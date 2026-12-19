@@ -888,7 +888,10 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if not tw.is_empty():
 		# A town reaches as far as its homes need (about four plots a block), never past its tier's reach_m.
 		var blk := float(tw.get("block_m", 30.0))
-		pat["arm_m"] = clampf(blk * (0.6 + 0.5 * sqrt(float(plan_target) / float(tw.get("homes_per_block", 2.5)))), 40.0, float(tw.get("reach_m", 60.0))) * spread
+		# _town_reach_k (plan_all's second and third tries): a town that could not seat three quarters of its homes on
+		# rough or wet ground reaches farther, still never past its tier's reach_m.
+		var reach_k := clampf(float(knobs.get("_town_reach_k", 1.0)), 1.0, 2.0)
+		pat["arm_m"] = clampf(blk * (0.6 + 0.5 * sqrt(float(plan_target) / float(tw.get("homes_per_block", 2.5)))) * reach_k, 40.0, float(tw.get("reach_m", 60.0))) * spread
 	cx.streets = streets(design, hm, pat, float(lanes["half_width"]))
 	# ---- above the hamlet (SettlementTown, SETTLEMENTS.md 20): the layout's lanes, districts, later the walls.
 	var town := {}
@@ -1158,7 +1161,8 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			# instead of skipping a whole step: a tight street stays tight past a wide house. Absent: as before. A landmark,
 			# inn or work slides twice as far: a big footprint near the centre must find its room before its patience runs
 			# out (four short arms of a cross share the tries).
-			var rs := float(plots.get("retry_step_m", 0.0)) * spread * (1.0 if role == "home" else 2.0)
+			# A town keeps the flat slide: its rows are tuned by its tier rules (gap_m, passes), not rural_spread.
+			var rs := float(plots.get("retry_step_m", 0.0)) * (spread * (1.0 if role == "home" else 2.0) if tw.is_empty() else 1.0)
 			if rs > 0.0:
 				if on_b:
 					cur_b[si2] = minf(float(cur_b[si2]), s_at + rs)
@@ -1498,7 +1502,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	rec["arrival"] = _snap(arr)
 	rec["arrival_look"] = c
 	rec["signature"] = signature(rec)
-	return {"record": rec, "sites": sites}
+	return {"record": rec, "sites": sites, "town": not tw.is_empty(), "target": target, "built": buildings.size()}
 
 
 ## True when the segment a-b passes through `rc` (sampled every 0.5 m).
@@ -1615,6 +1619,17 @@ static func plan_all(design: RegionDesign, facts: Dictionary = {}, knobs: Dictio
 	var recs: Array = []
 	for pf: Dictionary in profiles(design, facts, knobs):
 		var out := plan_one(design, pf, knobs)
+		# A town short of three quarters of its buildings (its lanes ran out on rough or wet ground: every pass walked,
+		# every frontage taken) is planned again reaching farther (x1.25, then x1.5, capped at its tier's reach_m).
+		# Deterministic: the same draws, a longer reach. The fuller plan is kept.
+		for rk: float in [1.25, 1.5]:
+			if not bool(out.get("town", false)) or int(out["built"]) * 4 >= int(out["target"]) * 3:
+				break
+			var k2 := knobs.duplicate()
+			k2["_town_reach_k"] = rk
+			var out2 := plan_one(design, pf, k2)
+			if int(out2["built"]) > int(out["built"]):
+				out = out2
 		recs.append(out["record"])
 		for st: Dictionary in out["sites"]:
 			design.sites.append(st)
