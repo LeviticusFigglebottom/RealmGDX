@@ -69,6 +69,7 @@ var _drop := 0.0                               # a small hand has the grip where
 
 
 const NAIL := 100.0
+const CUFF_END := 0.126          # m from the wrist: where a glove's cuff ends (_cuff); the first-person sleeve's folds start there
 static var _made := {}
 static var _lock := Mutex.new()
 
@@ -561,15 +562,22 @@ func _long_sleeve() -> void:
 	var slim := 0.88 if kind == &"skin" else 1.0
 	if kind == &"cloth":                                # over a bare wrist; in a glove's cuff the sleeve just goes in
 		_sleeve([[0.028, 0.026, 0.028, 0.0], [0.028, 0.0345, 0.0365, 0.0], [0.050, 0.0360, 0.0380, 0.0], [0.050, 0.0330, 0.0350, 0.0]], 8, 0.45, false)
-	_sleeve([[0.005 if kind == &"skin" else 0.045, 0.0325 * slim, 0.0345 * slim, 0.0], [0.17, 0.0430 * slim, 0.0455 * slim, 0.0]], 8 if kind == &"skin" else 12, 1.0, false)
+	# (round 7, windowed print: the view model has the banded mesh, but on screen it is mostly the forearm next to the
+	# wrist, which was one plain 12.5 cm segment; the bands now start where a glove's cuff ends. Under the cuff (to
+	# CUFF_END) the sleeve is a plain thin tube inside it: banded folds there poked through the cuff's eight flats as
+	# brown diamonds, round 7.)
+	var y0 := 0.005 if kind == &"skin" else 0.045
+	var c0 := 0.0290 * slim
+	var c1 := 0.0330 * slim
+	_sleeve([[y0, c0, c0 + 0.002, 0.0], [CUFF_END, c1, c1 + 0.002, 0.0]], 12, 1.0, false)
 	if kind == &"skin":
 		# What sleeve_of reads as skin is often a close-fitting sleeve the colour of the body (the soldier's, round 6
 		# planted test): eight long planes read as a slab. Round in twelve sides, in short segments that swell a little
 		# in their middles and alternate a half step of tone, tapering past the elbow.
-		var ys := 0.17
+		var ys := CUFF_END
 		var j := 0
 		while ys < 1.30:
-			var ye := minf(ys + 0.06 + 0.03 * clampf((ys - 0.17) / 0.6, 0.0, 1.0), 1.30)
+			var ye := minf(ys + 0.05 + 0.03 * clampf((ys - 0.17) / 0.6, 0.0, 1.0), 1.30)
 			var a0 := _sleeve_r(ys) * slim
 			var a1 := _sleeve_r(ye) * slim
 			var am := (a0 + a1) * 0.5 * (1.05 if j % 2 == 0 else 1.025)
@@ -581,7 +589,7 @@ func _long_sleeve() -> void:
 	# read as a flat slab. Short bands of cloth instead, each a little fuller in its middle (a fold) and of its own tone,
 	# round in twelve sides. They stay short all the way up (long bands past the elbow still read as a slab in the
 	# wind-ups, round 6), and the sleeve tapers past the elbow instead of widening to the shoulder.
-	var yb := 0.17
+	var yb := CUFF_END
 	var i := 0
 	while yb < 1.30:
 		var len_b := 0.045 + 0.03 * clampf((yb - 0.17) / 0.6, 0.0, 1.0)
@@ -590,16 +598,17 @@ func _long_sleeve() -> void:
 		var r1 := _sleeve_r(y1)
 		var full := 1.09 if i % 2 == 0 else 1.045
 		var rm := (r0 + r1) * 0.5 * full
-		# a dark seam (the fold's shadow) at the foot of each band, then the band in its own tone: steps on the ramp,
-		# whole steps: the view model's shader lands a tone on the palette, so +-0.3 did not show at all on screen (round 6)
-		_sleeve([[yb, r0, r0 + 0.002, 0.0], [yb + 0.007, r0 * 1.01, r0 * 1.01 + 0.002, 0.0]], 12, 3.0, false)
-		_sleeve([[yb + 0.007, r0 * 1.01, r0 * 1.01 + 0.002, 0.0], [(yb + y1) * 0.5, rm, rm + 0.002, 0.0], [y1, r1, r1 + 0.002, 0.0]], 12, [0.0, 1.0, 2.0, 1.0][i % 4], false)
+		# each band in its own tone, in whole ramp steps (a thin dark seam ring between them showed as brown diamonds
+		# where the folds stood proud of it, round 7)
+		_sleeve([[yb, r0, r0 + 0.002, 0.0], [(yb + y1) * 0.5, rm, rm + 0.002, 0.0], [y1, r1, r1 + 0.002, 0.0]], 12, [0.0, 1.0, 2.0, 1.0][i % 4], false)
 		yb = y1
 		i += 1
 
 
 ## The cloth sleeve's half width at a distance from the wrist (m): the forearm swells to the elbow, the upper arm beyond.
 static func _sleeve_r(y: float) -> float:
+	if y <= 0.17:
+		return lerpf(0.0360, 0.0430, clampf((y - CUFF_END) / (0.17 - CUFF_END), 0.0, 1.0))
 	if y <= 0.29:
 		return lerpf(0.0430, 0.0480, clampf((y - 0.17) / 0.12, 0.0, 1.0))
 	return lerpf(0.0480, 0.0540, clampf((y - 0.29) / 1.01, 0.0, 1.0))
