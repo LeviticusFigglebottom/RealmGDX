@@ -18,6 +18,7 @@ const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _ValleyMap = preload("res://scenes/valley/valley_map.gd")
 const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _JourneyKnobs = preload("res://core/journey_knobs.gd")
+const _M9Bridge = preload("res://magic/valley_m9_spell_bridge.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -41,6 +42,7 @@ var audio: MaterialAudio
 var surfaces: ValleySurfaces
 var swim: SwimController
 var m9_world: M9WorldState = null
+var m9_spell_bridge: _M9Bridge = null
 var livelihoods: LivelihoodsSession = null
 var m13_session: M13Session = null
 var weather_sim: WeatherClimateSim = null
@@ -166,6 +168,8 @@ func _wire_live_hooks() -> void:
 
 func _rebuild_m9_m11_m13(seed_val: int) -> void:
 	m9_world = M9WorldState.new(seed_val)
+	m9_spell_bridge = _M9Bridge.new(seed_val, m9_world.spell_composer, m9_world.caster_law_morph)
+	m9_spell_bridge.bind_m9_world(m9_world)
 	livelihoods = LivelihoodsSession.new(seed_val, player_needs_mode, notice_feed, null, chronicle)
 	livelihoods.needs_disease.needs_sim = needs
 	livelihoods.needs_disease.set_mode(player_needs_mode)
@@ -1637,6 +1641,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var pre_player_needs_mode := player_needs_mode
 	var pre_weather_snap := weather_sim.export_state_dict(true) if weather_sim != null else {}
 	var pre_weather_override := weather_override_state
+	var pre_m9_world_snap := m9_world.save_json() if m9_world != null else ""
+	var pre_m9_bridge_snap := RealmRng.canonical_json(m9_spell_bridge.export_state_dict()) if m9_spell_bridge != null else ""
 	var pre_slot_locs := slot_locations.duplicate(true)
 	var pre_econ_shared := _econ_adapter.save_shared_dict()
 	var pre_econ_slots := {}
@@ -1700,6 +1706,12 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		if weather_sim != null and not pre_weather_snap.is_empty():
 			weather_sim.import_state_dict(pre_weather_snap, true)
 		weather_override_state = pre_weather_override
+		if m9_world != null and pre_m9_world_snap != "":
+			m9_world.load_json(pre_m9_world_snap)
+		if m9_spell_bridge != null and pre_m9_bridge_snap != "":
+			var pb := RealmRng.parse_json_safe(pre_m9_bridge_snap)
+			if bool(pb.get("ok", false)):
+				m9_spell_bridge.import_state_dict(pb["value"])
 		slot_locations = pre_slot_locs
 		_econ_adapter.load_shared_dict(pre_econ_shared)
 		for p_s: int in pre_econ_slots.keys():
@@ -1760,6 +1772,16 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	if m9_world == null or livelihoods == null or m13_session == null or post_m14 == null:
 		_rebuild_m9_m11_m13(world_seed)
+	if m9_world != null and _valley_adapter.restored_m9_world_json != "":
+		var m9r := m9_world.load_json(_valley_adapter.restored_m9_world_json)
+		if bool(m9r.get("ok", false)) and m9_spell_bridge != null:
+			m9_spell_bridge.bind_m9_world(m9_world)
+		elif not bool(m9r.get("ok", false)):
+			push_warning("ValleySession.load_valley: m9_world restore failed: %s" % str(m9r))
+	if m9_spell_bridge != null and _valley_adapter.restored_m9_bridge_json != "":
+		var pbr := RealmRng.parse_json_safe(_valley_adapter.restored_m9_bridge_json)
+		if bool(pbr.get("ok", false)):
+			m9_spell_bridge.import_state_dict(pbr["value"])
 	var now_t_ld := _current_chronicle_tick()
 	for sl_k in valid_slots.keys():
 		var sl_i := int(sl_k)
@@ -1891,6 +1913,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	var restored_player_needs_mode: StringName = &""
 	var restored_weather_state: Dictionary = {}
 	var restored_weather_override: String = ""
+	var restored_m9_world_json: String = ""
+	var restored_m9_bridge_json: String = ""
 
 	func _init(session: ValleySession) -> void:
 		_session = session
@@ -1907,6 +1931,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_player_needs_mode = &""
 		restored_weather_state = {}
 		restored_weather_override = ""
+		restored_m9_world_json = ""
+		restored_m9_bridge_json = ""
 
 	func clear_staged_load() -> void:
 		restored_valley_map = {}
@@ -1914,6 +1940,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_player_needs_mode = &""
 		restored_weather_state = {}
 		restored_weather_override = ""
+		restored_m9_world_json = ""
+		restored_m9_bridge_json = ""
 
 	func save_shared_dict() -> Dictionary:
 		var st_ser := {}
@@ -1943,6 +1971,10 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		}
 		if _session.weather_sim != null:
 			out["weather_state"] = _session.weather_sim.export_state_dict(true)
+		if _session.m9_world != null and not _session.m9_world.active_slots().is_empty():
+			out["m9_world_json"] = _session.m9_world.save_json()
+		if _session.m9_spell_bridge != null:
+			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
 		if not _session.journey.is_empty():
 			out["journey"] = _session.journey.duplicate(true)
 		return out
@@ -1996,6 +2028,14 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_weather_state = (vs["weather_state"] as Dictionary).duplicate(true)
 		else:
 			restored_weather_state = {}
+		if vs.has("m9_world_json") and vs["m9_world_json"] is String:
+			restored_m9_world_json = String(vs["m9_world_json"])
+		else:
+			restored_m9_world_json = ""
+		if vs.has("m9_bridge_json") and vs["m9_bridge_json"] is String:
+			restored_m9_bridge_json = String(vs["m9_bridge_json"])
+		else:
+			restored_m9_bridge_json = ""
 		_session.journey = (vs["journey"] as Dictionary).duplicate(true) if vs.get("journey") is Dictionary else {}
 		var cerr := CreatorRules.load_journey(_session.journey)  # b-classes: the creator chunk, byte-exact
 		if cerr != "":
@@ -2041,6 +2081,23 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			var wchk := WeatherClimateSim.new(1, "temperate_meadow", 0, false).import_state_dict(vs["weather_state"], true)
 			if not bool(wchk.get("ok", false)):
 				return "TRVL.weather_state invalid: %s" % String(wchk.get("error", "bad_weather"))
+		if vs.has("m9_world_json"):
+			if not (vs["m9_world_json"] is String):
+				return "TRVL.m9_world_json must be a String"
+			var pm9 := RealmRng.parse_json_safe(String(vs["m9_world_json"]))
+			if not bool(pm9.get("ok", false)) or not (pm9.get("value") is Dictionary):
+				return "TRVL.m9_world_json invalid JSON"
+			if String((pm9["value"] as Dictionary).get("format", "")) != M9WorldState.SCHEMA_FORMAT:
+				return "TRVL.m9_world_json invalid format"
+		if vs.has("m9_bridge_json"):
+			if not (vs["m9_bridge_json"] is String):
+				return "TRVL.m9_bridge_json must be a String"
+			var pbr2 := RealmRng.parse_json_safe(String(vs["m9_bridge_json"]))
+			if not bool(pbr2.get("ok", false)):
+				return "TRVL.m9_bridge_json invalid JSON"
+			var bchk := _M9Bridge.new(1).import_state_dict(pbr2["value"])
+			if not bool(bchk.get("ok", false)):
+				return "TRVL.m9_bridge_json invalid: %s" % String(bchk.get("error", "bad_bridge"))
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):

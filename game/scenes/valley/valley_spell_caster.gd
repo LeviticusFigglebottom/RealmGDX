@@ -36,8 +36,11 @@ signal site_added(site: ValleyMatterSite)
 signal site_removed(site: ValleyMatterSite)
 ## The degrade ladder moved (ws6b; ValleyMatterLadder): rung id "full", "ease", "strain" or "overload".
 signal ladder_changed(rung_id: String, info: Dictionary)
+signal composed_cast_executed(player_slot: int, result: Dictionary)
+signal rune_triggered(event: Dictionary)
 
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
+const _M9Bridge := preload("res://magic/valley_m9_spell_bridge.gd")
 
 ## The inn's three substances (scenes/inn/inn_evening.gd SPELLS); `element` is the staff tracer colour key and
 ## the audio school key.
@@ -58,6 +61,8 @@ const PREWARM_EVERY_S := 1.0
 
 var registry: MatterRegistry
 var data: MagicData
+var m9_bridge: _M9Bridge = null
+var _last_composed_exec: Dictionary = {}
 var knobs := {
 	"magic.cell_cap": 20000, "magic.cells_per_second": 60000, "magic.burning_cells_cap": 6000,
 	"magic.cost_scale": 1.0, "magic.backlash": 1.0, "magic.cast_variance": 1.0, "magic.will_regen": 1.0,
@@ -128,6 +133,8 @@ func setup(opts: Dictionary = {}) -> ValleySpellCaster:
 	async_step = bool(opts.get("async_step", async_step))
 	ladder = ValleyMatterLadder.new().load_from(data.budgets)
 	bus = CommandBus.new(slots)
+	m9_bridge = _M9Bridge.new(int(opts.get("seed", 909)), opts.get("composer", null), opts.get("law_morph", null))
+	m9_bridge.sync_knobs(knobs)
 	return self
 
 
@@ -137,6 +144,14 @@ func bind_session(session: Object) -> void:
 		return
 	_JourneyKnobs.apply_caster(knobs, _JourneyKnobs.overrides_of(session))   # the journey's magic and fire knobs (c-config)
 	settlement_id = int(session.get("active_settlement_id"))
+	var sess_bridge: Variant = session.get("m9_spell_bridge")
+	if sess_bridge is _M9Bridge:
+		m9_bridge = sess_bridge as _M9Bridge
+	if m9_bridge != null:
+		var m9w: Variant = session.get("m9_world")
+		if m9w is M9WorldState:
+			m9_bridge.bind_m9_world(m9w as M9WorldState)
+		m9_bridge.sync_knobs(knobs)
 	deed_submit = func(player_slot: int, action: String, params: Dictionary) -> Dictionary:
 		var qd: Object = session.get("quest_director")
 		var ch: Object = session.get("chronicle")
@@ -154,8 +169,52 @@ func register_player(player_slot: int, actor_id: int, person_id: int = 0, getter
 	bus.register_actor(actor_id, _execute)
 	if not selection.has(player_slot):
 		selection[player_slot] = 0
+	if m9_bridge != null:
+		m9_bridge.ensure_slot(player_slot)
 	for s in sites:
 		_add_player_body(s, player_slot)
+
+
+## Composes an M9 recipe (all 7 schools x all 7 forms) into `player_slot`'s spellbook.
+func compose_spell(
+	player_slot: int,
+	substance: String,
+	form: String,
+	modifiers: Array = [],
+	opts: Dictionary = {}
+) -> Dictionary:
+	if m9_bridge == null:
+		m9_bridge = _M9Bridge.new()
+	m9_bridge.sync_knobs(knobs)
+	return m9_bridge.compose_for_slot(player_slot, substance, form, modifiers, opts)
+
+
+func spellbook_of(player_slot: int) -> Array[Dictionary]:
+	return m9_bridge.spellbook_of(player_slot) if m9_bridge != null else []
+
+
+func select_composed_spell(player_slot: int, index: int) -> Dictionary:
+	return m9_bridge.select_composed(player_slot, index) if m9_bridge != null else {}
+
+
+## Evaluates M9 ward mitigation at `world_point` against `incoming_substance` damage.
+func evaluate_ward(world_point: Vector3, incoming_substance: String, raw_damage: float) -> Dictionary:
+	if m9_bridge == null:
+		return {"ok": true, "warded": false, "final_damage": raw_damage}
+	var site := site_near(world_point)
+	if site == null:
+		return {"ok": true, "warded": false, "final_damage": raw_damage}
+	return m9_bridge.evaluate_ward_mitigation(site.site_id, site.to_local(world_point), incoming_substance, raw_damage)
+
+
+func export_m9_state() -> Dictionary:
+	return m9_bridge.export_state_dict() if m9_bridge != null else {}
+
+
+func import_m9_state(raw: Variant) -> Dictionary:
+	if m9_bridge == null:
+		m9_bridge = _M9Bridge.new()
+	return m9_bridge.import_state_dict(raw)
 
 
 func select_spell(player_slot: int, index: int) -> Dictionary:
@@ -476,9 +535,112 @@ func cast(player_slot: int, world_origin: Vector3, world_point: Vector3, touch :
 	return out
 
 
-## Bus executor for op `cast` (every player actor registers it): the site's MagicSystem runs the cast.
+## Casts a composed M9 spell (any of the 7 schools x 7 forms: touch, bolt, cone, wave, rune, ward, aura)
+## through this caster's CommandBus (`cast_composed`) directly onto the target matter site.
+func cast_composed(
+	player_slot: int,
+	world_origin: Vector3,
+	world_point: Vector3,
+	recipe_in: Variant = null,
+	opts: Dictionary = {}
+) -> Dictionary:
+	if m9_bridge == null:
+		m9_bridge = _M9Bridge.new()
+	m9_bridge.sync_knobs(knobs)
+	var recipe: Dictionary = {}
+	if recipe_in is Dictionary:
+		recipe = recipe_in as Dictionary
+	elif recipe_in is int:
+		recipe = m9_bridge.select_composed(player_slot, int(recipe_in))
+	else:
+		recipe = m9_bridge.selected_composed_of(player_slot)
+	var sub := String(recipe.get("substance", ""))
+	var form := String(recipe.get("form", ""))
+	var out := {
+		"ok": false, "matter": false, "substance": sub, "form": form,
+		"display_name": String(recipe.get("display_name", "")), "site": "", "why": "",
+	}
+	var p: Dictionary = players.get(player_slot, {})
+	if p.is_empty():
+		out["why"] = "slot %d has no body" % player_slot
+		return out
+	var site := ensure_site_near(world_point) if not plan_sites.is_empty() else site_near(world_point)
+	var actor_id := int(p.actor)
+	var body := site.actors.body(actor_id) if (site != null and site.actors != null) else {}
+	var pre := m9_bridge.validate_recipe(recipe, knobs, body)
+	if pre == "":
+		var charged := _charge_will_cost(actor_id, float(recipe.get("will_cost", 1.0)))
+		pre = String(charged.why)
+		out["will_over"] = float(charged.get("over", 0.0))
+	out["will"] = float(will_of(actor_id).cur)
+	if pre != "":
+		out["why"] = pre
+		cast_refused.emit(player_slot, String(recipe.get("id", sub + "_" + form)), pre)
+		cast_submitted.emit(player_slot, out)
+		return out
+	if site == null:
+		out["ok"] = true
+		out["why"] = "still waking" if not _pending.is_empty() else "no matter here"
+		cast_submitted.emit(player_slot, out)
+		return out
+	var n := int(_seq.get(player_slot, 0)) + 1
+	_seq[player_slot] = n
+	var args := {
+		"substance": sub,
+		"form": form,
+		"modifiers": (recipe.get("modifiers", []) as Array).duplicate(),
+		"reagent": String(recipe.get("bound_reagent", "")),
+		"rank": int(recipe.get("rank", 3)),
+		"biome_mult": float(opts.get("biome_mult", 1.0)),
+		"point": site.to_local(world_point),
+		"origin": site.to_local(world_origin),
+		"site": site.site_id,
+		"will_over": float(out.get("will_over", 0.0)),
+	}
+	_last_composed_exec = {}
+	var why := bus.submit(GameCommand.make(actor_id, _M9Bridge.OP_CAST_COMPOSED, args, player_slot, n))
+	if why == "":
+		bus.flush()
+	var ex_ok := why == "" and bool(_last_composed_exec.get("ok", false))
+	out["ok"] = ex_ok
+	out["matter"] = ex_ok
+	out["site"] = site.site_id
+	out["why"] = why if why != "" else String(_last_composed_exec.get("error", ""))
+	if ex_ok:
+		out["exec"] = _last_composed_exec.duplicate(true)
+		composed_cast_executed.emit(player_slot, _last_composed_exec.duplicate(true))
+	cast_submitted.emit(player_slot, out)
+	return out
+
+
+func _charge_will_cost(actor_id: int, base_cost: float) -> Dictionary:
+	var w := will_of(actor_id)
+	var cost := maxf(0.0, base_cost) * float(knobs["magic.cost_scale"])
+	if float(w.cur) - cost < -0.5 * float(w.max):
+		return {why = "not enough will", cost = cost, over = 0.0}
+	var over := maxf(0.0, cost - float(w.cur))
+	w.cur = float(w.cur) - cost
+	w.last_cast = _will_t
+	return {why = "", cost = cost, over = over}
+
+
+## Bus executor for ops `cast` and `cast_composed` (every player actor registers it).
 func _execute(cmd: GameCommand) -> void:
-	var magic: MagicSystem = magic_of.get(String(cmd.args.get("site", "")), null)
+	var sid := String(cmd.args.get("site", ""))
+	if cmd.op == _M9Bridge.OP_CAST_COMPOSED:
+		if m9_bridge == null:
+			return
+		var target_site: ValleyMatterSite = null
+		for s in sites:
+			if s.site_id == sid:
+				target_site = s
+				break
+		if target_site == null:
+			_last_composed_exec = {"ok": false, "error": "site not loaded"}
+			return
+		_last_composed_exec = m9_bridge.execute_on_site(cmd, target_site, knobs, will_of(cmd.actor_id))
+		return
+	var magic: MagicSystem = magic_of.get(sid, null)
 	if magic == null:
 		return
 	magic.execute(cmd)                  # a refusal comes back through magic.cast_refused (connected in add_site)
@@ -776,6 +938,10 @@ func _post_step(stepped: Array, results: Dictionary) -> void:
 		t = _part("watch_" + wk, t)
 		s.fire.step(STEP_DT)
 		t = _part("fire", t)
+		if m9_bridge != null:
+			var trig := m9_bridge.step_site(s, knobs)
+			for ev: Dictionary in trig:
+				rune_triggered.emit(ev)
 		s.deeds.tick = s.region.tick
 		if results.has(s.site_id):
 			var v: Node = views.get(s.site_id, null)
