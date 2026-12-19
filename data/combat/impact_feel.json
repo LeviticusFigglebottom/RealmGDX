@@ -151,7 +151,7 @@
       "doc": "Played once when an enemy's wind-up starts: the sound half of the telegraph. A heavy (guard-breaking) blow has a deeper grunt and a scrape of iron, so it can be learned by ear. by_kind replaces the voice for creatures that do not grunt.",
       "light": [{"cue": "groan", "pitch": 1.2, "vol_db": -9.0}],
       "heavy": [{"cue": "groan", "pitch": 0.78, "vol_db": -2.0}, {"cue": "clang_metal", "pitch": 0.55, "vol_db": -10.0}],
-      "by_kind": {"skeleton": "bone_rattle", "giant_spider": "spider_scuttle", "goblin_tribe": "goblin_grumble", "wolf": "actor_beast_hurt"}
+      "by_kind": {"skeleton": "bone_rattle", "giant_spider": "spider_hiss_1", "goblin_tribe": "goblin_grumble", "wolf": "wolf_growl_1"}
     },
     "winded_voice": {"cue": "actor_humanoid_hurt", "pitch": 0.85, "vol_db": -9.0}
   },

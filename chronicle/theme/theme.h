@@ -4,6 +4,7 @@
 #pragma once
 #include <string>
 #include "world.h"
+#include "world_sites.h"
 
 namespace theme {
 std::string place_name(chr::u32 seed);
@@ -17,6 +18,12 @@ const char* good_theme_id(int g);             // §6.4 fantasy theme id: grain, 
 std::string animal_name(chr::u32 name_seed);  // named individual animals (empty when name_seed == 0)
 const char* role_name(chr::TagId r);
 const char* biome_name(int b);              // registry biome id (data/biomes) for a core biome class
+// Worldgen / Cloud K & L POI site theme labels (RECORDS.md §4).
+const char* poi_id(chr::u16 poi_code);
+const char* dungeon_origin_id(chr::u8 origin);
+const char* occupant_id(chr::u8 occ);
+std::string site_story(const chr::World& w, const chr::PoiSiteRow& r);
+std::string site_history_detail(const chr::World& w, const chr::PoiSiteHistory& h);
 // One line per event (theme grammar stand-in). Empty for kinds without text.
 std::string describe(const chr::World& w, const chr::Event& e);
 // Events the chronicle ticker and the divergence test print ("major history").

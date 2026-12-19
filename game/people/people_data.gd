@@ -15,8 +15,17 @@ static func root() -> String:
 
 
 ## Loads `<data root>/<rel>`.
+## Layered (docs/prod/packs/DESIGN.md): when a theme override or a data pack touches the file, DataPacks
+## supplies the merged document (cached under the same key); otherwise the file is read as before. A
+## `root_override` (tests with their own data folder) is never layered.
 static func data(rel: String) -> Variant:
-	return load_path(root().path_join(rel))
+	var p := root().path_join(rel)
+	if root_override == "" and not _cache.has(p) and DataPacks.has_overlay(rel):
+		var merged: Variant = DataPacks.load_json(rel)
+		if merged == null:
+			push_error("PeopleData: cannot open %s" % p)
+		_cache[p] = merged
+	return load_path(p)
 
 
 ## Loads res://people/data/<name> (or any res:// / absolute path).

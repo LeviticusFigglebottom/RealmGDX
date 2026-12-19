@@ -518,7 +518,10 @@ static func read_heraldry_catalog(data_dir := "") -> Dictionary:
 	var resolved_dir := data_dir.strip_edges()
 	if resolved_dir == "":
 		resolved_dir = DataRoot.dir()
-	if _catalog_cache_dir == resolved_dir and not _catalog_cache.is_empty():
+	var theme_rel := ThemeData.resolve_rel("structures/heraldry.json", resolved_dir)
+	var cache_key := resolved_dir if theme_rel == ThemeData.rel("structures/heraldry.json", ThemeData.DEFAULT_ID) \
+		else resolved_dir + "|" + theme_rel
+	if _catalog_cache_dir == cache_key and not _catalog_cache.is_empty():
 		return _catalog_cache
 
 	var source_files: Array[String] = []
@@ -533,11 +536,11 @@ static func read_heraldry_catalog(data_dir := "") -> Dictionary:
 		source_files.append("cultures/heraldry.json")
 		_merge_heraldry_json(direct_data as Dictionary, charges_by_family, wall_styles, gates)
 
-	# 2. Canonical theme heraldry file `data/themes/fantasy/structures/heraldry.json`
-	var theme_path := resolved_dir.path_join("themes/fantasy/structures/heraldry.json")
+	# 2. Active theme heraldry file `data/themes/<theme>/structures/heraldry.json` (ThemeData)
+	var theme_path := resolved_dir.path_join(theme_rel)
 	var theme_data: Variant = DataRoot.load_json(theme_path)
 	if theme_data is Dictionary:
-		source_files.append("themes/fantasy/structures/heraldry.json")
+		source_files.append(theme_rel)
 		_merge_heraldry_json(theme_data as Dictionary, charges_by_family, wall_styles, gates)
 
 	# 3. Culture index & per-culture heraldry preferences (`data/cultures/*.json`)
@@ -580,7 +583,7 @@ static func read_heraldry_catalog(data_dir := "") -> Dictionary:
 		"charges": ALL_CHARGES.duplicate(),
 	}
 	_catalog_cache = catalog
-	_catalog_cache_dir = resolved_dir
+	_catalog_cache_dir = cache_key
 	return catalog
 
 

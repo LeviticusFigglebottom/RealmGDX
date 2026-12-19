@@ -120,7 +120,9 @@ cohesion, `politics.max_realm_share` holds in play, and towns rise (`OP_UPRISING
 
 ## 4. POI sites and dungeon sites (v2)
 
-`get_sites(kind := "")` returns non-settlement Site rows (SIM_CONTRACT 6.9 site roles), each:
+**Live (2026-12-18)** on both `Chronicle` and `ChronicleView` (pure read-only view, zero hash/stream impact, works on classic and `world.generator=v2` worlds):
+
+`get_sites(kind := "")` returns non-settlement Site rows (`realm-poi-site/1`, SIM_CONTRACT 6.9 site roles), and `get_poi_events()` returns positioned historical events (`event_id, tick, year, kind, event_kind, kind_token, place, x, z, realm, biome, biome_class, p0, p1`) for Cloud L's `poi_events` / `chronicle_causes`. Each `get_sites()` row carries:
 
 | key | meaning |
 |---|---|

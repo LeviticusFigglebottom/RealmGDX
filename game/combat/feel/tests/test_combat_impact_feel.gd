@@ -151,12 +151,15 @@ func _run() -> void:
 		"Impact VFX by material (sparks on metal, chips on wood, shards on bone, dust on leather, grit on stone); flesh is a flash, no blood red",
 		str(classes))
 
-	# Audio: every layer is a real catalogue cue; heavier blows have more layers.
+	# Audio: every layer is a real catalogue cue; heavier blows have more layers. The catalogue is sounds.json plus
+	# creature_sounds.json (Lead ruling 2026-12-18: the wolf's growl and the spider's hiss live in the creatures'
+	# file, and the wind-up tells name them so CreatureVoices does not say them a second time).
 	var cat := {}
-	var sj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://audio/sounds.json"))
-	var sl: Array = (sj as Dictionary).get("sounds", []) if sj is Dictionary else sj
-	for e_v: Variant in sl:
-		cat[String((e_v as Dictionary).get("name", ""))] = true
+	for cat_path: String in ["res://audio/sounds.json", "res://audio/creature_sounds.json"]:
+		var sj: Variant = JSON.parse_string(FileAccess.get_file_as_string(cat_path))
+		var sl: Array = (sj as Dictionary).get("sounds", []) if sj is Dictionary else (sj if sj is Array else [])
+		for e_v: Variant in sl:
+			cat[String((e_v as Dictionary).get("name", ""))] = true
 	var missing := PackedStringArray()
 	var n_layers := {}
 	for w: String in ["light", "medium", "heavy", "colossal"]:

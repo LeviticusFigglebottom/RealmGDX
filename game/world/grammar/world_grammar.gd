@@ -163,8 +163,10 @@ func _load_inputs() -> bool:
 		load_error = "WorldGrammar: landscape is null or not prepared (no road or river splines)"
 		push_error(load_error)
 		return false
-	var cat_v: Variant = DataRoot.load_json(CATALOGUE_REL)
-	var val_v: Variant = DataRoot.load_json(VALLEY_INPUTS_REL)
+	# Layered read (docs/prod/packs/DESIGN.md): the same documents as DataRoot unless a theme override or a
+	# data pack touches them.
+	var cat_v: Variant = DataPacks.load_json(CATALOGUE_REL)
+	var val_v: Variant = DataPacks.load_json(VALLEY_INPUTS_REL)
 	if not (cat_v is Dictionary) or not (val_v is Dictionary):
 		load_error = "WorldGrammar: cannot read %s or %s" % [DataRoot.path(CATALOGUE_REL), DataRoot.path(VALLEY_INPUTS_REL)]
 		push_error(load_error)

@@ -42,6 +42,13 @@ static func data_root() -> String:
 
 static func read_json(path: String) -> Variant:
 	var p := path if path.begins_with("res://") or path.is_absolute_path() else data_root().path_join(path)
+	if p != path and DataPacks.has_overlay(path):
+		# A path under data/ that a theme override or a data pack touches: take the layered document
+		# (docs/prod/packs/DESIGN.md). Everything else is read below exactly as before.
+		var merged: Variant = DataPacks.load_json(path)
+		if merged == null:
+			push_error("MatterRegistry: cannot open %s" % p)
+		return merged
 	var f := FileAccess.open(p, FileAccess.READ)
 	if f == null:
 		push_error("MatterRegistry: cannot open %s" % p)
@@ -58,14 +65,14 @@ func load_all() -> MatterRegistry:
 	base = read_json(BASE_PATH)
 	for r: Dictionary in base.materials:
 		_put(r, "base")
-	var magic: Dictionary = read_json("magic/materials.json")
+	var magic: Dictionary = _doc("magic/materials.json")
 	var links: Dictionary = magic.get("requested_base_links", {})
 	for n: String in links:
 		if rows.has(n):
 			for k: String in links[n]:
 				rows[n][k] = links[n][k]
-	var mons: Dictionary = (read_json("monsters/materials.json") as Dictionary).get("materials", {})
-	var craft: Dictionary = read_json("crafting/materials.json")
+	var mons: Dictionary = (_doc("monsters/materials.json") as Dictionary).get("materials", {})
+	var craft: Dictionary = _doc("crafting/materials.json")
 	for c: Dictionary in craft.materials:
 		var mt: Dictionary = c.get("matter", {})
 		var n := String(mt.get("name", ""))
@@ -104,8 +111,50 @@ func load_all() -> MatterRegistry:
 			warnings.append("magic material %s shadows an existing row; skipped" % r.name)
 			continue
 		_put(r, "magic")
+	if not _core_only and _packs_touch_materials():
+		_keep_core_ids()
 	_finish()
 	return self
+
+
+const _MATERIAL_FILES := ["magic/materials.json", "monsters/materials.json", "crafting/materials.json"]
+var _core_only := false   # read the three material files without any data pack (used by _keep_core_ids)
+
+
+func _doc(rel: String) -> Variant:
+	return DataRoot.load_core_json(rel) if _core_only else read_json(rel)
+
+
+static func _packs_touch_materials() -> bool:
+	for rel: String in _MATERIAL_FILES:
+		if DataPacks.has_overlay(rel):
+			return true
+	return false
+
+
+## A material's number is its place in `order`, and voxels are stored by number. With a data pack active, every
+## material the game ships keeps the number it has without the pack; the pack's new materials follow. A pack
+## cannot rename a shipped material out of existence either: it is put back as shipped.
+func _keep_core_ids() -> void:
+	var core := MatterRegistry.new()
+	core._core_only = true
+	core.load_all()
+	var merged: Array[String] = []
+	for n: String in core.order:
+		if not rows.has(n):
+			rows[n] = core.rows[n]
+			meta[n] = core.meta[n]
+			warnings.append("data pack: %s is a built-in material and stays" % n)
+		merged.append(n)
+	for n: String in order:
+		if not core.rows.has(n):
+			if merged.size() >= MAX_MATERIALS:
+				warnings.append("material cap %d reached; %s dropped" % [MAX_MATERIALS, n])
+				rows.erase(n)
+				meta.erase(n)
+				continue
+			merged.append(n)
+	order = merged
 
 
 func _with_name(r: Dictionary, n: String) -> Dictionary:

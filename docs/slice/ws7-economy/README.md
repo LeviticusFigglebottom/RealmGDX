@@ -19,7 +19,7 @@ Lane `ws7-economy`, branch `claude/cloud-ws7-economy`. It covers plan R20–R23,
 ## Decisions (one line each)
 - The purse authority is `ValleySurfaces` (already saved in ECON and used by labour, rent, fines and bus trades); every other ledger mirrors it (this fixes "Market shows 0 while the player has 120 cp").
 - The valley Market page trades through the bus, not through a local copy (`apply_local_trade=false`), so a buy is counted once.
-- The Council (`M8Session`) and Crime (`CcSession`) models are built lazily the first time the hub binds. **They are not saved yet**: banking and trial state start fresh on Continue (follow-up).
+- The Council (`M8Session`) and Crime (`CcSession`) models are built lazily the first time the hub binds. They are saved by WS5b (`ValleyPeopleSave`); the Council page's political verbs (notables, lobby tallies, each slot's political ledger) by `valley_politics` (cloud M polish).
 - `ProgressionWorld` is bound to the live Chronicle once (`bind_chronicle`) when the slot joins.
 - Live caravan deeds pass `advance_days: 0`; the Chronicle advances with the clock (WS4), not with the click.
 - Raid odds are `power/(power+troops)`, where `power = 1 + best weapon skill / 20`; the draw is RealmRng `STREAM_ECO_CARAVAN`.

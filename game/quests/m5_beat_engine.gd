@@ -10,118 +10,17 @@ extends RefCounted
 const _Catalog = preload("res://quests/m5_quest_catalog.gd")
 const _Rng = preload("res://core/rng.gd")
 const _TextFormat = preload("res://core/chronicle_format.gd")
+const _QuestNames = preload("res://quests/quest_names.gd")  # tavern/rival/given names: theme data
+const _ThemeData = preload("res://themes/theme_data.gd")
 
 const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := _TextFormat.TICKS_PER_DAY
 const TICKS_PER_YEAR := _TextFormat.TICKS_PER_YEAR
 
-const TAVERN_NAMES: Array[String] = [
-	"Hearth & Barrel", "Crooked Lantern", "Millwheel Inn",
-	"Sunken Flagon", "Copper Kettle", "Red Goose"
-]
-
-const RIVAL_NAMES: Array[String] = [
-	"Aldric Longstride", "Maren Ironhand", "Bram Quickblade",
-	"Hilda Greycloak", "Tovin Redspear", "Sera Thornhill"
-]
-
-const MALE_GIVEN_NAMES: Array[String] = [
-	"Aldric", "Cedric", "Fulk", "Hamon", "Jory", "Leofric", "Njal", "Odo",
-	"Sigurd", "Ulf", "Yvain", "Ansel", "Corwin", "Emeric", "Frey", "Godric",
-	"Ivo", "Osric", "Aldwin", "Bram", "Alden", "Tovin", "Hal"
-]
-
-const FEMALE_GIVEN_NAMES: Array[String] = [
-	"Brana", "Dagna", "Edda", "Gisla", "Isolde", "Katla", "Maud", "Petra",
-	"Ragna", "Thora", "Bertha", "Delia", "Hilde", "Juta", "Maren", "Hilda", "Sera"
-]
-
-## Resolution branch definitions per Situation kind: every kind offers 3+ distinct resolution
-## categories (diplomatic, violent, dark/deceptive) + lawful/expose, alongside organic MOOT.
-const KIND_RESOLUTION_BRANCHES := {
-	"shortage": [
-		{"choice_id": "deliver_relief", "category": "diplomatic", "approach": "deliver", "label": "Deliver Relief Grain at Fair Price", "deed": "Gift", "consequence": "shortage.relieved_gift", "coin": 75, "fame": 0.6, "infamy": 0.0, "rep": 22, "hook": "Grain carts restore #place#'s market stalls and cut #good# prices in half."},
-		{"choice_id": "expose_hoarder", "category": "lawful", "approach": "expose", "label": "Expose the Factor's Locked Barn", "deed": "Accuse", "consequence": "shortage.hoarder_exposed", "coin": 60, "fame": 0.5, "infamy": 0.0, "rep": 16, "hook": "The #official# unseals #culprit#'s barn in #place#, sparking a rivalry with the merchant guild."},
-		{"choice_id": "clear_road_force", "category": "violent", "approach": "fight", "label": "Storm the Roadblock to Free Convoys", "deed": "Kill", "consequence": "threat.cleared_force", "coin": 90, "fame": 0.55, "infamy": 0.05, "rep": 15, "hook": "With highwaymen routed outside #place#, trade wagons resume along the road."},
-		{"choice_id": "profiteer_dark", "category": "dark", "approach": "deceive", "label": "Corner the Flour and Gouge #place#", "deed": "Trade", "consequence": "shortage.profiteer", "coin": 185, "fame": 0.1, "infamy": 0.45, "rep": -18, "hook": "You extract triple coin from desperate buyers in #place#, earning bitter tavern songs."},
-	],
-	"feud": [
-		{"choice_id": "broker_peace", "category": "diplomatic", "approach": "mediate", "label": "Mediate Peace Over One Table", "deed": "Mediate", "consequence": "feud.peace", "coin": 65, "fame": 0.55, "infamy": 0.0, "rep": 20, "hook": "#subject0# and #subject1# reset the boundary stone together in #place#."},
-		{"choice_id": "win_by_force", "category": "violent", "approach": "fight", "label": "Drive the Rival House Out by Force", "deed": "Assault", "consequence": "feud.won_by_force", "coin": 100, "fame": 0.35, "infamy": 0.3, "rep": -4, "hook": "One family quits #place# under threat of steel, seeding a generational grudge."},
-		{"choice_id": "play_both_sides", "category": "dark", "approach": "side_with_other", "label": "Take Silver From Both Houses", "deed": "Betray", "consequence": "template.played_both", "coin": 170, "fame": 0.0, "infamy": 0.5, "rep": -22, "hook": "Both hearths in #place# discover your double bargain, escalating local mistrust."},
-		{"choice_id": "win_by_law", "category": "lawful", "approach": "expose", "label": "Lay Boundary Proof Before the #official#", "deed": "Accuse", "consequence": "feud.won_by_law", "coin": 70, "fame": 0.4, "infamy": 0.0, "rep": 12, "hook": "The #official#'s decree settles the boundary dispute in #place# under realm law."},
-	],
-	"threat": [
-		{"choice_id": "parley_relocate", "category": "diplomatic", "approach": "persuade", "label": "Parley and Relocate the Desperate Band", "deed": "Spared", "consequence": "threat.cleared_mercy", "coin": 70, "fame": 0.5, "infamy": 0.0, "rep": 18, "hook": "The raiders at #site# lay down arms and settle peacefully, echoing in future callbacks."},
-		{"choice_id": "slay_captain", "category": "violent", "approach": "fight", "label": "Assault #site# and Slay the Captain", "deed": "Kill", "consequence": "threat.leader_slain", "coin": 120, "fame": 0.75, "infamy": 0.05, "rep": 24, "hook": "#leader# falls at #site#, reopening roads to #place# and adding a deed to your blade."},
-		{"choice_id": "bribe_redirect", "category": "dark", "approach": "bribe", "label": "Pay Off #occupant# to Raid Another Road", "deed": "Bribe", "consequence": "threat.paid_off", "coin": 135, "fame": 0.05, "infamy": 0.35, "rep": -10, "hook": "#occupant# leave #place# alone and shift their raids onto #other_town# instead."},
-		{"choice_id": "sanctify_ground", "category": "lawful", "approach": "sanctify", "label": "Hallow #site# and Drive Out the Shadow", "deed": "Consecrate", "consequence": "threat.sanctified", "coin": 85, "fame": 0.6, "infamy": 0.0, "rep": 20, "hook": "Consecrated stone at #site# silences nocturnal raids near #place#."},
-	],
-	"debt": [
-		{"choice_id": "persuade_forgive", "category": "diplomatic", "approach": "persuade", "label": "Persuade #creditor# to Forgive the Ledger", "deed": "Spared", "consequence": "debt.forgiven", "coin": 55, "fame": 0.45, "infamy": 0.0, "rep": 18, "hook": "#creditor# tears the debt page in #place#, earning lasting loyalty from #debtor#'s hearth."},
-		{"choice_id": "collect_force", "category": "violent", "approach": "threaten", "label": "Enforce Seizure by Intimidation", "deed": "Threaten", "consequence": "debt.collected", "coin": 110, "fame": 0.15, "infamy": 0.25, "rep": -8, "hook": "Bailiffs haul out #debtor#'s tools in #place# under your watchful glare."},
-		{"choice_id": "burn_ledger_dark", "category": "dark", "approach": "sabotage", "label": "Steal and Burn the Moneylender's Ledger", "deed": "Arson", "consequence": "debt.ledger_burned", "coin": 140, "fame": 0.25, "infamy": 0.4, "rep": -6, "hook": "Smoke rises from the counting-house in #place# as a dozen debts turn to ash."},
-		{"choice_id": "settle_coin", "category": "lawful", "approach": "pay", "label": "Pay Off the Balance in Silver", "deed": "Gift", "consequence": "debt.paid_by_player", "coin": 45, "fame": 0.4, "infamy": 0.0, "rep": 15, "hook": "Your coin settles #debtor#'s balance cleanly before #place#'s court."},
-	],
-	"missing_person": [
-		{"choice_id": "broker_return", "category": "diplomatic", "approach": "persuade", "label": "Listen to #subject# and Broker Terms Home", "deed": "Mediate", "consequence": "missing.let_go", "coin": 65, "fame": 0.45, "infamy": 0.0, "rep": 16, "hook": "You carry honest word back to #place#, sparing #subject# a bitter forced return."},
-		{"choice_id": "rescue_steel", "category": "violent", "approach": "rescue", "label": "Fight Through Captors and Rescue #subject#", "deed": "Rescue", "consequence": "missing.returned", "coin": 115, "fame": 0.75, "infamy": 0.0, "rep": 25, "hook": "You break #subject# free and escort them back to the lit windows of #place#."},
-		{"choice_id": "deceive_kin_dark", "category": "dark", "approach": "deceive", "label": "Cover #subject#'s Trail With a Paid Lie", "deed": "Lie", "consequence": "missing.covered_for", "coin": 150, "fame": 0.05, "infamy": 0.4, "rep": -14, "hook": "A staged keepsake convinces #place# that #subject# vanished for good — until rumour catches up."},
-		{"choice_id": "carry_truth", "category": "lawful", "approach": "inform", "label": "Bring Sworn Word and Token to Kin", "deed": "Inform", "consequence": "missing.found_dead", "coin": 60, "fame": 0.35, "infamy": 0.0, "rep": 10, "hook": "You lay #token# on the hearth in #place# so the family has closure at last."},
-	],
-	"caravan_missing": [
-		{"choice_id": "ransom_recover", "category": "diplomatic", "approach": "pay", "label": "Negotiate Safe Ransom for Drivers and Cargo", "deed": "Trade", "consequence": "caravan.recovered", "coin": 85, "fame": 0.45, "infamy": 0.0, "rep": 18, "hook": "#giver#'s wagons roll into #goal# intact, easing #good# prices immediately."},
-		{"choice_id": "retake_by_steel", "category": "violent", "approach": "fight", "label": "Ambush the Highwaymen and Retake the Wagons", "deed": "Kill", "consequence": "caravan.drivers_saved", "coin": 110, "fame": 0.7, "infamy": 0.05, "rep": 22, "hook": "You cut down the road ambushers and escort #giver#'s bruised drovers back to #goal#."},
-		{"choice_id": "keep_cargo_dark", "category": "dark", "approach": "steal", "label": "Sell #giver#'s #good# in #other_town#", "deed": "Theft", "consequence": "caravan.kept_cargo", "coin": 195, "fame": 0.0, "infamy": 0.55, "rep": -25, "hook": "You divert the recovered cargo to #other_town# for steep coin, ruining #giver#'s ledger."},
-		{"choice_id": "expose_insider", "category": "lawful", "approach": "expose", "label": "Expose the Inside Man to #goal#'s Watch", "deed": "Accuse", "consequence": "caravan.recovered_partial", "coin": 90, "fame": 0.5, "infamy": 0.0, "rep": 15, "hook": "A watch raid catches the double-dealing guard captain and recovers most of the cargo."},
-	],
-	"succession": [
-		{"choice_id": "broker_accord", "category": "diplomatic", "approach": "mediate", "label": "Broker a Shared Council Accord", "deed": "Mediate", "consequence": "succession.brokered_accord", "coin": 95, "fame": 0.7, "infamy": 0.0, "rep": 24, "hook": "Both rival banners lower in #place# as #subject0# takes the seat under a shared charter."},
-		{"choice_id": "press_claim_steel", "category": "violent", "approach": "fight", "label": "Back #subject0# in the Courtyard Clash", "deed": "Kill", "consequence": "succession.won_by_arms", "coin": 135, "fame": 0.65, "infamy": 0.15, "rep": 14, "hook": "Steel decides the hall of #place#, driving the rival claimant into bitter exile."},
-		{"choice_id": "forge_codicil_dark", "category": "dark", "approach": "deceive", "label": "Plant a Forged Sealed Will for Coin", "deed": "Lie", "consequence": "succession.forged_claim", "coin": 210, "fame": 0.1, "infamy": 0.5, "rep": -20, "hook": "A counterfeit wax seal sways the heralds of #place# — and leaves a blackmail thread behind."},
-		{"choice_id": "expose_bribes", "category": "lawful", "approach": "expose", "label": "Expose Bought Votes Before the #official#", "deed": "Accuse", "consequence": "template.giver_exposed", "coin": 85, "fame": 0.55, "infamy": 0.0, "rep": 18, "hook": "Disqualified by proof of bribery, the scheming claimant loses standing across #place#."},
-	],
-	"plot_forming": [
-		{"choice_id": "talk_plotters_down", "category": "diplomatic", "approach": "persuade", "label": "Convince the Plotters to Disband Quietly", "deed": "Spared", "consequence": "dark.cult_broken_quietly", "coin": 75, "fame": 0.5, "infamy": 0.0, "rep": 18, "hook": "Wavering conspirators burn their lists in #place#, averting bloodshed without trials."},
-		{"choice_id": "raid_cellar_force", "category": "violent", "approach": "fight", "label": "Storm the Midnight Cellar by Steel", "deed": "Kill", "consequence": "plot.crushed", "coin": 125, "fame": 0.7, "infamy": 0.1, "rep": 20, "hook": "Your raid scatters the spear-stockpile beneath #place# before the feast bell rings."},
-		{"choice_id": "join_plot_dark", "category": "dark", "approach": "side_with_other", "label": "Sell Out the Watch and Join the Coup", "deed": "Betray", "consequence": "plot.joined_betrayed", "coin": 220, "fame": 0.05, "infamy": 0.6, "rep": -26, "hook": "Tipped off by your hand, the conspirators seize the hall of #place# before sunrise."},
-		{"choice_id": "expose_cipher", "category": "lawful", "approach": "expose", "label": "Deliver the Cipher Ledger to the #official#", "deed": "Accuse", "consequence": "plot.exposed", "coin": 95, "fame": 0.6, "infamy": 0.0, "rep": 22, "hook": "Armed with your cipher, #place#'s garrison arrests the ringleaders cleanly."},
-	],
-	"ambition_blocked": [
-		{"choice_id": "broker_partnership", "category": "diplomatic", "approach": "mediate", "label": "Broker a Shared Mill Charter", "deed": "Mediate", "consequence": "ambition.mediated", "coin": 70, "fame": 0.5, "infamy": 0.0, "rep": 19, "hook": "#wanting# and #subject# sign a joint ledger in #place#, lifting local craft output."},
-		{"choice_id": "coerce_holding", "category": "violent", "approach": "threaten", "label": "Force #subject# to Yield by Steel", "deed": "Threaten", "consequence": "ambition.coerced", "coin": 110, "fame": 0.25, "infamy": 0.3, "rep": -10, "hook": "#subject# signs over the lease under threat, souring #place#'s guild mood."},
-		{"choice_id": "bribe_boundary_dark", "category": "dark", "approach": "bribe", "label": "Bribe the #official# to Redraw the Mark", "deed": "Bribe", "consequence": "ambition.bribed_reeve", "coin": 165, "fame": 0.05, "infamy": 0.45, "rep": -16, "hook": "A quiet purse shifts the boundary stones of #place# overnight, sowing rumours of corruption."},
-		{"choice_id": "fund_buyout", "category": "lawful", "approach": "pay", "label": "Bridge the Buyout Sum in Honest Silver", "deed": "Gift", "consequence": "debt.paid_by_player", "coin": 60, "fame": 0.45, "infamy": 0.0, "rep": 16, "hook": "Fair silver closes the deal cleanly and wins you a grateful patron in #place#."},
-	],
-	"heresy": [
-		{"choice_id": "broker_tolerance", "category": "diplomatic", "approach": "sanctify", "label": "Hallow the Shrine and Broker Tolerance", "deed": "Consecrate", "consequence": "heresy.tolerated", "coin": 80, "fame": 0.6, "infamy": 0.0, "rep": 22, "hook": "The parish of #place# lowers its torches as the wayshrine glows warm once more."},
-		{"choice_id": "disperse_zealots", "category": "violent", "approach": "fight", "label": "Break Up the Gathering at #rite_site#", "deed": "Kill", "consequence": "heresy.dispersed", "coin": 115, "fame": 0.45, "infamy": 0.2, "rep": 8, "hook": "Steel scatters the midnight circle outside #place#, restoring stern orthodoxy."},
-		{"choice_id": "cover_cult_dark", "category": "dark", "approach": "deceive", "label": "Shield the Secret Circle for a Cut", "deed": "Lie", "consequence": "heresy.covered_cult", "coin": 180, "fame": 0.0, "infamy": 0.5, "rep": -22, "hook": "Forged temple writs misdirect the wardens while the standing stones outside #place# hum on."},
-		{"choice_id": "expose_true_cause", "category": "lawful", "approach": "expose", "label": "Expose the True Mischief Behind the Blame", "deed": "Accuse", "consequence": "dark.witch_saved", "coin": 90, "fame": 0.65, "infamy": 0.0, "rep": 24, "hook": "You uncover the poisoned well in #place#, halting a mob before an innocent soul hangs."},
-	],
-	"siege": [
-		{"choice_id": "smuggle_and_parley", "category": "diplomatic", "approach": "deliver", "label": "Run #good# Inside and Parley a Truce", "deed": "Gift", "consequence": "siege.relieved_parley", "coin": 110, "fame": 0.75, "infamy": 0.0, "rep": 26, "hook": "Relief supplies through the east drain buy #place# the leverage to sign an honourable truce."},
-		{"choice_id": "lead_dawn_sally", "category": "violent", "approach": "fight", "label": "Lead a Dawn Sally Against the Command Tent", "deed": "Kill", "consequence": "siege.sally_victory", "coin": 150, "fame": 0.9, "infamy": 0.05, "rep": 28, "hook": "Your dawn charge shatters the besieging banners and throws open the high road to #place#."},
-		{"choice_id": "open_postern_dark", "category": "dark", "approach": "side_with_other", "label": "Unbar the Postern Gate for Besieger Coin", "deed": "Betray", "consequence": "siege.postern_betrayal", "coin": 250, "fame": 0.0, "infamy": 0.7, "rep": -32, "hook": "You unbar #place#'s postern before dawn; the town changes banners and curses your name."},
-		{"choice_id": "burn_siege_stores", "category": "lawful", "approach": "sabotage", "label": "Torch the Besiegers' Supply Wagons", "deed": "Arson", "consequence": "threat.cleared_force", "coin": 125, "fame": 0.65, "infamy": 0.1, "rep": 18, "hook": "With their camp stores in smoke, the besiegers break camp and withdraw from #place#."},
-	],
-	"lost_item": [
-		{"choice_id": "buy_or_persuade", "category": "diplomatic", "approach": "persuade", "label": "Persuade the Holder to Return the #item#", "deed": "Trade", "consequence": "lost_item.returned_fair", "coin": 75, "fame": 0.45, "infamy": 0.0, "rep": 18, "hook": "You trace the #item# across #place# and bring it back to #giver# without a drop of blood."},
-		{"choice_id": "reclaim_by_steel", "category": "violent", "approach": "fight", "label": "Corner the Thieves and Reclaim the #item#", "deed": "Kill", "consequence": "lost_item.reclaimed_force", "coin": 105, "fame": 0.6, "infamy": 0.05, "rep": 20, "hook": "You scatter the cutpurses behind the #tavern# and return #giver#'s heirloom with a new history line."},
-		{"choice_id": "fence_heirloom_dark", "category": "dark", "approach": "steal", "label": "Fence the #item# to a Private Collector", "deed": "Theft", "consequence": "lost_item.fenced_dark", "coin": 190, "fame": 0.0, "infamy": 0.5, "rep": -22, "hook": "You pocket a steep collector's purse in #other_town# while #giver# searches #place# in vain."},
-		{"choice_id": "watch_seizure", "category": "lawful", "approach": "expose", "label": "Turn the Fence's Ledger Over to the Watch", "deed": "Accuse", "consequence": "template.giver_exposed", "coin": 80, "fame": 0.5, "infamy": 0.0, "rep": 15, "hook": "The watch raids the backroom in #place# and restores the #item# by lawful warrant."},
-	],
-	"fire": [
-		{"choice_id": "bucket_line", "category": "diplomatic", "approach": "labour", "label": "Hold the Bucket Chain and Cut a Firebreak", "deed": "Extinguish", "consequence": "fire.doused_buckets", "coin": 60, "fame": 0.55, "infamy": 0.0, "rep": 22, "hook": "Your firebreak halts the blaze in #place#, saving the neighbouring cottages."},
-		{"choice_id": "rescue_smoke", "category": "violent", "approach": "rescue", "label": "Charge Into the Smoke to Pull Folk Out", "deed": "Rescue", "consequence": "fire.rescued_trapped", "coin": 85, "fame": 0.8, "infamy": 0.0, "rep": 26, "hook": "You carry trapped townsfolk clear of #place#'s burning #building# before the roof collapses."},
-		{"choice_id": "loot_ashes_dark", "category": "dark", "approach": "steal", "label": "Strip the Storeroom Under Cover of Smoke", "deed": "Theft", "consequence": "fire.looted_ashes", "coin": 155, "fame": 0.0, "infamy": 0.55, "rep": -24, "hook": "While bells clang in #place#, you empty the smoke-filled strongbox and slip away."},
-	],
-	"opportunity": [
-		{"choice_id": "win_fair_contest", "category": "diplomatic", "approach": "persuade", "label": "Compete Cleanly and Claim #prize#", "deed": "Gift", "consequence": "opportunity.won_fair", "coin": 85, "fame": 0.55, "infamy": 0.0, "rep": 16, "hook": "You outpace #rival# on the green of #place# and carry off #prize# to tavern cheers."},
-		{"choice_id": "clear_old_ruin", "category": "violent", "approach": "fight", "label": "Fight Through the Ruin for the Hoard", "deed": "Kill", "consequence": "opportunity.cleared_ruin", "coin": 120, "fame": 0.65, "infamy": 0.0, "rep": 14, "hook": "You clear the forgotten barrow near #place# and bring its ancient keepsake into the light."},
-		{"choice_id": "rig_wager_dark", "category": "dark", "approach": "deceive", "label": "Rig the Wager Pot Against #rival#", "deed": "Lie", "consequence": "opportunity.rigged_wager", "coin": 175, "fame": 0.05, "infamy": 0.45, "rep": -16, "hook": "Weighted odds at the #tavern# fill your purse at #rival#'s expense in #place#."},
-	],
-}
+## Resolution branch definitions per Situation kind (3+ categories each: diplomatic, violent, dark/deceptive,
+## lawful/expose) are theme data: data/themes/<theme>/quests/resolution_branches.json ("kinds"), read through
+## ThemeData. Rows keep their order, so seeded picks are unchanged.
+const RESOLUTION_BRANCHES_REL := "quests/resolution_branches.json"
 
 var catalog: _Catalog
 var world_seed: int = 1
@@ -727,7 +626,7 @@ func resolve_moot(quest_id: String, solver_label: String, cause_summary: String,
 		"chronicle_line": String((q.get("surfaces", {}) as Dictionary).get("giver_moot", clean_cause)),
 		"worldline_hook": clean_cause,
 		"callback_days": 5,
-		"callback_summary": "Tavern talk in %s recalls how %s handled the trouble before you reached the gate." % [String(q.get("settlement_name", "town")), clean_solver],
+		"callback_summary": String(beat_prose().get("callback_summary", "%s: %s")) % [String(q.get("settlement_name", "town")), clean_solver],
 	}
 
 	q["state"] = "moot"
@@ -805,7 +704,7 @@ func tick_quest(quest_id: String, current_tick: int, world_stress: float = 0.0, 
 
 		var sid := int(q.get("situation_id", 0))
 		if moot_enabled and _Rng.draw_chance(world_seed, sid, _Rng.STREAM_QST_MOOT, current_tick, 9, 0.55):
-			var solver := String(_Rng.pick_from(["the town watch", "a passing guild convoy", "a rival adventurer", "the parish elder"], world_seed, sid, _Rng.STREAM_QST_MOOT, current_tick, 10))
+			var solver := String(_Rng.pick_from(_prose_list("moot_solvers", ["a neighbour"]), world_seed, sid, _Rng.STREAM_QST_MOOT, current_tick, 10))
 			var mres := resolve_moot(quest_id, solver, "%s resolved the trouble in %s on their own." % [solver, String(q.get("settlement_name", "town"))], current_tick)
 			return {"ok": bool(mres["ok"]), "transition": "moot", "prev_stage": prev_stage, "stage": "closed", "stage_changed": true}
 		else:
@@ -1205,8 +1104,28 @@ func _trigger_complication_if_ready(q: Dictionary, current_tick: int, force_pick
 	q["active_complication"] = ce.duplicate(true)
 
 
+## The active theme's resolution branches per situation kind (shared; do not change it).
+static func resolution_branches() -> Dictionary:
+	var k: Variant = _ThemeData.table(RESOLUTION_BRANCHES_REL).get("kinds", {})
+	return k if k is Dictionary else {}
+
+
+## The active theme's beat-engine prose beside the branches (same file, "prose"): the callback line (`%s` place,
+## solver), who settles a quest left alone, contest prizes, the fallback official. Shared; do not change it.
+static func beat_prose() -> Dictionary:
+	var v: Variant = _ThemeData.table(RESOLUTION_BRANCHES_REL).get("prose", {})
+	return v if v is Dictionary else {}
+
+
+static func _prose_list(key: String, fallback: Array) -> Array:
+	var v: Variant = beat_prose().get(key, fallback)
+	return v if v is Array and not (v as Array).is_empty() else fallback
+
+
 func _build_resolution_options(sit_kind: String, sid: int, bindings: Dictionary, bundle: Dictionary) -> Array[Dictionary]:
-	var defs: Array = KIND_RESOLUTION_BRANCHES.get(sit_kind, KIND_RESOLUTION_BRANCHES["shortage"])
+	var kinds: Dictionary = resolution_branches()
+	var defs_v: Variant = kinds.get(sit_kind, kinds.get("shortage", []))
+	var defs: Array = defs_v if defs_v is Array else []
 	var app_pitches: Dictionary = bundle.get("approaches", {}) if bundle.get("approaches") is Dictionary else {}
 	var out: Array[Dictionary] = []
 	for bi in defs.size():
@@ -1269,14 +1188,14 @@ func _build_bindings(
 			var ln: Dictionary = locals[_Rng.draw_int_range(world_seed, sid, _Rng.STREAM_QST_BEAT, 1, 0, 0, locals.size() - 1)]
 			giver_name = String(ln.get("name", ""))
 	if giver_name.is_empty():
-		giver_name = String(_Rng.pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 2, 0))
+		giver_name = String(_Rng.pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 2, 0))
 
 	var subj0 := String(sit.get("subject0_name", ""))
 	var subj1 := String(sit.get("subject1_name", ""))
 	if subj0.is_empty():
-		subj0 = String(_Rng.pick_from(MALE_GIVEN_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 3, 0)) + " of " + place_name
+		subj0 = String(_Rng.pick_from(_QuestNames.male_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 3, 0)) + " of " + place_name
 	if subj1.is_empty():
-		subj1 = String(_Rng.pick_from(FEMALE_GIVEN_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 4, 0)) + " of " + place_name
+		subj1 = String(_Rng.pick_from(_QuestNames.female_given_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 4, 0)) + " of " + place_name
 
 	var good_idx := clampi(subkind, 0, _Catalog.BASIC8_GOODS.size() - 1) if sit_kind in ["shortage", "caravan_missing", "siege"] else 0
 	var good_theme_id: String = _Catalog.BASIC8_GOODS[good_idx]
@@ -1296,9 +1215,9 @@ func _build_bindings(
 	if occ_pool.is_empty():
 		occ_pool = ["wolves"] if (sit_kind == "threat" and subkind == 1) else ["bandits"]
 	var occupant_name := String(_Rng.pick_from(occ_pool, world_seed, sid, _Rng.STREAM_QST_BEAT, 6, 0))
-	var official_name := String(_Rng.pick_from(roles_nouns.get("official", ["reeve"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 7, 0))
-	var tavern_name := String(_Rng.pick_from(TAVERN_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 8, 0))
-	var rival_name := String(_Rng.pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 9, 0))
+	var official_name := String(_Rng.pick_from(roles_nouns.get("official", _prose_list("official_fallback", ["elder"])), world_seed, sid, _Rng.STREAM_QST_BEAT, 7, 0))
+	var tavern_name := String(_Rng.pick_from(_QuestNames.meeting_house_names_bare(), world_seed, sid, _Rng.STREAM_QST_BEAT, 8, 0))
+	var rival_name := String(_Rng.pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 9, 0))
 	var cart_units: Dictionary = catalog.nouns.get("cart_unit", {}) if catalog.nouns.get("cart_unit") is Dictionary else {}
 	var cart_word := String(cart_units.get(good_tag, cart_units.get("default", "cartload")))
 	var clock_words: Dictionary = catalog.nouns.get("clock_words", {}) if catalog.nouns.get("clock_words") is Dictionary else {}
@@ -1322,8 +1241,8 @@ func _build_bindings(
 		cult_name = String(cd.get("name", cult_name))
 		cult_symbol = String(cd.get("symbol", cult_symbol))
 
-	var site_name := ("The Wolf Ridge above %s" % place_name) if (sit_kind == "threat" and subkind == 1) else ("%s Outskirts" % place_name)
-	var prize_name := String(_Rng.pick_from(["a prize ram", "a silver cup", "a champion's purse"], world_seed, sid, _Rng.STREAM_QST_BEAT, 25, 0))
+	var site_name := (String(beat_prose().get("site_wolf_ridge", "%s")) % place_name) if (sit_kind == "threat" and subkind == 1) else (String(beat_prose().get("site_outskirts", "%s")) % place_name)
+	var prize_name := String(_Rng.pick_from(_prose_list("contest_prizes", ["a prize"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 25, 0))
 
 	return {
 		"place": place_name,
@@ -1465,8 +1384,8 @@ static func _stance_for_stage(stage_tok: String, quest_state: String) -> String:
 
 static func _match_possessive_pronoun(text: String, person_name: String) -> String:
 	var given := person_name.split(" ")[0]
-	if given in FEMALE_GIVEN_NAMES:
+	if given in _QuestNames.female_given_names():
 		return text.replace("what is his.", "what is hers.")
-	if given in MALE_GIVEN_NAMES:
+	if given in _QuestNames.male_given_names():
 		return text.replace("what is hers.", "what is his.")
 	return text.replace("what is his.", "what is theirs.").replace("what is hers.", "what is theirs.")

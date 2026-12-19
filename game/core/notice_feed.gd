@@ -48,7 +48,9 @@ func load_channels(channels_path: String = "") -> Dictionary:
 	not_surfaced.clear()
 
 	var target := channels_path if channels_path != "" else DataRoot.surfacing_path()
-	var parsed: Variant = DataRoot.load_json(target)
+	# The default table is read through the layered resolver (docs/prod/packs/DESIGN.md): the same document as
+	# DataRoot unless a theme override or a data pack touches it. An explicit path is read as given.
+	var parsed: Variant = DataRoot.load_json(target) if channels_path != "" else DataPacks.load_json("surfacing/channels.json")
 	if not (parsed is Dictionary):
 		return {"ok": false, "error": "cannot load surfacing channels from %s" % target, "count": 0}
 	var root: Dictionary = parsed
@@ -332,6 +334,42 @@ func push_event(player_slot: int, event_kind: String, ctx: Dictionary = {}) -> D
 	return _route_entry(player_slot, entry, ctx)
 
 
+## Lane M: a notice the world itself has no event for (a herald's proclamation, a levy, refugees at the gate), told
+## to `player_slot` now: an on-screen notice, the journal, and the board of `ctx.settlement_id`. `entry_key` is the
+## channels.json entry it is closest to ("event.WarDeclared") or its own key ("event.Levy"); an unknown key routes as
+## a `now` entry on the notice board. ctx: as push_event (text, settlement_id, tick, now_ms, importance, event_id).
+func push_notice(player_slot: int, entry_key: String, ctx: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {"ok": false, "routed": "invalid_slot", "error": "unregistered or invalid player_slot %d" % player_slot}
+	var k := entry_key if entry_key.contains(".") else ("event." + entry_key)
+	var entry: Dictionary = (_event_entries.get(k, {}) as Dictionary).duplicate(true)
+	if entry.is_empty():
+		entry = {"key": k, "block": "world_events", "urgency": "now", "toast_when": "",
+			"channels": ["on_screen_notice", "notice_board", "chronicle_page", "news_on_arrival"]}
+	entry["urgency"] = "now"
+	var channels: Array = entry.get("channels", [])
+	if not ("notice_board" in channels):
+		channels.append("notice_board")
+	entry["channels"] = channels
+	var c := ctx.duplicate()
+	c["toast_when_override"] = true
+	return _route_entry(player_slot, entry, c)
+
+
+## Ingests a notice the game reads from Chronicle STATE because the Chronicle emits no Event for it (a caravan's
+## arrival: OP_CARAVAN_ARRIVE emits none). `entry_key` must not shadow a channels.json entry; the entry is built here
+## ({urgency, channels, toast_when}) and routed exactly like a world event for that slot.
+func push_presented(player_slot: int, entry_key: String, entry: Dictionary, ctx: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {"ok": false, "routed": "invalid_slot", "error": "unregistered or invalid player_slot %d" % player_slot}
+	if _event_entries.has(entry_key) or _deed_entries.has(entry_key):
+		return {"ok": false, "routed": "unknown", "error": "%s is a channels.json entry; use push_event" % entry_key}
+	var rec := entry.duplicate(true)
+	rec["key"] = entry_key
+	rec["block"] = "presented"
+	return _route_entry(player_slot, rec, ctx)
+
+
 ## Ingests a situation stage change or close for a player slot.
 func push_situation(player_slot: int, situation_kind: String, stage: String, ctx: Dictionary = {}) -> Dictionary:
 	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
@@ -362,6 +400,10 @@ func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dicti
 
 	if urgency == "background":
 		return {"ok": true, "routed": "background", "entry_key": entry_key}
+	# Lane M (realm-aware routing): news of the player's own realm (a peace, a new ruler) is told now, not on the next
+	# visit to the capital. `force_now` lifts a `next_visit` entry to `now`; the caller decides with toast_when_override.
+	if urgency == "next_visit" and bool(ctx.get("force_now", false)):
+		urgency = "now"
 
 	# Check `now` urgency: evaluate toast_when; if false, fall through to `next_visit`.
 	if urgency == "now":

@@ -127,6 +127,11 @@ static func canonical_biome_ids(dir: String = "", include_underground: bool = tr
 
 
 static func _read_json_file(abs_or_res_path: String) -> Dictionary:
+	var layered := DataPacks.overlaid_rel(abs_or_res_path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		return merged if merged is Dictionary else {}
 	if not FileAccess.file_exists(abs_or_res_path):
 		return {}
 	var raw := FileAccess.get_file_as_string(abs_or_res_path)
@@ -173,7 +178,7 @@ func list_biome_ids(include_underground: bool = true, include_overlays: bool = t
 
 func has_biome(id: String) -> bool:
 	var clean := id.strip_edges()
-	return clean != "" and FileAccess.file_exists(data_dir.path_join(clean + ".json"))
+	return clean != "" and DataPacks.file_exists(data_dir.path_join(clean + ".json"))
 
 
 func _register(name: String, g: Dictionary) -> Array:

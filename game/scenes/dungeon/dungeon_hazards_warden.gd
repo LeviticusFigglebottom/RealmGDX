@@ -1505,7 +1505,7 @@ func open_trap_disarm_panel(trap_id: String, slot_id: int = 0) -> Dictionary:
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "Opened %s disarm overlay." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
+	_play_ui_cue(&"ui_panel_open", sid, "You kneel by the %s to work it loose." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
 	_refresh_overlay_ui()
 	panel_opened.emit("trap", trap_id, sid)
 	return {
@@ -1927,6 +1927,17 @@ func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:
 	light.omni_range = 7.4
 	light.shadow_enabled = false
 	root_n.add_child(light)
+	# Banked embers (round twelve): an unlit brazier still glows dull red in its bowl, so a passage whose brazier is
+	# not lit yet reads as dim, not black (the play-through walked into a pitch-black north-west passage). Its own light,
+	# not the brazier's: lighting the brazier is still the change from dim to bright, and the brazier's light stays 0.
+	var embers := OmniLight3D.new()
+	embers.name = "BrazierEmbers_%s" % brazier_id
+	embers.position = Vector3(0.0, 1.05, 0.0)
+	embers.light_color = Color("#c2481e")
+	embers.light_energy = 0.55
+	embers.omni_range = 5.0
+	embers.shadow_enabled = false
+	root_n.add_child(embers)
 
 	if collision_enabled:
 		var body := StaticBody3D.new()

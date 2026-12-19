@@ -95,6 +95,10 @@ func _mount_feel() -> void:
 		# spots it did.
 		interior_view.rooms.append(dungeon.global_transform * AABB(lo, hi - lo))
 	c.enter_interior(interior_view)
+	# Round eleven: the vault's hero had no lock-on in the vault (his targeter knew of no foes there): the bones are its
+	# candidates, as the valley's dungeon foes are the valley hero's.
+	if c.lock != null:
+		c.lock.add_provider(func(slot: int) -> Array: return bestiary.get_lock_on_candidates(slot) if bestiary != null else [])
 	_view_on = c
 
 

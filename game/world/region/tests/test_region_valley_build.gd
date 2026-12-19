@@ -70,6 +70,10 @@ func _run() -> void:
 		_ok(int(c["mesh"]) > want and int(c["multimesh"]) > 0, "round %s: %d blocks live in %d ms; %d meshes (%d vertices), %d MultiMeshes (%d instances), %d water meshes, %d bridges, %d stand-ins" % [spot[0], want, Time.get_ticks_msec() - t, int(c["mesh"]), int(c["verts"]), int(c["multimesh"]), int(c["instances"]), int(c["water"]), int(c["bridge"]), int(c["proxy"])])
 		if spot[0] == "the farmstead":
 			var st: Dictionary = rg.design.sites[0]
+			var run: RegionPager.SiteRun = rg.site_runs[0]
+			var t2 := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - t2 < 120000 and run.state != RegionPager.LIVE:
+				await process_frame
 			var node := rg.find_child("Site_%s" % String(st["id"]), true, false)
 			var meshes := 0
 			var bare := 0
@@ -83,7 +87,8 @@ func _run() -> void:
 								bare += 1
 					elif ch is OmniLight3D:
 						lights += 1
-			_ok(node != null and meshes >= (st["parts"] as Array).size() + 1 and bare == 0, "the farmstead's craft is drawn: %d meshes (its %d parts and the hedge), %d surfaces without a material, %d lights" % [meshes, (st["parts"] as Array).size(), bare, lights])
+			var merged := node != null and node.get_node_or_null(^"SiteMesh") != null
+			_ok(node != null and bare == 0 and ((merged and meshes <= 2) or meshes >= (st["parts"] as Array).size() + 1), "the farmstead's craft is drawn %d ms after its block: %d meshes (%s), %d surfaces without a material, %d lights" % [Time.get_ticks_msec() - t2, meshes, "its parts and hedge merged per material" if merged else "its %d parts and the hedge" % (st["parts"] as Array).size(), bare, lights])
 		elif spot[0] != "the crossroads":
 			_ok(int(c["water"]) > 0 and int(c["bridge"]) > 0, "the river and the bridge are there: its deck is ground at %.2f m (water %.2f m)" % [vw.ground_y_at(p.x, p.z), vw.query_water_y(Vector3(p.x + 0.0, 0.0, p.z))])
 	var jobs: Array = rg.stats["block_job_ms"]

@@ -1250,6 +1250,7 @@ func _process(dt: float) -> void:
 	if _lod_timer > 0.0:
 		return
 	_lod_timer = 0.25
+	_follow_the_night()
 	var focus: Array[Vector3] = []
 	if focus_fn.is_valid():
 		focus = focus_fn.call()
@@ -1259,6 +1260,63 @@ func _process(dt: float) -> void:
 	_shadows_by_distance(_craft_cells, focus, CRAFT_SHADOW_M)
 	_shadows_by_distance(_relief_tiles, focus, RELIEF_SHADOW_M)
 	_cull_from_outside(focus)
+
+
+## First look, round ten (lead): lit windows carry further at night. As night falls (AtmosphereRig's night factor) the
+## valley's one glow mesh (window panes, lamp panes, embers) burns up to NIGHT_GLOW_ENERGY, so a lit window reads from
+## across the valley, and each building's own window light reaches NIGHT_LIGHT_REACH times as far, so its pool lies
+## out on the road. Only the range: CraftCellPatch owns the lights' energy (a burnt house goes dark). The perf lane's
+## culling rules stand: no shadows, the same distance_fade_begin (LIGHT_FADE_M) and fade length, and no new lights.
+## By day nothing changes.
+const NIGHT_GLOW_ENERGY := 1.8
+const NIGHT_LIGHT_REACH := 1.6
+var night_t := 0.0                  # what the window lights were last set to (0 by day, 1 in full night)
+const WINDOW_LIGHTS := &"window_light"   # every building's prefab light: this file's, SettlementDress's, RegionSites'
+var _lights_seen := -1               # how many were in the group when last set (a page streamed in: set the new ones)
+var _rig_host: Object = null        # the node holding `atmosphere_rig` (LivingValley), found once
+var night_override := -1.0          # tools (first_look `nightab`): >= 0 holds the windows at that night factor
+
+
+func _follow_the_night() -> void:
+	if night_override >= 0.0:
+		set_night(night_override)
+		return
+	if _rig_host == null or not is_instance_valid(_rig_host):
+		_rig_host = null
+		var n: Node = get_parent()
+		while n != null:
+			if &"atmosphere_rig" in n:
+				_rig_host = n
+				break
+			n = n.get_parent()
+		if _rig_host == null:
+			return
+	var rig: Variant = _rig_host.get(&"atmosphere_rig")
+	if not (rig is AtmosphereRig) or not is_instance_valid(rig):
+		return
+	var count := get_tree().get_node_count_in_group(WINDOW_LIGHTS)
+	set_night((rig as AtmosphereRig).get_night_factor(), count != _lights_seen)
+
+
+## Sets the lit windows for night factor `t` (0 day .. 1 night); a step under 0.02 is let be.
+func set_night(t: float, force := false) -> void:
+	t = clampf(t, 0.0, 1.0)
+	if not force and absf(t - night_t) < 0.02 and not (t == 0.0 and night_t != 0.0) and not (t == 1.0 and night_t != 1.0):
+		return
+	night_t = t
+	glow_material().set_shader_parameter(&"energy", lerpf(1.0, NIGHT_GLOW_ENERGY, t))
+	var reach := lerpf(1.0, NIGHT_LIGHT_REACH, t)
+	if not is_inside_tree():
+		return
+	var lights := get_tree().get_nodes_in_group(WINDOW_LIGHTS)
+	_lights_seen = lights.size()
+	for l: Node in lights:
+		var ol := l as OmniLight3D
+		if ol == null:
+			continue
+		if not ol.has_meta(&"day_range"):
+			ol.set_meta(&"day_range", ol.omni_range)
+		ol.omni_range = float(ol.get_meta(&"day_range")) * reach
 
 
 ## P1 perf (round eight): with the region on (ring_design), Belorgard seen from another page is drawn as the region
@@ -1642,6 +1700,7 @@ func _build_dressing(between := Callable()) -> void:
 				ol.distance_fade_length = 10.0
 				ol.position = xf * (l["pos"] as Vector3)
 				ol.set_meta(&"craft_site", i)          # CraftCellPatch: a changed building's lights change with it
+				ol.add_to_group(WINDOW_LIGHTS)
 				root.add_child(ol)
 				light_n += 1
 		var node := Node3D.new()

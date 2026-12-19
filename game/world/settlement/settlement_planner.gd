@@ -17,6 +17,7 @@ extends RefCounted
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
+const _HamletTheme := preload("res://world/hamlet/hamlet_theme.gd")
 const RULES_REL := "world/settlement_rules.json"
 const CULTURES_REL := "cultures/_index.json"
 
@@ -62,11 +63,11 @@ static func biome_settlement(biome_id: String) -> Dictionary:
 	if hit is Dictionary:
 		return hit
 	var out := {}
-	var p := DataRoot.biomes_dir().path_join(biome_id + ".json")
-	if FileAccess.file_exists(p):
-		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
-		if v is Dictionary and (v as Dictionary).get("settlement") is Dictionary:
-			out = (v as Dictionary)["settlement"]
+	# Through DataRoot.load_json so a theme or pack layer is seen (docs/prod/packs/README.md); as shipped it is the
+	# same FileAccess + JSON read of the core file, null when the file is missing or not JSON.
+	var v: Variant = DataRoot.load_json(DataRoot.biomes_dir().path_join(biome_id + ".json"))
+	if v is Dictionary and (v as Dictionary).get("settlement") is Dictionary:
+		out = (v as Dictionary)["settlement"]
 	_cache_mutex.lock()
 	_biome_cache[biome_id] = out
 	_cache_mutex.unlock()
@@ -906,14 +907,19 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if String(pf.get("landmark", "")) != "":
 		work.insert(0, String(pf["landmark"]))            # the thing worth the ride stands first, nearest the centre
 	var road_count := int(pf["fit"].get("road_count", 0))
-	if road_count >= int(plots["inn_roads"]) and wealth >= int(plots.get("inn_wealth", 1)) and not work.has("tavern"):
-		work.insert(1 if not work.is_empty() else 0, "tavern")
-	var homes: Array = (tr.get("homes", ["cottage"]) as Array).duplicate()
-	if wealth >= 3 and not homes.has("townhouse"):
-		homes.append("townhouse")
+	# The building types added by rule are the theme's (structures/hamlet_roles.json "settlement_types", HamletTheme).
+	var lodging_type := _HamletTheme.settlement_lodging_type()
+	var lodging_kinds := _HamletTheme.settlement_types("lodging_kinds")   # plan work types that are a house of rest too
+	if lodging_type != "" and road_count >= int(plots["inn_roads"]) and wealth >= int(plots.get("inn_wealth", 1)) and not work.has(lodging_type):
+		work.insert(1 if not work.is_empty() else 0, lodging_type)
+	var homes: Array = (tr.get("homes", _HamletTheme.settlement_types("homes")) as Array).duplicate()
+	if wealth >= 3:
+		for rh: Variant in _HamletTheme.settlement_types("rich_homes"):
+			if not homes.has(rh):
+				homes.append(rh)
 	if wealth == 0:
-		homes.erase("townhouse")
-		homes.erase("shop_house")
+		for ph: Variant in _HamletTheme.settlement_types("poor_drop"):
+			homes.erase(ph)
 	var buildings: Array = []
 	var fields: Array = []
 	var lamps: Array = []
@@ -1000,7 +1006,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			continue
 		if not work.is_empty() and not far_water:
 			type2 = String(work[0])
-			role = "inn" if (type2 == "tavern" or type2 == "inn" or type2 == "wayside_inn") else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
+			role = "inn" if (type2 == lodging_type or lodging_kinds.has(type2)) else "landmark" if type2 == String(pf.get("landmark", "")) else "work"
 		else:
 			var hi := mini(int(RealmRng.draw_f01(cx.s, cx.ent, S_MIX, buildings.size()) * homes.size()), homes.size() - 1)
 			type2 = String(homes[hi])

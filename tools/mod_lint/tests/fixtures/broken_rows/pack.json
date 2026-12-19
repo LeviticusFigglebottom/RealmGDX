@@ -1,0 +1,7 @@
+{
+ "format": "realm-pack/1",
+ "id": "broken_rows",
+ "name": "Rows that must be rejected one by one",
+ "version": "1.0.0",
+ "mystery_key": true
+}

@@ -395,22 +395,16 @@ def test_repo_actions_table_valid_and_covers_game_and_hamlet(tmp_path):
     table_ids = {a["id"] for a in table["actions"]}
     assert pc_action_ids <= table_ids, f"Missing PlayerController actions: {sorted(pc_action_ids - table_ids)}"
 
-    # Every raw KEY_* token still present in spikes/hamlet/scenes/hamlet_demo.gd must exist in actions.json default_keys
-    all_default_keys = {k for a in table["actions"] for k in a["default_keys"]}
-    for rel_gd in ("spikes/hamlet/scenes/hamlet_demo.gd",):
+    # spikes/hamlet and game/ are both fully migrated off raw keys (0 raw-key sites outside the input layer).
+    for rel_gd in ("spikes/hamlet/scenes/hamlet_demo.gd", "spikes/hamlet/scenes/hamlet_pause_menu.gd"):
         hits = il.scan_gdscript_file(os.path.join(REPO, rel_gd), rel_gd)
-        assert hits, f"Expected raw-key sites in {rel_gd}"
-        missing_keys = {h.token for h in hits} - all_default_keys
-        assert not missing_keys, f"Raw keys in {rel_gd} not represented in actions.json: {sorted(missing_keys)}"
+        assert not hits, f"Unexpected raw-key sites in migrated {rel_gd}: {hits}"
 
     # Hold-toggle actions exposed for JOB-032
     assert set(js["summary"]["hold_toggle_actions"]) == {"sprint", "crouch", "attack", "block", "yield", "spell_radial"}
 
-    # Scanner skipped player_controller.gd, catches frozen spikes/hamlet raw-key sites, and guards ALL of game/ at 0 raw keys
+    # Scanner skipped player_controller.gd and guards ALL of game/ and spikes/hamlet at 0 raw keys
     assert "game/actors/player/player_controller.gd" in js["skipped_input_layer"]
     hit_files = {h["file"] for h in js["raw_hits"]}
-    game_raw_files = sorted(f for f in hit_files if f.startswith("game/"))
-    assert game_raw_files == [], f"Unexpected raw-key sites inside game/: {game_raw_files}"
-    assert "spikes/hamlet/scenes/hamlet_demo.gd" in hit_files
-    assert "spikes/hamlet/scenes/hamlet_pause_menu.gd" in hit_files
+    assert hit_files == set(), f"Unexpected raw-key sites: {sorted(hit_files)}"
     assert not any("/tests/" in f for f in hit_files)

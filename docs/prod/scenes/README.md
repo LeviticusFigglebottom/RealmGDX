@@ -5,6 +5,35 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round twelve (2026-12-18), where I stopped
+
+- Done:
+  - Homeward spread at dusk. `HamletSchedule._homeward_rim` and `opts.homeward_spread`: a resident leaving from the
+    green walks out to its rim (118 vox) on their own side, round it in steps of 60 degrees or less, then home.
+  - Road waypoints within 70 vox of the green's centre are dropped for every homeward leg.
+  - Check `homeward_spread` in `test_hamlet_resident_lod` (20/20). It replans the day with the spread off as the
+    negative control. The busiest 4 m cell of the green's middle is crossed by 4 of 50 homeward legs, against 12
+    without the spread.
+  - Merged integration 6453f306.
+  - The p1_ui_detox SETTINGS failure (the test wants 40 prefs; there are 43) is passed to first-look in requests.
+- Play-through tool:
+  - `scenes_lane_frames.gd playthrough` drives the hero by the move and attack actions for 600 s, with a frame every
+    25 s and key stops.
+  - First run: walking works; the trap, loot, seals and way-out stops were reached.
+  - Between stops the straight-line steering pins him in a corner facing stone. It needs path steering (BFS over the
+    vault's floor) before the frames count as a player's walk.
+  - Findings and next steps are in `realm_claude/requests/lead_scenes_r12.md`.
+- Run 2, with breadth-first route steering (frames `r12_play_01`..`08`):
+  - The trap, loot, alcove and seals stops were reached; the way out was not (the stair).
+  - The north-west passage is near black (braziers unlit).
+  - The lens sits in stone in that passage.
+  - The trap hurt line was not yet seen; no fight woke.
+  - Details and owners are in `realm_claude/requests/lead_scenes_r12.md`.
+- Not done yet:
+  - The barrow half (the valley's own dungeon).
+  - Routing the camera and waypost findings to their owners.
+  - Dusk GPU frames of the spread (`hamlet_hours`; the run was queued and has not landed).
+
 ## Round eleven (2026-12-18)
 
 - Merged integration 4881c47a (e0bc45b3; one `--import`, strays cleaned).
