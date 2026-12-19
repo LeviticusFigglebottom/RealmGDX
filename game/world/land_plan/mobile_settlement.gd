@@ -519,7 +519,7 @@ class NomadCampTracker extends RefCounted:
 		var header := {
 			"world_seed": world_seed,
 			"tick": current_tick,
-			"theme_id": "fantasy",
+			"theme_id": ThemeData.active_id(),
 			"registry_hash": RealmRng.hash_string("m12_mobile_settlement/1"),
 			"game_build": "realm-m12-nomad/1",
 			"schema_version": 1,

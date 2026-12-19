@@ -111,7 +111,7 @@ func _gate_n1_schema_and_presets(cfg: _SchemaConfig) -> void:
 	for ep: String in expected_presets:
 		if not cfg.presets_by_id.has(ep):
 			all_six_loaded = false
-	check("N1", bool(load_res["ok"]) and int(load_res["knob_count"]) == 275 and int(load_res["group_count"]) == 25 and int(load_res["preset_count"]) == 6 and all_six_loaded,
+	check("N1", bool(load_res["ok"]) and int(load_res["knob_count"]) == 276 and int(load_res["group_count"]) == 25 and int(load_res["preset_count"]) == 6 and all_six_loaded,
 		"Schema parsed dynamically: %d knobs across %d groups, %d rules, %d biomes, all 6 canonical presets loaded" % [
 			int(load_res.get("knob_count", 0)), int(load_res.get("group_count", 0)),
 			int(load_res.get("rule_count", 0)), int(load_res.get("biome_count", 0)),
@@ -144,10 +144,10 @@ func _gate_n1_schema_and_presets(cfg: _SchemaConfig) -> void:
 			missing_widgets += 1
 		else:
 			types_seen[String((reg[k] as Dictionary)["type"])] = true
-	check("N1", reg.size() == 275 and missing_widgets == 0 and types_seen.size() == 10,
+	check("N1", reg.size() == 276 and missing_widgets == 0 and types_seen.size() == 10,
 		"Schema-generated UI covers 100%% of knobs (%d/275 widgets across all %d schema types, 0 missing)" % [reg.size(), types_seen.size()])
 
-	# Prove true schema dynamism (ZERO hardcoded knob lists): adding a 276th knob renders a 276th widget automatically!
+	# Prove true schema dynamism (ZERO hardcoded knob lists): adding a 277th knob renders a 277th widget automatically!
 	var dyn_cfg := cfg.clone_model()
 	var add_res := dyn_cfg.register_dynamic_knob({
 		"key": "world.test_dynamic_probe",
@@ -165,8 +165,8 @@ func _gate_n1_schema_and_presets(cfg: _SchemaConfig) -> void:
 	var dyn_ui := dyn_cfg.build_ui(dyn_host, {"default_tier": "all", "run_initial_forecast": false})
 	var dyn_reg: Dictionary = dyn_ui["widget_registry"]
 	var dyn_tier_lbl := (dyn_ui["tier_opt"] as OptionButton).get_item_text(0)
-	check("N1", bool(add_res["ok"]) and dyn_reg.size() == 276 and dyn_reg.has("world.test_dynamic_probe") and dyn_tier_lbl == "Basic (30)",
-		"Zero-hardcode dynamism verified: synthetic 276th schema knob automatically rendered widget (%d widgets, tier='%s')" % [dyn_reg.size(), dyn_tier_lbl])
+	check("N1", bool(add_res["ok"]) and dyn_reg.size() == 277 and dyn_reg.has("world.test_dynamic_probe") and dyn_tier_lbl == "Basic (30)",
+		"Zero-hardcode dynamism verified: synthetic 277th schema knob automatically rendered widget (%d widgets, tier='%s')" % [dyn_reg.size(), dyn_tier_lbl])
 	dyn_host.queue_free()
 
 	# Verify [EXPERIMENTAL] badge triggers automatically when outside supported_range and clears inside!

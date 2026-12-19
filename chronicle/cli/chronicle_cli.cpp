@@ -21,6 +21,7 @@
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
+#include "world_sites.h"
 
 using namespace chr;
 
@@ -53,6 +54,7 @@ void usage() {
                          "  [--site <settlement> [--json] [--site-out path]] [--ignite <settlement>@<tick>[:intensity[:delay_h]]]\n"
                          "  [--animals [all|wild|<settlement>|<animal_id>]] [--prices <settlement|all>] [--caravans]\n"
                          "  [--situations [open|all|<settlement>]] [--situations-all] [--why <event_id>]\n"
+                         "  [--sites [all|dungeon|lair|ruin|shrine|battlefield|mass_grave|plague_pit|landmark]] [--poi-events]\n"
                          "  [--stream-scale <stream id, e.g. 0x0903>]  print the stream's chance/spread scale after worldgen and exit\n"
                          "  settlement: numeric id | 0x hex id | s<N> (serial) | hamlet (lowest-id tier-0 settlement at the end) | all\n"
                          "  entity: numeric id | 0x hex id | ruler | rulerN (ruler of realm #N)\n"
@@ -266,7 +268,7 @@ bool read_file(const std::string& p, std::vector<u8>& b) {
 } // namespace
 
 int main(int argc, char** argv) {
-    std::string preset, schema, load_path, vr_key, vr_snap;
+    std::string preset, schema, load_path, vr_key, vr_snap, map_dump;
     u64 seed = 1; i64 years = 100; i64 extra_days = 0; int threads = 8; u32 par_min = 64;
     bool hash = false, quiet = false, summary = false, trace = false, profile = false, rules_only = false, no_rules = false;
     fx min_imp = FXR(5, 10);
@@ -276,8 +278,9 @@ int main(int argc, char** argv) {
     std::string players_path; bool players_reverse = false; i64 delta_year = -1;
     std::vector<u8> delta_base;
     std::string site_ref, site_out; bool site_json = false;
-    std::string animals_ref, prices_ref, situations_ref;
+    std::string animals_ref, prices_ref, situations_ref, sites_ref;
     bool show_animals = false, show_caravans = false, show_situations = false, situations_all = false;
+    bool show_sites = false, show_poi_events = false;
     u64 why_ev = 0;
     i64 stream_scale = -1;                                    // --stream-scale <stream id>: print its 13.3 scales and exit
     for (int i = 1; i < argc; ++i) {
@@ -309,6 +312,7 @@ int main(int argc, char** argv) {
         else if (a == "--ignite") { JournalEntry e; if (!parse_ignite(next(), e)) { usage(); return 2; } nudges.push_back(e); }
         else if (a == "--site") site_ref = next();
         else if (a == "--site-out") site_out = next();
+        else if (a == "--map-dump") map_dump = next();
         else if (a == "--json") site_json = true;
         else if (a == "--animals") {
             show_animals = true;
@@ -328,6 +332,12 @@ int main(int argc, char** argv) {
             if (!v.empty() && v[0] == 'e') why_ev = (u64)make_id(T_EVENT, (u64)std::atoll(v.c_str() + 1));
             else why_ev = std::strtoull(v.c_str(), nullptr, 0);
         }
+        else if (a == "--sites") {
+            show_sites = true;
+            if (i + 1 < argc && argv[i + 1][0] != '-') sites_ref = argv[++i];
+            else sites_ref = "all";
+        }
+        else if (a == "--poi-events") show_poi_events = true;
         else if (a == "--stream-scale") stream_scale = (i64)std::strtoll(next().c_str(), nullptr, 0);
         else { usage(); return 2; }
     }
@@ -379,7 +389,7 @@ int main(int argc, char** argv) {
                                  h.action.empty() ? "" : ("  {" + h.action + "}").c_str());
             if (rr.errors) { std::fprintf(stderr, "config rejected by %d error rule(s) (--no-rules to override)\n", rr.errors); return 1; }
         }
-        ch.create(knobs, seed);
+        if (!ch.create(knobs, seed)) { std::fprintf(stderr, "create: %s\n", ch.world().wd_error.c_str()); return 1; }
         if (stream_scale >= 0) {
             const RngCtx& R = ch.world().R;
             const u32 k = stream_slot((Stream)stream_scale);
@@ -722,6 +732,169 @@ int main(int argc, char** argv) {
             const Event& e = w.event(ev);
             std::printf("  #%llu [%s] %s\n", (unsigned long long)id_serial(e.id), theme::date(e.tick).c_str(), theme::describe(w, e).c_str());
         }
+    }
+    auto json_esc = [](const std::string& in) -> std::string {
+        std::string out;
+        out.reserve(in.size() + 4);
+        for (unsigned char c : in) {
+            if (c == '"') out += "\\\"";
+            else if (c == '\\') out += "\\\\";
+            else if (c == '\n') out += "\\n";
+            else if (c == '\r') out += "\\r";
+            else if (c == '\t') out += "\\t";
+            else if (c >= 0x20) out += (char)c;
+        }
+        return out;
+    };
+    if (show_sites) {
+        const std::string filt = (sites_ref.empty() || sites_ref == "all") ? std::string() : sites_ref;
+        std::vector<PoiSiteRow> rows = build_world_sites(w, filt);
+        if (site_json) {
+            std::string o = "[";
+            for (size_t i = 0; i < rows.size(); ++i) {
+                const PoiSiteRow& r = rows[i];
+                const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+                char numbuf[64];
+                if (i) o += ',';
+                o += "{\"schema\":\"realm-poi-site/1\",\"id\":" + std::to_string((unsigned long long)r.id)
+                   + ",\"kind\":\"" + site_role_token(r.kind) + "\",\"poi\":\"" + theme::poi_id(r.poi_code)
+                   + "\",\"x\":" + std::to_string(r.x) + ",\"z\":" + std::to_string(r.z)
+                   + ",\"biome\":\"" + json_esc(bname) + "\",\"biome_class\":" + std::to_string(r.biome_class)
+                   + ",\"realm\":" + std::to_string((unsigned long long)r.realm)
+                   + ",\"near\":" + std::to_string((unsigned long long)r.near);
+                std::snprintf(numbuf, sizeof numbuf, "%.1f", (double)r.near_dm / 10.0);
+                o += std::string(",\"near_m\":") + numbuf;
+                o += ",\"year\":" + std::to_string((long long)r.year) + ",\"since\":" + std::to_string((long long)r.since);
+                std::snprintf(numbuf, sizeof numbuf, "%.4f", fxd(r.threat));
+                o += std::string(",\"threat\":") + numbuf + ",\"dark\":" + (r.dark ? "true" : "false")
+                   + ",\"occupant\":\"" + theme::occupant_id(r.occupant_code) + "\",\"hoard_value\":" + std::to_string(r.hoard_value);
+                std::snprintf(numbuf, sizeof numbuf, "%.4f", fxd(r.sanctity));
+                o += std::string(",\"sanctity\":") + numbuf
+                   + ",\"story\":\"" + json_esc(theme::site_story(w, r)) + "\",\"plan_seed\":" + std::to_string(r.plan_seed);
+                if (r.kind == SR_DUNGEON) {
+                    o += std::string(",\"origin\":\"") + theme::dungeon_origin_id(r.origin) + "\",\"depth_tier\":" + std::to_string(r.depth_tier);
+                } else if (r.kind == SR_LAIR) {
+                    o += ",\"depth_tier\":" + std::to_string(r.depth_tier);
+                }
+                o += ",\"history\":[";
+                for (size_t hi = 0; hi < r.history.size(); ++hi) {
+                    const PoiSiteHistory& h = r.history[hi];
+                    const char* tok = event_kind_token(h.event_kind);
+                    if (hi) o += ',';
+                    o += "{\"year\":" + std::to_string((long long)h.year)
+                       + ",\"change\":\"" + site_history_change_token(h.change)
+                       + "\",\"event_kind\":\"" + tok + "\",\"kind_token\":\"" + tok
+                       + "\",\"detail\":\"" + json_esc(theme::site_history_detail(w, h)) + "\"}";
+                }
+                o += "],\"source\":{";
+                if (r.src_event && r.src_dead > 0) {
+                    o += "\"battle\":" + std::to_string((unsigned long long)r.src_event) + ",\"sides\":[";
+                    bool sf = true;
+                    if (r.src_sides[0]) { o += std::to_string((unsigned long long)r.src_sides[0]); sf = false; }
+                    if (r.src_sides[1]) { if (!sf) o += ','; o += std::to_string((unsigned long long)r.src_sides[1]); }
+                    o += "],\"dead\":" + std::to_string(r.src_dead);
+                } else if (r.src_settlement) {
+                    o += "\"settlement\":" + std::to_string((unsigned long long)r.src_settlement) + ",\"tier\":\"" + tier_token(r.src_tier) + "\"";
+                }
+                o += "}}";
+            }
+            o += "]\n";
+            std::fwrite(o.data(), 1, o.size(), stdout);
+        } else {
+            for (const PoiSiteRow& r : rows) {
+                const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+                std::printf("site #%llu %-11s %-16s pos=(%d,%d) biome=%-18s near_m=%.1f since=%lld threat=%.2f%s\n",
+                            (unsigned long long)id_serial(r.id), site_role_token(r.kind), theme::poi_id(r.poi_code),
+                            r.x, r.z, bname.c_str(), (double)r.near_dm / 10.0, (long long)r.since, fxd(r.threat),
+                            r.kind == SR_DUNGEON ? (" depth=" + std::to_string(r.depth_tier) + " origin=" + theme::dungeon_origin_id(r.origin)).c_str() : "");
+            }
+            std::printf("sites summary: %zu rows (filter=%s)\n", rows.size(), filt.empty() ? "all" : filt.c_str());
+        }
+    }
+    if (show_poi_events) {
+        std::vector<PoiEventRow> rows = build_poi_events(w);
+        if (site_json) {
+            std::string o = "[";
+            for (size_t i = 0; i < rows.size(); ++i) {
+                const PoiEventRow& r = rows[i];
+                const char* tok = event_kind_token(r.event_kind);
+                const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+                if (i) o += ',';
+                o += "{\"event_id\":" + std::to_string((unsigned long long)r.event_id)
+                   + ",\"tick\":" + std::to_string((long long)r.tick)
+                   + ",\"year\":" + std::to_string((long long)r.year)
+                   + ",\"kind\":" + std::to_string(r.event_kind)
+                   + ",\"event_kind\":\"" + tok + "\",\"kind_token\":\"" + tok
+                   + "\",\"place\":" + std::to_string((unsigned long long)r.place)
+                   + ",\"x\":" + std::to_string(r.x) + ",\"z\":" + std::to_string(r.z)
+                   + ",\"realm\":" + std::to_string((unsigned long long)r.realm)
+                   + ",\"biome\":\"" + json_esc(bname) + "\",\"biome_class\":" + std::to_string(r.biome_class)
+                   + ",\"p0\":" + std::to_string((long long)r.p0) + ",\"p1\":" + std::to_string((long long)r.p1) + "}";
+            }
+            o += "]\n";
+            std::fwrite(o.data(), 1, o.size(), stdout);
+        } else {
+            for (const PoiEventRow& r : rows) {
+                std::printf("poi_event #%llu y=%lld %-20s place=#%llu pos=(%d,%d) p0=%lld p1=%lld\n",
+                            (unsigned long long)id_serial(r.event_id), (long long)r.year,
+                            event_kind_token(r.event_kind), (unsigned long long)id_serial(r.place),
+                            r.x, r.z, (long long)r.p0, (long long)r.p1);
+            }
+            std::printf("poi_events summary: %zu rows\n", rows.size());
+        }
+    }
+
+    if (!map_dump.empty()) {
+        // Worldgen lane: the Map layers, settlements and realms at the end of the run, as one JSON object for
+        // tools/worldgen/map_sheet.py (fx values printed as raw 16.16 integers).
+        const Map& m = w.map;
+        std::string o = "{\"w\":" + std::to_string(m.w) + ",\"h\":" + std::to_string(m.h) + ",\"cell_vox\":" + std::to_string(m.cell_vox)
+            + ",\"year\":" + std::to_string((long long)year_of(w.tick)) + ",\"v2\":" + (m.water.empty() ? "false" : "true")
+            + ",\"river_min_flow\":" + std::to_string(m.river_min_flow) + ",\"wind\":" + std::to_string(m.wind) + ",\"biome_ids\":[";
+        for (size_t b = 0; b < w.wd.biomes.size(); ++b) o += (b ? ",\"" : "\"") + w.wd.biomes[b].id + "\"";
+        o += "]";
+        auto arr8 = [&](const char* k, const std::vector<u8>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
+        auto arr32 = [&](const char* k, const std::vector<i32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
+        auto arru = [&](const char* k, const std::vector<u32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
+        arr8("height", m.height); arr8("biome", m.biome); arr8("water", m.water); arr8("rbiome", m.rbiome);
+        arr32("elev", m.elev); arr32("temp", m.temp); arr32("rain", m.rain); arru("flow", m.flow);
+        std::vector<i32> prov(m.province.begin(), m.province.end()); arr32("province", prov);
+        o += ",\"settlements\":[";
+        for (size_t i = 0; i < w.settlements.size(); ++i) {
+            const Settlement& s = w.settlements[i];
+            o += (i ? ",{" : "{");
+            o += "\"id\":" + std::to_string(id_serial(s.id)) + ",\"x\":" + std::to_string(s.x) + ",\"z\":" + std::to_string(s.z)
+               + ",\"tier\":" + std::to_string(s.tier) + ",\"pop\":" + std::to_string(s.population) + ",\"owner\":" + std::to_string(s.owner ? id_serial(s.owner) : 0)
+               + ",\"culture\":" + std::to_string(s.culture) + ",\"name\":\"" + theme::place_name(s.name_seed) + "\"";
+            {   // v2 site plan essentials (kind by role, tier name, walls) for the map sheet
+                SiteDescriptor sd;
+                std::string pj = site_descriptor(w, s.id, sd) ? site_plan_json(w, sd) : std::string("null");
+                auto field = [&](const char* k) -> std::string {
+                    size_t p = pj.find(std::string("\"") + k + "\":\"");
+                    if (p == std::string::npos) return "";
+                    p += std::strlen(k) + 4; size_t q = pj.find('"', p);
+                    return pj.substr(p, q - p);
+                };
+                o += ",\"kind_id\":\"" + field("kind_id") + "\",\"tier_name\":\"" + field("tier_name") + "\",\"walls\":\"" + field("type") + "\"";
+            }
+            o += "}";
+        }
+        o += "],\"realms\":[";
+        bool first = true;
+        for (auto& f : w.factions) {
+            if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM) continue;
+            o += first ? "{" : ",{"; first = false;
+            o += "\"id\":" + std::to_string(id_serial(f.id)) + ",\"name\":\"" + theme::realm_name(w, f.id) + "\",\"capital\":" + std::to_string(f.capital ? id_serial(f.capital) : 0)
+               + ",\"settlements\":" + std::to_string(f.settlements.size()) + ",\"culture\":" + std::to_string(f.culture)
+               + ",\"government\":" + std::to_string(f.government) + ",\"created\":" + std::to_string((long long)f.created)
+               + ",\"claims\":" + std::to_string(f.claims.size()) + ",\"pacts\":" + std::to_string(f.treaties.size()) + "}";
+        }
+        o += "],\"routes\":[";
+        first = true;
+        for (size_t i = 0; i < w.routes.size(); ++i) for (u32 j : w.routes[i]) if (j > i) { o += first ? "" : ","; first = false; o += "[" + std::to_string(i) + "," + std::to_string(j) + "]"; }
+        o += "]}";
+        FILE* f = std::fopen(map_dump.c_str(), "wb");
+        if (f) { std::fwrite(o.data(), 1, o.size(), f); std::fclose(f); }
     }
 
     if (summary) {

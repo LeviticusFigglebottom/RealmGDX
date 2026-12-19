@@ -1,8 +1,10 @@
 // Canonical serialisation, snapshot save/load and the golden state hash (SIM_CONTRACT §15, §16).
 // ONE serialiser: every table is described once by a template over the archive direction, and the
 // hash is computed over the same bytes a save contains (plan risk 7).
-// Contract chunks, in this order: KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU ANML PSLT SCHD
-// (BLDG and SITE since M3; ANML v1 since M4, SIM_CONTRACT v0.4 §6.13, §15.2).
+// Contract chunks, in this order: KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU ANML PSLT DIRV SCHD
+// (BLDG and SITE since M3; ANML v1 since M4, SIM_CONTRACT v0.4 §6.13, §15.2). DIRV (player directives) is a
+// staged OPTIONAL contract chunk: while the table is empty it is neither hashed nor written, so every world
+// without a directive keeps its pre-directive hash and save bytes, and a save without DIRV loads as empty.
 // Non-contract: JRNL (journal). MAP_ is omitted: the Map regenerates from seed + knobs and is
 // immutable in M1 (no roads or depletion yet).
 #include <cstdio>
@@ -179,6 +181,11 @@ template <class A> void io_slot(A& a, PlayerSlot& s) {
     a.v(s.compression);
 }
 
+// DIRV v1 (player directives, staged optional chunk): one row per active directive, sorted by faction.
+template <class A> void io_directive(A& a, Directive& d) {
+    a.v(d.faction); a.v(d.kind); a.v(d.issuer); a.v(d.since); a.v(d.until); a.v(d.target); a.v(d.event);
+}
+
 template <class A> void pers(A& a, World& w) {
     vec_size(a, w.persons);
     for (auto& p : w.persons) io_person(a, p);
@@ -200,6 +207,7 @@ template <class A> void reln(A& a, World& w) { w.each_person([&](Person& p) { io
 template <class A> void situ(A& a, World& w) { vec_size(a, w.situations); for (auto& s : w.situations) io_situation(a, s); }
 template <class A> void anml(A& a, World& w) { vec_size(a, w.animals); for (auto& n : w.animals) io_animal(a, n); }
 template <class A> void pslt(A& a, World& w) { vec_size(a, w.slots); for (auto& s : w.slots) io_slot(a, s); }
+template <class A> void dirv(A& a, World& w) { vec_size(a, w.directives); for (auto& d : w.directives) io_directive(a, d); }
 template <class A> void schd(A& a, World& w) {
     a.v(w.tick); a.v(w.next_tick);
     vec_size(a, w.reactions);
@@ -223,7 +231,7 @@ template <class A> void jrnl(A& a, World& w) {
 }
 
 // Chunk table: contract order (§15.1; PSLT after SITU, before SCHD) and per-chunk format versions.
-struct ChunkDef { const char* tag; u16 version; void (*out)(Out&, World&); void (*in)(In&, World&); bool contract; };
+struct ChunkDef { const char* tag; u16 version; void (*out)(Out&, World&); void (*in)(In&, World&); bool contract; bool optional = false; };
 const ChunkDef kChunks[] = {
     {"KNOB", 2, knob<Out>, knob<In>, true},   // v2: world-scope knobs only (§13.1)
     {"PERS", 2, pers<Out>, pers<In>, true},   // v2: lineage_seed, parent_seed
@@ -240,6 +248,7 @@ const ChunkDef kChunks[] = {
     {"SITU", 3, situ<Out>, situ<In>, true},   // v3 (M4): predicate, clock_start, close_event
     {"ANML", 1, anml<Out>, anml<In>, true},   // v1 (M4, §6.13): 76-byte fixed width, 16 scalars
     {"PSLT", 1, pslt<Out>, pslt<In>, true},   // v0.3
+    {"DIRV", 1, dirv<Out>, dirv<In>, true, true},   // staged optional (player directives): absent while empty
     {"SCHD", 1, schd<Out>, schd<In>, true},
     {"JRNL", 2, jrnl<Out>, jrnl<In>, false},  // v2: slot, ext
 };
@@ -251,6 +260,10 @@ struct Rec : Out {
     void count(u32& n) { v(n); }
 };
 
+// An optional chunk (DIRV) that holds no rows is not part of the world: not hashed, not saved, not in a delta.
+bool chunk_absent(const ChunkDef& d, const World& w) {
+    return d.optional && std::memcmp(d.tag, "DIRV", 4) == 0 && w.directives.empty();
+}
 u32 fourcc(const char* t) { return (u32)(u8)t[0] | (u32)(u8)t[1] << 8 | (u32)(u8)t[2] << 16 | (u32)(u8)t[3] << 24; }
 u64 hash_chunk(const char* tag, const std::vector<u8>& b) {
     u64 h = mix64(fourcc(tag));
@@ -279,7 +292,7 @@ u64 world_state_hash(const World& w_in, std::vector<ChunkHash>* chunks) {
     u64 H = mix64(((u64)CONTRACT_VERSION_MAJOR << 32 | CONTRACT_VERSION_MINOR) ^ w_in.R.seed);
     World& w = const_cast<World&>(w_in);                      // Out never mutates
     for (auto& d : kChunks) {
-        if (!d.contract) continue;
+        if (!d.contract || chunk_absent(d, w)) continue;
         Out o;
         d.out(o, w);
         u64 h = hash_chunk(d.tag, o.b);
@@ -305,6 +318,7 @@ std::vector<u8> Chronicle::save_bytes() const {
     put_str(o, w.knob_text);
     o.v((u64)w.journal_cursor); o.v(state_hash(nullptr));
     for (auto& d : kChunks) {
+        if (chunk_absent(d, w)) continue;
         Out c;
         d.out(c, w);
         o.v(fourcc(d.tag)); o.v(d.version); o.v((u16)(d.contract ? CHUNK_CONTRACT : CHUNK_OPTIONAL));
@@ -347,12 +361,33 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     // every contract table is then replaced by the snapshot.
     Knobs k;
     if (!k.load_resolved(schema_path, knobs_text, err)) return false;
-    create(k, seed);
-    if (w_.knob_text != knobs_text) { err = "knob table does not round-trip through the schema"; return false; }
+    if (!create(k, seed)) { err = "world data: " + w_.wd_error; return false; }
+    if (w_.knob_text != knobs_text) {
+        bool legacy_subset_ok = false;
+        if (mi < CONTRACT_VERSION_MINOR) {
+            // Legacy pre-0.4 saves predate later schema knobs (e.g. world.generator, biomes.climate_fidelity):
+            // accept when every saved line round-trips identically inside the upgraded canonical knob table.
+            legacy_subset_ok = true;
+            size_t pos = 0;
+            while (pos < knobs_text.size()) {
+                size_t nl = knobs_text.find('\n', pos);
+                if (nl == std::string::npos) nl = knobs_text.size();
+                std::string line = knobs_text.substr(pos, nl - pos);
+                pos = nl < knobs_text.size() ? nl + 1 : knobs_text.size();
+                if (line.empty()) continue;
+                std::string needle = line + '\n';
+                size_t hit = w_.knob_text.find(needle);
+                bool ok_line = (hit != std::string::npos) && (hit == 0 || w_.knob_text[hit - 1] == '\n');
+                if (!ok_line) { legacy_subset_ok = false; break; }
+            }
+        }
+        if (!legacy_subset_ok) { err = "knob table does not round-trip through the schema"; return false; }
+    }
+    const std::string canonical_knobs = w_.knob_text;
     World& w = w_;
     w.persons.clear(); w.hpersons.clear(); w.households.clear(); w.settlements.clear(); w.provinces.clear();
     w.factions.clear(); w.parties.clear(); w.situations.clear(); w.events.clear(); w.reactions.clear(); w.journal.clear();
-    w.slots.clear(); w.buildings.clear(); w.sites.clear(); w.animals.clear();
+    w.slots.clear(); w.buildings.clear(); w.sites.clear(); w.animals.clear(); w.directives.clear();
     bool staged_missing = false, sites_missing = false, anml_missing = false;
     for (auto& d : kChunks) {
         u32 cc = 0; u16 ver = 0, flags = 0; u64 len = 0; u32 crc = 0;
@@ -366,6 +401,9 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
         if (cc != fourcc(d.tag) && std::memcmp(d.tag, "ANML", 4) == 0) {
             in.pos = at; in.ok = true; staged_missing = true; anml_missing = true; continue;
         }
+        // An optional chunk (DIRV) is written only when it has rows: absent = empty table, nothing to migrate,
+        // and the hash check below still applies (an empty DIRV is not hashed either).
+        if (d.optional && (!in.ok || cc != fourcc(d.tag))) { in.pos = at; in.ok = true; continue; }
         if (!in.ok || in.pos + len > in.n) { err = std::string("truncated chunk ") + d.tag; return false; }
         if (cc != fourcc(d.tag)) { err = std::string("expected chunk ") + d.tag; return false; }
         if (crc32(in.p + in.pos, (size_t)len) != crc) { err = std::string("crc mismatch in ") + d.tag; return false; }
@@ -389,6 +427,7 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
         if (!c.ok || c.pos != c.n) { err = std::string("malformed chunk ") + d.tag; return false; }
         in.pos += (size_t)len;
     }
+    if (mi < CONTRACT_VERSION_MINOR) w.knob_text = canonical_knobs;
     if (sites_missing) {                                    // pre-M3 save: migrate (sites.cpp generate_sites)
         w.rebuild_derived();
         for (auto& s : w.settlements) s.site = 0;
@@ -477,6 +516,9 @@ const RowTable kRowTables[] = {
                  w.slots.insert(it, s);
                  return s.slot == (u8)key;
              }},
+    // DIRV (optional): the whole table is one row (key 0), sent only when the base or the target has directives.
+    RowTable{"DIRV", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
+             [](Rec& r, World& w, u64) { dirv(r, w); }, [](In& in, World& w, u64, bool) { dirv(in, w); return true; }},
     RowTable{"SCHD", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
              [](Rec& r, World& w, u64) { schd(r, w); }, [](In& in, World& w, u64, bool) { schd(in, w); return true; }},
     RowTable{"JRNL", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
@@ -485,6 +527,13 @@ const RowTable kRowTables[] = {
 #undef CHR_DENSE
 enum : u8 { DM_PATCH = 0, DM_FULL = 1 };
 constexpr u32 kDeltaMagic = 0x32544C44;   // "DLT2": per-table chunk versions
+bool optional_table(const RowTable& t) { return std::memcmp(t.tag, "DIRV", 4) == 0; }
+// True when the next table header in `in` is not `t` (an optional table left out of the delta).
+bool table_skipped(const RowTable& t, const In& in) {
+    if (!optional_table(t)) return false;
+    In peek = in; u32 cc = 0; peek.v(cc);
+    return !peek.ok || cc != fourcc(t.tag);
+}
 u16 chunk_version(const char* tag) {
     for (auto& d : kChunks) if (std::memcmp(d.tag, tag, 4) == 0) return d.version;
     return 0;
@@ -505,6 +554,7 @@ std::vector<u8> Chronicle::encode_delta(const Chronicle& base_c, DeltaStats* st)
     o.v(kDeltaMagic); o.v(base.tick); o.v(cur.tick); o.v(base_c.state_hash(nullptr)); o.v(state_hash(nullptr));
     DeltaStats s;
     for (auto& t : kRowTables) {
+        if (optional_table(t) && base.directives.empty() && cur.directives.empty()) continue;
         std::vector<u64> keys; t.keys(cur, keys);
         Out body; u32 nrows = 0;
         for (u64 key : keys) {
@@ -551,6 +601,7 @@ bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
     {
         In scan = in;
         for (auto& t : kRowTables) {
+            if (table_skipped(t, scan)) continue;
             u32 cc = 0, nrows = 0, blen = 0; u16 ver = 0;
             scan.v(cc); scan.v(ver); scan.v(nrows); scan.count(blen);
             if (!scan.ok || cc != fourcc(t.tag)) { err = std::string("delta: bad table ") + t.tag; return false; }
@@ -565,6 +616,7 @@ bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
     // Stage into a scratch World copy so any mid-apply row error or target-hash mismatch leaves w_ untouched (§20.5).
     World staged = w_;
     for (auto& t : kRowTables) {
+        if (table_skipped(t, in)) continue;
         u32 cc = 0, nrows = 0; u16 ver = 0; in.v(cc); in.v(ver); in.v(nrows);
         std::vector<u8> body;
         if (!in.ok || cc != fourcc(t.tag) || !get_bytes(in, body)) { err = std::string("delta: bad table ") + t.tag; return false; }

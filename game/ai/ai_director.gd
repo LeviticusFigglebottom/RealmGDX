@@ -76,6 +76,11 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		nav.build_from_body(body as Node)
 	_add_furniture_obstacles()
 	table = ResidentScheduleTable.new(world_seed, true)
+	# Lane M: residents away with the levy (RealmWatch.absent_keys, the same Dictionary) take the road out.
+	var ses_rw: Variant = valley.get(&"session") if valley != null else null
+	var rw: Variant = (ses_rw as Object).get(&"realm_watch") if ses_rw is Object and is_instance_valid(ses_rw) else null
+	if rw is Object and rw != null:
+		table.absent = (rw as Object).get(&"absent_keys")
 
 	var culture := String(world.get(&"culture_id")) if world != null else "hearthfolk"
 	if visuals:
@@ -130,8 +135,17 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	voices = CreatureVoices.new(world_seed)
 	voices.play = _animal_sound
 	voices.caption_free = func() -> bool: return gate != null and gate.visible_count() == 0
+	voices.fighters = _barrow_fighters
 	_sync_duelist()
 	_bind_sound_clock(true)
+
+
+## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.
+func _barrow_fighters() -> Array:
+	var b: Variant = world.get(&"dungeon_bestiary") if world != null and is_instance_valid(world) else null
+	if b != null and is_instance_valid(b) and b is DungeonBestiary:
+		return (b as DungeonBestiary).get_lock_on_candidates()
+	return []
 
 
 ## The soundscape's diurnal layers and their captions ("[Crickets chirp...]") follow this clock, which follows the
@@ -314,6 +328,7 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 					hv.alarm()
 		_in_combat_last = fighting
 		wildlife.set_carts(traffic.vehicle_points() if traffic != null else [])
+		wildlife.hour = clock.hour_f() if clock != null else 12.0     # shy animals keep to a settlement's edge only at dawn and dusk
 		wildlife.tick(dt, threats)
 	if yard != null:
 		yard.tick(dt, threats)

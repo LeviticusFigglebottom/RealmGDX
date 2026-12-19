@@ -2,9 +2,10 @@ class_name M6SchemaConfig
 extends RefCounted
 
 const Art := preload("res://ui/kit/ui_art.gd")
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 ## Integrated M6 Schema-Driven Config Model, 6-Preset Loader, Dynamic UI Generator & Live Forecast Validator.
 ## Built on canonical Step 0 `DataRoot` + `GameSession.validate_config_overrides` + live `Chronicle` DLL.
-## Reads `data/config/schema.json` (all 275 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
+## Reads `data/config/schema.json` (all 276 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
 ## from `data/config/presets/*.json` dynamically with ZERO hardcoded knob lists.
 
 const CANONICAL_PRESET_ORDER: Array[String] = [
@@ -50,6 +51,9 @@ var _preset_baseline: Dictionary = {}
 var _user_overrides: Dictionary = {}
 var _last_forecast: Dictionary = {}
 var _dynamic_keys: Dictionary = {}
+## c-config: whether the menu offers the rules the country round Belorgard reads (schema `reach_region`): -1 asks
+## the game (JourneyPlaces.region_on(), the switch ValleyWorld builds the region by), 0 no, 1 yes (tests).
+var region_view: int = -1
 var _validator_session: GameSession = null
 
 
@@ -142,7 +146,7 @@ func _load_schema(path: String) -> Dictionary:
 			var key := String(kd["key"])
 			knobs_ordered.append(kd)
 			knobs_by_key[key] = kd
-			_values[key] = _deep_copy_typed(kd, kd.get("default"))
+			_values[key] = _deep_copy_typed(kd, _menu_default(kd))
 
 	rules.clear()
 	for r in (raw_rules as Array):
@@ -237,12 +241,46 @@ func register_dynamic_knob(raw_def: Dictionary) -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
+## Lane c-config: the menu offers a rule only when something the player meets reads it. Schema `reach`: "live" (the
+## walkable world: valley, inn, hamlet, combat, the menu's own history), "chronicle" (the realm's history, which the
+## player reads in the Chronicle, the map and the people), "pending" (nothing yet). Hidden (dev/perf) rules are never
+## offered. A rule that is not offered keeps its value and still travels with a journey (presets, imported configs).
+## Rules registered at run time (register_dynamic_knob) come from the system that reads them, so they are offered.
+## With the region on, a rule whose `reach_region` is "live" is offered too (it shapes the country: test_config_region_reach).
+func is_offered(key: String) -> bool:
+	var kd: Dictionary = knobs_by_key.get(key, {})
+	if kd.is_empty():
+		return false
+	if _dynamic_keys.has(key):
+		return true
+	if String(kd.get("tier", "advanced")) == "hidden":
+		return false
+	if String(kd.get("reach", "")) in ["live", "chronicle"]:
+		return true
+	return String(kd.get("reach_region", "")) == "live" and region_offered()
+
+
+## Whether this journey's world has the region (the country round Belorgard), whose rules are then offered too.
+func region_offered() -> bool:
+	return region_view == 1 if region_view >= 0 else JourneyPlaces.region_on()
+
+
+## Keys of every rule the menu offers, in schema order.
+func offered_keys() -> Array[String]:
+	var out: Array[String] = []
+	for kd: Dictionary in knobs_ordered:
+		if is_offered(String(kd["key"])):
+			out.append(String(kd["key"]))
+	return out
+
+
 func clone_model() -> M6SchemaConfig:
 	var copy: M6SchemaConfig = (get_script() as Script).new()
 	copy.schema_version = schema_version
 	copy.theme_id = theme_id
 	copy.schema_path = schema_path
 	copy.presets_dir = presets_dir
+	copy.region_view = region_view
 	copy.groups_ordered = groups_ordered.duplicate(true)
 	copy.groups_by_id = groups_by_id.duplicate(true)
 	copy.tiers_meta = tiers_meta.duplicate(true)
@@ -302,7 +340,7 @@ func apply_preset(preset_id: String) -> Dictionary:
 	var next_vals := {}
 	for kd: Dictionary in knobs_ordered:
 		var key := String(kd["key"])
-		next_vals[key] = _deep_copy_typed(kd, kd.get("default"))
+		next_vals[key] = _deep_copy_typed(kd, _menu_default(kd))
 
 	# Apply root -> leaf overrides.
 	for i in range(chain.size() - 1, -1, -1):
@@ -325,6 +363,16 @@ func apply_preset(preset_id: String) -> Dictionary:
 	_preset_baseline = next_vals.duplicate(true)
 	_user_overrides.clear()
 	return {"ok": true, "error": "", "preset": preset_id}
+
+
+## The value a rule starts at in the menu when no preset sets it: the schema default, except history.epoch_years,
+## which starts at the years a journey really opens on (JourneyKnobs.DEFAULT_PROLOGUE_YEARS) so the row shows what the
+## player gets. The schema default (100) is left alone: the Chronicle's knob hash is built from it, and an untouched
+## journey hands the Chronicle no epoch_years either way (lane c-config).
+static func _menu_default(kd: Dictionary) -> Variant:
+	if String(kd.get("key", "")) == "history.epoch_years":
+		return _JourneyKnobs.DEFAULT_PROLOGUE_YEARS
+	return kd.get("default")
 
 
 func reset_overrides() -> void:
@@ -972,12 +1020,16 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	root_box.add_child(filter_row)
 
 	var basic_count := 0
+	var offered_count := 0
 	for kd_b: Dictionary in knobs_ordered:
+		if not is_offered(String(kd_b["key"])):
+			continue
+		offered_count += 1
 		if String(kd_b.get("tier", "")) == "basic":
 			basic_count += 1
 	var tier_opt := OptionButton.new()
 	tier_opt.name = "TierFilter"
-	for t_lbl: String in ["Common rules (%d)" % basic_count, "Finer rules", "Every rule (%d)" % knobs_ordered.size(), "Changed by you", "Outside tried range"]:
+	for t_lbl: String in ["Common rules (%d)" % basic_count, "Finer rules", "Every rule (%d)" % offered_count, "Changed by you", "Outside tried range"]:
 		tier_opt.add_item(t_lbl)
 	tier_opt.tooltip_text = "Which rules to list."
 	tier_opt.add_theme_font_size_override(&"font_size", 14)
@@ -1084,6 +1136,8 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		group_seq.append(String(gd0["id"]))
 		grouped[String(gd0["id"])] = []
 	for kd: Dictionary in knobs_ordered:
+		if not is_offered(String(kd["key"])):
+			continue                     # c-config: nothing the player meets reads it yet (schema `reach`)
 		var gid := String(kd.get("group", ""))
 		if not grouped.has(gid):
 			grouped[gid] = []
@@ -1496,7 +1550,7 @@ func apply_ui_filter(ui_handle: Dictionary) -> void:
 	for gid in heads.keys():
 		(heads[gid] as Control).visible = group_shown.has(String(gid))
 
-	(ui_handle["count_label"] as Label).text = "%d of %d shown" % [matched_count, knobs_ordered.size()]
+	(ui_handle["count_label"] as Label).text = "%d of %d shown" % [matched_count, reg.size()]
 
 
 func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
@@ -1589,7 +1643,7 @@ const RULE_LABELS: Dictionary = {
 	"magic.prevalence": "How common magic is",
 	"combat.style": "Way of fighting",
 	"combat.difficulty": "How hard a fight is",
-	"combat.permadeath": "Death is final",
+	"combat.permadeath": "Ironman saves",
 	"content.gore": "Blood and wounds",
 	"content.dark_places": "Dark places",
 	"quests.density": "Work to be found",
@@ -1623,7 +1677,8 @@ const RULE_DOCS: Dictionary = {
 	"magic.prevalence": "How common those who work magic, and places touched by it, are.",
 	"combat.style": "Simple: light and heavy blows, block, dodge and shove. Directional: the blow follows the way you move the mouse.",
 	"combat.difficulty": "How hard enemies hit and how well they fight.",
-	"combat.permadeath": "Off, defeat leaves you robbed, in debt, captured or rescued. On, death ends the character.",
+	"combat.permadeath": "On, your journey keeps a single save: no quicksaves, and no going back to an earlier day. Defeat still leaves you robbed, in debt, captured or rescued.",
+	"content.whimsy": "How often folk let a playful turn of phrase slip into their talk.",
 	"content.gore": "How much blood and how many of the dead are shown.",
 	"content.dark_places": "How many gallows, crypts, plague pits, barrows and old battlefields the land holds.",
 	"quests.density": "How much of the realm's trouble is brought to you as work.",

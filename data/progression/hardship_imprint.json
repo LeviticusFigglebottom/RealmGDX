@@ -1,0 +1,90 @@
+{
+  "format": "realm-hardship-imprint",
+  "schema_version": 1,
+  "doc": "GAPS G-44 (Hardship imprint & closed-form household skill nudges, Pillar P8 NPC-cheap). Pure data driving HardshipImprint (game/people/hardship_imprint.gd): childhood hardships from the Chronicle event log near birth_tick produce bounded integer trait shifts and dialogue/bark imprint tags; household work good and local resource yield produce closed-form skill nudges.",
+  "childhood_years": 14,
+  "max_trait_shift": 15,
+  "min_trait_shift": -15,
+  "trait_keys": ["bold", "kind", "honest", "greedy", "pious", "ambitious", "loyal", "hot"],
+  "hardships": [
+    {
+      "id": "hungry_years",
+      "event_kinds": ["famine"],
+      "weight": 100,
+      "trait_deltas": {"greedy": 10, "bold": -6, "kind": -3},
+      "imprint_tag": "imprint.hungry_years",
+      "barks": [
+        "I grew up in the hungry years — nobody wastes a crust in my house.",
+        "Empty storehouses teach you fast to hold what you earn.",
+        "We boiled bark and roots that winter; I still count every sack twice."
+      ]
+    },
+    {
+      "id": "siege_child",
+      "event_kinds": ["sacked", "settlement_captured", "battle"],
+      "weight": 95,
+      "trait_deltas": {"bold": 8, "hot": 6, "kind": -5, "loyal": 4},
+      "imprint_tag": "imprint.siege_child",
+      "barks": [
+        "I remember the horns at the gate when I was knee-high.",
+        "Half this lane burned in the fighting; we learned to sleep with boots on.",
+        "You trust the people who stood beside you on the wall, and nobody else."
+      ]
+    },
+    {
+      "id": "fever_winter",
+      "event_kinds": ["plague"],
+      "weight": 90,
+      "trait_deltas": {"pious": 8, "bold": -6, "honest": 4},
+      "imprint_tag": "imprint.fever_winter",
+      "barks": [
+        "The fever took half our street when I was small — every morning since feels borrowed.",
+        "We kept lime at the doorstep all season and prayed through the night.",
+        "After a plague year you stop chasing idle quarrels."
+      ]
+    },
+    {
+      "id": "ash_season",
+      "event_kinds": ["fire_started", "building_burned"],
+      "weight": 70,
+      "trait_deltas": {"honest": 4, "hot": 4, "loyal": 5},
+      "imprint_tag": "imprint.ash_season",
+      "barks": [
+        "My first memory is passing buckets in the dark while the roofs went up.",
+        "A town that rebuilds from ash remembers who carried beams and who watched."
+      ]
+    },
+    {
+      "id": "dry_harvest",
+      "event_kinds": ["drought"],
+      "weight": 60,
+      "trait_deltas": {"greedy": 6, "kind": -4, "pious": 3},
+      "imprint_tag": "imprint.dry_harvest",
+      "barks": [
+        "Three summers the creek ran dry when I was young; I never trust a wet spring.",
+        "Dust on the fields teaches patience, and a tight fist."
+      ]
+    },
+    {
+      "id": "lost_roads",
+      "event_kinds": ["caravan_lost", "flood", "shipwreck"],
+      "weight": 50,
+      "trait_deltas": {"bold": 4, "greedy": 4, "honest": -2},
+      "imprint_tag": "imprint.lost_roads",
+      "barks": [
+        "When the highroad washed out and the wagons stopped coming, we learned to mend our own.",
+        "Nothing arrived from down-valley for two seasons; we traded what we had."
+      ]
+    }
+  ],
+  "household_skill_nudges": {
+    "staple": {"foraging": 6, "athletics": 4, "cooking": 4},
+    "fare": {"hunting": 6, "foraging": 4, "cooking": 5},
+    "fuel": {"athletics": 6, "carpentry": 5, "melee": 3},
+    "build": {"mining": 6, "athletics": 5, "carpentry": 4},
+    "metal": {"mining": 8, "smithing": 6, "athletics": 3},
+    "tool": {"smithing": 8, "trade": 4, "melee": 4},
+    "cloth": {"tailoring": 8, "trade": 5, "persuasion": 3},
+    "luxury": {"trade": 7, "persuasion": 6, "alchemy": 4}
+  }
+}

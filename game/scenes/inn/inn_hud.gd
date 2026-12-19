@@ -45,6 +45,12 @@ var _horizon_eyebrow: Label
 var _horizon_title: Label
 var _horizon_body: Label
 var _horizon_data: Dictionary = {}
+## First-look round nine: the story card shows in full for its reading time (OnboardingOverlay.reading_seconds), then
+## only its title, fainter; a new beat brings it back in full. Hidden in talk as before.
+const PromptSide := preload("res://ui/kit/prompt_side.gd")
+var horizon_compact := false
+var _horizon_sig := ""
+var _horizon_left_s := 0.0
 var _horizon_skin_id := "hud_iron"
 var _plates: HeroPlates
 var _stepped := false
@@ -54,6 +60,9 @@ var _loadout_t := 0.0
 var _cross: Control
 var _prompt: Label                  # the prompt's words (tests read .text and .visible)
 var _prompt_panel: PanelContainer
+## First-look round nine: the prompt stands at the side of the bottom band where its target is (0 left, 1 right), so
+## it never sits over the hero, who fills the middle of a third-person picture.
+var prompt_side := 0.5
 var _prompt_row: HBoxContainer
 var _prompt_sig := ""
 var _spell: Label
@@ -281,6 +290,11 @@ func set_arrival_horizon(prompt_data: Dictionary) -> void:
 	_horizon_eyebrow.text = _sentence_case(String(_horizon_data.get("eyebrow", "Dusk at the Sunken Flagon")))
 	_horizon_title.text = String(_horizon_data.get("title", ""))
 	_horizon_body.text = String(_horizon_data.get("text", ""))
+	var sig := String(_horizon_data.get("eyebrow", "")) + "|" + _horizon_title.text
+	if show_h and sig != _horizon_sig:
+		_horizon_sig = sig
+		_horizon_left_s = OnboardingOverlay.reading_seconds(_horizon_title.text + " " + _horizon_body.text)
+		_compact_horizon(false)
 	_horizon_panel.visible = show_h and not _prompts_suppressed()
 	_layout_horizon()
 	if _pin != null and _pin_t >= 0.0:
@@ -304,6 +318,14 @@ static func _sentence_case(s: String) -> String:
 		else:
 			out.append(w.capitalize() if w.length() > 0 else w)
 	return " ".join(out)
+
+
+func _compact_horizon(on: bool) -> void:
+	horizon_compact = on
+	_horizon_eyebrow.visible = not on
+	_horizon_body.visible = not on
+	_horizon_panel.modulate.a = 0.82 if on else 1.0
+	_layout_horizon()
 
 
 func _layout_horizon() -> void:
@@ -455,7 +477,7 @@ func _fit_prompt() -> void:
 		return
 	var vs := _viewport_size()
 	_prompt_panel.reset_size()
-	Layout.place(_prompt_panel, Layout.PROMPT, vs, Vector2(0.5, 1.0))
+	Layout.place(_prompt_panel, Layout.PROMPT, vs, Vector2(prompt_side, 1.0))
 
 
 ## The prompt: up to two [action, words] pairs, each a key cap and the player's words. `_prompt` is the first
@@ -690,6 +712,10 @@ func update_from(a: RigActor, delta: float) -> void:
 				if age >= PIN_S:
 					_pin.visible = false
 					_place_log()
+	if _horizon_panel != null and _horizon_panel.visible and not horizon_compact:
+		_horizon_left_s -= delta
+		if _horizon_left_s <= 0.0:
+			_compact_horizon(true)
 	var b = scene.bubble
 	var w: Dictionary = b.magic.will_of(a.actor_id)
 	var wl := float(w.cur) / maxf(1.0, float(w.max))
@@ -704,14 +730,21 @@ func update_from(a: RigActor, delta: float) -> void:
 	_spell_panel.modulate.a = move_toward(_spell_panel.modulate.a, 1.0 if _magic_s > 0.0 else 0.0, 3.0 * delta)
 	var st = b.store
 	var t: int = st.tick
-	_clock.text = "Day %d  %02d:%02d\nthe Sunken Flagon" % [st.day_of(t), st.hour_of(t), t % 60]
+	_clock.text = "%s  %02d:%02d\nthe Sunken Flagon" % [_upper_first(String(scene.call(&"realm_date"))) if scene.has_method(&"realm_date") else "Day %d" % st.day_of(t), st.hour_of(t), t % 60]
 
 	var it: Dictionary = scene.interaction()
+	var side := PromptSide.of(get_viewport().get_camera_3d() if get_viewport() != null else null, it.get("at"), prompt_side)
+	if side != prompt_side:
+		prompt_side = side
+		_fit_prompt()
 	var pairs: Array = []
 	var nm := String(it.get("name", ""))
 	match String(it.get("kind", "")):
 		"npc":
-			pairs = [[&"interact", "Talk to %s" % nm], [&"steal", "Lift %s's purse" % nm]]
+			# Lead's ruling (round seven): the pickpocket's prompt shows only to someone sneaking (crouched).
+			pairs = [[&"interact", "Talk to %s" % nm]]
+			if a.crouched:
+				pairs.append([&"steal", "Lift %s's purse" % nm])
 		"door":
 			if bool(it.get("locked", false)) and not bool(it.get("open", false)):
 				pairs = [[&"interact", "Try the door (locked)"]]
@@ -805,3 +838,7 @@ func _socket_in_hand(a: RigActor) -> int:
 		if (int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1)) >= 2) == two:
 			return n
 	return on
+
+
+static func _upper_first(s: String) -> String:
+	return s.substr(0, 1).to_upper() + s.substr(1)

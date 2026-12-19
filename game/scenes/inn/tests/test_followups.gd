@@ -95,6 +95,21 @@ func _go() -> void:
 		hearth_seen += int(sees.call(Vector3(133.0, InnT.SPAWN_V.y + 20.0, z)))
 	ok(bar_seen >= 3 and hearth_seen >= 3, "F5 the bar and the hearth's mouth are both seen from the doorway", "bar %d/6, hearth %d/7" % [bar_seen, hearth_seen])
 
+	# F6: live flame is seen from the door: the hearth's fire in its firebox (round nine), from the arrival lens and from a head in the doorway
+	# (its lower tongues, under the boar on the spit: 4 voxels up, where the basket's was 8)
+	var flame_w: Vector3 = sc.vpos(InnT.HEARTH_FIRE_V + Vector3(0.0, 4.0, 0.0))
+	var flame_eye: Vector3 = sc.vpos(InnT.DOORWAY_V) + Vector3(0.0, 1.6, 0.0)
+	var from_door := space.intersect_ray(PhysicsRayQueryParameters3D.create(flame_eye, flame_w, 1, [a.get_rid()]))
+	var from_lens := space.intersect_ray(PhysicsRayQueryParameters3D.create(xf.origin, flame_w, 1, [a.get_rid()]))
+	var lens_l: Vector3 = xf.affine_inverse() * flame_w
+	var flames := sc.find_children("*", "VoxelFlame", true, false).filter(func(f: Node) -> bool: return (f as Node3D).global_position.distance_to(sc.vpos(InnT.HEARTH_FIRE_V)) < 0.05)
+	# Round nine: from the arrival lens Marta and the fire are 98 degrees apart, the whole width of the 15-degree view; the
+	# lens holds the hearth's mouth (F5) and the flame is seen by a head in the doorway (the chair moved north for it).
+	ok(flames.size() == 1 and (from_door.is_empty() or (from_door.position as Vector3).distance_to(flame_w) < 0.3),
+		"F6 the hearth's flame is seen from the doorway", "flames there %d, lens %s, doorway ray %s" % [flames.size(), sees.call(InnT.HEARTH_FIRE_V + Vector3(0.0, 4.0, 0.0)), from_door.get("position", "clear")]
+		+ " (lens: in frame at %.2f, %.2f of the half-width; ray %s)" % [lens_l.x / -lens_l.z / (tan(deg_to_rad(pc.cam.fov * 0.5)) * 16.0 / 9.0), lens_l.y / -lens_l.z / tan(deg_to_rad(pc.cam.fov * 0.5)),
+			"clear" if from_lens.is_empty() else str(((from_lens.position as Vector3) / 0.0625).round() + Vector3(320, 0, 350))])
+
 	# F2: the gibbet leavings from the inn door (capture 04's camera: at the spawn, looking back down tunnel C)
 	var cam := Camera3D.new()
 	cam.fov = 75.0

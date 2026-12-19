@@ -10,6 +10,8 @@ extends SceneTree
 ## godot --headless --path game --script res://world/settlement/dress/tests/test_settlement_dress.gd
 
 const D := preload("res://world/region/region_design.gd")
+const Craft := preload("res://world/grammar/voxel_craft.gd")
+const DressProps := preload("res://world/settlement/dress/dress_props.gd")
 
 var fails := 0
 var bel: ValleyLandscapeBuilder
@@ -56,6 +58,13 @@ func _near_pads(d: RegionDesign, p: Vector2) -> void:
 					print("       dress pad at %s r %.2f y %.2f ground %d half (%.1f, %.1f) apron %.1f, %.2f m away" % [str(at), pads[q + 2], pads[q + 3], int(pads[q + 4]), pads[q + 5], pads[q + 6], pads[q + 7], at.distance_to(p)])
 
 
+func _top_of(arrays: Array) -> float:
+	var top := 0.0
+	for v: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		top = maxf(top, v.y)
+	return top
+
+
 func _caught(d: RegionDesign, needle: String) -> bool:
 	for line: String in SettlementDress.audit(d):
 		if line.contains(needle):
@@ -95,10 +104,10 @@ func _run() -> void:
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home":
 					homes += 1
-			print("     %s %s (%s, %s): %d buildings, %d homes, %d ringed yards, %d paddocks, %d rings built, %d props, %d trees, %d pads, rails %d, stalls %d, model repeats %d" % [
+			print("     %s %s (%s, %s): %d buildings, %d homes, %d ringed yards, %d paddocks, %d rings built, %d props, %d trees, %d pads, rails %d, stalls %d, model repeats %d; rings %s" % [
 				String(rec["id"]), String(rec["name"]), String(rec["trade"]), String(rec["pattern"]), (rec["buildings"] as Array).size(), homes,
 				(sum.get("yards", []) as Array).size(), (sum.get("paddocks", []) as Array).size(), chains, int(sum.get("props", 0)), trees, pads,
-				int(sum.get("rails", 0)), int(sum.get("stalls", 0)), int(sum.get("repeats", 0))])
+				int(sum.get("rails", 0)), int(sum.get("stalls", 0)), int(sum.get("repeats", 0)), str(sum.get("ring_why", {}))])
 	# ---- 3 planted faults, each on a fresh design
 	var rec0: Dictionary = {}
 	var f := _design(1)
@@ -136,6 +145,41 @@ func _run() -> void:
 				yd["cells"] = cells
 				holed = true
 	_ok(holed and _caught(f, "is not closed"), "planted: a ring with one cell out is named")
+	f = _design(1)
+	var unboarded := false
+	for st: Dictionary in f.sites:
+		if st.has("dress") and not unboarded:
+			var props: Array = st["dress"]["props"]
+			for q in props.size():
+				if String(props[q]["type"]) == "name_post" and not unboarded:
+					props.remove_at(q)                     # the board left out (round three: Ithenholt had none)
+					unboarded = true
+					break
+	_ok(unboarded and _caught(f, "0 name boards"), "planted: a settlement with no board standing is named")
+	f = _design(1)
+	var misnamed := false
+	for st: Dictionary in f.sites:
+		if st.has("dress") and not misnamed:
+			for p: Dictionary in st["dress"]["props"]:
+				if String(p["type"]) == "name_post" and not misnamed:
+					p["label"] = "Elsewhere"
+					misnamed = true
+	_ok(misnamed and _caught(f, "its board reads"), "planted: a board with another name is named")
+	# The wattle hurdle is no taller than a rail fence's post (round three's first hurdle read as a tall screen).
+	var craft := Craft.new()
+	var wat := _top_of(DressProps.wattle(craft, 0))
+	var post := _top_of(craft.boundary_piece("fence_post", 0))
+	_ok(wat > 0.9 and wat <= post + 0.07, "the wattle hurdle stands %.2f m, a rail fence post %.2f m" % [wat, post])
+	f = _design(1)
+	var gated := false
+	for rec: Dictionary in f.settlement_recs:
+		for fr: Dictionary in rec["dress"].get("fronts", []):
+			if not gated:
+				var run: PackedVector2Array = (fr["runs"] as Array)[0]
+				run.append(fr["gate"])                      # the gate fenced shut
+				(fr["runs"] as Array)[0] = run
+				gated = true
+	_ok(gated and _caught(f, "has no gate"), "planted: a front fence closed across its gate is named")
 	f = _design(1)
 	rec0 = f.settlement_recs[0]
 	var victim := ""

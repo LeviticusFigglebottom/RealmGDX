@@ -375,6 +375,55 @@ class CouncilAdapter extends _Staged:
 		return _stage(d, "ECON.valley_council")
 
 
+## The Council page's political verbs (ValleySession.hub_notables / hub_political, RankGatedPoliticalActions): section
+## 255 the shared notables sim and the lobby tallies (PoliticalActions.save_shared_dict), each slot's section its own
+## political ledger (favours, endorsements, plots joined, coin spent; PoliticalActions.to_slot_save_dict). The model
+## is built lazily from the Chronicle, so a load stages what it read and ValleySession._ensure_hub_politics applies it
+## (apply_politics) when it builds the model. The council's motions and enacted policies are the FactionLedger's
+## (PROG, progression).
+class PoliticsAdapter extends _Staged:
+	var staged_slots: Dictionary = {}    # slot -> the slot section read by the last load
+
+	func save_chunk_tag() -> String:
+		return "NOTB"
+
+	func begin_staged_load() -> void:
+		super()
+		staged_slots = {}
+
+	func _pol() -> Object:
+		var p: Variant = _session.get(&"hub_political")
+		return p as Object if p != null else null
+
+	func save_shared_dict() -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var pol := _pol()
+		if pol != null:
+			out["politics"] = pol.call(&"save_shared_dict")
+		elif has_staged and staged.has("politics"):
+			out["politics"] = staged["politics"]
+		return out
+
+	func load_shared_dict(d: Variant) -> Dictionary:
+		return _stage(d, "NOTB.valley_politics")
+
+	func to_dict(slot: int) -> Dictionary:
+		var pol := _pol()
+		if pol != null:
+			var ledgers: Variant = pol.get(&"slot_ledgers")
+			return pol.call(&"to_slot_save_dict", slot) if ledgers is Dictionary and (ledgers as Dictionary).has(slot) else {}
+		return (staged_slots.get(slot, {}) as Dictionary).duplicate(true)
+
+	func from_dict(slot: int, d: Variant) -> Dictionary:
+		if not (d is Dictionary):
+			return {"ok": false, "error": "NOTB[%d].valley_politics is not a Dictionary" % slot}
+		if (d as Dictionary).is_empty():
+			staged_slots.erase(slot)
+		else:
+			staged_slots[slot] = (d as Dictionary).duplicate(true)
+		return {"ok": true, "error": ""}
+
+
 # ------------------------------------------------------------------ ValleySession hooks
 
 ## The three adapters, registered on `session.game_session` (ValleySession._register_session_subsystems).
@@ -384,9 +433,12 @@ static func register(session: Object) -> void:
 	if not (have is Dictionary):
 		have = {"people": PeopleAdapter.new(session), "board": BoardAdapter.new(session), "council": CouncilAdapter.new(session)}
 		session.set_meta(&"ws5b_save", have)
+	if not (have as Dictionary).has("politics"):
+		(have as Dictionary)["politics"] = PoliticsAdapter.new(session)
 	gs.call(&"register_subsystem", "valley_people", have["people"])
 	gs.call(&"register_subsystem", "valley_board", have["board"])
 	gs.call(&"register_subsystem", "valley_council", have["council"])
+	gs.call(&"register_subsystem", "valley_politics", have["politics"])
 
 
 static func _adapters(session: Object) -> Dictionary:
@@ -438,4 +490,31 @@ static func apply_hub(session: Object) -> String:
 		if not bool(r2.get("ok", false)) and err == "":
 			err = "Crime page: %s" % String(r2.get("error", ""))
 		pa.begin_staged_load()
+	return err
+
+
+## ValleySession._ensure_hub_politics, right after it builds the Council page's political verbs: the saved notables,
+## lobby tallies and each slot's political ledger replace the fresh ones. Returns the first error, or "".
+static func apply_politics(session: Object) -> String:
+	var pa: Variant = _adapters(session).get("politics")
+	var pol: Variant = session.get(&"hub_political")
+	if not (pa is PoliticsAdapter) or pol == null:
+		return ""
+	var a: PoliticsAdapter = pa
+	if not a.has_staged and a.staged_slots.is_empty():
+		return ""
+	var err := ""
+	if a.has_staged and a.staged.has("politics"):
+		var r: Dictionary = (pol as Object).call(&"load_shared_dict", a.staged["politics"])
+		if not bool(r.get("ok", false)):
+			err = "Council politics: %s" % String(r.get("error", ""))
+	if err == "":
+		var ks := a.staged_slots.keys()
+		ks.sort()
+		for s_v: Variant in ks:
+			var r2: Dictionary = (pol as Object).call(&"from_slot_save_dict", int(s_v), a.staged_slots[s_v])
+			if not bool(r2.get("ok", false)):
+				err = "Council politics[%d]: %s" % [int(s_v), String(r2.get("error", ""))]
+				break
+	a.begin_staged_load()
 	return err

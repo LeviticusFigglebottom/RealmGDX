@@ -674,6 +674,14 @@ const char* event_kind_token(u16 k) {
     case EK_DEBT_FORGIVEN: return "debt_forgiven";
     case EK_DEBT_COLLECTED: return "debt_collected";
     case EK_MISSING_PRESUMED_DEAD: return "missing_presumed_dead";
+    case EK_FOUNDED: return "founded";
+    case EK_BATTLE: return "battle";
+    case EK_PLAGUE: return "plague";
+    case EK_ORE_STRIKE: return "mine_strike";
+    case EK_MONSTER_RAID: return "monster_raid";
+    case EK_FLOOD: return "flood";
+    case EK_SHIPWRECK: return "shipwreck";
+    case EK_RITE: return "rite";
     default: return "event";
     }
 }
@@ -791,6 +799,7 @@ std::string site_descriptor_json(const World& w, const SiteDescriptor& d, const 
         j.close('}');
     }
     j.close(']');
+    if (!w.wd.kinds.empty()) { j.key("plan"); j.s += site_plan_json(w, d); }   // worldgen lane v2 (site_plan.cpp)
     j.close('}');
     return j.s;
 }

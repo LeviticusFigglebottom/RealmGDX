@@ -504,6 +504,9 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if actor_name == "":
 		actor_name = "Delver Slot %d" % sid
 
+	# A slot registered again with a name given (the vault, once its hero is known) takes that name.
+	if _slot_profiles.has(sid) and opts.has("actor_name") and actor_name != "":
+		(_slot_profiles[sid] as Dictionary)["actor_name"] = actor_name
 	if not _slot_profiles.has(sid):
 		_slot_profiles[sid] = {
 			"slot_id": sid,
@@ -517,8 +520,12 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			"warden_victories": 0,
 			"last_receipt_text": "Ready in the Sunken Vault nave.",
 		}
-	else:
+	elif opts.has("actor_name"):
 		(_slot_profiles[sid] as Dictionary)["actor_name"] = actor_name
+	# (a bare re-registration, register_slot(sid), keeps the name it has; it used to put "Delver Slot N" back)
+	actor_name = String((_slot_profiles[sid] as Dictionary)["actor_name"])
+	if stealth_sim != null and opts.has("actor_name"):
+		stealth_sim.set_display_name(sid, actor_name)
 
 	if stealth_sim != null and stealth_sim.get_slot_state(sid).is_empty():
 		var wpos := _warden_position
@@ -1498,7 +1505,7 @@ func open_trap_disarm_panel(trap_id: String, slot_id: int = 0) -> Dictionary:
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "Opened %s disarm overlay." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
+	_play_ui_cue(&"ui_panel_open", sid, "You kneel by the %s to work it loose." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
 	_refresh_overlay_ui()
 	panel_opened.emit("trap", trap_id, sid)
 	return {
@@ -1920,6 +1927,17 @@ func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:
 	light.omni_range = 7.4
 	light.shadow_enabled = false
 	root_n.add_child(light)
+	# Banked embers (round twelve): an unlit brazier still glows dull red in its bowl, so a passage whose brazier is
+	# not lit yet reads as dim, not black (the play-through walked into a pitch-black north-west passage). Its own light,
+	# not the brazier's: lighting the brazier is still the change from dim to bright, and the brazier's light stays 0.
+	var embers := OmniLight3D.new()
+	embers.name = "BrazierEmbers_%s" % brazier_id
+	embers.position = Vector3(0.0, 1.05, 0.0)
+	embers.light_color = Color("#c2481e")
+	embers.light_energy = 0.55
+	embers.omni_range = 5.0
+	embers.shadow_enabled = false
+	root_n.add_child(embers)
 
 	if collision_enabled:
 		var body := StaticBody3D.new()

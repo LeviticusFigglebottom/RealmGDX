@@ -55,8 +55,17 @@ const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside th
 ## his back and the floor (_light_the_way_in).
 ## 12-17, round four: he stands just inside, with the door's posts behind the lens, so that the fire is seen on the one
 ## side and the bar on the other (ArrivalViewT); Tobble and Wendel's armchair are out of the way (InnLayout.MOVED).
-const ARRIVE_V := Vector3(198.0, DungeonBuilder.FY, 406.0)
-const SPAWN_YAW := 0.0
+## Round ten (lead): a step or two into the room, to the hearth's side, so the lens stands inside the room (not in the
+## door) and Marta and the hearth's glow both sit inside the 15-degree picture, about 5 % in from each edge. From
+## anywhere nearer the bar or deeper in, the two stand further apart than the picture is wide.
+const ARRIVE_V := Vector3(172.0, DungeonBuilder.FY, 420.0)
+## Round eight: turned 17 degrees toward the bar, so the arrival's wide view has Marta at the bar on the one side and
+## the hearth on the other (from the lens just outside the door they are 98 degrees apart). Round nine: with the arrival
+## view widened by 15 degrees (not 22) that is the picture's whole width: Marta stands 9 % in from the left and the
+## hearth's mouth at the right edge; its fire is seen a step in, from the doorway (followups F5, F6; first minute FF05).
+const SPAWN_YAW := 0.44
+## Marta's place behind the bar, where the bar's own warm light hangs over the counter so her face reads from the door.
+const BAR_LAMP_V := Vector3(300.0, DungeonBuilder.FY + 34.0, 444.0)
 const DOORWAY_V := Vector3(190.0, DungeonBuilder.FY, 390.0)     # the way out ends here, and the torches light it
 const ArrivalViewT := preload("res://scenes/inn/inn_arrival_view.gd")
 const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
@@ -289,9 +298,25 @@ func build_steps_left() -> int:
 const DOOR_STEPS := ["inn.life_critters", "inn.people_binds", "inn.people_prefs", "inn.ready"]
 
 
+## P1 perf (round nine): true once the staged build's tiles are added and their shadow soups and caster sets made:
+## everything of the inn's that reaches the GPU. Only the collision bodies of "inn.meshes" may be left (physics only,
+## built behind play in the usual slices), so the Continue card need not wait for them.
+func meshes_drawn() -> bool:
+	return staged_past("inn.meshes") or (not _mb.is_empty() and int(_mb.get("phase", 0)) >= 5)
+
+
 ## True when a staged build has done all it does behind play (only the door's steps are left, or none).
 func staged_ready() -> bool:
 	return _steps.is_empty() or String((_steps[0] as Array)[0]) in DOOR_STEPS
+
+
+## P1 perf (round eight): true once a staged build is past the named step (it is no longer waiting to run).
+## The launcher keeps the Continue card up until "inn.meshes" is past, so the tiles' GPU upload is behind it.
+func staged_past(step: String) -> bool:
+	for s: Array in _steps:
+		if String(s[0]) == step:
+			return false
+	return true
 
 
 ## Every step left, at once (the door's card is up, or the inn is being dropped): the waits block from here on.
@@ -313,7 +338,7 @@ func _build_steps() -> Array:
 		if staged_build:
 			DungeonAudio.prefetch()   # P1 perf: the sounds load on workers before the audio step needs them
 			_dress_split = true
-			_stamp_strong_door()     # P1 perf: staged, each piece of the dressing is a step of its own
+			_dress_first()           # P1 perf: staged, each piece of the dressing is a step of its own
 			return
 		_dress()
 		_bt["t1"] = Time.get_ticks_msec()])
@@ -497,6 +522,11 @@ func _build_steps() -> Array:
 	st.append(["inn.people_whud_node", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_node()])
+	st.append(["inn.people_whud_parts", func() -> bool:
+		# P1 perf (first-look, round six): staged, the world HUD's parts one a step (was all in people_whud_node)
+		if world_hud == null or not is_instance_valid(world_hud):
+			return true
+		return world_hud.build_step()])
 	st.append(["inn.people_whud_bind", func() -> void:
 		if auto_local_player:
 			_blp_world_hud_bind()])
@@ -618,6 +648,7 @@ func apply_session_config(cfg: Dictionary) -> void:
 		interior_entry = {
 			"interior": String(cfg.get("interior", "sunken_flagon")),
 			"minute": int(cfg.get("interior_minute", -1)),
+			"day_tick": int(cfg.get("interior_day_tick", -1)),
 			"place": String(cfg.get("local_place", "")),
 		}
 		if cfg.get("journey_purse") is Dictionary and not (cfg["journey_purse"] as Dictionary).is_empty():
@@ -638,9 +669,16 @@ func dark_places_enabled() -> bool:
 	return float(resolved_knobs().get("content.dark_places", 1.0)) > 0.0
 
 
-func _dress() -> void:
+## The dressing every way in shares, staged or not: the strong door, Wendel's chair beside the hearth, the sooted mouth.
+## (The staged build took only the door from here after a merge, and the chair stood before the fire again.)
+func _dress_first() -> void:
 	_stamp_strong_door()
 	_shift_armchair()
+	_soot_the_mouth()
+
+
+func _dress() -> void:
+	_dress_first()
 	_build_butt()
 	_build_courtyard_well()
 	_build_tobble_thatch()
@@ -687,6 +725,34 @@ func _stamp_strong_door() -> void:
 	strong_door.cells_hi = hi
 
 
+## Round nine: the fire burns in the firebox, on the hearth's own logs under the spit, and the mouth that frames it is
+## soot-dark (round five's basket stood in the mouth itself, and from the door its flame seemed to float before the
+## chimney's lit stone). The flame sits a little south of the hearth's middle, where the line from the doorway clears
+## the north jamb and the back of Wendel's chair (moved north for it, InnLayout.CHAIR_SHIFT_Z). It is lit in `_light_the_way_in`.
+const HEARTH_FIRE_V := Vector3(DungeonInn.LO.x - 5.5, DungeonBuilder.FY + 4.0, DungeonInn.HEARTH_Z + 7.0)
+const SOOT_DEPTH := 3                  # voxels of soot into each face of the mouth (jambs, lintel, hearthstone sides)
+
+func _soot_the_mouth() -> void:
+	var vol := builder.volume
+	var x0 := DungeonInn.LO.x
+	var zc := DungeonInn.HEARTH_Z
+	var fy := DungeonBuilder.FY
+	var open := func(x: int, y: int, z: int) -> bool:
+		return x >= x0 and x < x0 + 12 and absi(z - zc) < 18 and y >= fy and y < fy + 28 - maxi(0, absi(z - zc) - 13)
+	for x in range(x0, x0 + 12):
+		for y in range(fy, fy + 32):
+			for z in range(zc - 22, zc + 22):
+				if open.call(x, y, z) or vol.get_voxel(x, y, z) == 0:
+					continue
+				var near := false
+				for k in range(1, SOOT_DEPTH + 1):
+					if open.call(x, y - k, z) or open.call(x, y, z - k) or open.call(x, y, z + k):
+						near = true
+						break
+				if near:
+					vol.set_voxel(x, y, z, builder.pal.ppick(&"drock", x, y, z, 4.0))
+
+
 ## Wendel's armchair, as the reference builds it (DungeonKit.armchair), carried to the side of the hearth: where it stood,
 ## its back hid the fire's mouth from everyone who came in.
 func _shift_armchair() -> void:
@@ -698,7 +764,7 @@ func _shift_armchair() -> void:
 			for z in range(o.z, o.z + 14):
 				var v := vol.get_voxel(x, y, z)
 				if v != 0:
-					cells[Vector3i(x + InnLayout.CHAIR_SHIFT, y, z)] = v
+					cells[Vector3i(x + InnLayout.CHAIR_SHIFT, y, z + InnLayout.CHAIR_SHIFT_Z)] = v
 					vol.set_voxel(x, y, z, 0)
 	for c: Vector3i in cells:
 		vol.set_voxel(c.x, c.y, c.z, cells[c])
@@ -1786,7 +1852,8 @@ func _blp_finish() -> void:
 	var p: Dictionary = _blp_p
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
-	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
+	_realm_day0 = bubble.store.day_of(bubble.store.tick)
+	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, %s. The Sunken Flagon is full tonight." % realm_date()])
 	if arrival_director != null:
 		verify_arrival_landmarks(local_slot)
 		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
@@ -1941,10 +2008,30 @@ func _mwh_node() -> void:
 	world_hud.name = "WorldHudOrchestrator"
 	world_hud.player_slot = local_slot
 	world_hud.manage_mouse_mode = not headless_mode()
+	world_hud.staged_build = staged_build
 	add_child(world_hud)
 
 
+var _realm_day0 := -1
+
+
+## The day as the realm says it ("the 17th of Ciderfall"): the valley's Chronicle day the door was walked through on,
+## moved on by the nights slept here; without a valley (F7, `--scene inn`) the inn's own count, in the same words.
+## The calendar's words, never a raw day count (lead's ruling, round seven).
+func realm_date() -> String:
+	var st: Variant = bubble.store if bubble != null else null
+	var store_day := int(st.day_of(int(st.tick))) if st != null else 0
+	var base := int(interior_entry.get("day_tick", -1))
+	var t := base + maxi(0, store_day - (_realm_day0 if _realm_day0 >= 0 else store_day)) * 1440 if base >= 0 else store_day * 1440
+	var d := CalendarHud.decompose_tick(t)
+	return "the %s of %s" % [ChronicleFormat.ordinal(int(d["day"])), String(d["month_name"])]
+
+
 func _mwh_bind(p: Dictionary) -> void:
+	# One score: the world HUD's music director plays the tavern's (inn_theme) and the skald's moods; the area beds
+	# played it a second time beside it, out of step (first-look, round seven).
+	if _audio != null and is_instance_valid(_audio):
+		_audio.music_on = false
 	var setl_id := int(bubble.store.settlement_id)
 	var cur_tick := int(bubble.store.tick)
 	var hook_txt := String(p.opening.get("hook", ""))
@@ -2972,10 +3059,12 @@ func interaction() -> Dictionary:
 			prompt_label = String(rec.get("prompt_label", "")),
 			verb = String(rec.get("verb", rec.get("prompt_label", ""))),
 			dist = float(t.distance_m),
+			at = t.pos,
 		}
 	var res: Dictionary = (t.out as Dictionary).duplicate()
 	if not res.has("dist") and res.kind != "door" and res.kind != "strongbox":
 		res["dist"] = float(t.distance_m)
+	res["at"] = t.pos                    # where the thing stands: the HUD sets its prompt to that side (round nine)
 	return res
 
 
@@ -3043,12 +3132,36 @@ func _light_the_way_in() -> void:
 		var at := vpos(p)
 		var off := way - at
 		if absf(off.x) < 2.5 and off.z > 0.5 and off.z < 5.0:
-			lights.add(LightPool.Kind.TORCH, at + Vector3(signf(off.x) * 1.0, 0.5, 0.4), 0.55)
+			# Its own small light, without shadows: as a pooled torch it stood nearest the eye, took the shadow slot and
+			# threw the taproom's bodies into its cube (shadow draws 34 -> 144, ws9 census inn 176 of 170).
+			var look: Dictionary = LightPool.LOOK[LightPool.Kind.TORCH]
+			var fill := OmniLight3D.new()
+			fill.name = "DoorFill"
+			fill.light_color = look.color
+			fill.light_energy = float(look.energy) * 0.8     # round eight: warm enough to read a face at the door
+			fill.omni_range = 5.0
+			fill.omni_attenuation = float(look.atten)
+			fill.light_specular = 0.2
+			fill.shadow_enabled = false
+			add_child(fill)
+			fill.global_position = at + Vector3(signf(off.x) * 1.0, 0.5, 0.4)
+	# Round eight: the bar's lamp. Marta's face and the counter read from the door (no shadow: a fill, like the door's).
+	var bar := OmniLight3D.new()
+	bar.name = "BarLamp"
+	bar.light_color = Color(1.0, 0.74, 0.45)
+	bar.light_energy = 1.1
+	bar.omni_range = 4.5
+	bar.omni_attenuation = 1.2
+	bar.light_specular = 0.15
+	bar.shadow_enabled = false
+	add_child(bar)
+	bar.global_position = vpos(BAR_LAMP_V)
 	# The fire at the end of the room is what one comes in for: it lights the boards before it, and is seen from the door.
 	for h: Vector3 in builder.anchors.get("hearth", []):
 		var fire := vpos(h)
 		if fire.distance_to(way) < 9.0:
 			lights.add(LightPool.Kind.FIRE, fire + Vector3(signf(way.x - fire.x) * 2.2, 1.1, 0.0), 1.1)
+			_flame(HEARTH_FIRE_V, 2.2, 48)               # live fire on the hearth's logs, in the firebox under the spit
 
 
 ## Between the threshold and the doorway the player arrived in, turned toward the way out.

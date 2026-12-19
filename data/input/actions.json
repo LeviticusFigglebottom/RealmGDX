@@ -477,6 +477,54 @@
       "doc": "Issue or cycle companion orders: Hold, Follow, Charge (G-23 and combat/input_modes.json)."
     },
     {
+      "id": "warband_follow",
+      "label": "War Band: Follow",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F2"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout FOLLOW to your war band: they form up behind you and fight what comes at them (ValleyWarBand, P5)."
+    },
+    {
+      "id": "warband_hold",
+      "label": "War Band: Hold",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F3"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout HOLD: the band forms a line where you stand and holds it."
+    },
+    {
+      "id": "warband_charge",
+      "label": "War Band: Charge",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F4"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout CHARGE: each member runs at the nearest hostile and fights freely."
+    },
+    {
+      "id": "warband_fall_back",
+      "label": "War Band: Fall Back",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F6"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout FALL BACK: the band breaks off and rings you; a routed band rallies to it."
+    },
+    {
       "id": "pause",
       "label": "Pause / System Menu",
       "group": "ui",

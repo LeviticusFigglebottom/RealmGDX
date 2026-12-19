@@ -6,6 +6,7 @@ extends RefCounted
 ## Zero RNG; zero raw schema `doc` leaks; 100% diegetic fantasy prose.
 
 const _DataRoot = preload("res://core/data_root.gd")
+const _ThemeData = preload("res://themes/theme_data.gd")
 const _TextFormat = preload("res://core/chronicle_format.gd")
 
 ## The 12 v1 Situation kinds from GAME_PLAN §4.8 & SIM_CONTRACT §6.11 (core_index 0..11).
@@ -451,12 +452,14 @@ var text_templates: Dictionary = {}         # themes/fantasy/quests/text_templat
 var text_consequences: Dictionary = {}      # themes/fantasy/quests/text_consequences.json -> lines
 
 
-func load_all(base_data_dir := "", theme_name := "fantasy") -> bool:
+## `theme_name` "" reads the active theme (ThemeData; falls back to the default theme's quests folder).
+func load_all(base_data_dir := "", theme_name := "") -> bool:
 	load_errors.clear()
 	loaded = false
 	var root_dir := base_data_dir if base_data_dir != "" else _DataRoot.dir()
 	var qdir := root_dir.path_join("quests")
-	var tdir := root_dir.path_join("themes").path_join(theme_name).path_join("quests")
+	var tdir := root_dir.path_join(_ThemeData.resolve_rel("quests", root_dir) if theme_name == "" \
+		else _ThemeData.rel("quests", theme_name))
 
 	var sit_raw := _load_json(qdir.path_join("situation_kinds.json"))
 	var st_raw := _load_json(qdir.path_join("story_templates.json"))
@@ -544,6 +547,15 @@ func load_all(base_data_dir := "", theme_name := "fantasy") -> bool:
 
 
 func _load_json(path: String) -> Dictionary:
+	# Layered read (docs/prod/packs/DESIGN.md): a file under the data root that a theme override or a data pack
+	# touches comes from DataPacks; everything else is read below exactly as before.
+	var rel := DataPacks.rel_of(path)
+	if rel != "" and DataPacks.has_overlay(rel):
+		var merged: Variant = DataPacks.load_json(rel)
+		if not (merged is Dictionary):
+			load_errors.append("Missing JSON file: %s" % path)
+			return {}
+		return merged
 	if not FileAccess.file_exists(path):
 		load_errors.append("Missing JSON file: %s" % path)
 		return {}

@@ -8,6 +8,12 @@ extends SceneTree
 ##   ... -- out=<dir> rooms=1 foes=1    the same with the occupants drawn where they stand (held still)
 ##   ... -- out=<dir> handover=1  his own view, step by step: in each of four rooms he backs from 3.6 m to 0.45 m off a
 ##                               wall and out again, a frame every 0.1 s (the hand-over to first person and back)
+##   ... -- out=<dir> handover=1 sit=1   and in the larder he sits on the floor in his own view and stands again
+##   ... -- out=<dir> handover=1 sit=1 foes=1   and also in the guardroom, its goblins standing by (the rest with a foe near)
+##   ... -- out=<dir> orbit=1    (round eleven) locked on the cistern's spider and a guardroom goblin, he circles it at
+##                               2.5 m and 4 m and dodges; a frame every 10 steps: both in frame, the lens behind him
+##   ... -- share=1             (windowed: headless has no InteriorView) in every room, a standing spot every 1.5 m and eight ways to face:
+##                               the share of spots whose view settles in his own view, the rest over the shoulder
 ## The twelve sites are named here (biome and POI); everything else is the roster's own choice for world seed 42.
 
 const RES := Vector2i(1280, 720)
@@ -23,6 +29,9 @@ var _list := false
 var _rooms := false
 var _foes := false
 var _handover := false
+var _sit := false
+var _share := false
+var _orbit := false
 var _bad := 0
 
 
@@ -38,11 +47,14 @@ func _initialize() -> void:
 			"rooms": _rooms = true
 			"foes": _foes = true
 			"handover": _handover = true; _rooms = true
+			"sit": _sit = true
+			"share": _share = true; _rooms = true
+			"orbit": _orbit = true; _rooms = true; _foes = true
 	_main.call_deferred()
 
 
 func _process(_d: float) -> bool:
-	if Time.get_ticks_msec() > 400000:
+	if Time.get_ticks_msec() > (2400000 if _share else 400000):
 		printerr("roster_sheet: wall clock limit")
 		quit(3)
 	return false
@@ -86,7 +98,8 @@ func _main() -> void:
 		await process_frame
 	var pc: Variant = lv.get("player_ctrl")
 	pc.set("input_enabled", false)
-	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	if not _share:
+		load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	DisplayServer.window_set_size(RES)
 	MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
@@ -94,9 +107,18 @@ func _main() -> void:
 	var world: ValleyWorld = lv.get("world")
 	if world.dungeon_bestiary != null:
 		world.dungeon_bestiary.process_mode = Node.PROCESS_MODE_DISABLED     # the dressing is judged; the occupants are not the spec's yet
+		world.dungeon_bestiary.hold_still = true                             # (the valley ticks them too: this is what holds them)
 		world.dungeon_bestiary.visible = _foes
 	var plan: DungeonGrammar.Plan = world.dungeon_built["plan"]
 	var a: Node3D = lv.get("player_actor")
+	# Round eleven: the hero went down with every occupant frozen. Say what hurts him, and when.
+	a.connect(&"hit_taken", func(info: Dictionary) -> void:
+		print("roster_sheet: HURT %s" % str(info).left(400)))
+	a.connect(&"downed", func(info: Dictionary) -> void:
+		print("roster_sheet: DOWNED %s" % str(info).left(300)))
+	a.connect(&"landed", func(impact: float, fall_speed: float) -> void:
+		if fall_speed > 6.0:
+			print("roster_sheet: LANDED impact %.2f fall %.2f" % [impact, fall_speed]))
 	if _rooms:
 		var ids := plan.rooms.keys()
 		ids.sort_custom(func(x: StringName, y: StringName) -> bool: return String(x) < String(y))
@@ -104,7 +126,8 @@ func _main() -> void:
 		for sp: Variant in plan.lairs:
 			lair_of[plan.lairs[sp]] = String(sp)
 		for rid: StringName in ids:
-			if _handover and not String(rid) in ["alcove_1", "hero_room", "room_3", "room_4"]:
+			if _handover and not String(rid) in ["alcove_1", "hero_room", "room_3", "room_4"] \
+					and not (_sit and _foes and String(rid) == "room_2"):
 				continue
 			var r: Dictionary = plan.rooms[rid]
 			var rlo := world.dungeon_world_pos(Vector3(r.lo))
@@ -115,11 +138,19 @@ func _main() -> void:
 			var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, rlo.y + 2.0, at.z), Vector3(at.x, rlo.y - 3.0, at.z), 1))
 			at.y = (fl["position"] as Vector3).y + 0.1 if not fl.is_empty() else rlo.y + 0.3
 			var tag := "%s%s" % [String(r.get("kind", rid)), ("_" + String(lair_of[rid])) if lair_of.has(rid) else ""]
+			if _orbit:
+				if String(rid) in ["room_1", "room_2"]:
+					await _orbit_strip(lv, a, pc, rlo, rhi, "orbit_%s" % String(r.get("kind", rid)))
+				continue
+			if _share:
+				await _view_share(lv, a, pc, rlo, rhi, "%s (%s)" % [String(rid), tag])
+				continue
 			if _handover:
 				var room_len := maxf(rhi.x - rlo.x, rhi.z - rlo.z)
 				# (the small rooms' doors are in the middle of the wall behind him: a step to one side, so it is stone)
 				var aside := ax.cross(Vector3.UP) * (1.1 if String(rid) in ["room_3", "room_4"] else 0.0)
-				await _handover_strip(lv, a, pc, at + aside, ax, minf(2.6, room_len - 1.6), "handover_%s" % String(rid))
+				await _handover_strip(lv, a, pc, at + aside, ax, minf(2.6, room_len - 1.6), "handover_%s" % String(rid),
+					_sit and String(rid) in ["room_3", "room_2"])
 				continue
 			await _shot(lv, a, pc, at, ax, "room_%s_%s" % [String(rid), tag])
 			var lens: Vector3 = (pc.get("cam") as Camera3D).global_position
@@ -214,7 +245,8 @@ func _shot(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, name: S
 ## He stands `at` (his back to the wall behind, `look` the way he faces), is put `out_m` further into the room, and backs
 ## to the wall and out again in even steps: 30 steps each way, one frame every third step at 30 frames a second, so the
 ## camera's own blend is what is seen. Each frame's line says the lens's distance, own_view_t and whether the hands show.
-func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, out_m: float, name: String) -> void:
+## With `sit`, against the wall he sits on the floor for 1.5 s and stands (round nine: his own view hands back first).
+func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector3, out_m: float, name: String, sit := false) -> void:
 	var world: ValleyWorld = lv.get("world")
 	var start := at + look * out_m
 	world.teleport_player(a, start)
@@ -234,7 +266,8 @@ func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector
 	var path: Array[Vector3] = []
 	for i in 31:
 		path.append(start.lerp(at - look * 0.55, float(i) / 30.0))
-	for i in 12:
+	var hold := 66 if sit else 12
+	for i in hold:
 		path.append(path[-1])                     # a moment against the wall
 	for i in 31:
 		path.append((at - look * 0.55).lerp(start, float(i) / 30.0))
@@ -246,6 +279,10 @@ func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector
 		a.global_position = p
 		a.set("velocity", Vector3.ZERO)
 		a.call("command", &"look", {"yaw": atan2(look.x, look.z)})
+		if sit and i == 40:
+			a.call("command", &"sit", {"pose": &"sit_ground"})
+		elif sit and i == 85:
+			a.call("command", &"sit", {"pose": &""})
 		await process_frame
 		if i % 3 != 0:
 			continue
@@ -254,11 +291,45 @@ func _handover_strip(lv: Node, a: Node3D, pc: Variant, at: Vector3, look: Vector
 		img.save_png(_out.path_join("%s_%02d.png" % [name, n]))
 		var cam: Camera3D = pc.get("cam")
 		var vm: Variant = pc.get("vm")
-		print("roster_sheet: HANDOVER %s %02d lens %.2f m from his head, own_view %.2f, hands %s, near %.3f" % [name, n,
+		print("roster_sheet: HANDOVER %s %02d lens %.2f m from his head, own_view %.2f, hands %s, near %.3f, sitting %s" % [name, n,
 			cam.global_position.distance_to(a.global_position + Vector3(0.0, 1.5, 0.0)), float(pc.get("own_view_t")),
-			str(vm != null and bool(vm.get("visible"))), cam.near])
+			str(vm != null and bool(vm.get("visible"))), cam.near, String(a.get("sitting"))])
 		n += 1
 	Engine.max_fps = 0
+
+
+## Every 1.5 m of the room's floor (0.6 m in from its walls), eight ways to face, the lens behind him as the game puts it
+## after 0.4 s (run with --fixed-fps 60): how many settle in his own view.
+func _view_share(lv: Node, a: Node3D, pc: Variant, rlo: Vector3, rhi: Vector3, name: String) -> void:
+	var world: ValleyWorld = lv.get("world")
+	var lo := rlo.min(rhi) + Vector3(0.6, 0.0, 0.6)
+	var hi := rlo.max(rhi) - Vector3(0.6, 0.0, 0.6)
+	var own := 0
+	var all := 0
+	var x := lo.x
+	while x <= hi.x + 0.01:
+		var z := lo.z
+		while z <= hi.z + 0.01:
+			var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, rlo.y + 2.0, z), Vector3(x, rlo.y - 3.0, z), 1))
+			if not fl.is_empty():
+				var p := (fl["position"] as Vector3) + Vector3(0.0, 0.1, 0.0)
+				for k in 8:
+					var yaw := TAU * k / 8.0
+					world.teleport_player(a, p)
+					a.set("velocity", Vector3.ZERO)
+					a.set("face_yaw", yaw)
+					pc.set("cam_yaw", yaw + PI)
+					pc.set("cam_pitch", -0.12)
+					for i in 24:
+						a.call("command", &"look", {"yaw": yaw})
+						await process_frame
+					all += 1
+					if float(pc.get("own_view_t")) > 0.5:
+						own += 1
+			z += 1.5
+		x += 1.5
+	print("roster_sheet: SHARE %s: own view %d of %d (%.0f%%), over the shoulder %.0f%%" % [name, own, all,
+		100.0 * own / maxf(1.0, all), 100.0 - 100.0 * own / maxf(1.0, all)])
 
 
 func _probe(n: Node, root: Node) -> void:
@@ -274,3 +345,106 @@ func _probe(n: Node, root: Node) -> void:
 		print("roster_sheet: MESH %s layers %x overlay %s override %s %s" % [str(root.get_path_to(mi)), mi.layers, str(mi.material_overlay), str(mi.material_override), d])
 	for c in n.get_children(true):
 		_probe(c, root)
+
+
+## Round eleven (lead: Dark Souls lock-on): locked on the room's nearest occupant he circles it, at 2.5 m and then 4 m,
+## three quarters of the way round each, at a walk (a step every frame, 30 fps), then dodges to one side. Every 10th
+## step a frame and a line: both in the frame, how far round behind him the lens is (0 = right behind him, on the
+## line from the foe), the boom.
+func _orbit_strip(lv: Node, a: Node3D, pc: Variant, rlo: Vector3, rhi: Vector3, name: String) -> void:
+	var world: ValleyWorld = lv.get("world")
+	var box := AABB(rlo, rhi - rlo).abs()
+	var foe_at := Vector3.INF
+	var lk: Variant = pc.get("lock")
+	for r: Dictionary in lk.call("candidates", self):
+		var pt: Vector3 = r.get("point", Vector3.INF)
+		if pt.is_finite() and box.grow(0.6).has_point(Vector3(pt.x, clampf(pt.y, box.position.y + 0.1, box.end.y - 0.1), pt.z)):
+			if not foe_at.is_finite() or pt.distance_to(box.get_center()) < foe_at.distance_to(box.get_center()):
+				foe_at = pt
+	if not foe_at.is_finite():
+		print("roster_sheet: ORBIT %s no occupant in the room %s" % [name, str(box)])
+		for r: Dictionary in lk.call("candidates", self):
+			print("roster_sheet: ORBIT   candidate %s at %s valid %s" % [str(r.get("id")), str((r.get("point", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01)), str(r.get("valid"))])
+		return
+	for k: String in ["hud", "hud_orchestrator", "caption_layer"]:
+		var layer: Variant = lv.get(k)
+		if layer is CanvasLayer or layer is CanvasItem:
+			layer.set("visible", false)
+	var floor_at := func(p: Vector3) -> Vector3:
+		var fl := a.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.5, 0.0), p - Vector3(0.0, 2.5, 0.0), 1, [(a as CollisionObject3D).get_rid()]))
+		return Vector3(p.x, (fl["position"] as Vector3).y + 0.02, p.z) if not fl.is_empty() else p
+	var inset := box.grow(-0.7)
+	var on_ring := func(ang: float, rad: float) -> Vector3:
+		var p := foe_at + Vector3(sin(ang), 0.0, cos(ang)) * rad
+		p.x = clampf(p.x, inset.position.x, inset.end.x)
+		p.z = clampf(p.z, inset.position.z, inset.end.z)
+		return floor_at.call(Vector3(p.x, foe_at.y, p.z))
+	var start_ang := atan2(box.get_center().x - foe_at.x, box.get_center().z - foe_at.z)
+	var p0: Vector3 = on_ring.call(start_ang, 2.5)
+	world.teleport_player(a, p0)
+	var face := func(p: Vector3) -> float: return atan2(foe_at.x - p.x, foe_at.z - p.z)
+	a.set("face_yaw", face.call(p0))
+	pc.set("cam_yaw", float(face.call(p0)) + PI)
+	pc.set("cam_pitch", -0.15)
+	for i in 30:
+		a.call("command", &"look", {"yaw": face.call(p0)})
+		await process_frame
+	if bool(pc.call("is_locked")):
+		pc.call("press_lock_on")
+	pc.call("press_lock_on")
+	print("roster_sheet: ORBIT %s foe at %s, locked %s on %s" % [name, str(foe_at.snapped(Vector3.ONE * 0.01)), str(pc.call("is_locked")), str(lk.get("target_id"))])
+	Engine.max_fps = 30
+	var cam: Camera3D = pc.get("cam")
+	var n := 0
+	var both := 0
+	var shots := 0
+	var step := 0
+	var dodge_at := -1
+	var plan: Array = []        # [angle, radius] per step
+	for rad: float in [2.5, 4.0]:
+		var steps := int(TAU * 0.75 * rad / 0.05)      # 1.5 m/s at 30 fps
+		for i in steps:
+			plan.append([start_ang + TAU * 0.75 * float(i) / float(steps), rad])
+	dodge_at = plan.size()
+	for i in 45:
+		plan.append(null)
+	for e: Variant in plan:
+		var p: Vector3
+		if e == null:
+			if step == dodge_at:
+				var side := Vector3(cos(float(a.get("face_yaw"))), 0.0, -sin(float(a.get("face_yaw"))))
+				a.call("command", &"dodge", {"dir": side})
+			p = a.global_position
+		else:
+			p = on_ring.call(float(e[0]), float(e[1]))
+			a.global_position = p
+			a.set("velocity", Vector3.ZERO)
+		a.call("command", &"look", {"yaw": face.call(a.global_position)})
+		await process_frame
+		var every := 3 if e == null else 10
+		if step % every == 0:
+			await RenderingServer.frame_post_draw
+			var vp := root.get_visible_rect().size
+			var seen := func(q: Vector3) -> bool:
+				if cam.is_position_behind(q):
+					return false
+				var s2 := cam.unproject_position(q)
+				return s2.x > 0.0 and s2.y > 0.0 and s2.x < vp.x and s2.y < vp.y
+			var hero_c := a.global_position + Vector3(0.0, 1.0, 0.0)
+			var in_both: bool = seen.call(hero_c) and seen.call(foe_at)
+			var lens := cam.global_position
+			var to_hero := Vector2(a.global_position.x - lens.x, a.global_position.z - lens.z)
+			var to_foe := Vector2(foe_at.x - a.global_position.x, foe_at.z - a.global_position.z)
+			var round_deg := rad_to_deg(absf(to_hero.angle_to(to_foe)))
+			shots += 1
+			both += 1 if in_both else 0
+			root.get_texture().get_image().save_png(_out.path_join("%s_%03d.png" % [name, n]))
+			print("roster_sheet: ORBIT %s %03d %s r %.1f both in frame %s, lens %.0f deg round from behind him, boom %.2f, own_view %.2f, locked %s" % [name, n,
+				"dodge" if e == null else "circle", a.global_position.distance_to(Vector3(foe_at.x, a.global_position.y, foe_at.z)),
+				str(in_both), round_deg, float(pc.get("cam_hit_distance")), float(pc.get("own_view_t")), str(pc.call("is_locked"))])
+			n += 1
+		step += 1
+	Engine.max_fps = 0
+	if bool(pc.call("is_locked")):
+		pc.call("press_lock_on")
+	print("roster_sheet: ORBIT %s both in frame %d of %d" % [name, both, shots])

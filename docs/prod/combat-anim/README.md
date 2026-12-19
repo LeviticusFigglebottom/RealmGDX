@@ -691,3 +691,123 @@ What the round eleven sheets show (opened myself; `look_front_ready.jpg` is a cl
   shot (or the shaft's world direction) in Godot before turning `fwd` again.
 - Dagger from the front: the blade is foreshortened toward the camera now; it is small and hard to read at this distance.
 - The lone sword's ready blade still points out to his right and down from the front, not at the camera.
+
+## Round twelve (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r12/` — `sheet_one_handed.jpg`, `sheet_two_handed.jpg` (a new column `front_far`: the
+same guard with the boom at 4.5 m), `look_front_ready.jpg` (spear, halberd, dagger, lone sword; top front_ready, bottom
+front_far), `facing.txt` (the film's FACING lines), `tp_<kit>.mp4`.
+
+1. **Measured first.** `game/rig/tests/tools/probe_facing.gd` (headless) and a `FACING` line in `tp_film.gd` at each front shot:
+   actor yaw = face_yaw = 0, camera on his facing line (yaw 0, 4.0 m from the head, 4.5 m in front_far), looking straight at
+   him, no lock-on. So the front shot is honest: it looks from where a foe would stand. Yaw from his facing (+ = his right):
+   spear and halberd trunk +60, weapon +8, pitch +19; lone sword trunk +8, weapon +15; dagger trunk +34, weapon +31 (was +5).
+   The "50 degrees" in the picture is the point 1.2 m nearer the lens and 0.46 m to his right, with the rear fist behind
+   his right hip: the shaft is short in depth and reads sideways even at +8. front_far reads the same.
+   Tried turning the keys in: spear to 0 and the lone sword to 0, then both halfway (+4, +8). Spear at 0: arm_clear
+   12 -> 14 (the haft hand into the belly on the thrusts), the spear and halberd right recovery wrists at 80. Halfway: still
+   14. Lone sword at 0 or +8: face 96/98 (the fist crosses the face from the right three-quarter in the overhead blend).
+   **Taken back: the keys stay at +8 and +15.** Turning further needs the thrusts' haft hand and the overhead blend
+   redrawn with them.
+2. **Lone sword ward** (`_L_WARD_LOW`): wrist (5.2, 3.6, 6.2), about 20 cm before the chest, the hand angled open to the
+   foe. At wrist height 4.6 it crossed the face from the front (face 86/98).
+3. **Dagger:** fwd (0.05, 0.35, 0.94): about 30 degrees right of the foe and 20 up (measured +31); its length now shows.
+4. **The backhand's end** (`blade_left_end`): a true backhand. The arm is out at the right at shoulder height (fist -9.0, 5.6,
+   3.0), the blade 20 degrees right of the trunk's front and level, the hand turned so the edge that led still faces the
+   sweep (up (0.94, 0, 0.34); before, the trailing edge faced forward). Probe on the arming sword: left cut edge 0-7 degrees
+   from t13 to t20 with no change of edge (it changed at t19 before); heavy left 0-13. weapon_fit still 10, the same list.
+   hand_grip 41 -> 35: the one-handers' backhand wrists pass (84-91 before). The fallback switch in `_edge_roll` stays.
+5. **Arm surfaces:** not fixed. The spear thrust's wind-up was moved (rear fist 0.6 in, point up) and made it worse
+   (2.26, and the left wrist 107); taken back. Longsword overheads (1.75/1.71), Dane axe and hammer heavy overhead (1.71) and
+   spear and halberd thrusts (1.70) are as they were.
+
+Gates on the final tree a0d423a2 (the film's tree): windup face 98/98; weapon_fit 3p 523, 10 failed (the round ten list);
+hand_grip 777, 35 failed; arm_clear 604, 12 failed; test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302;
+swing_contact 30/30; fp_ribbon 197/197.
+
+## Round thirteen (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r13/` — `look_front_ready.jpg` (spear, halberd, lone sword, dagger; top front_ready,
+bottom front_far; `tools/combat_anim/closeup.py`), `sheet_one_handed.jpg`, `sheet_two_handed.jpg` (the bow's heavy cell is now the
+held draw, cropped from the aim camera), `facing.txt`, `tp_<kit>.mp4`. Merged integration cd896c90 first.
+
+**Measured how the weapon AIMS, not only which way it lies:** `game/rig/tests/tools/probe_aim.gd` prints, at the ready and
+through blows, the tip and both fists (right, height, ahead from his feet) and where the weapon's line crosses the plane 2 m
+ahead (the foe), against his chest. `tools/combat_anim/aim.py` draws a hold from where the fists and the target should be in
+the world and writes the torso-frame key (offline, kit.py's solver; Godot's probe has the last word).
+
+1. **Spear and halberd, drawn as a set at the foe.** Guard (`_R_SPEAR_COUCH`): rear fist just before the right hip (0.27 m
+   right, 1.00 m high, level with the hip), lead hand 0.37 m ahead on the haft, the point on the line to a target 2 m ahead on
+   his centre line at 1.35 m: probe at 2 m, 0.09 m left of centre, 1.36 m high (was 0.56 m right and 1.68 m high, i.e. parallel
+   to his facing and out at his right). Trunk still bladed 60. The first version aimed at his own chest (1.11 m: the hero is
+   short); from the raised third-person camera the point then dipped toward the ground in front of him, so the target was
+   raised to a grown man's chest. Thrusts (`spear_thrust_wind/mid/end/back`): drawn back, driven and drawn home on the guard's
+   own line, trunk squaring from 70 to 40 degrees as he steps, the rear fist staying right of the centre line. Light thrust
+   meets at 1.2 m high on his centre line; the heavy one's held coil swings the point 0.4 m right (the body's extra coil) and
+   it strikes at 0.9 m, 0.1 m right. Overhead: the wind-up is as before; its way home has its own key
+   (`spear_overhead_back`): hauled onto the guard's line with the point low at the foe's knees, then up to the guard.
+   The old arm-in-belly is re-solved, not avoided: the haft hand no longer comes back across the belly because the rear fist
+   never crosses the centre line. arm_clear for spear and halberd 0 (was 4 + 2), hand_grip 0 (was 8: overhead r 98, thrust l 82-88).
+2. **Lone sword** (`_R_POINT_FWD`): the point turned in at his chest 2 m ahead (probe: 0.04 m left, 1.15 m high; was 0.81 m
+   right). Its overhead wind-up has a key of its own (`lone_overhead_wind`, `CLASS_SWINGS` blade_1h -> "lone"): the fist drawn
+   further out and back on the way up (from the turned-in ready the family's wind-up carried the fist across the face).
+3. **Ward hand** (`_L_WARD_LOW`): forward of the belly, just left of his centre line, back of the hand turned to him so the
+   palm faces the foe (wrist (4.0, 2.8, 6.4)). Higher or more central it crossed the face in the overhead blend: (3.0, 3.4, 5.6)
+   face 96/98 at -15 degrees, (3.8, 3.0, 6.2) at +15.
+4. **Arm surfaces.** Longsword overhead (`great_overhead_wind`): fists a voxel forward, blade steeper (65 degrees, fwd
+   (-0.30, 0.90, -0.30)): the left hand on the grip rises before the chest instead of swinging back into it (1.75/1.71 -> pass);
+   its wind-up wrist (already failing) went 115 -> 120. Dane axe and war hammer heavy overhead (`heavy_overhead_wind` l): the
+   free hand waits further out to the side, (10.4, 0.8, 3.3) (1.71 -> pass). Tried: forward of the hip as the spear's (arm
+   passed, but its way off the haft at port arms crossed the face, 94/98), (10.0, 1.0, 3.6) (face 96/98), (10.2, 0.6, 3.0)
+   (surface 1.63). The hammer's left wrist at ACTIVE 0.42 now fails light and heavy (82-84; light only before).
+5. **Bow** held heavy in the sheet: `kitsheet.py` takes the held full draw (`bowdraw`, the aim camera, cropped to him).
+
+Gates (final keys for every kit but the polearm on 8da8c727, all of them; spear and halberd raised on a8810c40, then rerun
+for what they touch): windup face 98/98; weapon_fit 3p 523, 10 failed (the round ten list); hand_grip 777, 28 failed (35);
+arm_clear 604, 0 failed (12); test_rig 174/174; relaxed 176/176; soles 136/136; shoulder 302/302; swing_contact 30/30;
+fp_ribbon 197/197. On a8810c40 rerun: arm, grip and fit for spear and halberd (0, 0, 0), test_rig, swing, soles, shoulder
+(all green). Not rerun there: face (no polearm case), relaxed and fp_ribbon (rest and first-person keys untouched).
+Note: in single-kit runs (`only=great_dane_axe`) the Dane axe's light thrust reads 25.0 (limit 25) on this merged tree with or
+without this round's free-hand change; in the full list it passes. Borderline, not from these keys.
+
+## Round fourteen (2026-12-18)
+
+Pictures: `realm_claude/films_combat_anim_r14/` — `look_front_ready.jpg` first (spear, halberd, lone sword, dagger; top
+front_ready, bottom front_far), `sheet_one_handed.jpg`, `sheet_two_handed.jpg`, `strip_<kit>.jpg`, `tp_<kit>.mp4`,
+`facing.txt`. Raw frames deleted. Keys on 0207813d; integration 4881c47a merged first, then 6453f306 (merge 65b299aa).
+
+1. **Lone sword** (`_R_POINT_FWD`): hilt just right of his centre at the belt (probe: fist 0.21 m right, 0.97 m high,
+   0.34 m ahead), elbow down by the side (pole (-0.4, -1, -0.3)), point on the line to 1.50 m at 2 m (was 1.15 m, and
+   0.81 m right before round thirteen). The hilt cannot sit ON the navel with the elbow under it: the forearm would have to
+   run on in the blade's line and the wrist reads 120 (tried fist (-1.6, 2.4, 5.0): idle/walk/every wind-up wrist 120-131).
+   `lone_overhead_wind` redrawn for the new start: fist (-10.4, 10.8, -0.6), head turned 27 (was 18). Tried: head 30 (the left
+   forearm met the face at +45), head 24 (hand_r at -75 in the blend), fist (-11.0, 9.6, -1.0) (fist only 0.08 m over the
+   shoulder; wrist 85). Face 98/98.
+   **Still wrong on the picture:** from the front camera, which stands above his eye, a point coming at the lens below eye
+   level still reads as hanging down-left, though its line rises to 1.5 m. Only a point above the camera's eye would read "up".
+2. **Spear and halberd guard** aimed at 1.52 m at 2 m (probe; was 1.36). Thrusts unchanged: they still strike at the chest.
+   **Hands 0.39 m (spear) and 0.45 m (halberd) apart, not 0.55:** the rig slides the lead hand only back from the weapon's
+   `GripL` marker (0.375 / 0.4375 m up the haft; weapons lane data). Measured what-if with GripL at 0.60 m
+   (`probe_aim.gd grip_l=0.6`): 0.61 m apart, lead hand 0.08 m right of centre, 0.57 m ahead. Asked in `requests/weapons.md`.
+3. **Halberd blade plane**: measured, the head's flat already stands vertical along the haft, i.e. along the line to the foe
+   (item axes in the probe). From the front camera the haft is seen at a slant, so the head still reads as a cross over his
+   belly. Rolling it 90 degrees from the hand bends the rear wrist 110 (aim.py). Not solved; turning the head on the haft
+   would be the weapons lane's.
+4. **Ward hand** (`_L_WARD_LOW`): wrist (4.2, 2.8, 5.0), back of the hand to him (out (-0.2, 0.3, -0.93)), elbow low.
+   **Still wrong:** on the picture the open hand lies flat across the belly, fingers to his right, not up. Fingers up needs the
+   forearm upright (wrist-only specs continue the forearm), which needs the wrist higher; higher crossed the face in r13.
+5. **Heavy spear thrust held wind-up**: the polearm thrust no longer turns the trunk about the spine, neither in the held
+   coil's deeper wind (`_scaled(..., keep_yaw)`) nor in the body share (`RigAnimator._on_line()`); it still sinks, leans and
+   steps. Probe: the held point stays 0.10-0.20 m right of centre through t18-t60 (was 0.4-0.66 m).
+6. Disk: frames_r13 was already gone; frames_r14 deleted after the films (films 194 MB).
+
+Gates on 0207813d (full lists): windup face 98/98; weapon_fit 3p 523, 10 failed (the round-ten list); hand_grip 777, 28
+failed (same list as r13); arm_clear 604, 0 failed; test_rig 174/174; relaxed 176/176; swing_contact 30/30; soles 136/136;
+shoulder 302/302; fp_ribbon 197/197. After merging 6453f306 (65b299aa): face 98/98, arm 0, grip 28, fit 10, test_rig 174/174;
+relaxed, swing, soles, shoulder, fp_ribbon not rerun. (The first post-merge make_styles wrote an empty default.tres while
+C: was full, 1.6 GB free, other lanes' files; restored from git and regenerated identical, then the gates were rerun.)
+
+### Where I stopped (round fourteen)
+Hand-back written to `realm_claude/requests/lead_combat-anim_r14.md`. Open: GripL at 0.60 m (weapons), halberd head turned on
+the haft (weapons), ward fingers-up (needs a face-safe upright forearm: try an elbow key lower and further forward with the
+wrist at (4.2, 3.4, 4.6) and rerun face), the front camera's height for "point up" reads.

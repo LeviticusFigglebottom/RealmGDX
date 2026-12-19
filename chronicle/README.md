@@ -23,9 +23,9 @@ The library never sees theme nouns (`make lint`). Design notes, numbers and devi
 | `src/chronicle.cpp` | scheduler: phases P0–P9, two-phase passes (parallel intent → sorted commands → serial apply) |
 | `src/knob_ids.h` | GENERATED from `data/config/schema.json` (v2) by `tools/gen_knob_ids.py`: `KnobId`, keys, types, scopes (world/player/machine), a key-sorted index, rule ids. `Knobs` stores values in a table indexed by `KnobId`. Text keys become ids only at the config boundary (schema, presets, `--set`, save header, rule expressions), which is also where the schema's `requested_aliases` and `option_migrations` apply. Only world-scope knobs enter KNOB and the hash |
 | `src/rules.h rules.cpp` | C++ evaluator for the 24 validation rules (S14); Python twin `tools/rules_ref.py` |
-| `src/players.cpp` | PlayerSlot table, the P0 Inbox (journal sorted by arrival, slot, seq), PlayerCommand validation (slot owns actor, client_seq = last + 1), join/leave, focus provinces, compression requests, Deeds (§10.1, §20) |
+| `src/players.cpp` | PlayerSlot table, the P0 Inbox (journal sorted by arrival, slot, seq), PlayerCommand validation (slot owns actor, client_seq = last + 1), join/leave, focus provinces, compression requests, Deeds (§10.1, §20), player directives (rule, enactment, lapse; §20.8) |
 | `src/sites.h sites.cpp` | M3: Site rows (one per settlement) and Building rows (cottage, farmstead, barn, wayside_shrine, well) with per-building history driven by the sim's own outcomes (founding, growth, fire, firebreak, rebuild, abandonment, conversion); plot spiral and roads; the SiteDescriptor (JSON for the CLI, Dictionary for Godot) |
-| `src/save.cpp` | ONE serialiser for save/load, the state hash and the delta encoders (§15, §16, §19.1); chunks KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU PSLT SCHD (+JRNL), each with its own version; a pre-M3 save (no BLDG/SITE) loads and is migrated |
+| `src/save.cpp` | ONE serialiser for save/load, the state hash and the delta encoders (§15, §16, §19.1); chunks KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU ANML PSLT DIRV SCHD (+JRNL), each with its own version (DIRV only while a directive is active); a pre-M3 save (no BLDG/SITE) loads and is migrated |
 | `theme/theme.*` | fantasy names, event sentences, realm/biome colours |
 | `tools/` | `gen_knob_ids.py`, `rules_ref.py`, `rng_stream.cpp` (raw RNG output for PractRand, S13) |
 | `gdx/` | `build.sh` (WSL, MinGW, private godot-cpp copy), `SConstruct`, `src/chronicle_gd.*` binding |
@@ -86,6 +86,11 @@ These are read-only views plus journaled commands. Godot never writes World.
   - `submit(actor_id, slot, op, args, client_seq)`, where op is 0 travel, 1 buy, 2 sell, 3 pay or 4 rest;
   - `set_focus_province(slot, province_id, client_seq)` and `request_compression(slot, factor, client_seq)`;
   - reads: `players()`, `region_provinces()` (the union of every active slot's focus area) and `compression_factor()`.
+- Directives (P5 leader verbs, SIM_CONTRACT §20.8): `submit_directive(actor_id, slot, kind, settlement_id, client_seq)`
+  (kind 1 raise taxes, 2 lower taxes, 3 make peace, 4 muster, 5 build a wall; the faction is the actor's liege),
+  `directive_check(actor_id, kind, settlement_id)` (the whole rule, with the refusal token), `get_directives()`,
+  `get_realm_policy(faction_id)` (treasury, tax rate, host, wars, capital walls, the directive in force),
+  `directive_rejections(since)` and `directive_kinds()`. `get_settlements()` carries `walls` and `garrison`.
 
 ## Tests
 `powershell -File chronicle\tests\run_tests.ps1` runs `tests/run_m1.sh` in WSL, then the MinGW .exe and the MinGW DLL
@@ -105,6 +110,17 @@ mismatch; `spikes/chronicle_view/hash_check.gd` + `tests/compare_dll.sh`). The e
   script also sends a duplicate seq, a seq gap and a forged actor, and all three must be rejected. The hash must
   match across reversed submission order of same-tick inputs, threads 1 vs 6, save/reload and `--verify-replay`.
   Both delta round trips (the small world y3 → y10 and Old Empire y30 → y100) must be byte-identical;
+- player directives (`tests/directives.sh`, `tests/directives_test.cpp`): validation and refusals, raise/lower taxes
+  against a twin of the same seed (treasury and unrest), muster in peace, build a wall, lapse after
+  `politics.directive_days`, save/load and `DLT2` round trips with an active directive, and hash neutrality (no `DIRV`
+  and no staged knob line in a world without directives; every golden unchanged);
+- tax at the collector (`tests/tax.sh`, `tests/tax_test.cpp`, SIM_CONTRACT §20.10): `OP_P_TAX` paid cp reach the
+  treasury as cp / `politics.tax_cp_per_coin` coin, a refusal raises the town's unrest and lowers the officers'
+  opinion of the refuser, rejections (300 + code), staged knobs neutral, save/load and `DLT2` round trips;
+- live caravan hazards (`tests/caravan_delay.sh`, `tests/caravan_delay_test.cpp`, §20.11): no player = every chunk but
+  `KNOB` unchanged at any `economy.caravan_*` value; with a player, weather / war / road hold-ups move arrivals by
+  whole days and caravans land no earlier, road raids name a town, threads 1 = 6, save/load and delta mid-hazard, a
+  leave stops them;
 - fire outcome distribution (`tests/fire_stats.sh`, report only);
 - perf at 40 and 400 settlements with a regression guard (`tests/perf_m1.sh`); `tests/perf_2000.sh` profiles 2,000.
 

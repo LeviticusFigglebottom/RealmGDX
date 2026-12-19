@@ -40,7 +40,7 @@ static func _search() -> Array[String]:
 static func species_ids() -> Array[String]:
 	var out: Array[String] = []
 	for d in _search():
-		for f in DirAccess.get_files_at(d):
+		for f in DataPacks.files_at(d):   # the folder after data packs (the plain listing when none is active)
 			if f.ends_with(".json") and not out.has(f.get_basename()):
 				out.append(f.get_basename())
 	out.sort()
@@ -54,6 +54,13 @@ static func has_species(id: String) -> bool:
 static func _read(rel: String) -> Dictionary:
 	for d in _search():
 		var p := d.path_join(rel)
+		# Data packs (lane c-packs): a file under the data root that a pack adds or changes is read merged.
+		var layered := DataPacks.overlaid_rel(p)
+		if layered != "":
+			var merged: Variant = DataPacks.load_json(layered)
+			if merged is Dictionary:
+				return merged as Dictionary
+			continue
 		if FileAccess.file_exists(p):
 			var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
 			if v is Dictionary:

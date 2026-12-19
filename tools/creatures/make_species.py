@@ -521,12 +521,13 @@ pig = species({
     "jaw": [(1.4, -1.6, 1.0, .5), (4.2, -1.35, .75, .4), (5.8, -1.3, .6, .3)], "nose": .45,
     "ear": {"at": [1.2, 1.4, .3], "dir": 35, "rot": [0, 0, -22], "rings": [(-.2, 0, .6, .22), (1.4, -.1, 1.0, .2), (2.9, -.6, .35, .14)]},
     "eye": ([1.6, .45, 2.1], .3, .28), "shoulder": (1.35, 1.9), "thigh": (1.5, 2.3), "lie_h": 3.2,
-    "tail": [(9.6, -8.5, .25, .25), (9.9, -9.4, .25, .25), (9.0, -9.7, .22, .22), (9.2, -9.0, .18, .18)], "tail_wag": 14, "leg_dark": 0, "belly": .3, "muzzle_h": .6, "nod": 2,
+    "tail": [(9.6, -8.5, .25, .25), (9.9, -9.4, .25, .25), (9.0, -9.7, .22, .22), (9.2, -9.0, .18, .18)], "tail_wag": 14, "leg_dark": 0, "belly": .5, "muzzle_h": .6, "nod": 2,
     "colors": {"coat": "#c8957f", "deep": "#a97463", "light": "#deb7a3", "points": "#b58270", "skin": "#a9695c", "inner": "#b57f6e", "hoof": "#5a463e", "band": "#2e2826"},
     "coats": {"pink": {}, "saddleback": {"colors": {"coat": "#322b29", "deep": "#26201f", "light": "#4a403c", "inner": "#4a3833"}, "paint": [{"color": "#c8957f", "a": 1, "parts": ["torso", "fore_*"], "z": [1.8, 6.4]}]},
               "spotted": {"paint": [{"color": "band", "a": .9, "mats": ["coat"], "parts": ["torso", "hind_*", "neck"], "spots": {"scale": 3.0, "min": .62, "seed": 14}}]}},
     "clips": {"root": {"cycle_s": 1.7, "pose": {"chest": [4, 0, 0, 0, -.5, 0], "neck1": [22, 0, 0], "neck2": [10, 0, 0], "head": [2, 0, 0]}, "osc": [{"bone": "head", "ch": "rx", "amp": 8, "k": 2}, {"bone": "neck1", "ch": "ry", "amp": 8}, {"bones": ["tail0", "tail1"], "ch": "rz", "amp": 16, "k": 3}]},
-              "lie": {"cycle_s": 3.4, "attach": 1, "pose": {"body": [0, 0, 80, 0, -4.8, 0], "head": [-4, 0, 0]}, "feet": {"fore_l": [0, 0, 1], "hind_l": [0, 0, -1]}, "osc": [{"bone": "chest", "ch": "x", "amp": .12}, {"bone": "ear_l", "ch": "rx", "amp": 6, "k": 2}]}},
+              "lie": {"cycle_s": 3.8, "pose": {"body": [0, 0, 0, 0, -3.7, 0], "chest": [-5, 0, 0], "neck1": [-8, 0, 0], "head": [-6, 0, 0], "ear_l": [10, 0, 0], "ear_r": [10, 0, 0]},  # belly down, legs tucked, head up: on her side she read as dead
+                      "feet": {"fore_l": [.15, .5, 1.7, 80], "fore_r": [-.15, .5, 1.4, 80], "hind_l": [1.0, .4, 2.4, 20], "hind_r": [-1.0, .4, 2.4, 20]}, "osc": [{"bone": "chest", "ch": "rx", "amp": .8}, {"bone": "ear_l", "ch": "rx", "amp": 6, "k": 2}, {"bone": "head", "ch": "rx", "amp": 1.2, "at": .3}]}},
     "drop_clips": ["graze", "trot"], "flex": 8,
 })
 

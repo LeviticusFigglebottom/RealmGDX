@@ -105,6 +105,100 @@ func _run() -> void:
 	_ok("work_spread", worst <= HamletSchedule.WORK_SITE_CAP and site_n.size() >= 5,
 		"%d work sites in use, the busiest has %d (cap %d): %s" % [site_n.size(), worst, HamletSchedule.WORK_SITE_CAP, str(site_n)])
 
+	# keep_out (round ten): no stand (home, work, gathering, seat) inside the forge's, the hearth's or another prop's
+	# keep-out circle; planted fault: a gathering stand put on the forge is caught by the check and moved by keep_clear.
+	var zones: Array = h.call(&"keep_out_zones")
+	var in_fire := func() -> Array:
+		var bad: Array = []
+		for pl: Dictionary in sched.get("schedules", []):
+			for k: String in ["home_pos", "work_pos", "market_pos"]:
+				if pl.get(k) is Vector3 and HamletSchedule.in_zone(pl[k] as Vector3, zones) >= 0:
+					bad.append("%s.%s" % [String(pl.get("name", "")), k])
+			if bool(pl.get("market_sitting", false)) and pl.get("market_seat_pos") is Vector3 \
+					and HamletSchedule.in_zone(pl.market_seat_pos as Vector3, zones) >= 0:
+				bad.append("%s.seat" % String(pl.get("name", "")))
+		return bad
+	var forge: Dictionary = {}
+	for z: Dictionary in zones:
+		if String(z.id) == "hamlet_blacksmith_anvil":
+			forge = z
+	var bad0: Array = in_fire.call()
+	_ok("keep_out", zones.size() >= 4 and not forge.is_empty() and bad0.is_empty(),
+		"%d keep-out zones (forge %s); stands inside one: %s (moved at load: %d)" % [zones.size(), str(not forge.is_empty()), str(bad0), int(h.get(&"stands_moved_clear"))])
+	if not forge.is_empty():
+		var victim: Dictionary = (sched.get("schedules", []) as Array)[3]
+		var was: Vector3 = victim.market_pos
+		var fc: Vector2 = forge.centre
+		victim["market_pos"] = Vector3(fc.x + 6.0, was.y, fc.y)
+		var caught: Array = in_fire.call()
+		var n_moved := HamletSchedule.keep_clear(sched, zones, (h.get("nav_info") as Dictionary).nav)
+		var after: Array = in_fire.call()
+		var legs: Array = victim.get("legs", [])
+		var joined: bool = legs.size() >= 3 and (legs[1].raw_points as PackedVector3Array)[-1] == victim.market_pos \
+			and (legs[2].raw_points as PackedVector3Array)[0] == victim.market_pos
+		_ok("keep_out_planted", caught.size() == 1 and n_moved == 1 and after.is_empty() and joined,
+			"a gathering stand planted 0.4 m from the forge: caught %s, keep_clear moved %d, after %s, its legs still join (%s)" % [str(caught), n_moved, str(after), str(joined)])
+
+	# gather_spread (round ten): the evening gathering is spread: at most GATHER_CELL_CAP per 4 m cell, and some of it
+	# at doorsteps or the hall, not all on the green. Planted: a cell already holding the cap counts as full.
+	var cells := {}
+	var areas := {}
+	var n_door := 0
+	for pl: Dictionary in sched.get("schedules", []):
+		var mp: Vector3 = pl.market_pos
+		var key := "%d,%d" % [floori(mp.x / HamletSchedule.GATHER_CELL), floori(mp.z / HamletSchedule.GATHER_CELL)]
+		cells[key] = int(cells.get(key, 0)) + 1
+		var akey := "%d,%d" % [floori(mp.x / HamletSchedule.GATHER_AREA), floori(mp.z / HamletSchedule.GATHER_AREA)]
+		areas[akey] = int(areas.get(akey, 0)) + 1
+		if String(pl.get("market_label", "")) in ["doorstep", "hall"]:
+			n_door += 1
+	var crowd := 0
+	for k: String in cells:
+		crowd = maxi(crowd, int(cells[k]))
+	var crowd8 := 0
+	for k: String in areas:
+		crowd8 = maxi(crowd8, int(areas[k]))
+	# planted: eight stands spread over four cells of one 8 m area (two each: no cell full) fill the area.
+	var eight: Array = []
+	for i in 8:
+		eight.append(Vector3(10 + (i % 2) * 64 + i, 50, 10 + ((i / 2) % 2) * 64))
+	var four: Array = [Vector3(1, 50, 1), Vector3(20, 50, 5), Vector3(40, 50, 60), Vector3(63, 50, 63)]
+	_ok("gather_spread", crowd <= HamletSchedule.GATHER_CELL_CAP and crowd8 <= HamletSchedule.GATHER_AREA_CAP and n_door >= 3 and cells.size() >= 8
+		and HamletSchedule.gather_full(Vector3(100, 50, 100), eight) and not HamletSchedule.gather_full(Vector3(100, 50, 100), eight.slice(0, 7))
+		and HamletSchedule.gather_cell_count(Vector3(30, 50, 30), four) == 4 and HamletSchedule.gather_cell_count(Vector3(70, 50, 30), four) == 0,
+		"evening stands over %d cells, the fullest holds %d (cap %d); the fullest 8 m area %d (cap %d); %d at doorsteps or the hall" % [cells.size(), crowd, HamletSchedule.GATHER_CELL_CAP, crowd8, HamletSchedule.GATHER_AREA_CAP, n_door])
+
+	# homeward (round twelve): the walk home at dusk fans out round the green's rim instead of one road across it.
+	# Measure: the most homeward legs passing through one 4 m cell of the green's middle (HOMEWARD_CORE; the first 4 m
+	# from one's own spot not counted), against the same day
+	# planned with homeward_spread off (the negative control, planned here).
+	var gcv: Vector3i = (h.get("hamlet") as Dictionary).anchors.green_centre
+	var busiest := func(si: Dictionary) -> Array:
+		var cell_legs := {}
+		var n_legs := 0
+		for pl: Dictionary in si.get("schedules", []):
+			var legs: Array = pl.get("legs", [])
+			if legs.size() < 3:
+				continue
+			n_legs += 1
+			var seen := {}
+			var lp: PackedVector3Array = legs[2].points
+			for q: Vector3 in lp:
+				# (through traffic: the first 4 m from one's own spot on the green is leaving it, not crossing it)
+				if Vector2(q.x - gcv.x, q.z - gcv.z).length() < HamletSchedule.HOMEWARD_CORE and q.distance_to(lp[0]) > 64.0:
+					seen["%d,%d" % [floori(q.x / 64.0), floori(q.z / 64.0)]] = true
+			for k: String in seen:
+				cell_legs[k] = int(cell_legs.get(k, 0)) + 1
+		var top := 0
+		for k: String in cell_legs:
+			top = maxi(top, int(cell_legs[k]))
+		return [top, n_legs]
+	var now_b: Array = busiest.call(sched)
+	var off_sched := HamletSchedule.plan_day(h.get("hamlet"), h.get("residents_info"), h.get("nav_info"), 4, {"homeward_spread": false})
+	var off_b: Array = busiest.call(off_sched)
+	_ok("homeward_spread", int(now_b[0]) * 2 <= int(off_b[0]) and int(sched.get("stuck", 0)) == 0,
+		"homeward legs passing through the busiest 4 m cell of the green's middle: %d of %d (without the spread: %d of %d)" % [now_b[0], now_b[1], off_b[0], off_b[1]])
+
 	# dress: the scene's people, varied clothes.
 	var ri: Dictionary = h.get("residents_info")
 	var want := StringName(String(h.get("active_culture_id")))

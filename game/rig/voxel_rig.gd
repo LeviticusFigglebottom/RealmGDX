@@ -50,6 +50,18 @@ const QUIVER_LEAN := 24.0                       # degrees
 const FIST_DROP := RigPhysique.FIST
 ## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
 const SHIELD_MOUNT := Vector3(0.75, -1.9, 0.0)
+## The shield sling (lead's ruling 12-18): while the bow is drawn or the staff is held for casting, a strapped shield
+## (kite, heater) hangs on the back, face out, its top edge below the helmet's rim, on a strap across the chest; a
+## buckler stays on the left fist for the staff and hangs at the left of the belt for the bow. It goes back to the arm
+## (or fist) when the stance does. Snapped at the stance change (combat-anim may give it a short move later).
+const SLING_STANCES: Array[StringName] = [&"bow_draw", &"staff_channel"]
+const SLING_GAP := 0.6           # voxels between the back (or hip) and the shield's back
+const SLING_DROP := 0.5          # voxels from the top of the back down to the shield's top edge
+## Degrees the shield hangs across the back, its top toward his left shoulder blade, along the strap. The kite more
+## (lead, round 7: high and canted, the point toward the right hip, ending above the knee, not a board at his side).
+const SLING_TILT := {"kite_shield": 42.0, "heater_shield": 12.0}   # top toward his left shoulder blade, point toward his right hip (round 8: tilt-0 test upright, 42 mirrored, so the sign was the cause)
+const SLING_RISE := {"kite_shield": 0.6}   # voxels the top corner may stand above the top of the back (still under the helmet's rim)
+const SLING_STRAP := Color(0.36, 0.24, 0.14)
 const GONE := Transform3D(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.5, 0.0))   # a face or hand that is not showing
 ## Every built rig is in this group, so a camera can find the figures it may need to fade (ActorFader).
 const GROUP := &"voxel_rig"
@@ -143,6 +155,7 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		sh.basis = VoxelGear.FOREARM_FRAME
 		(bones[&"lower_arm_l"] as Node3D).add_child(sh)
 		sockets[&"shield_l"] = sh
+	_make_sling_sockets()
 	eye_local = ((d.eye as Vector3) - (joints[&"head"] as Vector3)) * S
 	for b: StringName in RigParts.BONES:
 		_bone_list.append(bones[b] as Node3D)
@@ -421,6 +434,8 @@ func _face_step() -> void:
 func _hands_step() -> void:
 	var main := held(&"weapon_r")
 	var off := held(&"weapon_l")
+	if off != null and off.get_parent() != null and off.get_parent().name in ["shield_back", "buckler_belt"]:
+		off = null                       # slung: the hand is free
 	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
 		off = main                       # a bow: carried in the main slot, held in the left fist
 		main = null
@@ -586,6 +601,107 @@ func set_pose(pose: Dictionary) -> void:
 		_in_gear_ik = true
 		_gear_ik(pose[&"gear_ik"])
 		_in_gear_ik = false
+	_sling_step()
+
+
+## The two sling places, from the drawn parts' boxes: "shield_back", the top of the back's middle, item +Z (the
+## face) out behind him, a little across along the strap; "buckler_belt", the left of the belt, a little behind the
+## hip, out of the swing of the left arm, the face out to his left.
+func _make_sling_sockets() -> void:
+	var torso := meshes.get(&"torso") as MeshInstance3D
+	var hips := meshes.get(&"hips") as MeshInstance3D
+	if torso != null and torso.mesh != null and not sockets.has(&"shield_back"):
+		var tb := torso.mesh.get_aabb()
+		var sb := Node3D.new()
+		sb.name = "shield_back"
+		sb.position = Vector3(tb.get_center().x, tb.end.y - SLING_DROP * S, tb.position.z - SLING_GAP * S)
+		sb.basis = Basis(Vector3.UP, PI)
+		(bones[&"torso"] as Node3D).add_child(sb)
+		sockets[&"shield_back"] = sb
+		# the strap: from the left shoulder across the chest to the right of the waist, just off the front
+		var strap := MeshInstance3D.new()
+		strap.name = "SlingStrap"
+		var bm := BoxMesh.new()
+		var a := Vector3(tb.end.x - 1.0 * S, tb.end.y - 0.5 * S, tb.end.z + 0.35 * S)
+		var b := Vector3(tb.position.x + 1.0 * S, tb.position.y + 1.0 * S, tb.end.z + 0.35 * S)
+		bm.size = Vector3(1.1 * S, a.distance_to(b), 0.3 * S)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = SLING_STRAP
+		mat.roughness = 0.9
+		bm.material = mat
+		strap.mesh = bm
+		strap.position = (a + b) * 0.5
+		strap.basis = Basis(Vector3.BACK, Vector2(b.x - a.x, b.y - a.y).angle() + PI * 0.5)
+		strap.visible = false
+		strap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(bones[&"torso"] as Node3D).add_child(strap)
+	if hips != null and hips.mesh != null and not sockets.has(&"buckler_belt"):
+		var hb := hips.mesh.get_aabb()
+		var bb := Node3D.new()
+		bb.name = "buckler_belt"
+		bb.position = Vector3(hb.end.x + SLING_GAP * S, hb.get_center().y, hb.position.z + hb.size.z * 0.3)
+		bb.basis = Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0))
+		(bones[&"hips"] as Node3D).add_child(bb)
+		sockets[&"buckler_belt"] = bb
+
+
+## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
+## and back where it is carried otherwise. Reads the stance from the RigActor this is the body of.
+func _sling_step() -> void:
+	var a := get_parent()
+	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
+	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
+	sling(st if st in SLING_STANCES else &"")
+
+
+## The held shield's place for a stance: &"" carries it as built (forearm or fist), &"bow_draw" slings any shield,
+## &"staff_channel" a strapped one.
+func sling(stance: StringName) -> void:
+	var sh := held(&"weapon_l")
+	if sh == null or sh.get_meta(&"family", &"") != &"shield":
+		_show_strap(false)
+		return
+	var home: StringName = sh.get_meta(&"gear_mount", &"weapon_l")
+	var to := home
+	if stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
+	if not sockets.has(to):
+		to = home
+	_show_strap(to == &"shield_back")
+	var at := sockets[to] as Node3D
+	if sh.get_parent() == at:
+		return
+	sh.get_parent().remove_child(sh)
+	at.add_child(sh)
+	sh.transform = Transform3D.IDENTITY if to == home else _sling_place(sh, to)
+
+
+## In the sling socket's axes: the shield turned across by its SLING_TILT (on the back), its back against the socket
+## (which is SLING_GAP off the body), its highest point at the socket (the back) or its middle there (the belt),
+## centred across.
+func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
+	var mi := sh.get_node_or_null("Mesh") as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		return Transform3D.IDENTITY
+	var back := to == &"shield_back"
+	var b := Basis(Vector3.BACK, deg_to_rad(float(SLING_TILT.get(String(sh.get_meta(&"shield_kind", "")), 0.0)))) if back else Basis.IDENTITY
+	# the real corners, not the turned box (that hung a canted kite a hand lower than it need be)
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		var p := b * (mi.transform * v)
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var rise := float(SLING_RISE.get(String(sh.get_meta(&"shield_kind", "")), 0.0)) * S if back else 0.0
+	var y := rise - hi.y if back else -(lo.y + hi.y) * 0.5
+	return Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
+
+
+func _show_strap(on: bool) -> void:
+	var t := bones.get(&"torso") as Node3D
+	var s := t.get_node_or_null("SlingStrap") as Node3D if t != null else null
+	if s != null:
+		s.visible = on
 
 
 ## A bone's transform in the body's frame with every joint at rest (the bind pose).

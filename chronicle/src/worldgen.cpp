@@ -16,7 +16,14 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     km = fx_clamp(km, FX_ONE, fx_from_int(64));
     P.world_edge_vox = (i32)fxl_round(fxl_mul(km, fxl_from_int(16000)));
     fx area = fx_mul(km, km);                                   // km^2
-    i32 n = fx_round(fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)));  // ~2.5/km^2
+    P.gen_v2 = k.option(KnobId::world_generator, "classic") == "v2";
+    P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
+    fx n_fx = fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)); // ~2.5/km^2
+    if (P.gen_v2 && P.wilderness != FXR(35, 100)) {
+        // v2 matches rules.cpp ($settlements.expected); classic & default 0.35 stay bit-exact with goldens.
+        n_fx = fx_mul(n_fx, fx_max(FXR(1, 10), fx_add(FX_ONE - P.wilderness, FXR(35, 100))));
+    }
+    i32 n = fx_round(n_fx);
     fx cap = k.fixed(KnobId::perf_max_settlements, 0);
     if (cap > 0 && n > fx_floor(cap)) n = fx_floor(cap);
     P.n_settlements = n < 3 ? 3 : n;
@@ -43,7 +50,6 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.mountainousness = k.fixed(KnobId::world_mountainousness, FX_ONE);
     P.rainfall = k.fixed(KnobId::world_rainfall, FX_ONE);
     P.resource_richness = k.fixed(KnobId::world_resource_richness, FX_ONE);
-    P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
     P.fire_brigade_share = k.fixed(KnobId::sim_fire_brigade_share, FXR(25, 100));
     P.fire_spread_rate = k.fixed(KnobId::magic_fire_spread_rate, FX_ONE);
     P.fire_lethality = k.fixed(KnobId::sim_fire_lethality, FX_ONE);
@@ -69,6 +75,21 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.fauna_density = k.fixed(KnobId::monsters_fauna_density, FX_ONE);
     P.days_per_season = fx_floor(k.fixed(KnobId::time_days_per_season, fx_from_int(90)));
     if (P.days_per_season < 30) P.days_per_season = 30;
+    // world.generator (worldgen lane): v2 reads the climate, hydrology and biome knobs and the biome registry.
+    P.gen_v2 = k.option(KnobId::world_generator, "classic") == "v2";
+    P.climate_c = k.fixed(KnobId::world_climate, fx_from_int(9));
+    P.climate_spread = k.fixed(KnobId::world_climate_spread, FX_ONE);
+    P.climate_axis = k.option(KnobId::world_climate_axis, "north_south");
+    P.river_density = k.fixed(KnobId::world_river_density, FX_ONE);
+    P.lake_density = k.fixed(KnobId::world_lake_density, FX_ONE);
+    P.patch_km = fx_max(FXR(1, 4), k.fixed(KnobId::biomes_patch_scale_km, FX_ONE));
+    P.climate_fidelity = fx_clamp(k.fixed(KnobId::biomes_climate_fidelity, FXR(75, 100)), 0, FX_ONE);
+    P.biome_target = fx_floor(k.fixed(KnobId::biomes_target_count, 0));
+    w.wd = WorldData();
+    if (P.gen_v2) {
+        std::string err;
+        if (!load_world_data(w.wd, k.data_dir(), k, err)) w.wd_error = err;
+    }
 
     // RNG: seed, per-domain salts (rng.salt.<domain>) and the stream intensity table of
     // SIM_CONTRACT §13.3 (chance() and bell() apply these automatically).
@@ -243,6 +264,7 @@ void generate_world(World& w) {
                 Settlement s;
                 s.x = (i32)r.below((u32)edge); s.z = (i32)r.below((u32)edge);
                 if (round < 12 && w.map.biome[(size_t)w.map.cell_of(s.x, s.z)] == BC_WATER) continue;
+                if (P.gen_v2 && w.map.water[(size_t)w.map.cell_of(s.x, s.z)] != 0) continue;   // v2: never in sea, lake or river
                 fx res[NUM_RES];
                 site_resources(w, s.x, s.z, res);
                 if (round < 12 && site_score(res) < thr) continue;
@@ -294,7 +316,8 @@ void generate_world(World& w) {
         u32 tier = r.pick_weighted(tier_w.data(), 4);
         if (tier > max_tier) tier = max_tier;
         s.tier = (u8)tier;
-        u32 pop = (u32)r.range((i32)pop_lo[tier], (i32)pop_hi[tier]);
+        // v2: hamlets are 6-15 households (data/structures/settlements.json hamlet households), not 15-30.
+        u32 pop = P.gen_v2 && tier == 0 ? (u32)r.range(28, 70) : (u32)r.range((i32)pop_lo[tier], (i32)pop_hi[tier]);
         // Households of 2-7 members: a head, maybe a spouse, children; trades by local yields.
         fxl gw[NUM_GOODS] = {fxl_mul(fxl_from_int(52), s.yield[GOOD_STAPLE]), fxl_mul(fxl_from_int(14), s.yield[GOOD_FARE]),
                              fxl_mul(fxl_from_int(6), s.yield[GOOD_FUEL]), fxl_mul(fxl_from_int(5), s.yield[GOOD_BUILD]),
@@ -489,6 +512,14 @@ void generate_world(World& w) {
         f.legitimacy = r < majors ? FXR(75, 100) : FXR(6, 10);
         f.cohesion = FXR(85, 100);
         f.government = (TagId)(r < majors ? 1 : 2);
+        if (P.gen_v2) {                                              // v2: government by politics.government_mix
+            fx tot = 0;
+            for (fx g : w.wd.gov_w) tot = fx_add(tot, g);
+            fx u = fx_mul(rr.unit(), fx_max(1, tot));
+            int pick = 0;
+            while (pick < 4 && u >= w.wd.gov_w[pick]) { u = fx_sub(u, w.wd.gov_w[pick]); ++pick; }
+            f.government = (TagId)(GOV_MONARCHY + pick);
+        }
         w.factions.push_back(f);
     }
     for (u32 p = 0; p < NP && NR > 0; ++p) {
@@ -533,6 +564,40 @@ void generate_world(World& w) {
         RngCursor ar(w.R, s.id, Stream::GEN_Attributes, 1);
         for (i32 k = 0; k < n && budget > 0; ++k, --budget)
             w.spawn_person(s.id, s.owner, extra_roles[ar.below(6)], 0, -(Tick)ar.range(18, 60) * TICKS_PER_YEAR);
+    }
+
+    // 7b. v2: realms come with a past. Founding year (Faction.created, before year 0: 20-320 years for the
+    //     first realm-kind draw), and relations at year 0 between realms that share a road: a claim of the
+    //     larger on the smaller (a grudge to fight over), a marriage pact, or nothing. Draws on WG_Factions,
+    //     entity 0, keys 0x7000+ (no other WG_Factions draw uses entity 0).
+    if (P.gen_v2) {
+        for (auto& f : w.factions) {
+            if (f.kind != FK_REALM) continue;
+            u64 r = rng(w.R, 0, Stream::WG_Factions, 0x7000 + id_serial(f.id), 0);
+            i64 age = 20 + (i64)((r >> 40) % 300);
+            if (f.government == GOV_FREE_CITY || f.government == GOV_COUNCIL) age += 60;   // old charters
+            f.created = -(Tick)age * TICKS_PER_YEAR;
+        }
+        for (size_t a = 0; a < w.factions.size(); ++a)
+            for (size_t b = a + 1; b < w.factions.size(); ++b) {
+                Faction& fa = w.factions[a]; Faction& fb = w.factions[b];
+                if (fa.kind != FK_REALM || fb.kind != FK_REALM) continue;
+                bool nb = false;
+                for (EntityId s : fa.settlements) { for (u32 j : w.routes[id_index(s)]) if (w.settlements[j].owner == fb.id) { nb = true; break; } if (nb) break; }
+                if (!nb) continue;
+                fx u = (fx)(rng(w.R, 0, Stream::WG_Factions, 0x8000 + a * 1024 + b, 0) >> 48);
+                if (u < FXR(30, 100)) {                              // the larger claims the smaller's land
+                    bool a_big = w.realm_population(fa.id) >= w.realm_population(fb.id);
+                    Faction& big = a_big ? fa : fb; EntityId small = a_big ? fb.id : fa.id;
+                    big.claims.insert(std::lower_bound(big.claims.begin(), big.claims.end(), small), small);
+                } else if (u < FXR(50, 100)) {                       // a marriage pact between the houses
+                    auto add = [](Faction& x, EntityId o) {
+                        War t{o, 0, 0, 0};
+                        x.treaties.insert(std::lower_bound(x.treaties.begin(), x.treaties.end(), t, [](const War& p, const War& q) { return p.other < q.other; }), t);
+                    };
+                    add(fa, fb.id); add(fb, fa.id);
+                }
+            }
     }
 
     // 8. Caravans: one per settlement tier (hamlets have none), at most three.

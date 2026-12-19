@@ -5,6 +5,144 @@ a debug strip of numbers over the hamlet, "[E] Wayfarer Hearth · Simmer Stew & 
 MAIN MENU" box in the vault with "F12 Walk/Fly · Esc Free Cursor", no player body in the vault, and the inn's
 gestures written as stage directions ("(Mags: stare)", a floating "Fidgets").
 
+## Round twelve (2026-12-18), where I stopped
+
+- Done:
+  - Homeward spread at dusk. `HamletSchedule._homeward_rim` and `opts.homeward_spread`: a resident leaving from the
+    green walks out to its rim (118 vox) on their own side, round it in steps of 60 degrees or less, then home.
+  - Road waypoints within 70 vox of the green's centre are dropped for every homeward leg.
+  - Check `homeward_spread` in `test_hamlet_resident_lod` (20/20). It replans the day with the spread off as the
+    negative control. The busiest 4 m cell of the green's middle is crossed by 4 of 50 homeward legs, against 12
+    without the spread.
+  - Merged integration 6453f306.
+  - The p1_ui_detox SETTINGS failure (the test wants 40 prefs; there are 43) is passed to first-look in requests.
+- Play-through tool:
+  - `scenes_lane_frames.gd playthrough` drives the hero by the move and attack actions for 600 s, with a frame every
+    25 s and key stops.
+  - First run: walking works; the trap, loot, seals and way-out stops were reached.
+  - Between stops the straight-line steering pins him in a corner facing stone. It needs path steering (BFS over the
+    vault's floor) before the frames count as a player's walk.
+  - Findings and next steps are in `realm_claude/requests/lead_scenes_r12.md`.
+- Run 2, with breadth-first route steering (frames `r12_play_01`..`08`):
+  - The trap, loot, alcove and seals stops were reached; the way out was not (the stair).
+  - The north-west passage is near black (braziers unlit).
+  - The lens sits in stone in that passage.
+  - The trap hurt line was not yet seen; no fight woke.
+  - Details and owners are in `realm_claude/requests/lead_scenes_r12.md`.
+- Not done yet:
+  - The barrow half (the valley's own dungeon).
+  - Routing the camera and waypost findings to their owners.
+  - Dusk GPU frames of the spread (`hamlet_hours`; the run was queued and has not landed).
+
+## Round eleven (2026-12-18)
+
+- Merged integration 4881c47a (e0bc45b3; one `--import`, strays cleaned).
+- **Trap captions, at the source.** `LockpickTrapStealthSim` built "%s suffers trap impact (-%d HP)"; it now says what
+  happened per trap (`TRAP_HURT_LINES`: "A bolt springs from the wall and catches Edda.") with `caption_name()` (the
+  first name; a slot label is never shown, "the delver" instead) and `set_display_name()`. The warden's bare
+  `register_slot(sid)` (called on every step) put "Delver Slot N" back over the hero's name; now only a given name
+  renames, and the sim is told. `CaptionStrip._format_caption_text` brackets sound tags ("[Rain on the roof]") but no
+  longer a told sentence (`is_narration`: capital to full stop). Gates `trap_words` + planted `trap_words_planted` in
+  `test_vault_hero` (13/13).
+- **talk_face H1** passes after the merge (12 frames, 0.071 m): the trace shows the held resident (full tick) braking
+  smoothly from 1.20 m/s to still in 17 frames; the 0.237 m slide on 67852e45 was the rig's brake before the people
+  lane's rig_actor changes in 4881c47a, not the schedule.
+- **Dusk cap per 8 m area** (`GATHER_AREA` 128 vox, `GATHER_AREA_CAP` 8) as well as per 4 m cell (`gather_full`);
+  `gather_spread` checks both with a planted area fill: 28 cells, fullest 4, fullest 8 m area 8, 14 at doorsteps.
+- **r11_vault_01_bones**: lens on his sword side (`_see_from(..., off_shield)`, the heap must show right of him).
+- Still wrong: at 19:24 the green still looks busy because many residents are walking home through it (the caps
+  govern where they stand, not the lanes they walk); trap captions not yet seen in a GPU frame (headless proof only).
+
+## Round ten (2026-12-18)
+
+- **Keep-out.** `HamletSchedule.keep_clear(schedule_info, zones, nav)` runs after the stations and the fair are placed
+  (`hamlet_demo.gd`, `keep_out_zones()`, `KEEP_OUT_VOX`): forge and wayfarer's hearth 34 vox (2.1 m), market stall
+  24, notice board 16, archery butts 28. A home, work or gathering stand inside one moves to the nearest free stand
+  outside every zone; the legs ending and starting there gain that step; a seat inside one is given up. 16 stands moved
+  at load (the child at the forge among them). Gate `keep_out` + planted `keep_out_planted` (a gathering stand put
+  0.4 m from the forge: caught, moved, legs still join) in `test_hamlet_resident_lod`.
+- **Dusk spread.** The gathering pool gains a doorstep at every standing house and four stands at the tavern or longhouse
+  (`GATHER_HALLS`); no more than `GATHER_CELL_CAP` 4 residents in one 4 m cell (pool, benches, ring fallback,
+  keep_clear). Gate `gather_spread`: 26 cells used, fullest 4, 13 at doorsteps or the hall (before: fullest 6 with
+  the cap off). Frames: `r10_noon_green`, `r10_noon_far`, `r10_dusk_green`, `r10_dusk_green_2`, `r10_dusk_far`.
+- **Vault retakes** (`_see_from` in the frames tool: his own lens, a bearing where no stone lies between lens and
+  target and he is not across it): `r10_vault_01_bones`, `r10_vault_03_rising`, `r10_vault_07_reassembled` (1.8 m),
+  `r10_vault_09_seals` (the altar 2.4 m off).
+- **Combat-feel note:** the 124 pulled-in spots (of 240) in requests/prod-combat-feel.md.
+- Still wrong: the dusk green is still busy near the stalls (the cap is per cell, neighbouring cells fill); the heap in
+  r10_vault_01 is half behind his shield; trap captions are still bracketed text. `test_talk_face_hamlet` H1 fails
+  (0.237 m slide) on 67852e45 as well: not this round's change, people lane's stop.
+
+## Round nine (2026-12-18)
+
+### The vault's cut material (the Lead's split: scenes the material, combat-feel the mount)
+- `dungeon.gd` reads the view in force every frame: `use_interior_view(v)` if one was given, else the hero controller's
+  `interior` (the view combat-feel's `vault_fight._mount_feel` sets). Its `cut`, `hero` and `foe` drive the vault voxel
+  shader's own CanopyFade test (`shaders/canopy_cut.gdshaderinc`, the interior's 0.45-0.75 m radius, nothing at or below
+  his feet + 0.15 m). The vault keeps `voxel.gdshader`; its lit parts (flames, lamp glass) move to
+  `scenes/dungeon/vault_glow_cut.gdshader` (voxel_glow's look plus the same test). No view, or the view's cut at 0
+  (first person, aiming, a hand-held camera): `canopy_cut` stays 0. Shadows are cast whole. `vault_fight.gd` untouched.
+- Combat-feel's fd177ba2 (the vault's hooks and indoor lens, skeleton_risen mapped) is merged into this branch.
+- **What his own lens does with posts:** `scenes_lane_frames.gd cut_ab` found 364 hall spots where a post stands between
+  a lens 3.2 m back and his chest, and tried 240 of them through the controller. In 125 the lens drew into his own view
+  (a post or wall close behind him); in the rest it stood clear of the post. So with combat-feel's lens the post never
+  stood across him; the cut is shown on a hand-placed lens behind a post (where round eight's lens stood), with a view
+  whose cut is forced to 1: `r9_vault_cut_01_post_hides_hero_cut_held_off` (the post fills the middle, only his shield
+  rim shows) and `r9_vault_cut_02_post_cut_on` (a hero-shaped column of the post dithered away, the hero whole).
+- **View off, before against after:** the same hand-held lens with no view on the controller (`enter_interior(null)`,
+  `canopy_cut` 0), three frames in a row: as now, as before (the glow surfaces back on `voxel_glow.gdshader`; the voxel
+  shader itself is unchanged), as now again. Pixels differing by more than 8 of 255: before against either "now"
+  0.26% and 0.23%; the two "now" frames against each other 8.96% (dust motes, flames and the idle hero move between
+  frames). So before and after match within the frame-to-frame noise. (Not committed as frames: they show the same
+  picture as `r9_vault_cut_01`.)
+- Gates: `test_vault_interior_cut` 8/8 (new: the vault's own shader, cut 0 with no view, the view's cut/hero/foe/radius
+  in, the floor kept, 0 again out).
+
+### The vault fight, retaken with skeleton_risen on his own lens
+`scenes_lane_frames.gd vault_fight` now uses the hero's own third-person lens (snapped, turned 0.45 rad round him so
+he does not stand in front of his foe); `hand_lens` keeps round eight's.
+- `r9_vault_01_bones_before_seal`: he stands 2 m off a heap; the heap lies behind the hall's stone pillar and shows
+  through the pillar's cut (dithered). The heap reads poorly: the turn put the pillar on the lens side.
+- `r9_vault_04_risen`: the mailed skeleton with its axe raised over his shoulder.
+- `r9_vault_05_blow_lands`: the blade in a skeleton at his right; a second standing beyond.
+- `r9_vault_06_falling_apart`: the bones across the floor at his feet, a third skeleton standing by the pillar.
+- `r9_vault_07_reassembled`: weak: the reassembled skeleton is small and far, behind the reliquary.
+- `r9_vault_08_last_down`: the last heap at his feet by the font.
+- `r9_vault_09_seals_continue`: the altar at 2 of 5 seals (the altar hidden behind him).
+- The strip named him "Delver Slot 0" (traps, the alcove); in a player's session it is now the created hero's name
+  (`_delver_name`; the hazards and alcove take a name given on a second registration; checked headless: both read
+  "Edda Thornwood"). The reliquary's puzzle engine is not changed. Not seen on the GPU after the fix.
+  The trap lines are still in brackets ("[... suffers trap impact (-22 HP)]"): not changed.
+
+### The hamlet at noon and dusk (GPU)
+`scenes_lane_frames.gd hamlet_hours`: the green from four sides near and far at 12:00 and 19:24, and all 50 residents
+checked against the voxels: 0 at either hour with no floor under them or chest or hips in a wall. Frames
+`r9_hamlet_noon_green`, `r9_hamlet_noon_far`, `r9_hamlet_dusk_green`, `r9_hamlet_dusk_far`. Nothing floating and no
+z-fighting seen. Seen and not fixed: at dusk a child stands in the forge's fire by the green (`r9_hamlet_dusk_green`,
+centre right); the whole village gathers on the green at dusk (dense, but its schedule).
+
+### Far residents pose fewer nodes (people's answer)
+People built `VoxelRig.set_pose_at(pose, dist_m)` (claude/prod-people 62048ebb, not in integration yet). The LOD pass
+now gives each resident its distance (`lod_dist`), and a resident off the full tick past 25 m poses through
+`set_pose_at` when the rig has it (trunk and legs only; no gear or edge follow-ups); without it (this branch today)
+nothing changes. Not measured: it needs the people branch merged; `physics_probe.gd` is the tool for it.
+
+### Gates, round nine (run by name)
+| gate | result |
+|---|---|
+| test_vault_fight | 18/18 |
+| test_vault_interior_cut (new) | 8/8 |
+| test_vault_hero | 11/11 |
+| ws8 vault hud | 3/3 |
+| ws8 dungeon occupants | 11/11 |
+| test_hamlet_resident_lod | 16/16 |
+| valley_interact_pick | 10/10 |
+| inn_interact_pick | 7/7 |
+| wave10 dungeon alcove | 38/38 |
+| wave8 dungeon hazards | 38/38 |
+
+Skipped: the whole suites; the combat-feel gates (their merged branch is unchanged here).
+
 ## Round seven (2026-12-17)
 
 ### One interact rule for the whole game

@@ -45,6 +45,7 @@ const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
 const ConfigOverrideValidatorT := preload("res://core/config_override_validator.gd")
 const NoticeToastBarT := preload("res://ui/notice_toast_bar.gd")
 const OnboardingOverlayT := preload("res://ui/screens/onboarding_overlay.gd")
+const OurWorldNamesT := preload("res://ui/kit/our_world_names.gd")
 const PlayerScreensHostT := preload("res://ui/screens/player_screens_host.gd")
 const DevConsoleT := preload("res://ui/dev_console.gd")
 const DevGateT := preload("res://core/dev_gate.gd")
@@ -229,7 +230,8 @@ func _pm(tag: String) -> void:
 
 func _ready() -> void:
 	name = "WorldHudOrchestrator"
-	_ensure_built()
+	if not staged_build:
+		_ensure_built()
 	var vp := get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_on_viewport_resized):
 		vp.size_changed.connect(_on_viewport_resized)
@@ -335,12 +337,48 @@ func prepare_for_teardown() -> void:
 	_post_m14_epoch_captured = false
 
 
-func _ensure_built() -> void:
-	if _built:
-		return
-	_built = true
-	_pm("")
+## P1 perf (first-look, round six): the HUD's parts in order, one a call of `build_step()` when a scene builds it
+## behind play (`staged_build`: the inn's step inn.people_whud_node was 72-107 ms in one frame). `_ensure_built()`
+## still builds whatever is left at once, so every caller that needs the HUD gets all of it.
+const _EB_PARTS: Array[StringName] = [&"_eb_frame", &"_eb_calendar_toasts", &"_eb_screens_host", &"_eb_dev_console",
+	&"_eb_pill", &"_eb_season", &"_eb_wiring_music", &"_eb_acoustics", &"_eb_photo", &"_eb_perf_l10n", &"_eb_console"]
 
+## Set before the node enters the tree: `_ready` leaves the parts to `build_step()`.
+var staged_build := false
+var _eb_next := 0
+var _eb_running := false
+
+
+func _ensure_built() -> void:
+	if _built or _eb_running:
+		return
+	while not build_step():
+		pass
+
+
+## Builds the HUD's next part. True once all are built (then the layout and the suppression are applied).
+func build_step() -> bool:
+	if _built:
+		return true
+	if _eb_running:
+		return false
+	_eb_running = true
+	OurWorldNamesT.ensure()
+	var part: StringName = _EB_PARTS[_eb_next]
+	_eb_next += 1
+	_pm("")
+	call(part)
+	_eb_running = false
+	if _eb_next < _EB_PARTS.size():
+		return false
+	_built = true
+	if is_inside_tree() and staged_build:
+		_layout_hud()
+		_sync_suppression()
+	return true
+
+
+func _eb_frame() -> void:
 	hud_root = Control.new()
 	hud_root.name = "HudRoot"
 	hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -370,6 +408,8 @@ func _ensure_built() -> void:
 	hud_root.add_child(onboarding_overlay)
 	_pm("eb.onboarding")
 
+
+func _eb_calendar_toasts() -> void:
 	# 2. CalendarHud (hidden by default during ambient play; dates/season/weather live in Journal/Almanac modals)
 	calendar_hud = CalendarHudT.new()
 	calendar_hud.name = "CalendarHud"
@@ -387,6 +427,8 @@ func _ensure_built() -> void:
 	hud_root.add_child(notice_toast_bar)
 	_pm("eb.calendar_toasts")
 
+
+func _eb_screens_host() -> void:
 	# 4. Unified 10-Screen PlayerScreensHost (modal center)
 	screens_host = PlayerScreensHostT.new()
 	screens_host.name = "PlayerScreensHost"
@@ -397,6 +439,8 @@ func _ensure_built() -> void:
 	hud_root.add_child(screens_host)
 	_pm("eb.screens_host")
 
+
+func _eb_dev_console() -> void:
 	# 5. Drop-down DevConsole (top-center, hidden by default)
 	dev_console = DevConsoleT.new()
 	dev_console.name = "DevConsole"
@@ -406,6 +450,8 @@ func _ensure_built() -> void:
 	_dev_layer.add_child(dev_console)
 	_pm("eb.dev_console")
 
+
+func _eb_pill() -> void:
 	# 5B. Subtle top-center Astronomy Moon/Weather & Cartography Coords Pill (hidden unless enabled)
 	atlas_status_pill = PanelContainer.new()
 	atlas_status_pill.name = "AstronomyCartographyPill"
@@ -432,7 +478,10 @@ func _ensure_built() -> void:
 	_atlas_pill_btn.rotation = 0.0
 	_atlas_pill_btn.pressed.connect(func() -> void: toggle_atlas())
 	atlas_status_pill.add_child(_atlas_pill_btn)
+	_pm("eb.pill")
 
+
+func _eb_season() -> void:
 	# 5B2. Live G-48 Culture-Skinned Seasonal Calendar, Lunar & Holiday HUD Ribbon (mounted inside a VBoxContainer host)
 	_season_hud_host = VBoxContainer.new()
 	_season_hud_host.name = "CalendarSeasonHudHost"
@@ -449,8 +498,10 @@ func _ensure_built() -> void:
 	calendar_season_hud.visible = false
 	calendar_season_hud.almanac_toggled.connect(_on_season_almanac_toggled)
 	_season_hud_host.add_child(calendar_season_hud)
-	_pm("eb.pill_season")
+	_pm("eb.season")
 
+
+func _eb_wiring_music() -> void:
 	# 5C. Canonical InputMap action catcher mounted after PlayerScreensHost so `open_map` routes
 	# cleanly to AtlasCompassOverlay when `route_open_map_to_atlas == true` (ZERO raw keys!).
 	_atlas_action_catcher = _AtlasActionCatcher.new(self)
@@ -485,6 +536,8 @@ func _ensure_built() -> void:
 	music_director.state_changed.connect(_on_music_state_changed)
 	_pm("eb.callbacks_music")
 
+
+func _eb_acoustics() -> void:
 	# 7. Live 37-Biome SpatialAcousticsDirector (reverb/LPF bus effects + CaptionStrip + Weather coupling)
 	var was_muted_ac := AudioServer.is_bus_mute(0)
 	acoustics_director = SpatialAcousticsT.new()
@@ -493,15 +546,20 @@ func _ensure_built() -> void:
 	add_child(acoustics_director)
 	if was_muted_ac or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
+	_pm("eb.acoustics")
 
+
+func _eb_photo() -> void:
 	# 8. Live M14 PhotoModeController (UiSkin neutral HUD + bounded free-orbit camera)
 	photo_mode = PhotoModeT.new()
 	photo_mode.name = "PhotoModeController"
 	photo_mode.player_slot = player_slot
 	add_child(photo_mode)
 	photo_mode.mode_toggled.connect(_on_photo_mode_toggled)
-	_pm("eb.acoustics_photo")
+	_pm("eb.photo")
 
+
+func _eb_perf_l10n() -> void:
 	# 8B. Live Wave 7/8 PerfTelemetryHud (hidden by default; toggled via canonical `debug_render_overlay` or `perf`)
 	perf_telemetry_hud = PerfTelemetryHudT.new(player_slot)
 	perf_telemetry_hud.name = "PerfTelemetryHud"
@@ -518,6 +576,8 @@ func _ensure_built() -> void:
 		l10n_bridge.locale_changed.connect(_on_l10n_bridge_locale_changed)
 	_pm("eb.perf_l10n")
 
+
+func _eb_console() -> void:
 	# 9. Register interactive M9-M14, Wave 3, Wave 4, Wave 5, Wave 6 & Wave 8 DevConsole commands & live subsystems
 	_register_m9_m14_console_commands()
 	_register_wave3_console_commands()
@@ -757,6 +817,7 @@ func bind_world(ctx: Dictionary) -> void:
 	_codex_skin_id = _resolve_codex_skin(origin_c, dark_on)
 	if codex_model != null and chronicle != null:
 		codex_model.sync_from_chronicle(chronicle)
+	_pm("bw.codex_sync")   # P1 perf round nine: finer marks inside what was bw.codex_photo_atlas
 
 	# 10. M14 PhotoModeController binding
 	if photo_mode != null and is_instance_valid(photo_mode):
@@ -764,6 +825,7 @@ func bind_world(ctx: Dictionary) -> void:
 		if _input_binder != null:
 			photo_mode.bind_input_binder(_input_binder, player_slot)
 
+	_pm("bw.photo")
 	# 11. Wave 4 Cartography & Astronomy HUD Pill sync
 	if show_atlas_pill or route_open_map_to_atlas:
 		sync_atlas_and_astronomy(false)
@@ -2706,7 +2768,7 @@ func dispatch_input_event(event: InputEvent) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or not is_inside_tree():
+	if not visible or not is_inside_tree() or not _built:
 		return
 	if allow_photo_mode and InputMap.has_action(PHOTO_MODE_ACTION) and event.is_action_pressed(PHOTO_MODE_ACTION):
 		if _photo_mode_open:

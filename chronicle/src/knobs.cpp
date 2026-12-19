@@ -478,10 +478,12 @@ bool Knobs::load_resolved(const std::string& schema_path, const std::string& tex
 bool Knobs::load_schema(const std::string& schema_path, std::string& err) {
     json::Value schema;
     if (!load_json(schema_path, schema, err)) return false;
+    data_dir_ = dir_of(schema_path) + "/..";
     const json::Value* knobs = schema.get("knobs");
     if (!knobs || knobs->type != json::Value::Arr) { err = "schema has no knobs[]"; return false; }
     values_.assign(kKnobCount, json::Value());
     enum_values_.assign(kKnobCount, json::Value());
+    staged_default_.assign(kKnobCount, std::string());
     // The generated ids & validation tables must describe this schema exactly.
     std::string lines;
     u32 n = 0;
@@ -536,6 +538,8 @@ bool Knobs::load_schema(const std::string& schema_path, std::string& err) {
         KnobId id;
         if (!find(key->s, id) || (u32)id != n) { err = "knob_ids.h is stale for schema knob '" + key->s + "' (run chronicle/tools/gen_knob_ids.py)"; return false; }
         if (const json::Value* def = k.get("default")) values_[n] = *def;
+        if (const json::Value* st = k.get("staged"))
+            if (st->type == json::Value::Bool && st->b) staged_default_[n] = json::canonical(values_[n]);
         if (const json::Value* vals = k.get("values")) if (vals->type == json::Value::Obj) enum_values_[n] = *vals;
         ++n;
     }
@@ -632,7 +636,9 @@ std::string Knobs::canonical_text() const {
     for (u32 i = 0; i < kKnobCount; ++i) {
         u16 id = kKnobByKey[i];
         if (kKnobScope[id] != KnobScope::World) continue;          // player/machine knobs never enter KNOB (§13.1)
-        out += kKnobKey[id]; out += '='; out += json::canonical(values_[id]); out += '\n';
+        std::string v = json::canonical(values_[id]);
+        if (!staged_default_[id].empty() && v == staged_default_[id]) continue;   // staged knob at its default
+        out += kKnobKey[id]; out += '='; out += v; out += '\n';
     }
     return out;
 }

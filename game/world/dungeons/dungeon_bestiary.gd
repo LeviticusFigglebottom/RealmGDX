@@ -101,9 +101,9 @@ var _crowd_2h: Dictionary = {}          # crowd key -> true when the variant swi
 ## The creature kit's figure for an occupant species whose id differs (round eight: creatures' risen skeleton). Drawn
 ## only once the kit has it (CreatureLibrary.has), so without it the barrow keeps its baked figure.
 const CREATURE_OF := {"skeleton": "skeleton_risen"}
-## Its looks, picked by the occupant's uid % 3: [name, outfits, coat, two-handed].
+## Its looks, picked by the occupant's uid % 2: [name, outfits, coat, two-handed]. Each look is a crowd (a draw call);
+## round nine dropped the bare one so the faction stays inside its six calls (ws8b S6 counted seven with three).
 const CREATURE_VARIANTS := {"skeleton": [
-	["bare", [], "bare", false],
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
 ]}
@@ -701,9 +701,14 @@ static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
 
 ## Ticks the faction against `rows` = [{slot, actor: RigActor, untouchable: bool}] (the valley's player rows).
 ## `frozen` (hit-stop) holds every body for the frame. Returns {player_damage_applied, events}.
+## Tools only (combat-feel round twelve): the occupants hold still, as under a menu. Disabling this node's processing
+## does not do it, for the host (the valley, the vault) ticks it; with that alone the "frozen" foes went on striking.
+var hold_still := false
+
+
 func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 	var out := {"player_damage_applied": 0.0, "events": []}
-	if frozen or dt <= 0.0:
+	if frozen or hold_still or dt <= 0.0:
 		_sync_visuals(0.0)
 		return out
 	sim_time += dt

@@ -117,7 +117,17 @@
       {"s": 4.5, "v": -2.1, "w": 1.05, "h": 1.2, "bone": "tail1"},
       {"s": 8.5, "v": -2.3, "w": 1.25, "h": 1.5, "bone": "tail2"},
       {"s": 13.0, "v": -2.2, "w": 1.15, "h": 1.4, "bone": "tail3"},
-      {"s": 17.6, "v": -1.9, "w": 0.6, "h": 0.8, "bone": "tail3"}]}
+      {"s": 17.6, "v": -1.9, "w": 0.6, "h": 0.8, "bone": "tail3"}]},
+    {"name": "tail_lock_l", "mirror": true, "mat": "tail", "at": [0, 24.6, -13.0], "dir": -90, "rings": [
+      {"s": 3.0, "v": -1.9, "x": 0.5, "w": 0.35, "h": 0.85, "bone": "tail1"},
+      {"s": 8.5, "v": -2.4, "x": 1.35, "w": 0.35, "h": 1.0, "bone": "tail2"},
+      {"s": 13.2, "v": -2.1, "x": 2.0, "w": 0.3, "h": 0.85, "bone": "tail3"},
+      {"s": 18.4, "v": -1.7, "x": 2.5, "w": 0.15, "h": 0.4, "bone": "tail3"}]},
+    {"name": "tail_lock_c", "mat": "tail", "at": [0, 24.6, -13.0], "dir": -90, "rings": [
+      {"s": 4.0, "v": -3.0, "w": 0.4, "h": 0.6, "bone": "tail1"},
+      {"s": 9.5, "v": -3.6, "w": 0.45, "h": 0.6, "bone": "tail2"},
+      {"s": 15.0, "v": -3.3, "w": 0.35, "h": 0.5, "bone": "tail3"},
+      {"s": 19.6, "v": -2.7, "w": 0.15, "h": 0.3, "bone": "tail3"}]}
   ],
   "mats": {
     "coat": {"kind": "coat", "color": "coat"}, "ear": {"kind": "coat", "color": "coat"}, "mane": {"kind": "hair", "color": "mane"},
@@ -151,7 +161,7 @@
     {"color": "hoof_band", "a": 0.7, "mats": ["hoof"], "y": [1.35, 3]},
     {"color": "#000000", "mode": "fringe", "parts": ["lock*"], "space": "part", "z": [3.2, 6.2]},
     {"color": "#000000", "mode": "fringe", "parts": ["forelock"], "space": "part", "z": [2.2, 4]},
-    {"color": "#000000", "mode": "fringe", "parts": ["tail"], "space": "part", "z": [14.4, 18.5]}
+    {"color": "#000000", "mode": "fringe", "parts": ["tail", "tail_lock_*"], "space": "part", "z": [14.4, 20.0]}
   ],
   "coats": {
     "bramble": {"doc": "Bay, a white blaze that narrows to the nose, two white socks behind. Markings are the same left and right.",
@@ -171,7 +181,7 @@
       "paint": [{"color": "white", "a": 1, "mats": ["coat"], "parts": ["torso", "hind_*", "neck", "fore_*"], "spots": {"scale": 7.5, "min": 0.52, "seed": 11}}]}
   },
   "life": {
-    "body": "body", "head": "head", "tail_stream": 0.95,
+    "body": "body", "head": "head", "tail_stream": 0.55,
     "look": [["neck1", 0.35, 0.3, 14], ["neck2", 0.3, 0.3, 10], ["head", 0.35, 0.4, -6]],
     "ears": ["ear_l", "ear_r"], "ears_flat": [-62, 0, -8],
     "lids": ["lid_l", "lid_r"], "lid_drop": [0, -0.86, -1.02],

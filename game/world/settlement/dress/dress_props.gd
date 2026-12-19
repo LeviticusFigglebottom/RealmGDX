@@ -59,11 +59,8 @@ static func _name_post(craft: Craft, sd: int) -> Dictionary:
 	# The board, framed in oak, banded.
 	p.fill(p.one(&"oak", 0), -12, 26, -1, 12, 44, 0)
 	var face: StringName = [&"canvas", &"hay", &"plank"][sd % 3]
-	p.fill(p.one(face, 1), -11, 28, -2, 11, 42, 1)
-	p.fill(p.one(&"oak", 1), -11, 34, -2, 11, 35, 1)
-	for k in 5:
-		p.fill(p.one(&"iron", 0), -9 + k * 4, 38, -2, -8 + k * 4, 40, 1)      # the name, as cut letters read from afar
-		p.fill(p.one(&"iron", 0), -9 + k * 4, 30, -2, -9 + k * 4, 32, 1)
+	p.fill(p.one(face, 1), -11, 28, -2, 11, 42, 1)       # one plain face: the name is painted on it (SettlementDress._board_names)
+	p.fill(p.one(&"oak", 1), -11, 28, -2, 11, 28, 1)        # a sill under the lettering
 	# The lantern on its arm.
 	p.fill(p.one(&"iron", 0), 15, 40, 0, 22, 40, 0)
 	p.fill(p.one(&"iron", 0), 20, 36, 0, 20, 39, 0)
@@ -95,19 +92,27 @@ static func _drying_rack(craft: Craft, sd: int) -> Dictionary:
 	return craft._finish(p)
 
 
-## Nets hung to dry between three poles, a cork float line along the top, a coil of rope at the foot.
+## Nets hung to dry between three poles, a cork float line along the top, a coil of rope at the foot. Round four:
+## the old net was a close checker 2.1 m high that read as a screen beside a house; now 1.6 m poles, an open diamond
+## mesh (one strand in four) that hangs in a deeper belly, and a weighted foot line, so it reads as netting.
 static func _net_poles(craft: Craft, sd: int) -> Dictionary:
 	var p := Craft.Pen.new(craft.pal, 64, 48, 24, sd)
 	for px: int in [-22, 0, 22]:
-		p.box(&"oak", px, 0, 0, px, 34, 0)
+		p.box(&"oak", px, 0, 0, px, 26, 0)
 	p.col_mark()
 	for x in range(-21, 22):
-		var sag := int(round(3.0 * sin(float(x + 22) / 22.0 * PI)))
-		for y in range(6, 31 - absi(sag)):
-			if (x + y) % 3 == 0 or (x - y) % 4 == 0:
+		if x == 0:
+			continue
+		var sag := int(round(2.0 * sin(float(absi(x)) / 22.0 * PI)))          # the top line dips between poles
+		var belly := int(round(5.0 * sin(float(absi(x)) / 22.0 * PI)))        # the net's foot hangs lower mid-span
+		var top := 24 - sag
+		var foot := 12 - belly
+		for y in range(foot, top):
+			if (x + y + sd) % 4 == 0 or (x - y + 64) % 4 == 0:
 				p.vol.set_voxel(p.cx + x, p.gy + y, p.cz, p.one(&"rope", x + y))
+		p.vol.set_voxel(p.cx + x, p.gy + foot, p.cz, p.one(&"oak", x))           # the weighted foot line
 		if x % 5 == 0:
-			p.fill(p.one(&"plank", x), x, 31 - absi(sag), 0, x, 32 - absi(sag), 0)
+			p.fill(p.one(&"plank", x), x, top, 0, x, top + 1, 0)                 # the corks
 	p.drum(&"rope", 14, 6, 0, 2, 3.0, 1.0)
 	return craft._finish(p)
 
@@ -205,3 +210,50 @@ static func _flail_floor(craft: Craft, sd: int) -> Dictionary:
 	p.beam(&"plank", Vector3(-2, 0, 14), Vector3(8, 1, 18), 1)
 	p.fill(p.one(&"oak", 0), 9, 1, 18, 14, 1, 19)
 	return craft._finish(p)
+
+
+# ------------------------------------------------------------------ wattle (a boundary piece of the dressing's own)
+
+const _Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
+static var _wattle := {}
+static var _wattle_mutex := Mutex.new()
+
+
+## A wattle hurdle on the 0.5 m lattice (8 x 8 voxels, like VoxelCraft.boundary_piece), about 1.1 m high: two oak
+## stakes and horizontal withies two voxels thick woven round them (each course passes in front of one stake and
+## behind the next, the next course the other way), the courses in the planks' warm browns so they read as bands, a
+## few withy ends standing above the top course. Along local X. `variant` 0..2 shifts the weave. {arrays}, cached.
+static func wattle(craft: Craft, variant: int) -> Array:
+	var key := "wattle2|%d" % variant
+	_wattle_mutex.lock()
+	var hit: Variant = _wattle.get(key)
+	_wattle_mutex.unlock()
+	if hit is Array:
+		return hit
+	var pal: VoxelPalette = craft.pal
+	var p := Craft.Pen.new(pal, 8, 28, 8, 900 + variant * 31)
+	p.cx = 0
+	p.cz = 0
+	var planks: Array = pal.groups[&"plank"]
+	var oaks: Array = pal.groups[&"oak"]
+	const TOP := 16                                         # stakes 18 voxels (1.1 m), as tall as a rail fence post
+	for sx: int in [1, 5]:                                  # the stakes, a little proud of the weave
+		p.vol.fill_box(Vector3i(sx, p.gy, 3), Vector3i(sx, p.gy + TOP + 1, 4), oaks[0])
+	for k in range(0, TOP / 2):
+		var y0 := 1 + k * 2
+		var shade: int = planks[(k + variant) % 2]
+		var front := (k + variant) % 2 == 0                 # in front of the first stake, behind the second; then the other way
+		for x in 8:
+			var z := 3
+			if x == 1 or x == 5:
+				z = 2 if (front == (x == 1)) else 5
+			p.vol.fill_box(Vector3i(x, p.gy + y0, z), Vector3i(x, p.gy + y0 + 1, z if (x == 1 or x == 5) else 4), shade)
+	for xx in [0, 3, 6]:                                    # withy ends above the top course
+		if VoxelVolume.hash3(xx + variant * 5, 41, 7) > 0.45:
+			p.vol.fill_box(Vector3i(xx, p.gy + TOP + 1, 3), Vector3i(xx, p.gy + TOP + 1, 3), planks[1])
+	p.footing()
+	var arr: Array = _Kit.greedy(p.vol.get_data(), p.size, pal._entries, 1, Vector3(4.0, float(p.gy), 4.0), false)
+	_wattle_mutex.lock()
+	_wattle[key] = arr
+	_wattle_mutex.unlock()
+	return arr

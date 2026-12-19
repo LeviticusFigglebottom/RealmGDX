@@ -111,13 +111,32 @@ func _body(parent: Node3D, part: Dictionary, pf: Dictionary) -> void:
 		return
 	var pos: Vector2 = part["pos"]
 	var xf := Transform3D(Basis(Vector3.UP, float(int(part["rot"])) * PI * 0.5), Vector3(pos.x, float(part["y"]), pos.y))
+	var n0 := parent.get_child_count()
 	RigWorld.add_collision(parent, xf * cf)
+	for c in range(n0, parent.get_child_count()):
+		parent.get_child(c).set_meta(&"part", "%s %s at %s" % [String(part.get("kind", "")), String(part.get("type", "")), str(pos)])
 
 
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from, to)
 	q.collision_mask = 1
 	return root.get_world_3d().direct_space_state.intersect_ray(q)
+
+
+## The dressing near a point (the blocked-way message): the nearest fence cell and prop of the settlement.
+func _near_dress(rec: Dictionary, p: Vector2) -> String:
+	var best := "nothing of the dressing within 1.5 m"
+	var bd := 1.5
+	var sm: Dictionary = rec.get("dress", {})
+	for key: String in ["yards", "fronts"]:
+		for y: Dictionary in sm.get(key, []):
+			var runs: Array = y["runs"] if key == "fronts" else [y["cells"]]
+			for run: PackedVector2Array in runs:
+				for c: Vector2 in run:
+					if c.distance_to(p) < bd:
+						bd = c.distance_to(p)
+						best = "%s cell of %s %.2f m off" % [key, String(y["building"]), bd]
+	return best
 
 
 static func _nearest_on(pts: PackedVector2Array, p: Vector2) -> Vector2:
@@ -146,6 +165,8 @@ func _seed(seed: int) -> void:
 	var facing := 0
 	var clear := 0
 	var open_way := 0
+	var inns := 0
+	var inn_blocked := 0
 	var moved := 0.0
 	var bad: Array = []
 	var homes_inns: Array = []
@@ -173,14 +194,34 @@ func _seed(seed: int) -> void:
 			else:
 				bad.append("%s faces %s, street at %s" % [dr["id"], od, to_st])
 			var gy := float(dr["ground_y"])
-			if _ray(Vector3(o3.x, gy + 0.6, o3.z), Vector3(sp.x, gy + 0.6, sp.y)).is_empty():
+			var hit := _ray(Vector3(o3.x, gy + 0.6, o3.z), Vector3(sp.x, gy + 0.6, sp.y))
+			if hit.is_empty():
 				clear += 1
 			else:
-				bad.append("%s: the way to the street is blocked" % dr["id"])
+				bad.append("%s: the way to the street is blocked at %s (%.1f m out of %.1f; door %s, outside %s, sill %.2f m over the ground)" % [dr["id"], str(hit["position"]),
+					Vector2(o3.x, o3.z).distance_to(Vector2(hit["position"].x, hit["position"].z)), Vector2(o3.x, o3.z).distance_to(sp), str(door), str(o3),
+					float(dr["floor_y"]) - gy])
+				var o_l := o3 + od * 2.5
+				var l_way := _ray(Vector3(o3.x, gy + 0.6, o3.z), Vector3(o_l.x, gy + 0.6, o_l.z)).is_empty() and _ray(Vector3(o_l.x, gy + 0.6, o_l.z), Vector3(sp.x, gy + 0.6, sp.y)).is_empty()
+				bad.append("    straight out 2.5 m, then to the street: %s" % ("clear" if l_way else "blocked too"))
+				bad.append("    what stands there: %s; the collider: %s" % [_near_dress(rec, Vector2(hit["position"].x, hit["position"].z)),
+					str((hit["collider"] as Object).get_meta(&"part", "?")) if hit.get("collider") is Node else "?"])
 			var fy := float(dr["floor_y"]) + 1.0
 			var i3: Vector3 = dr["inside"]
 			if _ray(Vector3(o3.x, fy, o3.z), Vector3(i3.x, fy, i3.z)).is_empty():
 				open_way += 1
+			if String(dr["kind"]) == "inn":
+				# The walk test's point, 0.8 m past the inside step: nothing at knee or hip height on the way there
+				# (a bench or table straight in from the door stopped the walker, SETTLEMENTS.md 18, settle round three).
+				var deep := i3 + (i3 - o3).normalized() * 0.8
+				for hh: float in [0.35, 0.7]:
+					var hk := _ray(Vector3(i3.x, float(dr["floor_y"]) + hh, i3.z), Vector3(deep.x, float(dr["floor_y"]) + hh, deep.z))
+					if not hk.is_empty():
+						inn_blocked += 1
+						bad.append("%s (%s): the way in from the inn's door is blocked at %.2f m up, %.2f m past the inside step, at %s" % [dr["id"], String(b.get("model", b.get("type", ""))), hh,
+							Vector2(i3.x, i3.z).distance_to(Vector2(hk["position"].x, hk["position"].z)), str(hk["position"])])
+						break
+				inns += 1
 			else:
 				bad.append("%s: the doorway is shut" % dr["id"])
 	for s: String in bad.slice(0, 6):
@@ -189,6 +230,7 @@ func _seed(seed: int) -> void:
 	_ok(facing == n, "seed %d: %d of %d doors face their street" % [seed, facing, n])
 	_ok(clear == n, "seed %d: %d of %d have a clear way at knee height from the step before the door to the street" % [seed, clear, n])
 	_ok(open_way == n, "seed %d: %d of %d doorways are open in the collision (step out to step in at 1 m)" % [seed, open_way, n])
+	_ok(inns > 0 and inn_blocked == 0, "seed %d: %d of %d inns have a clear way 0.8 m past the inside step at knee and hip height" % [seed, inns - inn_blocked, inns])
 	space.queue_free()
 	await process_frame
 	# ---- O: open or locked.

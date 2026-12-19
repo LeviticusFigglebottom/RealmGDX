@@ -62,6 +62,14 @@ const MAX_EVENTS_PER_STEP := 24
 const MAX_RUMOURS_PER_STEP := 2
 ## Settlement entity ids carry their type in the top byte (chronicle/src/ids.h: T_SETTLEMENT = 3).
 const T_SETTLEMENT := 3
+## Lane M (REACH §3.1): kinds about realms and their armies. When the realm of the place the player stands in is one
+## of the event's realms (the binding's `realms`), these pass at the lower floor `politics.news_floor_realm` (an
+## army raised is 0.2) instead of `min_notice_importance`, and a rumour of them is told where the player stands.
+const REALM_KINDS := ["WarDeclared", "Peace", "RealmFell", "Succession", "SuccessionCrisis", "ArmyRaised",
+	"ArmyDisbanded", "Battle", "FellInBattle", "SettlementCaptured", "Sacked", "Annexed", "Revolt", "AllianceCall"]
+## Of those, the ones told on screen at once when the player's realm is involved (Peace and Succession are
+## `next_visit` entries in channels.json: the capital's news; for one's own realm it is news now).
+const REALM_TOAST_KINDS := ["WarDeclared", "Peace", "RealmFell", "Succession", "SuccessionCrisis"]
 
 var session: ValleySession = null
 var rig: AtmosphereRig = null
@@ -86,6 +94,10 @@ var _event_cursor: int = 0
 var _minutes_since_scene: int = 0
 var _jobs: Array[StringName] = []
 var _pump_wait := 0.0
+## Lane M: refresh jobs other systems add (RealmWatch): name -> Callable (no arguments), queued on every day
+## rollover after the built-in ones and run one per frame like them, with the same perf counters.
+var _day_jobs: Dictionary = {}
+var _day_job_order: Array[StringName] = []
 
 # Perf (main thread, microseconds).
 var _steps: int = 0
@@ -100,6 +112,8 @@ var _job_total_usec: Dictionary = {}
 var _max_pump_usec: int = 0
 var _notices_pushed: int = 0
 var _rumours_recorded: int = 0
+var _secret_skipped: int = 0
+var _realm_routed: int = 0
 
 
 func _init(p_session: ValleySession = null, p_rig: AtmosphereRig = null) -> void:
@@ -276,12 +290,31 @@ func _advance(minutes: int) -> Dictionary:
 		_queue(&"prices")
 		_queue(&"quests")
 		_queue(&"map")
+	if days > 0:
+		for dj: StringName in _day_job_order:
+			_queue(dj)
 	if days > 0 or _minutes_since_scene >= scene_refresh_minutes:
 		_queue(&"scene")
 	chronicle_advanced.emit(from_t, to_t, days)
 	if days > 0:
 		day_rolled.emit(int(floor(float(to_t) / TICKS_PER_DAY)) * TICKS_PER_DAY, days)
 	return {"from_tick": from_t, "to_tick": to_t, "days_crossed": days, "usec": usec}
+
+
+## Lane M: a refresh job of another system, queued on every day rollover and run in its own frame (see `_day_jobs`).
+## Keep one call under ~8 ms of main thread; split heavier work into several jobs.
+func add_day_job(job: StringName, fn: Callable) -> void:
+	if job == &"" or not fn.is_valid():
+		return
+	_day_jobs[job] = fn
+	if not (job in _day_job_order):
+		_day_job_order.append(job)
+
+
+func remove_day_job(job: StringName) -> void:
+	_day_jobs.erase(job)
+	_day_job_order.erase(job)
+	_jobs.erase(job)
 
 
 func _queue(job: StringName) -> void:
@@ -311,6 +344,10 @@ func _run_job(job: StringName) -> void:
 			_minutes_since_scene = 0
 			if scene_refresh.is_valid():
 				scene_refresh.call()
+		_:
+			var fn: Callable = _day_jobs.get(job, Callable())
+			if fn.is_valid():
+				fn.call()
 	var us := Time.get_ticks_usec() - us0
 	_job_max_usec[job] = maxi(int(_job_max_usec.get(job, 0)), us)
 	_job_total_usec[job] = int(_job_total_usec.get(job, 0)) + us
@@ -320,6 +357,12 @@ func _run_job(job: StringName) -> void:
 
 ## New Chronicle events since the last step -> NoticeFeed for every registered slot (the place's arrival digest
 ## when the player is elsewhere, an on-screen notice when they stand in it) and a rumour or two where they stand.
+## Lane M (REACH §3.1), realm-aware: each event carries its realms (the binding's `realms`: the realms acting, their
+## armies' owners, the persons' lieges). Per slot the realm of the settlement the player stands in is passed as
+## `player_realm_id`, so "your current settlement belongs to either realm" toasts a war of the player's own realm
+## wherever it was declared; REALM_TOAST_KINDS of the player's realm are told now; REALM_KINDS of it pass at the
+## lower `politics.news_floor_realm`; an event without a place (battle, fall in battle, disbanding) is placed at the
+## binding's `home` (the army's home or the realm's capital). Secret events (a plot formed or joined) never surface.
 func _ingest_events() -> void:
 	var ch := _chronicle()
 	var feed := session.notice_feed if session != null else null
@@ -327,7 +370,8 @@ func _ingest_events() -> void:
 	if ch == null or total <= _event_cursor:
 		_event_cursor = total
 		return
-	var evs: Array = ch.call(&"events_since", _event_cursor, min_notice_importance, false)
+	var realm_floor := minf(min_notice_importance, RealmKnobs.f(session, RealmKnobs.NEWS_FLOOR_REALM))
+	var evs: Array = ch.call(&"events_since", _event_cursor, realm_floor, false)
 	_event_cursor = total
 	if evs.is_empty() or feed == null:
 		return
@@ -341,6 +385,7 @@ func _ingest_events() -> void:
 			return int(a.get("tick", 0)) < int(b.get("tick", 0))
 		return int(a.get("id", 0)) < int(b.get("id", 0)))
 	var slots: Array[int] = feed.slot_ids()
+	var owners := _settlement_owners(ch)
 	var rumours := 0
 	var pushed := 0
 	for ev_v in evs:
@@ -349,35 +394,57 @@ func _ingest_events() -> void:
 		if not (ev_v is Dictionary):
 			continue
 		var ev: Dictionary = ev_v
-		var place := int(ev.get("place", 0))
-		if not is_settlement_id(place):
-			continue
+		if bool(ev.get("secret", false)):
+			_secret_skipped += 1
+			continue  # a plot formed or joined is nobody's news (EF_SECRET)
 		var kind_i := int(ev.get("kind", 0))
 		if kind_i <= 0 or kind_i >= _PeopleEnums.EVENT_KINDS.size():
 			continue
 		var kind := String(_PeopleEnums.EVENT_KINDS[kind_i])
 		if kind == "Deed":
 			continue  # deeds surface through their own path (perform_deed / DeedJudge)
+		var place := int(ev.get("place", 0))
+		if not is_settlement_id(place):
+			place = int(ev.get("home", 0))
+			if not is_settlement_id(place):
+				continue
+		var realms := _event_realms(ev)
+		var realm_kind := kind in REALM_KINDS
+		var importance := float(ev.get("importance", 0.5))
 		var tick := int(ev.get("tick", 0))
 		var body := String(_ChronicleFormat.parse_event_line(String(ev.get("text", "")), tick).get("body", String(ev.get("text", ""))))
 		var any_routed := false
 		for slot in slots:
 			var here := int(session.slot_locations.get(slot, session.active_settlement_id))
-			var res := feed.push_event(slot, kind, {
+			var prid := int(owners.get(here, 0))
+			var involved := realm_kind and prid != 0 and prid in realms
+			if importance < min_notice_importance - 1e-9 and not involved:
+				continue  # below the floor and not the player's realm
+			var ctx := {
 				"event_id": int(ev.get("id", 0)),
 				"settlement_id": place,
 				"player_settlement_id": here,
 				"in_settlement": here == place,
 				"tick": tick,
 				"now_ms": tick * 1000,
-				"importance": float(ev.get("importance", 0.5)),
+				"importance": importance,
 				"player_caused": false,
 				"text": body,
-			})
+				"realm_id": int(realms[0]) if realms.size() > 0 else 0,
+				"other_realm_id": int(realms[1]) if realms.size() > 1 else 0,
+				"player_realm_id": prid,
+			}
+			if involved and kind in REALM_TOAST_KINDS:
+				ctx["toast_when_override"] = true
+				ctx["force_now"] = true
+				ctx["same_realm"] = true
+			var res := feed.push_event(slot, kind, ctx)
 			var routed := String(res.get("routed", ""))
 			if routed != "" and routed != "unknown" and routed != "not_surfaced" and routed != "background":
 				any_routed = true
-			if here == place and rumours < MAX_RUMOURS_PER_STEP and session.quest_log != null and body != "":
+				if involved:
+					_realm_routed += 1
+			if (here == place or involved) and rumours < MAX_RUMOURS_PER_STEP and session.quest_log != null and body != "":
 				if session.quest_log.record_rumor(slot, {
 					"rumor_id": "chron_%d" % int(ev.get("id", 0)),
 					"settlement_id": place,
@@ -391,6 +458,28 @@ func _ingest_events() -> void:
 	_notices_pushed += pushed
 	if pushed > 0 and notice_poll.is_valid():
 		notice_poll.call(_tick() * 1000)
+
+
+## Settlement id -> owning realm id, read once per ingest that has news (the Chronicle's get_settlements).
+static func _settlement_owners(ch: Object) -> Dictionary:
+	var out := {}
+	if ch == null:
+		return out
+	for s_v: Variant in ch.call(&"get_settlements"):
+		if s_v is Dictionary:
+			out[int((s_v as Dictionary).get("id", 0))] = int((s_v as Dictionary).get("owner", 0))
+	return out
+
+
+## The realms an event names (binding `realms`, in actor order), as ints.
+static func _event_realms(ev: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	var r: Variant = ev.get("realms", [])
+	if r is PackedInt64Array or r is Array:
+		for x: Variant in r:
+			if int(x) != 0 and not (int(x) in out):
+				out.append(int(x))
+	return out
 
 
 static func is_settlement_id(entity_id: int) -> bool:
@@ -431,6 +520,8 @@ func perf_report() -> Dictionary:
 		"max_frame_usec": _max_pump_usec,
 		"notices_pushed": _notices_pushed,
 		"rumours_recorded": _rumours_recorded,
+		"secret_skipped": _secret_skipped,
+		"realm_routed": _realm_routed,
 		"pending_jobs": _jobs.size(),
 		"pending_minutes": snappedf(_pending_minutes, 0.001),
 		"soundscape_prewarm": {} if _prewarm == null else {
@@ -454,3 +545,5 @@ func reset_perf() -> void:
 	_max_pump_usec = 0
 	_notices_pushed = 0
 	_rumours_recorded = 0
+	_secret_skipped = 0
+	_realm_routed = 0

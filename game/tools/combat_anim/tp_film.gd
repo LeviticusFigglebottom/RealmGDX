@@ -20,8 +20,10 @@ const KITS := {
 }
 
 var _out := "user://tp_film"
-var _only: PackedStringArray = ["sword", "longsword", "spear", "axe", "bow", "staff", "dagger"]
+var _only: PackedStringArray = ["sword", "longsword", "spear", "axe", "bow", "staff", "dagger", "kite", "buckler", "onehand",
+	"hammer", "halberd"]
 var _wall := false
+var _keep: PackedStringArray = []      # round fifteen: save only these parts (disk is tight); empty saves all
 var _lv: Node
 var _n := 0
 var _dir := ""
@@ -36,6 +38,8 @@ func _initialize() -> void:
 			_only = a.substr(5).split(",")
 		elif a == "wall=1":
 			_wall = true
+		elif a.begins_with("keep="):
+			_keep = a.substr(5).split(",")
 	_main.call_deferred()
 
 
@@ -48,12 +52,37 @@ func _film(part: String, n: int) -> void:
 	for i in n:
 		await process_frame
 		await RenderingServer.frame_post_draw
+		if not _keep.is_empty() and not _keep.has(part):
+			_n += 1
+			continue
 		var im := root.get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)
 		if im.get_width() != RES.x:
 			im.resize(RES.x, RES.y, Image.INTERPOLATE_LANCZOS)
 		im.save_jpg("%s/%03d_%s.jpg" % [_dir, _n, part], 0.85)
 		_n += 1
+
+
+## Round twelve: where the hero faces, his trunk and weapon point, and where the camera stands, as yaw from his facing (+ = to
+## his right), and the lock target if any: a front shot is honest when the camera sits near yaw 0.
+func _facing(a: RigActor, pc: PlayerController, part: String) -> String:
+	var inv := a.global_transform.basis.inverse()
+	var yaw := func(v: Vector3) -> float:
+		var l := inv * v
+		return rad_to_deg(atan2(-l.x, l.z))
+	var torso := a.rig.bones[&"torso"] as Node3D
+	var head := (a.rig.bones[&"head"] as Node3D).global_position
+	var line := "FACING %s %s: actor yaw %.0f (face_yaw %.0f), torso %+.0f" % [_dir.get_file(), part, rad_to_deg(a.rotation.y),
+		rad_to_deg(a.face_yaw), yaw.call(torso.global_basis.z)]
+	if a.weapon != null and a.weapon.has_node("Tip"):
+		var tip := (a.weapon.get_node("Tip") as Node3D).global_position
+		var base := (a.weapon.get_node("Base") as Node3D).global_position
+		line += ", weapon %+.0f, tip %.2f m from the lens" % [yaw.call(tip - base), tip.distance_to(pc.cam.global_position)]
+	line += ", camera at %+.0f, %.2f m from the head, looking %+.0f" % [yaw.call(pc.cam.global_position - head), pc.cam.global_position.distance_to(head),
+		yaw.call(-pc.cam.global_basis.z)]
+	line += ", lock %s" % str(pc.is_locked())
+	print(line)
+	return line
 
 
 ## One blow, filmed from the press until the fighter is idle again (and `tail` frames more).
@@ -139,6 +168,19 @@ func _main() -> void:
 		await _film("guard", 30)
 		a.command(&"block", {"on": false})
 		await _film("ready", 10)
+		# Round fifteen (the lead: judge the guard from the camera the owner plays with): locked on to the post 2 m ahead,
+		# the gameplay boom at its own height and distance, and held until the locked camera has settled.
+		# The training post is not a lock target (no foe there): the film offers it as one, its chest on his side of it.
+		var foe := post + Vector3(0.0, 1.35, 0.3)
+		var offer := func(_slot: int) -> Array: return [{"id": "film_post", "point": foe, "valid": true}]
+		pc.lock.providers.append(offer)
+		pc.press_lock_on()
+		await _film("lockon_ready", 40)
+		pc.lock.providers.erase(offer)
+		_log.append(_facing(a, pc, "lockon_ready"))
+		if pc.is_locked():
+			pc.press_lock_on()
+		await _wait(10)
 		a.vitals.stamina = a.vitals.max_stamina
 		a.dodge(a.global_transform.basis.z)
 		await _film("roll", 36)
@@ -147,6 +189,14 @@ func _main() -> void:
 		a.face_yaw = 0.0
 		await _film("turn", 14)
 		await _film("front_ready", 10)
+		_log.append(_facing(a, pc, "front_ready"))
+		# Round twelve (the lead: is the front shot honest?): the same guard with the boom at its longest, so a point that
+		# comes at the lens is not stretched sideways by a near camera.
+		var boom := pc.tp_distance
+		pc.tp_distance = PlayerController.TP_ZOOM_MAX
+		await _film("front_far", 24)
+		_log.append(_facing(a, pc, "front_far"))
+		pc.tp_distance = boom
 		# Out of the fight (round ten): the controller's CombatReadiness keeps him on guard for linger_s after a blow and
 		# while a foe (the post counts) is near, so both are switched off for the shot and back on after it.
 		var rd: CombatReadiness = pc.readiness

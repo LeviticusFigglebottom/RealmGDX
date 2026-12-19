@@ -218,6 +218,8 @@ func apply_session_config(cfg: Dictionary) -> void:
 ## the wizard's world, start settlement, background and adopted person, and the OPENING start (18:00).
 func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var opts := base.duplicate(true)
+	if session_config.has(LiveCadence.OPT_KEY):  # lane M: a session may turn the live politics cadence on/off
+		opts[LiveCadence.OPT_KEY] = bool(session_config[LiveCadence.OPT_KEY])
 	var mode := String(session_config.get("mode", ""))
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if travel_back:
@@ -497,6 +499,7 @@ func _ready() -> void:
 	var raw_client_ov: Dictionary = session_config.get("client_prefs", {}) as Dictionary if session_config.get("client_prefs") is Dictionary else {}
 	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
+	preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)   # c-config: New Journey's combat style and gore
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
@@ -535,6 +538,7 @@ func _ready() -> void:
 
 	living_clock = _ValleyClockHooks.mount(self)  # WS4: a new journey starts at dusk (Q4) before the world is built
 	session.deeds.bind_clock(living_clock)  # WS5: Belorgard's people and the notice board follow the living clock
+	session.bind_p5_clock(living_clock)  # P5: ledger refresh from the Chronicle and the estate's days
 	_load_mark("living_clock")
 	world = ValleyWorld.new()
 	add_child(world)
@@ -1133,6 +1137,8 @@ func _build_orchestrator_sites() -> Array:
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
 			"reachable": true,
+			"badges": (h.get("alert_badges", []) as Array).duplicate(),  # cloud M part 4: what deeds did here
+			"status": ValleyDeedConsequences._badge_text(h.get("alert_badges", [])).capitalize() if not (h.get("alert_badges", []) as Array).is_empty() else "",
 		})
 	for z: Dictionary in session.valley_map.zones:
 		var zpos: Vector2 = z.get("pos_m", Vector2.ZERO)
@@ -1269,7 +1275,7 @@ func _bind_hud_orchestrator() -> void:
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
-		"biome_id": "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome()),
+		"biome_id": "underdeep" if _in_dungeon else (session.surface_biome(String(world.biome_id)) if world != null else session.active_hamlet_biome()),   # c-config: the journey's climate
 		"has_hearth": _last_near_hearth,
 		"theme_id": active_theme_id,
 		"theme_registry": theme_registry,
@@ -1639,6 +1645,7 @@ func _process(dt: float) -> void:
 		road_encounters.tick_encounters(dt)
 
 	_tick_live_combat(dt)
+	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
@@ -2500,6 +2507,9 @@ func interact_candidates() -> Array:
 	if not mouth.is_empty():
 		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
 			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
+	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
+	if arrivals != null:
+		out.append_array(arrivals.interact_candidates(pos))
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
@@ -2517,6 +2527,12 @@ func interact_candidates() -> Array:
 			if keeper != 0 and int(o.id) == keeper:
 				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,
 					"pos": _flat_at(o.pos, pos), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+		if keeper == 0:
+			# Round ten: a stall nobody keeps (night, the evening at the Flagon, its keeper about the square) says so.
+			var shut := dp.shut_stall_near(pos)
+			if shut >= 0:
+				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
+					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
 	return out
 
 
@@ -2564,6 +2580,10 @@ func interact_prompt() -> String:
 			return "[E] Trade at the stall"
 		"dungeon_mouth":
 			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+		"deeds_stall_shut":
+			return "[E] Look over the stall"
+		"realm_arrival":
+			return RealmArrivalsView.prompt_for(t)
 	return ""
 
 
@@ -2618,6 +2638,13 @@ func use_interact_target(t: Dictionary) -> bool:
 		"deeds_stall":
 			_deeds_presenter().open_stall(int(t.ref))
 			return true
+		"deeds_stall_shut":
+			var dp := _deeds_presenter()
+			dp._toast(dp.closed_stall_line())
+			return true
+		"realm_arrival":
+			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+			return arr != null and arr.interact(String(t.ref))
 	return false
 
 

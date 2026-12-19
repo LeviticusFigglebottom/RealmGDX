@@ -5,7 +5,7 @@ extends Node
 ## goes to where this player keeps it, in about a second and a half. One per player controller, presentation only.
 
 const BOOM_M := 1.75
-const WIDER_DEG := 15.0
+const WIDER_DEG := 15.0      # round nine: back to 15 (at 22 the room bent at the edges); the yaw keeps Marta in
 const SETTLE_S := 1.5
 const BOOT_S := 1.0
 const WALKED_MPS := 0.4

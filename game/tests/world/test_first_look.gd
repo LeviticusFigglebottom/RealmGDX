@@ -16,6 +16,8 @@ extends SceneTree
 ##   FL13  the pause menu offers photo mode, and Back gives the game back
 ##   FL14  the town is Belorgard on the HUD, the pause menu, a save's line and every page of the journal, whatever the
 ##         Chronicle calls it; the Chronicle, the save and the map's digest keep their own name
+##   FL15  lit windows carry further at night (the glow brighter, each window light's reach longer) and stand as they
+##         were by day; no shadows, the same fade distance, no new lights
 ##   godot --headless --path game --script res://tests/world/test_first_look.gd
 
 const DoorTest := preload("res://tests/slice_ws2/test_flagon_door.gd")
@@ -296,11 +298,64 @@ func _run() -> void:
 	var omnis := lamp.find_children("*", "OmniLight3D", true, false) if lamp != null else []
 	_gate("FL06", lamp != null and noon == 0.0 and lamp.night > 0.9 and omnis.size() == 1 and not (omnis[0] as OmniLight3D).shadow_enabled,
 		"the Flagon's lamp", "noon=%.2f dusk=%.2f lights=%d" % [noon, lamp.night if lamp != null else -1.0, omnis.size()])
+	await _windows(v, rig)
 	_view(v)
 	_save_words(v)
 	await _photo(v)
 	await _town(v)
 	_end(launcher)
+
+
+## FL15 (round ten): the lit windows carry further at night and stand as they were by day; the perf lane's culling
+## rules stand (no shadows, the same fade distance, no new lights).
+func _windows(v: LivingValley, rig: AtmosphereRig) -> void:
+	var ow: VoxelOverworld = v.world.overworld if v.world != null else null
+	if ow == null:
+		_gate("FL15", false, "lit windows carry further at night", "no overworld")
+		return
+	var read := func() -> Dictionary:
+		var ranges: Array = []
+		var bad := 0
+		for l: Node in get_nodes_in_group(VoxelOverworld.WINDOW_LIGHTS):
+			if l is OmniLight3D:
+				var ol := l as OmniLight3D
+				ranges.append(ol.omni_range)
+				bad += int(ol.shadow_enabled or not is_equal_approx(ol.distance_fade_begin, VoxelOverworld.LIGHT_FADE_M))
+		var e: Variant = ow.glow_material().get_shader_parameter(&"energy")
+		var env: Environment = rig.world_env.environment if rig.world_env != null else null
+		return {"energy": 1.0 if e == null else float(e), "ranges": ranges, "bad": bad, "halo": env.glow_intensity if env != null else -1.0}
+	# Headless runs draw no buildings (visuals off), so no window lights: one is planted as the dressing makes them, to
+	# see the night take it up; in a window the valley's own are counted too.
+	var real := get_nodes_in_group(VoxelOverworld.WINDOW_LIGHTS).size()
+	var probe := OmniLight3D.new()
+	probe.name = "WindowProbe"
+	probe.omni_range = 6.0
+	probe.shadow_enabled = false
+	probe.distance_fade_enabled = true
+	probe.distance_fade_begin = VoxelOverworld.LIGHT_FADE_M
+	probe.distance_fade_length = 10.0
+	probe.add_to_group(VoxelOverworld.WINDOW_LIGHTS)
+	v.add_child(probe)
+	rig.set_hour(12.0)
+	await create_timer(0.6).timeout
+	var day: Dictionary = read.call()
+	rig.set_hour(23.0)
+	await create_timer(0.6).timeout
+	var night: Dictionary = read.call()
+	rig.set_hour(12.0)
+	await create_timer(0.6).timeout
+	var back: Dictionary = read.call()
+	var n := (day.ranges as Array).size()
+	var further := n > 0 and (night.ranges as Array).size() == n
+	for i in n if further else 0:
+		further = further and is_equal_approx(float(night.ranges[i]), float(day.ranges[i]) * VoxelOverworld.NIGHT_LIGHT_REACH)
+	_gate("FL15", further and is_equal_approx(float(day.energy), 1.0) and is_equal_approx(float(night.energy), VoxelOverworld.NIGHT_GLOW_ENERGY)
+			and back.ranges == day.ranges and is_equal_approx(float(back.energy), 1.0) and int(night.bad) == 0
+			and float(night.halo) >= AtmosphereRig.NIGHT_WINDOW_GLOW - 0.01 and float(day.halo) < float(night.halo),
+		"lit windows carry further at night, and stand as they were by day",
+		"%d window lights (%d the valley's own); glow %.2f -> %.2f -> %.2f; first range %s; shadowed or refaded %d; halo %.2f -> %.2f" % [n, real, day.energy, night.energy, back.energy,
+			[day.ranges[0], night.ranges[0]] if n > 0 else [], night.bad, day.halo, night.halo])
+	probe.queue_free()
 
 
 func _end(launcher: Node) -> void:

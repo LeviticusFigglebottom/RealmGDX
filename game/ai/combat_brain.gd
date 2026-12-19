@@ -16,6 +16,12 @@ var floor_s := FALLBACK_FLOOR_S
 var world_seed := 1
 var _attacks: Dictionary = {}      # enemy id -> {attack id -> resolved attack}
 var _enemies: Dictionary = {}      # enemy id -> data row
+## Fighters that fight by another enemy's row (lane M battle soldiers: "battle_b_03" -> "bandit_skirmisher").
+var aliases: Dictionary = {}
+
+
+func _rid(enemy_id: String) -> String:
+	return String(aliases.get(enemy_id, enemy_id))
 
 
 func _init(p_world_seed: int = 1) -> void:
@@ -44,11 +50,11 @@ func _init(p_world_seed: int = 1) -> void:
 
 
 func has_enemy(enemy_id: String) -> bool:
-	return _enemies.has(enemy_id)
+	return _enemies.has(_rid(enemy_id))
 
 
 func enemy(enemy_id: String) -> Dictionary:
-	return _enemies.get(enemy_id, {}) as Dictionary
+	return _enemies.get(_rid(enemy_id), {}) as Dictionary
 
 
 func behaviour(enemy_id: String) -> Dictionary:
@@ -60,11 +66,11 @@ func pattern(enemy_id: String) -> Array:
 
 
 func attack(enemy_id: String, attack_id: String) -> Dictionary:
-	return (_attacks.get(enemy_id, {}) as Dictionary).get(attack_id, {}) as Dictionary
+	return (_attacks.get(_rid(enemy_id), {}) as Dictionary).get(attack_id, {}) as Dictionary
 
 
 func has_attack(enemy_id: String, attack_id: String) -> bool:
-	return (_attacks.get(enemy_id, {}) as Dictionary).has(attack_id)
+	return (_attacks.get(_rid(enemy_id), {}) as Dictionary).has(attack_id)
 
 
 ## Every attack an enemy in the valley can make: [{enemy, attack, raw_windup_s, windup_s, active_s, recover_s}].
@@ -81,7 +87,7 @@ func all_attacks() -> Array:
 ## The attack that follows `last` in an enemy's pattern ("" starts it). `blocks_in_row`: the player's blocks in a
 ## row against this enemy (the skirmisher answers two with a buckler bash).
 func next_attack(enemy_id: String, last: String, blocks_in_row: int = 0) -> Dictionary:
-	var by_id: Dictionary = _attacks.get(enemy_id, {}) as Dictionary
+	var by_id: Dictionary = _attacks.get(_rid(enemy_id), {}) as Dictionary
 	if by_id.is_empty():
 		return {}
 	if blocks_in_row >= 2 and by_id.has("buckler_bash") and last != "buckler_bash":

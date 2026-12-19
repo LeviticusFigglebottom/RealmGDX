@@ -68,8 +68,12 @@ func _run() -> void:
 	root.size = _res
 	root.position = Vector2i.ZERO
 	await _frames(6)
+	if _wants("tour"):
+		_tour_on = true
+		_ticker()
 	_launcher = DoorTest.make_launcher(self, tmp, "first")
 	await _seconds(1.5)
+	await _hold(14.0, "00_title")
 	var menu: MainMenu = _launcher.get("menu_node") as MainMenu
 	menu.start_new_game_flow(1)
 	await _seconds(0.5)
@@ -78,6 +82,8 @@ func _run() -> void:
 	for st: int in [MainMenu.STEP_REALM, MainMenu.STEP_RULES, MainMenu.STEP_HISTORY, MainMenu.STEP_ORIGIN]:
 		menu.set_wizard_step(st)
 		await _seconds(0.4 if st != MainMenu.STEP_HISTORY else 2.0)
+		# A first journey leaves the Advanced pages (rules, history) alone: a glance, not a read.
+		await _hold(7.0, "01_journey_%d" % st, 8.0 if st in [MainMenu.STEP_RULES, MainMenu.STEP_HISTORY] else 50.0)
 	if _wants("pause"):
 		await _save("origin_page")
 	(menu.find_child("WizardNextButton", true, false) as Button).pressed.emit()
@@ -87,15 +93,21 @@ func _run() -> void:
 		push_error("first_look: the creator did not open")
 		quit(1)
 		return
+	if _wants("creator"):
+		await _creator_faces(cc)
+	await _hold(10.0, "02_creator")
 	cc.apply_preset(String(_a.preset))
 	cc.set_page("lifepath")
+	await _hold(8.0, "03_lifepath", 25.0)
 	var stages := CreatorRules.stage_ids()
 	for i in stages.size():
 		cc.choose_option(stages[i], String((PATHS["blade"] as Array)[i]), false)
+		await _hold(4.0, "", 20.0)                         # tour: a player reads each stage's choices, skims the rest
 	cc.choose_discipline(String(_a.disc))
 	cc.set_character_name("Maud Fenwick")
 	cc.set_page("summary")
 	await _seconds(0.3)
+	await _hold(8.0, "04_summary")
 	(cc.find_child("CreatorNextButton", true, false) as Button).pressed.emit()
 	var t0 := Time.get_ticks_msec()
 	while (_launcher.get("active_world") == null or not (_launcher.get("active_world") as Node) is LivingValley) and Time.get_ticks_msec() - t0 < 120000:
@@ -108,6 +120,7 @@ func _run() -> void:
 	_t_valley = Time.get_ticks_msec()
 	print("first_look: Begin -> valley node %d ms" % (_t_valley - t0))
 	await _arrival(v)
+	await _hold(10.0, "10_arrival_card")
 	if String(_a.weather) != "":
 		v.set_live_weather(String(_a.weather))
 	if _wants("choice"):
@@ -126,6 +139,8 @@ func _run() -> void:
 		await _land(v)
 	if _wants("yard"):
 		await _yard(v)
+	if _wants("quest"):
+		await _quest(v)
 	if _wants("faces"):
 		await _faces_valley(v)
 		await _faces_inn(v)
@@ -137,12 +152,91 @@ func _run() -> void:
 		await _huds(v)
 	if _wants("talk"):
 		await _talk(v)
+	if _wants("leave"):
+		await _leave()
+	if _wants("town"):
+		var vt2 := _launcher.get("active_world") as LivingValley
+		if vt2 != null:
+			await _town(vt2)
+	_tour_on = false
+	if _wants("tuft"):
+		var vt := _launcher.get("active_world") as LivingValley      # after `leave`, the valley the door let out into
+		if vt != null:
+			await _tuft(vt)
+	_tour_on = false
 	DoorTest._rm_tree(tmp)
 	print("first_look: done")
 	quit(0)
 
 
 ## From the card's lift: what the player sees, second by second, hands off the keys.
+## `only=...,tour`: the first minutes at a player's pace. A frame every `every` s (default 25) whatever is happening,
+## `w_<seconds>.jpg`, and the sounds playing then in the log; `_hold` waits as a player reads, only on a tour.
+var _tour_on := false
+var _tour_t0 := 0
+
+
+func _hold(sec: float, shot: String, cap := 50.0) -> void:
+	if not _wants("tour"):
+		return
+	if shot != "":
+		await _save(shot)
+	# `pace`: as long as a player takes to read what is on the screen (about 230 words a minute), never less than `sec`.
+	var read_s := _words_on_screen() / 3.8 if _wants("pace") else 0.0
+	var hold := clampf(maxf(sec, read_s), sec, maxf(cap, sec))
+	print("first_look: hold %.0f s (%.0f s to read) %s" % [hold, read_s, shot])
+	await _seconds(hold)
+
+
+## The words a player has not read yet: every visible Label, RichTextLabel and Button on screen whose text was not
+## there at the last hold (the pinned quest card and the HUD are read once, not again at every stop).
+var _read_before := {}
+func _words_on_screen() -> float:
+	var n := 0
+	var now := {}
+	for c: Node in root.find_children("*", "", true, false):
+		var t := ""
+		if c is Label and (c as Label).is_visible_in_tree():
+			t = (c as Label).text
+		elif c is RichTextLabel and (c as RichTextLabel).is_visible_in_tree():
+			t = (c as RichTextLabel).get_parsed_text()
+		elif c is Button and (c as Button).is_visible_in_tree():
+			t = (c as Button).text
+		if t != "" and (c as CanvasItem).modulate.a > 0.2:
+			now[t] = true
+			if not _read_before.has(t):
+				n += t.split(" ", false).size()
+	_read_before.merge(now)
+	return float(n)
+
+
+func _ticker() -> void:
+	_tour_t0 = Time.get_ticks_msec()
+	var every := float(_a.get("every", "25"))
+	var n := 0
+	while _tour_on:
+		await _seconds(0.5)
+		var el := (Time.get_ticks_msec() - _tour_t0) / 1000.0
+		if el >= (n + 1) * every:
+			n += 1
+			# Flat players (music, beds, ambience) by what they play; placed ones only counted, by stream.
+			var flat := []
+			var placed := {}
+			for p: Node in root.find_children("*", "", true, false):
+				if not ((p is AudioStreamPlayer or p is AudioStreamPlayer3D) and bool(p.get("playing")) and not bool(p.get("stream_paused"))):
+					continue
+				var stv: Variant = p.get("stream")
+				var what := String(p.name)
+				if stv is AudioStream:
+					var rp := (stv as AudioStream).resource_path
+					what = rp.get_file() if rp != "" else ((stv as AudioStream).get_class() + ":" + String(p.name))
+				if p is AudioStreamPlayer:
+					flat.append("%s@%.0fdB" % [what, float(p.get("volume_db"))])
+				else:
+					placed[what] = int(placed.get(what, 0)) + 1
+			await _save("w_%03d" % int(el), "scene=%s flat=%s placed=%s" % [String(_launcher.get("active_scene_id")) if _launcher != null else "-", str(flat), str(placed)])
+
+
 func _arrival(v: LivingValley) -> void:
 	var veil: CanvasLayer = _launcher.call(&"loading_veil")
 	while veil != null and veil.visible and Time.get_ticks_msec() - _t_valley < 30000:
@@ -170,6 +264,7 @@ func _choice(v: LivingValley) -> void:
 	await _key(&"dialogue_choice_1")
 	await _seconds(1.0)
 	await _save("12_after_choice", "step=%s" % String(o.call(&"current_step_id")))
+	await _hold(6.0, "")
 
 
 ## `only=choice,pause`: the pause menu and what it opens (the annals, the codex, the almanac, photo mode).
@@ -210,18 +305,36 @@ func _walk_to(v: LivingValley, pts: Array, shot: String, every := 1.6, max_s := 
 	var n := 0
 	var t0 := Time.get_ticks_msec()
 	var t_shot := 0
-	for p: Vector3 in pts:
+	var queue: Array = pts.duplicate()
+	var tried: Array = []                                # the ways round already used for the current point
+	while not queue.is_empty():
+		var p: Vector3 = queue.pop_front()
+		var detour := queue.size() > 0 and bool(p.y == -1000.0)
+		if detour:
+			p.y = 0.0
 		var best := INF
 		var t_best := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < int(max_s * 1000.0):
 			var d := Vector2(p.x - a.global_position.x, p.z - a.global_position.z).length()
-			if d < 0.9:
+			if d < (1.4 if detour else 0.9):
+				if not detour:
+					tried.clear()
 				break
 			if d < best - 0.15:
 				best = d
 				t_best = Time.get_ticks_msec()
 			elif Time.get_ticks_msec() - t_best > 2500:
-				print("first_look: STUCK %s at %s toward %s (%.1f m left)" % [shot, a.global_position, p, d])
+				# As a player would: step round what is in the way (the clearer side, 3 m), then on to the point.
+				if detour:                               # a way round that is itself shut: give it up, back to the point
+					break
+				var side := _round_side(v, p, tried)
+				if side != Vector3.INF:
+					print("first_look: round an obstacle (%s) at %s toward %s, by %s" % [shot, a.global_position, p, side])
+					queue.push_front(p)
+					queue.push_front(Vector3(side.x, -1000.0, side.z))
+				else:
+					print("first_look: STUCK %s at %s toward %s (%.1f m left)" % [shot, a.global_position, p, d])
+					tried.clear()
 				break
 			var dv := p - a.global_position
 			v.player_ctrl.cam_yaw = lerp_angle(v.player_ctrl.cam_yaw, atan2(-dv.x, -dv.z), 0.08)
@@ -229,11 +342,30 @@ func _walk_to(v: LivingValley, pts: Array, shot: String, every := 1.6, max_s := 
 			await process_frame
 			if Time.get_ticks_msec() - t_shot > int(every * 1000.0):
 				t_shot = Time.get_ticks_msec()
-				await _save("%s_%02d" % [shot, n], "pos=%s" % a.global_position)
+				await _save("%s_%02d" % [shot, n], "pos=%s road10=%.3f" % [a.global_position, _road_luma(v)])
 				n += 1
 	Input.action_release(&"move_forward")
 	await _seconds(0.6)
 	await _save("%s_%02d_end" % [shot, n], "pos=%s" % a.global_position)
+
+
+## Where to step to get round what stops the hero on the way to `p`: the first way (60, 100, 140 degrees to either side,
+## then straight back) with 3 m clear at the waist, or INF. `tried` holds the ways already used for this point.
+func _round_side(v: LivingValley, p: Vector3, tried: Array = []) -> Vector3:
+	var a := v.player_actor
+	var fwd := Vector3(p.x - a.global_position.x, 0.0, p.z - a.global_position.z).normalized()
+	var space := v.get_world_3d().direct_space_state
+	var eye := a.global_position + Vector3.UP * 0.9
+	for deg: float in [60.0, -60.0, 100.0, -100.0, 140.0, -140.0, 180.0]:
+		if tried.has(deg):
+			continue
+		var dir := fwd.rotated(Vector3.UP, deg_to_rad(deg))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + dir * 3.5, 1, [a.get_rid()]))
+		var free_len := 3.5 if hit.is_empty() else eye.distance_to(hit.position)
+		if free_len >= 3.0:
+			tried.append(deg)
+			return a.global_position + dir * (free_len - 0.6)
+	return Vector3.INF
 
 
 ## From where the journey opens to the Flagon's door, on foot.
@@ -245,7 +377,7 @@ func _walk(v: LivingValley) -> void:
 	if arr != null:
 		pts = arr.call(&"road_points")
 	pts.append(out + (e["out_dir"] as Vector3) * 2.0)
-	await _walk_to(v, pts, "20_walk")
+	await _walk_to(v, pts, "20_walk", float(_a.get("walk_every", "1.6")))
 
 
 ## Through the Flagon's door with the interact key, then Marta: the first talk as a player has it.
@@ -404,7 +536,24 @@ func _talk(v: LivingValley) -> void:
 	var sc := await _enter_inn(v)
 	if sc == null:
 		return
-	await _save("71_inn_first")
+	var bm: Object = sc.get("bubble")
+	var pcm: PlayerController = sc.get("pc")
+	var mt: RigActor = bm.get("npcs")[bm.get("store").call(&"person_by_key", &"marta")]
+	var head := mt.global_position + Vector3(0, 1.6, 0)
+	var vs := root.get_visible_rect().size
+	var sp := pcm.cam.unproject_position(head)
+	await _save("71_inn_first", "marta on screen at %.0f%%, %.0f%% (behind=%s)" % [sp.x / vs.x * 100.0, sp.y / vs.y * 100.0, pcm.cam.is_position_behind(head)])
+	await _hold(6.0, "")
+	if _wants("tour"):                                   # a player looks about: the hearth, then back to the bar
+		var pcl: PlayerController = sc.get("pc")
+		var y0 := pcl.cam_yaw
+		for k: int in 40:
+			pcl.cam_yaw = lerp_angle(y0, y0 - 0.9, (k + 1) / 40.0)
+			await process_frame
+		await _hold(3.0, "71b_look_hearth")
+		for k: int in 40:
+			pcl.cam_yaw = lerp_angle(y0 - 0.9, y0, (k + 1) / 40.0)
+			await process_frame
 	if _wants("inncam"):
 		var pc0: PlayerController = sc.get("pc")
 		for va: Array in [[384.0, -0.17, 190.0, 0.0], [390.0, -0.08, 188.0, 0.0]]:
@@ -431,6 +580,7 @@ func _talk(v: LivingValley) -> void:
 		await _seconds(1.5)
 	print("first_look: talk open=%s choices=%d plaque=%s name=%s more=%s" % [panel.visible, panel.choice_buttons().size(), panel._plaque.size, panel._name.text, panel._more.text])
 	await _save("72_marta_first")
+	await _hold(14.0, "")
 	for _i in panel.choice_buttons().size() - 1:
 		panel.move_selection(1)
 	await _seconds(0.5)
@@ -439,6 +589,246 @@ func _talk(v: LivingValley) -> void:
 		await _key(StringName("dialogue_choice_%d" % ch))
 		await _seconds(1.5)
 		await _save("74_answer_%d" % ch)
+		await _hold(12.0, "")
+
+
+## `only=...,leave,town`: after the Flagon, the evening a player spends: the notice board (read, one notice taken), a
+## stall (a measure of grain bought), then the road out of town to the first milestone, on foot.
+func _town(v: LivingValley) -> void:
+	var dp: Object = v.call(&"_deeds_presenter")
+	# The notice board.
+	var board := ValleyDeeds.NOTICE_BOARD_POS
+	var here := v.player_actor.global_position
+	var near_b := board + (Vector3(here.x, 0, here.z) - board).normalized() * 1.6
+	await _walk_to(v, [near_b], "80_to_board", 6.0, 40.0)
+	_face(v, board, -0.15)
+	await _seconds(0.6)
+	var it: Dictionary = v.call(&"interact_target")
+	await _save("81_board_prompt", "target=%s" % String(it.get("kind", "")))
+	await _key(&"interact")
+	await _seconds(1.0)
+	if not (dp.get("_card") != null and bool((dp.get("_card") as Object).call(&"is_open"))):
+		print("first_look: the key did not open the board (target %s); opened as the card does" % String(it.get("kind", "")))
+		dp.call(&"open_board")
+		await _seconds(0.8)
+	await _hold(10.0, "82_board")
+	var rows: Array = (dp.call(&"_board") as Object).call(&"notices", v.local_slot)
+	if not rows.is_empty():
+		dp.call(&"_on_choice", "accept:" + String((rows[0] as Dictionary).quest_id))
+		await _seconds(1.0)
+		await _hold(6.0, "83_board_taken")
+	dp.call(&"close_card")
+	await _seconds(0.8)
+	# A stall: the nearest one keeping a stall in the market.
+	var store: Object = (v.session.get(&"deeds") as Object).call(&"ensure")
+	var best: Dictionary = {}
+	var bd := INF
+	for o: Dictionary in dp.call(&"observers"):
+		var ex: Dictionary = store.extra.get(int(o.id), {})
+		if String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]:
+			var d := _to_stall(v, o.pos as Vector3)          # one standing at a market stall
+			print("first_look: trader %s (%s) %.1f m from a stall" % [store.display_name(int(o.id)), String(ex.get("job", "")), d])
+			if d < bd:
+				bd = d
+				best = o
+	if not best.is_empty() and bd > 4.0:
+		print("first_look: no trader stands at a stall at this hour (nearest %.1f m); the nearest one is used" % bd)
+	if not best.is_empty():
+		var kp: Vector3 = best.pos
+		await _walk_to(v, [kp + (v.player_actor.global_position - kp).normalized() * 1.8], "84_to_stall", 6.0, 40.0)
+		_face(v, kp, -0.12)
+		await _seconds(0.6)
+		var it2: Dictionary = v.call(&"interact_target")
+		await _save("85_stall_prompt", "target=%s keeper=%s" % [String(it2.get("kind", "")), store.display_name(int(best.id))])
+		if String(it2.get("kind", "")) == "deeds_stall":
+			await _key(&"interact")
+		else:
+			print("first_look: at the stall the prompt is %s, not the stall; opened as the card does" % String(it2.get("kind", "")))
+			dp.call(&"open_stall", int(best.id))
+		await _seconds(1.0)
+		await _hold(8.0, "86_stall")
+		dp.call(&"_on_choice", "buy_grain")
+		await _seconds(1.2)
+		await _hold(5.0, "87_bought")
+		dp.call(&"close_card")
+		await _seconds(0.6)
+	# The road out, to the first milestone.
+	var plan: Object = v.world.landscape.get("site_plan")
+	var ms: Vector2 = Vector2.INF
+	var here2 := Vector2(v.player_actor.global_position.x, v.player_actor.global_position.z)
+	if plan != null:
+		for st: Dictionary in plan.get("sites"):
+			if String(st.get("type", "")) == "milestone" and (st["pos"] as Vector2).distance_to(here2) < ms.distance_to(here2):
+				ms = st["pos"]
+	if ms == Vector2.INF:
+		print("first_look: no milestone in the site plan")
+		return
+	var pts: Array = []
+	var best_road: PackedVector2Array
+	var best_d := INF
+	for rd: Variant in (v.world.get_road_splines() as Dictionary).values():
+		if rd is PackedVector2Array:
+			for p: Vector2 in rd:
+				if p.distance_to(ms) < best_d:
+					best_d = p.distance_to(ms)
+					best_road = rd
+	if best_road.size() > 1:
+		var i_here := 0
+		var i_ms := 0
+		for i in best_road.size():
+			if best_road[i].distance_to(here2) < best_road[i_here].distance_to(here2):
+				i_here = i
+			if best_road[i].distance_to(ms) < best_road[i_ms].distance_to(ms):
+				i_ms = i
+		var step := 1 if i_ms >= i_here else -1
+		var last := Vector2.INF
+		for i in range(i_here, i_ms + step, step):
+			if last == Vector2.INF or best_road[i].distance_to(last) > 6.0:
+				pts.append(Vector3(best_road[i].x, 0.0, best_road[i].y))
+				last = best_road[i]
+	pts.append(Vector3(ms.x, 0.0, ms.y) + Vector3(1.5, 0.0, 1.5))
+	print("first_look: the road out, %d points to the milestone at %s (%.0f m from the road)" % [pts.size(), ms, best_d])
+	await _walk_to(v, pts, "88_road_out", 25.0, 240.0)
+	_face(v, Vector3(ms.x, 0.0, ms.y), -0.1)
+	await _hold(10.0, "89_milestone")
+
+
+## How far a point is from the nearest market stall of the square (the site plan's `market_stall` props).
+func _to_stall(v: LivingValley, at: Vector3) -> float:
+	var plan: Object = v.world.landscape.get("site_plan")
+	var best := INF
+	if plan != null:
+		for st: Dictionary in plan.get("sites"):
+			if String(st.get("type", "")) == "market_stall":
+				best = minf(best, (st["pos"] as Vector2).distance_to(Vector2(at.x, at.z)))
+	return best
+
+
+## The road 10 m ahead of the hero at night: the picture's mean brightness (0..1, sRGB) in a small box there.
+func _road_luma(v: LivingValley) -> float:
+	var a := v.player_actor
+	var cam := v.player_ctrl.cam
+	var fwd := Vector3(-cam.global_basis.z.x, 0.0, -cam.global_basis.z.z).normalized()
+	var p := a.global_position + fwd * 10.0
+	if cam.is_position_behind(p):
+		return -1.0
+	var img := root.get_texture().get_image()
+	var sp := cam.unproject_position(p) * Vector2(img.get_size()) / root.get_visible_rect().size
+	var sum := 0.0
+	var n := 0
+	for dx in range(-24, 25, 4):
+		for dy in range(-10, 11, 4):
+			var x := clampi(int(sp.x) + dx, 0, img.get_width() - 1)
+			var y := clampi(int(sp.y) + dy, 0, img.get_height() - 1)
+			sum += img.get_pixel(x, y).get_luminance()
+			n += 1
+	return sum / maxf(1.0, float(n))
+
+
+## `only=...,talk,leave`: from the talk with Marta to the door, on foot, turned to the way out, the interact key; then the
+## square outside, and a walk across it.
+func _leave() -> void:
+	var sc: Node = _launcher.get("active_world")
+	if sc == null or String(_launcher.get("active_scene_id")) != "inn":
+		return
+	var panel: DialoguePanel = sc.get("panel")
+	if panel != null and panel.visible:
+		await _key(&"ui_cancel")
+		await _seconds(0.6)
+		if panel.visible:
+			panel.close()
+	await _seconds(1.0)
+	var pc: PlayerController = sc.get("pc")
+	# As a player goes: round the tables to the arrivals' spot inside the entrance, then down the passage to the door.
+	var t0 := Time.get_ticks_msec()
+	var t_shot := 0
+	var n := 0
+	for wv: Vector3 in [Vector3(200.5, 48.0, 404.5), Vector3(190.0, 48.0, 392.0)]:
+		var to: Vector3 = sc.call(&"vpos", wv)
+		var t_leg := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t_leg < 25000:
+			var d := Vector2(to.x - pc.actor.global_position.x, to.z - pc.actor.global_position.z)
+			if d.length() < 0.5:
+				break
+			pc.cam_yaw = lerp_angle(pc.cam_yaw, atan2(-d.x, -d.y), 0.1)
+			Input.action_press(&"move_forward")
+			await process_frame
+			if Time.get_ticks_msec() - t_shot > int(float(_a.get("walk_every", "6")) * 1000.0):
+				t_shot = Time.get_ticks_msec()
+				await _save("94_to_door_%02d" % n, "pos=%s" % pc.actor.global_position)
+				n += 1
+		Input.action_release(&"move_forward")
+		print("first_look: leg to %s ended %.1fs, %.2f m short" % [wv, (Time.get_ticks_msec() - t_leg) / 1000.0,
+			Vector2(to.x - pc.actor.global_position.x, to.z - pc.actor.global_position.z).length()])
+	pc.cam_yaw = 0.0
+	await _seconds(1.0)
+	var it: Dictionary = sc.call(&"interaction")
+	await _save("95_door_inside", "prompt=%s" % str(it.get("kind", "")))
+	await _key(&"interact")
+	t0 = Time.get_ticks_msec()
+	while String(_launcher.get("active_scene_id")) != "valley" and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	var veil: CanvasLayer = _launcher.call(&"loading_veil")
+	while veil != null and veil.visible and Time.get_ticks_msec() - t0 < 90000:
+		await process_frame
+	var v := _launcher.get("active_world") as LivingValley
+	if v == null:
+		print("first_look: the door did not let me out")
+		return
+	await _seconds(1.0)
+	await _save("96_outside", "pos=%s" % v.player_actor.global_position)
+	await _hold(8.0, "")
+	await _walk_to(v, [Vector3(-8, 0, -6), Vector3(2, 0, 4)], "97_square", 6.0, 40.0)
+	await _hold(15.0, "98_square_stand")
+
+
+## `only=...,tuft`: a watchman's lantern (ValleyResidents: warm, 1.7, 7.5 m, no shadow) behind the square's grass, seen
+## from the square, at 20:30 (3.5 and 6.5 m out) and at noon (no lamp); with `oldshader=<file>`, each again with that
+## voxel shader code (before the fix), then the shader is put back.
+func _tuft(v: LivingValley) -> void:
+	v.hud.visible = false
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = false
+	v.player_ctrl.input_enabled = false
+	var s := Vector3(6, 0, 12)
+	var look := Vector3(-16, 0, -20)
+	var dir := (look - s).normalized()
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.76, 0.42)
+	lamp.light_energy = 1.7
+	lamp.omni_range = 7.5
+	lamp.shadow_enabled = false
+	v.add_child(lamp)
+	var sh: Shader = load("res://shaders/voxel.gdshader")
+	var now_code := sh.code
+	var old_path := String(_a.get("oldshader", ""))
+	var old_code := FileAccess.get_file_as_string(old_path) if old_path != "" else ""
+	var t_live := Time.get_ticks_msec()
+	await _stand(v, s, look, -0.14, 0.5)
+	while not (v.world.ground_live_at(s.x, s.z) and v.world.ground_live_at(look.x * 0.3 + s.x * 0.7, look.z * 0.3 + s.z * 0.7)) and Time.get_ticks_msec() - t_live < 30000:
+		await process_frame
+	await _seconds(3.0)
+	print("first_look: tuft ground live after %d ms" % (Time.get_ticks_msec() - t_live))
+	for case: Array in [[20.5, 3.5], [20.5, 6.5], [12.0, 0.0]]:
+		var h: float = case[0]
+		var dist: float = case[1]
+		v.atmosphere_rig.set_hour(h)
+		var at := s + dir * maxf(dist, 1.0)
+		lamp.global_position = Vector3(at.x, v.world.ground_y_at(at.x, at.z) + 1.1, at.z)
+		lamp.visible = dist > 0.0
+		await _stand(v, s, look, -0.14, 0.8)
+		await _save("99_tuft_%05.2f_lamp%.1f_after" % [h, dist])
+		if old_code != "":
+			sh.code = old_code
+			await _seconds(0.5)
+			await _save("99_tuft_%05.2f_lamp%.1f_before" % [h, dist])
+			sh.code = now_code
+			await _seconds(0.3)
+	lamp.queue_free()
+	v.hud.visible = true
+	if v.hud_orchestrator != null:
+		v.hud_orchestrator.visible = true
+	v.player_ctrl.input_enabled = true
 
 
 ## `only=far`: the mountains round the basin from the square, all four ways, as the player sees them (`dist=400`: as far
@@ -452,6 +842,9 @@ func _hours(v: LivingValley, far := false) -> void:
 	if String(_a.get("views", "")) == "rim":            # close under the mountains, and across the whole valley to the far side
 		views = [["east_out", Vector3(225, 0, 60), Vector3(300, 0, 60)], ["corner_across", Vector3(-225, 0, 225), Vector3(0, 0, 0)],
 			["north_out", Vector3(90, 0, -225), Vector3(90, 0, -300)], ["west_along", Vector3(-225, 0, -60), Vector3(-225, 0, -300)]]
+	var keep := String(_a.get("views", ""))
+	if keep != "" and keep != "rim":                     # views=square: one view an hour (the dusk-to-dawn sheet)
+		views = views.filter(func(vw: Array) -> bool: return String(vw[0]) in keep.split(","))
 	v.hud.visible = false
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = false
@@ -460,13 +853,62 @@ func _hours(v: LivingValley, far := false) -> void:
 		v.atmosphere_rig.set_hour(float(hs))
 		for vw: Array in views:
 			await _stand(v, vw[1], vw[2], 0.16 if far else -0.14)
+			if _wants("nightab"):                             # round nine's windows (as by day), then round ten's, from the same spot
+				var ow: Variant = v.world.get(&"overworld") if v.world != null else null
+				for ten: bool in [false, true]:
+					AtmosphereRig.NIGHT_WINDOW_GLOW = 0.9 if ten else 0.0
+					if ow != null:
+						ow.set(&"night_override", -1.0 if ten else 0.0)
+						ow.call(&"set_night", v.atmosphere_rig.get_night_factor() if ten else 0.0, true)
+					v.atmosphere_rig.set_hour(float(hs))
+					await _seconds(1.0)
+					await _save("42_night_%05.2f_%s_%s" % [float(hs), vw[0], "r10" if ten else "r9"], "road10=%.3f" % _road_luma(v))
+				continue
 			await _save("%s_%05.2f_%s" % ["41_far" if far else "40_hour", float(hs), vw[0]])
+			if String(_a.get("probe", "")) != "":
+				_probe_near(v.player_actor.global_position, float(_a.probe))
 	v.player_ctrl.cam.far = own_far
 	v.atmosphere_rig.set_hour(18.0, false)
 	v.hud.visible = true
 	if v.hud_orchestrator != null:
 		v.hud_orchestrator.visible = true
 	v.player_ctrl.input_enabled = true
+
+
+## `probe=R`: every light within R m of the hero, and every drawn thing within R m with an unshaded or glowing look.
+func _probe_near(at: Vector3, r: float) -> void:
+	for n: Node in root.find_children("*", "Light3D", true, false):
+		var l := n as Light3D
+		if l.is_visible_in_tree() and l.global_position.distance_to(at) < r + (l.get("omni_range") if l is OmniLight3D else 0.0):
+			print("first_look: probe light %s d=%.1f e=%.2f range=%s col=%s shadow=%s" % [l.get_path(), l.global_position.distance_to(at), l.light_energy, l.get("omni_range"), l.light_color, l.shadow_enabled])
+	for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		var box := g.global_transform * g.get_aabb()
+		if box.grow(r).has_point(at) and box.size.length() < 60.0:
+			var mats := []
+			var mo := g.material_override
+			if mo != null:
+				mats.append(mo)
+			if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
+				for i in (g as MeshInstance3D).mesh.get_surface_count():
+					var m := (g as MeshInstance3D).get_active_material(i)
+					if m != null:
+						mats.append(m)
+			elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null and (g as MultiMeshInstance3D).multimesh.mesh != null:
+				var mm := (g as MultiMeshInstance3D).multimesh.mesh
+				for i in mm.get_surface_count():
+					if mm.surface_get_material(i) != null:
+						mats.append(mm.surface_get_material(i))
+			var notes := []
+			for m: Material in mats:
+				if m is BaseMaterial3D:
+					var bm := m as BaseMaterial3D
+					notes.append("std unshaded=%s emit=%s %s" % [bm.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, bm.emission_enabled, bm.emission if bm.emission_enabled else ""])
+				elif m is ShaderMaterial and (m as ShaderMaterial).shader != null:
+					notes.append("shader %s" % (m as ShaderMaterial).shader.resource_path.get_file())
+			print("first_look: probe geom %s box=%s %s" % [g.get_path(), box, notes])
 
 
 ## `only=cost` (run it alone on the PC: `gdrun.sh -m`): what the view distance, the fires, the mist and a talk's camera
@@ -581,6 +1023,65 @@ func _stand(v: LivingValley, p: Vector3, look: Vector3, pitch := -0.14, settle :
 
 ## `only=place`: the picture the New Journey page shows of Belorgard (scenes/menu/places/belorgard.jpg is cut from it):
 ## the arrival's own view at the arrival's hour, with nobody's back and no HUD in it.
+## `only=choice,creator`: the creator's faces, each preset from the front, three-quarters and the side, as its own page
+## shows them (the page whole once, then the preview's own picture).
+func _creator_faces(cc: CharacterCreator) -> void:
+	cc.set_page("look")
+	await _seconds(0.8)
+	var n := 0
+	for p: Dictionary in HeroLook.presets():
+		cc.apply_preset(String(p["id"]))
+		cc.preview.auto_turn = false
+		cc.preview.set_framing(&"face")
+		for ang: Array in [["front", 0.0], ["three_quarter", 0.7], ["side", PI * 0.5]]:
+			cc.preview.set_yaw(float(ang[1]))
+			await _seconds(0.7)
+			if n == 0 and String(ang[0]) == "three_quarter":
+				await _save("05_creator_page")
+			await RenderingServer.frame_post_draw
+			var img := cc.preview.picture()
+			img.convert(Image.FORMAT_RGB8)
+			img.save_jpg("%s/%s_06_face_%02d_%s_%s.jpg" % [_a.out, _a.tag, n, String(p["id"]), ang[0]], 0.92)
+		n += 1
+	print("first_look: creator faces, %d presets" % n)
+
+
+## `only=choice,quest`: The Road In from its first step to its last: at each step's place, the card and the marker as the
+## player has them; then the step's own counters are recorded (the acts themselves have their own tests) and on to the next.
+func _quest(v: LivingValley) -> void:
+	var o: Node = v.get_node_or_null("ValleyOrientation")
+	if o == null:
+		return
+	var l: OrientationLine = o.call(&"line")
+	var slot := int(o.get("slot"))
+	if not l.is_active(slot):
+		o.call(&"choose", "begin")
+		await _seconds(0.6)
+	v.atmosphere_rig.set_hour(18.0)
+	var places: Dictionary = l.places
+	var n := 0
+	while l.is_active(slot) and n < 12:
+		var sid := l.current_step_id(slot)
+		var at: Vector3 = l.place_pos(String(l.step_def(sid).get("place", "")))
+		var from := at + (Vector3(2.0, 0.0, 5.0) - at).limit_length(9.0)     # nine metres short of it, on the side of the square
+		if sid == "yard":
+			from = Vector3(27.0, 0.0, 12.5)             # the lane into the yard: the straight line ends against the smithy's wall
+		if sid == "rest" or sid == "errand":
+			v.atmosphere_rig.set_hour(8.0)              # the night at the Flagon is behind her
+		await _stand(v, Vector3(from.x, 0.0, from.z), Vector3(at.x, 0.0, at.z), -0.10, 2.5)
+		await _seconds(1.2)
+		await _save("70_quest_%d_%s" % [n, sid], "checklist=%s" % str(l.checklist(slot)))
+		for c: Dictionary in l.checklist(slot):
+			l.record(slot, String(c["counter"]), int(c["need"]) - int(c["have"]))
+		await _seconds(1.0)
+		if l.current_step_id(slot) == sid and l.is_active(slot):
+			push_error("first_look: step %s did not complete" % sid)
+			break
+		n += 1
+	await _seconds(0.8)
+	await _save("70_quest_%d_done" % n, "status=%s" % l.status(slot))
+
+
 func _place(v: LivingValley) -> void:
 	var p := v.player_actor.global_position
 	var fwd := Vector3(-sin(v.player_ctrl.cam_yaw), 0, -cos(v.player_ctrl.cam_yaw))
@@ -623,8 +1124,31 @@ func _land(v: LivingValley) -> void:
 
 ## From the Flagon's door to Ser Aldric's yard, by day.
 func _yard(v: LivingValley) -> void:
-	v.atmosphere_rig.set_hour(10.0)
+	v.atmosphere_rig.set_hour(float(_a.get("yard_hour", "12")))
+	if v.ai_director != null:
+		v.ai_director.set_hour(float(_a.get("yard_hour", "12")))                 # the people keep their own clock: without this they stay at dusk
 	var e := FlagonDoor.of(v).entry()
 	var p0: Vector3 = (e["outside"] as Vector3) + (e["out_dir"] as Vector3) * 1.5
 	await _stand(v, p0, p0 + Vector3(10, 0, 8))
-	await _walk_to(v, [Vector3(-14, 0, -11), Vector3(2, 0, -1), Vector3(12, 0, 8), Vector3(27, 0, 12.5), Vector3(31, 0, 14)], "60_yard", 1.6, 70.0)
+	if String(_a.get("yard", "walk")) == "walk":
+		await _walk_to(v, [Vector3(-14, 0, -11), Vector3(2, 0, -1), Vector3(12, 0, 8), Vector3(27, 0, 12.5), Vector3(31, 0, 14)], "60_yard", 1.6, 70.0)
+	# Who is on the post: Ser Aldric's schedule row and the yard's duelist (he is one man: the duelist shows him).
+	if v.ai_director != null and v.ai_director.residents != null:
+		var al: Variant = v.ai_director.residents.agent("ser_aldric")
+		if al != null:
+			print("first_look: yard %s: ser_aldric zone=%s activity=%s phase=%s pos=%s" % [_a.get("yard_hour", "12"), al.zone, al.activity, al.phase, al.pos])
+		var st: Dictionary = v.combat_encounters.call(&"get_target_status", "duelist_ser_aldric") if v.combat_encounters != null else {}
+		print("first_look: yard duelist present=%s pos=%s on_post=%s" % [st.get("present", "?"), st.get("pos", "?"), v.ai_director.residents.is_duelist_on_post()])
+	# The yard itself, from each side and from within (the straight walk from the square ends against a hand cart).
+	var yard := Vector3(34.0, 0.0, 16.0)
+	for s: Array in [["west", Vector3(-8, 0, -2)], ["south", Vector3(0, 0, 9)], ["east", Vector3(9, 0, 1)], ["north", Vector3(1, 0, -9)], ["within", Vector3(-2.5, 0, 1.5)]]:
+		await _stand(v, yard + (s[1] as Vector3), yard, -0.12, 1.5)
+		await _save("61_yard_%s" % s[0])
+	if v.combat_encounters != null:                  # Ser Aldric himself, from four steps off, as a player who comes to spar
+		var dst: Dictionary = v.combat_encounters.call(&"get_target_status", "duelist_ser_aldric")
+		if bool(dst.get("present", false)):
+			var at: Vector3 = dst["pos"]
+			var off := (yard - at).normalized() if (yard - at).length() > 0.5 else Vector3(0, 0, 1)
+			var side := Vector3(-off.z, 0.0, off.x)
+			await _stand(v, at + off * 4.0 - side * 1.2, at + side * 1.8, -0.10, 1.5)   # the hero a step aside, so he is not behind her
+			await _save("61_yard_aldric")

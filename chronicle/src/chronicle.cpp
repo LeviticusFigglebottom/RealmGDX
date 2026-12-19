@@ -36,6 +36,9 @@ bool Chronicle::create(const Knobs& knobs, u64 seed) {
     cached_sett_n_ = 0;
     notable_cache_.fac_gen = 0;
     resolve_params(w_, knobs, seed);
+    if (!w_.wd_error.empty()) return false;          // v2 host data missing: refuse rather than fall back
+    resolve_directive_params(w_, knobs);              // players.cpp (staged politics.directive_* knobs)
+    resolve_live_params(w_, knobs);                   // players.cpp (staged live cadence knobs)
     generate_world(w_);
     w_.next_tick = 0;
     return true;
@@ -1120,11 +1123,17 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         run_pass(ids, intent_fire_hour, SYS_FIRE_HOUR);
     }
     const bool day = minute_of_day(t) == 0;
+    // Live politics (§20.9): a player is joined and time.live_politics_days < 30: on every N-th day of the month
+    // (not the 1st, which has the monthly pass) the faction and injector draws run again (P7 position).
+    const bool live_day = day && day_of_month(t) != 0 && w.live_politics() && day_of_month(t) % w.P.live_pol_days == 0;
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.
     if (day) {
+        if (!w.directives.empty()) expire_directives(w, t);   // players.cpp: serial, no draw (DIRV)
         ensure_sett_slices();
         w.ensure_sett_rng();
         run_economy_pass();
+        // Live caravan hazards (§20.11): weather, war detours and road raids, only while a player is joined.
+        if (w.live_player()) caravan_hazards(w, t);
         run_caravan_pass();
         run_fire_day_pass();
         // M4 Situations (§8.2 P5): advance open clocks/moot daily; detect new Situations on a 6-day slice.
@@ -1166,7 +1175,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     // P6 World.WeeklySliced: notables whose slot is this hour of the week.
     // On non-monthly, non-decade days with no fires/reactions/lairs, batch hour 0 together with hours 1..K-1.
     if (!w.notable_slot_meta.empty()) {
-        const bool monthly_or_decade = (day && day_of_month(t) == 0) ||
+        const bool monthly_or_decade = (day && day_of_month(t) == 0) || live_day ||
                                        (t > 0 && t % TICKS_PER_YEAR == 0 && year_of(t) % 10 == 0);
         if (out_last_t && !monthly_or_decade && par_ok() &&
             w.reactions.empty() && w.fires_burning == 0 && w.lairs.empty() &&
@@ -1185,6 +1194,14 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         const u64 week_slots = (u64)(TICKS_PER_WEEK / TICKS_PER_HOUR);
         for (EntityId l : w.lairs) if ((i64)(mix64(l) % week_slots) == dow(t) * 24 + hour_of_day(t)) st.push_back(l);
         run_pass(st, intent_lair_stir, SYS_LAIR_STIR);
+    }
+    if (live_day) {
+        ids.clear();
+        for (auto& f : w.factions) if (f.flags & FF_ALIVE) ids.push_back(f.id);
+        run_pass(ids, intent_faction_live, SYS_FACTION);
+        ids.clear();
+        for (auto& p : w.provinces) ids.push_back(p.id);
+        run_pass(ids, intent_injector, SYS_INJECTOR);
     }
     // P7 World.Monthly (unsliced) and P8 World.YearlySliced (settlement month = mix64(id) % 12).
     if (day && day_of_month(t) == 0) {

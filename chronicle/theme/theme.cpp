@@ -34,9 +34,16 @@ std::string person_name(const World& w, EntityId id) {
 std::string realm_name(const World& w, EntityId id) {
     if (!id || id_type(id) != T_FACTION || id_index(id) >= w.factions.size()) return "the free folk";
     const Faction& f = w.faction(id);
-    static const char* kind[] = {"Empire", "Kingdom", "Principality", "Free League", "Duchy", "Colony"};
+    static const char* kind[] = {"Empire", "Kingdom", "Principality", "Free League", "Duchy", "Colony",
+                                 "Republic", "Holy See", "Free City", "Chiefdom"};
     auto kind_of = [&](const Faction& g) -> u32 {
         if (g.government == 3) return 5;                                   // colony charter (S10)
+        // v2 governments (world_data.h GovV2): monarchy keeps the classic styles; the others are named for what they are.
+        if (g.government == 12) return 6;
+        if (g.government == 13) return 7;
+        if (g.government == 14) return 8;
+        if (g.government == 15) return 9;
+        if (g.government == 11 && g.origin) return (mix64(g.name_seed) & 1) ? 2 : 4;   // a new house: principality or duchy
         return id_serial(g.id) == 1 ? 0 : (g.origin ? 2 + (u32)(mix64(g.name_seed) % 3) : 1);
     };
     u32 k = kind_of(f);
@@ -86,7 +93,12 @@ std::string describe(const World& w, const Event& e) {
     case EK_ANNEXED: std::snprintf(b, sizeof b, "ANNEX     %s absorbs %s peacefully", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
     case EK_SETTLEMENT_CAPTURED: std::snprintf(b, sizeof b, "CAPTURE   %s takes %s (pop %lld) from %s", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(),
                                                (long long)e.payload[1], realm_name(w, A(1)).c_str()); break;
-    case EK_BATTLE: std::snprintf(b, sizeof b, "BATTLE    %s defeats %s (%lld fall)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]); break;
+    case EK_BATTLE:
+        if (e.place && (e.flags & EF_PLAYER))   // an instanced battle (OP_P_BATTLE): fought near a player, decided or not
+            std::snprintf(b, sizeof b, e.payload[1] ? "BATTLE    %s defeats %s near %s (%lld fall)" : "BATTLE    %s and %s clash near %s; neither breaks (%lld fall)",
+                          realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]);
+        else std::snprintf(b, sizeof b, "BATTLE    %s defeats %s (%lld fall)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        break;
     case EK_SUCCESSION: std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
                                       realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : ""); break;
     case EK_SUCCESSION_CRISIS: std::snprintf(b, sizeof b, "CRISIS    %s disputes the succession in %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
@@ -116,7 +128,12 @@ std::string describe(const World& w, const Event& e) {
                                           realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]); break;
     case EK_COLONY_JOINED: std::snprintf(b, sizeof b, "FEALTY    %s swears fealty to %s", town(w, e.place).c_str(), realm_name(w, A(0)).c_str()); break;
     case EK_SACKED: std::snprintf(b, sizeof b, "SACK      %s puts %s to the torch", realm_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
-    case EK_CARAVAN_LOST: std::snprintf(b, sizeof b, "RAID      a caravan of %s is plundered by %s", town(w, e.place).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_CARAVAN_LOST:
+        if (e.subkind == CH_BANDITS || e.subkind == CH_BEASTS)   // a road raid while a player is joined (§20.11)
+            std::snprintf(b, sizeof b, "RAID      a caravan of %s is plundered by %s on the road near %s", town(w, e.place).c_str(),
+                          e.subkind == CH_BEASTS ? "beasts" : "brigands", town(w, A(1)).c_str());
+        else std::snprintf(b, sizeof b, "RAID      a caravan of %s is plundered by %s", town(w, e.place).c_str(), realm_name(w, A(1)).c_str());
+        break;
     case EK_PROMOTED: std::snprintf(b, sizeof b, "RISE      %s of %s rises to %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(), role_name((TagId)e.payload[0])); break;
     case EK_TIER_CHANGE: std::snprintf(b, sizeof b, "GROWTH    %s is now tier %lld", town(w, e.place).c_str(), (long long)e.payload[1]); break;
     case EK_ORE_STRIKE: std::snprintf(b, sizeof b, "ORE       a rich lode is struck at %s", town(w, e.place).c_str()); break;
@@ -188,10 +205,36 @@ std::string describe(const World& w, const Event& e) {
     case EK_MISSING_PRESUMED_DEAD:
         std::snprintf(b, sizeof b, "MISSING   %s is presumed lost near %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
         break;
+    case EK_POLICY_ENACTED: {                    // a leader's directive (players.cpp apply_directive)
+        const std::string who = person_name(w, A(0)), realm = realm_name(w, A(1));
+        switch (e.subkind) {
+        case DIR_RAISE_TAXES: std::snprintf(b, sizeof b, "DECREE    %s raises the taxes of %s", who.c_str(), realm.c_str()); break;
+        case DIR_LOWER_TAXES: std::snprintf(b, sizeof b, "DECREE    %s lowers the taxes of %s", who.c_str(), realm.c_str()); break;
+        case DIR_MAKE_PEACE: std::snprintf(b, sizeof b, "DECREE    %s bids %s seek peace with its enemies", who.c_str(), realm.c_str()); break;
+        case DIR_MUSTER: std::snprintf(b, sizeof b, "DECREE    %s calls the levies of %s to arms", who.c_str(), realm.c_str()); break;
+        case DIR_BUILD_WALL: std::snprintf(b, sizeof b, "DECREE    %s orders the walls of %s raised at the cost of %s", who.c_str(),
+                                           town(w, e.place).c_str(), realm.c_str()); break;
+        default: std::snprintf(b, sizeof b, "DECREE    %s issues a decree for %s", who.c_str(), realm.c_str()); break;
+        }
+        break;
+    }
+    case EK_POLICY_REPEALED: {
+        static const char* what[] = {"decree", "higher taxes", "lower taxes", "call for peace", "muster", "wall-building"};
+        std::snprintf(b, sizeof b, "REPEAL    the decree of %s for %s (%s) comes to an end", person_name(w, A(0)).c_str(),
+                      realm_name(w, A(1)).c_str(), e.subkind < DIR_COUNT ? what[e.subkind] : "decree");
+        break;
+    }
     case EK_PLAYER_JOINED:
         std::snprintf(b, sizeof b, "PLAYER    %s arrives at %s (slot %lld)", person_name(w, A(0)).c_str(),
                       town(w, e.place).c_str(), (long long)e.payload[0]);
         break;
+    case EK_CARAVAN_DELAYED: {
+        static const char* why[] = {"the road", "the weather", "a host at war on the road", "brigands", "beasts"};
+        std::snprintf(b, sizeof b, "DELAY     a caravan of %s bound for %s is held up near %s by %s: %lld day%s late", town(w, A(0)).c_str(),
+                      town(w, A(2)).c_str(), town(w, e.place).c_str(), e.subkind < CH_COUNT ? why[e.subkind] : "the road",
+                      (long long)e.payload[0], e.payload[0] == 1 ? "" : "s");
+        break;
+    }
     case EK_PLAYER_LEFT:
         std::snprintf(b, sizeof b, "PLAYER    %s departs from %s (slot %lld)", person_name(w, A(0)).c_str(),
                       town(w, e.place).c_str(), (long long)e.payload[0]);
@@ -205,7 +248,7 @@ bool is_major(const Event& e, fx min_imp) {
     if (e.flags & EF_SECRET) return false;
     switch (e.kind) {
     case EK_FOUNDED: case EK_TIER_CHANGE: case EK_OFFICE_GRANTED: case EK_ARMY_RAISED: case EK_PROMOTED: case EK_BIRTH:
-    case EK_PRICE_SHOCK: return false;
+    case EK_PRICE_SHOCK: case EK_CARAVAN_DELAYED: return false;
     default: return e.base_importance >= min_imp;
     }
 }
@@ -224,5 +267,114 @@ u32 biome_color(int b, int height) {
     int shade = b == 0 ? (height - 30) / 2 : (height - 128) / 4;
     auto ch = [&](int sh) { int v = (int)((c >> sh) & 255) + shade; return (u32)(v < 0 ? 0 : (v > 255 ? 255 : v)); };
     return ch(16) << 16 | ch(8) << 8 | ch(0);
+}
+
+const char* poi_id(u16 poi_code) {
+    switch (poi_code) {
+    case POI_RUIN_SEAT: return "haunted_manor";
+    case POI_RUIN_SANCTUM: return "crypt";
+    case POI_BATTLEFIELD: return "battlefield";
+    case POI_BURIAL_MOUND: return "barrow";
+    case POI_PLAGUE_PIT: return "plague_pit";
+    case POI_STANDING_STONES: return "standing_stones";
+    case POI_WILD_LAIR: return "wolf_den";
+    case POI_ABANDONED_MINE: return "abandoned_mine";
+    case POI_CAVE_MOUTH: return "cave_mouth";
+    case POI_RUINED_TOWER: return "ruined_tower";
+    case POI_WAYSHRINE: return "wayshrine";
+    case POI_OUTPOST_CAMP: return "bandit_camp";
+    case POI_SHIPWRECK: return "shipwreck";
+    default: return "ruined_tower";
+    }
+}
+
+const char* dungeon_origin_id(u8 origin) {
+    switch (origin) {
+    case DO_RUIN_KEEP: return "ruin_keep";
+    case DO_MINE: return "mine";
+    case DO_CAVE: return "cave";
+    case DO_SANCTUM: return "crypt";
+    default: return "";
+    }
+}
+
+const char* occupant_id(u8 occ) {
+    switch (occ) {
+    case OCC_RAIDER_HOLD: return "bandit_hold";
+    case OCC_SECT_SANCTUM: return "cult_sanctum";
+    case OCC_BURROW_PACK: return "goblin_warren";
+    case OCC_NEST: return "spider_nest";
+    case OCC_FLOODED_RUIN: return "flooded_ruin";
+    default: return "";
+    }
+}
+
+std::string site_history_detail(const World& w, const PoiSiteHistory& h) {
+    char b[160];
+    if (h.occupant_code != OCC_NONE) return occupant_id(h.occupant_code);
+    if (h.event_kind == EK_BATTLE && h.count_val > 0) {
+        std::snprintf(b, sizeof b, "%d dead", h.count_val);
+        return b;
+    }
+    if (h.event_kind == EK_PLAGUE) return "fever outbreak";
+    if (h.event_kind == EK_SACKED) return "town sacked";
+    if (h.event_kind == EK_ORE_STRIKE) return "old vein";
+    if (h.event_kind == EK_MONSTER_RAID) return "wild beasts";
+    if (h.event_kind == EK_SHIPWRECK) return "wrecked hull";
+    if (h.actor && id_type(h.actor) == T_FACTION && id_index(h.actor) < w.factions.size())
+        return realm_name(w, h.actor);
+    return "";
+}
+
+std::string site_story(const World& w, const PoiSiteRow& r) {
+    char b[320];
+    const std::string near_name = (r.near && id_type(r.near) == T_SETTLEMENT && id_index(r.near) < w.settlements.size())
+                                ? town(w, r.near) : std::string("the borderlands");
+    switch (r.kind) {
+    case SR_RUIN:
+        std::snprintf(b, sizeof b, "Ruined outer works near %s, burned in year %lld and left to the weeds.",
+                      near_name.c_str(), (long long)r.since);
+        return b;
+    case SR_DUNGEON:
+        if (r.origin == DO_MINE) {
+            std::snprintf(b, sizeof b, "Abandoned shafts beyond %s, dug in year %lld and long since flooded.",
+                          near_name.c_str(), (long long)r.since);
+        } else if (r.origin == DO_SANCTUM) {
+            std::snprintf(b, sizeof b, "Sealed stone vaults near %s, silent since year %lld.",
+                          near_name.c_str(), (long long)r.since);
+        } else if (r.origin == DO_RUIN_KEEP) {
+            std::snprintf(b, sizeof b, "Cellars beneath a fallen hold near %s, scarred since year %lld.",
+                          near_name.c_str(), (long long)r.since);
+        } else {
+            std::snprintf(b, sizeof b, "Deep limestone caverns in the wilds beyond %s.", near_name.c_str());
+        }
+        return b;
+    case SR_LAIR:
+        std::snprintf(b, sizeof b, "A hidden den beyond %s; herders lose stock near it every winter.", near_name.c_str());
+        return b;
+    case SR_BATTLEFIELD:
+        std::snprintf(b, sizeof b, "Field of the year %lld clash near %s: %d fallen.",
+                      (long long)r.since, near_name.c_str(), r.src_dead);
+        return b;
+    case SR_MASS_GRAVE:
+    case SR_BURIAL:
+        std::snprintf(b, sizeof b, "Long burial mound raised after the fighting of year %lld near %s.",
+                      (long long)r.since, near_name.c_str());
+        return b;
+    case SR_PLAGUE_PIT:
+        std::snprintf(b, sizeof b, "Lime and turf mound outside %s from the sickness of year %lld.",
+                      near_name.c_str(), (long long)r.since);
+        return b;
+    case SR_SHRINE:
+        std::snprintf(b, sizeof b, "Weathered stones standing above %s, older than the realms.", near_name.c_str());
+        return b;
+    case SR_LANDMARK:
+        std::snprintf(b, sizeof b, "Broken timbers on the shoals off %s from year %lld.",
+                      near_name.c_str(), (long long)r.since);
+        return b;
+    default:
+        std::snprintf(b, sizeof b, "Weathered site in the country beyond %s.", near_name.c_str());
+        return b;
+    }
 }
 } // namespace theme

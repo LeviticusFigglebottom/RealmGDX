@@ -13,6 +13,7 @@ extends SceneTree
 ##   FD10  the valley's OPENING tie is the same after the round trip
 ##   FD11  "Rest at the Tavern" is offered by the Flagon's door (World's hand-off); the doorway itself enters
 ##   FD12  walking in through the open doorway (no key) enters the Flagon too
+##   FD13  inside, the date is the valley's day in the calendar's words ("the 17th of Ciderfall"), never "day 120"
 ##
 ##   godot --headless --path game --script res://tests/slice_ws2/test_flagon_door.gd
 
@@ -228,6 +229,12 @@ func _run() -> void:
 			int(launcher.active_session_config.get("seed", 0)), inn_minute / 60, inn_minute % 60, minute0 / 60, minute0 % 60,
 			String((inn_op.get("tie", {}) as Dictionary).get("kind", "")), String(tie.get("kind", "")), String(inn.get("local_name"))])
 
+	var cal0 := CalendarHud.decompose_tick(tick0)
+	var want_date := "the %s of %s" % [ChronicleFormat.ordinal(int(cal0["day"])), String(cal0["month_name"])]
+	var inn_date := String(inn.call(&"realm_date")) if inn.has_method(&"realm_date") else ""
+	_gate("FD13", inn_date == want_date and not inn_date.to_lower().contains("day "),
+		"inside, the date is the valley's day in the calendar's words", "inn \"%s\" valley \"%s\"" % [inn_date, want_date])
+
 	# ---- FD05: turn round at the threshold and use the door.
 	var pc: PlayerController = inn.get("pc")
 	var ia: RigActor = pc.actor
@@ -284,11 +291,15 @@ func _run() -> void:
 	var out2: Vector3 = e2.get("outside", Vector3.INF)
 	var od2: Vector3 = e2.get("out_dir", Vector3.ZERO)
 	var face2 := Vector3(sin(a2.face_yaw), 0.0, cos(a2.face_yaw))
-	var dpos := Vector2(a2.global_position.x - out2.x, a2.global_position.z - out2.z).length()
+	# Straight out of the door, from the door step up to ARRIVE_OUT_M (the camera's boom outside the walls too).
+	var rel := a2.global_position - out2
+	var along := rel.dot(od2)
+	var dpos := Vector2(rel.x - od2.x * along, rel.z - od2.z * along).length()
 	_gate("FD09", bool(arr.get("placed", false)) and dpos < 0.6 and face2.dot(od2) > 0.9
-		and Vector2(a2.global_position.x - outside.x, a2.global_position.z - outside.z).length() < 0.6,
+		and along > -0.3 and along < FlagonDoor.ARRIVE_OUT_M - FlagonDoor.OUT_STEP_M + 0.3
+		and Vector2(out2.x - outside.x, out2.z - outside.z).length() < 0.6,
 		"the player stands on the forecourt outside the door, facing out of it",
-		"pos=%s outside=%s d=%.2f m facing.out=%.2f" % [str(a2.global_position), str(out2), dpos, face2.dot(od2)])
+		"pos=%s outside=%s %.2f m out from the step, %.2f m aside, facing.out=%.2f" % [str(a2.global_position), str(out2), along, dpos, face2.dot(od2)])
 	var vo2 := ValleyOpening.of(v2)
 	_gate("FD10", vo2.partner_key(slot) == pkey and pkey != ""
 		and String((vo2.result_for(slot).get("tie", {}) as Dictionary).get("kind", "")) == String(tie.get("kind", "")),

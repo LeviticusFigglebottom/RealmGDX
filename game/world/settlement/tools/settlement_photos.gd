@@ -139,6 +139,23 @@ func _run() -> void:
 			var yc := hc - fr2 * (deep + 3.0)
 			views.append(["y_yard", yc + Vector2(-fr2.y, fr2.x) * 10.0 + fr2 * 1.5, yc])
 			break
+		# The name board at the road (SettlementDress._entrance): from 4.5 m out along the way in, looking at it.
+		var board: Vector2 = (rec.get("dress", {}) as Dictionary).get("entrance", Vector2.INF)
+		if board.is_finite():
+			views.append(["n_board", board - to_c * 4.5, board])
+		# A wattle fence, if the place has one (yards or front fences): from 4 m off its middle, at eye height.
+		var wat_cells := PackedVector2Array()
+		for key: String in ["fronts", "yards"]:
+			for yd: Dictionary in (rec.get("dress", {}) as Dictionary).get(key, []):
+				if String(yd["kind"]) == "wattle" and wat_cells.is_empty():
+					wat_cells = (yd["runs"] as Array)[0] if key == "fronts" else yd["cells"]
+		if wat_cells.size() >= 3:
+			var wm := wat_cells[wat_cells.size() / 2]
+			var wd := (wat_cells[mini(wat_cells.size() / 2 + 1, wat_cells.size() - 1)] - wat_cells[wat_cells.size() / 2 - 1]).normalized()
+			var wn := Vector2(-wd.y, wd.x)
+			if (wm + wn * 4.0).distance_to(c) > (wm - wn * 4.0).distance_to(c):
+				wn = -wn
+			views.append(["w_wattle", wm + wn * 4.0 + wd * 1.5, wm])
 		if _extra or _belorgard:
 			var side := Vector2(-to_c.y, to_c.x)
 			views.append(["d_approach", arr - to_c * 55.0, c])

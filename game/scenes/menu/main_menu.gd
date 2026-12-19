@@ -36,6 +36,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const DevGateT := preload("res://core/dev_gate.gd")
 const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
+const JourneyKnobsT := preload("res://core/journey_knobs.gd")   # c-config: history years, watch first, stale watch world
 
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
@@ -261,7 +262,31 @@ var _codex_chronicle: Object = null
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preload("res://ui/kit/our_world_names.gd").ensure()   # names of our own world, put right on every page (first-look)
 	ensure_initialized()
+	_own_sound.call_deferred()
+
+
+## first-look, round seven: the title stood silent for the whole New Journey (nobody attached a SoundBank to the menu):
+## with a window and none given, the menu keeps its own, for the buttons' clicks and the town's tune under the title,
+## which the valley's own music takes over from when the journey begins.
+func _own_sound() -> void:
+	if DisplayServer.get_name() == "headless" or (sound_bank != null and is_instance_valid(sound_bank)) or not is_inside_tree():
+		return
+	var sb := SoundBank.new()
+	sb.name = "MenuSound"
+	add_child(sb)
+	attach_sound_bank(sb)
+	sb.set_music(&"shop_theme", 3.0, 0, -14.0)
+	visibility_changed.connect(_own_sound_follows)
+
+
+## The launcher only hides the menu under a journey (and stops its processing, so no fade): the tune stops at once
+## and starts again when the menu comes back.
+func _own_sound_follows() -> void:
+	var sb := get_node_or_null(^"MenuSound") as SoundBank
+	if sb != null:
+		sb.set_music(&"shop_theme" if is_visible_in_tree() else &"", 3.0 if is_visible_in_tree() else 0.0, 0, -14.0)
 
 
 func _exit_tree() -> void:
@@ -854,9 +879,9 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 ## Prepares the Spawn Picker for `player_slot` from the active Watch Mode Chronicle (booting one if needed).
 func prepare_spawn_picker() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
 		spawn_picker.reset_slots()
-		var booted := start_watch_world(5)
+		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 		if not bool(booted.get("ok", false)):
 			return booted
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
@@ -876,9 +901,9 @@ func prepare_spawn_picker() -> Dictionary:
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
 		spawn_picker.reset_slots()
-		var booted := start_watch_world(5)
+		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 		if not bool(booted.get("ok", false)):
 			return booted
 
@@ -1937,7 +1962,7 @@ func _build_new_game_view() -> void:
 			else:
 				_begin_journey()
 		else:
-			set_wizard_step(STEP_ORIGIN))
+			set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(schema_config) and current_wizard_step != STEP_HISTORY else STEP_ORIGIN))
 	foot.add_child(_wizard_next_btn)
 
 	_wizard_quick_begin_btn = Button.new()
@@ -1997,7 +2022,7 @@ func current_journey_creator() -> Dictionary:
 	if journey_creator.get("appearance") is Dictionary:
 		return CreatorRules.finalize(journey_creator)
 	var c := CreatorRules.default_creator()
-	c.appearance = HeroLook.random_appearance(int(schema_config.active_seed) * 977 + 5)
+	c.appearance = CharacterCreator.young_adult(HeroLook.random_appearance(int(schema_config.active_seed) * 977 + 5), int(schema_config.active_seed) * 977 + 5)
 	var bg := spawn_picker.get_selected_background(player_slot)
 	var nm := String(bg.get("character_name", "")).strip_edges()
 	if nm != "":
@@ -2482,10 +2507,11 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 		var needs_boot := (not M6WatchMode._is_live_chronicle(watch_mode.ch)
 			or _slot_already_joined_in_watch()
 			or watch_mode.active_preset_id != schema_config.active_preset_id
-			or watch_mode.active_seed != schema_config.active_seed)
+			or watch_mode.active_seed != schema_config.active_seed
+			or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 		if needs_boot:
 			spawn_picker.reset_slots()
-			var booted := start_watch_world(5)
+			var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 			if not bool(booted.get("ok", false)):
 				_advanced_body.add_child(_label("The realm's history could not be prepared: %s" % String(booted.get("error", "")), &"", true))
 				return

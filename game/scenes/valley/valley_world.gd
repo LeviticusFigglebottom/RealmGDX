@@ -977,6 +977,19 @@ func ground_can_be_at(x: float, z: float) -> bool:
 	return region.is_open(x, z) and world_bounds.has_point(Vector2(x, z))
 
 
+## True where a held body may be let go: the ground under it is live, and so is the ground RegionPager.HELD_REACH_M
+## round it wherever there can be ground. Set down a step from a block's edge with the block beyond still to come, its
+## first step (or the run it was told while held) crossed the edge and held it again (test_region_safety W2).
+func _ground_live_round(x: float, z: float) -> bool:
+	if not ground_live_at(x, z):
+		return false
+	var r := RegionPager.HELD_REACH_M
+	for o: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r), Vector2(r, r), Vector2(-r, r), Vector2(r, -r), Vector2(-r, -r)]:
+		if ground_can_be_at(x + o.x, z + o.y) and not ground_live_at(x + o.x, z + o.y):
+			return false
+	return true
+
+
 ## The nearest place to `p` that has, or can come to have, ground (region on).
 func nearest_ground(p: Vector3) -> Vector3:
 	var b := _LandscapeBuilderT.WORLD_BOUNDS.grow(-2.0)
@@ -1156,7 +1169,7 @@ func _tick_holds(dt: float) -> void:
 			continue
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
-		if ground_live_at(h.at.x, h.at.z):
+		if _ground_live_round(h.at.x, h.at.z):
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)
@@ -1858,6 +1871,11 @@ class _StreamBiomeLoader extends RefCounted:
 
 	func _json(file_name: String) -> Dictionary:
 		var p := data_dir.path_join(file_name)
+		# Data packs (lane c-packs): "" unless a pack or theme layer touches this file under the data root.
+		var layered := DataPacks.overlaid_rel(p)
+		if layered != "":
+			var merged: Variant = DataPacks.load_json(layered)
+			return merged if merged is Dictionary else {}
 		if not FileAccess.file_exists(p):
 			return {}
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))

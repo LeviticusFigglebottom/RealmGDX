@@ -165,7 +165,7 @@ static func _quantize_facing(raw: Variant) -> Vector3i:
 
 static func _load_heraldry_charges() -> Array[String]:
 	var out: Array[String] = []
-	var j: Variant = DataRoot.load_json("themes/fantasy/structures/heraldry.json")
+	var j: Variant = ThemeData.load_json("structures/heraldry.json")
 	if j is Dictionary and (j as Dictionary).has("charges"):
 		var ch: Dictionary = (j as Dictionary)["charges"]
 		var ckeys := ch.keys()
