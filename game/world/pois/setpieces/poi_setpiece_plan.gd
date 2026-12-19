@@ -697,7 +697,24 @@ static func _try(design: RegionDesign, kind: String, def: Dictionary, cand: Dict
 		var hw := float(cand.get("river_hw", 6.0))
 		var w := float(def.get("half", [0, 3.0])[1])
 		var wy := design.water_at(centre.x, centre.y)
-		extras = {"span_half": lh.x, "deck_m": 0.5, "drop_m": clampf(y - (wy - 2.5), 2.0, 6.0)}
+		# The piers reach the river's bed: the lowest ground under the span, the plan's and the page's (a deeper bed than
+		# 2.5 m under the water left them standing on nothing once the river's levels moved, planner_rev 3).
+		var bx := PackedFloat64Array()
+		var bz := PackedFloat64Array()
+		var bh2 := lh + Vector2(1.0, 2.0)               # the abutments' and cutwaters' reach past the deck
+		var nbi := int(ceil(bh2.x * 2.0 / 0.5))        # every 0.5 m, as the pier columns stand: a narrow channel between
+		var nbj := int(ceil(bh2.y * 2.0 / 0.5))        # coarser samples left piers short of it
+		for bi in nbi + 1:
+			for bj in nbj + 1:
+				var bpp := centre + turn_yaw(yaw, Vector2(lerpf(-bh2.x, bh2.x, float(bi) / float(nbi)), lerpf(-bh2.y, bh2.y, float(bj) / float(nbj))))
+				bx.append(bpp.x)
+				bz.append(bpp.y)
+		var bed_y := wy - 2.5
+		for bh in design.design_heights(bx, bz):
+			bed_y = minf(bed_y, bh)
+		for bk in bx.size():
+			bed_y = minf(bed_y, design.sample_height(bx[bk], bz[bk]))      # the page's own ground, carved channel and all
+		extras = {"span_half": lh.x, "deck_m": 0.5, "drop_m": clampf(y - bed_y + 0.25, 2.0, 12.0)}
 		for side: float in [-1.0, 1.0]:
 			var bp := centre + across * side * (hw + 3.5)
 			if has_yaw:
