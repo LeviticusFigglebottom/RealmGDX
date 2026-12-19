@@ -468,7 +468,7 @@ func _live(sd: int) -> void:
 	# The sites' prefabs (every settlement building and the arches) grow once on a worker; a site's block waits for
 	# them, and a held arrival gives up after 60 s. Wait for them here, as a player on the road would.
 	var tw := Time.get_ticks_msec()
-	while vw.region._warm_task >= 0 and Time.get_ticks_msec() - tw < 600000:
+	while "_warm_task" in vw.region and int(vw.region.get("_warm_task")) >= 0 and Time.get_ticks_msec() - tw < 600000:
 		await physics_frame
 	print("     site prefabs grown %d ms after the valley was up" % (Time.get_ticks_msec() - tw))
 	var stand := SettlementEntrances.exit_point(e, vw)
