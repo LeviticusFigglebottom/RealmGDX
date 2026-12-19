@@ -13,6 +13,11 @@ constexpr fx tr(const Person& p, int t) { return FXR(p.traits[t], 100); }
 //                                   STAPLE     FARE        FUEL        BUILD      METAL      TOOL       CLOTH      LUXURY
 constexpr fx kRate[NUM_GOODS]    = {F(46, 10), F(32, 10),  F(16, 10),  F(10, 10), F(12, 10), F(5, 10),  F(7, 10),  F(15, 100)};
 constexpr fx kPerCap[NUM_GOODS]  = {F(75, 100), F(25, 100), F(6, 100), F(1, 100), F(2, 1000), F(4, 1000), F(15, 1000), F(1, 1000)};
+// v2 surplus carrying/upkeep sink (gated on P.gen_v2 so classic goldens stay bit-exact):
+// baseline per-capita demand stays unchanged (preserving 500y food security & population stability),
+// while excess non-food stock above a 40-day reserve undergoes maintenance/wear/export decay so
+// long histories stay in healthy tradeable bands instead of accumulating infinite 0.25x gluts.
+constexpr i32 kExcessDecayV2[NUM_GOODS] = {0, 0, 16, 12, 16, 8, 16, 10};
 constexpr i32 CARAVAN_SPEED = 400;          // voxels per tick (1.5 km/h, ox carts)
 i64 dist(i32 x0, i32 z0, i32 x1, i32 z1) {
     i64 dx = x1 - x0, dz = z1 - z0;
@@ -206,6 +211,16 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
     }
     st[GOOD_STAPLE] -= st[GOOD_STAPLE] / 400;
     st[GOOD_FARE] -= st[GOOD_FARE] / 100;
+    if (w.P.gen_v2) {
+        for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
+            fxl rsv = use[g] * 40;
+            if (g == GOOD_METAL) {
+                const u32 tw = s.workers[GOOD_TOOL];
+                rsv += (tw < (1u << 16) ? (fxl)tw * (fxl)kRate[GOOD_TOOL] : fxl_mul(fxl_from_int(tw), kRate[GOOD_TOOL])) * 40;
+            }
+            if (st[g] > rsv) st[g] -= (st[g] - rsv) / kExcessDecayV2[g];
+        }
+    }
     // 3. Prices and indices.
     fxl dem[NUM_GOODS];
     fx pr_out[NUM_GOODS], ps_out[NUM_GOODS];
@@ -325,6 +340,13 @@ void intent_economy(Ctx& c) {
     }
     st[GOOD_STAPLE] -= st[GOOD_STAPLE] / 400;                       // spoilage
     st[GOOD_FARE] -= st[GOOD_FARE] / 100;
+    if (w.P.gen_v2) {
+        for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
+            fxl rsv = use[g] * 40;
+            if (g == GOOD_METAL) rsv += fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]) * 40;
+            if (st[g] > rsv) st[g] -= (st[g] - rsv) / kExcessDecayV2[g];
+        }
+    }
     // 3. Prices and indices.
     i64 out[4 * NUM_GOODS];
     fx band = w.P.price_band, band_lo = fx_div(FX_ONE, band);
