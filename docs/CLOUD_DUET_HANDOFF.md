@@ -236,18 +236,25 @@ Once Tracks 1–4 are cleanly staged and documented, continue forward through `d
 ### Duet Branch Ledger (For Returning PC Lead to Pull/Rebuild/Inspect)
 | Branch | Tip SHA | Base Integration SHA | Status | Linux Gates Verified | PC Action Flags |
 | --- | --- | --- | --- | --- | --- |
-| *(no Duet branches yet — session starting from `b0a01e7b`)* | — | `b0a01e7b` | `PENDING` | — | — |
+| `claude/duet-integration` | `c50bd8a7` | `262be852 (b0a01e7b)` | `READY (staging)` | data_tools_ci 68/68, overhaul_checks_ci 69/69 + report OK, shipped_cache_check PASS (14 files byte-equal), save_audit --check OK (423), stringname lint 9/9, test_region_pages/readers 35/sites/far 25/safety 83 PASS, test_draw_call_count 38/38, test_overhaul_p4_valley_world 10/10 (was 9/10 on b0a01e7b), test_defeat_order 3/3, test_register_ops_order 2/2, test_combat_rules 55/55, test_election_campaign_sim 12/12, 0 SCRIPT ERROR | pure GDScript/data/Python; no DLL, no rebake. Holds cloud-d-pagescheck f45d3dcc, cloud-c-determinism ab4efed0 (FORK_DRIFT regenerated), cloud-d-drawcalls3 1ddf624d (kept b0a01e7b's readers test), + election ops StringName order fix, settlement_draw_calls SAVES.md row, P4-06 bestiary draw ranges (port of cloud-c-integ-fix) |
 
 ### PC Lead Action Queue Collected by Cloud Duet
-- **Windows DLL Rebuilds Owed (`WSL hymn`, debug + release):** *(none yet beyond `b0a01e7b`; append every branch that changes `chronicle/`, `gdx/`, or `schema.json` knob IDs)*
-- **Shipped Cache Rebakes Owed (`shipped_cache_check.sh --write`):** *(none yet on `b0a01e7b` — currently `2/2 PASS`)*
+- **Windows DLL Rebuilds Owed (`WSL hymn`, debug + release):** none yet beyond `b0a01e7b`.
+- **Shipped Cache Rebakes Owed (`shipped_cache_check.sh --write`):** none so far (every Duet branch re-baked byte-equal on Linux).
 - **PC Real-GPU Vulkan Captures & Visual Sign-Off Owed:**
   - `prod-people` (`72975dc3`, ON HOLD): fix 6 visual findings in `requests/prod-people.md` (tool props, smith apron, hand skin tone, sleeve match, elder hair mass, outrider eyes).
   - `prod-perf` (`29eaa789`): `.import` tracking ruling + `town_ab_photos.sh` A/B instancing shots.
   - `prod-worldgen`: `start.place` GPU shots (`bridge_frames.gd`) + wall ring / district shots (`bridge_plans.gd`) once rebased & DLL rebuilt.
-  - *(append every Cloud D/F/K/L/Duet camera place & visual check owed as you finish tracks)*
+- **Owner Rulings / Notes Collected by Cloud Duet:**
+  - `cloud-c-integ-fix` (`500868b6`) was not merged whole: only its P4-06 bestiary draw ranges are ported (`c50bd8a7`). Still only on that branch, not ported: `6ec0fe79` bandit-captain death notice (`event.BanditCaptainSlain`, GDScript + data), `ee64fa8e` Chronicle why() sentence for every event (C++, would need a DLL rebuild), `8d0b7476` `ValleyWorld.region_on()` helper, `2c3e570b` fires/falls-rocks draw ranges (P4-06 now passes without it). Your call whether any is still wanted.
 
 ### Dated Milestone Log
+- **2026-12-19 ~16:30 UTC — Track 1 quick wins staged on `claude/duet-integration` (`c50bd8a7`):**
+  - Linux toolchain bootstrapped from scratch (Godot 4.8-beta5, realm_voxel/chronicle/realm_figure .so, import OK, native smoke OK).
+  - Merged `cloud-d-pagescheck` (`f45d3dcc`, clean), `cloud-c-determinism` (`ab4efed0`; `docs/FORK_DRIFT.md` regenerated with `fork_drift --write-doc`, `--check` fresh), `cloud-d-drawcalls3` (`1ddf624d`; kept `b0a01e7b`'s `test_region_readers.gd`, same digest `dde65441bdbb1b43`).
+  - Found and fixed after the merge: (1) the new StringName lint caught `ElectionCampaignSim.register_ops` sorting op names by address -> ordered by text like LivelihoodsSession (`be33d9e3`); (2) `game/tools/perf/settlement_draw_calls.gd` writes JSON and had no `docs/SAVES.md` row -> added (`save_audit --check` 423 OK).
+  - `test_overhaul_p4_valley_world` was **9/10 on `b0a01e7b`** (P4-06: LairMatter + 4 occupant crowds unranged): the bestiary's draw ranges from `cloud-c-integ-fix` (`5277498c`, `79fb4214`) had been lost in an earlier merge. Ported the draw-range lines only -> 10/10 (`c50bd8a7`).
+  - `HamletPeople._expand` string-vs-array (Track 4.1): already fixed on integration by `7c78c47a` (`test_hamlet_people_names` 8/8); nothing to do.
 - **2026-12-19 (Handoff Created on PC before Cloud Duet launch):**
   - Finished wrapping up interim Claude Opus 5.5's interrupted `prod-settle` merge (`28dd247e` -> `7816e220`), fixed 2 stale `cloud-d-sitecost` test lines (`test_settlement_build.gd` `8/8` + `test_settlement_reasons.gd` `53/53`, `0` script errors; all 15/15 settlement & region suites green), rebaked byte-identical `game/shipped_cache/*.bin` (`14/14` SHA-256 identical, `test_shipped_cache_fresh` `2/2` PASS), shrunk `tools/theme_lint/baseline.json` (`12,938 -> 12,937`, `21/21` pytest PASS), and pushed `origin/claude/overhaul-integration` at `b0a01e7b`.
   - Created `docs/CLOUD_DUET_HANDOFF.md`, updated `docs/CLAUDE_RESUME_HANDOFF.md`, and synced `origin/claude/cloud-hub` so remote Cloud Duet can start immediately with zero local PC file dependencies.

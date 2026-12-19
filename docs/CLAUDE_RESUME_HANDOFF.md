@@ -1,9 +1,10 @@
 # RealmGDX — Master Continuity Handoff & Full-Game Blueprint for Lead Claude Code Session
 
 > **CLOUD DUET REMOTE PROGRESS (Continuously Maintained by Remote Cloud Duet Sessions — Read First When Local PC Claude Resumes!):**
-> - **Full Remote Cloud Handoff & Living Branch Ledger:** See **`docs/CLOUD_DUET_HANDOFF.md`** (and `origin/claude/cloud-hub:docs/cloud/STATUS_DUET.md`).
-> - **Latest Remote Cloud Duet Status (2026-12-19):** Launching from verified `origin/claude/overhaul-integration` @ **`b0a01e7b`**. Cloud Duet executes Linux-verifiable Tracks 1–5 on `claude/duet-*` / `claude/duet-integration` branches and commits docs-only progress updates right here after every milestone.
-> - **Staged Ready Branches from Cloud Duet:** *(none yet — Cloud Duet will populate this list with exact SHAs, gate counts, and `[NEEDS WINDOWS DLL REBUILD]` / `[NEEDS SHIPPED CACHE REBAKE]` / `[NEEDS PC GPU REVIEW]` tags as it works)*
+> - **Full Remote Cloud Handoff & Living Branch Ledger:** See **`docs/CLOUD_DUET_HANDOFF.md`** §6 (and `origin/claude/cloud-hub:docs/cloud/STATUS_DUET.md`).
+> - **Latest Remote Cloud Duet Status (2026-12-19):** Track 1 under way from `b0a01e7b`. `claude/duet-integration` holds the quick wins (pagescheck, determinism, drawcalls3) plus three small fixes, all Linux gates green.
+> - **Staged Ready Branches from Cloud Duet:**
+>   - `claude/duet-integration` @ `c50bd8a7` — READY (staging); pure GDScript/data/Python; no DLL, no rebake. Holds cloud-d-pagescheck f45d3dcc, cloud-c-determinism ab4efed0 (FORK_DRIFT regenerated), cloud-d-drawcalls3 1ddf624d (kept b0a01e7b's readers test), + election ops StringName order fix, settlement_draw_calls SAVES.md row, P4-06 bestiary draw ranges (port of cloud-c-integ-fix)
 
 > **2026-12-19 Interim Claude Lead + Settle Wrap-Up (`8d5fdb96..b0a01e7b`, pushed on `origin/claude/overhaul-integration`):**
 > - **7 of 10 PC Lanes Now Merged onto `claude/overhaul-integration` (`b0a01e7b`):**
