@@ -87,6 +87,10 @@ var _progression_chronicle_bound := false
 ## Built on first use by ensure_hub_models(): the Council's counting houses and the Crime page's ledger.
 var hub_m8: M8Session = null
 var hub_cc: CcSession = null
+var maritime_sim: MaritimeShippingSim = null
+var shipyard_sim: ShipyardArmadaSim = null
+var _staged_maritime_state: Dictionary = {}
+var _staged_shipyard_state: Dictionary = {}
 ## P5: the realm's directive desk (raise/lower taxes, seek peace, muster, raise walls), built on first use.
 var _directive_desk: DirectiveDesk = null
 ## P5: the Council page's notables and rank-gated political verbs (built with the hub models).
@@ -194,6 +198,10 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 	_progression_chronicle_bound = false
 	hub_m8 = null
 	hub_cc = null
+	maritime_sim = null
+	shipyard_sim = null
+	_staged_maritime_state = {}
+	_staged_shipyard_state = {}
 	hub_notables = null
 	hub_political = null
 	if purse == null:
@@ -833,6 +841,51 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
 			settlement_culture(active_settlement_id), pid)
 	_ensure_hub_politics(player_slot, display_name, home)
+
+
+## Lazy-builds and joins `player_slot` on the Chronicle-backed MaritimeShippingSim (applying staged Format-3 state if any).
+func ensure_maritime_sim(player_slot: int, display_name: String = "Wayfarer") -> MaritimeShippingSim:
+	if chronicle == null:
+		return null
+	if maritime_sim == null:
+		maritime_sim = MaritimeShippingSim.new(world_seed, _current_chronicle_tick())
+		maritime_sim.attach_notice_feed(notice_feed)
+		maritime_sim.sync_from_chronicle(chronicle)
+		if weather_sim != null:
+			maritime_sim.sync_weather_from_climate(weather_sim)
+		if not _staged_maritime_state.is_empty():
+			maritime_sim.import_state_dict(_staged_maritime_state, true)
+			_staged_maritime_state = {}
+	if not maritime_sim.is_slot_active(player_slot):
+		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
+		maritime_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 800)
+	return maritime_sim
+
+
+## Lazy-builds and joins `player_slot` on the Chronicle-backed ShipyardArmadaSim (applying staged Format-3 state if any).
+func ensure_shipyard_sim(player_slot: int, display_name: String = "Wayfarer") -> ShipyardArmadaSim:
+	if chronicle == null:
+		return null
+	if shipyard_sim == null:
+		var yr := int(chronicle.call(&"get_year")) if chronicle.has_method(&"get_year") else 104
+		shipyard_sim = ShipyardArmadaSim.new(world_seed, _current_chronicle_tick(), yr)
+		shipyard_sim.attach_notice_feed(notice_feed)
+		if weather_sim != null:
+			shipyard_sim.attach_weather_sim(weather_sim)
+		if m9_world != null and m9_world.item_ledger != null:
+			shipyard_sim.attach_item_ledger(m9_world.item_ledger)
+		if maritime_sim != null:
+			shipyard_sim.attach_maritime_sim(maritime_sim)
+		if hub_m8 != null and hub_m8.civic != null:
+			shipyard_sim.attach_economy_sim(hub_m8.civic)
+		shipyard_sim.sync_from_chronicle(chronicle)
+		if not _staged_shipyard_state.is_empty():
+			shipyard_sim.import_state_dict(_staged_shipyard_state, true)
+			_staged_shipyard_state = {}
+	if not shipyard_sim.has_slot(player_slot):
+		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
+		shipyard_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 1000)
+	return shipyard_sim
 
 
 ## P5: the Council page's notables and political verbs (NotablesV2Sim seeded from the live Chronicle; the verbs
@@ -1678,6 +1731,9 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var pre_weather_override := weather_override_state
 	var pre_m9_world_snap := m9_world.save_json() if m9_world != null else ""
 	var pre_m9_bridge_snap := RealmRng.canonical_json(m9_spell_bridge.export_state_dict()) if m9_spell_bridge != null else ""
+	var pre_livelihoods_snap := RealmRng.canonical_json(livelihoods.export_state_dict()) if livelihoods != null else ""
+	var pre_maritime_snap: Dictionary = maritime_sim.export_state_dict(true) if maritime_sim != null else _staged_maritime_state.duplicate(true)
+	var pre_shipyard_snap: Dictionary = shipyard_sim.export_state_dict(true) if shipyard_sim != null else _staged_shipyard_state.duplicate(true)
 	var pre_slot_locs := slot_locations.duplicate(true)
 	var pre_econ_shared := _econ_adapter.save_shared_dict()
 	var pre_econ_slots := {}
@@ -1747,6 +1803,12 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			var pb := RealmRng.parse_json_safe(pre_m9_bridge_snap)
 			if bool(pb.get("ok", false)):
 				m9_spell_bridge.import_state_dict(pb["value"])
+		if livelihoods != null and pre_livelihoods_snap != "":
+			var pl := RealmRng.parse_json_safe(pre_livelihoods_snap)
+			if bool(pl.get("ok", false)):
+				livelihoods.import_state_dict(pl["value"])
+		_staged_maritime_state = pre_maritime_snap
+		_staged_shipyard_state = pre_shipyard_snap
 		slot_locations = pre_slot_locs
 		_econ_adapter.load_shared_dict(pre_econ_shared)
 		for p_s: int in pre_econ_slots.keys():
@@ -1817,6 +1879,17 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		var pbr := RealmRng.parse_json_safe(_valley_adapter.restored_m9_bridge_json)
 		if bool(pbr.get("ok", false)):
 			m9_spell_bridge.import_state_dict(pbr["value"])
+	if livelihoods != null and _valley_adapter.restored_livelihoods_json != "":
+		var pliv := RealmRng.parse_json_safe(_valley_adapter.restored_livelihoods_json)
+		if bool(pliv.get("ok", false)):
+			var lr := livelihoods.import_state_dict(pliv["value"])
+			if bool(lr.get("ok", false)):
+				livelihoods.needs_disease.needs_sim = needs
+				livelihoods.needs_disease.set_mode(player_needs_mode)
+	maritime_sim = null
+	shipyard_sim = null
+	_staged_maritime_state = _valley_adapter.restored_maritime_state.duplicate(true)
+	_staged_shipyard_state = _valley_adapter.restored_shipyard_state.duplicate(true)
 	var now_t_ld := _current_chronicle_tick()
 	for sl_k in valid_slots.keys():
 		var sl_i := int(sl_k)
@@ -1950,6 +2023,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	var restored_weather_override: String = ""
 	var restored_m9_world_json: String = ""
 	var restored_m9_bridge_json: String = ""
+	var restored_livelihoods_json: String = ""
+	var restored_maritime_state: Dictionary = {}
+	var restored_shipyard_state: Dictionary = {}
 
 	func _init(session: ValleySession) -> void:
 		_session = session
@@ -1968,6 +2044,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_weather_override = ""
 		restored_m9_world_json = ""
 		restored_m9_bridge_json = ""
+		restored_livelihoods_json = ""
+		restored_maritime_state = {}
+		restored_shipyard_state = {}
 
 	func clear_staged_load() -> void:
 		restored_valley_map = {}
@@ -1977,6 +2056,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_weather_override = ""
 		restored_m9_world_json = ""
 		restored_m9_bridge_json = ""
+		restored_livelihoods_json = ""
+		restored_maritime_state = {}
+		restored_shipyard_state = {}
 
 	func save_shared_dict() -> Dictionary:
 		var st_ser := {}
@@ -2010,6 +2092,16 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["m9_world_json"] = _session.m9_world.save_json()
 		if _session.m9_spell_bridge != null:
 			out["m9_bridge_json"] = RealmRng.canonical_json(_session.m9_spell_bridge.export_state_dict())
+		if _session.livelihoods != null and not _session.livelihoods.slot_ids().is_empty():
+			out["livelihoods_json"] = RealmRng.canonical_json(_session.livelihoods.export_state_dict())
+		if _session.maritime_sim != null:
+			out["maritime_state"] = _session.maritime_sim.export_state_dict(true)
+		elif not _session._staged_maritime_state.is_empty():
+			out["maritime_state"] = _session._staged_maritime_state.duplicate(true)
+		if _session.shipyard_sim != null:
+			out["shipyard_state"] = _session.shipyard_sim.export_state_dict(true)
+		elif not _session._staged_shipyard_state.is_empty():
+			out["shipyard_state"] = _session._staged_shipyard_state.duplicate(true)
 		if not _session.journey.is_empty():
 			out["journey"] = _session.journey.duplicate(true)
 		return out
@@ -2071,6 +2163,18 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_m9_bridge_json = String(vs["m9_bridge_json"])
 		else:
 			restored_m9_bridge_json = ""
+		if vs.has("livelihoods_json") and vs["livelihoods_json"] is String:
+			restored_livelihoods_json = String(vs["livelihoods_json"])
+		else:
+			restored_livelihoods_json = ""
+		if vs.has("maritime_state") and vs["maritime_state"] is Dictionary:
+			restored_maritime_state = (vs["maritime_state"] as Dictionary).duplicate(true)
+		else:
+			restored_maritime_state = {}
+		if vs.has("shipyard_state") and vs["shipyard_state"] is Dictionary:
+			restored_shipyard_state = (vs["shipyard_state"] as Dictionary).duplicate(true)
+		else:
+			restored_shipyard_state = {}
 		_session.journey = (vs["journey"] as Dictionary).duplicate(true) if vs.get("journey") is Dictionary else {}
 		var cerr := CreatorRules.load_journey(_session.journey)  # b-classes: the creator chunk, byte-exact
 		if cerr != "":
@@ -2133,6 +2237,24 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			var bchk := _M9Bridge.new(1).import_state_dict(pbr2["value"])
 			if not bool(bchk.get("ok", false)):
 				return "TRVL.m9_bridge_json invalid: %s" % String(bchk.get("error", "bad_bridge"))
+		if vs.has("livelihoods_json"):
+			if not (vs["livelihoods_json"] is String):
+				return "TRVL.livelihoods_json must be a String"
+			var pl2 := RealmRng.parse_json_safe(String(vs["livelihoods_json"]))
+			if not bool(pl2.get("ok", false)) or not (pl2.get("value") is Dictionary):
+				return "TRVL.livelihoods_json invalid JSON"
+		if vs.has("maritime_state"):
+			if not (vs["maritime_state"] is Dictionary):
+				return "TRVL.maritime_state must be a Dictionary"
+			var mchk := MaritimeShippingSim.new(1, 0).import_state_dict(vs["maritime_state"], true)
+			if not bool(mchk.get("ok", false)):
+				return "TRVL.maritime_state invalid: %s" % String(mchk.get("error", "bad_maritime"))
+		if vs.has("shipyard_state"):
+			if not (vs["shipyard_state"] is Dictionary):
+				return "TRVL.shipyard_state must be a Dictionary"
+			var schk := ShipyardArmadaSim.new(1, 0, 100).import_state_dict(vs["shipyard_state"], true)
+			if not bool(schk.get("ok", false)):
+				return "TRVL.shipyard_state invalid: %s" % String(schk.get("error", "bad_shipyard"))
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):

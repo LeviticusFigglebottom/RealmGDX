@@ -274,25 +274,26 @@ func _handle_livelihoods(cmd: GameCommand) -> Dictionary:
 		liv.on_join_slot(slot, cmd.actor_id, _current_tick())
 	var a: Dictionary = cmd.args
 	if cmd.op == &"eat":
-		var item_name := String(a.get("item", "ration"))
-		var kcal := float(a.get("kcal", 550.0))
-		var hydration := float(a.get("hydration", 0.20))
+		var nutrition := float(a.get("nutrition", a.get("kcal", 45.0)))
 		var spoiled := bool(a.get("spoiled", false))
-		var r_eat: Dictionary = liv.needs_disease.consume_food(slot, kcal, hydration, spoiled, item_name)
-		return r_eat
+		var buff: Dictionary = a.get("cooked_buff", {}) if a.get("cooked_buff") is Dictionary else {}
+		return liv.needs_disease.eat_meal(slot, nutrition, spoiled, buff, _current_tick(), _slot_settlement(slot))
 	if cmd.op == &"needs_consume":
 		var kind := String(a.get("kind", "food")).strip_edges().to_lower()
 		if kind == "water" or kind == "drink":
-			return liv.needs_disease.drink_water(slot, float(a.get("amount", 0.45)), bool(a.get("tainted", false)))
-		return liv.needs_disease.consume_food(
+			return liv.needs_disease.drink_water(slot, float(a.get("amount", 45.0)), not bool(a.get("tainted", false)), _current_tick(), _slot_settlement(slot))
+		if kind == "wash":
+			return liv.needs_disease.wash_clean(slot, float(a.get("amount", 65.0)))
+		return liv.needs_disease.eat_meal(
 			slot,
-			float(a.get("kcal", 550.0)),
-			float(a.get("hydration", 0.15)),
+			float(a.get("nutrition", 45.0)),
 			bool(a.get("spoiled", false)),
-			String(a.get("item", "meal"))
+			a.get("cooked_buff", {}) if a.get("cooked_buff") is Dictionary else {},
+			_current_tick(),
+			_slot_settlement(slot)
 		)
 	if cmd.op == &"needs_rest":
-		return liv.needs_disease.rest_sleep(slot, float(a.get("hours", 6.0)), bool(a.get("sheltered", true)))
+		return liv.needs_disease.sleep_rest(slot, float(a.get("hours", 6.0)), float(a.get("bed_quality", 1.0)), bool(a.get("near_hearth", true)))
 	var res: Dictionary = liv.execute_command(cmd)
 	_reconcile_slot_purse(slot)
 	return res
@@ -305,8 +306,8 @@ func _handle_m8(cmd: GameCommand) -> Dictionary:
 		return {"ok": false, "error": "hub_m8 not initialized"}
 	var m8 := m8_v as M8Session
 	var ov: Dictionary = _journey_overrides()
-	if cmd.op in [&"siege_start", &"siege_bombard"] and ov.has("systems.sieges") and not bool(ov["systems.sieges"]):
-		return {"ok": false, "error": "sieges disabled by world config"}
+	if cmd.op in [&"siege_start", &"siege_bombard"] and ov.has("politics.siege_rate") and float(ov["politics.siege_rate"]) <= 0.0:
+		return {"ok": false, "error": "sieges disabled by politics.siege_rate=0"}
 	var res: Dictionary = m8.execute_command(cmd)
 	_reconcile_slot_purse(cmd.slot)
 	return res
@@ -317,7 +318,10 @@ func _handle_maritime(cmd: GameCommand) -> Dictionary:
 	if not (mar_v is MaritimeShippingSim):
 		return {"ok": false, "error": "maritime_sim not initialized"}
 	var mar := mar_v as MaritimeShippingSim
-	var res: Dictionary = mar.execute_command(cmd)
+	var m9: Variant = _session.get("m9_world")
+	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
+	var ch: Variant = _session.get("chronicle")
+	var res: Dictionary = mar.submit_command(cmd.slot, cmd.op, cmd.args, led, ch as Object if ch is Object else null)
 	_reconcile_slot_purse(cmd.slot)
 	return res
 
