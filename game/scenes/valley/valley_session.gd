@@ -97,6 +97,7 @@ var _directive_desk: DirectiveDesk = null
 var hub_notables: NotablesV2Sim = null
 var hub_political: PoliticalActions = null
 var sim_router: _SimRouter = null
+var _quest_data_theme_id: String = ""
 
 
 func _init() -> void:
@@ -212,12 +213,14 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 
 
 func set_theme_id(p_theme_id: String) -> String:
-	var norm := p_theme_id.strip_edges().to_lower()
-	if norm == "":
-		norm = "fantasy"
+	var norm := ThemeData.normalize(p_theme_id)
 	theme_id = norm
+	ThemeData.set_active(norm)
 	if game_session != null:
 		game_session.theme_id = norm
+	if quest_data != null and (not quest_data.loaded or _quest_data_theme_id != norm):
+		if quest_data.load_all():
+			_quest_data_theme_id = norm
 	return theme_id
 
 
@@ -503,8 +506,6 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	preset_name = String(opts.get("preset", "old_empire"))
 	world_seed = int(opts.get("seed", 1))
 	jump_in_year = int(opts.get("jump_in_year", 2))
-	var req_theme := String(opts.get("theme_id", theme_id)).strip_edges().to_lower()
-	theme_id = req_theme if req_theme != "" else "fantasy"
 	var threads := int(opts.get("threads", 4))
 	var req_setl := int(opts.get("settlement_id", 0))
 	var join_slots: Array = opts.get("player_slots", [0])
@@ -512,14 +513,17 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# Lane M live cadence (SIM_CONTRACT §20.9): the one switch is LiveCadence.ENABLED_BY_DEFAULT (or opts.live_cadence).
 	# Off: overrides unchanged. On: the staged live-politics knobs join the world overrides (they act only after a join).
 	overrides = LiveCadence.with_live_knobs(overrides, opts)
+	var req_theme := String(opts.get("theme_id", overrides.get("theme", theme_id))).strip_edges().to_lower()
+	set_theme_id(req_theme)
 	var req_needs_v: Variant = opts.get("player_needs", overrides.get("player.needs", ""))
 	if String(req_needs_v).strip_edges() != "":
 		set_player_needs_mode(StringName(String(req_needs_v).strip_edges().to_lower()))
 	else:
 		player_needs_mode = NeedsSim.MODE_WET_COLD
 
-	if not quest_data.loaded:
-		quest_data.load_all()
+	if not quest_data.loaded or _quest_data_theme_id != theme_id:
+		if quest_data.load_all():
+			_quest_data_theme_id = theme_id
 
 	var wizard_ch: Object = opts.get("chronicle") as Object if opts.get("chronicle") is Object else null
 	var wizard_hash := String(opts.get("chronicle_state_hash", ""))

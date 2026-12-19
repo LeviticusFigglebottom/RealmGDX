@@ -481,7 +481,7 @@ func _op_canopy_tree(ctx: Dictionary) -> Dictionary:
 	var ty := c.ground_y + 1
 	var tz := int(p.get("z", 10))
 	var h_trunk := int(p.get("height", 20))
-	var crown_r := float(p.get("crown_r", 6.5))  # theme-lint: ok (a tree crown radius, not a currency)
+	var crown_r := float(p.get("crown_r", 6.5))  # theme-lint: ok (tree canopy radius)
 	var bark_role := String(p.get("bark_role", "wood_primary"))
 	var leaf_role := String(p.get("leaf_role", "foliage"))
 	var seed_val := int(ctx.get("seed", 1))
