@@ -1505,7 +1505,7 @@ func open_trap_disarm_panel(trap_id: String, slot_id: int = 0) -> Dictionary:
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "Opened %s disarm overlay." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
+	_play_ui_cue(&"ui_panel_open", sid, "You kneel by the %s to work it loose." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
 	_refresh_overlay_ui()
 	panel_opened.emit("trap", trap_id, sid)
 	return {
