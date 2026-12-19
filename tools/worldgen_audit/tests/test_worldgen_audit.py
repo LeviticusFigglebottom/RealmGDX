@@ -113,3 +113,38 @@ def test_repo_biomes_static_strict_and_markdown(tmp_path):
     md = out_md.read_text(encoding="utf-8")
     assert "Climate-Envelope Coverage" in md
     assert "Warm-Dry / Mediterranean" in md
+
+
+def test_climate_matrix_aggregation_and_markdown():
+    samples = [
+        {
+            "profile": "hot_arid_desert",
+            "preset": "old_empire",
+            "seed": 1,
+            "settlements": [{"biome": "desert_dunes", "tier": 1, "centre": [0, 0]}],
+            "sites": [{"kind": "dungeon", "poi": "sunken_tomb", "biome": "obsidian_fields", "biome_class": 1}],
+        },
+        {
+            "profile": "exotic_dark_arcane",
+            "preset": "daggerfall_classic",
+            "seed": 2,
+            "settlements": [{"biome": "witchwood", "tier": 1, "centre": [0, 0]}],
+            "sites": [{"kind": "dungeon", "poi": "barrow_mound", "biome": "crystal_barrens", "biome_class": 1}],
+        },
+    ]
+    rep = wa.aggregate_climate_matrix(
+        samples,
+        ["meadow", "desert_dunes", "obsidian_fields", "witchwood", "crystal_barrens"],
+        default_observed={"meadow"},
+    )
+    assert rep["errors"] == []
+    assert rep["wet_non_shipwreck_count"] == 0
+    assert rep["unreached_surface_biomes"] == []
+    assert rep["surface_coverage_pct"] == 100.0
+    static_rep = wa.analyze_static_biomes([
+        _make_biome("meadow", [6, 15], [0.45, 0.80]),
+        _make_biome("desert_dunes", [22, 34], [0.0, 0.12]),
+    ])
+    md = wa.render_markdown(static_rep, None, rep)
+    assert "Multi-Climate & Exotic Biome Coverage Matrix" in md
+    assert "Hot Arid / Desert" in md

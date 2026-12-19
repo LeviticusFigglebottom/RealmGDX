@@ -24,6 +24,7 @@ import concurrent.futures
 import json
 import math
 import os
+import shlex
 import statistics
 import subprocess
 import sys
@@ -50,6 +51,74 @@ NAMED_CLIMATE_BANDS = (
     {"id": "subtropical_humid", "label": "Warm Humid / Subtropical", "temp": (16.0, 26.0), "rain": (0.55, 0.95)},
     {"id": "hot_arid", "label": "Hot Arid / Desert", "temp": (24.0, 38.0), "rain": (0.02, 0.22)},
     {"id": "tropical_wet", "label": "Tropical Rainforest", "temp": (24.0, 34.0), "rain": (0.70, 1.00)},
+)
+
+# Multi-climate & exotic biome sweep profiles proving full 32-biome reachability in Chronicle v2.
+CLIMATE_MATRIX_PROFILES = (
+    {
+        "id": "frozen_alpine",
+        "label": "Frozen / Alpine",
+        "preset": "old_empire",
+        "sets": ["world.climate=frozen", "world.rainfall=0.9", "world.mountainousness=1.8", "world.climate_spread=1.4"],
+    },
+    {
+        "id": "cold_boreal",
+        "label": "Cold / Boreal",
+        "preset": "old_empire",
+        "sets": ["world.climate=cold", "world.rainfall=1.1", "world.climate_spread=1.4"],
+    },
+    {
+        "id": "temperate_default",
+        "label": "Temperate Default",
+        "preset": "old_empire",
+        "sets": ["world.climate=temperate", "world.rainfall=1.0"],
+    },
+    {
+        "id": "mediterranean_dry",
+        "label": "Warm-Dry / Mediterranean",
+        "preset": "old_empire",
+        "sets": ["world.climate=warm", "world.rainfall=0.35", "world.climate_spread=1.4"],
+    },
+    {
+        "id": "hot_arid_desert",
+        "label": "Hot Arid / Desert",
+        "preset": "old_empire",
+        "sets": ["world.climate=hot", "world.rainfall=0.12", "world.climate_spread=1.4"],
+    },
+    {
+        "id": "tropical_wet",
+        "label": "Tropical Rainforest",
+        "preset": "old_empire",
+        "sets": ["world.climate=hot", "world.rainfall=2.2", "world.climate_spread=1.4"],
+    },
+    {
+        "id": "exotic_volcanic_highlands",
+        "label": "Volcanic / Arcane Highlands",
+        "preset": "daggerfall_classic",
+        "sets": [
+            "world.climate=warm",
+            "world.rainfall=0.45",
+            "world.mountainousness=2.4",
+            "world.climate_spread=2.2",
+            "biomes.climate_fidelity=0.5",
+            "biomes.target_count=24",
+            'biomes.weights={"crystal_barrens":8,"obsidian_fields":8,"ashlands":3}',
+        ],
+    },
+    {
+        "id": "exotic_dark_arcane",
+        "label": "Dark / Arcane Realms",
+        "preset": "daggerfall_classic",
+        "sets": [
+            "world.climate=temperate",
+            "world.rainfall=1.1",
+            "world.mountainousness=1.8",
+            "world.climate_spread=2.2",
+            "biomes.climate_fidelity=0.5",
+            "biomes.target_count=24",
+            'biomes.weights={"necropolis_plain":8,"witchwood":8,"crystal_barrens":6}',
+        ],
+    },
 )
 
 VOXEL_TO_METERS = 1.0 / 16.0
@@ -279,12 +348,13 @@ def _run_one_world(
     wsl_distro: str,
     wsl_root: str,
     repo_root: str,
+    extra_sets: list[str] | None = None,
+    profile_id: str | None = None,
 ) -> dict[str, Any]:
     if wsl_cli:
         preset_p = f"{wsl_root}/data/config/presets/{preset}.json"
         schema_p = f"{wsl_root}/data/config/schema.json"
-        base_cmd = [
-            "wsl", "-d", wsl_distro, "--",
+        inner_cmd = [
             wsl_cli,
             "--preset", preset_p,
             "--schema", schema_p,
@@ -294,6 +364,19 @@ def _run_one_world(
             "--threads", "2",
             "--quiet", "--json",
         ]
+        if extra_sets:
+            for kv in extra_sets:
+                inner_cmd.extend(["--set", kv])
+        r_sites = subprocess.run(
+            ["wsl", "-d", wsl_distro, "--", "bash", "-c", shlex.join(inner_cmd + ["--sites", "all"])],
+            capture_output=True, text=True, check=True,
+        )
+        meta, sites = parse_cli_sites_output(r_sites.stdout)
+        r_setts = subprocess.run(
+            ["wsl", "-d", wsl_distro, "--", "bash", "-c", shlex.join(inner_cmd + ["--site", "all"])],
+            capture_output=True, text=True, check=True,
+        )
+        _, settlements = parse_cli_settlements_output(r_setts.stdout)
     else:
         assert cli_path is not None
         preset_p = os.path.join(repo_root, "data", "config", "presets", f"{preset}.json")
@@ -308,12 +391,14 @@ def _run_one_world(
             "--threads", "2",
             "--quiet", "--json",
         ]
-
-    r_sites = subprocess.run(base_cmd + ["--sites", "all"], capture_output=True, text=True, check=True)
-    meta, sites = parse_cli_sites_output(r_sites.stdout)
-    r_setts = subprocess.run(base_cmd + ["--site", "all"], capture_output=True, text=True, check=True)
-    _, settlements = parse_cli_settlements_output(r_setts.stdout)
-    return {
+        if extra_sets:
+            for kv in extra_sets:
+                base_cmd.extend(["--set", kv])
+        r_sites = subprocess.run(base_cmd + ["--sites", "all"], capture_output=True, text=True, check=True)
+        meta, sites = parse_cli_sites_output(r_sites.stdout)
+        r_setts = subprocess.run(base_cmd + ["--site", "all"], capture_output=True, text=True, check=True)
+        _, settlements = parse_cli_settlements_output(r_setts.stdout)
+    out = {
         "preset": preset,
         "seed": seed,
         "years": years,
@@ -321,6 +406,9 @@ def _run_one_world(
         "settlements": settlements,
         "sites": sites,
     }
+    if profile_id is not None:
+        out["profile"] = profile_id
+    return out
 
 
 def _nearest_neighbor_distances_m(settlements: list[dict[str, Any]]) -> list[float]:
@@ -467,7 +555,101 @@ def aggregate_world_samples(
     }
 
 
-def render_markdown(static_rep: dict[str, Any], sweep_rep: dict[str, Any] | None) -> str:
+def aggregate_climate_matrix(
+    samples: list[dict[str, Any]],
+    known_surface_biomes: list[str],
+    default_observed: set[str] | None = None,
+) -> dict[str, Any]:
+    """Aggregate multi-climate & exotic biome sweep samples across profiles."""
+    by_prof: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in samples:
+        by_prof[str(row.get("profile", row.get("preset", "default")))].append(row)
+
+    prof_meta = {p["id"]: p for p in CLIMATE_MATRIX_PROFILES}
+    profiles_out: dict[str, dict[str, Any]] = {}
+    all_biomes: Counter[str] = Counter()
+    wet_all: list[str] = []
+    zero_dng_all: list[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    for pid in sorted(by_prof.keys()):
+        rows = by_prof[pid]
+        p_biomes: Counter[str] = Counter()
+        p_wet = 0
+        p_zdng = 0
+        p_sites = 0
+        for w in rows:
+            seed = int(w.get("seed", 0))
+            for s in w.get("settlements", []):
+                b = str(s.get("biome", ""))
+                if b:
+                    p_biomes[b] += 1
+                    all_biomes[b] += 1
+            d_cnt = 0
+            for st in w.get("sites", []):
+                p_sites += 1
+                k = str(st.get("kind", ""))
+                if k == "dungeon":
+                    d_cnt += 1
+                b = str(st.get("biome", ""))
+                if b:
+                    p_biomes[b] += 1
+                    all_biomes[b] += 1
+                poi = str(st.get("poi", ""))
+                if st.get("biome_class") == 0 and "shipwreck" not in poi:
+                    p_wet += 1
+                    wet_all.append(f"{pid}:seed={seed}:{k}:{poi}")
+            if d_cnt == 0:
+                p_zdng += 1
+                zero_dng_all.append(f"{pid}:seed={seed}")
+        pm = prof_meta.get(pid, {})
+        profiles_out[pid] = {
+            "label": pm.get("label", pid),
+            "worlds": len(rows),
+            "sites_total": p_sites,
+            "wet_non_shipwreck_count": p_wet,
+            "zero_dungeon_world_count": p_zdng,
+            "unique_surface_biomes": len([b for b in p_biomes if b in known_surface_biomes]),
+            "top_biomes": [b for b, _ in p_biomes.most_common(6)],
+            "sets": list(pm.get("sets", [])),
+        }
+
+    known_set = set(known_surface_biomes)
+    matrix_reached = {b for b in all_biomes.keys() if b in known_set}
+    combined_reached = set(matrix_reached)
+    if default_observed:
+        combined_reached |= (default_observed & known_set)
+    unreached = sorted(known_set - combined_reached)
+
+    if wet_all:
+        errors.append(f"climate_matrix: {len(wet_all)} non-shipwreck site(s) landed in water: {wet_all[:5]}")
+    if unreached:
+        warnings.append(
+            f"climate_matrix: {len(unreached)} surface biome(s) still unreached across all climate profiles: "
+            f"{', '.join(unreached)}"
+        )
+
+    return {
+        "world_count": len(samples),
+        "profile_count": len(profiles_out),
+        "profiles": profiles_out,
+        "biome_hits": dict(all_biomes.most_common()),
+        "reached_surface_biomes": sorted(combined_reached),
+        "unreached_surface_biomes": unreached,
+        "surface_coverage_pct": round(100.0 * len(combined_reached) / len(known_set), 1) if known_set else 0.0,
+        "wet_non_shipwreck_count": len(wet_all),
+        "zero_dungeon_world_count": len(zero_dng_all),
+        "errors": errors,
+        "warnings": warnings,
+    }
+
+
+def render_markdown(
+    static_rep: dict[str, Any],
+    sweep_rep: dict[str, Any] | None,
+    matrix_rep: dict[str, Any] | None = None,
+) -> str:
     lines: list[str] = [
         "# RealmGDX Chronicle v2 Worldgen & Biome-Coverage Audit",
         "",
@@ -552,11 +734,40 @@ def render_markdown(static_rep: dict[str, Any], sweep_rep: dict[str, Any] | None
             pc = sweep_rep["site_biomes"].get(b, 0)
             lines.append(f"| `{b}` | {sc} | {pc} | {sc + pc} |")
 
+    if matrix_rep is not None:
+        total_sb = static_rep["surface_base_count"]
+        reached_n = len(matrix_rep["reached_surface_biomes"])
+        lines.extend([
+            "",
+            f"## 3. Multi-Climate & Exotic Biome Coverage Matrix (`{matrix_rep['world_count']}` Worlds across `{matrix_rep['profile_count']}` Climate Profiles)",
+            "",
+            f"- **Combined surface biome reachability:** **`{reached_n} / {total_sb}`** (`{matrix_rep['surface_coverage_pct']:.1f}%`)",
+            f"- **Dry-land site invariant violations (`wet_non_shipwreck`):** `{matrix_rep['wet_non_shipwreck_count']}`",
+            f"- **Zero-dungeon worlds:** `{matrix_rep['zero_dungeon_world_count']}` / `{matrix_rep['world_count']}`",
+            f"- **Unreached surface biomes (`{len(matrix_rep['unreached_surface_biomes'])}`):** "
+            + (", ".join(f"`{b}`" for b in matrix_rep["unreached_surface_biomes"]) or "_none (100% covered!)_"),
+            "",
+            "| Climate Profile | Worlds | POI Sites | Wet Sites | Zero-Dng | Unique Surface Biomes | Dominant Biomes |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+        ])
+        for pid, pr in matrix_rep["profiles"].items():
+            tops = ", ".join(f"`{x}`" for x in pr["top_biomes"][:5])
+            lines.append(
+                f"| {pr['label']} (`{pid}`) | {pr['worlds']} | {pr['sites_total']} | "
+                f"{pr['wet_non_shipwreck_count']} | {pr['zero_dungeon_world_count']} | "
+                f"{pr['unique_surface_biomes']} | {tops} |"
+            )
+
     lines.append("")
     return "\n".join(lines)
 
 
-def render_plot(out_png: str, static_rep: dict[str, Any], sweep_rep: dict[str, Any] | None) -> bool:
+def render_plot(
+    out_png: str,
+    static_rep: dict[str, Any],
+    sweep_rep: dict[str, Any] | None,
+    matrix_rep: dict[str, Any] | None = None,
+) -> bool:
     """Optional two-panel diagnostic PNG (requires matplotlib)."""
     try:
         import matplotlib
@@ -635,9 +846,13 @@ def render_plot(out_png: str, static_rep: dict[str, Any], sweep_rep: dict[str, A
         ax2.set_yticks(y)
         ax2.set_yticklabels(labels, color="#e8e2d5", fontsize=8.5)
         ax2.set_xlabel(f"Placed Count Across {sweep_rep['world_count']} Chronicle v2 Worlds", color="#d8d2c5")
+        title_tail = (
+            f"matrix={len(matrix_rep['reached_surface_biomes'])}/{static_rep['surface_base_count']} biomes"
+            if matrix_rep is not None
+            else f"never_seen={len(sweep_rep['never_seen_surface_biomes'])}"
+        )
         ax2.set_title(
-            f"Live Chronicle v2 Biome Hits (wet_sites={sweep_rep['wet_non_shipwreck_count']}, "
-            f"never_seen={len(sweep_rep['never_seen_surface_biomes'])})",
+            f"Live Chronicle v2 Biome Hits (wet_sites={sweep_rep['wet_non_shipwreck_count']}, {title_tail})",
             color="#f0ece2", fontsize=11, pad=10,
         )
         ax2.tick_params(axis="x", colors="#c9c2b2")
@@ -674,6 +889,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--wsl-distro", default="hymn", help="WSL distro name for --wsl-cli")
     ap.add_argument("--wsl-root", default="/root/realm_ag_chronicle/cli_repo", help="Repo root inside WSL")
     ap.add_argument("--samples", default=None, help="Pre-collected world samples JSON (for offline aggregation)")
+    ap.add_argument("--climate-matrix", action="store_true", help="Also run the 8-profile multi-climate & exotic biome sweep")
+    ap.add_argument("--matrix-seeds", default="1-8", help="Seed range/list for --climate-matrix (default: 1-8)")
+    ap.add_argument("--matrix-samples", default=None, help="Pre-collected climate-matrix samples JSON (offline)")
     ap.add_argument("--presets", default=",".join(DEFAULT_PRESETS), help="Comma-separated presets")
     ap.add_argument("--seeds", default="1-30", help="Seed range/list, e.g. 1-30 or 1,2,7")
     ap.add_argument("--years", type=int, default=20, help="Chronicle simulation years per world")
@@ -711,8 +929,34 @@ def main(argv: list[str] | None = None) -> int:
         samples.sort(key=lambda r: (str(r["preset"]), int(r["seed"])))
         sweep_rep = aggregate_world_samples(samples, static_rep["surface_ids"])
 
-    report = {"static": static_rep, "sweep": sweep_rep}
-    md = render_markdown(static_rep, sweep_rep)
+    default_obs: set[str] = set()
+    if sweep_rep is not None:
+        default_obs = set(sweep_rep["settlement_biomes"].keys()) | set(sweep_rep["site_biomes"].keys())
+
+    matrix_rep: dict[str, Any] | None = None
+    if args.matrix_samples:
+        msamples = json.load(open(args.matrix_samples, encoding="utf-8"))
+        matrix_rep = aggregate_climate_matrix(msamples, static_rep["surface_ids"], default_obs)
+    elif args.climate_matrix and (args.cli or args.wsl_cli):
+        mseeds = parse_seeds(args.matrix_seeds)
+        mtasks = [(prof, s) for prof in CLIMATE_MATRIX_PROFILES for s in mseeds]
+        msamples = []
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as ex:
+            mfuts = [
+                ex.submit(
+                    _run_one_world,
+                    prof["preset"], s, args.years, args.cli, args.wsl_cli, args.wsl_distro, args.wsl_root,
+                    args.root, list(prof["sets"]), prof["id"],
+                )
+                for prof, s in mtasks
+            ]
+            for fut in concurrent.futures.as_completed(mfuts):
+                msamples.append(fut.result())
+        msamples.sort(key=lambda r: (str(r.get("profile", "")), int(r["seed"])))
+        matrix_rep = aggregate_climate_matrix(msamples, static_rep["surface_ids"], default_obs)
+
+    report = {"static": static_rep, "sweep": sweep_rep, "climate_matrix": matrix_rep}
+    md = render_markdown(static_rep, sweep_rep, matrix_rep)
 
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
@@ -723,23 +967,41 @@ def main(argv: list[str] | None = None) -> int:
         with open(args.out_json, "wb") as f:
             f.write((json.dumps(report, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
     if args.plot:
-        render_plot(args.plot, static_rep, sweep_rep)
+        render_plot(args.plot, static_rep, sweep_rep, matrix_rep)
 
-    total_errs = len(static_rep["errors"]) + (len(sweep_rep["errors"]) if sweep_rep else 0)
-    total_warns = len(static_rep["warnings"]) + (len(sweep_rep["warnings"]) if sweep_rep else 0)
+    total_errs = (
+        len(static_rep["errors"])
+        + (len(sweep_rep["errors"]) if sweep_rep else 0)
+        + (len(matrix_rep["errors"]) if matrix_rep else 0)
+    )
+    total_warns = (
+        len(static_rep["warnings"])
+        + (len(sweep_rep["warnings"]) if sweep_rep else 0)
+        + (len(matrix_rep["warnings"]) if matrix_rep else 0)
+    )
     sweep_msg = (
         f"; sweep {sweep_rep['world_count']} worlds, wet={sweep_rep['wet_non_shipwreck_count']}, "
         f"zero_dungeon={sweep_rep['zero_dungeon_world_count']}, "
         f"never_seen={len(sweep_rep['never_seen_surface_biomes'])}"
         if sweep_rep else ""
     )
+    matrix_msg = (
+        f"; matrix {matrix_rep['world_count']} worlds, reached={len(matrix_rep['reached_surface_biomes'])}/"
+        f"{static_rep['surface_base_count']} ({matrix_rep['surface_coverage_pct']:.1f}%), "
+        f"wet={matrix_rep['wet_non_shipwreck_count']}"
+        if matrix_rep else ""
+    )
     print(
         f"worldgen_audit: {static_rep['biome_count']} biomes ({static_rep['surface_base_count']} surface, "
-        f"{static_rep['grid_covered_pct']:.1f}% climate grid){sweep_msg}; "
+        f"{static_rep['grid_covered_pct']:.1f}% climate grid){sweep_msg}{matrix_msg}; "
         f"{total_errs} errors, {total_warns} warnings"
     )
     if args.strict and total_errs > 0:
-        for e in static_rep["errors"] + (sweep_rep["errors"] if sweep_rep else []):
+        for e in (
+            static_rep["errors"]
+            + (sweep_rep["errors"] if sweep_rep else [])
+            + (matrix_rep["errors"] if matrix_rep else [])
+        ):
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
     return 0
