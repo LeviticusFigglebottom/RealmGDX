@@ -98,7 +98,7 @@ Adhere to these four architectural contracts across **both** Phase A and Phase B
 | Resource | Exact Path |
 | --- | --- |
 | Main repo checkout | `C:\Users\Aaron\Documents\GitHub\RealmGDX` (currently on `claude/overhaul-integration`) |
-| GitHub remote | `LeviticusFigglebottom/RealmGDX` (private repo); `main` is at `6fac1e0` |
+| GitHub remote | `LeviticusFigglebottom/RealmGDX` (**PUBLIC** repo — commit nothing private); `main` is at `6fac1e09` |
 | Godot 4.8-beta5 console | `C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe` |
 | GPU & Display | AMD Radeon RX 9070 XT (Vulkan Forward+), 3440x1440 monitor |
 | Export templates | `%APPDATA%\Godot\export_templates\4.8.beta5\windows_release_x86_64.exe` (installed) |
@@ -110,73 +110,60 @@ Adhere to these four architectural contracts across **both** Phase A and Phase B
 | Lead merge helper | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\tools\lead_merge.sh` |
 | GPU render mutex | `mkdir /c/Users/Aaron/AppData/Local/Temp/realm_claude/render.lock` (single windowed Godot at a time) |
 | Prior Claude session memory | `C:\Users\Aaron\.claude\projects\C--Users-Aaron\memory\realm-gdx-{overhaul-state,playtest-1-feedback,project}.md` |
-| Prior Claude transcript | `C:\Users\Aaron\.claude\projects\C--Users-Aaron\81a3864f-b313-48ef-9b43-331bb883bc37.jsonl` (stopped 2026-12-16 11:03 UTC at `88af99f`) |
-| Cloud A/B mailboxes | Git branch `origin/claude/cloud-hub`: `docs/cloud/{INBOX.md,STATUS.md,INBOX_B.md,STATUS_B.md,PRODUCTION_PLAN.md}` |
+| Prior Claude transcript | `C:\Users\Aaron\.claude\projects\C--Users-Aaron\004105dd-2e92-48ec-b084-9690be03bbab.jsonl` (Opus 5.5 lead session through Trial t38 `6453f306`; older session `81a3864f-b313-48ef-9b43-331bb883bc37.jsonl`) |
+| Primary live PC lead brief | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\HANDOFF_LEAD.md` (exact live worktree/report/cloud table) |
+| Cloud A–M mailboxes | Git branch `origin/claude/cloud-hub` (worktree `realm_claude\realm-hub`, pushed at `a0f77597`): `docs/cloud/{CLOUD_BRIEF,INBOX,STATUS}_{C,D,F,K,L,M}.md` |
 | Master game design docs | `docs/{GAME_PLAN,GAPS,SIM_CONTRACT,CONFIG_SCHEMA,MULTIPLAYER_READY,STYLE_RULES,UI_STYLE,BIOMES,CULTURES,STRUCTURES,CRAFTING,MAGIC,COMBAT,MONSTERS,DIALOGUE,QUESTS,STREAMING,SAVES,INPUT,CLIENT_PREFS,RELEASE_BUILD}.md` |
 | Latest built Windows EXE | `C:\Users\Aaron\Documents\GitHub\RealmGDX\dist\windows\RealmGDX.exe` (+ `PLAY_REALMGDX.bat`, `dist\RealmGDX-windows-x86_64.zip`) |
 
 ---
 
-## 4. Exact Verified Starting Point (`claude/overhaul-integration` @ `73e4bd01`+)
+## 4. Exact Verified Starting Point (`claude/overhaul-integration` @ `f082adc9`)
 
-### Already Merged & Certified on `claude/overhaul-integration`
-Base `88af99f` (Phase 0–2 overhaul tracks + WS1–WS10 + `prod-mount` + `ws9b` + P3 r1 `c2da58a` + P5 r1 `8633943`) PLUS **all 13 finished PC & Cloud A/B lanes** cleanly merged and verified:
+### Live Certified Baseline at `f082adc9` (2026-12-19, Windows Godot 4.8-beta5)
+Built cleanly atop Opus 5.5's **Trial t38 (`6453f306`)** (which already merged `scenes d574a03e`, `combat-anim 32a1c994`, `combat-feel bcaf96c5`, `first-look 03fe79ac`, `perf c0be7c8b`, `creatures e9063a51`, and `worldgen c95ec0b1` behind `world.generator=v2`) plus Antigravity's **Waves 1–4 non-graphical systems/backend stack**:
+- **Data Tools & Overhaul CI:** `data_tools_ci.sh` **`67/67` PASS**, `overhaul_checks_ci.sh` **`69/69` PASS**, `datalint` (`328` files `0/0/0`), `input_lint --strict-raw` (`131` actions, `KEY_H` mount + `Ctrl+F1` hints, `0/995` raw keys), `shortcut_clash_lint` (`0/0`), `client_prefs` (`43/43`), `theme_lint` (`0 T01 / 0 T02`), `save_audit` (`422/422` mapped), `config_reach` (`84` live, `59` chronicle, `119` menu-offered, `0` errors), `mod_lint` (`161` passed).
+- **Core Godot & Systems Suites:** `test_shipped_cache_fresh` **`2/2`** (`14` files, `30,772,094` bytes byte-exact), `test_release_readiness` **`24/24`**, `test_m6_integrated` **`18,130/18,130`**, `test_data_packs` **`564/564`**, `test_m14_ship_quality` **`235/235`**, `test_overhaul_p2_perf_and_viewmodel` **`166/166`**, `test_valley_mounts` **`100/100`**, `test_region_safety` **`83/83`**, `test_config_chronicle_reach` **`62/62`**, `test_theme_data` **`60/60`**, `test_m_collectors_live` **`56/56`**, `test_ws7_economy` **`54/54`**, `test_post_m14_world_systems` **`47/47`**, `test_config_live_phase_b_reach` **`46/46`**, `test_chronicle_sites_and_poi_events` **`46/46`**, `test_m_realm_watch` **`44/44`**, `test_region_readers` **`35/35`**, `test_input_and_prefs_wiring` **`33/33`**, `test_qa_first_hour_and_save_fuzz_bot` **`32/32`**, `test_m10_second_theme_gate` **`29/29`**, `test_save_scale_recovery_and_migration` **`24/24`**, `test_valley_spell_matter` **`24/24`**, `test_ws5c_one_purse` **`22/22`**, `test_directive_desk_live` **`21/21`**, `test_overhaul_p1_ui_detox` **`20/20`**, `test_valley_m7_craft_property_faction_e2e` **`19/19`**, `test_valley_m9_spell_composer_backend` **`16/16`**, `test_valley_m8_m11_world_depth_e2e` **`16/16`**, `test_two_slot_valley_soak` **`16/16`**, `test_m10_prehistoric_session_e2e` **`15/15`**, `test_four_slot_lockstep_soak` **`14/14`**, `test_valley_adaptive_music_backend` **`13/13`**, `test_orientation_save_and_multislot` **`11/11`**, `test_mod_pack_multi_layer_stress` **`10/10`**, `test_m_caravan_road` **`7/7`**.
+- **Standalone Windows `--export-release` Package (`dist/RealmGDX-windows-x86_64.zip`, `112.55 MB`):** `339/339` SHA-256 manifest verified, exported-EXE smoke **`8/8` PASS**, `flow_probe` **`8/8` PASS (`0` errors)**.
 
-| # | Branch | Merge Commit | What Landed |
+### Live Backend Modules Wired by Waves 1–4 (Ready for Visual/UI/3D Presentation — Do NOT Re-Plumb!)
+| Subsystem | Authoritative Backend Entry Point on `f082adc9` | Persistence & Proof | What Remains (Claude Visual/Tangible Pass) |
 | --- | --- | --- | --- |
-| 1 | `claude/prod-perf` (`82f2e11`) | `1ff61562` | P1 valley/inn parking (`WorldParking`), Flagon door 16.7 s -> 0.4–0.55 s, `LoadingVeil` card, square declutter & waypost moved to east highroad verge |
-| 2 | `claude/prod-combat-anim` (`e00fa59`) | `a59556fd` | P2 weighty 3P melee/bow/staff animations, `RigActor` `anim_event` hooks, `test_anim_events` (11/11) |
-| 3 | `origin/claude/prod-ui` (`70e6ef7`) | `a3c7e427` | P4 single `HudLayout` authority (16:9 + 21:9/2000x840 zero overlap), `UiKeyCap`, per-scene F1 `ControlsHelp`, `SettingsWindow`, poise groove & stamina pulse |
-| 4 | `origin/claude/cloud-prod-quest` (`d68d22a`) | `0c317fa5` | 8-step orientation questline `"The Road In"`, bound to real Bramble mount & creator discipline flavour |
-| 5 | `origin/claude/cloud-b-classes` (`c530229`) | `17f65de3` | Real Bannerlord lifepath & discipline data/effects (`lifepaths.json`, `disciplines.json`, `kit.json`, `CreatorRules`, `test_creator_rules` 156/156, `test_creator_journey` 28/28) |
-| 6 | `origin/claude/cloud-talk-face` (`1cdc826`) | `ebda077f` | Valley & hamlet residents pause and turn to face player during dialogue + WS3 docs sync |
-| 7 | `origin/claude/cloud-b-review` (`59e5629`) | `171f6b9d` | 6 slice regression fixes (loot/spells after rebuild, spell refusal text, props travel, Companions freed lambdas) |
-| 8 | `origin/claude/cloud-b-integ-fix` (`8a908ce`) | `bbad8dcf` | `test_valley_life` LIFE-14/17 count sync |
-| 9 | `origin/claude/cloud-tm09` (`f98fe16`) | `48b8c246` | Lockstep inn collision determinism & `test_core_init_counts` |
-| 10 | `origin/claude/cloud-b-combat-sys` (`e0ee60e`) | `147cbbe3` | 60 Hz deterministic combat systems (`CombatSys`: parry windows, poise/stagger, stamina rhythm, combo data, telegraphs, AI answers) |
-| 11 | `origin/claude/cloud-ws6b` (`49890c2`) | `3b81a8f7` | `CraftCellPatch.hide_site`/`restore_site`, barrow Will cost, `cast_touch` on Caps Lock, `ValleySpellHud`, `MatterWatch` move tracking |
-| 12 | `origin/claude/cloud-b-load` (`b51347c`) | `73d745c6` | Fine load phases, threaded terrain grid, worker far-ring colors, export-safe cache keys (`LoadTrace`) |
-| 13 | `origin/claude/cloud-b-pad` (`845e335`) | `46d5b288` | Gamepad/keyboard reachability across all valley & creator pages (`test_pad_pages` 73/73, `test_pad_creator`), canonical **127** action count synced everywhere |
-| — | Mechanical integration seam fixes | `867fa390`, `73e4bd01` | Mapped 3 `b-load` probes in `docs/SAVES.md` (393/393), restored `Waystones` in `test_release_pkg.py`, fixed Godot 4.8 `String(Array)` in `test_creator_journey.gd`, wired `prod-perf` door parking <-> `prod-quest` `OrientationInteriorCard`/`ValleyOrientation` (`OQ01`–`OQ15` 16/16), updated `test_inn_purse.gd` for `b-classes` `ItemModel` kit upgrade (`IP01`–`IP10` 10/10) |
+| **Chronicle v2 Economy & Sites/POIs** | `chronicle/src/{sys_economy,world_sites}.cpp`, `Chronicle.get_sites(kind)` & `get_poi_events()` | 12/12 C++ PASS, `0` Y100 warnings, `32/32` surface biomes, `0` wet sites (`46/46`) | Wire `get_sites()`/`get_poi_events()` into Cloud K/L & `worldgen` visual placements; flip `world.generator=v2` default after GPU frames |
+| **M9 Spell Composer (7×7)** | `ValleySpellCaster.compose_spell()` / `cast_composed()` -> `ValleyM9SpellBridge` (`game/magic/valley_m9_spell_bridge.gd`) | Format-3 `TRVL` (`m9_world_json` + `m9_bridge_json`), `16/16` + `24/24` | Tactile Spell Composer UI, rune/ward 3D VFX & glyph decals, visual deed morphology |
+| **M7 Forging, Cooking, Property, Factions, Directives** | `ValleySession.submit_sim_command(slot, op, args)` -> `ValleySimCommandRouter` (`game/scenes/valley/valley_sim_command_router.gd`) | Format-3 `LDGR` + `PROG` + `ECON` + `ValleyPurse` sync (`19/19`, `54/54`, `22/22`, `21/21`) | Forge/hearth interactive stations & crafting/property/council UI cards in `UI_STYLE.md` look |
+| **M8 Siege & Naval + M11 Livelihoods & `needs=full`** | `ValleySession.submit_sim_command()` + `ensure_hub_models` / `ensure_maritime_sim` / `ensure_shipyard_sim` / `livelihoods` | Format-3 `TRVL` (`livelihoods_json`, `maritime_state`, `shipyard_state`) + `PROG` (`16/16`) | Siege engine/wall destruction VFX, farming plot/fishing 3D props, hunger/thirst/fatigue/disease HUD, port/shipyard UI |
+| **M10 Second Theme (`prehistoric`)** | `ValleySession.boot({"theme_id": "prehistoric"})` + `ThemeData` + `BarterPriceEngine` + `PrehistoricThemePack` | Format-3 header + `TRVL` `theme_id` reload (`15/15`, `29/29`, `60/60`) | New Journey theme selector UX & real-GPU prehistoric settlement/biome visual pass |
+| **M14 Adaptive Music & `KEY_H` Mounts** | `ValleySession.ensure_music_director()` / `sync_music_context()` + `InputBinder` (`131` actions) | `13/13` + `235/235` + `33/33` + `100/100` | Live-play audio balance, real-GPU polish, remaining accessibility/credits/photo mode |
 
-### Verified Green Baseline at `73e4bd01` (Windows Godot 4.8-beta5)
-- **Core Godot CI (`tools/ci/run_godot_headless_ci.ps1 -Profile core`):** **107/107 PASS** (0 failures, 0 script errors, 0 orphans).
-- **Python Hygiene (5/5 PASS):** `input_lint --strict-raw` (127 actions, 0 raw keys across 806 files), `raw_rng_lint check` (0/0), `mouse_capture_lint check` (0/0), `shortcut_clash_lint check` (0/0), `verify_release_readiness --strict` (6/6 PASS).
-- **Data Tools CI (`bash tools/ci/data_tools_ci.sh`):** **55/55 PASS** (`datalint` 267 files 0 errors/warnings, `doccounts` 91/91 fresh, `fork_drift` fresh, `save_audit` 393/393 mapped, `ai_budget` 0 errors, `release_pkg` 20/20).
-- **Overhaul Checks CI (`bash tools/ci/overhaul_checks_ci.sh`):** **67/67 pytest PASS**; `rig_scale` PASS (0), `road_vignettes` PASS (0/6 fail, max 52 m, 28 vignettes); static `ui_layout` flags only 1 expected full-rect (`game/ui/loading_veil.gd:70`).
-- **Windows `--export-release` Standalone Build (`dist/windows/RealmGDX.exe`, 98.8 MB + `dist/RealmGDX-windows-x86_64.zip`, 82.94 MB):** **8/8 exported-EXE smoke PASS** (`276/276` SHA-256 manifest, `exe_check_boot` 127/127 actions & 4/4 worlds, all 4 scenes 0 fatal errors, **`flow_probe` 8/8 PASS with 0 ERROR lines**, `new_journey` 12.9 s, `continue` 14.6 s, bit-exact Chronicle save/Continue hash).
-
-### Preserved Active WIP Worktrees (DO NOT LOSE — Unmerged Round-2 Local Work!)
-1. **`C:\Users\Aaron\AppData\Local\Temp\realm_claude\realm-prod-combat-feel`** (`claude/prod-combat-feel` @ `ac0e92c` + **4 uncommitted round-2 files**: `data/combat/encounter_tuning.json`, `game/combat/feel/encounter_tuning.gd`, `game/combat/feel/tests/test_combat_impact_feel.gd`, `game/world/dungeons/dungeon_bestiary.gd`).
-2. **`C:\Users\Aaron\AppData\Local\Temp\realm_claude\realm-prod-creator`** (`claude/prod-creator` @ `8633943` + **10 uncommitted round-2 files**: `hero_builder.gd`, `hero_look.gd`, `hero_preview.gd`, `test_character_creator.gd`, `test_hero_look.gd`, `capture_heroes.gd`, `living_valley.gd`, `inn_bubble.gd`, `hamlet_demo.gd`, `procedural_dungeon_host.gd`).
-3. **`C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_m4_valley\m4_valley`** (`m4/living-valley` @ `eef402bc`) — preserve untouched.
-4. **Ignore `origin/claude/cloud-b-ws6b`** (stale alias; `origin/claude/cloud-ws6b` `49890c2` is already merged).
+### Active Unmerged PC Visual/Gameplay Worktrees (Untouched — See `HANDOFF_LEAD.md` §3 for Exact Orders!)
+All 10 PC `prod-*` lanes sit under `C:\Users\Aaron\AppData\Local\Temp\realm_claude\realm-prod-*` on top of `6453f306` + their latest Dec 18 round commits & `R\requests\lead_*.md` reports (all need to merge `f082adc9` after inspecting uncommitted WIP):
+- **`realm-prod-people` (`72975dc3`, `dirty=0` — MERGE ON HOLD, GATES `main`)** & **`realm-prod-weapons` (`e99e4055`, `dirty=9` — GATES `main`)**: hands, grips, collars (`test_cover 891/0`), faces, sleeves, tool scales.
+- **`realm-prod-combat-anim` (`69cb0d1b`, r15)** & **`realm-prod-combat-feel` (`3438feff`, r12)**: lock-on framing, ward hand, polearm `GripL 0.58`, 1P/3P camera & vault lock (`P6B-08`).
+- **`realm-prod-ui` (`claude/prod-first-look`, `60f62039`, `dirty=14` active r10 WIP!)**: Marta+hearth arrival `(172, 420)`, night A/B sheet 33, `P6B-09`, class/tutorial UI.
+- **`realm-prod-worldgen` (`655e59b9`, `dirty=2`, r7+)**: `start.place` knob (**append at END of `schema.json` past index 321 when rebasing onto `f082adc9`!**), back lanes, `TownWallBuilder`, `get_sites()`/`get_poi_events()` wiring, v2 default flip.
+- **`realm-prod-perf` (`ccf99ef1`, `dirty=7`, r11)**, **`realm-prod-settle` (`55bff8aa`, `dirty=2`, r4)**, **`realm-prod-scenes` (`2ef1cac1`, `dirty=0`, r12)**, **`realm-prod-creatures` (`a412beae`, `dirty=5`, r6)**.
+- **Preserve untouched:** `C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_m4_valley\m4_valley` (`m4/living-valley`); ignore stale `origin/claude/cloud-b-ws6b`.
 
 ---
 
 ## 5. Phase A — Immediate "In Action" Queue (Ship Production Vertical Slice -> Merge to `main`)
 
-Run parallel subagents across isolated worktrees under `C:\Users\Aaron\AppData\Local\Temp\realm_claude\`, holding `render.lock` for single-writer windowed GPU captures and visually inspecting every saved PNG before merging:
+*(Historical Tier A1/A2 items already completed on `f082adc9`: `KEY_H`/`Ctrl+F1` input swap, `prod-mount-b` stable/audio/Maud `100/100`, `p1_ui_detox` 43-pref pin, `spikes/hamlet` strict-raw `0/1,118`, `test_region_readers` `35/35`, and legacy worktree cleanup. Follow **`HANDOFF_LEAD.md` §3–§5** as your live tactical execution checklist!)*
 
-### Tier A1 — Finish WIP Round-2 PC Lanes & Cross-Lane Wire-Ups
-1. **P3 `combat-feel` (`realm-prod-combat-feel`):** Commit existing round-2 WIP, merge latest `claude/overhaul-integration` (bringing P2 `anim_event` + `b-combat-sys` `CombatSys` + P4 poise HUD), wire `actor.notify_contact(...)` in `living_valley.gd:action_perform_melee_swing` (`docs/prod/combat-feel/README.md:44`), reconcile `CombatFeelHooks` with `CombatSys`, fix the `prod-quest` finding where a world collider blocks +Z melee sweeps on `dummy_timber` (`docs/slice/prod-quest/README.md:106-109`), capture 30 fps real-game combat strips, verify `fight_log.gd` tuning table, inspect frames, merge.
-2. **P5 `creator` (`realm-prod-creator`):** Commit existing round-2 WIP, merge `claude/overhaul-integration` (bringing real `b-classes` data/rules + P4 shared UI kit), finish dark-skin face readability, feminine/masculine body pass, discipline carry-over into the Sunken Flagon inn (`docs/prod/creator/README.md:133`), and voice bark hookup; capture updated live valley/inn/hamlet/dungeon character frames (`b_valley_*` post-fix), inspect frames, merge.
-3. **P2 `combat-anim` (`realm-prod-combat-anim`, merge integration):** Finish first-person view-model animation parity (`docs/prod/combat-anim/README.md:138`); implement proper `ride` pose + mount/dismount/whistle clips in `rig_style_defaults.gd` requested by `prod-mount` (`docs/slice/prod-mount/README.md:185-189`, replacing `sit` override so mounted riders never claim benches); capture 1P+3P melee/bow/staff/riding 30 fps strips, inspect frames, merge.
-4. **P4 `ui` (`realm-prod-ui`, merge integration):** Wire `ValleySpellHud` (from `ws6b`) into `HudLayout.place(self, HudLayout.SPELL, ...)`, replace literal `"[E]"` in `valley_mounts.gd` prompts with `UiKeyCap`, add stamina-refuse vignette if appropriate, and add `# overhaul-ok` allowlist comment on `game/ui/loading_veil.gd:70` so static `ui_layout` is 0 findings.
-5. **Pending `INBOX_B 12:40` Input Decision (NOT YET APPLIED despite `46d5b288`'s commit message!):** `data/input/actions.json` still has `call_horse` on `KEY_BACKSLASH` and `debug_toggle_hints` on `KEY_H`. Move `call_horse` default to **`KEY_H`** (keep `JOY_BUTTON_TOUCHPAD`), move `debug_toggle_hints` off `H` to **`Ctrl+F1`** behind `--dev-shortcuts` in debug builds, update `test_input_and_prefs_wiring.gd` / `docs/INPUT.md` / `tools/release_pkg/HOW_TO_PLAY.txt`, keep `input_lint --strict-raw` + `shortcut_clash_lint` at `0/0`.
+Run parallel subagents across isolated worktrees under `C:\Users\Aaron\AppData\Local\Temp\realm_claude\`, using `gdrun.sh` (4 slots, 1 windowed slot per lane) and visually inspecting every saved PNG before merging:
 
-### Tier A2 — `prod-mount-b` Polish & P1 Performance Close-Out
-6. **`prod-mount-b` (`docs/slice/prod-mount/README.md:191-200`):** Add voxel-bounds collision on Harrow's Stable (like `polish-r4` grounded props), add hoofbeat/gallop audio + dust VFX + neigh cues, gate night trading cleanly on Maud Harrow's schedule (or align night dialogue), and give Maud a live WS3 `ValleyTalk` topic set.
-7. **P1 `perf` Close-Out (`docs/prod/perf/README.md:144-161`):** Re-measure windowed `door_perf.gd` & `route_perf.gd long=300` on the merged head (with `b-load` & `ws9b` in!); close warm Continue <= 12 s, prewarm shader pipelines behind `LoadingVeil` to kill post-load > 100 ms hitches, and profile/raise 1% lows toward >= 60 fps @ 1080p High.
+### Tier A1 — Judge Dec 18 Lane Rounds, Rebase onto `f082adc9` & Clear the `main` Visual Bar
+1. **`people` (`72975dc3`) + `weapons` (`e99e4055`) [GATES `main`]:** Review trades-with-anvil & 3-light face sheets, fix HandMesh / tool prop scales / 1P sleeve cache / heavy hammer return, inspect every sheet by eye until hands, faces, hair, collars, and clothing pass cleanly.
+2. **`combat-anim` (`69cb0d1b`) + `combat-feel` (`3438feff`):** Judge r15 lock-on shots & ward hand, re-solve polearm guards for `GripL 0.58`, close r12 vault lock/cistern webs/124-spot recount/hero-down bug + `P6B-08` + wolf/spider telegraph tells.
+3. **`first-look` (`60f62039` + 14 dirty r10 files):** Commit r10 Marta+hearth arrival, judge sheet 33 (night A/B, tour two), fix `P6B-09`, and integrate creator class choice + tutorial flow.
+4. **`perf` (`ccf99ef1`) + `settle` (`55bff8aa`) + `scenes` (`2ef1cac1`) + `creatures` (`a412beae`):** Judge r11 instancing A/B & `.import` tracking decision, r4 compact hamlets/name boards, r12 10-min barrow/vault playthrough sheets, and r6 pens/stirrups/horse tail.
+5. **`worldgen` (`655e59b9`) + Cloud D/F/K/L merges:** Rebase `worldgen` onto `f082adc9` (re-append `start.place` at the end of `schema.json` + `gen_knob_ids.py` + rebuild Windows Chronicle DLLs), finish wall fitting & Osumar homes, trial-merge ready Cloud D (`drawcalls3`/`entrances`/`places`), Cloud F (`settlements`), Cloud K (`dungeons` now fed by live `get_sites()`!), and Cloud L (`all`/`pois`/`looks`/`flora`/`registry` now fed by live `get_poi_events()`!), resolve the 4 open Cloud PC rulings (`LiveCadence`, `world.generator` menu offer, wet uplands, `DATA_SKIP`), and flip `world.generator=v2` + region streaming default ON once GPU frames pass!
 
-### Tier A3 — Real-GPU Windowed Visual Verification (RX 9070 XT, Hold `render.lock`)
-8. **Verify `ws9b` double-sided collision-soup shadows on real Vulkan GPU** in hamlet, inn, and dungeon (`STATUS.md`), plus real draw-call & FPS numbers, BEFORE making any optional `ws9b` shadow look trades.
-9. **Capture & visually inspect all owed lane frames:** Mounts `M1`–`M13` (`docs/slice/prod-mount/README.md:163-184`), Orientation Quest `#1`–`#11` + Aldric yard strip (`docs/slice/prod-quest/README.md:114-141`), burning granary perf/look, Hollowbone Barrow combat, living clock dusk->dawn, updated creator faces, and combat strips. Fix any defect spotted by eye.
-
-### Tier A4 — Vertical Slice Ship Gate & Merge to `main`
-10. Capture the **12-shot live Forward+ Contact Sheet** (`game/tools/visual_audit/capture_contact_sheet.gd` at `1920x1080` & `2560x1080`, High preset -> 256-colour PNGs in `docs/visual-audit/after/`), pass `contact_sheet.py check`, and verify **12/12 PASS** vs `docs/visual-audit/BASELINE.md`.
-11. Run all 6 automated probes under **`OVERHAUL_CHECKS_STRICT=1`** (`run_probes.sh` + `overhaul_checks_ci.sh`) and confirm 6/6 PASS.
-12. Write **`docs/visual-audit/OVERHAUL_REPORT.md`**, pass `data_tools_ci.sh` (55/55) + `run_godot_headless_ci.ps1 -Profile core` (and check `-Profile full`), build & certify final Windows `--export-release` EXE + zip (`build_windows_release.ps1 -Mode release -StrictReleaseDll -SmokeTest -FlowProbe -Zip`) + real-Vulkan windowed `flow_probe` (`-FlowProbe -FlowProbeWindowed`), **merge `claude/overhaul-integration` -> `main`**, push `main`, and deliver Playtest #2 release artifacts.
+### Tier A2 — Visual/Tangible Presentation Over Wave 4 Backends & Phase A Ship Gate
+6. **Hook tactile RPG UI & 3D presentation onto Wave 4's already-wired live backends** (M9 Spell Composer UI/VFX, M7 forging/cooking/property/council stations, M8 siege/naval & M11 survival/livelihoods HUD/props, M10 prehistoric theme selector & GPU check) — zero simulation plumbing to re-write!
+7. Capture the **12-shot live Forward+ Contact Sheet** (`1920x1080` & `2560x1080`, High -> `docs/visual-audit/after/`), pass `contact_sheet.py check` **12/12 PASS**.
+8. Run all 6 automated probes under **`OVERHAUL_CHECKS_STRICT=1`**, write **`docs/visual-audit/OVERHAUL_REPORT.md`**, pass `data_tools_ci.sh` + Godot CI (`-Profile core` & `full`), build & certify final Windows `--export-release` EXE + zip (`-Mode release -StrictReleaseDll -SmokeTest -FlowProbe -Zip`) + real-Vulkan windowed `flow_probe`, **merge `claude/overhaul-integration` -> `main`**, publish GitHub pre-release, and proceed straight into Phase B (§6)!
 
 ---
 
