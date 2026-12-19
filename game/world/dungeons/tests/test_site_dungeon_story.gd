@@ -267,6 +267,46 @@ func _chronicle(knobs: Dictionary) -> void:
 	ch.run_years(60)
 	var live := SiteDungeonRoster.from_chronicle_sites(ch, sites, knobs)
 	_ok("C4", String(live.digest) == String(r.digest), "live Chronicle (get_site_descriptor_json) gives the fixture's roster", "%s / %s" % [String(live.digest).substr(0, 12), String(r.digest).substr(0, 12)])
+	# The live world's own dungeon and lair rows (get_sites), not captured ones: every plan's history is Chronicle's.
+	var rows := SiteDungeonRoster.live_sites(ch)
+	var world := SiteDungeonRoster.from_chronicle(ch, knobs)
+	var plans: Dictionary = world.plans_by_site_id
+	var derived := 0
+	var not_chron := 0
+	var builders_since := 0
+	var fac_ok := 0
+	var fac_want := 0
+	for row: Dictionary in rows:
+		var sid := str(row.id)
+		var p2: Dictionary = plans.get(sid, {})
+		var rec2: Dictionary = world.records_by_site_id.get(sid, {})
+		if String(p2.get("history_source", "")) == "derived":
+			derived += 1
+		if String(rec2.get("history_source", "")) != "chronicle":
+			not_chron += 1
+		var eras: Array = p2.get("era_layers", [])
+		var want_ago := maxi(1, int(row.year) - int(row.since))
+		if not eras.is_empty() and (int((eras[0] as Dictionary).years_ago) == want_ago or int((eras[0] as Dictionary).years_ago) == want_ago * 10):
+			builders_since += 1
+		var fac := SiteDungeonRoster.occupant_faction(String(row.get("occupant", "")))
+		if fac != "":
+			fac_want += 1
+			if String(p2.get("faction", "")) == fac:
+				fac_ok += 1
+	_ok("C5", rows.size() >= 3 and plans.size() == rows.size() and derived == 0 and not_chron == 0,
+		"live get_sites(): every dungeon and lair Chronicle placed is planned from its history (none derived)",
+		"rows=%d plans=%d derived=%d not_chronicle=%d" % [rows.size(), plans.size(), derived, not_chron])
+	_ok("C6", builders_since == rows.size() and fac_want > 0 and fac_ok == fac_want,
+		"the builders' era is the row's since; the faction is the row's occupant",
+		"builders=%d/%d factions=%d/%d" % [builders_since, rows.size(), fac_ok, fac_want])
+	var again := SiteDungeonRoster.from_chronicle(ch, knobs)
+	_ok("C7", String(again.digest) == String(world.digest) and (world.errors as Array).is_empty(), "the live roster is deterministic and error-free", str(world.errors))
+	var bad_lines: Array = []
+	for sid2: Variant in plans.keys():
+		var why := _bad(SiteDungeonStory.notice(plans[sid2], world.near_by_site_id.get(sid2, {})))
+		if why != "":
+			bad_lines.append("%s: %s" % [str(sid2), why])
+	_ok("C8", bad_lines.is_empty(), "every live dungeon's notice reads clean (Chronicle's eras and occupants in the words)", str(bad_lines.slice(0, 3)))
 
 
 # ---- saves

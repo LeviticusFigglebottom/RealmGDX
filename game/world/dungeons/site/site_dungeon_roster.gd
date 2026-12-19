@@ -4,6 +4,8 @@ extends RefCounted
 ##   from_region_plan(region_plan, knobs)   region plan sites -> DungeonRoster specs -> SiteDungeonRecord.from_roster_spec
 ##   from_atlas(atlas, knobs)                Chronicle world records (docs/prod/worldgen/RECORDS.md: settlements, realms,
 ##                                           POI/dungeon sites) with the kingdom culture and the nearest settlement
+##   from_chronicle(chronicle, knobs)        the live world: Chronicle's own get_sites("dungeon") + get_sites("lair")
+##                                           rows (realm-poi-site/1) through from_chronicle_sites
 ##   from_chronicle_sites(source, sites, knobs)
 ##                                           the same, the near settlement's SiteDescriptor read from Chronicle
 ##                                           (`get_site_descriptor_json`) or from captured JSON, its history events
@@ -29,6 +31,9 @@ const HISTORY_BREACH := [
 const NEAR_MARKS := ["sacked", "settlement_captured", "famine", "missing_presumed_dead", "threat_escalated", "site_cleared"]
 ## A key for the builder era's offset draw when Chronicle has no founding row for the site.
 const K_BUILDER_AGE := 0x5E01
+## Chronicle's live site rows (RECORDS.md section 4): their `since` is the year the place was made, `year` the world's
+## year when read, `occupant` who holds it now (theme table `occupant_faction` maps it to a dungeon faction).
+const LIVE_SCHEMA := "realm-poi-site/1"
 
 
 static func _out(source: String) -> Dictionary:
@@ -95,6 +100,37 @@ static func _nearest_hamlet(hamlets: Array, pos: Variant) -> Dictionary:
 ## Sites whose `kind` is not a dungeon role are skipped. Settlement ids may be ints or strings.
 static func from_atlas(atlas: Dictionary, knobs: Dictionary) -> Dictionary:
 	return _from_world(atlas, knobs, "atlas")
+
+
+## Every dungeon and lair Chronicle placed in the live world (`chronicle`: a Chronicle or ChronicleView with
+## `get_sites(kind)`), planned from Chronicle's own rows: the builders' era from the row's `since`, the breach from its
+## history and its near settlement's, the faction from its `occupant`. `history_source` is "chronicle" for every row.
+static func from_chronicle(chronicle: Object, knobs: Dictionary, world: Dictionary = {}) -> Dictionary:
+	return from_chronicle_sites(chronicle, live_sites(chronicle), knobs, world)
+
+
+## Chronicle's dungeon and lair rows (`get_sites`), JSON-safe ints, in id order; [] without a live Chronicle.
+static func live_sites(chronicle: Object) -> Array:
+	var out: Array = []
+	if chronicle == null or not chronicle.has_method(&"get_sites"):
+		return out
+	for role: String in DUNGEON_ROLES:
+		var rows: Variant = chronicle.call(&"get_sites", role)
+		if rows is Array:
+			for row: Variant in rows:
+				if row is Dictionary:
+					out.append(_ints((row as Dictionary).duplicate(true)))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _id_less(a.get("id", ""), b.get("id", "")))
+	return out
+
+
+## The dungeon faction a live row's `occupant` names (theme kinds.json `occupant_faction`), "" when none or unknown.
+static func occupant_faction(occupant: String) -> String:
+	if occupant == "":
+		return ""
+	var TH := SiteDungeonPlanner.theme_kinds()
+	var f := String((TH.get("occupant_faction", {}) as Dictionary).get(occupant, ""))
+	return f if (TH.get("factions", {}) as Dictionary).has(f) else ""
 
 
 ## `source`: a Chronicle or ChronicleView (anything with get_site_descriptor_json(settlement_id)) or a Dictionary of
@@ -208,14 +244,18 @@ static func _from_world(atlas: Dictionary, knobs: Dictionary, source: String) ->
 		if s.has("threat") and not s.has("danger"):
 			row["danger"] = clampf(float(s.threat), 0.0, 1.0)
 		var rec := SiteDungeonRecord.from_atlas_site(row, culture, near_st)
+		var live := String(s.get("schema", "")) == LIVE_SCHEMA
 		var history: Array = []
+		if live and s.has("since"):
+			# Chronicle's own row says when the place was made: the builders' era, not a draw on the seed.
+			history.append({kind = "founded", year = int(s.since), tick = 0, event = 0, where = "site"})
 		for ev: Variant in s.get("history", []):
 			if ev is Dictionary:
 				history.append(_event_row(ev, "site"))
 		for ev: Variant in desc.get("history", []):
 			if ev is Dictionary:
 				history.append(_event_row(ev, "near"))
-		var year := now_year
+		var year := maxi(now_year, int(s.get("year", 0))) if live else now_year
 		for h: Dictionary in history:
 			year = maxi(year, int(h.year))
 		var near := {}
@@ -224,6 +264,8 @@ static func _from_world(atlas: Dictionary, knobs: Dictionary, source: String) ->
 				name = String(near_st.get("name", desc.get("name", ""))), culture = culture,
 				tier = str(near_st.get("tier", desc.get("tier", ""))), reasons = near_reasons(_merged(near_st, desc), history)}
 		rec.near = near
+		if live:
+			rec.faction = occupant_faction(String(s.get("occupant", "")))
 		if not history.is_empty():
 			rec.history = history
 			rec.kind = kind_of(rec)
