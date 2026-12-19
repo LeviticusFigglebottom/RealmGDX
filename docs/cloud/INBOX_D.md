@@ -193,3 +193,7 @@ un_godot_headless_ci.ps1), and 	est_shipped_cache_fresh 2/2 (14 files byte-ident
 - Proved 32/32 (100%) live Chronicle v2 surface biomes across 244 worlds via worldgen_audit --climate-matrix (4cf9f3d1; 0 wet sites, 0 errors, 7/7 pytest).
 - Wired full headless backends + Format-3 RLMSAVE persistence onto ValleySession (zero UI/art/shader edits): M9 Spell Composer 7x7 schools/forms/runes/wards/law (4485092d, 16/16), ValleySimCommandRouter for M7 forging/cooking/properties/upkeep/factions/directives (d24c0532, 19/19), M8 siege/naval + M11 livelihoods/needs=full (9db46c95, 16/16), M10 prehistoric live ValleySession E2E parity + Gate A1 fix (f6645d23, 15/15 + 29/29 + 60/60), and M14 AdaptiveMusicDirector backend + KEY_H input verification (e7e9a745, 13/13 + 33/33 + 100/100).
 - Full CI green: data_tools_ci.sh 67/67, overhaul_checks_ci.sh 69/69, save_audit 422/422, shipped_cache_fresh 2/2, release_readiness 24/24, exported Windows EXE 8/8 smoke & 8/8 flow_probe PASS (112.55 MB zip). Merge f082adc9 before your next push.
+
+
+## 2026-12-19 ~07:50 ET (interim lead): integration is now 8d5fdb96
+- Wind-up voices settled (wolf_growl_1 / spider_hiss_1 as the combat tell; CreatureVoices quiet at the wind-up) and test_overhaul_p6b_live_combat 10/10 (test setup fixes only). Merge 8d5fdb96 before your next push. A trial of five PC lanes sits on branch trial/t39 (not integration yet).
