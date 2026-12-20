@@ -49,6 +49,34 @@ const SHIPYARD_OPS: Array[StringName] = [
 	&"shipyard_admiralty_action", &"shipyard_naval_blockade",
 ]
 
+const VALLEY_WARBAND_OPS: Dictionary = {
+	&"valley_warband_hire": &"warband_hire",
+	&"valley_warband_order": &"warband_order",
+	&"valley_warband_dismiss": &"warband_dismiss",
+	&"valley_warband_muster": &"warband_muster",
+}
+
+const CC_OPS: Array[StringName] = [
+	&"crime_record", &"crime_pay_bounty",
+	&"trial_begin", &"trial_plea", &"trial_resolve",
+	&"disguise_equip", &"disguise_clear", &"disguise_check",
+	&"fence_sell", &"fence_launder_start", &"fence_launder_collect",
+	&"underworld_contract_accept", &"underworld_contract_complete",
+]
+
+const CAMP_OPS: Array[StringName] = [
+	&"camp_deploy", &"camp_cook", &"camp_sharpen", &"camp_night_watch",
+]
+
+const GATHER_OPS: Array[StringName] = [
+	&"gather_forage", &"gather_mine", &"gather_hunt",
+]
+
+const ELECTION_OPS: Array[StringName] = [
+	&"election_stand", &"election_lobby", &"election_bribe",
+	&"election_smear", &"election_speech", &"election_tally",
+]
+
 const REALM_DIRECTIVE_KINDS: Array[String] = [
 	"raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall",
 ]
@@ -62,6 +90,23 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"property_pay_upkeep", CommandOps.Route.SIM, [])
 	CommandOps.register(&"needs_consume", CommandOps.Route.SIM, ["kind"])
 	CommandOps.register(&"needs_rest", CommandOps.Route.SIM, ["hours"])
+	CommandOps.register(&"travel_settlement", CommandOps.Route.SIM, ["to_settlement_id"])
+	CommandOps.register(&"valley_warband_hire", CommandOps.Route.SIM, ["kind"])
+	CommandOps.register(&"valley_warband_order", CommandOps.Route.SIM, ["order"])
+	CommandOps.register(&"valley_warband_dismiss", CommandOps.Route.SIM, ["member"])
+	CommandOps.register(&"valley_warband_muster", CommandOps.Route.SIM, [])
+	CommandOps.register(&"crime_record", CommandOps.Route.SIM, ["deed_kind"])
+	CommandOps.register(&"crime_pay_bounty", CommandOps.Route.SIM, ["amount_cp"])
+	CommandOps.register(&"site_dungeon_progress", CommandOps.Route.SIM, ["site_id", "action"])
+	CommandOps.register(&"camp_deploy", CommandOps.Route.SIM, [])
+	CommandOps.register(&"camp_cook", CommandOps.Route.SIM, ["recipe"])
+	CommandOps.register(&"camp_sharpen", CommandOps.Route.SIM, [])
+	CommandOps.register(&"camp_night_watch", CommandOps.Route.SIM, [])
+	CommandOps.register(&"gather_forage", CommandOps.Route.SIM, [])
+	CommandOps.register(&"gather_mine", CommandOps.Route.SIM, [])
+	CommandOps.register(&"gather_hunt", CommandOps.Route.SIM, [])
+	CcSession.register_ops()
+	ElectionCampaignSim.register_ops()
 
 
 func _init(p_session: Object = null) -> void:
@@ -139,7 +184,23 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 	if op in SHIPYARD_OPS:
 		return _handle_shipyard(cmd)
 
-	# 10. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
+	# 10. Multi-settlement Fast Travel, Valley WarBand (P5), Law/Crime/Trials (CcSession), and Site Dungeons
+	if op == &"travel_settlement":
+		return _handle_travel_settlement(cmd)
+	if VALLEY_WARBAND_OPS.has(op):
+		return _handle_valley_warband(cmd)
+	if op in CC_OPS:
+		return _handle_cc(cmd)
+	if op == &"site_dungeon_progress":
+		return _handle_site_dungeon(cmd)
+	if op in CAMP_OPS:
+		return _handle_campcraft(cmd)
+	if op in GATHER_OPS:
+		return _handle_gather(cmd)
+	if op in ELECTION_OPS:
+		return _handle_election(cmd)
+
+	# 11. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
 	var surf: Variant = _session.get("surfaces")
 	if surf is ValleySurfaces:
 		var vsurf := surf as ValleySurfaces
@@ -334,6 +395,135 @@ func _handle_shipyard(cmd: GameCommand) -> Dictionary:
 	var res: Dictionary = shp.execute_command(cmd)
 	_reconcile_slot_purse(cmd.slot)
 	return res
+
+
+func _handle_travel_settlement(cmd: GameCommand) -> Dictionary:
+	var a: Dictionary = cmd.args
+	var dest := int(a.get("to_settlement_id", 0))
+	var res: Dictionary = _session.call(&"travel_to_settlement", cmd.slot, dest, a)
+	_reconcile_slot_purse(cmd.slot)
+	return res
+
+
+func _handle_valley_warband(cmd: GameCommand) -> Dictionary:
+	var band_v: Variant = _session.call(&"ensure_war_band", cmd.slot)
+	if not (band_v is WarBand):
+		return {"ok": false, "error": "warband not initialized"}
+	var band := band_v as WarBand
+	var mapped: StringName = VALLEY_WARBAND_OPS[cmd.op]
+	var res: Dictionary = band.submit(cmd.slot, mapped, cmd.args, cmd.actor_id)
+	_reconcile_slot_purse(cmd.slot)
+	return res
+
+
+func _handle_cc(cmd: GameCommand) -> Dictionary:
+	_session.call(&"ensure_hub_models", cmd.slot)
+	var cc_v: Variant = _session.get("hub_cc")
+	if not (cc_v is CcSession):
+		return {"ok": false, "error": "hub_cc not initialized"}
+	var cc := cc_v as CcSession
+	var slot := cmd.slot
+	var purse_v: Variant = _session.get("purse")
+	var coin_before := (purse_v as ValleyPurse).coin(slot) if purse_v is ValleyPurse else 0
+	cc.trials.coin_by_slot[slot] = maxi(0, coin_before)
+	cc.current_tick = _current_tick()
+	var res: Dictionary
+	if cmd.op == &"crime_record":
+		var spec := cmd.args.duplicate(true)
+		if not spec.has("tick"):
+			spec["tick"] = cc.current_tick
+		res = cc.trials.record_crime(slot, spec)
+	elif cmd.op == &"crime_pay_bounty":
+		var amt := int(cmd.args.get("amount_cp", 0))
+		var jur := String(cmd.args.get("jurisdiction", ""))
+		res = cc.trials.pay_bounty(slot, amt, jur, cc.current_tick)
+	else:
+		res = cc.execute_command(cmd)
+	var coin_after := int(cc.trials.coin_by_slot.get(slot, coin_before))
+	var delta := coin_after - coin_before
+	if delta != 0:
+		var surf_v: Variant = _session.get("surfaces")
+		if surf_v is ValleySurfaces and (surf_v as ValleySurfaces).has_player(slot):
+			(surf_v as ValleySurfaces).credit_coin(slot, delta)
+	_reconcile_slot_purse(slot)
+	return res
+
+
+func _handle_site_dungeon(cmd: GameCommand) -> Dictionary:
+	var a: Dictionary = cmd.args
+	var sid := String(a.get("site_id", ""))
+	var act := String(a.get("action", ""))
+	var arg: Variant = a.get("arg", "")
+	return _session.call(&"record_site_dungeon_progress", cmd.slot, sid, act, arg) as Dictionary
+
+
+func _handle_campcraft(cmd: GameCommand) -> Dictionary:
+	var cc_v: Variant = _session.call(&"ensure_campcraft_sim", cmd.slot)
+	if not (cc_v is CampcraftHearthSim):
+		return {"ok": false, "error": "campcraft_sim not initialized"}
+	var sim := cc_v as CampcraftHearthSim
+	var a: Dictionary = cmd.args
+	if cmd.op == &"camp_deploy":
+		var sh := String(a.get("shelter", "canvas_ridge_tent"))
+		var r1 := sim.pitch_shelter(cmd.slot, sh)
+		var fuel := String(a.get("fuel", "seasoned_oak"))
+		var ign := String(a.get("ignition", "flint_and_steel"))
+		var r2 := sim.ignite_fire(cmd.slot, fuel, ign, int(a.get("bundles", 2)))
+		return {"ok": bool(r1.get("ok", false)) and bool(r2.get("ok", false)), "shelter": r1, "fire": r2, "error": String(r2.get("error", r1.get("error", "")))}
+	if cmd.op == &"camp_cook":
+		return sim.cook_recipe(cmd.slot, String(a.get("recipe", "venison_pottage")))
+	if cmd.op == &"camp_sharpen":
+		var mode := String(a.get("mode", "blade")).strip_edges().to_lower()
+		if mode == "armour":
+			return sim.patch_armour(cmd.slot)
+		if mode == "bowstring":
+			return sim.wax_bowstring(cmd.slot)
+		if mode == "boots":
+			return sim.tallow_boots(cmd.slot)
+		return sim.hone_blade(cmd.slot)
+	if a.get("watch_plan") is Dictionary and not (a["watch_plan"] as Dictionary).is_empty():
+		sim.assign_watch_roster(cmd.slot, a["watch_plan"])
+	return sim.simulate_night(cmd.slot, a)
+
+
+func _handle_gather(cmd: GameCommand) -> Dictionary:
+	var kind := "forage"
+	if cmd.op == &"gather_mine":
+		kind = "mine"
+	elif cmd.op == &"gather_hunt":
+		kind = "hunt"
+	return _session.call(&"perform_gather_action", cmd.slot, kind, cmd.args) as Dictionary
+
+
+func _handle_election(cmd: GameCommand) -> Dictionary:
+	var el_v: Variant = _session.call(&"ensure_election_sim", cmd.slot)
+	if not (el_v is ElectionCampaignSim):
+		return {"ok": false, "error": "election_sim not initialized"}
+	var el := el_v as ElectionCampaignSim
+	var a: Dictionary = cmd.args
+	var cid := int(a.get("campaign_id", 0))
+	if cid <= 0 and not el.campaigns.is_empty():
+		var ckeys := el.campaigns.keys()
+		ckeys.sort()
+		cid = int(ckeys[0])
+	if cmd.op == &"election_stand":
+		return el.stand_candidate(cmd.slot, cid, String(a.get("platform_id", "low_tax")), int(a.get("rank", 1)), String(a.get("display_name", "Candidate")))
+	if cmd.op == &"election_lobby":
+		return el.lobby_elector(cmd.slot, cid, int(a.get("elector_id", 0)))
+	if cmd.op == &"election_bribe":
+		var offer := maxi(1, int(a.get("offer_units", 25)))
+		var res := el.buy_vote(cmd.slot, cid, int(a.get("elector_id", 0)), offer, int(a.get("witnesses", 0)))
+		if bool(res.get("ok", false)):
+			var surf_v: Variant = _session.get("surfaces")
+			if surf_v is ValleySurfaces and (surf_v as ValleySurfaces).has_player(cmd.slot):
+				(surf_v as ValleySurfaces).credit_coin(cmd.slot, -offer)
+			_reconcile_slot_purse(cmd.slot)
+		return res
+	if cmd.op == &"election_smear":
+		return el.smear_rival(cmd.slot, cid, String(a.get("target_candidate_id", "")), String(a.get("claim_tag", "corruption")), bool(a.get("exposed", false)))
+	if cmd.op == &"election_speech":
+		return el.deliver_speech(cmd.slot, cid, String(a.get("platform_id", "low_tax")))
+	return el.tally_campaign(cid)
 
 
 # ------------------------------------------------------------------ Helpers
