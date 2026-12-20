@@ -22,6 +22,7 @@ var _m9_world: M9WorldState = null
 var world_seed: int = 909
 var current_tick: int = 0
 var law_regime: String = "free"
+var systems_magic_enabled: bool = true
 
 # Per-slot composed spellbooks & selected index: slot (int) -> Array[Dictionary] / int
 var _spellbooks: Dictionary = {}
@@ -82,12 +83,16 @@ func sync_knobs(knobs: Dictionary) -> void:
 		set_law_regime(String(knobs["magic.legality"]))
 	elif knobs.has("magic.law"):
 		set_law_regime(String(knobs["magic.law"]))
+	if knobs.has("systems.magic"):
+		systems_magic_enabled = bool(knobs["systems.magic"])
 	law_morph.apply_knobs(knobs)
 
 
 func apply_knobs(overrides: Dictionary) -> void:
 	if overrides.is_empty():
 		return
+	if overrides.has("systems.magic"):
+		systems_magic_enabled = bool(overrides["systems.magic"])
 	sync_knobs(overrides)
 
 
@@ -127,6 +132,8 @@ func compose_for_slot(
 	opts: Dictionary = {},
 	add_to_book: bool = true
 ) -> Dictionary:
+	if not systems_magic_enabled:
+		return {"ok": false, "error": "magic_disabled"}
 	if player_slot < 0 or player_slot > MAX_SLOT:
 		return {"ok": false, "error": "invalid_slot"}
 	if composer.spellmaking_mode == "off":
@@ -188,6 +195,8 @@ func selected_composed_of(player_slot: int) -> Dictionary:
 # ------------------------------------------------------------------ Validation & Command Execution
 
 func validate_recipe(recipe: Dictionary, knobs: Dictionary, actor_body: Dictionary = {}) -> String:
+	if not systems_magic_enabled or (knobs.has("systems.magic") and not bool(knobs["systems.magic"])):
+		return "magic_disabled"
 	if not bool(recipe.get("ok", false)):
 		return String(recipe.get("error", "invalid recipe"))
 	var sub := String(recipe.get("substance", ""))
@@ -208,12 +217,83 @@ func validate_recipe(recipe: Dictionary, knobs: Dictionary, actor_body: Dictiona
 	return ""
 
 
+func compose_and_cast(
+	player_slot: int,
+	actor_id: int,
+	raw_substance: String,
+	raw_form: String,
+	site: ValleyMatterSite,
+	local_pt: Vector3 = Vector3.ZERO,
+	local_orig: Vector3 = Vector3(0.0, 0.0, -1.0),
+	modifiers: Array = [],
+	opts: Dictionary = {},
+	knobs: Dictionary = {},
+	will_pool: Dictionary = {}
+) -> Dictionary:
+	if knobs.has("systems.magic"):
+		systems_magic_enabled = bool(knobs["systems.magic"])
+	if not systems_magic_enabled:
+		return {"ok": false, "error": "magic_disabled"}
+	var recipe := compose_for_slot(player_slot, raw_substance, raw_form, modifiers, opts, true)
+	if not bool(recipe.get("ok", false)):
+		return recipe
+	if site == null:
+		return {"ok": false, "error": "null_site"}
+	var cmd := GameCommand.make(actor_id, OP_CAST_COMPOSED, {
+		"substance": String(recipe.get("substance", raw_substance)),
+		"form": String(recipe.get("form", raw_form)),
+		"modifiers": modifiers.duplicate(),
+		"reagent": String(opts.get("reagent", "")),
+		"rank": int(opts.get("rank", 3)),
+		"biome_mult": float(opts.get("biome_mult", 1.0)),
+		"with_tutor": bool(opts.get("with_tutor", false)),
+		"point": local_pt,
+		"origin": local_orig,
+	}, player_slot, 0)
+	return execute_on_site(cmd, site, knobs, will_pool)
+
+
+func cast_from_book(
+	player_slot: int,
+	actor_id: int,
+	book_index: int,
+	site: ValleyMatterSite,
+	local_pt: Vector3 = Vector3.ZERO,
+	local_orig: Vector3 = Vector3(0.0, 0.0, -1.0),
+	knobs: Dictionary = {},
+	will_pool: Dictionary = {}
+) -> Dictionary:
+	if knobs.has("systems.magic"):
+		systems_magic_enabled = bool(knobs["systems.magic"])
+	if not systems_magic_enabled:
+		return {"ok": false, "error": "magic_disabled"}
+	var recipe := select_composed(player_slot, book_index)
+	if recipe.is_empty():
+		return {"ok": false, "error": "empty_spellbook"}
+	if site == null:
+		return {"ok": false, "error": "null_site"}
+	var cmd := GameCommand.make(actor_id, OP_CAST_COMPOSED, {
+		"substance": String(recipe.get("substance", "")),
+		"form": String(recipe.get("form", "")),
+		"modifiers": (recipe.get("modifiers", []) as Array).duplicate(),
+		"reagent": String(recipe.get("bound_reagent", "")),
+		"rank": int(recipe.get("rank", 3)),
+		"point": local_pt,
+		"origin": local_orig,
+	}, player_slot, 0)
+	return execute_on_site(cmd, site, knobs, will_pool)
+
+
 func execute_on_site(
 	cmd: GameCommand,
 	site: ValleyMatterSite,
 	knobs: Dictionary,
 	will_pool: Dictionary
 ) -> Dictionary:
+	if knobs.has("systems.magic"):
+		systems_magic_enabled = bool(knobs["systems.magic"])
+	if not systems_magic_enabled:
+		return {"ok": false, "error": "magic_disabled"}
 	if cmd == null or cmd.op != OP_CAST_COMPOSED:
 		return {"ok": false, "error": "not a composed cast"}
 	var slot := cmd.slot
@@ -816,6 +896,7 @@ func export_state_dict() -> Dictionary:
 		"world_seed_i64": RealmRng.to_hex64(world_seed),
 		"current_tick_i64": RealmRng.to_hex64(current_tick),
 		"law_regime": law_regime,
+		"systems_magic_enabled": systems_magic_enabled,
 		"next_rune_id": _next_rune_id,
 		"next_ward_id": _next_ward_id,
 		"next_cast_seq": _next_cast_seq,
@@ -904,6 +985,7 @@ func import_state_dict(raw: Variant) -> Dictionary:
 	world_seed = int(p_seed["value"])
 	current_tick = int(p_tick["value"])
 	set_law_regime(String(d.get("law_regime", "free")))
+	systems_magic_enabled = bool(d.get("systems_magic_enabled", true))
 	_next_rune_id = maxi(1, int(d.get("next_rune_id", 1)))
 	_next_ward_id = maxi(1, int(d.get("next_ward_id", 1)))
 	_next_cast_seq = maxi(1, int(d.get("next_cast_seq", 1)))

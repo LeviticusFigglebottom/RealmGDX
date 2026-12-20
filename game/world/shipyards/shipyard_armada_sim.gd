@@ -156,6 +156,7 @@ var current_day: int = 0
 var current_year: int = 104
 var chronicle_bound: bool = false
 var chronicle_state_hash: String = ""
+var systems_naval_enabled: bool = true
 
 var crown_admiralty_treasury_cp: int = 5000
 
@@ -285,6 +286,13 @@ func attach_notice_feed(feed: NoticeFeed) -> void:
 		for sl: int in _sorted_int_keys(slots):
 			if NoticeFeed.is_valid_slot(sl) and not notice_feed.has_slot(sl):
 				notice_feed.register_slot(sl)
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("systems.naval"):
+		systems_naval_enabled = bool(overrides["systems.naval"])
 
 
 func set_tick(new_tick: int) -> void:
@@ -574,6 +582,8 @@ func execute_command(cmd: GameCommand) -> Dictionary:
 
 
 func submit_command(slot_id: int, op: StringName, args: Dictionary) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var chk := CommandOps.check_args(op, args)
 	if chk != "":
 		return {"ok": false, "error": chk}
@@ -613,6 +623,8 @@ func lay_keel(
 	timber_grade: String,
 	ship_name: String = ""
 ) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	if not has_slot(slot_id):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not dockyards.has(dockyard_id):
@@ -748,6 +760,8 @@ func lay_keel(
 
 @warning_ignore("integer_division")
 func advance_or_launch(slot_id: int, vessel_id: int, action: String) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	if not has_slot(slot_id):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not vessels.has(vessel_id):
@@ -938,6 +952,8 @@ func apply_voyage_wear(
 	days_at_sea: int = 12,
 	weather_override: String = ""
 ) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	if not has_slot(slot_id):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not vessels.has(vessel_id):
@@ -1035,6 +1051,8 @@ func apply_voyage_wear(
 ## and full un-fouled sail speed!
 @warning_ignore("integer_division")
 func careen_refit(slot_id: int, vessel_id: int, dockyard_id: int = 0) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	if not has_slot(slot_id):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not vessels.has(vessel_id):
@@ -1121,6 +1139,8 @@ func careen_refit(slot_id: int, vessel_id: int, dockyard_id: int = 0) -> Diction
 # ==============================================================================
 
 func admiralty_action(slot_id: int, action: String, args: Dictionary) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	if not has_slot(slot_id):
 		return {"ok": false, "error": "inactive_player_slot"}
 	var act := action.strip_edges().to_lower()
@@ -1420,6 +1440,8 @@ func _cmd_raid_merchant(slot_id: int, args: Dictionary) -> Dictionary:
 
 @warning_ignore("integer_division")
 func naval_blockade(slot_id: int, vessel_id: int, target_port_id: int, action: String) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	if not has_slot(slot_id):
 		return {"ok": false, "error": "inactive_player_slot"}
 	if not vessels.has(vessel_id):
@@ -1837,6 +1859,7 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"current_year": current_year,
 		"chronicle_bound": chronicle_bound,
 		"chronicle_state_hash": chronicle_state_hash,
+		"systems_naval_enabled": systems_naval_enabled,
 		"crown_admiralty_treasury_cp": crown_admiralty_treasury_cp,
 		"next_dockyard_seq": next_dockyard_seq,
 		"next_vessel_seq": next_vessel_seq,
@@ -1901,6 +1924,7 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	current_year = int(d["current_year"])
 	chronicle_bound = bool(d.get("chronicle_bound", false))
 	chronicle_state_hash = String(d.get("chronicle_state_hash", ""))
+	systems_naval_enabled = bool(d.get("systems_naval_enabled", true))
 	crown_admiralty_treasury_cp = int(d["crown_admiralty_treasury_cp"])
 	next_dockyard_seq = int(d["next_dockyard_seq"])
 	next_vessel_seq = int(d["next_vessel_seq"])

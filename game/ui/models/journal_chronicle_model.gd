@@ -7,6 +7,7 @@ extends SessionCardsModel
 ## Quest acceptance routes strictly through `ValleySession.accept_quest_via_bus(player_slot, quest_id)`.
 
 const FORMAT := "realm-journal-chronicle-model/1"
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 
 
 func _init(p_session: Object, p_slot: int = 0, p_strings: UiStrings = null) -> void:
@@ -51,6 +52,22 @@ func _notice_feed() -> NoticeFeed:
 		return null
 	var nf: Variant = session.get(&"notice_feed")
 	return nf as NoticeFeed if nf is NoticeFeed else null
+
+
+func hint_mode() -> String:
+	if session != null:
+		var ov := _JourneyKnobs.overrides_of(session)
+		if ov.has("quests.journal_hints"):
+			return QuestDirector.normalize_journal_hint_mode(ov["quests.journal_hints"], "light")
+		var qd := _quest_director()
+		if qd != null:
+			return qd.journal_hint_mode()
+		var qsub: Variant = session.get(&"quests")
+		if qsub is Object and qsub != null:
+			var kh: Variant = (qsub as Object).get(&"knob_journal_hints")
+			if kh != null:
+				return QuestDirector.normalize_journal_hint_mode(kh, "light")
+	return "light"
 
 
 func _current_settlement_id() -> int:
@@ -119,6 +136,9 @@ func orientation_card() -> Dictionary:
 	var title := String(b.get("title", "")).strip_edges()
 	if title == "":
 		title = t("journal.orientation.title")
+	var mode := hint_mode()
+	var hints_vis := mode != "off"
+	var detailed := mode == "full"
 	var lines: Array = [
 		t("journal.orientation.step_line", {"step": step_idx + 1, "total": step_tot}),
 	]
@@ -126,10 +146,10 @@ func orientation_card() -> Dictionary:
 	if body != "":
 		lines.append(body)
 	var chk_line := String(b.get("checklist", "")).strip_edges()
-	if chk_line != "":
+	if hints_vis and chk_line != "":
 		lines.append(chk_line)
 	var hint := String(b.get("hint_resolved", "")).strip_edges()
-	if hint != "":
+	if hints_vis and hint != "":
 		lines.append(hint)
 	var pending := line.offer_pending(player_slot)
 	var st := status("info", "journal.orientation.offered") if pending else status("active", "journal.orientation.active")
@@ -140,7 +160,14 @@ func orientation_card() -> Dictionary:
 	c["flavour"] = line.flavour(player_slot)
 	c["eyebrow"] = String(b.get("eyebrow", ""))
 	c["offer_pending"] = pending
-	c["checklist"] = line.checklist(player_slot)
+	c["checklist"] = line.checklist(player_slot) if hints_vis else []
+	c["hint_mode"] = mode
+	c["hints_visible"] = hints_vis
+	c["detailed_hints"] = detailed
+	if detailed:
+		c["hint_text"] = hint
+		c["checklist_line"] = chk_line
+		c["objective_detail"] = String(b.get("objective", body)).strip_edges()
 	return c
 
 
@@ -150,6 +177,10 @@ func active_quest_cards() -> Array:
 	var ql := _quest_log()
 	if ql == null or not ql.has_slot(player_slot):
 		return out
+	var mode := hint_mode()
+	var hints_vis := mode != "off"
+	var detailed := mode == "full"
+	var qd := _quest_director()
 	var pinned_id := ql.get_pinned_quest_id(player_slot)
 	for e: Dictionary in ql.get_entries(player_slot, "active"):
 		var qid := String(e.get("quest_id", ""))
@@ -158,6 +189,7 @@ func active_quest_cards() -> Array:
 			title = t("journal.quest.untitled")
 		var obj := String(e.get("objective", "")).strip_edges()
 		var place := String(e.get("settlement_name", "")).strip_edges()
+		var giver := String(e.get("giver_name", "")).strip_edges()
 		var clock_kind := String(e.get("clock_kind", "standard"))
 		var days := maxi(0, int(e.get("days_remaining", 0)))
 		var urgency := String(e.get("urgency_tier", "calm"))
@@ -167,12 +199,14 @@ func active_quest_cards() -> Array:
 		var lines: Array = []
 		if obj != "":
 			lines.append(obj)
-		if place != "":
+		if hints_vis and place != "":
 			lines.append(t("journal.quest.place_line", {"place": place}))
-		if clock_kind != "none":
+		if hints_vis and clock_kind != "none":
 			lines.append(tp("calendar.days_remaining", days))
-		if comp != "":
+		if hints_vis and comp != "":
 			lines.append(t("journal.quest.complication", {"note": comp}))
+		if detailed and giver != "":
+			lines.append(t("journal.offer.giver_line", {"giver": giver}))
 		if is_pinned:
 			lines.append(t("journal.quest.pinned"))
 
@@ -182,11 +216,26 @@ func active_quest_cards() -> Array:
 		c["situation_kind"] = String(e.get("situation_kind", ""))
 		c["settlement_id"] = int(e.get("settlement_id", 0))
 		c["settlement_name"] = place
-		c["giver_name"] = String(e.get("giver_name", ""))
+		c["giver_name"] = giver
 		c["days_remaining"] = days
 		c["urgency_tier"] = urgency
 		c["pinned"] = is_pinned
 		c["player_linked"] = bool(e.get("player_linked", false))
+		c["hint_mode"] = mode
+		c["hints_visible"] = hints_vis
+		c["detailed_hints"] = detailed
+		var live_q: Dictionary = qd.get_quest(qid) if qd != null else {}
+		if detailed:
+			var surf: Dictionary = live_q.get("surfaces", {}) if live_q.get("surfaces") is Dictionary else {}
+			var clk: Dictionary = live_q.get("clock", {}) if live_q.get("clock") is Dictionary else {}
+			c["hint_text"] = qd.format_quest_hint(live_q, mode) if (qd != null and not live_q.is_empty()) else obj
+			c["clock_stage"] = String(clk.get("stage", ""))
+			c["approaches"] = (surf.get("approaches", []) as Array).duplicate(true) if surf.get("approaches") is Array else []
+			c["notes"] = (e.get("notes", []) as Array).duplicate(true) if e.get("notes") is Array else []
+		elif hints_vis:
+			c["hint_text"] = qd.format_quest_hint(live_q, mode) if (qd != null and not live_q.is_empty()) else obj
+		else:
+			c["hint_text"] = ""
 		out.append(c)
 	return out
 
@@ -477,6 +526,7 @@ func snapshot(settlement_id: int = 0) -> Dictionary:
 	return {
 		"format": FORMAT,
 		"slot": player_slot,
+		"hint_mode": hint_mode(),
 		"orientation": orientation_card(),
 		"active_quests": active_quest_cards(),
 		"notice_board": notice_board_cards(),

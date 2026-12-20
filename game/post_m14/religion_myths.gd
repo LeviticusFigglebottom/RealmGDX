@@ -138,6 +138,7 @@ const BEAT_PROSE := {
 var world_seed: int = 1401
 var current_tick: int = 0
 var notice_feed: NoticeFeed = null
+var systems_religion_enabled: bool = true
 
 # Loaded canonical data from data/cultures/{_religion,_myth}.json
 var religion_data: Dictionary = {}
@@ -167,6 +168,13 @@ func _init(p_world_seed: int = 1401, p_notice_feed: NoticeFeed = null) -> void:
 	notice_feed = p_notice_feed
 	_load_canonical_data()
 	register_command_ops()
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("systems.religion"):
+		systems_religion_enabled = bool(overrides["systems.religion"])
 
 
 static func register_command_ops() -> bool:
@@ -300,6 +308,8 @@ func found_faith(
 	doctrines_raw: Dictionary,
 	opts: Dictionary = {}
 ) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	var clean_name := name.strip_edges()
 	if clean_name.is_empty():
 		return {"ok": false, "error": "empty_faith_name"}
@@ -371,6 +381,8 @@ func found_faith(
 
 ## Seeds orthodox faiths deterministically from a live C++ Chronicle world.
 func seed_from_chronicle(chronicle_obj: Object, culture_cycle: Array[String] = []) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled", "faith_ids": [] as Array[int], "count": 0}
 	if chronicle_obj == null or not chronicle_obj.has_method(&"get_realms"):
 		return {"ok": false, "error": "invalid_chronicle"}
 	var default_cycle: Array[String] = ["imperial", "hearthfolk", "fjordfolk", "clanfolk"]
@@ -471,6 +483,8 @@ static func _derive_faith_name(cid: String, realm_name: String, realm_id: int) -
 ## Generates a canonical 7-beat creation myth from data/cultures/_myth.json anchored to
 ## real Chronicle settlements and founders!
 func generate_creation_myth(faith_id: int, chronicle_obj: Object = null, extra_ctx: Dictionary = {}) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	if not faiths.has(faith_id):
 		return {"ok": false, "error": "unknown_faith_id"}
 	var f: Dictionary = faiths[faith_id]
@@ -618,6 +632,8 @@ func anchor_historical_canon(
 	settlement_dict: Dictionary,
 	slot: int = -1
 ) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	if not faiths.has(faith_id):
 		return {"ok": false, "error": "unknown_faith_id"}
 	if not (kind in ["hero_legend", "martyr_legend", "miracle_canon"]):
@@ -688,6 +704,8 @@ func anchor_historical_canon(
 ## Automatically scans live C++ Chronicle events & notables to canonize real historical
 ## Hero Legends, Martyr Legends, and Miracle Canons anchored to actual Chronicle IDs!
 func ingest_chronicle_legends(chronicle_obj: Object, faith_id: int, max_entries: int = 3) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled", "myth_ids": [] as Array[int], "count": 0}
 	if chronicle_obj == null or not faiths.has(faith_id):
 		return {"ok": false, "error": "invalid_chronicle_or_faith"}
 	var evs: Array = chronicle_obj.call(&"events_since", 0, 0.0, true)
@@ -751,6 +769,8 @@ func enshrine_relic(
 	tier: int = 2,
 	slot: int = -1
 ) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	if not faiths.has(faith_id):
 		return {"ok": false, "error": "unknown_faith_id"}
 	var clean_name := relic_name.strip_edges()
@@ -802,6 +822,16 @@ func enshrine_relic(
 
 
 func compute_relic_veneration(settlement_id: int) -> Dictionary:
+	if not systems_religion_enabled:
+		return {
+			"settlement_id": settlement_id,
+			"relic_count": 0,
+			"pilgrim_morale_bp": 0,
+			"unrest_dampen_bp": 0,
+			"sanctity_ward_bp": 0,
+			"iconoclast_penalties": 0,
+			"religion_disabled": true,
+		}
 	var morale_bp := 0
 	var unrest_bp := 0
 	var ward_bp := 0
@@ -833,6 +863,8 @@ func compute_relic_veneration(settlement_id: int) -> Dictionary:
 
 ## Pure integer computation of schism pressure from doctrine distance + local crises + zeal + structure rate.
 func compute_schism_pressure(faith_id: int, local_doctrines: Dictionary, crisis_factors: Dictionary = {}) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	if not faiths.has(faith_id):
 		return {"ok": false, "error": "unknown_faith_id"}
 	var f: Dictionary = faiths[faith_id]
@@ -873,6 +905,8 @@ func evaluate_and_trigger_schism(
 	crisis_factors: Dictionary = {},
 	slot: int = -1
 ) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	var calc := compute_schism_pressure(faith_id, local_doctrines, crisis_factors)
 	if not bool(calc["ok"]):
 		return calc
@@ -983,6 +1017,8 @@ func accuse_heresy(
 	target_name: String = "",
 	evidence_strength: int = 50
 ) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	if not _slots.has(slot):
 		return {"ok": false, "error": "unregistered_slot"}
 	if not faiths.has(faith_id):
@@ -1114,6 +1150,8 @@ func _push_notice_event(slot: int, event_kind: String, settlement_id: int, text:
 func execute_command(cmd: GameCommand) -> Dictionary:
 	if cmd == null:
 		return {"ok": false, "error": "null_command"}
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
 	var args: Dictionary = cmd.args
 	match cmd.op:
 		&"pm14_found_faith":
@@ -1291,6 +1329,7 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"format": SCHEMA_FORMAT,
 		"world_seed_i64": RealmRng.to_hex64(world_seed),
 		"current_tick_i64": RealmRng.to_hex64(current_tick),
+		"systems_religion_enabled": systems_religion_enabled,
 		"next_faith_serial": _next_faith_serial,
 		"next_myth_serial": _next_myth_serial,
 		"next_relic_serial": _next_relic_serial,
@@ -1528,6 +1567,7 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	# Atomic commit
 	world_seed = int(p_seed["value"])
 	current_tick = int(p_tick["value"])
+	systems_religion_enabled = bool(d.get("systems_religion_enabled", true))
 	_next_faith_serial = maxi(1, int(d.get("next_faith_serial", 1)))
 	_next_myth_serial = maxi(1, int(d.get("next_myth_serial", 1)))
 	_next_relic_serial = maxi(1, int(d.get("next_relic_serial", 1)))

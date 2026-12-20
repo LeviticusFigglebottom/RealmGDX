@@ -379,6 +379,7 @@ const CONSTELLATION_CATALOG := {
 var world_seed: int = 1
 var current_tick: int = 0
 var weather_state: String = "clear"
+var knob_night_bonus: float = 1.0
 
 var _node_offset: int = 0
 var _comet_offset: int = 0
@@ -540,6 +541,34 @@ func attach_notice_feed(p_feed: NoticeFeed) -> void:
 	if notice_feed != null:
 		for s: int in active_slots():
 			notice_feed.register_slot(s)
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("monsters.night_bonus"):
+		var raw_nb: Variant = overrides["monsters.night_bonus"]
+		if (raw_nb is float or raw_nb is int) and not (raw_nb is bool) and is_finite(float(raw_nb)):
+			knob_night_bonus = clampf(float(raw_nb), 0.0, 3.0)
+
+
+@warning_ignore("integer_division")
+func _scale_nocturnal_surge_bps(base_mult_bps: int) -> int:
+	if is_equal_approx(knob_night_bonus, 1.0) or base_mult_bps <= BPS_SCALE:
+		return base_mult_bps
+	var night_bps := clampi(int(round(knob_night_bonus * float(BPS_SCALE))), 0, 30000)
+	return BPS_SCALE + ((base_mult_bps - BPS_SCALE) * night_bps) / BPS_SCALE
+
+
+@warning_ignore("integer_division")
+func nocturnal_threat_mult_bps(tick_override: int = -1) -> int:
+	var t := tick_override if tick_override >= 0 else current_tick
+	var hour := posmod(t, TICKS_PER_DAY) / TICKS_PER_HOUR
+	var is_night := (hour <= 4 or hour >= 21)
+	if not is_night or is_equal_approx(knob_night_bonus, 1.0):
+		return BPS_SCALE
+	var night_bps := clampi(int(round(knob_night_bonus * float(BPS_SCALE))), 0, 30000)
+	return clampi(5000 + (night_bps / 2), 5000, 20000)
 
 
 # ===================================================================== Slot Lifecycle (2P Isolated)
@@ -717,6 +746,9 @@ func evaluate_celestial_events_for_day(total_days: int) -> Dictionary:
 		predator_aggression_bps = maxi(predator_aggression_bps, 11500)
 		faith_zeal_delta += 12
 		prophecy_resonance_bps = maxi(prophecy_resonance_bps, 6800)
+
+	undead_threat_mult_bps = _scale_nocturnal_surge_bps(undead_threat_mult_bps)
+	predator_aggression_bps = _scale_nocturnal_surge_bps(predator_aggression_bps)
 
 	return {
 		"total_days": total_days,
@@ -992,12 +1024,14 @@ func apply_to_stealth_sim(stealth_sim: StealthSim, tick_override: int = -1, weat
 
 
 ## Couples Blood Moon / Solar Eclipse / Comet threat surges directly into a live `LairSim`!
+@warning_ignore("integer_division")
 func apply_to_lair_sim(lair_sim: LairSim, base_pressure: float = 1.2, base_raid_rate: float = 1.25, tick_override: int = -1) -> Dictionary:
 	var t := tick_override if tick_override >= 0 else current_tick
 	var total_days := _floor_div(t, TICKS_PER_DAY)
 	var ev := evaluate_celestial_events_for_day(total_days)
-	var mult := float(int(ev["undead_threat_mult_bps"])) / float(BPS_SCALE)
-	var pred_mult := float(int(ev["predator_aggression_bps"])) / float(BPS_SCALE)
+	var night_bps := nocturnal_threat_mult_bps(t)
+	var mult := float((int(ev["undead_threat_mult_bps"]) * night_bps) / BPS_SCALE) / float(BPS_SCALE)
+	var pred_mult := float((int(ev["predator_aggression_bps"]) * night_bps) / BPS_SCALE) / float(BPS_SCALE)
 	var new_pressure := snappedf(base_pressure * mult, 0.001)
 	var new_raid_rate := snappedf(base_raid_rate * pred_mult, 0.001)
 	if lair_sim != null:
@@ -1007,19 +1041,23 @@ func apply_to_lair_sim(lair_sim: LairSim, base_pressure: float = 1.2, base_raid_
 		"ok": lair_sim != null,
 		"primary_omen": String(ev["primary_omen"]),
 		"is_blood_moon": bool(ev["is_blood_moon"]),
-		"undead_threat_mult_bps": int(ev["undead_threat_mult_bps"]),
-		"predator_aggression_bps": int(ev["predator_aggression_bps"]),
+		"undead_threat_mult_bps": (int(ev["undead_threat_mult_bps"]) * night_bps) / BPS_SCALE,
+		"predator_aggression_bps": (int(ev["predator_aggression_bps"]) * night_bps) / BPS_SCALE,
+		"nocturnal_mult_bps": night_bps,
+		"knob_night_bonus": knob_night_bonus,
 		"knob_pressure": new_pressure,
 		"knob_raid_rate": new_raid_rate,
 	}
 
 
 ## Computes & reports Blood Moon / Eclipse apex surge modifiers for a live `BossEncounterSim`!
+@warning_ignore("integer_division")
 func apply_to_boss_sim(boss_sim: BossEncounterSim, tick_override: int = -1) -> Dictionary:
 	var t := tick_override if tick_override >= 0 else current_tick
 	var total_days := _floor_div(t, TICKS_PER_DAY)
 	var ev := evaluate_celestial_events_for_day(total_days)
-	var base_mult_bps := int(ev["undead_threat_mult_bps"])
+	var night_bps := nocturnal_threat_mult_bps(t)
+	var base_mult_bps := (int(ev["undead_threat_mult_bps"]) * night_bps) / BPS_SCALE
 	var per_boss: Array[Dictionary] = []
 
 	if boss_sim != null:
@@ -1030,7 +1068,7 @@ func apply_to_boss_sim(boss_sim: BossEncounterSim, tick_override: int = -1) -> D
 			# Undead Barrow Wight surges hardest under a Blood Moon!
 			var boss_mult_bps := base_mult_bps
 			if bool(ev["is_blood_moon"]) and arch == "barrow_wight":
-				boss_mult_bps = 18500
+				boss_mult_bps = (_scale_nocturnal_surge_bps(18500) * night_bps) / BPS_SCALE
 			var base_atk := int(b.get("base_attack_dmg", 34))
 			var surged_atk := int((base_atk * boss_mult_bps) / BPS_SCALE)
 			per_boss.append({
@@ -1047,6 +1085,7 @@ func apply_to_boss_sim(boss_sim: BossEncounterSim, tick_override: int = -1) -> D
 		"primary_omen": String(ev["primary_omen"]),
 		"is_blood_moon": bool(ev["is_blood_moon"]),
 		"undead_threat_mult_bps": base_mult_bps,
+		"nocturnal_mult_bps": night_bps,
 		"boss_surges": per_boss,
 	}
 
@@ -1054,6 +1093,15 @@ func apply_to_boss_sim(boss_sim: BossEncounterSim, tick_override: int = -1) -> D
 ## Couples Blood Moon / Solar Eclipse / Comet prophecy omens into a live `ReligionMythsSim`!
 ## Elevates active faiths' `doctrines["zeal"]` and `schism_pressure` deterministically.
 func apply_to_religion_sim(religion_sim: ReligionMythsSim, tick_override: int = -1) -> Dictionary:
+	if religion_sim != null and not religion_sim.systems_religion_enabled:
+		return {
+			"ok": false,
+			"error": "religion_disabled",
+			"primary_omen": "",
+			"zeal_delta": 0,
+			"prophecy_resonance_bps": 0,
+			"affected_faiths": [] as Array[Dictionary],
+		}
 	var t := tick_override if tick_override >= 0 else current_tick
 	var total_days := _floor_div(t, TICKS_PER_DAY)
 	var ev := evaluate_celestial_events_for_day(total_days)
@@ -1474,6 +1522,7 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"world_seed": world_seed,
 		"current_tick": current_tick,
 		"weather_state": weather_state,
+		"knob_night_bonus_bps": clampi(int(round(knob_night_bonus * float(BPS_SCALE))), 0, 30000),
 		"node_offset": _node_offset,
 		"comet_offset": _comet_offset,
 		"comet_period": _comet_period,
@@ -1514,6 +1563,7 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	world_seed = int(d.get("world_seed", 4201))
 	current_tick = int(d.get("current_tick", 0))
 	weather_state = _sanitize_weather(String(d.get("weather_state", "clear")))
+	knob_night_bonus = clampf(float(int(d.get("knob_night_bonus_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 3.0)
 	_node_offset = int(d.get("node_offset", 0))
 	_comet_offset = int(d.get("comet_offset", 0))
 	_comet_period = clampi(int(d.get("comet_period", 247)), 180, 360)

@@ -79,6 +79,7 @@ const REMEDIES := {
 var world_seed: int = 1
 var mode: StringName = MODE_FULL
 var disease_virulence: float = 1.0
+var systems_plague_enabled: bool = true
 var needs_sim: NeedsSim
 var notice_feed: NoticeFeed = null
 var _slots: Dictionary = {}   # valid player_slot (0..254) -> Dictionary
@@ -96,6 +97,8 @@ func apply_knobs(overrides: Dictionary) -> void:
 		return
 	if overrides.has("people.disease_virulence"):
 		disease_virulence = clampf(_finite_float(overrides["people.disease_virulence"], 1.0), 0.0, 3.0)
+	if overrides.has("systems.plague"):
+		systems_plague_enabled = bool(overrides["systems.plague"])
 
 
 static func is_valid_slot(player_slot: int) -> bool:
@@ -350,6 +353,8 @@ func tick_hours(player_slot: int, hours_dt: float, env: Dictionary = {}) -> Dict
 
 ## Attempts deterministic disease exposure via canonical `RealmRng.STREAM_PLR_DISEASE`.
 func expose_slot(player_slot: int, disease_id: String, probability: float, tick: int = 0, settlement_id: int = 1) -> Dictionary:
+	if not systems_plague_enabled:
+		return {"ok": true, "contracted": false, "infected": false, "reason": "plague_disabled"}
 	if not is_valid_slot(player_slot):
 		return {"ok": false, "contracted": false, "error": "invalid_slot"}
 	if not DISEASES.has(disease_id):
@@ -381,6 +386,8 @@ func expose_slot(player_slot: int, disease_id: String, probability: float, tick:
 
 ## Contagion check from an infected `from_slot` to `to_slot` at `distance_m`.
 func check_contagion(from_slot: int, to_slot: int, distance_m: float, tick: int = 0, settlement_id: int = 1) -> Dictionary:
+	if not systems_plague_enabled:
+		return {"ok": true, "infected": false, "transmitted": [] as Array[String], "reason": "plague_disabled"}
 	if not is_valid_slot(from_slot) or not is_valid_slot(to_slot) or from_slot == to_slot:
 		return {"ok": false, "transmitted": []}
 	var src := ensure_slot(from_slot)

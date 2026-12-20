@@ -14,6 +14,15 @@ extends RefCounted
 const SCHEMA_VERSION := 1
 const STAGE_THRESHOLDS := [0.10, 0.35, 0.70, 1.00]
 const STAGE_NAMES := ["sign", "occupied", "established", "infested", "overflowing"]
+const PRESSURE_ENUM_MAP := {
+	"none": 0.0,
+	"low": 0.5,
+	"medium": 1.0,
+	"high": 1.6,
+	"very_high": 2.5,
+}
+const DAYS_PER_YEAR := 360
+const SPRING_DAYS := 90
 
 var monster_data: MonsterData
 var world_seed: int = 1
@@ -27,6 +36,8 @@ var knob_lair_growth: float = 1.25
 var knob_raid_rate: float = 1.25
 var knob_sim_coupling: float = 1.0
 var knob_recolonize_days: int = 1095
+var knob_brood_pulse: bool = true
+var systems_monsters_enabled: bool = true
 
 var lairs_by_id: Dictionary = {}              # int lair_id -> Dictionary
 var settlements_by_id: Dictionary = {}        # int settlement_id -> Dictionary
@@ -58,6 +69,44 @@ static func register_command_ops() -> void:
 func bind_chronicle(p_chronicle: Object, p_default_place_id: int = 0) -> void:
 	chronicle = p_chronicle
 	chronicle_place_id = p_default_place_id
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("monsters.pressure"):
+		var raw_p: Variant = overrides["monsters.pressure"]
+		if raw_p is String or raw_p is StringName:
+			var key := String(raw_p).strip_edges().to_lower()
+			if PRESSURE_ENUM_MAP.has(key):
+				knob_pressure = clampf(float(PRESSURE_ENUM_MAP[key]), 0.0, 2.5)
+			elif key.is_valid_float():
+				knob_pressure = clampf(key.to_float(), 0.0, 2.5)
+		else:
+			knob_pressure = clampf(_safe_float(raw_p, knob_pressure), 0.0, 2.5)
+	if overrides.has("monsters.lair_growth"):
+		knob_lair_growth = clampf(_safe_float(overrides["monsters.lair_growth"], knob_lair_growth), 0.0, 3.0)
+	if overrides.has("monsters.raid_rate"):
+		knob_raid_rate = clampf(_safe_float(overrides["monsters.raid_rate"], knob_raid_rate), 0.0, 3.0)
+		var l_ids := lairs_by_id.keys()
+		l_ids.sort()
+		for lid_var in l_ids:
+			var lid := int(lid_var)
+			var l: Dictionary = lairs_by_id[lid]
+			if not bool(l.cleared):
+				if knob_raid_rate <= 0.0:
+					l["days_until_raid"] = -1
+				else:
+					l["days_until_raid"] = _draw_raid_interval(lid, float(l.raid_propensity), float(l.food_supply), 1.0, int(l.tier))
+	if overrides.has("monsters.sim_coupling"):
+		knob_sim_coupling = clampf(_safe_float(overrides["monsters.sim_coupling"], knob_sim_coupling), 0.0, 2.0)
+	if overrides.has("monsters.recolonize_years"):
+		var yrs := clampf(_safe_float(overrides["monsters.recolonize_years"], float(knob_recolonize_days) / float(DAYS_PER_YEAR)), 0.0, 20.0)
+		knob_recolonize_days = int(round(yrs * float(DAYS_PER_YEAR)))
+	if overrides.has("monsters.brood_pulse"):
+		knob_brood_pulse = bool(overrides["monsters.brood_pulse"])
+	if overrides.has("systems.monsters"):
+		systems_monsters_enabled = bool(overrides["systems.monsters"])
 
 
 ## GameSession subsystem hooks (`LAIR` mixed-scope chunk: section 255 shared + per-slot 0..N-1).
@@ -176,7 +225,7 @@ func add_lair(lair_id: int, species_id: String, lair_kind: String, pos_km: Vecto
 		"party_strength_per_head": snappedf(float(world_p.get("party_strength_per_head", 0.6)), 0.001),
 		"species_tier": int(sp.get("tier", 1)),
 		"growth_accum": 0.0,
-		"days_until_raid": _draw_raid_interval(lair_id, raid_prop, safe_food, 1.0, tier),
+		"days_until_raid": _draw_raid_interval(lair_id, raid_prop, safe_food, 1.0, tier) if knob_raid_rate > 0.0 else -1,
 		"notable_promoted": tier >= 3,
 		"notable_name": _notable_name(lair_id, species_id) if tier >= 3 else "",
 		"cleared": false,
@@ -261,6 +310,27 @@ func step_days(num_days: int) -> Array[Dictionary]:
 
 func step_day() -> Dictionary:
 	day += 1
+	if not systems_monsters_enabled:
+		var inert_pop := 0
+		var inert_active := 0
+		var inert_ids := lairs_by_id.keys()
+		inert_ids.sort()
+		for lid_var in inert_ids:
+			var l: Dictionary = lairs_by_id[int(lid_var)]
+			if not bool(l.cleared):
+				inert_active += 1
+				inert_pop += int(l.population)
+		return {
+			"day": day,
+			"active_lairs": inert_active,
+			"total_population": inert_pop,
+			"total_pressure": 0.0,
+			"raids_dispatched_today": 0,
+			"raids_resolved_today": 0,
+			"total_parties": parties_by_id.size(),
+			"active_situations": _count_active_situations(),
+			"monsters_disabled": true,
+		}
 	var day_raids_dispatched := 0
 	var day_raids_resolved := 0
 
@@ -295,6 +365,8 @@ func step_day() -> Dictionary:
 		var lair: Dictionary = lairs_by_id[lid]
 		if bool(lair.cleared):
 			lair["days_since_cleared"] = int(lair.days_since_cleared) + 1
+			if knob_recolonize_days >= 0 and int(lair.days_since_cleared) >= knob_recolonize_days and knob_pressure > 0.0:
+				_recolonize_lair(lair)
 			continue
 
 		var pop := int(lair.population)
@@ -306,8 +378,11 @@ func step_day() -> Dictionary:
 			var noise := 0.85 + RealmRng.draw_f01(world_seed, lid, RealmRng.STREAM_MON_LAIR_GROWTH, day, 0) * 0.30
 			var daily_rate := (r_rate / 12.0) * 1.45
 			var logistic := daily_rate * float(pop) * (1.0 - float(pop) / float(cap)) * food * knob_pressure * knob_lair_growth * noise
-			var stir := (0.04 * float(cap) / 7.0) * knob_lair_growth if (day % 7 == 0) else 0.0
-			var acc := float(lair.growth_accum) + logistic + stir
+			var brood_pulse := 0.0
+			if knob_brood_pulse and posmod(day - 1, DAYS_PER_YEAR) < SPRING_DAYS:
+				brood_pulse = logistic * 0.5
+			var stir := (0.04 * float(cap) / 7.0) * knob_lair_growth if (day % 7 == 0 and knob_pressure > 0.0) else 0.0
+			var acc := float(lair.growth_accum) + logistic + brood_pulse + stir
 			var gain := int(floor(acc))
 			if gain > 0:
 				pop = mini(cap, pop + gain)
@@ -318,7 +393,8 @@ func step_day() -> Dictionary:
 		if r_rate <= 0.0 and pop < cap and day % 15 == 0 and knob_sim_coupling > 0.0:
 			var sp_id := String(lair.species)
 			if sp_id == "skeleton" or sp_id == "restless_ghost":
-				pop = mini(cap, pop + 1)
+				var sim_gain := maxi(1, int(round(knob_sim_coupling)))
+				pop = mini(cap, pop + sim_gain)
 				lair["population"] = pop
 
 		var tier := _compute_stage(pop, cap)
@@ -330,7 +406,7 @@ func step_day() -> Dictionary:
 			lair["notable_name"] = _notable_name(lid, String(lair.species))
 
 		var active_raids := _count_active_parties(lid)
-		if pop >= 3 and int(lair.days_until_raid) >= 0:
+		if knob_raid_rate > 0.0 and pop >= 3 and int(lair.days_until_raid) >= 0:
 			lair["days_until_raid"] = int(lair.days_until_raid) - 1
 			if int(lair.days_until_raid) <= 0:
 				var target_id := _pick_raid_target(lair)
@@ -364,6 +440,25 @@ func step_day() -> Dictionary:
 		"total_parties": parties_by_id.size(),
 		"active_situations": _count_active_situations(),
 	}
+
+
+func _recolonize_lair(lair: Dictionary) -> void:
+	var lid := int(lair.lair_id)
+	var cap := maxi(1, int(lair.capacity))
+	var new_pop := clampi(maxi(2, int(round(float(cap) * 0.25))), 1, cap)
+	var tier := _compute_stage(new_pop, cap)
+	lair["cleared"] = false
+	lair["cleared_by_slot"] = -1
+	lair["days_since_cleared"] = 0
+	lair["population"] = new_pop
+	lair["tier"] = tier
+	lair["stage_name"] = STAGE_NAMES[tier]
+	lair["territory_radius"] = snappedf(_compute_radius(float(lair.base_radius_km), tier), 0.01)
+	lair["growth_accum"] = 0.0
+	lair["notable_promoted"] = tier >= 3
+	lair["notable_name"] = _notable_name(lid, String(lair.species)) if tier >= 3 else ""
+	lair["days_until_raid"] = _draw_raid_interval(lid, float(lair.raid_propensity), float(lair.food_supply), 1.0, tier) if knob_raid_rate > 0.0 else -1
+	lair["pressure"] = snappedf(_compute_pressure(new_pop, cap, tier, 0), 0.001)
 
 
 func _dispatch_raid_party(lair: Dictionary, target_settlement_id: int) -> Dictionary:
@@ -620,6 +715,8 @@ func save_shared_dict() -> Dictionary:
 		"knob_raid_rate": snappedf(knob_raid_rate, 0.001),
 		"knob_sim_coupling": snappedf(knob_sim_coupling, 0.001),
 		"knob_recolonize_days": knob_recolonize_days,
+		"knob_brood_pulse": knob_brood_pulse,
+		"systems_monsters_enabled": systems_monsters_enabled,
 		"lairs": lairs_out,
 		"settlements": settles_out,
 		"parties": parties_out,
@@ -757,7 +854,9 @@ func load_shared_dict(d: Dictionary) -> Dictionary:
 	knob_lair_growth = maxf(0.0, _safe_float(d.get("knob_lair_growth", 1.25), 1.25))
 	knob_raid_rate = maxf(0.0, _safe_float(d.get("knob_raid_rate", 1.25), 1.25))
 	knob_sim_coupling = maxf(0.0, _safe_float(d.get("knob_sim_coupling", 1.0), 1.0))
-	knob_recolonize_days = maxi(1, _safe_int(d.get("knob_recolonize_days", 1095), 1095))
+	knob_recolonize_days = maxi(0, _safe_int(d.get("knob_recolonize_days", 1095), 1095))
+	knob_brood_pulse = bool(d.get("knob_brood_pulse", true))
+	systems_monsters_enabled = bool(d.get("systems_monsters_enabled", true))
 
 	lairs_by_id.clear()
 	var lairs_raw: Variant = d.get("lairs", {})

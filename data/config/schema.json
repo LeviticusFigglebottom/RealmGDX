@@ -2311,7 +2311,10 @@
         1.0,
         1000.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "time.rest_compression",
@@ -2386,7 +2389,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "weather.severity",
@@ -2402,7 +2408,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "weather.biome_specials",
@@ -2414,7 +2423,10 @@
         "weather"
       ],
       "doc": "Biome special weather (ashfall, sandstorm, aurora, spore bloom, mist banks...).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "weather.seasons",
@@ -2428,7 +2440,10 @@
         "chronicle.economy"
       ],
       "doc": "Seasonal cycle (off = eternal default season).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.pressure",
@@ -2455,7 +2470,10 @@
         "high": 1.6,
         "very_high": 2.5
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.species_set",
@@ -2508,7 +2526,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.raid_rate",
@@ -2524,7 +2545,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.undead",
@@ -2564,7 +2588,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "magic.prevalence",
@@ -2823,7 +2850,10 @@
         "reduced",
         "full"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.permadeath",
@@ -3393,7 +3423,10 @@
       ],
       "live": true,
       "scope": "player",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "camera.default",
@@ -3506,7 +3539,10 @@
         "player"
       ],
       "doc": "Companions can die permanently.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "player.needs",
@@ -3655,7 +3691,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.religion",
@@ -3667,7 +3706,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.plague",
@@ -3679,7 +3721,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.monsters",
@@ -3691,7 +3736,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.migration",
@@ -3769,7 +3817,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.fire_spread",
@@ -3794,7 +3845,10 @@
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "unavailable_reason": "naval play is post-M10",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "perf.bubble_radius_m",
@@ -4113,7 +4167,10 @@
         0.25,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "quests.complication_rate",
@@ -4835,7 +4892,10 @@
         "normal": 0.25,
         "harsh": 0.45
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.npc_mercy",
@@ -4852,7 +4912,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.max_attackers",
@@ -4868,7 +4931,10 @@
         0,
         8
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.durability",
@@ -4919,7 +4985,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.sim_coupling",
@@ -4935,7 +5004,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.recolonize_years",
@@ -4952,7 +5024,10 @@
         20.0
       ],
       "unit": "years",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.named_rate",
@@ -4968,7 +5043,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.brood_pulse",
@@ -4980,7 +5058,10 @@
         "chronicle.monsters"
       ],
       "doc": "Spring brood pulse for nest_brood species (P7 monthly lair slice).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.harvest_display",
@@ -5313,7 +5394,10 @@
         "crafting"
       ],
       "doc": "False = craft anywhere (relaxed).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "crafting.promoted_cap",
@@ -5350,7 +5434,10 @@
         0,
         32
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "crafting.cold_short",
@@ -5453,7 +5540,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "politics.election_volatility",

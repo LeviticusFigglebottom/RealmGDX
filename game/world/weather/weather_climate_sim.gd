@@ -62,6 +62,12 @@ const SEVERE_STATES: Array[String] = [
 	"heatwave",
 ]
 
+const BIOME_SPECIAL_STATES: Array[String] = [
+	"sandstorm",
+	"heatwave",
+	"blizzard",
+]
+
 const CLIMATE_BANDS: Array[String] = [
 	"temperate",
 	"boreal_alpine",
@@ -175,6 +181,14 @@ var _biome_catalog: Dictionary = {}     # biome_id -> parsed immutable profile D
 var _biome_order: Array[String] = []
 var _manual_override_active: bool = false
 
+# Live runtime config knobs (100% backward compatible at defaults!)
+var knob_variability: float = 1.0
+var knob_severity: float = 1.0
+var knob_biome_specials: bool = true
+var knob_seasons: bool = true
+var systems_weather_enabled: bool = true
+var _locked_season_index: int = 0
+
 
 func _init(p_world_seed: int = 1, p_biome_id: String = "temperate_meadow", p_tick: int = 720, auto_load: bool = true) -> void:
 	world_seed = p_world_seed
@@ -242,9 +256,41 @@ func _sync_calendar_from_tick() -> void:
 	var mod_day := posmod(current_tick, TICKS_PER_DAY)
 	hour = mod_day / TICKS_PER_HOUR
 	minute = posmod(mod_day, TICKS_PER_HOUR)
-	var day_of_year := posmod(day, DAYS_PER_YEAR)
-	season_index = clampi(day_of_year / DAYS_PER_SEASON, 0, 3)
-	season = SEASONS[season_index]
+	if knob_seasons:
+		var day_of_year := posmod(day, DAYS_PER_YEAR)
+		season_index = clampi(day_of_year / DAYS_PER_SEASON, 0, 3)
+		season = SEASONS[season_index]
+	else:
+		season_index = clampi(_locked_season_index, 0, 3)
+		season = SEASONS[season_index]
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("weather.variability"):
+		var raw_v: Variant = overrides["weather.variability"]
+		if (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v)):
+			knob_variability = clampf(float(raw_v), 0.0, 2.0)
+	if overrides.has("weather.severity"):
+		var raw_s: Variant = overrides["weather.severity"]
+		if (raw_s is float or raw_s is int) and not (raw_s is bool) and is_finite(float(raw_s)):
+			knob_severity = clampf(float(raw_s), 0.0, 2.0)
+	if overrides.has("weather.biome_specials"):
+		knob_biome_specials = bool(overrides["weather.biome_specials"])
+	if overrides.has("weather.seasons"):
+		var next_seasons := bool(overrides["weather.seasons"])
+		if knob_seasons and not next_seasons:
+			_locked_season_index = season_index
+		knob_seasons = next_seasons
+		_sync_calendar_from_tick()
+	if overrides.has("systems.weather"):
+		systems_weather_enabled = bool(overrides["systems.weather"])
+		if not systems_weather_enabled:
+			weather_state = "clear"
+			prev_weather_state = "clear"
+			weather_duration_ticks = 0
+			_recompute_microclimate(transition_count)
 
 
 # ==============================================================================
@@ -506,10 +552,10 @@ func get_biome_seasonal_profile(bid: String, season_v: Variant) -> Dictionary:
 			# Arid / Desert / Hot / Volcanic band
 			if is_desert:
 				w_sandstorm = 220 if s_idx == 1 else (180 if s_idx == 0 or s_idx == 2 else 110)
-				if "sandstorm" in specials or "dust_devil" in specials:
+				if knob_biome_specials and ("sandstorm" in specials or "dust_devil" in specials):
 					w_sandstorm = (w_sandstorm * 145) / 100
 				w_heatwave = 320 if s_idx == 1 else (160 if s_idx == 0 or s_idx == 2 else 60)
-				if "heat_shimmer" in specials:
+				if knob_biome_specials and ("heat_shimmer" in specials):
 					w_heatwave = (w_heatwave * 135) / 100
 				w_fog = 0
 				w_wet = mini(w_wet, 45)
@@ -547,7 +593,7 @@ func get_biome_seasonal_profile(bid: String, season_v: Variant) -> Dictionary:
 				# Winter: strong snow & blizzard, zero liquid rain/storm!
 				w_snow = maxi(320, w_wet + 180)
 				w_blizzard = maxi(240, w_storm + 150)
-				if "whiteout" in specials or "ground_blizzard" in specials:
+				if knob_biome_specials and ("whiteout" in specials or "ground_blizzard" in specials):
 					w_blizzard = (w_blizzard * 135) / 100
 				w_wet = 0
 				w_storm = 0
@@ -600,6 +646,17 @@ func get_biome_seasonal_profile(bid: String, season_v: Variant) -> Dictionary:
 		raw_w["sandstorm"] = maxi(0, w_sandstorm)
 		raw_w["heatwave"] = maxi(0, w_heatwave)
 
+		if not knob_biome_specials:
+			for sp_st: String in BIOME_SPECIAL_STATES:
+				raw_w[sp_st] = 0
+
+		if not is_equal_approx(knob_severity, 1.0):
+			var sev_pct := clampi(int(round(knob_severity * 100.0)), 0, 200)
+			for sev_st: String in SEVERE_STATES:
+				var cur_w := int(raw_w[sev_st])
+				if cur_w > 0:
+					raw_w[sev_st] = 0 if sev_pct == 0 else maxi(1, (cur_w * sev_pct) / 100)
+
 	var norm_w := _normalize_weights_bps(raw_w)
 	var allowed: Array[String] = []
 	for st: String in WEATHER_STATES:
@@ -635,17 +692,30 @@ func get_biome_seasonal_profile(bid: String, season_v: Variant) -> Dictionary:
 ## Strictly preserves zero weight on disallowed states and sums to exactly `10000` (`BPS_SCALE`).
 @warning_ignore("integer_division")
 func get_markov_row(bid: String, season_v: Variant, from_state: String) -> Dictionary:
+	if not systems_weather_enabled:
+		var calm := {}
+		for st: String in WEATHER_STATES:
+			calm[st] = BPS_SCALE if st == "clear" else 0
+		return calm
 	var prof := get_biome_seasonal_profile(bid, season_v)
 	var base_w: Dictionary = prof["state_weights_bps"]
 	var clean_from := from_state if _MARKOV_AFFINITY.has(from_state) else "clear"
 	var aff: Dictionary = _MARKOV_AFFINITY[clean_from]
 	var combined := {}
+	var var_pct := clampi(int(round(knob_variability * 100.0)), 0, 200)
 	for st: String in WEATHER_STATES:
 		var bw := int(base_w.get(st, 0))
 		if bw <= 0:
 			combined[st] = 0
 		else:
-			combined[st] = maxi(1, (bw * int(aff.get(st, 100))) / 100)
+			var w := maxi(1, (bw * int(aff.get(st, 100))) / 100)
+			if var_pct != 100:
+				if st != clean_from:
+					w = (w * var_pct) / 100
+				else:
+					var stay_pct := clampi(200 - var_pct, 25, 200)
+					w = maxi(1, (w * stay_pct) / 100)
+			combined[st] = w
 	return _normalize_weights_bps(combined)
 
 
@@ -695,12 +765,17 @@ func set_biome(new_biome_id: String, resync_weather: bool = true) -> Dictionary:
 		sheltered_roof_factor = 0
 
 	if resync_weather:
-		var prof := get_biome_seasonal_profile(biome_id, season_index)
-		var weights: Dictionary = prof["state_weights_bps"]
-		if int(weights.get(weather_state, 0)) <= 0:
-			weather_state = _pick_state_from_weights(weights, day, hour, 0)
-			prev_weather_state = weather_state
+		if not systems_weather_enabled:
+			weather_state = "clear"
+			prev_weather_state = "clear"
 			weather_duration_ticks = 0
+		else:
+			var prof := get_biome_seasonal_profile(biome_id, season_index)
+			var weights: Dictionary = prof["state_weights_bps"]
+			if int(weights.get(weather_state, 0)) <= 0:
+				weather_state = _pick_state_from_weights(weights, day, hour, 0)
+				prev_weather_state = weather_state
+				weather_duration_ticks = 0
 		_recompute_microclimate(0)
 	return get_snapshot()
 
@@ -735,10 +810,16 @@ func advance_ticks(ticks: int) -> Dictionary:
 	var end_block := current_tick / 360
 	_sync_calendar_from_tick()
 
+	if not systems_weather_enabled:
+		weather_state = "clear"
+		prev_weather_state = "clear"
+		_recompute_microclimate(transition_count)
+		return get_snapshot()
+
 	for b in range(start_block + 1, end_block + 1):
 		var b_day := (b * 360) / TICKS_PER_DAY
 		var b_slot := posmod(b, 4)
-		var b_season := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+		var b_season := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3) if knob_seasons else clampi(_locked_season_index, 0, 3)
 		var row := get_markov_row(biome_id, b_season, weather_state)
 		var next_st := _pick_state_from_weights(row, b_day, b_slot, transition_count + 1)
 		if next_st != weather_state:
@@ -1598,6 +1679,12 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"dune_drift_rate_bps": dune_drift_rate_bps,
 		"last_event_id": last_event_id,
 		"manual_override_active": _manual_override_active,
+		"knob_variability_bps": clampi(int(round(knob_variability * float(BPS_SCALE))), 0, 20000),
+		"knob_severity_bps": clampi(int(round(knob_severity * float(BPS_SCALE))), 0, 20000),
+		"knob_biome_specials": knob_biome_specials,
+		"knob_seasons": knob_seasons,
+		"systems_weather_enabled": systems_weather_enabled,
+		"locked_season_index": _locked_season_index,
 		"slot_shelter_bps": slot_shelter_bps.duplicate(true),
 		"dune_bury_bps": dune_bury_bps.duplicate(true),
 		"weather_history": weather_history.duplicate(true),
@@ -1673,6 +1760,12 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	dune_drift_rate_bps = int(d["dune_drift_rate_bps"])
 	last_event_id = int(d["last_event_id"])
 	_manual_override_active = bool(d.get("manual_override_active", false))
+	knob_variability = clampf(float(int(d.get("knob_variability_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
+	knob_severity = clampf(float(int(d.get("knob_severity_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
+	knob_biome_specials = bool(d.get("knob_biome_specials", true))
+	knob_seasons = bool(d.get("knob_seasons", true))
+	systems_weather_enabled = bool(d.get("systems_weather_enabled", true))
+	_locked_season_index = clampi(int(d.get("locked_season_index", 0)), 0, 3)
 
 	slot_shelter_bps.clear()
 	if d.get("slot_shelter_bps") is Dictionary:

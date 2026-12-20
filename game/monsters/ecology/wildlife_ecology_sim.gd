@@ -586,6 +586,7 @@ var is_night: bool = true
 var wind_dir_deg: int = 225          # Direction wind travels TOWARD (0=N, 90=E, 180=S, 270=W)
 var wind_speed_mmps: int = 4800      # 4.800 m/s in milli-m/s
 var dark_places_level: int = 1000    # Mirrors `content.dark_places` (0 = suppressed, 1000 = standard)
+var knob_migration_rate: float = 1.0 # Mirrors `monsters.migration_rate` [0.0, 3.0]
 
 var next_event_id: int = 1
 var next_trail_id: int = 1
@@ -726,6 +727,15 @@ func set_content_dark_places(level: int) -> void:
 		dm["apex_pop"] = 0
 	elif int(dm["apex_pop"]) <= 0:
 		dm["apex_pop"] = mini(int(BIOME_DEFS["dark_mire"]["init_apex_milli"]), int(BIOME_DEFS["dark_mire"]["init_apex_milli"]) * dark_places_level / MILLI)
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("monsters.migration_rate"):
+		var raw_mr: Variant = overrides["monsters.migration_rate"]
+		if (raw_mr is float or raw_mr is int) and not (raw_mr is bool) and is_finite(float(raw_mr)):
+			knob_migration_rate = clampf(float(raw_mr), 0.0, 3.0)
 
 
 func set_environment(p_season: String, p_weather: String, p_lunar_phase: String, p_is_night: bool, p_wind_dir_deg: int, p_wind_speed_mmps: int) -> Dictionary:
@@ -1022,7 +1032,8 @@ func step_day(env_override: Dictionary = {}) -> Dictionary:
 		b["migration_in_milli"] = 0
 		b["migration_out_milli"] = 0
 
-	if season == "winter":
+	var mig_scale_milli := clampi(int(round(knob_migration_rate * float(MILLI))), 0, 3000)
+	if season == "winter" and mig_scale_milli > 0:
 		for bid: String in BIOME_ORDER:
 			var def: Dictionary = BIOME_DEFS[bid]
 			var target_bid := String(def["winter_migration_target"])
@@ -1032,7 +1043,8 @@ func step_day(env_override: Dictionary = {}) -> Dictionary:
 			var dst: Dictionary = biomes[target_bid]
 			var h_pop := int(src["herbivore_pop"])
 			if h_pop > 18000:
-				var mig_rate := 55 if weather == "blizzard" else 38
+				var base_mig_rate := 55 if weather == "blizzard" else 38
+				var mig_rate := (base_mig_rate * mig_scale_milli) / MILLI
 				var moved_herb := clampi((h_pop * mig_rate) / MILLI, 0, h_pop - 12000)
 				if moved_herb >= 600:
 					src["herbivore_pop"] = h_pop - moved_herb
@@ -1042,7 +1054,8 @@ func step_day(env_override: Dictionary = {}) -> Dictionary:
 					# A small share of mobile predators shadows migrating herds
 					var p_pop := int(src["predator_pop"])
 					if p_pop > 6000:
-						var moved_pred := (p_pop * 18) / MILLI
+						var pred_mig_rate := (18 * mig_scale_milli) / MILLI
+						var moved_pred := clampi((p_pop * pred_mig_rate) / MILLI, 0, p_pop - 4000)
 						src["predator_pop"] = p_pop - moved_pred
 						dst["predator_pop"] = mini(MAX_POP_MILLI, int(dst["predator_pop"]) + moved_pred)
 					if day - int(src["last_migration_day"]) >= 7:
@@ -1663,6 +1676,7 @@ func _raw_state_dict() -> Dictionary:
 		"wind_dir_deg": wind_dir_deg,
 		"wind_speed_mmps": wind_speed_mmps,
 		"dark_places_level": dark_places_level,
+		"knob_migration_rate_milli": clampi(int(round(knob_migration_rate * float(MILLI))), 0, 3000),
 		"next_event_id": next_event_id,
 		"next_trail_id": next_trail_id,
 		"biomes": b_out,
@@ -1696,6 +1710,7 @@ func import_state_dict(d: Dictionary) -> void:
 	wind_dir_deg = posmod(int(root.get("wind_dir_deg", 225)), 360)
 	wind_speed_mmps = clampi(int(root.get("wind_speed_mmps", 4800)), 0, 40000)
 	dark_places_level = maxi(0, int(root.get("dark_places_level", 1000)))
+	knob_migration_rate = clampf(float(int(root.get("knob_migration_rate_milli", MILLI))) / float(MILLI), 0.0, 3.0)
 	next_event_id = maxi(1, int(root.get("next_event_id", 1)))
 	next_trail_id = maxi(1, int(root.get("next_trail_id", 1)))
 
