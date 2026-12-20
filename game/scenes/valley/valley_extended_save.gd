@@ -169,7 +169,7 @@ static func apply_staged(session: Object, valid_slots: Dictionary = {}) -> Strin
 					session.set(&"_post_m14_epoch_captured", not (pm14 as PostM14Session).epoch.timelines.is_empty())
 				else:
 					errs.append("RSCH.post_m14: %s" % String(pr.get("error", "import_failed")))
-		for pk: String in ["astronomy_state", "ecology_state", "boss_state", "puzzle_state", "horsemanship_state", "retinue_state", "codex_state"]:
+		for pk: String in ["astronomy_state", "ecology_state", "boss_state", "puzzle_state", "horsemanship_state", "retinue_state", "codex_state", "institutional_state"]:
 			var pv: Variant = rsch.staged.get(pk, {})
 			if pv is Dictionary and not (pv as Dictionary).is_empty():
 				staged[pk] = (pv as Dictionary).duplicate(true)
@@ -230,7 +230,7 @@ static func apply_staged(session: Object, valid_slots: Dictionary = {}) -> Strin
 		session.set(&"hardship_imprints_by_slot", hard_map)
 
 	# Reset lazy extended sims so next ensure_*() rehydrates cleanly from `staged`
-	for prop: StringName in [&"heist_sim", &"codex", &"horsemanship_sim", &"retinue_sim", &"ecology_sim", &"puzzle_engine", &"boss_sim", &"astronomy_sim", &"lair_sim"]:
+	for prop: StringName in [&"heist_sim", &"codex", &"horsemanship_sim", &"retinue_sim", &"ecology_sim", &"puzzle_engine", &"boss_sim", &"astronomy_sim", &"lair_sim", &"institutions_hub"]:
 		session.set(prop, null)
 	session.set(&"_staged_extended", staged)
 	clear_staged(session)
@@ -334,6 +334,15 @@ class RschAdapter extends RefCounted:
 		_emit_pillar(out, &"horsemanship_sim", "horsemanship_state", false)
 		_emit_pillar(out, &"retinue_sim", "retinue_state", false)
 		_emit_pillar(out, &"codex", "codex_state", true)
+		var ihub: Variant = _session.get(&"institutions_hub")
+		if ihub is Object and (ihub as Object).has_method(&"to_dict"):
+			var ih_d: Variant = (ihub as Object).call(&"to_dict")
+			if ih_d is Dictionary and (ih_d as Dictionary).get("institutions") is Dictionary and not ((ih_d as Dictionary)["institutions"] as Dictionary).is_empty():
+				out["institutional_state"] = ih_d
+		else:
+			var st_ih := ValleyExtendedSave._staged_of(_session, "institutional_state")
+			if not st_ih.is_empty():
+				out["institutional_state"] = st_ih
 		return out
 
 	func _emit_pillar(out: Dictionary, prop: StringName, key: String, with_chk: bool) -> void:
@@ -380,6 +389,13 @@ class RschAdapter extends RefCounted:
 		for k: String in ["ecology_state", "puzzle_state", "horsemanship_state", "retinue_state"]:
 			if d.has(k) and not (d[k] is Dictionary):
 				return {"ok": false, "error": "RSCH.%s must be a Dictionary" % k}
+		if d.has("institutional_state"):
+			if not (d["institutional_state"] is Dictionary):
+				return {"ok": false, "error": "RSCH.institutional_state must be a Dictionary"}
+			var ih_scr := preload("res://world/institutions/institutional_realm_hub.gd")
+			var ih_probe: Object = ih_scr.new(1, 1440, 100)
+			if not bool(ih_probe.call(&"from_dict", d["institutional_state"])):
+				return {"ok": false, "error": "RSCH.institutional_state invalid or corrupt"}
 		staged = d.duplicate(true)
 		return {"ok": true, "error": ""}
 

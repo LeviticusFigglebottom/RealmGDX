@@ -40,9 +40,11 @@ const MarketTradeModelT := preload("res://ui/models/market_trade_model.gd")
 const CampGatherModelT := preload("res://ui/models/camp_gather_model.gd")
 const ElectionCampaignModelT := preload("res://ui/models/election_campaign_model.gd")
 
-# Batch-3 8 Wave-6 extended depth, codex, court/faith, settings/mods & tactical panel models (25/25 total)
+# Batch-3 8 Wave-6 extended depth, codex, court/faith, settings/mods & tactical panel models (25/25)
 const CraftingWorkshopModelT := preload("res://ui/models/crafting_workshop_model.gd")
 const HomesteadFamilyModelT := preload("res://ui/models/homestead_family_model.gd")
+# Batch-4 Wave-7 26th panel model: Tier-2 Institutional Realm Hub (12 flagship M12 institutions)
+const InstitutionsRealmModelT := preload("res://ui/models/institutions_realm_model.gd")
 const StealthHeistModelT := preload("res://ui/models/stealth_heist_model.gd")
 const DepthRealmModelT := preload("res://ui/models/depth_realm_model.gd")
 const WorldCodexPanelModelT := preload("res://ui/models/world_codex_panel_model.gd")
@@ -131,6 +133,8 @@ func _run() -> void:
 	var m_court := CourtPoliticsFaithModelT.new(session, 0, strings)
 	var m_sets := SettingsModsSaveModelT.new(session, 0, strings)
 	var m_tact := TacticalCombatModelT.new(session, 0, strings)
+	var m_inst0 := InstitutionsRealmModelT.new(session, 0, strings)
+	var m_inst1 := InstitutionsRealmModelT.new(session, 1, strings)
 
 	var snaps := [
 		m_spell.snapshot(),
@@ -158,6 +162,7 @@ func _run() -> void:
 		m_court.snapshot(),
 		m_sets.snapshot(),
 		m_tact.snapshot(),
+		m_inst0.snapshot(),
 	]
 	var all_non_empty := true
 	for sn: Variant in snaps:
@@ -165,7 +170,7 @@ func _run() -> void:
 			all_non_empty = false
 		elif sn is Array and (sn as Array).is_empty():
 			all_non_empty = false
-	_ok(snaps.size() == 25 and all_non_empty, "E2E-1 All 25/25 UiPanelModel classes return non-empty views", "count=%d" % snaps.size())
+	_ok(snaps.size() == 26 and all_non_empty, "E2E-1 All 26/26 UiPanelModel classes return non-empty views", "count=%d" % snaps.size())
 
 	# ------------------------------------------------------------------
 	# E2E-2: CharacterInventoryModel live weapon training + item equip/rename/repair/unequip
@@ -306,6 +311,24 @@ func _run() -> void:
 		"s0_act=%d s0_sp=%d s1_act=%d" % [int(led0.get("actions", 0)), int(led0.get("speeches_given", 0)), int(led1.get("actions", 0))])
 
 	# ------------------------------------------------------------------
+	# E2E-6d: InstitutionsRealmModel live CommandBus dispatch & slot isolation
+	# ------------------------------------------------------------------
+	var ihub0: Object = session.ensure_institutions_hub(0)
+	var mint_sim: Object = ihub0.call(&"ensure_institution", "royal_mint", 0)
+	var mint_cids: Array = mint_sim.call(&"list_currency_ids") as Array
+	var r_inst := m_inst0.dispatch_action("royal_mint", &"mint_strike_coinage", {
+		"currency_id": int(mint_cids[0]),
+		"bullion_bars": 1,
+		"target_fineness_bp": 9250,
+		"mint_die_heirloom": false,
+	})
+	var inst0_sum := m_inst0.summary_card()
+	var inst1_sum := m_inst1.summary_card()
+	_ok(bool(r_inst.get("ok", false)) and int(inst0_sum.get("mounted_count", 0)) >= 1 and _has_cvd_status(inst0_sum) and _has_cvd_status(inst1_sum),
+		"E2E-6d InstitutionsRealmModel dispatches royal_mint via CommandBus with CVD status",
+		"ok=%s mounted=%d err=%s" % [str(r_inst.get("ok")), int(inst0_sum.get("mounted_count", 0)), str(r_inst.get("error", ""))])
+
+	# ------------------------------------------------------------------
 	# E2E-7: Format-3 RLMSAVE persistence round-trip across ALL new systems
 	# ------------------------------------------------------------------
 	var save_path := ProjectSettings.globalize_path("user://test_full_production_slice_skeleton_e2e.rlmsav")
@@ -338,12 +361,18 @@ func _run() -> void:
 		"closed=%s speeches=%d/%d" % [str(re_closed), int(re_elec_led.get("speeches_given", 0)), int(led0.get("speeches_given", 0))])
 	_ok(int(re_mkt0.market_summary_card().get("room_nights", 0)) == int(mkt_sum_after.get("room_nights", 0)),
 		"E2E-7f Market lodging & purse survive Format-3 RLMSAVE round-trip")
+	var re_inst0 := InstitutionsRealmModelT.new(re, 0, strings)
+	re.ensure_institutions_hub(0)
+	var re_inst_sum := re_inst0.summary_card()
+	_ok(int(re_inst_sum.get("mounted_count", 0)) >= 1,
+		"E2E-7g InstitutionalRealmHub state survives Format-3 RSCH round-trip",
+		"mounted=%d" % int(re_inst_sum.get("mounted_count", 0)))
 
 	# ------------------------------------------------------------------
 	# E2E-8: Zero missing G-35 strings & zero orphan nodes
 	# ------------------------------------------------------------------
 	var missing := strings.get_missing_keys()
-	_ok(missing.is_empty(), "E2E-8a Zero missing UiStrings G-35 keys across all 25 models", str(missing))
+	_ok(missing.is_empty(), "E2E-8a Zero missing UiStrings G-35 keys across all 26 models", str(missing))
 
 	DirAccess.remove_absolute(save_path)
 	re.release()

@@ -218,6 +218,7 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"retinue_banter", CommandOps.Route.SIM, [])
 	CommandOps.register(&"retinue_deed", CommandOps.Route.SIM, ["deed_id"])
 	CommandOps.register(&"puzzle_interact", CommandOps.Route.SIM, ["action"])
+	CommandOps.register(&"institution_action", CommandOps.Route.SIM, ["institution", "action"])
 	CcSession.register_ops()
 	ElectionCampaignSim.register_ops()
 
@@ -401,6 +402,8 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 		return _handle_retinue(cmd)
 	if op == &"puzzle_interact":
 		return _handle_puzzle(cmd)
+	if op == &"institution_action":
+		return _handle_institution_action(cmd)
 
 	# 11. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
 	var surf: Variant = _session.get("surfaces")
@@ -1161,6 +1164,22 @@ func _handle_puzzle(cmd: GameCommand) -> Dictionary:
 			return pz.step_flagstone(cmd.slot, String(a.get("stone_id", "stone_1")))
 		_:
 			return pz.inspect_acoustic_frieze(cmd.slot)
+
+
+func _handle_institution_action(cmd: GameCommand) -> Dictionary:
+	var a: Dictionary = cmd.args
+	var inst_id := String(a.get("institution", "")).strip_edges().to_lower()
+	var action_s := String(a.get("action", "")).strip_edges()
+	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
+	if inst_id == "" or action_s == "":
+		return {"ok": false, "error": "missing institution or action"}
+	var hub: Variant = _session.call(&"ensure_institutions_hub", cmd.slot)
+	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
+		return {"ok": false, "error": "institutions_hub_unavailable"}
+	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, inst_id, StringName(action_s), payload)
+	if res is Dictionary:
+		return res as Dictionary
+	return {"ok": false, "error": "invalid institution result"}
 
 
 # ------------------------------------------------------------------ Helpers

@@ -86,6 +86,8 @@ $godotSuites = @(
     @{ Name = "test_config_region_reach"; Script = "res://tests/config_live/test_config_region_reach.gd" },
     @{ Name = "test_config_live_phase_b_reach"; Script = "res://tests/config_live/test_config_live_phase_b_reach.gd" },
     @{ Name = "test_config_live_wave6_reach"; Script = "res://tests/config_live/test_config_live_wave6_reach.gd" },
+    @{ Name = "test_config_live_wave7a_world_systems"; Script = "res://tests/config_live/test_config_live_wave7a_world_systems.gd" },
+    @{ Name = "test_config_live_wave7b_gameplay_rules"; Script = "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
@@ -96,9 +98,10 @@ $godotSuites = @(
     @{ Name = "test_hub_empty_states"; Script = "res://ui/tests/test_hub_empty_states.gd" },
     # Track 3b: headless panel models for the Wave 4 screens (M7/M8/M9/M10/M11) on a live two-slot valley.
     @{ Name = "test_panel_models"; Script = "res://ui/models/tests/test_panel_models.gd" },
-    # Full production-slice headless UI panel skeleton (all 25 UiPanelModel classes + causal ripples + Format-3 extended save).
+    # Full production-slice headless UI panel skeleton (all 26 UiPanelModel classes + 12 institutions + causal ripples + Format-3 extended save).
     @{ Name = "test_production_slice_models"; Script = "res://ui/models/tests/test_production_slice_models.gd" },
     @{ Name = "test_extended_panel_models"; Script = "res://ui/models/tests/test_extended_panel_models.gd" },
+    @{ Name = "test_institutional_realm_hub"; Script = "res://world/institutions/tests/test_institutional_realm_hub.gd" },
     @{ Name = "test_full_production_slice_skeleton_e2e"; Script = "res://ui/models/tests/test_full_production_slice_skeleton_e2e.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },
     @{ Name = "test_valley_router_purse_complete"; Script = "res://scenes/valley/tests/test_valley_router_purse_complete.gd" },

@@ -22,6 +22,7 @@ const _M9Bridge = preload("res://magic/valley_m9_spell_bridge.gd")
 const _SimRouter = preload("res://scenes/valley/valley_sim_command_router.gd")
 const _CausalRipples = preload("res://scenes/valley/valley_causal_ripples.gd")
 const _AdaptiveMusic = preload("res://polish/adaptive_music.gd")
+const _InstitutionalRealmHub = preload("res://world/institutions/institutional_realm_hub.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -111,6 +112,7 @@ var puzzle_engine: DungeonPuzzleEngine = null
 var boss_sim: BossEncounterSim = null
 var astronomy_sim: AstronomyOmensSim = null
 var lair_sim: LairSim = null
+var institutions_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
@@ -190,6 +192,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	boss_sim = null
 	astronomy_sim = null
 	lair_sim = null
+	institutions_hub = null
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
 	_ledger_adapter = ValleyEconomySave.LedgerAdapter.new(self)
@@ -497,6 +500,9 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
+		var wov := _JourneyKnobs.overrides_of(self)
+		if not wov.is_empty() and weather_sim.has_method(&"apply_knobs"):
+			weather_sim.call(&"apply_knobs", wov)
 	var bmeta := weather_sim.get_biome_meta(target_biome)
 	if bool(bmeta.get("surface_precipitation_blocked", false)):
 		weather_sim.current_tick = maxi(0, target_tick)
@@ -519,6 +525,9 @@ func set_weather_mode(mode_raw: String) -> Dictionary:
 	var mode := mode_raw.strip_edges().to_lower()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, active_hamlet_biome(), _current_chronicle_tick(), true)
+		var wov2 := _JourneyKnobs.overrides_of(self)
+		if not wov2.is_empty() and weather_sim.has_method(&"apply_knobs"):
+			weather_sim.call(&"apply_knobs", wov2)
 	if mode == "auto":
 		weather_override_state = ""
 		var surf_biome := weather_sim.biome_id if weather_sim.surface_precipitation_blocked else active_hamlet_biome()
@@ -553,6 +562,12 @@ func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> P
 		post_m14.join_player(player_slot, "Slot_%d" % player_slot, {"person_id": eff_pid})
 	var now_t := _current_chronicle_tick()
 	post_m14._sync_tick(maxi(1440, now_t))
+	var ov_m14 := _JourneyKnobs.overrides_of(self)
+	if not ov_m14.is_empty():
+		if post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
+			post_m14.religion.call(&"apply_knobs", ov_m14)
+		if post_m14.mind_magic != null and post_m14.mind_magic.has_method(&"apply_knobs"):
+			post_m14.mind_magic.call(&"apply_knobs", ov_m14)
 
 	if not _post_m14_seeded or post_m14.religion.faiths.is_empty():
 		var sid := active_settlement_id if active_settlement_id != 0 else 1
@@ -618,10 +633,6 @@ func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> P
 			"base_religion_count": maxi(2, post_m14.religion.faiths.size()),
 		})
 		_post_m14_epoch_captured = true
-
-	var ov_m14 := _JourneyKnobs.overrides_of(self)
-	if not ov_m14.is_empty() and post_m14.mind_magic != null and post_m14.mind_magic.has_method(&"apply_knobs"):
-		post_m14.mind_magic.call(&"apply_knobs", ov_m14)
 	return post_m14
 
 
@@ -726,6 +737,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 
 	_rebuild_subsystems(world_seed)
 	_JourneyKnobs.apply_climate(weather_sim, overrides)   # world.climate: the valley's weather (c-config)
+	if weather_sim != null and not overrides.is_empty() and weather_sim.has_method(&"apply_knobs"):
+		weather_sim.call(&"apply_knobs", overrides)
 	_rebuild_m9_m11_m13(world_seed)
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
@@ -743,6 +756,12 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 			m9_spell_bridge.call(&"apply_knobs", overrides)
 		if livelihoods != null and livelihoods.has_method(&"apply_knobs"):
 			livelihoods.call(&"apply_knobs", overrides)
+		if quest_director != null and quest_director.has_method(&"apply_knobs"):
+			quest_director.call(&"apply_knobs", overrides)
+		if progression != null and progression.companion_party != null and progression.companion_party.has_method(&"apply_knobs"):
+			progression.companion_party.call(&"apply_knobs", overrides)
+		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
+			post_m14.religion.call(&"apply_knobs", overrides)
 	_JourneyKnobs.apply_progression(progression, overrides)   # player.skill_rate / perk_pace (c-config)
 
 	chronicle = game_session.chronicle
@@ -1153,6 +1172,8 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
 	if ft_mode == "off":
 		return {"ok": false, "error": "fast_travel_disabled", "fast_travel_mode": "off"}
+	var comp := clampf(float(ov.get("time.travel_compression", 180.0)), 1.0, 1000.0)
+	var real_seconds := snappedf((hours * 3600.0) / comp, 0.1)
 	var rate := clampf(float(ov.get("travel.encounter_rate", 1.0)), 0.0, 3.0)
 	var danger := 0.18
 	if bool(to_rec.get("besieged", false)) or bool(to_rec.get("ruined", false)):
@@ -1171,6 +1192,8 @@ func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: Strin
 		"distance_km": dist_km,
 		"travel_hours": hours,
 		"travel_days": days,
+		"travel_compression": comp,
+		"real_seconds": real_seconds,
 		"mounted": mounted,
 		"gait": norm_gait,
 		"fast_travel_mode": ft_mode,
@@ -1418,6 +1441,9 @@ func ensure_maritime_sim(player_slot: int, display_name: String = "Wayfarer") ->
 		if not _staged_maritime_state.is_empty():
 			maritime_sim.import_state_dict(_staged_maritime_state, true)
 			_staged_maritime_state = {}
+		var mov := _JourneyKnobs.overrides_of(self)
+		if not mov.is_empty() and maritime_sim.has_method(&"apply_knobs"):
+			maritime_sim.call(&"apply_knobs", mov)
 	if not maritime_sim.is_slot_active(player_slot):
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		maritime_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 800)
@@ -1447,6 +1473,9 @@ func ensure_shipyard_sim(player_slot: int, display_name: String = "Wayfarer") ->
 		if not _staged_shipyard_state.is_empty():
 			shipyard_sim.import_state_dict(_staged_shipyard_state, true)
 			_staged_shipyard_state = {}
+		var sov := _JourneyKnobs.overrides_of(self)
+		if not sov.is_empty() and shipyard_sim.has_method(&"apply_knobs"):
+			shipyard_sim.call(&"apply_knobs", sov)
 	if not shipyard_sim.has_slot(player_slot):
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		shipyard_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 1000)
@@ -1541,6 +1570,9 @@ func ensure_ecology(player_slot: int = 0) -> WildlifeEcologySim:
 			if enc_ec is Dictionary:
 				ecology_sim.import_state_dict(enc_ec as Dictionary)
 			_staged_extended.erase("ecology_state")
+		var ec_ov := _JourneyKnobs.overrides_of(self)
+		if not ec_ov.is_empty() and ecology_sim.has_method(&"apply_knobs"):
+			ecology_sim.call(&"apply_knobs", ec_ov)
 	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
 		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
 		ecology_sim.register_hunter_slot(player_slot, pid)
@@ -1576,6 +1608,9 @@ func ensure_boss_sim(player_slot: int = 0) -> BossEncounterSim:
 		if not st_bs.is_empty():
 			boss_sim.import_state_dict(st_bs, true)
 			_staged_extended.erase("boss_state")
+		var bs_ov := _JourneyKnobs.overrides_of(self)
+		if not bs_ov.is_empty() and boss_sim.has_method(&"apply_knobs"):
+			boss_sim.call(&"apply_knobs", bs_ov)
 		if boss_sim.bosses.is_empty():
 			boss_sim.generate_chronicle_bosses(chronicle)
 	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
@@ -1594,6 +1629,9 @@ func ensure_astronomy_sim(player_slot: int = 0) -> AstronomyOmensSim:
 		if not st_as.is_empty():
 			astronomy_sim.import_state_dict(st_as, true)
 			_staged_extended.erase("astronomy_state")
+		var as_ov := _JourneyKnobs.overrides_of(self)
+		if not as_ov.is_empty() and astronomy_sim.has_method(&"apply_knobs"):
+			astronomy_sim.call(&"apply_knobs", as_ov)
 	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
 		if not astronomy_sim.has_slot(player_slot):
 			astronomy_sim.register_slot(player_slot, "Slot_%d" % player_slot, settlement_culture(active_settlement_id))
@@ -1617,6 +1655,9 @@ func ensure_lair_sim(player_slot: int = 0) -> LairSim:
 				if st_lsl[sk] is Dictionary:
 					lair_sim.from_slot_save_dict(int(sk), st_lsl[sk])
 			_staged_extended.erase("lair_slots")
+		var ls_ov := _JourneyKnobs.overrides_of(self)
+		if not ls_ov.is_empty() and lair_sim.has_method(&"apply_knobs"):
+			lair_sim.call(&"apply_knobs", ls_ov)
 		if lair_sim.settlements_by_id.is_empty():
 			var sid := active_settlement_id if active_settlement_id != 0 else 1
 			lair_sim.add_settlement(sid, settlement_name(sid), Vector2.ZERO)
@@ -1713,7 +1754,28 @@ func record_life_hardship(player_slot: int, kind: String, ctx: Dictionary = {}) 
 	return out.duplicate(true)
 
 
-## Advances all mounted living-world daily simulations deterministically by `days` (M11, M13, Elections, M8 Bank, Astronomy, Ecology, Lairs, Retinue).
+## Lazy facade over the 12 flagship Tier-2 M12 institutional simulations (Royal Mint, Craft Guilds,
+## Market Auctions, Plague Medicine, Intrigue Network, Noble Dynasties, Royal Assize, Arcane Academy,
+## Cathedral Megaprojects, Travelling Troupes, Rumour Contracts, Universities). Persisted in RSCH.
+func ensure_institutions_hub(player_slot: int = 0) -> Object:
+	if institutions_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		institutions_hub = _InstitutionalRealmHub.new(world_seed ^ 0x494E, _current_chronicle_tick(), yr)
+		if chronicle != null and institutions_hub.has_method(&"attach_chronicle"):
+			institutions_hub.call(&"attach_chronicle", chronicle)
+		var st_ih := ValleyExtendedSave._staged_of(self, "institutional_state")
+		if not st_ih.is_empty():
+			institutions_hub.call(&"from_dict", st_ih)
+			_staged_extended.erase("institutional_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 1000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		institutions_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 1000), cult)
+	return institutions_hub
+
+
+## Advances all mounted living-world daily simulations deterministically by `days` (M11, M13, Elections, M8 Bank, Astronomy, Ecology, Lairs, Retinue, Institutions).
 func advance_world_days(days: int = 1) -> Dictionary:
 	var n_days := clampi(days, 1, 365)
 	var summary := {"days": n_days, "slots_ticked": 0, "bank_defaults": 0}
@@ -1751,6 +1813,11 @@ func advance_world_days(days: int = 1) -> Dictionary:
 	if retinue_sim != null:
 		for _d in n_days:
 			retinue_sim.step_day(-1)
+	if institutions_hub != null and institutions_hub.has_method(&"advance_days"):
+		var led: Object = m9_world.item_ledger if (m9_world != null) else null
+		var ir: Variant = institutions_hub.call(&"advance_days", n_days, weather_sim, led)
+		if ir is Dictionary:
+			summary["institutions_stepped"] = (ir as Dictionary).get("stepped", [])
 	if telemetry != null and telemetry.enabled:
 		for sl: int in slot_list:
 			telemetry.record_session_tick(sl, n_days * 86400)
@@ -2863,10 +2930,30 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		push_warning("ValleySession.load_valley: %s" % ext_err)
 	var ld_ov := _JourneyKnobs.overrides_of(self)
 	if not ld_ov.is_empty():
+		if m9_world != null and m9_world.has_method(&"apply_knobs"):
+			m9_world.call(&"apply_knobs", ld_ov)
 		if m9_spell_bridge != null and m9_spell_bridge.has_method(&"apply_knobs"):
 			m9_spell_bridge.call(&"apply_knobs", ld_ov)
 		if livelihoods != null and livelihoods.has_method(&"apply_knobs"):
 			livelihoods.call(&"apply_knobs", ld_ov)
+		if quest_director != null and quest_director.has_method(&"apply_knobs"):
+			quest_director.call(&"apply_knobs", ld_ov)
+		if progression != null and progression.companion_party != null and progression.companion_party.has_method(&"apply_knobs"):
+			progression.companion_party.call(&"apply_knobs", ld_ov)
+		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
+			post_m14.religion.call(&"apply_knobs", ld_ov)
+		if maritime_sim != null and maritime_sim.has_method(&"apply_knobs"):
+			maritime_sim.call(&"apply_knobs", ld_ov)
+		if shipyard_sim != null and shipyard_sim.has_method(&"apply_knobs"):
+			shipyard_sim.call(&"apply_knobs", ld_ov)
+		if lair_sim != null and lair_sim.has_method(&"apply_knobs"):
+			lair_sim.call(&"apply_knobs", ld_ov)
+		if ecology_sim != null and ecology_sim.has_method(&"apply_knobs"):
+			ecology_sim.call(&"apply_knobs", ld_ov)
+		if astronomy_sim != null and astronomy_sim.has_method(&"apply_knobs"):
+			astronomy_sim.call(&"apply_knobs", ld_ov)
+		if boss_sim != null and boss_sim.has_method(&"apply_knobs"):
+			boss_sim.call(&"apply_knobs", ld_ov)
 	for sl_k in valid_slots.keys():
 		var sl_j := int(sl_k)
 		var pid_j := int(game_session.slots.person_of(sl_j)) if game_session.slots.is_active(sl_j) else (1000 + sl_j)
@@ -2902,6 +2989,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_override_state = ""
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
+	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
+		weather_sim.call(&"apply_knobs", ld_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
