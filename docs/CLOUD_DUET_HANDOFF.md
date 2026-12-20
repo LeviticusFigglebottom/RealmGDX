@@ -26,10 +26,10 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~05:30 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~06:15 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`e3c64fda`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`00bc62ce`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -40,6 +40,7 @@
 | C4 | Slice gate S10: the three Valley spell items | **DONE** | `0af1adf4` | [NEEDS PC GPU REVIEW] S10 frames still owed (fire spread, bucket response, perf during a cast). Note for the PC: the brief asked for the touch spell on H; it stays on Caps Lock as ws6b decided, to keep H for the hints. Say if H should win. |
 | C5 | Mod Manager and the Phase B pursuit pages | **DONE** | `4591c8ed` | [NEEDS PC GPU SCREENSHOTS] the Pursuits chapter (6 pages) and the title Mod Manager. [NEEDS PC CHECK] `test_unified_playable_audit` 27/28: its settings screen expects 40 widgets and finds 43; Stage 3 touched no prefs, so this is a stale count on the base (not run on the base to confirm). The bench's take-off-the-fire verb shows only with food in the pot (adding ingredients is a station's job in the world). |
 | C6 | One natural cast; developer hints toggle removed | **DONE** | `e3c64fda` | [NEEDS PC CHECK] the exported-EXE smoke now expects `input=130/130`; rebuild the release package before running it. [NEEDS PC GPU REVIEW] the touch-vs-bolt reach (1.8 m from the staff) by feel in first and third person. |
+| C7 | Player words in the valley; Realm Ledger in the pause menu | **DONE** | `00bc62ce` | [NEEDS PC GPU SCREENSHOTS] the pause menu with its new entry. |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
@@ -63,6 +64,9 @@
 - **C6 (`e3c64fda`):** On the user's ask (Dec 20): spells now cast the way a player expects. With the staff in hand the attack (left mouse / RT) or the cast key (G / LB) casts the readied spell; at something within reach under the crosshair it is the touch form (kindle, douse, spark), further off the bolt. The separate touch key (`cast_touch`, Caps Lock, H before ws6b) is gone; the spell bar shows one cap whose word says Cast, Touch or Strike; the Sunken Flagon's cast key works the same. The developer hints toggle (`debug_toggle_hints`, Ctrl+F1), the HUD's `show_hints` flag and the hamlet's "Developer keys" line are removed. 130 input actions; HOW_TO_PLAY, the help panel and INPUT.md follow. `test_unified_playable_audit` now counts the 43 prefs that exist (it expected a stale 40).
   - Verified on Linux: `test_valley_s10_spell_wiring` 6/6, `test_valley_spell_hud` 14/14, `test_input_and_prefs_wiring` 32/32, `test_hud_layout` 124/124, `test_launcher` 32/32, `test_release_readiness` 24/24, `test_m6_integrated` 18,204/18,204, `test_m_warband_live` 40/40, `test_valley_polish` 21/21, `test_unified_playable_audit` 28/28, `test_valley_mounts` 100/100, `test_valley_m9_spell_composer_backend` 16/16, release_pkg pytest 20/20, `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69, input/theme/l10n lints 0.
   - [NEEDS PC CHECK] the exported-EXE smoke now expects `input=130/130`; rebuild the release package before running it. [NEEDS PC GPU REVIEW] the touch-vs-bolt reach (1.8 m from the staff) by feel in first and third person.
+- **C7 (`00bc62ce`):** The valley's toasts read as sentences for a player instead of status codes (the inn rest, the smithy shift, travel, the barrow's way in and out, the spar's end, dropped gear, the station/road/landmark fallbacks). The developer deed keys keep their own lines (debug builds with --dev-shortcuts only). The pause menu gains a Realm Ledger entry.
+  - Verified on Linux: `test_valley_player_words` 3/3 (new, CI-registered: a static rule over every toast literal in `scenes/valley` and `world/settlement`, live toasts for rest, smithy and spell, the pause menu's ledger entry), `test_playable_wave5_integrated` 36/36, `test_ui_safe_zone` 382/382.
+  - [NEEDS PC GPU SCREENSHOTS] the pause menu with its new entry.
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -70,6 +74,7 @@
 - **2026-12-21 ~02:40 UTC:** C4 done: S10's three valley items checked closed in the live valley (`0af1adf4`). Touch spell stays on Caps Lock (ws6b), not H.
 - **2026-12-21 ~04:00 UTC:** C5 done: title Mod Manager and the Pursuits chapter; 30 of 31 panel models bound (`4591c8ed`). Queue C1 to C5 complete.
 - **2026-12-21 ~05:30 UTC:** C6 done: one natural cast (attack or G; a touch up close), hints toggle and touch key removed (`e3c64fda`). Continuing with player wording in the valley.
+- **2026-12-21 ~06:15 UTC:** C7 done: valley toasts in player words; Realm Ledger in the pause menu (`00bc62ce`). Next: site dungeon monsters and water.
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
