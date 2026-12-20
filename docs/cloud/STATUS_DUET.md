@@ -11,11 +11,11 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
-- **2026-12-21 ~02:00 UTC:** C3 done: site dungeon levels stand in their roster slots with the region on (`claude/duet-stage3` `ffe62131`). Barrow and region off untouched; [NEEDS PC GPU REVIEW] the levels' look.
-- **2026-12-21 ~02:40 UTC:** C4 done: S10's three valley items checked closed in the live valley (`0af1adf4`). Touch spell stays on Caps Lock (ws6b), not H.
-- **2026-12-21 ~04:00 UTC:** C5 done: title Mod Manager and the Pursuits chapter; 30 of 31 panel models bound (`4591c8ed`). Queue C1 to C5 complete.
-- **2026-12-21 ~05:30 UTC:** C6 done: one natural cast (attack or G; a touch up close), hints toggle and touch key removed (`e3c64fda`). Continuing with player wording in the valley.
-- **2026-12-21 ~06:15 UTC:** C7 done: valley toasts in player words; Realm Ledger in the pause menu (`00bc62ce`). Next: site dungeon monsters and water.
+- **2026-12-20 ~20:19 UTC:** C3 done: site dungeon levels stand in their roster slots with the region on (`claude/duet-stage3` `ffe62131`). Barrow and region off untouched; [NEEDS PC GPU REVIEW] the levels' look.
+- **2026-12-20 ~20:22 UTC:** C4 done: S10's three valley items checked closed in the live valley (`0af1adf4`). Touch spell stays on Caps Lock (ws6b), not H.
+- **2026-12-20 ~20:46 UTC:** C5 done: title Mod Manager and the Pursuits chapter; 30 of 31 panel models bound (`4591c8ed`). Queue C1 to C5 complete.
+- **2026-12-20 ~21:46 UTC:** C6 done: one natural cast (attack or G; a touch up close), hints toggle and touch key removed (`e3c64fda`). Continuing with player wording in the valley.
+- **2026-12-20 ~21:51 UTC:** C7 done: valley toasts in player words; Realm Ledger in the pause menu (`00bc62ce`). Next: site dungeon monsters and water.
 - **2026-12-20 ~22:14 UTC:** C8 done: site dungeon occupants fight, drop loot and stay slain; site pools hold water (`00b423a2`). Next: sweep the remaining player-facing screens for developer wording.
 <!-- STAGE3:END -->
 
