@@ -2,6 +2,16 @@
 
 Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip **`2ce45991`**; Stage 1 Final Skeleton COMPLETE -> 4-Stage Baton-Pass Active!).
 
+<!-- STAGE3:BEGIN -->
+## Stage 3 (live, updated 2026-12-20 ~20:35 UTC)
+
+| Branch | Tip SHA | Base Integration SHA | Status | Gates Verified | PC Action Flags |
+| --- | --- | --- | --- | --- | --- |
+| `claude/duet-stage3` | `136b619e` | `c4b48aeb (code 2ce45991)` | Milestones done: C1 | see `docs/CLOUD_DUET_HANDOFF.md` §6.S3 | C1: [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). |
+
+- **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
+<!-- STAGE3:END -->
+
 ## Now
 
 | Branch | Tip SHA | Base Integration SHA | Status | Gates Verified | PC Action Flags |
