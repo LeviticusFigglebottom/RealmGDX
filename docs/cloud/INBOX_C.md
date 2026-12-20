@@ -227,3 +227,6 @@ Integration is now **6453f306**: seven PC lanes merged, including the worldgen b
 ## 2026-12-19 ~08:55 ET (post-settle integration & Cloud Duet launch): integration is now 262be852 (code b0a01e7b)
 - Merged 7 of 10 PC lanes onto claude/overhaul-integration (creatures, scenes, combat-anim, combat-feel, weapons, first-look, settle), fixed 2 stale cloud-d-sitecost test lines (test_settlement_build 8/8, test_settlement_reasons 53/53; all 15/15 settlement & region suites PASS, 0 script errors), rebaked 14/14 byte-identical game/shipped_cache/*.bin (test_shipped_cache_fresh 2/2), and shrunk theme_lint baseline (12,937, 21/21).
 - Self-contained remote Cloud Duet handoff is live in docs/CLOUD_DUET_HANDOFF.md (+ updated docs/CLAUDE_RESUME_HANDOFF.md and docs/cloud/STATUS_DUET.md here). Merge 262be852 (code b0a01e7b) before any next push.
+
+## 2026-12-19 ~21:40 ET (PC sync): integration is now 7ec1e33a (code f7b602b8)
+- Merged Duet's `duet-integration` (21eaf4d2: determinism lint/order fixes, config-reach W1 35->12, 6 Wave-4 panel models) and `duet-worldgen-rebase` (d72eaaf5: `start.place` knob 322) + rebuilt Windows Chronicle DLLs (d401db9d) + landed Track 5B/5C/5D (`tools/l10n_lint/`, `tools/mod_lint/scaffold_pack.py`, M12 132-structure coverage). `data_tools_ci.sh` 70/70, `overhaul_checks_ci.sh` 69/69, Windows release EXE certified (8/8 smoke + 8/8 flow_probe).

@@ -201,3 +201,6 @@ un_godot_headless_ci.ps1), and 	est_shipped_cache_fresh 2/2 (14 files byte-ident
 ## 2026-12-19 ~08:55 ET (post-settle integration & Cloud Duet launch): integration is now 262be852 (code b0a01e7b)
 - Merged 7 of 10 PC lanes onto claude/overhaul-integration (creatures, scenes, combat-anim, combat-feel, weapons, first-look, settle), fixed 2 stale cloud-d-sitecost test lines (test_settlement_build 8/8, test_settlement_reasons 53/53; all 15/15 settlement & region suites PASS, 0 script errors), rebaked 14/14 byte-identical game/shipped_cache/*.bin (test_shipped_cache_fresh 2/2), and shrunk theme_lint baseline (12,937, 21/21).
 - Self-contained remote Cloud Duet handoff is live in docs/CLOUD_DUET_HANDOFF.md (+ updated docs/CLAUDE_RESUME_HANDOFF.md and docs/cloud/STATUS_DUET.md here). Merge 262be852 (code b0a01e7b) before any next push.
+
+## 2026-12-19 ~21:40 ET (PC sync): integration is now 7ec1e33a (code f7b602b8)
+- Merged Duet's `duet-integration` (21eaf4d2: `cloud-d-pagescheck`, `cloud-d-drawcalls3` 38/38 worst 223/350, `cloud-d-entrances` 35/35). `origin/claude/cloud-d-shape` (dd822de8, CLEAN 0 conflicts vs f7b602b8, ABI-3) stays separate for the returning PC lead to coordinate with `duet-l-all-wired` and rebuild Windows `realm_voxel` DLLs.
