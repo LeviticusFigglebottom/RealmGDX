@@ -640,6 +640,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"loot_drop": loot,
 		"source": source,
 		"hit_dir": dir,
+		"slot": slot,                   # the player slot that struck (site levels count a pack's kills per slot)
 	}
 	combat_hit.emit(res)
 	if defeated and int(loot.get("roll_count", 0)) >= 0 and bool(loot.get("ok", false)):

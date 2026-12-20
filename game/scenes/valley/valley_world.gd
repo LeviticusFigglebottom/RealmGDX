@@ -984,6 +984,25 @@ func site_dungeon_slot(slot: int, level := -1) -> Node3D:
 	return n
 
 
+## The occupants that stand where `pos` is: a site level's own bestiary in its slot, else the barrow's.
+func bestiary_at(pos: Vector3) -> DungeonBestiary:
+	var slot := dungeon_slot_at(pos)
+	if slot > 0 and site_dungeons != null and site_dungeons.has_site(slot):
+		var b: Variant = site_dungeons.state(slot).get("bestiary", null)
+		return b as DungeonBestiary if b is DungeonBestiary and is_instance_valid(b) else null
+	return dungeon_bestiary if dungeon_bestiary != null and is_instance_valid(dungeon_bestiary) else null
+
+
+## Every occupant bestiary standing in this world: the barrow's, then each site level's.
+func all_bestiaries() -> Array:
+	var out: Array = []
+	if dungeon_bestiary != null and is_instance_valid(dungeon_bestiary):
+		out.append(dungeon_bestiary)
+	if site_dungeons != null:
+		out.append_array(site_dungeons.bestiaries())
+	return out
+
+
 ## Region on: starts building the site level of slot `slot` on a worker (the player is near its mouth).
 func prefetch_site_dungeon(slot: int) -> bool:
 	if region == null or slot <= 0:
@@ -1436,8 +1455,10 @@ func query_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
 	if in_dungeon(w_pos):
-		if site_dungeons != null and site_dungeons.has_site(dungeon_slot_at(w_pos)):
-			return -INF                 # a site level's dips are dry until its pools get a water field of their own
+		var dslot := dungeon_slot_at(w_pos)
+		if site_dungeons != null and site_dungeons.has_site(dslot):
+			var swf: Variant = site_dungeons.state(dslot).get("water_field", null)   # a site level's own pools
+			return float((swf as RefCounted).call(&"query_world_y", w_pos - dungeon_origin(dslot))) if swf is RefCounted else -INF
 		if dungeon_water_field != null:
 			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dungeon_slot_at(w_pos))))
 		return -INF

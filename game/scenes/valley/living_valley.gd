@@ -1571,9 +1571,9 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 
 ## WS8: the barrow's occupants while the player is inside the dungeon, else null.
 func _dungeon_foes() -> DungeonBestiary:
-	if not _in_dungeon or world == null or world.dungeon_bestiary == null or not is_instance_valid(world.dungeon_bestiary):
+	if not _in_dungeon or world == null or player_actor == null:
 		return null
-	return world.dungeon_bestiary
+	return world.bestiary_at(player_actor.global_position)   # a site level's own occupants in its slot, else the barrow's
 
 
 ## WS8: what the player's blows resolve against: the barrow's occupants inside the dungeon, the valley's

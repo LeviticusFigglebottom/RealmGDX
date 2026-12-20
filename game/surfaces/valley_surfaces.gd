@@ -750,7 +750,7 @@ func _complete_sleep(s: int, inn_id: StringName, hours: int) -> void:
 	p.hp = int(p.max_hp)
 	p.rest_count = int(p.rest_count) + 1
 	needs.call(&"warm_and_dry", s)
-	_add_journal_entry(p, &"rest", "Rested at %s" % _place_name(inn_id), "Slept %dh; HP restored to %d, warmed and dried." % [hours, int(p.hp)])
+	_add_journal_entry(p, &"rest", "Rested at %s" % _place_name(inn_id), "You slept %d hours and woke rested, warm and dry." % hours)
 	audio.play_sfx(s, &"sleep_chime")
 
 

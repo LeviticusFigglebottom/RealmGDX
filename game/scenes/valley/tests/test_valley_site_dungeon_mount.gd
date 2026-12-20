@@ -15,6 +15,9 @@ extends SceneTree
 ##   SM7  the Hollowbone Barrow (slot 0) is untouched: same root, same built dict, no site meta
 ##   SM8  unmounting leaves no orphan nodes
 ##   SM9  region off: no site levels, ensure_dungeon(1) null, nothing prefetched
+##   SM10 the site's own occupants: fielded as a bestiary in its slot, the player's foes there (not the barrow's), loot
+##        wired to the valley economy; putting down a whole pack submits a slay and the pack is not fielded again
+##   SM11 a site level's pools have a water field of their own, wet edge to edge (centre row too); past the rim is dry
 ## [NEEDS PC GPU REVIEW] the look of a site level (mesh, materials, lights) is not judged here.
 ## godot --headless --path game --script res://scenes/valley/tests/test_valley_site_dungeon_mount.gd
 
@@ -173,6 +176,53 @@ func _region_on() -> void:
 	var save := SiteDungeonSave.of(lv.session)
 	print("     slot state on entry: %s" % str(save.slot_state(lv.local_slot, String(st0.site_id))))
 
+	# SM10: the site's own occupants stand in its level, fight in the player's combat frame, drop loot into the
+	# valley's economy, and a whole pack put down is a slay over the bus that is not fielded again
+	var best: Variant = st0.get("bestiary", null)
+	var bst := best as DungeonBestiary if best is DungeonBestiary else null
+	var fielded := int(bst.alive_count()) if bst != null else 0
+	var rows_n := (st0.get("occupants", []) as Array).size()
+	_ok(bst != null and bst.get_parent() == st0.node and fielded > 0 and lv._dungeon_foes() == bst and vw.all_bestiaries().has(bst)
+			and vw.bestiary_at(vw.dungeon_entry(0).origin) == vw.dungeon_bestiary and bst.loot_rolled.get_connections().size() > 0,
+		"SM10 slot %d fields %d of its %d occupants as the player's foes, with loot wired" % [slot, fielded, rows_n])
+	var pb: Dictionary = st0.get("pack_bodies", {})
+	var kill_sp := ""
+	var kill_key := ""
+	var kill_n := 0
+	if bst != null:
+		for sp: String in pb.keys():
+			var first: Array = (pb[sp] as Array)[0]
+			var standing := 0
+			for rec: Dictionary in bst.occupants:
+				if String(rec.species) == sp and bool(rec.alive):
+					standing += 1
+			if standing >= int(first[1]):
+				kill_sp = sp
+				kill_key = String(first[0])
+				kill_n = int(first[1])
+				break
+	if kill_sp == "":
+		_ok(bst == null, "SM10 (no pack with all its bodies standing to put down)")
+	else:
+		var slain0 := (save.site_state(String(st0.site_id)).get("packs_slain", []) as Array).size()
+		var downed := 0
+		for rec: Dictionary in bst.occupants:
+			if downed >= kill_n:
+				break
+			if String(rec.species) == kill_sp and bool(rec.alive):
+				var h := bst._damage_occupant(rec, 1.0e6, "slash", lv.local_slot, Vector3.FORWARD, 0, "test")
+				if bool(h.get("defeated", false)):
+					downed += 1
+		await _frames(2)
+		var slain1: Array = save.site_state(String(st0.site_id)).get("packs_slain", [])
+		var refield := ValleySiteDungeons.field_roster(st0.get("occupants", []), slain1)
+		var back := false
+		for pl_v: Variant in (refield.pack_bodies as Dictionary).values():
+			for p_v: Variant in pl_v:
+				back = back or String((p_v as Array)[0]) == kill_key
+		_ok(downed == kill_n and slain1.size() == slain0 + 1 and slain1.has(kill_key) and not back,
+			"SM10 putting down all %d of pack %s (%s) is a slay over the bus, and the pack is not fielded again" % [kill_n, kill_key, kill_sp])
+
 	# SM4: a key lock over the bus
 	var built: Dictionary = st0.built
 	var plan: Dictionary = st0.plan
@@ -266,6 +316,39 @@ func _region_on() -> void:
 		_ok(bool(r.ok) and lv1 == int(to.level) and lv1 != lv0 and gap2 < 1.5 and bool(back.ok) and int(sd.state(lslot).level) == lv0 and gap3 < 1.5
 				and vw.ensure_dungeon(lslot) == sd.state(lslot).node and ValleyWorld.dungeon_slot_at(r.at as Vector3) == lslot,
 			"SM6 slot %d link %s: level %d -> %d (floor %.2f m under the stand point) and back (%.2f m)" % [lslot, link_id, lv0, lv1, gap2, gap3])
+
+	# SM11: a site level's pools hold water (swim, drown, wet feet), edge to edge; a dry floor reads dry
+	var wet_slot := -1
+	var pool: Dictionary = {}
+	for s: Variant in sd.slots.keys():
+		var pls: Array = ((sd.state(int(s)).built as Dictionary).get("water_pools", []) as Array)
+		if not pls.is_empty():
+			wet_slot = int(s)
+			pool = pls[0]
+			break
+	if wet_slot < 0:
+		# Seed 1 cuts no pool into a mounted level: lay one (a made-up basin over slot 1's entry room) through the same
+		# water_of -> build_water_field -> query_water_y path the mount uses.
+		wet_slot = slot
+		var wb: Dictionary = sd.state(slot).built
+		var bo0: Vector3i = wb.get("origin", Vector3i.ZERO)
+		var ec := sd.world_cell(slot, vw.dungeon_entry(slot).origin)
+		var c := Vector3i(int(floor(ec.x)), int(floor(ec.y)), int(floor(ec.z))) + bo0
+		pool = {lo = c - Vector3i(6, 3, 6), hi = c + Vector3i(7, 0, 7), surface_y = c.y - 3, cx = c.x, cz = c.z, exits = [],
+			dais_half = 0, bridge_half = 0, along_x = true, room = "made-up basin"}
+		var fake := (wb as Dictionary).duplicate()
+		fake.water_pools = [pool]
+		var wf2 := DungeonGrammar.build_water_field(ValleySiteDungeons.water_of(fake), ValleySiteDungeons.S)
+		wf2.set(&"offset", sd.state(slot).local_off)
+		sd.state(slot).water_field = wf2
+	if true:
+		var bo: Vector3i = (sd.state(wet_slot).built as Dictionary).get("origin", Vector3i.ZERO)
+		var at_c := sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5))
+		var want_y := ValleyWorld.dungeon_origin(wet_slot).y + (float(int(pool.surface_y) - bo.y) + 0.8 + (sd.state(wet_slot).local_off as Vector3).y) * ValleySiteDungeons.S
+		var got_y := vw.query_water_y(at_c)
+		var dry_y := vw.query_water_y(sd.cell_world(wet_slot, Vector3(int(pool.cx) - bo.x + 12, 0, int(pool.cz) - bo.z) + Vector3(0.5, 0.0, 0.5)))
+		_ok(sd.state(wet_slot).get("water_field", null) != null and is_finite(got_y) and absf(got_y - want_y) < 0.01 and not is_finite(dry_y),
+			"SM11 slot %d's pool in %s holds water at its centre (y %.3f, want %.3f); a stride past its rim reads dry" % [wet_slot, String(pool.get("room", "")), got_y, want_y])
 
 	# SM7: the barrow
 	_ok(vw.ensure_dungeon(0) == barrow_root and vw.dungeon_built == barrow_built and not barrow_root.has_meta(&"site_id")

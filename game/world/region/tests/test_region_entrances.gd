@@ -267,7 +267,7 @@ func _region_off() -> void:
 	lv.action_context_interact()
 	await _frames(10)
 	var out := lv.player_actor.global_position
-	_ok(not lv._in_dungeon and out.distance_to(portal + Vector3(-1.5, 0.3, 0.0)) < 1.0 and (_toast(lv).ends_with("Valley Hamlet") or _toast(lv) == ""),
+	_ok(not lv._in_dungeon and out.distance_to(portal + Vector3(-1.5, 0.3, 0.0)) < 1.0 and (_toast(lv).begins_with("You come back up into ") or _toast(lv) == ""),
 		"N3 and out at the portal, the toast as before ('%s')" % _toast(lv))
 	_ok(vw.get_node_or_null("SettlementEntrances") == null and lv.get_node_or_null(SettlementEntrances.NODE_NAME) == null,
 		"N3 the entrance hook made nothing")

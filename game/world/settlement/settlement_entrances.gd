@@ -178,17 +178,17 @@ static func validate_save(d: Variant) -> String:
 	return ""
 
 
-## The toast on going in: "Entered the <site> near <settlement>" when `valley`'s slot went in by a plan entrance,
+## The toast on going in: "You go into the <site> near <settlement>." when `valley`'s slot went in by a plan entrance,
 ## else `fallback` (Belorgard's barrow line).
 static func enter_line(valley: Node, fallback: String) -> String:
 	var n := valley.get_node_or_null(NODE_NAME) if valley != null else null
 	if not (n is SettlementEntrances) or not (n as SettlementEntrances).back.has(_slot(valley)):
 		return fallback
 	var b: Dictionary = (n as SettlementEntrances).back[_slot(valley)]
-	return _line("Entered the %s", "Entered the %s near %s", String(b.get("site", "")), String(b.get("near", "")), fallback)
+	return _line("You go into the %s.", "You go into the %s near %s.", String(b.get("site", "")), String(b.get("near", "")), fallback)
 
 
-## The toast on coming out: "Came out at the <site> near <settlement>" when the last way out (way_back) used a plan
+## The toast on coming out: "You come out at the <site> near <settlement>." when the last way out (way_back) used a plan
 ## entrance's mouth, else `fallback`. Read once: it is cleared as it is given.
 static func out_line(valley: Node, fallback: String) -> String:
 	var n := valley.get_node_or_null(NODE_NAME) if valley != null else null
@@ -196,7 +196,7 @@ static func out_line(valley: Node, fallback: String) -> String:
 		return fallback
 	var c: Dictionary = (n as SettlementEntrances).came_out[_slot(valley)]
 	(n as SettlementEntrances).came_out.erase(_slot(valley))
-	return _line("Came out at the %s", "Came out at the %s near %s", String(c.get("site", "")), String(c.get("near", "")), fallback)
+	return _line("You come out at the %s.", "You come out at the %s near %s.", String(c.get("site", "")), String(c.get("near", "")), fallback)
 
 
 static func _line(alone: String, with_near: String, site: String, near: String, fallback: String) -> String:

@@ -514,9 +514,9 @@ func _wire_barrow() -> void:
 	var w: Variant = host.get("world") if host != null else null
 	if not (w is ValleyWorld):
 		return
-	var b: Variant = (w as ValleyWorld).dungeon_bestiary
-	if b is DungeonBestiary and is_instance_valid(b) and not (b as DungeonBestiary).loot_rolled.is_connected(_on_barrow_loot):
-		(b as DungeonBestiary).loot_rolled.connect(_on_barrow_loot)
+	for b: Variant in (w as ValleyWorld).all_bestiaries():   # the barrow's and each site level's (Stage 3 C8)
+		if b is DungeonBestiary and is_instance_valid(b) and not (b as DungeonBestiary).loot_rolled.is_connected(_on_barrow_loot):
+			(b as DungeonBestiary).loot_rolled.connect(_on_barrow_loot)
 
 
 func _on_barrow_loot(loot: Dictionary) -> void:

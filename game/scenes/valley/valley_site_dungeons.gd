@@ -88,7 +88,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## Level `level` of `plan`, ready to mount: the built dict with the blocker ids in `opened` cleared, its walk lint
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
-static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool) -> Dictionary:
+static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = []) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
 	var cleared := {}
 	for id: Variant in opened:
@@ -97,6 +97,9 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool)
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
 	var occ := SiteDungeonOccupants.plan(plan, level, built, reach)
+	var fielded := field_roster(occ.get("occupants", []), slain)
+	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
+	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
 	var vol: VoxelVolume = built["volume"]
 	var sz := vol.get_size()
 	var off := local_off_of(sz)
@@ -110,7 +113,56 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool)
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, mesh = mesh,
+		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
 	}
+
+
+## The bestiary's roster lines for a site level's occupant rows (SiteDungeonOccupants.plan), without the packs in
+## `slain`: one line per species (DungeonOccupants' shape: {species, count, where, matter}), the boss's own species in
+## the hero room, the rest in side rooms. `pack_bodies` {species: [[pack_key, bodies], ...]} says which pack a kill
+## of that species counts toward, in plan order.
+static func field_roster(rows: Array, slain: Array) -> Dictionary:
+	var order: Array[String] = []
+	var count := {}
+	var boss := {}
+	var packs := {}
+	for r_v: Variant in rows:
+		if not (r_v is Dictionary):
+			continue
+		var r: Dictionary = r_v
+		var key := String(r.get("pack_key", ""))
+		if slain.has(key):
+			continue
+		var sp := String(r.get("species", ""))
+		if sp == "":
+			continue
+		if not count.has(sp):
+			order.append(sp)
+			count[sp] = 0
+			packs[sp] = []
+		count[sp] = int(count[sp]) + 1
+		if String(r.get("role", "")) == "boss":
+			boss[sp] = true
+		var pl: Array = packs[sp]
+		if pl.is_empty() or String((pl[pl.size() - 1] as Array)[0]) != key:
+			pl.append([key, 0])
+		(pl[pl.size() - 1] as Array)[1] = int((pl[pl.size() - 1] as Array)[1]) + 1
+	var roster: Array = []
+	for sp: String in order:
+		roster.append({species = sp, count = [int(count[sp]), int(count[sp])], where = "hero_room" if boss.has(sp) else "side_room", matter = ""})
+	return {roster = roster, pack_bodies = packs}
+
+
+## The level's pools as DungeonGrammar.build_water_field reads them: a site pool is water edge to edge (the
+## reliquary's dry dais and bridge strip are the barrow's own, so they are turned off here).
+static func water_of(built: Dictionary) -> Dictionary:
+	var pools: Array = []
+	for p_v: Variant in built.get("water_pools", []):
+		var p: Dictionary = (p_v as Dictionary).duplicate()
+		p.dais_half = -1
+		p.bridge_half = -1
+		pools.append(p)
+	return {volume = built.volume, origin = built.get("origin", Vector3i.ZERO), water_pools = pools}
 
 
 static func local_off_of(sz: Vector3i) -> Vector3:
@@ -144,11 +196,13 @@ func prefetch(slot: int, level := -1) -> bool:
 		return true
 	_drain(slot)
 	var plan: Dictionary = site.plan
-	var opened := open_ids(save_of(world.get(&"session")), String(site.site_id))
+	var save := save_of(world.get(&"session"))
+	var opened := open_ids(save, String(site.site_id))
+	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis),
+		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain),
 		true, "site dungeon level")
 	_pending[slot] = {level = lv, task = task, out = out}
 	return true
@@ -236,6 +290,40 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 			ol.omni_range = float(l.range)
 			ol.omni_attenuation = 1.6
 			vis.add_child(ol)
+	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
+	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
+	var wf: RefCounted = null
+	if not (prep.built.get("water_pools", []) as Array).is_empty():
+		wf = DungeonGrammar.build_water_field(water_of(prep.built), S)
+		if wf != null:
+			wf.set(&"offset", off)
+			if mesh != null:
+				var wet: PackedFloat32Array = wf.get("levels")
+				var sunk := wet.duplicate()
+				for wi in sunk.size():
+					if sunk[wi] <= 0.0:
+						sunk[wi] = -64.0
+				wf.set("levels", sunk)
+				var wm: ArrayMesh = wf.call(&"build_liquid_mesh", 8)
+				wf.set("levels", wet)
+				var wmat: Variant = world.get(&"_dungeon_water_mat")
+				if wm != null and wm.get_surface_count() > 0:
+					var wmi := MeshInstance3D.new()
+					wmi.name = "SiteWaterMesh"
+					wmi.mesh = wm
+					if wmat is Material:
+						for si in wm.get_surface_count():
+							wmi.set_surface_override_material(si, wmat)
+					n.add_child(wmi)
+	# The level's occupants: a DungeonBestiary of their own (the barrow's kind: AI, blows, loot, rising bones), standing
+	# in the slot (its parent is at the slot's origin, so its world_base is that origin).
+	var best: DungeonBestiary = null
+	if not (prep.get("roster", []) as Array).is_empty():
+		best = DungeonBestiary.new()
+		n.add_child(best)
+		best.pre_planned = prep.get("best_pre", {})
+		best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), off, mesh != null, prep.roster)
+		best.combat_hit.connect(_on_site_hit.bind(slot))
 	root.add_child(n)
 	var built: Dictionary = prep.built
 	if view is InteriorView:
@@ -243,7 +331,39 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 			(view as InteriorView).rooms.append(root.transform * AABB((Vector3(rm.lo as Vector3i) + off) * S + rel, Vector3((rm.hi as Vector3i) - (rm.lo as Vector3i)) * S))
 	slots[slot] = {site_id = String(site.site_id), plan = site.plan, near = site.near, level = int(prep.level), built = built,
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
-		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root}
+		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = best, water_field = wf,
+		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+
+
+## A body of slot `slot`'s occupants fell: it counts toward the first pack of its species still standing; when that
+## pack is all down, SiteDungeonSave hears it (site_dungeon_progress "slay", over the CommandBus, for the slot that
+## struck), so the pack is not fielded again and the site's progress (and its clearing) moves on.
+func _on_site_hit(hit: Dictionary, slot: int) -> void:
+	if not bool(hit.get("defeated", false)) or not slots.has(slot):
+		return
+	var st: Dictionary = slots[slot]
+	var pl: Array = (st.pack_bodies as Dictionary).get(String(hit.get("target_kind", "")), [])
+	for p_v: Variant in pl:
+		var p: Array = p_v
+		if int(p[1]) <= 0:
+			continue
+		p[1] = int(p[1]) - 1
+		if int(p[1]) == 0:
+			var session: Object = world.get(&"session")
+			if session != null and session.has_method(&"submit_sim_command"):
+				session.call(&"submit_sim_command", int(hit.get("slot", 0)), &"site_dungeon_progress",
+					{site_id = String(st.site_id), action = "slay", arg = String(p[0])})
+		return
+
+
+## Every occupant bestiary standing in a site level (for the loot wiring and the combat frame).
+func bestiaries() -> Array:
+	var out: Array = []
+	for s: Variant in slots.keys():
+		var b: Variant = (slots[s] as Dictionary).get("bestiary", null)
+		if b is DungeonBestiary and is_instance_valid(b):
+			out.append(b)
+	return out
 
 
 func unmount(slot: int) -> void:
