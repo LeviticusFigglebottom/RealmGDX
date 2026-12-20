@@ -1,6 +1,6 @@
 # Cloud Duet Status (Remote Linux Cloud Sessions)
 
-Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `2d3462de`, handoffs `6ee891e4`; docs synced).
+Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `fc59f761`; Wave 9-10 handoffs synced).
 
 ## Now
 
@@ -12,6 +12,11 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 | `claude/duet-{f-settlements,k-dungeons,d-entrances,config-reach,viewmodels}` | `a56b7818`, `335a6d5d`, `d4c9c7a8`, `5ce8f48b`, `240e39ff` | *(all merged into `duet-integration` `02932a72`)* | **`MERGED onto overhaul-integration (via 21eaf4d2)`** | All verified on Windows `f7b602b8` above. | Superseded by `origin/claude/overhaul-integration` (`f7b602b8`). |
 
 ## Log
+
+### 2026-12-20 ~01:05 ET — Waves 9–10: 66/66 (100%) Standalone M12 Sims Across 6 Hubs, 31/31 UiPanelModels, 198 Live Knobs (87.0% Schema), 70/70 CI & Certified EXE (`fc59f761`)
+- **Live Config Reach (`80d86e9c`, `735fc389`):** Wired & promoted **+31 live runtime knobs** (Wave 9C +18 society/factions/roads/audio `27/27`, Wave 10C +13 culture/biomes/site-dungeon/firebreak/siege/arms `22/22`) -> **`198 live, 82 chronicle, 42 pending` (`280/322 = 87.0%` schema reach; `253` menu-offered / `266` region-on, `0` errors, `7` W1)** while keeping `test_theme_fantasy_digest` **`4/4`** and `test_shipped_cache_fresh` **`2/2`** bit-exact.
+- **100% (`66/66`) Standalone M12 Sims & 31/31 `UiPanelModel` Classes (`ceee2c9a`, `fc59f761`):** Added the final 4 lazy domain hubs (`RealmCivicMartialHub` 12 sims `34/34`, `RealmArtisansHub` 12 sims `40/40`, `RealmAgrarianHub` 9 sims `37/37`, `RealmCourtSpectacleHub` 9 sims `38/38`) alongside `InstitutionalRealmHub` (`38/38`) & `RealmEnterpriseHub` (`37/37`), all mounted on `ValleySession`, CommandBus-routed (`&"civic_martial_action"`, `&"artisan_action"`, `&"agrarian_action"`, `&"court_spectacle_action"`), persisted in Format-3 `RSCH` (`save_audit --check` **`473/473` OK**), and exposed via **31/31 pure headless `UiPanelModel`s** (**`2,613` G-35 strings**, `l10n_lint --strict` `940` callsites `0/0`, `theme_lint` `0/0` baseline `13,067` untouched, `test_full_production_slice_skeleton_e2e` **`37/37`**, `0` orphans).
+- **Full CI & Certified Windows Release EXE (`fc59f761`):** `data_tools_ci.sh` **`70/70`** (`docs/FORK_DRIFT.md` refreshed), `overhaul_checks_ci.sh` **`69/69`**, `test_m6_integrated` **`18,130/18,130`**, `test_m14_ship_quality` **`235/235`**, `test_qa_first_hour_and_save_fuzz_bot` **`32/32`**, `test_four_slot_lockstep_soak` **`14/14`**, `test_save_scale_recovery_and_migration` **`24/24`**, `dist/RealmGDX-windows-x86_64.zip` (**`113.88 MB`**, `344/344` SHA-256, `8/8` smoke, `8/8` `flow_probe`, `0` errors). `merge-tree` vs `prod-people` & `cloud-d-shape`: **0 conflicts**.
 
 ### 2026-12-19 ~23:45 ET — Wave 8: +27 Live Config Knobs (167 Live / 223 Menu-Offered), 12-Sim RealmEnterpriseHub, 27th Panel Model & Certified EXE (`6ee891e4`, code `2d3462de`)
 - Wired & promoted **+27 live runtime config knobs (`0527af4e`, `140 -> 167 live`, `82 chronicle`, `73 pending`; `223 menu-offered` / `236 region-on`; `0` errors, `7` W1 — `249/322 = 77.3%` schema reach)**:
