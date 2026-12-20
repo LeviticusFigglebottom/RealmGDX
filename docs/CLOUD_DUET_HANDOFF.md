@@ -26,18 +26,18 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-20 ~20:35 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-20 ~22:30 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`136b619e`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`9a5e649b`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
 | --- | --- | --- | --- | --- |
-| C1 | Realm Ledger: UI_STYLE Controls over the panel models | **DONE** | `136b619e` | [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). |
+| C1 | Realm Ledger: UI_STYLE Controls over the panel models | **DONE** | `136b619e` | [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). Note: on 136b619e alone the launcher boot check fails (it still pinned 131 actions); fixed in C2 9a5e649b. |
+| C2 | 14 secondary screens scrubbed; World Codex in release builds (G-47) | **DONE** | `9a5e649b` | [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows. |
 
 **Remaining:**
-- C2: scrub the 14 secondary screens' `SLOT %d` / dev-jargon headers; open `WorldCodexScreen` from Title and hub in release builds (G-47).
 - C3: Site Dungeons 3D mount (`WIRING.md` items 5-6) in `valley_world.gd` + `living_valley.gd`.
 - C4: the 3 Valley S10 spell items (`RELEASE_BUILD.md` §0.4).
 - C5: release Mod Manager panel (`SettingsModsSaveModel`) and Phase B station / livelihood / heist / trial bindings.
@@ -45,9 +45,13 @@
 ### §6.S3 Stage 3 milestone details & log
 - **C1 (`136b619e`):** New `game/ui/ledger/` (RealmLedgerHost window per slot, LedgerPage, LedgerCard, LedgerSpecs): 5 chapters, 22 pages bound to the 6 Wave-4 models, the 10 core RPG models and the 6 M12 hub models (66/66 sims; verbs from each card's action_details). Every verb calls the model, so it goes over the CommandBus for its slot. Ways in: `ValleyHUD.toggle_realm_ledger`, new `open_ledger` action (`\` key, 132 actions), and a Realm Ledger header button on the hub window (gamepad). 195 `ledger.*` en_ui keys; `l10n_lint` now also scans `game/ui/ledger`.
   - Verified on Linux: `test_realm_ledger` 262/262 (CI-registered: model binding, CVD mark+word on every badge, every line >= 4.5:1 on its measured ground, no clipped text, one window rect at 16:9 and 21:9 inside the safe frame, PadNav reach, slot-isolated verbs, HUD and hub paths, 0 orphans); `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69 (`ui_layout` static 0), `theme_lint` 0/0 at baseline 13,067, `l10n_lint --strict` 0/0, `input_lint --strict-raw` 0, `test_ui_skin` 362/362, `test_ui_safe_zone` 382/382, `test_hud_layout` 124/124, `test_hub_window_rule` 32/32, `test_hub_empty_states` 36/36, `test_pad_pages` 73/73, `test_overhaul_p1_ui_detox` 20/20, `test_m14_ship_quality` 235/235, `test_input_and_prefs_wiring` 33/33, `test_all_31_models_multi_theme_and_l10n` 25/25, 0 SCRIPT ERROR.
-  - [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback).
+  - [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). Note: on 136b619e alone the launcher boot check fails (it still pinned 131 actions); fixed in C2 9a5e649b.
+- **C2 (`9a5e649b`):** All 14 §2.5 files read headers, badges and footers from `en_ui.json` (`screen.*`, 56 keys) via `ui/kit/screen_words.gd`; players are named by seat (`Player 1`) or `PlayerWords`, never `SLOT %d`; no sim class names, catalog counts, skin ids, `$i64` or SFX cue ids reach the screen. G-47: World Codex link on the title (`CodexLinkButton`), World Codex button on the hub window header (`HubCodexButton` -> `LivingValley.action_open_codex`), and a codex page in the Realm Ledger (`WorldCodexPanelModel`). The launcher boot check and release smoke now count 132 actions. `docs/GAPS.md` §2.1 G-47 row updated.
+  - Verified on Linux: `test_screen_jargon_scrub` 43/43 (new, CI-registered), `test_release_dev_gate` 12/12 (DG11 title codex link, DG12 hub codex button, DevGate forced off), `test_realm_ledger` 272/272, `test_m7_screens` 28/28, dungeon reliquary 32/32, hazards 38/38, alcove 38/38, hamlet stations 31/31, hamlet events 36/36, `test_l10n_runtime_bridge` 32/32, `test_wave7_perf_certification` 32/32, `test_launcher` 32/32, `test_release_readiness` 24/24, `test_m6_integrated` 18,156/18,156, `test_ui_strings` 172/172, `test_pad_pages` 73/73, `test_m14_ship_quality` 235/235, `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69, theme/l10n/input lints 0. `test_grand_full_game_e2e` 43/44: G34 inn camera framing fails on Linux (inn scene untouched by Stage 3; check on the PC).
+  - [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows.
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
+- **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
