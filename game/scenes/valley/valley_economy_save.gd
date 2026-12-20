@@ -282,6 +282,9 @@ static func validate_player_slot(d: Dictionary) -> String:
 		return "in_dungeon must be a bool"
 	if d.has("frame") and not (d["frame"] is String and String(d["frame"]) in ["valley", "country"]):
 		return "frame must be \"valley\" or \"country\""
+	var mouth_err := SettlementEntrances.validate_save(d.get("mouth"))    # optional (ENTRANCES.md): the mouth gone in by
+	if mouth_err != "":
+		return mouth_err
 	var lo: Variant = d.get("loadout", {})
 	if not (lo is Dictionary):
 		return "loadout must be a Dictionary"

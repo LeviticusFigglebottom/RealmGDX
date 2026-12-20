@@ -58,7 +58,8 @@ static func register_ops() -> Dictionary:
 	var registered: Array[String] = []
 	var failed: Array[String] = []
 	var keys := M11_OP_SPECS.keys()
-	keys.sort()
+	# by text: a bare sort() orders StringNames by where they lie in memory (docs/slice/determinism/README.md)
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	for op_name: StringName in keys:
 		var sp: Dictionary = M11_OP_SPECS[op_name]
 		var ok := CommandOps.register(op_name, int(sp["route"]), sp["req"])

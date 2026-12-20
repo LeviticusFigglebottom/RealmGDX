@@ -1,7 +1,7 @@
 extends SceneTree
 ## Calculated draw calls inside the valley's outlying settlements (docs/slice/b1/SETTLEMENTS.md), with cloud D's
 ## counter (tools/perf/draw_call_count.gd) on the region-on valley built headless with its visuals:
-##   godot --headless --path game --script res://world/settlement/tools/settlement_draw_calls.gd [-- seed=1]
+##   godot --headless --path game --script res://world/settlement/tools/settlement_draw_calls.gd [-- seed=1] [tiers=2,3,4]
 ## Per settlement: the pager is settled at its arrival point (every block in load range live, sites grown), then
 ## five eye views are counted (arrival looking at the centre; centre looking N, E, S, W), colour pass and shadows.
 ## People and animals are not in this valley (no AiDirector): their cap is added as a line of its own
@@ -22,12 +22,16 @@ func _main() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("seed="):
 			seed = int(a.get_slice("=", 1))
+		if a.begins_with("tiers="):                  # towns: hamlet_1, hamlet_2 ... raised to these tiers (SETTLEMENTS.md 20)
+			SettlementPlanner.tool_tiers = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
 	var r := Report.Runner.new(self)
 	var t0 := Time.get_ticks_msec()
 	r.vw = ValleyWorld.new()
 	root.add_child(r.vw)
 	r.vw.build_valley(null, 0, {"region": true, "build_visuals": true, "build_dungeon": false, "build_nav": false, "seed": seed})
 	r.dc = DC.new()
+	if r.vw.region != null:                       # the pager looks where the runner stands (as Runner.build sets it)
+		r.vw.region.focus_fn = func() -> Array[Vector3]: return [r.at] as Array[Vector3]
 	print("valley built (region on, seed %d) in %d ms" % [seed, Time.get_ticks_msec() - t0])
 	var worst := 0
 	var recs: Array = r.vw.region.design.settlement_recs if r.vw.region != null and r.vw.region.design != null else []
@@ -38,7 +42,7 @@ func _main() -> void:
 	for rec: Dictionary in recs:
 		var c: Vector2 = rec["pos"]
 		var arr: Vector2 = rec["arrival"]
-		var settled: bool = await r.settle(Vector3(c.x, 0.0, c.y), 300.0)
+		var settled: bool = await r.stand(Vector3(c.x, 0.0, c.y), 300.0)
 		r.collect()
 		var views: Array = []
 		var look := (c - arr).normalized()

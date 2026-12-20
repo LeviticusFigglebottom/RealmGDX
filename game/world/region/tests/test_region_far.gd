@@ -390,6 +390,9 @@ func _run() -> void:
 	var range_bad := 0
 	var checked := 0
 	var block_far := 0
+	var cams_checked := 0
+	var cam_bad := 0
+	var both := 0                        # middle and quad MultiMesh both drawn (the same mesh twice: no harm, two calls)
 	for q: RegionPager.Quad in rg._quads:
 		if q.state != RegionPager.LIVE:
 			continue
@@ -417,12 +420,38 @@ func _run() -> void:
 				if w.multimesh.instance_count != sum_mid:
 					range_bad += 1
 				var wc := _mm_box(w).get_center()
+				var mcs: Array[Vector3] = []
 				for m2: MultiMeshInstance3D in mids[sp2]:
-					var d := _mm_box(m2).get_center().distance_to(wc)
+					var mc := _mm_box(m2).get_center()
+					mcs.append(mc)
+					var d := mc.distance_to(wc)
 					# No tree undrawn: the block's far trees end no nearer than the quad's begin, seen from anywhere.
 					# None as two meshes: the quad's begin no nearer than a block's near trees end.
 					if m2.visibility_range_end < w.visibility_range_begin + d or w.visibility_range_begin < VoxelOverworld.TREE_NEAR_M + d or m2.visibility_range_begin != VoxelOverworld.TREE_NEAR_M:
 						range_bad += 1
+					# far_tree_parent: the block's middle trees name the quad's MultiMesh as their visibility parent.
+					if rg.far_tree_parent and m2.get_node_or_null(m2.visibility_parent) != w:
+						range_bad += 1
+				# The engine's rule from cameras all round (24 m apart, out to 720 m): a block's trees are drawn by exactly
+				# one of its near MultiMesh (to TREE_NEAR_M of the block), its middle one (its own range, and with a
+				# visibility parent only while the camera is nearer the quad's centre than the quad's begin) and the quad's.
+				var qb := w.visibility_range_begin
+				for gx in range(-30, 31):
+					for gz in range(-30, 31):
+						var cam := Vector3(wc.x + gx * 24.0, wc.y + 2.0, wc.z + gz * 24.0)
+						var dq := cam.distance_to(wc)
+						var far_on := dq >= qb
+						for k in mcs.size():
+							var m4: MultiMeshInstance3D = mids[sp2][k]
+							var dm := cam.distance_to(mcs[k])
+							var near_on := dm < VoxelOverworld.TREE_NEAR_M
+							var mid_on := dm >= m4.visibility_range_begin and dm <= m4.visibility_range_end and (m4.visibility_parent.is_empty() or dq < qb)
+							var on := int(near_on) + int(mid_on) + int(far_on)
+							cams_checked += 1
+							if on != 1 and not (mid_on and far_on and not rg.far_tree_parent):
+								cam_bad += 1
+							if mid_on and far_on:
+								both += 1
 			else:
 				for m3: MultiMeshInstance3D in mids[sp2]:
 					if (mids[sp2] as Array).size() != 1 or m3.visibility_range_end != 0.0:
@@ -455,7 +484,8 @@ func _run() -> void:
 				trees_q_live += (c3 as MultiMeshInstance3D).multimesh.instance_count
 	_ok(quads > 0 and trees_q_live == trees_b and trees_b > 0, "round (300, 0): %d quads of far trees in %d ms (slowest job %.0f ms); over the live blocks they hold %d trees, the blocks' near MultiMeshes %d" % [
 		quads, Time.get_ticks_msec() - t0, float(rg.far_stats.get("quad_ms_max", 0.0)), trees_q_live, trees_b])
-	_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end; no block keeps a far MultiMesh of its own (%d)" % [checked, block_far])
+	_ok(range_bad == 0 and checked > 0 and block_far == 0, "%d species-quads checked: the quad's MultiMesh holds its blocks' trees, begins after every block's near trees end and before any block's far trees end%s; no block keeps a far MultiMesh of its own (%d)" % [checked, ", and is their visibility parent" if rg.far_tree_parent else "", block_far])
+	_ok(cam_bad == 0 and cams_checked > 0 and (both == 0 or not rg.far_tree_parent), "from %d camera-block-species cases round the live quads every tree is drawn as exactly one mesh (%d not); the middle and the quad's both drawn in %d (far_tree_parent %s)" % [cams_checked, cam_bad, both, rg.far_tree_parent])
 
 	at[0] = Vector3(1.0e6, 5, 0)
 	t0 = Time.get_ticks_msec()

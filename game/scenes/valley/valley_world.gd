@@ -915,6 +915,52 @@ static func dungeon_slot_at(pos: Vector3) -> int:
 	return roundi(pos.z / DUNGEON_SLOT_M) if in_dungeon(pos) else -1
 
 
+## The roster's spec of dungeon slot `slot` (region on): {} for slot 0 (the Hollowbone Barrow), for a slot the roster
+## does not have, and with the region off.
+func roster_spec(slot: int) -> Dictionary:
+	if slot <= 0 or region == null or region.design == null:
+		return {}
+	return DungeonRoster.spec_for_slot(region.design.dungeon_roster, slot)
+
+
+## The dungeon standing in slot `slot` (a node whose origin is dungeon_origin(slot)), built if need be; null when none
+## can stand there. Slot 0 is the Hollowbone Barrow, built with the valley. docs/slice/b1/ENTRANCES.md: building slot
+## N from `spec` (DungeonRoster.build) is the dungeon thread's step 3, to replace the body of this function; until it
+## lands, slot N is the barrow again (its collision, meshes, water and lights, shared, not rebuilt; no occupants),
+## standing at slot N's own origin, so a body in it is in slot N and the way out knows its mouth.
+func ensure_dungeon(slot: int, spec: Dictionary = {}) -> Node3D:
+	if _dungeon_root == null or not is_instance_valid(_dungeon_root) or dungeon_built.is_empty() or slot < 0:
+		return null
+	if slot == 0:
+		return _dungeon_root
+	if spec.is_empty() and roster_spec(slot).is_empty():
+		return null
+	var nm := "DungeonSlot_%d" % slot
+	var have := _dungeon_root.get_node_or_null(NodePath(nm))
+	if have is Node3D:
+		return have as Node3D
+	var n := Node3D.new()
+	n.name = nm
+	n.position = dungeon_origin(slot) - dungeon_origin(0)
+	for ch: Node in _dungeon_root.get_children():
+		if String(ch.name).begins_with("DungeonSlot_") or String(ch.name).begins_with("Interior") or ch.get_script() != null:
+			continue
+		if ch is StaticBody3D or ch is MeshInstance3D or ch is OmniLight3D or String(ch.name) == "DungeonVisuals":
+			n.add_child(ch.duplicate())
+	_dungeon_root.add_child(n)
+	if dungeon_view != null:
+		var d_off: Vector3 = dungeon_built.get("local_off", Vector3.ZERO)
+		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
+			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S + n.position, Vector3(dr.hi - dr.lo) * S))
+	return n
+
+
+## Where a body is set down on going into dungeon slot `slot` (its entry, world): today the barrow's entrance moved to
+## that slot's origin. The dungeon thread's build per slot gives each its own (docs/slice/b1/ENTRANCES.md).
+func dungeon_entry(slot: int) -> Transform3D:
+	return Transform3D(Basis.IDENTITY, dungeon_entrance_world() + (dungeon_origin(maxi(slot, 0)) - dungeon_origin(0)))
+
+
 ## True where a body may be set down now: collision is in under (x, z). Without the region the valley is all there is.
 func ground_live_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
@@ -1257,6 +1303,8 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 	if in_dungeon(pos):
 		if dungeon_built.is_empty():
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
+		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
+			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:
 		var inside := _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z))
@@ -1349,7 +1397,7 @@ func query_water_y(w_pos: Vector3) -> float:
 		return -INF
 	if in_dungeon(w_pos):
 		if dungeon_water_field != null:
-			return float(dungeon_water_field.call(&"query_world_y", w_pos - DUNGEON_WORLD_OFFSET))
+			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dungeon_slot_at(w_pos))))
 		return -INF
 	if landscape == null or not world_bounds.has_point(Vector2(w_pos.x, w_pos.z)):
 		return -INF
