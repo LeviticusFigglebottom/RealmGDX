@@ -26,6 +26,8 @@ const _InstitutionalRealmHub = preload("res://world/institutions/institutional_r
 const _RealmEnterpriseHub = preload("res://world/enterprise/realm_enterprise_hub.gd")
 const _RealmCivicMartialHub = preload("res://world/civic_martial/realm_civic_martial_hub.gd")
 const _RealmArtisansHub = preload("res://world/artisans/realm_artisans_hub.gd")
+const _RealmAgrarianHub = preload("res://world/agrarian/realm_agrarian_hub.gd")
+const _RealmCourtSpectacleHub = preload("res://world/court_spectacle/realm_court_spectacle_hub.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -119,6 +121,8 @@ var institutions_hub: Object = null
 var enterprise_hub: Object = null
 var civic_martial_hub: Object = null
 var artisans_hub: Object = null
+var agrarian_hub: Object = null
+var court_spectacle_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
@@ -202,6 +206,8 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	enterprise_hub = null
 	civic_martial_hub = null
 	artisans_hub = null
+	agrarian_hub = null
+	court_spectacle_hub = null
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
 	_ledger_adapter = ValleyEconomySave.LedgerAdapter.new(self)
@@ -1062,6 +1068,9 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 	if hub_m8 == null:
 		hub_m8 = M8Session.new(world_seed)
 		hub_m8.seed_from_chronicle(chronicle, 8)
+		var m8_ov := _JourneyKnobs.overrides_of(self)
+		if not m8_ov.is_empty() and hub_m8.civic != null and hub_m8.civic.has_method(&"apply_knobs"):
+			hub_m8.civic.call(&"apply_knobs", m8_ov)
 		ValleyPeopleSave.apply_hub(self)  # WS5b: a loaded journey's counting houses
 	if hub_m8 != null and not hub_m8.travel.slots.has(player_slot):
 		var setl_ids: Array = hub_m8.world.settlements.keys()
@@ -1868,6 +1877,50 @@ func ensure_artisans_hub(player_slot: int = 0) -> Object:
 	return artisans_hub
 
 
+## Lazy facade over 9 Tier-2 M12 rural estate, harvest & agricultural works simulations (Forestry & Glassworks,
+## Hydropower Mills, Polder Dykes, Saltworks & Fishery, Viticulture, Aquavitae Distillery, Royal Apiary,
+## Botanical Orangery, Royal Icehouse). Persisted in RSCH.
+func ensure_agrarian_hub(player_slot: int = 0) -> Object:
+	if agrarian_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		agrarian_hub = _RealmAgrarianHub.new(world_seed ^ 0x4147, _current_chronicle_tick(), yr)
+		var led_ag: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if agrarian_hub.has_method(&"attach_world_refs"):
+			agrarian_hub.call(&"attach_world_refs", chronicle, notice_feed, led_ag, weather_sim)
+		var st_ag := ValleyExtendedSave._staged_of(self, "agrarian_state")
+		if not st_ag.is_empty():
+			agrarian_hub.call(&"from_dict", st_ag)
+			_staged_extended.erase("agrarian_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 4000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		agrarian_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 4000), cult)
+	return agrarian_hub
+
+
+## Lazy facade over the final 9 Tier-2 M12 court luxury, sanctuary, fauna & civic spectacle simulations (Royal Banquet,
+## Textile Sumptuary, Stables & Falconry, Amber & Coral, Alpine Hospice, Thermal Bathhouse, Fauna Ecology,
+## Royal Menagerie, Pageant Fireworks — completing 66/66 standalone M12 sim coverage). Persisted in RSCH.
+func ensure_court_spectacle_hub(player_slot: int = 0) -> Object:
+	if court_spectacle_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		court_spectacle_hub = _RealmCourtSpectacleHub.new(world_seed ^ 0x4353, _current_chronicle_tick(), yr)
+		var led_cs: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if court_spectacle_hub.has_method(&"attach_world_refs"):
+			court_spectacle_hub.call(&"attach_world_refs", chronicle, notice_feed, led_cs, weather_sim)
+		var st_cs := ValleyExtendedSave._staged_of(self, "court_spectacle_state")
+		if not st_cs.is_empty():
+			court_spectacle_hub.call(&"from_dict", st_cs)
+			_staged_extended.erase("court_spectacle_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 4500
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		court_spectacle_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 4500), cult)
+	return court_spectacle_hub
+
+
 ## Advances all mounted living-world daily simulations deterministically by `days` (M11, M13, Elections, M8 Bank, Astronomy, Ecology, Lairs, Retinue, Institutions).
 func advance_world_days(days: int = 1) -> Dictionary:
 	var n_days := clampi(days, 1, 365)
@@ -1924,6 +1977,14 @@ func advance_world_days(days: int = 1) -> Dictionary:
 		var arr: Variant = artisans_hub.call(&"advance_ticks", n_days * 1440)
 		if arr is Dictionary:
 			summary["artisans_stepped"] = (arr as Dictionary).get("mounted_ids", [])
+	if agrarian_hub != null and agrarian_hub.has_method(&"advance_ticks"):
+		var agr: Variant = agrarian_hub.call(&"advance_ticks", n_days * 1440)
+		if agr is Dictionary:
+			summary["agrarian_stepped"] = (agr as Dictionary).get("mounted_ids", [])
+	if court_spectacle_hub != null and court_spectacle_hub.has_method(&"advance_ticks"):
+		var csr: Variant = court_spectacle_hub.call(&"advance_ticks", n_days * 1440)
+		if csr is Dictionary:
+			summary["court_spectacle_stepped"] = (csr as Dictionary).get("mounted_ids", [])
 	if telemetry != null and telemetry.enabled:
 		for sl: int in slot_list:
 			telemetry.record_session_tick(sl, n_days * 86400)
@@ -3144,9 +3205,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
 	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
 		return site_dungeon_roster
-	var knobs := DungeonRoster.resolve_knobs(_JourneyKnobs.overrides_of(self))
+	var ov := _JourneyKnobs.overrides_of(self)
+	var knobs := DungeonRoster.resolve_knobs(ov)
 	if not region_plan.is_empty():
-		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs)
+		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs, {}, ov)
 		return site_dungeon_roster
 	if chronicle != null and chronicle.has_method(&"get_sites"):
 		var world := {}
@@ -3156,7 +3218,7 @@ func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: boo
 			world["settlements"] = chronicle.call(&"get_settlements")
 		if chronicle.has_method(&"get_year"):
 			world["year"] = int(chronicle.call(&"get_year"))
-		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world)
+		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world, ov)
 	return site_dungeon_roster
 
 
@@ -3167,7 +3229,7 @@ func site_dungeon_hooks(site_id: String, region_plan: Dictionary = {}) -> Dictio
 	if not plans.has(site_id):
 		return {}
 	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
-	return SiteDungeonStory.hooks(plans[site_id], near)
+	return SiteDungeonStory.hooks(plans[site_id], near, _JourneyKnobs.overrides_of(self))
 
 
 ## Pushes simmer notices for every roster dungeon linked to a settlement into `player_slot`'s NoticeFeed
@@ -3188,7 +3250,7 @@ func surface_site_dungeon_hooks(player_slot: int, region_plan: Dictionary = {}) 
 		var dedup_key := "%d:%s" % [player_slot, sid]
 		if _site_dungeon_hooks_surfaced.has(dedup_key):
 			continue
-		var h := SiteDungeonStory.hooks(plans[sid], nears.get(sid, {}))
+		var h := SiteDungeonStory.hooks(plans[sid], nears.get(sid, {}), _JourneyKnobs.overrides_of(self))
 		if int(h.get("settlement_id", 0)) == 0:
 			continue
 		var notice_rec: Dictionary = h.get("notice", {})
@@ -3288,7 +3350,7 @@ func record_site_dungeon_progress(
 
 	var hooks_fired := 0
 	if bool(res.get("ok", false)) and not plan.is_empty():
-		var h := SiteDungeonStory.hooks(plan, near)
+		var h := SiteDungeonStory.hooks(plan, near, _JourneyKnobs.overrides_of(self))
 		if action == "take_errand" and bool(res.get("first", false)):
 			var j_open: Variant = (h.get("journal", {}) as Dictionary).get("open", null)
 			if j_open is Dictionary:
