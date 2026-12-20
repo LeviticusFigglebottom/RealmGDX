@@ -1,6 +1,6 @@
 # Cloud Duet Status (Remote Linux Cloud Sessions)
 
-Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (`ce30d621`; code tip `bff58046`).
+Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `c4eb9b3d`; docs synced).
 
 ## Now
 
@@ -12,6 +12,13 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 | `claude/duet-{f-settlements,k-dungeons,d-entrances,config-reach,viewmodels}` | `a56b7818`, `335a6d5d`, `d4c9c7a8`, `5ce8f48b`, `240e39ff` | *(all merged into `duet-integration` `02932a72`)* | **`MERGED onto overhaul-integration (via 21eaf4d2)`** | All verified on Windows `f7b602b8` above. | Superseded by `origin/claude/overhaul-integration` (`f7b602b8`). |
 
 ## Log
+
+### 2026-12-19 ~22:55 ET — Wave 6 Full 25-Model Skeleton, 110 Live Knobs, 11-Mirror Purse, 9-Loop Causal Ripples, 7 Format-3 Chunks, Chronicle `why()` DLLs & Certified EXE (`c4eb9b3d`)
+- Ported Chronicle C++ `theme::describe()` wording (`6eb5bf5e`: `29,439` events, `0` unworded, goldens `6/6` & `18/18` bit-exact) + rebuilt Windows debug & release Chronicle DLLs; ported `event.BanditCaptainSlain` surfacing (`872cb100`, `875c8643`: `surfacing_lint` `210` entries `0/0`, `datalint R106` `128/128` + `333` files `0/0/0`), `ValleyWorld.region_on()`, camped-cart wreck fixes (`test_ws7_economy 57/57`), and fixed 2 silently-dropped `NoticeFeed` calls (`voxel_breach_sim 24/24`).
+- Wired +26 live runtime config knobs (`ad1d6905`: `84 -> 110` live, `82` chronicle, `168` menu-offered, `0` errors, `8` W1; `test_config_live_wave6_reach 40/40`).
+- Extended `ValleySession` (`06b66237`): 12 lazy `ensure_*` subsystems, 11-mirror `ValleyPurse` (`test_valley_router_purse_complete 13/13`), full SIM + headless `Route.BUBBLE` router, **9-loop `ValleyCausalRipples`** (`93/93`), and **7 canonical Format-3 chunks** (`VOXD`/`RSCH`/`KEYF`/`BUBL/STLH`/`GATH`/`LAIR`/`PLYR`, `test_valley_extended_wiring_save 18/18`, `save_audit --check 455/455` OK).
+- Expanded `game/ui/models/` to **25/25 pure headless `UiPanelModel` classes** (`c4eb9b3d`: `2,037` G-35 strings, `l10n_lint --strict` `763` callsites `0/0`, `theme_lint 0/0` baseline `13,067` untouched, `test_extended_panel_models 13/13`, `test_full_production_slice_skeleton_e2e 25/25`, `test_four_slot_lockstep_soak 14/14`, `test_qa_first_hour_and_save_fuzz_bot 32/32`).
+- Certified standalone Windows release package (`dist/RealmGDX-windows-x86_64.zip`, **`113.5 MB`**, `344/344` SHA-256, smoke **`8/8`**, `flow_probe` **`8/8` `0` errors**, `data_tools_ci 70/70`, `overhaul_checks_ci 69/69`, `test_shipped_cache_fresh 2/2`). `main` remains frozen at `6fac1e09`; zero edits to UI Controls, 3D rigs, weapons, animations, shaders, lighting, or cameras.
 
 ### 2026-12-19 ~21:50 ET — Full Production-Slice 17-Model Headless Skeleton, Live Causal Ripples, Visual Hookup Map & Fresh Release EXE (`ce30d621`, code `bff58046`)
 - Wired live multi-settlement fast travel + News on Arrival (`travel_settlement`), P5 war band (`valley_warband_*` <= 20 retainers + one purse), all 13 `CC_OPS` law/crime/trial/disguise/fence/underworld verbs (`hub_cc`), `site_dungeon_progress`, wilderness campcraft (`CampcraftHearthSim`), gathering (`SgSession`, `player.gather_yield`), Chronicle-seeded civic elections (`ElectionCampaignSim`), live `perform_deed()` causal ripples (companion approval + witnessed crime/bounty creation), and transactional Format-3 `RLMSAVE` (`TRVL`) round-trip persistence (`2354bf51`).
