@@ -23,6 +23,8 @@ signal skin_updated(player_slot: int, screen_id: StringName, skin_id: String)
 ## and menu_tertiary (Y / F). The buttons show only while a scene listens (the valley does).
 signal chronicle_book_requested(player_slot: int)
 signal worldline_requested(player_slot: int)
+## The hub's way to the Realm Ledger (game/ui/ledger/): the header button, shown only while a scene listens.
+signal ledger_requested(player_slot: int)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const UiWindow := preload("res://ui/kit/ui_window.gd")
@@ -187,6 +189,7 @@ var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's ta
 var _group_btn: Button
 var _book_btn: Button
 var _worldline_btn: Button
+var _ledger_btn: Button
 var _screens: Dictionary = {}            # StringName -> Control (built pages only)
 var _pending: Dictionary = {}            # StringName -> Array[Callable(page)] for pages not built yet
 var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
@@ -291,6 +294,13 @@ func _ensure_ui() -> void:
 	_worldline_btn.visible = false
 	_worldline_btn.pressed.connect(request_worldline)
 	_win.header_extra.add_child(_worldline_btn)
+	_ledger_btn = Button.new()
+	_ledger_btn.name = "HubLedgerButton"
+	_ledger_btn.text = UiPanelModel.shared_strings().tr_key("ledger.hub_button")
+	_ledger_btn.focus_mode = Control.FOCUS_ALL
+	_ledger_btn.visible = false
+	_ledger_btn.pressed.connect(request_ledger)
+	_win.header_extra.add_child(_ledger_btn)
 
 	# Page stack: a plain Control, so a page's minimum size can never push the window past its maximum.
 	_content_stack = Control.new()
@@ -753,6 +763,13 @@ func request_worldline() -> bool:
 	return true
 
 
+func request_ledger() -> bool:
+	if ledger_requested.get_connections().is_empty():
+		return false
+	ledger_requested.emit(player_slot)
+	return true
+
+
 func toggle_screen(screen_id: StringName) -> bool:
 	if _open and _active_screen_id == screen_id:
 		close()
@@ -1204,6 +1221,10 @@ func _sync_tab_bar() -> void:
 		_worldline_btn.visible = not worldline_requested.get_connections().is_empty()
 		_worldline_btn.tooltip_text = "What has followed from your deeds [%s]" % _resolved_action_label(&"menu_tertiary", "F")
 		_worldline_btn.add_theme_font_size_override(&"font_size", tab_px)
+	if _ledger_btn != null:
+		_ledger_btn.visible = not ledger_requested.get_connections().is_empty()
+		_ledger_btn.tooltip_text = UiPanelModel.shared_strings().tr_key("ledger.hub_button_hint")
+		_ledger_btn.add_theme_font_size_override(&"font_size", tab_px)
 
 
 func _on_window_tab_selected(id: String) -> void:

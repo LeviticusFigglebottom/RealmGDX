@@ -1357,6 +1357,8 @@ func _bind_pad_pages() -> void:
 		host.chronicle_book_requested.connect(_on_hub_book_requested)
 	if not host.worldline_requested.is_connected(_on_hub_worldline_requested):
 		host.worldline_requested.connect(_on_hub_worldline_requested)
+	if not host.ledger_requested.is_connected(_on_hub_ledger_requested):
+		host.ledger_requested.connect(_on_hub_ledger_requested)
 
 
 func _on_hub_book_requested(slot: int) -> void:
@@ -1367,6 +1369,11 @@ func _on_hub_book_requested(slot: int) -> void:
 func _on_hub_worldline_requested(slot: int) -> void:
 	if slot == local_slot:
 		action_toggle_worldline_ledger()
+
+
+func _on_hub_ledger_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_toggle_realm_ledger()
 
 
 var _town_name: Translation = null   # the home town under the name players know (town_name.gd)
@@ -2074,6 +2081,23 @@ func action_toggle_worldline_ledger() -> void:
 		hud_orchestrator.close_notice_board()
 		hud_orchestrator.close_atlas()
 	hud.toggle_worldline_ledger(session)
+	sync_modal_input_state(true)
+
+
+## The Realm Ledger (game/ui/ledger/): every panel model's page for this slot, its verbs over the CommandBus.
+func action_toggle_realm_ledger(page_id: StringName = &"") -> void:
+	if hud == null:
+		return
+	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
+	_close_wilderness_site_if_open()
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
+		hud_orchestrator.close_screens()
+		hud_orchestrator.set_dev_console_open(false)
+		hud_orchestrator.close_codex()
+		hud_orchestrator.close_notice_board()
+		hud_orchestrator.close_atlas()
+	hud.toggle_realm_ledger(session, page_id)
 	sync_modal_input_state(true)
 
 
@@ -2805,6 +2829,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _action_pressed(event, &"open_worldline"):
 		action_toggle_worldline_ledger()
+		get_viewport().set_input_as_handled()
+		return
+	if _action_pressed(event, &"open_ledger"):
+		action_toggle_realm_ledger()
 		get_viewport().set_input_as_handled()
 		return
 	if _action_pressed(event, &"open_chronicle_book"):

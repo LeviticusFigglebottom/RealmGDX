@@ -1233,6 +1233,18 @@
       "doc": "Open or close your Worldline: your deeds and what the Chronicle has traced back to them since (WS4; ValleyHud.toggle_worldline_ledger). F8 is also the debug-only debug_worldline divergence viewer, which wins only in debug builds with --dev-shortcuts."
     },
     {
+      "id": "open_ledger",
+      "label": "Realm Ledger",
+      "group": "ui",
+      "context": "world",
+      "default_keys": ["KEY_BACKSLASH"],
+      "gamepad": null,
+      "mode": "toggle",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Open or close the Realm Ledger (game/ui/ledger/realm_ledger_host.gd): the pages bound to the headless panel models, chapter by chapter (ValleyHud.toggle_realm_ledger). The gamepad reaches it through the hub window's Realm Ledger header button."
+    },
+    {
       "id": "map_select_site",
       "label": "Map: Select Site",
       "group": "menu",

@@ -5,10 +5,11 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (131 actions across 4 contexts and 9 groups; 122 until
+- `data/input/actions.json` — single canonical action table (132 actions across 4 contexts and 9 groups; 122 until
   WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
   `menu_scroll_up` / `menu_scroll_down`, 2026-12-16, 131 with the P5 war band's shouted orders `warband_follow` (F2),
-  `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6). `--check-boot` prints `input=131/131 prefs=40`).
+  `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6), 132 with Stage 3's `open_ledger` (`\`, the
+  Realm Ledger). `--check-boot` prints `input=132/132 prefs=40`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -391,6 +392,7 @@ read only when the game runs with `--dev-shortcuts`.
 | `open_travel` | Open Waypost Travel | `KEY_F7` | — | `world` | `toggle` | yes |
 | `open_chronicle_book` | Chronicle Book | `KEY_F11` | — | `world` | `toggle` | yes |
 | `open_worldline` | Your Worldline | `KEY_F8` | — | `world` | `toggle` | yes |
+| `open_ledger` | Realm Ledger | `KEY_BACKSLASH` | — | `world` | `toggle` | yes |
 | `map_select_site` | Map: Select Site | `MOUSE_BUTTON_LEFT` | — | `menu` | `press` | no |
 | `debug_render_feature_1` | Render Feature 1 (Debug) | `KEY_KP_1` | — | `debug` | `toggle` | no |
 | `debug_render_feature_2` | Render Feature 2 (Debug) | `KEY_KP_2` | — | `debug` | `toggle` | no |

@@ -17,7 +17,7 @@ Rules:
 
 Usage:
   python3 -I -B tools/l10n_lint/l10n_lint.py [--strings-dir game/ui/strings]
-          [--scan-gd game/ui/models] [--strict] [--json OUT]
+          [--scan-gd game/ui/models --scan-gd game/ui/ledger] [--strict] [--json OUT]
 """
 from __future__ import annotations
 
@@ -308,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     strings_dirs = args.strings_dir if args.strings_dir else ["game/ui/strings"]
-    scan_gd = args.scan_gd if args.scan_gd is not None else ["game/ui/models"]
+    scan_gd = args.scan_gd if args.scan_gd is not None else ["game/ui/models", "game/ui/ledger"]
     summary, findings = audit(args.root, strings_dirs, scan_gd)
 
     if args.json_out:
