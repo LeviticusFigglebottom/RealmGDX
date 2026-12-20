@@ -16,6 +16,8 @@ extends RefCounted
 ## Reconciles the one purse (`ValleyPurse`) after every coin/inventory-touching verb so ValleySurfaces,
 ## ItemLedger, and PropertyDeeds stay strictly synchronized per `player_slot: int` (ZERO player singletons).
 
+const _CausalRipples = preload("res://scenes/valley/valley_causal_ripples.gd")
+
 const ITEM_LEDGER_OPS: Array[StringName] = [
 	&"forge_item", &"cook_dish", &"brew_potion", &"add_loot_hoard",
 	&"equip_item", &"unequip_item", &"store_in_container", &"remove_from_container",
@@ -62,6 +64,49 @@ const CC_OPS: Array[StringName] = [
 	&"disguise_equip", &"disguise_clear", &"disguise_check",
 	&"fence_sell", &"fence_launder_start", &"fence_launder_collect",
 	&"underworld_contract_accept", &"underworld_contract_complete",
+	&"forge_start", &"forge_step", &"forge_strike", &"forge_quench",
+	&"cook_start", &"cook_step", &"cook_stir", &"cook_pull",
+]
+
+const LIVELIHOOD_EXTRA_OPS: Array[StringName] = [
+	&"farm_create_plot", &"farm_fertilize", &"fish_salt",
+	&"homestead_start", &"homestead_unfurnish",
+	&"business_open", &"business_stock", &"business_hire", &"business_fire", &"business_withdraw",
+	&"family_register_suitor", &"family_marry", &"family_welcome_child", &"family_designate_heir",
+	&"pet_adopt", &"rowboat_spawn", &"rowboat_board_sim", &"rowboat_row_sim", &"rowboat_moor", &"rowboat_load_cargo",
+]
+
+const MANOR_RANK_OPS: Array[StringName] = [
+	&"manor_acquire", &"manor_hire", &"manor_collect", &"manor_call_levy", &"rank_verb_perform",
+]
+
+const STEALTH_HEIST_OPS: Array[StringName] = [
+	&"stealth_pickpocket", &"stealth_plant",
+	&"heist_equip_pick", &"heist_lockpick_tension", &"heist_ward_check",
+	&"heist_detect_trap", &"heist_disarm_trap",
+]
+
+const M9_COMBAT_ITEM_OPS: Array[StringName] = [
+	&"m9_combat_style", &"m9_combat_stance", &"m9_combat_weapon",
+	&"m9_armour_equip", &"m9_armour_repair", &"m9_armour_soak",  # theme-lint: ok (M9ArmourMaterials op ids)
+	&"m9_throw_flask", &"m9_alchemy_mode",
+	&"consume_item", &"sell_crafted_item",
+]
+
+const STABLES_OPS: Array[StringName] = [
+	&"stables_acquire", &"stables_groom", &"stables_feed", &"stables_shoe", &"stables_barding", &"stables_courier",
+]
+
+const RETINUE_OPS: Array[StringName] = [
+	&"retinue_formation", &"retinue_banter", &"retinue_deed",
+]
+
+const BUBBLE_M9_OPS: Array[StringName] = [
+	&"m9_guard", &"m9_feint", &"m9_cancel_guard", &"m9_strike",
+]
+
+const BUBBLE_GATHER_OPS: Array[StringName] = [
+	&"dig", &"mine", &"forage", &"hunt_shot", &"field_dress", &"sneak", &"pickpocket", &"plant_item",
 ]
 
 const CAMP_OPS: Array[StringName] = [
@@ -84,6 +129,7 @@ const REALM_DIRECTIVE_KINDS: Array[String] = [
 var _session: Object = null          # ValleySession (duck-typed to avoid cyclic preload)
 var last_results: Dictionary = {}    # player_slot: int -> Dictionary
 var command_history: Array[Dictionary] = []
+var _in_ripple: bool = false
 
 
 static func register_extra_ops() -> void:
@@ -105,6 +151,73 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"gather_forage", CommandOps.Route.SIM, [])
 	CommandOps.register(&"gather_mine", CommandOps.Route.SIM, [])
 	CommandOps.register(&"gather_hunt", CommandOps.Route.SIM, [])
+	# Wave 6 full subsystem CommandOps
+	M13Session.register_all_command_ops()
+	PostM14Session.register_all_command_ops()
+	PoliticalActions.register_command_ops()
+	LivelihoodsSession.register_ops()
+	SgSession.register_command_ops()
+	WorldCodexModel.ensure_commands_registered()
+	LairSim.register_command_ops()
+	BossEncounterSim.ensure_commands_registered()
+	AstronomyOmensSim.ensure_commands_registered()
+	M9DirectionalCombat.register_command_ops()
+	M9AlchemyForge.register_command_ops()
+	SwimController.register_ops()
+	CommandOps.register(&"farm_create_plot", CommandOps.Route.SIM, ["plot_id"])
+	CommandOps.register(&"farm_fertilize", CommandOps.Route.SIM, ["plot_id"])
+	CommandOps.register(&"fish_salt", CommandOps.Route.SIM, ["catch_id"])
+	CommandOps.register(&"homestead_start", CommandOps.Route.SIM, ["homestead_id"])
+	CommandOps.register(&"homestead_unfurnish", CommandOps.Route.SIM, ["homestead_id", "slot_key"])
+	CommandOps.register(&"business_open", CommandOps.Route.SIM, ["business_id"])
+	CommandOps.register(&"business_stock", CommandOps.Route.SIM, ["business_id", "units"])
+	CommandOps.register(&"business_hire", CommandOps.Route.SIM, ["business_id", "staff_name"])
+	CommandOps.register(&"business_fire", CommandOps.Route.SIM, ["business_id", "staff_id"])
+	CommandOps.register(&"business_withdraw", CommandOps.Route.SIM, ["business_id"])
+	CommandOps.register(&"family_register_suitor", CommandOps.Route.SIM, ["npc_id", "name"])
+	CommandOps.register(&"family_marry", CommandOps.Route.SIM, ["npc_id"])
+	CommandOps.register(&"family_welcome_child", CommandOps.Route.SIM, ["child_name"])
+	CommandOps.register(&"family_designate_heir", CommandOps.Route.SIM, ["heir_id"])
+	CommandOps.register(&"pet_adopt", CommandOps.Route.SIM, ["pet_id", "species", "pet_name"])
+	CommandOps.register(&"rowboat_spawn", CommandOps.Route.SIM, [])
+	CommandOps.register(&"rowboat_board_sim", CommandOps.Route.SIM, ["boat_id"])
+	CommandOps.register(&"rowboat_row_sim", CommandOps.Route.SIM, ["boat_id"])
+	CommandOps.register(&"rowboat_moor", CommandOps.Route.SIM, ["boat_id"])
+	CommandOps.register(&"rowboat_load_cargo", CommandOps.Route.SIM, ["boat_id", "item_id"])
+	CommandOps.register(&"manor_acquire", CommandOps.Route.SIM, ["tier_id"])
+	CommandOps.register(&"manor_hire", CommandOps.Route.SIM, ["role"])
+	CommandOps.register(&"manor_collect", CommandOps.Route.SIM, [])
+	CommandOps.register(&"manor_call_levy", CommandOps.Route.SIM, [])
+	CommandOps.register(&"rank_verb_perform", CommandOps.Route.SIM, ["verb"])
+	CommandOps.register(&"stealth_pickpocket", CommandOps.Route.SIM, ["npc_id", "item_id"])
+	CommandOps.register(&"stealth_plant", CommandOps.Route.SIM, ["npc_id", "item_id"])
+	CommandOps.register(&"heist_equip_pick", CommandOps.Route.SIM, ["pick_tier"])
+	CommandOps.register(&"heist_lockpick_tension", CommandOps.Route.SIM, ["lock_id"])
+	CommandOps.register(&"heist_ward_check", CommandOps.Route.SIM, ["lock_id"])
+	CommandOps.register(&"heist_detect_trap", CommandOps.Route.SIM, ["trap_id"])
+	CommandOps.register(&"heist_disarm_trap", CommandOps.Route.SIM, ["trap_id"])
+	CommandOps.register(&"m9_combat_style", CommandOps.Route.SIM, ["style"])
+	CommandOps.register(&"m9_combat_stance", CommandOps.Route.SIM, ["stance"])
+	CommandOps.register(&"m9_combat_weapon", CommandOps.Route.SIM, ["weapon_id"])
+	CommandOps.register(&"m9_armour_equip", CommandOps.Route.SIM, ["body_slot", "material"])  # theme-lint: ok (M9ArmourMaterials op id)
+	CommandOps.register(&"m9_armour_repair", CommandOps.Route.SIM, ["body_slot"])  # theme-lint: ok (M9ArmourMaterials op id)
+	CommandOps.register(&"m9_armour_soak", CommandOps.Route.SIM, ["soak"])  # theme-lint: ok (M9ArmourMaterials op id)
+	CommandOps.register(&"m9_throw_flask", CommandOps.Route.SIM, [])
+	CommandOps.register(&"m9_alchemy_mode", CommandOps.Route.SIM, ["mode"])
+	CommandOps.register(&"consume_item", CommandOps.Route.SIM, ["item_id"])
+	CommandOps.register(&"sell_crafted_item", CommandOps.Route.SIM, ["item_id"])
+	CommandOps.register(&"boss_engage", CommandOps.Route.SIM, ["boss_id"])
+	CommandOps.register(&"astro_advance", CommandOps.Route.SIM, [])
+	CommandOps.register(&"stables_acquire", CommandOps.Route.SIM, ["breed_id"])
+	CommandOps.register(&"stables_groom", CommandOps.Route.SIM, [])
+	CommandOps.register(&"stables_feed", CommandOps.Route.SIM, [])
+	CommandOps.register(&"stables_shoe", CommandOps.Route.SIM, ["shoe_type"])
+	CommandOps.register(&"stables_barding", CommandOps.Route.SIM, ["barding_tier"])
+	CommandOps.register(&"stables_courier", CommandOps.Route.SIM, ["station_name"])
+	CommandOps.register(&"retinue_formation", CommandOps.Route.SIM, ["formation_id"])
+	CommandOps.register(&"retinue_banter", CommandOps.Route.SIM, [])
+	CommandOps.register(&"retinue_deed", CommandOps.Route.SIM, ["deed_id"])
+	CommandOps.register(&"puzzle_interact", CommandOps.Route.SIM, ["action"])
 	CcSession.register_ops()
 	ElectionCampaignSim.register_ops()
 
@@ -124,6 +237,15 @@ func on_bus_sim_command(cmd: GameCommand) -> void:
 	var slot := cmd.slot
 	var op := cmd.op
 	var res := _dispatch_internal(cmd)
+	if not _in_ripple:
+		_in_ripple = true
+		var rip: Dictionary = _CausalRipples.after_sim_command(_session, slot, op, cmd.args, res)
+		_in_ripple = false
+		var r_list: Variant = rip.get("ripples", [])
+		if r_list is Array and not (r_list as Array).is_empty():
+			res = res.duplicate(false)
+			res["causal_ripples"] = (r_list as Array).duplicate()
+			_reconcile_slot_purse(slot)
 	last_results[slot] = res
 	command_history.append({
 		"slot": slot,
@@ -133,6 +255,54 @@ func on_bus_sim_command(cmd: GameCommand) -> void:
 	})
 	if command_history.size() > 256:
 		command_history.remove_at(0)
+
+
+## Authoritative headless multiplexer for `Route.BUBBLE` commands (`m9_guard/feint/strike`, `rowboat_*`,
+## `swim`, `m13_voxel_*`, `dig/mine/forage/pickpocket`).
+func on_bus_bubble_command(cmd: GameCommand) -> void:
+	if cmd == null or _session == null:
+		return
+	var slot := cmd.slot
+	var op := cmd.op
+	var res := _dispatch_bubble(cmd)
+	last_results[slot] = res
+	command_history.append({
+		"slot": slot,
+		"actor_id": cmd.actor_id,
+		"op": String(op),
+		"ok": bool(res.get("ok", false)),
+		"route": "bubble",
+	})
+	if command_history.size() > 256:
+		command_history.remove_at(0)
+
+
+func _dispatch_bubble(cmd: GameCommand) -> Dictionary:
+	var op := cmd.op
+	if op in BUBBLE_M9_OPS:
+		var m9: Variant = _session.get("m9_world")
+		if m9 is M9WorldState and (m9 as M9WorldState).combat != null:
+			var cmb := (m9 as M9WorldState).combat
+			if not cmb.has_slot(cmd.slot):
+				cmb.register_slot(cmd.slot)
+			return cmb.execute_command(cmd)
+		return {"ok": false, "error": "m9_combat_unavailable"}
+	if op == &"rowboat_board" or op == &"rowboat_row":
+		return _handle_livelihoods(cmd)
+	if op == &"swim":
+		var sw: Variant = _session.get("swim")
+		if sw is SwimController:
+			(sw as SwimController).ensure_slot(cmd.slot)
+			return {"ok": true, "slot": cmd.slot, "state": (sw as SwimController).state_of(cmd.slot)}
+		return {"ok": false, "error": "swim_unavailable"}
+	if String(op).begins_with("m13_"):
+		return _handle_m13(cmd)
+	if op in BUBBLE_GATHER_OPS:
+		var sg: Variant = _session.call(&"ensure_gather_sim", cmd.slot)
+		if sg is SgSession:
+			return (sg as SgSession).execute_command(cmd)
+		return {"ok": false, "error": "gather_sim_unavailable"}
+	return {"ok": false, "error": "unhandled bubble op: %s" % String(op)}
 
 
 func _dispatch_internal(cmd: GameCommand) -> Dictionary:
@@ -199,6 +369,38 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 		return _handle_gather(cmd)
 	if op in ELECTION_OPS:
 		return _handle_election(cmd)
+
+	# 10b. Wave 6 extended SIM ops: M13 Depth, Post-M14, Notables Politics, M11 Lifecycle,
+	# Manor/Rank, Stealth/Heist, M9 Combat/Armour/Item-Lifecycle, Codex, Lairs, Bosses, Astronomy, Stables, Retinue, Puzzles
+	var op_s := String(op)
+	if op_s.begins_with("m13_"):
+		return _handle_m13(cmd)
+	if op_s.begins_with("pm14_"):
+		return _handle_post_m14(cmd)
+	if PoliticalActions.POLITICAL_OPS.has(op):
+		return _handle_political(cmd)
+	if op in LIVELIHOOD_EXTRA_OPS:
+		return _handle_livelihoods_extra(cmd)
+	if op in MANOR_RANK_OPS:
+		return _handle_manor_rank(cmd)
+	if op in STEALTH_HEIST_OPS:
+		return _handle_stealth_heist(cmd)
+	if op in M9_COMBAT_ITEM_OPS:
+		return _handle_m9_combat_item(cmd)
+	if op == &"codex_discover_entry" or op == &"codex_bookmark_entry":
+		return _handle_codex(cmd)
+	if op == &"lair_discover" or op == &"lair_clear":
+		return _handle_lair(cmd)
+	if op_s.begins_with("boss_"):
+		return _handle_boss(cmd)
+	if op_s.begins_with("astro_"):
+		return _handle_astronomy(cmd)
+	if op in STABLES_OPS:
+		return _handle_stables(cmd)
+	if op in RETINUE_OPS:
+		return _handle_retinue(cmd)
+	if op == &"puzzle_interact":
+		return _handle_puzzle(cmd)
 
 	# 11. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
 	var surf: Variant = _session.get("surfaces")
@@ -268,6 +470,9 @@ func _handle_item_ledger(cmd: GameCommand) -> Dictionary:
 			a["eater_culture"] = String(_session.call(&"settlement_culture", sid))
 		exec_cmd = GameCommand.make(cmd.actor_id, cmd.op, a, cmd.slot, cmd.client_seq)
 	var res: Dictionary = led.execute_command(exec_cmd)
+	if bool(res.get("ok", false)) and (cmd.op == &"equip_item" or cmd.op == &"unequip_item"):
+		if _session.has_method(&"sync_swim_armour_mass"):
+			_session.call(&"sync_swim_armour_mass", cmd.slot)
 	_reconcile_slot_purse(cmd.slot)
 	return res
 
@@ -285,7 +490,7 @@ func _handle_m9_alchemy_forge(cmd: GameCommand) -> Dictionary:
 	if cmd.op == &"m9_brew":
 		res = af.brew_alchemy(cmd.slot, a)
 	else:
-		res = af.exotic_forge(cmd.slot, a)
+		res = af.forge_exotic(cmd.slot, a)
 	_reconcile_slot_purse(cmd.slot)
 	return res
 
@@ -331,8 +536,10 @@ func _handle_livelihoods(cmd: GameCommand) -> Dictionary:
 		return {"ok": false, "error": "livelihoods not initialized"}
 	var liv := liv_v as LivelihoodsSession
 	var slot := cmd.slot
+	_reconcile_slot_purse(slot)
 	if not liv.has_slot(slot):
 		liv.on_join_slot(slot, cmd.actor_id, _current_tick())
+		_reconcile_slot_purse(slot)
 	var a: Dictionary = cmd.args
 	if cmd.op == &"eat":
 		var nutrition := float(a.get("nutrition", a.get("kcal", 45.0)))
@@ -366,7 +573,10 @@ func _handle_m8(cmd: GameCommand) -> Dictionary:
 	if not (m8_v is M8Session):
 		return {"ok": false, "error": "hub_m8 not initialized"}
 	var m8 := m8_v as M8Session
+	_reconcile_slot_purse(cmd.slot)
 	var ov: Dictionary = _journey_overrides()
+	if cmd.op in [&"mount_acquire", &"mount_up"] and ov.has("travel.mounts") and not bool(ov["travel.mounts"]):
+		return {"ok": false, "error": "mounts_disabled"}
 	if cmd.op in [&"siege_start", &"siege_bombard"] and ov.has("politics.siege_rate") and float(ov["politics.siege_rate"]) <= 0.0:
 		return {"ok": false, "error": "sieges disabled by politics.siege_rate=0"}
 	var res: Dictionary = m8.execute_command(cmd)
@@ -379,6 +589,7 @@ func _handle_maritime(cmd: GameCommand) -> Dictionary:
 	if not (mar_v is MaritimeShippingSim):
 		return {"ok": false, "error": "maritime_sim not initialized"}
 	var mar := mar_v as MaritimeShippingSim
+	_reconcile_slot_purse(cmd.slot)
 	var m9: Variant = _session.get("m9_world")
 	var led: ItemLedger = (m9 as M9WorldState).item_ledger if m9 is M9WorldState else null
 	var ch: Variant = _session.get("chronicle")
@@ -392,6 +603,7 @@ func _handle_shipyard(cmd: GameCommand) -> Dictionary:
 	if not (shp_v is ShipyardArmadaSim):
 		return {"ok": false, "error": "shipyard_sim not initialized"}
 	var shp := shp_v as ShipyardArmadaSim
+	_reconcile_slot_purse(cmd.slot)
 	var res: Dictionary = shp.execute_command(cmd)
 	_reconcile_slot_purse(cmd.slot)
 	return res
@@ -423,9 +635,7 @@ func _handle_cc(cmd: GameCommand) -> Dictionary:
 		return {"ok": false, "error": "hub_cc not initialized"}
 	var cc := cc_v as CcSession
 	var slot := cmd.slot
-	var purse_v: Variant = _session.get("purse")
-	var coin_before := (purse_v as ValleyPurse).coin(slot) if purse_v is ValleyPurse else 0
-	cc.trials.coin_by_slot[slot] = maxi(0, coin_before)
+	_reconcile_slot_purse(slot)
 	cc.current_tick = _current_tick()
 	var res: Dictionary
 	if cmd.op == &"crime_record":
@@ -439,12 +649,6 @@ func _handle_cc(cmd: GameCommand) -> Dictionary:
 		res = cc.trials.pay_bounty(slot, amt, jur, cc.current_tick)
 	else:
 		res = cc.execute_command(cmd)
-	var coin_after := int(cc.trials.coin_by_slot.get(slot, coin_before))
-	var delta := coin_after - coin_before
-	if delta != 0:
-		var surf_v: Variant = _session.get("surfaces")
-		if surf_v is ValleySurfaces and (surf_v as ValleySurfaces).has_player(slot):
-			(surf_v as ValleySurfaces).credit_coin(slot, delta)
 	_reconcile_slot_purse(slot)
 	return res
 
@@ -507,11 +711,16 @@ func _handle_election(cmd: GameCommand) -> Dictionary:
 		ckeys.sort()
 		cid = int(ckeys[0])
 	if cmd.op == &"election_stand":
-		return el.stand_candidate(cmd.slot, cid, String(a.get("platform_id", "low_tax")), int(a.get("rank", 1)), String(a.get("display_name", "Candidate")))
+		return el.stand_candidate(cmd.slot, cid, String(a.get("platform_id", "low_levy")), int(a.get("rank", 1)), String(a.get("display_name", "Candidate")))
 	if cmd.op == &"election_lobby":
 		return el.lobby_elector(cmd.slot, cid, int(a.get("elector_id", 0)))
 	if cmd.op == &"election_bribe":
 		var offer := maxi(1, int(a.get("offer_units", 25)))
+		_reconcile_slot_purse(cmd.slot)
+		var purse_v: Variant = _session.get("purse")
+		var avail := (purse_v as ValleyPurse).coin(cmd.slot) if purse_v is ValleyPurse else 0
+		if avail < offer:
+			return {"ok": false, "error": "insufficient_coin", "required": offer, "available": avail}
 		var res := el.buy_vote(cmd.slot, cid, int(a.get("elector_id", 0)), offer, int(a.get("witnesses", 0)))
 		if bool(res.get("ok", false)):
 			var surf_v: Variant = _session.get("surfaces")
@@ -522,8 +731,436 @@ func _handle_election(cmd: GameCommand) -> Dictionary:
 	if cmd.op == &"election_smear":
 		return el.smear_rival(cmd.slot, cid, String(a.get("target_candidate_id", "")), String(a.get("claim_tag", "corruption")), bool(a.get("exposed", false)))
 	if cmd.op == &"election_speech":
-		return el.deliver_speech(cmd.slot, cid, String(a.get("platform_id", "low_tax")))
+		return el.deliver_speech(cmd.slot, cid, String(a.get("platform_id", "low_levy")))
 	return el.tally_campaign(cid)
+
+
+# ------------------------------------------------------------------ Wave 6 Extended Handlers
+
+func _handle_m13(cmd: GameCommand) -> Dictionary:
+	_session.call(&"ensure_hub_models", cmd.slot)
+	var m13_v: Variant = _session.get("m13_session")
+	if not (m13_v is M13Session):
+		return {"ok": false, "error": "m13_session not initialized"}
+	var m13 := m13_v as M13Session
+	m13.current_tick = maxi(1440, _current_tick())
+	if not (cmd.slot in m13.active_slots()):
+		m13.on_join_slot(cmd.slot, cmd.actor_id, m13.current_tick)
+	_reconcile_slot_purse(cmd.slot)
+	var res: Dictionary = m13.execute_command(cmd, {"chronicle": _session.get("chronicle")})
+	_reconcile_slot_purse(cmd.slot)
+	return res
+
+
+func _handle_post_m14(cmd: GameCommand) -> Dictionary:
+	var need_ep := String(cmd.op).begins_with("pm14_epoch")
+	var pm14_v: Variant = _session.call(&"ensure_post_m14_seeded", cmd.slot, need_ep)
+	if not (pm14_v is PostM14Session):
+		return {"ok": false, "error": "post_m14 not initialized"}
+	var pm14 := pm14_v as PostM14Session
+	return pm14.execute_command(cmd)
+
+
+func _handle_political(cmd: GameCommand) -> Dictionary:
+	_session.call(&"ensure_hub_models", cmd.slot)
+	var pol_v: Variant = _session.get("hub_political")
+	if not (pol_v is PoliticalActions):
+		return {"ok": false, "error": "hub_political not initialized"}
+	var pol := pol_v as PoliticalActions
+	_reconcile_slot_purse(cmd.slot)
+	var res: Dictionary = pol.execute_command(cmd)
+	_reconcile_slot_purse(cmd.slot)
+	return res
+
+
+func _handle_livelihoods_extra(cmd: GameCommand) -> Dictionary:
+	var liv_v: Variant = _session.get("livelihoods")
+	if not (liv_v is LivelihoodsSession):
+		return {"ok": false, "error": "livelihoods not initialized"}
+	var liv := liv_v as LivelihoodsSession
+	var slot := cmd.slot
+	var a: Dictionary = cmd.args
+	if not liv.has_slot(slot):
+		liv.on_join_slot(slot, cmd.actor_id, _current_tick())
+	_reconcile_slot_purse(slot)
+	var res: Dictionary = {"ok": false, "error": "unhandled livelihood op"}
+	match cmd.op:
+		&"farm_create_plot":
+			res = liv.farming_fishing.create_plot(slot, String(a.get("plot_id", "plot_1")), String(a.get("biome_id", _session.call(&"active_hamlet_biome"))), float(a.get("fertility", -1.0)))
+		&"farm_fertilize":
+			res = liv.farming_fishing.fertilize_plot(slot, String(a.get("plot_id", "plot_1")), float(a.get("amount", 0.25)))
+		&"fish_salt":
+			res = liv.farming_fishing.salt_fish(slot, int(a.get("catch_id", 1)))
+		&"homestead_start":
+			var h_sid := int(a.get("settlement_id", _slot_settlement(slot)))
+			res = liv.homesteads.start_homestead(
+				slot,
+				String(a.get("homestead_id", "home_1")),
+				String(a.get("plan_id", "cottage_small")),
+				h_sid,
+				String(a.get("site_name", _session.call(&"settlement_name", h_sid))),
+				String(a.get("owner_name", "Traveller %d" % slot)),
+				String(a.get("biome_id", _session.call(&"active_hamlet_biome")))
+			)
+		&"homestead_unfurnish":
+			res = liv.homesteads.remove_furnishing(slot, String(a.get("homestead_id", "home_1")), String(a.get("slot_key", "hearth")))
+		&"business_open":
+			res = liv.homesteads.open_business(
+				slot,
+				String(a.get("business_id", "shop_1")),
+				String(a.get("homestead_id", "home_1")),
+				String(a.get("business_type", a.get("kind", "bakery"))),
+				String(a.get("business_name", "Hearth Workshop")),
+				int(a.get("initial_price_cp", -1)),
+				int(a.get("starting_float_cp", 120))
+			)
+		&"business_stock":
+			res = liv.homesteads.stock_business(slot, String(a.get("business_id", "shop_1")), int(a.get("units", 5)))
+		&"business_hire":
+			res = liv.homesteads.hire_staff(slot, String(a.get("business_id", "shop_1")), String(a.get("staff_name", "Hand")), String(a.get("role", "hand")), int(a.get("skill", 2)), int(a.get("daily_wage_cp", -1)))
+		&"business_fire":
+			res = liv.homesteads.fire_staff(slot, String(a.get("business_id", "shop_1")), int(a.get("staff_id", 1)))
+		&"business_withdraw":
+			var bid := String(a.get("business_id", "shop_1"))
+			var hst := liv.homesteads.state_of(slot)
+			var biz_map: Dictionary = hst.get("businesses", {})
+			if not biz_map.has(bid):
+				return {"ok": false, "error": "unknown_business"}
+			var biz: Dictionary = biz_map[bid]
+			var avail_t := int(biz.get("treasury_cp", 0))
+			var want := int(a.get("amount_cp", avail_t))
+			if want <= 0 or want > avail_t:
+				return {"ok": false, "error": "insufficient_treasury", "available_cp": avail_t}
+			biz["treasury_cp"] = avail_t - want
+			var surf_v: Variant = _session.get("surfaces")
+			if surf_v is ValleySurfaces and (surf_v as ValleySurfaces).has_player(slot):
+				(surf_v as ValleySurfaces).credit_coin(slot, want)
+			res = {"ok": true, "business_id": bid, "withdrawn_cp": want, "treasury_after_cp": int(biz["treasury_cp"])}
+		&"family_register_suitor":
+			res = liv.family.register_suitor(
+				slot,
+				int(a.get("npc_id", 5001)),
+				String(a.get("name", "Suitor")),
+				String(a.get("favorite_gift", "wildflower_wreath")),
+				String(a.get("disliked_gift", "rotten_fish")),
+				int(a.get("initial_approval", a.get("initial_affinity", 25)))
+			)
+		&"family_marry":
+			res = liv.family.propose_marriage(slot, int(a.get("npc_id", 5001)), liv.current_day)
+		&"family_welcome_child":
+			res = liv.family.welcome_child(slot, String(a.get("child_name", "Rowan")), liv.current_day, bool(a.get("allow_adoption", false)))
+		&"family_designate_heir":
+			res = liv.family.designate_heir(slot, String(a.get("heir_id", "")))
+		&"pet_adopt":
+			res = liv.family.adopt_pet(slot, String(a.get("pet_id", "pet_1")), String(a.get("species", "hound")), String(a.get("pet_name", "Bramble")), liv.current_day)
+		&"rowboat_spawn":
+			var pos_v: Variant = a.get("pos", Vector3.ZERO)
+			var pos: Vector3 = pos_v if pos_v is Vector3 else Vector3.ZERO
+			var next_bid := int(a.get("boat_id", liv.rowboats.boat_ids().size() + 1))
+			res = liv.rowboats.spawn_boat(next_bid, slot, pos, float(a.get("yaw", 0.0)), String(a.get("boat_name", "River Skiff")))
+		&"rowboat_board_sim":
+			res = liv.rowboats.board_boat(int(a.get("boat_id", 1)), slot, StringName(String(a.get("role", "rower"))))
+		&"rowboat_row_sim":
+			var bid_r := int(a.get("boat_id", 1))
+			var wq := Callable()
+			var sw_v: Variant = _session.get("swim")
+			if sw_v is SwimController and (sw_v as SwimController).water_query.is_valid():
+				wq = (sw_v as SwimController).water_query
+			res = liv.rowboats.step_boat(bid_r, float(a.get("dt", 0.5)), float(a.get("left_oar", 1.0)), float(a.get("right_oar", 1.0)), liv.water_field, Vector2.ZERO, wq)
+		&"rowboat_moor":
+			var dpos_v: Variant = a.get("dock_pos", Vector3.ZERO)
+			var dpos: Vector3 = dpos_v if dpos_v is Vector3 else Vector3.ZERO
+			res = liv.rowboats.moor_boat(int(a.get("boat_id", 1)), String(a.get("dock_id", "quay_01")), dpos)
+		&"rowboat_load_cargo":
+			res = liv.rowboats.load_cargo(int(a.get("boat_id", 1)), String(a.get("item_id", "grain")), float(a.get("weight_kg", 10.0)))
+	_reconcile_slot_purse(slot)
+	return res
+
+
+func _handle_manor_rank(cmd: GameCommand) -> Dictionary:
+	var slot := cmd.slot
+	var a: Dictionary = cmd.args
+	_reconcile_slot_purse(slot)
+	var res: Dictionary
+	if cmd.op == &"rank_verb_perform":
+		var rv := ValleyRankVerbs.of(_session)
+		if rv == null:
+			return {"ok": false, "error": "rank_verbs not initialized"}
+		res = rv.perform(String(a.get("verb", "")), slot)
+	else:
+		var mn := ValleyManor.of(_session)
+		if mn == null:
+			return {"ok": false, "error": "manor not initialized"}
+		match cmd.op:
+			&"manor_acquire":
+				res = mn.acquire(slot, String(a.get("tier_id", "steading")))
+			&"manor_hire":
+				res = mn.hire(slot, String(a.get("role", "reeve")))
+			&"manor_collect":
+				res = mn.collect(slot)
+			_:
+				res = mn.call_levy(slot)
+	_reconcile_slot_purse(slot)
+	return res
+
+
+func _handle_stealth_heist(cmd: GameCommand) -> Dictionary:
+	var slot := cmd.slot
+	var a: Dictionary = cmd.args
+	if cmd.op == &"stealth_pickpocket" or cmd.op == &"stealth_plant":
+		var sg_v: Variant = _session.call(&"ensure_gather_sim", slot)
+		if not (sg_v is SgSession):
+			return {"ok": false, "error": "gather_sim not initialized"}
+		var sg := sg_v as SgSession
+		var npc_id := int(a.get("npc_id", 1))
+		var item_id := String(a.get("item_id", "coin_pouch"))
+		var skill_ov := int(a.get("skill", -1))
+		if cmd.op == &"stealth_pickpocket":
+			return sg.cmd_pickpocket(slot, npc_id, item_id, skill_ov)
+		return sg.cmd_plant(slot, npc_id, item_id, skill_ov)
+	var hs_v: Variant = _session.call(&"ensure_heist_sim", slot)
+	if not (hs_v is LockpickTrapStealthSim):
+		return {"ok": false, "error": "heist_sim not initialized"}
+	var hs := hs_v as LockpickTrapStealthSim
+	match cmd.op:
+		&"heist_equip_pick":
+			return hs.equip_pick_tier(slot, String(a.get("pick_tier", "iron_pick")))  # theme-lint: ok (LockpickTrapStealthSim pick tier)
+		&"heist_lockpick_tension":
+			return hs.apply_lockpick_tension(slot, String(a.get("lock_id", "lock_strongbox_01")), int(a.get("pick_angle_mdeg", 0)), int(a.get("tension_torque_milli", 420)), a)
+		&"heist_ward_check":
+			return hs.attempt_arcane_ward_check(slot, String(a.get("lock_id", "lock_vault_02")), int(a.get("ward_attunement_milli", -1)))
+		&"heist_detect_trap":
+			return hs.detect_trap(slot, String(a.get("trap_id", "trap_tripwire_01")))
+		_:
+			return hs.attempt_trap_disarm_step(slot, String(a.get("trap_id", "trap_tripwire_01")), a)
+
+
+func _handle_m9_combat_item(cmd: GameCommand) -> Dictionary:
+	var slot := cmd.slot
+	var a: Dictionary = cmd.args
+	var m9_v: Variant = _session.get("m9_world")
+	if not (m9_v is M9WorldState):
+		return {"ok": false, "error": "m9_world not initialized"}
+	var m9 := m9_v as M9WorldState
+	_reconcile_slot_purse(slot)
+	var res: Dictionary = {"ok": false, "error": "unhandled m9 op"}
+	match cmd.op:
+		&"m9_combat_style":
+			res = m9.combat.set_combat_style(slot, String(a.get("style", "directional")))
+		&"m9_combat_stance":
+			res = m9.combat.set_stance(slot, String(a.get("stance", "guard")))
+		&"m9_combat_weapon":
+			res = m9.combat.set_weapon(slot, String(a.get("weapon_id", "wpn.blade.arming")))
+		&"m9_armour_equip":  # theme-lint: ok (M9ArmourMaterials op id)
+			var a_opts: Dictionary = a.get("opts", {}) if a.get("opts") is Dictionary else {}
+			if a.get("treatments") is Array and not a_opts.has("treatments"):
+				a_opts = a_opts.duplicate(true)
+				a_opts["treatments"] = a["treatments"]
+			res = m9.armour.equip_piece(slot, String(a.get("body_slot", "torso")), String(a.get("construction", "con.brigandine")), String(a.get("material", "leather")), a_opts)
+			if bool(res.get("ok", false)) and _session.has_method(&"sync_swim_armour_mass"):
+				_session.call(&"sync_swim_armour_mass", slot)
+		&"m9_armour_repair":  # theme-lint: ok (M9ArmourMaterials op id)
+			res = m9.armour.repair_piece(slot, String(a.get("body_slot", "torso")), float(a.get("amount", 1.0)), bool(a.get("clear_dents", true)))
+		&"m9_armour_soak":  # theme-lint: ok (M9ArmourMaterials op id)
+			res = m9.armour.set_soak(slot, float(a.get("soak", 0.0)), String(a.get("liquid_name", "water")))
+		&"m9_throw_flask":
+			var arena_v: Variant = a.get("arena", null)
+			var arena: M9SpellComposer.MatterArena = arena_v as M9SpellComposer.MatterArena if arena_v is M9SpellComposer.MatterArena else null
+			if arena == null:
+				arena = M9SpellComposer.MatterArena.new()
+			var prof: Dictionary = a.get("brew_profile", a) if a.get("brew_profile") is Dictionary else a
+			var imp_v: Variant = a.get("impact_cell", Vector3(6.0, 2.0, 6.0))
+			var imp: Vector3 = imp_v if imp_v is Vector3 else Vector3(6.0, 2.0, 6.0)
+			res = m9.alchemy_forge.throw_alchemical_flask(slot, arena, prof, imp)
+		&"m9_alchemy_mode":
+			res = m9.alchemy_forge.set_slot_mode(slot, String(a.get("mode", "standard")))
+		&"consume_item":
+			res = _consume_ledger_item(slot, m9.item_ledger, int(a.get("item_id", 0)), a)
+		&"sell_crafted_item":
+			res = _sell_ledger_item(slot, m9.item_ledger, int(a.get("item_id", 0)), a)
+	_reconcile_slot_purse(slot)
+	return res
+
+
+func _remove_ledger_item(slot: int, led: ItemLedger, item_id: int) -> void:
+	if led == null or not led.is_slot_active(slot):
+		return
+	var st := led.slot_state(slot)
+	var eq: Variant = st.get("equipped", {})
+	if eq is Dictionary:
+		for ek: Variant in (eq as Dictionary).keys().duplicate():
+			if int((eq as Dictionary)[ek]) == item_id:
+				(eq as Dictionary).erase(ek)
+	var conts: Variant = st.get("containers", {})
+	if conts is Dictionary:
+		for ck: Variant in (conts as Dictionary).keys():
+			var c_v: Variant = (conts as Dictionary)[ck]
+			if c_v is Dictionary and (c_v as Dictionary).get("items") is Array:
+				((c_v as Dictionary)["items"] as Array).erase(item_id)
+	var items: Variant = st.get("items", {})
+	if items is Dictionary:
+		(items as Dictionary).erase(item_id)
+	if led.has_method(&"_recompute_encumbrance"):
+		led.call(&"_recompute_encumbrance", st)
+
+
+func _consume_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionary) -> Dictionary:
+	if led == null or item_id <= 0:
+		return {"ok": false, "error": "invalid_item_id"}
+	var it: ItemModel = led.get_item(slot, item_id)
+	if it == null:
+		return {"ok": false, "error": "item_not_found"}
+	var kind := String(it.template_kind).strip_edges().to_lower()
+	if not (kind in ["dish", "drink", "potion", "meal", "tonic", "remedy"]):
+		return {"ok": false, "error": "item_not_consumable", "kind": kind}
+	var liv_v: Variant = _session.get("livelihoods")
+	var effect: Dictionary = {}
+	var prof: Dictionary = it.craft_profile if it.craft_profile is Dictionary else {}
+	var cond: Dictionary = it.condition if it.condition is Dictionary else {}
+	if liv_v is LivelihoodsSession:
+		var liv := liv_v as LivelihoodsSession
+		if not liv.has_slot(slot):
+			liv.on_join_slot(slot, 1000 + slot, _current_tick())
+		var fresh_v: Variant = cond.get("freshness", "fresh")
+		var fresh_state := str(fresh_v.get("state", "fresh")) if fresh_v is Dictionary else str(fresh_v)
+		if kind in ["potion", "tonic", "remedy"]:
+			var rem_id := String(args.get("remedy_id", "herbal_infusion"))
+			effect = liv.needs_disease.apply_remedy(slot, rem_id, String(args.get("target_disease", "")), _current_tick(), _slot_settlement(slot))
+		elif kind == "drink":
+			effect = liv.needs_disease.drink_water(slot, float(prof.get("hydration", 45.0)), fresh_state != "spoiled", _current_tick(), _slot_settlement(slot))
+		else:
+			var nutr := float(prof.get("nutrition", prof.get("kcal", 48.0)))
+			var spoiled := fresh_state == "spoiled"
+			var buff: Dictionary = prof.get("buff", {}) if prof.get("buff") is Dictionary else {}
+			effect = liv.needs_disease.eat_meal(slot, nutr, spoiled, buff, _current_tick(), _slot_settlement(slot))
+	_remove_ledger_item(slot, led, item_id)
+	return {"ok": true, "consumed_item_id": item_id, "kind": kind, "effect": effect}
+
+
+func _sell_ledger_item(slot: int, led: ItemLedger, item_id: int, args: Dictionary) -> Dictionary:
+	if led == null or item_id <= 0:
+		return {"ok": false, "error": "invalid_item_id"}
+	var it: ItemModel = led.get_item(slot, item_id)
+	if it == null:
+		return {"ok": false, "error": "item_not_found"}
+	var allow_fence := bool(args.get("via_fence", false))
+	var stolen := (it.owner_of_record > 0 and it.holder_id > 0 and it.owner_of_record != it.holder_id) or bool(it.craft_spec.get("stolen", false))
+	if stolen and not allow_fence:
+		return {"ok": false, "error": "stolen_item_requires_fence", "item_id": item_id}
+	var prof: Dictionary = it.craft_profile if it.craft_profile is Dictionary else {}
+	var q_score := float(prof.get("quality_score", prof.get("power", 1.0)))
+	var base_val := maxi(12, int(prof.get("value_cp", int(round(maxf(0.5, q_score) * 45.0)))))
+	var mult := 0.65 if allow_fence else 0.85
+	var payout := maxi(1, int(round(float(base_val) * mult)))
+	_remove_ledger_item(slot, led, item_id)
+	var surf_v: Variant = _session.get("surfaces")
+	if surf_v is ValleySurfaces and (surf_v as ValleySurfaces).has_player(slot):
+		(surf_v as ValleySurfaces).credit_coin(slot, payout)
+	return {"ok": true, "sold_item_id": item_id, "payout_cp": payout, "via_fence": allow_fence}
+
+
+func _handle_codex(cmd: GameCommand) -> Dictionary:
+	var cx_v: Variant = _session.call(&"ensure_codex", cmd.slot)
+	if not (cx_v is WorldCodexModel):
+		return {"ok": false, "error": "codex not initialized"}
+	var cx := cx_v as WorldCodexModel
+	var a: Dictionary = cmd.args
+	var eid := String(a.get("entry_id", ""))
+	if cmd.op == &"codex_discover_entry":
+		return cx.discover_entry(cmd.slot, eid, String(a.get("source", "exploration")), _current_tick())
+	return cx.toggle_bookmark(cmd.slot, eid, String(a.get("chapter", "")))
+
+
+func _handle_lair(cmd: GameCommand) -> Dictionary:
+	var lr_v: Variant = _session.call(&"ensure_lair_sim", cmd.slot)
+	if not (lr_v is LairSim):
+		return {"ok": false, "error": "lair_sim not initialized"}
+	return (lr_v as LairSim).execute_command(cmd)
+
+
+func _handle_boss(cmd: GameCommand) -> Dictionary:
+	var bs_v: Variant = _session.call(&"ensure_boss_sim", cmd.slot)
+	if not (bs_v is BossEncounterSim):
+		return {"ok": false, "error": "boss_sim not initialized"}
+	var bs := bs_v as BossEncounterSim
+	var mapped_op := &"boss_challenge" if cmd.op == &"boss_engage" else cmd.op
+	var m9_v: Variant = _session.get("m9_world")
+	var led: ItemLedger = (m9_v as M9WorldState).item_ledger if m9_v is M9WorldState else null
+	return bs.submit_command(cmd.slot, mapped_op, cmd.args, led)
+
+
+func _handle_astronomy(cmd: GameCommand) -> Dictionary:
+	var as_v: Variant = _session.call(&"ensure_astronomy_sim", cmd.slot)
+	if not (as_v is AstronomyOmensSim):
+		return {"ok": false, "error": "astronomy_sim not initialized"}
+	var ast := as_v as AstronomyOmensSim
+	if cmd.op == &"astro_advance":
+		return ast.advance_ticks(maxi(60, int(cmd.args.get("delta_ticks", 1440))), String(cmd.args.get("weather", "")))
+	return ast.execute_command(cmd)
+
+
+func _handle_stables(cmd: GameCommand) -> Dictionary:
+	var hs_v: Variant = _session.call(&"ensure_horsemanship", cmd.slot)
+	if not (hs_v is HorsemanshipStablesSim):
+		return {"ok": false, "error": "horsemanship_sim not initialized"}
+	var hs := hs_v as HorsemanshipStablesSim
+	var a: Dictionary = cmd.args
+	var mid := int(a.get("mount_id", 0))
+	match cmd.op:
+		&"stables_acquire":
+			var ov := _journey_overrides()
+			if ov.has("travel.mounts") and not bool(ov["travel.mounts"]):
+				return {"ok": false, "error": "mounts_disabled"}
+			return hs.acquire_mount(cmd.slot, String(a.get("breed_id", "courser_swift")), String(a.get("mount_name", "")), a)
+		&"stables_groom":
+			return hs.groom_mount(cmd.slot, mid)
+		&"stables_feed":
+			return hs.feed_mount(cmd.slot, mid, String(a.get("ration_type", "oat_bag")))
+		&"stables_shoe":
+			return hs.farrier_hot_shoe(cmd.slot, mid, String(a.get("shoe_type", "tempered_steel_shoes")))
+		&"stables_barding":
+			return hs.equip_barding(cmd.slot, mid, String(a.get("barding_tier", "leather_caparison")))
+		_:
+			return hs.issue_courier_voucher(cmd.slot, String(a.get("station_name", "Relay Post")), String(a.get("relay_breed", "courser_swift")), int(a.get("silver_fee", 15)))
+
+
+func _handle_retinue(cmd: GameCommand) -> Dictionary:
+	var rt_v: Variant = _session.call(&"ensure_retinue", cmd.slot)
+	if not (rt_v is CompanionRetinueSim):
+		return {"ok": false, "error": "retinue_sim not initialized"}
+	var rt := rt_v as CompanionRetinueSim
+	var a: Dictionary = cmd.args
+	match cmd.op:
+		&"retinue_formation":
+			return rt.set_formation(cmd.slot, String(a.get("formation_id", "shield_wall")))
+		&"retinue_banter":
+			return rt.trigger_campfire_banter(cmd.slot, String(a.get("pair_id", "")))
+		_:
+			return rt.apply_player_deed(cmd.slot, String(a.get("deed_id", "helped_villager")), int(a.get("intensity_milli", 1000)))
+
+
+func _handle_puzzle(cmd: GameCommand) -> Dictionary:
+	var pz_v: Variant = _session.call(&"ensure_puzzle_engine", cmd.slot)
+	if not (pz_v is DungeonPuzzleEngine):
+		return {"ok": false, "error": "puzzle_engine not initialized"}
+	var pz := pz_v as DungeonPuzzleEngine
+	var a: Dictionary = cmd.args
+	var act := String(a.get("action", "inspect_obelisk")).strip_edges().to_lower()
+	match act:
+		"inspect_obelisk":
+			return pz.inspect_rune_obelisk(cmd.slot)
+		"turn_rune_ring":
+			return pz.turn_rune_ring(cmd.slot, int(a.get("ring_index", 0)), int(a.get("delta_steps", 1)))
+		"ignite_brazier":
+			return pz.ignite_brazier(cmd.slot)
+		"rotate_mirror":
+			return pz.rotate_mirror(cmd.slot, String(a.get("mirror_id", "mirror_a")), int(a.get("step_delta", 1)))
+		"turn_sluice":
+			return pz.turn_sluice_valve(cmd.slot, String(a.get("valve_id", "valve_in")), int(a.get("transfer_mm", 200)))
+		"step_flagstone":
+			return pz.step_flagstone(cmd.slot, String(a.get("stone_id", "stone_1")))
+		_:
+			return pz.inspect_acoustic_frieze(cmd.slot)
 
 
 # ------------------------------------------------------------------ Helpers

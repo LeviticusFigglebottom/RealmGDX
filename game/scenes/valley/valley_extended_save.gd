@@ -1,0 +1,681 @@
+class_name ValleyExtendedSave
+extends RefCounted
+## Extended Format-3 RLMSAVE adapters for `ValleySession` (docs/SAVES.md §15.2).
+##
+## Registers canonical game-layer chunks onto `GameSession` with strict validation,
+## lazy-subsystem staging, and transactional rollback on corrupt payloads:
+##   - `VOXD` (world): M13Session (`export_state_dict(true)`) + SgSession voxel deltas
+##   - `RSCH` (world): PostM14Session (`export_state_dict(true)`) + Core Pillars
+##                     (Astronomy, Wildlife Ecology, Bosses, Puzzles, Horsemanship, Retinue, Codex)
+##   - `KEYF` (world): EpochScrubber keyframe archive (`export_keyf_chunk_dict()`)
+##   - `BUBL` / `STLH`: SgSession Stealth+Pickpocket (`to_stlh_dict()`) + LockpickTrapStealthSim
+##   - `GATH` (mixed): SgSession shared environment/excavation + per-slot gather ledgers
+##   - `LAIR` (mixed): LairSim shared lairs/settlements + per-slot discovery/clear records
+##   - `PLYR` (`valley_ext_plyr`): per-slot HardshipImprint ledger + ClientPrefsStore mirror + DataPacks fingerprint
+##
+## Strictly MULTIPLAYER_READY: zero player singletons, zero var_to_bytes, lossless $i64 JSON.
+
+const SCHEMA_VERSION := 1
+
+const SUB_VOXD := "valley_voxd"
+const SUB_RSCH := "valley_rsch"
+const SUB_KEYF := "valley_keyf"
+const SUB_STLH := "valley_stlh"
+const SUB_GATH := "valley_gath"
+const SUB_LAIR := "valley_lair"
+const SUB_EXT_PLYR := "valley_ext_plyr"
+
+
+static func register(session: Object) -> Dictionary:
+	if session == null:
+		return {}
+	var gs: Variant = session.get(&"game_session")
+	if not (gs is GameSession):
+		return {}
+	var g := gs as GameSession
+	var voxd := VoxdAdapter.new(session)
+	var rsch := RschAdapter.new(session)
+	var keyf := KeyfAdapter.new(session)
+	var stlh := StlhAdapter.new(session)
+	var gath := GathAdapter.new(session)
+	var lair := LairAdapter.new(session)
+	var eplyr := ExtPlayerAdapter.new(session)
+	g.register_subsystem(SUB_VOXD, voxd)
+	g.register_subsystem(SUB_RSCH, rsch)
+	g.register_subsystem(SUB_KEYF, keyf)
+	g.register_subsystem(SUB_STLH, stlh)
+	g.register_subsystem(SUB_GATH, gath)
+	g.register_subsystem(SUB_LAIR, lair)
+	g.register_subsystem(SUB_EXT_PLYR, eplyr)
+	return {
+		"voxd": voxd,
+		"rsch": rsch,
+		"keyf": keyf,
+		"stlh": stlh,
+		"gath": gath,
+		"lair": lair,
+		"ext_plyr": eplyr,
+	}
+
+
+static func _sub(session: Object, sub_name: String) -> Object:
+	if session == null:
+		return null
+	var gs: Variant = session.get(&"game_session")
+	if gs is GameSession:
+		return (gs as GameSession).get_subsystem(sub_name)
+	return null
+
+
+static func begin_load(session: Object) -> void:
+	for sn: String in [SUB_VOXD, SUB_RSCH, SUB_KEYF, SUB_STLH, SUB_GATH, SUB_LAIR, SUB_EXT_PLYR]:
+		var ad := _sub(session, sn)
+		if ad != null and ad.has_method(&"begin_staged_load"):
+			ad.call(&"begin_staged_load")
+
+
+static func clear_staged(session: Object) -> void:
+	for sn: String in [SUB_VOXD, SUB_RSCH, SUB_KEYF, SUB_STLH, SUB_GATH, SUB_LAIR, SUB_EXT_PLYR]:
+		var ad := _sub(session, sn)
+		if ad != null and ad.has_method(&"clear_staged_load"):
+			ad.call(&"clear_staged_load")
+
+
+static func snapshot_all(session: Object) -> Dictionary:
+	var snap := {}
+	if session == null:
+		return snap
+	var voxd := _sub(session, SUB_VOXD)
+	if voxd != null:
+		snap["voxd"] = voxd.call(&"to_dict")
+	var rsch := _sub(session, SUB_RSCH)
+	if rsch != null:
+		snap["rsch"] = rsch.call(&"to_dict")
+	var keyf := _sub(session, SUB_KEYF)
+	if keyf != null:
+		snap["keyf"] = keyf.call(&"to_dict")
+	var stlh := _sub(session, SUB_STLH)
+	if stlh != null:
+		snap["stlh"] = stlh.call(&"to_dict")
+	var gath := _sub(session, SUB_GATH)
+	if gath != null:
+		snap["gath_shared"] = gath.call(&"save_shared_dict")
+	var lair := _sub(session, SUB_LAIR)
+	if lair != null:
+		snap["lair_shared"] = lair.call(&"save_shared_dict")
+	var hard: Variant = session.get(&"hardship_imprints_by_slot")
+	if hard is Dictionary:
+		snap["hardship"] = (hard as Dictionary).duplicate(true)
+	var staged: Variant = session.get(&"_staged_extended")
+	if staged is Dictionary:
+		snap["staged"] = (staged as Dictionary).duplicate(true)
+	return snap
+
+
+static func restore_snapshot(session: Object, snap: Dictionary) -> void:
+	if session == null or snap.is_empty():
+		return
+	clear_staged(session)
+	if snap.has("hardship") and snap["hardship"] is Dictionary:
+		session.set(&"hardship_imprints_by_slot", (snap["hardship"] as Dictionary).duplicate(true))
+	if snap.has("staged") and snap["staged"] is Dictionary:
+		session.set(&"_staged_extended", (snap["staged"] as Dictionary).duplicate(true))
+	var voxd_d: Variant = snap.get("voxd", {})
+	if voxd_d is Dictionary and (voxd_d as Dictionary).get("m13_state") is Dictionary:
+		var m13: Variant = session.get(&"m13_session")
+		if m13 is M13Session and not ((voxd_d as Dictionary)["m13_state"] as Dictionary).is_empty():
+			(m13 as M13Session).import_state_dict((voxd_d as Dictionary)["m13_state"], true)
+	var rsch_d: Variant = snap.get("rsch", {})
+	if rsch_d is Dictionary and (rsch_d as Dictionary).get("post_m14_state") is Dictionary:
+		var pm14: Variant = session.get(&"post_m14")
+		if pm14 is PostM14Session and not ((rsch_d as Dictionary)["post_m14_state"] as Dictionary).is_empty():
+			(pm14 as PostM14Session).import_state_dict((rsch_d as Dictionary)["post_m14_state"], true)
+
+
+static func apply_staged(session: Object, valid_slots: Dictionary = {}) -> String:
+	if session == null:
+		return ""
+	var errs: Array[String] = []
+	var staged: Dictionary = {}
+	var prev_st: Variant = session.get(&"_staged_extended")
+	if prev_st is Dictionary:
+		staged = (prev_st as Dictionary)
+	staged.clear()
+
+	# 1. VOXD: M13Session + SgSession voxel deltas
+	var voxd := _sub(session, SUB_VOXD) as VoxdAdapter
+	if voxd != null and not voxd.staged.is_empty():
+		var m13_st: Variant = voxd.staged.get("m13_state", {})
+		if m13_st is Dictionary and not (m13_st as Dictionary).is_empty():
+			var m13: Variant = session.get(&"m13_session")
+			if m13 is M13Session:
+				var mr := (m13 as M13Session).import_state_dict(m13_st, true)
+				if not bool(mr.get("ok", false)):
+					errs.append("VOXD.m13: %s" % String(mr.get("error", "import_failed")))
+		var gvox: Variant = voxd.staged.get("gather_voxd", {})
+		if gvox is Dictionary and not (gvox as Dictionary).is_empty():
+			staged["gather_voxd"] = (gvox as Dictionary).duplicate(true)
+
+	# 2. RSCH: PostM14Session + Core Pillars (lazy-staged)
+	var rsch := _sub(session, SUB_RSCH) as RschAdapter
+	if rsch != null and not rsch.staged.is_empty():
+		var pm14_st: Variant = rsch.staged.get("post_m14_state", {})
+		if pm14_st is Dictionary and not (pm14_st as Dictionary).is_empty():
+			var pm14: Variant = session.get(&"post_m14")
+			if pm14 is PostM14Session:
+				var pr := (pm14 as PostM14Session).import_state_dict(pm14_st, true)
+				if bool(pr.get("ok", false)):
+					session.set(&"_post_m14_seeded", not (pm14 as PostM14Session).religion.faiths.is_empty())
+					session.set(&"_post_m14_epoch_captured", not (pm14 as PostM14Session).epoch.timelines.is_empty())
+				else:
+					errs.append("RSCH.post_m14: %s" % String(pr.get("error", "import_failed")))
+		for pk: String in ["astronomy_state", "ecology_state", "boss_state", "puzzle_state", "horsemanship_state", "retinue_state", "codex_state"]:
+			var pv: Variant = rsch.staged.get(pk, {})
+			if pv is Dictionary and not (pv as Dictionary).is_empty():
+				staged[pk] = (pv as Dictionary).duplicate(true)
+
+	# 3. KEYF: EpochScrubber keyframes (informational / fallback if RSCH omitted epoch)
+	var keyf := _sub(session, SUB_KEYF) as KeyfAdapter
+	if keyf != null and not keyf.staged.is_empty():
+		staged["epoch_keyf"] = keyf.staged.duplicate(true)
+
+	# 4. BUBL/STLH: SgSession stealth + LockpickTrapStealthSim
+	var stlh := _sub(session, SUB_STLH) as StlhAdapter
+	if stlh != null and not stlh.staged.is_empty():
+		var gst: Variant = stlh.staged.get("gather_stlh", {})
+		if gst is Dictionary and not (gst as Dictionary).is_empty():
+			staged["gather_stlh"] = (gst as Dictionary).duplicate(true)
+		var hst: Variant = stlh.staged.get("heist_state", {})
+		if hst is Dictionary and not (hst as Dictionary).is_empty():
+			staged["heist_state"] = (hst as Dictionary).duplicate(true)
+
+	# 5. GATH: full SgSession shared + per-slot ledgers
+	var gath := _sub(session, SUB_GATH) as GathAdapter
+	if gath != null:
+		if not gath.staged_shared.is_empty():
+			staged["gather_shared"] = gath.staged_shared.duplicate(true)
+		if not gath.staged_slots.is_empty():
+			staged["gather_slots"] = gath.staged_slots.duplicate(true)
+
+	# 6. LAIR: LairSim shared + per-slot
+	var lair := _sub(session, SUB_LAIR) as LairAdapter
+	if lair != null:
+		if not lair.staged_shared.is_empty():
+			staged["lair_shared"] = lair.staged_shared.duplicate(true)
+		if not lair.staged_slots.is_empty():
+			staged["lair_slots"] = lair.staged_slots.duplicate(true)
+
+	# 7. PLYR: per-slot HardshipImprint + ClientPrefsStore mirror + DataPacks fingerprint
+	var eplyr := _sub(session, SUB_EXT_PLYR) as ExtPlayerAdapter
+	if eplyr != null:
+		var hard_map: Dictionary = {}
+		var prefs_store: Variant = session.get(&"prefs_store")
+		for sl_k: Variant in eplyr.staged_slots.keys():
+			var sl_i := int(sl_k)
+			if not valid_slots.is_empty() and not valid_slots.has(sl_i):
+				continue
+			var row: Dictionary = eplyr.staged_slots[sl_k]
+			if row.get("hardship_imprint") is Dictionary and not (row["hardship_imprint"] as Dictionary).is_empty():
+				hard_map[sl_i] = (row["hardship_imprint"] as Dictionary).duplicate(true)
+			if row.get("client_prefs") is Dictionary and not (row["client_prefs"] as Dictionary).is_empty():
+				if prefs_store is ClientPrefsStore:
+					(prefs_store as ClientPrefsStore).from_dict(sl_i, row["client_prefs"])
+				else:
+					if not staged.has("client_prefs_slots"):
+						staged["client_prefs_slots"] = {}
+					(staged["client_prefs_slots"] as Dictionary)[sl_i] = (row["client_prefs"] as Dictionary).duplicate(true)
+			var fp := String(row.get("data_packs_fingerprint", ""))
+			if fp != "":
+				staged["loaded_data_packs_fingerprint"] = fp
+		session.set(&"hardship_imprints_by_slot", hard_map)
+
+	# Reset lazy extended sims so next ensure_*() rehydrates cleanly from `staged`
+	for prop: StringName in [&"heist_sim", &"codex", &"horsemanship_sim", &"retinue_sim", &"ecology_sim", &"puzzle_engine", &"boss_sim", &"astronomy_sim", &"lair_sim"]:
+		session.set(prop, null)
+	session.set(&"_staged_extended", staged)
+	clear_staged(session)
+	return "; ".join(errs)
+
+
+static func _staged_of(session: Object, key: String) -> Dictionary:
+	if session == null:
+		return {}
+	var st: Variant = session.get(&"_staged_extended")
+	if st is Dictionary and (st as Dictionary).get(key) is Dictionary:
+		return ((st as Dictionary)[key] as Dictionary).duplicate(true)
+	return {}
+
+
+static func _is_schema_ok(raw: Variant) -> bool:
+	if not (raw is Dictionary):
+		return false
+	var sv: Variant = (raw as Dictionary).get("schema_version", -1)
+	return (not (sv is bool)) and (sv is int or sv is float) and int(sv) == SCHEMA_VERSION
+
+
+# ==============================================================================
+# 1. VOXD Adapter — M13Session + SgSession voxel deltas
+# ==============================================================================
+class VoxdAdapter extends RefCounted:
+	var _session: Object
+	var staged: Dictionary = {}
+
+	func _init(session: Object) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "VOXD"
+
+	func begin_staged_load() -> void:
+		staged = {}
+
+	func clear_staged_load() -> void:
+		staged = {}
+
+	func to_dict() -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var m13: Variant = _session.get(&"m13_session")
+		if m13 is M13Session and not (m13 as M13Session).active_slots().is_empty():
+			out["m13_state"] = (m13 as M13Session).export_state_dict(true)
+		var gsim: Variant = _session.get(&"gather_sim")
+		if gsim is SgSession:
+			out["gather_voxd"] = (gsim as SgSession).to_voxd_dict()
+		else:
+			var st_gv := ValleyExtendedSave._staged_of(_session, "gather_voxd")
+			if not st_gv.is_empty():
+				out["gather_voxd"] = st_gv
+		return out
+
+	func from_dict(raw: Variant) -> Dictionary:
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "VOXD invalid schema_version or payload"}
+		var d: Dictionary = raw
+		if d.has("m13_state"):
+			if not (d["m13_state"] is Dictionary):
+				return {"ok": false, "error": "VOXD.m13_state must be a Dictionary"}
+			var probe := M13Session.new(1)
+			var chk := probe.import_state_dict(d["m13_state"], true)
+			if not bool(chk.get("ok", false)):
+				return {"ok": false, "error": "VOXD.m13_state invalid: %s" % String(chk.get("error", "bad"))}
+		if d.has("gather_voxd") and not (d["gather_voxd"] is Dictionary):
+			return {"ok": false, "error": "VOXD.gather_voxd must be a Dictionary"}
+		staged = d.duplicate(true)
+		return {"ok": true, "error": ""}
+
+
+# ==============================================================================
+# 2. RSCH Adapter — PostM14Session + Core Pillars
+# ==============================================================================
+class RschAdapter extends RefCounted:
+	var _session: Object
+	var staged: Dictionary = {}
+
+	func _init(session: Object) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "RSCH"
+
+	func begin_staged_load() -> void:
+		staged = {}
+
+	func clear_staged_load() -> void:
+		staged = {}
+
+	func to_dict() -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var pm14: Variant = _session.get(&"post_m14")
+		if pm14 is PostM14Session and not (pm14 as PostM14Session).active_slots().is_empty():
+			out["post_m14_state"] = (pm14 as PostM14Session).export_state_dict(true)
+		_emit_pillar(out, &"astronomy_sim", "astronomy_state", true)
+		_emit_pillar(out, &"ecology_sim", "ecology_state", false)
+		_emit_pillar(out, &"boss_sim", "boss_state", true)
+		_emit_pillar(out, &"puzzle_engine", "puzzle_state", false)
+		_emit_pillar(out, &"horsemanship_sim", "horsemanship_state", false)
+		_emit_pillar(out, &"retinue_sim", "retinue_state", false)
+		_emit_pillar(out, &"codex", "codex_state", true)
+		return out
+
+	func _emit_pillar(out: Dictionary, prop: StringName, key: String, with_chk: bool) -> void:
+		var obj: Variant = _session.get(prop)
+		if obj != null and obj is Object and (obj as Object).has_method(&"export_state_dict"):
+			if with_chk:
+				out[key] = (obj as Object).call(&"export_state_dict", true)
+			else:
+				out[key] = (obj as Object).call(&"export_state_dict")
+		else:
+			var st_d := ValleyExtendedSave._staged_of(_session, key)
+			if not st_d.is_empty():
+				out[key] = st_d
+
+	func from_dict(raw: Variant) -> Dictionary:
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "RSCH invalid schema_version or payload"}
+		var d: Dictionary = raw
+		if d.has("post_m14_state"):
+			if not (d["post_m14_state"] is Dictionary):
+				return {"ok": false, "error": "RSCH.post_m14_state must be a Dictionary"}
+			var probe := PostM14Session.new(1)
+			var chk := probe.import_state_dict(d["post_m14_state"], true)
+			if not bool(chk.get("ok", false)):
+				return {"ok": false, "error": "RSCH.post_m14_state invalid: %s" % String(chk.get("error", "bad"))}
+		if d.has("astronomy_state"):
+			if not (d["astronomy_state"] is Dictionary):
+				return {"ok": false, "error": "RSCH.astronomy_state must be a Dictionary"}
+			var achk := AstronomyOmensSim.new(1).import_state_dict(d["astronomy_state"], true)
+			if not bool(achk.get("ok", false)):
+				return {"ok": false, "error": "RSCH.astronomy_state invalid: %s" % String(achk.get("error", "bad"))}
+		if d.has("boss_state"):
+			if not (d["boss_state"] is Dictionary):
+				return {"ok": false, "error": "RSCH.boss_state must be a Dictionary"}
+			var bchk := BossEncounterSim.new(1).import_state_dict(d["boss_state"], true)
+			if not bool(bchk.get("ok", false)):
+				return {"ok": false, "error": "RSCH.boss_state invalid: %s" % String(bchk.get("error", "bad"))}
+		if d.has("codex_state"):
+			if not (d["codex_state"] is Dictionary):
+				return {"ok": false, "error": "RSCH.codex_state must be a Dictionary"}
+			var cchk := WorldCodexModel.new(1, null, false).import_state_dict(d["codex_state"], true)
+			if not bool(cchk.get("ok", false)):
+				return {"ok": false, "error": "RSCH.codex_state invalid: %s" % String(cchk.get("error", "bad"))}
+		for k: String in ["ecology_state", "puzzle_state", "horsemanship_state", "retinue_state"]:
+			if d.has(k) and not (d[k] is Dictionary):
+				return {"ok": false, "error": "RSCH.%s must be a Dictionary" % k}
+		staged = d.duplicate(true)
+		return {"ok": true, "error": ""}
+
+
+# ==============================================================================
+# 3. KEYF Adapter — EpochScrubber Keyframe Archive
+# ==============================================================================
+class KeyfAdapter extends RefCounted:
+	var _session: Object
+	var staged: Dictionary = {}
+
+	func _init(session: Object) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "KEYF"
+
+	func begin_staged_load() -> void:
+		staged = {}
+
+	func clear_staged_load() -> void:
+		staged = {}
+
+	func to_dict() -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var pm14: Variant = _session.get(&"post_m14")
+		if pm14 is PostM14Session and (pm14 as PostM14Session).epoch != null and not (pm14 as PostM14Session).epoch.timelines.is_empty():
+			out["epoch_keyf"] = (pm14 as PostM14Session).epoch.export_keyf_chunk_dict()
+		else:
+			var st_k := ValleyExtendedSave._staged_of(_session, "epoch_keyf")
+			if not st_k.is_empty():
+				out["epoch_keyf"] = st_k
+		return out
+
+	func from_dict(raw: Variant) -> Dictionary:
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "KEYF invalid schema_version or payload"}
+		var d: Dictionary = raw
+		if d.has("epoch_keyf") and not (d["epoch_keyf"] is Dictionary):
+			return {"ok": false, "error": "KEYF.epoch_keyf must be a Dictionary"}
+		staged = (d.get("epoch_keyf", {}) as Dictionary).duplicate(true) if d.get("epoch_keyf") is Dictionary else {}
+		return {"ok": true, "error": ""}
+
+
+# ==============================================================================
+# 4. BUBL/STLH Adapter — SgSession Stealth/Pickpocket + LockpickTrapStealthSim
+# ==============================================================================
+class StlhAdapter extends RefCounted:
+	var _session: Object
+	var staged: Dictionary = {}
+
+	func _init(session: Object) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "BUBL"
+
+	func save_section_tag() -> String:
+		return "STLH"
+
+	func begin_staged_load() -> void:
+		staged = {}
+
+	func clear_staged_load() -> void:
+		staged = {}
+
+	func to_dict() -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var gsim: Variant = _session.get(&"gather_sim")
+		if gsim is SgSession:
+			out["gather_stlh"] = (gsim as SgSession).to_stlh_dict()
+		else:
+			var st_gs := ValleyExtendedSave._staged_of(_session, "gather_stlh")
+			if not st_gs.is_empty():
+				out["gather_stlh"] = st_gs
+		var hsim: Variant = _session.get(&"heist_sim")
+		if hsim is LockpickTrapStealthSim:
+			out["heist_state"] = (hsim as LockpickTrapStealthSim).export_state_dict()
+		else:
+			var st_hs := ValleyExtendedSave._staged_of(_session, "heist_state")
+			if not st_hs.is_empty():
+				out["heist_state"] = st_hs
+		return out
+
+	func from_dict(raw: Variant) -> Dictionary:
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "BUBL.STLH invalid schema_version or payload"}
+		var d: Dictionary = raw
+		if d.has("gather_stlh") and not (d["gather_stlh"] is Dictionary):
+			return {"ok": false, "error": "BUBL.STLH.gather_stlh must be a Dictionary"}
+		if d.has("heist_state"):
+			if not (d["heist_state"] is Dictionary):
+				return {"ok": false, "error": "BUBL.STLH.heist_state must be a Dictionary"}
+			var enc: Variant = RealmRng.encode_json_safe(d["heist_state"], true)
+			if not (enc is Dictionary):
+				return {"ok": false, "error": "BUBL.STLH.heist_state encode failed"}
+			var hchk := LockpickTrapStealthSim.new(1).import_state_dict_checked(enc as Dictionary)
+			if not bool(hchk.get("ok", false)):
+				return {"ok": false, "error": "BUBL.STLH.heist_state invalid: %s" % String(hchk.get("error", "bad"))}
+		staged = d.duplicate(true)
+		return {"ok": true, "error": ""}
+
+
+# ==============================================================================
+# 5. GATH Adapter — Full SgSession Shared + Per-Slot
+# ==============================================================================
+class GathAdapter extends RefCounted:
+	var _session: Object
+	var staged_shared: Dictionary = {}
+	var staged_slots: Dictionary = {}
+
+	func _init(session: Object) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "GATH"
+
+	func save_chunk_scope() -> String:
+		return "mixed"
+
+	func begin_staged_load() -> void:
+		staged_shared = {}
+		staged_slots = {}
+
+	func clear_staged_load() -> void:
+		staged_shared = {}
+		staged_slots = {}
+
+	func save_shared_dict() -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var gsim: Variant = _session.get(&"gather_sim")
+		if gsim is SgSession:
+			out["shared"] = (gsim as SgSession).save_gath_shared_dict()
+		else:
+			var st_sh := ValleyExtendedSave._staged_of(_session, "gather_shared")
+			if not st_sh.is_empty():
+				out["shared"] = st_sh
+		return out
+
+	func to_dict(slot: int) -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION, "present": false}
+		var gsim: Variant = _session.get(&"gather_sim")
+		if gsim is SgSession and (gsim as SgSession).ledgers_by_slot.has(slot):
+			out["present"] = true
+			out["slot_ledger"] = (gsim as SgSession).to_gath_slot_dict(slot)
+		else:
+			var st_sl := ValleyExtendedSave._staged_of(_session, "gather_slots")
+			if st_sl.has(slot) or st_sl.has(str(slot)):
+				var row: Variant = st_sl.get(slot, st_sl.get(str(slot), {}))
+				if row is Dictionary and not (row as Dictionary).is_empty():
+					out["present"] = true
+					out["slot_ledger"] = (row as Dictionary).duplicate(true)
+		return out
+
+	func load_shared_dict(raw: Variant) -> Dictionary:
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "GATH shared invalid schema_version or payload"}
+		var d: Dictionary = raw
+		if d.has("shared") and not (d["shared"] is Dictionary):
+			return {"ok": false, "error": "GATH.shared must be a Dictionary"}
+		staged_shared = (d.get("shared", {}) as Dictionary).duplicate(true) if d.get("shared") is Dictionary else {}
+		return {"ok": true, "error": ""}
+
+	func from_dict(slot: int, raw: Variant) -> Dictionary:
+		if slot < 0 or slot >= SaveGame.SHARED_SECTION:
+			return {"ok": false, "error": "GATH invalid slot %d" % slot}
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "GATH slot %d invalid schema_version or payload" % slot}
+		var d: Dictionary = raw
+		if bool(d.get("present", false)):
+			if not (d.get("slot_ledger") is Dictionary):
+				return {"ok": false, "error": "GATH slot %d slot_ledger must be a Dictionary" % slot}
+			staged_slots[slot] = (d["slot_ledger"] as Dictionary).duplicate(true)
+		return {"ok": true, "error": ""}
+
+
+# ==============================================================================
+# 6. LAIR Adapter — LairSim Shared + Per-Slot
+# ==============================================================================
+class LairAdapter extends RefCounted:
+	var _session: Object
+	var staged_shared: Dictionary = {}
+	var staged_slots: Dictionary = {}
+
+	func _init(session: Object) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "LAIR"
+
+	func save_chunk_scope() -> String:
+		return "mixed"
+
+	func begin_staged_load() -> void:
+		staged_shared = {}
+		staged_slots = {}
+
+	func clear_staged_load() -> void:
+		staged_shared = {}
+		staged_slots = {}
+
+	func save_shared_dict() -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var lsim: Variant = _session.get(&"lair_sim")
+		if lsim is LairSim:
+			out["shared"] = (lsim as LairSim).save_shared_dict()
+		else:
+			var st_sh := ValleyExtendedSave._staged_of(_session, "lair_shared")
+			if not st_sh.is_empty():
+				out["shared"] = st_sh
+		return out
+
+	func to_dict(slot: int) -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION, "present": false}
+		var lsim: Variant = _session.get(&"lair_sim")
+		if lsim is LairSim:
+			out["present"] = true
+			out["slot_state"] = (lsim as LairSim).to_slot_save_dict(slot)
+		else:
+			var st_sl := ValleyExtendedSave._staged_of(_session, "lair_slots")
+			if st_sl.has(slot) or st_sl.has(str(slot)):
+				var row: Variant = st_sl.get(slot, st_sl.get(str(slot), {}))
+				if row is Dictionary and not (row as Dictionary).is_empty():
+					out["present"] = true
+					out["slot_state"] = (row as Dictionary).duplicate(true)
+		return out
+
+	func load_shared_dict(raw: Variant) -> Dictionary:
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "LAIR shared invalid schema_version or payload"}
+		var d: Dictionary = raw
+		if d.has("shared") and not (d["shared"] is Dictionary):
+			return {"ok": false, "error": "LAIR.shared must be a Dictionary"}
+		staged_shared = (d.get("shared", {}) as Dictionary).duplicate(true) if d.get("shared") is Dictionary else {}
+		return {"ok": true, "error": ""}
+
+	func from_dict(slot: int, raw: Variant) -> Dictionary:
+		if slot < 0 or slot >= SaveGame.SHARED_SECTION:
+			return {"ok": false, "error": "LAIR invalid slot %d" % slot}
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "LAIR slot %d invalid schema_version or payload" % slot}
+		var d: Dictionary = raw
+		if bool(d.get("present", false)):
+			if not (d.get("slot_state") is Dictionary):
+				return {"ok": false, "error": "LAIR slot %d slot_state must be a Dictionary" % slot}
+			staged_slots[slot] = (d["slot_state"] as Dictionary).duplicate(true)
+		return {"ok": true, "error": ""}
+
+
+# ==============================================================================
+# 7. PLYR Extended Adapter — HardshipImprint + ClientPrefsStore + DataPacks
+# ==============================================================================
+class ExtPlayerAdapter extends RefCounted:
+	var _session: Object
+	var staged_slots: Dictionary = {}
+
+	func _init(session: Object) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "PLYR"
+
+	func begin_staged_load() -> void:
+		staged_slots = {}
+
+	func clear_staged_load() -> void:
+		staged_slots = {}
+
+	func to_dict(slot: int) -> Dictionary:
+		var out := {"schema_version": SCHEMA_VERSION}
+		var hard: Variant = _session.get(&"hardship_imprints_by_slot")
+		if hard is Dictionary and (hard as Dictionary).get(slot) is Dictionary:
+			out["hardship_imprint"] = ((hard as Dictionary)[slot] as Dictionary).duplicate(true)
+		var ps: Variant = _session.get(&"prefs_store")
+		if ps is ClientPrefsStore:
+			out["client_prefs"] = (ps as ClientPrefsStore).to_dict(slot)
+		else:
+			var st_cp := ValleyExtendedSave._staged_of(_session, "client_prefs_slots")
+			if st_cp.get(slot) is Dictionary:
+				out["client_prefs"] = (st_cp[slot] as Dictionary).duplicate(true)
+		var fp := DataPacks.fingerprint()
+		if fp != "":
+			out["data_packs_fingerprint"] = fp
+		return out
+
+	func from_dict(slot: int, raw: Variant) -> Dictionary:
+		if slot < 0 or slot >= SaveGame.SHARED_SECTION:
+			return {"ok": false, "error": "PLYR.ext invalid slot %d" % slot}
+		if not ValleyExtendedSave._is_schema_ok(raw):
+			return {"ok": false, "error": "PLYR.ext slot %d invalid schema_version or payload" % slot}
+		var d: Dictionary = raw
+		if d.has("hardship_imprint") and not (d["hardship_imprint"] is Dictionary):
+			return {"ok": false, "error": "PLYR.ext slot %d hardship_imprint must be a Dictionary" % slot}
+		if d.has("client_prefs") and not (d["client_prefs"] is Dictionary):
+			return {"ok": false, "error": "PLYR.ext slot %d client_prefs must be a Dictionary" % slot}
+		if d.has("data_packs_fingerprint") and not (d["data_packs_fingerprint"] is String):
+			return {"ok": false, "error": "PLYR.ext slot %d data_packs_fingerprint must be a String" % slot}
+		staged_slots[slot] = d.duplicate(true)
+		return {"ok": true, "error": ""}
