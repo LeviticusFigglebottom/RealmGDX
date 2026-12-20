@@ -970,7 +970,7 @@
     },
     {
       "id": "debug_freecam_toggle",
-      "label": "Toggle Walk / Free-Fly Camera",
+      "label": "Photo Mode",
       "group": "debug",
       "context": "debug",
       "default_keys": ["KEY_TAB"],

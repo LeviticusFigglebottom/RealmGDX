@@ -6,6 +6,8 @@ extends SceneTree
 ##   W2  live: resting at the inn, a smithy shift, readying a spell and dropping a weapon each show a toast that
 ##       passes the same rule
 ##   W3  the pause menu has a Realm Ledger entry that opens the ledger
+##   W4  a release build (DevGate off) lists no developer keys on the Controls page (photo mode stays, under Camera)
+##       and has no frame-time readout key; a debug build still lists the developer keys
 ## godot --headless --path game --script res://scenes/valley/tests/test_valley_player_words.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -140,6 +142,23 @@ func _run() -> void:
 	_ok(btn != null and host != null and (host as RealmLedgerHost).is_open(), "W3 the pause menu's Realm Ledger entry opens the ledger")
 	if host != null:
 		(host as RealmLedgerHost).close()
+
+	# W4: a release build keeps the developer keys off the Controls page (photo mode stays, under Camera) and the
+	# frame-time readout off its key; a debug build still lists them
+	var dg := preload("res://core/dev_gate.gd")
+	dg.force_for_tests(dg.FORCE_OFF)
+	var rel_cards: Array = SettingsModsSaveModel.new(lv.session, lv.local_slot).binding_cards()
+	var orch_rel := WorldHudOrchestrator.new()
+	var perf_rel := orch_rel.allow_perf_telemetry
+	orch_rel.free()
+	dg.force_for_tests(dg.FORCE_NONE)
+	var dev_cards: Array = SettingsModsSaveModel.new(lv.session, lv.local_slot).binding_cards()
+	var rel_debug := rel_cards.filter(func(c: Dictionary) -> bool: return String(c.get("group", "")) == "debug").size()
+	var photo: Array = rel_cards.filter(func(c: Dictionary) -> bool: return String(c.get("action_id", "")) == "debug_freecam_toggle")
+	var dev_debug := dev_cards.filter(func(c: Dictionary) -> bool: return String(c.get("group", "")) == "debug").size()
+	_ok(rel_debug == 0 and photo.size() == 1 and String((photo[0] as Dictionary).get("group", "")) == "camera"
+			and String((photo[0] as Dictionary).get("title", (photo[0] as Dictionary).get("label", ""))) == "Photo Mode" and not perf_rel and dev_debug > 0,
+		"W4 release Controls list %d cards, no developer keys (debug build: %d), photo mode under Camera; no frame-time readout key" % [rel_cards.size(), dev_debug])
 	root.remove_child(lv)
 	lv.free()
 	await process_frame
