@@ -51,6 +51,11 @@ const SPOOR_KINDS: Array[String] = [
 	"arcane_scorch",
 ]
 
+const HARVEST_DISPLAY_OPTIONS: Array[String] = [
+	"auto",
+	"inventory_only",
+]
+
 ## G-33 colour-blind-safe shape glyph registry (every canonical spoor kind + non-gore remap has a unique shape).
 const SPOOR_GLYPHS := {
 	"hoofprint": {
@@ -588,6 +593,7 @@ var wind_speed_mmps: int = 4800      # 4.800 m/s in milli-m/s
 var dark_places_level: int = 1000    # Mirrors `content.dark_places` (0 = suppressed, 1000 = standard)
 var knob_migration_rate: float = 1.0 # Mirrors `monsters.migration_rate` [0.0, 3.0]
 var knob_gore_decay_days: float = 3.0 # Mirrors `content.gore_decay_days` [0.5, 30.0]
+var knob_monsters_harvest_display: String = "auto" # Mirrors `monsters.harvest_display` ("auto" | "inventory_only")
 
 var next_event_id: int = 1
 var next_trail_id: int = 1
@@ -741,10 +747,68 @@ func apply_knobs(overrides: Dictionary) -> void:
 		var raw_gd: Variant = overrides["content.gore_decay_days"]
 		if (raw_gd is float or raw_gd is int) and not (raw_gd is bool) and is_finite(float(raw_gd)):
 			knob_gore_decay_days = clampf(float(raw_gd), 0.5, 30.0)
+	if overrides.has("monsters.harvest_display"):
+		var raw_hd := String(overrides["monsters.harvest_display"]).strip_edges().to_lower()
+		if raw_hd in HARVEST_DISPLAY_OPTIONS:
+			knob_monsters_harvest_display = raw_hd
 
 
 func effective_gore_decay_days() -> float:
 	return clampf(knob_gore_decay_days, 0.5, 30.0)
+
+
+## Resolves carcass / harvest surfacing from `monsters.harvest_display` and the slot's `gore_level`.
+## `"inventory_only"` suppresses world-space carcass work even when `gore_level == "full"`, routing yield strictly
+## to inventory; `"auto"` honours `gore_level` (`"off"` -> inventory only, `"low"` -> clean dressing, `"full"` -> full).
+func harvest_display_mode(gore_level: String = "low") -> Dictionary:
+	var g := gore_level.strip_edges().to_lower()
+	if not (g in ["off", "low", "full"]):
+		g = "low"
+	if knob_monsters_harvest_display == "inventory_only":
+		return {
+			"knob_mode": "inventory_only",
+			"gore_level": g,
+			"show_carcass_work": false,
+			"routing": "inventory_only",
+			"carcass_visual": "hidden",
+		}
+	var show_carcass := g != "off"
+	var visual := "hidden"
+	if g == "low":
+		visual = "clean_dressing"
+	elif g == "full":
+		visual = "full_butchery"
+	return {
+		"knob_mode": "auto",
+		"gore_level": g,
+		"show_carcass_work": show_carcass,
+		"routing": "world_carcass" if show_carcass else "inventory_only",
+		"carcass_visual": visual,
+	}
+
+
+func evaluate_harvest_for_slot(slot: int, species_id: String, count: int = 1, override_gore: String = "") -> Dictionary:
+	if slot < 0:
+		return {"ok": false, "error": "invalid_slot"}
+	var ledger := _ensure_slot_ledger(slot)
+	var prefs: Dictionary = ledger["prefs"]
+	var gore_lvl := override_gore if override_gore != "" else String(prefs.get("gore_level", "low"))
+	var mode := harvest_display_mode(gore_lvl)
+	var qty := maxi(0, count)
+	var show_carcass := bool(mode["show_carcass_work"]) and qty > 0
+	return {
+		"ok": true,
+		"slot": slot,
+		"species_id": species_id,
+		"count": qty,
+		"knob_mode": String(mode["knob_mode"]),
+		"gore_level": String(mode["gore_level"]),
+		"show_carcass_work": show_carcass,
+		"carcass_spawned": show_carcass,
+		"routing": String(mode["routing"]),
+		"carcass_visual": String(mode["carcass_visual"]),
+		"inventory_yield_units": qty * 2,
+	}
 
 
 func set_environment(p_season: String, p_weather: String, p_lunar_phase: String, p_is_night: bool, p_wind_dir_deg: int, p_wind_speed_mmps: int) -> Dictionary:
@@ -1344,10 +1408,25 @@ func hunt_trophic_tier(slot: int, biome_id: String, tier: String, kill_count: in
 	ledger["tracking_skill_milli"] = mini(1000, int(ledger["tracking_skill_milli"]) + actual_kills * 8)
 	ledger["last_biome_id"] = biome_id
 
-	# Spawn a deterministic wounded/hunt spoor trail for this slot (honoring gore_level!)
+	# Evaluate carcass / harvest display mode (`monsters.harvest_display` x slot `gore_level`).
+	var slot_gore := String(opts.get("gore_level", (ledger["prefs"] as Dictionary).get("gore_level", "low")))
+	var harvest_mode := harvest_display_mode(slot_gore)
+	var carcass_spawned := bool(harvest_mode["show_carcass_work"]) and actual_kills > 0
+
+	# Spawn a deterministic wounded/hunt spoor trail for this slot (honoring gore_level & harvest_display!)
 	var trail_res := {}
 	if bool(opts.get("spawn_spoor", true)):
-		trail_res = spawn_spoor_trail(slot, biome_id, species_id, "blood_trail", opts)
+		if knob_monsters_harvest_display == "inventory_only":
+			trail_res = {
+				"ok": true,
+				"suppressed": true,
+				"reason": "harvest_display_inventory_only",
+				"routing": "inventory_only",
+				"carcass_spawned": false,
+				"gore_level": String(harvest_mode["gore_level"]),
+			}
+		else:
+			trail_res = spawn_spoor_trail(slot, biome_id, species_id, "blood_trail", opts)
 
 	var cues := get_encounter_audio_cues(biome_id, species_id)
 	return {
@@ -1360,6 +1439,9 @@ func hunt_trophic_tier(slot: int, biome_id: String, tier: String, kill_count: in
 		"actual_kills": actual_kills,
 		"remaining_pop_milli": int(b[pop_key]),
 		"spoor_trail": trail_res,
+		"harvest_display": harvest_mode,
+		"carcass_spawned": carcass_spawned,
+		"inventory_yield_units": actual_kills * 2,
 		"audio_cues": cues,
 	}
 
@@ -1446,7 +1528,7 @@ func _project_spoor_for_slot(raw_rec: Dictionary, slot: int, override_gore: Stri
 	var raw_kind := String(raw_rec["raw_kind"])
 	var effective_kind := raw_kind
 	var gore_remapped := false
-	if gore_lvl == "off" and raw_kind == "blood_trail":
+	if (gore_lvl == "off" or knob_monsters_harvest_display == "inventory_only") and raw_kind == "blood_trail":
 		effective_kind = "crushed_fern"
 		gore_remapped = true
 
@@ -1704,6 +1786,8 @@ func _raw_state_dict() -> Dictionary:
 	var gd_milli := clampi(int(round(knob_gore_decay_days * float(MILLI))), 500, 30000)
 	if gd_milli != 3000:
 		raw_out["knob_gore_decay_days_milli"] = gd_milli
+	if knob_monsters_harvest_display != "auto":
+		raw_out["knob_monsters_harvest_display"] = knob_monsters_harvest_display
 	return raw_out
 
 
@@ -1733,6 +1817,8 @@ func import_state_dict(d: Dictionary) -> void:
 	dark_places_level = maxi(0, int(root.get("dark_places_level", 1000)))
 	knob_migration_rate = clampf(float(int(root.get("knob_migration_rate_milli", MILLI))) / float(MILLI), 0.0, 3.0)
 	knob_gore_decay_days = clampf(float(int(root.get("knob_gore_decay_days_milli", 3000))) / float(MILLI), 0.5, 30.0)
+	var raw_hd := String(root.get("knob_monsters_harvest_display", "auto")).strip_edges().to_lower()
+	knob_monsters_harvest_display = raw_hd if (raw_hd in HARVEST_DISPLAY_OPTIONS) else "auto"
 	next_event_id = maxi(1, int(root.get("next_event_id", 1)))
 	next_trail_id = maxi(1, int(root.get("next_trail_id", 1)))
 

@@ -122,6 +122,13 @@ const COUNCIL_ROLE_ORDER: Array[String] = ["ruler", "heir", "noble", "official",
 const RIVALRY_SPILLOVER_RATIO := 0.45
 const ALLY_SPILLOVER_RATIO := 0.25
 
+const FACTION_DENSITY_VALUES := {
+	"off": 0.0,
+	"few": 0.5,
+	"normal": 1.0,
+	"many": 1.8,
+}
+
 var world_seed: int = 1
 var notice_feed: NoticeFeed = null
 var _judgement_deeds: Dictionary = {}
@@ -132,11 +139,170 @@ var _next_motion_seq: int = 1
 ## P5: (player_slot, faction_id) -> Array of the standing page's rank-verb lines (set by ValleyRankVerbs).
 var page_lines_provider: Callable = Callable()
 
+# Cross-cutting faction density knobs (aligned to data/config/schema.json)
+var knob_factions_guilds: String = "normal"
+var knob_factions_cults: String = "few"
+var knob_factions_bandits: String = "normal"
+var knob_factions_orders: String = "few"
+var knob_factions_monster_tribes: String = "normal"
+
 
 func _init(seed_val: int = 1) -> void:
 	world_seed = seed_val
 	_load_deed_judgement()
 	_init_default_world()
+
+
+static func canonical_faction_category(raw_kind: String) -> String:
+	var k := raw_kind.strip_edges().to_lower()
+	match k:
+		"guild", "guilds", "merchant_guild", "craft_guild", "mage_guild":
+			return "guild"
+		"cult", "cults", "heresy", "sect":
+			return "cult"
+		"bandit", "bandits", "bandit_company", "outlaw", "raiders":
+			return "bandit"
+		"order", "orders", "knightly_order", "holy_order", "watch_order":
+			return "order"
+		"monster_tribe", "monster_tribes", "tribe", "goblin_tribe", "warband":
+			return "monster_tribe"
+		_:
+			return ""
+
+
+func apply_knobs(knobs: Dictionary) -> Dictionary:
+	var next_guilds := knob_factions_guilds
+	var next_cults := knob_factions_cults
+	var next_bandits := knob_factions_bandits
+	var next_orders := knob_factions_orders
+	var next_monsters := knob_factions_monster_tribes
+	var applied: Array[String] = []
+
+	var key_map := {
+		"factions.guilds": "guilds",
+		"factions.cults": "cults",
+		"factions.bandits": "bandits",
+		"factions.orders": "orders",
+		"factions.monster_tribes": "monster_tribes",
+	}
+	for k: String in key_map.keys():
+		if not knobs.has(k):
+			continue
+		var v: Variant = knobs[k]
+		if not (v is String or v is StringName):
+			return {"ok": false, "error": "invalid %s value" % k}
+		var norm := String(v).strip_edges().to_lower()
+		if not FACTION_DENSITY_VALUES.has(norm):
+			return {"ok": false, "error": "invalid %s option: %s" % [k, norm]}
+		match k:
+			"factions.guilds":
+				next_guilds = norm
+			"factions.cults":
+				next_cults = norm
+			"factions.bandits":
+				next_bandits = norm
+			"factions.orders":
+				next_orders = norm
+			"factions.monster_tribes":
+				next_monsters = norm
+		applied.append(k)
+
+	knob_factions_guilds = next_guilds
+	knob_factions_cults = next_cults
+	knob_factions_bandits = next_bandits
+	knob_factions_orders = next_orders
+	knob_factions_monster_tribes = next_monsters
+	return {"ok": true, "applied": applied}
+
+
+func faction_density_level(category: String) -> String:
+	match canonical_faction_category(category):
+		"guild":
+			return knob_factions_guilds
+		"cult":
+			return knob_factions_cults
+		"bandit":
+			return knob_factions_bandits
+		"order":
+			return knob_factions_orders
+		"monster_tribe":
+			return knob_factions_monster_tribes
+		_:
+			return "normal"
+
+
+func faction_density_scale(category: String) -> float:
+	var cat := canonical_faction_category(category)
+	if cat.is_empty():
+		return 1.0
+	return float(FACTION_DENSITY_VALUES.get(faction_density_level(cat), 1.0))
+
+
+func is_faction_category_enabled(category: String) -> bool:
+	return faction_density_scale(category) > 0.0
+
+
+func council_presence_weight(faction_id: String) -> float:
+	if not factions.has(faction_id):
+		return 0.0
+	var fac: Dictionary = factions[faction_id]
+	return faction_density_scale(String(fac.get("kind", "realm")))
+
+
+func active_roster_count(category: String, base_count: int = -1) -> int:
+	var scale := faction_density_scale(category)
+	if scale <= 0.0:
+		return 0
+	var n := base_count
+	if n < 0:
+		n = 0
+		var target_cat := canonical_faction_category(category)
+		for fid: String in factions.keys():
+			var fac: Dictionary = factions[fid]
+			if canonical_faction_category(String(fac.get("kind", ""))) == target_cat:
+				n += 1
+	if n <= 0:
+		return 0
+	return maxi(1, int(round(float(n) * scale)))
+
+
+func list_active_factions(category_filter: String = "") -> Array[String]:
+	var target_cat := canonical_faction_category(category_filter) if not category_filter.is_empty() else ""
+	var out: Array[String] = []
+	var fkeys := factions.keys()
+	fkeys.sort()
+	for fk: Variant in fkeys:
+		var fid := String(fk)
+		var fac: Dictionary = factions[fid]
+		var kind := String(fac.get("kind", "realm"))
+		if not is_faction_category_enabled(kind):
+			continue
+		if not target_cat.is_empty() and canonical_faction_category(kind) != target_cat:
+			continue
+		out.append(fid)
+	return out
+
+
+func seed_faction_roster(specs: Array) -> Dictionary:
+	var seeded: Array[String] = []
+	var skipped_off: Array[String] = []
+	for sv: Variant in specs:
+		if not (sv is Dictionary):
+			continue
+		var spec: Dictionary = sv
+		var fid := String(spec.get("id", "")).strip_edges()
+		var kind := String(spec.get("kind", "realm"))
+		if not is_faction_category_enabled(kind):
+			skipped_off.append(fid)
+			continue
+		var reg := register_faction(spec)
+		if bool(reg.get("ok", false)):
+			seeded.append(fid)
+	return {"ok": true, "seeded_ids": seeded, "skipped_off_ids": skipped_off}
+
+
+func apply_deed(player_slot: int, faction_id: String, deed_kind: String, settlement_id: int = 0, magnitude: float = 1.0, opts: Dictionary = {}) -> Dictionary:
+	return record_deed(player_slot, faction_id, deed_kind, settlement_id, magnitude, opts)
 
 
 static func _is_valid_finite_number(v: Variant) -> bool:
@@ -737,12 +903,32 @@ func record_deed(player_slot: int, faction_id: String, deed_kind: String, settle
 	if not bool(sc["ok"]):
 		return sc
 
+	var sdata: Dictionary = _slots[player_slot]
+	var frep: Dictionary = (sdata["factions"] as Dictionary)[faction_id]
+	var density_scale := faction_density_scale(String(fac.get("kind", "realm")))
+	if density_scale <= 0.0:
+		return {
+			"ok": true,
+			"suppressed": true,
+			"reason": "faction_category_off",
+			"player_slot": player_slot,
+			"faction_id": faction_id,
+			"deed_kind": deed_kind,
+			"standing_delta": 0,
+			"trust_delta": 0,
+			"fame_delta": 0,
+			"infamy_delta": 0,
+			"faction_rep": frep.duplicate(true),
+			"settlement_rep": get_settlement_rep(player_slot, settlement_id) if settlement_id > 0 else {},
+			"spillovers": [],
+		}
+
 	var raw_j := float(sc["score"])
-	var standing_delta := int(round(raw_j * 2.2 * magnitude))
+	var standing_delta := int(round(raw_j * 2.2 * magnitude * density_scale))
 	if raw_j >= 0.0 and standing_delta == 0:
-		standing_delta = maxi(1, int(round(12.0 * magnitude)))
+		standing_delta = maxi(1, int(round(12.0 * magnitude * density_scale)))
 	elif raw_j < 0.0 and standing_delta == 0:
-		standing_delta = -maxi(1, int(round(12.0 * magnitude)))
+		standing_delta = -maxi(1, int(round(12.0 * magnitude * density_scale)))
 
 	var trust_delta := int(round(float(standing_delta) * 0.72))
 	var fame_delta := 0
@@ -752,10 +938,8 @@ func record_deed(player_slot: int, faction_id: String, deed_kind: String, settle
 	else:
 		infamy_delta = maxi(6, int(round(absf(float(standing_delta)) * 0.75)))
 	if not bool(fac["lawful"]) and (deed_kind in ["raid_caravan", "burn_granary", "steal", "smuggle_cargo", "deed.Arson", "deed.Theft", "deed.Kill"]):
-		infamy_delta = maxi(infamy_delta, int(round(28.0 * magnitude)))
+		infamy_delta = maxi(infamy_delta, int(round(28.0 * magnitude * density_scale)))
 
-	var sdata: Dictionary = _slots[player_slot]
-	var frep: Dictionary = (sdata["factions"] as Dictionary)[faction_id]
 	frep["standing"] = clampi(int(frep["standing"]) + standing_delta, -1000, 1000)
 	frep["trust"] = clampi(int(frep["trust"]) + trust_delta, -1000, 1000)
 	frep["fame"] = clampi(int(frep["fame"]) + fame_delta, 0, 1000)
@@ -770,7 +954,10 @@ func record_deed(player_slot: int, faction_id: String, deed_kind: String, settle
 		var rfid := String(rival_v)
 		if not factions.has(rfid):
 			continue
-		var rdelta := -int(round(float(standing_delta) * RIVALRY_SPILLOVER_RATIO))
+		var r_scale := faction_density_scale(String((factions[rfid] as Dictionary).get("kind", "realm")))
+		if r_scale <= 0.0:
+			continue
+		var rdelta := -int(round(float(standing_delta) * RIVALRY_SPILLOVER_RATIO * r_scale))
 		if rdelta == 0 and standing_delta != 0:
 			rdelta = -1 if standing_delta > 0 else 1
 		var rrep: Dictionary = (sdata["factions"] as Dictionary)[rfid]
@@ -784,7 +971,10 @@ func record_deed(player_slot: int, faction_id: String, deed_kind: String, settle
 		var afid := String(ally_v)
 		if not factions.has(afid):
 			continue
-		var adelta := int(round(float(standing_delta) * ALLY_SPILLOVER_RATIO))
+		var a_scale := faction_density_scale(String((factions[afid] as Dictionary).get("kind", "realm")))
+		if a_scale <= 0.0:
+			continue
+		var adelta := int(round(float(standing_delta) * ALLY_SPILLOVER_RATIO * a_scale))
 		var arep: Dictionary = (sdata["factions"] as Dictionary)[afid]
 		arep["standing"] = clampi(int(arep["standing"]) + adelta, -1000, 1000)
 		arep["trust"] = clampi(int(arep["trust"]) + int(round(float(adelta) * 0.6)), -1000, 1000)
@@ -837,6 +1027,8 @@ func promote_rank(player_slot: int, faction_id: String, step_all: bool = false, 
 		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
 
 	var fac: Dictionary = factions[faction_id]
+	if not is_faction_category_enabled(String(fac.get("kind", "realm"))):
+		return {"ok": false, "error": "faction_category_off"}
 	var frep: Dictionary = (_slots[player_slot]["factions"] as Dictionary)[faction_id]
 	var cur := int(frep["rank_index"])
 	if cur >= RANK_LADDER.size() - 1:
@@ -1008,6 +1200,8 @@ func propose_motion(player_slot: int, faction_id: String, motion_kind: String, t
 		return {"ok": false, "error": "standing_too_low", "required_standing": req_stand, "current_standing": int(frep["standing"])}
 
 	var fac: Dictionary = factions[faction_id]
+	if not is_faction_category_enabled(String(fac.get("kind", "realm"))):
+		return {"ok": false, "error": "faction_category_off"}
 	var motions: Dictionary = fac["motions"]
 	for ex_mid: Variant in motions.keys():
 		var ex_m: Dictionary = motions[ex_mid]
@@ -1054,6 +1248,8 @@ func lobby_councillor(player_slot: int, faction_id: String, motion_id: String, c
 		return {"ok": false, "error": "standing_too_low"}
 
 	var fac: Dictionary = factions[faction_id]
+	if not is_faction_category_enabled(String(fac.get("kind", "realm"))):
+		return {"ok": false, "error": "faction_category_off"}
 	var motions: Dictionary = fac["motions"]
 	if not motions.has(motion_id):
 		return {"ok": false, "error": "unknown motion_id: %s" % motion_id}
@@ -1145,6 +1341,8 @@ func resolve_council_vote(faction_id: String, motion_id: String, tick: int = 0) 
 	if not factions.has(faction_id):
 		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
 	var fac: Dictionary = factions[faction_id]
+	if not is_faction_category_enabled(String(fac.get("kind", "realm"))):
+		return {"ok": false, "error": "faction_category_off"}
 	var motions: Dictionary = fac["motions"]
 	if not motions.has(motion_id):
 		return {"ok": false, "error": "unknown motion_id: %s" % motion_id}
@@ -1347,13 +1545,24 @@ func to_shared_save_dict() -> Dictionary:
 	for sk: Variant in skeys:
 		setls_out[str(sk)] = (settlements[sk] as Dictionary).duplicate(true)
 
-	return {
+	var out_shared := {
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
 		"next_motion_seq": _next_motion_seq,
 		"factions": facs_out,
 		"settlements": setls_out,
 	}
+	if knob_factions_guilds != "normal" or knob_factions_cults != "few" \
+		or knob_factions_bandits != "normal" or knob_factions_orders != "few" \
+		or knob_factions_monster_tribes != "normal":
+		out_shared["faction_knobs"] = {
+			"guilds": knob_factions_guilds,
+			"cults": knob_factions_cults,
+			"bandits": knob_factions_bandits,
+			"orders": knob_factions_orders,
+			"monster_tribes": knob_factions_monster_tribes,
+		}
+	return out_shared
 
 
 func from_shared_save_dict(d: Variant, clear_slots: bool = true) -> Dictionary:
@@ -1535,10 +1744,43 @@ func from_shared_save_dict(d: Variant, clear_slots: bool = true) -> Dictionary:
 	else:
 		parsed_setls = settlements.duplicate(true)
 
+	var next_k_guilds := "normal"
+	var next_k_cults := "few"
+	var next_k_bandits := "normal"
+	var next_k_orders := "few"
+	var next_k_monsters := "normal"
+	if snap.has("faction_knobs"):
+		if not (snap["faction_knobs"] is Dictionary):
+			return {"ok": false, "error": "faction_knobs must be a Dictionary"}
+		var fk_d: Dictionary = snap["faction_knobs"]
+		var fk_defaults := {
+			"guilds": "normal",
+			"cults": "few",
+			"bandits": "normal",
+			"orders": "few",
+			"monster_tribes": "normal",
+		}
+		for fkk: String in fk_defaults.keys():
+			if fk_d.has(fkk):
+				var fv_s := String(fk_d[fkk]).strip_edges().to_lower()
+				if not (fk_d[fkk] is String) or not FACTION_DENSITY_VALUES.has(fv_s):
+					return {"ok": false, "error": "invalid faction_knobs.%s" % fkk}
+				fk_defaults[fkk] = fv_s
+		next_k_guilds = String(fk_defaults["guilds"])
+		next_k_cults = String(fk_defaults["cults"])
+		next_k_bandits = String(fk_defaults["bandits"])
+		next_k_orders = String(fk_defaults["orders"])
+		next_k_monsters = String(fk_defaults["monster_tribes"])
+
 	world_seed = int(snap["world_seed"])
 	_next_motion_seq = int(snap["next_motion_seq"])
 	factions = parsed_factions
 	settlements = parsed_setls
+	knob_factions_guilds = next_k_guilds
+	knob_factions_cults = next_k_cults
+	knob_factions_bandits = next_k_bandits
+	knob_factions_orders = next_k_orders
+	knob_factions_monster_tribes = next_k_monsters
 	if clear_slots:
 		_slots.clear()
 	return {"ok": true, "error": ""}
@@ -1732,4 +1974,9 @@ func from_save_dict(snap: Variant) -> Dictionary:
 	factions = staged.factions
 	settlements = staged.settlements
 	_slots = staged._slots
+	knob_factions_guilds = staged.knob_factions_guilds
+	knob_factions_cults = staged.knob_factions_cults
+	knob_factions_bandits = staged.knob_factions_bandits
+	knob_factions_orders = staged.knob_factions_orders
+	knob_factions_monster_tribes = staged.knob_factions_monster_tribes
 	return {"ok": true, "error": ""}

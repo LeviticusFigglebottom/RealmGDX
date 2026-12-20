@@ -32,6 +32,16 @@ const VOICE_PROFILES := {
 var log: Array[Dictionary] = []
 var _seq := 0
 var _slot_seq: Dictionary = {}   # player_slot -> isolated per-slot counter (no cross-slot pitch/bark coupling)
+var knob_tone_audio_variety: float = 1.0  # Mirrors `tone.audio_variety` [0.0, 2.0]
+
+
+func apply_knobs(knobs: Dictionary) -> Dictionary:
+	if knobs.has("tone.audio_variety"):
+		var av: Variant = knobs["tone.audio_variety"]
+		if (av is bool) or not (av is float or av is int) or not is_finite(float(av)):
+			return {"ok": false, "error": "invalid_tone_audio_variety"}
+		knob_tone_audio_variety = clampf(float(av), 0.0, 2.0)
+	return {"ok": true, "tone_audio_variety": knob_tone_audio_variety}
 
 
 func _next_slot_seq(player_slot: int) -> int:
@@ -52,7 +62,18 @@ func play_surface(player_slot: int, surface: int, action := &"step", at := Vecto
 func play_sfx(player_slot: int, cue: StringName, at := Vector3.ZERO, surface := -1) -> Dictionary:
 	_seq += 1
 	var sseq := _next_slot_seq(player_slot)
-	var pitch := 0.94 + float(posmod(sseq * 37 + player_slot * 13, 13)) * 0.01
+	var cue_seed := RealmRng.hash_string(String(cue))
+	var pitch := 1.0
+	var variant := 0
+	if is_equal_approx(knob_tone_audio_variety, 1.0):
+		pitch = 0.94 + float(posmod(sseq * 37 + player_slot * 13, 13)) * 0.01
+		variant = RealmRng.draw_int_range(cue_seed, player_slot, RealmRng.STREAM_CNT_TEXT, sseq, 2, 0, 2)
+	elif knob_tone_audio_variety > 0.0:
+		var base_offset := (float(posmod(sseq * 37 + player_slot * 13, 13)) - 6.0) * 0.01
+		var rng_jit := (RealmRng.draw_float01(cue_seed, player_slot, RealmRng.STREAM_CNT_TEXT, sseq, 1) * 2.0 - 1.0) * 0.02
+		pitch = snappedf(clampf(1.0 + (base_offset + rng_jit) * knob_tone_audio_variety, 0.72, 1.32), 0.0001)
+		var max_var := maxi(1, int(round(2.0 * knob_tone_audio_variety)))
+		variant = RealmRng.draw_int_range(cue_seed, player_slot, RealmRng.STREAM_CNT_TEXT, sseq, 2, 0, max_var)
 	var ev := {
 		seq = _seq,
 		slot_seq = sseq,
@@ -61,6 +82,7 @@ func play_sfx(player_slot: int, cue: StringName, at := Vector3.ZERO, surface := 
 		cue = cue,
 		surface = surface,
 		pitch = pitch,
+		variant = variant,
 		pos = at,
 	}
 	log.append(ev)
@@ -75,12 +97,31 @@ func voice_bark(player_slot: int, speaker: StringName, voice_profile: StringName
 	var sseq := _next_slot_seq(player_slot)
 	var vp: Dictionary = VOICE_PROFILES.get(voice_profile, VOICE_PROFILES[&"hearthfolk"])
 	var syl_count: int = int(vp.syllables)
+	var cadence_s: float = float(vp.cadence)
 	var notes: Array[float] = []
 	var text_seed: int = RealmRng.hash_string(text)
 	var seed_h: int = RealmRng.draw_u64(text_seed, player_slot, RealmRng.STREAM_CNT_TEXT, sseq, 0) & 0x7FFFFFFF
-	for i in syl_count:
-		var step: int = ((seed_h >> (i * 3)) & 7) - 3
-		notes.append(float(vp.base_hz) + float(step) * float(vp.step_hz))
+	if is_equal_approx(knob_tone_audio_variety, 1.0):
+		for i in syl_count:
+			var step: int = ((seed_h >> (i * 3)) & 7) - 3
+			notes.append(float(vp.base_hz) + float(step) * float(vp.step_hz))
+	elif knob_tone_audio_variety <= 0.0:
+		for _i in syl_count:
+			notes.append(float(vp.base_hz))
+	else:
+		if knob_tone_audio_variety > 1.25:
+			var extra_syl := RealmRng.draw_int_range(text_seed, player_slot, RealmRng.STREAM_CNT_TEXT, sseq, 3, 0, 2)
+			syl_count = clampi(syl_count + extra_syl, 1, 6)
+		var cad_jit := (RealmRng.draw_float01(text_seed, player_slot, RealmRng.STREAM_CNT_TEXT, sseq, 4) * 2.0 - 1.0) * 0.012 * knob_tone_audio_variety
+		cadence_s = snappedf(clampf(cadence_s + cad_jit, 0.04, 0.16), 0.0001)
+		for i in syl_count:
+			var step: int
+			if i < 10:
+				step = ((seed_h >> (i * 3)) & 7) - 3
+			else:
+				step = RealmRng.draw_int_range(text_seed, player_slot, RealmRng.STREAM_CNT_TEXT, sseq, 10 + i, -3, 4)
+			var hz := clampf(float(vp.base_hz) + float(step) * float(vp.step_hz) * knob_tone_audio_variety, 75.0, 960.0)
+			notes.append(snappedf(hz, 0.01))
 	var ev := {
 		seq = _seq,
 		slot_seq = sseq,
@@ -90,7 +131,7 @@ func voice_bark(player_slot: int, speaker: StringName, voice_profile: StringName
 		profile = voice_profile,
 		text = text,
 		notes_hz = notes,
-		cadence_s = float(vp.cadence),
+		cadence_s = cadence_s,
 	}
 	log.append(ev)
 	bark_voiced.emit(ev)

@@ -977,7 +977,10 @@
         0.3,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.faith_diversity",
@@ -997,7 +1000,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.quirk_count",
@@ -1017,7 +1023,10 @@
         0,
         5
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.rumor_speed",
@@ -1057,7 +1066,10 @@
         8,
         64
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.name_style",
@@ -1078,7 +1090,10 @@
         "mixed"
       ],
       "theme_scoped": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.demography_rate",
@@ -1325,7 +1340,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "economy.price_band",
@@ -1673,7 +1691,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "politics.succession_crisis_rate",
@@ -1794,7 +1815,10 @@
         "city_states",
         "free_holds"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "politics.colony_founding",
@@ -1836,7 +1860,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.cults",
@@ -1861,7 +1888,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.bandits",
@@ -1886,7 +1916,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.orders",
@@ -1911,7 +1944,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.monster_tribes",
@@ -1936,7 +1972,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "history.epoch_years",
@@ -2089,7 +2128,10 @@
         "chronicle.history"
       ],
       "doc": "Dynamism meter raises injector rate when borders freeze for 50 years.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "chronicle.importance_threshold",
@@ -3778,7 +3820,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "systems.plots",
@@ -3820,7 +3865,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "systems.rumor_delay",
@@ -5142,7 +5190,10 @@
         "inventory_only"
       ],
       "scope": "player",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "monsters.growth_cadence",
@@ -5681,7 +5732,10 @@
       ],
       "live": true,
       "scope": "player",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "player.gamble_luck",
