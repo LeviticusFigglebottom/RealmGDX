@@ -193,6 +193,8 @@ $godotSuites = @(
     @{ Name = "test_valley_site_draw"; Script = "res://scenes/valley/tests/test_valley_site_draw.gd" },
     # Stage 3 C4: slice gate S10's three valley items in the live valley (touch key, deed_sink, site draw).
     @{ Name = "test_valley_s10_spell_wiring"; Script = "res://scenes/valley/tests/test_valley_s10_spell_wiring.gd" },
+    # Stage 3 C7: the valley speaks in player words (toast literals and live toasts), and the pause menu opens the ledger.
+    @{ Name = "test_valley_player_words"; Script = "res://scenes/valley/tests/test_valley_player_words.gd" },
     @{ Name = "test_valley_spell_hud"; Script = "res://scenes/valley/tests/test_valley_spell_hud.gd" },
     # ws6b: MatterWatch moves a fire to where it burns now (the bucket crew throws at it).
     @{ Name = "test_matter_watch_moves"; Script = "res://matter/tests/test_matter_watch_moves.gd" },

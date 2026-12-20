@@ -1838,7 +1838,7 @@ func _on_activity_station_closed(slot_id: int, _station_id: String) -> void:
 func _on_activity_station_action(_slot_id: int, _station_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_station_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "Activity Station Updated")))
+		hud.show_toast(String(receipt.get("notice_line", "You finish your work there.")))
 
 
 func _on_road_encounter_opened(slot_id: int, _encounter_id: String) -> void:
@@ -1868,7 +1868,7 @@ func _on_road_encounter_closed(slot_id: int, _encounter_id: String) -> void:
 func _on_road_encounter_action(_slot_id: int, _encounter_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_encounter_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "Road Encounter Updated")))
+		hud.show_toast(String(receipt.get("notice_line", "You part ways on the road.")))
 
 
 func _on_wilderness_site_opened(slot_id: int, _site_id: String) -> void:
@@ -1898,7 +1898,7 @@ func _on_wilderness_site_closed(slot_id: int, _site_id: String) -> void:
 func _on_wilderness_site_action(_slot_id: int, _site_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_wilderness_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "Wilderness Landmark Updated")))
+		hud.show_toast(String(receipt.get("notice_line", "You leave the place behind.")))
 
 
 func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
@@ -2224,7 +2224,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.enter_line(self, "Entered Hollowbone Barrow (Flooded Reliquary Dungeon)"))  # B1: the site gone in by
+				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
 		_site_room = ""
 		_site_level_visited()
 		if not restoring:
@@ -2249,7 +2249,7 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, "Returned to %s Valley Hamlet" % session.settlement_name()))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
 
 
 # ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
@@ -2368,7 +2368,7 @@ func _travel_to_hamlet(next_idx: int) -> void:
 	if not arrival_items.is_empty():
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
-		hud.show_toast("Travelled to %s (%s)" % [String(h["name"]), String(h["biome"])])
+		hud.show_toast("You reach %s." % String(h["name"]))
 	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(h["name"]), true)
 
 
@@ -2445,7 +2445,7 @@ func action_rest_tavern() -> Dictionary:
 	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		hud.show_toast("Rented Tavern Room & Rested 8h — Warm, Dry & Restored!")
+		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
 	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
 
 
@@ -2829,7 +2829,7 @@ func action_context_interact() -> void:
 		if hud_orchestrator != null:
 			hud_orchestrator.play_ui_foley(&"coin_clink")
 		if hud != null:
-			hud.show_toast("Worked a Smithy Shift (+24 cp, tools_weapons supplied to market)")
+			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
 	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
 	# card sells grain now).
 
@@ -3547,7 +3547,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew.bind(_spells, ai_director.residents)
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
-			hud.show_toast("Spell: %s" % spell_name))
+			hud.show_toast("%s is ready." % spell_name))
 	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
 		if hud != null:
 			hud.show_toast(ValleySpellCaster.refusal_line(why)))
@@ -4015,9 +4015,9 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 
 func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
-		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").capitalize()
-		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").capitalize()
-		hud.show_toast("Dropped: %s (%s). Press %s to take it up." % [arch, tier, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
+		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
+		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
+		hud.show_toast("You let the %s %s fall. Press %s to take it up." % [tier, arch, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
 
 
 func _on_spar_completed(spar_info: Dictionary) -> void:
@@ -4025,7 +4025,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 		player_actor.vitals.hp = player_actor.vitals.max_hp
 		player_actor.vitals.stamina = player_actor.vitals.max_stamina
 	if hud != null:
-		hud.show_toast("Ser Aldric yields with a salute! HP & Stamina restored.")
+		hud.show_toast("Ser Aldric yields with a salute. You catch your breath.")
 	_hud_last_sig = ""
 
 
