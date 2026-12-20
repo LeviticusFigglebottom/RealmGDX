@@ -3,13 +3,14 @@
 Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip **`2ce45991`**; Stage 1 Final Skeleton COMPLETE -> 4-Stage Baton-Pass Active!).
 
 <!-- STAGE3:BEGIN -->
-## Stage 3 (live, updated 2026-12-20 ~20:35 UTC)
+## Stage 3 (live, updated 2026-12-20 ~22:30 UTC)
 
 | Branch | Tip SHA | Base Integration SHA | Status | Gates Verified | PC Action Flags |
 | --- | --- | --- | --- | --- | --- |
-| `claude/duet-stage3` | `136b619e` | `c4b48aeb (code 2ce45991)` | Milestones done: C1 | see `docs/CLOUD_DUET_HANDOFF.md` §6.S3 | C1: [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). |
+| `claude/duet-stage3` | `9a5e649b` | `c4b48aeb (code 2ce45991)` | Milestones done: C1, C2 | see `docs/CLOUD_DUET_HANDOFF.md` §6.S3 | C1: [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). Note: on 136b619e alone the launcher boot check fails (it still pinned 131 actions); fixed in C2 9a5e649b. C2: [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows. |
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
+- **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
 <!-- STAGE3:END -->
 
 ## Now
