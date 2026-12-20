@@ -1,0 +1,313 @@
+extends SceneTree
+## Site dungeons mounted in the valley world (docs/slice/site-dungeons/WIRING.md items 5 and 6), headless.
+##   SM1  region on (seed 1): every mouth's roster slot has a site plan; the slot stands as that site's own level
+##        (DungeonSlot_<n> with site meta, collision chunks, a clean walk lint with reach, occupants and lights planned),
+##        at the slot's origin, not the barrow's copy
+##   SM2  the entry: dungeon_entry(slot) is the level's entry room and there is floor under it (a ray down hits
+##        collision); the mouth's key takes the player there (in_dungeon, slot n)
+##   SM3  item 5: the room banner names the entry room with the site's title and the level's era line, as
+##        SiteDungeonModel.room_banner does
+##   SM4  item 6 play over the CommandBus: a lock without its key refuses, the key then the lock opens it; each step is
+##        a site_dungeon_progress command; the lock's blocker voxels are cleared and the save holds it open
+##   SM5  parity: using every point of the level (twice through) leaves the same shared site state as
+##        SiteDungeonPlay.use on a twin save
+##   SM6  stairs: a link takes the slot to the link's other level and sets the body at the link there; back again
+##   SM7  the Hollowbone Barrow (slot 0) is untouched: same root, same built dict, no site meta
+##   SM8  unmounting leaves no orphan nodes
+##   SM9  region off: no site levels, ensure_dungeon(1) null, nothing prefetched
+## [NEEDS PC GPU REVIEW] the look of a site level (mesh, materials, lights) is not judged here.
+## godot --headless --path game --script res://scenes/valley/tests/test_valley_site_dungeon_mount.gd
+
+const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
+const WAIT_MS := 300000
+
+var fails := 0
+var passes := 0
+var _tmp_dirs: Array[String] = []
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("  [PASS] " if c else "  [FAIL] ") + what)
+	if c:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	create_timer(1500.0).timeout.connect(func() -> void:
+		print("FAIL watchdog: the test ran past 1500 s")
+		quit(2))
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await _region_on()
+	await _region_off()
+	for d in _tmp_dirs:
+		OS.move_to_trash(d)
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
+	quit(0 if fails == 0 else 1)
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await physics_frame
+
+
+func _tmp(tag: String) -> String:
+	var p := OS.get_user_data_dir().path_join("site_mount_" + tag)
+	DirAccess.make_dir_recursive_absolute(p)
+	_tmp_dirs.append(p)
+	return p
+
+
+func _boot(tag: String) -> LivingValley:
+	var ps: PackedScene = ResourceLoader.load(VALLEY_SCENE)
+	var lv: LivingValley = ps.instantiate() as LivingValley
+	lv.valley_seed = 1
+	lv.autosave_root = _tmp(tag + "_saves")
+	lv.prefs_dir = _tmp(tag + "_prefs")
+	lv.enable_autosave = false
+	lv.quick_save_base = _tmp(tag + "_quick").path_join("quick.rlmsav")
+	root.add_child(lv)
+	for _i in 6:
+		await physics_frame
+	return lv
+
+
+func _held_out(lv: LivingValley) -> bool:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WAIT_MS and lv.world.is_held(lv.player_actor):
+		await physics_frame
+	return not lv.world.is_held(lv.player_actor)
+
+
+func _drop(lv: LivingValley) -> void:
+	if lv != null and is_instance_valid(lv):
+		root.remove_child(lv)
+		lv.free()
+	await process_frame
+
+
+func _floor_under(vw: ValleyWorld, p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0.0, 1.0, 0.0), p - Vector3(0.0, 3.0, 0.0), 1)
+	var hit := vw.get_world_3d().direct_space_state.intersect_ray(q)
+	return (p.y - (hit.position as Vector3).y) if not hit.is_empty() else INF
+
+
+func _region_on() -> void:
+	print("--- region on, seed 1")
+	OS.set_environment("REALM_REGION", "1")
+	var lv := await _boot("on")
+	var vw: ValleyWorld = lv.world
+	_ok(vw != null and vw.region != null, "SM1 the valley is up with the region on")
+	if vw == null or vw.region == null:
+		await _drop(lv)
+		return
+	vw.arrival_timeout_s = 280.0
+	var barrow_root: Node3D = vw.ensure_dungeon(0)
+	var barrow_built := vw.dungeon_built
+	var barrow_kids := barrow_root.get_child_count() if barrow_root != null else -1
+
+	# SM1: every mouth's slot has a plan and stands as its own level
+	var ents: Array = vw.region.design.entrances
+	var with_plan := 0
+	var e_pick: Dictionary = {}
+	var slot := -1
+	for e: Dictionary in ents:
+		vw.prefetch_site_dungeon(int(e["slot"]))
+	for e: Dictionary in ents:
+		var s := int(e["slot"])
+		var n := vw.ensure_dungeon(s, vw.roster_spec(s))
+		var st := vw.site_dungeons.state(s) if vw.site_dungeons != null else {}
+		var good := n != null and n.name == "%s%d" % [ValleySiteDungeons.NODE_PREFIX, s] and String(n.get_meta(&"site_id", "")) != "" \
+			and n.position.is_equal_approx(ValleyWorld.dungeon_origin(s) - ValleyWorld.dungeon_origin(0)) \
+			and (n.get_node_or_null(^"DungeonCollision") as StaticBody3D) != null and n.get_node(^"DungeonCollision").get_child_count() > 0 \
+			and bool(st.get("walk_ok", false)) and int(st.get("reach_n", 0)) > 0
+		print("     slot %d %s: site %s level %d of %d, %d chunks, reach %d, walk_ok %s, %d occupants, %d lights" % [s, String(e["id"]),
+			String(st.get("site_id", "")), int(st.get("level", -1)), ((st.get("plan", {}) as Dictionary).get("levels", []) as Array).size(), n.get_node(^"DungeonCollision").get_child_count() if n != null and n.has_node(^"DungeonCollision") else 0,
+			int(st.get("reach_n", 0)), st.get("walk_ok", false), (st.get("occupants", []) as Array).size(), (st.get("lights", []) as Array).size()])
+		if good:
+			with_plan += 1
+			if e_pick.is_empty():
+				e_pick = e
+				slot = s
+	_ok(ents.size() > 0 and with_plan == ents.size(), "SM1 every mouth's slot stands as its site's own level (%d of %d)" % [with_plan, ents.size()])
+	if slot < 0:
+		await _drop(lv)
+		return
+	var sd: ValleySiteDungeons = vw.site_dungeons
+
+	# SM2: the entry and the mouth
+	var entry := vw.dungeon_entry(slot).origin
+	await _frames(3)
+	var gap := _floor_under(vw, entry)
+	_ok(entry.is_equal_approx(sd.entry_world(slot)) and ValleyWorld.dungeon_slot_at(entry) == slot and gap < 1.0,
+		"SM2 the entry is the entry room's centre in slot %d, with floor %.2f m under it" % [slot, gap])
+	var m: Vector2 = e_pick["mouth"]
+	var to_arch := ((e_pick["pos"] as Vector2) - m).normalized()
+	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
+	var rel := await _held_out(lv)
+	await _frames(20)
+	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	var kind := String(lv.interact_target().get("kind", ""))
+	lv.action_context_interact()
+	await _frames(20)
+	var inside := lv.player_actor.global_position
+	_ok(rel and kind == "dungeon_mouth" and lv._in_dungeon and ValleyWorld.dungeon_slot_at(inside) == slot and inside.distance_to(entry) < 2.0,
+		"SM2 the mouth's key takes the player into slot %d's level (%s, %.2f m from the entry)" % [slot, kind, inside.distance_to(entry)])
+
+	# SM3: the room banner
+	lv.site_dungeon_room_tick(1.0)
+	var st0 := sd.state(slot)
+	var entry_room := String((st0.built as Dictionary).get("entry", ""))
+	var want := SiteDungeonModel.new(lv.session, lv.local_slot).room_banner(String(st0.site_id), entry_room, int(st0.level))
+	var got := sd.banner(slot, entry_room, lv.local_slot)
+	_ok(sd.room_at(slot, inside) == entry_room and lv._site_room == entry_room and not want.is_empty()
+			and String(got.title) == String(want.title) and String(got.room_label) == String(want.room_label) and String(got.room_label) != ""
+			and String(got.era_line) == String(want.era_line),
+		"SM3 the banner names '%s: %s' (%s)" % [String(got.get("title", "")), String(got.get("room_label", "")), String(got.get("era_line", ""))])
+	var save := SiteDungeonSave.of(lv.session)
+	print("     slot state on entry: %s" % str(save.slot_state(lv.local_slot, String(st0.site_id))))
+
+	# SM4: a key lock over the bus
+	var built: Dictionary = st0.built
+	var plan: Dictionary = st0.plan
+	var lock_id := ""
+	for l: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
+		var lid := String(l.get("id", ""))
+		if String(l.get("kind", "key")) == "key" and (built.mission_points as Dictionary).has("lock:" + lid) and (built.mission_points as Dictionary).has("key:" + lid):
+			lock_id = lid
+			break
+	if lock_id == "":
+		print("     no key lock with both ends on level %d of %s" % [int(st0.level), String(st0.site_id)])
+		_ok(true, "SM4 (no key lock on this level to try)")
+	else:
+		var r0 := sd.use_point(slot, "lock:" + lock_id, lv.local_slot)
+		var r1 := sd.use_point(slot, "key:" + lock_id, lv.local_slot)
+		var r2 := sd.use_point(slot, "lock:" + lock_id, lv.local_slot)
+		var bus_ok := not (r1.results as Array).is_empty() and String((r1.results[0] as Dictionary).get("op", "")) == "site_dungeon_progress" \
+			and not (r2.results as Array).is_empty() and String((r2.results[0] as Dictionary).get("op", "")) == "site_dungeon_progress"
+		var box_clear := true
+		var had_box := false
+		for b: Dictionary in built.blockers:
+			if String(b.id) == "lock:" + lock_id:
+				had_box = true
+				var lo: Vector3i = (b.lo as Vector3i) - (built.origin as Vector3i)
+				box_clear = box_clear and (built.volume as VoxelVolume).get_voxel(lo.x, lo.y, lo.z) == 0
+		_ok(not bool(r0.ok) and String(r0.why) == "no_key" and bool(r1.ok) and bool(r2.ok) and bus_ok and save.is_lock_open(String(st0.site_id), lock_id)
+				and (not had_box or ((r2.opened as Array).has("lock:" + lock_id) and box_clear)),
+			"SM4 lock %s: refused without its key (%s), key then lock open it over the bus, blocker cleared %s" % [lock_id, String(r0.why), r2.opened])
+
+	# SM5: parity with SiteDungeonPlay.use
+	var twin := SiteDungeonSave.new()
+	# replay from a clean twin: the live save already holds SM4's key and lock, so seed the twin with them
+	if lock_id != "":
+		twin.take_key(lv.local_slot, String(st0.site_id), lock_id)
+		twin.open_lock(lv.local_slot, String(st0.site_id), lock_id)
+	var pids: Array = (built.mission_points as Dictionary).keys()
+	pids.sort()
+	var mismatched: Array = []
+	for _pass in 2:
+		for pid: Variant in pids:
+			if not ValleySiteDungeons.USABLE.has(String(pid).split(":", true, 1)[0]):
+				continue
+			var from := String(((built.mission_points as Dictionary)[pid] as Dictionary).get("from_room", ""))
+			var a := SiteDungeonPlay.use(twin, plan, built, lv.local_slot, String(pid), from)
+			var b := sd.use_point(slot, String(pid), lv.local_slot, from)
+			if bool(a.ok) != bool(b.ok):
+				mismatched.append("%s %s/%s %s/%s" % [pid, a.ok, b.ok, a.why, b.why])
+	var same := true
+	for k: String in ["locks_opened", "secrets_opened", "oneways_opened", "traps_sprung", "rewards_looted"]:
+		var x: Array = (twin.site_state(String(st0.site_id)).get(k, []) as Array).duplicate()
+		var y: Array = (save.site_state(String(st0.site_id)).get(k, []) as Array).duplicate()
+		x.sort()
+		y.sort()
+		if x != y:
+			same = false
+			mismatched.append("%s twin %s live %s" % [k, str(x), str(y)])
+	_ok(same and mismatched.is_empty(), "SM5 every point used twice leaves the same site state as SiteDungeonPlay.use (%s)" % str(mismatched))
+	var still_shut: Array = []
+	for id: Variant in SiteDungeonPlay.open_blockers(save, String(st0.site_id), built):
+		if not (sd.state(slot).cleared as Dictionary).has(String(id)):
+			still_shut.append(String(id))
+	_ok(still_shut.is_empty(), "SM5 every blocker the save holds open stands open in the voxels (%s)" % str(still_shut))
+
+	# SM6: stairs, in the first slot whose site has more than one level
+	var lslot := -1
+	var link_id := ""
+	for e: Dictionary in ents:
+		var s6 := int(e["slot"])
+		var st6 := sd.state(s6)
+		if st6.is_empty() or ((st6.plan as Dictionary).get("levels", []) as Array).size() < 2:
+			continue
+		for lk: Variant in ((st6.built as Dictionary).get("link_points", {}) as Dictionary).keys():
+			if not sd.link_target(s6, String(lk)).is_empty():
+				lslot = s6
+				link_id = String(lk)
+				break
+		if lslot > 0:
+			break
+	if lslot < 0:
+		_ok(true, "SM6 (no site of this region has a second level: no stair to take)")
+	else:
+		var lv0 := int(sd.state(lslot).level)
+		var to := sd.link_target(lslot, link_id)
+		var r := sd.take_link(lslot, link_id)
+		await _frames(3)
+		var gap2 := _floor_under(vw, r.at as Vector3) if bool(r.ok) else INF
+		var lv1 := int(sd.state(lslot).level)
+		var back := sd.take_link(lslot, link_id)
+		await _frames(3)
+		var gap3 := _floor_under(vw, back.at as Vector3) if bool(back.ok) else INF
+		_ok(bool(r.ok) and lv1 == int(to.level) and lv1 != lv0 and gap2 < 1.5 and bool(back.ok) and int(sd.state(lslot).level) == lv0 and gap3 < 1.5
+				and vw.ensure_dungeon(lslot) == sd.state(lslot).node and ValleyWorld.dungeon_slot_at(r.at as Vector3) == lslot,
+			"SM6 slot %d link %s: level %d -> %d (floor %.2f m under the stand point) and back (%.2f m)" % [lslot, link_id, lv0, lv1, gap2, gap3])
+
+	# SM7: the barrow
+	_ok(vw.ensure_dungeon(0) == barrow_root and vw.dungeon_built == barrow_built and not barrow_root.has_meta(&"site_id")
+			and barrow_root.get_child_count() - _site_kids(barrow_root) == barrow_kids,
+		"SM7 slot 0 is still the Hollowbone Barrow (same root and built dict, no site meta)")
+
+	# SM8: orphans
+	var prompt_at_entry := lv.interact_prompt()
+	lv.action_context_interact()        # at level 0's entry the key is the way out, before any stair or point in reach
+	await _frames(5)
+	await _held_out(lv)
+	await _frames(5)
+	_ok(prompt_at_entry == "" and not lv._in_dungeon and not ValleyWorld.in_dungeon(lv.player_actor.global_position),
+		"SM2 at the entry the key is the way out (prompt '%s', out at %s)" % [prompt_at_entry, lv.player_actor.global_position])
+	var o0 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	sd.clear()
+	await process_frame
+	var o1 := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	_ok(sd.slots.is_empty() and o1 <= o0 and _site_kids(barrow_root) == 0,
+		"SM8 unmounting every level leaves no site node and no orphan (%d -> %d)" % [o0, o1])
+	await _drop(lv)
+
+
+func _site_kids(r: Node3D) -> int:
+	var n := 0
+	if r == null:
+		return 0
+	for c: Node in r.get_children():
+		if c.has_meta(&"site_id"):
+			n += 1
+	return n
+
+
+func _region_off() -> void:
+	print("--- region off, seed 1")
+	OS.set_environment("REALM_REGION", "0")
+	var lv := await _boot("off")
+	var vw: ValleyWorld = lv.world
+	_ok(vw != null and vw.region == null, "SM9 the valley is up with the region off")
+	if vw != null:
+		_ok(vw.ensure_dungeon(1) == null and vw.site_dungeon_slot(1) == null and not vw.prefetch_site_dungeon(1) and vw.site_dungeons == null
+				and vw.ensure_dungeon(0) != null,
+			"SM9 no site levels with the region off; the barrow stands")
+	await _drop(lv)
+	OS.set_environment("REALM_REGION", "")

@@ -65,6 +65,15 @@ builder line at level 0, a breach line at the breach level).
 
 ## 6. Build and enter a site dungeon level (game/scenes/valley/valley_world.gd, region on only)
 
+**Applied (Stage 3 C3):** game/scenes/valley/valley_site_dungeons.gd (`ValleySiteDungeons`) builds a roster slot's level on
+a worker (prefetched when the player nears its mouth) and mounts it where the barrow's copy stood
+(`ValleyWorld.site_dungeon_slot`, from `ensure_dungeon`); `dungeon_entry` is its entry room. Mission points go over the
+CommandBus (`site_dungeon_progress`) and open blockers are cleared with their collision chunks rebuilt; stairs
+rebuild the slot at the other level; at level 0's entry the key is still the way out. Bodies (occupant rows are
+planned, not spawned) and a water field for site pools are still to come. Item 5's banner shows on entering each room
+(`LivingValley.site_dungeon_room_tick`). Test: scenes/valley/tests/test_valley_site_dungeon_mount.gd.
+[NEEDS PC GPU REVIEW] the level's mesh, materials and lights.
+
 The site realizer returns a built dict in the shape `_build_embedded_dungeon` already reads (volume, pal, origin,
 rooms, entrance_pos, hero_room_pos, anchors, water_pools, dark_anchors), so the barrow path can carry a site level with
 one branch in `_start_dungeon_prefetch` and a few lines after it. Proposed (not applied: valley_world.gd is a PC file):

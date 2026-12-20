@@ -160,6 +160,8 @@ var _env_root: Node3D
 var _npc_root: Node3D
 var _caravan_root: Node3D
 var _dungeon_root: Node3D
+## Region on: the site dungeon levels standing in roster slots (WIRING.md items 5-6); null until a slot asks.
+var site_dungeons: ValleySiteDungeons = null
 var _sim_time := 0.0
 
 var respawns: int:
@@ -182,6 +184,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if site_dungeons != null:
+		site_dungeons.clear()
 	if _dungeon_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
 		_dungeon_task = -1
@@ -429,6 +433,8 @@ func _stage(tag: String) -> void:
 
 
 func _clear_roots() -> void:
+	if site_dungeons != null:
+		site_dungeons.clear()           # the levels hang under _dungeon_root, freed below
 	for n: Node in [
 		_terrain_root,
 		_col_root, _light_root, _env_root, _npc_root, _caravan_root, _dungeon_root,
@@ -941,6 +947,9 @@ func ensure_dungeon(slot: int, spec: Dictionary = {}) -> Node3D:
 		return _dungeon_root
 	if spec.is_empty() and roster_spec(slot).is_empty():
 		return null
+	var site := site_dungeon_slot(slot)        # WIRING.md item 6: the roster site's own level, region on only
+	if site != null:
+		return site
 	var nm := "DungeonSlot_%d" % slot
 	var have := _dungeon_root.get_node_or_null(NodePath(nm))
 	if have is Node3D:
@@ -961,9 +970,34 @@ func ensure_dungeon(slot: int, spec: Dictionary = {}) -> Node3D:
 	return n
 
 
+## Region on: the site dungeon level of the roster site in slot `slot` (ValleySiteDungeons), mounted where the barrow's
+## copy stood and with the blockers SiteDungeonSave holds open cleared; null when the region is off, for slot 0 (the
+## Hollowbone Barrow is never replaced) or when the roster has no plan for the slot. [NEEDS PC GPU REVIEW] its look.
+func site_dungeon_slot(slot: int, level := -1) -> Node3D:
+	if region == null or slot <= 0 or _dungeon_root == null or not is_instance_valid(_dungeon_root):
+		return null
+	if site_dungeons == null:
+		site_dungeons = ValleySiteDungeons.new(self)
+	var n := site_dungeons.mount(slot, _dungeon_root, dungeon_origin(slot) - dungeon_origin(0), level)
+	if n != null:
+		site_dungeons.sync_blockers(slot)
+	return n
+
+
+## Region on: starts building the site level of slot `slot` on a worker (the player is near its mouth).
+func prefetch_site_dungeon(slot: int) -> bool:
+	if region == null or slot <= 0:
+		return false
+	if site_dungeons == null:
+		site_dungeons = ValleySiteDungeons.new(self)
+	return site_dungeons.prefetch(slot)
+
+
 ## Where a body is set down on going into dungeon slot `slot` (its entry, world): today the barrow's entrance moved to
 ## that slot's origin. The dungeon thread's build per slot gives each its own (docs/slice/b1/ENTRANCES.md).
 func dungeon_entry(slot: int) -> Transform3D:
+	if slot > 0 and site_dungeons != null and site_dungeons.has_site(slot):
+		return Transform3D(Basis.IDENTITY, site_dungeons.entry_world(slot))
 	return Transform3D(Basis.IDENTITY, dungeon_entrance_world() + (dungeon_origin(maxi(slot, 0)) - dungeon_origin(0)))
 
 
@@ -1402,6 +1436,8 @@ func query_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
 	if in_dungeon(w_pos):
+		if site_dungeons != null and site_dungeons.has_site(dungeon_slot_at(w_pos)):
+			return -INF                 # a site level's dips are dry until its pools get a water field of their own
 		if dungeon_water_field != null:
 			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dungeon_slot_at(w_pos))))
 		return -INF

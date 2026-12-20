@@ -111,6 +111,9 @@ var deeds_presenter: ValleyDeedsPresenter = null
 
 var _hamlet_idx := 0
 var _in_dungeon := false
+## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
+var _site_room := ""
+var _site_room_t := 0.0
 var _dark_dread_override := false
 var _last_near_hearth := false
 var _last_deed := "burn_granary"
@@ -1625,6 +1628,8 @@ func _bind_lock_on_and_aim_hud() -> void:
 func _process(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
+	if _in_dungeon:
+		site_dungeon_room_tick(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
@@ -2220,6 +2225,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, "Entered Hollowbone Barrow (Flooded Reliquary Dungeon)"))  # B1: the site gone in by
+		_site_room = ""
+		_site_level_visited()
 		if not restoring:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
@@ -2243,6 +2250,98 @@ func action_toggle_dungeon(restoring := false) -> void:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.out_line(self, "Returned to %s Valley Hamlet" % session.settlement_name()))  # B1: the mouth come out by
+
+
+# ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
+
+## The dungeon slot the local player is in when it stands as a site level (region on), else -1.
+func site_dungeon_slot_here() -> int:
+	if not _in_dungeon or player_actor == null or world == null or world.site_dungeons == null:
+		return -1
+	var slot := ValleyWorld.dungeon_slot_at(player_actor.global_position)
+	return slot if world.site_dungeons.has_site(slot) else -1
+
+
+## The interact prompt in a site level ("" when nothing is in reach: the key is then the way out).
+func site_dungeon_prompt() -> String:
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return ""
+	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
+		return ""
+	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+
+
+## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
+## True when something was in reach.
+func site_dungeon_interact() -> bool:
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return false
+	var sd: ValleySiteDungeons = world.site_dungeons
+	var pos := player_actor.global_position
+	if sd.at_mouth(slot, pos):
+		return false                # where the mouth set them down, the key is the way out (B1)
+	var u := sd.nearest_use(slot, pos)
+	if u.is_empty():
+		return false
+	if String(u.kind) == "link":
+		var r := sd.take_link(slot, String(u.id))
+		if bool(r.ok) and (r.at as Vector3).is_finite():
+			world.teleport_player(player_actor, r.at as Vector3)
+			_site_room = ""
+			_site_level_visited()
+		return true
+	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
+	if hud != null:
+		hud.show_toast(_site_use_line(res))
+	return true
+
+
+static func _site_use_line(res: Dictionary) -> String:
+	if not (res.get("opened", []) as Array).is_empty():
+		return "Something gives way."
+	match String(res.get("why", "")):
+		"no_key": return "It is locked. The key must be somewhere below."
+		"barred_from_this_side": return "It is barred from the other side."
+		"already_open": return "It already stands open."
+		"already_held": return "You already carry that key."
+		"": return "Done." if bool(res.get("ok", false)) else "Nothing happens."
+	if String(res.get("why", "")).begins_with("use_the_"):
+		return "That needs the %s." % String(res.why).trim_prefix("use_the_").replace("_", " ")
+	return "Nothing happens."
+
+
+## Records the level the player now stands at (SiteDungeonSave.visit_level, over the bus) and names its first room.
+func _site_level_visited() -> void:
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return
+	var st := world.site_dungeons.state(slot)
+	session.submit_sim_command(local_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "visit_level", arg = int(st.level)})
+	site_dungeon_room_tick(1.0)
+
+
+## Names the room the player has walked into (SiteDungeonModel.room_banner), at most four times a second.
+func site_dungeon_room_tick(dt: float) -> String:
+	_site_room_t += dt
+	if _site_room_t < 0.25:
+		return _site_room
+	_site_room_t = 0.0
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return ""
+	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
+	if rid == "" or rid == _site_room:
+		return _site_room
+	_site_room = rid
+	var b := world.site_dungeons.banner(slot, rid, local_slot)
+	if hud != null and not b.is_empty():
+		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
+		if String(b.get("era_line", "")) != "":
+			line += ". " + String(b.era_line)
+		hud.show_toast(line)
+	return rid
 
 
 func _travel_to_hamlet(next_idx: int) -> void:
@@ -2539,6 +2638,7 @@ func interact_candidates() -> Array:
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
 	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
 	if not mouth.is_empty():
+		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
 		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
 			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
@@ -2592,6 +2692,8 @@ func interact_target() -> Dictionary:
 ## The prompt for what the key would use now ("" when nothing): the words the HUD shows, from the same pick.
 ## (ValleyHUD resolves its own nearest-thing prompt today; the request to read this instead is with its lane.)
 func interact_prompt() -> String:
+	if _in_dungeon:
+		return site_dungeon_prompt()
 	var t := interact_target()
 	match String(t.get("kind", "")):
 		"combat":
@@ -2715,6 +2817,8 @@ func action_context_interact() -> void:
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
+	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
+		return
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
 		action_toggle_dungeon()
 	elif pos.distance_to(tavern_w) < 8.0:

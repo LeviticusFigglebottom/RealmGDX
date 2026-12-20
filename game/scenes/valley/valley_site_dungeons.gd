@@ -1,0 +1,565 @@
+class_name ValleySiteDungeons
+extends RefCounted
+## Site dungeons in the valley world (docs/slice/site-dungeons/WIRING.md items 5 and 6), region on only.
+##
+## With the region on, every dungeon mouth leads to its own roster slot (ValleyWorld.dungeon_origin(slot)). Until this
+## landed, slot N stood as a copy of the Hollowbone Barrow. Now a slot whose roster site has a SiteDungeonPlanner plan
+## stands as that site's own level: SiteDungeonBuilder.build_level on a worker (blockers already opened in
+## SiteDungeonSave cleared), SiteDungeonWalk.lint with its reach, SiteDungeonOccupants.plan, SiteDungeonLights.plan,
+## then collision (and the mesh, with visuals) in a "DungeonSlot_<n>" node under the dungeon root, where the copy stood.
+##
+## Play: each `mission_points` entry (keys, locks, levers, secrets, one-way doors, rewards, traps) is used with the
+## interact key; its effect goes over the CommandBus (ValleySession.submit_sim_command, op site_dungeon_progress), and
+## the blockers that are open afterwards are cleared from the voxels and their collision chunks rebuilt. Each
+## `link_points` entry is a stair (or shaft, ladder, spiral) to the link's other level: the slot is rebuilt at that
+## level and the body set down at the link's stand point there. Rooms are named on entry (SiteDungeonModel.room_banner).
+##
+## Slot 0 is the Hollowbone Barrow and is never touched here; with the region off nothing here runs (ValleyWorld only
+## asks when `region` is set), so the barrow, its digests and test_barrow_halls are unchanged.
+##
+## [NEEDS PC GPU REVIEW] the mesh, materials and lights of a site level were written blind (headless, llvmpipe at
+## most); collision, walk lint, play and banners are checked headless (test_valley_site_dungeon_mount).
+
+const S := 1.0 / 16.0
+const CHUNK := 64
+const NODE_PREFIX := "DungeonSlot_"
+const POINT_REACH_M := 2.2
+const LINK_REACH_M := 2.6
+const MOUTH_REACH_M := 2.5
+
+## Point kinds a player may use (the rest of `mission_points`, such as set pieces and the boss dais, are scenery).
+const USABLE := ["key", "lock", "secret", "oneway", "reward", "trap"]
+
+var world: Node3D = null
+## slot -> {site_id, plan, near, level, built, reach_n, walk_ok, occupants, lights, local_off, node, cleared}
+var slots := {}
+## slot -> {level, task, out: Array}
+var _pending := {}
+var _roster_digest := ""
+
+
+func _init(p_world: Node3D) -> void:
+	world = p_world
+
+
+# ------------------------------------------------------------------ roster
+
+## The region roster of site dungeon plans (session.site_dungeon_roster, built once from the region plan). {} when
+## the region is off or the session has no roster.
+func roster() -> Dictionary:
+	if world == null or world.get(&"region") == null:
+		return {}
+	var session: Object = world.get(&"session")
+	if session == null or not session.has_method(&"ensure_site_dungeon_roster"):
+		return {}
+	var have: Variant = session.get(&"site_dungeon_roster")
+	if have is Dictionary and String((have as Dictionary).get("source", "")) == "region_plan" and (have as Dictionary).has("plans_by_site_id"):
+		return have as Dictionary
+	var design: Variant = (world.get(&"region") as Object).get(&"design")
+	var rplan: Variant = (design as Object).get(&"plan") if design is Object else null
+	if not (rplan is Dictionary) or (rplan as Dictionary).is_empty():
+		return {}
+	return session.call(&"ensure_site_dungeon_roster", rplan) as Dictionary
+
+
+## {site_id, plan, near} of the roster site in dungeon slot `slot`, or {} (slot 0, region off, no plan).
+func site_for_slot(slot: int) -> Dictionary:
+	if slot <= 0:
+		return {}
+	var r := roster()
+	var slots_by: Dictionary = r.get("slots_by_site_id", {})
+	var ids := slots_by.keys()
+	ids.sort()
+	for sid: Variant in ids:
+		if int(slots_by[sid]) == slot:
+			var plan: Dictionary = (r.get("plans_by_site_id", {}) as Dictionary).get(sid, {})
+			if plan.is_empty() or (plan.get("levels", []) as Array).is_empty():
+				return {}
+			return {site_id = String(sid), plan = plan, near = (r.get("near_by_site_id", {}) as Dictionary).get(sid, {})}
+	return {}
+
+
+static func save_of(session: Object) -> SiteDungeonSave:
+	return SiteDungeonSave.of(session) if session != null else null
+
+
+# ------------------------------------------------------------------ build (pure, worker-safe)
+
+## Level `level` of `plan`, ready to mount: the built dict with the blocker ids in `opened` cleared, its walk lint
+## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
+## `want_vis`, the whole-volume mesh. Touches no node and no session state.
+static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool) -> Dictionary:
+	var built := SiteDungeonBuilder.build_level(plan, level)
+	var cleared := {}
+	for id: Variant in opened:
+		if clear_blocker(built, String(id)):
+			cleared[String(id)] = true
+	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
+	var reach: Dictionary = walk.get("reach", {})
+	var occ := SiteDungeonOccupants.plan(plan, level, built, reach)
+	var vol: VoxelVolume = built["volume"]
+	var sz := vol.get_size()
+	var off := local_off_of(sz)
+	var faces: Array = []
+	for cz in range(0, sz.z, CHUNK):
+		for cx in range(0, sz.x, CHUNK):
+			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
+	var mesh: ArrayMesh = vol.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, off) if want_vis else null
+	return {
+		built = built, level = level, cleared = cleared, local_off = off,
+		walk_ok = bool(walk.get("ok", false)),
+		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
+		lights = SiteDungeonLights.plan(built), faces = faces, mesh = mesh,
+	}
+
+
+static func local_off_of(sz: Vector3i) -> Vector3:
+	return Vector3(-float(sz.x) * 0.5, 0.0, -float(sz.z) * 0.5)
+
+
+## Clears blocker `id`'s voxel box (hi exclusive) in `built.volume`. False when the level has no such blocker.
+static func clear_blocker(built: Dictionary, id: String) -> bool:
+	for b: Dictionary in built.get("blockers", []):
+		if String(b.id) == id:
+			var lo: Vector3i = (b.lo as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i)
+			var hi: Vector3i = (b.hi as Vector3i) - (built.get("origin", Vector3i.ZERO) as Vector3i) - Vector3i.ONE
+			(built["volume"] as VoxelVolume).fill_box(lo, hi, 0)
+			return true
+	return false
+
+
+# ------------------------------------------------------------------ mount
+
+## Starts building slot `slot` at `level` (-1: the level the slot stands at, else 0) on a worker, if it is not built
+## or building at that level. Called when the player nears a mouth, so going in seldom waits. False: no site there.
+func prefetch(slot: int, level := -1) -> bool:
+	var site := site_for_slot(slot)
+	if site.is_empty():
+		return false
+	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
+	lv = clampi(lv, 0, (site.plan.levels as Array).size() - 1)
+	if slots.has(slot) and int(slots[slot].level) == lv:
+		return true
+	if _pending.has(slot) and int(_pending[slot].level) == lv:
+		return true
+	_drain(slot)
+	var plan: Dictionary = site.plan
+	var opened := open_ids(save_of(world.get(&"session")), String(site.site_id))
+	var want_vis := bool(world.get(&"build_visuals_enabled"))
+	var out: Array = [{}]
+	var task := WorkerThreadPool.add_task(func() -> void:
+		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis),
+		true, "site dungeon level")
+	_pending[slot] = {level = lv, task = task, out = out}
+	return true
+
+
+## Every blocker id SiteDungeonSave holds open for `site_id` (lock:, secret:, oneway:), whatever level it is on:
+## SiteDungeonPlay.open_blockers' rule without a built level (prepare clears the ones the level has).
+static func open_ids(save: SiteDungeonSave, site_id: String) -> Array:
+	if save == null:
+		return []
+	var st := save.site_state(site_id)
+	var out: Array = []
+	for pair: Array in [["lock", "locks_opened"], ["secret", "secrets_opened"], ["oneway", "oneways_opened"]]:
+		for id: Variant in st.get(pair[1], []):
+			out.append("%s:%s" % [pair[0], String(id)])
+	out.sort()
+	return out
+
+
+func _drain(slot: int) -> void:
+	if _pending.has(slot):
+		WorkerThreadPool.wait_for_task_completion(int(_pending[slot].task))
+		_pending.erase(slot)
+
+
+## The site level standing in slot `slot` (built at `level`, -1 = as it stands or 0), mounted under `root` at
+## `rel` (the slot's origin less the root's). Null when the slot has no site.
+func mount(slot: int, root: Node3D, rel: Vector3, level := -1) -> Node3D:
+	if root == null or not prefetch(slot, level):
+		return null
+	if _pending.has(slot):
+		var p: Dictionary = _pending[slot]
+		WorkerThreadPool.wait_for_task_completion(int(p.task))
+		_pending.erase(slot)
+		_install(slot, root, rel, (p.out as Array)[0] as Dictionary)
+	var st: Dictionary = slots.get(slot, {})
+	var n: Variant = st.get("node", null)
+	return n as Node3D if n is Node3D and is_instance_valid(n) else null
+
+
+func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
+	var site := site_for_slot(slot)
+	unmount(slot)
+	var n := Node3D.new()
+	n.name = "%s%d" % [NODE_PREFIX, slot]
+	n.position = rel
+	n.set_meta(&"site_id", String(site.site_id))
+	n.set_meta(&"site_level", int(prep.level))
+	var body := StaticBody3D.new()
+	body.name = "DungeonCollision"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	n.add_child(body)
+	var faces: Array = prep.faces
+	for i in faces.size():
+		var f: PackedVector3Array = faces[i]
+		if f.is_empty():
+			continue
+		var cs := CollisionShape3D.new()
+		cs.name = "Chunk_%d" % i
+		var sh := ConcavePolygonShape3D.new()
+		sh.set_faces(f)
+		sh.backface_collision = true
+		cs.shape = sh
+		body.add_child(cs)
+	var off: Vector3 = prep.local_off
+	var view: Variant = world.get(&"dungeon_view")
+	var mesh: ArrayMesh = prep.get("mesh", null)
+	if mesh != null and mesh.get_surface_count() > 0:
+		var vis := Node3D.new()
+		vis.name = "DungeonVisuals"
+		n.add_child(vis)
+		var mi := MeshInstance3D.new()
+		mi.name = "BatchedStaticMesh"
+		mi.mesh = mesh
+		if view is InteriorView:
+			for si in mesh.get_surface_count():
+				mi.set_surface_override_material(si, (view as InteriorView).glow_material() if mesh.surface_get_name(si) == "glow" else (view as InteriorView).material())
+		vis.add_child(mi)
+		for l: Dictionary in prep.lights:
+			var ol := OmniLight3D.new()
+			ol.position = ((l.pos as Vector3) + off) * S
+			ol.light_color = l.color
+			ol.light_energy = float(l.energy)
+			ol.omni_range = float(l.range)
+			ol.omni_attenuation = 1.6
+			vis.add_child(ol)
+	root.add_child(n)
+	var built: Dictionary = prep.built
+	if view is InteriorView:
+		for rm: Dictionary in (built.rooms as Dictionary).values():
+			(view as InteriorView).rooms.append(root.transform * AABB((Vector3(rm.lo as Vector3i) + off) * S + rel, Vector3((rm.hi as Vector3i) - (rm.lo as Vector3i)) * S))
+	slots[slot] = {site_id = String(site.site_id), plan = site.plan, near = site.near, level = int(prep.level), built = built,
+		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
+		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root}
+
+
+func unmount(slot: int) -> void:
+	var st: Dictionary = slots.get(slot, {})
+	var n: Variant = st.get("node", null)
+	if n is Node3D and is_instance_valid(n):
+		if (n as Node3D).get_parent() != null:
+			(n as Node3D).get_parent().remove_child(n)
+		(n as Node3D).free()
+	slots.erase(slot)
+
+
+## Waits for every worker and frees every mounted level (the world is being rebuilt or freed).
+func clear() -> void:
+	for s: Variant in _pending.keys():
+		_drain(int(s))
+	for s: Variant in slots.keys():
+		unmount(int(s))
+
+
+func has_site(slot: int) -> bool:
+	return slots.has(slot)
+
+
+func state(slot: int) -> Dictionary:
+	return slots.get(slot, {})
+
+
+# ------------------------------------------------------------------ places
+
+## World position of volume cell `v` of slot `slot` (its voxel's floor centre when `v` is a stand cell + 0.5).
+func cell_world(slot: int, v: Vector3) -> Vector3:
+	var st: Dictionary = slots.get(slot, {})
+	return ValleyWorld.dungeon_origin(slot) + (v + (st.get("local_off", Vector3.ZERO) as Vector3)) * S
+
+
+func world_cell(slot: int, w: Vector3) -> Vector3:
+	var st: Dictionary = slots.get(slot, {})
+	return (w - ValleyWorld.dungeon_origin(slot)) / S - (st.get("local_off", Vector3.ZERO) as Vector3)
+
+
+func _stand_world(slot: int, c: Vector3i) -> Vector3:
+	var origin: Vector3i = ((slots[slot] as Dictionary).built as Dictionary).get("origin", Vector3i.ZERO)
+	var v := c - origin
+	return cell_world(slot, Vector3(float(v.x) + 0.5, float(v.y) + 0.3, float(v.z) + 0.5))
+
+
+## Where a body is set down on going into slot `slot`: the entry room's centre of the level it stands at.
+func entry_world(slot: int) -> Vector3:
+	if not slots.has(slot):
+		return Vector3.INF
+	return _stand_world(slot, (slots[slot].built as Dictionary).entrance_pos as Vector3i)
+
+
+## True at level 0's entry, where the mouth sets a body down: there the interact key is the way out, before any
+## stair or point in reach.
+func at_mouth(slot: int, w: Vector3) -> bool:
+	return slots.has(slot) and int(slots[slot].level) == 0 and w.distance_to(entry_world(slot)) < MOUTH_REACH_M
+
+
+## The room of slot `slot` that holds world position `w` ("" when none).
+func room_at(slot: int, w: Vector3) -> String:
+	if not slots.has(slot):
+		return ""
+	var built: Dictionary = slots[slot].built
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	var c := world_cell(slot, w) + Vector3(origin)
+	var ids: Array = (built.rooms as Dictionary).keys()
+	ids.sort()
+	for id: Variant in ids:
+		var rm: Dictionary = built.rooms[id]
+		var lo: Vector3i = rm.lo
+		var hi: Vector3i = rm.hi
+		if c.x >= lo.x and c.x < hi.x and c.z >= lo.z and c.z < hi.z and c.y >= lo.y - 2 and c.y < hi.y:
+			return String(id)
+	return ""
+
+
+## The banner of room `room_id` of slot `slot` (SiteDungeonModel.room_banner): {title, room_label, era_line, ...};
+## era_line only at a level's entry room (WIRING.md item 5: one era line at the first room of each level).
+func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
+	if not slots.has(slot) or room_id == "":
+		return {}
+	var st: Dictionary = slots[slot]
+	var model := SiteDungeonModel.new(world.get(&"session"), player_slot)
+	var b := model.room_banner(String(st.site_id), room_id, int(st.level))
+	if b.is_empty():
+		var plan: Dictionary = st.plan
+		b = {site_id = String(st.site_id), title = SiteDungeonStory.title_name(plan, st.near), room_label = SiteDungeonStory.room_label(plan, room_id),
+			era_line = "", entrance_line = SiteDungeonStory.entrance_line(plan)}
+	if room_id != String((st.built as Dictionary).get("entry", "")):
+		b["era_line"] = ""
+	b["level"] = int(st.level)
+	b["room_id"] = room_id
+	return b
+
+
+## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
+func nearest_use(slot: int, w: Vector3) -> Dictionary:
+	if not slots.has(slot):
+		return {}
+	var built: Dictionary = slots[slot].built
+	var best := {}
+	var bd := INF
+	var mps: Dictionary = built.get("mission_points", {})
+	var ids := mps.keys()
+	ids.sort()
+	for id: Variant in ids:
+		if not USABLE.has(String(id).split(":", true, 1)[0]):
+			continue
+		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
+		var d := p.distance_to(w)
+		if d <= POINT_REACH_M and d < bd:
+			bd = d
+			best = {kind = "point", id = String(id), pos = p}
+	var lps: Dictionary = built.get("link_points", {})
+	var lids := lps.keys()
+	lids.sort()
+	for id: Variant in lids:
+		if link_target(slot, String(id)).is_empty():
+			continue
+		var p := _stand_world(slot, lps[id] as Vector3i)
+		var d := p.distance_to(w)
+		if d <= LINK_REACH_M and d < bd:
+			bd = d
+			best = {kind = "link", id = String(id), pos = p}
+	return best
+
+
+## The words for `use` (the interact prompt).
+func use_prompt(slot: int, u: Dictionary) -> String:
+	if u.is_empty():
+		return ""
+	if String(u.kind) == "link":
+		var t := link_target(slot, String(u.id))
+		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
+	match String(u.id).split(":", true, 1)[0]:
+		"key": return "[E] Take it"
+		"lock": return "[E] Try the lock"
+		"secret": return "[E] Search the wall"
+		"oneway": return "[E] Work the door"
+		"reward": return "[E] Open it"
+		"trap": return "[E] Look closer"
+	return "[E] Use"
+
+
+# ------------------------------------------------------------------ play
+
+## The site_dungeon_progress steps [[action, arg]] that using `point_id` makes, with SiteDungeonPlay.use's checks
+## (read-only on `save`): {ok, why, steps}. A step list that is empty with ok true changes nothing.
+static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictionary, player_slot: int, point_id: String, from_room := "") -> Dictionary:
+	var site_id := String(plan.get("site_id", ""))
+	var mp: Dictionary = (built.get("mission_points", {}) as Dictionary).get(point_id, {})
+	if mp.is_empty() or save == null or not SiteDungeonSave.is_valid_slot(player_slot) or site_id == "":
+		return {ok = false, why = "no_such_point", steps = []}
+	var parts := point_id.split(":", true, 1)
+	var id := parts[1] if parts.size() > 1 else ""
+	match parts[0]:
+		"key":
+			var lock := SiteDungeonPlay._lock(plan, id)
+			if String(lock.get("kind", "key")) == "key":
+				return {ok = true, why = "already_held" if save.has_key(player_slot, site_id, id) else "", steps = [["take_key", id]]}
+			return {ok = true, why = "already_open" if save.is_lock_open(site_id, id) else "", steps = [["open_lock", id]]}
+		"lock":
+			if save.is_lock_open(site_id, id):
+				return {ok = true, why = "already_open", steps = []}
+			var lock := SiteDungeonPlay._lock(plan, id)
+			if String(lock.get("kind", "key")) != "key":
+				return {ok = false, why = "use_the_" + String(lock.get("kind", "")), steps = []}
+			if not save.has_key(player_slot, site_id, id):
+				return {ok = false, why = "no_key", steps = []}
+			return {ok = true, why = "", steps = [["open_lock", id]]}
+		"secret":
+			return {ok = true, why = "", steps = [["find_secret", id]]}
+		"oneway":
+			if from_room != String(mp.get("from_room", "")):
+				return {ok = false, why = "barred_from_this_side", steps = []}
+			var steps: Array = [["open_oneway", id]]
+			if String((plan.get("mission", {}) as Dictionary).get("shortcut", {}).get("edge", "")) == id:
+				steps.append(["open_shortcut", ""])
+			return {ok = true, why = "", steps = steps}
+		"reward":
+			return {ok = true, why = "", steps = [["loot_reward", String(mp.get("room", ""))]]}
+		"trap":
+			return {ok = true, why = "", steps = [["spring_trap", id]]}
+	return {ok = true, why = "", steps = []}
+
+
+## `player_slot` uses mission point `point_id` in slot `slot`: the steps go over the CommandBus; then every blocker
+## now open in SiteDungeonSave and still standing in the voxels is cleared and its collision rebuilt.
+## Returns {ok, why, opened: [blocker ids cleared], events: [story events], results: [command results]}.
+func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -> Dictionary:
+	if not slots.has(slot):
+		return {ok = false, why = "no_site", opened = [], events = [], results = []}
+	var st: Dictionary = slots[slot]
+	var session: Object = world.get(&"session")
+	var save := save_of(session)
+	var ps := point_steps(save, st.plan, st.built, player_slot, point_id, from_room)
+	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = []}
+	if not bool(ps.ok):
+		return out
+	for step: Array in ps.steps:
+		var r: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
+			{site_id = String(st.site_id), action = String(step[0]), arg = step[1]}) as Dictionary
+		(out.results as Array).append(r)
+		var inner: Dictionary = r.get("result", r) if r.get("result", null) is Dictionary else r
+		for ev: Variant in inner.get("events", []):
+			(out.events as Array).append(String(ev))
+		if not bool(r.get("ok", false)):
+			out.ok = false
+			out.why = String(r.get("error", inner.get("error", "refused")))
+			break
+	out.opened = sync_blockers(slot)
+	return out
+
+
+## Clears every blocker of slot `slot` that SiteDungeonSave holds open and the voxels still hold shut (another
+## player's key, a load), rebuilding the collision chunks (and the mesh) it touched. Returns the ids cleared.
+func sync_blockers(slot: int) -> Array:
+	if not slots.has(slot):
+		return []
+	var st: Dictionary = slots[slot]
+	var save := save_of(world.get(&"session"))
+	if save == null:
+		return []
+	var cleared: Dictionary = st.cleared
+	var now := SiteDungeonPlay.open_blockers(save, String(st.site_id), st.built)
+	var done: Array = []
+	var chunks := {}
+	var built: Dictionary = st.built
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	for id: Variant in now:
+		if cleared.has(String(id)):
+			continue
+		if clear_blocker(built, String(id)):
+			cleared[String(id)] = true
+			done.append(String(id))
+			for b: Dictionary in built.blockers:
+				if String(b.id) == String(id):
+					var lo: Vector3i = (b.lo as Vector3i) - origin
+					var hi: Vector3i = (b.hi as Vector3i) - origin
+					for cz in range(floori(float(lo.z - 1) / CHUNK), floori(float(hi.z) / CHUNK) + 1):
+						for cx in range(floori(float(lo.x - 1) / CHUNK), floori(float(hi.x) / CHUNK) + 1):
+							chunks[Vector2i(maxi(cx, 0), maxi(cz, 0))] = true
+	if not done.is_empty():
+		_rebuild_chunks(slot, chunks.keys())
+	return done
+
+
+func _rebuild_chunks(slot: int, chunks: Array) -> void:
+	var st: Dictionary = slots[slot]
+	var n: Node3D = st.node
+	var body := n.get_node_or_null(^"DungeonCollision") as StaticBody3D
+	var vol: VoxelVolume = (st.built as Dictionary).volume
+	var sz := vol.get_size()
+	var per_row := ceili(float(sz.x) / CHUNK)
+	var off: Vector3 = st.local_off
+	for c_v: Variant in chunks:
+		var c: Vector2i = c_v
+		if c.x * CHUNK >= sz.x or c.y * CHUNK >= sz.z or body == null:
+			continue
+		var idx := c.y * per_row + c.x
+		var f := vol.build_collision(Vector2i(c.x * CHUNK, c.y * CHUNK), Vector2i(mini(sz.x, (c.x + 1) * CHUNK), mini(sz.z, (c.y + 1) * CHUNK)), S, off)
+		var cs := body.get_node_or_null(NodePath("Chunk_%d" % idx)) as CollisionShape3D
+		if f.is_empty():
+			if cs != null:
+				body.remove_child(cs)
+				cs.free()
+			continue
+		if cs == null:
+			cs = CollisionShape3D.new()
+			cs.name = "Chunk_%d" % idx
+			body.add_child(cs)
+		var sh := ConcavePolygonShape3D.new()
+		sh.set_faces(f)
+		sh.backface_collision = true
+		cs.shape = sh
+	var mi := n.get_node_or_null(^"DungeonVisuals/BatchedStaticMesh") as MeshInstance3D
+	if mi != null:
+		var mats: Array = []
+		for si in mi.mesh.get_surface_count():
+			mats.append(mi.get_surface_override_material(si))
+		mi.mesh = vol.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, off)
+		for si in mini(mats.size(), mi.mesh.get_surface_count()):
+			mi.set_surface_override_material(si, mats[si])
+
+
+## The other end of link `link_id` from the level slot `slot` stands at: {level, room, link} or {}.
+func link_target(slot: int, link_id: String) -> Dictionary:
+	if not slots.has(slot):
+		return {}
+	var st: Dictionary = slots[slot]
+	var lv := int(st.level)
+	for lk: Dictionary in (st.plan as Dictionary).get("links", []):
+		if String(lk.get("id", "")) != link_id:
+			continue
+		# the surface link (K00, from_level -1) is the mouth: the key's way out, not a stair
+		if int(lk.get("from_level", -1)) == lv and int(lk.get("to_level", -1)) >= 0:
+			return {level = int(lk.get("to_level", lv)), room = String(lk.get("to_room", "")), link = link_id}
+		if int(lk.get("to_level", -1)) == lv and int(lk.get("from_level", -1)) >= 0:
+			return {level = int(lk.get("from_level", lv)), room = String(lk.get("from_room", "")), link = link_id}
+	return {}
+
+
+## Takes link `link_id`: slot `slot` is rebuilt at the link's other level. Returns {ok, level, at: world stand point
+## of the same link on the new level (else its entry)}. The caller sets the body down at `at`.
+func take_link(slot: int, link_id: String) -> Dictionary:
+	var t := link_target(slot, link_id)
+	if t.is_empty():
+		return {ok = false, level = int((slots.get(slot, {}) as Dictionary).get("level", -1)), at = Vector3.INF}
+	var st: Dictionary = slots[slot]
+	var root: Node3D = st.root
+	var rel: Vector3 = st.rel
+	mount(slot, root, rel, int(t.level))
+	if not slots.has(slot):
+		return {ok = false, level = -1, at = Vector3.INF}
+	var lps: Dictionary = (slots[slot].built as Dictionary).get("link_points", {})
+	var at := _stand_world(slot, lps[link_id] as Vector3i) if lps.has(link_id) else entry_world(slot)
+	return {ok = true, level = int(slots[slot].level), at = at}
