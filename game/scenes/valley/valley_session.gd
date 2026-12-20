@@ -23,6 +23,7 @@ const _SimRouter = preload("res://scenes/valley/valley_sim_command_router.gd")
 const _CausalRipples = preload("res://scenes/valley/valley_causal_ripples.gd")
 const _AdaptiveMusic = preload("res://polish/adaptive_music.gd")
 const _InstitutionalRealmHub = preload("res://world/institutions/institutional_realm_hub.gd")
+const _RealmEnterpriseHub = preload("res://world/enterprise/realm_enterprise_hub.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -113,6 +114,7 @@ var boss_sim: BossEncounterSim = null
 var astronomy_sim: AstronomyOmensSim = null
 var lair_sim: LairSim = null
 var institutions_hub: Object = null
+var enterprise_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
@@ -193,6 +195,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	astronomy_sim = null
 	lair_sim = null
 	institutions_hub = null
+	enterprise_hub = null
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
 	_ledger_adapter = ValleyEconomySave.LedgerAdapter.new(self)
@@ -568,6 +571,8 @@ func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> P
 			post_m14.religion.call(&"apply_knobs", ov_m14)
 		if post_m14.mind_magic != null and post_m14.mind_magic.has_method(&"apply_knobs"):
 			post_m14.mind_magic.call(&"apply_knobs", ov_m14)
+		if post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
+			post_m14.epoch.call(&"apply_knobs", ov_m14)
 
 	if not _post_m14_seeded or post_m14.religion.faiths.is_empty():
 		var sid := active_settlement_id if active_settlement_id != 0 else 1
@@ -762,6 +767,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 			progression.companion_party.call(&"apply_knobs", overrides)
 		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
 			post_m14.religion.call(&"apply_knobs", overrides)
+		if post_m14 != null and post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
+			post_m14.epoch.call(&"apply_knobs", overrides)
 	_JourneyKnobs.apply_progression(progression, overrides)   # player.skill_rate / perk_pace (c-config)
 
 	chronicle = game_session.chronicle
@@ -1500,6 +1507,9 @@ func ensure_heist_sim(player_slot: int = 0) -> LockpickTrapStealthSim:
 			if enc_h is Dictionary:
 				heist_sim.import_state_dict_checked(enc_h as Dictionary)
 			_staged_extended.erase("heist_state")
+		var hs_ov := _JourneyKnobs.overrides_of(self)
+		if not hs_ov.is_empty() and heist_sim.has_method(&"apply_knobs"):
+			heist_sim.call(&"apply_knobs", hs_ov)
 		if heist_sim._locks.is_empty():
 			heist_sim.add_lock("lock_strongbox_01", "guild_strongbox", 4000, 4000, settlement_name(active_settlement_id))  # theme-lint: ok (LockpickTrapStealthSim lock tier)
 			heist_sim.add_lock("lock_vault_02", "treasury_wardlock", 9000, 6000, settlement_name(active_settlement_id))
@@ -1767,12 +1777,36 @@ func ensure_institutions_hub(player_slot: int = 0) -> Object:
 		if not st_ih.is_empty():
 			institutions_hub.call(&"from_dict", st_ih)
 			_staged_extended.erase("institutional_state")
+		var ih_ov := _JourneyKnobs.overrides_of(self)
+		if not ih_ov.is_empty() and institutions_hub.has_method(&"apply_knobs"):
+			institutions_hub.call(&"apply_knobs", ih_ov)
 	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
 		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
 		var coin_cp := int(purse.coin(player_slot)) if purse != null else 1000
 		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
 		institutions_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 1000), cult)
 	return institutions_hub
+
+
+## Lazy facade over the next 12 flagship Tier-2 M12 frontier, estate, craft, trade & mercenary simulations
+## (Manor Estates, Mining Foundry, Culinary Brewing, Herbalism, Excavation, Caravan Routes, Cartography,
+## Post Roads, Festival Tourneys, Monastic Abbeys, Library Press, Mercenary Companies). Persisted in RSCH.
+func ensure_enterprise_hub(player_slot: int = 0) -> Object:
+	if enterprise_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		enterprise_hub = _RealmEnterpriseHub.new(world_seed ^ 0x454E, _current_chronicle_tick(), yr)
+		if chronicle != null and enterprise_hub.has_method(&"attach_chronicle"):
+			enterprise_hub.call(&"attach_chronicle", chronicle)
+		var st_eh := ValleyExtendedSave._staged_of(self, "enterprise_state")
+		if not st_eh.is_empty():
+			enterprise_hub.call(&"from_dict", st_eh)
+			_staged_extended.erase("enterprise_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 1500
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		enterprise_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 1500), cult)
+	return enterprise_hub
 
 
 ## Advances all mounted living-world daily simulations deterministically by `days` (M11, M13, Elections, M8 Bank, Astronomy, Ecology, Lairs, Retinue, Institutions).
@@ -1818,6 +1852,11 @@ func advance_world_days(days: int = 1) -> Dictionary:
 		var ir: Variant = institutions_hub.call(&"advance_days", n_days, weather_sim, led)
 		if ir is Dictionary:
 			summary["institutions_stepped"] = (ir as Dictionary).get("stepped", [])
+	if enterprise_hub != null and enterprise_hub.has_method(&"advance_days"):
+		var led_e: Object = m9_world.item_ledger if (m9_world != null) else null
+		var er: Variant = enterprise_hub.call(&"advance_days", n_days, weather_sim, led_e)
+		if er is Dictionary:
+			summary["enterprises_stepped"] = (er as Dictionary).get("stepped", [])
 	if telemetry != null and telemetry.enabled:
 		for sl: int in slot_list:
 			telemetry.record_session_tick(sl, n_days * 86400)
@@ -2942,6 +2981,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			progression.companion_party.call(&"apply_knobs", ld_ov)
 		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
 			post_m14.religion.call(&"apply_knobs", ld_ov)
+		if post_m14 != null and post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
+			post_m14.epoch.call(&"apply_knobs", ld_ov)
 		if maritime_sim != null and maritime_sim.has_method(&"apply_knobs"):
 			maritime_sim.call(&"apply_knobs", ld_ov)
 		if shipyard_sim != null and shipyard_sim.has_method(&"apply_knobs"):
@@ -2954,6 +2995,10 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			astronomy_sim.call(&"apply_knobs", ld_ov)
 		if boss_sim != null and boss_sim.has_method(&"apply_knobs"):
 			boss_sim.call(&"apply_knobs", ld_ov)
+		if heist_sim != null and heist_sim.has_method(&"apply_knobs"):
+			heist_sim.call(&"apply_knobs", ld_ov)
+		if institutions_hub != null and institutions_hub.has_method(&"apply_knobs"):
+			institutions_hub.call(&"apply_knobs", ld_ov)
 	for sl_k in valid_slots.keys():
 		var sl_j := int(sl_k)
 		var pid_j := int(game_session.slots.person_of(sl_j)) if game_session.slots.is_active(sl_j) else (1000 + sl_j)

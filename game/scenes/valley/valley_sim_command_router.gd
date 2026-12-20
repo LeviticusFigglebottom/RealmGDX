@@ -219,6 +219,7 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"retinue_deed", CommandOps.Route.SIM, ["deed_id"])
 	CommandOps.register(&"puzzle_interact", CommandOps.Route.SIM, ["action"])
 	CommandOps.register(&"institution_action", CommandOps.Route.SIM, ["institution", "action"])
+	CommandOps.register(&"enterprise_action", CommandOps.Route.SIM, ["enterprise", "action"])
 	CcSession.register_ops()
 	ElectionCampaignSim.register_ops()
 
@@ -404,6 +405,8 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 		return _handle_puzzle(cmd)
 	if op == &"institution_action":
 		return _handle_institution_action(cmd)
+	if op == &"enterprise_action":
+		return _handle_enterprise_action(cmd)
 
 	# 11. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
 	var surf: Variant = _session.get("surfaces")
@@ -1180,6 +1183,22 @@ func _handle_institution_action(cmd: GameCommand) -> Dictionary:
 	if res is Dictionary:
 		return res as Dictionary
 	return {"ok": false, "error": "invalid institution result"}
+
+
+func _handle_enterprise_action(cmd: GameCommand) -> Dictionary:
+	var a: Dictionary = cmd.args
+	var ent_id := String(a.get("enterprise", "")).strip_edges().to_lower()
+	var action_s := String(a.get("action", "")).strip_edges()
+	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
+	if ent_id == "" or action_s == "":
+		return {"ok": false, "error": "missing enterprise or action"}
+	var hub: Variant = _session.call(&"ensure_enterprise_hub", cmd.slot)
+	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
+		return {"ok": false, "error": "enterprise_hub_unavailable"}
+	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, ent_id, StringName(action_s), payload)
+	if res is Dictionary:
+		return res as Dictionary
+	return {"ok": false, "error": "invalid enterprise result"}
 
 
 # ------------------------------------------------------------------ Helpers

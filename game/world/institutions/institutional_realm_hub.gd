@@ -96,6 +96,7 @@ var chronicle: Object = null
 var notice_feed: NoticeFeed = null
 var item_ledger: ItemLedger = null
 var weather_sim: WeatherClimateSim = null
+var _config_overrides: Dictionary = {}
 
 var _fallback_chronicle: _FallbackChronicle = null
 
@@ -250,6 +251,16 @@ func attach_weather_sim(p_weather: WeatherClimateSim) -> void:
 		_attach_live_hooks(inst_id, _mounted[inst_id])
 
 
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	_config_overrides = overrides.duplicate(true)
+	for inst_id: String in mounted_ids():
+		var sim: Object = _mounted[inst_id]
+		if sim != null and sim.has_method(&"apply_knobs"):
+			sim.call(&"apply_knobs", _config_overrides)
+
+
 func release() -> void:
 	_mounted.clear()
 	_slot_profiles.clear()
@@ -324,6 +335,8 @@ func ensure_institution(
 		if sim == null:
 			return null
 		_attach_live_hooks(inst_id, sim)
+		if not _config_overrides.is_empty() and sim.has_method(&"apply_knobs"):
+			sim.call(&"apply_knobs", _config_overrides)
 		_bootstrap_world(inst_id, sim)
 		_mounted[inst_id] = sim
 		# Auto-join all registered slots in sorted order for strict determinism
