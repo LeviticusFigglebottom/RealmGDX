@@ -1,6 +1,6 @@
 # Cloud Duet Status (Remote Linux Cloud Sessions)
 
-Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `2951c8f5`; docs synced).
+Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `2d3462de`, handoffs `6ee891e4`; docs synced).
 
 ## Now
 
@@ -12,6 +12,13 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 | `claude/duet-{f-settlements,k-dungeons,d-entrances,config-reach,viewmodels}` | `a56b7818`, `335a6d5d`, `d4c9c7a8`, `5ce8f48b`, `240e39ff` | *(all merged into `duet-integration` `02932a72`)* | **`MERGED onto overhaul-integration (via 21eaf4d2)`** | All verified on Windows `f7b602b8` above. | Superseded by `origin/claude/overhaul-integration` (`f7b602b8`). |
 
 ## Log
+
+### 2026-12-19 ~23:45 ET — Wave 8: +27 Live Config Knobs (167 Live / 223 Menu-Offered), 12-Sim RealmEnterpriseHub, 27th Panel Model & Certified EXE (`6ee891e4`, code `2d3462de`)
+- Wired & promoted **+27 live runtime config knobs (`0527af4e`, `140 -> 167 live`, `82 chronicle`, `73 pending`; `223 menu-offered` / `236 region-on`; `0` errors, `7` W1 — `249/322 = 77.3%` schema reach)**:
+  - **Wave 8A (+13):** `chronicle.importance_threshold`, `history.{chronicler_bias,snapshot_interval_years,era_min_years}`, `magic.{prevalence,wild_surges,learning_speed,lore_density,guild_politics,witch_hunts,ley_density,npc_cast_budget}`, `time.start_season` (`test_config_live_wave8a_magic_history 21/21`).
+  - **Wave 8B (+14):** `quests.{callback_rate,lure_rate}`, `crafting.{regional_spread,resource_personality,lore_density,feast_impact}`, `content.{lock_rate,gore_decay_days}`, `monsters.{species_set,undead,growth_cadence}`, `combat.destruction`, `systems.{fire_spread,rumor_delay}` (`test_config_live_wave8b_world_rules 32/32`).
+- Added lazy, zero-startup-cost 12-sim **`RealmEnterpriseHub`** (`2d3462de`, `game/world/enterprise/realm_enterprise_hub.gd`: Manor Estates, Mining Foundry, Culinary Brewing, Herbalism, Excavation, Caravan Routes, Cartography, Post Roads, Festival Tourneys, Monastic Abbeys, Library Press, Mercenary Companies — **24 flagship Tier-2 M12 sims live**) + **27th `UiPanelModel` (`RealmEnterpriseModel`)** + `&"enterprise_action"` router + Format-3 `RSCH` persistence (`save_audit 461/461`) + `+96` G-35 strings (**`2,238` keys**, `l10n_lint --strict 816 callsites 0/0`, `test_realm_enterprise_hub 37/37`, `test_full_production_slice_skeleton_e2e 29/29` binding ALL **27/27** models, `test_theme_fantasy_digest 4/4` byte-identical, `test_shipped_cache_fresh 2/2`, `test_m6_integrated 18,130/18,130`, `test_m14_ship_quality 235/235`, `0` orphans).
+- Certified standalone Windows Release EXE (`dist/RealmGDX-windows-x86_64.zip`, `113.64 MB`, `344/344` SHA-256, `8/8` smoke, `8/8` `flow_probe`, `0` errors). All 4 Claude held branches untouched.
 
 ### 2026-12-19 ~23:25 ET — Wave 7 +30 Live Knobs (`140` Live / `198` Menu-Offered), Lazy 12-Sim `InstitutionalRealmHub`, 26th `UiPanelModel` & Certified EXE (`c1621743..2951c8f5`)
 - Wired +30 live runtime config knobs (`c1621743`): 19 monsters/weather/systems knobs (`wave7a 28/28` 2/2 byte-identical) + 11 gameplay-rules knobs (`wave7b 33/33`) -> **`140` live, `82` chronicle (`222/322` = 69% of schema!), `198` menu-offered (`0` errors, `7` W1)**; preserved 100% default byte-identity (`test_theme_fantasy_digest 4/4`).
