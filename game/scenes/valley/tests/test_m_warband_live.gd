@@ -1,6 +1,6 @@
 extends SceneTree
 ## P5 war band in the real Living Valley, headless (game/combat/warband):
-##   INPUT    the four shout actions are in the input registry and the InputMap (131 actions), not raw keys
+##   INPUT    the four shout actions are in the input registry and the InputMap (132 actions), not raw keys
 ##   HIRE     the training yard's muster: the prompt, the card's choices, hiring sworn retainers out of the one purse,
 ##            a short purse refused with nothing moved, the live cap (data max_size, host override) refusing a hire past it,
 ##            recruited companions called in (CompanionParty) - a band of 6
@@ -165,7 +165,7 @@ func _gate_input() -> void:
 	var all_in := true
 	for act: StringName in ValleyWarBand.ACTIONS:
 		all_in = all_in and ids.has(String(act)) and InputMap.has_action(act) and String(ids[String(act)]["context"]) == "world"
-	_ok("INPUT", "the four shouts are registry actions bound in the InputMap", all_in and ids.size() == 131, "registry %d actions" % ids.size())
+	_ok("INPUT", "the four shouts are registry actions bound in the InputMap", all_in and ids.size() == 132, "registry %d actions" % ids.size())
 
 
 # ------------------------------------------------------------------ HIRE

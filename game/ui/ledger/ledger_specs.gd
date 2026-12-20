@@ -33,6 +33,7 @@ const RealmCivicMartialModelT := preload("res://ui/models/realm_civic_martial_mo
 const RealmArtisansModelT := preload("res://ui/models/realm_artisans_model.gd")
 const RealmAgrarianModelT := preload("res://ui/models/realm_agrarian_model.gd")
 const RealmCourtSpectacleModelT := preload("res://ui/models/realm_court_spectacle_model.gd")
+const WorldCodexPanelModelT := preload("res://ui/models/world_codex_panel_model.gd")
 
 ## Chapters (the window's tabs) in order, and the pages of each in order. The order never changes with the skin.
 ## The UI kit's realm materials (game/ui/kit/ui_art.gd): written records, worked goods and arms, courts and menus.
@@ -42,7 +43,7 @@ const MAT_REGAL := "menu_gilt"
 
 const CHAPTERS: Array[StringName] = [&"journey", &"livelihood", &"arms", &"law", &"houses"]
 const CHAPTER_PAGES := {
-	&"journey": [&"new_journey", &"theme_choice", &"character", &"journal", &"atlas", &"site_dungeons"],
+	&"journey": [&"new_journey", &"theme_choice", &"character", &"journal", &"codex", &"atlas", &"site_dungeons"],
 	&"livelihood": [&"market", &"needs", &"camp"],
 	&"arms": [&"spells", &"war_band", &"companions"],
 	&"law": [&"law", &"civic", &"war_sea", &"election"],
@@ -83,6 +84,7 @@ static func make_model(page_id: StringName, ctx: Dictionary) -> Object:
 	match page_id:
 		&"character": return CharacterInventoryModelT.new(s, slot, st)
 		&"journal": return JournalChronicleModelT.new(s, slot, st)
+		&"codex": return WorldCodexPanelModelT.new(s, slot, st)
 		&"atlas": return AtlasTravelModelT.new(s, slot, st)
 		&"site_dungeons": return SiteDungeonModelT.new(s, slot, st)
 		&"market": return MarketTradeModelT.new(s, slot, st)
@@ -109,6 +111,7 @@ static func spec(page_id: StringName) -> Dictionary:
 		&"theme_choice": return _theme_choice()
 		&"character": return _character()
 		&"journal": return _journal()
+		&"codex": return _codex()
 		&"atlas": return _atlas()
 		&"site_dungeons": return _site_dungeons()
 		&"market": return _market()
@@ -211,6 +214,36 @@ static func _journal() -> Dictionary:
 		_sec("ledger.section.journal.news", func(m): return m.news_cards(8), [], {"empty": "ledger.empty.journal.news"}),
 		_sec("ledger.section.journal.entries", func(m): return m.journal_cards(12), [], {"empty": "ledger.empty.journal.entries"}),
 	])
+
+
+## The World Codex as a ledger page (G-47, release-reachable): how much of the realm is known, chapter by chapter,
+## and the entries you have marked or met, through WorldCodexPanelModel. The full illustrated codex opens from the
+## title's World Codex link and the hub window's World Codex button.
+static func _codex() -> Dictionary:
+	return _page(&"codex", MAT_WRITTEN, [
+		_sec("ledger.section.codex.summary", func(m): return m.summary_card(), [
+			_verb("bring_up_to_date", func(m, _c): return m.sync_chronicle(), null, {"always": true}),
+		]),
+		_sec("ledger.section.codex.chapters", func(m): return m.chapter_cards(), [], {"empty": "ledger.empty.codex.chapters"}),
+		_sec("ledger.section.codex.marked", func(m): return m.entry_cards("", "", true, 12), [
+			_verb("unmark", func(m, c): return m.toggle_bookmark(String(c.get("entry_id", "")))),
+		], {"empty": "ledger.empty.codex.marked"}),
+		_sec("ledger.section.codex.known", func(m): return _known_entries(m), [
+			_verb("mark", func(m, c): return m.toggle_bookmark(String(c.get("entry_id", ""))), func(c): return not bool(c.get("bookmarked", false))),
+		], {"empty": "ledger.empty.codex.known"}),
+	])
+
+
+## Entries this slot has met (discovered), newest model order, at most twelve.
+static func _known_entries(m: Object) -> Array:
+	var out: Array = []
+	for c_v: Variant in m.entry_cards("", "", false, 64):
+		var c: Dictionary = c_v
+		if bool(c.get("discovered", false)):
+			out.append(c)
+			if out.size() >= 12:
+				break
+	return out
 
 
 static func _atlas() -> Dictionary:

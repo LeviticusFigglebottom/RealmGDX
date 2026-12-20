@@ -32,6 +32,8 @@ extends Node3D
 ##   - ZERO raw RNG — deterministic `DeterministicRng` (`RealmRng`) only.
 ##   - Lossless JSON-safe `$i64` `export_state_dict()` / `import_state_dict()` & 0-orphan teardown.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DeterministicRng := preload("res://core/rng.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
@@ -2034,7 +2036,7 @@ func _build_overlay_ui() -> void:
 	_lbl_panel_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_title)
 
-	_lbl_panel_subtitle = _make_label("HERBALISMSIM · SANCTIFIED FONT · CRYPT LORE · SLOT 0", 10, Color("#98d8c8"), _font_label)
+	_lbl_panel_subtitle = _make_label(ScreenWords.w("screen.alcove.subtitle_idle"), 10, Color("#98d8c8"), _font_label)
 	_lbl_panel_subtitle.name = "AlcoveSubtitleLabel"
 	_lbl_panel_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_subtitle)
@@ -2123,7 +2125,7 @@ func _build_overlay_ui() -> void:
 	fvb.rotation = 0.0
 	footer_box.add_child(fvb)
 
-	_lbl_footer_meta = _make_label("HERBALISMSIM + M9ALCHEMYFORGE LIVE · 146-SFX VERIFIED · PER-SLOT ISOLATED", 10, Color("#98dac6"), _font_label)
+	_lbl_footer_meta = _make_label(ScreenWords.w("screen.alcove.footer"), 10, Color("#98dac6"), _font_label)
 	_lbl_footer_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fvb.add_child(_lbl_footer_meta)
 
@@ -2146,7 +2148,7 @@ func _build_alchemy_view() -> VBoxContainer:
 	ivb.rotation = 0.0
 	info_card.add_child(ivb)
 
-	ivb.add_child(_make_label("ALCHEMIST'S ALEMBIC BENCH · LIVE HERBALISMSIM & M9ALCHEMYFORGE", 10, Color("#8cf4c2"), _font_label))
+	ivb.add_child(_make_label(ScreenWords.w("screen.alcove.bench"), 10, Color("#8cf4c2"), _font_label))
 	_lbl_alchemy_mastery = _make_label("Mastery: 10.0% · Illustrated Herbal: 0 species · Forge Brews: 0", 13, Color("#f2ecde"), _font_body_bold)
 	_lbl_alchemy_mastery.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ivb.add_child(_lbl_alchemy_mastery)
@@ -2185,7 +2187,7 @@ func _build_alchemy_view() -> VBoxContainer:
 	lvb.add_theme_constant_override(&"separation", 3)
 	lvb.rotation = 0.0
 	ledger_card.add_child(lvb)
-	lvb.add_child(_make_label("MINTED $i64 ALCHEMY PHIAL LEDGER", 10, Color("#98e8d4"), _font_label))
+	lvb.add_child(_make_label(ScreenWords.w("screen.alcove.phials"), 10, Color("#98e8d4"), _font_label))
 	_lbl_alchemy_ledger = _make_label("No phials distilled yet. Use the brass alembic above.", 12, Color("#dcd6c4"), _font_body)
 	_lbl_alchemy_ledger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lvb.add_child(_lbl_alchemy_ledger)
@@ -2395,7 +2397,7 @@ func _refresh_overlay_ui() -> void:
 	if is_instance_valid(_lbl_panel_title):
 		_lbl_panel_title.text = st_label
 	if is_instance_valid(_lbl_panel_subtitle):
-		_lbl_panel_subtitle.text = "%s · SLOT %d · DARK-STONE SANCTUARY" % [actor_nm.to_upper(), active_slot_id]
+		_lbl_panel_subtitle.text = ScreenWords.w("screen.alcove.subtitle", {"name": PlayerWords.name_for(active_slot_id, actor_nm)})
 
 	if active_station_id == "alchemy_bench":
 		_update_status_pill(_pill_panel_status, "ALEMBIC LIVE", true, false)
@@ -2466,9 +2468,9 @@ func _refresh_overlay_ui() -> void:
 			_bar_font_stam.value = float(st_i)
 		if is_instance_valid(_lbl_font_sync_note):
 			_lbl_font_sync_note.text = (
-				"LINKED LIVE to Vault Warden CombatFeelDirector · Drinks taken: %d" % int(prof.get("spring_drinks_count", 0))
+				ScreenWords.w("screen.alcove.spring_linked", {"count": int(prof.get("spring_drinks_count", 0))})
 				if bool(vitals["linked_to_hazards_warden"]) else
-				"Standalone sanctuary vitals active · Drinks taken: %d" % int(prof.get("spring_drinks_count", 0))
+				ScreenWords.w("screen.alcove.spring_alone", {"count": int(prof.get("spring_drinks_count", 0))})
 			)
 		if is_instance_valid(_lbl_font_blade_status):
 			_lbl_font_blade_status.text = (
@@ -2524,9 +2526,7 @@ func _refresh_overlay_ui() -> void:
 			_lbl_tablet_hint.text = String(cur_sp["tactical_hint"]) if cur_read else "Decipher all 4 tablets to earn the Crypt Scholar bonus (+%dp valor)." % CRYPT_SCHOLAR_BONUS_PENCE
 
 	if is_instance_valid(_lbl_footer_meta):
-		_lbl_footer_meta.text = "AUDIO TELEMETRY: %d RECEIPTS · 146-SFX VERIFIED · SLOT %d ISOLATED" % [
-			_audio_receipts.size(), active_slot_id
-		]
+		_lbl_footer_meta.text = ScreenWords.w("screen.alcove.footer")
 	if is_instance_valid(_lbl_footer_receipt):
 		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", "Sanctuary Alcove ready."))
 

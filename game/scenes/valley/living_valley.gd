@@ -1359,6 +1359,8 @@ func _bind_pad_pages() -> void:
 		host.worldline_requested.connect(_on_hub_worldline_requested)
 	if not host.ledger_requested.is_connected(_on_hub_ledger_requested):
 		host.ledger_requested.connect(_on_hub_ledger_requested)
+	if not host.codex_requested.is_connected(_on_hub_codex_requested):
+		host.codex_requested.connect(_on_hub_codex_requested)
 
 
 func _on_hub_book_requested(slot: int) -> void:
@@ -1369,6 +1371,11 @@ func _on_hub_book_requested(slot: int) -> void:
 func _on_hub_worldline_requested(slot: int) -> void:
 	if slot == local_slot:
 		action_toggle_worldline_ledger()
+
+
+func _on_hub_codex_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_open_codex()
 
 
 func _on_hub_ledger_requested(slot: int) -> void:

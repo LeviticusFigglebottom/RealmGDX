@@ -192,6 +192,7 @@ var _new_game_btn: Button = null
 var _load_btn: Button = null
 var _coop_btn: Button = null
 var _codex_btn: Button = null
+var _codex_link_btn: Button = null
 var _settings_btn: Button = null
 var _credits_btn: Button = null
 var _quit_btn: Button = null
@@ -1696,6 +1697,18 @@ func _build_title_view() -> void:
 		coop_dev_details_open = false
 		show_screen(SCREEN_COOP))
 	links.add_child(_coop_link_btn)
+
+	# G-47: the World Codex is a player surface, so the title reaches it in release builds too (Realm Tools keeps
+	# its own developer entry).
+	_codex_link_btn = Button.new()
+	_codex_link_btn.name = "CodexLinkButton"
+	_codex_link_btn.text = UiPanelModel.shared_strings().tr_key("title.codex_link")
+	_codex_link_btn.tooltip_text = UiPanelModel.shared_strings().tr_key("title.codex_link_hint")
+	_codex_link_btn.theme_type_variation = &"TextLinkButton"
+	_codex_link_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"parchment_turn")
+		show_screen(SCREEN_CODEX))
+	links.add_child(_codex_link_btn)
 
 	_credits_link_btn = Button.new()
 	_credits_link_btn.name = "CreditsLinkButton"

@@ -1,6 +1,7 @@
 class_name M6SpawnPicker
 extends RefCounted
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
 ## Integrated M6 Multiplayer-Ready Jump-In Spawn Picker with Deterministic Generated Backgrounds.
 ## Built on canonical Step 0 `DataRoot`, `MenuFormat` (`RealmRng`), and live `Chronicle` DLL.
@@ -810,7 +811,7 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 	top.add_child(sp)
 	for sl in assigned_slots:
 		var sl_col := Color("#2e5c3e") if int(sl) == 0 else Color("#33537d")
-		top.add_child(_make_pill("SLOT %d" % int(sl), sl_col, Color("#f4f8f4")))
+		top.add_child(_make_pill(ScreenWords.seat(int(sl)), sl_col, Color("#f4f8f4")))
 
 	var pick_btn: Button = null
 	if on_sel_st is Callable and (on_sel_st as Callable).is_valid():
@@ -877,7 +878,7 @@ func _build_slot_column(player_slot: int, max_bgs: int, on_sel_bg: Variant) -> P
 	var hdr := HBoxContainer.new()
 	hdr.add_theme_constant_override(&"separation", 6)
 	vb.add_child(hdr)
-	hdr.add_child(_make_pill("SLOT %d%s" % [player_slot, " (HOST)" if player_slot == 0 else " (CO-OP)"], accent.darkened(0.25), Color("#f5eee0")))
+	hdr.add_child(_make_pill(ScreenWords.w("screen.spawn.seat_host" if player_slot == 0 else "screen.spawn.seat_guest", {"seat": ScreenWords.seat(player_slot)}), accent.darkened(0.25), Color("#f5eee0")))
 	hdr.add_child(_make_label("@ %s" % st_name, 14, Color("#ece4d4")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL

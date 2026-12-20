@@ -19,6 +19,7 @@ signal property_leased(player_slot: int, building_id: int, lease_info: Dictionar
 signal property_transferred(player_slot: int, building_id: int, to_slot: int, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
@@ -786,13 +787,12 @@ func _ensure_ui() -> void:
 func _update_header_text() -> void:
 	if not _ui_built:
 		return
-	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var reg_label: String = String(active_spec.get("register", "whimsical")).to_upper()
+	var people: String = String(active_spec.get("display_name", active_skin_id))
 	var cap: int = _prog.companion_party.companion_cap if _prog != null else CompanionParty.MAX_PARTY_SIZE
-	_eyebrow_lbl.text = "COMPANIONS & PROPERTY · %s · %s" % [skin_label, reg_label]
-	_slot_badge_lbl.text = "SLOT %d · PARTY %d/%d · %d DEEDS · %d CP" % [
-		player_slot, _cached_party.size(), cap, _cached_deeds.size(), _cached_coin
-	]
+	_eyebrow_lbl.text = ScreenWords.w("screen.companions.eyebrow", {"people": people})
+	_slot_badge_lbl.text = ScreenWords.w("screen.companions.badge", {
+		"party": _cached_party.size(), "cap": cap, "deeds": _cached_deeds.size(), "amount": _cached_coin,
+	})
 
 
 func _sync_error_banner() -> void:
