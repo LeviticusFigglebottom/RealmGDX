@@ -112,9 +112,11 @@ $godotSuites = @(
     @{ Name = "test_realm_agrarian_hub"; Script = "res://world/agrarian/tests/test_realm_agrarian_hub.gd" },
     @{ Name = "test_realm_court_spectacle_hub"; Script = "res://world/court_spectacle/tests/test_realm_court_spectacle_hub.gd" },
     @{ Name = "test_full_production_slice_skeleton_e2e"; Script = "res://ui/models/tests/test_full_production_slice_skeleton_e2e.gd" },
+    @{ Name = "test_all_31_models_multi_theme_and_l10n"; Script = "res://ui/models/tests/test_all_31_models_multi_theme_and_l10n.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },
     @{ Name = "test_valley_router_purse_complete"; Script = "res://scenes/valley/tests/test_valley_router_purse_complete.gd" },
     @{ Name = "test_valley_causal_ripples"; Script = "res://scenes/valley/tests/test_valley_causal_ripples.gd" },
+    @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
     # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
     # P5 character creator's pages.
     @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },

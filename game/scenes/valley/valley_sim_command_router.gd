@@ -1182,99 +1182,159 @@ func _handle_puzzle(cmd: GameCommand) -> Dictionary:
 
 
 func _handle_institution_action(cmd: GameCommand) -> Dictionary:
-	var a: Dictionary = cmd.args
-	var inst_id := String(a.get("institution", "")).strip_edges().to_lower()
-	var action_s := String(a.get("action", "")).strip_edges()
-	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
-	if inst_id == "" or action_s == "":
-		return {"ok": false, "error": "missing institution or action"}
-	var hub: Variant = _session.call(&"ensure_institutions_hub", cmd.slot)
-	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
-		return {"ok": false, "error": "institutions_hub_unavailable"}
-	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, inst_id, StringName(action_s), payload)
-	if res is Dictionary:
-		return res as Dictionary
-	return {"ok": false, "error": "invalid institution result"}
+	return _execute_m12_hub_action(
+		cmd,
+		"institution",
+		&"ensure_institutions_hub",
+		&"ensure_institution",
+		&"institution_snapshot",
+		"institutions_hub_unavailable",
+		"invalid institution result"
+	)
 
 
 func _handle_enterprise_action(cmd: GameCommand) -> Dictionary:
-	var a: Dictionary = cmd.args
-	var ent_id := String(a.get("enterprise", "")).strip_edges().to_lower()
-	var action_s := String(a.get("action", "")).strip_edges()
-	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
-	if ent_id == "" or action_s == "":
-		return {"ok": false, "error": "missing enterprise or action"}
-	var hub: Variant = _session.call(&"ensure_enterprise_hub", cmd.slot)
-	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
-		return {"ok": false, "error": "enterprise_hub_unavailable"}
-	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, ent_id, StringName(action_s), payload)
-	if res is Dictionary:
-		return res as Dictionary
-	return {"ok": false, "error": "invalid enterprise result"}
+	return _execute_m12_hub_action(
+		cmd,
+		"enterprise",
+		&"ensure_enterprise_hub",
+		&"ensure_enterprise",
+		&"enterprise_snapshot",
+		"enterprise_hub_unavailable",
+		"invalid enterprise result"
+	)
 
 
 func _handle_civic_martial_action(cmd: GameCommand) -> Dictionary:
-	var a: Dictionary = cmd.args
-	var sys_id := String(a.get("system", "")).strip_edges().to_lower()
-	var action_s := String(a.get("action", "")).strip_edges()
-	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
-	if sys_id == "" or action_s == "":
-		return {"ok": false, "error": "missing system or action"}
-	var hub: Variant = _session.call(&"ensure_civic_martial_hub", cmd.slot)
-	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
-		return {"ok": false, "error": "civic_martial_hub_unavailable"}
-	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, sys_id, StringName(action_s), payload)
-	if res is Dictionary:
-		return res as Dictionary
-	return {"ok": false, "error": "invalid civic_martial result"}
+	return _execute_m12_hub_action(
+		cmd,
+		"system",
+		&"ensure_civic_martial_hub",
+		&"ensure_system",
+		&"system_snapshot",
+		"civic_martial_hub_unavailable",
+		"invalid civic_martial result"
+	)
 
 
 func _handle_artisan_action(cmd: GameCommand) -> Dictionary:
-	var a: Dictionary = cmd.args
-	var art_id := String(a.get("artisan", "")).strip_edges().to_lower()
-	var action_s := String(a.get("action", "")).strip_edges()
-	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
-	if art_id == "" or action_s == "":
-		return {"ok": false, "error": "missing artisan or action"}
-	var hub: Variant = _session.call(&"ensure_artisans_hub", cmd.slot)
-	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
-		return {"ok": false, "error": "artisans_hub_unavailable"}
-	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, art_id, StringName(action_s), payload)
-	if res is Dictionary:
-		return res as Dictionary
-	return {"ok": false, "error": "invalid artisan result"}
+	return _execute_m12_hub_action(
+		cmd,
+		"artisan",
+		&"ensure_artisans_hub",
+		&"ensure_artisan",
+		&"artisan_snapshot",
+		"artisans_hub_unavailable",
+		"invalid artisan result"
+	)
 
 
 func _handle_agrarian_action(cmd: GameCommand) -> Dictionary:
-	var a: Dictionary = cmd.args
-	var agr_id := String(a.get("agrarian", "")).strip_edges().to_lower()
-	var action_s := String(a.get("action", "")).strip_edges()
-	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
-	if agr_id == "" or action_s == "":
-		return {"ok": false, "error": "missing agrarian or action"}
-	var hub: Variant = _session.call(&"ensure_agrarian_hub", cmd.slot)
-	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
-		return {"ok": false, "error": "agrarian_hub_unavailable"}
-	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, agr_id, StringName(action_s), payload)
-	if res is Dictionary:
-		return res as Dictionary
-	return {"ok": false, "error": "invalid agrarian result"}
+	return _execute_m12_hub_action(
+		cmd,
+		"agrarian",
+		&"ensure_agrarian_hub",
+		&"ensure_agrarian",
+		&"agrarian_snapshot",
+		"agrarian_hub_unavailable",
+		"invalid agrarian result"
+	)
 
 
 func _handle_court_spectacle_action(cmd: GameCommand) -> Dictionary:
+	return _execute_m12_hub_action(
+		cmd,
+		"spectacle",
+		&"ensure_court_spectacle_hub",
+		&"ensure_spectacle",
+		&"spectacle_snapshot",
+		"court_spectacle_hub_unavailable",
+		"invalid court_spectacle result"
+	)
+
+
+func _execute_m12_hub_action(
+	cmd: GameCommand,
+	sub_arg_key: String,
+	session_ensure_method: StringName,
+	hub_ensure_sub_method: StringName,
+	hub_snapshot_method: StringName,
+	unavailable_err: String,
+	invalid_res_err: String
+) -> Dictionary:
 	var a: Dictionary = cmd.args
-	var spec_id := String(a.get("spectacle", "")).strip_edges().to_lower()
+	var sub_id := String(a.get(sub_arg_key, "")).strip_edges().to_lower()
 	var action_s := String(a.get("action", "")).strip_edges()
 	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
-	if spec_id == "" or action_s == "":
-		return {"ok": false, "error": "missing spectacle or action"}
-	var hub: Variant = _session.call(&"ensure_court_spectacle_hub", cmd.slot)
-	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
-		return {"ok": false, "error": "court_spectacle_hub_unavailable"}
-	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, spec_id, StringName(action_s), payload)
+	if sub_id == "" or action_s == "":
+		return {"ok": false, "error": "missing %s or action" % sub_arg_key}
+	var hub_v: Variant = _session.call(session_ensure_method, cmd.slot)
+	if hub_v == null or not (hub_v is Object) or not (hub_v as Object).has_method(&"execute_action"):
+		return {"ok": false, "error": unavailable_err}
+	var hub: Object = hub_v as Object
+	_reconcile_slot_purse(cmd.slot)
+	var ledger_coin_before := _read_ledger_coin(cmd.slot)
+	var hub_coin_before: int = int(hub.call(&"slot_coin_cp", cmd.slot)) if hub.has_method(&"slot_coin_cp") else 0
+	var sub_before := _read_m12_sub_coin(hub, cmd.slot, sub_id, hub_ensure_sub_method, hub_snapshot_method, true)
+	var res: Variant = hub.call(&"execute_action", cmd.slot, sub_id, StringName(action_s), payload)
 	if res is Dictionary:
-		return res as Dictionary
-	return {"ok": false, "error": "invalid court_spectacle result"}
+		var out: Dictionary = (res as Dictionary).duplicate(false)
+		var ledger_coin_after := _read_ledger_coin(cmd.slot)
+		var hub_coin_after: int = int(hub.call(&"slot_coin_cp", cmd.slot)) if hub.has_method(&"slot_coin_cp") else hub_coin_before
+		var sub_after := _read_m12_sub_coin(hub, cmd.slot, sub_id, &"", hub_snapshot_method, false)
+		var ledger_delta := (ledger_coin_after - ledger_coin_before) if (ledger_coin_before >= 0 and ledger_coin_after >= 0) else 0
+		var coin_before := int(sub_before["coin"]) if bool(sub_before["has"]) else hub_coin_before
+		var coin_after := coin_before
+		if bool(out.get("ok", false)):
+			if bool(sub_before["has"]) and bool(sub_after["has"]) and int(sub_after["coin"]) != int(sub_before["coin"]):
+				coin_before = int(sub_before["coin"])
+				coin_after = int(sub_after["coin"])
+			elif hub_coin_after != hub_coin_before:
+				coin_before = hub_coin_before
+				coin_after = hub_coin_after
+			elif ledger_delta != 0:
+				coin_before = ledger_coin_before
+				coin_after = ledger_coin_after
+		out["hub_coin_before_cp"] = coin_before
+		out["hub_coin_after_cp"] = coin_after
+		out["hub_coin_delta_cp"] = coin_after - coin_before
+		if ledger_delta != 0:
+			out["hub_ledger_coin_delta_cp"] = ledger_delta
+		return out
+	return {"ok": false, "error": invalid_res_err}
+
+
+func _read_m12_sub_coin(
+	hub: Object,
+	slot: int,
+	sub_id: String,
+	ensure_sub_method: StringName,
+	snapshot_method: StringName,
+	allow_mount: bool
+) -> Dictionary:
+	if hub == null or slot < 0 or slot > 254:
+		return {"has": false, "coin": 0}
+	if allow_mount and ensure_sub_method != &"" and hub.has_method(ensure_sub_method):
+		var valid_slot := (not hub.has_method(&"is_valid_slot")) or bool(hub.call(&"is_valid_slot", slot))
+		if valid_slot:
+			hub.call(ensure_sub_method, sub_id, slot)
+	if snapshot_method != &"" and hub.has_method(snapshot_method):
+		var snap_v: Variant = hub.call(snapshot_method, sub_id, slot, false)
+		if snap_v is Dictionary and bool((snap_v as Dictionary).get("mounted", false)):
+			var metrics_v: Variant = (snap_v as Dictionary).get("metrics", {})
+			if metrics_v is Dictionary and (metrics_v as Dictionary).has("funds_cp"):
+				return {"has": true, "coin": int((metrics_v as Dictionary)["funds_cp"])}
+	return {"has": false, "coin": 0}
+
+
+func _read_ledger_coin(slot: int) -> int:
+	var m9: Variant = _session.get("m9_world")
+	if not (m9 is M9WorldState):
+		return -1
+	var led: ItemLedger = (m9 as M9WorldState).item_ledger
+	if led == null or not led.is_slot_active(slot):
+		return -1
+	return int(led.slot_state(slot).get("coin", 0))
 
 
 # ------------------------------------------------------------------ Helpers

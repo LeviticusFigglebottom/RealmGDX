@@ -2,7 +2,7 @@ class_name ValleyCausalRipples
 extends RefCounted
 ## Cross-System Causal Ripple Engine for `ValleySession` (Wave 6B-2).
 ##
-## Connects every major Living Valley simulation subsystem into 9 closed,
+## Connects every major Living Valley simulation subsystem into 10 closed,
 ## deterministic, strictly per-slot causal loops:
 ##   1. Trial Verdicts       -> Chronicle time, needs, hardship imprint, NoticeFeed, CompanionParty, FactionLedger, Telemetry
 ##   2. Election Outcomes    -> FactionLedger Elder rank (DirectiveDesk unlock), NoticeFeed, CompanionParty, Codex; Bribe/Smear -> TrialSim crimes
@@ -13,6 +13,7 @@ extends RefCounted
 ##   7. Stealth Caught       -> Pickpocket/Plant/Heist alarm -> TrialSim crime record, deed history, NoticeFeed
 ##   8. Daily World Sync     -> AstronomyOmensSim -> StealthSim/LairSim/BossEncounterSim/ReligionMythsSim/omens; WeatherClimateSim -> MaritimeShippingSim
 ##   9. Heir Succession      -> PropertyDeeds inheritance claim, ItemLedger heirloom transfer, Chronicle childhood HardshipImprint, deed history, NoticeFeed
+##  10. M12 Hub Actions      -> One-Purse ValleyPurse sync, ValleySurfaces.market supply pulse, FactionLedger/CompanionParty standing & underworld heat, NoticeFeed, deed_history, lazy-safe Codex, Telemetry
 ##
 ## Guarantees:
 ##   - Duck-typed `session: Object` access (`has_method` / `get`) for forward/backward compatibility.
@@ -62,6 +63,81 @@ const STEALTH_CAUGHT_OPS: Array[StringName] = [
 	&"heist_lockpick_tension",
 	&"heist_disarm_trap",
 ]
+
+const M12_HUB_OPS: Array[StringName] = [
+	&"institution_action",
+	&"enterprise_action",
+	&"civic_martial_action",
+	&"artisan_action",
+	&"agrarian_action",
+	&"court_spectacle_action",
+]
+
+const M12_HUB_OP_META := {
+	&"institution_action": {"hub": "institutions", "sub_key": "institution"},
+	&"enterprise_action": {"hub": "enterprise", "sub_key": "enterprise"},
+	&"civic_martial_action": {"hub": "civic_martial", "sub_key": "system"},
+	&"artisan_action": {"hub": "artisans", "sub_key": "artisan"},
+	&"agrarian_action": {"hub": "agrarian", "sub_key": "agrarian"},
+	&"court_spectacle_action": {"hub": "court_spectacle", "sub_key": "spectacle"},
+}
+
+const M12_CLANDESTINE_SUBSYSTEMS: Array[String] = [
+	"underworld_heist",
+	"intrigue",
+	"intrigue_network",
+]
+
+const M12_MARKET_GOOD_MAP := {
+	# agrarian
+	"forestry_glassworks": &"timber",  # theme-lint: ok (canonical M12 subsystem id)
+	"hydropower_mills": &"grain",
+	"polder_dyke": &"grain",
+	"viticulture": &"grain",
+	"distillery_aquavitae": &"grain",
+	"royal_apiary": &"grain",  # theme-lint: ok (canonical M12 subsystem id)
+	"botanical_orangery": &"grain",
+	"saltworks_fishery": &"meat_fish",
+	"royal_icehouse": &"meat_fish",  # theme-lint: ok (canonical M12 subsystem id)
+	# artisans
+	"royal_armoury": &"tools_weapons",  # theme-lint: ok (canonical M12 subsystem id)
+	"wheelwright_carriage": &"tools_weapons",  # theme-lint: ok (canonical M12 subsystem id)
+	"horology_bell": &"tools_weapons",
+	"sculptor_foundry": &"tools_weapons",  # theme-lint: ok (canonical M12 subsystem id)
+	"goldsmith_lapidary": &"luxury",  # theme-lint: ok (canonical M12 subsystem id)
+	"ceramics_majolica": &"luxury",
+	"chandlers_perfumery": &"luxury",
+	"buon_fresco": &"luxury",
+	"luthier_organ": &"luxury",
+	"optics_lens": &"luxury",
+	"papermill_vellum": &"luxury",
+	"tannery_saddlery": &"cloth",  # theme-lint: ok (canonical M12 subsystem id)
+	# enterprise
+	"mining_foundry": &"iron",  # theme-lint: ok (canonical M12 subsystem id & market good)
+	"culinary_brewing": &"grain",
+	"herbalism": &"grain",
+	"manor_estate": &"grain",  # theme-lint: ok (canonical M12 subsystem id)
+	"excavation": &"luxury",
+	"library_press": &"luxury",
+	# court_spectacle
+	"textile_sumptuary": &"cloth",
+	"royal_banquet": &"luxury",  # theme-lint: ok (canonical M12 subsystem id)
+	"amber_coral": &"luxury",
+	"pageant_fireworks": &"luxury",
+	"fauna_ecology": &"meat_fish",
+	"stables_falconry": &"meat_fish",
+	# civic_martial
+	"stone_bridge": &"stone",
+	"siege_fortification": &"stone",  # theme-lint: ok (canonical M12 subsystem id)
+	"canal_locks": &"stone",
+	"shipwreck_salvage": &"timber",
+	# institutions
+	"royal_mint": &"luxury",  # theme-lint: ok (canonical M12 subsystem id)
+	"market_auction": &"luxury",
+	"market_auctions": &"luxury",
+	"craft_guild": &"luxury",  # theme-lint: ok (canonical M12 subsystem id)
+	"craft_guilds": &"luxury",  # theme-lint: ok (canonical M12 subsystem id)
+}
 
 const GATHER_GOOD_MAP := {
 	"venison": &"meat_fish",
@@ -144,6 +220,8 @@ static func after_sim_command(
 		_merge_outcome(ripples, details, on_stealth_caught(session, slot, op, a, eff_res))
 	elif op == &"heir_succeed":
 		_merge_outcome(ripples, details, on_heir_succession(session, slot, a, eff_res))
+	elif op in M12_HUB_OPS:
+		_merge_outcome(ripples, details, on_m12_hub_action(session, slot, op, a, res))
 
 	return {"ripples": ripples, "details": details}
 
@@ -1379,6 +1457,129 @@ static func on_heir_succession(
 
 
 # ==============================================================================
+# Loop 10: M12 Domain Hub Actions -> One-Purse Sync, Market Pulse, Standing & Surfacing
+# ==============================================================================
+
+static func on_m12_hub_action(
+	session: Object,
+	slot: int,
+	op: StringName,
+	args: Dictionary,
+	res: Dictionary
+) -> Dictionary:
+	var ripples: Array[String] = []
+	var details: Dictionary = {}
+	if session == null or not _is_valid_slot(slot) or not (res is Dictionary):
+		return {"ripples": ripples, "details": details}
+
+	var inner: Dictionary = res["result"] as Dictionary if res.get("result") is Dictionary else {}
+	var is_ok := bool(res.get("ok", inner.get("ok", false)))
+	if not is_ok:
+		return {"ripples": ripples, "details": details}
+
+	var meta: Dictionary = M12_HUB_OP_META.get(op, {}) as Dictionary
+	var hub_name := String(meta.get("hub", String(op)))
+	var sub_key := String(meta.get("sub_key", "subsystem"))
+	var subsystem := String(args.get(sub_key, res.get(sub_key, ""))).strip_edges().to_lower()
+	var action_name := String(args.get("action", res.get("op", inner.get("op", "")))).strip_edges().to_lower()
+	var sid := _slot_settlement(session, slot)
+	var tick := _current_tick(session)
+
+	details["hub"] = hub_name
+	details["subsystem"] = subsystem
+	details["action"] = action_name
+
+	# 10A. Unified One-Purse Sync (ValleyPurse + ValleySurfaces; clamps >= 0; zero double-count)
+	var delta_cp := int(res.get("hub_coin_delta_cp", inner.get("hub_coin_delta_cp", 0)))  # theme-lint: ok (canonical currency delta key)
+	var ledger_synced_cp := int(res.get("hub_ledger_coin_delta_cp", inner.get("hub_ledger_coin_delta_cp", 0)))  # theme-lint: ok (canonical currency delta key)
+	if delta_cp != 0:
+		if ledger_synced_cp != 0:
+			_reconcile_purse(session, slot)
+		var residual_cp := delta_cp - ledger_synced_cp
+		if residual_cp != 0:
+			var surf_p: Object = _get_obj(session, &"surfaces")
+			var safe_delta := residual_cp
+			if safe_delta < 0 and surf_p != null and surf_p.has_method(&"coin_of"):
+				var avail_cp := int(surf_p.call(&"coin_of", slot))
+				if avail_cp >= 0:
+					safe_delta = maxi(-avail_cp, safe_delta)
+			_credit_coin(session, slot, safe_delta)
+		_reconcile_purse(session, slot)
+		details["purse_delta_cp"] = delta_cp
+		ripples.append("m12_purse_synced")
+
+	# 10B. Settlement Market Supply Pulse (ValleySurfaces.market.stock)
+	if M12_MARKET_GOOD_MAP.has(subsystem):
+		var good_sn: StringName = M12_MARKET_GOOD_MAP[subsystem] as StringName
+		var pulse := _pulse_market_supply(session, good_sn, 1)
+		if bool(pulse.get("ok", false)):
+			details["market_good"] = String(good_sn)
+			details["market_pulse"] = pulse
+			ripples.append("m12_market_pulse")
+
+	# 10C. Faction Standing & Underworld/Law Ripple (ProgressionWorld.faction_ledger + CompanionParty)
+	var is_clandestine := subsystem in M12_CLANDESTINE_SUBSYSTEMS
+	var canonical_deed := _m12_canonical_deed(hub_name, subsystem, is_clandestine)
+	var mag := 0.40 if is_clandestine else 0.25
+	var fac_res := _apply_m12_faction_deed(session, slot, sid, tick, canonical_deed, mag, {
+		"note": "m12_%s_%s" % [hub_name, subsystem],
+		"hub": hub_name,
+		"subsystem": subsystem,
+		"action": action_name,
+	})
+	details["clandestine"] = is_clandestine
+	details["canonical_deed"] = canonical_deed
+	details["faction_deed"] = fac_res
+	if bool(fac_res.get("ok", false)):
+		ripples.append("m12_faction_ripple")
+
+	var comp_res := _apply_companion_deed(session, slot, canonical_deed, mag, {
+		"settlement_id": sid,
+		"hub": hub_name,
+		"subsystem": subsystem,
+		"action": action_name,
+	})
+	details["companion"] = comp_res
+	if is_clandestine:
+		ripples.append("m12_underworld_heat")
+
+	# 10D. World Surfacing: deed_history + NoticeFeed + lazy-safe WorldCodexModel + G-40 Telemetry
+	_append_deed_history(session, {
+		"kind": "m12_hub_action",
+		"deed_kind": "m12_%s_%s" % [hub_name, subsystem],
+		"source": "causal_ripple",
+		"hub": hub_name,
+		"subsystem": subsystem,
+		"action": action_name,
+		"slot": slot,
+		"settlement_id": sid,
+		"tick": tick,
+		"coin_delta_cp": delta_cp,  # theme-lint: ok (canonical currency delta key)
+	})
+
+	var notice_ok := _push_m12_notice(session, slot, sid, tick, hub_name, subsystem, action_name, is_clandestine)
+	details["notice_pushed"] = notice_ok
+
+	if _get_obj(session, &"codex") != null:
+		var ch_pair := _m12_codex_chapters(hub_name)
+		var codex_res := _discover_codex_for_topic(
+			session,
+			slot,
+			[subsystem, hub_name, action_name],
+			String(ch_pair[0]),
+			String(ch_pair[1]),
+			"m12_%s" % hub_name
+		)
+		details["codex"] = codex_res
+		if bool(codex_res.get("ok", false)):
+			ripples.append("m12_codex_discovered")
+
+	_record_telemetry_consequence(session, slot, String(op), "%s:%s" % [hub_name, subsystem])
+	ripples.append("m12_world_surfaced")
+	return {"ripples": ripples, "details": details}
+
+
+# ==============================================================================
 # Shared Internal Helpers (Pure Static, Strictly Per-Slot, Zero Singletons)
 # ==============================================================================
 
@@ -1952,3 +2153,142 @@ static func _record_telemetry_consequence(session: Object, slot: int, deed_kind:
 	var tel: Object = _get_obj(session, &"telemetry")
 	if tel != null and tel.has_method(&"record_deed_consequence"):
 		tel.call(&"record_deed_consequence", slot, _current_tick(session) * 60, deed_kind, consequence_kind)
+
+
+static func _pulse_market_supply(session: Object, good: StringName, units: int = 1) -> Dictionary:
+	if good == &"" or units <= 0:
+		return {"ok": false}
+	var surf: Object = _get_obj(session, &"surfaces")
+	if surf == null:
+		return {"ok": false}
+	var mk_v: Variant = surf.get(&"market")
+	if not (mk_v is Dictionary):
+		return {"ok": false}
+	var mk: Dictionary = mk_v as Dictionary
+	var stock_v: Variant = mk.get("stock", null)
+	if not (stock_v is Dictionary):
+		return {"ok": false}
+	var stock: Dictionary = stock_v as Dictionary
+	var before := int(stock.get(good, 0))
+	var after := clampi(before + units, 0, ValleySurfaces.MAX_QTY)
+	stock[good] = after
+	return {"ok": true, "good": String(good), "before": before, "after": after, "delta": after - before}
+
+
+static func _m12_canonical_deed(hub_name: String, subsystem: String, is_clandestine: bool) -> String:
+	if is_clandestine:
+		if subsystem == "intrigue" or subsystem == "intrigue_network":
+			return "deed.Lie"
+		return "deed.Theft"
+	if subsystem == "plague_medicine" or subsystem == "alpine_hospice" or subsystem == "thermal_bathhouse":
+		return "deed.Heal"
+	if subsystem == "caravan_routes" or subsystem == "post_roads" or subsystem == "caravanserai" or subsystem == "signal_relay":
+		return "deed.Escort"
+	if subsystem == "royal_banquet" or subsystem == "festival_tourney" or subsystem == "troupe" or subsystem == "pageant_fireworks" or subsystem == "royal_menagerie":  # theme-lint: ok (canonical M12 subsystem ids)
+		return "deed.Gift"
+	if hub_name == "artisans" or hub_name == "agrarian":
+		return "deed.Repair"
+	return "deed.Build"
+
+
+static func _apply_m12_faction_deed(
+	session: Object,
+	slot: int,
+	sid: int,
+	tick: int,
+	deed_kind: String,
+	magnitude: float,
+	opts: Dictionary = {}
+) -> Dictionary:
+	var prog: Object = _get_obj(session, &"progression")
+	if prog == null:
+		return {"ok": false, "skipped": true}
+	var fl: Object = _get_obj(prog, &"faction_ledger")
+	if fl == null or not fl.has_method(&"record_deed"):
+		return {"ok": false, "skipped": true}
+	if fl.has_method(&"has_slot") and not bool(fl.call(&"has_slot", slot)):
+		if prog.has_method(&"on_join_slot"):
+			prog.call(&"on_join_slot", slot, _slot_person_id(session, slot), tick)
+		elif fl.has_method(&"register_slot"):
+			fl.call(&"register_slot", slot)
+	var target_fid := _pick_target_faction_id(fl, sid)
+	if target_fid == "":
+		return {"ok": false, "skipped": true}
+	var setl_arg := sid
+	var setls_v: Variant = fl.get(&"settlements")
+	if not (setls_v is Dictionary) or not (setls_v as Dictionary).has(sid):
+		setl_arg = 0
+	var out: Variant = fl.call(&"record_deed", slot, target_fid, deed_kind, setl_arg, magnitude, opts)
+	if out is Dictionary:
+		return out as Dictionary
+	return {"ok": false}
+
+
+static func _push_m12_notice(
+	session: Object,
+	slot: int,
+	sid: int,
+	tick: int,
+	hub_name: String,
+	subsystem: String,
+	action_name: String,
+	is_clandestine: bool
+) -> bool:
+	var sub_label := subsystem.replace("_", " ") if subsystem != "" else hub_name
+	var act_label := action_name.replace("_", " ") if action_name != "" else "action"
+	var ctx := {
+		"settlement_id": sid,
+		"tick": tick,
+		"importance": 0.72 if is_clandestine else 0.58,
+		"player_caused": true,
+		"is_actor": true,
+		"witnessed": is_clandestine,
+		"toast_when_override": is_clandestine,
+		"text": "Recorded %s work (%s)." % [sub_label, act_label],
+	}
+	if is_clandestine:
+		if subsystem == "intrigue" or subsystem == "intrigue_network":
+			ctx["text"] = "Clandestine whispers stir around %s (%s)." % [sub_label, act_label]
+			if _push_notice_event(session, slot, "PlotRevealed", ctx):
+				return true
+		ctx["text"] = "Underworld activity reported in %s (%s)." % [sub_label, act_label]
+		return _push_notice_deed(session, slot, "Theft", ctx)
+
+	var event_kind := "PolicyEnacted"
+	match hub_name:
+		"institutions":
+			event_kind = "PolicyEnacted"
+		"enterprise":
+			event_kind = "OreStrike" if (subsystem == "mining_foundry" or subsystem == "excavation") else "Founded"  # theme-lint: ok (canonical M12 subsystem id)
+		"civic_martial":
+			if subsystem == "shipwreck_salvage":
+				event_kind = "Shipwreck"
+			elif subsystem == "stone_bridge" or subsystem == "siege_fortification" or subsystem == "canal_locks":  # theme-lint: ok (canonical M12 subsystem id)
+				event_kind = "Rebuilt"
+			else:
+				event_kind = "OfficeGranted"
+		"artisans":
+			event_kind = "TechniqueLearned"
+		"agrarian":
+			event_kind = "Rebuilt"
+		"court_spectacle":
+			event_kind = "OfficeGranted"
+	return _push_notice_event(session, slot, event_kind, ctx)
+
+
+static func _m12_codex_chapters(hub_name: String) -> Array[String]:
+	match hub_name:
+		"institutions":
+			return [WorldCodexModel.CHAPTER_INSTITUTIONS, WorldCodexModel.CHAPTER_HERALDRY]
+		"enterprise":
+			return [WorldCodexModel.CHAPTER_LIVELIHOODS, WorldCodexModel.CHAPTER_INSTITUTIONS]
+		"civic_martial":
+			return [WorldCodexModel.CHAPTER_HERALDRY, WorldCodexModel.CHAPTER_LANDMARKS]
+		"artisans":
+			return [WorldCodexModel.CHAPTER_CRAFTWORKS, WorldCodexModel.CHAPTER_ARCHITECTURE]
+		"agrarian":
+			return [WorldCodexModel.CHAPTER_LIVELIHOODS, WorldCodexModel.CHAPTER_BIOMES]
+		"court_spectacle":
+			return [WorldCodexModel.CHAPTER_HERALDRY, WorldCodexModel.CHAPTER_ALMANAC]
+		_:
+			return [WorldCodexModel.CHAPTER_INSTITUTIONS, WorldCodexModel.CHAPTER_LANDMARKS]
