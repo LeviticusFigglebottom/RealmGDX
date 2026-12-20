@@ -40,6 +40,16 @@ const MarketTradeModelT := preload("res://ui/models/market_trade_model.gd")
 const CampGatherModelT := preload("res://ui/models/camp_gather_model.gd")
 const ElectionCampaignModelT := preload("res://ui/models/election_campaign_model.gd")
 
+# Batch-3 8 Wave-6 extended depth, codex, court/faith, settings/mods & tactical panel models (25/25 total)
+const CraftingWorkshopModelT := preload("res://ui/models/crafting_workshop_model.gd")
+const HomesteadFamilyModelT := preload("res://ui/models/homestead_family_model.gd")
+const StealthHeistModelT := preload("res://ui/models/stealth_heist_model.gd")
+const DepthRealmModelT := preload("res://ui/models/depth_realm_model.gd")
+const WorldCodexPanelModelT := preload("res://ui/models/world_codex_panel_model.gd")
+const CourtPoliticsFaithModelT := preload("res://ui/models/court_politics_faith_model.gd")
+const SettingsModsSaveModelT := preload("res://ui/models/settings_mods_save_model.gd")
+const TacticalCombatModelT := preload("res://ui/models/tactical_combat_model.gd")
+
 var _passed := 0
 var _failed := 0
 
@@ -113,6 +123,15 @@ func _run() -> void:
 	var m_elec0 := ElectionCampaignModelT.new(session, 0, strings)
 	var m_elec1 := ElectionCampaignModelT.new(session, 1, strings)
 
+	var m_craft := CraftingWorkshopModelT.new(session, 0, strings)
+	var m_home := HomesteadFamilyModelT.new(session, 0, strings)
+	var m_stlh := StealthHeistModelT.new(session, 0, strings)
+	var m_depth := DepthRealmModelT.new(session, 0, strings)
+	var m_codex := WorldCodexPanelModelT.new(session, 0, strings)
+	var m_court := CourtPoliticsFaithModelT.new(session, 0, strings)
+	var m_sets := SettingsModsSaveModelT.new(session, 0, strings)
+	var m_tact := TacticalCombatModelT.new(session, 0, strings)
+
 	var snaps := [
 		m_spell.snapshot(),
 		m_civic.snapshot(),
@@ -131,6 +150,14 @@ func _run() -> void:
 		m_mkt0.snapshot(),
 		m_camp0.snapshot(),
 		m_elec0.snapshot(),
+		m_craft.snapshot(),
+		m_home.snapshot(),
+		m_stlh.snapshot(),
+		m_depth.snapshot(),
+		m_codex.snapshot(),
+		m_court.snapshot(),
+		m_sets.snapshot(),
+		m_tact.snapshot(),
 	]
 	var all_non_empty := true
 	for sn: Variant in snaps:
@@ -138,7 +165,7 @@ func _run() -> void:
 			all_non_empty = false
 		elif sn is Array and (sn as Array).is_empty():
 			all_non_empty = false
-	_ok(snaps.size() == 17 and all_non_empty, "E2E-1 All 17/17 UiPanelModel classes return non-empty views", "count=%d" % snaps.size())
+	_ok(snaps.size() == 25 and all_non_empty, "E2E-1 All 25/25 UiPanelModel classes return non-empty views", "count=%d" % snaps.size())
 
 	# ------------------------------------------------------------------
 	# E2E-2: CharacterInventoryModel live weapon training + item equip/rename/repair/unequip
@@ -316,7 +343,7 @@ func _run() -> void:
 	# E2E-8: Zero missing G-35 strings & zero orphan nodes
 	# ------------------------------------------------------------------
 	var missing := strings.get_missing_keys()
-	_ok(missing.is_empty(), "E2E-8a Zero missing UiStrings G-35 keys across all 17 models", str(missing))
+	_ok(missing.is_empty(), "E2E-8a Zero missing UiStrings G-35 keys across all 25 models", str(missing))
 
 	DirAccess.remove_absolute(save_path)
 	re.release()
