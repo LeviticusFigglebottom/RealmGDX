@@ -336,6 +336,17 @@ folders) to a chunk.
 | `game/ui/models/spell_composer_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
 | `game/ui/models/war_sea_cards_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
 | `game/ui/models/new_journey_model.gd` | `none:client-prefs` | - | per-slot New Journey panel state (discipline before Begin, first-evening beat) kept beside the save like `onboarding_overlay`; the discipline enters the world through `CreatorRules.finalize` |
+| `game/ui/models/world_setup_model.gd` | `none:derived` | - | headless New Journey / Watch Mode / Adopt-Notable setup model: `snapshot` is a read-only view before `ValleySession.boot()`, never saved |
+| `game/ui/models/war_band_model.gd` | `none:derived` | - | headless P5 war-band panel model: `snapshot` reads `WarBandSave`, never saved separately |
+| `game/ui/models/companion_party_model.gd` | `none:derived` | - | headless M7 companion-party panel model: `snapshot` reads `ProgressionWorld.companion_party`, never saved separately |
+| `game/ui/models/atlas_travel_model.gd` | `none:derived` | - | headless M4/M8 world-atlas & fast-travel panel model: `snapshot` reads `ValleySession` travel state, never saved separately |
+| `game/ui/models/site_dungeon_model.gd` | `none:derived` | - | headless Cloud K site-dungeon explorer model: `snapshot` reads `SiteDungeonSave` & `SiteDungeonRoster`, never saved separately |
+| `game/ui/models/law_crime_model.gd` | `none:derived` | - | headless M7 law/bounty/trial/disguise panel model: `snapshot` reads `CcSession`, never saved separately |
+| `game/ui/models/character_inventory_model.gd` | `none:derived` | - | headless core character/attributes/perks/inventory/equipment/crafting panel model: `snapshot` reads `ProgressionWorld` & `ValleySession`, never saved separately |
+| `game/ui/models/journal_chronicle_model.gd` | `none:derived` | - | headless journal/quests/rumours/situations/chronicle/notices panel model: `snapshot` reads `ValleySession` & `Chronicle`, never saved separately |
+| `game/ui/models/market_trade_model.gd` | `none:derived` | - | headless market/prices/trade/banking/property panel model: `snapshot` reads `ValleyMarket`, `BankingCouncil`, & `ValleyManor`, never saved separately |
+| `game/ui/models/camp_gather_model.gd` | `none:derived` | - | headless wilderness campcraft & gathering panel model: `snapshot` reads `CampcraftHearthSim` & `SgSession`, never saved separately |
+| `game/ui/models/election_campaign_model.gd` | `none:derived` | - | headless civic election campaign panel model: `snapshot` reads `ElectionCampaignSim`, never saved separately |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/people/notables/notables_v2_sim.gd` | `NOTB` | mixed | shared notables ambitions/succession/elections sim (255) |

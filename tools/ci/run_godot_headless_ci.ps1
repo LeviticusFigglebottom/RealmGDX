@@ -95,6 +95,9 @@ $godotSuites = @(
     @{ Name = "test_hub_empty_states"; Script = "res://ui/tests/test_hub_empty_states.gd" },
     # Track 3b: headless panel models for the Wave 4 screens (M7/M8/M9/M10/M11) on a live two-slot valley.
     @{ Name = "test_panel_models"; Script = "res://ui/models/tests/test_panel_models.gd" },
+    # Full production-slice headless UI panel skeleton (all 17 UiPanelModel classes + causal deed ripples + Format-3 save).
+    @{ Name = "test_production_slice_models"; Script = "res://ui/models/tests/test_production_slice_models.gd" },
+    @{ Name = "test_full_production_slice_skeleton_e2e"; Script = "res://ui/models/tests/test_full_production_slice_skeleton_e2e.gd" },
     # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
     # P5 character creator's pages.
     @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
