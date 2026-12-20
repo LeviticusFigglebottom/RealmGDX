@@ -1255,7 +1255,7 @@ func _ignite_matter_pitch(
 	if notice_feed != null:
 		var msg := "Incendiary pitch ignites timber fortifications (%dC)!" % int(round(peak_temp_c))
 		for sl_id: int in notice_feed.slot_ids():
-			notice_feed.push_situation(sl_id, "fire", "boil", _make_notice_ctx(sl_id, 0.88, msg, true))
+			notice_feed.push_situation(sl_id, "fire", "crisis", _make_notice_ctx(sl_id, 0.88, msg, true))
 
 	var frec := {
 		"act": String(act_name),

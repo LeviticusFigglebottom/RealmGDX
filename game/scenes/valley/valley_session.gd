@@ -1111,7 +1111,8 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 		if j_err == "":
 			surfaces.flush()
 	if encounter_kind != "none" and notice_feed != null and notice_feed.has_slot(player_slot):
-		notice_feed.push_event(player_slot, "CaravanArrived", {
+		var enc_ev := "CaravanLost" if encounter_kind == "road_bandits" else "CaravanRecovered"
+		notice_feed.push_event(player_slot, enc_ev, {
 			"settlement_id": to_settlement_id,
 			"player_settlement_id": to_settlement_id,
 			"in_settlement": true,
@@ -1763,6 +1764,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 				evt_kind = "CaravanLost"
 			elif deed_kind == "deliver_grain":
 				evt_kind = "Rebuilt"
+			elif deed_kind == "kill_bandit_captain":
+				evt_kind = "BanditCaptainSlain"   # notice-feed only (channels.json notice_only_events): no EventKind, no digest
 			if evt_kind != "" and not notice_feed.entry_for_event(evt_kind).is_empty():
 				notice_feed.push_event(player_slot, evt_kind, {
 					"event_id": lead_eid,

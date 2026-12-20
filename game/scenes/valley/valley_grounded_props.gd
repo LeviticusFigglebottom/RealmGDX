@@ -635,6 +635,7 @@ func fix_roster(roster: Array) -> Array:
 			r = r.duplicate()
 			r["pos"] = (wrecks[int(r["id"])] as Dictionary)["pos"]
 			r["moving"] = false
+			r["wreck"] = true   # placed by the verge: ValleyCaravanParties.nearest still lets it be met
 		out.append(r)
 	return out
 

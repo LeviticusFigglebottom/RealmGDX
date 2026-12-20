@@ -146,6 +146,8 @@ $godotSuites = @(
     @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
     @{ Name = "test_valley_quest_board"; Script = "res://scenes/valley/tests/test_valley_quest_board.gd" },
     @{ Name = "test_valley_deeds_live"; Script = "res://scenes/valley/tests/test_valley_deeds_live.gd" },
+    @{ Name = "test_bandit_captain_notice"; Script = "res://scenes/valley/tests/test_bandit_captain_notice.gd" },
+    @{ Name = "test_valley_region_on"; Script = "res://scenes/valley/tests/test_valley_region_on.gd" },
     @{ Name = "test_directive_desk_live"; Script = "res://world/realm/tests/test_directive_desk_live.gd" },
     @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
