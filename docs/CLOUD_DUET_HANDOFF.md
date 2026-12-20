@@ -26,10 +26,10 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~04:00 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~05:30 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`4591c8ed`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`e3c64fda`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -39,6 +39,7 @@
 | C3 | Site Dungeons mounted in the valley world (WIRING.md items 5-6, region on) | **DONE** | `ffe62131` | [NEEDS PC GPU REVIEW] each site level's mesh, materials and lights (built headless only, never seen on a GPU); entering a level not prefetched costs a 1-3 s build on the main thread. |
 | C4 | Slice gate S10: the three Valley spell items | **DONE** | `0af1adf4` | [NEEDS PC GPU REVIEW] S10 frames still owed (fire spread, bucket response, perf during a cast). Note for the PC: the brief asked for the touch spell on H; it stays on Caps Lock as ws6b decided, to keep H for the hints. Say if H should win. |
 | C5 | Mod Manager and the Phase B pursuit pages | **DONE** | `4591c8ed` | [NEEDS PC GPU SCREENSHOTS] the Pursuits chapter (6 pages) and the title Mod Manager. [NEEDS PC CHECK] `test_unified_playable_audit` 27/28: its settings screen expects 40 widgets and finds 43; Stage 3 touched no prefs, so this is a stale count on the base (not run on the base to confirm). The bench's take-off-the-fire verb shows only with food in the pot (adding ingredients is a station's job in the world). |
+| C6 | One natural cast; developer hints toggle removed | **DONE** | `e3c64fda` | [NEEDS PC CHECK] the exported-EXE smoke now expects `input=130/130`; rebuild the release package before running it. [NEEDS PC GPU REVIEW] the touch-vs-bolt reach (1.8 m from the staff) by feel in first and third person. |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
@@ -59,12 +60,16 @@
 - **C5 (`4591c8ed`):** Mod Manager: a `mods` ledger page bound to `SettingsModsSaveModel` lists the data packs (valid, staged for the next start, clashing) and the saves; the host turns packs on or off and keeps the list, a guest cannot. The title has a new Mods link (release builds too) that opens the Realm Ledger with only that page (`RealmLedgerHost.only_pages`), with no session. Phase B: a new Pursuits chapter binds the six remaining session models with their own verbs through the models (CommandBus, per slot): workshop (`CraftingWorkshopModel`: bench cooking and smithing steps, commissions, crafts for the skilled), homestead (`HomesteadFamilyModel`), heist (`StealthHeistModel`: locks, picks, wards, traps, pockets), depth (`DepthRealmModel`: mounts, boats, holdings), court (`CourtPoliticsFaithModel`: plots, ambitions, faiths, the sky), tactics (`TacticalCombatModel`: stance, great foes, lairs). Trials, elections, travel, camp, livelihood, war band and the prehistoric theme were already ledger pages. 30 of 31 models bound; `WorldSetupModel` stays with the New Journey wizard. 123 new en_ui keys.
   - Verified on Linux: `test_ledger_pursuits_and_mods` 20/20 (new, CI-registered: the 7 pages bind their models and draw with mark+word badges; stance per slot, the sky, the bench, the creel, a lock tier; good pack staged and kept on disk, broken pack refused, guest refused; the title link opens the one-page Mod Manager; 0 orphans), `test_realm_ledger` 342/342, `test_release_dev_gate` 12/12, `test_m6_integrated` 18,208/18,208, `test_ui_strings` 172/172, `test_pad_pages` 73/73, `test_all_31_models` 25/25, `test_extended_panel_models` 13/13, `test_panel_models` 39/39, `test_hub_empty_states` 36/36, `test_ten_screens_host` 19/19, `test_full_production_slice_skeleton_e2e` 37/37, `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69, theme_lint 0/0 at 13,067, l10n_lint 0/0 (3,004 keys), input_lint 0, raw_rng_lint 0.
   - [NEEDS PC GPU SCREENSHOTS] the Pursuits chapter (6 pages) and the title Mod Manager. [NEEDS PC CHECK] `test_unified_playable_audit` 27/28: its settings screen expects 40 widgets and finds 43; Stage 3 touched no prefs, so this is a stale count on the base (not run on the base to confirm). The bench's take-off-the-fire verb shows only with food in the pot (adding ingredients is a station's job in the world).
+- **C6 (`e3c64fda`):** On the user's ask (Dec 20): spells now cast the way a player expects. With the staff in hand the attack (left mouse / RT) or the cast key (G / LB) casts the readied spell; at something within reach under the crosshair it is the touch form (kindle, douse, spark), further off the bolt. The separate touch key (`cast_touch`, Caps Lock, H before ws6b) is gone; the spell bar shows one cap whose word says Cast, Touch or Strike; the Sunken Flagon's cast key works the same. The developer hints toggle (`debug_toggle_hints`, Ctrl+F1), the HUD's `show_hints` flag and the hamlet's "Developer keys" line are removed. 130 input actions; HOW_TO_PLAY, the help panel and INPUT.md follow. `test_unified_playable_audit` now counts the 43 prefs that exist (it expected a stale 40).
+  - Verified on Linux: `test_valley_s10_spell_wiring` 6/6, `test_valley_spell_hud` 14/14, `test_input_and_prefs_wiring` 32/32, `test_hud_layout` 124/124, `test_launcher` 32/32, `test_release_readiness` 24/24, `test_m6_integrated` 18,204/18,204, `test_m_warband_live` 40/40, `test_valley_polish` 21/21, `test_unified_playable_audit` 28/28, `test_valley_mounts` 100/100, `test_valley_m9_spell_composer_backend` 16/16, release_pkg pytest 20/20, `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69, input/theme/l10n lints 0.
+  - [NEEDS PC CHECK] the exported-EXE smoke now expects `input=130/130`; rebuild the release package before running it. [NEEDS PC GPU REVIEW] the touch-vs-bolt reach (1.8 m from the staff) by feel in first and third person.
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
 - **2026-12-21 ~02:00 UTC:** C3 done: site dungeon levels stand in their roster slots with the region on (`claude/duet-stage3` `ffe62131`). Barrow and region off untouched; [NEEDS PC GPU REVIEW] the levels' look.
 - **2026-12-21 ~02:40 UTC:** C4 done: S10's three valley items checked closed in the live valley (`0af1adf4`). Touch spell stays on Caps Lock (ws6b), not H.
 - **2026-12-21 ~04:00 UTC:** C5 done: title Mod Manager and the Pursuits chapter; 30 of 31 panel models bound (`4591c8ed`). Queue C1 to C5 complete.
+- **2026-12-21 ~05:30 UTC:** C6 done: one natural cast (attack or G; a touch up close), hints toggle and touch key removed (`e3c64fda`). Continuing with player wording in the valley.
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
