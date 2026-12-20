@@ -220,6 +220,8 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"puzzle_interact", CommandOps.Route.SIM, ["action"])
 	CommandOps.register(&"institution_action", CommandOps.Route.SIM, ["institution", "action"])
 	CommandOps.register(&"enterprise_action", CommandOps.Route.SIM, ["enterprise", "action"])
+	CommandOps.register(&"civic_martial_action", CommandOps.Route.SIM, ["system", "action"])
+	CommandOps.register(&"artisan_action", CommandOps.Route.SIM, ["artisan", "action"])
 	CcSession.register_ops()
 	ElectionCampaignSim.register_ops()
 
@@ -407,6 +409,10 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 		return _handle_institution_action(cmd)
 	if op == &"enterprise_action":
 		return _handle_enterprise_action(cmd)
+	if op == &"civic_martial_action":
+		return _handle_civic_martial_action(cmd)
+	if op == &"artisan_action":
+		return _handle_artisan_action(cmd)
 
 	# 11. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
 	var surf: Variant = _session.get("surfaces")
@@ -1199,6 +1205,38 @@ func _handle_enterprise_action(cmd: GameCommand) -> Dictionary:
 	if res is Dictionary:
 		return res as Dictionary
 	return {"ok": false, "error": "invalid enterprise result"}
+
+
+func _handle_civic_martial_action(cmd: GameCommand) -> Dictionary:
+	var a: Dictionary = cmd.args
+	var sys_id := String(a.get("system", "")).strip_edges().to_lower()
+	var action_s := String(a.get("action", "")).strip_edges()
+	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
+	if sys_id == "" or action_s == "":
+		return {"ok": false, "error": "missing system or action"}
+	var hub: Variant = _session.call(&"ensure_civic_martial_hub", cmd.slot)
+	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
+		return {"ok": false, "error": "civic_martial_hub_unavailable"}
+	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, sys_id, StringName(action_s), payload)
+	if res is Dictionary:
+		return res as Dictionary
+	return {"ok": false, "error": "invalid civic_martial result"}
+
+
+func _handle_artisan_action(cmd: GameCommand) -> Dictionary:
+	var a: Dictionary = cmd.args
+	var art_id := String(a.get("artisan", "")).strip_edges().to_lower()
+	var action_s := String(a.get("action", "")).strip_edges()
+	var payload: Dictionary = (a.get("payload", {}) as Dictionary).duplicate(true) if a.get("payload") is Dictionary else {}
+	if art_id == "" or action_s == "":
+		return {"ok": false, "error": "missing artisan or action"}
+	var hub: Variant = _session.call(&"ensure_artisans_hub", cmd.slot)
+	if hub == null or not (hub is Object) or not (hub as Object).has_method(&"execute_action"):
+		return {"ok": false, "error": "artisans_hub_unavailable"}
+	var res: Variant = (hub as Object).call(&"execute_action", cmd.slot, art_id, StringName(action_s), payload)
+	if res is Dictionary:
+		return res as Dictionary
+	return {"ok": false, "error": "invalid artisan result"}
 
 
 # ------------------------------------------------------------------ Helpers

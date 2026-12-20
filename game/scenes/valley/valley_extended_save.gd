@@ -169,7 +169,7 @@ static func apply_staged(session: Object, valid_slots: Dictionary = {}) -> Strin
 					session.set(&"_post_m14_epoch_captured", not (pm14 as PostM14Session).epoch.timelines.is_empty())
 				else:
 					errs.append("RSCH.post_m14: %s" % String(pr.get("error", "import_failed")))
-		for pk: String in ["astronomy_state", "ecology_state", "boss_state", "puzzle_state", "horsemanship_state", "retinue_state", "codex_state", "institutional_state", "enterprise_state"]:
+		for pk: String in ["astronomy_state", "ecology_state", "boss_state", "puzzle_state", "horsemanship_state", "retinue_state", "codex_state", "institutional_state", "enterprise_state", "civic_martial_state", "artisans_state"]:
 			var pv: Variant = rsch.staged.get(pk, {})
 			if pv is Dictionary and not (pv as Dictionary).is_empty():
 				staged[pk] = (pv as Dictionary).duplicate(true)
@@ -230,7 +230,7 @@ static func apply_staged(session: Object, valid_slots: Dictionary = {}) -> Strin
 		session.set(&"hardship_imprints_by_slot", hard_map)
 
 	# Reset lazy extended sims so next ensure_*() rehydrates cleanly from `staged`
-	for prop: StringName in [&"heist_sim", &"codex", &"horsemanship_sim", &"retinue_sim", &"ecology_sim", &"puzzle_engine", &"boss_sim", &"astronomy_sim", &"lair_sim", &"institutions_hub", &"enterprise_hub"]:
+	for prop: StringName in [&"heist_sim", &"codex", &"horsemanship_sim", &"retinue_sim", &"ecology_sim", &"puzzle_engine", &"boss_sim", &"astronomy_sim", &"lair_sim", &"institutions_hub", &"enterprise_hub", &"civic_martial_hub", &"artisans_hub"]:
 		session.set(prop, null)
 	session.set(&"_staged_extended", staged)
 	clear_staged(session)
@@ -352,6 +352,24 @@ class RschAdapter extends RefCounted:
 			var st_eh := ValleyExtendedSave._staged_of(_session, "enterprise_state")
 			if not st_eh.is_empty():
 				out["enterprise_state"] = st_eh
+		var cmhub: Variant = _session.get(&"civic_martial_hub")
+		if cmhub is Object and (cmhub as Object).has_method(&"to_dict"):
+			var cm_d: Variant = (cmhub as Object).call(&"to_dict")
+			if cm_d is Dictionary and (cm_d as Dictionary).get("civic_martial") is Dictionary and not ((cm_d as Dictionary)["civic_martial"] as Dictionary).is_empty():
+				out["civic_martial_state"] = cm_d
+		else:
+			var st_cm := ValleyExtendedSave._staged_of(_session, "civic_martial_state")
+			if not st_cm.is_empty():
+				out["civic_martial_state"] = st_cm
+		var arhub: Variant = _session.get(&"artisans_hub")
+		if arhub is Object and (arhub as Object).has_method(&"to_dict"):
+			var ar_d: Variant = (arhub as Object).call(&"to_dict")
+			if ar_d is Dictionary and (ar_d as Dictionary).get("artisans") is Dictionary and not ((ar_d as Dictionary)["artisans"] as Dictionary).is_empty():
+				out["artisans_state"] = ar_d
+		else:
+			var st_ar := ValleyExtendedSave._staged_of(_session, "artisans_state")
+			if not st_ar.is_empty():
+				out["artisans_state"] = st_ar
 		return out
 
 	func _emit_pillar(out: Dictionary, prop: StringName, key: String, with_chk: bool) -> void:
@@ -410,8 +428,28 @@ class RschAdapter extends RefCounted:
 				return {"ok": false, "error": "RSCH.enterprise_state must be a Dictionary"}
 			var eh_scr := preload("res://world/enterprise/realm_enterprise_hub.gd")
 			var eh_probe: Object = eh_scr.new(1, 1440, 100)
-			if not bool(eh_probe.call(&"from_dict", d["enterprise_state"])):
+			var eh_res: Variant = eh_probe.call(&"from_dict", d["enterprise_state"])
+			var eh_ok := bool((eh_res as Dictionary).get("ok", false)) if eh_res is Dictionary else bool(eh_res)
+			if not eh_ok:
 				return {"ok": false, "error": "RSCH.enterprise_state invalid or corrupt"}
+		if d.has("civic_martial_state"):
+			if not (d["civic_martial_state"] is Dictionary):
+				return {"ok": false, "error": "RSCH.civic_martial_state must be a Dictionary"}
+			var cm_scr := preload("res://world/civic_martial/realm_civic_martial_hub.gd")
+			var cm_probe: Object = cm_scr.new(1, 1440, 100)
+			var cm_res: Variant = cm_probe.call(&"from_dict", d["civic_martial_state"])
+			var cm_ok := bool((cm_res as Dictionary).get("ok", false)) if cm_res is Dictionary else bool(cm_res)
+			if not cm_ok:
+				return {"ok": false, "error": "RSCH.civic_martial_state invalid or corrupt"}
+		if d.has("artisans_state"):
+			if not (d["artisans_state"] is Dictionary):
+				return {"ok": false, "error": "RSCH.artisans_state must be a Dictionary"}
+			var ar_scr := preload("res://world/artisans/realm_artisans_hub.gd")
+			var ar_probe: Object = ar_scr.new(1, 1440, 100)
+			var ar_res: Variant = ar_probe.call(&"from_dict", d["artisans_state"])
+			var ar_ok := bool((ar_res as Dictionary).get("ok", false)) if ar_res is Dictionary else bool(ar_res)
+			if not ar_ok:
+				return {"ok": false, "error": "RSCH.artisans_state invalid or corrupt"}
 		staged = d.duplicate(true)
 		return {"ok": true, "error": ""}
 

@@ -43,9 +43,11 @@ const ElectionCampaignModelT := preload("res://ui/models/election_campaign_model
 # Batch-3 8 Wave-6 extended depth, codex, court/faith, settings/mods & tactical panel models (25/25)
 const CraftingWorkshopModelT := preload("res://ui/models/crafting_workshop_model.gd")
 const HomesteadFamilyModelT := preload("res://ui/models/homestead_family_model.gd")
-# Batch-4 Wave-7/8 26th & 27th panel models: Tier-2 Institutional & Enterprise Realm Hubs (24 flagship M12 sims)
+# Batch-4 Wave-7/8/9 26th..29th panel models: Tier-2 Institutional, Enterprise, Civic/Martial & Artisans Hubs (48 flagship M12 sims)
 const InstitutionsRealmModelT := preload("res://ui/models/institutions_realm_model.gd")
 const RealmEnterpriseModelT := preload("res://ui/models/realm_enterprise_model.gd")
+const RealmCivicMartialModelT := preload("res://ui/models/realm_civic_martial_model.gd")
+const RealmArtisansModelT := preload("res://ui/models/realm_artisans_model.gd")
 const StealthHeistModelT := preload("res://ui/models/stealth_heist_model.gd")
 const DepthRealmModelT := preload("res://ui/models/depth_realm_model.gd")
 const WorldCodexPanelModelT := preload("res://ui/models/world_codex_panel_model.gd")
@@ -138,6 +140,10 @@ func _run() -> void:
 	var m_inst1 := InstitutionsRealmModelT.new(session, 1, strings)
 	var m_ent0 := RealmEnterpriseModelT.new(session, 0, strings)
 	var m_ent1 := RealmEnterpriseModelT.new(session, 1, strings)
+	var m_cm0 := RealmCivicMartialModelT.new(session, 0, strings)
+	var m_cm1 := RealmCivicMartialModelT.new(session, 1, strings)
+	var m_art0 := RealmArtisansModelT.new(session, 0, strings)
+	var m_art1 := RealmArtisansModelT.new(session, 1, strings)
 
 	var snaps := [
 		m_spell.snapshot(),
@@ -167,6 +173,8 @@ func _run() -> void:
 		m_tact.snapshot(),
 		m_inst0.snapshot(),
 		m_ent0.snapshot(),
+		m_cm0.snapshot(),
+		m_art0.snapshot(),
 	]
 	var all_non_empty := true
 	for sn: Variant in snaps:
@@ -174,7 +182,7 @@ func _run() -> void:
 			all_non_empty = false
 		elif sn is Array and (sn as Array).is_empty():
 			all_non_empty = false
-	_ok(snaps.size() == 27 and all_non_empty, "E2E-1 All 27/27 UiPanelModel classes return non-empty views", "count=%d" % snaps.size())
+	_ok(snaps.size() == 29 and all_non_empty, "E2E-1 All 29/29 UiPanelModel classes return non-empty views", "count=%d" % snaps.size())
 
 	# ------------------------------------------------------------------
 	# E2E-2: CharacterInventoryModel live weapon training + item equip/rename/repair/unequip
@@ -345,6 +353,44 @@ func _run() -> void:
 		"ok=%s mounted=%d err=%s" % [str(r_ent.get("ok")), int(ent0_sum.get("mounted_count", 0)), str(r_ent.get("error", ""))])
 
 	# ------------------------------------------------------------------
+	# E2E-6f: RealmCivicMartialModel live CommandBus dispatch & slot isolation
+	# ------------------------------------------------------------------
+	var cmhub0: Object = session.ensure_civic_martial_hub(0)
+	var s_sig: Object = cmhub0.call(&"ensure_system", "signal_relay", 0)
+	var sig_tids: Array = s_sig.call(&"list_tower_ids") as Array
+	var r_cm := m_cm0.perform_action("signal_relay", &"signal_prepare_or_light_beacon", {
+		"tower_id": int(sig_tids[0]),
+		"action": "prepare_pyre",
+		"cover_hood": true,
+		"fuel_kind": "resin_tarred_oak",
+		"verified_threat": true,
+	})
+	var cm0_sum := m_cm0.summary_card()
+	var cm1_sum := m_cm1.summary_card()
+	_ok(bool(r_cm.get("ok", false)) and int(cm0_sum.get("mounted_count", 0)) >= 1 and _has_cvd_status(cm0_sum) and _has_cvd_status(cm1_sum),
+		"E2E-6f RealmCivicMartialModel dispatches signal_relay via CommandBus with CVD status",
+		"ok=%s mounted=%d err=%s" % [str(r_cm.get("ok")), int(cm0_sum.get("mounted_count", 0)), str(r_cm.get("error", ""))])
+
+	# ------------------------------------------------------------------
+	# E2E-6g: RealmArtisansModel live CommandBus dispatch & slot isolation
+	# ------------------------------------------------------------------
+	var arhub0: Object = session.ensure_artisans_hub(0)
+	var s_pap: Object = arhub0.call(&"ensure_artisan", "papermill_vellum", 0)
+	var pap_mids: Array = s_pap.call(&"list_mill_ids") as Array
+	var r_art := m_art0.perform_action("papermill_vellum", &"papermill_stamp_rag_paper", {
+		"mill_id": int(pap_mids[0]),
+		"rag_bundles": 10,
+		"water_mode": "clear_stream",
+		"ventilate_loft": true,
+		"watermark_mode": "crown_licensed",
+	})
+	var art0_sum := m_art0.summary_card()
+	var art1_sum := m_art1.summary_card()
+	_ok(bool(r_art.get("ok", false)) and int(art0_sum.get("mounted_count", 0)) >= 1 and _has_cvd_status(art0_sum) and _has_cvd_status(art1_sum),
+		"E2E-6g RealmArtisansModel dispatches papermill_vellum via CommandBus with CVD status",
+		"ok=%s mounted=%d err=%s" % [str(r_art.get("ok")), int(art0_sum.get("mounted_count", 0)), str(r_art.get("error", ""))])
+
+	# ------------------------------------------------------------------
 	# E2E-7: Format-3 RLMSAVE persistence round-trip across ALL new systems
 	# ------------------------------------------------------------------
 	var save_path := ProjectSettings.globalize_path("user://test_full_production_slice_skeleton_e2e.rlmsav")
@@ -389,12 +435,24 @@ func _run() -> void:
 	_ok(int(re_ent_sum.get("mounted_count", 0)) >= 1,
 		"E2E-7h RealmEnterpriseHub state survives Format-3 RSCH round-trip",
 		"mounted=%d" % int(re_ent_sum.get("mounted_count", 0)))
+	var re_cm0 := RealmCivicMartialModelT.new(re, 0, strings)
+	re.ensure_civic_martial_hub(0)
+	var re_cm_sum := re_cm0.summary_card()
+	_ok(int(re_cm_sum.get("mounted_count", 0)) >= 1,
+		"E2E-7i RealmCivicMartialHub state survives Format-3 RSCH round-trip",
+		"mounted=%d" % int(re_cm_sum.get("mounted_count", 0)))
+	var re_art0 := RealmArtisansModelT.new(re, 0, strings)
+	re.ensure_artisans_hub(0)
+	var re_art_sum := re_art0.summary_card()
+	_ok(int(re_art_sum.get("mounted_count", 0)) >= 1,
+		"E2E-7j RealmArtisansHub state survives Format-3 RSCH round-trip",
+		"mounted=%d" % int(re_art_sum.get("mounted_count", 0)))
 
 	# ------------------------------------------------------------------
 	# E2E-8: Zero missing G-35 strings & zero orphan nodes
 	# ------------------------------------------------------------------
 	var missing := strings.get_missing_keys()
-	_ok(missing.is_empty(), "E2E-8a Zero missing UiStrings G-35 keys across all 27 models", str(missing))
+	_ok(missing.is_empty(), "E2E-8a Zero missing UiStrings G-35 keys across all 29 models", str(missing))
 
 	DirAccess.remove_absolute(save_path)
 	re.release()

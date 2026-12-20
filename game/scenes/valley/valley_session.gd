@@ -24,6 +24,8 @@ const _CausalRipples = preload("res://scenes/valley/valley_causal_ripples.gd")
 const _AdaptiveMusic = preload("res://polish/adaptive_music.gd")
 const _InstitutionalRealmHub = preload("res://world/institutions/institutional_realm_hub.gd")
 const _RealmEnterpriseHub = preload("res://world/enterprise/realm_enterprise_hub.gd")
+const _RealmCivicMartialHub = preload("res://world/civic_martial/realm_civic_martial_hub.gd")
+const _RealmArtisansHub = preload("res://world/artisans/realm_artisans_hub.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -115,6 +117,8 @@ var astronomy_sim: AstronomyOmensSim = null
 var lair_sim: LairSim = null
 var institutions_hub: Object = null
 var enterprise_hub: Object = null
+var civic_martial_hub: Object = null
+var artisans_hub: Object = null
 var autosave_manager: AutosaveManager = null
 var prefs_store: ClientPrefsStore = null
 var input_binder: InputBinder = null
@@ -196,6 +200,8 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	lair_sim = null
 	institutions_hub = null
 	enterprise_hub = null
+	civic_martial_hub = null
+	artisans_hub = null
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
 	_ledger_adapter = ValleyEconomySave.LedgerAdapter.new(self)
@@ -765,6 +771,10 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 			quest_director.call(&"apply_knobs", overrides)
 		if progression != null and progression.companion_party != null and progression.companion_party.has_method(&"apply_knobs"):
 			progression.companion_party.call(&"apply_knobs", overrides)
+		if progression != null and progression.faction_ledger != null and progression.faction_ledger.has_method(&"apply_knobs"):
+			progression.faction_ledger.call(&"apply_knobs", overrides)
+		if audio != null and audio.has_method(&"apply_knobs"):
+			audio.call(&"apply_knobs", overrides)
 		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
 			post_m14.religion.call(&"apply_knobs", overrides)
 		if post_m14 != null and post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
@@ -792,6 +802,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:
 		realm_watch.reset()  # lane M: a fresh world
+		if not overrides.is_empty() and realm_watch.has_method(&"apply_knobs"):
+			realm_watch.call(&"apply_knobs", overrides)
 	var rcol := RealmCollectors.of(self)
 	if rcol != null:
 		rcol.reset()  # lane M: a fresh world
@@ -1797,6 +1809,9 @@ func ensure_enterprise_hub(player_slot: int = 0) -> Object:
 		enterprise_hub = _RealmEnterpriseHub.new(world_seed ^ 0x454E, _current_chronicle_tick(), yr)
 		if chronicle != null and enterprise_hub.has_method(&"attach_chronicle"):
 			enterprise_hub.call(&"attach_chronicle", chronicle)
+		var eh_ov := _JourneyKnobs.overrides_of(self)
+		if not eh_ov.is_empty() and enterprise_hub.has_method(&"apply_knobs"):
+			enterprise_hub.call(&"apply_knobs", eh_ov)
 		var st_eh := ValleyExtendedSave._staged_of(self, "enterprise_state")
 		if not st_eh.is_empty():
 			enterprise_hub.call(&"from_dict", st_eh)
@@ -1807,6 +1822,50 @@ func ensure_enterprise_hub(player_slot: int = 0) -> Object:
 		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
 		enterprise_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 1500), cult)
 	return enterprise_hub
+
+
+## Lazy facade over 12 Tier-2 M12 martial, civic & frontier simulations (Archery Militia, Chivalric Order,
+## Siege Fortifications, Grand Tournament, Cadastral Domesday, Underworld Heists, Canal Locks, Caravanserai,
+## Wilderness Expeditions, Signal Relays, Stone Bridges, Shipwreck Salvage). Persisted in RSCH.
+func ensure_civic_martial_hub(player_slot: int = 0) -> Object:
+	if civic_martial_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		civic_martial_hub = _RealmCivicMartialHub.new(world_seed ^ 0x434D, _current_chronicle_tick(), yr)
+		var led_cm: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if civic_martial_hub.has_method(&"attach_world_refs"):
+			civic_martial_hub.call(&"attach_world_refs", chronicle, notice_feed, led_cm, weather_sim)
+		var st_cm := ValleyExtendedSave._staged_of(self, "civic_martial_state")
+		if not st_cm.is_empty():
+			civic_martial_hub.call(&"from_dict", st_cm)
+			_staged_extended.erase("civic_martial_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 3000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		civic_martial_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 3000), cult)
+	return civic_martial_hub
+
+
+## Lazy facade over 12 Tier-2 M12 guild & artisan craft simulations (Royal Armoury, Goldsmith Lapidary,
+## Ceramics Majolica, Chandlers Perfumery, Buon Fresco, Horology & Bells, Luthier & Organs, Optics & Lenses,
+## Papermill & Vellum, Sculptor Foundry, Tannery & Saddlery, Wheelwright Carriages). Persisted in RSCH.
+func ensure_artisans_hub(player_slot: int = 0) -> Object:
+	if artisans_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		artisans_hub = _RealmArtisansHub.new(world_seed ^ 0x4152, _current_chronicle_tick(), yr)
+		var led_ar: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if artisans_hub.has_method(&"attach_world_refs"):
+			artisans_hub.call(&"attach_world_refs", chronicle, notice_feed, led_ar, weather_sim)
+		var st_ar := ValleyExtendedSave._staged_of(self, "artisans_state")
+		if not st_ar.is_empty():
+			artisans_hub.call(&"from_dict", st_ar)
+			_staged_extended.erase("artisans_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 4000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		artisans_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 4000), cult)
+	return artisans_hub
 
 
 ## Advances all mounted living-world daily simulations deterministically by `days` (M11, M13, Elections, M8 Bank, Astronomy, Ecology, Lairs, Retinue, Institutions).
@@ -1857,6 +1916,14 @@ func advance_world_days(days: int = 1) -> Dictionary:
 		var er: Variant = enterprise_hub.call(&"advance_days", n_days, weather_sim, led_e)
 		if er is Dictionary:
 			summary["enterprises_stepped"] = (er as Dictionary).get("stepped", [])
+	if civic_martial_hub != null and civic_martial_hub.has_method(&"advance_ticks"):
+		var cmr: Variant = civic_martial_hub.call(&"advance_ticks", n_days * 1440)
+		if cmr is Dictionary:
+			summary["civic_martial_stepped"] = (cmr as Dictionary).get("mounted_ids", [])
+	if artisans_hub != null and artisans_hub.has_method(&"advance_ticks"):
+		var arr: Variant = artisans_hub.call(&"advance_ticks", n_days * 1440)
+		if arr is Dictionary:
+			summary["artisans_stepped"] = (arr as Dictionary).get("mounted_ids", [])
 	if telemetry != null and telemetry.enabled:
 		for sl: int in slot_list:
 			telemetry.record_session_tick(sl, n_days * 86400)
@@ -1872,6 +1939,9 @@ func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> 
 	if hub_notables == null:
 		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
 		_JourneyKnobs.apply_notables(hub_notables, _JourneyKnobs.overrides_of(self))
+		var hn_ov := _JourneyKnobs.overrides_of(self)
+		if not hn_ov.is_empty() and hub_notables.has_method(&"apply_knobs"):
+			hub_notables.call(&"apply_knobs", hn_ov)
 		var sr := hub_notables.seed_from_chronicle(chronicle, 48)
 		if not bool(sr.get("ok", false)):
 			hub_notables = null
@@ -2979,6 +3049,14 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			quest_director.call(&"apply_knobs", ld_ov)
 		if progression != null and progression.companion_party != null and progression.companion_party.has_method(&"apply_knobs"):
 			progression.companion_party.call(&"apply_knobs", ld_ov)
+		if progression != null and progression.faction_ledger != null and progression.faction_ledger.has_method(&"apply_knobs"):
+			progression.faction_ledger.call(&"apply_knobs", ld_ov)
+		if audio != null and audio.has_method(&"apply_knobs"):
+			audio.call(&"apply_knobs", ld_ov)
+		if realm_watch != null and realm_watch.has_method(&"apply_knobs"):
+			realm_watch.call(&"apply_knobs", ld_ov)
+		if enterprise_hub != null and enterprise_hub.has_method(&"apply_knobs"):
+			enterprise_hub.call(&"apply_knobs", ld_ov)
 		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
 			post_m14.religion.call(&"apply_knobs", ld_ov)
 		if post_m14 != null and post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
