@@ -23,6 +23,7 @@ This project is transitioning cleanly across four sequential environments with *
 - **Models still without a Control (1/31):** `WorldSetupModel`.
 - **§2.5 secondary screens scrubbed (14/14):** `screens_m7/character_screen`, `screens_m7/banking_council_screen`, `screens_m7/companions_property_screen`, `screens_m7/crime_status_screen`, `hud/atlas_compass_overlay`, `menu/spawn_picker`, `net/coop_lobby_hud`, `hamlet/hamlet_activity_stations`, `hamlet/hamlet_living_events`, `dungeon/dungeon_alchemy_alcove`, `dungeon/dungeon_hazards_warden`, `dungeon/dungeon_reliquary_bridge`, `ui/l10n_runtime_bridge`, `polish/perf_telemetry_hud`.
 - Milestones: C1 DONE `136b619e`; C2 DONE `9a5e649b`; C3 DONE `ffe62131`; C4 DONE `0af1adf4`; C5 DONE `4591c8ed`; C6 DONE `e3c64fda`; C7 DONE `00bc62ce`; C8 DONE `00b423a2`; C9 DONE `956538e5`. Every UI change is **[NEEDS PC GPU SCREENSHOTS]** for Stage 4.
+- **Left for the PC (only these):** see `docs/CLOUD_DUET_HANDOFF.md` §5.2.S3 (8 items: GPU review, Windows checks, held branches, one open decision).
 <!-- STAGE3:END -->
 
 ### 0.1 Contributor Provenance (Zero-Context Orientation)
