@@ -1,13 +1,14 @@
 # RealmGDX — Master Continuity Handoff & Full-Game Blueprint for Lead Claude Code Session
 
 <!-- STAGE3:BEGIN -->
-> **STAGE 3 CLOUD DUET PROGRESS (Linux cloud, updated 2026-12-21 ~02:40 UTC) — READ WITH THE BATON BLOCK BELOW:**
-> - **Code branch:** `origin/claude/duet-stage3` at **`0af1adf4`** (off `c4b48aeb (code 2ce45991)`); not yet merged into `claude/overhaul-integration` (waits on PC GPU screenshots). `main` untouched.
+> **STAGE 3 CLOUD DUET PROGRESS (Linux cloud, updated 2026-12-21 ~04:00 UTC) — READ WITH THE BATON BLOCK BELOW:**
+> - **Code branch:** `origin/claude/duet-stage3` at **`4591c8ed`** (off `c4b48aeb (code 2ce45991)`); not yet merged into `claude/overhaul-integration` (waits on PC GPU screenshots). `main` untouched.
 > - **C1 DONE (`136b619e`):** Realm Ledger: UI_STYLE Controls over the panel models. [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). Note: on 136b619e alone the launcher boot check fails (it still pinned 131 actions); fixed in C2 9a5e649b.
 > - **C2 DONE (`9a5e649b`):** 14 secondary screens scrubbed; World Codex in release builds (G-47). [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows.
 > - **C3 DONE (`ffe62131`):** Site Dungeons mounted in the valley world (WIRING.md items 5-6, region on). [NEEDS PC GPU REVIEW] each site level's mesh, materials and lights (built headless only, never seen on a GPU); entering a level not prefetched costs a 1-3 s build on the main thread.
 > - **C4 DONE (`0af1adf4`):** Slice gate S10: the three Valley spell items. [NEEDS PC GPU REVIEW] S10 frames still owed (fire spread, bucket response, perf during a cast). Note for the PC: the brief asked for the touch spell on H; it stays on Caps Lock as ws6b decided, to keep H for the hints. Say if H should win.
-> - **Remaining:** C5
+> - **C5 DONE (`4591c8ed`):** Mod Manager and the Phase B pursuit pages. [NEEDS PC GPU SCREENSHOTS] the Pursuits chapter (6 pages) and the title Mod Manager. [NEEDS PC CHECK] `test_unified_playable_audit` 27/28: its settings screen expects 40 widgets and finds 43; Stage 3 touched no prefs, so this is a stale count on the base (not run on the base to confirm). The bench's take-off-the-fire verb shows only with food in the pot (adding ingredients is a station's job in the world).
+> - **Remaining:** 
 > - Details, tests and flags: `docs/CLOUD_DUET_HANDOFF.md` §0.S3 / §5.1.S3 / §6.S3.
 <!-- STAGE3:END -->
 
