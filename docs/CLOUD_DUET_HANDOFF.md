@@ -26,10 +26,10 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-20 ~22:14 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-20 ~22:33 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`00b423a2`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`956538e5`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -42,6 +42,7 @@
 | C6 | One natural cast; developer hints toggle removed | **DONE** | `e3c64fda` | [NEEDS PC CHECK] the exported-EXE smoke now expects `input=130/130`; rebuild the release package before running it. [NEEDS PC GPU REVIEW] the touch-vs-bolt reach (1.8 m from the staff) by feel in first and third person. |
 | C7 | Player words in the valley; Realm Ledger in the pause menu | **DONE** | `00bc62ce` | [NEEDS PC GPU SCREENSHOTS] the pause menu with its new entry. |
 | C8 | Site dungeon occupants fight, drop loot and stay slain; site pools hold water | **DONE** | `00b423a2` | [NEEDS PC GPU REVIEW] site occupants (rigs, crowds, placement) and pool water under Vulkan; seed 1 cuts no pool into a mounted level, so SM11 checks a laid basin. |
+| C9 | Developer keys off the Controls page and the frame-time readout off F12 in a release build | **DONE** | `956538e5` | [NEEDS PC CHECK] a release export (`template_release`) shows the Controls page without developer keys and F12 does nothing; headless tests force the switch off but do not export. |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
@@ -71,6 +72,9 @@
 - **C8 (`00b423a2`):** Each mounted site level fields its own occupants as a DungeonBestiary in its slot (one roster line per species, the boss in the hero room, slain packs left out). The player fights the bestiary of the slot they stand in (`ValleyWorld.bestiary_at`), every bestiary's loot reaches the valley economy (`all_bestiaries`), and a whole pack put down is a `site_dungeon_progress` slay over the CommandBus for the striking player slot, so it is not fielded again. Site pools get their own water field (wet edge to edge) and water mesh, so swimming and wet feet work there. Entrance and rest journal lines now read in the player's voice.
   - Verified on Linux: `test_valley_site_dungeon_mount` 17/17 (SM10 foes, loot, slay; SM11 water), `test_region_entrances` 35/35, `test_barrow_halls` 10/10, `test_ws8_valley_dungeon_combat` 6/6, `test_ws8b_valley_barrow` 9/9, `test_ws8_dungeon_occupants` 11/11, `test_ws7_economy` 57/57, `test_valley_spell_barrow` 6/6, `test_swim_and_needs` 36/36, `test_m4_surfaces_and_dungeon` 61/61, `test_living_valley_integrated` 29/29, `test_coop_net_integrated` 130/130, `test_settlement_reasons` 53/53; data_tools 70/70, overhaul 69/69, lints 0.
   - [NEEDS PC GPU REVIEW] site occupants (rigs, crowds, placement) and pool water under Vulkan; seed 1 cuts no pool into a mounted level, so SM11 checks a laid basin.
+- **C9 (`956538e5`):** Settings > Controls listed all 37 developer actions to the player (scene jumps, deed keys, render feature toggles). A release build now lists none of them except photo mode, relabelled "Photo Mode" and listed under Camera; a debug build still lists them all. The F12 performance readout follows the same developer switch as the console.
+  - Verified on Linux: `test_valley_player_words` 4/4 (W4 release path with DevGate forced off), `test_m6_integrated` 18204/18204, `test_input_and_prefs_wiring` 32/32, `test_unified_playable_audit` 28/28, `test_unified_m9_m14_playable` 32/32, `test_wave7_perf_certification` 32/32, `test_wave8_hud_perf_l10n` 32/32, `test_screen_jargon_scrub` 43/43, `test_overhaul_p1_ui_detox` 20/20, `test_m7_screens` 28/28, `test_ten_screens_host` 19/19, panel models 13/13 and 25/25, release_pkg pytest 20/20, lints 0.
+  - [NEEDS PC CHECK] a release export (`template_release`) shows the Controls page without developer keys and F12 does nothing; headless tests force the switch off but do not export.
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -80,6 +84,7 @@
 - **2026-12-20 ~21:46 UTC:** C6 done: one natural cast (attack or G; a touch up close), hints toggle and touch key removed (`e3c64fda`). Continuing with player wording in the valley.
 - **2026-12-20 ~21:51 UTC:** C7 done: valley toasts in player words; Realm Ledger in the pause menu (`00bc62ce`). Next: site dungeon monsters and water.
 - **2026-12-20 ~22:14 UTC:** C8 done: site dungeon occupants fight, drop loot and stay slain; site pools hold water (`00b423a2`). Next: sweep the remaining player-facing screens for developer wording.
+- **2026-12-20 ~22:33 UTC:** C9 done: a release build keeps developer keys off the Controls page and the frame-time readout off F12 (`956538e5`). Next: tighten the handoff so it lists only PC-only gaps.
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
