@@ -26,19 +26,19 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-20 ~22:30 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~02:00 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`9a5e649b`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`ffe62131`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
 | --- | --- | --- | --- | --- |
 | C1 | Realm Ledger: UI_STYLE Controls over the panel models | **DONE** | `136b619e` | [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). Note: on 136b619e alone the launcher boot check fails (it still pinned 131 actions); fixed in C2 9a5e649b. |
 | C2 | 14 secondary screens scrubbed; World Codex in release builds (G-47) | **DONE** | `9a5e649b` | [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows. |
+| C3 | Site Dungeons mounted in the valley world (WIRING.md items 5-6, region on) | **DONE** | `ffe62131` | [NEEDS PC GPU REVIEW] each site level's mesh, materials and lights (built headless only, never seen on a GPU); entering a level not prefetched costs a 1-3 s build on the main thread. |
 
 **Remaining:**
-- C3: Site Dungeons 3D mount (`WIRING.md` items 5-6) in `valley_world.gd` + `living_valley.gd`.
 - C4: the 3 Valley S10 spell items (`RELEASE_BUILD.md` §0.4).
 - C5: release Mod Manager panel (`SettingsModsSaveModel`) and Phase B station / livelihood / heist / trial bindings.
 
@@ -49,6 +49,9 @@
 - **C2 (`9a5e649b`):** All 14 §2.5 files read headers, badges and footers from `en_ui.json` (`screen.*`, 56 keys) via `ui/kit/screen_words.gd`; players are named by seat (`Player 1`) or `PlayerWords`, never `SLOT %d`; no sim class names, catalog counts, skin ids, `$i64` or SFX cue ids reach the screen. G-47: World Codex link on the title (`CodexLinkButton`), World Codex button on the hub window header (`HubCodexButton` -> `LivingValley.action_open_codex`), and a codex page in the Realm Ledger (`WorldCodexPanelModel`). The launcher boot check and release smoke now count 132 actions. `docs/GAPS.md` §2.1 G-47 row updated.
   - Verified on Linux: `test_screen_jargon_scrub` 43/43 (new, CI-registered), `test_release_dev_gate` 12/12 (DG11 title codex link, DG12 hub codex button, DevGate forced off), `test_realm_ledger` 272/272, `test_m7_screens` 28/28, dungeon reliquary 32/32, hazards 38/38, alcove 38/38, hamlet stations 31/31, hamlet events 36/36, `test_l10n_runtime_bridge` 32/32, `test_wave7_perf_certification` 32/32, `test_launcher` 32/32, `test_release_readiness` 24/24, `test_m6_integrated` 18,156/18,156, `test_ui_strings` 172/172, `test_pad_pages` 73/73, `test_m14_ship_quality` 235/235, `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69, theme/l10n/input lints 0. `test_grand_full_game_e2e` 43/44: G34 inn camera framing fails on Linux (inn scene untouched by Stage 3; check on the PC).
   - [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows.
+- **C3 (`ffe62131`):** New `game/scenes/valley/valley_site_dungeons.gd` (`ValleySiteDungeons`): with the region on, each mouth's roster slot stands as its site's own level instead of a copy of the barrow. The level builds on a worker, prefetched as the player nears the mouth (`SiteDungeonBuilder.build_level`, saved-open blockers cleared, `SiteDungeonWalk.lint` with reach, `SiteDungeonOccupants`, `SiteDungeonLights`), and mounts collision, mesh and lights where the copy stood (`ValleyWorld.site_dungeon_slot` from `ensure_dungeon`; `dungeon_entry` is the entry room). Keys, locks, levers, secrets, one-way doors, rewards and traps go over the CommandBus (`site_dungeon_progress`); open blockers are cleared and their collision chunks rebuilt. Stairs rebuild the slot at the other level. At level 0's entry the key is still the way out. Item 5: each room is named on entry (`SiteDungeonModel.room_banner`, era line at a level's entry room). Slot 0 and region off untouched. Still to come: spawning the planned occupants as bodies, and a water field for site pools.
+  - Verified on Linux: `test_valley_site_dungeon_mount` 14/14 (new, CI-registered: 3 slots stand as their own levels with clean walk lint, entry has floor, mouth key goes in and out, banner matches the model, lock refused without key then opened over the bus with voxels cleared, parity with `SiteDungeonPlay.use`, stairs level 0->1 and back, barrow untouched, 0 orphans, region off), `test_barrow_halls` 10/10, `test_region_entrances` 35/35, `test_valley_region_on` PASS, `test_region_callers` 15/15, `test_site_dungeon_build` 52/52, `_play` 15/15, `_entrance` 68/68, `_story` 76/76, `_plan` 61/61, `test_valley_site_dungeons_live_backend` 8/8, `test_ws8_valley_dungeon_combat` 6/6, `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69, theme_lint 0/0 at 13,067, l10n_lint 0/0, input_lint 0, raw_rng_lint 0, 0 SCRIPT ERROR; fork_drift refreshed.
+  - [NEEDS PC GPU REVIEW] each site level's mesh, materials and lights (built headless only, never seen on a GPU); entering a level not prefetched costs a 1-3 s build on the main thread.
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
