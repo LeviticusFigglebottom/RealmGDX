@@ -2959,11 +2959,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
 		action_toggle_map()
-	elif _dev_shortcuts and OS.is_debug_build() and _action_pressed(event, &"debug_toggle_hints", true):
-		# Ctrl+F1, a developer chord: checked before toggle_help, whose F1 would also match the press.
-		if hud != null:
-			hud.show_hints = not hud.show_hints
-			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	elif _action_pressed(event, &"toggle_help"):
 		if hud != null:
 			hud.toggle_help()
@@ -2980,14 +2975,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _action_pressed(event, &"weapon_slot_4"):
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
-		# G casts only with the staff in hand (spec 4.3 F); otherwise a short "no focus" shake.
-		# WS6: the bolt is the slot's Flame / Tide / Storm on MatterSim (ValleySpellCaster), not a generic arcane bolt.
-		if weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff":
-			action_cast_spell_bolt(1.0, _valley_spells().element_of(local_slot))
-		elif player_actor != null and player_actor.anim != null:
-			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
-	elif _action_pressed(event, &"cast_touch"):
-		action_cast_spell_touch()        # ws6b: the touch form, on its own key (no longer H, which toggles the hints)
+		# The cast key (G, pad LB), like the staff's own attack: the readied spell, a touch up close, a bolt further off.
+		action_cast_spell()
 	elif _action_pressed(event, &"spell_slot_1"):
 		action_select_spell(0)
 	elif _action_pressed(event, &"spell_slot_2"):
@@ -3597,11 +3586,37 @@ func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
 	spell_hud.bind(sp, local_slot, input_binder, func() -> bool:
 		return weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff")
 	spell_hud.blow_fn = func() -> bool: return staff_blow_wanted(false)
+	spell_hud.touch_fn = spell_touch_wanted
 	spell_hud.mount_on(hud_orchestrator)
 	return spell_hud
 
 
 ## Casts the slot's touch spell (kindle, douse, spark) at arm's reach toward the crosshair, staff in hand.
+## Reach of the touch form: what the crosshair rests on within this many metres of the staff takes the touch (kindle,
+## douse, spark); anything further off takes the bolt. One cast input, no separate touch key (Stage 3).
+const SPELL_TOUCH_REACH_M := 1.8
+
+
+## True when the readied spell should be the touch form: the crosshair rests on something within SPELL_TOUCH_REACH_M.
+func spell_touch_wanted() -> bool:
+	if player_actor == null:
+		return false
+	var shot := _solve_shot(34.0, 0.0, 0.4)
+	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= SPELL_TOUCH_REACH_M
+
+
+## The one cast: with the staff in hand, the readied spell as a touch up close or a bolt further off; without it, the
+## body's short "no focus" shake (spec 4.3 F).
+func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
+	if weapon_loadout == null or String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+		if player_actor != null and player_actor.anim != null:
+			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+		return {"ok": false, "why": "no staff in hand"}
+	if spell_touch_wanted():
+		return action_cast_spell_touch()
+	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
+
+
 func action_cast_spell_touch() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
@@ -3763,7 +3778,7 @@ func _tick_live_combat(dt: float) -> void:
 				action_fire_recurve_bow(maxf(0.45, _bow_draw_t))
 			elif not _staff_strikes(fsm):
 				_last_swing_id_resolved = fsm.swing_id
-				action_cast_spell_bolt(maxf(0.5, _staff_charge_t))
+				action_cast_spell(maxf(0.5, _staff_charge_t))     # a touch up close, else the bolt
 			else:                                  # the blow is the body's own physics ticks': _on_hero_strike
 				_set_staff_rig_charge(0.0)
 				_staff_charge_t = 0.0

@@ -534,7 +534,7 @@ func _resolve_tokens(t: String) -> String:
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt",
 		"{open_market}": "open_market"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "Q", "open_market": "the Market page"}
+		"heavy_attack": "hold left mouse", "cast_bolt": "G", "open_market": "the Market page"}
 	var out := t
 	for tok: String in map.keys():
 		if not out.contains(tok):

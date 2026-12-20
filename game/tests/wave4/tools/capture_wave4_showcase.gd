@@ -139,7 +139,6 @@ func _run() -> void:
 			if orch.notice_toast_bar != null:
 				orch.notice_toast_bar.set_suppressed(true)
 			if valley.hud != null:
-				valley.hud.show_hints = false
 				valley.hud.refresh(valley.session, valley.world, valley.current_camera_label(), false)
 
 	# ------------------------------------------------------------------

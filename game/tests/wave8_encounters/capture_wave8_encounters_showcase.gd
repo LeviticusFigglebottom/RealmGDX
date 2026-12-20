@@ -148,7 +148,6 @@ func _run() -> void:
 		valley.caption_strip.set_suppressed(true)
 		valley.caption_strip.visible = false
 	if valley.hud != null:
-		valley.hud.show_hints = false
 		valley.hud.set_suppressed(true)
 
 	# Run real simulator actions across all 3 roadside encounters so telemetry is 100% live!

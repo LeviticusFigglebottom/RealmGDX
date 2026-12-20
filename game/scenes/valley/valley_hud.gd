@@ -57,7 +57,6 @@ const CROSSHAIR_DOT := &"dot"        # first person, hands free
 const CROSSHAIR_AIM := &"aim"        # bow drawn or staff raised: ticks close in as spread falls
 
 var active_slot: int = 0
-var show_hints: bool = false
 var text_scale: float = 1.0
 var external_orchestrator_active: bool = false
 ## `16_9` keeps the clusters in the middle 16:9 of a wider screen; `full` spreads them to the safe edges.

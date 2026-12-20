@@ -204,7 +204,6 @@ func _run() -> void:
 				valley.caption_strip.set_suppressed(true)
 				valley.caption_strip.visible = false
 			if valley.hud != null:
-				valley.hud.show_hints = false
 				valley.hud.refresh(valley.session, valley.world, valley.current_camera_label(), false)
 			orch.sync_season_calendar_hud(true)
 

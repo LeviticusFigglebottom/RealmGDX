@@ -151,7 +151,6 @@ func _run() -> void:
 				"weather": "Music: %s (D Dorian · tx %d)" % [mstate, mtrans],
 			})
 			if valley.hud != null:
-				valley.hud.show_hints = false
 				valley.hud.refresh(valley.session, valley.world, valley.current_camera_label(), false)
 				valley.hud.show_toast("Theme: Prehistoric (Ochre & Flint) · AdaptiveMusic: %s · M9/M11/M13 Live" % mstate)
 			orch._layout_hud()

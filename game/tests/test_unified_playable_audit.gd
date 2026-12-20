@@ -248,7 +248,7 @@ func _test_2_main_menu_ux_and_direct_world_entry() -> void:
 	# Interactive screen navigation: Settings (35 prefs) -> Credits (CREDITS.md) -> Load -> Title
 	btn_set.pressed.emit()
 	await _render_frames(1)
-	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and menu.settings_widget_registry.size() == 40
+	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and menu.settings_widget_registry.size() == 43
 	var sv_prefs := menu.apply_and_save_settings()
 	btn_cred.pressed.emit()
 	await _render_frames(1)
@@ -799,7 +799,6 @@ func _run_forward_plus_capture() -> bool:
 		if valley.hud_orchestrator != null and valley.hud_orchestrator.onboarding_overlay != null:
 			valley.hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"capture_clean", true)
 		if valley.hud != null:
-			valley.hud.show_hints = false
 			valley.hud.refresh(valley.session, valley.world, valley.current_camera_label(), false)
 		# Trigger a real Chronicle deed (`burn_granary` -> urgency "now" BuildingBurned) so NoticeToastBar
 		# renders a live brass-bordered toast card cleanly underneath CalendarHud!

@@ -1,8 +1,9 @@
 extends SceneTree
 ## Slice gate S10's three valley items (docs/RELEASE_BUILD.md section 0.4), checked in the live Living Valley:
-##   V1  the touch spell is bound: with the staff in hand, a key event of `cast_touch` (its default from
-##       data/input/actions.json, Caps Lock since ws6b, not H) reaches the valley's caster for the local slot; the hints
-##       key (H, debug_toggle_hints) casts nothing; without the staff the touch key casts nothing
+##   V1  one cast, no separate touch key (Stage 3): with the staff in hand the cast key (cast_bolt) reaches the
+##       valley's caster for the local slot; it is the touch form when the crosshair rests on something within reach
+##       (looking down at the ground) and the bolt when it does not (looking out level); without the staff it casts
+##       nothing; H casts nothing; there is no cast_touch action and no hints toggle
 ##   V2  the witness sink is bound: ValleySpellCaster.deed_sink is the valley's deed presenter (on_matter_deed), so a
 ##       fire deed reaches ValleyDeeds' witnesses (test_valley_spell_deed checks what the sink is handed)
 ##   V3  one drawable per live site: with an overworld, the caster has its ValleySiteDraw bound (the hide and restore
@@ -71,37 +72,44 @@ func _run() -> void:
 		await physics_frame
 	_ok(lv.world != null and lv.player_actor != null, "the valley is up")
 
-	# V1: the touch key
+	# V1: one cast
 	var sp := lv._valley_spells()
 	var heard: Array = []
 	sp.cast_submitted.connect(func(ps_: int, _r: Dictionary) -> void: heard.append(["cast", ps_]))
 	sp.cast_refused.connect(func(ps_: int, _s: String, why: String) -> void: heard.append(["refused", ps_, why]))
-	var touch := _key_event(&"cast_touch")
-	var hints := _key_event(&"debug_toggle_hints")
-	if hints == null:
-		hints = _hints_event()
-	_ok(touch != null and touch.keycode != KEY_H and touch.physical_keycode != KEY_H,
-		"V1 cast_touch has a key of its own in the input map (%s), not H" % (OS.get_keycode_string(touch.keycode if touch.keycode != KEY_NONE else touch.physical_keycode) if touch != null else "none"))
+	var cast_ev := _key_event(&"cast_bolt")
+	_ok(cast_ev != null and not InputMap.has_action(&"cast_touch") and not InputMap.has_action(&"debug_toggle_hints"),
+		"V1 one cast key (%s); no cast_touch action and no hints toggle" % (OS.get_keycode_string(cast_ev.physical_keycode if cast_ev.physical_keycode != KEY_NONE else cast_ev.keycode) if cast_ev != null else "none"))
 	lv.action_select_weapon_slot(1)                 # the sword: no staff in hand
 	await physics_frame
-	if touch != null:
-		lv._unhandled_input(touch)
+	if cast_ev != null:
+		lv._unhandled_input(cast_ev)
 	await physics_frame
 	var without := heard.size()
 	var st := lv.action_select_weapon_slot(4)       # the staff
 	await physics_frame
 	lv.action_select_spell(0)                       # Flame
 	heard.clear()
-	lv._unhandled_input(hints)
+	lv._unhandled_input(_hints_event())
 	await physics_frame
-	var after_hints := heard.size()
-	if touch != null:
-		lv._unhandled_input(touch)
+	var after_h := heard.size()
+	if cast_ev != null:
+		lv._unhandled_input(cast_ev)
 	for _i in 3:
 		await physics_frame
 	var mine := heard.filter(func(h: Array) -> bool: return int(h[1]) == lv.local_slot)
-	_ok(String(st.get("archetype", "")) == "spell_staff" and without == 0 and after_hints == 0 and mine.size() == 1,
-		"V1 the touch key casts for slot %d with the staff in hand (%s); none without it (%d), none from H (%d)" % [lv.local_slot, str(heard), without, after_hints])
+	_ok(String(st.get("archetype", "")) == "spell_staff" and without == 0 and after_h == 0 and mine.size() == 1,
+		"V1 the cast key casts for slot %d with the staff in hand (%s); none without it (%d), none from H (%d)" % [lv.local_slot, str(heard), without, after_h])
+	var pc = lv.player_ctrl
+	pc.cam_pitch = -1.45                             # looking down at the ground at the hero's feet
+	await physics_frame
+	await physics_frame
+	var down := lv.spell_touch_wanted()
+	pc.cam_pitch = 0.05                              # looking out over the valley
+	await physics_frame
+	await physics_frame
+	var level := lv.spell_touch_wanted()
+	_ok(down and not level, "V1 the cast is the touch form at what is within reach (down: %s) and the bolt further off (level: %s)" % [down, level])
 
 	# V2: the witness sink
 	var sink: Callable = sp.deed_sink

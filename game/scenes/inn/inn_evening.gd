@@ -3293,10 +3293,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			send(&"take_item", {"from": int(bubble.props.takings.owner), "item": "takings"})
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"cast_bolt"):
-		cast(false)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"cast_touch"):
-		cast(true)
+		cast_readied()                  # one cast key: a touch at what is in reach, else the bolt (Stage 3)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"spell_slot_1"):
 		spell = 0
@@ -3324,6 +3321,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Casts the selected substance: the bolt at whatever the crosshair is on (a world point), or a touch.
+## Reach of the touch form, from the eye: what the crosshair rests on within this takes the touch, else the bolt.
+const TOUCH_REACH_FROM_EYE_M := 2.4
+
+
+## The one cast: the readied spell's touch form at what is within reach under the crosshair, else its bolt.
+func cast_readied() -> void:
+	var eye := pc.cam.global_position
+	var fwd := -pc.cam.global_basis.z
+	var q := PhysicsRayQueryParameters3D.create(eye, eye + fwd * TOUCH_REACH_FROM_EYE_M, 1 | RigActor.ACTOR_LAYER)
+	q.exclude = [pc.actor.get_rid()]
+	cast(not get_world_3d().direct_space_state.intersect_ray(q).is_empty())
+
+
 func cast(touch: bool) -> void:
 	var sp: Dictionary = SPELLS[spell]
 	var eye := pc.cam.global_position
