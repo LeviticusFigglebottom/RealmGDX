@@ -1,6 +1,6 @@
 # Cloud Duet Status (Remote Linux Cloud Sessions)
 
-Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `fc59f761`; Wave 9-10 handoffs synced).
+Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `4a8b5974`; Wave 11 handoffs synced).
 
 ## Now
 
@@ -12,6 +12,11 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 | `claude/duet-{f-settlements,k-dungeons,d-entrances,config-reach,viewmodels}` | `a56b7818`, `335a6d5d`, `d4c9c7a8`, `5ce8f48b`, `240e39ff` | *(all merged into `duet-integration` `02932a72`)* | **`MERGED onto overhaul-integration (via 21eaf4d2)`** | All verified on Windows `f7b602b8` above. | Superseded by `origin/claude/overhaul-integration` (`f7b602b8`). |
 
 ## Log
+
+### 2026-12-20 ~01:25 ET — Wave 11: Loop #10 M12-to-World Causal Ripples & One-Purse Sync Across All 66 Sims + 31-Model Multi-Theme (`fantasy`+`prehistoric`) & G-35 Locale Gate + Certified EXE (`4a8b5974`)
+- **Loop #10 (`on_m12_hub_action`):** Unified all 6 M12 hub command handlers (`&"institution_action"`, `&"enterprise_action"`, `&"civic_martial_action"`, `&"artisan_action"`, `&"agrarian_action"`, `&"court_spectacle_action"`) into `ValleyCausalRipples` (`test_m12_hub_world_ripples_e2e` **`30/30` PASS**, `0` orphans): single-deduction `ValleyPurse` coin sync, `ValleySurfaces.market` supply pulses, lawful & clandestine `FactionLedger` + `CompanionParty` standing shifts, guarded `NoticeFeed` surfacing, `deed_history`, lazy-safe `WorldCodexModel` discoveries, and G-40 telemetry.
+- **All-31-Model Multi-Theme & G-35/CVD Verification Gate (`test_all_31_models_multi_theme_and_l10n` `25/25` PASS, `0` orphans):** Verified ALL **31/31** `UiPanelModel` classes simultaneously under BOTH `fantasy` (`1,214` CVD statuses across `7,285` nodes) AND `prehistoric` (`1,216` CVD statuses across `7,333` nodes), live `fr_ca->fr->en` G-35 locale pack override on `slot 1` vs English `slot 0`, and `0/66` lazy M12 mount leaks.
+- **Re-Certified Windows Release EXE (`4a8b5974`):** `dist/RealmGDX-windows-x86_64.zip` (**`113.89 MB`**, `344/344` SHA-256, `8/8` smoke, `8/8` `flow_probe`, `0` errors), `test_shipped_cache_fresh` **`2/2`**, `test_theme_fantasy_digest` **`4/4`**, `merge-tree` vs `prod-people` & `cloud-d-shape`: **0 conflicts**.
 
 ### 2026-12-20 ~01:05 ET — Waves 9–10: 66/66 (100%) Standalone M12 Sims Across 6 Hubs, 31/31 UiPanelModels, 198 Live Knobs (87.0% Schema), 70/70 CI & Certified EXE (`fc59f761`)
 - **Live Config Reach (`80d86e9c`, `735fc389`):** Wired & promoted **+31 live runtime knobs** (Wave 9C +18 society/factions/roads/audio `27/27`, Wave 10C +13 culture/biomes/site-dungeon/firebreak/siege/arms `22/22`) -> **`198 live, 82 chronicle, 42 pending` (`280/322 = 87.0%` schema reach; `253` menu-offered / `266` region-on, `0` errors, `7` W1)** while keeping `test_theme_fantasy_digest` **`4/4`** and `test_shipped_cache_fresh` **`2/2`** bit-exact.
