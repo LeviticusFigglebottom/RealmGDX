@@ -1,5 +1,9 @@
 # RealmGDX — Master Continuity Handoff & Full-Game Blueprint for Lead Claude Code Session
 
+> **CLOUD DUET REMOTE PROGRESS (2026-12-20 ~09:10 ET, maintained by the remote Cloud Duet session):**
+> - All five Duet tracks are done: `duet-integration` and `duet-worldgen-rebase` landed on this spine (`21eaf4d2`, `d72eaaf5`), Track 5 landed from the PC (`f7b602b8`).
+> - **`origin/claude/duet-l-all-wired` is now `b02b7570`:** integration `4a8b5974` merged in, **0 conflicts**, shipped caches rebaked (content byte-equal), all Linux gates green except the 2 known look/terrain gates. Left for the PC: the `realm_voxel` DLL rebuild (KERNEL_ABI 2->3) and the GPU review. Details: `docs/CLOUD_DUET_HANDOFF.md` §6.
+
 > **LATEST INTEGRATION STATUS (2026-12-20 ~01:25 ET — Wave 11 Complete: 66/66 = 100% Standalone M12 Sims Live-Unified w/ 10-Loop World Ripples & One-Purse Sync, 31/31 Multi-Theme `UiPanelModel`s, 198 Live Config Knobs / 87.0% Schema, Full CI Green & Certified Windows Release EXE — Read First When Local PC Claude Resumes!):**
 > - **Active Integration Tip (`origin/claude/overhaul-integration`):** **`4a8b5974`** *(+ this docs-sync commit; `main` untouched at `6fac1e09`)*.
 > - **START HERE ON RESUME:** Read **`docs/CLAUDE_VISUAL_HOOKUP_MAP.md`** (complete **31-model** UI skeleton table covering **100% / 66/66** standalone M12 sims + 10-loop causal ripples, live backend/CommandBus routes, exact creative-freedom-preserving visual/tangible deferral map, 14-file `SLOT %d`/dev-jargon scrub list, honest remaining spec gaps, and Phase A -> Phase B roadmap) alongside **`docs/CLOUD_DUET_HANDOFF.md`** §0 & §6 (branch ledger + Track 4 diagnoses).
