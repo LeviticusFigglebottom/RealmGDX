@@ -87,7 +87,9 @@ func _run() -> void:
 	alone.prepare(rg.seed_val, vw.landscape.biome_id, true)
 	_ok(alone.voxel_field != null and bel.digest() == alone.voxel_field.digest(), "Belorgard's field digest with the region on equals Belorgard built alone (%s)" % bel.digest())
 	# The field cache shipped in the package (core/shipped_cache.gd) is keyed by what the field holds: with the region
-	# on and off Belorgard finds the same file, and its cells are the ones a fresh build computes.
+	# on and off Belorgard names the same shipped file, and its cells are the ones a fresh build computes. A user cache
+	# left by an earlier run is read before the shipped file (VoxelTerrainField.build), so whether this run READ the
+	# shipped copy depends on the machine; the check therefore reads the shipped file itself and compares its cells.
 	var shipped_on := bool(bel.build_steps.get("shipped", false))
 	var shipped_off := bool(alone.voxel_field.build_steps.get("shipped", false))
 	var had_nf := OS.get_environment("REALM_NO_FIELD_CACHE")
@@ -99,8 +101,16 @@ func _run() -> void:
 	OS.set_environment("REALM_NO_FIELD_CACHE", had_nf)
 	OS.set_environment("REALM_NO_SHIPPED_CACHE", had_ns)
 	var want_ship := had_nf == "" and had_ns == "" and FileAccess.file_exists("res://shipped_cache/manifest.json") and rg.seed_val == 1
-	_ok(fresh.voxel_field != null and fresh.voxel_field.digest() == bel.digest() and not bool(fresh.voxel_field.build_steps.get("shipped", false)) and (not want_ship or (shipped_on and shipped_off)),
-		"Belorgard's shipped field cache is used with the region on (%s) and off (%s), and equals the field built fresh (%s)" % [shipped_on, shipped_off, fresh.voxel_field.digest() if fresh.voxel_field != null else "-"])
+	var ship_path := (preload("res://core/shipped_cache.gd")).find("field", bel.ship_identity) if want_ship else ""
+	var ship_digest := "-"
+	if ship_path != "":
+		var probe := VoxelTerrainField.new()
+		if probe._cache_read(ship_path):
+			ship_digest = probe.digest()
+	var fresh_digest := fresh.voxel_field.digest() if fresh.voxel_field != null else "-"
+	var same_id := bel.ship_identity != "" and bel.ship_identity == alone.voxel_field.ship_identity
+	_ok(fresh.voxel_field != null and fresh_digest == bel.digest() and not bool(fresh.voxel_field.build_steps.get("shipped", false)) and (not want_ship or (same_id and ship_digest == fresh_digest)),
+		"Belorgard's shipped field cache is the one named with the region on and off (%s), and its cells equal the field built fresh (%s; shipped %s; read this run: on %s, off %s, %s and %s)" % [same_id, fresh_digest, ship_digest, shipped_on, shipped_off, bel.source_key, alone.voxel_field.source_key])
 	fresh = null
 	alone = null
 	var n_side := design.page_max - design.page_min + 1

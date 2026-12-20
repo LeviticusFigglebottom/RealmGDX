@@ -284,6 +284,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan = M5StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		else:
 			plan = M4StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		if String(ctx.get("variant", "")) != "":
+			plan["variant"] = StringName(String(ctx["variant"]))   # a builder's own variant (a plain run of town wall)
 		if ctx.has("wealth"):
 			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
 			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).

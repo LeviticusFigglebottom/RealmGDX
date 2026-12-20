@@ -13,6 +13,7 @@ extends SceneTree
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const D := preload("res://world/region/region_design.gd")
+const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 
 var design: RegionDesign
 
@@ -77,6 +78,24 @@ func _summary(rec: Dictionary) -> void:
 	for b: Dictionary in rec["buildings"]:
 		types[b["role"] + ":" + b["type"]] = int(types.get(b["role"] + ":" + b["type"], 0)) + 1
 	print("    buildings %s; plots refused %s" % [str(types), str(rec.get("misses", {}))])
+	if rec.has("tier"):
+		var by_d := {}
+		for b2: Dictionary in rec["buildings"]:
+			by_d[String(b2.get("district", "-"))] = int(by_d.get(String(b2.get("district", "-")), 0)) + 1
+		var wt := {}
+		for w: Dictionary in rec.get("walls", []):
+			var wk := String(w["type"]) + (" gate" if bool(w["gate"]) else "")
+			wt[wk] = int(wt.get(wk, 0)) + 1
+		var keys := {}
+		var parts_n := 0
+		for st9: Dictionary in design.sites:
+			if String(st9.get("settlement", "")) == String(rec["id"]):
+				for p9: Dictionary in st9["parts"]:
+					if String(p9["kind"]) == "structure":
+						keys[CraftJob.key_of(p9)] = true
+						parts_n += 1
+		print("    TOWN tier %s layout %s net %s streets %d; districts %s; walls %s; %d structures, %d prefabs to grow" % [rec["tier"], rec["layout"], rec["net"],
+			(rec["streets"] as Array).size(), str(by_d), str(wt), parts_n, keys.size()])
 
 
 func _shade(h: float, base: Color) -> Color:
@@ -98,6 +117,18 @@ func _picture(rec: Dictionary, path: String, m: float, span: float) -> void:
 	var o := PackedFloat64Array()
 	o.resize(RegionDesign.O_N)
 	var pads: PackedFloat64Array = design.site_pads
+	# Pads by 8 m cell of the picture (a town has thousands: each pixel tests only its cell's), kept in order.
+	var cells := {}
+	for p0 in range(0, pads.size(), 8):
+		var rr0 := maxf(pads[p0 + 2], maxf(pads[p0 + 5], pads[p0 + 6]))
+		for cx0 in range(int(floor((pads[p0] - rr0 - x0) / 8.0)), int(floor((pads[p0] + rr0 - x0) / 8.0)) + 1):
+			for cz0 in range(int(floor((pads[p0 + 1] - rr0 - z0) / 8.0)), int(floor((pads[p0 + 1] + rr0 - z0) / 8.0)) + 1):
+				var ck := Vector2i(cx0, cz0)
+				if not cells.has(ck):
+					cells[ck] = PackedInt32Array()
+				var arr: PackedInt32Array = cells[ck]
+				arr.append(p0)
+				cells[ck] = arr
 	for j in n:
 		for i in n:
 			var x := x0 + (float(i) + 0.5) * m
@@ -111,7 +142,7 @@ func _picture(rec: Dictionary, path: String, m: float, span: float) -> void:
 			if ri.x < 0.0:
 				col = Color(0.2, 0.35, 0.7)
 			# The site pads (last one wins, as in the cell pass).
-			for p in range(0, pads.size(), 8):
+			for p: int in cells.get(Vector2i(int(floor((x - x0) / 8.0)), int(floor((z - z0) / 8.0))), PackedInt32Array()):
 				var dx := x - pads[p]
 				var dz := z - pads[p + 1]
 				var inside := false
@@ -147,7 +178,24 @@ func _picture(rec: Dictionary, path: String, m: float, span: float) -> void:
 		elif String(b["role"]) == "inn":
 			col2 = Color(0.85, 0.2, 0.2)
 		_rect(img, px.call(bp - wh), px.call(bp + wh), col2, false)
+		if b.has("district"):
+			# the district as a frame round the plot: market gold, craft brown, noble purple, temple white, slum grey,
+			# docks blue, garrison red, palace magenta, anything else cyan
+			var dc: Color = {"market": Color(0.95, 0.8, 0.1), "craft": Color(0.5, 0.3, 0.1), "noble": Color(0.55, 0.2, 0.75),
+				"temple": Color(1, 1, 1), "slum": Color(0.35, 0.35, 0.35), "docks": Color(0.1, 0.4, 0.9), "garrison": Color(0.8, 0.1, 0.1),
+				"palace": Color(0.9, 0.1, 0.7)}.get(String(b["district"]), Color(0.1, 0.8, 0.8))
+			var g := Vector2(1.0, 1.0)
+			_frame(img, px.call(bp - wh.abs() - g), px.call(bp + wh.abs() + g), dc)
 		_dot(img, px.call(b["door"]), Color(0, 0, 0), 2)
+	for w2: Dictionary in rec.get("walls", []):
+		var whh: Vector2 = w2["half"]
+		_rect(img, px.call((w2["pos"] as Vector2) - whh), px.call((w2["pos"] as Vector2) + whh),
+			Color(0.6, 0.25, 0.15) if bool(w2["gate"]) else (Color(0.2, 0.2, 0.22) if String(w2["type"]) != "wall_tower" else Color(0.1, 0.1, 0.1)), false)
+	for ds: Dictionary in rec.get("districts", []):
+		var ap: Vector2i = px.call(ds["anchor"])
+		for d2 in range(-10, 11):
+			_dot(img, ap + Vector2i(d2, d2), Color(1, 0.2, 0.6), 1)
+			_dot(img, ap + Vector2i(d2, -d2), Color(1, 0.2, 0.6), 1)
 	for st: Dictionary in design.sites:
 		if String(st.get("settlement", "")) != String(rec["id"]):
 			continue
@@ -161,6 +209,15 @@ func _picture(rec: Dictionary, path: String, m: float, span: float) -> void:
 			_dot(img, sc + Vector2i(d, 0), Color(1, 1, 1), 0)
 			_dot(img, sc + Vector2i(0, d), Color(1, 1, 1), 0)
 	img.save_png(path)
+
+
+func _frame(img: Image, a: Vector2i, b: Vector2i, col: Color) -> void:
+	for x in range(mini(a.x, b.x), maxi(a.x, b.x) + 1):
+		_dot(img, Vector2i(x, a.y), col, 0)
+		_dot(img, Vector2i(x, b.y), col, 0)
+	for y in range(mini(a.y, b.y), maxi(a.y, b.y) + 1):
+		_dot(img, Vector2i(a.x, y), col, 0)
+		_dot(img, Vector2i(b.x, y), col, 0)
 
 
 func _dot(img: Image, p: Vector2i, col: Color, r: int) -> void:

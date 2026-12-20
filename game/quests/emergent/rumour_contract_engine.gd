@@ -348,6 +348,7 @@ class InvestigationCase extends RefCounted:
 
 var world_seed: int = 1
 var current_tick: int = TICKS_PER_DAY * 30
+var systems_rumor_delay_enabled: bool = true  # schema: systems.rumor_delay (bool, default true)
 var chronicle_bound: bool = false
 var chronicle_events_scanned: int = 0
 var chronicle_situations_scanned: int = 0
@@ -380,6 +381,28 @@ func _init(p_world_seed: int = 1, p_tick: int = TICKS_PER_DAY * 30) -> void:
 	world_seed = p_world_seed
 	current_tick = p_tick
 	ensure_commands_registered()
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("systems.rumor_delay"):
+		systems_rumor_delay_enabled = bool(overrides["systems.rumor_delay"])
+
+
+## Computes deterministic rumour propagation travel delay in game days between settlements.
+## Returns 0 (instant arrival) when `systems.rumor_delay` is false, and `maxi(1, ...)` when true.
+func effective_rumour_travel_days(distance_km: float, base_days: int = 3) -> int:
+	if not systems_rumor_delay_enabled:
+		return 0
+	var safe_dist := maxf(0.0, distance_km) if is_finite(distance_km) else 0.0
+	var safe_base := maxi(0, base_days)
+	var travel_extra := int(round(safe_dist / 15.0))
+	return maxi(1, safe_base + travel_extra)
+
+
+func compute_rumour_arrival_tick(origin_tick: int, distance_km: float, base_days: int = 3) -> int:
+	return origin_tick + effective_rumour_travel_days(distance_km, base_days) * TICKS_PER_DAY
 
 
 static func ensure_commands_registered() -> bool:
@@ -2072,6 +2095,8 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"innocent_harm_log": innocent_harm_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
+	if not systems_rumor_delay_enabled:
+		body["systems_rumor_delay_enabled"] = false
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -2151,6 +2176,7 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 
 	world_seed = int(d.get("world_seed", 1))
 	current_tick = int(d.get("current_tick", TICKS_PER_DAY * 30))
+	systems_rumor_delay_enabled = bool(d.get("systems_rumor_delay_enabled", true))
 	chronicle_bound = bool(d.get("chronicle_bound", false))
 	chronicle_events_scanned = int(d.get("chronicle_events_scanned", 0))
 	chronicle_situations_scanned = int(d.get("chronicle_situations_scanned", 0))

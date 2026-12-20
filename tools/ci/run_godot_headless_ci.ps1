@@ -85,6 +85,13 @@ $godotSuites = @(
     @{ Name = "test_config_seed_worlds"; Script = "res://tests/config_live/test_config_seed_worlds.gd" },
     @{ Name = "test_config_region_reach"; Script = "res://tests/config_live/test_config_region_reach.gd" },
     @{ Name = "test_config_live_phase_b_reach"; Script = "res://tests/config_live/test_config_live_phase_b_reach.gd" },
+    @{ Name = "test_config_live_wave6_reach"; Script = "res://tests/config_live/test_config_live_wave6_reach.gd" },
+    @{ Name = "test_config_live_wave7a_world_systems"; Script = "res://tests/config_live/test_config_live_wave7a_world_systems.gd" },
+    @{ Name = "test_config_live_wave7b_gameplay_rules"; Script = "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd" },
+    @{ Name = "test_config_live_wave8a_magic_history"; Script = "res://tests/config_live/test_config_live_wave8a_magic_history.gd" },
+    @{ Name = "test_config_live_wave8b_world_rules"; Script = "res://tests/config_live/test_config_live_wave8b_world_rules.gd" },
+    @{ Name = "test_config_live_wave9_society_factions"; Script = "res://tests/config_live/test_config_live_wave9_society_factions.gd" },
+    @{ Name = "test_config_live_wave10_culture_biomes_world"; Script = "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
@@ -93,6 +100,23 @@ $godotSuites = @(
     @{ Name = "test_hud_layout"; Script = "res://ui/tests/test_hud_layout.gd" },
     @{ Name = "test_hub_window_rule"; Script = "res://ui/tests/test_hub_window_rule.gd" },
     @{ Name = "test_hub_empty_states"; Script = "res://ui/tests/test_hub_empty_states.gd" },
+    # Track 3b: headless panel models for the Wave 4 screens (M7/M8/M9/M10/M11) on a live two-slot valley.
+    @{ Name = "test_panel_models"; Script = "res://ui/models/tests/test_panel_models.gd" },
+    # Full production-slice headless UI panel skeleton (all 31 UiPanelModel classes + 66/66 M12 hubs + causal ripples + Format-3 extended save).
+    @{ Name = "test_production_slice_models"; Script = "res://ui/models/tests/test_production_slice_models.gd" },
+    @{ Name = "test_extended_panel_models"; Script = "res://ui/models/tests/test_extended_panel_models.gd" },
+    @{ Name = "test_institutional_realm_hub"; Script = "res://world/institutions/tests/test_institutional_realm_hub.gd" },
+    @{ Name = "test_realm_enterprise_hub"; Script = "res://world/enterprise/tests/test_realm_enterprise_hub.gd" },
+    @{ Name = "test_realm_civic_martial_hub"; Script = "res://world/civic_martial/tests/test_realm_civic_martial_hub.gd" },
+    @{ Name = "test_realm_artisans_hub"; Script = "res://world/artisans/tests/test_realm_artisans_hub.gd" },
+    @{ Name = "test_realm_agrarian_hub"; Script = "res://world/agrarian/tests/test_realm_agrarian_hub.gd" },
+    @{ Name = "test_realm_court_spectacle_hub"; Script = "res://world/court_spectacle/tests/test_realm_court_spectacle_hub.gd" },
+    @{ Name = "test_full_production_slice_skeleton_e2e"; Script = "res://ui/models/tests/test_full_production_slice_skeleton_e2e.gd" },
+    @{ Name = "test_all_31_models_multi_theme_and_l10n"; Script = "res://ui/models/tests/test_all_31_models_multi_theme_and_l10n.gd" },
+    @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },
+    @{ Name = "test_valley_router_purse_complete"; Script = "res://scenes/valley/tests/test_valley_router_purse_complete.gd" },
+    @{ Name = "test_valley_causal_ripples"; Script = "res://scenes/valley/tests/test_valley_causal_ripples.gd" },
+    @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },
     # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
     # P5 character creator's pages.
     @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
@@ -141,6 +165,8 @@ $godotSuites = @(
     @{ Name = "test_valley_crime_chain"; Script = "res://scenes/valley/tests/test_valley_crime_chain.gd" },
     @{ Name = "test_valley_quest_board"; Script = "res://scenes/valley/tests/test_valley_quest_board.gd" },
     @{ Name = "test_valley_deeds_live"; Script = "res://scenes/valley/tests/test_valley_deeds_live.gd" },
+    @{ Name = "test_bandit_captain_notice"; Script = "res://scenes/valley/tests/test_bandit_captain_notice.gd" },
+    @{ Name = "test_valley_region_on"; Script = "res://scenes/valley/tests/test_valley_region_on.gd" },
     @{ Name = "test_directive_desk_live"; Script = "res://world/realm/tests/test_directive_desk_live.gd" },
     @{ Name = "test_m4_proof_live_clock"; Script = "res://scenes/valley/tests/test_m4_proof_live_clock.gd" },
     @{ Name = "test_crime_chain"; Script = "res://people/tests/test_crime_chain.gd" },
@@ -264,7 +290,13 @@ $godotSuites = @(
     # G-41 automated headless gameplay QA & random-moment Format-3 save-fuzz bot.
     @{ Name = "test_qa_first_hour_and_save_fuzz_bot"; Script = "res://tests/qa/test_qa_first_hour_and_save_fuzz_bot.gd" },
     # G-36 100-year save-at-scale budget, bit-flip CRC corruption recovery, ironman lock & legacy Format-2 migration.
-    @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" }
+    @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" },
+    # Track 2 / Track 5 pure-backend headless coverage (start.place, SiteDungeonSave+Roster, G-35 l10n packs, M12 132-structure planner, M13 SDK scaffold).
+    @{ Name = "test_settlement_start"; Script = "res://world/settlement/tests/test_settlement_start.gd" },
+    @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
+    @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
+    @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
+    @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" }
 )
 
 if ($Profile -eq "full") {

@@ -20,7 +20,14 @@ const _JourneyStart = preload("res://scenes/valley/journey_start.gd")
 const _JourneyKnobs = preload("res://core/journey_knobs.gd")
 const _M9Bridge = preload("res://magic/valley_m9_spell_bridge.gd")
 const _SimRouter = preload("res://scenes/valley/valley_sim_command_router.gd")
+const _CausalRipples = preload("res://scenes/valley/valley_causal_ripples.gd")
 const _AdaptiveMusic = preload("res://polish/adaptive_music.gd")
+const _InstitutionalRealmHub = preload("res://world/institutions/institutional_realm_hub.gd")
+const _RealmEnterpriseHub = preload("res://world/enterprise/realm_enterprise_hub.gd")
+const _RealmCivicMartialHub = preload("res://world/civic_martial/realm_civic_martial_hub.gd")
+const _RealmArtisansHub = preload("res://world/artisans/realm_artisans_hub.gd")
+const _RealmAgrarianHub = preload("res://world/agrarian/realm_agrarian_hub.gd")
+const _RealmCourtSpectacleHub = preload("res://world/court_spectacle/realm_court_spectacle_hub.gd")
 
 const GOOD_ORDER: Array[StringName] = [
 	&"grain", &"meat_fish", &"timber", &"stone",
@@ -90,8 +97,38 @@ var hub_m8: M8Session = null
 var hub_cc: CcSession = null
 var maritime_sim: MaritimeShippingSim = null
 var shipyard_sim: ShipyardArmadaSim = null
+var campcraft_sim: CampcraftHearthSim = null
+var gather_sim: SgSession = null
+var election_sim: ElectionCampaignSim = null
 var _staged_maritime_state: Dictionary = {}
 var _staged_shipyard_state: Dictionary = {}
+var _staged_campcraft_state: Dictionary = {}
+var _staged_gather_state: Dictionary = {}
+var _staged_election_state: Dictionary = {}
+var _gather_seq_by_slot: Dictionary = {}
+var _staged_extended: Dictionary = {}
+## Extended pure-headless subsystems wired onto ValleySession (lazy-initialized on first use; persisted via ValleyExtendedSave).
+var heist_sim: LockpickTrapStealthSim = null
+var codex: WorldCodexModel = null
+var horsemanship_sim: HorsemanshipStablesSim = null
+var retinue_sim: CompanionRetinueSim = null
+var ecology_sim: WildlifeEcologySim = null
+var puzzle_engine: DungeonPuzzleEngine = null
+var boss_sim: BossEncounterSim = null
+var astronomy_sim: AstronomyOmensSim = null
+var lair_sim: LairSim = null
+var institutions_hub: Object = null
+var enterprise_hub: Object = null
+var civic_martial_hub: Object = null
+var artisans_hub: Object = null
+var agrarian_hub: Object = null
+var court_spectacle_hub: Object = null
+var autosave_manager: AutosaveManager = null
+var prefs_store: ClientPrefsStore = null
+var input_binder: InputBinder = null
+var telemetry: BalanceTelemetryLog = null
+var hardship_imprints_by_slot: Dictionary = {}   # player_slot: int -> {events, traits, barks, imprint}
+var _data_packs_fingerprint_loaded: String = ""
 ## P5: the realm's directive desk (raise/lower taxes, seek peace, muster, raise walls), built on first use.
 var _directive_desk: DirectiveDesk = null
 ## P5: the Council page's notables and rank-gated political verbs (built with the hub models).
@@ -101,6 +138,12 @@ var sim_router: _SimRouter = null
 var _quest_data_theme_id: String = ""
 var music_director: AdaptiveMusicDirector = null
 var _owns_music_director: bool = false
+## Site dungeons (docs/slice/site-dungeons/WIRING.md items 1-4): cached live Chronicle / region roster
+## and per-(slot, site_id) notice-surfacing dedup ledger (pure headless; no 3D or rendering).
+var site_dungeon_roster: Dictionary = {}
+var _site_dungeon_hooks_surfaced: Dictionary = {}
+## Per-slot fast-travel & road-encounter log (persisted per slot in TRVL; capped to 32 entries per slot).
+var travel_history_by_slot: Dictionary = {}
 
 
 func _init() -> void:
@@ -115,6 +158,11 @@ func _init() -> void:
 func release() -> void:
 	_p5_jobs.clear()
 	_p5_stop_pump()
+	site_dungeon_roster = {}
+	_site_dungeon_hooks_surfaced = {}
+	travel_history_by_slot = {}
+	hardship_imprints_by_slot = {}
+	_staged_extended = {}
 	if music_director != null and is_instance_valid(music_director):
 		if _owns_music_director:
 			music_director.teardown(true)
@@ -141,6 +189,25 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	swim = SwimController.new()
 	weather_sim = WeatherClimateSim.new(seed_val, "temperate_meadow", 720, true)
 	weather_override_state = ""
+	telemetry = BalanceTelemetryLog.new(false, seed_val)
+	hardship_imprints_by_slot = {}
+	_staged_extended = {}
+	_data_packs_fingerprint_loaded = ""
+	heist_sim = null
+	codex = null
+	horsemanship_sim = null
+	retinue_sim = null
+	ecology_sim = null
+	puzzle_engine = null
+	boss_sim = null
+	astronomy_sim = null
+	lair_sim = null
+	institutions_hub = null
+	enterprise_hub = null
+	civic_martial_hub = null
+	artisans_hub = null
+	agrarian_hub = null
+	court_spectacle_hub = null
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
 	_ledger_adapter = ValleyEconomySave.LedgerAdapter.new(self)
@@ -156,6 +223,10 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
+	site_dungeon_roster = {}
+	_site_dungeon_hooks_surfaced = {}
+	travel_history_by_slot = {}
 
 
 func _wire_live_hooks() -> void:
@@ -173,8 +244,14 @@ func _wire_live_hooks() -> void:
 		livelihoods.bind_chronicle(chronicle)
 		livelihoods.needs_disease.needs_sim = needs
 		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
+		if swim != null and livelihoods.water_field != null and not swim.water_query.is_valid():
+			swim.water_query = Callable(livelihoods.water_field, &"surface_y")
 	if m13_session != null:
 		m13_session.attach_notice_feed(notice_feed)
+		if hub_notables != null:
+			m13_session.bind_notables(hub_notables, hub_political)
+		if hub_m8 != null and hub_m8.travel != null:
+			m13_session.bind_travel(hub_m8.travel)
 	if post_m14 != null:
 		post_m14.notice_feed = notice_feed
 		post_m14.religion.notice_feed = notice_feed
@@ -184,6 +261,7 @@ func _wire_live_hooks() -> void:
 		if m9_world != null:
 			post_m14.law_morph = m9_world.caster_law_morph
 			post_m14.mind_magic.law_morph = m9_world.caster_law_morph
+	_sync_purse_mirrors()
 
 
 func _rebuild_m9_m11_m13(seed_val: int) -> void:
@@ -212,15 +290,61 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 	hub_cc = null
 	maritime_sim = null
 	shipyard_sim = null
+	campcraft_sim = null
+	gather_sim = null
+	election_sim = null
 	_staged_maritime_state = {}
 	_staged_shipyard_state = {}
+	_staged_campcraft_state = {}
+	_staged_gather_state = {}
+	_staged_election_state = {}
+	_gather_seq_by_slot = {}
 	hub_notables = null
 	hub_political = null
 	if purse == null:
 		purse = ValleyPurse.new()
 	purse.bind(surfaces, m9_world.item_ledger, progression)
+	_sync_purse_mirrors()
 	_post_m14_seeded = false
 	_post_m14_epoch_captured = false
+
+
+func _sync_purse_mirrors() -> void:
+	if purse == null:
+		return
+	purse.bind_extended({
+		"hub_m8": hub_m8,
+		"maritime": maritime_sim,
+		"shipyard": shipyard_sim,
+		"hub_cc": hub_cc,
+		"family": livelihoods.family if livelihoods != null else null,
+		"political": hub_political,
+		"m13_civic": m13_session.civic_mod if m13_session != null else null,
+	})
+
+
+## Syncs SwimController carried armour mass for `player_slot` from equipped ItemLedger / M9ArmourMaterials gear.
+func sync_swim_armour_mass(player_slot: int) -> float:
+	if swim == null or not swim.has_slot(player_slot):
+		return 0.0
+	var mass_kg := 0.0
+	if m9_world != null and m9_world.item_ledger != null and m9_world.item_ledger.is_slot_active(player_slot):
+		var st := m9_world.item_ledger.slot_state(player_slot)
+		var eq: Variant = st.get("equipped", {})
+		if eq is Dictionary:
+			for slot_key: Variant in (eq as Dictionary).keys():
+				var iid := int((eq as Dictionary)[slot_key])
+				if iid > 0:
+					var it: ItemModel = m9_world.item_ledger.get_item(player_slot, iid)
+					if it != null:
+						mass_kg += maxf(0.0, float(it.weight_kg))
+	if mass_kg <= 0.0 and m9_world != null and m9_world.armour != null and m9_world.armour.has_slot(player_slot):
+		var a_st := m9_world.armour.get_slot_armour(player_slot)
+		var pieces: Variant = a_st.get("pieces", {})
+		if pieces is Dictionary:
+			mass_kg = float((pieces as Dictionary).size()) * 2.5
+	swim.set_armour_mass(player_slot, clampf(mass_kg, 0.0, 60.0))
+	return mass_kg
 
 
 func set_theme_id(p_theme_id: String) -> String:
@@ -391,6 +515,9 @@ func sync_weather_to_world(biome_override: String = "", tick_override: int = -1,
 	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
+		var wov := _JourneyKnobs.overrides_of(self)
+		if not wov.is_empty() and weather_sim.has_method(&"apply_knobs"):
+			weather_sim.call(&"apply_knobs", wov)
 	var bmeta := weather_sim.get_biome_meta(target_biome)
 	if bool(bmeta.get("surface_precipitation_blocked", false)):
 		weather_sim.current_tick = maxi(0, target_tick)
@@ -413,6 +540,9 @@ func set_weather_mode(mode_raw: String) -> Dictionary:
 	var mode := mode_raw.strip_edges().to_lower()
 	if weather_sim == null:
 		weather_sim = WeatherClimateSim.new(world_seed, active_hamlet_biome(), _current_chronicle_tick(), true)
+		var wov2 := _JourneyKnobs.overrides_of(self)
+		if not wov2.is_empty() and weather_sim.has_method(&"apply_knobs"):
+			weather_sim.call(&"apply_knobs", wov2)
 	if mode == "auto":
 		weather_override_state = ""
 		var surf_biome := weather_sim.biome_id if weather_sim.surface_precipitation_blocked else active_hamlet_biome()
@@ -447,6 +577,14 @@ func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> P
 		post_m14.join_player(player_slot, "Slot_%d" % player_slot, {"person_id": eff_pid})
 	var now_t := _current_chronicle_tick()
 	post_m14._sync_tick(maxi(1440, now_t))
+	var ov_m14 := _JourneyKnobs.overrides_of(self)
+	if not ov_m14.is_empty():
+		if post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
+			post_m14.religion.call(&"apply_knobs", ov_m14)
+		if post_m14.mind_magic != null and post_m14.mind_magic.has_method(&"apply_knobs"):
+			post_m14.mind_magic.call(&"apply_knobs", ov_m14)
+		if post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
+			post_m14.epoch.call(&"apply_knobs", ov_m14)
 
 	if not _post_m14_seeded or post_m14.religion.faiths.is_empty():
 		var sid := active_settlement_id if active_settlement_id != 0 else 1
@@ -512,7 +650,6 @@ func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> P
 			"base_religion_count": maxi(2, post_m14.religion.faiths.size()),
 		})
 		_post_m14_epoch_captured = true
-
 	return post_m14
 
 
@@ -533,6 +670,7 @@ func _register_session_subsystems() -> void:
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
+	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 
 
 func _current_chronicle_tick() -> int:
@@ -616,6 +754,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 
 	_rebuild_subsystems(world_seed)
 	_JourneyKnobs.apply_climate(weather_sim, overrides)   # world.climate: the valley's weather (c-config)
+	if weather_sim != null and not overrides.is_empty() and weather_sim.has_method(&"apply_knobs"):
+		weather_sim.call(&"apply_knobs", overrides)
 	_rebuild_m9_m11_m13(world_seed)
 	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
@@ -626,8 +766,25 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		if not bool(cw.get("ok", false)):
 			return {"ok": false, "error": "Chronicle create_world failed: " + String(cw.get("error", ""))}
 	game_session.theme_id = theme_id
-	if not overrides.is_empty() and m9_world != null:
-		m9_world.apply_knobs(overrides)
+	if not overrides.is_empty():
+		if m9_world != null:
+			m9_world.apply_knobs(overrides)
+		if m9_spell_bridge != null and m9_spell_bridge.has_method(&"apply_knobs"):
+			m9_spell_bridge.call(&"apply_knobs", overrides)
+		if livelihoods != null and livelihoods.has_method(&"apply_knobs"):
+			livelihoods.call(&"apply_knobs", overrides)
+		if quest_director != null and quest_director.has_method(&"apply_knobs"):
+			quest_director.call(&"apply_knobs", overrides)
+		if progression != null and progression.companion_party != null and progression.companion_party.has_method(&"apply_knobs"):
+			progression.companion_party.call(&"apply_knobs", overrides)
+		if progression != null and progression.faction_ledger != null and progression.faction_ledger.has_method(&"apply_knobs"):
+			progression.faction_ledger.call(&"apply_knobs", overrides)
+		if audio != null and audio.has_method(&"apply_knobs"):
+			audio.call(&"apply_knobs", overrides)
+		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
+			post_m14.religion.call(&"apply_knobs", overrides)
+		if post_m14 != null and post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
+			post_m14.epoch.call(&"apply_knobs", overrides)
 	_JourneyKnobs.apply_progression(progression, overrides)   # player.skill_rate / perk_pace (c-config)
 
 	chronicle = game_session.chronicle
@@ -651,6 +808,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	quest_board = ValleyQuestBoard.new(self)
 	if realm_watch != null:
 		realm_watch.reset()  # lane M: a fresh world
+		if not overrides.is_empty() and realm_watch.has_method(&"apply_knobs"):
+			realm_watch.call(&"apply_knobs", overrides)
 	var rcol := RealmCollectors.of(self)
 	if rcol != null:
 		rcol.reset()  # lane M: a fresh world
@@ -737,6 +896,7 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		"state_hash": String(chronicle.call(&"state_hash")),
 		"active_settlement_id": active_settlement_id,
 		"active_settlement_name": settlement_name(active_settlement_id),
+		"data_packs_fingerprint": DataPacks.fingerprint(),
 		"journey": journey.duplicate(true),
 	}
 
@@ -908,6 +1068,9 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 	if hub_m8 == null:
 		hub_m8 = M8Session.new(world_seed)
 		hub_m8.seed_from_chronicle(chronicle, 8)
+		var m8_ov := _JourneyKnobs.overrides_of(self)
+		if not m8_ov.is_empty() and hub_m8.civic != null and hub_m8.civic.has_method(&"apply_knobs"):
+			hub_m8.civic.call(&"apply_knobs", m8_ov)
 		ValleyPeopleSave.apply_hub(self)  # WS5b: a loaded journey's counting houses
 	if hub_m8 != null and not hub_m8.travel.slots.has(player_slot):
 		var setl_ids: Array = hub_m8.world.settlements.keys()
@@ -916,12 +1079,381 @@ func ensure_hub_models(player_slot: int, display_name: String = "Wayfarer") -> v
 		hub_m8.join_slot(player_slot, display_name, m8_home, maxi(0, purse.coin(player_slot)) if purse != null else 120)
 	if hub_cc == null:
 		hub_cc = CcSession.new(CcData.new(), world_seed)
+		hub_cc.attach_notice_feed(notice_feed)
+		hub_cc.bind_chronicle(chronicle)
 		ValleyPeopleSave.apply_hub(self)  # WS5b: a loaded journey's Crime page
 	if hub_cc != null and not hub_cc.is_slot_active(player_slot):
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		hub_cc.join_slot(player_slot, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 120,
 			settlement_culture(active_settlement_id), pid)
 	_ensure_hub_politics(player_slot, display_name, home)
+	if m13_session != null:
+		if hub_notables != null:
+			m13_session.bind_notables(hub_notables, hub_political)
+		if hub_m8 != null and hub_m8.travel != null:
+			m13_session.bind_travel(hub_m8.travel)
+	_sync_purse_mirrors()
+	if purse != null and surfaces != null and surfaces.has_player(player_slot):
+		purse.reconcile(player_slot)
+
+
+## Pure-headless WarBand binder (P5 personal-scale RTS, <= 20 retainers + companions): ensures `WarBandSave.band_of(self)`
+## is wired to live config overrides (`player.warband_cap`), rank cap (`ValleyRankVerbs`), one purse (`ValleyPurse`),
+## and recruited companions (`CompanionParty`) without requiring any 3D Node.
+func ensure_war_band(player_slot: int = 0) -> WarBand:
+	var band := WarBandSave.band_of(self)
+	if band == null:
+		return null
+	if not band.max_size_fn.is_valid():
+		band.max_size_fn = func() -> int:
+			var ov := _JourneyKnobs.overrides_of(self)
+			if ov.has(WarBand.KNOB):
+				return clampi(int(ov[WarBand.KNOB]), 0, WarBand.HARD_CAP)
+			return WarBand.data_max_size()
+	if not band.slot_cap_fn.is_valid():
+		band.slot_cap_fn = func(s: int) -> int:
+			var rv := ValleyRankVerbs.of(self)
+			return rv.max_band_size(s) if rv != null else WarBand.HARD_CAP
+	if not band.purse_coin_fn.is_valid():
+		band.purse_coin_fn = func(s: int) -> int:
+			return purse.coin(s) if purse != null else (surfaces.coin_of(s) if surfaces != null else 0)
+	if not band.purse_debit_fn.is_valid():
+		band.purse_debit_fn = func(s: int, cp: int) -> bool:
+			if cp <= 0:
+				return true
+			var have := purse.coin(s) if purse != null else (surfaces.coin_of(s) if surfaces != null else 0)
+			if have < cp:
+				return false
+			if surfaces != null and surfaces.has_player(s):
+				surfaces.credit_coin(s, -cp)
+			if purse != null:
+				purse.reconcile(s)
+			return true
+	if not band.companions_fn.is_valid():
+		band.companions_fn = func(s: int) -> Array:
+			if progression != null and progression.companion_party != null:
+				return progression.companion_party.get_party(s)
+			return []
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		band.ensure_slot(player_slot)
+	return band
+
+
+## Returns true if `player_slot` owns at least one mount in `ValleyMountSave` or `hub_m8.travel` (obeying `travel.mounts`).
+func slot_has_mount(player_slot: int) -> bool:
+	var ov := _JourneyKnobs.overrides_of(self)
+	if ov.has("travel.mounts") and not bool(ov["travel.mounts"]):
+		return false
+	var gs_v: Variant = game_session
+	if gs_v != null and gs_v.has_method(&"get_subsystem"):
+		var mad: Variant = gs_v.call(&"get_subsystem", "valley_mounts")
+		if mad != null and mad.has_method(&"to_dict"):
+			var rec: Dictionary = mad.call(&"to_dict", player_slot)
+			if not (rec.get("horses", []) as Array).is_empty():
+				return true
+	if hub_m8 != null and hub_m8.travel != null and hub_m8.travel.slots.has(player_slot):
+		var ts: Dictionary = hub_m8.travel.slots[player_slot]
+		if int(ts.get("mounted_id", 0)) > 0 or not (ts.get("mounts", []) as Array).is_empty():
+			return true
+	return false
+
+
+func _settlement_record_by_id(sid: int) -> Dictionary:
+	if chronicle != null and chronicle.has_method(&"get_settlements"):
+		for s_v: Variant in chronicle.call(&"get_settlements"):
+			if s_v is Dictionary and int((s_v as Dictionary).get("id", 0)) == sid:
+				return s_v as Dictionary
+	var h := valley_map.hamlet_by_settlement(sid)
+	if not h.is_empty():
+		var pos_v: Variant = h.get("pos_m", Vector2.ZERO)
+		var pos: Vector2 = pos_v if pos_v is Vector2 else Vector2.ZERO
+		return {"id": sid, "name": String(h.get("name", "")), "x": pos.x, "z": pos.y}
+	return {}
+
+
+## Pure deterministic route forecast between `player_slot`'s current settlement and `to_settlement_id`.
+func plan_settlement_travel(player_slot: int, to_settlement_id: int, gait: String = "trot") -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {"ok": false, "error": "Session not booted"}
+	var from_id := int(slot_locations.get(player_slot, active_settlement_id))
+	if to_settlement_id <= 0:
+		return {"ok": false, "error": "invalid destination settlement"}
+	if from_id == to_settlement_id:
+		return {"ok": false, "error": "already at destination settlement"}
+	var from_rec := _settlement_record_by_id(from_id)
+	var to_rec := _settlement_record_by_id(to_settlement_id)
+	if to_rec.is_empty():
+		return {"ok": false, "error": "unknown destination settlement %d" % to_settlement_id}
+	var dx := float(to_rec.get("x", 0.0)) - float(from_rec.get("x", 0.0))
+	var dz := float(to_rec.get("z", 0.0)) - float(from_rec.get("z", 0.0))
+	var raw_m := sqrt(dx * dx + dz * dz)
+	var dist_km := maxf(0.5, snappedf(raw_m / 1000.0 if raw_m > 10.0 else 1.8, 0.1))
+	var norm_gait := gait.strip_edges().to_lower()
+	if not (norm_gait in ["walk", "trot", "gallop"]):
+		norm_gait = "trot"
+	var mounted := slot_has_mount(player_slot)
+	var gait_mult := 1.0 if norm_gait == "walk" else (1.18 if norm_gait == "trot" else 1.40)
+	var speed_kph := (4.8 if not mounted else 9.6) * gait_mult
+	var hours := maxf(1.0, snappedf(dist_km / speed_kph, 0.5))
+	var days := clampi(int(ceil(hours / 10.0)), 1, 30)
+	var ov := _JourneyKnobs.overrides_of(self)
+	var ft_mode := String(ov.get("travel.fast_travel", "roads")).strip_edges().to_lower()
+	if ft_mode == "off":
+		return {"ok": false, "error": "fast_travel_disabled", "fast_travel_mode": "off"}
+	var comp := clampf(float(ov.get("time.travel_compression", 180.0)), 1.0, 1000.0)
+	var real_seconds := snappedf((hours * 3600.0) / comp, 0.1)
+	var rate := clampf(float(ov.get("travel.encounter_rate", 1.0)), 0.0, 3.0)
+	var danger := 0.18
+	if bool(to_rec.get("besieged", false)) or bool(to_rec.get("ruined", false)):
+		danger += 0.25
+	if bool(to_rec.get("famine", false)):
+		danger += 0.12
+	if float(to_rec.get("unrest", 0.0)) > 0.5:
+		danger += 0.10
+	var enc_chance := clampf(danger * rate * clampf(float(days) * 0.5, 0.5, 2.0), 0.0, 0.90)
+	return {
+		"ok": true,
+		"from_id": from_id,
+		"to_id": to_settlement_id,
+		"from_name": settlement_name(from_id),
+		"to_name": settlement_name(to_settlement_id),
+		"distance_km": dist_km,
+		"travel_hours": hours,
+		"travel_days": days,
+		"travel_compression": comp,
+		"real_seconds": real_seconds,
+		"mounted": mounted,
+		"gait": norm_gait,
+		"fast_travel_mode": ft_mode,
+		"danger": snappedf(danger, 0.01),
+		"encounter_chance": snappedf(enc_chance, 0.01),
+	}
+
+
+## Executes deterministic multi-settlement fast travel with Chronicle time compression, road encounter roll
+## (STREAM_TRV_ENCOUNTER obeying `travel.encounter_rate`), market sync, journal entry & News-on-Arrival digest.
+func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Dictionary = {}) -> Dictionary:
+	var gait := String(opts.get("gait", "trot"))
+	var plan := plan_settlement_travel(player_slot, to_settlement_id, gait)
+	if not bool(plan.get("ok", false)):
+		return plan
+	var days := int(plan["travel_days"])
+	var advance := bool(opts.get("advance_chronicle", true))
+	if advance and chronicle != null and chronicle.has_method(&"advance_days"):
+		chronicle.call(&"advance_days", days)
+	var now_tick := _current_chronicle_tick()
+	var ent_id := to_settlement_id ^ (player_slot * 4099)
+	var roll := RealmRng.draw_f01(world_seed, ent_id, RealmRng.STREAM_TRV_ENCOUNTER, now_tick, 1)
+	var encounter_kind := "none"
+	if float(plan["encounter_chance"]) > 0.0 and roll < float(plan["encounter_chance"]):
+		var kinds := ["caravan_merchant", "patrol_watch", "road_bandits", "pilgrim_news", "broken_wagon"]
+		var idx := RealmRng.draw_int_range(world_seed, ent_id, RealmRng.STREAM_TRV_ENCOUNTER, now_tick, 2, 0, kinds.size() - 1)
+		encounter_kind = String(kinds[idx])
+	slot_locations[player_slot] = to_settlement_id
+	if player_slot == 0:
+		active_settlement_id = to_settlement_id
+	if advance:
+		sync_all()
+		sync_weather_to_world("", now_tick, true)
+		advance_world_days(days)
+	if telemetry != null and telemetry.enabled:
+		telemetry.record_travel(player_slot, now_tick * 60, int(round(float(plan["distance_km"]) * 1000.0)), true)
+	_sync_market_prices_from_chronicle(to_settlement_id)
+	var arrival_notices := arrive_at_settlement(player_slot, to_settlement_id)
+	if surfaces != null and surfaces.has_player(player_slot):
+		var j_err := surfaces.submit(player_slot, &"add_journal", {
+			"kind": "travel",
+			"title": String(plan["to_name"]),
+			"body": "%s -> %s (%d d, %s)" % [String(plan["from_name"]), String(plan["to_name"]), days, encounter_kind],
+		})
+		if j_err == "":
+			surfaces.flush()
+	if encounter_kind != "none" and notice_feed != null and notice_feed.has_slot(player_slot):
+		var enc_ev := "CaravanLost" if encounter_kind == "road_bandits" else "CaravanRecovered"
+		notice_feed.push_event(player_slot, enc_ev, {
+			"settlement_id": to_settlement_id,
+			"player_settlement_id": to_settlement_id,
+			"in_settlement": true,
+			"tick": now_tick,
+			"now_ms": now_tick * 1000,
+			"event_id": int((to_settlement_id ^ now_tick ^ (player_slot * 97)) & 0x7FFFFFFF),
+			"importance": 0.55,
+			"player_caused": false,
+			"text": "%s (%s)" % [String(plan["to_name"]), encounter_kind],
+		})
+	var trip := {
+		"from_id": int(plan["from_id"]),
+		"to_id": to_settlement_id,
+		"from_name": String(plan["from_name"]),
+		"to_name": String(plan["to_name"]),
+		"distance_km": float(plan["distance_km"]),
+		"travel_hours": float(plan["travel_hours"]),
+		"travel_days": days,
+		"mounted": bool(plan["mounted"]),
+		"gait": String(plan["gait"]),
+		"encounter_kind": encounter_kind,
+		"arrival_notice_count": arrival_notices.size(),
+		"tick": now_tick,
+	}
+	var hist: Array = travel_history_by_slot.get(player_slot, [])
+	hist.append(trip)
+	while hist.size() > 32:
+		hist.remove_at(0)
+	travel_history_by_slot[player_slot] = hist
+	return {
+		"ok": true,
+		"trip": trip,
+		"arrival_notices": arrival_notices,
+		"encounter": encounter_kind,
+		"tick": now_tick,
+		"date": String(chronicle.call(&"get_date")) if chronicle != null and chronicle.has_method(&"get_date") else "",
+	}
+
+
+## Lazy-creates & joins `player_slot` on Wilderness Campcraft (G-6: shelter, hearth, recipes, whetstone, 3-watch night).
+func ensure_campcraft_sim(player_slot: int = 0) -> CampcraftHearthSim:
+	if campcraft_sim == null:
+		campcraft_sim = CampcraftHearthSim.new(world_seed)
+		if not _staged_campcraft_state.is_empty():
+			var enc_camp: Variant = RealmRng.encode_json_safe(_staged_campcraft_state, true)
+			if enc_camp is Dictionary:
+				campcraft_sim.import_state_dict_checked(enc_camp as Dictionary)
+			_staged_campcraft_state = {}
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not (player_slot in campcraft_sim.active_slots()):
+			campcraft_sim.register_slot(player_slot, {"display_name": "Traveller %d" % player_slot})
+	var ov_c := _JourneyKnobs.overrides_of(self)
+	if not ov_c.is_empty() and campcraft_sim.has_method(&"apply_knobs"):
+		campcraft_sim.call(&"apply_knobs", ov_c)
+	return campcraft_sim
+
+
+## Lazy-creates & joins `player_slot` on Wilderness Gathering (G-1/G-2/G-3: forage, mine, hunt obeying `player.gather_yield`).
+func ensure_gather_sim(player_slot: int = 0) -> SgSession:
+	if gather_sim == null:
+		gather_sim = SgSession.new(SgData.new(), world_seed, Vector3i(16, 8, 16))
+		if chronicle != null:
+			gather_sim.bind_chronicle(chronicle, active_settlement_id)
+		var g_shared := ValleyExtendedSave._staged_of(self, "gather_shared")
+		if not g_shared.is_empty():
+			gather_sim.load_gath_shared_dict(g_shared)
+			_staged_extended.erase("gather_shared")
+		var g_vox := ValleyExtendedSave._staged_of(self, "gather_voxd")
+		if not g_vox.is_empty():
+			gather_sim.load_voxd_dict(g_vox, true)
+			_staged_extended.erase("gather_voxd")
+		var g_stlh := ValleyExtendedSave._staged_of(self, "gather_stlh")
+		if not g_stlh.is_empty():
+			gather_sim.load_stlh_dict(g_stlh)
+			_staged_extended.erase("gather_stlh")
+		var g_slots := ValleyExtendedSave._staged_of(self, "gather_slots")
+		if not g_slots.is_empty():
+			for sl_k: Variant in g_slots.keys():
+				if g_slots[sl_k] is Dictionary:
+					gather_sim.from_gath_slot_dict(int(sl_k), g_slots[sl_k])
+			_staged_extended.erase("gather_slots")
+		if not _staged_gather_state.is_empty():
+			for sl_k: Variant in _staged_gather_state.keys():
+				var sl_i := String(sl_k).to_int()
+				if _staged_gather_state[sl_k] is Dictionary and not gather_sim.ledgers_by_slot.has(sl_i):
+					gather_sim.from_gath_slot_dict(sl_i, _staged_gather_state[sl_k])
+			_staged_gather_state = {}
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not gather_sim.ledgers_by_slot.has(player_slot):
+			gather_sim.join_slot(player_slot, Vector3.ZERO)
+		if game_session != null and game_session.slots != null and game_session.slots.is_active(player_slot):
+			gather_sim.set_slot_agent(player_slot, int(game_session.slots.person_of(player_slot)))
+	return gather_sim
+
+
+## Pure headless wilderness gather action (forage / mine / hunt) obeying `player.gather_yield` & `RealmRng.STREAM_PLR_GATHER`.
+func perform_gather_action(player_slot: int, kind: String, args: Dictionary = {}) -> Dictionary:
+	var sg := ensure_gather_sim(player_slot)
+	if sg == null:
+		return {"ok": false, "error": "gather_sim unavailable"}
+	var ov := _JourneyKnobs.overrides_of(self)
+	var yield_mult := clampf(float(ov.get("player.gather_yield", 1.0)), 0.0, 3.0)
+	var seq := int(_gather_seq_by_slot.get(player_slot, 0)) + 1
+	_gather_seq_by_slot[player_slot] = seq
+	var biome := String(args.get("biome", active_hamlet_biome())).strip_edges().to_lower()
+	if biome == "":
+		biome = "temperate_meadow"
+	var ent := (player_slot + 1) * 10007 + (biome.hash() & 0xFFFF)
+	var item_id := "herbs"
+	var base_qty := 1
+	if kind == "mine":
+		var tier := clampi(int(args.get("tool_tier", 1)), 1, 4)
+		var ores := ["stone_ore", "iron_ore", "copper_ore", "coal_seam"]  # theme-lint: ok (SgSession gather resource id)
+		item_id = String(ores[RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, ores.size() - 1)])
+		base_qty = RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 1 + tier)
+	elif kind == "hunt":
+		var drops := ["venison", "pelt", "boar_meat", "tallow"]
+		item_id = String(drops[RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, drops.size() - 1)])
+		base_qty = RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
+	else:
+		var flora := ["herbs", "mushrooms", "wild_berries", "resin_bark"]
+		item_id = String(flora[RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, flora.size() - 1)])
+		base_qty = RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
+	var qty := 0 if yield_mult <= 0.0 else maxi(1, int(round(float(base_qty) * yield_mult)))
+	if qty > 0:
+		sg._credit_item(player_slot, item_id, qty)
+	return {
+		"ok": true,
+		"kind": kind,
+		"biome": biome,
+		"item_id": item_id,
+		"qty": qty,
+		"yield_mult": yield_mult,
+		"total_qty": sg.get_slot_item_qty(player_slot, item_id),
+	}
+
+
+## Lazy-creates & joins `player_slot` on ElectionCampaignSim (G-45), auto-seeding a Chronicle-backed council seat.
+func ensure_election_sim(player_slot: int = 0) -> ElectionCampaignSim:
+	if election_sim == null:
+		election_sim = ElectionCampaignSim.new(world_seed, notice_feed)
+		if not _staged_election_state.is_empty():
+			var staged_e: Dictionary = _staged_election_state.duplicate(false)
+			staged_e["campaigns"] = RealmRng.encode_json_safe(staged_e.get("campaigns", {}), true)
+			staged_e["slot_ledgers"] = RealmRng.encode_json_safe(staged_e.get("slot_ledgers", {}), true)
+			election_sim.import_state_dict(staged_e)
+			_staged_election_state = {}
+		if election_sim.campaigns.is_empty() and chronicle != null:
+			var electors: Array = []
+			var npc_cands: Array = []
+			var raw_n: Array = chronicle.call(&"get_notables", 0) if chronicle.has_method(&"get_notables") else []
+			var idx := 0
+			for nv: Variant in raw_n:
+				if not (nv is Dictionary):
+					continue
+				var n: Dictionary = nv
+				var nid := int(n.get("id", idx + 1))
+				if idx < 2:
+					npc_cands.append({
+						"id": "npc_%d" % nid,
+						"name": String(n.get("name", "Candidate %d" % (idx + 1))),
+						"platform_id": "low_levy" if idx == 0 else "strong_watch",
+					})
+				elif electors.size() < 7:
+					electors.append({
+						"id": nid,
+						"name": String(n.get("name", "Elector %d" % (electors.size() + 1))),
+						"traits": (n.get("traits", {}) as Dictionary).duplicate(true) if n.get("traits") is Dictionary else {},
+					})
+				idx += 1
+			if npc_cands.is_empty():
+				npc_cands = [
+					{"id": "npc_1", "name": "Alder", "platform_id": "low_levy"},
+					{"id": "npc_2", "name": "Bram", "platform_id": "strong_watch"},
+				]
+			if electors.is_empty():
+				for ei in range(5):
+					electors.append({"id": 500 + ei, "name": "Burgher %d" % (ei + 1), "traits": {"honest": 20}})
+			var sid := active_settlement_id if active_settlement_id > 0 else 1
+			election_sim.open_campaign("seat_%d" % sid, sid, electors, npc_cands, 14)
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		election_sim.join_slot(player_slot)
+	return election_sim
 
 
 ## Lazy-builds and joins `player_slot` on the Chronicle-backed MaritimeShippingSim (applying staged Format-3 state if any).
@@ -937,9 +1469,15 @@ func ensure_maritime_sim(player_slot: int, display_name: String = "Wayfarer") ->
 		if not _staged_maritime_state.is_empty():
 			maritime_sim.import_state_dict(_staged_maritime_state, true)
 			_staged_maritime_state = {}
+		var mov := _JourneyKnobs.overrides_of(self)
+		if not mov.is_empty() and maritime_sim.has_method(&"apply_knobs"):
+			maritime_sim.call(&"apply_knobs", mov)
 	if not maritime_sim.is_slot_active(player_slot):
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		maritime_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 800)
+	_sync_purse_mirrors()
+	if purse != null and surfaces != null and surfaces.has_player(player_slot):
+		purse.reconcile(player_slot)
 	return maritime_sim
 
 
@@ -963,10 +1501,496 @@ func ensure_shipyard_sim(player_slot: int, display_name: String = "Wayfarer") ->
 		if not _staged_shipyard_state.is_empty():
 			shipyard_sim.import_state_dict(_staged_shipyard_state, true)
 			_staged_shipyard_state = {}
+		var sov := _JourneyKnobs.overrides_of(self)
+		if not sov.is_empty() and shipyard_sim.has_method(&"apply_knobs"):
+			shipyard_sim.call(&"apply_knobs", sov)
 	if not shipyard_sim.has_slot(player_slot):
 		var pid := int(game_session.slots.person_of(player_slot)) if game_session.slots.is_active(player_slot) else (1000 + player_slot)
 		shipyard_sim.join_slot(player_slot, pid, display_name, maxi(0, purse.coin(player_slot)) if purse != null else 1000)
+	_sync_purse_mirrors()
+	if purse != null and surfaces != null and surfaces.has_player(player_slot):
+		purse.reconcile(player_slot)
 	return shipyard_sim
+
+
+# ==============================================================================
+# Wave 6 Extended Pure-Headless Subsystem Getters & Hardship/Day-Tick Wiring
+# ==============================================================================
+
+func ensure_heist_sim(player_slot: int = 0) -> LockpickTrapStealthSim:
+	if heist_sim == null:
+		heist_sim = LockpickTrapStealthSim.new(world_seed ^ 0x517A)
+		if game_session != null and game_session.slots != null:
+			heist_sim.bind_player_slots(game_session.slots)
+		var st_h := ValleyExtendedSave._staged_of(self, "heist_state")
+		if not st_h.is_empty():
+			var enc_h: Variant = RealmRng.encode_json_safe(st_h, true)
+			if enc_h is Dictionary:
+				heist_sim.import_state_dict_checked(enc_h as Dictionary)
+			_staged_extended.erase("heist_state")
+		var hs_ov := _JourneyKnobs.overrides_of(self)
+		if not hs_ov.is_empty() and heist_sim.has_method(&"apply_knobs"):
+			heist_sim.call(&"apply_knobs", hs_ov)
+		if heist_sim._locks.is_empty():
+			heist_sim.add_lock("lock_strongbox_01", "guild_strongbox", 4000, 4000, settlement_name(active_settlement_id))  # theme-lint: ok (LockpickTrapStealthSim lock tier)
+			heist_sim.add_lock("lock_vault_02", "treasury_wardlock", 9000, 6000, settlement_name(active_settlement_id))
+		if heist_sim._traps.is_empty():
+			heist_sim.add_trap("trap_tripwire_01", "tripwire_crossbow", 3200, 3800)  # theme-lint: ok (LockpickTrapStealthSim trap type)
+			heist_sim.add_trap("trap_dart_02", "poison_needle_catch", 7800, 5600)
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not (player_slot in heist_sim.active_slots()):
+			heist_sim.register_slot(player_slot, {"display_name": "Traveller %d" % player_slot})
+		if prefs_store != null:
+			heist_sim.sync_client_prefs(player_slot, prefs_store)
+	return heist_sim
+
+
+func ensure_codex(player_slot: int = 0) -> WorldCodexModel:
+	if codex == null:
+		codex = WorldCodexModel.new(world_seed, chronicle, false)
+		codex.attach_notice_feed(notice_feed)
+		codex.enable_living_pillars(true, chronicle)
+		var st_c := ValleyExtendedSave._staged_of(self, "codex_state")
+		if not st_c.is_empty():
+			codex.import_state_dict(st_c, true)
+			_staged_extended.erase("codex_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not codex.has_slot(player_slot):
+			codex.register_slot(player_slot)
+	return codex
+
+
+func ensure_horsemanship(player_slot: int = 0) -> HorsemanshipStablesSim:
+	if horsemanship_sim == null:
+		horsemanship_sim = HorsemanshipStablesSim.new(world_seed ^ 0x4852)
+		var st_hs := ValleyExtendedSave._staged_of(self, "horsemanship_state")
+		if not st_hs.is_empty():
+			var enc_hs: Variant = RealmRng.encode_json_safe(st_hs, true)
+			if enc_hs is Dictionary:
+				horsemanship_sim.import_state_dict_checked(enc_hs as Dictionary)
+			_staged_extended.erase("horsemanship_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not horsemanship_sim.has_slot(player_slot):
+			var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+			horsemanship_sim.register_slot(player_slot, pid)
+	return horsemanship_sim
+
+
+func ensure_retinue(player_slot: int = 0) -> CompanionRetinueSim:
+	if retinue_sim == null:
+		retinue_sim = CompanionRetinueSim.new(world_seed ^ 0x5245, game_session.slots if game_session != null else null)
+		var st_rt := ValleyExtendedSave._staged_of(self, "retinue_state")
+		if not st_rt.is_empty():
+			var enc_rt: Variant = RealmRng.encode_json_safe(st_rt, true)
+			if enc_rt is Dictionary:
+				retinue_sim.import_state_dict(enc_rt as Dictionary)
+			_staged_extended.erase("retinue_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not retinue_sim.slot_retinues.has(player_slot):
+			var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+			retinue_sim.register_slot(player_slot, pid)
+	return retinue_sim
+
+
+func ensure_ecology(player_slot: int = 0) -> WildlifeEcologySim:
+	if ecology_sim == null:
+		ecology_sim = WildlifeEcologySim.new(world_seed ^ 0x4543, 1000, game_session.slots if game_session != null else null)
+		var st_ec := ValleyExtendedSave._staged_of(self, "ecology_state")
+		if not st_ec.is_empty():
+			var enc_ec: Variant = RealmRng.encode_json_safe(st_ec, true)
+			if enc_ec is Dictionary:
+				ecology_sim.import_state_dict(enc_ec as Dictionary)
+			_staged_extended.erase("ecology_state")
+		var ec_ov := _JourneyKnobs.overrides_of(self)
+		if not ec_ov.is_empty() and ecology_sim.has_method(&"apply_knobs"):
+			ecology_sim.call(&"apply_knobs", ec_ov)
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		ecology_sim.register_hunter_slot(player_slot, pid)
+	return ecology_sim
+
+
+func ensure_puzzle_engine(player_slot: int = 0) -> DungeonPuzzleEngine:
+	if puzzle_engine == null:
+		puzzle_engine = DungeonPuzzleEngine.new(world_seed ^ 0x505A, "Vault of %s" % settlement_name(active_settlement_id))
+		var st_pz := ValleyExtendedSave._staged_of(self, "puzzle_state")
+		if not st_pz.is_empty():
+			var enc_pz: Variant = RealmRng.encode_json_safe(st_pz, true)
+			if enc_pz is Dictionary:
+				puzzle_engine.import_state_dict_checked(enc_pz as Dictionary)
+			_staged_extended.erase("puzzle_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not (player_slot in puzzle_engine.active_slots()):
+			var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+			puzzle_engine.register_slot(player_slot, pid)
+	return puzzle_engine
+
+
+func ensure_boss_sim(player_slot: int = 0) -> BossEncounterSim:
+	if boss_sim == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		boss_sim = BossEncounterSim.new(world_seed ^ 0x424F, _current_chronicle_tick(), yr)
+		boss_sim.attach_notice_feed(notice_feed)
+		if m9_world != null and m9_world.armour != null:
+			boss_sim.armour_materials = m9_world.armour
+		if chronicle != null:
+			boss_sim.sync_from_chronicle(chronicle)
+		var st_bs := ValleyExtendedSave._staged_of(self, "boss_state")
+		if not st_bs.is_empty():
+			boss_sim.import_state_dict(st_bs, true)
+			_staged_extended.erase("boss_state")
+		var bs_ov := _JourneyKnobs.overrides_of(self)
+		if not bs_ov.is_empty() and boss_sim.has_method(&"apply_knobs"):
+			boss_sim.call(&"apply_knobs", bs_ov)
+		if boss_sim.bosses.is_empty():
+			boss_sim.generate_chronicle_bosses(chronicle)
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not boss_sim.is_slot_active(player_slot):
+			var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+			boss_sim.join_slot(player_slot, pid, "Traveller %d" % player_slot)
+	return boss_sim
+
+
+func ensure_astronomy_sim(player_slot: int = 0) -> AstronomyOmensSim:
+	if astronomy_sim == null:
+		var w_str := weather_sim.weather_state if weather_sim != null else "clear"
+		astronomy_sim = AstronomyOmensSim.new(world_seed ^ 0x4153, _current_chronicle_tick(), w_str)
+		astronomy_sim.attach_notice_feed(notice_feed)
+		var st_as := ValleyExtendedSave._staged_of(self, "astronomy_state")
+		if not st_as.is_empty():
+			astronomy_sim.import_state_dict(st_as, true)
+			_staged_extended.erase("astronomy_state")
+		var as_ov := _JourneyKnobs.overrides_of(self)
+		if not as_ov.is_empty() and astronomy_sim.has_method(&"apply_knobs"):
+			astronomy_sim.call(&"apply_knobs", as_ov)
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		if not astronomy_sim.has_slot(player_slot):
+			astronomy_sim.register_slot(player_slot, "Slot_%d" % player_slot, settlement_culture(active_settlement_id))
+	return astronomy_sim
+
+
+func ensure_lair_sim(player_slot: int = 0) -> LairSim:
+	if lair_sim == null:
+		var md := MonsterData.new()
+		md.load_all()
+		lair_sim = LairSim.new(md, world_seed ^ 0x4C41)
+		if chronicle != null:
+			lair_sim.bind_chronicle(chronicle, active_settlement_id)
+		var st_ls := ValleyExtendedSave._staged_of(self, "lair_shared")
+		if not st_ls.is_empty():
+			lair_sim.load_shared_dict(st_ls)
+			_staged_extended.erase("lair_shared")
+		var st_lsl := ValleyExtendedSave._staged_of(self, "lair_slots")
+		if not st_lsl.is_empty():
+			for sk: Variant in st_lsl.keys():
+				if st_lsl[sk] is Dictionary:
+					lair_sim.from_slot_save_dict(int(sk), st_lsl[sk])
+			_staged_extended.erase("lair_slots")
+		var ls_ov := _JourneyKnobs.overrides_of(self)
+		if not ls_ov.is_empty() and lair_sim.has_method(&"apply_knobs"):
+			lair_sim.call(&"apply_knobs", ls_ov)
+		if lair_sim.settlements_by_id.is_empty():
+			var sid := active_settlement_id if active_settlement_id != 0 else 1
+			lair_sim.add_settlement(sid, settlement_name(sid), Vector2.ZERO)
+		if lair_sim.lairs_by_id.is_empty():
+			lair_sim.add_lair(101, "wolf", "wolf_den", Vector2(2.4, 1.8), 8)
+			lair_sim.add_lair(102, "dire_boar", "wallow", Vector2(-3.1, 2.5), 6)
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		lair_sim.register_player_slot(player_slot)
+	return lair_sim
+
+
+func ensure_prefs_store() -> ClientPrefsStore:
+	if prefs_store == null:
+		prefs_store = ClientPrefsStore.new(true)
+		var st_cp := ValleyExtendedSave._staged_of(self, "client_prefs_slots")
+		if not st_cp.is_empty():
+			for sk: Variant in st_cp.keys():
+				if st_cp[sk] is Dictionary:
+					prefs_store.from_dict(int(sk), st_cp[sk])
+			_staged_extended.erase("client_prefs_slots")
+	return prefs_store
+
+
+func ensure_input_binder() -> InputBinder:
+	if input_binder == null:
+		input_binder = InputBinder.new(true)
+	return input_binder
+
+
+func ensure_autosave_manager() -> AutosaveManager:
+	if autosave_manager == null:
+		autosave_manager = AutosaveManager.new(ensure_prefs_store())
+	return autosave_manager
+
+
+func get_hardship_record(player_slot: int = 0) -> Dictionary:
+	if hardship_imprints_by_slot.get(player_slot) is Dictionary:
+		return (hardship_imprints_by_slot[player_slot] as Dictionary).duplicate(true)
+	return {"slot": player_slot, "life_events": [], "imprint": {}, "trait_deltas": {}, "barks": []}
+
+
+## Evaluates and persists a bounded `HardshipImprint` life event for `player_slot` (G-44), obeying `people.hardship_imprint`.
+func record_life_hardship(player_slot: int, kind: String, ctx: Dictionary = {}) -> Dictionary:
+	var ov := _JourneyKnobs.overrides_of(self)
+	var enabled := bool(ov.get("people.hardship_imprint", true))
+	var rec := get_hardship_record(player_slot)
+	var life_events: Array = (rec.get("life_events", []) as Array).duplicate(true)
+	var now_t := _current_chronicle_tick()
+	var cur_yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+	var sid := int(ctx.get("settlement_id", slot_locations.get(player_slot, active_settlement_id)))
+	var ev_map := {
+		"gaol": "imprisoned",
+		"bankruptcy": "famine",
+		"exile": "raid",
+		"defeat": "battle_loss",
+		"drowned": "flood",
+		"acute_illness": "plague",
+	}
+	var mapped_kind := String(ev_map.get(kind, kind))
+	life_events.append({
+		"kind": mapped_kind,
+		"source_kind": kind,
+		"place": sid,
+		"tick": now_t,
+		"year": cur_yr,
+		"severity": clampf(float(ctx.get("severity", 1.0)), 0.1, 3.0),
+	})
+	while life_events.size() > 32:
+		life_events.remove_at(0)
+	var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+	var person := {
+		"id": pid,
+		"birth_year": maxi(1, cur_yr - 18),
+		"residence": sid,
+		"settlement_id": sid,
+		"traits": {},
+	}
+	var ev_all: Array = life_events.duplicate(true)
+	if chronicle != null:
+		for cev: Variant in HardshipImprint.events_from_chronicle(chronicle):
+			ev_all.append(cev)
+	var evaluated: Dictionary = HardshipImprint.evaluate(world_seed, person, ev_all) if enabled else {"enabled": false, "trait_deltas": {}, "barks": []}
+	var out := {
+		"slot": player_slot,
+		"enabled": enabled,
+		"life_events": life_events,
+		"imprint": evaluated,
+		"trait_deltas": (evaluated.get("trait_deltas", {}) as Dictionary).duplicate(true) if evaluated.get("trait_deltas") is Dictionary else {},
+		"barks": (evaluated.get("barks", []) as Array).duplicate(true) if evaluated.get("barks") is Array else [],
+		"last_kind": kind,
+		"last_tick": now_t,
+	}
+	hardship_imprints_by_slot[player_slot] = out
+	return out.duplicate(true)
+
+
+## Lazy facade over the 12 flagship Tier-2 M12 institutional simulations (Royal Mint, Craft Guilds,
+## Market Auctions, Plague Medicine, Intrigue Network, Noble Dynasties, Royal Assize, Arcane Academy,
+## Cathedral Megaprojects, Travelling Troupes, Rumour Contracts, Universities). Persisted in RSCH.
+func ensure_institutions_hub(player_slot: int = 0) -> Object:
+	if institutions_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		institutions_hub = _InstitutionalRealmHub.new(world_seed ^ 0x494E, _current_chronicle_tick(), yr)
+		if chronicle != null and institutions_hub.has_method(&"attach_chronicle"):
+			institutions_hub.call(&"attach_chronicle", chronicle)
+		var st_ih := ValleyExtendedSave._staged_of(self, "institutional_state")
+		if not st_ih.is_empty():
+			institutions_hub.call(&"from_dict", st_ih)
+			_staged_extended.erase("institutional_state")
+		var ih_ov := _JourneyKnobs.overrides_of(self)
+		if not ih_ov.is_empty() and institutions_hub.has_method(&"apply_knobs"):
+			institutions_hub.call(&"apply_knobs", ih_ov)
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 1000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		institutions_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 1000), cult)
+	return institutions_hub
+
+
+## Lazy facade over the next 12 flagship Tier-2 M12 frontier, estate, craft, trade & mercenary simulations
+## (Manor Estates, Mining Foundry, Culinary Brewing, Herbalism, Excavation, Caravan Routes, Cartography,
+## Post Roads, Festival Tourneys, Monastic Abbeys, Library Press, Mercenary Companies). Persisted in RSCH.
+func ensure_enterprise_hub(player_slot: int = 0) -> Object:
+	if enterprise_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		enterprise_hub = _RealmEnterpriseHub.new(world_seed ^ 0x454E, _current_chronicle_tick(), yr)
+		if chronicle != null and enterprise_hub.has_method(&"attach_chronicle"):
+			enterprise_hub.call(&"attach_chronicle", chronicle)
+		var eh_ov := _JourneyKnobs.overrides_of(self)
+		if not eh_ov.is_empty() and enterprise_hub.has_method(&"apply_knobs"):
+			enterprise_hub.call(&"apply_knobs", eh_ov)
+		var st_eh := ValleyExtendedSave._staged_of(self, "enterprise_state")
+		if not st_eh.is_empty():
+			enterprise_hub.call(&"from_dict", st_eh)
+			_staged_extended.erase("enterprise_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 1500
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		enterprise_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 1500), cult)
+	return enterprise_hub
+
+
+## Lazy facade over 12 Tier-2 M12 martial, civic & frontier simulations (Archery Militia, Chivalric Order,
+## Siege Fortifications, Grand Tournament, Cadastral Domesday, Underworld Heists, Canal Locks, Caravanserai,
+## Wilderness Expeditions, Signal Relays, Stone Bridges, Shipwreck Salvage). Persisted in RSCH.
+func ensure_civic_martial_hub(player_slot: int = 0) -> Object:
+	if civic_martial_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		civic_martial_hub = _RealmCivicMartialHub.new(world_seed ^ 0x434D, _current_chronicle_tick(), yr)
+		var led_cm: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if civic_martial_hub.has_method(&"attach_world_refs"):
+			civic_martial_hub.call(&"attach_world_refs", chronicle, notice_feed, led_cm, weather_sim)
+		var st_cm := ValleyExtendedSave._staged_of(self, "civic_martial_state")
+		if not st_cm.is_empty():
+			civic_martial_hub.call(&"from_dict", st_cm)
+			_staged_extended.erase("civic_martial_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 3000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		civic_martial_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 3000), cult)
+	return civic_martial_hub
+
+
+## Lazy facade over 12 Tier-2 M12 guild & artisan craft simulations (Royal Armoury, Goldsmith Lapidary,
+## Ceramics Majolica, Chandlers Perfumery, Buon Fresco, Horology & Bells, Luthier & Organs, Optics & Lenses,
+## Papermill & Vellum, Sculptor Foundry, Tannery & Saddlery, Wheelwright Carriages). Persisted in RSCH.
+func ensure_artisans_hub(player_slot: int = 0) -> Object:
+	if artisans_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		artisans_hub = _RealmArtisansHub.new(world_seed ^ 0x4152, _current_chronicle_tick(), yr)
+		var led_ar: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if artisans_hub.has_method(&"attach_world_refs"):
+			artisans_hub.call(&"attach_world_refs", chronicle, notice_feed, led_ar, weather_sim)
+		var st_ar := ValleyExtendedSave._staged_of(self, "artisans_state")
+		if not st_ar.is_empty():
+			artisans_hub.call(&"from_dict", st_ar)
+			_staged_extended.erase("artisans_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 4000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		artisans_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 4000), cult)
+	return artisans_hub
+
+
+## Lazy facade over 9 Tier-2 M12 rural estate, harvest & agricultural works simulations (Forestry & Glassworks,
+## Hydropower Mills, Polder Dykes, Saltworks & Fishery, Viticulture, Aquavitae Distillery, Royal Apiary,
+## Botanical Orangery, Royal Icehouse). Persisted in RSCH.
+func ensure_agrarian_hub(player_slot: int = 0) -> Object:
+	if agrarian_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		agrarian_hub = _RealmAgrarianHub.new(world_seed ^ 0x4147, _current_chronicle_tick(), yr)
+		var led_ag: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if agrarian_hub.has_method(&"attach_world_refs"):
+			agrarian_hub.call(&"attach_world_refs", chronicle, notice_feed, led_ag, weather_sim)
+		var st_ag := ValleyExtendedSave._staged_of(self, "agrarian_state")
+		if not st_ag.is_empty():
+			agrarian_hub.call(&"from_dict", st_ag)
+			_staged_extended.erase("agrarian_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 4000
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		agrarian_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 4000), cult)
+	return agrarian_hub
+
+
+## Lazy facade over the final 9 Tier-2 M12 court luxury, sanctuary, fauna & civic spectacle simulations (Royal Banquet,
+## Textile Sumptuary, Stables & Falconry, Amber & Coral, Alpine Hospice, Thermal Bathhouse, Fauna Ecology,
+## Royal Menagerie, Pageant Fireworks — completing 66/66 standalone M12 sim coverage). Persisted in RSCH.
+func ensure_court_spectacle_hub(player_slot: int = 0) -> Object:
+	if court_spectacle_hub == null:
+		var yr := int(chronicle.call(&"get_year")) if (chronicle != null and chronicle.has_method(&"get_year")) else 100
+		court_spectacle_hub = _RealmCourtSpectacleHub.new(world_seed ^ 0x4353, _current_chronicle_tick(), yr)
+		var led_cs: ItemLedger = m9_world.item_ledger if m9_world != null else null
+		if court_spectacle_hub.has_method(&"attach_world_refs"):
+			court_spectacle_hub.call(&"attach_world_refs", chronicle, notice_feed, led_cs, weather_sim)
+		var st_cs := ValleyExtendedSave._staged_of(self, "court_spectacle_state")
+		if not st_cs.is_empty():
+			court_spectacle_hub.call(&"from_dict", st_cs)
+			_staged_extended.erase("court_spectacle_state")
+	if player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION:
+		var pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else (1000 + player_slot)
+		var coin_cp := int(purse.coin(player_slot)) if purse != null else 4500
+		var cult := settlement_culture(int(slot_locations.get(player_slot, active_settlement_id)))
+		court_spectacle_hub.call(&"join_slot", player_slot, pid, "Slot_%d" % player_slot, maxi(coin_cp, 4500), cult)
+	return court_spectacle_hub
+
+
+## Advances all mounted living-world daily simulations deterministically by `days` (M11, M13, Elections, M8 Bank, Astronomy, Ecology, Lairs, Retinue, Institutions).
+func advance_world_days(days: int = 1) -> Dictionary:
+	var n_days := clampi(days, 1, 365)
+	var summary := {"days": n_days, "slots_ticked": 0, "bank_defaults": 0}
+	var w_state := weather_sim.weather_state if weather_sim != null else "clear"
+	var w_dict := {
+		"weather": w_state,
+		"rain": w_state in ["rain", "storm", "thunderstorm"],
+		"drought": w_state == "heatwave",
+		"frost": w_state in ["snow", "blizzard"],
+	}
+	var slot_list: Array[int] = []
+	if surfaces != null:
+		for sk: Variant in surfaces._players.keys():
+			slot_list.append(int(sk))
+		slot_list.sort()
+	if livelihoods != null:
+		for sl: int in slot_list:
+			if livelihoods.has_slot(sl):
+				for _d in n_days:
+					livelihoods.advance_slot_day(sl, w_dict)
+				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
+	if m13_session != null and not m13_session.active_slots().is_empty():
+		m13_session.advance_ticks(n_days * 1440, chronicle)
+	if election_sim != null:
+		election_sim.advance_day(n_days)
+	if hub_m8 != null and hub_m8.civic != null:
+		var br := hub_m8.civic.advance_bank_days(n_days)
+		summary["bank_defaults"] = int(br.get("defaults_triggered", 0))
+	if astronomy_sim != null:
+		astronomy_sim.advance_ticks(n_days * 1440, w_state)
+	if ecology_sim != null:
+		ecology_sim.step_days(n_days)
+	if lair_sim != null:
+		lair_sim.step_days(n_days)
+	if retinue_sim != null:
+		for _d in n_days:
+			retinue_sim.step_day(-1)
+	if institutions_hub != null and institutions_hub.has_method(&"advance_days"):
+		var led: Object = m9_world.item_ledger if (m9_world != null) else null
+		var ir: Variant = institutions_hub.call(&"advance_days", n_days, weather_sim, led)
+		if ir is Dictionary:
+			summary["institutions_stepped"] = (ir as Dictionary).get("stepped", [])
+	if enterprise_hub != null and enterprise_hub.has_method(&"advance_days"):
+		var led_e: Object = m9_world.item_ledger if (m9_world != null) else null
+		var er: Variant = enterprise_hub.call(&"advance_days", n_days, weather_sim, led_e)
+		if er is Dictionary:
+			summary["enterprises_stepped"] = (er as Dictionary).get("stepped", [])
+	if civic_martial_hub != null and civic_martial_hub.has_method(&"advance_ticks"):
+		var cmr: Variant = civic_martial_hub.call(&"advance_ticks", n_days * 1440)
+		if cmr is Dictionary:
+			summary["civic_martial_stepped"] = (cmr as Dictionary).get("mounted_ids", [])
+	if artisans_hub != null and artisans_hub.has_method(&"advance_ticks"):
+		var arr: Variant = artisans_hub.call(&"advance_ticks", n_days * 1440)
+		if arr is Dictionary:
+			summary["artisans_stepped"] = (arr as Dictionary).get("mounted_ids", [])
+	if agrarian_hub != null and agrarian_hub.has_method(&"advance_ticks"):
+		var agr: Variant = agrarian_hub.call(&"advance_ticks", n_days * 1440)
+		if agr is Dictionary:
+			summary["agrarian_stepped"] = (agr as Dictionary).get("mounted_ids", [])
+	if court_spectacle_hub != null and court_spectacle_hub.has_method(&"advance_ticks"):
+		var csr: Variant = court_spectacle_hub.call(&"advance_ticks", n_days * 1440)
+		if csr is Dictionary:
+			summary["court_spectacle_stepped"] = (csr as Dictionary).get("mounted_ids", [])
+	if telemetry != null and telemetry.enabled:
+		for sl: int in slot_list:
+			telemetry.record_session_tick(sl, n_days * 86400)
+	_CausalRipples.on_day_advanced(self, n_days, w_state)
+	reconcile_purses()
+	return summary
 
 
 ## P5: the Council page's notables and political verbs (NotablesV2Sim seeded from the live Chronicle; the verbs
@@ -976,6 +2000,9 @@ func _ensure_hub_politics(player_slot: int, display_name: String, home: int) -> 
 	if hub_notables == null:
 		hub_notables = NotablesV2Sim.new(world_seed, notice_feed)
 		_JourneyKnobs.apply_notables(hub_notables, _JourneyKnobs.overrides_of(self))
+		var hn_ov := _JourneyKnobs.overrides_of(self)
+		if not hn_ov.is_empty() and hub_notables.has_method(&"apply_knobs"):
+			hub_notables.call(&"apply_knobs", hn_ov)
 		var sr := hub_notables.seed_from_chronicle(chronicle, 48)
 		if not bool(sr.get("ok", false)):
 			hub_notables = null
@@ -1028,6 +2055,7 @@ var p5_frames := 0                       # frames the P5 day queue has run on
 
 func _on_p5_day(day_start: int, days: int) -> void:
 	flush_p5_day()                       # a day still in its slices finishes first: days land in order
+	advance_world_days(days)
 	var rv := ValleyRankVerbs.of(self)
 	if rv != null:
 		_p5_jobs.append({"obj": rv, "job": rv.day_begin(day_start, days)})
@@ -1113,6 +2141,8 @@ func submit_sim_command(player_slot: int, op: StringName, args: Dictionary = {})
 	if sim_router == null:
 		sim_router = _SimRouter.new(self)
 	var actor_id := int(game_session.slots.person_of(player_slot))
+	if not game_session.bus.has_actor(actor_id) and sim_router.has_method(&"on_bus_bubble_command"):
+		game_session.bus.register_actor(actor_id, sim_router.on_bus_bubble_command)
 	var next_seq := int(game_session.slots.row(player_slot).get("last_client_seq", 0)) + 1
 	var cmd := GameCommand.make(actor_id, op, args, player_slot, next_seq)
 	game_session.bus.arrival = surfaces.tick
@@ -1140,6 +2170,8 @@ func accept_quest_via_bus(player_slot: int, quest_id: String) -> Dictionary:
 	if not surfaces.has_player(player_slot) or not game_session.slots.is_active(player_slot):
 		return {"ok": false, "error": "Player slot %d is not active" % player_slot}
 	var actor_id := int(game_session.slots.person_of(player_slot))
+	if not game_session.bus.has_actor(actor_id) and sim_router.has_method(&"on_bus_bubble_command"):
+		game_session.bus.register_actor(actor_id, sim_router.on_bus_bubble_command)
 	var next_seq := int(game_session.slots.row(player_slot).get("last_client_seq", 0)) + 1
 	var cmd := _QuestDirector.make_accept_quest_command(actor_id, player_slot, quest_id, next_seq)
 	game_session.bus.arrival = surfaces.tick
@@ -1343,6 +2375,7 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 
 	if days > 0:
 		chronicle.call(&"advance_days", days)
+		advance_world_days(days)
 	sync_all()
 
 	# Gather newly emitted Worldline events & why() causal chains.
@@ -1412,6 +2445,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 				evt_kind = "CaravanLost"
 			elif deed_kind == "deliver_grain":
 				evt_kind = "Rebuilt"
+			elif deed_kind == "kill_bandit_captain":
+				evt_kind = "BanditCaptainSlain"   # notice-feed only (channels.json notice_only_events): no EventKind, no digest
 			if evt_kind != "" and not notice_feed.entry_for_event(evt_kind).is_empty():
 				notice_feed.push_event(player_slot, evt_kind, {
 					"event_id": lead_eid,
@@ -1423,6 +2458,29 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 					"importance": 0.9,
 					"player_caused": true,
 					"text": String(body_map.get(deed_kind, "")),
+				})
+
+	# Causal ripple: propagate major deeds to CompanionParty approval and witnessed unlawful deeds to TrialSim.
+	var companion_reactions: Dictionary = {}
+	var crime_record: Dictionary = {}
+	if deed_kind != "none":
+		var ripple_tick := _current_chronicle_tick()
+		if progression != null and progression.companion_party != null and progression.companion_party.has_slot(player_slot):
+			companion_reactions = progression.companion_party.apply_deed(player_slot, deed_kind, 1.0, {
+				"settlement_id": sid,
+				"tick": ripple_tick,
+			})
+		var witnessed_deed := bool(opts.get("witnessed", true))
+		if witnessed_deed and (deed_kind == "burn_granary" or deed_kind == "raid_caravan"):
+			ensure_hub_models(player_slot)
+			if hub_cc != null and hub_cc.trials != null:
+				crime_record = hub_cc.trials.record_crime(player_slot, {
+					"deed_kind": "Arson" if deed_kind == "burn_granary" else "Theft",
+					"subtype": deed_kind,
+					"faction_id": "crown_watch",
+					"bounty_delta": 120 if deed_kind == "burn_granary" else 90,
+					"tick": ripple_tick,
+					"traced": true,
 				})
 
 	var rec := {
@@ -1441,6 +2499,8 @@ func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) ->
 		"map_hash_before": map_before,
 		"map_hash_after": valley_map.map_state_hash(),
 		"worldline_events": wl_events,
+		"companion_reactions": companion_reactions,
+		"crime_record": crime_record,
 	}
 	if deed_kind != "none":
 		deed_history.append({
@@ -1699,6 +2759,7 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 	if chronicle == null or not game_session.is_chronicle_ready():
 		return {"ok": false, "error": "Session not booted"}
 	flush_p5_day()  # a P5 day still in its slices is finished before it is written
+	reconcile_purses()
 	var save_path := normalize_save_path(path)
 	if save_path == "":
 		return {"ok": false, "error": "save path must not be empty"}
@@ -1752,6 +2813,9 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 
 	if not bool(res.get("ok", false)):
 		return res
+	var final_written_path := String(res.get("path", save_path))
+	if telemetry != null and telemetry.enabled:
+		telemetry.flush_sidecar(final_written_path)
 	var env: Dictionary = res.get("envelope", {})
 	var chunk_tags: Array[String] = []
 	for ch_v in env.get("chunks", []):
@@ -1791,6 +2855,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
 	WarBandSave.begin_load(self)  # P5 war band
+	ValleyExtendedSave.begin_load(self)
+	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
 	# rolls back every subsystem with ZERO residual slot leaks or mutations.
@@ -1815,11 +2881,26 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var pre_livelihoods_snap := RealmRng.canonical_json(livelihoods.export_state_dict()) if livelihoods != null else ""
 	var pre_maritime_snap: Dictionary = maritime_sim.export_state_dict(true) if maritime_sim != null else _staged_maritime_state.duplicate(true)
 	var pre_shipyard_snap: Dictionary = shipyard_sim.export_state_dict(true) if shipyard_sim != null else _staged_shipyard_state.duplicate(true)
+	var pre_campcraft_snap: Dictionary = campcraft_sim.export_state_dict() if campcraft_sim != null else _staged_campcraft_state.duplicate(true)
+	var pre_election_snap: Dictionary = election_sim.export_state_dict() if election_sim != null else _staged_election_state.duplicate(true)
+	var pre_gather_snap: Dictionary = {}
+	if gather_sim != null:
+		for g_sl: Variant in gather_sim.ledgers_by_slot.keys():
+			pre_gather_snap[str(int(g_sl))] = gather_sim.to_gath_slot_dict(int(g_sl))
+	else:
+		pre_gather_snap = _staged_gather_state.duplicate(true)
 	var pre_slot_locs := slot_locations.duplicate(true)
+	var pre_travel_hist := travel_history_by_slot.duplicate(true)
 	var pre_econ_shared := _econ_adapter.save_shared_dict()
 	var pre_econ_slots := {}
 	for p_s in surfaces._players.keys():
 		pre_econ_slots[int(p_s)] = _econ_adapter.to_dict(int(p_s))
+	var pre_sd_save := SiteDungeonSave.of(self)
+	var pre_sd_shared: Dictionary = pre_sd_save.save_shared_dict() if pre_sd_save != null else {}
+	var pre_sd_slots := {}
+	if pre_sd_save != null:
+		for sd_sl in pre_sd_save.slots.keys():
+			pre_sd_slots[int(sd_sl)] = pre_sd_save.to_dict(int(sd_sl))
 
 	var load_opts := opts.duplicate(true)
 	if not load_opts.has("schema_path"):
@@ -1890,16 +2971,30 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 				livelihoods.import_state_dict(pl["value"])
 		_staged_maritime_state = pre_maritime_snap
 		_staged_shipyard_state = pre_shipyard_snap
+		_staged_campcraft_state = pre_campcraft_snap
+		_staged_election_state = pre_election_snap
+		_staged_gather_state = pre_gather_snap
 		slot_locations = pre_slot_locs
+		travel_history_by_slot = pre_travel_hist
 		_econ_adapter.load_shared_dict(pre_econ_shared)
 		for p_s: int in pre_econ_slots.keys():
 			_econ_adapter.from_dict(p_s, pre_econ_slots[p_s])
+		var rb_sd := SiteDungeonSave.of(self)
+		if rb_sd != null:
+			rb_sd.load_shared_dict(pre_sd_shared)
+			var cur_sd_slots := rb_sd.slots.keys().duplicate()
+			for cur_sl in cur_sd_slots:
+				if not pre_sd_slots.has(int(cur_sl)):
+					rb_sd.slots.erase(int(cur_sl))
+			for pre_sl: int in pre_sd_slots.keys():
+				rb_sd.from_dict(pre_sl, pre_sd_slots[pre_sl])
 		_econ_adapter.clear_staged_load()
 		_valley_adapter.clear_staged_load()
 		player_save.begin_staged_load()
 		_ledger_adapter.staged.clear()
 		_progress_adapter.staged.clear()
 		_progress_adapter.staged_shared = null
+		ValleyExtendedSave.restore_snapshot(self, pre_ext)
 		_wire_live_hooks()
 		return res
 
@@ -1969,8 +3064,14 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 				livelihoods.needs_disease.set_mode(player_needs_mode)
 	maritime_sim = null
 	shipyard_sim = null
+	campcraft_sim = null
+	gather_sim = null
+	election_sim = null
 	_staged_maritime_state = _valley_adapter.restored_maritime_state.duplicate(true)
 	_staged_shipyard_state = _valley_adapter.restored_shipyard_state.duplicate(true)
+	_staged_campcraft_state = _valley_adapter.restored_campcraft_state.duplicate(true)
+	_staged_election_state = _valley_adapter.restored_election_state.duplicate(true)
+	_staged_gather_state = _valley_adapter.restored_gather_state.duplicate(true)
 	var now_t_ld := _current_chronicle_tick()
 	for sl_k in valid_slots.keys():
 		var sl_i := int(sl_k)
@@ -1994,6 +3095,49 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var ppl_err := ValleyPeopleSave.apply_staged(self)
 	if ppl_err != "":
 		push_warning("ValleySession.load_valley: %s" % ppl_err)
+	var ext_err := ValleyExtendedSave.apply_staged(self, valid_slots)
+	if ext_err != "":
+		push_warning("ValleySession.load_valley: %s" % ext_err)
+	var ld_ov := _JourneyKnobs.overrides_of(self)
+	if not ld_ov.is_empty():
+		if m9_world != null and m9_world.has_method(&"apply_knobs"):
+			m9_world.call(&"apply_knobs", ld_ov)
+		if m9_spell_bridge != null and m9_spell_bridge.has_method(&"apply_knobs"):
+			m9_spell_bridge.call(&"apply_knobs", ld_ov)
+		if livelihoods != null and livelihoods.has_method(&"apply_knobs"):
+			livelihoods.call(&"apply_knobs", ld_ov)
+		if quest_director != null and quest_director.has_method(&"apply_knobs"):
+			quest_director.call(&"apply_knobs", ld_ov)
+		if progression != null and progression.companion_party != null and progression.companion_party.has_method(&"apply_knobs"):
+			progression.companion_party.call(&"apply_knobs", ld_ov)
+		if progression != null and progression.faction_ledger != null and progression.faction_ledger.has_method(&"apply_knobs"):
+			progression.faction_ledger.call(&"apply_knobs", ld_ov)
+		if audio != null and audio.has_method(&"apply_knobs"):
+			audio.call(&"apply_knobs", ld_ov)
+		if realm_watch != null and realm_watch.has_method(&"apply_knobs"):
+			realm_watch.call(&"apply_knobs", ld_ov)
+		if enterprise_hub != null and enterprise_hub.has_method(&"apply_knobs"):
+			enterprise_hub.call(&"apply_knobs", ld_ov)
+		if post_m14 != null and post_m14.religion != null and post_m14.religion.has_method(&"apply_knobs"):
+			post_m14.religion.call(&"apply_knobs", ld_ov)
+		if post_m14 != null and post_m14.epoch != null and post_m14.epoch.has_method(&"apply_knobs"):
+			post_m14.epoch.call(&"apply_knobs", ld_ov)
+		if maritime_sim != null and maritime_sim.has_method(&"apply_knobs"):
+			maritime_sim.call(&"apply_knobs", ld_ov)
+		if shipyard_sim != null and shipyard_sim.has_method(&"apply_knobs"):
+			shipyard_sim.call(&"apply_knobs", ld_ov)
+		if lair_sim != null and lair_sim.has_method(&"apply_knobs"):
+			lair_sim.call(&"apply_knobs", ld_ov)
+		if ecology_sim != null and ecology_sim.has_method(&"apply_knobs"):
+			ecology_sim.call(&"apply_knobs", ld_ov)
+		if astronomy_sim != null and astronomy_sim.has_method(&"apply_knobs"):
+			astronomy_sim.call(&"apply_knobs", ld_ov)
+		if boss_sim != null and boss_sim.has_method(&"apply_knobs"):
+			boss_sim.call(&"apply_knobs", ld_ov)
+		if heist_sim != null and heist_sim.has_method(&"apply_knobs"):
+			heist_sim.call(&"apply_knobs", ld_ov)
+		if institutions_hub != null and institutions_hub.has_method(&"apply_knobs"):
+			institutions_hub.call(&"apply_knobs", ld_ov)
 	for sl_k in valid_slots.keys():
 		var sl_j := int(sl_k)
 		var pid_j := int(game_session.slots.person_of(sl_j)) if game_session.slots.is_active(sl_j) else (1000 + sl_j)
@@ -2001,6 +3145,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			_join_progression(sl_j, pid_j, now_t_ld)
 		if purse != null:
 			purse.bind(surfaces, m9_world.item_ledger if m9_world != null else null, progression)
+			_sync_purse_mirrors()
 			purse.forget(sl_j)
 			purse.adopt(sl_j)
 	hub_m8 = null
@@ -2028,9 +3173,13 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		weather_override_state = ""
 		weather_sim.world_seed = world_seed
 		sync_weather_to_world("", now_t_ld, false)
+	if not ld_ov.is_empty() and weather_sim != null and weather_sim.has_method(&"apply_knobs"):
+		weather_sim.call(&"apply_knobs", ld_ov)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
+	site_dungeon_roster = {}
+	_site_dungeon_hooks_surfaced = {}
 
 	var chunk_tags: Array[String] = []
 	for ch_v in env.get("chunks", []):
@@ -2048,6 +3197,194 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		"date": String(chronicle.call(&"get_date")),
 		"envelope": env,
 	}
+
+
+## Site dungeons (docs/slice/site-dungeons/WIRING.md items 1-4): resolves all 6 `dungeon.*` knobs from the
+## session's config overrides and builds (or returns the cached) SiteDungeonRoster from Chronicle's live
+## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
+func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
+	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
+		return site_dungeon_roster
+	var ov := _JourneyKnobs.overrides_of(self)
+	var knobs := DungeonRoster.resolve_knobs(ov)
+	if not region_plan.is_empty():
+		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs, {}, ov)
+		return site_dungeon_roster
+	if chronicle != null and chronicle.has_method(&"get_sites"):
+		var world := {}
+		if chronicle.has_method(&"get_realms"):
+			world["realms"] = chronicle.call(&"get_realms")
+		if chronicle.has_method(&"get_settlements"):
+			world["settlements"] = chronicle.call(&"get_settlements")
+		if chronicle.has_method(&"get_year"):
+			world["year"] = int(chronicle.call(&"get_year"))
+		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world, ov)
+	return site_dungeon_roster
+
+
+## Returns SiteDungeonStory.hooks(plan, near) for `site_id`, or {} if not in the active roster.
+func site_dungeon_hooks(site_id: String, region_plan: Dictionary = {}) -> Dictionary:
+	var roster := ensure_site_dungeon_roster(region_plan)
+	var plans: Dictionary = roster.get("plans_by_site_id", {})
+	if not plans.has(site_id):
+		return {}
+	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	return SiteDungeonStory.hooks(plans[site_id], near, _JourneyKnobs.overrides_of(self))
+
+
+## Pushes simmer notices for every roster dungeon linked to a settlement into `player_slot`'s NoticeFeed
+## (WIRING.md item 3). Deduplicated per `(player_slot, site_id)` so repeated calls never spam duplicates.
+func surface_site_dungeon_hooks(player_slot: int, region_plan: Dictionary = {}) -> int:
+	var roster := ensure_site_dungeon_roster(region_plan)
+	if notice_feed == null or not notice_feed.has_slot(player_slot):
+		return 0
+	var plans: Dictionary = roster.get("plans_by_site_id", {})
+	var nears: Dictionary = roster.get("near_by_site_id", {})
+	var ids: Array = plans.keys()
+	ids.sort()
+	var now_tick := _current_chronicle_tick()
+	var p_setl := int(slot_locations.get(player_slot, active_settlement_id))
+	var pushed := 0
+	for id_v: Variant in ids:
+		var sid := String(id_v)
+		var dedup_key := "%d:%s" % [player_slot, sid]
+		if _site_dungeon_hooks_surfaced.has(dedup_key):
+			continue
+		var h := SiteDungeonStory.hooks(plans[sid], nears.get(sid, {}), _JourneyKnobs.overrides_of(self))
+		if int(h.get("settlement_id", 0)) == 0:
+			continue
+		var notice_rec: Dictionary = h.get("notice", {})
+		var c: Dictionary = (notice_rec.get("ctx", {}) as Dictionary).duplicate(true)
+		c["tick"] = now_tick
+		c["now_ms"] = now_tick * 1000
+		c["event_id"] = int((sid.hash() & 0x7FFFFFFF) ^ now_tick)
+		c["player_settlement_id"] = p_setl
+		c["in_settlement"] = p_setl == int(h.get("settlement_id", 0))
+		notice_feed.push_situation(
+			player_slot,
+			String(notice_rec.get("situation_kind", "threat")),
+			String(notice_rec.get("stage", "simmer")),
+			c
+		)
+		_site_dungeon_hooks_surfaced[dedup_key] = true
+		pushed += 1
+	return pushed
+
+
+func _emit_site_dungeon_hook_records(player_slot: int, records: Array, site_id: String, salt: int = 0) -> int:
+	var dispatched := 0
+	var now_tick := _current_chronicle_tick()
+	var p_setl := int(slot_locations.get(player_slot, active_settlement_id))
+	var idx := 0
+	for rec_v: Variant in records:
+		if not (rec_v is Dictionary):
+			continue
+		var rec: Dictionary = rec_v
+		if rec.has("op") and String(rec["op"]) == "add_journal":
+			if surfaces != null and surfaces.has_player(player_slot):
+				var args: Dictionary = (rec.get("args", {}) as Dictionary).duplicate(true)
+				if surfaces.submit(player_slot, &"add_journal", args) == "":
+					surfaces.flush()
+					dispatched += 1
+		elif rec.has("call") and notice_feed != null and notice_feed.has_slot(player_slot):
+			var c: Dictionary = (rec.get("ctx", {}) as Dictionary).duplicate(true)
+			c["tick"] = now_tick
+			c["now_ms"] = now_tick * 1000
+			c["event_id"] = int(((site_id.hash() ^ (salt * 31) ^ idx) & 0x7FFFFFFF) ^ now_tick)
+			c["player_settlement_id"] = p_setl
+			c["witnessed"] = true
+			var fn_name := String(rec["call"])
+			if fn_name == "push_event":
+				notice_feed.push_event(player_slot, String(rec.get("kind", "")), c)
+				dispatched += 1
+			elif fn_name == "push_deed":
+				notice_feed.push_deed(player_slot, String(rec.get("kind", "")), c)
+				dispatched += 1
+			elif fn_name == "push_situation":
+				notice_feed.push_situation(player_slot, String(rec.get("situation_kind", "threat")), String(rec.get("stage", "closed")), c)
+				dispatched += 1
+		idx += 1
+	return dispatched
+
+
+## Applies a site-dungeon gameplay mutation for `player_slot` on `SiteDungeonSave` and fires the matching
+## `SiteDungeonStory.hooks` notices, deeds, and journal entries (WIRING.md item 4). Pure backend; zero 3D.
+func record_site_dungeon_progress(
+	player_slot: int,
+	site_id: String,
+	action: String,
+	arg: Variant = "",
+	region_plan: Dictionary = {}
+) -> Dictionary:
+	var save := SiteDungeonSave.of(self)
+	if save == null:
+		return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "SiteDungeonSave unavailable"}
+	var roster := ensure_site_dungeon_roster(region_plan)
+	var plans: Dictionary = roster.get("plans_by_site_id", {})
+	var plan: Dictionary = plans.get(site_id, {})
+	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	var res: Dictionary
+	match action:
+		"take_errand":
+			res = save.set_stage(player_slot, site_id, "open")
+		"take_key":
+			res = save.take_key(player_slot, site_id, String(arg))
+		"open_lock":
+			res = save.open_lock(player_slot, site_id, String(arg))
+		"find_secret":
+			res = save.find_secret(player_slot, site_id, String(arg))
+		"open_shortcut":
+			res = save.open_shortcut(player_slot, site_id)
+		"open_oneway":
+			res = save.open_oneway(player_slot, site_id, String(arg))
+		"spring_trap":
+			res = save.spring_trap(site_id, String(arg))
+		"loot_reward":
+			res = save.loot_reward(player_slot, site_id, String(arg), plan)
+		"slay":
+			res = save.slay(player_slot, site_id, String(arg), plan)
+		"visit_level":
+			res = save.visit_level(player_slot, site_id, int(arg))
+		_:
+			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
+
+	var hooks_fired := 0
+	if bool(res.get("ok", false)) and not plan.is_empty():
+		var h := SiteDungeonStory.hooks(plan, near, _JourneyKnobs.overrides_of(self))
+		if action == "take_errand" and bool(res.get("first", false)):
+			var j_open: Variant = (h.get("journal", {}) as Dictionary).get("open", null)
+			if j_open is Dictionary:
+				hooks_fired += _emit_site_dungeon_hook_records(player_slot, [j_open], site_id, 1)
+		var deeds_map: Dictionary = h.get("deeds", {})
+		var ev_salt := 10
+		for ev_v: Variant in res.get("events", []):
+			var ev := String(ev_v)
+			var deed_key := ""
+			if ev == "boss_slain":
+				deed_key = "boss_slain"
+			elif ev == "cleared":
+				deed_key = "dungeon_cleared"
+				save.set_stage(player_slot, site_id, "done")
+			elif ev == "looted":
+				deed_key = "dungeon_looted"
+			elif ev == "secret_found":
+				deed_key = "secret_found"
+			if deed_key != "" and deeds_map.has(deed_key):
+				hooks_fired += _emit_site_dungeon_hook_records(player_slot, deeds_map[deed_key], site_id, ev_salt)
+			ev_salt += 1
+
+	var out_sd := {
+		"ok": bool(res.get("ok", false)),
+		"first": bool(res.get("first", false)),
+		"events": (res.get("events", []) as Array).duplicate(),
+		"hooks_fired": hooks_fired,
+		"site_id": site_id,
+		"action": action,
+	}
+	var sd_rip: Dictionary = _CausalRipples.after_site_dungeon(self, player_slot, site_id, action, arg, out_sd)
+	if not (sd_rip.get("ripples", []) as Array).is_empty():
+		out_sd["causal_ripples"] = (sd_rip["ripples"] as Array).duplicate()
+	return out_sd
 
 
 static func _default_structure_state() -> Dictionary:
@@ -2107,6 +3444,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	var restored_livelihoods_json: String = ""
 	var restored_maritime_state: Dictionary = {}
 	var restored_shipyard_state: Dictionary = {}
+	var restored_campcraft_state: Dictionary = {}
+	var restored_election_state: Dictionary = {}
+	var restored_gather_state: Dictionary = {}
 
 	func _init(session: ValleySession) -> void:
 		_session = session
@@ -2128,6 +3468,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_livelihoods_json = ""
 		restored_maritime_state = {}
 		restored_shipyard_state = {}
+		restored_campcraft_state = {}
+		restored_election_state = {}
+		restored_gather_state = {}
 
 	func clear_staged_load() -> void:
 		restored_valley_map = {}
@@ -2140,6 +3483,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_livelihoods_json = ""
 		restored_maritime_state = {}
 		restored_shipyard_state = {}
+		restored_campcraft_state = {}
+		restored_election_state = {}
+		restored_gather_state = {}
 
 	func save_shared_dict() -> Dictionary:
 		var st_ser := {}
@@ -2183,15 +3529,35 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			out["shipyard_state"] = _session.shipyard_sim.export_state_dict(true)
 		elif not _session._staged_shipyard_state.is_empty():
 			out["shipyard_state"] = _session._staged_shipyard_state.duplicate(true)
+		if _session.campcraft_sim != null:
+			out["campcraft_state"] = _session.campcraft_sim.export_state_dict()
+		elif not _session._staged_campcraft_state.is_empty():
+			out["campcraft_state"] = _session._staged_campcraft_state.duplicate(true)
+		if _session.election_sim != null:
+			out["election_state"] = _session.election_sim.export_state_dict()
+		elif not _session._staged_election_state.is_empty():
+			out["election_state"] = _session._staged_election_state.duplicate(true)
+		if _session.gather_sim != null:
+			var g_ser := {}
+			for g_sl: Variant in _session.gather_sim.ledgers_by_slot.keys():
+				g_ser[str(int(g_sl))] = _session.gather_sim.to_gath_slot_dict(int(g_sl))
+			if not g_ser.is_empty():
+				out["gather_state"] = g_ser
+		elif not _session._staged_gather_state.is_empty():
+			out["gather_state"] = _session._staged_gather_state.duplicate(true)
 		if not _session.journey.is_empty():
 			out["journey"] = _session.journey.duplicate(true)
 		return out
 
 	func to_dict(slot: int) -> Dictionary:
-		return {
+		var out := {
 			"schema_version": SCHEMA_VERSION,
 			"settlement_id": int(_session.slot_locations.get(slot, _session.active_settlement_id)),
 		}
+		var th: Array = _session.travel_history_by_slot.get(slot, [])
+		if not th.is_empty():
+			out["travel_history"] = th.duplicate(true)
+		return out
 
 	func load_shared_dict(raw: Variant) -> Dictionary:
 		var err := _validate_shared(raw)
@@ -2214,6 +3580,7 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
 
 		_session.slot_locations.clear()
+		_session.travel_history_by_slot.clear()
 		_session.structure_states.clear()
 		var st_in: Dictionary = vs.get("structure_states", {})
 		for k in st_in:
@@ -2256,6 +3623,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			restored_shipyard_state = (vs["shipyard_state"] as Dictionary).duplicate(true)
 		else:
 			restored_shipyard_state = {}
+		restored_campcraft_state = (vs["campcraft_state"] as Dictionary).duplicate(true) if (vs.has("campcraft_state") and vs["campcraft_state"] is Dictionary) else {}
+		restored_election_state = (vs["election_state"] as Dictionary).duplicate(true) if (vs.has("election_state") and vs["election_state"] is Dictionary) else {}
+		restored_gather_state = (vs["gather_state"] as Dictionary).duplicate(true) if (vs.has("gather_state") and vs["gather_state"] is Dictionary) else {}
 		_session.journey = (vs["journey"] as Dictionary).duplicate(true) if vs.get("journey") is Dictionary else {}
 		var cerr := CreatorRules.load_journey(_session.journey)  # b-classes: the creator chunk, byte-exact
 		if cerr != "":
@@ -2273,6 +3643,14 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		if not d.has("settlement_id") or not ValleySession._is_num(d["settlement_id"]):
 			return {"ok": false, "error": "TRVL slot %d missing numeric settlement_id" % slot}
 		_session.slot_locations[slot] = int(d["settlement_id"])
+		if d.has("travel_history") and d["travel_history"] is Array:
+			var clean_th: Array = []
+			for row_v: Variant in (d["travel_history"] as Array):
+				if row_v is Dictionary:
+					clean_th.append((row_v as Dictionary).duplicate(true))
+			_session.travel_history_by_slot[slot] = clean_th
+		else:
+			_session.travel_history_by_slot.erase(slot)
 		return {"ok": true, "error": ""}
 
 	static func _validate_shared(raw: Variant) -> String:
@@ -2336,6 +3714,32 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			var schk := ShipyardArmadaSim.new(1, 0, 100).import_state_dict(vs["shipyard_state"], true)
 			if not bool(schk.get("ok", false)):
 				return "TRVL.shipyard_state invalid: %s" % String(schk.get("error", "bad_shipyard"))
+		if vs.has("campcraft_state"):
+			if not (vs["campcraft_state"] is Dictionary):
+				return "TRVL.campcraft_state must be a Dictionary"
+			var enc_cc: Variant = RealmRng.encode_json_safe(vs["campcraft_state"], true)
+			if not (enc_cc is Dictionary):
+				return "TRVL.campcraft_state encode failed"
+			var cchk := CampcraftHearthSim.new(1).import_state_dict_checked(enc_cc as Dictionary)
+			if not bool(cchk.get("ok", false)):
+				return "TRVL.campcraft_state invalid: %s" % String(cchk.get("error", "bad_campcraft"))
+		if vs.has("election_state"):
+			if not (vs["election_state"] is Dictionary):
+				return "TRVL.election_state must be a Dictionary"
+			var es: Dictionary = vs["election_state"]
+			if not ValleySession._is_num(es.get("schema_version", -1)) or int(es["schema_version"]) != ElectionCampaignSim.SCHEMA_VERSION:
+				return "TRVL.election_state unsupported schema_version"
+			if not (es.get("campaigns") is Dictionary) or not (es.get("slot_ledgers") is Dictionary):
+				return "TRVL.election_state malformed campaigns/slot_ledgers"
+		if vs.has("gather_state"):
+			if not ValleySession._is_int_keyed(vs["gather_state"]):
+				return "TRVL.gather_state must be an int-keyed Dictionary"
+			for gk in (vs["gather_state"] as Dictionary):
+				var gr: Variant = (vs["gather_state"] as Dictionary)[gk]
+				if not (gr is Dictionary):
+					return "TRVL.gather_state[%s] must be a Dictionary" % str(gk)
+				if (gr as Dictionary).has("items") and not ((gr as Dictionary)["items"] is Dictionary):
+					return "TRVL.gather_state[%s].items must be a Dictionary" % str(gk)
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
 		if vs.has("journey") and not (vs["journey"] is Dictionary):

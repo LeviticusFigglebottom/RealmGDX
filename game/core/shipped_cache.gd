@@ -21,10 +21,11 @@ const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
-## Folders under those that no generator of a shipped cache reads (region-page data only: the region is off in the
-## default New Journey the caches are baked for), so adding or tuning them does not rename every cache. If the region
-## is ever on in the baked journey, take its folder out of this list and rebake.
-const DATA_SKIP := ["themes/fantasy/lands"]
+## Folders under DATA_DIRS that no shipped generator reads, so adding or tuning them does not rename every cache:
+## the site dungeons are built on demand, never shipped; the region pages' data (cloud L lands/pois) is region-only,
+## and the region is off in the default New Journey the caches are baked for. If the region is ever on in the baked
+## journey, take its folder out of this list and rebake.
+const DATA_SKIP := ["themes/fantasy/dungeons", "themes/fantasy/lands"]   # theme-lint: ok (folders left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -93,8 +94,9 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 		if f.ends_with(".json"):
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
-		if not DATA_SKIP.has(rel.path_join(sub)):     # a whole folder of region-only data (cloud L pois)
-			_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
+		if DATA_SKIP.has(rel.path_join(sub)):
+			continue
+		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
 
 
 ## True while baking: the loaders skip their user:// caches (they must build), then copy what they wrote.

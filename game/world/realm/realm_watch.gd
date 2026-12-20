@@ -69,6 +69,8 @@ var famine_seen: Dictionary = {}    # settlement id -> true while starving
 var log: Array = []                 # newest last: {id, kind, title, text, tick, realm}
 var last_day: int = -1
 var started: bool = false
+var knob_systems_migration: bool = true
+var _migration_knob_explicit: bool = false
 
 # Telemetry (not saved).
 var last_usec: int = 0
@@ -82,6 +84,43 @@ var _ms_bump: Dictionary = {}       # slot -> notices pushed in this update (spa
 
 func _init(p_session: Object = null) -> void:
 	session = p_session
+
+
+## Applies live config overrides (e.g. `systems.migration`).
+func apply_knobs(knobs: Dictionary) -> Dictionary:
+	if knobs.has("systems.migration"):
+		var mv: Variant = knobs["systems.migration"]
+		if not (mv is bool):
+			return {"ok": false, "error": "systems.migration must be bool"}
+		knob_systems_migration = bool(mv)
+		_migration_knob_explicit = true
+	return {"ok": true, "systems_migration": is_migration_enabled()}
+
+
+## True when population migration & refugee arrival surfacing are enabled.
+func is_migration_enabled() -> bool:
+	if not knob_systems_migration:
+		return false
+	if not _migration_knob_explicit and session != null:
+		var gs: Variant = session.get(&"game_session")
+		if gs is Object and gs != null:
+			var ov: Variant = (gs as Object).get(&"config_overrides")
+			if ov is Dictionary and (ov as Dictionary).has("systems.migration"):
+				var mv: Variant = (ov as Dictionary)["systems.migration"]
+				if mv is bool:
+					return bool(mv)
+	return knob_systems_migration
+
+
+## Evaluates deterministic population drift between two settlements under `systems.migration`.
+func evaluate_migration_shift(from_pop: int, to_pop: int, pressure: float) -> Dictionary:
+	var src := maxi(0, from_pop)
+	var dst := maxi(0, to_pop)
+	if not is_migration_enabled():
+		return {"enabled": false, "moved": 0, "from_pop": src, "to_pop": dst}
+	var p := clampf(pressure, 0.0, 1.0)
+	var moved := clampi(int(round(float(src) * p * 0.15)), 0, maxi(0, src - 1))
+	return {"enabled": true, "moved": moved, "from_pop": src - moved, "to_pop": dst + moved}
 
 
 # ------------------------------------------------------------------ wiring
@@ -346,6 +385,7 @@ func _watch_reach(w: _World, valley_sid: int, vrealm: int, now: int, ongoing: bo
 		elif goal != 0:
 			n += _herald("army|%d|%d" % [int(a.id), goal], "army_near", vars, 0, now, 0.6, "event.ArmyNear", concerned, reach)
 	# Refugees: captured, sacked, besieged, starving.
+	var migration_on := is_migration_enabled()
 	for sid: int in sids:
 		if sid == valley_sid:
 			continue
@@ -356,15 +396,16 @@ func _watch_reach(w: _World, valley_sid: int, vrealm: int, now: int, ongoing: bo
 		var had := owners_seen.has(sid)
 		var was := int(owners_seen.get(sid, owner_now))
 		owners_seen[sid] = owner_now
-		if had and was != owner_now:
+		if migration_on and had and was != owner_now:
 			var kind := "refugees_sacked" if bool(st.get("fire", false)) else "refugees_captured"
 			out.refugees += _refugees("ref|%d|owner|%d" % [sid, owner_now], kind, vars2, sid, now)
-		if bool(st.get("besieged", false)):
+		if migration_on and bool(st.get("besieged", false)):
 			out.refugees += _refugees("ref|%d|siege|%d" % [sid, _besieger(w, sid)], "refugees_besieged", vars2, sid, now)
 		var fam := bool(st.get("famine", false))
 		if fam and not famine_seen.has(sid):
 			famine_seen[sid] = true
-			out.refugees += _refugees("ref|%d|famine|%d" % [sid, now / TICKS_PER_DAY], "refugees_famine", vars2, sid, now)
+			if migration_on:
+				out.refugees += _refugees("ref|%d|famine|%d" % [sid, now / TICKS_PER_DAY], "refugees_famine", vars2, sid, now)
 		elif not fam:
 			famine_seen.erase(sid)
 	return n
@@ -378,6 +419,8 @@ func _besieger(w: _World, sid: int) -> int:
 
 
 func _refugees(hid: String, tpl: String, vars: Dictionary, from_sid: int, now: int) -> int:
+	if not is_migration_enabled():
+		return 0
 	if proclaimed.has(hid):
 		return 0
 	proclaimed[hid] = now
@@ -852,10 +895,13 @@ func _seed() -> int:
 # ------------------------------------------------------------------ save
 
 func to_save_dict() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "proclaimed": proclaimed.duplicate(true), "wars_seen": wars_seen.duplicate(true),
+	var out := {"schema_version": SCHEMA_VERSION, "proclaimed": proclaimed.duplicate(true), "wars_seen": wars_seen.duplicate(true),
 		"leaders": leaders.duplicate(true), "levies": levies.duplicate(true), "owners_seen": owners_seen.duplicate(true),
 		"famine_seen": famine_seen.duplicate(true), "absent_keys": absent_keys.duplicate(true), "log": log.duplicate(true),
 		"last_day": last_day, "started": started}
+	if not knob_systems_migration:
+		out["systems_migration"] = knob_systems_migration
+	return out
 
 
 func from_save_dict(d: Dictionary) -> String:
@@ -877,6 +923,12 @@ func from_save_dict(d: Dictionary) -> String:
 	log = (d.get("log", []) as Array).duplicate(true)
 	last_day = int(d.get("last_day", -1))
 	started = bool(d.get("started", false))
+	if d.has("systems_migration"):
+		knob_systems_migration = bool(d["systems_migration"])
+		_migration_knob_explicit = true
+	else:
+		knob_systems_migration = true
+		_migration_knob_explicit = false
 	return ""
 
 

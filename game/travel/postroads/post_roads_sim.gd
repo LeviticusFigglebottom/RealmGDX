@@ -81,6 +81,11 @@ const CHANCELLOR_BASE_SCRUTINY_BP := 6800   # Seal forgery inspection threshold
 const WAYSTATION_SCRUTINY_BONUS_BP := 900   # Extra scrutiny on chartered royal relay corridors
 const FLOOD_WASHOUT_PRICE_SPIKE_BP := 2800  # +28% scarcity spike in CaravanRouteSim on bridge washout
 
+const ROAD_CONDITION_MAX_BP         := 10000
+const ROAD_CONDITION_DEFAULT_BP     := 7500
+const BASE_UNUSED_ROAD_DECAY_BP_DAY := 180
+const ROAD_TRAFFIC_UPGRADE_THRESHOLD := 8
+
 const SEASONS: Array[String] = ["Spring", "Summer", "Autumn", "Winter"]
 
 const VALID_STRUCTURES: Array[String] = [
@@ -134,6 +139,9 @@ var current_season: String = "Spring"
 var chronicle_bound: bool = false
 var chronicle_state_hash: String = ""
 var capital_town_id: int = 4101
+
+var knob_economy_road_decay: float = 1.0      # Mirrors `economy.road_decay` [0.0, 3.0]
+var knob_systems_dynamic_roads: bool = true   # Mirrors `systems.dynamic_roads` (bool)
 
 var next_station_seq: int = 1
 var next_dispatch_seq: int = 1
@@ -384,6 +392,9 @@ func _add_corridor(a: int, b: int, from_chronicle: bool, force_river: Variant = 
 		"base_ambush_hazard_bp": base_hazard_bp,
 		"effective_ambush_hazard_bp": base_hazard_bp,
 		"hazard_reduction_bp": 0,
+		"road_condition_bp": ROAD_CONDITION_DEFAULT_BP,
+		"road_grade": road_grade_for_condition(ROAD_CONDITION_DEFAULT_BP),
+		"recent_traffic_count": 0,
 		"diorama_id": "coaching_inn_relay_stables" if not has_river else "fortified_stone_toll_bridge",
 		"arms": arms,
 	}
@@ -392,6 +403,107 @@ func _add_corridor(a: int, b: int, from_chronicle: bool, force_river: Variant = 
 	(adjacency[lo] as Array).sort()
 	(adjacency[hi] as Array).sort()
 	return ck
+
+
+static func road_grade_for_condition(cond_bp: int) -> String:
+	if cond_bp >= 8500:
+		return "cobble_highway"
+	if cond_bp >= 5000:
+		return "packed_road"
+	if cond_bp >= 2500:
+		return "dirt_track"
+	return "overgrown_track"
+
+
+func apply_knobs(knobs: Dictionary) -> Dictionary:
+	var next_decay := knob_economy_road_decay
+	var next_dyn := knob_systems_dynamic_roads
+	if knobs.has("economy.road_decay"):
+		var rv: Variant = knobs["economy.road_decay"]
+		if (rv is bool) or not (rv is float or rv is int) or not is_finite(float(rv)):
+			return {"ok": false, "error": "invalid_economy_road_decay"}
+		next_decay = clampf(float(rv), 0.0, 3.0)
+	if knobs.has("systems.dynamic_roads"):
+		var dv: Variant = knobs["systems.dynamic_roads"]
+		if not (dv is bool):
+			return {"ok": false, "error": "invalid_systems_dynamic_roads"}
+		next_dyn = bool(dv)
+	knob_economy_road_decay = next_decay
+	knob_systems_dynamic_roads = next_dyn
+	return {
+		"ok": true,
+		"economy_road_decay": knob_economy_road_decay,
+		"systems_dynamic_roads": knob_systems_dynamic_roads,
+	}
+
+
+func record_corridor_traffic(corridor_key: String, traffic_units: int = 1) -> Dictionary:
+	if not corridors.has(corridor_key):
+		return {"ok": false, "error": "unknown_corridor"}
+	if traffic_units <= 0:
+		return {"ok": false, "error": "invalid_traffic_units"}
+	var c: Dictionary = corridors[corridor_key]
+	c["recent_traffic_count"] = int(c.get("recent_traffic_count", 0)) + traffic_units
+	return {
+		"ok": true,
+		"corridor_key": corridor_key,
+		"recent_traffic_count": int(c["recent_traffic_count"]),
+	}
+
+
+func _step_road_conditions_days(days: int) -> Dictionary:
+	if days <= 0 or not knob_systems_dynamic_roads:
+		return {
+			"dynamic_roads_enabled": knob_systems_dynamic_roads,
+			"days": maxi(0, days),
+			"decayed_corridors": 0,
+			"upgraded_corridors": [],
+			"downgraded_corridors": [],
+		}
+	var decay_scale_bp := clampi(int(round(knob_economy_road_decay * float(BPS_SCALE))), 0, 30000)
+	var decayed := 0
+	var upgraded: Array[String] = []
+	var downgraded: Array[String] = []
+
+	for ck: String in _sorted_str_keys(corridors):
+		var c: Dictionary = corridors[ck]
+		var prev_cond := int(c.get("road_condition_bp", ROAD_CONDITION_DEFAULT_BP))
+		var prev_grade := String(c.get("road_grade", road_grade_for_condition(prev_cond)))
+		var traffic := int(c.get("recent_traffic_count", 0))
+		var has_ws := int(c.get("waystation_level", 0)) > 0
+		var has_stone := String(c.get("bridge_kind", "")) == "stone_toll_bridge" and String(c.get("bridge_state", "")) == "intact"
+		var next_cond := prev_cond
+
+		if traffic >= ROAD_TRAFFIC_UPGRADE_THRESHOLD:
+			var daily_gain := mini(450, 90 + traffic * 12) + (60 if has_ws else 0) + (40 if has_stone else 0)
+			next_cond = mini(ROAD_CONDITION_MAX_BP, prev_cond + daily_gain * days)
+		else:
+			var base_wear := 120 if has_ws else BASE_UNUSED_ROAD_DECAY_BP_DAY
+			base_wear = maxi(20, base_wear - traffic * 15)
+			@warning_ignore("integer_division")
+			var daily_wear := (base_wear * decay_scale_bp) / BPS_SCALE
+			if daily_wear > 0:
+				next_cond = maxi(0, prev_cond - daily_wear * days)
+				if next_cond < prev_cond:
+					decayed += 1
+
+		c["recent_traffic_count"] = 0
+		c["road_condition_bp"] = next_cond
+		var next_grade := road_grade_for_condition(next_cond)
+		c["road_grade"] = next_grade
+		if next_grade != prev_grade:
+			if next_cond > prev_cond:
+				upgraded.append(ck)
+			else:
+				downgraded.append(ck)
+
+	return {
+		"dynamic_roads_enabled": true,
+		"days": days,
+		"decayed_corridors": decayed,
+		"upgraded_corridors": upgraded,
+		"downgraded_corridors": downgraded,
+	}
 
 
 # ==============================================================================
@@ -1082,6 +1194,7 @@ func collect_bridge_tolls(corridor_key: String, crossing_count: int = 12) -> Dic
 	total_tolls_crown_cp += crown_share
 	c["tolls_collected_cp"] = int(c["tolls_collected_cp"]) + gross_cp
 	c["crossings_count"] = int(c["crossings_count"]) + crossing_count
+	c["recent_traffic_count"] = int(c.get("recent_traffic_count", 0)) + crossing_count
 
 	var seq := next_toll_tx_seq
 	next_toll_tx_seq += 1
@@ -1409,6 +1522,16 @@ func estimate_courier_transit(
 				exhausted = true
 				hop_speed_bp = mini(hop_speed_bp, 2600)
 
+		var road_cond_bp := int(c.get("road_condition_bp", ROAD_CONDITION_DEFAULT_BP))
+		if road_cond_bp >= 8500:
+			hop_speed_bp = mini(BPS_SCALE, hop_speed_bp + 800)
+		elif road_cond_bp < 2500:
+			@warning_ignore("integer_division")
+			hop_speed_bp = maxi(2000, (hop_speed_bp * 7000) / BPS_SCALE)
+		elif road_cond_bp < 5000:
+			@warning_ignore("integer_division")
+			hop_speed_bp = maxi(2000, (hop_speed_bp * 8500) / BPS_SCALE)
+
 		# Convert speed_bp (2000..10000) -> tenths-km/h:
 		#   - Blown horse (~2600 bp) -> ~2.6 km/h (26 tenths-km/h)
 		#   - Unrelayed road hack (~5200 bp) -> ~5.6 km/h (56 tenths-km/h)
@@ -1503,6 +1626,10 @@ func _cmd_dispatch_courier(slot_id: int, args: Dictionary) -> Dictionary:
 		for ck_v in (route["corridors"] as Array):
 			var c: Dictionary = corridors[String(ck_v)]
 			c["beacon_lit_count"] = int(c["beacon_lit_count"]) + 1
+	else:
+		for ck_v in (route["corridors"] as Array):
+			var c_tr: Dictionary = corridors[String(ck_v)]
+			c_tr["recent_traffic_count"] = int(c_tr.get("recent_traffic_count", 0)) + 2
 
 	var rec := {
 		"dispatch_id": dispatch_id,
@@ -1576,12 +1703,61 @@ func _cmd_dispatch_courier(slot_id: int, args: Dictionary) -> Dictionary:
 func advance_hours(hours: int) -> Dictionary:
 	if hours <= 0:
 		return {"ok": false, "error": "non_positive_hours"}
+	var prev_day := current_day
 	current_hour += hours
 	current_tick += hours * TICKS_PER_HOUR
 	@warning_ignore("integer_division")
 	current_day = maxi(1, current_tick / TICKS_PER_DAY)
 	_sync_season_from_day()
 
+	var disp_res := _advance_dispatches(hours)
+	var road_update := _step_road_conditions_days(current_day - prev_day)
+
+	return {
+		"ok": true,
+		"current_hour": current_hour,
+		"current_day": current_day,
+		"arrived_ids": disp_res["arrived_ids"],
+		"auto_delivered_ids": disp_res["auto_delivered_ids"],
+		"stalled_exhausted_ids": disp_res["stalled_exhausted_ids"],
+		"road_update": road_update,
+	}
+
+
+func advance_day(days: int = 1) -> Dictionary:
+	if days <= 0:
+		return {"ok": false, "error": "non_positive_days"}
+	return advance_hours(days * 24)
+
+
+func advance_tick(ticks: int = TICKS_PER_DAY) -> Dictionary:
+	if ticks <= 0:
+		return {"ok": false, "error": "non_positive_ticks"}
+	var prev_day := current_day
+	var prev_hour := current_hour
+	current_tick += ticks
+	@warning_ignore("integer_division")
+	current_hour = current_tick / TICKS_PER_HOUR
+	@warning_ignore("integer_division")
+	current_day = maxi(1, current_tick / TICKS_PER_DAY)
+	_sync_season_from_day()
+
+	var disp_res := _advance_dispatches(maxi(0, current_hour - prev_hour))
+	var road_update := _step_road_conditions_days(current_day - prev_day)
+
+	return {
+		"ok": true,
+		"current_tick": current_tick,
+		"current_hour": current_hour,
+		"current_day": current_day,
+		"arrived_ids": disp_res["arrived_ids"],
+		"auto_delivered_ids": disp_res["auto_delivered_ids"],
+		"stalled_exhausted_ids": disp_res["stalled_exhausted_ids"],
+		"road_update": road_update,
+	}
+
+
+func _advance_dispatches(hours: int) -> Dictionary:
 	var arrived_ids: Array[int] = []
 	var auto_delivered_ids: Array[int] = []
 	var stalled_ids: Array[int] = []
@@ -1606,9 +1782,6 @@ func advance_hours(hours: int) -> Dictionary:
 				d["status"] = "arrived_pending_inspection"
 
 	return {
-		"ok": true,
-		"current_hour": current_hour,
-		"current_day": current_day,
 		"arrived_ids": arrived_ids,
 		"auto_delivered_ids": auto_delivered_ids,
 		"stalled_exhausted_ids": stalled_ids,
@@ -2182,6 +2355,11 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"delivery_log": delivery_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
+	var decay_bp := clampi(int(round(knob_economy_road_decay * float(BPS_SCALE))), 0, 30000)
+	if decay_bp != BPS_SCALE:
+		body["knob_economy_road_decay_bp"] = decay_bp
+	if not knob_systems_dynamic_roads:
+		body["knob_systems_dynamic_roads"] = false
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -2307,6 +2485,9 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	inspection_log = _copy_dict_array(d.get("inspection_log", []))
 	delivery_log = _copy_dict_array(d.get("delivery_log", []))
 	command_history = _copy_dict_array(d.get("command_history", []))
+	var imp_decay_bp := clampi(int(d.get("knob_economy_road_decay_bp", BPS_SCALE)), 0, 30000)
+	knob_economy_road_decay = clampf(float(imp_decay_bp) / float(BPS_SCALE), 0.0, 3.0)
+	knob_systems_dynamic_roads = bool(d.get("knob_systems_dynamic_roads", true))
 	return {"ok": true, "state_hash": state_hash()}
 
 

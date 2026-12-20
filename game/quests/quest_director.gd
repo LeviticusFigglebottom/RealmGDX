@@ -44,6 +44,8 @@ const SITUATION_DEFAULT_DEED := {
 ## Stand-in complication titles/prose, fallback beat prose and fixed bindings are theme data:
 ## data/themes/<theme>/quests/director_prose.json, read through ThemeData (see _prose()).
 const DIRECTOR_PROSE_REL := "quests/director_prose.json"
+const BASE_REWARD_PAYOUT_KEY := "base_reward_coin"  # theme-lint: ok (canonical quest base payout save key)
+const REWARD_PAYOUT_KEY := "reward_coin"  # theme-lint: ok (canonical quest reward payout save key)
 
 var data: _QuestData
 var world_seed: int = 1
@@ -53,9 +55,14 @@ var moot_sync_enabled: bool = true      # Set false ONLY for Gate Q2 negative co
 ## would be recomputed). Cuts sync() from ~250 ms to ~10 ms on a 2-year world. Default false: unchanged behaviour.
 var skip_settled_closed: bool = false
 var shared_party_credit: bool = false   # Default false: actor-attributed resolution (non-acting subscribers become moot).
+var knob_reward_scale: float = 1.0      # schema: quests.reward_scale ([0.25, 3.0], default 1.0)
+var knob_journal_hints: String = "light" # schema: quests.journal_hints ("off"/"none", "light", "full")
+var knob_callback_rate: float = 1.0     # schema: quests.callback_rate ([0.0, 2.0], default 1.0)
+var knob_lure_rate: float = 1.0         # schema: quests.lure_rate ([0.0, 2.0], default 1.0)
 var notice_feed: _NoticeFeed = null     # Optional per-slot NoticeFeed sink
 
 var _quests: Dictionary = {}            # quest_id: String -> materialized Quest Dictionary
+var _quest_base_payouts: Dictionary = {} # quest_id: String -> int base reward payout (keeps default materialize_situation dict byte-exact)
 var _situation_index: Dictionary = {}   # situation_id: int -> quest_id: String
 var _slot_pending_seq: Dictionary = {}  # player_slot: int -> last submitted seq: int
 var _slot_actor_names: Dictionary = {}  # player_slot: int -> last known actor name: String
@@ -78,6 +85,149 @@ func _init(quest_data: _QuestData = null, seed_val: int = 1) -> void:
 
 func attach_notice_feed(feed: _NoticeFeed) -> void:
 	notice_feed = feed
+
+
+static func normalize_journal_hint_mode(raw: Variant, fallback: String = "light") -> String:
+	if raw is String or raw is StringName:
+		var key := String(raw).strip_edges().to_lower()
+		if key == "off" or key == "none":
+			return "off"
+		if key == "light" or key == "full":
+			return key
+	return fallback
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("quests.reward_scale"):
+		var rv: Variant = overrides["quests.reward_scale"]
+		if (rv is int or rv is float) and not (rv is bool) and is_finite(float(rv)):
+			knob_reward_scale = clampf(float(rv), 0.25, 3.0)
+			for qid: String in _quests.keys():
+				var q: Dictionary = _quests[qid]
+				var bp := int(_quest_base_payouts.get(qid, q.get(BASE_REWARD_PAYOUT_KEY, 0)))
+				if bp > 0:
+					_quest_base_payouts[qid] = bp
+					if is_equal_approx(knob_reward_scale, 1.0):
+						q.erase(BASE_REWARD_PAYOUT_KEY)
+						q.erase(REWARD_PAYOUT_KEY)
+					else:
+						q[BASE_REWARD_PAYOUT_KEY] = bp
+						q[REWARD_PAYOUT_KEY] = scale_reward_coin(bp)
+	if overrides.has("quests.journal_hints"):
+		var norm := normalize_journal_hint_mode(overrides["quests.journal_hints"], "")
+		if not norm.is_empty():
+			knob_journal_hints = norm
+			for qid: String in _quests.keys():
+				var q: Dictionary = _quests[qid]
+				if knob_journal_hints == "light":
+					q.erase("journal_hint")
+				else:
+					q["journal_hint"] = format_quest_hint(q)
+	if overrides.has("quests.callback_rate"):
+		var cb_v: Variant = overrides["quests.callback_rate"]
+		if (cb_v is int or cb_v is float) and not (cb_v is bool) and is_finite(float(cb_v)):
+			knob_callback_rate = clampf(float(cb_v), 0.0, 2.0)
+	if overrides.has("quests.lure_rate"):
+		var lr_v: Variant = overrides["quests.lure_rate"]
+		if (lr_v is int or lr_v is float) and not (lr_v is bool) and is_finite(float(lr_v)):
+			knob_lure_rate = clampf(float(lr_v), 0.0, 2.0)
+
+
+func should_trigger_callback(seed_key: int, tick: int, base_prob: float = 0.35) -> bool:
+	var rate := clampf(knob_callback_rate, 0.0, 2.0)
+	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
+		return false
+	var eff_prob := clampf(base_prob * rate, 0.0, 1.0)
+	var roll := _Rng.draw_f01(world_seed, seed_key, _Rng.STREAM_QST_CALLBACK, tick, 0)
+	return roll < eff_prob
+
+
+func effective_lure_budget(base_lures: int = 2) -> int:
+	if base_lures <= 0:
+		return 0
+	var rate := clampf(knob_lure_rate, 0.0, 2.0)
+	if rate <= 0.0:
+		return 0
+	if is_equal_approx(rate, 1.0):
+		return base_lures
+	return maxi(0, int(round(float(base_lures) * rate)))
+
+
+func should_spawn_lure(seed_key: int, tick: int, base_prob: float = 0.30) -> bool:
+	var rate := clampf(knob_lure_rate, 0.0, 2.0)
+	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
+		return false
+	var eff_prob := clampf(base_prob * rate, 0.0, 1.0)
+	var roll := _Rng.draw_f01(world_seed, seed_key, _Rng.STREAM_QST_DIRECTOR, tick, 1)
+	return roll < eff_prob
+
+
+func scale_reward_coin(base_coin: int) -> int:
+	if base_coin <= 0:
+		return 0
+	if is_equal_approx(knob_reward_scale, 1.0):
+		return base_coin
+	return maxi(1, int(round(float(base_coin) * knob_reward_scale)))
+
+
+func base_reward_coin_for(quest_id: String) -> int:
+	return int(_quest_base_payouts.get(quest_id, 0))
+
+
+func reward_coin_for(quest_id: String) -> int:
+	var bp := int(_quest_base_payouts.get(quest_id, 0))
+	if bp <= 0 and _quests.has(quest_id):
+		bp = int((_quests[quest_id] as Dictionary).get(BASE_REWARD_PAYOUT_KEY, 0))
+	return scale_reward_coin(bp)
+
+
+func journal_hint_mode() -> String:
+	return knob_journal_hints
+
+
+func format_quest_hint(quest: Dictionary, mode_override: String = "") -> String:
+	var mode := normalize_journal_hint_mode(mode_override, "") if not mode_override.is_empty() else knob_journal_hints
+	if mode == "off" or quest.is_empty():
+		return ""
+	var surfaces: Dictionary = quest.get("surfaces", {}) if quest.get("surfaces") is Dictionary else {}
+	if mode == "light":
+		var j_light := String(surfaces.get("journal_light", "")).strip_edges()
+		if not j_light.is_empty():
+			return j_light
+		var obj := String(surfaces.get("objective", quest.get("objective", ""))).strip_edges()
+		var place := String(quest.get("settlement_name", "")).strip_edges()
+		if not obj.is_empty() and not place.is_empty():
+			return "%s (%s)" % [obj, place]
+		return obj if not obj.is_empty() else place
+	var parts: PackedStringArray = PackedStringArray()
+	var j_full := String(surfaces.get("journal_full", "")).strip_edges()
+	if not j_full.is_empty():
+		parts.append(j_full)
+	else:
+		var obj := String(surfaces.get("objective", quest.get("objective", ""))).strip_edges()
+		var place := String(quest.get("settlement_name", "")).strip_edges()
+		var clk: Dictionary = quest.get("clock", {}) if quest.get("clock") is Dictionary else {}
+		var stage := String(clk.get("stage", "")).strip_edges()
+		var days := maxi(0, int(clk.get("days_remaining", quest.get("days_remaining", 0))))
+		if not obj.is_empty():
+			parts.append("%s (%s; %s: %d)" % [obj, place, stage, days] if not place.is_empty() else obj)
+	var site := String(quest.get("site_name", "")).strip_edges()
+	var setl := String(quest.get("settlement_name", "")).strip_edges()
+	if not site.is_empty() and site != setl:
+		parts.append(site)
+	var giver := String(quest.get("giver_name", "")).strip_edges()
+	if not giver.is_empty():
+		parts.append(giver)
+	var approaches: Variant = surfaces.get("approaches", [])
+	if approaches is Array and not (approaches as Array).is_empty():
+		var first_app: Variant = (approaches as Array)[0]
+		if first_app is Dictionary:
+			var pitch := String((first_app as Dictionary).get("pitch", "")).strip_edges()
+			if not pitch.is_empty():
+				parts.append(pitch)
+	return " — ".join(parts)
 
 
 ## GameSession subsystem hooks (`QDIR`, mixed: shared section 255 + per-slot sections)
@@ -791,7 +941,23 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	var j_light := _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(String(jmap.get("hint_light", "#objective# (#place#)")), bindings)["text"]))
 	var j_none := String(_QuestData.render_text(String(jmap.get("hint_none", "\"#giver_quote#\"")), bindings)["text"])
 
+	# Reward payout calculation scaled by quests.reward_scale (quest_kinds_m4.json reward_formula)
+	var giver_wealth := maxi(50, int(giver_info.get("wealth", 250)))
+	var stance_mult := 1.0
+	match stance_key:
+		"pleading":
+			stance_mult = 1.25
+		"desperate":
+			stance_mult = 1.5
+		"angry":
+			stance_mult = 1.35
+		_:
+			stance_mult = 1.0
+	var base_payout := clampi(int(round((1.0 + urgency) * stance_mult * float(giver_wealth) * 0.08)), 5, maxi(5, int(giver_wealth * 0.5)))
+	var scaled_payout := scale_reward_coin(base_payout)
+
 	var why_arr := _copy_str_array(sit.get("why", []))
+	_quest_base_payouts[qid] = base_payout
 	var quest := {
 		"quest_id": qid,
 		"situation_id": sid,
@@ -845,6 +1011,11 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		"materialized_tick": current_tick,
 		"closed_tick": -1,
 	}
+	if not is_equal_approx(knob_reward_scale, 1.0):
+		quest[BASE_REWARD_PAYOUT_KEY] = base_payout
+		quest[REWARD_PAYOUT_KEY] = scaled_payout
+	if knob_journal_hints != "light":
+		quest["journal_hint"] = format_quest_hint(quest)
 	return quest
 
 
@@ -1133,6 +1304,10 @@ func _build_raw_save_dict(include_slots: bool) -> Dictionary:
 		q["why_events"] = we_out
 		q["closed_tick"] = int(q.get("closed_tick", -1))
 		q["resolved_by_slot"] = int(q.get("resolved_by_slot", -1))
+		if q.has(BASE_REWARD_PAYOUT_KEY):
+			q[BASE_REWARD_PAYOUT_KEY] = int(q[BASE_REWARD_PAYOUT_KEY])
+		if q.has(REWARD_PAYOUT_KEY):
+			q[REWARD_PAYOUT_KEY] = int(q[REWARD_PAYOUT_KEY])
 		q_out[qid] = q
 
 	var out := {
@@ -1142,6 +1317,10 @@ func _build_raw_save_dict(include_slots: bool) -> Dictionary:
 		"world_seed": world_seed,
 		"moot_sync_enabled": moot_sync_enabled,
 		"shared_party_credit": shared_party_credit,
+		"knob_reward_scale": knob_reward_scale,
+		"knob_journal_hints": knob_journal_hints,
+		"knob_callback_rate": knob_callback_rate,
+		"knob_lure_rate": knob_lure_rate,
 		"last_sync_tick": _last_sync_tick,
 		"quests": q_out,
 	}
@@ -1231,6 +1410,16 @@ func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
 		q["resolved_by_slot"] = int(rbs_p["value"])
 		q["materialized_tick"] = int(mt_p["value"])
 		q["closed_tick"] = int(ct_p["value"])
+		if q.has(BASE_REWARD_PAYOUT_KEY):
+			var brc_p := _parse_int64(q[BASE_REWARD_PAYOUT_KEY])
+			if not bool(brc_p["ok"]):
+				return {"ok": false, "error": "invalid base reward payout in quest '%s'" % String(qid)}
+			q[BASE_REWARD_PAYOUT_KEY] = int(brc_p["value"])
+		if q.has(REWARD_PAYOUT_KEY):
+			var rc_p := _parse_int64(q[REWARD_PAYOUT_KEY])
+			if not bool(rc_p["ok"]):
+				return {"ok": false, "error": "invalid reward payout in quest '%s'" % String(qid)}
+			q[REWARD_PAYOUT_KEY] = int(rc_p["value"])
 
 		var sub_ids: Array[int] = []
 		if q.get("subject_ids") is Array:
@@ -1343,6 +1532,22 @@ func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
 	world_seed = int(seed_p["value"])
 	moot_sync_enabled = bool(d.get("moot_sync_enabled", true))
 	shared_party_credit = bool(d.get("shared_party_credit", false))
+	var rs_v: Variant = d.get("knob_reward_scale", 1.0)
+	if (rs_v is int or rs_v is float) and not (rs_v is bool) and is_finite(float(rs_v)):
+		knob_reward_scale = clampf(float(rs_v), 0.25, 3.0)
+	else:
+		knob_reward_scale = 1.0
+	knob_journal_hints = normalize_journal_hint_mode(d.get("knob_journal_hints", "light"), "light")
+	var cbr_v: Variant = d.get("knob_callback_rate", 1.0)
+	if (cbr_v is int or cbr_v is float) and not (cbr_v is bool) and is_finite(float(cbr_v)):
+		knob_callback_rate = clampf(float(cbr_v), 0.0, 2.0)
+	else:
+		knob_callback_rate = 1.0
+	var lrr_v: Variant = d.get("knob_lure_rate", 1.0)
+	if (lrr_v is int or lrr_v is float) and not (lrr_v is bool) and is_finite(float(lrr_v)):
+		knob_lure_rate = clampf(float(lrr_v), 0.0, 2.0)
+	else:
+		knob_lure_rate = 1.0
 	_last_sync_tick = int(sync_tick_p["value"])
 	if restore_slots:
 		_slot_pending_seq = parsed_seq

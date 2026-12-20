@@ -2926,6 +2926,111 @@
    ]
   },
   {
+   "id": "dungeons.site_rules",
+   "match": "dungeons/site_rules.json",
+   "collections": [
+    {
+     "path": "tiers",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "styles",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "ambience_by_family",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "dungeons.site_tints",
+   "match": "dungeons/site_tints.json",
+   "collections": [
+    {
+     "path": "families",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.kinds",
+   "match": "themes/*/dungeons/kinds.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "factions",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "poi_kind",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "origin_kind",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.entrances",
+   "match": "themes/*/dungeons/entrances.json",
+   "collections": [
+    {
+     "path": "entrances",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "families",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
+   "id": "themes.dungeons.site_text",
+   "match": "themes/*/dungeons/site_text.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "factions",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "reasons",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "rewards",
+     "kind": "map",
+     "required": []
+    },
+    {
+     "path": "events",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "combat.view_framing",
    "match": "combat/view_framing.json",
    "collections": []

@@ -19,8 +19,15 @@ const GOODS: Array[StringName] = [
 var surfaces: ValleySurfaces = null
 var ledger: ItemLedger = null
 var progression: ProgressionWorld = null
+var hub_m8: M8Session = null
+var maritime: MaritimeShippingSim = null
+var shipyard: ShipyardArmadaSim = null
+var hub_cc: CcSession = null
+var family: FamilyHeirPetsSim = null
+var political: PoliticalActions = null
+var m13_civic: LordElectionModding = null
 
-var _base: Dictionary = {}   # player_slot -> {"ledger": int, "deeds": int, "goods": {good: int}}
+var _base: Dictionary = {}   # player_slot -> {"ledger": int, "deeds": int, "m8": int, ..., "goods": {good: int}}
 var reconcile_count := 0
 
 
@@ -38,6 +45,54 @@ func bind(p_surfaces: ValleySurfaces, p_ledger: ItemLedger, p_progression: Progr
 	progression = p_progression
 
 
+## Binds optional extended coin-mirror subsystems (lazily created M8, Maritime, Shipyard, Crime/Underworld,
+## Family, Political, and M13 Civic). Mirrors not yet active for a slot adopt authority coin on first sight
+## without injecting their constructor defaults as deltas.
+func bind_extended(mirrors: Dictionary) -> void:
+	if mirrors.has("hub_m8"):
+		var v: Variant = mirrors["hub_m8"]
+		if v != hub_m8:
+			hub_m8 = v as M8Session if v is M8Session else null
+			_clear_mirror_base("m8")
+	if mirrors.has("maritime"):
+		var v: Variant = mirrors["maritime"]
+		if v != maritime:
+			maritime = v as MaritimeShippingSim if v is MaritimeShippingSim else null
+			_clear_mirror_base("maritime")
+	if mirrors.has("shipyard"):
+		var v: Variant = mirrors["shipyard"]
+		if v != shipyard:
+			shipyard = v as ShipyardArmadaSim if v is ShipyardArmadaSim else null
+			_clear_mirror_base("shipyard")
+	if mirrors.has("hub_cc"):
+		var v: Variant = mirrors["hub_cc"]
+		if v != hub_cc:
+			hub_cc = v as CcSession if v is CcSession else null
+			_clear_mirror_base("trials")
+			_clear_mirror_base("underworld")
+	if mirrors.has("family"):
+		var v: Variant = mirrors["family"]
+		if v != family:
+			family = v as FamilyHeirPetsSim if v is FamilyHeirPetsSim else null
+			_clear_mirror_base("family")
+	if mirrors.has("political"):
+		var v: Variant = mirrors["political"]
+		if v != political:
+			political = v as PoliticalActions if v is PoliticalActions else null
+			_clear_mirror_base("political")
+	if mirrors.has("m13_civic"):
+		var v: Variant = mirrors["m13_civic"]
+		if v != m13_civic:
+			m13_civic = v as LordElectionModding if v is LordElectionModding else null
+			_clear_mirror_base("m13_civic")
+
+
+func _clear_mirror_base(key: String) -> void:
+	for s: Variant in _base.keys():
+		if _base[s] is Dictionary:
+			(_base[s] as Dictionary)[key] = -1
+
+
 static func stack_key(good: StringName) -> String:
 	return "%s|fresh|common" % String(good)
 
@@ -53,6 +108,102 @@ func _ledger_ok(slot: int) -> bool:
 
 func _deeds_ok(slot: int) -> bool:
 	return progression != null and progression.property_deeds != null and progression.property_deeds.has_slot(slot)
+
+
+func _m8_ok(slot: int) -> bool:
+	return hub_m8 != null and hub_m8.travel != null and hub_m8.travel.slots.has(slot)
+
+
+func _maritime_ok(slot: int) -> bool:
+	return maritime != null and maritime.is_slot_active(slot) and maritime.slots.has(slot)
+
+
+func _shipyard_ok(slot: int) -> bool:
+	return shipyard != null and shipyard.has_slot(slot) and shipyard.slots.has(slot)
+
+
+func _trials_ok(slot: int) -> bool:
+	return hub_cc != null and hub_cc.trials != null and hub_cc.trials.coin_by_slot.has(slot)
+
+
+func _underworld_ok(slot: int) -> bool:
+	return hub_cc != null and hub_cc.underworld != null and hub_cc.underworld.coin_by_slot.has(slot)
+
+
+func _family_ok(slot: int) -> bool:
+	return family != null and family.has_slot(slot) and family._slots.has(slot)
+
+
+func _political_ok(slot: int) -> bool:
+	return political != null and political.slot_ledgers.has(slot)
+
+
+func _m13_civic_ok(slot: int) -> bool:
+	return m13_civic != null and m13_civic._slots.has(slot)
+
+
+func _read_ext(key: String, slot: int) -> int:
+	match key:
+		"m8":
+			return int((hub_m8.travel.slots[slot] as Dictionary).get("coin", 0)) if _m8_ok(slot) else -1
+		"maritime":
+			return int((maritime.slots[slot] as Dictionary).get("coin_cp", 0)) if _maritime_ok(slot) else -1
+		"shipyard":
+			return int((shipyard.slots[slot] as Dictionary).get("coin_cp", 0)) if _shipyard_ok(slot) else -1
+		"trials":
+			return int(hub_cc.trials.coin_by_slot.get(slot, 0)) if _trials_ok(slot) else -1
+		"underworld":
+			return int(hub_cc.underworld.coin_by_slot.get(slot, 0)) if _underworld_ok(slot) else -1
+		"family":
+			return int((family._slots[slot] as Dictionary).get("coin_cp", 0)) if _family_ok(slot) else -1
+		"political":
+			return int((political.slot_ledgers[slot] as Dictionary).get("coin", 0)) if _political_ok(slot) else -1
+		"m13_civic":
+			return int((m13_civic._slots[slot] as Dictionary).get("coin", 0)) if _m13_civic_ok(slot) else -1
+	return -1
+
+
+func _write_ext(key: String, slot: int, val: int) -> int:
+	var c := maxi(0, val)
+	match key:
+		"m8":
+			if _m8_ok(slot):
+				(hub_m8.travel.slots[slot] as Dictionary)["coin"] = c
+				return c
+		"maritime":
+			if _maritime_ok(slot):
+				(maritime.slots[slot] as Dictionary)["coin_cp"] = c
+				return c
+		"shipyard":
+			if _shipyard_ok(slot):
+				(shipyard.slots[slot] as Dictionary)["coin_cp"] = c
+				return c
+		"trials":
+			if _trials_ok(slot):
+				hub_cc.trials.coin_by_slot[slot] = c
+				return c
+		"underworld":
+			if _underworld_ok(slot):
+				hub_cc.underworld.coin_by_slot[slot] = c
+				return c
+		"family":
+			if _family_ok(slot):
+				(family._slots[slot] as Dictionary)["coin_cp"] = c
+				return c
+		"political":
+			if _political_ok(slot):
+				(political.slot_ledgers[slot] as Dictionary)["coin"] = c
+				return c
+		"m13_civic":
+			if _m13_civic_ok(slot):
+				(m13_civic._slots[slot] as Dictionary)["coin"] = c
+				return c
+	return -1
+
+
+const _EXT_MIRROR_KEYS: Array[String] = [
+	"m8", "maritime", "shipyard", "trials", "underworld", "family", "political", "m13_civic",
+]
 
 
 func _ledger_goods(slot: int, good: StringName) -> int:
@@ -92,7 +243,10 @@ func adopt(slot: int) -> void:
 		var cur := progression.property_deeds.get_coin(slot)
 		progression.property_deeds.adjust_coin(slot, c - cur)
 		dc = progression.property_deeds.get_coin(slot)
-	_base[slot] = {"ledger": c, "deeds": dc, "goods": goods}
+	var row := {"ledger": c, "deeds": dc, "goods": goods}
+	for ek: String in _EXT_MIRROR_KEYS:
+		row[ek] = _write_ext(ek, slot, c)
+	_base[slot] = row
 
 
 ## Carries every mirror's change since the last reconcile into the authority, then mirrors it back.
@@ -107,9 +261,16 @@ func reconcile(slot: int) -> int:
 	var b: Dictionary = _base[slot]
 	var delta := 0
 	if _ledger_ok(slot):
-		delta += int(ledger.slot_state(slot).get("coin", 0)) - int(b.get("ledger", 0))
+		var lb := int(b.get("ledger", -1))
+		if lb >= 0:
+			delta += int(ledger.slot_state(slot).get("coin", 0)) - lb
 	if _deeds_ok(slot) and int(b.get("deeds", -1)) >= 0:
 		delta += progression.property_deeds.get_coin(slot) - int(b["deeds"])
+	for ek: String in _EXT_MIRROR_KEYS:
+		var cur_e := _read_ext(ek, slot)
+		var base_e := int(b.get(ek, -1))
+		if cur_e >= 0 and base_e >= 0:
+			delta += cur_e - base_e
 	if delta != 0:
 		surfaces.credit_coin(slot, delta)
 	var c := surfaces.coin_of(slot)
@@ -124,23 +285,35 @@ func reconcile(slot: int) -> int:
 			goods[g] = n
 		ledger.slot_state(slot)["coin"] = c
 		_recompute_load(slot)
-	b["ledger"] = c
+		b["ledger"] = c
+	else:
+		b["ledger"] = -1
 	b["goods"] = goods
 	if _deeds_ok(slot):
 		var cur := progression.property_deeds.get_coin(slot)
 		if cur != c:
 			progression.property_deeds.adjust_coin(slot, c - cur)
 		b["deeds"] = progression.property_deeds.get_coin(slot)
+	else:
+		b["deeds"] = -1
+	for ek: String in _EXT_MIRROR_KEYS:
+		b[ek] = _write_ext(ek, slot, c)
 	return c
 
 
-## Every reading of the purse the hub surfaces use, for checks: {authority, ledger, deeds}.
+## Every active reading of the purse the hub surfaces use, for checks.
+## Unmounted lazy extended mirrors are omitted so callers asserting all readings equal authority see only live mirrors.
 func readings(slot: int) -> Dictionary:
-	return {
+	var out := {
 		"authority": coin(slot),
 		"ledger": int(ledger.slot_state(slot).get("coin", -1)) if _ledger_ok(slot) else -1,
 		"deeds": progression.property_deeds.get_coin(slot) if _deeds_ok(slot) else -1,
 	}
+	for ek: String in _EXT_MIRROR_KEYS:
+		var v := _read_ext(ek, slot)
+		if v >= 0:
+			out[ek] = v
+	return out
 
 
 func forget(slot: int) -> void:

@@ -778,7 +778,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "biomes.dynamic_overlays",
@@ -792,7 +795,10 @@
       ],
       "doc": "Let the Chronicle grow/spread overlays during play (blight spread, warscar creation and healing). Deferred per GAME_PLAN 7.3 (sim-driven biome shift); epoch-time warscars are always on.",
       "milestone": "post-M10",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "settlement.density",
@@ -901,7 +907,10 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "settlement.firebreak_density",
@@ -919,7 +928,10 @@
         2.0
       ],
       "owner_decision": 8,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "people.notable_density",
@@ -977,7 +989,10 @@
         0.3,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.faith_diversity",
@@ -997,7 +1012,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.quirk_count",
@@ -1017,7 +1035,10 @@
         0,
         5
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.rumor_speed",
@@ -1057,7 +1078,10 @@
         8,
         64
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.name_style",
@@ -1078,7 +1102,10 @@
         "mixed"
       ],
       "theme_scoped": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "people.demography_rate",
@@ -1264,7 +1291,10 @@
         "extended"
       ],
       "theme_scoped": true,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "economy.volatility",
@@ -1325,7 +1355,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "economy.price_band",
@@ -1673,7 +1706,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "politics.succession_crisis_rate",
@@ -1794,7 +1830,10 @@
         "city_states",
         "free_holds"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "politics.colony_founding",
@@ -1836,7 +1875,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.cults",
@@ -1861,7 +1903,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.bandits",
@@ -1886,7 +1931,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.orders",
@@ -1911,7 +1959,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "factions.monster_tribes",
@@ -1936,7 +1987,10 @@
         "normal": 1.0,
         "many": 1.8
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "history.epoch_years",
@@ -1997,7 +2051,10 @@
         50
       ],
       "multiple_of": 10,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "sim.dynamism",
@@ -2086,7 +2143,10 @@
         "chronicle.history"
       ],
       "doc": "Dynamism meter raises injector rate when borders freeze for 50 years.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "chronicle.importance_threshold",
@@ -2105,7 +2165,10 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.fire_spread_in_towns",
@@ -2311,7 +2374,10 @@
         1.0,
         1000.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "time.rest_compression",
@@ -2370,7 +2436,10 @@
         "winter",
         "random"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "weather.variability",
@@ -2386,7 +2455,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "weather.severity",
@@ -2402,7 +2474,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "weather.biome_specials",
@@ -2414,7 +2489,10 @@
         "weather"
       ],
       "doc": "Biome special weather (ashfall, sandstorm, aurora, spore bloom, mist banks...).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "weather.seasons",
@@ -2428,7 +2506,10 @@
         "chronicle.economy"
       ],
       "doc": "Seasonal cycle (off = eternal default season).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.pressure",
@@ -2455,7 +2536,10 @@
         "high": 1.6,
         "very_high": 2.5
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.species_set",
@@ -2492,7 +2576,10 @@
         "construct",
         "humanoid"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "monsters.lair_growth",
@@ -2508,7 +2595,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.raid_rate",
@@ -2524,7 +2614,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.undead",
@@ -2548,7 +2641,10 @@
         "normal": 1.0,
         "plentiful": 2.0
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "monsters.night_bonus",
@@ -2564,7 +2660,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "magic.prevalence",
@@ -2590,7 +2689,10 @@
         "common": 1.0,
         "everywhere": 2.0
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.npc_casters",
@@ -2685,7 +2787,10 @@
         "feared",
         "banned"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.wild_surges",
@@ -2701,7 +2806,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.cell_cap",
@@ -2820,7 +2928,10 @@
         "reduced",
         "full"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.permadeath",
@@ -2882,7 +2993,10 @@
         "light",
         "full"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "combat.hit_stop",
@@ -2970,7 +3084,10 @@
       ],
       "unit": "days",
       "owner_decision": 3,
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "content.dark_places",
@@ -3148,7 +3265,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "dungeon.depth",
@@ -3167,7 +3287,10 @@
         1,
         6
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.loop_ratio",
@@ -3183,7 +3306,10 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.set_pieces",
@@ -3202,7 +3328,10 @@
         0,
         3
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.era_layers",
@@ -3218,7 +3347,10 @@
         1,
         2
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.trap_rate",
@@ -3234,7 +3366,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.loot_richness",
@@ -3250,7 +3385,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "quests.density",
@@ -3372,7 +3510,10 @@
       ],
       "live": true,
       "scope": "player",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "camera.default",
@@ -3485,7 +3626,10 @@
         "player"
       ],
       "doc": "Companions can die permanently.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "player.needs",
@@ -3584,7 +3728,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "travel.fast_travel",
@@ -3601,7 +3748,10 @@
         "roads",
         "anywhere"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "travel.mounts",
@@ -3613,7 +3763,10 @@
         "player"
       ],
       "doc": "Mounts available.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "systems.magic",
@@ -3625,7 +3778,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.religion",
@@ -3637,7 +3793,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.plague",
@@ -3649,7 +3808,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.monsters",
@@ -3661,7 +3823,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.migration",
@@ -3673,7 +3838,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "systems.plots",
@@ -3715,7 +3883,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "systems.rumor_delay",
@@ -3727,7 +3898,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "systems.weather",
@@ -3739,7 +3913,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "systems.fire_spread",
@@ -3751,7 +3928,10 @@
         "chronicle.history"
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "systems.naval",
@@ -3764,7 +3944,10 @@
       ],
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "unavailable_reason": "naval play is post-M10",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "perf.bubble_radius_m",
@@ -4001,8 +4184,7 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "rng.salt.qst",
@@ -4035,7 +4217,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "rng.salt.trv",
@@ -4051,8 +4233,7 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach": "chronicle"
     },
     {
       "key": "rng.salt.mag",
@@ -4069,7 +4250,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "quests.reward_scale",
@@ -4085,7 +4266,10 @@
         0.25,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "quests.complication_rate",
@@ -4120,7 +4304,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "quests.lure_rate",
@@ -4137,7 +4324,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "quests.opening_hook",
@@ -4314,7 +4504,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "history.era_min_years",
@@ -4330,7 +4523,10 @@
         1,
         30
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "culture.enabled",
@@ -4410,7 +4606,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "culture.holiday_density",
@@ -4427,7 +4626,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "culture.border_blend",
@@ -4445,7 +4647,10 @@
         0.0,
         1.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "culture.minor_observances",
@@ -4462,7 +4667,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "settlement.identity_strength",
@@ -4565,7 +4773,10 @@
         0.25,
         4.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.spellmaking",
@@ -4583,7 +4794,10 @@
         "tutor_only",
         "off"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.mind_spells",
@@ -4596,7 +4810,10 @@
         "chronicle.people"
       ],
       "doc": "Mind magic allowed (school mind, M9+).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.profane",
@@ -4609,7 +4826,10 @@
         "chronicle.people"
       ],
       "doc": "Profane modifier and necromancy allowed.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.lore_density",
@@ -4627,7 +4847,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.guild_politics",
@@ -4643,7 +4866,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.witch_hunts",
@@ -4660,7 +4886,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.ley_density",
@@ -4677,7 +4906,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.cast_variance",
@@ -4735,7 +4967,10 @@
         16
       ],
       "scope": "machine",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8a_magic_history.gd"
+      ]
     },
     {
       "key": "magic.burning_cells_cap",
@@ -4773,7 +5008,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "combat.wounds",
@@ -4798,7 +5036,10 @@
         "normal": 0.25,
         "harsh": 0.45
       },
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.npc_mercy",
@@ -4815,7 +5056,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.max_attackers",
@@ -4831,7 +5075,10 @@
         0,
         8
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "combat.durability",
@@ -4848,7 +5095,10 @@
         "light",
         "full"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "combat.helmet_vision",
@@ -4879,7 +5129,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.sim_coupling",
@@ -4895,7 +5148,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.recolonize_years",
@@ -4912,7 +5168,10 @@
         20.0
       ],
       "unit": "years",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.named_rate",
@@ -4928,7 +5187,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.brood_pulse",
@@ -4940,7 +5202,10 @@
         "chronicle.monsters"
       ],
       "doc": "Spring brood pulse for nest_brood species (P7 monthly lair slice).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+      ]
     },
     {
       "key": "monsters.harvest_display",
@@ -4958,7 +5223,10 @@
         "inventory_only"
       ],
       "scope": "player",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "monsters.growth_cadence",
@@ -4975,7 +5243,10 @@
         "monthly",
         "session"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "settlement.district_contrast",
@@ -5009,7 +5280,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "settlement.rural_spread",
@@ -5047,7 +5321,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+      ]
     },
     {
       "key": "crafting.complexity",
@@ -5085,7 +5362,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.discovery",
@@ -5103,7 +5383,10 @@
         "journal",
         "hidden"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.spoilage",
@@ -5121,7 +5404,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.buff_strength",
@@ -5138,7 +5424,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.power_cap",
@@ -5159,7 +5448,10 @@
         0.9,
         1.1
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.max_quirks",
@@ -5175,7 +5467,10 @@
         0,
         2
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.regional_spread",
@@ -5193,7 +5488,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "crafting.resource_personality",
@@ -5209,7 +5507,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "crafting.lore_density",
@@ -5226,7 +5527,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "crafting.feast_impact",
@@ -5243,7 +5547,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "crafting.station_required",
@@ -5255,7 +5562,10 @@
         "crafting"
       ],
       "doc": "False = craft anywhere (relaxed).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "crafting.promoted_cap",
@@ -5272,7 +5582,10 @@
         16,
         256
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.settlement_item_cap",
@@ -5289,7 +5602,10 @@
         0,
         32
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "crafting.cold_short",
@@ -5301,7 +5617,10 @@
         "crafting"
       ],
       "doc": "Bog iron's cold-short flaw (brittle in frost). Its own toggle (lead decision 2026-12-10) so taiga campaigns can drop it without crafting.max_quirks = 0.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "player.gather_yield",
@@ -5318,7 +5637,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "monsters.fauna_density",
@@ -5351,7 +5673,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "content.lock_rate",
@@ -5367,7 +5692,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+      ]
     },
     {
       "key": "people.hardship_imprint",
@@ -5383,7 +5711,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+      ]
     },
     {
       "key": "politics.election_volatility",
@@ -5419,7 +5750,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "tone.audio_variety",
@@ -5437,7 +5771,10 @@
       ],
       "live": true,
       "scope": "player",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave9_society_factions.gd"
+      ]
     },
     {
       "key": "player.gamble_luck",
@@ -5453,7 +5790,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "perf.quality",
@@ -5580,7 +5920,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "rng.salt.plr",
@@ -5597,7 +5937,7 @@
         4294967295
       ],
       "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way)"
+      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
     },
     {
       "key": "world.generator",
@@ -5760,7 +6100,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_tax_raise",
@@ -5778,7 +6118,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_tax_lower",
@@ -5796,7 +6136,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_unrest_raise",
@@ -5815,7 +6155,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_unrest_lower",
@@ -5834,7 +6174,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_peace_bonus",
@@ -5852,7 +6192,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_muster_levy",
@@ -5870,7 +6210,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_wall_cost",
@@ -5888,7 +6228,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_wall_max",
@@ -5906,7 +6246,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.directive_min_fame",
@@ -5924,7 +6264,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "player.watch_shift_pay",
@@ -6326,7 +6666,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.live_war_boost",
@@ -6344,7 +6684,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.live_peace_boost",
@@ -6362,7 +6702,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.army_speed",
@@ -6380,7 +6720,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.siege_rate",
@@ -6398,7 +6738,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.tax_cp_per_coin",
@@ -6416,7 +6756,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.tax_refuse_unrest",
@@ -6434,7 +6774,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "politics.tax_refuse_opinion",
@@ -6452,7 +6792,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "economy.caravan_weather_delay",
@@ -6470,7 +6810,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "economy.caravan_war_delay",
@@ -6488,7 +6828,7 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
     },
     {
       "key": "economy.caravan_raid_rate",
@@ -6506,7 +6846,33 @@
       ],
       "live": true,
       "staged": true,
-      "reach": "pending"
+      "reach": "chronicle"
+    },
+    {
+      "key": "start.place",
+      "type": "enum",
+      "default": "hub",
+      "tier": "hidden",
+      "group": "player",
+      "read_by": [
+        "player"
+      ],
+      "doc": "Where this player's New Journey begins: hub = Belorgard (the hand-built village, the default), hamlet_N = that settlement of the region round it (only offered when the region is on and data/world/journey_starts.json opens the country; the New Journey page lists them by name), any = one of them chosen by the seed. The traveller arrives on the settlement's road at dusk with a bed waiting at its inn. Never read by the Chronicle.",
+      "options": [
+        "hub",
+        "any",
+        "hamlet_1",
+        "hamlet_2",
+        "hamlet_3",
+        "hamlet_4",
+        "hamlet_5",
+        "hamlet_6",
+        "hamlet_7",
+        "hamlet_8"
+      ],
+      "scope": "player",
+      "reach": "pending",
+      "reach_waits_on": "the region reads it via journey_start.gd and test_settlement_start proves it when REALM_REGION=1 and data/world/journey_starts.json opens the country; hidden until the PC lead turns the region on by default"
     }
   ],
   "rng_streams": [

@@ -17,6 +17,7 @@ const MAX_SLOT := 254
 const M9_SCHOOLS: Array[String] = ["heat", "cold", "charge", "water", "earth", "rot", "sanctity"]
 const M9_FORMS: Array[String] = ["touch", "bolt", "cone", "wave", "rune", "ward", "aura"]
 const DEFAULT_CELL_CAP := 20000
+const VALID_SPELLMAKING_MODES: Array[String] = ["free", "tutor_only", "off"]
 const RANK_CELL_CAPS := {1: 6000, 2: 10000, 3: 14000, 4: 18000, 5: 20000}
 const RANK_FLOORS := {1: 1, 2: 3, 3: 6, 4: 10, 5: 15}
 const MAX_STABLE_CONDUCTIVITY := 8.0
@@ -75,6 +76,8 @@ var cost_scale := 1.0
 var cell_cap := DEFAULT_CELL_CAP
 var backlash_scale := 1.0
 var enabled_schools: Array[String] = ["heat", "cold", "charge", "water", "earth", "rot", "sanctity"]
+var profane_allowed: bool = true
+var spellmaking_mode: String = "free"
 
 # Optional audio integration (non-owning)
 var sound_bank: SoundBank = null
@@ -509,13 +512,28 @@ func configure(opts: Dictionary) -> Dictionary:
 			if ns != "" and not (ns in clean_s):
 				clean_s.append(ns)
 		enabled_schools = clean_s
+	if opts.has("magic.profane") or opts.has("profane_allowed"):
+		profane_allowed = bool(opts.get("magic.profane", opts.get("profane_allowed", true)))
+	if opts.has("magic.spellmaking") or opts.has("spellmaking_mode"):
+		var raw_sm := String(opts.get("magic.spellmaking", opts.get("spellmaking_mode", "free"))).strip_edges().to_lower()
+		if not (raw_sm in VALID_SPELLMAKING_MODES):
+			return {"ok": false, "error": "invalid_spellmaking_mode", "mode": raw_sm}
+		spellmaking_mode = raw_sm
 	return {
 		"ok": true,
 		"cost_scale": cost_scale,
 		"cell_cap": cell_cap,
 		"backlash_scale": backlash_scale,
 		"enabled_schools": enabled_schools.duplicate(),
+		"profane_allowed": profane_allowed,
+		"spellmaking_mode": spellmaking_mode,
 	}
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	configure(overrides)
 
 
 # ------------------------------------------------------------------ Audio Integration
@@ -640,6 +658,10 @@ func _compute_max_will(wits: int, presence: int, skills: Dictionary) -> float:
 # ------------------------------------------------------------------ Spell Composer (Form x Substance + Modifiers + Reagents)
 
 func compose_spell(raw_substance: String, raw_form: String, mod_ids: Array = [], opts: Dictionary = {}) -> Dictionary:
+	if spellmaking_mode == "off":
+		return {"ok": false, "error": "spellmaking_disabled"}
+	if spellmaking_mode == "tutor_only" and not bool(opts.get("with_tutor", false)):
+		return {"ok": false, "error": "spellmaking_requires_tutor"}
 	var substance_id := normalize_school(raw_substance)
 	if substance_id == "" or not (substance_id in M9_SCHOOLS) or not substances.has(substance_id):
 		return {"ok": false, "error": "unknown_or_disabled_school", "substance": raw_substance}
@@ -687,6 +709,8 @@ func compose_spell(raw_substance: String, raw_form: String, mod_ids: Array = [],
 		if eff.has("witness_radius_mult"):
 			witness_mult *= float(eff["witness_radius_mult"])
 		if mid == "profane":
+			if not profane_allowed:
+				return {"ok": false, "error": "profane_disabled"}
 			is_profane = true
 
 	var bound_reagent := String(opts.get("reagent", "")).strip_edges()

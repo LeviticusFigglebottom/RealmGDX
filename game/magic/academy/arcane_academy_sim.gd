@@ -61,6 +61,12 @@ const FORBIDDEN_LEY_DRAIN_BPS := 2600
 
 const WARDSTONE_MAX_CHARGES := 5
 const GRIMOIRE_MAX_CHARGES := 4
+const PREVALENCE_SCALE := {
+	"none": 0.0,
+	"rare": 0.35,
+	"common": 1.0,
+	"everywhere": 2.0,
+}
 
 ## High-bit positive 64-bit ID tags (> 2^53) exercising lossless `$i64` encoding in Format-3 `.rlmsav`.
 const COLLEGE_ID_TAG  := 0x21 << 56
@@ -186,6 +192,14 @@ var next_ritual_seq: int = 1
 var next_warrant_seq: int = 1
 var _notice_seq: int = 1
 
+# Live runtime config knobs (100% backward compatible at defaults!)
+var knob_guild_politics: float = 1.0
+var knob_ley_density: float = 1.0
+var knob_prevalence: String = "common"
+var knob_prevalence_mult: float = 1.0
+var knob_learning_speed: float = 1.0
+var knob_lore_density: float = 1.0
+
 # Optional non-owning live cross-subsystem bridges (re-attachable, not serialized)
 var notice_feed: NoticeFeed = null
 var astronomy_sim: AstronomyOmensSim = null
@@ -202,6 +216,114 @@ func _init(p_world_seed: int = 7171717171717171, p_tick: int = 1440 * 14, p_year
 	current_year = maxi(1, p_year)
 	ensure_commands_registered()
 	_seed_fallback_world()
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	var ley_changed := false
+	if overrides.has("magic.guild_politics"):
+		var raw_gp: Variant = overrides["magic.guild_politics"]
+		if (raw_gp is float or raw_gp is int) and not (raw_gp is bool) and is_finite(float(raw_gp)):
+			knob_guild_politics = clampf(float(raw_gp), 0.0, 3.0)
+	if overrides.has("magic.ley_density"):
+		var raw_ld: Variant = overrides["magic.ley_density"]
+		if (raw_ld is float or raw_ld is int) and not (raw_ld is bool) and is_finite(float(raw_ld)):
+			knob_ley_density = clampf(float(raw_ld), 0.0, 3.0)
+			ley_changed = true
+	if overrides.has("magic.prevalence"):
+		var raw_p := String(overrides["magic.prevalence"]).strip_edges().to_lower()
+		if PREVALENCE_SCALE.has(raw_p):
+			knob_prevalence = raw_p
+			knob_prevalence_mult = float(PREVALENCE_SCALE[raw_p])
+			ley_changed = true
+	if overrides.has("magic.learning_speed"):
+		var raw_ls: Variant = overrides["magic.learning_speed"]
+		if (raw_ls is float or raw_ls is int) and not (raw_ls is bool) and is_finite(float(raw_ls)):
+			knob_learning_speed = clampf(float(raw_ls), 0.25, 4.0)
+	if overrides.has("magic.lore_density"):
+		var raw_lo: Variant = overrides["magic.lore_density"]
+		if (raw_lo is float or raw_lo is int) and not (raw_lo is bool) and is_finite(float(raw_lo)):
+			knob_lore_density = clampf(float(raw_lo), 0.0, 3.0)
+	if ley_changed:
+		_apply_ley_density_to_nodes()
+
+
+func _effective_ley_scale() -> float:
+	return clampf(knob_ley_density * knob_prevalence_mult, 0.0, 6.0)
+
+
+func _apply_ley_density_to_nodes() -> void:
+	var eff_scale := _effective_ley_scale()
+	for nid: int in _sorted_int_keys(ley_nodes):
+		var ln: Dictionary = ley_nodes[nid]
+		var base_flux := int(ln.get("base_flux_bps", 6500))
+		if eff_scale <= 0.0:
+			ln["ley_flux_bps"] = 0
+			ln["max_flux_bps"] = 0
+			ln["recharge_per_day_bps"] = 0
+			ln["dead_zone"] = true
+		elif is_equal_approx(eff_scale, 1.0):
+			ln["max_flux_bps"] = LEY_MAX_FLUX_BPS
+			ln["ley_flux_bps"] = clampi(base_flux, 0, LEY_MAX_FLUX_BPS)
+			ln["recharge_per_day_bps"] = LEY_NATURAL_RECHARGE_PER_DAY_BPS
+			ln["dead_zone"] = int(ln["ley_flux_bps"]) < LEY_DEAD_ZONE_THRESHOLD_BPS
+		else:
+			var scaled_max := clampi(int(round(float(LEY_MAX_FLUX_BPS) * eff_scale)), 1000, LEY_MAX_FLUX_BPS * 6)
+			var scaled_flux := clampi(int(round(float(base_flux) * eff_scale)), 0, scaled_max)
+			ln["max_flux_bps"] = scaled_max
+			ln["ley_flux_bps"] = scaled_flux
+			ln["recharge_per_day_bps"] = maxi(1, int(round(float(LEY_NATURAL_RECHARGE_PER_DAY_BPS) * eff_scale)))
+			ln["dead_zone"] = scaled_flux < LEY_DEAD_ZONE_THRESHOLD_BPS
+
+
+func effective_ley_node_count() -> int:
+	var eff_scale := _effective_ley_scale()
+	if eff_scale <= 0.0 or ley_nodes.is_empty():
+		return 0
+	if is_equal_approx(eff_scale, 1.0):
+		return ley_nodes.size()
+	return maxi(1, int(round(float(ley_nodes.size()) * eff_scale)))
+
+
+func total_active_ley_flux_bps() -> int:
+	var total := 0
+	for nid: int in _sorted_int_keys(ley_nodes):
+		var ln: Dictionary = ley_nodes[nid]
+		if not bool(ln.get("dead_zone", false)):
+			total += maxi(0, int(ln.get("ley_flux_bps", 0)))
+	return total
+
+
+func effective_archive_lore_count(base_tomes: int = 12) -> int:
+	if base_tomes <= 0 or knob_lore_density <= 0.0:
+		return 0
+	if is_equal_approx(knob_lore_density, 1.0):
+		return base_tomes
+	return maxi(1, int(round(float(base_tomes) * knob_lore_density)))
+
+
+func evaluate_guild_politics_pressure(college_key: String = "") -> Dictionary:
+	var clean_key := college_key.strip_edges().to_lower()
+	var sanctioned := true
+	if clean_key != "" and colleges.has(clean_key):
+		sanctioned = bool((colleges[clean_key] as Dictionary).get("orthodox_sanctioned", true))
+	var base_schism := 1800 if sanctioned else 2600
+	var base_licensing := 1200 if sanctioned else 2000
+	var warrant_pressure := mini(2000, heresy_warrants.size() * 400)
+	var schism_bps := 0
+	var licensing_bps := 0
+	if knob_guild_politics > 0.0:
+		schism_bps = clampi(int(round(float(base_schism + warrant_pressure) * knob_guild_politics)), 0, BPS_SCALE)
+		licensing_bps = clampi(int(round(float(base_licensing) * knob_guild_politics)), 0, BPS_SCALE)
+	return {
+		"college_key": clean_key,
+		"orthodox_sanctioned": sanctioned,
+		"guild_politics_scale": snappedf(knob_guild_politics, 0.001),
+		"schism_pressure_bps": schism_bps,
+		"licensing_raid_rate_bps": licensing_bps,
+		"escalation_active": knob_guild_politics > 0.0,
+	}
 
 
 static func ensure_commands_registered() -> bool:
@@ -460,6 +582,8 @@ func _anchor_colleges_and_ley_nodes() -> void:
 			"orthodox_faith_name": "Solar Canon of Orthodoxy",
 			"rituals_channeled": 0,
 		}
+	if not is_equal_approx(knob_ley_density, 1.0) or not is_equal_approx(knob_prevalence_mult, 1.0):
+		_apply_ley_density_to_nodes()
 
 
 func _sync_orthodox_provinces() -> void:
@@ -764,7 +888,11 @@ func defend_thesis(slot: int, college_id: String, thesis_title: String) -> Dicti
 
 	var cur_rank := int(sl["rank_index"])
 	var prev_rank_name := String(sl["rank_name"])
-	var mastery_gain := 140 if cur_rank == RANK_INITIATE else (180 if cur_rank == RANK_ACOLYTE else 260)
+	var base_mastery_gain := 140 if cur_rank == RANK_INITIATE else (180 if cur_rank == RANK_ACOLYTE else 260)
+	var mastery_gain := base_mastery_gain
+	if not is_equal_approx(knob_learning_speed, 1.0) or not is_equal_approx(knob_lore_density, 1.0):
+		var lore_mult := 0.5 + 0.5 * knob_lore_density
+		mastery_gain = maxi(1, int(round(float(base_mastery_gain) * knob_learning_speed * lore_mult)))
 	sl["mastery_points"] = int(sl["mastery_points"]) + mastery_gain
 
 	var promoted := false
@@ -779,7 +907,8 @@ func defend_thesis(slot: int, college_id: String, thesis_title: String) -> Dicti
 	var stipend_cp := int(RANK_STIPEND_CP[new_rank])
 	sl["coin_cp"] = int(sl["coin_cp"]) + stipend_cp
 	if bool(col["orthodox_sanctioned"]):
-		sl["royal_patronage_bps"] = clampi(int(sl["royal_patronage_bps"]) + 450, 0, BPS_SCALE)
+		var pat_delta := 450 if is_equal_approx(knob_guild_politics, 1.0) else int(round(450.0 * knob_guild_politics))
+		sl["royal_patronage_bps"] = clampi(int(sl["royal_patronage_bps"]) + pat_delta, 0, BPS_SCALE)
 		sl["patronage_earned_cp"] = int(sl["patronage_earned_cp"]) + stipend_cp
 
 	var thesis_rec := {
@@ -902,7 +1031,8 @@ func cast_city_ward(slot: int, settlement_id: int, ley_node_id: int) -> Dictiona
 	(setl["wardstone_ids"] as Array).append(wid)
 	(sl["wardstones_inscribed"] as Array).append(wid)
 	sl["rituals_completed"] = int(sl["rituals_completed"]) + 1
-	sl["mastery_points"] = int(sl["mastery_points"]) + 65
+	var ward_mastery := 65 if is_equal_approx(knob_learning_speed, 1.0) else maxi(1, int(round(65.0 * knob_learning_speed)))
+	sl["mastery_points"] = int(sl["mastery_points"]) + ward_mastery
 	# Collegiate Ward-Weaving earns Royal Patronage & crown stipend!
 	var patronage_cp := 550
 	sl["royal_patronage_bps"] = clampi(int(sl["royal_patronage_bps"]) + 1250, 0, BPS_SCALE)
@@ -1069,7 +1199,8 @@ func cast_tempest_rain(slot: int, settlement_id: int, ley_node_id: int) -> Dicti
 
 	sl["rituals_completed"] = int(sl["rituals_completed"]) + 1
 	sl["tempests_called"] = int(sl["tempests_called"]) + 1
-	sl["mastery_points"] = int(sl["mastery_points"]) + 55
+	var tempest_mastery := 55 if is_equal_approx(knob_learning_speed, 1.0) else maxi(1, int(round(55.0 * knob_learning_speed)))
+	sl["mastery_points"] = int(sl["mastery_points"]) + tempest_mastery
 	sl["command_seq"] = int(sl["command_seq"]) + 1
 
 	var r_id := _record_ritual("CAST_TEMPEST_RAIN", slot, ley_node_id, settlement_id, cel, drain, {
@@ -1177,7 +1308,8 @@ func cast_thermal_rite(slot: int, ley_node_id: int, mode: String, opts: Dictiona
 			ice_cells = arena.count_material("ice")
 
 	sl["rituals_completed"] = int(sl["rituals_completed"]) + 1
-	sl["mastery_points"] = int(sl["mastery_points"]) + 40
+	var thermal_mastery := 40 if is_equal_approx(knob_learning_speed, 1.0) else maxi(1, int(round(40.0 * knob_learning_speed)))
+	sl["mastery_points"] = int(sl["mastery_points"]) + thermal_mastery
 	sl["command_seq"] = int(sl["command_seq"]) + 1
 
 	var r_id := _record_ritual("CAST_THERMAL_" + clean_mode.to_upper(), slot, ley_node_id, int(ln["settlement_id"]), cel, drain, {
@@ -1311,7 +1443,7 @@ func cast_forbidden_grimoire(slot: int, ley_node_id: int, grimoire_title: String
 
 	# Orthodox Church Heresy Edict & Library Index Ban (provoked on orthodox watch or unshielded forbidden rite!)
 	var under_watch := bool(ln.get("orthodox_watch", true))
-	var heresy_warrant_issued := under_watch or (not shielded)
+	var heresy_warrant_issued := (knob_guild_politics > 0.0) and (under_watch or (not shielded))
 	var warrant_id := 0
 	var religion_accusation_id := 0
 	var religion_verdict := ""
@@ -1356,9 +1488,11 @@ func cast_forbidden_grimoire(slot: int, ley_node_id: int, grimoire_title: String
 					library_ban_edict_id = int(ban_r["edict_id"])
 
 		sl["heresy_branded"] = true
-		sl["heresy_infamy_bps"] = clampi(int(sl["heresy_infamy_bps"]) + 3800, 0, BPS_SCALE)
+		var infamy_delta := 3800 if is_equal_approx(knob_guild_politics, 1.0) else clampi(int(round(3800.0 * knob_guild_politics)), 0, BPS_SCALE)
+		var pat_loss := 2500 if is_equal_approx(knob_guild_politics, 1.0) else clampi(int(round(2500.0 * knob_guild_politics)), 0, BPS_SCALE)
+		sl["heresy_infamy_bps"] = clampi(int(sl["heresy_infamy_bps"]) + infamy_delta, 0, BPS_SCALE)
 		sl["heresy_warrants_count"] = int(sl["heresy_warrants_count"]) + 1
-		sl["royal_patronage_bps"] = maxi(0, int(sl["royal_patronage_bps"]) - 2500)
+		sl["royal_patronage_bps"] = maxi(0, int(sl["royal_patronage_bps"]) - pat_loss)
 		(sl["warrant_ids"] as Array).append(warrant_id)
 
 		var wrec := {
@@ -1739,6 +1873,11 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"next_ritual_seq": next_ritual_seq,
 		"next_warrant_seq": next_warrant_seq,
 		"notice_seq": _notice_seq,
+		"knob_guild_politics_milli": clampi(int(round(knob_guild_politics * 1000.0)), 0, 3000),
+		"knob_ley_density_milli": clampi(int(round(knob_ley_density * 1000.0)), 0, 3000),
+		"knob_prevalence": knob_prevalence,
+		"knob_learning_speed_milli": clampi(int(round(knob_learning_speed * 1000.0)), 250, 4000),
+		"knob_lore_density_milli": clampi(int(round(knob_lore_density * 1000.0)), 0, 3000),
 		"settlements": setl_out,
 		"realms": realm_out,
 		"colleges": col_out,
@@ -1864,6 +2003,13 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	next_ritual_seq = maxi(1, int(d.get("next_ritual_seq", 1)))
 	next_warrant_seq = maxi(1, int(d.get("next_warrant_seq", 1)))
 	_notice_seq = maxi(1, int(d.get("notice_seq", 1)))
+	knob_guild_politics = clampf(float(int(d.get("knob_guild_politics_milli", 1000))) / 1000.0, 0.0, 3.0)
+	knob_ley_density = clampf(float(int(d.get("knob_ley_density_milli", 1000))) / 1000.0, 0.0, 3.0)
+	var imp_prev := String(d.get("knob_prevalence", "common")).strip_edges().to_lower()
+	knob_prevalence = imp_prev if PREVALENCE_SCALE.has(imp_prev) else "common"
+	knob_prevalence_mult = float(PREVALENCE_SCALE[knob_prevalence])
+	knob_learning_speed = clampf(float(int(d.get("knob_learning_speed_milli", 1000))) / 1000.0, 0.25, 4.0)
+	knob_lore_density = clampf(float(int(d.get("knob_lore_density_milli", 1000))) / 1000.0, 0.0, 3.0)
 	settlements = new_setls
 	realms = new_realms
 	colleges = new_cols
