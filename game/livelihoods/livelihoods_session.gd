@@ -109,6 +109,17 @@ func bind_chronicle(ch: Object) -> void:
 	chronicle = ch
 
 
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if farming_fishing != null:
+		farming_fishing.apply_knobs(overrides)
+	if family != null:
+		family.apply_knobs(overrides)
+	if needs_disease != null:
+		needs_disease.apply_knobs(overrides)
+
+
 # ==============================================================================
 # GameSession Subsystem Protocol (ECON mixed chunk: shared section 255 + per-slot)
 # ==============================================================================
@@ -447,16 +458,22 @@ func import_state_dict(snap: Variant) -> Dictionary:
 		parsed_slots.append(sl)
 	parsed_slots.sort()
 
-	# Atomic swap onto self
+	# Atomic swap onto self (preserve active config knob settings across load)
+	var prev_farm_var := farming_fishing.farm_variance
+	var prev_virulence := needs_disease.disease_virulence
+	var prev_gamble := family.gamble_luck
 	world_seed = staged.world_seed
 	current_day = staged.current_day
 	settlement_id = staged.settlement_id
 	farming_fishing = staged.farming_fishing
+	farming_fishing.farm_variance = prev_farm_var
 	needs_disease = staged.needs_disease
 	needs_disease.notice_feed = notice_feed
+	needs_disease.disease_virulence = prev_virulence
 	rowboats = staged.rowboats
 	homesteads = staged.homesteads
 	family = staged.family
+	family.gamble_luck = prev_gamble
 	_registered_slots.clear()
 	for sl: int in parsed_slots:
 		_registered_slots[sl] = true

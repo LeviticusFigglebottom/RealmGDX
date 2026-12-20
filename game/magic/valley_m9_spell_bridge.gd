@@ -72,11 +72,23 @@ func sync_knobs(knobs: Dictionary) -> void:
 		cfg["magic.backlash"] = float(knobs["magic.backlash"])
 	if knobs.has("magic.schools") and knobs["magic.schools"] is Array:
 		cfg["magic.schools"] = (knobs["magic.schools"] as Array).duplicate()
+	if knobs.has("magic.profane"):
+		cfg["magic.profane"] = bool(knobs["magic.profane"])
+	if knobs.has("magic.spellmaking"):
+		cfg["magic.spellmaking"] = String(knobs["magic.spellmaking"])
 	if not cfg.is_empty():
 		composer.configure(cfg)
-	if knobs.has("magic.law"):
+	if knobs.has("magic.legality"):
+		set_law_regime(String(knobs["magic.legality"]))
+	elif knobs.has("magic.law"):
 		set_law_regime(String(knobs["magic.law"]))
 	law_morph.apply_knobs(knobs)
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	sync_knobs(overrides)
 
 
 func set_law_regime(regime: String) -> String:
@@ -117,6 +129,10 @@ func compose_for_slot(
 ) -> Dictionary:
 	if player_slot < 0 or player_slot > MAX_SLOT:
 		return {"ok": false, "error": "invalid_slot"}
+	if composer.spellmaking_mode == "off":
+		return {"ok": false, "error": "spellmaking_disabled"}
+	if composer.spellmaking_mode == "tutor_only" and not bool(opts.get("with_tutor", false)):
+		return {"ok": false, "error": "spellmaking_requires_tutor"}
 	ensure_slot(player_slot)
 	var recipe := composer.compose_spell(raw_substance, raw_form, modifiers, opts)
 	if not bool(recipe.get("ok", false)):
@@ -210,6 +226,7 @@ func execute_on_site(
 		"reagent": String(a.get("reagent", "")),
 		"rank": int(a.get("rank", 3)),
 		"biome_mult": float(a.get("biome_mult", 1.0)),
+		"with_tutor": bool(a.get("with_tutor", false)),
 	}
 	sync_knobs(knobs)
 	var recipe := composer.compose_spell(sub, form, mods, opts)

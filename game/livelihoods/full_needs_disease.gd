@@ -78,6 +78,7 @@ const REMEDIES := {
 
 var world_seed: int = 1
 var mode: StringName = MODE_FULL
+var disease_virulence: float = 1.0
 var needs_sim: NeedsSim
 var notice_feed: NoticeFeed = null
 var _slots: Dictionary = {}   # valid player_slot (0..254) -> Dictionary
@@ -88,6 +89,13 @@ func _init(p_mode: StringName = MODE_FULL, p_seed: int = 1, p_needs_sim: NeedsSi
 	needs_sim = p_needs_sim if p_needs_sim != null else NeedsSim.new(NeedsSim.MODE_WET_COLD)
 	notice_feed = p_notice_feed
 	set_mode(p_mode)
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("people.disease_virulence"):
+		disease_virulence = clampf(_finite_float(overrides["people.disease_virulence"], 1.0), 0.0, 3.0)
 
 
 static func is_valid_slot(player_slot: int) -> bool:
@@ -352,7 +360,10 @@ func expose_slot(player_slot: int, disease_id: String, probability: float, tick:
 		return {"ok": true, "contracted": false, "reason": "already_infected"}
 	if (st["immunities"] as Dictionary).has(disease_id):
 		return {"ok": true, "contracted": false, "reason": "immune"}
-	var p := clampf(_finite_float(probability, 0.0), 0.0, 1.0)
+	var base_p := clampf(_finite_float(probability, 0.0), 0.0, 1.0)
+	var p := clampf(base_p * disease_virulence, 0.0, 1.0)
+	if p <= 0.0:
+		return {"ok": true, "contracted": false, "reason": "resisted"}
 	var eid := RealmRng.hash_string("dis:%d:%s" % [player_slot, disease_id])
 	var hit := RealmRng.draw_chance(world_seed, eid, RealmRng.STREAM_PLR_DISEASE, tick, 0, p)
 	if not hit:

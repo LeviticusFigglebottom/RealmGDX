@@ -47,6 +47,14 @@ var world_seed: int = 1
 var current_tick: int = 100
 var current_year: int = 100
 var promoted_cap: int = 64
+var default_discovery_mode: String = "journal"
+var default_variance_knob: float = 1.0
+var default_power_cap: float = 1.0
+var default_max_quirks: int = 2
+var default_cold_short: bool = true
+var default_buff_strength: float = 1.0
+var default_spoilage_knob: float = 1.0
+var durability_wear_scale: float = 1.0
 
 var _slots: Dictionary = {}              # player_slot: int -> SlotState Dictionary
 var command_log: Array[Dictionary] = []
@@ -101,6 +109,88 @@ func on_join_slot(slot: int, person_id: int, tick: int) -> void:
 
 func on_leave_slot(slot: int) -> void:
 	leave_player(slot)
+
+
+static func resolve_durability_scale(raw: Variant) -> float:
+	if raw is String or raw is StringName:
+		var key := String(raw).strip_edges().to_lower()
+		match key:
+			"off", "none", "disabled":
+				return 0.0
+			"light", "low":
+				return 0.4
+			"full", "normal", "standard":
+				return 1.0
+			_:
+				if key.is_valid_float():
+					return clampf(key.to_float(), 0.0, 3.0)
+				return 1.0
+	if CraftingData.is_finite_number(raw):
+		return clampf(float(raw), 0.0, 3.0)
+	return 1.0
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("crafting.promoted_cap"):
+		var cap_v: Variant = overrides["crafting.promoted_cap"]
+		if CraftingData.is_finite_number(cap_v):
+			promoted_cap = clampi(int(cap_v), 16, 256)
+			for sk: Variant in _slots:
+				var st: Dictionary = _slots[sk]
+				var plist: Array = st["promoted_item_ids"]
+				while plist.size() > promoted_cap:
+					var demote_id := int(plist.pop_front())
+					var old_it: ItemModel = (st["items"] as Dictionary).get(demote_id, null)
+					if old_it != null:
+						old_it.promoted = false
+	if overrides.has("crafting.discovery"):
+		var mode := String(overrides["crafting.discovery"]).strip_edges().to_lower()
+		if mode in ["open", "journal", "hidden"]:
+			default_discovery_mode = mode
+			for sk: Variant in _slots:
+				var st: Dictionary = _slots[sk]
+				var kn: Dictionary = st["knowledge"]
+				kn["discovery_mode"] = mode
+	if overrides.has("crafting.variance"):
+		var vv: Variant = overrides["crafting.variance"]
+		if CraftingData.is_finite_number(vv):
+			default_variance_knob = clampf(float(vv), 0.0, 2.0)
+	if overrides.has("crafting.power_cap"):
+		var pv: Variant = overrides["crafting.power_cap"]
+		if CraftingData.is_finite_number(pv):
+			default_power_cap = clampf(float(pv), 0.7, 1.3)
+	if overrides.has("crafting.max_quirks"):
+		var qv: Variant = overrides["crafting.max_quirks"]
+		if CraftingData.is_finite_number(qv):
+			default_max_quirks = clampi(int(qv), 0, 2)
+	if overrides.has("crafting.cold_short"):
+		default_cold_short = bool(overrides["crafting.cold_short"])
+	if overrides.has("crafting.buff_strength"):
+		var bv: Variant = overrides["crafting.buff_strength"]
+		if CraftingData.is_finite_number(bv):
+			default_buff_strength = clampf(float(bv), 0.0, 2.0)
+	if overrides.has("crafting.spoilage"):
+		var sv: Variant = overrides["crafting.spoilage"]
+		if CraftingData.is_finite_number(sv):
+			default_spoilage_knob = clampf(float(sv), 0.0, 3.0)
+	if overrides.has("combat.durability"):
+		durability_wear_scale = resolve_durability_scale(overrides["combat.durability"])
+
+
+func compute_item_freshness(
+	item: ItemModel,
+	elapsed_days: float,
+	ambient_c: float = 15.0,
+	container_key: String = "open",
+	spoilage_override: float = -1.0
+) -> Dictionary:
+	if item == null:
+		return {"ok": false, "error": "null_item"}
+	var spoil_days := float(item.craft_profile.get("spoil_days", item.craft_profile.get("shelf_life_days", 7.0)))
+	var eff_spoil := clampf(spoilage_override, 0.0, 3.0) if spoilage_override >= 0.0 else default_spoilage_knob
+	return CraftProfile.compute_freshness(data, spoil_days, elapsed_days, ambient_c, container_key, eff_spoil)
 
 
 ## Decode the minting slot & per-slot sequence number from a minted 64-bit item_id.
@@ -163,7 +253,7 @@ func join_player(
 		"load_frac": 0.0,
 		"promoted_item_ids": [],
 		"knowledge": {
-			"discovery_mode": "journal",
+			"discovery_mode": default_discovery_mode,
 			"material_axes": {},
 			"craft_counts": {},
 			"known_patterns": [],
@@ -348,9 +438,36 @@ func _cmd_forge_item(player_slot: int, st: Dictionary, args: Dictionary) -> Dict
 	spec["craft_serial"] = int(st["craft_serial"]) + 1
 	if not spec.has("culture"):
 		spec["culture"] = String(st["culture"])
+	if not spec.has("variance_knob"):
+		spec["variance_knob"] = default_variance_knob
+	if not spec.has("power_cap"):
+		spec["power_cap"] = default_power_cap
+	if not spec.has("max_quirks"):
+		spec["max_quirks"] = default_max_quirks
+	var allow_cold_short := bool(args.get("cold_short", args.get("allow_cold_short", default_cold_short)))
 	var prof := CraftProfile.derive_forge(data, spec)
 	if not prof.ok:
 		return {"ok": false, "error": "; ".join(prof.get("errors", ["forge failed"]))}
+	if not allow_cold_short:
+		var elig_out: Array[String] = []
+		for qv: Variant in (prof.get("quirks_eligible", []) as Array):
+			var qs := String(qv)
+			if qs != "cold_short":
+				elig_out.append(qs)
+		var eff_max_q := clampi(int(spec.get("max_quirks", default_max_quirks)), 0, 2)
+		var chosen_out: Array[String] = []
+		var used_excl: Dictionary = {}
+		for qid: String in elig_out:
+			if chosen_out.size() >= eff_max_q:
+				break
+			var grp := String((data.quirks.get(qid, {}) as Dictionary).get("group", ""))
+			if grp == "sanctity" and used_excl.has(grp):
+				continue
+			chosen_out.append(qid)
+			if grp == "sanctity":
+				used_excl[grp] = true
+		prof["quirks_eligible"] = elig_out
+		prof["quirks"] = chosen_out
 
 	st["craft_serial"] = int(st["craft_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
@@ -373,9 +490,17 @@ func _cmd_cook_dish(player_slot: int, st: Dictionary, args: Dictionary) -> Dicti
 	var spec: Dictionary = args.duplicate(true)
 	if not spec.has("eater_culture"):
 		spec["eater_culture"] = String(st["culture"])
+	if not spec.has("buff_strength"):
+		spec["buff_strength"] = default_buff_strength
+	var spoil_knob := clampf(float(args.get("spoilage_knob", default_spoilage_knob)), 0.0, 3.0)
 	var prof := CraftProfile.derive_cook(data, spec)
 	if not prof.ok:
 		return {"ok": false, "error": "; ".join(prof.get("errors", ["cook failed"]))}
+	if not is_equal_approx(spoil_knob, 1.0):
+		if spoil_knob <= 0.0:
+			prof["spoil_days"] = 99999.0
+		else:
+			prof["spoil_days"] = clampf(round((float(prof.get("spoil_days", 2.0)) / spoil_knob) * 10.0) / 10.0, 0.5, 99999.0)
 
 	st["meal_serial"] = int(st["meal_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
@@ -397,9 +522,15 @@ func _cmd_cook_dish(player_slot: int, st: Dictionary, args: Dictionary) -> Dicti
 
 func _cmd_brew_potion(player_slot: int, st: Dictionary, args: Dictionary) -> Dictionary:
 	var spec: Dictionary = args.duplicate(true)
+	var spoil_knob := clampf(float(args.get("spoilage_knob", default_spoilage_knob)), 0.0, 3.0)
 	var prof := CraftProfile.derive_alchemy(data, spec)
 	if not prof.ok:
 		return {"ok": false, "error": "; ".join(prof.get("errors", ["alchemy failed"]))}
+	if not is_equal_approx(spoil_knob, 1.0):
+		if spoil_knob <= 0.0:
+			prof["shelf_life_days"] = 99999
+		else:
+			prof["shelf_life_days"] = clampi(int(round(float(prof.get("shelf_life_days", 90)) / spoil_knob)), 1, 99999)
 
 	st["craft_serial"] = int(st["craft_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
@@ -588,11 +719,25 @@ func _remove_item_from_all_containers(st: Dictionary, iid: int) -> bool:
 
 func _cmd_wear_item(st: Dictionary, args: Dictionary) -> Dictionary:
 	var iid := int(args.get("item_id", 0))
-	var hits := int(args.get("hits_lost", 0))
+	var raw_hits := int(args.get("hits_lost", 0))
 	var it: ItemModel = (st["items"] as Dictionary).get(iid, null)
 	if it == null:
 		return {"ok": false, "error": "item %d not found" % iid}
-	return it.apply_wear(hits, current_tick, current_year, int(st["person_id"]), String(st["name"]),
+	if raw_hits <= 0:
+		return it.apply_wear(raw_hits, current_tick, current_year, int(st["person_id"]), String(st["name"]),
+				String(args.get("place", st["settlement"])), String(args.get("details", "")))
+	var wear_scale := resolve_durability_scale(args["durability_scale"]) if args.has("durability_scale") else durability_wear_scale
+	if wear_scale <= 0.0:
+		var cur_state := String(it.condition.get("state", "sound"))
+		return {
+			"ok": true,
+			"prev_state": cur_state,
+			"state": cur_state,
+			"durability_hits": int(it.condition.get("durability_hits", 0)),
+			"wear_skipped": true,
+		}
+	var eff_hits := raw_hits if is_equal_approx(wear_scale, 1.0) else maxi(1, int(round(float(raw_hits) * wear_scale)))
+	return it.apply_wear(eff_hits, current_tick, current_year, int(st["person_id"]), String(st["name"]),
 			String(args.get("place", st["settlement"])), String(args.get("details", "")))
 
 

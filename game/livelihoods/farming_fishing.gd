@@ -130,12 +130,20 @@ const FISH_TABLES := {
 }
 
 var world_seed: int = 1
+var farm_variance: float = 1.0
 var _slots: Dictionary = {}       # valid player_slot (0..254) -> slot state Dictionary
 var _biome_cache: Dictionary = {} # biome_id -> Dictionary loaded from DataRoot
 
 
 func _init(p_seed: int = 1) -> void:
 	world_seed = p_seed
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("player.farm_variance"):
+		farm_variance = clampf(_finite_float(overrides["player.farm_variance"], 1.0), 0.0, 2.0)
 
 
 static func is_valid_slot(player_slot: int) -> bool:
@@ -488,7 +496,8 @@ func harvest_plot(player_slot: int, plot_id: String, day: int = 0) -> Dictionary
 	var bprof := get_biome_profile(String(plot["biome_id"]))
 	var skill := int(st["farming_skill"])
 	var eid := RealmRng.hash_string("%d:%s:%s" % [player_slot, plot_id, cid])
-	var variance := 1.0 + RealmRng.draw_bell(world_seed, eid, RealmRng.STREAM_PLR_FARM, day, 0.14, 2)
+	var spread := 0.14 * farm_variance
+	var variance := 1.0 + (RealmRng.draw_bell(world_seed, eid, RealmRng.STREAM_PLR_FARM, day, spread, 2) if spread > 0.0 else 0.0)
 	var fert := float(plot["soil_fertility"])
 	var health := float(plot["health"])
 	var biome_mult := clampf(float(bprof["grain_mult"]), 0.65, 1.50)

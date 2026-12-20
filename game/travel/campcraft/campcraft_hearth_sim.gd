@@ -414,6 +414,8 @@ const RECIPE_SPECS := {
 }
 
 var sim_seed: int = 8842884288428842
+var buff_strength_scale: float = 1.0
+var spoilage_scale: float = 1.0
 var current_hour_milli: int = 0
 var event_seq: int = 0
 var _next_camp_seq: int = 1
@@ -433,6 +435,19 @@ var _caption_strips: Dictionary = {}   # slot_id (int) -> CaptionStrip
 func _init(p_seed: int = 8842884288428842) -> void:
 	sim_seed = p_seed
 	_read_sounds_catalog()
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("crafting.buff_strength"):
+		var bv: Variant = overrides["crafting.buff_strength"]
+		if (bv is int or bv is float) and not (bv is bool) and is_finite(float(bv)):
+			buff_strength_scale = clampf(float(bv), 0.0, 2.0)
+	if overrides.has("crafting.spoilage"):
+		var sv: Variant = overrides["crafting.spoilage"]
+		if (sv is int or sv is float) and not (sv is bool) and is_finite(float(sv)):
+			spoilage_scale = clampf(float(sv), 0.0, 3.0)
 
 
 # ==============================================================================
@@ -1077,6 +1092,16 @@ func cook_recipe(slot_id: int, recipe_id: String) -> Dictionary:
 		quality = "masterwork"
 
 	var qmult := int(QUALITY_MULT_MILLI[quality])
+	var buff_milli := int(round(buff_strength_scale * float(MILLI)))
+	var warmth_val := (int(rspec["warmth_milli_c"]) * qmult) / MILLI
+	var stam_val := (int(rspec["stamina_buff_milli"]) * qmult) / MILLI
+	var pois_val := (int(rspec["poison_resist_milli"]) * qmult) / MILLI
+	var morale_val := (int(rspec["morale_buff_milli"]) * qmult) / MILLI
+	if buff_milli != MILLI:
+		warmth_val = (warmth_val * buff_milli) / MILLI
+		stam_val = (stam_val * buff_milli) / MILLI
+		pois_val = (pois_val * buff_milli) / MILLI
+		morale_val = (morale_val * buff_milli) / MILLI
 	var meal_id := MEAL_ID_TAG | _next_meal_seq
 	_next_meal_seq += 1
 
@@ -1086,10 +1111,10 @@ func cook_recipe(slot_id: int, recipe_id: String) -> Dictionary:
 		"label": String(rspec["label"]),
 		"quality": quality,
 		"quality_score_milli": score_milli,
-		"warmth_milli_c": (int(rspec["warmth_milli_c"]) * qmult) / MILLI,
-		"stamina_buff_milli": (int(rspec["stamina_buff_milli"]) * qmult) / MILLI,
-		"poison_resist_milli": (int(rspec["poison_resist_milli"]) * qmult) / MILLI,
-		"morale_buff_milli": (int(rspec["morale_buff_milli"]) * qmult) / MILLI,
+		"warmth_milli_c": warmth_val,
+		"stamina_buff_milli": stam_val,
+		"poison_resist_milli": pois_val,
+		"morale_buff_milli": morale_val,
 		"spoilage_hours_left_milli": (int(rspec["shelf_life_hours_milli"]) * (MILLI + (qmult - MILLI) / 4)) / MILLI,
 		"spoil_rate_mult_milli": int(rspec["spoil_rate_mult_milli"]),
 		"spoiled": false,
@@ -1197,21 +1222,25 @@ func advance_hours(slot_id: int, hours: int) -> Dictionary:
 	var weather := String(st["weather"])
 	var temp_factor_milli := 750 if weather == "blizzard" else (1150 if weather == "rain" else 1000)
 
+	var spoil_scale_milli := int(round(spoilage_scale * float(MILLI)))
 	var spoiled_now := 0
 	var pack: Array = st["pack_meals"]
 	var stats: Dictionary = st["stats"]
-	for i in pack.size():
-		var m: Dictionary = pack[i]
-		if bool(m["spoiled"]):
-			continue
-		var rate := (int(m["spoil_rate_mult_milli"]) * temp_factor_milli) / MILLI
-		var decay := (delta_milli * rate) / MILLI
-		var left := maxi(0, int(m["spoilage_hours_left_milli"]) - decay)
-		m["spoilage_hours_left_milli"] = left
-		if left <= 0:
-			m["spoiled"] = true
-			spoiled_now += 1
-			stats["meals_spoiled"] = int(stats["meals_spoiled"]) + 1
+	if spoil_scale_milli > 0:
+		for i in pack.size():
+			var m: Dictionary = pack[i]
+			if bool(m["spoiled"]):
+				continue
+			var rate := (int(m["spoil_rate_mult_milli"]) * temp_factor_milli) / MILLI
+			var decay := (delta_milli * rate) / MILLI
+			if spoil_scale_milli != MILLI:
+				decay = (decay * spoil_scale_milli) / MILLI
+			var left := maxi(0, int(m["spoilage_hours_left_milli"]) - decay)
+			m["spoilage_hours_left_milli"] = left
+			if left <= 0:
+				m["spoiled"] = true
+				spoiled_now += 1
+				stats["meals_spoiled"] = int(stats["meals_spoiled"]) + 1
 
 	var buffs: Dictionary = st["buffs"]
 	if int(buffs["hours_left_milli"]) > 0:

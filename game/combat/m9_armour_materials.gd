@@ -70,6 +70,7 @@ var magic_materials: Dictionary = {}  # material name -> dict
 var craft_metals: Dictionary = {}     # material name -> matter.props dict
 var base_links: Dictionary = {}       # requested_base_links from data/magic/materials.json
 var matter_registry: MatterRegistry = null
+var durability_scale: float = 1.0
 
 var _slots: Dictionary = {}           # int slot -> { "pieces": Dictionary, "event_log": Array }
 
@@ -85,6 +86,32 @@ static func is_valid_slot(v: Variant) -> bool:
 
 static func is_valid_finite(v: Variant) -> bool:
 	return (v is int or v is float) and not (v is bool) and is_finite(float(v))
+
+
+static func resolve_durability_scale(raw: Variant) -> float:
+	if raw is String or raw is StringName:
+		var key := String(raw).strip_edges().to_lower()
+		match key:
+			"off", "none", "disabled":
+				return 0.0
+			"light", "low":
+				return 0.4
+			"full", "normal", "standard":
+				return 1.0
+			_:
+				if key.is_valid_float():
+					return clampf(key.to_float(), 0.0, 3.0)
+				return 1.0
+	if is_valid_finite(raw):
+		return clampf(float(raw), 0.0, 3.0)
+	return 1.0
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("combat.durability"):
+		durability_scale = resolve_durability_scale(overrides["combat.durability"])
 
 
 static func _parse_slot_key(k: Variant) -> Dictionary:
@@ -437,8 +464,8 @@ func mitigate_physical(slot: int, zone: String, damage_by_type: Dictionary, ap: 
 			var p: Dictionary = pv
 			var mp: Dictionary = p["matter_props"]
 			var hardness := maxf(0.2, float(mp.get("hardness", 0.5)))
-			if wear_durability:
-				var wear := clampf((raw / 300.0) / hardness, 0.002, 0.08)
+			if wear_durability and durability_scale > 0.0:
+				var wear := clampf((raw / 300.0) / hardness, 0.002, 0.08) * durability_scale
 				p["condition"] = maxf(0.15, float(p["condition"]) - wear)
 			if dtype == "crush" and raw >= 12.0:
 				var con_id := String(p["construction"])
@@ -542,7 +569,8 @@ func apply_elemental_hit(slot: int, substance: String, raw_damage: float, opts: 
 				p["frozen"] = false
 				if fuel > 0.0 and exposed_temp >= ign and soak < 0.2:
 					p["burning"] = true
-					p["condition"] = maxf(0.15, float(p["condition"]) - 0.05 * dt_s)
+					if durability_scale > 0.0:
+						p["condition"] = maxf(0.15, float(p["condition"]) - 0.05 * dt_s * durability_scale)
 					ignited_pieces.append(k)
 					heated_burn_dmg += 6.0 * dt_s
 				else:
@@ -615,7 +643,8 @@ func apply_elemental_hit(slot: int, substance: String, raw_damage: float, opts: 
 					var old_steps := int(p["corrosion_steps"])
 					var new_steps := mini(5, old_steps + steps_gain)
 					p["corrosion_steps"] = new_steps
-					p["condition"] = maxf(0.15, float(p["condition"]) - 0.04 * float(steps_gain))
+					if durability_scale > 0.0:
+						p["condition"] = maxf(0.15, float(p["condition"]) - 0.04 * float(steps_gain) * durability_scale)
 					var prod := String(mp.get("corrode_into", "mulch" if float(mp.get("fuel", 0.0)) > 0.0 else "rust"))
 					p["corrode_product"] = prod
 					corroded_pieces.append(k)

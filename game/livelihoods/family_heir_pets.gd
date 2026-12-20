@@ -60,11 +60,19 @@ const VENUE_MULTS := {
 }
 
 var world_seed: int = 1
+var gamble_luck: float = 1.0
 var _slots: Dictionary = {}   # valid player_slot (0..254) -> slot state Dictionary
 
 
 func _init(p_seed: int = 1) -> void:
 	world_seed = p_seed
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("player.gamble_luck"):
+		gamble_luck = clampf(_finite_float(overrides["player.gamble_luck"], 1.0), 0.0, 2.0)
 
 
 static func is_valid_slot(player_slot: int) -> bool:
@@ -583,28 +591,27 @@ func play_bone_dice(
 	var opp_d2 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 3, 1, 6)
 	var opp_total := opp_d1 + opp_d2
 
-	var outcome := "loss"
-	var net_cp := -wager_cp
-	match target_call:
-		"high":
-			if total >= 8:
-				outcome = "win"
-				net_cp = wager_cp
-		"low":
-			if total <= 6:
-				outcome = "win"
-				net_cp = wager_cp
-		"seven":
-			if total == 7:
-				outcome = "win"
-				net_cp = wager_cp * 4
-		"duel":
-			if total > opp_total:
-				outcome = "win"
-				net_cp = wager_cp
-			elif total == opp_total:
-				outcome = "push"
-				net_cp = 0
+	var scored := _score_bone_dice(target_call, total, opp_total, wager_cp)
+	if absf(gamble_luck - 1.0) > 1e-6:
+		var edge := clampf(absf(gamble_luck - 1.0), 0.0, 1.0)
+		var luck_roll := RealmRng.draw_f01(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 4)
+		if luck_roll < edge * 0.65:
+			var alt_d1 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 5, 1, 6)
+			var alt_d2 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 6, 1, 6)
+			var alt_total := alt_d1 + alt_d2
+			var alt_scored := _score_bone_dice(target_call, alt_total, opp_total, wager_cp)
+			if gamble_luck > 1.0 and int(alt_scored["net_cp"]) > int(scored["net_cp"]):
+				d1 = alt_d1
+				d2 = alt_d2
+				total = alt_total
+				scored = alt_scored
+			elif gamble_luck < 1.0 and int(alt_scored["net_cp"]) < int(scored["net_cp"]):
+				d1 = alt_d1
+				d2 = alt_d2
+				total = alt_total
+				scored = alt_scored
+	var outcome := String(scored["outcome"])
+	var net_cp := int(scored["net_cp"])
 
 	used[rkey] = true
 	st["coin_cp"] = int(st["coin_cp"]) + net_cp
@@ -630,6 +637,32 @@ func play_bone_dice(
 	if ledger.size() > 64:
 		ledger.pop_front()
 	return {"ok": true, "round": rec.duplicate(true)}
+
+
+static func _score_bone_dice(target_call: String, total: int, opp_total: int, wager_cp: int) -> Dictionary:
+	var outcome := "loss"
+	var net_cp := -wager_cp
+	match target_call:
+		"high":
+			if total >= 8:
+				outcome = "win"
+				net_cp = wager_cp
+		"low":
+			if total <= 6:
+				outcome = "win"
+				net_cp = wager_cp
+		"seven":
+			if total == 7:
+				outcome = "win"
+				net_cp = wager_cp * 4
+		"duel":
+			if total > opp_total:
+				outcome = "win"
+				net_cp = wager_cp
+			elif total == opp_total:
+				outcome = "push"
+				net_cp = 0
+	return {"outcome": outcome, "net_cp": net_cp}
 
 
 # ==============================================================================

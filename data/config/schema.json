@@ -2685,7 +2685,10 @@
         "feared",
         "banned"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.wild_surges",
@@ -3167,8 +3170,10 @@
         1,
         6
       ],
-      "reach": "pending",
-      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.loop_ratio",
@@ -3184,8 +3189,10 @@
         0.0,
         1.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.set_pieces",
@@ -3204,8 +3211,10 @@
         0,
         3
       ],
-      "reach": "pending",
-      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.era_layers",
@@ -3221,8 +3230,10 @@
         1,
         2
       ],
-      "reach": "pending",
-      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.trap_rate",
@@ -3238,8 +3249,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "dungeon.loot_richness",
@@ -3255,8 +3268,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending",
-      "reach_waits_on": "the roster's dungeons built from their specs (docs/slice/b1/ENTRANCES.md, the dungeon thread's step 3): DungeonRoster reads it into each spec, but the region's dungeon slots still stand the Hollowbone Barrow again"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "quests.density",
@@ -3590,7 +3605,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "travel.fast_travel",
@@ -3607,7 +3625,10 @@
         "roads",
         "anywhere"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "travel.mounts",
@@ -3619,7 +3640,10 @@
         "player"
       ],
       "doc": "Mounts available.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "systems.magic",
@@ -4587,7 +4611,10 @@
         "tutor_only",
         "off"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.mind_spells",
@@ -4600,7 +4627,10 @@
         "chronicle.people"
       ],
       "doc": "Mind magic allowed (school mind, M9+).",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.profane",
@@ -4613,7 +4643,10 @@
         "chronicle.people"
       ],
       "doc": "Profane modifier and necromancy allowed.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "magic.lore_density",
@@ -4852,7 +4885,10 @@
         "light",
         "full"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "combat.helmet_vision",
@@ -5089,7 +5125,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.discovery",
@@ -5107,7 +5146,10 @@
         "journal",
         "hidden"
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.spoilage",
@@ -5125,7 +5167,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.buff_strength",
@@ -5142,7 +5187,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.power_cap",
@@ -5163,7 +5211,10 @@
         0.9,
         1.1
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.max_quirks",
@@ -5179,7 +5230,10 @@
         0,
         2
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.regional_spread",
@@ -5276,7 +5330,10 @@
         16,
         256
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "crafting.settlement_item_cap",
@@ -5305,7 +5362,10 @@
         "crafting"
       ],
       "doc": "Bog iron's cold-short flaw (brittle in frost). Its own toggle (lead decision 2026-12-10) so taiga campaigns can drop it without crafting.max_quirks = 0.",
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "player.gather_yield",
@@ -5322,7 +5382,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "monsters.fauna_density",
@@ -5355,7 +5418,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "content.lock_rate",
@@ -5423,7 +5489,10 @@
         0.0,
         3.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "tone.audio_variety",
@@ -5457,7 +5526,10 @@
         0.0,
         2.0
       ],
-      "reach": "pending"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave6_reach.gd"
+      ]
     },
     {
       "key": "perf.quality",

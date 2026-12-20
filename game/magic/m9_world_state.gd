@@ -95,12 +95,17 @@ func apply_knobs(cfg: Dictionary) -> Dictionary:
 	var r1 := spell_composer.configure(cfg)
 	if not bool(r1["ok"]):
 		return r1
+	spell_composer.apply_knobs(cfg)
 	var r2 := caster_law_morph.apply_knobs(cfg)
 	if not bool(r2["ok"]):
 		return r2
 	var r3 := alchemy_forge.apply_knobs(cfg)
 	if not bool(r3["ok"]):
 		return r3
+	if item_ledger != null:
+		item_ledger.apply_knobs(cfg)
+	if armour != null:
+		armour.apply_knobs(cfg)
 	if cfg.has("combat.style"):
 		var style := String(cfg["combat.style"]).strip_edges().to_lower()
 		if style in M9DirectionalCombat.VALID_STYLES:
@@ -257,6 +262,8 @@ func import_chunk_dict(snap: Variant) -> Dictionary:
 
 
 func to_dict(include_checksum := true) -> Dictionary:
+	if spell_composer != null:
+		spell_composer.current_tick = current_tick
 	var meta_out := {}
 	for s: int in active_slots():
 		var m: Dictionary = _slot_meta[s]
