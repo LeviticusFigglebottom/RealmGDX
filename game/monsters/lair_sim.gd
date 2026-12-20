@@ -21,6 +21,13 @@ const PRESSURE_ENUM_MAP := {
 	"high": 1.6,
 	"very_high": 2.5,
 }
+const UNDEAD_ENUM_MAP := {
+	"off": 0.0,
+	"rare": 0.35,
+	"normal": 1.0,
+	"plentiful": 2.0,
+}
+const VALID_GROWTH_CADENCES := ["yearly", "monthly", "session"]
 const DAYS_PER_YEAR := 360
 const SPRING_DAYS := 90
 
@@ -38,6 +45,10 @@ var knob_sim_coupling: float = 1.0
 var knob_recolonize_days: int = 1095
 var knob_brood_pulse: bool = true
 var systems_monsters_enabled: bool = true
+var knob_species_set: Array[String] = []
+var knob_undead: String = "normal"
+var knob_undead_mult: float = 1.0
+var knob_growth_cadence: String = "monthly"
 
 var lairs_by_id: Dictionary = {}              # int lair_id -> Dictionary
 var settlements_by_id: Dictionary = {}        # int settlement_id -> Dictionary
@@ -107,6 +118,73 @@ func apply_knobs(overrides: Dictionary) -> void:
 		knob_brood_pulse = bool(overrides["monsters.brood_pulse"])
 	if overrides.has("systems.monsters"):
 		systems_monsters_enabled = bool(overrides["systems.monsters"])
+	if overrides.has("monsters.species_set"):
+		var raw_ss: Variant = overrides["monsters.species_set"]
+		if raw_ss is String or raw_ss is StringName:
+			if String(raw_ss).strip_edges().to_lower() == "all":
+				knob_species_set.clear()
+		elif raw_ss is Array:
+			var clean_ss: Array[String] = []
+			for item_v in (raw_ss as Array):
+				var tok := String(item_v).strip_edges().to_lower()
+				if not tok.is_empty() and not (tok in clean_ss):
+					clean_ss.append(tok)
+			clean_ss.sort()
+			knob_species_set = clean_ss
+	if overrides.has("monsters.undead"):
+		var raw_u: Variant = overrides["monsters.undead"]
+		if raw_u is String or raw_u is StringName:
+			var ukey := String(raw_u).strip_edges().to_lower()
+			if UNDEAD_ENUM_MAP.has(ukey):
+				knob_undead = ukey
+				knob_undead_mult = float(UNDEAD_ENUM_MAP[ukey])
+		elif (raw_u is float or raw_u is int) and not (raw_u is bool) and is_finite(float(raw_u)):
+			knob_undead_mult = clampf(float(raw_u), 0.0, 2.0)
+			if knob_undead_mult <= 0.0:
+				knob_undead = "off"
+			elif knob_undead_mult < 0.7:
+				knob_undead = "rare"
+			elif knob_undead_mult > 1.5:
+				knob_undead = "plentiful"
+			else:
+				knob_undead = "normal"
+	if overrides.has("monsters.growth_cadence"):
+		var raw_gc: Variant = overrides["monsters.growth_cadence"]
+		if raw_gc is String or raw_gc is StringName:
+			var gkey := String(raw_gc).strip_edges().to_lower()
+			if gkey in VALID_GROWTH_CADENCES:
+				knob_growth_cadence = gkey
+
+
+func is_species_family_allowed(family: String) -> bool:
+	if knob_species_set.is_empty():
+		return true
+	var f := family.strip_edges().to_lower()
+	if f.is_empty():
+		return true
+	return f in knob_species_set
+
+
+func growth_cadence_stride_days() -> int:
+	if knob_growth_cadence == "yearly":
+		return DAYS_PER_YEAR
+	if knob_growth_cadence == "session":
+		return 1
+	return 30
+
+
+func _species_family_for(species_id: String) -> String:
+	if monster_data != null and monster_data.loaded and not species_id.is_empty():
+		var sp := monster_data.resolve_species(species_id)
+		if bool(sp.get("ok", false)):
+			return String(sp.get("family", "")).strip_edges().to_lower()
+	return ""
+
+
+func _is_undead_lair(lair: Dictionary) -> bool:
+	var sp_id := String(lair.get("species", "")).strip_edges().to_lower()
+	var fam := _species_family_for(sp_id)
+	return fam == "undead" or sp_id == "skeleton" or sp_id == "restless_ghost"  # theme-lint: ok (canonical MonsterData family/species tokens)
 
 
 ## GameSession subsystem hooks (`LAIR` mixed-scope chunk: section 255 shared + per-slot 0..N-1).
@@ -190,6 +268,9 @@ func add_lair(lair_id: int, species_id: String, lair_kind: String, pos_km: Vecto
 	var sp := monster_data.resolve_species(species_id)
 	if not bool(sp.get("ok", false)):
 		return {"ok": false, "error": "invalid_species:" + species_id}
+	var sp_family := String(sp.get("family", "")).strip_edges().to_lower()
+	if not is_species_family_allowed(sp_family):
+		return {"ok": false, "error": "species_family_excluded:" + sp_family, "species": species_id, "family": sp_family}
 	if not monster_data.lairs.has(lair_kind):
 		return {"ok": false, "error": "invalid_lair_kind:" + lair_kind}
 
@@ -366,36 +447,87 @@ func step_day() -> Dictionary:
 		if bool(lair.cleared):
 			lair["days_since_cleared"] = int(lair.days_since_cleared) + 1
 			if knob_recolonize_days >= 0 and int(lair.days_since_cleared) >= knob_recolonize_days and knob_pressure > 0.0:
-				_recolonize_lair(lair)
+				var rec_fam := _species_family_for(String(lair.species))
+				var blocked_family := not is_species_family_allowed(rec_fam)
+				var blocked_undead := _is_undead_lair(lair) and knob_undead_mult <= 0.0
+				if not blocked_family and not blocked_undead:
+					_recolonize_lair(lair)
 			continue
 
 		var pop := int(lair.population)
 		var cap := int(lair.capacity)
 		var r_rate := float(lair.growth_r)
 		var food := float(lair.food_supply)
+		var is_undead := _is_undead_lair(lair)
+		var cadence_tick := true
+		if knob_growth_cadence == "yearly":
+			cadence_tick = (day % DAYS_PER_YEAR == 0)
 
-		if pop > 0 and pop < cap and r_rate > 0.0:
-			var noise := 0.85 + RealmRng.draw_f01(world_seed, lid, RealmRng.STREAM_MON_LAIR_GROWTH, day, 0) * 0.30
-			var daily_rate := (r_rate / 12.0) * 1.45
-			var logistic := daily_rate * float(pop) * (1.0 - float(pop) / float(cap)) * food * knob_pressure * knob_lair_growth * noise
-			var brood_pulse := 0.0
-			if knob_brood_pulse and posmod(day - 1, DAYS_PER_YEAR) < SPRING_DAYS:
-				brood_pulse = logistic * 0.5
-			var stir := (0.04 * float(cap) / 7.0) * knob_lair_growth if (day % 7 == 0 and knob_pressure > 0.0) else 0.0
-			var acc := float(lair.growth_accum) + logistic + brood_pulse + stir
-			var gain := int(floor(acc))
-			if gain > 0:
-				pop = mini(cap, pop + gain)
-				acc -= float(gain)
-			lair["population"] = pop
-			lair["growth_accum"] = snappedf(acc, 0.0001)
+		if pop > 0 and pop < cap and r_rate > 0.0 and cadence_tick:
+			var undead_scale := knob_undead_mult if is_undead else 1.0
+			if undead_scale > 0.0:
+				if knob_growth_cadence == "monthly" and is_equal_approx(undead_scale, 1.0):
+					var noise := 0.85 + RealmRng.draw_f01(world_seed, lid, RealmRng.STREAM_MON_LAIR_GROWTH, day, 0) * 0.30
+					var daily_rate := (r_rate / 12.0) * 1.45
+					var logistic := daily_rate * float(pop) * (1.0 - float(pop) / float(cap)) * food * knob_pressure * knob_lair_growth * noise
+					var brood_pulse := 0.0
+					if knob_brood_pulse and posmod(day - 1, DAYS_PER_YEAR) < SPRING_DAYS:
+						brood_pulse = logistic * 0.5
+					var stir := (0.04 * float(cap) / 7.0) * knob_lair_growth if (day % 7 == 0 and knob_pressure > 0.0) else 0.0
+					var acc := float(lair.growth_accum) + logistic + brood_pulse + stir
+					var gain := int(floor(acc))
+					if gain > 0:
+						pop = mini(cap, pop + gain)
+						acc -= float(gain)
+					lair["population"] = pop
+					lair["growth_accum"] = snappedf(acc, 0.0001)
+				else:
+					var noise := 0.85 + RealmRng.draw_f01(world_seed, lid, RealmRng.STREAM_MON_LAIR_GROWTH, day, 0) * 0.30
+					var daily_rate := (r_rate / 12.0) * 1.45
+					if knob_growth_cadence == "session":
+						daily_rate = (r_rate / 4.0) * 1.45
+					elif knob_growth_cadence == "yearly":
+						daily_rate = r_rate * 1.45
+					var logistic := daily_rate * float(pop) * (1.0 - float(pop) / float(cap)) * food * knob_pressure * knob_lair_growth * undead_scale * noise
+					var brood_pulse := 0.0
+					if knob_brood_pulse and (knob_growth_cadence == "yearly" or posmod(day - 1, DAYS_PER_YEAR) < SPRING_DAYS):
+						brood_pulse = logistic * 0.5
+					var stir := 0.0
+					if knob_pressure > 0.0:
+						if knob_growth_cadence == "session":
+							stir = (0.04 * float(cap) / 7.0) * knob_lair_growth * undead_scale
+						elif knob_growth_cadence == "yearly":
+							stir = (0.04 * float(cap)) * knob_lair_growth * undead_scale
+						elif day % 7 == 0:
+							stir = (0.04 * float(cap) / 7.0) * knob_lair_growth * undead_scale
+					var acc := float(lair.growth_accum) + logistic + brood_pulse + stir
+					var gain := int(floor(acc))
+					if gain > 0:
+						pop = mini(cap, pop + gain)
+						acc -= float(gain)
+					lair["population"] = pop
+					lair["growth_accum"] = snappedf(acc, 0.0001)
 
-		if r_rate <= 0.0 and pop < cap and day % 15 == 0 and knob_sim_coupling > 0.0:
-			var sp_id := String(lair.species)
-			if sp_id == "skeleton" or sp_id == "restless_ghost":
-				var sim_gain := maxi(1, int(round(knob_sim_coupling)))
-				pop = mini(cap, pop + sim_gain)
-				lair["population"] = pop
+		var rise_stride := 15
+		if knob_growth_cadence == "session":
+			rise_stride = 5
+		elif knob_growth_cadence == "yearly":
+			rise_stride = DAYS_PER_YEAR
+		if r_rate <= 0.0 and pop < cap and day % rise_stride == 0 and knob_sim_coupling > 0.0:
+			if is_undead and knob_undead_mult > 0.0:
+				if is_equal_approx(knob_undead_mult, 1.0) and knob_growth_cadence == "monthly":
+					var sim_gain := maxi(1, int(round(knob_sim_coupling)))
+					pop = mini(cap, pop + sim_gain)
+					lair["population"] = pop
+				else:
+					var cadence_u := 2.0 if knob_growth_cadence == "yearly" else 1.0
+					var u_acc := float(lair.growth_accum) + knob_sim_coupling * knob_undead_mult * cadence_u
+					var u_gain := int(floor(u_acc))
+					if u_gain > 0:
+						pop = mini(cap, pop + u_gain)
+						u_acc -= float(u_gain)
+					lair["population"] = pop
+					lair["growth_accum"] = snappedf(u_acc, 0.0001)
 
 		var tier := _compute_stage(pop, cap)
 		lair["tier"] = tier
@@ -704,7 +836,7 @@ func save_shared_dict() -> Dictionary:
 	for k in p_ids:
 		parties_out[str(int(k))] = (parties_by_id[int(k)] as Dictionary).duplicate(true)
 
-	return {
+	var shared := {
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
 		"day": day,
@@ -722,6 +854,14 @@ func save_shared_dict() -> Dictionary:
 		"parties": parties_out,
 		"situations": situations.duplicate(true),
 	}
+	if not knob_species_set.is_empty():
+		shared["knob_species_set"] = knob_species_set.duplicate()
+	if knob_undead != "normal" or not is_equal_approx(knob_undead_mult, 1.0):
+		shared["knob_undead"] = knob_undead
+		shared["knob_undead_mult"] = snappedf(knob_undead_mult, 0.001)
+	if knob_growth_cadence != "monthly":
+		shared["knob_growth_cadence"] = knob_growth_cadence
+	return shared
 
 
 ## Per-slot section `0..N-1`: discovery and clear records for one `player_slot`.
@@ -857,6 +997,19 @@ func load_shared_dict(d: Dictionary) -> Dictionary:
 	knob_recolonize_days = maxi(0, _safe_int(d.get("knob_recolonize_days", 1095), 1095))
 	knob_brood_pulse = bool(d.get("knob_brood_pulse", true))
 	systems_monsters_enabled = bool(d.get("systems_monsters_enabled", true))
+	knob_species_set.clear()
+	var ss_raw: Variant = d.get("knob_species_set", [])
+	if ss_raw is Array:
+		for sv in (ss_raw as Array):
+			var tok := String(sv).strip_edges().to_lower()
+			if not tok.is_empty() and not (tok in knob_species_set):
+				knob_species_set.append(tok)
+		knob_species_set.sort()
+	var ku_str := String(d.get("knob_undead", "normal")).strip_edges().to_lower()
+	knob_undead = ku_str if UNDEAD_ENUM_MAP.has(ku_str) else "normal"
+	knob_undead_mult = clampf(_safe_float(d.get("knob_undead_mult", float(UNDEAD_ENUM_MAP[knob_undead])), float(UNDEAD_ENUM_MAP[knob_undead])), 0.0, 2.0)
+	var kgc_str := String(d.get("knob_growth_cadence", "monthly")).strip_edges().to_lower()
+	knob_growth_cadence = kgc_str if (kgc_str in VALID_GROWTH_CADENCES) else "monthly"
 
 	lairs_by_id.clear()
 	var lairs_raw: Variant = d.get("lairs", {})

@@ -481,6 +481,7 @@ var sim_seed: int = 8606860686068606
 var current_tick: int = 0
 var event_seq: int = 0
 var ambient_luminance_milli: int = 90   # Midnight indigo vault baseline (0.09)
+var knob_lock_rate: float = 1.0         # schema: content.lock_rate ([0.0, 3.0], default 1.0)
 
 var _slots: Dictionary = {}             # int slot_id -> Dictionary
 var _locks: Dictionary = {}             # String lock_id -> Dictionary
@@ -507,6 +508,43 @@ func _init(p_seed: int = 8606860686068606, p_ambient_luminance_milli: int = 90) 
 	sim_seed = p_seed
 	ambient_luminance_milli = clampi(p_ambient_luminance_milli, 10, MILLI)
 	_read_sounds_catalog()
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("content.lock_rate"):
+		var raw_lr: Variant = overrides["content.lock_rate"]
+		if (raw_lr is float or raw_lr is int) and not (raw_lr is bool) and is_finite(float(raw_lr)):
+			knob_lock_rate = clampf(float(raw_lr), 0.0, 3.0)
+
+
+func should_lock_container(entity_key: int, tick: int, base_prob: float = 0.35) -> bool:
+	var rate := clampf(knob_lock_rate, 0.0, 3.0)
+	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
+		return false
+	var eff_prob := clampf(base_prob * rate, 0.0, 1.0)
+	var roll := RealmRng.draw_f01(sim_seed, entity_key, RealmRng.STREAM_CNT_INTERIOR, tick, 0)
+	return roll < eff_prob
+
+
+func effective_lock_tier(base_tier: String) -> String:
+	var idx := LOCK_TIER_ORDER.find(base_tier)
+	if idx < 0:
+		return base_tier
+	var rate := clampf(knob_lock_rate, 0.0, 3.0)
+	if is_equal_approx(rate, 1.0):
+		return base_tier
+	var shift := 0
+	if rate <= 0.25:
+		shift = -2
+	elif rate < 0.75:
+		shift = -1
+	elif rate >= 2.5:
+		shift = 2
+	elif rate >= 1.5:
+		shift = 1
+	return LOCK_TIER_ORDER[clampi(idx + shift, 0, LOCK_TIER_ORDER.size() - 1)]
 
 
 # ==============================================================================
@@ -967,7 +1005,8 @@ func compute_slot_luminance(slot_id: int) -> Dictionary:
 func add_lock(lock_id: String, tier: String, pos_x_mm: int, pos_z_mm: int, owner_name: String = "Lord Ashcroft") -> Dictionary:
 	if lock_id.strip_edges() == "" or not LOCK_TIERS.has(tier):
 		return {"ok": false, "error": "invalid_lock_spec"}
-	var tspec: Dictionary = LOCK_TIERS[tier]
+	var resolved_tier := effective_lock_tier(tier)
+	var tspec: Dictionary = LOCK_TIERS[resolved_tier]
 	var pin_count := int(tspec["pin_count"])
 	var spool_count := int(tspec["spool_pins"])
 	var lid_hash := RealmRng.hash_string(lock_id)
@@ -990,7 +1029,7 @@ func add_lock(lock_id: String, tier: String, pos_x_mm: int, pos_z_mm: int, owner
 
 	_locks[lock_id] = {
 		"lock_id": lock_id,
-		"tier": tier,
+		"tier": resolved_tier,
 		"label": String(tspec["label"]),
 		"owner_name": owner_name,
 		"pos_x_mm": pos_x_mm,
@@ -1009,7 +1048,7 @@ func add_lock(lock_id: String, tier: String, pos_x_mm: int, pos_z_mm: int, owner
 		"value_cp": int(tspec["value_cp"]),
 		"attempt_count": 0,
 	}
-	return {"ok": true, "lock_id": lock_id, "tier": tier, "pin_count": pin_count}
+	return {"ok": true, "lock_id": lock_id, "tier": resolved_tier, "pin_count": pin_count}
 
 
 func get_lock_state(lock_id: String) -> Dictionary:
@@ -2356,6 +2395,8 @@ func export_state_dict() -> Dictionary:
 		"hazard_log": _hazard_log.duplicate(true),
 		"witness_log": _witness_log.duplicate(true),
 	}
+	if not is_equal_approx(knob_lock_rate, 1.0):
+		raw["knob_lock_rate"] = knob_lock_rate
 	return RealmRng.encode_json_safe(raw, true) as Dictionary
 
 
@@ -2377,6 +2418,11 @@ func import_state_dict_checked(d: Dictionary) -> Dictionary:
 	current_tick = int(root_d.get("current_tick", 0))
 	event_seq = int(root_d.get("event_seq", 0))
 	ambient_luminance_milli = int(root_d.get("ambient_luminance_milli", 90))
+	var lr_v: Variant = root_d.get("knob_lock_rate", 1.0)
+	if (lr_v is float or lr_v is int) and not (lr_v is bool) and is_finite(float(lr_v)):
+		knob_lock_rate = clampf(float(lr_v), 0.0, 3.0)
+	else:
+		knob_lock_rate = 1.0
 
 	# Restore slots
 	var new_slots: Dictionary = {}

@@ -25,7 +25,8 @@ const FP_SCALE := 1000
 const GRAVITY_MV := 420
 
 const VALID_ROLES := ["attacker", "defender"]
-const VALID_AMMO := ["stone_shot", "pitch_pot"]
+const VALID_AMMO := ["stone_shot", "pitch_pot", "fire_pot", "greek_fire"]  # theme-lint: ok (canonical siege ammo tokens)
+const INCENDIARY_AMMO := ["pitch_pot", "fire_pot", "greek_fire"]  # theme-lint: ok (canonical siege ammo tokens)
 
 ## Slot-scoped siege CommandOps registered via CommandOps.register(...).
 const SIEGE_COMMANDS := [
@@ -39,6 +40,8 @@ var world_seed: int = 1
 var current_tick: int = 1000
 var settlement_id: int = 0
 var attacker_faction_id: int = 101
+var knob_destruction: String = "full"             # schema: combat.destruction ("off", "light", "full")
+var systems_fire_spread_enabled: bool = true      # schema: systems.fire_spread (bool, default true)
 
 var next_engine_seq: int = 1
 var next_event_seq: int = 1
@@ -82,6 +85,19 @@ func _init(seed_val: int = 1, start_tick: int = 1000) -> void:
 	world_seed = seed_val
 	current_tick = start_tick
 	ensure_commands_registered()
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("combat.destruction"):
+		var raw_d: Variant = overrides["combat.destruction"]
+		if raw_d is String or raw_d is StringName:
+			var dk := String(raw_d).strip_edges().to_lower()
+			if dk in ["off", "light", "full"]:
+				knob_destruction = dk
+	if overrides.has("systems.fire_spread"):
+		systems_fire_spread_enabled = bool(overrides["systems.fire_spread"])
 
 
 static func ensure_commands_registered() -> void:
@@ -514,7 +530,7 @@ func fire_trebuchet(player_slot: int, engine_id: int, target: Vector3i, ammo_kin
 		sec["rubble_voxels"] = int(sec["rubble_voxels"]) + rubble_vox
 		sl["voxels_destroyed"] = int(sl["voxels_destroyed"]) + removed_vox
 	else:
-		# Incendiary pitch pot: light masonry chip + live C++ MatterSim fire/smoke/char with BlameTable attribution!
+		# Incendiary pitch/fire pot: light masonry chip + live C++ MatterSim fire/smoke/char with BlameTable attribution!
 		var bctr_a: Array = sec["breach_center"]
 		var bctr := Vector3i(int(bctr_a[0]), int(bctr_a[1]), int(bctr_a[2]))
 		var cr := _carve_crater_and_ground(impact, Vector3i(4, 4, 4), bctr, "stone", shot_seq, false)
@@ -538,6 +554,7 @@ func fire_trebuchet(player_slot: int, engine_id: int, target: Vector3i, ammo_kin
 		"apex_y": int(arc["apex_y"]),
 		"flight_steps": int(arc["flight_steps"]),
 		"removed_vox": removed_vox,
+		"carved_voxels": removed_vox,
 		"rubble_vox": rubble_vox,
 		"floating_after": floating_after,
 		"integrity_bps": int(sec["integrity_bps"]),
@@ -563,6 +580,7 @@ func fire_trebuchet(player_slot: int, engine_id: int, target: Vector3i, ammo_kin
 		"apex_y": int(arc["apex_y"]),
 		"flight_steps": int(arc["flight_steps"]),
 		"removed_vox": removed_vox,
+		"carved_voxels": removed_vox,
 		"rubble_vox": rubble_vox,
 		"floating_after": floating_after,
 		"integrity_bps": int(sec["integrity_bps"]),
@@ -650,6 +668,7 @@ func strike_ram(player_slot: int, engine_id: int) -> Dictionary:
 		"event_id": int(rec["event_id"]),
 		"impact_pos": bctr,
 		"removed_vox": removed_vox,
+		"carved_voxels": removed_vox,
 		"rubble_vox": rubble_vox,
 		"floating_after": floating_after,
 		"integrity_bps": int(sec["integrity_bps"]),
@@ -870,10 +889,24 @@ func _carve_crater_and_ground(
 	shot_seq: int,
 	open_full_breach: bool
 ) -> Dictionary:
+	if knob_destruction == "off":
+		return {
+			"removed_vox": 0,
+			"carved_voxels": 0,
+			"detached_floaters": 0,
+			"rubble_vox": 0,
+			"floating_after": 0,
+			"destruction_disabled": true,
+		}
+	var eff_radii := radii
+	var eff_open_full := open_full_breach
+	if knob_destruction == "light":
+		eff_radii = Vector3i(maxi(2, radii.x / 2), maxi(2, radii.y / 2), maxi(2, radii.z / 2))
+		eff_open_full = false
 	var vsz := volume.get_size()
-	var rx := maxi(2, radii.x)
-	var ry := maxi(2, radii.y)
-	var rz := maxi(2, radii.z)
+	var rx := maxi(2, eff_radii.x)
+	var ry := maxi(2, eff_radii.y)
+	var rz := maxi(2, eff_radii.z)
 
 	var x_min := clampi(center.x - rx - 3, lot_origin.x + 1, lot_origin.x + lot_size.x - 2)
 	var x_max := clampi(center.x + rx + 3, lot_origin.x + 1, lot_origin.x + lot_size.x - 2)
@@ -901,9 +934,9 @@ func _carve_crater_and_ground(
 					_set_tracked_voxel(x, y, z, 0, "breach_crater")
 					removed += 1
 
-	# 2. On sustained bombardment (open_full_breach), punch clean jagged V-notch breach daylight all the way
+	# 2. On sustained bombardment (eff_open_full), punch clean jagged V-notch breach daylight all the way
 	# through the full wall thickness AND upper crenellated battlements (leaving broken stone cheeks, 0 floaters)!
-	if open_full_breach:
+	if eff_open_full:
 		var bx0 := clampi(breach_ctr.x - 12, lot_origin.x + 2, lot_origin.x + lot_size.x - 3)
 		var bx1 := clampi(breach_ctr.x + 12, lot_origin.x + 2, lot_origin.x + lot_size.x - 3)
 		var bz0 := clampi(breach_ctr.z - 12, lot_origin.z + 2, lot_origin.z + lot_size.z - 3)
@@ -934,7 +967,7 @@ func _carve_crater_and_ground(
 		mini(950, maxi(60, (removed / 4) + detached)),
 		mat_kind,
 		shot_seq,
-		open_full_breach
+		eff_open_full
 	)
 
 	# 5. Final strict 6-connected verification over entire fortification lot!
@@ -1151,6 +1184,22 @@ func _ignite_matter_pitch(
 	radius_cells: float,
 	sim_steps: int
 ) -> Dictionary:
+	if not systems_fire_spread_enabled:
+		return {
+			"ok": true,
+			"fire_spread_disabled": true,
+			"act": String(act_name),
+			"actor_id": actor_id,
+			"world_vox": [world_vox.x, world_vox.y, world_vox.z],
+			"fire_cells": 0,
+			"smoke_cells": 0,
+			"char_ash_cells": 0,
+			"blamed_cells": 0,
+			"live_blame_cells": 0,
+			"peak_temp_c": 0,
+			"scorched_vox": 0,
+			"tick": current_tick,
+		}
 	if matter_region == null:
 		# Auto-bind a compact 40x36x40 MatterRegion centered around the target impact!
 		var bsz := Vector3i(40, 36, 40)
@@ -1287,6 +1336,8 @@ func _sync_section_integrity_and_economy(
 	volleys: int,
 	acting_slot: int
 ) -> Dictionary:
+	if knob_destruction == "off":
+		return {"ok": true, "coupled": false, "destruction_disabled": true}
 	var sec: Dictionary = sections[section_id]
 	var bmin_a: Array = sec["box_min"]
 	var bmax_a: Array = sec["box_max"]
@@ -1448,6 +1499,10 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"fire_log": fire_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
+	if knob_destruction != "full":
+		body["knob_destruction"] = knob_destruction
+	if not systems_fire_spread_enabled:
+		body["systems_fire_spread_enabled"] = false
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -1476,6 +1531,9 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	current_tick = int(d.get("current_tick", 1000))
 	settlement_id = int(d.get("settlement_id", 0))
 	attacker_faction_id = int(d.get("attacker_faction_id", 101))
+	var kd_str := String(d.get("knob_destruction", "full")).strip_edges().to_lower()
+	knob_destruction = kd_str if (kd_str in ["off", "light", "full"]) else "full"
+	systems_fire_spread_enabled = bool(d.get("systems_fire_spread_enabled", true))
 	next_engine_seq = int(d.get("next_engine_seq", 1))
 	next_event_seq = int(d.get("next_event_seq", 1))
 	next_notice_seq = int(d.get("next_notice_seq", 1))

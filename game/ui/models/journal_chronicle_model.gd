@@ -8,6 +8,8 @@ extends SessionCardsModel
 
 const FORMAT := "realm-journal-chronicle-model/1"
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
+const DEFAULT_IMPORTANCE_THRESHOLD := 0.35
+const DEFAULT_CHRONICLER_BIAS := 1.0
 
 
 func _init(p_session: Object, p_slot: int = 0, p_strings: UiStrings = null) -> void:
@@ -68,6 +70,46 @@ func hint_mode() -> String:
 			if kh != null:
 				return QuestDirector.normalize_journal_hint_mode(kh, "light")
 	return "light"
+
+
+func importance_threshold() -> float:
+	if session != null:
+		var ov := _JourneyKnobs.overrides_of(session)
+		if ov.has("chronicle.importance_threshold"):
+			var raw_v: Variant = ov["chronicle.importance_threshold"]
+			if (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v)):
+				return snappedf(clampf(float(raw_v), 0.0, 1.0), 0.001)
+	return DEFAULT_IMPORTANCE_THRESHOLD
+
+
+func _has_importance_override() -> bool:
+	if session == null:
+		return false
+	var ov := _JourneyKnobs.overrides_of(session)
+	if not ov.has("chronicle.importance_threshold"):
+		return false
+	var raw_v: Variant = ov["chronicle.importance_threshold"]
+	return (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v))
+
+
+func chronicler_bias() -> float:
+	if session != null:
+		var ov := _JourneyKnobs.overrides_of(session)
+		if ov.has("history.chronicler_bias"):
+			var raw_v: Variant = ov["history.chronicler_bias"]
+			if (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v)):
+				return snappedf(clampf(float(raw_v), 0.0, 2.0), 0.001)
+	return DEFAULT_CHRONICLER_BIAS
+
+
+func _has_bias_override() -> bool:
+	if session == null:
+		return false
+	var ov := _JourneyKnobs.overrides_of(session)
+	if not ov.has("history.chronicler_bias"):
+		return false
+	var raw_v: Variant = ov["history.chronicler_bias"]
+	return (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v))
 
 
 func _current_settlement_id() -> int:
@@ -370,11 +412,17 @@ func news_cards(limit: int = 24) -> Array:
 			return ta > tb
 		return int(a.get("event_id", 0)) < int(b.get("event_id", 0)))
 
-	for idx in mini(limit, combined.size()):
+	var imp_thr := importance_threshold()
+	var filter_news := _has_importance_override() and not is_equal_approx(imp_thr, DEFAULT_IMPORTANCE_THRESHOLD) and imp_thr > 0.0
+	for idx in combined.size():
+		if out.size() >= limit:
+			break
 		var item: Dictionary = combined[idx]
 		var seq := int(item.get("seq", idx))
 		var txt := String(item.get("text", "")).strip_edges()
 		var imp := snappedf(float(item.get("importance", 0.5)), 0.01)
+		if filter_news and imp + 1e-6 < imp_thr:
+			continue
 		var player_caused := bool(item.get("player_caused", false))
 		var cnt := maxi(1, int(item.get("count", 1)))
 		var sid := int(item.get("settlement_id", 0))
@@ -412,6 +460,11 @@ func news_cards(limit: int = 24) -> Array:
 
 ## Wraps ValleySession.build_chronicle_book(player_slot, settlement_id) with a CVD-safe summary card and chapter data.
 func chronicle_book(settlement_id: int = 0) -> Dictionary:
+	var imp_thr := importance_threshold()
+	var has_thr_ov := _has_importance_override()
+	var bias := chronicler_bias()
+	var has_bias_ov := _has_bias_override()
+
 	if session == null or not session.has_method(&"build_chronicle_book") or session.get(&"chronicle") == null:  # theme-lint: ok (ValleySession API method name)
 		var empty_c := card(
 			"journal.chronicle",
@@ -421,7 +474,17 @@ func chronicle_book(settlement_id: int = 0) -> Dictionary:
 			false,
 			t("error.action.not_ready")
 		)
-		return {"ok": false, "settlement_id": settlement_id, "card": empty_c, "counts": {}, "chapters": {}, "raw": {}}
+		return {
+			"ok": false,
+			"settlement_id": settlement_id,
+			"importance_threshold": imp_thr,
+			"chronicler_bias": bias,
+			"bias_slant_score": 0.0,
+			"card": empty_c,
+			"counts": {},
+			"chapters": {},
+			"raw": {},
+		}
 
 	var sid := settlement_id if settlement_id != 0 else _current_settlement_id()
 	var raw: Dictionary = session.call(&"build_chronicle_book", player_slot, sid)  # theme-lint: ok (ValleySession API method name)
@@ -434,7 +497,17 @@ func chronicle_book(settlement_id: int = 0) -> Dictionary:
 			false,
 			t("error.action.not_found")
 		)
-		return {"ok": false, "settlement_id": sid, "card": miss_c, "counts": {}, "chapters": {}, "raw": {}}
+		return {
+			"ok": false,
+			"settlement_id": sid,
+			"importance_threshold": imp_thr,
+			"chronicler_bias": bias,
+			"bias_slant_score": 0.0,
+			"card": miss_c,
+			"counts": {},
+			"chapters": {},
+			"raw": {},
+		}
 
 	var sname := String(raw.get("settlement_name", "")).strip_edges()
 	var rname := String(raw.get("realm_name", "")).strip_edges()
@@ -443,11 +516,61 @@ func chronicle_book(settlement_id: int = 0) -> Dictionary:
 	var famine := bool(raw.get("famine", false))
 	var fire := bool(raw.get("fire", false))
 	var unrest := float(raw.get("unrest", 0.0))
-	var chapters: Dictionary = raw.get("chapters", {}) if raw.get("chapters") is Dictionary else {}
-	var annals: Array = chapters.get("annals", []) if chapters.get("annals") is Array else []
+	var out_sid := int(raw.get("settlement_id", sid))
+	var raw_chapters: Dictionary = raw.get("chapters", {}) if raw.get("chapters") is Dictionary else {}
+	var chapters: Dictionary = raw_chapters.duplicate(true)
+	var raw_annals: Array = raw_chapters.get("annals", []) if raw_chapters.get("annals") is Array else []
 	var ledger: Dictionary = chapters.get("ledger", {}) if chapters.get("ledger") is Dictionary else {}
 	var deeds_rumors: Array = chapters.get("deeds_rumors", []) if chapters.get("deeds_rumors") is Array else []
 	var notables: Array = chapters.get("notables", []) if chapters.get("notables") is Array else []
+
+	var home_culture := String(raw.get("culture", "")).strip_edges().to_lower()
+	if home_culture == "" and session != null and session.has_method(&"settlement_culture"):
+		home_culture = String(session.call(&"settlement_culture", out_sid)).strip_edges().to_lower()
+
+	var filter_active := has_thr_ov and not is_equal_approx(imp_thr, DEFAULT_IMPORTANCE_THRESHOLD)
+	var annals: Array = []
+	var slant_acc := 0.0
+	for row_v: Variant in raw_annals:
+		if not (row_v is Dictionary):
+			continue
+		var row: Dictionary = (row_v as Dictionary).duplicate(true)
+		var base_imp := clampf(float(row.get("importance", 0.5)), 0.0, 1.0)
+		if filter_active and imp_thr > 0.0 and base_imp + 1e-6 < imp_thr:
+			continue
+		var row_place := int(row.get("place", 0))
+		var row_cult := String(row.get("culture", "")).strip_edges().to_lower()
+		if row_cult == "" and row_place != 0 and session != null and session.has_method(&"settlement_culture"):
+			row_cult = String(session.call(&"settlement_culture", row_place)).strip_edges().to_lower()
+		var affinity := 0.0
+		if row_place != 0 and row_place == out_sid:
+			affinity = 1.0
+		elif home_culture != "" and row_cult != "" and row_cult == home_culture:
+			affinity = 0.75
+		elif bool(row.get("worldline", false)):
+			affinity = 0.5
+		var home_bonus := bias * 0.35 * affinity
+		var foreign_damp := 1.0 - minf(0.45, bias * 0.20 * (1.0 - affinity))
+		var weighted := snappedf(base_imp * foreign_damp + home_bonus, 0.001)
+		row["culture_affinity"] = snappedf(affinity, 0.001)
+		row["chronicler_weight"] = weighted
+		slant_acc += clampf(absf(weighted - base_imp), 0.0, 1.0)
+		annals.append(row)
+
+	if has_bias_ov and not is_equal_approx(bias, DEFAULT_CHRONICLER_BIAS):
+		annals.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var wa := float(a.get("chronicler_weight", 0.0))
+			var wb := float(b.get("chronicler_weight", 0.0))
+			if not is_equal_approx(wa, wb):
+				return wa > wb
+			var ta := int(a.get("tick", 0))
+			var tb := int(b.get("tick", 0))
+			if ta != tb:
+				return ta > tb
+			return int(a.get("id", 0)) > int(b.get("id", 0)))
+
+	var bias_slant_score := 0.0 if (is_zero_approx(bias) or annals.is_empty()) else snappedf(slant_acc / float(annals.size()), 0.001)
+	chapters["annals"] = annals
 
 	var st := status("info", "journal.chronicle.calm")
 	if famine or fire:
@@ -462,21 +585,28 @@ func chronicle_book(settlement_id: int = 0) -> Dictionary:
 		tp("journal.chronicle.deeds_count", deeds_rumors.size()),
 		tp("journal.chronicle.notables_count", notables.size()),
 	]
-	var out_sid := int(raw.get("settlement_id", sid))
 	var c := card("journal.chronicle.%d" % out_sid, title, lines, st, true)
 	c["settlement_id"] = out_sid
 	c["famine"] = famine
 	c["fire"] = fire
 	c["unrest"] = snappedf(unrest, 0.01)
+	c["importance_threshold"] = imp_thr
+	c["chronicler_bias"] = bias
+	c["bias_slant_score"] = bias_slant_score
 
 	return {
 		"ok": true,
 		"settlement_id": out_sid,
 		"settlement_name": sname,
 		"realm_name": rname,
+		"home_culture": home_culture,
 		"date": date_s,
 		"year": int(raw.get("year", 0)),
 		"state_hash": String(raw.get("state_hash", "")),
+		"importance_threshold": imp_thr,
+		"chronicler_bias": bias,
+		"bias_slant_score": bias_slant_score,
+		"filtered_out_annals": maxi(0, raw_annals.size() - annals.size()),
 		"card": c,
 		"counts": {
 			"annals": annals.size(),
@@ -527,6 +657,8 @@ func snapshot(settlement_id: int = 0) -> Dictionary:
 		"format": FORMAT,
 		"slot": player_slot,
 		"hint_mode": hint_mode(),
+		"importance_threshold": importance_threshold(),
+		"chronicler_bias": chronicler_bias(),
 		"orientation": orientation_card(),
 		"active_quests": active_quest_cards(),
 		"notice_board": notice_board_cards(),

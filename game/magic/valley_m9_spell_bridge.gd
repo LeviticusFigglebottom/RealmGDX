@@ -15,6 +15,8 @@ const SCHEMA_FORMAT := "valley_m9_spell_bridge/1"
 const MAX_SLOT := 254
 const OP_CAST_COMPOSED := &"cast_composed"
 const HARMFUL_CLASSES := ["harmful", "destructive", "feared", "forbidden"]
+const WILD_SURGE_KINDS: Array[String] = ["arcane_echo", "thermal_flare", "static_arc", "mana_bloom"]
+const BASE_WILD_SURGE_CHANCE := 0.25
 
 var composer: M9SpellComposer
 var law_morph: M9CasterLawMorph
@@ -23,6 +25,7 @@ var world_seed: int = 909
 var current_tick: int = 0
 var law_regime: String = "free"
 var systems_magic_enabled: bool = true
+var knob_wild_surges: float = 1.0
 
 # Per-slot composed spellbooks & selected index: slot (int) -> Array[Dictionary] / int
 var _spellbooks: Dictionary = {}
@@ -37,6 +40,7 @@ var _next_ward_id: int = 1
 var _next_cast_seq: int = 1
 var cast_log: Array[Dictionary] = []
 var rune_triggers: Array[Dictionary] = []
+var surge_log: Array[Dictionary] = []
 
 
 static func register_ops() -> bool:
@@ -85,6 +89,10 @@ func sync_knobs(knobs: Dictionary) -> void:
 		set_law_regime(String(knobs["magic.law"]))
 	if knobs.has("systems.magic"):
 		systems_magic_enabled = bool(knobs["systems.magic"])
+	if knobs.has("magic.wild_surges"):
+		var raw_ws: Variant = knobs["magic.wild_surges"]
+		if (raw_ws is float or raw_ws is int) and not (raw_ws is bool) and is_finite(float(raw_ws)):
+			knob_wild_surges = clampf(float(raw_ws), 0.0, 2.0)
 	law_morph.apply_knobs(knobs)
 
 
@@ -217,6 +225,46 @@ func validate_recipe(recipe: Dictionary, knobs: Dictionary, actor_body: Dictiona
 	return ""
 
 
+## Deterministic wild-magic surge evaluation using RealmRng.STREAM_MAG_SURGE (zero raw RNG).
+func evaluate_wild_surge(
+	slot: int,
+	recipe: Dictionary,
+	is_arcane_biome: bool,
+	tick: int,
+	seq: int = -1
+) -> Dictionary:
+	var use_seq := seq if seq >= 0 else _next_cast_seq
+	var base_chance := 0.0
+	if is_arcane_biome:
+		base_chance = BASE_WILD_SURGE_CHANCE + (0.05 if bool(recipe.get("profane", false)) else 0.0)
+	var chance := clampf(base_chance * knob_wild_surges, 0.0, 1.0)
+	var roll := RealmRng.draw_f01(world_seed, slot, RealmRng.STREAM_MAG_SURGE, tick, use_seq)
+	var surged := chance > 0.0 and roll < chance
+	var surge_kind := ""
+	if surged:
+		var k_idx := RealmRng.draw_int_range(
+			world_seed,
+			slot,
+			RealmRng.STREAM_MAG_SURGE,
+			tick,
+			use_seq + 100003,
+			0,
+			WILD_SURGE_KINDS.size() - 1
+		)
+		surge_kind = WILD_SURGE_KINDS[k_idx]
+	return {
+		"ok": true,
+		"surged": surged,
+		"surge_kind": surge_kind,
+		"chance": snappedf(chance, 0.001),
+		"base_chance": snappedf(base_chance, 0.001),
+		"wild_surges_scale": snappedf(knob_wild_surges, 0.001),
+		"is_arcane_biome": is_arcane_biome,
+		"roll": snappedf(roll, 0.0001),
+		"intensity_bonus": 0.25 if surged else 0.0,
+	}
+
+
 func compose_and_cast(
 	player_slot: int,
 	actor_id: int,
@@ -246,6 +294,7 @@ func compose_and_cast(
 		"reagent": String(opts.get("reagent", "")),
 		"rank": int(opts.get("rank", 3)),
 		"biome_mult": float(opts.get("biome_mult", 1.0)),
+		"is_arcane_biome": bool(opts.get("is_arcane_biome", false)),
 		"with_tutor": bool(opts.get("with_tutor", false)),
 		"point": local_pt,
 		"origin": local_orig,
@@ -343,6 +392,26 @@ func execute_on_site(
 	var hard_cap := burning_est > heat_cap
 	var heat_scale := 0.7 if burning_est > heat_cap * 0.5 else 1.0
 
+	var is_arcane_biome := bool(a.get("is_arcane_biome", knobs.get("is_arcane_biome", false)))
+	var wild_surge := evaluate_wild_surge(slot, recipe, is_arcane_biome, region.tick, _next_cast_seq)
+	var wild_surged := bool(wild_surge.get("surged", false))
+	if wild_surged:
+		recipe["intensity_mult"] = snappedf(
+			float(recipe.get("intensity_mult", 1.0)) + float(wild_surge.get("intensity_bonus", 0.25)),
+			0.001
+		)
+		surge_log.append({
+			"cast_seq": _next_cast_seq,
+			"slot": slot,
+			"tick": region.tick,
+			"substance": sub,
+			"form": form,
+			"surge_kind": String(wild_surge.get("surge_kind", "")),
+			"chance": float(wild_surge.get("chance", 0.0)),
+		})
+		if surge_log.size() > 64:
+			surge_log.remove_at(0)
+
 	var exec_info := {}
 	if form == "rune":
 		exec_info = _arm_site_rune(slot, cmd.actor_id, blame_slot, site, recipe, local_pt)
@@ -395,6 +464,8 @@ func execute_on_site(
 		"act_tag": String(act_tag),
 		"will_cost": int(recipe.get("will_cost", 1)),
 		"backlashed": backlashed,
+		"wild_surged": wild_surged,
+		"wild_surge": wild_surge,
 		"illegal": illegal,
 		"tick": region.tick,
 		"exec": exec_info,
@@ -897,6 +968,7 @@ func export_state_dict() -> Dictionary:
 		"current_tick_i64": RealmRng.to_hex64(current_tick),
 		"law_regime": law_regime,
 		"systems_magic_enabled": systems_magic_enabled,
+		"knob_wild_surges_milli": clampi(int(round(knob_wild_surges * 1000.0)), 0, 2000),
 		"next_rune_id": _next_rune_id,
 		"next_ward_id": _next_ward_id,
 		"next_cast_seq": _next_cast_seq,
@@ -986,6 +1058,7 @@ func import_state_dict(raw: Variant) -> Dictionary:
 	current_tick = int(p_tick["value"])
 	set_law_regime(String(d.get("law_regime", "free")))
 	systems_magic_enabled = bool(d.get("systems_magic_enabled", true))
+	knob_wild_surges = clampf(float(int(d.get("knob_wild_surges_milli", 1000))) / 1000.0, 0.0, 2.0)
 	_next_rune_id = maxi(1, int(d.get("next_rune_id", 1)))
 	_next_ward_id = maxi(1, int(d.get("next_ward_id", 1)))
 	_next_cast_seq = maxi(1, int(d.get("next_cast_seq", 1)))

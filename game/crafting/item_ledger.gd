@@ -57,6 +57,9 @@ var default_spoilage_knob: float = 1.0
 var durability_wear_scale: float = 1.0
 var knob_station_required: bool = true
 var knob_settlement_item_cap: int = 8
+var knob_regional_spread: float = 1.0
+var knob_resource_personality: float = 1.0
+var knob_lore_density: float = 1.0
 
 var _slots: Dictionary = {}              # player_slot: int -> SlotState Dictionary
 var _settlement_promoted_items: Dictionary = {}  # settlement_id: int -> Array[int] (LRU oldest first)
@@ -187,6 +190,51 @@ func apply_knobs(overrides: Dictionary) -> void:
 		if CraftingData.is_finite_number(scap_v):
 			knob_settlement_item_cap = clampi(int(scap_v), 0, 32)
 			_enforce_all_settlement_item_caps()
+	if overrides.has("crafting.regional_spread"):
+		var rs_v: Variant = overrides["crafting.regional_spread"]
+		if CraftingData.is_finite_number(rs_v):
+			knob_regional_spread = clampf(float(rs_v), 0.0, 2.0)
+	if overrides.has("crafting.resource_personality"):
+		var rp_v: Variant = overrides["crafting.resource_personality"]
+		if CraftingData.is_finite_number(rp_v):
+			knob_resource_personality = clampf(float(rp_v), 0.0, 2.0)
+	if overrides.has("crafting.lore_density"):
+		var ld_v: Variant = overrides["crafting.lore_density"]
+		if CraftingData.is_finite_number(ld_v):
+			knob_lore_density = clampf(float(ld_v), 0.0, 3.0)
+
+
+func compute_regional_profile_delta(base_delta: float) -> float:
+	if not is_finite(base_delta):
+		return 0.0
+	var scale := clampf(knob_regional_spread, 0.0, 2.0)
+	if scale <= 0.0:
+		return 0.0
+	if is_equal_approx(scale, 1.0):
+		return base_delta
+	return base_delta * scale
+
+
+func scale_resource_trait_nudge(base_nudge: float) -> float:
+	if not is_finite(base_nudge):
+		return 0.0
+	var scale := clampf(knob_resource_personality, 0.0, 2.0)
+	if scale <= 0.0:
+		return 0.0
+	if is_equal_approx(scale, 1.0):
+		return base_nudge
+	return base_nudge * scale
+
+
+func effective_craft_lore_yield(base_count: int) -> int:
+	if base_count <= 0:
+		return 0
+	var scale := clampf(knob_lore_density, 0.0, 3.0)
+	if scale <= 0.0:
+		return 0
+	if is_equal_approx(scale, 1.0):
+		return base_count
+	return maxi(0, int(round(float(base_count) * scale)))
 
 
 func check_station_available(required_station: String, station_present: bool = true) -> Dictionary:
@@ -1443,7 +1491,7 @@ func to_save_dict() -> Dictionary:
 		for pid_v: Variant in (_settlement_promoted_items[sid_v] as Array):
 			arr_out.append(int(pid_v))
 		sprom_ser[RealmRng.to_hex64(sid_i)] = arr_out
-	return {
+	var out := {
 		"format": SCHEMA_FORMAT,
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
@@ -1456,6 +1504,13 @@ func to_save_dict() -> Dictionary:
 		"slots": slots_ser,
 		"command_log": command_log.duplicate(true),
 	}
+	if not is_equal_approx(knob_regional_spread, 1.0):
+		out["regional_spread"] = knob_regional_spread
+	if not is_equal_approx(knob_resource_personality, 1.0):
+		out["resource_personality"] = knob_resource_personality
+	if not is_equal_approx(knob_lore_density, 1.0):
+		out["lore_density"] = knob_lore_density
+	return out
 
 
 ## In-place restore from a `to_save_dict()` dictionary.
@@ -1564,6 +1619,12 @@ func _apply_full_dict(snap: Dictionary, verify_checksum: bool) -> Dictionary:
 	promoted_cap = int(cap_v)
 	knob_station_required = bool(snap.get("station_required", true))
 	knob_settlement_item_cap = clampi(int(scap_v), 0, 32)
+	var rs_in: Variant = snap.get("regional_spread", 1.0)
+	knob_regional_spread = clampf(float(rs_in), 0.0, 2.0) if CraftingData.is_finite_number(rs_in) else 1.0
+	var rp_in: Variant = snap.get("resource_personality", 1.0)
+	knob_resource_personality = clampf(float(rp_in), 0.0, 2.0) if CraftingData.is_finite_number(rp_in) else 1.0
+	var ld_in: Variant = snap.get("lore_density", 1.0)
+	knob_lore_density = clampf(float(ld_in), 0.0, 3.0) if CraftingData.is_finite_number(ld_in) else 1.0
 	_settlement_promoted_items = staged_sprom
 	command_log = staged_log
 	_slots = staged_slots

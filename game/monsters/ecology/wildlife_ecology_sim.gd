@@ -587,6 +587,7 @@ var wind_dir_deg: int = 225          # Direction wind travels TOWARD (0=N, 90=E,
 var wind_speed_mmps: int = 4800      # 4.800 m/s in milli-m/s
 var dark_places_level: int = 1000    # Mirrors `content.dark_places` (0 = suppressed, 1000 = standard)
 var knob_migration_rate: float = 1.0 # Mirrors `monsters.migration_rate` [0.0, 3.0]
+var knob_gore_decay_days: float = 3.0 # Mirrors `content.gore_decay_days` [0.5, 30.0]
 
 var next_event_id: int = 1
 var next_trail_id: int = 1
@@ -736,6 +737,14 @@ func apply_knobs(overrides: Dictionary) -> void:
 		var raw_mr: Variant = overrides["monsters.migration_rate"]
 		if (raw_mr is float or raw_mr is int) and not (raw_mr is bool) and is_finite(float(raw_mr)):
 			knob_migration_rate = clampf(float(raw_mr), 0.0, 3.0)
+	if overrides.has("content.gore_decay_days"):
+		var raw_gd: Variant = overrides["content.gore_decay_days"]
+		if (raw_gd is float or raw_gd is int) and not (raw_gd is bool) and is_finite(float(raw_gd)):
+			knob_gore_decay_days = clampf(float(raw_gd), 0.5, 30.0)
+
+
+func effective_gore_decay_days() -> float:
+	return clampf(knob_gore_decay_days, 0.5, 30.0)
 
 
 func set_environment(p_season: String, p_weather: String, p_lunar_phase: String, p_is_night: bool, p_wind_dir_deg: int, p_wind_speed_mmps: int) -> Dictionary:
@@ -1401,6 +1410,7 @@ func spawn_spoor_trail(slot: int, biome_id: String, species_id: String, raw_kind
 	var skill := int(ledger["tracking_skill_milli"])
 	var id_conf := clampi((freshness * 600) / MILLI + (skill * 400) / MILLI, 120, 1000)
 
+	var decay_days_milli := clampi(int(round(knob_gore_decay_days * float(MILLI))), 500, 30000)
 	var raw_rec := {
 		"trail_id": tid,
 		"owner_slot": slot,
@@ -1416,6 +1426,8 @@ func spawn_spoor_trail(slot: int, biome_id: String, species_id: String, raw_kind
 		"origin_z_mm": origin_z_mm,
 		"waypoints_mm": waypoints,
 	}
+	if decay_days_milli != 3000:
+		raw_rec["decay_days_milli"] = decay_days_milli
 	spoor_trails[str(tid)] = raw_rec
 	var slot_trails: Array = ledger["discovered_trail_ids"]
 	if tid not in slot_trails:
@@ -1488,6 +1500,7 @@ func decay_spoor_hours(hours: int) -> Dictionary:
 		"storm": weather_decay_per_hr = 52
 		"blizzard": weather_decay_per_hr = 64
 
+	var live_decay_milli := clampi(int(round(knob_gore_decay_days * float(MILLI))), 500, 30000)
 	var decayed := 0
 	var expired := 0
 	var keys := spoor_trails.keys()
@@ -1496,7 +1509,11 @@ func decay_spoor_hours(hours: int) -> Dictionary:
 		var ks := String(k)
 		var rec: Dictionary = spoor_trails[ks]
 		var prev_f := int(rec["freshness_milli"])
-		var loss := h * weather_decay_per_hr
+		var eff_decay_milli := live_decay_milli if live_decay_milli != 3000 else int(rec.get("decay_days_milli", 3000))
+		var base_loss := h * weather_decay_per_hr
+		var loss := base_loss
+		if eff_decay_milli != 3000:
+			loss = maxi(1, (base_loss * 3000 + (eff_decay_milli / 2)) / eff_decay_milli)
 		var next_f := maxi(0, prev_f - loss)
 		rec["freshness_milli"] = next_f
 		rec["age_hours"] = int(rec["age_hours"]) + h
@@ -1663,7 +1680,7 @@ func _raw_state_dict() -> Dictionary:
 	for ev: Dictionary in consequence_events:
 		ev_out.append(ev.duplicate(true))
 
-	return {
+	var raw_out := {
 		"format": SCHEMA_FORMAT,
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
@@ -1684,6 +1701,10 @@ func _raw_state_dict() -> Dictionary:
 		"spoor_trails": t_out,
 		"consequence_events": ev_out,
 	}
+	var gd_milli := clampi(int(round(knob_gore_decay_days * float(MILLI))), 500, 30000)
+	if gd_milli != 3000:
+		raw_out["knob_gore_decay_days_milli"] = gd_milli
+	return raw_out
 
 
 ## Exports lossless `$i64` envelope-safe Dictionary (ZERO `var_to_bytes`, ZERO `store_var`).
@@ -1711,6 +1732,7 @@ func import_state_dict(d: Dictionary) -> void:
 	wind_speed_mmps = clampi(int(root.get("wind_speed_mmps", 4800)), 0, 40000)
 	dark_places_level = maxi(0, int(root.get("dark_places_level", 1000)))
 	knob_migration_rate = clampf(float(int(root.get("knob_migration_rate_milli", MILLI))) / float(MILLI), 0.0, 3.0)
+	knob_gore_decay_days = clampf(float(int(root.get("knob_gore_decay_days_milli", 3000))) / float(MILLI), 0.5, 30.0)
 	next_event_id = maxi(1, int(root.get("next_event_id", 1)))
 	next_trail_id = maxi(1, int(root.get("next_trail_id", 1)))
 

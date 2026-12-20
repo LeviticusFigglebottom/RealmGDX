@@ -186,8 +186,10 @@ var knob_variability: float = 1.0
 var knob_severity: float = 1.0
 var knob_biome_specials: bool = true
 var knob_seasons: bool = true
+var knob_start_season: String = "random"
 var systems_weather_enabled: bool = true
 var _locked_season_index: int = 0
+var _season_offset: int = 0
 
 
 func _init(p_world_seed: int = 1, p_biome_id: String = "temperate_meadow", p_tick: int = 720, auto_load: bool = true) -> void:
@@ -258,7 +260,8 @@ func _sync_calendar_from_tick() -> void:
 	minute = posmod(mod_day, TICKS_PER_HOUR)
 	if knob_seasons:
 		var day_of_year := posmod(day, DAYS_PER_YEAR)
-		season_index = clampi(day_of_year / DAYS_PER_SEASON, 0, 3)
+		var base_season := clampi(day_of_year / DAYS_PER_SEASON, 0, 3)
+		season_index = posmod(base_season + _season_offset, 4)
 		season = SEASONS[season_index]
 	else:
 		season_index = clampi(_locked_season_index, 0, 3)
@@ -268,6 +271,7 @@ func _sync_calendar_from_tick() -> void:
 func apply_knobs(overrides: Dictionary) -> void:
 	if overrides.is_empty():
 		return
+	var season_changed := false
 	if overrides.has("weather.variability"):
 		var raw_v: Variant = overrides["weather.variability"]
 		if (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v)):
@@ -278,6 +282,24 @@ func apply_knobs(overrides: Dictionary) -> void:
 			knob_severity = clampf(float(raw_s), 0.0, 2.0)
 	if overrides.has("weather.biome_specials"):
 		knob_biome_specials = bool(overrides["weather.biome_specials"])
+	if overrides.has("time.start_season"):
+		var raw_ss := String(overrides["time.start_season"]).strip_edges().to_lower()
+		if raw_ss == "random":
+			knob_start_season = "random"
+			if _season_offset != 0:
+				_season_offset = 0
+				season_changed = true
+		elif raw_ss in ["spring", "summer", "autumn", "winter"]:
+			knob_start_season = raw_ss
+			var target_idx := normalize_season_index(raw_ss)
+			@warning_ignore("integer_division")
+			var base_s := clampi(posmod(day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+			var next_offset := posmod(target_idx - base_s, 4)
+			if next_offset != _season_offset or season_index != target_idx:
+				_season_offset = next_offset
+				_locked_season_index = target_idx
+				season_changed = true
+			_sync_calendar_from_tick()
 	if overrides.has("weather.seasons"):
 		var next_seasons := bool(overrides["weather.seasons"])
 		if knob_seasons and not next_seasons:
@@ -291,6 +313,16 @@ func apply_knobs(overrides: Dictionary) -> void:
 			prev_weather_state = "clear"
 			weather_duration_ticks = 0
 			_recompute_microclimate(transition_count)
+	if season_changed:
+		_sync_calendar_from_tick()
+		if systems_weather_enabled:
+			var prof := get_biome_seasonal_profile(biome_id, season_index)
+			var weights: Dictionary = prof["state_weights_bps"]
+			if int(weights.get(weather_state, 0)) <= 0:
+				weather_state = _pick_state_from_weights(weights, day, hour, transition_count)
+				prev_weather_state = weather_state
+				weather_duration_ticks = 0
+		_recompute_microclimate(transition_count)
 
 
 # ==============================================================================
@@ -819,7 +851,8 @@ func advance_ticks(ticks: int) -> Dictionary:
 	for b in range(start_block + 1, end_block + 1):
 		var b_day := (b * 360) / TICKS_PER_DAY
 		var b_slot := posmod(b, 4)
-		var b_season := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3) if knob_seasons else clampi(_locked_season_index, 0, 3)
+		var b_base_season := clampi(posmod(b_day, DAYS_PER_YEAR) / DAYS_PER_SEASON, 0, 3)
+		var b_season := posmod(b_base_season + _season_offset, 4) if knob_seasons else clampi(_locked_season_index, 0, 3)
 		var row := get_markov_row(biome_id, b_season, weather_state)
 		var next_st := _pick_state_from_weights(row, b_day, b_slot, transition_count + 1)
 		if next_st != weather_state:
@@ -874,9 +907,11 @@ func set_weather_override(
 
 	if p_season != null:
 		var s_idx := normalize_season_index(p_season)
-		var target_day := s_idx * DAYS_PER_SEASON + 45
+		var target_day := posmod(s_idx - _season_offset, 4) * DAYS_PER_SEASON + 45
 		var target_hour := p_hour if (p_hour >= 0 and p_hour <= 23) else hour
 		current_tick = target_day * TICKS_PER_DAY + target_hour * TICKS_PER_HOUR
+		if not knob_seasons:
+			_locked_season_index = s_idx
 		_sync_calendar_from_tick()
 	elif p_hour >= 0 and p_hour <= 23:
 		current_tick = day * TICKS_PER_DAY + p_hour * TICKS_PER_HOUR
@@ -1683,8 +1718,10 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"knob_severity_bps": clampi(int(round(knob_severity * float(BPS_SCALE))), 0, 20000),
 		"knob_biome_specials": knob_biome_specials,
 		"knob_seasons": knob_seasons,
+		"knob_start_season": knob_start_season,
 		"systems_weather_enabled": systems_weather_enabled,
 		"locked_season_index": _locked_season_index,
+		"season_offset": _season_offset,
 		"slot_shelter_bps": slot_shelter_bps.duplicate(true),
 		"dune_bury_bps": dune_bury_bps.duplicate(true),
 		"weather_history": weather_history.duplicate(true),
@@ -1764,8 +1801,11 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	knob_severity = clampf(float(int(d.get("knob_severity_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
 	knob_biome_specials = bool(d.get("knob_biome_specials", true))
 	knob_seasons = bool(d.get("knob_seasons", true))
+	var imp_ss := String(d.get("knob_start_season", "random")).strip_edges().to_lower()
+	knob_start_season = imp_ss if (imp_ss in ["spring", "summer", "autumn", "winter", "random"]) else "random"
 	systems_weather_enabled = bool(d.get("systems_weather_enabled", true))
 	_locked_season_index = clampi(int(d.get("locked_season_index", 0)), 0, 3)
+	_season_offset = posmod(int(d.get("season_offset", 0)), 4)
 
 	slot_shelter_bps.clear()
 	if d.get("slot_shelter_bps") is Dictionary:

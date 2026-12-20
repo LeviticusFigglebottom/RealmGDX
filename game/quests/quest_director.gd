@@ -57,6 +57,8 @@ var skip_settled_closed: bool = false
 var shared_party_credit: bool = false   # Default false: actor-attributed resolution (non-acting subscribers become moot).
 var knob_reward_scale: float = 1.0      # schema: quests.reward_scale ([0.25, 3.0], default 1.0)
 var knob_journal_hints: String = "light" # schema: quests.journal_hints ("off"/"none", "light", "full")
+var knob_callback_rate: float = 1.0     # schema: quests.callback_rate ([0.0, 2.0], default 1.0)
+var knob_lure_rate: float = 1.0         # schema: quests.lure_rate ([0.0, 2.0], default 1.0)
 var notice_feed: _NoticeFeed = null     # Optional per-slot NoticeFeed sink
 
 var _quests: Dictionary = {}            # quest_id: String -> materialized Quest Dictionary
@@ -123,6 +125,43 @@ func apply_knobs(overrides: Dictionary) -> void:
 					q.erase("journal_hint")
 				else:
 					q["journal_hint"] = format_quest_hint(q)
+	if overrides.has("quests.callback_rate"):
+		var cb_v: Variant = overrides["quests.callback_rate"]
+		if (cb_v is int or cb_v is float) and not (cb_v is bool) and is_finite(float(cb_v)):
+			knob_callback_rate = clampf(float(cb_v), 0.0, 2.0)
+	if overrides.has("quests.lure_rate"):
+		var lr_v: Variant = overrides["quests.lure_rate"]
+		if (lr_v is int or lr_v is float) and not (lr_v is bool) and is_finite(float(lr_v)):
+			knob_lure_rate = clampf(float(lr_v), 0.0, 2.0)
+
+
+func should_trigger_callback(seed_key: int, tick: int, base_prob: float = 0.35) -> bool:
+	var rate := clampf(knob_callback_rate, 0.0, 2.0)
+	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
+		return false
+	var eff_prob := clampf(base_prob * rate, 0.0, 1.0)
+	var roll := _Rng.draw_f01(world_seed, seed_key, _Rng.STREAM_QST_CALLBACK, tick, 0)
+	return roll < eff_prob
+
+
+func effective_lure_budget(base_lures: int = 2) -> int:
+	if base_lures <= 0:
+		return 0
+	var rate := clampf(knob_lure_rate, 0.0, 2.0)
+	if rate <= 0.0:
+		return 0
+	if is_equal_approx(rate, 1.0):
+		return base_lures
+	return maxi(0, int(round(float(base_lures) * rate)))
+
+
+func should_spawn_lure(seed_key: int, tick: int, base_prob: float = 0.30) -> bool:
+	var rate := clampf(knob_lure_rate, 0.0, 2.0)
+	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
+		return false
+	var eff_prob := clampf(base_prob * rate, 0.0, 1.0)
+	var roll := _Rng.draw_f01(world_seed, seed_key, _Rng.STREAM_QST_DIRECTOR, tick, 1)
+	return roll < eff_prob
 
 
 func scale_reward_coin(base_coin: int) -> int:
@@ -1280,6 +1319,8 @@ func _build_raw_save_dict(include_slots: bool) -> Dictionary:
 		"shared_party_credit": shared_party_credit,
 		"knob_reward_scale": knob_reward_scale,
 		"knob_journal_hints": knob_journal_hints,
+		"knob_callback_rate": knob_callback_rate,
+		"knob_lure_rate": knob_lure_rate,
 		"last_sync_tick": _last_sync_tick,
 		"quests": q_out,
 	}
@@ -1497,6 +1538,16 @@ func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
 	else:
 		knob_reward_scale = 1.0
 	knob_journal_hints = normalize_journal_hint_mode(d.get("knob_journal_hints", "light"), "light")
+	var cbr_v: Variant = d.get("knob_callback_rate", 1.0)
+	if (cbr_v is int or cbr_v is float) and not (cbr_v is bool) and is_finite(float(cbr_v)):
+		knob_callback_rate = clampf(float(cbr_v), 0.0, 2.0)
+	else:
+		knob_callback_rate = 1.0
+	var lrr_v: Variant = d.get("knob_lure_rate", 1.0)
+	if (lrr_v is int or lrr_v is float) and not (lrr_v is bool) and is_finite(float(lrr_v)):
+		knob_lure_rate = clampf(float(lrr_v), 0.0, 2.0)
+	else:
+		knob_lure_rate = 1.0
 	_last_sync_tick = int(sync_tick_p["value"])
 	if restore_slots:
 		_slot_pending_seq = parsed_seq

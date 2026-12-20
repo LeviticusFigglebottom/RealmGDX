@@ -176,6 +176,12 @@ var substances: Dictionary = {}
 var content_gore: String = "low"
 var morphology_mode: String = "tint"
 var npc_casters_knob: String = "personality"
+var knob_witch_hunts: float = 1.0
+var knob_npc_cast_budget: int = 4
+
+# Per-second Bubble NPC cast budget tracking (deterministic integer bucket)
+var _npc_cast_bucket_sec: int = -1
+var _npc_cast_bucket_used: int = 0
 
 # Per-slot deed & morphology state
 var _slots: Dictionary = {}  # int slot -> { "slot", "deeds": Dictionary, "look_rev": int }
@@ -257,11 +263,83 @@ func apply_knobs(cfg: Dictionary) -> Dictionary:
 		if not (nc in VALID_NPC_CASTER_KNOBS):
 			return {"ok": false, "error": "invalid_npc_casters_knob", "value": nc}
 		npc_casters_knob = nc
+	if cfg.has("magic.witch_hunts"):
+		var raw_wh: Variant = cfg["magic.witch_hunts"]
+		if (raw_wh is bool) or not (raw_wh is float or raw_wh is int) or not is_finite(float(raw_wh)):
+			return {"ok": false, "error": "invalid_witch_hunts_knob", "value": raw_wh}
+		knob_witch_hunts = clampf(float(raw_wh), 0.0, 3.0)
+	if cfg.has("magic.npc_cast_budget"):
+		var raw_nb: Variant = cfg["magic.npc_cast_budget"]
+		if (raw_nb is bool) or not (raw_nb is int or raw_nb is float) or not is_finite(float(raw_nb)):
+			return {"ok": false, "error": "invalid_npc_cast_budget_knob", "value": raw_nb}
+		knob_npc_cast_budget = clampi(int(round(float(raw_nb))), 0, 16)
 	return {
 		"ok": true,
 		"content.gore": content_gore,
 		"magic.morphology": morphology_mode,
 		"magic.npc_casters": npc_casters_knob,
+		"magic.witch_hunts": knob_witch_hunts,
+		"magic.npc_cast_budget": knob_npc_cast_budget,
+	}
+
+
+func reset_npc_cast_budget() -> void:
+	_npc_cast_bucket_sec = -1
+	_npc_cast_bucket_used = 0
+
+
+func npc_casts_used_in_second(sec_bucket: int) -> int:
+	if _npc_cast_bucket_sec != sec_bucket:
+		return 0
+	return _npc_cast_bucket_used
+
+
+func can_npc_cast_in_second(sec_bucket: int) -> bool:
+	if knob_npc_cast_budget <= 0:
+		return false
+	if _npc_cast_bucket_sec != sec_bucket:
+		return true
+	return _npc_cast_bucket_used < knob_npc_cast_budget
+
+
+func consume_npc_cast_budget(sec_bucket: int) -> bool:
+	if knob_npc_cast_budget <= 0:
+		return false
+	if _npc_cast_bucket_sec != sec_bucket:
+		_npc_cast_bucket_sec = sec_bucket
+		_npc_cast_bucket_used = 0
+	if _npc_cast_bucket_used >= knob_npc_cast_budget:
+		return false
+	_npc_cast_bucket_used += 1
+	return true
+
+
+func evaluate_witch_hunt_risk(
+	raw_regime: String,
+	witnesses: int,
+	guards_in_sight: bool,
+	is_profane: bool = false
+) -> Dictionary:
+	var regime_id := canonical_regime(raw_regime)
+	var seen := witnesses > 0 or guards_in_sight
+	var base_bps := 0
+	if regime_id == "banned" and seen:
+		base_bps = 3500
+	elif regime_id == "feared" and seen:
+		base_bps = 2400
+	elif regime_id == "licensed" and is_profane and seen:
+		base_bps = 1500
+	if guards_in_sight and base_bps > 0:
+		base_bps += 1000
+	if is_profane and base_bps > 0:
+		base_bps += 1200
+	var risk_bps := 0 if knob_witch_hunts <= 0.0 else clampi(int(round(float(base_bps) * knob_witch_hunts)), 0, 10000)
+	return {
+		"law_regime": regime_id,
+		"witch_hunts_scale": snappedf(knob_witch_hunts, 0.001),
+		"base_risk_bps": base_bps,
+		"risk_bps": risk_bps,
+		"escalation_enabled": risk_bps > 0,
 	}
 
 
@@ -341,6 +419,23 @@ func evaluate_cast(caster_raw: Dictionary, spell: Dictionary, context: Dictionar
 			"deed_emitted": "",
 		}
 
+	var has_sec_bucket := context.has("second_bucket")
+	var sec_bucket := int(context.get("second_bucket", -1))
+	if has_sec_bucket and not can_npc_cast_in_second(sec_bucket):
+		return {
+			"ok": true,
+			"allowed": false,
+			"reason": "gated_by_cast_budget",
+			"caster_id": caster["id"],
+			"substance": substance,
+			"law_regime": regime_id,
+			"bounty_incurred": 0,
+			"deed_emitted": "",
+			"second_bucket": sec_bucket,
+			"budget_cap": knob_npc_cast_budget,
+			"budget_used": npc_casts_used_in_second(sec_bucket),
+		}
+
 	var traits: Dictionary = caster["traits"]
 	var sub_row: Dictionary = substances[substance]
 	var legality_class := String(spell.get("legality_class", sub_row.get("legality_base", "utility")))
@@ -380,7 +475,9 @@ func evaluate_cast(caster_raw: Dictionary, spell: Dictionary, context: Dictionar
 	if is_illegal and raw_law_pen == 0.0 and regime_id == "licensed":
 		raw_law_pen = -0.5
 	var guard_mult := 1.5 if guards_in_sight else 1.0
-	var law_term := raw_law_pen * guard_mult if seen else (raw_law_pen * 0.25 if bool(caster["law_abiding"]) else 0.0)
+	var is_witch_hunt_regime := (regime_id == "feared" or regime_id == "banned")
+	var witch_hunt_scale := knob_witch_hunts if (is_illegal and seen and is_witch_hunt_regime) else 1.0
+	var law_term := raw_law_pen * guard_mult * witch_hunt_scale if seen else (raw_law_pen * 0.25 if bool(caster["law_abiding"]) else 0.0)
 
 	var threat_term := 0.0
 	if threat == "attacked":
@@ -419,14 +516,56 @@ func evaluate_cast(caster_raw: Dictionary, spell: Dictionary, context: Dictionar
 			var defies_witness := bool(caster["accept_outlaw_bounty"]) or (is_reckless_cruel and bold_v >= 65 and threat == "cornered") or npc_casters_knob == "anyone"
 			if not defies_witness:
 				return _cast_decision(false, "gated_by_law", caster, substance, legality_class, regime_id, true, true, witnesses, w, 0, "", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
-			return _cast_decision(true, "cast_defiant_outlaw", caster, substance, legality_class, regime_id, true, true, witnesses, w, base_fine, "IllegalCasting", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
+			if has_sec_bucket and not consume_npc_cast_budget(sec_bucket):
+				return _cast_decision(false, "gated_by_cast_budget", caster, substance, legality_class, regime_id, true, true, witnesses, w, 0, "", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
+			var eff_bounty := base_fine
+			var witch_trial_esc := false
+			var witch_severity := 0.0
+			if is_witch_hunt_regime:
+				witch_severity = snappedf(knob_witch_hunts, 0.001)
+				if is_equal_approx(knob_witch_hunts, 1.0):
+					eff_bounty = base_fine
+					witch_trial_esc = true
+				elif knob_witch_hunts <= 0.0:
+					eff_bounty = 0
+					witch_trial_esc = false
+				else:
+					eff_bounty = maxi(0, int(round(float(base_fine) * knob_witch_hunts)))
+					witch_trial_esc = true
+			var dec := _cast_decision(true, "cast_defiant_outlaw", caster, substance, legality_class, regime_id, true, true, witnesses, w, eff_bounty, "IllegalCasting", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
+			dec["witch_trial_escalation"] = witch_trial_esc
+			dec["witch_hunt_severity"] = witch_severity
+			if has_sec_bucket:
+				dec["second_bucket"] = sec_bucket
+				dec["budget_cap"] = knob_npc_cast_budget
+				dec["budget_used"] = npc_casts_used_in_second(sec_bucket)
+			return dec
 		var unwit_w := w + (0.65 if is_reckless_cruel else 0.0)
 		if is_reckless_cruel and unwit_w > 0.0 and caution_v < 65:
-			return _cast_decision(true, "cast_unwitnessed_defiance", caster, substance, legality_class, regime_id, true, false, 0, unwit_w, 0, "", base_w, trait_term, caution_term, 0.0, threat_term, 0.0)
+			if has_sec_bucket and not consume_npc_cast_budget(sec_bucket):
+				return _cast_decision(false, "gated_by_cast_budget", caster, substance, legality_class, regime_id, true, false, 0, unwit_w, 0, "", base_w, trait_term, caution_term, 0.0, threat_term, 0.0)
+			var udec := _cast_decision(true, "cast_unwitnessed_defiance", caster, substance, legality_class, regime_id, true, false, 0, unwit_w, 0, "", base_w, trait_term, caution_term, 0.0, threat_term, 0.0)
+			if has_sec_bucket:
+				udec["second_bucket"] = sec_bucket
+				udec["budget_cap"] = knob_npc_cast_budget
+				udec["budget_used"] = npc_casts_used_in_second(sec_bucket)
+			return udec
 		return _cast_decision(false, "gated_by_law", caster, substance, legality_class, regime_id, true, false, 0, unwit_w, 0, "", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
 
 	var allowed := (w > 0.0) or npc_casters_knob == "anyone"
-	return _cast_decision(allowed, "cast_permitted" if allowed else "gated_by_personality", caster, substance, legality_class, regime_id, false, seen, witnesses, w, 0, "", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
+	if allowed and has_sec_bucket:
+		if not consume_npc_cast_budget(sec_bucket):
+			var bdec := _cast_decision(false, "gated_by_cast_budget", caster, substance, legality_class, regime_id, false, seen, witnesses, w, 0, "", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
+			bdec["second_bucket"] = sec_bucket
+			bdec["budget_cap"] = knob_npc_cast_budget
+			bdec["budget_used"] = npc_casts_used_in_second(sec_bucket)
+			return bdec
+	var pdec := _cast_decision(allowed, "cast_permitted" if allowed else "gated_by_personality", caster, substance, legality_class, regime_id, false, seen, witnesses, w, 0, "", base_w, trait_term, caution_term, law_term, threat_term, crowd_term)
+	if has_sec_bucket:
+		pdec["second_bucket"] = sec_bucket
+		pdec["budget_cap"] = knob_npc_cast_budget
+		pdec["budget_used"] = npc_casts_used_in_second(sec_bucket)
+	return pdec
 
 
 func _cast_decision(
@@ -751,6 +890,8 @@ func to_dict() -> Dictionary:
 		"content_gore": content_gore,
 		"morphology_mode": morphology_mode,
 		"npc_casters_knob": npc_casters_knob,
+		"witch_hunts_milli": clampi(int(round(knob_witch_hunts * 1000.0)), 0, 3000),
+		"npc_cast_budget": knob_npc_cast_budget,
 		"slots": slots_out,
 	}
 
@@ -799,5 +940,8 @@ func from_dict(snap: Variant) -> Dictionary:
 	content_gore = g
 	morphology_mode = m
 	npc_casters_knob = nc
+	knob_witch_hunts = clampf(float(int(d.get("witch_hunts_milli", 1000))) / 1000.0, 0.0, 3.0)
+	knob_npc_cast_budget = clampi(int(d.get("npc_cast_budget", 4)), 0, 16)
+	reset_npc_cast_budget()
 	_slots = new_slots
 	return {"ok": true}
