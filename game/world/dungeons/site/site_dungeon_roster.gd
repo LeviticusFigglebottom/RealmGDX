@@ -34,6 +34,112 @@ const K_BUILDER_AGE := 0x5E01
 ## Chronicle's live site rows (RECORDS.md section 4): their `since` is the year the place was made, `year` the world's
 ## year when read, `occupant` who holds it now (theme table `occupant_faction` maps it to a dungeon faction).
 const LIVE_SCHEMA := "realm-poi-site/1"
+const K_RUIN_FREQ := 0x5E02
+
+var knob_content_ruin_frequency: float = 1.0
+
+
+func apply_knobs(overrides: Dictionary) -> Dictionary:
+	knob_content_ruin_frequency = resolve_ruin_frequency(overrides)
+	return {
+		"ok": true,
+		"content.ruin_frequency": knob_content_ruin_frequency,
+	}
+
+
+static func resolve_ruin_frequency(overrides: Dictionary = {}) -> float:
+	if overrides.is_empty():
+		return 1.0
+	var raw: Variant = overrides.get("content.ruin_frequency", overrides.get("ruin_frequency", 1.0))
+	if (raw is float or raw is int) and not (raw is bool) and is_finite(float(raw)):
+		return clampf(float(raw), 0.0, 3.0)
+	return 1.0
+
+
+static func _is_optional_ruin_site(site: Dictionary) -> bool:
+	if bool(site.get("required", false)) or bool(site.get("essential", false)):
+		return false
+	if bool(site.get("optional", false)) or bool(site.get("ruin", false)) or bool(site.get("abandoned", false)):
+		return true
+	var orig := String(site.get("origin", "")).to_lower()
+	var poi := String(site.get("poi", "")).to_lower()
+	if ("ruin" in orig) or ("abandoned" in orig) or ("ruin" in poi) or ("abandoned" in poi):
+		return true
+	return String(site.get("kind", "dungeon")).to_lower() == "dungeon"
+
+
+## Scales optional abandoned-ruin dungeon site entries under `content.ruin_frequency` (`[0.0, 3.0]`).
+## At default `1.0`, returns `sites` unchanged (100% bit-identical to pre-knob rosters).
+## At `0.0`, suppresses optional abandoned-ruin entries; above `1.0`, deterministically expands
+## discovered ruin entries via `RealmRng` (`STREAM_CNT_DUNGEON_PLAN`).
+static func apply_ruin_frequency(sites: Array, overrides: Dictionary = {}, seed_val: int = 1) -> Array:
+	var freq := resolve_ruin_frequency(overrides)
+	if is_equal_approx(freq, 1.0):
+		return sites.duplicate(true)
+	var base_list: Array = []
+	for sv: Variant in sites:
+		if sv is Dictionary:
+			base_list.append((sv as Dictionary).duplicate(true))
+	if base_list.is_empty():
+		return base_list
+
+	if freq < 1.0:
+		var kept: Array = []
+		for idx in base_list.size():
+			var s: Dictionary = base_list[idx]
+			if not _is_optional_ruin_site(s):
+				kept.append(s)
+				continue
+			if freq <= 0.0:
+				continue
+			var sid := str(s.get("id", "site_%d" % idx))
+			var roll := RealmRng.draw_float01(seed_val, RealmRng.hash_string(sid), RealmRng.STREAM_CNT_DUNGEON_PLAN, K_RUIN_FREQ, idx)
+			if roll < freq:
+				kept.append(s)
+		return kept
+
+	# freq > 1.0: keep all base sites and deterministically add discovered abandoned-ruin sites.
+	var ruin_pool: Array = []
+	for s: Dictionary in base_list:
+		if _is_optional_ruin_site(s):
+			ruin_pool.append(s)
+	if ruin_pool.is_empty():
+		ruin_pool = base_list.duplicate()
+	var extra_count := int(floor(float(ruin_pool.size()) * (freq - 1.0)))
+	if extra_count <= 0 and freq >= 1.5:
+		extra_count = 1
+	var out_list: Array = base_list.duplicate(true)
+	var used_ids := {}
+	for s: Dictionary in out_list:
+		used_ids[str(s.get("id", ""))] = true
+	for k in extra_count:
+		var src: Dictionary = (ruin_pool[k % ruin_pool.size()] as Dictionary).duplicate(true)
+		var base_id := str(src.get("id", "site"))
+		var new_id := "%s_ruin_%d" % [base_id, k + 1]
+		var guard := 1
+		while used_ids.has(new_id):
+			guard += 1
+			new_id = "%s_ruin_%d" % [base_id, k + guard]
+		used_ids[new_id] = true
+		var base_seed := int(src.get("plan_seed", src.get("seed", seed_val)))
+		var derived_seed := int(RealmRng.draw_u64(seed_val, base_seed ^ RealmRng.hash_string(new_id), RealmRng.STREAM_CNT_DUNGEON_PLAN, K_RUIN_FREQ, k + 1) & 0x7FFFFFFF)
+		src["id"] = new_id
+		src["seed"] = derived_seed
+		if src.has("plan_seed"):
+			src["plan_seed"] = derived_seed
+		if src.has("pos") and src["pos"] is Vector2:
+			var dx := RealmRng.draw_int_range(seed_val, derived_seed, RealmRng.STREAM_CNT_DUNGEON_PLAN, K_RUIN_FREQ + 1, k, -140, 140)
+			var dz := RealmRng.draw_int_range(seed_val, derived_seed, RealmRng.STREAM_CNT_DUNGEON_PLAN, K_RUIN_FREQ + 2, k, -140, 140)
+			src["pos"] = (src["pos"] as Vector2) + Vector2(float(dx), float(dz))
+		else:
+			var dx2 := RealmRng.draw_int_range(seed_val, derived_seed, RealmRng.STREAM_CNT_DUNGEON_PLAN, K_RUIN_FREQ + 1, k, -140, 140)
+			var dz2 := RealmRng.draw_int_range(seed_val, derived_seed, RealmRng.STREAM_CNT_DUNGEON_PLAN, K_RUIN_FREQ + 2, k, -140, 140)
+			src["x"] = float(src.get("x", 0.0)) + float(dx2)
+			src["z"] = float(src.get("z", 0.0)) + float(dz2)
+		src["ruin"] = true
+		src["optional"] = true
+		out_list.append(src)
+	return out_list
 
 
 static func _out(source: String) -> Dictionary:
@@ -49,10 +155,24 @@ static func _reserved() -> int:
 
 ## Every dungeon site of a region plan (docs/slice/region/PLAN_FORMAT.md section 8) planned. The near settlement is
 ## the hamlet nearest the site (its Chronicle settlement id, name and culture).
-static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: Dictionary = {}) -> Dictionary:
+static func _planner_knobs(knobs: Dictionary) -> Dictionary:
+	if not knobs.has("content.ruin_frequency") and not knobs.has("ruin_frequency"):
+		return knobs
+	var clean := knobs.duplicate(true)
+	clean.erase("content.ruin_frequency")
+	clean.erase("ruin_frequency")
+	return clean
+
+
+static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: Dictionary = {}, overrides: Dictionary = {}) -> Dictionary:
 	var out := _out("region_plan")
 	var K := kinds if not kinds.is_empty() else DungeonRoster.load_kinds()
-	var roster := DungeonRoster.plan(region_plan.get("sites", []), int(region_plan.get("seed", 0)), knobs, K)
+	var eff_ov := overrides if not overrides.is_empty() else knobs
+	var plan_knobs := _planner_knobs(knobs)
+	var freq := resolve_ruin_frequency(eff_ov)
+	var raw_sites: Array = region_plan.get("sites", [])
+	var eff_sites: Array = raw_sites if is_equal_approx(freq, 1.0) else apply_ruin_frequency(raw_sites, eff_ov, int(region_plan.get("seed", 0)))
+	var roster := DungeonRoster.plan(eff_sites, int(region_plan.get("seed", 0)), plan_knobs, K)
 	(out.errors as Array).append_array(roster.get("errors", []))
 	var hamlets: Array = region_plan.get("hamlets", [])
 	var hub_culture := ""
@@ -72,7 +192,7 @@ static func from_region_plan(region_plan: Dictionary, knobs: Dictionary, kinds: 
 				name = String(near_h.get("name", "")), culture = culture, tier = str(near_h.get("tier", "")),
 				reasons = near_reasons({kind_id = String(near_h.get("kind", ""))}, [])}
 		rec.near = near
-		_add(out, rec, int(spec.slot), knobs, near)
+		_add(out, rec, int(spec.slot), plan_knobs, near)
 	out.digest = digest(out)
 	return out
 
@@ -98,15 +218,15 @@ static func _nearest_hamlet(hamlets: Array, pos: Variant) -> Dictionary:
 ## culture_id, famine, besieged, ruined, unrest, fire}], sites: [{id, kind, poi, x, z, biome, realm, near, origin,
 ## depth_tier, threat, plan_seed|seed, history}], descriptors?: {settlement id: SiteDescriptor Dictionary}}.
 ## Sites whose `kind` is not a dungeon role are skipped. Settlement ids may be ints or strings.
-static func from_atlas(atlas: Dictionary, knobs: Dictionary) -> Dictionary:
-	return _from_world(atlas, knobs, "atlas")
+static func from_atlas(atlas: Dictionary, knobs: Dictionary, overrides: Dictionary = {}) -> Dictionary:
+	return _from_world(atlas, knobs, "atlas", overrides)
 
 
 ## Every dungeon and lair Chronicle placed in the live world (`chronicle`: a Chronicle or ChronicleView with
 ## `get_sites(kind)`), planned from Chronicle's own rows: the builders' era from the row's `since`, the breach from its
 ## history and its near settlement's, the faction from its `occupant`. `history_source` is "chronicle" for every row.
-static func from_chronicle(chronicle: Object, knobs: Dictionary, world: Dictionary = {}) -> Dictionary:
-	return from_chronicle_sites(chronicle, live_sites(chronicle), knobs, world)
+static func from_chronicle(chronicle: Object, knobs: Dictionary, world: Dictionary = {}, overrides: Dictionary = {}) -> Dictionary:
+	return from_chronicle_sites(chronicle, live_sites(chronicle), knobs, world, overrides)
 
 
 ## Chronicle's dungeon and lair rows (`get_sites`), JSON-safe ints, in id order; [] without a live Chronicle.
@@ -136,7 +256,7 @@ static func occupant_faction(occupant: String) -> String:
 ## `source`: a Chronicle or ChronicleView (anything with get_site_descriptor_json(settlement_id)) or a Dictionary of
 ## {settlement id (String or int): SiteDescriptor JSON text | Dictionary} (a captured fixture). `sites`: Chronicle
 ## site rows as from_atlas takes them; `world`: optional {realms, settlements, year} for cultures and positions.
-static func from_chronicle_sites(source: Variant, sites: Array, knobs: Dictionary, world: Dictionary = {}) -> Dictionary:
+static func from_chronicle_sites(source: Variant, sites: Array, knobs: Dictionary, world: Dictionary = {}, overrides: Dictionary = {}) -> Dictionary:
 	var descs := {}
 	var wanted := {}
 	for s: Variant in sites:
@@ -167,7 +287,7 @@ static func from_chronicle_sites(source: Variant, sites: Array, knobs: Dictionar
 	if not atlas.has("year"):
 		for d: Dictionary in descs.values():
 			atlas["year"] = maxi(int(atlas.get("year", 0)), int(d.get("year", 0)))
-	return _from_world(atlas, knobs, "chronicle")
+	return _from_world(atlas, knobs, "chronicle", overrides)
 
 
 static func _descriptor(source: Variant, settlement_id: Variant) -> Dictionary:
@@ -202,8 +322,10 @@ static func _ints(v: Variant) -> Variant:
 	return v
 
 
-static func _from_world(atlas: Dictionary, knobs: Dictionary, source: String) -> Dictionary:
+static func _from_world(atlas: Dictionary, knobs: Dictionary, source: String, overrides: Dictionary = {}) -> Dictionary:
 	var out := _out(source)
+	var eff_ov := overrides if not overrides.is_empty() else knobs
+	var plan_knobs := _planner_knobs(knobs)
 	var realms := {}
 	for r: Variant in atlas.get("realms", []):
 		if r is Dictionary:
@@ -220,6 +342,11 @@ static func _from_world(atlas: Dictionary, knobs: Dictionary, source: String) ->
 		if s is Dictionary and String((s as Dictionary).get("kind", "dungeon")) in DUNGEON_ROLES:
 			sites.append(s)
 	sites.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _id_less(a.get("id", ""), b.get("id", "")))
+	var ruin_freq := resolve_ruin_frequency(eff_ov)
+	if not is_equal_approx(ruin_freq, 1.0):
+		var seed_hint := int(atlas.get("seed", maxi(1, int(atlas.get("year", 1)))))
+		sites = apply_ruin_frequency(sites, eff_ov, seed_hint)
+		sites.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _id_less(a.get("id", ""), b.get("id", "")))
 	var base := _reserved()
 	var seen := {}
 	var now_year := int(atlas.get("year", 0))
@@ -270,9 +397,9 @@ static func _from_world(atlas: Dictionary, knobs: Dictionary, source: String) ->
 			rec.history = history
 			rec.kind = kind_of(rec)
 			var KD: Dictionary = (SiteDungeonPlanner.theme_kinds().get("kinds", {}) as Dictionary).get(rec.kind, {})
-			rec.era_layers = eras_from_history(history, year, culture, int(row.seed), KD, int(knobs.get("era_layers", 2)))
+			rec.era_layers = eras_from_history(history, year, culture, int(row.seed), KD, int(plan_knobs.get("era_layers", 2)))
 			rec.history_source = source
-		_add(out, rec, base + i, knobs, near)
+		_add(out, rec, base + i, plan_knobs, near)
 	out.digest = digest(out)
 	return out
 

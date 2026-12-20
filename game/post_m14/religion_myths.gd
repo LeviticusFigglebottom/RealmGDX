@@ -139,6 +139,7 @@ var world_seed: int = 1401
 var current_tick: int = 0
 var notice_feed: NoticeFeed = null
 var systems_religion_enabled: bool = true
+var knob_culture_lore_variety: float = 1.0
 
 # Loaded canonical data from data/cultures/{_religion,_myth}.json
 var religion_data: Dictionary = {}
@@ -175,6 +176,10 @@ func apply_knobs(overrides: Dictionary) -> void:
 		return
 	if overrides.has("systems.religion"):
 		systems_religion_enabled = bool(overrides["systems.religion"])
+	if overrides.has("culture.lore_variety"):
+		var raw_lv: Variant = overrides["culture.lore_variety"]
+		if (raw_lv is float or raw_lv is int) and not (raw_lv is bool) and is_finite(float(raw_lv)):
+			knob_culture_lore_variety = clampf(float(raw_lv), 0.0, 2.0)
 
 
 static func register_command_ops() -> bool:
@@ -418,6 +423,8 @@ func seed_from_chronicle(chronicle_obj: Object, culture_cycle: Array[String] = [
 			var ax := DOCTRINE_AXES[ax_i]
 			var base_v := _culture_doctrine_bias(cid, ax)
 			var jitter := RealmRng.draw_int_range(world_seed, rid, RealmRng.STREAM_WG_FAITHS, ax_i + 10, 0, -25, 25)
+			if not is_equal_approx(knob_culture_lore_variety, 1.0):
+				jitter = int(round(float(jitter) * knob_culture_lore_variety))
 			docs[ax] = clampi(base_v + jitter, DOCTRINE_MIN, DOCTRINE_MAX)
 
 		var faith_name := _derive_faith_name(cid, rname, rid)
@@ -536,7 +543,25 @@ func generate_creation_myth(faith_id: int, chronicle_obj: Object = null, extra_c
 		if valid_tags.is_empty():
 			chosen_beats[bid] = "none"
 			continue
-		var idx := RealmRng.pick_weighted(valid_weights, world_seed, faith_id, RealmRng.STREAM_WG_MYTH, b_i, 0)
+		var idx := 0
+		if knob_culture_lore_variety <= 0.0:
+			# Canonical anchor mode: strictly pick the highest-weight canonical beat option (0 divergence).
+			var best_w := -1.0
+			for wi in valid_weights.size():
+				if float(valid_weights[wi]) > best_w:
+					best_w = float(valid_weights[wi])
+					idx = wi
+		elif is_equal_approx(knob_culture_lore_variety, 1.0):
+			idx = RealmRng.pick_weighted(valid_weights, world_seed, faith_id, RealmRng.STREAM_WG_MYTH, b_i, 0)
+		else:
+			var mod_weights: Array = []
+			var exp_p := 1.0 / maxf(0.25, knob_culture_lore_variety)
+			for wi in valid_weights.size():
+				var wv := pow(maxf(0.1, float(valid_weights[wi])), exp_p)
+				if knob_culture_lore_variety > 1.25 and wi == 0 and valid_weights.size() > 1:
+					wv *= maxf(0.2, 1.6 - knob_culture_lore_variety * 0.6)
+				mod_weights.append(maxf(0.05, wv))
+			idx = RealmRng.pick_weighted(mod_weights, world_seed, faith_id, RealmRng.STREAM_WG_MYTH, b_i, int(round(knob_culture_lore_variety * 100.0)))
 		var picked_tag := valid_tags[clampi(idx, 0, valid_tags.size() - 1)]
 		chosen_beats[bid] = picked_tag
 		if hook_by_tag.has(picked_tag):
@@ -754,6 +779,90 @@ func get_myths_for_faith(faith_id: int) -> Array[Dictionary]:
 		if int(m["faith_id"]) == faith_id:
 			out.append(m.duplicate(true))
 	return out
+
+
+## Produces a deterministic local myth retelling at `settlement_id` governed by `culture.lore_variety`
+## (`0.0` = canonical faith anchor with 0 divergence variants; `2.0` = high heterodox retelling spread).
+func retell_myth(myth_id: int, settlement_id: int, generation: int = 1) -> Dictionary:
+	if not systems_religion_enabled:
+		return {"ok": false, "error": "religion_disabled"}
+	if not myths.has(myth_id):
+		return {"ok": false, "error": "unknown_myth_id"}
+	var src: Dictionary = myths[myth_id]
+	var orig_beats: Dictionary = (src.get("beats", {}) as Dictionary).duplicate(true)
+	var gen := maxi(1, generation)
+	if knob_culture_lore_variety <= 0.0 or orig_beats.is_empty():
+		return {
+			"ok": true,
+			"myth_id": myth_id,
+			"settlement_id": settlement_id,
+			"generation": gen,
+			"lore_variety": knob_culture_lore_variety,
+			"is_canonical": true,
+			"divergence_count": 0,
+			"divergence_score_bp": 0,
+			"mutated_beats": [] as Array[String],
+			"beats": orig_beats,
+			"chronicle_text": String(src.get("chronicle_text", "")),
+		}
+
+	var retold_beats: Dictionary = orig_beats.duplicate(true)
+	var mutated_beats: Array[String] = []
+	var beat_order: Array[String] = ["before", "maker", "land", "people", "wound", "sundering", "promise"]
+	var drift_prob := clampf(0.18 * knob_culture_lore_variety * (1.0 + 0.15 * float(gen - 1)), 0.0, 0.96)
+	var min_variants := 0
+	if knob_culture_lore_variety >= 1.5:
+		min_variants = mini(beat_order.size(), 3 + mini(2, gen - 1))
+
+	for bi in beat_order.size():
+		var bid := beat_order[bi]
+		if not retold_beats.has(bid) or not BEAT_PROSE.has(bid):
+			continue
+		var cur_tag := String(retold_beats[bid])
+		var pool_d: Dictionary = BEAT_PROSE[bid]
+		var alts: Array[String] = []
+		for tk in pool_d.keys():
+			var ts := String(tk)
+			if ts != cur_tag:
+				alts.append(ts)
+		alts.sort()
+		if alts.is_empty():
+			continue
+		var roll := RealmRng.draw_float01(world_seed, myth_id ^ settlement_id, RealmRng.STREAM_WG_MYTH, 500 + gen * 16 + bi, 0)
+		var force_drift := mutated_beats.size() < min_variants and (beat_order.size() - bi) <= (min_variants - mutated_beats.size())
+		if roll < drift_prob or force_drift:
+			var pick := RealmRng.draw_int_range(world_seed, myth_id ^ settlement_id, RealmRng.STREAM_WG_MYTH, 600 + gen * 16 + bi, 1, 0, alts.size() - 1)
+			retold_beats[bid] = alts[pick]
+			mutated_beats.append(bid)
+
+	var prose_parts: Array[String] = []
+	for bid: String in ["before", "maker", "land"]:
+		var line := String((BEAT_PROSE.get(bid, {}) as Dictionary).get(String(retold_beats.get(bid, "")), ""))
+		if line != "":
+			prose_parts.append(line)
+	var s1 := ", ".join(prose_parts) + "."
+	var s2 := "%s, %s, %s, %s" % [
+		String((BEAT_PROSE["people"] as Dictionary).get(String(retold_beats.get("people", "clay")), "Mortal folk awoke")),
+		String((BEAT_PROSE["wound"] as Dictionary).get(String(retold_beats.get("wound", "broken_oath")), "yet sorrow entered")),
+		String((BEAT_PROSE["sundering"] as Dictionary).get(String(retold_beats.get("sundering", "gods_withdrew")), "so the Powers withdrew")),
+		String((BEAT_PROSE["promise"] as Dictionary).get(String(retold_beats.get("promise", "none")), "leaving hope to mortals.")),
+	]
+	var retold_text := ChronicleFormat.capitalize_sentences("%s %s" % [s1, s2]) if not mutated_beats.is_empty() else String(src.get("chronicle_text", ""))
+	@warning_ignore("integer_division")
+	var div_bp := (mutated_beats.size() * 10000) / maxi(1, beat_order.size())
+	return {
+		"ok": true,
+		"myth_id": myth_id,
+		"settlement_id": settlement_id,
+		"generation": gen,
+		"lore_variety": knob_culture_lore_variety,
+		"is_canonical": mutated_beats.is_empty(),
+		"divergence_count": mutated_beats.size(),
+		"divergence_score_bp": div_bp,
+		"mutated_beats": mutated_beats,
+		"beats": retold_beats,
+		"chronicle_text": retold_text,
+	}
 
 
 # ==============================================================================
@@ -1342,6 +1451,8 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"schism_log": schisms_out,
 		"slots": slots_out,
 	}
+	if not is_equal_approx(knob_culture_lore_variety, 1.0):
+		body["knob_culture_lore_variety_bps"] = clampi(int(round(knob_culture_lore_variety * 10000.0)), 0, 20000)
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -1568,6 +1679,7 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	world_seed = int(p_seed["value"])
 	current_tick = int(p_tick["value"])
 	systems_religion_enabled = bool(d.get("systems_religion_enabled", true))
+	knob_culture_lore_variety = clampf(float(int(d.get("knob_culture_lore_variety_bps", 10000))) / 10000.0, 0.0, 2.0)
 	_next_faith_serial = maxi(1, int(d.get("next_faith_serial", 1)))
 	_next_myth_serial = maxi(1, int(d.get("next_myth_serial", 1)))
 	_next_relic_serial = maxi(1, int(d.get("next_relic_serial", 1)))

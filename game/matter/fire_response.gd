@@ -37,6 +37,7 @@ var actors: MatterActors
 var deeds: MatterDeeds
 var mode := &"organised"          # sim.fire_response
 var response_delay_s := 20.0      # sim.fire_response_delay_s (schema default 20): seconds from first sight to action
+var knob_settlement_firebreak_density := 1.0  # settlement.firebreak_density [0.0, 2.0]
 var default_brain := true
 var drive_bodies := false
 var water_sources: Array[Vector3] = []
@@ -54,6 +55,62 @@ func _init(p_region: MatterRegion, p_watch: MatterWatch, p_actors: MatterActors,
 	actors = p_actors
 	deeds = p_deeds
 	watch.fire_out.connect(_on_fire_out)
+
+
+## Tolerant runtime config ingestion for FireResponse (`settlement.firebreak_density` in [0.0, 2.0]).
+## At default `1.0`, every fetch/throw cadence, throw volume, and firebreak radius is 100% bit-identical.
+func apply_knobs(overrides: Dictionary) -> Dictionary:
+	if not overrides.is_empty() and overrides.has("settlement.firebreak_density"):
+		var raw: Variant = overrides["settlement.firebreak_density"]
+		if (raw is float or raw is int) and not (raw is bool) and is_finite(float(raw)):
+			knob_settlement_firebreak_density = clampf(float(raw), 0.0, 2.0)
+	return {
+		"ok": true,
+		"settlement.firebreak_density": knob_settlement_firebreak_density,
+	}
+
+
+## Effective bucket-fill time at water sources: scarce wells (0.0) take 2x longer; dense firebreaks/wells (2.0) halve fill time.
+func effective_fetch_s() -> float:
+	if is_equal_approx(knob_settlement_firebreak_density, 1.0):
+		return FETCH_S
+	var mult := (2.0 - knob_settlement_firebreak_density) if knob_settlement_firebreak_density < 1.0 \
+		else (1.0 - (knob_settlement_firebreak_density - 1.0) * 0.5)
+	return FETCH_S * clampf(mult, 0.5, 2.0)
+
+
+## Effective throw cadence while carrying water (`1.0` = canonical `THROW_S`).
+func effective_throw_s() -> float:
+	if is_equal_approx(knob_settlement_firebreak_density, 1.0):
+		return THROW_S
+	var mult := (1.5 - 0.5 * knob_settlement_firebreak_density) if knob_settlement_firebreak_density < 1.0 \
+		else (1.0 - (knob_settlement_firebreak_density - 1.0) * 0.45)
+	return THROW_S * clampf(mult, 0.55, 1.5)
+
+
+## Effective firebreak containment & dousing factor (`0.5` at 0.0, `1.0` at 1.0, `1.5` at 2.0).
+func firebreak_containment_factor() -> float:
+	if is_equal_approx(knob_settlement_firebreak_density, 1.0):
+		return 1.0
+	return clampf(0.5 + 0.5 * knob_settlement_firebreak_density, 0.5, 1.5)
+
+
+## Number of wells/cisterns and stone firebreak strips provisioned per `block_count` settlement blocks.
+func effective_water_source_quota(block_count: int = 4) -> int:
+	var blocks := maxi(0, block_count)
+	if blocks == 0 or knob_settlement_firebreak_density <= 0.0:
+		return 0
+	return maxi(1, int(round(float(blocks) * knob_settlement_firebreak_density)))
+
+
+func firebreak_profile(block_count: int = 4) -> Dictionary:
+	return {
+		"density": knob_settlement_firebreak_density,
+		"fetch_s": effective_fetch_s(),
+		"throw_s": effective_throw_s(),
+		"containment_factor": firebreak_containment_factor(),
+		"water_source_quota": effective_water_source_quota(block_count),
+	}
 
 
 ## A water source at `p`; `stand` is the open floor a fetcher walks to (default: the source itself).
@@ -97,7 +154,9 @@ func _throw_target(p: Vector3, radius_m := SEE_RADIUS_M) -> Dictionary:
 
 ## Throws a bucket of water at a world point (a person's act: attributed, an Extinguish when it helps).
 func throw_water(actor_id: int, at: Vector3, litres := 10.0) -> int:
-	var r := BUCKET_CELLS_R * pow(maxf(litres, 1.0) / 10.0, 1.0 / 3.0)
+	var eff_litres := litres if is_equal_approx(knob_settlement_firebreak_density, 1.0) \
+		else litres * firebreak_containment_factor()
+	var r := BUCKET_CELLS_R * pow(maxf(eff_litres, 1.0) / 10.0, 1.0 / 3.0)
 	var slot := region.begin_act(actor_id, &"fire.bucket")
 	var cells := region.paint(slot, at + Vector3(0, r * region.voxel_m, 0), r, "water")
 	var f := watch.nearest_fire(at, 4.0)
@@ -113,10 +172,12 @@ func throw_water(actor_id: int, at: Vector3, litres := 10.0) -> int:
 func wet_area(actor_id: int, center: Vector3, radius_m := 1.0) -> int:
 	var slot := region.begin_act(actor_id, &"fire.wetting")
 	var n := 0
-	var r := radius_m / region.voxel_m
+	var eff_radius_m := radius_m if is_equal_approx(knob_settlement_firebreak_density, 1.0) \
+		else radius_m * firebreak_containment_factor()
+	var r := eff_radius_m / region.voxel_m
 	for k in 5:
 		var a := TAU * k / 5.0
-		n += region.paint(slot, center + Vector3(cos(a), 0.15, sin(a)) * radius_m * 0.6, maxf(r * 0.35, 1.5), "water")
+		n += region.paint(slot, center + Vector3(cos(a), 0.15, sin(a)) * eff_radius_m * 0.6, maxf(r * 0.35, 1.5), "water")
 	return n
 
 
@@ -164,7 +225,7 @@ func step(dt: float) -> void:
 				var w := _nearest_water(p)
 				_intent(id, &"fetch", w)
 				if _move(id, p, w, dt, FETCH_REACH_M):
-					if r.t >= FETCH_S:
+					if r.t >= effective_fetch_s():
 						r.carrying = true
 						r.state = &"throw"
 						r.t = 0.0
@@ -183,7 +244,7 @@ func step(dt: float) -> void:
 				stand.y = p.y
 				if p.distance_to(Vector3(tgt.x, p.y, tgt.z)) > THROW_RANGE_M or absf(tgt.y - p.y) > THROW_RISE_M:
 					_move(id, p, stand, dt)
-				elif r.carrying and r.t >= THROW_S:
+				elif r.carrying and r.t >= effective_throw_s():
 					throw_water(id, tgt)
 					r.carrying = false
 					r.state = &"fetch" if water_sources.size() > 0 else &"idle"

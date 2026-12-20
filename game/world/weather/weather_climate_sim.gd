@@ -187,9 +187,12 @@ var knob_severity: float = 1.0
 var knob_biome_specials: bool = true
 var knob_seasons: bool = true
 var knob_start_season: String = "random"
+var knob_quirk_intensity: float = 1.0
+var knob_dynamic_overlays: bool = false
 var systems_weather_enabled: bool = true
 var _locked_season_index: int = 0
 var _season_offset: int = 0
+var dynamic_overlays: Dictionary = {}   # overlay_id -> {id, kind, biome_id, mode, radius_m, severity_bps, age_days, healed, spread_events, heal_events}
 
 
 func _init(p_world_seed: int = 1, p_biome_id: String = "temperate_meadow", p_tick: int = 720, auto_load: bool = true) -> void:
@@ -272,6 +275,7 @@ func apply_knobs(overrides: Dictionary) -> void:
 	if overrides.is_empty():
 		return
 	var season_changed := false
+	var quirk_changed := false
 	if overrides.has("weather.variability"):
 		var raw_v: Variant = overrides["weather.variability"]
 		if (raw_v is float or raw_v is int) and not (raw_v is bool) and is_finite(float(raw_v)):
@@ -282,6 +286,15 @@ func apply_knobs(overrides: Dictionary) -> void:
 			knob_severity = clampf(float(raw_s), 0.0, 2.0)
 	if overrides.has("weather.biome_specials"):
 		knob_biome_specials = bool(overrides["weather.biome_specials"])
+	if overrides.has("biomes.quirk_intensity"):
+		var raw_qi: Variant = overrides["biomes.quirk_intensity"]
+		if (raw_qi is float or raw_qi is int) and not (raw_qi is bool) and is_finite(float(raw_qi)):
+			var next_qi := clampf(float(raw_qi), 0.0, 2.0)
+			if not is_equal_approx(next_qi, knob_quirk_intensity):
+				knob_quirk_intensity = next_qi
+				quirk_changed = true
+	if overrides.has("biomes.dynamic_overlays"):
+		knob_dynamic_overlays = bool(overrides["biomes.dynamic_overlays"])
 	if overrides.has("time.start_season"):
 		var raw_ss := String(overrides["time.start_season"]).strip_edges().to_lower()
 		if raw_ss == "random":
@@ -323,6 +336,220 @@ func apply_knobs(overrides: Dictionary) -> void:
 				prev_weather_state = weather_state
 				weather_duration_ticks = 0
 		_recompute_microclimate(transition_count)
+	elif quirk_changed:
+		_recompute_microclimate(transition_count)
+
+
+## Scales a numeric biome quirk parameter toward `neutral_value` under `biomes.quirk_intensity`
+## (`0.0` = neutral / quirks off, `1.0` = canonical default, `2.0` = doubled anomaly).
+func scale_biome_quirk_param(base_value: float, neutral_value: float = 1.0) -> float:
+	if is_equal_approx(knob_quirk_intensity, 1.0):
+		return base_value
+	return neutral_value + (base_value - neutral_value) * knob_quirk_intensity
+
+
+@warning_ignore("integer_division")
+func _canonical_biome_quirk_delta(bid: String, s_idx: int) -> Dictionary:
+	var meta := get_biome_meta(bid)
+	var band := String(meta["climate_band"])
+	var is_sub := bool(meta["surface_precipitation_blocked"])
+	var is_desert := bool(meta["is_desert"])
+	var is_cold := bool(meta["is_cold_biome"])
+	var is_tropical := bool(meta["is_tropical"])
+	var is_volcanic := bool(meta["is_volcanic"])
+	var bid_s := String(meta["id"])
+
+	var temp_dc := 10
+	var precip_bps := 250
+	var wind_dkts := 10
+	var hazard_bps := 500
+	var dune_bps := 0
+
+	if is_sub:
+		temp_dc = -10
+		precip_bps = 0
+		wind_dkts = 0
+		hazard_bps = 800
+	elif is_desert:
+		temp_dc = 45 if s_idx == 1 else (30 if s_idx != 3 else 15)
+		precip_bps = 0
+		wind_dkts = 28
+		hazard_bps = 1800
+		dune_bps = 650
+	elif is_volcanic:
+		temp_dc = 38
+		precip_bps = 0
+		wind_dkts = 22
+		hazard_bps = 2100
+		dune_bps = 240
+	elif is_cold or band == "boreal_alpine":
+		temp_dc = -45 if s_idx == 3 else -30
+		precip_bps = 650
+		wind_dkts = 32
+		hazard_bps = 2000
+	elif is_tropical:
+		temp_dc = 24
+		precip_bps = 950
+		wind_dkts = 18
+		hazard_bps = 1350
+	elif band == "wetland_coastal":
+		temp_dc = -12
+		precip_bps = 750
+		wind_dkts = 20
+		hazard_bps = 1200
+	elif bid_s in ["blighted_land", "warscar", "witchwood", "necropolis_plain"]:
+		temp_dc = -18
+		precip_bps = 350
+		wind_dkts = 16
+		hazard_bps = 1700
+
+	return {
+		"biome_id": bid_s,
+		"climate_band": band,
+		"season_index": s_idx,
+		"temp_dc": temp_dc,
+		"precip_bps": precip_bps,
+		"wind_dkts": wind_dkts,
+		"hazard_bps": hazard_bps,
+		"dune_bps": dune_bps,
+	}
+
+
+## Computes effective biome quirk anomaly deltas scaled by `biomes.quirk_intensity` (`[0.0, 2.0]`).
+## At `0.0`: all anomaly deltas become `0`; at `1.0`: canonical default; at `2.0`: doubled severity.
+@warning_ignore("integer_division")
+func effective_biome_quirk_delta(bid: String = "", season_v: Variant = null) -> Dictionary:
+	var target_bid := bid if bid != "" else biome_id
+	var s_idx := season_index if season_v == null else normalize_season_index(season_v)
+	var base := _canonical_biome_quirk_delta(target_bid, s_idx)
+	var scale_pct := clampi(int(round(knob_quirk_intensity * 100.0)), 0, 200)
+	var t_dc := 0 if scale_pct == 0 else (int(base["temp_dc"]) * scale_pct) / 100
+	var p_bps := 0 if scale_pct == 0 else (int(base["precip_bps"]) * scale_pct) / 100
+	var w_dkts := 0 if scale_pct == 0 else (int(base["wind_dkts"]) * scale_pct) / 100
+	var h_bps := 0 if scale_pct == 0 else (int(base["hazard_bps"]) * scale_pct) / 100
+	var d_bps := 0 if scale_pct == 0 else (int(base["dune_bps"]) * scale_pct) / 100
+	return {
+		"biome_id": String(base["biome_id"]),
+		"climate_band": String(base["climate_band"]),
+		"season_index": s_idx,
+		"quirk_intensity": knob_quirk_intensity,
+		"temp_dc": t_dc,
+		"precip_bps": p_bps,
+		"wind_dkts": w_dkts,
+		"hazard_bps": h_bps,
+		"dune_bps": d_bps,
+		"shift_temp_dc": t_dc - int(base["temp_dc"]),
+		"shift_precip_bps": p_bps - int(base["precip_bps"]),
+		"shift_wind_dkts": w_dkts - int(base["wind_dkts"]),
+		"shift_hazard_bps": h_bps - int(base["hazard_bps"]),
+		"shift_dune_bps": d_bps - int(base["dune_bps"]),
+	}
+
+
+## Registers a biome overlay (`blight`, `warscar`, `frost_creep`, etc.) tracked across climate days.
+## Overlays remain strictly static unless `biomes.dynamic_overlays` is enabled (`true`).
+func register_biome_overlay(
+	overlay_id: String,
+	kind: String,
+	host_biome_id: String = "",
+	radius_m: int = 300,
+	severity_bps: int = 4000
+) -> Dictionary:
+	var oid := overlay_id.strip_edges()
+	if oid == "":
+		return {"ok": false, "error": "empty_overlay_id"}
+	var k := kind.strip_edges().to_lower()
+	if k == "":
+		k = "blight"
+	var mode := "spread"
+	if k == "warscar":
+		mode = "heal"
+	elif k == "frost_creep":
+		mode = "seasonal"
+	var rec := {
+		"id": oid,
+		"kind": k,
+		"biome_id": host_biome_id.strip_edges().to_lower() if host_biome_id.strip_edges() != "" else biome_id,
+		"mode": mode,
+		"radius_m": clampi(radius_m, 0, 3000),
+		"severity_bps": clampi(severity_bps, 0, BPS_SCALE),
+		"age_days": 0,
+		"healed": radius_m <= 0 and severity_bps <= 0,
+		"spread_events": 0,
+		"heal_events": 0,
+	}
+	dynamic_overlays[oid] = rec
+	return {"ok": true, "overlay": rec.duplicate(true)}
+
+
+func get_biome_overlays() -> Dictionary:
+	return dynamic_overlays.duplicate(true)
+
+
+## Advances active biome overlays deterministically by `days_elapsed` days when `biomes.dynamic_overlays`
+## is `true`. At default `false`, overlays remain 100% static (zero spread/heal drift, zero RNG draws).
+@warning_ignore("integer_division")
+func step_dynamic_overlays(days_elapsed: int = 1) -> Dictionary:
+	var n_days := maxi(0, days_elapsed)
+	if (not knob_dynamic_overlays) or n_days <= 0 or dynamic_overlays.is_empty():
+		return {
+			"ok": true,
+			"dynamic_enabled": knob_dynamic_overlays,
+			"changed": false,
+			"overlays_updated": 0,
+			"spread_m": 0,
+			"healed_m": 0,
+			"active_count": dynamic_overlays.size(),
+		}
+	var keys: Array[String] = []
+	for k in dynamic_overlays.keys():
+		keys.append(String(k))
+	keys.sort()
+	var updated := 0
+	var total_spread_m := 0
+	var total_healed_m := 0
+	var intensity_pct := clampi(int(round(maxf(0.25, knob_quirk_intensity) * 100.0)), 25, 200)
+	for oid: String in keys:
+		var ov: Dictionary = dynamic_overlays[oid]
+		if bool(ov.get("healed", false)):
+			continue
+		var mode := String(ov.get("mode", "spread"))
+		var cur_r := int(ov.get("radius_m", 300))
+		var cur_sev := int(ov.get("severity_bps", 4000))
+		var h_id := RealmRng.hash_string("overlay:" + oid)
+		var roll_m := RealmRng.draw_int_range(world_seed, h_id, RealmRng.STREAM_WG_CLIMATE, day, int(ov.get("age_days", 0)) + 1, 2, 6)
+		var step_m := maxi(1, (roll_m * n_days * intensity_pct) / 100)
+		var step_sev := maxi(10, (35 * n_days * intensity_pct) / 100)
+		var do_spread := (mode == "spread")
+		if mode == "seasonal":
+			do_spread = (season_index == 3 or ambient_temp_dc <= 0)
+		if do_spread:
+			var next_r := clampi(cur_r + step_m, 0, 3000)
+			var next_sev := clampi(cur_sev + step_sev, 0, BPS_SCALE)
+			ov["radius_m"] = next_r
+			ov["severity_bps"] = next_sev
+			ov["spread_events"] = int(ov.get("spread_events", 0)) + 1
+			total_spread_m += next_r - cur_r
+		else:
+			var next_r := clampi(cur_r - step_m, 0, 3000)
+			var next_sev := clampi(cur_sev - step_sev, 0, BPS_SCALE)
+			ov["radius_m"] = next_r
+			ov["severity_bps"] = next_sev
+			ov["heal_events"] = int(ov.get("heal_events", 0)) + 1
+			total_healed_m += cur_r - next_r
+			if next_r == 0 and next_sev == 0:
+				ov["healed"] = true
+		ov["age_days"] = int(ov.get("age_days", 0)) + n_days
+		updated += 1
+	return {
+		"ok": true,
+		"dynamic_enabled": true,
+		"changed": updated > 0,
+		"overlays_updated": updated,
+		"spread_m": total_spread_m,
+		"healed_m": total_healed_m,
+		"active_count": dynamic_overlays.size(),
+	}
 
 
 # ==============================================================================
@@ -836,11 +1063,14 @@ func advance_ticks(ticks: int) -> Dictionary:
 		_recompute_microclimate(0)
 		return get_snapshot()
 	_manual_override_active = false
+	var prev_day := day
 	var start_block := current_tick / 360
 	current_tick += ticks
 	weather_duration_ticks += ticks
 	var end_block := current_tick / 360
 	_sync_calendar_from_tick()
+	if knob_dynamic_overlays and day > prev_day and not dynamic_overlays.is_empty():
+		step_dynamic_overlays(day - prev_day)
 
 	if not systems_weather_enabled:
 		weather_state = "clear"
@@ -981,7 +1211,18 @@ func _recompute_microclimate(seq: int) -> void:
 		diurnal_dc = 0
 		noise_dc = RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, key, seq + 11, -3, 3)
 
-	ambient_temp_dc = clampi(mid_dc + diurnal_dc + int(st_tel["temp_dc"]) + noise_dc, -420, 560)
+	var quirk_shift_temp := 0
+	var quirk_shift_wind := 0
+	var quirk_shift_precip := 0
+	var quirk_shift_dune := 0
+	if not is_equal_approx(knob_quirk_intensity, 1.0):
+		var qd := effective_biome_quirk_delta(biome_id, season_index)
+		quirk_shift_temp = int(qd["shift_temp_dc"])
+		quirk_shift_wind = int(qd["shift_wind_dkts"])
+		quirk_shift_precip = int(qd["shift_precip_bps"])
+		quirk_shift_dune = int(qd["shift_dune_bps"])
+
+	ambient_temp_dc = clampi(mid_dc + diurnal_dc + int(st_tel["temp_dc"]) + noise_dc + quirk_shift_temp, -420, 560)
 	# Ensure snow/blizzard stay cold and heatwave stays hot
 	if weather_state == "snow" and ambient_temp_dc > 5:
 		ambient_temp_dc = -15
@@ -997,7 +1238,7 @@ func _recompute_microclimate(seq: int) -> void:
 	else:
 		var base_w := int(prof["base_wind_dkts"])
 		var gust_pct := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, key, seq + 23, 82, 122)
-		wind_speed_dkts = clampi((base_w * int(st_tel["wind_mult_pct"]) * gust_pct) / 10000, 10, 520)
+		wind_speed_dkts = clampi(((base_w * int(st_tel["wind_mult_pct"]) * gust_pct) / 10000) + quirk_shift_wind, 10, 520)
 		# Prevailing seasonal wind corridor + smooth daily drift
 		var season_prevail := (235 + season_index * 45) % 360
 		var az_drift := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, day * 4 + (hour / 6), seq + 24, -65, 65)
@@ -1016,7 +1257,7 @@ func _recompute_microclimate(seq: int) -> void:
 		var p_base := int(st_tel["precip_bps"])
 		if p_base > 0:
 			var p_var := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, key, seq + 31, -450, 450)
-			precipitation_bps = clampi(p_base + p_var, 200, BPS_SCALE)
+			precipitation_bps = clampi(p_base + p_var + quirk_shift_precip, 200, BPS_SCALE)
 		else:
 			precipitation_bps = 0
 		var v_var := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_TRV_WEATHER, key, seq + 32, -8, 8)
@@ -1025,7 +1266,7 @@ func _recompute_microclimate(seq: int) -> void:
 		humidity_bps = clampi(int(prof["base_humidity_bps"]) + int(st_tel["hum_delta_bps"]), 500, BPS_SCALE)
 		lightning_risk_bps = clampi(int(st_tel["lightning_bps"]), 0, BPS_SCALE)
 		var base_dune := int(st_tel["dune_bps"])
-		dune_drift_rate_bps = clampi((base_dune * maxi(50, wind_speed_dkts)) / 180, 0, BPS_SCALE) if (climate_band == "arid_desert") else 0
+		dune_drift_rate_bps = clampi(((base_dune * maxi(50, wind_speed_dkts)) / 180) + quirk_shift_dune, 0, BPS_SCALE) if (climate_band == "arid_desert") else 0
 
 	_recompute_wind_vector()
 
@@ -1726,6 +1967,12 @@ func export_state_dict(include_checksum: bool = true) -> Dictionary:
 		"dune_bury_bps": dune_bury_bps.duplicate(true),
 		"weather_history": weather_history.duplicate(true),
 	}
+	if not is_equal_approx(knob_quirk_intensity, 1.0):
+		body["knob_quirk_intensity_bps"] = clampi(int(round(knob_quirk_intensity * float(BPS_SCALE))), 0, 20000)
+	if knob_dynamic_overlays:
+		body["knob_dynamic_overlays"] = true
+	if not dynamic_overlays.is_empty():
+		body["dynamic_overlays"] = dynamic_overlays.duplicate(true)
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -1801,11 +2048,20 @@ func import_state_dict(snap: Variant, require_checksum: bool = true) -> Dictiona
 	knob_severity = clampf(float(int(d.get("knob_severity_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
 	knob_biome_specials = bool(d.get("knob_biome_specials", true))
 	knob_seasons = bool(d.get("knob_seasons", true))
+	knob_quirk_intensity = clampf(float(int(d.get("knob_quirk_intensity_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
+	knob_dynamic_overlays = bool(d.get("knob_dynamic_overlays", false))
 	var imp_ss := String(d.get("knob_start_season", "random")).strip_edges().to_lower()
 	knob_start_season = imp_ss if (imp_ss in ["spring", "summer", "autumn", "winter", "random"]) else "random"
 	systems_weather_enabled = bool(d.get("systems_weather_enabled", true))
 	_locked_season_index = clampi(int(d.get("locked_season_index", 0)), 0, 3)
 	_season_offset = posmod(int(d.get("season_offset", 0)), 4)
+
+	dynamic_overlays.clear()
+	if d.get("dynamic_overlays") is Dictionary:
+		for ok_v: Variant in (d["dynamic_overlays"] as Dictionary).keys():
+			var ov_v: Variant = (d["dynamic_overlays"] as Dictionary)[ok_v]
+			if ov_v is Dictionary:
+				dynamic_overlays[String(ok_v)] = (ov_v as Dictionary).duplicate(true)
 
 	slot_shelter_bps.clear()
 	if d.get("slot_shelter_bps") is Dictionary:

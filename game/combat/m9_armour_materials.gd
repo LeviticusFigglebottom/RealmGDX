@@ -71,6 +71,7 @@ var craft_metals: Dictionary = {}     # material name -> matter.props dict
 var base_links: Dictionary = {}       # requested_base_links from data/magic/materials.json
 var matter_registry: MatterRegistry = null
 var durability_scale: float = 1.0
+var knob_combat_arms_level: float = 1.0
 
 var _slots: Dictionary = {}           # int slot -> { "pieces": Dictionary, "event_log": Array }
 
@@ -112,6 +113,119 @@ func apply_knobs(overrides: Dictionary) -> void:
 		return
 	if overrides.has("combat.durability"):
 		durability_scale = resolve_durability_scale(overrides["combat.durability"])
+	if overrides.has("combat.arms_level"):
+		var raw_al: Variant = overrides["combat.arms_level"]
+		if is_valid_finite(raw_al):
+			knob_combat_arms_level = clampf(float(raw_al), 0.0, 2.0)
+
+
+## Deterministically generates a commoner / levy armament profile governed by `combat.arms_level` (`[0.0, 2.0]`).
+##   0.0 = unarmed / cloth commoners
+##   1.0 = canonical town levy (hardened leather / spear)
+##   1.5 = armed frontier / Dark-Age levy (iron mail & iron arms)
+##   2.0 = heavily armed retinue (steel brigandine / plate & steel arms)
+func commoner_armament_profile(seed_tag: int = 1, world_seed: int = 1) -> Dictionary:
+	var al := knob_combat_arms_level
+	var roll := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_SKILLS, 0xA9, 0, 0, 99)
+	var tier := "town_levy"
+	var armed := true
+	var weapon_class := "spear_or_hatchet"
+	var has_shield := false
+	var pieces: Array[Dictionary] = []
+
+	if al <= 0.15:
+		tier = "unarmed"
+		armed = false
+		weapon_class = "none"
+		has_shield = false
+		pieces = [
+			{"body_slot": "torso", "construction": "con.padded", "material": "cloth", "coverage": 0.35},
+		]
+	elif al < 0.75:
+		tier = "peasant_militia"
+		armed = roll < int(round(al * 100.0))
+		weapon_class = "cudgel_or_knife" if armed else "none"
+		has_shield = false
+		var mat_l := "leather" if (roll % 2 == 0 and al >= 0.45) else "cloth"
+		pieces = [
+			{"body_slot": "torso", "construction": "con.padded", "material": mat_l, "coverage": snappedf(0.45 + 0.25 * al, 0.01)},
+		]
+	elif al < 1.35:
+		tier = "town_levy"
+		armed = true
+		weapon_class = "spear_or_hatchet" if (roll < 70) else "short_bow"
+		has_shield = roll < 55
+		var cov_l := snappedf(clampf(0.70 + (al - 0.75) * 0.20, 0.70, 0.85), 0.01)
+		pieces = [
+			{"body_slot": "torso", "construction": "con.hardened", "material": "boiled_leather", "coverage": cov_l},
+			{"body_slot": "head", "construction": "con.leather", "material": "leather", "coverage": 0.60},
+		]
+	elif al < 1.75:
+		tier = "frontier_levy"
+		armed = true
+		weapon_class = "iron_spear_or_sword" if (roll < 65) else "iron_axe_and_buckler"
+		has_shield = true
+		pieces = [
+			{"body_slot": "torso", "construction": "con.mail", "material": "iron", "coverage": 0.88},
+			{"body_slot": "head", "construction": "con.hardened", "material": "iron", "coverage": 0.78},
+			{"body_slot": "arms", "construction": "con.leather", "material": "boiled_leather", "coverage": 0.72},
+		]
+	else:
+		tier = "heavy_retinue"
+		armed = true
+		weapon_class = "steel_polearm_or_longsword"
+		has_shield = true
+		var torso_con := "con.plate" if (al >= 1.9 or roll < 50) else "con.brigandine"
+		pieces = [
+			{"body_slot": "torso", "construction": torso_con, "material": "steel", "coverage": 0.96},
+			{"body_slot": "head", "construction": "con.plate", "material": "steel", "coverage": 0.90},
+			{"body_slot": "arms", "construction": "con.mail", "material": "steel", "coverage": 0.86},
+			{"body_slot": "legs", "construction": "con.brigandine", "material": "iron", "coverage": 0.84},
+		]
+
+	var armor_rating := 0.0
+	for p: Dictionary in pieces:
+		var con: Dictionary = constructions.get(String(p["construction"]), {})
+		var red_m: Dictionary = con.get("reduce", {})
+		var avg_red := (float(red_m.get("cut", 0.0)) + float(red_m.get("pierce", 0.0)) + float(red_m.get("crush", 0.0))) / 3.0
+		var mat_r := resolve_material(String(p["material"]))
+		var mat_mult := float(mat_r.get("armour_mult", 1.0)) if bool(mat_r.get("ok", false)) else 1.0
+		armor_rating += avg_red * mat_mult * float(p["coverage"]) * 25.0
+	armor_rating *= clampf(0.15 + 0.85 * al, 0.15, 2.0)
+
+	return {
+		"arms_level": al,
+		"tier": tier,
+		"armed": armed,
+		"weapon_class": weapon_class,
+		"has_shield": has_shield,
+		"primary_construction": String(pieces[0]["construction"]),
+		"primary_material": String(pieces[0]["material"]),
+		"piece_count": pieces.size(),
+		"armor_rating": snappedf(armor_rating, 0.01),
+		"pieces": pieces,
+	}
+
+
+## Equips a registered slot with its deterministic commoner / levy gear profile under `combat.arms_level`.
+func equip_commoner_levy(slot: int, seed_tag: int = 1, world_seed: int = 1) -> Dictionary:
+	if not _slots.has(slot):
+		return {"ok": false, "error": "unregistered_slot"}
+	var prof := commoner_armament_profile(seed_tag, world_seed)
+	(_slots[slot]["pieces"] as Dictionary).clear()
+	var equipped: Array[String] = []
+	for p: Dictionary in (prof["pieces"] as Array):
+		var er := equip_piece(slot, String(p["body_slot"]), String(p["construction"]), String(p["material"]), {
+			"coverage": float(p["coverage"]),
+		})
+		if bool(er.get("ok", false)):
+			equipped.append(String(p["body_slot"]))
+	return {
+		"ok": true,
+		"slot": slot,
+		"equipped_slots": equipped,
+		"profile": prof,
+	}
 
 
 static func _parse_slot_key(k: Variant) -> Dictionary:
@@ -722,10 +836,13 @@ func to_dict() -> Dictionary:
 	var slots_out := {}
 	for s: int in active_slots():
 		slots_out[str(s)] = _serialize_slot(s)
-	return {
+	var out := {
 		"format": SCHEMA_FORMAT,
 		"slots": slots_out,
 	}
+	if not is_equal_approx(knob_combat_arms_level, 1.0):
+		out["arms_level"] = snappedf(knob_combat_arms_level, 0.001)
+	return out
 
 
 func from_dict(snap: Variant) -> Dictionary:
@@ -762,4 +879,5 @@ func from_dict(snap: Variant) -> Dictionary:
 			pd["dents"] = int(pd.get("dents", 0))
 		new_slots[slot_i] = sd
 	_slots = new_slots
+	knob_combat_arms_level = clampf(float(d.get("arms_level", 1.0)), 0.0, 2.0) if is_valid_finite(d.get("arms_level", 1.0)) else 1.0
 	return {"ok": true}

@@ -40,10 +40,139 @@ const S_YEARS := 0x7E0B
 const LAST_RESORT := "..."
 const BREACH_MAX_YEARS := 900
 
+const HISTORY_MARK_KINDS: Array[String] = ["siege", "fire", "boom", "plague", "conquest"]
+const _HISTORY_MARK_INSCRIPTIONS := {
+	"siege": "Deep impact fractures and patched breaches remain visible along the outer masonry.",
+	"fire": "Charred beam sockets and soot-darkened lintels mark where flames once swept the structure.",
+	"boom": "Carved relief bands and widened halls show a former season of rapid prosperity.",
+	"plague": "Sealed side passages and lime-washed walls recall a long season of quarantine.",
+	"conquest": "Recarved boundary markers and overlaid banners record a change of dominion.",
+}
+const _HISTORY_MARK_DEEP_HOOKS := {
+	"siege": "Weathered stone plaques recount the defenders who held the outer breach.",
+	"fire": "Ash-stained foundation blocks preserve the date of the great blaze.",
+	"boom": "Builder marks cut along the archways commemorate a flourishing trade era.",
+	"plague": "Chiseled tally lines beside the entry record the weeks of closed gates.",
+	"conquest": "Dual-script lintel inscriptions preserve the old border names beneath the new.",
+}
+
 static var _text_cache: Dictionary = {}
 static var _species_cache: Dictionary = {}
 static var _culture_cache: Dictionary = {}
 static var _token_re: RegEx = null
+
+var knob_content_history_marks: float = 1.0
+
+
+func apply_knobs(overrides: Dictionary) -> Dictionary:
+	knob_content_history_marks = resolve_history_marks(overrides)
+	return {
+		"ok": true,
+		"content.history_marks": knob_content_history_marks,
+	}
+
+
+static func resolve_history_marks(overrides: Dictionary = {}) -> float:
+	if overrides.is_empty():
+		return 1.0
+	var raw: Variant = overrides.get("content.history_marks", overrides.get("history_marks", 1.0))
+	if (raw is float or raw is int) and not (raw is bool) and is_finite(float(raw)):
+		return clampf(float(raw), 0.0, 2.0)
+	return 1.0
+
+
+static func _infer_mark_kind(event_or_cause: String) -> String:
+	var low := event_or_cause.strip_edges().to_lower()
+	if low in HISTORY_MARK_KINDS:
+		return low
+	if ("fire" in low) or ("burn" in low) or ("collapse" in low):
+		return "fire"
+	if ("sack" in low) or ("siege" in low) or ("delv" in low):
+		return "siege"
+	if ("plague" in low) or ("famine" in low) or ("dead" in low):
+		return "plague"
+	if ("captur" in low) or ("conquest" in low) or ("war" in low):
+		return "conquest"
+	return "boom"
+
+
+## Applies `content.history_marks` (`[0.0, 2.0]`, default `1.0`) to a site/building mark record or story dict.
+## At `0.0`, buildings/sites rebuild seamlessly (`scar_intensity = 0.0`, scar tags & hooks stripped).
+## At `2.0`, siege/fire/boom/plague/conquest scars double in intensity & extra historical inscription hooks surface.
+static func apply_history_marks(story_or_marks: Dictionary, overrides: Dictionary = {}) -> Dictionary:
+	var scale := resolve_history_marks(overrides)
+	var out: Dictionary = story_or_marks.duplicate(true)
+	var raw_marks: Array = []
+	if out.get("marks") is Array:
+		raw_marks = (out["marks"] as Array).duplicate(true)
+	elif out.get("era_layers") is Array:
+		for e_v: Variant in (out["era_layers"] as Array):
+			if e_v is Dictionary and String((e_v as Dictionary).get("era", "")) == "breach":
+				var ev_tok := String((e_v as Dictionary).get("event", (e_v as Dictionary).get("cause", "siege")))
+				var mk := _infer_mark_kind(ev_tok)
+				raw_marks.append({
+					"kind": mk,
+					"intensity": 1.0,
+					"tag": "scar:" + mk,
+					"years_ago": int((e_v as Dictionary).get("years_ago", 0)),
+				})
+
+	var base_tags: Array[String] = []
+	if out.get("scar_tags") is Array:
+		for tv: Variant in (out["scar_tags"] as Array):
+			var ts := String(tv)
+			if ts != "" and not (ts in base_tags):
+				base_tags.append(ts)
+
+	if scale <= 0.0:
+		out["history_marks_scale"] = 0.0
+		out["rebuilt_seamlessly"] = true
+		out["scar_intensity"] = 0.0
+		out["marks"] = []
+		out["scar_tags"] = []
+		out["inscription_hooks"] = []
+		return out
+
+	var scaled_marks: Array[Dictionary] = []
+	var out_tags: Array[String] = base_tags.duplicate()
+	var hooks_out: Array[Dictionary] = []
+	var intensity_sum := 0.0
+	for mv: Variant in raw_marks:
+		if not (mv is Dictionary):
+			continue
+		var md: Dictionary = (mv as Dictionary).duplicate(true)
+		var kind := _infer_mark_kind(String(md.get("kind", "siege")))
+		var base_int := clampf(float(md.get("intensity", 1.0)), 0.0, 2.0)
+		var eff_int := snappedf(clampf(base_int * scale, 0.0, 4.0), 0.001)
+		md["kind"] = kind
+		md["intensity"] = eff_int
+		var tag := String(md.get("tag", "scar:" + kind))
+		md["tag"] = tag
+		if tag != "" and not (tag in out_tags):
+			out_tags.append(tag)
+		scaled_marks.append(md)
+		intensity_sum += eff_int
+		hooks_out.append({
+			"kind": kind,
+			"depth": "surface",
+			"intensity": eff_int,
+			"text": String(_HISTORY_MARK_INSCRIPTIONS.get(kind, _HISTORY_MARK_INSCRIPTIONS["siege"])),
+		})
+		if scale >= 1.5:
+			hooks_out.append({
+				"kind": kind,
+				"depth": "inscription",
+				"intensity": eff_int,
+				"text": String(_HISTORY_MARK_DEEP_HOOKS.get(kind, _HISTORY_MARK_DEEP_HOOKS["siege"])),
+			})
+
+	out["history_marks_scale"] = scale
+	out["rebuilt_seamlessly"] = false
+	out["marks"] = scaled_marks
+	out["scar_tags"] = out_tags
+	out["inscription_hooks"] = hooks_out
+	out["scar_intensity"] = snappedf(intensity_sum / float(scaled_marks.size()), 0.001) if not scaled_marks.is_empty() else snappedf(scale, 0.001)
+	return out
 
 
 ## The theme text (cached). `rel` reads another file (tests, other themes) without touching the cache.
@@ -156,18 +285,28 @@ static func journal(plan: Dictionary, stage: String, near: Dictionary = {}) -> S
 
 
 ## The history readable in the place: the builders, any later breach, its history rows, who holds it now.
-static func era_lines(plan: Dictionary, near: Dictionary = {}) -> Array[String]:
+## Optional `overrides` honors `content.history_marks` (default `1.0` preserves 100% bit-identical output).
+static func era_lines(plan: Dictionary, near: Dictionary = {}, overrides: Dictionary = {}) -> Array[String]:
+	var marks_scale := resolve_history_marks(overrides)
 	var T := text()
 	var E: Dictionary = _d(T, "eras")
 	var ctx := context(plan, near)
 	var out: Array[String] = []
 	var i := 0
+	var breach_kinds: Array[String] = []
 	for e_v: Variant in plan.get("era_layers", []):
 		if not (e_v is Dictionary):
 			continue
 		var e: Dictionary = e_v
 		var c := ctx.duplicate()
 		var era := String(e.get("era", ""))
+		if era == "breach":
+			var bk := _infer_mark_kind(String(e.get("event", e.get("cause", "siege"))))
+			if not (bk in breach_kinds):
+				breach_kinds.append(bk)
+			if marks_scale <= 0.0:
+				i += 1
+				continue
 		# A later hand broke in within reckoned time: a breach never reads as older than BREACH_MAX_YEARS.
 		var ya := int(e.get("years_ago", 0))
 		c["years"] = years_phrase(plan, mini(ya, BREACH_MAX_YEARS) if era == "breach" else ya, i)
@@ -190,13 +329,18 @@ static func era_lines(plan: Dictionary, near: Dictionary = {}) -> Array[String]:
 			out.append(s)
 		# A Chronicle event behind the layer (SiteDungeonRoster.from_chronicle_sites keeps its kind token and year).
 		var tok := String(e.get("event", ""))
-		if tok != "" and _d(E, "history").has(tok):
+		if tok != "" and _d(E, "history").has(tok) and marks_scale > 0.0:
 			var c2 := c.duplicate()
 			c2["years_event"] = _years_event(plan, e, i)
 			var h := _resolve(String(_d(E, "history")[tok]), c2)
 			if h != "":
 				out.append(h)
 		i += 1
+	if marks_scale >= 1.5:
+		var extra_kinds := breach_kinds if not breach_kinds.is_empty() else ["siege"]
+		for mk: String in extra_kinds:
+			out.append(String(_HISTORY_MARK_INSCRIPTIONS.get(mk, _HISTORY_MARK_INSCRIPTIONS["siege"])))
+			out.append(String(_HISTORY_MARK_DEEP_HOOKS.get(mk, _HISTORY_MARK_DEEP_HOOKS["siege"])))
 	var occ := _line(_a(E, "occupant"), [], ctx, plan, S_ERA, 90)
 	if occ != "":
 		out.append(occ)
@@ -303,7 +447,7 @@ static func years_phrase(plan: Dictionary, years: int, salt := 0) -> String:
 ##            secret_found: [Journal]}, proposed: {deed_id: {feed, kind, why}}}
 ##   Push = {call: "push_event" | "push_deed" | "push_situation", kind | situation_kind, stage?, ctx}
 ##   Journal = {op: "add_journal", args: {kind: "dungeon", title, body}}
-static func hooks(plan: Dictionary, near: Dictionary = {}) -> Dictionary:
+static func hooks(plan: Dictionary, near: Dictionary = {}, overrides: Dictionary = {}) -> Dictionary:
 	var sid := _near_id(near)
 	var ttl := journal_title(plan, near)
 	var sit := String(_reason(plan).get("situation", "threat"))
@@ -319,7 +463,7 @@ static func hooks(plan: Dictionary, near: Dictionary = {}) -> Dictionary:
 	var c_boss := c_clear.duplicate()
 	c_boss["text"] = _cap(journal(plan, "boss_slain", near))
 	c_boss["importance"] = 0.9
-	return {
+	var out := {
 		"site_id": String(plan.get("site_id", "")),
 		"name": name(plan, near),
 		"title": ttl,
@@ -347,6 +491,11 @@ static func hooks(plan: Dictionary, near: Dictionary = {}) -> Dictionary:
 			"secret_found": {"feed": "none", "kind": "", "why": "journal only: a found door is the finder's knowledge"},
 		},
 	}
+	var marks_scale := resolve_history_marks(overrides)
+	if not is_equal_approx(marks_scale, 1.0):
+		var mark_seed := {"era_layers": plan.get("era_layers", [])}
+		out["history_marks"] = apply_history_marks(mark_seed, overrides)
+	return out
 
 
 static func _journal_op(title: String, body: String) -> Dictionary:

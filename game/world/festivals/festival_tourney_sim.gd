@@ -110,6 +110,30 @@ const KNUCKLEBONES_BETS: Array[String] = ["high", "low", "seven", "duel"]
 const CROWN_ANCHOR_FACES: Array[String] = ["crown", "anchor", "heart", "spade", "club", "diamond"]
 const VALID_BALLAD_SUBJECTS: Array[String] = ["grand_chronicle", "war", "hero", "monster", "tourney"]
 
+## Non-core seasonal holidays modulated by `culture.holiday_density` (`0.0` = core only, `2.0` = expanded roster).
+const NON_CORE_HOLIDAYS: Array[Dictionary] = [
+	{"id": "thaw_lanterns",       "name": "Thaw Lantern Night",  "season": "Spring", "day": 18, "tier": "standard", "merriment_bonus": 12},
+	{"id": "solstice_beacon",     "name": "High Sun Beacon",     "season": "Summer", "day": 45, "tier": "standard", "merriment_bonus": 16},
+	{"id": "first_sheaf_eve",     "name": "First Sheaf Eve",     "season": "Autumn", "day": 20, "tier": "standard", "merriment_bonus": 14},
+	{"id": "frost_hearth_eve",    "name": "Hearth Spark Eve",    "season": "Winter", "day": 22, "tier": "standard", "merriment_bonus": 15},
+	{"id": "blossom_vigil",       "name": "Blossom Dawn Vigil",  "season": "Spring", "day": 64, "tier": "expanded", "merriment_bonus": 10},
+	{"id": "river_boat_race",     "name": "River Skiff Regatta", "season": "Summer", "day": 72, "tier": "expanded", "merriment_bonus": 14},
+	{"id": "ember_remembrance",   "name": "Ember Remembrance",   "season": "Autumn", "day": 75, "tier": "expanded", "merriment_bonus": 12},
+	{"id": "longest_night_watch", "name": "Longest Night Watch", "season": "Winter", "day": 68, "tier": "expanded", "merriment_bonus": 13},
+]
+
+## Weekly & fortnightly local observances modulated by `culture.minor_observances` (`0.0` = none, `2.0` = dense + doubled crowds).
+const MINOR_OBSERVANCES_CATALOG: Array[Dictionary] = [
+	{"id": "market_bell_gathering", "name": "Market Bell Gathering",   "cadence_days": 7,  "base_crowd": 24},
+	{"id": "hearth_song_circle",    "name": "Hearth Song Circle",      "cadence_days": 7,  "base_crowd": 18},
+	{"id": "lantern_walk",          "name": "Evening Lantern Walk",    "cadence_days": 14, "base_crowd": 30},
+	{"id": "boundary_blessing",     "name": "Boundary Stone Blessing", "cadence_days": 14, "base_crowd": 22},
+	{"id": "candle_vigil",          "name": "Evening Candle Vigil",    "cadence_days": 14, "base_crowd": 26},
+	{"id": "commons_ring_meet",     "name": "Commons Ring Meet",       "cadence_days": 7,  "base_crowd": 34},
+]
+
+const _SEASON_ORDER := {"Spring": 0, "Summer": 1, "Autumn": 2, "Winter": 3}
+
 ## Fallback noble roster when a standalone test doesn't pass enough live Chronicle notables.
 const FALLBACK_KNIGHTS := [
 	{"name": "Ser Aldric Thorne",    "role": "knight",  "culture": "hearthfolk", "skill": 72},
@@ -129,6 +153,10 @@ var current_season: String = "Spring"
 var house_bankroll_cp: int = DEFAULT_HOUSE_BANKROLL_CP
 var max_wager_cp: int = DEFAULT_MAX_WAGER_CP
 var ballad_fee_cp: int = DEFAULT_BALLAD_FEE_CP
+
+# Live runtime config knobs (100% backward compatible at defaults!)
+var knob_culture_holiday_density: float = 1.0
+var knob_culture_minor_observances: float = 1.0
 
 var next_tourney_seq: int = 1
 var next_ballad_seq: int = 1
@@ -185,6 +213,144 @@ func attach_disguise_sim(dsim: DisguiseSim) -> void:
 	if disguise_sim != null:
 		for sl: int in _sorted_int_keys(slots):
 			disguise_sim.ensure_slot(sl)
+
+
+## Tolerant runtime config ingestion (`culture.holiday_density`, `culture.minor_observances` in [0.0, 2.0]).
+func apply_knobs(overrides: Dictionary) -> Dictionary:
+	if not overrides.is_empty():
+		if overrides.has("culture.holiday_density"):
+			var raw_hd: Variant = overrides["culture.holiday_density"]
+			if (raw_hd is float or raw_hd is int) and not (raw_hd is bool) and is_finite(float(raw_hd)):
+				knob_culture_holiday_density = clampf(float(raw_hd), 0.0, 2.0)
+		if overrides.has("culture.minor_observances"):
+			var raw_mo: Variant = overrides["culture.minor_observances"]
+			if (raw_mo is float or raw_mo is int) and not (raw_mo is bool) and is_finite(float(raw_mo)):
+				knob_culture_minor_observances = clampf(float(raw_mo), 0.0, 2.0)
+	return {
+		"ok": true,
+		"culture.holiday_density": knob_culture_holiday_density,
+		"culture.minor_observances": knob_culture_minor_observances,
+	}
+
+
+## Generates the deterministic holiday calendar for `year_num` under `culture.holiday_density`
+## (`0.0` = 4 core seasonal holidays only; `1.0` = 4 core + 4 standard; `2.0` = 4 core + 8 expanded).
+func scheduled_holidays_for_year(year_num: int = -1, settlement_id: int = 1001) -> Array[Dictionary]:
+	var yr := current_year if year_num < 0 else year_num
+	var out: Array[Dictionary] = []
+	for s_name: String in ["Spring", "Summer", "Autumn", "Winter"]:
+		var fdef: Dictionary = SEASONAL_FESTIVALS[s_name]
+		out.append({
+			"id": String(fdef["id"]),
+			"name": String(fdef["name"]),
+			"season": s_name,
+			"day": 42,
+			"year": yr,
+			"core": true,
+			"merriment_bonus": int(fdef["merriment_bonus"]),
+		})
+
+	if knob_culture_holiday_density > 0.0:
+		var std_pool: Array[Dictionary] = []
+		var exp_pool: Array[Dictionary] = []
+		for h: Dictionary in NON_CORE_HOLIDAYS:
+			if String(h["tier"]) == "standard":
+				std_pool.append(h)
+			else:
+				exp_pool.append(h)
+
+		var std_take := std_pool.size() if knob_culture_holiday_density >= 1.0 \
+			else clampi(int(round(float(std_pool.size()) * knob_culture_holiday_density)), 0, std_pool.size())
+		var exp_take := 0 if knob_culture_holiday_density <= 1.0 \
+			else clampi(int(round(float(exp_pool.size()) * (knob_culture_holiday_density - 1.0))), 0, exp_pool.size())
+
+		var chosen_std := _pick_deterministic_subset(std_pool, std_take, settlement_id, yr, 11)
+		var chosen_exp := _pick_deterministic_subset(exp_pool, exp_take, settlement_id, yr, 29)
+		for h: Dictionary in chosen_std:
+			var rec := h.duplicate(true)
+			rec["year"] = yr
+			rec["core"] = false
+			out.append(rec)
+		for h: Dictionary in chosen_exp:
+			var rec := h.duplicate(true)
+			rec["year"] = yr
+			rec["core"] = false
+			out.append(rec)
+
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var sa := int(_SEASON_ORDER.get(String(a["season"]), 0))
+		var sb := int(_SEASON_ORDER.get(String(b["season"]), 0))
+		if sa != sb:
+			return sa < sb
+		if int(a["day"]) != int(b["day"]):
+			return int(a["day"]) < int(b["day"])
+		return String(a["id"]) < String(b["id"])
+	)
+	return out
+
+
+func _pick_deterministic_subset(pool: Array[Dictionary], count: int, settlement_id: int, year_num: int, salt: int) -> Array[Dictionary]:
+	var n := clampi(count, 0, pool.size())
+	if n <= 0:
+		return []
+	if n >= pool.size():
+		return pool.duplicate(true)
+	var rem: Array[Dictionary] = pool.duplicate(true)
+	var picked: Array[Dictionary] = []
+	for i in n:
+		var idx := RealmRng.draw_int_range(world_seed, settlement_id, RealmRng.STREAM_WG_CALENDAR, year_num * 32 + salt, i, 0, rem.size() - 1)
+		picked.append(rem[idx])
+		rem.remove_at(idx)
+	return picked
+
+
+## Computes weekly/fortnightly minor local observances & crowd attendance under `culture.minor_observances`
+## (`0.0` = zero minor observances & 0 crowd; `2.0` = dense observances & doubled crowd attendance).
+@warning_ignore("integer_division")
+func minor_observances_for_season(settlement_id: int = 1001, season_name: String = "", settlement_pop: int = 120) -> Dictionary:
+	var eff_season := season_name if season_name != "" else current_season
+	if knob_culture_minor_observances <= 0.0:
+		return {
+			"ok": true,
+			"settlement_id": settlement_id,
+			"season": eff_season,
+			"observance_count": 0,
+			"events_per_season": 0,
+			"crowd_multiplier": 0.0,
+			"total_crowd": 0,
+			"observances": [] as Array[Dictionary],
+		}
+	var type_count := clampi(int(round(3.0 * knob_culture_minor_observances)), 1, MINOR_OBSERVANCES_CATALOG.size())
+	var s_salt := 100 + int(_SEASON_ORDER.get(eff_season, 0))
+	var chosen := _pick_deterministic_subset(MINOR_OBSERVANCES_CATALOG, type_count, settlement_id, current_year, s_salt)
+	var pop_scale := clampf(float(maxi(30, settlement_pop)) / 120.0, 0.5, 4.0)
+	var total_events := 0
+	var total_crowd := 0
+	var rows: Array[Dictionary] = []
+	for obs: Dictionary in chosen:
+		var cadence := maxi(7, int(obs["cadence_days"]))
+		var occ := maxi(1, 90 / cadence)
+		var crowd_each := maxi(1, int(round(float(int(obs["base_crowd"])) * pop_scale * knob_culture_minor_observances)))
+		total_events += occ
+		total_crowd += crowd_each * occ
+		rows.append({
+			"id": String(obs["id"]),
+			"name": String(obs["name"]),
+			"cadence_days": cadence,
+			"occurrences": occ,
+			"crowd_per_event": crowd_each,
+			"season_crowd": crowd_each * occ,
+		})
+	return {
+		"ok": true,
+		"settlement_id": settlement_id,
+		"season": eff_season,
+		"observance_count": rows.size(),
+		"events_per_season": total_events,
+		"crowd_multiplier": snappedf(knob_culture_minor_observances, 0.001),
+		"total_crowd": total_crowd,
+		"observances": rows,
+	}
 
 
 # ===================================================================== Integer Helpers & ID Minting
@@ -374,9 +540,17 @@ func sync_season_from_tick(
 		sname = "Harrow Ford"
 
 	var fdef: Dictionary = SEASONAL_FESTIVALS.get(current_season, SEASONAL_FESTIVALS["Spring"])
-	var tav_bps := BPS_BASE + int(fdef["tavern_surge_bps"])
-	var mkt_bps := BPS_BASE + int(fdef["market_surge_bps"])
+	var tav_surge := int(fdef["tavern_surge_bps"])
+	var mkt_surge := int(fdef["market_surge_bps"])
 	var mer := int(fdef["merriment_bonus"])
+	if not is_equal_approx(knob_culture_holiday_density, 1.0):
+		var hd_mult := lerpf(0.75, 1.0, knob_culture_holiday_density) if knob_culture_holiday_density < 1.0 \
+			else lerpf(1.0, 1.35, knob_culture_holiday_density - 1.0)
+		tav_surge = int(round(float(tav_surge) * hd_mult))
+		mkt_surge = int(round(float(mkt_surge) * hd_mult))
+		mer = maxi(1, int(round(float(mer) * hd_mult)))
+	var tav_bps := BPS_BASE + tav_surge
+	var mkt_bps := BPS_BASE + mkt_surge
 
 	var fest := {
 		"festival_id": String(fdef["id"]),
@@ -390,8 +564,8 @@ func sync_season_from_tick(
 		"assembly_id": String(fdef["assembly_id"]),
 		"tavern_trade_bps": tav_bps,
 		"market_trade_bps": mkt_bps,
-		"tavern_surge_pct": int(fdef["tavern_surge_bps"]) / 100,
-		"market_surge_pct": int(fdef["market_surge_bps"]) / 100,
+		"tavern_surge_pct": (int(fdef["tavern_surge_bps"]) if is_equal_approx(knob_culture_holiday_density, 1.0) else tav_surge) / 100,
+		"market_surge_pct": mkt_surge / 100,
 		"merriment_bonus": mer,
 		"featured_goods": (fdef["featured_goods"] as Array).duplicate(),
 		"proclamation": "[%s, Year %d] %s: %s" % [
@@ -1912,6 +2086,10 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"chronicle_lore": chronicle_lore.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
+	if not is_equal_approx(knob_culture_holiday_density, 1.0):
+		body["knob_culture_holiday_density_bps"] = clampi(int(round(knob_culture_holiday_density * float(BPS_BASE))), 0, 20000)
+	if not is_equal_approx(knob_culture_minor_observances, 1.0):
+		body["knob_culture_minor_observances_bps"] = clampi(int(round(knob_culture_minor_observances * float(BPS_BASE))), 0, 20000)
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -1943,6 +2121,8 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	house_bankroll_cp = int(d.get("house_bankroll_cp", DEFAULT_HOUSE_BANKROLL_CP))
 	max_wager_cp = int(d.get("max_wager_cp", DEFAULT_MAX_WAGER_CP))
 	ballad_fee_cp = int(d.get("ballad_fee_cp", DEFAULT_BALLAD_FEE_CP))
+	knob_culture_holiday_density = clampf(float(int(d.get("knob_culture_holiday_density_bps", BPS_BASE))) / float(BPS_BASE), 0.0, 2.0)
+	knob_culture_minor_observances = clampf(float(int(d.get("knob_culture_minor_observances_bps", BPS_BASE))) / float(BPS_BASE), 0.0, 2.0)
 	next_tourney_seq = int(d.get("next_tourney_seq", 1))
 	next_ballad_seq = int(d.get("next_ballad_seq", 1))
 	next_notice_seq = int(d.get("next_notice_seq", 1))

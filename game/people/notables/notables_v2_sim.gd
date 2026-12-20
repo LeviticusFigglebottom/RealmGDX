@@ -404,6 +404,7 @@ var knob_name_style: String = "culture"
 var knob_policy_churn: float = 1.0
 var knob_independents: Array[String] = ["free_holds"]
 var knob_stagnation_guard: bool = true
+var knob_border_blend: float = 0.25
 
 # Stagnation & autonomous policy churn trackers
 var stagnation_years: int = 0
@@ -556,6 +557,7 @@ func configure(overrides: Dictionary) -> Dictionary:
 	var next_pchurn := knob_policy_churn
 	var next_indep := knob_independents.duplicate()
 	var next_stag := knob_stagnation_guard
+	var next_bblend := knob_border_blend
 
 	for k_v in overrides.keys():
 		var k := String(k_v)
@@ -658,6 +660,13 @@ func configure(overrides: Dictionary) -> Dictionary:
 				if not (v is bool):
 					return {"ok": false, "error": "sim.stagnation_guard must be bool"}
 				next_stag = bool(v)
+			"border_blend", "culture.border_blend":
+				if not _is_finite_number(v):
+					return {"ok": false, "error": "invalid culture.border_blend"}
+				var fv := float(v)
+				if fv < 0.0 or fv > 1.0:
+					return {"ok": false, "error": "culture.border_blend out of range [0.0, 1.0]"}
+				next_bblend = fv
 			_:
 				return {"ok": false, "error": "unknown knob: %s" % k}
 
@@ -677,6 +686,7 @@ func configure(overrides: Dictionary) -> Dictionary:
 	knob_policy_churn = next_pchurn
 	knob_independents = next_indep
 	knob_stagnation_guard = next_stag
+	knob_border_blend = next_bblend
 	_enforce_notable_knob_invariants()
 	return {"ok": true, "error": ""}
 
@@ -702,6 +712,7 @@ func apply_knobs(overrides: Dictionary) -> Dictionary:
 		"policy_churn", "politics.policy_churn",
 		"independents", "politics.independents",
 		"stagnation_guard", "sim.stagnation_guard",
+		"border_blend", "culture.border_blend",
 	]
 	var filtered: Dictionary = {}
 	var applied: Array[String] = []
@@ -713,6 +724,8 @@ func apply_knobs(overrides: Dictionary) -> Dictionary:
 			filtered[k] = clampi(int(round(float(v))), 8, 64)
 		elif k in ["talent_spread", "people.talent_spread", "faith_diversity", "people.faith_diversity", "policy_churn", "politics.policy_churn"] and _is_finite_number(v):
 			filtered[k] = clampf(float(v), 0.0, 3.0)
+		elif k in ["border_blend", "culture.border_blend"] and _is_finite_number(v):
+			filtered[k] = clampf(float(v), 0.0, 1.0)
 		else:
 			filtered[k] = v
 		applied.append(k)
@@ -913,6 +926,69 @@ func generate_notable_name(culture_id: String, seed_tag: int) -> String:
 	var gi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 10, c_salt, 0, givens.size() - 1)
 	var fi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 11, c_salt, 0, families.size() - 1)
 	return "%s %s" % [String(givens[gi]), String(families[fi])]
+
+
+static func _culture_name_pool_key(culture_id: String) -> String:
+	match culture_id.strip_edges().to_lower():
+		"imperial", "latin", "sun_empire":
+			return "latin"
+		"fjordfolk", "norse", "northern", "highland":
+			return "norse"
+		"woodland", "fey", "sylvan", "hedgefolk":
+			return "fey"
+		"hearthfolk", "anglo", "clanfolk":
+			return "anglo"
+		_:
+			return "culture"
+
+
+## Resolves border household / notable culture, naming & look blend under `culture.border_blend` (`[0.0, 1.0]`).
+## At `0.0`: strictly `0%` neighbour-culture blend; at `1.0`: `100%` blended border households.
+func resolve_border_culture(primary_culture: String, neighbor_culture: String, seed_tag: int) -> Dictionary:
+	var p_c := primary_culture.strip_edges().to_lower()
+	if p_c == "":
+		p_c = "hearthfolk"
+	var n_c := neighbor_culture.strip_edges().to_lower()
+	var blended := false
+	if n_c != "" and n_c != p_c:
+		if knob_border_blend >= 1.0:
+			blended = true
+		elif knob_border_blend > 0.0:
+			var pair_salt := RealmRng.hash_string(p_c + ":" + n_c) & 0xFFFF
+			var roll := RealmRng.draw_float01(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 77, pair_salt)
+			blended = roll < knob_border_blend
+
+	var eff_culture := n_c if blended else p_c
+	var pool_k := _culture_name_pool_key(eff_culture)
+	var givens: Array = (NAME_STYLE_POOLS[pool_k] as Dictionary)["given"]
+	var families: Array = (NAME_STYLE_POOLS[pool_k] as Dictionary)["family"]
+	var c_salt := RealmRng.hash_string(eff_culture) & 0xFFFF
+	var gi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 78, c_salt, 0, givens.size() - 1)
+	var fi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 79, c_salt, 0, families.size() - 1)
+	var h_name := "%s %s" % [String(givens[gi]), String(families[fi])]
+	return {
+		"primary_culture": p_c,
+		"neighbor_culture": n_c,
+		"culture_id": eff_culture,
+		"name_culture": eff_culture,
+		"look_culture": eff_culture,
+		"blended": blended,
+		"dual_heritage": blended,
+		"border_blend": knob_border_blend,
+		"household_name": h_name,
+	}
+
+
+## Applies border culture assignment onto an existing notable under `culture.border_blend`.
+func assign_border_household_culture(notable_id: int, primary_culture: String, neighbor_culture: String) -> Dictionary:
+	var prof := resolve_border_culture(primary_culture, neighbor_culture, notable_id)
+	if notables.has(notable_id):
+		var n: Dictionary = notables[notable_id]
+		n["culture_id"] = String(prof["culture_id"])
+		n["border_blended"] = bool(prof["blended"])
+		if bool(prof["blended"]):
+			n["border_household_name"] = String(prof["household_name"])
+	return prof
 
 
 func allowed_independent_kind(kind: String) -> bool:
@@ -3317,6 +3393,8 @@ func to_raw_dict() -> Dictionary:
 		kb_out["independents"] = knob_independents.duplicate()
 	if not knob_stagnation_guard:
 		kb_out["stagnation_guard"] = knob_stagnation_guard
+	if not is_equal_approx(knob_border_blend, 0.25):
+		kb_out["border_blend"] = snappedf(knob_border_blend, 0.000001)
 
 	var raw_out := {
 		"format": FORMAT_ID,
@@ -3472,6 +3550,11 @@ func from_save_dict(d: Variant) -> Dictionary:
 		if not (kb["stagnation_guard"] is bool):
 			return {"ok": false, "error": "invalid stagnation_guard in snapshot"}
 		next_stag = bool(kb["stagnation_guard"])
+	var next_bblend := 0.25
+	if kb.has("border_blend"):
+		if not _is_finite_number(kb["border_blend"]) or float(kb["border_blend"]) < 0.0 or float(kb["border_blend"]) > 1.0:
+			return {"ok": false, "error": "invalid border_blend in snapshot"}
+		next_bblend = float(kb["border_blend"])
 	var next_stag_years := 0
 	if raw.has("stagnation_years"):
 		if not (raw["stagnation_years"] is int) or int(raw["stagnation_years"]) < 0:
@@ -3592,6 +3675,7 @@ func from_save_dict(d: Variant) -> Dictionary:
 	knob_policy_churn = next_pchurn
 	knob_independents = next_indep
 	knob_stagnation_guard = next_stag
+	knob_border_blend = next_bblend
 	stagnation_years = next_stag_years
 	last_political_change_day = next_last_pol_chg
 	_realm_last_policy_day = next_rlpd
