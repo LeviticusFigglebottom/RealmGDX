@@ -266,7 +266,13 @@ $godotSuites = @(
     # G-41 automated headless gameplay QA & random-moment Format-3 save-fuzz bot.
     @{ Name = "test_qa_first_hour_and_save_fuzz_bot"; Script = "res://tests/qa/test_qa_first_hour_and_save_fuzz_bot.gd" },
     # G-36 100-year save-at-scale budget, bit-flip CRC corruption recovery, ironman lock & legacy Format-2 migration.
-    @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" }
+    @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" },
+    # Track 2 / Track 5 pure-backend headless coverage (start.place, SiteDungeonSave+Roster, G-35 l10n packs, M12 132-structure planner, M13 SDK scaffold).
+    @{ Name = "test_settlement_start"; Script = "res://world/settlement/tests/test_settlement_start.gd" },
+    @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
+    @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
+    @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
+    @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" }
 )
 
 if ($Profile -eq "full") {

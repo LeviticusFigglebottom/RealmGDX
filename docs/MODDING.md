@@ -184,3 +184,12 @@ It applies the same rules as the game, prints what your pack adds, overrides and
 lists conflicts with other packs, and runs the game's own data checks over the merged result. Exit code 0
 means the game will load it. `--strict` also fails on warnings; `--emit-merged DIR` writes the merged data so
 you can read exactly what the game will see.
+
+## 7. Scaffold a starter pack (M13 SDK)
+
+```
+python3 -I -B tools/mod_lint/scaffold_pack.py --id my_pack --name "My Pack" --kind all --out path/to/mods --enable
+```
+
+`--kind` accepts `wildlife`, `biome`, `theme`, `rules`, or `all`. The generated pack carries a valid `pack.json`,
+starter JSON overrides conforming to `data/packs/registries.json`, and passes `mod_lint.py --strict` out of the box.
