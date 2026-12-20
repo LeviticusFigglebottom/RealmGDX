@@ -25,6 +25,31 @@
 
 ---
 
+<!-- STAGE3:BEGIN -->
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-20 ~20:35 UTC)
+| Branch / Target | Verified SHA | Status & Rules |
+| --- | --- | --- |
+| **`origin/claude/duet-stage3`** | **`136b619e`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+
+### §5.1.S3 Stage 3 queue status
+| Item | What | Status | SHA | PC action flags |
+| --- | --- | --- | --- | --- |
+| C1 | Realm Ledger: UI_STYLE Controls over the panel models | **DONE** | `136b619e` | [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). |
+
+**Remaining:**
+- C2: scrub the 14 secondary screens' `SLOT %d` / dev-jargon headers; open `WorldCodexScreen` from Title and hub in release builds (G-47).
+- C3: Site Dungeons 3D mount (`WIRING.md` items 5-6) in `valley_world.gd` + `living_valley.gd`.
+- C4: the 3 Valley S10 spell items (`RELEASE_BUILD.md` §0.4).
+- C5: release Mod Manager panel (`SettingsModsSaveModel`) and Phase B station / livelihood / heist / trial bindings.
+
+### §6.S3 Stage 3 milestone details & log
+- **C1 (`136b619e`):** New `game/ui/ledger/` (RealmLedgerHost window per slot, LedgerPage, LedgerCard, LedgerSpecs): 5 chapters, 22 pages bound to the 6 Wave-4 models, the 10 core RPG models and the 6 M12 hub models (66/66 sims; verbs from each card's action_details). Every verb calls the model, so it goes over the CommandBus for its slot. Ways in: `ValleyHUD.toggle_realm_ledger`, new `open_ledger` action (`\` key, 132 actions), and a Realm Ledger header button on the hub window (gamepad). 195 `ledger.*` en_ui keys; `l10n_lint` now also scans `game/ui/ledger`.
+  - Verified on Linux: `test_realm_ledger` 262/262 (CI-registered: model binding, CVD mark+word on every badge, every line >= 4.5:1 on its measured ground, no clipped text, one window rect at 16:9 and 21:9 inside the safe frame, PadNav reach, slot-isolated verbs, HUD and hub paths, 0 orphans); `data_tools_ci` 70/70, `overhaul_checks_ci` 69/69 (`ui_layout` static 0), `theme_lint` 0/0 at baseline 13,067, `l10n_lint --strict` 0/0, `input_lint --strict-raw` 0, `test_ui_skin` 362/362, `test_ui_safe_zone` 382/382, `test_hud_layout` 124/124, `test_hub_window_rule` 32/32, `test_hub_empty_states` 36/36, `test_pad_pages` 73/73, `test_overhaul_p1_ui_detox` 20/20, `test_m14_ship_quality` 235/235, `test_input_and_prefs_wiring` 33/33, `test_all_31_models_multi_theme_and_l10n` 25/25, 0 SCRIPT ERROR.
+  - [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback).
+
+- **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
+<!-- STAGE3:END -->
+
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
 
 Before touching any system, read `docs/CLAUDE_RESUME_HANDOFF.md` (§1–§2, §4, §6) and `docs/GAME_PLAN.md`. Major work already landed on `claude/overhaul-integration` (`b0a01e7b`):

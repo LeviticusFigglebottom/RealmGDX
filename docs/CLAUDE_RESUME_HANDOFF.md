@@ -1,5 +1,13 @@
 # RealmGDX — Master Continuity Handoff & Full-Game Blueprint for Lead Claude Code Session
 
+<!-- STAGE3:BEGIN -->
+> **STAGE 3 CLOUD DUET PROGRESS (Linux cloud, updated 2026-12-20 ~20:35 UTC) — READ WITH THE BATON BLOCK BELOW:**
+> - **Code branch:** `origin/claude/duet-stage3` at **`136b619e`** (off `c4b48aeb (code 2ce45991)`); not yet merged into `claude/overhaul-integration` (waits on PC GPU screenshots). `main` untouched.
+> - **C1 DONE (`136b619e`):** Realm Ledger: UI_STYLE Controls over the panel models. [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback).
+> - **Remaining:** C2 C3 C4 C5
+> - Details, tests and flags: `docs/CLOUD_DUET_HANDOFF.md` §0.S3 / §5.1.S3 / §6.S3.
+<!-- STAGE3:END -->
+
 > **4-STAGE BATON-PASS STATUS (2026-12-20 ~13:15 ET — Stage 1 Final Skeleton COMPLETE @ `2ce45991` -> Stage 2 Antigravity Claude [LOCAL PC + GPU] -> Stage 3 Cloud Duet [LINUX CLOUD ONLY] -> Stage 4 Main Local PC Claude Lead — READ THIS FIRST!):**
 > - **Active Integration Tip (`origin/claude/overhaul-integration`):** **`2ce45991`** *(+ this docs-sync commit; `main` untouched at `6fac1e09`)*.
 > - **START HERE ON RESUME:** Read **`docs/CLAUDE_VISUAL_HOOKUP_MAP.md`** §0 (the **4-Stage Baton-Pass Pipeline & Mandatory Sync Protocol**, full **31-model** UI skeleton table covering **100% / 66/66** standalone M12 sims + 10-loop causal ripples, creative-freedom visual deferral map, 14-file `SLOT %d`/dev-jargon scrub list, honest `docs/GAPS.md` §2.2 reconciliation, and Phase A -> Phase B roadmap) alongside **`docs/CLOUD_DUET_HANDOFF.md`** §0, §5.1, and §6 (branch ledger + Track 4 diagnoses + Stage 3 Cloud Duet queue).
