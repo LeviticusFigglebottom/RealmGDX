@@ -26,6 +26,7 @@ var current_tick: int = 0
 var law_regime: String = "free"
 var systems_magic_enabled: bool = true
 var knob_wild_surges: float = 1.0
+var rng_salt_mag: int = 0
 
 # Per-slot composed spellbooks & selected index: slot (int) -> Array[Dictionary] / int
 var _spellbooks: Dictionary = {}
@@ -81,6 +82,9 @@ func sync_knobs(knobs: Dictionary) -> void:
 		cfg["magic.profane"] = bool(knobs["magic.profane"])
 	if knobs.has("magic.spellmaking"):
 		cfg["magic.spellmaking"] = String(knobs["magic.spellmaking"])
+	if knobs.has("rng.salt.mag"):
+		rng_salt_mag = RealmRng.sanitize_salt(knobs["rng.salt.mag"])
+		cfg["rng.salt.mag"] = rng_salt_mag
 	if not cfg.is_empty():
 		composer.configure(cfg)
 	if knobs.has("magic.legality"):
@@ -238,12 +242,13 @@ func evaluate_wild_surge(
 	if is_arcane_biome:
 		base_chance = BASE_WILD_SURGE_CHANCE + (0.05 if bool(recipe.get("profane", false)) else 0.0)
 	var chance := clampf(base_chance * knob_wild_surges, 0.0, 1.0)
-	var roll := RealmRng.draw_f01(world_seed, slot, RealmRng.STREAM_MAG_SURGE, tick, use_seq)
+	var mag_seed := RealmRng.salt_seed(world_seed, rng_salt_mag)
+	var roll := RealmRng.draw_f01(mag_seed, slot, RealmRng.STREAM_MAG_SURGE, tick, use_seq)
 	var surged := chance > 0.0 and roll < chance
 	var surge_kind := ""
 	if surged:
 		var k_idx := RealmRng.draw_int_range(
-			world_seed,
+			mag_seed,
 			slot,
 			RealmRng.STREAM_MAG_SURGE,
 			tick,
@@ -379,7 +384,8 @@ func execute_on_site(
 	var bl_scale := float(knobs.get("magic.backlash", 1.0))
 	if will_over > 0.0 and bl_scale > 0.0:
 		var chance := clampf((will_over / max_will) * 2.0 * bl_scale, 0.0, 1.0)
-		var roll := RealmRng.draw_f01(world_seed, slot, RealmRng.STREAM_MAG_BACKLASH, region.tick, _next_cast_seq)
+		var mag_seed_bl := RealmRng.salt_seed(world_seed, rng_salt_mag)
+		var roll := RealmRng.draw_f01(mag_seed_bl, slot, RealmRng.STREAM_MAG_BACKLASH, region.tick, _next_cast_seq)
 		if roll < chance:
 			backlashed = true
 			_apply_backlash_to_actor(site, cmd.actor_id, sub, cause)

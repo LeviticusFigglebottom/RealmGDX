@@ -238,6 +238,27 @@ static func draw_u64(world_seed: int, entity_id: int, stream: int, key: int, n: 
 	return splitmix64(h ^ n)
 
 
+## Sanitises a schema u32 domain salt override (0..4294967295); non-finite / negative -> 0.
+static func sanitize_salt(raw: Variant) -> int:
+	if (raw is bool) or not (raw is int or raw is float):
+		return 0
+	var fv := float(raw)
+	if not is_finite(fv) or fv <= 0.0:
+		return 0
+	if fv >= float(MASK_32):
+		return MASK_32
+	return int(round(fv)) & MASK_32
+
+
+## Pure stateless per-domain salt mixer (SIM_CONTRACT §4.1 / §13.2.2).
+## Strictly returns `world_seed` unchanged when `(salt & 0xFFFFFFFF) == 0`, preserving bit-identical defaults.
+static func salt_seed(world_seed: int, salt: int) -> int:
+	var s32: int = salt & MASK_32
+	if s32 == 0:
+		return world_seed
+	return splitmix64(world_seed ^ ((s32 << 32) ^ (s32 * 0x9e3779b1)))
+
+
 ## Deterministic uniform float in [0.0, 1.0).
 static func draw_f01(world_seed: int, entity_id: int, stream: int, key: int, n: int = 0) -> float:
 	var u := draw_u64(world_seed, entity_id, stream, key, n)

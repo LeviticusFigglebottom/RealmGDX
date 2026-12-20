@@ -61,6 +61,7 @@ const VENUE_MULTS := {
 
 var world_seed: int = 1
 var gamble_luck: float = 1.0
+var rng_salt_plr: int = 0
 var _slots: Dictionary = {}   # valid player_slot (0..254) -> slot state Dictionary
 
 
@@ -73,6 +74,8 @@ func apply_knobs(overrides: Dictionary) -> void:
 		return
 	if overrides.has("player.gamble_luck"):
 		gamble_luck = clampf(_finite_float(overrides["player.gamble_luck"], 1.0), 0.0, 2.0)
+	if overrides.has("rng.salt.plr"):
+		rng_salt_plr = RealmRng.sanitize_salt(overrides["rng.salt.plr"])
 
 
 static func is_valid_slot(player_slot: int) -> bool:
@@ -584,20 +587,21 @@ func play_bone_dice(
 
 	# Canonical fair 2d6 rolls via RealmRng.STREAM_PLR_GAMBLE
 	var eid := RealmRng.hash_string("dice:%d:%d" % [player_slot, opponent_id])
-	var d1 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 0, 1, 6)
-	var d2 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 1, 1, 6)
+	var plr_seed := RealmRng.salt_seed(world_seed, rng_salt_plr)
+	var d1 := RealmRng.draw_int_range(plr_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 0, 1, 6)
+	var d2 := RealmRng.draw_int_range(plr_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 1, 1, 6)
 	var total := d1 + d2
-	var opp_d1 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 2, 1, 6)
-	var opp_d2 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 3, 1, 6)
+	var opp_d1 := RealmRng.draw_int_range(plr_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 2, 1, 6)
+	var opp_d2 := RealmRng.draw_int_range(plr_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 3, 1, 6)
 	var opp_total := opp_d1 + opp_d2
 
 	var scored := _score_bone_dice(target_call, total, opp_total, wager_cp)
 	if absf(gamble_luck - 1.0) > 1e-6:
 		var edge := clampf(absf(gamble_luck - 1.0), 0.0, 1.0)
-		var luck_roll := RealmRng.draw_f01(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 4)
+		var luck_roll := RealmRng.draw_f01(plr_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 4)
 		if luck_roll < edge * 0.65:
-			var alt_d1 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 5, 1, 6)
-			var alt_d2 := RealmRng.draw_int_range(world_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 6, 1, 6)
+			var alt_d1 := RealmRng.draw_int_range(plr_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 5, 1, 6)
+			var alt_d2 := RealmRng.draw_int_range(plr_seed, eid, RealmRng.STREAM_PLR_GAMBLE, round_id, 6, 1, 6)
 			var alt_total := alt_d1 + alt_d2
 			var alt_scored := _score_bone_dice(target_call, alt_total, opp_total, wager_cp)
 			if gamble_luck > 1.0 and int(alt_scored["net_cp"]) > int(scored["net_cp"]):

@@ -92,6 +92,7 @@ $godotSuites = @(
     @{ Name = "test_config_live_wave8b_world_rules"; Script = "res://tests/config_live/test_config_live_wave8b_world_rules.gd" },
     @{ Name = "test_config_live_wave9_society_factions"; Script = "res://tests/config_live/test_config_live_wave9_society_factions.gd" },
     @{ Name = "test_config_live_wave10_culture_biomes_world"; Script = "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd" },
+    @{ Name = "test_config_live_wave12_rng_salts"; Script = "res://tests/config_live/test_config_live_wave12_rng_salts.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
     @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },

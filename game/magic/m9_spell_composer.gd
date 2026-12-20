@@ -78,6 +78,7 @@ var backlash_scale := 1.0
 var enabled_schools: Array[String] = ["heat", "cold", "charge", "water", "earth", "rot", "sanctity"]
 var profane_allowed: bool = true
 var spellmaking_mode: String = "free"
+var rng_salt_mag: int = 0
 
 # Optional audio integration (non-owning)
 var sound_bank: SoundBank = null
@@ -519,6 +520,8 @@ func configure(opts: Dictionary) -> Dictionary:
 		if not (raw_sm in VALID_SPELLMAKING_MODES):
 			return {"ok": false, "error": "invalid_spellmaking_mode", "mode": raw_sm}
 		spellmaking_mode = raw_sm
+	if opts.has("rng.salt.mag"):
+		rng_salt_mag = RealmRng.sanitize_salt(opts["rng.salt.mag"])
 	return {
 		"ok": true,
 		"cost_scale": cost_scale,
@@ -890,7 +893,8 @@ func cast_spell(
 	var backlash_chance := 0.0
 	if float(st["will_debt"]) > 0.0 and backlash_scale > 0.0:
 		backlash_chance = clampf((float(st["will_debt"]) / maxf(1.0, max_will)) * 2.0 * backlash_scale, 0.0, 1.0)
-		var roll := RealmRng.draw_f01(world_seed, slot, RealmRng.STREAM_MAG_BACKLASH, current_tick, _next_cast_seq)
+		var mag_seed := RealmRng.salt_seed(world_seed, rng_salt_mag)
+		var roll := RealmRng.draw_f01(mag_seed, slot, RealmRng.STREAM_MAG_BACKLASH, current_tick, _next_cast_seq)
 		if roll < backlash_chance:
 			backlashed = true
 			st["backlashes"] = int(st["backlashes"]) + 1

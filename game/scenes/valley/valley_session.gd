@@ -1379,21 +1379,22 @@ func perform_gather_action(player_slot: int, kind: String, args: Dictionary = {}
 	if biome == "":
 		biome = "temperate_meadow"
 	var ent := (player_slot + 1) * 10007 + (biome.hash() & 0xFFFF)
+	var plr_seed := RealmRng.salt_seed(world_seed, RealmRng.sanitize_salt(ov.get("rng.salt.plr", 0)))
 	var item_id := "herbs"
 	var base_qty := 1
 	if kind == "mine":
 		var tier := clampi(int(args.get("tool_tier", 1)), 1, 4)
 		var ores := ["stone_ore", "iron_ore", "copper_ore", "coal_seam"]  # theme-lint: ok (SgSession gather resource id)
-		item_id = String(ores[RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, ores.size() - 1)])
-		base_qty = RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 1 + tier)
+		item_id = String(ores[RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, ores.size() - 1)])
+		base_qty = RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 1 + tier)
 	elif kind == "hunt":
 		var drops := ["venison", "pelt", "boar_meat", "tallow"]
-		item_id = String(drops[RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, drops.size() - 1)])
-		base_qty = RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
+		item_id = String(drops[RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, drops.size() - 1)])
+		base_qty = RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
 	else:
 		var flora := ["herbs", "mushrooms", "wild_berries", "resin_bark"]
-		item_id = String(flora[RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, flora.size() - 1)])
-		base_qty = RealmRng.draw_int_range(world_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
+		item_id = String(flora[RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 1, 0, flora.size() - 1)])
+		base_qty = RealmRng.draw_int_range(plr_seed, ent, RealmRng.STREAM_PLR_GATHER, seq, 2, 1, 3)
 	var qty := 0 if yield_mult <= 0.0 else maxi(1, int(round(float(base_qty) * yield_mult)))
 	if qty > 0:
 		sg._credit_item(player_slot, item_id, qty)

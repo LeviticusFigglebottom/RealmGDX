@@ -4216,8 +4216,10 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave12_rng_salts.gd"
+      ]
     },
     {
       "key": "rng.salt.trv",
@@ -4249,8 +4251,10 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave12_rng_salts.gd"
+      ]
     },
     {
       "key": "quests.reward_scale",
@@ -5919,8 +5923,10 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave12_rng_salts.gd"
+      ]
     },
     {
       "key": "rng.salt.plr",
@@ -5936,8 +5942,10 @@
         0,
         4294967295
       ],
-      "reach": "pending",
-      "reach_waits_on": "a Chronicle system that draws on it (25 years of history are the same either way, and so are 180 days with a player joined)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_wave12_rng_salts.gd"
+      ]
     },
     {
       "key": "world.generator",

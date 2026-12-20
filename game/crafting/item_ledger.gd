@@ -60,6 +60,8 @@ var knob_settlement_item_cap: int = 8
 var knob_regional_spread: float = 1.0
 var knob_resource_personality: float = 1.0
 var knob_lore_density: float = 1.0
+var rng_salt_cnt: int = 0
+var rng_salt_crf: int = 0
 
 var _slots: Dictionary = {}              # player_slot: int -> SlotState Dictionary
 var _settlement_promoted_items: Dictionary = {}  # settlement_id: int -> Array[int] (LRU oldest first)
@@ -202,6 +204,10 @@ func apply_knobs(overrides: Dictionary) -> void:
 		var ld_v: Variant = overrides["crafting.lore_density"]
 		if CraftingData.is_finite_number(ld_v):
 			knob_lore_density = clampf(float(ld_v), 0.0, 3.0)
+	if overrides.has("rng.salt.cnt"):
+		rng_salt_cnt = RealmRng.sanitize_salt(overrides["rng.salt.cnt"])
+	if overrides.has("rng.salt.crf"):
+		rng_salt_crf = RealmRng.sanitize_salt(overrides["rng.salt.crf"])
 
 
 func compute_regional_profile_delta(base_delta: float) -> float:
@@ -603,7 +609,7 @@ func _cmd_forge_item(player_slot: int, st: Dictionary, args: Dictionary) -> Dict
 	var st_chk := _enforce_station_requirement("forge", args, spec)
 	if not bool(st_chk["ok"]):
 		return st_chk
-	spec["world_seed"] = world_seed
+	spec["world_seed"] = RealmRng.salt_seed(world_seed, rng_salt_crf)
 	spec["crafter_id"] = int(st["person_id"])
 	spec["craft_serial"] = int(st["craft_serial"]) + 1
 	if not spec.has("culture"):
@@ -677,8 +683,9 @@ func _cmd_cook_dish(player_slot: int, st: Dictionary, args: Dictionary) -> Dicti
 
 	st["meal_serial"] = int(st["meal_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
+	var crf_seed := RealmRng.salt_seed(world_seed, rng_salt_crf)
 	var item := ItemModel.create_cooked(data, iid, spec, prof, {
-		"world_seed": world_seed,
+		"world_seed": crf_seed,
 		"maker_id": int(st["person_id"]),
 		"maker_name": String(st["name"]),
 		"origin_settlement": String(args.get("settlement", st["settlement"])),
@@ -710,8 +717,9 @@ func _cmd_brew_potion(player_slot: int, st: Dictionary, args: Dictionary) -> Dic
 
 	st["craft_serial"] = int(st["craft_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
+	var crf_seed := RealmRng.salt_seed(world_seed, rng_salt_crf)
 	var item := ItemModel.create_alchemical(data, iid, spec, prof, {
-		"world_seed": world_seed,
+		"world_seed": crf_seed,
 		"maker_id": int(st["person_id"]),
 		"maker_name": String(st["name"]),
 		"origin_settlement": String(args.get("settlement", st["settlement"])),
@@ -735,7 +743,8 @@ func _cmd_add_loot_hoard(player_slot: int, st: Dictionary, args: Dictionary) -> 
 		return {"ok": false, "error": "invalid loot_richness %s" % str(rich_v)}
 	var cur_seq := int(st.get("next_item_seq", 1))
 	var preview_id_base := (RealmRng.draw_u64(world_seed, player_slot + 1, RealmRng.STREAM_SYS_ID_SALT, cur_seq, lair_id) & 0x0000ffffffffffff)
-	var rolled := LootRoller.roll_hoard(data, hoard_id, world_seed, lair_id, biome,
+	var cnt_seed := RealmRng.salt_seed(world_seed, rng_salt_cnt)
+	var rolled := LootRoller.roll_hoard(data, hoard_id, cnt_seed, lair_id, biome,
 			String(args.get("origin_settlement", st["settlement"])), current_year, current_tick, {
 				"loot_richness": float(rich_v),
 				"looter_id": int(st["person_id"]),

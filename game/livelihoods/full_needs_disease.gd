@@ -80,6 +80,7 @@ var world_seed: int = 1
 var mode: StringName = MODE_FULL
 var disease_virulence: float = 1.0
 var systems_plague_enabled: bool = true
+var rng_salt_plr: int = 0
 var needs_sim: NeedsSim
 var notice_feed: NoticeFeed = null
 var _slots: Dictionary = {}   # valid player_slot (0..254) -> Dictionary
@@ -99,6 +100,8 @@ func apply_knobs(overrides: Dictionary) -> void:
 		disease_virulence = clampf(_finite_float(overrides["people.disease_virulence"], 1.0), 0.0, 3.0)
 	if overrides.has("systems.plague"):
 		systems_plague_enabled = bool(overrides["systems.plague"])
+	if overrides.has("rng.salt.plr"):
+		rng_salt_plr = RealmRng.sanitize_salt(overrides["rng.salt.plr"])
 
 
 static func is_valid_slot(player_slot: int) -> bool:
@@ -370,7 +373,8 @@ func expose_slot(player_slot: int, disease_id: String, probability: float, tick:
 	if p <= 0.0:
 		return {"ok": true, "contracted": false, "reason": "resisted"}
 	var eid := RealmRng.hash_string("dis:%d:%s" % [player_slot, disease_id])
-	var hit := RealmRng.draw_chance(world_seed, eid, RealmRng.STREAM_PLR_DISEASE, tick, 0, p)
+	var plr_seed := RealmRng.salt_seed(world_seed, rng_salt_plr)
+	var hit := RealmRng.draw_chance(plr_seed, eid, RealmRng.STREAM_PLR_DISEASE, tick, 0, p)
 	if not hit:
 		return {"ok": true, "contracted": false, "reason": "resisted"}
 	diseases[disease_id] = {
