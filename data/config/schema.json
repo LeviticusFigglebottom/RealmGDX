@@ -6534,7 +6534,9 @@
         "hamlet_7",
         "hamlet_8"
       ],
-      "scope": "player"
+      "scope": "player",
+      "reach": "pending",
+      "reach_waits_on": "the region reads it via journey_start.gd and test_settlement_start proves it when REALM_REGION=1 and data/world/journey_starts.json opens the country; hidden until the PC lead turns the region on by default"
     }
   ],
   "rng_streams": [

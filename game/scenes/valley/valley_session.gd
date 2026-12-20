@@ -101,6 +101,10 @@ var sim_router: _SimRouter = null
 var _quest_data_theme_id: String = ""
 var music_director: AdaptiveMusicDirector = null
 var _owns_music_director: bool = false
+## Site dungeons (docs/slice/site-dungeons/WIRING.md items 1-4): cached live Chronicle / region roster
+## and per-(slot, site_id) notice-surfacing dedup ledger (pure headless; no 3D or rendering).
+var site_dungeon_roster: Dictionary = {}
+var _site_dungeon_hooks_surfaced: Dictionary = {}
 
 
 func _init() -> void:
@@ -115,6 +119,8 @@ func _init() -> void:
 func release() -> void:
 	_p5_jobs.clear()
 	_p5_stop_pump()
+	site_dungeon_roster = {}
+	_site_dungeon_hooks_surfaced = {}
 	if music_director != null and is_instance_valid(music_director):
 		if _owns_music_director:
 			music_director.teardown(true)
@@ -156,6 +162,9 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	_register_session_subsystems()
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
+	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
+	site_dungeon_roster = {}
+	_site_dungeon_hooks_surfaced = {}
 
 
 func _wire_live_hooks() -> void:
@@ -1820,6 +1829,12 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var pre_econ_slots := {}
 	for p_s in surfaces._players.keys():
 		pre_econ_slots[int(p_s)] = _econ_adapter.to_dict(int(p_s))
+	var pre_sd_save := SiteDungeonSave.of(self)
+	var pre_sd_shared: Dictionary = pre_sd_save.save_shared_dict() if pre_sd_save != null else {}
+	var pre_sd_slots := {}
+	if pre_sd_save != null:
+		for sd_sl in pre_sd_save.slots.keys():
+			pre_sd_slots[int(sd_sl)] = pre_sd_save.to_dict(int(sd_sl))
 
 	var load_opts := opts.duplicate(true)
 	if not load_opts.has("schema_path"):
@@ -1894,6 +1909,15 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		_econ_adapter.load_shared_dict(pre_econ_shared)
 		for p_s: int in pre_econ_slots.keys():
 			_econ_adapter.from_dict(p_s, pre_econ_slots[p_s])
+		var rb_sd := SiteDungeonSave.of(self)
+		if rb_sd != null:
+			rb_sd.load_shared_dict(pre_sd_shared)
+			var cur_sd_slots := rb_sd.slots.keys().duplicate()
+			for cur_sl in cur_sd_slots:
+				if not pre_sd_slots.has(int(cur_sl)):
+					rb_sd.slots.erase(int(cur_sl))
+			for pre_sl: int in pre_sd_slots.keys():
+				rb_sd.from_dict(pre_sl, pre_sd_slots[pre_sl])
 		_econ_adapter.clear_staged_load()
 		_valley_adapter.clear_staged_load()
 		player_save.begin_staged_load()
@@ -2031,6 +2055,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
+	site_dungeon_roster = {}
+	_site_dungeon_hooks_surfaced = {}
 
 	var chunk_tags: Array[String] = []
 	for ch_v in env.get("chunks", []):
@@ -2047,6 +2073,189 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		"tick": int(chronicle.call(&"get_tick")),
 		"date": String(chronicle.call(&"get_date")),
 		"envelope": env,
+	}
+
+
+## Site dungeons (docs/slice/site-dungeons/WIRING.md items 1-4): resolves all 6 `dungeon.*` knobs from the
+## session's config overrides and builds (or returns the cached) SiteDungeonRoster from Chronicle's live
+## `get_sites()` rows or an explicit `region_plan`. Pure headless; zero 3D or rendering state.
+func ensure_site_dungeon_roster(region_plan: Dictionary = {}, force_rebuild: bool = false) -> Dictionary:
+	if not force_rebuild and not site_dungeon_roster.is_empty() and region_plan.is_empty():
+		return site_dungeon_roster
+	var knobs := DungeonRoster.resolve_knobs(_JourneyKnobs.overrides_of(self))
+	if not region_plan.is_empty():
+		site_dungeon_roster = SiteDungeonRoster.from_region_plan(region_plan, knobs)
+		return site_dungeon_roster
+	if chronicle != null and chronicle.has_method(&"get_sites"):
+		var world := {}
+		if chronicle.has_method(&"get_realms"):
+			world["realms"] = chronicle.call(&"get_realms")
+		if chronicle.has_method(&"get_settlements"):
+			world["settlements"] = chronicle.call(&"get_settlements")
+		if chronicle.has_method(&"get_year"):
+			world["year"] = int(chronicle.call(&"get_year"))
+		site_dungeon_roster = SiteDungeonRoster.from_chronicle(chronicle, knobs, world)
+	return site_dungeon_roster
+
+
+## Returns SiteDungeonStory.hooks(plan, near) for `site_id`, or {} if not in the active roster.
+func site_dungeon_hooks(site_id: String, region_plan: Dictionary = {}) -> Dictionary:
+	var roster := ensure_site_dungeon_roster(region_plan)
+	var plans: Dictionary = roster.get("plans_by_site_id", {})
+	if not plans.has(site_id):
+		return {}
+	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	return SiteDungeonStory.hooks(plans[site_id], near)
+
+
+## Pushes simmer notices for every roster dungeon linked to a settlement into `player_slot`'s NoticeFeed
+## (WIRING.md item 3). Deduplicated per `(player_slot, site_id)` so repeated calls never spam duplicates.
+func surface_site_dungeon_hooks(player_slot: int, region_plan: Dictionary = {}) -> int:
+	var roster := ensure_site_dungeon_roster(region_plan)
+	if notice_feed == null or not notice_feed.has_slot(player_slot):
+		return 0
+	var plans: Dictionary = roster.get("plans_by_site_id", {})
+	var nears: Dictionary = roster.get("near_by_site_id", {})
+	var ids: Array = plans.keys()
+	ids.sort()
+	var now_tick := _current_chronicle_tick()
+	var p_setl := int(slot_locations.get(player_slot, active_settlement_id))
+	var pushed := 0
+	for id_v: Variant in ids:
+		var sid := String(id_v)
+		var dedup_key := "%d:%s" % [player_slot, sid]
+		if _site_dungeon_hooks_surfaced.has(dedup_key):
+			continue
+		var h := SiteDungeonStory.hooks(plans[sid], nears.get(sid, {}))
+		if int(h.get("settlement_id", 0)) == 0:
+			continue
+		var notice_rec: Dictionary = h.get("notice", {})
+		var c: Dictionary = (notice_rec.get("ctx", {}) as Dictionary).duplicate(true)
+		c["tick"] = now_tick
+		c["now_ms"] = now_tick * 1000
+		c["event_id"] = int((sid.hash() & 0x7FFFFFFF) ^ now_tick)
+		c["player_settlement_id"] = p_setl
+		c["in_settlement"] = p_setl == int(h.get("settlement_id", 0))
+		notice_feed.push_situation(
+			player_slot,
+			String(notice_rec.get("situation_kind", "threat")),
+			String(notice_rec.get("stage", "simmer")),
+			c
+		)
+		_site_dungeon_hooks_surfaced[dedup_key] = true
+		pushed += 1
+	return pushed
+
+
+func _emit_site_dungeon_hook_records(player_slot: int, records: Array, site_id: String, salt: int = 0) -> int:
+	var dispatched := 0
+	var now_tick := _current_chronicle_tick()
+	var p_setl := int(slot_locations.get(player_slot, active_settlement_id))
+	var idx := 0
+	for rec_v: Variant in records:
+		if not (rec_v is Dictionary):
+			continue
+		var rec: Dictionary = rec_v
+		if rec.has("op") and String(rec["op"]) == "add_journal":
+			if surfaces != null and surfaces.has_player(player_slot):
+				var args: Dictionary = (rec.get("args", {}) as Dictionary).duplicate(true)
+				if surfaces.submit(player_slot, &"add_journal", args) == "":
+					surfaces.flush()
+					dispatched += 1
+		elif rec.has("call") and notice_feed != null and notice_feed.has_slot(player_slot):
+			var c: Dictionary = (rec.get("ctx", {}) as Dictionary).duplicate(true)
+			c["tick"] = now_tick
+			c["now_ms"] = now_tick * 1000
+			c["event_id"] = int(((site_id.hash() ^ (salt * 31) ^ idx) & 0x7FFFFFFF) ^ now_tick)
+			c["player_settlement_id"] = p_setl
+			c["witnessed"] = true
+			var fn_name := String(rec["call"])
+			if fn_name == "push_event":
+				notice_feed.push_event(player_slot, String(rec.get("kind", "")), c)
+				dispatched += 1
+			elif fn_name == "push_deed":
+				notice_feed.push_deed(player_slot, String(rec.get("kind", "")), c)
+				dispatched += 1
+			elif fn_name == "push_situation":
+				notice_feed.push_situation(player_slot, String(rec.get("situation_kind", "threat")), String(rec.get("stage", "closed")), c)
+				dispatched += 1
+		idx += 1
+	return dispatched
+
+
+## Applies a site-dungeon gameplay mutation for `player_slot` on `SiteDungeonSave` and fires the matching
+## `SiteDungeonStory.hooks` notices, deeds, and journal entries (WIRING.md item 4). Pure backend; zero 3D.
+func record_site_dungeon_progress(
+	player_slot: int,
+	site_id: String,
+	action: String,
+	arg: Variant = "",
+	region_plan: Dictionary = {}
+) -> Dictionary:
+	var save := SiteDungeonSave.of(self)
+	if save == null:
+		return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "SiteDungeonSave unavailable"}
+	var roster := ensure_site_dungeon_roster(region_plan)
+	var plans: Dictionary = roster.get("plans_by_site_id", {})
+	var plan: Dictionary = plans.get(site_id, {})
+	var near: Dictionary = (roster.get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	var res: Dictionary
+	match action:
+		"take_errand":
+			res = save.set_stage(player_slot, site_id, "open")
+		"take_key":
+			res = save.take_key(player_slot, site_id, String(arg))
+		"open_lock":
+			res = save.open_lock(player_slot, site_id, String(arg))
+		"find_secret":
+			res = save.find_secret(player_slot, site_id, String(arg))
+		"open_shortcut":
+			res = save.open_shortcut(player_slot, site_id)
+		"open_oneway":
+			res = save.open_oneway(player_slot, site_id, String(arg))
+		"spring_trap":
+			res = save.spring_trap(site_id, String(arg))
+		"loot_reward":
+			res = save.loot_reward(player_slot, site_id, String(arg), plan)
+		"slay":
+			res = save.slay(player_slot, site_id, String(arg), plan)
+		"visit_level":
+			res = save.visit_level(player_slot, site_id, int(arg))
+		_:
+			return {"ok": false, "first": false, "events": [], "hooks_fired": 0, "error": "unknown action: %s" % action}
+
+	var hooks_fired := 0
+	if bool(res.get("ok", false)) and not plan.is_empty():
+		var h := SiteDungeonStory.hooks(plan, near)
+		if action == "take_errand" and bool(res.get("first", false)):
+			var j_open: Variant = (h.get("journal", {}) as Dictionary).get("open", null)
+			if j_open is Dictionary:
+				hooks_fired += _emit_site_dungeon_hook_records(player_slot, [j_open], site_id, 1)
+		var deeds_map: Dictionary = h.get("deeds", {})
+		var ev_salt := 10
+		for ev_v: Variant in res.get("events", []):
+			var ev := String(ev_v)
+			var deed_key := ""
+			if ev == "boss_slain":
+				deed_key = "boss_slain"
+			elif ev == "cleared":
+				deed_key = "dungeon_cleared"
+				save.set_stage(player_slot, site_id, "done")
+			elif ev == "looted":
+				deed_key = "dungeon_looted"
+			elif ev == "secret_found":
+				deed_key = "secret_found"
+			if deed_key != "" and deeds_map.has(deed_key):
+				hooks_fired += _emit_site_dungeon_hook_records(player_slot, deeds_map[deed_key], site_id, ev_salt)
+			ev_salt += 1
+
+	return {
+		"ok": bool(res.get("ok", false)),
+		"first": bool(res.get("first", false)),
+		"events": (res.get("events", []) as Array).duplicate(),
+		"hooks_fired": hooks_fired,
+		"site_id": site_id,
+		"action": action,
 	}
 
 

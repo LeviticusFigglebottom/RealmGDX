@@ -280,7 +280,10 @@ static func _from_world(atlas: Dictionary, knobs: Dictionary, source: String) ->
 static func _merged(st: Dictionary, desc: Dictionary) -> Dictionary:
 	var m := desc.duplicate()
 	for k: Variant in st.keys():
-		m[k] = st[k]
+		var v: Variant = st[k]
+		if m.has(k) and m[k] is String and String(m[k]) != "" and not (v is String and String(v) != ""):
+			continue
+		m[k] = v
 	return m
 
 
@@ -387,10 +390,12 @@ static func kind_of(rec: Dictionary) -> String:
 static func near_reasons(settlement: Dictionary, history: Array) -> Array:
 	var NR: Dictionary = SiteDungeonStory._d(SiteDungeonStory.text(), "near_reasons")
 	var keys: Array = []
-	var fr := String(settlement.get("founding_reason", ""))
+	var fr_v: Variant = settlement.get("founding_reason", "")
+	var fr := String(fr_v) if fr_v is String else ""
 	if fr != "":
 		keys.append(fr)
-	var kid := String(settlement.get("kind_id", ""))
+	var kid_v: Variant = settlement.get("kind_id", "")
+	var kid := String(kid_v) if kid_v is String else ""
 	if kid != "":
 		keys.append("kind." + kid)
 	for flag: String in ["famine", "besieged", "ruined", "fire"]:
