@@ -1,6 +1,6 @@
 # Cloud Duet Status (Remote Linux Cloud Sessions)
 
-Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `c4eb9b3d`; docs synced).
+Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKUP_MAP.md` on branch `origin/claude/overhaul-integration` (code tip `2951c8f5`; docs synced).
 
 ## Now
 
@@ -12,6 +12,11 @@ Master in-repo handoff: `docs/CLOUD_DUET_HANDOFF.md` + `docs/CLAUDE_VISUAL_HOOKU
 | `claude/duet-{f-settlements,k-dungeons,d-entrances,config-reach,viewmodels}` | `a56b7818`, `335a6d5d`, `d4c9c7a8`, `5ce8f48b`, `240e39ff` | *(all merged into `duet-integration` `02932a72`)* | **`MERGED onto overhaul-integration (via 21eaf4d2)`** | All verified on Windows `f7b602b8` above. | Superseded by `origin/claude/overhaul-integration` (`f7b602b8`). |
 
 ## Log
+
+### 2026-12-19 ~23:25 ET — Wave 7 +30 Live Knobs (`140` Live / `198` Menu-Offered), Lazy 12-Sim `InstitutionalRealmHub`, 26th `UiPanelModel` & Certified EXE (`c1621743..2951c8f5`)
+- Wired +30 live runtime config knobs (`c1621743`): 19 monsters/weather/systems knobs (`wave7a 28/28` 2/2 byte-identical) + 11 gameplay-rules knobs (`wave7b 33/33`) -> **`140` live, `82` chronicle (`222/322` = 69% of schema!), `198` menu-offered (`0` errors, `7` W1)**; preserved 100% default byte-identity (`test_theme_fantasy_digest 4/4`).
+- Added lazy 12-sim `InstitutionalRealmHub` (`2951c8f5`: Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Intrigue Network, Noble Dynasties, Royal Assize, Arcane Academy, Cathedral Megaprojects, Travelling Troupes, Rumour Contracts, Universities) mounted on `ValleySession.ensure_institutions_hub()`, routed via `&"institution_action"`, persisted in Format-3 `RSCH` (`save_audit 458/458` OK), plus 26th `UiPanelModel` `InstitutionsRealmModel` (`2,142` G-35 strings, `l10n_lint --strict` `790` callsites `0/0`, `theme_lint 0/0` baseline `13,067` untouched, `test_institutional_realm_hub 38/38`, `test_full_production_slice_skeleton_e2e 27/27`).
+- Certified standalone Windows release package (`dist/RealmGDX-windows-x86_64.zip`, **`113.57 MB`**, `344/344` SHA-256, smoke **`8/8`**, `flow_probe` **`8/8` `0` errors**, `test_shipped_cache_fresh 2/2`, `test_m6_integrated 18,130/18,130`, `test_m14_ship_quality 235/235`). `main` remains frozen at `6fac1e09`; zero edits to UI Controls, 3D rigs, weapons, animations, shaders, lighting, or cameras.
 
 ### 2026-12-19 ~22:55 ET — Wave 6 Full 25-Model Skeleton, 110 Live Knobs, 11-Mirror Purse, 9-Loop Causal Ripples, 7 Format-3 Chunks, Chronicle `why()` DLLs & Certified EXE (`c4eb9b3d`)
 - Ported Chronicle C++ `theme::describe()` wording (`6eb5bf5e`: `29,439` events, `0` unworded, goldens `6/6` & `18/18` bit-exact) + rebuilt Windows debug & release Chronicle DLLs; ported `event.BanditCaptainSlain` surfacing (`872cb100`, `875c8643`: `surfacing_lint` `210` entries `0/0`, `datalint R106` `128/128` + `333` files `0/0/0`), `ValleyWorld.region_on()`, camped-cart wreck fixes (`test_ws7_economy 57/57`), and fixed 2 silently-dropped `NoticeFeed` calls (`voxel_breach_sim 24/24`).
