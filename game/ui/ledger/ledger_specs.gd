@@ -34,6 +34,13 @@ const RealmArtisansModelT := preload("res://ui/models/realm_artisans_model.gd")
 const RealmAgrarianModelT := preload("res://ui/models/realm_agrarian_model.gd")
 const RealmCourtSpectacleModelT := preload("res://ui/models/realm_court_spectacle_model.gd")
 const WorldCodexPanelModelT := preload("res://ui/models/world_codex_panel_model.gd")
+const SettingsModsSaveModelT := preload("res://ui/models/settings_mods_save_model.gd")
+const CraftingWorkshopModelT := preload("res://ui/models/crafting_workshop_model.gd")
+const HomesteadFamilyModelT := preload("res://ui/models/homestead_family_model.gd")
+const StealthHeistModelT := preload("res://ui/models/stealth_heist_model.gd")
+const DepthRealmModelT := preload("res://ui/models/depth_realm_model.gd")
+const CourtPoliticsFaithModelT := preload("res://ui/models/court_politics_faith_model.gd")
+const TacticalCombatModelT := preload("res://ui/models/tactical_combat_model.gd")
 
 ## Chapters (the window's tabs) in order, and the pages of each in order. The order never changes with the skin.
 ## The UI kit's realm materials (game/ui/kit/ui_art.gd): written records, worked goods and arms, courts and menus.
@@ -41,9 +48,12 @@ const MAT_WRITTEN := "manuscript"
 const MAT_WORKED := "forge_iron"  # theme-lint: ok (UI realm material id, ui_art.gd)
 const MAT_REGAL := "menu_gilt"
 
-const CHAPTERS: Array[StringName] = [&"journey", &"livelihood", &"arms", &"law", &"houses"]
+const CHAPTERS: Array[StringName] = [&"journey", &"livelihood", &"pursuits", &"arms", &"law", &"houses"]
 const CHAPTER_PAGES := {
-	&"journey": [&"new_journey", &"theme_choice", &"character", &"journal", &"codex", &"atlas", &"site_dungeons"],
+	&"journey": [&"new_journey", &"theme_choice", &"mods", &"character", &"journal", &"codex", &"atlas", &"site_dungeons"],
+	# Stage 3 C5 (Phase B): the worked crafts, the homestead, the quiet trades, mounts and ships, court and faith, the
+	# fight itself.
+	&"pursuits": [&"workshop", &"homestead", &"heist", &"depth", &"court", &"tactics"],
 	&"livelihood": [&"market", &"needs", &"camp"],
 	&"arms": [&"spells", &"war_band", &"companions"],
 	&"law": [&"law", &"civic", &"war_sea", &"election"],
@@ -79,6 +89,9 @@ static func make_model(page_id: StringName, ctx: Dictionary) -> Object:
 		&"spells":
 			var bridge: Variant = s.get(&"m9_spell_bridge") if s != null else null
 			return SpellComposerModelT.new(bridge as ValleyM9SpellBridge, slot, st)
+		&"mods":
+			# The data-pack mod manager: the host stages packs for the next start; it works on the title too (no session).
+			return SettingsModsSaveModelT.new(s, slot, st, slot == 0, String(ctx.get("mods_dir", "")))
 	if s == null:
 		return null
 	match page_id:
@@ -102,6 +115,12 @@ static func make_model(page_id: StringName, ctx: Dictionary) -> Object:
 		&"artisans": return RealmArtisansModelT.new(s, slot, st)
 		&"agrarian": return RealmAgrarianModelT.new(s, slot, st)
 		&"court_spectacle": return RealmCourtSpectacleModelT.new(s, slot, st)
+		&"workshop": return CraftingWorkshopModelT.new(s, slot, st)
+		&"homestead": return HomesteadFamilyModelT.new(s, slot, st)
+		&"heist": return StealthHeistModelT.new(s, slot, st)
+		&"depth": return DepthRealmModelT.new(s, slot, st)
+		&"court": return CourtPoliticsFaithModelT.new(s, slot, st)
+		&"tactics": return TacticalCombatModelT.new(s, slot, st)
 	return null
 
 
@@ -130,6 +149,13 @@ static func spec(page_id: StringName) -> Dictionary:
 		&"artisans": return _hub(&"artisans", "artisans", "artisan_id", ["metalwork", "kiln_glass", "fine_arts", "workshop_wares"], "worked")
 		&"agrarian": return _hub(&"agrarian", "agrarian", "agrarian_id", ["land_works", "harvest_ferment", "estate_provisions"], "worked")
 		&"court_spectacle": return _hub(&"court_spectacle", "court_spectacle", "spectacle_id", ["court_luxury", "sanctuary_retreat", "fauna_pageant"], "regal")
+		&"mods": return _mods()
+		&"workshop": return _workshop()
+		&"homestead": return _homestead()
+		&"heist": return _heist()
+		&"depth": return _depth()
+		&"court": return _court()
+		&"tactics": return _tactics()
 	return {}
 
 
@@ -534,3 +560,207 @@ static func _hub_verbs(m: Object, c: Dictionary, raw_key: String) -> Array:
 		out.append({"id": "op_%s" % op, "label": String(d.get("label", "")),
 			"call": func(mm, _cc): return mm.dispatch_action(rid, StringName(op), {})})
 	return out
+
+
+# ------------------------------------------------------------------ the mod manager (Stage 3 C5)
+
+## The data packs (DataPacks, mods/): what is installed, valid and staged for the next start, what clashes, and the
+## saves on disk. Only the host stages packs and writes the manifest; a pack change takes effect on the next start.
+static func _mods() -> Dictionary:
+	return _page(&"mods", MAT_WRITTEN, [
+		_sec("ledger.section.mods.summary", func(m): return m.summary_card(), [
+			_verb("write_mod_list", func(m, _c): return m.write_enabled_manifest(), func(c): return bool(c.get("is_host", false)) and bool(c.get("manifest_dirty", false)), {"always": true}),
+		]),
+		_sec("ledger.section.mods.packs", func(m): return m.mod_pack_cards(), [
+			_verb("turn_on", func(m, c): return m.set_pack_enabled(String(c.get("id", "")), true),
+				func(c): return not bool(c.get("enabled_staged", false)), {"enabled_when": func(c): return bool(c.get("valid", false))}),
+			_verb("turn_off", func(m, c): return m.set_pack_enabled(String(c.get("id", "")), false), func(c): return bool(c.get("enabled_staged", false))),
+		], {"empty": "ledger.empty.mods.packs"}),
+		_sec("ledger.section.mods.clashes", func(m): return m.mod_conflict_cards(), [], {"empty": "ledger.empty.mods.clashes"}),
+		_sec("ledger.section.mods.saves", func(m): return m.save_slot_cards(), [], {"empty": "ledger.empty.mods.saves"}),
+	])
+
+
+# ------------------------------------------------------------------ pursuits (Stage 3 C5, Phase B)
+
+## The workshop: every craft station and its count, the bench at work (heat, strike and finish, or stir and take off
+## the fire), the masters' commissions and the crafts kept for the skilled. Inputs a recipe needs come from the
+## stations in the world; here are the verbs that need none.
+static func _workshop() -> Dictionary:
+	return _page(&"workshop", MAT_WORKED, [
+		_sec("ledger.section.workshop.summary", func(m): return m.summary_card()),
+		_sec("ledger.section.workshop.bench", func(m): return m.interactive_session_card(), [
+			_verb("start_cooking", func(m, _c): return m.cook_start(), func(c): return _has_op(c, "cook_start")),
+			_verb("heat", func(m, _c): return m.forge_step(), func(c): return _has_op(c, "forge_step")),  # theme-lint: ok (CommandOps id)
+			_verb("strike", func(m, _c): return m.forge_strike(), func(c): return _has_op(c, "forge_strike")),  # theme-lint: ok (CommandOps id)
+			_verb("finish_work", func(m, _c): return m.forge_quench(), func(c): return _has_op(c, "forge_quench")),  # theme-lint: ok (CommandOps id)
+			_verb("simmer", func(m, _c): return m.cook_step(), func(c): return _has_op(c, "cook_step")),
+			_verb("stir", func(m, _c): return m.cook_stir(), func(c): return _has_op(c, "cook_stir")),
+			_verb("take_off_fire", func(m, _c): return m.cook_pull(), func(c): return _has_op(c, "cook_pull") and _pot_has_food(c)),
+		]),
+		_sec("ledger.section.workshop.stations", func(m): return m.station_cards(), [], {"empty": "ledger.empty.workshop.stations"}),
+		_sec("ledger.section.workshop.commissions", func(m): return m.commission_cards(), [
+			_verb("collect", func(m, c): return m.m13_collect_commission(int(c.get("commission_id", 0))), func(c): return _has_op(c, "m13_collect_commission")),
+			_verb("commission", func(m, c): return m.m13_place_commission(String(c.get("master_id", "")), String(c.get("craft", ""))), func(c): return _has_op(c, "m13_place_commission")),
+		], {"empty": "ledger.empty.workshop.commissions"}),
+		_sec("ledger.section.workshop.reserved", func(m): return m.reserved_craft_cards(), [
+			_verb("make", func(m, c): return m.m13_craft_reserved(String(c.get("craft", ""))), func(c): return _has_op(c, "m13_craft_reserved")),
+		], {"empty": "ledger.empty.workshop.reserved"}),
+		_sec("ledger.section.workshop.patterns", func(m): return m.known_pattern_cards(), [], {"empty": "ledger.empty.workshop.patterns"}),
+	])
+
+
+## The homestead: the plots and the creel, the house and its trade, the estate, the family, the pastimes.
+static func _homestead() -> Dictionary:
+	return _page(&"homestead", MAT_WORKED, [
+		_sec("ledger.section.homestead.summary", func(m): return m.summary_card()),
+		_sec("ledger.section.homestead.land", func(m): return m.farm_cards(), [
+			_verb("water", func(m, c): return m.farm_water(String(c.get("plot_id", ""))), func(c): return _has_op(c, "farm_water")),
+			_verb("harvest", func(m, c): return m.farm_harvest(String(c.get("plot_id", ""))), func(c): return _has_op(c, "farm_harvest")),
+			_verb("cast_line", func(m, _c): return m.fish_cast(), func(c): return _has_op(c, "fish_cast")),
+			_verb("salt_catch", func(m, c): return m.fish_salt(_first_catch(c)), func(c): return _has_op(c, "fish_salt") and _first_catch(c) > 0),
+		], {"empty": "ledger.empty.homestead.land"}),
+		_sec("ledger.section.homestead.house", func(m): return m.homestead_cards(), [
+			_verb("take_takings", func(m, c): return m.business_collect(String(c.get("business_id", ""))), func(c): return _has_op(c, "business_collect")),
+		], {"empty": "ledger.empty.homestead.house"}),
+		_sec("ledger.section.homestead.estate", func(m): return m.manor_card(), [
+			_verb("take_deed", func(m, c): return m.manor_acquire(_first_tier(c)), func(c): return _has_op(c, "manor_acquire") and _first_tier(c) != ""),  # theme-lint: ok (CommandOps id)
+			_verb("hire_steward", func(m, _c): return m.manor_hire(), func(c): return _has_op(c, "manor_hire")),  # theme-lint: ok (CommandOps id)
+			_verb("collect_rents", func(m, _c): return m.manor_collect(), func(c): return _has_op(c, "manor_collect")),  # theme-lint: ok (CommandOps id)
+			_verb("call_levy", func(m, _c): return m.manor_call_levy(), func(c): return _has_op(c, "manor_call_levy")),  # theme-lint: ok (CommandOps id)
+		]),
+		_sec("ledger.section.homestead.family", func(m): return m.family_cards(), [], {"empty": "ledger.empty.homestead.family"}),
+		_sec("ledger.section.homestead.pastimes", func(m): return m.pastime_cards(), [
+			_verb("perform", func(m, _c): return m.perform_act(), func(c): return _has_op(c, "perform_act")),
+		], {"empty": "ledger.empty.homestead.pastimes"}),
+	])
+
+
+## True when the pot on the bench holds something to take off the fire (an empty pot cannot be pulled).
+static func _pot_has_food(c: Dictionary) -> bool:
+	var cs: Variant = c.get("cook_session", {})
+	return cs is Dictionary and int((cs as Dictionary).get("ingredient_count", 0)) > 0
+
+
+static func _first_catch(c: Dictionary) -> int:
+	for k_v: Variant in c.get("creel", []):
+		if k_v is Dictionary and int((k_v as Dictionary).get("catch_id", 0)) > 0:
+			return int((k_v as Dictionary).catch_id)
+	return 0
+
+
+static func _first_tier(c: Dictionary) -> String:
+	for t_v: Variant in c.get("available_tiers", []):
+		if t_v is Dictionary and String((t_v as Dictionary).get("tier_id", "")) != "":
+			return String((t_v as Dictionary).tier_id)
+	return ""
+
+
+## The quiet trades: how seen and heard you are, the locks in reach (tension at the lock's own ideal torque, the
+## pick, the ward), the traps, and the pockets near you.
+static func _heist() -> Dictionary:
+	return _page(&"heist", MAT_WORKED, [
+		_sec("ledger.section.heist.senses", func(m): return m.stealth_hud_card()),
+		_sec("ledger.section.heist.locks", func(m): return m.lock_cards(), [
+			_verb("work_lock", func(m, c): return m.heist_lockpick_tension(String(c.get("lock_id", "")), 90000, int(c.get("ideal_torque_pct", 50)) * 10),
+				func(c): return _has_op(c, "heist_lockpick_tension") and bool(c.get("live", false))),
+			_verb("ready_pick", func(m, c): return m.heist_equip_pick(String(c.get("pick_tier", ""))), func(c): return _has_op(c, "heist_equip_pick") and String(c.get("pick_tier", "")) != ""),
+			_verb("test_ward", func(m, c): return m.heist_ward_check(String(c.get("lock_id", ""))), func(c): return _has_op(c, "heist_ward_check")),
+		], {"empty": "ledger.empty.heist.locks"}),
+		_sec("ledger.section.heist.traps", func(m): return m.trap_cards(), [
+			_verb("spot_trap", func(m, c): return m.heist_detect_trap(String(c.get("trap_id", ""))), func(c): return _has_op(c, "heist_detect_trap")),
+			_verb("disarm", func(m, c): return m.heist_disarm_trap(String(c.get("trap_id", ""))), func(c): return _has_op(c, "heist_disarm_trap")),
+		], {"empty": "ledger.empty.heist.traps"}),
+		_sec("ledger.section.heist.pockets", func(m): return m.pickpocket_card(), [
+			_verb("lift", func(m, c): return _lift(m, c),
+				func(c): return _has_op(c, "stealth_pickpocket") and int(_first_pocket(c)[0]) > 0),
+		]),
+	])
+
+
+static func _lift(m: Object, c: Dictionary) -> Variant:
+	var p := _first_pocket(c)
+	return m.stealth_pickpocket(int(p[0]), String(p[1]))
+
+
+## [npc_id, item_id] of the first pocket holding something, else [0, ""].
+static func _first_pocket(c: Dictionary) -> Array:
+	for p_v: Variant in c.get("pockets", []):
+		if p_v is Dictionary:
+			var ids: Array = (p_v as Dictionary).get("item_ids", [])
+			if not ids.is_empty():
+				return [int((p_v as Dictionary).get("npc_id", 0)), String(ids[0])]
+	return [0, ""]
+
+
+## Mounts and ships and holdings: grooming and shoeing, calming a mount, the ship's bailing and tack, a holding's
+## garrison.
+static func _depth() -> Dictionary:
+	return _page(&"depth", MAT_WORKED, [
+		_sec("ledger.section.depth.summary", func(m): return m.summary_card()),
+		_sec("ledger.section.depth.mounts", func(m): return m.mount_cards(), [
+			_verb("groom", func(m, c): return m.stables_groom(int(c.get("mount_id", 0))), func(c): return _has_op(c, "stables_groom")),
+			_verb("shoe", func(m, c): return m.stables_shoe(int(c.get("mount_id", 0))), func(c): return _has_op(c, "stables_shoe")),
+			_verb("calm", func(m, _c): return m.m13_calm_mount(), func(c): return _has_op(c, "m13_calm_mount")),
+		], {"empty": "ledger.empty.depth.mounts"}),
+		_sec("ledger.section.depth.ships", func(m): return m.naval_cards(), [
+			_verb("bail", func(m, c): return m.m13_ship_bail(int(c.get("ship_id", 0))), func(c): return _has_op(c, "m13_ship_bail")),
+			_verb("tack", func(m, c): return m.m13_ship_tack(int(c.get("ship_id", 0))), func(c): return _has_op(c, "m13_ship_tack")),
+		], {"empty": "ledger.empty.depth.ships"}),
+		_sec("ledger.section.depth.holdings", func(m): return m.lordship_cards(), [
+			_verb("raise_garrison", func(m, c): return m.m13_lord_garrison(int(c.get("settlement_id", 0)), 1), func(c): return _has_op(c, "m13_lord_garrison")),
+		], {"empty": "ledger.empty.depth.holdings"}),
+	])
+
+
+## Court and faith: the notables and their ambitions, the plots forming (learn, join, expose, warn), the faiths, the
+## mind arts, the oaths, the sky.
+static func _court() -> Dictionary:
+	return _page(&"court", MAT_REGAL, [
+		_sec("ledger.section.court.summary", func(m): return m.summary_card()),
+		_sec("ledger.section.court.plots", func(m): return m.plot_cards(), [
+			_verb("learn_secret", func(m, c): return m.discover_plot_secret(int(c.get("plot_id", 0))), func(c): return not bool(c.get("secret_known", false))),
+			_verb("join_plot", func(m, c): return m.join_plot(int(c.get("plot_id", 0))), func(c): return bool(c.get("secret_known", false)) and not bool(c.get("slot_joined", false))),
+			_verb("expose_plot", func(m, c): return m.expose_plot(int(c.get("plot_id", 0))), func(c): return bool(c.get("secret_known", false))),
+			_verb("warn_target", func(m, c): return m.warn_plot_target(int(c.get("plot_id", 0))), func(c): return bool(c.get("secret_known", false)) and not bool(c.get("slot_warned", false))),
+		], {"empty": "ledger.empty.court.plots"}),
+		_sec("ledger.section.court.notables", func(m): return m.notable_cards(8), [
+			_verb("back_ambition", func(m, c): return m.back_ambition(int(c.get("notable_id", 0)), _open_ambition(c)), func(c): return _open_ambition(c) != ""),
+		], {"empty": "ledger.empty.court.notables"}),
+		_sec("ledger.section.court.faiths", func(m): return m.faith_cards(), [], {"empty": "ledger.empty.court.faiths"}),
+		_sec("ledger.section.court.mind", func(m): return m.mind_magic_card()),
+		_sec("ledger.section.court.sky", func(m): return m.astronomy_card(), [
+			_verb("watch_the_sky", func(m, _c): return m.advance_astronomy(), null, {"always": true}),
+		]),
+	])
+
+
+static func _open_ambition(c: Dictionary) -> String:
+	for a_v: Variant in c.get("ambitions", []):
+		if a_v is Dictionary and not bool((a_v as Dictionary).get("blocked", false)) and String((a_v as Dictionary).get("state", "")) != "done":
+			return String((a_v as Dictionary).get("id", ""))
+	return ""
+
+
+## The fight: stance and style, the great foes (engage, strike, parry the warned blow, claim what they guarded), the
+## lairs, the mechanisms, the wild and its spoor, the marks of a hard childhood.
+static func _tactics() -> Dictionary:
+	return _page(&"tactics", MAT_WORKED, [
+		_sec("ledger.section.tactics.stance", func(m): return m.combat_stance_card(), [
+			_verb("stance_guard", func(m, _c): return m.set_combat_stance("guard"), func(c): return String(c.get("stance", "")) != "guard"),
+			_verb("stance_flow", func(m, _c): return m.set_combat_stance("flow"), func(c): return String(c.get("stance", "")) != "flow"),
+			_verb("stance_press", func(m, _c): return m.set_combat_stance("press"), func(c): return String(c.get("stance", "")) != "press"),
+		]),
+		_sec("ledger.section.tactics.foes", func(m): return m.boss_cards(), [
+			_verb("engage", func(m, c): return m.engage_boss(int(c.get("boss_id", 0))), func(c): return not bool(c.get("slot_engaged", false)) and not bool(c.get("defeated", false))),
+			_verb("strike", func(m, c): return m.strike_boss(int(c.get("boss_id", 0))), func(c): return bool(c.get("slot_engaged", false)) and not bool(c.get("defeated", false))),
+			_verb("parry", func(m, c): return m.parry_boss_telegraph(int(c.get("boss_id", 0)), String(c.get("telegraph_dir", ""))), func(c): return bool(c.get("telegraph_active", false))),
+			_verb("claim_relic", func(m, c): return m.claim_boss_relic(int(c.get("boss_id", 0))), func(c): return bool(c.get("relic_claimable", false))),
+		], {"empty": "ledger.empty.tactics.foes"}),
+		_sec("ledger.section.tactics.lairs", func(m): return m.lair_cards(), [
+			_verb("mark_lair", func(m, c): return m.discover_lair(int(c.get("lair_id", 0))), func(c): return not bool(c.get("discovered", false))),
+			_verb("clear_lair", func(m, c): return m.clear_lair(int(c.get("lair_id", 0))), func(c): return bool(c.get("discovered", false)) and not bool(c.get("cleared", false))),
+		], {"empty": "ledger.empty.tactics.lairs"}),
+		_sec("ledger.section.tactics.wild", func(m): return m.wildlife_cards(), [], {"empty": "ledger.empty.tactics.wild"}),
+		_sec("ledger.section.tactics.scars", func(m): return m.hardship_scars_card()),
+	])

@@ -193,6 +193,9 @@ var _load_btn: Button = null
 var _coop_btn: Button = null
 var _codex_btn: Button = null
 var _codex_link_btn: Button = null
+## Stage 3 C5: the Mod Manager (the Realm Ledger with only its mods page), from the title's Mods link.
+var _mods_link_btn: Button = null
+var mod_manager: RealmLedgerHost = null
 var _settings_btn: Button = null
 var _credits_btn: Button = null
 var _quit_btn: Button = null
@@ -689,6 +692,23 @@ func set_realm_tools_open(open_now: bool) -> bool:
 
 func toggle_realm_tools() -> bool:
 	return set_realm_tools_open(not is_realm_tools_open())
+
+
+## Opens the Mod Manager over the title: the installed data packs (valid, staged for the next start, clashing) and
+## the saves on disk, through SettingsModsSaveModel; the host (slot 0) turns packs on or off and keeps the list.
+## `mods_dir` "" = the game's own mods folder. Returns the window's host.
+func open_mod_manager(mods_dir := "") -> RealmLedgerHost:
+	if mod_manager == null or not is_instance_valid(mod_manager):
+		mod_manager = RealmLedgerHost.new()
+		mod_manager.only_pages = [&"mods"]
+		mod_manager.manage_mouse_mode = false        # the title already shows the cursor
+		add_child(mod_manager)
+		mod_manager.bind({"session": null, "mods_dir": mods_dir})
+		mod_manager.closed.connect(func(_slot: int) -> void:
+			if _mods_link_btn != null and is_instance_valid(_mods_link_btn) and _mods_link_btn.is_visible_in_tree():
+				_mods_link_btn.grab_focus())
+	mod_manager.open(&"mods")
+	return mod_manager
 
 
 func show_screen(screen_name: String) -> void:
@@ -1709,6 +1729,17 @@ func _build_title_view() -> void:
 		_play_menu_foley(&"parchment_turn")
 		show_screen(SCREEN_CODEX))
 	links.add_child(_codex_link_btn)
+
+	# Stage 3 C5: data packs are chosen before a world loads, so the title reaches the Mod Manager in release builds.
+	_mods_link_btn = Button.new()
+	_mods_link_btn.name = "ModsLinkButton"
+	_mods_link_btn.text = UiPanelModel.shared_strings().tr_key("title.mods_link")
+	_mods_link_btn.tooltip_text = UiPanelModel.shared_strings().tr_key("title.mods_link_hint")
+	_mods_link_btn.theme_type_variation = &"TextLinkButton"
+	_mods_link_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"parchment_turn")
+		open_mod_manager())
+	links.add_child(_mods_link_btn)
 
 	_credits_link_btn = Button.new()
 	_credits_link_btn.name = "CreditsLinkButton"

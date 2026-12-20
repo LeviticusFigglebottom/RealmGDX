@@ -6,7 +6,7 @@ extends Control
 ## realm material: written records on the manuscript leaf, worked goods and arms on forged iron, courts and houses
 ## on gilt.
 ##
-##   Window tabs:  the chapters (Journey, Livelihood, Arms, Law and court, Realm houses), in a fixed order.
+##   Window tabs:  the chapters (Journey, Livelihood, Pursuits, Arms, Law and court, Realm houses), in a fixed order.
 ##   Left leaf:    the chapter's index: one plaque per page, the open one marked by a word and a mark, not colour.
 ##   Right leaf:   the open page (LedgerPage), scrolled inside its own recess.
 ##
@@ -42,6 +42,9 @@ var manage_mouse_mode := true
 var input_enabled := true
 ## Embedded (contact sheets, tests of several slots side by side): no scrim.
 var embed_mode := false
+## When set, the ledger shows only these pages (and the chapters that hold them): the title's Mod Manager is the
+## ledger with only its mods page. Set before the first open.
+var only_pages: Array[StringName] = []
 
 var _ctx: Dictionary = {}
 var _strings: UiStrings = null
@@ -112,7 +115,7 @@ func window() -> UiWindowT:
 func get_page(page_id: StringName) -> LedgerPage:
 	if _pages.has(page_id):
 		return _pages[page_id]
-	if not (page_id in Specs.page_ids()):
+	if not _allowed(page_id):
 		return null
 	_build()
 	var m: Object = model_of(page_id)
@@ -137,8 +140,10 @@ func model_of(page_id: StringName) -> Object:
 ## Opens the ledger at `page_id` (or the last open page, or the first page of the first chapter).
 func open(page_id: StringName = &"") -> bool:
 	_build()
+	if not only_pages.is_empty() and not (_chapter in _chapters()):
+		_chapter = _chapters()[0] if not _chapters().is_empty() else _chapter
 	var pid := page_id if page_id != &"" else (_page_id if _page_id != &"" else _first_page(_chapter))
-	if not (pid in Specs.page_ids()):
+	if not _allowed(pid):
 		return false
 	var was := _open
 	_open = true
@@ -169,9 +174,10 @@ func toggle(page_id: StringName = &"") -> bool:
 
 ## Turns to the next (+1) or previous (-1) chapter, wrapping, and opens its first page.
 func cycle_chapter(delta: int) -> StringName:
-	var i := Specs.CHAPTERS.find(_chapter)
-	var n := Specs.CHAPTERS.size()
-	var ch: StringName = Specs.CHAPTERS[posmod(i + delta, n)]
+	var chs := _chapters()
+	var i := chs.find(_chapter)
+	var n := chs.size()
+	var ch: StringName = chs[posmod(i + delta, n)]
 	_show_page(_first_page(ch))
 	return ch
 
@@ -225,8 +231,29 @@ func _build() -> void:
 
 
 func _first_page(ch: StringName) -> StringName:
-	var pages: Array = Specs.CHAPTER_PAGES.get(ch, [])
+	var pages := _pages_of(ch)
 	return pages[0] if not pages.is_empty() else &""
+
+
+func _allowed(page_id: StringName) -> bool:
+	return page_id in Specs.page_ids() and (only_pages.is_empty() or page_id in only_pages)
+
+
+## The chapters shown: every chapter, or (only_pages) those holding a page shown.
+func _chapters() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for ch: StringName in Specs.CHAPTERS:
+		if not _pages_of(ch).is_empty():
+			out.append(ch)
+	return out
+
+
+func _pages_of(ch: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for pid_v: Variant in Specs.CHAPTER_PAGES.get(ch, []):
+		if _allowed(StringName(pid_v)):
+			out.append(StringName(pid_v))
+	return out
 
 
 func _t(key: String) -> String:
@@ -235,7 +262,7 @@ func _t(key: String) -> String:
 
 func _sync_tabs() -> void:
 	var tabs: Array = []
-	for ch: StringName in Specs.CHAPTERS:
+	for ch: StringName in _chapters():
 		tabs.append({"id": String(ch), "text": _t("ledger.chapter.%s" % ch)})
 	_win.set_tabs(tabs, String(_chapter))
 
@@ -273,8 +300,7 @@ func _sync_index() -> void:
 		_index_list.remove_child(ch)
 		ch.queue_free()
 	var mark: String = UiPanelModel.STATUS["active"]["mark"]
-	for pid_v: Variant in Specs.CHAPTER_PAGES.get(_chapter, []):
-		var pid: StringName = pid_v
+	for pid: StringName in _pages_of(_chapter):
 		var b := Button.new()
 		b.name = "Index_%s" % pid
 		var title := _t("ledger.page.%s.title" % pid)
