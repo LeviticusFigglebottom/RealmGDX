@@ -4,6 +4,7 @@
 //   [3] No T_NULL raw Good indices leak into Situation.subjects[] or EK_SITUATION_OPENED.actors[].
 //   [4] DEED_ESCORT_CARAVAN & DEED_RAID_CARAVAN enforce SIM_CONTRACT §6.8 idle/return invariants,
 //       reject PO_IDLE caravans (no infinite wealth/fame/raid exploit), and escort raises settlement safety.
+//   [5] Every event the simulation emits has a sentence in theme::describe (why() never shows "kind 24").
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -13,6 +14,7 @@
 #include "knobs.h"
 #include "m4_views.h"
 #include "situations.h"
+#include "theme.h"
 
 using namespace chr;
 
@@ -502,6 +504,47 @@ void test_bug4_caravan_deeds() {
               std::to_string((long long)(ch.world().person(plr).wealth >> 16)));
     }
 }
+
+// ---- [5] theme::describe words every emitted event: why() chains (Chronicle.why) quote it, and an event with no
+// sentence read "EVENT     kind 24" (EK_ARMY_RAISED) in the player's Chronicle. Presentation only: no digest reads it.
+void test_bug5_every_event_has_a_sentence() {
+    const char* presets[] = {"old_empire", "shattered_provinces", "dark_age"};
+    int unworded = 0;
+    size_t events = 0;
+    std::string first;
+    std::vector<int> kinds_unworded;
+    bool saw_army = false;
+    for (const char* name : presets) {
+        Knobs k;
+        std::string err;
+        if (!k.load(kSchema, std::string("../data/config/presets/") + name + ".json", {}, err)) {
+            check(false, "B5 knobs", err);
+            return;
+        }
+        Chronicle ch(nullptr, 64);
+        if (!ch.create(k, 1)) { check(false, "B5 create", name); return; }
+        ch.run_until(40 * TICKS_PER_YEAR, nullptr);
+        const World& w = ch.world();
+        for (const Event& e : w.events) {
+            ++events;
+            if (e.kind == EK_ARMY_RAISED) saw_army = true;
+            const std::string d = theme::describe(w, e);
+            if (d.rfind("EVENT     kind ", 0) == 0) {
+                bool seen = false;
+                for (int x : kinds_unworded) seen = seen || x == (int)e.kind;
+                if (!seen) kinds_unworded.push_back((int)e.kind);
+                if (!unworded++) first = std::string(name) + " event #" + std::to_string(id_serial(e.id)) + " kind " + std::to_string(e.kind);
+            }
+        }
+    }
+    check(saw_army, "B5 an army is raised in 40 years of the three presets (the case that read \"kind 24\")");
+    check(unworded == 0, "B5 every emitted event has a sentence",
+          "events=" + std::to_string(events) + " unworded=" + std::to_string(unworded) + (first.empty() ? "" : " first=" + first) + [&] {
+              std::string ks;
+              for (int x : kinds_unworded) ks += (ks.empty() ? " kinds=" : ",") + std::to_string(x);
+              return ks;
+          }());
+}
 } // namespace
 
 int main() {
@@ -509,6 +552,7 @@ int main() {
     test_bug2_delta_atomicity();
     test_bug3_no_tnull_subjects();
     test_bug4_caravan_deeds();
+    test_bug5_every_event_has_a_sentence();
     std::printf("M4_REGRESSIONS: %s (%d failure(s))\n", g_fails == 0 ? "ALL PASS" : "FAIL", g_fails);
     return g_fails == 0 ? 0 : 1;
 }

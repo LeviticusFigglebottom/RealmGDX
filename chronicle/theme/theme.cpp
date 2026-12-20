@@ -113,6 +113,21 @@ std::string describe(const World& w, const Event& e) {
     case EK_FELL_IN_BATTLE: std::snprintf(b, sizeof b, "FALLEN    %s (%s) falls leading the host of %s", person_name(w, A(0)).c_str(),
                                           role_name((TagId)e.payload[1]), realm_name(w, A(1)).c_str()); break;
     case EK_CAPITAL_MOVED: std::snprintf(b, sizeof b, "COURT     %s moves its court to %s", realm_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
+    // Events that once fell through to "EVENT     kind N" (why() chains quote them; presentation only, no digest reads it).
+    case EK_FOUNDED: std::snprintf(b, sizeof b, "FOUNDED   %s is founded at %s under %s", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(),
+                                   person_name(w, A(1)).c_str()); break;
+    case EK_OFFICE_GRANTED: {
+        EntityId seat = (e.place && id_type(e.place) == T_PROVINCE && id_index(e.place) < w.provinces.size()) ? w.province(e.place).capital : e.place;
+        std::snprintf(b, sizeof b, "OFFICE    %s is given the lands of %s by %s", person_name(w, A(0)).c_str(), town(w, seat).c_str(),
+                      realm_name(w, A(1)).c_str());
+        break;
+    }
+    case EK_ARMY_RAISED: std::snprintf(b, sizeof b, "ARMY      %s raises a host of %lld at %s", realm_name(w, A(0)).c_str(), (long long)e.payload[0],
+                                       town(w, e.place).c_str()); break;
+    case EK_ARMY_DISBANDED: std::snprintf(b, sizeof b, "ARMY      the host of %s breaks up", realm_name(w, A(0)).c_str()); break;
+    case EK_PLOT_FORMED: std::snprintf(b, sizeof b, "PLOT      %s begins to plot against %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_PLOT_JOINED: std::snprintf(b, sizeof b, "PLOT      %s joins a plot in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
+    case EK_PLOT_ABANDONED: std::snprintf(b, sizeof b, "PLOT      %s gives up a plot in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_DEBUG_NUDGE: std::snprintf(b, sizeof b, "NUDGE     %s: %s %+lld", person_name(w, A(0)).c_str(), kTrait[e.payload[0] & 7], (long long)e.payload[1]); break;
     case EK_MARRIED: std::snprintf(b, sizeof b, "MARRIAGE  %s weds %s at %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(), town(w, e.place).c_str()); break;
     case EK_MARRIAGE_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are bound by marriage", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
