@@ -26,10 +26,10 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-20 ~22:33 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~15:29 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`956538e5`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`61344e4c`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -43,19 +43,22 @@
 | C7 | Player words in the valley; Realm Ledger in the pause menu | **DONE** | `00bc62ce` | [NEEDS PC GPU SCREENSHOTS] the pause menu with its new entry. |
 | C8 | Site dungeon occupants fight, drop loot and stay slain; site pools hold water | **DONE** | `00b423a2` | [NEEDS PC GPU REVIEW] site occupants (rigs, crowds, placement) and pool water under Vulkan; seed 1 cuts no pool into a mounted level, so SM11 checks a laid basin. |
 | C9 | Developer keys off the Controls page and the frame-time readout off F12 in a release build | **DONE** | `956538e5` | [NEEDS PC CHECK] a release export (`template_release`) shows the Controls page without developer keys and F12 does nothing; headless tests force the switch off but do not export. |
+| C10 | The owner's vision as the north star; a world vitality soak | **DONE** | `aca5ac58` | None for the PC. |
+| C11 | Living politics on any map keeps every New Journey world alive | **DONE** | `61344e4c` | **[PC MERGE GATE] rebuild the Windows `chronicle` DLLs (debug + release) from this source before running anything on Windows: the old DLLs refuse the 323-knob schema.** |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
 
 ### §5.2.S3 Left for the PC (only these; everything else in Stage 3 is wired and tested on Linux)
-1. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager and the pause menu's Realm Ledger entry (C1, C5, C7).
-2. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
-3. **GPU review:** Site dungeon levels under Vulkan: mesh, materials, lights, the occupants' rigs and placement, and pool water (C3, C8). Also time the 1-3 s main-thread build when a level was not prefetched.
-4. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
-5. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
-6. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
-7. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
-8. **Decision for the user:** Keep or hide the 23 New Journey advanced settings (asked Dec 20, no answer yet).
+1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C11 the schema has 323 knobs and the old DLLs refuse it. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd`.
+2. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager and the pause menu's Realm Ledger entry (C1, C5, C7).
+3. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
+4. **GPU review:** Site dungeon levels under Vulkan: mesh, materials, lights, the occupants' rigs and placement, and pool water (C3, C8). Also time the 1-3 s main-thread build when a level was not prefetched.
+5. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
+6. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
+7. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
+8. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
+9. **Decision for the user:** Keep or hide the 23 New Journey advanced settings (asked Dec 20, no answer yet).
 
 - `WorldSetupModel` stays without a Ledger page on purpose: the title's New Journey wizard already does its job with its own code.
 
@@ -87,6 +90,12 @@
 - **C9 (`956538e5`):** Settings > Controls listed all 37 developer actions to the player (scene jumps, deed keys, render feature toggles). A release build now lists none of them except photo mode, relabelled "Photo Mode" and listed under Camera; a debug build still lists them all. The F12 performance readout follows the same developer switch as the console.
   - Verified on Linux: `test_valley_player_words` 4/4 (W4 release path with DevGate forced off), `test_m6_integrated` 18204/18204, `test_input_and_prefs_wiring` 32/32, `test_unified_playable_audit` 28/28, `test_unified_m9_m14_playable` 32/32, `test_wave7_perf_certification` 32/32, `test_wave8_hud_perf_l10n` 32/32, `test_screen_jargon_scrub` 43/43, `test_overhaul_p1_ui_detox` 20/20, `test_m7_screens` 28/28, `test_ten_screens_host` 19/19, panel models 13/13 and 25/25, release_pkg pytest 20/20, lints 0.
   - [NEEDS PC CHECK] a release export (`template_release`) shows the Controls page without developer keys and F12 does nothing; headless tests force the switch off but do not export.
+- **C10 (`aca5ac58`):** `docs/VISION.md` restates the owner's direction of 2026-12-20 (customizable modular worlds, experience presets, custom or preset characters, guided beginning with a mount or sandbox, arrive in history or take over anyone alive, strategy-depth realms and economies, people with feelings, and the rule that keeps it a game). Ten pillars with what "done" means, measurable bands for no convergence, no stall, no blow-up and "you matter", and a status table that every session keeps. `tools/world_vitality/world_vitality.py` measures the bands on `chronicle_cli`.
+  - Verified on Linux: Soak runs recorded in `docs/WORLD_VITALITY.md`.
+  - None for the PC.
+- **C11 (`61344e4c`):** New knob `politics.model` (auto | living; id 322, appended). `living` runs the v2 politics (uprisings, wars for a few towns, the share cap in play, levies) on the classic map; New Journey hands it to every new world; `auto` keeps classic bit-exact (36/36 event logs identical; goldens re-blessed hash-only). An imperial court's extra strength wanes after 150 years. Vitality soak (6 presets x 10 seeds x 300 years): 0 of 6 presets within every band before, 6 of 6 now.
+  - Verified on Linux: `test_world_living_politics` 8/8 (new, CI-registered), chronicle goldens 6/6 + long 18/18, data_tools 70/70, overhaul 69/69, config suites, m6_integrated 18222/18222, unified audit 28/28, release readiness 24/24, launcher 32/32, full_world_integration 50/50.
+  - **[PC MERGE GATE] rebuild the Windows `chronicle` DLLs (debug + release) from this source before running anything on Windows: the old DLLs refuse the 323-knob schema.**
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -98,6 +107,7 @@
 - **2026-12-20 ~22:14 UTC:** C8 done: site dungeon occupants fight, drop loot and stay slain; site pools hold water (`00b423a2`). Next: sweep the remaining player-facing screens for developer wording.
 - **2026-12-20 ~22:33 UTC:** C9 done: a release build keeps developer keys off the Controls page and the frame-time readout off F12 (`956538e5`). Next: tighten the handoff so it lists only PC-only gaps.
 - **2026-12-20 ~22:33 UTC:** Handoff tightened: one list of what only the PC can do (GPU review, Windows checks, held branches, one open decision); stale C4/C5 notes superseded by C6 corrected.
+- **2026-12-21 ~15:29 UTC:** C10+C11 done: VISION.md and the vitality soak (`aca5ac58`); living politics keeps every New Journey world alive, 6 of 6 presets within every band (`61344e4c`). Next: the v2 map's population decline, then the pillar audit (start modes, presets, characters).
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
