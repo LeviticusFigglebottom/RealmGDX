@@ -198,6 +198,7 @@ $godotSuites = @(
     @{ Name = "test_world_living_politics"; Script = "res://tests/config_live/test_world_living_politics.gd" },
     @{ Name = "test_takeover_anyone"; Script = "res://tests/slice_ws1/test_takeover_anyone.gd" },
     @{ Name = "test_journey_experiences"; Script = "res://tests/slice_ws1/test_journey_experiences.gd" },
+    @{ Name = "test_creator_pregens"; Script = "res://people/creator/tests/test_creator_pregens.gd" },
     @{ Name = "test_valley_spell_hud"; Script = "res://scenes/valley/tests/test_valley_spell_hud.gd" },
     # ws6b: MatterWatch moves a fire to where it burns now (the bucket crew throws at it).
     @{ Name = "test_matter_watch_moves"; Script = "res://matter/tests/test_matter_watch_moves.gd" },

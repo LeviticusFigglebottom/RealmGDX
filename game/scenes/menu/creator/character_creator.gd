@@ -517,7 +517,31 @@ func randomise_appearance(seed_val: int) -> void:
 	_rebuild_page()
 
 
+## VISION P3: takes ready-made character `id` whole (name, face, lifepath, discipline) and shows its summary; every
+## page can still change it.
+func apply_pregen(id: String) -> void:
+	var c := CreatorRules.pregen_creator(id)
+	if c.is_empty():
+		return
+	creator = c
+	_refresh_preview(true)
+	set_page("summary")
+
+
 func _build_look() -> void:
+	var pregens := CreatorRules.pregens()
+	if not pregens.is_empty():
+		_left.add_child(_label("Ready-made characters", &"SectionLabel"))
+		var gr := HFlowContainer.new()
+		gr.name = "PregenRow"
+		gr.add_theme_constant_override(&"h_separation", 8)
+		gr.add_theme_constant_override(&"v_separation", 8)
+		_left.add_child(gr)
+		for p: Dictionary in pregens:
+			var gid := String(p.get("id", ""))
+			gr.add_child(_button("Pregen_%s" % gid, "%s, %s" % [String(p.get("name", "")), String(p.get("title", ""))],
+				String(p.get("pitch", "")), func() -> void: apply_pregen(gid)))
+		_left.add_child(_label("Or make your own", &"SubtitleLabel"))
 	_left.add_child(_label("Begin from a face", &"SectionLabel"))
 	var pr := HFlowContainer.new()
 	pr.name = "PresetRow"
