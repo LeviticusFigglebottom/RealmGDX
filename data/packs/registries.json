@@ -3152,6 +3152,30 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.valley_family",
+   "match": "ai/valley_family.json",
+   "collections": [
+    {
+     "path": "gifts",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "cost_cp"
+     ]
+    },
+    {
+     "path": "pets.strays",
+     "kind": "list",
+     "key": "pet_id",
+     "required": [
+      "pet_id",
+      "sim_kind"
+     ]
+    }
+   ]
   }
  ]
 }

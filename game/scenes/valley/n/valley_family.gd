@@ -11,7 +11,7 @@ extends Node3D
 ## Where the player meets it:
 ##   - talk: a resident who is free to be courted shows "Court <name>" in the talk menu (ValleyTalk, two one-line
 ##     hooks); walks and gifts once a day each, their traits weigh them; refusals; proposing at approval 80;
-##   - the green: the day after a yes, between 08:00 and 20:00, the interact key on the green holds the wedding; the
+##   - the green: the day after a yes, between 07:00 and 20:00, the interact key on the green holds the wedding; the
 ##     spouse moves in where the player lives (the Flagon, or the home a home lane gives through `player_home_lot`);
 ##   - children come over the days (bounded), the eldest is the heir; the spouse's "Our family" topic names an heir
 ##     or hands the family's road on; with combat.permadeath the player's death hands it on (the heir plays on, with
@@ -125,12 +125,12 @@ func day() -> int:
 	return int(s.chronicle.call(&"get_tick")) / 1440
 
 
-## The valley's hour as its people live it (the residents' clock, which follows the living clock); else the sky's.
+## The valley's hour by the Chronicle's tick (the same clock `day()` reads; a night's rest sets both it and the sky).
 func minute_of_day() -> int:
-	var ai: Variant = host.get("ai_director") if host != null else null
-	if ai is AiDirector and (ai as AiDirector).clock != null:
-		return (ai as AiDirector).clock.minute_of_day()
-	return FlagonDoor.valley_minute_of_day(host)
+	var s := _session()
+	if s == null or s.chronicle == null:
+		return FlagonDoor.valley_minute_of_day(host)
+	return posmod(int(s.chronicle.call(&"get_tick")), 1440)
 
 
 func _seed() -> int:
@@ -894,7 +894,7 @@ func adopt(slot: int, stray_id: String) -> Dictionary:
 	var sd := _stray(stray_id)
 	if sd.is_empty() or pets(slot).has(String(sd["pet_id"])):
 		return {"ok": false, "error": "no_stray"}
-	var r := submit(slot, &"pet_adopt", {"pet_id": String(sd["pet_id"]), "species": String(sd["species"]), "pet_name": String(sd["name"])})
+	var r := submit(slot, &"pet_adopt", {"pet_id": String(sd["pet_id"]), "species": String(sd["sim_kind"]), "pet_name": String(sd["name"])})
 	last_result = r
 	if bool(r.get("ok", false)):
 		var p: Dictionary = (_live_state(slot)["pets"] as Dictionary)[String(sd["pet_id"])]

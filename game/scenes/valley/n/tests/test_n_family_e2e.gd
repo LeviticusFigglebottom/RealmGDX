@@ -4,7 +4,7 @@ extends SceneTree
 ## -> the Living Valley. From there only player commands: teleport/face the player, the real InputMap actions through
 ## Input.parse_input_event (interact, call_horse), the talk menu's and the cards' choices through the functions their
 ## buttons call (ValleyTalk.choose, ValleyFamily.card_choose), and the night's rest at the Flagon (the interact key by
-## its door) or the living clock running on to move time. No sim state is written by the test.
+## its door) to move time. No sim state is written by the test.
 ##   BOOT     the family node stands in the valley: the dice table, the performer's barrel and two strays by the Flagon,
 ##            on the ground; the lineage carries the player's own name
 ##   COURT    a resident's talk menu offers "Court <name>"; walks and gifts once a day each; a second walk the same
@@ -136,15 +136,6 @@ func _rest(lv: LivingValley) -> int:
 	return vf.day() - d0
 
 
-## The living clock runs on (as it does while the player waits) by `minutes`.
-func _wait_minutes(lv: LivingValley, minutes: int) -> void:
-	var clock: Variant = lv.living_clock
-	if clock is LivingClock:
-		(clock as LivingClock).advance_minutes(minutes)
-		(clock as LivingClock).flush_jobs()
-	await _frames(4)
-
-
 func _agent(lv: LivingValley, key: String) -> ValleyResidents.Agent:
 	var r := lv.ai_director.residents if lv.ai_director != null else null
 	return r.agent(key) if r != null else null
@@ -158,7 +149,7 @@ func _out(a: ValleyResidents.Agent) -> bool:
 ## with them.
 func _talk_to(lv: LivingValley, key: String) -> bool:
 	var talk := ValleyTalk.of(lv)
-	for _try in 30:
+	for _try in 6:
 		var a := _agent(lv, key)
 		if _out(a):
 			var off := Vector3(0.9, 0.0, 0.0)
@@ -171,7 +162,7 @@ func _talk_to(lv: LivingValley, key: String) -> bool:
 				talk.choose("farewell")
 				talk.close()
 				await _frames(2)
-		await _wait_minutes(lv, 30)
+		await _frames(20)
 	return false
 
 
@@ -348,8 +339,7 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	_stand(lv, vf.green_pos)
 	await _frames(2)
 	_ok("WED", "the same day the green has no wedding yet", not vf.wedding_open(slot))
-	await _rest(lv)
-	await _wait_minutes(lv, 120)
+	await _rest(lv)            # wakes at 07:00: the green is open for a wedding from then until 20:00
 	_stand(lv, vf.green_pos + Vector3(0.5, 0, 0.5))
 	await _frames(3)
 	_ok("WED", "the green prompts the wedding", vf.prompt_for(slot).contains(ValleyFamily.word("prompt_wedding")), vf.prompt_for(slot))

@@ -26,7 +26,7 @@ reconcile, the causal ripples).
   Inside: walk out together (once a day), give one of three gifts for copper (once a day; their favourite by role
   is loved, a greedy-poled resident dislikes one), ask to marry at approval 80. Traits (kind, loyal, greedy poles)
   shift each step; some folk (20 %, RealmRng by world and resident) are simply not looking and say so.
-- **Wedding**: the day after a yes, 08:00-20:00, the interact key on the green (`anchors.green_centre`, 4 m) opens
+- **Wedding**: the day after a yes, 07:00-20:00, the interact key on the green (`anchors.green_centre`, 4 m) opens
   "The wedding on the green"; the vows marry them in the sim, set the store's spouse field and spouse bond, push a
   notice, and the spouse moves in where the player lives: the Flagon (`sunken_flagon_tavern` home lot) or a home lane's
   `ValleyHome.player_home_lot(slot)` when one exists (not pushed yet by part `home`; read at runtime).
@@ -78,5 +78,5 @@ children's and the parent's Person rows save with the town's people (`ValleyPeop
 
 1. Belorgard, the Flagon's forecourt, evening (18:00-21:00): the dice table and the barrel either side of the door
    (6 m out, 4 m to each side), the strays 9 m along the front.
-2. A resident in talk with the **Court** row; then the green at 10:00 the day after a proposal, the wedding card.
+2. A resident in talk with the **Court** row; then the green at 07:00-10:00 the day after a proposal, the wedding card.
 3. The hound at the player's heel on the road; press the whistle 25 m away.
