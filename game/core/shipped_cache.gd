@@ -22,6 +22,7 @@ const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
 ## Folders under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never shipped).
+const THEMES_DIR := "themes"
 const DATA_SKIP := ["themes/fantasy/dungeons"]   # theme-lint: ok (a folder left out of the cache key, not theme content read)
 
 static var _data_key := ""
@@ -90,6 +91,11 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
 		if DATA_SKIP.has(rel.path_join(sub)):
+			continue
+		# Only the default theme's folder is part of the key: the shipped generators read the default theme, and
+		# another theme's documents reach the key through DataPacks.content_key() when that theme is active. So a
+		# second theme added to data/themes/ leaves the default journey's shipped caches valid (B5).
+		if rel == THEMES_DIR and sub != ThemeData.DEFAULT_ID:
 			continue
 		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
 

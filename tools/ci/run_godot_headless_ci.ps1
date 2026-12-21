@@ -57,6 +57,11 @@ $godotSuites = @(
     # c-theme: quest, rumour-contract and chronicle-tag text under fantasy is byte-identical to the producers before their
     # tables moved to data/themes/fantasy/ (digests taken on integration 11bc98df; ~1 min, boots a Chronicle).
     @{ Name = "test_theme_fantasy_digest"; Script = "res://themes/tests/test_theme_fantasy_digest.gd" },
+    # cloud T theme (B5): the second theme from New Journey to the walked world by player commands: its Setting button,
+    # its words, its own building types, its data-defined builder op, barter, its quest, save/load (~3-4 min, boots a valley).
+    @{ Name = "test_b5_second_theme_journey"; Script = "res://themes/tests/test_b5_second_theme_journey.gd" },
+    # M10: a live ValleySession under the data theme data/themes/prehistoric, barter quotes, Format-3 save/reload (~1 min).
+    @{ Name = "test_m10_prehistoric_session_e2e"; Script = "res://themes/tests/test_m10_prehistoric_session_e2e.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one

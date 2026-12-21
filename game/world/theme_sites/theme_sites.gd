@@ -62,6 +62,8 @@ static func of(valley: Node) -> ThemeSites:
 
 ## The active theme's site list ([] when it ships none).
 static func site_specs() -> Array:
+	if not ThemeSitesLedger.theme_ships(SITES_DOC):
+		return []
 	var doc := ThemeData.table(SITES_DOC)
 	var arr: Variant = doc.get("sites", [])
 	return arr if arr is Array else []

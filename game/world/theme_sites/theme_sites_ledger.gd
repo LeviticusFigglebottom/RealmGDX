@@ -58,7 +58,13 @@ static func load_active_pack() -> Dictionary:
 
 ## The active theme's exchange rule (`economy/exchange.json`), {} when it has none.
 static func exchange_rule() -> Dictionary:
-	return ThemeData.table(EXCHANGE_DOC)
+	return ThemeData.table(EXCHANGE_DOC) if theme_ships(EXCHANGE_DOC) else {}
+
+
+## True when the active theme (or the default theme it falls back to) ships `sub`: asked before reading an
+## optional theme document, so a theme without it is quietly left alone.
+static func theme_ships(sub: String) -> bool:
+	return FileAccess.file_exists(DataRoot.path(ThemeData.resolve_rel(sub)))
 
 
 static func is_barter() -> bool:

@@ -37,15 +37,14 @@ var _active_theme_id: String = ""
 
 
 ## The game's theme registry, built one way for every caller (menu, world HUD, theme-choice model, launcher):
-## the default theme's pack (its adapter, `FantasyThemeAdapter`), then every data theme with a manifest
-## `data/themes/<id>/theme.json`, then every script pack `res://themes/<id>/<id>_pack.gd` that can register itself
-## and is not registered yet. The default theme is left active. No theme but the default is named in code: a new
-## theme is a folder. `op_registry` (optional) also gets each data theme's builder ops.
+## the default theme's script pack first, then every data theme with a manifest `data/themes/<id>/theme.json`, then
+## every other script pack. A script pack is `res://themes/<id>/<id>_pack.gd` or `<id>_adapter.gd` with a static
+## `build_pack()` (or, for a `_pack.gd`, `register_into(registry)`); it is loaded by path, so core imports no theme class. The default
+## theme is left active. No theme but the default is named in code: a new theme is a folder. `op_registry`
+## (optional) also gets each data theme's builder ops.
 static func build_default(op_registry: ThemeOpRegistry = null) -> ThemeRegistry:
 	var reg := ThemeRegistry.new()
-	var fpack := FantasyThemeAdapter.build_pack()
-	if not fpack.is_empty():
-		reg.register_pack(fpack)
+	reg._register_script_pack(ThemeData.DEFAULT_ID)
 	for id: String in data_theme_ids():
 		if reg.has_pack(id):
 			continue
@@ -57,22 +56,31 @@ static func build_default(op_registry: ThemeOpRegistry = null) -> ThemeRegistry:
 	var script_ids := Array(DirAccess.get_directories_at("res://themes"))
 	script_ids.sort()
 	for id_v: Variant in script_ids:
-		var id := String(id_v)
-		var spath := "res://themes/%s/%s_pack.gd" % [id, id]
-		if reg.has_pack(id) or not ResourceLoader.exists(spath):
+		if not reg.has_pack(String(id_v)):
+			reg._register_script_pack(String(id_v))
+	if reg.has_pack(ThemeData.DEFAULT_ID):
+		reg.switch_theme(ThemeData.DEFAULT_ID)
+	return reg
+
+
+func _register_script_pack(id: String) -> void:
+	for suffix: String in ["pack", "adapter"]:
+		var spath := "res://themes/%s/%s_%s.gd" % [id, id, suffix]
+		if not ResourceLoader.exists(spath):
 			continue
 		var scr: Variant = ResourceLoader.load(spath)
 		if not (scr is Script):
 			continue
-		if (scr as Script).has_method(&"register_into"):
-			(scr as Script).call(&"register_into", reg)
-		elif (scr as Script).has_method(&"build_pack"):
+		# `build_pack()` (a pack built in code) first; else a `<id>_pack.gd`'s `register_into(ThemeRegistry)`. An
+		# adapter's own `register_into` registers builder ops (ThemeOpRegistry), so it is not called here.
+		if (scr as Script).has_method(&"build_pack"):
 			var sp: Variant = (scr as Script).call(&"build_pack")
 			if sp is Dictionary and not (sp as Dictionary).is_empty():
-				reg.register_pack(sp as Dictionary)
-	if reg.has_pack(ThemeData.DEFAULT_ID):
-		reg.switch_theme(ThemeData.DEFAULT_ID)
-	return reg
+				register_pack(sp as Dictionary)
+		elif suffix == "pack" and (scr as Script).has_method(&"register_into"):
+			(scr as Script).call(&"register_into", self)
+		if has_pack(id):
+			return
 
 
 ## Ids of the data themes: folders under `data/themes/` holding a `theme.json` manifest, sorted.

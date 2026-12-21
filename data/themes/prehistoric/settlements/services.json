@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-settlement-services/1",
  "theme": "prehistoric",
- "doc": "Test fixture: a second theme's stall and bed card words (barter, no coin).",
+ "doc": "The prehistoric theme's settlements/services.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
  "text": {
   "money": "%d shells",
   "buy": "Swap for %s (%d shells)",
