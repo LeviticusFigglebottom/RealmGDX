@@ -1,0 +1,100 @@
+"""B8 modding kit: the worked example pack (examples/heathland_kit) lints clean, a second pack that touches the same
+rows is reported as a conflict, and planted faults are caught (docs/MODDING.md sections 5 to 7)."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOL = os.path.dirname(HERE)
+KIT = os.path.join(TOOL, "examples", "heathland_kit")
+LINT = os.path.join(TOOL, "mod_lint.py")
+
+# The six kinds the kit adds, as (file, collection, row id).
+SIX = [
+    ("biomes/_index.json", "biomes", "ember_heath"),
+    ("cultures/_index.json", "cultures", "heathkin"),
+    ("structures/types/rural.json", "types", "peat_shed"),
+    ("quests/errands.json", "errands", "peat_for_the_hearth"),
+    ("monsters/loot.json", "items", "heath_charm"),
+    ("magic/spells.json", "spells", "peat_spark"),
+]
+
+
+def run(args, tmp_path, name="rep"):
+    out = tmp_path / (name + ".json")
+    p = subprocess.run([sys.executable, "-I", "-B", LINT, *args, "--json", str(out)], capture_output=True, text=True)
+    rep = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    return p.returncode, p.stdout + p.stderr, rep
+
+
+def copy_kit(tmp_path, pid="heathland_kit"):
+    dst = tmp_path / pid
+    shutil.copytree(KIT, dst)
+    return dst
+
+
+def write(path, doc):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc) if not isinstance(doc, str) else doc, encoding="utf-8")
+
+
+def test_kit_lints_clean_and_adds_the_six_kinds(tmp_path):
+    code, text, rep = run([KIT, "--strict"], tmp_path)
+    assert code == 0, text
+    assert "0 errors, 0 warnings, 0 conflicts between packs" in text
+    for rel, coll, rid in SIX:
+        assert any(line.strip().startswith(("add ", "add\t")) and rid in line for line in text.splitlines()), (rel, rid, text)
+    assert "add file" in text and "biomes/ember_heath.json" in text and "cultures/heathkin.json" in text
+
+
+def test_a_second_pack_on_the_same_rows_is_a_conflict(tmp_path):
+    rival = tmp_path / "rival_kit"
+    write(rival / "pack.json", {"format": "realm-pack/1", "id": "rival_kit", "name": "Rival", "version": "1.0.0", "priority": 200})
+    write(rival / "data" / "magic" / "spells.json", {"spells": [{"id": "peat_spark", "will_cost": 5}]})
+    write(rival / "data" / "quests" / "errands.json", {"errands": [{"id": "peat_for_the_hearth", "days": 2}]})
+    code, text, rep = run([KIT, str(rival)], tmp_path)
+    assert code == 0, text                                   # a conflict is reported, not refused: the later pack wins
+    assert "Conflicts between packs (2)" in text, text
+    block = text.split("Conflicts between packs")[1].split("Rejected")[0]
+    assert "peat_spark" in block and "peat_for_the_hearth" in block and "pack:rival_kit" in block and "pack:heathland_kit" in block
+    # Load order is priority, not the order given: swapping the arguments gives the same winner.
+    code2, text2, _ = run([str(rival), KIT], tmp_path, "rep2")
+    assert text2.split("Conflicts between packs")[1].split("Rejected")[0] == block
+
+
+def test_planted_bad_manifest_is_refused(tmp_path):
+    kit = copy_kit(tmp_path)
+    write(kit / "pack.json", {"format": "realm-pack/9", "id": "heathland_kit", "name": "Heathland kit"})
+    code, text, _ = run([str(kit)], tmp_path)
+    assert code != 0 and "pack.json" in text, text
+
+
+def test_planted_unknown_manifest_field_fails_strict(tmp_path):
+    kit = copy_kit(tmp_path)
+    m = json.loads((kit / "pack.json").read_text(encoding="utf-8"))
+    m["run_on_load"] = "yes"
+    write(kit / "pack.json", m)
+    code, text, _ = run([str(kit), "--strict"], tmp_path)
+    assert code != 0 and "unknown key 'run_on_load'" in text, text
+
+
+def test_planted_code_file_is_refused(tmp_path):
+    kit = copy_kit(tmp_path)
+    write(kit / "data" / "quests" / "errand_logic.gd", "extends Node\n")
+    code, text, _ = run([str(kit)], tmp_path)
+    assert code != 0 and "errand_logic.gd" in text, text
+
+
+def test_planted_id_mismatch_is_refused(tmp_path):
+    kit = copy_kit(tmp_path, "heath_kit_copy")              # folder name differs from the manifest id
+    code, text, _ = run([str(kit)], tmp_path)
+    assert code != 0 and "heath_kit_copy" in text, text
+
+
+def test_planted_row_missing_required_key_is_refused(tmp_path):
+    kit = copy_kit(tmp_path)
+    write(kit / "data" / "quests" / "errands.json", {"errands": [{"id": "no_reward", "title": "x", "objective": "y", "goal": {}}]})
+    code, text, _ = run([str(kit)], tmp_path)
+    assert code != 0 and "reward" in text, text

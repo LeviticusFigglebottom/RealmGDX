@@ -1,0 +1,6 @@
+{
+ "format": "realm-errands/1",
+ "schema_version": 1,
+ "doc": "Errands: small authored quests a data pack posts on the settlement's notice board (ValleyErrands, docs/MODDING.md). The game ships none; a pack adds rows. Row: id, title, offer, objective, done_line (the pack's own words), days (the clock shown on the board), settlement (optional valley hamlet key, default the arrival town), goal {good, count} (a market good the player brings to the board), reward {pay (money), hoard (a monsters/loot.json hoard id, rolled into the player's inventory), spell (a magic/spells.json id the player learns)}.",
+ "errands": []
+}

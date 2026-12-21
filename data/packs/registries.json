@@ -1884,6 +1884,24 @@
    ]
   },
   {
+   "id": "quests.errands",
+   "match": "quests/errands.json",
+   "collections": [
+    {
+     "path": "errands",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "title",
+      "objective",
+      "goal",
+      "reward"
+     ]
+    }
+   ]
+  },
+  {
    "id": "quests.director",
    "match": "quests/director.json",
    "collections": [

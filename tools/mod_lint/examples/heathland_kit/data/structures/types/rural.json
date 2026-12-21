@@ -1,0 +1,109 @@
+{
+ "types": [
+  {
+   "id": "peat_shed",
+   "group": "rural",
+   "role": "storage",
+   "tags": [
+    "storage",
+    "fuel",
+    "fuel_load_high"
+   ],
+   "setting": "rural",
+   "rollout": "M3",
+   "footprint_bays": [
+    [
+     5,
+     8
+    ],
+    [
+     3,
+     5
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "city"
+    ]
+   },
+   "count": {
+    "per": "farmstead",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "threshing_floor",
+     "n": 1
+    },
+    {
+     "room": "loft",
+     "n": 1
+    },
+    {
+     "room": "byre",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "threshing_doors",
+    "loading_door_hoist",
+    "yard",
+    "raised_staddle_stones"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "tall_range",
+     "aisle?"
+    ],
+    "facade_tokens": [
+     "great_door",
+     "plain",
+     "brace_l",
+     "brace_r",
+     "vent_slit"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build(tall plate)",
+     "planned:great_door",
+     "planned:aisle_posts"
+    ]
+   },
+   "function": {
+    "staff": [
+     [
+      "farmer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "dawn_dusk",
+    "player": [
+     "store_goods",
+     "sleep",
+     "set_fire"
+    ],
+    "player_detail": {
+     "store_goods": "owner",
+     "sleep": "hay, trespass"
+    }
+   },
+   "model": "barn"
+  }
+ ]
+}
