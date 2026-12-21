@@ -80,6 +80,7 @@ var wilderness_sites: ValleyWildernessSites = null
 var last_wilderness_receipt: Dictionary = {}
 var combat_encounters: ValleyCombatEncounters = null
 var weapon_loadout: WeaponLoadoutController = null
+var valley_gear: ValleyGear = null   # items lane: the slot's things in this scene (ledger -> hands, body, quick bar)
 var weapon_trail_vfx: WeaponTrailVfx = null
 var player_projectiles_root: Node3D = null
 var graphics_quality_summary: Dictionary = {}
@@ -286,6 +287,8 @@ func journey_state() -> Dictionary:
 		var op_preset := session.opening_preset_id()
 		if op_preset != "":
 			out["opening_preset"] = op_preset
+		if valley_gear != null and is_instance_valid(valley_gear) and valley_gear.ledger() != null:
+			SceneGear.remember(local_slot, valley_gear.ledger().to_slot_save_dict(local_slot))
 		if session.journey.get("creator") is Dictionary:
 			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)
 		if session.journey.get("experience") is Dictionary:
@@ -785,6 +788,9 @@ func prepare_for_teardown() -> void:
 	combat_encounters = null
 	combat_sys = null
 	weapon_loadout = null
+	if valley_gear != null and is_instance_valid(valley_gear):
+		valley_gear.free()
+	valley_gear = null
 	_equipped_world_weapon = null
 	_equipped_world_shield = null
 	_equipped_vm_weapon = null
@@ -1510,7 +1516,8 @@ func _spawn_local_player() -> void:
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
 	# P5: the character the player made (journey.creator; today's soldier hero without one).
-	var hero_desc: Dictionary = CreatorJourney.hero_desc(session_config, local_slot, session)
+	_ensure_gear()
+	var hero_desc: Dictionary = valley_gear.spawn_desc(CreatorJourney.hero_desc(session_config, local_slot, session))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
@@ -2636,6 +2643,9 @@ func interact_candidates() -> Array:
 				# Each list already holds its thing to its own radius; the rule only weighs which is looked at.
 				out.append({"id": "%s:%s" % [f[0], String(d["id"])], "kind": String(f[0]), "ref": String(d["id"]),
 					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
+	var heap := valley_gear.candidate(pos) if valley_gear != null else {}
+	if not heap.is_empty():
+		out.append(heap)
 	var door := FlagonDoor.of(self)
 	if door.at_door(pos):
 		var e := door.entry()
@@ -2723,6 +2733,8 @@ func interact_prompt() -> String:
 			return "[E] Trade" if String(sp.get("seller", "")) == "" else "[E] Trade with %s" % String(sp["seller"])
 		"talk":
 			return "[E] Talk to %s" % String(t.get("name", "them"))
+		"gear_heap":
+			return "[E] Take up %s" % String(t.get("name", "your things"))
 		"deeds_board":
 			return "[E] Read the notice board"
 		"deeds_granary":
@@ -2778,6 +2790,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return FlagonDoor.of(self).try_interact(pos)
 		"settlement_service":
 			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
+		"gear_heap":
+			return valley_gear.take_heap(String(t.ref)) > 0
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
 		"dungeon_mouth":
@@ -2970,23 +2984,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_context_interact()
 	elif _action_pressed(event, &"swap_weapon"):
 		action_cycle_weapon_slot(1)
-	elif _action_pressed(event, &"weapon_slot_1"):
-		action_select_weapon_slot(1)
-	elif _action_pressed(event, &"weapon_slot_2"):
-		action_select_weapon_slot(2)
-	elif _action_pressed(event, &"weapon_slot_3"):
-		action_select_weapon_slot(3)
-	elif _action_pressed(event, &"weapon_slot_4"):
-		action_select_weapon_slot(4)
+	elif QuickBar.cell_of_event(event) != 0:
+		action_press_quick(QuickBar.cell_of_event(event))
 	elif _action_pressed(event, &"cast_bolt"):
 		# The cast key (G, pad LB), like the staff's own attack: the readied spell, a touch up close, a bolt further off.
 		action_cast_spell()
-	elif _action_pressed(event, &"spell_slot_1"):
-		action_select_spell(0)
-	elif _action_pressed(event, &"spell_slot_2"):
-		action_select_spell(1)
-	elif _action_pressed(event, &"spell_slot_3"):
-		action_select_spell(2)
 	elif _action_pressed(event, &"spell_radial"):
 		action_select_spell(-1)
 	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_burn"):
@@ -3011,14 +3013,12 @@ func _unhandled_input(event: InputEvent) -> void:
 # ================================================================== Phase 6B Live Combat, 4-Slot Loadout, Dirty-Flag HUD & GraphicsQuality
 
 func _mount_combat_stack() -> void:
-	if weapon_loadout == null:
-		weapon_loadout = WeaponLoadoutController.new(local_slot)
-		# P5 creator: a new journey starts with the discipline's weapons (a loaded save keeps its own loadout).
-		if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
-			var cr := CreatorJourney.creator_from(session_config, session)
-			if not cr.is_empty():
-				CreatorJourney.apply_loadout(weapon_loadout, cr)
-				CreatorRules.apply_to_session(session, local_slot, cr)
+	_ensure_gear()
+	# P5 creator: the purse, the skills and the tie of a new journey's character (what he owns, StartGear gave at boot).
+	if String(session_config.get("mode", "")) == "new_game" and _initial_load_path == "":
+		var cr := CreatorJourney.creator_from(session_config, session)
+		if not cr.is_empty():
+			CreatorRules.apply_to_session(session, local_slot, cr)
 
 	player_projectiles_root = Node3D.new()
 	player_projectiles_root.name = "PlayerProjectiles"
@@ -3120,6 +3120,8 @@ func _apply_initial_graphics_quality() -> void:
 func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
 	if kind == &"winded" and hud != null:
 		hud.refuse_stamina()
+	elif kind == &"disarm" and valley_gear != null:
+		valley_gear.disarmed.call_deferred()
 
 
 func _on_player_actor_executed(cmd: GameCommand) -> void:
@@ -3143,21 +3145,36 @@ func ensure_viewmodel_attached() -> ViewModel:
 
 
 func action_select_weapon_slot(slot_num: int) -> Dictionary:
+	_ensure_gear()
+	_slot_swap_frame = Engine.get_physics_frames()
+	var v := valley_gear.gear.quick_verb(slot_num)
+	if String(v["do"]) in ["hold", "wear"]:
+		valley_gear.press(slot_num)
+	return weapon_loadout.get_active_loadout()
+
+
+## Items lane: a quick key (1 to 7), whatever the player put there: a weapon to hold or put away, a shield, bread, a spell.
+func action_press_quick(cell: int) -> Dictionary:
+	_ensure_gear()
+	_slot_swap_frame = Engine.get_physics_frames()
+	return valley_gear.press(cell)
+
+
+func _ensure_gear() -> void:
 	if weapon_loadout == null:
 		weapon_loadout = WeaponLoadoutController.new(local_slot)
-	_slot_swap_frame = Engine.get_physics_frames()
-	var st := weapon_loadout.select_slot(slot_num)
-	_apply_active_weapon_loadout_to_player(true)
-	return st
+	if valley_gear == null or not is_instance_valid(valley_gear):
+		valley_gear = ValleyGear.new()
+		add_child(valley_gear)
+		valley_gear.bind(self, local_slot)
 
 
 func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
-	if weapon_loadout == null:
-		weapon_loadout = WeaponLoadoutController.new(local_slot)
+	_ensure_gear()
 	_slot_swap_frame = Engine.get_physics_frames()
-	var st := weapon_loadout.cycle_slot(delta)
-	_apply_active_weapon_loadout_to_player(true)
-	return st
+	if valley_gear.gear.cycle(delta) != 0:
+		valley_gear.sync(true, true)
+	return weapon_loadout.get_active_loadout()
 
 
 func action_equip_weapon_in_slot(
@@ -3166,14 +3183,25 @@ func action_equip_weapon_in_slot(
 	material_tier: String = "steel",
 	shield_kind: String = ""
 ) -> Dictionary:
-	if weapon_loadout == null:
-		weapon_loadout = WeaponLoadoutController.new(local_slot)
-	var st := weapon_loadout.equip_slot(slot_num, archetype_or_id, material_tier, shield_kind)
-	if clampi(slot_num, 1, WeaponLoadoutController.SLOT_COUNT) == weapon_loadout.get_active_slot():
-		_apply_active_weapon_loadout_to_player(true)
-	else:
-		_sync_hud_weapon_bar()
-	return st
+	_ensure_gear()
+	var g := valley_gear.gear
+	var wid := String(WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(archetype_or_id, archetype_or_id))
+	var ctx := GearMaker.context(session, int(g.ledger.slot_state(local_slot).get("person_id", 0)), "middling", g.ledger.revision)
+	var it := GearMaker.make(g.ledger.data, wid, ctx, {"tier": material_tier, "focus": archetype_or_id == "spell_staff"})
+	if it == null:
+		return {}
+	var cell := clampi(slot_num, 1, WeaponLoadoutController.SLOT_COUNT)
+	var held := g.in_hand() == null or g.quick_cell_of(g.in_hand().item_id) == cell
+	var iid := int(g.ledger.add_item(local_slot, it).get("item_id", 0))
+	g.set_quick(cell, {"kind": "item", "item_id": iid})
+	if shield_kind != "":
+		var sh := GearMaker.make(g.ledger.data, String(WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(shield_kind, shield_kind)), ctx, {"tier": material_tier})
+		if sh != null:
+			g.ledger.add_item(local_slot, sh, "off_hand")
+	if held:
+		g.equip(iid, "main_hand")
+	valley_gear.sync(true, true)
+	return weapon_loadout.get_slot(cell)
 
 
 func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
@@ -3182,11 +3210,11 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	var st := weapon_loadout.get_active_loadout()
 	var mv := weapon_loadout.get_active_moveset()
 	var hands := int(mv.get("hands", 1))
-	var rig_fam: StringName = &"heavy" if hands >= 2 else &"blade"
+	var rig_fam: StringName = &"heavy" if hands >= 2 else (&"blade" if weapon_loadout.is_armed() else &"")
 
 	player_actor.family = rig_fam
 	if player_actor.fsm != null:
-		player_actor.fsm.family = rig_fam
+		player_actor.fsm.family = rig_fam if rig_fam != &"" else &"blade"     # (as RigActor.set_family)
 	if player_actor.anim != null:
 		player_actor.anim.family = rig_fam
 		player_actor.anim.shield_raised = false
@@ -3223,7 +3251,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
 		var trail_target := vm_wpn if (vm_wpn != null and player_ctrl != null and player_ctrl.view == &"fp") else world_wpn
 		weapon_trail_vfx.end_swing()
-		weapon_trail_vfx.attach_to_weapon(trail_target)
+		if trail_target != null:
+			weapon_trail_vfx.attach_to_weapon(trail_target)
 		weapon_trail_vfx.set_trail_color(mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
 
 	if play_sfx and hud_orchestrator != null:
@@ -3237,12 +3266,7 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 func _sync_hud_weapon_bar() -> void:
 	if hud == null or weapon_loadout == null:
 		return
-	var labels: Array[String] = []
-	for s in range(1, WeaponLoadoutController.SLOT_COUNT + 1):
-		var slot_d := weapon_loadout.get_slot(s)
-		labels.append(HeroPlates.short_name(String(slot_d.get("archetype", "arming_sword"))))
-	var active := weapon_loadout.get_active_loadout()
-	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, HeroPlates.title_of(active))
+	hud.set_quick_bar(QuickBar.cells(valley_gear.gear if valley_gear != null else null), HeroPlates.title_of(weapon_loadout.get_active_loadout()))
 
 
 ## The ray under the crosshair (the lens through the screen centre, either view). With no camera (headless
@@ -3949,6 +3973,8 @@ func _tick_combat_feedback(dt: float) -> void:
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
+	if valley_gear != null and String(hit_info.get("target_kind", "")) != "dummy":
+		valley_gear.on_blow_landed()
 	_deeds_presenter().on_combat_hit(hit_info)
 	if combat_feel != null:
 		# P3: a melee blow's feel is applied by action_perform_melee_swing (it knows the swing); an arrow's or a

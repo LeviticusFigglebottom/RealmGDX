@@ -556,20 +556,22 @@ const TAKEOVER_RANK: Array[String] = ["ruler", "heir", "noble", "official", "pri
 ## Trait axis words (Chronicle trait order: bold kind honest greedy pious ambitious loyal hot), high side / low side.
 const LEANING_WORDS := [["bold", "cautious"], ["kind", "hard"], ["honest", "sly"], ["greedy", "open-handed"],
 	["devout", "worldly"], ["ambitious", "content"], ["loyal", "fickle"], ["quick to anger", "slow to anger"]]
-## What a life of each standing starts with: coin, gear and the skills it has had to learn (player-facing words).
-const TAKEOVER_LOT := {
-	"ruler": [400, ["Signet Ring", "Fine Cloak", "Longsword"], {"Speech": 30, "Lore": 20, "Command": 30}],
-	"heir": [200, ["Signet Ring", "Riding Cloak", "Longsword"], {"Speech": 24, "Swords": 18, "Command": 18}],
-	"noble": [220, ["Signet Ring", "Fine Cloak", "Steel Dagger"], {"Speech": 24, "Lore": 16, "Command": 16}],
-	"official": [120, ["House Ledger", "Ink and Quills", "Steel Dagger"], {"Trade": 22, "Lore": 18, "Speech": 16}],
-	"priest": [60, ["Prayer Beads", "Censer", "Plain Robe"], {"Lore": 24, "Speech": 18, "Healing": 14}],
-	"scholar": [70, ["Books", "Ink and Quills", "Plain Robe"], {"Lore": 30, "Speech": 12}],
-	"healer": [60, ["Herb Satchel", "Bandages", "Plain Robe"], {"Healing": 28, "Lore": 14}],
-	"merchant": [180, ["Trade Ledger", "Scales", "Steel Dagger"], {"Trade": 30, "Speech": 18}],
-	"guard": [40, ["Spear", "Quilted Jack", "Whistle"], {"Polearms": 22, "Blocking": 18}],
-	"soldier": [40, ["Spear", "Shield", "Quilted Jack"], {"Polearms": 22, "Blocking": 20}],
+## What a life of each standing has had to learn (player-facing words, then the skill each one seeds). Its coin and its
+## things are StartGear's: by role, wealth and country, the same things the journey then puts in the pack.
+const TAKEOVER_SKILLS := {
+	"ruler": {"Speech": 30, "Lore": 20, "Command": 30},
+	"heir": {"Speech": 24, "Swords": 18, "Command": 18},
+	"noble": {"Speech": 24, "Lore": 16, "Command": 16},
+	"official": {"Trade": 22, "Lore": 18, "Speech": 16},
+	"priest": {"Lore": 24, "Speech": 18, "Healing": 14},
+	"scholar": {"Lore": 30, "Speech": 12},
+	"healer": {"Healing": 28, "Lore": 14},
+	"merchant": {"Trade": 30, "Speech": 18},
+	"guard": {"Polearms": 22, "Blocking": 18},
+	"soldier": {"Polearms": 22, "Blocking": 20},
 }
-const TAKEOVER_LOT_COMMON := [30, ["Work Tools", "Plain Tunic", "Knife"], {"Labour": 20, "Trade": 8}]
+const TAKEOVER_SKILLS_COMMON := {"Labour": 20, "Trade": 8}
+const SKILL_ID_OF := {"Speech": "speech", "Lore": "lore", "Trade": "trade", "Swords": "blade", "Polearms": "polearm", "Labour": "craft", "Healing": "lore"}
 
 
 ## Leanings in a few player words from a Chronicle person's traits (strongest first, |trait| >= 30, at most two).
@@ -643,10 +645,10 @@ func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id
 	var dossier := find_settlement_dossier(ch, settlement_id)
 	var sname := String(dossier["name"])
 	var role := String(who["role"])
-	var lot: Array = TAKEOVER_LOT.get(role, TAKEOVER_LOT_COMMON)
-	var gear: Array[String] = []
-	for g: Variant in lot[1]:
-		gear.append(String(g))
+	var learnt: Dictionary = TAKEOVER_SKILLS.get(role, TAKEOVER_SKILLS_COMMON)
+	var things := StartGear.plan_takeover(role, int(ch.call(&"get_seed")) if ch.has_method(&"get_seed") else 1, person_id,
+		String(dossier.get("biome", "")), String(dossier.get("culture_name", "")))
+	var gear := StartGear.words(things)
 	var lean := String(who["leanings"])
 	var nature := (" People know you as %s." % lean) if lean != "" else ""
 	var ruler := String(dossier.get("ruler_name", "the local council"))
@@ -660,10 +662,17 @@ func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id
 		"You live as %s, %s of %s, aged %d. Your household, your standing and your history are your own.%s %s" % [
 			String(who["name"]), String(who["role_word"]), sname, int(who["age"]), nature, answer],
 		"Someone who already lives here (%s, %d years)" % [String(who["role_word"]), int(who["age"])],
-		int(lot[0]), gear, (lot[2] as Dictionary).duplicate(),
+		StartGear.coin_of(role), gear, learnt.duplicate(),
 		ties,
 		"%s:take:%d" % [String(ch.state_hash()), person_id])
 	bg["takeover"] = true
+	bg["role"] = role
+	bg["things"] = things          # the journey gives exactly what the card says (StartGear.plan)
+	var ids := {}
+	for w: String in learnt:
+		if SKILL_ID_OF.has(w):
+			ids[String(SKILL_ID_OF[w])] = maxi(int(ids.get(String(SKILL_ID_OF[w]), 0)), int(learnt[w]))
+	bg["skill_ids"] = ids
 	var bgs: Array = (_slot_backgrounds.get(player_slot, []) as Array).filter(func(b: Variant) -> bool:
 		return not (b is Dictionary and bool((b as Dictionary).get("takeover", false))))
 	bgs.append(bg)

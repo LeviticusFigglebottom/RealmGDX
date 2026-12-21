@@ -468,8 +468,24 @@ func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: 
 		_weapon_slots[i].configure(short_txt, _slot_key_text(i + 1), (i + 1) == active_slot_num)
 
 
+## The seven quick cells (QuickBar.cells) and the name of what is in hand.
+func set_quick_bar(cells: Array[Dictionary], in_hand_title: String = "") -> void:
+	var sig := str(cells) + in_hand_title
+	if sig == _last_weapon_bar_sig:
+		return
+	_last_weapon_bar_sig = sig
+	if in_hand_title.strip_edges() != "":
+		if _weapon_name != in_hand_title.strip_edges():
+			_weapon_show_s = WEAPON_SHOW_S
+		_weapon_name = in_hand_title.strip_edges()
+		if _weapon_lbl != null:
+			_weapon_lbl.text = _weapon_name
+	for i in mini(_weapon_slots.size(), cells.size()):
+		_weapon_slots[i].show_cell(cells[i], _slot_key_text(i + 1))
+
+
 static func _slot_key_text(slot_num: int) -> String:
-	var action := StringName("weapon_slot_%d" % slot_num)
+	var action := QuickBar.action_of(slot_num)
 	if InputMap.has_action(action):
 		for ev: InputEvent in InputMap.action_get_events(action):
 			if ev is InputEventKey:
@@ -1205,10 +1221,9 @@ func _build_hud() -> void:
 	_weapon_slots_row.add_theme_constant_override(&"separation", 2)
 	_weapon_slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_weapon_box.add_child(_weapon_slots_row)
-	var defaults := ["Sword", "Axe", "Bow", "Staff"]
-	for i in 4:
+	for i in ItemLedger.QUICK_CELLS:
 		var ws := _WeaponSlot.new()
-		ws.configure(defaults[i], _slot_key_text(i + 1), i == 0)
+		ws.configure("", _slot_key_text(i + 1), false)
 		_weapon_slots_row.add_child(ws)
 		_weapon_slots.append(ws)
 	# 18 du: at 14 the weapon in hand was the smallest text on the HUD and did not read at 1080p.
@@ -2159,6 +2174,16 @@ class _WeaponSlot extends Control:
 		tooltip_text = p_label
 		queue_redraw()
 
+	var icon_key: String = ""        # a GearIcon picture; "" falls back to a drawn icon by name
+	var count: int = 0
+	var worn_out: bool = false
+
+	func show_cell(c: Dictionary, p_key: String) -> void:
+		icon_key = String(c.get("icon", ""))
+		count = int(c.get("count", 0))
+		worn_out = bool(c.get("worn_out", false))
+		configure(String(c.get("label", "")), p_key, bool(c.get("lit", false)))
+
 	static func icon_for(name: String) -> String:
 		var n := name.to_lower()
 		if n == "":
@@ -2178,10 +2203,18 @@ class _WeaponSlot extends Control:
 		var sock := "hud_iron/socket_active" if active else "hud_iron/socket"
 		var ssz := _Art.size_du(sock) * _s * (0.92 if active else 0.9)
 		draw_texture_rect(_Art.tex(sock), Rect2(c - ssz * 0.5, ssz), false)
-		var icon := icon_for(label)
-		if icon != "":
-			var isz := Vector2(48.0, 48.0) * _s * (0.74 if active else 0.60)
-			draw_texture_rect(_Art.tex(icon), Rect2(c - isz * 0.5, isz), false, Color.WHITE if active else Color(0.82, 0.82, 0.82, 0.92))
+		var own := GearIcon.tex(icon_key)
+		var icon := icon_for(label) if own == null else ""
+		if own != null or icon != "":
+			var isz := Vector2(48.0, 48.0) * _s * (0.80 if active else 0.66)
+			var tint := Color.WHITE if active else Color(0.82, 0.82, 0.82, 0.92)
+			if worn_out:
+				tint = tint * Color(1.0, 0.72, 0.62)      # and the page and the name say so in words
+			draw_texture_rect(own if own != null else _Art.tex(icon), Rect2(c - isz * 0.5, isz), false, tint)
+		if count > 1:
+			var cfs := _Metrics.font(13.0, _s, _Metrics.FLOOR_HUD_NUMBER)
+			draw_string_outline(_font, c + Vector2(9.0, 18.0) * _s, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, 4, Color(0.05, 0.04, 0.04, 0.9))
+			draw_string(_font, c + Vector2(9.0, 18.0) * _s, str(count), HORIZONTAL_ALIGNMENT_LEFT, -1, cfs, _ink)
 		if key != "":
 			var fs := _Metrics.font(13.0, _s, _Metrics.FLOOR_HUD_NUMBER)
 			var tsz := _font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)

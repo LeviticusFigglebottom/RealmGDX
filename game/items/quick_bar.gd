@@ -1,0 +1,46 @@
+class_name QuickBar
+extends RefCounted
+## Items lane: the quick bar as every HUD draws it and every scene hears it: seven cells the player fills himself with
+## weapons, a shield, food, a dressing or a spell. Reads PlayerGear; holds nothing.
+
+const ACTIONS: Array[StringName] = [&"weapon_slot_1", &"weapon_slot_2", &"weapon_slot_3", &"weapon_slot_4", &"spell_slot_1", &"spell_slot_2", &"spell_slot_3"]
+
+
+static func action_of(cell: int) -> StringName:
+	return ACTIONS[cell - 1] if cell >= 1 and cell <= ACTIONS.size() else &""
+
+
+## The quick cell an input event asks for (0 = none).
+static func cell_of_event(event: InputEvent) -> int:
+	if event.is_echo():
+		return 0
+	for i in ACTIONS.size():
+		if InputMap.has_action(ACTIONS[i]) and event.is_action_pressed(ACTIONS[i]):
+			return i + 1
+	return 0
+
+
+## [{label, icon, count, lit, kind, title}] for cells 1..7. `icon` is a GearIcon key ("" = an empty socket).
+static func cells(gear: PlayerGear) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		out.append(cell(gear, c))
+	return out
+
+
+static func cell(gear: PlayerGear, c: int) -> Dictionary:
+	var e := gear.quick(c) if gear != null else {}
+	if String(e.get("kind", "")) == "spell":
+		var n := String(e["name"])
+		return {"label": n, "icon": "spell_" + n.to_lower(), "count": 0, "lit": false, "kind": &"spell", "title": n}
+	var it := gear.item(int(e.get("item_id", 0))) if gear != null else null
+	if it == null:
+		return {"label": "", "icon": "", "count": 0, "lit": false, "kind": &"", "title": ""}
+	var n_same := 0
+	var key := PlayerGear.stack_key(it)
+	if key != "":
+		for o: ItemModel in gear.ledger.list_items(gear.slot):
+			if PlayerGear.stack_key(o) == key:
+				n_same += 1
+	return {"label": GearCatalog.title(it), "icon": GearIcon.key_of(it), "count": n_same, "lit": gear.slot_of(it.item_id) != "",
+		"kind": GearCatalog.kind(it), "title": GearCatalog.title(it), "worn_out": String(it.condition.get("state", "")) in ["damaged", "broken"]}

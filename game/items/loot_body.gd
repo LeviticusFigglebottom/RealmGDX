@@ -1,0 +1,116 @@
+class_name LootBody
+extends RefCounted
+## Items lane: something with things in it that a player may go through: a fallen fighter, a chest, a home chest. What a
+## body holds is what that fighter fought with and wore (ItemSources.foe_plan) and the coin and spoil of his pack
+## (LootRoller's camp_loot). Nothing changes hands until it is taken; what is left stays.
+
+const HOARD := "camp_loot"
+
+var title := ""
+var subtitle := ""
+var items: Array[ItemModel] = []
+var coin_cp := 0
+var goods: Array = []                     # LootRoller commodity rows
+var session: ValleySession
+var away_id := ""                         # a chest of the player's own: the ledger container behind it
+
+
+## The body of a fallen encounter fighter. `drop`: ValleyCombatEncounters' loot record.
+static func of_drop(p_session: ValleySession, drop: Dictionary) -> LootBody:
+	var b := LootBody.new()
+	b.session = p_session
+	b.title = String(drop.get("name", "The fallen outlaw"))
+	b.subtitle = "What he carried"
+	var led := p_session.m9_world.item_ledger
+	var who := RealmRng.hash_string(String(drop.get("source_id", drop.get("id", "bandit")))) & 0x7FFFFFFFFFFF
+	var foe := int(drop.get("foe_no", who))
+	var ctx := GearMaker.context(p_session, foe, "poor")
+	ctx["place"] = "the watchtower camp"
+	b.items = ItemSources.make_all(ItemSources.foe_plan(String(drop.get("archetype", "arming_sword")), String(drop.get("material_tier", "iron")),
+		String(drop.get("shield_kind", "")), foe, p_session.world_seed), led.data, ctx)
+	for it: ItemModel in b.items:
+		it.owner_of_record = 0              # an outlaw's goods: nobody will ask after them
+	var year := int(ctx["year"])
+	var hoard := LootRoller.roll_hoard(led.data, HOARD, p_session.world_seed, who & 0x7FFFFFFF, String(ctx["biome"]), "the watchtower camp", year, int(ctx["tick"]), {
+		"looter_id": 0, "looter_name": "you", "found_place": "an outlaw's pack"})
+	if bool(hoard.get("ok", false)):
+		b.coin_cp = int(hoard["coin_cp"]) + 4 + (foe % 23)       # few outlaws are quite penniless
+		b.goods = hoard["commodities"]
+		for it: ItemModel in hoard["items"]:
+			b.items.append(ItemSources.real_thing(it, led.data, HOARD, ctx))
+	return b
+
+
+## The player's own chest at a place: what he puts in stays there, in his ledger, and weighs nothing on the road.
+static func home_chest(p_session: ValleySession, slot: int, place: int) -> LootBody:
+	var b := LootBody.new()
+	b.session = p_session
+	b.away_id = "chest.%s" % RealmRng.to_hex64(place)
+	b.title = "Your chest"
+	b.subtitle = p_session.settlement_name(place)
+	p_session.m9_world.item_ledger.ensure_away(slot, b.away_id, {"settlement": RealmRng.to_hex64(place)})
+	b.refresh(slot)
+	return b
+
+
+func refresh(slot: int) -> void:
+	if away_id != "":
+		items = session.m9_world.item_ledger.list_away(slot, away_id)
+
+
+func empty() -> bool:
+	return items.is_empty() and coin_cp <= 0 and goods.is_empty()
+
+
+func take(it: ItemModel, slot: int) -> Dictionary:
+	if not items.has(it):
+		return {"ok": false, "error": "It is gone."}
+	var g := PlayerGear.of(session, slot)
+	if away_id != "":
+		var r := g.take_up(it.item_id)
+		refresh(slot)
+		return r
+	items.erase(it)
+	return g.take_new(it)
+
+
+func take_purse(slot: int) -> int:
+	var led := session.m9_world.item_ledger
+	var st := led.slot_state(slot)
+	var got := coin_cp
+	var comms: Dictionary = st["commodities"]
+	for c: Dictionary in goods:
+		var key := "%s|fresh|common" % String(c.get("id", ""))
+		if comms.get(key) is Dictionary:
+			(comms[key] as Dictionary)["count"] = int(comms[key]["count"]) + int(c.get("count", 1))
+		else:
+			comms[key] = {"id": String(c.get("id", "")), "count": int(c.get("count", 1)), "freshness_state": "fresh", "quality_band": "common", "unit_kg": 0.25}
+	st["coin"] = int(st.get("coin", 0)) + coin_cp
+	coin_cp = 0
+	goods = []
+	led.revision += 1
+	if session.purse != null:
+		session.purse.reconcile(slot)
+	return got
+
+
+## Everything. {ok, count, coin_cp, item_ids, names}
+func take_all(slot: int) -> Dictionary:
+	var ids: Array[int] = []
+	var names: Array[String] = []
+	var spoil := goods.size()
+	for it: ItemModel in items.duplicate():
+		var r := take(it, slot)
+		if bool(r.get("ok", false)):
+			ids.append(int(r.get("item_id", it.item_id)))
+			names.append(it.display_name)
+	return {"ok": true, "count": ids.size(), "coin_cp": take_purse(slot) if away_id == "" else 0, "item_ids": ids, "names": names, "spoil": spoil}
+
+
+## Puts one of the player's things in (his own chest only).
+func put(iid: int, slot: int) -> Dictionary:
+	if away_id == "":
+		return {"ok": false, "error": "Nothing is left on the dead."}
+	var r := PlayerGear.of(session, slot).put_away(iid, away_id)
+	refresh(slot)
+	return r

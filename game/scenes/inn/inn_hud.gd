@@ -815,17 +815,11 @@ func _set_spell(idx: int, stance: String, weapon := "") -> void:
 ## creator's own), the one in hand lit. The room has no weapon keys, so the sockets show none.
 func _sync_weapons(a: RigActor) -> void:
 	if _loadout == null:
-		var keeper: Node = FlagonDoor.launcher_of(scene)
-		var v: Variant = keeper.get("_parked_valley") if keeper != null else null
-		if is_instance_valid(v) and (v as Node).get("weapon_loadout") is WeaponLoadoutController:
-			_loadout = (v as Node).get("weapon_loadout")
-		else:
-			var cr := HeroLook.creator_for_slot(player_slot)
-			if not cr.get("derived") is Dictionary:
-				_loadout_t = 2.0
-				return
-			_loadout = WeaponLoadoutController.new(player_slot)
-			CreatorJourney.apply_loadout(_loadout, cr)
+		# The journey's own things: the inn's ledger holds them from the door (InnJourneyPurse), else the character's.
+		var led: Variant = scene.get("item_ledger") if scene != null else null
+		var g := SceneGear.for_slot(player_slot, led as ItemLedger if led is ItemLedger else null)
+		_loadout = SceneGear.loadout(g)
+		_plates.gear = g
 	_plates.set_loadout(_loadout, false, _socket_in_hand(a))
 
 

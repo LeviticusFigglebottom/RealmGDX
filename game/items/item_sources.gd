@@ -1,0 +1,144 @@
+class_name ItemSources
+extends RefCounted
+## Items lane: where things come from. What a smith or a market stall has on its boards this week, what a fallen fighter
+## has in his hand and his pack, what a rusted blade out of a barrow really is. All drawn by RealmRng from the world seed,
+## the place and the week (or the dead man's id), so every player sees the same rack. Data: items/data/sources.json.
+
+const DATA := "res://items/data/sources.json"
+const SALT := 0x50CE
+const DAYS := 7                       # a stall's boards change once a week
+
+static var _doc := {}
+
+
+static func doc() -> Dictionary:
+	if _doc.is_empty():
+		var f := FileAccess.open(DATA, FileAccess.READ)
+		var v: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+		if v is Dictionary:
+			_doc = v
+		else:
+			push_error("ItemSources: %s is missing or not JSON" % DATA)
+	return _doc
+
+
+static func _draw(seed_val: int, who: int, a: int, b: int, lo: int, hi: int) -> int:
+	return RealmRng.draw_int_range(seed_val, who & 0x7FFFFFFFFFFFFFFF, RealmRng.STREAM_CNT_LOOT, SALT + a, b, lo, hi)
+
+
+# ------------------------------------------------------------------------------------------- shops
+
+static func size_of(population: int) -> String:
+	for k: String in ["hamlet", "town"]:
+		if population <= int(((doc()["size"] as Dictionary)[k] as Dictionary)["max_pop"]):
+			return k
+	return "city"
+
+
+## What `keeper` ("smith" | "market") of a place shows this week: [{base, opts}]. Bigger places show more, and rarer.
+static func shop_plan(keeper: String, place: int, week: int, seed_val: int, population: int, biome := "", culture := "") -> Array:
+	var k: Dictionary = (doc()["keepers"] as Dictionary).get(keeper, {})
+	var size: Dictionary = (doc()["size"] as Dictionary)[size_of(population)]
+	var country := StartGear._country_weights(biome, culture)
+	var out: Array = []
+	var kinds := (k.get("count", {}) as Dictionary).keys()
+	kinds.sort()
+	for ki in kinds.size():
+		var kind := String(kinds[ki])
+		var pool := {}
+		for id: String in (k[kind] as Dictionary):
+			var row: Array = k[kind][id]
+			if int(row[1]) <= int(size["tier"]):
+				pool[id] = float(row[0]) * float(country.get(id, 1.0))
+		var n := maxi(1, roundi(float(k["count"][kind]) * float(size["mult"])))
+		for i in n:
+			if pool.is_empty():
+				break
+			var ids := pool.keys()
+			ids.sort()
+			var total := 0
+			for id: String in ids:
+				total += maxi(1, int(float(pool[id]) * 10.0))
+			var r := _draw(seed_val, place, 100 + ki * 40 + week * 997, i, 0, total - 1)
+			for id: String in ids:
+				r -= maxi(1, int(float(pool[id]) * 10.0))
+				if r < 0:
+					out.append({"base": id, "opts": {}, "salt": ki * 40 + i})
+					if kind in ["food", "things"]:
+						for extra in _draw(seed_val, place, 700 + ki * 40 + week * 997, i, 1, 3):
+							out.append({"base": id, "opts": {}, "salt": ki * 40 + i})
+					else:
+						pool.erase(id)          # one of each on the boards
+					break
+	return out
+
+
+# ------------------------------------------------------------------------------------------- the fallen
+
+## The weapon a fighter of this way of fighting carries: always the same for the same fighter.
+static func foe_weapon(archetype: String, foe: int, seed_val: int) -> String:
+	var row: Array = (doc()["foes"] as Dictionary).get(archetype, [])
+	if row.is_empty():
+		return String(WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(archetype, ""))
+	return String(row[_draw(seed_val, foe, 1, 0, 0, row.size() - 1)])
+
+
+## All that is on a fallen fighter: what he fought with, his shield, and what his pack and body hold.
+static func foe_plan(archetype: String, tier: String, shield_kind: String, foe: int, seed_val: int, kind := "bandit") -> Array:
+	var out: Array = []
+	var wid := foe_weapon(archetype, foe, seed_val)
+	if wid != "":
+		out.append({"base": wid, "opts": {"tier": tier, "worn": float(_draw(seed_val, foe, 2, 0, 5, 60)) / 100.0, "focus": archetype == "spell_staff"}, "salt": 0})
+	if archetype == "recurve_bow":
+		out.append({"base": "arrow_quiver", "opts": {}, "salt": 1})
+	if shield_kind != "":
+		out.append({"base": String(WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(shield_kind, "shd.round")), "opts": {"worn": float(_draw(seed_val, foe, 3, 0, 10, 60)) / 100.0}, "salt": 2})
+	var rows: Array = (doc()["on_a_body"] as Dictionary).get(kind, [])
+	for i in rows.size():
+		if _draw(seed_val, foe, 4, i, 0, 99) < int(rows[i][1]) and String(rows[i][0]) != wid:
+			out.append({"base": String(rows[i][0]), "opts": {"worn": float(_draw(seed_val, foe, 5, i, 0, 50)) / 100.0}, "salt": 10 + i})
+	return out
+
+
+static func make_all(plan: Array, data: CraftingData, ctx: Dictionary) -> Array[ItemModel]:
+	var out: Array[ItemModel] = []
+	for i in plan.size():
+		var e: Dictionary = plan[i]
+		var c := ctx.duplicate()
+		c["salt"] = int(e.get("salt", i))
+		var it := GearMaker.make(data, String(e["base"]), c, e["opts"])
+		if it != null:
+			out.append(it)
+	return out
+
+
+# ------------------------------------------------------------------------------------------- old things
+
+## A lair's "old weapon" or "a dead man's things" is a real weapon or a real pair of boots: this makes it one, with the
+## find's own story kept. Anything else comes back as it was.
+static func real_thing(it: ItemModel, data: CraftingData, hoard: String, ctx: Dictionary) -> ItemModel:
+	var h: Dictionary = doc()["hoards"]
+	var pool: Array = []
+	match it.base_id:
+		"wight_blade":
+			pool = h["_barrow"]
+		"old_weapon":
+			pool = h["_tomb"] if hoard in ["crypt_hoard", "tomb_hoard", "temple_hoard"] else h["old_weapon"]
+		"victim_belongings":
+			pool = h["victim_belongings"]
+		_:
+			return it
+	var who := it.look_seed ^ int(ctx.get("person", 0))
+	var c := ctx.duplicate()
+	c["person"] = who
+	c["wealth"] = "rich" if pool == h["_tomb"] or pool == h["_barrow"] else "middling"
+	var made := GearMaker.make(data, String(pool[_draw(int(ctx.get("seed", 1)), who, 6, 0, 0, pool.size() - 1)]), c, {"worn": float(_draw(int(ctx.get("seed", 1)), who, 7, 0, 20, 65)) / 100.0})
+	if made == null:
+		return it
+	if it.base_id == "wight_blade":
+		made.display_name = "cold " + made.display_name
+	made.owner_of_record = it.owner_of_record
+	made.holder_id = it.holder_id
+	for ev: Dictionary in it.history:
+		made.history.append(ev.duplicate())
+	return made

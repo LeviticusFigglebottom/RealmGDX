@@ -2120,6 +2120,8 @@ func current_journey_creator() -> Dictionary:
 	var drive := CreatorJourney.drive_for_archetype(String(bg.get("archetype", "")))
 	if drive != "":
 		(c.lifepath as Dictionary)["drive"] = drive
+	if _taking_over():
+		c["taken_over"] = {"role": String(bg.get("role", "")), "coin_cp": int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN, "skills": bg.get("skill_ids", {})}
 	return CreatorRules.finalize(c)
 
 
