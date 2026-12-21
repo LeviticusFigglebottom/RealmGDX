@@ -670,6 +670,7 @@ func _register_session_subsystems() -> void:
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleySkillLessons.register(self)  # B2 skills: the drill-master's paid lessons (PLYR, skill_lessons)
 	ValleyCouncil.register(self)  # B2 cloud X factions: the hall's council, its sittings and effects (PROG, faction_council)
+	ValleyLaw.register(self)  # cloud X B2 law: sentence, held goods, bounties' crimes, fence job (PLYR, valley_law)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	ValleyHomes.register(self)  # B2 property: furnishings, lodger, weekly reckoning of the walked town's houses (PLYR, valley_homes)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)

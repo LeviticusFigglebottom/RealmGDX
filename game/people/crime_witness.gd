@@ -58,6 +58,22 @@ static func witnesses(store: Object, agent: int, victim: int, act_pos: Vector3, 
 	return out
 
 
+## Cloud X B2 law: of the witnesses `ids`, those who could tell who did it while the agent wore a disguise. A fixed,
+## chance-free rule: only someone within `identify_m` of the act (eye to act, on the ground plane) sees the face under
+## the hood. Ids in id order.
+static func identifying(observers: Array, act_pos: Vector3, ids: Array, identify_m: float) -> Array:
+	var out: Array = []
+	for o: Dictionary in observers:
+		var id := int(o.get("id", 0))
+		if not ids.has(id):
+			continue
+		var p: Vector3 = o.get("pos", Vector3.INF)
+		if Vector2(p.x - act_pos.x, p.z - act_pos.z).length() <= identify_m:
+			out.append(id)
+	out.sort()
+	return out
+
+
 ## A line-of-sight test against box occluders (walls, the bar, a partition): false if the segment hits any box.
 static func los_boxes(boxes: Array) -> Callable:
 	return func(from: Vector3, to: Vector3) -> bool:

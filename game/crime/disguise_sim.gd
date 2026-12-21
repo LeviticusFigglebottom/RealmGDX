@@ -198,6 +198,15 @@ func clear_disguise(slot: int) -> Dictionary:
 	return {"ok": true, "error": ""}
 
 
+## Valley law (cloud X B2): someone close enough to know the face behind it saw the deed; the disguise is blown
+## (seen through) and no longer hides the wearer until it is put on again.
+func mark_blown(slot: int) -> bool:
+	if not disguise_by_slot.has(slot) or not bool((disguise_by_slot[slot] as Dictionary).get("active", false)):
+		return false
+	(disguise_by_slot[slot] as Dictionary)["blown"] = true
+	return true
+
+
 func damage_disguise(slot: int, amount: float) -> Dictionary:
 	if not CcData.is_valid_slot(slot) or not is_finite(amount) or amount <= 0.0 or amount > 1.0:
 		return {"ok": false, "error": "invalid_damage_amount"}
