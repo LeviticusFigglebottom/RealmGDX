@@ -15,6 +15,8 @@ uniform float gain = 0.6;
 uniform float pool_y = -1.6;        // the water level at the foot of the falls
 uniform float fall_top_y = 10.95;    // the upper river
 
+#include "res://shaders/include/region_look.gdshaderinc"
+
 varying vec3 wpos;
 varying vec3 wnrm;
 
@@ -35,9 +37,14 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 sc_ = shallow_color;
+	vec3 dc_ = deep_color;
+	if (region_look) {
+		look_water(wpos.xz, sc_, dc_);   // region water only (RegionBiomeLook)
+	}
 	float depth = COLOR.r;
 	float churn = COLOR.g;
-	vec3 col = mix(shallow_color, deep_color, depth);
+	vec3 col = mix(sc_, dc_, depth);
 	float alpha = mix(0.58, 0.95, depth);
 	float rough = 0.30;
 	if (abs(wnrm.y) < 0.5) {
@@ -56,13 +63,13 @@ void fragment() {
 		float speed = 4.0 + 2.5 * h21(vec2(band, 3.0));
 		float seg = floor((wpos.y * 8.0 + TIME * speed * 8.0) / (10.0 + 14.0 * h21(vec2(band, 5.0))));
 		float tone = h21(vec2(band, seg));
-		vec3 body = mix(deep_color * 1.05, mix(deep_color, shallow_color, 0.55), floor(tone * 3.0) / 2.0);
+		vec3 body = mix(dc_ * 1.05, mix(dc_, sc_, 0.55), floor(tone * 3.0) / 2.0);
 		// A pale thread now and then: one column in nine, a short run, never a stripe down the whole face.
 		float thread = step(0.89, h21(vec2(band, 21.0))) * step(0.55, h21(vec2(band, seg + 9.0)));
 		col = mix(body, foam_color * 0.85, thread * 0.55);
 		// The lip: the water bends over glassy and light before it falls.
 		float lip = 1.0 - step(0.19, from_lip);
-		col = mix(col, mix(shallow_color, foam_color, 0.25) * 1.25, lip * 0.85);
+		col = mix(col, mix(sc_, foam_color, 0.25) * 1.25, lip * 0.85);
 		// The foot: foam in whole voxels, its top ragged by column and boiling with time.
 		float boil = floor(h21(vec2(floor(across / 2.0), floor(TIME * 4.0 + h21(vec2(band, 1.0)) * 7.0))) * 6.0) / 8.0;
 		float foam_h = clamp(tall * 0.16, 0.35, 0.9) + boil;
@@ -96,7 +103,7 @@ void fragment() {
 			// with a few rafts by the time it reaches the next lip.
 			float land = 1.0 - smoothstep(0.15, 0.6, COLOR.b);
 			foam = step(mix(0.78, 0.15, land), blob);
-			col = mix(deep_color * 1.1, col, 0.4);
+			col = mix(dc_ * 1.1, col, 0.4);
 		}
 		col = mix(col, foam_color * mix(0.80, 1.0, blob), foam * mix(0.75, 1.0, c4));
 		alpha = mix(alpha, 0.97, max(foam, pool * 0.5));

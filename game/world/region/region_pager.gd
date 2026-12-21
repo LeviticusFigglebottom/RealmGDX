@@ -164,6 +164,8 @@ var _first: Array[Vector3] = []       # this frame's places held arrivals wait a
 var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
 var _water_mat: ShaderMaterial = null
+var look: RegionBiomeLook = null      # each biome's ground, water and air (cloud L looks, docs/cloud/l/LOOKS.md)
+var _page_mat: ShaderMaterial = null  # the overworld's terrain material with the look path on (pages only)
 var _ring_cols := PackedColorArray()
 var _far_jobs: Array = []             # far-ground pages still at work: [task id, {node}]
 var far_ground := {}                  # Vector2i -> MeshInstance3D: every open page's far ground, once built
@@ -184,6 +186,7 @@ var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far
 var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
 var site_smoke := {}                  # Vector2i -> MultiMeshInstance3D: a page's chimney smoke
 var _site_far_started := {}           # pages whose stand-ins were asked for
+var roadside: RegionRoadside = null   # cloud L roadside (docs/cloud/l/ROADSIDE.md): milestones, signposts, graves, carts, travellers
 
 
 # ------------------------------------------------------------------ before the overworld is built
@@ -197,8 +200,15 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design = RegionDesign.new()
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
+	design.set_meta(&"poi_knobs", p_settle.get("poi_knobs", {}))   # cloud L pois: world.poi_density, content.*
+	design.set_meta(&"poi_events", p_settle.get("poi_events", []))  # cloud L pois: Chronicle events with a place (POIS.md)
+	design.set_meta(&"poi_sites", p_settle.get("poi_sites", []))    # cloud L pois: Chronicle get_sites rows (POIS.md)
 	design.setup(bel, seed_val, p_plan, use_native)
+	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
+	look.start(design)
 	open_pages = design.open_pages()
+	roadside = RegionRoadside.new()
+	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	stats["design_ms"] = design.setup_ms
 	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
 		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
@@ -239,6 +249,9 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	M.ensure_tables()
 	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
 	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
+	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
+		_page_mat = look.page_material(overworld.terrain_material())
+		_water_mat = look.water_material(_water_mat)
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	for p in open_pages:
@@ -262,6 +275,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 				pg.quads.append(q)
 				_quads.append(q)
 	_build_outer_walls()
+	overworld.bank.start_region(design, overworld.material() if visuals else null, overworld.glow_material() if visuals else null)    # biome flora (FLORA.md)
 	if visuals:
 		_start_far_ground()
 	_assign_sites()
@@ -371,6 +385,8 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 
 
 func _exit_tree() -> void:
+	if look != null:                      # cloud L looks: join the ground map's workers
+		look.wait()
 	for gj: Array in _grow:
 		WorkerThreadPool.wait_for_task_completion(gj[0])
 	_grow.clear()
@@ -751,7 +767,7 @@ func _block_task(b: Block) -> void:
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
 	var ko := RegionSites.keep_outs(design.sites, b.rect)    # flora and cover keep off every site that reaches the block
 	gen.keep_rects = ko[0]
-	gen.keep_clear = ko[1]
+	gen.keep_clear = ko[1] + (roadside.keep_clear(b.rect) if roadside != null else [])
 	var mark := {}
 	var t := Time.get_ticks_usec()
 	var ups: Array = []
@@ -774,6 +790,9 @@ func _block_task(b: Block) -> void:
 		_cover(gen, tiles, root, b, ups)
 		mark["cover"] = (Time.get_ticks_usec() - t) / 1000.0
 	gen.free()
+	t = Time.get_ticks_usec()
+	_roadside(b, root)
+	mark["roadside"] = (Time.get_ticks_usec() - t) / 1000.0
 	# The root goes into the tree empty and its children follow a few at a time (_step_show_kids): entering the tree
 	# makes each node's rendering instance on the main thread, so one step must not take a block's hundreds at once.
 	var kids := root.get_children()
@@ -867,6 +886,20 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), false, "region site")
 	if visuals:
 		_want_far_sites()
+
+
+## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root (shown with the
+## block's other children), its body added in the block's commit (_plan_commit).
+func _roadside(b: Block, root: Node3D) -> void:
+	if roadside == null:
+		return
+	var f := b.page.field
+	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+		overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
+	if res.is_empty():
+		return
+	root.add_child(res["node"] as Node3D)
+	b.out["roadside_body"] = res["body"]
 
 
 ## How much a site is needed now: -1 when its block holds an arrival, else the distance from its footprint to the
@@ -1174,7 +1207,7 @@ func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3
 
 
 func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
-	var mat := overworld.terrain_material()
+	var mat: Material = _page_mat if _page_mat != null else overworld.terrain_material()
 	var flat := PackedInt32Array()
 	var batch := Kit.Batch.new()
 	var steep := false
@@ -1382,14 +1415,14 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
 		var list: Array = buckets[key]
-		var is_tree := vname in Bank.TREES
+		var is_tree := overworld.bank.is_tree(vname)
 		var sc := Bank.TREE_SCALE if is_tree else 1.0
 		for xf: Transform3D in list:
 			var tk := int((xf.origin.z - b.rect.position.y) / FLORA_BODY_M) * 4 + int((xf.origin.x - b.rect.position.x) / FLORA_BODY_M)
 			if not boxes.has(tk):
 				boxes[tk] = []
 			var rot := xf.basis.orthonormalized()
-			var bl: Array = overworld.bank.boxes.get(vname, [])
+			var bl: Array = overworld.bank.boxes_for(vname)
 			for k in bl.size():
 				(boxes[tk] as Array).append(["%s|%d" % [vname, k], (bl[k][1] as Vector3) * sc, Transform3D(rot, xf * (bl[k][0] as Vector3))])
 		if not visuals:
@@ -1401,8 +1434,11 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 				for xf2: Transform3D in list:
 					(under_n[vname] as Array).append(Transform3D(xf2.basis, xf2.origin - centre))
 				continue
+			var garr := overworld.bank.glow_arrays_of(vname)
 			for xf2: Transform3D in list:
-				under.add_arrays(overworld.bank.arrays[vname] as Array, xf2)
+				under.add_arrays(overworld.bank.arrays_of(vname), xf2)
+				if not garr.is_empty():
+					under.add_arrays(garr, xf2, true)
 			continue
 		if not hash.has(vname):
 			hash[vname] = {}
@@ -1413,18 +1449,18 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 				hash[vname][hk] = []
 			(hash[vname][hk] as Array).append(xf3)
 			rel.append(Transform3D(xf3.basis, xf3.origin - centre))
-		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel, [], ups)
+		var near := _mmi(root, vname, overworld.bank.mesh_of(vname), rel, [], ups)
 		near.position = centre
 		near.visibility_range_end = VoxelOverworld.TREE_NEAR_M
 		if not far_trees_256:               # else the page's quads draw the far trees (_quad_task)
-			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel, [], ups)
+			var far := _mmi(root, vname + "_far", overworld.bank.far_mesh_of(vname), rel, [], ups)
 			far.position = centre
 			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 	# Undergrowth as instances: the same few shapes over and over, a MultiMesh per variant (2 or 3 a block, so 1 to 2
 	# more draws a block than the merged mesh, for about half a page's video memory).
 	var inst := 0
 	for vname2: String in under_n:
-		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array, [], ups)
+		var um := _mmi(root, "Under_" + vname2, overworld.bank.mesh_of(vname2), under_n[vname2] as Array, [], ups)
 		um.position = centre
 		um.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
 		um.visibility_range_end_margin = 12.0
@@ -1525,7 +1561,7 @@ func _start_far_ground() -> void:
 
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 	var t0 := Time.get_ticks_usec()
-	var arrays := far_ground_arrays(design, p, _ring_cols)
+	var arrays := far_ground_arrays(design, p, _ring_cols, look)
 	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
@@ -1544,7 +1580,7 @@ func far_ready() -> bool:
 ## road crosses), then rounded down to a terrace: it never stands above the ground a live block draws there, so the two
 ## can be drawn together. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
 ## which is measured from each camera.
-static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray) -> Array:
+static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray, look: RegionBiomeLook = null) -> Array:
 	var K := int(RegionGrid.PAGE_M / FAR_CELL)
 	var r := RegionGrid.page_rect(p)
 	var ext := d.extent()
@@ -1621,6 +1657,8 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 				continue
 			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
 			c = c.lerp(wood, clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0) * 0.85)
+			if look != null:                  # cloud L looks: the biomes' hue at distance
+				c = look.far_tint(c, cx, cz, mid, mid > 140.0)
 			if road_d < half_c:
 				c = c.lerp(road, clampf((half_c - road_d) / FAR_CELL, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6))
 			var edge := nv[RegionDesign.O_EDGE]
@@ -1859,13 +1897,14 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		var br := Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M))
 		var ko := RegionSites.keep_outs(design.sites, br)    # as the block's own task: no tree on a site
 		gen.keep_rects = ko[0]
-		gen.keep_clear = ko[1]
+		gen.keep_clear = ko[1] + (roadside.keep_clear(br) if roadside != null else [])    # and off the roadside props
 		gen.scatter_flora(buckets, br)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
-			if not (vname in Bank.TREES):
+			if not overworld.bank.is_tree(vname):
 				continue
+			vname = overworld.bank.far_key(vname)      # look-alikes share one far mesh (FLORA.md: draw calls)
 			if not per.has(vname):
 				per[vname] = [[], [], [], []]
 			(per[vname][bi] as Array).append_array(buckets[key] as Array)
@@ -1878,8 +1917,8 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 	var ups: Array = []
 	q.out["uploads"] = ups
 	for vname2: String in names:
-		var mesh: Mesh = overworld.bank.meshes[vname2 + Bank.FAR_SUFFIX]
-		var mb: AABB = _far_boxes[vname2]
+		var mesh: Mesh = overworld.bank.far_mesh_of(vname2)
+		var mb: AABB = _far_boxes[vname2] if _far_boxes.has(vname2) else mesh.get_aabb()
 		var boxes: Array = []
 		var all: Array = []
 		var whole := AABB()
@@ -1960,6 +1999,10 @@ func _plan_commit(b: Block) -> void:
 			for k in range(0, part.size(), SHAPES_PER_STEP):
 				b.steps.append(_step_flora_shapes.bind(body, part, k))
 			b.steps.append(_step_add_body.bind(b, body))
+	if b.out.get("roadside_body") is StaticBody3D:     # cloud L roadside: its props' body, as a flora body
+		var rb: StaticBody3D = b.out["roadside_body"]
+		made.append(rb)
+		b.steps.append(_step_add_body.bind(b, rb))
 	for bg: Dictionary in _decks_of(b):
 		b.steps.append(_step_deck_body.bind(b, bg))
 	for up: Array in b.out.get("uploads", []):

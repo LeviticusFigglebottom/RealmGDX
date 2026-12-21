@@ -511,8 +511,20 @@ func _water_check(f: RegionPageField) -> Vector3i:
 					for di in 2:
 						hi = maxi(hi, f.cell_h((li + d.x) * 2 + di, (lj + d.y) * 2 + dj))
 				if w - float(hi) * 0.25 > 0.5:
-					bank += 1
+					if not _at_falls(f, li, lj):     # a falls' lip pours over its face (landforms): meant
+						bank += 1
 	return Vector3i(floaty, bank, wet)
+
+
+## Whether water cell (li, lj) of page field f lies at a falls' lip (within the river's half width and 8 m of it),
+## where the water stands over the gorge's dry bank by design (RegionDesign.falls, docs/cloud/l/LANDFORMS.md).
+func _at_falls(f: RegionPageField, li: int, lj: int) -> bool:
+	var p := Vector2(float(f.page.x) * RegionGrid.PAGE_M - RegionGrid.HALF + li * 0.5 + 0.25,
+		float(f.page.y) * RegionGrid.PAGE_M - RegionGrid.HALF + lj * 0.5 + 0.25)
+	for fa: Dictionary in rg.design.falls:
+		if p.distance_to(fa["pos"]) <= float(fa["half_width"]) + 8.0:
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ 3 the plan

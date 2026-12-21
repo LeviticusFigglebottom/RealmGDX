@@ -1,0 +1,378 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "woodcutter_camp",
+ "registry_poi": "woodcutters_camp",
+ "dark": false,
+ "place": "woods",
+ "road_m": [
+  5,
+  80
+ ],
+ "half": [
+  10.0,
+  9.0
+ ],
+ "height": 7,
+ "relief_max": 2.5,
+ "weight": 1.0,
+ "woods_min": 0.3,
+ "biomes": {
+  "families": {
+   "temperate": 1.6,
+   "cold": 1.5,
+   "highland": 1.0,
+   "tropical": 0.8,
+   "wetland": 0.6
+  },
+  "default": 0.2
+ },
+ "states": {
+  "intact": 1.0,
+  "ruined": 1.0,
+  "occupied": 2.4,
+  "abandoned": 1.6
+ },
+ "hooks": {
+  "loot": 1.0,
+  "person": 1.6,
+  "clue": 0.8
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 3.0
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.1,
+  "quest": 1.2,
+  "none": 1.0
+ },
+ "causes": {
+  "ruined": {
+   "fire_got_loose": 2,
+   "wolves": 1
+  },
+  "abandoned": {
+   "stand_felled_out": 2,
+   "crew_vanished": 1
+  },
+  "occupied": {
+   "felling_season": 3
+  },
+  "intact": {
+   "between_seasons": 2
+  }
+ },
+ "layouts": [
+  {
+   "id": "logging",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "lean_to",
+     "at": [
+      -0.4,
+      -0.55
+     ],
+     "params": {
+      "w": [
+       3.0,
+       4.0
+      ],
+      "d": [
+       2.2,
+       2.8
+      ],
+      "h": [
+       1.9,
+       2.3
+      ]
+     }
+    },
+    {
+     "sym": "logpile",
+     "scatter": "any",
+     "n": [
+      2,
+      3
+     ],
+     "params": {
+      "len": [
+       2.8,
+       4.2
+      ],
+      "rows": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "sym": "stumps",
+     "scatter": "edge",
+     "n": [
+      4,
+      7
+     ],
+     "params": {}
+    },
+    {
+     "sym": "sawhorse",
+     "scatter": "any",
+     "n": 1,
+     "params": {}
+    },
+    {
+     "sym": "fire",
+     "at": [
+      0.0,
+      0.05
+     ],
+     "params": {}
+    },
+    {
+     "sym": "bedroll",
+     "scatter": "any",
+     "n": [
+      1,
+      2
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    },
+    {
+     "sym": "tent",
+     "scatter": "any",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "charcoal",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "clamp",
+     "at": [
+      0.25,
+      -0.1
+     ],
+     "params": {
+      "r": [
+       2.0,
+       2.8
+      ],
+      "h": [
+       1.4,
+       1.9
+      ]
+     }
+    },
+    {
+     "sym": "clamp",
+     "at": [
+      -0.45,
+      0.4
+     ],
+     "p": 0.6,
+     "params": {
+      "r": [
+       1.5,
+       2.1
+      ],
+      "h": [
+       1.0,
+       1.4
+      ]
+     }
+    },
+    {
+     "sym": "hut",
+     "at": [
+      -0.55,
+      -0.55
+     ],
+     "params": {
+      "w": [
+       2.6,
+       3.2
+      ],
+      "d": [
+       2.4,
+       2.8
+      ],
+      "h": [
+       1.7,
+       2.0
+      ],
+      "roof": {
+       "cone": 2,
+       "lean": 1
+      },
+      "walls": "timber",
+      "round": true
+     }
+    },
+    {
+     "sym": "logpile",
+     "scatter": "edge",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "len": [
+       2.0,
+       3.0
+      ],
+      "rows": [
+       3,
+       4
+      ]
+     }
+    },
+    {
+     "sym": "stumps",
+     "scatter": "edge",
+     "n": [
+      3,
+      5
+     ],
+     "params": {}
+    },
+    {
+     "sym": "bedroll",
+     "scatter": "any",
+     "n": 1,
+     "states": [
+      "occupied"
+     ],
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "sawpit",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "sawpit",
+     "at": [
+      0.1,
+      -0.15
+     ],
+     "params": {
+      "len": [
+       3.6,
+       4.6
+      ]
+     }
+    },
+    {
+     "sym": "logpile",
+     "scatter": "side",
+     "n": [
+      1,
+      2
+     ],
+     "params": {
+      "len": [
+       3.2,
+       4.4
+      ],
+      "rows": [
+       2,
+       3
+      ]
+     }
+    },
+    {
+     "sym": "plankstack",
+     "scatter": "any",
+     "n": [
+      1,
+      2
+     ],
+     "params": {}
+    },
+    {
+     "sym": "tent",
+     "at": [
+      -0.55,
+      0.5
+     ],
+     "params": {
+      "w": [
+       1.8,
+       2.4
+      ],
+      "d": [
+       2.2,
+       3.0
+      ],
+      "h": [
+       1.4,
+       1.8
+      ],
+      "kind": {
+       "a_frame": 2,
+       "round": 1
+      }
+     }
+    },
+    {
+     "sym": "stumps",
+     "scatter": "edge",
+     "n": [
+      3,
+      6
+     ],
+     "params": {}
+    },
+    {
+     "sym": "fire",
+     "scatter": "front",
+     "n": 1,
+     "params": {}
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "worker"
+  ],
+  "loot": [
+   "tools",
+   "provisions"
+  ],
+  "clue": [
+   "tracks",
+   "ledger_page"
+  ]
+ }
+}

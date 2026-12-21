@@ -22,6 +22,8 @@ const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const PoiPlan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+const PoiGrammar := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
 const BEL_HALF := 256.0
 
 ## The proof farmstead (the hamlet lane brings the rest): on page (1, 0), beside a lane.
@@ -107,6 +109,8 @@ static func plan(design: RegionDesign) -> void:
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
+	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
+	PoiPlan.plan_into(design)
 	design.index_site_pads()
 
 
@@ -600,18 +604,23 @@ func prefab(part: Dictionary) -> Dictionary:
 		kl.unlock()
 		return pf
 	var t0 := Time.get_ticks_usec()
-	if src == "-":
-		src = CraftJob._sources_hash()
-	var job := CraftJob.new()
-	job.craft = Craft.new()
-	job._src_hash = src
-	job._specs = [part.duplicate(true)]
-	job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
-	job.built.resize(1)
-	job._grow(0)
+	var out := {}
+	if String(part["kind"]) == "poi":
+		# A place of interest grows from its own grammar (docs/cloud/l/POIS.md), not the craft job.
+		out = PoiGrammar.prefab(part["spec"])
+	else:
+		if src == "-":
+			src = CraftJob._sources_hash()
+		var job := CraftJob.new()
+		job.craft = Craft.new()
+		job._src_hash = src
+		job._specs = [part.duplicate(true)]
+		job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
+		job.built.resize(1)
+		job._grow(0)
+		out = job.built[0]
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
-	var out: Dictionary = job.built[0]
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
@@ -828,7 +837,9 @@ static func decode_raw(raw: Dictionary) -> Array:
 
 static func part_xf(p: Dictionary) -> Transform3D:
 	var pos: Vector2 = p["pos"]
-	return Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
+	# (A place of interest may turn freely: its part's yaw, docs/cloud/l/POIS.md.)
+	var ang := float(p["yaw"]) if p.has("yaw") else float(int(p["rot"])) * PI * 0.5
+	return Transform3D(Basis(Vector3.UP, ang), Vector3(pos.x, float(p["y"]), pos.y))
 
 
 ## A settlement building's door ramp (collision only, prefab space): from the sill down to the ground over its steps,

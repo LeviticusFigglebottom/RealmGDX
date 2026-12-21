@@ -7,6 +7,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/region_look.gdshaderinc"
 
 uniform float albedo_gain = 0.5;
 uniform float detail_near = 22.0;     // full pattern contrast inside this distance (m)
@@ -105,6 +106,9 @@ void fragment() {
 	int mat = ms / 4;
 	int state = ms - mat * 4;
 	float fade = 1.0 - smoothstep(detail_near, detail_far, -VERTEX.z);
+	if (region_look) {
+		alb = look_recolour(alb, ms, world_pos, world_nrm, UV.y);   // region pages only (RegionBiomeLook)
+	}
 	if (world_nrm.y > 0.5) {
 		vec2 v = floor(world_pos.xz * 16.0 + 0.002);
 		if (mat == M_COBBLE || mat == M_COBBLE_Z) {

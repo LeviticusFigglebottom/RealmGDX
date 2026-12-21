@@ -484,6 +484,11 @@ folders) to a chunk.
 | `game/tools/visual_audit/ws3_talk_frames.gd` | `none:tooling` | - | WS3 frames: the S09 measures beside the PNGs |
 | `game/tools/visual_audit/talk_face_frames.gd` | `none:tooling` | - | talk-face frames: the facing / hold measures beside the PNGs |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
+| `game/world/fauna/tools/fauna_frames.gd` | `none:tooling` | - | cloud L fauna: numbers beside its frames, under the out folder |
+| `game/world/region/tools/biome_look_frames.gd` | `none:tooling` | - | cloud L looks: numbers beside its frames, under the out folder |
+| `game/world/region/tools/biome_look_sheets.gd` | `none:tooling` | - | cloud L looks: the sheet's numbers beside its pictures, under the out folder |
+| `game/world/region/tools/flora_pictures.gd` | `none:tooling` | - | cloud L flora: numbers beside its pictures, under the out folder |
+| `game/world/roadside/tools/roadside_dump.gd` | `none:tooling` | - | cloud L roadside: the dump of a design's roadside, under the out folder |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |
 | `spikes/cottages/tools/gates.gd` | `none:tooling` | - | |

@@ -291,6 +291,30 @@
       "layer": "surface"
     },
     {
+      "id": "olive_terraces",
+      "name": "Olive Terraces",
+      "family": "temperate",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "laurel_forest",
+      "name": "Laurel Cloudwood",
+      "family": "temperate",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "cactus_scrub",
+      "name": "Cactus Scrub",
+      "family": "arid",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
       "id": "underdeep",
       "name": "Underdeep Caverns",
       "family": "subterranean",

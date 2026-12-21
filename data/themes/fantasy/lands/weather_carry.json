@@ -1,0 +1,9 @@
+{
+  "format": "realm-biome-weather-carry",
+  "schema_version": 1,
+  "doc": "How the weather goes on across a region biome border (docs/cloud/l/FAUNA.md section 6). Read by game/world/region/region_weather_carry.gd for LivingValley.apply_live_weather_to_scene (region on only). switch_weight: the new biome's blend weight where the viewer stands before the weather counts it at all (a viewer on the seam does not flip the sky to and fro). settle_s: seconds past that point before the weather biome changes. When the front now blowing can blow in the new biome too (its state has odds there) it carries on unchanged and the new biome's odds take the next turn of the weather; when it cannot (snow into the dunes) it holds for hold_s and only then gives way to the new biome's own roll. fade_s: seconds the sky, light and fog tints take to cross from one biome's air to the next.",
+  "switch_weight": 0.6,
+  "settle_s": 4.0,
+  "hold_s": 90.0,
+  "fade_s": 6.0
+}

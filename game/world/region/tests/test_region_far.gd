@@ -159,7 +159,16 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var bits := PackedInt32Array([run.slot])
 	var a1 := rg.sites_kit.far_arrays([st], bits)
 	var a2 := rg.sites_kit.far_arrays([st], bits)
-	_ok(_sha(a1) == _sha(a2) and (a1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == fv, "the stand-in is the same made twice (%s)" % _sha(a1))
+	# The page's other sites (the region's set pieces: standing stones, a watchtower ... on the farmstead's page) share
+	# its stand-in mesh: alone, the farmstead's arrays are the whole mesh; with company, a part of it.
+	var others := 0
+	for s2: Dictionary in design.sites:
+		var b2 := rg.block_at((s2["pos"] as Vector2).x, (s2["pos"] as Vector2).y)
+		if b2 != null and b2.page.id == owner.page.id and String(s2["id"]) != String(st["id"]):
+			others += 1
+	var own_v := (a1[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	_ok(_sha(a1) == _sha(a2) and (own_v == fv if others == 0 else (own_v > 0 and own_v < fv)),
+		"the stand-in is the same made twice (%s; %d of the page's %d vertices, %d other site(s) on the page)" % [_sha(a1), own_v, fv, others])
 	var views := _views(rg, st)
 	var far_views := _count_views(rg.get_parent(), views, ["far 450 m", "far 1.2 km"])
 	print("     counted, block not live (total, sites {live, far, smoke}, shadow passes): %s" % str(far_views))
@@ -212,8 +221,8 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var want_draws := 2 if rg.merge_sites else d_old
 	_ok(owner.state == RegionPager.LIVE and sn != null and _site_draws(sn) <= want_draws and not sd.is_empty() and (int(sd[-1]) > 0) == rg.merge_sites,
 		"the live farmstead (live %d ms after it was asked for) draws %d call(s) (%s; per site task %s, negative: not merged)" % [t_site, _site_draws(sn) if sn != null else -1, str((sn.get_children() if sn != null else []).map(func(n: Node) -> String: return String(n.name))), str(sd)])
-	_ok(both == 0 and none == 0 and folded.call(fmat) and not fs.visible,
-		"while it is live its stand-in is folded away and hidden (the only site of its page): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
+	_ok(both == 0 and none == 0 and folded.call(fmat) and (not fs.visible or others > 0),
+		"while it is live its stand-in is folded away (hidden too when it is the only site of its page; %d other(s)): %d frames showed both, %d neither; site steps %s us (adding its node, its body: %s), stand-in steps %s us" % [others, both, none, str(steps), str(rg.stats.get("site_step_parts_us", [])), str(masks)])
 	if sn == null:
 		return
 	# The views close by, counted with the site merged and again with it as before (each part its own mesh).
@@ -464,7 +473,7 @@ func _run() -> void:
 			if q2.state == RegionPager.LIVE and q2.rect.encloses(b2.rect):
 				in_live_quad = true
 		for c2 in b2.root.get_children():
-			if c2 is MultiMeshInstance3D and String(c2.name) in VoxelOverworld.Bank.TREES and in_live_quad:
+			if c2 is MultiMeshInstance3D and rg.overworld.bank.is_tree(String(c2.name)) and in_live_quad:
 				trees_b += (c2 as MultiMeshInstance3D).multimesh.instance_count
 			if c2 is MultiMeshInstance3D and String(c2.name).ends_with("_far"):
 				block_far += 1

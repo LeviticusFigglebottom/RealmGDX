@@ -1,0 +1,3 @@
+{"id": "wild_gull", "extends": "crow", "doc": "A gull of the region's coasts and lakes: the crow's frame in white and grey (cloud L fauna).",
+ "colors": {"coat": "#e6e6e0", "wing": "#98a0a8", "beak": "#d8b040", "leg": "#c8905a", "sheen": "#f2f2ec", "eye_lit": "#e9e2d2"},
+ "coats": {"grey_back": {}, "dark_back": {"colors": {"wing": "#4c5058"}}}}
