@@ -1868,7 +1868,7 @@ func _blp_finish() -> void:
 ## Verifies Gallows Hill dark-POI sight-line (respecting content.dark_places) from `from_eye`.
 func dark_poi_sightline_status(from_eye: Vector3 = Vector3.INF) -> Dictionary:
 	var enabled := dark_places_enabled()
-	var eye := from_eye if from_eye != Vector3.INF else (vpos(SPAWN_V) + Vector3(0.0, 1.55, 0.0))
+	var eye := from_eye if from_eye != Vector3.INF else door_eye()
 	var cage_w := vpos(gibbet_cage())
 	var vista_present := gibbet_remains != null and is_instance_valid(gibbet_remains) and gibbet_remains.visible
 	var hill_present := gallows_hill_vista != null and is_instance_valid(gallows_hill_vista) and gallows_hill_vista.visible
@@ -1949,12 +1949,22 @@ func _count_region_materials(lo: Vector3i, hi: Vector3i, mat_names: Array) -> in
 	return n
 
 
+## The eye at the inn door (the threshold the player arrived on, SPAWN_V, in tunnel C in line with the gibbet): where
+## OPENING.md section 4 asks the gallows to be seen from. The arrival spot (bubble.spawn_at, ARRIVE_V) is inside the
+## room and is not the door.
+func door_eye() -> Vector3:
+	return vpos(SPAWN_V) + Vector3(0.0, 1.55, 0.0)
+
+
 func verify_arrival_landmarks(slot: int) -> Dictionary:
 	if arrival_director == null or bubble == null or not bubble.players.has(slot):
 		return {"ok": false}
 	var a: RigActor = bubble.players[slot].actor
 	var spawn_p: Vector3 = bubble.spawn_at
-	var dark_info := dark_poi_sightline_status(spawn_p + Vector3(0.0, 1.55, 0.0))
+	# The gibbet is seen from the inn door (OPENING.md section 4: "visible from the inn door"), not from the arrival
+	# spot: since round ten that spot is inside the room, beside the door, and the front wall stands between it and
+	# the cage, so pillar 4 could never be verified (session P). The MatterSim props are still measured from the spawn.
+	var dark_info := dark_poi_sightline_status(door_eye())
 	var props_dict := matter_prop_distances(spawn_p)
 	var props_arr: Array = []
 	for pid: String in ["hearth", "well", "thatch"]:

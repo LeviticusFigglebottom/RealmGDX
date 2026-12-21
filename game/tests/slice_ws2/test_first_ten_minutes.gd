@@ -214,8 +214,15 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 	# ---- TM04: 2 min from the door: the gallows.
 	await _physics(90 * PHYS_HZ)
 	var cage: Vector3 = sc.vpos(InnT.gibbet_cage())
-	var door_eye: Vector3 = b.spawn_at + Vector3(0.0, 1.55, 0.0)
+	# The eye is the inn door's (InnEvening.door_eye(): the threshold, SPAWN_V), as OPENING.md section 4 asks ("the
+	# gibbet is visible from the inn door"). Until session P this used b.spawn_at, which was the door when the test was
+	# written (12-16, 5.4 m from the cage) but has been the arrival spot inside the room since first-look rounds
+	# three/four and ten (ARRIVE_V, 10.1 m): from there the front wall beside the doorway stands in the line, so the
+	# check measured the wrong eye, not the gallows. Not loosened: same ray, same collision, same 1.2 m tolerance.
+	# The room-eye ray is reported (room_los) as a control: it must keep hitting the front wall.
+	var door_eye: Vector3 = sc.door_eye()
 	var dark: Dictionary = sc.dark_poi_sightline_status(door_eye)
+	var room_los: bool = bool(sc.dark_poi_sightline_status(b.spawn_at + Vector3(0.0, 1.55, 0.0)).get("los_clear", false))
 	var nodes_ok: bool = sc.gibbet_remains != null and sc.gibbet_remains.is_inside_tree() and sc.gibbet_remains.is_visible_in_tree() \
 		and sc.gallows_hill_vista != null and sc.gallows_hill_vista.is_inside_tree() and sc.gallows_hill_vista.is_visible_in_tree()
 	# The player turns round in the doorway toward the gallows: is it inside the camera's frustum and far plane?
@@ -234,8 +241,8 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 		_gate("TM04", nodes_ok and bool(dark.get("visible", false)) and bool(dark.get("los_clear", false)) and in_frustum
 			and d_cage < cam.far,
 			"2 min from the door: the gallows is present and in view",
-			"gibbet+vista in tree and visible=%s, LOS from the door clear=%s (%.1f m), in frustum=%s (hill %s), %.1f m < far %.0f m, sim %.1f s" % [
-				str(nodes_ok), str(dark.get("los_clear", false)), float(dark.get("dist_m", 0.0)), str(in_frustum), str(hill_in), d_cage, cam.far,
+			"gibbet+vista in tree and visible=%s, LOS from the door clear=%s (%.1f m; from the arrival spot in the room %s), in frustum=%s (hill %s), %.1f m < far %.0f m, sim %.1f s" % [
+				str(nodes_ok), str(dark.get("los_clear", false)), float(dark.get("dist_m", 0.0)), str(room_los), str(in_frustum), str(hill_in), d_cage, cam.far,
 				float(Engine.get_physics_frames() - f0) / PHYS_HZ])
 
 	# ---- TM05: MatterSim props within 100 m of the player.
