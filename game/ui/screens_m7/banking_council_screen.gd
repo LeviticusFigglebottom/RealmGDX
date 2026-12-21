@@ -26,16 +26,16 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const TAB_ORDER: Array[StringName] = [&"overview", &"banking", &"council", &"succession"]
 
 const LOAN_BADGES := {
-	"active": "● ACTIVE",
-	"repaid": "✓ REPAID",
-	"defaulted": "▲ DEFAULTED",
+	"active": "● Active",
+	"repaid": "✓ Repaid",
+	"defaulted": "▲ Defaulted",
 }
 
 const AMBITION_BADGES := {
-	"active": "● ACTIVE",
-	"blocked": "▲ BLOCKED",
-	"fulfilled": "✓ FULFILLED",
-	"thwarted": "✕ THWARTED",
+	"active": "● Active",
+	"blocked": "▲ Blocked",
+	"fulfilled": "✓ Fulfilled",
+	"thwarted": "✕ Thwarted",
 }
 
 const STRINGS := {
@@ -963,7 +963,7 @@ func _render_banking_column(compact: bool) -> void:
 			_left_list.add_child(_make_small_label("  " + " · ".join(b_parts), "SubtitleLabel", -2))
 
 		for loc: Dictionary in _cached_locs:
-			var lstat := "✓ REDEEMED" if bool(loc["redeemed"]) else "● OPEN"
+			var lstat := "✓ Redeemed" if bool(loc["redeemed"]) else "● Open"
 			_left_list.add_child(_make_small_label(
 				"LoC #%d (%s) · Face %d cp → Net %d cp [%s]".replace(" cp", Page.money()) % [
 					int(loc["id"]), String(loc["issuer_name"]), int(loc["face_value"]), int(loc["net_payout"]), lstat
@@ -972,7 +972,7 @@ func _render_banking_column(compact: bool) -> void:
 
 		for l_v in loans:
 			var ln: Dictionary = l_v
-			var lbadge := String(LOAN_BADGES.get(String(ln["status"]), "● ACTIVE"))
+			var lbadge := String(LOAN_BADGES.get(String(ln["status"]), "● Active"))
 			_left_list.add_child(_make_small_label(
 				"Loan #%d · Bal %.0f cp · Due Day %d [%s]".replace(" cp", Page.money()) % [
 					int(ln["loan_id"]), float(ln["balance"]), int(ln["due_day"]), lbadge
@@ -997,7 +997,7 @@ func _render_banking_column(compact: bool) -> void:
 		for i in mini(max_e, _cached_embargoes.size()):
 			var em: Dictionary = _cached_embargoes[i]
 			_left_list.add_child(_make_small_label(
-				"◆ EMBARGO · %s (%s)" % [String(em["settlement_name"]), String(em.get("reason", "tariff")).replace("_", " ")],
+				"◆ Embargo · %s (%s)" % [String(em["settlement_name"]), String(em.get("reason", "tariff")).replace("_", " ")],
 				"SubtitleLabel", -2
 			))
 
@@ -1061,10 +1061,10 @@ func _render_overview_tab() -> void:
 	var shown_a := mini(2, _cached_ambitions.size())
 	for i in shown_a:
 		var a: Dictionary = _cached_ambitions[i]
-		var ab := String(AMBITION_BADGES.get(String(a["state"]), "● ACTIVE"))
+		var ab := String(AMBITION_BADGES.get(String(a["state"]), "● Active"))
 		var pct := int(round(clampf(float(a["progress"]), 0.0, 1.0) * 100.0))
 		_right_box.add_child(_make_small_label(
-			"%s — %s [%s %d%%]" % [String(a["notable_name"]), String(a["label"]), ab, pct], "SubtitleLabel", -2
+			"%s: %s · %s, %d in a hundred" % [String(a["notable_name"]), String(a["label"]), ab, pct], "SubtitleLabel", -2
 		))
 		_right_box.add_child(_make_bar(float(pct), 100.0))
 
@@ -1162,7 +1162,7 @@ func _render_succession_tab() -> void:
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "NOTABLE AMBITIONS"
+	hdr.text = "What the great want"
 	_right_box.add_child(hdr)
 	if _cached_ambitions.is_empty():
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel")))
@@ -1170,9 +1170,9 @@ func _render_succession_tab() -> void:
 	for a: Dictionary in _cached_ambitions.slice(0, mini(4, _cached_ambitions.size())):
 		var pct := int(round(clampf(float(a["progress"]), 0.0, 1.0) * 100.0))
 		_right_box.add_child(_make_small_label(
-			"%s (%s) — %s [%s %d%%]" % [
+			"%s (%s): %s · %s, %d in a hundred" % [
 				String(a["notable_name"]), String(a["notable_role"]).capitalize(),
-				String(a["label"]), String(AMBITION_BADGES.get(String(a["state"]), "● ACTIVE")), pct
+				String(a["label"]), String(AMBITION_BADGES.get(String(a["state"]), "● Active")), pct
 			], "", -2
 		))
 		if String(a["state"]) in ["active", "blocked"]:

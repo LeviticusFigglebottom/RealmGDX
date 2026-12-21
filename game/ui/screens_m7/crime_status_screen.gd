@@ -920,9 +920,9 @@ func _render_overview_tab() -> void:
 	if not d_act:
 		_left_list.add_child(_make_small_label(tr_key("ui.crime.no_disguise"), "SubtitleLabel", -2))
 	else:
-		var cov_s := "✕ COVER BLOWN" if d_blown else "● COVER HELD"
+		var cov_s := "✕ Cover blown" if d_blown else "● Cover held"
 		_left_list.add_child(_make_small_label(
-			"Cover: %s %s [%s %d%%]" % [
+			"Dressed as: %s %s · %s, %d in a hundred" % [
 				String(_cached_disguise.get("garb_faction", "")).replace("_", " ").capitalize(),
 				String(_cached_disguise.get("garb_role", "")).capitalize(),
 				cov_s, d_int
@@ -932,10 +932,10 @@ func _render_overview_tab() -> void:
 
 	var heat_pct := int(round(get_heat_ratio() * 100.0))
 	var ew_n := (_cached_wanted.get("eyewitness_ids", []) as Array).size()
-	var heat_word := "HIGH" if heat_pct >= 60 else ("WARM" if heat_pct >= 25 else "COOL")
+	var heat_word := "hunting you" if heat_pct >= 60 else ("asking after you" if heat_pct >= 25 else "not looking")
 	_left_list.add_child(_make_small_label(
-		"Heat: %d%% (%s) · %d Eyewitness · Purse %d cp".replace(" cp", Page.money()) % [
-			heat_pct, heat_word, ew_n, int(_cached_trial_status.get("coin_cp", 0))
+		"The watch is %s · seen by %d · purse %d cp".replace(" cp", Page.money()) % [
+			heat_word, ew_n, int(_cached_trial_status.get("coin_cp", 0))
 		], "SubtitleLabel", -2
 	))
 	_left_list.add_child(_make_bar(float(heat_pct), 100.0))
@@ -959,7 +959,7 @@ func _render_overview_tab() -> void:
 			], "", -2
 		))
 		_right_box.add_child(_make_small_label(
-			"Case: %.1f vs Def %.1f · %d Eyewitness · %d Hearsay" % [
+			"Against you %.1f, for you %.1f · %d saw it · %d heard of it" % [
 				float(sc.get("raw_prosecution", 0.0)), float(sc.get("defense_mitigation", 0.0)),
 				int(sc.get("direct_eyewitnesses", 0)), int(sc.get("hearsay_witnesses", 0))
 			], "SubtitleLabel", -2
@@ -995,15 +995,15 @@ func _render_overview_tab() -> void:
 		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_fences"), "SubtitleLabel", -2)))
 	else:
 		for f: Dictionary in _cached_fences:
-			var lock_s := "✕ LOCKDOWN" if bool(f["locked_down"]) else "● OPEN"
+			var lock_s := "✕ Lockdown" if bool(f["locked_down"]) else "● Open"
 			_right_box.add_child(_make_small_label(
-				"◆ %s · %s (%d/100) · Heat %d%% [%s]" % [
+				"◆ %s · %s (%d/100) · watched %d%% · %s" % [
 					String(f["name"]), String(f["rank_title"]), int(f["standing"]),
 					int(round(float(f["heat"]) * 100.0)), lock_s
 				], "", -2
 			))
 		_right_box.add_child(_make_small_label(
-			"Hot Goods: %d · Laundering: %d · Active Contracts: %d" % [
+			"Stolen goods held: %d · being passed on: %d · jobs taken: %d" % [
 				_cached_hot_items, _cached_launder_jobs, _cached_contracts
 			], "SubtitleLabel", -2
 		))
@@ -1064,7 +1064,7 @@ func _render_disguise_tab() -> void:
 		))
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "WANTED PROFILE & HEAT"
+	hdr.text = "How badly you are wanted"
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
 		"Notoriety: %d%% · Contraband: %d · Eyewitnesses: %d" % [

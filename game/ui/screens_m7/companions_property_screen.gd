@@ -26,18 +26,18 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const TAB_ORDER: Array[StringName] = [&"overview", &"companions", &"properties"]
 
 const APPROVAL_BADGES := {
-	"loyal": "★ LOYAL",
-	"warm": "◆ WARM",
-	"neutral": "● NEUTRAL",
-	"strained": "▲ STRAINED",
-	"broken": "✕ BROKEN",
+	"loyal": "★ Loyal",
+	"warm": "◆ Warm",
+	"neutral": "● Neutral",
+	"strained": "▲ Strained",
+	"broken": "✕ Broken",
 }
 
 const TAX_BADGES := {
-	"current": "✓ CURRENT",
-	"exempt": "● EXEMPT",
+	"current": "✓ Current",
+	"exempt": "● Exempt",
 	"due": "◆ DUE",
-	"delinquent": "▲ DELINQUENT",
+	"delinquent": "▲ Delinquent",
 }
 
 const STRINGS := {
@@ -871,7 +871,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 		var is_sel := (cid == _selected_companion_id)
 		var app: int = int(c.get("approval", 0))
 		var tier := String(c.get("tier", "neutral"))
-		var badge := String(APPROVAL_BADGES.get(tier, "● NEUTRAL"))
+		var badge := String(APPROVAL_BADGES.get(tier, "● Neutral"))
 		var role := String(c.get("archetype", "companion")).replace("_", " ").capitalize()
 		var order_s := String(c.get("current_order", "follow")).replace("_", " ").to_upper()
 
@@ -886,7 +886,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.theme_type_variation = "PrimaryButton" if is_sel else ""
-		btn.text = "%s · %s  [%s]" % [String(c["name"]), badge, order_s]
+		btn.text = "%s · %s  · %s" % [String(c["name"]), badge, order_s]
 		if body_font != null:
 			btn.add_theme_font_override("font", body_font)
 		btn.add_theme_font_size_override("font_size", body_sz)
@@ -957,7 +957,7 @@ func _render_overview_tab() -> void:
 		_right_box.add_child(btn)
 
 		var eff_upkeep := int(round(float(d.get("upkeep_cp", 0)) * upkeep_mult))
-		var tax_s := String(TAX_BADGES.get(String(d.get("tax_status", "current")), "✓ CURRENT"))
+		var tax_s := String(TAX_BADGES.get(String(d.get("tax_status", "current")), "✓ Current"))
 		var stw: Dictionary = get_property_stewardship(bid)
 		var ten_s := "Tenant: %s (+%d cp/mo)".replace(" cp", Page.money()) % [String(stw["tenant"]), int(stw["rent_cp"])] if bool(stw["leased"]) else "Stewardship: %s" % String(stw["steward"])
 		var stash_n: int = (d.get("stash", {}) as Dictionary).size()
@@ -1018,8 +1018,8 @@ func _render_companions_tab() -> void:
 	_right_box.add_child(_make_small_label("\"%s\"" % String(sel.get("last_bark", "")), "SubtitleLabel", -1))
 
 	var lp: Dictionary = sel.get("loyalty_perk", {})
-	var lstat := "✓ ACTIVE" if bool(sel.get("loyalty_perk_active", false)) else "◇ UNLOCKS AT +70"
-	_right_box.add_child(_make_small_label("Bond Perk — %s [%s]: %s" % [
+	var lstat := "✓ Active" if bool(sel.get("loyalty_perk_active", false)) else "◇ Comes with a bond of 70"
+	_right_box.add_child(_make_small_label("Bond: %s (%s). %s" % [
 		String(lp.get("name", "")), lstat, String(lp.get("desc", ""))
 	], "", -2))
 

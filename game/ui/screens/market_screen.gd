@@ -107,12 +107,12 @@ static func tr_key(key: String) -> String:
 
 static func classify_price_band(index_ratio: float, stock: float) -> Dictionary:
 	if stock <= 0.0 or index_ratio >= 1.65:
-		return {"band": "scarce", "symbol": "◆", "label": "◆ SCARCE"}
+		return {"band": "scarce", "symbol": "◆", "label": "◆ Scarce"}
 	if index_ratio >= 1.20:
-		return {"band": "dear", "symbol": "▲", "label": "▲ DEAR"}
+		return {"band": "dear", "symbol": "▲", "label": "▲ Dear"}
 	if index_ratio <= 0.85:
-		return {"band": "cheap", "symbol": "▼", "label": "▼ CHEAP"}
-	return {"band": "fair", "symbol": "●", "label": "● FAIR"}
+		return {"band": "cheap", "symbol": "▼", "label": "▼ Cheap"}
+	return {"band": "fair", "symbol": "●", "label": "● Fair"}
 
 
 func _ready() -> void:
