@@ -63,7 +63,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 //      gains double momentum and a claim on its old lord. Loop back: as 1 and 2.
 constexpr fx kLeagueFear = FXR(35, 100);      // a realm holding over a third of the world's towns is feared
 constexpr fx kLeagueEase = FXR(25, 100);      // ... and the league disbands once it holds under a quarter
-constexpr fx kLeagueChance = FXR(4, 100);     // monthly chance a neighbour's ruler of ordinary temper calls a league
+constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ruler of ordinary temper calls a league
 constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
 constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
 
@@ -258,7 +258,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         // realm joins the war (Loyal rulers keep faith, Kind ones hang back). The war's cause is the league. (A weaker
         // league does not march; it sends men to its partners' walls instead: intent_army's siege.)
         for (auto& t : f.treaties) {
-            if (acted || t.kind != TK_LEAGUE) continue;
+            if (acted || t.kind != TK_LEAGUE || over > FX_ONE || f.wars.size() >= 2) continue;   // as any war: the share cap
             EntityId th = league_threat(w, t);
             if (!faction_alive(w, th) || w.at_war(f.id, th) || w.pacted(f.id, th) || !w.at_war(t.other, th)) continue;
             if (league_people(w, f, th) < w.realm_population(th)) continue;   // only when together they outnumber it

@@ -9,7 +9,7 @@ namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
 // Roads up 2 (politics.model=living, sys_politics.cpp): a capture lifts the victor's legitimacy and cohesion by this
 // much (twice for a breakaway against its old lord); both drift back to their means within a few years.
-constexpr fx kMomentumLift = FXR(4, 100);
+constexpr fx kMomentumLift = FXR(2, 100);
 constexpr fx kMomentumCeiling = FXR(35, 100);   // = sys_politics.cpp kLeagueFear: a feared realm gains no momentum,
                                                  // and no union may make one (OP_SUCCEED)
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
@@ -475,6 +475,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
         w.end_war(a, b);
+        if (w.P.politics_living && (w.P.rise_mask & 8)) {
+            // Roads up 4 and 6 (sys_politics.cpp), the loop back: a claim is pressed by one war. At the peace each
+            // side gives up its claim on the other, so a claim drives a war, not a feud without end.
+            for (EntityId x : {a, b}) {
+                auto& cl = w.faction(x).claims;
+                cl.erase(std::remove(cl.begin(), cl.end(), x == a ? b : a), cl.end());
+            }
+        }
         // a0: a make-peace directive behind the treaty (its PolicyEnacted event, the second cause), else 0.
         EventId ev = w.emit(EK_PEACE, w.faction(a).capital, {{a, AR_AGENT}, {b, AR_TARGET}}, c.cause, (EventId)c.a[0], FX_ONE, F(7, 10));
         w.witness(ev);
@@ -766,7 +774,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             u32 held = 0;
             for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += (u32)g.settlements.size();
             const fx share = FXR((i64)w.faction(owner).settlements.size(), held ? held : 1);
-            fx lift = fx_mul(rebel ? kMomentumLift * 2 : kMomentumLift, fx_max(0, fx_sub(FX_ONE, fx_div(share, kMomentumCeiling))));
+            fx lift = fx_mul(rebel ? kMomentumLift * 4 : kMomentumLift, fx_max(0, fx_sub(FX_ONE, fx_div(share, kMomentumCeiling))));
             if (faction_alive(w, loser) && w.faction(loser).treasury > 0) {
                 const u32 tp = w.settlement(sid).population, lp = w.realm_population(loser) + tp;
                 const fxl take = fxl_mul(w.faction(loser).treasury, FXR(tp, lp ? lp : 1));
