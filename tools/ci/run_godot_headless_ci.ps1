@@ -318,7 +318,10 @@ $godotSuites = @(
     @{ Name = "test_valley_site_dungeon_mount"; Script = "res://scenes/valley/tests/test_valley_site_dungeon_mount.gd" },
     @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },
-    @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" }
+    @{ Name = "test_m13_sdk_scaffold_roundtrip"; Script = "res://core/tests/test_m13_sdk_scaffold_roundtrip.gd" },
+    # lane N needs: player.needs = full in the walked valley (docs/cloud/n/reach/needs.md; the e2e ~2 min).
+    @{ Name = "test_n_needs_unit"; Script = "res://scenes/valley/n/tests/test_n_needs_unit.gd" },
+    @{ Name = "test_n_needs_e2e"; Script = "res://scenes/valley/n/tests/test_n_needs_e2e.gd" }
 )
 
 if ($Profile -eq "full") {

@@ -203,8 +203,8 @@ func _place_points() -> void:
 	var res := _residents()
 	if res != null and res.places != null:
 		var h: Dictionary = res.places.home(HEALER_HOME)
-		if h.has("out"):
-			_points["healer_door"] = {"pos": res.places.ground(h["out"] as Vector2), "kind": "healer"}
+		if h.has("door") and h.has("out"):
+			_points["healer_door"] = {"pos": res.places.ground((h["door"] as Vector2) + (h["out"] as Vector2) * 0.6), "kind": "healer"}
 
 
 func point(id: String) -> Vector3:
