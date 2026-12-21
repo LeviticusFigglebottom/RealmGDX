@@ -669,6 +669,7 @@ func _register_session_subsystems() -> void:
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
+	ValleyHomes.register(self)  # B2 property: furnishings, lodger, weekly reckoning of the walked town's houses (PLYR, valley_homes)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 
@@ -1948,7 +1949,9 @@ func advance_world_days(days: int = 1) -> Dictionary:
 					livelihoods.advance_slot_day(sl, w_dict)
 				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
 	if m13_session != null and not m13_session.active_slots().is_empty():
-		m13_session.advance_ticks(n_days * 1440, chronicle)
+		# B2 cloud X: the Chronicle has already moved these days (every caller moves it first: the clock's day_rolled,
+		# travel, a sim action); handing it over made M13 run it a second time, so a night's sleep cost two days.
+		m13_session.advance_ticks(n_days * 1440)
 	if election_sim != null:
 		election_sim.advance_day(n_days)
 	if hub_m8 != null and hub_m8.civic != null:
