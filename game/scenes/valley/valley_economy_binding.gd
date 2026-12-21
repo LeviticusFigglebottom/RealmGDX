@@ -337,6 +337,7 @@ func after_world_ready() -> void:
 	lt = Time.get_ticks_usec()
 	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
 	LoadTrace.add("economy.mounts", lt)
+	ValleyLand.of(host).build(host.get("world") as ValleyWorld)  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())

@@ -2648,6 +2648,7 @@ func interact_candidates() -> Array:
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
 		out.append_array(arrivals.interact_candidates(pos))
+	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -2735,6 +2736,8 @@ func interact_prompt() -> String:
 			return "[E] Look over the stall"
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
+		"land":  # lane N land
+			return ValleyLand.prompt_for(t)
 	return ""
 
 
@@ -2798,6 +2801,8 @@ func use_interact_target(t: Dictionary) -> bool:
 		"realm_arrival":
 			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
 			return arr != null and arr.interact(String(t.ref))
+		"land":  # lane N land
+			return ValleyLand.of(self).interact(t)
 	return false
 
 
