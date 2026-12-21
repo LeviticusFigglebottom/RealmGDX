@@ -4,11 +4,36 @@
   "area": "wild",
   "doc": "Cloud Y part 2 (game/world/wild/villains/): the words for villains cast from the live Chronicle (VillainRoll) and met in the walked valley (ValleyVillains). {placeholders}: name, ruler, realm, band, lair, rival, cost, followers, goal, power, grudge. The numbers that drive the villains are named constants in villain_roll.gd; only words live here.",
   "kinds": {
-    "tyrant": {"title": "Tyrant", "goal": "squeeze {realm} for every penny and every bended knee", "band": "the ruler's men", "lair": "the seat of {realm}"},
-    "usurper": {"title": "Usurper", "goal": "take the seat of {realm}", "band": "the claimant's party", "lair": "a hall of sworn friends"},
-    "bandit_chief": {"title": "Bandit chief", "goal": "own the roads around {home} and the purses on them", "band": "the Crag Hands", "lair": "the watchtower crag"},
-    "outlaw_lord": {"title": "Robber baron", "goal": "turn a noble's name into a toll on every road", "band": "the Baron's Riders", "lair": "the watchtower crag"},
-    "cult_leader": {"title": "Cult leader", "goal": "gather the lost into a faith that answers only to them", "band": "the Hollow Chorus", "lair": "the quarry hollow"}
+    "tyrant": {
+      "title": "Tyrant",
+      "goal": "squeeze {realm} for every penny and every bended knee",
+      "band": "the ruler's men",
+      "haunt": "the seat of {realm}"
+    },
+    "usurper": {
+      "title": "Usurper",
+      "goal": "take the seat of {realm}",
+      "band": "the claimant's party",
+      "haunt": "a hall of sworn friends"
+    },
+    "bandit_chief": {
+      "title": "Bandit chief",
+      "goal": "own the roads around {home} and the purses on them",
+      "band": "the Crag Hands",
+      "haunt": "the watchtower crag"
+    },
+    "outlaw_lord": {
+      "title": "Robber baron",
+      "goal": "turn a noble's name into a toll on every road",
+      "band": "the Baron's Riders",
+      "haunt": "the watchtower crag"
+    },
+    "cult_leader": {
+      "title": "Cult leader",
+      "goal": "gather the lost into a faith that answers only to them",
+      "band": "the Hollow Chorus",
+      "haunt": "the quarry hollow"
+    }
   },
   "states": {
     "rising": "rising",
@@ -37,7 +62,7 @@
     "next": "Next notice",
     "leave": "Leave the board"
   },
-  "lair": {
+  "hold": {
     "prompt": "[E] Parley with {name}",
     "title": "{name}",
     "subtitle": "{title} of {band}",

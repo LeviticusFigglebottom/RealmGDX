@@ -6,7 +6,8 @@ walked valley from New Journey and can expose, pay off, join, seize and ransom, 
 
 Code: `game/world/wild/villains/villain_roll.gd` (`VillainRoll`, the pure model and the `LAIR` save) and
 `game/world/wild/villains/valley_villains.gd` (`ValleyVillains`, the ValleyLife provider "villains"). Words:
-`data/surfacing/villains.json`. Tests: `game/tests/wild/test_villain_roll.gd` (unit, 18 checks) and
+`data/surfacing/villains.json` (registered in `data/packs/registries.json` as `surfacing.villains`; its sections are
+`hold` and `haunt` rather than "lair", which datalint R108 reserves for lair tokens). Tests: `game/tests/wild/test_villain_roll.gd` (unit, 18 checks) and
 `game/tests/wild/test_villains_journey.gd` (from New Journey, by player commands).
 
 ## Who is cast (fixed rules, named in code)

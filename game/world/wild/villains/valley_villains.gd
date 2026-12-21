@@ -123,7 +123,7 @@ func args_of(lv: Node, r: VillainRoll, id: String) -> Dictionary:
 		"followers": int(round(float(v.get("followers", 0.0)))), "state": VillainRoll.word("states.%s" % String(v.get("state", "")))}
 	a["band"] = VillainRoll.word("kinds.%s.band" % kind)
 	a["goal"] = VillainRoll.word("kinds.%s.goal" % kind, a)
-	a["lair"] = VillainRoll.word("kinds.%s.lair" % kind, a)
+	a["lair"] = VillainRoll.word("kinds.%s.haunt" % kind, a)
 	a["slot"] = int(lv.get(&"local_slot")) if lv != null else 0
 	return a
 
@@ -209,7 +209,7 @@ func interact_prompt(lv: Node, t: Dictionary) -> String:
 		"board":
 			return VillainRoll.word("board.prompt")
 		"lair":
-			return VillainRoll.word("lair.prompt", a)
+			return VillainRoll.word("hold.prompt", a)
 		"patrol":
 			return VillainRoll.word("patrol.prompt", a)
 		"contact":
@@ -301,21 +301,21 @@ func card_spec(lv: Node) -> Dictionary:
 				choices.append(_choice("board:next", VillainRoll.word("board.next")))
 			choices.append(_choice("close", VillainRoll.word("board.leave")))
 		"lair":
-			title = VillainRoll.word("lair.title", a)
-			sub = VillainRoll.word("lair.subtitle", a)
-			body = VillainRoll.word("lair.body", a)
+			title = VillainRoll.word("hold.title", a)
+			sub = VillainRoll.word("hold.subtitle", a)
+			body = VillainRoll.word("hold.body", a)
 			var pa := a.duplicate()
 			pa["cost"] = VillainRoll.PAY_CP
-			choices.append(_choice("lair:talk", VillainRoll.word("lair.talk"), VillainRoll.word("lair.talk_hint")))
-			choices.append(_choice("lair:pay", VillainRoll.word("lair.pay", pa), VillainRoll.word("lair.pay_hint"), _purse(lv) >= VillainRoll.PAY_CP))
+			choices.append(_choice("lair:talk", VillainRoll.word("hold.talk"), VillainRoll.word("hold.talk_hint")))
+			choices.append(_choice("lair:pay", VillainRoll.word("hold.pay", pa), VillainRoll.word("hold.pay_hint"), _purse(lv) >= VillainRoll.PAY_CP))
 			if r.joined(slot, vid):
-				choices.append(_choice("lair:leave_band", VillainRoll.word("lair.leave_band", a), VillainRoll.word("lair.leave_band_hint", a)))
+				choices.append(_choice("lair:leave_band", VillainRoll.word("hold.leave_band", a), VillainRoll.word("hold.leave_band_hint", a)))
 			else:
-				choices.append(_choice("lair:join", VillainRoll.word("lair.join", a), VillainRoll.word("lair.join_hint", a)))
+				choices.append(_choice("lair:join", VillainRoll.word("hold.join", a), VillainRoll.word("hold.join_hint", a)))
 			var weak := r.power(vid) < VillainRoll.SEIZE_AT
-			choices.append(_choice("lair:seize", VillainRoll.word("lair.seize" if weak else "lair.seize_strong", a), VillainRoll.word("lair.seize_hint"), weak and r.captive(slot) == ""))
-			choices.append(_choice("lair:fight", VillainRoll.word("lair.fight", a), VillainRoll.word("lair.fight_hint")))
-			choices.append(_choice("close", VillainRoll.word("lair.leave")))
+			choices.append(_choice("lair:seize", VillainRoll.word("hold.seize" if weak else "hold.seize_strong", a), VillainRoll.word("hold.seize_hint"), weak and r.captive(slot) == ""))
+			choices.append(_choice("lair:fight", VillainRoll.word("hold.fight", a), VillainRoll.word("hold.fight_hint")))
+			choices.append(_choice("close", VillainRoll.word("hold.leave")))
 		"patrol":
 			title = VillainRoll.word("patrol.title")
 			var ta := a.duplicate()
@@ -422,32 +422,32 @@ func choose(lv: Node, id: String) -> Dictionary:
 				res["text"] = VillainRoll.word("notices.ransomed", a)
 		"lair:talk":
 			res.merge(r.act(slot, vid, "talk"), true)
-			res["text"] = VillainRoll.word("lair.talk_result", a)
+			res["text"] = VillainRoll.word("hold.talk_result", a)
 		"lair:pay":
 			if not _purse_move(lv, -VillainRoll.PAY_CP):
 				res = {"ok": false, "why": "funds", "spot": spot, "text": ""}
 			else:
 				res.merge(r.act(slot, vid, "pay"), true)
 				_deed(lv, DK_BRIBE, person)
-				res["text"] = VillainRoll.word("lair.pay_result", a.merged({"cost": VillainRoll.PAY_CP}))
+				res["text"] = VillainRoll.word("hold.pay_result", a.merged({"cost": VillainRoll.PAY_CP}))
 		"lair:join":
 			res.merge(r.act(slot, vid, "join"), true)
 			if bool(res["ok"]):
 				_deed(lv, DK_RECRUIT, person)
 				res["bounty"] = ValleyCausalRipples._record_trial_crime(lv.get(&"session"), slot, {"deed_kind": "Theft", "subtype": "outlaw_band",
 					"bounty_delta": 120, "confidence": 200, "traced": true, "witness_ids": []})
-				res["text"] = VillainRoll.word("lair.join_result", a)
+				res["text"] = VillainRoll.word("hold.join_result", a)
 		"lair:leave_band":
 			res.merge(r.act(slot, vid, "leave"), true)
-			res["text"] = VillainRoll.word("lair.leave_result", a)
+			res["text"] = VillainRoll.word("hold.leave_result", a)
 		"lair:seize":
 			res.merge(r.act(slot, vid, "seize"), true)
 			if bool(res["ok"]):
 				_deed(lv, DK_IMPRISON, person)
-				res["text"] = VillainRoll.word("lair.seize_result", a)
+				res["text"] = VillainRoll.word("hold.seize_result", a)
 		"lair:fight":
 			res["fight"] = start_fight(lv, vid)
-			res["text"] = VillainRoll.word("lair.fight_result", a)
+			res["text"] = VillainRoll.word("hold.fight_result", a)
 			last_result = res
 			_close(lv)
 			return res
@@ -482,7 +482,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 			_present(lv)
 		else:
 			_card.present({"title": String(a.get("name", "")), "body": String(res.get("text", "")),
-				"choices": [_choice("close", VillainRoll.word("lair.leave"))]})
+				"choices": [_choice("close", VillainRoll.word("hold.leave"))]})
 	sync(lv)
 	return res
 
