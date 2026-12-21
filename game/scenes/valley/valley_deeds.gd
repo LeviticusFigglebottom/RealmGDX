@@ -77,6 +77,8 @@ func ensure() -> Object:
 	dialogue.coin_word = COIN_WORD
 	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	barks = Barks.new(store)
+	update_town_pressure()
+	store.town_mood = int(store.town_pressure) * 10   # a journey that starts mid-crisis opens on a town already feeling it
 	return store
 
 
@@ -124,6 +126,7 @@ func sync() -> void:
 		return
 	if target <= int(store.tick):
 		return
+	update_town_pressure()
 	var floor_tick := target - MAX_CATCHUP_DAYS * 1440
 	if int(store.tick) < floor_tick:
 		store.advance_ticks(0)
@@ -131,6 +134,30 @@ func sync() -> void:
 	store.advance_to(target)
 	for sl: int in slots:
 		reconcile_purse(sl)
+
+
+## Sets the people's town pressure from the Chronicle's own settlement (docs/VISION.md section 2.1): a siege, famine,
+## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
+## Returns the TownPressure result, or {} with no Chronicle.
+func update_town_pressure() -> Dictionary:
+	if store == null or session == null or session.get(&"chronicle") == null:
+		return {}
+	var sid := int(session.get(&"active_settlement_id"))
+	var row := {}
+	for s_v: Variant in session.chronicle.call(&"get_settlements"):
+		if s_v is Dictionary and (sid == 0 or int((s_v as Dictionary).get("id", 0)) == sid):
+			row = s_v
+			break
+	if row.is_empty():
+		return {}
+	var at_war := false
+	var owner := int(row.get("owner", 0))
+	if owner != 0:
+		at_war = int((session.chronicle.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
+	var tp := TownPressure.from_settlement(row, at_war)
+	store.town_pressure = int(tp.value)
+	store.town_reasons = (tp.reasons as Array).duplicate()
+	return tp
 
 
 ## Advances the Chronicle `days` days and syncs every surface (prices, quests, map, the people). The headless stand-in

@@ -21,6 +21,10 @@ const E := preload("res://people/people_enums.gd")
 const SEED := 4242
 const START := 120 * 1440 + 18 * 60
 const DAYS := 60
+const CRISIS_FROM := 10   # VV7-VV9: the Chronicle's town is besieged and starving, its realm at war, days 11..25
+const CRISIS_TO := 25
+const SIEGE_ROW := {"besieged": true, "famine": true, "food_security": 0.15, "unrest": 0.6, "prosperity": 0.3}
+const QUIET_ROW := {"food_security": 0.8, "unrest": 0.1, "prosperity": 0.5}
 
 
 func _initialize() -> void:
@@ -62,7 +66,7 @@ static func _sd(a: Array[float]) -> float:
 
 ## Runs one town for DAYS days; with `theft` the player lifts a purse in front of three people on day 3.
 ## {means, sds, extremes, max_over_cap, facts_start, facts_end, witnesses, opinions_end, mean_end}
-func _run(theft: bool, deed_kind := "Theft", magnitude := 0.6) -> Dictionary:
+func _run(theft: bool, deed_kind := "Theft", magnitude := 0.6, crisis := false) -> Dictionary:
 	var s: Object = ValleyPeople.build(SEED, START)
 	var player: int = s.player_join(0, "Wynn Ashby", {"location": s.venue})
 	var ids := _residents(s, player)
@@ -74,6 +78,10 @@ func _run(theft: bool, deed_kind := "Theft", magnitude := 0.6) -> Dictionary:
 		facts0 += s.info_of(id).size()
 	out["facts_start"] = facts0
 	for day in DAYS:
+		if crisis and day == CRISIS_FROM:
+			s.town_pressure = int(TownPressure.from_settlement(SIEGE_ROW, true).value)
+		if crisis and day == CRISIS_TO:
+			s.town_pressure = int(TownPressure.from_settlement(QUIET_ROW, false).value)
 		s.advance_to(START + (day + 1) * 1440 - 6 * 60)   # noon of the next day
 		if theft and day == 2 and victim != 0:
 			s.submit_deed(W.deed(deed_kind, player, [victim], s.venue, magnitude, wit, 2, [5, 0] if deed_kind == "Theft" else [0, 0], 0, "purse" if deed_kind == "Theft" else ""))
@@ -110,6 +118,12 @@ func _go() -> void:
 	var a := _run(false)
 	var b := _run(true)
 	var c := _run(true, "Kill", 1.0)
+	var k := _run(false, "Theft", 0.6, true)
+	var line := ""
+	for d in [CRISIS_FROM - 1, CRISIS_FROM, CRISIS_FROM + 1, CRISIS_FROM + 3, CRISIS_TO - 1, CRISIS_TO, CRISIS_TO + 1, CRISIS_TO + 3, CRISIS_TO + 7, CRISIS_TO + 14, DAYS - 1]:
+		line += " d%d %.0f/%.0f" % [d + 1, float(k.means[d]), float(a.means[d])]
+	print("  siege mean mood (crisis/quiet):" + line)
+	print("  siege sd: d%d %.1f, extremes %.2f" % [CRISIS_TO, float(k.sds[CRISIS_TO - 1]), float(k.extremes[CRISIS_TO - 1])])
 	for d in [2, 3, 4, 6, 10, 20, 40, 59]:
 		print("  witnesses' opinion of the player (permille), day %d: %s (no theft: %s)" % [d + 1, str(b.op_days[d]), str(a.op_days[d])])
 	var band_ok := true
@@ -148,5 +162,23 @@ func _go() -> void:
 	for i in (c.witnesses as Array).size():
 		if absi(int(c.opinions_end[i])) * 2 < absi(int(c.op_days[3][i])) or int(c.op_days[3][i]) >= 0:
 			held = false
+	var deep := true
+	for d in range(CRISIS_FROM + 2, CRISIS_TO):
+		if float(k.means[d]) > -40.0 or float(k.means[d]) > float(a.means[d]) - 30.0:
+			deep = false
+	u.check(deep, "VV7: a siege and famine push the town's mood out of the quiet band (below -40 and 30 under the quiet town) within two days and keep it there",
+		"day %d: %.1f vs %.1f" % [CRISIS_TO, float(k.means[CRISIS_TO - 1]), float(a.means[CRISIS_TO - 1])])
+	var fall := float(k.means[CRISIS_FROM - 1]) - float(k.means[CRISIS_FROM])
+	var rise := float(k.means[CRISIS_TO]) - float(k.means[CRISIS_TO - 1])
+	var back := absf(float(k.means[DAYS - 1]) - float(a.means[DAYS - 1]))
+	var mid := float(a.means[CRISIS_TO + 2]) - float(k.means[CRISIS_TO + 2])
+	u.check(fall >= 2.0 * rise and rise > 0.0 and mid >= 10.0 and back <= 10.0,
+		"VV8: hard times land fast and lift slowly, then the town recovers: first day %.1f down, first day after %.1f up, still %.1f under three days on, %.1f from the quiet town at day 60" % [fall, rise, mid, back])
+	var spread := true
+	for d in range(CRISIS_FROM + 2, CRISIS_TO):
+		if float(k.sds[d]) < 3.0 or float(k.extremes[d]) > 0.75:
+			spread = false
+	u.check(spread, "VV9: in the siege people still differ (sd >= 3, at most three in four at the extreme)",
+		"day %d: sd %.1f, extreme %.2f" % [CRISIS_TO, float(k.sds[CRISIS_TO - 1]), float(k.extremes[CRISIS_TO - 1])])
 	u.check(held, "VV6: a killing is still held two months on (permille day 4 %s, day 60 %s)" % [str(c.op_days[3]), str(c.opinions_end)])
 	quit(u.finish())

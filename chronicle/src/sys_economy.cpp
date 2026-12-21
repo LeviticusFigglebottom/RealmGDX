@@ -858,6 +858,13 @@ void intent_fire_day(Ctx& c) {
                 c.issuer_h = w.sett_rng[si].eh;
                 c.emit(OP_FIRE_REBUILD, s.id, k, 0, 0, 0, s.fire_event);
             }
+        } else if (w.P.economy_living) {                              // living: short of timber, they build by hand
+            const fx qh = fx_clamp(fx_mul(fx_mul(F(1, 10), fx_add(F(4, 10), s.prosperity)), w.R.chance_scale[stream_slot(Stream::FIRE_Rebuild)]), 0, FX_ONE);
+            const u64 pre_reb = mix64(w.sett_rng[si].h_fire_reb ^ (u64)c.tick);
+            if ((fx)(mix64(pre_reb) >> 48) < qh) {
+                c.issuer_h = w.sett_rng[si].eh;
+                c.emit(OP_FIRE_REBUILD, s.id, 1, 1, 0, 0, s.fire_event);
+            }
         }
     }
 }
@@ -911,6 +918,14 @@ void fire_day_serial_pass(const World& w, Tick tick, u32 pass, Sink& out) {
                     Ctx c{w, tick, s.id, out, 0};
                     c.issuer_h = sr.eh; c.key_pass = pass; c.key_lazy = true;
                     c.emit(OP_FIRE_REBUILD, s.id, k, 0, 0, 0, s.fire_event);
+                }
+            } else if (w.P.economy_living) {                          // living: short of timber, they build by hand
+                const fx qh = fx_clamp(fx_mul(fx_mul(F(1, 10), fx_add(F(4, 10), s.prosperity)), reb_scale), 0, FX_ONE);
+                const u64 pre_reb = mix64(sr.h_fire_reb ^ (u64)tick);
+                if ((fx)(mix64(pre_reb) >> 48) < qh) {
+                    Ctx c{w, tick, s.id, out, 0};
+                    c.issuer_h = sr.eh; c.key_pass = pass; c.key_lazy = true;
+                    c.emit(OP_FIRE_REBUILD, s.id, 1, 1, 0, 0, s.fire_event);
                 }
             }
         }
@@ -1158,8 +1173,17 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
     case OP_FIRE_REBUILD: {
         Settlement& s = w.settlement(c.target);
         u32 k = std::min<u32>((u32)c.a[0], s.ruined);
-        if (!k || s.fire_active || s.stock[GOOD_BUILD] < fxl_from_int(3 * k) || s.stock[GOOD_FUEL] < fxl_from_int(2 * k)) return true;
-        s.stock[GOOD_BUILD] -= fxl_from_int(3 * k); s.stock[GOOD_FUEL] -= fxl_from_int(2 * k);
+        if (!k || s.fire_active) return true;
+        if (c.a[1] == 1) {
+            // Living economy, owner decision 2026-12-21 (towns recover from hard times): with no timber or fuel to buy,
+            // neighbours raise one house by hand from what the land gives, using whatever stock is left.
+            k = 1;
+            s.stock[GOOD_BUILD] = std::max<fxl>(0, s.stock[GOOD_BUILD] - fxl_from_int(3));
+            s.stock[GOOD_FUEL] = std::max<fxl>(0, s.stock[GOOD_FUEL] - fxl_from_int(2));
+        } else {
+            if (s.stock[GOOD_BUILD] < fxl_from_int(3 * k) || s.stock[GOOD_FUEL] < fxl_from_int(2 * k)) return true;
+            s.stock[GOOD_BUILD] -= fxl_from_int(3 * k); s.stock[GOOD_FUEL] -= fxl_from_int(2 * k);
+        }
         s.ruined = (u16)(s.ruined - k);
         EventId rb = 0;
         if (s.ruined == 0) {

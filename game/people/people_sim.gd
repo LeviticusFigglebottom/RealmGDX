@@ -36,6 +36,8 @@ static func hourly(s: Object) -> void:
 		if not c.is_empty():
 			cmds.append(c)
 	_sort_apply(s, cmds)
+	# the town's felt mood eases toward its pressure (TownPressure: a crisis lands fast, lifts slowly)
+	s.town_mood = TownPressure.ease(int(s.town_mood), int(s.town_pressure) * 10)
 	# needs + mood (per person, order-free)
 	for id: int in ids:
 		if (int(s.persons[id].flags) & E.P_ALIVE) == 0:
@@ -319,7 +321,9 @@ static func _needs_and_mood(s: Object, id: int) -> void:
 			mem += int(r.valence) * int(r.salience) / 255 / 3
 	mem = clampi(mem, -50, 50)
 	var avg := tot / 6
-	p.mood = clampi((avg - 150) * 100 / 120 + mem, -100, 100)
+	# each person feels the town's mood a little more or less than their neighbours (75..125%, fixed per person)
+	var town := int(s.town_mood) * (75 + posmod(id * 2654435761, 51)) / 1000
+	p.mood = clampi((avg - 150) * 100 / 120 + mem + town, -100, 100)
 	s._touch("persons", id)
 
 

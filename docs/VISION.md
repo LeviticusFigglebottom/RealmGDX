@@ -51,11 +51,21 @@ consequences, never too chaotic and never without effect. Every system in the ga
 4. **Fixed rules where fun needs them.** Where a free system would be dull or cruel, a fixed rule bounds it, and the
    rule is named in code with its reason: an empire's mandate wanes after 150 years (`kImperialMandateTicks`); towns
    hold three months of timber, stone and tools so a burnt street is rebuilt and a war has its arms
-   (`kHoldDaysLiving`); farmers and herders never leave the land for a better-paying trade, so a market swing cannot
+   (`kHoldDaysLiving`); a town with no timber to buy raises its burnt houses by hand, slowly (`OP_FIRE_REBUILD`
+   a[1]=1, living economy); farmers and herders never leave the land for a better-paying trade, so a market swing cannot
    starve a town; prices stay within `economy.price_band`.
 5. **Measured, not assumed.** Every loop has a band in section 4.2 that the soak checks over 6 presets, 10 seeds and
    300 years, with small causes beside each run. A system that drifts out of its band is a bug, whichever direction
    it drifts.
+6. **Bands are for quiet times; crises swing hard and recover (owner direction 2026-12-21).** The bands in section
+   4.2 hold the world's long-run averages and a town's everyday life, not every moment. A war, siege, famine or fire
+   is supposed to push numbers far out: in the walked town `TownPressure` (game/people/town_pressure.gd) turns the
+   Chronicle's own settlement (siege -35, fire -25, ruins up to -30, famine -20, war -12, hunger and unrest by
+   degree, plenty up to +15) into a mood that lands within about a day and lifts over about a week once the cause
+   is gone, so a besieged and starving Belorgard sits around -68 against a quiet +14 and is back three weeks after
+   the siege lifts (test_valley_vitality VV7-VV9). A burnt town stays gloomy while its houses stand in ruins and
+   recovers as they are rebuilt (test_valley_town_crisis). The band only forbids the two extremes the owner named:
+   a world frozen at its start, and a world that never comes back.
 
 ## 3. Pillars, and what "done" means for each
 

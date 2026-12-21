@@ -57,6 +57,11 @@ with open(_ruler_path, "w", encoding="utf-8", newline="\n") as _fh:
     _fh.write(RULER_SCRIPT)
 PROBES["ruler"] = ["--players", _ruler_path]
 STANDING_PROBES = ["player", "ruler"]
+# Big causes (owner direction 2026-12-21: a ruler's choices may make kingdoms rise and fall). A ruler's war is not a
+# small cause, so it is not held to the blow-up band (the world's character may move); it is held to the extremes
+# instead: with it, the ensemble keeps at least min_eff_realms effective realms and stays under max_top_share at
+# year 100, and population moves by no more than butterfly_max_pop.
+BIG_PROBES = ["ruler"]
 
 BANDS = {
     "seed_tolerance": 1,          # a preset may miss a band in at most this many seeds
@@ -89,6 +94,9 @@ FLOOR_RATIO = 0.3
 CONVERGENCE_FROM = {"old_empire": 200}
 
 _RE_HEAD = re.compile(r"population (\d+), notables (\d+).*?events (\d+): wars (\d+).*?realms fallen (\d+).*?successions (\d+)")
+# Owner direction 2026-12-21: kingdoms rise and fall, rulers are overturned, economies fail and prosper. The summary's
+# counts of those turns (cumulative to the run's year) feed the "Rise and fall" table.
+_RE_TURNS = re.compile(r"mutinies (\d+) \(recognised (\d+)\), captures (\d+).*?annexations (\d+).*?plots revealed (\d+).*?famines (\d+), fires (\d+) \(great \d+, rebuilt (\d+), sacks (\d+)\)")
 _RE_PRICE = re.compile(r"^\s*\[\d+\]\s+(\S+)\s+\([^)]+\)\s+base=([\d.]+)\s+price=([\d.]+)\s")
 _RE_REALM = re.compile(r"^\s{2}(.+?)\s{2,}settlements\s+(\d+)\s+pop\s+(\d+).*?ruler\s+(.+?)\s*$")
 
@@ -122,6 +130,10 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
         m = _RE_HEAD.search(ln)
         if m:
             rec.update(pop=int(m[1]), events=int(m[3]), wars=int(m[4]), fallen=int(m[5]), successions=int(m[6]))
+            t = _RE_TURNS.search(ln)
+            if t:
+                rec["turns"] = {"mutinies": int(t[1]), "breakaways": int(t[2]), "captures": int(t[3]), "annexations": int(t[4]),
+                                "plots": int(t[5]), "famines": int(t[6]), "fires": int(t[7]), "rebuilt": int(t[8]), "sacks": int(t[9])}
             continue
         r = _RE_REALM.match(ln)
         if r and int(r[2]) > 0:
@@ -152,6 +164,60 @@ def map_move(a: dict, b: dict) -> float:
     return 0.5 * sum(abs(a["realms"].get(n, 0) / ta - b["realms"].get(n, 0) / tb) for n in names)
 
 
+def rise_and_fall(report: dict, presets: list, cps: list) -> list:
+    """Owner direction 2026-12-21: the bands hold the long run, not every moment. Per preset over its seeds: how often a
+    great realm broke (its share of towns fell by a quarter or more between two checkpoints), how often one rose (from
+    under a quarter to over 0.4), the realm count's swing, the population's swing, and the summary's turns by the last
+    checkpoint (median per run): wars, realms fallen, towns captured, breakaway realms, successions, plots revealed,
+    famines, fires and the share rebuilt."""
+    out = ["", "## Rise and fall", "",
+           "Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year %d, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt." % cps[-1], "",
+           "| Preset | Great realm broke | One rose | Realm count swing | Pop swing | Wars | Realms fallen | Towns captured | Breakaways | Successions | Plots revealed | Famines | Fires (rebuilt) |",
+           "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for p in presets:
+        rows = report[p]
+        seeds = sorted({r["seed"] for r in rows})
+        broke = rose = 0
+        swings, pops = [], []
+        for s in seeds:
+            rs = sorted((r for r in rows if r["seed"] == s), key=lambda r: r["year"])
+            tops = [r["top_share"] for r in rs]
+            if any(tops[i] - tops[j] >= 0.25 for i in range(len(tops)) for j in range(i + 1, len(tops))):
+                broke += 1
+            if any(tops[i] < 0.25 and tops[j] > 0.4 for i in range(len(tops)) for j in range(i + 1, len(tops))):
+                rose += 1
+            swings.append(max(r["realms"] for r in rs) - min(r["realms"] for r in rs))
+            pops.append(max(r["pop"] for r in rs) / max(1, min(r["pop"] for r in rs)))
+        last = [r for r in rows if r["year"] == cps[-1]]
+        def med(key: str) -> str:
+            v = [r[key] for r in last if key in r]
+            return "%g" % statistics.median(v) if v else "-"
+        def tmed(key: str) -> str:
+            v = [r["turns"][key] for r in last if r.get("turns")]
+            return "%g" % statistics.median(v) if v else "-"
+        fires = [r["turns"] for r in last if r.get("turns")]
+        reb = ("%s (%.0f%%)" % (tmed("fires"), 100.0 * sum(t["rebuilt"] for t in fires) / max(1, sum(t["fires"] for t in fires)))) if fires else "-"
+        out.append("| `%s` | %d of %d | %d of %d | %g | %.2f | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            p, broke, len(seeds), rose, len(seeds), statistics.median(swings), statistics.median(pops),
+            med("wars"), med("fallen"), tmed("captures"), tmed("breakaways"), med("successions"), tmed("plots"), tmed("famines"), reb))
+    return out
+
+
+def render_json(path: str, out: str | None) -> int:
+    """Re-renders the Rise and fall table from an earlier --json (rows from before 2026-12-21 lack the turns)."""
+    with open(path, encoding="utf-8") as fh:
+        d = json.load(fh)
+    report = d["report"]
+    presets = list(report)
+    cps = sorted({r["year"] for p in presets for r in report[p]})
+    txt = "\n".join(rise_and_fall(report, presets, cps)) + "\n"
+    print(txt)
+    if out:
+        with open(out, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(txt)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--root", default=".")
@@ -164,7 +230,11 @@ def main() -> int:
     ap.add_argument("--json", default=None)
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--set", action="append", default=[], help="knob=value for every run (repeatable)")
+    ap.add_argument("--no-probes", action="store_true", help="base runs only (no small causes); for the Rise and fall table")
+    ap.add_argument("--render-json", default=None, help="only re-render the Rise and fall table from an earlier --json")
     a = ap.parse_args()
+    if a.render_json:
+        return render_json(a.render_json, a.out)
     SETS[:] = a.set
     presets = [p for p in a.presets.split(",") if p]
     seeds = [int(s) for s in a.seeds.split(",") if s]
@@ -174,7 +244,7 @@ def main() -> int:
         for s in seeds:
             for y in cps:
                 jobs.append((p, s, y, None))
-                if y >= 50:
+                if y >= 50 and not a.no_probes:
                     for pr in PROBES:
                         jobs.append((p, s, y, pr))
     res: dict = {}
@@ -201,8 +271,10 @@ def main() -> int:
                 conflicts = (r["wars"] - prev["wars"]) + (r["fallen"] - prev["fallen"]) + (r["successions"] - prev["successions"])
                 per_century = conflicts * 100.0 / max(1, y - prev_y)
                 row = {"seed": s, "year": y, "pop": r["pop"], **sh, "event_rate": rate, "conflicts_per_century": per_century,
-                       "glut_share": r["glut_share"], "tool_floor_share": r["tool_floor_share"]}
-                if y >= 50:
+                       "glut_share": r["glut_share"], "tool_floor_share": r["tool_floor_share"],
+                       "wars": r["wars"], "fallen": r["fallen"], "successions": r["successions"], "turns": r.get("turns", {}),
+                       "realm_sizes": dict(r["realms"])}
+                if y >= 50 and not a.no_probes:
                     nuds = [res[(p, s, y, pr)] for pr in PROBES]
                     # the larger of the two causes' reach: who rules (people's lives diverge, as they should), the
                     # realm map (a blow-up if most of it moves) and the population
@@ -239,7 +311,7 @@ def main() -> int:
                         miss.setdefault(name, set()).add(s)
                 prev, prev_y = r, y
         y100 = [r for r in rows if r["year"] == 100]
-        if y100:
+        if y100 and not a.no_probes:
             reach = [max(r["butterfly_map"], r["butterfly_ruler"]) for r in y100]
             if sum(1 for x in reach if x >= BANDS["butterfly_min_reach"]) * 2 < len(reach):
                 miss.setdefault("butterfly_powerless", set()).update(seeds)
@@ -247,6 +319,14 @@ def main() -> int:
                 preach = [max(r[who + "_map"], r[who + "_ruler"]) for r in y100]
                 if sum(1 for x in preach if x >= BANDS["butterfly_min_reach"]) * 2 < len(preach):
                     miss.setdefault(who + "_powerless", set()).update(seeds)
+            for pr in BIG_PROBES:
+                big = [r["probe_" + pr] for r in y100]
+                if statistics.mean(x["eff_realms"] for x in big) < BANDS["min_eff_realms"] and p not in CONVERGENCE_FROM:
+                    miss.setdefault("big_cause_converges_%s" % pr, set()).update(seeds)
+                if statistics.mean(x["top_share"] for x in big) > BANDS["max_top_share"] and p not in CONVERGENCE_FROM:
+                    miss.setdefault("big_cause_one_realm_%s" % pr, set()).update(seeds)
+                if statistics.median(abs(x["pop"] - r["pop"]) / max(1, r["pop"]) for x, r in zip(big, y100)) > BANDS["butterfly_max_pop"]:
+                    miss.setdefault("big_cause_blowup_pop_%s" % pr, set()).update(seeds)
             if statistics.median(r["butterfly_pop"] for r in y100) > BANDS["butterfly_max_pop"]:
                 miss.setdefault("butterfly_blowup_pop", set()).update(seeds)
             for stat, floor in (("eff_realms", 0.25), ("top_share", 0.05), ("pop", 0.0)):
@@ -255,6 +335,8 @@ def main() -> int:
                 if stat == "pop":
                     floor = 0.05 * statistics.mean(base_v)
                 for pr in PROBES:
+                    if pr in BIG_PROBES:
+                        continue
                     shift = abs(statistics.mean(r["probe_" + pr][stat] for r in y100) - statistics.mean(base_v))
                     se = max(sd, floor) * (2.0 / len(base_v)) ** 0.5
                     if shift > BANDS["butterfly_max_shift_se"] * se:
@@ -288,6 +370,7 @@ def main() -> int:
                 ("%.2f / %.2f" % (statistics.median(bm), max(bm))) if bm else "-", ("%.2f / %.2f / %.2f" % (statistics.median(bp), statistics.median(be), statistics.median(bt))) if bp else "-",
                 statistics.median(r["glut_share"] for r in ys), max(r["glut_share"] for r in ys), statistics.median(r["tool_floor_share"] for r in ys),
                 _reach("player"), _reach("ruler")))
+    lines += rise_and_fall(report, presets, cps)
     lines += ["", "## Verdict", ""]
     bad = 0
     for p in presets:
