@@ -73,7 +73,40 @@ test only; **D** a debug key only; **-** missing.
 | Wolf den | - | a keep-out circle in `data/ai/wildlife.json` |
 | Seasons, broods, nests moving with the world and the player | H | `WildlifeEcologySim`, `FaunaEcologySim`, `LairSim` (abstract) |
 
-## After (filled in per part)
+## After (all four parts, merged on `claude/cloud-y-all`)
 
-See the part docs in this folder and `docs/cloud/STATUS_Y.md` on `claude/cloud-hub`. Parts 3 and 4 (places outside
-towns, hunting grounds and nests): `PLACES.md`, section "REACH after rows".
+Details, bounds and photo lists: `ENCOUNTERS.md`, `VILLAINS.md`, `PLACES.md` in this folder. Every W row is proven by
+an end-to-end test from New Journey that uses player commands only (walk, face, press `interact`, press a card button).
+
+| What | Before | After | Proof |
+| --- | --- | --- | --- |
+| Encounters drawn from the live world and `data/monsters`, not a flat table | - | W | `test_wild_director` 35/35, `test_wild_encounters_journey` 22/22 |
+| Highwaymen, deserters, refugees, pilgrims, hunters, patrol, duel, broken cart, beast on a kill, ghost, looters, cultists | - | W (people fights: real bodies; beasts and ghosts: by odds) | same |
+| Talk / avoid / help / rob / fight, a trace others remember (deed told to a named townsperson, rumour, journal, slot log) | - | W | same |
+| Pacing: quiet stretches, 4-kind memory, density by `travel.encounter_rate` | - | W | same |
+| Fast-travel encounter | H (a word) | P (the director's kind and an outcome text in the atlas and journal) | `test_wild_director` WD fast-travel checks |
+| Villains as Chronicle people (tyrant, usurper, bandit chief, robber baron, cult leader) | - | W | `test_villain_roll` 18/18, `test_villains_journey` 16/16 |
+| Grow if ignored, bargain, grudge; expose, join, ransom, overthrow, slay | - | W (overthrow: R's plot desk when present, else a bounded abstract rising that does not depose in the Chronicle) | same |
+| A tyrant felt in town (levy, patrol, fear in `TownPressure`, resistance contact) | - | W | same |
+| Killing a bandit captain | D | W (a real fighter; the person dies in the Chronicle) | same |
+| 88 POI types with a reason to go | data only | W in Belorgard's valley / H all 88 resolved | `test_wild_places_data` 8/8, `test_wild_places_journey` 13/13 |
+| Discovery (toast, journal, map pin per slot); places that answer back | - | W | same |
+| Hunting grounds (stalk, track, snares) | - | W | `test_wild_nests` 10/10, `test_wild_places_journey` |
+| Nests (wolf den wakes the real pack; boar wallow by card), seasons and broods, LairSim lairs tied in | - / H | W | same |
+| Villains and nests feeding the encounter director (`encounter_hooks`, `on_encounter_outcome`) | - | W | `test_wild_director` WD9, `test_wild_places_journey` WJ10 |
+
+Still missing: the region's other towns' country (`REALM_REGION=1`) carries no Y places or encounters; set pieces
+(duet-l) attach later by POI id; beasts and ghosts have no bodies to fight (the beast spawner is inside the PC-owned
+`valley_combat_encounters.gd`); the live encounter on the road is not saved across a load (it wanders off); blessings
+other than healing have no effect yet; Chronicle lairs report `occupant: ""` in old_empire.
+
+## Species the PC monsters lane should build first (merged order)
+
+1. `wolf` (road beasts on a kill, the wolf den, the deepwood pack)
+2. `dire_boar` (boar wallow nest)
+3. `black_dog` (crossroads at night)
+4. `barrow_wight` (ghost kind near graves)
+5. `red_deer` (Stag Hollow hunting ground)
+6. `werewolf` (beast on a kill at night)
+7. `draugr`
+8. `rabbit`, `wildfowl`, `crow_murder`, `carrion_hound`
