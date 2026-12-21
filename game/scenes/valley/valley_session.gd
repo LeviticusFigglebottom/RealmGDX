@@ -1248,7 +1248,8 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 	var ent_id := to_settlement_id ^ (player_slot * 4099)
 	var roll := RealmRng.draw_f01(world_seed, ent_id, RealmRng.STREAM_TRV_ENCOUNTER, now_tick, 1)
 	var encounter_kind := "none"
-	if float(plan["encounter_chance"]) > 0.0 and roll < float(plan["encounter_chance"]):
+	var by_water := String(opts.get("mode", "road")) == "ferry"   # W travel: the ferry crossing meets no road
+	if not by_water and float(plan["encounter_chance"]) > 0.0 and roll < float(plan["encounter_chance"]):
 		var kinds := ["caravan_merchant", "patrol_watch", "road_bandits", "pilgrim_news", "broken_wagon"]
 		var idx := RealmRng.draw_int_range(world_seed, ent_id, RealmRng.STREAM_TRV_ENCOUNTER, now_tick, 2, 0, kinds.size() - 1)
 		encounter_kind = String(kinds[idx])
@@ -1295,6 +1296,7 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 		"mounted": bool(plan["mounted"]),
 		"gait": String(plan["gait"]),
 		"encounter_kind": encounter_kind,
+		"mode": "ferry" if by_water else "road",
 		"arrival_notice_count": arrival_notices.size(),
 		"tick": now_tick,
 	}

@@ -634,4 +634,9 @@ PLACED = {
     "road_patrol": [("patrol_barrier", (0, 0, 0), 0), ("patrol_lantern_pole", (-34, 0, -4), 0), ("patrol_banner", (30, 0, -6), 0)],
     "wandering_minstrel": [("stool", (0, 0, 0), 0), ("lute_case", (-12, 0, 4), 1), ("minstrel_hat", (4, 0, 14), 0)],
     "cart_raided": [("@cart_raided", (0, 0, 0), 0)],
+    # W travel: the counting house's table in the market (the clerk's stool behind it, the strongbox crate and the
+    # lantern pole beside it) and the ferry landing by the jetty (the ferryman's lantern pole, a crate and a barrel).
+    "counting_house": [("table", (0, 0, 0), 0), ("stool", (0, 0, -14), 0), ("stool", (0, 0, 14), 0),
+                       ("crate", (22, 0, -2), 1), ("patrol_lantern_pole", (-24, 0, -6), 0)],
+    "ferry_landing": [("patrol_lantern_pole", (0, 0, 0), 0), ("crate", (12, 0, 4), 0), ("barrel", (-10, 0, 6), 0)],
 }

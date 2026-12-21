@@ -525,6 +525,11 @@ func _present_card_body(ws: Dictionary, notice: Dictionary) -> Dictionary:
 		var mc := ValleyManor.of(_card_session).card(_card_slot)
 		facts.append_array(mc.get("facts", []) as Array)
 		choices.append_array(mc.get("choices", []) as Array)
+	var rt := ValleyRoadTravel.find(get_parent())   # W travel: the wayfarers' waystone's roads (fast travel)
+	if String(ws["id"]) == ValleyRoadTravel.TRAVEL_WAYSTONE and rt != null:
+		var tc := rt.waystone_card(_card_slot)
+		facts.append_array(tc.get("facts", []) as Array)
+		choices.append_array(tc.get("choices", []) as Array)
 	return _presenter.present({
 		"title": String(ws["title"]),
 		"subtitle": String(ws.get("short_label", "")),
@@ -540,6 +545,11 @@ func _on_waystone_choice(choice_id: String) -> void:
 	if ValleyManor.is_manor_choice(choice_id) and _card_ws_id == DEEDS_WAYSTONE and _card_session != null:
 		var res := ValleyManor.of(_card_session).perform(choice_id, _card_slot)
 		_present_card_body(get_waystone(_card_ws_id), {"title": String(res.get("title", "")), "text": String(res.get("text", ""))})
+		return
+	if ValleyRoadTravel.is_trip_choice(choice_id) and _card_ws_id == ValleyRoadTravel.TRAVEL_WAYSTONE and ValleyRoadTravel.find(get_parent()) != null:
+		var slot := _card_slot
+		close_card()
+		ValleyRoadTravel.find(get_parent()).perform_trip(choice_id, slot)   # W travel: the trip runs from the card
 		return
 	if choice_id != "open_codex" or _card_ws_id == "":
 		return

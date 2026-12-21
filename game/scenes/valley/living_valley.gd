@@ -628,6 +628,7 @@ func _ready() -> void:
 			wilderness_sites.import_state_dict(init_wild_st)
 	_rt_mark(&"restore_states")  # P1 perf: _ready phases
 	ValleyEconomyBinding.of(self).after_world_ready()  # WS7: combat hooks, restored position/loadout/roadside state
+	ValleyRoadTravel.of(self)  # W travel: fast travel, the road, news on arrival, counting house, ferry
 	_rt_mark(&"economy_binding")  # P1 perf: _ready phases
 	FlagonDoor.of(self).after_world_ready()  # WS2: the valley's OPENING tie; back out of the Flagon's door
 	ValleyArrival.of(self).after_world_ready()  # prod-first-look: a new journey's first frame
@@ -2648,6 +2649,7 @@ func interact_candidates() -> Array:
 	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
 	if arrivals != null:
 		out.append_array(arrivals.interact_candidates(pos))
+	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -2735,6 +2737,8 @@ func interact_prompt() -> String:
 			return "[E] Look over the stall"
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
+		"w_travel":
+			return String(t.get("prompt", ""))
 	return ""
 
 
@@ -2798,6 +2802,8 @@ func use_interact_target(t: Dictionary) -> bool:
 		"realm_arrival":
 			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
 			return arr != null and arr.interact(String(t.ref))
+		"w_travel":
+			return ValleyRoadTravel.of(self).interact(t)
 	return false
 
 
