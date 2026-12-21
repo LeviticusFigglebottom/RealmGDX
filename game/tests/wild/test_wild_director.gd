@@ -50,6 +50,7 @@ func _run() -> void:
 	_determinism(d)
 	_hooks(d)
 	_odds()
+	_travel(d)
 
 
 # ------------------------------------------------------------------ the world decides who
@@ -258,3 +259,67 @@ func _odds() -> void:
 	_gate("WD10b", D.amount({"pct": 0.12, "min": 6, "max": 60}, 130) == 16 and D.amount({"pct": 0.12, "min": 6, "max": 60}, 0) == 6
 		and D.amount({"pct": 0.12, "min": 6, "max": 60}, 10000) == 60, "the toll follows the purse within its bounds")
 	_fault("WD10", D.odds_of({"base": 0.5}, {}, 0) == 0.5, "odds without terms are their base")
+
+
+# ------------------------------------------------------------------ fast travel draws from the same director
+
+func _boot(rate: float) -> ValleySession:
+	var s := ValleySession.new()
+	var res := s.boot({"seed": 7, "preset": "old_empire", "jump_in_year": 2, "threads": 2, "player_slots": [0],
+		"config_overrides": {"travel.encounter_rate": rate}})
+	if not bool(res.get("ok", false)):
+		s.release()
+		return null
+	return s
+
+
+func _trips(s: ValleySession, n: int) -> Array:
+	var home := s.active_settlement_id
+	var other := 0
+	var sids: Array = []
+	for st: Dictionary in s.chronicle.call(&"get_settlements"):
+		sids.append(int(st.id))
+	sids.sort()
+	for sid: int in sids:
+		if sid != home:
+			other = sid
+			break
+	var out: Array = []
+	for i in n:
+		var dest := other if i % 2 == 0 else home
+		var r := s.travel_to_settlement(0, dest, {"gait": "walk"})
+		out.append(r)
+	return out
+
+
+func _travel(d: Dictionary) -> void:
+	var s := _boot(3.0)
+	if s == null:
+		_gate("WD11", false, "a session boots for fast travel")
+		return
+	var trips := _trips(s, 20)
+	var kinds: Array = []
+	var ok := true
+	for r: Dictionary in trips:
+		ok = ok and bool(r.get("ok", false))
+		var k := String(r.get("encounter", "none"))
+		if k != "none":
+			kinds.append(k)
+			ok = ok and (d["kinds"] as Dictionary).has(k) and String((r["trip"] as Dictionary).get("encounter_text", "")) != ""
+	var logged: Array = WildEncounterLog.of(s).entries(0).filter(func(e: Dictionary) -> bool: return String(e.get("where", "")) == "travel")
+	var mem := int(D.pacing(d)["memory"])
+	var reps := 0
+	for i in kinds.size():
+		for j in range(maxi(0, i - mem), i):
+			if kinds[j] == kinds[i]:
+				reps += 1
+	_gate("WD11", ok and kinds.size() >= 2 and logged.size() == kinds.size() and reps == 0,
+		"fast travel meets the director's kinds (with a text), logged for the slot, none repeated in memory", str(kinds))
+	s.release()
+	var s0 := _boot(0.0)
+	var none := true
+	for r0: Dictionary in _trips(s0, 4):
+		none = none and String(r0.get("encounter", "none")) == "none"
+	_gate("WD12", none and WildEncounterLog.of(s0).entries(0).is_empty(), "rate 0: fast travel meets nobody")
+	_fault("WD12", not kinds.is_empty(), "rate 3 does meet someone", str(kinds.size()))
+	s0.release()

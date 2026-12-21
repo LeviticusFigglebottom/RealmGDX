@@ -66,11 +66,12 @@ and the journal body ends with it. The atlas shows the new kinds (`atlas.encount
 
 ## Tests
 
-- `game/tests/wild/test_wild_director.gd` (headless, 32 checks, each with a planted fault): world facts drive draws
+- `game/tests/wild/test_wild_director.gd` (headless, 35 checks with planted faults; about 40 s): world facts drive draws
   (war -> deserters and patrol up; famine near -> refugees; night + crossroads -> the dead, from species.json; beasts
   from the road's biome and the lairs near, winter packs heavier, none on the open meadow), no repeats in memory over
   200 encounters, the quiet stretch holds in metres and minutes, rate 0 -> none, rate 3 denser but never under the
-  floor, the named mean, determinism, hooks, bounded odds and amounts.
+  floor, the named mean, determinism, hooks, bounded odds and amounts; fast travel (a booted session, 20 trips at
+  rate 3) meets the director's kinds with a text, logged, none repeated in memory; rate 0 meets nobody.
 - `game/tests/wild/test_wild_encounters_journey.gd` (New Journey, about 2 min): walk out along the longest road,
   something waits ahead (12-40 m), the HUD prompt names it, `interact` opens the card with its choices, a card button
   answers it: purse, standing, the log, a deed told to a townsperson, a rumour; the same kind is not offered next; the
@@ -90,8 +91,9 @@ when the valley draws. Set `travel.encounter_rate` to 3 in the journey settings 
    road. Photo from 10 m behind the player facing it, then the card open.
 2. **The caravan highroad, morning.** Walk east along `east_caravan_highroad` from (90, -6) to (250, -18); a broken
    cart or pilgrims are likely on an arterial road. Photo of the cart box canted on the road with the carter.
-3. **The farmland lane junction at night.** Stand at (88, -6), where `east_farmland_lane` leaves the highroad, after
-   20:00 on the valley clock; with the dead within reach (a barrow or crossroads lair near), the ghost waits there.
+3. **The farmland lane junction at night.** Walk to (88, -6), where `east_farmland_lane` leaves the highroad, after
+   20:00 on the valley clock; where the hamlet's biome holds the dead by night (the meadow's black dog and barrow
+   wight), the ghost can wait there (more likely with graves among the lairs near).
 4. **The deepwood trail, dusk.** Walk `deepwood_glade_trail` from (44, 88) toward (128, 146): wolves on a kill (by
    night, werewolves) among the trees.
 5. **A fight.** Meet toll-takers (watchtower switchback or the mill road), choose "Fight them": two to four fighters in
