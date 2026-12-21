@@ -223,12 +223,12 @@ def billhook(k, name="billhook", length=24.0):
     return [name + "_*"]
 
 
-def finish(k, looks, attacks=("chop", "thrust"), style="man", hold=None, feed="gnaw"):
+def finish(k, looks, attacks=("chop", "thrust"), style="man", hold=None, feed="gnaw", dead="back"):
     k.tint("deep", .35, ["skull", "palm_*", "finger*", "neck", "neck_base"], spots={"scale": .8, "min": .62, "seed": 5})
     k.tint("rust", .4, mats=["iron"], spots={"scale": .8, "min": .62, "seed": 6})
     k.tint("bone_deep", .6, mats=["bone"], spots={"scale": .7, "min": .54, "seed": 6})
     k.looks(looks)
-    biped_clips(k, style, hold or {"upper_arm_*": [3, 0, 8], "lower_arm_l": [-26, 0, 0], "lower_arm_r": [-40, 0, 0], "hand_r": [-26, 0, 0]}, attacks, rest="sit", feed=feed, dead="back", roar=0, look=12)
+    biped_clips(k, style, hold or {"upper_arm_*": [3, 0, 8], "lower_arm_l": [-26, 0, 0], "lower_arm_r": [-40, 0, 0], "hand_r": [-26, 0, 0]}, attacks, rest="sit", feed=feed, dead=dead, roar=0, look=12)
     # these are men: they shout with the arm that holds the iron
     ks = k.clips["notice"]["keys"]
     for q in ks[2:4]:
@@ -374,7 +374,7 @@ def smugglers():
     rp = sword(k, "smallsword", length=11.5, width=.26)
     return finish(k, {"boatman": {"parts": tu + bl + hd + bh + brd}, "carrier": {"parts": tu + bl + cp + mk + ["keg*"] + cs, "colors": {"skin": "#8a5f44", "tunic": "#5f4a3a", "tunic_deep": "#392b21"}},
                       "lookout": {"parts": tu + bl + hd + mk + lan + kn, "colors": {"cloak": "#33383c", "cloak_deep": "#1b1f22"}},
-                      "leader": {"parts": tu + bl + cl + ["long*", "ledger"] + rp, "colors": {"cloak": "#1f4a36", "cloak_deep": "#0f2a1e", "hair": "#6b2f1a", "hair_deep": "#3d180b", "tunic": "#6b5a3a", "tunic_deep": "#40351f", "skin": "#bd9074"}}})
+                      "leader": {"parts": tu + bl + cl + ["long*", "ledger"] + rp, "colors": {"cloak": "#1f4a36", "cloak_deep": "#0f2a1e", "hair": "#6b2f1a", "hair_deep": "#3d180b", "tunic": "#6b5a3a", "tunic_deep": "#40351f", "skin": "#bd9074"}}}, dead="front")
 
 
 @monster

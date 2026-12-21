@@ -115,6 +115,7 @@
   "life": {"body": "body", "head": "head", "look": [["neck", 0.4, 0.35, 0], ["head", 0.45, 0.4, 0]], "points": {"weapon_l": {"bone": "hand_l", "at": [4.041, 12.007, 1.076]}, "weapon_r": {"bone": "hand_r", "at": [-4.041, 12.007, 1.076]}, "head": {"bone": "head", "at": [0, 28.95, 1.3]}}},
   "look": {"rim": 0.7},
   "sinks": true,
+  "hovers": true,
   "stature": {"height": 2.27, "radius": 0.36, "length": 0.97, "clear": 0.21},
   "impact": "flesh",
   "voice": {"kin": "spirit", "pitch": 1.4},

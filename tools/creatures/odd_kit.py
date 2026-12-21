@@ -59,6 +59,7 @@ def no_legs(k):
 
 def hover(k, h=2.0, bob=1.0, still=("dead", "rest")):
     """Lifts a legless body off the ground and lets it drift."""
+    k.hovers = True
     for n, c in k.clips.items():
         if n in still:
             continue
@@ -262,7 +263,7 @@ def plain_clips(k, H=0.0, wings=(), fold=None, beat=(30, 6), dart=6.0, spin_dead
     k.once("hurt", [(0, {}), (.35, {"body": [-18, 22, 18, 0, -1.0 * u, -1.6 * u]}), (1, {})], .3)
     d = drop if drop is not None else -H
     limp = mix(fold or {}, {"body": [0, 20, spin_dead, 0, r(d), 0]})
-    k.once("dead", [(0, {}), (.4, {"body": [-30, 60, 60, 0, r(d * .2), 0]}), (.8, limp, None, 1), (1, limp, None, 1)], .8)
+    k.once("dead", [(0, {}), (.4, {"body": [-30, 60, 60, 0, r(d * .55), 0]}), (.8, limp, None, 1), (1, limp, None, 1)], .8)
     k.loop("rest", mix(fold or {}, {"body": [0, 0, 0, 0, r(-H), 0]}), [{"bone": "body", "ch": "rx", "amp": .8}], 5.0)
     k.loop("feed", mix({"body": [18 if not legs else 5, 0, 0, 0, r(-H * .7), 0]}, {"head": [16 if not legs else 4, 0, 0]} if "head" in names else {}), flap(.6) + [{"bone": "head", "ch": "rx", "amp": 8, "k": 4}] * ("head" in names), 1.8)
     return k

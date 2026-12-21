@@ -8,6 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np                                                   # noqa: E402
 
+import monster_kit as mk                                              # noqa: E402
 import pymodel as pm                                                 # noqa: E402
 
 
@@ -23,14 +24,18 @@ def check(sid):
     names = [q[0] for q in mo.bones]
     if len(a["i"]) >= 4200 or m.size > 448:
         out.append("BUILD %d tris, atlas %d" % (len(a["i"]), m.size))
-    held = set(p["name"] for p in spec["parts"] if str(p.get("bone", "")).startswith("hand_") and not p["name"].startswith(("palm", "finger")))
+    held = set(p["name"] for p in spec["parts"] if str(p.get("bone", "")).startswith("hand_") and not p.get("mirror"))
     keep, at = np.ones(len(v), bool), 0
+    some = mk.some_wear(spec)
+    worn = np.zeros(len(v), bool)
     lop = {}
     loose = {p["name"] for p in spec["parts"] if p.get("lopsided")}
     for st in m.strips:
         n = (len(st["a"]) - 1) * 4 * (2 if st["two"] else 1)
-        if st["part"] in held or pm.other(st["part"]) in held or st["part"][:-2] + "_l" in held:
+        if st["part"] in held:
             keep[at:at + n] = False
+        if st["part"] in some or pm.other(st["part"]) in some:
+            worn[at:at + n] = True
         at += n
         if not st["part"].endswith(("_l", "_r")) and st["part"] not in loose:
             x = np.concatenate([st["a"][:, 0], st["b"][:, 0]])
@@ -39,21 +44,33 @@ def check(sid):
     off = [k for k, q in lop.items() if abs(q[0] + q[1]) > 1e-3]
     if off:
         out.append("MIRROR lopsided and not said so: " + ", ".join(off))
-    keep &= ~np.isin(b, [i for i, n in enumerate(names) if n.startswith("sway") or i in mo.legb])
+    heldv = ~keep
+    keep &= ~np.isin(b, [i for i, n in enumerate(names) if n.startswith("sway") or n.endswith("bone") or i in mo.legb])
     allow = .035 * max(1.0, spec["stature"]["height"] / 1.4) * 1.6
     for c, d in spec["clips"].items():
         if c == "fly" or (c == "dead" and spec.get("sinks")):
             continue
         worst = (0, "")
-        for ph in ([0, 7 / 12, 1] if d.get("once") else [i / 12 for i in range(13)]):
+        for ph in [i / 12 for i in range(13)]:
             M = mo.pose(c, ph)
             y = (M[b][:, 1, :3] * v).sum(1) + M[b][:, 1, 3]
             y = np.where(keep, y, 9)
+            if c in ("dead", "rest"):
+                y = y + worn * .2 * spec["stature"]["height"] / 1.8      # a hat or a pouch is crushed under who lies on it
             i = int(y.argmin())
             if y[i] < worst[0]:
                 worst = (float(y[i]), names[b[i]] + " @%.2f" % ph)
         if worst[0] < -allow:
             out.append("FLOOR %s: %s %.0f mm (allowed %.0f)" % (c, worst[1], -worst[0] * 1000, allow * 1000))
+        if c == "dead":
+            # nor does a falling one hang in the air: some of it is on the ground from the middle of its fall on
+            for i in ((12,) if spec.get("hovers") else range(6, 13)):
+                M = mo.pose(c, i / 12)
+                y = (M[b][:, 1, :3] * v).sum(1) + M[b][:, 1, 3]
+                y = np.where(np.isin(np.arange(len(v)), np.flatnonzero(heldv | worn)), 9, y)
+                if y.min() > max(.06, .05 * spec["stature"]["height"]):
+                    out.append("FLOAT dead @%.2f: %.0f mm up" % (i / 12, y.min() * 1000))
+                    break
         if d.get("legs") and d.get("stride"):
             short = 0
             for i in range(48):

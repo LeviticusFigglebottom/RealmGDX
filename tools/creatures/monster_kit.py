@@ -218,6 +218,8 @@ class Kit:
         d.update(self.extra)
         if getattr(self, "sinks", False):
             d["sinks"] = True
+        if getattr(self, "hovers", False):
+            d["hovers"] = True
         d["clips"] = self.clips
         return d
 
@@ -676,6 +678,17 @@ UPRIGHT = {"hand_r": [-74, 0, 0]}                          # a fist that carries
 
 # ------------------------------------------------------------------------------------------------ on the ground
 
+def some_wear(spec):
+    """The pieces not every look has: each coat cuts the other looks' out of itself."""
+    import fnmatch
+    globs = set()
+    for c in (spec.get("coats") or {}).values():
+        for q in c.get("paint", []):
+            if q.get("mode") == "cut" and set(q) == {"mode", "parts"}:
+                globs |= set(q["parts"])
+    return {p["name"] for p in spec["parts"] if any(fnmatch.fnmatchcase(p["name"], g) for g in globs)}
+
+
 class _Ground:
     """Every pose as it will stand: which way a fist points, and what goes under the floor."""
 
@@ -689,6 +702,7 @@ class _Ground:
         legs = {i for i, n in enumerate(self.names) if i in self.mo.legb}
         self.sets = {s: [i for i, n in enumerate(self.names) if n in ("upper_arm_" + s, "lower_arm_" + s, "hand_" + s)] for s in "lr"}
         arms = set(self.sets["l"] + self.sets["r"])
+        self.legs = sorted(legs)
         self.limb = {}
         for root in ("neck1", "tail0", "wing0_l", "wing0_r"):          # each with everything that hangs from it
             if root in self.names:
@@ -700,14 +714,23 @@ class _Ground:
         loose = {i for v in self.limb.values() for i in v}
         self.trunk = [i for i in range(len(self.names)) if i not in legs and i not in arms and i not in loose]
         # what the fist holds is not the arm: it may touch the ground
+        own = {pm.other(p["name"]) for p in spec["parts"] if p.get("mirror")} | {p["name"] for p in spec["parts"] if p.get("mirror")}
+        own |= {p["name"] + "_r" for p in spec["parts"] if p.get("mirror")}          # the hand itself is never what it holds
+        some = some_wear(spec)                                 # nor does a band lie on its leader's hat
+        some |= {pm.other(n) for n in some} | {n + "_r" for n in some}
         held, at = [], 0
         for st in m.strips:
             n = (len(st["a"]) - 1) * 4 * (2 if st["two"] else 1)
-            held += [bool(self.names[st["bone"][0]] == "hand_r" and not st["part"].startswith(("palm", "finger", "thumb", "claw")))] * n
+            held += [bool(self.names[st["bone"][0]] == "hand_r" and st["part"] not in own) or st["part"] in some] * n
         self.held = self.np.array(held)
 
     def pose(self, clip, ph):
         return self.mo.pose(clip, ph)
+
+    def mean(self, M, bones):
+        w = self.np.isin(self.b, bones) & ~self.held
+        q = M[self.b[w]]
+        return float(((q[:, 1, :3] * self.v[w]).sum(1) + q[:, 1, 3]).mean())
 
     def low(self, M, bones):
         w = self.np.isin(self.b, bones) & ~self.held
@@ -754,15 +777,21 @@ def fit_gait(k):
 
 
 def soften_fall(k):
+    for name in ("dead", "dead", "dead", "hurt", "strike", "strike2"):
+        _soften(k, name)
+
+
+def _soften(k, name):
     """Between the keys of a fall a hand, a head or a wing can pass through the floor: there the fall gets a key more,
     held clear, and where it ends the whole of it is clear."""
-    c = k.clips.get("dead")
-    if c is None or getattr(k, "sinks", False) or "keys" not in c:
+    c = k.clips.get(name)
+    if c is None or (name == "dead" and getattr(k, "sinks", False)) or "keys" not in c:
         return
     size = k.size or 1.0
     g = _Ground(k.spec())
     legs = [i for i in range(len(g.names)) if i in g.mo.legb]
-    parts = [i for i in range(len(g.names)) if i not in legs and not g.names[i].startswith("sway")]
+    parts = [i for i in range(len(g.names)) if i not in legs and not g.names[i].startswith("sway") and not g.names[i].endswith("bone")]
+    g.spec["clips"][name] = c
     tall = max(1.0, float(g.np.percentile(g.v[:, 1], 99)))
 
     def blend(t):
@@ -791,20 +820,51 @@ def soften_fall(k):
         b += [0] * (6 - len(b))
         b[4] = r(b[4] + by * 16 / size, 2)
         q["pose"]["body"] = b
-    for t in (round(7 / 12, 3), .78, 1):
-        allow = .03 * max(1.0, tall / 1.4)
-        lo = g.low(g.pose("dead", t), parts)
+    allow = .03 * max(1.0, tall / 1.4)
+    for _ in range(14):
+        # the worst moment first: a key there mends its neighbours
+        at = [(g.low(g.pose(name, i / 12), parts), i) for i in range(1, 13)]
+        w, i = min(at)
+        if w >= -allow:
+            break
+        t = 1 if i == 12 else round(i / 12, 3)
+        lo = g.low(g.pose(name, t), parts)
         if lo >= -allow:
-            continue
+            break
         if t == 1:
             up(c["keys"][-1], -lo - allow * .6)
         else:
             i, d = blend(t)
-            up(d, -lo - allow * .6)
+            old = c["keys"]
+            c["keys"] = sorted([q for q in old if abs(q["t"] - t) >= .03 or q["t"] in (0, 1)] + [d], key=lambda q: q["t"])
+            for a in "lr":
+                if g.sets[a]:
+                    _raise_arm(g, name, d["pose"], [t], a, -allow * .6)
+            lo = g.low(g.pose(name, t), parts)
+            c["keys"] = old
+            if lo < -allow * .6:
+                up(d, -lo - allow * .6)
             if abs(c["keys"][min(i, len(c["keys"]) - 1)]["t"] - t) < .03:
                 c["keys"][min(i, len(c["keys"]) - 1)] = d
             else:
                 c["keys"].insert(i, d)
+    if name != "dead":
+        return
+    # and none hangs in the air: from the middle of the fall some of the body is on the ground (one that flew, at its end)
+    thr = max(.05, .04 * tall)
+    every = list(range(len(g.names)))
+    for i in ((12, 10) if getattr(k, "hovers", False) else (12, 11, 10, 9, 8, 7, 6)):
+        t = 1 if i == 12 else round(i / 12, 3)
+        lo = g.low(g.pose(name, t), every)
+        if lo <= thr:
+            continue
+        near = [q for q in c["keys"] if abs(q["t"] - t) < .03]
+        if near:
+            up(near[0], -lo + .01)
+        else:
+            j, d = blend(t)
+            up(d, -lo + .01)
+            c["keys"].insert(j, d)
 
 
 def lift_out(k):
@@ -836,6 +896,57 @@ def lift_out(k):
     return k
 
 
+def _raise_arm(g, name, pose, phases, s, floor):
+    """Turns one arm, joint by joint, until all of it is over `floor`: what a man does with a hand he falls on."""
+    sg = 1 if s == "l" else -1
+    for _ in range(24):
+        lo = min(g.low(g.pose(name, p), g.sets[s]) for p in phases)
+        if lo > floor:
+            break
+        best = None
+        for bn, d in (("upper_arm_", [-7, 0, 0]), ("upper_arm_", [7, 0, 0]), ("upper_arm_", [0, 0, 7 * sg]), ("lower_arm_", [-8, 0, 0]), ("lower_arm_", [8, 0, 0]), ("hand_", [-9, 0, 0]), ("hand_", [9, 0, 0])):
+            old = pose.get(bn + s)
+            o = list(old or [0, 0, 0])
+            if bn == "lower_arm_" and o[0] + d[0] > 0:
+                continue
+            pose[bn + s] = [r(o[0] + d[0], 2), r(o[1] + d[1], 2), r(o[2] + d[2], 2)] + o[3:]
+            got = min(g.low(g.pose(name, p), g.sets[s]) for p in phases)
+            if best is None or got > best[0]:
+                best = (got, bn + s, pose[bn + s])
+            if old is None:
+                del pose[bn + s]
+            else:
+                pose[bn + s] = old
+        if best is None or best[0] <= lo + 1e-4:
+            break
+        pose[best[1]] = best[2]
+
+
+def _lie_flat(g, key, size):
+    """A dead one lies the way it would come to rest: of the tilts near its own, the one that brings its bulk lowest."""
+    pose = key["pose"]
+    b0 = list(pose.get("body", [0, 0, 0]))
+    b0 += [0] * (6 - len(b0))
+    whole = g.trunk + g.legs
+    best = None
+    face = b0[0] > 0                                      # on its face: the chin goes up and the back straightens
+    c0, h0 = list(pose.get("chest", [0, 0, 0])), list(pose.get("head", [0, 0, 0]))
+    for chest in ((0, -14, -28) if face else (0,)):
+        for head in ((0, -22, -44) if face else (0,)):
+            for d in range(-30, 31, 6):
+                b = list(b0)
+                b[0] = r(b0[0] + d, 2)
+                pose["body"], pose["chest"], pose["head"] = b, [r(c0[0] + chest, 2)] + c0[1:], [r(h0[0] + head, 2)] + h0[1:]
+                M = g.pose("dead", 1)
+                lo = g.low(M, whole)
+                h = g.mean(M, whole) - lo + (abs(d) + abs(chest) + abs(head)) * 1e-4
+                if best is None or h < best[0]:
+                    best = (h, b, lo, pose["chest"], pose["head"])
+    b, pose["chest"], pose["head"] = best[1], best[3], best[4]
+    b[4] = r(b[4] - best[2] * 16 / size, 2)
+    pose["body"] = b
+
+
 def settle(k):
     """Holds every clip to the ground: an arm that would go through it is lifted, a body that lies or sits comes to rest
     on it, and what a sleeper or a dead hand held lies flat."""
@@ -855,6 +966,10 @@ def settle(k):
     for name, c in k.clips.items():
         lying = name in ("rest", "feed") or name == "dead"
         for pose, phases, key in spots(name, c):
+            if name == "dead" and key["t"] == 0 and k.clips.get("stand", {}).get("pose"):
+                for b, v in k.clips["stand"]["pose"].items():         # it falls from how it stood
+                    if b.startswith(("upper_arm", "lower_arm", "hand")):
+                        pose[b] = list(v)
             if name == "dead" and key.get("attach", 0) < .9:
                 continue
             if lying and k.armed and arms:
@@ -873,6 +988,8 @@ def settle(k):
                 b = b + [0] * (6 - len(b))
                 b[4] = r(b[4] - lo * 16 / size, 2)
                 pose["body"] = b
+                if name == "dead" and arms and key["t"] == 1 and not getattr(k, "sinks", False):
+                    _lie_flat(g, key, size)
             for root, step in (("neck1", [-3, 0, 0]), ("tail0", [3, 0, 0]), ("tail0", [-3, 0, 0])):
                 if root not in g.limb or (root == "tail0" and hasattr(k, "chain")):
                     continue                              # a serpent lies on its tail
@@ -889,27 +1006,7 @@ def settle(k):
                 continue
             for s in "lr":
                 sg = 1 if s == "l" else -1
-                for _ in range(24):
-                    lo = min(g.low(g.pose(name, p), g.sets[s]) for p in phases)
-                    if lo > -.03 * size:
-                        break
-                    best = None
-                    for bn, d in (("upper_arm_", [-7, 0, 0]), ("upper_arm_", [7, 0, 0]), ("upper_arm_", [0, 0, 7 * sg]), ("lower_arm_", [-8, 0, 0]), ("lower_arm_", [8, 0, 0]), ("hand_", [-9, 0, 0]), ("hand_", [9, 0, 0])):
-                        old = pose.get(bn + s)
-                        o = list(old or [0, 0, 0])
-                        if bn == "lower_arm_" and o[0] + d[0] > 0:
-                            continue
-                        pose[bn + s] = [r(o[0] + d[0], 2), r(o[1] + d[1], 2), r(o[2] + d[2], 2)] + o[3:]
-                        got = min(g.low(g.pose(name, p), g.sets[s]) for p in phases)
-                        if best is None or got > best[0]:
-                            best = (got, bn + s, pose[bn + s])
-                        if old is None:
-                            del pose[bn + s]
-                        else:
-                            pose[bn + s] = old
-                    if best is None or best[0] <= lo + 1e-4:
-                        break
-                    pose[best[1]] = best[2]
+                _raise_arm(g, name, pose, phases, s, -.03 * size)
     # a blow begins where its wind-up ended
     for n in ("", "2"):
         a, b = k.clips.get("rear" + n), k.clips.get("strike" + n)

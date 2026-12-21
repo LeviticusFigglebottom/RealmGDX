@@ -9,6 +9,7 @@ Species ids are those of data/monsters/species.json, so whatever asks the creatu
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -43,6 +44,16 @@ def every():
     return out
 
 
+def one(sid):
+    """One monster from its maker to the text of its file."""
+    d = every()[sid]()
+    mk.fit_gait(d)
+    mk.settle(d)
+    mk.soften_fall(d)
+    d = mk.describe(d, d.spec(), SURFACE.get(sid, "flesh"), VOICE.get(sid))
+    return mk.dump(d)
+
+
 def main():
     check = "--check" in sys.argv
     want = [a for a in sys.argv[1:] if not a.startswith("-")]
@@ -52,29 +63,22 @@ def main():
         if w not in sp:
             print("no such monster: " + w)
             bad += 1
-    for sid, make in sp.items():
-        if want and sid not in want:
-            continue
-        d = make()
-        mk.fit_gait(d)
-        mk.settle(d)
-        mk.soften_fall(d)
-        d = mk.describe(d, d.spec(), SURFACE.get(sid, "flesh"), VOICE.get(sid))
-        if len(d.get("clips", {})) > 16:
-            print("%s: more than 16 clips" % sid)
-            bad += 1
-        text = mk.dump(d)
-        json.loads(text)
-        path = os.path.join(OUT, sid + ".json")
-        if check:
-            same = os.path.exists(path) and open(path, encoding="utf8", newline="").read().replace("\r\n", "\n") == text
-            if not same:
-                print("DIFFERS  " + sid)
+    ids = [s for s in sp if not want or s in want]
+    with ProcessPoolExecutor(min(10, max(1, len(ids)))) as ex:
+        for sid, text in zip(ids, ex.map(one, ids)):
+            if len(json.loads(text).get("clips", {})) > 16:
+                print("%s: more than 16 clips" % sid)
                 bad += 1
-        else:
-            with open(path, "w", encoding="utf8", newline="\n") as f:
-                f.write(text)
-    print("%d monsters %s" % (len(want) or len(sp), "checked" if check else "written"))
+            path = os.path.join(OUT, sid + ".json")
+            if check:
+                same = os.path.exists(path) and open(path, encoding="utf8", newline="").read().replace("\r\n", "\n") == text
+                if not same:
+                    print("DIFFERS  " + sid)
+                    bad += 1
+            else:
+                with open(path, "w", encoding="utf8", newline="\n") as f:
+                    f.write(text)
+    print("%d monsters %s" % (len(ids), "checked" if check else "written"))
     return 1 if bad else 0
 
 

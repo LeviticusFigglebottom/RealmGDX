@@ -149,7 +149,7 @@
   },
   "life": {"body": "body", "head": "head", "tail": ["tail0", "tail1", "tail2", "tail3"], "look": [["neck", 0.4, 0.35, 0], ["head", 0.45, 0.4, 0]], "points": {"head": {"bone": "head", "at": [0, 33.575, 11.4]}, "weapon_r": {"bone": "hand_r", "at": [-4.654, 18.338, 11.316]}, "weapon_l": {"bone": "hand_l", "at": [4.654, 18.338, 11.316]}}},
   "look": {"rim": 0.35},
-  "stature": {"height": 2.45, "radius": 0.25, "length": 2.41, "clear": 0.0},
+  "stature": {"height": 2.23, "radius": 0.24, "length": 2.41, "clear": 0.0},
   "leader": "chief",
   "impact": "flesh",
   "voice": {"kin": "folk", "pitch": 0.85},
