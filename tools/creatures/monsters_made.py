@@ -916,3 +916,76 @@ def centaur_band():
     k.unsettled = True
     k.look = {"rim": .35}
     return k
+
+
+# ------------------------------------------------------------------ swarms: one body to the rules, many to the eye
+
+def swarm(sid, doc, colors, coats, n, size, bird):
+    k = Kit(sid, doc, .3, size)
+    k.colors.update(colors)
+    for m, kd in (("fur", "coat"), ("skin", "leather"), ("beak", "matte")):
+        k.mat(m, kd)
+    glow(k, "eye")
+    k.u, k.geo = 1.0, {}
+    U = 22.0
+    rng = random.Random(len(sid) * 7 + n)
+    k.bone("body", [0, U, 0])
+    k.bone("head", [0, U, 0], "body")
+    k.bone("orbit0", [0, U, 0], "body")
+    k.bone("orbit1", [0, U, 0], "body")
+    flap = []
+    for i in range(n):
+        a = math.tau * i / n * 2
+        rr = lerp(3.0, 9.5, (i % 5) / 4)
+        x, y, z = math.sin(a) * rr, U + rng.uniform(-7, 8), math.cos(a) * rr
+        h = math.degrees(a) + (90 if i % 2 == 0 else -90)          # each flies the way its ring turns
+        s = rng.uniform(.8, 1.2)
+        c, q = math.cos(math.radians(h)), math.sin(math.radians(h))
+        P = lambda f, side, up: [x + q * f * s + c * side * s, y + up * s, z + c * f * s - q * side * s]      # noqa: E731
+        b = "f%d" % i
+        k.bone(b, [x, y, z], "orbit%d" % (i % 2))
+        k.tube(b + "body", "fur", b, [P(-1.6, 0, 0) + [.12, .12], P(-.6, 0, .05) + [.55 * s, .5 * s], P(.7, 0, .1) + [.6 * s, .55 * s], P(1.5, 0, .3) + [.42 * s, .42 * s], P(2.0, 0, .3) + [.12, .12]], mirror=False)
+        if bird:
+            k.tube(b + "beak", "beak", b, [P(1.8, 0, .3) + [.16, .16], P(2.7, 0, .15) + [.03, .03]], mirror=False)
+            k.tube(b + "tail", "fur", b, [P(-1.2, 0, 0) + [.3, .07], P(-3.0, 0, -.05) + [.6, .06]], mirror=False)
+        else:
+            for m in (1, -1):
+                k.tube(b + "ear%d" % (m > 0), "skin", b, [P(1.3, .28 * m, .6) + [.2, .06], P(1.3, .42 * m, 1.3) + [.03, .03]], mirror=False)
+        for m in (1, -1):
+            w = "%sw%d" % (b, m > 0)
+            k.bone(w, P(.2, .4 * m, .2), b)
+            L = 3.6 if bird else 3.9
+            k.tube(w, "fur" if bird else "skin", w, [P(.1, .4 * m, .2) + [.8 * s, .07], P(.1, L * .5 * m, .5) + [1.0 * s, .05], P(-.5, L * m, .3) + [.5 * s, .04], P(-1.1, L * 1.25 * m, .1) + [.06, .03]], up=[0, 1, 0], two_sided=True, mirror=False)
+            # a wing beats about the line it flies along
+            for ch, share in (("rx", q), ("rz", c)):
+                if abs(share) > .15:
+                    flap.append({"bone": w, "ch": ch, "amp": r(44 * share * m * (1 if ch == "rz" else -1), 1), "k": 4 if bird else 6, "at": r(i * .17, 2)})
+        k.block(b + "eye", "eye", b, P(1.55, 0, .5), (.44 * s, .1, .1), rot=[0, h, 0], mirror=False)
+        flap.append({"bone": b, "ch": "y", "amp": r(rng.uniform(.8, 2.0), 2), "k": 1 + i % 2, "at": r(i * .23, 2)})
+    k.tint("deep", .6, mats=["fur"], spots={"scale": .8, "min": .55, "seed": 5})
+    k.coats = coats
+    k.life = {"body": "body", "head": "head", "points": {"head": {"bone": "head", "at": [0, U, 0]}}}
+    plain_clips(k, H=0.01, extra=flap, dart=10, drop=0, spin_dead=0, lean=8, walk=2.4)
+    for i, c in enumerate(("stand", "walk", "run", "feed", "rest")):
+        k.clips[c]["cycle_s"] = {"stand": 3.0, "rest": 4.0}.get(c, 1.6)
+    spin(k, "orbit0", 1)
+    spin(k, "orbit1", -1)
+    k.clips["rest"]["osc"] = flap
+    down = {"f%d" % i: [r(rng.uniform(-60, 60)), r(rng.uniform(0, 360)), 170, 0, 0, 0] for i in range(n)}
+    drop = {"f%d" % i: [0, 0, 0, 0, r(-next(b["at"][1] for b in k.bones if b["name"] == "f%d" % i) + .7), 0] for i in range(n)}
+    k.once("dead", [(0, {}), (1, mix(down, drop), None, 1)], .9)
+    k.sinks = True
+    k.look = {"rim": .3}
+    return k
+
+
+@monster
+def bat_swarm():
+    return swarm("bat_swarm", "A bat swarm: a dozen bats that go as one, round and through each other, a black ribbon with teeth. Looks: brown, black, pale cave.", {"fur": "#33281f", "deep": "#1a1410", "skin": "#4a352b", "eye": "#ffb03a", "beak": "#1a1410"},
+                 {"brown": {}, "black": {"colors": {"fur": "#1f1c1e", "deep": "#0f0d0e", "skin": "#2f2628"}}, "pale": {"colors": {"fur": "#8a7c70", "deep": "#5a4f46", "skin": "#a88a7c", "eye": "#ff5a4a"}}}, 12, 1.0, False)
+
+
+@monster
+def crow_murder():
+    return swarm("crow_murder", "A murder of crows: ten of them wheeling low over something. Looks: black, hooded grey, ragged.", {"fur": "#16161b", "deep": "#08080b", "skin": "#16161b", "eye": "#c9c2b0", "beak": "#2a2826"},
+                 {"black": {}, "hooded": {"colors": {"fur": "#4a4a4e", "deep": "#17171a"}}, "ragged": {"colors": {"fur": "#231f1f", "eye": "#d9402a"}}}, 10, 1.35, True)

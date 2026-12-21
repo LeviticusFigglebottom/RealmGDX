@@ -31,6 +31,7 @@ const PLAYER_RADIUS_M := 0.3         # the hero's capsule (RigActor.RADIUS is ab
 const STAND_OFF_M := 0.55            # P3: a body stops this far short of the hero's and steps in with its strike (it used
                                      # to walk into his chest: MonsterAI strikes from 0.3 m off the surface it is shown)
 const ARENA_SIZE := Vector3i(64, 24, 64)      # 4 m x 1.5 m x 4 m of live matter around a lair's centre
+const RUN_MPS := 2.2                      # drawn at a run above this
 const STRIKE_LANDS := 0.58                # of the animal kit's `strike` clip: the fangs are down
 const CORPSE_S := 45.0                # a fallen body lies this long, then sinks out of sight (P3: it was 6)
 const MATTER_REFRESH_S := 0.25
@@ -100,15 +101,24 @@ var _crowd_2h: Dictionary = {}          # crowd key -> true when the variant swi
 
 ## The creature kit's figure for an occupant species whose id differs (round eight: creatures' risen skeleton). Drawn
 ## only once the kit has it (CreatureLibrary.has), so without it the barrow keeps its baked figure.
-const CREATURE_OF := {"skeleton": "skeleton_risen"}
+const CREATURE_OF := {"skeleton": "skeleton_risen", "skeleton_host": "skeleton_risen"}
 ## Its looks, picked by the occupant's uid % 2: [name, outfits, coat, two-handed]. Each look is a crowd (a draw call);
 ## round nine dropped the bare one so the faction stays inside its six calls (ws8b S6 counted seven with three).
 const CREATURE_VARIANTS := {"skeleton": [
 	["ragged", ["skeleton_rags", "skeleton_sword"], "peat", false],
 	["mailed", ["skeleton_mail", "skeleton_axe"], "tomb", true],
+], "skeleton_host": [
+	["ragged", ["skeleton_rags", "skeleton_sword"], "bare", false],
+	["mailed", ["skeleton_mail", "skeleton_axe"], "bare", true],
 ]}
+## Lane creatures (stage four): any other species the creature kit has a figure for is drawn as one crowd, its looks being
+## coats of one mesh. These are the first three species' own rules (the barrow's fights), which keep their numbers.
+const OWN_RULES := ["skeleton", "giant_spider", "goblin_tribe"]
+const NOTICE_S := 0.8                 # a body with a `notice` clip stops this long and shows it has seen him
+const HEADROOM_MAX := 160             # voxels looked up through for a roof (10 m)
 var _matter_mm: MultiMeshInstance3D = null
 var _rig_height: Dictionary = {}        # species -> metres
+var _vol: VoxelVolume = null            # the level's voxels, while setup reads the roofs from it
 var _notice_cool: Dictionary = {}       # kind -> sim_time when it may show again
 var _slot_by_actor: Dictionary = {}     # RigActor.actor_id -> player slot (from the rows tick_combat is given)
 var _magic: MagicData = null            # loaded on the first spell that lands in the barrow
@@ -147,10 +157,12 @@ func setup(built: Dictionary, reach: Dictionary, p_seed: int, p_world_base: Vect
 		var vsz := (vol_v as VoxelVolume).get_size()
 		_bounds_lo = cell_to_world(Vector3.ZERO) - Vector3.ONE
 		_bounds_hi = cell_to_world(Vector3(vsz)) + Vector3.ONE
+		_vol = vol_v as VoxelVolume
 	add_to_group(PROJECTILE_GROUP)
 	var pal := MonsterPalette.new(monster_data.palette_groups)
 	_build_arenas(built, pal)
 	_spawn_occupants()
+	_vol = null
 	if build_visuals:
 		_build_visuals(pal)
 	return summary()
@@ -292,8 +304,16 @@ func _build_arenas(built: Dictionary, pal: MonsterPalette) -> void:
 
 func _spawn_occupants() -> void:
 	occupants.clear()
+	var led := {}                             # the first body of a hero-room line leads it, and wears its leader's look
+	for ln: Dictionary in (_roster if not _roster.is_empty() else DungeonOccupants.ROSTER):
+		led[String(ln.species)] = String(ln.get("where", "")) != "hero_room"
 	for o: Dictionary in layout.get("occupants", []):
 		var sid := String(o.species)
+		var figure := creature_of(sid)
+		var st := MonsterLook.stature(figure) if MonsterLook.has(figure) else {}
+		var size_k := MonsterLook.fit(figure, _headroom(o.cell as Vector3i) - 0.15) if not st.is_empty() and not OWN_RULES.has(sid) else 1.0
+		var leads := not bool(led.get(sid, true))
+		led[sid] = true
 		var resolved := monster_data.resolve_species(sid) if monster_data != null and monster_data.loaded else {}
 		var ai := MonsterAI.new(world_seed, int(o.uid), resolved, monster_data)
 		var cell: Vector3i = o.cell
@@ -319,7 +339,15 @@ func _spawn_occupants() -> void:
 			corpse_t = -1.0,
 			hurt_by_slot = -1,
 			reach_m = clampf(float(a0.get("reach_m", 1.0)), 0.8, 1.4),
-			radius = float(RADIUS_M.get(sid, 0.4)),
+			radius = float(RADIUS_M.get(sid, clampf(float(st.get("radius", 0.4)) * size_k, 0.22, 1.1))),
+			figure = figure,
+			size_k = size_k,
+			height_m = float(st.get("height", 0.0)) * size_k,
+			coat = MonsterLook.coat(figure, int(o.uid), leads) if not st.is_empty() else 0,
+			leads = leads,
+			seen_t = -1.0,               # it has just seen him: how long ago (-1: it is past that)
+			swing_n = 0,                 # blows begun, so its two attacks take turns
+			pace = 1.0,                  # how fast it goes against MonsterAI's own walk
 			arena = String(o.room_id) if arenas.has(String(o.room_id)) else "",
 			events_seen = 0,
 			ai_steps = 0,
@@ -353,7 +381,10 @@ func _spawn_occupants() -> void:
 func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 	var t := EncounterTuning.species(String(rec.species))
 	if t.is_empty():
-		return
+		t = EncounterTuning.kind(String(ai.species_data.get("archetype_id", "")))
+		if t.is_empty():
+			return
+		rec.pace = maxf(0.1, float(t.get("pace_mps", AI_WALK_MPS)) / AI_WALK_MPS)
 	if t.has("windup_s"):
 		rec.windup_s = maxf(float(t.windup_s), CombatProfiles.telegraph_min_sec())
 	rec.recover_s = float(t.get("recover_s", rec.recover_s))
@@ -371,6 +402,30 @@ func _apply_tuning(rec: Dictionary, ai: MonsterAI) -> void:
 		ai.species_data = sd
 
 
+## How near this player may come before the body notices him.
+func wake_radius(_rec: Dictionary, _row: Dictionary) -> float:
+	return WAKE_M
+
+
+## The creature-kit figure that stands for a species.
+static func creature_of(sid: String) -> String:
+	return String(CREATURE_OF.get(sid, sid))
+
+
+## Metres of clear air over a stand cell, up to the roof.
+func _headroom(c: Vector3i) -> float:
+	if _vol == null:
+		return INF
+	var sz := _vol.get_size()
+	for dy in range(4, HEADROOM_MAX):
+		var y := c.y + dy
+		if y >= sz.y:
+			break
+		if _vol.get_voxel(c.x, y, c.z) != 0:
+			return float(dy) * S
+	return float(HEADROOM_MAX) * S
+
+
 func _build_visuals(pal: MonsterPalette) -> void:
 	var rb := MonsterRigBuilder.new(pal)
 	var count_by: Dictionary = {}
@@ -383,12 +438,26 @@ func _build_visuals(pal: MonsterPalette) -> void:
 	# from any spot within, and from the valley (1.4 km off) the sets are skipped before culling.
 	var draw_range := maxf((_bounds_hi - _bounds_lo).length(), LEASH_M * 2.0) + 8.0
 	for sid: Variant in species:
+		var cid := creature_of(String(sid))
+		var st := MonsterLook.stature(cid) if MonsterLook.has(cid) else {}
+		if not st.is_empty():
+			# A monster of the kit: every look is a coat of its one mesh, so a mixed band is one draw call.
+			_rig_height[String(sid)] = float(st["height"])
+			var mc := CreatureCrowd.make("Occupants_%s" % String(sid), cid, [], int(count_by[sid]), true)
+			mc.visibility_range_end = draw_range
+			mc.layers |= InteriorView.BODY_LAYER
+			add_child(mc)
+			_crowds[String(sid)] = mc
+			continue
 		var rig := rb.build(String(sid), 1 + world_seed % 7, &"none")
 		if not bool(rig.get("ok", false)):
-			continue
+			if CREATURE_VARIANTS.has(sid):
+				rig = {"height_m": 1.72}
+			else:
+				push_warning("DungeonBestiary: nothing draws %s" % String(sid))
+				continue
 		_rig_height[String(sid)] = float(rig.get("height_m", 1.4))
-		var cid := String(CREATURE_OF.get(String(sid), ""))
-		if cid != "" and CreatureLibrary.has(cid):
+		if cid != String(sid) and CreatureLibrary.has(cid):
 			# One crowd a look (outfitted figures are one model each); built here, at load, as creatures asks.
 			var vs: Array = CREATURE_VARIANTS.get(String(sid), [["plain", [], "", false]])
 			for vi in vs.size():
@@ -464,7 +533,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 	for rec: Dictionary in occupants:
 		var ai: MonsterAI = rec.ai
 		var pos := _visual_pos(rec)
-		var h := float(_rig_height.get(rec.species, 1.2))
+		var h := _height_of(rec)
 		var winding := float(rec.hold_t) > 0.0
 		var reeling := float(rec.reel_t) > 0.0
 		var st := "windup" if winding else String(ai.state)
@@ -497,7 +566,7 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 			"hostile": true,
 			"aggro": bool(rec.awake),
 			"node": null,
-			"impact_material": String(IMPACT_MATERIAL.get(rec.species, "flesh")),
+			"impact_material": _impact_of(rec),
 			"radius": float(rec.radius),
 			"yaw": float(rec.yaw),
 			"target_slot": ai.target_slot,
@@ -509,6 +578,16 @@ func get_lock_on_candidates(_slot: int = 0, _lockable_only := true) -> Array:
 ## winding up, or one that may not be locked but whose wind-up must still be read (a lurking spider's drop).
 static func telegraph_shown(row: Dictionary) -> bool:
 	return (bool(row.get("valid", false)) or bool(row.get("telegraph_valid", false))) and String(row.get("state", "")) == "windup"
+
+
+func _height_of(rec: Dictionary) -> float:
+	if float(rec.get("height_m", 0.0)) > 0.0:
+		return float(rec.height_m)
+	return float(_rig_height.get(rec.species, 1.2))
+
+
+func _impact_of(rec: Dictionary) -> String:
+	return String(IMPACT_MATERIAL.get(rec.species, MonsterLook.impact(String(rec.get("figure", "")))))
 
 
 func is_player_in_combat(slot: int = 0) -> bool:
@@ -616,7 +695,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		loot = _roll_loot(rec, slot)
 		_schedule_rise(rec, dtype)
 	_hit_seq += 1
-	var h := float(_rig_height.get(rec.species, 1.2))
+	var h := _height_of(rec)
 	var res := {
 		"hit": true,
 		"hit_seq": _hit_seq,
@@ -636,7 +715,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"defeated": defeated,
 		"hit_stop_ms": hit_stop_ms,
 		"spark_pos": contact if contact is Vector3 else cell_to_world(rec.cell) + Vector3(0.0, h * 0.6, 0.0),
-		"impact_material": String(IMPACT_MATERIAL.get(rec.species, "flesh")),
+		"impact_material": _impact_of(rec),
 		"loot_drop": loot,
 		"source": source,
 		"hit_dir": dir,
@@ -749,6 +828,10 @@ func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 			rec.attack_t += dt
 			if float(rec.attack_t) > 0.35:
 				rec.attack_t = -1.0
+		if float(rec.seen_t) >= 0.0:
+			rec.seen_t += dt
+			if float(rec.seen_t) > NOTICE_S or int(rec.hurt_by_slot) >= 0:
+				rec.seen_t = -1.0
 		if float(rec.hurt_t) >= 0.0:
 			rec.hurt_t += dt
 			if float(rec.hurt_t) > 0.25:
@@ -789,6 +872,8 @@ func _ai_step(rows: Array, out: Dictionary) -> void:
 ## P3: awake bodies do not stand in one another: each pair is eased apart to their radii and APART_M more (one whose
 ## blow is wound up keeps its ground), so a pack reads as that many figures.
 const APART_M := 0.5
+const AI_WALK_MPS := 1.5              # MonsterAI's step at 10 Hz (2.4 cells)
+const STRIDE_CELLS := 2.4             # a faster body is walked in pieces no longer than this, so it never skips a wall
 
 func _keep_apart() -> void:
 	for i in occupants.size():
@@ -836,7 +921,7 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		if actor == null or not is_instance_valid(actor):
 			continue
 		var d := actor.global_position.distance_to(my_w)
-		var noticed := d <= WAKE_M or (bool(rec.awake) and d <= LEASH_M) or int(rec.hurt_by_slot) == slot
+		var noticed := d <= wake_radius(rec, row) or (bool(rec.awake) and d <= LEASH_M) or int(rec.hurt_by_slot) == slot
 		var active := noticed and not bool(row.get("untouchable", false)) and not actor.is_down()
 		var pc := world_to_cell(actor.global_position)
 		var flat := Vector3(pc.x - float(rec.cell.x), 0.0, pc.z - float(rec.cell.z))
@@ -849,7 +934,13 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 	if not any:
 		rec.awake = false
 		return false
+	if not bool(rec.awake) and not OWN_RULES.has(String(rec.species)) and float(rec.seen_t) < 0.0 and int(rec.hurt_by_slot) < 0 \
+			and MonsterLook.clips(String(rec.figure)).has("notice"):
+		rec.seen_t = 0.0                  # it stops, and lets him know it has seen him
 	rec.awake = true
+	if float(rec.seen_t) >= 0.0:
+		_face(rec, _nearest_pos(rec, rows))
+		return false
 	if _begin_special(rec, rows):
 		return false
 	# P3 attack token: while another occupant winds up or strikes, or within the gap after a blow, one that is
@@ -874,12 +965,16 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 		sensed = true
 	var res := ai.step_tick(reactor)
 	var wanted := ai.cell_pos + a_off
-	rec.cell = _move_clamped(rec, before, wanted)
+	if is_equal_approx(float(rec.pace), 1.0):
+		rec.cell = _move_clamped(rec, before, wanted)
+	else:
+		_walk(rec, before, wanted)
 	ai.cell_pos = Vector3(rec.cell)        # MonsterAI keeps dungeon cells between steps
 	_apply_venom(ai, rows)
 	var st := String(res.get("state", "idle"))
 	if st == "telegraph":
 		rec.hold_t = float(rec.windup_s)    # the wind-up the player can read and answer
+		rec.swing_n = int(rec.swing_n) + 1
 		rec.windup_at = sim_time
 		# b-combat-sys: a monster that saw the player roll early holds its wind-up longer (ai_reactions delay).
 		rec.hold_t = float(rec.hold_t) + float(ai.pending_reaction.get("delay_f", 0)) / float(CombatSysData.tick_hz())
@@ -892,6 +987,44 @@ func _step_one(rec: Dictionary, rows: Array, out: Dictionary, may_sense: bool) -
 			rec.yaw = atan2(to.x, to.z)
 	_consume_events(rec, rows, out, reactor, a_off)
 	return sensed
+
+
+## A body quicker or slower than MonsterAI's walk goes its own pace along the same way, in pieces short enough that no
+## wall is stepped over, and never past where its quarry's body begins.
+func _walk(rec: Dictionary, before: Vector3, wanted: Vector3) -> void:
+	var d := Vector3(wanted.x - before.x, 0.0, wanted.z - before.z)
+	var left := d.length() * float(rec.pace)
+	if left < 0.01:
+		rec.cell = _move_clamped(rec, before, wanted)
+		return
+	var ai: MonsterAI = rec.ai
+	if ai.target_slot >= 0 and ai.actors_by_slot.has(ai.target_slot) and ai.state != &"flee":
+		var tp: Vector3 = (ai.actors_by_slot[ai.target_slot] as Dictionary).pos
+		var a_off := before - (ai.cell_pos - (wanted - before))
+		var to := Vector3(tp.x + a_off.x - before.x, 0.0, tp.z + a_off.z - before.z).length()
+		left = minf(left, maxf(0.0, to - 2.0))
+	var dir := d.normalized()
+	var at := before
+	while left > 0.01:
+		var step := minf(left, STRIDE_CELLS)
+		var next := _move_clamped(rec, at, at + dir * step)
+		if next.distance_to(at) < 0.01:
+			break
+		at = next
+		left -= step
+	rec.cell = at
+
+
+func _nearest_pos(rec: Dictionary, rows: Array) -> Vector3:
+	var me := cell_to_world(rec.cell)
+	var best := me + Vector3(sin(float(rec.yaw)), 0.0, cos(float(rec.yaw)))
+	var bd := INF
+	for row: Dictionary in rows:
+		var actor := row.get("actor") as RigActor
+		if actor != null and is_instance_valid(actor) and actor.global_position.distance_to(me) < bd:
+			bd = actor.global_position.distance_to(me)
+			best = actor.global_position
+	return best
 
 
 ## MonsterAI walks straight at its quarry (the near surface of the player's body, so it stops at contact); here
@@ -993,7 +1126,7 @@ func _blow(rec: Dictionary, target: RigActor, dmg: float, guard_break := false) 
 		at = cell_to_world(rec.cell)
 		push = Vector3(tp.x - at.x, 0.0, tp.z - at.z)
 		dist = push.length()
-	var h := float(_rig_height.get(rec.species, 1.2))
+	var h := _height_of(rec)
 	var hit_pt := tp + Vector3(0.0, 1.1, 0.0)
 	var base := {
 		"attacker_id": String(rec.id), "attacker_name": String(rec.display_name), "species": String(rec.species),
@@ -1529,7 +1662,7 @@ func projectile_sweep(from: Vector3, to: Vector3, _proj: Object = null) -> Dicti
 	for rec: Dictionary in occupants:
 		if not bool(rec.alive):
 			continue
-		var h := float(_rig_height.get(rec.species, 1.2))
+		var h := _height_of(rec)
 		var r := float(rec.radius) + 0.05
 		var feet := _body_pos(rec)
 		var a0 := feet + Vector3(0.0, minf(r, h * 0.5), 0.0)
@@ -1547,7 +1680,7 @@ func projectile_sweep(from: Vector3, to: Vector3, _proj: Object = null) -> Dicti
 			var hit := from + seg * t
 			var n := hit - p_ax
 			best = {"t": t, "position": hit, "normal": n.normalized() if n.length_squared() > 1e-8 else -seg / seg_len,
-				"target_id": String(rec.id), "impact_material": String(IMPACT_MATERIAL.get(rec.species, "flesh")),
+				"target_id": String(rec.id), "impact_material": _impact_of(rec),
 				"is_headshot": hit.y >= feet.y + h * 0.8}
 	return best
 
@@ -1592,7 +1725,7 @@ func register_projectile_hit(hit_info: Dictionary) -> Dictionary:
 			if not bool(r.alive):
 				continue
 			var tp := _body_pos(r)
-			var h := float(_rig_height.get(r.species, 1.2))
+			var h := _height_of(r)
 			if hit_pos.y < tp.y - 0.2 or hit_pos.y > tp.y + h + 0.2:
 				continue
 			var dd := Vector2(hit_pos.x - tp.x, hit_pos.z - tp.z).length() - float(r.radius)
@@ -1715,7 +1848,7 @@ func _fall_to_fire(rec: Dictionary, slot: int) -> void:
 		kills_by_slot[slot] = int(kills_by_slot.get(slot, 0)) + 1
 		loot = _roll_loot(rec, slot)
 	_hit_seq += 1
-	var h := float(_rig_height.get(rec.species, 1.2))
+	var h := _height_of(rec)
 	combat_hit.emit({"hit": true, "hit_seq": _hit_seq, "target_id": String(rec.id), "target_name": String(rec.display_name),
 		"target_kind": String(rec.species), "damage": BURN_DMG, "damage_type": "heat", "hp": 0.0,
 		"max_hp": (rec.ai as MonsterAI).max_hp, "defeated": true, "hit_stop_ms": 0, "source": "fire",
@@ -2358,6 +2491,9 @@ func _sync_crowds(dt: float) -> void:
 		var clip := "stand"
 		var phase := -1.0
 		var lunge := 0.0
+		var kit := float(rec.height_m) > 0.0             # a monster of the kit: rests, notices, runs, has a second attack
+		var speed := metres / dt if dt > 0.0 else 0.0
+		rec.gait_mps = lerpf(float(rec.get("gait_mps", 0.0)), speed, minf(1.0, dt * 8.0))
 		var mends := crowd.has_clip("reassemble")       # bones: they lie as a heap, fall apart, and stand again
 		if not bool(rec.alive) and mends and bool(rec.get("dormant", false)):
 			clip = "heap"
@@ -2391,13 +2527,20 @@ func _sync_crowds(dt: float) -> void:
 		elif float(rec.hurt_t) >= 0.0 or float(rec.reel_t) > 0.0:
 			clip = "hurt"
 			phase = clampf(float(rec.hurt_t) / 0.25, 0.0, 1.0) if float(rec.hurt_t) >= 0.0 else 0.4
+		elif float(rec.seen_t) >= 0.0:
+			clip = "notice"
+			phase = clampf(float(rec.seen_t) / NOTICE_S, 0.0, 1.0)
 		elif metres > 0.0015:
-			clip = "walk"
+			clip = "run" if kit and float(rec.gait_mps) > RUN_MPS and crowd.has_clip("run") else "walk"
+		elif kit and not bool(rec.awake):
+			clip = String(rec.get("doing", "rest" if posmod(int(rec.uid), 3) != 1 else "feed"))
 		if lurking:
 			at.y += LURK_UP_M
 			basis = basis * Basis(Vector3.FORWARD, PI)      # clinging to the ceiling, belly up, until it drops
 		if bool(_crowd_2h.get(key, false)) and clip in ["rear", "strike"] and crowd.has_clip(clip + "_2h"):
 			clip += "_2h"
+		if kit and int(rec.swing_n) % 2 == 0 and clip in ["rear", "strike"] and crowd.has_clip(clip + "2"):
+			clip += "2"
 		if not crowd.has_clip(clip):
 			clip = "stand"
 		# It glides back from the lunge rather than snapping home.
@@ -2407,7 +2550,9 @@ func _sync_crowds(dt: float) -> void:
 		crowd.advance(play, clip, dt, metres, 0.05 if clip == "strike" else 0.1)
 		if phase >= 0.0:
 			play.phase = phase
-		crowd.add(Transform3D(basis, at), play, int(_crowd_coat.get(key, 0)))
+		if float(rec.size_k) != 1.0:
+			basis = basis.scaled(Vector3.ONE * float(rec.size_k))
+		crowd.add(Transform3D(basis, at), play, int(rec.coat) if kit else int(_crowd_coat.get(key, 0)))
 	for sid: String in _crowds:
 		(_crowds[sid] as CreatureCrowd).finish()
 

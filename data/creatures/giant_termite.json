@@ -58,6 +58,9 @@
   },
   "life": {"body": "body", "head": "head", "points": {"head": {"bone": "head", "at": [0, 5, 7]}}},
   "look": {"rim": 0.4},
+  "stature": {"height": 0.39, "radius": 0.23, "length": 1.27, "clear": 0.01},
+  "leader": "king",
+  "impact": "flesh",
   "clips": {
     "stand": {"cycle_s": 2.4, "osc": [{"bone": "body", "ch": "y", "amp": 0.18, "k": 2}, {"bone": "mand_l", "ch": "ry", "amp": 7, "k": 2}, {"bone": "mand_r", "ch": "ry", "amp": -7, "k": 2}, {"bone": "abdomen", "ch": "rx", "amp": 3, "k": 2, "at": 0.2}, {"bone": "head", "ch": "ry", "amp": 9, "at": 0.4}], "pose": {}},
     "walk": {"cycle_s": 1.6, "pose": {"body": [2.4, 0, 0]}, "osc": [{"bone": "body", "ch": "y", "amp": 0.18, "k": 2}, {"bone": "mand_l", "ch": "ry", "amp": 7, "k": 2}, {"bone": "mand_r", "ch": "ry", "amp": -7, "k": 2}, {"bone": "abdomen", "ch": "rx", "amp": 3, "k": 2, "at": 0.2}], "legs": {"duty": 0.6, "lift": 1.0, "tuck": 20, "contact": {"la_l": 0.0, "la_r": 0.5, "lb_l": 0.5, "lb_r": 0.0, "lc_l": 0.0, "lc_r": 0.5}}, "stride": 0.62},

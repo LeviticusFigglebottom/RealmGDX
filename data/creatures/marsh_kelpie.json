@@ -117,6 +117,8 @@
   },
   "life": {"body": "body", "head": "head", "tail_stream": 0.55, "look": [["neck1", 0.35, 0.3, 14], ["neck2", 0.3, 0.3, 10], ["head", 0.35, 0.4, -6]], "ears": ["ear_l", "ear_r"], "ears_flat": [-62, 0, -8], "tail": ["tail0", "tail1", "tail2", "tail3"]},
   "look": {"rim": 0.45, "eye_shine": 1.4},
+  "stature": {"height": 1.82, "radius": 0.19, "length": 1.89, "clear": 0.0},
+  "impact": "flesh",
   "clips": {
     "stand": {"cycle_s": 4.6, "osc": [{"bone": "chest", "ch": "rx", "amp": 0.5}, {"bone": "body", "ch": "y", "amp": 0.07, "at": 0.2}, {"bone": "neck1", "ch": "rx", "amp": 1.2, "at": 0.15}, {"bone": "head", "ch": "rx", "amp": 1.2, "at": 0.4}, {"bones": ["tail0", "tail1", "tail2"], "ch": "rz", "amp": 3.5, "at": 0.1}, {"bone": "head", "ch": "ry", "amp": 5, "at": 0.3}], "pose": {}},
     "walk": {"stride": 1.5, "legs": {"duty": 0.58, "lift": 2.1, "tuck": 42, "lift_of": {"hind_l": 0.8, "hind_r": 0.8}, "contact": {"hind_r": 0.0, "fore_r": 0.25, "hind_l": 0.5, "fore_l": 0.75}}, "osc": [{"bone": "body", "ch": "y", "amp": 0.22, "k": 2, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 1.4, "at": 0.3}, {"bone": "hind", "ch": "ry", "amp": 2.2, "at": 0.05}, {"bone": "chest", "ch": "ry", "amp": 1.4, "at": 0.55}, {"bone": "neck1", "ch": "rx", "amp": 3.4, "k": 2, "at": 0.6}, {"bone": "head", "ch": "rx", "amp": 2.2, "k": 2, "at": 0.8}, {"bones": ["tail0", "tail1", "tail2"], "ch": "rz", "amp": 4, "at": 0.2}], "pose": {}},

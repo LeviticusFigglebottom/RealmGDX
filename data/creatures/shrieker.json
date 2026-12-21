@@ -65,6 +65,8 @@
   },
   "life": {"body": "body", "head": "head", "points": {"head": {"bone": "head", "at": [0, 16, 3]}}},
   "look": {"rim": 0.5},
+  "stature": {"height": 1.32, "radius": 0.4, "length": 0.86, "clear": 0.0},
+  "impact": "wood",
   "clips": {
     "stand": {"cycle_s": 5.0, "osc": [{"bone": "stalk", "ch": "rx", "amp": 1.6}, {"bone": "stalk", "ch": "rz", "amp": 1.4, "at": 0.3}, {"bone": "head", "ch": "rx", "amp": -1.6, "at": 0.1}]},
     "walk": {"cycle_s": 1.2, "pose": {"stalk": [8, 0, 0], "head": [-4, 0, 0]}, "osc": [{"bone": "stalk", "ch": "rz", "amp": 4, "k": 2}, {"bone": "head", "ch": "rx", "amp": -3, "k": 2}]},

@@ -822,6 +822,41 @@ def settle(k):
     return k
 
 
+# what a blow rings on, by the surface most of it shows (data/combat impact materials)
+IMPACT = {"rock": "stone", "glass": "stone", "crystal": "stone", "wood": "wood", "bone": "bone", "leaf": "wood", "straw": "wood"}
+LEADERS = ("chief", "king", "jarl", "captain", "leader", "baron", "tyrant", "serjeant", "keeper", "elder", "chieftain", "crowned", "maned", "grizzled", "antlered", "mitred")
+
+
+def stature(k, spec):
+    """How high it stands, how thick its body is and how long, metres, as it stands at rest: what the fight measures by."""
+    if "stature" in spec:
+        return spec["stature"]
+    g = _Ground(spec)
+    M = g.pose("stand", 0)
+    v = g.np.einsum("nij,nj->ni", M[g.b][:, :, :3], g.v) + M[g.b][:, :, 3]
+    names = g.names
+    loose = {i for i, n in enumerate(names) if n.startswith(("wing", "hand", "lower_arm", "tail", "arm", "run", "limb", "orbit", "antler", "sway"))}
+    trunk = g.np.array([b not in loose for b in g.b]) & ~g.held
+    q = v[trunk]
+    np = g.np
+    return {"height": r(np.percentile(v[~g.held][:, 1], 99.5), 2), "radius": r(max(.12, np.percentile(np.abs(q[:, 0]), 92)), 2), "length": r(np.percentile(v[:, 2], 99) - np.percentile(v[:, 2], 1), 2),
+            "clear": r(max(0.0, np.percentile(v[:, 1], .5)), 2)}
+
+
+def describe(k, spec, impact="flesh"):
+    """What the game asks of a monster besides its shape."""
+    spec = dict(spec)
+    clips = spec.pop("clips")
+    spec["stature"] = stature(k, dict(spec, clips=clips))
+    lead = next((n for n in LEADERS if n in spec["coats"]), None)
+    if lead and "leader" not in spec:
+        spec["leader"] = lead
+    if "impact" not in spec:
+        spec["impact"] = impact
+    spec["clips"] = clips
+    return spec
+
+
 def dump(d):
     """One line to a bone, leg, part, paint row and clip: readable, and a small diff when one thing changes."""
     out = ["{"]

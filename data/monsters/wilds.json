@@ -1,0 +1,23 @@
+{
+  "format": "realm-monster-wilds",
+  "schema_version": 1,
+  "doc": "Where monsters live in the open country (game/ai/wild_monsters.gd). The country is cut in cells of cell_m; each may hold one lair, chosen from its biome's own monsters[] rows (data/biomes/<id>.json: species, weight, lair) with the weights turned by tone (content.whimsy, content.dark_places). Who is there is the same on every visit; a lair that was cleared stays empty for the journey.",
+  "cell_m": 176,
+  "chance": {"off": 0.0, "low": 0.42, "normal": 0.6, "high": 0.82},
+  "stream_m": 170,
+  "town_margin_m": 45,
+  "hub_radius_m": 300,
+  "road_m": 14,
+  "site_m": 40,
+  "spread_m": [2.5, 7.0],
+  "group": {"tiny": [3, 5], "small": [3, 5], "medium": [2, 4], "large": [1, 3], "huge": [1, 1], "colossal": [1, 1]},
+  "group_doc": "How many keep one lair, by the size of the species, for a hero alone: the ecology's packs are the world's own count. A species whose archetype is solitary is always alone.",
+  "wake_m": {"tiny": 8, "small": 11, "medium": 15, "large": 15, "huge": 20, "colossal": 26},
+  "water_lairs": ["channel", "lake", "loch", "creek", "tidal_creek", "spring_pool", "cave_river", "drowned_village", "floodgate", "bog_pool", "shipwreck", "skerry"],
+  "water_doc": "These lie by water: the spot is looked for within water_m of a bank.",
+  "water_m": [2.0, 14.0],
+  "never_ashore": ["deep_water", "sea_cave", "deep_channel"],
+  "bridge_lairs": ["troll_bridge", "crossroads"],
+  "bridge_doc": "These keep to the roadside instead of off it: between road_m of its edge and roadside_m.",
+  "roadside_m": [3.0, 13.0]
+}

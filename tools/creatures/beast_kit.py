@@ -342,7 +342,7 @@ def beast_clips(k, attacks=("bite", "swipe"), rest="lie", notice="roar", walk=No
         o = [{"bone": n, "ch": "rz", "amp": v, "at": .0 if n == "wing0_l" else .12} for n, v in flap.items()] + [{"bone": n[:-1] + "r", "ch": "rz", "amp": -v, "at": .0 if n == "wing0_l" else .12} for n, v in flap.items()]
         for q in "abcd":
             o += [{"bone": "wing2%s_l" % q, "ch": "rz", "amp": 9, "at": .22}, {"bone": "wing2%s_r" % q, "ch": "rz", "amp": -9, "at": .22}]
-        feet = {n: [0, r(3.0 * u), r((-3.0 if n.startswith("hind") else 1.0) * u), 30] for n in legs}
+        feet = {n: [0, r(3.0 * u), r((-3.0 if n.startswith("hind") else 1.0) * u), 30] for n in sorted(legs)}
         k.clips["fly"] = {"cycle_s": r(.5 + .06 * k.u ** 1.2, 2), "attach": 1, "pose": mix({"body": [4, 0, 0], "neck1": [18, 0, 0], "neck2": [6, 0, 0], "head": [-10, 0, 0], "tail0": [14, 0, 0]}, k.wing["flat"]),
                           "osc": o + [{"bone": "body", "ch": "y", "amp": r(-1.1 * u), "at": .2}, {"bones": g["tails"], "ch": "rx", "amp": 4, "at": .4}], "feet": {n: v[:3] for n, v in feet.items()}}
     return k

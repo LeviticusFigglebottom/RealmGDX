@@ -15,7 +15,10 @@ sys.path.insert(0, HERE)
 import monster_kit as mk                                            # noqa: E402
 
 OUT = os.path.join(HERE, "..", "..", "data", "creatures")
-GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made"]
+# what a blow rings on when it is not flesh
+SURFACE = dict({q: "bone" for q in ("bone_dragon", "wendigo", "ash_ghoul")}, **{q: "stone" for q in ("stone_giant", "chalk_giant", "crystal_golem", "obsidian_golem", "kurgan_guardian", "magma_wyrm")},
+               **{q: "wood" for q in ("leshy", "green_man", "rot_hulk", "vine_horror", "scarecrow_thing", "mimic", "shrieker", "myconid")}, **{q: "metal" for q in ("barrow_wight", "draugr", "revenant_soldier")})
+GROUPS = ["monsters_goblins", "monsters_dead", "monsters_beasts", "monsters_wild", "monsters_made", "monsters_folk"]
 
 
 def every():
@@ -39,7 +42,8 @@ def main():
         if want and sid not in want:
             continue
         d = make()
-        d = mk.settle(d).spec() if isinstance(d, mk.Kit) else d
+        mk.settle(d)
+        d = mk.describe(d, d.spec(), SURFACE.get(sid, "flesh"))
         if len(d.get("clips", {})) > 16:
             print("%s: more than 16 clips" % sid)
             bad += 1
