@@ -731,6 +731,10 @@ func mesh_arrays(m: ArrayMesh) -> Array:
 	return out
 
 
+## From this far to the middle of a site's instances of one prefab, they are drawn in coarse voxels (VoxelCraft.coarse_arrays).
+const COARSE_M := 140.0
+
+
 ## A town's walls: their caps look like chimney tops to VoxelCraft._chimney_top, and nothing burns under them.
 const NO_HEARTH: Array[String] = ["curtain_wall", "palisade", "wall_tower", "gatehouse"]
 
@@ -764,6 +768,19 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 	var solid: Variant = (g["solid"] as Array)[0]
 	if solid == null:
 		return 0
+	var coarse: Variant = (g["coarse"] as Array)[0] if not (g["coarse"] as Array).is_empty() else null
+	var near := _instances(node, key, solid as Array, xfs.size(), buf, mat, ups)
+	if coarse == null:
+		return 1
+	# Far off, the same houses in voxels twice the size: past COARSE_M the nearest of them is some 100 m from the eye,
+	# where such a voxel is about a pixel. Only one of the two is ever drawn.
+	near.visibility_range_end = COARSE_M
+	var far := _instances(node, key + "|coarse", coarse as Array, xfs.size(), buf, mat, ups)
+	far.visibility_range_begin = COARSE_M
+	return 1
+
+
+func _instances(node: Node3D, key: String, solid: Array, count: int, buf: PackedFloat32Array, mat: Material, ups: Variant) -> MultiMeshInstance3D:
 	_mutex.lock()
 	var wr: WeakRef = _inst_mesh.get(key)
 	var mesh: ArrayMesh = wr.get_ref() if wr != null else null
@@ -777,7 +794,7 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 	mm.use_custom_data = true
 	# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
 	var up_mesh := [mesh, [solid], mat, RegionPager.arrays_bytes(solid as Array)]
-	var up_inst := [mm, xfs.size(), buf, mesh, buf.size() * 4]
+	var up_inst := [mm, count, buf, mesh, buf.size() * 4]
 	if ups == null:
 		RegionPager.upload(up_mesh)
 		RegionPager.upload(up_inst)
@@ -789,7 +806,7 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	node.add_child(mmi)
-	return 1
+	return mmi
 
 
 ## A variant's surfaces as [solid arrays or null, lit arrays or null]: the mesher's solid and swaying surfaces share a
@@ -1009,7 +1026,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			# wear; grouped per prefab below.
 			var ik := part_key(p)
 			if not inst.has(ik):
-				inst[ik] = {"solid": _variant_arrays(ik, pf), "xfs": [], "tints": [], "wears": []}
+				inst[ik] = {"solid": _variant_arrays(ik, pf), "coarse": pf.get("coarse", []), "xfs": [], "tints": [], "wears": []}
 			var lit: Variant = (inst[ik]["solid"] as Array)[1]
 			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
 				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)

@@ -10,6 +10,42 @@ evening. Each run records the other jobs (`ctx.txt`) and the total CPU load samp
 compared below all had CPU at 41 to 50% on average (p10 23 to 32%, p90 73 to 83%), so they are compared like with
 like, but every fps figure is a lower bound for a quiet PC.
 
+## Stage 4 (December 21): towns as variants, site dungeons without a hitch
+
+Base: `trial/stage3` merged (beabb5fb). `region_sites.gd` was the one conflict: the variants now sit on the pager's shared
+surfaces and its budgeted uploads.
+
+**Towns: capped variants, on by default** (`SettlementPlanner.assign_variants`, `settlement_rules.json` `tiers.variants`).
+- Only a place with a town layer (`rec.tier`) takes them. Hamlets keep one prefab a house: each is unique already.
+- The houses of one (type, culture, wealth, look) take at most `per_type` prefabs, and the whole place at most
+  `prefabs_max` (22 to 42 by tier). A house never takes the variant of the house planned before it.
+- The biome left the group: with an explicit look it only shades a few boards, and half of a city's "different" houses
+  were the same mesh grown twice.
+- Decision: the caps are lower than the spec's first guess (10 a type alone gave 48 prefabs for 48 houses, which saves
+  nothing). Each prefab costs 1 to 5 s to grow the first time and about 13 MB.
+- The runs, towers and corners of a town wall are instances too: three prefabs for up to 92 pieces.
+- Each house carries `tint` (value 6 %, warmth 3 %) and `wear`. `voxel.gdshader` draws wear as rain-splash up the
+  first metre and a half of the walls (`grime`; 0 for every mesh without custom data).
+- A variant is one draw a pass a site: its solid and swaying surfaces are joined, its lit panes go into the site's glow mesh.
+- `REALM_NO_VARIANTS=1` batches everything as before (for the A/B photographs).
+
+**Also fixed on the way.**
+- Wall towers and gatehouses smoked like chimneys (their caps looked like chimney tops). `RegionSites.NO_HEARTH`.
+- The dressing read every prop's mesh back from the renderer once a prop, a wait for the main thread each time. Once a mesh now.
+- The dressing's own mesh skipped the pager's upload budget. It goes through it now.
+- `growers`: prefab growths in flight follow the machine (1 on 4 to 8 threads, 4 on 24), so a city stands sooner.
+- A waking town lays its street graph on a worker and brings its residents in at 0.8 ms a frame (`SettlementCrowd._wake_some`).
+- A town's sites are 60 m cells instead of 40 m: fewer draws, still within the 64 m reach.
+
+**Site dungeons: no build in the frame** (`ValleySiteDungeons`, `SiteDescent`).
+- `prepare` (worker) makes everything but nodes; `advance` assembles the nodes off the tree in steps, 1.5 ms a frame;
+  `_commit` puts the finished level in the tree in one short step.
+- Levels a stair away are prefetched from 14 m (`prefetch_links`).
+- A player who is there first waits behind the loading card, with the level finished at 8 ms a frame (`SiteDescent`).
+- An opened lock remeshes the level on a worker (it was the whole level's mesh in the frame of the click).
+- Measured headless (test_valley_site_dungeon_mount, SM12, nothing prefetched): the call takes 1.4 ms, the hold is 0.8 s,
+  the longest main-thread step is 3.5 ms.
+
 ## Where I stopped (round eleven, December 18, kept current after every push)
 
 The lead accepted round ten. Its rulings and the work items, in order:
