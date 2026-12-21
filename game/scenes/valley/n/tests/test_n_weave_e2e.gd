@@ -638,6 +638,8 @@ func _play(lv: LivingValley) -> void:
 				var rh := await _land_press(land, "harvest")
 				_harvested = bool(rh.get("ok", false))
 				_ok("FIELD", "the ripe crop is brought in from your own strip", _harvested, String(rh.get("line", "")))
+				await _land_leave(land)
+				_ok("REMARK", "a resident remarks on the harvest", await _hear(lv, w, "harvest"), w.last_remark)
 			elif land.choice_index("water") >= 0:
 				await _land_press(land, "water")
 			await _land_leave(land)
@@ -693,6 +695,7 @@ func _play(lv: LivingValley) -> void:
 	await _hs_pick(hs, "open_shop:" + SHOP)
 	await _hs_pick(hs, "leave")
 	_ok("SHOP", "a shop is opened at the house", not hs.business(slot).is_empty())
+	_ok("REMARK", "a resident remarks on the player's shop", await _hear(lv, w, "shop"), w.last_remark)
 	var grain := _goods(lv, &"grain")
 	if _harvested and grain >= 2:
 		# EAT a bowl of your own grain at the strip first
@@ -711,11 +714,9 @@ func _play(lv: LivingValley) -> void:
 	_ok("SHOP", "the counter takes the player's own harvested grain from the pack", grain > 0 and int(hs.business(slot).get("stock_units", 0)) > st0 and _goods(lv, &"grain") < grain,
 		"grain %d -> %d units %d -> %d" % [grain, _goods(lv, &"grain"), st0, int(hs.business(slot).get("stock_units", 0))])
 	await _hs_pick(hs, "leave")
-	_ok("REMARK", "a resident remarks on the harvest", _said(w, "harvest") > 0 or await _hear(lv, w, "harvest"), w.last_remark)
-	_ok("REMARK", "a resident remarks on the player's shop", await _hear(lv, w, "shop"), w.last_remark)
 	var rc := ValleyWeave.sec("remark")
 	var errs := ValleyWeave.check_log(w.remark_log, float(rc["every_s"]), int(rc["max_per_day"]))
-	_ok("REMARK", "the whole walk's remarks keep the bounds (once a kind a day, the day's cap, the gap)", errs.is_empty() and w.remark_log.size() >= 6, "%s log=%d" % [str(errs), w.remark_log.size()])
+	_ok("REMARK", "the whole walk's remarks keep the bounds (once a kind a day, the day's cap, the gap)", errs.is_empty() and w.remark_log.size() >= 6, "%s log=%s" % [str(errs), str(w.remark_log.map(func(e: Dictionary) -> String: return "%d:%s" % [int(e["day"]), String(e["kind"])]))])
 
 	# ---- SAVE -> title -> Continue
 	var moved_day := int(sp.get("home_moved_day", -1))
