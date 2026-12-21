@@ -343,8 +343,8 @@ comes, and lifts coin from a stall about every 40 days (365 talks, 358 paid shif
 ```
 # the year (both runs, the report; ~4 min)
 godot --headless --path game --script res://tests/world/valley_soak_year.gd -- --days=365 --fire=30 [--only=quiet|player] [--every=30]
-# the CI form: a quarter-year, bands pinned, a planted fault per band (~2 min; run_godot_headless_ci test_valley_soak)
-godot --headless --path game --script res://tests/world/test_valley_soak.gd
+# the CI form: a quarter-year, bands pinned, a planted fault per band (~2 min; run_godot_headless_ci test_walked_valley_soak)
+godot --headless --path game --script res://tests/world/test_walked_valley_soak.gd
 ```
 
 **What runs, and what is compressed.** `game/tests/world/valley_soak.gd` drives the session through the real
@@ -366,7 +366,7 @@ feed and quest log of the slot, the one purse (`ValleySurfaces`), the process's 
 
 ### Bands
 
-Each band has a planted fault in `test_valley_soak.gd` that it catches (`P-S1` to `P-S17`); two are real sim faults
+Each band has a planted fault in `test_walked_valley_soak.gd` that it catches (`P-S1` to `P-S17`); two are real sim faults
 (the people's schedules cut, so the needs loop is gone: S1 and S3 miss; a journal that leaks 400 rows a day: S7
 misses). Before = the first year run, after = with this section's fixes (year form, seed 42).
 
