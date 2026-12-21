@@ -3085,6 +3085,20 @@
    ]
   },
   {
+   "id": "progression.companion_life",
+   "match": "progression/companion_life.json",
+   "collections": [
+    {
+     "path": "candidates",
+     "kind": "map",
+     "required": [
+      "place",
+      "terms"
+     ]
+    }
+   ]
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [

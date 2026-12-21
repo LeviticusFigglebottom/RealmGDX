@@ -244,6 +244,8 @@ $godotSuites = @(
     @{ Name = "test_core_init_counts"; Script = "res://scenes/tests/test_core_init_counts.gd" },
     # B2 cloud X: the life systems' hook into the walked valley's interact key, from New Journey (about 1 min).
     @{ Name = "test_valley_life_hook"; Script = "res://tests/life/test_valley_life_hook.gd" },
+    # B2 cloud X part 3: companions recruited in town, following, spoken approval, camp, gear, save (about 3 min).
+    @{ Name = "test_life_companions"; Script = "res://tests/life/test_life_companions.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed

@@ -373,7 +373,7 @@ folders) to a chunk.
 | `game/travel/warband_battle.gd` | `WARB` | world | active warband battle state |
 | `game/crime/cc_session.gd` | `ENVELOPE` | - | composite: `CRIM` (`TrialSim`, `DisguiseSim`, `UnderworldSim`) + `LDGR` (`SimpleCraftSim`) |
 | `game/crime/simple_craft_sim.gd` | `LDGR` | slot | per-slot craft sessions and finished item ledger records |
-| `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
+| `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255). B2 cloud X (docs/cloud/x/companions.md): a `CompanionParty` member may carry `gear` `{item_id, base_id, name, family, archetype}` (the player's weapon a companion carries; the band member's kit in `valley_warband` matches it) and `last_camp_day` (the once-a-night camp nudge), both optional and validated on load |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
 | `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`) |
 | `game/scenes/valley/valley_extended_save.gd` | `ENVELOPE` | - | Wave 6–10 extended Format-3 adapters (`VOXD` M13+gather voxels, `RSCH` Post-M14+core pillars+all 66/66 M12 sims across `InstitutionalRealmHub`/`RealmEnterpriseHub`/`RealmCivicMartialHub`/`RealmArtisansHub`/`RealmAgrarianHub`/`RealmCourtSpectacleHub`, `KEYF` EpochScrubber, `BUBL/STLH` stealth+heist, `GATH` full gather, `LAIR` lairs, `PLYR` hardship+prefs mirror) |
