@@ -185,6 +185,30 @@
     ],
     "checking_caravan": [
       "Papers and tally."
+    ],
+    "queuing": [
+      "Back of the line, you.",
+      "Is there any left?",
+      "Keep your place.",
+      "Been here since dawn."
+    ],
+    "quarrelling": [
+      "That was mine!",
+      "Liar! I saw you!",
+      "Don't you dare.",
+      "Say that again."
+    ],
+    "fire_watch": [
+      "Is anyone still in there?",
+      "Wet that roof!",
+      "Stand back from it!",
+      "Oh, the poor souls."
+    ],
+    "rebuilding": [
+      "Hold that beam.",
+      "Nails! Pass the nails.",
+      "Up she goes.",
+      "One more wall."
     ]
   },
   "road": {
