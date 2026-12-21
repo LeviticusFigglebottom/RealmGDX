@@ -299,15 +299,17 @@ func _wait_out_decree(v: LivingValley, max_nights: int) -> int:
 	var lw := ValleyLordWorks.find(v)
 	var n := 0
 	while n < max_nights and String(lw.refresh().get("kind", "")) != "":
-		await _rest_at_inn(v)
+		var slept := await _rest_at_inn(v)
 		await _frames(2)
 		n += 1
+		if n % 10 == 0 or slept <= 0:
+			print("    night %d: slept %d min, %d days of the decree left, purse %d" % [n, slept, int(lw.state.get("days", 0)), v.session.surfaces.coin_of(v.local_slot)])
 	lw.refresh()
 	return n
 
 
 ## A fresh New Journey as the town's highest-standing resident: {launcher, valley}.
-func _boot(tag: String, knobs: Dictionary = {}) -> Dictionary:
+func _boot(tag: String, knobs: Dictionary = {}, purse: int = 400) -> Dictionary:
 	var la := _make_launcher(tag)
 	await _frames(3)
 	var j: Dictionary = await _wizard_journey(la, "old_empire", 11, 0, knobs)
@@ -316,7 +318,7 @@ func _boot(tag: String, knobs: Dictionary = {}) -> Dictionary:
 	if v != null:
 		await _dismiss_start_question(v)
 		await _frames(10)
-		_set_purse(v, 400)
+		_set_purse(v, purse)
 	return {"launcher": la, "valley": v}
 
 
@@ -336,7 +338,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
 
 	# ---- L1-L3 raise the taxes (a decree runs its Chronicle term: each decree has its own journey)
-	var b1 := await _boot("tax", {"politics.directive_days": DECREE_DAYS})
+	var b1 := await _boot("tax", {"politics.directive_days": DECREE_DAYS}, 400 + DECREE_DAYS * 3 * ValleySurfaces.INN_ROOM_RATE)     # the nights at the inn are paid for
 	var v: LivingValley = b1["valley"]
 	if v != null:
 		var lw := ValleyLordWorks.find(v)
@@ -377,7 +379,7 @@ func _run() -> void:
 			lw._process(1.0)
 			_gate("L3", lw.grumbles >= 1 and lw.last_grumble != "", "the market grumbles about the tax as you pass", lw.last_grumble)
 			# L4: the decree runs out (the host set its term to DECREE_DAYS in New Journey): nights at the inn.
-			var nights := await _wait_out_decree(v, DECREE_DAYS + 4)
+			var nights := await _wait_out_decree(v, DECREE_DAYS * 4)          # a rest at the inn runs 8 to 16 hours
 			var after3 := lw.stall_prices(8)
 			var back := 0
 			for r: Dictionary in after3:
