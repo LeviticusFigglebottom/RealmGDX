@@ -29,7 +29,7 @@
 ### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~16:28 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`f9ad3c3b`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`64f531cf`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -49,22 +49,25 @@
 | C13 | Six ways to begin a journey in New Journey | **DONE** | `ad5d252e` | [NEEDS PC GPU SCREENSHOTS] the "How you want to begin" row. |
 | C14 | Ready-made characters in the character creator | **DONE** | `6415beef` | [NEEDS PC GPU SCREENSHOTS] the Ready-made characters row and the six faces. |
 | C15 | A take-over arrives as Your Place | **DONE** | `f9ad3c3b` | [NEEDS PC GPU SCREENSHOTS] the Your Place panel (longer body than The Road In) at 1080p and 2560x1080. |
+| C16 | A living economy, on in New Journey | **DONE** | `64f531cf` | Merge gate: Windows chronicle DLL rebuild (324-knob schema). |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
 
 ### §5.2.S3 Left for the PC (only these; everything else in Stage 3 is wired and tested on Linux)
-1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C11 the schema has 323 knobs and the old DLLs refuse it. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd`.
-2. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager the pause menu's Realm Ledger entry, New Journey's "How you want to begin" row and the origin page's take-over cards (C1, C5, C7, C12, C13).
-3. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
-4. **GPU review:** Site dungeon levels under Vulkan: mesh, materials, lights, the occupants' rigs and placement, and pool water (C3, C8). Also time the 1-3 s main-thread build when a level was not prefetched.
-5. **GPU review:** Character creator's new "Ready-made characters" row (top of the Look page) and each of the six ready-made faces under Vulkan (C14). Also the "Your Place" start panel for a take-over, whose body runs longer than The Road In's (C15).
-6. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
-7. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
-8. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
-9. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
+1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C16 the schema has 324 knobs and the old DLLs refuse it. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd` and `test_world_living_economy.gd`.
+2. **Decision with the PC lead (world scale):** The region (the country round Belorgard with several settlements) is built and tested but only runs with `REALM_REGION=1`; turning it on by default makes 19 more New Journey settings change the walked world (`world.size`, `world.size_km`, biomes, climate spread, dungeon density, `start.place`; list: `python3 tools/config_reach/config_reach.py report`, section pending). Needs Vulkan frames and the windowed perf probe first. Twelve look knobs are also unread (`content.storeys_max`, `content.clutter`, `content.flora_density`, `content.age_bias`, `content.variety`, `culture.style_spread`, `culture.biome_adaptation`, `settlement.district_contrast`, `world.poi_density`, `biomes.overlay_rate`, `people.uniqueness_strictness`, `combat.helmet_vision`): wire them into the generators only with frames to judge the result.
+3. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager the pause menu's Realm Ledger entry, New Journey's "How you want to begin" row and the origin page's take-over cards (C1, C5, C7, C12, C13).
+4. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
+5. **GPU review:** Site dungeon levels under Vulkan: mesh, materials, lights, the occupants' rigs and placement, and pool water (C3, C8). Also time the 1-3 s main-thread build when a level was not prefetched.
+6. **GPU review:** Character creator's new "Ready-made characters" row (top of the Look page) and each of the six ready-made faces under Vulkan (C14). Also the "Your Place" start panel for a take-over, whose body runs longer than The Road In's (C15).
+7. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
+8. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
+9. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
+10. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
 
 - `WorldSetupModel` stays without a Ledger page on purpose: the title's New Journey wizard already does its job with its own code.
+- v2 map population decline: likely the v2 surplus sink wearing timber and fuel to a 40-day store so burnt towns cannot rebuild (same mechanism found on classic). Next cloud step: give v2 the living hold days, then re-soak v2.
 
 ### §6.S3 Stage 3 milestone details & log
 - **C1 (`136b619e`):** New `game/ui/ledger/` (RealmLedgerHost window per slot, LedgerPage, LedgerCard, LedgerSpecs): 5 chapters, 22 pages bound to the 6 Wave-4 models, the 10 core RPG models and the 6 M12 hub models (66/66 sims; verbs from each card's action_details). Every verb calls the model, so it goes over the CommandBus for its slot. Ways in: `ValleyHUD.toggle_realm_ledger`, new `open_ledger` action (`\` key, 132 actions), and a Realm Ledger header button on the hub window (gamepad). 195 `ledger.*` en_ui keys; `l10n_lint` now also scans `game/ui/ledger`.
@@ -112,6 +115,9 @@
 - **C15 (`f9ad3c3b`):** Taking over someone who already lives here no longer meets the stranger's question. The start choice becomes "Your Place" (`quests/data/orientation.json` `offer_takeover`, `ValleyOrientation.road_offer` / `takeover_info`): who you are and whom you answer to (the journey background's summary, with the town's one walked name), the opening tie (their own lord, or for a ruler the one who keeps their counsel; `JourneyStart.resolve_opening_tie`), and "Take up my life" with what that place lets you do (rule: decrees at the War Council Table and the Realm Ledger; serve: work and the market; trade: the market). With Rule a Realm and the other sandbox ways the question is answered already and the same words come as a toast.
   - Verified on Linux: `test_your_place` 8/8 (new, CI-registered), takeover_anyone 8/8, journey_experiences 9/9, first_look 15/15, journey_continuity 18/18, orientation_live 16/16, orientation_line 25/25, unified audit 28/28, grand e2e 43/44 (G34 Linux-only, known), lints 0.
   - [NEEDS PC GPU SCREENSHOTS] the Your Place panel (longer body than The Road In) at 1080p and 2560x1080.
+- **C16 (`64f531cf`):** New knob `economy.model` (auto | living, id 323, default auto; New Journey hands living). Each town holds a fair store of each good (30 days; 90 for timber, stone and tools: `kHoldDaysLiving`), prices read against it, stock past 4/3 of it wears down, and about one household in five a year leaves a trade sunk below 60% of its worth for one paying three times as much, never out of farming or herding (`sys_economy.cpp`, `sys_people.cpp`, `apply.cpp` OP_HOUSEHOLD_YEAR). The vitality soak gained a markets band; all 6 presets pass every band over 10 seeds and 300 years. `docs/VISION.md` section 2.1 records the owner's design rule (each system: a mean and a loop back to it, disruptions that are causes, decisions from character in proportion, named fixed rules where fun needs them, measured by the soak).
+  - Verified on Linux: `test_world_living_economy` 8/8 (new, CI-registered), world_living_politics 8/8, config_chronicle_reach 87/87, config_seed_worlds 6/6, config_menu_offer 25/25, theme digest 4/4, goldens 6/6 + long 18/18 (re-blessed; auto byte-identical 12/12), data_tools 70/70, overhaul 69/69, lints 0.
+  - Merge gate: Windows chronicle DLL rebuild (324-knob schema).
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -127,6 +133,7 @@
 - **2026-12-21 ~16:28 UTC:** C12+C13 done: take over anyone where you begin (`42d82a58`); six ways to begin in New Journey (`ad5d252e`). Next: ready-made characters, then the remaining pillar audit (settings reaching the walked world, people's moods, economy gluts, the world answering the player).
 - **2026-12-21 UTC:** C14 done: six ready-made characters in the creator (`6415beef`). The 23 advanced settings stay (user answered Dec 20: keep them). Next: the remaining pillar audit.
 - **2026-12-21 UTC:** C15 done: a take-over arrives as Your Place (`f9ad3c3b`). Next: people's moods and memory of the player (P6), the world answering the player (P10), price gluts (P8).
+- **2026-12-21 UTC:** C16 done: living economy on in New Journey (`64f531cf`), all 6 presets within every band including the new markets band. VISION.md section 2.1: the owner's cybernetic design rule.
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
