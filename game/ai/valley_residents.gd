@@ -383,6 +383,14 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 			var cnt := maxi(1, places.anchor_count(zone, sa))
 			target = places.anchor(zone, sa, _slot_claim(a, zone, sa, cnt))
 			a.pose_kind = StringName(String(a.act.get("stand_pose", "idle_look")))
+	elif String(a.act.get("anchor", "")) == "ruin":
+		# town_acts: the crowd at a burned home (plan "lot"), in rows before its door, facing it.
+		var ruin := places.home(String(plan.get("lot", a.person.get("home", ""))))
+		var rdoor := ruin["door"] as Vector2
+		var ri := _slot_claim(a, "ruin", "ruin", 12)
+		target = rdoor + (ruin["out"] as Vector2) * (2.2 + 1.2 * float(ri >> 2)) + (ruin["side"] as Vector2) * (-2.7 + 1.8 * float(ri & 3))
+		a.target_yaw = atan2(rdoor.x - target.x, rdoor.y - target.y)
+		a.face_yaw_set = true
 	elif String(a.act.get("anchor", "")) == "home_door":
 		var side := home["side"] as Vector2
 		var out2 := home["out"] as Vector2

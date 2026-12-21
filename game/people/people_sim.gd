@@ -236,6 +236,7 @@ static func _schedule_intent(s: Object, id: int, h: int) -> Dictionary:
 	var best_i := -1
 	var best_v := -(1 << 40)
 	var acts: Array = s.activities
+	var reasons: Array = s.town_reasons
 	for i in acts.size():
 		var a: Dictionary = acts[i]
 		if not _in_hours(h, a.get("hours", [0, 24])):
@@ -248,7 +249,13 @@ static func _schedule_intent(s: Object, id: int, h: int) -> Dictionary:
 		var home_place: Dictionary = s.places.get(int(ex.get("home", 0)), {})
 		if a.has("home_not") and String(home_place.get("key", "")) in a.home_not:
 			continue
+		var town_only: Array = a.get("town_only", [])
+		if not town_only.is_empty() and not _town_has_any(reasons, town_only):
+			continue
 		var v := int(a.get("base", 0))
+		var tw: Dictionary = a.get("town", {})
+		for r: Variant in reasons:
+			v += int(tw.get(String(r), 0))
 		var w: Dictionary = a.get("weights", {})
 		for k: String in w:
 			v += int(w[k]) * E.pole(t, StringName(k)) / 100
@@ -279,6 +286,14 @@ static func _schedule_intent(s: Object, id: int, h: int) -> Dictionary:
 	if String(act.id) == String(cur.get("activity", "")):
 		return {}
 	return {"op": OP_SCHED, "order": OP_SCHED, "issuer": id, "seq": 0, "activity": best_i}
+
+
+## True when any of `tokens` is among the town's TownPressure reasons.
+static func _town_has_any(reasons: Array, tokens: Array) -> bool:
+	for t: Variant in tokens:
+		if reasons.has(String(t)):
+			return true
+	return false
 
 
 static func _apply_sched(s: Object, c: Dictionary) -> void:

@@ -15,6 +15,15 @@ var people: Array[Dictionary] = []
 ## Lane M: residents away from the valley (store key -> reason, e.g. "levy"): they take the road out and stay away.
 ## Held by reference from RealmWatch.absent_keys (AiDirector.setup), which only ever changes it in place.
 var absent: Dictionary = {}
+## The town's TownPressure reason tokens (PersonStore.town_reasons, worst first). `town_acts` in the residents data
+## turns them into small changes of where people are (a siege keeps them in, a famine queues them at the granary...).
+## Set directly (tests), or read through `town_source` when one is bound (AiDirector: the valley's ValleyDeeds).
+var town_reasons: Array = []
+## Weak ref to a ValleySession (through its `deeds`) or a ValleyDeeds, whose `store` (a PersonStore, or null before
+## the people are built) carries `town_reasons`; when bound it wins over `town_reasons`.
+var town_source: WeakRef = null
+var _town_rules: Array = []
+var _ruin_lot := ""
 var _rows: Dictionary = {}       # row key -> data row
 var _brains: Dictionary = {}     # row key -> NpcBrain
 var _zone_map: Array = []
@@ -27,6 +36,9 @@ func _init(p_world_seed: int = 1, with_jitter: bool = true) -> void:
 	jitter_min = int(AiData.load_doc("valley_clock").get("schedule_jitter_min", 20))
 	_zone_map = cast.get("zone_map", []) as Array
 	_seated = cast.get("seated_activities", []) as Array
+	var ta: Dictionary = cast.get("town_acts", {}) as Dictionary
+	_town_rules = ta.get("rules", []) as Array
+	_ruin_lot = String(ta.get("ruin_lot", ""))
 	for r_v: Variant in (cast.get("residents", []) as Array):
 		var r := r_v as Dictionary
 		var key := String(r["key"])
@@ -136,4 +148,56 @@ func at_person(person: Dictionary, minute: int, market_day: bool = false) -> Dic
 	if not absent.is_empty() and absent.has(String(person.get("key", ""))):
 		return {"zone": "crossroads", "activity": "road_traffic", "source": "absent",
 			"brain_state": String(absent[String(person["key"])]), "brain_zone": ""}
-	return at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
+	var res := at(String(person["row_key"]), minute, market_day, int(person.get("shift_min", 0)))
+	if _town_rules.is_empty():
+		return res
+	var reasons := current_town_reasons()
+	if reasons.is_empty():
+		return res
+	return _town_act(person, res, reasons, posmod(minute - int(person.get("shift_min", 0)), 1440))
+
+
+## The town's reason tokens now: the bound source's store if there is one, else `town_reasons`.
+func current_town_reasons() -> Array:
+	if town_source != null:
+		var src: Variant = town_source.get_ref()
+		if src is Object and is_instance_valid(src):
+			var dd: Variant = (src as Object).get(&"deeds")      # a ValleySession: its ValleyDeeds
+			if dd is Object and is_instance_valid(dd):
+				src = dd
+			var st: Variant = (src as Object).get(&"store")
+			if st is Object and is_instance_valid(st):
+				return (st as Object).get(&"town_reasons") as Array
+		return []
+	return town_reasons
+
+
+## The crisis layer (town_acts in belorgard_residents.json): for each reason the town feels, worst first, the first rule
+## of that reason whose window holds `m` and whose `when` lists the person's planned activity takes a fixed share of the
+## people (share_pm per mille, one counter draw per person and rule: the same people every day, no state) to the rule's
+## zone and activity; a rule's `not_roles` (the watch, children) are never taken. The ruin rules (`at_ruin`) carry
+## `lot`, the burned home they gather at. Away residents (the levy) never reach here.
+func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> Dictionary:
+	var act := String(res.get("activity", ""))
+	for r_v: Variant in reasons:
+		var reason := String(r_v)
+		for i in _town_rules.size():
+			var rule := _town_rules[i] as Dictionary
+			if String(rule.get("reason", "")) != reason or not (act in (rule.get("when", []) as Array)):
+				continue
+			if String(person.get("role", "")) in (rule.get("not_roles", []) as Array):
+				continue
+			if not AiData.in_window(m, AiData.parse_hm(String(rule["from"])), AiData.parse_hm(String(rule["to"]))):
+				continue
+			var roll := RealmRng.draw_int_range(world_seed, AiData.key_id(String(person.get("key", ""))),
+				RealmRng.STREAM_PPL_SCHEDULE, 0x7A00 + i, 1, 0, 999)
+			if roll >= int(rule.get("share_pm", 0)):
+				continue
+			var out := res.duplicate()
+			out["zone"] = String(rule["zone"])
+			out["activity"] = String(rule["activity"])
+			out["source"] = "town:" + reason
+			if bool(rule.get("at_ruin", false)):
+				out["lot"] = _ruin_lot
+			return out
+	return res
