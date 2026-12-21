@@ -36,6 +36,7 @@ static func of(lv: Node) -> ValleyLife:
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
 	add_provider("companions", ValleyCompanionLife.new())  # B2 part 3: recruit, follow, opinions, camp, gear
+	add_provider("factions", ValleyFactionHall.new())  # the realm's hall: join, rank, council, members' door
 	add_provider("property", ValleyHomesLife.new())  # B2 property: houses for sale, home, chest, furnishings, lodger (valley_homes_life.gd)
 	add_provider("skills", ValleySkillsLife.new())  # B2 skills: felt perks, skill toasts, forge trade, the drill-master
 

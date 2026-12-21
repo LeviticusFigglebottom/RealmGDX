@@ -252,6 +252,8 @@ $godotSuites = @(
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
     # B2 cloud X skills: felt perks, skill toasts, the drill-master's paid lessons, forge smithing, save/load (about 2 min).
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
+    # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
+    @{ Name = "test_life_factions"; Script = "res://tests/life/test_life_factions.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
