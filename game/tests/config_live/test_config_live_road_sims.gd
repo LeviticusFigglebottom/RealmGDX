@@ -11,6 +11,7 @@ extends SceneTree
 ##   RS04  culture.minor_observances 0: no local observances in spring (3 untouched)
 ##   RS05  monsters.migration_rate 2.5 and content.gore_decay_days 10 reach the road's wildlife
 ##   RS06  planted fault: the same rules under keys nothing reads change nothing (the checks above discriminate)
+##   RS07  the HUD's notice-board rumour engine (WorldHudOrchestrator.ensure_rumour_engine) takes systems.rumor_delay
 ##
 ##   godot --headless --path game --script res://tests/config_live/test_config_live_road_sims.gd   (exit = failures)
 
@@ -68,5 +69,23 @@ func _go() -> void:
 	var fault := _road({"systems.rumour_delay": false, "culture.holidays": 0.0})
 	u.check(int(fault.rumour_days) == 6 and int(fault.holidays) == 8 and str(fault.hashes) == str(base.hashes),
 		"RS06 planted fault: misspelt rules change nothing (same state hashes as untouched)", [fault.rumour_days, fault.holidays])
+	var hud_def := _hud_rumour_days({})
+	var hud_off := _hud_rumour_days({"systems.rumor_delay": false})
+	u.check(hud_def == 6 and hud_off == 0, "RS07 the notice board's rumour engine takes systems.rumor_delay", [hud_def, hud_off])
 	await process_frame
 	quit(u.finish())
+
+
+## Days a rumour 45 km off takes on the HUD notice board's engine, with the valley session's journey `ov`.
+func _hud_rumour_days(ov: Dictionary) -> int:
+	var vs := ValleySession.new()
+	var gs := GameSession.new(77, "", false)
+	gs.config_overrides = ov.duplicate(true)
+	vs.game_session = gs
+	var orch := WorldHudOrchestrator.new()
+	root.add_child(orch)
+	orch._valley_session_ref = vs
+	var days := int(orch.ensure_rumour_engine().effective_rumour_travel_days(45.0, 3))
+	root.remove_child(orch)
+	orch.free()
+	return days
