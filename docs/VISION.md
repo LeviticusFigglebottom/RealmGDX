@@ -81,7 +81,8 @@ and checkpoints at years 10, 50, 100, 200 and 300. Next to each untouched run it
 each the size of one person's act: a ruler's temperament shifted (`--nudge ruler:ambitious:40@y5`) and one town set
 alight (`--ignite hamlet@y5`); and, since 2026-12-21, a player's first year: someone arrives in the first town at
 year 5, kills its bandit captain, settles a feud, brings 200 grain, pays off a debt and leaves at year 6
-(`chronicle_cli --players`). The current numbers: `docs/WORLD_VITALITY.md`.
+(`chronicle_cli --players`); and a ruler's year: the same town's ruler, taken over at year 5, declares war on a
+neighbouring realm. The current numbers: `docs/WORLD_VITALITY.md`.
 
 ### 4.2 The bands
 
@@ -92,7 +93,7 @@ A preset passes a band when at most one of its ten seeds misses it.
 | No convergence | From year 50: at least 2 realms. From year 100: effective realms (1 / Σ share²) ≥ 1.6. From year 200: no realm holds more than 85% of settlements. | One realm owning everything ends the strategy game. |
 | No collapse | Population at every checkpoint ≥ 50% of year 10's. | A dying world is a stalled world. |
 | No stall | Events per year in each later window ≥ 40% of the year 10–50 rate; at least 1 war, fallen realm or succession per century window. | Something must keep happening. |
-| You matter | At year 100, at least half the seeds show a small cause changed who rules or which realm holds which town (≥ 2%); the same for the player's first year alone. | A cause, and a player, must reach beyond their own street. |
+| You matter | At year 100, at least half the seeds show a small cause changed who rules or which realm holds which town (≥ 2%); the same for the player's first year alone and for a ruler's war alone. | A cause, and a player, must reach beyond their own street. |
 | No blow-up | At year 100, the median small cause moves population ≤ 25%, effective realms ≤ 40% (relative) and the top realm's share ≤ 0.25. | It changes the particulars, not the world's character. |
 | Markets move | From year 100: at most half of all (town, good) prices sit below 60% of the good's base, and at most half the towns hold tools at the price floor (≤ 30%). | Pinned prices make trade, caravans and livelihoods meaningless (P8). |
 
@@ -122,6 +123,14 @@ A preset passes a band when at most one of its ten seeds misses it.
   of farming or herding). A first try that wore every good down to 40 days starved burnt towns of timber to rebuild
   and doubled famines; that is why the store differs by good. New Journey hands `living` to every new world; the
   schema default stays `auto` (classic and v2 goldens byte-identical before the bless).
+- **What you can do grows with who you are** (owner direction 2026-12-21). A player's deeds carry by their
+  standing (`deed_standing`, `chronicle/src/players.cpp`: fame, office, wealth and the notables who think well of
+  them, 1 to 4): the town's opinion moves by the deed times standing; from 2 the province's notables hear of it,
+  from 3 the realm's court does; the deed's material effects (safety, danger, unrest) grow by half the standing. A
+  ruler can take their realm to war from the war-council table (`DIR_DECLARE_WAR`, one choice per bordering realm,
+  `game/world/realm/tests/test_ruler_war.gd`), and the war's "why" leads back to the decree. In the soak a ruler's war
+  in year 5 moves more of the realm map than a newcomer's year in most presets (year 100: 17-77% against 13-76%),
+  and within five years adds a war and, in most seeds, captured towns.
 - **A player's first year matters, in proportion.** With the player probe, all 6 presets stay within every band.
   By year 100 a player's year of deeds in one town has changed who rules in every preset and moved 13-76% of the
   realm map (median by preset), while population moves 1-4% and no preset becomes another kind of world.

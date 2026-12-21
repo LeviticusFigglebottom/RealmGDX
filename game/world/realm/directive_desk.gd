@@ -31,7 +31,10 @@ const KINDS: Array[Dictionary] = [
 	{"id": "make_peace", "kind": 3, "label": "Seek peace", "hint": "The court leans toward ending its wars"},
 	{"id": "muster", "kind": 4, "label": "Muster the levies", "hint": "The host is called up at once and kept under arms"},
 	{"id": "build_wall", "kind": 5, "label": "Raise the town walls", "hint": "The treasury pays to fortify this town"},
+	{"id": "declare_war", "kind": 6, "label": "Declare war", "hint": "Only the ruler declares war, on a realm that borders yours; the host follows"},
 ]
+## VISION section 2.1 (owner direction 2026-12-21): a ruler's war. One choice per bordering realm, "declare_war:<town>".
+const WAR_ID := "declare_war"
 
 ## Chronicle refusal tokens (DirectiveReject) in the words a player reads.
 const REASONS := {
@@ -48,6 +51,11 @@ const REASONS := {
 	"rank": "Your standing in the realm's ledger is too low (needs %s)." % UNLOCK_RANK_LABEL,
 	"no_slot": "That player slot is not in the world.",
 	"no_binding": "This Chronicle cannot take decrees.",
+	"not_ruler": "Only the ruler can declare war.",
+	"not_neighbour": "That realm does not border yours.",
+	"at_war": "You are already at war with them.",
+	"pacted": "A pact binds you to them; break it first by other means.",
+	"no_neighbour": "No realm borders yours.",
 }
 
 var session: Object = null              # ValleySession (duck-typed: chronicle, game_session, progression, slot_locations)
@@ -134,6 +142,9 @@ func options(player_slot: int) -> Array[Dictionary]:
 	var ch := _chronicle()
 	var pid := person_of(player_slot)
 	for k: Dictionary in KINDS:
+		if String(k["id"]) == WAR_ID:
+			out.append_array(_war_options(player_slot, k))
+			continue
 		var row := k.duplicate()
 		var why := ""
 		if ch == null or not ch.has_method(&"directive_check"):
@@ -156,13 +167,47 @@ func options(player_slot: int) -> Array[Dictionary]:
 	return out
 
 
+## The declare-war choices: one per bordering realm ({id "declare_war:<town>", label "Declare war on <realm>", ...}),
+## or one refused row when the slot's person cannot declare war or no realm borders theirs.
+func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var ch := _chronicle()
+	var pid := person_of(player_slot)
+	var why := "no_binding" if ch == null or not ch.has_method(&"war_targets") else ("no_slot" if pid == 0 else "")
+	if why == "":
+		var targets: Array = ch.call(&"war_targets", pid)
+		for t: Dictionary in targets:
+			var row := k.duplicate()
+			row["id"] = "%s:%d" % [WAR_ID, int(t.get("settlement", 0))]
+			row["label"] = "Declare war on %s" % String(t.get("realm_name", ""))
+			row["hint"] = "%s borders your realm; the host follows" % String(t.get("town", ""))
+			var r := "" if bool(t.get("ok", false)) else String(t.get("reason", "bad_kind"))
+			row["enabled"] = r == ""
+			row["reason"] = r
+			row["reason_text"] = String(REASONS.get(r, r))
+			row["target"] = int(t.get("settlement", 0))
+			out.append(row)
+		if targets.is_empty():
+			why = "no_neighbour"
+	if out.is_empty():
+		var row := k.duplicate()
+		row["enabled"] = false
+		row["reason"] = why
+		row["reason_text"] = String(REASONS.get(why, why))
+		out.append(row)
+	return out
+
+
 ## Issues directive `directive_id` for `player_slot`. Goes CommandBus -> Chronicle.submit_directive; with
 ## opts.apply_now (default true) the Chronicle runs one minute so P0 applies it and the result can be read at once.
 ## Returns {ok, reason, reason_text, event_id, text, directive, realm}.
 func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dictionary:
 	var kind_row := {}
+	var war_town := 0
+	if directive_id.begins_with(WAR_ID + ":"):
+		war_town = int(directive_id.get_slice(":", 1))
 	for k: Dictionary in KINDS:
-		if String(k["id"]) == directive_id:
+		if String(k["id"]) == directive_id or (war_town != 0 and String(k["id"]) == WAR_ID):
 			kind_row = k
 	if kind_row.is_empty():
 		return _fail(player_slot, "bad_kind")
@@ -171,7 +216,7 @@ func issue(player_slot: int, directive_id: String, opts: Dictionary = {}) -> Dic
 			return _fail(player_slot, String(o["reason"]))
 	var ch := _chronicle()
 	var gs: Object = session.get(&"game_session") as Object
-	var target := int(opts.get("settlement_id", home_settlement(player_slot) if directive_id == "build_wall" else 0))
+	var target := int(opts.get("settlement_id", home_settlement(player_slot) if directive_id == "build_wall" else war_town))
 	var ev_before := int(ch.call(&"event_count"))
 	var rej_before: int = (ch.call(&"directive_rejections", 0) as Array).size()
 	_ensure_sink(gs)

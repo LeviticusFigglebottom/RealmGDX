@@ -135,12 +135,14 @@ enum BattlePhase : u8 { BP_OPEN = 0, BP_CLOSE = 1 };
 enum BattleOutcome : u8 { BO_OURS = 0, BO_THEIRS = 1, BO_UNDECIDED = 2, BO_ABANDONED = 3 };
 // Directive kinds (OP_P_DIRECTIVE a0; Directive.kind; Event.subkind of EK_POLICY_ENACTED/REPEALED). APPEND-ONLY.
 enum DirectiveKind : u8 {
-    DIR_NONE = 0, DIR_RAISE_TAXES = 1, DIR_LOWER_TAXES = 2, DIR_MAKE_PEACE = 3, DIR_MUSTER = 4, DIR_BUILD_WALL = 5, DIR_COUNT
+    DIR_NONE = 0, DIR_RAISE_TAXES = 1, DIR_LOWER_TAXES = 2, DIR_MAKE_PEACE = 3, DIR_MUSTER = 4, DIR_BUILD_WALL = 5,
+    DIR_DECLARE_WAR = 6, DIR_COUNT
 };
 // Why a directive was refused (players.cpp directive_check; diagnostics reason = 100 + code). APPEND-ONLY.
 enum DirectiveReject : u8 {
     DR_OK = 0, DR_NO_ACTOR = 1, DR_BAD_KIND = 2, DR_BAD_REALM = 3, DR_NOT_SWORN = 4, DR_NOT_OFFICER = 5,
-    DR_ACTIVE = 6, DR_AT_PEACE = 7, DR_TREASURY = 8, DR_BAD_SETTLEMENT = 9, DR_WALLS_MAX = 10, DR_COUNT
+    DR_ACTIVE = 6, DR_AT_PEACE = 7, DR_TREASURY = 8, DR_BAD_SETTLEMENT = 9, DR_WALLS_MAX = 10,
+    DR_NOT_RULER = 11, DR_NOT_NEIGHBOUR = 12, DR_AT_WAR = 13, DR_PACTED = 14, DR_COUNT
 };
 // Reaction kinds (P1).
 enum ReactionKind : u16 { RK_SUCCESSION = 1, RK_RESPOND_REVOLT = 2 };

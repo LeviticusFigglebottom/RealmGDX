@@ -229,12 +229,14 @@ std::string describe(const World& w, const Event& e) {
         case DIR_MUSTER: std::snprintf(b, sizeof b, "DECREE    %s calls the levies of %s to arms", who.c_str(), realm.c_str()); break;
         case DIR_BUILD_WALL: std::snprintf(b, sizeof b, "DECREE    %s orders the walls of %s raised at the cost of %s", who.c_str(),
                                            town(w, e.place).c_str(), realm.c_str()); break;
+        case DIR_DECLARE_WAR: std::snprintf(b, sizeof b, "DECREE    %s takes %s to war against %s", who.c_str(), realm.c_str(),
+                                            realm_name(w, A(2)).c_str()); break;
         default: std::snprintf(b, sizeof b, "DECREE    %s issues a decree for %s", who.c_str(), realm.c_str()); break;
         }
         break;
     }
     case EK_POLICY_REPEALED: {
-        static const char* what[] = {"decree", "higher taxes", "lower taxes", "call for peace", "muster", "wall-building"};
+        static const char* what[] = {"decree", "higher taxes", "lower taxes", "call for peace", "muster", "wall-building", "war"};
         std::snprintf(b, sizeof b, "REPEAL    the decree of %s for %s (%s) comes to an end", person_name(w, A(0)).c_str(),
                       realm_name(w, A(1)).c_str(), e.subkind < DIR_COUNT ? what[e.subkind] : "decree");
         break;

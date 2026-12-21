@@ -61,6 +61,7 @@ public:
     bool submit_directive(int64_t actor_id, int64_t slot, int64_t kind, int64_t settlement_id, int64_t client_seq);
     Dictionary directive_check(int64_t actor_id, int64_t kind, int64_t settlement_id) const;
     Array get_directives() const;
+    Array war_targets(int64_t actor_id) const;
     Dictionary get_realm_policy(int64_t faction_id) const;
     Array directive_rejections(int64_t since_index) const;
     bool submit_battle(int64_t actor_id, int64_t slot, int64_t our_army, int64_t enemy_army, int64_t phase_outcome, int64_t counts, int64_t client_seq);

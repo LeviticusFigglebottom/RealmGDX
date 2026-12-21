@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <map>
 #include "chronicle_gd.h"
 #include <cstdio>
 #include <godot_cpp/core/class_db.hpp>
@@ -1140,6 +1141,38 @@ Dictionary Chronicle::directive_check(int64_t actor_id, int64_t kind, int64_t se
     if (const chr::Directive* a = fid ? w.directive_of(fid) : nullptr) { d["active_kind"] = String(chr::directive_kind_token(a->kind)); d["active_until"] = (int64_t)a->until; }
     return d;
 }
+// The realms bordering the actor's realm (a declare-war directive's targets): one row per realm, ascending id, with
+// the lowest-id town of theirs on the border. {realm, realm_name, settlement, town, at_war, pacted, check}
+Array Chronicle::war_targets(int64_t actor_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    const chr::Person* p = w.find_person((chr::EntityId)actor_id);
+    const chr::EntityId fid = p ? p->liege : 0;
+    if (!fid || chr::id_type(fid) != chr::T_FACTION || chr::id_index(fid) >= w.factions.size()) return out;
+    const chr::Faction& f = w.faction(fid);
+    if (!(f.flags & chr::FF_ALIVE)) return out;
+    std::map<chr::EntityId, chr::EntityId> border;          // realm -> lowest-id border town
+    for (chr::EntityId s : f.settlements)
+        for (chr::u32 j : w.routes[chr::id_index(s)]) {
+            const chr::EntityId o = w.settlements[j].owner;
+            if (!o || o == fid || !(w.faction(o).flags & chr::FF_ALIVE) || w.faction(o).kind != chr::FK_REALM) continue;
+            const chr::EntityId town = w.settlements[j].id;
+            auto it = border.find(o);
+            if (it == border.end() || town < it->second) border[o] = town;
+        }
+    for (const auto& kv : border) {
+        Dictionary d;
+        d["realm"] = (int64_t)kv.first; d["realm_name"] = S(theme::realm_name(w, kv.first));
+        d["settlement"] = (int64_t)kv.second; d["town"] = S(theme::town(w, kv.second));
+        d["at_war"] = w.at_war(fid, kv.first); d["pacted"] = w.pacted(fid, kv.first);
+        const chr::DirectiveReject r = chr::directive_check(w, (chr::EntityId)actor_id, fid, chr::DIR_DECLARE_WAR, kv.second);
+        d["ok"] = r == chr::DR_OK; d["reason"] = String(chr::directive_reject_token(r));
+        out.push_back(d);
+    }
+    return out;
+}
+
 Array Chronicle::get_directives() const {
     Array out;
     if (!ok()) return out;
@@ -1338,6 +1371,8 @@ void Chronicle::_bind_methods() {
     // Worldgen / Cloud K & L pure read-only site & positioned-event views (RECORDS.md §4).
     ClassDB::bind_method(D_METHOD("get_sites", "kind"), &Chronicle::get_sites, DEFVAL(String()));
     ClassDB::bind_method(D_METHOD("get_poi_events"), &Chronicle::get_poi_events);
+    // A ruler's war (DIR_DECLARE_WAR, Stage 3 cloud): the realms a declare-war directive can name.
+    ClassDB::bind_method(D_METHOD("war_targets", "actor_id"), &Chronicle::war_targets);
     // Tax at the collector (OP_P_TAX; cloud-m-treasury).
     ClassDB::bind_method(D_METHOD("submit_tax", "actor_id", "slot", "realm_id", "paid_cp", "outcome", "settlement_id", "client_seq"), &Chronicle::submit_tax);
     ClassDB::bind_method(D_METHOD("tax_rejections", "since_index"), &Chronicle::tax_rejections);

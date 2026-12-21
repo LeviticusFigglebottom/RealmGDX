@@ -109,6 +109,7 @@ bool parse_nudge(const std::string& s, JournalEntry& e) {
 //   verbs: join <s> | leave <seq> | focus <seq> <p> | compress <seq> <factor>
 //          cmd <seq> travel <s> | cmd <seq> buy <s> <good> <n> | cmd <seq> pay <person> <coin> | cmd <seq> rest
 //          cmd <seq> as <person> ...  (forged actor: must be rejected)  | deed <seq> <kind> <target>
+//          cmd <seq> directive <kind 1..5> [settlement] (the realm the actor is sworn to)   refs also: ruler_s<N>, enemy_s<N>
 struct PlayerLine { Tick when = 0; u32 line = 0; std::vector<std::string> tok; };
 Tick parse_when(const std::string& t) {
     if (t.empty()) return 0;
@@ -160,6 +161,27 @@ i64 player_ref(const World& w, u8 slot, const std::string& t) {
             if (p.order == PO_TRADE || p.order == PO_RETURN) return (i64)pid;
         }
         return !w.live_caravans.empty() ? (i64)w.live_caravans[0] : 0;
+    }
+    if (t.rfind("ruler_s", 0) == 0) {                  // the ruler of settlement N's realm (to adopt with join)
+        const EntityId sid = make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 7));
+        if (id_index(sid) >= w.settlements.size()) return 0;
+        const EntityId f = w.settlement(sid).owner;
+        return f && (w.faction(f).flags & FF_ALIVE) ? (i64)w.faction(f).leader : 0;
+    }
+    if (t.rfind("enemy_s", 0) == 0) {                  // the lowest-id town of a realm bordering settlement N's realm
+        const EntityId sid = make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 7));
+        if (id_index(sid) >= w.settlements.size()) return 0;
+        const EntityId f = w.settlement(sid).owner;
+        if (!f || !(w.faction(f).flags & FF_ALIVE)) return 0;
+        u64 best = 0;
+        for (EntityId s : w.faction(f).settlements)
+            for (u32 j : w.routes[id_index(s)]) {
+                const EntityId o = w.settlements[j].owner;
+                if (!o || o == f || !(w.faction(o).flags & FF_ALIVE) || w.at_war(f, o) || w.pacted(f, o)) continue;
+                const u64 cand = (u64)w.settlements[j].id;
+                if (!best || cand < best) best = cand;
+            }
+        return (i64)best;
     }
     if (t.rfind("sit", 0) == 0) return (i64)make_id(T_SITUATION, (u64)std::atoll(t.c_str() + 3));
     if (t[0] == 's') return (i64)make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 1));
@@ -246,6 +268,14 @@ bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
     else if (op == "sell") { pc.op = OP_P_SELL; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); pc.args[2] = std::atoll(arg(k + 3).c_str()); }
     else if (op == "pay") { pc.op = OP_P_PAY; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); }
     else if (op == "rest") pc.op = OP_P_REST;
+    else if (op == "directive") {                       // directive <kind 1..5> [settlement]: the realm the actor is sworn to
+        pc.op = OP_P_DIRECTIVE;
+        const EntityId me = (EntityId)pc.actor_id;
+        EntityId f = me && w.person_exists(me) ? w.person(me).liege : 0;
+        if ((!f || id_type(f) != T_FACTION) && me && w.person_exists(me) && w.person(me).residence) f = w.settlement(w.person(me).residence).owner;
+        pc.args[0] = (i64)f; pc.args[1] = std::atoll(arg(k + 1).c_str());
+        pc.args[2] = pl.tok.size() > k + 2 ? player_ref(w, slot, arg(k + 2)) : 0;
+    }
     else return false;
     ch.submit_command(pc, pl.when);
     return true;

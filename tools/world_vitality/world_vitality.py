@@ -46,6 +46,17 @@ _deeds_path = os.path.join(tempfile.gettempdir(), "world_vitality_deeds.txt")
 with open(_deeds_path, "w", encoding="utf-8", newline="\n") as _fh:
     _fh.write(DEEDS_SCRIPT)
 PROBES["player"] = ["--players", _deeds_path]
+# A fourth: the same year lived as the ruler of the first town's realm (taken over at year 5), who declares war on
+# a neighbouring realm (cmd directive 6, DIR_DECLARE_WAR) and leaves the war to the court at year 6.
+RULER_SCRIPT = """y5 0 join s1 ruler_s1
+y5+60 0 cmd 1 directive 6 enemy_s1
+y6 0 leave 2
+"""
+_ruler_path = os.path.join(tempfile.gettempdir(), "world_vitality_ruler.txt")
+with open(_ruler_path, "w", encoding="utf-8", newline="\n") as _fh:
+    _fh.write(RULER_SCRIPT)
+PROBES["ruler"] = ["--players", _ruler_path]
+STANDING_PROBES = ["player", "ruler"]
 
 BANDS = {
     "seed_tolerance": 1,          # a preset may miss a band in at most this many seeds
@@ -200,10 +211,11 @@ def main() -> int:
                     row["butterfly_pop"] = max(abs(n["pop"] - r["pop"]) / max(1, r["pop"]) for n in nuds)
                     row["butterfly_eff"] = max(abs(shape(n)["eff_realms"] - sh["eff_realms"]) for n in nuds)
                     row["butterfly_top"] = max(abs(shape(n)["top_share"] - sh["top_share"]) for n in nuds)
-                    pn = nuds[list(PROBES).index("player")]
-                    row["player_ruler"] = ruler_move(r, pn)
-                    row["player_map"] = map_move(r, pn)
-                    row["player_pop"] = abs(pn["pop"] - r["pop"]) / max(1, r["pop"])
+                    for who in STANDING_PROBES:
+                        pn = nuds[list(PROBES).index(who)]
+                        row[who + "_ruler"] = ruler_move(r, pn)
+                        row[who + "_map"] = map_move(r, pn)
+                        row[who + "_pop"] = abs(pn["pop"] - r["pop"]) / max(1, r["pop"])
                     for pr, n in zip(PROBES, nuds):
                         nsh = shape(n)
                         row["probe_" + pr] = {"eff_realms": nsh["eff_realms"], "top_share": nsh["top_share"], "pop": n["pop"]}
@@ -231,9 +243,10 @@ def main() -> int:
             reach = [max(r["butterfly_map"], r["butterfly_ruler"]) for r in y100]
             if sum(1 for x in reach if x >= BANDS["butterfly_min_reach"]) * 2 < len(reach):
                 miss.setdefault("butterfly_powerless", set()).update(seeds)
-            preach = [max(r["player_map"], r["player_ruler"]) for r in y100]
-            if sum(1 for x in preach if x >= BANDS["butterfly_min_reach"]) * 2 < len(preach):
-                miss.setdefault("player_powerless", set()).update(seeds)
+            for who in STANDING_PROBES:
+                preach = [max(r[who + "_map"], r[who + "_ruler"]) for r in y100]
+                if sum(1 for x in preach if x >= BANDS["butterfly_min_reach"]) * 2 < len(preach):
+                    miss.setdefault(who + "_powerless", set()).update(seeds)
             if statistics.median(r["butterfly_pop"] for r in y100) > BANDS["butterfly_max_pop"]:
                 miss.setdefault("butterfly_blowup_pop", set()).update(seeds)
             for stat, floor in (("eff_realms", 0.25), ("top_share", 0.05), ("pop", 0.0)):
@@ -250,8 +263,8 @@ def main() -> int:
         misses[p] = {k: sorted(v) for k, v in miss.items() if len(v) > BANDS["seed_tolerance"]}
     lines = ["# World vitality soak (`tools/world_vitality/world_vitality.py`)", "",
              "Bands: `docs/VISION.md` section 4.2. Small causes at year 5: %s. Seeds %s. Knobs: %s. A preset fails a band when more than %d seed(s) miss it." % (", ".join("%s `%s`" % (k, " ".join(v)) for k, v in PROBES.items()), seeds, ", ".join("`%s`" % k for k in SETS) or "defaults", BANDS["seed_tolerance"]), "",
-             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) | Player's year: rulers changed / realm map moved / pop moved (median) |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) | Player's year: rulers changed / realm map moved / pop moved (median) | Ruler's year: same (median) |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for p in presets:
         rows = report[p]
         for y in cps:
@@ -262,17 +275,19 @@ def main() -> int:
             be = [r.get("butterfly_eff") for r in ys if "butterfly_eff" in r]
             bt = [r.get("butterfly_top") for r in ys if "butterfly_top" in r]
             br = [r.get("butterfly_ruler") for r in ys if "butterfly_ruler" in r]
-            pr_ = [r["player_ruler"] for r in ys if "player_ruler" in r]
-            pm_ = [r["player_map"] for r in ys if "player_map" in r]
-            pp_ = [r["player_pop"] for r in ys if "player_pop" in r]
-            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s | %.2f / %.2f | %.2f | %s |" % (
+            def _reach(who: str) -> str:
+                a_ = [r[who + "_ruler"] for r in ys if who + "_ruler" in r]
+                b_ = [r[who + "_map"] for r in ys if who + "_map" in r]
+                c_ = [r[who + "_pop"] for r in ys if who + "_pop" in r]
+                return ("%.2f / %.2f / %.2f" % (statistics.median(a_), statistics.median(b_), statistics.median(c_))) if a_ else "-"
+            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s | %.2f / %.2f | %.2f | %s | %s |" % (
                 p, y, statistics.median(r["realms"] for r in ys), min(r["eff_realms"] for r in ys), statistics.median(r["eff_realms"] for r in ys),
                 statistics.median(r["top_share"] for r in ys), max(r["top_share"] for r in ys),
                 min(r["pop"] / max(1, p10[r["seed"]]) for r in ys), statistics.median(r["event_rate"] for r in ys),
                 min(r["conflicts_per_century"] for r in ys), ("%.2f" % statistics.median(br)) if br else "-",
                 ("%.2f / %.2f" % (statistics.median(bm), max(bm))) if bm else "-", ("%.2f / %.2f / %.2f" % (statistics.median(bp), statistics.median(be), statistics.median(bt))) if bp else "-",
                 statistics.median(r["glut_share"] for r in ys), max(r["glut_share"] for r in ys), statistics.median(r["tool_floor_share"] for r in ys),
-                ("%.2f / %.2f / %.2f" % (statistics.median(pr_), statistics.median(pm_), statistics.median(pp_))) if pr_ else "-"))
+                _reach("player"), _reach("ruler")))
     lines += ["", "## Verdict", ""]
     bad = 0
     for p in presets:
