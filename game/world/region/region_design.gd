@@ -19,7 +19,7 @@ const RegionPlan := preload("res://world/region/region_plan.gd")
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 
-const VERSION := 3                    # part of a page cache key, when pages are cached (3: landforms, lakes)
+const VERSION := 4                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders)
 const HALF_B := 256.0
 const BK_M := 32.0                    # bucket size of road segments and river segments
 const EDGE_MARGIN_M := 200.0          # open pages reach at least this far past the plan's bounds
@@ -61,13 +61,14 @@ const LF_NAMES: Array[String] = ["mesa", "canyon", "dune", "crag", "tor", "hollo
 ## The landforms' global numbers (`_lfk`), from landforms.json.
 enum { K_WIND_X, K_WIND_Z, K_ROAD0, K_ROAD1, K_RIV0, K_RIV1, K_POOL_DEPTH, K_POOL_RIM, K_POOL_CELL, K_CONE_CHANCE,
 	K_CRATER, K_CRATER_DEPTH, K_MESA_CAP, K_MESA_BUTTE, K_DUNE_SLIP, K_CANYON_FLOOR, K_TOR, K_LF_ON, K_POOL_MAX,
-	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_N }
+	K_MIRE_CELL, K_MIRE_DEPTH, K_MIRE_ISLE, K_MIRE_MAX, K_CANYON_WALL, K_MESA_LEDGE, K_RISE0, K_RISE1, K_RISE_KEEP, K_N }
 const LAKE_N := 5                     # numbers per lake in `_lakes`: x, z, radius, level, depth
 ## What `node()` writes into its scratch array. O_LF: the landforms' relief before it fades (m); O_PA / O_PS: the
 ## pools' blended density and density x radius; O_TA / O_TS: the river terraces' strength and strength x step;
 ## O_BA / O_BS: the hillside benches' (field terraces') strength and strength x step; O_MA / O_MS: the mires'
-## density and density x radius; O_COVER: how far the ground cover is the region's own (`node`).
-enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_BA, O_BS, O_MA, O_MS, O_COVER, O_N }
+## density and density x radius; O_COVER: how far the ground cover is the region's own (`node`);
+## O_CA: how far the point lies on a mesa's cap rock.
+enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_BA, O_BS, O_MA, O_MS, O_COVER, O_CA, O_N }
 
 var bel: ValleyLandscapeBuilder
 var plan := {}
@@ -368,6 +369,11 @@ func _landform_params() -> void:
 	_lfk[K_MIRE_ISLE] = float(mire.get("isle", 0.62))
 	_lfk[K_MIRE_MAX] = mire_max
 	_lfk[K_CANYON_WALL] = float(shp.get("canyon_wall", 0.05))
+	_lfk[K_MESA_LEDGE] = float(shp.get("mesa_ledge", 6.0))
+	var rise_m: Array = fade.get("rise_m", [0.0, 14.0])
+	_lfk[K_RISE0] = float(rise_m[0])
+	_lfk[K_RISE1] = float(rise_m[1])
+	_lfk[K_RISE_KEEP] = float(fade.get("rise_keep", 0.2))
 	landform_data = lf
 
 
@@ -1631,6 +1637,7 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	var bs := 0.0
 	var ma := 0.0
 	var ms := 0.0
+	var ca := 0.0
 	for b in k:
 		var w := (float(_bio[o00 + b]) * w00 + float(_bio[o10 + b]) * w10 + float(_bio[o01 + b]) * w01 + float(_bio[o11 + b]) * w11) / 255.0
 		var pb := b * NP
@@ -1663,7 +1670,10 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 						ma += w * a
 						ms += w * a * sc
 					else:
-						lf += w * _lf_shape(q, x, z, a, sc)
+						var shp := _lf_shape(q, x, z, a, sc)
+						lf += w * shp
+						if q == LF_MESA:
+							ca += w * _ss(0.3, 0.6, shp / a)
 	o[O_LF] = lf
 	o[O_PA] = pa
 	o[O_PS] = ps
@@ -1673,6 +1683,7 @@ func _country(x: float, z: float, o: PackedFloat64Array) -> void:
 	o[O_BS] = bs
 	o[O_MA] = ma
 	o[O_MS] = ms
+	o[O_CA] = ca
 	o[O_FOREST] = acc0
 	o[O_OAK] = acc1
 	o[O_BIRCH] = acc2
@@ -2074,13 +2085,24 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 				pad_y = _pads[p + 3]
 	o[O_PAD] = pad
 	h += det * (1.0 - pad)
-	# The biome's landforms, faded out by roads, the river, pads and over the skirt.
+	var rise := _rise(x, z)
+	o[O_RISE] = rise
+	# The biome's landforms, faded out by roads, the river, pads, the mountains' shoulders and over the skirt.
 	var lf_on := _lfk[K_LF_ON] > 0.0
 	var road_fade := 1.0
 	if lf_on:
 		_road(x, z, o)
 		road_fade = _ss(_lfk[K_ROAD0], _lfk[K_ROAD1], o[O_ROAD])
-		var lf_fade := road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t
+		# On the mountains' shoulders the slope is relief enough: a tor or a crag at full height there was a wall of
+		# blocks (7 m in 2 m).
+		var lf_fade := road_fade * _ss(_lfk[K_RIV0], _lfk[K_RIV1], edge) * (1.0 - pad) * t * (1.0 - (1.0 - _lfk[K_RISE_KEEP]) * _ss(_lfk[K_RISE0], _lfk[K_RISE1], rise))
+		if o[O_CA] > 0.0:
+			# A mesa's cap rock lies level whatever the plain under it does: the ground under the cap goes in ledges.
+			var cl := _lfk[K_MESA_LEDGE]
+			var crel := h / cl
+			var ck := floorf(crel)
+			var cth := (ck + _ss(0.86, 1.0, crel - ck)) * cl
+			h = h + (cth - h) * (o[O_CA] * lf_fade)
 		h += o[O_LF] * lf_fade
 		if o[O_BA] > 0.0:
 			# Field terraces: the hillside cut into level benches of `step` metres, a short bank between each.
@@ -2091,8 +2113,6 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 			var bth := (bk + _ss(0.7, 1.0, brel - bk)) * bst
 			h = h + (bth - h) * bw
 	# The climb to the mountains past the bounds.
-	var rise := _rise(x, z)
-	o[O_RISE] = rise
 	h += rise
 	# Beside the river the ground never lies under its surface (`_floor_ground`); a hamlet's pad wins over it (the pad
 	# is the plan's level; its skirt eases from the pad to the floor).

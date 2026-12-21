@@ -45,7 +45,7 @@ public:
 	// RegionDesign's O_* scratch, by name.
 	struct Out {
 		double edge, hw, s, water, forest, dry, rock, moss, rough, rise, pad, t, road, bed, kind, rhw, dir, oak, birch, pine, spruce;
-		double lf, pa, ps, ta, ts, ba, bs, ma, ms, cover;
+		double lf, pa, ps, ta, ts, ba, bs, ma, ms, cover, ca;
 	};
 
 	void setup(const Dictionary &p);
