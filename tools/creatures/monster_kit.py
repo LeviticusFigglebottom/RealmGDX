@@ -687,7 +687,16 @@ class _Ground:
         legs = {i for i, n in enumerate(self.names) if i in self.mo.legb}
         self.sets = {s: [i for i, n in enumerate(self.names) if n in ("upper_arm_" + s, "lower_arm_" + s, "hand_" + s)] for s in "lr"}
         arms = set(self.sets["l"] + self.sets["r"])
-        self.trunk = [i for i in range(len(self.names)) if i not in legs and i not in arms]
+        self.limb = {}
+        for root in ("neck1", "tail0", "wing0_l", "wing0_r"):          # each with everything that hangs from it
+            if root in self.names:
+                got = {self.names.index(root)}
+                for i, p in enumerate(self.mo.par):
+                    if p in got:
+                        got.add(i)
+                self.limb[root] = sorted(got)
+        loose = {i for v in self.limb.values() for i in v}
+        self.trunk = [i for i in range(len(self.names)) if i not in legs and i not in arms and i not in loose]
         # what the fist holds is not the arm: it may touch the ground
         held, at = [], 0
         for st in m.strips:
@@ -741,6 +750,14 @@ def settle(k):
                 b = b + [0] * (6 - len(b))
                 b[4] = r(b[4] - lo * 16 / size, 2)
                 pose["body"] = b
+            for root, step in (("neck1", [-3, 0, 0]), ("tail0", [3, 0, 0])):
+                if root not in g.limb:
+                    continue
+                for _ in range(26):                       # a long neck is lifted clear, and a tail
+                    if min(g.low(g.pose(name, p), g.limb[root]) for p in phases) > -.03 * size:
+                        break
+                    o = list(pose.get(root, [0, 0, 0]))
+                    pose[root] = [r(o[0] + step[0], 2)] + o[1:]
             if not arms:
                 continue
             for s in "lr":
