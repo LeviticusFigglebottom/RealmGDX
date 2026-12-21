@@ -2,7 +2,7 @@
 
 <!-- STAGE3:BEGIN -->
 > **STAGE 3 CLOUD DUET PROGRESS (Linux cloud, updated 2026-12-21 ~16:28 UTC) — READ WITH THE BATON BLOCK BELOW:**
-> - **Code branch:** `origin/claude/duet-stage3` at **`3c3ee424`** (off `c4b48aeb (code 2ce45991)`); not yet merged into `claude/overhaul-integration` (waits on PC GPU screenshots). `main` untouched.
+> - **Code branch:** `origin/claude/duet-stage3` at **`8693cafe`** (off `c4b48aeb (code 2ce45991)`); not yet merged into `claude/overhaul-integration` (waits on PC GPU screenshots). `main` untouched.
 > - **C1 DONE (`136b619e`):** Realm Ledger: UI_STYLE Controls over the panel models. [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). Note: on 136b619e alone the launcher boot check fails (it still pinned 131 actions); fixed in C2 9a5e649b.
 > - **C2 DONE (`9a5e649b`):** 14 secondary screens scrubbed; World Codex in release builds (G-47). [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows.
 > - **C3 DONE (`ffe62131`):** Site Dungeons mounted in the valley world (WIRING.md items 5-6, region on). [NEEDS PC GPU REVIEW] each site level's mesh, materials and lights (built headless only, never seen on a GPU); entering a level not prefetched costs a 1-3 s build on the main thread.
@@ -22,6 +22,8 @@
 > - **C17 DONE (`f3cc296d`):** The v2 map holds the living stores. -
 > - **C18 DONE (`3d5def6d`):** A player's first year as a soak cause; P6 and P10 audited. -
 > - **C19 DONE (`3c3ee424`):** 60 days of the walked town. -
+> - **C20 DONE (`f151cb55`):** Opinions of the player fade slowly. -
+> - **C21 DONE (`8693cafe`):** Deeds carry by standing; a ruler can declare war. [NEEDS PC GPU SCREENSHOTS] the war-council table's new war choices. Merge gate: Windows chronicle DLL rebuild (new directive, new binding).
 > - **Left for the PC (only these):**
 > 1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C16 the schema has 324 knobs and the old DLLs refuse it. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd` and `test_world_living_economy.gd`.
 > 2. **Decision with the PC lead (world scale):** The region (the country round Belorgard with several settlements) is built and tested but only runs with `REALM_REGION=1`; turning it on by default makes 19 more New Journey settings change the walked world (`world.size`, `world.size_km`, biomes, climate spread, dungeon density, `start.place`; list: `python3 tools/config_reach/config_reach.py report`, section pending). Needs Vulkan frames and the windowed perf probe first. Twelve look knobs are also unread (`content.storeys_max`, `content.clutter`, `content.flora_density`, `content.age_bias`, `content.variety`, `culture.style_spread`, `culture.biome_adaptation`, `settlement.district_contrast`, `world.poi_density`, `biomes.overlay_rate`, `people.uniqueness_strictness`, `combat.helmet_vision`): wire them into the generators only with frames to judge the result.
