@@ -14,9 +14,13 @@ const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const Reach := preload("res://polish/pad_reach_audit.gd")
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 const EXEMPT := {"Close": "B closes the window"}
+const LeakAudit := preload("res://polish/l10n_leak_audit.gd")
 
 var _passed := 0
 var _failed := 0
+## B9 localisation: every screen walked here is also read for string-table key leaks.
+var _leaks: Object = null
+var _leak_hits: Array = []
 
 
 func _initialize() -> void:
@@ -46,6 +50,9 @@ func _pad(btn: JoyButton) -> void:
 
 func _audit(tag: String, screen: Control, walk_root: Control = null) -> void:
 	await _settle(2)
+	if _leaks == null:
+		_leaks = LeakAudit.new(UiPanelModel.shared_strings())
+	_leak_hits.append_array(_leaks.scan_tree(screen, tag))
 	var r: Dictionary = await Reach.reach(screen, root, EXEMPT, walk_root)
 	var un: Array = r["unreachable"]
 	var stuck: Array = r["stuck"]
@@ -114,6 +121,7 @@ func _run() -> void:
 	await _settle(2)
 	_ok(not hud._ledger_modal.visible and not host.is_open(), "W3 B closes the Worldline")
 
+	_ok(_leak_hits.is_empty(), "L every in-world screen above shows no string-table key ([missing:] or bare key) (%s)" % LeakAudit.summary(_leak_hits))
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
 	lv.free()

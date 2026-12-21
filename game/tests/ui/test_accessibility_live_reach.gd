@@ -9,7 +9,7 @@ extends SceneTree
 ##   A3  colour-blind cues        -> the combat feedback switches to its colour-blind palette (read each frame the
 ##                                   world runs, so on leaving the pause menu)
 ##   A4  caption speaker names    -> a bark caption is shown without the speaker's name, then with it
-##   A5  bark captions            -> a bark is no longer captioned at all
+##   A5  bark captions, subtitles -> a bark, then a spoken dialogue line, is no longer captioned
 ##   A6  UI scale                 -> the window's 2D canvas scales (was dead before B9: no reader)
 ##   A7  hold / toggle (sprint)   -> the InputBinder holds sprint in toggle mode for this slot
 ##   A8  every changed value is on disk once Settings closes (B), in the player's prefs file
@@ -192,6 +192,14 @@ func _run() -> void:
 	await _pad_change()
 	var cap2 := _bark(strip)
 	_ok(got and cap2 == "<none>", "A5 bark captions off by pad: the bark is not captioned ('%s')" % cap2)
+	# A5b subtitles (spoken dialogue lines)
+	strip.clear_captions()
+	var sub0 := strip.push_caption(&"dialogue_line", "Welcome to Belorgard.", SoundBank.BUS_VOICE, "Wendel Marsh", true)
+	got = await _pad_to_row(sw, "accessibility.subtitles")
+	await _pad_change()
+	strip.clear_captions()
+	var sub1 := strip.push_caption(&"dialogue_line", "Welcome to Belorgard.", SoundBank.BUS_VOICE, "Wendel Marsh", true)
+	_ok(got and sub0 and not sub1, "A5b subtitles off by pad: a spoken line is no longer captioned (before %s, after %s)" % [str(sub0), str(sub1)])
 	# A6 UI scale (Display tab)
 	for _i in 6:
 		if String(sw.call(&"active_tab")) == String(sw.call(&"tab_for_pref", "display.ui_scale")):

@@ -18,6 +18,7 @@ const MainMenuT := preload("res://scenes/menu/main_menu.gd")
 const Reach := preload("res://polish/pad_reach_audit.gd")
 const Specs := preload("res://ui/ledger/ledger_specs.gd")
 const ValleySessionT := preload("res://scenes/valley/valley_session.gd")
+const LeakAudit := preload("res://polish/l10n_leak_audit.gd")
 
 ## Controls a pad player does not need, with the reason: a window's own X and New Journey's Back, because B does
 ## the same and P2 proves it.
@@ -27,6 +28,9 @@ var _passed := 0
 var _failed := 0
 ## A sized viewport: the headless root window has size 0, and d-pad focus search there divides by it.
 var _vp: SubViewport = null
+## B9 localisation: every screen walked here is also read for string-table key leaks (docs/cloud/t/REACH_B9.md).
+var _leaks: Object = null
+var _leak_hits: Array = []
 
 
 func _initialize() -> void:
@@ -60,6 +64,9 @@ func _focus_in(c: Node) -> bool:
 
 func _audit(tag: String, screen: Control) -> Dictionary:
 	await _frames(3)
+	if _leaks == null:
+		_leaks = LeakAudit.new(UiPanelModel.shared_strings())
+	_leak_hits.append_array(_leaks.scan_tree(screen, tag))
 	var r: Dictionary = await Reach.reach(screen, _vp, EXEMPT)
 	var un: Array = r["unreachable"]
 	var start: Control = r["start"]
@@ -180,6 +187,7 @@ func _run() -> void:
 	await _frames(2)
 
 	await _ledger()
+	_ok(_leak_hits.is_empty(), "L every screen above shows no string-table key ([missing:] or bare key) (%s)" % LeakAudit.summary(_leak_hits))
 	print("PAD_REACH_ALL_SCREENS_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
 

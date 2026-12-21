@@ -31,6 +31,8 @@ Format 1 cannot be migrated without five retired C++ chunk decoders; no player f
   `game/polish/l10n_leak_audit.gd` for "[missing:" and for bare keys (the release fallback). Run-time ids are exercised
   (per-target decree cards). Planted faults: a sentinel label, a bare-key button, an id-built card title, a bare key in a
   shown field. Verified against the real bug: with `civic_cards_model.gd` from before ac33abe8 the test fails 5 checks.
+  The same audit also reads every screen the two pad-reach tests open (all Title screens, Settings tabs, creator pages,
+  Mod Manager, pause menu, every hub tab, Chronicle Book): no key leaks.
 - Static: `tools/l10n_lint/key_usage.py` (data_tools_ci gate; 5 pytest cases incl. planted unused key and stale
   allow-list). 3008 keys: 1402 read as literals, 1209 through run-time patterns, 397 allow-listed with a reason in
   `tools/l10n_lint/key_usage_allow.json`. The list may only shrink.
@@ -46,8 +48,8 @@ Format 1 cannot be migrated without five retired C++ chunk decoders; no player f
 
 ## 3. Gamepad reach
 
-Proof: `game/tests/ui/test_pad_reach_all_screens.gd` (Title side and Realm Ledger, 75 checks, a sized SubViewport) and
-`game/tests/ui/test_pad_reach_in_world.gd` (LivingValley: pause menu, every hub tab, Chronicle Book, Worldline, 21
+Proof: `game/tests/ui/test_pad_reach_all_screens.gd` (Title side and Realm Ledger, 76 checks, a sized SubViewport) and
+`game/tests/ui/test_pad_reach_in_world.gd` (LivingValley: pause menu, every hub tab, Chronicle Book, Worldline, 22
 checks), both with `game/polish/pad_reach_audit.gd`: real `InputEventJoypadButton` and right-stick events only. From
 where focus lands it walks the d-pad graph (and "right stick, then d-pad" for long pages), lists every enabled button,
 slider, option list, text field never reached, and fails any reached slider or option list that the d-pad cannot step.
@@ -78,7 +80,7 @@ search jumps to another pane.
 
 ## 4. Accessibility options
 
-Proof: `game/tests/ui/test_accessibility_live_reach.gd` (LivingValley, pad only: Start, d-pad, A, RB/LB, B).
+Proof: `game/tests/ui/test_accessibility_live_reach.gd` (LivingValley, pad only: Start, d-pad, A, RB/LB, B; 25 checks).
 
 | Option | On Settings (Title / pause) | Live | Persists |
 |---|---|---|---|
