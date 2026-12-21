@@ -52,11 +52,18 @@ BANDS = {
     # realm's share and population may move by no more than this many standard errors of a difference of two means
     # (sd * sqrt(2 / seeds)): beyond chance, the cause would have changed what kind of world grows.
     "butterfly_max_shift_se": 2.0,
+    # Markets keep moving (docs/VISION.md P8): from year 100 on, at most this share of (town, good) prices sit below
+    # GLUT_RATIO of the good's base, and at most this share of towns hold tools at the floor (<= FLOOR_RATIO).
+    "max_glut_share": 0.5,
+    "max_tool_floor_share": 0.5,
 }
+GLUT_RATIO = 0.6
+FLOOR_RATIO = 0.3
 # A preset whose premise is a dominant realm (an old empire's first century) starts the convergence bands later.
 CONVERGENCE_FROM = {"old_empire": 200}
 
 _RE_HEAD = re.compile(r"population (\d+), notables (\d+).*?events (\d+): wars (\d+).*?realms fallen (\d+).*?successions (\d+)")
+_RE_PRICE = re.compile(r"^\s*\[\d+\]\s+(\S+)\s+\([^)]+\)\s+base=([\d.]+)\s+price=([\d.]+)\s")
 _RE_REALM = re.compile(r"^\s{2}(.+?)\s{2,}settlements\s+(\d+)\s+pop\s+(\d+).*?ruler\s+(.+?)\s*$")
 
 
@@ -65,7 +72,7 @@ SETS: list[str] = []          # --set key=value knobs for every run (e.g. world.
 
 def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str | None) -> dict:
     cmd = [cli, "--preset", os.path.join(root, "data/config/presets", preset + ".json"), "--seed", str(seed),
-           "--years", str(years), "--quiet", "--summary", "--threads", "2"]
+           "--years", str(years), "--quiet", "--summary", "--prices", "all", "--threads", "2"]
     for kv in SETS:
         cmd += ["--set", kv]
     if probe:
@@ -75,7 +82,17 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
         raise RuntimeError("chronicle_cli failed (%d): %s" % (cp.returncode, " ".join(cmd)))
     out = cp.stdout
     rec = {"pop": 0, "events": 0, "wars": 0, "fallen": 0, "successions": 0, "realms": {}, "rulers": {}}
+    pairs = glut = towns_tools = floor_tools = 0
     for ln in out.splitlines():
+        pm = _RE_PRICE.match(ln)
+        if pm:
+            ratio = float(pm[3]) / max(1e-9, float(pm[2]))
+            pairs += 1
+            glut += ratio < GLUT_RATIO
+            if pm[1] == "tools_weapons":
+                towns_tools += 1
+                floor_tools += ratio <= FLOOR_RATIO
+            continue
         m = _RE_HEAD.search(ln)
         if m:
             rec.update(pop=int(m[1]), events=int(m[3]), wars=int(m[4]), fallen=int(m[5]), successions=int(m[6]))
@@ -84,6 +101,8 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
         if r and int(r[2]) > 0:
             rec["realms"][r[1].strip()] = int(r[2])
             rec["rulers"][r[1].strip()] = r[4]
+    rec["glut_share"] = glut / pairs if pairs else 0.0
+    rec["tool_floor_share"] = floor_tools / towns_tools if towns_tools else 0.0
     return rec
 
 
@@ -155,7 +174,8 @@ def main() -> int:
                     first_rate = rate
                 conflicts = (r["wars"] - prev["wars"]) + (r["fallen"] - prev["fallen"]) + (r["successions"] - prev["successions"])
                 per_century = conflicts * 100.0 / max(1, y - prev_y)
-                row = {"seed": s, "year": y, "pop": r["pop"], **sh, "event_rate": rate, "conflicts_per_century": per_century}
+                row = {"seed": s, "year": y, "pop": r["pop"], **sh, "event_rate": rate, "conflicts_per_century": per_century,
+                       "glut_share": r["glut_share"], "tool_floor_share": r["tool_floor_share"]}
                 if y >= 50:
                     nuds = [res[(p, s, y, pr)] for pr in PROBES]
                     # the larger of the two causes' reach: who rules (people's lives diverge, as they should), the
@@ -174,6 +194,9 @@ def main() -> int:
                     checks.append(("eff_realms", sh["eff_realms"] >= BANDS["min_eff_realms"]))
                 if y >= max(200, CONVERGENCE_FROM.get(p, 0)):
                     checks.append(("top_share", sh["top_share"] <= BANDS["max_top_share"]))
+                if y >= 100:
+                    checks.append(("market_glut", r["glut_share"] <= BANDS["max_glut_share"]))
+                    checks.append(("tools_at_floor", r["tool_floor_share"] <= BANDS["max_tool_floor_share"]))
                 if y >= 50:
                     checks.append(("realms", sh["realms"] >= BANDS["min_realms"]))
                     checks.append(("pop", r["pop"] >= BANDS["min_pop_ratio"] * max(1, base[cps[0]]["pop"])))
@@ -205,8 +228,8 @@ def main() -> int:
         misses[p] = {k: sorted(v) for k, v in miss.items() if len(v) > BANDS["seed_tolerance"]}
     lines = ["# World vitality soak (`tools/world_vitality/world_vitality.py`)", "",
              "Bands: `docs/VISION.md` section 4.2. Small causes at year 5: %s. Seeds %s. Knobs: %s. A preset fails a band when more than %d seed(s) miss it." % (", ".join("%s `%s`" % (k, " ".join(v)) for k, v in PROBES.items()), seeds, ", ".join("`%s`" % k for k in SETS) or "defaults", BANDS["seed_tolerance"]), "",
-             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for p in presets:
         rows = report[p]
         for y in cps:
@@ -217,12 +240,13 @@ def main() -> int:
             be = [r.get("butterfly_eff") for r in ys if "butterfly_eff" in r]
             bt = [r.get("butterfly_top") for r in ys if "butterfly_top" in r]
             br = [r.get("butterfly_ruler") for r in ys if "butterfly_ruler" in r]
-            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s |" % (
+            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s | %.2f / %.2f | %.2f |" % (
                 p, y, statistics.median(r["realms"] for r in ys), min(r["eff_realms"] for r in ys), statistics.median(r["eff_realms"] for r in ys),
                 statistics.median(r["top_share"] for r in ys), max(r["top_share"] for r in ys),
                 min(r["pop"] / max(1, p10[r["seed"]]) for r in ys), statistics.median(r["event_rate"] for r in ys),
                 min(r["conflicts_per_century"] for r in ys), ("%.2f" % statistics.median(br)) if br else "-",
-                ("%.2f / %.2f" % (statistics.median(bm), max(bm))) if bm else "-", ("%.2f / %.2f / %.2f" % (statistics.median(bp), statistics.median(be), statistics.median(bt))) if bp else "-"))
+                ("%.2f / %.2f" % (statistics.median(bm), max(bm))) if bm else "-", ("%.2f / %.2f / %.2f" % (statistics.median(bp), statistics.median(be), statistics.median(bt))) if bp else "-",
+                statistics.median(r["glut_share"] for r in ys), max(r["glut_share"] for r in ys), statistics.median(r["tool_floor_share"] for r in ys)))
     lines += ["", "## Verdict", ""]
     bad = 0
     for p in presets:

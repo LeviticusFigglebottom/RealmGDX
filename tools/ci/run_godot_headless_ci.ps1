@@ -196,6 +196,7 @@ $godotSuites = @(
     # Stage 3 C7: the valley speaks in player words (toast literals and live toasts), and the pause menu opens the ledger.
     @{ Name = "test_valley_player_words"; Script = "res://scenes/valley/tests/test_valley_player_words.gd" },
     @{ Name = "test_world_living_politics"; Script = "res://tests/config_live/test_world_living_politics.gd" },
+    @{ Name = "test_world_living_economy"; Script = "res://tests/config_live/test_world_living_economy.gd" },
     @{ Name = "test_takeover_anyone"; Script = "res://tests/slice_ws1/test_takeover_anyone.gd" },
     @{ Name = "test_journey_experiences"; Script = "res://tests/slice_ws1/test_journey_experiences.gd" },
     @{ Name = "test_creator_pregens"; Script = "res://people/creator/tests/test_creator_pregens.gd" },

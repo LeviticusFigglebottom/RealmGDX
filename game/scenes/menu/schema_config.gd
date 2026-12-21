@@ -379,8 +379,9 @@ static func _menu_default(kd: Dictionary) -> Variant:
 
 ## Rules a New Journey starts at a value other than the schema's, and hands the Chronicle even untouched (the schema
 ## default stays as it is so the Chronicle's goldens and knob hash keep their meaning). politics.model = living keeps
-## every world alive on any map (docs/VISION.md section 4, docs/WORLD_VITALITY.md).
-const CHRONICLE_MENU_DEFAULTS := {"politics.model": "living"}
+## every world alive on any map, and economy.model = living keeps its markets moving (docs/VISION.md section 4 and
+## P8, docs/WORLD_VITALITY.md).
+const CHRONICLE_MENU_DEFAULTS := {"politics.model": "living", "economy.model": "living"}
 
 
 func reset_overrides() -> void:

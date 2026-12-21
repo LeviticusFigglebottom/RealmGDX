@@ -217,7 +217,17 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             auto it = std::lower_bound(v.begin(), v.end(), hid);
             if (it != v.end() && *it == hid) v.erase(it);
         }
-        touch(w, sid, (births > 0 && w.household(hid).members.size() >= 6) || !moved.empty() || empty_now);
+        const u8 new_trade = (u8)((c.a[3] >> 8) & 0xFF);
+        bool retrade = false;
+        if (new_trade && !empty_now) {                     // economy.model=living: the household takes up another trade
+            Household& hh = w.household(hid);
+            if ((hh.flags & HF_ALIVE) && new_trade - 1 < NUM_GOODS && hh.good != new_trade - 1) {
+                hh.good = (u8)(new_trade - 1); hh.role = role_of_good(hh.good);
+                for (auto& m : hh.members) if (!m.promoted_id) m.role = hh.role;
+                retrade = true;
+            }
+        }
+        touch(w, sid, (births > 0 && w.household(hid).members.size() >= 6) || !moved.empty() || empty_now || retrade);
         return;
     }
     case OP_MIGRATE: {

@@ -6,18 +6,66 @@ Runs of `tools/world_vitality/world_vitality.py` on `chronicle_cli` built from `
 | --- | --- | ---: |
 | A. Before Stage 3: what New Journey made | `world.generator = classic`, `politics.model = auto` | 0 of 6 |
 | B. The v2 map | `world.generator = v2` | 1 of 6 |
-| C. **Now: what New Journey makes** | `world.generator = classic`, `politics.model = living` | **6 of 6** |
+| C. Living politics, the economy as it was | `world.generator = classic`, `politics.model = living` | 6 of 6 (before the markets band) |
+| D. **Now: what New Journey makes** | `world.generator = classic`, `politics.model = living`, `economy.model = living` | **6 of 6** (markets band included) |
 
 Regenerate:
 
 ```
 make -C chronicle build/linux/chronicle_cli
+python3 tools/world_vitality/world_vitality.py --set politics.model=living --set economy.model=living --out /tmp/now.md
 python3 tools/world_vitality/world_vitality.py --set politics.model=living --out /tmp/living.md
 python3 tools/world_vitality/world_vitality.py --set world.generator=classic --out /tmp/classic.md
 python3 tools/world_vitality/world_vitality.py --set world.generator=v2 --out /tmp/v2.md
 ```
 
-## C. Now: classic map, living politics (New Journey default)
+## D. Now: classic map, living politics and economy (New Journey default)
+
+Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge ruler:ambitious:40@y5`, fire `--ignite hamlet@y5`. Seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]. Knobs: `politics.model=living`, `economy.model=living`. A preset fails a band when more than 1 seed(s) miss it.
+
+| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `old_empire` | 10 | 4 | 1.23 / 1.44 | 0.82 / 0.90 | 1.00 | 220 | 10.0 | - | - | - | 0.12 / 0.14 | 0.00 |
+| `old_empire` | 50 | 6.5 | 1.16 / 4.34 | 0.34 / 0.93 | 1.13 | 251 | 17.5 | 0.79 | 0.38 / 0.80 | 0.00 / 0.35 / 0.05 | 0.15 / 0.18 | 0.00 |
+| `old_empire` | 100 | 7 | 1.17 / 4.36 | 0.35 / 0.93 | 1.15 | 280 | 16.0 | 1.00 | 0.65 / 1.00 | 0.03 / 0.89 / 0.05 | 0.14 / 0.16 | 0.00 |
+| `old_empire` | 200 | 7 | 2.47 / 3.75 | 0.40 / 0.57 | 1.04 | 325 | 162.0 | 1.00 | 0.84 / 1.00 | 0.04 / 1.29 / 0.12 | 0.14 / 0.17 | 0.00 |
+| `old_empire` | 300 | 7 | 3.19 / 4.36 | 0.35 / 0.45 | 0.95 | 305 | 160.0 | 1.00 | 0.94 / 1.00 | 0.11 / 2.23 / 0.19 | 0.19 / 0.23 | 0.00 |
+| `dark_age` | 10 | 3 | 1.83 / 2.80 | 0.45 / 0.65 | 1.00 | 120 | 0.0 | - | - | - | 0.13 / 0.16 | 0.00 |
+| `dark_age` | 50 | 3 | 1.83 / 2.35 | 0.50 / 0.65 | 1.11 | 105 | 7.5 | 0.00 | 0.05 / 0.40 | 0.00 / 0.03 / 0.00 | 0.18 / 0.21 | 0.00 |
+| `dark_age` | 100 | 3.5 | 1.83 / 2.67 | 0.50 / 0.65 | 1.07 | 121 | 14.0 | 1.00 | 0.12 / 0.65 | 0.02 / 0.13 / 0.00 | 0.13 / 0.21 | 0.00 |
+| `dark_age` | 200 | 4 | 2.60 / 3.01 | 0.43 / 0.50 | 0.70 | 148 | 12.0 | 1.00 | 0.50 / 0.85 | 0.04 / 0.70 / 0.10 | 0.16 / 0.24 | 0.00 |
+| `dark_age` | 300 | 4 | 2.67 / 3.01 | 0.38 / 0.50 | 0.66 | 126 | 13.0 | 1.00 | 0.60 / 0.85 | 0.07 / 0.27 / 0.05 | 0.19 / 0.29 | 0.00 |
+| `frontier_colonies` | 10 | 5 | 2.43 / 3.63 | 0.40 / 0.53 | 1.00 | 143 | 10.0 | - | - | - | 0.11 / 0.15 | 0.00 |
+| `frontier_colonies` | 50 | 3 | 1.34 / 2.13 | 0.57 / 0.86 | 1.18 | 144 | 30.0 | 0.14 | 0.11 / 0.54 | 0.01 / 0.38 / 0.07 | 0.18 / 0.21 | 0.00 |
+| `frontier_colonies` | 100 | 3.5 | 1.24 / 2.16 | 0.62 / 0.89 | 1.13 | 182 | 40.0 | 1.00 | 0.61 / 1.00 | 0.03 / 0.54 / 0.12 | 0.15 / 0.20 | 0.00 |
+| `frontier_colonies` | 200 | 3.5 | 1.99 / 2.83 | 0.45 / 0.61 | 0.99 | 191 | 26.0 | 1.00 | 0.98 / 1.00 | 0.07 / 1.14 / 0.16 | 0.17 / 0.23 | 0.00 |
+| `frontier_colonies` | 300 | 4 | 1.60 / 2.87 | 0.50 / 0.75 | 0.92 | 160 | 15.0 | 1.00 | 1.00 / 1.00 | 0.12 / 0.98 / 0.11 | 0.19 / 0.26 | 0.00 |
+| `free_cities` | 10 | 4 | 2.33 / 3.02 | 0.43 / 0.57 | 1.00 | 109 | 50.0 | - | - | - | 0.12 / 0.18 | 0.00 |
+| `free_cities` | 50 | 4 | 1.88 / 2.72 | 0.46 / 0.71 | 1.11 | 101 | 17.5 | 0.21 | 0.04 / 0.36 | 0.00 / 0.05 / 0.00 | 0.14 / 0.16 | 0.00 |
+| `free_cities` | 100 | 4 | 1.78 / 2.84 | 0.46 / 0.71 | 1.13 | 106 | 14.0 | 1.00 | 0.14 / 0.36 | 0.02 / 0.26 / 0.07 | 0.10 / 0.20 | 0.00 |
+| `free_cities` | 200 | 4 | 2.18 / 2.58 | 0.50 / 0.57 | 1.15 | 105 | 10.0 | 1.00 | 0.25 / 0.57 | 0.09 / 0.60 / 0.07 | 0.13 / 0.20 | 0.00 |
+| `free_cities` | 300 | 4 | 2.18 / 2.80 | 0.43 / 0.64 | 1.02 | 94 | 16.0 | 1.00 | 0.36 / 0.64 | 0.08 / 0.52 / 0.07 | 0.13 / 0.25 | 0.00 |
+| `shattered_provinces` | 10 | 9 | 4.38 / 5.76 | 0.29 / 0.35 | 1.00 | 490 | 550.0 | - | - | - | 0.10 / 0.14 | 0.00 |
+| `shattered_provinces` | 50 | 7 | 2.87 / 4.10 | 0.31 / 0.50 | 1.11 | 357 | 155.0 | 0.75 | 0.31 / 0.60 | 0.01 / 0.60 / 0.06 | 0.15 / 0.20 | 0.00 |
+| `shattered_provinces` | 100 | 7.5 | 3.09 / 4.26 | 0.32 / 0.52 | 1.07 | 403 | 106.0 | 1.00 | 0.52 / 0.67 | 0.03 / 1.05 / 0.08 | 0.13 / 0.17 | 0.00 |
+| `shattered_provinces` | 200 | 7 | 3.21 / 4.24 | 0.31 / 0.48 | 0.94 | 422 | 147.0 | 1.00 | 0.71 / 0.88 | 0.05 / 1.14 / 0.06 | 0.18 / 0.23 | 0.00 |
+| `shattered_provinces` | 300 | 8 | 4.01 / 4.60 | 0.29 / 0.44 | 0.82 | 393 | 216.0 | 1.00 | 0.78 / 1.00 | 0.09 / 0.90 / 0.07 | 0.22 / 0.27 | 0.00 |
+| `daggerfall_classic` | 10 | 6.5 | 2.95 / 3.94 | 0.35 / 0.44 | 1.00 | 858 | 220.0 | - | - | - | 0.12 / 0.16 | 0.00 |
+| `daggerfall_classic` | 50 | 10 | 2.16 / 5.36 | 0.27 / 0.64 | 1.16 | 955 | 287.5 | 0.91 | 0.55 / 0.92 | 0.02 / 1.91 / 0.11 | 0.14 / 0.15 | 0.00 |
+| `daggerfall_classic` | 100 | 10 | 2.04 / 4.94 | 0.33 / 0.69 | 1.06 | 1046 | 118.0 | 1.00 | 0.79 / 1.00 | 0.04 / 1.07 / 0.06 | 0.11 / 0.14 | 0.00 |
+| `daggerfall_classic` | 200 | 10.5 | 3.24 / 6.14 | 0.28 / 0.43 | 0.87 | 977 | 314.0 | 1.00 | 0.87 / 1.00 | 0.05 / 2.42 / 0.08 | 0.16 / 0.17 | 0.00 |
+| `daggerfall_classic` | 300 | 11 | 3.25 / 6.17 | 0.28 / 0.47 | 0.71 | 922 | 447.0 | 1.00 | 1.00 / 1.00 | 0.09 / 1.91 / 0.08 | 0.17 / 0.21 | 0.00 |
+
+## Verdict
+
+- `old_empire`: within every band
+- `dark_age`: within every band
+- `frontier_colonies`: within every band
+- `free_cities`: within every band
+- `shattered_provinces`: within every band
+- `daggerfall_classic`: within every band
+
+## C. Classic map, living politics, the economy as it was (before the markets band)
 
 Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge ruler:ambitious:40@y5`, fire `--ignite hamlet@y5`. Seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]. Knobs: `politics.model=living`. A preset fails a band when more than 1 seed(s) miss it.
 

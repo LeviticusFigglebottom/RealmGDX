@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 323 knobs: 29 basic, 262 advanced and 32 hidden (40 flagged *live*, changeable during play). By scope: 277 world, 36 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 324 knobs: 29 basic, 263 advanced and 32 hidden (40 flagged *live*, changeable during play). By scope: 278 world, 36 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -366,6 +366,7 @@ Goods, prices, caravans, roads.
 | `economy.caravan_weather_delay` | float | 0.0..10.0 | `1.0` | advanced | chronicle.economy | - | Live caravan hazards: multiplier on a caravan's daily chance of being held up by the season's weather (mud, storms, snow; more in the hills) while a player slot is joined. 0 = off. Worlds without a player are the same at any value. Staged: enters KNOB only when set. *(live)* |
 | `economy.caravan_war_delay` | float | 0.0..10.0 | `1.0` | advanced | chronicle.economy | - | Live caravan hazards: multiplier on a caravan's daily chance of a detour around a hostile host near the road while a player slot is joined. 0 = off. Staged: enters KNOB only when set. *(live)* |
 | `economy.caravan_raid_rate` | float | 0.0..10.0 | `1.0` | advanced | chronicle.economy | - | Live caravan hazards: multiplier on a caravan's daily chance of being held up or plundered on a dangerous road (province danger, a lawless town, a lair near the road) while a player slot is joined. 0 = off. Staged: enters KNOB only when set. *(live)* |
+| `economy.model` | enum | auto \| living | `"auto"` | advanced | chronicle.economy | - | How markets live over centuries. auto = follow world.generator (classic keeps the M1 economy bit-exact for its goldens; v2 wears surplus stock down). living = a living economy on any map: each town holds a fair store of each good (a month of most goods; three months of timber, stone and tools, so burnt streets are rebuilt and a war's tools are on hand), prices read against that store, and goods past it wear, spoil or are sold off; each year about one household in five whose trade has sunk below 60% of its worth, while another trade in town pays three times as much, takes that trade up (farmers and herders keep the land, so food stays secure). Prices then keep moving instead of settling at the floor. New Journey starts every world with living (docs/VISION.md P8). |
 
 ### Politics (`politics`)
 

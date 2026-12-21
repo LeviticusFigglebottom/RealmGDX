@@ -403,6 +403,7 @@ struct Params {
     fxl dir_wall_cost = 0;
     // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
     bool gen_v2 = false;
+    bool economy_living = false;  // economy.model=living: surplus wears down and glutted trades move (sys_economy, sys_people)
     bool politics_v2 = false;   // living politics (uprisings, wars for a few towns, share cap in play): v2 or politics.model=living
     fx climate_c = 0, climate_spread = FX_ONE, river_density = FX_ONE, lake_density = FX_ONE;
     fx patch_km = FX_ONE, climate_fidelity = FX_ONE;
