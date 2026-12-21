@@ -195,6 +195,20 @@ RISE_TO = 0.4
 RISE_HOLD = 2
 RISE_MIN_REALMS = 4
 RISE_TARGET = (0.25, 0.5)        # owner's brief: a rise in roughly a quarter to a half of runs
+RISE_RESULTS: dict = {}          # preset -> (runs with a rise, runs, enough realms); filled by rise_and_fall
+
+
+def rise_verdict(presets: list) -> list:
+    """One line per preset: the per-realm rise against RISE_TARGET (reported, not a band: it does not fail --strict)."""
+    out = ["", "Rise target (a small realm rose in %d%% to %d%% of runs; presets with enough realms):" % (RISE_TARGET[0] * 100, RISE_TARGET[1] * 100), ""]
+    for p in presets:
+        if p not in RISE_RESULTS:
+            continue
+        n, runs, enough = RISE_RESULTS[p]
+        share = n / max(1, runs)
+        state = ("met" if RISE_TARGET[0] <= share <= RISE_TARGET[1] else ("over" if share > RISE_TARGET[1] else "under")) if enough else "not held (too few realms)"
+        out.append("- `%s`: %d of %d, %s" % (p, n, runs, state))
+    return out
 
 
 def realm_rises(decades: dict, hold: int = RISE_HOLD) -> tuple:
@@ -265,6 +279,8 @@ def rise_and_fall(report: dict, presets: list, cps: list) -> list:
         reb = ("%s (%.0f%%)" % (tmed("fires"), 100.0 * sum(t["rebuilt"] for t in fires) / max(1, sum(t["fires"] for t in fires)))) if fires else "-"
         first = [r["realms"] for r in rows if r["year"] == cps[0]]
         enough = bool(first) and statistics.median(first) >= RISE_MIN_REALMS
+        if have_dec:
+            RISE_RESULTS[p] = (rrose, len(seeds), enough)
         out.append("| `%s` | %d of %d | %d of %d | %s | %s | %s | %g | %.2f | %s | %s | %s | %s | %s | %s | %s | %s |" % (
             p, broke, len(seeds), rose, len(seeds), ("%d of %d" % (rrose, len(seeds))) if have_dec else "-",
             ("%d of %d" % (rtop, len(seeds))) if have_dec else "-", "yes" if enough else "no", statistics.median(swings), statistics.median(pops),
@@ -279,7 +295,7 @@ def render_json(path: str, out: str | None) -> int:
     report = d["report"]
     presets = list(report)
     cps = sorted({r["year"] for p in presets for r in report[p]})
-    txt = "\n".join(rise_and_fall(report, presets, cps)) + "\n"
+    txt = "\n".join(rise_and_fall(report, presets, cps) + rise_verdict(presets)) + "\n"
     print(txt)
     if out:
         with open(out, "w", encoding="utf-8", newline="\n") as fh:
@@ -450,6 +466,7 @@ def main() -> int:
             lines.append("- `%s`: **MISSES** %s" % (p, "; ".join("%s (seeds %s)" % (k, v) for k, v in sorted(misses[p].items()))))
         else:
             lines.append("- `%s`: within every band" % p)
+    lines += rise_verdict(presets)
     txt = "\n".join(lines) + "\n"
     print(txt)
     if a.out:

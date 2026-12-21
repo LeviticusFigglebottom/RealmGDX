@@ -48,7 +48,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 //      (OP_LEAGUE, EK_ALLIANCE_CALL naming the threat), by their rulers' temper and grudges: they send men to each
 //      other's walls when it besieges one of them (intent_army), weigh their joint strength when they make war on
 //      it, and call each other to its wars once together they outnumber it; a feared realm's own towns rise more
-//      often (OP_UPRISING, by the square of its share). Loop back: a league forms against
+//      often (OP_UPRISING, past kResentShare, by the square of its share). Loop back: a league forms against
 //      WHOEVER grows, the riser included, and disbands once the threat falls under kLeagueEase.
 //   2. A conquest's momentum (apply.cpp OP_SIEGE): the town's share of the loser's treasury (it pays the next host)
 //      and a lift to the victor's legitimacy (a wider court, war more likely through 3) that tapers to nothing as
@@ -72,6 +72,10 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 constexpr fx kLeagueFear = FXR(40, 100);      // a realm holding over 40% of the world's towns is feared
 constexpr fx kLeagueEase = FXR(30, 100);      // ... and the league disbands once it holds under 30%
 constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ruler of ordinary temper calls a league
+// A realm holding over this share of the world's towns is resented: its towns rise more often (faction_decide). The
+// soak held it at the league's fear: at 0.45-0.50 a frontier colony or a dark-age kingdom kept 0.8 of the world for
+// a century (the convergence band); at 0.40 it does not.
+constexpr fx kResentShare = FXR(40, 100);
 constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
 constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
 
@@ -377,14 +381,14 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         }
     }
     // Roads up, the loop back on whoever rose: a feared realm's towns take heart from its rivals and rise more often,
-    // by twice the square of its share over kLeagueFear (twice at the fear, eight times at 0.8). It bites even when
-    // no rival is left to call a league (a league needs two). An old empire within its mandate (the opening map's
-    // first realm, kImperialMandateTicks) did not rise, and its towns are used to it: it is spared, so an Old Empire
-    // world still opens as one.
+    // by twice the square of its share over kResentShare (twice at a half, five times at 0.8). It bites even when
+    // no rival is left to call a league (a league needs two). An imperial court that can hold its realm (`strong`:
+    // the opening map's first realm on about a third of worlds, within kImperialMandateTicks) did not rise, and its
+    // towns are used to it: it is spared, as it is spared most uprisings.
     fx feared = FX_ONE;
-    if (living && !(id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks)) {
+    if (living && !strong) {
         const fx mine = town_share(w, f.id, held);
-        if (mine >= kLeagueFear) { fx r = fx_div(mine, kLeagueFear); feared = fx_mul(fx_from_int(2), fx_mul(r, r)); }
+        if (mine >= kResentShare) { fx r = fx_div(mine, kResentShare); feared = fx_mul(fx_from_int(2), fx_mul(r, r)); }
     }
     if (w.P.politics_v2 && f.settlements.size() >= 2) {
         // v2: a town held against its grain may rise and declare itself free (OP_UPRISING): towns of another
