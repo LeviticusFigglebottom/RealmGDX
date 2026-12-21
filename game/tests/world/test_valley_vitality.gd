@@ -1,0 +1,139 @@
+extends SceneTree
+## docs/VISION.md section 2.1 and P6/P10 in the walked town: Belorgard's people (ValleyPeople, the PersonStore the
+## valley runs) over 60 days of their own lives, with and without one deed of the player's on day 3.
+##   VV1  moods stay in a living band every noon from day 3: the town's mean mood within [-40, 60], moods spread
+##        (standard deviation >= 5), at most a quarter of people at an extreme (|mood| >= 95)
+##   VV2  no stall: the town's mean mood moves from one noon to the next on at least a third of the days
+##   VV3  memory is bounded and alive: nobody holds more facts than their cap (notables 32, others 12), and people
+##        learn new facts over the 60 days (rumours travel)
+##   VV4  the player is remembered, in proportion: a petty theft on day 3 leaves at least two of its three witnesses
+##        thinking worse of the player on day 60 than in the same town without it (by 30 or more on the permille
+##        opinion scale), and none of them hates the player outright for it (above -500)
+##   VV5  no blow-up: on day 60 the town's mean mood differs from the town without the theft by at most 15
+##   godot --headless --path game --script res://tests/world/test_valley_vitality.gd   (exit = failures)
+
+const U := preload("res://people/tests/t_util.gd")
+const W := preload("res://people/crime_witness.gd")
+const E := preload("res://people/people_enums.gd")
+const SEED := 4242
+const START := 120 * 1440 + 18 * 60
+const DAYS := 60
+
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+
+func _residents(s: Object, player: int) -> Array[int]:
+	var out: Array[int] = []
+	for id_v: Variant in s.persons.keys():
+		var id := int(id_v)
+		var p: Dictionary = s.persons[id]
+		if id != player and (int(p.flags) & E.P_ALIVE) != 0 and (int(p.flags) & E.P_PLAYER) == 0:
+			out.append(id)
+	out.sort()
+	return out
+
+
+func _moods(s: Object, ids: Array[int]) -> Array[float]:
+	var out: Array[float] = []
+	for id in ids:
+		out.append(float(int((s.persons[id] as Dictionary).get("mood", 0))))
+	return out
+
+
+static func _mean(a: Array[float]) -> float:
+	var t := 0.0
+	for x in a:
+		t += x
+	return t / maxf(1.0, float(a.size()))
+
+
+static func _sd(a: Array[float]) -> float:
+	var m := _mean(a)
+	var t := 0.0
+	for x in a:
+		t += (x - m) * (x - m)
+	return sqrt(t / maxf(1.0, float(a.size())))
+
+
+## Runs one town for DAYS days; with `theft` the player lifts a purse in front of three people on day 3.
+## {means, sds, extremes, max_over_cap, facts_start, facts_end, witnesses, opinions_end, mean_end}
+func _run(theft: bool) -> Dictionary:
+	var s: Object = ValleyPeople.build(SEED, START)
+	var player: int = s.player_join(0, "Wynn Ashby", {"location": s.venue})
+	var ids := _residents(s, player)
+	var wit: Array = [ids[0], ids[1], ids[2]] if ids.size() >= 4 else []
+	var victim: int = ids[3] if ids.size() >= 4 else 0
+	var out := {"means": [], "sds": [], "extremes": [], "max_over_cap": 0, "witnesses": wit, "op_days": []}
+	var facts0 := 0
+	for id in ids:
+		facts0 += s.info_of(id).size()
+	out["facts_start"] = facts0
+	for day in DAYS:
+		s.advance_to(START + (day + 1) * 1440 - 6 * 60)   # noon of the next day
+		if theft and day == 2 and victim != 0:
+			s.submit_deed(W.deed("Theft", player, [victim], s.venue, 0.6, wit, 2, [5, 0], 0, "purse"))
+			s.advance_ticks(1)
+		var m := _moods(s, ids)
+		(out.means as Array).append(_mean(m))
+		(out.sds as Array).append(_sd(m))
+		var ext := 0
+		for x in m:
+			if absf(x) >= 95.0:
+				ext += 1
+		(out.extremes as Array).append(float(ext) / maxf(1.0, float(m.size())))
+		var opd: Array = []
+		for w in wit:
+			opd.append(s.opinion(int(w), player))
+		(out.op_days as Array).append(opd)
+	var facts1 := 0
+	for id in ids:
+		var n: int = s.info_of(id).size()
+		facts1 += n
+		var cap := 32 if (int((s.persons[id] as Dictionary).flags) & E.P_NOTABLE) != 0 else 12
+		out.max_over_cap = maxi(int(out.max_over_cap), n - cap)
+	out["facts_end"] = facts1
+	var ops: Array = []
+	for w in wit:
+		ops.append(s.opinion(int(w), player))
+	out["opinions_end"] = ops
+	out["mean_end"] = (out.means as Array)[DAYS - 1]
+	return out
+
+
+func _go() -> void:
+	var u = U.new("valley_vitality")
+	var a := _run(false)
+	var b := _run(true)
+	for d in [2, 3, 4, 6, 10, 20, 40, 59]:
+		print("  witnesses' opinion of the player (permille), day %d: %s (no theft: %s)" % [d + 1, str(b.op_days[d]), str(a.op_days[d])])
+	var band_ok := true
+	var worst := ""
+	for r: Dictionary in [a, b]:
+		for d in range(2, DAYS):
+			var m := float(r.means[d])
+			var sd := float(r.sds[d])
+			var ex := float(r.extremes[d])
+			if m < -40.0 or m > 60.0 or sd < 5.0 or ex > 0.25:
+				band_ok = false
+				worst = "day %d: mean %.1f sd %.1f extreme %.2f" % [d + 1, m, sd, ex]
+	u.check(band_ok, "VV1: moods stay in a living band for 60 days, with and without the theft %s" % worst,
+		"mean %.1f..%.1f, sd from %.1f" % [(a.means as Array).min(), (a.means as Array).max(), (a.sds as Array).min()])
+	var moved := 0
+	for d in range(3, DAYS):
+		if absf(float(a.means[d]) - float(a.means[d - 1])) >= 0.25:
+			moved += 1
+	u.check(moved * 3 >= DAYS - 3, "VV2: the town's mood moves on %d of %d days" % [moved, DAYS - 3])
+	u.check(int(a.max_over_cap) <= 0 and int(b.max_over_cap) <= 0 and int(a.facts_end) > int(a.facts_start),
+		"VV3: memory stays within its caps and people learn (%d facts to %d)" % [int(a.facts_start), int(a.facts_end)])
+	var lower := 0
+	for i in (b.witnesses as Array).size():
+		if int(b.opinions_end[i]) <= int(a.opinions_end[i]) - 30:
+			lower += 1
+	var worst_op: int = (b.opinions_end as Array).min() if not (b.opinions_end as Array).is_empty() else 0
+	u.check((b.witnesses as Array).size() == 3 and lower >= 2 and worst_op > -500,
+		"VV4: two months on, %d of 3 witnesses still think worse of the thief, none hates them (permille %s vs %s)" % [lower, str(b.opinions_end), str(a.opinions_end)])
+	u.check(absf(float(b.mean_end) - float(a.mean_end)) <= 15.0,
+		"VV5: one theft leaves the town's mood within 15 of the town without it (%.1f vs %.1f)" % [float(b.mean_end), float(a.mean_end)])
+	quit(u.finish())
