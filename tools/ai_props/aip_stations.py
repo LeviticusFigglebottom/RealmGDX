@@ -690,6 +690,28 @@ def tax_notice():
     return s
 
 
+def stocks():
+    """W lord play, the court: the town's stocks on the green: a plank stand on a trodden patch, two stout posts
+    with a cap rail, and the hinged board (two halves, three holes for the neck and the wrists, an iron hasp)
+    at kneeling height; a bucket of rotten fruit by the post. Lies along x; the prisoner kneels on the z+ side."""
+    s = _station()
+    for (a, b, d) in disc_cells(9.0):
+        s.put(a, 0, b, "mud")
+    s.box(-11, 1, -3, 11, 1, 10, "wood_d")                                 # the stand
+    for x in (-9, 8):                                                      # the posts and their cap rail
+        s.box(x, 2, -1, x + 1, 22, 1, "wood_d")
+    s.box(-10, 23, -1, 10, 24, 1, "wood")
+    s.box(-8, 10, 0, 7, 12, 0, "wood")                                     # the board, lower half
+    s.box(-8, 13, 0, 7, 15, 0, "wood_l")                                   # upper half
+    for (x0, x1) in ((-6, -5), (-1, 0), (4, 5)):                           # wrist, neck, wrist
+        s.box(x0, 12, 0, x1, 13, 0, None)
+    s.box(7, 12, 1, 7, 14, 1, "iron")                                      # the hasp
+    s.box(10, 2, 6, 13, 5, 9, "wood")                                      # the bucket
+    s.box(11, 6, 7, 12, 6, 8, "wine")
+    s.markers = {"use": (0, 0, 16)}
+    return s
+
+
 def build():
     return {
         "sparring_ring": sparring_ring(), "guild_strongbox": guild_strongbox(), "war_council_table": war_council_table(),
@@ -698,6 +720,7 @@ def build():
         "lute_case": lute_case(), "minstrel_hat": minstrel_hat(),
         "cart_body_raided": cart_body_raided(), "cart_wheel_broken": cart_wheel_broken(), "cart_pennant": cart_pennant(),
         "works_scaffold": works_scaffold(), "works_rampart": works_rampart(), "tax_notice": tax_notice(),
+        "stocks": stocks(),
     }
 
 
@@ -731,4 +754,10 @@ PLACED = {
     "works_scaffold": [("works_scaffold", (0, 0, 0), 0)],
     "works_rampart": [("works_rampart", (0, 0, 0), 0)],
     "tax_notice": [("tax_notice", (0, 0, 0), 0)],
+    # W lord play, the court (game/scenes/valley/valley_court.gd): the bench where the town's lord hears cases (the
+    # clerk's table, the lord's stool behind, the dock bench before it, the realm's banner and a
+    # lantern pole), and the stocks on the green while a sentence runs.
+    "court_bench": [("table", (0, 0, 0), 0), ("stool", (0, 0, -14), 0), ("bench", (0, 0, 22), 0),
+                    ("patrol_banner", (-26, 0, -8), 0), ("patrol_lantern_pole", (24, 0, -8), 0)],
+    "stocks": [("stocks", (0, 0, 0), 0)],
 }

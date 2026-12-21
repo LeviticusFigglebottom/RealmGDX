@@ -20,6 +20,8 @@ const NODE_NAME := "ValleyLordWorks"
 const DATA_PATH := "progression/lord_works_live.json"
 const TICK_S := 0.5
 const REACH_M := 3.2
+## The court's places (ValleyCourt opens their cards).
+const COURT_MODELS: Array[String] = ["court_bench", "stocks"]
 
 static var _cfg: Dictionary = {}
 
@@ -125,7 +127,7 @@ func read_state() -> Dictionary:
 	var dir: Dictionary = pol.get("directive", {}) if pol.get("directive") is Dictionary else {}
 	return {"sid": sid, "town": s.settlement_name(sid), "realm": fid, "realm_name": String(pol.get("name", "")),
 		"kind": String(dir.get("kind_token", "")), "days": int(dir.get("days_left", 0)), "target": int(dir.get("target", 0)),
-		"issuer": String(dir.get("issuer_name", "")), "tax": float(pol.get("tax_rate", 0.0)), "troops": int(pol.get("army_troops", 0)),
+		"issuer": String(dir.get("issuer_name", "")), "since": int(dir.get("since", 0)), "tick": int(s.chronicle.call(&"get_tick")), "tax": float(pol.get("tax_rate", 0.0)), "troops": int(pol.get("army_troops", 0)),
 		"walls": int(rec.get("walls", 0))}
 
 
@@ -142,11 +144,19 @@ func refresh() -> Dictionary:
 	var kind := String(state["kind"])
 	var tax_on := kind == "raise_taxes" or kind == "lower_taxes"
 	var works := ""
-	if kind == "build_wall" and int(state["target"]) == int(state["sid"]):
+	# The masons work build_days from the decree; then the stretch of wall with its tower stands finished (the
+	# Chronicle raised the walls at once when the decree was enacted).
+	var building := kind == "build_wall" and int(state["target"]) == int(state["sid"]) \
+		and int(state["tick"]) - int(state["since"]) < int(cfg("works").get("build_days", 3)) * 1440
+	if building:
 		works = "works_scaffold"
 	elif int(state["walls"]) >= int(cfg("works").get("show_rampart_walls_min", 1)):
 		works = "works_rampart"
-	lp.show_only({"tax_notice": "tax_notice" if tax_on else "", "works_rampart": works})
+	var want := {"tax_notice": "tax_notice" if tax_on else "", "works_rampart": works}
+	var court := ValleyCourt.of(host)
+	want.merge(court.place_wants())
+	lp.show_only(want)
+	court.refresh_visuals()
 	var want_bp := 0
 	if kind == "raise_taxes":
 		want_bp = int(cfg("tax").get("raise_price_bp", 1500))
@@ -295,8 +305,9 @@ func interact_candidates(pos: Vector3) -> Array:
 		if not near.is_empty():
 			var model := String(near["model"])
 			var key := "notice_prompt" if model == "tax_notice" else ("works_prompt_scaffold" if model == "works_scaffold" else "works_prompt_rampart")
+			var line := ValleyCourt.of(host).prompt(model, local_slot()) if model in COURT_MODELS else word(key)
 			out.append({"id": "lord:" + String(near["id"]), "kind": "w_lord", "ref": model,
-				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": REACH_M, "fixed": true, "prompt": "[E] " + word(key)})
+				"pos": Vector3((near["use"] as Vector3).x, pos.y, (near["use"] as Vector3).z), "reach": REACH_M, "fixed": true, "prompt": "[E] " + line})
 	for lpos: Vector3 in levy_positions():
 		if Vector2(lpos.x - pos.x, lpos.z - pos.z).length() <= REACH_M:
 			out.append({"id": "lord:levy", "kind": "w_lord", "ref": "levy", "pos": Vector3(lpos.x, pos.y, lpos.z), "reach": REACH_M,
@@ -310,11 +321,14 @@ func interact(t: Dictionary) -> bool:
 
 
 func open_card(ref: String) -> Dictionary:
+	if ref in COURT_MODELS:
+		return ValleyCourt.of(host).open_card(ref, local_slot())
 	if state.is_empty():
 		refresh()
 	var a := {"realm": String(state.get("realm_name", "")), "town": String(state.get("town", "")), "days": int(state.get("days", 0)),
 		"tax": snappedf(float(state.get("tax", 0.0)) * 100.0, 0.1), "troops": int(state.get("troops", 0)), "walls": int(state.get("walls", 0)),
-		"men": levy_ids.size()}
+		"men": levy_ids.size(), "build_left": maxi(1, (int(state.get("since", 0)) + int(cfg("works").get("build_days", 3)) * 1440
+			- int(state.get("tick", 0)) + 1439) / 1440)}
 	var spec := {}
 	match ref:
 		"tax_notice":

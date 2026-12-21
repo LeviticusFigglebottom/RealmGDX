@@ -5,12 +5,18 @@ extends SceneTree
 ##   L1  the war-council map table's card offers the realm decrees; Raise the taxes is enacted in the Chronicle.
 ##   L2  the crier's tax notice stands in the market; its card names the decree, the tax and the stall prices.
 ##   L3  every stall price is up by the surcharge while the decree is in force; the market grumbles as you pass.
-##   (a decree runs its Chronicle term, 180 days: each decree is tried in its own New Journey)
+##   L4  The decree runs out (its term set to 30 days in New Journey, nights at the inn): the notice comes down and
+##       the stall prices are the market's own again.
+##   (one decree per realm at a time: each decree is tried in its own New Journey)
 ##   L5  Muster the levies: the levy stands in a line on the green, with its card.
-##   L6  Raise the town walls: a scaffold at the town's edge (its card) while the decree builds the walls.
+##   L6  Raise the town walls: a scaffold at the town's edge (its card) while the masons work (works.build_days),
+##       then the finished stretch of wall with its tower (its card); the Chronicle's walls rose by one.
 ##   godot --headless --path game --script res://tests/w_travel/test_w_lord_live.gd
 
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
+## The decree's term the host sets in New Journey (politics.directive_days, the schema's minimum): short enough to
+## live through at the inn.
+const DECREE_DAYS := 30
 
 var _passed := 0
 var _failed := 0
@@ -74,11 +80,15 @@ func _make_launcher(tag: String) -> RealmLauncher:
 	return launcher
 
 
-func _wizard_journey(launcher: RealmLauncher, preset: String, seed_val: int, roster_pick: int) -> Dictionary:
+func _wizard_journey(launcher: RealmLauncher, preset: String, seed_val: int, roster_pick: int, knobs: Dictionary = {}) -> Dictionary:
 	var menu := launcher.menu_node
 	menu.select_preset(preset)
 	menu.set_world_seed(seed_val)
 	var kr := {}
+	for k: String in knobs:
+		var r: Dictionary = menu.schema_config.set_knob(k, knobs[k])
+		if not bool(r.get("ok", true)):
+			return {"ok": false, "error": "knob %s: %s" % [k, str(r)]}
 	var booted := menu.start_watch_world(5)
 	if not bool(booted.get("ok", false)):
 		return {"ok": false, "error": "watch world: " + String(booted.get("error", ""))}
@@ -297,12 +307,12 @@ func _wait_out_decree(v: LivingValley, max_nights: int) -> int:
 
 
 ## A fresh New Journey as the town's highest-standing resident: {launcher, valley}.
-func _boot(tag: String) -> Dictionary:
+func _boot(tag: String, knobs: Dictionary = {}) -> Dictionary:
 	var la := _make_launcher(tag)
 	await _frames(3)
-	var j: Dictionary = await _wizard_journey(la, "old_empire", 11, 0)
+	var j: Dictionary = await _wizard_journey(la, "old_empire", 11, 0, knobs)
 	var v: LivingValley = j.get("valley") as LivingValley
-	_gate("L0", bool(j.get("ok", false)), "New Journey (%s) as someone already here boots the valley" % tag, j.get("knob", {}).get("who", ""))
+	_gate("L0", bool(j.get("ok", false)), "New Journey (%s) as someone already here boots the valley" % tag, str(j.get("knob", {}).get("who", "")) + str(j.get("error", "")))
 	if v != null:
 		await _dismiss_start_question(v)
 		await _frames(10)
@@ -326,7 +336,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(_tmp_root)
 
 	# ---- L1-L3 raise the taxes (a decree runs its Chronicle term: each decree has its own journey)
-	var b1 := await _boot("tax")
+	var b1 := await _boot("tax", {"politics.directive_days": DECREE_DAYS})
 	var v: LivingValley = b1["valley"]
 	if v != null:
 		var lw := ValleyLordWorks.find(v)
@@ -366,6 +376,16 @@ func _run() -> void:
 			lw._grumble_t = 1000.0          # the market has had a while to talk
 			lw._process(1.0)
 			_gate("L3", lw.grumbles >= 1 and lw.last_grumble != "", "the market grumbles about the tax as you pass", lw.last_grumble)
+			# L4: the decree runs out (the host set its term to DECREE_DAYS in New Journey): nights at the inn.
+			var nights := await _wait_out_decree(v, DECREE_DAYS + 4)
+			var after3 := lw.stall_prices(8)
+			var back := 0
+			for r: Dictionary in after3:
+				if int(r["now"]) == int(r["was"]):
+					back += 1
+			_gate("L4", String(lw.state.get("kind", "?")) == "" and lp != null and lp.shown("tax_notice") == "", "the decree runs out: the crier's notice comes down",
+				"after %d nights: directive '%s', notice '%s'" % [nights, String(lw.state.get("kind", "?")), lp.shown("tax_notice") if lp != null else "?"])
+			_gate("L4", lw.applied_bp == 0 and back == after3.size() and after3.size() >= 3, "the stall prices are back to the market's own", str(after3.slice(0, 3)))
 		await _free(b1)
 
 	# ---- L5 the levy
@@ -410,13 +430,21 @@ func _run() -> void:
 				lw3.close_card()
 				await _frames(2)
 			var nights := 0
-			while nights < 12 and lp6.shown("works_rampart") != "works_rampart":
+			while nights < 8 and lp6.shown("works_rampart") != "works_rampart":
 				await _rest_at_inn(v)
 				lw3.refresh()
 				nights += 1
 			var walls1 := int(lw3.refresh().get("walls", 0))
 			print("    walls %d -> %d after %d nights, directive %s" % [walls0, walls1, nights, str(lw3.state.get("kind", ""))])
-			_gate("L6", walls1 >= 1 and lp6.shown("works_rampart") in ["works_rampart", "works_scaffold"], "the town's wall works stand while the walls rise (walls %d -> %d)" % [walls0, walls1], lp6.shown("works_rampart"))
+			_gate("L6", walls1 == walls0 + 1, "the decree raised the town's walls (walls %d -> %d)" % [walls0, walls1], str(lw3.state))
+			_gate("L6", lp6.shown("works_rampart") == "works_rampart" and nights >= 1 and String(lw3.state.get("kind", "")) == "build_wall",
+				"the works done, the finished wall and tower stand in the scaffold's place", "%s after %d nights" % [lp6.shown("works_rampart"), nights])
+			if lp6.placed.has("works_rampart"):
+				await _stand(v, (lp6.placed["works_rampart"]["use"] as Vector3) + Vector3(0.0, 0.0, 0.4), lp6.placed["works_rampart"]["pos"])
+				await _press_action(&"interact")
+				_gate("L6", _card_text(v).contains("stands finished"), "the town wall's card", _card_text(v).replace("\n", " | ").left(200))
+				lw3.close_card()
+				await _frames(2)
 		await _free(b3)
 
 	_rm_tree(_tmp_root)

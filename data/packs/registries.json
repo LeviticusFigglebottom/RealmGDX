@@ -3099,6 +3099,11 @@
    ]
   },
   {
+   "id": "progression.court_live",
+   "match": "progression/court_live.json",
+   "collections": []
+  },
+  {
    "id": "progression.lord_works_live",
    "match": "progression/lord_works_live.json",
    "collections": []
