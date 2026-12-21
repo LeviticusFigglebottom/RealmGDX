@@ -1,0 +1,23 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "prehistoric",
+  "area": "greeting",
+  "doc": "The prehistoric theme's greetings, read over the default theme's grammar (TextGrammar layers a theme's dialogue folder over the default theme's, symbol by symbol): only the symbols named here are this theme's; every other symbol is the default theme's until this theme words it.",
+  "symbols": {
+    "greet.generic": ["Warm fire.", "Good hunting.", "Ho.", "The herds are near.", "Yes?", "What is it?", "Hm?", "Sit, if you like."],
+    "greet.first_meeting": [
+      {"t": "A new face at the fire. #greet.time_of_day.cap#, {listener.address}.", "tags": ["warm", "chatty"]},
+      {"t": "Not one of ours. What do you want?", "tags": ["cold", "curt"]},
+      {"t": "Oh! You walk quiet as a lynx. Hello.", "tags": ["nervous"]},
+      {"t": "Welcome to {place.settlement}, {listener.address}. Mind the drying racks.", "tags": ["warm", "folksy"]},
+      "Who walks the trail to us? Speak your clan."
+    ],
+    "greet.again": [
+      {"t": "{listener.name}! Back at our fire.", "tags": ["warm"]},
+      {"t": "You again.", "tags": ["cold", "curt"]},
+      {"t": "Back so soon? The elders will say you mean to stay.", "tags": ["merry"]},
+      "Oh. You again. Sit."
+    ],
+    "address.stranger": ["stranger", "trail-walker", "wanderer", "far-walker", "friend of the fire"]
+  }
+}

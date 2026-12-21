@@ -1,11 +1,11 @@
 class_name PrehistoricThemePack
 extends RefCounted
 ## Loader & helper for the Prehistoric Second-Theme Pack (`game/themes/prehistoric/`).
-## Reads `res://themes/prehistoric/data/prehistoric_theme.json`, registers into `ThemeRegistry`
+## Reads the theme's manifest `data/themes/prehistoric/theme.json`, registers into `ThemeRegistry`
 ## and `ThemeOpRegistry`, and constructs its validated `UiSkin` Theme resource (WCAG >= 4.5:1).
 
 const PACK_ID := "prehistoric"
-const DATA_PATH := "res://themes/prehistoric/data/prehistoric_theme.json"
+const DATA_PATH := "themes/prehistoric/theme.json"   # relative to the data root (DataRoot)
 
 
 static func load_manifest() -> Dictionary:

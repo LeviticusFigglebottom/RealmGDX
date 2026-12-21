@@ -3152,6 +3152,55 @@
      ]
     }
    ]
+  },
+  {
+   "id": "themes.theme",
+   "match": "themes/*/theme.json",
+   "collections": []
+  },
+  {
+   "id": "themes.economy.exchange",
+   "match": "themes/*/economy/exchange.json",
+   "collections": []
+  },
+  {
+   "id": "themes.structures.ops",
+   "match": "themes/*/structures/ops.json",
+   "collections": [
+    {
+     "path": "ops",
+     "kind": "map",
+     "required": [
+      "steps"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.structures.world_sites",
+   "match": "themes/*/structures/world_sites.json",
+   "collections": [
+    {
+     "path": "sites",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "type",
+      "use"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "themes.people.names",
+   "match": "themes/*/people/names.json",
+   "collections": []
+  },
+  {
+   "id": "themes.words.town",
+   "match": "themes/*/words/town.json",
+   "collections": []
   }
  ]
 }

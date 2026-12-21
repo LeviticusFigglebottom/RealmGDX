@@ -506,7 +506,7 @@ func _ensure_data_loaded() -> void:
 	var obs_raw: Variant = DataRoot.load_json("cultures/_observances.json")
 	if obs_raw is Dictionary:
 		_observances_data = (obs_raw as Dictionary).duplicate(true)
-	var obs_th: Variant = DataRoot.load_json("themes/fantasy/cultures/_observances.json")
+	var obs_th: Variant = ThemeData.load_json("cultures/_observances.json")
 	if obs_th is Dictionary:
 		_observances_theme = (obs_th as Dictionary).duplicate(true)
 
@@ -525,7 +525,7 @@ func _load_culture_holidays(cid: String) -> Array[Dictionary]:
 		return (_culture_holidays_cache[clean_id] as Array[Dictionary]).duplicate(true)
 
 	var c_raw: Variant = DataRoot.load_json("cultures/%s.json" % clean_id)
-	var t_raw: Variant = DataRoot.load_json("themes/fantasy/cultures/%s.json" % clean_id)
+	var t_raw: Variant = ThemeData.load_json("cultures/%s.json" % clean_id)
 	var t_dict: Dictionary = t_raw as Dictionary if (t_raw is Dictionary) else {}
 	var t_holidays: Dictionary = t_dict.get("holidays", {}) if t_dict.get("holidays") is Dictionary else {}
 	var disp_d: Dictionary = t_dict.get("display", {}) if t_dict.get("display") is Dictionary else {}

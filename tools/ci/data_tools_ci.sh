@@ -32,7 +32,9 @@
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
 #  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
-#                                       planners and UI must not rise above tools/theme_lint/baseline.json
+#                                       planners and UI must not rise above tools/theme_lint/baseline.json;
+#                                       `branches` (B5 hard gate): no theme branch and no non-default theme
+#                                       named in any scope, gated or report-only
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
 #  (22) mod_lint tests + example pack   pack resolver twin, hostile fixtures; example pack lints clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
@@ -290,6 +292,7 @@ gate "ai_budget check"                                            $PY -I -B tool
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
 gate "theme_lint tests"                                           pytest_suite tools/theme_lint/tests
 gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tools/theme_lint/theme_lint.py check
+gate "theme_lint branches (B5: no theme branch, no theme named)" $PY -I -B tools/theme_lint/theme_lint.py branches
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
 gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
 gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests

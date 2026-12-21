@@ -1,7 +1,7 @@
 {
  "format": "realm-theme-quest-director-prose/1",
  "theme": "prehistoric",
- "doc": "Test-only stub of a second theme (game/themes/tests/test_theme_data.gd): proves theme-data callers change output with no code edit. Not a playable pack.",
+ "doc": "The prehistoric theme's quests/director_prose.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
  "complication_titles": {
   "shortage:feud": "Trouble at the Feud Fires",
   "shortage:heresy": "Trouble at the Heresy Fires",

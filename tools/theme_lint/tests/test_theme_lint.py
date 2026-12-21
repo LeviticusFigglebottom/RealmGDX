@@ -309,3 +309,43 @@ def test_repo_baseline_terms_match_counts():
         for key, n in doc["terms"].get(rel, {}).items():
             per[key.split(":", 1)[0]] = per.get(key.split(":", 1)[0], 0) + n
         assert per == cats_, rel
+
+
+# ------------------------------------------------------------------ T03: the B5 hard gate (branches)
+def _write_tree(tmp_path, files):
+    for r, text in files.items():
+        (tmp_path / r).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / r).write_text(text, encoding="utf-8")
+
+
+def test_branches_gate_clean_tree_passes(tmp_path, capsys):
+    _write_tree(tmp_path, {
+        "game/core/a.gd": 'func f(t):\n\tif t == ThemeData.DEFAULT_ID:\n\t\treturn 1\n',
+        "game/scenes/menu/m.gd": 'var tid := pack.get("id", "")\n',
+        "game/themes/prehistoric/prehistoric_pack.gd": 'const PACK_ID := "prehistoric"\n',   # a theme's own folder
+    })
+    assert tl.branches(tmp_path, TERMS) == []
+    assert tl.main(["--root", str(tmp_path), "branches"]) == 0
+    assert "0 T03 errors" in capsys.readouterr().out
+
+
+def test_branches_gate_catches_planted_branch_and_named_theme(tmp_path, capsys):
+    """Planted faults: a theme branch in a gated planner, one in a report-only boot scene (the old menu taglines),
+    and a literal naming a non-default theme in core. The gate is absolute: all three fail it."""
+    _write_tree(tmp_path, {
+        "game/world/planner.gd": 'func f(theme_id):\n\tif theme_id == "prehistoric":\n\t\treturn 2\n',
+        "game/scenes/menu/m.gd": 'func tag(p):\n\tmatch theme_id:\n\t\t_:\n\t\t\treturn ""\n',
+        "game/core/reg.gd": 'func reg():\n\tvar order := ["steampunk"]\n',
+        "game/core/ok.gd": 'var order := ["steampunk"]  # theme-lint: ok (planted pragma: a reasoned exception)\n',
+    })
+    errs = tl.branches(tmp_path, TERMS)
+    assert any("game/world/planner.gd:2" in e and "theme branch" in e for e in errs), errs
+    assert any("game/scenes/menu/m.gd:2" in e for e in errs), errs
+    assert any("game/core/reg.gd:2" in e and "theme named" in e for e in errs), errs
+    assert not any("game/core/ok.gd" in e for e in errs), errs
+    assert tl.main(["--root", str(tmp_path), "branches"]) == 1
+    assert "T03" in capsys.readouterr().out
+
+
+def test_branches_gate_is_clean_on_the_repo():
+    assert tl.branches(Path(tl.ROOT), TERMS) == []
