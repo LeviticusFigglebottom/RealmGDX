@@ -66,6 +66,9 @@ func build(form: String) -> void:
 		"paddles": _paddles()
 		"rosette": _rosette()
 		"whips": _whips()
+		"shards": _shards()
+		"cap": _toadstool()
+		"graves": _graves()
 		_: push_warning("biome flora: unknown form %s" % form)
 
 
@@ -610,6 +613,7 @@ func _weeping() -> void:
 		ends.append(end)
 		vol.fill_blob(end, Vector3(13.0, 7.0, 13.0), g["leaf"], 0.35, sd + 60 + i, true)
 	var n := int(num("strands", 40))
+	var lift := num("lift", 0.0)           # how far off the ground the strands end: a walker sees under them
 	for k in n:
 		var e: Vector3 = ends[k % ends.size()]
 		var a2 := r(100 + k) * TAU
@@ -617,7 +621,7 @@ func _weeping() -> void:
 		var top := e + Vector3(cos(a2) * rr, -2.0, sin(a2) * rr)
 		top.x = clampf(top.x, 2.0, size.x - 3.0)
 		top.z = clampf(top.z, 2.0, size.z - 3.0)
-		_strand(top, top.y - (gy + 8.0 + r(300 + k) * 10.0), g["strand"], gy + 6.0, sd + 400 + k * 2)
+		_strand(top, top.y - (gy + 8.0 + lift + r(300 + k) * (10.0 + lift)), g["strand"], gy + 6.0, sd + 400 + k * 2)
 
 
 # ------------------------------------------------------------------ understory
@@ -998,3 +1002,75 @@ func _whips() -> void:
 		if has("flower"):
 			var t := Vector3i(tip)
 			vol.fill_box(t, t + Vector3i(1, 3, 1), (g["flower"] as PackedInt32Array)[i % (g["flower"] as PackedInt32Array).size()])
+
+
+## Crystals or glass: a cluster of tapering blades leaning out of one root, the tallest in the middle; `accent` freckles
+## a second colour, `rock` seats them in broken ground.
+func _shards() -> void:
+	var n := int(num("blades", 6))
+	var h := num("height", 60)
+	var thick := num("thick", 5.0)
+	if has("rock"):
+		vol.fill_blob(Vector3(c + 0.5, gy - 1, c + 0.5), Vector3(thick * 2.6, 4.0, thick * 2.4), g["rock"], 0.4, sd + 3, true)
+	for k in n:
+		var a := float(k) * 2.4 + r(10 + k) * 0.7
+		var out := 0.0 if k == 0 else (0.25 + 0.5 * r(20 + k))
+		var tall := h * (1.0 if k == 0 else 0.35 + 0.4 * r(30 + k))
+		var foot := Vector3(c + 0.5 + cos(a) * thick * out * 1.8, gy - 2, c + 0.5 + sin(a) * thick * out * 1.8)
+		var tip := foot + Vector3(cos(a) * out, 1.0, sin(a) * out).normalized() * tall
+		var w := thick * (1.0 if k == 0 else 0.5 + 0.35 * r(40 + k))
+		var mid := foot.lerp(tip, 0.72)
+		vol.fill_taper(foot, mid, w * 0.8, w, one("blade", k), sd + 50 + k)
+		vol.fill_taper(mid, tip, w, 0.8, one("blade", k + 1), sd + 70 + k)
+	if has("accent"):
+		_freckle(g["blade"], g["accent"], num("accents", 0.10), 3)
+
+
+## A mushroom as tall as a tree: a stem that swells at the foot, a cap like a low hill with gills under its rim, spots.
+## `caps` more small ones at its feet.
+func _toadstool() -> void:
+	var h := num("height", 80)
+	var wide := num("cap", 30)
+	var base := _base()
+	var top := base + Vector3((r(1) - 0.5) * 8.0, h, (r(2) - 0.5) * 8.0)
+	_one_cap(base, top, wide, num("stem", 6.0), sd)
+	for k in int(num("caps", 0)):
+		var a := float(k) * 2.4 + r(5 + k)
+		var b2 := base + Vector3(cos(a), 0, sin(a)) * num("spread", 12.0) * (0.6 + 0.6 * r(15 + k))
+		var hh := num("small", 14.0) * (0.5 + 0.9 * r(25 + k))
+		_one_cap(b2, b2 + Vector3(r(35 + k) - 0.5, hh, r(45 + k) - 0.5), hh * 0.6, maxf(hh * 0.11, 1.0), sd + 200 + k * 31)
+
+
+func _one_cap(from: Vector3, top: Vector3, wide: float, stem: float, s: int) -> void:
+	vol.fill_taper(from, from.lerp(top, 0.25), stem * 1.5, stem, g["stem"], s)
+	vol.fill_taper(from.lerp(top, 0.25), top, stem, stem * 0.75, g["stem"], s + 1)
+	var rise := wide * 0.55
+	for y in int(rise) + 1:
+		var u := float(y) / rise
+		var rr := wide * sqrt(maxf(1.0 - u * u, 0.0)) * (1.0 + (VoxelVolume.hash3(s, y, 7) - 0.5) * 0.05)
+		if rr < 0.8:
+			break
+		vol.fill_taper(top + Vector3(0, y - 1, 0), top + Vector3(0, y, 0), rr, rr, g["cap"], s + 5 + y)
+	vol.fill_taper(top + Vector3(0, -3, 0), top + Vector3(0, -2, 0), wide * 0.55, wide * 0.86, g["gill"], s + 40)      # gills, set in from the rim
+	if has("spot"):
+		_freckle(g["cap"], g["spot"], num("spots", 0.05), 4)
+
+
+## Old graves: leaning slabs and a cross or two over low mounds.
+func _graves() -> void:
+	var n := int(num("stones", 4))
+	for k in n:
+		var a := float(k) * TAU / float(n) + r(3 + k) * 0.8
+		var d := num("spread", 14.0) * (0.4 + 0.6 * r(13 + k))
+		var p2 := Vector3i(int(c + cos(a) * d), gy, int(c + sin(a) * d))
+		var hh := 9 + int(r(23 + k) * 8.0)
+		var hw := 2 + int(r(33 + k) * 2.0)
+		var lean := int(round((r(43 + k) - 0.5) * 3.0))
+		for y in hh + 3:
+			var off := int(round(float(lean) * float(y) / float(hh)))
+			var w := hw - (1 if y > hh else 0)
+			vol.fill_box(p2 + Vector3i(-w + off, y - 2, -1), p2 + Vector3i(w + off, y - 2, 0), g["stone"][(k + y / 5) % g["stone"].size()])
+		if k % 3 == 1:
+			vol.fill_box(p2 + Vector3i(-hw - 2 + lean, hh - 4, -1), p2 + Vector3i(hw + 2 + lean, hh - 2, 0), g["stone"][k % g["stone"].size()])
+	if has("cap"):
+		_cap(g["cap"], 0.45)

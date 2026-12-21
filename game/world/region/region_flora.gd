@@ -146,7 +146,7 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 			p_tree = float(e.get("scatter_p", 0.005)) * (0.5 + fw * 2.0)
 	p_tree = maxf(p_tree, float(e.get("lone_tree", 0.0)))
 	if waterside:
-		p_tree = maxf(p_tree, 0.18)
+		p_tree = maxf(p_tree, 0.075)          # willows here and there: closer, their strands shut the river away
 	if flora_k != 1.0:
 		p_tree = minf(p_tree * flora_k, 0.92)            # content.flora_density
 	var roll := _h2(gi, gj, s + 3)

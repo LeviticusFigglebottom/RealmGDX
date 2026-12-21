@@ -429,7 +429,10 @@ func far_tint(c: Color, x: float, z: float, y: float, rocky: bool) -> Color:
 	tgt /= tot
 	var k := float(blend.get("far_ring_mix", 0.85)) * (1.0 - belorgard_weight(x, z))
 	var tinted := Color(c.r * tgt.r / maxf(ref.r, 0.0001), c.g * tgt.g / maxf(ref.g, 0.0001), c.b * tgt.b / maxf(ref.b, 0.0001), c.a)
-	return c.lerp(tinted, k)
+	# The land's own colour at the cell's lightness: by ratios alone a snowfield over green bands came out lavender.
+	var lit := clampf((c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722) / maxf(ref.r * 0.2126 + ref.g * 0.7152 + ref.b * 0.0722, 0.0001), 0.35, 1.5)
+	var own := Color(minf(tgt.r * lit, 1.0), minf(tgt.g * lit, 1.0), minf(tgt.b * lit, 1.0), c.a)
+	return c.lerp(tinted.lerp(own, 0.8), k)
 
 
 # ------------------------------------------------------------------ viewer queries (per viewer, pure)

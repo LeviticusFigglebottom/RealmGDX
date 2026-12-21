@@ -10,7 +10,9 @@ extends SceneTree
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const LISTED: Array[String] = ["temperate_meadow", "mixed_forest", "birch_hills", "taiga", "pine_upland", "highland_moor",
-	"fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood", "deepwood", "lakeland", "olive_terraces", "laurel_forest", "cactus_scrub"]
+	"fen", "coastal_cliffs", "alpine", "steppe", "desert_dunes", "badlands", "ashlands", "jungle", "witchwood", "deepwood", "lakeland", "olive_terraces", "laurel_forest", "cactus_scrub",
+	"blossom_vale", "chalk_downs", "karst", "savanna", "redrock_canyon", "tundra", "glacier", "crystal_barrens", "obsidian_fields", "fungal_forest",
+	"necropolis_plain", "river_delta", "salt_marsh", "mangrove", "archipelago", "warscar", "oasis", "blighted_land", "skyshard_reach"]
 ## Looks whose registry file is being added on another lane (checked only when present).
 const REGISTRY_PENDING: Array[String] = []
 
