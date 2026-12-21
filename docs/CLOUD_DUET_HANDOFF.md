@@ -26,10 +26,10 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~15:29 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~16:28 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`61344e4c`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`ad5d252e`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -45,13 +45,15 @@
 | C9 | Developer keys off the Controls page and the frame-time readout off F12 in a release build | **DONE** | `956538e5` | [NEEDS PC CHECK] a release export (`template_release`) shows the Controls page without developer keys and F12 does nothing; headless tests force the switch off but do not export. |
 | C10 | The owner's vision as the north star; a world vitality soak | **DONE** | `aca5ac58` | None for the PC. |
 | C11 | Living politics on any map keeps every New Journey world alive | **DONE** | `61344e4c` | **[PC MERGE GATE] rebuild the Windows `chronicle` DLLs (debug + release) from this source before running anything on Windows: the old DLLs refuse the 323-knob schema.** |
+| C12 | Live as anyone who already lives where you begin, ruler to beggar | **DONE** | `42d82a58` | [NEEDS PC GPU SCREENSHOTS] the origin page with the take-over cards. |
+| C13 | Six ways to begin a journey in New Journey | **DONE** | `ad5d252e` | [NEEDS PC GPU SCREENSHOTS] the "How you want to begin" row. |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
 
 ### §5.2.S3 Left for the PC (only these; everything else in Stage 3 is wired and tested on Linux)
 1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C11 the schema has 323 knobs and the old DLLs refuse it. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd`.
-2. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager and the pause menu's Realm Ledger entry (C1, C5, C7).
+2. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager the pause menu's Realm Ledger entry, New Journey's "How you want to begin" row and the origin page's take-over cards (C1, C5, C7, C12, C13).
 3. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
 4. **GPU review:** Site dungeon levels under Vulkan: mesh, materials, lights, the occupants' rigs and placement, and pool water (C3, C8). Also time the 1-3 s main-thread build when a level was not prefetched.
 5. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
@@ -96,6 +98,12 @@
 - **C11 (`61344e4c`):** New knob `politics.model` (auto | living; id 322, appended). `living` runs the v2 politics (uprisings, wars for a few towns, the share cap in play, levies) on the classic map; New Journey hands it to every new world; `auto` keeps classic bit-exact (36/36 event logs identical; goldens re-blessed hash-only). An imperial court's extra strength wanes after 150 years. Vitality soak (6 presets x 10 seeds x 300 years): 0 of 6 presets within every band before, 6 of 6 now.
   - Verified on Linux: `test_world_living_politics` 8/8 (new, CI-registered), chronicle goldens 6/6 + long 18/18, data_tools 70/70, overhaul 69/69, config suites, m6_integrated 18222/18222, unified audit 28/28, release readiness 24/24, launcher 32/32, full_world_integration 50/50.
   - **[PC MERGE GATE] rebuild the Windows `chronicle` DLLs (debug + release) from this source before running anything on Windows: the old DLLs refuse the 323-knob schema.**
+- **C12 (`42d82a58`):** New Journey's origin step lists every adult resident of the chosen place, highest standing first, with role, age and leanings from their traits; choosing one adopts that person in the Chronicle, with their name, a lot that fits their standing and their ruler as a tie, and skips the character creator.
+  - Verified on Linux: `test_takeover_anyone` 8/8 (new, CI-registered), m6_integrated, journey_continuity 18/18, flagon_door 13/13, unified audit 28/28, pad_creator 11/11, character_creator 31/31.
+  - [NEEDS PC GPU SCREENSHOTS] the origin page with the take-over cards.
+- **C13 (`ad5d252e`):** "How you want to begin" on New Journey's first page: A Guided Beginning, The Open World, Rule a Realm, Serve a Household, A Merchant's Life, A Land at War (`data/config/experiences.json`). Each sets the opening's road (guided or sandbox, so the in-world question is already answered), optionally the world preset and whose life to take over. With none chosen the journey asks on arrival as before.
+  - Verified on Linux: `test_journey_experiences` 9/9 (new, CI-registered), first_look 15/15, orientation_live 16/16, orientation suites, journey_continuity 18/18, launcher 32/32, m6_integrated, unified audit 28/28, data_tools 70/70.
+  - [NEEDS PC GPU SCREENSHOTS] the "How you want to begin" row.
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -108,6 +116,7 @@
 - **2026-12-20 ~22:33 UTC:** C9 done: a release build keeps developer keys off the Controls page and the frame-time readout off F12 (`956538e5`). Next: tighten the handoff so it lists only PC-only gaps.
 - **2026-12-20 ~22:33 UTC:** Handoff tightened: one list of what only the PC can do (GPU review, Windows checks, held branches, one open decision); stale C4/C5 notes superseded by C6 corrected.
 - **2026-12-21 ~15:29 UTC:** C10+C11 done: VISION.md and the vitality soak (`aca5ac58`); living politics keeps every New Journey world alive, 6 of 6 presets within every band (`61344e4c`). Next: the v2 map's population decline, then the pillar audit (start modes, presets, characters).
+- **2026-12-21 ~16:28 UTC:** C12+C13 done: take over anyone where you begin (`42d82a58`); six ways to begin in New Journey (`ad5d252e`). Next: ready-made characters, then the remaining pillar audit (settings reaching the walked world, people's moods, economy gluts, the world answering the player).
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
