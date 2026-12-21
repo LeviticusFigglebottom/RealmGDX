@@ -13,7 +13,8 @@ extends SceneTree
 ##   WJ9  quick save; a second stalk changes the ground; quick load brings back the saved ground, the blessing,
 ##        the tended shrine and the discovery
 ##   WJ10 the nests offer the roads their beasts (encounter_hooks) and hear back (on_encounter_outcome)
-##   WJ11 planted fault: a forged candidate for a place that does not exist is refused, not run
+##   WJ11 at the wolf den: watch it, drive the pack off; the den's beasts leave the roads for days
+##   WJ12 planted fault: a forged candidate for a place that does not exist is refused, not run
 ##
 ## Run: godot --headless --path game --script res://tests/wild/test_wild_places_journey.gd
 
@@ -166,8 +167,25 @@ func _run() -> void:
 	_gate("WJ10", not beast.is_empty() and String(beast.source) == "places" and float(store.nests["deepwood_wolf_den"]["n"]) == nd0 - 1.0,
 		"a swollen den sends beasts to the roads, and a beast killed there is one fewer", "%d hooks, den %.2f -> %.2f" % [hooks.size(), nd0, float(store.nests["deepwood_wolf_den"]["n"])])
 
+	# WJ11: the den itself: E, watch it, drive the pack off; its beasts leave the roads for days.
+	await LJ.walk_to(self, v, den, 1.4)
+	await _frames(10)
+	await LJ.press(self, v, &"interact")
+	ids = LJ.card_ids(v)
+	var scout_ok := LJ.press_card(v, "scout")
+	await _frames(3)
+	var scout_line := String(pl.last_outcome.get("text", ""))
+	LJ.press_card(v, "drive")
+	await _frames(3)
+	var drive_line := String(pl.last_outcome.get("text", ""))
+	var after := pl.encounter_hooks(v, den).filter(func(h: Dictionary) -> bool: return String(h.kind) == "beast_on_kill" and String(h.ref) == "deepwood_wolf_den")
+	LJ.press_card(v, "leave")
+	await _frames(3)
+	_gate("WJ11", "fight" in ids and scout_ok and scout_line != "" and int(store.nests["deepwood_wolf_den"].get("paused_until", -1)) > ValleyPlaces.today(v) and after.is_empty(),
+		"at the den: scout it, drive the pack off, and the roads are quiet of it", "%s | %s | %s" % [str(ids), scout_line, drive_line])
+
 	var forged := {"kind": ValleyLife.KIND, "provider": "places", "id": "places:wp:nowhere"}
-	_gate("WJ11", not v.use_interact_target(forged), "planted fault: a candidate for a place that does not exist is refused")
+	_gate("WJ12", not v.use_interact_target(forged), "planted fault: a candidate for a place that does not exist is refused")
 	_end(j)
 
 

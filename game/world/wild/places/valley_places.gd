@@ -338,7 +338,7 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 		elif sides.size() == 1:
 			side_txt = WildPlaces.fill(String(lw.get("one_side", "{a}")), {"a": realms.get(int(sides[0]), "?")})
 		out["battle"] = {"dead": int(src.get("dead", 0)), "year": int(bat.get("year", 0)), "sides": side_txt, "story": String(bat.get("story", ""))}
-		out["battle_years_ago"] = maxi(0, year - int(bat.get("year", year))) if String(site.get("kind", "")) == "battlefield" or String(p.get("poi", "")) == "battlefield" else -1
+		out["battle_years_ago"] = _battle_years_ago(lv, p, bat, year)
 	var lair := site if String(site.get("kind", "")) == "lair" else _nearest_site(ch, "lair", hx)
 	if not lair.is_empty() and String(lair.get("story", "")) != "":
 		out["occupant"] = {"story": String(lair.get("story", "")), "occupant": String(lair.get("occupant", ""))}
@@ -352,6 +352,30 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 	if not site.is_empty() and String(site.get("story", "")) != "":
 		out["story"] = {"line": String(site.get("story", ""))}
 	return out
+
+
+## How long ago this place's battle was: its own site's, or (a battlefield place of the valley's own) the nearest
+## battle the Chronicle recorded near this town. -1 = no battle of its own (no looters, nothing fresh).
+func _battle_years_ago(lv: Node, p: Dictionary, bat: Dictionary, year: int) -> int:
+	var s := _session(lv)
+	var own := String((p.get("site", {}) as Dictionary).get("kind", "")) == "battlefield"
+	var near_town := s != null and int(bat.get("near", 0)) == int(s.active_settlement_id)
+	if own or (String(p.get("poi", "")) == "battlefield" and near_town):
+		return maxi(0, year - int(bat.get("year", year)))
+	return -1
+
+
+## The facts a place's state needs (no lore): cheap enough for the roads' draws.
+func _state_facts(lv: Node, p: Dictionary, wf: Dictionary) -> Dictionary:
+	var f := {"prosperity": float(wf.get("prosperity", 1.0))}
+	var site: Dictionary = p.get("site", {})
+	if String(site.get("kind", "")) == "battlefield":
+		var s := _session(lv)
+		var year := int(s.chronicle.call(&"get_year")) if s != null and s.chronicle != null and s.chronicle.has_method(&"get_year") else 0
+		f["battle_years_ago"] = maxi(0, year - int(site.get("year", year)))
+	if String(p.get("poi", "")) == "bandit_camp":
+		f["occupied"] = _camp_occupied(lv)
+	return f
 
 
 func _nearest_site(ch: Object, kind: String, hx: Vector2) -> Dictionary:
@@ -847,6 +871,7 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 	var st := store(lv)
 	if st == null:
 		return out
+	var wf := world_facts(lv)
 	for n: Dictionary in nest_list:
 		var at: Vector3 = n["pos"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > radius or String(n["kind"]) != "nest":
@@ -862,8 +887,7 @@ func encounter_hooks(lv: Node, pos: Vector3) -> Array:
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > radius:
 			continue
 		var poi := String(p["poi"])
-		var ctx := _ctx(lv, p)
-		var states := wp.states_of(poi, ctx["st"], day, h, ctx["facts"])
+		var states := wp.states_of(poi, st.place(String(p["id"])), day, h, _state_facts(lv, p, wf))
 		var title := String((wp.places.get(poi, {}) as Dictionary).get("title", poi))
 		var t := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
 		if "fresh" in states:
