@@ -8,7 +8,7 @@ extends RefCounted
 ##   others  shade_sail, rune_stone, herm (a marble head on a pillar), felt_rack
 
 const KINDS := ["lamp_steppe", "lamp_fjord", "lamp_well", "lamp_fen", "lamp_canopy", "lamp_forge", "lamp_imperial", "lamp_clan", "lamp_hedge",
-	"shade_sail", "rune_stone", "herm", "felt_rack"]
+	"shade_sail", "rune_stone", "herm", "felt_rack", "wall_post"]
 
 
 static func has(kind: String) -> bool:
@@ -93,6 +93,11 @@ static func build(craft: RefCounted, kind: String, sd: int) -> Dictionary:
 			p.box(&"iron", 15, 32, 0, 15, 40, 0)
 			p.drum(&"lamp", 15, 0, 27, 31, 2.6)
 			p.light(p.cx + 15, 29 + p.gy, p.cz, Color(1.0, 0.82, 0.5), 1.7, 7.0)
+		"wall_post":
+			# where a palisade turns: a clump of the thickest trunks, bound, taller than the wall it ties
+			for c2: Array in [[0, 0], [-7, -3], [7, -3], [-5, 6], [5, 6]]:
+				p.drum(&"trunk", c2[0], c2[1], 0, 62 - absi(int(c2[0])), 5.0)
+			p.drum(&"iron", 0, 0, 40, 41, 13.0)
 		"rune_stone":
 			for y4 in 34:
 				var hw := 8 - y4 / 9

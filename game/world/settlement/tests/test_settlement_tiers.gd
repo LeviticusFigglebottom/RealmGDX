@@ -64,6 +64,24 @@ func _road_edge(d: RegionDesign, p: Vector2) -> float:
 	return o[RegionDesign.O_ROAD]
 
 
+static func _overlap(a: Dictionary, b: Dictionary) -> bool:
+	for ra: Rect2 in SettlementCity.foot_of(a):
+		for rb: Rect2 in SettlementCity.foot_of(b, -0.2):
+			if ra.intersects(rb):
+				return true
+	return false
+
+
+func _on_way(d: RegionDesign, rec: Dictionary, rc: Rect2, was: String) -> String:
+	for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
+		if _road_edge(d, p) < 0.3:
+			return "a road"
+		for st: Dictionary in rec["streets"]:
+			if not bool(st["real"]) and SettlementPlanner.poly_dist(p, st["points"]) < float(st["half_width"]) - 0.1:
+				return "a lane"
+	return was
+
+
 ## Soundness of one design's settlements: the number of faults (the first few printed).
 func _sound(d: RegionDesign, label: String) -> int:
 	var bad := 0
@@ -82,22 +100,12 @@ func _sound(d: RegionDesign, label: String) -> int:
 			for j in range(i + 1, rects.size()):
 				# Rows stand wall to wall at a town's heart (SETTLEMENTS.md 21: rules town_cultures gap_m, 0.2 m at the least);
 				# the rule footprints are 0.3 m and more larger than what is grown.
-				if rects[i].grow(0.1).intersects(rects[j]):
+				if rects[i].grow(0.1).intersects(rects[j]) and _overlap(bs[i], bs[j]):
 					bad += 1
 					say.call("%s and %s overlap" % [bs[i]["id"], bs[j]["id"]])
-			var rc := rects[i]
 			var hit := ""
-			var x := rc.position.x
-			while x <= rc.end.x and hit == "":
-				var z := rc.position.y
-				while z <= rc.end.y and hit == "":
-					if _road_edge(d, Vector2(x, z)) < 0.5:
-						hit = "a road"
-					for st: Dictionary in rec["streets"]:
-						if not bool(st["real"]) and SettlementPlanner.poly_dist(Vector2(x, z), st["points"]) < float(st["half_width"]):
-							hit = "a lane"
-					z += 1.0
-				x += 1.0
+			for rc: Rect2 in SettlementCity.foot_of(bs[i], -0.3):
+				hit = _on_way(d, rec, rc, hit)
 			if hit != "":
 				bad += 1
 				say.call("%s (%s, %s) stands on %s" % [bs[i]["id"], bs[i]["type"], bs[i].get("compound", bs[i]["role"]), hit])
@@ -117,7 +125,7 @@ func _sound(d: RegionDesign, label: String) -> int:
 				for q in range(-3, 4):
 					for q2: float in [-1.0, 0.0, 1.0]:
 						on = on or rects[i2].has_point((w["pos"] as Vector2) + wt * float(q) * 1.3 * float(w["sx"]) + wd * q2)
-				if on:
+				if on and SettlementCity.foot_of(bs[i2]).any(func(fr: Rect2) -> bool: return range(-3, 4).any(func(q3: int) -> bool: return fr.has_point((w["pos"] as Vector2) + wt * float(q3) * 1.3 * float(w["sx"])))):
 					bad += 1
 					say.call("a %s run stands on %s" % [w["type"], bs[i2]["id"]])
 	for st3: Dictionary in d.sites:

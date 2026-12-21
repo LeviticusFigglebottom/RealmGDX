@@ -10,6 +10,7 @@ extends "res://tools/visual_audit/route_perf.gd"
 
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const EYE_M := 1.7
+const RIDER_M := 2.9             # from the saddle
 
 
 func _run() -> void:
@@ -18,7 +19,7 @@ func _run() -> void:
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	var hour := String(args.get("hour", "10")).to_int()
 	var only: PackedStringArray = String(args.get("only", "")).split(",", false)
-	var vw: PackedStringArray = String(args.get("views", "road,gate,square,street,quarter,compound,wall,above")).split(",", false)
+	var vw: PackedStringArray = String(args.get("views", "road,ride1,ride2,ride3,ride4,ride5,gate,square,street,quarter,compound,wall,above")).split(",", false)
 	var facts: Array = []
 	var places: PackedStringArray = String(args.get("places", "town:hearthfolk,city:imperial,capital:fjordfolk")).split(",", false)
 	for p: String in places:
@@ -136,7 +137,16 @@ static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
 	if not arms.is_empty():
 		var pts: PackedVector2Array = arms[0]["points"]
 		var L := minf(SettlementPlanner.poly_len(pts), far + 75.0)
-		out.append(["road", SettlementPlanner.poly_at(pts, L)[0], c, EYE_M + 1.0, 6.0])
+		out.append(["road", SettlementPlanner.poly_at(pts, L)[0], c, RIDER_M, 5.0])
+		# The ride in: from the saddle, along the road, through the gate and up the street to the square.
+		var gk := far
+		if not (rec.get("walls", []) as Array).is_empty():
+			for wq: Dictionary in rec["walls"]:
+				if bool(wq["gate"]) and String(wq["side"]) == "gate" and SettlementPlanner.poly_dist(wq["pos"], pts) < 2.0:
+					gk = (preload("res://world/settlement/settlement_city.gd") as GDScript).get("Build").call("_along", pts, wq["pos"])
+		for q0: Array in [["ride1", gk + 45.0], ["ride2", gk + 20.0], ["ride3", gk + 3.0], ["ride4", gk * 0.6], ["ride5", gk * 0.3]]:
+			var k0 := maxf(float(q0[1]), 6.0)
+			out.append([q0[0], SettlementPlanner.poly_at(pts, k0)[0], SettlementPlanner.poly_at(pts, maxf(k0 - 25.0, 0.0))[0], RIDER_M, 3.0])
 		if gate.is_empty():
 			out.append(["gate", SettlementPlanner.poly_at(pts, minf(far + 8.0, L))[0], c, EYE_M, 3.0])
 	if not gate.is_empty():

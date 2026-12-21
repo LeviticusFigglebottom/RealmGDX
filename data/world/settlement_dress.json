@@ -15,6 +15,7 @@
     "clanfolk": {"boundary": {"wall": 1.0}, "yard_props": ["woodpile", "chicken_coop", "hay_wagon", "washing_line", "garden"], "trees": {"n": 5, "kinds": ["birch_a", "pine_a"], "green": 0, "shrubs": 8}},
     "hedgefolk": {"boundary": {"hedge": 0.9, "wattle": 0.1}, "yard_props": ["garden", "beehive_garden", "flower_tubs", "washing_line", "chicken_coop"], "trees": {"n": 18, "kinds": ["oak_a", "oak_b"], "green": 4, "shrubs": 24}}
   },
+  "lean_gap_m": {"washing_line": 0.9, "garden": 0.5, "beehive_garden": 0.5, "shade_sail": 0.1, "chicken_coop": 0.3, "hay_wagon": 0.4, "boat": 0.4},
   "sizes": {
     "felt_rack": [2.0, 0.3], "rune_stone": [0.6, 0.35], "herm": [0.5, 0.4], "shade_sail": [2.7, 2.1], "smith_stock": [1.6, 1.0],
     "garden": [2.7, 2.25], "shepherd_fold": [6.0, 6.0], "woodpile": [2.2, 1.05], "washing_line": [3.3, 0.75], "barrels": [1.55, 1.2],

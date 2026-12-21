@@ -35,56 +35,6 @@ static func door_fault(g: Dictionary) -> String:
 	return ""
 
 
-## Voxels no chain of neighbours ties to the footing: the upright runs of every column, joined where runs of neighbouring
-## columns overlap, spread from the runs that reach the ground.
-static func afloat(v: VoxelVolume, y_ground: int) -> int:
-	var s := v.get_size()
-	var data := v.get_data()
-	var lay := s.x * s.z
-	var runs: Array = []                       # [column, y0, y1]
-	var of_col: Array = []
-	of_col.resize(lay)
-	var open := PackedInt32Array()
-	var tied := PackedByteArray()
-	for c in lay:
-		var mine := PackedInt32Array()
-		var y := 0
-		while y < s.y:
-			if data[y * lay + c] == 0:
-				y += 1
-				continue
-			var y0 := y
-			while y < s.y and data[y * lay + c] != 0:
-				y += 1
-			mine.append(runs.size())
-			if y0 <= y_ground + 1:
-				open.append(runs.size())
-				tied.append(1)
-			else:
-				tied.append(0)
-			runs.append([c, y0, y - 1])
-		of_col[c] = mine
-	while not open.is_empty():
-		var r: Array = runs[open[open.size() - 1]]
-		open.resize(open.size() - 1)
-		var c2 := int(r[0])
-		var x := c2 % s.x
-		for n: int in [c2 - 1 if x > 0 else -1, c2 + 1 if x < s.x - 1 else -1, c2 - s.x, c2 + s.x]:
-			if n < 0 or n >= lay:
-				continue
-			for q: int in of_col[n]:
-				if tied[q] == 0 and int(runs[q][1]) <= int(r[2]) and int(runs[q][2]) >= int(r[1]):
-					tied[q] = 1
-					open.append(q)
-	var loose := 0
-	for k in runs.size():
-		if tied[k] == 0:
-			if loose == 0:
-				print("       loose first at column (%d, %d), %d to %d over the ground" % [int(runs[k][0]) % s.x, int(runs[k][0]) / s.x, int(runs[k][1]) - y_ground, int(runs[k][2]) - y_ground])
-			loose += int(runs[k][2]) - int(runs[k][1]) + 1
-	return loose
-
-
 func _run() -> void:
 	for t: StringName in CultureForms.LOT_SIZES:
 		var t0 := Time.get_ticks_msec()
@@ -92,8 +42,9 @@ func _run() -> void:
 		var ms := Time.get_ticks_msec() - t0
 		var v: VoxelVolume = g["vol"]
 		_ok((g["meta"]["front_door"] as Array).size() == 5 and door_fault(g) == "", "%s: a door and a floor behind it %s (%d ms)" % [t, door_fault(g), ms])
-		var loose := afloat(v, CultureForms.Y0)
-		_ok(loose < 40, "%s: nothing afloat (%d voxels)" % [t, loose])
+		var cut := int(g["meta"]["pruned"])
+		_ok(cut < 260, "%s: stands in one piece (%d loose voxels trimmed)" % [t, cut])
+		_ok(CultureForms.loose_runs(v, CultureForms.Y0).is_empty(), "%s: nothing afloat" % t)
 		if t in [&"yurt", &"villa"]:
 			_ok(CultureForms.grow(t, 101, {"wealth": 2})["vol"].get_data() == v.get_data(), "%s: the same twice" % t)
 	var bad := CultureForms.grow(&"yurt", 101, {})

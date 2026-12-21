@@ -334,6 +334,23 @@ static func _snap(v: Vector2) -> Vector2:
 	return v.snapped(Vector2(0.5, 0.5))
 
 
+## A building's (or a piece's) own frame in the world: x across its front, y out of it. A town's houses front their street at
+## any angle (`dir`, the way the front looks); a hamlet's stand in quarter turns (`rot`).
+static func in_world(b: Dictionary, v: Vector2) -> Vector2:
+	if b.has("dir"):
+		var f: Vector2 = b["dir"]
+		return Vector2(f.y, -f.x) * v.x + f * v.y
+	return SitePlan.turn(int(b["rot"]), v)
+
+
+## Its half sizes in its own frame.
+static func own_half(b: Dictionary) -> Vector2:
+	if b.has("half_l"):
+		return b["half_l"]
+	var h: Vector2 = b["half"]
+	return h if (int(b["rot"]) & 1) == 0 else Vector2(h.y, h.x)
+
+
 static func _world_half(half: Vector2, rot: int) -> Vector2:
 	return half if (rot & 1) == 0 else Vector2(half.y, half.x)
 
@@ -925,7 +942,9 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var wp := _snap(c + SitePlan.turn(crot, lp))
 		var type := String(pc[0])
 		var kind := "structure" if r["footprints"].has(type) else "prop"
-		_part(cx, "c", "%s_c%d" % [sid, n], kind, type, wp, crot, 31 + n * 7 + cx.s % 97, gy, style)
+		# a 4th number turns a piece to its user (a bench to the well, a stall to the market), in quarter turns from the front
+		var pr_rot := (crot + (int(pc[3]) if pc.size() > 3 else 0)) & 3
+		_part(cx, "c", "%s_c%d" % [sid, n], kind, type, wp, pr_rot, 31 + n * 7 + cx.s % 97, gy, style)["of"] = "square"
 		pieces.append({"type": type, "pos": wp})
 		n += 1
 	# ---- streets: synthetic lanes become pads (real roads keep their beds); a town's lanes wait for their plots.
@@ -1091,14 +1110,18 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			model = String(inn_v["model"])
 		var fp: Array = r["footprints"].get(model, [3.6, 4.2])
 		var half := Vector2(float(fp[0]), float(fp[1]))
-		var rot := SitePlan.quarter(-nrm)
-		var wh := _world_half(half, rot)
-		var e := absf(nrm.x) * wh.x + absf(nrm.y) * wh.y
+		# Its front square to its street, whatever way the street runs (in_world); within two degrees of the world's axes, on them.
+		if maxf(absf(nrm.x), absf(nrm.y)) > 0.9994:
+			nrm = Vector2(signf(nrm.x), 0.0) if absf(nrm.x) > 0.5 else Vector2(0.0, signf(nrm.y))
+		var face := -nrm
+		var rot := SitePlan.quarter(face)
+		var wh := Vector2(absf(face.y) * half.x + absf(face.x) * half.y, absf(face.x) * half.x + absf(face.y) * half.y)
+		var e := half.y
 		var bc := _snap(p0 + nrm * (float(st3["half_width"]) + setback_j + e))
 		var foot := Rect2(bc - wh, wh * 2.0)
 		var gap := float(plots["gap_m"])
-		var grown := foot.grow(gap)
-		if not cx.free_rect(grown):
+		var grown := SettlementCity.foot_rects(bc, half, face, gap)
+		if grown.any(func(gr: Rect2) -> bool: return not cx.free_rect(gr)):
 			cx.miss("taken")
 			# plots.retry_step_m (settle lane): a plot that meets its neighbour slides along by that much and tries again,
 			# instead of skipping a whole step: a tight street stays tight past a wide house. Absent: as before. A landmark,
@@ -1111,7 +1134,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 				else:
 					cursors[si2] = minf(float(cursors[si2]), s_at + rs)
 			continue
-		if not cx.street_clear(foot.grow(float(plots["road_clear_m"])), 0.0):
+		if SettlementCity.foot_rects(bc, half, face, float(plots["road_clear_m"])).any(func(fr0: Rect2) -> bool: return not cx.street_clear(fr0, 0.0)):
 			cx.miss("street")
 			continue
 		if not cx.dry(foot):
@@ -1129,7 +1152,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		if role == "home" and cx.level(foot.grow(float(plots.get("yard_room_m", 0.0))), float(plots.get("yard_relief_m", 1.5))) == null:
 			cx.miss("yard_relief")
 			continue
-		var door := bc + SitePlan.turn(rot, Vector2(0.0, half.y))
+		var door := bc + face * half.y
 		var edge := p0 + nrm * float(st3["half_width"])
 		var sy := _street_y(cx, st3, edge)
 		var plen := door.distance_to(edge)
@@ -1140,7 +1163,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var path_pts := PackedVector2Array()
 		var steps := maxi(1, int(ceil(plen / 1.0)))
 		var bmat := float(F.Mat.YARD) if role != "home" and bool(plots.get("yard_rect", true)) else -1.0      # false: the dressing lays worn ground instead
-		pads.append_array(PackedFloat64Array([bc.x, bc.y, 0.0, float(y), bmat, wh.x + 1.0, wh.y + 1.0, 2.5]))
+		pads.append_array(PackedFloat64Array([bc.x, bc.y, 0.0, float(y), bmat, wh.x + (1.0 if maxf(absf(face.x), absf(face.y)) > 0.999 else 0.0), wh.y + (1.0 if maxf(absf(face.x), absf(face.y)) > 0.999 else 0.0), 2.5]))
 		# The door path is laid after the plot's pad (a later pad's material wins), and starts under the house: the
 		# rules' footprints are larger than the grown prefabs (SettlementDoors), so a path begun at the footprint's
 		# edge stopped metres short of the real doorway. A pad shows its material only 0.5 m inside its rim, hence
@@ -1181,15 +1204,15 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			bstyle["look"] = look.duplicate()
 		_pad(cx, g, pads)
 		var bseed := 101 + buildings.size() * 13 + (cx.s % 89)
-		_part(cx, g, bid, "structure", model, bc, rot, bseed, float(y), bstyle)
-		cx.occupied.append(grown)
+		_part(cx, g, bid, "structure", model, bc, rot, bseed, float(y), bstyle)["dir"] = face
+		cx.occupied.append_array(grown)
 		if role == "landmark" or role == "inn":
 			sight_to.append(bc)
 		if not work.is_empty() and not far_water:
 			work.remove_at(0)
 			head_since = tries
-		var across := absf(tg.x) * wh.x + absf(tg.y) * wh.y
-		buildings.append({"id": bid, "type": type2, "model": model, "look": look, "role": role, "pos": bc, "rot": rot, "y": float(y), "half": wh,
+		var across := half.x
+		buildings.append({"id": bid, "type": type2, "model": model, "look": look, "role": role, "pos": bc, "rot": rot, "dir": face, "half_l": half, "y": float(y), "half": wh,
 			"door": door, "street": si2, "group": g, "edge": edge, "front": -nrm, "tangent": tg,
 			"plot_depth": setback_j + 2.0 * e + float(plots["yard_depth_m"]), "plot_half": across + gap,
 			"path": path_pts, "path_half_m": path_r, "yard": Rect2(), "field": Rect2()})
@@ -1206,13 +1229,16 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			var yside := Vector2(-nrm.y, nrm.x) * (1.0 if buildings.size() % 2 == 0 else -1.0)
 			# plots.yard_half_m (settle lane): a yard piece's own half size where it is larger than the 1.75 m default
 			# (the 12 m shepherd fold stood across a neighbour's door path once the plots were close).
-			var yh := float((plots.get("yard_half_m", {}) as Dictionary).get(yt, 1.75))
+			# (yl: across and deep, the piece's own; it stands with its back to the wall and its front to the yard)
+			var yl := SettlementAudit.half_of(yt, 0)
+			var yh := maxf(yl.x, yl.y)
 			var yp := _snap(bc + yside * (absf(yside.x) * wh.x + absf(yside.y) * wh.y + 0.75 + yh))
 			if String(plots.get("yard_at", "side")) == "behind":
 				# plots.yard_at "behind" (settle lane): the yard piece behind the house, so the frontage holds houses
 				# side by side (a piece beside each house took 4-6 m of street front a house).
-				yp = _snap(bc + nrm * (e + 0.75 + yh))
-			var yr := Rect2(yp - Vector2(yh, yh), Vector2(yh, yh) * 2.0)
+				yp = bc + nrm * (e + 0.35 + yl.y)
+			var yw := Vector2(absf(nrm.y) * yl.x + absf(nrm.x) * yl.y, absf(nrm.x) * yl.x + absf(nrm.y) * yl.y)
+			var yr := Rect2(yp - yw, yw * 2.0)
 			var on_path := false
 			for ob: Dictionary in buildings:
 				for pp: Vector2 in ob["path"]:
@@ -1224,7 +1250,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 					var ypad := PackedFloat64Array([yp.x, yp.y, yh, float(yy), -1.0, 0.0, 0.0, 1.0])
 					if cx.pads_ok(ypad):
 						_pad(cx, g, ypad)
-						_part(cx, g, bid + "_yard", "prop", yt, yp, rot, 7 + buildings.size(), float(yy), {})
+						_part(cx, g, bid + "_yard", "prop", yt, yp, (rot + 2) & 3, 7 + buildings.size(), float(yy), {}).merge({"of": bid, "dir": nrm})
 						cx.occupied.append(yr)
 						buildings[-1]["yard"] = yr
 		if bool(tr.get("fields", false)) and bc.distance_to(c) > rc + 18.0:
@@ -1243,7 +1269,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 					var fpad := PackedFloat64Array([fc.x, fc.y, 2.0, float(fy), -1.0, 0.0, 0.0, 1.5])
 					if cx.pads_ok(fpad):
 						_pad(cx, g, fpad)
-						_part(cx, g, bid + "_field", "prop", ft, fc, rot, 3 + fields.size(), float(fy), {})
+						_part(cx, g, bid + "_field", "prop", ft, fc, rot, 3 + fields.size(), float(fy), {})["of"] = "field"
 					buildings[-1]["field"] = fr
 	# ---- lamps on the streets (not in a poor place), every so many metres, kept off the plots.
 	if wealth >= int(plots["lamp_from"]):
@@ -1265,7 +1291,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 						if cx.pads_ok(lpad):
 							var g3 := _group(cx, lp2, si3, k3)
 							_pad(cx, g3, lpad)
-							_part(cx, g3, "%s_l%d" % [sid, lamps.size()], "prop", "lamp_post", lp2, 0, 1 + lamps.size(), float(ly), {})
+							_part(cx, g3, "%s_l%d" % [sid, lamps.size()], "prop", "lamp_post", lp2, SitePlan.quarter(Vector2(tg3.y, -tg3.x) * alt), 1 + lamps.size(), float(ly), {})["of"] = "street"
 							lamps.append(lp2)
 							cx.occupied.append(lr)
 				alt = -alt
@@ -1544,9 +1570,12 @@ static func plots_of(rec: Dictionary) -> Array:
 			poly.reverse()
 		var pos: Vector2 = b["pos"]
 		var half: Vector2 = b["half"]
+		var ol := own_half(b)
 		var house := PackedVector2Array([pos + Vector2(-half.x, -half.y), pos + Vector2(half.x, -half.y), pos + Vector2(half.x, half.y), pos + Vector2(-half.x, half.y)])
+		if b.has("dir"):
+			house = PackedVector2Array([pos + in_world(b, -ol), pos + in_world(b, Vector2(ol.x, -ol.y)), pos + in_world(b, ol), pos + in_world(b, Vector2(-ol.x, ol.y))])
 		var door: Vector2 = b["door"]
-		var keep: Array = [Rect2(pos - half, half * 2.0).grow(0.5), Rect2(door + fr - Vector2(1, 1), Vector2(2, 2))]
+		var keep: Array = [Rect2(pos - half, half * 2.0).grow(0.5 if not b.has("dir") else 0.0), Rect2(door + fr - Vector2(1, 1), Vector2(2, 2))]
 		var pr := float(b.get("path_half_m", 1.25))
 		for pp: Vector2 in b.get("path", PackedVector2Array()):
 			keep.append(Rect2(pp - Vector2(pr, pr), Vector2(pr, pr) * 2.0))

@@ -1,0 +1,110 @@
+extends SceneTree
+## Gate for the owner's report of 2026-12-21 (SettlementAudit): hamlets, villages, towns, cities and capitals of every
+## culture, over several seeds, laid out by reason; and the planted faults the check must catch.
+## godot --headless --path game --script res://world/settlement/tests/test_settlement_placement.gd [-- seeds=1,2,3]
+
+const D := preload("res://world/region/region_design.gd")
+const Lab := preload("res://world/settlement/tools/town_lab.gd")
+const SETS := [["town:hearthfolk", "city:imperial", "village:fjordfolk"], ["town:clanfolk", "town:fenfolk", "town:wellfolk"],
+	["city:hearthfolk", "town:steppe_riders", "village:hedgefolk"], ["town:forgefolk", "town:canopy_kin", "village:imperial"],
+	["town:fjordfolk", "capital:hearthfolk", "village:clanfolk"], ["hamlet/hamlet:hearthfolk", "hamlet/hamlet:fenfolk", "town:imperial"]]
+
+var fails := 0
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	if not c:
+		fails += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var seeds: Array = [1, 2]
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("seeds="):
+			seeds = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
+	var places := 0
+	var total := 0
+	var kinds := {}
+	var keep: RegionDesign = null
+	for si in seeds.size():
+		var bel := ValleyLandscapeBuilder.new()
+		bel.prepare(seeds[si])
+		for k in SETS.size():
+			if k % seeds.size() != si and seeds.size() > 1 and OS.get_environment("PLACEMENT_ALL") == "":
+				continue
+			SettlementPlanner.tool_facts = (SETS[k] as Array).map(func(p: String) -> Dictionary: return Lab.facts_of(p))
+			var d := RegionDesign.new()
+			d.setup(bel, seeds[si], D.make_plan(seeds[si], [], 0, {}), true)
+			for rec: Dictionary in d.settlement_recs:
+				places += 1
+				var f := SettlementAudit.faults(d, rec)
+				total += f.size()
+				for line: String in f:
+					var kd := line.get_slice(" ", 0)
+					kinds[kd] = int(kinds.get(kd, 0)) + 1
+				print("       seed %d %s %s %s: %d buildings, %d faults" % [seeds[si], rec["hamlet_id"], rec["culture"], rec.get("tier", "hamlet"), (rec["buildings"] as Array).size(), f.size()])
+				for q in mini(f.size(), 8):
+					print("         " + String(f[q]))
+			if keep == null:
+				keep = d
+	SettlementPlanner.tool_facts = []
+	_ok(places >= 18, "%d settlements looked at" % places)
+	_ok(total == 0, "nothing loose, nothing askew: %d faults %s" % [total, str(kinds)])
+	_planted(keep)
+	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	quit(0 if fails == 0 else 1)
+
+
+func _has(d: RegionDesign, rec: Dictionary, kind: String) -> bool:
+	return SettlementAudit.faults(d, rec).any(func(x: String) -> bool: return x.begins_with(kind + " "))
+
+
+func _planted(d: RegionDesign) -> void:
+	var rec: Dictionary = {}
+	for r: Dictionary in d.settlement_recs:
+		if not (r.get("walls", []) as Array).is_empty():
+			rec = r
+			break
+	if rec.is_empty():
+		_ok(false, "a walled town to plant faults in")
+		return
+	var part: Dictionary = {}
+	for st: Dictionary in d.sites:
+		if String(st.get("settlement", "")) == String(rec["id"]) and st.has("dress"):
+			for p: Dictionary in st["dress"]["props"]:
+				if part.is_empty() and String(p["of"]).contains("_b") and String(p["type"]) != "hitching_rail" and String(p["type"]) != "water_trough":
+					part = p
+	var was: Vector2 = part["pos"]
+	part["pos"] = was + Vector2(6.0, 6.0)
+	_ok(_has(d, rec, "prop"), "a barrel rolled into the open is caught")
+	part["pos"] = was
+	part["rot"] = (int(part["rot"]) + 2) & 3
+	_ok(_has(d, rec, "prop"), "a thing turned to the wall is caught")
+	part["rot"] = (int(part["rot"]) + 2) & 3
+	var of := String(part["of"])
+	part["of"] = ""
+	_ok(_has(d, rec, "prop"), "a thing of nobody's is caught")
+	part["of"] = of
+	var walls: Array = rec["walls"]
+	for w: Dictionary in walls:
+		if String(w["side"]) == "gate":
+			var wd: Vector2 = w["dir"]
+			w["dir"] = wd.rotated(0.2)
+			_ok(_has(d, rec, "gate"), "a gate turned eleven degrees is caught")
+			w["dir"] = wd
+			break
+	for i in walls.size():
+		if String(walls[i]["side"]) == "run":
+			var w2: Dictionary = walls[i]
+			walls.remove_at(i)
+			_ok(_has(d, rec, "wall"), "a missing run is caught")
+			walls.insert(i, w2)
+			w2["y"] = float(w2["y"]) + 1.5
+			_ok(_has(d, rec, "wall"), "a run a metre and a half too high is caught")
+			w2["y"] = float(w2["y"]) - 1.5
+			break

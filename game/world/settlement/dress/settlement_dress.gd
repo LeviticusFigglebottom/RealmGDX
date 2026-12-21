@@ -204,33 +204,57 @@ class _Cx:
 			h = Vector2(float(a[0]), float(a[1]))
 		return h if (rot & 1) == 0 else Vector2(h.y, h.x)
 
-	func put(type: String, pos: Vector2, rot: int, of: String, tag := "") -> void:
+	func put(type: String, pos: Vector2, rot: int, of: String, tag := "", dir := Vector2.ZERO) -> void:
 		var h := half_of(type, rot)
+		if dir != Vector2.ZERO:
+			var l := half_of(type, 0)                       # square to a house that stands at an angle: the square round it
+			h = Vector2(absf(dir.y) * l.x + absf(dir.x) * l.y, absf(dir.x) * l.x + absf(dir.y) * l.y)
 		var d := dress_of(pos)
 		(d["props"] as Array).append({"type": type, "pos": pos, "rot": rot & 3, "seed": 1 + (k + n_props) % 4, "y": gy, "of": of, "half": h})
+		if dir != Vector2.ZERO:
+			((d["props"] as Array)[-1] as Dictionary)["dir"] = dir
 		add_solid(Rect2(pos - h, h * 2.0).grow(0.3), tag if tag != "" else "dress")
 		n_props += 1
 
-	## Tries `tries` drawn spots in `area` for a prop; true when it stands.
-	func scatter(type: String, area: Rect2, of: String, street_m: float, tries: int, keep_off: Rect2 = Rect2(), inside: Rect2 = Rect2()) -> bool:
-		for _t in tries:
-			var rot := int(f() * 4.0) & 3
-			var h := half_of(type, rot)
-			var room := area.grow_individual(-h.x, -h.y, -h.x, -h.y)
-			if room.size.x < 0.0 or room.size.y < 0.0:
-				f()
-				f()
+	## Stands a prop against a wall of its building, its back to the wall and its front to whoever uses it (the owner,
+	## 2026-12-21: "random stuff everywhere, not even oriented correctly"; it was a drawn spot and a drawn turn near the
+	## house). `sides`: which walls, in the order tried, of "back", "left", "right", "front"; beside a door it keeps its
+	## swing clear. `inside`: the yard it must stay in. True when it stands.
+	func lean(type: String, b: Dictionary, sides: Array, street_m: float, inside: Rect2 = Rect2()) -> bool:
+		var bp: Vector2 = b["pos"]
+		var hl := SettlementPlanner.own_half(b)
+		var fd := SettlementDress._facing(b)
+		var gap := float((doc.get("lean_gap_m", {}) as Dictionary).get(type, 0.1))
+		for side: String in sides:
+			var n := fd
+			match side:
+				"back": n = -fd
+				"left": n = Vector2(-fd.y, fd.x)
+				"right": n = Vector2(fd.y, -fd.x)
+			var rot := SitePlan.quarter(n)
+			var pl := half_of(type, 0)                       # across, deep
+			var h := Vector2(absf(n.y) * pl.x + absf(n.x) * pl.y, absf(n.x) * pl.x + absf(n.y) * pl.y)
+			var a := Vector2(-n.y, n.x)
+			var gable := side == "left" or side == "right"
+			var room := (hl.y if gable else hl.x) - pl.x
+			if room < 0.0:
 				continue
-			var pos := Vector2(snappedf(rng(room.position.x, room.end.x), 0.25), snappedf(rng(room.position.y, room.end.y), 0.25))
-			var rc := Rect2(pos - h, h * 2.0)
-			if keep_off.size != Vector2.ZERO and keep_off.intersects(rc):
-				continue
-			if inside.size != Vector2.ZERO and not inside.encloses(rc):
-				continue
-			if not clear(rc.grow(0.3), street_m):
-				continue
-			put(type, pos, rot, of)
-			return true
+			var off := (hl.x if gable else hl.y) + pl.y + gap
+			var steps := int(floor(room * 2.0 / 0.75)) + 1
+			var from := int(f() * float(steps))
+			for q in steps:
+				var t := -room + float((from + q) % steps) * 0.75
+				var pos := bp + n * off + a * t
+				pos = Vector2(snappedf(pos.x, 0.125), snappedf(pos.y, 0.125))
+				if side == "front" and absf((pos - (b["door"] as Vector2)).dot(a)) < pl.x + 1.3:
+					continue
+				var rc := Rect2(pos - h, h * 2.0)
+				if inside.size != Vector2.ZERO and not inside.encloses(rc):
+					continue
+				if not clear(rc, street_m):
+					continue
+				put(type, pos, rot, String(b["id"]), "", n if b.has("dir") else Vector2.ZERO)
+				return true
 		return false
 
 	func pad(p: Vector2, r: float, y: float, mat: int, apron: float) -> bool:
@@ -275,7 +299,7 @@ static func rect_poly_dist(rc: Rect2, pts: PackedVector2Array) -> float:
 
 
 static func _facing(b: Dictionary) -> Vector2:
-	return SitePlan.turn(int(b["rot"]), Vector2(0, 1))
+	return SettlementPlanner.in_world(b, Vector2(0, 1))
 
 
 static func _yard_rect(b: Dictionary, e: Array) -> Rect2:
@@ -416,8 +440,8 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	var buildings: Array = rec["buildings"]
 	# ---- what already stands: footprints, the planner's props, the centre's pieces, the fields, the animals' pens.
 	for b: Dictionary in buildings:
-		var wh: Vector2 = b["half"]
-		cx.add_solid(Rect2((b["pos"] as Vector2) - wh, wh * 2.0), String(b["id"]))
+		for fr0: Rect2 in SettlementCity.foot_of(b):
+			cx.add_solid(fr0, String(b["id"]))
 		var fdir := _facing(b)
 		var door: Vector2 = b["door"]
 		var stq: Dictionary = rec["streets"][int(b["street"])]
@@ -586,7 +610,7 @@ static func _entrance(cx: _Cx, summary: Dictionary) -> void:
 			var h2 := cx.half_of("name_post", r2)
 			pos = Vector2(snappedf(pos.x, 0.25), snappedf(pos.y, 0.25))
 			if cx.in_disc(pos, m) and cx.clear(Rect2(pos - h2, h2 * 2.0).grow(0.3), 0.6) and (m > 0.0 or _level(cx, Rect2(pos - h2, h2 * 2.0))):
-				cx.put("name_post", pos, r2, "")
+				cx.put("name_post", pos, r2, "road")
 				((cx.dress_of(pos)["props"] as Array).back() as Dictionary)["seed"] = 3 + int(cx.tr.get("board", 1))
 				((cx.dress_of(pos)["props"] as Array).back() as Dictionary)["label"] = String(cx.rec.get("name", ""))
 				summary["entrance"] = pos
@@ -686,6 +710,9 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	var id := String(b["id"])
 	if String(b["role"]) != "home":
 		return
+	if b.has("dir") and maxf(absf((b["dir"] as Vector2).x), absf((b["dir"] as Vector2).y)) < 0.999:
+		_back_yard(cx, b, summary)
+		return
 	var yd: Dictionary = cx.doc.get("yard", {})
 	var bp: Vector2 = b["pos"]
 	var fdir := _facing(b)
@@ -742,10 +769,48 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 		cx.add_solid(_rim(rc, q3), "ring")
 
 
+## The yard of a house that stands at an angle: a fence, hedge or wall from its back corners round the ground behind it, open at
+## one corner. Cells that are not clear are left out; under half of it, none is raised.
+static func _back_yard(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
+	var id := String(b["id"])
+	var hl := SettlementPlanner.own_half(b)
+	var kind := _pick_weighted(cx, _boundary_weights(cx))
+	var deep := cx.span((cx.doc.get("yard", {}) as Dictionary).get("back_m", [4.0, 8.0]))
+	var side := 1.0 if cx.f() < 0.5 else -1.0
+	var line := PackedVector2Array()
+	for v: Vector2 in [Vector2(-(hl.x - 0.4) * side, -hl.y - 0.3), Vector2(-(hl.x - 0.4) * side, -hl.y - deep), Vector2((hl.x - 0.4) * side, -hl.y - deep), Vector2((hl.x - 0.4) * side, -hl.y - 1.8)]:
+		line.append((b["pos"] as Vector2) + SettlementPlanner.in_world(b, v))
+	var cells := PackedVector2Array()
+	var seen := {}
+	var L := SettlementPlanner.poly_len(line)
+	var k := 0.0
+	var all := 0
+	while k <= L:
+		var p: Vector2 = SettlementPlanner.poly_at(line, k)[0]
+		k += 0.25
+		var c := Vector2i(floori(p.x * 2.0), floori(p.y * 2.0))
+		if seen.has(c):
+			continue
+		seen[c] = true
+		all += 1
+		var q := (Vector2(c) + Vector2(0.5, 0.5)) * 0.5
+		if cx.clear(Rect2(q - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), 0.25, id):
+			cells.append(q)
+		elif cells.size() > 0:
+			break                                            # what is in the way ends it: no loose piece beyond
+	if cells.size() * 2 < all:
+		return
+	(cx.dress_of(b["pos"])["chains"] as Array).append({"kind": kind, "cells": cells, "seed": cx.k})
+	for q2 in cells:
+		cx.add_solid(Rect2(q2 - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), "ring")
+
+
 ## A home whose full ring has no room: a fence along its front, from corner to corner of the plot's frontage with
 ## short returns, its gate where the door path crosses it. Only cells that are clear stand; a run shorter than 3 cells
 ## is left out. True when one stands.
 static func _front(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) -> bool:
+	if b.has("dir") and maxf(absf((b["dir"] as Vector2).x), absf((b["dir"] as Vector2).y)) < 0.999:
+		return false
 	var id := String(b["id"])
 	var yd: Dictionary = cx.doc.get("yard", {})
 	var rot := int(b["rot"])
@@ -873,30 +938,30 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 				hp = Vector2(snappedf(hp.x, 0.25), snappedf(hp.y, 0.25))
 				var hh := cx.half_of("hitching_rail", int(b["rot"]))
 				if cx.clear(Rect2(hp - hh, hh * 2.0).grow(0.3), 0.3):
-					cx.put("hitching_rail", hp, int(b["rot"]), id)
+					cx.put("hitching_rail", hp, int(b["rot"]), id, "", fdir if b.has("dir") else Vector2.ZERO)
 					_kit(cx, hp)
 					summary["rails"] = int(summary["rails"]) + 1
 					var tp := hp + lat * sgn * 4.0
 					var th := cx.half_of("water_trough", int(b["rot"]))
 					if cx.clear(Rect2(tp - th, th * 2.0).grow(0.3), 0.3):
-						cx.put("water_trough", tp, int(b["rot"]), id)
+						cx.put("water_trough", tp, int(b["rot"]), id, "", fdir if b.has("dir") else Vector2.ZERO)
 						_kit(cx, tp)
 					break
 			if int(summary["rails"]) > 0:
 				break
 		if int(summary["rails"]) == 0:
 			# No room before the front (the inn stands close to its street): the rail along a side wall, by the front corner.
-			var side_half := absf(lat.x) * wh.x + absf(lat.y) * wh.y
-			var deep_half := absf(fdir.x) * wh.x + absf(fdir.y) * wh.y
+			var side_half := SettlementPlanner.own_half(b).x
+			var deep_half := SettlementPlanner.own_half(b).y
 			var rr := (int(b["rot"]) + 1) & 3
 			var sh := cx.half_of("hitching_rail", rr)
 			for sgn2: float in [1.0, -1.0]:
 				for back: float in [1.5, 3.0, 4.5]:
-					for gap: float in [1.6, 2.4]:
+					for gap: float in [1.1, 1.6]:
 						var sp := bp + lat * sgn2 * (side_half + gap) + fdir * (deep_half - back)
 						sp = Vector2(snappedf(sp.x, 0.25), snappedf(sp.y, 0.25))
 						if int(summary["rails"]) == 0 and cx.clear(Rect2(sp - sh, sh * 2.0).grow(0.3), 0.3):
-							cx.put("hitching_rail", sp, rr, id)
+							cx.put("hitching_rail", sp, SitePlan.quarter(lat * sgn2), id, "", (lat * sgn2) if b.has("dir") else Vector2.ZERO)
 							_kit(cx, sp)
 							summary["rails"] = 1
 		var bh := cx.half_of("bench", int(b["rot"]))
@@ -904,7 +969,7 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 			var bench := door + fdir * 0.6 + lat * blat
 			bench = Vector2(snappedf(bench.x, 0.25), snappedf(bench.y, 0.25))
 			if cx.clear(Rect2(bench - bh, bh * 2.0).grow(0.2), 0.3, id + "_own"):
-				cx.put("bench", bench, int(b["rot"]), id)
+				cx.put("bench", bench, int(b["rot"]), id, "", fdir if b.has("dir") else Vector2.ZERO)
 				break
 	if role != "home":
 		var stock: Array = cx.tr.get("work_props", []) if role == "work" else ["barrels", "crates", "woodpile", "flower_tubs"]
@@ -913,8 +978,7 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 		for q in stock.size():
 			if cx.n_props - before >= want + (2 if role == "inn" else 0):
 				break
-			cx.scatter(String(stock[(si + q) % stock.size()]), foot.grow(5.5), id, 1.0, 14, foot.grow(0.4))
-		_fill(cx, before, foot, id)
+			cx.lean(String(stock[(si + q) % stock.size()]), b, ["right", "left", "back", "front"], 0.6)
 		return
 	# ---- a home: its ring was laid in the rings pass (_ring); the yard's things inside it, or round the house.
 	var rc0: Variant = cx.rings.get(id)
@@ -929,30 +993,18 @@ static func _plot(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 				break
 			# The garden bed first, then the trade's things from a drawn start.
 			var type: String = String(plist[0]) if q2 == 0 else String(plist[1 + (s0 + q2 - 1) % maxi(plist.size() - 1, 1)])
-			cx.scatter(type, inner, id, 0.5, 16, foot.grow(0.3), inner)
-		if cx.n_props - before < 2:
-			_fill(cx, before, foot, id)               # a small ring with no room for its things: small ones round the house
+			cx.lean(type, b, ["back", "left", "right"], 0.4, inner)
+		if cx.n_props - before < 1:
+			cx.lean("barrels", b, ["back", "left", "right", "front"], 0.3)      # a small ring: something small by the wall
 	if not ringed:
 		var plist2: Array = cx.tr.get("yard_props", [])
 		var s1 := int(cx.f() * float(maxi(plist2.size(), 1)))
 		for q4 in plist2.size():
 			if cx.n_props - before >= 2:
 				break
-			cx.scatter(String(plist2[(s1 + q4) % plist2.size()]), foot.grow(4.5), id, 1.0, 14, foot.grow(0.4))
-		_fill(cx, before, foot, id)
-
-
-## A plot that found room for less than two pieces tries small ones, wider.
-static func _fill(cx: _Cx, before: int, foot: Rect2, id: String) -> void:
-	for wide: float in [5.0, 7.0, 9.0]:
-		for type: String in ["barrels", "crates", "woodpile", "flower_tubs"]:
-			if cx.n_props - before >= 2:
-				return
-			cx.scatter(type, foot.grow(wide), id, 0.6, 20, foot.grow(0.4))
-	for type2: String in ["flower_tubs", "barrels", "crates"]:      # a close-packed plot: small things against the walls
-		if cx.n_props - before >= 2:
-			return
-		cx.scatter(type2, foot.grow(2.5), id, 0.3, 40, foot.grow(0.15))
+			cx.lean(String(plist2[(s1 + q4) % plist2.size()]), b, ["back", "left", "right"], 0.5)
+		if cx.n_props - before < 1:
+			cx.lean(["flower_tubs", "barrels", "crates", "bench"][s1 % 4], b, ["front", "back", "left", "right"], 0.3)
 
 
 ## The worn ground: irregular dirt round each building (in place of the planner's yard rectangle) and along the
@@ -1030,30 +1082,31 @@ static func _square(cx: _Cx, summary: Dictionary) -> void:
 	var rc0 := float(cen.get("radius", 9.0))
 	var want := int(round(cx.span(sq.get("stalls", [1, 2]))))
 	var got := 0
-	var a0 := cx.f() * TAU
-	for t in 24:
+	if cx.rec.has("square"):
+		summary["stalls"] = 0
+		return                                    # a town's market is laid out by its plan (SettlementCity._square)
+	# Stalls on the green's four sides, square to it, their counters to its middle; their goods behind them.
+	var turn0 := int(cx.f() * 4.0) & 3
+	for t in 12:
 		if got >= want:
 			break
-		var a := a0 + float(t) * TAU / 7.0
-		var p := cx.c + Vector2(cos(a), sin(a)) * cx.rng(rc0 + 1.0, rc0 + 4.0)
-		var rot := SitePlan.quarter(cx.c - p)
-		var h := cx.half_of("market_stall", rot)
+		var out := SitePlan.turn((turn0 + t) & 3, Vector2(0, 1))
+		var along: Vector2 = Vector2(-out.y, out.x) * float([0.0, 4.75, -4.75][t / 4])
+		var p: Vector2 = cx.c + out * (rc0 + 1.75) + along
 		p = Vector2(snappedf(p.x, 0.25), snappedf(p.y, 0.25))
-		if not cx.clear(Rect2(p - h, h * 2.0).grow(0.5), 1.0):
+		var rot := SitePlan.quarter(-out)
+		var h := cx.half_of("market_stall", rot)
+		if not cx.clear(Rect2(p - h, h * 2.0).grow(0.4), 0.75):
 			continue
-		cx.put("market_stall", p, rot, "")
+		cx.put("market_stall", p, rot, "square")
 		got += 1
-		# Beside it, the trade's goods or a cart.
 		var extras: Array = sq.get("beside", ["barrels", "crates"])
-		var side := Vector2(cos(a + PI * 0.5), sin(a + PI * 0.5))
-		for sg: float in [1.0, -1.0]:
-			var ex := String(extras[int(cx.f() * float(extras.size())) % extras.size()])
-			var eh := cx.half_of(ex, rot)
-			var ep := p + side * sg * (maxf(h.x, h.y) + maxf(eh.x, eh.y) + 0.8)
-			ep = Vector2(snappedf(ep.x, 0.25), snappedf(ep.y, 0.25))
-			if cx.clear(Rect2(ep - eh, eh * 2.0).grow(0.3), 1.0):
-				cx.put(ex, ep, rot, "")
-				break
+		var ex := String(extras[int(cx.f() * float(extras.size())) % extras.size()])
+		var eh := cx.half_of(ex, rot)
+		var ep: Vector2 = p + out * (absf(out.x) * (h.x + eh.x) + absf(out.y) * (h.y + eh.y) + 0.35)
+		ep = Vector2(snappedf(ep.x, 0.25), snappedf(ep.y, 0.25))
+		if cx.clear(Rect2(ep - eh, eh * 2.0), 0.75):
+			cx.put(ex, ep, rot, "square")
 	summary["stalls"] = got
 
 
@@ -1098,7 +1151,6 @@ static func _outskirts(cx: _Cx) -> void:
 				break
 			var a2 := cx.f() * TAU
 			var p := cx.c + Vector2(cos(a2), sin(a2)) * cx.rng(radius * 0.55, radius + 8.0)
-			var area := Rect2(p - Vector2(4, 4), Vector2(8, 8))
 			# Stooks stand on the strips; the rest on open ground.
 			if type == "stooks":
 				var on_field := false
@@ -1110,8 +1162,11 @@ static func _outskirts(cx: _Cx) -> void:
 				if _put_on_field(cx, type, p):
 					got += 1
 				continue
-			if cx.scatter(type, area, "", 2.0, 2):
-				got += 1
+			# A trade's gear stands by the building that uses it, never loose in the open.
+			var works: Array = (cx.rec["buildings"] as Array).filter(func(x: Dictionary) -> bool: return String(x["role"]) == "work")
+			if works.is_empty() or not cx.lean(type, works[got % works.size()], ["back", "right", "left"], 1.0):
+				break
+			got += 1
 
 
 static func _put_on_field(cx: _Cx, type: String, p: Vector2) -> bool:
@@ -1121,7 +1176,7 @@ static func _put_on_field(cx: _Cx, type: String, p: Vector2) -> bool:
 	for so: Array in cx.solids_near(rc):
 		if String(so[1]) != "field" and (so[0] as Rect2).intersects(rc):
 			return false
-	cx.put(type, Vector2(snappedf(p.x, 0.25), snappedf(p.y, 0.25)), rot, "")
+	cx.put(type, Vector2(snappedf(p.x, 0.25), snappedf(p.y, 0.25)), rot, "field")
 	return true
 
 
@@ -1426,8 +1481,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 		var pf := _prefab(sites, craft, String(p["type"]), Craft.kit_seed(int(p["kit"]), int(p["seed"])) if p.has("kit") else int(p["seed"]))
 		if pf.is_empty():
 			continue
-		var pos: Vector2 = p["pos"]
-		var xf := Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
+		var xf := RegionSites.part_xf(p)
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
 			faces.append_array(xf * cf)

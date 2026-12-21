@@ -62,12 +62,66 @@ static func grow(t: StringName, seed_v: int, ctx: Dictionary) -> Dictionary:
 	f.pal = VoxelPalette.new(&"cottage")
 	f.pal.apply_to(f.vol)
 	f.call("_" + String(t))
+	var cut := 0
+	for r: Array in loose_runs(f.vol, Y0):                      # a rope's end, a spoke: what nothing holds is trimmed
+		var x := int(r[0]) % lot.x
+		var z := int(r[0]) / lot.x
+		f.vol.fill_box(Vector3i(x, int(r[1]), z), Vector3i(x, int(r[2]), z), 0)
+		cut += int(r[2]) - int(r[1]) + 1
 	var dr: Array = f.door
-	return {"vol": f.vol, "meta": {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0,
+	return {"vol": f.vol, "meta": {"m": 2, "size": [lot.x, lot.y + Y0 + 2, lot.z], "lo": [0, 0, 0], "hi": [lot.x - 1, lot.y + Y0 + 1, lot.z - 1], "y0": Y0, "pruned": cut,
 		"front_door": [int(dr[0]), int(dr[1]) + Y0, int(dr[2]), int(dr[3]), int(dr[4])]}}
 
 
 # ------------------------------------------------------------------ strokes
+
+## Voxels no chain of neighbours ties to the footing: the upright runs of every column, joined where runs of neighbouring
+## columns overlap, spread from the runs that reach the ground.
+static func loose_runs(v: VoxelVolume, y_ground: int) -> Array:
+	var s := v.get_size()
+	var data := v.get_data()
+	var lay := s.x * s.z
+	var runs: Array = []                       # [column, y0, y1]
+	var of_col: Array = []
+	of_col.resize(lay)
+	var open := PackedInt32Array()
+	var tied := PackedByteArray()
+	for c in lay:
+		var mine := PackedInt32Array()
+		var y := 0
+		while y < s.y:
+			if data[y * lay + c] == 0:
+				y += 1
+				continue
+			var y0 := y
+			while y < s.y and data[y * lay + c] != 0:
+				y += 1
+			mine.append(runs.size())
+			if y0 <= y_ground + 1:
+				open.append(runs.size())
+				tied.append(1)
+			else:
+				tied.append(0)
+			runs.append([c, y0, y - 1])
+		of_col[c] = mine
+	while not open.is_empty():
+		var r: Array = runs[open[open.size() - 1]]
+		open.resize(open.size() - 1)
+		var c2 := int(r[0])
+		var x := c2 % s.x
+		for n: int in [c2 - 1 if x > 0 else -1, c2 + 1 if x < s.x - 1 else -1, c2 - s.x, c2 + s.x]:
+			if n < 0 or n >= lay:
+				continue
+			for q: int in of_col[n]:
+				if tied[q] == 0 and int(runs[q][1]) <= int(r[2]) and int(runs[q][2]) >= int(r[1]):
+					tied[q] = 1
+					open.append(q)
+	var loose: Array = []
+	for k in runs.size():
+		if tied[k] == 0:
+			loose.append(runs[k])
+	return loose
+
 
 func rnd(k: int) -> float:
 	return RealmRng.draw_f01(sd, 0, 83, k)
@@ -80,6 +134,12 @@ func put(x: int, y: int, z: int, g: StringName) -> void:
 func shade(x: int, y: int, z: int, g: StringName, i: int) -> void:
 	var ids: Array = pal.groups[g]
 	vol.set_voxel(x, y + Y0, z, int(ids[posmod(i, ids.size())]))
+
+
+## Cloth on a slope: two thick, so that each step of it holds the next.
+func cloth(x: int, y: int, z: int, i: int) -> void:
+	shade(x, y, z, &"rug", i)
+	shade(x, y - 1, z, &"rug", i)
 
 
 func gone(x: int, y: int, z: int) -> void:
@@ -293,7 +353,7 @@ func _yurt_great() -> void:
 	for iz in range(z + r - 2, z + r + 22):
 		var sag := int(round(4.0 * sin(float(iz - z - r) / 22.0 * PI)))
 		for ix in range(cx - 23, cx + 24):
-			shade(ix, 42 - sag - (iz - z - r) / 6, iz, &"rug", 1 if posmod(ix, 12) < 6 else 0)
+			cloth(ix, 42 - sag - (iz - z - r) / 6, iz, 1 if posmod(ix, 12) < 6 else 0)
 	for x2: int in [cx - 50, cx + 50]:
 		post(x2, 0, z + r + 12, 82, 1, &"wood")
 		drum(x2, z + r + 12, 74, 82, 0.0, 3.4, &"char")
@@ -625,7 +685,7 @@ func _court_house() -> void:
 	for ix2 in range(a0 - 2, cx + 2):
 		var sag := int(round(5.0 * sin(float(ix2 - a0) / 26.0 * PI)))
 		for iz2 in range(b0 - 2, b1 + 3):
-			shade(ix2, 44 - sag, iz2, &"rug", 0 if posmod(iz2, 14) < 7 else 2)
+			cloth(ix2, 44 - sag, iz2, 0 if posmod(iz2, 14) < 7 else 2)
 	_dome(x0 + 22, z0 + 22, 46, 18.0, &"bluewash" if wealth >= 2 else g, 4.0)
 	for k2 in 15:
 		box(x1 - 6 - 2, 0, z1 - 8 - k2 * 5, x1 + 6, 4 + k2 * 3, z1 - 4 - k2 * 5, g)
@@ -656,7 +716,7 @@ func _dome_house() -> void:
 	# shade cloth out over the door
 	for iz in range(d - 18, d - 3):
 		for ix in range(cx - 20, cx + 21):
-			shade(ix, 40 - (iz - d + 18) / 3, iz, &"rug", 1 if posmod(ix, 10) < 5 else 2)
+			cloth(ix, 40 - (iz - d + 18) / 3, iz, 1 if posmod(ix, 10) < 5 else 2)
 	for x2: int in [cx - 20, cx + 20]:
 		post(x2, 0, d - 4, 36, 1, &"wood")
 	rug(cx, 1, cz + 6, 10, 18)
@@ -692,7 +752,7 @@ func _wind_house() -> void:
 	_keyhole(36, 54, 66, 8, 15)
 	for iz2 in range(63, d - 20):                                      # cloth over the roof terrace
 		for ix2 in range(12, 60):
-			shade(ix2, 72 - int(4.0 * sin(float(ix2 - 12) / 48.0 * PI)) - (iz2 - 66) / 5, iz2, &"rug", 1 if posmod(ix2, 16) < 8 else 0)
+			cloth(ix2, 72 - int(4.0 * sin(float(ix2 - 12) / 48.0 * PI)) - (iz2 - 66) / 5, iz2, 1 if posmod(ix2, 16) < 8 else 0)
 	for x: int in [13, 59]:
 		post(x, 44, d - 21, 70, 1, &"wood")
 	rug(cx, 1, cz + 10, 10, 14)
@@ -1258,7 +1318,7 @@ func _insula() -> void:
 					gone(ix2, y2, z)
 			box(ix2, 1, z1 - 2, ix2, 13, z1 - 1, &"ashlar")
 			for iz2 in range(z1 + 1, z1 + 12):
-				shade(ix2, 40 - (iz2 - z1) / 2, iz2, &"rug", 0 if posmod(ix2, 8) < 4 else 2)
+				cloth(ix2, 40 - (iz2 - z1) / 2, iz2, 0 if posmod(ix2, 8) < 4 else 2)
 	doorway(cx, 1, z1 - 4, z1, 18, 34, &"ashlar", true)
 	for fy: int in [44, 80]:
 		for x2: int in [cx - 36, cx - 12, cx + 12, cx + 36]:
