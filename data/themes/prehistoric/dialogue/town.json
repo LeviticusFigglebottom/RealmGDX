@@ -1,0 +1,860 @@
+{
+ "format": "realm-grammar/1",
+ "theme": "prehistoric",
+ "area": "town",
+ "doc": "The prehistoric theme's words for the walked town's troubles (game/dialogue/town_talk.gd, cloud P). Same symbols, and the same localisation keys, as data/themes/fantasy/dialogue/town.json; no fantasy terms (prehistoric_theme.json forbidden_fantasy_terms; checked by test_town_talk).",
+ "symbols": {
+  "town.siege.coming": [
+   "Scouts say {town.enemy} are gathering spears. They may come for our hearths.",
+   {
+    "t": "If {town.enemy} come over the ridge, we hold the ford.",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "I have hidden smoked meat under the hides. In case.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Every spear-watcher sleeps by the fire tonight.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.siege.here": [
+   "{town.enemy} ring the camp. No one walks to the river alone.",
+   {
+    "t": "Their fires burn all around us. I count them every night.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Let them shiver out there. We have the hearth.",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "Stay inside the ring of stakes, stranger.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "My {town.loss} fell when they came.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.loss"
+    ],
+    "w": 2
+   }
+  ],
+  "town.siege.easing": [
+   "They have gone back over the ridge. I can breathe again.",
+   {
+    "t": "We held the ring! {town.settlement} held!",
+    "tags": [
+     "brave",
+     "boastful"
+    ]
+   }
+  ],
+  "town.siege.over": [
+   "Since they ringed us, every family keeps a spear by the door.",
+   {
+    "t": "We sang for the ones who fell holding the stakes.",
+    "tags": [
+     "weary"
+    ]
+   }
+  ],
+  "town.famine.coming": [
+   "The racks are emptying. The herds have not come.",
+   {
+    "t": "If the herd does not pass soon, the children go hungry.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Ask the elders to dance for the herd.",
+    "tags": [
+     "pious"
+    ]
+   }
+  ],
+  "town.famine.here": [
+   "The racks are bare. We boil roots and bark.",
+   {
+    "t": "The little ones cry from hunger at night.",
+    "tags": [
+     "warm",
+     "weary"
+    ]
+   },
+   {
+    "t": "People fight over a strip of meat by the fire.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Share what you carry. The hearth needs it.",
+    "tags": [
+     "warm",
+     "generous"
+    ]
+   },
+   {
+    "t": "{town.days} days on roots and bark now.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.days >= 3"
+    ],
+    "w": 2
+   },
+   {
+    "t": "Wait your turn at the racks. All of you.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "My {town.loss} did not wake from the hunger.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.loss"
+    ],
+    "w": 2
+   }
+  ],
+  "town.famine.easing": [
+   "The hunters came back heavy. We eat again.",
+   {
+    "t": "The worst cold of the belly is behind us.",
+    "tags": [
+     "humble"
+    ]
+   }
+  ],
+  "town.famine.over": [
+   "Since the hunger, no one throws away marrow.",
+   {
+    "t": "Every lodge keeps a cache now.",
+    "tags": [
+     "calm"
+    ]
+   }
+  ],
+  "town.hunger.coming": [
+   "The racks look thin this moon.",
+   {
+    "t": "Hunt well soon, or we will tighten our belts.",
+    "tags": [
+     "nervous"
+    ]
+   }
+  ],
+  "town.hunger.here": [
+   "Bellies are empty in {town.settlement}.",
+   {
+    "t": "One meal a day, if the snares are kind.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Hungry people quarrel. Watch your pack.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.hunger.easing": [
+   "There is a little more meat on the racks."
+  ],
+  "town.hunger.over": [
+   "We had a lean moon. It is behind us."
+  ],
+  "town.fire.here": [
+   "Fire! The lodges are burning! Bring water skins!",
+   {
+    "t": "Beat it out! Beat it with hides!",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "The wind takes it! The whole camp will go!",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Everyone to the river! Make a line!",
+    "tags": [
+     "brave"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.fire.easing": [
+   "The fire is dead. The smoke is still in my throat.",
+   {
+    "t": "Who let the fire run? Fire does not walk alone.",
+    "tags": [
+     "hot"
+    ]
+   }
+  ],
+  "town.fire.over": [
+   "Since the fire, every lodge keeps a full water skin."
+  ],
+  "town.ruins.here": [
+   "Look. Burned to the ground.",
+   {
+    "t": "The families from {town.building} sleep with neighbours now.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "We raise the frames again at first light. Bring your hands.",
+    "tags": [
+     "warm",
+     "generous"
+    ]
+   },
+   {
+    "t": "My {town.loss} was in that lodge.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "town.loss"
+    ],
+    "w": 2
+   },
+   {
+    "t": "Stay away from the burned frames. They fall in the wind.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.ruins.easing": [
+   "New frames are going up. It smells of fresh-cut poles."
+  ],
+  "town.ruins.over": [
+   "You would hardly know a fire passed here now."
+  ],
+  "town.war.here": [
+   "We fight {town.enemy} now. {town.ruler} has decided.",
+   {
+    "t": "They took the young hunters for the war band.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "{town.realm} will not bend.",
+    "tags": [
+     "loyal",
+     "brave"
+    ]
+   },
+   {
+    "t": "Half the spear-watchers went with the war band.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.war.easing": [
+   "They say the spears are laid down. We will see."
+  ],
+  "town.war.over": [
+   "Since the war, we do not trust {town.enemy} even with a fish.",
+   {
+    "t": "We still sing for the hunters who did not come back.",
+    "tags": [
+     "weary"
+    ]
+   }
+  ],
+  "town.unrest.coming": [
+   "People mutter at the fires. I do not like it."
+  ],
+  "town.unrest.here": [
+   "People are angry. Keep away from the big fire after dark.",
+   {
+    "t": "{town.ruler} must listen, or there will be blood.",
+    "tags": [
+     "hot"
+    ]
+   },
+   {
+    "t": "Make trouble and you sleep tied to the post.",
+    "tags": [
+     "menacing"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.unrest.easing": [
+   "Tempers cool, at last."
+  ],
+  "town.unrest.over": [
+   "There was trouble here once. It is settled."
+  ],
+  "town.want.here": [
+   "Hard times. No one has anything to trade.",
+   {
+    "t": "No one trades with me. Nothing moves.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   }
+  ],
+  "town.want.easing": [
+   "Trade is moving a little."
+  ],
+  "town.plenty.here": [
+   "The racks are full! We feast tonight!",
+   {
+    "t": "The herd came close. Every belly is full.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Everyone wants to trade today.",
+    "tags": [
+     "greedy"
+    ],
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   }
+  ],
+  "town.plenty.easing": [
+   "The good moons do not last forever."
+  ],
+  "town.quiet": [
+   "A quiet day by the river.",
+   {
+    "t": "Nothing happens in {town.settlement}. Good.",
+    "tags": [
+     "content"
+    ]
+   },
+   {
+    "t": "All quiet. Keep it so.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   },
+   {
+    "t": "Trade is steady.",
+    "when": [
+     "speaker.role == role.merchant"
+    ],
+    "w": 3
+   }
+  ],
+  "town.price.siege": [
+   "Nothing comes in past their spears. What I have costs dear."
+  ],
+  "town.price.famine": [
+   "Meat is worth ten times what it was. Ten times."
+  ],
+  "town.price.hunger": [
+   "Meat is dear this moon."
+  ],
+  "town.price.war": [
+   "Spear-points cost twice what they did."
+  ],
+  "town.price.fire": [
+   "Poles and hides are dear since the fire."
+  ],
+  "town.price.ruins": [
+   "Everyone wants poles and hides to build again."
+  ],
+  "town.price.unrest": [
+   "No one trades much. They are too busy being angry."
+  ],
+  "town.price.want": [
+   "I will make you a good trade. I need it."
+  ],
+  "town.price.plenty": [
+   "Plenty of everything, and cheap. Trade now."
+  ],
+  "town.price.quiet": [
+   "Fair trades today."
+  ],
+  "town.notice.siege.coming": [
+   "{town.ruler} says: every lodge stores meat and water. When {town.enemy} come, we close the ring."
+  ],
+  "town.notice.siege.here": [
+   "The camp is ringed. Meat is shared at dawn. Hiding food is forbidden."
+  ],
+  "town.notice.siege.easing": [
+   "They are gone. The paths are open again."
+  ],
+  "town.notice.siege.over": [
+   "We sing for the fallen at the next full moon."
+  ],
+  "town.notice.famine.coming": [
+   "Bring any spare meat to the shared racks."
+  ],
+  "town.notice.famine.here": [
+   "Hunger. Meat is shared at dawn, one strip per lodge."
+  ],
+  "town.notice.famine.easing": [
+   "The hunters came back. The dawn share is doubled."
+  ],
+  "town.notice.famine.over": [
+   "The sharing ends. Thanks to all who gave."
+  ],
+  "town.notice.hunger.coming": [
+   "Hunters, go out early this moon."
+  ],
+  "town.notice.hunger.here": [
+   "Meat is short. Bring what you can spare to the racks."
+  ],
+  "town.notice.hunger.easing": [
+   "The racks fill again."
+  ],
+  "town.notice.hunger.over": [
+   "The lean moon is over."
+  ],
+  "town.notice.fire.here": [
+   "FIRE. Everyone to the river."
+  ],
+  "town.notice.fire.easing": [
+   "The fire is out. If you know how it began, tell the spear-watchers."
+  ],
+  "town.notice.fire.over": [
+   "Every lodge keeps a full water skin."
+  ],
+  "town.notice.ruins.here": [
+   "Hands wanted to raise the burned lodges. Meat for every worker."
+  ],
+  "town.notice.ruins.easing": [
+   "The new lodges rise. Poles still wanted."
+  ],
+  "town.notice.ruins.over": [
+   "All lodges stand again. Thanks to every hand."
+  ],
+  "town.notice.war.here": [
+   "{town.realm} fights {town.enemy}. Every lodge sends one hunter to the war band."
+  ],
+  "town.notice.war.easing": [
+   "The spears are laid down. The war band comes home."
+  ],
+  "town.notice.war.over": [
+   "The names of the fallen are sung at the big fire."
+  ],
+  "town.notice.unrest.coming": [
+   "No big gatherings after dark."
+  ],
+  "town.notice.unrest.here": [
+   "{town.ruler} says: everyone inside their lodge at dusk."
+  ],
+  "town.notice.unrest.easing": [
+   "The dusk rule is lifted."
+  ],
+  "town.notice.unrest.over": [
+   "Trading as usual."
+  ],
+  "town.notice.want.here": [
+   "No one pays for a trading spot this moon."
+  ],
+  "town.notice.want.easing": [
+   "Trading spots are paid for again next moon."
+  ],
+  "town.notice.plenty.here": [
+   "Feast at the big fire tonight. All are welcome."
+  ],
+  "town.notice.plenty.easing": [
+   "Thanks to all who came to the feast."
+  ],
+  "town.deed.fought_fire": [
+   "You carried water when the lodges burned. I saw you.",
+   {
+    "t": "You ran toward the fire. We will not forget.",
+    "tags": [
+     "warm"
+    ]
+   }
+  ],
+  "town.deed.rebuilt": [
+   "You helped raise the new frames. You are one of us now."
+  ],
+  "town.deed.set_fire": [
+   {
+    "t": "I know you lit it. Get away from me.",
+    "tags": [
+     "cold",
+     "menacing"
+    ]
+   },
+   {
+    "t": "Fire-bringer. Why did you burn us?",
+    "tags": [
+     "hot"
+    ]
+   }
+  ],
+  "town.deed.brought_grain": [
+   "You brought food when we were starving. Thank you.",
+   {
+    "t": "Your food fed many children.",
+    "tags": [
+     "warm"
+    ]
+   }
+  ],
+  "town.deed.stole_in_need": [
+   {
+    "t": "You stole from us while we starved.",
+    "tags": [
+     "cold"
+    ]
+   },
+   {
+    "t": "Thief. In the hungry moon, too.",
+    "tags": [
+     "sneer"
+    ]
+   }
+  ],
+  "town.deed.gave": [
+   "You shared when it mattered. People remember."
+  ],
+  "town.deed.left": [
+   {
+    "t": "You left when the trouble came. Now you return?",
+    "tags": [
+     "cold"
+    ]
+   },
+   {
+    "t": "You were wise to go. I wish I had.",
+    "tags": [
+     "nervous"
+    ]
+   }
+  ],
+  "town.bark.siege.coming": [
+   "They are gathering spears.",
+   {
+    "t": "Riders on the ridge?",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Watch the ford tonight.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.bark.siege.here": [
+   "Stay inside the stakes!",
+   {
+    "t": "Their fires, all around.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "We hold.",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "Back from the ring!",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.bark.siege.easing": [
+   "They are gone!",
+   {
+    "t": "We held!",
+    "tags": [
+     "brave"
+    ]
+   }
+  ],
+  "town.bark.siege.over": [
+   "Never again."
+  ],
+  "town.bark.famine.coming": [
+   "The racks are emptying.",
+   {
+    "t": "Dance for the herd.",
+    "tags": [
+     "pious"
+    ]
+   }
+  ],
+  "town.bark.famine.here": [
+   "The racks are bare.",
+   {
+    "t": "The little ones are hungry.",
+    "tags": [
+     "warm"
+    ]
+   },
+   {
+    "t": "Wait your turn!",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.bark.famine.easing": [
+   "The hunters are back!"
+  ],
+  "town.bark.famine.over": [
+   "Waste no marrow."
+  ],
+  "town.bark.hunger.coming": [
+   "Thin racks this moon."
+  ],
+  "town.bark.hunger.here": [
+   "One meal a day now.",
+   {
+    "t": "Watch your pack!",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "town.bark.hunger.easing": [
+   "More meat on the racks."
+  ],
+  "town.bark.hunger.over": [
+   "The lean moon is gone."
+  ],
+  "town.bark.fire.here": [
+   "Fire! Water skins!",
+   {
+    "t": "Beat it with hides!",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "It is spreading!",
+    "tags": [
+     "nervous"
+    ]
+   }
+  ],
+  "town.bark.fire.easing": [
+   "Still smell the smoke.",
+   {
+    "t": "Who let it run?",
+    "tags": [
+     "hot"
+    ]
+   }
+  ],
+  "town.bark.fire.over": [
+   "A water skin by every door."
+  ],
+  "town.bark.ruins.here": [
+   "Hands for the frames!",
+   {
+    "t": "We build again.",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "So much is gone.",
+    "tags": [
+     "weary"
+    ]
+   }
+  ],
+  "town.bark.ruins.easing": [
+   "New frames rising."
+  ],
+  "town.bark.ruins.over": [
+   "Every lodge stands again."
+  ],
+  "town.bark.war.here": [
+   "War. Always war.",
+   {
+    "t": "They took the hunters.",
+    "tags": [
+     "weary"
+    ]
+   }
+  ],
+  "town.bark.war.easing": [
+   "Spears laid down, they say."
+  ],
+  "town.bark.war.over": [
+   "We sing for the fallen."
+  ],
+  "town.bark.unrest.coming": [
+   "Angry talk at the fires."
+  ],
+  "town.bark.unrest.here": [
+   "Keep away from the big fire.",
+   {
+    "t": "Enough!",
+    "tags": [
+     "hot"
+    ]
+   }
+  ],
+  "town.bark.unrest.easing": [
+   "Tempers cool."
+  ],
+  "town.bark.unrest.over": [
+   "All quiet again."
+  ],
+  "town.bark.want.here": [
+   "Nothing to trade."
+  ],
+  "town.bark.want.easing": [
+   "Trade moves a little."
+  ],
+  "town.bark.plenty.here": [
+   "Feast tonight!",
+   {
+    "t": "The racks are full!",
+    "tags": [
+     "warm"
+    ]
+   }
+  ],
+  "town.bark.plenty.easing": [
+   "Good moons do not last."
+  ],
+  "town.bark.quiet": [
+   "Quiet day.",
+   {
+    "t": "Good river today.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "All quiet.",
+    "tags": [
+     "curt"
+    ],
+    "when": [
+     "speaker.role == role.guard"
+    ],
+    "w": 3
+   }
+  ],
+  "menu.town": [
+   "How is it at {place.settlement}?"
+  ],
+  "town.notice.title.siege": [
+   "The ring is closed"
+  ],
+  "town.notice.title.famine": [
+   "Hunger: sharing"
+  ],
+  "town.notice.title.hunger": [
+   "The racks"
+  ],
+  "town.notice.title.fire": [
+   "Fire"
+  ],
+  "town.notice.title.ruins": [
+   "Raising the lodges"
+  ],
+  "town.notice.title.war": [
+   "The war band"
+  ],
+  "town.notice.title.unrest": [
+   "The dusk rule"
+  ],
+  "town.notice.title.want": [
+   "Trading"
+  ],
+  "town.notice.title.plenty": [
+   "Feast"
+  ]
+ }
+}

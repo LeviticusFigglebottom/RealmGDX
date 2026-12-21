@@ -66,6 +66,8 @@ var settlement_info: Dictionary = {}
 var town_pressure := 0             # TownPressure target the valley sets from the Chronicle settlement (crisis < 0)
 var town_mood := 0                 # the felt town mood in tenths, eased hourly toward town_pressure x 10 (PeopleSim)
 var town_reasons: Array = []       # TownPressure reason tokens behind town_pressure, worst first
+var town_story: Dictionary = {}    # TownStory: each matter's stage (coming, here, easing, over) and who left (presentation)
+var town_names: Dictionary = {}    # what the town's talk names: settlement, realm, ruler, enemy, building (Chronicle words)
 var quirk_reg: Array = []          # u16 quirk id -> registry entry (people/data/quirks.json)
 var activities: Array = []         # people/data/activities.json activities
 
@@ -867,7 +869,7 @@ func snapshot() -> PackedByteArray:
 	return var_to_bytes({"v": 1, "tick": tick, "seed": seed, "serial": _serial.duplicate(), "tags": Array(tags),
 		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "tables": t,
 		"meta": {"venue": venue, "settlement_id": settlement_id, "settlement_info": settlement_info.duplicate(true),
-			"town": [town_pressure, town_mood, town_reasons.duplicate()]}})
+			"town": [town_pressure, town_mood, town_reasons.duplicate(), town_story.duplicate(true), town_names.duplicate(true)]}})
 
 
 func load_snapshot(b: PackedByteArray) -> void:
@@ -891,6 +893,9 @@ func load_snapshot(b: PackedByteArray) -> void:
 	town_pressure = int(town[0])
 	town_mood = int(town[1])
 	town_reasons = (town[2] as Array).duplicate()
+	# appended later (TownStory, cloud P): older snapshots carry three entries and open on a town with no story yet
+	town_story = (town[3] as Dictionary).duplicate(true) if town.size() > 3 and town[3] is Dictionary else {}
+	town_names = (town[4] as Dictionary).duplicate(true) if town.size() > 4 and town[4] is Dictionary else {}
 	persons.clear(); info.clear(); rels.clear(); events.clear(); situations.clear(); slots.clear(); places.clear()
 	schedule.clear(); goals.clear()
 	for table: String in d.tables:
