@@ -3,7 +3,7 @@ extends "res://tools/region/region_ride.gd"
 ## game's own light, air and weather), for judging the biome looks, the points of interest and the borders by eye.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/region_tour.gd -- out=<dir> --saves-root=<dir>
 ##     --prefs-dir=<dir> [seed=1] [set=<knob>=<json>]... [biomes=1] [pois=1] [borders=<n>] [shots=<json file>]
-##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>]
+##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>] [helm=1]
 ## biomes=1: per biome of the plan, the place where it is purest: <biome>_eye (2.2 m up, down the most open view) and
 ##   <biome>_high (26 m up). pois=1: per point of interest, from out along its way in, 2.4 m up. borders=n: n places
 ##   where two looked biomes meet, from 14 m up along the border. shots: [{name, at: [x, z], look: [x, z], h, hour,
@@ -28,7 +28,7 @@ func _run() -> void:
 		match k:
 			"seed": _seed = int(v)
 			"set": _sets.append([v.get_slice("=", 0), JSON.parse_string(v.substr(v.get_slice("=", 0).length() + 1))])
-			"biomes", "pois", "borders": _want[k] = int(v)
+			"biomes", "pois", "borders", "helm": _want[k] = int(v)
 			"only": _only = v.split(",", false)
 			"weather": _weather = v
 			"tag": _tag = v
@@ -149,6 +149,16 @@ func _run() -> void:
 			print("region_tour: SHOT %s %s at (%.1f, %.1f, %.1f) look (%.1f, %.1f) calls %d %s" % [full, biome, eye.x, eye.y, eye.z, look.x, look.y, calls, String(s.get("note", ""))])
 			rows.append({"name": full, "biome": biome, "at": [at.x, at.y], "look": [look.x, look.y], "h": s.get("h", 2.2), "hour": hh, "weather": wt, "calls": calls})
 			await _save(full)
+	if _want.get("helm", 0) > 0:
+		# combat.helmet_vision: the hero in a closed helm, his own eyes the camera; on, then off.
+		_rider.visible = true
+		(_rider.rig.desc.look.accessories as Dictionary)[&"hat"] = &"bascinet"
+		pc.call("set_view", &"fp")
+		(pc.get("cam") as Camera3D).make_current()
+		for on: bool in [true, false]:
+			(_rider.get("config") as Dictionary)["combat.helmet_vision"] = on
+			await _seconds(1.5)
+			await _save("helmet_vision_%s" % ("on" if on else "off"))
 	if _rg != null:
 		for l in _rg.log_lines:
 			print("region: ", l)

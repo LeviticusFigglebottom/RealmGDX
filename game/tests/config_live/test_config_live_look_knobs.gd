@@ -8,6 +8,7 @@ extends SceneTree
 ##   L3  what they say: one storey at 1; upper floors at 3; moss and wear at age 1; bare rooms at clutter 0
 ##   L4  settlement.district_contrast, content.variety and culture.biome_adaptation reach the planner's looks and wealth
 ##   L5  people.uniqueness_strictness: at 0 a place's residents share a few faces, at 1 none does
+##   L6  a closed helm is told from an open one and from none (HelmView: combat.helmet_vision draws its slit)
 ##   godot --headless --path game --script res://tests/config_live/test_config_live_look_knobs.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -89,6 +90,14 @@ func _run() -> void:
 	var s1: int = seeds_of.call({})
 	var s0: int = seeds_of.call({"strict": 0.0})
 	u.check(s1 == 40 and s0 <= 3, "L5 people.uniqueness_strictness: 40 residents wear 40 looks at 1, %d at 0" % s0, [s1, s0])
+
+	# L6: the helm.
+	var hero := HeroLook.rig_desc(HeroLook.default_appearance())
+	var bare := HelmView.closed(hero)
+	hero.look.accessories[&"hat"] = &"nasal_helm"
+	var open_helm := HelmView.closed(hero)
+	hero.look.accessories[&"hat"] = &"bascinet"
+	u.check(not bare and not open_helm and HelmView.closed(hero) and not HelmView.closed({}), "L6 only a helm that shuts over the face has a slit", [bare, open_helm])
 	quit(u.finish())
 
 

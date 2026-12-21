@@ -5174,7 +5174,8 @@
       "doc": "First-person great-helm view slit (combat feel).",
       "live": true,
       "scope": "player",
-      "reach": "pending"
+      "reach": "pending",
+      "reach_waits_on": "a closed helm the hero can put on: PlayerController draws the slit for one (HelmView, tests/config_live/test_config_live_look_knobs.gd), no kit, shop or smith gives him one yet"
     },
     {
       "key": "monsters.migration_rate",
