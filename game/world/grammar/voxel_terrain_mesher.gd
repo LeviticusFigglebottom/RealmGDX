@@ -214,6 +214,11 @@ static func build_tile(field: F, t: int) -> Array:
 	var grade := _road_grade(field, gi0, gj0, hh)
 	var sm: PackedByteArray = grade[0]
 	var ch: PackedFloat32Array = grade[1]
+	# Grass over the lip (region pages only: RegionPageField.lip; Belorgard's field has none and meshes as before).
+	var lp := PackedFloat64Array()
+	var lip_v: Variant = field.get(&"lip")
+	if lip_v is PackedFloat64Array and (lip_v as PackedFloat64Array).size() == 5:
+		lp = lip_v
 
 	# ---- top faces: key = height, material byte, corner AO.
 	var keys := PackedInt64Array()
@@ -303,11 +308,13 @@ static func build_tile(field: F, t: int) -> Array:
 			var run_n := 0
 			var run_cls := 0
 			var run_mb := 0
+			var run_dr := 1
 			for b in T + 1:
 				var c := 0
 				var nh := 0
 				var cls := 0
 				var mb := 0
+				var dr := 1
 				var has := false
 				if b < T:
 					var i := b if along_x else a
@@ -319,8 +326,10 @@ static func build_tile(field: F, t: int) -> Array:
 						has = true
 						mb = int(own_m[j * T + i])
 						cls = _class[mb >> 2]
-				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or (cls == 0 and mb != run_mb)):
-					_emit_riser(buf, dir, a, run_start, b, run_c, run_n, run_cls, run_mb, x_org, z_org)
+						if cls == 0 and not lp.is_empty():
+							dr = lip_drape(lp, x_org + (float(i) + 0.5) * cs, z_org + (float(j) + 0.5) * cs)
+				if run_start >= 0 and (not has or c != run_c or nh != run_n or cls != run_cls or (cls == 0 and (mb != run_mb or dr != run_dr))):
+					_emit_riser(buf, dir, a, run_start, b, run_c, run_n, run_cls, run_mb, x_org, z_org, run_dr)
 					run_start = -1
 				if has and run_start < 0:
 					run_start = b
@@ -328,10 +337,30 @@ static func build_tile(field: F, t: int) -> Array:
 					run_n = nh
 					run_cls = cls
 					run_mb = mb
+					run_dr = dr
 	return buf.arrays()
 
 
-static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, nh: int, cls: int, mb: int, x_org: float, z_org: float) -> void:
+## How many 0.25 m cells of turf hang over a turf step's lip at (x, z), the riser's upper cell (region pages only;
+## `lp` is RegionPageField.lip: near, far, noise scale, share, seed). 1 is Belorgard's lip, one voxel of grass over a
+## course of earth: on a 0.5 m terrace that is the long dark band along every contour. Away from Belorgard's border,
+## eased in from `near` to `far` m, patches of a few metres let the grass hang down 2 cells (a 0.5 m step all turf)
+## or 3 (a tuft over a taller one). The kernel's `lip_drape` (gdx/src/region/region_kernel.cpp) is this, bit for bit.
+static func lip_drape(lp: PackedFloat64Array, x: float, z: float) -> int:
+	var bdx := maxf(absf(x) - 256.0, 0.0)
+	var bdz := maxf(absf(z) - 256.0, 0.0)
+	var tf := F._sstep(lp[0], lp[1], sqrt(bdx * bdx + bdz * bdz))
+	if tf <= 0.0:
+		return 1
+	var n := ValleyLandscapeBuilder._vnoise(x * lp[2] + 3.1, z * lp[2] - 8.3, int(lp[4]))
+	if n < lp[3] * tf * 0.35:
+		return 3
+	if n < lp[3] * tf:
+		return 2
+	return 1
+
+
+static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, nh: int, cls: int, mb: int, x_org: float, z_org: float, drape := 1) -> void:
 	var cs := F.CELL
 	var top_col := _top[mb]
 	var y_hi := c
@@ -341,8 +370,8 @@ static func _emit_riser(buf: _Buf, dir: int, a: int, b0: int, b1: int, c: int, n
 		var col: Color
 		var kind := KIND_SOIL
 		if cls == 0 and first:
-			# Turf edge: one voxel of darker grass at the lip.
-			y_lo = maxi(nh, c - 1)
+			# Turf edge: one voxel of darker grass at the lip (`drape` voxels on a region page, `lip_drape`).
+			y_lo = maxi(nh, c - drape)
 			col = Color(top_col.r * 0.74, top_col.g * 0.74, top_col.b * 0.74, 1.0)
 			kind = KIND_GRASS
 		elif cls == 3:

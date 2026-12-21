@@ -29,6 +29,26 @@ const RIVER_REACH_M := 40.0           # river buckets answer this far from the b
 const CORNER_M := 260.0               # the climb past the bounds turns the valley's corners on this radius
 const BLEND_MAX_M := 160.0            # the blend from Belorgard's border never runs further than this
 const BANK_M := 3.0                   # the bank eases into the channel over this distance past the nominal edge
+const FOOT_MAX_M := 300.0             # a shoulder of the mountains reaches at most this far in from the bounds
+const FOOT_CELL_M := 40.0             # the lattice of `_foot`
+const GAP_STEP_M := 16.0              # a pass's or gorge's table: an entry every 16 m along it,
+const GAP_NT := 128                   # ... out past the far ring's corners
+const COVER_NEAR_M := 36.0            # Belorgard's ground cover and woods run on outside its border at least this far,
+const COVER_FAR_M := 150.0            # ... and this far at most (`node`)
+const SCARP_M := 18.0                 # the last scarp before the unseen wall begins this far past the bounds (give or take 7 m),
+const SCARP_W_M := 46.0               # ... and is this wide: it ends before the wall (WALL_M)
+const BANK_FLOOR_M := 1.25            # ground within FLOOR_NEAR_M of the river lies at least this far over its surface
+const FLOOR_NEAR_M := 150.0
+const FLOOR_FAR_M := 240.0
+const RIM_FROM_M := 300.0             # the far ring's closing rim begins this far past the open pages' edge,
+const RIM_FULL_M := 640.0             # ... stands in full from here to the ring's end (768 m),
+const RIM_Y := 230.0                  # ... and is this high at least (`sample_vista_height`),
+const RIM_OVER_M := 12.0              # ... and at least this much over the highest ground inside the unseen wall (`rim_y`)
+const HIGHROAD_GRADE := 0.145         # a highroad's bed between its points (see `_setup_roads`)
+const REACH_DEPTH_M := 0.95           # water over the highest bed downstream, in Belorgard's own upper channel
+const MIN_GRADE := 0.002              # the river above Belorgard falls at least this much (1 m in 500)
+const LIFT_NEAR_M := 120.0            # the valley floor is lifted with the river this far from it in full,
+const LIFT_FAR_M := 440.0             # ... and not at all from here on
 const COUNTRY_REL := "world/region_country.json"
 const LANDFORMS_REL := "lands/landforms.json"   # under the active theme (ThemeData)
 const NC := 9                         # country numbers per biome at the head of its `bparam` block
@@ -46,8 +66,8 @@ const LAKE_N := 5                     # numbers per lake in `_lakes`: x, z, radi
 ## What `node()` writes into its scratch array. O_LF: the landforms' relief before it fades (m); O_PA / O_PS: the
 ## pools' blended density and density x radius; O_TA / O_TS: the river terraces' strength and strength x step;
 ## O_BA / O_BS: the hillside benches' (field terraces') strength and strength x step; O_MA / O_MS: the mires'
-## density and density x radius.
-enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_BA, O_BS, O_MA, O_MS, O_N }
+## density and density x radius; O_COVER: how far the ground cover is the region's own (`node`).
+enum { O_EDGE, O_HW, O_S, O_WATER, O_FOREST, O_DRY, O_ROCK, O_MOSS, O_ROUGH, O_RISE, O_PAD, O_T, O_ROAD, O_BED, O_KIND, O_RHW, O_DIR, O_OAK, O_BIRCH, O_PINE, O_SPRUCE, O_LF, O_PA, O_PS, O_TA, O_TS, O_BA, O_BS, O_MA, O_MS, O_COVER, O_N }
 
 var bel: ValleyLandscapeBuilder
 var plan := {}
@@ -97,6 +117,12 @@ var _up_base := 10.95
 var _dn_base := -1.6
 var _rb_start := PackedInt32Array()
 var _rb_items := PackedInt32Array()
+## Belorgard's own river above its falls, from its border to where its own water begins: stations every 0.5 m
+## along its course with the level of the water the region runs down it (`_setup_bel_reach`). Empty when there is
+## no such reach. {"x", "z", "level": PackedFloat64Array per station, "top": the level on the border, "rect": Rect2}
+var bel_reach := {}
+var _lift := PackedFloat32Array()     # how far the plan's elevation lattice is lifted with the river, per node (empty: not)
+var _floor := PackedFloat32Array()    # the least height of the ground beside the river, on the elevation lattice (`_floor_ground`)
 # Roads: segments; buckets.
 var _sax := PackedFloat64Array()
 var _saz := PackedFloat64Array()
@@ -110,14 +136,25 @@ var _sb_start := PackedInt32Array()
 var _sb_items := PackedInt32Array()
 var _bk0 := -1344.0
 var _bkn := 84
-# Hamlet pads [x, z, radius, ground y] and gaps in the mountain ring [px, pz, dx, dz, inner, outer, strength].
+# Hamlet pads [x, z, radius, ground y] and gaps in the mountain ring [px, pz, dx, dz, inner, outer, open]: the
+# passes, the river's gorges and blind side valleys. A gap winds and changes width: `_gtab` holds, for each gap,
+# GAP_NT entries of [offset of its middle to the side, inner width, outer width, strength] along its ray. `open` is 1
+# for a pass or a gorge, which also open the scarp before the unseen wall, and 0 for a side valley, which does not.
 var _pads := PackedFloat64Array()
 var _gaps := PackedFloat64Array()
+var _gtab := PackedFloat64Array()
+# How far in from the bounds the mountains' foot stands (m), on a FOOT_CELL_M lattice over the bounds: seeded
+# shoulders, held off the plan's roads, hamlets, sites and river (`_setup_foot`).
+var _foot := PackedFloat32Array()
+var _fn := 0
+var _forg := 0.0
 var hamlets: Array = []               # the plan's outlying hamlets (Dictionary each), for later lanes
 var bridges: Array = []               # the plan's region bridges: {pos, dir, half_len, half_width, deck_y, water_y}
 var road_ids: Array[String] = []      # region roads, in plan order (ids in road_splines)
 var road_kinds := {}                  # id -> 1 highroad, 2 lane or trail
 var setup_ms := 0
+var _use_native := true
+var setup_split := {}                 # ms of setup's parts: foot, river (its lift and Belorgard's reach in it), roads, sites
 ## The sites that stand outside Belorgard (RegionSites, docs/slice/b1/PADS.md) and the level pads under them, as
 ## world data: every page field takes its pads from here, so both sides of a border level the same cells.
 var sites: Array = []
@@ -144,6 +181,7 @@ static func make_plan(seed_v: int, settlements: Array = [], focus_id := 0, overr
 func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, use_native := true) -> void:
 	var t0 := Time.get_ticks_msec()
 	bel = p_bel
+	_use_native = use_native
 	seed_val = p_seed
 	biome_id = p_bel.biome_id
 	plan = p_plan if not p_plan.is_empty() else make_plan(p_seed)
@@ -172,31 +210,53 @@ func setup(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}, 
 	_bel_h = bel.voxel_field.d_h
 	assert(_bel_h.size() == 513 * 513)
 	_gap_rays = []
+	_gtab = PackedFloat64Array()
 	road_beds = {}
 	_lakes = PackedFloat64Array()
+	_falls_s = PackedFloat64Array()
 	_lfk[K_LF_ON] = 0.0                   # the roads' beds are laid on the ground without landforms
-	_setup_pads()
+	var t1 := Time.get_ticks_usec()
+	_setup_foot()
+	setup_split["foot"] = (Time.get_ticks_usec() - t1) / 1000.0
+	t1 = Time.get_ticks_usec()
 	_setup_river()
 	_choose_falls()
+	setup_split["river"] = (Time.get_ticks_usec() - t1) / 1000.0
+	_setup_pads()
+	t1 = Time.get_ticks_usec()
 	_setup_roads()
+	setup_split["roads"] = (Time.get_ticks_usec() - t1) / 1000.0
+	t1 = Time.get_ticks_usec()
 	_lfk[K_LF_ON] = 1.0
 	_setup_lakes()
 	_setup_falls()
-	data = {"seed": seed_val, "half": half, "skirt": skirt, "depth": depth,
+	setup_split["lakes"] = (Time.get_ticks_usec() - t1) / 1000.0
+	data = _kernel_data()
+	native = null
+	if use_native and RegionPageField.kernel_ok():
+		native = ClassDB.instantiate(&"RegionDesignKernel")
+		native.call(&"setup", data)
+	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
+	t1 = Time.get_ticks_usec()
+	RegionSites.plan(self)
+	setup_split["sites"] = (Time.get_ticks_usec() - t1) / 1000.0
+	t1 = Time.get_ticks_usec()
+	_setup_rim()
+	setup_split["rim"] = (Time.get_ticks_usec() - t1) / 1000.0
+	setup_ms = Time.get_ticks_msec() - t0
+
+
+## Everything the kernel takes, as it stands (RegionDesignKernel.setup).
+func _kernel_data() -> Dictionary:
+	return {"seed": seed_val, "half": half, "skirt": skirt, "depth": depth,
 		"el": _el, "en": _en, "ecell": _ecell, "eorg": _eorg,
 		"bio": _bio, "bn": _bn, "bcell": _bcell, "borg": _borg, "bk": _bk, "bparam": bparam, "bel_h": _bel_h,
 		"rx": _rx, "rz": _rz, "rw": _rw, "rs": _rs, "s_mid": _s_mid, "s_in": _s_in, "s_out": _s_out,
 		"up_base": _up_base, "dn_base": _dn_base, "rb_start": _rb_start, "rb_items": _rb_items,
 		"sax": _sax, "saz": _saz, "sbx": _sbx, "sbz": _sbz, "shw": _shw, "sha": _sha, "shb": _shb, "skind": _skind,
 		"sb_start": _sb_start, "sb_items": _sb_items, "bk0": _bk0, "bkn": _bkn, "pads": _pads, "gaps": _gaps,
+		"gtab": _gtab, "gnt": GAP_NT, "gstep": GAP_STEP_M, "foot": _foot, "fn": _fn, "forg": _forg, "fcell": FOOT_CELL_M, "foot_max": FOOT_MAX_M, "floor": _floor,
 		"lfk": _lfk, "lf_has": _lf_has, "lakes": _lakes, "falls_s": _falls_s}
-	native = null
-	if use_native and RegionPageField.kernel_ok():
-		native = ClassDB.instantiate(&"RegionDesignKernel")
-		native.call(&"setup", data)
-	# The sites and their pads, from the plan and the seed (RegionSites.plan): before any page or strip is built.
-	RegionSites.plan(self)
-	setup_ms = Time.get_ticks_msec() - t0
 
 
 ## The open pages: every page the plan's bounds touch (and one more ring when the bounds end near a page border),
@@ -353,8 +413,13 @@ func _setup_pads() -> void:
 	for h: Dictionary in plan["hamlets"]:
 		if bool(h["hub"]):
 			continue
-		hamlets.append(h)
 		var p: Vector2 = h["pos"]
+		# Where the valley floor was lifted with the river (`_lift_ground`) the pad rises with the ground under it.
+		var up := roundf(_lattice(_lift, _en, _eorg, _ecell, float(p.x), float(p.y)) * 4.0) * 0.25 if not _lift.is_empty() else 0.0
+		if up > 0.0:
+			h = h.duplicate()
+			h["ground_y"] = float(h["ground_y"]) + up
+		hamlets.append(h)
 		_pads.append_array(PackedFloat64Array([p.x, p.y, float(h["radius_m"]), float(h["ground_y"])]))
 
 
@@ -401,6 +466,31 @@ func _setup_river() -> void:
 	_s_mid = (_s_in + _s_out) * 0.5
 	_up_base = VoxelOverworld.UPPER_WATER_Y
 	_dn_base = ValleyLandscapeBuilder.WATER_LEVEL
+	# Belorgard's own bed at its border may stand over the level the plan gives the river there (its rim lifts the
+	# channel into a chute just inside the border). Water only falls: the river above then comes in at the level that
+	# covers that bed, falls at MIN_GRADE at least, and the valley floor beside it is lifted with it.
+	var s2: Array[float] = []
+	for i in n:
+		s2.append(float(sy[i]))
+	_lift = PackedFloat32Array()
+	var tq := Time.get_ticks_usec()
+	_setup_bel_reach()
+	setup_split["river_reach"] = (Time.get_ticks_usec() - tq) / 1000.0
+	tq = Time.get_ticks_usec()
+	if not bel_reach.is_empty() and float(bel_reach["top"]) > _up_base + 0.3 and first > 0:
+		var top := float(bel_reach["top"])
+		for i in range(first, last + 1):
+			if s2[i] >= _s_mid:
+				s2[i] = top
+		for i in range(first - 1, -1, -1):
+			s2[i] = maxf(s2[i], s2[i + 1] + MIN_GRADE * float(pts[i].distance_to(pts[i + 1])))
+		_lift_ground(pts, sy, s2, first)
+		_up_base = top
+		_s_in = top
+	setup_split["river_lift"] = (Time.get_ticks_usec() - tq) / 1000.0
+	tq = Time.get_ticks_usec()
+	_floor_ground(pts, s2, first, last)
+	setup_split["river_floor"] = (Time.get_ticks_usec() - tq) / 1000.0
 	var xs: Array[float] = []
 	var zs: Array[float] = []
 	var ws: Array[float] = []
@@ -412,7 +502,7 @@ func _setup_river() -> void:
 		if i >= first and i <= last and i - first < bel.river_widths.size():
 			w = float(bel.river_widths[i - first])
 		ws.append(w)
-		ss.append(float(sy[i]))
+		ss.append(s2[i])
 	# Past the bounds: straight on, 16 m a point, at the grade of the last stretch inside.
 	var reach := ext - half + 96.0
 	var steps := int(ceil(reach / 16.0))
@@ -422,30 +512,32 @@ func _setup_river() -> void:
 		var dx := float(pts[a].x) - float(pts[b].x)
 		var dz := float(pts[a].y) - float(pts[b].y)
 		var l := sqrt(dx * dx + dz * dz)
-		var grade := clampf(absf(float(sy[a]) - float(sy[b])) / maxf(l, 0.001), 0.002, 0.02)
+		var grade := clampf(absf(s2[a] - s2[b]) / maxf(l, 0.001), 0.002, 0.02)
 		dx /= maxf(l, 0.001)
 		dz /= maxf(l, 0.001)
 		var out_z := -1.0 if end == 0 else 1.0
 		if dz * out_z < 0.6:
 			dx = 0.0
 			dz = out_z
-		# The gorge the river runs in: [point on the bounds, direction out, inner, outer, strength].
-		_gap_rays.append([float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94])
+		# The gorge the river runs in: [point on the bounds, direction out, inner, outer, strength]. It winds, and
+		# the river with it.
+		var gi := _add_gap(float(pts[a].x), float(pts[a].y), dx, dz, 22.0, 150.0, 0.94, 70.0, -1.0)
 		var w_end := float(hw[a])
 		for k in range(1, steps + 1):
 			var d := float(k) * 16.0
-			var px := float(pts[a].x) + dx * d
-			var pz := float(pts[a].y) + dz * d
+			var off := _gap_off(gi, d)
+			var px := float(pts[a].x) + dx * d + dz * off
+			var pz := float(pts[a].y) + dz * d - dx * off
 			if end == 0:
 				xs.push_front(px)
 				zs.push_front(pz)
 				ws.push_front(w_end)
-				ss.push_front(float(sy[a]) + grade * d)
+				ss.push_front(s2[a] + grade * d)
 			else:
 				xs.append(px)
 				zs.append(pz)
 				ws.append(w_end)
-				ss.append(float(sy[a]) - grade * d)
+				ss.append(s2[a] - grade * d)
 	_rx = PackedFloat64Array(xs)
 	_rz = PackedFloat64Array(zs)
 	_rw = PackedFloat64Array(ws)
@@ -465,6 +557,234 @@ func _setup_river() -> void:
 		river_widths.append(_rw[i])
 
 
+## Belorgard's own river above its falls. Its channel there is a dry bed in Belorgard's frozen cells (its own water
+## begins at the lip), and just inside the border the rim lifts that bed into a chute. The region runs water down it:
+## at each station the level that covers the highest bed from there to the lip by REACH_DEPTH_M, so the water only
+## falls. Reads Belorgard's cells, changes none.
+func _setup_bel_reach() -> void:
+	bel_reach = {}
+	var f: VoxelTerrainField = bel.voxel_field
+	var sp := bel.river_spline
+	var sx := PackedFloat64Array()
+	var sz := PackedFloat64Array()
+	var bed := PackedInt32Array()
+	var carry := 0.0
+	var done := false
+	for i in sp.size() - 1:
+		var a := sp[i]
+		var b := sp[i + 1]
+		var l := a.distance_to(b)
+		if l < 0.001:
+			continue
+		var dir := (b - a) / l
+		var t := carry
+		while t < l:
+			var p := a + dir * t
+			t += 0.5
+			if maxf(absf(p.x), absf(p.y)) >= HALF_B:
+				continue
+			# The highest cell within 1.5 m of the middle: the water covers the middle of the channel.
+			var hi := -(1 << 30)
+			var lo := 1 << 30
+			for q in range(-3, 4):
+				var c := p + Vector2(-dir.y, dir.x) * (float(q) * 0.5)
+				var ch := f.cell_h(int(floor((c.x - f.x0) * 4.0)), int(floor((c.y - f.z0) * 4.0)))
+				hi = maxi(hi, ch)
+				lo = mini(lo, ch)
+			if float(lo) * 0.25 < _up_base - 0.1 or p.y >= ValleyLandscapeBuilder.FALLS_LIP_Z:
+				done = true                 # Belorgard's own water from here on
+				break
+			sx.append(p.x)
+			sz.append(p.y)
+			bed.append(hi)
+		if done:
+			break
+		carry = t - l
+	if sx.size() < 4:
+		return
+	var level := PackedFloat64Array()
+	level.resize(sx.size())
+	var run := -(1 << 30)
+	for k in range(sx.size() - 1, -1, -1):
+		run = maxi(run, bed[k])
+		level[k] = float(run) * 0.25 + REACH_DEPTH_M
+	var r := Rect2(sx[0], sz[0], 0.0, 0.0)
+	for k in sx.size():
+		r = r.expand(Vector2(sx[k], sz[k]))
+	bel_reach = {"x": sx, "z": sz, "level": level, "top": level[0], "rect": r.grow(16.0).intersection(Rect2(-HALF_B, -HALF_B, HALF_B * 2.0, HALF_B * 2.0))}
+
+
+## The level of the region's water in Belorgard's upper channel over a point inside Belorgard's square (the nearest
+## station's), or NO_WATER away from that reach. Whether a cell is wet is the mesher's question (RegionWater.reach).
+func bel_reach_level(x: float, z: float) -> float:
+	if bel_reach.is_empty() or not (bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
+		return NO_WATER
+	var sx: PackedFloat64Array = bel_reach["x"]
+	var sz: PackedFloat64Array = bel_reach["z"]
+	# The nearest station: every eighth first (4 m apart, the course bends slowly), then the ones round the best.
+	var n := sx.size()
+	var best := INF
+	var at := 0
+	for k in range(0, n, 8):
+		var d2 := (x - sx[k]) * (x - sx[k]) + (z - sz[k]) * (z - sz[k])
+		if d2 < best:
+			best = d2
+			at = k
+	for k in range(maxi(at - 8, 0), mini(at + 9, n)):
+		var d2b := (x - sx[k]) * (x - sx[k]) + (z - sz[k]) * (z - sz[k])
+		if d2b < best or (d2b == best and k < at):      # of two as near, the one upstream
+			best = d2b
+			at = k
+	if best >= 144.0:
+		return NO_WATER
+	var last := sx.size() - 1
+	if at == last and (x - sx[last]) * (sx[last] - sx[last - 1]) + (z - sz[last]) * (sz[last] - sz[last - 1]) > 0.125:
+		return NO_WATER                    # past the reach's foot: Belorgard's own water
+	return (bel_reach["level"] as PackedFloat64Array)[at]
+
+
+## Lifts the plan's elevation lattice with the river above Belorgard: by what the river's surface was raised at the
+## nearest point of its course, in full within LIFT_NEAR_M of it and not at all LIFT_FAR_M away, smoothed. `_el`
+## becomes a copy; the plan is not touched.
+func _lift_ground(pts: PackedVector2Array, sy: PackedFloat32Array, s2: Array[float], first: int) -> void:
+	var n := _en
+	var idx: Array[int] = []
+	var ups := PackedFloat64Array()
+	for i in range(0, first, 4):
+		idx.append(i)
+	idx.append(first)
+	for i in idx:
+		ups.append(s2[i] - float(sy[i]))
+	var dist := PackedFloat32Array()
+	dist.resize(n * n)
+	dist.fill(LIFT_FAR_M)
+	var lift := PackedFloat32Array()
+	lift.resize(n * n)
+	_course_field(pts, idx, ups, LIFT_FAR_M, dist, lift)
+	for k in n * n:
+		if float(lift[k]) > 0.0:
+			lift[k] = float(lift[k]) * (1.0 - _ss(LIFT_NEAR_M, LIFT_FAR_M, float(dist[k])))
+		else:
+			lift[k] = 0.0
+	# Smoothed twice, over the rows the lift reaches (two more each side; the rest is 0 and stays 0).
+	var ja := n
+	var jb := -1
+	for j in n:
+		for i in n:
+			if float(lift[j * n + i]) > 0.0:
+				ja = mini(ja, j)
+				jb = j
+				break
+	for _pass in 2:
+		var src := lift.duplicate()
+		for j in range(maxi(ja - 2, 0), mini(jb + 3, n)):
+			var j0 := maxi(j - 1, 0)
+			var j1 := mini(j + 1, n - 1)
+			for i in n:
+				var i0 := maxi(i - 1, 0)
+				var i1 := mini(i + 1, n - 1)
+				lift[j * n + i] = (float(src[j0 * n + i0]) + float(src[j0 * n + i1]) + float(src[j1 * n + i0]) + float(src[j1 * n + i1])) * 0.0625 \
+					+ (float(src[j0 * n + i]) + float(src[j1 * n + i]) + float(src[j * n + i0]) + float(src[j * n + i1])) * 0.125 + float(src[j * n + i]) * 0.25
+	# Under a hamlet the lift is one number, a whole count of 0.25 m cells: the pad and the ground round it rise
+	# together, so the pad keeps the fit the plan gave it.
+	for h: Dictionary in plan["hamlets"]:
+		if bool(h["hub"]):
+			continue
+		var c: Vector2 = h["pos"]
+		var up := roundf(_lattice(lift, n, _eorg, _ecell, float(c.x), float(c.y)) * 4.0) * 0.25
+		var r0 := float(h["radius_m"]) + 60.0
+		for j in n:
+			var dz := _eorg + float(j) * _ecell - float(c.y)
+			if absf(dz) > r0 + 80.0:
+				continue
+			for i in n:
+				var dx := _eorg + float(i) * _ecell - float(c.x)
+				var dd := sqrt(dx * dx + dz * dz)
+				if dd < r0 + 80.0:
+					lift[j * n + i] = up + (float(lift[j * n + i]) - up) * _ss(r0, r0 + 80.0, dd)
+	var el2 := _el.duplicate()
+	for k in n * n:
+		el2[k] = float(_el[k]) + float(lift[k])
+	_el = el2
+	_lift = lift
+
+
+## For every node of the elevation lattice nearer than `reach` (and nearer than `dist` already says) to the course
+## through river points `idx`: its distance into `dist` and `vals` (one per index) at the nearest place into `out`.
+## A row of the lattice looks only at the stretches that pass within `reach` of it.
+func _course_field(pts: PackedVector2Array, idx: Array[int], vals: PackedFloat64Array, reach: float, dist: PackedFloat32Array, out: PackedFloat32Array) -> void:
+	var n := _en
+	var m := idx.size() - 1
+	for j in n:
+		var z := _eorg + float(j) * _ecell
+		var near := PackedInt32Array()
+		var lo := INF
+		var hi := -INF
+		for q in m:
+			var az := float(pts[idx[q]].y)
+			var bz := float(pts[idx[q + 1]].y)
+			if z >= minf(az, bz) - reach and z <= maxf(az, bz) + reach:
+				near.append(q)
+				lo = minf(lo, minf(float(pts[idx[q]].x), float(pts[idx[q + 1]].x)))
+				hi = maxf(hi, maxf(float(pts[idx[q]].x), float(pts[idx[q + 1]].x)))
+		if near.is_empty():
+			continue
+		var i0 := clampi(int(ceil((lo - reach - _eorg) / _ecell)), 0, n)
+		var i1 := clampi(int(floor((hi + reach - _eorg) / _ecell)) + 1, 0, n)
+		for i in range(i0, i1):
+			var x := _eorg + float(i) * _ecell
+			var best := float(dist[j * n + i])
+			best *= best
+			var val := 0.0
+			var hit := false
+			for q: int in near:
+				var ax := float(pts[idx[q]].x)
+				var az := float(pts[idx[q]].y)
+				var abx := float(pts[idx[q + 1]].x) - ax
+				var abz := float(pts[idx[q + 1]].y) - az
+				var t := clampf(((x - ax) * abx + (z - az) * abz) / maxf(abx * abx + abz * abz, 0.000001), 0.0, 1.0)
+				var dx := x - (ax + abx * t)
+				var dz := z - (az + abz * t)
+				var d2 := dx * dx + dz * dz
+				if d2 < best:
+					best = d2
+					val = vals[q] + (vals[q + 1] - vals[q]) * t
+					hit = true
+			if hit:
+				dist[j * n + i] = sqrt(best)
+				out[j * n + i] = val
+
+
+## The least height of the ground beside the river outside Belorgard: BANK_FLOOR_M over the river's surface at the
+## nearest place of its course within FLOOR_NEAR_M of it, falling away at 1 in 4 from there and nothing FLOOR_FAR_M off.
+## The plan's lattice has hollows under the river's level beside it; the design fills them to a low bank (no
+## water is drawn outside the channel, so nothing floods either way). A lattice on the elevation's grid.
+func _floor_ground(pts: PackedVector2Array, s2: Array[float], first: int, last: int) -> void:
+	var n := _en
+	var dist := PackedFloat32Array()
+	dist.resize(n * n)
+	dist.fill(FLOOR_FAR_M)
+	var surf := PackedFloat32Array()
+	surf.resize(n * n)
+	for part in 2:
+		var idx: Array[int] = []
+		var vals := PackedFloat64Array()
+		var a := 0 if part == 0 else last
+		var b := first if part == 0 else pts.size() - 1
+		for i in range(a, b, 4):
+			idx.append(i)
+		idx.append(b)
+		for i in idx:
+			vals.append(s2[i])
+		if idx.size() >= 2:
+			_course_field(pts, idx, vals, FLOOR_FAR_M, dist, surf)
+	_floor = PackedFloat32Array()
+	_floor.resize(n * n)
+	for k in n * n:
+		var dd := float(dist[k])
+		_floor[k] = float(surf[k]) + BANK_FLOOR_M - maxf(dd - FLOOR_NEAR_M, 0.0) * 0.25 if dd < FLOOR_FAR_M else -200.0
+
+
 var _gap_rays: Array = []
 
 
@@ -473,6 +793,137 @@ func _setup_gaps() -> void:
 	for g: Array in _gap_rays:
 		for v: Variant in g:
 			_gaps.append(float(v))
+
+
+## A gap in the mountains from (px, pz) on the bounds out along (dx, dz): its ray, and its table. The middle wanders
+## up to `wind` metres to either side (never turning more than 1 in 2 off the ray), the widths run from about half
+## to one and a half times `inner` and `outer`, and a gap with a `length` closes at its head (a blind side valley).
+## Seeded noise only: the same on every machine.
+func _add_gap(px: float, pz: float, dx: float, dz: float, inner: float, outer: float, strength: float, wind: float, length: float) -> int:
+	var gi := _gap_rays.size()
+	_gap_rays.append([px, pz, dx, dz, inner, outer, 0.0 if length > 0.0 else 1.0])
+	var prev := 0.0
+	var row := float(gi) * 7.3
+	for k in GAP_NT:
+		var a := float(k) * GAP_STEP_M
+		var m := (_vnoise(a * 0.0042 + 3.1, row + 0.5, seed_val + 421) - 0.5) * 2.0 * wind + (_vnoise(a * 0.011 - 1.7, row + 2.5, seed_val + 431) - 0.5) * 0.5 * wind
+		m *= _ss(0.0, 220.0, a)
+		m = clampf(m, prev - 0.5 * GAP_STEP_M, prev + 0.5 * GAP_STEP_M)
+		prev = m
+		var wf := 1.0 + (_vnoise(a * 0.0063 + 11.9, row - 4.5, seed_val + 433) * 1.1 - 0.45) * _ss(0.0, 120.0, a)
+		var st := strength
+		if length > 0.0:
+			st *= 1.0 - _ss(length - 180.0, length, a)
+		_gtab.append_array(PackedFloat64Array([m, inner * wf, outer * wf, st]))
+	return gi
+
+
+## How far to the side of its ray gap `gi`'s middle runs, `along` metres out (the table, as `_rise` reads it).
+func _gap_off(gi: int, along: float) -> float:
+	var u := clampf(along / GAP_STEP_M, 0.0, float(GAP_NT - 1))
+	var i := int(floor(u))
+	var i1 := mini(i + 1, GAP_NT - 1)
+	var a := _gtab[(gi * GAP_NT + i) * 4]
+	return a + (_gtab[(gi * GAP_NT + i1) * 4] - a) * (u - float(i))
+
+
+## Distance outside the plan's bounds (negative inside): a square with corners rounded on CORNER_M.
+func _out(x: float, z: float) -> float:
+	var ux := absf(x) - (half - CORNER_M)
+	var uz := absf(z) - (half - CORNER_M)
+	var qx := maxf(ux, 0.0)
+	var qz := maxf(uz, 0.0)
+	return sqrt(qx * qx + qz * qz) + minf(maxf(ux, uz), 0.0) - CORNER_M
+
+
+## Blind side valleys: up to three, seeded, each leaving the bounds well away from the passes, the gorges and one
+## another, winding off between the mountains and closing some hundreds of metres out.
+func _setup_side_valleys() -> void:
+	var made := 0
+	for c in 10:
+		if made >= 3:
+			break
+		var side := int(floor(_hash2(c, 11, seed_val + 449) * 4.0)) % 4
+		var k := (_hash2(c, 12, seed_val + 449) - 0.5) * 2.0 * (half - CORNER_M - 40.0)
+		var dir := [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)][side] as Vector2
+		var base := dir * half + Vector2(absf(dir.y), absf(dir.x)) * k
+		var clear := true
+		for g: Array in _gap_rays:
+			if base.distance_to(Vector2(float(g[0]), float(g[1]))) < 420.0:
+				clear = false
+		if not clear:
+			continue
+		# Slantwise by up to 1 in 2.
+		var slant := (_hash2(c, 13, seed_val + 449) - 0.5)
+		var d := Vector2(dir.x + absf(dir.y) * slant, dir.y + absf(dir.x) * slant)
+		var l := sqrt(float(d.x) * float(d.x) + float(d.y) * float(d.y))
+		var length := 380.0 + _hash2(c, 14, seed_val + 449) * 420.0
+		_add_gap(float(base.x), float(base.y), float(d.x) / l, float(d.y) / l, 26.0 + _hash2(c, 15, seed_val + 449) * 24.0, 150.0 + _hash2(c, 16, seed_val + 449) * 90.0, 0.8, 110.0, length)
+		made += 1
+
+
+## Where the mountains' foot stands: a lattice of how far in from the bounds the climb begins. Seeded shoulders
+## some 600 m across reach up to FOOT_MAX_M into the valley, but never onto what the plan put there: a shoulder
+## stops short of every road, hamlet, site and the river.
+func _setup_foot() -> void:
+	_fn = int(ceil((half * 2.0 + FOOT_CELL_M * 2.0) / FOOT_CELL_M)) + 1
+	_forg = -(half + FOOT_CELL_M)
+	_foot = PackedFloat32Array()
+	_foot.resize(_fn * _fn)
+	# What the plan put near the bounds, as points some 50 m apart with a radius.
+	var fx := PackedFloat64Array()
+	var fz := PackedFloat64Array()
+	var fr := PackedFloat64Array()
+	var reach := FOOT_MAX_M + 100.0 + 260.0
+	for rd: Dictionary in plan["roads"]:
+		if bool(rd["basin"]):
+			continue
+		var src: PackedVector2Array = rd["points"]
+		for q in src.size():
+			if (q % 5 == 0 or q == src.size() - 1) and _out(float(src[q].x), float(src[q].y)) > -reach:
+				fx.append(float(src[q].x))
+				fz.append(float(src[q].y))
+				fr.append(float(rd["half_width"]))
+	var rp: PackedVector2Array = plan["river"]["points"]
+	for q in rp.size():
+		if (q % 5 == 0 or q == rp.size() - 1) and _out(float(rp[q].x), float(rp[q].y)) > -reach:
+			fx.append(float(rp[q].x))
+			fz.append(float(rp[q].y))
+			fr.append(30.0)
+	for key: String in ["hamlets", "sites"]:
+		for h: Dictionary in plan.get(key, []):
+			if h.get("pos") is Vector2 and _out(float((h["pos"] as Vector2).x), float((h["pos"] as Vector2).y)) > -reach:
+				fx.append(float((h["pos"] as Vector2).x))
+				fz.append(float((h["pos"] as Vector2).y))
+				fr.append(float(h.get("radius_m", 20.0)) + 30.0)
+	for j in _fn:
+		var z := _forg + float(j) * FOOT_CELL_M
+		for i in _fn:
+			var x := _forg + float(i) * FOOT_CELL_M
+			var inside := -_out(x, z)
+			if inside > FOOT_MAX_M + 100.0:
+				continue
+			var want := FOOT_MAX_M * _ss(0.42, 0.7, _fb(x * 0.0016 + 17.1, z * 0.0016 - 9.4, 2, 379))
+			if want <= 0.0:
+				continue
+			var cl := 9999.0
+			for q in fx.size():
+				var ddx := x - fx[q]
+				var ddz := z - fz[q]
+				var dd := sqrt(ddx * ddx + ddz * ddz) - fr[q]
+				if dd < cl:
+					cl = dd
+			_foot[j * _fn + i] = clampf(minf(want, inside - 110.0 + 1.5 * maxf(cl - 60.0, 0.0)), 0.0, FOOT_MAX_M)
+	var src2 := _foot.duplicate()
+	var n := _fn
+	for j in n:
+		var j0 := maxi(j - 1, 0)
+		var j1 := mini(j + 1, n - 1)
+		for i in n:
+			var i0 := maxi(i - 1, 0)
+			var i1 := mini(i + 1, n - 1)
+			_foot[j * n + i] = (float(src2[j0 * n + i0]) + float(src2[j0 * n + i1]) + float(src2[j1 * n + i0]) + float(src2[j1 * n + i1])) * 0.0625 \
+				+ (float(src2[j0 * n + i]) + float(src2[j1 * n + i]) + float(src2[j * n + i0]) + float(src2[j * n + i1])) * 0.125 + float(src2[j * n + i]) * 0.25
 
 
 ## Region roads from the plan, Belorgard's own roads as Belorgard built them (their beds too), and each highroad
@@ -517,6 +968,15 @@ func _setup_roads() -> void:
 			continue
 		var rec := {"pos": bg["pos"], "dir": (bg["dir"] as Vector2).normalized(), "half_len": float(bg["length_m"]) * 0.5,
 			"half_width": float(bg["half_width"]), "deck_y": float(bg["deck_y"]), "water_y": float(bg["water_y"]), "id": String(bg["id"])}
+		if not _lift.is_empty():
+			# A bridge over the lifted river keeps its clearance over the water.
+			var bo := PackedFloat64Array()
+			bo.resize(O_N)
+			_river(float((bg["pos"] as Vector2).x), float((bg["pos"] as Vector2).y), bo)
+			if bo[O_EDGE] < 12.0 and bo[O_S] >= _s_mid:
+				var up := maxf(_level(bo[O_S]) - float(rec["water_y"]), 0.0)
+				rec["deck_y"] = float(rec["deck_y"]) + up
+				rec["water_y"] = float(rec["water_y"]) + up
 		bridges.append(rec)
 		if not bridge_by_road.has(String(bg["road"])):
 			bridge_by_road[String(bg["road"])] = []
@@ -561,16 +1021,23 @@ func _setup_roads() -> void:
 			if dx * nx + dz * nz < 0.7:
 				dx = nx
 				dz = nz
-			_gap_rays.append([pe.x, pe.y, dx, dz, 16.0, 96.0, 0.86])
+			# The pass winds, and the road with it.
+			var gi := _add_gap(float(pe.x), float(pe.y), dx, dz, 16.0, 96.0, 0.86, 80.0, -1.0)
 			for q in range(1, int(ceil((ext - half + 48.0) / 6.0)) + 1):
-				poly.append(Vector2(float(pe.x) + dx * float(q) * 6.0, float(pe.y) + dz * float(q) * 6.0))
+				var off := _gap_off(gi, float(q) * 6.0)
+				poly.append(Vector2(float(pe.x) + dx * float(q) * 6.0 + dz * off, float(pe.y) + dz * float(q) * 6.0 - dx * off))
 			if end == 1:
 				poly.reverse()
 		road_splines[id] = poly
 		road_ids.append(id)
 		road_kinds[id] = k
+	_setup_side_valleys()
 	_setup_gaps()
 	# Bed heights: the ground under each point, never under water, level over a bridge, then eased along the road.
+	var bed_kernel: Object = null
+	if _use_native and RegionPageField.kernel_ok():
+		bed_kernel = ClassDB.instantiate(&"RegionDesignKernel")
+		bed_kernel.call(&"setup", _kernel_data())
 	for id in road_ids:
 		var poly: PackedVector2Array = road_splines[id]
 		var k := int(road_kinds[id])
@@ -589,9 +1056,20 @@ func _setup_roads() -> void:
 			var p := poly[q]
 			var px := float(p.x)
 			var pz := float(p.y)
-			var y := _height(px, pz, o)
+			var y := 0.0
+			if bed_kernel != null:
+				# The same numbers as `_height` (the parity the test holds), without the road tables it does not read.
+				var hv: PackedFloat64Array = bed_kernel.call(&"height_values", px, pz)
+				y = hv[0]
+				o[O_EDGE] = hv[1]
+				o[O_S] = hv[2]
+				o[O_PAD] = hv[3]
+			else:
+				y = _height(px, pz, o)
 			if o[O_EDGE] < 6.0:
 				y = maxf(y, _level_f(o[O_S]) + 0.7)
+			if o[O_PAD] >= 1.0:
+				pin[q] = 1                  # across a hamlet's pad the bed is the pad
 			for bg: Dictionary in bridge_by_road.get(id, []):
 				var rel := Vector2(px, pz) - (bg["pos"] as Vector2)
 				var bd: Vector2 = bg["dir"]
@@ -612,22 +1090,20 @@ func _setup_roads() -> void:
 				if pin[q] == 0:
 					hs[q] = prev[q - 1] * 0.25 + prev[q] * 0.5 + prev[q + 1] * 0.25
 		# No stretch steeper than a cart can take (a highroad 1 in 6, a lane or trail 1 in 4): where the ground is
-		# steeper the road cuts into it or is banked up, as roads are.
-		var grade := 0.165 if k == 1 else 0.25
+		# steeper the road cuts into it or is banked up, as roads are. A highroad's bed is held to HIGHROAD_GRADE, under
+		# 1 in 6 by the cells' rounding: the bed is cut in 0.25 m cells, each end of a 10 m stretch may round 0.125 m
+		# the wrong way, and 1.5 m in 10 is the steepest the cells can then show.
+		var grade := HIGHROAD_GRADE if k == 1 else 0.25
 		for _pass in 12:
-			for q in range(1, n - 1):
-				if pin[q] == 0:
-					var reach := grade * float(poly[q].distance_to(poly[q - 1]))
-					hs[q] = clampf(hs[q], hs[q - 1] - reach, hs[q - 1] + reach)
-			for q in range(n - 2, 0, -1):
-				if pin[q] == 0:
-					var reach2 := grade * float(poly[q].distance_to(poly[q + 1]))
-					hs[q] = clampf(hs[q], hs[q + 1] - reach2, hs[q + 1] + reach2)
+			_hold_grade(poly, hs, pin, grade)
 		for _pass in 2:
 			var prev2 := hs.duplicate()
 			for q in range(1, n - 1):
 				if pin[q] == 0:
 					hs[q] = prev2[q - 1] * 0.25 + prev2[q] * 0.5 + prev2[q + 1] * 0.25
+		# The easing moves points that are not evenly spaced: hold the grade once more.
+		for _pass in 4:
+			_hold_grade(poly, hs, pin, grade)
 		for q in n - 1:
 			var a := poly[q]
 			var b := poly[q + 1]
@@ -943,6 +1419,20 @@ func cave_mouths() -> Array:
 	return _caves
 
 
+## One pass up the road and one back: no point further above or below its neighbour than `grade` allows. Pinned
+## points (a bridge, a pad, the road's ends) stay.
+static func _hold_grade(poly: PackedVector2Array, hs: PackedFloat64Array, pin: PackedByteArray, grade: float) -> void:
+	var n := poly.size()
+	for q in range(1, n - 1):
+		if pin[q] == 0:
+			var reach := grade * float(poly[q].distance_to(poly[q - 1]))
+			hs[q] = clampf(hs[q], hs[q - 1] - reach, hs[q - 1] + reach)
+	for q in range(n - 2, 0, -1):
+		if pin[q] == 0:
+			var reach2 := grade * float(poly[q].distance_to(poly[q + 1]))
+			hs[q] = clampf(hs[q], hs[q + 1] - reach2, hs[q + 1] + reach2)
+
+
 # ------------------------------------------------------------------ pure pieces (mirrored in RegionDesignKernel)
 
 static func _ss(e0: float, e1: float, x: float) -> float:
@@ -967,9 +1457,14 @@ func _fb(x: float, z: float, octaves: int, s_off: int) -> float:
 ## The plan's elevation lattice through a quadratic B-spline (nine samples): smooth across lattice lines, so the
 ## 20 m grid never shows as creases. Clamped to the bounds.
 func _elev(x: float, z: float) -> float:
-	var n := _en
-	var gx := clampf((x - _eorg) / _ecell, 0.0, float(n - 1))
-	var gz := clampf((z - _eorg) / _ecell, 0.0, float(n - 1))
+	return _lattice(_el, _en, _eorg, _ecell, x, z)
+
+
+## A square lattice (`n` nodes a side from `org`, `cell` metres apart) through the quadratic B-spline, clamped at
+## its edges.
+func _lattice(el: PackedFloat32Array, n: int, org: float, cell: float, x: float, z: float) -> float:
+	var gx := clampf((x - org) / cell, 0.0, float(n - 1))
+	var gz := clampf((z - org) / cell, 0.0, float(n - 1))
 	var i := int(floor(gx + 0.5))
 	var j := int(floor(gz + 0.5))
 	var fx := gx - float(i)
@@ -984,9 +1479,9 @@ func _elev(x: float, z: float) -> float:
 	var wz0 := 0.5 * (0.5 - fz) * (0.5 - fz)
 	var wz1 := 0.75 - fz * fz
 	var wz2 := 0.5 * (0.5 + fz) * (0.5 + fz)
-	var r0 := float(_el[j0 * n + i0]) * wx0 + float(_el[j0 * n + i]) * wx1 + float(_el[j0 * n + i2]) * wx2
-	var r1 := float(_el[j * n + i0]) * wx0 + float(_el[j * n + i]) * wx1 + float(_el[j * n + i2]) * wx2
-	var r2 := float(_el[j2 * n + i0]) * wx0 + float(_el[j2 * n + i]) * wx1 + float(_el[j2 * n + i2]) * wx2
+	var r0 := float(el[j0 * n + i0]) * wx0 + float(el[j0 * n + i]) * wx1 + float(el[j0 * n + i2]) * wx2
+	var r1 := float(el[j * n + i0]) * wx0 + float(el[j * n + i]) * wx1 + float(el[j * n + i2]) * wx2
+	var r2 := float(el[j2 * n + i0]) * wx0 + float(el[j2 * n + i]) * wx1 + float(el[j2 * n + i2]) * wx2
 	return r0 * wz0 + r1 * wz1 + r2 * wz2
 
 
@@ -1429,6 +1924,8 @@ func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
 		var rr := _pads[p + 2] + 26.0
 		if qx * qx + qz * qz < rr * rr:
 			return out
+	if _rise(cx, cz) > 1.0:
+		return out                        # no pools on the mountains' shoulders
 	_country(cx, cz, o)
 	var meso := _fb(cx * 0.0071 + 41.0, cz * 0.0071 - 23.0, 3, 211) - 0.5
 	var med := _fb(cx * 0.019 + 7.4, cz * 0.019 - 5.2, 3, 229) - 0.5
@@ -1436,41 +1933,105 @@ func _pool_centre(cx: float, cz: float) -> PackedFloat64Array:
 	out[0] = o[O_PA]
 	out[1] = o[O_PS]
 	out[2] = _elev(cx, cz) + o[O_ROUGH] * (meso * 6.0 + med * 2.4) + fine * 0.35
+	# Beside the river the ground stands on its floor (`_height`): a pool's water with it.
+	if not _floor.is_empty():
+		out[2] = maxf(out[2], _lattice(_floor, _en, _eorg, _ecell, cx, cz))
 	out[3] = o[O_MA]
 	out[4] = o[O_MS]
 	return out
 
 
 ## How far the ground has climbed toward the mountains. The climb starts along a line that wanders some 50 m either
-## side of the plan's bounds (a square with rounded corners), in spurs and re-entrants rather than as a straight bank,
-## and is steep by the unseen wall. A pass where a highroad leaves and a gorge where the river does stay low: `_gaps`.
+## side of the plan's bounds (a square with rounded corners) and, where `_foot` says so, as a shoulder up to
+## FOOT_MAX_M inside them; first a foothill, then the alpine part, whose height (`crest`) and whose distance behind
+## the foot (`bay`: an embayment holds it back) change with the direction. A pass where a highroad leaves, a gorge
+## where the river does and a few blind side valleys stay low, each winding and changing width along its table.
 func _rise(x: float, z: float) -> float:
-	var qx := maxf(absf(x) - (half - CORNER_M), 0.0)
-	var qz := maxf(absf(z) - (half - CORNER_M), 0.0)
-	var out := sqrt(qx * qx + qz * qz) - CORNER_M
-	if out <= -80.0:
+	var ux := absf(x) - (half - CORNER_M)
+	var uz := absf(z) - (half - CORNER_M)
+	var qx := maxf(ux, 0.0)
+	var qz := maxf(uz, 0.0)
+	var out := sqrt(qx * qx + qz * qz) + minf(maxf(ux, uz), 0.0) - CORNER_M      # as `_out`
+	if out <= -(FOOT_MAX_M + 100.0):
+		return 0.0
+	var foot := _lattice(_foot, _fn, _forg, FOOT_CELL_M, x, z)
+	if out + foot <= -100.0:
 		return 0.0
 	var wander := (_fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0
-	var o2 := out + 30.0 + wander
-	if o2 <= 0.0:
+	var o2 := out + 30.0 + wander + foot
+	if o2 <= 0.0 and out <= SCARP_M - 10.0:
 		return 0.0
 	var gap := 0.0
+	var open := 0.0
+	var gi := 0
 	for g in range(0, _gaps.size(), 7):
+		var tb := gi * GAP_NT
+		gi += 1
 		var rx := x - _gaps[g]
 		var rz := z - _gaps[g + 1]
 		var along := rx * _gaps[g + 2] + rz * _gaps[g + 3]
-		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2])
-		var v := (1.0 - _ss(_gaps[g + 4], _gaps[g + 5], lat)) * _ss(-140.0, -60.0, along) * _gaps[g + 6]
+		if along <= -140.0:
+			continue
+		var u := clampf(along / GAP_STEP_M, 0.0, float(GAP_NT - 1))
+		var i := int(floor(u))
+		var f := u - float(i)
+		var b0 := (tb + i) * 4
+		var b1 := (tb + mini(i + 1, GAP_NT - 1)) * 4
+		var off := _gtab[b0] + (_gtab[b1] - _gtab[b0]) * f
+		var inner := _gtab[b0 + 1] + (_gtab[b1 + 1] - _gtab[b0 + 1]) * f
+		var outer := _gtab[b0 + 2] + (_gtab[b1 + 2] - _gtab[b0 + 2]) * f
+		var strength := _gtab[b0 + 3] + (_gtab[b1 + 3] - _gtab[b0 + 3]) * f
+		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2] - off)
+		var wide := (1.0 - _ss(inner, outer, lat)) * _ss(-140.0, -60.0, along)
+		var v := wide * strength
 		if v > gap:
 			gap = v
+		if _gaps[g + 6] > 0.0 and wide > open:
+			open = wide
 	var n1 := _fb(x * 0.0045, z * 0.0045, 3, 73)
 	var spur := _fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347)
 	var first := _ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0)
+	# Behind a shoulder the ground steps up once more where the foot would stand without it: a shoulder is a bench
+	# before the mountain's own front, and the unseen wall stands on a slope there as everywhere.
+	# It stands on the bounds or up to 150 m inside them (never past the middle of the shoulder), and is 28 to 54 m high.
+	var bay := _fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367)
+	first += _ss(0.0, 96.0, o2 - foot + minf(150.0 * _ss(0.3, 0.7, bay), foot * 0.6)) * (28.0 + 26.0 * spur) * _ss(20.0, 120.0, foot)
 	var r1 := 1.0 - absf(_fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0)
 	var r2 := 1.0 - absf(_fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0)
 	var ridged := r1 * sqrt(r1) * 150.0 + r2 * sqrt(r2) * 40.0
-	var alpine := _ss(110.0, 720.0, o2) * (58.0 + ridged)
-	return (first + alpine) * (1.0 - gap)
+	var crest := _fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359)
+	var alpine := _ss(110.0, 720.0, o2 - 260.0 * _ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * _ss(0.3, 0.72, crest))
+	# The last scarp: all round, just inside the unseen wall, the ground climbs 22 to 28 m in SCARP_W_M, too steeply to
+	# walk; only a pass or a gorge opens it. The wall never stands on ground that can be walked onto, but where a road
+	# or the river leaves (test_region_pages walks to it).
+	var sc0 := SCARP_M + wander * 0.1
+	var scarp := _ss(sc0, sc0 + SCARP_W_M, out) * (22.0 + n1 * 6.0) * (1.0 - open)
+	return (first + alpine) * (1.0 - gap) + scarp
+
+
+## How far a pass or a gorge opens the last scarp at a point: 1 in its middle, 0 away from every one (the `open` of
+## `_rise`, for tests and tools).
+func pass_at(x: float, z: float) -> float:
+	var open := 0.0
+	var gi := 0
+	for g in range(0, _gaps.size(), 7):
+		var tb := gi * GAP_NT
+		gi += 1
+		if _gaps[g + 6] <= 0.0:
+			continue
+		var rx := x - _gaps[g]
+		var rz := z - _gaps[g + 1]
+		var along := rx * _gaps[g + 2] + rz * _gaps[g + 3]
+		if along <= -140.0:
+			continue
+		var u := clampf(along / GAP_STEP_M, 0.0, float(GAP_NT - 1))
+		var i := int(floor(u))
+		var f := u - float(i)
+		var b0 := (tb + i) * 4
+		var b1 := (tb + mini(i + 1, GAP_NT - 1)) * 4
+		var lat := absf(rx * _gaps[g + 3] - rz * _gaps[g + 2] - (_gtab[b0] + (_gtab[b1] - _gtab[b0]) * f))
+		open = maxf(open, (1.0 - _ss(_gtab[b0 + 1] + (_gtab[b1 + 1] - _gtab[b0 + 1]) * f, _gtab[b0 + 2] + (_gtab[b1 + 2] - _gtab[b0 + 2]) * f, lat)) * _ss(-140.0, -60.0, along))
+	return open
 
 
 ## The region's design height at a point outside Belorgard's square. Fills o[O_EDGE .. O_T] on the way.
@@ -1533,6 +2094,13 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 	var rise := _rise(x, z)
 	o[O_RISE] = rise
 	h += rise
+	# Beside the river the ground never lies under its surface (`_floor_ground`); a hamlet's pad wins over it (the pad
+	# is the plan's level; its skirt eases from the pad to the floor).
+	var fl := -200.0
+	if not _floor.is_empty():
+		fl = _lattice(_floor, _en, _eorg, _ecell, x, z)
+		if h < fl:
+			h += (fl - h) * (1.0 - pad)
 	# The river: banks never under its surface, then the channel.
 	o[O_WATER] = NO_WATER
 	if edge < RIVER_REACH_M:
@@ -1564,6 +2132,11 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		if edge < 18.0:
 			tr = t + (_ss(0.0, 14.0, bd) - t) * (1.0 - _ss(BANK_M, 18.0, edge))
 		h = bh + (h - bh) * tr
+		# ... and outside the channel the floor beside the river holds over the skirt too, eased in from the border.
+		if edge >= BANK_M:
+			var fs := bh + (fl - bh) * t
+			if h < fs:
+				h = fs
 	if pad > 0.0:
 		h = h + (pad_y - h) * pad
 	return h
@@ -1581,14 +2154,23 @@ func node(x: float, z: float, o: PackedFloat64Array) -> float:
 	var bare := _ss(50.0, 170.0, o[O_RISE])
 	w = w * (1.0 - bare) * (1.0 - o[O_PAD])
 	var rock := clampf(o[O_ROCK] + bare * 0.5, 0.0, 1.0)
-	# Over the skirt the ground cover eases from Belorgard's own (its woodland floor, plain turf) to the region's.
-	var t := o[O_T]
-	if t < 1.0:
-		var bf := _bel_floor(x, z)
-		w = bf + (w - bf) * t
-		rock *= t
-		o[O_DRY] = o[O_DRY] * t
-		o[O_MOSS] = o[O_MOSS] * t
+	# Outside Belorgard the ground cover eases from Belorgard's own (its woodland floor, plain turf) to the region's
+	# over a distance that changes from place to place, COVER_NEAR_M to COVER_FAR_M: Belorgard's woods end in tongues
+	# and bays out in the country, not along a line beside its border. o[O_COVER]: 0 on the border, 1 where the
+	# region's own cover holds alone (the flora scatter eases by it too).
+	var bdx := maxf(absf(x) - HALF_B, 0.0)
+	var bdz := maxf(absf(z) - HALF_B, 0.0)
+	var bd := sqrt(bdx * bdx + bdz * bdz)
+	var tc := 1.0
+	if bd < COVER_FAR_M:
+		tc = _ss(0.0, COVER_NEAR_M + (COVER_FAR_M - COVER_NEAR_M) * _ss(0.3, 0.7, _fb(x * 0.011 + 31.0, z * 0.011 - 47.0, 2, 461)), bd)
+		if tc < 1.0:
+			var bf := _bel_floor(x, z)
+			w = bf + (w - bf) * tc
+			rock *= tc
+			o[O_DRY] = o[O_DRY] * tc
+			o[O_MOSS] = o[O_MOSS] * tc
+	o[O_COVER] = tc
 	o[O_FOREST] = w
 	o[O_ROCK] = rock
 	return h
@@ -1663,9 +2245,60 @@ func design_heights(xs: PackedFloat64Array, zs: PackedFloat64Array) -> PackedFlo
 
 
 ## The far ring samples the same ground: it climbs from the bounds on, out to the horizon. (The design's own: a
-## farmstead's yard is a few far-ring cells at most and is not drawn there.)
+## farmstead's yard is a few far-ring cells at most and is not drawn there.) Toward its end the ring's ground is held
+## over a rim, RIM_Y and more: a gorge or a pass that ran out low to the ring's end left a slot through which a viewer
+## on high ground looked down past the end of the world. The rim (`rim_y`, `_setup_rim`) is higher than any ground inside
+## the unseen wall, so every sight line from ground a player can stand on ends on ground (region_shape_measure sky=1). Nothing changes within RIM_FROM_M of the
+## open pages, so the ring still meets them without a step.
 func sample_vista_height(x: float, z: float) -> float:
-	return design_height(x, z)
+	var h := design_height(x, z)
+	var d := maxf(absf(x), absf(z)) - ext
+	if d > RIM_FROM_M:
+		var rim := _ss(RIM_FROM_M, RIM_FULL_M, d) * (rim_y + 70.0 * _fb(x * 0.0031 + 1.7, z * 0.0031 - 6.2, 2, 383))
+		if h < rim:
+			h = rim
+	return h
+
+
+## The rim's least height (`rim_y`): RIM_Y, or RIM_OVER_M over the highest ground inside the unseen wall if that is
+## more. A player who climbs (jumps and mantles up the 1 m terraces) stands on ground the wall walk calls too steep,
+## up to some 300 m at the wall (seed 1); a rim at 230 m left him a band of the sky's green ground under the horizon
+## (PLAN_WORLD.md section 5f). The highest ground is taken on a 16 m lattice over the playable square outside
+## Belorgard and every 2 m along the wall's line, where the rise is highest; RIM_OVER_M holds the eye, the ring's 4 m
+## rounding and what the lattice misses between its points.
+var rim_y := RIM_Y
+var top_y := 0.0                      # the highest ground found inside the wall (`_setup_rim`)
+
+
+func _setup_rim() -> void:
+	var lim := half + WALL_M
+	var xs := PackedFloat64Array()
+	var zs := PackedFloat64Array()
+	var n := int(ceil(lim * 2.0 / 16.0))
+	for j in n + 1:
+		var z := minf(-lim + float(j) * 16.0, lim)
+		for i in n + 1:
+			var x := minf(-lim + float(i) * 16.0, lim)
+			if maxf(absf(x), absf(z)) > HALF_B + 8.0:
+				xs.append(x)
+				zs.append(z)
+	var m := int(ceil(lim * 2.0 / 2.0))
+	for k in m + 1:
+		var t := minf(-lim + float(k) * 2.0, lim)
+		for xz: Vector2 in [Vector2(t, -lim), Vector2(t, lim), Vector2(-lim, t), Vector2(lim, t)]:
+			xs.append(xz.x)
+			zs.append(xz.y)
+	top_y = 0.0
+	var hs := design_heights(xs, zs)
+	for h in hs:
+		top_y = maxf(top_y, h)
+	rim_y = maxf(RIM_Y, top_y + RIM_OVER_M)
+
+
+## The far plane a camera needs so that the ground that closes its view is never cut off: the furthest the ring's rim
+## lies from any place a player can stand (corner to corner). 4,231 m for the default valley.
+func view_far_m() -> float:
+	return sqrt(2.0) * (half + WALL_M + ext + RIM_FULL_M)
 
 
 # ------------------------------------------------------------------ the sites' pads, off a built page
@@ -1852,7 +2485,7 @@ func sample_biome(x: float, z: float) -> Dictionary:
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	node(x, z, o)
-	var t := o[O_T]
+	var t := o[O_COVER]
 	var r_edge := o[O_EDGE]
 	var rd := o[O_ROAD]
 	var w := o[O_FOREST]

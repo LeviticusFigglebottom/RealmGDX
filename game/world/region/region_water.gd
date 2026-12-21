@@ -40,7 +40,6 @@ static func tile(f: RegionPageField, t: int) -> Array:
 			break
 	if not any_node:
 		return []
-	const G := 4                         # a ring of neighbours: risers, and foam below a step
 	var side := L + G * 2
 	var tops := PackedFloat32Array()
 	tops.resize(side * side)
@@ -53,6 +52,60 @@ static func tile(f: RegionPageField, t: int) -> Array:
 				any = true
 	if not any:
 		return []
+	return mesh(f, tops, ti * L, tj * L, L, L)
+
+
+## The region's water in Belorgard's own upper channel (RegionDesign.bel_reach: from its border down to where its
+## own water begins), as mesh arrays, or [] when there is none. `f` is Belorgard's field: read, never changed. A
+## lattice cell is wet where it lies within 3 m of the river's edge (Belorgard's own rule for its upper water) and
+## its ground is under the reach's level there.
+static func reach(d: RegionDesign, f: VoxelTerrainField) -> Array:
+	if d.bel_reach.is_empty():
+		return []
+	var r: Rect2 = d.bel_reach["rect"]
+	var li0 := int(floor((r.position.x - f.x0) * 2.0))
+	var lj0 := int(floor((r.position.y - f.z0) * 2.0))
+	var lw := int(ceil(r.size.x * 2.0))
+	var lh := int(ceil(r.size.y * 2.0))
+	var side := lw + G * 2
+	var tops := PackedFloat32Array()
+	tops.resize(side * (lh + G * 2))
+	var any := false
+	for j in lh + G * 2:
+		for i in side:
+			tops[j * side + i] = reach_top(d, f, li0 + i - G, lj0 + j - G)
+			if tops[j * side + i] > -999.0:
+				any = true
+	if not any:
+		return []
+	return mesh(f, tops, li0, lj0, lw, lh)
+
+
+## Water top (m) of lattice cell (li, lj) of Belorgard's field in the reach, or DRY.
+static func reach_top(d: RegionDesign, f: VoxelTerrainField, li: int, lj: int) -> float:
+	if li < 0 or lj < 0 or li >= F.N / 2 or lj >= F.N / 2:
+		return DRY
+	var x := (float(li) + 0.5) * 0.5 + f.x0
+	var z := (float(lj) + 0.5) * 0.5 + f.z0
+	if f.river_edge_at(x, z) >= 3.0:
+		return DRY
+	var w := d.bel_reach_level(x, z)
+	if w < -999.0:
+		return DRY
+	var lo := 1 << 30
+	for dj in 2:
+		for di in 2:
+			lo = mini(lo, f.cell_h(li * 2 + di, lj * 2 + dj))
+	return w if float(lo) * 0.25 < w - 0.1 else DRY
+
+
+const G := 4                           # a ring of neighbours: risers, and foam below a step
+
+
+## Mesh arrays of the water over lattice cells [li0, li0 + lw) x [lj0, lj0 + lh) of `f`, from their tops and a ring
+## of G more (`tops`, lw + 2G a row).
+static func mesh(f: VoxelTerrainField, tops: PackedFloat32Array, li0: int, lj0: int, lw: int, lh: int) -> Array:
+	var side := lw + G * 2
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -66,16 +119,16 @@ static func tile(f: RegionPageField, t: int) -> Array:
 			c.append(col)
 			uv.append(tuv)
 		ix.append(b); ix.append(b + 1); ix.append(b + 2); ix.append(b); ix.append(b + 2); ix.append(b + 3)
-	for j in L:
-		var z0 := float(tj * L + j) * 0.5 + f.z0
+	for j in lh:
+		var z0 := float(lj0 + j) * 0.5 + f.z0
 		var i := 0
-		while i < L:
+		while i < lw:
 			var k := (j + G) * side + i + G
 			var w: float = tops[k]
 			if w < -999.0:
 				i += 1
 				continue
-			var x0 := float(ti * L + i) * 0.5 + f.x0
+			var x0 := float(li0 + i) * 0.5 + f.x0
 			# Broken water for a couple of metres below a step; cells by a step stay single so each can drop.
 			var churn := 0.0
 			var near := false
@@ -86,11 +139,11 @@ static func tile(f: RegionPageField, t: int) -> Array:
 						churn = maxf(churn, 0.62 - 0.12 * float(d))
 					if w2 > -999.0 and absf(w2 - w) > 0.01:
 						near = true
-			var bed := float(f.cell_h((ti * L + i) * 2, (tj * L + j) * 2)) * 0.25
+			var bed := float(f.cell_h((li0 + i) * 2, (lj0 + j) * 2)) * 0.25
 			var col := Color(snappedf(clampf((w - bed) / 1.6, 0.0, 1.0), 0.25), snappedf(churn, 0.125), 1.0, 1.0)
 			var run := 1
 			if not near:
-				while i + run < L:
+				while i + run < lw:
 					var k2 := k + run
 					if absf(tops[k2] - w) > 0.001:
 						break
@@ -102,7 +155,7 @@ static func tile(f: RegionPageField, t: int) -> Array:
 								stepped = true
 					if stepped:
 						break
-					var bed2 := float(f.cell_h((ti * L + i + run) * 2, (tj * L + j) * 2)) * 0.25
+					var bed2 := float(f.cell_h((li0 + i + run) * 2, (lj0 + j) * 2)) * 0.25
 					if absf(snappedf(clampf((w - bed2) / 1.6, 0.0, 1.0), 0.25) - col.r) > 0.01:
 						break
 					run += 1
@@ -116,8 +169,8 @@ static func tile(f: RegionPageField, t: int) -> Array:
 					var dj := int(d[1])
 					var nw: float = tops[k + dj * side + di]
 					if nw < -999.0:
-						var li := ti * L + i + di
-						var lj := tj * L + j + dj
+						var li := li0 + i + di
+						var lj := lj0 + j + dj
 						var gh := -(1 << 30)
 						for cj in 2:
 							for ci in 2:

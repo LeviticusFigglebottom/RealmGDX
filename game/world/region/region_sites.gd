@@ -619,6 +619,14 @@ func prefab(part: Dictionary) -> Dictionary:
 		job.built.resize(1)
 		job._grow(0)
 		out = job.built[0]
+		if not out.has("mesh") and out.has("surfaces"):
+			# A prefab from the user cache (the valley's own buildings write it) comes as surfaces, not a mesh.
+			var m := ArrayMesh.new()
+			for sf: Array in out["surfaces"]:
+				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+				if bool(sf[1]):
+					m.surface_set_name(m.get_surface_count() - 1, "glow")
+			out["mesh"] = m
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
 	_mutex.lock()

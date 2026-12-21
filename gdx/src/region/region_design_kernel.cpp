@@ -38,7 +38,7 @@ inline double hash2(int64_t ix, int64_t iz, int64_t s) {
 	return h01(wrap((uint64_t)ix * 374761393ull + (uint64_t)iz * 668265263ull + (uint64_t)s * 1442695041ull));
 }
 
-constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0;
+constexpr double HALF_B = 256.0, BK_M = 32.0, RIVER_REACH_M = 40.0, BANK_M = 3.0, NO_WATER = -1000.0, CORNER_M = 260.0, BLEND_MAX_M = 160.0, COVER_NEAR_M = 36.0, COVER_FAR_M = 150.0, SCARP_M = 18.0, SCARP_W_M = 46.0;
 constexpr int NC = 9, NL = 14, NP = NC + NL * 2, LAKE_N = 5;
 // RegionDesign's LF_* and K_*.
 enum { LF_MESA, LF_CANYON, LF_DUNE, LF_CRAG, LF_TOR, LF_HOLLOW, LF_HUMMOCK, LF_POOL, LF_CONE, LF_LAVA, LF_TERRACE, LF_CLIFF, LF_BENCH, LF_MIRE };
@@ -66,6 +66,9 @@ void RegionDesignKernel::setup(const Dictionary &p) {
 		lfk.resize(K_N);
 		lfk.fill(0.0);
 	}
+	gtab = p["gtab"]; gnt = p["gnt"]; gstep = p["gstep"];
+	foot = p["foot"]; fn = p["fn"]; forg = p["forg"]; fcell = p["fcell"]; foot_max = p["foot_max"];
+	floor_ = p["floor"];
 }
 
 double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) const {
@@ -81,10 +84,13 @@ double RegionDesignKernel::fb(double x, double z, int octaves, int64_t s_off) co
 }
 
 double RegionDesignKernel::elev(double x, double z) const {
-	const int n = en;
-	const float *E = el.ptr();
-	double gx = clampd((x - eorg) / ecell, 0.0, (double)(n - 1));
-	double gz = clampd((z - eorg) / ecell, 0.0, (double)(n - 1));
+	return lattice(el.ptr(), en, eorg, ecell, x, z);
+}
+
+// RegionDesign._lattice: a square lattice through the quadratic B-spline, clamped at its edges.
+double RegionDesignKernel::lattice(const float *E, int n, double org, double cell, double x, double z) const {
+	double gx = clampd((x - org) / cell, 0.0, (double)(n - 1));
+	double gz = clampd((z - org) / cell, 0.0, (double)(n - 1));
 	int i = (int)std::floor(gx + 0.5), j = (int)std::floor(gz + 0.5);
 	double fx = gx - (double)i, fz = gz - (double)j;
 	int i0 = i - 1 > 0 ? i - 1 : 0, i2 = i + 1 < n - 1 ? i + 1 : n - 1;
@@ -251,30 +257,55 @@ void RegionDesignKernel::country(double x, double z, Out &o) const {
 }
 
 double RegionDesignKernel::rise(double x, double z) const {
-	double qx = maxd(std::fabs(x) - (half - CORNER_M), 0.0);
-	double qz = maxd(std::fabs(z) - (half - CORNER_M), 0.0);
-	double out = std::sqrt(qx * qx + qz * qz) - CORNER_M;
-	if (out <= -80.0) return 0.0;
+	double ux = std::fabs(x) - (half - CORNER_M), uz = std::fabs(z) - (half - CORNER_M);
+	double qx = maxd(ux, 0.0), qz = maxd(uz, 0.0);
+	double mu = maxd(ux, uz);
+	double out = std::sqrt(qx * qx + qz * qz) + (mu < 0.0 ? mu : 0.0) - CORNER_M;
+	if (out <= -(foot_max + 100.0)) return 0.0;
+	double ft = lattice(foot.ptr(), fn, forg, fcell, x, z);
+	if (out + ft <= -100.0) return 0.0;
 	double wander = (fb(x * 0.0061 + 9.3, z * 0.0061 - 4.1, 2, 331) - 0.5) * 140.0;
-	double o2 = out + 30.0 + wander;
-	if (o2 <= 0.0) return 0.0;
-	double gap = 0.0;
+	double o2 = out + 30.0 + wander + ft;
+	if (o2 <= 0.0 && out <= SCARP_M - 10.0) return 0.0;
+	double gap = 0.0, open = 0.0;
 	const double *G = gaps.ptr();
+	const double *T = gtab.ptr();
+	int gi = 0;
 	for (int g = 0; g < (int)gaps.size(); g += 7) {
+		int tb = gi * gnt;
+		gi++;
 		double rx_ = x - G[g], rz_ = z - G[g + 1];
 		double along = rx_ * G[g + 2] + rz_ * G[g + 3];
-		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2]);
-		double v = (1.0 - ss(G[g + 4], G[g + 5], lat)) * ss(-140.0, -60.0, along) * G[g + 6];
+		if (along <= -140.0) continue;
+		double u = clampd(along / gstep, 0.0, (double)(gnt - 1));
+		int i = (int)std::floor(u);
+		double f = u - (double)i;
+		int b0 = (tb + i) * 4;
+		int b1 = (tb + (i + 1 < gnt - 1 ? i + 1 : gnt - 1)) * 4;
+		double off = T[b0] + (T[b1] - T[b0]) * f;
+		double inner = T[b0 + 1] + (T[b1 + 1] - T[b0 + 1]) * f;
+		double outer = T[b0 + 2] + (T[b1 + 2] - T[b0 + 2]) * f;
+		double strength = T[b0 + 3] + (T[b1 + 3] - T[b0 + 3]) * f;
+		double lat = std::fabs(rx_ * G[g + 3] - rz_ * G[g + 2] - off);
+		double wide = (1.0 - ss(inner, outer, lat)) * ss(-140.0, -60.0, along);
+		double v = wide * strength;
 		if (v > gap) gap = v;
+		if (G[g + 6] > 0.0 && wide > open) open = wide;
 	}
 	double n1 = fb(x * 0.0045, z * 0.0045, 3, 73);
 	double spur = fb(x * 0.0064 - 2.7, z * 0.0064 + 6.9, 2, 347);
 	double first = ss(0.0, 96.0, o2) * (38.0 + n1 * 32.0 + (spur - 0.5) * 26.0);
+	double bay = fb(x * 0.0019 - 8.1, z * 0.0019 + 2.6, 2, 367);
+	double back = 150.0 * ss(0.3, 0.7, bay), mid = ft * 0.6;
+	first += ss(0.0, 96.0, o2 - ft + (back < mid ? back : mid)) * (28.0 + 26.0 * spur) * ss(20.0, 120.0, ft);
 	double r1 = 1.0 - std::fabs(fb(x * 0.0022 + 3.7, z * 0.0022 - 1.9, 4, 97) * 2.0 - 1.0);
 	double r2 = 1.0 - std::fabs(fb(x * 0.0052 - 5.1, z * 0.0052 + 8.3, 3, 131) * 2.0 - 1.0);
 	double ridged = r1 * std::sqrt(r1) * 150.0 + r2 * std::sqrt(r2) * 40.0;
-	double alpine = ss(110.0, 720.0, o2) * (58.0 + ridged);
-	return (first + alpine) * (1.0 - gap);
+	double crest = fb(x * 0.0009 + 5.3, z * 0.0009 - 7.7, 2, 359);
+	double alpine = ss(110.0, 720.0, o2 - 260.0 * ss(0.52, 0.8, bay)) * (58.0 + ridged) * (0.45 + 1.25 * ss(0.3, 0.72, crest));
+	double sc0 = SCARP_M + wander * 0.1;
+	double scarp = ss(sc0, sc0 + SCARP_W_M, out) * (22.0 + n1 * 6.0) * (1.0 - open);
+	return (first + alpine) * (1.0 - gap) + scarp;
 }
 
 double RegionDesignKernel::lf_shape(int q, double x, double z, double a, double sc) const {
@@ -371,6 +402,7 @@ void RegionDesignKernel::pool_centre(double cx, double cz, double out[5]) const 
 		double rr = PD[p + 2] + 26.0;
 		if (qx * qx + qz * qz < rr * rr) return;
 	}
+	if (rise(cx, cz) > 1.0) return; // no pools on the mountains' shoulders
 	country(cx, cz, o);
 	double meso = fb(cx * 0.0071 + 41.0, cz * 0.0071 - 23.0, 3, 211) - 0.5;
 	double med = fb(cx * 0.019 + 7.4, cz * 0.019 - 5.2, 3, 229) - 0.5;
@@ -378,6 +410,7 @@ void RegionDesignKernel::pool_centre(double cx, double cz, double out[5]) const 
 	out[0] = o.pa;
 	out[1] = o.ps;
 	out[2] = elev(cx, cz) + o.rough * (meso * 6.0 + med * 2.4) + fine * 0.35;
+	if (floor_.size() > 0) out[2] = maxd(out[2], lattice(floor_.ptr(), en, eorg, ecell, cx, cz));
 	out[3] = o.ma;
 	out[4] = o.ms;
 }
@@ -553,6 +586,11 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 	double rs_ = rise(x, z);
 	o.rise = rs_;
 	h += rs_;
+	double fl = -200.0;
+	if (floor_.size() > 0) {
+		fl = lattice(floor_.ptr(), en, eorg, ecell, x, z);
+		if (h < fl) h += (fl - h) * (1.0 - pad); // a hamlet's pad wins (RegionDesign._height)
+	}
 	o.water = NO_WATER;
 	if (edge < RIVER_REACH_M) {
 		double s = o.s;
@@ -580,6 +618,10 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 		double tr = t;
 		if (edge < 18.0) tr = t + (ss(0.0, 14.0, bd) - t) * (1.0 - ss(BANK_M, 18.0, edge));
 		h = bh + (h - bh) * tr;
+		if (edge >= BANK_M) {
+			double fs = bh + (fl - bh) * t;
+			if (h < fs) h = fs;
+		}
 	}
 	if (pad > 0.0) h = h + (pad_y - h) * pad;
 	return h;
@@ -594,18 +636,24 @@ double RegionDesignKernel::node(double x, double z, Out &o) const {
 	double bare = ss(50.0, 170.0, o.rise);
 	w = w * (1.0 - bare) * (1.0 - o.pad);
 	double rock = clampd(o.rock + bare * 0.5, 0.0, 1.0);
-	double t = o.t;
-	if (t < 1.0) {
-		double dw = ss(58.0, 108.0, x) * ss(74.0, 122.0, z);
-		double n = ss(-85.0, -140.0, z) * 0.85;
-		double ww = ss(-115.0, -165.0, x) * 0.8;
-		double m = dw > n ? dw : n;
-		double bf = m > ww ? m : ww;
-		w = bf + (w - bf) * t;
-		rock *= t;
-		o.dry = o.dry * t;
-		o.moss = o.moss * t;
+	double bdx = maxd(std::fabs(x) - HALF_B, 0.0), bdz = maxd(std::fabs(z) - HALF_B, 0.0);
+	double bd = std::sqrt(bdx * bdx + bdz * bdz);
+	double tc = 1.0;
+	if (bd < COVER_FAR_M) {
+		tc = ss(0.0, COVER_NEAR_M + (COVER_FAR_M - COVER_NEAR_M) * ss(0.3, 0.7, fb(x * 0.011 + 31.0, z * 0.011 - 47.0, 2, 461)), bd);
+		if (tc < 1.0) {
+			double dw = ss(58.0, 108.0, x) * ss(74.0, 122.0, z);
+			double n = ss(-85.0, -140.0, z) * 0.85;
+			double ww = ss(-115.0, -165.0, x) * 0.8;
+			double m = dw > n ? dw : n;
+			double bf = m > ww ? m : ww;
+			w = bf + (w - bf) * tc;
+			rock *= tc;
+			o.dry = o.dry * tc;
+			o.moss = o.moss * tc;
+		}
 	}
+	o.cover = tc;
 	o.forest = w;
 	o.rock = rock;
 	return h;
@@ -622,6 +670,17 @@ PackedFloat64Array RegionDesignKernel::heights(const PackedFloat64Array &xs, con
 	return out;
 }
 
+// The height and what RegionDesign._setup_roads reads beside it: [h, river edge, river surface, pad weight].
+PackedFloat64Array RegionDesignKernel::height_values(double x, double z) const {
+	Out o = {};
+	double h = height(x, z, o);
+	PackedFloat64Array out;
+	out.resize(4);
+	double *p = out.ptrw();
+	p[0] = h; p[1] = o.edge; p[2] = o.s; p[3] = o.pad;
+	return out;
+}
+
 double RegionDesignKernel::height_at(double x, double z) const {
 	Out tmp;
 	return height(x, z, tmp);
@@ -631,11 +690,11 @@ PackedFloat64Array RegionDesignKernel::node_values(double x, double z) const {
 	Out o = {};
 	double h = node(x, z, o);
 	PackedFloat64Array out;
-	out.resize(31);
+	out.resize(32);
 	double *p = out.ptrw();
-	const double v[31] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce,
-		o.lf, o.pa, o.ps, o.ta, o.ts, o.ba, o.bs, o.ma, o.ms };
-	for (int k = 0; k < 31; k++) p[k] = v[k];
+	const double v[32] = { h, o.edge, o.hw, o.s, o.water, o.forest, o.dry, o.rock, o.moss, o.rough, o.rise, o.pad, o.t, o.road, o.bed, o.kind, o.rhw, o.dir, o.oak, o.birch, o.pine, o.spruce,
+		o.lf, o.pa, o.ps, o.ta, o.ts, o.ba, o.bs, o.ma, o.ms, o.cover };
+	for (int k = 0; k < 32; k++) p[k] = v[k];
 	return out;
 }
 
@@ -644,4 +703,5 @@ void RegionDesignKernel::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("heights", "xs", "zs"), &RegionDesignKernel::heights);
 	ClassDB::bind_method(D_METHOD("node_values", "x", "z"), &RegionDesignKernel::node_values);
 	ClassDB::bind_method(D_METHOD("height_at", "x", "z"), &RegionDesignKernel::height_at);
+	ClassDB::bind_method(D_METHOD("height_values", "x", "z"), &RegionDesignKernel::height_values);
 }

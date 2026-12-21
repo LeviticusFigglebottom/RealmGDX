@@ -132,9 +132,32 @@ static func preset_count() -> int:
 	return PRESET_NAMES.size()
 
 
+## How far a player sees past the preset's own distance while a world needs it: the region's valley is 2.1 km wide
+## and its far ring closes 768 m beyond (RegionDesign.view_far_m, 4.2 km corner to corner); cut at 1.9 km, the view from
+## high ground ended on the sky's flat green ground. 0 (the region off): the preset's distance alone.
+static var region_far_m := 0.0
+
+
+## The view distance cameras get: the current preset's, or `region_far_m` when that is further.
+static func view_far_m() -> float:
+	return maxf(float((PRESETS[current_preset] as Dictionary)["view_distance"]), region_far_m)
+
+
+## Sets `region_far_m` and gives it to every camera of `tree` that sees far (`see_far`).
+static func set_region_far(tree: SceneTree, m: float) -> void:
+	if m == region_far_m:
+		return                   # the region off, as before: nothing is touched
+	region_far_m = m
+	if tree == null:
+		return
+	for n: Node in tree.get_nodes_in_group(VIEW_GROUP):
+		if n is Camera3D:
+			(n as Camera3D).far = view_far_m()
+
+
 ## Gives `cam` the current preset's view distance, and every later one's.
 static func see_far(cam: Camera3D) -> void:
-	cam.far = float((PRESETS[current_preset] as Dictionary)["view_distance"])
+	cam.far = view_far_m()
 	cam.add_to_group(VIEW_GROUP)
 
 
@@ -238,7 +261,7 @@ static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null
 				dl.directional_shadow_mode = int(cfg["directional_shadow_mode"]) as DirectionalLight3D.ShadowMode
 				dir_lights_updated += 1
 			elif cur is Camera3D and cur.is_in_group(VIEW_GROUP):
-				(cur as Camera3D).far = float(cfg["view_distance"])
+				(cur as Camera3D).far = maxf(float(cfg["view_distance"]), region_far_m)
 			elif cur is WorldEnvironment:
 				var we := cur as WorldEnvironment
 				if we.environment != null:

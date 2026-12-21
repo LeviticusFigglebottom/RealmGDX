@@ -278,6 +278,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	overworld.bank.start_region(design, overworld.material() if visuals else null, overworld.glow_material() if visuals else null)    # biome flora (FLORA.md)
 	if visuals:
 		_start_far_ground()
+		_start_bel_reach()
 	_assign_sites()
 	sites_kit.drop_meshes = merge_sites
 
@@ -293,6 +294,16 @@ func ground_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
 	var y := f.height_at(x, z) if f != null else design.sample_height(x, z)
 	return maxf(y, design.deck_y_at(x, z))
+
+
+## The surface of the region's water in Belorgard's own upper channel over a point (RegionDesign.bel_reach), or -INF
+## where its mesh draws none: the same rule the mesh is made by (RegionWater.reach_top), by world position.
+func reach_water_y(x: float, z: float) -> float:
+	if design.bel_reach.is_empty() or not (design.bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
+		return -INF
+	var f: VoxelTerrainField = bel.voxel_field
+	var w := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
+	return w if w > -999.0 else -INF
 
 
 ## The river's surface over a point, or -INF where there is no water. The level is the place's own (the river comes
@@ -1194,7 +1205,7 @@ func _assign_sites() -> void:
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
-	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0, "lip": f.lip}
 
 
 func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3, ups: Variant = null) -> MeshInstance3D:
@@ -1557,6 +1568,16 @@ func _start_far_ground() -> void:
 	for p: Vector2i in order:
 		var slot := {}
 		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(p, slot, mat), false, "region far ground"), slot, p])
+
+
+## The river through Belorgard's own upper channel, which is a dry bed in its frozen cells: one water mesh from its
+## border down to its falls (RegionDesign.bel_reach, RegionWater.reach), built once with the valley. Belorgard's
+## cells are read, not changed.
+func _start_bel_reach() -> void:
+	var arrays := Water.reach(design, bel.voxel_field)
+	if arrays.is_empty():
+		return
+	add_child(_mesh_node(arrays, _water_mat, "BelorgardUpperRiver", Vector3.ZERO))
 
 
 func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
