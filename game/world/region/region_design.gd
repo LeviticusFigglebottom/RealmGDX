@@ -19,7 +19,7 @@ const RegionPlan := preload("res://world/region/region_plan.gd")
 const RegionPlanner := preload("res://world/region/region_planner.gd")
 const RegionPlanInputs := preload("res://world/region/region_plan_inputs.gd")
 
-const VERSION := 4                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders)
+const VERSION := 6                    # part of a page cache key, when pages are cached (4: mesa caps, shoulders)
 const HALF_B := 256.0
 const BK_M := 32.0                    # bucket size of road segments and river segments
 const EDGE_MARGIN_M := 200.0          # open pages reach at least this far past the plan's bounds
@@ -1734,7 +1734,10 @@ func _lf_shape(q: int, x: float, z: float, a: float, sc: float) -> float:
 		var n := _vnoise(x * f + 9.9, z * f - 3.1, seed_val + 451)
 		var th := _lfk[K_TOR]
 		var n2 := _vnoise(x * f * 3.1 - 2.0, z * f * 3.1 + 8.0, seed_val + 453)
-		return a * (_ss(th, th + 0.06, n) * (0.7 + 0.3 * n2) + _ss(th + 0.1, th + 0.14, n) * 0.5)
+		# Joints: the stack's outline breaks into blocks and clefts; a clean contour stood like a tiered cake.
+		var n3 := _vnoise(x * f * 6.7 + 4.0, z * f * 6.7 - 6.0, seed_val + 455)
+		var m := n + (n2 - 0.5) * 0.13 + (n3 - 0.5) * 0.08
+		return a * (_ss(th, th + 0.05, m) * (0.55 + 0.45 * n2) + _ss(th + 0.09, th + 0.12, m + (n3 - 0.5) * 0.06) * (0.3 + 0.4 * n3))
 	if q == LF_HOLLOW:
 		var n := _vnoise(x * f - 6.6, z * f + 2.4, seed_val + 457)
 		return -a * _ss(0.55, 0.85, n)
@@ -2136,12 +2139,18 @@ func _height(x: float, z: float, o: PackedFloat64Array) -> float:
 		var keep := s + 0.7 - maxf(edge - 10.0, 0.0) * 0.2
 		if h < keep:
 			h = keep
+		# Banks that lie back here and stand up there, 3 to 13 m wide, so the river is no canal between two walls; and a
+		# waterline that wanders in by up to 2.6 m (never out: bridges and fords keep their span).
+		var lie := 3.0 + 10.0 * _ss(0.3, 0.7, _vnoise(x * 0.021 + 2.7, z * 0.021 - 8.3, seed_val + 571))
+		if edge < lie and h > s + 0.7:
+			h = s + 0.7 + (h - s - 0.7) * _ss(-1.0, lie, edge)
+		var bar := maxf(_vnoise(x * 0.085 - 3.1, z * 0.085 + 6.4, seed_val + 573) - 0.42, 0.0) * 4.5
 		if edge < 12.0:
 			var level := _level_f(s)
 			o[O_WATER] = level
 			if edge < BANK_M:
 				var bed := level - depth
-				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5, BANK_M, edge)
+				h = bed + (h - bed) * _ss(-o[O_HW] * 0.5 - bar, BANK_M - bar, edge)
 	if lf_on:
 		h = _basins(x, z, h, o)
 	if t < 1.0:

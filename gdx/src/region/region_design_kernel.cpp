@@ -345,7 +345,10 @@ double RegionDesignKernel::lf_shape(int q, double x, double z, double a, double 
 			double n = vnoise(x * f + 9.9, z * f - 3.1, seed + 451);
 			double th = K[K_TOR];
 			double n2 = vnoise(x * f * 3.1 - 2.0, z * f * 3.1 + 8.0, seed + 453);
-			return a * (ss(th, th + 0.06, n) * (0.7 + 0.3 * n2) + ss(th + 0.1, th + 0.14, n) * 0.5);
+			// Joints: the stack's outline breaks into blocks and clefts; a clean contour stood like a tiered cake.
+			double n3 = vnoise(x * f * 6.7 + 4.0, z * f * 6.7 - 6.0, seed + 455);
+			double m = n + (n2 - 0.5) * 0.13 + (n3 - 0.5) * 0.08;
+			return a * (ss(th, th + 0.05, m) * (0.55 + 0.45 * n2) + ss(th + 0.09, th + 0.12, m + (n3 - 0.5) * 0.06) * (0.3 + 0.4 * n3));
 		}
 		case LF_HOLLOW: {
 			double n = vnoise(x * f - 6.6, z * f + 2.4, seed + 457);
@@ -614,12 +617,16 @@ double RegionDesignKernel::height(double x, double z, Out &o) const {
 		}
 		double keep = s + 0.7 - maxd(edge - 10.0, 0.0) * 0.2;
 		if (h < keep) h = keep;
+		// Banks that lie back here and stand up there, and a waterline that wanders (RegionDesign._height).
+		double lie = 3.0 + 10.0 * ss(0.3, 0.7, vnoise(x * 0.021 + 2.7, z * 0.021 - 8.3, seed + 571));
+		if (edge < lie && h > s + 0.7) h = s + 0.7 + (h - s - 0.7) * ss(-1.0, lie, edge);
+		double bar = maxd(vnoise(x * 0.085 - 3.1, z * 0.085 + 6.4, seed + 573) - 0.42, 0.0) * 4.5;
 		if (edge < 12.0) {
 			double lv = level_f(s);
 			o.water = lv;
 			if (edge < BANK_M) {
 				double bed = lv - depth;
-				h = bed + (h - bed) * ss(-o.hw * 0.5, BANK_M, edge);
+				h = bed + (h - bed) * ss(-o.hw * 0.5 - bar, BANK_M - bar, edge);
 			}
 		}
 	}
