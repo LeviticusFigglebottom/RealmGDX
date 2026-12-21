@@ -161,11 +161,14 @@ func _run() -> void:
 	var council := cv0.council_cards()
 	_ok(not council.is_empty() and _cards_ok(council), "%d council cards with rank and standing" % council.size())
 	var dirs := cv0.directive_cards()
-	var dir_ok := dirs.size() == 5 and _cards_ok(dirs)
+	var dir_kinds := {}
+	for d_v: Variant in dirs:
+		dir_kinds[String((d_v as Dictionary)["directive"]).get_slice(":", 0)] = true
+	var dir_ok := dir_kinds.size() == 6 and _cards_ok(dirs)
 	for d_v: Variant in dirs:
 		var d: Dictionary = d_v
 		dir_ok = dir_ok and (bool(d["enabled"]) or (String(d["reason"]) != "" and not String(d["reason"]).begins_with("[missing")))
-	_ok(dir_ok, "5 realm decrees; each refusal in the player's words ('%s')" % String(dirs[0]["reason"]))
+	_ok(dir_ok, "6 kinds of realm decree (a war per bordering realm); each refusal in the player's words ('%s')" % String(dirs[0]["reason"]))
 	var cc := cv0.craft_card("forge_item", {"inputs": [{"material": "ferrous.bog", "share": 1.0}], "process": {"station": "st.forge"}})
 	var cc_empty := cv0.craft_card("cook_dish", {"inputs": []})
 	_ok(bool(cc["enabled"]) and not bool(cc_empty["enabled"]) and _cards_ok([cc, cc_empty]), "craft cards: ready with inputs, held without")

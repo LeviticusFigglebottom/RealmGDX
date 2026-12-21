@@ -1948,7 +1948,10 @@ func advance_world_days(days: int = 1) -> Dictionary:
 					livelihoods.advance_slot_day(sl, w_dict)
 				summary["slots_ticked"] = int(summary["slots_ticked"]) + 1
 	if m13_session != null and not m13_session.active_slots().is_empty():
-		m13_session.advance_ticks(n_days * 1440, chronicle)
+		# Every caller (the clock's midnight, travel, a deed's days) has already moved the Chronicle: the M13 systems
+		# only catch up. Passing the Chronicle here ran it a second time (each in-scene midnight skipped a whole
+		# Chronicle day; a 3-day journey took 6). Cloud T, test_living_clock_valley V3 and test_world_days_follow.
+		m13_session.advance_ticks(n_days * 1440, null)
 	if election_sim != null:
 		election_sim.advance_day(n_days)
 	if hub_m8 != null and hub_m8.civic != null:
