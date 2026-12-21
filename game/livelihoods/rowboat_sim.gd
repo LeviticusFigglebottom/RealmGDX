@@ -756,3 +756,32 @@ func state_digest() -> String:
 			"moored": bool(b["moored"]),
 		}
 	return RealmRng.hash_variant({"boats": out})
+
+
+# ==============================================================================
+# Lane N water: the walked valley's hooks (ValleyWater)
+# ==============================================================================
+
+## Sets a boat where it is (a bank stops it, a load puts it back): position and heading, its way taken off.
+func place_boat(boat_id: int, pos: Vector3, yaw: float) -> Dictionary:
+	if not _boats.has(boat_id):
+		return {"ok": false, "error": "unknown_boat"}
+	if not pos.is_finite() or not is_finite(yaw):
+		return {"ok": false, "error": "non_finite_transform"}
+	var b: Dictionary = _boats[boat_id]
+	b["pos"] = pos
+	b["yaw"] = wrapf(yaw, -PI, PI)
+	b["vel"] = Vector3.ZERO
+	b["yaw_vel"] = 0.0
+	return {"ok": true}
+
+
+## Takes a boat off the water (a hired boat handed back): nobody may be aboard.
+func remove_boat(boat_id: int) -> Dictionary:
+	if not _boats.has(boat_id):
+		return {"ok": false, "error": "unknown_boat"}
+	var b: Dictionary = _boats[boat_id]
+	if int(b["rower_slot"]) >= 0 or not (b["passenger_slots"] as Array).is_empty():
+		return {"ok": false, "error": "boat_occupied"}
+	_boats.erase(boat_id)
+	return {"ok": true}
