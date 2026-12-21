@@ -171,7 +171,7 @@ static func core_holidays(culture_id: String) -> Array[Dictionary]:
 		raw = DataRoot.load_json("cultures/hearthfolk.json")
 	if not (raw is Dictionary) or not ((raw as Dictionary).get("holidays") is Array):
 		return out
-	var theme_raw: Variant = DataRoot.load_json("themes/fantasy/cultures/%s.json" % cid)
+	var theme_raw: Variant = ThemeData.load_json("cultures/%s.json" % cid)
 	var theme_hols: Dictionary = {}
 	if theme_raw is Dictionary and (theme_raw as Dictionary).get("holidays") is Dictionary:
 		theme_hols = (theme_raw as Dictionary)["holidays"]

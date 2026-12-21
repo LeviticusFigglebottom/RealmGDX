@@ -224,6 +224,7 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	DungeonBarrowSave.register(self)  # WS8b: the barrow's occupants (DUNG), applied when ValleyWorld mounts the barrow
 	OrientationLine.register(self)  # prod-quest: the orientation questline "The Road In" (PLYR, per slot)
 	SiteDungeonSave.register(self)  # site dungeons: per-site + per-slot state (DUNG "site_dungeons")
+	_bind_theme_exchange()  # B5: the rebuilt market follows the theme's exchange rule
 	site_dungeon_roster = {}
 	_site_dungeon_hooks_surfaced = {}
 	travel_history_by_slot = {}
@@ -347,12 +348,20 @@ func sync_swim_armour_mass(player_slot: int) -> float:
 	return mass_kg
 
 
+## B5: the active theme's exchange rule (economy/exchange.json) decides how the market is paid: barter routes the
+## market's buys and sales through the theme's goods ledger, anything else leaves the coin rules as they are.
+func _bind_theme_exchange() -> void:
+	if surfaces != null:
+		surfaces.exchange = ThemeSitesLedger.of(self) if ThemeSitesLedger.is_barter() else null
+
+
 func set_theme_id(p_theme_id: String) -> String:
 	var norm := ThemeData.normalize(p_theme_id)
 	theme_id = norm
 	ThemeData.set_active(norm)
 	if game_session != null:
 		game_session.theme_id = norm
+	_bind_theme_exchange()
 	if quest_data != null and (not quest_data.loaded or _quest_data_theme_id != norm):
 		if quest_data.load_all():
 			_quest_data_theme_id = norm

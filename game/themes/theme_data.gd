@@ -200,3 +200,25 @@ static func clear_cache() -> void:
 	_lock.lock()
 	_tables.clear()
 	_lock.unlock()
+
+
+## A word of the hand-made town the active theme may re-word (B5): `words/town.json` {"words": {key: text}} of the
+## active theme; `fallback` (the default theme's text, kept where it is written) when the theme ships no such word.
+## The default theme ships no words/town.json, so its text is exactly the fallback.
+const TOWN_WORDS := "words/town.json"
+
+
+static func word(key: String, fallback: String) -> String:
+	if _active == DEFAULT_ID:
+		return fallback
+	var have: Variant = _tables.get("%s|%s|%s|has" % [_active, DataRoot.dir(), TOWN_WORDS])
+	if have == null:
+		have = FileAccess.file_exists(DataRoot.path(rel(TOWN_WORDS))) or _pack_roots.has(_active)
+		_lock.lock()
+		_tables["%s|%s|%s|has" % [_active, DataRoot.dir(), TOWN_WORDS]] = have
+		_lock.unlock()
+	if not bool(have):
+		return fallback
+	var w: Variant = (table(TOWN_WORDS).get("words", {}) as Dictionary).get(key)
+	return String(w) if w is String else fallback
+

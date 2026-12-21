@@ -199,9 +199,9 @@ func open_granary() -> Dictionary:
 	var st: Dictionary = s.get_structure_state(0)
 	var burned := bool(st.get("granary_burned", false))
 	var grain: int = dl.pack_grain(player_slot)
-	var body := "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key."
+	var body := ThemeData.word("granary.body", "Sheaves of the valley's tithe lie stacked to the rafters under dry thatch. Old Wendel Marsh keeps the key.")
 	if burned:
-		body = "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard."
+		body = ThemeData.word("granary.burned", "Blackened posts stand over a floor of ash. The smell of scorched grain hangs over the yard.")
 	var facts: Array = [{"k": "Condition", "v": "Burnt out" if burned else ("Restocked" if bool(st.get("granary_resupplied", false)) else "Sound")}]
 	# Cloud M part 4: an open shortage, in the Chronicle's numbers, and what giving grain would do.
 	var sh := ValleyDeedConsequences.shortage(s, s.active_settlement_id)
@@ -211,14 +211,14 @@ func open_granary() -> Dictionary:
 		facts.append({"k": "Grain at market", "v": "%d coppers a measure" % int(sh.grain_cp)})
 		need_txt = " %d measure%s would lift the shortage." % [int(sh.measures), "" if int(sh.measures) == 1 else "s"]
 	var choices: Array = [
-		{"id": "deliver", "text": "Give your grain to the granary", "enabled": grain > 0,
+		{"id": "deliver", "text": ThemeData.word("granary.deliver", "Give your grain to the granary"), "enabled": grain > 0,
 			"hint": ("You carry %d measure%s of grain." % [grain, "" if grain == 1 else "s"] if grain > 0 else "You carry no grain. The market sells it by the measure.") + need_txt},
-		{"id": "burn", "text": "Set the thatch alight", "enabled": not burned,
+		{"id": "burn", "text": ThemeData.word("granary.burn", "Set the thatch alight"), "enabled": not burned,
 			"hint": "Fire is a deed. Whoever sees it will remember it, and so will the price of bread."},
 	]
 	_card_kind = "granary"
 	_ensure_card()
-	return _card.present({"title": "The Tithe Granary", "subtitle": s.settlement_name(),
+	return _card.present({"title": ThemeData.word("granary.title", "The Tithe Granary"), "subtitle": s.settlement_name(),
 		"body": body, "facts": facts,
 		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
@@ -239,10 +239,10 @@ func open_board() -> Dictionary:
 		notice = {"title": "Proclamation, %s" % String(p.date), "text": String(p.text)}
 	for p2: Dictionary in bd.proclamations.slice(1, 3):
 		facts.append({"k": String(p2.date), "v": String(p2.title) + (" (settled by others)" if String(p2.kind) == "moot" else "")})
-	var body := "Notices are nailed one over another, the newest still white." if not rows.is_empty() else "Old nail holes and a torn corner. Nobody is asking for help today."
+	var body := ThemeData.word("board.body", "Notices are nailed one over another, the newest still white.") if not rows.is_empty() else ThemeData.word("board.empty", "Old nail holes and a torn corner. Nobody is asking for help today.")
 	_card_kind = "board"
 	_ensure_card()
-	return _card.present({"title": "The Notice Board", "subtitle": s.settlement_name(), "body": body, "facts": facts,
+	return _card.present({"title": ThemeData.word("board.title", "The Notice Board"), "subtitle": s.settlement_name(), "body": body, "facts": facts,
 		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 
 
@@ -252,10 +252,10 @@ func open_stall(keeper: int) -> Dictionary:
 	_card_kind = "stall"
 	_card_ctx = {"keeper": keeper}
 	_ensure_card()
-	return _card.present({"title": "%s's Stall" % dl.store.first_name(keeper), "subtitle": "The market square",
-		"body": "%s is busy with another customer. Coin and wares sit within easy reach." % nm,
+	return _card.present({"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
+		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm,
 		"choices": [
-			{"id": "buy_grain", "text": "Buy a measure of grain", "enabled": true, "hint": "At the market's price today."},
+			{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
 			{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
 				"hint": "Theft is a deed. Eyes in the square may be on you."},
 		], "show_hints": true, "realm_material": "forge_iron"})
@@ -331,10 +331,18 @@ func buy_grain() -> String:
 	var s := _session()
 	var price: int = s.surfaces.buy_price(&"grain")
 	var c0: int = s.surfaces.coin_of(player_slot)
-	if c0 < price:
+	var barter: bool = s.surfaces.exchange != null   # B5: the theme's exchange rule pays the stall in goods
+	if not s.surfaces.can_pay(player_slot, price):
+		if barter:
+			return ThemeSitesLedger.word("stall_cannot_pay", "You carry nothing the stall will take for it.")
 		return "A measure of grain costs %d coppers today, and your purse holds %d." % [price, c0]
 	s.surfaces.submit(player_slot, &"buy", {source = &"market", good = &"grain", qty = 1})
 	s.surfaces.flush()
+	if barter:
+		var ex: Dictionary = s.surfaces.last_exchange
+		if ex.is_empty():
+			return "The stall has no grain to spare today."
+		return ThemeSitesLedger.word("stall_bought", "You trade {give_qty} {give} for a measure.").replace("{give_qty}", ValleySurfaces._qty_words(float(ex.qty))).replace("{give}", String(ex.name))
 	if s.get(&"purse") != null:
 		s.purse.reconcile(player_slot)
 	_deeds().reconcile_purse(player_slot)

@@ -15,7 +15,12 @@ extends SceneTree
 ##   J6  its quest: at the bone lodge the interact key opens the keeper's card; its button takes the clan's work into
 ##       the journal, titled in the theme's words
 ##   J7  a quick save keeps the theme and the bartered goods; a fresh session loading it gets both back
-##   J8  the default theme ships no world_sites: nothing of this is built for it
+##   J8  the default theme ships no world_sites, exchange rule, town words or cast: nothing of this applies to it
+##   J9  the valley's market under the theme's barter rule: the stall card's button buys with goods, a sale pays goods;
+##       the coin purse does not move
+##   J10 its people: the valley cast renamed by the theme's people/names.json, kin named by its name rules
+##   J11 its words: the dialogue grammar layered over the default's (greetings are the theme's), the town's board
+##       prompt re-worded by words/town.json
 ##   godot --headless --path game --script res://themes/tests/test_b5_second_theme_journey.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -207,6 +212,57 @@ func _go() -> void:
 		"J6: at the lodge the keeper's button takes the clan's work into the journal: %s" % String(got.get("title", "")), ts.last_result)
 	card.dismiss()
 
+	# J9: the valley's own market follows the theme's exchange rule (ValleySurfaces.exchange): the stall card's button
+	# buys with goods, a sale is paid in the theme's numeraire good; no coin moves on either side
+	var sf: ValleySurfaces = v.session.surfaces
+	var dp := v._deeds_presenter()
+	var store: Object = v.session.deeds.ensure()
+	var keeper: int = store.person_by_key(&"dain_copper")
+	var pay_first: String = String((ThemeSitesLedger.exchange_rule().get("pays_with", [""]) as Array)[0])
+	var coin_m0 := sf.coin_of(0)
+	var grain0 := sf.goods_of(0, &"grain")
+	var pay0 := ledger.carried(0, pay_first)
+	dp.open_stall(keeper)
+	await _frames(2)
+	var sb := dp._card.choice_button_at(0) if dp._card != null else null
+	if sb != null:
+		sb.pressed.emit()
+	await _frames(2)
+	u.check(sf.exchange != null and sb != null and sf.goods_of(0, &"grain") == grain0 + 1 and sf.coin_of(0) == coin_m0
+		and ledger.carried(0, pay_first) < pay0 and not sf.last_exchange.is_empty(),
+		"J9: the stall card's button buys a measure with %.2f %s; the purse stays %d" % [pay0 - ledger.carried(0, pay_first), pay_first, sf.coin_of(0)], sf.last_exchange)
+	if dp._card != null:
+		dp._card.dismiss()
+	var num_id := String(ThemeRegistry.resolve_good_by_role(ledger.pack(), String((ledger.pack().get("currency", {}) as Dictionary).get("numeraire_role", "food"))).get("id", ""))
+	var num0 := ledger.carried(0, num_id)
+	sf.submit(0, &"sell", {source = &"market", good = &"grain", qty = 1})
+	sf.flush()
+	u.check(sf.goods_of(0, &"grain") == grain0 and sf.coin_of(0) == coin_m0 and ledger.carried(0, num_id) > num0,
+		"J9: selling the measure back is paid in %s (%.2f), not coin" % [num_id, ledger.carried(0, num_id) - num0])
+
+	# J10: its people: the valley's cast carries the theme's names (people/names.json `cast`)
+	var names_doc: Dictionary = DataRoot.load_json("themes/%s/people/names.json" % theme_id)
+	var want_name := String((((names_doc.get("cast", {}) as Dictionary).get("people", {}) as Dictionary).get("marta_quillfeather", {}) as Dictionary).get("name", ""))
+	var got_name: String = store.display_name(store.person_by_key(&"marta_quillfeather"))
+	u.check(want_name != "" and got_name == want_name, "J10: the hearth-keeper is %s, by the theme's people" % got_name)
+	var kin := HamletPeople.generate("hearthfolk", "given_f", 77, 3)
+	var roots: Array = ((((names_doc.get("names", {}) as Dictionary).get("rules", {}) as Dictionary).get("f_root", []) as Array)).map(func(r: Array) -> String: return String(r[0]))
+	roots.append_array((((names_doc.get("names", {}) as Dictionary).get("rules", {}) as Dictionary).get("f_short", []) as Array).map(func(r: Array) -> String: return String(r[0])))
+	u.check(roots.any(func(r: String) -> bool: return kin.begins_with(r)), "J10: kin are named by the theme's name rules (%s)" % kin)
+
+	# J11: its words: the dialogue grammar is the theme's, layered over the default's; the town's prompts are re-worded
+	var gr: Object = v.session.deeds.dialogue.grammar
+	var greet_doc: Dictionary = DataRoot.load_json("themes/%s/dialogue/greeting.json" % theme_id)
+	var line: String = gr.realise("greet.generic", {}, 11)
+	u.check(String(gr.get(&"theme_id")) == theme_id and ((greet_doc.symbols as Dictionary)["greet.generic"] as Array).has(line)
+		and gr.has_symbol("bark.fire.alarm"), "J11: the people's greeting is the theme's (\"%s\"); symbols it does not word are the default's" % line)
+	var town_words: Dictionary = (DataRoot.load_json("themes/%s/words/town.json" % theme_id) as Dictionary).get("words", {})
+	v.player_actor.global_position = Vector3(ValleyDeeds.NOTICE_BOARD_POS.x, v.world.ground_y_at(ValleyDeeds.NOTICE_BOARD_POS.x, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0) + 0.1, ValleyDeeds.NOTICE_BOARD_POS.z + 1.0)
+	v.player_actor.face_yaw = PI
+	await _frames(2)
+	var bp := v.interact_prompt()
+	u.check(bp == "[E] %s" % String(town_words.get("prompt.board", "?")), "J11: the town's board is offered in the theme's words: %s" % bp)
+
 	# J7: save and load
 	var qs: Dictionary = v.action_quick_save(true)
 	var path := v.quick_save_path()
@@ -223,7 +279,9 @@ func _go() -> void:
 
 	# J8: the default theme builds none of it
 	ThemeData.set_active(ThemeData.DEFAULT_ID)
-	u.check(ThemeSites.site_specs().is_empty() and ThemeSitesLedger.exchange_rule().is_empty(), "J8: the default theme ships no world sites and no exchange rule")
+	u.check(ThemeSites.site_specs().is_empty() and ThemeSitesLedger.exchange_rule().is_empty() and not ThemeSitesLedger.is_barter()
+		and ThemeData.word("prompt.board", "x") == "x" and ValleyPeople.themed_cast({"people": [{"key": "marta_quillfeather", "name": "n"}]}).people[0].name == "n",
+		"J8: the default theme ships no world sites, no exchange rule (its market pays coin), no town words, no cast renames")
 	ThemeData.set_active(theme_id)
 
 	launcher.return_to_menu()

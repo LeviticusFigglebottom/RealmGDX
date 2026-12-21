@@ -100,8 +100,7 @@
     },
     "game/ui/hud/calendar_season_hud.gd": {
       "noun": 14,
-      "palette": 44,
-      "path": 2
+      "palette": 44
     },
     "game/ui/hud/controls_help.gd": {
       "noun": 2,
@@ -380,17 +379,10 @@
     },
     "game/world/dungeons/site/site_dungeon_entrance.gd": {
       "noun": 3,
-      "path": 1,
       "rule": 7
     },
     "game/world/dungeons/site/site_dungeon_lights.gd": {
       "palette": 7
-    },
-    "game/world/dungeons/site/site_dungeon_planner.gd": {
-      "path": 1
-    },
-    "game/world/dungeons/site/site_dungeon_story.gd": {
-      "path": 3
     },
     "game/world/dungeons/site/site_layouts.gd": {
       "noun": 1
@@ -960,7 +952,7 @@
       }
     }
   ],
-  "total": 13062,
+  "total": 13055,
   "terms": {
     "chronicle/gdx/src/chronicle_gd.cpp": {"rule:coin": 1, "rule:heraldry": 1, "rule:liege": 1},
     "chronicle/src/animals.cpp": {"rule:horse": 1},
@@ -988,7 +980,7 @@
     "game/ui/codex/world_codex_screen.gd": {"palette:#11171c": 1, "palette:#15110d": 1, "palette:#1a2630": 1, "palette:#221912": 4, "palette:#221b16": 1, "palette:#275d38": 1, "palette:#2d4e48": 1, "palette:#3c3642": 1, "palette:#5c5044": 1, "palette:#7a2a22": 3, "palette:#7a522a": 2, "palette:#7aaed6": 1, "palette:#7ae0e8": 1, "palette:#8a641b": 1, "palette:#8e392a": 1, "palette:#9c8d74": 1, "palette:#9e7a47": 4, "palette:#e7dcc4": 1, "palette:#e8c468": 1, "palette:#f0dec0": 1, "palette:#f0e7d4": 4, "palette:#f8f1e2": 1},
     "game/ui/dev_console.gd": {"palette:#16110c": 1, "palette:#c4b69e": 1, "palette:#ede6d6": 1},
     "game/ui/hud/atlas_compass_overlay.gd": {"noun:herald": 1, "noun:parchment": 1, "noun:undead": 1, "palette:color(0.05, 0.03, 0.02, 0.55)": 1, "palette:color(0.06, 0.05, 0.04, 0.44)": 1, "palette:color(0.08, 0.10, 0.16, 0.98)": 1, "palette:color(0.10, 0.13, 0.21, 0.96)": 1, "palette:color(0.12, 0.09, 0.04)": 1, "palette:color(0.14, 0.10, 0.07)": 3, "palette:color(0.14, 0.13, 0.12)": 1, "palette:color(0.14, 0.17, 0.25)": 1, "palette:color(0.15, 0.11, 0.08, 1.0)": 1, "palette:color(0.15, 0.26, 0.44, 0.98)": 1, "palette:color(0.16, 0.30, 0.24, 0.95)": 1, "palette:color(0.32, 0.16, 0.42, 0.98)": 1, "palette:color(0.42, 0.30, 0.18)": 1, "palette:color(0.45, 0.78, 0.60, 0.95)": 1, "palette:color(0.46, 0.10, 0.11, 0.98)": 1, "palette:color(0.56, 0.24, 0.16)": 1, "palette:color(0.62, 0.84, 0.98, 1.0)": 1, "palette:color(0.68, 0.52, 0.26, 1.0)": 1, "palette:color(0.75, 0.58, 0.28, 0.95)": 1, "palette:color(0.82, 0.68, 0.36)": 1, "palette:color(0.84, 0.56, 0.34)": 1, "palette:color(0.84, 0.88, 0.96)": 1, "palette:color(0.86, 0.22, 0.18)": 1, "palette:color(0.88, 0.68, 0.32, 1.0)": 1, "palette:color(0.92, 0.88, 0.80)": 1, "palette:color(0.93, 0.88, 0.76)": 2, "palette:color(0.95, 0.42, 0.38, 1.0)": 1, "palette:color(0.95, 0.90, 0.72)": 1, "palette:color(0.95, 0.91, 0.80)": 1, "palette:color(0.96, 0.76, 0.34)": 1, "palette:color(0.98, 0.96, 0.90)": 1, "palette:color(0.98, 0.97, 0.94)": 1, "rule:crown": 1, "rule:gold": 1},
-    "game/ui/hud/calendar_season_hud.gd": {"noun:ciderfall": 1, "noun:darkmoon": 1, "noun:firstthaw": 3, "noun:frostcome": 1, "noun:haytide": 1, "noun:herald": 1, "noun:highsun": 1, "noun:leafshed": 1, "noun:reapmoon": 1, "noun:seedmoon": 1, "noun:snowend": 1, "noun:undead": 1, "palette:#0d0a14": 1, "palette:#110e18": 1, "palette:#16110c": 4, "palette:#1a3458": 1, "palette:#1f3a2e": 1, "palette:#212738": 1, "palette:#3c0e10": 1, "palette:#3e1e56": 1, "palette:#68a882": 1, "palette:#6a1618": 1, "palette:#6fa868": 1, "palette:#76b8ec": 1, "palette:#7a2a22": 1, "palette:#7c2418": 1, "palette:#7eb0d6": 1, "palette:#8c2318": 1, "palette:#8cd2ff": 1, "palette:#9e7a47": 2, "palette:#b89c5a": 1, "palette:#c4b69e": 3, "palette:#c8342a": 1, "palette:#d27a42": 1, "palette:#d4b06a": 2, "palette:#d8a848": 1, "palette:#dca846": 1, "palette:#e8685a": 1, "palette:#ede6d6": 4, "palette:#f07862": 1, "palette:#f0c254": 1, "palette:#f4c254": 1, "palette:#f5e8c4": 1, "palette:#f8f3e6": 1, "palette:#ff8a72": 1, "palette:color(0.03, 0.02, 0.01, 0.45)": 1, "path:themes/fantasy/cultures/%s.json": 1, "path:themes/fantasy/cultures/_observances.json": 1},
+    "game/ui/hud/calendar_season_hud.gd": {"noun:ciderfall": 1, "noun:darkmoon": 1, "noun:firstthaw": 3, "noun:frostcome": 1, "noun:haytide": 1, "noun:herald": 1, "noun:highsun": 1, "noun:leafshed": 1, "noun:reapmoon": 1, "noun:seedmoon": 1, "noun:snowend": 1, "noun:undead": 1, "palette:#0d0a14": 1, "palette:#110e18": 1, "palette:#16110c": 4, "palette:#1a3458": 1, "palette:#1f3a2e": 1, "palette:#212738": 1, "palette:#3c0e10": 1, "palette:#3e1e56": 1, "palette:#68a882": 1, "palette:#6a1618": 1, "palette:#6fa868": 1, "palette:#76b8ec": 1, "palette:#7a2a22": 1, "palette:#7c2418": 1, "palette:#7eb0d6": 1, "palette:#8c2318": 1, "palette:#8cd2ff": 1, "palette:#9e7a47": 2, "palette:#b89c5a": 1, "palette:#c4b69e": 3, "palette:#c8342a": 1, "palette:#d27a42": 1, "palette:#d4b06a": 2, "palette:#d8a848": 1, "palette:#dca846": 1, "palette:#e8685a": 1, "palette:#ede6d6": 4, "palette:#f07862": 1, "palette:#f0c254": 1, "palette:#f4c254": 1, "palette:#f5e8c4": 1, "palette:#f8f3e6": 1, "palette:#ff8a72": 1, "palette:color(0.03, 0.02, 0.01, 0.45)": 1},
     "game/ui/hud/controls_help.gd": {"noun:inn": 1, "noun:sword": 1, "rule:iron": 5, "rule:purse": 1},
     "game/ui/hud/hero_plates.gd": {"noun:longsword": 2, "noun:mace": 2, "noun:sword": 4, "rule:iron": 6},
     "game/ui/hud/scene_player_hud.gd": {"palette:color(0.05, 0.04, 0.03, 0.72)": 1, "rule:iron": 6},
@@ -1057,10 +1049,8 @@
     "game/world/dungeons/mission_graph.gd": {"noun:crypt": 7, "noun:goblin": 8, "rule:brass": 2, "rule:gold": 1, "rule:iron": 4},
     "game/world/dungeons/occupant_body.gd": {"noun:goblin": 4, "palette:color(0.0, 0.0, 0.0, 1.0 - smoothstep(0.)": 1, "palette:color(0.0, 0.0, 0.0, clampf((u - 0.4)": 1},
     "game/world/dungeons/site/site_dungeon_builder.gd": {"noun:bread": 1, "noun:dragon": 1, "noun:horseshoe": 3, "noun:potion": 2, "noun:undead": 1, "palette:#2a2624": 1, "palette:#34302c": 1, "palette:#3e3a35": 1, "palette:#4e2a1c": 1, "palette:#5a5650": 1, "palette:#5a96f0": 1, "palette:#5ab8d8": 1, "palette:#5c3020": 1, "palette:#6a6258": 1, "palette:#6a6660": 1, "palette:#6e3a26": 1, "palette:#7a7268": 1, "palette:#7c4430": 1, "palette:#82b2c8": 1, "palette:#8a8276": 1, "palette:#948c7e": 1, "palette:#9cc6ff": 1, "palette:#9cc8da": 1, "palette:#b8dcea": 1, "palette:#d8d4c8": 1, "rule:book": 2, "rule:brass": 4, "rule:carts": 1, "rule:forge": 1, "rule:gold": 12, "rule:iron": 22, "rule:throne": 4},
-    "game/world/dungeons/site/site_dungeon_entrance.gd": {"noun:crypt": 2, "noun:horseshoe": 1, "path:themes/fantasy/dungeons/entrances.json": 1, "rule:iron": 7},
+    "game/world/dungeons/site/site_dungeon_entrance.gd": {"noun:crypt": 2, "noun:horseshoe": 1, "rule:iron": 7},
     "game/world/dungeons/site/site_dungeon_lights.gd": {"palette:color(0.35, 0.85, 0.75)": 1, "palette:color(0.62, 0.72, 0.9)": 1, "palette:color(1.0, 0.32, 0.08)": 1, "palette:color(1.0, 0.52, 0.22)": 1, "palette:color(1.0, 0.60, 0.28)": 1, "palette:color(1.0, 0.72, 0.42)": 1, "palette:color(1.0, 0.78, 0.48)": 1},
-    "game/world/dungeons/site/site_dungeon_planner.gd": {"path:themes/fantasy/dungeons/kinds.json": 1},
-    "game/world/dungeons/site/site_dungeon_story.gd": {"path:themes/fantasy/cultures/%s.json": 1, "path:themes/fantasy/dungeons/site_text.json": 1, "path:themes/fantasy/monsters/species.json": 1},
     "game/world/dungeons/site/site_layouts.gd": {"noun:gatehouse": 1},
     "game/world/dungeons/site/site_plan_picture.gd": {"palette:color8(10, 10, 12)": 1, "palette:color8(105, 100, 92)": 1, "palette:color8(120, 10, 20)": 1, "palette:color8(120, 100, 80)": 1, "palette:color8(120, 112, 100)": 1, "palette:color8(140, 130, 110)": 1, "palette:color8(140, 180, 240)": 1, "palette:color8(150, 110, 70)": 1, "palette:color8(150, 140, 125)": 1, "palette:color8(150, 80, 200)": 1, "palette:color8(160, 90, 220)": 1, "palette:color8(170, 165, 155)": 1, "palette:color8(200, 40, 50)": 1, "palette:color8(200, 70, 20)": 1, "palette:color8(22, 20, 24)": 1, "palette:color8(220, 150, 60)": 1, "palette:color8(220, 40, 40)": 1, "palette:color8(235, 160, 30)": 1, "palette:color8(235, 200, 40)": 1, "palette:color8(240, 240, 240)": 1, "palette:color8(240, 90, 40)": 1, "palette:color8(250, 150, 30)": 2, "palette:color8(255, 255, 255)": 1, "palette:color8(255, 60, 60)": 2, "palette:color8(40, 90, 120)": 1, "palette:color8(60, 110, 220)": 1, "palette:color8(60, 160, 150)": 1, "palette:color8(60, 170, 170)": 1, "palette:color8(80, 190, 90)": 1, "palette:color8(80, 210, 230)": 1, "palette:color8(95, 90, 84)": 1},
     "game/world/fauna/fauna_ecology_sim.gd": {"path:fantasy": 1, "rule:coin": 12, "rule:quills": 1},

@@ -2724,7 +2724,7 @@ func interact_prompt() -> String:
 		"wilderness_site":
 			return "[E] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
 		"flagon_door":
-			return "[E] Enter the Sunken Flagon"
+			return "[E] %s" % ThemeData.word("prompt.flagon_door", "Enter the Sunken Flagon")
 		"settlement_service":
 			var sp: Dictionary = t.get("pt", {})
 			if String(sp.get("kind", "")) == "bed":
@@ -2733,15 +2733,15 @@ func interact_prompt() -> String:
 		"talk":
 			return "[E] Talk to %s" % String(t.get("name", "them"))
 		"deeds_board":
-			return "[E] Read the notice board"
+			return "[E] %s" % ThemeData.word("prompt.board", "Read the notice board")
 		"deeds_granary":
-			return "[E] The tithe granary"
+			return "[E] %s" % ThemeData.word("prompt.granary", "The tithe granary")
 		"deeds_stall":
-			return "[E] Trade at the stall"
+			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
 			return "[E] Go down into the %s" % String(t.get("name", "dark"))
 		"deeds_stall_shut":
-			return "[E] Look over the stall"
+			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
 		"theme_site":

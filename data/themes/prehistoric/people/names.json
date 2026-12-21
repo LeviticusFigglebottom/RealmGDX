@@ -1,0 +1,59 @@
+{
+  "format": "realm-theme-people/1",
+  "schema_version": 1,
+  "theme": "prehistoric",
+  "doc": "The theme's people (ValleyPeople.build, HamletPeople.generate; generic, no theme named in code). `names` are name rules in the cultures' format (rules, forbid, min_len, max_len) used for every culture's kin while this theme is active; `cast` renames the valley's hand-made cast by key (people: name and first; places: name). Keys it leaves out keep the default cast. Names of the Chronicle's own notables come from the compiled Chronicle and are not changed here.",
+  "names": {
+    "min_len": 3,
+    "max_len": 12,
+    "capitalize": true,
+    "forbid": [],
+    "rules": {
+      "given_m": [["<m_root><m_end>", 6], ["<m_short>", 2]],
+      "m_root": [["Tor", 1], ["Kael", 1], ["Ur", 1], ["Bor", 1], ["Ag", 1], ["Dak", 1], ["Ruk", 1], ["Hon", 1], ["Esk", 1], ["Mak", 1]],
+      "m_end": [["ak", 2], ["o", 2], ["un", 2], ["ar", 1], ["ek", 1], ["im", 1]],
+      "m_short": [["Ukko", 1], ["Tarn", 1], ["Bodo", 1], ["Ruk", 1]],
+      "given_f": [["<f_root><f_end>", 6], ["<f_short>", 2]],
+      "f_root": [["Ni", 1], ["Ama", 1], ["Sa", 1], ["Ila", 1], ["Mara", 1], ["Ke", 1], ["Lu", 1], ["Ayla", 1]],
+      "f_end": [["ra", 2], ["na", 2], ["ri", 1], ["a", 1], ["ya", 1]],
+      "f_short": [["Nira", 1], ["Esa", 1], ["Tova", 1]],
+      "family": [["<fam_a><fam_b>", 1]],
+      "fam_a": [["Red", 1], ["Two", 1], ["Long", 1], ["Flint", 1], ["Elk", 1], ["Ash", 1], ["Bone", 1]],
+      "fam_b": [["-Ochre", 1], ["-Rivers", 1], ["-Tusk", 1], ["-Hand", 1], ["-Runner", 1], ["-Spear", 1]]
+    }
+  },
+  "cast": {
+    "people": {
+      "marta_quillfeather": {"name": "Mara Hearth-Keeper", "first": "Mara"},
+      "orin_forge": {"name": "Toro the Knapper", "first": "Toro"},
+      "maelis_coin": {"name": "Ila Amber-Hand", "first": "Ila"},
+      "vela_loom": {"name": "Sana Hide-Sewer", "first": "Sana"},
+      "dain_copper": {"name": "Dakun Shell-Trader", "first": "Dakun"},
+      "tessa_road": {"name": "Tova Long-Runner", "first": "Tova"},
+      "wendel_marsh": {"name": "Old Ukko Rack-Keeper", "first": "Ukko"},
+      "harl_tenpenny": {"name": "Harn Two-Beads", "first": "Harn"},
+      "odile_vane": {"name": "Esa Drum-Speaker", "first": "Esa"},
+      "ser_aldric": {"name": "Chief Torak of the Red Ochre", "first": "Torak"},
+      "torwald_reed": {"name": "Bodo First-Spear", "first": "Bodo"},
+      "garren_pike": {"name": "Garo Night-Watcher", "first": "Garo"},
+      "lyra_fenwick": {"name": "Ayla Fen-Walker", "first": "Ayla"},
+      "rowan_ash": {"name": "Ruk Tally-Stick", "first": "Ruk"},
+      "edyth_barrow": {"name": "Keri Cairn-Builder", "first": "Keri"},
+      "bandit_cleaver": {"name": "Gorm Bone-Breaker", "first": "Gorm"},
+      "bandit_skirmisher": {"name": "Ketu of the Crag", "first": "Ketu"},
+      "bandit_marksman": {"name": "Sabe Sling-Stone", "first": "Sabe"}
+    },
+    "places": {
+      "inn": "the long hearth",
+      "market": "the trading ground",
+      "granary": "the drying racks",
+      "jail": "the pit",
+      "temple": "the drum circle",
+      "forge": "the knapping floor",
+      "farm": "the gathering slopes",
+      "cottages": "the pit-houses",
+      "crag": "the lookout rock",
+      "east_road": "the herd trail"
+    }
+  }
+}

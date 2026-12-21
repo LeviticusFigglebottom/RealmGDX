@@ -47,20 +47,41 @@ var missing_log: Array = []       # symbols that were asked for but do not exist
 static var _shared: Object = null
 
 
-## One grammar per process (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue.
+## One grammar per theme (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue. With no theme
+## given it follows the active theme (ThemeData; B5), else the pack resolver's theme: the grammar is built again only
+## when that theme changes, so under the default theme it is the one grammar it always was.
 static func shared(theme: String = "") -> Object:
-	if _shared == null:
-		_shared = load("res://dialogue/text_grammar.gd").new(theme if theme != "" else DataPacks.active_theme())
+	var want := theme if theme != "" else (ThemeData.active_id() if ThemeData.active_id() != ThemeData.DEFAULT_ID else DataPacks.active_theme())
+	if _shared == null or String(_shared.get(&"theme_id")) != want:
+		_shared = load("res://dialogue/text_grammar.gd").new(want)
 	return _shared
 
 
-func _init(theme: String = "fantasy") -> void:
+var theme_id := ""
+
+
+func _init(theme: String = "fantasy") -> void:  # theme-lint: ok (the default argument is the default theme's id)
+	theme_id = theme
 	_re_bind.compile("\\[(\\w+):#([^#]+)#\\]")
 	_re_opt.compile("\\(\\?(.*?)\\?\\)")
 	_re_sym.compile("#([^#\\s]+)#")
 	_re_var.compile("\\{([^}|]+)(?:\\|([^}]+))?\\}")
 	voice = D.data("dialogue/voice.json")
 	quirk_hooks = D.data("dialogue/quirk_hooks.json")
+	# B5 layering: a theme other than the default is read over the default theme's grammar, file by file and
+	# symbol by symbol (a theme ships only the symbols it words its own way; its lexicon is merged key by key).
+	# Under the default theme this is exactly the one folder it always read.
+	if theme != ThemeData.DEFAULT_ID and DirAccess.dir_exists_absolute(D.root().path_join("themes/%s/dialogue" % theme)):
+		_load_dialogue_dir(ThemeData.DEFAULT_ID)
+	_load_dialogue_dir(theme)
+	for cat: String in LEX_CATS:
+		var m: Variant = lexicon.get(cat, {})
+		if m is Dictionary:
+			for tok: String in m:
+				_lex_index[tok] = m[tok]
+
+
+func _load_dialogue_dir(theme: String) -> void:
 	var dir := D.root().path_join("themes/%s/dialogue" % theme)
 	# Folder list and files through the layered resolver (docs/prod/packs/DESIGN.md): a pack can add a grammar
 	# file. With nothing layered this is the same listing and the same reads as before.
@@ -71,7 +92,7 @@ func _init(theme: String = "fantasy") -> void:
 		if not (d is Dictionary):
 			continue
 		if f == "lexicon.json":
-			lexicon = d
+			lexicon = d if lexicon.is_empty() else ThemeData.merge_over(lexicon, d)
 			continue
 		var syms: Dictionary = (d as Dictionary).get("symbols", {})
 		for k: String in syms:
@@ -79,11 +100,6 @@ func _init(theme: String = "fantasy") -> void:
 			for fr in syms[k]:
 				arr.append(_norm(fr))
 			symbols[k] = arr
-	for cat: String in LEX_CATS:
-		var m: Variant = lexicon.get(cat, {})
-		if m is Dictionary:
-			for tok: String in m:
-				_lex_index[tok] = m[tok]
 
 
 static func _norm(fr: Variant) -> Dictionary:

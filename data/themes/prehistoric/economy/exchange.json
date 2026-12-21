@@ -2,7 +2,7 @@
   "format": "realm-theme-exchange/1",
   "schema_version": 1,
   "theme": "prehistoric",
-  "doc": "How this theme's people trade (ThemeSites `exchange` sites). mode barter: goods for goods at the live Chronicle's relative prices (BarterPriceEngine over theme.json goods), no currency moves. `pack` is what a newcomer carries in goods (by theme.json goods id); `offers` are the trades the keeper proposes (give `qty` of `give`, take `take`).",
+  "doc": "How this theme's people trade (ThemeSites `exchange` sites). mode barter: goods for goods at the live Chronicle's relative prices (BarterPriceEngine over theme.json goods), no currency moves. `pack` is what a newcomer carries in goods (by theme.json goods id); `offers` are the trades the keeper proposes (give `qty` of `give`, take `take`). The valley's market follows the same rule (ValleySurfaces.exchange): a buy is paid with the first good in `pays_with` that covers it, a sale is paid in the theme's numeraire good; no coin moves.",
   "mode": "barter",
   "pack": {
     "mammoth_hide": 4,
@@ -30,6 +30,18 @@
     "card_title": "The Barter Ring",
     "you_carry": "You carry",
     "nothing": "nothing to trade",
-    "trade_hint": "{give_qty} {give} for {take_qty} {take}, at today's worth"
-  }
+    "trade_hint": "{give_qty} {give} for {take_qty} {take}, at today's worth",
+    "stall_bought": "You trade {give_qty} {give} for a measure of food.",
+    "stall_cannot_pay": "You carry nothing the stall-keeper will take for it.",
+    "cannot_pay": "you carry nothing worth enough to trade for it"
+  },
+  "pays_with": [
+    "flint",
+    "mammoth_hide",
+    "smoked_meat",
+    "peat_charcoal",
+    "bone_poles",
+    "river_fish",
+    "obsidian"
+  ]
 }

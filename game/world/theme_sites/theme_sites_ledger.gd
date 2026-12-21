@@ -67,6 +67,11 @@ static func theme_ships(sub: String) -> bool:
 	return FileAccess.file_exists(DataRoot.path(ThemeData.resolve_rel(sub)))
 
 
+## A word of the theme's exchange rule (`words` in economy/exchange.json), `fallback` when it has none.
+static func word(key: String, fallback: String) -> String:
+	return String((exchange_rule().get("words", {}) as Dictionary).get(key, fallback))
+
+
 static func is_barter() -> bool:
 	return String(exchange_rule().get("mode", "")) == "barter"
 
@@ -164,6 +169,71 @@ func barter(slot: int, settlement_id: int, offer_i: int, tick: int = 0) -> Dicti
 		hist.pop_front()
 	return {"ok": true, "given": {"id": qo.give_id, "qty": qo.give_qty}, "received": {"id": qo.take_id, "qty": float(r.quote.receive_qty)},
 		"currency_exchanged": float(r.quote.currency_exchanged), "quote": r.quote}
+
+
+# ------------------------------------------------------------------ the valley's market under barter (ValleySurfaces.exchange)
+
+## What one unit of the theme's good `idx` is worth in the market's reckoning (its base price): the good whose
+## place in ValleySurfaces.BASE_PRICES matches the core good index (staple, fare, fuel, build, metal, tool, cloth,
+## luxury). A barter market weighs goods against goods by these.
+static func worth_cp(idx: int) -> float:
+	var vals: Array = ValleySurfaces.BASE_PRICES.values()
+	return float(vals[idx]) if idx >= 0 and idx < vals.size() else 0.0
+
+
+## The goods a slot pays with, in the theme's order (`pays_with` in economy/exchange.json; else by good index).
+func _pay_order() -> Array[int]:
+	var out: Array[int] = []
+	for gid: Variant in exchange_rule().get("pays_with", []):
+		var i := good_index(String(gid))
+		if i >= 0 and not out.has(i):
+			out.append(i)
+	for i in 8:
+		if not out.has(i):
+			out.append(i)
+	return out
+
+
+## The one good (by the pay order) the slot can pay `total_cp` with: {idx, qty}, or {} when none suffices.
+func _payment(slot: int, total_cp: int) -> Dictionary:
+	var inv: Dictionary = slot_state(slot)["inventory"]
+	for i: int in _pay_order():
+		var w := worth_cp(i)
+		if w <= 0.0:
+			continue
+		var need := ceilf(float(total_cp) / w * 100.0) / 100.0
+		if float(inv.get(str(i), 0.0)) + 0.0001 >= need:
+			return {"idx": i, "qty": need}
+	return {}
+
+
+func can_pay(slot: int, total_cp: int) -> bool:
+	return is_barter() and not _payment(slot, total_cp).is_empty()
+
+
+## A market buy worth `total_cp`, paid in goods: {ok, id, qty, name} or {ok: false, reason}.
+func settle_buy(slot: int, total_cp: int) -> Dictionary:
+	var pay := _payment(slot, total_cp)
+	if pay.is_empty():
+		return {"ok": false, "reason": String((exchange_rule().get("words", {}) as Dictionary).get("cannot_pay", "nothing worth enough to trade"))}
+	var inv: Dictionary = slot_state(slot)["inventory"]
+	var k := str(int(pay.idx))
+	inv[k] = maxf(0.0, float(inv.get(k, 0.0)) - float(pay.qty))
+	return {"ok": true, "id": String(ThemeRegistry.resolve_good_by_index(pack(), int(pay.idx)).get("id", "")), "qty": float(pay.qty), "name": good_name(int(pay.idx))}
+
+
+## A market sale worth `payout_cp`, paid to the slot in the theme's numeraire good (its currency's `numeraire_role`).
+func settle_sell(slot: int, payout_cp: int) -> Dictionary:
+	var cur: Dictionary = pack().get("currency", {})
+	var g := ThemeRegistry.resolve_good_by_role(pack(), String(cur.get("numeraire_role", "food")))
+	var idx := int(g.get("index", 0)) if not g.is_empty() else 0
+	var w := worth_cp(idx)
+	if w <= 0.0 or payout_cp <= 0:
+		return {"ok": false, "reason": "nothing offered"}
+	var qty := floorf(float(payout_cp) / w * 100.0) / 100.0
+	var inv: Dictionary = slot_state(slot)["inventory"]
+	inv[str(idx)] = float(inv.get(str(idx), 0.0)) + qty
+	return {"ok": true, "id": String(g.get("id", "")), "qty": qty, "name": good_name(idx)}
 
 
 # ------------------------------------------------------------------ save (PLYR subsystem `theme_sites`)
