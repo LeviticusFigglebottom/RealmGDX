@@ -75,4 +75,5 @@ test only; **D** a debug key only; **-** missing.
 
 ## After (filled in per part)
 
-See the part docs in this folder and `docs/cloud/STATUS_Y.md` on `claude/cloud-hub`.
+See the part docs in this folder and `docs/cloud/STATUS_Y.md` on `claude/cloud-hub`. Parts 3 and 4 (places outside
+towns, hunting grounds and nests): `PLACES.md`, section "REACH after rows".
