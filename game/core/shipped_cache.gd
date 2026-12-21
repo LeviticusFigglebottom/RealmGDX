@@ -23,6 +23,8 @@ const MANIFEST := "manifest.json"
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
 ## Folders under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never shipped).
 const DATA_SKIP := ["themes/fantasy/dungeons"]   # theme-lint: ok (a folder left out of the cache key, not theme content read)
+## Files under DATA_DIRS that no shipped generator reads: the town's talk (cloud P, presentation lines only).
+const DATA_SKIP_FILES := ["themes/fantasy/dialogue/town.json"]   # theme-lint: ok (a file left out of the cache key)
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -86,7 +88,7 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 	if d == null:
 		return
 	for f: String in d.get_files():
-		if f.ends_with(".json"):
+		if f.ends_with(".json") and not DATA_SKIP_FILES.has(rel.path_join(f)):
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
 		if DATA_SKIP.has(rel.path_join(sub)):
