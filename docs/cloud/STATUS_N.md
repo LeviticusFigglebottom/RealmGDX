@@ -8,7 +8,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | --- | --- | --- | --- | --- | --- |
 | reach audit | `claude/cloud-n-reach` | - | in progress (subagent) | - | - |
 | 1 land (farm, livestock, hunt, fish, mine) | `claude/cloud-n-land` | `9e004670` | part done, awaiting integration merge | e2e 45/45, unit 17/17 (4 planted faults), lints 0, save_audit OK, mod_lint 169/169 after registry fix; full data_tools_ci rerun pending at integration | mill race (-99,27) at 18:00 New Journey: buy rod, cast; farm strip (101,32), pen gate (120,22) by day; quarry face (15,-144); produce buyer at market cross: sell fish twice, "(glutted)", recovers after 2 nights |
-| 2 needs (off/light/full) | `claude/cloud-n-needs` | `4e3c5a30` | WIP pushed | - | - |
+| 2 needs (off/light/full) | `claude/cloud-n-needs` | `4e3c5a30` | part done, merged into `claude/cloud-n-all` (`f6cb6416`) | e2e 16/16, unit 9/9 (planted faults), data_tools_ci 70/70, overhaul OK, lints 0 | Needs: Full, green after ~12 game h: HUD "Hungry · Thirsty"; well (-8.5,6.5) prompt; Flagon serving hatch card beside the door; Edyth's step (-22.5,11.5) with Swamp Ague (drink at the cove first); day 2-3 a coughing resident |
 | 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | `f9acb29c` | WIP pushed | - | - |
 | 4 family, pets, tavern games | `claude/cloud-n-family` | `fe034cf8` | WIP pushed | - | - |
 | 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | `43ec54b7` | WIP pushed | - | - |
@@ -42,3 +42,16 @@ built from plans on the player's own land outside town and reuses whatever X lan
   not reach the Chronicle economy (valley-side discount); mining/hunting are card actions, not the voxel dig/stalk sims;
   eggs/milk sell as the one animal-food good. `test_valley_mounts` perf gate 128.9 us > 100 us under load ~11 with
   five Godots running (HorseBody only); to recheck on an idle box at integration.
+- 22:20 UTC part needs done (`ValleyNeeds`, `game/scenes/valley/n/`): with Needs: Full, drain on the living clock
+  only (exertion averaged; weather and night set warmth), bounded stamina-regen effect 0.5-1.25 (never downs or kills),
+  HUD condition-line readout only when a need matters, village well, river (unclean, may give Swamp Ague), Flagon
+  serving hatch (meal, ale, room), healer Matron Edyth Barrow (remedies via `cure_disease`), one bounded fever per
+  journey (<=2 residents, coughing resident can pass it on, ends within 4 days, no deaths). Off proven to cost
+  nothing (30 game h, digest unchanged). Removed the old per-frame full-needs tick in `living_valley.gd:1653`
+  (it ticked one game hour per real minute). Save section `valley_needs` (TRVL, mixed).
+  **PC decision:** `player.needs` default is `wet_cold` (= the brief's "light"), not off; New Journey already offers
+  Off / Wet cold / Full. Left unchanged.
+  **Found, outside N:** crossing midnight on the living clock appears to move the Chronicle a further day
+  (`ValleySession._on_p5_day` -> `advance_world_days` -> `m13_session.advance_ticks`, `valley_session.gd` ~1952).
+  Not changed; N's drains use the clock's own minutes.
+- 22:20 UTC `claude/cloud-n-all` = base + land + needs (conflicts only in the two append points, both kept).
