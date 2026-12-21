@@ -422,6 +422,22 @@
    ]
   },
   {
+   "id": "ai.land",
+   "match": "ai/land.json",
+   "collections": [
+    {
+     "path": "places",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "kind",
+      "near"
+     ]
+    }
+   ]
+  },
+  {
    "id": "ai.road_traffic",
    "match": "ai/road_traffic.json",
    "collections": [

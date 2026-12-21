@@ -1114,8 +1114,13 @@ func _sell(slot: int, good: StringName) -> Dictionary:
 	var got := s.surfaces.coin_of(slot) - c0
 	if got <= 0:
 		return {"ok": false, "line": "The buyer has no money left for that today."}
-	return {"ok": true, "qty": have, "unit": unit, "paid": got,
-		"line": "The buyer weighs it and counts out %d for %d %s (%d each)." % [got, have, ValleySurfaces.display_name(good), unit]}
+	var said := "The buyer weighs it and counts out %d for %d %s (%d each)." % [got, have, ValleySurfaces.display_name(good), unit]
+	if glut_bp(good) >= int(cfg("market").get("notice_at_bp", 1200)):
+		said += " " + line("buyer_glut") % [ValleySurfaces.display_name(good), s.surfaces.sell_price(good)]
+		s.surfaces.submit(slot, &"add_journal", {"kind": "prices", "title": "Prices: %s" % ValleySurfaces.display_name(good),
+			"body": line("glut") % ValleySurfaces.display_name(good)})
+		s.surfaces.flush()
+	return {"ok": true, "qty": have, "unit": unit, "paid": got, "line": said}
 
 
 func _toast(text: String) -> void:

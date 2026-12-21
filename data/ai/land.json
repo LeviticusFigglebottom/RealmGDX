@@ -76,6 +76,7 @@
     "short": "Your purse holds %d copper; that costs %d.",
     "spoilt": "A fish in your creel has gone off. You throw it out.",
     "glut": "%s is cheap at Belorgard's market today: the stalls are full of it.",
+    "buyer_glut": "\"%s again? Half the square is selling it today. It is %d each now, and I will not go higher until the stalls clear.\"",
     "recovered": "The market has taken up the slack: %s fetches its price again."
   }
 }

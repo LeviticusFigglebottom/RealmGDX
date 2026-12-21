@@ -332,6 +332,16 @@ func _play(lv: LivingValley) -> void:
 		"kills=%d meat %d -> %d wood=%d; last: %s" % [kills, meat0, s.surfaces.goods_of(slot, &"meat_fish"), land.stock("hunt"), String(r.get("line", ""))])
 	await _leave(land)
 
+	# MARKET again: the meat on top of the fish gluts Meat & Fish past the mark; the buyer says so, the journal has it.
+	if s.surfaces.goods_of(slot, &"meat_fish") > 0 and await _open(lv, land, "buyer"):
+		var j0 := (s.surfaces.player_state(slot).get("journal", []) as Array).size()
+		r = await _press(land, "sell:meat_fish")
+		_ok("MARKET", "a second sale past the mark: the buyer answers with the glut and the journal records the prices",
+			bool(r.get("ok", false)) and String(r.get("line", "")).find("Half the square") >= 0 and (s.surfaces.player_state(slot).get("journal", []) as Array).size() > j0,
+			"glut=%d %s" % [land.glut_bp(&"meat_fish"), String(r.get("line", ""))])
+		await _leave(land)
+		glut_after_sale = land.glut_bp(&"meat_fish")
+
 	# PEN
 	opened = await _open(lv, land, "pen")
 	_ok("PEN", "the pen's card opens and offers a hen", opened and land.choice_index("buy:hen") >= 0, _offered(land))
