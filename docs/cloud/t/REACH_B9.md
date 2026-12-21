@@ -46,28 +46,35 @@ Format 1 cannot be migrated without five retired C++ chunk decoders; no player f
 
 ## 3. Gamepad reach
 
-Proof: `game/tests/ui/test_pad_reach_all_screens.gd` (47+ checks, real `InputEventJoypadButton` / right-stick events
-into a sized SubViewport) with `game/polish/pad_reach_audit.gd`: from where focus lands, walk the d-pad graph (and
-"right stick, then d-pad" for long pages), list every enabled button / slider / option / text field never reached.
-Planted fault: a mouse-only button and a button boxed off by focus neighbours fail, named.
+Proof: `game/tests/ui/test_pad_reach_all_screens.gd` (Title side and Realm Ledger, 75 checks, a sized SubViewport) and
+`game/tests/ui/test_pad_reach_in_world.gd` (LivingValley: pause menu, every hub tab, Chronicle Book, Worldline, 21
+checks), both with `game/polish/pad_reach_audit.gd`: real `InputEventJoypadButton` and right-stick events only. From
+where focus lands it walks the d-pad graph (and "right stick, then d-pad" for long pages), lists every enabled button,
+slider, option list, text field never reached, and fails any reached slider or option list that the d-pad cannot step.
+Planted faults (P4): a mouse-only button, a button boxed off by focus neighbours, a bare slider, a bare option list.
+Buttons are pressed by A through Godot's own ui_accept (A is bound to it; `test_pad_pages` presses A on each page kind);
+the audit does not press every button (several start a journey or quit).
 
-| Screen | Reached by pad | Closed by pad | Notes |
+| Screen | Reached by pad (before B9 -> now) | Closed by pad | Fix |
 |---|---|---|---|
-| Title | yes (was NO: nothing took focus) | n/a | fixed: PadNav on each Title window |
-| New Journey, Your realm | yes (Begin Journey / Next were NO) | B to Title | fixed: footer row keeps left/right |
-| New Journey, Where you begin | yes (rows below the fold were NO) | B steps back | Back exempt: B does it |
-| New Journey, Advanced | yes (31 of 45 were NO) | B | fixed: follow_focus |
-| Load Journey (with a save) | yes | B | |
-| Credits, World Codex, Co-op | see test output | B | |
-| Settings, all 5 tabs | yes | B | RB/LB turn tabs |
-| Mod Manager | yes | B | |
-| Character creator, 4 pages | yes (look page 46 of 78 were NO) | B steps back (MainMenu) | fixed: follow_focus |
-| Realm Ledger, all 30 pages | yes (journal, workshop: far rows by right stick then d-pad) | B | |
-| Hub tabs, Chronicle Book, Worldline, cards, notice board, talk | gated by `test_pad_pages` (73 checks, unchanged, green) | B | not walked exhaustively |
-| Pause menu | Start opens, d-pad reaches Settings (`test_accessibility_live_reach`) | B | |
+| Title | none took focus -> all 9 | n/a | PadNav on each Title window |
+| New Journey, Your realm | Begin Journey, Next, Reroll, seed out of reach -> all 22 | B to Title | footer row neighbours; follow_focus |
+| New Journey, Where you begin | 3 of 12 -> all (Back exempt: B does it) | B steps back | follow_focus |
+| New Journey, Advanced | 14 of 45 -> all; sliders and option lists now step | B | follow_focus; PadControls |
+| Load Journey (with a save), Credits, World Codex, Co-op | all | B | PadNav |
+| Settings, all 5 tabs (Title and pause) | rows all reached, but no slider or option list could be changed by pad -> all step | B | PadControls |
+| Mod Manager | all | B | |
+| Character creator, 4 pages | Appearance 32 of 78, two pages short by one -> all | B steps back | follow_focus |
+| Realm Ledger, all 30 pages | journal, workshop short -> all (far rows by right stick, then d-pad) | B | follow_focus |
+| Pause menu | all 9 | B | |
+| Hub: inventory, map, market, crafting, chronicle, character, companions, council, crime, journal | inventory Pack/Unequip, journal hint level, crafting + out of reach -> all | B | hub follow_focus and nearest-control fallback; crafting -/+ neighbours |
+| Chronicle Book, Worldline | all | B | |
+| Dialogue (talk), cards, notice board | gated by `test_pad_pages` (73 checks, green) | B | not walked exhaustively |
 
-Root cause of most gaps: Godot's d-pad focus search skips controls clipped out of view in a ScrollContainer, and no
-ScrollContainer in the game had `follow_focus`. PadNav now turns it on for every scroll container of its page.
+Root causes: (1) Godot's d-pad focus search skips controls clipped out of view in a ScrollContainer, and no
+ScrollContainer in the game had `follow_focus`; (2) in this engine build a d-pad press on a focused Slider or inside an
+OptionButton's popup does nothing (a key press does), so the press moved focus away; (3) a few rows where the geometric
+search jumps to another pane.
 
 ## 4. Accessibility options
 
@@ -84,6 +91,10 @@ Proof: `game/tests/ui/test_accessibility_live_reach.gd` (LivingValley, pad only:
 | Hold / toggle (sprint, crouch, attack, block, yield, radial) | yes / yes (Controls) | yes: InputBinder sync on change | yes |
 | Key / pad rebinding | Controls tab rows | not driven here (rebind capture needs raw device events) | binder file |
 
+Before B9, every slider here (text size, UI scale, volumes, sensitivity, FOV) and the colour-blind choice could not be
+changed with a pad at all (section 3, cause 2). The colour-blind palette is read every frame the world runs, so it
+switches as the pause menu closes.
+
 UI scale applies one factor per window: with several local players on one screen, the window takes the local slot's.
 
 ## 5. What the PC must photograph (real GPU)
@@ -93,15 +104,20 @@ UI scale applies one factor per window: with several local players on one screen
    from Advanced to Begin Journey and Next.
 3. New Journey, Advanced: d-pad to the bottom knob rows; the scroll follows.
 4. Character creator, Appearance page: d-pad down to the voice rows ("Hear it", the steppers).
-5. Settings, Display: UI scale at 0.75, 1.0, 1.5, 2.0 on the Title and in the valley (HUD, pause menu, ledger): nothing
+5. Settings with a pad only: d-pad right on Text size, UI scale and a volume slider steps it; d-pad right on
+   Colour-blind cues steps the choice; A on it steps to the next choice (the mouse still opens the list).
+6. Settings, Display: UI scale at 0.75, 1.0, 1.5, 2.0 on the Title and in the valley (HUD, pause menu, ledger): nothing
    clipped, nothing off-screen, the safe frame kept. This is new behaviour; it has only been read headless.
-6. Realm Ledger, Workshop page: right stick down, then d-pad, reaches the reserved crafts at the bottom.
-7. Load Journey with a playtest-2026-12-18 save on the shelf (copy the fixture, gunzipped, to `user://saves/<w>/`): the
+7. Realm Ledger, Workshop page: right stick down, then d-pad, reaches the reserved crafts at the bottom.
+8. Hub with a pad: Inventory, select an item, d-pad right reaches Pack / Unequip; Journal, d-pad right along the tabs
+   reaches the hint buttons; Crafting, - then + on the folds row.
+9. Load Journey with a playtest-2026-12-18 save on the shelf (copy the fixture, gunzipped, to `user://saves/<w>/`): the
    card reads well, Load works, the valley opens on the saved day.
 
 ## 6. Left
 
 - English literals on the screens in L10N-GAP-1..3 (PC lane: port to `t()` keys; the allow-list shrinks as they go).
-- The hub tabs, Chronicle Book, Worldline and cards are pad-gated by `test_pad_pages` but not walked exhaustively.
+- Dialogue, the interaction cards and the notice board are pad-gated by `test_pad_pages` but not walked exhaustively.
+- Other OptionButton / Slider builders (inn and hamlet pause menus, legacy scenes) are not wired to PadControls.
 - Rebinding by pad (capture of a new button) is not driven headless.
 - Per-player UI scale on a shared split screen.

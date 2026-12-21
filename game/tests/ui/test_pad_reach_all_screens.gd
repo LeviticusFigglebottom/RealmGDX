@@ -292,5 +292,12 @@ func _planted() -> void:
 		stuck3.append(String(c.name))
 	stuck3.sort()
 	_ok(stuck3 == ["BareOption", "BareSlider"], "P4 planted: an option list the d-pad cannot step fails, a wired one passes (%s)" % str(stuck3))
+	# A on a wired option list steps to the next choice and leaves the list closed (the d-pad cannot drive it).
+	var wob := vb.find_child("WiredOption", true, false) as OptionButton
+	wob.select(2)
+	wob.grab_focus()
+	await _frames(2)
+	await _pad(JOY_BUTTON_A)
+	_ok(wob.selected == 0 and not wob.get_popup().visible, "P4 a wired option list: A steps to the next choice, wrapping, list closed (selected=%d)" % wob.selected)
 	win.queue_free()
 	await _frames(2)
