@@ -173,13 +173,23 @@ func _uw_call(slot: int, op: Callable) -> Dictionary:
 	var c := cc(slot)
 	if c == null:
 		return {"ok": false, "error": "no_crime_models"}
-	var before := purse(slot)
-	c.underworld.coin_by_slot[slot] = before
+	reconcile(slot)
 	var r: Dictionary = op.call(c.underworld)
-	var delta := int(c.underworld.coin_by_slot.get(slot, before)) - before
-	if delta != 0:
-		pay(slot, delta)
+	reconcile(slot)
 	return r
+
+
+## ValleyPurse mirrors the crime models' coin (TrialSim and UnderworldSim coin_by_slot): before an op the mirrors
+## hold the purse, after it what the op moved is carried into the purse (and every other mirror) once.
+func reconcile(slot: int) -> int:
+	var s := session
+	var pv: Variant = s.get(&"purse") if s != null else null
+	if pv is ValleyPurse:
+		(pv as ValleyPurse).reconcile(slot)
+	var d := deeds()
+	if d != null and d.has_method(&"reconcile_purse"):
+		d.call(&"reconcile_purse", slot)
+	return purse(slot)
 
 
 # ------------------------------------------------------------------ witnesses and the disguise
@@ -307,6 +317,28 @@ func answer(slot: int, ev: int) -> int:
 	return c.trials.resolve_crimes(slot, _crime_ids_for(slot, ev))
 
 
+func answer_all(slot: int) -> int:
+	var c := cc(slot)
+	var s: Object = store()
+	if c == null or s == null:
+		return 0
+	var ids: Array = []
+	for ch: Dictionary in open_charges(slot):
+		ids.append(int(ch.crime_id))
+	var removed := c.trials.resolve_crimes(slot, ids)
+	var pid := int(deeds().call(&"person_of", slot))
+	var evs: Array = s.events.keys()
+	evs.sort()
+	for ev: int in evs:
+		var e: Dictionary = s.events[ev]
+		if int(e.get("kind", -1)) != E.event_kind(&"Deed") or (e.actors as Array).is_empty() or int(e.actors[0][0]) != pid:
+			continue
+		var dk := int(e.get("deed_kind", -1))
+		if dk >= 0 and dk < E.DEED_KINDS.size() and Judge.is_crime(E.DEED_KINDS[dk]):
+			PeopleSim._close_warrant(s, ev)
+	return removed
+
+
 func bounty(slot: int) -> int:
 	var c := cc(slot)
 	return int(c.trials.bounty_by_slot.get(slot, 0)) if c != null else 0
@@ -355,7 +387,9 @@ func on_arrest(slot: int, r: Dictionary) -> Dictionary:
 			answer(slot, cause)
 			return {"ok": true, "fined": int(r.get("fine", 0))}
 		"jailed":
-			answer(slot, cause)
+			# Going quietly answers every charge the watch holds: each crime of the player Belorgard remembers is
+			# dealt with (no guard takes a warrant for it after) and every open bounty is lifted.
+			answer_all(slot)
 			var hours := clampi(int(r.get("fine", 20)) / 2, SENTENCE_MIN_H, SENTENCE_MAX_H)
 			return start_sentence(slot, hours, "taken by %s of the watch" % String(g.get("guard_name", "the watch")), cause)
 	return {"ok": false}
@@ -690,8 +724,7 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		return {"ok": false, "error": "serving"}
 	c.disguise.clear_disguise(slot)             # you give your name and show your face
 	var wit := court_witnesses(slot)
-	var before := purse(slot)
-	c.trials.coin_by_slot[slot] = before
+	var before := reconcile(slot)
 	var b: Dictionary = c.trials.begin_trial(slot, JURISDICTION, magistrate(), wit, [], "surrender", now_tick())
 	if not bool(b.get("ok", false)):
 		return {"ok": false, "error": String(b.get("error", "")), "line": "The court will not hear you today."}
@@ -702,10 +735,12 @@ func stand_trial(slot: int, guilty: bool) -> Dictionary:
 		return {"ok": false, "error": String(r.get("error", ""))}
 	var dk: Dictionary = r.docket
 	var verdict := String(dk.verdict)
-	var fine := mini(int(dk.get("fine_paid_cp", 0)), BOUNTY_CAP_CP)
-	if fine > 0:
-		pay(slot, -fine)
-	c.trials.coin_by_slot[slot] = purse(slot)
+	# TrialSim took the fine from its coin, which the purse mirrors; never more than the cap.
+	var fine := before - reconcile(slot)
+	if fine > BOUNTY_CAP_CP:
+		pay(slot, fine - BOUNTY_CAP_CP)
+		fine = BOUNTY_CAP_CP
+	fine = maxi(0, fine)
 	# The court answered these crimes: the watch's warrants for them close (every guard counts them dealt with).
 	var s: Object = store()
 	var closed := 0

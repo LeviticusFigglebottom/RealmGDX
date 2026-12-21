@@ -100,9 +100,14 @@ func _rest() -> int:
 
 
 ## Waits (real frames on the living clock) for a manned stall that `want` accepts. {i, front, keeper} or {}.
-func _manned_stall(want: Callable, timeout_s := 180.0) -> Dictionary:
+func _manned_stall(want: Callable, timeout_s := 240.0) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
+	var seen := {}
 	while float(Time.get_ticks_msec() - t0) / 1000.0 < timeout_s:
+		var mod := life().minute_of_day(v)
+		if mod < 7 * 60 + 40 or mod >= 17 * 60:
+			await _frames(10)
+			continue
 		var obs: Array = dp().observers()
 		var y := v.player_actor.global_position.y
 		var n := int(_places().call(&"anchor_count", "market", "stall_front"))
@@ -118,8 +123,11 @@ func _manned_stall(want: Callable, timeout_s := 180.0) -> Dictionary:
 				row["score"] = sc
 				best = row
 		if not best.is_empty():
-			return best
-		await _frames(10)
+			# The same keeper behind the same stall on two looks a moment apart (not just passing by).
+			if int(seen.get("i", -1)) == int(best.i) and int(seen.get("keeper", 0)) == int(best.keeper):
+				return best
+			seen = best
+		await _frames(30)
 	return {}
 
 
@@ -145,18 +153,53 @@ static func _near(st: Dictionary, r: float) -> int:
 
 ## Walks to the stall, faces its keeper, opens the stall card and presses `choice`. Returns the deed record or {}.
 func _at_stall(st: Dictionary, choice: String) -> Dictionary:
-	await LJ.walk_to(self, v, st.front, 0.2)
-	LJ.face(v, _keeper_pos(st))
+	var kp := _keeper_pos(st)
+	await LJ.walk_to(self, v, st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.0)
+	LJ.face(v, kp)
 	await _frames(1)
 	var n0: int = v.session.deeds.log.size()
 	await LJ.press(self, v, &"interact")
 	await _frames(1)
 	if not (choice in LJ.card_ids(v)):
-		print("  stall card: %s, prompt %s" % [str(LJ.card_ids(v)), LJ.prompt(v)])
+		print("  stall card: %s, prompt %s, player %s, front %s" % [str(LJ.card_ids(v)), LJ.prompt(v), str(v.player_actor.global_position), str(st.front)])
+		for o: Dictionary in dp().observers():
+			if int(o.id) == int(st.keeper):
+				print("    keeper now %s %s/%s" % [str(o.pos), String(o.get("activity", "")), String(o.get("phase", ""))])
 		dp().close_card()
 		return {}
+	if choice == "steal":
+		var dl: ValleyDeeds = v.session.deeds
+		var obs: Array = dp().observers()
+		var pp := v.player_actor.global_position
+		var agent := dl.person_of(slot)
+		var w_los: Array = CrimeWitness.witnesses(dl.store, agent, int(st.keeper), pp, obs, dp()._los)
+		var w_no: Array = CrimeWitness.witnesses(dl.store, agent, int(st.keeper), pp, obs)
+		var w_len: Array = CrimeWitness.witnesses(dl.store, agent, int(st.keeper), pp, obs, Callable(), "omniscient")
+		print("  witnesses at %s: los %d, no-los %d, all %d" % [str(pp), w_los.size(), w_no.size(), w_len.size()])
+		for o: Dictionary in obs:
+			var d := Vector2(o.pos.x - pp.x, o.pos.z - pp.z).length()
+			if d < 20.0:
+				print("    %s d=%.1f facing-dot=%.2f los=%s %s" % [String(o.key), d, Vector2(o.facing.x, o.facing.z).dot(Vector2(pp.x - o.pos.x, pp.z - o.pos.z).normalized()), str(dp()._los(o.pos, pp)), String(o.get("activity", ""))])
 	await _press_card(choice)
 	return v.session.deeds.log[-1] if v.session.deeds.log.size() > n0 else {"pressed": true}
+
+
+## Lifts from stalls until someone sees it (whether a bystander notices is drawn once per person and hour, so each
+## try goes to another manned stall, the best placed first). Returns the last deed record.
+func _named_theft(first: Dictionary) -> Dictionary:
+	var rec := await _at_stall(first, "steal")
+	var tried := {int(first.i): true}
+	for _try in 6:
+		if not (rec.get("witnesses", []) as Array).is_empty():
+			break
+		var nxt := await _manned_stall(func(r: Dictionary) -> float: return -1.0 if tried.has(int(r.i)) else float(_near(r, 4.0) * 10 + _near(r, 10.0)), 30.0)
+		if nxt.is_empty():
+			tried.clear()
+			await _frames(60)
+			continue
+		tried[int(nxt.i)] = true
+		rec = await _at_stall(nxt, "steal")
+	return rec
 
 
 func _walk_use(at: Vector3, stop := 1.0) -> String:
@@ -184,17 +227,14 @@ func _run() -> void:
 	# ---- LW1-LW3: morning, a stall, a named theft ----
 	var slept := await _rest()
 	_gate("LW1", slept >= 6 * 60, "a night at the Flagon runs the clock on", "%d min, now %02d:%02d" % [slept, posmod(tick(), 1440) / 60, posmod(tick(), 1440) % 60])
-	var st := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 10.0)))
+	var st := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 4.0) * 10 + _near(r, 10.0)))
 	if not _gate("LW2", not st.is_empty(), "a market stall opens with its keeper behind it", "stall %s" % str(st.get("i", -1))):
 		await _end(j, base_orphans)
 		return
-	var rec := {}
-	for _try in 3:
-		rec = await _at_stall(st, "steal")
-		if not (rec.get("witnesses", []) as Array).is_empty():
-			break
+	var rec := await _named_theft(st)
 	var b1 := law().bounty(slot)
 	var stolen1 := law().stolen_goods(slot).size()
+	print("  purse after the theft: %d" % purse())
 	_gate("LW3", not (rec.get("witnesses", []) as Array).is_empty() and bool(rec.get("identified", false)) and b1 >= ValleyLaw.FINE_MIN_CP and b1 <= ValleyLaw.BOUNTY_CAP_CP and stolen1 >= 1,
 		"the theft is witnessed and named: a bounty, wares marked stolen", "witnesses=%d bounty=%d stolen=%d hue=%s" % [(rec.get("witnesses", []) as Array).size(), b1, stolen1, str(rec.get("hue_and_cry", ""))])
 
@@ -306,12 +346,8 @@ func _run() -> void:
 	await _walk_use(fence_at, 1.2)
 	await _press_card("take_off")
 	var undisguised := not law().disguised(slot)
-	var st3 := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 10.0)))
-	var rec3 := {}
-	for _try in 3:
-		rec3 = await _at_stall(st3, "steal") if not st3.is_empty() else {}
-		if not (rec3.get("witnesses", []) as Array).is_empty():
-			break
+	var st3 := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 4.0) * 10 + _near(r, 10.0)))
+	var rec3: Dictionary = await _named_theft(st3) if not st3.is_empty() else {}
 	var b16 := law().bounty(slot)
 	_gate("LW16", undisguised and bool(rec3.get("identified", false)) and b16 > 0, "undisguised, the next theft is named and posts a bounty", "bounty %d" % b16)
 
