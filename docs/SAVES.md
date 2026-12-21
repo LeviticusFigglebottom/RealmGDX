@@ -143,6 +143,12 @@ chunk (§15.1).
 | `RSCH` | Region-tier schedule overrides (the closed-form schedule itself is never stored) | world | proposed |
 | `END_` | terminator: chunk count and its own offset | — | proposed |
 
+Plots against a ruler (SIM_CONTRACT §20.12, 2026-12-21) add no chunk: a player's plot is an `SK_PLOT` row of `SITU`
+that also fills `wanting[1]` (the claimant), `wanting[2]` (the organiser), `subjects[1..2]` (players in prison),
+`due` (their release) and `close_event` (their sentence); members carry `PERS.plot`. `PlotDesk`
+(`game/world/realm/plot_desk.gd`) saves nothing: its last result per slot is a view, and a price on a slot's head
+reaches `TrialSim` (saved with the hub's crime state) as a bounty.
+
 **Rules for the chunks:**
 
 - **Order.** Chunks follow §15.2 table order, then the proposed chunks in the order above, then `END_`.
