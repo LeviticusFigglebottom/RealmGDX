@@ -190,9 +190,9 @@ func _skull() -> void:
 	# The profile (the owner: faces "look off at a few angles"; from the side they read as a plane with a nose nub). A
 	# face in profile is brow, the dip at the root of the nose, the nose, the mouth standing a little forward, the
 	# chin: each of them stands off the plane of the cheeks.
-	var cz := (2.42 if not (fem or child) else (2.24 if fem else 2.08)) + jut
+	var cz := (2.34 if not (fem or child) else (2.18 if fem else 2.06)) + jut
 	o.ell(HEAD, skin, v(0, chin_y + 0.3, cz), Vector3(cr * 1.35, 0.5, 0.62), {k = 0.5})
-	o.ell(HEAD, skin, v(0, chin_y - 0.22, cz - 1.0), Vector3(cr * 1.5, 0.36, 0.95), {k = 0.35, shade = 0.2})        # under the chin the throat runs back into the neck
+	o.ell(HEAD, skin, v(0, chin_y - 0.08, cz - 1.0), Vector3(cr * 1.5, 0.34, 0.9), {k = 0.3, shade = 0.2})        # under the chin the throat runs back into the neck
 	o.ell(HEAD, skin, v(0, 2.2, 2.2), Vector3(1.05 * w, 0.62, 0.5 if not child else 0.42), {k = 0.6})       # the mouth's own forward curve
 	if not child:
 		o.ell(HEAD, skin, v(0, 1.8, 2.98), Vector3(0.75, 0.17, 0.3), {mode = FigureOps.CUT, k = 0.35})       # the dip under the lip, which makes the chin a chin
