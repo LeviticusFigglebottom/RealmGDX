@@ -78,7 +78,7 @@ needs digest unchanged, 0 minutes drained, regen 24.00 -> 24.00, no prompt at th
 
 ## Still missing / open
 
-- Own bed: the player's home and bed belong to the building part; `after_sleep` is the hook a bed should call.
+- Own bed: wired on `claude/cloud-n-all`: `ValleyHomestead.sleep_at_home` (own bed or camping on the plot) calls `ValleyNeeds.after_sleep`.
 - Inside the Flagon (inn scene): no needs prompts there; time spent inside is drained on return (clock move).
 - Campfires away from the hearth, clothing insulation, cleanliness/washing places: not offered.
 - `light` is not a separate option in New Journey (it is "Wet cold"); renaming the option label is a menu call.

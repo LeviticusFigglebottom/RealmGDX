@@ -924,6 +924,7 @@ func sleep_at_home(slot: int, camp := false) -> Dictionary:
 	var res := {"ok": true, "line": word("camped" if camp else "slept")}
 	if host != null and slot == _slot():
 		res["clock"] = ValleyOrientation.after_rest(host, before)
+		ValleyNeeds.of(host).after_sleep(slot, before)  # lane N: own bed or camp rests player.needs = full like the inn
 		if host.has_method(&"request_valley_autosave"):
 			host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_SLEEP, word("home_sub"), true)
 	return res
