@@ -7,8 +7,8 @@
 | 1. Cold presets keep their people | claude/cloud-v-work | 755b7046 | fixed, soak pending | goldens 6/6 OK, lint ok | - |
 | 2. Shattered provinces fire reach | claude/cloud-v-work | - | within band with living models (see log); full soak pending | - | - |
 | 3. world_sites_test v2 failures | claude/cloud-v-work | 3f93dc7d | fixed (cause: cwd), CI gate (4h) | world_sites_test 0 failures (25 checks) | - |
-| 4. 6/6 on v2 (WORLD_VITALITY) | claude/cloud-v-work | - | baseline soak running | - | - |
-| 5. Map: stripes, islands, roads, cultures | claude/cloud-v-map | - | in progress (subagent) | - | PNGs under docs/prod/worldgen/pics/ when done |
+| 4. 6/6 on v2 (WORLD_VITALITY) | claude/cloud-v-work | bc78c543 | soak on merged map running | - | - |
+| 5. Map: stripes, islands, roads, cultures | claude/cloud-v-map (merged into cloud-v-work bc78c543) | 5fdba83e | done, judge pictures | goldens 6/6 + long 18/18, lint ok, world_sites 0 fail; gdx road export NOT compiled | docs/prod/worldgen/pics/v2_map_layers_{before,after}.png, v2_map_huge_before_after.png, v2_map_presets_after.png; AUDIT.md 'Map v2, organic and distinct'; roads read as right-angle steps |
 
 ## Log
 
@@ -38,3 +38,13 @@
   share by 0.008 (stage3 binary) / 0.006 (755b7046) against a 2 SE limit of 0.045-0.061. With the old auto economy it
   misses narrowly (0.056 vs 0.055): the amplifier was burnt towns that could not rebuild, which C22's rebuild-by-hand
   (living economy) already bounds. Confirming in the full soak.
+- 21:50 UTC, baseline soak (stage3 032c6256, v2 + living politics + living economy, probes): 3 of 6. dark_age misses
+  event_rate, pop (seeds 5, 7); frontier_colonies misses the player probe's top share (all seeds), eff_realms, event_rate,
+  pop, top_share; shattered_provinces misses the player probe's top share (all seeds; the fire probe is within band).
+- Part 5 merged (bc78c543): climate axis tilted and warped, meso noise, envelope jitter, warped patch lattices; lobed
+  continents/islands with bays, multi-lobe archipelago islands; roads by caravan use (`Map::road`, A*, pure view) with
+  a `road` layer (chronicle/gdx/src/chronicle_gd.cpp, not compiled here: PC rebuilds DLLs); cultures homed on biomes.
+  Numbers in docs/prod/worldgen/AUDIT.md: band (one-axis biome predictability) 0.41-0.47 -> 0.30-0.42, temperature
+  R2 against a straight axis 0.95-0.98 -> 0.83-0.90, settlements in their culture's homeland biome 7-21% -> 44-55%.
+  This changes v2 siting, so part 4's soak runs on the merged map. On it, the player probe: shattered top-share shift
+  0.027 (limit 0.048), frontier 0.076 (limit 0.130).
