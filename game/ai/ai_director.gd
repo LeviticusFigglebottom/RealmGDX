@@ -81,6 +81,9 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 	var rw: Variant = (ses_rw as Object).get(&"realm_watch") if ses_rw is Object and is_instance_valid(ses_rw) else null
 	if rw is Object and rw != null:
 		table.absent = (rw as Object).get(&"absent_keys")
+	# The crisis the town feels (TownPressure reasons on Belorgard's PersonStore) moves people: town_acts.
+	if ses_rw is Object and is_instance_valid(ses_rw):
+		table.town_source = weakref(ses_rw)
 
 	var culture := String(world.get(&"culture_id")) if world != null else "hearthfolk"
 	if visuals:
