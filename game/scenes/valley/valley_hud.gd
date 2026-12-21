@@ -1416,6 +1416,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		cond_parts.append("Chilled")
 	elif float(nst.get("wetness", 0.0)) >= 45.0:
 		cond_parts.append("Soaked")
+	cond_parts.append_array(ValleyNeeds.hud_parts(get_parent(), active_slot))  # lane N needs: hungry, thirsty, weary, fever
 
 	var in_combat := false
 	var sprinting := false
