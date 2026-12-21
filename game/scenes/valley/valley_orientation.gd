@@ -44,6 +44,7 @@ var _bought_seen := -1
 var _beat_sig := ""
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
+const PRINTED_KEYS := {"BACKSLASH": "\\", "SEMICOLON": ";", "APOSTROPHE": "'", "COMMA": ",", "PERIOD": ".", "SLASH": "/", "MINUS": "-", "EQUAL": "="}
 var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
 var _road_applied := false              # VISION P2: the journey's way to begin answered the start choice (once)
@@ -249,8 +250,13 @@ func way_offer() -> Dictionary:
 	var fill := func(t: String) -> String:
 		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
 			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
-	return {"title": String(w.get("title", "")), "body": fill.call(String(w.get("body", ""))), "told": String(w.get("act", "")),
+	return {"title": String(w.get("title", "")), "body": _one_lord(fill.call(String(w.get("body", "")))), "told": String(w.get("act", "")),
 		"told_hint": fill.call(String(w.get("hint", "")))}
+
+
+## "You answer to Njal. Njal the ruler expects..." names one lord twice: "You answer to Njal, who expects...".
+static func _one_lord(t: String) -> String:
+	return RegEx.create_from_string("You answer to ([^.]+)\\. \\1(?: the [a-z]+)? ").sub(t, "You answer to $1, who ")
 
 
 ## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
@@ -268,7 +274,7 @@ func road_offer() -> Dictionary:
 		if part.strip_edges() != "":
 			body = (body + " " if body != "" else "") + part.strip_edges()
 	base["title"] = String(tk.get("title", base.get("title", "")))
-	base["body"] = _walked_names(body)
+	base["body"] = _one_lord(_walked_names(body))
 	for k: String in ["begin", "begin_hint", "skip"]:
 		base[k] = String(tk.get(k, base.get(k, "")))
 	base["skip_hint"] = place_duty(place)
@@ -682,7 +688,10 @@ func _bound_name(binder: InputBinder, act: String) -> String:
 	var names := PackedStringArray()
 	for k: Variant in (eff["keys"] as Array):
 		names.append(InputBinder.human_label(k))
-	return " / ".join(names).replace("BACKSLASH", "\\")      # the key as it is printed
+	var out := " / ".join(names)
+	for k: String in PRINTED_KEYS:              # the key as it is printed on the board
+		out = out.replace(k, String(PRINTED_KEYS[k]))
+	return out
 
 
 func card_beat() -> Dictionary:
