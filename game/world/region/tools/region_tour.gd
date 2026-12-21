@@ -75,9 +75,8 @@ func _run() -> void:
 		orient.choose("hide")
 		await _seconds(0.5)
 	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
-	var hud: Variant = lv.get("hud")
-	if hud is CanvasLayer:
-		(hud as CanvasLayer).visible = false
+	for cl: Node in root.find_children("*", "CanvasLayer", true, false):
+		(cl as CanvasLayer).visible = false        # pictures of the land: no HUD, no tidings
 	var cam := Camera3D.new()
 	cam.fov = 70.0
 	GraphicsQuality.see_far(cam)
