@@ -226,6 +226,7 @@ static func register_extra_ops() -> void:
 	CommandOps.register(&"court_spectacle_action", CommandOps.Route.SIM, ["spectacle", "action"])
 	CcSession.register_ops()
 	ElectionCampaignSim.register_ops()
+	StationCraft.register_ops()  # cloud W craft: the town's forge, kitchen and bench
 
 
 func _init(p_session: Object = null) -> void:
@@ -419,6 +420,12 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 		return _handle_agrarian_action(cmd)
 	if op == &"court_spectacle_action":
 		return _handle_court_spectacle_action(cmd)
+
+	if op in StationCraft.OPS:  # cloud W craft: crafting at the town's stations (game/crafting/station_craft.gd)
+		_reconcile_slot_purse(slot)
+		var sc_res := StationCraft.of(_session).handle(_session, cmd)
+		_reconcile_slot_purse(slot)
+		return sc_res
 
 	# 11. Fallback: canonical ValleySurfaces SIM commands (buy, sell, pay, rest, rent_room, work_shift, etc.)
 	var surf: Variant = _session.get("surfaces")

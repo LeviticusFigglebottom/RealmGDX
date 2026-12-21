@@ -16,7 +16,7 @@ extends SceneTree
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const PROPS := ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade",
-	"hunters_blind", "road_patrol", "wandering_minstrel"]
+	"hunters_blind", "road_patrol", "wandering_minstrel", "flagon_kitchen", "wise_bench"]   # cloud W craft: + kitchen, bench
 
 var _passed := 0
 var _failed := 0
@@ -171,6 +171,7 @@ func _close_all(sc: LivingValley) -> void:
 	sc.action_close_activity_station(false)
 	sc.action_close_wilderness_site(false)
 	sc.action_close_road_encounter(false)
+	ValleyCraftStations.of(sc).close()   # cloud W craft
 	await _frames(1)
 
 
@@ -191,6 +192,7 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 		stand.y = sc.world.ground_y_at(stand.x, stand.z)
 		sc.world.teleport_player(sc.player_actor, stand)
 		sc.player_actor.global_position = stand
+		sc.player_actor.face_yaw = atan2(-out.x, -out.z)   # looking at it: the interact key uses what the player looks at (InteractPick)
 		await _frames(1)
 		var reach := Vector2(stand.x - use.x, stand.z - use.z).length()
 		sc.action_context_interact()
@@ -206,6 +208,8 @@ func _gate_open(sc: LivingValley, gp: ValleyGroundedProps) -> void:
 				is_open = sc.is_wilderness_site_open()
 			"encounter":
 				is_open = sc.is_road_encounter_open()
+			"craft":   # cloud W craft: the crafting card
+				is_open = ValleyCraftStations.of(sc).is_open() and ValleyCraftStations.of(sc).open_station == mech
 		var rh := ValleyEconomyBinding.of(sc).nearest_rehost(stand)
 		var right := String(rh.get("id", "")) == mech
 		if is_open and right:
@@ -233,7 +237,7 @@ func _gate_draw(sc: LivingValley) -> void:
 			surfaces += (c as MeshInstance3D).mesh.get_surface_count()
 			if (c as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 				shadows += 1
-	_ok("DRAW", "8 props = 8 meshes, 8 surfaces, no shadow casters (8 draw calls in all)", meshes == 8 and surfaces == 8 and shadows == 0,
+	_ok("DRAW", "10 props = 10 meshes, 10 surfaces, no shadow casters (10 draw calls in all)", meshes == 10 and surfaces == 10 and shadows == 0,
 		"meshes=%d surfaces=%d shadows=%d" % [meshes, surfaces, shadows])
 	gp2._add_wreck(999, {"x_mm": 0, "y_mm": 0, "z_mm": 0, "yaw_mrad": 0})
 	var wn: Variant = (gp2.wrecks[999] as Dictionary)["node"]

@@ -634,4 +634,11 @@ PLACED = {
     "road_patrol": [("patrol_barrier", (0, 0, 0), 0), ("patrol_lantern_pole", (-34, 0, -4), 0), ("patrol_banner", (30, 0, -6), 0)],
     "wandering_minstrel": [("stool", (0, 0, 0), 0), ("lute_case", (-12, 0, 4), 1), ("minstrel_hat", (4, 0, 14), 0)],
     "cart_raided": [("@cart_raided", (0, 0, 0), 0)],
+    # Cloud W craft: the Flagon's yard kitchen (a work table, a barrel and a crate of stores, a bench) and the
+    # wise-woman's bench (a table, a basket of herbs and goods, a crate, a stool). Placed parts stand on the ground;
+    # game/scenes/valley/valley_craft_stations.gd opens the crafting card at each.
+    "flagon_kitchen": [("table", (0, 0, 0), 0), ("barrel", (-21, 0, 0), 0), ("crate", (21, 0, -1), 0),
+                       ("bench", (0, 0, -13), 0)],
+    "wise_bench": [("table", (0, 0, 0), 0), ("basket_goods", (-21, 0, 2), 0), ("crate", (20, 0, 0), 1),
+                   ("stool", (0, 0, 13), 0)],
 }

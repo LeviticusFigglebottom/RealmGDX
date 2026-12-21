@@ -48,6 +48,10 @@ const REHOSTS: Array[Dictionary] = [
 	{"kind": "waystone", "id": "admiralty_wayfarer_post", "anchor": "waystone:admiralty_wayfarer_post", "prop": "the wayfarers' waystone"},
 	{"kind": "waystone", "id": "assize_exchequer_pillar", "anchor": "waystone:assize_exchequer_pillar", "prop": "the assize waystone"},
 	{"kind": "waystone", "id": "apothecary_physick_post", "anchor": "waystone:apothecary_physick_post", "prop": "the physick waystone"},
+	# Cloud W craft: forging, cooking and alchemy at the town's stations (ValleyCraftStations, StationCraft).
+	{"kind": "craft", "id": "forge", "anchor": "craft:forge", "prop": "the smithy's forge", "prompt": "Work at the forge"},
+	{"kind": "craft", "id": "kitchen", "anchor": "prop:flagon_kitchen", "prop": "the Flagon's yard kitchen", "prompt": "Cook at the yard kitchen"},
+	{"kind": "craft", "id": "bench", "anchor": "prop:wise_bench", "prop": "the wise-woman's bench", "prompt": "Brew at the wise-woman's bench"},
 ]
 
 var host: Node = null
@@ -580,6 +584,8 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 	var world := w as ValleyWorld
 	if anchor.begins_with("prop:"):
 		return ValleyGroundedProps.use_point_of(host, anchor.substr(5))
+	if anchor.begins_with("craft:"):
+		return ValleyCraftStations.anchor_of(host, anchor.substr(6))  # cloud W craft
 	if anchor.begins_with("waystone:"):
 		return ValleyWaystoneStones.stone_of(host, anchor.substr(9))  # polish-r4
 	match anchor:
@@ -637,6 +643,8 @@ func open_rehost(rh: Dictionary) -> bool:
 		"encounter":
 			var r3: Variant = host.call(&"action_open_road_encounter", id)
 			return r3 is Dictionary and bool((r3 as Dictionary).get("ok", false))
+		"craft":  # cloud W craft: the crafting card (ValleyCraftStations)
+			return ValleyCraftStations.of(host).open(id)
 		"waystone":  # polish-r4: the waystone speaks on the interaction card (ValleyPillarHub)
 			var r4: Variant = host.call(&"action_interact_waystone", id, false)
 			return r4 is Dictionary and bool((r4 as Dictionary).get("ok", false))
