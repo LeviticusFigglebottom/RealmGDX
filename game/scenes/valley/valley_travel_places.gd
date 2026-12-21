@@ -52,7 +52,7 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 	visuals = p_visuals
 	_gather_keepouts()
 	_gather_place_keepouts()
-	for spec: Dictionary in PLACE_SPECS:
+	for spec: Dictionary in _specs():
 		var rec := _place(spec)
 		if rec.is_empty():
 			push_warning("ValleyTravelPlaces: no clear ground for %s near %s" % [spec["id"], spec["want"]])
@@ -65,6 +65,17 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		rec["body"] = _make_body("TravelBody_" + String(spec["id"]), String(spec["id"]), pxf)
 		if visuals:
 			rec["node"] = _make_node("TravelPlace_" + String(spec["id"]), String(spec["id"]), pxf)
+	_after_build()
+
+
+## The props this node places (a subclass places its own).
+func _specs() -> Array[Dictionary]:
+	return PLACE_SPECS
+
+
+## Called once the props stand (a subclass shows or hides them).
+func _after_build() -> void:
+	pass
 
 
 ## True when the places stand on the landscape `p_world` has now.
@@ -74,7 +85,7 @@ func is_built_for(p_world: ValleyWorld) -> bool:
 
 ## Beyond the props lane's keep-outs: its placed props, the waystones, the re-hosted mechanics and the fixed spots.
 func _gather_place_keepouts() -> void:
-	for node_name: String in [ValleyGroundedProps.NODE_NAME, ValleyWaystoneStones.STONES_NODE]:
+	for node_name: String in [ValleyGroundedProps.NODE_NAME, ValleyWaystoneStones.STONES_NODE, PLACES_NODE, "ValleyLordPlaces"]:
 		var gp := host.get_node_or_null(node_name) as ValleyGroundedProps if host != null else null
 		if gp == null or gp == self:
 			continue

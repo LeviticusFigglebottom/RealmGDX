@@ -3099,6 +3099,16 @@
    ]
   },
   {
+   "id": "progression.lord_works_live",
+   "match": "progression/lord_works_live.json",
+   "collections": []
+  },
+  {
+   "id": "travel.road_travel_live",
+   "match": "travel/road_travel_live.json",
+   "collections": []
+  },
+  {
    "id": "surfacing.realm_collectors",
    "match": "surfacing/realm_collectors.json",
    "collections": []
