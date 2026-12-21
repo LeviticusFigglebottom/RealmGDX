@@ -61,7 +61,7 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 
 var return_to_menu_callback: Callable = Callable()
 var session_config: Dictionary = {}
-var active_theme_id: String = "fantasy"
+var active_theme_id: String = ThemeData.DEFAULT_ID
 var theme_registry: ThemeRegistry = null
 
 var prefs_store: ClientPrefsStore
@@ -614,6 +614,7 @@ func _ready() -> void:
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
+	ThemeSites.of(self)   # B5: the active theme's own places (none for a theme that ships no structures/world_sites.json)
 	_rt_mark(&"binds")  # P1 perf: _ready phases
 	_mount_ai_stack()
 	_rt_mark(&"ai_stack")  # P1 perf: _ready phases
@@ -2393,6 +2394,11 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		build_dungeon = true,
 	})
 	_spawn_local_player()
+	var old_tsites := get_node_or_null(ThemeSites.NODE_NAME)   # B5: the theme's places are rebuilt for the new hamlet
+	if old_tsites != null:
+		remove_child(old_tsites)
+		old_tsites.queue_free()
+	ThemeSites.of(self)
 	var build_legacy_vis := show_legacy_kiosk_props and DisplayServer.get_name() != "headless"
 	if pillar_hub != null and is_instance_valid(pillar_hub):
 		pillar_hub.visible = show_legacy_kiosk_props
@@ -2636,6 +2642,9 @@ func interact_candidates() -> Array:
 				# Each list already holds its thing to its own radius; the rule only weighs which is looked at.
 				out.append({"id": "%s:%s" % [f[0], String(d["id"])], "kind": String(f[0]), "ref": String(d["id"]),
 					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
+	var tsites := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites   # B5: the active theme's own places
+	if tsites != null:
+		out.append_array(tsites.interact_candidates(pos))
 	var door := FlagonDoor.of(self)
 	if door.at_door(pos):
 		var e := door.entry()
@@ -2735,6 +2744,9 @@ func interact_prompt() -> String:
 			return "[E] Look over the stall"
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
+		"theme_site":
+			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
+			return tsp.prompt_for(t) if tsp != null else ""
 	return ""
 
 
@@ -2798,6 +2810,9 @@ func use_interact_target(t: Dictionary) -> bool:
 		"realm_arrival":
 			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
 			return arr != null and arr.interact(String(t.ref))
+		"theme_site":
+			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
+			return tsu != null and tsu.interact(String(t.ref))
 	return false
 
 

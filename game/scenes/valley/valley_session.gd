@@ -60,7 +60,7 @@ var post_m14: PostM14Session = null
 var _post_m14_seeded: bool = false
 var _post_m14_epoch_captured: bool = false
 
-var theme_id: String = "fantasy"
+var theme_id: String = ThemeData.DEFAULT_ID
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var world_seed: int = 1
@@ -3041,7 +3041,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	elif String(hdr_after.get("theme_id", "")).strip_edges() != "":
 		set_theme_id(String(hdr_after["theme_id"]))
 	else:
-		set_theme_id("fantasy")
+		set_theme_id(ThemeData.DEFAULT_ID)
 	if _valley_adapter.restored_player_needs_mode != &"":
 		set_player_needs_mode(_valley_adapter.restored_player_needs_mode)
 	else:

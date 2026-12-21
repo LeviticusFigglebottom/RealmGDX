@@ -25,7 +25,6 @@ signal coop_lobby_updated(telemetry: Dictionary)
 signal locale_changed(slot: int, locale: String, rebound_count: int)
 signal quit_requested()
 
-const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const SETTINGS_WINDOW_PATH := "res://ui/settings_window.gd"
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
@@ -121,7 +120,7 @@ var schema_config: M6SchemaConfig
 var watch_mode: M6WatchMode
 var spawn_picker: M6SpawnPicker
 var theme_registry: ThemeRegistry
-var active_theme_id: String = "fantasy"
+var active_theme_id: String = ThemeData.DEFAULT_ID
 var sound_bank: SoundBank = null
 var l10n_bridge: L10nRuntimeBridge = null
 var _ui_foley_count: int = 0
@@ -378,7 +377,7 @@ func ensure_initialized() -> void:
 	if theme_registry != null:
 		if not theme_registry.has_pack(active_theme_id):
 			var ids := registered_theme_ids()
-			active_theme_id = ids[0] if not ids.is_empty() else "fantasy"
+			active_theme_id = ids[0] if not ids.is_empty() else ThemeData.DEFAULT_ID
 		if theme_registry.has_pack(active_theme_id):
 			theme_registry.switch_theme(active_theme_id)
 	schema_config.theme_id = active_theme_id
@@ -537,40 +536,16 @@ func _refresh_locale_toggle_chrome() -> void:
 	_locale_toggle_btn.theme_type_variation = &"PrimaryButton" if is_pseudo else &""
 
 
-## Builds the canonical multi-theme ThemeRegistry (Fantasy + Prehistoric + optional Steampunk auto-discovery).
+## Builds the game's ThemeRegistry: the default theme, every data theme (`data/themes/<id>/theme.json`) and every
+## script pack (ThemeRegistry.build_default; no theme but the default is named here).
 static func build_default_theme_registry() -> ThemeRegistry:
-	var reg := ThemeRegistry.new()
-	var fantasy_pack := FantasyThemeAdapter.build_pack()
-	if not fantasy_pack.is_empty():
-		reg.register_pack(fantasy_pack)
-	PrehistoricThemePack.register_into(reg)
-	if ResourceLoader.exists(STEAMPUNK_PACK_PATH):
-		var sp_res: Variant = ResourceLoader.load(STEAMPUNK_PACK_PATH)
-		if sp_res is Script:
-			var sp_scr := sp_res as Script
-			if sp_scr.has_method(&"register_into"):
-				sp_scr.call(&"register_into", reg)
-			elif sp_scr.has_method(&"build_pack"):
-				var sp_pack: Variant = sp_scr.call(&"build_pack")
-				if sp_pack is Dictionary and not (sp_pack as Dictionary).is_empty():
-					reg.register_pack(sp_pack as Dictionary)
-	if reg.has_pack("fantasy"):
-		reg.switch_theme("fantasy")
-	return reg
+	return ThemeRegistry.build_default()
 
-## Returns registered theme IDs in canonical display order (`fantasy`, `prehistoric`, then sorted extras).
+## Returns registered theme IDs in display order: the default theme first, then the others by id.
 func registered_theme_ids() -> Array[String]:
 	if theme_registry == null:
-		return ["fantasy"]
-	var raw := theme_registry.list_pack_ids()
-	var out: Array[String] = []
-	for preferred: String in ["fantasy", "prehistoric", "steampunk"]:
-		if preferred in raw:
-			out.append(preferred)
-	for tid: String in raw:
-		if not (tid in out):
-			out.append(tid)
-	return out
+		return [ThemeData.DEFAULT_ID]
+	return theme_registry.ordered_ids()
 
 func _effective_text_scale() -> float:
 	var tscale := 1.0
@@ -582,10 +557,12 @@ func _effective_text_scale() -> float:
 
 func _build_theme_ui_for_pack(pack: Dictionary, tscale: float = -1.0) -> Theme:
 	var eff_scale := tscale if tscale > 0.0 else _effective_text_scale()
-	var pid := String(pack.get("id", "fantasy"))
-	if pid == "fantasy":
-		return UiSkin.build_theme("hearthfolk", eff_scale, _last_viewport_h)
+	# A pack whose skin is one of the named skins gets that skin; any other pack's own skin spec is built (data, not
+	# a theme branch: the default theme's pack carries the named hearthfolk skin).
 	var skin_v: Variant = pack.get("ui_skin", {})
+	var named := String((skin_v as Dictionary).get("id", "")) if skin_v is Dictionary else ""
+	if named != "" and UiSkin.known_skin_ids().has(named):
+		return UiSkin.build_theme(named, eff_scale, _last_viewport_h)
 	if skin_v is Dictionary and not (skin_v as Dictionary).is_empty():
 		return UiSkin.build_theme_from_spec(skin_v as Dictionary, eff_scale, _last_viewport_h)
 	return UiSkin.build_theme("hearthfolk", eff_scale, _last_viewport_h)
@@ -1102,7 +1079,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 			"header": hdr,
 			"label": str(hdr.get("label", path.get_file().get_basename())),
 			"world_id": str(hdr.get("world_id", "")),
-			"theme_id": str(hdr.get("theme_id", "fantasy")),
+			"theme_id": str(hdr.get("theme_id", ThemeData.DEFAULT_ID)),
 			"world_seed": int(hdr.get("world_seed", 0)),
 			"tick": int(hdr.get("tick", 0)),
 			"save_kind": kind_str,
@@ -2295,17 +2272,8 @@ func _sync_preset_cards() -> void:
 
 
 static func _theme_tagline_for_pack(pack: Dictionary) -> String:
-	var desc := String(pack.get("description", "")).strip_edges()
-	if desc != "":
-		return desc
-	match String(pack.get("id", "")):
-		"fantasy":
-			return "Castles, cobbled roads and old kingdoms."
-		"prehistoric":
-			return "Bone, hide and fire at the dawn of the tribes."
-		"steampunk":
-			return "Brass, steam and soot-dark cities."
-	return ""
+	# The tagline is the pack's own `description` (theme data); a pack without one shows its name only.
+	return String(pack.get("description", "")).strip_edges()
 
 
 func _update_preset_forecast_label(run_live := false) -> void:

@@ -12,6 +12,8 @@ extends RefCounted
 ## Under the default theme every path is exactly the old literal, so fantasy output is byte-identical.
 
 const DEFAULT_ID := "fantasy"  # theme-lint: ok (the one home of the default theme id; schema.json "theme")
+## A theme document with this "layer" names only what it changes over the default theme's copy (`over_default`).
+const LAYER_OVER_DEFAULT := "over_default"
 
 static var _active := DEFAULT_ID
 ## theme id -> folder laid out like `data/themes/<id>/`, read ahead of the data root. The slot the layered
@@ -81,6 +83,41 @@ static func load_json(sub: String) -> Variant:
 	v = DataRoot.load_json(rel(sub))
 	if v == null and _active != DEFAULT_ID:
 		v = DataRoot.load_json(rel(sub, DEFAULT_ID))
+	return over_default(v, sub)
+
+
+## The layer rule for a theme document (generic; no theme is named): a document whose top level carries
+## `"layer": "over_default"` holds only what the theme changes, and is merged onto the default theme's copy of the
+## same document (`sub`, read under `base_dir`, default the data root): dictionaries key by key, recursively;
+## arrays and values replace. Any other document is returned as it is, so the default theme reads exactly as before.
+static func over_default(doc: Variant, sub: String, base_dir: String = "") -> Variant:
+	if not (doc is Dictionary) or String((doc as Dictionary).get("layer", "")) != LAYER_OVER_DEFAULT:
+		return doc
+	var root := base_dir.strip_edges()
+	var base_path := rel(sub, DEFAULT_ID) if root == "" else root.path_join(rel(sub, DEFAULT_ID))
+	var base: Variant = DataRoot.load_json(base_path)
+	if not (base is Dictionary):
+		return doc
+	var out: Variant = merge_over(base, doc)
+	(out as Dictionary).erase("layer")
+	return out
+
+
+## `top` merged onto `base`: dictionaries key by key (recursively), anything else from `top`. New containers.
+static func merge_over(base: Variant, top: Variant) -> Variant:
+	if base is Dictionary and top is Dictionary:
+		var d: Dictionary = (base as Dictionary).duplicate(true)
+		for k: Variant in top:
+			d[k] = merge_over(d.get(k), (top as Dictionary)[k]) if d.has(k) else _copy((top as Dictionary)[k])
+		return d
+	return _copy(top)
+
+
+static func _copy(v: Variant) -> Variant:
+	if v is Dictionary:
+		return (v as Dictionary).duplicate(true)
+	if v is Array:
+		return (v as Array).duplicate(true)
 	return v
 
 
