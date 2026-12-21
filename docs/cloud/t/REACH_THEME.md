@@ -58,27 +58,79 @@ Fantasy content in the walked valley (hand-authored, PC lanes; not data a theme 
 - Residents' names: Chronicle's compiled theme stand-in `chronicle/theme/theme.cpp` (C++; AUDIT finding 5).
 - The voxel palette of the valley itself (`voxel_palette.gd` and builders; AUDIT finding 3).
 
-## 3. What this part changes (summary; details in the commits)
+## 3. The path after this part (branch `claude/cloud-t-theme`)
 
-- `data/themes/prehistoric/` is a real data theme (manifest `theme.json`, chronicle, quests, settlements,
-  structures, economy, people), the fixtures promoted into it.
-- One generic theme discovery (`ThemeRegistry.build_default()`): the default pack, every `data/themes/<id>/theme.json`,
-  every `res://themes/<id>/<id>_pack.gd` that can register itself. Menu, HUD orchestrator and the theme-choice model
-  use it; the three theme branches above are data lookups now (`description`, `ui_skin`, `ThemeData.DEFAULT_ID`).
-- `ThemeData` "layer over default" documents: a theme file with `"layer": "over_default"` is merged onto the
-  default theme's copy, read per file (quests no longer folder-granular).
-- Theme places in the walked world (`game/world/theme_sites/`): the active theme's `structures/world_sites.json`
-  places its own building types beside the green, built by `ThemePlannerCore` with its ops; each site offers its
-  use on the interact key: barter (the theme's `economy/exchange.json`, prices from the live Chronicle by
-  `BarterPriceEngine`), the theme's work (a quest into the journal), rest. A theme that ships no
-  `world_sites.json` (fantasy) gets nothing: fantasy output unchanged.
-- Data-defined builder ops (`ThemeOpRegistry.register_data_ops`): the theme's `structures/ops.json` declares
-  `post_ring` as steps of boxes, discs and rings by palette role; run when the walked world builds the site.
-- Guard: `theme_lint.py branches` fails on any theme-name branch or non-default theme id literal in core,
-  planners, UI and boot scopes (planted fault in its tests).
+| Step | What the player does | Now |
+|---|---|---|
+| New Journey, "Your realm" | press **Prehistoric** in the Setting row | the row is built from `ThemeRegistry.build_default()`: the default pack, every `data/themes/<id>/theme.json`, every `res://themes/<id>/<id>_pack.gd`; tooltip = the pack's `description` |
+| Begin | | the valley boots under the theme (session, GameSession, ThemeData agree) |
+| The walked world | walk west of the green (about 26-66 m west, 14-40 m south of the village centre) | **four theme places stand there**: Barter Ring (`barter_ring`, built by the data op `post_ring`), Mammoth-Bone Lodge, Winter Pit-Dwelling, Totem Hearth-Ring: the theme's own building types from `theme.json`, built by `ThemePlannerCore` + the theme's ops, on clear level ground off roads and water, with trimesh collision |
+| Barter | walk to the ring, `[E] Barter with Ama Two-Rivers` | the card lists what you carry (a newcomer's pack from `economy/exchange.json`) and three trades at today's worth (the live Chronicle's relative prices, `BarterPriceEngine`); a button trades goods for goods: no currency, purse and Chronicle untouched |
+| Its quest | at the lodge, `[E] Ask Hunt-Mother Nira what the clan needs` | the card offers the clan's work (the board's open Chronicle quest, worded by the theme's `quests/text_kinds.json`: "Before First Frost at Halorias", "... Sledges"); its button puts it in the journal |
+| Its words | board, journal, chronicle | quest titles, offers, objectives, nouns (`quests/nouns.json`), chronicle tag labels and months, service cards, hamlet roles: the theme's |
+| Its operation | - | `post_ring` is declared in `data/themes/prehistoric/structures/ops.json` and run by `ThemeOpRegistry.register_data_ops` (no script), when the ring is built |
+| Save / load | quick save, Continue | theme id and the goods carried (PLYR subsystem `theme_sites`) come back |
+
+Generic pieces added to core (no theme named; `theme_lint branches` = 0):
+- `ThemeRegistry.build_default()`, `data_theme_ids()`, `ordered_ids()`: one discovery for menu, HUD, theme-choice model.
+- `ThemeData.over_default()` / `merge_over()`: a theme document marked `"layer": "over_default"` names only what it
+  changes; `QuestData` and `M5QuestCatalog` read theme quest files per file.
+- `ThemeOpRegistry.register_data_ops()` / `register_pack_data_ops()`: builder ops as data steps (box, clear, disc,
+  ring, posts, line, light, anchor); a pack names its file in `structures.data_ops`.
+- `ThemeSites` + `ThemeSitesLedger` (`game/world/theme_sites/`): the active theme's `structures/world_sites.json` in
+  the walked world; uses `exchange` (barter by `economy/exchange.json`), `work` (quest board hook), `look`.
+- `ShippedCache.data_key()` hashes only the default theme's folder (a second theme reaches the key via
+  `DataPacks.content_key()`), so adding a theme keeps the default journey's shipped caches.
+- The three theme branches are gone (pack `description`, named skin from the pack's `ui_skin.id`,
+  `ThemeData.DEFAULT_ID`); default-id literals in menu/launcher/HUD/session use `ThemeData.DEFAULT_ID`.
 
 ## 4. Still not reachable for a second theme (owed, with owner)
 
-See section 2's last two lists: the hand-authored valley town and its cards (PC lanes), resident names (C++
-theme stand-in), the valley palette (code ramps), the dialogue grammar (one per process, theme-wide files), the
-calendar HUD and journey-start culture reads (PC lane / valley glue), the dungeon site text paths.
+- The hand-authored valley town is still there under every theme: Sunken Flagon, smithy, granary, watchtower,
+  barrow, mill (`valley_landscape_builder.gd` SITE_RECORDS, valley_world; PC lanes / settlement planner). The
+  theme's places stand beside it; a theme cannot yet replace or hide the default town (AUDIT finding 4/7).
+- Fantasy words on the valley's own cards and prompts (`valley_deeds_presenter.gd`, `living_valley.gd
+  interact_prompt`, "coppers", "Sunken Flagon"); the orientation quest "The Road In" (`OrientationLine`).
+- The good a shortage quest names comes from the Chronicle's core good id ("grain"), not the theme's goods.
+- Residents' names: Chronicle's compiled stand-in (`chronicle/theme/theme.cpp`, C++).
+- Dialogue grammar: one shared `TextGrammar` per process on `DataPacks.active_theme()`, which `ThemeData.set_active`
+  does not move; the prehistoric theme ships no dialogue folder, and linking the two ids would leave it with no
+  grammar. Needs per-file fallback in `TextGrammar` first.
+- Valley voxel palette (code ramps), sky/biome look: unchanged (AUDIT finding 3).
+- Hardcoded fantasy paths still on the path: `calendar_season_hud.gd:509,528` (PC lane `game/ui/hud`),
+  `journey_start.gd:174`, `site_dungeon_*` const paths.
+- The `"theme_id": "fantasy"` export labels of ~60 showcase sims (labels only, not branches).
+- The barter goods live beside the coin purse (ThemeSitesLedger); the rest of the economy (stalls, inn, fines,
+  wages) still pays in coin under a barter theme.
+
+## 5. What the PC must photograph (llvmpipe here; NOT GPU-verified)
+
+Start: Title -> New Journey -> "Your realm" page -> press **Prehistoric** in the Setting row -> preset Old Empire,
+seed 9 -> Begin (Quick Begin is fine). The journey opens at dusk (start hour of the journey); take the day shots
+after one sleep or with the dev clock at 10:00.
+
+1. **New Journey, Setting row** with Prehistoric pressed (and its tooltip hovered): the theme choice.
+2. **Barter Ring**, day 10:00, from about 12 m south-east of it, looking north-west (village centre (0,0) -> ring
+   near (-26, 30) in world x,z): posts, bone caps, hide awnings, ochre stone. Check it sits on the ground (no float,
+   no sink) and clear of the road.
+3. **Mammoth-Bone Lodge** near (-44, 14) and **Winter Pit-Dwelling** near (-40, 40), day 10:00, each from its door
+   side; walk in to check the collision (trimesh) lets you enter and does not trap you.
+4. **Totem Hearth-Ring**: near (-60, 30) or the first clear ground outward (it moved to about (-66, 24) on seed 9);
+   one shot at day 10:00 and one at night 22:00 (hearth light colour from the theme's ember shade).
+5. **The barter card**: stand at the ring, the prompt "[E] Barter with Ama Two-Rivers" visible; press E; the card
+   with "You carry" and the three trades; press the first; the toast and the updated card.
+6. **The lodge card and the journal**: "[E] Ask Hunt-Mother Nira what the clan needs", the card with the clan's
+   work, pressed; then the journal showing "Before First Frost at ..." (theme words).
+7. **The notice board** in the village: titles in the theme's words.
+8. A **wide shot** from the green looking west at dusk, all four places with the default town at the edge: the
+   look the second theme has today (judge whether it reads as one place).
+
+## 6. Tests and gates (this part)
+
+- `game/themes/tests/test_b5_second_theme_journey.gd` (new, CI): 18 checks J1-J8 from New Journey by the menu's
+  Setting button, Begin, the interact key and card buttons.
+- `game/themes/tests/test_theme_data_layers_ops.gd` (new, CI): over_default layers, QuestData per file, data ops
+  with planted bad steps, discovery.
+- `tools/theme_lint/theme_lint.py branches` (T03, new, data_tools_ci): no theme branch and no non-default theme
+  named, in any scope; planted faults in `tools/theme_lint/tests/test_theme_lint.py`.
+- `test_m10_prehistoric_session_e2e` and `test_m10_second_theme_gate` now read the data theme (registered in CI).

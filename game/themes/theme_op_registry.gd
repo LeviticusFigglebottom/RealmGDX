@@ -322,6 +322,7 @@ func register_op(op_id: StringName, handler: Callable, meta: Dictionary = {}) ->
 		"handler": handler,
 		"pack_id": String(meta.get("pack_id", "core")),
 		"doc": String(meta.get("doc", "")),
+		"data_defined": bool(meta.get("data_defined", false)),
 	}
 	return {"ok": true, "op_id": String(op_id)}
 
@@ -356,6 +357,7 @@ func get_op_meta(op_id: StringName) -> Dictionary:
 		"op_id": String(row["op_id"]),
 		"pack_id": String(row["pack_id"]),
 		"doc": String(row["doc"]),
+		"data_defined": bool(row.get("data_defined", false)),
 	}
 
 

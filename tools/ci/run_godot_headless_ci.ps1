@@ -62,6 +62,10 @@ $godotSuites = @(
     @{ Name = "test_b5_second_theme_journey"; Script = "res://themes/tests/test_b5_second_theme_journey.gd" },
     # M10: a live ValleySession under the data theme data/themes/prehistoric, barter quotes, Format-3 save/reload (~1 min).
     @{ Name = "test_m10_prehistoric_session_e2e"; Script = "res://themes/tests/test_m10_prehistoric_session_e2e.gd" },
+    # cloud T theme (B5): ThemeData over_default layers, data-defined builder ops (planted bad steps), theme discovery.
+    @{ Name = "test_theme_data_layers_ops"; Script = "res://themes/tests/test_theme_data_layers_ops.gd" },
+    # M10 gate: zero core fork, barter on the live price vector, pluggable ops, 3 building types walkable, UiSkin WCAG.
+    @{ Name = "test_m10_second_theme_gate"; Script = "res://themes/tests/test_m10_second_theme_gate.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
     @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
     # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one
