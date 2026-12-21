@@ -4,6 +4,7 @@ extends SceneTree
 ## report printed: the bands table, monthly rows and the run time. Not in CI (a year takes minutes); the CI form is
 ## test_valley_soak.gd (a quarter-year).
 ##   godot --headless --path game --script res://tests/world/valley_soak_year.gd -- [--days=365] [--seed=42] [--fire=30]
+##     [--only=quiet|player] [--every=30 (days between the printed rows)]
 ## Exit code = bands missed.
 
 const Soak := preload("res://tests/world/valley_soak.gd")
@@ -18,6 +19,7 @@ func _go() -> void:
 	var seed_v := 42
 	var fire := 30
 	var only := ""
+	var every := 30
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--days="):
 			days = int(a.get_slice("=", 1))
@@ -27,6 +29,8 @@ func _go() -> void:
 			fire = int(a.get_slice("=", 1))
 		elif a.begins_with("--only="):
 			only = a.get_slice("=", 1)
+		elif a.begins_with("--every="):
+			every = maxi(1, int(a.get_slice("=", 1)))
 	var t0 := Time.get_ticks_msec()
 	var q := {}
 	var p := {}
@@ -54,7 +58,7 @@ func _go() -> void:
 				misses += 1
 		print("   month | town pressure / mood | mean mood (sd, at clamp) | reasons | events info rels journal handled dirty | rumours fresh / facts / age d | prices | player")
 		for x: Dictionary in r.samples:
-			if int(x.day) % 30 != 0 and int(x.day) != 1 and int(x.day) != fire + 1 and int(x.day) != days:
+			if int(x.day) % every != 0 and int(x.day) != 1 and int(x.day) != fire + 1 and int(x.day) != days:
 				continue
 			var pr: PackedStringArray = []
 			for g: Variant in (x.prices as Dictionary).keys():

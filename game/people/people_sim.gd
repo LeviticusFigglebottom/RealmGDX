@@ -119,7 +119,7 @@ static func nightly(s: Object) -> void:
 ## couple of months. Big deeds stay: while the NPC still remembers one of the player's deeds of a kind that cannot be
 ## undone (SEVERE_DEEDS: a killing, a wounding, a fire set, a rescue, a healing...), half of the opinion that deed
 ## gave them is the floor the opinion will not fade past. Nothing fades for a week after the NPC learns of a new deed
-## of that player's. Integer maths, ascending ids and keys (deterministic).
+## of that player's while it is still news (PersonStore.is_news). Integer maths, ascending ids and keys (deterministic).
 const FADE_DIV := 90
 const SEVERE_DEEDS: Array[StringName] = [&"Kill", &"Wound", &"Arson", &"Poison", &"Betray", &"Imprison", &"Desecrate",
 	&"Rescue", &"Heal", &"Free", &"Spared"]
@@ -147,7 +147,7 @@ static func _fade_opinions_of_players(s: Object, ids: Array) -> void:
 				var ev: Dictionary = s.events.get(int(r.event), {})
 				if ev.is_empty() or (int(ev.get("flags", 0)) & E.E_DEED) == 0 or _actor(ev, E.R_AGENT) != to:
 					continue
-				if int(s.tick) - int(r.learned) < FADE_QUIET_TICKS:
+				if int(s.tick) - int(r.learned) < FADE_QUIET_TICKS and s.is_news(ev):
 					recent = true
 					break
 				var dk := int(ev.get("deed_kind", 0))

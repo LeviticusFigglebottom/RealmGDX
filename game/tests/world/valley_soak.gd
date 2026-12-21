@@ -418,6 +418,8 @@ const BANDS := [
 		"why": "a player's numbers that run away make office and trade meaningless"},
 	{"id": "S14", "lens": "bounded", "band": "the player's realm standing and trust sit at their 1000 clamp on at most a tenth of the days, and routine play does not make them an Elder (rank 4) within a quarter-year",
 		"why": "a newcomer made the realm's Councillor by a watch a day is a hero by a snap of the fingers (VISION 2)"},
+	{"id": "S17", "lens": "bounded", "band": "the town's opinion of the player (the mean of those who know them) sits at or above 950 permille on at most a tenth of the days",
+		"why": "a town that loves the player at the clamp no longer answers what they do next (P10); old news judged again on every retelling did this"},
 	{"id": "S15", "lens": "bounded", "band": "one ValleySession.sync_all (travel, a deed, sleep) at the end costs at most twice its first day's, plus 0.1 s",
 		"why": "a call that slows with the journey's age is a hitch that grows without bound"},
 	{"id": "S6e", "lens": "markets move", "band": "at most half the goods sit at an edge of the price band (index <= 0.3 or >= 3.7) on more than half the days",
@@ -614,6 +616,15 @@ static func check_bands(run_r: Dictionary, quiet: Dictionary = {}) -> Array:
 		out.append(_ok("S14", pinned * 10 <= n and (elder_day < 0 or elder_day > 91),
 			"%d of %d days at the clamp, Elder %s, standing %d trust %d rank %d at the end" % [pinned, n, "never" if elder_day < 0 else "on day %d" % elder_day,
 			int(sm[-1].player.standing), int(sm[-1].player.trust), int(sm[-1].player.rank)]))
+	# S17 (player runs)
+	if bool(run_r.get("player", false)) and sm[-1].has("player"):
+		var loved := 0
+		var top := -1000.0
+		for x: Dictionary in sm:
+			top = maxf(top, float(x.player.op_mean))
+			if float(x.player.op_mean) >= 950.0:
+				loved += 1
+		out.append(_ok("S17", loved * 10 <= n, "mean opinion at or above 950 on %d of %d days (highest %.0f, %.0f at the end)" % [loved, n, top, float(sm[-1].player.op_mean)]))
 	# S15
 	var us: Dictionary = run_r.get("usec", {})
 	if us.has("sync_all_end") and us.has("sync_all_start"):

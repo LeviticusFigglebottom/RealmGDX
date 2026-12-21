@@ -38,6 +38,8 @@ const EVENT_FORGET_TICKS := 60 * 1440
 ## The journal (the replay source since the last keyframe) keeps the newest JOURNAL_KEEP entries; it is trimmed when it
 ## reaches twice that. A save is a keyframe, so older entries are never replayed. Nothing else reads it.
 const JOURNAL_KEEP := 64
+## A deed is news for a month: heard of later, it no longer moves an opinion or holds off its fading (is_news).
+const OPINION_NEWS_TICKS := 30 * 1440
 
 # Serialisation / hash order of each table (§6.1: the field list is the order).
 const PERSON_FIELDS := ["id", "flags", "created", "origin_settlement", "origin_household_slot", "birth_tick", "twin_index",
@@ -339,11 +341,20 @@ func add_info(holder: int, event_id: int, hops: int, confidence: int, distortion
 	info[holder] = rows
 	_evict_info(holder)
 	_touch("info", holder)
-	# Opinion of the agent moves by the canonical judgement (DIALOGUE §6, deed_surfacing judgement doc).
+	# Opinion of the agent moves by the canonical judgement (DIALOGUE §6, deed_surfacing judgement doc), while the deed
+	# is news (OPINION_NEWS_TICKS).
 	var agent := _actor(ev, E.R_AGENT)
-	if agent != 0 and agent != holder and int(ev.kind) == E.event_kind(&"Deed"):
+	if agent != 0 and agent != holder and int(ev.kind) == E.event_kind(&"Deed") and is_news(ev):
 		nudge_rel(holder, agent, Judge.opinion_delta(self, holder, ev, hops), 4 if hops == 0 else 1)
 	return true
+
+
+## Whether `ev` is still news: a deed moves the opinion of whoever hears of it only within OPINION_NEWS_TICKS of the
+## deed. Old news moves no one: once memories are full, a fact pushed out of one and told again weeks later was judged
+## again on every return, and the soak's helper was loved by all at the 1000 clamp within three weeks of the town's
+## memories filling (docs/WORLD_VITALITY.md section F).
+func is_news(ev: Dictionary) -> bool:
+	return tick - int(ev.get("tick", tick)) <= OPINION_NEWS_TICKS
 
 
 func _evict_info(holder: int) -> void:

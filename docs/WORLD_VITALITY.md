@@ -323,3 +323,127 @@ Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge rul
 - `free_cities`: within every band
 - `shattered_provinces`: **MISSES** event_rate (seeds [5, 7]); pop (seeds [5, 6, 10])
 - `daggerfall_classic`: **MISSES** event_rate (seeds [4, 6, 9, 10]); pop (seeds [6, 7, 8, 9, 10])
+
+## F. The walked valley over a year (Cloud P soak, 2026-12-21)
+
+Sections A to E measure the Chronicle's world over centuries. This one measures the layer the player walks in:
+Belorgard (`ValleySession` with `politics.model = living` and `economy.model = living`, what New Journey makes), its
+people (`ValleyDeeds` and the `PersonStore`, 15 residents and three crag outlaws, the people sim), its market (the
+Chronicle's price board through `ValleySurfaces`) and the player's place in the realm (`ValleyRankVerbs`,
+`ValleyManor`), over one year of play at the live time scale, compressed. Pillars P9 and P10 (VISION section 3).
+
+Two runs of the same seed (42): **quiet**, nobody plays; **player**, a scripted player lives there: buys grain every
+other day and sells some back, talks to a neighbour every day, stands the watch unpaid and then takes the paid shift
+daily, asks for promotion weekly, buys the cheapest manor once Sworn and collects its treasury, gives a small gift
+weekly, carries grain to the granary monthly, joins the bucket line when the town burns, pays the watch's fine when it
+comes, and lifts coin from a stall about every 40 days (365 talks, 358 paid shifts, 182 purchases, 73 sales, 52 gifts,
+12 grain deliveries, 9 thefts and 9 fines in the year). In both runs the Chronicle's own fire burns Belorgard on day
+30 (`debug_ignite`, as `test_valley_town_crisis`): the disruption probe.
+
+```
+# the year (both runs, the report; ~4 min)
+godot --headless --path game --script res://tests/world/valley_soak_year.gd -- --days=365 --fire=30 [--only=quiet|player] [--every=30]
+# the CI form: a quarter-year, bands pinned, a planted fault per band (~2 min; run_godot_headless_ci test_valley_soak)
+godot --headless --path game --script res://tests/world/test_valley_soak.gd
+```
+
+**What runs, and what is compressed.** `game/tests/world/valley_soak.gd` drives the session through the real
+`LivingClock` (headless, no sky rig): the Chronicle steps an hour at a time, 24 steps a day, the people follow on
+`chronicle_advanced` (their hourly and nightly passes at full fidelity), the P5 day (rank verbs, manor, world days)
+runs on `day_rolled`, and the clock's refresh jobs (news, prices, quests with `skip_settled_closed`, map) run each step.
+Compressed: no frames and no scene (no drawn residents, no scene day jobs; witnesses come from the schedule table as in
+the headless crime tests), the bark director gets the day's frames in one `update(120 s)`, and the player acts once a
+day at 11:00. A year costs 0.25-0.4 s of wall time a day, about 100-150 s a run.
+
+**Sampled each day:** `town_pressure`, `town_mood` and `town_reasons`; the residents' moods (mean, spread, share at the
+clamp); the price index of the eight goods; the player's realm standing, trust and rank, their purse, fame, and the
+residents' opinions of them; relationship rows and the spread of residents' opinions of each other; Info rows (count,
+age, facts in circulation, fresh facts), the event table, the people's journal, warrants dealt with, dirty rows; the
+living, the dead and the born. Every 30 days: the size of the people's save (`ValleyPeopleSave.capture_people`, the
+`CRIM` chunk), the PersonStore snapshot, the valley's extended saves (`ValleyExtendedSave.snapshot_all`), the notice
+feed and quest log of the slot, the one purse (`ValleySurfaces`), the process's static memory; and the cost of one
+`ValleySession.sync_all` at the start and the end.
+
+### Bands
+
+Each band has a planted fault in `test_valley_soak.gd` that it catches (`P-S1` to `P-S17`); two are real sim faults
+(the people's schedules cut, so the needs loop is gone: S1 and S3 miss; a journal that leaks 400 rows a day: S7
+misses). Before = the first year run, after = with this section's fixes (year form, seed 42).
+
+| Band | Lens | Band | Why | Quiet: before / after | Player: before / after |
+| --- | --- | --- | --- | --- | --- |
+| S1 | regulated | outside a crisis the town's mean mood stays within -40..60 and its people differ (sd >= 5) | a town frozen at one mood, or everyone alike, is no living town (VISION 2.1 rule 1) | ok / ok: mean 31-46 outside crises, sd 19-22 | ok / ok: mean 33-48, sd 20-25 |
+| S2 | bounded | at most a quarter of residents at a mood clamp (\|mood\| >= 95) on any day, crisis included | a pinned clamp means the mood loop lost its pull-back | ok / ok: none | ok / ok: at most 7% (one person, one day) |
+| S3 | no stall | the mean mood moves by 0.25+ on a third of the days | a mood that never moves is a stalled town (VV2 over a year) | ok / ok: 261 of 364 days | ok / ok: 322 of 364 |
+| S4 | disruptable | the town's fire drops `town_mood` by 10+ and the mean mood by 5+ within two days | a disruption must be felt (rule 2) | ok / ok: 50 to -260, 36 to 3 | ok / ok: 50 to -260, 36 to 11 (the bucket line lifts it) |
+| S5 | regulated | after the fire the pressure comes back within 8 of before (year form) | the loop pulls the town back on its own time (rules 1 and 6) | ok / ok: 5, lowest -28 on day 45 (ruins), 6 by day 90, 3 at the end | ok / ok: the same |
+| S6 | markets move | every price index within 0.25..4.0, one good moves 5%+ | pinned or runaway prices make trade meaningless (4.2, P8) | ok / ok: stone 1.2..4.0 | ok / ok |
+| S6e | markets move | at most half the goods at a band edge (index <= 0.3 or >= 3.7) on more than half the days | a market at its floor and ceiling is flat, whatever the numbers say | **MISS / MISS: 365 of 365 days** | **MISS / MISS** |
+| S7 | bounded | Info and relationship caps hold; journal, events, warrants and dirty rows grow no faster late than early (1.5x), at most 40 events or journal rows a day | a table without a bound is a save and memory blow-up | ok / ok: events 48, Info at cap 480 | ok / ok: events 86 to 81, journal 449 to 65 |
+| S8 | bounded | the slot's save (people, notices, purse, quest log) grows by at most 400 B a day in the year's last third (1500 in the quarter form while the capped tables fill), under 1 MB | save size must not run away with play time | about 110 B/day, the notice feed alone (no band then) / ok: 255 KB, 177 B/day | about 1.4 KB/day, 700 KB at the year's end (no band then) / ok: 445 KB, 277 B/day |
+| S9 | no stall | some fact learned in every 30 days; facts in circulation never under half the start | a town whose gossip has run dry has stalled (VV3 over a year) | **MISS: one fact all year, nothing new after the first night** / ok: 48 facts | ok / ok: 76 facts |
+| S10 | you matter | half the residents hold an opinion of the player, positive for a helper; standing up 100+ | your deeds have real, felt effects (VISION 2, P10) | - | ok / ok: all 15, mean 201 permille at the end (peak 534); standing 60 to 450 |
+| S11 | no blow-up | a player's year moves the mean mood by at most 15 from the quiet town, the pressure by at most 10 | one person changes a street, not the town's character (rule 3) | - | ok / ok: 14.7 and 0 |
+| S12 | bounded | standing within -1000..1000, purse within 0..100000 | runaway numbers make office and trade meaningless | - | ok / ok: purse 120 to 5953 |
+| S13 | no collapse | 90% of the residents alive at the end | a dying town is a stalled town | ok / ok: 15 of 15 | ok / ok |
+| S14 | bounded | standing and trust at their 1000 clamp on at most a tenth of the days; no Elder by routine play within a quarter | a Councillor made by a watch a day is a hero by a snap of the fingers (VISION 2) | - | **MISS: Elder on day 30, Councillor by day 60, standing and trust at 1000 for 335 days** / ok: standing 450 from day 60, Warden (rank 3) from day 90, never Elder |
+| S15 | bounded | one `sync_all` at the end costs at most twice its first day's + 0.1 s | a call that slows with the journey's age is a growing hitch | **MISS: 0.29 s a call on day 1, ~0.6 s by day 180, ~1.5 s by day 300** / ok: 41 ms to 80 ms | **MISS** / ok: 43 to 85 ms |
+| S16 | bounded | process memory grows by at most 128 KB a day late in the run | a leak that grows with play ends a long game | 48 KB/day / ok: 310 to 326 MB | 55 KB/day / ok: 313 to 332 MB |
+| S17 | bounded | the town's mean opinion of the player at or above 950 on at most a tenth of the days | a town that loves the player at the clamp no longer answers what they do | - | **MISS: 989-1000 from day 165 to ~200** / ok: highest 534 |
+
+### What converged, stalled or blew up
+
+- **Converged, as it should.** Moods live in the band all year and spread (sd about 20); nobody sits at a clamp. The
+  fire lands within a day (`town_mood` 50 to -260) and the town comes back as it rebuilds (pressure -28 at the worst
+  of the ruins on day 45, back to +6 by day 90); a war of the realm (days ~260-300, reason `war`) dips it again by
+  about 12 and lifts. The player's year moves the town's mood by at most 15 from the quiet town: the particulars, not
+  the character. Info rows reach their caps (12 per resident, 32 per notable) and stay there; relationships settle at
+  82 (quiet) and 118 (player) rows; residents' opinions of each other hold their spread.
+- **Stalled, fixed: the quiet town's gossip.** With nobody acting, Belorgard's people learned one fact (the seeded
+  one) on the first night and nothing for the rest of the year: the store makes facts only from deeds. Now the
+  Chronicle's own news of Belorgard and its realm's weightier news (importance 0.3+) reach one or two residents a day
+  at most, second-hand, and gossip spreads them (`ValleyDeeds.take_town_news`, living models only): 48 facts in the
+  quiet year.
+- **Blew up, fixed: standing and trust.** A watch a day (`civic_service`, about +60 standing each) made the newcomer an
+  Elder on day 30 and the realm's Councillor by day 60, and pinned standing and trust at 1000 for the rest of the year.
+  Routine duty now earns standing only up to Warden (450) and less the nearer it gets
+  (`ValleyRankVerbs.ROUTINE_STANDING_CEILING`); past that a realm raises you for deeds that matter.
+- **Blew up, fixed: the player loved at the clamp.** Once the town's memories filled (day ~150), a fact pushed out of
+  one memory and told again was judged again on every return (`PersonStore.add_info`), and each return also held off
+  the fading: the town's mean opinion of the helper climbed from 430 to 1000 in three weeks and stayed there. A deed is
+  now news for a month (`PersonStore.is_news`, `OPINION_NEWS_TICKS`): heard of later it no longer moves an opinion or
+  holds off its fading. The opinion now peaks at 534 and fades to about 200 at the year's end while the player's
+  weekly kindness and the odd theft keep it moving.
+- **Blew up, fixed: `sync_all` (travel, deeds, sleep).** `ValleySession.sync_all` rebuilt every closed quest on each
+  call: 0.29 s on day 1, about 1.5 s a call by day 300. It now skips quests settled on earlier syncs, as the living
+  clock and the deeds already did (41-85 ms all year).
+- **Blew up, fixed: unbounded tables.** The people's journal (the replay source; nothing reads it) grew a row per
+  command and deed, 117 KB of save in a year; the deed log 120 KB (each record carries its Chronicle consequences);
+  the event table one row per deed and fact forever; the notice feed's toasts, boards, waiting news and journal without
+  limit (115 KB in the player's year). Now: the journal keeps its newest 64-127 entries, the deed log its newest 32
+  (each with its `seq`), events nobody remembers are forgotten after 60 days (`PersonStore.forget_events`, nightly,
+  with the watch's marks for them), and the notice feed keeps 64 toasts, 32 notices a board, 48 waiting items a place
+  and 200 journal lines. The player's save is flat at about 320 KB from day 120 (was 546 KB and rising 1 KB a day).
+- **Still open: the market is pinned at its band edges** (S6e; chronicle/ is another lane's, so the CI form reports
+  it as KNOWN OPEN with its reason and still checks its planted fault). Belorgard's Chronicle settlement is a tier-0
+  hamlet of 93 with no caravans of its own: grain sits at the floor (0.25) and the other seven goods at or near the
+  ceiling (3.9-4.0) every day of the year, with stone the only good that moves (1.2 to 4.0, the fire's rebuilding).
+  The market screen's prices follow (`ValleySurfaces` multipliers at their clamps). For the Chronicle lane: imports
+  into a hamlet the player lives in, or the valley anchored to a settlement with a market.
+- **Still open: no births, no deaths.** The walked town is a fixed cast of 15 (`valley_cast.json`): nobody is born,
+  nobody dies but by the player's hand, all year, while the Chronicle's hamlet lives its own demography. The town news
+  now carries the Chronicle's births and deaths as talk, but the people themselves never change. A design gap (P6).
+- **Still open: memory grows about 16-19 MB a year** (static memory 310 to 326 MB quiet, 313 to 332 MB with the
+  player, 48-55 KB a day, linear). None of the saves measured grows at that rate; not yet attributed (the Chronicle's
+  event history, the quest director's closed quests and the notice feed's waiting news per place are the candidates).
+  S16 holds it to 128 KB a day.
+- **Noted, by design:** the player's purse runs up linearly (120 to 5953 coppers: the paid shift, the manor) with
+  little to spend it on in the valley; the slot's own journal (`ValleySurfaces`, what the player reads) grows about
+  100 B a day; the notice feed's waiting news is bounded per place, not in total.
+
+### Verdict
+
+Before: the quiet town stalled (one fact all year), the player's standing, trust and the town's love for them blew up
+to their clamps, `sync_all` slowed fivefold within a year, and the people's save grew a kilobyte a day without bound.
+After: every band but S6e holds over the year with and without the player; S6e (the market at its band edges) is the
+Chronicle's, reported for its lane.
