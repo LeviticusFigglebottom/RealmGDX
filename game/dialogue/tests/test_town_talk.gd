@@ -19,6 +19,8 @@ extends SceneTree
 ##   TT10 conversations: a troubled town's greeting names it, the "How are things?" topic answers, a merchant's
 ##        prices start with the trouble; a quiet town's conversation is unchanged (no town line, no town topic)
 ##   TT11 BarkDirector: a troubled town's idle barks are about it, a quiet town's never are
+##   TT12 the Chronicle's town news has its own rumour lines ("+rumour.body" in town.json, appended to rumour.json's
+##        symbol): a lost caravan is told as one (planted: without the appended lines it never is)
 ##   godot --headless --path game --script res://dialogue/tests/test_town_talk.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
@@ -93,6 +95,7 @@ func _go() -> void:
 	_tt09(u)
 	_tt10(u)
 	_tt11(u)
+	_tt12(u, gf)
 	quit(u.finish())
 
 
@@ -460,3 +463,29 @@ func _tt11(u: Object) -> void:
 		if siege_lines.has(String(l.text)):
 			heard += 1
 	u.check(heard >= 1, "TT11 the bark director speaks the siege bark", heard)
+
+
+# ------------------------------------------------------------------ TT12
+
+static func _caravan_told(g: Object) -> int:
+	var s: Object = People.build(4242, 200 * DAY + 9 * 60)
+	var ctx: Dictionary = load("res://dialogue/dialogue_context.gd").bark_ctx(s, int(s.person_by_key(&"vela_loom")), 0)
+	ctx["fact"] = {"kind": "event.CaravanLost", "place": "Testford"}
+	var n := 0
+	for k in 30:
+		var t: String = g.realise("rumour.body", ctx, 300 + k * 7919)
+		if "caravan" in t.to_lower() or "carts" in t.to_lower():
+			n += 1
+	return n
+
+
+func _tt12(u: Object, gf: Object) -> void:
+	var added := (gf.symbols["rumour.body"] as Array).filter(func(f): return "fact.kind == event.CaravanLost" in f.when).size()
+	var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataRoot.path("themes/fantasy/dialogue/rumour.json")))
+	var own: int = (base.symbols["rumour.body"] as Array).size()
+	u.check(added >= 2 and (gf.symbols["rumour.body"] as Array).size() > own, "TT12 town.json adds news lines to rumour.body, keeping rumour.json's own %d" % own, added)
+	var told := _caravan_told(gf)
+	u.check(told >= 10, "TT12 a lost caravan is told as one (%d of 30)" % told)
+	var gx: Object = Grammar.new("fantasy")
+	gx.symbols["rumour.body"] = (gx.symbols["rumour.body"] as Array).filter(func(f): return not ("CaravanLost" in str(f.when)))
+	u.check(_caravan_told(gx) == 0, "TT12 planted: without the appended lines it never is", _caravan_told(gx))
