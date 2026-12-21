@@ -3935,6 +3935,10 @@ func _tick_combat_feedback(dt: float) -> void:
 		var arch := _active_archetype()
 		var ranged := arch == "recurve_bow" or arch == "spell_staff"
 		var fp := player_ctrl.first_person_picture()      # (his own view indoors is first person too)
+		# (The HUD is made after the hero is bound, so the widget is taken here the first time it is there: bound once at the
+		# start it never was, and the valley had no crosshair and no lock marker.)
+		if not aim_hud.is_forwarding() and hud != null:
+			aim_hud.bind_widget(hud)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
 		_show_combat_sides(rows, ranged)

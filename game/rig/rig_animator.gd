@@ -83,7 +83,7 @@ const TELE_REACH_LIGHT := 0.45    # share of the wind-up spent reaching the held
 const TELE_REACH_HEAVY := 0.55
 ## The held coil is this far into the clip's wind-up (the weapon up beside or over the head, in sight from the
 ## front); the last TELE_TRIGGER of the wind-up draws it the rest of the way back, the hitch before the blow.
-const TELE_HELD_LIGHT := 0.78
+const TELE_HELD_LIGHT := 0.75    # (stage four: 0.78; the lone guard stands bladed now, so a light coil is a longer way from it)
 const TELE_HELD_HEAVY := 0.72
 const TELE_TRIGGER := 0.14
 var dodge_dir := Vector3(0, 0, -1)   # the dodge in the figure's frame (set by RigActor.dodge)

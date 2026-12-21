@@ -91,7 +91,7 @@ const SIDE_GUARDS := {
 		&"overhead": {fist = [0.80, 0.36, 0.58], blade = Vector3(-0.96, 0.18, -0.20), fore = Vector3(0.45, -0.72, 0.50)},
 		&"thrust": {fist = [0.74, 0.66, 0.58], blade = Vector3(-0.84, -0.36, -0.40), fore = Vector3(0.45, -0.72, 0.50)},
 	},
-	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.20, 0.0, 0.0, 0.0, -8.0], &"overhead": [0.06, -0.36, 0.0, 14.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
+	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.20, 0.0, 0.0, 0.0, -8.0], &"overhead": [0.04, -0.13, 0.0, 24.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
 }
 ## Weapons that are carried like another kind: a halberd is an axe on a long haft.
 const HOLD_AS := {&"halberd": &"two_hand"}
