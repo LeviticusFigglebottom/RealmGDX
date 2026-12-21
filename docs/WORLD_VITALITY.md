@@ -447,3 +447,38 @@ Before: the quiet town stalled (one fact all year), the player's standing, trust
 to their clamps, `sync_all` slowed fivefold within a year, and the people's save grew a kilobyte a day without bound.
 After: every band but S6e holds over the year with and without the player; S6e (the market at its band edges) is the
 Chronicle's, reported for its lane.
+## G. The walked town acts on its crisis (cloud P part 2, 2026-12-21)
+
+`game/people/tests/test_town_acts.gd` (36 checks, a planted fault for every reason). Both schedules read the
+TownPressure reasons (`PersonStore.town_reasons`), from data only: `activities.json` `town` weights (and a `quarrel`
+activity open only in famine or hunger) for the PersonStore, `town_acts` in `data/ai/belorgard_residents.json` for the
+drawn residents (a fixed share of residents moved per rule, chosen by one deterministic draw each, the watch kept on
+its posts). A calm town schedules exactly as before (3024 person-hours compared hour by hour, and the drawn plans
+minute by minute).
+
+PersonStore, share of person-hours over 7 days, percentage points against the calm town (calm: away 36.5%, asleep
+10.6%, drinking 4.1%, talking 10.8%, dice 7.1%, quarrelling 0%):
+
+| Reason | Shift |
+|---|---|
+| siege | away +28.6, asleep -9.3 (+19.3 at home); drinking -4.1 (to zero), talking -9.4, dice -5.1 (the Flagon -18.6) |
+| fire | away +21.4 (out at the fire), asleep -9.2, drinking -3.5, talking -3.6, dice -4.4 |
+| ruins | away +15.4, asleep -8.4, drinking -2.5, talking -2.5, dice -1.5 |
+| famine | quarrelling +6.7, dice -5.1, drinking -2.5 |
+| hunger | quarrelling +2.2, dice -3.8 |
+| plenty | drinking +11.1, talking -5.3, away -16.3, asleep +10.8 (the Flagon +5.5) |
+
+Drawn residents, minutes over one ordinary and one market day (calm: market 9360, homes 21780, granary 840, the
+Flagon's tables 5400):
+
+| Reason | Shift |
+|---|---|
+| siege | market -6720 (-72%), indoors at home +13680, the Flagon's tables -3600 |
+| fire | a crowd at the burning home +14520, market -6210, the Flagon's tables -3360 |
+| ruins | rebuilding +4710, market -2250 |
+| famine | the granary queue +2580, quarrels on the square +2220, market -1740 |
+| hunger | the granary queue +2280, quarrels +1200 |
+| plenty | the Flagon's tables +1500, market browsing +690, homes -1320 |
+
+Open: the spots (the granary queue, the quarrel pairs, the crowd before the ruin) are placed from data and need a GPU
+look; the ruin is always `cottage_s` (`ruin_lot`), because the Chronicle does not say which dwelling burned.
