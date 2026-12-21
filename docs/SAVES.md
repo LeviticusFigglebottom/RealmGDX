@@ -323,11 +323,45 @@ folders) to a chunk.
 | `**/combat/vitals.gd` | `BUBL/ACTR` | world | |
 | `**/core/commands/game_command.gd` | `JRNL` | world | commands are journal entries (§15.3) |
 | `game/core/data_root.gd` | `none:data-loader` | - | unified portable data root (`load_json`) |
+| `game/themes/theme_data.gd` | `none:data-loader` | - | active-theme data paths over `DataRoot.load_json` (c-theme, B5) |
+| `game/core/data_packs.gd` | `none:data-loader` | - | layered data-pack resolver over `DataRoot` (`load_json`); reads design data and packs, writes nothing |
 | `game/core/client_prefs_store.gd` | `none:client-prefs` | - | per-slot `prefs_<slot>.cfg` and `host_prefs.cfg` outside world saves (MULTIPLAYER_READY rule 10) |
 | `game/core/client_prefs_store.gd::to_dict` | `PLYR` | slot | mirrors player-scope prefs into `PLYR` slot section |
 | `game/core/client_prefs_store.gd::from_dict` | `PLYR` | slot | restores mirrored player-scope prefs from `PLYR` slot section |
+| `game/core/balance_telemetry.gd` | `none:debug-log` | - | opt-in local balance telemetry JSONL sidecar (G-40; never enters save) |
 | `game/core/input_binder.gd` | `none:client-prefs` | - | per-slot `bindings_<slot>.cfg` keybind overrides outside world saves |
 | `game/ui/screens/onboarding_overlay.gd` | `none:client-prefs` | - | per-slot `onboarding_<slot>.cfg` arrival guidance state outside world saves |
+| `game/ui/models/civic_cards_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/livelihood_hud_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/spell_composer_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/war_sea_cards_model.gd` | `none:derived` | - | Track 3b headless panel model: `snapshot` is a read-only view of the live sims for a panel and its tests, never saved |
+| `game/ui/models/new_journey_model.gd` | `none:client-prefs` | - | per-slot New Journey panel state (discipline before Begin, first-evening beat) kept beside the save like `onboarding_overlay`; the discipline enters the world through `CreatorRules.finalize` |
+| `game/ui/models/world_setup_model.gd` | `none:derived` | - | headless New Journey / Watch Mode / Adopt-Notable setup model: `snapshot` is a read-only view before `ValleySession.boot()`, never saved |
+| `game/ui/models/war_band_model.gd` | `none:derived` | - | headless P5 war-band panel model: `snapshot` reads `WarBandSave`, never saved separately |
+| `game/ui/models/companion_party_model.gd` | `none:derived` | - | headless M7 companion-party panel model: `snapshot` reads `ProgressionWorld.companion_party`, never saved separately |
+| `game/ui/models/atlas_travel_model.gd` | `none:derived` | - | headless M4/M8 world-atlas & fast-travel panel model: `snapshot` reads `ValleySession` travel state, never saved separately |
+| `game/ui/models/site_dungeon_model.gd` | `none:derived` | - | headless Cloud K site-dungeon explorer model: `snapshot` reads `SiteDungeonSave` & `SiteDungeonRoster`, never saved separately |
+| `game/ui/models/law_crime_model.gd` | `none:derived` | - | headless M7 law/bounty/trial/disguise panel model: `snapshot` reads `CcSession`, never saved separately |
+| `game/ui/models/character_inventory_model.gd` | `none:derived` | - | headless core character/attributes/perks/inventory/equipment/crafting panel model: `snapshot` reads `ProgressionWorld` & `ValleySession`, never saved separately |
+| `game/ui/models/journal_chronicle_model.gd` | `none:derived` | - | headless journal/quests/rumours/situations/chronicle/notices panel model: `snapshot` reads `ValleySession` & `Chronicle`, never saved separately |
+| `game/ui/models/market_trade_model.gd` | `none:derived` | - | headless market/prices/trade/banking/property panel model: `snapshot` reads `ValleyMarket`, `BankingCouncil`, & `ValleyManor`, never saved separately |
+| `game/ui/models/camp_gather_model.gd` | `none:derived` | - | headless wilderness campcraft & gathering panel model: `snapshot` reads `CampcraftHearthSim` & `SgSession`, never saved separately |
+| `game/ui/models/election_campaign_model.gd` | `none:derived` | - | headless civic election campaign panel model: `snapshot` reads `ElectionCampaignSim`, never saved separately |
+| `game/ui/models/crafting_workshop_model.gd` | `none:derived` | - | headless full crafting workshop panel model: `snapshot` reads `ItemLedger`, `SimpleCraftSim`, `M9AlchemyForge` & `EnchantingReservedCrafts`, never saved separately |
+| `game/ui/models/homestead_family_model.gd` | `none:derived` | - | headless M11 homestead/farming/business/manor/family/pets/rowboats panel model: `snapshot` reads `LivelihoodsSession` & `ValleyManor`, never saved separately |
+| `game/ui/models/stealth_heist_model.gd` | `none:derived` | - | headless stealth/lockpick/traps/pickpocket panel model: `snapshot` reads `LockpickTrapStealthSim` & `SgSession`, never saved separately |
+| `game/ui/models/depth_realm_model.gd` | `none:derived` | - | headless M13 mounted/stables/naval/lordship/voxel-lots panel model: `snapshot` reads `M13Session` & `HorsemanshipStablesSim`, never saved separately |
+| `game/ui/models/world_codex_panel_model.gd` | `none:derived` | - | headless player-facing Illustrated World Codex panel model (G-47): `snapshot` reads `WorldCodexModel`, never saved separately |
+| `game/ui/models/court_politics_faith_model.gd` | `none:derived` | - | headless notables intrigue, Post-M14 religion/mind-magic/vassalage/epoch & astronomy panel model: `snapshot` reads live sims, never saved separately |
+| `game/ui/models/settings_mods_save_model.gd` | `none:derived` | - | headless settings/controls/mods/saves/telemetry panel model: `snapshot` reads `ClientPrefsStore`, `InputBinder`, `DataPacks` & `AutosaveManager` |
+| `game/ui/models/settings_mods_save_model.gd::write_enabled_manifest` | `none:client-prefs` | - | host-only atomic writer for `<mods_dir>/enabled.json` mod load-order manifest outside world saves |
+| `game/ui/models/institutions_realm_model.gd` | `none:derived` | - | headless 26th UiPanelModel over the 12 Tier-2 institutional simulations: `snapshot` reads `InstitutionalRealmHub`, never saved separately |
+| `game/ui/models/realm_enterprise_model.gd` | `none:derived` | - | headless 27th UiPanelModel over the 12 Tier-2 frontier/estate/craft/trade/mercenary simulations: `snapshot` reads `RealmEnterpriseHub`, never saved separately |
+| `game/ui/models/realm_civic_martial_model.gd` | `none:derived` | - | headless 28th UiPanelModel over the 12 Tier-2 martial/civic/frontier simulations: `snapshot` reads `RealmCivicMartialHub`, never saved separately |
+| `game/ui/models/realm_artisans_model.gd` | `none:derived` | - | headless 29th UiPanelModel over the 12 Tier-2 guild & artisan craft simulations: `snapshot` reads `RealmArtisansHub`, never saved separately |
+| `game/ui/models/realm_agrarian_model.gd` | `none:derived` | - | headless 30th UiPanelModel over the 9 Tier-2 rural estate, harvest & agricultural works simulations: `snapshot` reads `RealmAgrarianHub`, never saved separately |
+| `game/ui/models/realm_court_spectacle_model.gd` | `none:derived` | - | headless 31st UiPanelModel over the final 9 Tier-2 court luxury, sanctuary, fauna & civic spectacle simulations: `snapshot` reads `RealmCourtSpectacleHub`, never saved separately |
+| `game/ui/models/tactical_combat_model.gd` | `none:derived` | - | headless M9 directional combat/armour, bosses, lairs, dungeon puzzles, wildlife spoor & hardship scars panel model: `snapshot` reads live sims, never saved separately |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/people/notables/notables_v2_sim.gd` | `NOTB` | mixed | shared notables ambitions/succession/elections sim (255) |
@@ -341,11 +375,21 @@ folders) to a chunk.
 | `game/crime/simple_craft_sim.gd` | `LDGR` | slot | per-slot craft sessions and finished item ledger records |
 | `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
-| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`) |
-| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md) |
+| `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`, `LDGR`, `PROG`, `CRIM`, `NOTB`, `VOXD`, `RSCH`, `KEYF`, `BUBL`, `GATH`, `LAIR`) |
+| `game/scenes/valley/valley_extended_save.gd` | `ENVELOPE` | - | Wave 6–10 extended Format-3 adapters (`VOXD` M13+gather voxels, `RSCH` Post-M14+core pillars+all 66/66 M12 sims across `InstitutionalRealmHub`/`RealmEnterpriseHub`/`RealmCivicMartialHub`/`RealmArtisansHub`/`RealmAgrarianHub`/`RealmCourtSpectacleHub`, `KEYF` EpochScrubber, `BUBL/STLH` stealth+heist, `GATH` full gather, `LAIR` lairs, `PLYR` hardship+prefs mirror) |
+| `game/world/institutions/institutional_realm_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 institutional simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
+| `game/world/enterprise/realm_enterprise_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 frontier/estate/craft/trade/mercenary simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
+| `game/world/civic_martial/realm_civic_martial_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 martial/civic/frontier simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
+| `game/world/artisans/realm_artisans_hub.gd` | `RSCH` | world | lazy facade over 12 flagship Tier-2 M12 guild & artisan craft simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
+| `game/world/agrarian/realm_agrarian_hub.gd` | `RSCH` | world | lazy facade over 9 Tier-2 M12 rural estate, harvest & agricultural works simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
+| `game/world/court_spectacle/realm_court_spectacle_hub.gd` | `RSCH` | world | lazy facade over the final 9 Tier-2 M12 court luxury, sanctuary, fauna & civic spectacle simulations (`to_dict`/`from_dict` with transactional rollback inside `ValleyExtendedSave` `RSCH`) |
+| `game/scenes/valley/valley_economy_save.gd` | `ENVELOPE` | - | WS7 valley adapters: `LDGR` (per-slot item ledger), `PROG` (progression), `TRVL` (player position, facing, loadout; road, wilderness, station and caravan state). The per-slot player record is schema 2 (`PLAYER_SCHEMA_VERSION`): `pos_mm` is a world position, `frame` says whether that is the valley of hamlet `hamlet_idx` or the paged country's one frame, and the dungeon stands at x = 8192; a schema 1 record (dungeon at x = 1400) is migrated when read (`migrate_player_slot`, docs/slice/b1/SAFETY.md). Optional `mouth` (region on, in a dungeon slot entered by a dungeon site's mouth): `{id, pos_mm, yaw_mrad, place, slot}`, the way out of that dungeon (`SettlementEntrances.to_save` / `from_save`, docs/slice/b1/ENTRANCES.md); records without it load as before |
 | `game/people/creator/creator_rules.gd` | `TRVL` | mixed | character creator chunk (`realm-creator/1`: name, appearance, lifepath, discipline, derived, digest) inside the shared section's `journey` (`creator`, `creator_slot`, per-slot `creator_slots`); docs/slice/creator/SCHEMA.md section 5 |
 | `game/scenes/valley/valley_people_save.gd` | `ENVELOPE` | - | WS5b valley adapters (shared section 255, typed canonical JSON, no `var_to_bytes`): `CRIM` (Belorgard's PersonStore, dialogue memories, barks, deed log; Crime page `CcSession`), `NOTB` (notice board proclamations + M5 `SituationDensityDirector`), `ECON` (Council `M8Session`) |
+| `game/scenes/valley/valley_deed_consequences.gd` | `none:derived` | - | read-only Chronicle settlement/situation snapshot helper (`snapshot`) for deed-consequence tracking |
+| `game/world/realm/realm_collectors.gd` | `NOTB` | mixed | section 255 collector schedule & per-slot `to_dict`/`from_dict` tithe/toll visit log (`cloud-m-all`) |
 | `game/scenes/valley/valley_mount_save.gd` | `TRVL` | mixed | prod-mount valley adapter `valley_mounts` (typed canonical JSON, no `var_to_bytes`): per slot the horses owned, each one's state (`stabled` / `at_large` / `ridden`), position (whole cm) and facing (mrad), stamina (tenths); live capture `ValleyMounts.capture_slot`, applied after the world is ready |
+| `game/combat/warband/war_band_save.gd` | `TRVL` | mixed | P5 war band adapter `valley_warband` (typed canonical JSON, no `var_to_bytes`): per slot `WarBand.slot_to_dict`: the members (companions and hired retainers, health in tenths, kit), the order in force, the HOLD point (whole cm) and facing (mrad), battle morale (milli); bodies are not saved, `ValleyWarBand` puts them back around the leader |
 | `game/scenes/inn/inn_evening.gd` | `BUBL/ACTR` | world | InnEvening quick-save bubble state adapter (`AutosaveManager` -> `BUBL`) |
 | `game/combat/m9_armour_materials.gd` | `BUBL/ACTR` | world | M9 material-derived armour wear, denting & conductivity state |
 | `game/combat/m9_directional_combat.gd` | `BUBL/ACTR` | world | M9 4-way directional combat guard/poise/stamina state |
@@ -371,6 +415,9 @@ folders) to a chunk.
 | `game/world/dungeons/mission_graph.gd` | `none:plan-cache` | - | §15.4 deterministic M5 MissionGraph plan cache |
 | `game/world/dungeons/dungeon_mechanics.gd` | `DUNG` | mixed | shared dungeon mechanism states (255) + per-slot keyrings/discoveries |
 | `game/world/dungeons/dungeon_barrow_save.gd` | `DUNG` | mixed | WS8b valley adapter "barrow": the Hollowbone Barrow's occupant faction (255: alive/dead, hp, coarse cell, facing, loot taken, skeleton rise; lair silk/straw/ash cells) + per-slot kills and hoards taken; staged until ValleyWorld mounts the barrow. WS8c (schema 2; 1 still loads): + per lair its flame cells, fuel cells alight, whole-degree temperatures of non-ambient cells and the spell's focus; + per occupant its awareness (awake, quarry slot, hurt-by slot, AI state, aggro x1000, last sight in whole cells); a load whose save has no barrow resets it to the fresh faction |
+| `game/world/dungeons/site/site_dungeon_save.gd` | `DUNG` | mixed | cloud K site dungeons, GameSession subsystem "site_dungeons" beside "barrow" (schema 1): 255 keyed by site id: locks opened, secret doors opened, traps sprung, reward rooms emptied, packs slain (`level/room/species`), shortcut opened, boss slain, cleared; per slot keyed by site id: keys taken, secrets found, rewards taken, packs slain, levels visited, errand stage (`""`/`open`/`done`). Sorted sets, whole numbers and strings only; a bad section is refused without touching the state. Registered only when the region is on (docs/slice/site-dungeons/WIRING.md 1); with it off nothing is written |
+| `game/world/dungeons/site/site_dungeon_save.gd` | `DUNG` | mixed | site dungeons adapter "site_dungeons" (schema 1, canonical JSON, no `var_to_bytes`): 255 = per site id the locks opened, secret doors opened, shortcut opened, traps sprung, reward rooms emptied, packs slain, boss slain, cleared; per slot = per site id the keys taken, secrets found, levels visited, rewards taken, packs slain and the errand stage (`""`/`open`/`done`); docs/slice/site-dungeons/STORY.md |
+| `game/world/dungeons/site/site_dungeon_record.gd` | `none:plan-cache` | - | frozen site dungeon record (plan input) normalised from a world site row; regenerated from the world records, never saved |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
@@ -382,6 +429,8 @@ folders) to a chunk.
 | `game/stealth/stealth_sim.gd` | `BUBL/STLH` | world | light, sound, and witness awareness state |
 | `game/quests/player_quest_log.gd` | `PLYR` | slot | per-slot quest journal, bookmarks, and rumours |
 | `game/quests/orientation/orientation_line.gd` | `PLYR` | slot | prod-quest: the orientation questline "The Road In" (subsystem `orientation`): per-slot step, counters, discipline flavour, steps done / set aside, rewards paid (coin total, item ids as hex), pins; canonical JSON, no `var_to_bytes`; `read_slot_from_save` reads it back from a save for the Flagon's interior card |
+| `game/scenes/valley/valley_rank_verbs.gd` | `PLYR` | slot | P5 rank verbs (subsystem `rank_verbs`): per slot the last Chronicle day each rank verb was used (cooldowns), paid shifts and their pay, unpaid watches, requisitions; canonical JSON, no `var_to_bytes` |
+| `game/scenes/valley/valley_manor.gd` | `ECON` | mixed | P5 manor live (subsystem `manor`): section 255 the ManorEstateSim counters, settlement roll, command history and raid log; each slot's section its own estates, retainers (hex64 keys, `$i64` ids) and the wrapper's numbers (days, levy, last weekly sheet, raid risk); staged and re-imported slot by slot |
 | `game/quests/quest_director.gd` | `QDIR` | mixed | shared Chronicle situation-to-quest bindings |
 | `game/quests/m5_beat_engine.gd` | `QDIR` | mixed | multi-beat quest stage progression and resolutions |
 | `game/quests/density_director.gd` | `QDIR` | mixed | shared density director + per-slot pacing state |
@@ -406,6 +455,7 @@ folders) to a chunk.
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
 | `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |
+| `game/world/dungeons/tools/site_room_frames.gd` | `none:tooling` | - | cloud K: headless room frames and their cameras.json under docs/slice/site-dungeons/frames |
 | `game/tools/creatures/bake_creatures.gd` | `none:tooling` | - | prod-creatures: writes the baked animal models into res://creatures/baked |
 | `game/tools/creatures/creature_dump.gd` | `none:tooling` | - | prod-creatures: poses as JSON for tools/creatures/preview.py |
 | `game/tools/golden.gd` | `none:tooling` | - | |
@@ -416,6 +466,7 @@ folders) to a chunk.
 | `game/tools/perf/loaded_scripts_probe.gd` | `none:tooling` | - | b-load: loaded scripts probe writing text report |
 | `game/tools/perf/draw_call_report.gd` | `none:tooling` | - | cloud D: headless draw-call report, JSON to the path in `DRAW_CALL_JSON` (docs/slice/b1/DRAW_CALLS.md) |
 | `game/tools/perf/visual_digest_probe.gd` | `none:tooling` | - | cloud D: digest of what the overworld draws; node lines as text to the path in `VISUAL_DIGEST_DUMP`, to compare two runs |
+| `game/tools/perf/settlement_draw_calls.gd` | `none:tooling` | - | cloud D: settlement views' draw calls by source, before and after, JSON report (docs/slice/b1/DRAW_CALLS.md section 10) |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/door_perf.gd` | `none:tooling` | - | P1 perf: doors.json and frames under its out= folder; scratch saves under it (--saves-root), never the player's |

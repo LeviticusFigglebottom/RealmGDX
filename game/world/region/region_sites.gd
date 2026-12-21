@@ -10,10 +10,12 @@ extends RefCounted
 ##    hedge: PackedVector2Array (0.5 m lattice cell centres, in chain order), posts: PackedVector2Array,
 ##    gate: Vector2, track: PackedVector2Array (gate to road), door: Vector2 (the house's front, mid wall),
 ##    keep_rects: [Rect2], keep_clear: [Vector3(x, z, r)], pads: PackedFloat64Array (8 numbers a pad), road: String}
-## Its pads go into RegionDesign.site_pads, so every page field levels the same cells. Its craft is built by the
-## block that holds `pos` (RegionPager), on that block's worker, and freed with it: a site on a border is whole and
-## built once.
-## An instance holds the prefabs grown so far (one per world: RegionPager.sites_kit), shared by the block tasks.
+## Its pads go into RegionDesign.site_pads, so every page field levels the same cells. Its craft belongs to the block
+## that holds `pos` (RegionPager): built by a task of its own once that block is live and the prefabs it needs have
+## grown, committed in steps, freed with the block: a site on a border is whole and built once. From afar a page's
+## sites are one stand-in mesh (far_arrays) built from the same prefabs.
+## An instance holds the prefabs grown so far (one per world: RegionPager.sites_kit), shared by the site tasks, and
+## their surfaces once read back (merging and stand-ins).
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const Craft := preload("res://world/grammar/voxel_craft.gd")
@@ -44,11 +46,31 @@ const BYRE_HALF := Vector2(4.5, 2.3)
 const HOUSE_AT := Vector2(-5.5, -5.0)
 const BYRE_AT := Vector2(6.0, -5.5)
 
+## The far stand-in of a site (PADS.md section 9): a coloured height field of everything the site stands up, in cells
+## of FAR_GRID m, from the parts' own tops down to FAR_BASE under the yard; its yard lies FAR_YARD_SINK under the
+## yard's level, so that while the block is live and the site still to come it stays under the live yard.
+const FAR_GRID := 0.5
+const SHAPE_TRIS := 128                # a site's collision triangles per main-thread step (about 2 us each to build;
+                                       # 256 made a 4.2-4.9 ms step on the PC)
+const FAR_BASE := 7.0                  # the stand-in's sides reach this far under the yard (the far ground lies 2-6 m under it)
+const FAR_YARD_SINK := 0.25
+const FAR_YARD := "#8c6e48"            # the YARD ground's second shade (voxel_terrain_mesher.gd), the stand-in's yard
+
 var _prefabs := {}                     # "kind|type|seed" -> prefab (VoxelCraft), shared by the block tasks
 var _mutex := Mutex.new()
 var _key_locks := {}                   # key -> Mutex held while that prefab grows
 var _src_hash := "-"                   # the craft cache's source hash ("-": not read yet)
 var grow_ms := {}                      # key -> worker ms it took to grow or read (PADS.md)
+var grow_delay_ms := 0                 # tests only: every growth takes this much longer
+## The prefabs' surfaces as mesh arrays, read back once a world on the main thread (reading a mesh goes through the
+## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
+## a block's task merges its sites per material and the far stand-ins can be built.
+var _surfs := {}
+var _inst_mesh := {}                   # variant prefab key -> WeakRef of its shared mesh (_instance_layer)
+var _keep := {}                        # prefab keys drawn by their own mesh (SettlementDress): never let go
+var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
+var drop_meshes := false               # let a prefab's own mesh go once read (when sites are merged, nothing draws it)
+var _ready := {}                       # key -> true once its surfaces are all read
 
 
 ## How far a pad can change a cell from its centre along each axis (m): its extent, its apron, the cell pass's
@@ -79,11 +101,125 @@ static func plan(design: RegionDesign) -> void:
 	if not st.is_empty():
 		design.sites.append(st)
 		design.site_pads.append_array(st["pads"])
+	# The dungeon roster (docs/slice/dungeon-roster/PROPOSAL.md step 1): one spec and one dungeon slot per dungeon site.
+	# Its mouths (plan_mouths) are planned first thing in SettlementPlanner.plan_all, before the settlements.
+	design.dungeon_roster = roster_of(design)
 	# The outlying settlements (cloud F, docs/slice/b1/SETTLEMENTS.md): their sites and pads join the farmstead's. They
 	# plan on the design's own heights (the pad index is still empty), and are indexed with the farmstead below.
 	design.settlement_recs = SettlementPlanner.plan_all(design, design.settlement_facts, design.settlement_knobs)
 	SettlementDress.plan_all(design)          # what stands round them (settlement/dress): yards, props, worn ground
+	for rec: Dictionary in design.settlement_recs:
+		SettlementPlanner.assign_variants(design, rec)
 	design.index_site_pads()
+
+
+# ------------------------------------------------------------------ dungeon mouths (docs/slice/b1/ENTRANCES.md)
+
+const MOUTH_RELIEF_M := 8.0            # most the ground under a mouth's pad may rise and fall before a calmer spot is sought
+const MOUTH_SEEK_M := 24.0             # how far from the site a calmer spot is sought
+const MOUTH_SEEK_STEP_M := 4.0
+
+
+## The dungeon roster of a design: DungeonRoster.plan over the plan's sites, the world seed and the default dungeon
+## knobs. {} when the plan has no sites.
+static func roster_of(design: RegionDesign) -> Dictionary:
+	var sites: Array = design.plan.get("sites", []) if design.plan is Dictionary else []
+	if sites.is_empty():
+		return {}
+	return DungeonRoster.plan(sites, design.seed_val, DungeonRoster.resolve_knobs(), DungeonRoster.load_kinds())
+
+
+## The piece that stands at a dungeon's mouth: {type (a VoxelCraft prop), half: Vector2 (its pad's half extents, site
+## axes), forecourt_m, seed}. ONE function chooses it, so the dungeon thread's entrance pieces by site kind fill this
+## in (by spec.poi, spec.origin_story, spec.biome, spec.seed). Until then every mouth is the barrow arch Belorgard's
+## own portal is (the settlement rules' `entrances` give its size), on one seed so it is one prefab grown once.
+static func entrance_piece(spec: Dictionary) -> Dictionary:
+	var er: Dictionary = SettlementPlanner.rules().get("entrances", {})
+	var def: Dictionary = {"type": "barrow_arch", "half": [6.5, 6.8], "forecourt_m": 5.0}   # theme-lint: ok (a craft prop id, the fallback when settlement_rules.json has no entrances)
+	var row: Dictionary = (er.get("by_poi", {}) as Dictionary).get(String(spec.get("poi", "")), er.get("default", def))
+	var hv: Array = row.get("half", def["half"])
+	return {"type": String(row.get("type", def["type"])), "half": Vector2(float(hv[0]), float(hv[1])),
+		"forecourt_m": float(row.get("forecourt_m", def["forecourt_m"])), "seed": int(row.get("seed", 59))}
+
+
+## One mouth per dungeon of the roster (every dungeon site of the plan), each a site of kind "entrance" in
+## design.sites (its piece built by the block that holds it, like any site's craft) with its pads in design.site_pads.
+## The piece stands on its site, its way in turned to the site's trail; ground too rough is levelled by its pad, and
+## where even that is too much the calmest spot within MOUTH_SEEK_M is taken. Returns the records
+## [{id, plan_site, poi, slot, pos, rot, y, mouth: Vector2, out: Vector2 (the way out, unit), seed, piece}].
+static func plan_mouths(design: RegionDesign) -> Array:
+	var out: Array = []
+	var specs: Array = design.dungeon_roster.get("specs", [])
+	var by_id := {}
+	for ps: Dictionary in design.plan.get("sites", []):
+		by_id[String(ps.get("id", ""))] = ps
+	for spec: Dictionary in specs:
+		var ps: Dictionary = by_id.get(String(spec.id), {})
+		if ps.is_empty():
+			continue
+		var piece := entrance_piece(spec)
+		var site_c: Vector2 = (ps["pos"] as Vector2).snapped(Vector2(0.5, 0.5))
+		# The way in faces the trail (the road that ends at the site's node), else +Z.
+		var face := Vector2(0, 1)
+		for rd: Dictionary in design.plan.get("roads", []):
+			if String(ps.get("node", "")) != "" and (String(rd.get("from", "")) == String(ps["node"]) or String(rd.get("to", "")) == String(ps["node"])):
+				var pts: PackedVector2Array = rd["points"]
+				var near := pts[1] if pts[0].distance_to(site_c) < pts[pts.size() - 1].distance_to(site_c) else pts[pts.size() - 2]
+				face = (near - site_c).normalized()
+				break
+		var rot := SitePlan.quarter(face)
+		var best: Dictionary = {}
+		var ring := 0.0
+		while ring <= MOUTH_SEEK_M and (best.is_empty() or float(best["relief"]) > MOUTH_RELIEF_M):
+			var n := 1 if ring == 0.0 else int(ceil(TAU * ring / MOUTH_SEEK_STEP_M))
+			for k in n:
+				var a := TAU * float(k) / float(n)
+				var c := (site_c + Vector2(cos(a), sin(a)) * ring).snapped(Vector2(0.5, 0.5))
+				var m := _mouth_at(design, c, rot, piece)
+				if not m.is_empty() and (best.is_empty() or float(m["relief"]) < float(best["relief"])):
+					best = m
+			ring += MOUTH_SEEK_STEP_M
+		if best.is_empty():
+			continue
+		var c2: Vector2 = best["pos"]
+		var mouth: Vector2 = best["mouth"]
+		var y := float(best["y"])
+		var half: Vector2 = best["half"]
+		var fm := float(piece["forecourt_m"])
+		var id := "entrance_%s" % String(spec.id)
+		var sd := int(spec.get("seed", 0)) & 0x7fffffff
+		var part := {"id": id + "_arch", "kind": "prop", "type": String(piece["type"]), "pos": c2, "rot": rot, "seed": int(piece["seed"]), "y": y}
+		design.sites.append({"id": id, "kind": "entrance", "pos": c2, "rot": rot, "seed": sd, "y": y, "half": half,
+			"parts": [part], "hedge": PackedVector2Array(), "posts": PackedVector2Array(), "gate": mouth,
+			"track": PackedVector2Array(), "door": mouth, "keep_rects": [Rect2(c2 - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2))],
+			"keep_clear": [Vector3(mouth.x, mouth.y, fm)], "pads": best["pads"], "road": "", "reach": half.length() + fm})
+		design.site_pads.append_array(best["pads"])
+		out.append({"id": id, "plan_site": String(spec.id), "poi": String(spec.get("poi", "")), "slot": int(spec.slot), "pos": c2,
+			"rot": rot, "y": y, "mouth": mouth, "out": SitePlan.turn(rot, Vector2(0, 1)), "seed": sd, "piece": String(piece["type"])})
+	return out
+
+
+## A mouth's piece standing at `c` turned `rot`: {pos, mouth, y, half, relief, pads}; {} when its pads may not lie there.
+static func _mouth_at(design: RegionDesign, c: Vector2, rot: int, piece: Dictionary) -> Dictionary:
+	var hp: Vector2 = piece["half"]
+	var half := hp if (rot & 1) == 0 else Vector2(hp.y, hp.x)
+	var front := SitePlan.turn(rot, Vector2(0, 1))
+	var fm := float(piece["forecourt_m"])
+	var lo := INF
+	var hi := -INF
+	for v: Vector2 in [c, c + half, c - half, c + Vector2(half.x, -half.y), c + Vector2(-half.x, half.y), c + front * (half.y + fm)]:
+		var h := design.sample_height(v.x, v.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	var y := snappedf((lo + hi) * 0.5, 0.25)
+	var mouth := c + front * (half.y + fm * 0.5)
+	var apron := maxf(3.0, (hi - lo) * 0.75)
+	var pads := PackedFloat64Array([c.x, c.y, 0.0, y, -1.0, half.x, half.y, apron,
+		mouth.x, mouth.y, fm * 0.6, y, float(F.Mat.DIRT), 0.0, 0.0, maxf(2.0, apron * 0.75)])
+	for p in range(0, pads.size(), 8):
+		if not pad_allowed(design, pads, p):
+			return {}
+	return {"pos": c, "mouth": mouth, "y": y, "half": half, "relief": hi - lo, "pads": pads}
 
 
 ## SHA-256 prefix of every site and pad: the same seed and plan give the same digest.
@@ -435,14 +571,21 @@ static func keep_outs(sites: Array, r: Rect2) -> Array:
 ## The prefab of a part: grown once a world (from the craft job's disk cache when it has it) and shared. A second
 ## caller for the same prefab waits on its key's lock while the first grows it (the grower is already running, so
 ## the wait cannot hold up the pool).
+## A part's prefab key: its `look` (the dressing's materials for a building, SettlementDress._styles) is its style.
+## Every key of a part here and in RegionPager is this one.
+static func part_key(part: Dictionary) -> String:
+	if part.has("look"):
+		var q := part.duplicate()
+		q["style"] = q["look"]
+		return CraftJob.key_of(q)
+	return CraftJob.key_of(part)
+
+
 func prefab(part: Dictionary) -> Dictionary:
+	var key := part_key(part)
 	if part.has("look"):                 # the dressing's materials for this building (SettlementDress._styles)
 		part = part.duplicate()
 		part["style"] = part["look"]
-	if part.has("prefab_seed"):          # a variant (requests/worldgen.md, round ten): plots of one variant share it
-		part = part.duplicate()
-		part["seed"] = int(part["prefab_seed"])
-	var key := CraftJob.key_of(part)
 	_mutex.lock()
 	var pf: Variant = _prefabs.get(key)
 	if not _key_locks.has(key):
@@ -466,66 +609,394 @@ func prefab(part: Dictionary) -> Dictionary:
 	job.craft = Craft.new()
 	job._src_hash = src
 	job._specs = [part.duplicate(true)]
-	job.keys = [key]                     # _grow reads the prefab cache by key (since the perf lane's user cache)
+	job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
 	job.built.resize(1)
 	job._grow(0)
+	if grow_delay_ms > 0:
+		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
 	var out: Dictionary = job.built[0]
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
+	if out.has("surfaces") and out.get("mesh") == null:
+		# Read whole from the craft job's finished-prefab cache: its surfaces are here already, nothing to read back.
+		_surfs[key] = out["surfaces"]
 	grow_ms[key] = (Time.get_ticks_usec() - t0) / 1000.0
 	_mutex.unlock()
 	kl.unlock()
 	return out
 
 
-## Grows every prefab of `sites` (RegionPager.start runs it as one low-priority task, so a site's block finds its
-## buildings ready instead of growing them while the rider waits at the fence).
+## Grows every prefab of `sites` in plan order (tools and tests; RegionPager grows them one at a time by need,
+## RegionPager._want_sites).
 func warm(sites: Array) -> void:
 	for st: Dictionary in sites:
 		for p: Dictionary in st["parts"]:
 			prefab(p)
 
 
+## Surfaces of a grown prefab's mesh (0 when it has none): RegionPager reads each in a main-thread step.
+func surface_count(key: String) -> int:
+	_mutex.lock()
+	var pf: Dictionary = _prefabs.get(key, {})
+	_mutex.unlock()
+	if pf.is_empty() or pf.get("mesh") == null:
+		return 0
+	return (pf["mesh"] as ArrayMesh).get_surface_count()
+
+
+## Main thread only: reads one surface of a prefab back from the rendering server. Its cost is that of the prefab's
+## size, once a world; nothing in it grows with a block or with the number of sites.
+func read_surface(key: String, si: int) -> void:
+	_mutex.lock()
+	var pf: Dictionary = _prefabs.get(key, {})
+	_mutex.unlock()
+	if pf.is_empty() or pf.get("mesh") == null:
+		return
+	var msh: ArrayMesh = pf["mesh"]
+	# The raw buffers only (a copy): a worker decodes them (decode_raw) for merging and reads them for the stand-ins.
+	# Decoded here by the rendering server they cost the main thread 13 ms a surface on average, 87 ms at worst.
+	var raw := RenderingServer.mesh_get_surface(msh.get_rid(), si)
+	var rec := [{"raw": raw} if raw_decodable(raw) else msh.surface_get_arrays(si), msh.surface_get_name(si) == "glow"]
+	_mutex.lock()
+	if not _surfs.has(key):
+		_surfs[key] = []
+	(_surfs[key] as Array).append(rec)
+	_mutex.unlock()
+
+
+## Main thread, after a prefab's last read: sites that need it may merge it from now on. Its own mesh is let go (its
+## buffers on the card): every site merges from the surfaces read back, kept in memory for the next time a site's
+## block comes (STREAMING.md).
+func mark_key_ready(key: String, no_visuals := false) -> void:
+	_mutex.lock()
+	_ready[key] = true
+	if _prefabs.has(key) and not _keep.has(key) and (no_visuals or (drop_meshes and _surfs.has(key))):    # nothing will draw it
+		(_prefabs[key] as Dictionary)["mesh"] = null
+	_mutex.unlock()
+
+
+## A prefab that will be drawn by its own mesh (SettlementDress's props): its mesh made again from its surfaces if
+## it was let go, and kept from then on.
+func prefab_drawable(part: Dictionary) -> Dictionary:
+	var pf := prefab(part)
+	var key := part_key(part)
+	_mutex.lock()
+	_keep[key] = true                         # from here on mark_key_ready leaves its mesh alone
+	var has_mesh: bool = pf.is_empty() or pf.get("mesh") != null
+	_mutex.unlock()
+	if has_mesh:
+		return pf
+	if _surfaces(key).is_empty():
+		var bare := pf.duplicate()
+		bare.erase("mesh")                    # nothing to draw it from yet
+		return bare
+	var m := _mesh_of(key, pf)
+	_mutex.lock()
+	_keep[key] = true
+	if pf.get("mesh") == null:
+		pf["mesh"] = m
+	_mutex.unlock()
+	return pf
+
+
+## A prefab's mesh: its own, or (once let go) one made again from its surfaces (the unmerged path only).
+func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
+	if pf.get("mesh") != null:
+		return pf["mesh"]
+	var m := ArrayMesh.new()
+	for sf: Array in _surface_arrays(key):
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+		m.surface_set_name(m.get_surface_count() - 1, "glow" if bool(sf[1]) else "solid")
+	return m
+
+
+## Building variants drawn as instances (settlement_rules.json "variants"); REALM_NO_VARIANTS=1 batches them (the A/B photos).
+static func variants_on() -> bool:
+	return OS.get_environment("REALM_NO_VARIANTS") == ""
+
+
+## One prefab's variants in a site: a MultiMeshInstance3D a surface kind of the prefab's one shared mesh, which every
+## site in reach shares and which goes when the last of them does (_inst_mesh holds it weakly; its surfaces stay in
+## memory for the next time). The glow surfaces are a mesh of their own, so they skip the shadow passes. Returns the draws.
+func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, glow_mat: Material, ups: Variant) -> int:
+	var xfs: Array = g["xfs"]
+	var buf := PackedFloat32Array()
+	buf.resize(xfs.size() * 20)
+	for i in xfs.size():
+		var x: Transform3D = xfs[i]
+		var c: Color = g["tints"][i]
+		var o := i * 20
+		for r in 3:
+			buf[o + r * 4] = x.basis.x[r]
+			buf[o + r * 4 + 1] = x.basis.y[r]
+			buf[o + r * 4 + 2] = x.basis.z[r]
+			buf[o + r * 4 + 3] = x.origin[r]
+		buf[o + 12] = c.r
+		buf[o + 13] = c.g
+		buf[o + 14] = c.b
+		buf[o + 15] = 1.0                 # the vertex colour's alpha is the sky openness: never tinted
+		buf[o + 16] = float(g["wears"][i])
+	var draws := 0
+	for glow: bool in [false, true]:
+		var arrays: Array = []
+		for sf: Array in _part_arrays(key, g["pf"]):
+			if bool(sf[1]) == glow:
+				arrays.append(sf[0])
+		if arrays.is_empty():
+			continue
+		var mk := key + ("|glow" if glow else "")
+		_mutex.lock()
+		var wr: WeakRef = _inst_mesh.get(mk)
+		var mesh: ArrayMesh = wr.get_ref() if wr != null else null
+		if mesh == null:
+			mesh = ArrayMesh.new()
+			_inst_mesh[mk] = weakref(mesh)
+		_mutex.unlock()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		var bytes := 0
+		for a: Array in arrays:
+			bytes += RegionPager.arrays_bytes(a)
+		# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
+		var up_mesh := [mesh, arrays, glow_mat if glow else mat, bytes]
+		var up_inst := [mm, xfs.size(), buf, mesh, buf.size() * 4]
+		if ups == null:
+			RegionPager.upload(up_mesh)
+			RegionPager.upload(up_inst)
+		else:
+			(ups as Array).append(up_mesh)
+			(ups as Array).append(up_inst)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Variants_%d" % node.get_child_count()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if glow else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		node.add_child(mmi)
+		draws += arrays.size()
+	return draws
+
+
+## A prefab's surfaces as mesh arrays: the ones read back, else read from its own mesh now (tools and tests, unmerged).
+func _part_arrays(key: String, pf: Dictionary) -> Array:
+	var s := _surface_arrays(key)
+	if s.is_empty() and pf.get("mesh") != null:
+		var m: ArrayMesh = pf["mesh"]
+		for si in m.get_surface_count():
+			s.append([m.surface_get_arrays(si), m.surface_get_name(si) == "glow"])
+		_mutex.lock()
+		_surfs[key] = s
+		_mutex.unlock()
+	return s
+
+
+## True when every prefab of `st` has grown and been read back.
+func site_ready(st: Dictionary) -> bool:
+	_mutex.lock()
+	var r := true
+	for p: Dictionary in st["parts"]:
+		r = r and _ready.has(part_key(p))
+	_mutex.unlock()
+	return r
+
+
+func _surfaces(key: String) -> Array:
+	_mutex.lock()
+	var s: Array = _surfs.get(key, [])
+	_mutex.unlock()
+	return s
+
+
+## A prefab's surfaces as whole mesh arrays ([[arrays, glow]]), raw ones decoded once (on the worker that first asks)
+## and kept in their place.
+func _surface_arrays(key: String) -> Array:
+	var s := _surfaces(key)
+	var out: Array = []
+	var changed := false
+	for sf: Array in s:
+		if sf[0] is Dictionary:
+			var t0 := Time.get_ticks_usec()
+			out.append([decode_raw((sf[0] as Dictionary)["raw"]), sf[1]])
+			changed = true
+			_mutex.lock()
+			decode_ms[key] = float(decode_ms.get(key, 0.0)) + (Time.get_ticks_usec() - t0) / 1000.0
+			_mutex.unlock()
+		else:
+			out.append(sf)
+	if changed:
+		_mutex.lock()
+		_surfs[key] = out
+		_mutex.unlock()
+	return out
+
+
+## True when a raw surface (RenderingServer.mesh_get_surface) has the plain layout decode_raw reads: 32-bit float
+## positions, octahedral normals, 8-bit colours, float UVs, no compression, no skin.
+static func raw_decodable(raw: Dictionary) -> bool:
+	var fmt := int(raw.get("format", 0))
+	var n := int(raw.get("vertex_count", 0))
+	if n <= 0 or (fmt & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES) != 0 or (fmt & (Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS)) != 0:
+		return false
+	if (fmt & (Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRAY_FORMAT_CUSTOM2 | Mesh.ARRAY_FORMAT_CUSTOM3)) != 0:
+		return false
+	if int(raw.get("primitive", Mesh.PRIMITIVE_TRIANGLES)) != Mesh.PRIMITIVE_TRIANGLES:
+		return false
+	return RenderingServer.mesh_surface_get_format_vertex_stride(fmt, n) == 12 and (fmt & Mesh.ARRAY_FORMAT_NORMAL) != 0
+
+
+static func _oct(vd: PackedByteArray, o: int) -> Vector3:
+	var ox := float(vd.decode_u16(o)) / 65535.0 * 2.0 - 1.0
+	var oy := float(vd.decode_u16(o + 2)) / 65535.0 * 2.0 - 1.0
+	var nv := Vector3(ox, oy, 1.0 - absf(ox) - absf(oy))
+	if nv.z < 0.0:
+		nv = Vector3((1.0 - absf(oy)) * signf(ox), (1.0 - absf(ox)) * signf(oy), nv.z)
+	return nv.normalized()
+
+
+## A raw surface (raw_decodable) as mesh arrays, safe on a worker: the rendering server's own decoding
+## (surface_get_arrays) runs on the main thread. Positions, normals, colours, UV, UV2 and indices; tangents are not
+## kept (the voxel materials do not use them).
+static func decode_raw(raw: Dictionary) -> Array:
+	var n := int(raw["vertex_count"])
+	var fmt := int(raw["format"])
+	var vd: PackedByteArray = raw["vertex_data"]
+	var ad: PackedByteArray = raw.get("attribute_data", PackedByteArray())
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	var pos := vd.slice(0, n * 12).to_float32_array()
+	var v := PackedVector3Array()
+	v.resize(n)
+	for i in n:
+		v[i] = Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+	a[Mesh.ARRAY_VERTEX] = v
+	var off_n := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_NORMAL)
+	var nts := RenderingServer.mesh_surface_get_format_normal_tangent_stride(fmt, n)
+	var nr := PackedVector3Array()
+	nr.resize(n)
+	for i2 in n:
+		nr[i2] = _oct(vd, off_n + i2 * nts)
+	a[Mesh.ARRAY_NORMAL] = nr
+	var ast := RenderingServer.mesh_surface_get_format_attribute_stride(fmt, n)
+	if (fmt & Mesh.ARRAY_FORMAT_COLOR) != 0:
+		var off_c := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_COLOR)
+		var cl := PackedColorArray()
+		cl.resize(n)
+		for i3 in n:
+			var co := off_c + i3 * ast
+			cl[i3] = Color(float(ad[co]) / 255.0, float(ad[co + 1]) / 255.0, float(ad[co + 2]) / 255.0, float(ad[co + 3]) / 255.0)
+		a[Mesh.ARRAY_COLOR] = cl
+	for slot: int in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+		var bit := Mesh.ARRAY_FORMAT_TEX_UV if slot == Mesh.ARRAY_TEX_UV else Mesh.ARRAY_FORMAT_TEX_UV2
+		if (fmt & bit) == 0:
+			continue
+		var off_u := RenderingServer.mesh_surface_get_format_offset(fmt, n, slot)
+		var uv := PackedVector2Array()
+		uv.resize(n)
+		for i4 in n:
+			var uo := off_u + i4 * ast
+			uv[i4] = Vector2(ad.decode_float(uo), ad.decode_float(uo + 4))
+		a[slot] = uv
+	var ic := int(raw.get("index_count", 0))
+	if ic > 0:
+		var idd: PackedByteArray = raw["index_data"]
+		var wide := idd.size() >= ic * 4
+		var ix := PackedInt32Array()
+		ix.resize(ic)
+		for i5 in ic:
+			ix[i5] = idd.decode_u32(i5 * 4) if wide else idd.decode_u16(i5 * 2)
+		a[Mesh.ARRAY_INDEX] = ix
+	return a
+
+
+static func part_xf(p: Dictionary) -> Transform3D:
+	var pos: Vector2 = p["pos"]
+	return Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
+
+
+## A settlement building's door ramp (collision only, prefab space): from the sill down to the ground over its steps,
+## about 30 degrees, a little wider than the doorway. The builders' door steps rise up to 0.44 m in risers a walker's
+## step-up may not take on the trimesh (Fenothas' inn, round three: the walker stood at the foot of its steps), so the
+## capsule walks up this instead; the steps stay what is seen. Empty when the door is at the ground.
+static func door_ramp(pf: Dictionary) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var dw := SettlementDoors.doorway_of(pf)
+	if dw.is_empty():
+		return out
+	var at: Vector3 = dw["at"]
+	if at.y < 0.12:
+		return out
+	var n: Vector3 = (dw["n"] as Vector3)
+	n.y = 0.0
+	n = n.normalized()
+	var lat := Vector3(-n.z, 0.0, n.x) * (float(dw["w"]) * 0.5 + 0.15)
+	var run := maxf(at.y * 1.8, 0.95)
+	var top := Vector3(at.x, at.y, at.z) - n * 0.05
+	var foot := Vector3(at.x, -0.02, at.z) + n * run
+	var a := top - lat
+	var b := top + lat
+	var c := foot + lat
+	var d := foot - lat
+	out.append_array(PackedVector3Array([a, b, c, a, c, d, a, c, b, a, d, c]))     # both windings: either side is solid
+	return out
+
+
 ## Builds a site's craft off the tree: its meshes and lights under one node, and one static body with every solid of
 ## it (buildings, props, hedge and posts). Safe on a worker: it reads only the site, its prefabs and a craft of its
-## own. Returns {node, body, tris, ms}; the caller hangs `node` under the block's root and commits `body` in a step.
-func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> Dictionary:
+## own. Returns {node, body, tris, ms, merged, draws}; the caller hangs `node` under the block's root and commits `body`
+## in a step.
+## Once the prefabs' surfaces are read (`site_ready`) and `merge` is on, every part and the hedge go into one mesh per
+## material: "SiteMesh" (the voxel material, casting shadows) and "SiteGlow" (the glow material, no shadows), 2 draw
+## calls a site whatever its size. Before that (a block wanted before the warm-up and its reads are done) each part is
+## its own MeshInstance3D sharing the prefab's mesh, and the hedge one more, as before.
+func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, merge := true, ups: Variant = null) -> Dictionary:
 	var t0 := Time.get_ticks_usec()
 	var node := Node3D.new()
 	node.name = "Site_%s" % String(st["id"])
 	var faces := PackedVector3Array()
-	var dressed := st.has("dress")       # a dressed settlement site: its small props join the dress mesh (one draw)
+	var merged := visuals and merge and drop_meshes and site_ready(st)
+	var batch := Kit.Batch.new()
+	# A dressed settlement site (cloud F, settlement/dress): its buildings one mesh that casts shadows ("Structures"),
+	# its small props join the dress mesh (one draw), and the dress brings its own smoke.
+	var dressed := st.has("dress")
 	var dbatch := Kit.Batch.new()
-	var inst := {}                       # prefab mesh id -> {mesh, xfs, tints, wears, shadow}: the variants
-	var sbatch := Kit.Batch.new()        # and its buildings one mesh that casts shadows (one draw a pass, not one a house)
+	var sbatch := Kit.Batch.new()
+	var inst := {}                       # prefab key -> {pf, xfs, tints, wears}: the variants (_instance_layer)
 	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
 			continue
-		var pos: Vector2 = p["pos"]
-		var xf := Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
+		var xf := part_xf(p)
 		var cf: PackedVector3Array = pf.get("col", PackedVector3Array())
 		if not cf.is_empty():
 			faces.append_array(xf * cf)
-		if not visuals or not pf.has("mesh"):
+		if dressed and String(p["kind"]) == "structure":
+			faces.append_array(xf * door_ramp(pf))
+		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
-		var msh: ArrayMesh = pf["mesh"]
 		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
-		if p.has("variant"):
-			# P1 perf (round ten): a variant is an instance of its prefab's one mesh (no vertices copied), with the
-			# plot's tint and wear; grouped per prefab below.
-			var ik := str(msh.get_instance_id())
+		if p.has("variant") and variants_on():
+			# P1 perf: a variant is an instance of its prefab's one mesh (no vertices copied), with the plot's tint and
+			# wear; grouped per prefab below.
+			var ik := part_key(p)
 			if not inst.has(ik):
-				inst[ik] = {"mesh": msh, "xfs": [], "tints": [], "wears": [], "shadow": String(p["kind"]) == "structure"}
+				inst[ik] = {"pf": pf, "xfs": [], "tints": [], "wears": []}
 			(inst[ik]["xfs"] as Array).append(xf)
 			(inst[ik]["tints"] as Array).append(p.get("tint", Color.WHITE))
 			(inst[ik]["wears"] as Array).append(float(p.get("wear", 0.0)))
-		elif dressed:
-			(sbatch if String(p["kind"]) == "structure" else dbatch).add_mesh(msh, xf)
+		elif merged or dressed:
+			var into := batch
+			if dressed:
+				into = sbatch if String(p["kind"]) == "structure" else dbatch
+			if merged:
+				for sf: Array in _surface_arrays(part_key(p)):
+					into.add_arrays(sf[0] as Array, xf, bool(sf[1]))
+			else:
+				into.add_mesh(_mesh_of(part_key(p), pf), xf)
 		else:
+			var msh := _mesh_of(part_key(p), pf)
 			var mi := MeshInstance3D.new()
 			mi.name = String(p["id"])
 			mi.mesh = msh
@@ -544,24 +1015,68 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 			ol.distance_fade_begin = VoxelOverworld.LIGHT_FADE_M
 			ol.distance_fade_length = 10.0
 			ol.position = xf * (l["pos"] as Vector3)
+			ol.add_to_group(VoxelOverworld.WINDOW_LIGHTS)   # first look r10: reaches further at night
 			node.add_child(ol)
-	for ik2: String in inst:
-		var g: Dictionary = inst[ik2]
-		_mutex.lock()
-		var imi := Craft.instance_layer(g["mesh"], g["xfs"], g["tints"], g["wears"], mat, glow_mat)
-		_mutex.unlock()
-		imi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(g["shadow"]) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.add_child(imi)
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
-	if dressed and not sbatch.is_empty():
-		var smi := MeshInstance3D.new()
-		smi.name = "Structures"
-		smi.mesh = sbatch.commit(mat, glow_mat)
-		node.add_child(smi)
+	var draws := 0
+	for ik2: String in inst:
+		draws += _instance_layer(node, ik2, inst[ik2], mat, glow_mat, ups)
+	if dressed and visuals and not sbatch.is_empty():
+		var stmi := MeshInstance3D.new()
+		stmi.name = "Structures"
+		var ssurf := RegionPager.batch_surfaces(sbatch, mat, glow_mat)
+		RegionPager.pend_mesh(stmi, ssurf, ups)
+		draws += ssurf.size()
+		node.add_child(stmi)
 	if dressed:
 		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys)
-	var batch := Kit.Batch.new()
+	var hedge := Kit.Batch.new() if not merged else batch
+	_boundaries(st, craft, hedge if visuals else null, faces)
+	if merged and not batch.is_empty():
+		# Its buffers are made now, or (`ups`, RegionPager) in upload steps on the main thread.
+		var surfs := RegionPager.batch_surfaces(batch, mat, glow_mat)
+		for sf: Array in surfs:
+			var glow: bool = sf[2]
+			var smi := MeshInstance3D.new()
+			smi.name = "SiteGlow" if glow else "SiteMesh"
+			smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if glow else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			RegionPager.pend_mesh(smi, [sf], ups)
+			node.add_child(smi)
+			draws += 1
+	elif visuals and not hedge.is_empty():
+		var bmi := MeshInstance3D.new()
+		bmi.name = "Hedge"
+		RegionPager.pend_mesh(bmi, RegionPager.batch_surfaces(hedge, mat, glow_mat), ups)
+		draws += RegionPager.batch_surfaces(hedge, mat, glow_mat).size()
+		bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		bmi.visibility_range_end = VoxelOverworld.BOUNDARY_RANGE_M
+		bmi.visibility_range_end_margin = 10.0
+		node.add_child(bmi)
+	for ch in node.get_children():
+		if ch is MeshInstance3D and (ch as MeshInstance3D).mesh != null:
+			draws += ((ch as MeshInstance3D).mesh as ArrayMesh).get_surface_count()
+	# One body for the whole site, without its shapes: a concave shape's tree is built where the physics server runs
+	# (the main thread, whichever thread asks), so RegionPager adds the faces in steps of SHAPE_TRIS triangles.
+	var body := StaticBody3D.new()
+	body.name = "SiteCollision_%s" % String(st["id"])
+	body.collision_layer = 1
+	body.collision_mask = 0
+	return {"node": node, "body": body, "faces": faces, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0, "merged": merged, "draws": draws}
+
+
+## Main thread: one concave shape of `faces[from .. from + SHAPE_TRIS * 3)` on a site's body (its tree is built here).
+static func add_shape(body: StaticBody3D, faces: PackedVector3Array, from: int) -> void:
+	var sh := ConcavePolygonShape3D.new()
+	sh.backface_collision = true
+	sh.set_faces(faces.slice(from, mini(from + SHAPE_TRIS * 3, faces.size())))
+	var o := body.create_shape_owner(body)
+	body.shape_owner_add_shape(o, sh)
+
+
+## The hedge (Belorgard's boundary pieces along `hedge`, its 1-in-23 gaps) and the gateway's posts, standing on the
+## yard's level: their meshes into `batch` (when not null), their solid boxes into `faces`.
+static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: PackedVector3Array) -> void:
 	var y := float(st["y"])
 	var chain: Array[Vector2i] = []
 	for w: Vector2 in st["hedge"]:
@@ -574,33 +1089,280 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material) -> 
 			continue
 		var wx := (float(c2.x) + 0.5) * 0.5
 		var wz := (float(c2.y) + 0.5) * 0.5
-		if visuals:
+		if batch != null:
 			batch.add_arrays(pick[0], Transform3D(Basis(Vector3.UP, float(int(pick[1])) * PI * 0.5), Vector3(wx, y, wz)))
 		VoxelOverworld._box_faces(faces, Vector3(wx - 0.25, y - 0.25, wz - 0.25), Vector3(wx + 0.25, y + float(pick[2]), wz + 0.25))
 	for w2: Vector2 in st["posts"]:
 		var c3 := Vector2i(int(floor(w2.x * 2.0)), int(floor(w2.y * 2.0)))
 		var wx2 := (float(c3.x) + 0.5) * 0.5
 		var wz2 := (float(c3.y) + 0.5) * 0.5
-		if visuals:
+		if batch != null:
 			batch.add_arrays(craft.boundary_piece("fence_post", 0), Transform3D(Basis.IDENTITY, Vector3(wx2, y, wz2)))
 		VoxelOverworld._box_faces(faces, Vector3(wx2 - 0.25, y - 0.25, wz2 - 0.25), Vector3(wx2 + 0.25, y + 0.9, wz2 + 0.25))
-	if visuals and not batch.is_empty():
-		var bmi := MeshInstance3D.new()
-		bmi.name = "Hedge"
-		bmi.mesh = batch.commit(mat, glow_mat)
-		bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		bmi.visibility_range_end = VoxelOverworld.BOUNDARY_RANGE_M
-		bmi.visibility_range_end_margin = 10.0
-		node.add_child(bmi)
-	# One body for the whole site; its shape is made here, off the main thread (a step only adds the body).
-	var body := StaticBody3D.new()
-	body.name = "SiteCollision_%s" % String(st["id"])
-	body.collision_layer = 1
-	body.collision_mask = 0
-	var sh := ConcavePolygonShape3D.new()
-	sh.backface_collision = true
-	sh.set_faces(faces)
-	var cs := CollisionShape3D.new()
-	cs.shape = sh
-	body.add_child(cs)
-	return {"node": node, "body": body, "tris": faces.size() / 3, "ms": (Time.get_ticks_usec() - t0) / 1000.0}
+
+
+# ------------------------------------------------------------------ the far stand-in (on a page's far worker job)
+
+## Where each chimney of a site's buildings lets out its smoke (world), as Belorgard's dressing finds them: a part
+## whose prefab has a chimney-sized cap on top (VoxelCraft._chimney_top).
+func chimneys(st: Dictionary) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for p: Dictionary in st["parts"]:
+		if String(p["kind"]) != "structure":
+			continue
+		var pf := prefab(p)
+		if pf.has("top") and (pf["top"] as Vector3).is_finite():
+			out.append(part_xf(p) * (pf["top"] as Vector3))
+	return out
+
+
+## The far stand-ins of `sts` (one page's sites) as one set of mesh arrays: each site a coloured height field in
+## FAR_GRID cells of everything it stands up (its parts' own faces and its hedge, read from their meshes: the top
+## of each cell and its colour, the colour of the walls in it), its yard at the yard's level in the YARD ground's
+## colour, and sides down to FAR_BASE under the yard. Any kind of site: it reads only the contract's parts, hedge,
+## posts, pos, half and y. UV.x carries `bidx[i]`, site i's slot among its page's sites (0..127), for far_site.gdshader
+## to fold the site away while it is live. Needs `site_ready` for every site; deterministic.
+func far_arrays(sts: Array, bidx: PackedInt32Array) -> Array:
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var cl := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var craft := Craft.new()
+	for si in sts.size():
+		var st: Dictionary = sts[si]
+		var cells := {}                    # Vector2i -> index into the columns below
+		var top := PackedFloat32Array()
+		var tc := PackedColorArray()       # sum of the top faces' colours at the top (a = count)
+		var sc := PackedColorArray()       # sum of the side faces' colours (a = count)
+		for p: Dictionary in st["parts"]:
+			var xf := part_xf(p)
+			for sf: Array in _surfaces(part_key(p)):
+				if bool(sf[1]):
+					continue
+				if sf[0] is Dictionary:
+					_rasterise_raw((sf[0] as Dictionary)["raw"], xf, cells, top, tc, sc)
+				else:
+					_rasterise(sf[0] as Array, xf, cells, top, tc, sc)
+		var hb := Kit.Batch.new()
+		_boundaries(st, craft, hb, PackedVector3Array())
+		var ha: Array = []
+		ha.resize(Mesh.ARRAY_MAX)
+		ha[Mesh.ARRAY_VERTEX] = hb.v
+		ha[Mesh.ARRAY_NORMAL] = hb.n
+		ha[Mesh.ARRAY_COLOR] = hb.c
+		_rasterise(ha, Transform3D.IDENTITY, cells, top, tc, sc)
+		# The yard: its own level and colour wherever nothing stands taller.
+		var y := float(st["y"])
+		var c: Vector2 = st["pos"]
+		var h: Vector2 = st["half"]
+		var yard := Color(FAR_YARD).srgb_to_linear()
+		for j in range(int(floor((c.y - h.y) / FAR_GRID)), int(ceil((c.y + h.y) / FAR_GRID))):
+			for i in range(int(floor((c.x - h.x) / FAR_GRID)), int(ceil((c.x + h.x) / FAR_GRID))):
+				var key := Vector2i(i, j)
+				var k: int = cells.get(key, -1)
+				if k < 0:
+					k = top.size()
+					cells[key] = k
+					top.append(y - FAR_YARD_SINK)
+					tc.append(Color(yard.r, yard.g, yard.b, 1.0))
+					sc.append(Color(0, 0, 0, 0))
+				elif top[k] <= y + 0.05:
+					top[k] = y - FAR_YARD_SINK
+					tc[k] = Color(yard.r, yard.g, yard.b, 1.0)
+		_far_mesh(cells, top, tc, sc, y - FAR_BASE, float(bidx[si]), v, nr, cl, uv, ix)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = nr
+	arrays[Mesh.ARRAY_COLOR] = cl
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = ix
+	return arrays
+
+
+## Every quad (four vertices, as the voxel meshers write them) of `a` placed by `xf` into the cells it covers: an
+## upward face raises its cells' top (its colour counts at the top), a side face adds its colour to the cells behind it.
+static func _rasterise(a: Array, xf: Transform3D, cells: Dictionary, top: PackedFloat32Array, tc: PackedColorArray, sc: PackedColorArray) -> void:
+	var av: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	if av == null or av.is_empty():
+		return
+	var an: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var ac: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var wv := xf * av
+	var inv := 1.0 / FAR_GRID
+	for q in range(0, wv.size() - 3, 4):
+		var n := xf.basis * an[q]
+		if n.y < -0.5:
+			continue
+		var col := (ac[q] + ac[q + 1] + ac[q + 2] + ac[q + 3]) * 0.25
+		var lo := wv[q]
+		var hi := wv[q]
+		for k in range(1, 4):
+			lo = lo.min(wv[q + k])
+			hi = hi.max(wv[q + k])
+		var up := n.y > 0.5
+		if not up:                         # a side face: the cells just behind it
+			lo -= Vector3(n.x, 0.0, n.z) * 0.125
+			hi -= Vector3(n.x, 0.0, n.z) * 0.125
+		var i0 := int(floor(lo.x * inv + 0.01))
+		var i1 := int(ceil(hi.x * inv - 0.01)) - 1
+		var j0 := int(floor(lo.z * inv + 0.01))
+		var j1 := int(ceil(hi.z * inv - 0.01)) - 1
+		if i1 < i0:
+			i0 = int(floor(lo.x * inv))
+			i1 = i0
+		if j1 < j0:
+			j0 = int(floor(lo.z * inv))
+			j1 = j0
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var key := Vector2i(i, j)
+				var k: int = cells.get(key, -1)
+				if k < 0:
+					k = top.size()
+					cells[key] = k
+					top.append(-INF)
+					tc.append(Color(0, 0, 0, 0))
+					sc.append(Color(0, 0, 0, 0))
+				if up:
+					if hi.y > top[k] + 0.01:
+						top[k] = hi.y
+						tc[k] = Color(col.r, col.g, col.b, 1.0)
+					elif hi.y > top[k] - 0.01:
+						tc[k] += Color(col.r, col.g, col.b, 1.0)
+				else:
+					sc[k] += Color(col.r, col.g, col.b, 1.0)
+
+
+## _rasterise from a surface's raw buffers (RenderingServer.mesh_get_surface): positions, the normal of each quad's
+## first vertex (octahedral, 16 bits a component) and its colour (RGBA8), at the offsets the renderer reports.
+static func _rasterise_raw(raw: Dictionary, xf: Transform3D, cells: Dictionary, top: PackedFloat32Array, tc: PackedColorArray, sc: PackedColorArray) -> void:
+	var n := int(raw["vertex_count"])
+	var fmt := int(raw["format"])
+	var vd: PackedByteArray = raw["vertex_data"]
+	var ad: PackedByteArray = raw.get("attribute_data", PackedByteArray())
+	var off_n := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_NORMAL)
+	var nts := RenderingServer.mesh_surface_get_format_normal_tangent_stride(fmt, n)
+	var vs := RenderingServer.mesh_surface_get_format_vertex_stride(fmt, n)
+	var off_c := RenderingServer.mesh_surface_get_format_offset(fmt, n, Mesh.ARRAY_COLOR)
+	var ast := RenderingServer.mesh_surface_get_format_attribute_stride(fmt, n)
+	if vs != 12 or n < 4 or ad.is_empty():
+		return                             # not the voxel meshers' layout: nothing to read
+	var pos := vd.slice(0, n * 12).to_float32_array()
+	var v := PackedVector3Array()
+	v.resize(n)
+	var nr := PackedVector3Array()
+	nr.resize(n)
+	var cl := PackedColorArray()
+	cl.resize(n)
+	for q in range(0, n - 3, 4):
+		for k in 4:
+			var i := (q + k) * 3
+			v[q + k] = Vector3(pos[i], pos[i + 1], pos[i + 2])
+		var o := off_n + q * nts
+		var ox := float(vd.decode_u16(o)) / 65535.0 * 2.0 - 1.0
+		var oy := float(vd.decode_u16(o + 2)) / 65535.0 * 2.0 - 1.0
+		var nv := Vector3(ox, oy, 1.0 - absf(ox) - absf(oy))
+		if nv.z < 0.0:
+			nv = Vector3((1.0 - absf(oy)) * signf(ox), (1.0 - absf(ox)) * signf(oy), nv.z)
+		nr[q] = nv.normalized()
+		var co := off_c + q * ast
+		var c := Color(float(ad[co]) / 255.0, float(ad[co + 1]) / 255.0, float(ad[co + 2]) / 255.0, 1.0)
+		for k2 in 4:
+			cl[q + k2] = c
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = nr
+	a[Mesh.ARRAY_COLOR] = cl
+	_rasterise(a, xf, cells, top, tc, sc)
+
+
+static func _q(c: Color) -> Color:
+	return Color(snappedf(c.r, 1.0 / 128.0), snappedf(c.g, 1.0 / 128.0), snappedf(c.b, 1.0 / 128.0), 1.0)
+
+
+## A site's cells as a mesh: the tops (runs of equal height and colour along x as one quad) and a side wherever a cell
+## stands above its neighbour (or above `base` at the edge), in the colour of the walls in that cell.
+static func _far_mesh(cells: Dictionary, top: PackedFloat32Array, tc: PackedColorArray, sc: PackedColorArray, base: float, tag: float,
+		v: PackedVector3Array, nr: PackedVector3Array, cl: PackedColorArray, uv: PackedVector2Array, ix: PackedInt32Array) -> void:
+	if cells.is_empty():
+		return
+	var lo := Vector2i(1 << 30, 1 << 30)
+	var hi := Vector2i(-(1 << 30), -(1 << 30))
+	for key: Vector2i in cells:
+		lo = lo.min(key)
+		hi = hi.max(key)
+	var g := FAR_GRID
+	var t := Vector2(tag, 0.0)
+	var tops := {}                         # Vector2i -> [top, colour, side colour] of the cells that stand (have a top)
+	for key: Vector2i in cells:
+		var k: int = cells[key]
+		if top[k] == -INF:
+			continue                       # side faces only (an overhang's wall): nothing to stand on
+		var cc := tc[k]
+		var top_c := _q(Color(cc.r / cc.a, cc.g / cc.a, cc.b / cc.a))
+		var ss := sc[k]
+		var side_c := _q(Color(ss.r / ss.a, ss.g / ss.a, ss.b / ss.a)) if ss.a > 0.0 else _q(top_c * 0.85)
+		tops[key] = [top[k], top_c, side_c]
+	for j in range(lo.y, hi.y + 1):
+		var i := lo.x
+		while i <= hi.x:
+			var key := Vector2i(i, j)
+			if not tops.has(key):
+				i += 1
+				continue
+			var rec: Array = tops[key]
+			var run := 1
+			while tops.has(Vector2i(i + run, j)) and float(tops[Vector2i(i + run, j)][0]) == float(rec[0]) and tops[Vector2i(i + run, j)][1] == rec[1]:
+				run += 1
+			var x0 := float(i) * g
+			var x1 := float(i + run) * g
+			var z0 := float(j) * g
+			var z1 := z0 + g
+			var y := float(rec[0])
+			var c: Color = rec[1]
+			var b := v.size()
+			v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]))
+			nr.append_array(PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]))
+			cl.append_array(PackedColorArray([c, c, c, c]))
+			uv.append_array(PackedVector2Array([t, t, t, t]))
+			ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
+			i += run
+	for j in range(lo.y, hi.y + 1):
+		for i in range(lo.x, hi.x + 1):
+			var key := Vector2i(i, j)
+			if not tops.has(key):
+				continue
+			var rec: Array = tops[key]
+			var y := float(rec[0])
+			var c: Color = rec[2]
+			var x0 := float(i) * g
+			var x1 := x0 + g
+			var z0 := float(j) * g
+			var z1 := z0 + g
+			for s4 in 4:
+				var nk: Vector2i = key + [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][s4]
+				var yb := float(tops[nk][0]) if tops.has(nk) else base
+				if yb >= y - 0.001:
+					continue
+				var b := v.size()
+				var sn: Vector3
+				match s4:
+					0:
+						v.append_array(PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)]))
+						sn = Vector3.LEFT
+					1:
+						v.append_array(PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)]))
+						sn = Vector3.RIGHT
+					2:
+						v.append_array(PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)]))
+						sn = Vector3.FORWARD
+					3:
+						v.append_array(PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)]))
+						sn = Vector3.BACK
+				nr.append_array(PackedVector3Array([sn, sn, sn, sn]))
+				cl.append_array(PackedColorArray([c, c, c, c]))
+				uv.append_array(PackedVector2Array([t, t, t, t]))
+				ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))

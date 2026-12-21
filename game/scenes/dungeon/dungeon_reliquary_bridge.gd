@@ -27,6 +27,8 @@ signal panel_closed(slot_id: int)
 signal mechanism_updated(mechanism_id: String, result: Dictionary)
 signal vault_unsealed(chronicle_record: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
 const SCHEMA_FORMAT := "realm_dungeon_reliquary_bridge/1"
@@ -1346,7 +1348,7 @@ func _build_overlay_ui() -> void:
 	title_lbl.name = "ReliquaryTitleLabel"
 	title_vb.add_child(title_lbl)
 
-	_lbl_slot_badge = _make_label("SAINT ALDRIC SANCTUM · SLOT 0 · DARK-STONE UISKIN · $I64 DETERMINISTIC", 11, Color("#a8ccc0"), _font_label)
+	_lbl_slot_badge = _make_label(ScreenWords.w("screen.reliquary.badge_idle"), 11, Color("#a8ccc0"), _font_label)
 	_lbl_slot_badge.name = "ReliquarySubtitleLabel"
 	title_vb.add_child(_lbl_slot_badge)
 
@@ -1455,7 +1457,7 @@ func _build_overlay_ui() -> void:
 	fvb.rotation = 0.0
 	footer_box.add_child(fvb)
 
-	_lbl_audio_footer = _make_label("AUDIO TELEMETRY: 146-SFX CATALOG VERIFIED · CAPTIONSTRIP PER-SLOT ISOLATED", 11, Color("#9ad8c4"), _font_label)
+	_lbl_audio_footer = _make_label(ScreenWords.w("screen.reliquary.footer"), 11, Color("#9ad8c4"), _font_label)
 	_lbl_audio_footer.name = "ReliquaryAudioFooter"
 	fvb.add_child(_lbl_audio_footer)
 
@@ -1745,9 +1747,7 @@ func _refresh_overlay_ui() -> void:
 	var slot_st := puzzle_engine.get_slot_state(active_slot_id)
 	var actor_nm := String(slot_st.get("actor_name", "Delver Slot %d" % active_slot_id))
 	if is_instance_valid(_lbl_slot_badge):
-		_lbl_slot_badge.text = "%s · ACTIVE: %s (SLOT %d) · DARK-STONE UISKIN · $I64" % [
-			vault_name.to_upper(), actor_nm.to_upper(), active_slot_id
-		]
+		_lbl_slot_badge.text = ScreenWords.w("screen.reliquary.badge", {"vault": vault_name, "name": PlayerWords.name_for(active_slot_id, actor_nm)})
 	if is_instance_valid(_lbl_vault_progress):
 		_lbl_vault_progress.text = "5 / 5 UNSEALED" if unlocked else ("%d / %d SEALS" % [engaged, req])
 	if is_instance_valid(_pill_vault_status):
@@ -1905,9 +1905,7 @@ func _refresh_overlay_ui() -> void:
 	# Audio & CaptionStrip Footer
 	var au := get_audio_telemetry()
 	var caps := puzzle_engine.get_caption_log(active_slot_id)
-	_lbl_audio_footer.text = "VERIFIED 146-SFX CHOREOGRAPHY (%d EVENTS · 100%% CATALOG MATCH)  ·  CAPTIONSTRIP SLOT %d ISOLATED" % [
-		int(au.get("emitted_count", 0)), active_slot_id
-	]
+	_lbl_audio_footer.text = ScreenWords.w("screen.reliquary.footer")
 	if is_instance_valid(_lbl_caption_line):
 		if not caps.is_empty():
 			var c: Dictionary = caps[caps.size() - 1]

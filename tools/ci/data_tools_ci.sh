@@ -3,6 +3,7 @@
 # Runs the Linux-verifiable Python data/tooling gates that used to be run by hand:
 #   (1) tools/config_lint.py            0 errors, <= 2 warnings
 #   (2) tools/config_docs.py --check    docs/CONFIG_SCHEMA.md sections 11-13 match data/config/schema.json
+#   (2b) config_reach tests + check     every rule New Journey offers has a reader (schema `reach`, lane c-config)
 #   (3) biome_sheets pytest suite
 #   (4) biome_sheets render audit       0 look-alike / feature-twin pairs, <= 2 palette-twin pairs,
 #                                       0 contradicted distinct_from claims, 0 cross-biome ramp duplicates,
@@ -25,10 +26,16 @@
 #  (18) release_pkg tests + strict      Windows export preset, GDExtensions, 7 playable scenes, data roots & hygiene
 #  (19) overhaul data/lint prep tools   visual_audit, gear_grids, world_grammar, combat_profiles, ai_schedules,
 #                                       ai_combat, ai_traffic, mouse_capture_lint, shortcut_clash_lint,
-#                                       camera_framing, raw_rng_lint, and ai_budget (tests + check gates)
+#                                       camera_framing, raw_rng_lint, stringname_order_lint, and ai_budget
+#                                       (tests + check gates)
 #  (20) ai_props tests + check          voxel props (animals, carts, furniture, tools): bounds, palette,
 #                                       connectedness, no crumbs, ground contact; export --check
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
+#  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
+#                                       planners and UI must not rise above tools/theme_lint/baseline.json
+#  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
+#  (22) mod_lint tests + example pack   pack resolver twin, hostile fixtures; example pack lints clean (--strict)
+#                                       and the Python/GDScript parity fixture is current
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -225,6 +232,8 @@ PY
 
 gate "config_lint (0 errors, <= 2 warnings)"                     config_lint
 gate "config_docs --check"                                        config_docs
+gate "config_reach tests"                                         pytest_suite tools/config_reach/tests
+gate "config_reach check (the menu offers no rule nothing reads)"  $PY -I -B tools/config_reach/config_reach.py check --json "$OUT/config_reach.json"
 gate "biome_sheets tests"                                         pytest_suite tools/biome_sheets/tests
 gate "biome_sheets render audit"                                  biome_audit
 gate "textgen_preview tests"                                      pytest_suite tools/textgen_preview/tests
@@ -275,9 +284,22 @@ gate "camera_framing tests"                                       pytest_suite t
 gate "camera_framing check"                                       $PY -I -B tools/camera_framing/framing.py check
 gate "determinism_lint tests"                                     pytest_suite tools/determinism_lint/tests
 gate "raw_rng_lint check"                                         $PY -I -B tools/determinism_lint/raw_rng_lint.py check
+gate "stringname_order_lint check"                                $PY -I -B tools/determinism_lint/stringname_order_lint.py check
 gate "ai_budget tests"                                            pytest_suite tools/ai_budget/tests
 gate "ai_budget check"                                            $PY -I -B tools/ai_budget/ai_budget.py check
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
+gate "theme_lint tests"                                           pytest_suite tools/theme_lint/tests
+gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tools/theme_lint/theme_lint.py check
+gate "datalint tests"                                             pytest_suite tools/datalint/tests
+gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
+gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests
+gate "mod_lint example pack (--strict)"                           $PY -I -B tools/mod_lint/mod_lint.py tools/mod_lint/examples/example_pack --strict --out "$OUT/mod_lint_example.txt" --json "$OUT/mod_lint_example.json"
+gate "mod_lint parity fixture --check"                            $PY -I -B tools/mod_lint/tests/gen_expected.py --check
+gate "worldgen_audit tests"                                       pytest_suite tools/worldgen_audit/tests
+gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict
+gate "chronicle_balance tests"                                    pytest_suite tools/chronicle_balance/tests
+gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
+gate "l10n_lint check (G-35 en_ui & panel model keys)"            $PY -I -B tools/l10n_lint/l10n_lint.py --strict --json "$OUT/l10n_lint.json"
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"

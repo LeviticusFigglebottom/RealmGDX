@@ -121,6 +121,50 @@
      "feud"
     ]
    ]
+  },
+  {
+   "name": "declared notice_only_events row passes in surfacing/channels.json",
+   "patch": {
+    "data/surfacing/channels.json": {
+     "world_events": {
+      "event.BanditCaptainSlain": {
+       "channels": [
+        "rumour"
+       ],
+       "urgency": "next_visit"
+      }
+     },
+     "notice_only_events": {
+      "BanditCaptainSlain": "notice-feed-only deed surfacing with no Chronicle EventKind"
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "undeclared event key in surfacing/channels.json still fails R106",
+   "patch": {
+    "data/surfacing/channels.json": {
+     "world_events": {
+      "event.UndeclaredNoticeEvent": {
+       "channels": [
+        "rumour"
+       ],
+       "urgency": "next_visit"
+      }
+     },
+     "notice_only_events": {
+      "BanditCaptainSlain": "notice-feed-only deed surfacing with no Chronicle EventKind"
+     }
+    }
+   },
+   "expect": [
+    [
+     "R106",
+     "error",
+     "event.UndeclaredNoticeEvent"
+    ]
+   ]
   }
  ]
 }

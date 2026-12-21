@@ -51,6 +51,11 @@ const SPOOR_KINDS: Array[String] = [
 	"arcane_scorch",
 ]
 
+const HARVEST_DISPLAY_OPTIONS: Array[String] = [
+	"auto",
+	"inventory_only",
+]
+
 ## G-33 colour-blind-safe shape glyph registry (every canonical spoor kind + non-gore remap has a unique shape).
 const SPOOR_GLYPHS := {
 	"hoofprint": {
@@ -586,6 +591,9 @@ var is_night: bool = true
 var wind_dir_deg: int = 225          # Direction wind travels TOWARD (0=N, 90=E, 180=S, 270=W)
 var wind_speed_mmps: int = 4800      # 4.800 m/s in milli-m/s
 var dark_places_level: int = 1000    # Mirrors `content.dark_places` (0 = suppressed, 1000 = standard)
+var knob_migration_rate: float = 1.0 # Mirrors `monsters.migration_rate` [0.0, 3.0]
+var knob_gore_decay_days: float = 3.0 # Mirrors `content.gore_decay_days` [0.5, 30.0]
+var knob_monsters_harvest_display: String = "auto" # Mirrors `monsters.harvest_display` ("auto" | "inventory_only")
 
 var next_event_id: int = 1
 var next_trail_id: int = 1
@@ -726,6 +734,81 @@ func set_content_dark_places(level: int) -> void:
 		dm["apex_pop"] = 0
 	elif int(dm["apex_pop"]) <= 0:
 		dm["apex_pop"] = mini(int(BIOME_DEFS["dark_mire"]["init_apex_milli"]), int(BIOME_DEFS["dark_mire"]["init_apex_milli"]) * dark_places_level / MILLI)
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("monsters.migration_rate"):
+		var raw_mr: Variant = overrides["monsters.migration_rate"]
+		if (raw_mr is float or raw_mr is int) and not (raw_mr is bool) and is_finite(float(raw_mr)):
+			knob_migration_rate = clampf(float(raw_mr), 0.0, 3.0)
+	if overrides.has("content.gore_decay_days"):
+		var raw_gd: Variant = overrides["content.gore_decay_days"]
+		if (raw_gd is float or raw_gd is int) and not (raw_gd is bool) and is_finite(float(raw_gd)):
+			knob_gore_decay_days = clampf(float(raw_gd), 0.5, 30.0)
+	if overrides.has("monsters.harvest_display"):
+		var raw_hd := String(overrides["monsters.harvest_display"]).strip_edges().to_lower()
+		if raw_hd in HARVEST_DISPLAY_OPTIONS:
+			knob_monsters_harvest_display = raw_hd
+
+
+func effective_gore_decay_days() -> float:
+	return clampf(knob_gore_decay_days, 0.5, 30.0)
+
+
+## Resolves carcass / harvest surfacing from `monsters.harvest_display` and the slot's `gore_level`.
+## `"inventory_only"` suppresses world-space carcass work even when `gore_level == "full"`, routing yield strictly
+## to inventory; `"auto"` honours `gore_level` (`"off"` -> inventory only, `"low"` -> clean dressing, `"full"` -> full).
+func harvest_display_mode(gore_level: String = "low") -> Dictionary:
+	var g := gore_level.strip_edges().to_lower()
+	if not (g in ["off", "low", "full"]):
+		g = "low"
+	if knob_monsters_harvest_display == "inventory_only":
+		return {
+			"knob_mode": "inventory_only",
+			"gore_level": g,
+			"show_carcass_work": false,
+			"routing": "inventory_only",
+			"carcass_visual": "hidden",
+		}
+	var show_carcass := g != "off"
+	var visual := "hidden"
+	if g == "low":
+		visual = "clean_dressing"
+	elif g == "full":
+		visual = "full_butchery"
+	return {
+		"knob_mode": "auto",
+		"gore_level": g,
+		"show_carcass_work": show_carcass,
+		"routing": "world_carcass" if show_carcass else "inventory_only",
+		"carcass_visual": visual,
+	}
+
+
+func evaluate_harvest_for_slot(slot: int, species_id: String, count: int = 1, override_gore: String = "") -> Dictionary:
+	if slot < 0:
+		return {"ok": false, "error": "invalid_slot"}
+	var ledger := _ensure_slot_ledger(slot)
+	var prefs: Dictionary = ledger["prefs"]
+	var gore_lvl := override_gore if override_gore != "" else String(prefs.get("gore_level", "low"))
+	var mode := harvest_display_mode(gore_lvl)
+	var qty := maxi(0, count)
+	var show_carcass := bool(mode["show_carcass_work"]) and qty > 0
+	return {
+		"ok": true,
+		"slot": slot,
+		"species_id": species_id,
+		"count": qty,
+		"knob_mode": String(mode["knob_mode"]),
+		"gore_level": String(mode["gore_level"]),
+		"show_carcass_work": show_carcass,
+		"carcass_spawned": show_carcass,
+		"routing": String(mode["routing"]),
+		"carcass_visual": String(mode["carcass_visual"]),
+		"inventory_yield_units": qty * 2,
+	}
 
 
 func set_environment(p_season: String, p_weather: String, p_lunar_phase: String, p_is_night: bool, p_wind_dir_deg: int, p_wind_speed_mmps: int) -> Dictionary:
@@ -1022,7 +1105,8 @@ func step_day(env_override: Dictionary = {}) -> Dictionary:
 		b["migration_in_milli"] = 0
 		b["migration_out_milli"] = 0
 
-	if season == "winter":
+	var mig_scale_milli := clampi(int(round(knob_migration_rate * float(MILLI))), 0, 3000)
+	if season == "winter" and mig_scale_milli > 0:
 		for bid: String in BIOME_ORDER:
 			var def: Dictionary = BIOME_DEFS[bid]
 			var target_bid := String(def["winter_migration_target"])
@@ -1032,7 +1116,8 @@ func step_day(env_override: Dictionary = {}) -> Dictionary:
 			var dst: Dictionary = biomes[target_bid]
 			var h_pop := int(src["herbivore_pop"])
 			if h_pop > 18000:
-				var mig_rate := 55 if weather == "blizzard" else 38
+				var base_mig_rate := 55 if weather == "blizzard" else 38
+				var mig_rate := (base_mig_rate * mig_scale_milli) / MILLI
 				var moved_herb := clampi((h_pop * mig_rate) / MILLI, 0, h_pop - 12000)
 				if moved_herb >= 600:
 					src["herbivore_pop"] = h_pop - moved_herb
@@ -1042,7 +1127,8 @@ func step_day(env_override: Dictionary = {}) -> Dictionary:
 					# A small share of mobile predators shadows migrating herds
 					var p_pop := int(src["predator_pop"])
 					if p_pop > 6000:
-						var moved_pred := (p_pop * 18) / MILLI
+						var pred_mig_rate := (18 * mig_scale_milli) / MILLI
+						var moved_pred := clampi((p_pop * pred_mig_rate) / MILLI, 0, p_pop - 4000)
 						src["predator_pop"] = p_pop - moved_pred
 						dst["predator_pop"] = mini(MAX_POP_MILLI, int(dst["predator_pop"]) + moved_pred)
 					if day - int(src["last_migration_day"]) >= 7:
@@ -1322,10 +1408,25 @@ func hunt_trophic_tier(slot: int, biome_id: String, tier: String, kill_count: in
 	ledger["tracking_skill_milli"] = mini(1000, int(ledger["tracking_skill_milli"]) + actual_kills * 8)
 	ledger["last_biome_id"] = biome_id
 
-	# Spawn a deterministic wounded/hunt spoor trail for this slot (honoring gore_level!)
+	# Evaluate carcass / harvest display mode (`monsters.harvest_display` x slot `gore_level`).
+	var slot_gore := String(opts.get("gore_level", (ledger["prefs"] as Dictionary).get("gore_level", "low")))
+	var harvest_mode := harvest_display_mode(slot_gore)
+	var carcass_spawned := bool(harvest_mode["show_carcass_work"]) and actual_kills > 0
+
+	# Spawn a deterministic wounded/hunt spoor trail for this slot (honoring gore_level & harvest_display!)
 	var trail_res := {}
 	if bool(opts.get("spawn_spoor", true)):
-		trail_res = spawn_spoor_trail(slot, biome_id, species_id, "blood_trail", opts)
+		if knob_monsters_harvest_display == "inventory_only":
+			trail_res = {
+				"ok": true,
+				"suppressed": true,
+				"reason": "harvest_display_inventory_only",
+				"routing": "inventory_only",
+				"carcass_spawned": false,
+				"gore_level": String(harvest_mode["gore_level"]),
+			}
+		else:
+			trail_res = spawn_spoor_trail(slot, biome_id, species_id, "blood_trail", opts)
 
 	var cues := get_encounter_audio_cues(biome_id, species_id)
 	return {
@@ -1338,6 +1439,9 @@ func hunt_trophic_tier(slot: int, biome_id: String, tier: String, kill_count: in
 		"actual_kills": actual_kills,
 		"remaining_pop_milli": int(b[pop_key]),
 		"spoor_trail": trail_res,
+		"harvest_display": harvest_mode,
+		"carcass_spawned": carcass_spawned,
+		"inventory_yield_units": actual_kills * 2,
 		"audio_cues": cues,
 	}
 
@@ -1388,6 +1492,7 @@ func spawn_spoor_trail(slot: int, biome_id: String, species_id: String, raw_kind
 	var skill := int(ledger["tracking_skill_milli"])
 	var id_conf := clampi((freshness * 600) / MILLI + (skill * 400) / MILLI, 120, 1000)
 
+	var decay_days_milli := clampi(int(round(knob_gore_decay_days * float(MILLI))), 500, 30000)
 	var raw_rec := {
 		"trail_id": tid,
 		"owner_slot": slot,
@@ -1403,6 +1508,8 @@ func spawn_spoor_trail(slot: int, biome_id: String, species_id: String, raw_kind
 		"origin_z_mm": origin_z_mm,
 		"waypoints_mm": waypoints,
 	}
+	if decay_days_milli != 3000:
+		raw_rec["decay_days_milli"] = decay_days_milli
 	spoor_trails[str(tid)] = raw_rec
 	var slot_trails: Array = ledger["discovered_trail_ids"]
 	if tid not in slot_trails:
@@ -1421,7 +1528,7 @@ func _project_spoor_for_slot(raw_rec: Dictionary, slot: int, override_gore: Stri
 	var raw_kind := String(raw_rec["raw_kind"])
 	var effective_kind := raw_kind
 	var gore_remapped := false
-	if gore_lvl == "off" and raw_kind == "blood_trail":
+	if (gore_lvl == "off" or knob_monsters_harvest_display == "inventory_only") and raw_kind == "blood_trail":
 		effective_kind = "crushed_fern"
 		gore_remapped = true
 
@@ -1475,6 +1582,7 @@ func decay_spoor_hours(hours: int) -> Dictionary:
 		"storm": weather_decay_per_hr = 52
 		"blizzard": weather_decay_per_hr = 64
 
+	var live_decay_milli := clampi(int(round(knob_gore_decay_days * float(MILLI))), 500, 30000)
 	var decayed := 0
 	var expired := 0
 	var keys := spoor_trails.keys()
@@ -1483,7 +1591,11 @@ func decay_spoor_hours(hours: int) -> Dictionary:
 		var ks := String(k)
 		var rec: Dictionary = spoor_trails[ks]
 		var prev_f := int(rec["freshness_milli"])
-		var loss := h * weather_decay_per_hr
+		var eff_decay_milli := live_decay_milli if live_decay_milli != 3000 else int(rec.get("decay_days_milli", 3000))
+		var base_loss := h * weather_decay_per_hr
+		var loss := base_loss
+		if eff_decay_milli != 3000:
+			loss = maxi(1, (base_loss * 3000 + (eff_decay_milli / 2)) / eff_decay_milli)
 		var next_f := maxi(0, prev_f - loss)
 		rec["freshness_milli"] = next_f
 		rec["age_hours"] = int(rec["age_hours"]) + h
@@ -1650,7 +1762,7 @@ func _raw_state_dict() -> Dictionary:
 	for ev: Dictionary in consequence_events:
 		ev_out.append(ev.duplicate(true))
 
-	return {
+	var raw_out := {
 		"format": SCHEMA_FORMAT,
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
@@ -1663,6 +1775,7 @@ func _raw_state_dict() -> Dictionary:
 		"wind_dir_deg": wind_dir_deg,
 		"wind_speed_mmps": wind_speed_mmps,
 		"dark_places_level": dark_places_level,
+		"knob_migration_rate_milli": clampi(int(round(knob_migration_rate * float(MILLI))), 0, 3000),
 		"next_event_id": next_event_id,
 		"next_trail_id": next_trail_id,
 		"biomes": b_out,
@@ -1670,6 +1783,12 @@ func _raw_state_dict() -> Dictionary:
 		"spoor_trails": t_out,
 		"consequence_events": ev_out,
 	}
+	var gd_milli := clampi(int(round(knob_gore_decay_days * float(MILLI))), 500, 30000)
+	if gd_milli != 3000:
+		raw_out["knob_gore_decay_days_milli"] = gd_milli
+	if knob_monsters_harvest_display != "auto":
+		raw_out["knob_monsters_harvest_display"] = knob_monsters_harvest_display
+	return raw_out
 
 
 ## Exports lossless `$i64` envelope-safe Dictionary (ZERO `var_to_bytes`, ZERO `store_var`).
@@ -1696,6 +1815,10 @@ func import_state_dict(d: Dictionary) -> void:
 	wind_dir_deg = posmod(int(root.get("wind_dir_deg", 225)), 360)
 	wind_speed_mmps = clampi(int(root.get("wind_speed_mmps", 4800)), 0, 40000)
 	dark_places_level = maxi(0, int(root.get("dark_places_level", 1000)))
+	knob_migration_rate = clampf(float(int(root.get("knob_migration_rate_milli", MILLI))) / float(MILLI), 0.0, 3.0)
+	knob_gore_decay_days = clampf(float(int(root.get("knob_gore_decay_days_milli", 3000))) / float(MILLI), 0.5, 30.0)
+	var raw_hd := String(root.get("knob_monsters_harvest_display", "auto")).strip_edges().to_lower()
+	knob_monsters_harvest_display = raw_hd if (raw_hd in HARVEST_DISPLAY_OPTIONS) else "auto"
 	next_event_id = maxi(1, int(root.get("next_event_id", 1)))
 	next_trail_id = maxi(1, int(root.get("next_trail_id", 1)))
 

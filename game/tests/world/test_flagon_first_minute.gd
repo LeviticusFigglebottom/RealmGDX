@@ -127,18 +127,19 @@ func _staged() -> void:
 		for y in range(o.y + 6, o.y + 26):
 			for z in range(o.z, o.z + 14):
 				before_fire += int(_vox(sc, x, y, z) != 0)
-	var at: Vector3 = Inn.get("FIRE_BASKET_V")
-	var basket := 0                                     # the basket's iron, coals and logs (InnEvening._build_fire_basket)
-	for x in range(DungeonInn.LO.x + 1, DungeonInn.LO.x + 10):
-		for y in range(DungeonBuilder.FY + 6, DungeonBuilder.FY + 10):
-			for z in range(DungeonInn.HEARTH_Z - 7, DungeonInn.HEARTH_Z + 8):
-				basket += int(_vox(sc, x, y, z) != 0)
-	var grate := basket >= 120
+	var at: Vector3 = Inn.get("HEARTH_FIRE_V")
+	var basket := 0                                     # round nine: the mouth's soot (InnEvening._soot_the_mouth), dark rock on the jambs
+	var drock: Array = (sc.get("builder") as Object).get("pal").groups[&"drock"]
+	for x in range(DungeonInn.LO.x, DungeonInn.LO.x + 12):
+		for y in range(DungeonBuilder.FY + 2, DungeonBuilder.FY + 20):
+			for z: int in [DungeonInn.HEARTH_Z - 18, DungeonInn.HEARTH_Z + 18]:
+				basket += int(drock.has(_vox(sc, x, y, z)))
+	var grate := basket >= 300
 	var flames := sc.find_children("*", "VoxelFlame", true, false).filter(func(f: Node) -> bool: return (f as Node3D).global_position.distance_to(sc.call(&"vpos", at)) < 0.05).size()
 	var wh: Variant = sc.get("world_hud")              # its parts were steps of their own (inn.people_whud_parts)
 	var hud_ok := wh == null or (bool((wh as Object).get("_built")) and (wh as Object).get("screens_host") != null)
 	_gate("FF06", bool(sc.get("build_done")) and before_fire == 0 and grate and flames == 1 and hud_ok, "built behind play, the room is dressed the same",
-		"built %s in %d ms; chair voxels left before the fire %d, basket voxels %d, flames at the basket %d, world HUD %s (worst step %s)" % [sc.get("build_done"), Time.get_ticks_msec() - t0, before_fire, basket, flames,
+		"built %s in %d ms; chair voxels left before the fire %d, soot on the jambs %d, flames in the firebox %d, world HUD %s (worst step %s)" % [sc.get("build_done"), Time.get_ticks_msec() - t0, before_fire, basket, flames,
 			"none" if wh == null else str((wh as Object).get("build_ms")), _worst_step(sc.get("build_step_ms"))])
 	sc.queue_free()
 	await process_frame
@@ -187,6 +188,16 @@ func _first_frame(sc: Node) -> void:
 	for s: Dictionary in (sc.get("lights") as LightPool)._sources:
 		if (s.pos as Vector3).distance_to(eye) < 3.5 and (s.pos as Vector3).z < eye.z:
 			lit += 1
+	# Round ten: he stands a step or two into the room (the lens inside it), past one of the passage's torches; the
+	# door's own fill light (not pooled, inn_evening._light_the_way_in) is on his back too, and counts while its own
+	# reach (5 m) lies over him.
+	var fills: Array = []
+	for f: Node in sc.find_children("DoorFill*", "OmniLight3D", true, false):
+		var fp := (f as Node3D).global_position
+		fills.append("%.1f m%s" % [fp.distance_to(eye), "" if fp.z < eye.z else " ahead"])
+		if fp.distance_to(eye) < (f as OmniLight3D).omni_range and fp.z < eye.z:     # its own reach lies over him
+			lit += 1
+	print("    FF05 door fills: %s" % [fills])
 	# Round eight: Marta at the bar is in the first picture (her head inside the frame, in front of the lens).
 	var b: Object = sc.get("bubble")
 	var on := -1.0

@@ -120,7 +120,9 @@ cohesion, `politics.max_realm_share` holds in play, and towns rise (`OP_UPRISING
 
 ## 4. POI sites and dungeon sites (v2)
 
-`get_sites(kind := "")` returns non-settlement Site rows (SIM_CONTRACT 6.9 site roles), each:
+**Live (2026-12-18)** on both `Chronicle` and `ChronicleView` (pure read-only view, zero hash/stream impact, works on classic and `world.generator=v2` worlds):
+
+`get_sites(kind := "")` returns non-settlement Site rows (`realm-poi-site/1`, SIM_CONTRACT 6.9 site roles), and `get_poi_events()` returns positioned historical events (`event_id, tick, year, kind, event_kind, kind_token, place, x, z, realm, biome, biome_class, p0, p1`) for Cloud L's `poi_events` / `chronicle_causes`. Each `get_sites()` row carries:
 
 | key | meaning |
 |---|---|
@@ -158,3 +160,68 @@ Tools: `game/world/worldgen/tools/bridge_plans.gd` (headless plan pictures of th
 
 Still to come: the wall ring and gates from `walls`, district placement, burned-district houses in a rebuilt style,
 and the hub. The hub stays Belorgard, built by hand, whatever the chosen settlement.
+
+## Where the worldgen lane stopped (keep current; newest first)
+
+**2026-12-18 round 7, head 23b6c7ec+ (also in realm_claude/requests/lead_worldgen_r7.md).**
+
+Head: 23b6c7ec and later (integration 6453f306 merged in 3fc57fca). Worktree realm_claude\realm-prod-worldgen.
+The always-current "where I stopped" is the last section of docs/prod/worldgen/RECORDS.md in that worktree.
+
+## What is done (pushed)
+1. start.place: player-scope enum knob (hub | any | hamlet_1..hamlet_8), never in the Chronicle KNOB hash. knob_ids.h,
+   CONFIG_SCHEMA.md, counts 277. DLLs (debug + release) rebuilt in WSL on the PC and copied to
+   chronicle/build/gdx, game/bin, spikes/{chronicle_view,m4_quests,m6_new_game}/bin. Chronicle rules 315/315, goldens 6/6
+   and long 18/18 UNCHANGED (Linux CLI). journey_starts.json country.open = true: New Journey lists the region's
+   settlements ("hamlet_3 Ashiaias (A village in the temperate meadow, with an inn for the night.)"). The inn bed and
+   stalls of region settlements are now InteractPick candidates: in game at the inn door the HUD target is
+   settlement_service, prompt "[E] Ask Sigrun Bjorning for a bed", and the key opens the inn card (GPU run, seed 4 y100).
+2. Homes: SettlementPlanner.back_lanes (v2 plan places): Halilbrook y100 homes 9 -> 22 (seed 4). Osumar (village,
+   74 households) still 15 homes of ~23: its misses are mostly "taken" (178). Not solved.
+3. Wall ring from plan.walls: new TownWallBuilder (game/world/worldgen/town_wall_builder.gd, VoxelCraft civic 10)
+   runs + M5 palisade / M8 gatehouse gates + corner towers. Seed 4 y100: Zanenwick 58 runs, 3 gates, 4 towers, 3 gaps;
+   Osumar 79/3/3/4; Halilbrook 100/5/4/3. Districts as streets (settlement_rules.json "districts"), burned-district
+   homes in rebuilt_look. NO picture of walls or districts yet (headless counts only).
+4. Step 4: descriptor realm-poi-site/1 fixed with a worked fixture (docs/prod/worldgen/fixtures/poi_sites_example.json);
+   requests/cloud-k.md and requests/cloud-l.md written for the hub INBOX. Chronicle get_sites() NOT written.
+
+## Gates
+lint: datalint 0/0/0 (311 files), input_lint --strict-raw 0, raw_rng_lint 0, save_audit --check OK, config_docs
+--check up to date. Godot (gate_batch, all exit 0): test_settlement_planner, _reasons, _start (now also: every start
+settlement has an inn bed and its id is a knob option), _services, _places, test_m6_integrated, test_player_words,
+map_layers_check. shipped_cache_check: data/world changed (journey_starts, settlement_rules), so the cache keys moved;
+rebaked with --write: the same 14 files byte for byte (sha256 sets equal), commit 23b6c7ec. Skipped: classic suite,
+full CI lists.
+
+## What still looks wrong / not proven
+- The first GPU start run showed only the loading card ("The Way Ahead / Near Ashiaias"): bridge_frames' start mode
+  did not wait for the arrival hold. Fixed (075d6919: waits for world._hold_of(rider) == null); the rerun was queued
+  for a render slot when this was written: scratchpad frames.sh -> fr\*.png. Not yet seen: the traveller standing on
+  the road into the chosen settlement, the morning after the bed. living_valley now prints
+  "journey start.place <id> -> <pos>, player at <pos>" at load: read it first if the start looks wrong.
+- Osumar's homes; the wall ring is a rectangle (quarter turns only): reads as a bastide, not an organic ring.
+- No wall/district/burned-quarter pictures yet: run bridge_plans.gd seed=4 years=100 (pics) and bridge_frames.gd
+  seed=4 years=100 (no start=) and open them.
+
+## Next, in order
+1. Open the start frames; if the spawn is right, a short film/sheet for the owner (spawn, inn door prompt, card, morning).
+2. Wall/district pictures, fix what looks wrong (gate alignment with roads, gaps at rivers, rectangle -> follow the
+   settlement's outline in 8 m steps).
+3. Osumar homes (more back lanes / second rows behind civic plots).
+4. Step 4 in Chronicle: get_sites() as a pure view (like site_plan.cpp) from history (sacked/abandoned -> ruin and
+   ruin_keep/crypt dungeons; battles -> battlefield + mass_grave; plague -> plague_pit; mine towns -> mine dungeons;
+   lairs from wild cells by monsters.pressure), then roads by caravan use (`road` layer in map_layers), cultures from
+   homeland biomes, the map notes (break biome stripes, varied island shapes). Rebuild DLLs the same way; goldens must
+   stay unchanged on classic.
+
+### Late additions (end of session)
+- Plan picture of the wall ring: docs/prod/worldgen/pics/v2_wall_ring_zanenwick_y100.jpg (seed 4 y100, palisade).
+  What is wrong in it: the ring is a loose axis-aligned rectangle, far too wide on the north and west because the
+  fields are inside it (wall the houses and yards; fields belong outside), and the SE road meets the ring at its
+  corner tower. Next: exclude fields, hug the built outline in 8 m steps, put gates exactly where roads cross.
+- The start-place GPU rerun was still queued for a render slot (perf held both windows) when this session ended:
+  the scratchpad's frames.sh on the PC (its temp folder),
+  frames to scratchpad\fr, log scratchpad\fr_start.log. Note: the first run hung ~25 min after its last frame before
+  gdrun killed it (quit() after the bed card); add a hard quit or close the card first. If those files are gone,
+  rerun: REALM_REGION=1 gdrun.sh -w -- bash -c '"$GODOT" --path game --script res://world/worldgen/tools/bridge_frames.gd
+  -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> seed=4 years=100 start=hamlet_3'.

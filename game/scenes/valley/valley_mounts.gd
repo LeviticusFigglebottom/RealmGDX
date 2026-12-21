@@ -881,7 +881,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif InputMap.has_action(&"call_horse") and event.is_action_pressed(&"call_horse", false, true):
 		call_horse(slot)
 		get_viewport().set_input_as_handled()
-	elif riding.has(slot) and (event.is_action_pressed(&"cast_bolt", false, true) or event.is_action_pressed(&"cast_touch", false, true)):
+	elif riding.has(slot) and event.is_action_pressed(&"cast_bolt", false, true):
 		combat_refusals += 1
 		combat_refused.emit(slot, &"cast")
 		_toast(MountData.prompt("fight"))

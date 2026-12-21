@@ -82,7 +82,7 @@ var player_slot: int = 0
 ## The dev console exists for debug builds only (DevGate; slice plan Q8). A release export can never open it.
 var allow_dev_console: bool = DevGateT.dev_tools_enabled()
 var allow_photo_mode: bool = true
-var allow_perf_telemetry: bool = true
+var allow_perf_telemetry: bool = DevGateT.dev_tools_enabled()   # the frame-time readout is a developer tool
 var exclusive_modals: bool = true
 var manage_mouse_mode: bool = true
 var hide_calendar_in_modals: bool = false
@@ -604,6 +604,7 @@ func bind_world(ctx: Dictionary) -> void:
 		allow_photo_mode = bool(ctx["allow_photo_mode"])
 	if ctx.has("allow_perf_telemetry"):
 		allow_perf_telemetry = bool(ctx["allow_perf_telemetry"])
+	allow_perf_telemetry = allow_perf_telemetry and DevGateT.dev_tools_enabled()
 	if ctx.has("manage_mouse_mode"):
 		manage_mouse_mode = bool(ctx["manage_mouse_mode"])
 	if ctx.has("route_open_map_to_atlas"):

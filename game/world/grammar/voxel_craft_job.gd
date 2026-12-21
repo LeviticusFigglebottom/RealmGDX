@@ -41,6 +41,8 @@ static func style_tag(site: Dictionary) -> String:
 	var lk: Variant = d.get("look")
 	if lk is Dictionary and not (lk as Dictionary).is_empty():
 		tag += "|%s/%s" % [String((lk as Dictionary).get("walls", "")), String((lk as Dictionary).get("roof", ""))]   # a house's look (SETTLEMENTS.md 18)
+	if String(d.get("variant", "")) != "":
+		tag += "|v:%s" % String(d["variant"])         # a builder variant (a town wall's plain run, SETTLEMENTS.md 20)
 	return tag
 
 
@@ -394,6 +396,11 @@ static func _sources_hash() -> String:
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(("engine %s\n" % Engine.get_version_info().get("string", "")).to_utf8_buffer())
+	# A data pack or a non-default theme changes what is read here, so the one key function for design data,
+	# ShippedCache.data_key(), joins the key then (docs/prod/packs/README.md "Caches"). As shipped the key is
+	# what it was.
+	if DataPacks.content_key() != "":
+		ctx.update(("packs %s\n" % _Shipped.data_key()).to_utf8_buffer())
 	for f: String in files:
 		if f.ends_with(".gdc"):
 			var raw := FileAccess.get_file_as_bytes(f)

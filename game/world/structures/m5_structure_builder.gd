@@ -1652,6 +1652,13 @@ static func _build_palisade(st: _BuildState) -> void:
 	var sub_g: StringName = st.mats.sub
 	var hedge_mode: bool = st.plan.variant == &"hedge_bank"
 	var u_y := 40  # wall_walk stand height (deck top at 39, underside 38 -> 38 vox gate headroom!)
+	if st.plan.variant == &"plain":
+		# A plain run of a town's stockade between its gates (SettlementTown's rings): the stake wall end to end, 8 m.
+		st.place_op(&"palisade_wall", Vector3i(64, 0, 54), {facing = Vector3i(0, 0, 1), half_w = 63, height = 42, stake_mode = false})
+		st.door_world_pos = st.wp(64, 0, 56)
+		st.floors = [{id = &"ground", name = &"stockade", y = st.origin.y, rect = Rect2i(st.origin.x + 4, st.origin.z + 40, 120, 30), rooms = [&"stockade"]}]
+		st.cutaway_y = 48
+		return
 
 	# Outer dry defensive ditch along south front (lz=74..92, y=-5..-1), crossed by flush 24-vox timber bridge (lx=50..74)!
 	for lz in range(74, 93):

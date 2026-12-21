@@ -1,6 +1,6 @@
 # B1: draw calls of Belorgard and the paged valley, calculated
 
-**Sections 1 to 4 are the calculator and its calibration against the spike's one page (2026-12-16). Sections 5 to 9
+**Section 10 is the far country's draw-call work for the settlement views (2026-12-18, `claude/cloud-d-drawcalls3`). Sections 1 to 4 are the calculator and its calibration against the spike's one page (2026-12-16). Sections 5 to 9
 are the paged 2 x 2 km valley as it stands on `claude/cloud-d-drawcalls2` (2026-12-17): what was built, and every
 table calculated again (on base `643f7514`, before the pads lane's farmstead on page (1, 0), which will add its
 craft to the views that hold it). Nothing in this file was measured on a GPU since the spike.**
@@ -343,3 +343,141 @@ one; a MultiMesh fades the same way by its range).
    256 m groups take over (240 to 330 m out), decides the switch.
 4. `RegionPager.under_instanced` on and off, standing at (768, 367): video memory and the frame.
 5. Still open from the spike: the ten views with the sun's shadows off, to calibrate the shadow estimate alone.
+
+## 10. The settlement views: the far country's draw calls by source (2026-12-18)
+
+The PC lead's census of Draunbrook (`hamlet_1`; `docs/prod/perf/README.md`, settlement_census at 1080p, High) put
+the region pager's far tree tiles at 50-107 calls, its terrain blocks at 66-93, the sun's cascades at 100-120 and
+the settlement's own content at 20-50, and asked for: the far-tree tiles merged or coarser, one mesh per page for
+far terrain, no shadows from far tiles beyond their cascade; target under 350 in every settlement view.
+
+### The counter by source
+
+`draw_call_count.gd` `count()` now returns `by_source` (and `shadow_by_source` for the cascades), split as the
+census splits a frame: `valley` (Belorgard's overworld and anything not the pager's), `far_trees` (a quad's
+`FarTrees_*` MultiMeshes), `region_terrain` (a block's ground, steep tiles and water), `region_flora` (a block's
+near trees, undergrowth, cover), `far_country` (the pages' far ground, the far ring, sites' stand-ins),
+`settlement` (live sites' meshes and smoke) and `region_other` (bridges). It also follows `visibility_parent` (a node
+is drawn only while its parent is hidden for being nearer than its begin, the engine's HLOD rule) and the pager's
+`_casters` (shadows within `RegionPager.CASTER_M`).
+
+`game/tools/perf/settlement_draw_calls.gd` counts every plan settlement of seed 1 with the region on: the
+entrance, square and inn views of `settlement_photos.gd` and four level views from the centre (N, E, S, W), plus
+the views of section 6, eye 1.7 m, FOV 62, 16:9. The pager stands at each view until every block within its load
+distance, every quad of far trees, all far ground and every site of a live block are in; the overworld is given
+the camera as its focus, as in the game (so `VoxelOverworld._cull_from_outside` hides Belorgard beyond 416 m when
+the camera is off its page). Colour pass at far planes 1,200 m (the census) and 1,900 m (the game, High); the
+sun's cascades as the engine culls them (High: 4 splits to 150 m, AtmosphereRig's sun in spring) at 12:00 and
+21:00 (the moon, 12 degrees up). "Worst" is the largest colour pass + cascades over the two far planes and hours.
+
+```
+godot --headless --path game --script res://tools/perf/settlement_draw_calls.gd [-- configs=before,after] [only=hamlet_1] [extra=0] [fixed=0]
+DRAW_CALL_JSON=<path> DRAW_CALL_DETAIL=1 ...   # every row as JSON; each view's split by source and category
+```
+
+About 8 minutes for both configurations on the cloud box. `test_draw_call_count.gd` runs the "after" views and
+fails if any is at 350 or over (`DRAW_CALL_TEST_SETTLEMENTS=0` skips it).
+
+**Why the census reads higher than this.** The census's estimate (`scene_census.gd`) checks only a node's
+visibility range end, never its begin, so it counts a quad's far MultiMesh and its blocks' middle ones together
+wherever both are in reach: its "region pager 316" at Draunbrook's entrance was measured at 224 by hiding the pager.
+Its sun estimate fits a sphere round each split and keeps every caster laterally inside it; the engine's light-space
+box (section 3) is tighter. The PC's real frame also holds the HUD, the hero and the settlement's people and animals,
+none of which the headless build makes (section 4: about +114 away from the town).
+
+### What changed (four switches on `RegionPager`, each false gives the way before)
+
+| switch | what | why it is seamless |
+|---|---|---|
+| `far_tree_parent` | a block's middle-distance far trees (`<species>_far_b<k>`) take their quad's far MultiMesh (`<species>_far`) as `visibility_parent`: they draw only while the camera is nearer the quad's centre than the quad's begin | the quad's MultiMesh holds the very same trees with the same mesh (`test_region_far`: tree for tree). Where it draws, the middle ones were drawing the same triangles on top of it, so hiding them changes no pixel; where it does not draw, the middle ones keep their old ranges. The engine decides it per camera each frame (`RendererSceneCull::_visibility_cull`), so any number of players and cameras. The quad's MultiMesh enters the tree before its blocks' and leaves after them |
+| `one_ground` | a block's ground is one mesh: its steep tiles (relief over 10 m) are no longer meshes of their own | the same tiles from the same mesher in one call (`mesh_tiles` over the block's four tiles, as the flat ones always were), same material. The steep tiles cast their shadow within 48 m of a player; now a block with a steep tile casts its whole ground within 48 m of its box (the flat tiles' steps are 0.25 m; a steep tile's own flats cast already). 1 to 4 sun calls more in some views (blocks, not tiles, near the camera) |
+| `merge_bridges` | a bridge's 3 + 3 a pier boxes, each with its own StandardMaterial3D, are one mesh in vertex colours | the same boxes (BoxMesh arrays), normals and colours (sRGB vertex colour as the albedo, roughness 0.9): 12 calls to 1 at Draunbrook's crossings |
+| `far_shadows` | a bridge or site part that casts does so only while a player is within `CASTER_M` = 240 m of its box (as Belorgard's craft within 60 m and steep tiles within 48 m) | every preset's directional shadow ends nearer (Ultra 220 m, fading from 176 m; High 150 m), so a caster turned off could reach a cascade only with a shadow over 20 m long into the fading edge. It matters at a low sun, when the light box reaches far toward it |
+
+**One far-terrain mesh per page: not done, and why.** A block's ground is 252,000 vertices (0.25 m cells; 45 live
+blocks hold 11.3 M at Draunbrook). A page's ground in one mesh at that detail would be 4 M vertices (about 130 MB) on
+top of the blocks', which collision and streaming still need, for every page in reach. A page mesh's distance is
+measured from its centre (up to 271 m from a block's), so it cannot hand over to the blocks by visibility range
+without drawing both over a wide band. The page's own far ground (one mesh a page, 8 m cells, 1.5 m under) is
+already what draws past the load ring, but it is not the same surface, so using it nearer would show. With
+`one_ground` a block is 1 call (plus water where there is a mere), so the terrain of a view is 6 to 25 calls.
+
+**Far trees: the floor.** A MultiMesh draws one species, so a view's far trees are species x (blocks in the middle
+band + quads past it). Merging species into one mesh would bake 1,300-2,600 vertices a tree into a quad of
+600-5,000 trees (millions of vertices a quad); a page-wide MultiMesh would need the middle band out to 696 m (its
+centre is up to 271 m from a block's), more calls not fewer. `far_tree_parent` removes the band where both drew.
+
+### Before and after, by source (calculated; colour pass at 1,200 m by source; cascades at 12:00 and 21:00)
+
+"before" is the pager with all four switches off (the far country as on `eef96e2f` and integration `eaaf71f4`),
+"after" as it stands. Region on, seed 1, High. Cells "a -> b" changed; one number did not.
+
+| view | worst: before -> after | colour 1,200 m | far trees | region terrain | region flora | far country | settlement | other (bridges) | valley | sun 12 h | sun 21 h |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hamlet_1 a_entrance | 196 -> **161** | 168 -> 133 | 55 -> 37 | 42 -> 25 | 57 | 8 | 5 | 0 | 1 | 17 | 28 |
+| hamlet_1 b_square | 169 -> **141** | 148 -> 120 | 48 -> 30 | 32 -> 22 | 51 | 11 | 5 | 0 | 1 | 15 | 20 |
+| hamlet_1 c_inn | 248 -> **221** | 216 -> 189 | 51 -> 32 | 31 -> 23 | 47 | 14 | 5 | 0 | 68 | 26 | 19 |
+| hamlet_1 centre looking N (-z) | 178 -> **137** | 163 -> 122 | 51 -> 40 | 53 -> 23 | 49 | 4 | 5 | 0 | 1 | 15 | 11 |
+| hamlet_1 centre looking E (+x) | 170 -> **141** | 150 -> 121 | 49 -> 31 | 35 -> 24 | 51 | 9 | 5 | 0 | 1 | 15 | 20 |
+| hamlet_1 centre looking S (+z) | 241 -> **214** | 218 -> 191 | 52 -> 33 | 32 -> 24 | 47 | 14 | 5 | 0 | 68 | 17 | 12 |
+| hamlet_1 centre looking W (-x) | 164 -> **136** | 149 -> 121 | 52 -> 41 | 38 -> 21 | 42 | 10 | 5 | 0 | 2 | 15 | 15 |
+| hamlet_2 a_entrance | 186 -> **146** | 154 -> 114 | 58 -> 42 | 42 -> 18 | 39 | 5 | 9 | 0 | 1 | 32 | 29 |
+| hamlet_2 b_square | 265 -> **235** | 227 -> 199 | 45 -> 35 | 34 -> 16 | 47 | 13 | 6 | 0 | 82 | 18 | 34 -> 32 |
+| hamlet_2 c_inn | 267 -> **240** | 217 -> 194 | 46 -> 34 | 28 -> 17 | 46 | 12 | 7 | 0 | 78 | 21 | 44 -> 40 |
+| hamlet_2 centre looking N (-z) | 176 -> **138** | 148 -> 112 | 59 -> 40 | 36 -> 19 | 36 | 7 | 9 | 0 | 1 | 28 -> 26 | 21 -> 20 |
+| hamlet_2 centre looking E (+x) | 261 -> **233** | 222 -> 197 | 50 -> 37 | 29 -> 17 | 45 | 12 | 6 | 0 | 80 | 12 | 33 -> 30 |
+| hamlet_2 centre looking S (+z) | 215 -> **191** | 195 -> 171 | 49 -> 47 | 41 -> 19 | 54 | 13 | 5 | 0 | 33 | 20 | 15 |
+| hamlet_2 centre looking W (-x) | 206 -> **153** | 182 -> 132 | 64 -> 54 | 59 -> 19 | 44 | 6 | 8 | 0 | 1 | 21 -> 18 | 24 -> 21 |
+| hamlet_3 a_entrance | 159 -> **124** | 139 -> 104 | 44 -> 28 | 41 -> 22 | 38 | 7 | 8 | 0 | 1 | 20 | 19 |
+| hamlet_3 b_square | 169 -> **143** | 149 -> 123 | 55 -> 40 | 32 -> 21 | 50 | 5 | 6 | 0 | 1 | 20 | 17 |
+| hamlet_3 c_inn | 281 -> **227** | 240 -> 198 | 51 -> 36 | 37 -> 21 | 39 | 11 | 10 | 12 -> 1 | 80 | 35 -> 23 | 27 -> 16 |
+| hamlet_3 centre looking N (-z) | 278 -> **218** | 232 -> 188 | 47 -> 30 | 35 -> 19 | 34 | 11 | 10 | 12 -> 1 | 83 | 40 -> 24 | 27 -> 16 |
+| hamlet_3 centre looking E (+x) | 173 -> **130** | 136 -> 104 | 33 -> 19 | 34 -> 16 | 32 | 12 | 6 | 0 | 19 | 15 | 36 -> 25 |
+| hamlet_3 centre looking S (+z) | 169 -> **136** | 152 -> 119 | 49 -> 32 | 39 -> 23 | 51 | 6 | 6 | 0 | 1 | 17 | 11 |
+| hamlet_3 centre looking W (-x) | 188 -> **160** | 167 -> 145 | 72 -> 50 | 25 | 53 | 8 | 8 | 0 | 1 | 21 -> 15 | 15 |
+| crossroads looking N (-z) | 185 -> **161** | 165 -> 141 | 43 -> 30 | 26 -> 15 | 0 | 13 | 0 | 0 | 83 | 20 | 14 |
+| crossroads looking NE | 175 -> **150** | 150 -> 125 | 41 -> 23 | 22 -> 15 | 0 | 9 | 0 | 0 | 78 | 20 | 25 |
+| crossroads looking E (+x) | 193 -> **166** | 169 -> 142 | 44 -> 29 | 24 -> 12 | 0 | 14 | 0 | 0 | 87 | 16 | 24 |
+| crossroads looking SE | 177 -> **147** | 153 -> 123 | 32 -> 21 | 32 -> 13 | 0 | 10 | 0 | 0 | 79 | 22 | 24 |
+| crossroads looking S (+z) | 203 -> **165** | 183 -> 145 | 37 -> 28 | 35 -> 17 | 0 | 13 | 0 | 12 -> 1 | 86 | 20 | 15 |
+| crossroads looking SW | 196 -> **155** | 176 -> 135 | 39 -> 25 | 34 -> 18 | 0 | 9 | 0 | 12 -> 1 | 82 | 18 | 20 |
+| crossroads looking W (-x) | 182 -> **149** | 166 -> 133 | 43 -> 28 | 32 -> 14 | 0 | 13 | 0 | 0 | 78 | 15 | 16 |
+| crossroads looking NW | 179 -> **146** | 158 -> 125 | 42 -> 25 | 32 -> 16 | 0 | 9 | 0 | 0 | 75 | 21 | 21 |
+| east border (x 248) looking at the town | 231 -> **219** | 215 -> 202 | 22 -> 19 | 20 -> 10 | 6 | 13 | 0 | 0 | 154 | 16 | 16 -> 17 |
+| west border (x -248) looking at the town | 232 -> **223** | 192 -> 183 | 20 -> 18 | 15 -> 8 | 0 | 14 | 0 | 0 | 143 | 24 | 40 |
+| north border (z -248) looking at the town | 220 -> **214** | 193 -> 185 | 17 | 14 -> 6 | 0 | 13 | 0 | 0 | 149 | 27 -> 29 | 17 -> 18 |
+| south border (z 248) looking at the town | 220 -> **212** | 190 -> 181 | 17 -> 16 | 16 -> 8 | 0 | 14 | 0 | 0 | 143 | 30 -> 31 | 22 -> 23 |
+| east highroad x 512 looking E | 163 -> **118** | 142 -> 97 | 51 -> 33 | 46 -> 19 | 33 | 6 | 5 | 0 | 1 | 14 -> 15 | 21 |
+| east highroad x 512 looking W | 213 -> **182** | 196 -> 164 | 39 -> 24 | 31 -> 14 | 26 | 12 | 0 | 0 | 88 | 12 -> 13 | 12 -> 13 |
+| east highroad x 768 looking E | 153 -> **104** | 128 -> 75 | 36 -> 22 | 58 -> 19 | 30 | 3 | 0 | 0 | 1 | 15 -> 17 | 25 -> 29 |
+| east highroad x 768 looking W | 240 -> **197** | 216 -> 170 | 48 -> 32 | 51 -> 21 | 38 | 12 | 0 | 0 | 67 | 18 -> 21 | 18 -> 21 |
+| east highroad x 1000 looking E | 102 -> **67** | 78 -> 51 | 14 -> 8 | 30 -> 9 | 31 | 2 | 0 | 0 | 1 | 19 -> 13 | 24 -> 16 |
+| east highroad x 1000 looking W | 211 -> **187** | 188 -> 166 | 44 -> 31 | 29 -> 20 | 35 | 11 | 2 | 0 | 67 | 12 -> 10 | 12 -> 10 |
+
+- **Every settlement view is under 350, before and after; the worst is now 240** (`hamlet_2 c_inn`, was 267; all
+  views: 281 -> 240). Over the 21 settlement views: far trees 33-72 -> 19-54 (-29 % in all), region terrain
+  25-59 -> 16-25, bridges 12 -> 1 and their shadows 12-18 -> 1-2; flora, far country, the settlement's own sites
+  and Belorgard unchanged.
+- The colour pass at 1,900 m is within 11 calls of 1,200 m in every view (nothing of the pager is drawn past 480 m
+  but far ground; Belorgard past 416 m is hidden from another page).
+- The largest source left in the inn and square views of hamlets 1 to 3 is Belorgard behind them (19 to 83 calls
+  within 416 m of the camera), then the region's near flora (32 to 57: near trees, undergrowth, cover).
+- Add the PC's overhead (HUD, hero, people: section 4, and 12 to 41 for Draunbrook's people and animals) to compare
+  with the PC's frame.
+
+### For the PC: the views to photograph and count
+
+Seed 1, `REALM_REGION=1`, High, 1920x1080, a free camera at the eye position (1.7 m over the ground), looking at the
+target 2 m over its ground (the level views: horizontally), FOV 62. Each with the switches as shipped (on) and, to
+see the change, with `RegionPager.far_tree_parent / one_ground / far_shadows / merge_bridges = false`; at 12:00 and
+21:00. Compare the frames for any seam or pop: far trees between 150 and 500 m, steep ground, bridges.
+
+| view | eye (x, y, z) | looking at (x, z) | model after (before) |
+|---|---|---|---|
+| Draunbrook (hamlet_1) entrance | (27.0, 19.4, -691.0) | (60, -700) | 161 (196) |
+| Draunbrook inn | (76.5, 19.5, -697.8) | (76.5, -688.8) | 221 (248) |
+| Draunbrook centre looking N | (60.0, 19.5, -700.0) | (60, -750), level | 137 (178) |
+| hamlet_2 inn | (-490.6, 13.9, -317.0) | (-481.6, -317) | 240 (267) |
+| hamlet_2 centre looking W | (-480.0, 13.9, -300.0) | (-530, -300), level | 153 (206) |
+| hamlet_3 inn (a bridge in view) | (-199.5, -0.3, 568.5) | (-199.5, 559.5) | 227 (281) |
+| hamlet_3 centre looking N | (-180.0, -0.3, 560.0) | (-180, 510), level | 218 (278) |

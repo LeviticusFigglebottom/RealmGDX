@@ -230,6 +230,26 @@ def test_vocabulary_and_exemption_rows(tmp_path):
     assert ("E10", "event.Famine") in c
 
 
+def test_notice_only_events(tmp_path):
+    """A notice-feed-only event (no EventKind) passes when declared with a reason and mapped; E02 when undeclared,
+    E01 when declared but unmapped, E12 when it shadows a real EventKind or has no reason."""
+    t = good_table()
+    t["world_events"]["event.CaptainSlain"] = entry(["notice_board", "rumour"], "next_visit", "The poster is struck through.")
+    rc, _r, f = run(tmp_path, t)
+    assert rc == 1 and ("E02", "event.CaptainSlain") in codes(f)
+    t["notice_only_events"] = {"CaptainSlain": "raised by the session for a deed"}
+    rc, _r, f = run(tmp_path, t)
+    assert rc == 0, f
+    del t["world_events"]["event.CaptainSlain"]
+    rc, _r, f = run(tmp_path, t)
+    assert rc == 1 and ("E01", "event.CaptainSlain") in codes(f)
+    t["world_events"]["event.CaptainSlain"] = entry(["notice_board"], "next_visit", "x")
+    t["notice_only_events"] = {"CaptainSlain": " ", "Famine": "shadows a kind"}
+    rc, _r, f = run(tmp_path, t)
+    assert rc == 1
+    assert ("E12", "event.CaptainSlain") in codes(f) and ("E12", "event.Famine") in codes(f)
+
+
 def test_malformed_json_exits_2_even_without_strict(tmp_path):
     rc, report, _f = run(tmp_path, strict=False, raw_table='{"deeds": {')
     assert rc == 2

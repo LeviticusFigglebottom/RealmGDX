@@ -84,6 +84,9 @@ const LOCK_ROOM_ANGLES: Array[float] = [0.50, 0.15, 0.95, 1.40, 1.85]
 const LOCK_ROOM_PITCHES: Array[float] = [-0.30, -0.62, -0.88]
 const LOCK_ROOM_BOOMS: Array[float] = [3.2, 2.3, 1.7]
 const LOCK_ROOM_HOLD_S := 1.6
+const LOCK_DODGE_RECENTRE_S := 0.45      # round eleven: after a dodge, this long at the open-air turn rate
+var _was_dodging := false
+var _dodge_recentre_t := 0.0
 const LOCK_ROOM_YAW_RATE := 2.4           # rad/s: in a small room the view walks round, it never whips
 const LOCK_ROOM_FOV_ADD := 9.0
 const LOCK_ROOM_PIVOT_ADD := 0.22          # ... and looks over his head, not through it
@@ -345,7 +348,7 @@ func _setup_cameras() -> void:
 	set_view(&"fp")
 
 
-## Ensures all 127 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
+## Ensures all 130 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
 ## Does not clobber already-registered custom bindings unless `force_apply` is true.
 static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
 	if not force_apply:
@@ -648,6 +651,11 @@ func _seated_rest() -> bool:
 func _seat_camera(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transform3D:
 	var head: Vector3 = (actor.rig.bones[&"head"] as Node3D).global_position if actor.rig != null and actor.rig.bones.has(&"head") \
 		else actor.global_position + Vector3(0.0, 1.0, 0.0)
+	var foes := _seat_foes(head)
+	if not foes.is_empty():
+		var with_foe := _seat_camera_foe(space, excl, head, foes)
+		if with_foe.origin.is_finite():
+			return with_foe
 	var fwd := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
 	var best := -1.0
 	var best_dir := fwd
@@ -668,6 +676,93 @@ func _seat_camera(space: PhysicsDirectSpaceState3D, excl: Array[RID]) -> Transfo
 	var at := head + best_dir * maxf(0.7 * body_scale, best - TP_PULL_MARGIN)
 	var look := head + Vector3(0.0, -0.1 * body_scale, 0.0) - at
 	return Transform3D(Basis.looking_at(look, Vector3.UP), at)
+
+
+## Round eleven: the live foes within SEAT_FOE_M of a rest that he can see (on his floor), the nearest first.
+func _seat_foes(head: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	_seat_foe_h.clear()
+	if lock == null:
+		return out
+	for r: Dictionary in lock.candidates(get_tree()):
+		if not bool(r.get("valid", true)):
+			continue
+		var p: Vector3 = r.get("point", Vector3.INF)
+		if not p.is_finite() or absf(p.y - head.y) > 3.0:
+			continue
+		if Vector2(p.x - head.x, p.z - head.z).length() >= SEAT_FOE_M:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(head, p, 1, [actor.get_rid()])
+		var hit := actor.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and (hit["position"] as Vector3).distance_to(p) > 0.6:
+			continue                           # behind a wall (the next room): not in this rest's picture
+		out.append(p)
+		_seat_foe_h[p] = float(r.get("height", 1.2))
+	out.sort_custom(func(x: Vector3, y: Vector3) -> bool: return x.distance_squared_to(head) < y.distance_squared_to(head))
+	return out
+
+
+## Round eleven: a rest with a foe in sight of it. The lens goes round him (16 headings, 2.1 to 3.6 m) to where both his
+## face and the foe are inside the frame's middle 80% and the foe is not behind his body, the room clear to it; his
+## front preferred, then the nearest. Its origin is INF when no place will do (the plain rest camera then).
+func _seat_camera_foe(space: PhysicsDirectSpaceState3D, excl: Array[RID], head: Vector3, foes: Array[Vector3]) -> Transform3D:
+	var foe: Vector3 = foes[0]
+	var fwd := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
+	var half_v := deg_to_rad(cam.fov) * 0.5
+	var aspect := 16.0 / 9.0
+	var vp := get_viewport()
+	if vp != null and vp.get_visible_rect().size.y > 0.0:
+		aspect = vp.get_visible_rect().size.x / vp.get_visible_rect().size.y
+	var half_h := atan(tan(half_v) * aspect)
+	var feet := actor.global_position
+	var best_score := -INF
+	var best := Transform3D(Basis.IDENTITY, Vector3.INF)
+	for i in 16:
+		var a := TAU * float(i) / 16.0
+		var dir := fwd.rotated(Vector3.UP, a)
+		var front := absf(angle_difference(0.0, a))
+		if front > 2.0:                        # never from behind him: it is his face the rest shows
+			continue
+		for far: float in [2.1, 2.8, 3.6, 4.5]:
+			var reach := far * body_scale
+			_tp_probe_query.exclude = excl
+			_tp_probe_query.transform = Transform3D(Basis.IDENTITY, head)
+			_tp_probe_query.motion = (dir + Vector3(0.0, SEAT_CAM_UP_M / SEAT_CAM_M, 0.0)).normalized() * reach
+			var r := space.cast_motion(_tp_probe_query)
+			if r.size() == 2 and float(r[0]) < 1.0:
+				continue
+			var at := head + (dir + Vector3(0.0, SEAT_CAM_UP_M / SEAT_CAM_M, 0.0)).normalized() * reach
+			var aim := ((head + feet) * 0.5 + Vector3(0.0, 0.15 * body_scale, 0.0)).lerp(foe, 0.4)
+			var b := Basis.looking_at(aim - at, Vector3.UP)
+			var ok := true
+			# Round twelve: whole bodies, not points: his helmet and his feet, the foe's head and feet (the goblins a metre
+			# off lost their heads at the frame's top edge when only the lock points were framed).
+			var fh := float(_seat_foe_h.get(foe, 1.2))
+			for p: Vector3 in [head + Vector3(0.0, 0.25 * body_scale, 0.0), feet, foe + Vector3(0.0, fh * 0.45, 0.0), foe - Vector3(0.0, fh * 0.6, 0.0)]:
+				var l := b.inverse() * (p - at)
+				if l.z > -0.3 or absf(atan2(l.x, -l.z)) > half_h * 0.85 or absf(atan2(l.y, -l.z)) > half_v * 0.85:
+					ok = false
+			if not ok:
+				continue
+			var near := Geometry3D.get_closest_points_between_segments(at, foe, feet + Vector3(0.0, 0.2, 0.0), head)
+			if near[0].distance_to(near[1]) < 0.35 * body_scale:
+				continue                       # the foe behind his own body
+			var blocked := false
+			for q2: Vector3 in foes:           # ... nor a foe's body between the lens and him, nor at the lens
+				var on := Geometry3D.get_closest_point_to_segment(q2, at, head)
+				if at.distance_to(q2) < 1.2 or (q2.distance_to(on) < 0.6 and on.distance_to(head) > 0.4):
+					blocked = true
+					break
+			if blocked:
+				continue
+			var q := PhysicsRayQueryParameters3D.create(at, foe, _tp_probe_query.collision_mask, excl)
+			var hit := space.intersect_ray(q)
+			var seen := 1.0 if hit.is_empty() or (hit["position"] as Vector3).distance_to(foe) < 0.6 else 0.0
+			var score := -front * 0.8 - far * 0.3 + seen * 2.0
+			if score > best_score:
+				best_score = score
+				best = Transform3D(b, at)
+	return best
 
 
 ## The host's word that the hero went into (null: out of) an interior with its own third-person view.
@@ -1088,6 +1183,15 @@ func _pick_tp_profile(eff_dt: float) -> StringName:
 ## Locked: swing the camera to sit a little to one side of the hero-target line, looking past the hero at
 ## the target, pitched down enough that the target stands clear above the hero's shoulders.
 func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
+	# Round eleven (lead, Dark Souls): a dodge ends in a short recentre: the room is looked for again at once (the kept
+	# view's hold let go) and for a moment the view turns at the open-air rate even in a room.
+	var dodging := actor.get(&"_dodge_v") != null and (actor.get(&"_dodge_v") as Vector3).length_squared() > 0.01
+	if _was_dodging and not dodging:
+		_lock_room_t = 0.0
+		_lock_held_s = LOCK_ROOM_HOLD_S
+		_dodge_recentre_t = LOCK_DODGE_RECENTRE_S
+	_was_dodging = dodging
+	_dodge_recentre_t = maxf(0.0, _dodge_recentre_t - eff_dt)
 	var tp_pt := lock.target_point()
 	var flat := Vector3(tp_pt.x - body_origin.x, 0.0, tp_pt.z - body_origin.z)
 	if interior != null and _group.has("facing"):      # he is at blows with another than the one he watches: never hide that one
@@ -1099,7 +1203,7 @@ func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
 	var look := (flat / dist).rotated(Vector3.UP, _lock_angle * _lock_side)
 	var want_yaw := atan2(-look.x, -look.z)
 	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
-	var step := (LOCK_ROOM_YAW_RATE if lock_tight else LOCK_YAW_RATE) * eff_dt
+	var step := (LOCK_ROOM_YAW_RATE if (lock_tight and _dodge_recentre_t <= 0.0) else LOCK_YAW_RATE) * eff_dt
 	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
 	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
 	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX) + _lock_pitch_add
@@ -1121,14 +1225,17 @@ const ROOM_INSET_M := 0.25                # round ten: the lens keeps this far i
 const SEAT_CAM_M := 2.1                   # seated or lying in a rest: the lens this far before him, a quarter turned ...
 const SEAT_CAM_TURN := 0.7                # ... (rad, to whichever side has room), at his head's height plus ...
 const SEAT_CAM_UP_M := 0.15               # ... this, looking at his face
+var _seat_foe_h := {}                     # round eleven: the framed foes' heights (lock point -> m), for head-to-foot framing
+const SEAT_FOE_M := 12.0                  # round eleven: a foe this near a rest is in the rest's picture too
 var _tp_pivot_jumped := false
 const INTERIOR_OWN_HEAD_BACK := 0.0       # his head is hidden past this much of the blend: from its first frame (round nine) ...
 const INTERIOR_OWN_HANDS_AT := 0.0        # ... and his hands are up from the same frame, rising from a little below until
 const INTERIOR_OWN_HANDS_UP := 0.4        # this much, so no frame of the blend shows an empty room nor his helmet ...
 const INTERIOR_OWN_HANDS_DROP_M := 0.2    # ... by this much, in the lens's own space
-const INTERIOR_OWN_VIEW_M := 0.8          # lens behind his head (m, along the level view): nearer than this indoors and the
-const INTERIOR_OWN_VIEW_OFF_M := 0.95     # view is his own, until it is further than this. Round nine: the boom shortens first
-                                          # (along the shoulder line), first person is the last resort (was 1.25 / 1.4, level)
+const INTERIOR_OWN_VIEW_M := 1.0          # lens behind his head (m, along the level view): nearer than this indoors and the
+const INTERIOR_OWN_VIEW_OFF_M := 1.15     # view is his own, until it is further than this. Round nine: the boom shortens first
+                                          # (along the shoulder line), first person is the last resort (was 1.25 / 1.4, level);
+                                          # round eleven (lead): from 1.0 m, not 0.8, so no frame shows his helmet a metre off
 const INTERIOR_SIDE_M := 0.70             # pulled in by a wall, the lens stands this far right of his head and looks past it
 const INTERIOR_EYE_M := 1.62
 const INTERIOR_SIDE_SHORT_K := 0.55       # ... but never more than this times the boom (+5 cm): his head stays in the frame
@@ -1264,6 +1371,12 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 	var foe := body_origin + to_foe * dist + Vector3(0.0, 0.7, 0.0)
 	var near := Geometry3D.get_closest_points_between_segments(lens, foe, body_origin + Vector3(0.0, 0.3, 0.0), body_origin + Vector3(0.0, 1.5, 0.0))
 	score -= clampf(1.0 - near[0].distance_to(near[1]) / 0.6, 0.0, 1.0) * 2.8
+	# Round eleven (lead, Dark Souls): the foe is in the frame at every range. Turned far round off the line with a wall
+	# behind him (a lens 100 degrees round), the view looked along the wall and the foe was off its edge: a lens that
+	# keeps the foe inside the middle of the frame wins, if it has to come in for it.
+	var half_h := atan(tan(deg_to_rad(_effective_cam_fov() + LOCK_ROOM_FOV_ADD) * 0.5) * _lock_aspect())
+	var off_axis := (-cb.z).angle_to(foe - lens)
+	score -= clampf((off_axis - half_h * 0.7) / (half_h * 0.3), 0.0, 1.0) * 4.0
 	var space := actor.get_world_3d().direct_space_state
 	# How much of the frame is a wall at the lens: the open distance toward the left and right thirds of the view.
 	var open := 0.0
@@ -1272,6 +1385,13 @@ func _lock_view_score(body_origin: Vector3, to_foe: Vector3, dist: float, v: Vec
 		var hit := space.intersect_ray(q)
 		open += 3.0 if hit.is_empty() else lens.distance_to(hit["position"] as Vector3)
 	return score + open / 12.0 * 2.0
+
+
+func _lock_aspect() -> float:
+	var vp := get_viewport() if is_inside_tree() else null
+	if vp != null and vp.get_visible_rect().size.y > 0.0:
+		return vp.get_visible_rect().size.x / vp.get_visible_rect().size.y
+	return 16.0 / 9.0
 
 
 ## Metres the lens can stand behind the hero when it looks along the hero-foe line turned by `ang`, at `pitch`.
@@ -1313,8 +1433,10 @@ func _room_cap(feet: Vector3, from: Vector3, want: Vector3) -> float:
 		var hi := Vector2(box.end.x - ROOM_INSET_M, box.end.z - ROOM_INSET_M)
 		var o := Vector2(from.x, from.z)
 		var d := Vector2(want.x, want.z)
-		if o.x < lo.x or o.y < lo.y or o.x > hi.x or o.y > hi.y:
-			return 0.0
+		# Round twelve: the arm's foot is the shoulder, 0.7 m to his side; near a wall it pokes past the inset and the old
+		# "return 0" pulled the lens into his own view with open floor behind him (33 of the scenes lane's 124 vault spots).
+		# Measure from the foot brought back inside instead.
+		o = Vector2(clampf(o.x, lo.x, maxf(lo.x, hi.x)), clampf(o.y, lo.y, maxf(lo.y, hi.y)))
 		var u := 1.0
 		if d.x > 0.0001:
 			u = minf(u, (hi.x - o.x) / d.x)

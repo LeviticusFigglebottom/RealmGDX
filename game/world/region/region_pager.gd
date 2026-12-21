@@ -6,7 +6,7 @@ extends Node3D
 ## Who does what:
 ##   worker tasks   the page field, then one task per block: ground and water meshes, flora and cover MultiMeshes, the
 ##                  collision heights, all as an off-tree branch (no physics, no scene tree);
-##   main thread    `_process` hands finished branches to the tree and builds collision in steps, COMMIT_US a frame.
+##   main thread    `_process` hands finished branches to the tree and builds collision in steps, frame_budget_us a frame.
 ## The fence: a block whose collision is not live is a solid box (`_fences`), so no body can ever reach ground that
 ## is not there. At a gallop the load radius keeps it some 400 m ahead of the rider.
 ## Per player slot: every local player's position is a focus point; nothing here knows "the" player.
@@ -21,9 +21,12 @@ var load_m := 416.0                 # a block is wanted inside this distance (th
 var unload_m := 480.0               # ... and let go beyond this
 const FIELD_M := 560.0              # a page's field is started inside this distance
 const FIELD_DROP_M := 700.0
-const COMMIT_US := 1500             # main-thread budget a frame (one step may overrun it)
+var frame_budget_us := 1000         # all the pager's main-thread work a frame (STREAMING.md); one step may overrun it
+var upload_budget_bytes := 4 << 20  # buffers handed to the rendering server a frame (_step_upload)
+const SHAPES_PER_BODY := 32         # flora boxes a body: a body enters the physics space in one step, at about 10 us a box
 const JOBS := 2                     # block tasks in flight
-const SHAPES_PER_STEP := 48
+const SHAPES_PER_STEP := 32
+const PIECE_US := 400               # a step that adds or frees a block's nodes stops after this, the rest in the next
 const FLORA_BODY_M := 32.0           # one static body of tree boxes per cell: a body enters the physics space in one step
 const RELIEF_M := 10.0              # a tile with more relief than this is its own mesh and casts a shadow
 const FENCE_H := 90.0
@@ -39,7 +42,21 @@ const QUAD_M := 256.0
 var far_tree_m := 416.0             # a quad's far trees are wanted inside this distance (of its rectangle) ...
 const FAR_TREE_KEEP_M := 64.0       # ... and let go this much further out
 var far_trees_256 := true           # false: far trees per block, as before (for the draw-call report's "before" column)
-var under_instanced := false        # true: a block's undergrowth is a MultiMesh per variant instead of one merged mesh
+var merge_sites := true             # a site's parts merged into one mesh per material: 2 calls a site, and the
+                                    # prefabs' own meshes let go once read (false: each part draws its prefab's mesh,
+                                    # every prefab of the valley held on the card, 0.58 GB with cloud F's settlements;
+                                    # STREAMING.md)
+var under_instanced := true         # a block's undergrowth is a MultiMesh per variant (false: one merged mesh, about 6 MB
+                                    # of buffers a block more; STREAMING.md)
+# Draw calls of the far country (DRAW_CALLS.md section 10). Each switch false gives the way before it.
+var far_tree_parent := true         # a block's middle-distance far trees are hidden, per camera, wherever their quad's far
+                                    # trees draw (visibility_parent: the same mesh in the same place, so nothing shows)
+var one_ground := true              # a block's ground is one mesh, its steep tiles in it (false: a mesh per steep tile);
+                                    # a block with a steep tile casts its whole ground's shadow near a player
+var far_shadows := true             # sites and bridges cast shadows only within CASTER_M of a player, beyond every
+                                    # preset's last cascade (false: always)
+var merge_bridges := true           # a bridge is one mesh in vertex colours (false: a box and a material a part)
+const CASTER_M := 240.0             # Ultra's shadow distance is 220 m, its last 20 % fading out
 
 enum { IDLE, WORKING, COMMITTING, LIVE, FREEING }
 
@@ -68,9 +85,28 @@ class Block:
 	var fence: StaticBody3D = null
 	var ground_live := false
 	var relief: Array = []
+	var casters: Array = []          # far_shadows: [{mi, centre, half}] its bridges' and sites' shadow casters
 	var trees := {}                  # species -> Array of hash keys this block added
 	var sites: Array = []            # the design's sites whose `pos` lies in this block: it builds and frees them
+	var runs: Array[SiteRun] = []    # ... and their state in the pager
+	var gen := 0                     # raised each time the block is asked for: a site task of an older one is dropped
 	var t0 := 0
+
+
+## A site in the pager (PADS.md section 9): built by its own task once its block is live and the prefabs it needs
+## have grown (never holding up the block's ground), committed in one step, freed with its block. Until it is live a
+## fence box over its footprint keeps walkers out and `collision_live` holds arrivals there.
+class SiteRun:
+	var st: Dictionary
+	var block: Block
+	var slot := 0                    # its index among its page's sites: its bit in the stand-in's mask
+	var keys: Array[String] = []     # the prefabs it needs
+	var rect := Rect2()              # its footprint (keep_rects), grown by a metre
+	var state := 0                   # IDLE, WORKING or LIVE
+	var task := -1
+	var gen := -1                    # the block's gen it was built for
+	var out := {}
+	var fence: StaticBody3D = null
 
 
 ## A 256 m quarter of a page: its trees' far meshes, per species (one MultiMesh for the quad far off, one per block
@@ -94,17 +130,37 @@ var visuals := true
 var open_pages: Array[Vector2i] = []     # every page of the plan's valley but Belorgard's (RegionDesign.open_pages)
 var pages := {}                       # Vector2i -> Page
 var focus_fn := Callable()            # () -> Array[Vector3]
-var priority_fn := Callable()         # () -> Array[Vector3]: places a held arrival waits at; the block under each goes first
+var priority_fn := Callable()         # () -> Array[Vector3]: places a held arrival waits at; the blocks there go first
+## A held place's blocks: the one under it and any whose edge is within this of it (ValleyWorld sets the body down
+## only when the ground this far round it is live too, so its first step does not cross into a block still to come).
+const HELD_REACH_M := 2.0
 var log_lines: Array[String] = []     # one line per page or block event (the spike's measurements)
 var frame_us := 0                     # main-thread time of the last _process
+var _casters: Array = []              # far_shadows: the live blocks' casters (Block.casters), shadows by distance
 var commit_frames := PackedFloat32Array()   # whole length (ms) of each frame that committed or freed something, and of the next
 var _last_us := 0
 var _did := 0
-var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": []}
+var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0, "unloaded": 0, "block_job_ms": [],
+	"over": {"frames": 0, "worst_ms": 0.0, "worst_by": ""}}
+var _frame_bytes := 0                 # buffers uploaded this frame
+var _up_batch: Array = []             # this frame's uploads
+var _up_task := -1                    # the last frame's uploads, at work on a worker
+const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_commit"]
+const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
+# Steps that end the frame's steps: reading a prefab's surface back makes the GPU wait for everything before it
+# (a stall on a real card, a copy headless), so one a frame and nothing after it.
+const _LAST: Array[StringName] = [&"_step_site_read"]
+var _frame_top := ["", 0]             # the longest step of this frame and its us
+var _unhung: Array[Node] = []         # nodes out of the tree, to be freed on a worker (_free_unhung)
+var _unhung_vals: Array = []          # big values let go (a block's tree hash, its finished task's output), dropped on a worker
+var _free_task := -1
+var _drop_tasks: Array[int] = []      # page fields let go on workers
+var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
+var _first: Array[Vector3] = []       # this frame's places held arrivals wait at (priority_fn), read by _held_to_front
 var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
 var _water_mat: ShaderMaterial = null
@@ -115,8 +171,19 @@ var far_stats := {"verts": 0, "ms": 0.0, "pages": 0}
 var _far_boxes := {}                  # tree variant -> AABB of its far mesh (read on workers)
 var _quads: Array[Quad] = []
 var _quad_busy: Quad = null
-var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the block tasks (PADS.md)
-var _warm_task := -1                  # grows the sites' prefabs once the valley is built
+var sites_kit := RegionSites.new()    # the sites' prefabs, grown once and shared by the site tasks (PADS.md)
+var site_runs: Array[SiteRun] = []
+var _grow: Array = []                 # prefab growths at work: [task id, key]
+var _key_part := {}                   # prefab key -> a part that needs it
+var _key_state := {}                  # prefab key -> 1 growing, 2 grown (reads queued), 3 ready (grown and read)
+var _key_t0 := {}
+const GROWERS := 1                    # prefab growths in flight (each on a high-priority thread: the pool has one
+                                      # low-priority thread on 4 cores, and a growth must never hold up a block)
+const SITE_JOBS := 2                  # site tasks in flight
+var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
+var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
+var site_smoke := {}                  # Vector2i -> MultiMeshInstance3D: a page's chimney smoke
+var _site_far_started := {}           # pages whose stand-ins were asked for
 
 
 # ------------------------------------------------------------------ before the overworld is built
@@ -198,8 +265,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	if visuals:
 		_start_far_ground()
 	_assign_sites()
-	if not design.sites.is_empty():
-		_warm_task = WorkerThreadPool.add_task(sites_kit.warm.bind(design.sites), false, "region site prefabs")
+	sites_kit.drop_meshes = merge_sites
 
 
 func page_field(x: float, z: float) -> RegionPageField:
@@ -268,7 +334,13 @@ func block_at(x: float, z: float) -> Block:
 ## The block under (x, z) is wholly in: its floor and every tree's collision. A body may be set down on it.
 func collision_live(x: float, z: float) -> bool:
 	var b := block_at(x, z)
-	return b != null and b.state == LIVE
+	if b == null or b.state != LIVE:
+		return false
+	# A site still to come: its walls are not in yet (PADS.md section 9), so nobody is set down where one will stand.
+	for run in site_runs:
+		if run.state != LIVE and run.rect.has_point(Vector2(x, z)):
+			return false
+	return true
 
 
 ## The nearest point to (x, z) inside an open page, `inset` metres in from its edge; Vector2.INF with no page open.
@@ -299,19 +371,40 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 
 
 func _exit_tree() -> void:
-	if _warm_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_warm_task)
-		_warm_task = -1
+	for gj: Array in _grow:
+		WorkerThreadPool.wait_for_task_completion(gj[0])
+	_grow.clear()
+	if _up_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_up_task)
+		_up_task = -1
+	if _free_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_free_task)
+		_free_task = -1
+	for dt in _drop_tasks:
+		WorkerThreadPool.wait_for_task_completion(dt)
+	_drop_tasks.clear()
+	for nd: Node in _unhung:
+		if is_instance_valid(nd):
+			nd.free()
+	_unhung.clear()
+	_unhung_vals.clear()
+	for run in site_runs:
+		if run.task >= 0:
+			WorkerThreadPool.wait_for_task_completion(run.task)
+			run.task = -1
+		_drop_site_out(run)
 	for p: Vector2i in pages:
 		var pg: Page = pages[p]
 		if pg.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(pg.task)
 			pg.task = -1
-	for job: Array in _far_jobs:
+	for job: Array in _far_jobs + _site_far_jobs:
 		WorkerThreadPool.wait_for_task_completion(job[0])
-		if (job[1] as Dictionary).has("node"):
-			(job[1]["node"] as Node).free()
+		for nk: String in ["node", "smoke"]:
+			if (job[1] as Dictionary).get(nk) != null:
+				(job[1][nk] as Node).free()
 	_far_jobs.clear()
+	_site_far_jobs.clear()
 	for q in _quads:
 		if q.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(q.task)
@@ -323,11 +416,14 @@ func _exit_tree() -> void:
 		if b.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(b.task)
 			b.task = -1
+		for kid: Node in b.out.get("kids", []):       # children not yet shown
+			if is_instance_valid(kid) and kid.get_parent() == null:
+				kid.free()
 		if b.out.has("root") and b.root == null:
 			(b.out["root"] as Node).free()
-		for sb: StaticBody3D in b.out.get("site_bodies", []):
-			if is_instance_valid(sb) and sb.get_parent() == null:
-				sb.free()
+		for body2: StaticBody3D in b.out.get("new_bodies", []):    # bodies of a commit not yet in the tree
+			if is_instance_valid(body2) and body2.get_parent() == null:
+				body2.free()
 		for body in b.bodies:
 			if is_instance_valid(body) and body.get_parent() == null:
 				body.free()
@@ -344,12 +440,57 @@ func _process(_dt: float) -> void:
 	_last_us = t0
 	if not _commit.is_empty():
 		_did = 2
-	_reap_warm()
+	_frame_bytes = 0
+	_frame_top = ["", 0]
+	# The wants only look and dispatch: whatever they find to hand to the tree goes into a step of its own (_misc_steps),
+	# so each is timed here and counted with the frame.
+	var tw := Time.get_ticks_usec()
+	_want_sites(focus)
+	_note_step("_want_sites", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
 	_want_pages(focus)
+	_note_step("_want_pages", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
 	_want_blocks(focus)
+	_note_step("_want_blocks", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
 	_want_far(focus)
+	_note_step("_want_far", Time.get_ticks_usec() - tw)
+	tw = Time.get_ticks_usec()
+	_caster_shadows(focus)
+	_note_step("_caster_shadows", Time.get_ticks_usec() - tw)
 	_run_steps(t0)
+	_dispatch_uploads()
+	_free_unhung()
 	frame_us = Time.get_ticks_usec() - t0
+	if frame_us > frame_budget_us:
+		var ov: Dictionary = stats["over"]
+		ov["frames"] = int(ov["frames"]) + 1
+		if frame_us / 1000.0 > float(ov["worst_ms"]):
+			ov["worst_ms"] = frame_us / 1000.0
+			ov["worst_by"] = "%s %d us" % [_frame_top[0], _frame_top[1]]
+
+
+## A step's time: the run's worst step, this frame's longest, and each step's distribution.
+func _note_step(step_name: String, us: int) -> void:
+	# Per step: [count, worst us, total us, histogram in 250 us bins up to 10 ms] (STREAMING.md, the tests).
+	var per: Dictionary = stats.get_or_add("steps", {})
+	if not per.has(step_name):
+		var h := PackedInt32Array()
+		h.resize(41)
+		per[step_name] = [0, 0, 0, h]
+	var rec: Array = per[step_name]
+	rec[0] = int(rec[0]) + 1
+	rec[1] = maxi(int(rec[1]), us)
+	rec[2] = int(rec[2]) + us
+	var hist: PackedInt32Array = rec[3]
+	hist[mini(us / 250, 40)] += 1
+	rec[3] = hist
+	if us > int(stats["commit_us_max"]):
+		stats["commit_us_max"] = us
+		stats["step_max"] = step_name
+	if us > int(_frame_top[1]):
+		_frame_top = [step_name, us]
 
 
 func _distance(r: Rect2, focus: Array[Vector3]) -> float:
@@ -361,6 +502,10 @@ func _distance(r: Rect2, focus: Array[Vector3]) -> float:
 
 func _want_pages(focus: Array[Vector3]) -> void:
 	_near_blocks.clear()
+	for k in range(_drop_tasks.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(_drop_tasks[k]):
+			WorkerThreadPool.wait_for_task_completion(_drop_tasks[k])
+			_drop_tasks.remove_at(k)
 	var building := 0
 	var next: Page = null
 	var next_d := FIELD_M
@@ -371,10 +516,12 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			_near_blocks.append_array(pg.blocks)
 		if pg.task >= 0:
 			if WorkerThreadPool.is_task_completed(pg.task):
+				var tp := Time.get_ticks_usec()
 				WorkerThreadPool.wait_for_task_completion(pg.task)
 				pg.task = -1
 				pg.ready = true
 				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
+				_note_step("_page_done", Time.get_ticks_usec() - tp)
 			else:
 				building += 1
 			continue
@@ -382,24 +529,35 @@ func _want_pages(focus: Array[Vector3]) -> void:
 			next = pg
 			next_d = d
 		elif pg.ready and d > FIELD_DROP_M and pg.busy == 0:
+			# Its last reference let go on a worker: a page field's arrays are tens of megabytes to give back.
+			var td := Time.get_ticks_usec()
+			var hold := [pg.field]
 			pg.field = null
 			pg.ready = false
+			_drop_tasks.append(WorkerThreadPool.add_task(func() -> void: hold.clear(), false, "region page drop"))
 			_log("page %s field dropped" % p)
+			_note_step("_page_drop", Time.get_ticks_usec() - td)
 	# One page field at a time, the nearest first. A page task hands its cells to the pool and waits for them; a waiting
 	# task holds its thread, so as many waiting pages as the pool has threads would wait for ever (a 4-thread machine
 	# at a corner where four pages meet). It runs at high priority so that it never holds the low-priority slot its
 	# own groups need.
 	if next != null and building == 0:
 		next.t0 = Time.get_ticks_msec()
-		next.field = RegionPageField.new()
-		next.field.setup_page(design, next.id, seed_val, use_native)
 		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
+
+
+## A page's field, made and set up on its task: the main thread sees it only once the task is done (page_field
+## answers for a ready page only, and the wants skip a page whose task runs).
 
 
 ## A page's field, on a worker: its neighbours' strips (sides and corners; Belorgard's are its own cells), then the
 ## cells.
 func _page_task(pg: Page) -> void:
-	var f := pg.field
+	var f := pg.field                 # set up already by a caller that builds a page itself (tests)
+	if f == null:
+		f = RegionPageField.new()
+		f.setup_page(design, pg.id, seed_val, use_native)
+		pg.field = f
 	for sz in range(-1, 2):
 		for sx in range(-1, 2):
 			var side := Vector2i(sx, sz)
@@ -469,9 +627,11 @@ static func _strip_of(f: VoxelTerrainField, side: Vector2i) -> Array:
 
 func _want_blocks(focus: Array[Vector3]) -> void:
 	var busy := 0
+	var held_working := false
 	var best: Block = null
 	var best_d := load_m
 	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
+	_first = first
 	for b in _near_blocks:                  # a held arrival's place is a focus point too (ValleyWorld._region_focus_points)
 		if b.state == WORKING:
 			if WorkerThreadPool.is_task_completed(b.task):
@@ -479,13 +639,13 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 				b.task = -1
 				b.state = COMMITTING
 				(stats["block_job_ms"] as Array).append(b.out["ms"])
-				_plan_commit(b)
-				_commit.append(b)
+				_commit.append(b)                # its steps were planned by its task (_plan_commit)
 			else:
 				busy += 1
+				held_working = held_working or (not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M)
 			continue
 		var d := _distance(b.rect, focus)
-		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= 0.0:
+		if b.state == IDLE and not first.is_empty() and _distance(b.rect, first) <= HELD_REACH_M:
 			d = -1.0                         # someone is held over this block: before every other
 		if b.state == IDLE and b.page.ready and d < best_d:
 			best = b
@@ -493,27 +653,49 @@ func _want_blocks(focus: Array[Vector3]) -> void:
 		elif b.state == LIVE and d > unload_m:
 			_plan_free(b)
 			_commit.append(b)
-	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):   # a held arrival does not queue behind scenery
+	# A held arrival does not queue behind scenery, and while its block grows no scenery starts beside it: with two
+	# jobs a neighbour could finish (and go live) first, and the held block shares the CPU (test_region_safety W1).
+	if held_working and best_d >= 0.0:
+		return
+	if best != null and (busy < JOBS or (best_d < 0.0 and busy == JOBS)):
 		best.state = WORKING
 		best.page.busy += 1
+		best.gen += 1
 		best.t0 = Time.get_ticks_msec()
 		best.out = {}
 		best.task = WorkerThreadPool.add_task(_block_task.bind(best), false, "region block")
 
 
+## Main-thread steps until the frame's budget is spent (time, or bytes handed to the rendering server): the misc steps
+## (sites, prefab reads, quads) first, then the blocks' commits in the order their tasks finished. A block a held
+## arrival waits on goes before all of them (_held_to_front). At least one step a frame, so the work always moves; the
+## overrun is counted (stats["over"]).
 func _run_steps(t0: int) -> void:
-	while not _misc_steps.is_empty():
-		(_misc_steps.pop_front() as Callable).call()
-		if Time.get_ticks_usec() - t0 > COMMIT_US:
+	var ran := 0
+	var held := _held_to_front()
+	while true:
+		if ran > 0 and Time.get_ticks_usec() - t0 > frame_budget_us:
 			return
-	while not _commit.is_empty():
+		if not held and not _misc_steps.is_empty() and not _must_wait(_misc_steps[0]) and (ran == 0 or not _misc_steps[0].get_method() in _LAST):
+			var ms := Time.get_ticks_usec()
+			var mstep: Callable = _misc_steps.pop_front()
+			mstep.call()
+			_note_step(str(mstep.get_method()), Time.get_ticks_usec() - ms)
+			ran += 1
+			if mstep.get_method() in _LAST:
+				return
+			continue
+		if _commit.is_empty():
+			return
 		var b := _commit[0]
 		if b.steps.is_empty():
 			_commit.pop_front()
+			held = false
 			if b.state == COMMITTING:
 				b.state = LIVE
 				stats["loaded"] += 1
 				_log("block %s %s live: job %.0f ms, %d ms after it was asked for; %s, undergrowth %d verts, %d instances" % [b.page.id, b.at, b.out["ms"], Time.get_ticks_msec() - b.t0, JSON.stringify(b.out["parts"]), int(b.out.get("under_verts", 0)), int(b.out.get("under_instances", 0))])
+				_unhung_vals.append(b.out)            # its heights, boxes and buffers: given back on a worker
 				b.out = {}
 			else:
 				b.state = IDLE
@@ -522,15 +704,32 @@ func _run_steps(t0: int) -> void:
 				_log("block %s %s let go" % [b.page.id, b.at])
 			stats["blocks_live"] = int(stats["loaded"]) - int(stats["unloaded"])
 			continue
-		var s := Time.get_ticks_usec()
+		if _must_wait(b.steps[0]):
+			return
+		var s0 := Time.get_ticks_usec()
 		var step: Callable = b.steps.pop_front()
 		step.call()
-		var us := Time.get_ticks_usec() - s
-		if us > int(stats["commit_us_max"]):
-			stats["commit_us_max"] = us
-			stats["step_max"] = str(step.get_method())
-		if Time.get_ticks_usec() - t0 > COMMIT_US:
-			return
+		_note_step(str(step.get_method()), Time.get_ticks_usec() - s0)
+		ran += 1
+
+
+## A block in the commit queue that a held arrival waits on (its rect holds one of priority_fn's places) is moved to
+## its front, and its steps go before the misc steps: with the main thread's budget at a millisecond a frame a block's
+## commit takes tens of frames, and in the order the tasks finished the held block waited behind every block near home
+## and every site's shapes, seconds (test_region_safety W2, STREAMING.md). A block still being let go when someone
+## is held over it is the same: it cannot be asked for again until its release has run, so that goes first too.
+## True when one is in front.
+func _held_to_front() -> bool:
+	if _first.is_empty() or _commit.is_empty():
+		return false
+	for k in _commit.size():
+		var b := _commit[k]
+		if _distance(b.rect, _first) <= HELD_REACH_M:
+			if k > 0:
+				_commit.remove_at(k)
+				_commit.push_front(b)
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ a block, on a worker
@@ -546,6 +745,7 @@ func _block_task(b: Block) -> void:
 		for i in 2:
 			tiles.append((b.at.y * 2 + j) * F.TILES + b.at.x * 2 + i)
 	b.relief = []
+	b.casters = []
 	# Belorgard's own scatter, cover and water code over this page's field; one per task, so tasks share nothing.
 	var gen := VoxelOverworld.new()
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
@@ -554,52 +754,385 @@ func _block_task(b: Block) -> void:
 	gen.keep_clear = ko[1]
 	var mark := {}
 	var t := Time.get_ticks_usec()
+	var ups: Array = []
+	b.out["uploads"] = ups
 	if visuals:
-		_ground_meshes(b, f, tiles, root)
+		_ground_meshes(b, f, tiles, root, ups)
 		mark["ground"] = (Time.get_ticks_usec() - t) / 1000.0
 		t = Time.get_ticks_usec()
-		_water_mesh(f, tiles, root)
+		_water_mesh(f, tiles, root, ups)
 		_bridge_decks(b, root)
 		mark["water"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	b.out["col"] = _collision_heights(f, b.at)
+	b.out["col_q"] = _quarters(_collision_heights(f, b.at))
 	mark["heights"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
-	_flora(b, gen, root)
+	_flora(b, gen, root, ups)
 	mark["flora"] = (Time.get_ticks_usec() - t) / 1000.0
 	t = Time.get_ticks_usec()
 	if visuals:
-		_cover(gen, tiles, root, b)
+		_cover(gen, tiles, root, b, ups)
 		mark["cover"] = (Time.get_ticks_usec() - t) / 1000.0
 	gen.free()
-	if not b.sites.is_empty():
-		t = Time.get_ticks_usec()
-		_sites(b, root)
-		mark["sites"] = (Time.get_ticks_usec() - t) / 1000.0
+	# The root goes into the tree empty and its children follow a few at a time (_step_show_kids): entering the tree
+	# makes each node's rendering instance on the main thread, so one step must not take a block's hundreds at once.
+	var kids := root.get_children()
+	for k in kids:
+		root.remove_child(k)
+	b.out["kids"] = kids
 	b.out["root"] = root
 	b.out["parts"] = mark
+	_plan_commit(b)                          # here: its bodies and steps grow with the block, so not on the main thread
 	b.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 
 
-## The block's own sites, whole (a site belongs to the block that holds its centre, whichever blocks and pages it
-## reaches): their craft under the block's root, their bodies for the commit's steps.
-func _sites(b: Block, root: Node3D) -> void:
-	var bodies: Array = []
-	var ms: Array = []
-	for st: Dictionary in b.sites:
-		var res := sites_kit.build(st, visuals, overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
-		root.add_child(res["node"] as Node3D)
-		bodies.append(res["body"])
-		ms.append(res["ms"])
-	b.out["site_bodies"] = bodies
-	b.out["site_ms"] = ms
+## Each frame, with the sites (PADS.md section 9). A block never waits for a building: its ground, collision and
+## flora go live on their own, and each of its sites follows when the prefabs IT needs have grown.
+##   1 prefab growths that finished queue their surface reads (one main-thread step a surface) and a step that marks
+##     the prefab ready;
+##   2 the next prefabs to grow (GROWERS at a time) are those of the sites most needed: a site in a block that holds
+##     an arrival first, then by the distance from its footprint to the nearest focus point (any number of players);
+##     every other prefab of the valley after them (the warm-up);
+##   3 a site task that finished is committed in one step (its node under the block's root, its body), unless its block
+##     was let go meanwhile;
+##   4 a site whose block is live and whose prefabs are ready gets its task (SITE_JOBS at a time, nearest first);
+##   5 a page whose sites' prefabs are all ready gets its stand-ins built.
+func _want_sites(focus: Array[Vector3]) -> void:
+	if site_runs.is_empty():
+		return
+	var first: Array[Vector3] = priority_fn.call() if priority_fn.is_valid() else ([] as Array[Vector3])
+	for k in range(_grow.size() - 1, -1, -1):
+		var gj: Array = _grow[k]
+		if not WorkerThreadPool.is_task_completed(gj[0]):
+			continue
+		WorkerThreadPool.wait_for_task_completion(gj[0])
+		_grow.remove_at(k)
+		var key: String = gj[1]
+		_key_state[key] = 2
+		_log("site prefab %s grown in %d ms" % [key, Time.get_ticks_msec() - int(_key_t0.get(key, Time.get_ticks_msec()))])
+		if visuals:
+			for si: int in sites_kit.surface_count(key):
+				_misc_steps.append(_step_site_read.bind(key, si))
+		_misc_steps.append(_step_key_ready.bind(key))
+	if _grow.size() < GROWERS:
+		var need := {}
+		for run in site_runs:
+			var d := _site_need(run, focus, first)
+			for key: String in run.keys:
+				if not _key_state.has(key):
+					need[key] = minf(float(need.get(key, INF)), d)
+		var ks := need.keys()
+		ks.sort_custom(func(a: String, b: String) -> bool: return need[a] < need[b] if need[a] != need[b] else a < b)
+		for key2: String in ks:
+			if _grow.size() >= GROWERS:
+				break
+			_key_state[key2] = 1
+			_key_t0[key2] = Time.get_ticks_msec()
+			_grow.append([WorkerThreadPool.add_task(sites_kit.prefab.bind(_key_part[key2]), true, "region site prefab"), key2])
+	var working := 0
+	var best: SiteRun = null
+	var best_d := INF
+	for run2 in site_runs:
+		if run2.state == WORKING:
+			if WorkerThreadPool.is_task_completed(run2.task):
+				WorkerThreadPool.wait_for_task_completion(run2.task)
+				run2.task = -1
+				run2.state = COMMITTING
+				for up: Array in run2.out.get("uploads", []):
+					_misc_steps.append(_step_site_upload.bind(run2, up))
+				var faces: PackedVector3Array = run2.out["faces"]
+				for k4 in range(0, faces.size(), RegionSites.SHAPE_TRIS * 3):
+					_misc_steps.append(_step_site_shape.bind(run2, k4))
+				_misc_steps.append(_step_site_place.bind(run2, 0))
+				_misc_steps.append(_step_site_commit.bind(run2))
+			else:
+				working += 1
+			continue
+		if run2.state != IDLE or run2.block.state != LIVE or run2.fence == null:
+			continue
+		var ready := true
+		for key3: String in run2.keys:
+			ready = ready and int(_key_state.get(key3, 0)) == 3
+		if not ready:
+			continue
+		var d2 := _site_need(run2, focus, first)
+		if d2 < best_d:
+			best = run2
+			best_d = d2
+	if best != null and working < SITE_JOBS:
+		best.state = WORKING
+		best.gen = best.block.gen
+		var mat := overworld.material() if visuals else null
+		var glow := overworld.glow_material() if visuals else null
+		best.task = WorkerThreadPool.add_task(_site_task.bind(best, mat, glow), false, "region site")
+	if visuals:
+		_want_far_sites()
 
 
-func _reap_warm() -> void:
-	if _warm_task >= 0 and WorkerThreadPool.is_task_completed(_warm_task):
-		WorkerThreadPool.wait_for_task_completion(_warm_task)
-		_warm_task = -1
-		_log("site prefabs ready: %s" % JSON.stringify(sites_kit.grow_ms))
+## How much a site is needed now: -1 when its block holds an arrival, else the distance from its footprint to the
+## nearest focus point.
+func _site_need(run: SiteRun, focus: Array[Vector3], first: Array[Vector3]) -> float:
+	if not first.is_empty() and _distance(run.block.rect, first) <= HELD_REACH_M:
+		return -1.0
+	return _distance(run.rect, focus)
+
+
+## A site's craft, on a worker: its prefabs are grown (and read) already, so this never waits on a growth.
+func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
+	var ups: Array = []
+	var out := sites_kit.build(run.st, visuals, mat, glow, merge_sites, ups)
+	out["uploads"] = ups
+	# Its parts go into the tree a few a step under its node, hidden (_step_site_place), and show in the commit step.
+	var node: Node3D = out["node"]
+	var kids := node.get_children()
+	for k in kids:
+		node.remove_child(k)
+	node.visible = false
+	out["kids"] = kids
+	run.out = out
+
+
+func _step_key_ready(key: String) -> void:
+	_key_state[key] = 3
+	sites_kit.mark_key_ready(key, not visuals)
+
+
+## One step, after its shapes: the site's node under its block's root, its body, its fence gone and its stand-in
+## folded away, all in the same frame. A block let go (or asked for again) since the task began drops the result.
+func _step_site_upload(run: SiteRun, up: Array) -> void:
+	if run.block.state == LIVE and run.block.gen == run.gen and not run.out.is_empty():
+		_step_upload(up)
+
+
+## One step: SHAPE_TRIS of the site's collision triangles as a shape on its body. The body enters the space empty
+## with the first of them and takes each shape as it comes (adding a body of hundreds of shapes in one step put
+## every shape into the broadphase at once); the site's fence still keeps walkers out until the commit, and the body
+## is the block's from then on (freed with it).
+func _step_site_shape(run: SiteRun, from: int) -> void:
+	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
+		return
+	var t := Time.get_ticks_usec()
+	var body: StaticBody3D = run.out["body"]
+	if body.get_parent() == null:
+		add_child(body)
+		run.block.bodies.append(body)
+	RegionSites.add_shape(body, run.out["faces"], from)
+	(stats.get_or_add("site_shape_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## The site's node under its block's root, hidden, then its parts from `from` on for at most PIECE_US a step (the
+## rest in a step of its own, next): a part's rendering instance is made as it enters the tree.
+func _step_site_place(run: SiteRun, from: int) -> void:
+	var b := run.block
+	if b.state != LIVE or b.gen != run.gen or b.root == null or run.out.is_empty():
+		return
+	var node: Node3D = run.out["node"]
+	if node.get_parent() == null:
+		b.root.add_child(node)
+	var kids: Array = run.out["kids"]
+	var t0 := Time.get_ticks_usec()
+	var k := from
+	while k < kids.size():
+		node.add_child(kids[k] as Node)
+		k += 1
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			break
+	if k < kids.size():
+		_misc_steps.push_front(_step_site_place.bind(run, k))
+
+
+func _step_site_commit(run: SiteRun) -> void:
+	var b := run.block
+	if b.state != LIVE or b.gen != run.gen or b.root == null:
+		_drop_site_out(run)
+		run.state = IDLE
+		return
+	var t := Time.get_ticks_usec()
+	(run.out["node"] as Node3D).visible = true
+	var t_node := Time.get_ticks_usec() - t
+	var body: StaticBody3D = run.out["body"]
+	if body.get_parent() == null:              # a site with no collision faces
+		add_child(body)
+		b.bodies.append(body)
+	(stats.get_or_add("site_step_parts_us", []) as Array).append([t_node, Time.get_ticks_usec() - t - t_node])
+	if run.fence != null:
+		run.fence.free()
+		run.fence = null
+	run.state = LIVE
+	if far_shadows:
+		var n0 := b.casters.size()
+		for gi: Node in (run.out["node"] as Node3D).find_children("*", "GeometryInstance3D", true, false):
+			_add_caster(b, gi as GeometryInstance3D, (gi as GeometryInstance3D).global_transform * (gi as GeometryInstance3D).get_aabb())
+		_casters.append_array(b.casters.slice(n0))
+	_apply_site_mask(b.page.id)
+	(stats.get_or_add("site_step_us", []) as Array).append(Time.get_ticks_usec() - t)
+	(stats.get_or_add("site_ms", []) as Array).append(run.out["ms"])
+	(stats.get_or_add("site_draws", []) as Array).append(int(run.out["draws"]) if bool(run.out["merged"]) else -int(run.out["draws"]))
+	run.out = {}
+
+
+func _drop_site_out(run: SiteRun) -> void:
+	for kid: Node in run.out.get("kids", []):
+		if is_instance_valid(kid) and kid.get_parent() == null:
+			kid.free()
+	for nk: String in ["node", "body"]:
+		var n: Node = run.out.get(nk)
+		if n != null and is_instance_valid(n) and n.get_parent() == null:
+			n.free()
+	run.out = {}
+
+
+## A fence over a site's footprint while its block is live and it is not: nobody walks into a building still to come.
+func _site_fence(run: SiteRun) -> void:
+	if run.fence == null and run.state != LIVE:
+		run.fence = _box(Vector3(run.rect.get_center().x, 10.0, run.rect.get_center().y), Vector3(run.rect.size.x, FENCE_H, run.rect.size.y), "SiteFence")
+
+
+func _step_site_read(key: String, si: int) -> void:
+	var t := Time.get_ticks_usec()
+	sites_kit.read_surface(key, si)
+	(stats.get_or_add("site_read_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## A page's far stand-ins of its sites, on a worker: one mesh for all of them (1 draw call a page, none while every
+## site of the page is live), and one MultiMesh of chimney smoke for the page (VoxelOverworld._build_smoke's puffs).
+func _far_sites_task(p: Vector2i, sts: Array, bidx: PackedInt32Array, mat: ShaderMaterial, smoke_mat: ShaderMaterial, slot: Dictionary) -> void:
+	var t0 := Time.get_ticks_usec()
+	var arrays := sites_kit.far_arrays(sts, bidx)
+	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	if int(slot["verts"]) > 0:
+		var mi := _mesh_node(arrays, mat, "FarSites_%d_%d" % [p.x, p.y], Vector3.ZERO)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		slot["node"] = mi
+	var tops: Array[Vector3] = []
+	for st: Dictionary in sts:
+		if not st.has("dress"):          # a dressed settlement brings its own smoke while live (SettlementDress)
+			tops.append_array(sites_kit.chimneys(st))
+	if not tops.is_empty():
+		slot["smoke"] = site_smoke_node(tops, smoke_mat, "SiteSmoke_%d_%d" % [p.x, p.y])
+	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## Chimney smoke as Belorgard makes it (VoxelOverworld._build_smoke: PUFFS soft cards a chimney that the smoke shader
+## lifts, drifts and thins, drawn to 260 m, no shadows), its buffer written whole so a worker can make it.
+static func site_smoke_node(tops: Array[Vector3], mat: ShaderMaterial, node_name: String) -> MultiMeshInstance3D:
+	const PUFFS := 26
+	var quad := QuadMesh.new()
+	quad.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	mm.instance_count = tops.size() * PUFFS
+	var centre := Vector3.ZERO
+	for c: Vector3 in tops:
+		centre += c
+	centre /= float(tops.size())
+	var buf := PackedFloat32Array()
+	buf.resize(mm.instance_count * 16)
+	for ci in tops.size():
+		var o := tops[ci] - centre
+		for k in PUFFS:
+			var i := (ci * PUFFS + k) * 16
+			buf[i] = 1.0
+			buf[i + 3] = o.x
+			buf[i + 5] = 1.0
+			buf[i + 7] = o.y
+			buf[i + 10] = 1.0
+			buf[i + 11] = o.z
+			buf[i + 12] = float(k) / float(PUFFS) + VoxelOverworld._h2(ci, k, 5) * 0.1
+			buf[i + 13] = 0.8 + 0.4 * VoxelOverworld._h2(ci, k, 9)
+			buf[i + 14] = VoxelOverworld._h2(ci, k, 13)
+			buf[i + 15] = VoxelOverworld._h2(k, ci, 17)
+	mm.buffer = buf
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.visibility_range_end = 260.0
+	mmi.multimesh = mm
+	mmi.position = centre
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var lo := Vector3.INF
+	var hi := -Vector3.INF
+	for c2: Vector3 in tops:
+		lo = lo.min(c2 - centre)
+		hi = hi.max(c2 - centre)
+	mmi.custom_aabb = AABB(lo - Vector3(20, 2, 20), hi - lo + Vector3(40, 40, 40))
+	return mmi
+
+
+## The page's live sites fold their stand-ins away (far_site.gdshader, one bit a site); with every site of the page
+## live the stand-in is hidden (no draw call). Called in the step that commits a site and in the step that frees its
+## block, so a live site and its stand-in are never drawn in the same frame, nor is neither. Depends on what is live,
+## not on any camera.
+func _apply_site_mask(p: Vector2i) -> void:
+	var mi: MeshInstance3D = far_sites.get(p)
+	if mi == null:
+		return
+	var t := Time.get_ticks_usec()
+	var mask := PackedInt32Array([0, 0, 0, 0])
+	var all_live := true
+	for run in site_runs:
+		if run.block.page.id != p:
+			continue
+		if run.state == LIVE:
+			mask[run.slot >> 5] |= 1 << (run.slot & 31)
+		else:
+			all_live = false
+	(mi.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"live_mask", mask)
+	mi.visible = not all_live
+	(stats.get_or_add("site_mask_us", []) as Array).append(Time.get_ticks_usec() - t)
+
+
+## A page's sites whose prefabs are all ready: its stand-ins and chimney smoke are built on a worker at low priority.
+func _want_far_sites() -> void:
+	var by_page := {}
+	for run in site_runs:
+		var p := run.block.page.id
+		if _site_far_started.has(p):
+			continue
+		if not by_page.has(p):
+			by_page[p] = []
+		(by_page[p] as Array).append(run)
+	var ps := by_page.keys()
+	ps.sort()
+	for p2: Vector2i in ps:
+		var sts: Array = []
+		var slots := PackedInt32Array()
+		var ready := true
+		for run2: SiteRun in by_page[p2]:
+			for key: String in run2.keys:
+				ready = ready and int(_key_state.get(key, 0)) == 3
+			sts.append(run2.st)
+			slots.append(run2.slot)
+		if not ready:
+			continue
+		_site_far_started[p2] = true
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://world/region/far_site.gdshader")
+		mat.set_shader_parameter(&"albedo_gain", VoxelOverworld.ALBEDO_GAIN)
+		var smoke_mat := ShaderMaterial.new()
+		smoke_mat.shader = load("res://world/grammar/voxel_smoke.gdshader")
+		var slot := {}
+		_site_far_jobs.append([WorkerThreadPool.add_task(_far_sites_task.bind(p2, sts, slots, mat, smoke_mat, slot), false, "region far sites"), slot, p2])
+
+
+## True when every page with sites has its stand-ins in the tree (visuals off: always).
+func far_sites_ready() -> bool:
+	if not visuals:
+		return true
+	for run in site_runs:
+		if not _site_far_started.has(run.block.page.id):
+			return false
+	return _site_far_jobs.is_empty() and _site_far_pending == 0
+
+
+## True when every prefab the sites need has grown (and been read back, with visuals).
+func site_prefabs_ready() -> bool:
+	for run in site_runs:
+		for key: String in run.keys:
+			if int(_key_state.get(key, 0)) != 3:
+				return false
+	return true
 
 
 ## Each site to the block that holds its centre.
@@ -609,28 +1142,42 @@ func _assign_sites() -> void:
 		var b := block_at(p.x, p.y)
 		if b != null:
 			b.sites.append(st)
+			var run := SiteRun.new()
+			run.st = st
+			run.block = b
+			run.slot = mini(site_runs.filter(func(r: SiteRun) -> bool: return r.block.page == b.page).size(), 127)
+			var rr := Rect2(st["pos"] as Vector2, Vector2.ZERO)
+			for kr: Rect2 in st["keep_rects"]:
+				rr = rr.merge(kr)
+			run.rect = rr.grow(1.0)
+			for part: Dictionary in st["parts"]:
+				var key := RegionSites.part_key(part)
+				if not key in run.keys:
+					run.keys.append(key)
+				if not _key_part.has(key):
+					_key_part[key] = part.duplicate(true)
+			b.runs.append(run)
+			site_runs.append(run)
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
 	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
 
 
-func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3) -> MeshInstance3D:
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, mat)
+func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3, ups: Variant = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
-	mi.mesh = mesh
+	pend_mesh(mi, [[arrays, mat]], ups)
 	mi.position = origin
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
 
-func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
+func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
 	var mat := overworld.terrain_material()
 	var flat := PackedInt32Array()
 	var batch := Kit.Batch.new()
+	var steep := false
 	for t in tiles:
 		var arrays: Array
 		var lo := INF
@@ -646,25 +1193,36 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 			for k in range(0, v.size(), 7):
 				lo = minf(lo, v[k].y)
 				hi = maxf(hi, v[k].y)
-		if hi - lo > RELIEF_M:
-			var mi := _mesh_node(arrays, mat, "Tile_%d" % t, Vector3.ZERO)
+		if hi - lo > RELIEF_M and not one_ground:
+			var mi := _mesh_node(arrays, mat, "Tile_%d" % t, Vector3.ZERO, ups)
 			root.add_child(mi)
 			b.relief.append({"mi": mi, "half": F.TILE_M * 0.5, "centre": Vector3(f.x0 + (float(t % F.TILES) + 0.5) * F.TILE_M, 0.0, f.z0 + (float(t / F.TILES) + 0.5) * F.TILE_M)})
 		elif f.native != null:
+			if hi - lo > RELIEF_M:
+				steep = true
 			flat.append(t)
 		else:
+			if hi - lo > RELIEF_M:
+				steep = true
 			batch.add_arrays(arrays, Transform3D.IDENTITY)
+	var gm: MeshInstance3D = null
 	if not flat.is_empty():
-		root.add_child(_mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO))
+		gm = _mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO, ups)
+		root.add_child(gm)
 	elif not batch.is_empty():
-		var gm := MeshInstance3D.new()
+		gm = MeshInstance3D.new()
 		gm.name = "Ground"
-		gm.mesh = batch.commit(mat, mat)
+		pend_mesh(gm, batch_surfaces(batch, mat, mat), ups)
 		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(gm)
+	# one_ground: the steep tiles are in the block's one mesh, drawn in one call wherever it is seen. Their shadows
+	# came from their own meshes within RELIEF_SHADOW_M of a player; now the block's ground casts as a whole there
+	# (its flat tiles too: their steps are a quarter metre, and a steep tile's own flats cast already).
+	if steep and gm != null:
+		b.relief.append({"mi": gm, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
 
 
-func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
+func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
 	var batch := Kit.Batch.new()
 	for t in tiles:
 		var a := Water.tile(f, t)
@@ -675,7 +1233,7 @@ func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Water"
 	var wm := _water_mat
-	mi.mesh = batch.commit(wm, wm)
+	pend_mesh(mi, batch_surfaces(batch, wm, wm), ups)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mi)
 
@@ -703,7 +1261,14 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 			for side: float in [-1.0, 1.0]:
 				parts.append([Vector3(px, -0.375 - drop * 0.5, side * (hw - 0.5)), Vector3(0.5, drop, 0.5), Color("#4a3a28")])
 			parts.append([Vector3(px, -0.5625, 0.0), Vector3(0.375, 0.375, hw * 2.0), Color("#4a3a28")])
-		for part: Array in parts:
+		if merge_bridges:
+			var mi2 := MeshInstance3D.new()
+			mi2.name = "Deck"
+			mi2.mesh = bridge_mesh(parts)
+			mi2.material_override = _bridge_material()
+			node.add_child(mi2)
+			_add_caster(b, mi2, node.transform * mi2.mesh.get_aabb())
+		for part: Array in ([] if merge_bridges else parts):
 			var bm := BoxMesh.new()
 			bm.size = part[1]
 			var mi := MeshInstance3D.new()
@@ -714,7 +1279,73 @@ func _bridge_decks(b: Block, root: Node3D) -> void:
 			sm.roughness = 0.9
 			mi.material_override = sm
 			node.add_child(mi)
+			_add_caster(b, mi, node.transform * (Transform3D(Basis.IDENTITY, part[0] as Vector3) * bm.get_aabb()))
 		root.add_child(node)
+
+
+## merge_bridges: a bridge's boxes as one mesh, each box's colour in its vertices (the material takes them as sRGB,
+## as each box's own material took its albedo): the same faces, normals and colours, one draw call.
+static func bridge_mesh(parts: Array) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var ix := PackedInt32Array()
+	for part: Array in parts:
+		var bm := BoxMesh.new()
+		bm.size = part[1]
+		var a := bm.get_mesh_arrays()
+		var pv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var pn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var pi: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var base := v.size()
+		var off: Vector3 = part[0]
+		for k in pv.size():
+			v.append(pv[k] + off)
+			n.append(pn[k])
+			c.append(part[2] as Color)
+		for k2 in pi.size():
+			ix.append(base + pi[k2])
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = ix
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+var _bridge_mat: StandardMaterial3D = null
+var _bridge_mat_lock := Mutex.new()
+
+func _bridge_material() -> StandardMaterial3D:
+	_bridge_mat_lock.lock()
+	if _bridge_mat == null:
+		_bridge_mat = StandardMaterial3D.new()
+		_bridge_mat.vertex_color_use_as_albedo = true
+		_bridge_mat.vertex_color_is_srgb = true
+		_bridge_mat.roughness = 0.9
+	_bridge_mat_lock.unlock()
+	return _bridge_mat
+
+
+## far_shadows: a shadow caster of block `b` (a bridge's or a site's part), its world box; _caster_shadows turns its
+## shadow on only within CASTER_M of a player.
+func _add_caster(b: Block, gi: GeometryInstance3D, box: AABB) -> void:
+	if not far_shadows or gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		return
+	var cc := box.get_center()
+	b.casters.append({"mi": gi, "centre": Vector3(cc.x, 0.0, cc.z), "half": maxf(box.size.x, box.size.z) * 0.5})
+
+
+## Each frame (far_shadows): a caster's shadow on while a player is within CASTER_M of its box, off beyond. Every
+## preset's directional shadows end nearer (Ultra 220 m, fading from 176 m), so a caster turned off could only reach
+## a cascade's last fading metres with a shadow over 20 m long. Belorgard's craft does the same within 60 m.
+func _caster_shadows(focus: Array[Vector3]) -> void:
+	if _casters.is_empty():
+		return
+	overworld._shadows_by_distance(_casters, focus, CASTER_M)
 
 
 func _decks_of(b: Block) -> Array:
@@ -739,7 +1370,7 @@ func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
 
 
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.
-func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
+func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	var buckets := {}
 	gen.scatter_flora(buckets, b.rect)
 	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
@@ -782,18 +1413,18 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 				hash[vname][hk] = []
 			(hash[vname][hk] as Array).append(xf3)
 			rel.append(Transform3D(xf3.basis, xf3.origin - centre))
-		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel)
+		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel, [], ups)
 		near.position = centre
 		near.visibility_range_end = VoxelOverworld.TREE_NEAR_M
 		if not far_trees_256:               # else the page's quads draw the far trees (_quad_task)
-			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel)
+			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel, [], ups)
 			far.position = centre
 			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 	# Undergrowth as instances: the same few shapes over and over, a MultiMesh per variant (2 or 3 a block, so 1 to 2
 	# more draws a block than the merged mesh, for about half a page's video memory).
 	var inst := 0
 	for vname2: String in under_n:
-		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array)
+		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array, [], ups)
 		um.position = centre
 		um.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
 		um.visibility_range_end_margin = 12.0
@@ -806,7 +1437,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 		b.out["under_verts"] = under.v.size()
 		var umi := MeshInstance3D.new()
 		umi.name = "Under"
-		umi.mesh = under.commit(overworld.material(), overworld.glow_material())
+		pend_mesh(umi, batch_surfaces(under, overworld.material(), overworld.glow_material()), ups)
 		umi.position = centre
 		umi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		umi.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
@@ -817,7 +1448,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D) -> void:
 	b.out["hash"] = hash
 
 
-func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block) -> void:
+func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block, ups: Array) -> void:
 	var out: Array = []
 	out.resize(F.TILES * F.TILES)
 	var n := 0
@@ -830,7 +1461,7 @@ func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block) -> v
 			if list.is_empty():
 				continue
 			n += list.size()
-			var mmi := _mmi(root, "%s_c%d" % [vname, t], overworld.bank.meshes[vname] as Mesh, list, tints.get(vname, []) as Array)
+			var mmi := _mmi(root, "%s_c%d" % [vname, t], overworld.bank.meshes[vname] as Mesh, list, tints.get(vname, []) as Array, ups)
 			mmi.visibility_range_end = VoxelOverworld.COVER_RANGE_M
 			mmi.visibility_range_end_margin = 10.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
@@ -839,12 +1470,11 @@ func _cover(gen: VoxelOverworld, tiles: Array[int], root: Node3D, b: Block) -> v
 
 ## A MultiMesh node filled by one buffer write (a call per instance would queue thousands of commands for the main
 ## thread).
-static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, colours: Array = []) -> MultiMeshInstance3D:
+static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, colours: Array = [], ups: Variant = null) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = not colours.is_empty()
 	mm.mesh = mesh
-	mm.instance_count = xforms.size()
 	var w := 16 if mm.use_colors else 12
 	var buf := PackedFloat32Array()
 	buf.resize(xforms.size() * w)
@@ -858,7 +1488,11 @@ static func _mmi(parent: Node3D, node_name: String, mesh: Mesh, xforms: Array, c
 		if mm.use_colors:
 			var c: Color = colours[i]
 			buf[o + 12] = c.r; buf[o + 13] = c.g; buf[o + 14] = c.b; buf[o + 15] = c.a
-	mm.buffer = buf
+	var up := [mm, xforms.size(), buf, buf.size() * 4]
+	if ups == null:
+		upload(up)
+	else:
+		(ups as Array).append(up)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
@@ -900,7 +1534,7 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 
 ## True when every open page's far ground is in the tree.
 func far_ready() -> bool:
-	return _far_jobs.is_empty()
+	return _far_jobs.is_empty() and (not visuals or int(far_stats["pages"]) == open_pages.size())
 
 
 ## One page's far ground as mesh arrays: FAR_CELL cells in FAR_STEP terraces with a side down each step, coloured
@@ -1054,13 +1688,16 @@ func _want_far(focus: Array[Vector3]) -> void:
 		if WorkerThreadPool.is_task_completed(job[0]):
 			WorkerThreadPool.wait_for_task_completion(job[0])
 			_far_jobs.remove_at(k)
-			var slot: Dictionary = job[1]
-			var mi: MeshInstance3D = slot["node"]
-			add_child(mi)
-			far_ground[job[2]] = mi
-			far_stats["verts"] = int(far_stats["verts"]) + int(slot["verts"])
-			far_stats["ms"] = float(far_stats["ms"]) + float(slot["ms"])
-			far_stats["pages"] = int(far_stats["pages"]) + 1
+			_misc_steps.append(_step_far_ground.bind(job[1] as Dictionary, job[2] as Vector2i))
+			break
+	# A page's site stand-ins and smoke: one page a frame, its live blocks' sites folded away from the start.
+	for k2 in _site_far_jobs.size():
+		var sj: Array = _site_far_jobs[k2]
+		if WorkerThreadPool.is_task_completed(sj[0]):
+			WorkerThreadPool.wait_for_task_completion(sj[0])
+			_site_far_jobs.remove_at(k2)
+			_site_far_pending += 1
+			_misc_steps.append(_step_far_sites.bind(sj[1] as Dictionary, sj[2] as Vector2i))
 			break
 	if not visuals or not far_trees_256:
 		return
@@ -1070,14 +1707,13 @@ func _want_far(focus: Array[Vector3]) -> void:
 			return
 		WorkerThreadPool.wait_for_task_completion(q.task)
 		q.task = -1
-		q.page.busy -= 1
 		_quad_busy = null
-		q.root = q.out["root"]
 		far_stats["quad_ms_max"] = maxf(float(far_stats.get("quad_ms_max", 0.0)), float(q.out["ms"]))
 		far_stats["quads"] = int(far_stats.get("quads", 0)) + 1
-		q.out = {}
-		q.state = LIVE
-		add_child(q.root)
+		q.state = COMMITTING
+		for up: Array in q.out.get("uploads", []):
+			_misc_steps.append(_step_upload.bind(up))
+		_misc_steps.append(_step_quad_show.bind(q))
 	var best: Quad = null
 	var best_d := far_tree_m
 	for q2 in _quads:
@@ -1088,7 +1724,8 @@ func _want_far(focus: Array[Vector3]) -> void:
 			best = q2
 			best_d = dq
 		elif q2.state == LIVE and (dq > far_tree_m + FAR_TREE_KEEP_M or not q2.page.ready):
-			q2.root.queue_free()
+			# Out of the tree a few nodes a step, then freed on a worker (_step_unhang).
+			_misc_steps.append(_step_unhang.bind(q2.root, 0))
 			q2.root = null
 			q2.state = IDLE
 	if best != null:
@@ -1096,6 +1733,99 @@ func _want_far(focus: Array[Vector3]) -> void:
 		best.page.busy += 1
 		_quad_busy = best
 		best.task = WorkerThreadPool.add_task(_quad_task.bind(best, best.page.field), false, "region far trees")
+
+
+## A quad's far trees go into the tree once their buffers are uploaded (the page stays busy until then): its root
+## empty first, then its MultiMeshes for at most PIECE_US a step (_step_quad_kids); it is LIVE with the last.
+func _step_quad_show(q: Quad) -> void:
+	var root: Node3D = q.out["root"]
+	var kids := root.get_children()
+	for k in kids:
+		root.remove_child(k)
+	q.out["kids"] = kids
+	add_child(root)
+	_misc_steps.push_front(_step_quad_kids.bind(q, 0))
+
+
+func _step_quad_kids(q: Quad, from: int) -> void:
+	var root: Node3D = q.out["root"]
+	var kids: Array = q.out["kids"]
+	var t0 := Time.get_ticks_usec()
+	var k := from
+	while k < kids.size():
+		root.add_child(kids[k] as Node)
+		k += 1
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			break
+	if k < kids.size():
+		_misc_steps.push_front(_step_quad_kids.bind(q, k))
+		return
+	q.page.busy -= 1
+	q.root = root
+	q.out = {}
+	q.state = LIVE
+
+
+## A page's far ground into the tree (its mesh was made on the worker; one node).
+func _step_far_ground(slot: Dictionary, p: Vector2i) -> void:
+	var mi: MeshInstance3D = slot["node"]
+	add_child(mi)
+	far_ground[p] = mi
+	far_stats["verts"] = int(far_stats["verts"]) + int(slot["verts"])
+	far_stats["ms"] = float(far_stats["ms"]) + float(slot["ms"])
+	far_stats["pages"] = int(far_stats["pages"]) + 1
+
+
+## A page's site stand-ins and smoke into the tree, its live sites folded away in the same step.
+func _step_far_sites(sslot: Dictionary, p: Vector2i) -> void:
+	_site_far_pending -= 1
+	if sslot.get("node") != null:
+		add_child(sslot["node"] as Node)
+		far_sites[p] = sslot["node"]
+		_apply_site_mask(p)
+	if sslot.get("smoke") != null:
+		add_child(sslot["smoke"] as Node)
+		site_smoke[p] = sslot["smoke"]
+	far_stats["site_verts"] = int(far_stats.get("site_verts", 0)) + int(sslot["verts"])
+	far_stats["site_ms"] = maxf(float(far_stats.get("site_ms", 0.0)), float(sslot["ms"]))
+
+
+## A node let go: its children out of the tree for at most PIECE_US a step (leaving the tree frees each one's
+## rendering instance on the main thread), then the node and all of them freed on a worker, out of the tree, where
+## their meshes' and buffers' memory goes back without the main thread waiting on it.
+func _step_unhang(n: Node, _from: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	if n.is_inside_tree():
+		while n.get_child_count() > 0:
+			var ch := n.get_child(n.get_child_count() - 1)
+			n.remove_child(ch)
+			_unhung.append(ch)
+			if Time.get_ticks_usec() - t0 > PIECE_US and n.get_child_count() > 0:
+				_misc_steps.push_front(_step_unhang.bind(n, 0))
+				return
+		n.get_parent().remove_child(n)
+	_unhung.append(n)
+	_free_unhung()
+
+
+## The nodes let go so far, freed on a worker (one task at a time; the next batch waits for it).
+func _free_unhung() -> void:
+	if _unhung.is_empty() and _unhung_vals.is_empty():
+		return
+	if _free_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_free_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_free_task)
+		_free_task = -1
+	var batch := _unhung
+	var vals := _unhung_vals
+	_unhung = []
+	_unhung_vals = []
+	_free_task = WorkerThreadPool.add_task(func() -> void:
+		vals.clear()
+		for nd: Node in batch:
+			if is_instance_valid(nd):
+				nd.free(), false, "region free")
 
 
 ## True when every quad within reach of `focus` has its far trees in the tree (tests and the draw-call report wait).
@@ -1145,6 +1875,8 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 	var qc := Vector3(q.rect.get_center().x, 0.0, q.rect.get_center().y)
 	var names := per.keys()
 	names.sort()
+	var ups: Array = []
+	q.out["uploads"] = ups
 	for vname2: String in names:
 		var mesh: Mesh = overworld.bank.meshes[vname2 + Bank.FAR_SUFFIX]
 		var mb: AABB = _far_boxes[vname2]
@@ -1167,6 +1899,12 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		for bi3 in 4:
 			if not (per[vname2][bi3] as Array).is_empty():
 				reach = maxf(reach, (boxes[bi3] as AABB).get_center().distance_to(whole.get_center()))
+		# The quad's MultiMesh first: it is in the tree before its blocks' (a visibility parent must be there when its
+		# children enter, or they never find it), and out of it after them (_step_unhang takes the last child first).
+		if used > 1:
+			var far := _mmi(root, "%s_far" % vname2, mesh, all, [], ups)
+			far.position = qc
+			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M + reach + 2.0
 		for bi4 in 4:
 			var list2: Array = per[vname2][bi4]
 			if list2.is_empty():
@@ -1175,59 +1913,214 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 			var rel: Array = []
 			for xf2: Transform3D in list2:
 				rel.append(Transform3D(xf2.basis, xf2.origin - bc))
-			var mid := _mmi(root, "%s_far_b%d" % [vname2, bi4], mesh, rel)
+			var mid := _mmi(root, "%s_far_b%d" % [vname2, bi4], mesh, rel, [], ups)
 			mid.position = bc
 			mid.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 			if used > 1:
 				mid.visibility_range_end = VoxelOverworld.TREE_NEAR_M + 2.0 * reach + 4.0
-		if used > 1:
-			var far := _mmi(root, "%s_far" % vname2, mesh, all)
-			far.position = qc
-			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M + reach + 2.0
+				# far_tree_parent: drawn only while the quad's MultiMesh is not, because the camera is nearer its
+				# centre than its begin (the engine's HLOD rule, decided per camera each frame). Where the quad's
+				# draws, it holds these very trees with the same mesh, so a block's middle trees are never drawn twice
+				# and never missing; the end above stays as the bound it always was.
+				if far_tree_parent:
+					mid.visibility_parent = NodePath("../%s_far" % vname2)
 	q.out["root"] = root
 	q.out["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 
 
 # ------------------------------------------------------------------ commit and release, in main-thread steps
 
+## A block's commit, in steps that each stay near a millisecond: its ground collision a quarter a step (a height map's
+## tree is built where the physics server runs, the main thread), then the body; its flora boxes SHAPES_PER_STEP a
+## step on bodies of at most SHAPES_PER_BODY boxes, each body added in a step of its own; its decks; its meshes'
+## buffers, one mesh or MultiMesh a step within the frame's upload budget; then the root shown in one step.
 func _plan_commit(b: Block) -> void:
-	b.steps = [_step_ground_shape.bind(b)]
+	var ground := StaticBody3D.new()
+	ground.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
+	ground.collision_layer = 1
+	ground.collision_mask = 0
+	ground.position = Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
+	var made: Array[StaticBody3D] = [ground]
+	b.out["new_bodies"] = made
+	b.steps = []
+	for q in GROUND_PIECES:
+		b.steps.append(_step_ground_quarter.bind(b, ground, q))
+	b.steps.append(_step_ground_shape.bind(b, ground))
 	var boxes: Dictionary = b.out["boxes"]
-	for tk: int in boxes:
+	var tks := boxes.keys()
+	tks.sort()
+	for tk: int in tks:
 		var list: Array = boxes[tk]
-		var body := StaticBody3D.new()
-		body.name = "Flora_%d" % tk
-		body.collision_mask = 0
-		for k in range(0, list.size(), SHAPES_PER_STEP):
-			b.steps.append(_step_flora_shapes.bind(body, list, k))
-		b.steps.append(_step_add_body.bind(b, body))
+		for c0 in range(0, list.size(), SHAPES_PER_BODY):
+			var body := StaticBody3D.new()
+			body.name = "Flora_%d_%d" % [tk, c0 / SHAPES_PER_BODY]
+			body.collision_mask = 0
+			made.append(body)
+			var part := list.slice(c0, mini(c0 + SHAPES_PER_BODY, list.size()))
+			for k in range(0, part.size(), SHAPES_PER_STEP):
+				b.steps.append(_step_flora_shapes.bind(body, part, k))
+			b.steps.append(_step_add_body.bind(b, body))
 	for bg: Dictionary in _decks_of(b):
 		b.steps.append(_step_deck_body.bind(b, bg))
-	for sb: StaticBody3D in b.out.get("site_bodies", []):
-		b.steps.append(_step_site_body.bind(b, sb))    # a site's shape was made on the worker: a step adds its body
-	if b.out.has("site_ms"):
-		(stats.get_or_add("site_ms", []) as Array).append_array(b.out["site_ms"])
+	for up: Array in b.out.get("uploads", []):
+		b.steps.append(_step_upload.bind(up))
 	b.steps.append(_step_show.bind(b))
+	b.steps.append(_step_show_kids.bind(b, 0))
 
 
-func _step_ground_shape(b: Block) -> void:
+## The block's 257 x 257 collision heights as GROUND_PIECES pieces, 2 across and 4 down: 129 x 65 nodes each,
+## sharing their edge rows, cut on the worker; the main-thread step then only hands one to the physics server (whose
+## height-map tree is built there: a 129 x 129 quarter was up to 2.5 ms, 99 times in 100, on a busy 4-core box).
+const GROUND_PIECES := 8
+const PIECE_W := (NODES - 1) / 2         # cells across a piece
+const PIECE_D := (NODES - 1) / 4         # cells down a piece
+
+static func _quarters(col: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for q in GROUND_PIECES:
+		var qx := q % 2
+		var qz := q / 2
+		var data := PackedFloat32Array()
+		data.resize((PIECE_W + 1) * (PIECE_D + 1))
+		for j in PIECE_D + 1:
+			var row := (qz * PIECE_D + j) * NODES + qx * PIECE_W
+			for i in PIECE_W + 1:
+				data[j * (PIECE_W + 1) + i] = col[row + i]
+		out.append(data)
+	return out
+
+
+## A piece of the block's ground collision (129 x 65 nodes, sharing its edge rows with its neighbours): the same
+## heights as one 257 x 257 map, so the same ground to a ray or a body.
+func _step_ground_quarter(b: Block, body: StaticBody3D, q: int) -> void:
+	var qx := q % 2
+	var qz := q / 2
 	var shape := HeightMapShape3D.new()
-	shape.map_width = NODES
-	shape.map_depth = NODES
-	shape.map_data = b.out["col"]
-	var body := StaticBody3D.new()
-	body.name = "Ground_%d_%d_%d_%d" % [b.page.id.x, b.page.id.y, b.at.x, b.at.y]
-	body.collision_layer = 1
-	body.collision_mask = 0
+	shape.map_width = PIECE_W + 1
+	shape.map_depth = PIECE_D + 1
+	shape.map_data = (b.out["col_q"] as Array)[q]
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	cs.scale = Vector3(0.5, 0.5, 0.5)
+	# Its centre, in the body's frame (the block's centre; nodes are 0.5 m apart).
+	cs.position = Vector3((float(qx) + 0.5) * float(PIECE_W) * 0.5 - float(NODES - 1) * 0.25, 0.0, (float(qz) + 0.5) * float(PIECE_D) * 0.5 - float(NODES - 1) * 0.25)
 	body.add_child(cs)
-	body.position = Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
+
+
+func _step_ground_shape(b: Block, body: StaticBody3D) -> void:
 	add_child(body)
 	b.bodies.append(body)
 	b.ground_live = true
 	_set_fence(b, false)
+	for run in b.runs:
+		_site_fence(run)
+
+
+## One mesh's or MultiMesh's buffers to the rendering server, here on the main thread within the frame's budget (made
+## on a worker they would all reach it in the next frame's flush at once). [MeshInstance3D, [[arrays, material]],
+## bytes] or [MultiMesh, instance count, buffer, bytes].
+func _step_upload(up: Array) -> void:
+	if up[0] is ArrayMesh and (up[0] as ArrayMesh).get_surface_count() > 0:
+		return                               # a shared mesh another site has filled
+	_up_batch.append(up)
+	_frame_bytes += int(up[up.size() - 1])
+	stats["upload_bytes"] = int(stats.get("upload_bytes", 0)) + int(up[up.size() - 1])
+
+
+## This frame's uploads, made on a worker (the mesh arrays packed into the renderer's format there): the rendering
+## server takes them in the next frame's flush, at most upload_budget_bytes (and one mesh) a frame.
+func _dispatch_uploads() -> void:
+	if _up_batch.is_empty():
+		return
+	var batch := _up_batch
+	_up_batch = []
+	_up_task = WorkerThreadPool.add_task(func() -> void:
+		for up: Array in batch:
+			upload(up), true, "region uploads")
+
+
+## An upload waits while the last frame's are at work or this frame's budget is spent; a step that shows waits until
+## every upload before it is made (this frame's are made after the steps, on a worker).
+func _must_wait(step: Callable) -> bool:
+	var m := step.get_method()
+	if m in _UPLOADS:
+		return _uploading() or _frame_bytes >= upload_budget_bytes
+	if m in _SHOWS:
+		return _uploading() or not _up_batch.is_empty()
+	return false
+
+
+## True while an upload task is at work: a step that uploads or shows waits for it.
+func _uploading() -> bool:
+	if _up_task < 0:
+		return false
+	if not WorkerThreadPool.is_task_completed(_up_task):
+		return true
+	WorkerThreadPool.wait_for_task_completion(_up_task)
+	_up_task = -1
+	return false
+
+
+static func upload(up: Array) -> void:
+	if up[0] is MeshInstance3D:
+		var mesh := ArrayMesh.new()
+		for sf: Array in up[1]:
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+			mesh.surface_set_material(mesh.get_surface_count() - 1, sf[1] as Material)
+		(up[0] as MeshInstance3D).mesh = mesh
+	elif up[0] is ArrayMesh:
+		# A building variant's shared mesh (RegionSites._instance_layer): filled by the first site that brings it.
+		var shared: ArrayMesh = up[0]
+		if shared.get_surface_count() == 0:
+			for a: Array in up[1]:
+				shared.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+				shared.surface_set_material(shared.get_surface_count() - 1, up[2] as Material)
+	else:
+		var mm: MultiMesh = up[0]
+		if up.size() > 4:
+			mm.mesh = up[3]                  # set after its surfaces are there, so the bounds are the houses'
+		mm.instance_count = int(up[1])
+		mm.buffer = up[2]
+
+
+## Buffer bytes of mesh arrays, roughly as the renderer stores them (position 12, normal 4, colour 4, UVs 8 each,
+## indices 4): what the upload budget counts.
+static func arrays_bytes(a: Array) -> int:
+	var nv := (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var per := 12 + 4 + (4 if a[Mesh.ARRAY_COLOR] != null else 0) + (8 if a[Mesh.ARRAY_TEX_UV] != null else 0) + (8 if a[Mesh.ARRAY_TEX_UV2] != null else 0)
+	var ni := (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else 0
+	return nv * per + ni * 4
+
+
+## `mi`'s mesh, from `surfaces` ([[arrays, material]]), made now (`ups` null) or in an upload step (`ups` collects it).
+static func pend_mesh(mi: MeshInstance3D, surfaces: Array, ups: Variant) -> void:
+	var bytes := 0
+	for sf: Array in surfaces:
+		bytes += arrays_bytes(sf[0] as Array)
+	var up := [mi, surfaces, bytes]
+	if ups == null:
+		upload(up)
+	else:
+		(ups as Array).append(up)
+
+
+## A Kit.Batch's surfaces as commit() would make them: [[opaque arrays, mat, false], [glow arrays, glow_mat, true]].
+static func batch_surfaces(bt: Kit.Batch, mat: Material, glow_mat: Material) -> Array:
+	var out: Array = []
+	for g in 2:
+		var v: PackedVector3Array = bt.gv if g == 1 else bt.v
+		if v.is_empty():
+			continue
+		var a: Array = []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = bt.gn if g == 1 else bt.n
+		a[Mesh.ARRAY_COLOR] = bt.gc if g == 1 else bt.c
+		a[Mesh.ARRAY_TEX_UV] = bt.guv if g == 1 else bt.uv
+		a[Mesh.ARRAY_TEX_UV2] = bt.guv2 if g == 1 else bt.uv2
+		a[Mesh.ARRAY_INDEX] = bt.gix if g == 1 else bt.ix
+		out.append([a, glow_mat if g == 1 else mat, g == 1])
+	return out
 
 
 func _step_flora_shapes(body: StaticBody3D, list: Array, from: int) -> void:
@@ -1247,12 +2140,6 @@ func _step_add_body(b: Block, body: StaticBody3D) -> void:
 	b.bodies.append(body)
 
 
-func _step_site_body(b: Block, body: StaticBody3D) -> void:
-	var t := Time.get_ticks_usec()
-	_step_add_body(b, body)
-	(stats.get_or_add("site_step_us", []) as Array).append(Time.get_ticks_usec() - t)
-
-
 func _step_deck_body(b: Block, bg: Dictionary) -> void:
 	var p: Vector2 = bg["pos"]
 	var d: Vector2 = bg["dir"]
@@ -1269,13 +2156,33 @@ func _step_show(b: Block) -> void:
 		overworld.add_shadow_trees(vname, hash[vname])
 	b.trees = hash
 	overworld._relief_tiles.append_array(b.relief)
+	_casters.append_array(b.casters)
+
+
+## The block's meshes into the tree from child `from` on, for at most PIECE_US (at least one); the rest in a step of
+## their own, next. Their buffers were all uploaded before _step_show (_must_wait), so a node shows whole.
+func _step_show_kids(b: Block, from: int) -> void:
+	var kids: Array = b.out["kids"]
+	var t0 := Time.get_ticks_usec()
+	var k := from
+	while k < kids.size():
+		b.root.add_child(kids[k] as Node)
+		k += 1
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			break
+	if k < kids.size():
+		b.steps.push_front(_step_show_kids.bind(b, k))
 
 
 func _plan_free(b: Block) -> void:
 	b.state = FREEING
 	b.ground_live = false
 	_set_fence(b, true)
-	b.steps = [_step_hide.bind(b)]
+	for run in b.runs:
+		if run.fence != null:
+			run.fence.queue_free()
+			run.fence = null
+	b.steps = [_step_hide.bind(b), _step_free_kids.bind(b)]
 	for body in b.bodies:
 		b.steps.append(_step_free_body.bind(body))
 	b.bodies = []
@@ -1284,12 +2191,61 @@ func _plan_free(b: Block) -> void:
 func _step_hide(b: Block) -> void:
 	for vname: String in b.trees:
 		overworld.remove_shadow_trees(vname, b.trees[vname])
+	_unhung_vals.append(b.trees)              # thousands of transforms: given back on a worker
 	b.trees = {}
-	for rec: Dictionary in b.relief:
-		overworld._relief_tiles.erase(rec)
+	if not b.relief.is_empty():
+		# By the tile's node, in one pass (erase() compared whole Dictionaries against every entry, once a tile).
+		var gone := {}
+		for rec: Dictionary in b.relief:
+			gone[rec["mi"]] = true
+		var keep: Array = []
+		for rec2: Dictionary in overworld._relief_tiles:
+			if not gone.has(rec2.get("mi")):
+				keep.append(rec2)
+		overworld._relief_tiles.assign(keep)
 	b.relief = []
-	b.root.queue_free()
+	if not b.casters.is_empty():
+		var gone2 := {}
+		for rec3: Dictionary in b.casters:
+			gone2[rec3["mi"]] = true
+		var keep2: Array = []
+		for rec4: Dictionary in _casters:
+			if not gone2.has(rec4.get("mi")):
+				keep2.append(rec4)
+		_casters.assign(keep2)
+	b.casters = []
+	for run in b.runs:
+		if run.state == LIVE:
+			run.state = IDLE
+	if not b.runs.is_empty():
+		_apply_site_mask(b.page.id)
+
+
+## The block's nodes out of the tree, the last child first, for at most PIECE_US a step (at least one node; a site
+## of many parts a few of its own children at a time); the root with the last of them. Out of the tree they are freed
+## on a worker (_free_unhung): leaving the tree is the main thread's part (each node's rendering instance), freeing
+## their meshes and buffers is not.
+func _step_free_kids(b: Block) -> void:
+	var t0 := Time.get_ticks_usec()
+	while b.root.get_child_count() > 0:
+		var ch := b.root.get_child(b.root.get_child_count() - 1)
+		if ch.get_child_count() > 8:           # a site of many parts: its own children first, a few at a time
+			while ch.get_child_count() > 0 and Time.get_ticks_usec() - t0 <= PIECE_US:
+				var gc := ch.get_child(ch.get_child_count() - 1)
+				ch.remove_child(gc)
+				_unhung.append(gc)
+			if ch.get_child_count() > 0:
+				b.steps.push_front(_step_free_kids.bind(b))
+				return
+		b.root.remove_child(ch)
+		_unhung.append(ch)
+		if Time.get_ticks_usec() - t0 > PIECE_US:
+			b.steps.push_front(_step_free_kids.bind(b))
+			return
+	remove_child(b.root)
+	_unhung.append(b.root)
 	b.root = null
+	_free_unhung()
 
 
 func _step_free_body(body: StaticBody3D) -> void:

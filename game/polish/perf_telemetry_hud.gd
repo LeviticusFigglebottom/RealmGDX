@@ -21,6 +21,7 @@ signal hud_toggled(slot_id: int, enabled: bool)
 signal budget_grade_changed(slot_id: int, old_grade: String, new_grade: String)
 signal suppression_changed(suppressed: bool)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const RngLib := preload("res://core/rng.gd")
 
@@ -768,7 +769,7 @@ func build_hud(viewport_h: int = 900, text_scale: float = 0.88) -> Control:
 
 	_header_lbl = Label.new()
 	_header_lbl.name = "PerfHeaderLabel"
-	_header_lbl.text = "REALM TELEMETRY · SLOT 0"
+	_header_lbl.text = ScreenWords.w("screen.perf.header", {"seat": ScreenWords.seat(0)})
 	_header_lbl.theme_type_variation = &"SectionLabel"
 	_header_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_header_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -951,7 +952,7 @@ func refresh_hud() -> void:
 	var mons := sample_performance_monitors()
 	var grade := String(stats["budget_grade"])
 
-	_header_lbl.text = "REALM TELEMETRY · SLOT %d" % active_slot
+	_header_lbl.text = ScreenWords.w("screen.perf.header", {"seat": ScreenWords.seat(active_slot)})
 	_grade_lbl.text = grade
 
 	var grade_col := COLOR_GRADE_GOLD

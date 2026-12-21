@@ -33,6 +33,7 @@ var _btn_settings: Button
 var _btn_save: Button
 var _btn_photo: Button
 var _btn_codex: Button
+var _btn_ledger: Button = null
 var _btn_almanac: Button
 var _btn_main_menu: Button
 var _btn_quit: Button
@@ -159,6 +160,15 @@ func _build() -> void:
 	_btn_codex.name = "CodexMenuButton"
 	_main_view.add_child(_btn_codex)
 	_menu_buttons.append(_btn_codex)
+
+	# Stage 3: the Realm Ledger (every page of the realm: crafts, homestead, court, the fight, mods) from the pause menu.
+	_btn_ledger = _make_button("Realm Ledger", func() -> void:
+		close(true)
+		if scene != null and scene.has_method(&"action_toggle_realm_ledger"):
+			scene.call(&"action_toggle_realm_ledger"))
+	_btn_ledger.name = "LedgerMenuButton"
+	_main_view.add_child(_btn_ledger)
+	_menu_buttons.append(_btn_ledger)
 
 	_btn_almanac = _make_button("Almanac", func() -> void:
 		close(true)

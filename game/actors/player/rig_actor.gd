@@ -26,6 +26,7 @@ signal landed(impact: float, fall_speed: float)
 ## kind's own fields. Emitted only on real ticks (never from the swing sub-steps), in the FSM's own order.
 signal anim_event(kind: StringName, info: Dictionary)
 
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const S := 1.0 / 16.0
 const ACTOR_LAYER := 1 << 1
 const HEIGHT := 26.0 * S
@@ -180,6 +181,7 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 		actor_id = get_instance_id()          # local-only fallback; hosts assign EntityIds
 	rng.seed = hash([actor_id, &"combat.local"])
 	config = CombatData.knob_defaults().duplicate()
+	_JourneyKnobs.merge_combat(self)       # the journey's combat knobs (c-config, core/journey_knobs.gd)
 	vitals = Vitals.new()
 	if deeds == null:
 		deeds = CombatDeeds.new()

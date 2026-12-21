@@ -18,6 +18,7 @@ signal promotion_requested(player_slot: int, faction_id: String, result: Diction
 signal rank_verb_invoked(player_slot: int, faction_id: String, verb_id: String, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
@@ -750,11 +751,11 @@ func _ensure_ui() -> void:
 func _update_header_text() -> void:
 	if not _ui_built:
 		return
-	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var reg_label: String = String(active_spec.get("register", "whimsical")).to_upper()
-	_eyebrow_lbl.text = "CHARACTER · %s · %s" % [skin_label, reg_label]
+	var people: String = String(active_spec.get("display_name", active_skin_id))
+	_eyebrow_lbl.text = ScreenWords.w("screen.character.eyebrow", {"people": people})
 	var total_perks: int = get_unlocked_perk_ids().size()
-	_slot_badge_lbl.text = "SLOT %d · %s · %d PERKS" % [player_slot, _cached_display_name.to_upper(), total_perks]
+	_slot_badge_lbl.text = ScreenWords.w("screen.character.badge", {"name": PlayerWords.name_for(player_slot, _cached_display_name),
+		"perks": ScreenWords.wp("screen.character.perks", total_perks)})
 	_title_lbl.text = _cached_display_name if (_prog != null and _prog.has_slot(player_slot)) else tr_key("ui.char.title")
 
 
@@ -1021,6 +1022,8 @@ func _render_factions_tab() -> void:
 			String(next_r["label"]), int(next_r["min_standing"]), int(next_r["min_trust"]), int(next_r["min_deeds"])
 		]
 		_right_box.add_child(_make_small_label(req_line, "SubtitleLabel", -2))
+	for p5_line: String in RankPrivileges.lines_for(_prog.faction_ledger if _prog != null else null, player_slot, String(sel_f["faction_id"])):
+		_right_box.add_child(_make_small_label(p5_line, "SubtitleLabel", -2))   # P5: what this rank opens in the valley
 
 	var act_row := HBoxContainer.new()
 	act_row.add_theme_constant_override("separation", 6)

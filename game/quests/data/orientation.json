@@ -14,6 +14,21 @@
     "skip_hint": "Set the guided day aside. You keep what it would have given you, and Bramble waits for you at Harrow's Stable.",
     "choose_hint": "Walk to the Sunken Flagon to begin. The same choice waits in your journal ({open_journal})."
   },
+  "offer_takeover": {
+    "doc": "VISION P4(d): the start choice when the journey takes over someone who already lives here. The body is the journey background's own summary (who you are, your place, whom you answer to) then 'question'. The skip plaque's hint is picked by the person's standing group (data/config/experiences.json takeover_groups: rule | serve | trade), else 'default'.",
+    "title": "Your Place",
+    "question": "Would you walk the valley first, as a newcomer would, to learn its ways, or take up your life as it stands?",
+    "begin": "Show me the valley",
+    "begin_hint": "A guided first day: the Flagon, the market, Ser Aldric's yard, the crag, a horse of your own and the barrow mouth.",
+    "skip": "Take up my life",
+    "skip_hint": {
+      "rule": "Your word carries at the War Council Table: taxes, peace, the levies and the town walls. The Realm Ledger ({open_ledger}) shows your realm. Bramble waits at Harrow's Stable.",
+      "serve": "You keep your standing and your household. The notice board pays for work and the market buys what you make or gather. Bramble waits at Harrow's Stable.",
+      "trade": "Your trade is your own: the market ({open_market}) buys and sells, and its prices move with the whole realm. Bramble waits at Harrow's Stable.",
+      "default": "Your household and your standing are your own. Bramble waits at Harrow's Stable."
+    },
+    "toast": "You take up your life as {name}. {duty}"
+  },
   "journal_skip_action": "Set the guided road aside",
   "skip_outcome": "Set aside: you already knew this road.",
   "finished_toast": {

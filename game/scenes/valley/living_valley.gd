@@ -111,6 +111,9 @@ var deeds_presenter: ValleyDeedsPresenter = null
 
 var _hamlet_idx := 0
 var _in_dungeon := false
+## Site dungeons (WIRING.md item 5): the room the banner last named in the site level the player is in, and a clock.
+var _site_room := ""
+var _site_room_t := 0.0
 var _dark_dread_override := false
 var _last_near_hearth := false
 var _last_deed := "burn_granary"
@@ -218,6 +221,8 @@ func apply_session_config(cfg: Dictionary) -> void:
 ## the wizard's world, start settlement, background and adopted person, and the OPENING start (18:00).
 func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var opts := base.duplicate(true)
+	if session_config.has(LiveCadence.OPT_KEY):  # lane M: a session may turn the live politics cadence on/off
+		opts[LiveCadence.OPT_KEY] = bool(session_config[LiveCadence.OPT_KEY])
 	var mode := String(session_config.get("mode", ""))
 	var travel_back := mode == "realm_travel" and _initial_load_path != "" and FileAccess.file_exists(_initial_load_path)
 	if travel_back:
@@ -241,6 +246,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var creator := CreatorJourney.creator_from(session_config)
 	if not creator.is_empty():
 		opts["creator"] = creator.duplicate(true)
+	if session_config.get("experience") is Dictionary:
+		opts["experience"] = (session_config["experience"] as Dictionary).duplicate(true)
 	if mode == "new_game":
 		opts["opening_start"] = true
 		opts["journey_mode"] = mode
@@ -281,6 +288,8 @@ func journey_state() -> Dictionary:
 			out["opening_preset"] = op_preset
 		if session.journey.get("creator") is Dictionary:
 			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)
+		if session.journey.get("experience") is Dictionary:
+			out["experience"] = (session.journey["experience"] as Dictionary).duplicate(true)
 	return out
 
 
@@ -497,6 +506,7 @@ func _ready() -> void:
 	var raw_client_ov: Dictionary = session_config.get("client_prefs", {}) as Dictionary if session_config.get("client_prefs") is Dictionary else {}
 	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
+	preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)   # c-config: New Journey's combat style and gore
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()
@@ -535,6 +545,7 @@ func _ready() -> void:
 
 	living_clock = _ValleyClockHooks.mount(self)  # WS4: a new journey starts at dusk (Q4) before the world is built
 	session.deeds.bind_clock(living_clock)  # WS5: Belorgard's people and the notice board follow the living clock
+	session.bind_p5_clock(living_clock)  # P5: ledger refresh from the Chronicle and the estate's days
 	_load_mark("living_clock")
 	world = ValleyWorld.new()
 	add_child(world)
@@ -590,6 +601,9 @@ func _ready() -> void:
 		var start_at := world.start_place()
 		if start_at.is_finite():
 			world.arrive(player_actor, start_at)
+		var sp_ov: Variant = session.game_session.config_overrides.get("start.place", "") if session != null and session.game_session != null else ""
+		if String(sp_ov) != "":
+			print("journey start.place %s -> %s, player at %s" % [String(sp_ov), str(start_at), str(player_actor.global_position)])
 	_rt_mark(&"player")  # P1 perf: _ready phases
 	_load_mark("player")
 	_mount_autosave()
@@ -1133,6 +1147,8 @@ func _build_orchestrator_sites() -> Array:
 			"population": int(h.get("population", 180)),
 			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
 			"reachable": true,
+			"badges": (h.get("alert_badges", []) as Array).duplicate(),  # cloud M part 4: what deeds did here
+			"status": ValleyDeedConsequences._badge_text(h.get("alert_badges", [])).capitalize() if not (h.get("alert_badges", []) as Array).is_empty() else "",
 		})
 	for z: Dictionary in session.valley_map.zones:
 		var zpos: Vector2 = z.get("pos_m", Vector2.ZERO)
@@ -1269,7 +1285,7 @@ func _bind_hud_orchestrator() -> void:
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
-		"biome_id": "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome()),
+		"biome_id": "underdeep" if _in_dungeon else (session.surface_biome(String(world.biome_id)) if world != null else session.active_hamlet_biome()),   # c-config: the journey's climate
 		"has_hearth": _last_near_hearth,
 		"theme_id": active_theme_id,
 		"theme_registry": theme_registry,
@@ -1348,6 +1364,10 @@ func _bind_pad_pages() -> void:
 		host.chronicle_book_requested.connect(_on_hub_book_requested)
 	if not host.worldline_requested.is_connected(_on_hub_worldline_requested):
 		host.worldline_requested.connect(_on_hub_worldline_requested)
+	if not host.ledger_requested.is_connected(_on_hub_ledger_requested):
+		host.ledger_requested.connect(_on_hub_ledger_requested)
+	if not host.codex_requested.is_connected(_on_hub_codex_requested):
+		host.codex_requested.connect(_on_hub_codex_requested)
 
 
 func _on_hub_book_requested(slot: int) -> void:
@@ -1358,6 +1378,16 @@ func _on_hub_book_requested(slot: int) -> void:
 func _on_hub_worldline_requested(slot: int) -> void:
 	if slot == local_slot:
 		action_toggle_worldline_ledger()
+
+
+func _on_hub_codex_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_open_codex()
+
+
+func _on_hub_ledger_requested(slot: int) -> void:
+	if slot == local_slot:
+		action_toggle_realm_ledger()
 
 
 var _town_name: Translation = null   # the home town under the name players know (town_name.gd)
@@ -1545,9 +1575,9 @@ func _lock_on_candidates(p_slot: int = 0) -> Array:
 
 ## WS8: the barrow's occupants while the player is inside the dungeon, else null.
 func _dungeon_foes() -> DungeonBestiary:
-	if not _in_dungeon or world == null or world.dungeon_bestiary == null or not is_instance_valid(world.dungeon_bestiary):
+	if not _in_dungeon or world == null or player_actor == null:
 		return null
-	return world.dungeon_bestiary
+	return world.bestiary_at(player_actor.global_position)   # a site level's own occupants in its slot, else the barrow's
 
 
 ## WS8: what the player's blows resolve against: the barrow's occupants inside the dungeon, the valley's
@@ -1602,6 +1632,8 @@ func _bind_lock_on_and_aim_hud() -> void:
 func _process(dt: float) -> void:
 	if not _ready_done or session == null or world == null:
 		return
+	if _in_dungeon:
+		site_dungeon_room_tick(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := ValleyGround.on_ground(world, ValleyWorld.SWIM_HEARTH_VOX)   # B1 readers: on the ground, not at GROUND_Y
@@ -1639,6 +1671,7 @@ func _process(dt: float) -> void:
 		road_encounters.tick_encounters(dt)
 
 	_tick_live_combat(dt)
+	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
@@ -1809,7 +1842,7 @@ func _on_activity_station_closed(slot_id: int, _station_id: String) -> void:
 func _on_activity_station_action(_slot_id: int, _station_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_station_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "Activity Station Updated")))
+		hud.show_toast(String(receipt.get("notice_line", "You finish your work there.")))
 
 
 func _on_road_encounter_opened(slot_id: int, _encounter_id: String) -> void:
@@ -1839,7 +1872,7 @@ func _on_road_encounter_closed(slot_id: int, _encounter_id: String) -> void:
 func _on_road_encounter_action(_slot_id: int, _encounter_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_encounter_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "Road Encounter Updated")))
+		hud.show_toast(String(receipt.get("notice_line", "You part ways on the road.")))
 
 
 func _on_wilderness_site_opened(slot_id: int, _site_id: String) -> void:
@@ -1869,7 +1902,7 @@ func _on_wilderness_site_closed(slot_id: int, _site_id: String) -> void:
 func _on_wilderness_site_action(_slot_id: int, _site_id: String, _action_id: String, receipt: Dictionary) -> void:
 	last_wilderness_receipt = receipt.duplicate(true)
 	if hud != null and bool(receipt.get("ok", false)):
-		hud.show_toast(String(receipt.get("notice_line", "Wilderness Landmark Updated")))
+		hud.show_toast(String(receipt.get("notice_line", "You leave the place behind.")))
 
 
 func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
@@ -2067,6 +2100,23 @@ func action_toggle_worldline_ledger() -> void:
 	sync_modal_input_state(true)
 
 
+## The Realm Ledger (game/ui/ledger/): every panel model's page for this slot, its verbs over the CommandBus.
+func action_toggle_realm_ledger(page_id: StringName = &"") -> void:
+	if hud == null:
+		return
+	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
+	_close_wilderness_site_if_open()
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
+		hud_orchestrator.close_screens()
+		hud_orchestrator.set_dev_console_open(false)
+		hud_orchestrator.close_codex()
+		hud_orchestrator.close_notice_board()
+		hud_orchestrator.close_atlas()
+	hud.toggle_realm_ledger(session, page_id)
+	sync_modal_input_state(true)
+
+
 func action_toggle_map() -> void:
 	if hud == null:
 		return
@@ -2163,8 +2213,9 @@ func action_toggle_dungeon(restoring := false) -> void:
 	_in_dungeon = not _in_dungeon
 	if player_ctrl != null:
 		player_ctrl.enter_interior(world.dungeon_view if _in_dungeon else null)
+	var by_mouth := SettlementEntrances.bound_for(self) if _in_dungeon else SettlementEntrances.leave(self)   # B1: a mouth's own dungeon
 	if _in_dungeon:
-		world.teleport_player(player_actor, world.dungeon_entrance_world())
+		world.teleport_player(player_actor, SettlementEntrances.way_in(self, world.dungeon_entrance_world()))
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2177,12 +2228,19 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.enter_line(self, "Entered Hollowbone Barrow (Flooded Reliquary Dungeon)"))  # B1: the site gone in by
+				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
+		_site_room = ""
+		_site_level_visited()
 		if not restoring:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
-		world.teleport_player(player_actor, SettlementEntrances.way_back(self, p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by
+		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
+		if by_mouth.has("yaw"):
+			player_actor.face_yaw = float(by_mouth["yaw"])
+			player_actor.rotation.y = player_actor.face_yaw
+			if player_ctrl != null and player_ctrl.get("cam_yaw") != null:
+				player_ctrl.set("cam_yaw", wrapf(player_actor.face_yaw + PI, -PI, PI))
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
@@ -2195,7 +2253,99 @@ func action_toggle_dungeon(restoring := false) -> void:
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
-				hud.show_toast(SettlementEntrances.out_line(self, "Returned to %s Valley Hamlet" % session.settlement_name()))  # B1: the mouth come out by
+				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+
+
+# ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
+
+## The dungeon slot the local player is in when it stands as a site level (region on), else -1.
+func site_dungeon_slot_here() -> int:
+	if not _in_dungeon or player_actor == null or world == null or world.site_dungeons == null:
+		return -1
+	var slot := ValleyWorld.dungeon_slot_at(player_actor.global_position)
+	return slot if world.site_dungeons.has_site(slot) else -1
+
+
+## The interact prompt in a site level ("" when nothing is in reach: the key is then the way out).
+func site_dungeon_prompt() -> String:
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return ""
+	if world.site_dungeons.at_mouth(slot, player_actor.global_position):
+		return ""
+	return world.site_dungeons.use_prompt(slot, world.site_dungeons.nearest_use(slot, player_actor.global_position))
+
+
+## Uses the key, lock, lever, secret, door, reward or stair in reach in a site level (its effect over the CommandBus).
+## True when something was in reach.
+func site_dungeon_interact() -> bool:
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return false
+	var sd: ValleySiteDungeons = world.site_dungeons
+	var pos := player_actor.global_position
+	if sd.at_mouth(slot, pos):
+		return false                # where the mouth set them down, the key is the way out (B1)
+	var u := sd.nearest_use(slot, pos)
+	if u.is_empty():
+		return false
+	if String(u.kind) == "link":
+		var r := sd.take_link(slot, String(u.id))
+		if bool(r.ok) and (r.at as Vector3).is_finite():
+			world.teleport_player(player_actor, r.at as Vector3)
+			_site_room = ""
+			_site_level_visited()
+		return true
+	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
+	if hud != null:
+		hud.show_toast(_site_use_line(res))
+	return true
+
+
+static func _site_use_line(res: Dictionary) -> String:
+	if not (res.get("opened", []) as Array).is_empty():
+		return "Something gives way."
+	match String(res.get("why", "")):
+		"no_key": return "It is locked. The key must be somewhere below."
+		"barred_from_this_side": return "It is barred from the other side."
+		"already_open": return "It already stands open."
+		"already_held": return "You already carry that key."
+		"": return "Done." if bool(res.get("ok", false)) else "Nothing happens."
+	if String(res.get("why", "")).begins_with("use_the_"):
+		return "That needs the %s." % String(res.why).trim_prefix("use_the_").replace("_", " ")
+	return "Nothing happens."
+
+
+## Records the level the player now stands at (SiteDungeonSave.visit_level, over the bus) and names its first room.
+func _site_level_visited() -> void:
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return
+	var st := world.site_dungeons.state(slot)
+	session.submit_sim_command(local_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "visit_level", arg = int(st.level)})
+	site_dungeon_room_tick(1.0)
+
+
+## Names the room the player has walked into (SiteDungeonModel.room_banner), at most four times a second.
+func site_dungeon_room_tick(dt: float) -> String:
+	_site_room_t += dt
+	if _site_room_t < 0.25:
+		return _site_room
+	_site_room_t = 0.0
+	var slot := site_dungeon_slot_here()
+	if slot < 0:
+		return ""
+	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
+	if rid == "" or rid == _site_room:
+		return _site_room
+	_site_room = rid
+	var b := world.site_dungeons.banner(slot, rid, local_slot)
+	if hud != null and not b.is_empty():
+		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
+		if String(b.get("era_line", "")) != "":
+			line += ". " + String(b.era_line)
+		hud.show_toast(line)
+	return rid
 
 
 func _travel_to_hamlet(next_idx: int) -> void:
@@ -2222,7 +2372,7 @@ func _travel_to_hamlet(next_idx: int) -> void:
 	if not arrival_items.is_empty():
 		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
-		hud.show_toast("Travelled to %s (%s)" % [String(h["name"]), String(h["biome"])])
+		hud.show_toast("You reach %s." % String(h["name"]))
 	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(h["name"]), true)
 
 
@@ -2299,7 +2449,7 @@ func action_rest_tavern() -> Dictionary:
 	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		hud.show_toast("Rented Tavern Room & Rested 8h — Warm, Dry & Restored!")
+		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
 	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
 
 
@@ -2490,6 +2640,20 @@ func interact_candidates() -> Array:
 	if door.at_door(pos):
 		var e := door.entry()
 		out.append({"id": "door:flagon", "kind": "flagon_door", "pos": _flat_at(e.get("door", pos), pos), "reach": INF, "fixed": true})
+	var mouth := SettlementEntrances.nearest(SettlementEntrances.entrances_of(self), pos)     # region on: a dungeon's mouth
+	if not mouth.is_empty():
+		world.prefetch_site_dungeon(int(mouth.get("slot", 0)))   # WIRING.md item 6: its level builds while they walk up
+		out.append({"id": "mouth:" + String(mouth["id"]), "kind": "dungeon_mouth", "rec": mouth, "pos": _flat_at(Vector3((mouth["mouth"] as Vector2).x, 0.0, (mouth["mouth"] as Vector2).y), pos),
+			"reach": SettlementEntrances.REACH_M, "fixed": true, "name": SettlementEntrances.place_name(self, mouth)})
+	var arrivals := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView   # lane M: collector, warden, refugees
+	if arrivals != null:
+		out.append_array(arrivals.interact_candidates(pos))
+	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
+	if SettlementServices.design_of(self) != null:
+		var sp := SettlementServices.of(self).point_near(pos)
+		if not sp.is_empty():
+			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
+				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
@@ -2507,6 +2671,12 @@ func interact_candidates() -> Array:
 			if keeper != 0 and int(o.id) == keeper:
 				out.append({"id": "deeds:stall:%d" % keeper, "kind": "deeds_stall", "ref": keeper,
 					"pos": _flat_at(o.pos, pos), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
+		if keeper == 0:
+			# Round ten: a stall nobody keeps (night, the evening at the Flagon, its keeper about the square) says so.
+			var shut := dp.shut_stall_near(pos)
+			if shut >= 0:
+				out.append({"id": "deeds:stall_shut:%d" % shut, "kind": "deeds_stall_shut", "ref": shut,
+					"pos": dp.stall_front_at(shut, pos.y), "reach": ValleyDeedsPresenter.STALL_REACH_M, "fixed": true})
 	return out
 
 
@@ -2526,6 +2696,8 @@ func interact_target() -> Dictionary:
 ## The prompt for what the key would use now ("" when nothing): the words the HUD shows, from the same pick.
 ## (ValleyHUD resolves its own nearest-thing prompt today; the request to read this instead is with its lane.)
 func interact_prompt() -> String:
+	if _in_dungeon:
+		return site_dungeon_prompt()
 	var t := interact_target()
 	match String(t.get("kind", "")):
 		"combat":
@@ -2544,6 +2716,11 @@ func interact_prompt() -> String:
 			return "[E] Inspect %s" % String(wilderness_sites.find_nearest_site(player_actor.global_position, ValleyWildernessSites.INTERACT_RADIUS_M).get("short_label", "Landmark"))
 		"flagon_door":
 			return "[E] Enter the Sunken Flagon"
+		"settlement_service":
+			var sp: Dictionary = t.get("pt", {})
+			if String(sp.get("kind", "")) == "bed":
+				return "[E] Take a bed at the inn" if String(sp.get("seller", "")) == "" else "[E] Ask %s for a bed" % String(sp["seller"])
+			return "[E] Trade" if String(sp.get("seller", "")) == "" else "[E] Trade with %s" % String(sp["seller"])
 		"talk":
 			return "[E] Talk to %s" % String(t.get("name", "them"))
 		"deeds_board":
@@ -2552,6 +2729,12 @@ func interact_prompt() -> String:
 			return "[E] The tithe granary"
 		"deeds_stall":
 			return "[E] Trade at the stall"
+		"dungeon_mouth":
+			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+		"deeds_stall_shut":
+			return "[E] Look over the stall"
+		"realm_arrival":
+			return RealmArrivalsView.prompt_for(t)
 	return ""
 
 
@@ -2593,8 +2776,12 @@ func use_interact_target(t: Dictionary) -> bool:
 			return true
 		"flagon_door":
 			return FlagonDoor.of(self).try_interact(pos)
+		"settlement_service":
+			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
+		"dungeon_mouth":
+			return SettlementEntrances.of(self).enter(t.rec as Dictionary)
 		"deeds_board":
 			_deeds_presenter().open_board()
 			return true
@@ -2604,6 +2791,13 @@ func use_interact_target(t: Dictionary) -> bool:
 		"deeds_stall":
 			_deeds_presenter().open_stall(int(t.ref))
 			return true
+		"deeds_stall_shut":
+			var dp := _deeds_presenter()
+			dp._toast(dp.closed_stall_line())
+			return true
+		"realm_arrival":
+			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
+			return arr != null and arr.interact(String(t.ref))
 	return false
 
 
@@ -2627,6 +2821,8 @@ func action_context_interact() -> void:
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
+	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
+		return
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
 		action_toggle_dungeon()
 	elif pos.distance_to(tavern_w) < 8.0:
@@ -2637,7 +2833,7 @@ func action_context_interact() -> void:
 		if hud_orchestrator != null:
 			hud_orchestrator.play_ui_foley(&"coin_clink")
 		if hud != null:
-			hud.show_toast("Worked a Smithy Shift (+24 cp, tools_weapons supplied to market)")
+			hud.show_toast("You put in a shift at the forge. The smith pays you, and the work goes to market.")
 	# WS3: with nothing in reach the key does nothing (it used to buy a measure of grain unseen; the market stall's
 	# card sells grain now).
 
@@ -2750,6 +2946,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_toggle_worldline_ledger()
 		get_viewport().set_input_as_handled()
 		return
+	if _action_pressed(event, &"open_ledger"):
+		action_toggle_realm_ledger()
+		get_viewport().set_input_as_handled()
+		return
 	if _action_pressed(event, &"open_chronicle_book"):
 		action_toggle_book()
 		get_viewport().set_input_as_handled()
@@ -2763,11 +2963,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
 		action_toggle_map()
-	elif _dev_shortcuts and OS.is_debug_build() and _action_pressed(event, &"debug_toggle_hints", true):
-		# Ctrl+F1, a developer chord: checked before toggle_help, whose F1 would also match the press.
-		if hud != null:
-			hud.show_hints = not hud.show_hints
-			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	elif _action_pressed(event, &"toggle_help"):
 		if hud != null:
 			hud.toggle_help()
@@ -2784,14 +2979,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _action_pressed(event, &"weapon_slot_4"):
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
-		# G casts only with the staff in hand (spec 4.3 F); otherwise a short "no focus" shake.
-		# WS6: the bolt is the slot's Flame / Tide / Storm on MatterSim (ValleySpellCaster), not a generic arcane bolt.
-		if weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff":
-			action_cast_spell_bolt(1.0, _valley_spells().element_of(local_slot))
-		elif player_actor != null and player_actor.anim != null:
-			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
-	elif _action_pressed(event, &"cast_touch"):
-		action_cast_spell_touch()        # ws6b: the touch form, on its own key (no longer H, which toggles the hints)
+		# The cast key (G, pad LB), like the staff's own attack: the readied spell, a touch up close, a bolt further off.
+		action_cast_spell()
 	elif _action_pressed(event, &"spell_slot_1"):
 		action_select_spell(0)
 	elif _action_pressed(event, &"spell_slot_2"):
@@ -3362,7 +3551,7 @@ func _valley_spells() -> ValleySpellCaster:
 		_fire_crew.bind(_spells, ai_director.residents)
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
-			hud.show_toast("Spell: %s" % spell_name))
+			hud.show_toast("%s is ready." % spell_name))
 	_spells.cast_refused.connect(func(_ps: int, _sp: String, why: String) -> void:
 		if hud != null:
 			hud.show_toast(ValleySpellCaster.refusal_line(why)))
@@ -3401,11 +3590,37 @@ func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
 	spell_hud.bind(sp, local_slot, input_binder, func() -> bool:
 		return weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff")
 	spell_hud.blow_fn = func() -> bool: return staff_blow_wanted(false)
+	spell_hud.touch_fn = spell_touch_wanted
 	spell_hud.mount_on(hud_orchestrator)
 	return spell_hud
 
 
 ## Casts the slot's touch spell (kindle, douse, spark) at arm's reach toward the crosshair, staff in hand.
+## Reach of the touch form: what the crosshair rests on within this many metres of the staff takes the touch (kindle,
+## douse, spark); anything further off takes the bolt. One cast input, no separate touch key (Stage 3).
+const SPELL_TOUCH_REACH_M := 1.8
+
+
+## True when the readied spell should be the touch form: the crosshair rests on something within SPELL_TOUCH_REACH_M.
+func spell_touch_wanted() -> bool:
+	if player_actor == null:
+		return false
+	var shot := _solve_shot(34.0, 0.0, 0.4)
+	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= SPELL_TOUCH_REACH_M
+
+
+## The one cast: with the staff in hand, the readied spell as a touch up close or a bolt further off; without it, the
+## body's short "no focus" shake (spec 4.3 F).
+func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
+	if weapon_loadout == null or String(weapon_loadout.get_active_loadout().get("archetype", "")) != "spell_staff":
+		if player_actor != null and player_actor.anim != null:
+			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+		return {"ok": false, "why": "no staff in hand"}
+	if spell_touch_wanted():
+		return action_cast_spell_touch()
+	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
+
+
 func action_cast_spell_touch() -> Dictionary:
 	if player_actor == null or weapon_loadout == null:
 		return {"ok": false}
@@ -3567,7 +3782,7 @@ func _tick_live_combat(dt: float) -> void:
 				action_fire_recurve_bow(maxf(0.45, _bow_draw_t))
 			elif not _staff_strikes(fsm):
 				_last_swing_id_resolved = fsm.swing_id
-				action_cast_spell_bolt(maxf(0.5, _staff_charge_t))
+				action_cast_spell(maxf(0.5, _staff_charge_t))     # a touch up close, else the bolt
 			else:                                  # the blow is the body's own physics ticks': _on_hero_strike
 				_set_staff_rig_charge(0.0)
 				_staff_charge_t = 0.0
@@ -3804,9 +4019,9 @@ func _on_parry_triggered(parry_info: Dictionary) -> void:
 
 func _on_loot_dropped(drop_info: Dictionary) -> void:
 	if hud != null:
-		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").capitalize()
-		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").capitalize()
-		hud.show_toast("Dropped: %s (%s). Press %s to take it up." % [arch, tier, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
+		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").to_lower()
+		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").to_lower()
+		hud.show_toast("You let the %s %s fall. Press %s to take it up." % [tier, arch, preload("res://ui/kit/ui_keycap.gd").action_text(&"interact", preload("res://ui/kit/ui_keycap.gd").pad_connected())])
 
 
 func _on_spar_completed(spar_info: Dictionary) -> void:
@@ -3814,7 +4029,7 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 		player_actor.vitals.hp = player_actor.vitals.max_hp
 		player_actor.vitals.stamina = player_actor.vitals.max_stamina
 	if hud != null:
-		hud.show_toast("Ser Aldric yields with a salute! HP & Stamina restored.")
+		hud.show_toast("Ser Aldric yields with a salute. You catch your breath.")
 	_hud_last_sig = ""
 
 

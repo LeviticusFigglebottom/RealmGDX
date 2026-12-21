@@ -122,6 +122,7 @@ const COMMAND_OPS := {
 
 var world_seed: int = 1402
 var current_tick: int = 0
+var mind_spells_enabled: bool = true
 var law_morph: M9CasterLawMorph
 var notice_feed: NoticeFeed = null
 
@@ -143,6 +144,13 @@ func _init(p_world_seed: int = 1402, p_law_morph: M9CasterLawMorph = null, p_not
 	law_morph = p_law_morph if p_law_morph != null else M9CasterLawMorph.new()
 	notice_feed = p_notice_feed
 	register_command_ops()
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("magic.mind_spells"):
+		mind_spells_enabled = bool(overrides["magic.mind_spells"])
 
 
 static func register_command_ops() -> bool:
@@ -423,6 +431,8 @@ func cast_mind_spell(
 	region_id: int,
 	context: Dictionary = {}
 ) -> Dictionary:
+	if not mind_spells_enabled:
+		return {"ok": false, "error": "mind_spells_disabled"}
 	if not _slots.has(slot):
 		return {"ok": false, "error": "unregistered_slot"}
 	if not SPELL_SPECS.has(spell_form):

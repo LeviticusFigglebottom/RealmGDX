@@ -160,6 +160,8 @@ var _env_root: Node3D
 var _npc_root: Node3D
 var _caravan_root: Node3D
 var _dungeon_root: Node3D
+## Region on: the site dungeon levels standing in roster slots (WIRING.md items 5-6); null until a slot asks.
+var site_dungeons: ValleySiteDungeons = null
 var _sim_time := 0.0
 
 var respawns: int:
@@ -182,6 +184,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if site_dungeons != null:
+		site_dungeons.clear()
 	if _dungeon_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_dungeon_task)
 		_dungeon_task = -1
@@ -212,6 +216,12 @@ func _init_materials() -> void:
 	_style = load("res://rig/styles/default.tres")
 
 
+## Whether a new valley gets the country round Belorgard (world/region) when `build` is not told: the REALM_REGION
+## switch build_valley reads. Static, so the menu (JourneyPlaces) can ask before any world exists.
+static func region_on() -> bool:
+	return OS.get_environment("REALM_REGION") == "1"
+
+
 ## Clean alias supporting both `build(session, hamlet_idx, opts)` and standalone `build(null, 0, opts)`.
 func build(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionary = {}) -> Dictionary:
 	return build_valley(p_session, hamlet_idx, opts)
@@ -231,7 +241,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	var build_nav := bool(opts.get("build_nav", true))
 	var world_seed_val := int(opts.get("seed", 1))
 	var foliage_density := float(opts.get("foliage_density", 0.72))
-	var want_region := bool(opts.get("region", OS.get_environment("REALM_REGION") == "1"))
+	var want_region := bool(opts.get("region", region_on()))
 	_drop_holds()
 	if want_region:
 		hamlet_idx = 0                   # the country is one world: its home page is the hub, whichever hamlet a player is in
@@ -423,6 +433,8 @@ func _stage(tag: String) -> void:
 
 
 func _clear_roots() -> void:
+	if site_dungeons != null:
+		site_dungeons.clear()           # the levels hang under _dungeon_root, freed below
 	for n: Node in [
 		_terrain_root,
 		_col_root, _light_root, _env_root, _npc_root, _caravan_root, _dungeon_root,
@@ -915,6 +927,99 @@ static func dungeon_slot_at(pos: Vector3) -> int:
 	return roundi(pos.z / DUNGEON_SLOT_M) if in_dungeon(pos) else -1
 
 
+## The roster's spec of dungeon slot `slot` (region on): {} for slot 0 (the Hollowbone Barrow), for a slot the roster
+## does not have, and with the region off.
+func roster_spec(slot: int) -> Dictionary:
+	if slot <= 0 or region == null or region.design == null:
+		return {}
+	return DungeonRoster.spec_for_slot(region.design.dungeon_roster, slot)
+
+
+## The dungeon standing in slot `slot` (a node whose origin is dungeon_origin(slot)), built if need be; null when none
+## can stand there. Slot 0 is the Hollowbone Barrow, built with the valley. docs/slice/b1/ENTRANCES.md: building slot
+## N from `spec` (DungeonRoster.build) is the dungeon thread's step 3, to replace the body of this function; until it
+## lands, slot N is the barrow again (its collision, meshes, water and lights, shared, not rebuilt; no occupants),
+## standing at slot N's own origin, so a body in it is in slot N and the way out knows its mouth.
+func ensure_dungeon(slot: int, spec: Dictionary = {}) -> Node3D:
+	if _dungeon_root == null or not is_instance_valid(_dungeon_root) or dungeon_built.is_empty() or slot < 0:
+		return null
+	if slot == 0:
+		return _dungeon_root
+	if spec.is_empty() and roster_spec(slot).is_empty():
+		return null
+	var site := site_dungeon_slot(slot)        # WIRING.md item 6: the roster site's own level, region on only
+	if site != null:
+		return site
+	var nm := "DungeonSlot_%d" % slot
+	var have := _dungeon_root.get_node_or_null(NodePath(nm))
+	if have is Node3D:
+		return have as Node3D
+	var n := Node3D.new()
+	n.name = nm
+	n.position = dungeon_origin(slot) - dungeon_origin(0)
+	for ch: Node in _dungeon_root.get_children():
+		if String(ch.name).begins_with("DungeonSlot_") or String(ch.name).begins_with("Interior") or ch.get_script() != null:
+			continue
+		if ch is StaticBody3D or ch is MeshInstance3D or ch is OmniLight3D or String(ch.name) == "DungeonVisuals":
+			n.add_child(ch.duplicate())
+	_dungeon_root.add_child(n)
+	if dungeon_view != null:
+		var d_off: Vector3 = dungeon_built.get("local_off", Vector3.ZERO)
+		for dr: Dictionary in (dungeon_built["plan"] as DungeonGrammar.Plan).rooms.values():
+			dungeon_view.rooms.append(_dungeon_root.transform * AABB((Vector3(dr.lo) + d_off) * S + n.position, Vector3(dr.hi - dr.lo) * S))
+	return n
+
+
+## Region on: the site dungeon level of the roster site in slot `slot` (ValleySiteDungeons), mounted where the barrow's
+## copy stood and with the blockers SiteDungeonSave holds open cleared; null when the region is off, for slot 0 (the
+## Hollowbone Barrow is never replaced) or when the roster has no plan for the slot. [NEEDS PC GPU REVIEW] its look.
+func site_dungeon_slot(slot: int, level := -1) -> Node3D:
+	if region == null or slot <= 0 or _dungeon_root == null or not is_instance_valid(_dungeon_root):
+		return null
+	if site_dungeons == null:
+		site_dungeons = ValleySiteDungeons.new(self)
+	var n := site_dungeons.mount(slot, _dungeon_root, dungeon_origin(slot) - dungeon_origin(0), level)
+	if n != null:
+		site_dungeons.sync_blockers(slot)
+	return n
+
+
+## The occupants that stand where `pos` is: a site level's own bestiary in its slot, else the barrow's.
+func bestiary_at(pos: Vector3) -> DungeonBestiary:
+	var slot := dungeon_slot_at(pos)
+	if slot > 0 and site_dungeons != null and site_dungeons.has_site(slot):
+		var b: Variant = site_dungeons.state(slot).get("bestiary", null)
+		return b as DungeonBestiary if b is DungeonBestiary and is_instance_valid(b) else null
+	return dungeon_bestiary if dungeon_bestiary != null and is_instance_valid(dungeon_bestiary) else null
+
+
+## Every occupant bestiary standing in this world: the barrow's, then each site level's.
+func all_bestiaries() -> Array:
+	var out: Array = []
+	if dungeon_bestiary != null and is_instance_valid(dungeon_bestiary):
+		out.append(dungeon_bestiary)
+	if site_dungeons != null:
+		out.append_array(site_dungeons.bestiaries())
+	return out
+
+
+## Region on: starts building the site level of slot `slot` on a worker (the player is near its mouth).
+func prefetch_site_dungeon(slot: int) -> bool:
+	if region == null or slot <= 0:
+		return false
+	if site_dungeons == null:
+		site_dungeons = ValleySiteDungeons.new(self)
+	return site_dungeons.prefetch(slot)
+
+
+## Where a body is set down on going into dungeon slot `slot` (its entry, world): today the barrow's entrance moved to
+## that slot's origin. The dungeon thread's build per slot gives each its own (docs/slice/b1/ENTRANCES.md).
+func dungeon_entry(slot: int) -> Transform3D:
+	if slot > 0 and site_dungeons != null and site_dungeons.has_site(slot):
+		return Transform3D(Basis.IDENTITY, site_dungeons.entry_world(slot))
+	return Transform3D(Basis.IDENTITY, dungeon_entrance_world() + (dungeon_origin(maxi(slot, 0)) - dungeon_origin(0)))
+
+
 ## True where a body may be set down now: collision is in under (x, z). Without the region the valley is all there is.
 func ground_live_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
@@ -929,6 +1034,19 @@ func ground_can_be_at(x: float, z: float) -> bool:
 	if region == null or _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(x, z)):
 		return true
 	return region.is_open(x, z) and world_bounds.has_point(Vector2(x, z))
+
+
+## True where a held body may be let go: the ground under it is live, and so is the ground RegionPager.HELD_REACH_M
+## round it wherever there can be ground. Set down a step from a block's edge with the block beyond still to come, its
+## first step (or the run it was told while held) crossed the edge and held it again (test_region_safety W2).
+func _ground_live_round(x: float, z: float) -> bool:
+	if not ground_live_at(x, z):
+		return false
+	var r := RegionPager.HELD_REACH_M
+	for o: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r), Vector2(r, r), Vector2(-r, r), Vector2(r, -r), Vector2(-r, -r)]:
+		if ground_can_be_at(x + o.x, z + o.y) and not ground_live_at(x + o.x, z + o.y):
+			return false
+	return true
 
 
 ## The nearest place to `p` that has, or can come to have, ground (region on).
@@ -1110,7 +1228,7 @@ func _tick_holds(dt: float) -> void:
 			continue
 		h.t += dt
 		var gy := ground_y_at(h.at.x, h.at.z)
-		if ground_live_at(h.at.x, h.at.z):
+		if _ground_live_round(h.at.x, h.at.z):
 			_release(h, Vector3(h.want.x, maxf(h.want.y, gy + ARRIVAL_LIFT), h.want.z), false)
 		elif h.t >= arrival_timeout_s:
 			var to := nearest_live_ground(h.at)
@@ -1244,6 +1362,8 @@ func restore_place(d: Dictionary, host_hamlet_idx: int) -> Dictionary:
 	if in_dungeon(pos):
 		if dungeon_built.is_empty():
 			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in this world"}
+		if dungeon_slot_at(pos) != 0 and ensure_dungeon(dungeon_slot_at(pos)) == null:      # ENTRANCES.md: a roster dungeon
+			return {"ok": false, "pos": pos, "in_dungeon": true, "why": "no dungeon stands in that slot of this world"}
 		return {"ok": true, "pos": pos, "in_dungeon": true, "why": ""}
 	if region == null:
 		var inside := _LandscapeBuilderT.WORLD_BOUNDS.has_point(Vector2(pos.x, pos.z))
@@ -1335,8 +1455,12 @@ func query_water_y(w_pos: Vector3) -> float:
 	if not w_pos.is_finite():
 		return -INF
 	if in_dungeon(w_pos):
+		var dslot := dungeon_slot_at(w_pos)
+		if site_dungeons != null and site_dungeons.has_site(dslot):
+			var swf: Variant = site_dungeons.state(dslot).get("water_field", null)   # a site level's own pools
+			return float((swf as RefCounted).call(&"query_world_y", w_pos - dungeon_origin(dslot))) if swf is RefCounted else -INF
 		if dungeon_water_field != null:
-			return float(dungeon_water_field.call(&"query_world_y", w_pos - DUNGEON_WORLD_OFFSET))
+			return float(dungeon_water_field.call(&"query_world_y", w_pos - dungeon_origin(dungeon_slot_at(w_pos))))
 		return -INF
 	if landscape == null or not world_bounds.has_point(Vector2(w_pos.x, w_pos.z)):
 		return -INF
@@ -1810,6 +1934,11 @@ class _StreamBiomeLoader extends RefCounted:
 
 	func _json(file_name: String) -> Dictionary:
 		var p := data_dir.path_join(file_name)
+		# Data packs (lane c-packs): "" unless a pack or theme layer touches this file under the data root.
+		var layered := DataPacks.overlaid_rel(p)
+		if layered != "":
+			var merged: Variant = DataPacks.load_json(layered)
+			return merged if merged is Dictionary else {}
 		if not FileAccess.file_exists(p):
 			return {}
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))

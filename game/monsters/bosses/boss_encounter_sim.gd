@@ -211,6 +211,9 @@ var world_seed: int = 1
 var current_tick: int = 1440
 var chronicle_year: int = 100
 var chronicle_bound: bool = false
+var knob_night_bonus: float = 1.0
+var knob_named_rate: float = 1.0
+var systems_monsters_enabled: bool = true
 var next_boss_seq: int = 1
 var next_event_seq: int = 1
 var next_deed_seq: int = 1
@@ -265,6 +268,50 @@ func attach_notice_feed(feed: NoticeFeed) -> void:
 
 func attach_matter_arena(arena: M9SpellComposer.MatterArena) -> void:
 	matter_arena = arena
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("monsters.night_bonus"):
+		var raw_nb: Variant = overrides["monsters.night_bonus"]
+		if (raw_nb is float or raw_nb is int) and not (raw_nb is bool) and is_finite(float(raw_nb)):
+			knob_night_bonus = clampf(float(raw_nb), 0.0, 3.0)
+	if overrides.has("monsters.named_rate"):
+		var raw_nr: Variant = overrides["monsters.named_rate"]
+		if (raw_nr is float or raw_nr is int) and not (raw_nr is bool) and is_finite(float(raw_nr)):
+			knob_named_rate = clampf(float(raw_nr), 0.0, 3.0)
+	if overrides.has("systems.monsters"):
+		systems_monsters_enabled = bool(overrides["systems.monsters"])
+
+
+@warning_ignore("integer_division")
+func is_nocturnal_tick(tick_override: int = -1) -> bool:
+	var t := tick_override if tick_override >= 0 else current_tick
+	var hour := posmod(t, 1440) / 60
+	return hour <= 4 or hour >= 21
+
+
+@warning_ignore("integer_division")
+func effective_nocturnal_combat_mult_bps(tick_override: int = -1) -> int:
+	if not is_nocturnal_tick(tick_override) or is_equal_approx(knob_night_bonus, 1.0):
+		return BPS_BASE
+	var night_bps := clampi(int(round(knob_night_bonus * float(BPS_BASE))), 0, 30000)
+	return clampi(5000 + (night_bps / 2), 5000, 20000)
+
+
+func effective_named_promotion_bps(base_bps: int = BPS_BASE) -> int:
+	if not systems_monsters_enabled:
+		return 0
+	return clampi(int(round(float(base_bps) * knob_named_rate)), 0, 30000)
+
+
+func effective_named_boss_quota(base_count: int = ARCHETYPE_ORDER.size()) -> int:
+	if not systems_monsters_enabled or knob_named_rate <= 0.0:
+		return 0
+	if is_equal_approx(knob_named_rate, 1.0):
+		return maxi(0, base_count)
+	return clampi(int(round(float(base_count) * knob_named_rate)), 0, maxi(1, base_count) * 3)
 
 
 ## Helper creating a live C++ MatterSim arena seeded with biome-authentic boss arena fuel/water/stone.
@@ -585,30 +632,43 @@ func sync_from_chronicle(chronicle: Object) -> Dictionary:
 	}
 
 
-## Generates 3 Chronicle-anchored named regional apex bosses across all 3 canonical archetypes.
-func generate_chronicle_bosses(chronicle: Object = null) -> Dictionary:
+## Generates Chronicle-anchored named regional apex encounters scaled by `knob_named_rate`
+## (exact 3 archetypes at default 1.0; gated cleanly when `systems.monsters == false`).
+func generate_chronicle_bosses(chronicle: Object = null, force: bool = false) -> Dictionary:
+	if not systems_monsters_enabled and not force:
+		return {
+			"ok": false,
+			"error": "monsters_disabled",
+			"boss_ids": [] as Array[int],
+			"bosses": [] as Array[Dictionary],
+			"chronicle_bound": chronicle_bound,
+		}
 	if chronicle != null and not chronicle_bound:
 		sync_from_chronicle(chronicle)
 
+	var target_count := ARCHETYPE_ORDER.size() if force else effective_named_boss_quota(ARCHETYPE_ORDER.size())
 	var spawned_ids: Array[int] = []
 	var spawned_list: Array[Dictionary] = []
-	for idx in ARCHETYPE_ORDER.size():
-		var arch: String = ARCHETYPE_ORDER[idx]
-		var res := spawn_named_boss(arch, idx)
+	for idx in target_count:
+		var arch: String = ARCHETYPE_ORDER[idx % ARCHETYPE_ORDER.size()]
+		var res := spawn_named_boss(arch, idx, force)
 		if bool(res.get("ok", false)):
 			spawned_ids.append(int(res["boss_id"]))
 			spawned_list.append(res["boss"] as Dictionary)
 
 	return {
-		"ok": spawned_ids.size() == ARCHETYPE_ORDER.size(),
+		"ok": spawned_ids.size() == target_count,
 		"boss_ids": spawned_ids,
 		"bosses": spawned_list,
 		"chronicle_bound": chronicle_bound,
+		"named_promotion_bps": effective_named_promotion_bps(),
 	}
 
 
 ## Spawns a single named Chronicle-anchored boss of `archetype` (`barrow_wight`, `troll_matriarch`, `ashwing_wyrm`).
-func spawn_named_boss(archetype: String, anchor_index: int = 0) -> Dictionary:
+func spawn_named_boss(archetype: String, anchor_index: int = 0, force: bool = false) -> Dictionary:
+	if not systems_monsters_enabled and not force:
+		return {"ok": false, "error": "monsters_disabled"}
 	if not ARCHETYPE_SPECS.has(archetype):
 		return {"ok": false, "error": "unknown_boss_archetype"}
 	var spec: Dictionary = ARCHETYPE_SPECS[archetype]
@@ -1760,6 +1820,9 @@ func _arm_telegraph(b: Dictionary) -> void:
 		dmg = (dmg * 11500) / BPS_BASE
 	elif ph == PHASE_3_DESPERATION_ARENA:
 		dmg = (dmg * 13500) / BPS_BASE
+	var night_mult_bps := effective_nocturnal_combat_mult_bps()
+	if night_mult_bps != BPS_BASE:
+		dmg = maxi(1, (dmg * night_mult_bps) / BPS_BASE)
 
 	b["telegraph_active"] = true
 	b["telegraph_dir"] = t_dir
@@ -2015,6 +2078,9 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"current_tick": current_tick,
 		"chronicle_year": chronicle_year,
 		"chronicle_bound": chronicle_bound,
+		"knob_night_bonus_bps": clampi(int(round(knob_night_bonus * float(BPS_BASE))), 0, 30000),
+		"knob_named_rate_bps": clampi(int(round(knob_named_rate * float(BPS_BASE))), 0, 30000),
+		"systems_monsters_enabled": systems_monsters_enabled,
 		"next_boss_seq": next_boss_seq,
 		"next_event_seq": next_event_seq,
 		"next_deed_seq": next_deed_seq,
@@ -2055,6 +2121,9 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	current_tick = int(d.get("current_tick", 1440))
 	chronicle_year = int(d.get("chronicle_year", 100))
 	chronicle_bound = bool(d.get("chronicle_bound", false))
+	knob_night_bonus = clampf(float(int(d.get("knob_night_bonus_bps", BPS_BASE))) / float(BPS_BASE), 0.0, 3.0)
+	knob_named_rate = clampf(float(int(d.get("knob_named_rate_bps", BPS_BASE))) / float(BPS_BASE), 0.0, 3.0)
+	systems_monsters_enabled = bool(d.get("systems_monsters_enabled", true))
 	next_boss_seq = int(d.get("next_boss_seq", 1))
 	next_event_seq = int(d.get("next_event_seq", 1))
 	next_deed_seq = int(d.get("next_deed_seq", 1))

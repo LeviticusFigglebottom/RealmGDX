@@ -10,6 +10,8 @@ extends SceneTree
 ## godot --headless --path game --script res://world/settlement/dress/tests/test_settlement_dress.gd
 
 const D := preload("res://world/region/region_design.gd")
+const Craft := preload("res://world/grammar/voxel_craft.gd")
+const DressProps := preload("res://world/settlement/dress/dress_props.gd")
 
 var fails := 0
 var bel: ValleyLandscapeBuilder
@@ -54,6 +56,13 @@ func _near_pads(d: RegionDesign, p: Vector2) -> void:
 				var at := Vector2(pads[q], pads[q + 1])
 				if at.distance_to(p) < pads[q + 2] + maxf(pads[q + 5], pads[q + 6]) + 6.0:
 					print("       dress pad at %s r %.2f y %.2f ground %d half (%.1f, %.1f) apron %.1f, %.2f m away" % [str(at), pads[q + 2], pads[q + 3], int(pads[q + 4]), pads[q + 5], pads[q + 6], pads[q + 7], at.distance_to(p)])
+
+
+func _top_of(arrays: Array) -> float:
+	var top := 0.0
+	for v: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+		top = maxf(top, v.y)
+	return top
 
 
 func _caught(d: RegionDesign, needle: String) -> bool:
@@ -136,6 +145,31 @@ func _run() -> void:
 				yd["cells"] = cells
 				holed = true
 	_ok(holed and _caught(f, "is not closed"), "planted: a ring with one cell out is named")
+	f = _design(1)
+	var unboarded := false
+	for st: Dictionary in f.sites:
+		if st.has("dress") and not unboarded:
+			var props: Array = st["dress"]["props"]
+			for q in props.size():
+				if String(props[q]["type"]) == "name_post" and not unboarded:
+					props.remove_at(q)                     # the board left out (round three: Ithenholt had none)
+					unboarded = true
+					break
+	_ok(unboarded and _caught(f, "0 name boards"), "planted: a settlement with no board standing is named")
+	f = _design(1)
+	var misnamed := false
+	for st: Dictionary in f.sites:
+		if st.has("dress") and not misnamed:
+			for p: Dictionary in st["dress"]["props"]:
+				if String(p["type"]) == "name_post" and not misnamed:
+					p["label"] = "Elsewhere"
+					misnamed = true
+	_ok(misnamed and _caught(f, "its board reads"), "planted: a board with another name is named")
+	# The wattle hurdle is no taller than a rail fence's post (round three's first hurdle read as a tall screen).
+	var craft := Craft.new()
+	var wat := _top_of(DressProps.wattle(craft, 0))
+	var post := _top_of(craft.boundary_piece("fence_post", 0))
+	_ok(wat > 0.9 and wat <= post + 0.07, "the wattle hurdle stands %.2f m, a rail fence post %.2f m" % [wat, post])
 	f = _design(1)
 	var gated := false
 	for rec: Dictionary in f.settlement_recs:

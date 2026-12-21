@@ -75,6 +75,25 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
   - `weapon_frames` kit `recurve_bow/kite_shield` shows it. Picture: `frames/shield_sling.jpg`. The kite is long and hangs to the knees, and it shows at his side in the drawn view.
 - Gates on 4ff9e862 (502242af merged): `test_viewmodel_coverage` 315/0; `test_fp_ribbon` 197/0; `test_hand_grip` 777 checks, 46 failed (was 56, all third-person wrists, 0 waiting); `test_rig` 174/0; `test_figures` 95/0; `test_weapon_fit view=1p` 272/0; strict gear_clearance PASS. Not run: full `test_weapon_fit`, `test_arm_clear`, data CI.
 
+## 2026-12-18, round 7 (integration 4881c47a merged)
+
+- **Sleeves: found and fixed.**
+  - A windowed trace in `ViewModel._arms_ready` showed the view model did hold the banded mesh: kind `tucked`, 2,640 vertices, 4 colours. The view mostly sees the forearm just past the wrist, which was one plain segment from 4.5 to 17 cm.
+  - The bands now start at the cuff in every branch.
+  - The film frame changed (axe, heavy, frame 264): the sleeve shows folded bands in three tones.
+  - The thin dark seam rings were dropped; they showed as brown diamonds between the folds.
+- **Kite on the back:**
+  - Placed by its real corners, not the turned box.
+  - Canted 42 degrees, top to his left shoulder blade and point to the right hip. The heater is canted 12 degrees.
+  - The top corner sits 0.6 vox above the top of the back; it ends above the knee.
+  - The first try canted the wrong way: the socket faces backward, so the sign is flipped.
+- **Hammer heavy end:** `HOMEWARD.two` keeps the head near and below the edge on its way home. There is no small head low in the middle.
+- **People lane:** the two thrust-grip hand bones are asked about in `requests/people.md` (with a pointer in `prod-people.md`).
+- **Where I stopped** (the full report is in `realm_claude/requests/lead_weapons_r7.md`):
+  - Kite sling: `frames/shield_sling_r7.jpg`. It hangs high and ends above the knee, but from behind its top is still on his RIGHT. Flipping the sign of `SLING_TILT` did not change the picture; see `requests/lead_weapons_r7.md`, "Update", for how to check.
+  - Small brown diamonds still show on the first-person sleeve; I suspect the glove cuff.
+  - Gates: full weapon_fit 523 checks, 10 failed; arm_clear 604 checks, 12 failed. All are third-person poses (combat-anim's) and are listed in that report.
+
 ## Gates, on this branch (2026-12-17, with combat-anim be250d41 and integration ef298243 merged; run with `tools/gate_batch.sh`)
 
 | Gate | Result |

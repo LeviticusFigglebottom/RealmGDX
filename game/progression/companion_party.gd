@@ -59,6 +59,7 @@ const DEED_ALIASES: Dictionary = {
 
 var world_seed: int = 1
 var companion_cap: int = MAX_PARTY_SIZE
+var knob_companion_death: bool = true
 var notice_feed: NoticeFeed = null
 var _judgement_deeds: Dictionary = {}
 var _default_ids: Dictionary = {}       # companion_id -> true (for separating Chronicle extra catalog on save)
@@ -126,9 +127,22 @@ func _load_data() -> void:
 	var sch: Variant = DataRoot.load_json("config/schema.json")
 	if sch is Dictionary and (sch as Dictionary).get("knobs") is Array:
 		for kb_v: Variant in (sch as Dictionary)["knobs"]:
-			if kb_v is Dictionary and String((kb_v as Dictionary).get("key", "")) == "player.companion_cap":
-				if _is_valid_int((kb_v as Dictionary).get("default")):
-					companion_cap = clampi(int((kb_v as Dictionary)["default"]), 0, MAX_PARTY_SIZE)
+			if not (kb_v is Dictionary):
+				continue
+			var kb_key := String((kb_v as Dictionary).get("key", ""))
+			if kb_key == "player.companion_cap" and _is_valid_int((kb_v as Dictionary).get("default")):
+				companion_cap = clampi(int((kb_v as Dictionary)["default"]), 0, MAX_PARTY_SIZE)
+			elif kb_key == "player.companion_death":
+				knob_companion_death = bool((kb_v as Dictionary).get("default", true))
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("player.companion_cap") and _is_valid_int(overrides["player.companion_cap"]):
+		companion_cap = clampi(int(overrides["player.companion_cap"]), 0, MAX_PARTY_SIZE)
+	if overrides.has("player.companion_death"):
+		knob_companion_death = bool(overrides["player.companion_death"])
 
 
 func _init_default_catalog() -> void:
@@ -363,8 +377,12 @@ func recruit_companion(player_slot: int, companion_id: String, tick: int = 0) ->
 			return {"ok": false, "error": "duplicate_recruit", "companion_id": companion_id}
 
 	var dep: Dictionary = sdata["departed"]
-	if dep.has(companion_id) and String((dep[companion_id] as Dictionary).get("status", "")) == "walked_out":
-		return {"ok": false, "error": "companion_walked_out_refuses_rejoin", "companion_id": companion_id}
+	if dep.has(companion_id):
+		var dep_status := String((dep[companion_id] as Dictionary).get("status", ""))
+		if dep_status == "walked_out":
+			return {"ok": false, "error": "companion_walked_out_refuses_rejoin", "companion_id": companion_id}
+		if dep_status == "dead":
+			return {"ok": false, "error": "companion_dead_cannot_rejoin", "companion_id": companion_id}
 
 	if roster.size() >= companion_cap:
 		return {
@@ -440,6 +458,84 @@ func dismiss_companion(player_slot: int, companion_id: String, reason: String = 
 				"companion_id": companion_id,
 				"party_size": roster.size(),
 			}
+	return {"ok": false, "error": "companion_not_in_party", "companion_id": companion_id}
+
+
+func resolve_companion_defeat(player_slot: int, companion_id: String, tick: int = 0, lethal_blow: bool = true) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered or invalid player_slot"}
+	if not _is_valid_int(tick) or tick < 0:
+		return {"ok": false, "error": "invalid tick"}
+	var sdata: Dictionary = _slots[player_slot]
+	var roster: Array = sdata["roster"]
+	for i in roster.size():
+		var m: Dictionary = roster[i]
+		if String(m["companion_id"]) != companion_id:
+			continue
+		var cname := String(m["name"])
+		var is_fatal := knob_companion_death and lethal_blow
+		if is_fatal:
+			var app := int(m["approval"])
+			m["status"] = "dead"
+			m["loyalty_perk_active"] = false
+			roster.remove_at(i)
+			(sdata["departed"] as Dictionary)[companion_id] = {
+				"companion_id": companion_id,
+				"name": cname,
+				"status": "dead",
+				"final_approval": app,
+				"reason": "fallen_in_defeat",
+				"fallen_tick": tick,
+			}
+			(sdata["banter_log"] as Array).append({
+				"kind": "companion_fallen",
+				"speaker": cname,
+				"companion_id": companion_id,
+				"status": "dead",
+				"camp_tick": tick,
+				"line": "%s has fallen." % cname,
+			})
+			return {
+				"ok": true,
+				"player_slot": player_slot,
+				"companion_id": companion_id,
+				"name": cname,
+				"status": "dead",
+				"died": true,
+				"survived": false,
+				"recovery_days": 0,
+				"in_party": false,
+				"party_size": roster.size(),
+				"tick": tick,
+			}
+		var rec_days := 3 if lethal_blow else 1
+		m["status"] = "wounded"
+		m["wounded"] = true
+		m["recovery_days"] = maxi(int(m.get("recovery_days", 0)), rec_days)
+		m["injury_state"] = "downed_recovering"
+		m["downed_tick"] = tick
+		(sdata["banter_log"] as Array).append({
+			"kind": "companion_wounded",
+			"speaker": cname,
+			"companion_id": companion_id,
+			"status": "wounded",
+			"camp_tick": tick,
+			"line": "%s was downed and needs %d days to recover." % [cname, int(m["recovery_days"])],
+		})
+		return {
+			"ok": true,
+			"player_slot": player_slot,
+			"companion_id": companion_id,
+			"name": cname,
+			"status": "wounded",
+			"died": false,
+			"survived": true,
+			"recovery_days": int(m["recovery_days"]),
+			"injury_state": String(m["injury_state"]),
+			"in_party": true,
+			"party_size": roster.size(),
+			"tick": tick,
+		}
 	return {"ok": false, "error": "companion_not_in_party", "companion_id": companion_id}
 
 
@@ -822,6 +918,7 @@ func to_shared_save_dict() -> Dictionary:
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
 		"companion_cap": companion_cap,
+		"companion_death": knob_companion_death,
 		"extra_catalog": extra_cat,
 	}
 
@@ -857,6 +954,7 @@ func from_shared_save_dict(d: Variant, clear_slots: bool = true) -> Dictionary:
 
 	world_seed = int(snap["world_seed"])
 	companion_cap = int(snap["companion_cap"])
+	knob_companion_death = bool(snap.get("companion_death", true))
 	_init_default_catalog()
 	for cid: String in next_extra.keys():
 		catalog[cid] = next_extra[cid]
@@ -938,6 +1036,16 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 			m["reaction_history"] = crh
 		else:
 			m["reaction_history"] = []
+		if m.has("recovery_days"):
+			if not _is_valid_int(m["recovery_days"]) or int(m["recovery_days"]) < 0:
+				return {"ok": false, "error": "invalid companion recovery_days"}
+			m["recovery_days"] = int(m["recovery_days"])
+		if m.has("downed_tick"):
+			if not _is_valid_int(m["downed_tick"]) or int(m["downed_tick"]) < 0:
+				return {"ok": false, "error": "invalid companion downed_tick"}
+			m["downed_tick"] = int(m["downed_tick"])
+		if m.has("wounded"):
+			m["wounded"] = bool(m["wounded"])
 		clean_roster.append(m)
 
 	var clean_dep: Dictionary = {}
@@ -953,8 +1061,12 @@ func _validate_and_parse_slot(slot_id: int, sd: Dictionary, cap_val: int, ref_ca
 		if not (dv is Dictionary):
 			return {"ok": false, "error": "malformed departed entry"}
 		var dd: Dictionary = (dv as Dictionary).duplicate(true)
-		if not (dd.get("status") is String) or not (String(dd["status"]) in ["dismissed", "walked_out"]):
+		if not (dd.get("status") is String) or not (String(dd["status"]) in ["dismissed", "walked_out", "dead"]):
 			return {"ok": false, "error": "invalid departed status for %s" % dcid}
+		if dd.has("fallen_tick"):
+			if not _is_valid_int(dd["fallen_tick"]) or int(dd["fallen_tick"]) < 0:
+				return {"ok": false, "error": "invalid departed fallen_tick"}
+			dd["fallen_tick"] = int(dd["fallen_tick"])
 		if not _is_valid_int(dd.get("final_approval", 0)):
 			return {"ok": false, "error": "invalid departed final_approval"}
 		var fa := int(dd.get("final_approval", 0))
@@ -1047,6 +1159,7 @@ func from_save_dict(snap: Variant) -> Dictionary:
 
 	world_seed = staged.world_seed
 	companion_cap = staged.companion_cap
+	knob_companion_death = staged.knob_companion_death
 	catalog = staged.catalog
 	_default_ids = staged._default_ids
 	_slots = staged._slots

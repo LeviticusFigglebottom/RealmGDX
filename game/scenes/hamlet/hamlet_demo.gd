@@ -64,6 +64,7 @@ const DAY_LABELS := ["Morning Home", "Morning Commute", "Work Hours", "Market Gr
 @export var hamlet_settlement := 4
 @export var hamlet_preset := "old_empire"
 @export var hamlet_years := 40
+var hamlet_overrides: Dictionary = {}   # c-config: the journey's world overrides (launcher / apply_session_config)
 
 var world: HamletWorld
 var hamlet: Dictionary = {}
@@ -128,7 +129,6 @@ var _loading_sub: Label
 var _preset_idx := 1
 var _day_t := 0.22
 var _ready_done := false
-var _show_hints := false
 var _rebuilding := false
 var _hud_refresh_accum := 0.0
 var _last_calendar_tick := -1
@@ -419,6 +419,8 @@ func prepare_for_teardown() -> void:
 
 
 func apply_session_config(cfg: Dictionary) -> void:
+	if cfg.get("overrides") is Dictionary:
+		hamlet_overrides = (cfg["overrides"] as Dictionary).duplicate(true)
 	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
 		saves_root = String(cfg["saves_root"]).strip_edges()
 
@@ -585,6 +587,7 @@ func load_history(p_ignite_year: int) -> bool:
 		years = hamlet_years,
 		ignite_year = ignite_year,
 		auto_hamlet = not _settlement_explicit,
+		sets = preload("res://core/journey_knobs.gd").chronicle_sets(hamlet_overrides),
 	}
 	if ignite_year >= 0:
 		cfg["intensity"] = 200
@@ -1099,11 +1102,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"debug_toggle_history"):
 		request_history_toggle()
 		get_viewport().set_input_as_handled()
-	elif OS.is_debug_build() and (OS.get_cmdline_user_args().has("--dev-shortcuts") or OS.get_cmdline_args().has("--dev-shortcuts")) \
-			and event.is_action_pressed(&"debug_toggle_hints", false, true):
-		_show_hints = not _show_hints
-		_update_hud()
-		get_viewport().set_input_as_handled()
 
 
 # ================================================================== HUD, Pause Menu & Loading Banner
@@ -1245,9 +1243,7 @@ func _update_hud() -> void:
 	_hud_stats.text = "Pop: %d  |  Lots: %d  |  Time: %s  |  View: %s%s%s" % [
 		npc_actors.size(), bldgs, current_day_label(), current_camera_label(), station_suffix, event_suffix
 	]
-	_hud_hints.visible = _show_hints
-	if _show_hints:
-		_hud_hints.text = "Developer keys: T time of day · F5 fire history · H this line"
+	_hud_hints.visible = false          # Stage 3: no developer key line on screen (its toggle is gone)
 
 
 ## Lane scenes: vitals every frame; the prompt (what the player looks at, InteractPick, the same choice the

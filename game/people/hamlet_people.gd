@@ -100,12 +100,12 @@ static func _key_id(k: String) -> int:
 
 
 static func _rules(culture: String) -> Dictionary:
-	var rel := "themes/fantasy/cultures/%s.json" % culture
-	if not FileAccess.file_exists(D.root().path_join(rel)):
-		rel = "themes/fantasy/cultures/hearthfolk.json"
+	var rel := DataPacks.theme_rel("cultures/%s.json" % culture)
+	if not DataPacks.file_exists(D.root().path_join(rel)):
+		rel = DataPacks.theme_rel("cultures/hearthfolk.json")
 	var d: Variant = D.data(rel)
 	if not (d is Dictionary) or not ((d as Dictionary).get("names") is Dictionary):
-		d = D.data("themes/fantasy/cultures/hearthfolk.json")
+		d = D.data(DataPacks.theme_rel("cultures/hearthfolk.json"))
 	return (d as Dictionary).get("names", {}) if d is Dictionary else {}
 
 

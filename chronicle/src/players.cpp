@@ -4,6 +4,7 @@
 // journaled entry and is applied serially in P0, like every other command (§8.2, §8.4).
 #include <algorithm>
 #include "animals.h"
+#include "knobs.h"
 #include "pipeline.h"
 #include "situations.h"
 
@@ -74,15 +75,51 @@ void refresh_good_price(World& w, Settlement& s, u8 g, EventId cause, bool emit_
     }
 }
 
+// A deed-doer's standing (docs/VISION.md section 2.1, owner direction 2026-12-21): how far a player's deeds carry
+// scales with who they are. 1 (a stranger) .. 4: + fame (up to 1), + office (ruler of a realm 2; heir, noble,
+// official or a governor 1), + wealth (1 per 2000 coin, up to 0.5), + standing with the notables (1 per 10 who
+// think well of them, opinion >= 300, up to 0.5). Only player deeds are scaled; anyone else counts as 1.
+fx deed_standing(const World& w, EntityId agent) {
+    if (!alive_person(w, agent) || !w.is_player(agent)) return FX_ONE;
+    const Person& a = w.person(agent);
+    fx st = fx_add(FX_ONE, fx_clamp(a.fame, 0, FX_ONE));
+    bool rules = false;
+    if (a.liege && id_type(a.liege) == T_FACTION && (w.faction(a.liege).flags & FF_ALIVE) && w.faction(a.liege).leader == agent) rules = true;
+    if (rules) st = fx_add(st, fx_from_int(2));
+    else if (a.role == ROLE_RULER || a.role == ROLE_HEIR || a.role == ROLE_NOBLE || a.role == ROLE_OFFICIAL || a.office) st = fx_add(st, FX_ONE);
+    if (a.wealth > 0) st = fx_add(st, fx_min(F(1, 2), fx_narrow(a.wealth / 2000)));
+    u32 liked = 0;
+    w.each_living([&](const Person& p) {
+        if ((p.flags & PF_NOTABLE) && p.id != agent && w.opinion(p, agent) >= 300) ++liked;
+    });
+    st = fx_add(st, fx_min(F(1, 2), FXR((i64)liked, 20)));
+    return fx_clamp(st, FX_ONE, fx_from_int(4));
+}
+
+// A material effect of a deed (safety, danger, unrest, prosperity) grown by standing: x (1 + (standing - 1) / 2).
+fx by_standing(fx v, fx standing) { return fx_mul(v, fx_add(FX_ONE, (standing - FX_ONE) / 2)); }
+
 void nudge_locals_for_deed(World& w, EntityId sid, EntityId agent, EventId ev, i32 op_delta, u8 salience) {
     if (!valid_settlement_id(w, sid) || !ev || id_index(ev) >= w.events.size()) return;
     const Event& e = w.event(ev);
+    // Standing (deed_standing): the town's opinion moves by op_delta x standing; from 2 the province's notables hear
+    // of it and move by half that; from 3 the realm's court (its ruler and the notables sworn to it) does too.
+    const fx st = deed_standing(w, agent);
+    const i32 od = (i32)fx_round(fx_mul(fx_from_int(op_delta), st));
+    const EntityId prov = w.settlement(sid).province;
+    const EntityId realm = w.settlement(sid).owner;
+    const bool wide = st >= fx_from_int(2), court = st >= fx_from_int(3);
     w.each_living([&](Person& p) {
-        if (!(p.flags & PF_ALIVE) || p.residence != sid || p.role == ROLE_CHILD || p.id == agent) return;
-        w.learn(p, e, 0, salience);
-        if (op_delta != 0 && alive_person(w, agent)) {
+        if (!(p.flags & PF_ALIVE) || p.role == ROLE_CHILD || p.id == agent) return;
+        i32 d = 0;
+        if (p.residence == sid) d = od;
+        else if (wide && (p.flags & PF_NOTABLE) && valid_settlement_id(w, p.residence) && w.settlement(p.residence).province == prov) d = od / 2;
+        else if (court && (p.flags & PF_NOTABLE) && realm && p.liege == realm) d = od / 2;
+        else return;
+        w.learn(p, e, p.residence == sid ? 0 : 1, salience);
+        if (d != 0 && alive_person(w, agent)) {
             i32 cur = w.opinion(p, agent);
-            w.set_opinion(p, agent, (i16)std::clamp(cur + op_delta, -1000, 1000));
+            w.set_opinion(p, agent, (i16)std::clamp(cur + d, -1000, 1000));
         }
     });
 }
@@ -388,7 +425,7 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
                 if (s.stock[GOOD_STAPLE] > cap_stock) s.stock[GOOD_STAPLE] = cap_stock;
                 s.stock[GOOD_FARE] = fxl_max(0, s.stock[GOOD_FARE] - fxl_mul(s.stock[GOOD_FARE], F(6, 10)));
             }
-            s.unrest = fx_min(FX_ONE, fx_add(s.unrest, F(12, 100)));
+            s.unrest = fx_min(FX_ONE, fx_add(s.unrest, by_standing(F(12, 100), deed_standing(w, c.issuer))));
             refresh_good_price(w, s, g, bb_ev, true);
             if (alive_person(w, c.issuer)) w.person(c.issuer).infamy = fx_add(w.person(c.issuer).infamy, F(35, 100));
             nudge_locals_for_deed(w, place, c.issuer, ev, -120, 220);
@@ -429,7 +466,7 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
                 Settlement& ds = w.settlement(dest);
                 // Plundered supply shocks destination market for the raided good.
                 ds.stock[main_good] = fxl_max(0, ds.stock[main_good] - fxl_mul(ds.stock[main_good], F(55, 100)));
-                ds.safety = fx_max(F(15, 100), fx_sub(ds.safety, F(10, 100)));
+                ds.safety = fx_max(F(15, 100), fx_sub(ds.safety, by_standing(F(10, 100), deed_standing(w, c.issuer))));
                 refresh_good_price(w, ds, main_good, lost_ev, true);
                 // Ensure a noticeable market spike even if destination stock started high.
                 fx maxp = fx_mul(kGoodBase[main_good], w.P.price_band);
@@ -499,7 +536,7 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
                     p.x = hs.x; p.z = hs.z; p.goal = 0; p.order = PO_IDLE;
                     p.depart = w.tick; p.arrive = w.tick + 2 * TICKS_PER_DAY;
                 }
-                ds.safety = fx_min(FX_ONE, fx_add(ds.safety, F(8, 100)));
+                ds.safety = fx_min(FX_ONE, fx_add(ds.safety, by_standing(F(8, 100), deed_standing(w, c.issuer))));
             }
             if (home != dest && valid_settlement_id(w, home))
                 w.settlement(home).safety = fx_min(FX_ONE, fx_add(w.settlement(home).safety, F(4, 100)));
@@ -537,9 +574,10 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
                 animal_reduce_count(w, targets[0], w.animal(targets[0]).count);
             }
             Settlement& s = w.settlement(place);
-            s.safety = fx_min(FX_ONE, fx_add(s.safety, F(25, 100)));
+            const fx kst = deed_standing(w, c.issuer);
+            s.safety = fx_min(FX_ONE, fx_add(s.safety, by_standing(F(25, 100), kst)));
             Province& pv = w.province(s.province);
-            pv.danger = fx_max(0, fx_sub(pv.danger, F(15, 100)));
+            pv.danger = fx_max(0, fx_sub(pv.danger, by_standing(F(15, 100), kst)));
             if (alive_person(w, c.issuer)) {
                 w.person(c.issuer).wealth += fxl_from_int(40);
                 w.person(c.issuer).fame = fx_add(w.person(c.issuer).fame, F(30, 100));
@@ -587,5 +625,244 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
     }
     default: return false;
     }
+}
+} // namespace chr
+
+// ---------------------------------------------------------------- player directives (P5 leader verbs)
+// A directive is a leader's order that biases the realm AI for politics.directive_days: raise or lower taxes
+// (tax rate and unrest), make peace (monthly peace chance), muster (levy multiplier; the host is raised at once
+// and kept under arms in peace) or build a wall (treasury pays, a town's walls rise one level). Biases change
+// chances and amounts of existing draws only; no directive adds a draw, and with an empty DIRV table every
+// system takes exactly the pre-directive path (goldens unchanged).
+namespace chr {
+void resolve_directive_params(World& w, const Knobs& k) {
+    Params& P = w.P;
+    P.dir_days = std::max<i32>(1, fx_floor(k.fixed(KnobId::politics_directive_days, fx_from_int(180))));
+    P.dir_tax_raise = k.fixed(KnobId::politics_directive_tax_raise, F(3, 2));
+    P.dir_tax_lower = k.fixed(KnobId::politics_directive_tax_lower, F(1, 2));
+    P.dir_unrest_raise = k.fixed(KnobId::politics_directive_unrest_raise, F(1, 10));
+    P.dir_unrest_lower = k.fixed(KnobId::politics_directive_unrest_lower, F(5, 100));
+    P.dir_peace_bonus = k.fixed(KnobId::politics_directive_peace_bonus, F(15, 100));
+    P.dir_muster_levy = k.fixed(KnobId::politics_directive_muster_levy, F(3, 2));
+    P.dir_wall_cost = fxl_from_int(std::max<i32>(0, fx_floor(k.fixed(KnobId::politics_directive_wall_cost, fx_from_int(1000)))));
+    P.dir_wall_max = std::max<i32>(1, fx_floor(k.fixed(KnobId::politics_directive_wall_max, fx_from_int(3))));
+    P.dir_min_fame = k.fixed(KnobId::politics_directive_min_fame, FX_ONE);
+}
+
+// Live cadence (§20.9): staged world knobs read only while a player slot is active (World::live_politics,
+// sys_politics.cpp, chronicle.cpp P7). Clamped to the schema ranges.
+void resolve_live_params(World& w, const Knobs& k) {
+    Params& P = w.P;
+    P.live_pol_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::time_live_politics_days, fx_from_int(30))), 1, 30);
+    P.live_war_boost = fx_clamp(k.fixed(KnobId::politics_live_war_boost, FX_ONE), 0, fx_from_int(1000));
+    P.live_peace_boost = fx_clamp(k.fixed(KnobId::politics_live_peace_boost, FX_ONE), 0, fx_from_int(1000));
+    P.army_speed = fx_clamp(k.fixed(KnobId::politics_army_speed, FX_ONE), F(1, 4), fx_from_int(20));
+    P.siege_rate = fx_clamp(k.fixed(KnobId::politics_siege_rate, FX_ONE), F(1, 4), fx_from_int(20));
+    // Tax at the collector (§20.10) and live caravan hazards (§20.11): staged, read at every use.
+    P.tax_cp_per_coin = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_tax_cp_per_coin, fx_from_int(10))), 1, 1000);
+    P.tax_refuse_unrest = fx_clamp(k.fixed(KnobId::politics_tax_refuse_unrest, F(5, 100)), 0, FX_ONE);
+    P.tax_refuse_opinion = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_tax_refuse_opinion, fx_from_int(80))), 0, 1000);
+    P.car_weather = fx_clamp(k.fixed(KnobId::economy_caravan_weather_delay, FX_ONE), 0, fx_from_int(10));
+    P.car_war = fx_clamp(k.fixed(KnobId::economy_caravan_war_delay, FX_ONE), 0, fx_from_int(10));
+    P.car_raid = fx_clamp(k.fixed(KnobId::economy_caravan_raid_rate, FX_ONE), 0, fx_from_int(10));
+}
+
+const char* directive_kind_token(u8 kind) {
+    static const char* n[] = {"none", "raise_taxes", "lower_taxes", "make_peace", "muster", "build_wall", "declare_war"};
+    return kind < DIR_COUNT ? n[kind] : "unknown";
+}
+const char* directive_reject_token(u8 r) {
+    static const char* n[] = {"ok", "no_actor", "bad_kind", "bad_realm", "not_sworn", "not_officer", "active",
+                              "at_peace", "treasury", "bad_settlement", "walls_max", "not_ruler", "not_neighbour",
+                              "at_war", "pacted"};
+    return r < DR_COUNT ? n[r] : "unknown";
+}
+
+// Who may direct a realm (the rule, SIM_CONTRACT §20.8): a living person sworn to it (liege == faction) who is
+// its ruler or heir, holds an office (governs a province), has a ruler/heir/noble/official role, or has earned
+// politics.directive_min_fame. Players are Persons, so an adopted noble directs at once and a newcomer earns it.
+bool directive_officer(const World& w, EntityId pid, EntityId fid, bool count_fame) {
+    const Person* p = w.find_person(pid);
+    if (!p || !(p->flags & PF_ALIVE) || p->liege != fid || !fid) return false;
+    if (id_type(fid) != T_FACTION || id_index(fid) >= w.factions.size()) return false;
+    const Faction& f = w.faction(fid);
+    if (f.leader == pid || f.heir == pid || p->office) return true;
+    if (p->role == ROLE_RULER || p->role == ROLE_HEIR || p->role == ROLE_NOBLE || p->role == ROLE_OFFICIAL) return true;
+    return count_fame && p->fame >= w.P.dir_min_fame;
+}
+
+// The realm a declare-war directive names: its target is a town of that realm, or the realm itself.
+EntityId directive_war_target(const World& w, EntityId target) {
+    if (valid_settlement_id(w, target)) target = w.settlement(target).owner;
+    if (!target || id_type(target) != T_FACTION || id_index(target) >= w.factions.size()) return 0;
+    const Faction& e = w.faction(target);
+    return (e.flags & FF_ALIVE) && e.kind == FK_REALM ? target : 0;
+}
+
+DirectiveReject directive_check(const World& w, EntityId issuer, EntityId fid, u8 kind, EntityId target) {
+    const Person* p = w.find_person(issuer);
+    if (!p || !(p->flags & PF_ALIVE) || (p->flags & PF_CAPTIVE)) return DR_NO_ACTOR;
+    if (kind == DIR_NONE || kind >= DIR_COUNT) return DR_BAD_KIND;
+    if (!fid || id_type(fid) != T_FACTION || id_serial(fid) == 0 || id_index(fid) >= w.factions.size()) return DR_BAD_REALM;
+    const Faction& f = w.faction(fid);
+    if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM || !valid_settlement_id(w, f.capital)) return DR_BAD_REALM;
+    if (p->liege != fid) return DR_NOT_SWORN;
+    if (!directive_officer(w, issuer, fid)) return DR_NOT_OFFICER;
+    if (w.directive_of(fid)) return DR_ACTIVE;                       // one active directive per realm
+    if (kind == DIR_MAKE_PEACE && f.wars.empty()) return DR_AT_PEACE;
+    if (kind == DIR_MUSTER && f.treasury <= 0) return DR_TREASURY;
+    if (kind == DIR_DECLARE_WAR) {                                    // only the crown declares war, on a neighbour
+        if (f.leader != issuer) return DR_NOT_RULER;
+        const EntityId enemy = directive_war_target(w, target);
+        if (!enemy || enemy == fid) return DR_BAD_SETTLEMENT;
+        bool nb = false;
+        for (EntityId s : f.settlements) {
+            for (u32 j : w.routes[id_index(s)]) if (w.settlements[j].owner == enemy) { nb = true; break; }
+            if (nb) break;
+        }
+        if (!nb) return DR_NOT_NEIGHBOUR;
+        if (w.at_war(fid, enemy)) return DR_AT_WAR;
+        if (w.pacted(fid, enemy)) return DR_PACTED;
+    }
+    if (kind == DIR_BUILD_WALL) {
+        if (!valid_settlement_id(w, target) || w.settlement(target).owner != fid) return DR_BAD_SETTLEMENT;
+        if ((i32)w.settlement(target).walls >= w.P.dir_wall_max) return DR_WALLS_MAX;
+        if (f.treasury < w.P.dir_wall_cost) return DR_TREASURY;
+    }
+    return DR_OK;
+}
+
+// OP_P_DIRECTIVE (P0, a PlayerCommand): target = faction, a0 = DirectiveKind, a1 = target settlement (build_wall).
+void apply_directive(World& w, const Command& c) {
+    if (c.op != OP_P_DIRECTIVE) return;
+    const u8 kind = (c.a[0] > 0 && c.a[0] < DIR_COUNT) ? (u8)c.a[0] : (u8)DIR_NONE;
+    const EntityId fid = c.target, target = (kind == DIR_BUILD_WALL || kind == DIR_DECLARE_WAR) ? (EntityId)c.a[1] : 0;
+    const DirectiveReject why = directive_check(w, c.issuer, fid, kind, target);
+    if (why != DR_OK) {                                              // the reason reaches the player (diagnostics)
+        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(w.slot_of(c.issuer));
+        w.diagnostics.push_back(c.seq); w.diagnostics.push_back(100 + (i64)why);
+        return;
+    }
+    Faction& f = w.faction(fid);
+    const EntityId place = kind == DIR_BUILD_WALL ? target : f.capital;
+    const EntityId enemy = kind == DIR_DECLARE_WAR ? directive_war_target(w, target) : 0;
+    const Tick until = w.tick + (Tick)w.P.dir_days * TICKS_PER_DAY;
+    const u16 fl = w.is_player(c.issuer) ? (u16)EF_PLAYER : (u16)0;
+    EventId ev = w.emit(EK_POLICY_ENACTED, place, {{c.issuer, AR_AGENT}, {fid, AR_BENEFICIARY}, {enemy ? enemy : target, AR_TARGET}},
+                        0, 0, FX_ONE, F(6, 10), (i64)kind, (i64)until, fl, fl ? (u8)EO_PLAYER : (u8)EO_CHRONICLE);
+    w.events.back().subkind = kind;
+    Directive d;
+    d.faction = fid; d.kind = kind; d.issuer = c.issuer; d.since = w.tick; d.until = until; d.target = target; d.event = ev;
+    auto it = std::lower_bound(w.directives.begin(), w.directives.end(), fid, [](const Directive& x, EntityId v) { return x.faction < v; });
+    w.directives.insert(it, d);
+    w.witness(ev);
+    if (alive_person(w, c.issuer)) w.learn(w.person(c.issuer), w.event(ev), 0, 200);
+    if (kind == DIR_BUILD_WALL) {                                    // the treasury pays and the walls rise at once
+        Settlement& s = w.settlement(target);
+        f.treasury -= w.P.dir_wall_cost;
+        s.walls = (u8)(s.walls + 1);
+    } else if (kind == DIR_DECLARE_WAR) {                            // the crown's own war: the decree is its cause
+        Command wc{fid, c.seq, OP_DECLARE_WAR, 0, enemy, {0, 0, 0, 0}, ev, 0, 0, 0};
+        apply_command(w, wc, nullptr);
+    } else if (kind == DIR_MUSTER) {                                 // the host is called up at once, even in peace
+        if (!(f.army && id_index(f.army) < w.parties.size() && (w.party(f.army).flags & PTF_ALIVE))) {
+            const u32 pop = w.realm_population(fid);
+            fx levy = fx_mul(fx_add(F(6, 10), fx_mul(F(4, 10), f.cohesion)), w.P.dir_muster_levy);
+            i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
+            const i64 afford = fxl_floor(f.treasury) / 2;
+            if (troops > afford) troops = afford;
+            if (troops > 0) raise_realm_army(w, fid, (u32)troops, ev);
+        }
+    }
+    ++w.faction_gen;
+}
+
+// Daily, serial (chronicle.cpp P5): a directive lapses at its `until` (PolicyRepealed, caused by its enactment);
+// a directive of a realm that fell is dropped without an event.
+void expire_directives(World& w, Tick t) {
+    for (size_t i = 0; i < w.directives.size();) {
+        const Directive d = w.directives[i];
+        const bool alive = id_index(d.faction) < w.factions.size() && (w.faction(d.faction).flags & FF_ALIVE);
+        if (alive && d.until > t) { ++i; continue; }
+        w.directives.erase(w.directives.begin() + (long)i);
+        if (!alive) continue;
+        const Faction& f = w.faction(d.faction);
+        const EntityId place = d.kind == DIR_BUILD_WALL && valid_settlement_id(w, d.target) ? d.target : f.capital;
+        const u16 fl = w.is_player(d.issuer) ? (u16)EF_PLAYER : (u16)0;
+        w.emit(EK_POLICY_REPEALED, place, {{d.issuer, AR_AGENT}, {d.faction, AR_BENEFICIARY}, {d.target, AR_TARGET}},
+               d.event, 0, FX_ONE, F(35, 100), (i64)d.kind, (i64)d.since, fl);
+        w.events.back().subkind = d.kind;
+        ++w.faction_gen;
+    }
+}
+
+// ---------------------------------------------------------------- tax at the collector (OP_P_TAX, §20.10)
+// The realm's collector stood in a town of the realm and asked a player for the realm's own rate (GDScript:
+// realm_collectors.gd assesses the purse and holdings in copper pennies; the purse is the GDScript valley's, so
+// the player's Chronicle wealth is not touched). Paid (or paid after a plea): the coin enters the treasury,
+// a0 cp / politics.tax_cp_per_coin (1 coin = 1 crown = 10 cp). Refused: the town's unrest rises by
+// politics.tax_refuse_unrest at once (it eases back to its daily target, sys_economy.cpp) and every officer of
+// the realm (ruler, heir, office holder, noble or official sworn to it) thinks politics.tax_refuse_opinion worse
+// of the refuser. No draw, no event (the GDScript side tells it); rejections push {tick, slot, seq, 300 + code}.
+const char* tax_reject_token(u8 r) {
+    static const char* n[] = {"ok", "no_actor", "bad_realm", "bad_outcome", "bad_amount", "bad_settlement"};
+    return r < TR_COUNT ? n[r] : "unknown";
+}
+const char* tax_outcome_token(u8 o) {
+    static const char* n[] = {"paid", "pleaded", "refused"};
+    return o < TAX_OUTCOME_COUNT ? n[o] : "unknown";
+}
+TaxReject tax_check(const World& w, EntityId issuer, EntityId fid, i64 paid_cp, i64 outcome, EntityId sid) {
+    if (!w.is_player(issuer) || !(w.person(issuer).flags & PF_ALIVE)) return TR_NO_ACTOR;
+    if (!fid || id_type(fid) != T_FACTION || id_serial(fid) == 0 || id_index(fid) >= w.factions.size()) return TR_BAD_REALM;
+    const Faction& f = w.faction(fid);
+    if (!(f.flags & FF_ALIVE) || f.kind != FK_REALM) return TR_BAD_REALM;
+    if (outcome < 0 || outcome >= TAX_OUTCOME_COUNT) return TR_BAD_OUTCOME;
+    if (paid_cp < 0 || paid_cp > 100000000 || (outcome == TAX_REFUSED && paid_cp != 0)) return TR_BAD_AMOUNT;
+    if (!valid_settlement_id(w, sid) || w.settlement(sid).owner != fid) return TR_BAD_SETTLEMENT;
+    return TR_OK;
+}
+// Whose opinion is the refuser's standing with the realm (the same officers who may direct it, §20.8).
+static bool tax_officer(const World& w, const Person& p, EntityId fid) {
+    if (!(p.flags & PF_ALIVE) || p.liege != fid) return false;
+    const Faction& f = w.faction(fid);
+    if (f.leader == p.id || f.heir == p.id || p.office) return true;
+    return p.role == ROLE_RULER || p.role == ROLE_HEIR || p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL;
+}
+TaxStanding tax_standing(const World& w, EntityId fid, EntityId person) {
+    TaxStanding st;
+    if (!fid || id_type(fid) != T_FACTION || id_index(fid) >= w.factions.size()) return st;
+    const Faction& f = w.faction(fid);
+    if (f.leader && w.person_exists(f.leader)) st.ruler = w.opinion(w.person(f.leader), person);
+    i64 sum = 0;
+    w.each_faction_living(fid, [&](const Person& p) {
+        if (p.id == person || !tax_officer(w, p, fid)) return;
+        sum += w.opinion(p, person); ++st.officers;
+    });
+    st.mean = st.officers ? (i32)(sum / st.officers) : 0;
+    return st;
+}
+void apply_player_tax(World& w, const Command& c) {
+    const EntityId fid = c.target, sid = (EntityId)c.a[2];
+    const TaxReject why = tax_check(w, c.issuer, fid, c.a[0], c.a[1], sid);
+    if (why != TR_OK) {
+        w.diagnostics.push_back(w.tick); w.diagnostics.push_back(w.slot_of(c.issuer));
+        w.diagnostics.push_back(c.seq); w.diagnostics.push_back(300 + (i64)why);
+        return;
+    }
+    Faction& f = w.faction(fid);
+    if (c.a[1] != TAX_REFUSED) {
+        if (c.a[0] > 0) f.treasury += fxl_from_int(c.a[0]) / w.P.tax_cp_per_coin;
+        return;
+    }
+    Settlement& s = w.settlement(sid);
+    s.unrest = fx_min(FX_ONE, fx_add(s.unrest, w.P.tax_refuse_unrest));
+    const i32 cost = w.P.tax_refuse_opinion;
+    if (cost <= 0) return;
+    w.each_faction_living(fid, [&](Person& p) {
+        if (p.id == c.issuer || !tax_officer(w, p, fid)) return;
+        const i32 op = std::clamp<i32>(w.opinion(p, c.issuer) - cost, -1000, 1000);
+        w.set_opinion(p, c.issuer, (i16)op);
+    });
 }
 } // namespace chr

@@ -63,32 +63,11 @@ const M3_META := {
 	&"well":           {group = &"rural", role = &"well",      setting = &"both",  rollout = "M3", dark = false},
 }
 
-const TYPE_TO_FURNISH_ARCHETYPE := {
-	&"cottage": &"cottage_living",
-	&"farmstead": &"cottage_living",
-	&"longhouse": &"cottage_living",
-	&"shepherd_hut": &"cottage_living",
-	&"townhouse_row": &"cottage_living",
-	&"tenement": &"cottage_living",
-	&"tavern": &"tavern_common",
-	&"inn": &"tavern_common",
-	&"wayside_inn": &"tavern_common",
-	&"smithy": &"smithy_workshop",
-	&"armourer": &"smithy_workshop",
-	&"chapel": &"chapel_nave",
-	&"temple": &"chapel_nave",
-	&"library": &"scholar_study",
-	&"academy": &"scholar_study",
-	&"alchemist": &"scholar_study",
-	&"trading_post": &"merchant_counting",
-	&"merchant_house": &"merchant_counting",
-	&"exchange": &"merchant_counting",
-	&"barracks": &"barracks_dorm",
-	&"watch_house": &"barracks_dorm",
-	&"noble_mansion": &"noble_solar",
-	&"manor_house": &"noble_solar",
-	&"palace": &"noble_solar",
-}
+## Building type -> furnish archetype now lives in theme data, `data/themes/<theme>/structures/furnish_archetypes.json`
+## (read through ThemeData; docs/prod/theme/AUDIT.md finding 20). Use `furnish_archetypes()`.
+static var _furnish_cache: Dictionary = {}       # StringName type_id -> StringName archetype
+static var _furnish_cache_theme := ""
+static var _furnish_lock := Mutex.new()           # furnish_archetypes() may be reached from builder worker tasks
 
 static var _catalog_cache: Dictionary = {}        # data_dir -> Dictionary (StringName -> entry)
 static var _dispatch_map: Dictionary = {}         # StringName type_id -> StringName builder_key
@@ -99,6 +78,10 @@ static var _hamlet_pal_cache: HamletPalette = null
 
 static func clear_cache() -> void:
 	_catalog_cache.clear()
+	_furnish_lock.lock()
+	_furnish_cache = {}
+	_furnish_cache_theme = ""
+	_furnish_lock.unlock()
 	_dispatch_map.clear()
 	_duplicate_ownership.clear()
 	_dispatch_ready = false
@@ -143,6 +126,11 @@ static func _ensure_dispatch() -> void:
 
 
 static func _read_json_dict(path: String) -> Dictionary:
+	var layered := DataPacks.overlaid_rel(path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		return merged if merged is Dictionary else {}
 	if not FileAccess.file_exists(path):
 		return {}
 	var txt := FileAccess.get_file_as_string(path)
@@ -186,6 +174,13 @@ static func load_catalog(data_dir := "") -> Dictionary:
 				group_files[fname.trim_suffix(".json")] = true
 			fname = da.get_next()
 		da.list_dir_end()
+	if DataPacks.lists_differ(types_dir):
+		# A data pack adds or removes a group file: the folder's list after every layer (DESIGN.md).
+		for gname: Variant in group_files.keys():
+			if not groups_dict.has(gname):
+				group_files.erase(gname)
+		for fname2: String in DataPacks.list_json(DataPacks.rel_of(types_dir)):
+			group_files[fname2.trim_suffix(".json")] = true
 
 	var sorted_groups: Array[String] = []
 	for gk: Variant in group_files.keys():
@@ -1017,8 +1012,28 @@ static func _build_m3_hamlet_kit(st: M4StructureBuilder._BuildState, stype: Stri
 
 # ===================================================================== Interior Furnishing Hook
 
+## The active theme's building type -> furnish archetype table (StringName keys and values), cached per theme.
+static func furnish_archetypes() -> Dictionary:
+	var tid := ThemeData.active_id()
+	_furnish_lock.lock()
+	if _furnish_cache_theme != tid:
+		var out: Dictionary = {}
+		var raw: Variant = ThemeData.load_json("structures/furnish_archetypes.json")
+		if raw is Dictionary and (raw as Dictionary).get("types") is Dictionary:
+			var types: Dictionary = (raw as Dictionary)["types"]
+			for k: Variant in types:
+				out[StringName(String(k))] = StringName(String(types[k]))
+		else:
+			push_warning("StructureRegistry: no structures/furnish_archetypes.json for theme '%s'" % tid)
+		_furnish_cache = out
+		_furnish_cache_theme = tid
+	var res := _furnish_cache
+	_furnish_lock.unlock()
+	return res
+
+
 static func _build_furnish_spec(stype: StringName, plan: Dictionary, spec: Dictionary) -> Dictionary:
-	var arch: StringName = TYPE_TO_FURNISH_ARCHETYPE.get(stype, &"cottage_living")
+	var arch: StringName = furnish_archetypes().get(stype, &"cottage_living")
 	if spec.has("furnish_archetype"):
 		arch = InteriorKitAssembler.canonical_archetype(spec["furnish_archetype"])
 	var w_raw: StringName = plan.get("wealth", &"common")
@@ -1039,7 +1054,7 @@ static func _build_furnish_spec(stype: StringName, plan: Dictionary, spec: Dicti
 
 static func _try_furnish_existing_result(stype: StringName, plan: Dictionary, spec: Dictionary,
 		raw_res: Dictionary, world: VoxelVolume, active_pal: VoxelPalette) -> Dictionary:
-	if not TYPE_TO_FURNISH_ARCHETYPE.has(stype):
+	if not furnish_archetypes().has(stype):
 		return {furnished = false, furnish_result = {}}
 	var door_f: Vector3i = _quantize_facing(raw_res.get("door_facing", Vector3i(0, 0, 1)))
 	if door_f != Vector3i(0, 0, 1):

@@ -16,6 +16,7 @@ var _was_captured := false
 
 
 func _ready() -> void:
+	PlayerController._ensure_actions()
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
@@ -164,10 +165,9 @@ func _on_quit() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if demo == null or not (event is InputEventKey):
+	if demo == null:
 		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo or ke.keycode != KEY_ESCAPE:
+	if not event.is_action_pressed(&"pause", false):
 		return
 	if demo.is_automated_mode() or demo.is_rebuilding():
 		return

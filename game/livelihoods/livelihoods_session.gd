@@ -39,6 +39,7 @@ const M11_OP_SPECS := {
 var world_seed: int = 1
 var current_day: int = 1
 var settlement_id: int = 1
+var knob_feast_impact: float = 1.0  # schema: crafting.feast_impact ([0.0, 2.0], default 1.0)
 
 var farming_fishing: FarmingFishingSim
 var needs_disease: FullNeedsDiseaseSim
@@ -58,7 +59,8 @@ static func register_ops() -> Dictionary:
 	var registered: Array[String] = []
 	var failed: Array[String] = []
 	var keys := M11_OP_SPECS.keys()
-	keys.sort()
+	# by text: a bare sort() orders StringNames by where they lie in memory (docs/slice/determinism/README.md)
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	for op_name: StringName in keys:
 		var sp: Dictionary = M11_OP_SPECS[op_name]
 		var ok := CommandOps.register(op_name, int(sp["route"]), sp["req"])
@@ -106,6 +108,65 @@ func bind_sound_bank(sb: SoundBank) -> void:
 
 func bind_chronicle(ch: Object) -> void:
 	chronicle = ch
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if farming_fishing != null:
+		farming_fishing.apply_knobs(overrides)
+	if family != null:
+		family.apply_knobs(overrides)
+	if needs_disease != null:
+		needs_disease.apply_knobs(overrides)
+	if overrides.has("crafting.feast_impact"):
+		var fi_v: Variant = overrides["crafting.feast_impact"]
+		if (fi_v is float or fi_v is int) and not (fi_v is bool) and is_finite(float(fi_v)):
+			knob_feast_impact = clampf(float(fi_v), 0.0, 2.0)
+
+
+func scale_feast_impact(base_opinion_or_fame: float) -> float:
+	if not is_finite(base_opinion_or_fame):
+		return 0.0
+	var mult := clampf(knob_feast_impact, 0.0, 2.0)
+	if mult <= 0.0:
+		return 0.0
+	if is_equal_approx(mult, 1.0):
+		return base_opinion_or_fame
+	return base_opinion_or_fame * mult
+
+
+func host_feast(
+	player_slot: int,
+	base_opinion: float = 12.0,
+	base_fame: float = 8.0,
+	guest_count: int = 10,
+	faction_id: String = ""
+) -> Dictionary:
+	if not is_valid_slot(player_slot):
+		return {"ok": false, "error": "invalid_slot"}
+	if not has_slot(player_slot):
+		register_slot(player_slot)
+	var opinion_delta := int(round(scale_feast_impact(base_opinion)))
+	var fame_delta := int(round(scale_feast_impact(base_fame)))
+	var st := family.ensure_slot(player_slot)
+	if fame_delta != 0:
+		st["renown"] = maxi(0, int(st["renown"]) + fame_delta)
+	var standing_after := 0
+	if not faction_id.is_empty():
+		var fs: Dictionary = st["faction_standing"]
+		standing_after = clampi(int(fs.get(faction_id, 0)) + opinion_delta, -100, 100)
+		fs[faction_id] = standing_after
+	return {
+		"ok": true,
+		"slot": player_slot,
+		"guest_count": maxi(1, guest_count),
+		"feast_impact_scale": knob_feast_impact,
+		"opinion_delta": opinion_delta,
+		"fame_delta": fame_delta,
+		"renown_after": int(st["renown"]),
+		"faction_standing_after": standing_after,
+	}
 
 
 # ==============================================================================
@@ -236,9 +297,22 @@ func execute_command(cmd: GameCommand) -> Dictionary:
 					_surface_event(s, "event.ContestWon", "Won %d cp at bone-dice (%s)." % [int(rnd["net_cp"]), str(rnd["dice"])])
 					_play_cue(s, &"ui_coin_clink", "Dice wager won")
 		&"perform_act":
-			res = family.perform_act(s, String(args["act_kind"]), String(args["venue_kind"]), int(args.get("skill_level", 2)), current_day, int(args.get("crowd_size", 12)))
+			var venue_k := String(args["venue_kind"])
+			res = family.perform_act(s, String(args["act_kind"]), venue_k, int(args.get("skill_level", 2)), current_day, int(args.get("crowd_size", 12)))
 			if bool(res.get("ok", false)):
 				var perf: Dictionary = res["performance"]
+				if not is_equal_approx(knob_feast_impact, 1.0) and (venue_k == "feast_hall" or venue_k == "tavern"):  # theme-lint: ok (canonical FamilyHeirPetsSim venue keys)
+					var base_ren := int(perf["renown_gain"])
+					var scaled_ren := maxi(0, int(round(scale_feast_impact(float(base_ren)))))
+					var fst := family.ensure_slot(s)
+					fst["renown"] = maxi(0, int(fst["renown"]) + (scaled_ren - base_ren))
+					perf["renown_gain"] = scaled_ren
+					perf["renown_after"] = int(fst["renown"])
+					var perfs_arr: Array = fst["performances"]
+					if not perfs_arr.is_empty():
+						var last_p: Dictionary = perfs_arr[perfs_arr.size() - 1]
+						last_p["renown_gain"] = scaled_ren
+						last_p["renown_after"] = int(fst["renown"])
 				_play_cue(s, StringName(String(perf["sound_cue"])), "%s earned %d cp" % [String(perf["act_name"]), int(perf["tips_cp"])])
 		_:
 			res = {"ok": false, "error": "unknown_m11_op:%s" % String(cmd.op)}
@@ -446,16 +520,22 @@ func import_state_dict(snap: Variant) -> Dictionary:
 		parsed_slots.append(sl)
 	parsed_slots.sort()
 
-	# Atomic swap onto self
+	# Atomic swap onto self (preserve active config knob settings across load)
+	var prev_farm_var := farming_fishing.farm_variance
+	var prev_virulence := needs_disease.disease_virulence
+	var prev_gamble := family.gamble_luck
 	world_seed = staged.world_seed
 	current_day = staged.current_day
 	settlement_id = staged.settlement_id
 	farming_fishing = staged.farming_fishing
+	farming_fishing.farm_variance = prev_farm_var
 	needs_disease = staged.needs_disease
 	needs_disease.notice_feed = notice_feed
+	needs_disease.disease_virulence = prev_virulence
 	rowboats = staged.rowboats
 	homesteads = staged.homesteads
 	family = staged.family
+	family.gamble_luck = prev_gamble
 	_registered_slots.clear()
 	for sl: int in parsed_slots:
 		_registered_slots[sl] = true

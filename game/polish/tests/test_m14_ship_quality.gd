@@ -427,8 +427,10 @@ func _test_accessibility_verifier() -> void:
 	# UiStrings pseudo-localization (542 keys)
 	var strs: Dictionary = report["ui_strings"]
 	_check(bool(strs["ok"]), "a11y.ui_strings_pseudo_loc_ok", str(strs.get("errors", [])))
-	_check(int(strs["key_count"]) == 542, "a11y.ui_strings_542_keys", "got %d" % int(strs["key_count"]))
-	_check(int(strs["expanded_count"]) == 542, "a11y.ui_strings_all_542_expanded")
+	# The table only grows (542 at M14; the Track 3b panel models added theirs): every key must still expand.
+	_check(int(strs["key_count"]) >= 542, "a11y.ui_strings_542_keys", "got %d" % int(strs["key_count"]))
+	_check(int(strs["expanded_count"]) == int(strs["key_count"]), "a11y.ui_strings_all_542_expanded",
+		"%d of %d" % [int(strs["expanded_count"]), int(strs["key_count"])])
 	_check(int(strs["placeholder_keys_checked"]) == int(strs["placeholder_keys_preserved"]), "a11y.ui_strings_placeholders_preserved")
 
 	# InputBinder gamepad coverage

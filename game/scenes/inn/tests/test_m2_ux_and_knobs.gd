@@ -158,7 +158,8 @@ func _test_ux_camera_and_pause() -> void:
 	var pre_cross_vis := cross.visible
 	var pre_help_vis := help.visible
 	var pre_bark_vis := bark.visible
-	ok(pre_prompt_vis and pre_prompt_txt.contains("Marta") and pre_prompt_txt.contains("purse") and pre_cross_vis and pre_help_vis and pre_bark_vis,
+	ok(pre_prompt_vis and pre_prompt_txt.contains("Marta") and not pre_prompt_txt.contains("purse")   # lead round seven: the purse only while crouched
+		 and pre_cross_vis and pre_help_vis and pre_bark_vis,
 		"U2 facing Marta before pause shows interaction prompt, crosshair, help and 3D bark",
 		"'%s'" % pre_prompt_txt)
 
@@ -191,7 +192,7 @@ func _test_ux_camera_and_pause() -> void:
 	var r_cross_vis := cross.visible
 	var r_help_vis := help.visible
 	var r_bark_vis := bark.visible
-	ok(not sc.menu.visible and not paused and r_prompt_vis and r_prompt_txt.contains("Marta") and r_prompt_txt.contains("purse") and r_cross_vis and r_help_vis and r_bark_vis,
+	ok(not sc.menu.visible and not paused and r_prompt_vis and r_prompt_txt.contains("Marta") and not r_prompt_txt.contains("purse") and r_cross_vis and r_help_vis and r_bark_vis,
 		"U2 closing pause menu immediately restores world prompt, crosshair, help and 3D barks",
 		"'%s'" % r_prompt_txt)
 

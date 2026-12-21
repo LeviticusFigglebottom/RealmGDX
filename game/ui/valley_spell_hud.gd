@@ -7,7 +7,7 @@ extends PanelContainer
 ##
 ## It is drawn exactly as the inn's spell bar (`inn_hud.gd` SpellPlate): the `hud_iron` wash, the three substances in a
 ## row with the chosen one in gilt behind a diamond (so colour is never the only signal), and under them the two cast
-## keys as iron key caps read from this slot's bindings (InputBinder.get_effective_binding when a binder is given, else
+## input (the staff's attack: a touch up close, a bolt further off) as an iron key cap read from this slot's bindings (InputBinder.get_effective_binding when a binder is given, else
 ## the InputMap; the pad's buttons when a pad is connected): never key text written in code. It follows
 ## ValleySpellCaster.spell_selected for its own slot only, and shows itself only while `ready_fn` says the staff is in
 ## hand.
@@ -21,14 +21,19 @@ const _KeyCap := preload("res://ui/kit/ui_keycap.gd")
 ## A flat stand-in for the `hud_iron/wash` nine-slice at its densest, for the contrast check.
 const WASH := Color(0.039, 0.031, 0.024, 0.86)
 const MARK := "◆"
-const ACTIONS := [&"cast_bolt", &"cast_touch"]
-const ACTION_WORDS := ["Bolt", "Touch"]
+## The cast input (Stage 3: one cast, no separate touch key): the staff's own attack casts the readied spell as a touch
+## up close and a bolt further off, and its word says which it will be now (or Strike at arm's length). The cast key
+## (cast_bolt, G) does the same and is listed in the controls help.
+const ACTIONS := [&"attack"]
+const ACTION_WORDS := ["Cast"]
+const TOUCH_WORD := "Touch"
 
 var player_slot := 0
 var caster: ValleySpellCaster = null
 var binder: InputBinder = null
 var ready_fn: Callable                 # () -> bool: the staff is in hand
 var blow_fn: Callable                  # () -> bool: the attack would be a blow with the staff now, not a bolt
+var touch_fn: Callable                 # () -> bool: a cast now would be the touch form (something within reach)
 const BLOW_WORD := "Strike"
 var selected := 0
 var text_scale := 1.0
@@ -177,7 +182,7 @@ func _process(_dt: float) -> void:
 		if o != null and not is_equal_approx(o.text_scale, text_scale):
 			set_text_scale(o.text_scale)
 		_refresh_keys()
-		var word := BLOW_WORD if (blow_fn.is_valid() and bool(blow_fn.call())) else String(ACTION_WORDS[0])
+		var word := BLOW_WORD if (blow_fn.is_valid() and bool(blow_fn.call())) else (TOUCH_WORD if (touch_fn.is_valid() and bool(touch_fn.call())) else String(ACTION_WORDS[0]))
 		if not _words.is_empty() and _words[0].text != word:
 			_words[0].text = word
 			if is_inside_tree():
@@ -221,7 +226,7 @@ func selected_name() -> String:
 
 ## "G  Bolt    Caps Lock  Touch": the cast keys as this slot has them bound (the caps' words; tests and readers).
 func keys_text() -> String:
-	return "%s  %s      %s  %s" % [key_of(ACTIONS[0]), ACTION_WORDS[0], key_of(ACTIONS[1]), ACTION_WORDS[1]]
+	return "%s  %s" % [key_of(ACTIONS[0]), _words[0].text if not _words.is_empty() else ACTION_WORDS[0]]
 
 
 ## The first keyboard or mouse key bound to `action` for this slot, in the key cap's words ("Caps Lock", "Esc").

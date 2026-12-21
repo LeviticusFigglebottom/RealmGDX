@@ -109,6 +109,7 @@ var current_hour: int = 12
 var current_day: int = 1
 var current_season: String = "Spring"
 var chronicle_bound: bool = false
+var systems_naval_enabled: bool = true
 
 # Live weather/wind state synchronized from WeatherClimateSim (pure integers!)
 var weather_state: String = "clear"
@@ -159,6 +160,13 @@ func attach_notice_feed(feed: NoticeFeed) -> void:
 		for sl: int in _sorted_int_keys(slots):
 			if NoticeFeed.is_valid_slot(sl) and not notice_feed.has_slot(sl):
 				notice_feed.register_slot(sl)
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("systems.naval"):
+		systems_naval_enabled = bool(overrides["systems.naval"])
 
 
 @warning_ignore("integer_division")
@@ -882,6 +890,8 @@ func submit_command(
 	ledger: ItemLedger = null,
 	chronicle: Object = null
 ) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var chk := CommandOps.check_args(op, args)
 	if chk != "":
 		return {"ok": false, "error": chk}
@@ -921,6 +931,8 @@ func submit_command(
 
 ## 1. `maritime_book_ferry` — Books passenger/cargo river rope-ferry passage on timetable; rejects overspend!
 func book_ferry(player_slot: int, ferry_id: int) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var chk := CommandOps.check_args(&"maritime_book_ferry", {"ferry_id": ferry_id})
 	if chk != "":
 		return {"ok": false, "error": chk}
@@ -993,6 +1005,8 @@ func charter_cargo(
 	vessel_class: String = "cog",
 	insured: bool = true
 ) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var chk := CommandOps.check_args(&"maritime_charter_cargo", {
 		"origin_port_id": origin_port_id,
 		"dest_port_id": dest_port_id,
@@ -1127,6 +1141,8 @@ func dispatch_npc_convoy(
 	vessel_class: String = "cog",
 	base_escort_override: int = -1
 ) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var gid := good_id.strip_edges().to_lower()
 	if not COMMODITY_SPECS.has(gid) or qty <= 0:
 		return {"ok": false, "error": "invalid_commodity_or_qty"}
@@ -1211,6 +1227,8 @@ func smuggle_cove(
 	ledger: ItemLedger = null,
 	chronicle: Object = null
 ) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var chk := CommandOps.check_args(&"maritime_smuggle_cove", {
 		"origin_port_id": origin_port_id,
 		"dest_port_id": dest_port_id,
@@ -1417,6 +1435,8 @@ func smuggle_cove(
 
 ## 4. `maritime_salvage_wreck` — Salvages a derelict hulk or shipwrecked hull strictly ONCE into `ItemLedger`!
 func salvage_wreck(player_slot: int, wreck_id: int, ledger: ItemLedger = null) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var chk := CommandOps.check_args(&"maritime_salvage_wreck", {"wreck_id": wreck_id})
 	if chk != "":
 		return {"ok": false, "error": chk}
@@ -1479,6 +1499,8 @@ func salvage_wreck(player_slot: int, wreck_id: int, ledger: ItemLedger = null) -
 
 ## 5. `maritime_escort_convoy` — Contracts `player_slot` as armed naval escort on an active merchant voyage!
 func escort_convoy(player_slot: int, voyage_id: int, added_strength: int = 20) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled"}
 	var chk := CommandOps.check_args(&"maritime_escort_convoy", {"voyage_id": voyage_id})
 	if chk != "":
 		return {"ok": false, "error": chk}
@@ -1536,6 +1558,8 @@ func claim_voyage_payout(player_slot: int, voyage_id: int) -> Dictionary:
 # ===================================================================== Voyage Stepping & 5 Maritime Encounters
 
 func step_ticks(ticks: int, chronicle: Object = null) -> Dictionary:
+	if not systems_naval_enabled:
+		return {"ok": false, "error": "naval_disabled", "current_tick": current_tick, "deliveries": 0, "shipwrecks": 0, "encounters": 0}
 	if ticks < 1 or ticks > 10000:
 		return {"ok": false, "error": "ticks_out_of_range"}
 	var deliveries := 0
@@ -2122,6 +2146,7 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"current_day": current_day,
 		"current_season": current_season,
 		"chronicle_bound": chronicle_bound,
+		"systems_naval_enabled": systems_naval_enabled,
 		"weather_state": weather_state,
 		"wind_speed_dkts": wind_speed_dkts,
 		"wind_azimuth_deg": wind_azimuth_deg,
@@ -2175,6 +2200,7 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	current_day = int(d.get("current_day", 1))
 	current_season = String(d.get("current_season", "Spring"))
 	chronicle_bound = bool(d.get("chronicle_bound", false))
+	systems_naval_enabled = bool(d.get("systems_naval_enabled", true))
 	weather_state = String(d.get("weather_state", "clear"))
 	wind_speed_dkts = int(d.get("wind_speed_dkts", 120))
 	wind_azimuth_deg = int(d.get("wind_azimuth_deg", 0))

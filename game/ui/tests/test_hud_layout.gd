@@ -208,15 +208,15 @@ func _run() -> void:
 		"L4 the valley list: weapon slots, no inn-only purse or sit", valley_actions)
 	var f1 := KeyCapT.action_caps(&"toggle_help")
 	ok(f1.size() == 1 and f1[0] == "F1", "L4 the help names its own key from the map (F1)", f1)
-	var touch := KeyCapT.action_caps(&"cast_touch")
+	var touch := KeyCapT.action_caps(&"cast_bolt")
 	var expect := ""
-	for ev: InputEvent in InputMap.action_get_events(&"cast_touch"):
+	for ev: InputEvent in InputMap.action_get_events(&"cast_bolt"):
 		if ev is InputEventKey:
 			var k := ev as InputEventKey
 			var txt := OS.get_keycode_string(k.physical_keycode if int(k.physical_keycode) != 0 else k.keycode)
 			expect = String(KeyCapT.KEYCAP_WORDS.get(txt, txt))
 			break
-	ok(touch.size() == 1 and touch[0] == expect and expect != "", "L4 touch-cast shows the key the map holds (%s)" % expect, touch)
+	ok(touch.size() == 1 and touch[0] == expect and expect != "", "L4 the cast key shows the key the map holds (%s)" % expect, touch)
 	var mouse := KeyCapT.action_caps(&"attack")
 	ok(mouse.size() == 1 and mouse[0] == "@mouse_left", "L4 a mouse button is drawn as a mouse, not a code name", mouse)
 	var pad := KeyCapT.action_caps(&"interact", true)

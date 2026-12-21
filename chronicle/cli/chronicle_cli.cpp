@@ -21,6 +21,7 @@
 #include "animals.h"
 #include "situations.h"
 #include "m4_views.h"
+#include "world_sites.h"
 
 using namespace chr;
 
@@ -53,6 +54,7 @@ void usage() {
                          "  [--site <settlement> [--json] [--site-out path]] [--ignite <settlement>@<tick>[:intensity[:delay_h]]]\n"
                          "  [--animals [all|wild|<settlement>|<animal_id>]] [--prices <settlement|all>] [--caravans]\n"
                          "  [--situations [open|all|<settlement>]] [--situations-all] [--why <event_id>]\n"
+                         "  [--sites [all|dungeon|lair|ruin|shrine|battlefield|mass_grave|plague_pit|landmark]] [--poi-events]\n"
                          "  [--stream-scale <stream id, e.g. 0x0903>]  print the stream's chance/spread scale after worldgen and exit\n"
                          "  settlement: numeric id | 0x hex id | s<N> (serial) | hamlet (lowest-id tier-0 settlement at the end) | all\n"
                          "  entity: numeric id | 0x hex id | ruler | rulerN (ruler of realm #N)\n"
@@ -80,9 +82,11 @@ bool parse_ignite(const std::string& s, JournalEntry& e) {
     e = JournalEntry();
     e.arrival = (tk[0] == 'y') ? (Tick)std::atoll(tk.c_str() + 1) * TICKS_PER_YEAR : (Tick)std::atoll(tk.c_str());
     e.kind = JK_COMMAND;
-    e.payload[0] = OP_FIRE_IGNITE; e.payload[1] = settlement_ref(s.substr(0, at));
+    // "hamlet" (the smallest kind of place, a person-sized cause for tools/world_vitality) is resolved once the
+    // world exists: -1 stands for it until then.
+    e.payload[0] = OP_FIRE_IGNITE; e.payload[1] = s.substr(0, at) == "hamlet" ? -1 : settlement_ref(s.substr(0, at));
     e.payload[2] = intensity < 1 ? 1 : (intensity > 255 ? 255 : intensity); e.payload[3] = delay < 1 ? 1 : (delay > 24 ? 24 : delay);
-    return e.payload[1] > 0;
+    return e.payload[1] > 0 || e.payload[1] == -1;
 }
 bool parse_nudge(const std::string& s, JournalEntry& e) {
     size_t c1 = s.find(':'), c2 = s.find(':', c1 + 1), at = s.find('@');
@@ -105,6 +109,7 @@ bool parse_nudge(const std::string& s, JournalEntry& e) {
 //   verbs: join <s> | leave <seq> | focus <seq> <p> | compress <seq> <factor>
 //          cmd <seq> travel <s> | cmd <seq> buy <s> <good> <n> | cmd <seq> pay <person> <coin> | cmd <seq> rest
 //          cmd <seq> as <person> ...  (forged actor: must be rejected)  | deed <seq> <kind> <target>
+//          cmd <seq> directive <kind 1..5> [settlement] (the realm the actor is sworn to)   refs also: ruler_s<N>, enemy_s<N>
 struct PlayerLine { Tick when = 0; u32 line = 0; std::vector<std::string> tok; };
 Tick parse_when(const std::string& t) {
     if (t.empty()) return 0;
@@ -156,6 +161,27 @@ i64 player_ref(const World& w, u8 slot, const std::string& t) {
             if (p.order == PO_TRADE || p.order == PO_RETURN) return (i64)pid;
         }
         return !w.live_caravans.empty() ? (i64)w.live_caravans[0] : 0;
+    }
+    if (t.rfind("ruler_s", 0) == 0) {                  // the ruler of settlement N's realm (to adopt with join)
+        const EntityId sid = make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 7));
+        if (id_index(sid) >= w.settlements.size()) return 0;
+        const EntityId f = w.settlement(sid).owner;
+        return f && (w.faction(f).flags & FF_ALIVE) ? (i64)w.faction(f).leader : 0;
+    }
+    if (t.rfind("enemy_s", 0) == 0) {                  // the lowest-id town of a realm bordering settlement N's realm
+        const EntityId sid = make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 7));
+        if (id_index(sid) >= w.settlements.size()) return 0;
+        const EntityId f = w.settlement(sid).owner;
+        if (!f || !(w.faction(f).flags & FF_ALIVE)) return 0;
+        u64 best = 0;
+        for (EntityId s : w.faction(f).settlements)
+            for (u32 j : w.routes[id_index(s)]) {
+                const EntityId o = w.settlements[j].owner;
+                if (!o || o == f || !(w.faction(o).flags & FF_ALIVE) || w.at_war(f, o) || w.pacted(f, o)) continue;
+                const u64 cand = (u64)w.settlements[j].id;
+                if (!best || cand < best) best = cand;
+            }
+        return (i64)best;
     }
     if (t.rfind("sit", 0) == 0) return (i64)make_id(T_SITUATION, (u64)std::atoll(t.c_str() + 3));
     if (t[0] == 's') return (i64)make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 1));
@@ -242,6 +268,14 @@ bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
     else if (op == "sell") { pc.op = OP_P_SELL; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); pc.args[2] = std::atoll(arg(k + 3).c_str()); }
     else if (op == "pay") { pc.op = OP_P_PAY; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); }
     else if (op == "rest") pc.op = OP_P_REST;
+    else if (op == "directive") {                       // directive <kind 1..5> [settlement]: the realm the actor is sworn to
+        pc.op = OP_P_DIRECTIVE;
+        const EntityId me = (EntityId)pc.actor_id;
+        EntityId f = me && w.person_exists(me) ? w.person(me).liege : 0;
+        if ((!f || id_type(f) != T_FACTION) && me && w.person_exists(me) && w.person(me).residence) f = w.settlement(w.person(me).residence).owner;
+        pc.args[0] = (i64)f; pc.args[1] = std::atoll(arg(k + 1).c_str());
+        pc.args[2] = pl.tok.size() > k + 2 ? player_ref(w, slot, arg(k + 2)) : 0;
+    }
     else return false;
     ch.submit_command(pc, pl.when);
     return true;
@@ -276,8 +310,9 @@ int main(int argc, char** argv) {
     std::string players_path; bool players_reverse = false; i64 delta_year = -1;
     std::vector<u8> delta_base;
     std::string site_ref, site_out; bool site_json = false;
-    std::string animals_ref, prices_ref, situations_ref;
+    std::string animals_ref, prices_ref, situations_ref, sites_ref;
     bool show_animals = false, show_caravans = false, show_situations = false, situations_all = false;
+    bool show_sites = false, show_poi_events = false;
     u64 why_ev = 0;
     i64 stream_scale = -1;                                    // --stream-scale <stream id>: print its 13.3 scales and exit
     for (int i = 1; i < argc; ++i) {
@@ -329,6 +364,12 @@ int main(int argc, char** argv) {
             if (!v.empty() && v[0] == 'e') why_ev = (u64)make_id(T_EVENT, (u64)std::atoll(v.c_str() + 1));
             else why_ev = std::strtoull(v.c_str(), nullptr, 0);
         }
+        else if (a == "--sites") {
+            show_sites = true;
+            if (i + 1 < argc && argv[i + 1][0] != '-') sites_ref = argv[++i];
+            else sites_ref = "all";
+        }
+        else if (a == "--poi-events") show_poi_events = true;
         else if (a == "--stream-scale") stream_scale = (i64)std::strtoll(next().c_str(), nullptr, 0);
         else { usage(); return 2; }
     }
@@ -392,7 +433,13 @@ int main(int argc, char** argv) {
     WallProfiler prof;
     if (profile) ch.set_profiler(&prof);
     auto t1 = std::chrono::steady_clock::now();
-    for (auto& n : nudges) ch.submit(n);
+    for (auto& n : nudges) {
+        if (n.payload[0] == OP_FIRE_IGNITE && n.payload[1] == -1) {   // --ignite hamlet@...: the lowest-id tier-0 place
+            for (auto& s : ch.world().settlements) if (s.tier == 0) { n.payload[1] = (i64)s.id; break; }
+            if (n.payload[1] == -1) { std::fprintf(stderr, "--ignite hamlet: this world has no hamlet\n"); return 2; }
+        }
+        ch.submit(n);
+    }
     const World& w = ch.world();
     u32 pop = 0; size_t notables = 0, caravans = 0;
     for (auto& s : w.settlements) pop += s.population;
@@ -722,6 +769,116 @@ int main(int argc, char** argv) {
         for (EventId ev : chain) {
             const Event& e = w.event(ev);
             std::printf("  #%llu [%s] %s\n", (unsigned long long)id_serial(e.id), theme::date(e.tick).c_str(), theme::describe(w, e).c_str());
+        }
+    }
+    auto json_esc = [](const std::string& in) -> std::string {
+        std::string out;
+        out.reserve(in.size() + 4);
+        for (unsigned char c : in) {
+            if (c == '"') out += "\\\"";
+            else if (c == '\\') out += "\\\\";
+            else if (c == '\n') out += "\\n";
+            else if (c == '\r') out += "\\r";
+            else if (c == '\t') out += "\\t";
+            else if (c >= 0x20) out += (char)c;
+        }
+        return out;
+    };
+    if (show_sites) {
+        const std::string filt = (sites_ref.empty() || sites_ref == "all") ? std::string() : sites_ref;
+        std::vector<PoiSiteRow> rows = build_world_sites(w, filt);
+        if (site_json) {
+            std::string o = "[";
+            for (size_t i = 0; i < rows.size(); ++i) {
+                const PoiSiteRow& r = rows[i];
+                const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+                char numbuf[64];
+                if (i) o += ',';
+                o += "{\"schema\":\"realm-poi-site/1\",\"id\":" + std::to_string((unsigned long long)r.id)
+                   + ",\"kind\":\"" + site_role_token(r.kind) + "\",\"poi\":\"" + theme::poi_id(r.poi_code)
+                   + "\",\"x\":" + std::to_string(r.x) + ",\"z\":" + std::to_string(r.z)
+                   + ",\"biome\":\"" + json_esc(bname) + "\",\"biome_class\":" + std::to_string(r.biome_class)
+                   + ",\"realm\":" + std::to_string((unsigned long long)r.realm)
+                   + ",\"near\":" + std::to_string((unsigned long long)r.near);
+                std::snprintf(numbuf, sizeof numbuf, "%.1f", (double)r.near_dm / 10.0);
+                o += std::string(",\"near_m\":") + numbuf;
+                o += ",\"year\":" + std::to_string((long long)r.year) + ",\"since\":" + std::to_string((long long)r.since);
+                std::snprintf(numbuf, sizeof numbuf, "%.4f", fxd(r.threat));
+                o += std::string(",\"threat\":") + numbuf + ",\"dark\":" + (r.dark ? "true" : "false")
+                   + ",\"occupant\":\"" + theme::occupant_id(r.occupant_code) + "\",\"hoard_value\":" + std::to_string(r.hoard_value);
+                std::snprintf(numbuf, sizeof numbuf, "%.4f", fxd(r.sanctity));
+                o += std::string(",\"sanctity\":") + numbuf
+                   + ",\"story\":\"" + json_esc(theme::site_story(w, r)) + "\",\"plan_seed\":" + std::to_string(r.plan_seed);
+                if (r.kind == SR_DUNGEON) {
+                    o += std::string(",\"origin\":\"") + theme::dungeon_origin_id(r.origin) + "\",\"depth_tier\":" + std::to_string(r.depth_tier);
+                } else if (r.kind == SR_LAIR) {
+                    o += ",\"depth_tier\":" + std::to_string(r.depth_tier);
+                }
+                o += ",\"history\":[";
+                for (size_t hi = 0; hi < r.history.size(); ++hi) {
+                    const PoiSiteHistory& h = r.history[hi];
+                    const char* tok = event_kind_token(h.event_kind);
+                    if (hi) o += ',';
+                    o += "{\"year\":" + std::to_string((long long)h.year)
+                       + ",\"change\":\"" + site_history_change_token(h.change)
+                       + "\",\"event_kind\":\"" + tok + "\",\"kind_token\":\"" + tok
+                       + "\",\"detail\":\"" + json_esc(theme::site_history_detail(w, h)) + "\"}";
+                }
+                o += "],\"source\":{";
+                if (r.src_event && r.src_dead > 0) {
+                    o += "\"battle\":" + std::to_string((unsigned long long)r.src_event) + ",\"sides\":[";
+                    bool sf = true;
+                    if (r.src_sides[0]) { o += std::to_string((unsigned long long)r.src_sides[0]); sf = false; }
+                    if (r.src_sides[1]) { if (!sf) o += ','; o += std::to_string((unsigned long long)r.src_sides[1]); }
+                    o += "],\"dead\":" + std::to_string(r.src_dead);
+                } else if (r.src_settlement) {
+                    o += "\"settlement\":" + std::to_string((unsigned long long)r.src_settlement) + ",\"tier\":\"" + tier_token(r.src_tier) + "\"";
+                }
+                o += "}}";
+            }
+            o += "]\n";
+            std::fwrite(o.data(), 1, o.size(), stdout);
+        } else {
+            for (const PoiSiteRow& r : rows) {
+                const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+                std::printf("site #%llu %-11s %-16s pos=(%d,%d) biome=%-18s near_m=%.1f since=%lld threat=%.2f%s\n",
+                            (unsigned long long)id_serial(r.id), site_role_token(r.kind), theme::poi_id(r.poi_code),
+                            r.x, r.z, bname.c_str(), (double)r.near_dm / 10.0, (long long)r.since, fxd(r.threat),
+                            r.kind == SR_DUNGEON ? (" depth=" + std::to_string(r.depth_tier) + " origin=" + theme::dungeon_origin_id(r.origin)).c_str() : "");
+            }
+            std::printf("sites summary: %zu rows (filter=%s)\n", rows.size(), filt.empty() ? "all" : filt.c_str());
+        }
+    }
+    if (show_poi_events) {
+        std::vector<PoiEventRow> rows = build_poi_events(w);
+        if (site_json) {
+            std::string o = "[";
+            for (size_t i = 0; i < rows.size(); ++i) {
+                const PoiEventRow& r = rows[i];
+                const char* tok = event_kind_token(r.event_kind);
+                const std::string bname = (r.rbiome < w.wd.biomes.size()) ? w.wd.biomes[r.rbiome].id : std::string(theme::biome_name(r.biome_class));
+                if (i) o += ',';
+                o += "{\"event_id\":" + std::to_string((unsigned long long)r.event_id)
+                   + ",\"tick\":" + std::to_string((long long)r.tick)
+                   + ",\"year\":" + std::to_string((long long)r.year)
+                   + ",\"kind\":" + std::to_string(r.event_kind)
+                   + ",\"event_kind\":\"" + tok + "\",\"kind_token\":\"" + tok
+                   + "\",\"place\":" + std::to_string((unsigned long long)r.place)
+                   + ",\"x\":" + std::to_string(r.x) + ",\"z\":" + std::to_string(r.z)
+                   + ",\"realm\":" + std::to_string((unsigned long long)r.realm)
+                   + ",\"biome\":\"" + json_esc(bname) + "\",\"biome_class\":" + std::to_string(r.biome_class)
+                   + ",\"p0\":" + std::to_string((long long)r.p0) + ",\"p1\":" + std::to_string((long long)r.p1) + "}";
+            }
+            o += "]\n";
+            std::fwrite(o.data(), 1, o.size(), stdout);
+        } else {
+            for (const PoiEventRow& r : rows) {
+                std::printf("poi_event #%llu y=%lld %-20s place=#%llu pos=(%d,%d) p0=%lld p1=%lld\n",
+                            (unsigned long long)id_serial(r.event_id), (long long)r.year,
+                            event_kind_token(r.event_kind), (unsigned long long)id_serial(r.place),
+                            r.x, r.z, (long long)r.p0, (long long)r.p1);
+            }
+            std::printf("poi_events summary: %zu rows\n", rows.size());
         }
     }
 

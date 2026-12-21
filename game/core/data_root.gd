@@ -116,7 +116,19 @@ static func biomes_dir() -> String:
 
 ## Loads and parses a JSON file relative to DataRoot (or an absolute/res:// path).
 ## Returns null when missing or invalid JSON.
+##
+## Layered (docs/prod/packs/DESIGN.md): when a theme override or an enabled data pack touches a file under
+## data/, the merged document is returned. With nothing layered (the game as shipped) this is `load_core_json`.
 static func load_json(rel: String) -> Variant:
+	if DataPacks.is_active():
+		var layered := DataPacks.overlaid_rel(path(rel))
+		if layered != "":
+			return DataPacks.load_json(layered)
+	return load_core_json(rel)
+
+
+## The file exactly as shipped, never layered. For the pack resolver itself and for tools that compare.
+static func load_core_json(rel: String) -> Variant:
 	var p := path(rel)
 	if not FileAccess.file_exists(p):
 		return null

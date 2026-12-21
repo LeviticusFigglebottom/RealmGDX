@@ -108,7 +108,8 @@ func build() -> void:
 		var n: Vector3i = d.n
 		var at: Vector3i = d.at
 		var half := int(d.w) / 2 + 2
-		for k in range(1, 15):
+		var deep := int(plan.interior.get("door_clear", 15)) if d.kind == &"front" else 15
+		for k in range(1, deep):
 			for u in range(-half, half + 1):
 				var p := Vector2i(at.x, at.z) - Vector2i(n.x, n.z) * k + Vector2i(absi(n.z), absi(n.x)) * u
 				_mark(&"g", p, 2, false)
@@ -626,6 +627,11 @@ func _stair_layout(cd: Dictionary, G: int, U: int, n: int) -> Dictionary:
 					continue
 				if not main.has_point(p) or not _in(p) or fl.g.floor[_i(p)] == 0:
 					continue
+				# Region houses (door_clear set, settle round four): the stair's boarded side may not stand in the
+				# front door's keep-clear either; it stood 1 m in from Fenothas's inn door and stopped the walk.
+				if plan.interior.has("door_clear") and fl.g.occ[_i(p)] == 2:
+					_why["screen_door"] = _why.get("screen_door", 0) + 1
+					return {}
 				seen_s[p] = true
 				screen.append(p)
 	var top := arrive.get_center()

@@ -66,6 +66,14 @@ const SUCCESSION_LAW_LABELS := {
 const VALID_MARSHAL_MODES: Array[String] = ["quarterly", "impaled"]
 const VALID_WAR_RESOLUTIONS: Array[String] = ["decisive_battle", "diplomatic_marriage"]
 
+const SEAT_GRANDEUR_TIERS: Array[Dictionary] = [
+	{"tier": 0, "id": "timber_hall",     "label": "Modest Timber Hall",   "base_cost_cp": 0,    "base_prestige_bp": 200,  "upgrade_days": 0},
+	{"tier": 1, "id": "stone_manor",     "label": "Fortified Stone Keep", "base_cost_cp": 400,  "base_prestige_bp": 650,  "upgrade_days": 30},
+	{"tier": 2, "id": "citadel_keep",    "label": "High Citadel Keep",    "base_cost_cp": 900,  "base_prestige_bp": 1350, "upgrade_days": 60},
+	{"tier": 3, "id": "grand_castle",    "label": "Grand Castle Seat",    "base_cost_cp": 1600, "base_prestige_bp": 2300, "upgrade_days": 90},
+	{"tier": 4, "id": "imperial_palace", "label": "High Sovereign Palace","base_cost_cp": 2600, "base_prestige_bp": 3600, "upgrade_days": 120},
+]
+
 ## Exact 5 Slot-Scoped CommandOps (Route.SIM)
 const DYNASTY_COMMANDS := [
 	[&"dynasty_broker_marriage", ["sire_id", "dam_id", "dowry_cp"], {"sire_id": TYPE_INT, "dam_id": TYPE_INT, "dowry_cp": TYPE_INT}],
@@ -85,6 +93,9 @@ var current_day: int = 3
 var current_year: int = 312
 var chronicle_bound: bool = false
 var chronicle_state_hash: String = ""
+
+# Live runtime config knob (100% backward compatible at default 1.0!)
+var knob_settlement_seat_grandeur: float = 1.0
 
 # Optional live cross-subsystem references (non-serialized; re-attached at runtime)
 var notice_feed: NoticeFeed = null
@@ -199,6 +210,123 @@ func attach_notice_feed(nf: NoticeFeed) -> void:
 
 func attach_item_ledger(il: ItemLedger) -> void:
 	attach_subsystems(null, il, null, null, null)
+
+
+## Tolerant runtime config ingestion for NobleDynastySim (`settlement.seat_grandeur` in [0.0, 2.0]).
+func apply_knobs(overrides: Dictionary) -> Dictionary:
+	if not overrides.is_empty() and overrides.has("settlement.seat_grandeur"):
+		var raw_sg: Variant = overrides["settlement.seat_grandeur"]
+		if (raw_sg is float or raw_sg is int) and not (raw_sg is bool) and is_finite(float(raw_sg)):
+			knob_settlement_seat_grandeur = clampf(float(raw_sg), 0.0, 2.0)
+	return {
+		"ok": true,
+		"settlement.seat_grandeur": knob_settlement_seat_grandeur,
+	}
+
+
+## Maximum architectural seat tier unlocked under `settlement.seat_grandeur`:
+##   0.0 -> tier 1 (modest hall cap), 1.0 -> tier 3 (grand castle), 2.0 -> tier 4 (palace early).
+func max_seat_grandeur_tier() -> int:
+	if knob_settlement_seat_grandeur <= 0.15:
+		return 1
+	if knob_settlement_seat_grandeur < 0.75:
+		return 2
+	if knob_settlement_seat_grandeur < 1.35:
+		return 3
+	return 4
+
+
+## Converts treasury coin into dynastic seat prestige basis points scaled by `settlement.seat_grandeur`.
+@warning_ignore("integer_division")
+func treasury_to_prestige_bp(treasury_cp: int) -> int:
+	var coin := maxi(0, treasury_cp)
+	if coin == 0:
+		return 0
+	var rate_per_100 := int(round(lerpf(45.0, 140.0, knob_settlement_seat_grandeur))) if knob_settlement_seat_grandeur <= 1.0 \
+		else int(round(lerpf(140.0, 280.0, knob_settlement_seat_grandeur - 1.0)))
+	var cap_bp := int(round(lerpf(1200.0, 3500.0, knob_settlement_seat_grandeur))) if knob_settlement_seat_grandeur <= 1.0 \
+		else int(round(lerpf(3500.0, 6000.0, knob_settlement_seat_grandeur - 1.0)))
+	return clampi((coin * rate_per_100) / 100, 0, cap_bp)
+
+
+## Computes seat-of-power upgrade cost, duration, cap eligibility, and prestige yield for `target_tier`.
+@warning_ignore("integer_division")
+func seat_upgrade_plan(target_tier: int, treasury_cp: int) -> Dictionary:
+	var cl_tier := clampi(target_tier, 0, SEAT_GRANDEUR_TIERS.size() - 1)
+	var spec: Dictionary = SEAT_GRANDEUR_TIERS[cl_tier]
+	var cap_tier := max_seat_grandeur_tier()
+	var cost_scale := lerpf(1.75, 1.0, knob_settlement_seat_grandeur) if knob_settlement_seat_grandeur <= 1.0 \
+		else lerpf(1.0, 0.55, knob_settlement_seat_grandeur - 1.0)
+	var speed_scale := lerpf(0.45, 1.0, knob_settlement_seat_grandeur) if knob_settlement_seat_grandeur <= 1.0 \
+		else lerpf(1.0, 2.0, knob_settlement_seat_grandeur - 1.0)
+	var eff_cost := int(round(float(int(spec["base_cost_cp"])) * cost_scale))
+	var eff_days := 0 if int(spec["upgrade_days"]) == 0 else maxi(10, int(round(float(int(spec["upgrade_days"])) / speed_scale)))
+	var base_p := int(spec["base_prestige_bp"])
+	var prestige_mult := lerpf(0.45, 1.0, knob_settlement_seat_grandeur) if knob_settlement_seat_grandeur <= 1.0 \
+		else lerpf(1.0, 1.85, knob_settlement_seat_grandeur - 1.0)
+	var eff_prestige := clampi(int(round(float(base_p) * prestige_mult)) + treasury_to_prestige_bp(eff_cost) / 4, 0, BPS_SCALE)
+	return {
+		"tier": cl_tier,
+		"id": String(spec["id"]),
+		"label": String(spec["label"]),
+		"max_tier": cap_tier,
+		"allowed": cl_tier <= cap_tier,
+		"effective_cost_cp": eff_cost,
+		"effective_upgrade_days": eff_days,
+		"prestige_gain_bp": eff_prestige,
+		"affordable": maxi(0, treasury_cp) >= eff_cost,
+		"seat_grandeur": knob_settlement_seat_grandeur,
+	}
+
+
+## Upgrades a noble house's seat of power under `settlement.seat_grandeur`, conserving exact 0 cp coin drift
+## (slot treasury -> house masonry endowment) and raising house prestige deterministically.
+func upgrade_seat_of_power(slot_id: int, house_id: int, invest_cp: int = 0) -> Dictionary:
+	if not is_slot_active(slot_id):
+		return {"ok": false, "error": "inactive_slot"}
+	if not houses.has(house_id):
+		return {"ok": false, "error": "unknown_house_id"}
+	var house: Dictionary = houses[house_id]
+	var h_owner := int(house["owner_slot"])
+	if h_owner >= 0 and h_owner != slot_id:
+		return {"ok": false, "error": "house_not_controlled_by_slot"}
+	var cur_tier := int(house.get("seat_tier", 0))
+	var next_tier := cur_tier + 1
+	if next_tier >= SEAT_GRANDEUR_TIERS.size() or next_tier > max_seat_grandeur_tier():
+		return {
+			"ok": false,
+			"error": "seat_grandeur_cap_reached",
+			"current_tier": cur_tier,
+			"max_tier": max_seat_grandeur_tier(),
+		}
+	var sl: Dictionary = slots[slot_id]
+	var plan := seat_upgrade_plan(next_tier, int(sl["treasury_cp"]))
+	var spend_cp := maxi(int(plan["effective_cost_cp"]), maxi(0, invest_cp))
+	if int(sl["treasury_cp"]) < spend_cp:
+		return {"ok": false, "error": "insufficient_treasury", "required_cp": spend_cp, "available_cp": int(sl["treasury_cp"])}
+
+	var coin_before := total_system_coin_cp()
+	sl["treasury_cp"] = int(sl["treasury_cp"]) - spend_cp
+	house["treasury_cp"] = int(house["treasury_cp"]) + spend_cp
+	var prestige_before := int(house["prestige_bp"])
+	var prestige_gain := int(plan["prestige_gain_bp"])
+	house["prestige_bp"] = clampi(prestige_before + prestige_gain, 0, BPS_SCALE)
+	house["seat_tier"] = next_tier
+	house["seat_label"] = String(plan["label"])
+	house["seat_upgrade_days"] = int(plan["effective_upgrade_days"])
+	var coin_after := total_system_coin_cp()
+	return {
+		"ok": true,
+		"house_id": house_id,
+		"seat_tier": next_tier,
+		"seat_label": String(plan["label"]),
+		"cost_cp": spend_cp,
+		"upgrade_days": int(plan["effective_upgrade_days"]),
+		"prestige_before_bp": prestige_before,
+		"prestige_after_bp": int(house["prestige_bp"]),
+		"prestige_gain_bp": int(house["prestige_bp"]) - prestige_before,
+		"coin_drift_cp": coin_after - coin_before,
+	}
 
 
 # ==============================================================================
@@ -1647,6 +1775,13 @@ func hold_coronation(slot_id: int, realm_id: int, sovereign_id: int, opts: Dicti
 	var leg_before := int(sov["legitimacy_bp"])
 	var vassal_count := maxi(1, (r["elector_house_ids"] as Array).size())
 	var homage_gain := HOMAGE_BASE_LEGITIMACY_BONUS_BP + mini(600, vassal_count * 150)
+	if not is_equal_approx(knob_settlement_seat_grandeur, 1.0):
+		var seat_bonus := int(round((knob_settlement_seat_grandeur - 1.0) * 300.0))
+		homage_gain = maxi(200, homage_gain + seat_bonus)
+		var r_hid := int(r["ruling_house_id"])
+		if houses.has(r_hid):
+			var rh: Dictionary = houses[r_hid]
+			rh["prestige_bp"] = clampi(int(rh["prestige_bp"]) + seat_bonus, 0, BPS_SCALE)
 
 	# Ecclesiastical Coronation Consecration via live ReligionMythsSim!
 	var want_consecrate := bool(opts.get("ecclesiastical_consecration", true))
@@ -2254,7 +2389,7 @@ func export_state_dict() -> Dictionary:
 	var sl_out: Dictionary = {}
 	for sl: int in _sorted_int_keys(slots):
 		sl_out[str(sl)] = (slots[sl] as Dictionary).duplicate(true)
-	return {
+	var out := {
 		"format": SCHEMA_FORMAT,
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
@@ -2281,6 +2416,9 @@ func export_state_dict() -> Dictionary:
 		"scandal_log": scandal_log.duplicate(true),
 		"command_history": command_history.duplicate(true),
 	}
+	if not is_equal_approx(knob_settlement_seat_grandeur, 1.0):
+		out["knob_settlement_seat_grandeur_bps"] = clampi(int(round(knob_settlement_seat_grandeur * float(BPS_SCALE))), 0, 20000)
+	return out
 
 
 static func _import_i64_table(raw_v: Variant, id_field: String) -> Dictionary:
@@ -2337,6 +2475,7 @@ func import_state_dict(snap_v: Variant) -> Dictionary:
 	current_year = int(snap.get("current_year", 1))
 	chronicle_bound = bool(snap.get("chronicle_bound", false))
 	chronicle_state_hash = String(snap.get("chronicle_state_hash", ""))
+	knob_settlement_seat_grandeur = clampf(float(int(snap.get("knob_settlement_seat_grandeur_bps", BPS_SCALE))) / float(BPS_SCALE), 0.0, 2.0)
 	next_house_seq = int(snap.get("next_house_seq", 1))
 	next_noble_seq = int(snap.get("next_noble_seq", 1))
 	next_fief_seq = int(snap.get("next_fief_seq", 1))

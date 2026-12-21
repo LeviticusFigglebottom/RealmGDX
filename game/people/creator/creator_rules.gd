@@ -228,6 +228,31 @@ static func default_creator() -> Dictionary:
 	})
 
 
+## VISION P3: the ready-made characters (people/data/creator/pregens.json): [{id, name, title, pitch, face,
+## lifepath, discipline}], each made from the same parts a player chooses.
+static func pregens() -> Array:
+	var v: Variant = _D.local("creator/pregens.json")
+	return ((v as Dictionary).get("pregens", []) as Array).duplicate(true) if v is Dictionary else []
+
+
+## The finalized creator chunk of ready-made character `id` ({} if none): its name, its face preset (HeroLook), its
+## lifepath and discipline.
+static func pregen_creator(id: String) -> Dictionary:
+	for p_v: Variant in pregens():
+		var p: Dictionary = p_v
+		if String(p.get("id", "")) != id:
+			continue
+		var c := default_creator()
+		c.name = String(p.get("name", c.name))
+		var face := HeroLook.preset(String(p.get("face", "")))
+		if not face.is_empty():
+			c.appearance = face
+		c.lifepath = (p.get("lifepath", {}) as Dictionary).duplicate(true)
+		c.discipline = String(p.get("discipline", DEFAULT_DISCIPLINE))
+		return finalize(c)
+	return {}
+
+
 ## {lifepath: {stage: option_id}, discipline} drawn with RealmRng from `seed` (the UI's Randomise).
 static func random_choices(seed_val: int) -> Dictionary:
 	var lp := {}

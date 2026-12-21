@@ -954,7 +954,7 @@ func _verify_switcher_panel_en_and_toggle() -> void:
 		"G24_switcher_panel_builds_and_audits_cleanly_en",
 		bool(rep_en["ok"])
 		and groups == PackedStringArray(["hud", "menu", "opening", "pause", "prefs", "screen"])
-		and pill_lbl.text.contains("SLOT 0") and pill_lbl.text.contains("EN") and pill_lbl.text.contains("0 CLIP"),
+		and pill_lbl.text.contains("Player 1") and pill_lbl.text.contains("EN") and pill_lbl.text.contains("every line fits"),
 		"pill='%s' bindings=%d groups=%d" % [pill_lbl.text, int(rep_en["bindings_checked"]), groups.size()]
 	)
 
@@ -974,7 +974,7 @@ func _verify_switcher_panel_pseudo_and_restore_en() -> void:
 		_panel_bridge.get_slot_locale(0) == "pseudo"
 		and bool(rep_ps["ok"])
 		and float(rep_ps["pseudo_expansion_min"]) >= 1.35
-		and pill_lbl.text.contains("PSEUDO +35%") and pill_lbl.text.contains("0 CLIP")
+		and pill_lbl.text.contains("Stretched test text") and pill_lbl.text.contains("every line fits")
 		and open_rtl != null and open_rtl.text.begins_with("[!!") and open_rtl.text.contains("Alden")
 		and not btn_en.disabled and btn_pseudo.disabled
 		and _panel_signal_log.size() == 1 and String(_panel_signal_log[0]["locale"]) == "pseudo",
@@ -996,7 +996,7 @@ func _verify_switcher_panel_restored_and_queue_free() -> void:
 		"G26_switcher_panel_en_button_restores_english",
 		_panel_bridge.get_slot_locale(0) == "en"
 		and bool(rep_en2["ok"])
-		and pill_lbl.text.contains("EN") and pill_lbl.text.contains("0 CLIP")
+		and pill_lbl.text.contains("EN") and pill_lbl.text.contains("every line fits")
 		and open_rtl != null and open_rtl.text == "Welcome to Brackenford, Alden. The hearth still burns warm."
 		and btn_en.disabled and not btn_pseudo.disabled
 		and _panel_signal_log.size() == 2 and String(_panel_signal_log[1]["locale"]) == "en",
