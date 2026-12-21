@@ -876,6 +876,9 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	# purse and kit already rode `bg_in` (CreatorJourney.background_with_creator) into apply_background_start.
 	if opts.get("creator") is Dictionary and not (opts["creator"] as Dictionary).is_empty():
 		journey["creator"] = (opts["creator"] as Dictionary).duplicate(true)
+	# VISION P2: the way the journey began ({id, road}); ValleyOrientation reads the road.
+	if opts.get("experience") is Dictionary and not (opts["experience"] as Dictionary).is_empty():
+		journey["experience"] = (opts["experience"] as Dictionary).duplicate(true)
 
 	sync_weather_to_world("", _current_chronicle_tick(), false)
 	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()

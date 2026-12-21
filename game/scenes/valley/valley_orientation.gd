@@ -45,6 +45,7 @@ var _beat_sig := ""
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
+var _road_applied := false              # VISION P2: the journey's way to begin answered the start choice (once)
 
 
 static func of(valley: Node) -> ValleyOrientation:
@@ -143,16 +144,33 @@ func tick(_dt: float) -> void:
 	if _session_ref == null or _session_ref.get_ref() != s:
 		_session_ref = weakref(s)
 		_booted = false
+		_road_applied = false
 	if not _booted:
 		_boot()
 	_wire_signals()
 	var l := line()
 	if l == null:
 		return
+	_apply_journey_road(l)
 	_poll_facts()
 	_sync_card()
 	if _choice != null and not l.offer_pending(slot):
 		_close_road_choice()      # answered elsewhere (the journal, the card)
+
+
+## VISION P2: a journey begun with a way to begin (New Journey's "How you want to begin") has already answered the
+## start choice: "guided" begins The Road In, "sandbox" sets it aside. Once per session; older journeys still ask.
+func _apply_journey_road(l: OrientationLine) -> void:
+	if _road_applied or not l.offer_pending(slot):
+		return
+	var s := _session()
+	var j: Variant = s.get(&"journey") if s != null else null
+	var road := String(((j as Dictionary).get("experience", {}) as Dictionary).get("road", "")) if j is Dictionary and (j as Dictionary).get("experience") is Dictionary else ""
+	_road_applied = true
+	if road == "guided":
+		choose("begin")
+	elif road == "sandbox":
+		choose("skip")
 
 
 # ------------------------------------------------------------------ the line and its places
@@ -657,6 +675,8 @@ func choose(action_id: String) -> bool:
 ## a captured cursor). Nothing to ask once it is answered; the card and the journal keep it if the player puts it off.
 func ask_road_choice() -> bool:
 	var l := line()
+	if l != null:
+		_apply_journey_road(l)   # a journey begun with a way to begin has answered it already
 	var orch: Variant = host.get(&"hud_orchestrator")
 	if l == null or not l.offer_pending(slot) or is_asking(host) or not (orch is Node) or not is_instance_valid(orch) \
 			or bool(host.call(&"_is_any_modal_open")):

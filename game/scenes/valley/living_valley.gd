@@ -246,6 +246,8 @@ func _journey_boot_opts(base: Dictionary) -> Dictionary:
 	var creator := CreatorJourney.creator_from(session_config)
 	if not creator.is_empty():
 		opts["creator"] = creator.duplicate(true)
+	if session_config.get("experience") is Dictionary:
+		opts["experience"] = (session_config["experience"] as Dictionary).duplicate(true)
 	if mode == "new_game":
 		opts["opening_start"] = true
 		opts["journey_mode"] = mode
@@ -286,6 +288,8 @@ func journey_state() -> Dictionary:
 			out["opening_preset"] = op_preset
 		if session.journey.get("creator") is Dictionary:
 			out["creator"] = (session.journey["creator"] as Dictionary).duplicate(true)
+		if session.journey.get("experience") is Dictionary:
+			out["experience"] = (session.journey["experience"] as Dictionary).duplicate(true)
 	return out
 
 

@@ -209,6 +209,10 @@ var _new_game_view: Control = null
 ## P5 creator: the character creator (its window) and the chunk it last made (kept while the menu lives, so Back
 ## and forth through New Journey keeps the character). `creator_enabled` false restores the old two-step wizard.
 var creator_enabled: bool = true
+## VISION P2: the way this journey begins (data/config/experiences.json, JourneyExperiences): the opening's road,
+## optionally the world preset and whose life to take over. Applied to the place once per choice (`_experience_applied`).
+var experience_id: String = JourneyExperiences.default_id()
+var _experience_applied := ""
 ## Where this slot's journey begins (the value `start.place` takes; JourneyPlaces).
 var journey_places := JourneyPlaces.new()
 var _start_place: Dictionary = {}
@@ -917,7 +921,44 @@ func prepare_spawn_picker() -> Dictionary:
 			break
 	if not found:
 		sid = int((roster[0] as Dictionary)["id"])
-	return spawn_picker.generate_backgrounds(watch_mode.ch, sid, player_slot)
+	var gen := spawn_picker.generate_backgrounds(watch_mode.ch, sid, player_slot)
+	if bool(gen.get("ok", false)):
+		_apply_experience(sid)
+	return gen
+
+
+## VISION P2: the chosen way to begin takes over its person in `sid` once per (experience, place); the player may set
+## it aside on the origin page and it stays aside.
+func _apply_experience(sid: int) -> void:
+	var key := "%s:%d" % [experience_id, sid]
+	if _experience_applied == key:
+		return
+	_experience_applied = key
+	if experience_id == "":
+		return                  # no way chosen: the place's lives stay as the player leaves them
+	var exp := JourneyExperiences.find(experience_id)
+	var pid := JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot))
+	if pid > 0:
+		spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, pid)
+	elif _taking_over():
+		choose_takeover(0)
+
+
+## Picks the way to begin (an id of data/config/experiences.json); an experience with a preset sets it.
+func select_experience(id: String) -> Dictionary:
+	ensure_initialized()
+	if id == "":
+		experience_id = ""
+		_experience_applied = ""
+		return {"ok": true, "error": "", "experience": {}}
+	var exp := JourneyExperiences.find(id)
+	if exp.is_empty():
+		return {"ok": false, "error": "unknown experience '%s'" % id}
+	experience_id = id
+	_experience_applied = ""
+	if String(exp.get("preset", "")) != "":
+		select_preset(String(exp["preset"]))
+	return {"ok": true, "error": "", "experience": exp}
 
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
@@ -936,6 +977,8 @@ func launch_new_world() -> Dictionary:
 			return prep
 		st = spawn_picker.get_slot_state(player_slot)
 		sid = int(st.get("settlement_id", 0))
+	_apply_experience(sid)          # VISION P2: Quick Begin skips the origin page, so the way to begin applies here too
+	st = spawn_picker.get_slot_state(player_slot)
 	# P5 creator: the drive picks the background family (and so the OPENING tie); the creator's name replaces the
 	# generated one. Without a made character (tests, quick launches) the journey still gets a valid default one.
 	var creator := current_journey_creator()
@@ -980,6 +1023,7 @@ func launch_new_world() -> Dictionary:
 		"state_hash": String(watch_mode.ch.state_hash()),
 		"rule_report": String(watch_mode.ch.get_rule_report()),
 		"join_receipt": join_res,
+		"experience": {"id": experience_id, "road": String(JourneyExperiences.find(experience_id).get("road", ""))} if experience_id != "" else {},
 	}
 	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).
 	if start_place() != JourneyPlaces.HUB and open_start_places(spawn_picker.inspect_settlements(watch_mode.ch)).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
@@ -2139,6 +2183,8 @@ func _build_realm_page() -> void:
 			trow.add_child(tb)
 			_theme_cards_buttons[tid] = tb
 
+	_build_experience_row()
+
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
 	grid.columns = 3
@@ -2487,6 +2533,43 @@ func _build_origin_page() -> void:
 			String(chosen.get("settlement_name", String(dossier.get("name", "Belorgard")))),
 			String(chosen.get("title", "a wayfarer")),
 		]
+
+
+## VISION P2: "How you want to begin": one toggle per way to begin (data/config/experiences.json), its pitch under the
+## row. Choosing one may set the world preset (A Land at War) and whose life you take over where you begin.
+func _build_experience_row() -> void:
+	var exps := JourneyExperiences.all()
+	if exps.is_empty():
+		return
+	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))
+	var row := HFlowContainer.new()
+	row.name = "ExperienceRow"
+	row.add_theme_constant_override(&"h_separation", 8)
+	row.add_theme_constant_override(&"v_separation", 8)
+	_wizard_body.add_child(row)
+	var pitch := ""
+	for e: Dictionary in exps:
+		var eid := String(e["id"])
+		var b := Button.new()
+		b.name = "Experience_%s" % eid
+		b.text = String(e.get("label", eid))
+		b.tooltip_text = String(e.get("pitch", ""))
+		b.toggle_mode = true
+		b.set_pressed_no_signal(eid == experience_id)
+		b.theme_type_variation = &"PrimaryButton" if eid == experience_id else &""
+		b.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			select_experience("" if eid == experience_id else eid)   # pressing the chosen one again leaves it open
+			_rebuild_wizard_step_body())
+		row.add_child(b)
+		if eid == experience_id:
+			pitch = String(e.get("pitch", ""))
+	if pitch == "":
+		pitch = "Choose one, or leave it: you decide how to begin when you arrive."
+	if pitch != "":
+		var pl := _label(pitch, &"SubtitleLabel", true)
+		pl.name = "ExperiencePitch"
+		_wizard_body.add_child(pl)
 
 
 ## VISION P4(d): live as someone who already lives in the place you begin, from its ruler to its beggars. Each is a
