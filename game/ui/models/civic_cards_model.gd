@@ -161,7 +161,17 @@ func directive_cards() -> Array:
 		if not enabled:
 			reason = t("directive.reason.%s" % why) if strings.has_key("directive.reason.%s" % why) else String(error_message(why)["text"])
 		var st := status("ready", "card.directive.may_issue") if enabled else status("blocked", "card.directive.refused")
-		var c := card("directive.%s" % did, t("directive.kind.%s" % did), [t("directive.hint.%s" % did)], st, enabled, reason)
+		# A ruler's war is one choice per bordering realm ("declare_war:<town>"): the words come from the kind's keys
+		# with the realm and town as parameters, never from a key with the town id in it (cloud T).
+		var base := did.get_slice(":", 0)
+		var kind_key := "directive.kind.%s" % base
+		var hint_key := "directive.hint.%s" % base
+		var params := {}
+		if did != base and strings.has_key(kind_key + "_on"):
+			kind_key += "_on"
+			hint_key += "_on"
+			params = {"realm": String(o.get("realm_name", "")), "town": String(o.get("town", ""))}
+		var c := card("directive.%s" % did, t(kind_key, params), [t(hint_key, params)], st, enabled, reason)
 		c["directive"] = did
 		c["reason_code"] = why
 		out.append(c)

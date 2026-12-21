@@ -110,5 +110,11 @@ echo "== (5b) config_fuzz seed-1 matrix + short sims (report: $FUZZ_OUT)"
 (cd "$ROOT" && $PY -I -B tools/config_fuzz/fuzz_configs.py --seed 1 --samples 50 --sim-samples 6 --sim-years 10 \
   --cli chronicle/build/linux/chronicle_cli --jobs "$JOBS" --out "$FUZZ_OUT") || { echo "FAILED: config_fuzz seed-1"; rc=1; }
 
+# --- (5c) Standalone C++ tests (tools/ci/chronicle_standalone.sh): every tests/<name>_test.cpp needs a non-empty
+# tests/<name>.sh runner; those run_m1.sh does not already run are run here. Added by cloud T after
+# tests/world_sites.sh was found emptied (44465a7c) and "passing" by running nothing.
+echo "== (5c) standalone C++ test runners (tests/*_test.cpp -> tests/<name>.sh)"
+JOBS="$JOBS" bash "$ROOT/tools/ci/chronicle_standalone.sh" "$CH/tests" "$RUN_M1" "$OUT" || { echo "FAILED: standalone C++ tests"; rc=1; }
+
 [ $rc = 0 ] && echo "CHRONICLE_CI: ALL PORTABLE GATES PASS" || echo "CHRONICLE_CI: FAILURES (see FAILED lines)"
 exit $rc
