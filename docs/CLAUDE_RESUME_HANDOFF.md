@@ -2,7 +2,7 @@
 
 <!-- STAGE3:BEGIN -->
 > **STAGE 3 CLOUD DUET PROGRESS (Linux cloud, updated 2026-12-21 ~16:28 UTC) — READ WITH THE BATON BLOCK BELOW:**
-> - **Code branch:** `origin/claude/duet-stage3` at **`ad5d252e`** (off `c4b48aeb (code 2ce45991)`); not yet merged into `claude/overhaul-integration` (waits on PC GPU screenshots). `main` untouched.
+> - **Code branch:** `origin/claude/duet-stage3` at **`6415beef`** (off `c4b48aeb (code 2ce45991)`); not yet merged into `claude/overhaul-integration` (waits on PC GPU screenshots). `main` untouched.
 > - **C1 DONE (`136b619e`):** Realm Ledger: UI_STYLE Controls over the panel models. [NEEDS PC GPU SCREENSHOTS] every ledger page in all three materials at 1080p and 2560x1080; the badge marks (check EB Garamond / Cinzel draw them, else bundle a glyph fallback). Note: on 136b619e alone the launcher boot check fails (it still pinned 131 actions); fixed in C2 9a5e649b.
 > - **C2 DONE (`9a5e649b`):** 14 secondary screens scrubbed; World Codex in release builds (G-47). [NEEDS PC GPU SCREENSHOTS] the 14 screens' new headers and the title/hub codex entries; [NEEDS PC CHECK] `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) on Windows.
 > - **C3 DONE (`ffe62131`):** Site Dungeons mounted in the valley world (WIRING.md items 5-6, region on). [NEEDS PC GPU REVIEW] each site level's mesh, materials and lights (built headless only, never seen on a GPU); entering a level not prefetched costs a 1-3 s build on the main thread.
@@ -16,16 +16,17 @@
 > - **C11 DONE (`61344e4c`):** Living politics on any map keeps every New Journey world alive. **[PC MERGE GATE] rebuild the Windows `chronicle` DLLs (debug + release) from this source before running anything on Windows: the old DLLs refuse the 323-knob schema.**
 > - **C12 DONE (`42d82a58`):** Live as anyone who already lives where you begin, ruler to beggar. [NEEDS PC GPU SCREENSHOTS] the origin page with the take-over cards.
 > - **C13 DONE (`ad5d252e`):** Six ways to begin a journey in New Journey. [NEEDS PC GPU SCREENSHOTS] the "How you want to begin" row.
+> - **C14 DONE (`6415beef`):** Ready-made characters in the character creator. [NEEDS PC GPU SCREENSHOTS] the Ready-made characters row and the six faces.
 > - **Left for the PC (only these):**
 > 1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C11 the schema has 323 knobs and the old DLLs refuse it. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd`.
 > 2. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager the pause menu's Realm Ledger entry, New Journey's "How you want to begin" row and the origin page's take-over cards (C1, C5, C7, C12, C13).
 > 3. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
 > 4. **GPU review:** Site dungeon levels under Vulkan: mesh, materials, lights, the occupants' rigs and placement, and pool water (C3, C8). Also time the 1-3 s main-thread build when a level was not prefetched.
-> 5. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
-> 6. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
-> 7. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
-> 8. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
-> 9. **Decision for the user:** Keep or hide the 23 New Journey advanced settings (asked Dec 20, no answer yet).
+> 5. **GPU review:** Character creator's new "Ready-made characters" row (top of the Look page) and each of the six ready-made faces under Vulkan (C14).
+> 6. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
+> 7. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
+> 8. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
+> 9. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
 > - Details, tests and flags: `docs/CLOUD_DUET_HANDOFF.md` §0.S3 / §5.1.S3 / §6.S3.
 <!-- STAGE3:END -->
 

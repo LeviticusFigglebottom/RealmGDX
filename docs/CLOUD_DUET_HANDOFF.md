@@ -29,7 +29,7 @@
 ### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~16:28 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`ad5d252e`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`6415beef`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -47,6 +47,7 @@
 | C11 | Living politics on any map keeps every New Journey world alive | **DONE** | `61344e4c` | **[PC MERGE GATE] rebuild the Windows `chronicle` DLLs (debug + release) from this source before running anything on Windows: the old DLLs refuse the 323-knob schema.** |
 | C12 | Live as anyone who already lives where you begin, ruler to beggar | **DONE** | `42d82a58` | [NEEDS PC GPU SCREENSHOTS] the origin page with the take-over cards. |
 | C13 | Six ways to begin a journey in New Journey | **DONE** | `ad5d252e` | [NEEDS PC GPU SCREENSHOTS] the "How you want to begin" row. |
+| C14 | Ready-made characters in the character creator | **DONE** | `6415beef` | [NEEDS PC GPU SCREENSHOTS] the Ready-made characters row and the six faces. |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
@@ -56,11 +57,11 @@
 2. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager the pause menu's Realm Ledger entry, New Journey's "How you want to begin" row and the origin page's take-over cards (C1, C5, C7, C12, C13).
 3. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
 4. **GPU review:** Site dungeon levels under Vulkan: mesh, materials, lights, the occupants' rigs and placement, and pool water (C3, C8). Also time the 1-3 s main-thread build when a level was not prefetched.
-5. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
-6. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
-7. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
-8. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
-9. **Decision for the user:** Keep or hide the 23 New Journey advanced settings (asked Dec 20, no answer yet).
+5. **GPU review:** Character creator's new "Ready-made characters" row (top of the Look page) and each of the six ready-made faces under Vulkan (C14).
+6. **GPU review:** Slice gate S10 frames: fire spread, the bucket response and perf during a cast (C4); the 1.8 m touch-vs-bolt reach by feel in first and third person (C6).
+7. **Windows check:** Rebuild the release package, then run the exported-EXE smoke (it now expects input=130/130), and confirm a `template_release` export shows no developer keys on the Controls page and F12 does nothing (C6, C9).
+8. **Windows check:** `test_grand_full_game_e2e` G34 (inn Marta camera 2.25 m) fails on Linux only; the inn scene is untouched by Stage 3 (C2).
+9. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
 
 - `WorldSetupModel` stays without a Ledger page on purpose: the title's New Journey wizard already does its job with its own code.
 
@@ -104,6 +105,9 @@
 - **C13 (`ad5d252e`):** "How you want to begin" on New Journey's first page: A Guided Beginning, The Open World, Rule a Realm, Serve a Household, A Merchant's Life, A Land at War (`data/config/experiences.json`). Each sets the opening's road (guided or sandbox, so the in-world question is already answered), optionally the world preset and whose life to take over. With none chosen the journey asks on arrival as before.
   - Verified on Linux: `test_journey_experiences` 9/9 (new, CI-registered), first_look 15/15, orientation_live 16/16, orientation suites, journey_continuity 18/18, launcher 32/32, m6_integrated, unified audit 28/28, data_tools 70/70.
   - [NEEDS PC GPU SCREENSHOTS] the "How you want to begin" row.
+- **C14 (`6415beef`):** Six whole characters (`game/people/data/creator/pregens.json`: Hale Corrow the Sellsword, Tamsin Reed the Hunter, Maud Fenwick the Hedge Witch, Osric Vane the Smuggler, Aldwin Pell the Lapsed Scribe, Wynn Ashby the Drover), each built from the creator's own parts (face preset, four lifepath options, a discipline). A "Ready-made characters" row opens the Look page; pressing one fills every page and shows the summary, and every part stays editable. `CreatorRules.pregens()` / `pregen_creator(id)`.
+  - Verified on Linux: `test_creator_pregens` 11/11 (new, CI-registered), character_creator 31/31, pad_creator 11/11, unified audit 28/28, data_tools 70/70, overhaul 69/69, theme/l10n/input lints 0.
+  - [NEEDS PC GPU SCREENSHOTS] the Ready-made characters row and the six faces.
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -117,6 +121,7 @@
 - **2026-12-20 ~22:33 UTC:** Handoff tightened: one list of what only the PC can do (GPU review, Windows checks, held branches, one open decision); stale C4/C5 notes superseded by C6 corrected.
 - **2026-12-21 ~15:29 UTC:** C10+C11 done: VISION.md and the vitality soak (`aca5ac58`); living politics keeps every New Journey world alive, 6 of 6 presets within every band (`61344e4c`). Next: the v2 map's population decline, then the pillar audit (start modes, presets, characters).
 - **2026-12-21 ~16:28 UTC:** C12+C13 done: take over anyone where you begin (`42d82a58`); six ways to begin in New Journey (`ad5d252e`). Next: ready-made characters, then the remaining pillar audit (settings reaching the walked world, people's moods, economy gluts, the world answering the player).
+- **2026-12-21 UTC:** C14 done: six ready-made characters in the creator (`6415beef`). The 23 advanced settings stay (user answered Dec 20: keep them). Next: the remaining pillar audit.
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
