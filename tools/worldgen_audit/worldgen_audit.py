@@ -866,6 +866,153 @@ def render_plot(
     return True
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Map-dump metrics (`chronicle_cli ... --set world.generator=v2 --map-dump f.json`): how organic and how distinct a
+# v2 map is. Stdlib only. Land = water 0 (land) or 3 (river).
+#   biomes      registry biomes on land; biomes_1pct: those holding at least 1 percent of the land
+#   evenness    Pielou J = H / ln(biomes) over land shares (1 = all equal)
+#   top_patch   largest 4-connected one-biome patch as a share of the land
+#   band        how well a single straight axis predicts the biome: for each of 16 directions the land is cut into
+#               24 strips across that axis and every strip votes its majority biome; band = (hits - base) / (1 - base)
+#               for the best direction, base = the largest biome share. 1 = pure stripes, 0 = no better than a guess
+#   temp_r2     best R^2 of temperature against one straight axis (16 directions): 1 = isotherms are straight lines
+#   islands     land pieces of at least 0.5 percent of the map; roundness = 4 pi A / P^2 of the largest (edge count
+#               perimeter; a disc of this size scores about 0.6-0.7, a ragged coast far less)
+#   road_share  share of land cells carrying a road (if the dump has `road`)
+# ---------------------------------------------------------------------------------------------------------------
+_DIRS16 = [(math.cos(k * math.pi / 16), math.sin(k * math.pi / 16)) for k in range(16)]
+
+
+def map_metrics(d: dict[str, Any]) -> dict[str, Any]:
+    W, H = d["w"], d["h"]
+    N = W * H
+    water = d.get("water") or [0] * N
+    rb = d.get("rbiome") or [255] * N
+    temp = d.get("temp") or [0] * N
+    land = [i for i in range(N) if water[i] in (0, 3) and rb[i] != 255]
+    nl = max(1, len(land))
+    cnt = Counter(rb[i] for i in land)
+    shares = [c / nl for c in cnt.values()]
+    nb = len(cnt)
+    ent = -sum(p * math.log(p) for p in shares if p > 0)
+    even = ent / math.log(nb) if nb > 1 else 0.0
+    # Largest one-biome patch.
+    seen = bytearray(N)
+    top = 0
+    for s0 in land:
+        if seen[s0]:
+            continue
+        lab = rb[s0]
+        seen[s0] = 1
+        st = [s0]
+        n = 0
+        while st:
+            c = st.pop()
+            n += 1
+            x, z = c % W, c // W
+            for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if 0 <= nx < W and 0 <= nz < H:
+                    q = nz * W + nx
+                    if not seen[q] and rb[q] == lab and water[q] in (0, 3):
+                        seen[q] = 1
+                        st.append(q)
+        top = max(top, n)
+    # Band index and temperature R^2 over the 16 axes.
+    base = max(shares) if shares else 1.0
+    best_band, best_r2 = 0.0, 0.0
+    tv = [temp[i] / 65536.0 for i in land]
+    tm = sum(tv) / nl
+    stt = sum((t - tm) ** 2 for t in tv) or 1e-9
+    for cx, cz in _DIRS16:
+        proj = [((i % W) / W - 0.5) * cx + ((i // W) / H - 0.5) * cz for i in land]
+        lo, hi = min(proj), max(proj)
+        span = (hi - lo) or 1e-9
+        strips: dict[int, Counter] = defaultdict(Counter)
+        for p, i in zip(proj, land):
+            strips[min(23, int((p - lo) / span * 24))][rb[i]] += 1
+        hits = sum(max(c.values()) for c in strips.values())
+        band = ((hits / nl) - base) / (1 - base) if base < 1 else 0.0
+        best_band = max(best_band, band)
+        pm = sum(proj) / nl
+        spp = sum((p - pm) ** 2 for p in proj) or 1e-9
+        spt = sum((p - pm) * (t - tm) for p, t in zip(proj, tv))
+        best_r2 = max(best_r2, spt * spt / (spp * stt))
+    # Landmasses (8-connected over all land incl. rivers and lakes-as-land? no: water 0/3 only).
+    isl = bytearray(N)
+    pieces = []
+    for s0 in range(N):
+        if isl[s0] or water[s0] not in (0, 3):
+            continue
+        isl[s0] = 1
+        st = [s0]
+        cells = []
+        while st:
+            c = st.pop()
+            cells.append(c)
+            x, z = c % W, c // W
+            for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if 0 <= nx < W and 0 <= nz < H:
+                    q = nz * W + nx
+                    if not isl[q] and water[q] in (0, 3):
+                        isl[q] = 1
+                        st.append(q)
+        pieces.append(cells)
+    big = [p for p in pieces if len(p) >= N * 0.005]
+    round_q = 0.0
+    if big:
+        lp = max(big, key=len)
+        inp = set(lp)
+        per = 0
+        for c in lp:
+            x, z = c % W, c // W
+            for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if not (0 <= nx < W and 0 <= nz < H) or (nz * W + nx) not in inp:
+                    per += 1
+        round_q = 4 * math.pi * len(lp) / max(1, per * per)
+    road = d.get("road")
+    road_share = (sum(1 for i in land if road[i]) / nl) if road else 0.0
+    st_ = d.get("settlements", [])
+    rl = d.get("realms", [])
+    return {
+        "land_share": len(land) / N,
+        "biomes": nb,
+        "biomes_1pct": sum(1 for p in shares if p >= 0.01),
+        "evenness": even,
+        "top_patch": top / nl,
+        "band": best_band,
+        "temp_r2": best_r2,
+        "islands": len(big),
+        "roundness": round_q,
+        "road_share": road_share,
+        "realms": len(rl),
+        "realm_cultures": len({r.get("culture") for r in rl}),
+        "realm_govs": len({r.get("government") for r in rl}),
+        "cultures": len({s.get("culture") for s in st_}),
+        "kinds": len({s.get("kind_id") for s in st_ if s.get("kind_id")}),
+        "homelands": d.get("culture_homes", []),
+    }
+
+
+def map_metrics_table(paths: list[str]) -> str:
+    """Markdown: one row per group (file name minus `_s<seed>`), mean over its dumps (seeds)."""
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for p in paths:
+        name = os.path.splitext(os.path.basename(p))[0]
+        g = name.rsplit("_s", 1)[0] if "_s" in name else name
+        groups[g].append(map_metrics(json.load(open(p, encoding="utf-8"))))
+    cols = ["land_share", "biomes", "biomes_1pct", "evenness", "top_patch", "band", "temp_r2", "islands", "roundness",
+            "road_share", "realms", "realm_cultures", "realm_govs", "cultures", "kinds"]
+    out = ["| group | worlds | " + " | ".join(cols) + " |", "|---|---|" + "---|" * len(cols)]
+    for g in sorted(groups):
+        rows = groups[g]
+        vals = []
+        for c in cols:
+            m = sum(r[c] for r in rows) / len(rows)
+            vals.append(f"{m:.2f}" if isinstance(rows[0][c], float) else f"{m:.1f}")
+        out.append(f"| {g} | {len(rows)} | " + " | ".join(vals) + " |")
+    return "\n".join(out) + "\n"
+
+
 def parse_seeds(spec: str) -> list[int]:
     out: list[int] = []
     for part in spec.split(","):
@@ -900,7 +1047,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", dest="out_json", default=None, help="Write JSON report to this path")
     ap.add_argument("--plot", default=None, help="Write diagnostic PNG plot (requires matplotlib)")
     ap.add_argument("--strict", action="store_true", help="Exit 1 on hard errors")
+    ap.add_argument("--map-dumps", nargs="+", default=None,
+                    help="Only print the map-shape metrics table (Markdown) for these --map-dump JSON files and exit")
     args = ap.parse_args(argv)
+    if args.map_dumps:
+        sys.stdout.write(map_metrics_table(args.map_dumps))
+        return 0
 
     data_dir = args.data or os.path.join(args.root, "data")
     biomes, load_errs = load_biomes(data_dir)
