@@ -300,6 +300,8 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
 	var kn := StringName(kind)
+	if CultureForms.has_type(kn):
+		return CultureForms.grow(kn, seed_v, ctx)      # a people's own building (docs/CULTURES.md 7.4)
 	var civic := civic_builder(kn)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES or civic != 0:
 		# M5, M7 and M8 builders bind their own palettes: not cached ("m5" in the meta).
@@ -531,7 +533,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"smith_stock": out = _smith_stock(seed_v)
 		"water_trough": out = _water_trough(seed_v)
 		"chicken_coop": out = _chicken_coop(seed_v)
-		_: out = _campfire(seed_v)
+		_: out = CultureProps.build(self, kind, seed_v) if CultureProps.has(kind) else _campfire(seed_v)
 	return out
 
 

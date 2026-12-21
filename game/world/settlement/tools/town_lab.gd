@@ -3,7 +3,7 @@ extends SceneTree
 ## world/worldgen/tools/site_plans_dump.gd) laid on a region's hamlets, any culture, headless and quick:
 ##
 ##   godot --headless --path game --script res://world/settlement/tools/town_lab.gd -- out=/abs/file.json \
-##       [seed=1] [places=town:hearthfolk,city:imperial,capital:fjordfolk]
+##       [seed=1] [places=town:hearthfolk,city:imperial,capital:fjordfolk] [warm=1]
 ##
 ## A place is <tier or tier/kind>:<culture>[:<layout>]. Prints a line a place: buildings, homes, streets, walls, misses, ms.
 
@@ -50,6 +50,8 @@ func _run() -> void:
 	d.setup(bel, seed_v, D.make_plan(seed_v, [], 0, {}), true)
 	print("LAB design %d ms" % (Time.get_ticks_msec() - t0))
 	var recs: Array = d.settlement_recs
+	if String(args.get("warm", "0")) == "1":
+		_warm(d)
 	var out: Array = []
 	for rec: Dictionary in recs:
 		if not rec.has("tier"):
@@ -76,6 +78,22 @@ func _run() -> void:
 	f2.store_string(JSON.stringify({"seed": seed_v, "places": out, "roads": roads}))
 	f2.close()
 	quit(0)
+
+
+## Grows every prefab of the towns into the craft cache (user://cache), so a windowed run after this finds them.
+func _warm(d: RegionDesign) -> void:
+	var by := {}
+	for st: Dictionary in d.sites:
+		if String(st.get("kind", "")) == "settlement":
+			for p: Dictionary in st["parts"]:
+				if String(p["kind"]) == "structure":
+					by[RegionSites.part_key(p)] = p
+	var parts: Array = by.values()
+	var kit := RegionSites.new()
+	var t0 := Time.get_ticks_msec()
+	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void: kit.prefab(parts[i]), parts.size(), 10, true, "town warm")
+	WorkerThreadPool.wait_for_group_task_completion(grp)
+	print("LAB warmed %d prefabs in %d ms" % [parts.size(), Time.get_ticks_msec() - t0])
 
 
 ## Vectors and rectangles as arrays, for JSON.

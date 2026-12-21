@@ -103,12 +103,36 @@ func _run() -> void:
 		for m2: Node in root.get_children():
 			if m2 is MeshInstance3D and m2 != ground:
 				(m2 as MeshInstance3D).visible = absf((m2 as MeshInstance3D).position.z + float(ri2) * 26.0) < 1.0
-		var dist := maxf(w * 0.55, 14.0)
-		cam.position = Vector3(w * 0.5 - w * 0.12, 5.0 + w * 0.07, float(ri2) * -26.0 + dist)
+		var dist := maxf(w * 0.66, 14.0)
+		cam.position = Vector3(w * 0.5 - w * 0.12, 5.0 + w * 0.07, float(ri2) * -26.0 + dist + 4.0)
 		cam.look_at(Vector3(w * 0.5, 2.6, float(ri2) * -26.0))
 		for _k in 6:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(out.path_join("kit_%02d_%s.png" % [ri2, String(rows[ri2]).get_slice(":", 0)]))
+		# The silhouette of the same row: black on white, level with the eye. The cultures must still be told apart.
+		sun.visible = false
+		ground.visible = false
+		env.background_color = Color.WHITE
+		env.ambient_light_energy = 0.0
+		cam.position = Vector3(w * 0.5, 3.4, float(ri2) * -26.0 + w * 0.8 + 4.0)
+		cam.look_at(Vector3(w * 0.5, 3.4, float(ri2) * -26.0))
+		var black := StandardMaterial3D.new()
+		black.albedo_color = Color.BLACK
+		black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		for m3: Node in root.get_children():
+			if m3 is MeshInstance3D:
+				(m3 as MeshInstance3D).material_override = black
+		for _k3 in 4:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out.path_join("shape_%02d_%s.png" % [ri2, String(rows[ri2]).get_slice(":", 0)]))
+		for m4: Node in root.get_children():
+			if m4 is MeshInstance3D:
+				(m4 as MeshInstance3D).material_override = null
+		sun.visible = true
+		ground.visible = true
+		env.background_color = Color(0.62, 0.74, 0.86)
+		env.ambient_light_energy = 0.7
 	ow.free()
 	quit(0)

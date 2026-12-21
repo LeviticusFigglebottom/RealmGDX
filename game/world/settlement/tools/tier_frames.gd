@@ -87,6 +87,10 @@ func _run() -> void:
 		var tw := Time.get_ticks_msec()
 		var corners: Array = [c, c + Vector2(70, 0), c - Vector2(70, 0), c + Vector2(0, 70), c - Vector2(0, 70)]
 		await _until(func() -> bool: return corners.all(func(q: Vector2) -> bool: return rg.collision_live(q.x, q.y)), 150.0)
+		var sid := String(rec["id"])
+		await _until(func() -> bool: return rg.site_runs.all(func(run: Object) -> bool:
+			var rs: Dictionary = run.get("st")
+			return String(rs.get("settlement", "")) != sid or (rs["pos"] as Vector2).distance_to(c) > 130.0 or int(run.get("state")) == RegionPager.LIVE), float(args.get("wait_s", "240")))
 		await _seconds(3.0)
 		print("tier_frames: %s stood up in %d ms, %d blocks live, video %d MB, %d draws" % [tag, Time.get_ticks_msec() - tw, int(rg.stats["blocks_live"]),
 			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])

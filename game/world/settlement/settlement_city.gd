@@ -98,7 +98,8 @@ class Ground:
 						continue
 					seen[id] = true
 					var s: Array = segs[id]
-					if SettlementCity.rect_seg_dist(rc, s[0], s[1]) < float(s[2]) + m:
+					# the region's own roads and the mains keep a verge
+					if SettlementCity.rect_seg_dist(rc, s[0], s[1]) < float(s[2]) + (m if int(s[3]) >= 0 else maxf(m, 0.7)):
 						return true
 		return false
 
@@ -679,6 +680,9 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 			cx.miss("dropped_" + String(w["type"]))
 	# ---- homes, from the heart outward; a share is kept for the road outside the walls
 	var wspec: Dictionary = cplan.get("walls", {}) if not cplan.is_empty() else ((r["tiers"] as Dictionary).get("classic_walls", {}) as Dictionary).get(tier, {})
+	if String(cr.get("walls", "")) != "" and String(wspec.get("type", "none")) != "none":
+		wspec = wspec.duplicate()
+		wspec["type"] = String(cr["walls"])
 	var walled: bool = String(wspec.get("type", "none")) != "none" and not (tr.get("walls", {}) as Dictionary).get(String(wspec.get("type", "none")), {}).is_empty()
 	var suburb := int(round(float(homes_n) * float(tr.get("suburb", 0.08)))) if walled else 0
 	b.fill_homes(homes_n - suburb, trade, spread)
@@ -709,6 +713,7 @@ static func _types_used(r: Dictionary, tr: Dictionary, cr: Dictionary) -> Array:
 	for row: Array in rows:
 		for h: Array in row:
 			out.append(String(h[0]))
+	out.append_array((cr.get("swap", {}) as Dictionary).values())
 	for cid: String in (r.get("compounds", {}) as Dictionary):
 		if r["compounds"][cid] is Dictionary:
 			for it: Array in (r["compounds"][cid] as Dictionary).get("items", []):
@@ -1195,6 +1200,11 @@ class Build:
 			k = int(floor(stray / 0.35 * float(looks.size())))
 		return looks[clampi(k, 0, looks.size() - 1)]
 
+	## The form this people gives a type (rules town_cultures.swap: a temple is a stave hall to the fjordfolk).
+	func form_of(type: String, model: String) -> String:
+		var f := String((cr.get("swap", {}) as Dictionary).get(type, ""))
+		return f if f != "" and (r["footprints"] as Dictionary).has(f) else model
+
 	# -------------------------------------------------------------- one building
 
 	func half_of(type: String, rot: int) -> Vector2:
@@ -1347,8 +1357,9 @@ class Build:
 			var w: Dictionary = it[0]
 			var row: Array = it[1]
 			var type := String(w["type"])
+			var model := form_of(type, type)
 			var brot := (rot + int(row[3])) & 3
-			var hf := half_of(type, brot)
+			var hf := half_of(model, brot)
 			var lpos := Vector2(float(row[1]), float(row[2]))
 			var pos := SettlementPlanner._snap(p + SitePlan.turn(rot, lpos))
 			var face := SitePlan.turn(brot, Vector2(0, 1))
@@ -1367,7 +1378,7 @@ class Build:
 			if w.has("since"):
 				extra["since"] = int(w["since"])
 				extra["fate"] = w.get("fate", [])
-			raise(sp, type, String(w.get("role", "work")), type, 0.3, extra)
+			raise(sp, type, String(w.get("role", "work")), model, 0.3, extra)
 		g.taken_cells = free_was
 		g.take(rc.grow(0.5))
 		var n := 0
@@ -1474,6 +1485,7 @@ class Build:
 			var iv: Dictionary = pf.get("inn", {})
 			if String(iv.get("model", "")) != "":
 				model = String(iv["model"])
+		model = form_of(type, model)
 		var want := String(w.get("district", SettlementTown.district_of_type(type, districts)))
 		var aim := g.c
 		for d: Dictionary in districts:
@@ -1588,7 +1600,7 @@ class Build:
 			var t := clampf(p0.distance_to(g.c) / maxf(g.radius_at(p0), 1.0), 0.0, 1.0)
 			var d := district_at(p0)
 			var model := home_model(d, n)
-			var gap := lerpf(float(gaps[0]), float(gaps[1]), t) * spread
+			var gap := lerpf(float(gaps[0]), float(gaps[1]), t) * spread + maxf(spread - 1.0, 0.0) * 4.0
 			var back := lerpf(float(backs[0]), float(backs[1]), t) * spread * (0.6 + 0.8 * RealmRng.draw_f01(cx.s, cx.ent, C_HOME, 40000 + n))
 			if streets[int(qq[0])]["real"]:
 				back = maxf(back, 0.9)               # the region's own road keeps its verge
@@ -1811,7 +1823,7 @@ class Build:
 					if ly != null:
 						var grp := SettlementPlanner._group(cx, p, si, k)
 						SettlementPlanner._pad(cx, grp, PackedFloat64Array([p.x, p.y, 0.75, float(ly), -1.0, 0.0, 0.0, 0.75]))
-						SettlementPlanner._part(cx, grp, "%s_l%d" % [sid, lamps.size()], "prop", "lamp_post", p, 0, 1 + lamps.size() % 4, float(ly), {})
+						SettlementPlanner._part(cx, grp, "%s_l%d" % [sid, lamps.size()], "prop", String(cr.get("lamp", "lamp_post")), p, SitePlan.quarter(-tg.orthogonal() * alt), 1 + lamps.size() % 4, float(ly), {})
 						lamps.append(p)
 						g.take(rc)
 				alt = -alt

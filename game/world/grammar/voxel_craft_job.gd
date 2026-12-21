@@ -12,7 +12,7 @@ const _Shipped := preload("res://core/shipped_cache.gd")
 const CACHE_DIR := "user://cache"
 const CACHE_PREFIX := "craft_"
 const CACHE_MAGIC := 0x43524631          # "CRF1"
-const CACHE_KEEP := 160                  # files kept (other worktrees and seeds share the folder)
+const CACHE_KEEP := 480                  # files kept (other worktrees and seeds share the folder)
 
 var craft: Craft
 var keys: Array = []            # "kind|type|seed"
@@ -457,7 +457,14 @@ func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 	var meta: Dictionary = meta_v
 	var vol := VoxelVolume.new()
 	vol.create(size)
-	if int(meta.get("m", 0)) == 1:
+	if meta.get("pal") is Array:
+		# An M5 to M12 builder's own bound palette, kept with its volume.
+		var i := 1
+		for e: Array in meta["pal"]:
+			vol.set_palette_entry(i, Color(float(e[0]), float(e[1]), float(e[2])), float(e[3]), bool(e[4]))
+			vol.set_palette_surface(i, int(e[5]))
+			i += 1
+	elif int(meta.get("m", 0)) == 1:
 		var prof := M4BiomeData.profile(StringName(String(style.get("biome", "temperate_meadow"))),
 				StringName(String(style.get("culture", "hearthfolk"))), "")
 		M4BiomeData.bind_palette_to_volume(vol, prof)
@@ -470,9 +477,19 @@ func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 ## Written beside the final name and renamed, so two processes growing the same prefab cannot tear the file.
 func _cache_write(path: String, g: Dictionary) -> void:
 	var meta: Dictionary = g["meta"]
-	if bool(meta.get("m5", false)):
-		return                        # M5 builders bind their own palettes; they are not cached
 	var vol: VoxelVolume = g["vol"]
+	if bool(meta.get("m5", false)):
+		# M5 to M12 builders bind their own palettes: kept with the volume (a town has forty such buildings, 4 to 10 s each).
+		var own: VoxelPalette = vol.get_meta(&"m4_palette", null) as VoxelPalette
+		if own == null:
+			return
+		var rows: Array = []
+		var ents: Array = own.get("_entries")
+		for i in range(1, ents.size()):
+			var c: Color = ents[i][0]
+			rows.append([c.r, c.g, c.b, float(ents[i][1]), bool(ents[i][2]), int(ents[i][3])])
+		meta = meta.duplicate()
+		meta["pal"] = rows
 	var tmp := "%s.%d.%d.tmp" % [path, OS.get_process_id(), OS.get_thread_caller_id()]
 	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
 	if f == null:
@@ -483,7 +500,7 @@ func _cache_write(path: String, g: Dictionary) -> void:
 	f.store_32(size.x)
 	f.store_32(size.y)
 	f.store_32(size.z)
-	f.store_pascal_string(JSON.stringify(meta))
+	f.store_pascal_string(JSON.stringify(meta, "", true, true))
 	f.store_32(data.size())
 	f.store_buffer(data)
 	f.store_32(CACHE_MAGIC)

@@ -389,6 +389,11 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	var tro: Dictionary = (doc.get("trades", {}) as Dictionary).get(trade, {})
 	for tk: String in tro:
 		cx.tr[tk] = tro[tk]
+	if rec.has("tier") or rec.has("plan"):
+		# A people's own fences, gardens and yard things (data "cultures") over its trade's.
+		var cul: Dictionary = (doc.get("cultures", {}) as Dictionary).get(String(rec.get("culture", "")), {})
+		for ck: String in cul:
+			cx.tr[ck] = cul[ck]
 	cx.c = rec["pos"]
 	cx.gy = float(rec["ground_y"])
 	cx.level_r = float(rec["radius"]) - 2.0

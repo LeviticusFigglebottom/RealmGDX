@@ -100,7 +100,7 @@ func _sound(d: RegionDesign, label: String) -> int:
 				x += 1.0
 			if hit != "":
 				bad += 1
-				say.call("%s stands on %s" % [bs[i]["id"], hit])
+				say.call("%s (%s, %s) stands on %s" % [bs[i]["id"], bs[i]["type"], bs[i].get("compound", bs[i]["role"]), hit])
 			var door: Vector2 = bs[i]["door"]
 			var st2: Dictionary = rec["streets"][int(bs[i]["street"])]
 			var dd := SettlementPlanner.poly_dist(door, st2["points"])

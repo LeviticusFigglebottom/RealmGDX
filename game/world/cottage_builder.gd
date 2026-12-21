@@ -392,7 +392,7 @@ func _roof() -> void:
 					# Courses parallel to the eaves: a darker line every 5 steps, soft patches between.
 					var course := posmod(k, 5) == 0 and t == 0
 					var n := VoxelVolume.value_noise(x / 9.0, k / 3.0, 17) * 0.75 + VoxelVolume.hash3(x, y, z) * 0.35
-					id = g[3] if course else g[mini(2, int(n * 3.0))]
+					id = g[mini(3, g.size() - 1)] if course else g[mini(2, int(n * 3.0))]
 				vol.set_voxel(x, y, z, id)
 		# Rafters under the eave overhang, one under every post and stud line.
 		if z < rz0 or z > rz1:
