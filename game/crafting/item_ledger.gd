@@ -1099,6 +1099,21 @@ func _cmd_set_discovery_mode(st: Dictionary, args: Dictionary) -> Dictionary:
 	return {"ok": true, "mode": mode}
 
 
+## B2 (cloud X skills): a trade practised at a real station (a forge shift) raises its knowledge skill ("craft",
+## "cooking", "alchemy") by `gain`, but never past `teach_cap` (plain work teaches the basics; mastery comes from
+## crafting's own discoveries, which may go to 100). {ok, skill, before, after, gained}.
+func practise_trade(player_slot: int, skill_id: String, gain: float, teach_cap: float) -> Dictionary:
+	if not _slots.has(player_slot):
+		return {"ok": false, "error": "unknown player_slot"}
+	if not (skill_id in ["craft", "cooking", "alchemy"]) or not is_finite(gain) or gain < 0.0:
+		return {"ok": false, "error": "bad trade practice"}
+	var skills: Dictionary = ((_slots[player_slot] as Dictionary)["knowledge"] as Dictionary)["skills"]
+	var before := float(skills.get(skill_id, 40.0))
+	var after := maxf(before, minf(minf(100.0, teach_cap), before + gain))
+	skills[skill_id] = snappedf(after, 0.01)
+	return {"ok": true, "skill": skill_id, "before": before, "after": float(skills[skill_id]), "gained": float(skills[skill_id]) - before}
+
+
 func _record_craft_knowledge(st: Dictionary, domain: String, spec: Dictionary, prof: Dictionary, item: ItemModel) -> void:
 	var kn: Dictionary = st["knowledge"]
 	var ccounts: Dictionary = kn["craft_counts"]

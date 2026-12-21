@@ -716,6 +716,40 @@ func get_combat_modifiers(player_slot: int, weapon_or_family: String) -> Diction
 	}
 
 
+## B2 (cloud X skills): the live player's numbers for the weapon in hand, as level and perks change them against an
+## untrained hand of the same weapon. Bounded by FELT_CAPS so no build runs away; the live hooks (RigActor stamina,
+## ActionFSM draw, DungeonFight reach / poise / pierce) multiply or add these onto their own tuned numbers.
+## {family, level, stamina_mult, poise_mult, pierce_add, reach_add_m, draw_mult, perks} ({} for an unknown slot or weapon).
+const FELT_CAPS := {
+	"stamina_mult_min": 0.6,
+	"poise_mult_max": 1.8,
+	"pierce_add_max": 0.4,
+	"reach_add_max_m": 0.5,
+	"draw_mult_max": 1.6,
+}
+
+
+func felt_combat_mods(player_slot: int, weapon_or_family: String) -> Dictionary:
+	var m := get_combat_modifiers(player_slot, weapon_or_family)
+	if m.is_empty():
+		return {}
+	var wpn: Dictionary = weapons_by_id.get(String(m.get("weapon_id", "")), {})
+	var base_stam := maxf(0.55, float(wpn.get("stamina", 1.0)))
+	var base_poise := maxf(0.01, float(wpn.get("poise", 1.0)))
+	var base_ap := minf(0.95, float(wpn.get("ap", 0.10)))
+	var base_reach := float(wpn.get("reach_m", 0.95))
+	return {
+		"family": String(m["family"]),
+		"level": int(m["level"]),
+		"stamina_mult": snappedf(clampf(float(m["stamina_cost_mult"]) / base_stam, float(FELT_CAPS["stamina_mult_min"]), 1.0), 0.0001),
+		"poise_mult": snappedf(clampf(float(m["poise_break_mult"]) / base_poise, 1.0, float(FELT_CAPS["poise_mult_max"])), 0.0001),
+		"pierce_add": snappedf(clampf(float(m["armour_pierce"]) - base_ap, 0.0, float(FELT_CAPS["pierce_add_max"])), 0.0001),
+		"reach_add_m": snappedf(clampf(float(m["reach_m"]) - base_reach, 0.0, float(FELT_CAPS["reach_add_max_m"])), 0.0001),
+		"draw_mult": snappedf(clampf(float(m["draw_speed_mult"]), 1.0, float(FELT_CAPS["draw_mult_max"])), 0.0001),
+		"perks": (m["unlocked_perks"] as Array).duplicate(),
+	}
+
+
 # ---- Deterministic Hashing via Canonical RealmRng ----
 
 func slot_hash(player_slot: int) -> String:

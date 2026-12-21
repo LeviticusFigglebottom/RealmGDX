@@ -136,6 +136,10 @@ var _auto_swing := false      # simple style: this swing was an attack_press {di
 var _chain := 0
 var _last_attack_clock := -10.0
 var _paid_heavy := -1         # swing_id whose heavy stamina surcharge was paid
+## B2 skills (cloud X): what this body's skill with the weapon in hand changes (WeaponSkills.felt_combat_mods, set by
+## the host for its own player only; {} = untrained, nothing changes). Read here (stamina_mult) and by DungeonFight
+## (reach_add_m, poise_mult, pierce_add).
+var skill_mods: Dictionary = {}
 var _block_t := 99.0          # seconds since the guard went up (parry window)
 var _riposte := 0.0           # seconds left of the riposte window after a parry
 ## The one parry authority for a player body (P3 combat-feel ruling, docs/prod/combat-feel/README.md): when the host
@@ -373,7 +377,7 @@ func _press_attack(d: StringName) -> void:
 			noise.emit(&"winded", global_position)
 			return
 	if fsm.begin_attack(d, true):
-		vitals.spend(cost)
+		vitals.spend(cost * float(skill_mods.get("stamina_mult", 1.0)))
 		_last_attack_clock = _clock
 	elif fsm.state in [ActionFSM.State.RECOVER, ActionFSM.State.ACTIVE]:
 		_last_attack_clock = _clock      # buffered into the combo window
@@ -460,11 +464,12 @@ func tick(dt: float) -> void:
 	fsm.tick(dt)
 	if fsm.heavy and fsm.is_attack() and _paid_heavy != fsm.swing_id:
 		_paid_heavy = fsm.swing_id      # the heavy surcharge, once per swing
+		var sk_m := float(skill_mods.get("stamina_mult", 1.0))
 		if not fsm.tuning.is_empty():
-			vitals.spend(maxf(0.0, fsm.tuned_stamina(true) - fsm.tuned_stamina(false)))
+			vitals.spend(maxf(0.0, fsm.tuned_stamina(true) - fsm.tuned_stamina(false)) * sk_m)
 		else:
 			var light := CombatRules.attack_stamina(family, fsm.dir, false, stance)
-			vitals.spend(CombatRules.attack_stamina(family, fsm.dir, true, stance) - light)
+			vitals.spend((CombatRules.attack_stamina(family, fsm.dir, true, stance) - light) * sk_m)
 	if fsm.hitstop <= 0.0:
 		if _pending_knock != Vector3.ZERO:
 			knock += _pending_knock
