@@ -117,6 +117,9 @@ var _time := 0.0
 var _will_t := 0.0                  # Will's clock (advanced by tick, or by step_once when a test steps directly)
 var _in_tick := false
 var _frame_us := 0
+var _session_w: WeakRef = null      # the bound ValleySession: its notice board knows the spells a player has learned
+## A learned spell's staff tracer and audio key, by its substance (the three SPELLS rows use these keys).
+const ELEMENT_OF_SUBSTANCE := {"heat": "fire", "water": "water", "charge": "charge"}
 
 
 func setup(opts: Dictionary = {}) -> ValleySpellCaster:
@@ -142,6 +145,7 @@ func setup(opts: Dictionary = {}) -> ValleySpellCaster:
 func bind_session(session: Object) -> void:
 	if session == null:
 		return
+	_session_w = weakref(session)
 	_JourneyKnobs.apply_caster(knobs, _JourneyKnobs.overrides_of(session))   # the journey's magic and fire knobs (c-config)
 	settlement_id = int(session.get("active_settlement_id"))
 	var sess_bridge: Variant = session.get("m9_spell_bridge")
@@ -217,11 +221,37 @@ func import_m9_state(raw: Variant) -> Dictionary:
 	return m9_bridge.import_state_dict(raw)
 
 
+## The spells `player_slot` can select: the three SPELLS, then every catalogue spell (data/magic/spells.json, so a
+## data pack's rows too) the player has learned from an errand on the notice board (ValleyErrands.learned_spells).
+## A learned spell is the same catalogue id for the bolt and the touch; MagicSystem refuses what the slot cannot cast.
+func spells_of(player_slot: int) -> Array:
+	var out: Array = SPELLS.duplicate()
+	var s: Object = _session_w.get_ref() if _session_w != null else null
+	var board: Object = s.get(&"quest_board") if s != null else null
+	if board == null or not board.has_method(&"errand_book"):
+		return out
+	var learned: Array[String] = board.call(&"errand_book").learned_spells(player_slot)
+	if learned.is_empty():
+		return out
+	var words: Variant = DataRoot.load_json(DataPacks.theme_rel("magic/spells.json"))
+	var names: Dictionary = (words as Dictionary).get("spells", {}) if words is Dictionary else {}
+	for sid: String in learned:
+		var row: Dictionary = data.spell(sid) if data != null else {}
+		if row.is_empty():
+			continue
+		var sub := String(row.get("substance", ""))
+		var nm: Variant = names.get(sid, {})
+		out.append({name = String((nm as Dictionary).get("name", sid)) if nm is Dictionary else sid, bolt = sid, touch = sid,
+			element = String(ELEMENT_OF_SUBSTANCE.get(sub, sub)), school = sub, learned = true})
+	return out
+
+
 func select_spell(player_slot: int, index: int) -> Dictionary:
-	var i := posmod(index, SPELLS.size())
+	var book := spells_of(player_slot)
+	var i := posmod(index, book.size())
 	selection[player_slot] = i
-	spell_selected.emit(player_slot, i, String(SPELLS[i].name))
-	return SPELLS[i]
+	spell_selected.emit(player_slot, i, String(book[i].name))
+	return book[i]
 
 
 func cycle_spell(player_slot: int, step := 1) -> Dictionary:
@@ -229,7 +259,8 @@ func cycle_spell(player_slot: int, step := 1) -> Dictionary:
 
 
 func spell_of(player_slot: int) -> Dictionary:
-	return SPELLS[int(selection.get(player_slot, 0))]
+	var book := spells_of(player_slot)
+	return book[posmod(int(selection.get(player_slot, 0)), book.size())]
 
 
 ## The staff tracer's colour key for the slot's spell (combat/ranged_arrow_projectile.gd SPELL_COLORS).
