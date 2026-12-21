@@ -3109,6 +3109,17 @@
    "collections": []
   },
   {
+   "id": "surfacing.wild_encounters",
+   "match": "surfacing/wild_encounters.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "themes.chronicle.calendar",
    "match": "themes/*/chronicle/calendar.json",
    "collections": []

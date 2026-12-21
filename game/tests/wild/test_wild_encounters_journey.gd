@@ -207,6 +207,19 @@ func _fight(v: LivingValley, wild: WildEncounters, r0: Dictionary, s_lo: float, 
 			seen += 1
 	_gate("WJ17", ok and ids.size() == int((e["cast"] as Dictionary)["count"]) and seen == ids.size() and String(wild.live_of(slot).get("state", "")) == "fighting",
 		"'Fight them' puts %d toll-takers on the road as bodies the player can lock on to and strike" % ids.size(), "%d of %d lockable" % [seen, ids.size()])
+	# One falls to the player's blade (the test plays the blow's result: the striking itself is the combat tests'):
+	# it is a Kill deed in Belorgard's book, as self-defence against outlaws.
+	var deeds0 := (v.session.deeds.log as Array).size()
+	if not ids.is_empty():
+		var f: Dictionary = v.combat_encounters._targets_by_id.get(String(ids[0]), {})
+		f["alive"] = false
+		f["hurt_by_slot"] = slot
+		for _i in 3:
+			await physics_frame
+	var dl: Array = v.session.deeds.log
+	var last_deed: Dictionary = dl[-1] if dl.size() > deeds0 else {}
+	_gate("WJ17b", String(last_deed.get("kind", "")) == "Kill" and String(last_deed.get("subkind", "")) == "road_highwaymen",
+		"a toll-taker struck down is a Kill deed (self-defence) in Belorgard's book", str(last_deed.get("kind", "")))
 	# Walk away down the road: the fight is left behind.
 	var p := wild.place_info(v, v.player_actor.global_position)
 	var sc := float(p.get("s", s_lo))
