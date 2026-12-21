@@ -2,7 +2,7 @@
  "format": "realm-grammar/1",
  "theme": "fantasy",
  "area": "town",
- "doc": "What the walked town says about its troubles (game/dialogue/town_talk.gd, cloud P): town.<reason>.<stage> for each TownPressure matter (siege, famine, fire, ruins, war, hunger, unrest, want, plenty) and each TownStory stage (coming, here, easing, over); town.price.<reason> for shopkeepers; town.notice.<reason>.<stage> for the notice board; town.deed.<key> for what the player did about it; town.quiet for a town with nothing wrong. Symbol names are the localisation keys. Names come from the Chronicle through the context: {town.settlement}, {town.realm}, {town.ruler}, {town.enemy}, {town.building}, {town.loss} (the speaker's kin, dead in the last 60 days); a line that needs a name the town does not have is skipped.",
+ "doc": "What the walked town says about its troubles (game/dialogue/town_talk.gd, cloud P): town.<reason>.<stage> for each TownPressure matter (siege, famine, fire, ruins, war, hunger, unrest, want, plenty) and each TownStory stage (coming, here, easing, over); town.price.<reason> for shopkeepers; town.notice.<reason>.<stage> for the notice board; town.deed.<key> for what the player did about it; town.quiet for a town with nothing wrong. Symbol names are the localisation keys. Names come from the Chronicle through the context: {town.settlement}, {town.realm}, {town.ruler}, {town.enemy}, {town.building}, {town.loss} (the speaker's kin, dead in the last 60 days); a line that needs a name the town does not have is skipped. '+rumour.body' adds rumour lines for the Chronicle's town news (ValleyDeeds.take_town_news) to rumour.json's symbol without changing that file.",
  "symbols": {
   "town.siege.coming": [
    "They say {town.enemy}'s host is on the march. Pray it's not this way.",
@@ -1668,6 +1668,232 @@
   ],
   "town.notice.title.plenty": [
    "Harvest feast"
+  ],
+  "+rumour.body": [
+   {
+    "t": "there's trouble brewing at {fact.place}, they say. Nobody's sure what yet.",
+    "when": [
+     "fact.kind == event.SituationOpened"
+    ],
+    "w": 3
+   },
+   {
+    "t": "word is something's gone wrong over at {fact.place}.",
+    "when": [
+     "fact.kind == event.SituationOpened"
+    ],
+    "w": 3
+   },
+   {
+    "t": "that business at {fact.place} is settled, they say. One way or another.",
+    "when": [
+     "fact.kind == event.SituationClosed"
+    ],
+    "w": 3
+   },
+   {
+    "t": "a caravan never came in. Bandits, or the road ate it.",
+    "when": [
+     "fact.kind == event.CaravanLost"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the carts from {fact.place} never arrived. Somebody's out a lot of money.",
+    "when": [
+     "fact.kind == event.CaravanLost"
+    ],
+    "w": 3
+   },
+   {
+    "t": "that lost caravan turned up after all. Lighter than it left, mind.",
+    "when": [
+     "fact.kind == event.CaravanRecovered"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the carts are late again. Mud, or worse.",
+    "when": [
+     "fact.kind == event.CaravanDelayed"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there's famine at {fact.place}. Folk eating bark.",
+    "when": [
+     "fact.kind == event.Famine"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they're starving over at {fact.place}. Could be us next.",
+    "when": [
+     "fact.kind == event.Famine"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the harvest is in at {fact.place}. Good year, they say.",
+    "when": [
+     "fact.kind == event.Harvest"
+    ],
+    "w": 3
+   },
+   {
+    "t": "barns are full over at {fact.place}. Lucky them.",
+    "when": [
+     "fact.kind == event.Harvest"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they're raising an army. Every lad with two arms.",
+    "when": [
+     "fact.kind == event.ArmyRaised"
+    ],
+    "w": 3
+   },
+   {
+    "t": "banners going up all over. Someone's marching somewhere.",
+    "when": [
+     "fact.kind == event.ArmyRaised"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the army's been sent home. Half of them drunk already.",
+    "when": [
+     "fact.kind == event.ArmyDisbanded"
+    ],
+    "w": 3
+   },
+   {
+    "t": "{fact.place} has fallen. New masters there now.",
+    "when": [
+     "fact.kind == event.SettlementCaptured"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they say {fact.place} was taken. Just like that.",
+    "when": [
+     "fact.kind == event.SettlementCaptured"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they sacked {fact.place}. Burned what they couldn't carry.",
+    "when": [
+     "fact.kind == event.Sacked"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the people rose up at {fact.place}. Pitchforks and all.",
+    "when": [
+     "fact.kind == event.Revolt"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there was a riot at {fact.place}. Broken heads and broken windows.",
+    "when": [
+     "fact.kind == event.Riot"
+    ],
+    "w": 3
+   },
+   {
+    "t": "it's peace, they say. Signed and sealed. For now.",
+    "when": [
+     "fact.kind == event.Peace"
+    ],
+    "w": 3
+   },
+   {
+    "t": "no rain at {fact.place} for weeks. The wells are low.",
+    "when": [
+     "fact.kind == event.Drought"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the river took the low fields at {fact.place}.",
+    "when": [
+     "fact.kind == event.Flood"
+    ],
+    "w": 3
+   },
+   {
+    "t": "sickness at {fact.place}. Keep away from travellers from there.",
+    "when": [
+     "fact.kind == event.Plague"
+    ],
+    "w": 3
+   },
+   {
+    "t": "the sickness at {fact.place} has passed, thank the heavens.",
+    "when": [
+     "fact.kind == event.PlagueEnded"
+    ],
+    "w": 3
+   },
+   {
+    "t": "they held a feast at {fact.place}. Roast pig and dancing, I heard.",
+    "when": [
+     "fact.kind == event.Feast"
+    ],
+    "w": 3
+   },
+   {
+    "t": "something came out of the woods near {fact.place}. Took sheep. Maybe more.",
+    "when": [
+     "fact.kind == event.MonsterRaid"
+    ],
+    "w": 3
+   },
+   {
+    "t": "it's getting worse out at {fact.place}. Nobody goes there after dark now.",
+    "when": [
+     "fact.kind == event.ThreatEscalated"
+    ],
+    "w": 3
+   },
+   {
+    "t": "someone cleared out that nest near {fact.place}. Good riddance.",
+    "when": [
+     "fact.kind == event.SiteCleared"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there's a bounty posted. Good coin for the right head.",
+    "when": [
+     "fact.kind == event.BountyPosted"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there's a new law. Nobody asked us, of course.",
+    "when": [
+     "fact.kind == event.PolicyEnacted"
+    ],
+    "w": 3
+   },
+   {
+    "t": "{fact.place} is growing, they say. More roofs every season.",
+    "when": [
+     "fact.kind == event.TierChange"
+    ],
+    "w": 3
+   },
+   {
+    "t": "there's a new ruler. Long may they last. Or not.",
+    "when": [
+     "fact.kind == event.Succession"
+    ],
+    "w": 3
+   }
   ]
  }
 }

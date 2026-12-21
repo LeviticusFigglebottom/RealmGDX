@@ -63,6 +63,7 @@ func _init(theme: String = "fantasy") -> void:
 	voice = D.data("dialogue/voice.json")
 	quirk_hooks = D.data("dialogue/quirk_hooks.json")
 	var dir := D.root().path_join("themes/%s/dialogue" % theme)
+	var appends: Array = []   # ["+symbol" fragments]: added to the symbol of that name once every file is read
 	# Folder list and files through the layered resolver (docs/prod/packs/DESIGN.md): a pack can add a grammar
 	# file. With nothing layered this is the same listing and the same reads as before.
 	for f in DataPacks.files_at(dir):
@@ -74,12 +75,7 @@ func _init(theme: String = "fantasy") -> void:
 		if f == "lexicon.json":
 			lexicon = d
 			continue
-		var syms: Dictionary = (d as Dictionary).get("symbols", {})
-		for k: String in syms:
-			var arr: Array = []
-			for fr in syms[k]:
-				arr.append(_norm(fr))
-			symbols[k] = arr
+		_add_symbols((d as Dictionary).get("symbols", {}), appends)
 	# A theme pack that ships its own grammar beside its manifest (game/themes/<theme>/data/dialogue: the prehistoric
 	# pack's town talk) adds its symbols over the data folder's.
 	var pack_dir := "res://themes/%s/data/dialogue" % theme
@@ -91,17 +87,29 @@ func _init(theme: String = "fantasy") -> void:
 				continue
 			var pd: Variant = DataRoot.load_json(pack_dir.path_join(f))
 			if pd is Dictionary:
-				var psyms: Dictionary = (pd as Dictionary).get("symbols", {})
-				for k: String in psyms:
-					var parr: Array = []
-					for fr in psyms[k]:
-						parr.append(_norm(fr))
-					symbols[k] = parr
+				_add_symbols((pd as Dictionary).get("symbols", {}), appends)
+	# "+name": fragments another file adds to a symbol it does not own (town.json adds rumour.body lines for the
+	# Chronicle's town news), so the owner's file stays as it is.
+	for pair: Array in appends:
+		var into: Array = symbols.get(String(pair[0]), [])
+		into.append_array(pair[1])
+		symbols[String(pair[0])] = into
 	for cat: String in LEX_CATS:
 		var m: Variant = lexicon.get(cat, {})
 		if m is Dictionary:
 			for tok: String in m:
 				_lex_index[tok] = m[tok]
+
+
+func _add_symbols(syms: Dictionary, appends: Array) -> void:
+	for k: String in syms:
+		var arr: Array = []
+		for fr in syms[k]:
+			arr.append(_norm(fr))
+		if k.begins_with("+"):
+			appends.append([k.substr(1), arr])
+		else:
+			symbols[k] = arr
 
 
 static func _norm(fr: Variant) -> Dictionary:
