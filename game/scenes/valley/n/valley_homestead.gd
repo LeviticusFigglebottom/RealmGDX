@@ -599,6 +599,7 @@ func table_choices(slot: int) -> Array:
 						parts.append("%d %s" % [int(bill[g2]), word(g2)])
 				out.append({"id": "plan:" + pid, "text": word("plan_choice", {"name": word(pid), "fee": int(pd.get("fee", 0))}),
 					"enabled": have >= int(pd.get("fee", 0)), "hint": word("plan_hint", {"bill": ", ".join(parts), "labour": wage, "days": days})})
+			out.append({"id": "camp", "text": word("camp"), "enabled": true, "hint": word("camp_hint")})
 		"building":
 			var st: Dictionary = state[slot]
 			var plan_id := String(st["plan"])
@@ -613,13 +614,15 @@ func table_choices(slot: int) -> Array:
 				out.append({"id": "carry:" + g, "text": word("carry", {"good": word(g), "n": mini(carry, want)}), "enabled": carry > 0,
 					"hint": word("carry_hint", {"have": carry, "want": want})})
 				var each := s.surfaces.buy_price(StringName(g)) if s != null else 99
-				var afford := mini(want, have / maxi(1, each))
+				var avail := market_has(g)
+				var afford := mini(mini(want, avail), have / maxi(1, each))
 				out.append({"id": "buy:" + g, "text": word("buy_good", {"good": word(g), "n": maxi(afford, 0), "cost": afford * each}),
-					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each})})
+					"enabled": afford > 0, "hint": word("buy_good_hint", {"each": each}) if avail > 0 else word("market_out", {"good": word(g)})})
 			if int(st.get("paid_stage", -1)) != stg:
 				var wage := stage_wage(plan_id, stg)
 				out.append({"id": "hire", "text": word("hire", {"next": word("next_stage_%d" % (stg + 1)), "wage": wage}),
 					"enabled": have >= wage, "hint": word("hire_hint")})
+			out.append({"id": "camp", "text": word("camp"), "enabled": true, "hint": word("camp_hint")})
 		"home":
 			var biz := business(slot)
 			if not biz.is_empty():
@@ -629,6 +632,11 @@ func table_choices(slot: int) -> Array:
 				var n := mini(_goods(slot, good), int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)))
 				out.append({"id": "stock", "text": word("stock", {"good": word(good), "n": n}), "enabled": n > 0,
 					"hint": word("stock_hint", {"units": units})})
+				var s2 := _session()
+				var each := s2.surfaces.buy_price(StringName(good)) if s2 != null else 99
+				var nb := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good)), have / maxi(1, each))
+				out.append({"id": "buy_stock", "text": word("buy_stock", {"good": word(good), "n": nb, "cost": nb * each}), "enabled": nb > 0,
+					"hint": word("buy_good_hint", {"each": each})})
 				var band := price_band(slot)
 				var price := int(biz.get("unit_price_cp", 0))
 				var step := int((cfg().get("shop", {}) as Dictionary).get("price_step", 1))
@@ -683,12 +691,20 @@ func missing(slot: int) -> Dictionary:
 	return out
 
 
+## What Belorgard's market has of `good` today (its stock follows the Chronicle's price board each day).
+func market_has(good: String) -> int:
+	var s := _session()
+	if s == null or s.surfaces == null:
+		return 0
+	return int(s.surfaces.market.stock.get(StringName(good), 0))
+
+
 static func shop_good(kind: String) -> String:
 	return String(((cfg().get("shop", {}) as Dictionary).get("goods", {}) as Dictionary).get(kind, "grain"))
 
 
-## The town stalls' price for a unit of what the shop sells (the sim's base for the kind, scaled by today's market
-## price of its good), and the band the shop's price may move in (economy.price_band around it).
+## The town stalls' price for a unit of what the shop sells (the sim's fair price for the kind: its base, half of it
+## following today's market price of its good), and the band the shop's price may move in (economy.price_band around it).
 func price_band(slot: int) -> Dictionary:
 	var biz := business(slot)
 	var kind := String(biz.get("kind", "bakery"))
@@ -697,7 +713,8 @@ func price_band(slot: int) -> Dictionary:
 	var s := _session()
 	var base_g := int(ValleySurfaces.BASE_PRICES.get(good, 12))
 	var now_g := s.surfaces.buy_price(good) if s != null else base_g
-	var town := maxi(1, roundi(float(int(bdef.get("base_price_cp", 10))) * float(now_g) / float(maxi(1, base_g))))
+	# the sim's own fair price for the kind at today's index of its good (HomesteadBusinessSim.tick_business_day)
+	var town := maxi(1, roundi(float(int(bdef.get("base_price_cp", 10))) * (0.5 + 0.5 * float(now_g) / float(maxi(1, base_g)))))
 	var band := clampf(float(RankPrivileges.knob(s, "economy.price_band", 4.0)), 1.0, 8.0) if s != null else 4.0
 	return {"town": town, "lo": maxi(1, ceili(float(town) / band)), "hi": maxi(1, floori(float(town) * band)), "band": band}
 
@@ -747,7 +764,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			if phase(slot) != "building" or want2 <= 0:
 				return {"ok": false, "error": "nothing"}
 			var each := s.surfaces.buy_price(StringName(arg))
-			var n2 := mini(want2, _coin(slot) / maxi(1, each))
+			var n2 := mini(mini(want2, market_has(arg)), _coin(slot) / maxi(1, each))
 			if n2 <= 0:
 				return {"ok": false, "error": "short", "line": word("short")}
 			var g0 := _goods(slot, arg)
@@ -786,6 +803,21 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 			return {"ok": true, "line": word("furnished", {"item": word(item)})}
 		"sleep":
 			return sleep_at_home(slot)
+		"camp":
+			return sleep_at_home(slot, true)
+		"buy_stock":
+			var biz3 := business(slot)
+			if biz3.is_empty():
+				return {"ok": false, "error": "no_shop"}
+			var good3 := shop_good(String(biz3["kind"]))
+			var each3 := s.surfaces.buy_price(StringName(good3))
+			var n4 := mini(mini(int((cfg().get("shop", {}) as Dictionary).get("stock_max_per_visit", 10)), market_has(good3)), _coin(slot) / maxi(1, each3))
+			if n4 <= 0:
+				return {"ok": false, "error": "short", "line": word("short")}
+			s.surfaces.submit(slot, &"buy", {source = &"market", good = StringName(good3), qty = n4})
+			s.surfaces.flush()
+			_reconcile(slot)
+			return choose(slot, "stock")
 		"open_shop":
 			if phase(slot) != "home" or not business(slot).is_empty():
 				return {"ok": false, "error": "nothing"}
@@ -838,16 +870,21 @@ func _add_pile(slot: int, good: String, n: int) -> void:
 
 ## A night in the slot's own bed: the &"rest" outcome without an inn's lease (ValleySurfaces.rest_at_home), then the
 ## living clock runs to first light (ValleyOrientation.after_rest), as the Flagon's rest does, and the journey saves.
-func sleep_at_home(slot: int) -> Dictionary:
+## `camp` true: a night rolled in a blanket on the slot's own plot while it is being built (no bed needed).
+func sleep_at_home(slot: int, camp := false) -> Dictionary:
 	var s := _session()
 	var furn: Dictionary = home(slot).get("furnishings", {})
-	if s == null or phase(slot) != "home" or String(furn.get("bed", "")) == "":
+	if s == null:
+		return {"ok": false, "error": "no_session"}
+	if camp and not (phase(slot) in ["plans", "building"]):
+		return {"ok": false, "error": "no_plot"}
+	if not camp and (phase(slot) != "home" or String(furn.get("bed", "")) == ""):
 		return {"ok": false, "error": "no_bed"}
 	var before := int(s.surfaces.player_state(slot).get("rest_count", 0))
-	var r: Dictionary = s.surfaces.rest_at_home(slot, &"homestead", 8)
+	var r: Dictionary = s.surfaces.rest_at_home(slot, &"plot" if camp else &"homestead", 8)
 	if not bool(r.get("ok", false)):
 		return {"ok": false, "error": String(r.get("reason", "rest"))}
-	var res := {"ok": true, "line": word("slept")}
+	var res := {"ok": true, "line": word("camped" if camp else "slept")}
 	if host != null and slot == _slot():
 		res["clock"] = ValleyOrientation.after_rest(host, before)
 		if host.has_method(&"request_valley_autosave"):
@@ -1126,7 +1163,7 @@ func _on_card_choice(choice_id: String) -> void:
 		return
 	var out := choose(_card_slot, choice_id)
 	var line := String(out.get("line", ""))
-	if choice_id == "sleep" and bool(out.get("ok", false)):
+	if choice_id in ["sleep", "camp"] and bool(out.get("ok", false)):
 		_card.dismiss()
 		_toast(line)
 		return
