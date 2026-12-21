@@ -3087,7 +3087,8 @@
       "owner_decision": 3,
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -3903,7 +3904,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -4635,7 +4637,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -4676,7 +4679,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd"
+        "res://tests/config_live/test_config_live_wave10_culture_biomes_world.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
@@ -5139,7 +5143,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7a_world_systems.gd"
+        "res://tests/config_live/test_config_live_wave7a_world_systems.gd",
+        "res://tests/config_live/test_config_live_road_sims.gd"
       ]
     },
     {
