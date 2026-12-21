@@ -47,7 +47,8 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 //   1. Leagues: when a realm holds kLeagueFear of the world's towns, its smaller neighbours band together against it
 //      (OP_LEAGUE, EK_ALLIANCE_CALL naming the threat), by their rulers' temper and grudges: they send men to each
 //      other's walls when it besieges one of them (intent_army), weigh their joint strength when they make war on
-//      it, and call each other to its wars once together they outnumber it. Loop back: a league forms against
+//      it, and call each other to its wars once together they outnumber it; a feared realm's own towns rise more
+//      often (OP_UPRISING, by the square of its share). Loop back: a league forms against
 //      WHOEVER grows, the riser included, and disbands once the threat falls under kLeagueEase.
 //   2. A conquest's momentum (apply.cpp OP_SIEGE): the town's share of the loser's treasury (it pays the next host)
 //      and a lift to the victor's legitimacy (a wider court, war more likely through 3) that tapers to nothing as
@@ -375,6 +376,14 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (rc.chance(p)) c.emit(OP_JOIN_COLONY, cand);
         }
     }
+    // Roads up, the loop back on whoever rose: a feared realm's towns take heart from its rivals and rise more often,
+    // by twice the square of its share over kLeagueFear (twice at the fear, eight times at 0.8). It bites even when
+    // no rival is left to call a league (a league needs two).
+    fx feared = FX_ONE;
+    if (living) {
+        const fx mine = town_share(w, f.id, held);
+        if (mine >= kLeagueFear) { fx r = fx_div(mine, kLeagueFear); feared = fx_mul(fx_from_int(2), fx_mul(r, r)); }
+    }
     if (w.P.politics_v2 && f.settlements.size() >= 2) {
         // v2: a town held against its grain may rise and declare itself free (OP_UPRISING): towns of another
         // culture, unquiet towns and cities far from the court, more often when the crown's cohesion is low.
@@ -387,6 +396,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             fx p = fx_mul(F(25, 100000), fx_sub(FX_ONE, fx_mul(F(8, 10), coh)));
             if (strong) p = fx_mul(p, F(20, 100));
             if (over > F(8, 10)) p = fx_mul(p, fx_mul(fx_from_int(3), fx_mul(over, over)));   // near or past the cap
+            if (feared != FX_ONE) p = fx_mul(p, feared);
             p = fx_mul(p, fx_add(FX_ONE, fx_mul(fx_from_int(2), s.unrest)));
             if (s.culture != f.culture) p = fx_mul(p, fx_from_int(2));
             if (s.tier >= 2) p = fx_mul(p, F(3, 2));

@@ -776,7 +776,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             u32 held = 0;
             for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += (u32)g.settlements.size();
             const fx share = FXR((i64)w.faction(owner).settlements.size(), held ? held : 1);
-            fx lift = fx_mul(rebel ? kMomentumLift * 4 : kMomentumLift, fx_max(0, fx_sub(FX_ONE, fx_div(share, kMomentumCeiling))));
+            fx lift = fx_mul(rebel ? kMomentumLift * 2 : kMomentumLift, fx_max(0, fx_sub(FX_ONE, fx_div(share, kMomentumCeiling))));
             if (faction_alive(w, loser) && w.faction(loser).treasury > 0) {
                 const u32 tp = w.settlement(sid).population, lp = w.realm_population(loser) + tp;
                 const fxl take = fxl_mul(w.faction(loser).treasury, FXR(tp, lp ? lp : 1));
