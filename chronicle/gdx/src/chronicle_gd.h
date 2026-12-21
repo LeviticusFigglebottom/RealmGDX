@@ -69,6 +69,13 @@ public:
     bool submit_tax(int64_t actor_id, int64_t slot, int64_t realm_id, int64_t paid_cp, int64_t outcome, int64_t settlement_id, int64_t client_seq);
     Array tax_rejections(int64_t since_index) const;
     Dictionary realm_standing(int64_t realm_id, int64_t person_id) const;
+    // Plots against a ruler (OP_P_PLOT, SIM_CONTRACT §20.12; chronicle/src/players.cpp). Journaled like every player command.
+    bool submit_plot(int64_t actor_id, int64_t slot, int64_t action, int64_t target_id, int64_t amount_cp, int64_t client_seq);
+    Dictionary plot_check(int64_t actor_id, int64_t action, int64_t target_id, int64_t amount_cp) const;
+    Dictionary plot_state(int64_t actor_id) const;
+    Array plot_targets(int64_t actor_id, int64_t action, int64_t amount_cp) const;
+    Array plot_rejections(int64_t since_index) const;
+    PackedStringArray plot_actions() const;
     PackedStringArray directive_kinds() const;
     int64_t event_count() const;
     Array events_since(int64_t index, double min_importance, bool major_only) const;

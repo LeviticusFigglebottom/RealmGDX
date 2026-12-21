@@ -157,6 +157,7 @@ EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
 void apply_command(World& w, const Command& c, const i64* ext) {
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
+    if (c.op == OP_P_PLOT) { apply_player_plot(w, c); return; }
     if (c.op >= OP_P_DIRECTIVE) { apply_directive(w, c); return; }
     if (c.op != OP_UPRISING) {                                    // OP_UPRISING (v2 politics) is applied below
         if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
@@ -450,7 +451,13 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         Situation& s = w.situation(c.target);
         EntityId f = c.issuer, lid = s.wanting[0];
         if (s.state != SS_OPEN || s.subjects[0] != f || !faction_alive(w, f)) return;
-        EventId ev = w.emit(EK_PLOT_REVEALED, w.person(lid).residence, {{f, AR_AGENT}, {lid, AR_VICTIM}}, s.event, 0, FX_ONE, F(6, 10));
+        EventId ev = w.emit(EK_PLOT_REVEALED, w.person(lid).residence, {{f, AR_AGENT}, {lid, AR_VICTIM}}, s.event, c.cause, FX_ONE, F(6, 10));
+        if (c.a[1]) {                                            // a player's plot (§20.12): who told, and how it came out
+            Event& re = w.events.back();
+            re.actors[2] = Actor{(EntityId)c.a[1], AR_WITNESS};
+            re.subkind = (TagId)c.a[2];
+            if (w.is_player((EntityId)c.a[1])) re.flags |= EF_PLAYER;
+        }
         std::vector<EntityId> members;
         EntityId plot_id = s.id;
         w.each_faction_living(f, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
@@ -461,6 +468,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             Person& p = w.person(m);
             if (ruler) w.set_opinion(p, ruler, (i16)std::max<i32>(-1000, w.opinion(p, ruler) - 150));
         }
+        if (plot_reveal_players(w, f, plot_id, ev, members, lid)) return;   // players.cpp: a player's fate goes by standing
         if (c.a[0]) {                                            // the gallows (a dark, remembered event)
             EventId ex = w.emit(EK_EXECUTION, w.faction(f).capital, {{lid, AR_VICTIM}, {ruler, AR_AGENT}}, ev, 0, FX_ONE, F(6, 10),
                                 0, 0, EF_GORE);

@@ -110,6 +110,8 @@ bool parse_nudge(const std::string& s, JournalEntry& e) {
 //          cmd <seq> travel <s> | cmd <seq> buy <s> <good> <n> | cmd <seq> pay <person> <coin> | cmd <seq> rest
 //          cmd <seq> as <person> ...  (forged actor: must be rejected)  | deed <seq> <kind> <target>
 //          cmd <seq> directive <kind 1..5> [settlement] (the realm the actor is sworn to)   refs also: ruler_s<N>, enemy_s<N>
+//          cmd <seq> plot <action> [person] [amount] (OP_P_PLOT on the realm the actor is sworn to; action = start | join |
+//              back | win_persuade | win_pay | strike | revolt | expose | leave)   refs also: lord_s<N>, claimant_s<N>, court_s<N>
 struct PlayerLine { Tick when = 0; u32 line = 0; std::vector<std::string> tok; };
 Tick parse_when(const std::string& t) {
     if (t.empty()) return 0;
@@ -181,6 +183,32 @@ i64 player_ref(const World& w, u8 slot, const std::string& t) {
                 const u64 cand = (u64)w.settlements[j].id;
                 if (!best || cand < best) best = cand;
             }
+        return (i64)best;
+    }
+    if (t.rfind("lord_s", 0) == 0 || t.rfind("claimant_s", 0) == 0 || t.rfind("court_s", 0) == 0) {
+        // Plots (§20.12), in the realm of settlement N: lord_s = its most famous office holder other than the ruler and
+        // heir (a great lord to adopt with join); claimant_s = the person a plot may name as claimant, not of the ruler's
+        // blood, most willing to stand (plot_approach_odds; lowest id on a tie); court_s = the officer in no plot, not the
+        // ruler, the heir, the actor or kin, most willing to be won (as a player reading the odds would choose).
+        const size_t us = t.find("_s");
+        const EntityId sid = make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + us + 2));
+        if (id_index(sid) >= w.settlements.size()) return 0;
+        const EntityId f = w.settlement(sid).owner;
+        if (!f || !(w.faction(f).flags & FF_ALIVE) || !w.faction(f).leader) return 0;
+        const Faction& fa = w.faction(f);
+        const Person& r = w.person(fa.leader);
+        const PlayerSlot* me = w.slot_row(slot);
+        const EntityId self = me ? me->person : 0;
+        auto kin = [&](const Person& n) { return n.spouse == r.id || n.parent == r.id || r.parent == n.id || (n.parent && n.parent == r.parent); };
+        EntityId best = 0; fx bf = FX_MIN;
+        w.each_faction_living(f, [&](const Person& p) {
+            if (!(p.flags & PF_ALIVE) || p.liege != f || p.id == fa.leader || p.id == self || (p.flags & PF_PLAYER) || p.role == ROLE_CHILD) return;
+            if (t[0] == 'l') { if (p.office && p.id != fa.heir && (p.fame > bf || !best)) { bf = p.fame; best = p.id; } return; }
+            const bool claim = t[0] == 'c' && t[1] == 'l';
+            if (kin(p) || (claim ? !plot_claimant_ok(w, f, p.id) : (p.plot || p.id == fa.heir || !(p.office || p.role == ROLE_NOBLE || p.role == ROLE_OFFICIAL)))) return;
+            const fx a = self ? plot_approach_odds(w, self, f, p.id, claim ? (u8)PA_BACK : (u8)PA_WIN_PERSUADE, 0).accept : 0;
+            if (!best || a > bf) { bf = a; best = p.id; }
+        });
         return (i64)best;
     }
     if (t.rfind("sit", 0) == 0) return (i64)make_id(T_SITUATION, (u64)std::atoll(t.c_str() + 3));
@@ -275,6 +303,14 @@ bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
         if ((!f || id_type(f) != T_FACTION) && me && w.person_exists(me) && w.person(me).residence) f = w.settlement(w.person(me).residence).owner;
         pc.args[0] = (i64)f; pc.args[1] = std::atoll(arg(k + 1).c_str());
         pc.args[2] = pl.tok.size() > k + 2 ? player_ref(w, slot, arg(k + 2)) : 0;
+    }
+    else if (op == "plot") {                            // plot <action> [person] [amount]: the realm the actor is sworn to
+        pc.op = OP_P_PLOT;
+        const EntityId me = (EntityId)pc.actor_id;
+        pc.args[0] = me && w.person_exists(me) ? (i64)w.person(me).liege : 0;
+        for (u8 a = 1; a < PA_COUNT; ++a) if (arg(k + 1) == plot_action_token(a)) pc.args[1] = a;
+        pc.args[2] = pl.tok.size() > k + 2 ? player_ref(w, slot, arg(k + 2)) : 0;
+        pc.args[3] = std::atoll(arg(k + 3).c_str());
     }
     else return false;
     ch.submit_command(pc, pl.when);
