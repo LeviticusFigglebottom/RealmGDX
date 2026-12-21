@@ -244,6 +244,10 @@ $godotSuites = @(
     @{ Name = "test_core_init_counts"; Script = "res://scenes/tests/test_core_init_counts.gd" },
     # B2 cloud X: the life systems' hook into the walked valley's interact key, from New Journey (about 1 min).
     @{ Name = "test_valley_life_hook"; Script = "res://tests/life/test_valley_life_hook.gd" },
+    # Cloud Y part 1: the wild encounter director, pure and headless (world facts -> kinds, pacing mean and bounds).
+    @{ Name = "test_wild_director"; Script = "res://tests/wild/test_wild_director.gd" },
+    # Cloud Y part 1: an encounter on the road from New Journey by player commands (walk, prompt, card, trace, save).
+    @{ Name = "test_wild_encounters_journey"; Script = "res://tests/wild/test_wild_encounters_journey.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed

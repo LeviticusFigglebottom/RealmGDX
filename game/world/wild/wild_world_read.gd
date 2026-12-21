@@ -6,7 +6,7 @@ extends RefCounted
 ##                  caravans in transit, the home settlement's unrest, famine and garrison, lairs within reach
 ##                  (and which kinds: bandit camps, barrows, dens);
 ##   the hour       the valley clock's hour (night), the Chronicle's season, the weather (storm, fog);
-##   the player     purse, standing / fame / infamy in the realm that holds the place (FactionLedger), best weapon
+##   the player     money carried, standing / fame / infamy in the realm that holds the place (FactionLedger), best weapon
 ##                  skill, and what this slot did on the road lately (WildEncounterLog traces);
 ##   the place      the road and its class, a crossroads, the biomes of the road and the hamlet, whether a beast or
 ##                  a spirit of data/monsters could be here at all (WildEncounterDirector.monster_pool).
@@ -28,8 +28,6 @@ const NAME_SATURATES := 200.0
 const GARRISON_FULL := 120.0
 ## Caravans in transit at which the roads are as busy as they get.
 const CARAVANS_FULL := 24.0
-const LAIR_BANDIT := ["bandit_camp", "cliff_dwellings", "outlaw_camp"]
-const LAIR_BARROW := ["barrow", "crossroads", "gibbet", "necropolis"]
 
 
 ## `place`: {road, klass, on_road, crossroads, in_town} from WildEncounters (fast travel passes on_road only).
@@ -89,7 +87,7 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 		valley_sid = int((locs as Dictionary)[slot])
 	names["home"] = String(session.call(&"settlement_name", valley_sid)) if session != null and session.has_method(&"settlement_name") else "the town"
 	var lair_pois: Array = []
-	_read_chronicle(ch, valley_sid, float(p.get("reach_km", 60.0)), tick, session, f, names, lair_pois)
+	_read_chronicle(ch, valley_sid, float(p.get("reach_km", 60.0)), tick, session, f, names, lair_pois, d.get("lair_kinds", {}) as Dictionary)
 	ctx["lair_pois"] = lair_pois
 	# The player.
 	_read_player(session, slot, f)
@@ -97,10 +95,11 @@ static func read(session: Object, slot: int, place: Dictionary, clock: Dictionar
 		f["trace_" + t] = clampf(float(traces.get(t, 0)) / 2.0, 0.0, 1.0)
 	# What could be met here at all (data/monsters).
 	var kinds: Dictionary = d.get("kinds", {})
-	var beast_filter: Dictionary = ((kinds.get("beast_on_kill", {}) as Dictionary).get("cast", {}) as Dictionary).get("monster", {"families": ["beast"]})
-	var spirit_filter: Dictionary = ((kinds.get("ghost", {}) as Dictionary).get("cast", {}) as Dictionary).get("monster", {"families": ["spirit", "undead"]})
-	f["beasts_near"] = clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(beast_filter, ctx)) / 3.0, 0.0, 1.0)
-	f["spirits_near"] = clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(spirit_filter, ctx)) / 2.0, 0.0, 1.0)
+	# The beast and the dead kinds' own cast filters (the doc's), so "near" means "this kind could be cast here".
+	var beast_filter: Dictionary = ((kinds.get("beast_on_kill", {}) as Dictionary).get("cast", {}) as Dictionary).get("monster", {})
+	var spirit_filter: Dictionary = ((kinds.get("ghost", {}) as Dictionary).get("cast", {}) as Dictionary).get("monster", {})
+	f["beasts_near"] = 0.0 if beast_filter.is_empty() else clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(beast_filter, ctx)) / 3.0, 0.0, 1.0)
+	f["spirits_near"] = 0.0 if spirit_filter.is_empty() else clampf(WildEncounterDirector.pool_weight(WildEncounterDirector.monster_pool(spirit_filter, ctx)) / 2.0, 0.0, 1.0)
 	return {"facts": f, "ctx": ctx}
 
 
@@ -119,7 +118,8 @@ static func _dist_m(a: Dictionary, b: Dictionary) -> float:
 	return Vector2(float(int(a.get("x", 0)) - int(b.get("x", 0))), float(int(a.get("z", 0)) - int(b.get("z", 0)))).length() / VOX_PER_M
 
 
-static func _read_chronicle(ch: Object, valley_sid: int, reach_km: float, tick: int, session: Object, f: Dictionary, names: Dictionary, lair_pois: Array) -> void:
+static func _read_chronicle(ch: Object, valley_sid: int, reach_km: float, tick: int, session: Object, f: Dictionary, names: Dictionary,
+		lair_pois: Array, lair_kinds: Dictionary) -> void:
 	for k: String in ["war", "armies_near", "army_morale_low", "famine_near", "siege_near", "captured_near", "refugees_recent",
 			"caravans_transit", "home_unrest", "home_famine", "patrol_strength", "lairs_near", "bandit_lairs_near", "barrows_near"]:
 		f[k] = 0.0
@@ -208,16 +208,16 @@ static func _read_chronicle(ch: Object, valley_sid: int, reach_km: float, tick: 
 		var poi := String(l.get("poi", ""))
 		if poi != "" and not (poi in lair_pois):
 			lair_pois.append(poi)
-		if poi in LAIR_BANDIT:
+		if poi in (lair_kinds.get("outlaws", []) as Array):
 			f["bandit_lairs_near"] = 1.0
-		if poi in LAIR_BARROW:
+		if poi in (lair_kinds.get("graves", []) as Array):
 			f["barrows_near"] = 1.0
 	lair_pois.sort()
 	f["lairs_near"] = clampf(float(lairs) / 4.0, 0.0, 1.0)
 
 
 static func _read_player(session: Object, slot: int, f: Dictionary) -> void:
-	f["purse"] = 0.0
+	f["money_cp"] = 0.0
 	f["fame"] = 0.0
 	f["infamy"] = 0.0
 	f["fame_raw"] = 0.0
@@ -227,7 +227,7 @@ static func _read_player(session: Object, slot: int, f: Dictionary) -> void:
 		return
 	var sf: Variant = session.get(&"surfaces")
 	if sf is Object and sf != null and (sf as Object).call(&"has_player", slot):
-		f["purse_cp"] = float((sf as Object).call(&"coin_of", slot))
+		f["money_cp"] = float((sf as Object).call(&"coin_of", slot))  # theme-lint: ok (existing one-purse API name)
 	var rv := ValleyRankVerbs.of(session) if session is ValleySession else null
 	if rv != null:
 		var r: Dictionary = rv.rep(slot)

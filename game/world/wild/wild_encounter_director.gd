@@ -22,7 +22,6 @@ extends RefCounted
 
 const DOC_PATH := "surfacing/wild_encounters.json"
 const SPECIES_PATH := "monsters/species.json"
-const SPECIES_NAMES_PATH := "themes/fantasy/monsters/species.json"
 const STREAM := RealmRng.STREAM_TRV_ENCOUNTER
 ## Salts that keep the director's draws apart from the fast-travel roll on the same stream (which keys by settlement).
 const SALT_DUE := 0x57494C44        # "WILD"
@@ -55,8 +54,7 @@ static func species_doc() -> Dictionary:
 
 static func species_names() -> Dictionary:
 	if _names_cache.is_empty():
-		var d: Variant = DataRoot.load_json(SPECIES_NAMES_PATH)
-		_names_cache = ((d as Dictionary).get("species", {}) as Dictionary) if d is Dictionary else {}
+		_names_cache = ThemeData.table("monsters/species.json").get("species", {}) as Dictionary
 	return _names_cache
 
 
@@ -248,7 +246,7 @@ static func pick_species(pool: Array, world_seed: int, slot: int, n: int) -> Str
 	return String((pool[i] as Array)[0])
 
 
-## The species' theme name {name, plural} (data/themes/fantasy/monsters/species.json), the id spelled out otherwise.
+## The species' theme name {name, plural} (the active theme's monsters/species.json), the id spelled out otherwise.
 static func species_words(id: String) -> Dictionary:
 	var n: Dictionary = species_names().get(id, {})
 	var nm := String(n.get("name", id.replace("_", " ").capitalize()))
@@ -279,9 +277,9 @@ static func cast(d: Dictionary, kind: String, ctx: Dictionary, world_seed: int, 
 
 # ------------------------------------------------------------------ outcomes (pure parts)
 
-## Resolves an amount spec ({pct, min, max}) against the purse.
-static func amount(spec: Dictionary, purse: int) -> int:
-	return clampi(int(roundf(float(maxi(0, purse)) * float(spec.get("pct", 0.0)))), int(spec.get("min", 0)), int(spec.get("max", 0)))
+## Resolves an amount spec ({pct, min, max}) against the money the player carries.
+static func amount(spec: Dictionary, money: int) -> int:
+	return clampi(int(roundf(float(maxi(0, money)) * float(spec.get("pct", 0.0)))), int(spec.get("min", 0)), int(spec.get("max", 0)))
 
 
 ## The chance a choice with `odds` comes off: base + fame/infamy/skill/count terms, clamped 0.05..0.95 (no sure

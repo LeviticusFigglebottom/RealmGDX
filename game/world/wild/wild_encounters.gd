@@ -9,8 +9,8 @@ extends RefCounted
 ##                    encounter is placed pacing.place_ahead_m ahead along the road the player walks (or ahead of
 ##                    him in the wild), with placeholder bodies when the valley draws (never headless).
 ##   interact         "[E] Speak with the toll-takers" (the kind's prompt) opens the card: the scene, the facts
-##                    (purse, their number, the hour), 3-5 choices with their price and risk in the hint.
-##   a choice         money (the one purse), time (the Chronicle runs on: ValleyDeeds.advance_minutes), wounds,
+##                    (money carried, their number, the hour), 3-5 choices with their price and risk in the hint.
+##   a choice         money (the one ledger of it), time (the Chronicle runs on: ValleyDeeds.advance_minutes), wounds,
 ##                    goods, standing with the realm that holds the place (FactionLedger via
 ##                    ProgressionWorld.dispatch_deed), a deed in Belorgard's PersonStore (ValleyDeeds.record, told to
 ##                    the watch captain, the innkeeper or the priest, so the law and the town's talk answer), a
@@ -224,10 +224,10 @@ func _vars(lv: Node, kind: String, spec: Dictionary, c: Dictionary, read: Dictio
 	v["count_word"] = _count_word(count)
 	v["people"] = String(spec.get("who", kind))
 	v["who"] = String(spec.get("who", kind))
-	v["coin"] = String(w.get("coin_word", "coppers"))
-	var purse := purse_of(s, _slot(lv))
+	v["money"] = String(w.get("money_word", ""))
+	var money := money_of(s, _slot(lv))
 	for a: Variant in (spec.get("amounts", {}) as Dictionary).keys():
-		v[String(a)] = WildEncounterDirector.amount((spec["amounts"] as Dictionary)[a], purse)
+		v[String(a)] = WildEncounterDirector.amount((spec["amounts"] as Dictionary)[a], money)
 	for key: String in ["species", "quarry"]:
 		var sid := String(c.get(key if key == "quarry" else "monster", ""))
 		if sid == "":
@@ -441,7 +441,7 @@ func _tick_live(lv: Node, slot: int, pos: Vector3, now: float) -> void:
 		"fighting":
 			_tick_fight(lv, slot, e, pos)
 		_:
-			if dist > float(p.get("leave_behind_m", 120.0)) or now - float(e.get("done_min", now)) > float(p.get("corpse_min", 30.0)):
+			if dist > float(p.get("done_clear_m", 40.0)) or now - float(e.get("done_min", now)) > float(p.get("corpse_min", 30.0)):
 				_clear(lv, slot)
 
 
@@ -482,20 +482,20 @@ func open_card(lv: Node) -> Dictionary:
 	var tx: Dictionary = spec.get("texts", {})
 	var w: Dictionary = WildEncounterDirector.doc().get("words", {})
 	var v: Dictionary = e["vars"]
-	var purse := purse_of(s, slot)
+	var money := money_of(s, slot)
 	var choices: Array = []
 	for c_v: Variant in spec.get("choices", []):
 		var c: Dictionary = c_v
 		var ok := true
 		var need: Dictionary = c.get("needs", {})
-		if need.has("purse") and purse < int(v.get(String(need["purse"]), 0)):
+		if need.has("money") and money < int(v.get(String(need["money"]), 0)):
 			ok = false
 		choices.append({"id": String(c["id"]), "text": WildEncounterDirector.fill(String(c.get("label", c["id"])), v), "enabled": ok,
 			"hint": WildEncounterDirector.fill(String(c.get("hint", "")), v)})
 	var facts: Array = [
 		{"k": String(w.get("fact_road", "Where")), "v": String(v.get("road", ""))},
 		{"k": String(w.get("fact_number", "Their number")), "v": str(int(v.get("count", 1)))},
-		{"k": String(w.get("fact_purse", "Your purse")), "v": "%d %s" % [purse, String(v.get("coin", ""))]},
+		{"k": String(w.get("fact_money", "")), "v": "%d %s" % [money, String(v.get("money", ""))]},
 		{"k": String(w.get("fact_hour", "The hour")), "v": "%02d:%02d" % [int(hour_of(lv)), int(fmod(hour_of(lv), 1.0) * 60.0)]},
 	]
 	_ensure_card(lv, slot)
@@ -532,8 +532,8 @@ func choose(lv: Node, choice_id: String) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var v: Dictionary = e["vars"]
 	var need: Dictionary = c.get("needs", {})
-	if need.has("purse") and purse_of(s, slot) < int(v.get(String(need["purse"]), 0)):
-		return {"ok": false, "error": "the purse is too light"}
+	if need.has("money") and money_of(s, slot) < int(v.get(String(need["money"]), 0)):
+		return {"ok": false, "error": "not enough money"}
 	if _card != null and is_instance_valid(_card) and _card.is_open():
 		_card.dismiss()
 	var eff := _base_effects(c)
@@ -562,25 +562,25 @@ static func _base_effects(c: Dictionary) -> Dictionary:
 	return eff
 
 
-## Money, wounds, goods, standing, the law, time. Returns {ok, purse_delta, hp_delta, standing, law, minutes, text}.
+## Money, wounds, goods, standing, the law, time. Returns {ok, money_delta, hp_delta, standing, law, minutes, text}.
 func apply_effects(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Dictionary) -> Dictionary:
 	var s: Object = lv.get(&"session")
 	var v: Dictionary = e["vars"]
-	var out := {"ok": true, "kind": String(e["kind"]), "choice": choice_id, "purse_delta": 0, "hp_delta": 0, "standing": {}, "law": {}, "minutes": 0}
+	var out := {"ok": true, "kind": String(e["kind"]), "choice": choice_id, "money_delta": 0, "hp_delta": 0, "standing": {}, "law": {}, "minutes": 0}
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	var has_p: bool = sf != null and bool(sf.call(&"has_player", slot))
 	# Money.
-	var pd := _amount_of(eff.get("purse", 0), v)
+	var pd := _amount_of(eff.get("money", 0), v)
 	if pd != 0 and has_p:
-		var before := int(sf.call(&"coin_of", slot))
-		var after := int(sf.call(&"credit_coin", slot, pd))
-		out["purse_delta"] = after - before
-		var purse_obj: Variant = s.get(&"purse")
-		if purse_obj is Object and purse_obj != null:
-			(purse_obj as Object).call(&"reconcile", slot)
+		var before := int(sf.call(&"coin_of", slot))  # theme-lint: ok (existing one-purse API name)
+		var after := int(sf.call(&"credit_coin", slot, pd))  # theme-lint: ok (existing one-purse API name)
+		out["money_delta"] = after - before
+		var mirror: Variant = s.get(&"purse")  # theme-lint: ok (existing one-purse API name)
+		if mirror is Object and mirror != null:
+			(mirror as Object).call(&"reconcile", slot)
 		var dl: Object = s.get(&"deeds")
 		if dl != null and dl.get(&"store") != null:
-			dl.call(&"adopt_purse", slot)          # the people's ledger follows the purse; this is not their coin moving
+			dl.call(&"adopt_purse", slot)  # theme-lint: ok (existing one-purse API name)
 	# Wounds.
 	var hd := int(eff.get("hp", 0))
 	if hd != 0 and has_p:
@@ -656,7 +656,7 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	var rum := WildEncounterDirector.fill(String(eff.get("rumour", "")), v)
 	out["text"] = text
 	out["rumour"] = rum
-	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("purse_delta", 0)), text)
+	_trace(lv, slot, e, choice_id, String(eff.get("trace", choice_id)), rum, int(out.get("money_delta", 0)), text)
 	_toast(lv, text)
 	_notify_hook(lv, e, choice_id, out)
 	e["state"] = "done"
@@ -664,13 +664,13 @@ func _finish(lv: Node, slot: int, e: Dictionary, choice_id: String, eff: Diction
 	last_outcome = out
 
 
-func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, purse_delta: int, text: String) -> void:
+func _trace(lv: Node, slot: int, e: Dictionary, choice_id: String, trace: String, rumour: String, money_delta: int, text: String) -> void:
 	var s: Object = lv.get(&"session")
 	var tick := _tick(s)
 	var sid := int(s.get(&"active_settlement_id")) if s != null else 0
 	var c: Dictionary = e.get("cast", {})
 	WildEncounterLog.of(s).record(slot, {"id": int(e["id"]), "kind": String(e["kind"]), "tick": tick, "road": String(e.get("road", "")),
-		"choice": choice_id, "trace": trace, "purse_delta": purse_delta, "text": text, "rumour": rumour,
+		"choice": choice_id, "trace": trace, "money_delta": money_delta, "text": text, "rumour": rumour,
 		"species": String(c.get("species", "")), "count": int(c.get("count", 1)), "where": "road",
 		"hook": String((e.get("hook", {}) as Dictionary).get("source", ""))}, _pacing())
 	if rumour != "":
@@ -709,23 +709,19 @@ func _start_fight(lv: Node, slot: int, e: Dictionary, c: Dictionary) -> bool:
 	var center: Vector3 = e["pos"]
 	var ids: Array = []
 	for i in n:
-		var heavy := String(brains[i]) == "bandit_cleaver"
 		var ang := TAU * float(i) / float(n)
 		var at := center + Vector3(cos(ang), 0.0, sin(ang)) * BODY_SPACING_M * 1.5
 		at.y = _ground(lv, at.x, at.z, center.y)
 		var fid := "wild_%d_%d_%d" % [slot, int(e["id"]), i]
-		var spec := {
-			"id": fid, "display_name": String(names[i]) if i < names.size() else "Foe", "kind": "bandit",
+		var kit: Dictionary = (WildEncounterDirector.doc().get("fighter_kits", {}) as Dictionary).get(String(brains[i]), {})
+		var spec := kit.duplicate()
+		spec.merge({
+			"id": fid, "display_name": String(names[i]) if i < names.size() else "", "kind": "bandit",
 			"faction": "wild_" + String(e["kind"]), "role": &"bandit" if String(fs.get("kit", "outlaw")) == "outlaw" else &"guard",
 			"gear_kit": StringName(String(fs.get("kit", "outlaw"))),
-			"archetype": "great_dane_axe" if heavy else "falchion", "material_tier": "iron", "shield_kind": "" if heavy else "buckler",
-			"armor_type": "mail" if heavy else "leather", "armor_dr": 0.22 if heavy else 0.14, "impact_material": "metal" if heavy else "flesh",
-			"hp": 105.0 if heavy else 75.0, "poise": 52.0 if heavy else 30.0, "attack_damage": 26.0 if heavy else 15.0,
-			"attack_poise": 34.0 if heavy else 14.0, "windup_sec": 0.72 if heavy else 0.44, "active_sec": 0.18 if heavy else 0.15,
-			"recover_sec": 0.95 if heavy else 0.48, "guard_break": heavy, "move_speed": 2.6 if heavy else 3.1,
 			"hostile": true, "pos": at, "patrol_points": [at], "person_seed": _seed(lv.get(&"session")) * 131 + int(e["id"]) * 17 + i,
 			"loot_index": 0, "with_trail": false, "side": "b", "friendly": false, "brain_id": String(brains[i]),
-		}
+		}, true)
 		var f: Dictionary = ce.call(&"spawn_battle_fighter", spec)
 		if f.is_empty():
 			continue
@@ -798,11 +794,9 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 	var kind := String(e["kind"])
 	var n := int((e["cast"] as Dictionary).get("count", 1))
 	var beast := (_spec(kind).get("cast", {}) as Dictionary).has("monster")
-	var col := Color(0.42, 0.36, 0.3)
-	if kind == "ghost":
-		col = Color(0.7, 0.75, 0.8, 0.5)
-	elif kind == "patrol":
-		col = Color(0.35, 0.38, 0.5)
+	var pal: Dictionary = WildEncounterDirector.doc().get("placeholder_colors", {})
+	var cv: Array = pal.get(kind if pal.has(kind) else "people", [0.5, 0.5, 0.5, 1.0])
+	var col := Color(float(cv[0]), float(cv[1]), float(cv[2]), float(cv[3]))
 	for i in n:
 		var mi := MeshInstance3D.new()
 		if beast and kind != "ghost":
@@ -822,14 +816,15 @@ func _build_bodies(lv: Node, e: Dictionary) -> void:
 			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mi.material_override = mat
 		root.add_child(mi)
-	if kind == "broken_cart":
-		var cart := MeshInstance3D.new()
+	var shape: Array = (WildEncounterDirector.doc().get("placeholder_shapes", {}) as Dictionary).get(kind, [])
+	if shape.size() == 3:
+		var prop := MeshInstance3D.new()
 		var bx := BoxMesh.new()
-		bx.size = Vector3(1.4, 0.7, 2.4)
-		cart.mesh = bx
-		cart.position = Vector3(2.0, 0.45, 0.0)
-		cart.rotation = Vector3(0.0, 0.3, 0.25)
-		root.add_child(cart)
+		bx.size = Vector3(float(shape[0]), float(shape[1]), float(shape[2]))
+		prop.mesh = bx
+		prop.position = Vector3(2.0, float(shape[1]) * 0.6, 0.0)
+		prop.rotation = Vector3(0.0, 0.3, 0.25)
+		root.add_child(prop)
 	(e["nodes"] as Array).append(root)
 
 
@@ -884,7 +879,7 @@ static func travel_encounter(session: Object, slot: int, ent_id: int, tick: int)
 	st["seq"] = id + 1
 	st["checks"] = int(st["checks"]) + 1
 	log.remember(slot, kind, p)
-	log.record(slot, {"id": id, "kind": kind, "tick": tick, "road": "", "choice": "travel", "trace": "travelled", "purse_delta": 0,
+	log.record(slot, {"id": id, "kind": kind, "tick": tick, "road": "", "choice": "travel", "trace": "travelled", "money_delta": 0,
 		"text": text, "rumour": "", "species": String(c.get("species", "")), "count": int(c.get("count", 1)), "where": "travel", "hook": ""}, p)
 	return {"kind": kind, "text": text}
 
@@ -904,11 +899,11 @@ static func _tick(s: Object) -> int:
 	return int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else 0
 
 
-static func purse_of(s: Object, slot: int) -> int:
+static func money_of(s: Object, slot: int) -> int:
 	var sf: Object = s.get(&"surfaces") if s != null else null
 	if sf == null or not bool(sf.call(&"has_player", slot)):
 		return 0
-	return int(sf.call(&"coin_of", slot))
+	return int(sf.call(&"coin_of", slot))  # theme-lint: ok (existing one-purse API name)
 
 
 static func _slot(lv: Node) -> int:

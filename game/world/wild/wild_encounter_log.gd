@@ -4,7 +4,7 @@ extends RefCounted
 ## GameSession subsystem `wild_encounters` (PLYR chunk, per slot: to_dict(slot) / from_dict(slot, d)).
 ##
 ## Per slot:
-##   log      newest last, capped at pacing.log_cap: {id, kind, tick, road, choice, outcome, trace, purse_delta,
+##   log      newest last, capped at pacing.log_cap: {id, kind, tick, road, choice, outcome, trace, money_delta,
 ##            text, species, where ("road" | "travel")}
 ##   memory   the last pacing.memory kinds met (the director does not draw them again)
 ##   walked_m metres walked outside Belorgard's streets since the journey began; last_m: at the last encounter
@@ -17,6 +17,7 @@ extends RefCounted
 const SUB_NAME := "wild_encounters"
 const META := &"wild_encounter_log"
 const SCHEMA_VERSION := 1
+const INT_FIELDS := ["id", "tick", "money_delta", "count"]
 
 var _slots: Dictionary = {}     # slot -> Dictionary (see above)
 
@@ -134,7 +135,11 @@ func from_dict(s: Variant, d: Variant = null) -> Dictionary:
 	var lg: Array = []
 	for e: Variant in dd["log"]:
 		if e is Dictionary:
-			lg.append((e as Dictionary).duplicate(true))
+			var row: Dictionary = (e as Dictionary).duplicate(true)
+			for k: String in INT_FIELDS:
+				if row.has(k):
+					row[k] = int(row[k])         # a save's JSON numbers come back as floats
+			lg.append(row)
 	_slots[si] = {"log": lg, "memory": mem, "walked_m": float(dd.get("walked_mm", 0)) / 1000.0,
 		"last_m": float(dd.get("last_mm", 0)) / 1000.0, "last_min": float(dd.get("last_min", -1)),
 		"checks": int(dd.get("checks", 0)), "seq": maxi(1, int(dd.get("seq", 1)))}
