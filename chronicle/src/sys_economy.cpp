@@ -18,9 +18,10 @@ constexpr fx kPerCap[NUM_GOODS]  = {F(75, 100), F(25, 100), F(6, 100), F(1, 100)
 // while excess non-food stock above a 40-day reserve undergoes maintenance/wear/export decay so
 // long histories stay in healthy tradeable bands instead of accumulating infinite 0.25x gluts.
 constexpr i32 kExcessDecayV2[NUM_GOODS] = {0, 0, 16, 12, 16, 8, 16, 10};
-// economy.model=living (classic map): how many days of a good's use a town holds before it reads as plenty. Timber,
-// stone and tools are held longer (a burnt street is rebuilt from the yard, a war eats three times the tools), so
-// their price reads a store of HOLD days as fair and the surplus sink keeps 4/3 of it.
+// economy.model=living, and the v2 map: how many days of a good's use a town holds before it reads as plenty.
+// Timber, stone and tools are held longer (a burnt street is rebuilt from the yard, a war eats three times the
+// tools), so their price reads a store of HOLD days as fair and the surplus sink keeps 4/3 of it. (A flat 40-day
+// sink starved burnt towns of timber to rebuild: famines doubled and v2 worlds lost their people.)
 constexpr i32 kHoldDaysLiving[NUM_GOODS] = {30, 30, 90, 90, 30, 90, 30, 30};
 constexpr i32 CARAVAN_SPEED = 400;          // voxels per tick (1.5 km/h, ox carts)
 i64 dist(i32 x0, i32 z0, i32 x1, i32 z1) {
@@ -216,7 +217,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
     st[GOOD_STAPLE] -= st[GOOD_STAPLE] / 400;
     st[GOOD_FARE] -= st[GOOD_FARE] / 100;
     if (w.P.gen_v2 || w.P.economy_living) {
-        const bool hold = w.P.economy_living && !w.P.gen_v2;
+        const bool hold = (w.P.economy_living || w.P.gen_v2);
         for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
             const i64 days = hold ? (i64)kHoldDaysLiving[g] * 4 / 3 : 40;
             fxl rsv = use[g] * days;
@@ -239,7 +240,7 @@ void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sin
             const u32 tw = s.workers[GOOD_TOOL];
             dem_base += (tw < (1u << 16) ? (fxl)tw * (fxl)kRate[GOOD_TOOL] : fxl_mul(fxl_from_int(tw), kRate[GOOD_TOOL]));
         }
-        const fxl demand = dem_base * ((w.P.economy_living && !w.P.gen_v2) ? (i64)kHoldDaysLiving[g] : 30);
+        const fxl demand = dem_base * (((w.P.economy_living || w.P.gen_v2)) ? (i64)kHoldDaysLiving[g] : 30);
         const fx ratio = fx_ratio_band_pos(demand + FX_ONE, st[g] + FX_ONE, band_lo, band);
         const fx price = fx_mul(fx_mul(kGoodBase[g], ratio), fx_add(FX_ONE, bell_scaled_pre4(pre_pr, (u32)g * 4, sp_price)));
         const fx ps = fx_smooth(s.price_smoothed[g], price, F(1, 10));
@@ -347,7 +348,7 @@ void intent_economy(Ctx& c) {
     st[GOOD_STAPLE] -= st[GOOD_STAPLE] / 400;                       // spoilage
     st[GOOD_FARE] -= st[GOOD_FARE] / 100;
     if (w.P.gen_v2 || w.P.economy_living) {
-        const bool hold = w.P.economy_living && !w.P.gen_v2;
+        const bool hold = (w.P.economy_living || w.P.gen_v2);
         for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
             const i64 days = hold ? (i64)kHoldDaysLiving[g] * 4 / 3 : 40;
             fxl rsv = use[g] * days;
@@ -360,7 +361,7 @@ void intent_economy(Ctx& c) {
     fx band = w.P.price_band, band_lo = fx_div(FX_ONE, band);
     for (int g = 0; g < NUM_GOODS; ++g) {
         if (st[g] < 0) st[g] = 0;
-        const i64 hold_days = (w.P.economy_living && !w.P.gen_v2) ? (i64)kHoldDaysLiving[g] : 30;
+        const i64 hold_days = ((w.P.economy_living || w.P.gen_v2)) ? (i64)kHoldDaysLiving[g] : 30;
         fxl demand = use[g] * hold_days;
         if (g == GOOD_METAL) demand += fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]) * hold_days;
         fx ratio = fx_clamp(fx_ratio(demand + FX_ONE, st[g] + FX_ONE), band_lo, band);

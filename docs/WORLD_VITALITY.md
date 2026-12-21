@@ -5,7 +5,7 @@ Runs of `tools/world_vitality/world_vitality.py` on `chronicle_cli` built from `
 | Run | Knobs | Presets within every band |
 | --- | --- | ---: |
 | A. Before Stage 3: what New Journey made | `world.generator = classic`, `politics.model = auto` | 0 of 6 |
-| B. The v2 map | `world.generator = v2` | 1 of 6 |
+| B. The v2 map | `world.generator = v2` | 1 of 6 before the stores; **3 of 6** with the living stores (old_empire, free_cities, daggerfall_classic) |
 | C. Living politics, the economy as it was | `world.generator = classic`, `politics.model = living` | 6 of 6 (before the markets band) |
 | D. **Now: what New Journey makes** | `world.generator = classic`, `politics.model = living`, `economy.model = living` | **6 of 6** (markets band included) |
 
@@ -157,7 +157,53 @@ Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge rul
 - `shattered_provinces`: **MISSES** eff_realms (seeds [3, 4, 5, 6, 9]); realms (seeds [2, 4, 5, 6, 7, 8, 10])
 - `daggerfall_classic`: **MISSES** eff_realms (seeds [3, 9]); realms (seeds [1, 7, 9, 10])
 
-## B. The v2 map
+## B2. The v2 map with the living stores (after C16)
+
+Bands: `docs/VISION.md` section 4.2. Small causes at year 5: temper `--nudge ruler:ambitious:40@y5`, fire `--ignite hamlet@y5`. Seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]. Knobs: `world.generator=v2`. A preset fails a band when more than 1 seed(s) miss it.
+
+| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `old_empire` | 10 | 4.5 | 1.16 / 1.41 | 0.84 / 0.93 | 1.00 | 368 | 10.0 | - | - | - | 0.11 / 0.16 | 0.00 |
+| `old_empire` | 50 | 7.5 | 1.16 / 3.54 | 0.44 / 0.93 | 1.02 | 319 | 17.5 | 0.97 | 0.49 / 0.72 | 0.02 / 0.94 / 0.05 | 0.14 / 0.17 | 0.00 |
+| `old_empire` | 100 | 5.5 | 1.23 / 3.76 | 0.39 / 0.90 | 0.77 | 333 | 18.0 | 1.00 | 0.69 / 1.00 | 0.03 / 0.97 / 0.12 | 0.15 / 0.21 | 0.00 |
+| `old_empire` | 200 | 5.5 | 2.29 / 3.24 | 0.41 / 0.57 | 0.58 | 327 | 70.0 | 1.00 | 0.83 / 1.00 | 0.07 / 1.68 / 0.17 | 0.17 / 0.23 | 0.00 |
+| `old_empire` | 300 | 6 | 2.19 / 3.62 | 0.38 / 0.60 | 0.48 | 266 | 95.0 | 1.00 | 0.89 / 1.00 | 0.08 / 1.51 / 0.08 | 0.17 / 0.27 | 0.00 |
+| `dark_age` | 10 | 3.5 | 1.98 / 3.01 | 0.43 / 0.55 | 1.00 | 299 | 0.0 | - | - | - | 0.08 / 0.17 | 0.00 |
+| `dark_age` | 50 | 3 | 1.65 / 2.63 | 0.50 / 0.75 | 0.77 | 179 | 10.0 | 0.50 | 0.10 / 0.70 | 0.03 / 0.21 / 0.02 | 0.12 / 0.18 | 0.00 |
+| `dark_age` | 100 | 3.5 | 1.94 / 2.53 | 0.50 / 0.65 | 0.54 | 180 | 14.0 | 1.00 | 0.25 / 0.95 | 0.04 / 0.38 / 0.10 | 0.17 / 0.21 | 0.00 |
+| `dark_age` | 200 | 4 | 1.90 / 2.72 | 0.47 / 0.70 | 0.33 | 120 | 15.0 | 1.00 | 0.50 / 1.00 | 0.08 / 0.49 / 0.10 | 0.21 / 0.26 | 0.00 |
+| `dark_age` | 300 | 4.5 | 1.68 / 2.86 | 0.47 / 0.75 | 0.24 | 83 | 10.0 | 1.00 | 0.50 / 1.00 | 0.07 / 0.58 / 0.13 | 0.23 / 0.30 | 0.00 |
+| `frontier_colonies` | 10 | 3.5 | 1.94 / 2.44 | 0.52 / 0.62 | 1.00 | 249 | 0.0 | - | - | - | 0.10 / 0.17 | 0.00 |
+| `frontier_colonies` | 50 | 3.5 | 1.65 / 2.52 | 0.52 / 0.76 | 0.82 | 148 | 15.0 | 0.52 | 0.17 / 0.43 | 0.03 / 0.28 / 0.10 | 0.16 / 0.20 | 0.00 |
+| `frontier_colonies` | 100 | 3 | 1.10 / 2.21 | 0.55 / 0.95 | 0.59 | 136 | 10.0 | 1.00 | 0.17 / 1.00 | 0.03 / 0.49 / 0.10 | 0.15 / 0.24 | 0.00 |
+| `frontier_colonies` | 200 | 3 | 1.89 / 2.25 | 0.55 / 0.62 | 0.30 | 117 | 6.0 | 1.00 | 0.40 / 1.00 | 0.14 / 0.44 / 0.10 | 0.16 / 0.21 | 0.00 |
+| `frontier_colonies` | 300 | 3 | 1.89 / 2.64 | 0.48 / 0.62 | 0.17 | 77 | 6.0 | 1.00 | 0.38 / 1.00 | 0.22 / 0.72 / 0.10 | 0.14 / 0.24 | 0.00 |
+| `free_cities` | 10 | 4.5 | 2.33 / 3.70 | 0.36 / 0.57 | 1.00 | 138 | 20.0 | - | - | - | 0.11 / 0.13 | 0.00 |
+| `free_cities` | 50 | 4 | 1.32 / 2.72 | 0.50 / 0.86 | 0.96 | 106 | 20.0 | 0.46 | 0.00 / 0.07 | 0.00 / 0.00 / 0.00 | 0.16 / 0.20 | 0.00 |
+| `free_cities` | 100 | 4 | 1.32 / 2.58 | 0.50 / 0.86 | 0.84 | 108 | 8.0 | 0.89 | 0.11 / 0.21 | 0.01 / 0.19 / 0.00 | 0.13 / 0.17 | 0.00 |
+| `free_cities` | 200 | 4 | 1.34 / 2.61 | 0.54 / 0.86 | 0.79 | 115 | 12.0 | 1.00 | 0.25 / 0.57 | 0.08 / 0.43 / 0.07 | 0.12 / 0.16 | 0.00 |
+| `free_cities` | 300 | 4 | 1.34 / 2.72 | 0.50 / 0.86 | 0.67 | 103 | 11.0 | 1.00 | 0.29 / 0.79 | 0.06 / 0.40 / 0.07 | 0.18 / 0.26 | 0.00 |
+| `shattered_provinces` | 10 | 8 | 3.39 / 4.92 | 0.30 / 0.40 | 1.00 | 742 | 450.0 | - | - | - | 0.11 / 0.15 | 0.00 |
+| `shattered_provinces` | 50 | 7.5 | 2.94 / 3.86 | 0.36 / 0.44 | 1.03 | 426 | 122.5 | 0.74 | 0.22 / 0.67 | 0.01 / 0.55 / 0.05 | 0.16 / 0.23 | 0.00 |
+| `shattered_provinces` | 100 | 7 | 3.16 / 3.55 | 0.40 / 0.48 | 0.76 | 459 | 110.0 | 1.00 | 0.58 / 0.88 | 0.04 / 0.85 / 0.10 | 0.16 / 0.21 | 0.00 |
+| `shattered_provinces` | 200 | 7.5 | 2.96 / 4.03 | 0.40 / 0.52 | 0.55 | 363 | 184.0 | 1.00 | 0.83 / 1.00 | 0.09 / 0.79 / 0.09 | 0.20 / 0.24 | 0.00 |
+| `shattered_provinces` | 300 | 8.5 | 3.11 / 4.24 | 0.34 / 0.46 | 0.49 | 320 | 77.0 | 1.00 | 0.82 / 1.00 | 0.06 / 1.02 / 0.09 | 0.20 / 0.25 | 0.00 |
+| `daggerfall_classic` | 10 | 7 | 2.60 / 3.85 | 0.35 / 0.56 | 1.00 | 1461 | 230.0 | - | - | - | 0.08 / 0.14 | 0.00 |
+| `daggerfall_classic` | 50 | 8.5 | 1.29 / 5.58 | 0.30 / 0.88 | 0.98 | 1197 | 92.5 | 1.00 | 0.58 / 0.77 | 0.02 / 1.08 / 0.08 | 0.13 / 0.17 | 0.00 |
+| `daggerfall_classic` | 100 | 9.5 | 2.17 / 5.71 | 0.28 / 0.66 | 0.80 | 1132 | 66.0 | 1.00 | 0.74 / 0.98 | 0.04 / 1.50 / 0.17 | 0.14 / 0.17 | 0.00 |
+| `daggerfall_classic` | 200 | 10.5 | 3.86 / 5.46 | 0.31 / 0.38 | 0.61 | 991 | 205.0 | 1.00 | 0.87 / 1.00 | 0.07 / 2.27 / 0.12 | 0.17 / 0.18 | 0.00 |
+| `daggerfall_classic` | 300 | 9 | 3.53 / 4.75 | 0.34 / 0.46 | 0.49 | 770 | 163.0 | 1.00 | 1.00 / 1.00 | 0.11 / 1.47 / 0.13 | 0.18 / 0.23 | 0.00 |
+
+## Verdict
+
+- `old_empire`: within every band
+- `dark_age`: **MISSES** event_rate (seeds [5, 7, 9]); pop (seeds [1, 5, 7])
+- `frontier_colonies`: **MISSES** eff_realms (seeds [3, 7]); event_rate (seeds [2, 3, 5, 7]); pop (seeds [2, 5, 7])
+- `free_cities`: within every band
+- `shattered_provinces`: **MISSES** butterfly_blowup_fire_top_share (seeds [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+- `daggerfall_classic`: within every band
+
+## B. The v2 map (before the stores)
 
 Realms stay varied, but people die out over centuries (`dark_age` to well under half of year 10 in most seeds) and the event rate falls with them. Open: `docs/VISION.md` section 5, P9.
 

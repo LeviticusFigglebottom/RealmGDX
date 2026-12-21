@@ -6907,7 +6907,7 @@
       "read_by": [
         "chronicle.economy"
       ],
-      "doc": "How markets live over centuries. auto = follow world.generator (classic keeps the M1 economy bit-exact for its goldens; v2 wears surplus stock down). living = a living economy on any map: each town holds a fair store of each good (a month of most goods; three months of timber, stone and tools, so burnt streets are rebuilt and a war's tools are on hand), prices read against that store, and goods past it wear, spoil or are sold off; each year about one household in five whose trade has sunk below 60% of its worth, while another trade in town pays three times as much, takes that trade up (farmers and herders keep the land, so food stays secure). Prices then keep moving instead of settling at the floor. New Journey starts every world with living (docs/VISION.md P8).",
+      "doc": "How markets live over centuries. auto = follow world.generator (classic keeps the M1 economy bit-exact for its goldens; v2 holds the same stores as living and wears surplus down). living = a living economy on any map: each town holds a fair store of each good (a month of most goods; three months of timber, stone and tools, so burnt streets are rebuilt and a war's tools are on hand), prices read against that store, and goods past it wear, spoil or are sold off; each year about one household in five whose trade has sunk below 60% of its worth, while another trade in town pays three times as much, takes that trade up (farmers and herders keep the land, so food stays secure). Prices then keep moving instead of settling at the floor. New Journey starts every world with living (docs/VISION.md P8).",
       "options": [
         "auto",
         "living"

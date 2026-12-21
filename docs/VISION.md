@@ -101,7 +101,7 @@ A preset passes a band when at most one of its six seeds misses it.
 | Run | Presets within every band |
 |---|---:|
 | Before Stage 3, what New Journey made (`world.generator = classic`, classic politics) | 0 of 6 |
-| The v2 map (`world.generator = v2`) | 1 of 6 |
+| The v2 map (`world.generator = v2`), with the living stores | 3 of 6 (was 1 of 6) |
 | Classic map, `politics.model = living`, the economy as it was (with the markets band) | see `docs/WORLD_VITALITY.md` |
 | **Now, what New Journey makes (classic map, `politics.model = living`, `economy.model = living`)** | **6 of 6** |
 
@@ -124,9 +124,10 @@ A preset passes a band when at most one of its six seeds misses it.
   kind of world grows (two standard errors, ten seeds).
 - **Still open: the v2 map loses its people** over centuries and its event rate falls with them (P9 below). The v2
   map becomes the default only after its pictures are approved on the PC, so this is not yet in a shipped world.
-  Likely cause, found on the classic map with the same mechanism: v2's surplus sink wears timber and fuel down to a
-  40-day store, so burnt towns cannot rebuild (`sys_economy.cpp` `kExcessDecayV2`). Giving v2 the living hold days
-  is the next step (it moves the v2 history, which has no golden yet).
+  Part of the cause was v2's surplus sink, which wore timber and fuel down to a 40-day store so burnt towns could
+  not rebuild; v2 now holds the living stores (`kHoldDaysLiving`) and passes 3 of 6 presets (was 1). Still open:
+  the cold presets (dark_age, frontier_colonies) lose people on the v2 map's colder climates, and shattered
+  provinces' realm shares move too far after a burnt hamlet.
 - **Not yet measured**: the walked valley's own layer (people's moods, prices, the player's deeds) over a long play;
   the soak covers the history sim (P6, P8, P10 below).
 
@@ -145,5 +146,5 @@ headless on Linux. PC = needs Vulkan frames, a Windows DLL rebuild, art, animati
 | P6 | NPC daily schedules and sheltering, notables with traits (`docs/VILLAGERS.md`, `docs/M6_NOTABLES_V2.md`). | Audit moods, feelings and memory of the player (CLOUD). |
 | P7 | Chronicle realms, wars, battles, captures, successions, uprisings and living politics on any map (`politics.model`, Stage 3), warbands. | PC: rebuild the Windows `chronicle` DLLs from this source (the old DLLs refuse the 324-knob schema). |
 | P8 | Chronicle prices, caravans, famines; valley economy binding (`docs/CHRONICLE_BALANCE_REPORT.md`). Living economy on in New Journey (`economy.model`, section 4.3): glutted prices fall from about 70% of town goods to 10-25%, tools leave the floor, all 6 presets keep their people over 300 years (`tests/config_live/test_world_living_economy.gd`). | The v2 map's sink with the living hold days (CLOUD); PC: rebuild the Windows `chronicle` DLLs (the 324-knob schema). |
-| P9 | Section 4.3: New Journey's worlds pass every band in all 6 presets (`politics.model = living`, `tests/config_live/test_world_living_politics.gd`). | The v2 map's population decline (CLOUD source + soak); a long-play soak of the walked valley's own layer (CLOUD); PC DLL rebuild as P7. |
+| P9 | Section 4.3: New Journey's worlds pass every band in all 6 presets, markets included (`politics.model` and `economy.model` living; `tests/config_live/test_world_living_politics.gd`, `test_world_living_economy.gd`). The v2 map passes 3 of 6. | The v2 map's cold presets and shattered provinces' fire reach (CLOUD source + soak, before v2 becomes the default); a long-play soak of the walked valley's own layer (CLOUD); PC DLL rebuild as P7. |
 | P10 | Deeds, witnesses, bounties, reputation, quests from situations (`docs/GAPS.md` §2.1, `docs/DYNAMIC_QUESTS.md`). | Audit how the world answers the player over time (CLOUD). |
