@@ -699,7 +699,9 @@ func set_hearth_home(player_slot: int, building_id: int) -> Dictionary:
 	return {"ok": true, "player_slot": player_slot, "hearth_building_id": building_id}
 
 
-func run_upkeep_cycle(player_slot: int, months: int = 1) -> Dictionary:
+## Charges `months` cycles of upkeep (upkeep_cp x property_upkeep_mult each) on the slot's deeds, or only on
+## `only_building_ids` when given (B2: the walked town's homes run their own weekly cycle, the manor its own sheet).
+func run_upkeep_cycle(player_slot: int, months: int = 1, only_building_ids: Array = []) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered player_slot"}
 	if not _is_valid_int(months) or months <= 0 or months > 120:
@@ -711,6 +713,8 @@ func run_upkeep_cycle(player_slot: int, months: int = 1) -> Dictionary:
 	var delinquent_ids: Array[int] = []
 	for bid_v: Variant in sdata["deed_ids"]:
 		var bid := int(bid_v)
+		if not only_building_ids.is_empty() and not only_building_ids.has(bid):
+			continue
 		var prop: Dictionary = properties[bid]
 		var cost := int(round(float(prop["upkeep_cp"]) * property_upkeep_mult)) * months
 		total_due += cost
@@ -759,6 +763,50 @@ func stash_deposit(player_slot: int, building_id: int, item_id: String, qty: int
 		"item_id": item_id,
 		"qty": int(stash[item_id]),
 	}
+
+
+## B2: takes `qty` of `item_id` back out of the owner's stash (refuses a stranger, an unknown item or more than is
+## there). The entry is erased when it reaches zero.
+func stash_withdraw(player_slot: int, building_id: int, item_id: String, qty: int = 1) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered player_slot"}
+	if not _is_valid_int(building_id) or not properties.has(building_id):
+		return {"ok": false, "error": "unknown building_id"}
+	if item_id.strip_edges().is_empty() or not _is_valid_int(qty) or qty <= 0:
+		return {"ok": false, "error": "invalid item_id or qty"}
+	var prop: Dictionary = properties[building_id]
+	if int(prop["owner_slot"]) != player_slot:
+		return {"ok": false, "error": "stash_access_denied_not_owner"}
+	var stash: Dictionary = prop["stash"]
+	var cur_qty := int(stash.get(item_id, 0))
+	if cur_qty < qty:
+		return {"ok": false, "error": "stash_short", "have": cur_qty}
+	if cur_qty == qty:
+		stash.erase(item_id)
+	else:
+		stash[item_id] = cur_qty - qty
+	return {"ok": true, "building_id": building_id, "item_id": item_id, "qty": cur_qty - qty, "taken": qty}
+
+
+## B2: pays a house's upkeep arrears in full from the slot's coin and brings its tax status back to current.
+func settle_arrears(player_slot: int, building_id: int) -> Dictionary:
+	if not has_slot(player_slot):
+		return {"ok": false, "error": "unregistered player_slot"}
+	if not _is_valid_int(building_id) or not properties.has(building_id):
+		return {"ok": false, "error": "unknown building_id"}
+	var prop: Dictionary = properties[building_id]
+	if int(prop["owner_slot"]) != player_slot:
+		return {"ok": false, "error": "not_property_owner"}
+	var owed := int(prop["tax_arrears_cp"])
+	if owed <= 0:
+		return {"ok": true, "paid_cp": 0, "remaining_coin_cp": int(_slots[player_slot]["coin_cp"])}
+	var purse := int(_slots[player_slot]["coin_cp"])
+	if purse < owed:
+		return {"ok": false, "error": "insufficient_funds", "required_cp": owed, "available_cp": purse}
+	_slots[player_slot]["coin_cp"] = purse - owed
+	prop["tax_arrears_cp"] = 0
+	prop["tax_status"] = "current"
+	return {"ok": true, "paid_cp": owed, "remaining_coin_cp": purse - owed}
 
 
 func get_property(building_id: int) -> Dictionary:
