@@ -2,13 +2,25 @@
 
 ## Now
 
+All parts on `claude/cloud-v-work` @ d8a4f459 (stage3 032c6256 + map branch merged; `claude/overhaul-integration`
+29f4c86d has not moved past stage3). chronicle/ changed: the PC rebuilds the DLLs (`chronicle/gdx/src/chronicle_gd.cpp`
+gained the `road` layer; it compiles in the Linux .so build).
+
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| 1. Cold presets keep their people | claude/cloud-v-work | 755b7046 | fixed, soak pending | goldens 6/6 OK, lint ok | - |
-| 2. Shattered provinces fire reach | claude/cloud-v-work | - | within band with living models (see log); full soak pending | - | - |
-| 3. world_sites_test v2 failures | claude/cloud-v-work | 3f93dc7d | fixed (cause: cwd), CI gate (4h) | world_sites_test 0 failures (25 checks) | - |
-| 4. 6/6 on v2 (WORLD_VITALITY) | claude/cloud-v-work | bc78c543 | soak on merged map running | - | - |
-| 5. Map: stripes, islands, roads, cultures | claude/cloud-v-map (merged into cloud-v-work bc78c543) | 5fdba83e | done, judge pictures | goldens 6/6 + long 18/18, lint ok, world_sites 0 fail; gdx road export NOT compiled | docs/prod/worldgen/pics/v2_map_layers_{before,after}.png, v2_map_huge_before_after.png, v2_map_presets_after.png; AUDIT.md 'Map v2, organic and distinct'; roads read as right-angle steps |
+| 1. Cold presets keep their people | claude/cloud-v-work | 755b7046 | READY | soak run F: dark_age, frontier_colonies within every band | - |
+| 2. Shattered provinces | claude/cloud-v-work | (no code: see log) | READY | run F: shattered within every band (fire and player probes) | - |
+| 3. world_sites_test | claude/cloud-v-work | 3f93dc7d | READY | 0 failures, 25 checks incl. 120-world v2 sweep + 2 planted faults; CI gate (4h) | run it with `bash chronicle/tests/world_sites.sh` |
+| 4. 6/6 on v2 | claude/cloud-v-work | d8a4f459 | READY: **6 of 6** | `docs/WORLD_VITALITY.md` run F (was 3 of 6 on stage3) | frontier_colonies closest to convergence (eff 1.21, top 0.90 in one seed at y100) |
+| 5. The map | claude/cloud-v-map -> cloud-v-work | 5fdba83e | READY for judging | AUDIT.md numbers | `docs/prod/worldgen/pics/v2_map_layers_{before,after}.png`, `v2_map_huge_before_after.png`, `v2_map_presets_after.png`; roads run in right-angle steps (grid A*); a v2 save from before this branch reloads onto the new map |
+
+Gates on d8a4f459 (Linux): `chronicle_ci.sh` ALL PORTABLE GATES PASS (goldens 6/6, long 18/18 unchanged, (4h) world
+sites); lint ok; `data_tools_ci.sh` 70/70; `overhaul_checks_ci.sh` 69 passed, OK; input_lint --strict-raw 0; save_audit
+--check OK; theme_lint 0/0 at baseline; config_reach 0 errors; fork_drift fresh; Godot (rebuilt Linux .so):
+test_chronicle_sites_and_poi_events 46/46, test_config_chronicle_reach 87/87, test_hardship_imprint 15/15,
+test_world_living_economy 8/8, test_world_living_politics 8/8. Not run: the Godot core profile, the multiplayer v2
+soaks. Classic + living hashes byte-identical to stage3 (run E stands). `world.generator` default untouched.
+No overlap with session R: `sys_politics.cpp` not edited.
 
 ## Log
 
@@ -48,3 +60,6 @@
   R2 against a straight axis 0.95-0.98 -> 0.83-0.90, settlements in their culture's homeland biome 7-21% -> 44-55%.
   This changes v2 siting, so part 4's soak runs on the merged map. On it, the player probe: shattered top-share shift
   0.027 (limit 0.048), frontier 0.076 (limit 0.130).
+- 22:50 UTC, part 4: soak on the merged map (v2 + living politics + living economy, probes, 10 seeds, 300 years):
+  **6 of 6 within every band**. Written as run F in docs/WORLD_VITALITY.md; VISION 4.3 and PC_HANDOFF updated. Part 2
+  needed no code: on the merged map the fire probe and the player probe are both within band for shattered_provinces.
