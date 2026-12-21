@@ -86,9 +86,17 @@ func _run() -> void:
 	var ast_before := ast.current_tick
 	var lr_day_before := lr.day
 	var ec_day_before := ec.day
+	var tick_before := int(s.chronicle.call(&"get_tick"))
+	var m13_before := s.m13_session.current_tick
 	var adv := s.advance_world_days(3)
-	_ok(int(adv.get("days", 0)) == 3 and ast.current_tick > ast_before and lr.day == lr_day_before + 3 and ec.day == ec_day_before + 3,
-		"WS1-05 advance_world_days(3) ticks M11/M13/Astronomy/Ecology/Lairs/Retinue",
+	_ok(int(s.chronicle.call(&"get_tick")) == tick_before and s.m13_session.current_tick >= maxi(m13_before + 3 * 1440, tick_before),
+		"WS1-05 advance_world_days follows the Chronicle and never moves it (its callers already have)",
+		"chronicle %d->%d m13 %d->%d" % [tick_before, int(s.chronicle.call(&"get_tick")), m13_before, s.m13_session.current_tick])
+	var deed := s.perform_deed(0, "none", {"advance_days": 3})
+	_ok(bool(deed.get("ok", false)) and absi(int(s.chronicle.call(&"get_tick")) - tick_before - 3 * 1440) < 60,   # it reports the last hour it ran
+		"WS1-05 a deed's three days are three days", "%d->%d" % [tick_before, int(s.chronicle.call(&"get_tick"))])
+	_ok(int(adv.get("days", 0)) == 3 and ast.current_tick > ast_before and lr.day == lr_day_before + 6 and ec.day == ec_day_before + 6,
+		"WS1-05 advance_world_days(3), called and by the deed, ticks M11/M13/Astronomy/Ecology/Lairs/Retinue",
 		"ast=%d->%d lr=%d->%d ec=%d->%d" % [ast_before, ast.current_tick, lr_day_before, lr.day, ec_day_before, ec.day])
 	_ok(bool(r_eq_pick.get("ok", false)) and bool(r_mnt.get("ok", false)) and (hrec.get("life_events", []) as Array).size() == 1,
 		"WS1-06 Extended slot-0 mutations & HardshipImprint evaluation succeed")
