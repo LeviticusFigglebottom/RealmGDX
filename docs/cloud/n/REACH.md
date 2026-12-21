@@ -34,16 +34,20 @@ Branch with everything merged: `claude/cloud-n-all`. Software renders, if any: l
 | home | land agent's table south past Harrow's Stable ~(9,50), plot ~(15,55) | buy a plot, choose a plan, bring materials, pay builders per stage, furnish, sleep in own bed, open a shop and set prices, take the takings | money and goods costs, four stages over days, the house drawn by the town's house grammar per stage; shop sales within the Chronicle's demand and `economy.price_band`, upkeep; residents remark on build and prices | `test_n_home_e2e`, `test_n_home_unit` |
 | family | talk menu of grown residents; the green; the Flagon forecourt | court (walks, gifts), propose, wed, children (<=3), name an heir, retire to the heir or die under permadeath and play on as the heir; adopt a hound or cat; dice; perform | traits weigh and some refuse; once-a-day limits; house limit 100 and 8 rounds a night; inheritance tax 10% and standing x0.65; notices and residents' remembrance lines | `test_n_family_e2e`, `test_n_family_unit` |
 | water | Wade's Boats at the millpond jetty (-55,28); Harrow's Stable | hire or buy a skiff, board, row with movement keys, land; swim with stamina and breath; buy saddle, bridle, caparison, barding; fight from a war saddle, couch a lance after a run-up | deposits, opening hours; nobody drowns (forced gasp -8, floor 1); stock saddle keeps the old refusal; deterministic falls on heavy blows | `test_n_water_e2e`, `test_n_water_rules` |
+| weave | the finished homestead; anywhere a resident is near; the strip, the pen, the race | the family moves into the finished house (door greeting); residents remark on a catch, harvest, hunt, glut, boat, war gear, shop; eat your own fish, grain, eggs; land work and rowing tire you | once per kind a day, 6 a day, 20 s apart (checked against a planted fault); exertion only for the work's own minutes; the move is told once and saves in the family's records | `test_n_weave_e2e`, `test_n_weave_unit` |
 
 ## Still missing (all parts)
 
 - Coastal sailing is headless only (`depth/coastal_voyage.gd`): no coast or harbour in the valley.
-- Residents do not remark on land work, boats or gear; player sales do not reach the Chronicle's own economy (the
-  discount sits on the valley side of the board price).
+- Player sales do not reach the Chronicle's own economy (the discount sits on the valley side of the board price).
+  (Closed by weave: residents remark on land work, a glut, a boat, war gear and the shop.)
 - The homestead's interior is not walkable; children have no bodies; pets, the dice table, the barrel, the boat and
   post are simple meshes never seen on a GPU; no swing animation from the saddle; the rower uses the ride pose.
-- The spouse lives at the Flagon even when a homestead is finished.
-- Mining and hunting are card actions, not the voxel dig and stalking sims.
+- (Closed by weave: the spouse lives in the finished homestead, greets at its door; the toast and notices name it.)
+- The spouse's home is the house's door lot: the interior is not walkable, so at night they wait on its doorstep seat.
+- Mining and hunting are card actions, not the voxel dig and stalking sims. The land yields no timber for the builders
+  (stone and ore from the quarry face do go into the build, carried from the pack; proven by `test_n_weave_e2e`).
+- Fixed by weave: the fishing card's meal never reached the needs (the bus refused `eat` without its `item`).
 - Campfires, clothing and washing for warmth; staff hiring for the shop; poaching rules.
 - Decisions for the PC lead: `player.needs` defaults to `wet_cold` (the brief's "light"); with permadeath on and no
   heir a fall still lets the player get up.

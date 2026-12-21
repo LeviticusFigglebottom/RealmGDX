@@ -943,7 +943,7 @@ func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 				return {"ok": false, "line": "You have no fish to cook."}
 			_take_from_creel(slot, 1)
 			_give(slot, &"meat_fish", -1)
-			_sim(slot, &"eat", {"nutrition": 40.0})
+			_sim(slot, &"eat", {"item": "fish", "nutrition": 40.0})  # lane N weave: the bus wants the item (it refused the meal before)
 			pass_time(20)
 			return {"ok": true, "line": "You cook a fish over a few sticks on the bank and eat it hot."}
 		"salt":
@@ -1039,7 +1039,7 @@ func _eat_own(slot: int, good: StringName) -> Dictionary:
 	if ec.is_empty() or _goods(slot, good) <= 0:
 		return {"ok": false, "line": line("nothing_to_eat")}
 	_give(slot, good, -1)
-	var r := _sim(slot, &"eat", {"nutrition": float(ec.get("nutrition", 30.0))})
+	var r := _sim(slot, &"eat", {"item": String(good), "nutrition": float(ec.get("nutrition", 30.0))})
 	pass_time(int(ec.get("minutes", 20)))
 	return {"ok": true, "ate": String(good), "hunger": float(r.get("hunger", -1.0)), "line": line("ate_" + String(good))}
 
