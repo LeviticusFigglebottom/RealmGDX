@@ -103,6 +103,10 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	} else {
 		return base;
 	}
+	// The baked corner shade as a factor of the plain colour. Under MSAA a far terrace seen edge-on is shaded past its own
+	// edge, where the interpolated colour runs off to black, blue or white: held to what the mesher can bake.
+	vec3 shade_k = clamp(base / max(ref, vec3(0.0001)), vec3(face == 0 ? 0.35 : 0.2), vec3(face == 0 ? 1.15 : 2.2));
+	base = shade_k * ref;
 	vec2 g = (wp.xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
 	vec2 f = fract(g);
@@ -118,7 +122,7 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 		float td = clamp(t + (gn - 0.5) * look_dither * min(1.0, 8.0 * t * (1.0 - t)), 0.0, 1.0);
 		td = smoothstep(0.25, 0.75, td);
 		vec3 tgt = mix(lk_slot(a, ms, face, wp), lk_slot(b, ms, face, wp), td);
-		vec3 col = base * tgt / max(ref, vec3(0.0001));
+		vec3 col = shade_k * tgt;
 		acc += mix(col, base, tx.a) * wgt;
 	}
 	return acc;

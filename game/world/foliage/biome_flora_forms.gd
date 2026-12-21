@@ -247,12 +247,19 @@ func _round() -> void:
 		from.y = maxf(from.y, gy + 1 + CLEAR + 3.0)
 		vol.fill_taper(from, Vector3(base.x + cos(a2) * crown * 0.5, cy - 2.0, base.z + sin(a2) * crown * 0.5), 2.0, 1.1, g["bark"], sd + 30 + i)
 	var cc := Vector3(top.x, cy, top.z)
-	vol.fill_blob(cc, Vector3(crown, crown * tall * 0.78, crown), g["leaf"], 0.22, sd + 40, true)
-	for i in 3:
+	if num("lumps", 0.0) > 0.0:
+		# A crown of boughs, each its own clump with sky between: a smooth ball reads as clipped topiary.
+		var levels := maxi(2, int(round(tall * 2.0)))
+		for lv in levels:
+			_lumps(cc + Vector3((r(60 + lv) - 0.5) * crown * 0.5, (float(lv) - 0.5 * float(levels - 1)) * crown * 0.62, (r(66 + lv) - 0.5) * crown * 0.5),
+				crown * (1.0 - 0.22 * absf(float(lv) - 0.35 * float(levels - 1))), sd + 40 + lv * 120)
+	else:
+		vol.fill_blob(cc, Vector3(crown, crown * tall * 0.78, crown), g["leaf"], 0.22, sd + 40, true)
+	for i in (0 if num("lumps", 0.0) > 0.0 else 3):
 		var a3 := i * TAU / 3.0 + r(50 + i)
 		vol.fill_blob(cc + Vector3(cos(a3) * crown * 0.5, crown * tall * 0.25, sin(a3) * crown * 0.5), Vector3(crown * 0.6, crown * tall * 0.5, crown * 0.6), g["leaf"], 0.3, sd + 51 + i, true)
 	if has("berry"):
-		_freckle(g["leaf"], g["berry"], num("berries", 0.08))
+		_freckle(g["leaf"], g["berry"], num("berries", 0.08), 3 if num("lumps", 0.0) > 0.0 else 2)
 
 
 ## Swaps a share of the outward-facing voxels of `on` for `accent`.

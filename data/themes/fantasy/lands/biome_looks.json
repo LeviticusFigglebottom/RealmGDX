@@ -2069,6 +2069,9 @@
     "light_tint": "#f0ffe0"
    }
   },
+  "oasis": {"doc": "A green island in the sand: rushes and date shade round clear pools, the dunes' own sand showing between.", "ground": {"meadow": ["#95a356", "#8e9c51", "#88944d", "#818d48", "#a2b15e", "#70793f"], "lush": ["#768e42", "#70863e", "#6a7f3b", "#647837"], "dry": ["#b8b273", "#b1ab6d", "#aaa367", "#a39c60"], "verge": ["#9fad5d", "#99a659", "#929e54", "#8c974f"], "forest": ["#798a45", "#738341", "#6c7b3d", "#667439"], "moss": ["#6b7f3d", "#657839", "#5f7036", "#596932"], "dirt": ["#c8a472", "#c09c6a", "#b89462", "#b08c5a"], "rut": ["#a8885c", "#a08056", "#987850", "#90704a"], "soil": ["#8a6a48", "#826244", "#7a5a40", "#72523c"], "mud": ["#7a6448", "#705c42", "#68543c", "#604c36"], "stubble": ["#d4b466", "#ccac60", "#c4a45a", "#bc9c54"], "sand": ["#e2c68c", "#dabe84", "#d2b67c", "#caae74", "#ecd6a2", "#c4a06a"], "gravel": ["#b4a080", "#aa9676", "#98866a", "#86765e"], "silt": ["#9a8a68", "#928260", "#8a7a58", "#827250"], "rock": ["#c08a5a", "#b48054", "#a8764e", "#9c6c48", "#5a3a2a"], "scree": ["#c89a6a", "#bc9062", "#b0865a", "#a47c52"], "wet": ["#5a4a3a", "#4c3e32", "#40382a", "#2e2820"]}, "strata": {"mode": "layers", "band_m": 1.5, "hex": ["#c8925e", "#b88452", "#d4a470", "#a8764a", "#c08a5a", "#9c6c48"], "earth": ["#c09a68", "#b08a5a", "#a07a4e"]}, "mottle": {"scale_m": 20.0, "contrast": 0.07}, "water": {"shallow": "#3f8a80", "deep": "#12484e"}, "atmosphere": {"fog_color": "#dcd6b8", "fog_density": 0.0011, "sky_tint": "#a8d0e4", "light_tint": "#fff0cc"}},
+  "blighted_land": {"doc": "A land gone sour: ashen, thin grass over cracked dark earth, rot-ochre patches, tarry water; dead, never garish.", "ground": {"meadow": ["#635f44", "#5b573e", "#524e38", "#494632", "#846f4f", "#3e3c2b"], "lush": ["#4f563a", "#484e35", "#41462f", "#3a3f2a"], "dry": ["#746848", "#6b6043", "#63583e", "#5a5038"], "verge": ["#5d583b", "#565136", "#4e4931", "#46422c"], "forest": ["#745641", "#674c3a", "#594232", "#4c382b", "#af8061", "#2a2019"], "moss": ["#41462e", "#3a3f29", "#333724", "#2d2f1f"], "dirt": ["#6e5e50", "#67574a", "#5f5145", "#574a3f"], "rut": ["#54473d", "#4e4239", "#483d35", "#423830"], "soil": ["#2a241f", "#241f1b", "#1e1a17", "#191613"], "mud": ["#312b25", "#2c2621", "#26211c", "#201c18"], "stubble": ["#837059", "#7b6954", "#74624f", "#6c5b49"], "sand": ["#746659", "#6c5f53", "#65584c", "#5d5146"], "gravel": ["#786d64", "#6e645b", "#615851", "#544c46"], "silt": ["#3b352e", "#332e28", "#2c2723", "#26221e"], "rock": ["#59514a", "#504842", "#46403a", "#3d3733"], "scree": ["#655b53", "#59514a", "#4e4740", "#423c37"], "wet": ["#2a2623", "#221f1d", "#24231e", "#151312"]}, "strata": {"mode": "hash", "band_m": 0.5, "hex": ["#54504a", "#443e3a", "#3a3432", "#4e4640", "#2e2a28"], "earth": ["#3a2c24", "#2a201c", "#483a30"]}, "mottle": {"scale_m": 8.0, "contrast": 0.16}, "water": {"shallow": "#34301e", "deep": "#100e0a"}, "atmosphere": {"fog_color": "#8c8474", "fog_density": 0.0026, "sky_tint": "#949082", "light_tint": "#ecd8b4"}},
+  "skyshard_reach": {"doc": "Wind-bitten upland strewn with fallen sky: blue-grey turf, pale lichen, slate veined with violet and ice blue.", "ground": {"meadow": ["#6b6c69", "#61615f", "#565654", "#4d4d4b", "#736972", "#817762"], "lush": ["#556a50", "#4e624a", "#475a44", "#40523e"], "dry": ["#756863", "#6e615d", "#665b57", "#5e5451", "#857065", "#665662"], "verge": ["#65695d", "#5f6358", "#5a5e53", "#54584e"], "forest": ["#525250", "#4b4a49", "#444442", "#3d3c3b"], "moss": ["#677a5b", "#5f7255", "#586a4f", "#516249"], "dirt": ["#574a41", "#51453d", "#4c4038", "#463b33"], "rut": ["#443833", "#3e342e", "#382f29", "#322b24"], "soil": ["#382e28", "#322924", "#2d2520", "#27201c"], "mud": ["#3a322c", "#322c27", "#2d2722", "#27221e"], "stubble": ["#958765", "#8d805e", "#867a57", "#7e7451"], "sand": ["#a39a8b", "#9b9283", "#938a7b", "#8c8273"], "gravel": ["#848383", "#7a7979", "#6b6969", "#5b5a59"], "silt": ["#48433c", "#403b35", "#38342e", "#322e2a"], "rock": ["#808080", "#717171", "#636262", "#545352"], "scree": ["#8d8c8e", "#828080", "#737271", "#676666"], "wet": ["#3c3b3a", "#323231", "#2f342d", "#202121"]}, "strata": {"mode": "layers", "band_m": 1.5, "hex": ["#7c86a4", "#6a7290", "#8c94b0", "#5e6684", "#7e78a0", "#9aa8bc", "#6a7290", "#747ca0"], "earth": ["#5a5460", "#4a4552", "#686270"]}, "mottle": {"scale_m": 14.0, "contrast": 0.12}, "water": {"shallow": "#4c7c96", "deep": "#1a3250"}, "atmosphere": {"fog_color": "#c0cce0", "fog_density": 0.0015, "sky_tint": "#a4b8e4", "light_tint": "#f0eeff"}},
   "witchwood": {
    "doc": "Dark wood: sickly olive grass, a deep rust and ember leaf drift, black soil, wet dark stone; warm accents, not grey.",
    "ground": {
@@ -2213,46 +2216,17 @@
   "deepwood": {
    "doc": "Deepwood: blue-green moss carpets in green twilight, dark soil, mossy dark stone.",
    "ground": {
-    "meadow": [
-     "#3e6c44",
-     "#38643e",
-     "#325c38",
-     "#2c5432",
-     "#4a7a4e",
-     "#244a2c"
-    ],
-    "lush": [
-     "#2e6a48",
-     "#286242",
-     "#225a3c",
-     "#1c5236"
-    ],
+    "meadow": ["#4a6c38", "#446434", "#3e5c30", "#38542c", "#567a40", "#304a26"],
+    "lush": ["#3e6834", "#386030", "#32582c", "#2c5028"],
     "dry": [
      "#5a6a3e",
      "#526238",
      "#4a5a32",
      "#42522c"
     ],
-    "verge": [
-     "#4a6a46",
-     "#446240",
-     "#3e5a3a",
-     "#385234"
-    ],
-    "forest": [
-     "#26684a",
-     "#1e5a3e",
-     "#184c34",
-     "#12402c",
-     "#307a56",
-     "#2a3a24"
-    ],
-    "moss": [
-     "#307a56",
-     "#287050",
-     "#20664a",
-     "#1a5c42"
-    ],
+    "verge": ["#52683c", "#4c6038", "#465834", "#405030"],
+    "forest": ["#4c4a28", "#444224", "#3c3a20", "#34321c", "#5e4c28", "#2c2c18"],
+    "moss": ["#4c6630", "#445c2a", "#3c5226", "#344822"],
     "dirt": [
      "#7a6446",
      "#725e42",
@@ -2345,10 +2319,10 @@
     "deep": "#06141a"
    },
    "atmosphere": {
-    "fog_color": "#7a9a8a",
+    "fog_color": "#8a9c88",
     "fog_density": 0.0028,
-    "sky_tint": "#7aa0b8",
-    "light_tint": "#d8f0c8"
+    "sky_tint": "#86a4b4",
+    "light_tint": "#e4ecc8"
    }
   },
   "lakeland": {
