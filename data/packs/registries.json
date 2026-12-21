@@ -3071,6 +3071,11 @@
    ]
   },
   {
+   "id": "combat.walked_siege",
+   "match": "combat/walked_siege.json",
+   "collections": []
+  },
+  {
    "id": "progression.manor_live",
    "match": "progression/manor_live.json",
    "collections": [

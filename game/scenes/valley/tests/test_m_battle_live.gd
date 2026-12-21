@@ -367,7 +367,10 @@ func _run() -> void:
 	var b1: Dictionary = after.get(int(pair.theirs), {})
 	var lost: Array = bt.get("lost", [0, 0])
 	var exp_a := int(a0.troops) - int(int(a0.troops) * int(lost[0]) * 45 / (int(bt.n[0]) * 100))
-	var exp_b := int(b0.troops) - int(int(b0.troops) * int(lost[1]) * 45 / (int(bt.n[1]) * 100))
+	# Cloud W war: the enemy losses sent are the ones that count under the player's standing cap (WarTip): his and his
+	# band's kills above the cap are left out of the slice the Chronicle applies.
+	var counted_b := int((bt.get("tip", {}) as Dictionary).get("lost_theirs", lost[1]))
+	var exp_b := int(b0.troops) - int(int(b0.troops) * counted_b * 45 / (int(bt.n[1]) * 100))
 	print("  Chronicle: ours %d -> %d (morale %.2f -> %.2f), theirs %d -> %d (morale %.2f -> %.2f); slice lost %d/%d and %d/%d" % [
 		int(a0.troops), int(a1.get("troops", 0)), float(a0.get("morale", 0)), float(a1.get("morale", 0)),
 		int(b0.troops), int(b1.get("troops", 0)), float(b0.get("morale", 0)), float(b1.get("morale", 0)),
