@@ -252,13 +252,19 @@ func open_stall(keeper: int) -> Dictionary:
 	_card_kind = "stall"
 	_card_ctx = {"keeper": keeper}
 	_ensure_card()
+	var choices: Array = [
+		{"id": "buy_grain", "text": "Buy a measure of grain", "enabled": true, "hint": "At the market's price today."},
+		{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
+			"hint": "Theft is a deed. Eyes in the square may be on you."},
+	]
+	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
+	var law: ValleyLaw = ValleyLaw.of(_session())
+	if law != null and not law.pack_goods(player_slot).is_empty():
+		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
+			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
 	return _card.present({"title": "%s's Stall" % dl.store.first_name(keeper), "subtitle": "The market square",
 		"body": "%s is busy with another customer. Coin and wares sit within easy reach." % nm,
-		"choices": [
-			{"id": "buy_grain", "text": "Buy a measure of grain", "enabled": true, "hint": "At the market's price today."},
-			{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
-				"hint": "Theft is a deed. Eyes in the square may be on you."},
-		], "show_hints": true, "realm_material": "forge_iron"})
+		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
 
 
 func open_arrest() -> Dictionary:
@@ -316,9 +322,17 @@ func _on_choice(id: String) -> void:
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
 			elif id == "buy_grain":
 				_toast(buy_grain())
+			elif id == "offer_goods":
+				close_card()
+				var law: ValleyLaw = ValleyLaw.of(s)
+				if law != null:
+					_toast(String(law.offer_to_stall(player_slot, dl.store.first_name(int(_card_ctx.get("keeper", 0)))).get("line", "")))
 		"arrest":
 			var r: Dictionary = dl.arrest_choice(player_slot, id.trim_prefix("arrest:"))
 			close_card()
+			var law: ValleyLaw = ValleyLaw.of(s)
+			if law != null and bool(r.get("ok", false)):
+				law.on_arrest(player_slot, r)        # cloud X B2: a fine answers the bounty; going quietly is a cell and time
 			if bool(r.get("ok", false)) and not (r.lines as Array).is_empty():
 				_toast(String(r.lines[0]))
 			if bool(r.get("paid", false)):
@@ -395,6 +409,22 @@ func _after_chronicle_deed(ck: String) -> void:
 		valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_DEED_MAJOR, "Deed: %s @ %s" % [ck, s.settlement_name()], false)
 
 
+## Whether the watch leaves the player be now (ValleyLaw.holds_watch): serving a sentence, standing trial, or wearing
+## a disguise the warrant's guard has not seen through (he sees through it within ValleyLaw.IDENTIFY_M).
+func _law_holds(dl: Object, pos: Vector3) -> bool:
+	var law: ValleyLaw = ValleyLaw.of(_session())
+	if law == null:
+		return false
+	var gpos := Vector3.INF
+	var g: Dictionary = dl.arrest_goal(player_slot)
+	var res := _residents()
+	if not g.is_empty() and res != null:
+		var a: Object = res.call(&"agent", String(g.guard_key))
+		if a != null:
+			gpos = a.get(&"pos") as Vector3
+	return law.holds_watch(player_slot, pos, gpos)
+
+
 # ------------------------------------------------------------------ combat
 
 ## LivingValley._on_combat_hit: a crag bandit defeated by this slot is a Kill deed.
@@ -452,7 +482,12 @@ func tick(dt: float) -> void:
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime":
 				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
-	pursuit.tick(dt, dl, _residents(), pos)
+	# Cloud X B2 law: in a cell, before the court, or under a disguise the watch has not seen through, nobody comes.
+	var law_hold := _law_holds(dl, pos)
+	if law_hold:
+		pursuit.release(_residents())
+	else:
+		pursuit.tick(dt, dl, _residents(), pos)
 	_tick_acc += dt
 	if _tick_acc < 0.5:
 		return
@@ -482,7 +517,7 @@ func tick(dt: float) -> void:
 	if _announced_arrest != int(g.cause):
 		_announced_arrest = int(g.cause)
 		_toast("%s of the watch is asking after you." % String(g.guard_name))
-	if is_card_open() or pos == Vector3.INF:
+	if is_card_open() or pos == Vector3.INF or law_hold:
 		return
 	var res := _residents()
 	var agent: Object = res.call(&"agent", String(g.guard_key)) if res != null else null
