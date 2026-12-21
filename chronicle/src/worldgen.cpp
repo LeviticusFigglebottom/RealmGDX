@@ -186,6 +186,16 @@ i64 dist2(const Settlement& a, const Settlement& b) {
     i64 dx = a.x - b.x, dz = a.z - b.z;
     return dx * dx + dz * dz;
 }
+// How well a registry biome suits a culture (v2): its homeland weight for the biome, else 0.4 x its tolerance for
+// the biome's family, else 0; -1 for a family it avoids.
+fx culture_affinity(const World& w, const CultureDef& c, u8 rb) {
+    if (rb >= w.wd.biomes.size()) return 0;
+    const BiomeDef& b = w.wd.biomes[rb];
+    for (auto& h : c.homeland) if (h.first == b.id) return h.second;
+    for (auto& a : c.avoid) if (a == b.family) return -FX_ONE;
+    for (auto& t : c.tolerated) if (t.first == b.family) return fx_mul(t.second, F(4, 10));
+    return 0;
+}
 u32 tier_for_pop(u32 pop) { return pop < 150 ? 0 : pop < 500 ? 1 : pop < 1500 ? 2 : pop < 5000 ? 3 : 4; }
 
 // Mean resources of a site: the cell and 8 points 12 cells out (about 200 m), plus "water near".
@@ -249,10 +259,78 @@ void generate_world(World& w) {
 
     // 1. Cultures: trait means and a centre each.
     std::vector<std::pair<i32, i32>> ccentre;
-    for (i32 c = 0; c < P.culture_count; ++c) {
-        RngCursor r(w.R, 0, Stream::WG_Cultures, (u64)c);
-        ccentre.push_back({(i32)r.below((u32)edge), (i32)r.below((u32)edge)});
-        for (int t = 0; t < NUM_TRAITS; ++t) w.culture_mean.push_back((i8)fx_round(r.bell(fx_from_int(18))));
+    std::vector<i32> cslot;                                          // v2 registry cultures: slot -> wd.cultures index
+    const bool reg_cultures = P.gen_v2 && !w.wd.cultures.empty();
+    if (!reg_cultures) {
+        for (i32 c = 0; c < P.culture_count; ++c) {
+            RngCursor r(w.R, 0, Stream::WG_Cultures, (u64)c);
+            ccentre.push_back({(i32)r.below((u32)edge), (i32)r.below((u32)edge)});
+            for (int t = 0; t < NUM_TRAITS; ++t) w.culture_mean.push_back((i8)fx_round(r.bell(fx_from_int(18))));
+        }
+    } else {
+        // v2: each culture grows from a homeland. Its centre is the land cell farthest from the homelands already
+        // placed among 24 seeded land cells (keys 0x1000 + slot x 64 + n); the homeland biome is the most common
+        // registry biome within about 400 m of it; the culture is a registry culture drawn by its fit to that biome
+        // (homeland weight, else family tolerance, avoided families nearly never; each culture once while any is
+        // left), its trait means the registry's plus a bell of 6 (cursor key = slot, as classic).
+        const Map& m = w.map;
+        const auto& CD = w.wd.cultures;
+        std::vector<u8> used(CD.size(), 0);
+        u16 max_index = 0;
+        for (auto& c : CD) max_index = std::max(max_index, c.index);
+        w.culture_mean.assign(((size_t)max_index + 1) * NUM_TRAITS, 0);
+        std::vector<u8> mean_set((size_t)max_index + 1, 0);
+        for (i32 c = 0; c < P.culture_count; ++c) {
+            i32 bx = -1, bz = -1; i64 bd = -1;
+            for (u32 n = 0; n < 24; ++n) {
+                RngCursor pr(w.R, 0, Stream::WG_Cultures, 0x1000 + (u64)c * 64 + n);
+                i32 x = (i32)pr.below((u32)edge), z = (i32)pr.below((u32)edge);
+                if (m.water[(size_t)m.cell_of(x, z)] != 0) continue;
+                i64 d = (i64)1 << 62;
+                for (auto& o : ccentre) { i64 dx = x - o.first, dz = z - o.second; d = std::min(d, dx * dx + dz * dz); }
+                if (d > bd) { bd = d; bx = x; bz = z; }
+            }
+            if (bx < 0) { RngCursor pr(w.R, 0, Stream::WG_Cultures, 0x1000 + (u64)c * 64); bx = (i32)pr.below((u32)edge); bz = (i32)pr.below((u32)edge); }
+            ccentre.push_back({bx, bz});
+            // Homeland biome: the most common registry biome in a window of about 400 m round the centre.
+            std::vector<u32> bc(w.wd.biomes.size(), 0);
+            const i32 cx0 = bx / m.cell_vox, cz0 = bz / m.cell_vox, rr = std::max(2, 6400 / m.cell_vox);
+            for (i32 dz = -rr; dz <= rr; dz += 2)
+                for (i32 dx = -rr; dx <= rr; dx += 2) {
+                    i32 x = cx0 + dx, z = cz0 + dz;
+                    if (x < 0 || z < 0 || x >= m.w || z >= m.h) continue;
+                    u8 rb = m.rbiome[(size_t)z * m.w + x];
+                    if (rb < bc.size() && m.water[(size_t)z * m.w + x] != 1 && m.water[(size_t)z * m.w + x] != 2) bc[rb]++;
+                }
+            u8 hb = m.rbiome[(size_t)m.cell_of(bx, bz)];
+            for (size_t b = 0; b < bc.size(); ++b) if (bc[b] > (hb < bc.size() ? bc[hb] : 0)) hb = (u8)b;
+            bool any_free = false;
+            for (u8 u : used) if (!u) any_free = true;
+            std::vector<fxl> cw(CD.size(), 0);
+            fxl tot = 0;
+            for (size_t k = 0; k < CD.size(); ++k) {
+                if (any_free && used[k]) continue;
+                fx a = culture_affinity(w, CD[k], hb);
+                fx fit = a < 0 ? F(2, 100) : fx_add(F(5, 100), a);
+                cw[k] = fx_mul(fit, CD[k].weight);
+                tot += cw[k];
+            }
+            size_t pick = 0;
+            if (tot > 0) {
+                RngCursor pr(w.R, 0, Stream::WG_Cultures, 0x2000 + (u64)c);
+                pick = pr.pick_weighted(cw.data(), (u32)CD.size());
+            }
+            used[pick] = 1;
+            cslot.push_back((i32)pick);
+            const CultureDef& cd = CD[pick];
+            w.wd.homes.push_back({bx, bz, cd.index, hb});
+            RngCursor r(w.R, 0, Stream::WG_Cultures, (u64)c);
+            if (!mean_set[cd.index]) {
+                mean_set[cd.index] = 1;
+                for (int t = 0; t < NUM_TRAITS; ++t)
+                    w.culture_mean[(size_t)cd.index * NUM_TRAITS + t] = (i8)std::clamp<i32>(cd.means[t] + fx_round(r.bell(fx_from_int(6))), -100, 100);
+            }
+        }
     }
 
     // 2. Founding sites on resources: dart throwing over land, a site must score well enough
@@ -327,9 +405,21 @@ void generate_world(World& w) {
             if (v > bestr) { bestr = v; s.founding_reason = reason_of[k]; }
         }
         i64 best = -1;
-        for (i32 c = 0; c < P.culture_count; ++c) {
-            i64 dx = s.x - ccentre[(size_t)c].first, dz = s.z - ccentre[(size_t)c].second, d = dx * dx + dz * dz;
-            if (best < 0 || d < best) { best = d; s.culture = (CultureId)c; }
+        if (!reg_cultures) {
+            for (i32 c = 0; c < P.culture_count; ++c) {
+                i64 dx = s.x - ccentre[(size_t)c].first, dz = s.z - ccentre[(size_t)c].second, d = dx * dx + dz * dz;
+                if (best < 0 || d < best) { best = d; s.culture = (CultureId)c; }
+            }
+        } else {
+            // v2: the nearest homeland, distance shortened where the land suits the culture (homeland biomes pull
+            // a culture along its own country) and stretched four times where it avoids the land.
+            const u8 rb = w.map.rbiome[(size_t)w.map.cell_of(s.x, s.z)];
+            for (i32 c = 0; c < P.culture_count; ++c) {
+                i64 dx = s.x - ccentre[(size_t)c].first, dz = s.z - ccentre[(size_t)c].second, d = dx * dx + dz * dz;
+                const fx a = culture_affinity(w, w.wd.cultures[(size_t)cslot[(size_t)c]], rb);
+                d = a < 0 ? d * 4 : d * 65536 / (65536 + (i64)a);
+                if (best < 0 || d < best) { best = d; s.culture = (CultureId)w.wd.cultures[(size_t)cslot[(size_t)c]].index; }
+            }
         }
         u32 tier = r.pick_weighted(tier_w.data(), 4);
         if (tier > max_tier) tier = max_tier;
@@ -631,6 +721,7 @@ void generate_world(World& w) {
         u32 n = std::min<u32>(3, w.settlements[i].tier);
         for (u32 k = 0; k < n; ++k) spawn_caravan(w, w.settlements[i].id);
     }
+    if (P.gen_v2) generate_roads_v2(w);                            // the `road` map layer (a view: no draws)
     for (auto& f : w.factions)
         w.emit(EK_FOUNDED, f.capital, {{f.id, AR_AGENT}, {f.leader, AR_AGENT}}, 0, 0, FX_ONE, FXR(2, 10));
     // 9. M3: a Site per settlement and its buildings from the founding to year 0 (sites.cpp; no draws).

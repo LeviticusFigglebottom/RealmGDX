@@ -132,6 +132,46 @@ bool load_world_data(WorldData& d, const std::string& data_dir, const Knobs& k, 
     }
     std::sort(d.biomes.begin(), d.biomes.end(), [](const BiomeDef& a, const BiomeDef& b) { return a.id < b.id; });
     if (d.biomes.empty()) { err = "no enabled surface biome in " + data_dir + "/biomes"; return false; }
+    {   // People cultures (optional: without data/cultures the v2 world seeds cultures the classic way).
+        json::Value ci;
+        std::string cerr;
+        const json::Value* cl = read_json(data_dir + "/cultures/_index.json", ci, cerr) ? ci.get("cultures") : nullptr;
+        if (cl && cl->type == json::Value::Arr) {
+            std::vector<std::string> all;
+            for (auto& e : cl->a) if (const json::Value* id = e.get("id")) if (id->type == json::Value::Str) all.push_back(id->s);
+            std::sort(all.begin(), all.end());
+            const json::Value& cw = k.raw(KnobId::culture_weights);
+            for (auto& e : cl->a) {
+                const json::Value* id = e.get("id");
+                const json::Value* kind = e.get("kind");
+                if (!id || id->type != json::Value::Str || !kind || kind->type != json::Value::Str || kind->s != "people") continue;
+                if (!k.set_contains(KnobId::culture_enabled, id->s, true)) continue;
+                json::Value c;
+                if (!read_json(data_dir + "/cultures/" + id->s + ".json", c, cerr)) continue;
+                CultureDef cd;
+                cd.id = id->s;
+                cd.index = (u16)(std::lower_bound(all.begin(), all.end(), cd.id) - all.begin());
+                const json::Value* sd = c.get("seeding");
+                fx wgt = num(sd ? sd->get("default_weight") : nullptr, num(e.get("default_weight"), FX_ONE));
+                if (cw.type == json::Value::Obj) if (const json::Value* kw = cw.get(cd.id)) wgt = fx_mul(wgt, num(kw, FX_ONE));
+                cd.weight = wgt;
+                if (sd) {
+                    if (const json::Value* h = sd->get("homeland_biomes")) if (h->type == json::Value::Obj)
+                        for (auto& kv : h->o) cd.homeland.push_back({kv.first, num(&kv.second, 0)});
+                    if (const json::Value* t = sd->get("tolerated_families")) if (t->type == json::Value::Obj)
+                        for (auto& kv : t->o) cd.tolerated.push_back({kv.first, num(&kv.second, 0)});
+                    if (const json::Value* a = sd->get("avoid_families")) if (a->type == json::Value::Arr)
+                        for (auto& v : a->a) if (v.type == json::Value::Str) cd.avoid.push_back(v.s);
+                }
+                const json::Value* tm = c.get("trait_means");
+                if (!tm) tm = e.get("trait_means");
+                if (tm && tm->type == json::Value::Arr)
+                    for (size_t t = 0; t < 8 && t < tm->a.size(); ++t) cd.means[t] = (i8)std::clamp<i32>(fx_round(num(&tm->a[t], 0)), -100, 100);
+                if (cd.weight > 0) d.cultures.push_back(cd);
+            }
+            std::sort(d.cultures.begin(), d.cultures.end(), [](const CultureDef& a, const CultureDef& b) { return a.id < b.id; });
+        }
+    }
     d.loaded = true;
     return true;
 }
