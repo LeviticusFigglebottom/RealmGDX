@@ -136,7 +136,7 @@ func _casts(view: String) -> void:
 		_lv.call("action_select_spell", spell)
 		for far: bool in [false, true]:
 			_pc.cam_yaw = -PI * 0.5
-			_pc.cam_pitch = (-0.04 if far else -0.85) if view == "fp" else (-0.12 if far else -0.62)
+			_pc.cam_pitch = (-0.04 if far else -0.88) if view == "fp" else (-0.12 if far else -0.85)
 			await _wait(40)
 			var touch: bool = _lv.call("spell_touch_wanted")
 			_lv.call("action_press_cast")
@@ -144,6 +144,7 @@ func _casts(view: String) -> void:
 			var cast_at := -1.0
 			var tag := "%s_%s" % [["flame", "tide", "storm"][spell], "bolt" if far else "touch"]
 			var was := ActionFSM.State.IDLE
+			var shown := false
 			for i in 120:
 				await process_frame
 				if _a.fsm.state != was:
@@ -151,6 +152,9 @@ func _casts(view: String) -> void:
 					if was == ActionFSM.State.ACTIVE:
 						cast_at = _a.fsm.state_t
 						await _shot(view, tag + "_1cast")
+				if cast_at >= 0.0 and _a.fsm.is_attack() and _a.fsm.state_t >= cast_at + 0.06 and not shown:
+					shown = true
+					await _shot(view, tag + "_1glow")
 				if _a.fsm.state == ActionFSM.State.WINDUP and i == 12:
 					await _shot(view, tag + "_0wind")
 				if _a.fsm.state == ActionFSM.State.RECOVER and _a.fsm.clip_t > float(_a.style.clip(_a.fsm.clip).length) * 0.72:

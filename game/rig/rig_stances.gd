@@ -224,10 +224,10 @@ const STANCES := {
 		# Round nine (the lead: no stiff arms out): ready, the staff leaves the ground and is carried at the right hip, its
 		# head forward and up toward the foe, the body a little side-on and the free hand easy by the left hip (it used to
 		# stand planted at arm's length with the other hand held up and out, a scarecrow from behind).
-		ready = {hips = Vector3(0, -14, 0), torso = Vector3(0, -6, 0), head = Vector3(0, 20, 0), hips_offset = Vector3(0, -0.3, -0.2),
+		ready = {hips = Vector3(0, -14, 0), torso = Vector3(0, -6, 0), head = Vector3(0, 20, 0), hips_offset = Vector3(0, -0.3, -0.2), feet = _FEET_LONE,
 			r = {fist = Vector3(-7.00, 2.60, 3.40), fwd = Vector3(0.20, 0.70, 0.68), up = Vector3(-0.46, 0.68, -0.57), pole = Vector3(-1.00, -0.50, 0.00)},
 			l = _L_GUARD},
-		block = {torso = Vector3(0, 6, 0),
+		block = {torso = Vector3(0, 6, 0), feet = _FEET_LONE,
 			r = {fist = Vector3(-6.0, 4.5, 6.0), fwd = Vector3(0.35, 0.90, 0.25), up = Vector3(0.0, 0.2, -1.0)},
 			l = {fist = Vector3(7.4, 5.0, 4.6), fwd = Vector3(0.0, 1.0, 0.15), up = Vector3(-0.25, 0.0, -1.0), out = Vector3(1.0, 0.0, 0.2)}},
 	},

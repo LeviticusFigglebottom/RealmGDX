@@ -3599,6 +3599,14 @@ func _mount_spell_hud(sp: ValleySpellCaster) -> ValleySpellHud:
 ## Reach of the touch form: what the crosshair rests on within this many metres of the staff takes the touch (kindle,
 ## douse, spark); anything further off takes the bolt. One cast input, no separate touch key (Stage 3).
 const SPELL_TOUCH_REACH_M := 1.8
+## In third person the same reach asked him to look almost straight down (55 degrees) at a fire before his feet: the lens
+## stands behind and above him. Half a metre more, and what lies one step ahead of him takes the touch.
+const SPELL_TOUCH_REACH_TP_M := 2.3
+const SPELL_TOUCH_GLOW := {"fire": Color(1.0, 0.62, 0.22), "water": Color(0.42, 0.74, 1.0), "charge": Color(0.88, 0.86, 1.0)}
+
+
+func spell_touch_reach() -> float:
+	return SPELL_TOUCH_REACH_TP_M if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"tp" else SPELL_TOUCH_REACH_M
 
 
 ## True when the readied spell should be the touch form: the crosshair rests on something within SPELL_TOUCH_REACH_M.
@@ -3606,7 +3614,7 @@ func spell_touch_wanted() -> bool:
 	if player_actor == null:
 		return false
 	var shot := _solve_shot(34.0, 0.0, 0.4)
-	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= SPELL_TOUCH_REACH_M
+	return (shot["muzzle"] as Vector3).distance_to(shot["aim_point"] as Vector3) <= spell_touch_reach()
 
 
 ## The one cast: with the staff in hand, the readied spell as a touch up close or a bolt further off; without it, the
@@ -3648,8 +3656,18 @@ func action_cast_spell_touch() -> Dictionary:
 	var shot := _solve_shot(34.0, 0.0, 0.4)
 	var from: Vector3 = shot["muzzle"]
 	var to: Vector3 = shot["aim_point"]
-	var reach := minf(from.distance_to(to), 1.5)
-	var res := _valley_spells().cast(local_slot, from, from + (to - from).normalized() * reach, true)
+	var reach := minf(from.distance_to(to), spell_touch_reach())     # onto the thing itself (it stopped at 1.5 m, short of what it was aimed at)
+	var at := from + (to - from).normalized() * reach
+	var res := _valley_spells().cast(local_slot, from, at, true)
+	_set_staff_rig_charge(0.0)
+	_staff_charge_t = 0.0
+	if bool(res.get("ok", false)):
+		# Seen and heard where it touches, also on bare stone that does not burn.
+		var el := String(res.get("element", "fire"))
+		if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
+			combat_feedback_vfx.spawn_ring(at, 0.28, SPELL_TOUCH_GLOW.get(el, SPELL_TOUCH_GLOW["fire"]) as Color, 8, 0.4)
+		if audio_bridge != null and is_instance_valid(audio_bridge) and DisplayServer.get_name() != "headless":
+			audio_bridge.on_spell_event(String(res.get("school", el)), "cast", at, local_slot, String(res.get("spell", "")), player_actor.actor_id)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
 	return res
