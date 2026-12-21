@@ -11,7 +11,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | 2 needs (off/light/full) | `claude/cloud-n-needs` | `4e3c5a30` | part done, merged into `claude/cloud-n-all` (`f6cb6416`) | e2e 16/16, unit 9/9 (planted faults), data_tools_ci 70/70, overhaul OK, lints 0 | Needs: Full, green after ~12 game h: HUD "Hungry · Thirsty"; well (-8.5,6.5) prompt; Flagon serving hatch card beside the door; Edyth's step (-22.5,11.5) with Swamp Ague (drink at the cove first); day 2-3 a coughing resident |
 | 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | `3ffe256d` | part done, merged into `claude/cloud-n-all` | e2e 60/60, unit 22/22 (7 planted save faults + bad sleep length), lints 0, overhaul OK, mod_lint OK after registry entry | walk south past Harrow's Stable: land agent's table ~(9,2.5,50), plot ~(15,2.25,55); pick Shopfront and photograph each stage at morning (plinth, half walls, walls to plate, finished townhouse); door at night; counter after a day's trade; check no float/sink, faces road, material matches town |
 | 4 family, pets, tavern games | `claude/cloud-n-family` | `fe034cf8` | WIP pushed | - | - |
-| 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | `43ec54b7` | WIP pushed | - | - |
+| 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | `387b92c9` | part done, merged into `claude/cloud-n-all` | e2e 52/52, rules 35/35 (4 planted save faults), test_valley_mounts 100/100, data_tools_ci 70/70, overhaul OK | at 10:00: Wade's Boats post (-55,0,28.4) facing west; skiff off jetty head (-68.9,-1,30.25); rowing south; boat beached ~(-67,-1,42); diving at (-78,34) breath then gasp toast; stable card "Tack and gear"; gallop east along z=16 through the training yard west gate with a spear at the straw man |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
 built from plans on the player's own land outside town and reuses whatever X lands for property.
@@ -55,7 +55,7 @@ built from plans on the player's own land outside town and reuses whatever X lan
   (`ValleySession._on_p5_day` -> `advance_world_days` -> `m13_session.advance_ticks`, `valley_session.gd` ~1952).
   Not changed; N's drains use the clock's own minutes.
 - 21:50 UTC `claude/cloud-n-all` = base + land + needs (conflicts only in the two append points, both kept).
-- 22:15 UTC part home done (`ValleyHomestead`, data `data/progression/homestead_live.json`): land agent's table south
+- 22:00 UTC part home done (`ValleyHomestead`, data `data/progression/homestead_live.json`): land agent's table south
   of town sells a plot (120), plan board (cottage/workshop/shopfront), materials carried or bought at the market,
   builders paid per stage, four stages over days, the house drawn from the town's own house grammar and cut at each
   stage's height (solid from walls on), furnishing at the door, sleep in own bed (free, autosave), a shop (bakehouse,
@@ -66,3 +66,15 @@ built from plans on the player's own land outside town and reuses whatever X lan
   (`rest_at_home`). Integration: own bed and plot camping now call `ValleyNeeds.after_sleep`.
   Open: interior not walkable (door is an interact point); house voxels appear ~2 s late after a stage/load (worker
   thread); staff hiring not offered; smithy day labour only from >2.6 m (stables card takes the key at the anvil).
+- 22:15 UTC part water done (`ValleyWater` + `ValleySaddle`, data `data/ai/water_craft.json`): Wade's Boats hire
+  post at the millpond jetty (hire 6 + 20 deposit, buy 90), board/row with movement keys/land at banks, boats stay and
+  save; swimming costs stamina, breath runs out to a forced gasp (-8 health, floor 1, nobody drowns); Harrow's Stable
+  "Tack and gear" (war saddle, curb bridle, caparison, mail barding) with stats on `HorseBody`; fighting from the
+  saddle only in a war saddle (stock saddle keeps today's refusal): strike with the weapon in hand via
+  `MountedCombatSim`, couched lance after a 12 m gallop run-up (~2.8x), deterministic fall on heavy blows (-10, floor 1).
+  Coastal sailing is headless only (`game/depth/coastal_voyage.gd`, wind, tacks, helm, 3 routes): the valley has no
+  coast, nothing in the world offers it. No knob (would force a chronicle knob-id/DLL rebuild); behaviour gated by
+  bought gear. Function-scoped edits in `valley_mounts.gd` (doc, `_on_rider_executed`, `card_choices`,
+  `_on_card_choice`), `mounts/horse_body.gd` (3 gear vars), `rowboat_sim.gd` and `mounted_combat.gd` (appended).
+  Save `n_water` (TRVL). Open: no swing animation from the saddle (strike resolves, body idles); rower uses the ride
+  pose; boat/post meshes never seen on a GPU; boatwright is a post, not a resident; no world remarks on boats/gear.
