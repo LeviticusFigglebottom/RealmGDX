@@ -22,9 +22,11 @@ lane X had been pushed when this part was written, so nothing is shared yet).
 `ValleyEconomyBinding.after_world_ready` (`valley_economy_binding.gd:340`), data in
 `data/progression/homestead_live.json`.
 
-1. **The plot.** West of Belorgard by the road, about (-46, 60) (site 0 of `plot.sites`, placed on level ground
-   with ValleyGroundedProps' rules: off roads, water, trees, lots and the other props) stands a land agent's table
-   (table, roll and stool, one merged mesh, solid). Walk to it: prompt "[E] Land for sale"; interact opens a card:
+1. **The plot.** South of Belorgard by the south road, past Harrow's Stable, about (15, 2.25, 55) (site 0 of
+   `plot.sites`: ground clear by ValleyGroundedProps' rules (roads, water, trees, lots, patrols, the other props),
+   rising at most 0.45 m under it (the house's pad covers that), its front within 1-9 m of a road and facing it)
+   stands a land agent's table at the plot's front corner, about (9, 2.5, 49.6) (table, roll and stool, one merged
+   mesh, solid). Walk to it: prompt "[E] Land for sale"; interact opens a card:
    **Buy the plot (120)** from the one purse (every reading agrees). New Journey starts with 150.
 2. **The plan board** (same table): **Cottage** (fee 20), **Workshop** (30), **Shopfront** (40); each lists its stuff
    (stone, timber, metal: the market's own goods), the builders' wage per stage and about 6 days of work. Choosing
@@ -73,8 +75,8 @@ one solid box; the door is an interact point).
 
 ## For the PC to photograph (llvmpipe / NOT GPU-verified; headless draws nothing here)
 
-From New Journey (dusk, 18:00) walk west out of Belorgard along the road to about (-46, 2.5, 60): the land agent's
-table at the plot's front-left corner, facing the road. Earn at the forge (stand ~4 m east of the anvil, press E).
+From New Journey (dusk, 18:00) walk south out of Belorgard along the road past Harrow's Stable to about (9, 2.5, 50):
+the land agent's table at the plot's front corner by the road; the plot (about 11 x 9 m) behind it at (15, 55). Earn at the forge (stand ~4 m east of the anvil, press E).
 Buy the plot, pick Shopfront, then photograph after each stage in morning light (sleep on the plot): the plinth,
 the half-raised walls, the walls to the plate, the finished townhouse. Then the door at night with the hearth bought,
 and the counter after a day of trade. Look for: the house sitting on the ground (no float, no sink), its front

@@ -219,10 +219,11 @@ func _section_play() -> void:
 	var table: Vector3 = site.get("table", Vector3.ZERO)
 	var pos: Vector3 = site.get("pos", Vector3.ZERO)
 	var road := lv.world.road_edge_at(pos.x, pos.z)
-	_ok("PLACE", "the plot stands near its wanted spot, on the ground, off the road and out of the water",
-		not site.is_empty() and float(site["moved_m"]) < 36.0 and absf(table.y - lv.world.terrain_y_at(table.x, table.z)) < 0.01
-		and road >= 2.0 and lv.world.terrain_y_at(pos.x, pos.z) > lv.world.water_level_at(pos.x, pos.z),
-		"pos=%s moved=%.1f road_edge=%.1f" % [str(pos), float(site.get("moved_m", -1.0)), road])
+	var road_t := lv.world.road_edge_at(table.x, table.z)
+	_ok("PLACE", "the plot stands near its wanted spot, on the ground, off the road but by it, out of the water",
+		not site.is_empty() and float(site["moved_m"]) < 30.0 and absf(table.y - lv.world.terrain_y_at(table.x, table.z)) < 0.01
+		and road >= 2.0 and road_t <= 9.0 and lv.world.terrain_y_at(pos.x, pos.z) > lv.world.water_level_at(pos.x, pos.z),
+		"pos=%s moved=%.1f road_edge=%.1f table_road_edge=%.1f" % [str(pos), float(site.get("moved_m", -1.0)), road, road_t])
 	var vis_nodes := 0
 	for c in hs.get_children():
 		if c is MeshInstance3D:

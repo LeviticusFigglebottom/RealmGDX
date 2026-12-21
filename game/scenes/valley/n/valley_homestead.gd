@@ -36,6 +36,7 @@ const TICK_S := 0.25
 const REACH_M := 2.6
 const MAX_DAYS_PER_ROLL := 14
 const SAMPLE_M := 0.5
+const PAD_M := 0.45                       # the house prefab's pad reaches 8 voxels (0.5 m) under its floor
 const GRAMMAR_TYPE := {"plot_cottage": "cottage", "plot_workshop": "longhouse", "plot_shopfront": "townhouse"}
 
 static var _cfg: Dictionary = {}
@@ -276,7 +277,12 @@ func _ensure_site(i: int) -> Dictionary:
 	var fp := Rect2(-size * 0.5, size)
 	var rec := {}
 	if gp.world == world:
-		rec = _find_ground(gp, spec, fp, want, float(sd.get("search", 30.0)), table_l)
+		# by a road first (the table, at the plot's front, within road_max of a road's edge), else anywhere clear
+		var by_road := spec.duplicate()
+		by_road["road_max"] = float(pc.get("road_max", 9.0))
+		rec = _find_ground(gp, by_road, fp, want, float(sd.get("search", 30.0)), table_l)
+		if rec.is_empty():
+			rec = _find_ground(gp, spec, fp, want, float(sd.get("search", 30.0)), table_l)
 	if rec.is_empty():
 		push_warning("ValleyHomestead: no clear ground for plot %d near %s; standing it there anyway" % [i, want])
 		rec = {"at": want, "yaw": 0.0, "y": world.terrain_y_at(want.x, want.y)}
@@ -312,16 +318,38 @@ func _find_ground(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, want: Ve
 				cands.append(want + Vector2(cos(a), sin(a)) * float(ring) * SAMPLE_M)
 		for at: Vector2 in cands:
 			var yaw := gp._yaw_for(spec, at)
-			var fit := gp._fit(spec, fp, at, yaw, use_l)
+			var fit := _fit_plot(gp, spec, fp, at, yaw, use_l)
 			if fit.is_empty():
 				continue
-			if bool(fit["flat"]):
+			if float(fit["slope"]) <= ValleyGroundedProps.STEP_M + 0.001:
 				return {"at": at, "yaw": yaw, "y": float(fit["y"])}
-			if best.is_empty() and float(fit["low_share"]) >= 0.8:
-				best = {"at": at, "yaw": yaw, "y": float(fit["y"])}
+			if best.is_empty() or float(fit["slope"]) < float(best["slope"]):
+				best = {"at": at, "yaw": yaw, "y": float(fit["y"]), "slope": float(fit["slope"])}
 		if not best.is_empty() and ring * SAMPLE_M >= 2.0 + (best["at"] as Vector2).distance_to(want):
 			break
 	return best
+
+
+## A plot fits where none of its ground is blocked (ValleyGroundedProps._blocked: roads, water, sites, lots, patrols,
+## trees), its front (the table) is within road_max of a road when asked, and the ground rises no more than
+## PAD_M under it: the builders level it, the house standing at the highest ground with its pad down to the lowest.
+func _fit_plot(gp: ValleyGroundedProps, spec: Dictionary, fp: Rect2, at: Vector2, yaw: float, use_l: Vector3) -> Dictionary:
+	var lo := INF
+	var hi := -INF
+	for p in ValleyGroundedProps._samples(fp, at, yaw):
+		if gp._blocked(p, spec) != "":
+			return {}
+		var h := world.terrain_y_at(p.x, p.y)
+		lo = minf(lo, h)
+		hi = maxf(hi, h)
+	if hi - lo > PAD_M:
+		return {}
+	if spec.has("road_max"):
+		var u := Basis(Vector3.UP, yaw) * use_l
+		var re := world.road_edge_at(at.x + u.x, at.y + u.z)
+		if re > float(spec["road_max"]) or re < 1.0:
+			return {}
+	return {"y": hi, "slope": hi - lo}
 
 
 ## The land agent's table (later the plan board and the counter): a table with the roll on it and a stool, one merged
