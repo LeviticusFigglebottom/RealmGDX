@@ -1403,7 +1403,8 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 			if String(wp["variant"]) != "":
 				wstyle = style.duplicate()
 				wstyle["variant"] = String(wp["variant"])     # a plain run of wall (the builders' variant, keyed in the prefab)
-			_part(cx, wg, "%s_w%d" % [sid, wn], "structure", String(wp["type"]), wp["pos"], int(wp["rot"]), 211 + (cx.s % 53), float(wp["y"]), wstyle)
+			var wpart := _part(cx, wg, "%s_w%d" % [sid, wn], "structure", String(wp["type"]), wp["pos"], int(wp["rot"]), 211 + (cx.s % 53), float(wp["y"]), wstyle)
+			wpart["wall"] = "gate" if bool(wp["gate"]) else "run"
 			cx.occupied.append(Rect2((wp["pos"] as Vector2) - wwh, wwh * 2.0))
 			wall_recs.append({"type": String(wp["type"]), "pos": wp["pos"], "rot": int(wp["rot"]), "y": float(wp["y"]), "gate": bool(wp["gate"]),
 				"side": String(wp["side"]), "half": wwh})
@@ -1651,7 +1652,7 @@ static func assign_variants(design: RegionDesign, rec: Dictionary) -> void:
 			if String(p["kind"]) != "structure":
 				continue
 			if not role.has(String(p["id"])):
-				if String((p.get("style", {}) as Dictionary).get("variant", "")) != "" or String(p["type"]) == "wall_tower":
+				if String(p.get("wall", "")) == "run":
 					p["variant"] = 0                  # the wall's runs and towers: one prefab each, all round the town
 				continue
 			var bld: Dictionary = role[String(p["id"])]

@@ -735,10 +735,6 @@ func mesh_arrays(m: ArrayMesh) -> Array:
 const COARSE_M := 140.0
 
 
-## A town's walls: their caps look like chimney tops to VoxelCraft._chimney_top, and nothing burns under them.
-const NO_HEARTH: Array[String] = ["curtain_wall", "palisade", "wall_tower", "gatehouse"]
-
-
 ## Building variants drawn as instances (settlement_rules.json "variants"); REALM_NO_VARIANTS=1 batches them (the A/B photos).
 static func variants_on() -> bool:
 	return OS.get_environment("REALM_NO_VARIANTS") == ""
@@ -1019,7 +1015,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			faces.append_array(xf * door_ramp(pf))
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
-		if dressed and String(p["kind"]) == "structure" and not String(p["type"]) in NO_HEARTH and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
+		# A town's wall pieces (`wall`): their caps look like chimney tops to _chimney_top, and nothing burns under them.
+		if dressed and String(p["kind"]) == "structure" and not p.has("wall") and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
 		if p.has("variant") and variants_on():
 			# P1 perf: a variant is an instance of its prefab's one mesh (no vertices copied), with the plot's tint and
@@ -1162,7 +1159,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 func chimneys(st: Dictionary) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for p: Dictionary in st["parts"]:
-		if String(p["kind"]) != "structure" or String(p["type"]) in NO_HEARTH:
+		if String(p["kind"]) != "structure" or p.has("wall"):
 			continue
 		var pf := prefab(p)
 		if pf.has("top") and (pf["top"] as Vector3).is_finite():

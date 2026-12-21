@@ -251,9 +251,31 @@ func _ride(tag: String, lv: Node, world: ValleyWorld, rider: RigActor, cam: Came
 		"max_ms": snappedf(srt[n - 1], 0.1), "over_33": over33, "over_100": long.size(), "long": long.slice(0, 12),
 		"calls_p50": cs[cs.size() / 2], "calls_max": cs[cs.size() - 1], "objects_max": Array(objs).max(),
 		"crowd_agents_max": max_agents, "crowd_drawn_max": max_drawn,
+		"tris_m": snappedf(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1.0e6, 0.1),
+		"static_mem_mb": int(Performance.get_monitor(Performance.MEMORY_STATIC)) / 1048576,
+		"surfs_mb": _surfs_mb(world),
 		"video_mem_mb": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576}
 	_rows.append(row)
 	print("TOWN_STRESS ride %s" % JSON.stringify(row))
+
+
+## The prefabs' surfaces held in system memory (RegionSites._surfs), MB.
+static func _surfs_mb(world: ValleyWorld) -> int:
+	var n := 0
+	for s: Array in world.region.sites_kit._surfs.values():
+		for sf: Array in s:
+			if sf[0] is Dictionary:
+				var raw: Dictionary = (sf[0] as Dictionary)["raw"]
+				for k: String in ["vertex_data", "attribute_data", "index_data"]:
+					n += (raw.get(k, PackedByteArray()) as PackedByteArray).size()
+			else:
+				for v: Variant in (sf[0] as Array):
+					match typeof(v):
+						TYPE_PACKED_VECTOR3_ARRAY: n += (v as PackedVector3Array).size() * 12
+						TYPE_PACKED_VECTOR2_ARRAY: n += (v as PackedVector2Array).size() * 8
+						TYPE_PACKED_COLOR_ARRAY: n += (v as PackedColorArray).size() * 16
+						TYPE_PACKED_INT32_ARRAY: n += (v as PackedInt32Array).size() * 4
+	return n / 1048576
 
 
 ## What a site subtree is made of.

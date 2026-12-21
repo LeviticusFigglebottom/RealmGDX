@@ -30,7 +30,7 @@ surfaces and its budgeted uploads.
 - `REALM_NO_VARIANTS=1` batches everything as before (for the A/B photographs).
 
 **Also fixed on the way.**
-- Wall towers and gatehouses smoked like chimneys (their caps looked like chimney tops). `RegionSites.NO_HEARTH`.
+- Wall towers and gatehouses smoked like chimneys (their caps looked like chimney tops). Wall parts carry `wall` ("run" or "gate") and never smoke.
 - The dressing read every prop's mesh back from the renderer once a prop, a wait for the main thread each time. Once a mesh now.
 - The dressing's own mesh skipped the pager's upload budget. It goes through it now.
 - `growers`: prefab growths in flight follow the machine (1 on 4 to 8 threads, 4 on 24), so a city stands sooner.

@@ -71,11 +71,17 @@ func _run() -> void:
 	var far: MultiMeshInstance3D = la[1]
 	var mm := near.multimesh
 	_ok(mm.mesh == (lb[0] as MultiMeshInstance3D).multimesh.mesh and far.multimesh.mesh == (lb[1] as MultiMeshInstance3D).multimesh.mesh, "V1 both sites draw the same meshes")
-	var placed := mm.instance_count == 2
+	var buf := mm.buffer                       # 20 floats a house: its 3x4 transform by rows, colour, custom data
+	var placed := mm.instance_count == 2 and buf.size() == 40
 	for k in mini(mm.instance_count, 2):
 		var p: Dictionary = s1["parts"][k]
-		placed = placed and mm.get_instance_transform(k).is_equal_approx(RegionSites.part_xf(p)) and is_equal_approx(mm.get_instance_custom_data(k).r, float(p["wear"])) \
-			and absf(mm.get_instance_color(k).r - (p["tint"] as Color).r) < 0.01 and is_equal_approx(mm.get_instance_color(k).a, 1.0)
+		if not placed:
+			break
+		var o := k * 20
+		var xf := Transform3D(Basis(Vector3(buf[o], buf[o + 4], buf[o + 8]), Vector3(buf[o + 1], buf[o + 5], buf[o + 9]), Vector3(buf[o + 2], buf[o + 6], buf[o + 10])),
+			Vector3(buf[o + 3], buf[o + 7], buf[o + 11]))
+		placed = xf.is_equal_approx(RegionSites.part_xf(p)) and is_equal_approx(buf[o + 16], float(p["wear"])) \
+			and is_equal_approx(buf[o + 12], (p["tint"] as Color).r) and is_equal_approx(buf[o + 15], 1.0)
 	_ok(placed, "V1 each house stands at its own plot with its own tint and wear, the sky term left alone")
 	var full := mm.mesh as ArrayMesh
 	var coarse := far.multimesh.mesh as ArrayMesh
