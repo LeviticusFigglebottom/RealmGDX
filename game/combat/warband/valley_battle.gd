@@ -17,6 +17,8 @@ extends Node3D
 ##          a war band member is the shared swept blow (RigActor.receive_hit). The war band fights side "b" on its
 ##          own shouts (HOSTILE_KINDS). The valley's levied residents (RealmWatch) march in side "a" by name.
 ## ROUT     a side that has lost half its men breaks: the rest flee to the rear and leave the field (counted lost).
+## BOUND    the player's and his band's kills count in the slice sent back only up to a cap scaled by his standing;
+##          a slice won only by kills above it is sent undecided (WarTip, data/combat/warband.json war_tip).
 ## FEEDBACK one side gone (dead or fled) or the player farther than politics.battle_leave_m: RealmBattle.close ->
 ##          OP_P_BATTLE (the Chronicle's own rule moves troops, morale, the loser's retreat; EK_BATTLE at the valley
 ##          is the F11 book's annal); kills by the player and the band are Kill deeds in Belorgard's store (the band's
@@ -564,7 +566,16 @@ func close_battle(outcome: int) -> Dictionary:
 			lost[int(rec.side)] += 1
 	b["lost"] = lost
 	var rb := realm_battle()
-	var res := rb.close(int(b.slot), int(b.ours), int(b.theirs), outcome, int(b.n[0]), lost[0], int(b.n[1]), lost[1])
+	# The player's reach is bounded by his standing (WarTip): his and his band's kills beyond the cap do not count.
+	var by_player := 0
+	for sid: String in soldiers:
+		var kr := String(soldiers[sid].get("killer", ""))
+		if int(soldiers[sid].side) == 1 and (kr.begins_with("p:") or kr.begins_with("m:")):
+			by_player += 1
+	var tip := WarTip.bound(_session(), rb.person_of(int(b.slot)), int(b.n[1]), lost[1], by_player, outcome, ROUT_LOSS)
+	b["tip"] = tip
+	outcome = int(tip.outcome)
+	var res := rb.close(int(b.slot), int(b.ours), int(b.theirs), outcome, int(b.n[0]), lost[0], int(b.n[1]), int(tip.lost_theirs))
 	b["closed"] = true
 	b["outcome"] = outcome
 	b["result"] = res
@@ -612,10 +623,15 @@ func close_battle(outcome: int) -> Dictionary:
 			text += " " + RealmWatch.fill(rw.words("line", "battle_levy_fell"), {"names": RealmWatch._join(fell), "valley": vars.valley})
 		if not stood.is_empty():
 			text += " " + RealmWatch.fill(rw.words("line", "battle_levy_stood"), {"names": RealmWatch._join(stood), "valley": vars.valley})
+	if bool(tip.get("capped", false)):
+		text += " " + String(WarTip.doc().get("line_capped", ""))
+	elif int(tip.get("by_player", 0)) > 0:
+		text += " " + String(WarTip.doc().get("line_counted", ""))
 	b["close_text"] = text
 	_caption(text)
 	history.append({"seq": int(b.seq), "ours": int(b.ours), "theirs": int(b.theirs), "outcome": RealmBattle.OUTCOME_NAMES[outcome],
 		"n": b.n.duplicate(), "lost": lost.duplicate(), "player_kills": int(b.player_kills), "band_kills": int(b.band_kills),
+		"tip": tip.duplicate(),
 		"text": text, "ok": bool(res.get("ok", false))})
 	return res
 

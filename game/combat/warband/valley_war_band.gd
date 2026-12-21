@@ -45,6 +45,7 @@ var kill_log: Array = []             # {slot, member, target_id, deed}
 var fall_log: Array = []             # {slot, member, how}
 var caption_log: Array = []          # every line this node put on the caption strip
 var bark_log: Array = []             # {slot, member, line}
+var wage_log: Array = []             # {slot, day, paid, short, deserted, owed}
 var last_hud_text := ""
 var last_prompt := ""
 var hud_visible := true
@@ -116,6 +117,8 @@ func band() -> WarBand:
 		b.purse_coin_fn = _purse_coin
 		b.purse_debit_fn = _purse_debit
 		b.companions_fn = _companions
+		b.wage_mult_fn = _wage_mult
+		b.today_fn = today
 		if not b.member_left.is_connected(_on_member_left):
 			b.member_left.connect(_on_member_left)
 	return b
@@ -178,6 +181,44 @@ func _knob_max_size() -> int:
 			if (v is int or v is float) and not (v is bool):
 				return clampi(int(v), 0, WarBand.HARD_CAP)
 	return WarBand.data_max_size()
+
+
+## Wages: the host's `player.warband_wage_mult` config override when it has one, else the data's `wages.mult`.
+func _wage_mult() -> float:
+	var s := _session()
+	var gs: Variant = s.get(&"game_session") if s != null else null
+	if gs != null and gs is Object:
+		var ov: Variant = (gs as Object).get(&"config_overrides")
+		if ov is Dictionary and (ov as Dictionary).has("player.warband_wage_mult"):
+			var v: Variant = (ov as Dictionary)["player.warband_wage_mult"]
+			if (v is int or v is float) and not (v is bool):
+				return clampf(float(v), 0.0, 10.0)
+	return float(WarBand.wages_doc().get("mult", 1.0))
+
+
+## Today's day number on the Chronicle's clock (wages fall due at each new one); -1 without a Chronicle.
+func today() -> int:
+	var s := _session()
+	if s == null or s.get(&"chronicle") == null:
+		return -1
+	return int(s.chronicle.call(&"get_tick")) / 1440
+
+
+## Each new day: every slot's wages (WarBand.settle_days); the local slot hears of it on the caption strip.
+func _settle_wages(b: WarBand) -> void:
+	var d := today()
+	if d < 0:
+		return
+	for slot: int in b.slots():
+		var r := b.settle_days(slot, d)
+		if r.is_empty():
+			continue
+		wage_log.append({"slot": slot, "day": d, "paid": int(r.get("paid", 0)), "short": r.get("short", []),
+			"deserted": r.get("deserted", []), "owed": int(r.get("owed", 0))})
+		if slot == local_slot() and String(r.get("line", "")) != "":
+			_caption(&"warband_wages", String(r["line"]), "", false)
+			if not (r.get("deserted", []) as Array).is_empty():
+				_toast(String(r["line"]))
 
 
 func _purse_coin(slot: int) -> int:
@@ -275,6 +316,18 @@ func muster_companions(slot: int) -> Dictionary:
 	return r
 
 
+## The muster card's "Pay the wages you owe": the band's warband_pay command.
+func pay_wages(slot: int) -> Dictionary:
+	var b := band()
+	if b == null:
+		return {"ok": false, "error": "no session"}
+	var lead := leader(slot)
+	var r := b.submit(slot, &"warband_pay", {}, lead.actor_id if lead != null else 0)
+	if slot == local_slot() and String(r.get("line", "")) != "":
+		_toast(String(r["line"]))
+	return r
+
+
 func dismiss(slot: int, member_id: String) -> Dictionary:
 	var b := band()
 	return b.submit(slot, &"warband_dismiss", {"member": member_id}) if b != null else {"ok": false}
@@ -317,6 +370,7 @@ func tick(dt: float) -> void:
 	if b == null:
 		return
 	_bind_encounters()
+	_settle_wages(b)
 	var step := clampf(dt, 0.0, 0.1)
 	sim_time += step
 	_frame += 1
@@ -1050,6 +1104,8 @@ func hud_text(slot: int) -> String:
 	var s := b.summary(slot)
 	var lines: Array = ["War band %d/%d  %s  Morale %s %d" % [int(s["members"]), int(s["cap"]), String(s["hud_order"]),
 		String(s["morale_state"]).capitalize(), int(s["morale"])]]
+	if int(s.get("wages_day", 0)) > 0 or int(s.get("owed", 0)) > 0:
+		lines.append("  Wages %d copper a day%s" % [int(s["wages_day"]), ("  OWED %d" % int(s["owed"])) if int(s["owed"]) > 0 else ""])
 	for e: Dictionary in s["list"]:
 		var tag := "down" if bool(e["down"]) else "%d/%d" % [ceili(float(e["hp"])), roundi(float(e["max_hp"]))]
 		if bool(s["routed"]) and not bool(e["down"]):
@@ -1149,6 +1205,11 @@ func muster_choices(slot: int) -> Array:
 	if not live.is_empty():
 		var last: Dictionary = live[live.size() - 1]
 		out.append({"id": "dismiss:" + String(last["id"]), "text": String(mu.get("dismiss_text", "Send %s home")) % String(last["name"]), "hint": "", "enabled": true})
+	var due := b.owed(slot)
+	if due > 0:
+		out.append({"id": "pay", "text": String(mu.get("pay_text", "Pay the wages you owe (%d copper)")) % due,
+			"hint": String(mu.get("pay_hint", "%d a day; desert after %d days")) % [b.wages_per_day(slot), int(WarBand.wages_doc().get("desert_after_days", 3))],
+			"enabled": coin > 0})
 	var mh := march_choice(slot)
 	if not mh.is_empty():
 		out.append(mh)
@@ -1197,7 +1258,8 @@ func open_muster_card(slot: int, notice: Dictionary = {}) -> void:
 	var b := band()
 	var mu := WarBandData.muster()
 	_card.present({"title": String(mu.get("title", "Muster")), "subtitle": String(mu.get("subtitle", "")), "body": String(mu.get("body", "")),
-		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)}],
+		"facts": [{"k": "Band", "v": "%d of %d" % [b.living(slot).size(), b.cap_for(slot)]}, {"k": "Purse", "v": "%d copper" % _purse_coin(slot)},
+			{"k": "Wages", "v": "%d copper a day" % b.wages_per_day(slot)}, {"k": "Owed", "v": "%d copper" % b.owed(slot)}],
 		"notice": notice, "choices": muster_choices(slot), "show_hints": true, "realm_material": "forge_iron"})
 	if host.has_method(&"sync_modal_input_state"):
 		host.call(&"sync_modal_input_state", true)
@@ -1208,6 +1270,8 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 		return hire(slot, choice_id.substr(5))
 	if choice_id == "muster":
 		return muster_companions(slot)
+	if choice_id == "pay":
+		return pay_wages(slot)
 	if choice_id.begins_with("dismiss:"):
 		var r := dismiss(slot, choice_id.substr(8))
 		return r

@@ -195,6 +195,8 @@ $godotSuites = @(
     @{ Name = "test_valley_s10_spell_wiring"; Script = "res://scenes/valley/tests/test_valley_s10_spell_wiring.gd" },
     # Stage 3 C7: the valley speaks in player words (toast literals and live toasts), and the pause menu opens the ledger.
     @{ Name = "test_valley_player_words"; Script = "res://scenes/valley/tests/test_valley_player_words.gd" },
+    # Cloud W war: the war band from New Journey (muster card, daily wages and desertion, march with the realm's host, a battle tipped within the standing cap).
+    @{ Name = "test_war_band_journey"; Script = "res://scenes/valley/tests/test_war_band_journey.gd" },
     @{ Name = "test_world_living_politics"; Script = "res://tests/config_live/test_world_living_politics.gd" },
     @{ Name = "test_world_living_economy"; Script = "res://tests/config_live/test_world_living_economy.gd" },
     @{ Name = "test_valley_vitality"; Script = "res://tests/world/test_valley_vitality.gd" },

@@ -27,7 +27,7 @@ const KNOB := "player.warband_cap"
 const ROW_BASE := 100000          # ValleyCombatEncounters target-row slot of a member: ROW_BASE + slot * 1000 + num
 const STREAM := RealmRng.STREAM_CNT_TEXT
 const STREAM_FIGHT := RealmRng.STREAM_MON_RESPONSE
-const OPS := [&"warband_order", &"warband_hire", &"warband_muster", &"warband_dismiss"]
+const OPS := [&"warband_order", &"warband_hire", &"warband_muster", &"warband_dismiss", &"warband_pay"]
 
 var world_seed := 1
 ## () -> int: the live cap (the valley: a host override, else the data). Defaults to the data.
@@ -41,6 +41,11 @@ var purse_coin_fn: Callable = Callable()
 var purse_debit_fn: Callable = Callable()
 ## (slot) -> Array[Dictionary]: the slot's recruited companions (CompanionParty.get_party).
 var companions_fn: Callable = Callable()
+## () -> float: the live wage multiplier (the valley: a host's `player.warband_wage_mult` override, else the data's
+## `wages.mult`). Invalid: the data's.
+var wage_mult_fn: Callable = Callable()
+## () -> int: today's day number (the valley: Chronicle tick / 1440). Invalid: wages wait for the first settle_days.
+var today_fn: Callable = Callable()
 var retinue: CompanionRetinueSim = null
 var _slots: Dictionary = {}       # slot -> state (see _new_state)
 var command_log: Array = []       # {slot, op, args, ok, error}
@@ -52,6 +57,7 @@ static func _ops_registered() -> bool:
 	ok = CommandOps.register(&"warband_hire", CommandOps.Route.BUBBLE, ["kind"]) and ok
 	ok = CommandOps.register(&"warband_muster", CommandOps.Route.BUBBLE, []) and ok
 	ok = CommandOps.register(&"warband_dismiss", CommandOps.Route.BUBBLE, ["member"]) and ok
+	ok = CommandOps.register(&"warband_pay", CommandOps.Route.BUBBLE, []) and ok
 	return ok
 
 
@@ -96,7 +102,7 @@ func max_size() -> int:
 
 func _new_state(slot: int) -> Dictionary:
 	return {"slot": slot, "order": "follow", "hold": [0, 0, 0], "hold_yaw_mrad": 0, "next_num": 1, "members": [],
-		"shouts": 0, "hires": 0, "kills": 0, "losses": 0, "rally_t": -1000.0}
+		"shouts": 0, "hires": 0, "kills": 0, "losses": 0, "rally_t": -1000.0, "wage_day": -1, "wages_paid": 0, "deserted": 0}
 
 
 func ensure_slot(slot: int) -> Dictionary:
@@ -223,6 +229,8 @@ func execute(cmd: GameCommand) -> Dictionary:
 				res = _muster(cmd.slot)
 			&"warband_dismiss":
 				res = _dismiss(cmd.slot, String(cmd.args["member"]), "dismissed")
+			&"warband_pay":
+				res = _pay_arrears(cmd.slot)
 	command_log.append({"slot": cmd.slot, "op": String(cmd.op), "ok": bool(res.get("ok", false)), "error": String(res.get("error", ""))})
 	if command_log.size() > 256:
 		command_log = command_log.slice(128)
@@ -314,6 +322,11 @@ func _hire(slot: int, kind: String) -> Dictionary:
 	var num := int(st["next_num"])
 	var nm := WarBandData.retainer_name(world_seed, slot, num)
 	var m := _make_member(slot, "retainer", kd, {"name": nm, "kind": kind})
+	m["wage_cp"] = wage_for_kind(kd)
+	m["owed_cp"] = 0
+	m["unpaid_days"] = 0
+	if int(st.get("wage_day", -1)) < 0 and today_fn.is_valid():
+		st["wage_day"] = int(today_fn.call())     # the first wage falls due at the next dawn
 	(st["members"] as Array).append(m)
 	st["hires"] = int(st["hires"]) + 1
 	member_joined.emit(slot, m)
@@ -354,6 +367,137 @@ func _dismiss(slot: int, member_id: String, why: String) -> Dictionary:
 			member_left.emit(slot, m, why)
 			return {"ok": true, "member": m, "line": WarBandData.caption("dismissed") % String(m["name"])}
 	return {"ok": false, "error": "no such member %s" % member_id}
+
+
+# ------------------------------------------------------------------ wages (data/combat/warband.json `wages`)
+## A hired sword is paid by the day out of the one purse (VISION 2.1: regulated, disruptable, bounded). Each dawn
+## (settle_days, the glue calls it with the day number) every living retainer's wage falls due, in hire order, as long
+## as the purse holds it; a wage the purse cannot pay is owed (owed_cp) and counts an unpaid day. A day with anyone
+## unpaid costs the band's morale (wages.unpaid_morale_milli); a retainer unpaid for wages.desert_after_days days
+## deserts (member_left "deserted"). Paying what is owed (warband_pay, the muster card) clears it and lifts morale.
+## The loop back: an unpaid band shrinks until the purse can carry it. Companions take no wage (they follow for
+## loyalty, CompanionParty). At most wages.max_days_per_settle days are settled at once (a long absence is not a
+## ruin). Draws: none.
+
+static func wages_doc() -> Dictionary:
+	return WarBandData.doc().get("wages", {})
+
+
+func wage_mult() -> float:
+	if wage_mult_fn.is_valid():
+		var v: Variant = wage_mult_fn.call()
+		if (v is int or v is float) and not (v is bool):
+			return clampf(float(v), 0.0, 10.0)
+	return clampf(float(wages_doc().get("mult", 1.0)), 0.0, 10.0)
+
+
+func wage_for_kind(kd: Dictionary) -> int:
+	return maxi(0, roundi(float(kd.get("wage_cp_day", 0)) * wage_mult()))
+
+
+func wages_per_day(slot: int) -> int:
+	var t := 0
+	for m: Dictionary in living(slot):
+		t += int(m.get("wage_cp", 0))
+	return t
+
+
+func owed(slot: int) -> int:
+	var t := 0
+	for m: Dictionary in members(slot):
+		t += int(m.get("owed_cp", 0))
+	return t
+
+
+func _morale_delta(slot: int, milli: int) -> void:
+	var before := morale_state(slot)
+	_set_morale(slot, morale_milli(slot) + milli)
+	if morale_state(slot) != before:
+		morale_changed.emit(slot, morale_state(slot), morale_milli(slot))
+
+
+## Settles the slot's wages up to `today` (a day number). Returns {} when nothing fell due, else
+## {days, paid, short: [names], deserted: [names], owed, line}.
+func settle_days(slot: int, today: int) -> Dictionary:
+	var st := ensure_slot(slot)
+	if st.is_empty():
+		return {}
+	var last := int(st.get("wage_day", -1))
+	if last < 0 or today <= last:
+		if last < 0:
+			st["wage_day"] = today
+		return {}
+	var wd := wages_doc()
+	var days := mini(today - last, maxi(1, int(wd.get("max_days_per_settle", 30))))
+	st["wage_day"] = today
+	var paid := 0
+	var short: Array = []
+	var short_days := 0
+	for _d in days:
+		var any_short := false
+		for m: Dictionary in living(slot):
+			var w := int(m.get("wage_cp", 0))
+			if w <= 0:
+				continue
+			var have: int = int(purse_coin_fn.call(slot)) if purse_coin_fn.is_valid() else -1
+			if have >= w and purse_debit_fn.is_valid() and bool(purse_debit_fn.call(slot, w)):
+				paid += w
+			else:
+				m["owed_cp"] = int(m.get("owed_cp", 0)) + w
+				m["unpaid_days"] = int(m.get("unpaid_days", 0)) + 1
+				any_short = true
+				if not (String(m["name"]) in short):
+					short.append(String(m["name"]))
+		if any_short:
+			short_days += 1
+	st["wages_paid"] = int(st.get("wages_paid", 0)) + paid
+	if short_days > 0:
+		_morale_delta(slot, -int(wd.get("unpaid_morale_milli", 12000)) * short_days)
+	var gone: Array = []
+	var after := maxi(1, int(wd.get("desert_after_days", 3)))
+	for m: Dictionary in living(slot).duplicate():
+		if int(m.get("unpaid_days", 0)) >= after:
+			_dismiss(slot, String(m["id"]), "deserted")
+			st["deserted"] = int(st.get("deserted", 0)) + 1
+			gone.append(String(m["name"]))
+	var caps: Dictionary = wd.get("captions", {})
+	var line := ""
+	if not gone.is_empty():
+		line = String(caps.get("deserted", "%s deserted: unpaid.")) % ", ".join(PackedStringArray(gone))
+	elif not short.is_empty():
+		line = String(caps.get("short", "You owe %d copper in wages.")) % owed(slot)
+	elif paid > 0:
+		line = String(caps.get("paid", "Wages paid: %d copper.")) % paid
+	return {"days": days, "paid": paid, "short": short, "deserted": gone, "owed": owed(slot), "line": line}
+
+
+## warband_pay: pays every member what he is owed, in hire order, while the purse holds it.
+func _pay_arrears(slot: int) -> Dictionary:
+	var due := owed(slot)
+	var caps: Dictionary = wages_doc().get("captions", {})
+	if due <= 0:
+		return {"ok": false, "error": "nothing owed", "line": String(caps.get("none", "You owe your band nothing."))}
+	var paid := 0
+	var cleared: Array = []
+	for m: Dictionary in members(slot):
+		var o := int(m.get("owed_cp", 0))
+		if o <= 0:
+			continue
+		var have: int = int(purse_coin_fn.call(slot)) if purse_coin_fn.is_valid() else -1
+		if have < o or not purse_debit_fn.is_valid() or not bool(purse_debit_fn.call(slot, o)):
+			continue
+		paid += o
+		m["owed_cp"] = 0
+		m["unpaid_days"] = 0
+		cleared.append(String(m["name"]))
+	if paid == 0:
+		return {"ok": false, "error": "short", "owed": due, "line": String(caps.get("cannot", "You cannot pay the %d copper you owe.")) % due}
+	var st := state(slot)
+	st["wages_paid"] = int(st.get("wages_paid", 0)) + paid
+	if owed(slot) == 0:
+		_morale_delta(slot, int(wages_doc().get("paid_morale_milli", 8000)))
+	return {"ok": true, "paid": paid, "cleared": cleared, "owed": owed(slot),
+		"line": String(caps.get("settled", "You pay %d copper of wages owed.")) % paid}
 
 
 ## A member died in the field (the band records it; the glue calls it). Morale takes the ally_downed shock.
@@ -400,7 +544,8 @@ func summary(slot: int) -> Dictionary:
 	return {"members": live.size(), "cap": cap_for(slot), "order": order_of(slot),
 		"hud_order": String(WarBandData.order(order_of(slot)).get("hud", order_of(slot).to_upper())),
 		"morale_state": morale_state(slot), "morale": morale_milli(slot) / 1000, "routed": is_routed(slot), "list": list,
-		"kills": int(state(slot).get("kills", 0)), "losses": int(state(slot).get("losses", 0))}
+		"kills": int(state(slot).get("kills", 0)), "losses": int(state(slot).get("losses", 0)),
+		"wages_day": wages_per_day(slot), "owed": owed(slot), "deserted": int(state(slot).get("deserted", 0))}
 
 
 # ------------------------------------------------------------------ save (per slot; JSON whole numbers)
@@ -424,7 +569,8 @@ func slot_to_dict(slot: int) -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "order": String(st["order"]), "hold": (st["hold"] as Array).duplicate(),
 		"hold_yaw_mrad": int(st["hold_yaw_mrad"]), "next_num": int(st["next_num"]), "members": ms,
 		"shouts": int(st["shouts"]), "hires": int(st["hires"]), "kills": int(st.get("kills", 0)), "losses": int(st.get("losses", 0)),
-		"morale_milli": morale_milli(slot)}
+		"morale_milli": morale_milli(slot), "wage_day": int(st.get("wage_day", -1)), "wages_paid": int(st.get("wages_paid", 0)),
+		"deserted": int(st.get("deserted", 0))}
 
 
 static func validate(d: Dictionary) -> String:
@@ -454,6 +600,9 @@ static func validate(d: Dictionary) -> String:
 				return "member %s: %s must be a whole number" % [id, k]
 		if int(m["max_hp_x10"]) <= 0:
 			return "member %s: max_hp must be positive" % id
+		for k: String in ["wage_cp", "owed_cp", "unpaid_days"]:
+			if m.has(k) and (not (m[k] is int or (m[k] is float and float(m[k]) == floorf(float(m[k])))) or int(m[k]) < 0):
+				return "member %s: %s must be a whole number >= 0" % [id, k]
 	var mm: Variant = d.get("morale_milli", 0)
 	if not (mm is int or mm is float) or int(mm) < CompanionRetinueSim.MORALE_MIN or int(mm) > CompanionRetinueSim.MORALE_MAX:
 		return "morale_milli out of range"
@@ -476,6 +625,9 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 	st["hires"] = int(d.get("hires", 0))
 	st["kills"] = int(d.get("kills", 0))
 	st["losses"] = int(d.get("losses", 0))
+	st["wage_day"] = int(d.get("wage_day", -1))
+	st["wages_paid"] = int(d.get("wages_paid", 0))
+	st["deserted"] = int(d.get("deserted", 0))
 	var ms: Array = []
 	for m_v: Variant in (d["members"] as Array):
 		var r: Dictionary = (m_v as Dictionary).duplicate(true)
@@ -493,6 +645,10 @@ func slot_from_dict(slot: int, d: Dictionary) -> Dictionary:
 		r["kills"] = int(r.get("kills", 0))
 		r["alive"] = bool(r.get("alive", true))
 		r["down"] = bool(r.get("down", false))
+		if String(r.get("source", "")) == "retainer":
+			r["wage_cp"] = int(r.get("wage_cp", wage_for_kind(WarBandData.retainer_kind(String(r.get("kind", ""))))))
+			r["owed_cp"] = int(r.get("owed_cp", 0))
+			r["unpaid_days"] = int(r.get("unpaid_days", 0))
 		ms.append(r)
 	st["members"] = ms
 	_slots[slot] = st
