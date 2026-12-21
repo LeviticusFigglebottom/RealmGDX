@@ -12,6 +12,7 @@ const SKIN := VoxelPalette.Surface.SKIN
 const CLOSE_HATS: Array[String] = ["hood", "pointed_hood", "coif", "kerchief", "wrap", "mail_coif", "helmet", "nasal_helm", "bascinet", "exec_hood"]
 ## Where a hat that sits on the hair ends, above the neck: no hair shows over that line.
 const RIMS := {"cap": 5.5, "brim": 5.6, "straw": 5.6, "fur_hat": 5.4, "helmet": 5.3, "nasal_helm": 5.3}
+const STRANDS_ROUND := 4.2         # strands to a radian round the head: about 26, each three cells wide
 const TONES: Array[float] = [0.0, 0.45, -0.35, 0.2, -0.2, 0.55, -0.45]
 
 var o: FigureOps
@@ -23,7 +24,6 @@ var blush := 0
 var hair := 0
 var beard := 0
 var stub := 0
-var dark_face := false              # a dark skin: white hair is toned to silver, a beard thins up the cheek
 var white := 0
 var iris := 0
 var pupil := 0
@@ -103,7 +103,6 @@ func _materials() -> void:
 	blush = o.mat(&"blush", [(sk[0] as Color).lerp(warm, 0.16), base.lerp(warm, 0.15 if not dark else 0.1), (sk[2] as Color).lerp(warm, 0.2 if not dark else 0.1), (sk[3] as Color).lerp(warm, 0.15 if not dark else 0.06)], SKIN)
 	var hr := _warm(FigureOps.full_ramp(f.hair))
 	var br := _warm(FigureOps.full_ramp(f.beard_ramp))
-	dark_face = dark
 	if dark:
 		# White hair on dark skin is silver, not paper: a bright white beard round a dark face read as a mask (the elder)
 		hr = _silver(hr)
@@ -191,10 +190,12 @@ func _skull() -> void:
 	# The profile (the owner: faces "look off at a few angles"; from the side they read as a plane with a nose nub). A
 	# face in profile is brow, the dip at the root of the nose, the nose, the mouth standing a little forward, the
 	# chin: each of them stands off the plane of the cheeks.
-	var cz := (2.12 if not (fem or child) else 2.02) + jut
+	var cz := (2.42 if not (fem or child) else (2.24 if fem else 2.08)) + jut
 	o.ell(HEAD, skin, v(0, chin_y + 0.3, cz), Vector3(cr * 1.35, 0.5, 0.62), {k = 0.5})
 	o.ell(HEAD, skin, v(0, chin_y - 0.22, cz - 1.0), Vector3(cr * 1.5, 0.36, 0.95), {k = 0.35, shade = 0.2})        # under the chin the throat runs back into the neck
 	o.ell(HEAD, skin, v(0, 2.2, 2.2), Vector3(1.05 * w, 0.62, 0.5 if not child else 0.42), {k = 0.6})       # the mouth's own forward curve
+	if not child:
+		o.ell(HEAD, skin, v(0, 1.8, 2.98), Vector3(0.75, 0.17, 0.3), {mode = FigureOps.CUT, k = 0.35})       # the dip under the lip, which makes the chin a chin
 	for s: int in [-1, 1]:
 		o.ell(HEAD, skin, v(s * 1.62 * w, 2.95, 1.78), Vector3(0.72, 0.5, 0.82) if not fem else Vector3(0.6, 0.5, 0.56), {k = 0.45 if not fem else 1.0, shade = -0.1})
 		if stout > (0.3 if not fem else 0.5):
@@ -203,11 +204,11 @@ func _skull() -> void:
 			o.ell(HEAD, skin, v(s * 2.05 * w, 2.05, 2.15), Vector3(0.42, 0.62, 0.55), {mode = FigureOps.CUT, k = 0.8})
 	if stout > 0.6:
 		o.ell(HEAD, skin, v(0, 0.75, 1.0), Vector3(1.65, 0.5, 1.15), {k = 0.6, shade = 0.1})
-	var ridge := 0.1 if fem or child else 0.14
+	var ridge := 0.1 if child else (0.16 if fem else 0.27)
 	if f.get("brows", "") == "heavy" or f.get("eyes", "") == "deep":
-		ridge += 0.06
+		ridge += 0.05
 	# the brow: a ledge over the eyes for everyone (a woman's and a child's softer), with the dip at the root of the nose
-	o.box(HEAD, skin, v(0, 4.72, 2.3 + ridge * 0.6), Vector3(1.75 * w, 0.24, 0.3 + ridge * 0.6), 0.0, {k = 0.8})
+	o.box(HEAD, skin, v(0, 4.86, 2.3 + ridge * 0.55), Vector3(1.75 * w, 0.4, 0.3 + ridge * 0.55), 0.0, {k = 1.1, shade = 0.25})
 	o.ell(HEAD, skin, v(0, 4.45, 2.74 + ridge * 0.6), Vector3(0.3, 0.2, 0.16), {mode = FigureOps.CUT, k = 0.8})
 	# Sockets, with the white of the eye on the floor of them: nothing stands out past the temple.
 	var ez := 2.8 if f.get("eyes", "") == "deep" else 2.95
@@ -247,10 +248,10 @@ func _nose() -> void:
 	# How far it stands out is the person's own, and modest; the few who are known by their nose say so (nose_size).
 	var big := float(f.get("nose_size", 0.0))
 	if big <= 0.0:
-		big = (0.72 + 0.16 * float(posmod(int(f.get("seed", 0)) / 17, 8)) / 7.0) * (0.8 if fem else 1.0)
+		big = (0.9 + 0.26 * float(posmod(int(f.get("seed", 0)) / 17, 8)) / 7.0) * (0.84 if fem else 1.0)
 	mid.z = 2.5 + (mid.z - 2.5) * big
 	tip.z = 2.5 + (tip.z - 2.5) * big
-	tr *= 0.88 if big < 0.95 else 1.0
+	tr *= 0.92 if big < 1.05 else 1.0
 	if fem:
 		tr *= 0.92
 		wing *= 0.86
@@ -355,20 +356,14 @@ func _hair() -> void:
 			# The bare crown takes the sun full on and the face under it does not: a crown a step lighter than the face
 			# reads as a cap of hair over a dark mask (creator sheet 27, the elder). It is laid a step down, to the face's.
 			o.ell(HEAD, skin, v(0, 8.2, -0.4), Vector3(3.3, 2.2, 3.4), {mode = FigureOps.PAINT, only = skin, shade = 1.0})
-			# a horseshoe of hair over the ears and round the back
-			o.loft(HEAD, hair, 0, 3, [[h + 1.9, 0, -2.6, 3.2, 1.9], [h + 4.0, 0, -2.0, 3.4, 2.1], [h + 4.4, 0, -2.3, 3.2, 1.9]], {mode = FigureOps.SHELL, thick = 0.16, only = skin, pat = FigureOps.STRANDS, pf = 4.2, ps = 0.25})
-			if not hid:
-				# round the back and forward over the ears to the temples, thinning there: a band that stops behind the ear
-				# reads as a patch stuck on
-				for i in 13:
-					var a := -1.8 + i * 0.3
-					var k := clampf((2.1 - absf(a)) / 0.6, 0.6, 1.0)
-					_lock([[sin(a) * 2.5, 4.5 + 0.22 * float(i * 5 % 3), -0.45 - cos(a) * 2.5, 0.4 * k], [sin(a) * 2.62, 3.9, -0.4 - cos(a) * 2.6, 0.44 * k], [sin(a) * 2.2, 2.2 + 0.35 * float(i % 2) + 1.3 * (1.0 - k), -0.45 - cos(a) * 2.05, 0.16]], _tone(i))
-				if f.get("beard", "") in ["short", "full", "long", "forked"]:
-					# the horseshoe runs on down in front of the ear into the beard: one white frame round the face, not a
-					# band behind the ears and a beard stuck on below
-					for sd: int in [-1, 1]:
-						_lock([[sd * 2.45, 4.6, 0.15, 0.5], [sd * 2.6, 3.6, 0.75, 0.52], [sd * 2.5, 2.4, 1.2, 0.48], [sd * 2.3, 1.6, 1.5, 0.3]], 0.0)
+			# A horseshoe of hair round the back and forward over the ears to the temples, one piece with one clean edge. With
+			# a beard it runs on down before the ear into it, in the beard's own stuff: one frame of hair round the face from
+			# every side, and no skin showing between two whites (the owner's elder: loose patches on a brown head).
+			var frame: bool = f.get("beard", "") in ["short", "full", "long", "forked"]
+			var stuff := beard if frame else hair
+			var fore := 1.45 if frame else 0.75
+			o.loft(HEAD, stuff, 0, 3, [[h + 1.5, 0, fore - 3.0, 3.3, 3.0], [h + 3.6, 0, fore - 3.0, 3.4, 3.0], [h + 4.6, 0, fore - 3.3, 3.4, 3.0]],
+				{mode = FigureOps.SHELL, thick = 0.3, only = skin, pat = FigureOps.STRANDS, pf = 4.2, pd = 0.2})        # its edges are ends of hair, not the rim of a cloth
 		"receding":
 			_cap(6.3, 1.9, 0.26)
 			if not covered:
@@ -440,34 +435,37 @@ func _hair() -> void:
 	if not covered:
 		# the fringe comes down flush to the brow: a step in it would hold a black line of shadow
 		o.box(HEAD, hair, v(0, 6.0, 1.7), Vector3(3.4, 1.6, 1.8), 0.0, {mode = FigureOps.FILL, only = hair})
-	_masses(covered, hid)
 
 
-## The mass of the hair in bands that follow the strands: the crown catches the light, the under-layer at the nape is
-## a step darker, and a parting is a dark line. Painted over the cap and the locks alike, with the strands' grain, so a
-## head of hair is two or three tones in order and not patches of unrelated tone.
-func _masses(covered: bool, hid: bool) -> void:
+## The hair's own paint, over cap and locks alike: strands that run the way the hair is combed (FigureOps.HAIR), away
+## from a whorl at the back of the crown, or up and back to the knot it is tied in; then the crown a step lighter, the
+## under-layer at the nape a step darker, and the parting. The steps end strand by strand, never in a line across them.
+func _comb() -> void:
 	var style: String = f.get("hair_style", "short")
-	if style in ["bald", "shaved"]:
-		return
-	var grain := {mode = FigureOps.PAINT, only = hair, pat = FigureOps.STRANDS, pf = 4.2, ps = 0.16}
-	if not covered:
-		var lit := grain.duplicate()
-		lit.shade = -0.4
-		o.ell(HEAD, hair, v(0, 8.1, -0.5), Vector3(2.7, 1.45, 2.9), lit)
-	if not hid:
-		var under := grain.duplicate()
-		under.shade = 0.4
-		o.loft(HEAD, hair, 0, 3, [[h - 4.0, 0, -2.2, 3.4, 2.6], [h + 2.6, 0, -2.4, 3.5, 2.4], [h + 3.6, 0, -2.6, 3.3, 2.0]], under)
-	if covered:
-		return
-	var part := {mode = FigureOps.PAINT, only = hair, shade = 0.55}
-	match style:
-		"long", "bun", "braids":
-			o.box(HEAD, hair, v(0, 7.3, 0.2), Vector3(0.16, 0.7, 1.6), 0.0, part)
-		"short", "":
-			var side := 1.0 if int(f.get("seed", 0)) % 2 == 0 else -1.0
-			o.box(HEAD, hair, v(side * 1.15, 7.2, 0.0), Vector3(0.16, 0.7, 1.4), 0.0, part)
+	var hat: String = f.get("hat", "")
+	if style != "shaved":
+		var knot: float = {"tied": -1.5, "braid": -1.45, "bun": -1.5, "topknot": -0.2, "bald": 0.0, "long": 0.0, "braids": 0.0, "wild": 0.0}.get(style, -0.12)
+		# a plait has its own crossing tones
+		var reach := Vector3(3.5, 3.4, 3.35) if style in ["braid", "braids"] else Vector3(12, 14, 12)
+		var turn := Vector3(knot, 0, 0)
+		var mid := v(0, 4.6, -0.35)
+		o.ell(HEAD, hair, mid, reach, {mode = FigureOps.PAINT, only = hair, pat = FigureOps.HAIR, pf = STRANDS_ROUND, ps = 0.62, rot = turn})
+		if style != "bald":
+			var by := {mode = FigureOps.PAINT, only = hair, pat = FigureOps.HAIR, pf = STRANDS_ROUND, pd = 0.55, rot = turn}
+			if hat in ["", "circlet"]:
+				o.ell(HEAD, -1, v(0, 8.0, -0.3), Vector3(3.0, 1.7, 3.1), by.merged({shade = -0.3}))
+				var part := {mode = FigureOps.PAINT, only = hair, shade = 0.7}
+				match style:
+					"long", "braids":
+						o.box(HEAD, -1, v(0, 7.3, 0.4), Vector3(0.13, 0.7, 1.7), 0.0, part)
+					"short", "":
+						var side := 1.0 if int(f.get("seed", 0)) % 2 == 0 else -1.0
+						o.box(HEAD, -1, v(side * 1.15, 7.2, 0.3), Vector3(0.13, 0.7, 1.5), 0.0, part)
+			if not style in ["braid", "braids"]:
+				o.ell(HEAD, -1, v(0, -1.0, -3.4), Vector3(4.2, 4.2, 3.6), by.merged({shade = 0.35}))
+	if not f.get("beard", "") in ["", "none", "stubble"]:
+		o.ell(HEAD, beard, v(0, 3.2, -0.2), Vector3(12, 14, 12), {mode = FigureOps.PAINT, only = beard, pat = FigureOps.HAIR, pf = STRANDS_ROUND, ps = 0.55})
+		o.ell(HEAD, -1, v(0, -0.6, 1.2), Vector3(3.0, 1.7, 3.6), {mode = FigureOps.PAINT, only = beard, shade = 0.25, pat = FigureOps.HAIR, pf = STRANDS_ROUND, pd = 0.5})
 
 
 ## A lock's own tone against its neighbours: small, so locks read as strands of one mass. The light and dark of the mass
@@ -614,10 +612,6 @@ func _beard() -> void:
 	# the beard's edge climbs the cheek to the ear
 	for s: int in [-1, 1]:
 		o.box(HEAD, beard, v(s * 2.15, 1.85, 1.1), Vector3(1.0, 0.5, 1.5), 0.05, {mode = FigureOps.SHELL, thick = thick * 0.8, only = skin, rot = Vector3(0, 0, s * 0.6)})
-	if dark_face:
-		# the beard thins out up the cheek: its top edge goes to stubble in broken strands, not a hard line under the eye
-		for s: int in [-1, 1]:
-			o.box(HEAD, stub, v(s * 2.0, 1.55, 1.3), Vector3(1.3, 0.45, 1.6), 0.1, {mode = FigureOps.PAINT, only = beard, pat = FigureOps.STRANDS, pf = 4.6, ps = 0.5, pd = 0.4})
 	# clear the lips and the cheek above them
 	o.ell(HEAD, skin, v(0, 2.0, 3.05), Vector3(0.85, 0.27, 0.7), {mode = FigureOps.CUT})
 	o.box(HEAD, skin, v(0, 2.02, 2.5), Vector3(0.7, 0.27, 0.4), 0.1)       # the lips stand forward, or the moustache throws its shadow over them like an open mouth
@@ -720,6 +714,7 @@ func _skin_marks() -> void:
 
 ## Call last, when hair, beard and hat are in place: the windows open only where the face shows.
 func features() -> void:
+	_comb()
 	if f.get("masked", false):
 		return
 	var own: Array = [skin, blush, white, stub]

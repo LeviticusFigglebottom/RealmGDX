@@ -1287,9 +1287,9 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		}
 		const float c = 1.0f / (float)cell_res;
 		const Vector3 at = Vector3((float)((int)(i % g.sx) + g.ox) + 0.5f, (float)((int)(i / ((size_t)g.sx * g.sz)) + g.oy) + 0.5f, (float)((int)((i / g.sx) % g.sz) + g.oz) + 0.5f) * c - joints[2];
-		Vector3 out_n(at.x, std::max(0.0f, at.y - 4.2f) * 0.8f, at.z + 0.35f);
+		Vector3 out_n(at.x, std::max(0.0f, at.y - 2.6f) * 0.55f, at.z + 0.35f);
 		if (out_n.length_squared() > 0.01f) {
-			way[i] = (out_n.normalized() * 0.7f + way[i] * 0.3f).normalized();
+			way[i] = (out_n.normalized() * 0.85f + way[i] * 0.15f).normalized();
 		}
 	}
 	for (size_t i : face) {

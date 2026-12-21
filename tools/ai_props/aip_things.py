@@ -430,7 +430,7 @@ def tools():
     out["lantern"] = s
 
     s = fine()                                                         # hoe: a thin blade a hand's span wide
-    s.box(-1, -1, -32, 0, 0, 67, "wood_l")
+    s.box(-1, -1, -18, 0, 0, 67, "wood_l")                             # the butt ends just behind the upper hand, clear of the belly
     s.box(-1, -1, 60, 0, 0, 67, "iron_d")                              # socket
     s.box(-1, -2, 65, 0, -2, 67, "iron_d")
     # The blade: 19 cm wide, 13 cm deep, one flat plate (a dish cut in cells is a flight of steps, each with its shadow).

@@ -1,7 +1,7 @@
 extends SceneTree
 ## People at their trades as ValleyResidents poses them (the weapons lane's hands sheet, cut down to the trades): each
 ## loop at two moments, from 2 m and 6 m, front, three-quarter and side, with the game's third-person lens.
-## godot --path game --script res://rig/figure/tools/trade_sheet.gd -- out=<dir>
+## godot --path game --script res://rig/figure/tools/trade_sheet.gd -- out=<dir> [only=cloaks]
 ## Writes <out>/trades.png.
 
 const DT := 1.0 / 60.0
@@ -25,6 +25,7 @@ const PEOPLE: Array = [
 
 var _out := "user://trade_sheet"
 var _only := ""
+var _yaws: Array[float] = YAWS
 var _t := 0.3
 
 
@@ -89,7 +90,10 @@ func _run() -> void:
 	cam.fov = PlayerController.TP_FOV
 	stage.add_child(cam)
 	cam.make_current()
-	await _people(stage, cam)
+	if _only == "cloaks":
+		await _cloaks(stage, cam)
+	else:
+		await _people(stage, cam)
 	stage.queue_free()
 	await process_frame
 	print("hands sheets done: ", _out)
@@ -148,6 +152,34 @@ func _people(stage: Node3D, cam: Camera3D) -> void:
 	await _save(rows, "trades")
 
 
+## What is worn over the shoulders, one person for each kind, at rest: front, three-quarter and back.
+func _cloaks(stage: Node3D, cam: Camera3D) -> void:
+	_yaws = [0.0, -40.0, 180.0]
+	var rows: Array[Image] = []
+	var seen := {}
+	for e: Array in (load("res://rig/figure/tests/test_body_rules.gd") as GDScript).call(&"people"):
+		var rd: Dictionary = e[1]
+		var over := String((rd.look as NpcLook).acc(&"over", &""))
+		if String(e[0]).contains("hero fem") and String(rd.get("dress", "")) == "ranger":
+			over = "hood and mantle"
+		if not over in ["cloak", "fur_cloak", "mantle", "plaid", "stole", "coat", "hood and mantle"] or seen.has(over) or String(e[0]).contains("child"):
+			continue
+		seen[over] = true
+		var rig := VoxelRig.new()
+		rig.build(rd, null, null)
+		stage.add_child(rig)
+		var anim := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
+		anim.on_floor = true
+		var pose := {}
+		for k in 30:
+			pose = anim.evaluate(DT)
+		rig.set_pose(pose)
+		rows.append(await _row(cam, rig, over.replace("_", " ") + "  (" + String(e[0]) + ")", pose))
+		rig.queue_free()
+		await process_frame
+	await _save(rows, "cloaks")
+
+
 ## An anvil with a bar of hot iron on it, its face just under the palm of `hand` (a stage prop for the sheet only).
 func _anvil(hand: Node3D) -> Node3D:
 	var at := hand.global_position
@@ -174,7 +206,7 @@ func _anvil(hand: Node3D) -> Node3D:
 
 ## One subject: six cells. The camera looks at the height of the hands; the cut is the middle of the window.
 func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Image:
-	var out := Image.create(CELL.x * DIST.size() * YAWS.size(), CELL.y + HEAD, false, Image.FORMAT_RGB8)
+	var out := Image.create(CELL.x * DIST.size() * _yaws.size(), CELL.y + HEAD, false, Image.FORMAT_RGB8)
 	out.fill(Color(0.07, 0.07, 0.09))
 	_label(out, title, Vector2i(6, 3))
 	var hr := (rig.bones[&"hand_r"] as Node3D).global_position
@@ -188,7 +220,7 @@ func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Imag
 				whole = whole.merge((m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb())
 	var c := 0
 	for d: float in DIST:
-		for yaw: float in YAWS:
+		for yaw: float in _yaws:
 			var dir := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(yaw))
 			var at := Vector3(mid.x, 1.12, mid.z)
 			if d > 3.0:                    # the whole figure and the whole tool
@@ -208,7 +240,7 @@ func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Imag
 			im.convert(Image.FORMAT_RGB8)
 			var from := (im.get_size() - CELL) / 2
 			out.blit_rect(im, Rect2i(from, CELL), Vector2i(c * CELL.x, HEAD))
-			_label(out, "%.1f m, %s" % [d, "front" if yaw == 0.0 else ("three-quarter" if yaw > -60.0 else "side")], Vector2i(c * CELL.x + 6, HEAD + 4))
+			_label(out, "%.1f m, %s" % [d, "front" if yaw == 0.0 else ("back" if yaw > 90.0 else ("three-quarter" if yaw > -60.0 else "side"))], Vector2i(c * CELL.x + 6, HEAD + 4))
 			c += 1
 	return out
 

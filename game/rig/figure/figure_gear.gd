@@ -425,10 +425,13 @@ func _back() -> void:
 			var hi := Vector3(-2.2, b.tt + 0.3, z - 0.8)
 			o.cone(TORSO, strap, lo, 0.75, hi, 1.0, {shade = 0.1})
 			o.ell(TORSO, m(&"metal"), hi, Vector3(1.1, 0.35, 1.1), {rot = Vector3(0, 0, 0.45)})
-			for i in 5:
-				var a := hi + Vector3(-0.5 + 0.25 * i, 0.4, -0.3 + 0.3 * float(i % 3))
-				o.cone(TORSO, wood(), a, 0.12, a + Vector3(-0.6, 1.5, 0), 0.12)
-				o.box(TORSO, m(&"linen"), a + Vector3(-0.72, 1.9, 0), Vector3(0.26, 0.5, 0.14), 0.0, {shade = -0.2 + 0.4 * (i % 2), rot = Vector3(0, 0, 0.35)})
+			# The arrows stand out of its mouth, each shaft a cell thick at least and run up into its fletching (thinner, the
+			# shafts fell between the cells and a scrap of feather hung in the air beside the head).
+			for i in 3:
+				var a := hi + Vector3(-0.55 + 0.6 * i, 0.5, -0.35 + 0.5 * float(i % 2))
+				var tip := a + Vector3(-0.75, 2.3, 0)
+				o.cone(TORSO, wood(), a, 0.2, tip, 0.2)
+				o.box(TORSO, m(&"linen"), tip, Vector3(0.36, 0.6, 0.2), 0.0, {shade = -0.2 + 0.4 * (i % 2), rot = Vector3(0, 0, 0.3)})
 
 
 func extras() -> void:

@@ -180,13 +180,12 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			var up := _pulse(u, 0.0, 0.55)
 			# Both hands on the haft, the left above the right (nearer the butt), the blade down and toward the feet when
 			# it bites; raised, the haft comes up level. The tool's head leaves the right fist on the little-finger side
-			# (AiProps.FIT, down), so the grip's axis points back up the haft to the butt. The left hand is placed here,
-			# above the right, not at the tool's GripL (which is toward the head, below it).
-			p.erase(&"gear_ik")
+			# (AiProps.FIT, down), so the grip's axis points back up the haft to the butt. The left hand closes on the haft
+			# above the right, at the tool's own mark (AiProps.FIT grip_l, behind the fist), whatever the body: gear_ik.
 			# Both elbows hang: an elbow lifted out to the side turns the upper arm a quarter round, and its shoulder with it,
 			# out of the yoke. Both fists are within the arms' reach on every body.
-			var head := Vector3(0.0, -0.5, 0.86).lerp(Vector3(0.0, 0.32, 0.95), up).normalized()
-			var fist := Vector3(-0.3, 0.8, 5.9).lerp(Vector3(-0.2, -1.6, 4.5), up)
+			var head := Vector3(0.0, -0.5, 0.86).lerp(Vector3(0.0, 0.62, 0.78), up).normalized()
+			var fist := Vector3(-0.3, 0.8, 5.9).lerp(Vector3(-0.3, 1.2, 6.0), up)
 			var left := fist - head * 3.6
 			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = _wrist_dir(-1, fist), pole = Vector3(-0.4, -1.0, -0.6)},
 				l = {fist = _bd(left), fwd = -head, up = _wrist_dir(1, left), pole = Vector3(0.4, -1.0, -0.6)}})
@@ -251,7 +250,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			var look := _pulse(fposmod(t, 6.0) / 6.0, 0.6, 0.95)
 			var pen := Vector3(-0.5 + 0.35 * sin(t * 1.3), 0.08 * sin(t * 7.0), 0.0) * (1.0 - look)
 			_arms(p, {l = {fist = _bd(Vector3(1.6, -0.4, 5.0)), fwd = Vector3(1.0, 0.0, 0.0), up = Vector3(0.0, -0.3, -0.95), pole = Vector3(0.35, -1.0, -0.6)},
-				r = {fist = _bd(Vector3(-1.0, 2.5, 5.0) + pen + Vector3(0.0, 0.5, -0.3) * look), fwd = Vector3(0.1, 0.85, -0.5), up = Vector3(-0.7, 0.2, -0.7), pole = Vector3(-1.0, -0.6, -0.3)}})
+				r = {fist = _bd(Vector3(-1.0, 1.5, 5.0) + pen + Vector3(0.0, 0.5, -0.3) * look), fwd = Vector3(0.1, 0.85, -0.5), up = Vector3(-0.7, 0.2, -0.7), pole = Vector3(-1.0, -0.6, -0.3)}})
 			_plus(p, &"head", Vector3(26.0 - 24.0 * look, 0.0, 0.0))
 		&"warm_hands":
 			# Standing at a fire: both palms out and low, a slow rub now and then, weight shifting.
