@@ -3,10 +3,10 @@ extends "res://tools/region/region_ride.gd"
 ## game's own light, air and weather), for judging the biome looks, the points of interest and the borders by eye.
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/region_tour.gd -- out=<dir> --saves-root=<dir>
 ##     --prefs-dir=<dir> [seed=1] [set=<knob>=<json>]... [biomes=1] [pois=1] [borders=<n>] [shots=<json file>]
-##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>] [helm=1]
+##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>] [helm=1] [water=<n>]
 ## biomes=1: per biome of the plan, the place where it is purest: <biome>_eye (2.2 m up, down the most open view) and
 ##   <biome>_high (26 m up). pois=1: per point of interest, from out along its way in, 2.4 m up. borders=n: n places
-##   where two looked biomes meet, from 14 m up along the border. shots: [{name, at: [x, z], look: [x, z], h, hour,
+##   where two looked biomes meet; water=n: n places along the country's river, its falls, its lakes and pools a biome, from 14 m up along the border. shots: [{name, at: [x, z], look: [x, z], h, hour,
 ##   weather}]. set: overrides for New Journey (a knob the menu does not offer is set all the same).
 ## Prints one line a picture (place, biome, draw calls) and writes tour.json.
 
@@ -28,7 +28,7 @@ func _run() -> void:
 		match k:
 			"seed": _seed = int(v)
 			"set": _sets.append([v.get_slice("=", 0), JSON.parse_string(v.substr(v.get_slice("=", 0).length() + 1))])
-			"biomes", "pois", "borders", "helm": _want[k] = int(v)
+			"biomes", "pois", "borders", "helm", "water": _want[k] = int(v)
 			"only": _only = v.split(",", false)
 			"weather": _weather = v
 			"tag": _tag = v
@@ -89,6 +89,8 @@ func _run() -> void:
 			shots.append_array(biome_shots(d))
 		if _want.get("pois", 0) > 0:
 			shots.append_array(_poi_shots(d))
+		if _want.get("water", 0) > 0:
+			shots.append_array(_water_shots(d, int(_want["water"])))
 		if _want.get("borders", 0) > 0:
 			shots.append_array(_border_shots(d, int(_want["borders"])))
 	if _file != "":
@@ -227,6 +229,48 @@ func _poi_shots(d: RegionDesign) -> Array:
 		var dir := Vector2(sin(yaw), cos(yaw)).rotated(0.45)
 		out.append({"name": "poi_%s_%s_%s" % [spec["kind"], spec["layout"], spec["state"]], "at": c + dir * 19.0, "look": c, "h": 2.6, "lh": 2.2,
 			"note": "%s %s y %.2f" % [spec["culture"], spec["biome"], float(st["y"])]})
+	return out
+
+
+## The river from its bank, looking down the current; each falls; each lake; the nearest pool of each biome that has them.
+func _water_shots(d: RegionDesign, n: int) -> Array:
+	var out: Array = []
+	var fl := _rg.water_flow
+	var pts: PackedVector2Array = []
+	for i in d._rx.size():
+		var p := Vector2(d._rx[i], d._rz[i])
+		if maxf(absf(p.x), absf(p.y)) > 300.0 and maxf(absf(p.x), absf(p.y)) < d.half - 40.0:
+			pts.append(p)
+	for k in n:
+		if pts.is_empty():
+			break
+		var c := pts[pts.size() * k / n]
+		var dir := fl.at(c.x, c.y).normalized()
+		if dir == Vector2.ZERO:
+			continue
+		var side := Vector2(-dir.y, dir.x) * (1.0 if k % 2 == 0 else -1.0)
+		var q := c
+		while d.water_at(q.x, q.y) > -900.0 and q.distance_to(c) < 40.0:
+			q += side * 0.5
+		out.append({"name": "river_%d" % k, "at": q + side * 0.6, "look": c + dir * 16.0 - side * 1.0, "h": 2.4, "lh": 0.0})
+	for f: Dictionary in d.falls:
+		var pf: Vector2 = f["pos"]
+		out.append({"name": "country_falls", "at": pf + (f["dir"] as Vector2) * 15.0, "look": pf, "h": 2.6, "lh": 1.0})
+	for l: Dictionary in d.lakes:
+		var u := Vector2(1.0, 0.3).normalized()
+		out.append({"name": "lake", "at": (l["pos"] as Vector2) + u * (float(l["radius"]) * 1.25), "look": l["pos"], "h": 2.4, "lh": 0.0})
+	var seen := {}
+	var z := -d.half + 80.0
+	while z < d.half - 80.0:
+		var x := -d.half + 80.0
+		while x < d.half - 80.0:
+			if maxf(absf(x), absf(z)) > 300.0 and d.water_at(x, z) > -900.0 and fl.nearest(x, z, 12.0).is_empty():
+				var b := d.biome_at(x, z)
+				if not seen.has(b) and not d.lakes.any(func(lk: Dictionary) -> bool: return (lk["pos"] as Vector2).distance_to(Vector2(x, z)) < float(lk["radius"]) * 1.5):
+					seen[b] = true
+					out.append({"name": "pool_" + b, "at": Vector2(x - 9.0, z - 4.0), "look": Vector2(x, z), "h": 2.6, "lh": -0.5})
+			x += 7.0
+		z += 7.0
 	return out
 
 

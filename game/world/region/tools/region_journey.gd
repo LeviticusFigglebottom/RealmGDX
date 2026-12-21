@@ -134,6 +134,7 @@ func _begin() -> void:
 	_dc.clear()
 	_where.clear()
 	_last = 0
+	_skip = 6                                 # the route was just worked out: that frame is the tool's
 	_rec = true
 
 

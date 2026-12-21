@@ -58,6 +58,7 @@ var cases: Array = [
 
 var _cache := {}
 var _landscapes := {}
+var _base_design: RegionDesign = null   # the default country of _fast({}), for _replanned
 
 
 func _initialize() -> void:
@@ -109,8 +110,9 @@ func _run() -> void:
 		var ok := false
 		var tried: Array = []
 		for sd: Variant in (c[4] if c.size() > 4 else [1]):
-			a = _fast(_fix(c[1], first_biome), int(sd))
-			b = _fast(_fix(c[2], first_biome), int(sd))
+			var sites_only := facet in ["pois", "flora", "dress", "looks", "look_rules"]
+			a = _replanned(c[1]) if sites_only else _fast(_fix(c[1], first_biome), int(sd))
+			b = _replanned(c[2]) if sites_only else _fast(_fix(c[2], first_biome), int(sd))
 			tried.append(int(sd))
 			ok = bool(a.get("ok", false)) and bool(b.get("ok", false)) and str(a.get(facet)) != str(b.get(facet))
 			if ok:
@@ -256,22 +258,7 @@ func _facets(out: Dictionary, d: RegionDesign) -> void:
 	out["flora"] = 0
 	out["look_rules"] = {}
 	if d != null:
-		out["look_rules"] = LookKnobs.of_design(d)
-		for st: Dictionary in d.sites:
-			for p: Dictionary in st.get("parts", []):
-				if String(p["kind"]) == "poi":
-					out["pois"].append([String(p["type"]), str(st["pos"])])
-				elif p.has("style"):
-					out["looks"].append(RegionSites.part_key(p))
-		for rd: Dictionary in d.settlement_recs:
-			out["dress"] = int(out["dress"]) + int((rd.get("dress", {}) as Dictionary).get("props", 0))
-		var rf: RefCounted = preload("res://world/region/region_flora.gd").new(d, ThemeData.load_json("lands/biome_flora.json"))
-		for q in 6000:
-			var fx := 300.0 + float(q % 100) * 4.0
-			var fz := -120.0 + float(q / 100) * 4.0
-			var ch: Array = rf.call(&"choose", fx, fz, q % 100, q / 100, 1, d.sample_biome(fx, fz), 40.0, 0.5, 0.5)
-			if not ch.is_empty() and String(ch[0]) != "":
-				out["flora"] = int(out["flora"]) + 1
+		_look_facets(out, d)
 		out["biome_ids"] = (d.plan.get("biomes", {}) as Dictionary).get("ids", []).duplicate()
 		out["basin_biome"] = String((d.plan.get("basin", {}) as Dictionary).get("biome", ""))
 		var pr := d.playable()
@@ -314,6 +301,48 @@ func _facets(out: Dictionary, d: RegionDesign) -> void:
 		out["settlements"] = recs
 
 
+## What the look rules move (LookKnobs, the places of interest, the flora), into `out`.
+func _look_facets(out: Dictionary, d: RegionDesign) -> void:
+	out["pois"] = []
+	out["looks"] = []
+	out["dress"] = 0
+	out["flora"] = 0
+	out["look_rules"] = LookKnobs.of_design(d)
+	for st: Dictionary in d.sites:
+		for p: Dictionary in st.get("parts", []):
+			if String(p["kind"]) == "poi":
+				out["pois"].append([String(p["type"]), str(st["pos"])])
+			elif p.has("style"):
+				out["looks"].append(RegionSites.part_key(p))
+	for rd: Dictionary in d.settlement_recs:
+		out["dress"] = int(out["dress"]) + int((rd.get("dress", {}) as Dictionary).get("props", 0))
+	var rf: RefCounted = preload("res://world/region/region_flora.gd").new(d, ThemeData.load_json("lands/biome_flora.json"))
+	for q in 6000:
+		var fx := 300.0 + float(q % 100) * 4.0
+		var fz := -120.0 + float(q / 100) * 4.0
+		var ch: Array = rf.call(&"choose", fx, fz, q % 100, q / 100, 1, d.sample_biome(fx, fz), 40.0, 0.5, 0.5)
+		if not ch.is_empty() and String(ch[0]) != "":
+			out["flora"] = int(out["flora"]) + 1
+
+
+## The default country with only its sites planned again under `ov` (the look rules leave the plan, the ground and the
+## roads alone, so a whole new country for each would only cost minutes): the inputs come from a journey booted with the
+## rule, through SettlementPlanner.journey_inputs, as RegionPager.prepare takes them.
+func _replanned(ov: Dictionary) -> Dictionary:
+	var s := ValleySession.new()
+	var r := s.boot({"seed": 1, "player_slots": [0], "jump_in_year": 1, "config_overrides": ov})
+	if not bool(r.get("ok", false)) or _base_design == null:
+		return {"ok": false, "error": String(r.get("error", "no base design"))}
+	var settle := SettlementPlanner.journey_inputs(s, _base_design.plan)
+	_base_design.settlement_facts = settle.get("facts", {})
+	_base_design.settlement_knobs = settle.get("knobs", {})
+	_base_design.set_meta(&"poi_knobs", settle.get("poi_knobs", {}))
+	RegionSites.plan(_base_design)
+	var out := {"ok": true}
+	_look_facets(out, _base_design)
+	return out
+
+
 ## The country as ValleyWorld.build_valley makes it with the region on (valley_world.gd, the "B1 S0" block: the valley's
 ## landscape prepared for the seed, RegionDesign.plan_for, SettlementPlanner.journey_inputs, the design set up on it,
 ## the session's roster adopted from the plan (_adopt_plan_roster), the places a player can arrive in),
@@ -344,6 +373,8 @@ func _fast(ov: Dictionary, seed_v := 1) -> Dictionary:
 	d.set_meta(&"poi_sites", settle.get("poi_sites", []))
 	d.set_meta(&"poi_events", settle.get("poi_events", []))
 	d.setup(land, wseed, plan, OS.get_environment("REALM_REGION_NATIVE") != "0")
+	if ov.is_empty() and seed_v == 1:
+		_base_design = d
 	var out := {"ok": true, "region": true, "ground": String(h["biome"])}
 	var wb := d.playable()
 	out["extent"] = [snappedf(wb.size.x, 0.1), snappedf(wb.size.y, 0.1), snappedf(wb.position.x, 0.1)]
