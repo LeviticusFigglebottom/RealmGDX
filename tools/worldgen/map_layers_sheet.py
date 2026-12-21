@@ -2,7 +2,7 @@
 """Worldgen lane: one row of layer panels per v2 map dump (`chronicle_cli ... --map-dump f.json`).
 
     python -I tools/worldgen/map_layers_sheet.py OUT.png DUMP.json [DUMP.json ...] [--layers biomes,relief,water,roads,realms]
-                                                  [--scale 1] [--labels "row a" "row b" ...]
+                                                  [--scale 1] [--shrink 2] [--labels "row a" ...]
 
 Panels: biomes (registry tints, flat), relief (hypsometric tint with hill shade), water (sea, lakes, rivers by flow),
 roads (the `road` layer by rank over a pale land, routes as thin lines when the dump has no road layer), realms
@@ -162,6 +162,7 @@ def panels(d, layers, scale):
 def main(argv):
     layers = ["biomes", "relief", "water", "roads", "realms"]
     scale = 1
+    shrink = 1
     labels = []
     args = []
     k = 0
@@ -171,6 +172,8 @@ def main(argv):
             layers = argv[k + 1].split(","); k += 2
         elif a == "--scale":
             scale = int(argv[k + 1]); k += 2
+        elif a == "--shrink":
+            shrink = int(argv[k + 1]); k += 2
         elif a == "--labels":
             k += 1
             while k < len(argv) and not argv[k].startswith("--"):
@@ -182,7 +185,10 @@ def main(argv):
     for j, p in enumerate(dumps):
         d = json.load(open(p, encoding="utf-8"))
         lab = labels[j] if j < len(labels) else os.path.splitext(os.path.basename(p))[0]
-        rows.append((lab, panels(d, layers, scale)))
+        ps = panels(d, layers, scale)
+        if shrink > 1:
+            ps = [im.resize((im.width // shrink, im.height // shrink), Image.BOX) for im in ps]
+        rows.append((lab, ps))
     pw = max(im.width for _, ps in rows for im in ps)
     ph = max(im.height for _, ps in rows for im in ps)
     gap, head, side = 4, 18, 0

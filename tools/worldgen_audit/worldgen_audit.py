@@ -877,10 +877,32 @@ def render_plot(
 #               for the best direction, base = the largest biome share. 1 = pure stripes, 0 = no better than a guess
 #   temp_r2     best R^2 of temperature against one straight axis (16 directions): 1 = isotherms are straight lines
 #   islands     land pieces of at least 0.5 percent of the map; roundness = 4 pi A / P^2 of the largest (edge count
-#               perimeter; a disc of this size scores about 0.6-0.7, a ragged coast far less)
+#               perimeter; a disc of this size scores about 0.6-0.7, a ragged coast far less); solidity = its area
+#               over its convex hull's (an oval is near 1, lobes, bays and sounds bring it down)
+#   culture_home / culture_fit  share of settlements whose culture lists their biome as a homeland biome / whose
+#               biome is a homeland biome or of a tolerated family (CultureId read as the sorted registry index)
 #   road_share  share of land cells carrying a road (if the dump has `road`)
 # ---------------------------------------------------------------------------------------------------------------
 _DIRS16 = [(math.cos(k * math.pi / 16), math.sin(k * math.pi / 16)) for k in range(16)]
+_CULTURES: dict[str, Any] | None = None
+
+
+def _culture_table() -> dict[str, Any]:
+    """CultureId -> (homeland biome ids, tolerated families) from data/cultures (sorted registry order)."""
+    global _CULTURES
+    if _CULTURES is None:
+        root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+        idx = json.load(open(os.path.join(root, "data", "cultures", "_index.json"), encoding="utf-8"))
+        ids = sorted(c["id"] for c in idx["cultures"])
+        fam = {}
+        for b in load_biomes(os.path.join(root, "data"))[0]:
+            fam[b.get("id")] = b.get("family", "")
+        tab = []
+        for cid in ids:
+            sd = json.load(open(os.path.join(root, "data", "cultures", cid + ".json"), encoding="utf-8")).get("seeding", {})
+            tab.append((set(sd.get("homeland_biomes", {})), set(sd.get("tolerated_families", {}))))
+        _CULTURES = {"ids": ids, "tab": tab, "family": fam}
+    return _CULTURES
 
 
 def map_metrics(d: dict[str, Any]) -> dict[str, Any]:
@@ -959,6 +981,7 @@ def map_metrics(d: dict[str, Any]) -> dict[str, Any]:
         pieces.append(cells)
     big = [p for p in pieces if len(p) >= N * 0.005]
     round_q = 0.0
+    solidity = 0.0
     if big:
         lp = max(big, key=len)
         inp = set(lp)
@@ -969,10 +992,45 @@ def map_metrics(d: dict[str, Any]) -> dict[str, Any]:
                 if not (0 <= nx < W and 0 <= nz < H) or (nz * W + nx) not in inp:
                     per += 1
         round_q = 4 * math.pi * len(lp) / max(1, per * per)
+        # Solidity: land area over the area of its convex hull (an oval is near 1, lobes and bays bring it down).
+        pts = sorted({(c % W, c // W) for c in lp if any(
+            not (0 <= nx < W and 0 <= nz < H) or (nz * W + nx) not in inp
+            for nx, nz in (((c % W) + 1, c // W), ((c % W) - 1, c // W), (c % W, c // W + 1), (c % W, c // W - 1)))})
+
+        def cross(o, a, b):
+            return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+        lo_h, up_h = [], []
+        for p_ in pts:
+            while len(lo_h) >= 2 and cross(lo_h[-2], lo_h[-1], p_) <= 0:
+                lo_h.pop()
+            lo_h.append(p_)
+        for p_ in reversed(pts):
+            while len(up_h) >= 2 and cross(up_h[-2], up_h[-1], p_) <= 0:
+                up_h.pop()
+            up_h.append(p_)
+        hull = lo_h[:-1] + up_h[:-1]
+        ha = abs(sum(hull[k][0] * hull[(k + 1) % len(hull)][1] - hull[(k + 1) % len(hull)][0] * hull[k][1]
+                     for k in range(len(hull)))) / 2 + per / 4 + 1
+        solidity = min(1.0, len(lp) / ha)
     road = d.get("road")
     road_share = (sum(1 for i in land if road[i]) / nl) if road else 0.0
     st_ = d.get("settlements", [])
     rl = d.get("realms", [])
+    # Culture fit: share of settlements whose culture (CultureId = sorted registry index, as the host reads it) has
+    # the settlement's biome among its homeland biomes (home) or at least its family among the tolerated (fit).
+    ct = _culture_table()
+    cv = d.get("cell_vox", 256)
+    ids = d.get("biome_ids", [])
+    home = fitn = 0
+    for s in st_:
+        c = min(H - 1, s["z"] // cv) * W + min(W - 1, s["x"] // cv)
+        bid = ids[rb[c]] if rb[c] < len(ids) else ""
+        ci = s.get("culture", 0) % len(ct["tab"])
+        hb, tf = ct["tab"][ci]
+        if bid in hb:
+            home += 1
+        if bid in hb or ct["family"].get(bid, "") in tf:
+            fitn += 1
     return {
         "land_share": len(land) / N,
         "biomes": nb,
@@ -983,12 +1041,15 @@ def map_metrics(d: dict[str, Any]) -> dict[str, Any]:
         "temp_r2": best_r2,
         "islands": len(big),
         "roundness": round_q,
+        "solidity": solidity,
         "road_share": road_share,
         "realms": len(rl),
         "realm_cultures": len({r.get("culture") for r in rl}),
         "realm_govs": len({r.get("government") for r in rl}),
         "cultures": len({s.get("culture") for s in st_}),
         "kinds": len({s.get("kind_id") for s in st_ if s.get("kind_id")}),
+        "culture_home": home / max(1, len(st_)),
+        "culture_fit": fitn / max(1, len(st_)),
         "homelands": d.get("culture_homes", []),
     }
 
@@ -1001,7 +1062,7 @@ def map_metrics_table(paths: list[str]) -> str:
         g = name.rsplit("_s", 1)[0] if "_s" in name else name
         groups[g].append(map_metrics(json.load(open(p, encoding="utf-8"))))
     cols = ["land_share", "biomes", "biomes_1pct", "evenness", "top_patch", "band", "temp_r2", "islands", "roundness",
-            "road_share", "realms", "realm_cultures", "realm_govs", "cultures", "kinds"]
+            "solidity", "road_share", "realms", "realm_cultures", "realm_govs", "cultures", "kinds", "culture_home", "culture_fit"]
     out = ["| group | worlds | " + " | ".join(cols) + " |", "|---|---|" + "---|" * len(cols)]
     for g in sorted(groups):
         rows = groups[g]

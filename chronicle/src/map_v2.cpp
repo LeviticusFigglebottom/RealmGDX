@@ -145,17 +145,26 @@ void generate_map_v2(World& w) {
         return {fx_clamp(x, F(10, 100), F(90, 100)), fx_clamp(z, F(10, 100), F(90, 100)),
                 fx_mul(r, fx_add(FX_ONE, fx_mul(el, F(70, 100)))), fx_mul(r, fx_sub(FX_ONE, fx_mul(el, F(38, 100)))), d};
     };
-    std::vector<Lobe> lobes;
+    std::vector<Lobe> lobes, bays;
     if (lm == "continent" || lm == "island") {
         const fx r0 = fx_mul(fx_add(rx, rz), F(1, 2));
-        lobes.push_back(lobe(cx, cz, fx_mul(r0, F(80, 100)), 0x5200));
+        lobes.push_back(lobe(cx, cz, fx_mul(r0, F(65, 100)), 0x5200));
         const u32 nl = 2 + (u32)(rng(w.R, 0, Stream::WG_Height, 0x5202, 0) >> 62);   // 2..5 satellites
         for (u32 k = 0; k < nl; ++k) {
             const u64 kk = 0x5210 + (u64)k * 8;
             const u32 d = (u32)(rng(w.R, 0, Stream::WG_Height, kk, 0) >> 60);
-            const fx off = fx_mul(r0, fx_add(F(40, 100), fx_mul(F(55, 100), unit_draw(w, Stream::WG_Height, kk + 1))));
-            const fx rr = fx_mul(r0, fx_add(F(30, 100), fx_mul(F(40, 100), unit_draw(w, Stream::WG_Height, kk + 2))));
+            const fx off = fx_mul(r0, fx_add(F(60, 100), fx_mul(F(55, 100), unit_draw(w, Stream::WG_Height, kk + 1))));
+            const fx rr = fx_mul(r0, fx_add(F(25, 100), fx_mul(F(35, 100), unit_draw(w, Stream::WG_Height, kk + 2))));
             lobes.push_back(lobe(fx_add(cx, fx_mul(off, kDirX[d])), fx_add(cz, fx_mul(off, kDirZ[d])), rr, kk + 3));
+        }
+        // 1..2 bays: lobes of sea cut into the land from its rim (keys 0x5300+).
+        const u32 nbay = 1 + (u32)(rng(w.R, 0, Stream::WG_Height, 0x5302, 0) >> 63);
+        for (u32 k = 0; k < nbay; ++k) {
+            const u64 kk = 0x5310 + (u64)k * 8;
+            const u32 d = (u32)(rng(w.R, 0, Stream::WG_Height, kk, 0) >> 60);
+            const fx off = fx_mul(r0, fx_add(F(65, 100), fx_mul(F(30, 100), unit_draw(w, Stream::WG_Height, kk + 1))));
+            const fx rr = fx_mul(r0, fx_add(F(22, 100), fx_mul(F(22, 100), unit_draw(w, Stream::WG_Height, kk + 2))));
+            bays.push_back(lobe(fx_add(cx, fx_mul(off, kDirX[d])), fx_add(cz, fx_mul(off, kDirZ[d])), rr, kk + 3));
         }
     } else if (lm == "archipelago") {
         u32 nb = 6 + (u32)(rng(w.R, 0, Stream::WG_Height, 0x5010, 0) >> 61);           // 6..13 islands
@@ -164,13 +173,13 @@ void generate_map_v2(World& w) {
             const fx bz = fx_add(F(12, 100), fx_mul(F(76, 100), unit_draw(w, Stream::WG_Height, 0x5101 + b * 4)));
             const fx br = fx_add(F(5, 100), fx_mul(F(9, 100), unit_draw(w, Stream::WG_Height, 0x5102 + b * 4)));
             const u64 kb = 0x5400 + (u64)b * 32;
-            lobes.push_back(lobe(bx, bz, br, kb));
+            lobes.push_back(lobe(bx, bz, fx_mul(br, F(85, 100)), kb));
             const u32 ns = 1 + (u32)(rng(w.R, 0, Stream::WG_Height, kb + 2, 0) >> 63);    // 1..2 more lobes
             for (u32 k = 0; k < ns; ++k) {
                 const u64 kk = kb + 4 + (u64)k * 8;
                 const u32 d = (u32)(rng(w.R, 0, Stream::WG_Height, kk, 0) >> 60);
-                const fx off = fx_mul(br, fx_add(F(50, 100), fx_mul(F(60, 100), unit_draw(w, Stream::WG_Height, kk + 1))));
-                const fx rr = fx_mul(br, fx_add(F(35, 100), fx_mul(F(45, 100), unit_draw(w, Stream::WG_Height, kk + 2))));
+                const fx off = fx_mul(br, fx_add(F(50, 100), fx_mul(F(40, 100), unit_draw(w, Stream::WG_Height, kk + 1))));
+                const fx rr = fx_mul(br, fx_add(F(30, 100), fx_mul(F(25, 100), unit_draw(w, Stream::WG_Height, kk + 2))));
                 lobes.push_back(lobe(fx_add(bx, fx_mul(off, kDirX[d])), fx_add(bz, fx_mul(off, kDirZ[d])), rr, kk + 3));
             }
         }
@@ -204,12 +213,15 @@ void generate_map_v2(World& w) {
                 for (auto& lb : lobes) d = fx_min(d, lobe_d(lb, px, pz));
                 L = fx_sub(FX_ONE, smooth01(arch ? F(55, 100) : F(70, 100), arch ? F(120, 100) : F(118, 100),
                                             fx_add(d, fx_mul(cn, arch ? F(50, 100) : F(60, 100)))));
-                // Sea at the map edge: the land fades out in the outer 14 percent.
-                fx e = fx_min(fx_min(FXR(x, W), FXR(W - 1 - x, W)), fx_min(FXR(z, H), FXR(H - 1 - z, H)));
-                e = fx_add(e, fx_mul(cn, F(12, 100)));                                     // a ragged fade, not a frame
-                L = fx_mul(L, smooth01(0, F(14, 100), e));
-                b = fx_sub(b, fx_mul(F(60, 100), fx_sub(FX_ONE, smooth01(0, F(10, 100), e))));   // and the relief sinks there
-                ridge_h = fx_mul(ridge_h, smooth01(0, F(10, 100), e));
+                for (auto& bl : bays) L = fx_min(L, smooth01(F(70, 100), F(120, 100), fx_add(lobe_d(bl, px, pz), fx_mul(cn, F(40, 100)))));
+                // Sea at the map edge (continent, island): the land fades out in the outer 14 percent.
+                if (!arch) {
+                    fx e = fx_min(fx_min(FXR(x, W), FXR(W - 1 - x, W)), fx_min(FXR(z, H), FXR(H - 1 - z, H)));
+                    e = fx_add(e, fx_mul(cn, F(12, 100)));                                     // a ragged fade, not a frame
+                    L = fx_mul(L, smooth01(0, F(14, 100), e));
+                    b = fx_sub(b, fx_mul(F(60, 100), fx_sub(FX_ONE, smooth01(0, F(10, 100), e))));   // and the relief sinks there
+                    ridge_h = fx_mul(ridge_h, smooth01(0, F(10, 100), e));
+                }
             }
             h[i] = fx_add(fx_add(fx_mul(F(40, 100), b), fx_mul(F(48, 100), L)), ridge_h);
         }
