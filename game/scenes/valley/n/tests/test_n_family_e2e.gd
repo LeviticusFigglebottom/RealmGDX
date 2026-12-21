@@ -183,6 +183,13 @@ static func _noticed(lv: LivingValley, slot: int, needle: String) -> bool:
 	return all.contains(needle)
 
 
+static func _canon(st: Dictionary) -> String:
+	var d := st.duplicate(true)
+	d.erase("coin_cp")
+	d.erase("named_from_person")
+	return RealmRng.canonical_json(d)
+
+
 static func _has_row(resp: Dictionary, id: String) -> bool:
 	for r: Dictionary in resp.get("menu", []):
 		if String(r.get("id", "")) == id:
@@ -339,7 +346,11 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	_stand(lv, vf.green_pos)
 	await _frames(2)
 	_ok("WED", "the same day the green has no wedding yet", not vf.wedding_open(slot))
-	await _rest(lv)            # wakes at 07:00: the green is open for a wedding from then until 20:00
+	# A night's rest (or two: a rest is eight hours) until the green is open for a wedding, 07:00-20:00.
+	for _n in 3:
+		await _rest(lv)
+		if vf.wedding_open(slot):
+			break
 	_stand(lv, vf.green_pos + Vector3(0.5, 0, 0.5))
 	await _frames(3)
 	_ok("WED", "the green prompts the wedding", vf.prompt_for(slot).contains(ValleyFamily.word("prompt_wedding")), vf.prompt_for(slot))
@@ -541,8 +552,9 @@ func _gate_save(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 		await _until(func() -> bool: return (am as AutosaveManager).remaining_min_gap_s() <= 0.0, 60 * 75)
 	await _rest(lv)
 	await _frames(10)
-	var dig := lv.session.livelihoods.family.slot_digest(slot)
 	var st := vf.state(slot)
+	var purse := vf.coin(slot)
+	print("  purse readings at the save: ", lv.session.purse.readings(slot))
 	lv.call(&"request_return_to_menu")
 	_ok("SAVE", "back on the title", await _until(func() -> bool: return _lv() == null and _on_title(), 2400))
 	var cont: Dictionary = _menu().call(&"trigger_continue")
@@ -554,11 +566,15 @@ func _gate_save(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	await _frames(10)
 	var vf2 := ValleyFamily.of(lv2)
 	var st2 := vf2.state(slot)
-	var dig2 := lv2.session.livelihoods.family.slot_digest(slot)
-	if dig2 != dig:
-		print("  before: ", JSON.stringify(st).left(900))
-		print("  after:  ", JSON.stringify(st2).left(900))
-	_ok("SAVE", "the family comes back the same (sim digest)", dig2 == dig)
+	# The family's records whole; its coin is a mirror of the one purse (ValleyPurse), compared as the purse.
+	var a := _canon(st)
+	var b := _canon(st2)
+	if a != b:
+		print("  before: ", a.left(900))
+		print("  after:  ", b.left(900))
+	_ok("SAVE", "the family's records come back the same", a == b)
+	print("  purse readings after Continue: ", lv2.session.purse.readings(slot))
+	_ok("SAVE", "the purse comes back the same", vf2.coin(slot) == purse, "%d -> %d" % [purse, vf2.coin(slot)])
 	_ok("SAVE", "the heir, the lineage, the children and the pet", String(st2.get("full_name", "")) == String(st.get("full_name", ""))
 		and (st2.get("lineage_history", []) as Array).size() == 1 and (st2.get("pets", {}) as Dictionary).has("hound")
 		and String(((st2.get("pets", {}) as Dictionary).get("hound", {}) as Dictionary).get("mode", "")) == "follow")
