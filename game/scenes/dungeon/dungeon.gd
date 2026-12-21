@@ -298,6 +298,9 @@ func _mount_hero() -> void:
 		_vault_host.set(&"player_ctrl", vault_hero_pc)
 	if vault_pause != null:
 		move_child(vault_pause, -1)
+	# The bones in the hall are part of the place (dungeons lane): his swing has reached them since DungeonFight.
+	if vault_player_mode:
+		mount_vault_fight.call_deferred(DisplayServer.get_name() != "headless")
 
 
 ## The active loadout slot into the hero's hands (and the first-person view model), as the valley does.
@@ -481,8 +484,8 @@ func _build_reliquary_bridge() -> void:
 	reliquary_bridge.panel_closed.connect(_on_reliquary_panel_closed)
 
 
-## Lane scenes: the vault's skeletons (VaultFight), mounted only when asked until the hero's swing reaches them
-## (DungeonFight, next): the frame tools and tests call this. Returns VaultFight.setup's summary.
+## Lane scenes: the vault's skeletons (VaultFight), mounted with the hero in a player's session; the frame
+## tools and tests call this themselves. Returns VaultFight.setup's summary.
 func mount_vault_fight(build_visuals: bool = true) -> Dictionary:
 	if vault_fight != null and is_instance_valid(vault_fight):
 		return vault_fight.summary

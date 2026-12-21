@@ -10,6 +10,8 @@ uniform float jitter = 0.5;        // x puff size: each puff sits off its block 
 uniform float drift = 0.35;        // x puff size: slow rise and sway, so a column of smoke is not a bead curtain
 varying float v_emit;
 varying vec2 v_q;
+varying float v_half;
+uniform float cube = 0.0625;       // m: smoke and steam in squares of a voxel, three weights of grey, like the rest of the world
 
 float cell_hash(vec3 p, float k) {
 	return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719)) * (1.0 + k)) * 43758.5453);
@@ -29,15 +31,20 @@ void vertex() {
 	world.xyz += vec3(sin(TIME * 0.7 + h1 * 6.28), 0.0, cos(TIME * 0.6 + h2 * 6.28)) * drift * 0.3 * size;
 	world.y += fract(TIME * 0.25 + h3) * drift * size;
 	float grow = 0.8 + 0.5 * h2;
-	world.xyz += (right * UV.x + up * UV.y) * size * 0.5 * grow;
+	v_half = size * 0.5 * grow;
+	world.xyz += (right * UV.x + up * UV.y) * v_half;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * world;
 }
 
 void fragment() {
-	float d = length(v_q);
-	float a = COLOR.a * (1.0 - smoothstep(0.0, 1.0, d)) * (1.0 - smoothstep(softness * 0.6, 1.0, d));
+	vec2 cell = floor(v_q * v_half / cube);
+	vec2 m = (cell + 0.5) * cube / max(v_half, 0.001);
+	float n = fract(sin(dot(cell, vec2(12.9898, 78.233)) + v_half * 317.0) * 43758.5453);
+	float d = length(m) + (n - 0.5) * 0.30;
+	float a = COLOR.a * (1.0 - smoothstep(0.35, 0.95, d));
+	a = floor(a * 6.0 + 0.5) / 6.0;
 	if (a < 0.01) discard;
-	ALBEDO = COLOR.rgb;
+	ALBEDO = COLOR.rgb * (0.88 + 0.12 * step(0.5, n) + 0.10 * m.y);
 	ROUGHNESS = 1.0;
 	EMISSION = COLOR.rgb * v_emit;
 	ALPHA = a;

@@ -8,8 +8,8 @@ extends Node
 ##
 ## The hero's swing reaches them through DungeonFight (combat/dungeon_fight.gd, the valley's swing moved out
 ## unchanged): this node is its host for the vault and points the hero's RigActor.strike_host at it. The vault owns
-## no number of the fight; combat-feel owns the profiles. The dungeon mounts this only when asked
-## (`Dungeon.mount_vault_fight`, the frame tools and tests); players do not meet it until combat-feel's swing lands.
+## no number of the fight; combat-feel owns the profiles. The dungeon mounts this with the hero in a player's
+## session (`Dungeon._mount_hero`); the frame tools and tests ask for it (`Dungeon.mount_vault_fight`).
 ## One per vault; `rows` carries one entry per joined player slot.
 
 const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room", matter = ""}]

@@ -22,10 +22,12 @@ extends RefCounted
 
 const S := 1.0 / 16.0
 const CHUNK := 64
+const VIS_CHUNK := 128             # voxels a side of a drawn piece of a level: what the lens cannot see is not drawn
 const NODE_PREFIX := "DungeonSlot_"
 const POINT_REACH_M := 2.2
 const LINK_REACH_M := 2.6
 const MOUTH_REACH_M := 2.5
+const TRAP_TREAD_M := 0.32          # a plate is 6 voxels across
 
 ## Point kinds a player may use (the rest of `mission_points`, such as set pieces and the boss dais, are scenery).
 const USABLE := ["key", "lock", "secret", "oneway", "reward", "trap"]
@@ -107,14 +109,25 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	for cz in range(0, sz.z, CHUNK):
 		for cx in range(0, sz.x, CHUNK):
 			faces.append(vol.build_collision(Vector2i(cx, cz), Vector2i(mini(sz.x, cx + CHUNK), mini(sz.z, cz + CHUNK)), S, off))
-	var mesh: ArrayMesh = vol.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, off) if want_vis else null
+	var meshes: Array = []
+	if want_vis:
+		for cz in range(0, sz.z, VIS_CHUNK):
+			for cx in range(0, sz.x, VIS_CHUNK):
+				meshes.append(vis_mesh(vol, Vector2i(cx, cz), off))
 	return {
 		built = built, level = level, cleared = cleared, local_off = off,
 		walk_ok = bool(walk.get("ok", false)),
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
-		lights = SiteDungeonLights.plan(built), faces = faces, mesh = mesh,
+		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
 	}
+
+
+## The drawn piece of the level whose first column is `at` (VIS_CHUNK a side), null when it is empty.
+static func vis_mesh(vol: VoxelVolume, at: Vector2i, off: Vector3) -> ArrayMesh:
+	var sz := vol.get_size()
+	var m: ArrayMesh = vol.build_mesh_merged(at, Vector2i(mini(sz.x, at.x + VIS_CHUNK), mini(sz.z, at.y + VIS_CHUNK)), S, off)
+	return m if m != null and m.get_surface_count() > 0 else null
 
 
 ## The bestiary's roster lines for a site level's occupant rows (SiteDungeonOccupants.plan), without the packs in
@@ -162,7 +175,7 @@ static func water_of(built: Dictionary) -> Dictionary:
 		p.dais_half = -1
 		p.bridge_half = -1
 		pools.append(p)
-	return {volume = built.volume, origin = built.get("origin", Vector3i.ZERO), water_pools = pools}
+	return {wet = (built.get("anchors", {}) as Dictionary).get("water", []), volume = built.volume, origin = built.get("origin", Vector3i.ZERO), water_pools = pools}
 
 
 static func local_off_of(sz: Vector3i) -> Vector3:
@@ -270,34 +283,37 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 		body.add_child(cs)
 	var off: Vector3 = prep.local_off
 	var view: Variant = world.get(&"dungeon_view")
-	var mesh: ArrayMesh = prep.get("mesh", null)
-	if mesh != null and mesh.get_surface_count() > 0:
+	var meshes: Array = prep.get("meshes", [])
+	var drawn := not meshes.is_empty()
+	if drawn:
 		var vis := Node3D.new()
 		vis.name = "DungeonVisuals"
 		n.add_child(vis)
-		var mi := MeshInstance3D.new()
-		mi.name = "BatchedStaticMesh"
-		mi.mesh = mesh
-		if view is InteriorView:
-			for si in mesh.get_surface_count():
-				mi.set_surface_override_material(si, (view as InteriorView).glow_material() if mesh.surface_get_name(si) == "glow" else (view as InteriorView).material())
-		vis.add_child(mi)
+		for i in meshes.size():
+			if meshes[i] != null:
+				vis.add_child(_vis_node(i, meshes[i], view))
+		var fx := ValleySiteDungeonFx.new()
+		vis.add_child(fx)
+		fx.setup(prep.built, off, SiteDungeonPlanner.mood(String((prep.built as Dictionary).get("kind", ""))))
 		for l: Dictionary in prep.lights:
 			var ol := OmniLight3D.new()
 			ol.position = ((l.pos as Vector3) + off) * S
 			ol.light_color = l.color
 			ol.light_energy = float(l.energy)
 			ol.omni_range = float(l.range)
-			ol.omni_attenuation = 1.6
-			vis.add_child(ol)
+			ol.omni_attenuation = 1.6 if String(l.kind) != "fill" else 0.9
+			ol.light_specular = 0.0 if String(l.kind) == "fill" else 0.4
+			fx.add_light(ol, String(l.kind))
 	# The level's pools and flooded runs: a water field of their own (the barrow's kind), so swimming, drowning and
 	# wet feet work there; drawn as the barrow's water is, dry columns sunk out of sight while meshing.
 	var wf: RefCounted = null
-	if not (prep.built.get("water_pools", []) as Array).is_empty():
-		wf = DungeonGrammar.build_water_field(water_of(prep.built), S)
+	var wat := water_of(prep.built)
+	if not (wat.water_pools as Array).is_empty() or not (wat.wet as Array).is_empty():
+		wf = DungeonGrammar.build_water_field(wat, S)
 		if wf != null:
 			wf.set(&"offset", off)
-			if mesh != null:
+			_wet_cells(wf, wat)
+			if drawn:
 				var wet: PackedFloat32Array = wf.get("levels")
 				var sunk := wet.duplicate()
 				for wi in sunk.size():
@@ -307,6 +323,15 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 				var wm: ArrayMesh = wf.call(&"build_liquid_mesh", 8)
 				wf.set("levels", wet)
 				var wmat: Variant = world.get(&"_dungeon_water_mat")
+				var wc := String(SiteDungeonPlanner.mood(String(prep.built.kind)).get("water", ""))
+				if wmat is ShaderMaterial and wc != "":
+					wmat = (wmat as ShaderMaterial).duplicate()
+					var c := Color.html(wc)
+					(wmat as ShaderMaterial).set_shader_parameter(&"scatter_color", c)
+					(wmat as ShaderMaterial).set_shader_parameter(&"scatter", 1.5)
+					(wmat as ShaderMaterial).set_shader_parameter(&"absorption", Vector3(4.5 - 3.5 * c.r, 4.5 - 3.5 * c.g, 4.5 - 3.5 * c.b))
+					(wmat as ShaderMaterial).set_shader_parameter(&"ripple_strength", 0.3)
+					(wmat as ShaderMaterial).set_shader_parameter(&"clarity", 0.8)
 				if wm != null and wm.get_surface_count() > 0:
 					var wmi := MeshInstance3D.new()
 					wmi.name = "SiteWaterMesh"
@@ -322,7 +347,7 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 		best = DungeonBestiary.new()
 		n.add_child(best)
 		best.pre_planned = prep.get("best_pre", {})
-		best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), off, mesh != null, prep.roster)
+		best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), off, drawn, prep.roster)
 		best.combat_hit.connect(_on_site_hit.bind(slot))
 	root.add_child(n)
 	var built: Dictionary = prep.built
@@ -333,6 +358,33 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = best, water_field = wf,
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+
+
+static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "Vis_%d" % i
+	mi.mesh = mesh
+	_dress_mesh(mi, view)
+	return mi
+
+
+static func _dress_mesh(mi: MeshInstance3D, view: Variant) -> void:
+	if view is InteriorView:
+		for si in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(si, (view as InteriorView).glow_material() if (mi.mesh as ArrayMesh).surface_get_name(si) == "glow" else (view as InteriorView).material())
+
+
+## The channels, dips and puddles (single wet voxels, not pools) in the water field: each column as deep as its top one.
+static func _wet_cells(wf: RefCounted, wat: Dictionary) -> void:
+	var sz := (wat.volume as VoxelVolume).get_size()
+	var o: Vector3i = wat.origin
+	var lv: PackedFloat32Array = wf.get("levels")
+	for v: Vector3i in wat.wet:
+		var x := v.x - o.x
+		var z := v.z - o.z
+		if x >= 0 and z >= 0 and x < sz.x and z < sz.z:
+			lv[z * sz.x + x] = maxf(lv[z * sz.x + x], float(v.y - o.y) + 0.8)
+	wf.set("levels", lv)
 
 
 ## A body of slot `slot`'s occupants fell: it counts toward the first pack of its species still standing; when that
@@ -461,6 +513,16 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 	return b
 
 
+## The light and air of the level standing in slot `slot` ({} when none; themes/.../moods.json).
+func mood(slot: int) -> Dictionary:
+	return SiteDungeonPlanner.mood(String((slots[slot].built as Dictionary).get("kind", ""))) if slots.has(slot) else {}
+
+
+## The name of the site in slot `slot`, as its banner has it ("" when none).
+func title(slot: int) -> String:
+	return SiteDungeonStory.title_name(slots[slot].plan, slots[slot].near) if slots.has(slot) else ""
+
+
 ## The usable mission point or link nearest `w` within reach in slot `slot`: {kind: "point"|"link", id, pos} or {}.
 func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	if not slots.has(slot):
@@ -493,6 +555,25 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 	return best
 
 
+## The set trap whose plate is under `w` in slot `slot`: {id, trap, pos} or {}.
+func trap_underfoot(slot: int, w: Vector3) -> Dictionary:
+	if not slots.has(slot):
+		return {}
+	var st: Dictionary = slots[slot]
+	var mps: Dictionary = (st.built as Dictionary).get("mission_points", {})
+	for id: String in mps:
+		if not id.begins_with("trap:"):
+			continue
+		var p := _stand_world(slot, (mps[id] as Dictionary).pos as Vector3i)
+		if absf(p.y - w.y) > 0.6 or Vector2(p.x - w.x, p.z - w.z).length() > TRAP_TREAD_M:
+			continue
+		var save := save_of(world.get(&"session"))
+		if save == null or (save.site_state(String(st.site_id)).get("traps_sprung", []) as Array).has(id.trim_prefix("trap:")):
+			continue
+		return {id = id, trap = String((mps[id] as Dictionary).get("trap", "")), pos = p}
+	return {}
+
+
 ## The words for `use` (the interact prompt).
 func use_prompt(slot: int, u: Dictionary) -> String:
 	if u.is_empty():
@@ -506,7 +587,7 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		"secret": return "[E] Search the wall"
 		"oneway": return "[E] Work the door"
 		"reward": return "[E] Open it"
-		"trap": return "[E] Look closer"
+		"trap": return "[E] Make it safe"
 	return "[E] Use"
 
 
@@ -641,14 +722,27 @@ func _rebuild_chunks(slot: int, chunks: Array) -> void:
 		sh.set_faces(f)
 		sh.backface_collision = true
 		cs.shape = sh
-	var mi := n.get_node_or_null(^"DungeonVisuals/BatchedStaticMesh") as MeshInstance3D
-	if mi != null:
-		var mats: Array = []
-		for si in mi.mesh.get_surface_count():
-			mats.append(mi.get_surface_override_material(si))
-		mi.mesh = vol.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, off)
-		for si in mini(mats.size(), mi.mesh.get_surface_count()):
-			mi.set_surface_override_material(si, mats[si])
+	var vis := n.get_node_or_null(^"DungeonVisuals")
+	if vis == null:
+		return
+	var vis_row := ceili(float(sz.x) / VIS_CHUNK)
+	var redo := {}
+	for c: Vector2i in chunks:
+		redo[Vector2i(c.x * CHUNK / VIS_CHUNK, c.y * CHUNK / VIS_CHUNK)] = true
+	for v: Vector2i in redo:
+		if v.x * VIS_CHUNK >= sz.x or v.y * VIS_CHUNK >= sz.z:
+			continue
+		var i := v.y * vis_row + v.x
+		var mi := vis.get_node_or_null(NodePath("Vis_%d" % i)) as MeshInstance3D
+		var m := vis_mesh(vol, v * VIS_CHUNK, off)
+		if m == null:
+			if mi != null:
+				mi.queue_free()
+		elif mi == null:
+			vis.add_child(_vis_node(i, m, world.get(&"dungeon_view")))
+		else:
+			mi.mesh = m
+			_dress_mesh(mi, world.get(&"dungeon_view"))
 
 
 ## The other end of link `link_id` from the level slot `slot` stands at: {level, room, link} or {}.

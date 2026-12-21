@@ -45,6 +45,26 @@ static func theme_kinds(rel := "") -> Dictionary:
 	return _theme_cache
 
 
+## The light and air of dungeon kind `kind` (themes/.../moods.json: ambient, fog, vfog, fill, lights, tints, air), {} when
+## it has none. Read through the builder's locked cache: a level is built on a worker.
+static func mood(kind: String) -> Dictionary:
+	var v: Variant = SiteDungeonBuilder.data(ThemeData.resolve_rel("dungeons/moods.json"))
+	if not (v is Dictionary):
+		return {}
+	return ((v as Dictionary).get("kinds", {}) as Dictionary).get(kind, {})
+
+
+## The common look of each kind of light (moods.json `common_lights`: [colour, energy, range m]).
+static func mood_lights() -> Dictionary:
+	return mood_table("common_lights")
+
+
+## A table of moods.json by name (`common_lights`, `glows`: palette groups the dressing adds), {} when it has none.
+static func mood_table(key: String) -> Dictionary:
+	var v: Variant = SiteDungeonBuilder.data(ThemeData.resolve_rel("dungeons/moods.json"))
+	return (v as Dictionary).get(key, {}) if v is Dictionary else {}
+
+
 ## The biome's family from data/biomes/<id>.json ("" when unknown).
 static func biome_family(biome: String) -> String:
 	if biome == "":
