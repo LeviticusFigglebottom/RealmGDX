@@ -1041,6 +1041,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 		if String(kd_b.get("tier", "")) == "basic":
 			basic_count += 1
 	var tier_opt := OptionButton.new()
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", tier_opt)   # B9: d-pad steps it
 	tier_opt.name = "TierFilter"
 	for t_lbl: String in ["Common rules (%d)" % basic_count, "Finer rules", "Every rule (%d)" % offered_count, "Changed by you", "Outside tried range"]:
 		tier_opt.add_item(t_lbl)
@@ -1049,6 +1050,7 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	filter_row.add_child(tier_opt)
 
 	var group_opt := OptionButton.new()
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", group_opt)   # B9: d-pad steps it
 	group_opt.name = "GroupFilter"
 	group_opt.add_item("Every subject")
 	group_opt.set_item_metadata(0, "")
@@ -1318,6 +1320,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			sl.max_value = hi
 			sl.step = st
 			sl.custom_minimum_size = Vector2(96, 20)
+			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_slider", sl)   # B9: d-pad steps it
 			var sb := SpinBox.new()
 			sb.min_value = lo
 			sb.max_value = hi
@@ -1343,6 +1346,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 		"enum":
 			var ob := OptionButton.new()
 			ob.custom_minimum_size = Vector2(138, 24)
+			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", ob)   # B9: d-pad steps it
 			ob.add_theme_font_size_override(&"font_size", 14)
 			var allowed := _allowed_options(kd)
 			for opt_s: String in allowed:

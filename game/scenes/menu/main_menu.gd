@@ -351,6 +351,7 @@ func ensure_initialized() -> void:
 		prefs_store.load_slot(player_slot)
 		if is_host_caller:
 			prefs_store.load_host()
+	AccessibilityLive.apply_ui_scale(self, prefs_store, player_slot)   # B9: display.ui_scale on the Title too
 
 	if input_binder == null:
 		input_binder = InputBinder.new(true, "", prefs_dir)

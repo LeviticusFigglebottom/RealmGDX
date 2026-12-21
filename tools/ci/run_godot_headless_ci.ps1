@@ -130,6 +130,8 @@ $godotSuites = @(
     @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
     # B9 (cloud T): every Title screen, New Journey page, Settings tab, the creator, the Mod Manager and all Realm Ledger pages fully d-pad reachable; B closes.
     @{ Name = "test_pad_reach_all_screens"; Script = "res://tests/ui/test_pad_reach_all_screens.gd" },
+    # B9 (cloud T): accessibility options by pad from the pause menu, each changes its system live and persists (LivingValley, ~1.5 min).
+    @{ Name = "test_accessibility_live_reach"; Script = "res://tests/ui/test_accessibility_live_reach.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },

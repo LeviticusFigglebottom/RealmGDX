@@ -506,6 +506,7 @@ func _option(names: Array) -> OptionButton:
 	ob.clip_text = true
 	for n: Variant in names:
 		ob.add_item(String(n))
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", ob)   # B9: d-pad steps it
 	return ob
 
 
@@ -605,6 +606,7 @@ func _build_pref_row(box: VBoxContainer, tab: String, pd: Dictionary) -> void:
 			sl.focus_mode = Control.FOCUS_ALL
 			sl.scrollable = false  # the wheel scrolls the page, never a value under the cursor
 			sl.editable = editable
+			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_slider", sl)   # B9: d-pad steps it
 			var val := Label.new()
 			val.name = "Value"
 			val.custom_minimum_size = Vector2(84, 0)
@@ -861,6 +863,8 @@ func _apply_live(key: String, value: Variant) -> void:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			"fullscreen":
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	if key == "display.ui_scale" and prefs != null:
+		AccessibilityLive.apply_ui_scale(self, prefs, player_slot)    # B9: the option had no live consumer
 	if key.begins_with("input.") and input_binder != null and prefs != null:
 		input_binder.sync_from_client_prefs(player_slot, prefs)
 		_refresh_binding_modes()

@@ -3,7 +3,7 @@ extends SceneTree
 ## only (InputEventJoypadButton through the root viewport, InputMap from data/input/actions.json via InputBinder):
 ##
 ##   P1  each Title screen (Title, New Journey's two pages and its Advanced window, Load Journey with a save on the
-##       shelf, Settings on every tab, Credits, the character creator, the Mod Manager) opens with focus on it or
+##       shelf, Settings on every tab, Credits, World Codex, Co-op, the character creator, the Mod Manager) opens with focus on it or
 ##       takes it on the first d-pad press; every button, slider, option and text field on it is reached by the d-pad
 ##       from there (PadReachAudit.reach); a window's X is exempt only because B closes the window (checked in P2)
 ##   P2  each screen closes with B (or steps back a page, as the game's Back does) and focus is not lost
@@ -64,6 +64,8 @@ func _audit(tag: String, screen: Control) -> Dictionary:
 	var un: Array = r["unreachable"]
 	var start: Control = r["start"]
 	_ok(start != null, "P1 %s: focus is on the screen when it opens or after one d-pad press (%s)" % [tag, String(start.name) if start != null else "<none>"])
+	var stuck: Array = r["stuck"]
+	_ok(stuck.is_empty(), "P1 %s: every slider and option list steps on the d-pad and keeps focus%s" % [tag, (" STUCK: " + Reach.names(stuck, screen)) if not stuck.is_empty() else ""])
 	_ok(un.is_empty() and (r["interactive"] as Array).size() > 0,
 		"P1 %s: all %d controls reached by the d-pad (%d reached, %d moves; exempt: %s)%s" % [tag, (r["interactive"] as Array).size(),
 			(r["reached"] as Array).size(), int(r["edges"]), ", ".join(r["exempted"]), (" UNREACHABLE: " + Reach.names(un, screen)) if not un.is_empty() else ""])
@@ -123,7 +125,8 @@ func _run() -> void:
 	_ok(menu.current_screen == "title", "P2 New Journey: B goes back to the Title")
 
 	# Load Journey, Credits
-	for row: Array in [["load_game", "_load_view", "Load Journey"], ["credits", "_credits_view", "Credits"]]:
+	for row: Array in [["load_game", "_load_view", "Load Journey"], ["credits", "_credits_view", "Credits"],
+			["codex", "_codex_view", "World Codex"], ["coop", "_coop_view", "Co-op"]]:
 		menu.show_screen(String(row[0]))
 		await _frames(4)
 		var v := menu.get(String(row[1])) as Control
@@ -252,5 +255,42 @@ func _planted() -> void:
 		un_names.append(String(c.name))
 	un_names.sort()
 	_ok(un_names == ["Island", "MouseOnly"], "P4 planted: a mouse-only button and a boxed-off button fail the reach check (%s)" % str(un_names))
+	_ok((r["stuck"] as Array).is_empty(), "P4 no slider on the planted window yet")
+	var sl := HSlider.new()
+	sl.name = "BareSlider"
+	sl.max_value = 2.0
+	sl.step = 0.1
+	sl.custom_minimum_size = Vector2(200, 24)
+	vb.add_child(sl)
+	var sl2 := HSlider.new()
+	sl2.name = "WiredSlider"
+	sl2.max_value = 2.0
+	sl2.step = 0.1
+	sl2.custom_minimum_size = Vector2(200, 24)
+	vb.add_child(sl2)
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_slider", sl2)
+	await _frames(2)
+	sl.grab_focus()
+	var r2: Dictionary = await Reach.reach(win, _vp, EXEMPT)
+	var stuck_names: Array[String] = []
+	for c: Control in r2["stuck"]:
+		stuck_names.append(String(c.name))
+	_ok(stuck_names == ["BareSlider"], "P4 planted: a slider the d-pad cannot step fails, a wired one passes (%s)" % str(stuck_names))
+	for nm: String in ["BareOption", "WiredOption"]:
+		var ob := OptionButton.new()
+		ob.name = nm
+		for it: String in ["One", "Two", "Three"]:
+			ob.add_item(it)
+		vb.add_child(ob)
+		if nm == "WiredOption":
+			(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", ob)
+	await _frames(2)
+	sl.grab_focus()
+	var r3: Dictionary = await Reach.reach(win, _vp, EXEMPT)
+	var stuck3: Array[String] = []
+	for c: Control in r3["stuck"]:
+		stuck3.append(String(c.name))
+	stuck3.sort()
+	_ok(stuck3 == ["BareOption", "BareSlider"], "P4 planted: an option list the d-pad cannot step fails, a wired one passes (%s)" % str(stuck3))
 	win.queue_free()
 	await _frames(2)

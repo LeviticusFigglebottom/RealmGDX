@@ -396,6 +396,7 @@ func _init_input_and_prefs() -> void:
 		if not is_automated_mode():
 			prefs_store.load_slot(local_slot)
 			prefs_store.load_host()
+	AccessibilityLive.apply_ui_scale(self, prefs_store, local_slot)   # B9: display.ui_scale, live and at start
 
 	if input_binder == null:
 		input_binder = InputBinder.new(true, "", prefs_dir)

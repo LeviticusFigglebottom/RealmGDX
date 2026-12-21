@@ -1162,6 +1162,7 @@ func _add_opt_field(grid: Container, label_txt: String, opt_name: String) -> Opt
 
 	var ob := OptionButton.new()
 	ob.name = opt_name
+	(load("res://polish/pad_controls.gd") as GDScript).call(&"wire_option", ob)   # B9: d-pad steps it
 	ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ob.fit_to_longest_item = false
 	ob.clip_text = true

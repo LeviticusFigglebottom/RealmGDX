@@ -134,8 +134,35 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}) -> Dicti
 	var reached_list: Array[Control] = []
 	for k: Variant in reached.keys():
 		reached_list.append(k as Control)
+	# Activatable: a reached slider or option list must step on d-pad right / left (then it is put back).
+	var stuck: Array[Control] = []
+	for c: Control in reached_list:
+		if c is OptionButton and not (c as OptionButton).disabled and (c as OptionButton).item_count > 1 and c.is_visible_in_tree():
+			var ob := c as OptionButton
+			c.grab_focus()
+			await vp.get_tree().process_frame
+			var s0 := ob.selected
+			var odir := JOY_BUTTON_DPAD_RIGHT if s0 < ob.item_count - 1 else JOY_BUTTON_DPAD_LEFT
+			push_pad(vp, odir)
+			var omoved := ob.selected != s0 and vp.gui_get_focus_owner() == c
+			push_pad(vp, JOY_BUTTON_DPAD_LEFT if odir == JOY_BUTTON_DPAD_RIGHT else JOY_BUTTON_DPAD_RIGHT)
+			if not omoved:
+				stuck.append(c)
+			continue
+		if not (c is Slider) or not (c as Slider).editable or not c.is_visible_in_tree():
+			continue
+		var sl := c as Slider
+		c.grab_focus()
+		await vp.get_tree().process_frame
+		var v0 := sl.value
+		var dir := JOY_BUTTON_DPAD_RIGHT if v0 < sl.max_value else JOY_BUTTON_DPAD_LEFT
+		push_pad(vp, dir)
+		var moved := not is_equal_approx(sl.value, v0) and vp.gui_get_focus_owner() == c
+		push_pad(vp, JOY_BUTTON_DPAD_LEFT if dir == JOY_BUTTON_DPAD_RIGHT else JOY_BUTTON_DPAD_RIGHT)
+		if not moved:
+			stuck.append(c)
 	return {"start": start, "reached": reached_list, "edges": edges, "interactive": interactive,
-		"unreachable": unreachable, "exempted": exempted}
+		"unreachable": unreachable, "exempted": exempted, "stuck": stuck}
 
 
 static func names(controls: Array, root: Node, limit := 8) -> String:
