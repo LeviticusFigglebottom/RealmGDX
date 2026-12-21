@@ -24,27 +24,28 @@ really reach the walked world, and the answer is "not all of them" (section "Fin
 | `combat.difficulty` | proof re-ran the damage formula by hand | additionally sets the valley's melee token cap (data: `combat_enemies.json` melee_by_difficulty); untouched journeys unchanged | `test_config_live_combat_valley` CV04 (added to its proof list) |
 | `systems.rumor_delay`, `culture.holiday_density`, `culture.minor_observances`, `monsters.migration_rate`, `content.gore_decay_days` | the road's own RumourContractEngine, FestivalTourneySim and WildlifeEcologySim (ValleyRoadEncounters: road rumours, the festival square, the hunt) ran on schema defaults; the proofs fed fresh simulators by hand | `ValleyRoadEncounters.bind_context` hands the session's overrides to the three (once per instance; nothing called for an untouched journey) | `test_config_live_road_sims` (6 checks): rumour 45 km off arrives in 0 days not 6; 4 / 8 / 12 holidays; 0 / 3 observances; wildlife knobs reach the road's sim. With the wiring removed 4 of 6 checks fail (run on this branch) |
 
-## Findings: offered "live" knobs that do not reach the walked world (not fixed here)
+## Round 2 (lead's follow-up): the false-live combat and fire knobs
 
-These pass `config_reach check` (a proof test exists, mentions the knob, and something in game/ reads it), but the
-reader is never fed the journey's value on the path a player walks, or nothing in the game acts on what it computes.
-Each needs a gameplay decision (a feature) or a demotion to `pending`; I did not demote them because that removes rows
-from New Journey and is the lead's call.
+The first pass found six offered "live" knobs that never reached the walked world. Five are now wired, each with a
+headless test and a planted fault; one cannot be honoured on any live path and is proposed for demotion.
 
-| knob | why it does not reach the world | smallest honest fix |
-|---|---|---|
-| `combat.friendly_fire` | `CombatRules.damage` scales hits with `is_ally`, but `RigActor._try_hit` calls it without overrides and no actor ever sets `is_ally`; the battle's own-side soldiers are never struck by the player at all (`valley_combat_encounters.gd` "struck by the other side only") | demote to pending until allies can be struck, or let player blows on side-"a" soldiers land scaled by the knob |
-| `combat.wounds` | `wound_chance` / `harsh_wounds` only ride `DefeatRules.preview`'s result; RigActor calls `preview` without overrides; nothing applies lasting injuries | demote, or have the valley's downed handler roll a wound with the knob |
-| `combat.npc_mercy` | scales `DefeatRules.weights`, reached only via `preview` without overrides; the valley ignores the downed preview (the player revives after 2.5 s) | pass `config` into `preview` and act on the outcome in the valley, or demote |
-| `combat.defeat_outcomes` (partial) | reaches `RigActor.config` and the downed preview, but only the inn (`inn_bubble.gd`) acts on the outcome; in the valley a downed player revives after 2.5 s whatever it says. Its proof (`test_config_live_combat`) checks the preview, not a consequence | a valley defeat handler (robbed / debt / captured / rescued) |
-| `combat.destruction` | only `VoxelBreachSim` reads it, and nothing in game/ instantiates `VoxelBreachSim` (capture tool and tests only) | demote, or wire the siege breach into a place the player can reach |
-| `systems.fire_spread` | only `VoxelBreachSim` reads it; the valley's MatterSim fire (ValleyMatterSite / FireResponse) does not | make the matter fire obey it (a ValleySpellCaster knob), or demote |
+| knob | before | now | proof |
+|---|---|---|---|
+| `combat.defeat_outcomes` | the valley stood a downed hero up after 2.5 s at 40% whatever it said (only the inn printed the drawn outcome) | `game/scenes/valley/valley_defeat.gd` (new): when the hero goes down LivingValley draws an outcome from `DefeatRules.weights` with the journey's rules and the victor's kind and traits (RigActor's `downed` signal); after the 2.5 s on the ground it is carried out: robbed (half the purse, 2 h), captured (a quarter of the purse as ransom, 10 h), debt (30 copper to whoever patched you up, 4 h), rescued (4 h, half health), none (brawls), left (see npc_mercy). Hours pass on the living clock; each defeat is a row in `journey.defeats` (saved with the journey) | `test_config_live_defeat` DF01-DF02: real New Journeys through the launcher and wizard; [robbed] takes 75 of 150 copper and logs the row; [rescued] takes nothing, 240 Chronicle minutes pass, half health |
+| `combat.wounds` | only in `DefeatRules.preview`'s result, which nothing applied | ValleyDefeat rolls the wound at `DefeatRules.wound_chance` (off 0, rare 0.1, normal 0.25, harsh 0.45) with defeat.json's severity weights (maimed only at harsh); a wound lowers the hero's greatest health (minor 0.9 ... maimed 0.6), and is applied again when a saved journey loads (`reapply_wounds`) | DW01: over 400 downs: off 0, rare 42, normal 100, harsh 165 wounded, only harsh maims |
+| `combat.npc_mercy` | scaled every outcome weight alike (no effect on what a downed player gets; 0 even fell back to "rescued") | below 1, `(1 - mercy)` of the weight goes to `left`: no one spares or tends you, you wake where you fell 6 hours later at 10% health (defeat.json fallback, second clause); above 1 the wound chance is divided by it. DefeatRules itself unchanged (its unit test stays) | DF03 (npc_mercy 0 in a real journey: left, 10%); DW02 (0.5 leaves 178 of 400 unspared, 1.0 none; 2.0 halves the wounds) |
+| `combat.friendly_fire` | `CombatRules.damage` scaled `is_ally` hits, but nothing set `is_ally` and the valley's player blows skipped own-side soldiers entirely | `ValleyCombatEncounters.apply_player_melee_hit`: a blow that meets no foe but a soldier of the hero's own side (ValleyBattle's side "a", `friendly`) lands at the journey's share (`CombatRules.friendly_fire_mult`: off never, as before; reduced 0.35, the schema default; full 1.0). A foe in the arc is always taken first; the ally does not turn hostile | `test_config_live_combat_valley` FF01-FF03 (off: no hit; reduced 7 of 20; full 20; with a foe in the arc the foe is struck) |
+| `systems.fire_spread` | only VoxelBreachSim read it (never built) | ValleySpellCaster takes it (JourneyKnobs.CASTER_KEYS). Off: the fire system is off, so MagicSystem's burning cap is held shut: heat fizzles with the hard-cap tell, and (new, `MagicSystem._paints_fire`) painting igniting material born at 200 C or hotter (ember motes) is refused at the hard cap too. Nothing at a matter site catches fire, so nothing spreads. Town fires in the Chronicle are separate knobs (`magic.fire_spread_in_towns`, `sim.town_fire_rate`) | `test_config_live_fire` FS01-FS03 (a Flame bolt at the cottage door: 2 fires untouched, 0 fires and 2 fizzles with the system off) |
+| `combat.destruction` | only VoxelBreachSim reads it; nothing in game/ builds it | **not made live; demotion to `pending` proposed.** No weapon blow in the walked valley breaks a voxel (destruction.json's applier exists only in VoxelBreachSim, used by a capture tool and tests). The valley's matter sites change only through magic (burning doors), which `magic.*` and `systems.fire_spread` govern. Honouring "breakable doors/crates/walls" needs weapon-on-voxel damage at the matter sites (a feature: hit sweep against MatterSim cells with destruction.json's formula), not wiring. Proposed row: `"reach": "pending", "reach_waits_on": "weapon blows on matter-site voxels (destruction.json applier in the valley)"` | none |
 
-Also seen: the HUD's own notice-board `RumourContractEngine` and the dev-console festival / academy / dynasty sims in
-`game/ui/world_hud_orchestrator.gd` (PC lane) are built without the journey's overrides. The ones the player meets on
-the road and in the institutions hub are fed; the notice board's is not (`systems.rumor_delay` there still runs at the
-default). A one-line `apply_knobs(JourneyKnobs.overrides_of(session))` in `ensure_rumour_engine` would close it; left for
-the PC lane because it is `game/ui/`.
+Also done: the HUD notice board's own `RumourContractEngine` (`WorldHudOrchestrator.ensure_rumour_engine`, PC lane,
+one line) now takes the journey's rules (`test_config_live_road_sims` RS07). RigActor's downed preview (the inn's
+path) now gets the actor's merged combat knobs too, and `combat.wounds`, `combat.npc_mercy` and `combat.friendly_fire` joined
+`JourneyKnobs.COMBAT_KEYS`.
+
+Behaviour changes in an untouched journey (the schema defaults now act): a downed hero is robbed, captured,
+indebted or rescued per defeat.json's bandit table instead of standing up; a 25% wound chance applies; a swing that
+meets only an own-side soldier in a battle hurts him at 35%. Nothing else changes for an untouched journey.
 
 ## Weak proofs (pass, but prove less than the text promises)
 
@@ -55,11 +56,12 @@ the PC lane because it is `game/ui/`.
   A future gate could boot one ValleySession with every offered knob set and walk its simulators (not done here: time).
 - `combat.difficulty` and `combat.defeat_outcomes` in `test_config_live_combat` re-run the formula with values read off
   the actor (`CombatRules.damage(... v ...)`, `DefeatRules.preview(... pl.config ...)`) instead of landing a blow or
-  downing the player; the difficulty half is now also proved on the valley's token pools.
+  downing the player; both now also have walked-world proofs (token pools; `test_config_live_defeat`).
 - `combat.max_attackers` (wave7b) only checked `CombatRules.max_attackers_for` arithmetic; strengthened above.
-- `combat.friendly_fire`, `combat.wounds`, `combat.npc_mercy` (wave7b) check arithmetic of functions the world never
-  calls with the journey's values (findings above); `combat.destruction`, `systems.fire_spread` (wave8b) check a
-  simulator the game never builds.
+- `combat.friendly_fire`, `combat.wounds`, `combat.npc_mercy` (wave7b) checked only the arithmetic of functions the
+  world never called with the journey's values; now each also has a walked-world proof (round 2).
+  `combat.destruction` (wave8b) still checks only a simulator the game never builds (demotion proposed);
+  `systems.fire_spread` now has `test_config_live_fire`.
 - Table-driven proofs (people, quests, phase_b, menu_offer, combat CASES loops) assert each knob through a key loop; the
   heuristic "knob in a check message" misses them, but I read them: they boot the valley session with the knob and
   compare against the untouched journey, which is the strong form.
@@ -155,10 +157,10 @@ Generated from `config_reach.py check --json` plus a static wiring audit; "journ
 | `combat.style` | basic | test_config_live_combat | journey path (valley/menu/JourneyKnobs) |
 | `combat.directional_assist` | advanced | test_config_live_combat | journey path (valley/menu/JourneyKnobs) |
 | `combat.difficulty` | basic | test_config_live_combat, test_config_live_combat_valley | FIXED: now also sets the valley's melee token cap (combat_enemies.json melee_by_difficulty); new valley-path proof; journey path (valley/menu/JourneyKnobs) |
-| `combat.friendly_fire` | advanced | test_config_live_wave7b_gameplay_rules | FALSE-LIVE: CombatRules.damage scales `is_ally` hits, but RigActor._try_hit passes no overrides and no actor sets is_ally; the battle's own-side soldiers are never struck by the player at all |
+| `combat.friendly_fire` | advanced | test_config_live_wave7b_gameplay_rules, test_config_live_combat_valley | FIXED: a player blow that meets no foe but an own-side soldier lands at the journey's share (off never, reduced 0.35, full); journey path (valley/menu/JourneyKnobs) |
 | `combat.permadeath` | basic | test_config_live_world | journey path (valley/menu/JourneyKnobs) |
-| `combat.defeat_outcomes` | advanced | test_config_live_combat | PARTIAL: reaches RigActor.config and the downed preview, but only the inn (inn_bubble) acts on it; in the valley a downed player revives after 2.5 s whatever it says |
-| `combat.destruction` | advanced | test_config_live_wave8b_world_rules | FALSE-LIVE: only VoxelBreachSim reads it, and nothing in game/ instantiates VoxelBreachSim (capture tool and tests only) |
+| `combat.defeat_outcomes` | advanced | test_config_live_combat, test_config_live_defeat | FIXED: a downed hero in the valley now wakes to the drawn outcome (ValleyDefeat: purse, hours, health, journey.defeats); was a fixed 2.5 s get-up; journey path (valley/menu/JourneyKnobs) |
+| `combat.destruction` | advanced | test_config_live_wave8b_world_rules | FALSE-LIVE (demotion proposed): only VoxelBreachSim reads it, and nothing in game/ builds VoxelBreachSim; no weapon blow in the walked valley breaks a voxel, so no live path can honour 'breakable doors/crates/walls' |
 | `combat.hit_stop` | advanced | test_config_live_combat | journey path (valley/menu/JourneyKnobs) |
 | `content.gore` | basic | test_config_live_combat | journey path (valley/menu/JourneyKnobs) |
 | `content.gore_decay_days` | advanced | test_config_live_wave8b_world_rules, test_config_live_road_sims | FIXED: road WildlifeEcologySim now takes the journey's rules too (session sim already did); journey path (valley/menu/JourneyKnobs) |
@@ -198,9 +200,9 @@ Generated from `config_reach.py check --json` plus a static wiring audit; "journ
 | `systems.plots` | advanced | test_config_live_phase_b_reach | journey path (valley/menu/JourneyKnobs) |
 | `systems.succession_crises` | advanced | test_config_live_phase_b_reach | journey path (valley/menu/JourneyKnobs) |
 | `systems.dynamic_roads` | advanced | test_config_live_wave9_society_factions | journey path (valley/menu/JourneyKnobs) |
-| `systems.rumor_delay` | advanced | test_config_live_wave8b_world_rules, test_config_live_road_sims | FIXED: road RumourContractEngine now takes the journey's rules (was schema default); journey path (valley/menu/JourneyKnobs); note: the HUD notice board's own RumourContractEngine (game/ui/world_hud_orchestrator.gd, PC lane) is still built without the journey's rules |
+| `systems.rumor_delay` | advanced | test_config_live_wave8b_world_rules, test_config_live_road_sims | FIXED: road RumourContractEngine now takes the journey's rules (was schema default); journey path (valley/menu/JourneyKnobs); note: the HUD notice board's RumourContractEngine (world_hud_orchestrator.gd) now takes it too (RS07) |
 | `systems.weather` | advanced | test_config_live_wave7a_world_systems | unit-level proof; valley feeds it via ValleySession weather_sim.apply_knobs |
-| `systems.fire_spread` | advanced | test_config_live_wave8b_world_rules | FALSE-LIVE: only VoxelBreachSim reads it (never built in the game); the valley's MatterSim fire does not read it |
+| `systems.fire_spread` | advanced | test_config_live_wave8b_world_rules, test_config_live_fire | FIXED: off: ValleySpellCaster shuts MagicSystem's burning cap, heat and igniting paint fizzle, no fire starts at a matter site; journey path (valley/menu/JourneyKnobs) |
 | `systems.naval` | advanced | test_config_live_wave7a_world_systems | unit-level proof; valley feeds it via ValleySession maritime_sim/shipyard_sim.apply_knobs |
 | `rng.salt.cnt` | advanced | test_config_live_wave12_rng_salts | journey path (valley/menu/JourneyKnobs) |
 | `rng.salt.mag` | advanced | test_config_live_wave12_rng_salts | journey path (valley/menu/JourneyKnobs) |
@@ -235,8 +237,8 @@ Generated from `config_reach.py check --json` plus a static wiring audit; "journ
 | `magic.ley_density` | advanced | test_config_live_wave8a_magic_history | journey path (valley/menu/JourneyKnobs) |
 | `magic.cast_variance` | advanced | test_config_live_magic | journey path (valley/menu/JourneyKnobs) |
 | `combat.arms_level` | advanced | test_config_live_wave10_culture_biomes_world | unit-level proof; valley feeds it via ValleySession m9_world.apply_knobs |
-| `combat.wounds` | advanced | test_config_live_wave7b_gameplay_rules | FALSE-LIVE: wound_chance/harsh_wounds only ride DefeatRules.preview, which RigActor calls without overrides; the valley never applies lasting injuries |
-| `combat.npc_mercy` | advanced | test_config_live_wave7b_gameplay_rules | FALSE-LIVE: scales DefeatRules.weights, but RigActor calls preview without overrides and the valley ignores the downed preview (revive after 2.5 s) |
+| `combat.wounds` | advanced | test_config_live_wave7b_gameplay_rules, test_config_live_defeat | FIXED: ValleyDefeat rolls the wound at the journey's chance; a wound lowers max health (reapplied on load); journey path (valley/menu/JourneyKnobs) |
+| `combat.npc_mercy` | advanced | test_config_live_wave7b_gameplay_rules, test_config_live_defeat | FIXED: ValleyDefeat: below 1 part of the weight goes unspared ('left', 6 h, 10%); above 1 the wound chance is divided by it; journey path (valley/menu/JourneyKnobs) |
 | `combat.max_attackers` | advanced | test_config_live_wave7b_gameplay_rules, test_config_live_combat_valley | FIXED: was read only by a unit test; now caps the valley's per-target melee token pools; journey path (valley/menu/JourneyKnobs) |
 | `combat.durability` | advanced | test_config_live_wave6_reach | journey path (valley/menu/JourneyKnobs) |
 | `monsters.migration_rate` | advanced | test_config_live_wave7a_world_systems, test_config_live_road_sims | FIXED: road WildlifeEcologySim now takes the journey's rules too (session sim already did); journey path (valley/menu/JourneyKnobs) |
