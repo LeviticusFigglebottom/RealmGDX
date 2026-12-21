@@ -2,7 +2,7 @@ extends SceneTree
 ## The long form of the walked valley's soak (docs/WORLD_VITALITY.md section F): a year of Belorgard with nobody and
 ## with a scripted player (valley_soak.gd), the Chronicle's own fire on day 30, the bands S1..S13 evaluated and a
 ## report printed: the bands table, monthly rows and the run time. Not in CI (a year takes minutes); the CI form is
-## test_valley_soak.gd (a quarter-year).
+## test_walked_valley_soak.gd (a quarter-year).
 ##   godot --headless --path game --script res://tests/world/valley_soak_year.gd -- [--days=365] [--seed=42] [--fire=30]
 ##     [--only=quiet|player] [--every=30 (days between the printed rows)]
 ## Exit code = bands missed.

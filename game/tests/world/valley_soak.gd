@@ -2,7 +2,7 @@ extends RefCounted
 ## The walked valley's long-play soak (docs/VISION.md pillars P9 and P10, docs/WORLD_VITALITY.md section F): one
 ## Belorgard (ValleySession with the living politics and economy, its ValleyDeeds PersonStore, the people sim, the
 ## market and the rank verbs) run day by day through the same pipeline the live clock drives, with or without a
-## scripted player who lives there. A helper, not a test: test_valley_soak.gd (the short CI form) and
+## scripted player who lives there. A helper, not a test: test_walked_valley_soak.gd (the short CI form) and
 ## valley_soak_year.gd (the long form for the report) run it.
 ##
 ## What runs each day (the live clock's day, compressed; see `run`):
@@ -63,7 +63,7 @@ static func _row(s: ValleySession) -> Dictionary:
 ## Runs one soak. opts: days (91), player (false), seed (42), fire_day (-1: none; the Chronicle's own fire in
 ## Belorgard on that day, the disruption probe), sample_every (1), save_every (30: save sizes and process memory),
 ## fault ("" or one of the planted sim faults below), verbose (false).
-## Planted sim faults (each band's sim-level fault; test_valley_soak.gd plants them):
+## Planted sim faults (each band's sim-level fault; test_walked_valley_soak.gd plants them):
 ##   "no_schedules"    the people's activities are gone from day 1 (nobody eats, sleeps or drinks): the needs loop
 ##                     that holds moods in their band is cut, moods sink and stop moving
 ##   "journal_leak"    the people's journal is filled each day as an unbounded log would be

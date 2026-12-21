@@ -8,7 +8,7 @@ extends SceneTree
 ## of the run with a planted fault, which it must catch (P-S1..P-S13); two real sim faults back them
 ## (valley_soak.gd run(fault)): the people's schedules cut (S1, S3) and a journal that leaks (S7).
 ## The long form (a year, the report): res://tests/world/valley_soak_year.gd.
-##   godot --headless --path game --script res://tests/world/test_valley_soak.gd   (exit = failures)
+##   godot --headless --path game --script res://tests/world/test_walked_valley_soak.gd   (exit = failures)
 
 const U := preload("res://people/tests/t_util.gd")
 const Soak := preload("res://tests/world/valley_soak.gd")
