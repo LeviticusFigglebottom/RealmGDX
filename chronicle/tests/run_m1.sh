@@ -99,6 +99,11 @@ bash tests/caravan_delay.sh > $OUT/m1_caravan_delay.txt; cdrc=$?
 cat $OUT/m1_caravan_delay.txt
 (( cdrc == 0 )) || fail "caravan_delay"
 
+echo "== (4h) world sites (tests/world_sites.sh): read-only POI/dungeon view, no wet sites, a dungeon in every v2 world, planted faults"
+bash tests/world_sites.sh > $OUT/m1_world_sites.txt; wsrc=$?
+tail -6 $OUT/m1_world_sites.txt
+(( wsrc == 0 )) || fail "world_sites"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 
