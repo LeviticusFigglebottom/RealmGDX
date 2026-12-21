@@ -3,14 +3,14 @@ extends RefCounted
 ## How far one player can tip a battle of the realm's hosts (VISION 2.1: bounded by standing; the owner's "you
 ## matter, and so does everyone else"). An instanced battle (ValleyBattle) is a slice of two Chronicle hosts; the
 ## slice's result goes back to the Chronicle (OP_P_BATTLE) and moves both whole hosts. Without a bound a captain
-## with twenty hired swords would decide every war he walks into. So:
+## with twenty hired swords would decide every war they walk into. So:
 ##
 ##   standing   1..4, a GDScript mirror of the Chronicle's deed_standing (chronicle/src/players.cpp): 1 + fame (0..1)
-##              + 2 when the player rules his realm, else + 1 for an office or a seat that may issue directives
+##              + 2 when the player rules their realm, else + 1 for an office or a seat that may issue directives
 ##              (Chronicle.directive_check `station`) + wealth / 2000 (at most 0.5). The Chronicle's term for the
 ##              notables who think well of the player is not exposed to GDScript and is left out (the mirror reads low,
 ##              never high).
-##   cap        the enemy losses the player and his band caused count in the slice sent to the Chronicle only up to
+##   cap        the enemy losses the player and their band caused count in the slice sent to the Chronicle only up to
 ##              ceil(cap_frac x the enemy's slice), cap_frac = min(war_tip.max_frac, war_tip.per_standing x standing)
 ##              x mult (data/combat/warband.json `war_tip`; a host may override mult with `player.war_tip_mult`).
 ##   outcome    a slice the player's side "won" only by kills above the cap (the enemy's counted losses fall short of
@@ -38,7 +38,7 @@ static func mult(session: Object) -> float:
 	return clampf(float(doc().get("mult", 1.0)), 0.0, 4.0)
 
 
-## The player's standing (1..4) as the Chronicle would weigh his deeds; see the class notes.
+## The player's standing (1..4) as the Chronicle would weigh their deeds; see the class notes.
 static func standing(session: Object, person_id: int) -> float:
 	var ch: Object = session.get(&"chronicle") as Object if session != null else null
 	if ch == null or person_id == 0:
@@ -69,7 +69,7 @@ static func cap_frac(session: Object, standing_v: float) -> float:
 
 
 ## Bounds a closing slice. `n_theirs`/`lost_theirs`: the enemy's slice and its losses (dead or fled); `by_player`: how
-## many of those the player and his band killed; `outcome` RealmBattle.OUT_*; `rout_share` the share of a slice that
+## many of those the player and their band killed; `outcome` RealmBattle.OUT_*; `rout_share` the share of a slice that
 ## breaks a side. Returns {outcome, lost_theirs (counted), cap, excess, standing, cap_frac, capped (bool)}.
 static func bound(session: Object, person_id: int, n_theirs: int, lost_theirs: int, by_player: int, outcome: int, rout_share: float) -> Dictionary:
 	var stg := standing(session, person_id)

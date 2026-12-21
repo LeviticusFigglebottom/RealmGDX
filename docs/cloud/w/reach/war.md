@@ -15,7 +15,7 @@ Path: Title -> New Journey (`MainMenu.launch_new_world`, `game/scenes/menu/main_
 | Band size by rank | reachable | `WarBand.cap_for` (rank floor 6, rank verbs up to 20) |
 | **Wages** | **missing** | hire cost only, once; the band never cost anything again |
 | Battles of the Chronicle's wars | reachable, thin | muster card "March with the levy" (`march_choice` :1222) while the realm's host is out; `ValleyBattle._maybe_trigger` (`valley_battle.gd:168`) opens the battle around the player when `RealmBattle.find_meeting` (`realm_battle.gd:92`) sees the host meet an enemy host; the slice closes into the Chronicle (`OP_P_BATTLE`, `chronicle/src/apply.cpp:80`) |
-| **Bound on the player's tip** | **missing** | the slice's winner was the whole battle's winner: a captain with 20 hired swords decided every battle he walked into, whatever his standing |
+| **Bound on the player's tip** | **missing** | the slice's winner was the whole battle's winner: a captain with 20 hired swords decided every battle they walked into, whatever their standing |
 | Ruler's war decree | reachable for a ruler | war-council map table, decrees page (`valley_activity_stations.gd:45`, DirectiveDesk; C21 `war_targets`) |
 | `game/travel/warband_battle.gd` (abstract M8 battles) | panel/command only | `valley_sim_command_router.gd` M8 ops; no walked-world entry |
 | `game/combat/mercenaries/` | road encounter only | `valley_road_encounters.gd:191` (road patrol card) |
@@ -47,7 +47,7 @@ realm was at peace on arrival and at war again after 82 days in the valley.
 ### The tip of a battle, bounded by standing (item 1)
 - `WarTip` (`game/combat/warband/war_tip.gd`), called in `ValleyBattle.close_battle` (`valley_battle.gd:614`):
   standing 1..4 mirrors the Chronicle's `deed_standing` (fame, rule or office, wealth; the notables term is not
-  exposed to GDScript and is left out, so the mirror reads low). The enemy losses the player and his band caused count
+  exposed to GDScript and is left out, so the mirror reads low). The enemy losses the player and their band caused count
   in the slice sent to the Chronicle only up to `ceil(cap_frac x enemy slice)`, cap_frac =
   `min(max_frac 0.4, per_standing 0.1 x standing) x mult`. A slice won only by kills above the cap goes back
   undecided (the Chronicle names the side that lost the smaller share; nobody retreats). Knob: `war_tip.mult` in data,
@@ -65,7 +65,7 @@ realm was at peace on arrival and at war again after 82 days in the valley.
   `closed`, `valley_economy_binding.gd:191`) unless a truce holds.
 - Four answers on a card at the siege lines (interact key; `choices` :432), each with its cost and consequence:
   DEFEND (a real fight: `ValleyBattle.open_local`, the instanced battle's soldiers/rows/rout/Kill deeds, the town's
-  militia with the player and his band against an assault party; held = a day's relief, lost = a breach; once a day),
+  militia with the player and their band against an assault party; held = a day's relief, lost = a breach; once a day),
   ATTACK (the same fight on the besiegers' side for their pay; won = a breach and 60 copper; townsfolk killed are
   witnessed Kill deeds), SNEAK (30 copper; RealmRng counter draw, chance by standing and breaches, 20-85%; through =
   grain into the town by the Chronicle's own `deliver_grain` deed and the stall's stock; caught = the coin lost and
