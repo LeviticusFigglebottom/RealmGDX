@@ -82,9 +82,11 @@ bool parse_ignite(const std::string& s, JournalEntry& e) {
     e = JournalEntry();
     e.arrival = (tk[0] == 'y') ? (Tick)std::atoll(tk.c_str() + 1) * TICKS_PER_YEAR : (Tick)std::atoll(tk.c_str());
     e.kind = JK_COMMAND;
-    e.payload[0] = OP_FIRE_IGNITE; e.payload[1] = settlement_ref(s.substr(0, at));
+    // "hamlet" (the smallest kind of place, a person-sized cause for tools/world_vitality) is resolved once the
+    // world exists: -1 stands for it until then.
+    e.payload[0] = OP_FIRE_IGNITE; e.payload[1] = s.substr(0, at) == "hamlet" ? -1 : settlement_ref(s.substr(0, at));
     e.payload[2] = intensity < 1 ? 1 : (intensity > 255 ? 255 : intensity); e.payload[3] = delay < 1 ? 1 : (delay > 24 ? 24 : delay);
-    return e.payload[1] > 0;
+    return e.payload[1] > 0 || e.payload[1] == -1;
 }
 bool parse_nudge(const std::string& s, JournalEntry& e) {
     size_t c1 = s.find(':'), c2 = s.find(':', c1 + 1), at = s.find('@');
@@ -401,7 +403,13 @@ int main(int argc, char** argv) {
     WallProfiler prof;
     if (profile) ch.set_profiler(&prof);
     auto t1 = std::chrono::steady_clock::now();
-    for (auto& n : nudges) ch.submit(n);
+    for (auto& n : nudges) {
+        if (n.payload[0] == OP_FIRE_IGNITE && n.payload[1] == -1) {   // --ignite hamlet@...: the lowest-id tier-0 place
+            for (auto& s : ch.world().settlements) if (s.tier == 0) { n.payload[1] = (i64)s.id; break; }
+            if (n.payload[1] == -1) { std::fprintf(stderr, "--ignite hamlet: this world has no hamlet\n"); return 2; }
+        }
+        ch.submit(n);
+    }
     const World& w = ch.world();
     u32 pop = 0; size_t notables = 0, caravans = 0;
     for (auto& s : w.settlements) pop += s.population;

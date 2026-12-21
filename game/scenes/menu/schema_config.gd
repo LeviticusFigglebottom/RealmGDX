@@ -372,7 +372,15 @@ func apply_preset(preset_id: String) -> Dictionary:
 static func _menu_default(kd: Dictionary) -> Variant:
 	if String(kd.get("key", "")) == "history.epoch_years":
 		return _JourneyKnobs.DEFAULT_PROLOGUE_YEARS
+	if CHRONICLE_MENU_DEFAULTS.has(String(kd.get("key", ""))):
+		return CHRONICLE_MENU_DEFAULTS[String(kd.get("key", ""))]
 	return kd.get("default")
+
+
+## Rules a New Journey starts at a value other than the schema's, and hands the Chronicle even untouched (the schema
+## default stays as it is so the Chronicle's goldens and knob hash keep their meaning). politics.model = living keeps
+## every world alive on any map (docs/VISION.md section 4, docs/WORLD_VITALITY.md).
+const CHRONICLE_MENU_DEFAULTS := {"politics.model": "living"}
 
 
 func reset_overrides() -> void:
@@ -683,6 +691,10 @@ func build_chronicle_sets(extra_sets := {}) -> Dictionary:
 		if knobs_by_key.has(ks) and String((knobs_by_key[ks] as Dictionary)["type"]) == "macro":
 			continue
 		sets[ks] = _to_chronicle_json_value(ks, _user_overrides[ks])
+	for mk: String in CHRONICLE_MENU_DEFAULTS.keys():
+		if not sets.has(mk) and knobs_by_key.has(mk) and _values.has(mk) \
+				and not _values_equal(_values[mk], (knobs_by_key[mk] as Dictionary).get("default")):
+			sets[mk] = _to_chronicle_json_value(mk, _values[mk])
 	for ek in extra_sets.keys():
 		var eks := String(ek)
 		var ev: Variant = extra_sets[ek]

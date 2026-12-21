@@ -19,6 +19,10 @@ fx war_curve(const World& w) {
     if (c == "cyclic") { i64 m = y % 40 - 20; return fx_add(F(1, 2), FXR(m < 0 ? -m : m, 20)); }
     return FX_ONE;
 }
+// docs/VISION.md section 4: an imperial court's strength (below) wanes. After this long the old empire must hold
+// by its own means like any realm, so no world stays one realm's for good (the vitality soak's convergence band).
+constexpr i64 kImperialMandateTicks = 150LL * TICKS_PER_YEAR;
+
 bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
 std::vector<EntityId> neighbour_realms(const World& w, const Faction& f) {
@@ -79,7 +83,7 @@ void faction_pass(Ctx& c, bool decide_only) {
     // every month) the first and greatest realm of the opening map has a court that can hold it: 2.5x admin
     // capacity, no extra load for foreign holdings, no overstretch fraying and a fifth of the uprisings. It holds,
     // weakened; elsewhere it must hold by its own means and mostly breaks.
-    const bool strong = w.P.gen_v2 && id_serial(f.id) == 1 && !f.origin &&
+    const bool strong = w.P.politics_v2 && id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks &&
                         (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
     const fx tax = realm_tax_rate(w, f);
     fxl load = 0, income = 0;
@@ -89,7 +93,7 @@ void faction_pass(Ctx& c, bool decide_only) {
         if (hops > 10) hops = 10;
         fx l1 = FXR((2 + s.tier) * (10 + 3 * hops), 40);
         // v2 politics (world.generator=v2): a holding of another culture is twice the work to rule.
-        if (w.P.gen_v2 && !strong && s.culture != f.culture) l1 = fx_mul(l1, fx_from_int(2));
+        if (w.P.politics_v2 && !strong && s.culture != f.culture) l1 = fx_mul(l1, fx_from_int(2));
         load += l1;
         income += fxl_mul(fxl_from_int(s.population), fx_mul(s.prosperity, tax));
     }
@@ -108,7 +112,7 @@ void faction_pass(Ctx& c, bool decide_only) {
     dcoh = fx_add(dcoh, fx_mul(F(15, 10000), mean_op));
     dcoh = fx_sub(dcoh, fx_mul(F(3, 1000), f.war_weariness));
     // v2: an overstretched crown frays twice as fast (the realm is bigger than its court can hold).
-    if (w.P.gen_v2 && !strong && ratio < FX_ONE) dcoh = fx_sub(dcoh, fx_mul(F(24, 10000), fx_sub(FX_ONE, ratio)));
+    if (w.P.politics_v2 && !strong && ratio < FX_ONE) dcoh = fx_sub(dcoh, fx_mul(F(24, 10000), fx_sub(FX_ONE, ratio)));
     fx coh = fx_clamp(fx_add(f.cohesion, dcoh), F(2, 100), FX_ONE);
     fx lt = fx_add(F(1, 2), fx_mul(F(2, 10), fx_sub(f.cohesion, F(1, 2))));
     if (ruler) {
@@ -141,12 +145,12 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     // v2 uprisings need the capital's province and the realm's imperial strength (the same pure counter draw as
     // faction_pass: rng() on a fixed key, so recomputing it here is identical and consumes nothing).
     const u32 cp = (u32)id_index(w.settlement(f.capital).province);
-    const bool strong = w.P.gen_v2 && id_serial(f.id) == 1 && !f.origin &&
+    const bool strong = w.P.politics_v2 && id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks &&
                         (rng(w.R, 0, Stream::WG_Factions, 0x9000, 0) >> 32) % 3 == 0;
     RngCursor rw = c.rng(Stream::POL_War), rdp = c.rng(Stream::POL_Diplomacy), rj = c.rng(Stream::POL_Justice);
     // v2: politics.max_realm_share holds in play too, not only at worldgen: over = share of the world's people / cap.
     fx over = 0;
-    if (w.P.gen_v2) {
+    if (w.P.politics_v2) {
         u64 all = 0;
         for (auto& s : w.settlements) all += s.population;
         over = fx_div(FXR(pop, std::max<u64>(1, all)), fx_max(F(5, 100), w.P.max_realm_share));
@@ -157,7 +161,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         if (ruler->traits[T_KIND] > 0) p = fx_add(p, fx_mul(F(5, 100), tr(*ruler, T_KIND)));
         p = fx_sub(p, fx_mul(F(2, 100), fx_max(0, tr(*ruler, T_BOLD))));
         if (w.pacted(f.id, war.other)) p = fx_add(p, F(5, 100));
-        if (w.P.gen_v2) {
+        if (w.P.politics_v2) {
             // v2: wars are fought for a few towns, not to the last: each town taken in this war (War.kind counts
             // them under v2) brings peace nearer, and so does a war older than three years.
             p = fx_add(p, fx_mul(F(10, 100), fx_from_int(war.kind)));
@@ -188,14 +192,14 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (rw.chance(p)) { c.emit(OP_DECLARE_WAR, o); break; }
         }
     }
-    if (!f.wars.empty() && !party_alive(w, f.army) && (f.treasury > 0 || (w.P.gen_v2 && pop >= 800))) {
+    if (!f.wars.empty() && !party_alive(w, f.army) && (f.treasury > 0 || (w.P.politics_v2 && pop >= 800))) {
         // Levies answer in proportion to cohesion; Bold rulers call up more men.
         fx levy = fx_mul(fx_add(F(6, 10), fx_mul(F(4, 10), coh)), fx_add(FX_ONE, fx_mul(F(2, 10), tr(*ruler, T_BOLD))));
         if (dir && dir->kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);   // muster directive
         i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
         i64 afford = fxl_floor(f.treasury) / 2;
         // v2: a small realm still calls out its townsfolk (at least 40 men once it has 800 souls), paid or not.
-        if (w.P.gen_v2 && pop >= 800) { if (troops < 40) troops = 40; if (afford < 40) afford = 40; }
+        if (w.P.politics_v2 && pop >= 800) { if (troops < 40) troops = 40; if (afford < 40) afford = 40; }
         c.emit(OP_RAISE_ARMY, f.id, troops < afford ? troops : afford, 0, 0, 0, f.wars[0].cause);
     }
     if (f.wars.empty())                                          // peaceful annexation of a weak neighbour
@@ -221,7 +225,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             if (rc.chance(p)) c.emit(OP_JOIN_COLONY, cand);
         }
     }
-    if (w.P.gen_v2 && f.settlements.size() >= 2) {
+    if (w.P.politics_v2 && f.settlements.size() >= 2) {
         // v2: a town held against its grain may rise and declare itself free (OP_UPRISING): towns of another
         // culture, unquiet towns and cities far from the court, more often when the crown's cohesion is low.
         // One draw per town on POL_Plot keyed by the town (plots otherwise draw per person).
@@ -347,7 +351,7 @@ void intent_army(Ctx& c) {
     if (dist(a.x, a.z, g.x, g.z) <= 800) {
         // Siege: weeks for a hamlet, months for a walled town (at least 10 days).
         i64 defenders = (i64)g.garrison * (1 + 2 * g.walls) + 20;
-        if (w.P.gen_v2) defenders += (i64)g.population / 25 * (1 + g.walls);   // v2: the townsfolk man the walls
+        if (w.P.politics_v2) defenders += (i64)g.population / 25 * (1 + g.walls);   // v2: the townsfolk man the walls
         fx prog = fx_div(FXR(a.troops, defenders), fx_from_int(4000));
         RngCursor rs = c.rng(Stream::FIRE_Ignite, goal);         // will the town be put to the torch?
         fx hour = fx_min(prog, F(1, 240));

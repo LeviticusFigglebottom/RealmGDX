@@ -251,7 +251,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-Schema version 2. There are 322 knobs: 29 basic, 261 advanced and 32 hidden (40 flagged *live*, changeable during play). By scope: 276 world, 36 player, 10 machine (§3). Strikethrough options are declared but unavailable.
+Schema version 2. There are 323 knobs: 29 basic, 262 advanced and 32 hidden (40 flagged *live*, changeable during play). By scope: 277 world, 36 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -425,6 +425,7 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.tax_cp_per_coin` | int | 1..1000 | `10` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): copper pennies (the valley purse's unit) per coin of a realm's treasury; a paid tax of N cp adds N / this to the treasury (1 coin = 1 crown = 10 cp, as the market's prices). Staged: enters KNOB only when set. *(live)* |
 | `politics.tax_refuse_unrest` | float | 0.0..1.0 | `0.05` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): unrest (0..1) a refusal adds at once to the town where the collector stood; it eases back toward its daily target like any unrest. Staged: enters KNOB only when set. *(live)* |
 | `politics.tax_refuse_opinion` | int | 0..1000 | `80` | advanced | chronicle.politics | - | Tax at the collector (OP_P_TAX): opinion (of -1000..1000) a refusal costs the refuser with the realm's ruler, heir, office holders, nobles and officials. Staged: enters KNOB only when set. *(live)* |
+| `politics.model` | enum | auto \| living | `"auto"` | advanced | chronicle.politics | - | How realms live and fall. auto = follow world.generator (classic keeps the M1 politics bit-exact for its goldens; v2 runs living politics). living = living politics on any map: towns of another culture, unquiet or far from the court may rise and stand free against an over-stretched crown, wars are fought for a few towns and end, no realm grows past politics.max_realm_share in play, small realms still call out their townsfolk and man their walls. New Journey starts every world with living (docs/VISION.md section 4). |
 
 ### Factions (`factions`)
 

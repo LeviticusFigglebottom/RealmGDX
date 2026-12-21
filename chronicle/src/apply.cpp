@@ -651,7 +651,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_SETTLEMENT_CAPTURED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {aid, AR_INSTRUMENT}}, c.cause, 0,
                             FX_ONE, fx_add(F(3, 10), FXR(s.tier * 15, 100)), s.tier, (i64)s.population);
         w.witness(ev);
-        if (w.P.gen_v2)                                       // v2: War.kind counts the towns taken in this war
+        if (w.P.politics_v2)                                  // v2: War.kind counts the towns taken in this war
             for (EntityId x : {owner, loser})
                 if (faction_alive(w, x))
                     for (auto& war : w.faction(x).wars)

@@ -6881,6 +6881,22 @@
       "scope": "player",
       "reach": "pending",
       "reach_waits_on": "the region reads it via journey_start.gd and test_settlement_start proves it when REALM_REGION=1 and data/world/journey_starts.json opens the country; hidden until the PC lead turns the region on by default"
+    },
+    {
+      "key": "politics.model",
+      "type": "enum",
+      "default": "auto",
+      "tier": "advanced",
+      "group": "politics",
+      "read_by": [
+        "chronicle.politics"
+      ],
+      "doc": "How realms live and fall. auto = follow world.generator (classic keeps the M1 politics bit-exact for its goldens; v2 runs living politics). living = living politics on any map: towns of another culture, unquiet or far from the court may rise and stand free against an over-stretched crown, wars are fought for a few towns and end, no realm grows past politics.max_realm_share in play, small realms still call out their townsfolk and man their walls. New Journey starts every world with living (docs/VISION.md section 4).",
+      "options": [
+        "auto",
+        "living"
+      ],
+      "reach": "chronicle"
     }
   ],
   "rng_streams": [

@@ -68,15 +68,27 @@ A preset passes a band when at most one of its six seeds misses it.
 
 ### 4.3 Where it stands (2026-12-21)
 
-- **Shipped default (`world.generator = classic`)**: 5 of 6 presets **converge** into one realm within 50–100
-  years and stay there; only `daggerfall_classic` (the largest world) passes every band. Cause found: towns rising
-  against an over-stretched or foreign crown (`OP_UPRISING`, `chronicle/src/sys_politics.cpp`) only run under
-  `world.generator = v2`.
-- **`world.generator = v2`**: realms stay varied (`free_cities` passes every band) but several presets **lose most of
-  their people** over 300 years (`dark_age` down to 9% of year 10) and the event rate **falls** with them.
-- Small causes: everywhere they change rulers and the map without changing the world's character. Good.
+`docs/WORLD_VITALITY.md` has the tables. Six presets, ten seeds, 300 years:
 
-Fixes in progress and their state: section 5, row P9.
+| Run | Presets within every band |
+|---|---:|
+| Before Stage 3, what New Journey made (`world.generator = classic`, classic politics) | 0 of 6 |
+| The v2 map (`world.generator = v2`) | 1 of 6 |
+| **Now, what New Journey makes (classic map, `politics.model = living`)** | **6 of 6** |
+
+- **Convergence, found and fixed.** On the classic map one realm swallowed the world within 50–100 years in most
+  seeds and stayed. Towns rising against an over-stretched or foreign crown (`OP_UPRISING`) and the rest of the
+  v2 politics only ran on the v2 map. The new knob `politics.model` (auto | living) runs them on any map; New
+  Journey hands `living` to every new world (`game/scenes/menu/schema_config.gd` `CHRONICLE_MENU_DEFAULTS`), the
+  schema default stays `auto` so the goldens keep their meaning. An imperial court's extra strength now wanes after
+  150 years (`kImperialMandateTicks`, `chronicle/src/sys_politics.cpp`): an Old Empire may rule its first century,
+  not forever.
+- **Small causes**: everywhere they change who rules and which realm holds which town, and no cause shifts what
+  kind of world grows (two standard errors, ten seeds).
+- **Still open: the v2 map loses its people** over centuries and its event rate falls with them (P9 below). The v2
+  map becomes the default only after its pictures are approved on the PC, so this is not yet in a shipped world.
+- **Not yet measured**: the walked valley's own layer (people's moods, prices, the player's deeds) over a long play;
+  the soak covers the history sim (P6, P8, P10 below).
 
 ## 5. Status against the code
 
@@ -91,7 +103,7 @@ headless on Linux. PC = needs Vulkan frames, a Windows DLL rebuild, art, animati
 | P4 | Arrival in a chosen settlement after a watched history; one adoptable notable is picked by hash among a settlement's notables (`spawn_picker.gd:495`). No choice of whom to take over; no guided mount quest found yet. | Let the player pick anyone to take over, rulers and servants included; guided beginning ending with a mount (CLOUD); feel of the opening (PC). |
 | P5 | The walked world is the 512 m valley with Belorgard plus linked scenes; 2 km and 3–5 hamlets is the next milestone (`docs/GAPS.md` §2.1). Cities of hundreds of buildings are not walkable yet. | Settlement scale-up: layouts and data CLOUD; streaming, draw calls and look PC. |
 | P6 | NPC daily schedules and sheltering, notables with traits (`docs/VILLAGERS.md`, `docs/M6_NOTABLES_V2.md`). | Audit moods, feelings and memory of the player (CLOUD). |
-| P7 | Chronicle realms, wars, battles, captures, successions, uprisings (v2 only), warbands. | Uprisings for every generator; see P9 (CLOUD source, PC DLL rebuild). |
+| P7 | Chronicle realms, wars, battles, captures, successions, uprisings and living politics on any map (`politics.model`, Stage 3), warbands. | PC: rebuild the Windows `chronicle` DLLs from this source (the old DLLs refuse the 323-knob schema). |
 | P8 | Chronicle prices, caravans, famines; valley economy binding (`docs/CHRONICLE_BALANCE_REPORT.md`). | Long-run gluts (tools at 0.5x by year 500) (CLOUD). |
-| P9 | Section 4.3. | Make every preset pass the bands under the shipped default (CLOUD source + soak; PC rebuilds the Windows `chronicle` DLL). |
+| P9 | Section 4.3: New Journey's worlds pass every band in all 6 presets (`politics.model = living`, `tests/config_live/test_world_living_politics.gd`). | The v2 map's population decline (CLOUD source + soak); a long-play soak of the walked valley's own layer (CLOUD); PC DLL rebuild as P7. |
 | P10 | Deeds, witnesses, bounties, reputation, quests from situations (`docs/GAPS.md` §2.1, `docs/DYNAMIC_QUESTS.md`). | Audit how the world answers the player over time (CLOUD). |

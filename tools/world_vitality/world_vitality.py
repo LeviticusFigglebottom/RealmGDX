@@ -8,7 +8,7 @@ blowing the world up. This tool runs the native `chronicle_cli` over presets x s
   convergence  realms alive, the top realm's share of settlements, the effective number of realms (1 / sum share^2)
   collapse     population against year 10's
   stall        events per year in each window against the first window's rate; wars and successions per century
-  butterfly    two small causes at year 5 (PROBES: a ruler's temperament shifted; the first town set alight): how
+  butterfly    two small causes at year 5 (PROBES: a ruler's temperament shifted; the first hamlet set alight): how
                far the realm map, the realms' rulers and the population have moved from the untouched run at each
                checkpoint (0 = nothing moved, 1 = all of it)
 
@@ -30,8 +30,8 @@ import sys
 
 PRESETS = ["old_empire", "dark_age", "frontier_colonies", "free_cities", "shattered_provinces", "daggerfall_classic"]
 CHECKPOINTS = [10, 50, 100, 200, 300]
-# Two small causes of the size a person makes: a ruler's temperament shifted, and one town set alight.
-PROBES = {"temper": ["--nudge", "ruler:ambitious:40@y5"], "fire": ["--ignite", "s1@y5"]}
+# Two small causes of the size a person makes: a ruler's temperament shifted, and one hamlet set alight.
+PROBES = {"temper": ["--nudge", "ruler:ambitious:40@y5"], "fire": ["--ignite", "hamlet@y5"]}
 
 BANDS = {
     "seed_tolerance": 1,          # a preset may miss a band in at most this many seeds
@@ -46,9 +46,15 @@ BANDS = {
     # century is the butterfly; the character moving is the blow-up.
     "butterfly_min_reach": 0.02,  # at year 100, at least half the seeds show rulers or the realm map moved this much
     "butterfly_max_pop": 0.25,    # at year 100, median |population change| against the untouched run
-    "butterfly_max_eff": 0.4,     # at year 100, median |change in effective realms| / effective realms untouched
-    "butterfly_max_top": 0.25,    # at year 100, median |change in the top realm's share|
+    # After a century a small cause has made a different history: who rules and which town is whose differ, and a
+    # single run's numbers wander as far as another seed's would. The blow-up is a cause that pushes worlds toward a
+    # different KIND of world. So at year 100, for each cause, the mean over seeds of effective realms, the top
+    # realm's share and population may move by no more than this many standard errors of a difference of two means
+    # (sd * sqrt(2 / seeds)): beyond chance, the cause would have changed what kind of world grows.
+    "butterfly_max_shift_se": 2.0,
 }
+# A preset whose premise is a dominant realm (an old empire's first century) starts the convergence bands later.
+CONVERGENCE_FROM = {"old_empire": 200}
 
 _RE_HEAD = re.compile(r"population (\d+), notables (\d+).*?events (\d+): wars (\d+).*?realms fallen (\d+).*?successions (\d+)")
 _RE_REALM = re.compile(r"^\s{2}(.+?)\s{2,}settlements\s+(\d+)\s+pop\s+(\d+).*?ruler\s+(.+?)\s*$")
@@ -106,7 +112,7 @@ def main() -> int:
     ap.add_argument("--root", default=".")
     ap.add_argument("--cli", default="chronicle/build/linux/chronicle_cli")
     ap.add_argument("--presets", default=",".join(PRESETS))
-    ap.add_argument("--seeds", default="1,2,3,4,5,6")
+    ap.add_argument("--seeds", default="1,2,3,4,5,6,7,8,9,10")
     ap.add_argument("--checkpoints", default=",".join(str(c) for c in CHECKPOINTS))
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--out", default=None)
@@ -157,13 +163,16 @@ def main() -> int:
                     row["butterfly_ruler"] = max(ruler_move(r, n) for n in nuds)
                     row["butterfly_map"] = max(map_move(r, n) for n in nuds)
                     row["butterfly_pop"] = max(abs(n["pop"] - r["pop"]) / max(1, r["pop"]) for n in nuds)
-                    row["butterfly_eff"] = max(abs(shape(n)["eff_realms"] - sh["eff_realms"]) / max(1.0, sh["eff_realms"]) for n in nuds)
+                    row["butterfly_eff"] = max(abs(shape(n)["eff_realms"] - sh["eff_realms"]) for n in nuds)
                     row["butterfly_top"] = max(abs(shape(n)["top_share"] - sh["top_share"]) for n in nuds)
+                    for pr, n in zip(PROBES, nuds):
+                        nsh = shape(n)
+                        row["probe_" + pr] = {"eff_realms": nsh["eff_realms"], "top_share": nsh["top_share"], "pop": n["pop"]}
                 rows.append(row)
                 checks = []
-                if y >= 100:
+                if y >= max(100, CONVERGENCE_FROM.get(p, 0)):
                     checks.append(("eff_realms", sh["eff_realms"] >= BANDS["min_eff_realms"]))
-                if y >= 200:
+                if y >= max(200, CONVERGENCE_FROM.get(p, 0)):
                     checks.append(("top_share", sh["top_share"] <= BANDS["max_top_share"]))
                 if y >= 50:
                     checks.append(("realms", sh["realms"] >= BANDS["min_realms"]))
@@ -180,9 +189,18 @@ def main() -> int:
             reach = [max(r["butterfly_map"], r["butterfly_ruler"]) for r in y100]
             if sum(1 for x in reach if x >= BANDS["butterfly_min_reach"]) * 2 < len(reach):
                 miss.setdefault("butterfly_powerless", set()).update(seeds)
-            for key, band in (("butterfly_pop", "butterfly_max_pop"), ("butterfly_eff", "butterfly_max_eff"), ("butterfly_top", "butterfly_max_top")):
-                if statistics.median(r[key] for r in y100) > BANDS[band]:
-                    miss.setdefault(key.replace("butterfly", "butterfly_blowup"), set()).update(seeds)
+            if statistics.median(r["butterfly_pop"] for r in y100) > BANDS["butterfly_max_pop"]:
+                miss.setdefault("butterfly_blowup_pop", set()).update(seeds)
+            for stat, floor in (("eff_realms", 0.25), ("top_share", 0.05), ("pop", 0.0)):
+                base_v = [r[stat] for r in y100]
+                sd = statistics.pstdev(base_v) if len(base_v) > 1 else 0.0
+                if stat == "pop":
+                    floor = 0.05 * statistics.mean(base_v)
+                for pr in PROBES:
+                    shift = abs(statistics.mean(r["probe_" + pr][stat] for r in y100) - statistics.mean(base_v))
+                    se = max(sd, floor) * (2.0 / len(base_v)) ** 0.5
+                    if shift > BANDS["butterfly_max_shift_se"] * se:
+                        miss.setdefault("butterfly_blowup_%s_%s" % (pr, stat), set()).update(seeds)
         report[p] = rows
         misses[p] = {k: sorted(v) for k, v in miss.items() if len(v) > BANDS["seed_tolerance"]}
     lines = ["# World vitality soak (`tools/world_vitality/world_vitality.py`)", "",

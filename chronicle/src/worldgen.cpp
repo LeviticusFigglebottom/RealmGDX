@@ -17,6 +17,9 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.world_edge_vox = (i32)fxl_round(fxl_mul(km, fxl_from_int(16000)));
     fx area = fx_mul(km, km);                                   // km^2
     P.gen_v2 = k.option(KnobId::world_generator, "classic") == "v2";
+    // politics.model (docs/VISION.md section 4): auto follows the map; living runs v2 politics on any map, while
+    // classic + auto stays bit-exact with its goldens.
+    P.politics_v2 = P.gen_v2 || k.option(KnobId::politics_model, "auto") == "living";
     P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
     fx n_fx = fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)); // ~2.5/km^2
     if (P.gen_v2 && P.wilderness != FXR(35, 100)) {
