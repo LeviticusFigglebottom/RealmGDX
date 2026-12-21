@@ -1,6 +1,6 @@
 extends SceneTree
 ## polish-r4 (PC lead, added scope): the valley's grounded props are solid. On the real Living Valley scene, headless:
-##   SHAPE  each of the 14 grounded props (the props lane's 8 placed props and its raided cart, and the 5 waystone
+##   SHAPE  each of the 16 grounded props (the props lane's 8 placed props + cloud W craft's kitchen and bench and its raided cart, and the 5 waystone
 ##          stones) is solid on the world layer. A solid prop has exactly ONE box matching its voxel bounds (the merged
 ##          mesh's box) within one voxel on every face. A prop with an open interior (ValleyGroundedProps.COMPOUND_PROPS:
 ##          the drill ring, the road watch's checkpoint) has one box per post or rail segment: every box inside its voxel
@@ -117,7 +117,7 @@ func _run() -> void:
 # ------------------------------------------------------------------ SHAPE
 
 func _gate_shape(props: Array) -> void:
-	_ok("SHAPE", "14 grounded props to check (8 placed, the raided cart, 5 waystone stones)", props.size() == 14, "found %d" % props.size())
+	_ok("SHAPE", "16 grounded props to check (10 placed, the raided cart, 5 waystone stones)", props.size() == 16, "found %d" % props.size())
 	for p: Array in props:
 		var rec: Dictionary = p[2]
 		var model := String(p[1])
@@ -361,6 +361,8 @@ func _gate_reach(sc: LivingValley, gp: ValleyGroundedProps, st: ValleyWaystoneSt
 				is_open = sc.is_road_encounter_open()
 			"waystone":
 				is_open = String(sc.last_waystone_receipt.get("waystone_id", "")) == mech
+			"craft":   # cloud W craft: the crafting card
+				is_open = ValleyCraftStations.of(sc).open_station == mech and ValleyCraftStations.of(sc).is_open()
 		var rh := econ.nearest_rehost(stand)
 		var good := is_open and String(rh.get("id", "")) == mech and clear > RigActor.RADIUS
 		if good:
@@ -372,5 +374,6 @@ func _gate_reach(sc: LivingValley, gp: ValleyGroundedProps, st: ValleyWaystoneSt
 		sc.action_close_road_encounter(false)
 		sc.pillar_hub.close_card()
 		sc.action_close_codex()
+		ValleyCraftStations.of(sc).close()
 		await _frames(1)
 	_ok("REACH", "every mechanic on a grounded prop still opens (%d of them)" % recs.size(), opened == recs.size(), "%d/%d" % [opened, recs.size()])

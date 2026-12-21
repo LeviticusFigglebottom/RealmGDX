@@ -419,6 +419,7 @@ folders) to a chunk.
 | `game/world/dungeons/site/site_dungeon_save.gd` | `DUNG` | mixed | site dungeons adapter "site_dungeons" (schema 1, canonical JSON, no `var_to_bytes`): 255 = per site id the locks opened, secret doors opened, shortcut opened, traps sprung, reward rooms emptied, packs slain, boss slain, cleared; per slot = per site id the keys taken, secrets found, levels visited, rewards taken, packs slain and the errand stage (`""`/`open`/`done`); docs/slice/site-dungeons/STORY.md |
 | `game/world/dungeons/site/site_dungeon_record.gd` | `none:plan-cache` | - | frozen site dungeon record (plan input) normalised from a world site row; regenerated from the world records, never saved |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
+| `game/crafting/station_craft.gd` | `ECON` | mixed | cloud W craft (subsystem `valley_craft`, typed canonical JSON, no `var_to_bytes`): section 255 each town's station buyers (glut, copper spent today, day); each slot's section its way of working (simple / standard / deep), practice per station, the day's sales and keeper lots, pieces made and an open hands-on loop (forge, pot or still); the pieces themselves are `LDGR` items carrying `craft_profile.w_station` |
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
 | `game/gather/forage_hunt.gd` | `GATH` | mixed | forage nodes, wildlife tracks, and gathering cooldowns |
