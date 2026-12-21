@@ -4,7 +4,7 @@
 # head, the informer's reward, a rising, save/load and delta mid-plot), then the claimant probe of the soak through
 # chronicle_cli --players at threads 1 and 4 (same hash).
 cd "$(dirname "$0")/.."
-make -s -j"${JOBS:-2}" plots_test chronicle_cli >/dev/null 2>&1 || make -s -j"${JOBS:-2}" plots_test >/dev/null || { echo "plots: build FAILED"; exit 1; }
+make -s -j"${JOBS:-2}" plots_test build/linux/chronicle_cli >/dev/null || { echo "plots: build FAILED"; exit 1; }
 ./build/linux/plots_test || exit 1
 CLI=./build/linux/chronicle_cli
 [ -x "$CLI" ] || { echo "plots: no chronicle_cli"; exit 1; }
@@ -14,7 +14,7 @@ y5 0 join s1 lord_s1
 y5+60 0 cmd 1 plot back claimant_s1
 y5+1500 0 cmd 2 plot win_persuade court_s1
 y5+3000 0 cmd 3 plot win_persuade court_s1
-y5+4500 0 cmd 4 plot win_pay court_s1 200
+y5+4500 0 cmd 4 plot win_pay court_s1 2000
 y5+262800 0 cmd 5 plot strike
 y5+264240 0 cmd 6 plot revolt
 y6 0 leave 7

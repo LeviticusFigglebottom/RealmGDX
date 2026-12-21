@@ -451,7 +451,9 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         Situation& s = w.situation(c.target);
         EntityId f = c.issuer, lid = s.wanting[0];
         if (s.state != SS_OPEN || s.subjects[0] != f || !faction_alive(w, f)) return;
-        EventId ev = w.emit(EK_PLOT_REVEALED, w.person(lid).residence, {{f, AR_AGENT}, {lid, AR_VICTIM}}, s.event, c.cause, FX_ONE, F(6, 10));
+        // A player's act that gave the plot away (c.cause, §20.12) leads the chain (why: the act, then the plot).
+        EventId ev = w.emit(EK_PLOT_REVEALED, w.person(lid).residence, {{f, AR_AGENT}, {lid, AR_VICTIM}}, c.cause ? c.cause : s.event,
+                            c.cause ? s.event : 0, FX_ONE, F(6, 10));
         if (c.a[1]) {                                            // a player's plot (§20.12): who told, and how it came out
             Event& re = w.events.back();
             re.actors[2] = Actor{(EntityId)c.a[1], AR_WITNESS};

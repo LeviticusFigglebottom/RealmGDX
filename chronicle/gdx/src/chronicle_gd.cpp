@@ -1359,7 +1359,7 @@ Dictionary Chronicle::plot_state(int64_t actor_id) const {
     return d;
 }
 // Who an act can name, with the odds a player reads before acting: action 3 (back) lists the claimants, 4/5 (win) the
-// officers and notables of the realm in no plot. One row each, most willing first (ties by id), at most 16:
+// officers and notables of the realm in no plot. One row each, most willing first (ties by id), at most 64:
 // {person, name, role, office, accept, tell, kin, ok, reason}.
 Array Chronicle::plot_targets(int64_t actor_id, int64_t action, int64_t amount_cp) const {
     Array out;
@@ -1377,7 +1377,7 @@ Array Chronicle::plot_targets(int64_t actor_id, int64_t action, int64_t amount_c
         rows.push_back({chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, n.id, a, amount_cp).accept, n.id});
     });
     std::sort(rows.begin(), rows.end(), [](const auto& x, const auto& y) { return x.first != y.first ? x.first > y.first : x.second < y.second; });
-    for (size_t i = 0; i < rows.size() && i < 16; ++i) {
+    for (size_t i = 0; i < rows.size() && i < 64; ++i) {
         const chr::EntityId id = rows[i].second;
         const chr::Person& n = w.person(id);
         const chr::PlotApproach q = chr::plot_approach_odds(w, (chr::EntityId)actor_id, fid, id, a, amount_cp);

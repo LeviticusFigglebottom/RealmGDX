@@ -342,6 +342,14 @@ func _dispatch_internal(cmd: GameCommand) -> Dictionary:
 			return desk.call(&"issue", slot, dir_id) as Dictionary
 		return _handle_progression(cmd)
 
+	# 5b. Plots against a ruler (OP_P_PLOT, SIM_CONTRACT §20.12): the PlotDesk's bus command goes on to Chronicle.
+	if op == PlotDesk.OP:
+		var pd: Object = _session.call(&"plot_desk") if _session.has_method(&"plot_desk") else null
+		if pd == null:
+			return {"ok": false, "error": "no plot desk"}
+		pd.call(&"route_to_chronicle", cmd)
+		return {"ok": true}
+
 	# 6. M7 ProgressionWorld ops (factions, ranks, council votes, companions, property deeds, weapon skills)
 	if op in PROGRESSION_OPS:
 		return _handle_progression(cmd)

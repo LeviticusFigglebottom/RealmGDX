@@ -131,6 +131,7 @@ var hardship_imprints_by_slot: Dictionary = {}   # player_slot: int -> {events, 
 var _data_packs_fingerprint_loaded: String = ""
 ## P5: the realm's directive desk (raise/lower taxes, seek peace, muster, raise walls), built on first use.
 var _directive_desk: DirectiveDesk = null
+var _plot_desk: PlotDesk = null
 ## P5: the Council page's notables and rank-gated political verbs (built with the hub models).
 var hub_notables: NotablesV2Sim = null
 var hub_political: PoliticalActions = null
@@ -2132,6 +2133,13 @@ func directive_desk() -> DirectiveDesk:
 	if _directive_desk == null:
 		_directive_desk = DirectiveDesk.new(self)
 	return _directive_desk
+
+
+## Plots against a ruler (SIM_CONTRACT §20.12): the session's PlotDesk (per-slot options, odds and issue()).
+func plot_desk() -> PlotDesk:
+	if _plot_desk == null:
+		_plot_desk = PlotDesk.new(self)
+	return _plot_desk
 
 
 ## Submits ANY authoritative SIM-route verb (crafting, property, faction rank/council/directive,

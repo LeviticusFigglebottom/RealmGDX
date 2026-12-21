@@ -56,12 +56,32 @@ _ruler_path = os.path.join(tempfile.gettempdir(), "world_vitality_ruler.txt")
 with open(_ruler_path, "w", encoding="utf-8", newline="\n") as _fh:
     _fh.write(RULER_SCRIPT)
 PROBES["ruler"] = ["--players", _ruler_path]
-STANDING_PROBES = ["player", "ruler"]
+# A fifth (SIM_CONTRACT §20.12): a player backs a claimant at year 5. The first town's realm's most famous office
+# holder is taken over (lord_s1), names the claimant most willing to stand (claimant_s1), wins the most willing of the
+# court by persuasion and two gifts of 2000 cp (court_s1), strikes for the seat half a year later, else calls a
+# rising, and leaves at year 6. Win or lose (a coup, a crushed plot and its sentences, a betrayal), it is the size of
+# a lord's act against a ruler.
+CLAIMANT_SCRIPT = """y5 0 join s1 lord_s1
+y5+60 0 cmd 1 plot back claimant_s1
+y5+1500 0 cmd 2 plot win_persuade court_s1
+y5+3000 0 cmd 3 plot win_pay court_s1 2000
+y5+4500 0 cmd 4 plot win_persuade court_s1
+y5+6000 0 cmd 5 plot win_pay court_s1 2000
+y5+262800 0 cmd 6 plot strike
+y5+264240 0 cmd 7 plot revolt
+y6 0 leave 8
+"""
+_claimant_path = os.path.join(tempfile.gettempdir(), "world_vitality_claimant.txt")
+with open(_claimant_path, "w", encoding="utf-8", newline="\n") as _fh:
+    _fh.write(CLAIMANT_SCRIPT)
+PROBES["claimant"] = ["--players", _claimant_path]
+STANDING_PROBES = ["player", "ruler", "claimant"]
 # Big causes (owner direction 2026-12-21: a ruler's choices may make kingdoms rise and fall). A ruler's war is not a
 # small cause, so it is not held to the blow-up band (the world's character may move); it is held to the extremes
 # instead: with it, the ensemble keeps at least min_eff_realms effective realms and stays under max_top_share at
-# year 100, and population moves by no more than butterfly_max_pop.
-BIG_PROBES = ["ruler"]
+# year 100, and population moves by no more than butterfly_max_pop. A plot that overturns a ruler (or is crushed) is a
+# big cause in the same way.
+BIG_PROBES = ["ruler", "claimant"]
 
 BANDS = {
     "seed_tolerance": 1,          # a preset may miss a band in at most this many seeds
@@ -345,8 +365,8 @@ def main() -> int:
         misses[p] = {k: sorted(v) for k, v in miss.items() if len(v) > BANDS["seed_tolerance"]}
     lines = ["# World vitality soak (`tools/world_vitality/world_vitality.py`)", "",
              "Bands: `docs/VISION.md` section 4.2. Small causes at year 5: %s. Seeds %s. Knobs: %s. A preset fails a band when more than %d seed(s) miss it." % (", ".join("%s `%s`" % (k, " ".join(v)) for k, v in PROBES.items()), seeds, ", ".join("`%s`" % k for k in SETS) or "defaults", BANDS["seed_tolerance"]), "",
-             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) | Player's year: rulers changed / realm map moved / pop moved (median) | Ruler's year: same (median) |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) | Player's year: rulers changed / realm map moved / pop moved (median) | Ruler's year: same (median) | Claimant's year: same (median) |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for p in presets:
         rows = report[p]
         for y in cps:
@@ -362,14 +382,14 @@ def main() -> int:
                 b_ = [r[who + "_map"] for r in ys if who + "_map" in r]
                 c_ = [r[who + "_pop"] for r in ys if who + "_pop" in r]
                 return ("%.2f / %.2f / %.2f" % (statistics.median(a_), statistics.median(b_), statistics.median(c_))) if a_ else "-"
-            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s | %.2f / %.2f | %.2f | %s | %s |" % (
+            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s | %.2f / %.2f | %.2f | %s | %s | %s |" % (
                 p, y, statistics.median(r["realms"] for r in ys), min(r["eff_realms"] for r in ys), statistics.median(r["eff_realms"] for r in ys),
                 statistics.median(r["top_share"] for r in ys), max(r["top_share"] for r in ys),
                 min(r["pop"] / max(1, p10[r["seed"]]) for r in ys), statistics.median(r["event_rate"] for r in ys),
                 min(r["conflicts_per_century"] for r in ys), ("%.2f" % statistics.median(br)) if br else "-",
                 ("%.2f / %.2f" % (statistics.median(bm), max(bm))) if bm else "-", ("%.2f / %.2f / %.2f" % (statistics.median(bp), statistics.median(be), statistics.median(bt))) if bp else "-",
                 statistics.median(r["glut_share"] for r in ys), max(r["glut_share"] for r in ys), statistics.median(r["tool_floor_share"] for r in ys),
-                _reach("player"), _reach("ruler")))
+                _reach("player"), _reach("ruler"), _reach("claimant")))
     lines += rise_and_fall(report, presets, cps)
     lines += ["", "## Verdict", ""]
     bad = 0

@@ -289,7 +289,7 @@ int main() {
         const Event* rv = last_event(w, EK_PLOT_REVEALED, ev0);
         const Event* ap = nullptr;
         for (size_t i = ev0; i < w.events.size(); ++i) if (w.events[i].kind == EK_DEED && w.events[i].deed_kind == DK_BRIBE) ap = &w.events[i];
-        check(rv && rv->subkind == PRV_BETRAYED && rv->actors[2].id == kin && ap && rv->causes[1] == ap->id && ap->payload[0] == 2,
+        check(rv && rv->subkind == PRV_BETRAYED && rv->actors[2].id == kin && ap && rv->causes[0] == ap->id && caused_by(w, ap->id, w.event(rv->id).causes[1]) && ap->payload[0] == 2,
               "betray.revealed_by_the_approached_kin", "reject " + std::to_string(last_reject(w)) + " rv " + std::to_string(rv != nullptr) + " ap " + std::to_string(ap != nullptr) + " gift " + std::to_string(gift));
         check(!w.faction(f).plot && (!(w.person(pid).flags & PF_ALIVE) || (w.person(pid).flags & (PF_CAPTIVE | PF_OUTLAW))), "betray.player_sentenced");
     }
