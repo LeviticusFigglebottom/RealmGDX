@@ -1672,6 +1672,8 @@ func _process(dt: float) -> void:
 
 	_tick_live_combat(dt)
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
+	if not _in_dungeon:
+		ValleyLife.of(self).tick(self, dt)  # B2 cloud X: the life systems' own frame (skills, factions, companions, property, law)
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:
@@ -2654,6 +2656,7 @@ func interact_candidates() -> Array:
 		if not sp.is_empty():
 			out.append({"id": "settlement:%s:%s" % [String(sp["kind"]), String(sp["id"])], "kind": "settlement_service", "pt": sp,
 				"pos": _flat_at(sp["pos"], pos), "reach": INF, "fixed": true})
+	out.append_array(ValleyLife.of(self).candidates(self, pos, fwd))  # B2 cloud X: life stations (valley_life.gd)
 	var talk := ValleyTalk.of(self).nearest(pos, fwd)
 	if not talk.is_empty():
 		out.append({"id": "talk:" + String(talk.key), "kind": "talk", "key": String(talk.key), "name": String(talk.get("name", "")),
@@ -2735,6 +2738,8 @@ func interact_prompt() -> String:
 			return "[E] Look over the stall"
 		"realm_arrival":
 			return RealmArrivalsView.prompt_for(t)
+		ValleyLife.KIND:
+			return ValleyLife.of(self).prompt(self, t)
 	return ""
 
 
@@ -2798,6 +2803,8 @@ func use_interact_target(t: Dictionary) -> bool:
 		"realm_arrival":
 			var arr := get_node_or_null(RealmArrivalsView.NODE_NAME) as RealmArrivalsView
 			return arr != null and arr.interact(String(t.ref))
+		ValleyLife.KIND:
+			return ValleyLife.of(self).use(self, t)
 	return false
 
 
