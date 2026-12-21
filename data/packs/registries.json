@@ -3182,6 +3182,48 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.mount_gear",
+   "match": "ai/mount_gear.json",
+   "collections": [
+    {
+     "path": "items",
+     "kind": "map",
+     "required": [
+      "slot",
+      "name",
+      "price_cp"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai.water_craft",
+   "match": "ai/water_craft.json",
+   "collections": [
+    {
+     "path": "boats",
+     "kind": "map",
+     "required": [
+      "name",
+      "hire_cp",
+      "deposit_cp",
+      "price_cp"
+     ]
+    },
+    {
+     "path": "coast.routes",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id",
+      "from",
+      "to",
+      "legs"
+     ]
+    }
+   ]
   }
  ]
 }
