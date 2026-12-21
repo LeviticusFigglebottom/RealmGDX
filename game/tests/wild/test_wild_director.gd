@@ -1,0 +1,260 @@
+extends SceneTree
+## Cloud Y part 1 (WD): the wild encounter director, headless and pure. The world's facts decide who is met (war ->
+## deserters and the watch; famine near -> refugees; night at a crossroads -> the dead; beasts only where
+## data/monsters puts them), the pacing holds its mean and bounds (quiet stretches, no repeats in the short memory,
+## rate 0 = none, rate 3 denser but bounded), and the same seed walks the same road. Every check re-runs against a
+## planted fault (a broken doc or broken facts) and must catch it.
+##
+## Run: godot --headless --path game --script res://tests/wild/test_wild_director.gd
+
+const D := preload("res://world/wild/wild_encounter_director.gd")
+
+var checks := 0
+var fails := 0
+
+
+func _initialize() -> void:
+	_run()
+	print("WILD DIRECTOR: %d/%d passed" % [checks - fails, checks])
+	quit(1 if fails > 0 else 0)
+
+
+func _gate(id: String, ok: bool, what: String, detail := "") -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print("%s %s %s%s" % ["PASS" if ok else "FAIL", id, what, ("  [" + detail + "]") if detail != "" else ""])
+
+
+## The planted fault must make the same assertion false.
+func _fault(id: String, caught: bool, what: String, detail := "") -> void:
+	_gate(id + "f", caught, "planted fault caught: " + what, detail)
+
+
+static func _quiet_world() -> Dictionary:
+	return {"on_road": 1.0, "in_town": 0.0, "road_arterial": 1.0, "season_summer": 1.0, "caravans_transit": 0.5,
+		"patrol_strength": 0.5, "home_unrest": 0.1}
+
+
+func _run() -> void:
+	var d := D.doc()
+	_gate("WD0", not d.is_empty() and (d.get("kinds", {}) as Dictionary).size() >= 10, "the encounter table loads with at least ten kinds",
+		str((d.get("kinds", {}) as Dictionary).keys()))
+	_war(d)
+	_famine(d)
+	_ghost(d)
+	_beasts(d)
+	_memory(d)
+	_quiet(d)
+	_rates(d)
+	_determinism(d)
+	_hooks(d)
+	_odds()
+
+
+# ------------------------------------------------------------------ the world decides who
+
+func _war(d: Dictionary) -> void:
+	var peace := _quiet_world()
+	var war := peace.duplicate()
+	war["war"] = 1.0
+	war["armies_near"] = 1.0
+	var wp := D.weights(d, peace)
+	var ww := D.weights(d, war)
+	_gate("WD1", float(wp["deserters"]) == 0.0 and float(ww["deserters"]) > 0.5 and float(ww["patrol"]) > float(wp["patrol"]),
+		"war and armies near bring deserters and more of the watch", "deserters %.2f -> %.2f, patrol %.2f -> %.2f" % [wp["deserters"], ww["deserters"], wp["patrol"], ww["patrol"]])
+	var bad := d.duplicate(true)
+	((bad["kinds"]["deserters"] as Dictionary)["weight"] as Dictionary)["need"] = []
+	((bad["kinds"]["deserters"] as Dictionary)["weight"] as Dictionary)["base"] = 0.4
+	_fault("WD1", float(D.weights(bad, peace)["deserters"]) > 0.0, "a table that lets deserters walk in peace is seen")
+
+
+func _famine(d: Dictionary) -> void:
+	var calm := _quiet_world()
+	var hungry := calm.duplicate()
+	hungry["famine_near"] = 1.0
+	var w0 := D.weights(d, calm)
+	var w1 := D.weights(d, hungry)
+	_gate("WD2", float(w0["refugees"]) == 0.0 and float(w1["refugees"]) >= 0.9, "famine near fills the road with refugees",
+		"%.2f -> %.2f" % [w0["refugees"], w1["refugees"]])
+	var typo := calm.duplicate()
+	typo["famine_nearby"] = 1.0                     # the fact under a wrong name: no refugees, and the check sees it
+	_fault("WD2", float(D.weights(d, typo)["refugees"]) < 0.9, "a misnamed famine fact does not pass as famine")
+
+
+func _ghost(d: Dictionary) -> void:
+	var base := _quiet_world()
+	base["spirits_near"] = 1.0
+	var day_x := base.duplicate()
+	day_x["crossroads"] = 1.0
+	var night_road := base.duplicate()
+	night_road["night"] = 1.0
+	var night_x := night_road.duplicate()
+	night_x["crossroads"] = 1.0
+	var g_day := float(D.weights(d, day_x)["ghost"])
+	var g_road := float(D.weights(d, night_road)["ghost"])
+	var g_x := float(D.weights(d, night_x)["ghost"])
+	_gate("WD3", g_day == 0.0 and g_road == 0.0 and g_x > 0.5, "the dead wait only at a crossroads by night",
+		"day x %.2f, night road %.2f, night x %.2f" % [g_day, g_road, g_x])
+	var ctx_day := {"biomes": ["temperate_meadow"], "lair_pois": [], "night": false, "season": "autumn"}
+	var ctx_night := ctx_day.duplicate()
+	ctx_night["night"] = true
+	var filt: Dictionary = d["kinds"]["ghost"]["cast"]["monster"]
+	var pd := D.monster_pool(filt, ctx_day)
+	var pn := D.monster_pool(filt, ctx_night)
+	var names: Array = pn.map(func(e: Array) -> String: return String(e[0]))
+	_gate("WD3b", pd.is_empty() and "black_dog" in names and "barrow_wight" in names, "by night the meadow's dead are the black dog and the barrow wight (species.json)",
+		str(names))
+	_fault("WD3b", not D.monster_pool(filt, ctx_night).is_empty() and D.monster_pool({"families": ["spirit"]}, ctx_day).size() < pn.size(),
+		"the day pool is not the night pool")
+
+
+func _beasts(d: Dictionary) -> void:
+	var filt: Dictionary = d["kinds"]["beast_on_kill"]["cast"]["monster"]
+	var meadow := {"biomes": ["temperate_meadow"], "lair_pois": [], "night": false, "season": "summer"}
+	var deep := {"biomes": ["deepwood", "temperate_meadow"], "lair_pois": [], "night": false, "season": "summer"}
+	var den := {"biomes": ["temperate_meadow"], "lair_pois": ["wolf_den"], "night": false, "season": "summer"}
+	var deep_night := deep.duplicate()
+	deep_night["night"] = true
+	var winter := deep.duplicate()
+	winter["season"] = "winter"
+	var n_meadow := D.monster_pool(filt, meadow).map(func(e: Array) -> String: return String(e[0]))
+	var n_deep := D.monster_pool(filt, deep).map(func(e: Array) -> String: return String(e[0]))
+	var n_den := D.monster_pool(filt, den).map(func(e: Array) -> String: return String(e[0]))
+	var n_night := D.monster_pool(filt, deep_night).map(func(e: Array) -> String: return String(e[0]))
+	_gate("WD4", n_meadow.is_empty() and "wolf" in n_deep and not ("werewolf" in n_deep) and "werewolf" in n_night and n_den == ["wolf"],
+		"beasts come from the road's biome and the lairs near (open meadow: none; deepwood: wolves, by night werewolves; a wolf den: wolves)",
+		"meadow %s deep %s night %s den %s" % [n_meadow, n_deep, n_night, n_den])
+	var w_sum := D.pool_weight(D.monster_pool(filt, deep))
+	var w_win := D.pool_weight(D.monster_pool(filt, winter))
+	_gate("WD4b", w_win > w_sum, "winter packs weigh more (ecology.json)", "%.1f -> %.1f" % [w_sum, w_win])
+	var c := D.cast(d, "beast_on_kill", deep, 7, 0, 3)
+	_gate("WD4c", String(c.get("species", "")) in n_deep and int(c["count"]) >= 1 and int(c["count"]) <= 3, "the cast is drawn from that pool", str(c))
+	var no_beasts := _quiet_world()
+	no_beasts["beasts_near"] = 0.0
+	var some := no_beasts.duplicate()
+	some["beasts_near"] = 1.0
+	_gate("WD4d", float(D.weights(d, no_beasts)["beast_on_kill"]) == 0.0 and float(D.weights(d, some)["beast_on_kill"]) > 0.0,
+		"no species to cast, no beast on the road (no flat table)")
+	var desert := D.monster_pool(filt, {"biomes": ["desert_erg"], "lair_pois": [], "night": false, "season": "summer"}).map(func(e: Array) -> String: return String(e[0]))
+	_fault("WD4", not ("wolf" in desert), "a desert road holds no wolves", str(desert))
+
+
+# ------------------------------------------------------------------ pacing
+
+## Walks `metres` of road in check_m steps under `facts`, drawing as WildEncounters does. Returns the encounters.
+func _walk(d: Dictionary, facts: Dictionary, metres: float, rate: float, seed: int, mem_n := -1) -> Array:
+	var p := D.pacing(d)
+	var cm := float(p["check_m"])
+	var st := {"walked_m": 0.0, "now_min": 0.0, "last_m": 0.0, "last_min": 0.0, "checks": 0, "memory": []}
+	var keep := int(p["memory"]) if mem_n < 0 else mem_n
+	var out: Array = []
+	while float(st["walked_m"]) < metres:
+		st["walked_m"] = float(st["walked_m"]) + cm
+		st["now_min"] = float(st["now_min"]) + cm / 5.0          # walking pace: about 5 m a game minute
+		var r := D.draw(d, facts, [], st, rate, seed, 0)
+		st["checks"] = int(st["checks"]) + 1
+		if String(r["kind"]) == "":
+			continue
+		out.append({"kind": r["kind"], "at": st["walked_m"], "gap": float(st["walked_m"]) - float(st["last_m"])})
+		var mem: Array = st["memory"]
+		mem.append(r["kind"])
+		while mem.size() > keep:
+			mem.pop_front()
+		st["last_m"] = st["walked_m"]
+		st["last_min"] = st["now_min"]
+	return out
+
+
+static func _busy_world() -> Dictionary:
+	var f := _quiet_world()
+	for k: String in ["war", "armies_near", "famine_near", "beasts_near", "lairs_near", "bandit_lairs_near", "fame"]:
+		f[k] = 1.0
+	return f
+
+
+static func _repeats(encs: Array, window: int) -> int:
+	var n := 0
+	for i in encs.size():
+		for j in range(maxi(0, i - window), i):
+			if encs[j]["kind"] == encs[i]["kind"]:
+				n += 1
+	return n
+
+
+func _memory(d: Dictionary) -> void:
+	var encs := _walk(d, _busy_world(), 60000.0, 1.0, 11)
+	var mem := int(D.pacing(d)["memory"])
+	_gate("WD5", encs.size() > 100 and _repeats(encs, mem) == 0, "no kind comes back within the last %d met (over %d encounters)" % [mem, encs.size()])
+	_fault("WD5", _repeats(_walk(d, _busy_world(), 60000.0, 1.0, 11, 0), mem) > 0, "with no memory the same kinds repeat")
+	var ws := D.weights(d, _busy_world(), [], ["highwaymen"])
+	_gate("WD5b", float(ws["highwaymen"]) == 0.0 and float(D.weights(d, _busy_world())["highwaymen"]) > 0.0, "a kind in memory is not drawn")
+
+
+func _quiet(d: Dictionary) -> void:
+	var q := D.quiet_bounds(d, 1.0)
+	var encs := _walk(d, _busy_world(), 30000.0, 1.0, 5)
+	var min_gap := INF
+	for e: Dictionary in encs:
+		min_gap = minf(min_gap, float(e["gap"]))
+	_gate("WD6", min_gap >= float(q["m"]), "a quiet stretch of %.0f m follows every encounter" % float(q["m"]), "shortest gap %.0f m" % min_gap)
+	var st := {"walked_m": 100.0, "now_min": 500.0, "last_m": 0.0, "last_min": 0.0, "checks": 3}
+	_gate("WD6b", String(D.due(d, st, 1.0, 5, 0)["reason"]) == "quiet", "100 m after an encounter the road stays quiet")
+	var st2 := {"walked_m": 400.0, "now_min": 5.0, "last_m": 0.0, "last_min": 0.0, "checks": 3}
+	_gate("WD6c", String(D.due(d, st2, 1.0, 5, 0)["reason"]) == "quiet", "and so it does within %.0f game minutes, however far you run" % float(q["min"]))
+	var bad := d.duplicate(true)
+	bad["pacing"]["quiet_m"] = 0.0
+	bad["pacing"]["floor_m"] = 0.0
+	bad["pacing"]["quiet_min"] = 0.0
+	bad["pacing"]["floor_min"] = 0.0
+	var bad_min := INF
+	for e2: Dictionary in _walk(bad, _busy_world(), 30000.0, 1.0, 5):
+		bad_min = minf(bad_min, float(e2["gap"]))
+	_fault("WD6", bad_min < float(q["m"]), "a table with no quiet stretch is seen", "shortest gap %.0f m" % bad_min)
+
+
+func _rates(d: Dictionary) -> void:
+	var w := _busy_world()
+	var n0 := _walk(d, w, 20000.0, 0.0, 9).size()
+	var e1 := _walk(d, w, 20000.0, 1.0, 9)
+	var e3 := _walk(d, w, 20000.0, 3.0, 9)
+	_gate("WD7", n0 == 0, "encounter rate 0: nothing on the road", "%d" % n0)
+	var floor_m := float(D.pacing(d)["floor_m"])
+	var min3 := INF
+	for e: Dictionary in e3:
+		min3 = minf(min3, float(e["gap"]))
+	_gate("WD7b", e3.size() > e1.size() * 2 and min3 >= floor_m and float(e3.size()) <= 20000.0 / floor_m,
+		"rate 3 is denser than 1 but never closer than %.0f m" % floor_m, "rate1 %d rate3 %d shortest %.0f m" % [e1.size(), e3.size(), min3])
+	var mean1 := 20000.0 / maxf(1.0, float(e1.size()))
+	var want1 := D.mean_gap_m(d, 1.0)
+	_gate("WD7c", absf(mean1 - want1) / want1 < 0.25, "the mean gap at rate 1 is the named mean (%.0f m)" % want1, "walked %.0f m" % mean1)
+	_gate("WD7d", D.mean_gap_m(d, 0.0) == INF and D.clamp_rate(9.0) == 3.0 and D.clamp_rate(-1.0) == 0.0, "the rate is bounded 0..3")
+	_fault("WD7", _walk(d, w, 20000.0, 0.5, 9).size() > 0, "a rate above 0 does draw")
+
+
+func _determinism(d: Dictionary) -> void:
+	var a := _walk(d, _busy_world(), 10000.0, 1.0, 21)
+	var b := _walk(d, _busy_world(), 10000.0, 1.0, 21)
+	var c := _walk(d, _busy_world(), 10000.0, 1.0, 22)
+	_gate("WD8", str(a) == str(b) and a.size() > 10, "the same seed walks the same road", "%d encounters" % a.size())
+	_fault("WD8", str(a) != str(c), "another seed walks another road")
+
+
+func _hooks(d: Dictionary) -> void:
+	var f := _quiet_world()
+	var base := float(D.weights(d, f)["highwaymen"])
+	var hooks := [{"kind": "highwaymen", "weight": 2.0, "source": "villains", "ref": "v1", "facts": {"chief": "Odo Varn"}},
+		{"kind": "cultists", "weight": 3.0, "source": "villains"}]
+	var ws := D.weights(d, f, hooks)
+	_gate("WD9", absf(float(ws["highwaymen"]) - base - 2.0) < 0.001 and not ws.has("cultists") and String(D.hook_for("highwaymen", hooks).get("ref", "")) == "v1",
+		"a provider's hook adds its weight to the kind it names (an unknown kind is left to its provider)")
+	_fault("WD9", float(D.weights(d, f, hooks, ["highwaymen"])["highwaymen"]) == 0.0, "memory wins over a hook")
+
+
+func _odds() -> void:
+	var hi := D.odds_of({"base": 0.9, "fame": 1.0}, {"fame_raw": 500.0}, 1)
+	var lo := D.odds_of({"base": 0.1, "count": -1.0}, {}, 6)
+	_gate("WD10", hi == 0.95 and lo == 0.05, "odds are never sure and never hopeless", "%.2f %.2f" % [hi, lo])
+	_gate("WD10b", D.amount({"pct": 0.12, "min": 6, "max": 60}, 130) == 16 and D.amount({"pct": 0.12, "min": 6, "max": 60}, 0) == 6
+		and D.amount({"pct": 0.12, "min": 6, "max": 60}, 10000) == 60, "the toll follows the purse within its bounds")
+	_fault("WD10", D.odds_of({"base": 0.5}, {}, 0) == 0.5, "odds without terms are their base")

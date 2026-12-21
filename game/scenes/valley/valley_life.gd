@@ -35,7 +35,7 @@ static func of(lv: Node) -> ValleyLife:
 
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
-	pass
+	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 
 
 func add_provider(name: String, p: Object) -> void:
