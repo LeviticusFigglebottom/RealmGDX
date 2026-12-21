@@ -225,11 +225,19 @@ func _rest_at_inn(v: LivingValley) -> int:
 	var spot := door + Vector3(od.x, 0.0, od.z).normalized() * 4.0
 	var t0 := int(v.session.chronicle.call(&"get_tick"))
 	await _stand(v, spot, spot + Vector3(od.x, 0.0, od.z))
-	var tgt := v.interact_target()
-	print("    (at the inn: target %s, modal %s, card %s)" % [String(tgt.get("id", "")), str(v.hud_orchestrator.is_any_modal_open()), str(ValleyRoadTravel.find(v).is_card_open())])
 	await _press_action(&"interact")
 	await _frames(3)
 	return int(v.session.chronicle.call(&"get_tick")) - t0
+
+
+## Whatever the road put in the way on the last trip is settled with a plain choice (the gate is T4's).
+func _settle_road(v: LivingValley, rt: ValleyRoadTravel, slot: int) -> void:
+	var p := rt.party_of(slot)
+	if not p.is_empty():
+		var kind := String(p["kind"])
+		rt.road_act(slot, "flee" if kind == "road_bandits" else _resolve_choice(kind, ["pay", "escort", "ride", "refuse", "listen", "help"]))
+	rt.close_card()
+	await _frames(2)
 
 
 func _hamlet_idx_of(v: LivingValley, key: String) -> int:
@@ -428,41 +436,27 @@ func _run() -> void:
 		_gate("T5", int(st2.get("debts", 0)) == 1 and int(st2.get("bounty", 0)) > 0 and dfine and fines1.size() > fines0,
 			"the unpaid loan defaults: a bounty is posted (M8) and a fine stands on the slot's name", "debts %d bounty %d fines %d->%d" % [int(st2.get("debts", 0)), int(st2.get("bounty", 0)), fines0, fines1.size()])
 
-	# ---- T6 the ferry (from Belorgard to the lakeland hamlet)
+	# ---- T6 the ferry (from Belorgard to the lakeland hamlet and back)
 	if s.active_settlement_id != home_sid:
 		await _trip_via_waystone(v, home_idx)
-		if not rt.party_of(slot).is_empty():
-			rt.road_act(slot, "flee" if String(rt.party_of(slot)["kind"]) == "road_bandits" else _resolve_choice(String(rt.party_of(slot)["kind"]), ["pay", "flee", "escort", "ride", "refuse", "listen", "help"]))
-		rt.close_card()
-		await _frames(2)
+		await _settle_road(v, rt, slot)
 	_set_purse(v, 300)
-	tp = rt.ensure_places()
-	var fu: Variant = tp.use_point("ferry_landing") if tp != null else null
+	var lake_idx := _hamlet_idx_of(v, "west_lakeland")
+	var lake_sid := int((s.valley_map.hamlets[lake_idx] as Dictionary)["settlement_id"])
+	# By day: the ferry runs (a road trip or two passes the hours until it does).
+	var guard := 0
+	while not bool(rt.ferry_status(slot).get("open", false)) and guard < 4:
+		await _rest_at_inn(v)
+		guard += 1
+	var tp6 := rt.ensure_places()
+	var fu: Variant = tp6.use_point("ferry_landing") if tp6 != null else null
 	_gate("T6", fu is Vector3, "the ferry landing stands by the jetty")
 	if fu is Vector3:
-		var fs := rt.ferry_status(slot)
-		var night_seen := not bool(fs.get("open", true))
-		if not night_seen:
-			# Wait for the night: the ferryman ties up (the clock runs as a night's rest would).
-			var lc: LivingClock = v.living_clock
-			var tnow := int(s.chronicle.call(&"get_tick"))
-			lc.advance_minutes(posmod(22 * 60 - posmod(tnow, 1440), 1440))
-			lc.flush_jobs()
-		await _stand(v, (fu as Vector3) + Vector3(0.0, 0.0, 0.6), tp.placed["ferry_landing"]["pos"])
-		await _press_action(&"interact")
-		var b := _card_button(v, "ferry_cross")
-		_gate("T6", b != null and b.disabled and _card_text(v).contains("night"), "at night the ferry is tied up (the crossing is refused on its card)", _card_text(v).left(200))
-		rt.close_card()
-		await _frames(2)
-		# Morning: a night at the inn.
-		await _rest_at_inn(v)
-		tp = rt.ensure_places()
-		await _stand(v, (fu as Vector3) + Vector3(0.0, 0.0, 0.6), tp.placed["ferry_landing"]["pos"])
+		await _stand(v, (fu as Vector3) + Vector3(0.0, 0.0, 0.6), tp6.placed["ferry_landing"]["pos"])
 		await _press_action(&"interact")
 		var pf := s.purse.coin(slot)
-		var road_plan := s.plan_settlement_travel(slot, int((s.valley_map.hamlets[_hamlet_idx_of(v, "west_lakeland")] as Dictionary)["settlement_id"]))
+		var road_plan := s.plan_settlement_travel(slot, lake_sid)
 		var tk0 := int(s.chronicle.call(&"get_tick"))
-		print("    ferry card at tick %d: %s %s" % [tk0, str(_card_ids(v)), _card_text(v).replace("\n", " | ").left(300)])
 		var ok_click := _click(v, "ferry_cross")
 		for _i in 120:
 			await _frames(1)
@@ -471,13 +465,30 @@ func _run() -> void:
 		await _frames(4)
 		var ft := rt.last_trip
 		var hl: Dictionary = (s.travel_history_by_slot.get(slot, []) as Array).back()
-		_gate("T6", ok_click and String(ft.get("mode", "")) == "ferry" and s.active_settlement_id == int((s.valley_map.hamlets[_hamlet_idx_of(v, "west_lakeland")] as Dictionary)["settlement_id"]),
+		_gate("T6", ok_click and String(ft.get("mode", "")) == "ferry" and s.active_settlement_id == lake_sid,
 			"by day the ferry crosses to the lakeland hamlet", str(ft).left(200))
 		_gate("T6", s.purse.coin(slot) == pf - int(ft.get("fare_cp", -1)) and int(ft.get("fare_cp", 0)) > 0 and String(hl.get("mode", "")) == "ferry"
 			and String(ft.get("encounter", "")) == "none" and int(s.chronicle.call(&"get_tick")) - tk0 < roundi(float(road_plan.get("travel_hours", 0.0)) * 60.0),
 			"the fare is paid, the crossing is shorter than the road and meets nothing", "fare %d purse %d->%d, %d min vs road %.1f h" % [int(ft.get("fare_cp", 0)), pf, s.purse.coin(slot), int(s.chronicle.call(&"get_tick")) - tk0, float(road_plan.get("travel_hours", 0.0))])
 		rt.close_card()
-
+		await _frames(2)
+		# Into the evening: road trips run the hours on until the ferryman has tied up.
+		var legs6 := 0
+		while bool(rt.ferry_status(slot).get("open", true)) and legs6 < 4:
+			var tgt6 := town_idx if s.active_settlement_id != town_sid else lake_idx
+			await _trip_via_waystone(v, tgt6)
+			await _settle_road(v, rt, slot)
+			legs6 += 1
+		tp6 = rt.ensure_places()
+		var fu2: Variant = tp6.use_point("ferry_landing")
+		if fu2 is Vector3:
+			await _stand(v, (fu2 as Vector3) + Vector3(0.0, 0.0, 0.6), tp6.placed["ferry_landing"]["pos"])
+			await _press_action(&"interact")
+			var b := _card_button(v, "ferry_cross")
+			var hr := posmod(int(s.chronicle.call(&"get_tick")), 1440) / 60
+			_gate("T6", b != null and b.disabled and _card_text(v).contains("night"), "at night (%02d:00) the ferry is tied up: the crossing is refused on its card" % hr, _card_text(v).replace("\n", " | ").left(200))
+			rt.close_card()
+			await _frames(2)
 	la.return_to_menu()
 	await _frames(3)
 	root.remove_child(la)

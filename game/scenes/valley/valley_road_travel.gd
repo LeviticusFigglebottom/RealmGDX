@@ -1114,7 +1114,8 @@ func _present_bank(slot: int, notice: Dictionary) -> Dictionary:
 		choices.append({"id": "bank_dep_%d" % amt, "text": word("bank_deposit", {"amount": amt}), "hint": "", "enabled": purse >= amt})
 	var ws := int(bc.get("withdraw_small_cp", 50))
 	choices.append({"id": "bank_wd_%d" % ws, "text": word("bank_withdraw", {"amount": ws}), "hint": "", "enabled": dep >= ws})
-	choices.append({"id": "bank_wd_%d" % dep, "text": word("bank_withdraw_all", {"amount": dep}), "hint": "", "enabled": dep > 0 and dep != ws})
+	if dep > 0 and dep != ws:
+		choices.append({"id": "bank_wd_%d" % dep, "text": word("bank_withdraw_all", {"amount": dep}), "hint": "", "enabled": true})
 	var face := int(bc.get("loc_face_cp", 100))
 	choices.append({"id": "bank_loc", "text": word("bank_loc", {"face": face, "fee": maxi(1, roundi(float(face) * M8EconomySiege.LOC_FEE_RATE))}), "hint": "", "enabled": dep >= face})
 	for l: Dictionary in (st.get("letters", []) as Array):
