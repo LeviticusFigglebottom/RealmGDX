@@ -245,12 +245,24 @@ func _pay(slot: int, cp: int) -> int:
 	return (surf as ValleySurfaces).coin_of(slot)
 
 
+## Routine duty earns standing only up to here, and less the nearer the slot stands to it (VISION 2.1 rule 4, the
+## walked valley's soak, docs/WORLD_VITALITY.md section F): a watch a day made a newcomer the realm's Councillor
+## within two months and pinned standing and trust at their 1000 clamp for the rest of the year. The watch can carry
+## you as far as Warden (450); past that a realm raises you for deeds that matter, not for shifts.
+const ROUTINE_STANDING_CEILING := 450
+
+
 func _civic_deed(slot: int, fid: String, magnitude: float) -> Dictionary:
 	var prog: Variant = session.get(&"progression")
 	if not (prog is ProgressionWorld):
 		return {}
 	var sid := place_of(slot)
 	var fl := _ledger()
+	var have := int(fl.get_faction_rep(slot, fid).get("standing", 0)) if fl.has_slot(slot) else 0
+	var room := clampf(float(ROUTINE_STANDING_CEILING - have) / float(ROUTINE_STANDING_CEILING), 0.0, 1.0)
+	if room <= 0.0:
+		return {"ok": true, "routine_capped": true, "standing_delta": 0}
+	magnitude *= room
 	if not fl.settlements.has(sid):
 		sid = 0
 	return (prog as ProgressionWorld).dispatch_deed(slot, fid, "civic_service", sid, magnitude, {"note": "rank_verbs"})
