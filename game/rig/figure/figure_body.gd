@@ -473,10 +473,11 @@ func _cloak() -> void:
 	var g := m(&"over")
 	var low := maxf(knee - 1.6, 2.0)
 	var w := half - 0.9
-	var op := {pat = FigureOps.PLEATS, pf = 9.0, ps = 0.3, pd = 0.1}      # long soft folds: deeper or closer, their planes splinter into dark scraps
+	var op := {pat = FigureOps.PLEATS, pf = 9.0, ps = 0.35, pd = 0.12}      # long soft folds
 	# drawn in round the neck at the top, as a cloak is gathered there: no hand's breadth of air between it and the neck
 	o.loft(TORSO, g, 0, 3, [[low, 0, -1.9, w + 0.75, 2.5], [ty, 0, -1.5, w + 0.35, 2.45], [tt - 3.0, 0, -0.75, w + 0.2, 2.35], [tt - 1.0, 0, -0.35, w - 0.1, 2.2], [tt + 0.35, 0, -0.25, neck() + 0.55, neck() + 0.5]], op)
-	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.8, w + 0.3, 2.05], [ty, 0, -1.4, w - 0.1, 2.0], [tt - 3.0, 0, -0.7, w - 0.25, 1.9], [tt - 1.0, 0, -0.3, w - 0.6, 1.7]], {mode = FigureOps.CUT, shade = 1.5})
+	# (two cells of cloth and more are left: thinner, the dark of the lining came through the back in scraps)
+	o.loft(TORSO, g, 0, 3, [[low - 0.5, 0, -1.7, w + 0.15, 1.7], [ty, 0, -1.3, w - 0.25, 1.65], [tt - 3.0, 0, -0.6, w - 0.4, 1.55], [tt - 1.0, 0, -0.2, w - 0.75, 1.4]], {mode = FigureOps.CUT, shade = 1.5})
 	o.box(TORSO, g, Vector3(0, tt - 13.0, 9.0 - 0.85), Vector3(12, 10.5, 9.0), 0.0, {mode = FigureOps.CUT, shade = 0.9})
 	o.box(TORSO, -1, Vector3(0, low + 0.2, 0), Vector3(12, 0.3, 12), 0.0, {mode = FigureOps.PAINT, shade = 0.55})
 

@@ -84,12 +84,12 @@ void fragment() {
 			float hi = max(COLOR.r, max(COLOR.g, COLOR.b));
 			// grey: little colour (FigureHead has already warmed a grey ramp toward straw, so up to a third of saturation)
 			float grey = clamp(1.0 - (hi - min(COLOR.r, min(COLOR.g, COLOR.b))) / max(hi, 0.001) / 0.5, 0.0, 1.0);
-			ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.90, 0.75), grey * smoothstep(0.05, 0.25, hi));
+			ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.88, 0.67), grey * smoothstep(0.05, 0.25, hi));
 			v_warm = mix(0.18, 0.32, grey);
 			// The back of a head is in its own shadow, where no sun wraps: there grey and white hair gets a faint warm
 			// light of its own (the bounce off skin, collar and ground), so its shade stays grey-brown and not slate.
 			// (kept faint: at dusk a stronger one lit a white beard like a lamp against dark skin)
-			EMISSION = ALBEDO * vec3(0.08, 0.052, 0.026) * mix(0.45, 1.0, grey);
+			EMISSION = ALBEDO * vec3(0.13, 0.082, 0.032) * mix(0.45, 1.0, grey);
 		}
 		// Pale undyed cloth in shade takes the blue of the sky and reads as another, grey cloth: one sleeve of a cream shirt
 		// slate, the other cream (trades sheet). It keeps a little of its own warmth, as grey hair does.
