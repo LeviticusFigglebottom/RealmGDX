@@ -241,7 +241,7 @@ func _play(lv: LivingValley) -> void:
 	var r := await _press(land, "buy:rod")
 	_ok("FISH", "the rod is bought from the one purse", bool(r.get("ok", false)) and s.surfaces.coin_of(slot) == purse0 - int(ValleyLand.tool_row("rod")["price_cp"]),
 		"%s purse %d -> %d" % [String(r.get("line", "")), purse0, s.surfaces.coin_of(slot)])
-	var t0 := land._tick_now()
+	var t0 := land.now_minutes()
 	var caught := 0
 	var stock0 := land.stock("fishing")
 	var casts := 0
@@ -251,8 +251,8 @@ func _play(lv: LivingValley) -> void:
 		casts += 1
 		caught += int(r.get("caught", 0))
 	_ok("FISH", "casting lands fish", caught >= 1, "caught %d in %d casts; last: %s" % [caught, casts, String(r.get("line", ""))])
-	_ok("FISH", "every cast moves the clock on", land._tick_now() - t0 >= casts * int(ValleyLand.cfg("fishing")["cast_min"]),
-		"%d min for %d casts" % [land._tick_now() - t0, casts])
+	_ok("FISH", "every cast moves the clock on", land.now_minutes() - t0 >= casts * int(ValleyLand.cfg("fishing")["cast_min"]),
+		"%d min for %d casts" % [land.now_minutes() - t0, casts])
 	_ok("FISH", "the catch is in the goods and the creel", s.surfaces.goods_of(slot, &"meat_fish") >= caught and land.creel_count(slot) >= 1,
 		"meat_fish=%d creel=%d" % [s.surfaces.goods_of(slot, &"meat_fish"), land.creel_count(slot)])
 	_ok("FISH", "the pool's stock fell with the catch", land.stock("fishing") < stock0 or caught == 0, "%d -> %d" % [stock0, land.stock("fishing")])
@@ -321,14 +321,14 @@ func _play(lv: LivingValley) -> void:
 	r = await _press(land, "buy:bow")
 	_ok("HUNT", "the bow is bought", bool(r.get("ok", false)) and land.has_tool(slot, "bow"), String(r.get("line", "")))
 	var meat0 := s.surfaces.goods_of(slot, &"meat_fish")
-	var t1 := land._tick_now()
+	var t1 := land.now_minutes()
 	var kills := 0
 	for _i in 3:
 		await _rest_breath(lv, 40.0)
 		r = await _press(land, "hunt")
 		kills += 1 if int(r.get("qty", 0)) > 0 else 0
 	_ok("HUNT", "hunting takes the hours and brings meat (or the deer are a thicket ahead)",
-		land._tick_now() - t1 >= 3 * int(ValleyLand.cfg("hunt")["hunt_min"]) and (kills == 0 or s.surfaces.goods_of(slot, &"meat_fish") > meat0),
+		land.now_minutes() - t1 >= 3 * int(ValleyLand.cfg("hunt")["hunt_min"]) and (kills == 0 or s.surfaces.goods_of(slot, &"meat_fish") > meat0),
 		"kills=%d meat %d -> %d wood=%d; last: %s" % [kills, meat0, s.surfaces.goods_of(slot, &"meat_fish"), land.stock("hunt"), String(r.get("line", ""))])
 	await _leave(land)
 

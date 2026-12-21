@@ -333,8 +333,19 @@ func _on_chronicle_advanced(_from: int, to_tick: int, _days: int) -> void:
 	_sync_livelihoods_day(to_tick)
 
 
+## The valley's time now in game minutes: the Chronicle's tick plus the minutes the living clock still owes it (the
+## Chronicle steps by whole hours; the sky and the clock's carry hold the rest).
+func now_minutes() -> int:
+	var clock: Variant = host.get(&"living_clock") if host != null else null
+	var owed := 0
+	if clock is LivingClock and is_instance_valid(clock):
+		owed = int(floor((clock as LivingClock).pending_minutes()))
+	return _tick_now() + owed
+
+
 ## Moves the valley's time on by `minutes` the way sleeping does (ValleyOrientation.sleep_until_morning): through the
-## living clock, so the same refresh runs and the same signals fire; the sky follows.
+## living clock, so the same refresh runs and the same signals fire; the sky follows, and what the Chronicle's whole
+## hours do not take stays owed on the clock (its carry), so short work adds up.
 func pass_time(minutes: int) -> void:
 	if minutes <= 0 or host == null:
 		return
@@ -342,19 +353,23 @@ func pass_time(minutes: int) -> void:
 	if s == null or s.chronicle == null:
 		return
 	var t0 := _tick_now()
+	var target := now_minutes() + minutes
 	var clock: Variant = host.get(&"living_clock")
-	if clock is LivingClock and is_instance_valid(clock):
-		(clock as LivingClock).advance_minutes(minutes)
-		(clock as LivingClock).flush_jobs()
+	var lc: LivingClock = clock as LivingClock if (clock is LivingClock and is_instance_valid(clock)) else null
+	if lc != null:
+		lc.advance_minutes(target - t0)
+		lc.flush_jobs()
 	else:
-		s.chronicle.call(&"run_to_tick", t0 + minutes)
+		s.chronicle.call(&"run_to_tick", target)
 		s.sync_all()
 	var t1 := _tick_now()
 	var rig: Variant = host.get(&"atmosphere_rig")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(t1, 1440)) / 60.0, r.is_clock_held())
+		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t1)
+	if lc != null:
+		lc.set(&"_pending_minutes", float(clampi(target - t1, 0, maxi(lc.step_minutes - 1, 0))))
 	_catch_up()
 
 
@@ -834,13 +849,13 @@ func bite_mult() -> float:
 func _draw(slot: int, salt: int, p: float) -> bool:
 	var s := _session()
 	var seed_v := int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
-	return RealmRng.draw_chance(seed_v, 0x1A4D0 + slot, STREAM, _tick_now(), salt, p)
+	return RealmRng.draw_chance(seed_v, 0x1A4D0 + slot, STREAM, now_minutes(), salt, p)
 
 
 func _draw_int(slot: int, salt: int, lo: int, hi: int) -> int:
 	var s := _session()
 	var seed_v := int(s.get(&"world_seed")) if (s != null and s.get(&"world_seed") != null) else 1
-	return RealmRng.draw_int_range(seed_v, 0x1A4D0 + slot, STREAM, _tick_now(), salt, lo, hi)
+	return RealmRng.draw_int_range(seed_v, 0x1A4D0 + slot, STREAM, now_minutes(), salt, lo, hi)
 
 
 ## Does `choice_id` at `place_id` for `slot` (what the card's button does). {ok, line, ...}.
