@@ -72,11 +72,11 @@ and the journal body ends with it. The atlas shows the new kinds (`atlas.encount
   200 encounters, the quiet stretch holds in metres and minutes, rate 0 -> none, rate 3 denser but never under the
   floor, the named mean, determinism, hooks, bounded odds and amounts; fast travel (a booted session, 20 trips at
   rate 3) meets the director's kinds with a text, logged, none repeated in memory; rate 0 meets nobody.
-- `game/tests/wild/test_wild_encounters_journey.gd` (New Journey, about 2 min): walk out along the longest road,
+- `game/tests/wild/test_wild_encounters_journey.gd` (New Journey, 22 checks, about 2-3 min): walk out along the longest road,
   something waits ahead (12-40 m), the HUD prompt names it, `interact` opens the card with its choices, a card button
   answers it: purse, standing, the log, a deed told to a townsperson, a rumour; the same kind is not offered next; the
-  stretch stays quiet; save and load keep the log; "Fight them" on toll-takers puts lockable bodies on the road and
-  walking away ends the fight. Planted faults: a choice the card does not hold, a forged target id, a corrupt saved
+  stretch stays quiet; save and load keep the log; "Fight them" on toll-takers puts lockable bodies on the road, one
+  struck down is a Kill deed (the test plays the blow's result, not the swing), and walking away ends the fight. Planted faults: a choice the card does not hold, a forged target id, a corrupt saved
   section.
 
 Both are registered in `tools/ci/run_godot_headless_ci.ps1` after `test_valley_life_hook`.
