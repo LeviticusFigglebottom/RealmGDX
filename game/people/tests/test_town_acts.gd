@@ -14,6 +14,7 @@ extends SceneTree
 ##        terms stripped from the data; the table's plans match the base schedule minute by minute, and reasons no
 ##        rule names (war, unrest, want) change nothing
 ##   TA4  town_acts data is sound: reasons are TownPressure tokens, zones, activities and anchors exist
+##   TA6  every activity a rule moves people into has ambient lines of its own (data/ai/ambient_barks.json)
 ##   TA5  planted faults: the town weights zeroed (store), the shares zeroed (table) and a rule naming an unknown
 ##        activity are each caught by the same judges
 ## Prints the measured shifts (the note for docs/WORLD_VITALITY.md).
@@ -266,6 +267,21 @@ static func _check_rules(rules: Array, places: BelorgardPlaces, ruin_lot: String
 	return bad
 
 
+## The town_acts activities with no ambient lines of their own (AmbientBarkGate.pick_line would fall back to the
+## hour's greeting).
+static func _mute_activities(rules: Array, by_activity: Dictionary, places: Object) -> Array:
+	var out: Array = []
+	var acts: Dictionary = places.get(&"activities")
+	for r: Dictionary in rules:
+		var act := String(r.get("activity", ""))
+		if bool((acts.get(act, {}) as Dictionary).get("indoors", false)):
+			continue   # indoors nobody is heard from the street
+		if act != "" and (by_activity.get(act, []) as Array).is_empty() and not (act in out):
+			out.append(act)
+	out.sort()
+	return out
+
+
 func _table_part(reasons: Dictionary) -> void:
 	var places := BelorgardPlaces.new()
 	places.setup(null)
@@ -277,6 +293,12 @@ func _table_part(reasons: Dictionary) -> void:
 	var broken: Array = rules.duplicate(true)
 	(broken[0] as Dictionary)["activity"] = "no_such_activity"
 	u.check(not _check_rules(broken, places, ruin_lot).is_empty(), "TA5: planted fault (a rule naming an unknown activity) is caught")
+	var barks: Dictionary = (DataRoot.load_json("ai/ambient_barks.json") as Dictionary).get("by_activity", {})
+	var mute := _mute_activities(rules, barks, places)
+	u.check(mute.is_empty(), "TA6: every crisis activity has lines of its own (no 'Good morning' in a famine queue)", str(mute))
+	var fewer := barks.duplicate()
+	fewer.erase("queuing")
+	u.check(_mute_activities(rules, fewer, places) == ["queuing"], "TA6: planted fault (the queue's lines removed) is caught", str(_mute_activities(rules, fewer, places)))
 
 	var calm := _table_day(t)
 	var same := true
