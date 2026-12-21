@@ -1340,7 +1340,7 @@ static func _board_names(node: Node3D, xf: Transform3D, name: String, sd: int) -
 
 
 static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVector3Array, visuals: bool, mat: Material, glow_mat: Material,
-		craft: Craft, batch: Kit.Batch, chimneys: PackedVector3Array) -> PackedVector3Array:
+		craft: Craft, batch: Kit.Batch, chimneys: PackedVector3Array, ups: Variant = null) -> PackedVector3Array:
 	var d: Dictionary = st["dress"]
 	for p: Dictionary in d["props"]:
 		var pf := _prefab(sites, craft, String(p["type"]), Craft.kit_seed(int(p["kit"]), int(p["seed"])) if p.has("kit") else int(p["seed"]))
@@ -1353,7 +1353,11 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 			faces.append_array(xf * cf)
 		if not visuals or not pf.has("mesh"):
 			continue
-		batch.add_mesh(pf["mesh"], xf)
+		if sites != null and sites.has_method(&"mesh_arrays"):
+			for sf: Array in sites.call(&"mesh_arrays", pf["mesh"]):      # read from the renderer once a mesh, not once a prop
+				batch.add_arrays(sf[0] as Array, xf, bool(sf[1]))
+		else:
+			batch.add_mesh(pf["mesh"], xf)
 		if String(p.get("label", "")) != "":
 			_board_names(node, xf, String(p["label"]), int(p["seed"]))
 		for l: Dictionary in pf.get("lights", []):
@@ -1398,7 +1402,7 @@ static func build(st: Dictionary, sites: Object, node: Node3D, faces: PackedVect
 	if not batch.is_empty():
 		var mi := MeshInstance3D.new()
 		mi.name = "Dress"
-		mi.mesh = batch.commit(mat, glow_mat)
+		RegionPager.pend_mesh(mi, RegionPager.batch_surfaces(batch, mat, glow_mat), ups)      # in the pager's upload budget
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = RANGE_M
 		mi.visibility_range_end_margin = 10.0

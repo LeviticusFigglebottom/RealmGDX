@@ -66,6 +66,7 @@ var grow_delay_ms := 0                 # tests only: every growth takes this muc
 ## rendering server), one surface a step: key -> [[arrays, glow]]. Once every prefab of the plan is read (`_ready`),
 ## a block's task merges its sites per material and the far stand-ins can be built.
 var _surfs := {}
+var _read := {}                        # ArrayMesh -> its surfaces read back once (mesh_arrays)
 var _inst_mesh := {}                   # variant prefab key -> WeakRef of its shared mesh (_instance_layer)
 var _keep := {}                        # prefab keys drawn by their own mesh (SettlementDress): never let go
 var decode_ms := {}                    # prefab key -> ms its raw surfaces took to decode (once, on a site's worker)
@@ -711,14 +712,37 @@ func _mesh_of(key: String, pf: Dictionary) -> ArrayMesh:
 	return m
 
 
+## The surfaces of a mesh that sites merge by hand (SettlementDress's props) as [[arrays, glow]], read back once: from a
+## worker each read waits for the main thread's next flush, a frame a surface, and a town's dressing is hundreds of props.
+func mesh_arrays(m: ArrayMesh) -> Array:
+	if m == null:
+		return []
+	_mutex.lock()
+	var have: Variant = _read.get(m)
+	_mutex.unlock()
+	if have != null:
+		return have
+	var out: Array = []
+	for si in m.get_surface_count():
+		out.append([m.surface_get_arrays(si), m.surface_get_name(si) == "glow"])
+	_mutex.lock()
+	_read[m] = out
+	_mutex.unlock()
+	return out
+
+
+## A town's walls: their caps look like chimney tops to VoxelCraft._chimney_top, and nothing burns under them.
+const NO_HEARTH: Array[String] = ["curtain_wall", "palisade", "wall_tower", "gatehouse"]
+
+
 ## Building variants drawn as instances (settlement_rules.json "variants"); REALM_NO_VARIANTS=1 batches them (the A/B photos).
 static func variants_on() -> bool:
 	return OS.get_environment("REALM_NO_VARIANTS") == ""
 
 
-## One prefab's variants in a site: a MultiMeshInstance3D a surface kind of the prefab's one shared mesh, which every
-## site in reach shares and which goes when the last of them does (_inst_mesh holds it weakly; its surfaces stay in
-## memory for the next time). The glow surfaces are a mesh of their own, so they skip the shadow passes. Returns the draws.
+## One prefab's variants in a site: a MultiMeshInstance3D of the prefab's one shared mesh, which every site in reach
+## shares and which goes when the last of them does (_inst_mesh holds it weakly; its surfaces stay in memory for the
+## next time). One surface, so one draw a pass. Returns the draws.
 func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, glow_mat: Material, ups: Variant) -> int:
 	var xfs: Array = g["xfs"]
 	var buf := PackedFloat32Array()
@@ -737,58 +761,60 @@ func _instance_layer(node: Node3D, key: String, g: Dictionary, mat: Material, gl
 		buf[o + 14] = c.b
 		buf[o + 15] = 1.0                 # the vertex colour's alpha is the sky openness: never tinted
 		buf[o + 16] = float(g["wears"][i])
-	var draws := 0
-	for glow: bool in [false, true]:
-		var arrays: Array = []
-		for sf: Array in _part_arrays(key, g["pf"]):
-			if bool(sf[1]) == glow:
-				arrays.append(sf[0])
-		if arrays.is_empty():
-			continue
-		var mk := key + ("|glow" if glow else "")
-		_mutex.lock()
-		var wr: WeakRef = _inst_mesh.get(mk)
-		var mesh: ArrayMesh = wr.get_ref() if wr != null else null
-		if mesh == null:
-			mesh = ArrayMesh.new()
-			_inst_mesh[mk] = weakref(mesh)
-		_mutex.unlock()
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.use_custom_data = true
-		var bytes := 0
-		for a: Array in arrays:
-			bytes += RegionPager.arrays_bytes(a)
-		# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
-		var up_mesh := [mesh, arrays, glow_mat if glow else mat, bytes]
-		var up_inst := [mm, xfs.size(), buf, mesh, buf.size() * 4]
-		if ups == null:
-			RegionPager.upload(up_mesh)
-			RegionPager.upload(up_inst)
-		else:
-			(ups as Array).append(up_mesh)
-			(ups as Array).append(up_inst)
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Variants_%d" % node.get_child_count()
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if glow else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		node.add_child(mmi)
-		draws += arrays.size()
-	return draws
+	var solid: Variant = (g["solid"] as Array)[0]
+	if solid == null:
+		return 0
+	_mutex.lock()
+	var wr: WeakRef = _inst_mesh.get(key)
+	var mesh: ArrayMesh = wr.get_ref() if wr != null else null
+	if mesh == null:
+		mesh = ArrayMesh.new()
+		_inst_mesh[key] = weakref(mesh)
+	_mutex.unlock()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	# Every site hands the mesh's buffers over; the first upload fills it and the rest find it full.
+	var up_mesh := [mesh, [solid], mat, RegionPager.arrays_bytes(solid as Array)]
+	var up_inst := [mm, xfs.size(), buf, mesh, buf.size() * 4]
+	if ups == null:
+		RegionPager.upload(up_mesh)
+		RegionPager.upload(up_inst)
+	else:
+		(ups as Array).append(up_mesh)
+		(ups as Array).append(up_inst)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Variants_%d" % node.get_child_count()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	node.add_child(mmi)
+	return 1
 
 
-## A prefab's surfaces as mesh arrays: the ones read back, else read from its own mesh now (tools and tests, unmerged).
-func _part_arrays(key: String, pf: Dictionary) -> Array:
+## A variant's surfaces as [solid arrays or null, lit arrays or null]: the mesher's solid and swaying surfaces share a
+## material, so they are joined once and kept in the prefab's surfaces' place (merging and the stand-ins read them too).
+func _variant_arrays(key: String, pf: Dictionary) -> Array:
 	var s := _surface_arrays(key)
-	if s.is_empty() and pf.get("mesh") != null:
+	var fresh := s.is_empty() and pf.get("mesh") != null
+	if fresh:                                  # tools and tests: not read back yet
 		var m: ArrayMesh = pf["mesh"]
 		for si in m.get_surface_count():
 			s.append([m.surface_get_arrays(si), m.surface_get_name(si) == "glow"])
+	if s.size() > 2 or fresh or (s.size() == 2 and bool(s[0][1]) == bool(s[1][1])):
+		var bt := Kit.Batch.new()
+		for sf: Array in s:
+			bt.add_arrays(sf[0] as Array, Transform3D.IDENTITY, bool(sf[1]))
+		s = []
+		for bs: Array in RegionPager.batch_surfaces(bt, null, null):
+			s.append([bs[0], bs[2]])
 		_mutex.lock()
 		_surfs[key] = s
 		_mutex.unlock()
-	return s
+	var out: Array = [null, null]
+	for sf2: Array in s:
+		out[1 if bool(sf2[1]) else 0] = sf2[0]
+	return out
 
 
 ## True when every prefab of `st` has grown and been read back.
@@ -961,7 +987,8 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var dressed := st.has("dress")
 	var dbatch := Kit.Batch.new()
 	var sbatch := Kit.Batch.new()
-	var inst := {}                       # prefab key -> {pf, xfs, tints, wears}: the variants (_instance_layer)
+	var inst := {}                       # prefab key -> {solid, xfs, tints, wears}: the variants (_instance_layer)
+	var pbatch := Kit.Batch.new()        # the variants' panes at a site drawn part by part
 	var chimneys := PackedVector3Array()
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
@@ -975,14 +1002,17 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			faces.append_array(xf * door_ramp(pf))
 		if not visuals or not (pf.has("mesh") or pf.has("surfaces")):
 			continue
-		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
+		if dressed and String(p["kind"]) == "structure" and not String(p["type"]) in NO_HEARTH and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
 		if p.has("variant") and variants_on():
 			# P1 perf: a variant is an instance of its prefab's one mesh (no vertices copied), with the plot's tint and
 			# wear; grouped per prefab below.
 			var ik := part_key(p)
 			if not inst.has(ik):
-				inst[ik] = {"pf": pf, "xfs": [], "tints": [], "wears": []}
+				inst[ik] = {"solid": _variant_arrays(ik, pf), "xfs": [], "tints": [], "wears": []}
+			var lit: Variant = (inst[ik]["solid"] as Array)[1]
+			if lit != null:                     # its few lit panes join the site's one glow mesh, not a draw a house
+				(sbatch if dressed else batch if merged else pbatch).add_arrays(lit as Array, xf, true)
 			(inst[ik]["xfs"] as Array).append(xf)
 			(inst[ik]["tints"] as Array).append(p.get("tint", Color.WHITE))
 			(inst[ik]["wears"] as Array).append(float(p.get("wear", 0.0)))
@@ -1022,6 +1052,13 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var draws := 0
 	for ik2: String in inst:
 		draws += _instance_layer(node, ik2, inst[ik2], mat, glow_mat, ups)
+	if not pbatch.is_empty():
+		var pmi := MeshInstance3D.new()
+		pmi.name = "Panes"
+		pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		RegionPager.pend_mesh(pmi, RegionPager.batch_surfaces(pbatch, mat, glow_mat), ups)
+		draws += 1
+		node.add_child(pmi)
 	if dressed and visuals and not sbatch.is_empty():
 		var stmi := MeshInstance3D.new()
 		stmi.name = "Structures"
@@ -1030,7 +1067,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 		draws += ssurf.size()
 		node.add_child(stmi)
 	if dressed:
-		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys)
+		faces = SettlementDress.build(st, self, node, faces, visuals, mat, glow_mat, craft, dbatch, chimneys, ups)
 	var hedge := Kit.Batch.new() if not merged else batch
 	_boundaries(st, craft, hedge if visuals else null, faces)
 	if merged and not batch.is_empty():
@@ -1108,7 +1145,7 @@ static func _boundaries(st: Dictionary, craft: Craft, batch: Kit.Batch, faces: P
 func chimneys(st: Dictionary) -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for p: Dictionary in st["parts"]:
-		if String(p["kind"]) != "structure":
+		if String(p["kind"]) != "structure" or String(p["type"]) in NO_HEARTH:
 			continue
 		var pf := prefab(p)
 		if pf.has("top") and (pf["top"] as Vector3).is_finite():

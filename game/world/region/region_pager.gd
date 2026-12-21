@@ -177,8 +177,10 @@ var _grow: Array = []                 # prefab growths at work: [task id, key]
 var _key_part := {}                   # prefab key -> a part that needs it
 var _key_state := {}                  # prefab key -> 1 growing, 2 grown (reads queued), 3 ready (grown and read)
 var _key_t0 := {}
-const GROWERS := 1                    # prefab growths in flight (each on a high-priority thread: the pool has one
-                                      # low-priority thread on 4 cores, and a growth must never hold up a block)
+## Prefab growths in flight (each on a high-priority thread: the pool has one low-priority thread on 4 cores, and a
+## growth must never hold up a block): one on 4 to 8 threads, up to four where there are cores to spare. A city's 40
+## prefabs at 1 to 5 s each kept a first visitor waiting over a minute at one at a time.
+var growers := clampi(OS.get_processor_count() / 6, 1, 4)
 const SITE_JOBS := 2                  # site tasks in flight
 var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far stand-ins of its sites (PADS.md section 9)
 var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
@@ -790,7 +792,7 @@ func _block_task(b: Block) -> void:
 ## flora go live on their own, and each of its sites follows when the prefabs IT needs have grown.
 ##   1 prefab growths that finished queue their surface reads (one main-thread step a surface) and a step that marks
 ##     the prefab ready;
-##   2 the next prefabs to grow (GROWERS at a time) are those of the sites most needed: a site in a block that holds
+##   2 the next prefabs to grow (`growers` at a time) are those of the sites most needed: a site in a block that holds
 ##     an arrival first, then by the distance from its footprint to the nearest focus point (any number of players);
 ##     every other prefab of the valley after them (the warm-up);
 ##   3 a site task that finished is committed in one step (its node under the block's root, its body), unless its block
@@ -814,7 +816,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 			for si: int in sites_kit.surface_count(key):
 				_misc_steps.append(_step_site_read.bind(key, si))
 		_misc_steps.append(_step_key_ready.bind(key))
-	if _grow.size() < GROWERS:
+	if _grow.size() < growers:
 		var need := {}
 		for run in site_runs:
 			var d := _site_need(run, focus, first)
@@ -824,7 +826,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		var ks := need.keys()
 		ks.sort_custom(func(a: String, b: String) -> bool: return need[a] < need[b] if need[a] != need[b] else a < b)
 		for key2: String in ks:
-			if _grow.size() >= GROWERS:
+			if _grow.size() >= growers:
 				break
 			_key_state[key2] = 1
 			_key_t0[key2] = Time.get_ticks_msec()

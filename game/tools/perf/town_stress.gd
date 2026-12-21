@@ -5,7 +5,7 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 ## does, and the same people as extra towns of the SettlementCrowd), then rides a camera through the place before and
 ## after, recording every frame:
 ##   REALM_REGION=1 godot --path game --script res://tools/perf/town_stress.gd -- out=<dir> \
-##       --saves-root=<dir> --prefs-dir=<dir> [copies=8] [hour=21] [speed=6]
+##       --saves-root=<dir> --prefs-dir=<dir> [copies=8] [hour=21] [speed=6] [tiers=5]
 ## Prints TOWN_STRESS lines: what one copy adds (nodes, meshes, shadow casters, omni lights, bodies, residents), the
 ## build cost per copy (worker ms per site, main-thread ms to add it), and per ride the frame times (p50, p99, max,
 ## frames over 33 and 100 ms with where they fell), draw calls and objects drawn. Writes town_stress.json.
@@ -15,9 +15,6 @@ extends "res://world/settlement/tools/settlement_photos.gd"
 var _copies := 8
 var _hour := 21
 var _speed := 6.0
-## variants=1: the copies' buildings as variants (requests/worldgen.md): instances of the original's prefab meshes,
-## each with a slight tint, instead of batched copies of their vertices.
-var _variants := false
 var _rows: Array = []
 
 
@@ -27,8 +24,8 @@ func _run() -> void:
 			_copies = clampi(int(a.get_slice("=", 1)), 0, 24)
 		elif a.begins_with("hour="):
 			_hour = int(a.get_slice("=", 1))
-		elif a == "variants=1":
-			_variants = true
+		elif a.begins_with("tiers="):            # a real town, city (4), metropolis (5) or capital (6) as the original
+			SettlementPlanner.tool_tiers = Array(a.get_slice("=", 1).split(",")).map(func(x: String) -> int: return x.to_int())
 		elif a.begins_with("speed="):
 			_speed = float(a.get_slice("=", 1))
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -89,6 +86,9 @@ func _run() -> void:
 	# Stand in the town, wait for its blocks, then count what the original is made of.
 	world.teleport_player(rider, Vector3(c.x, world.ground_y_at(c.x, c.y) + 0.3, c.y))
 	await _until(func() -> bool: return rg.collision_live(c.x, c.y), 60.0)
+	var tg := Time.get_ticks_msec()
+	await _until(func() -> bool: return sites_live(rg, c, radius + 60.0), 400.0)
+	print("TOWN_STRESS the whole town stood %.1f s after its ground (%d prefabs of the valley grown)" % [(Time.get_ticks_msec() - tg) / 1000.0, rg._key_state.size()])
 	await _seconds(3.0)
 	lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(c.x, world.ground_y_at(c.x, c.y), c.y),
 		"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
@@ -122,22 +122,6 @@ func _run() -> void:
 		var dy := world.ground_y_at(c.x + off.x, c.y + off.y) - world.ground_y_at(c.x, c.y)
 		var out: Array = []
 		out.resize(sites.size())
-		var bsites := sites
-		if _variants:
-			bsites = []
-			for st0: Dictionary in sites:
-				var st1 := st0.duplicate()
-				var parts: Array = []
-				for pr: Dictionary in st0["parts"]:
-					var p1 := pr.duplicate()
-					if String(pr["kind"]) == "structure":
-						p1["variant"] = 0
-						var h := float(RealmRng.hash_string("%s%d" % [String(pr["id"]), k]) % 1000) / 1000.0
-						p1["tint"] = Color.from_hsv(0.08, 0.04, 0.94 + 0.12 * h)
-						p1["wear"] = h
-					parts.append(p1)
-				st1["parts"] = parts
-				bsites.append(st1)
 		var tw0 := Time.get_ticks_usec()
 		# One worker task for the copy's sites, as the pager builds a block (the meshers inside use the pool too: a
 		# group of builds waited on from the main thread can starve them). The main thread keeps drawing meanwhile.
@@ -145,7 +129,7 @@ func _run() -> void:
 		var glow := world.overworld.glow_material()
 		var task := WorkerThreadPool.add_task(func() -> void:
 			for i in sites.size():
-				out[i] = rg.sites_kit.build(bsites[i], true, mat, glow), false, "town stress sites")
+				out[i] = rg.sites_kit.build(sites[i], true, mat, glow), false, "town stress sites")
 		while not WorkerThreadPool.is_task_completed(task):
 			await process_frame
 		WorkerThreadPool.wait_for_task_completion(task)
@@ -294,7 +278,7 @@ static func _tally(n: Node, t: Dictionary) -> void:
 			t["casters"] += 1
 	elif n is MultiMeshInstance3D:
 		t["multimesh"] += 1
-		if String(n.name) == "Variants":
+		if String(n.name).begins_with("Variants"):
 			t["variant_instances"] = int(t.get("variant_instances", 0)) + (n as MultiMeshInstance3D).multimesh.instance_count
 		if (n as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			t["casters"] += 1
