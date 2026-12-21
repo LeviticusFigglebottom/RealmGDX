@@ -127,6 +127,12 @@ func _tt01(u: Object) -> void:
 	var p1 := Story.stage_of(st3, "plenty")
 	Story.step(st3, 3, [], [], t + 7 * DAY)
 	u.check(p1 == "easing" and Story.stage_of(st3, "plenty") == "", "TT01 plenty eases, then drops (no over)", p1)
+	var st5 := {}
+	Story.step(st5, 3, ["plenty", "war"], [], t)
+	var live1: Array = Story.live_matters(st5, t + 3 * DAY).map(func(m): return m.reason)
+	var live2: Array = Story.live_matters(st5, t + 11 * DAY).map(func(m): return m.reason)
+	u.check("plenty" in live1 and not ("plenty" in live2) and "war" in live2,
+		"TT01 plenty that lasts settles into ordinary life (live matters), a war does not", [live1, live2])
 	var ms: Array = Story.matters({"m": {"war": {"st": "here", "at": t, "from": t}, "siege": {"st": "here", "at": t, "from": t},
 		"hunger": {"st": "coming", "at": t, "from": t}, "fire": {"st": "over", "at": t, "from": t}}}, t)
 	u.check(String(ms[0].reason) == "siege" and String(ms[1].reason) == "war" and String(ms[2].reason) == "hunger" and String(ms[3].reason) == "fire",

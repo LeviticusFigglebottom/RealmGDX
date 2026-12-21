@@ -29,6 +29,7 @@ const NAME_PATHS := [
 	"place.settlement", "place.ruler", "place.faction", "place.landmark", "place.region",
 	"situation.subject", "situation.place", "situation.giver", "situation.rival", "situation.solver",
 	"price.dear_place", "politics.enemy", "politics.plotter", "route.landmark",
+	"town.settlement", "town.realm", "town.ruler", "town.enemy", "town.loss",
 ]
 const _NON_NAME_FIRST := ["The", "A", "An", "My", "Our", "Your", "His", "Her", "Their", "Some"]
 const MAX_DEPTH := 14

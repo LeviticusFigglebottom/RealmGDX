@@ -57,6 +57,7 @@ var log: Array = []                     # every deed recorded here (tests, capti
 var store_seed := 0
 var _granary_cache: Dictionary = {}     # damage state -> result
 var _purse_base: Dictionary = {}        # player_slot -> the purse (cp) last written into the player's Person wealth
+var _recent_barks: Dictionary = {}     # slot -> the last town barks said in its hearing (presentation, not saved)
 var _purse_store := 0                   # instance id of the store `_purse_base` belongs to (a load or a rebuild resets it)
 
 
@@ -201,16 +202,24 @@ func _update_town_story(sid: int, row: Dictionary, at_war: bool, tp: Dictionary)
 
 ## The notice board posts a turn in the town's troubles (TownTalk town.notice.*), as the realm's heralds do.
 const MAX_TOWN_NOTICES := 2
+const REPOST_DAYS := 7
 
 
 func _post_town_notice(reason: String, stage: String) -> void:
 	var bd: Variant = session.get(&"quest_board")
 	if not (bd is Object) or bd == null or dialogue == null:
 		return
-	var n: Dictionary = Talk.notice(store, dialogue.grammar, reason, stage, int(store.tick) ^ reason.hash())
+	# a matter that flickers back (plenty around its line, unrest at its edge) is posted once a week at most
+	var now := int(store.tick)
+	var posted: Dictionary = store.town_story.get("posted", {})
+	var pk := "%s:%s" % [reason, stage]
+	if posted.has(pk) and now - int(posted[pk]) < REPOST_DAYS * Story.DAY:
+		return
+	var n: Dictionary = Talk.notice(store, dialogue.grammar, reason, stage, now ^ reason.hash())
 	if n.is_empty():
 		return
-	var now := int(store.tick)
+	posted[pk] = now
+	store.town_story["posted"] = posted
 	var procs: Array = (bd as Object).get(&"proclamations")
 	procs.push_front({"quest_id": "town:%s:%s:%d" % [reason, stage, now], "kind": "town", "source": "town",
 		"title": String(n.title), "text": String(n.text), "tick": now, "date": _ChronicleFormat.format_calendar_tick(now),
@@ -239,22 +248,41 @@ const TOWN_BARK_CHANCE := {"here": 0.6, "coming": 0.45, "easing": 0.4, "over": 0
 ## of their work instead (TOWN_BARK_CHANCE) or has no line short enough. `key` is the resident's key; a drawn resident
 ## with no Person in Belorgard's store says nothing here.
 func town_bark(slot: int, key: String, max_chars: int = 40) -> String:
+	return String(town_bark_line(slot, key, max_chars).get("text", ""))
+
+
+## town_bark with what was said: {text, symbol, reason, stage, deed} or {}.
+## No bark is said again while it is among the slot's last RECENT_BARKS town barks.
+const RECENT_BARKS := 16
+
+
+func town_bark_line(slot: int, key: String, max_chars: int = 40) -> Dictionary:
 	if store == null or max_chars < 8:
-		return ""
+		return {}
 	var speaker := int(store.person_by_key(StringName(key)))
 	if speaker == 0 or (int(store.persons[speaker].flags) & E.P_ALIVE) == 0:
-		return ""
-	var ms: Array = Story.matters(store.town_story, int(store.tick))
+		return {}
+	var ms: Array = Story.live_matters(store.town_story, int(store.tick))
 	var top := String((ms[0] as Dictionary).stage) if not ms.is_empty() else ""
 	var roll := RealmRng.draw_f01(store_seed, speaker, RealmRng.STREAM_CNT_TEXT, int(store.tick), 0x70)
 	if roll >= float(TOWN_BARK_CHANCE.get(top, 0.15)):
-		return ""
+		return {}
 	var pid := person_of(slot)
 	var mem: Object = dialogue.memory(pid) if dialogue != null and pid != 0 else null
 	if mem != null:
 		mem.set_day(int(store.day_of(store.tick)))
-	var tl: Dictionary = Talk.line(store, dialogue.grammar, speaker, pid, "bark", int(store.tick) * 7919 + speaker, mem, {}, max_chars)
-	return String(tl.get("text", ""))
+	var recent: Array = _recent_barks.get(slot, [])
+	for k in 4:
+		var tl: Dictionary = Talk.line(store, dialogue.grammar, speaker, pid, "bark", int(store.tick) * 7919 + speaker + k * 104729, mem, {}, max_chars)
+		var text := String(tl.get("text", ""))
+		if text == "" or text in recent:
+			continue
+		recent.append(text)
+		if recent.size() > RECENT_BARKS:
+			recent.pop_front()
+		_recent_barks[slot] = recent
+		return tl
+	return {}
 
 
 ## A line about the town's troubles from the Person `speaker` to `slot`'s player (TownTalk; purpose "bark",

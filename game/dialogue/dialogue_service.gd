@@ -578,10 +578,10 @@ func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void
 		memory(player_id).mark_told(npc, int(r.event))
 
 
-## True when the town has a trouble to talk of (TownStory: a matter coming, here, easing or lately over).
+## True when the town has a trouble to talk of (TownStory.live_matters: coming, here, easing or lately over).
 func _town_troubled() -> bool:
 	var st: Variant = store.get(&"town_story")
-	return st is Dictionary and not ((st as Dictionary).get("m", {}) as Dictionary).is_empty()
+	return st is Dictionary and not TownStory.live_matters(st, int(store.tick)).is_empty()
 
 
 ## "How are things here?": the matter this speaker cares most about, then what they know the player did about it.

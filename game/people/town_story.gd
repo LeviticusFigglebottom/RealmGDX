@@ -118,6 +118,14 @@ static func matters(state: Dictionary, tick: int) -> Array:
 
 
 const STAGES_ORDER := [HERE, COMING, EASING, OVER]
+## Plenty or want that has lasted this long is ordinary life: the town goes back to its quiet talk.
+const SETTLED_DAYS := 10
+
+
+## The matters the town still talks of: matters() without plenty or want that has settled in (SETTLED_DAYS).
+static func live_matters(state: Dictionary, tick: int) -> Array:
+	return matters(state, tick).filter(func(m: Dictionary) -> bool:
+		return not (String(m.reason) in NO_LINGER and String(m.stage) == HERE and int(m.days) >= SETTLED_DAYS))
 
 
 static func _sev(r: String) -> int:

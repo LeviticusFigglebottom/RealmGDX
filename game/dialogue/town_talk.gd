@@ -6,7 +6,8 @@ extends RefCounted
 ## info) and realises theme grammar symbols; it never changes sim state.
 ##
 ## Symbols (data/themes/<theme>/dialogue/town.json; the symbol name is the line's localisation key):
-##   town.<reason>.<stage>         what a person says of it (barks, greetings, the "How are things?" topic)
+##   town.<reason>.<stage>         what a person says of it (greetings, the "How are things?" topic)
+##   town.bark.<reason>.<stage>    a short shout of it for a caption (town.bark.quiet in a quiet town)
 ##   town.price.<reason>           a shopkeeper on what it does to prices (town.price.quiet when nothing is wrong)
 ##   town.notice.<reason>.<stage>  the notice board's posting
 ##   town.deed.<key>               a remark on what the player did about it (fought_fire, brought_grain, rebuilt,
@@ -15,6 +16,7 @@ extends RefCounted
 ## Lines carry voice tags (voice.json: traits, mood, opinion of the player, role) and `when` predicates on the
 ## context below, so a timid baker and a bold guard say different things about the same siege.
 ##
+## The town talks of TownStory.live_matters: plenty or want that has lasted SETTLED_DAYS is ordinary life again.
 ## Who speaks of what: each speaker weighs the town's matters by stage (here over coming over easing over over), by
 ## how bad it is, by what their role cares about (a guard about the siege, a merchant about hunger), by temper (the
 ## timid speak of what is coming, the bold of what is here) and by their losses (kin dead in the last LOSS_DAYS).
@@ -54,7 +56,7 @@ const DEED_FOR := {
 
 ## The matter `speaker` would talk about now ({} when the town has none): {reason, stage, days, since}.
 static func pick_matter(store: Object, speaker: int, seed: int) -> Dictionary:
-	var ms: Array = Story.matters(store.town_story, int(store.tick))
+	var ms: Array = Story.live_matters(store.town_story, int(store.tick))
 	if ms.is_empty():
 		return {}
 	var p: Dictionary = store.persons.get(speaker, {})
@@ -220,7 +222,8 @@ static func line(store: Object, grammar: Object, speaker: int, player: int, purp
 		return {}
 	var ctx: Dictionary = Ctx.bark_ctx(store, speaker, player, overrides)
 	ctx["town"] = town_ctx(store, speaker, matter, deed)
-	var opts := {"address": false, "quirk_tics": false}
+	# a shout is said plainly: the voice picks the line (tags), no hedge or oath is wrapped round it
+	var opts := {"address": false, "quirk_tics": false, "transforms": purpose != "bark"}
 	if memory != null:
 		opts["memory"] = memory
 	# A caption has room for so many characters (AmbientBarkGate max_chars): try a few draws for one that fits.

@@ -116,8 +116,8 @@ func _first_sight(hearer: int, sid: int) -> void:
 func _idle_symbol(sid: int) -> String:
 	var role := String(store.token(int(store.persons[sid].role)))
 	var st: Variant = store.get(&"town_story")
-	if st is Dictionary and not ((st as Dictionary).get("m", {}) as Dictionary).is_empty():
-		var ms: Array = TownStory.matters(st, int(store.tick))
+	var ms: Array = TownStory.live_matters(st, int(store.tick)) if st is Dictionary else []
+	if not ms.is_empty():
 		var r := R.Local.new(sid ^ R.hash_str("town") ^ int(t))
 		if r.unit() < float(TOWN_IDLE.get(String((ms[0] as Dictionary).stage), 0.0)):
 			return TOWN_SYMBOL

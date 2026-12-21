@@ -9,7 +9,8 @@ extends SceneTree
 ##   TV5 the player fought the fire (an Extinguish deed with witnesses): a witness remarks on it
 ##   TV6 thirty days on the ruins still stand and are still talked of; by day 150 the ruins are "over" or gone and
 ##       the board has posted the turn
-##   TV7 a quiet run never barks about a trouble (only quiet talk)
+##   TV7 a quiet run never barks about a trouble (only quiet talk or its good times), and once the good times have
+##       lasted (TownStory.SETTLED_DAYS) its barks are the quiet talk again
 ##   TV8 same seed, same fire: the same story (deterministic)
 ##   godot --headless --path game --script res://scenes/valley/tests/test_valley_town_voices.gd   (exit = failures)
 
@@ -35,9 +36,9 @@ static func _barks(dl: ValleyDeeds, hours: int, max_chars: int = 36) -> Array:
 	for h in hours:
 		for m in 6:
 			for k: String in KEYS:
-				var t := dl.town_bark(0, k, max_chars)
-				if t != "":
-					out.append(t)
+				var t := dl.town_bark_line(0, k, max_chars)
+				if not t.is_empty():
+					out.append([String(t.symbol), String(t.text)])
 			dl.advance_minutes(10)
 	return out
 
@@ -71,8 +72,9 @@ func _go() -> void:
 		quit(u.finish())
 		return
 	var qs: Array = q.start_story
-	u.check(qs.all(func(m): return String(m[0]) in ["plenty", "want"]) and int(q.start_procs) == int(q.get("start_procs", 0)),
-		"TV1 a quiet start has no trouble in its story", qs)
+	var hard_posts := (q.day1_procs as Array).filter(func(p): return String(p.get("reason", "")) in Story.HARD or String(p.get("reason", "")) == "ruins")
+	u.check(qs.all(func(m): return String(m[0]) in ["plenty", "want"]) and hard_posts.is_empty(),
+		"TV1 a quiet start has no trouble in its story and no trouble on the board", [qs, hard_posts])
 	var fs: Array = f.day1_story
 	var here := fs.filter(func(m): return String(m[0]) in ["fire", "ruins"] and String(m[1]) == "here")
 	u.check(not here.is_empty(), "TV2 within a day the fire or its ruins are 'here' in the town's story", fs)
@@ -85,16 +87,16 @@ func _go() -> void:
 	# TV3
 	var dl: ValleyDeeds = f.dl
 	var fb: Array = f.barks
-	var trouble_lines := {}
-	var quiet_lines := {}
-	for sym: String in dl.dialogue.grammar.symbols:
-		if sym.begins_with("town.bark."):
-			for fr: Dictionary in dl.dialogue.grammar.symbols[sym]:
-				(quiet_lines if sym == "town.bark.quiet" else trouble_lines)[String(fr.t)] = true
-	var about := fb.filter(func(t): return trouble_lines.has(t))
-	var too_long := fb.filter(func(t): return String(t).length() > 36)
+	var about := fb.filter(func(b): return String(b[0]).begins_with("town.bark.fire.") or String(b[0]).begins_with("town.bark.ruins."))
+	var too_long := fb.filter(func(b): return String(b[1]).length() > 36)
+	var texts := fb.map(func(b): return String(b[1]))
+	var repeats := 0
+	for i in texts.size():
+		if texts.slice(maxi(0, i - 16), i).has(texts[i]):
+			repeats += 1
 	u.check(about.size() >= 5, "TV3 passers-by bark about the fire (%d of %d barks in 6 hours)" % [about.size(), fb.size()], about.slice(0, 6))
 	u.check(too_long.is_empty(), "TV3 every bark fits the caption strip", too_long)
+	u.check(repeats == 0, "TV3 no bark comes back within the last sixteen", repeats)
 	var short := 0
 	for k: String in KEYS:
 		if dl.town_bark(0, k, 7) != "":
@@ -121,32 +123,43 @@ func _go() -> void:
 	u.check(heard != "", "TV5 a witness remarks that the player fought the fire", heard)
 	# TV6
 	var s: ValleySession = f.s
+	var posted := {}      # every town posting seen, day by day (the board keeps only its newest few)
 	for d in range(2, 31):
 		dl.advance_minutes(24 * 60)
+		for p: Dictionary in _town_procs(s):
+			posted[String(p.quest_id)] = [String(p.reason), String(p.stage)]
 	var d30 := Story.matters(dl.store.town_story, int(dl.store.tick)).map(func(m): return [m.reason, m.stage])
 	u.check(d30.any(func(m): return String(m[0]) == "ruins" and String(m[1]) == "here"), "TV6 thirty days on the ruins are still here", d30)
 	for d in range(31, 151):
 		dl.advance_minutes(24 * 60)
+		for p: Dictionary in _town_procs(s):
+			posted[String(p.quest_id)] = [String(p.reason), String(p.stage)]
 	var d150 := Story.matters(dl.store.town_story, int(dl.store.tick)).map(func(m): return [m.reason, m.stage])
 	var ruins_now := Story.stage_of(dl.store.town_story, "ruins")
-	var turned := _town_procs(s).filter(func(p): return String(p.get("reason", "")) == "ruins" and String(p.get("stage", "")) in ["easing", "over"])
+	var turned := posted.values().filter(func(p): return String(p[0]) == "ruins" and String(p[1]) in ["easing", "over"])
 	u.check(ruins_now in ["", "over", "easing"] and ruins_now != "here", "TV6 by day 150 the ruins are rebuilt (stage '%s')" % ruins_now, d150)
-	u.check(not turned.is_empty() or ruins_now == "", "TV6 the board posted the turn", _town_procs(s).map(func(p): return [p.reason, p.stage]))
+	u.check(turned.size() >= 2, "TV6 the board posted the turn: the rebuilding easing, then over", posted.values())
 	# TV7
 	var qb: Array = q.barks
-	var q_trouble := qb.filter(func(t): return trouble_lines.has(t) and not quiet_lines.has(t))
-	var q_quiet := qb.filter(func(t): return quiet_lines.has(t))
-	var plenty_ok := q_trouble.all(func(t): return _is_symbol_line(dl, t, ["town.bark.plenty.here", "town.bark.plenty.easing", "town.bark.want.here", "town.bark.want.easing"]))
-	u.check(plenty_ok and not qb.is_empty(), "TV7 a quiet run barks only of quiet or plenty", [q_trouble.slice(0, 4), q_quiet.size()])
+	var ok_syms := ["town.bark.quiet", "town.bark.plenty.here", "town.bark.plenty.easing", "town.bark.want.here", "town.bark.want.easing"]
+	var q_trouble := qb.filter(func(b): return not (String(b[0]) in ok_syms))
+	u.check(q_trouble.is_empty() and not qb.is_empty(), "TV7 a quiet run barks only of quiet or plenty", [q_trouble.slice(0, 4), qb.slice(0, 4)])
+	var qdl: ValleyDeeds = q.dl
+	for d in 12:
+		qdl.advance_minutes(24 * 60)
+	var later: Array = _barks(qdl, 3)
+	u.check(not later.is_empty() and later.all(func(b): return String(b[0]) == "town.bark.quiet"),
+		"TV7 twelve days of good times on, the town is back to its quiet talk", later.slice(0, 6))
+	var raw: Array = []
+	for k in 20:
+		raw.append(String(load("res://dialogue/town_talk.gd").line(qdl.store, qdl.dialogue.grammar, qdl.person_by_key("vela_loom"), 0, "bark", 50 + k, null, {}, 36).get("text", "")))
+	var raw_rep := 0
+	for i in raw.size():
+		if raw.slice(maxi(0, i - 16), i).has(raw[i]):
+			raw_rep += 1
+	u.check(raw_rep > 0, "TV3 planted: without the ring, twenty quiet barks repeat", raw_rep)
 	# TV8
 	var f2 := _run(true)
 	u.check(str(f2.day1_story) == str(f.day1_story) and str(f2.barks) == str(f.barks), "TV8 the same fire gives the same story and barks")
 	quit(u.finish())
 
-
-static func _is_symbol_line(dl: ValleyDeeds, text: String, syms: Array) -> bool:
-	for sym: String in syms:
-		for fr: Dictionary in dl.dialogue.grammar.symbols.get(sym, []):
-			if String(fr.t) == text:
-				return true
-	return false
