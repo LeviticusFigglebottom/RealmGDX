@@ -1,14 +1,17 @@
 extends SceneTree
 ## docs/VISION.md section 2.1 and P6/P10 in the walked town: Belorgard's people (ValleyPeople, the PersonStore the
 ## valley runs) over 60 days of their own lives, with and without one deed of the player's on day 3.
-##   VV1  moods stay in a living band every noon from day 3: the town's mean mood within [-40, 60], moods spread
+##   VV1  in a quiet town (no war, siege, famine or fire) moods stay in a living band every noon from day 3: the town's mean mood within [-40, 60], moods spread
 ##        (standard deviation >= 5), at most a quarter of people at an extreme (|mood| >= 95)
 ##   VV2  no stall: the town's mean mood moves from one noon to the next on at least a third of the days
 ##   VV3  memory is bounded and alive: nobody holds more facts than their cap (notables 32, others 12), and people
 ##        learn new facts over the 60 days (rumours travel)
-##   VV4  the player is remembered, in proportion: a petty theft on day 3 leaves at least two of its three witnesses
-##        thinking worse of the player on day 60 than in the same town without it (by 30 or more on the permille
-##        opinion scale), and none of them hates the player outright for it (above -500)
+##   VV4  the player is remembered, in proportion, and a petty grudge fades (owner decision 2026-12-21): a theft on
+##        day 3 leaves at least two of its three witnesses colder toward the player on day 60 than in the same town
+##        without it (by 30 or more on the permille opinion scale), none hates the player for it (above -500), and
+##        each witness's grudge has faded by at least a quarter since day 4
+##   VV6  big deeds stay: after a killing on day 3, every witness on day 60 still holds at least half of the
+##        opinion they formed on day 4
 ##   VV5  no blow-up: on day 60 the town's mean mood differs from the town without the theft by at most 15
 ##   godot --headless --path game --script res://tests/world/test_valley_vitality.gd   (exit = failures)
 
@@ -59,7 +62,7 @@ static func _sd(a: Array[float]) -> float:
 
 ## Runs one town for DAYS days; with `theft` the player lifts a purse in front of three people on day 3.
 ## {means, sds, extremes, max_over_cap, facts_start, facts_end, witnesses, opinions_end, mean_end}
-func _run(theft: bool) -> Dictionary:
+func _run(theft: bool, deed_kind := "Theft", magnitude := 0.6) -> Dictionary:
 	var s: Object = ValleyPeople.build(SEED, START)
 	var player: int = s.player_join(0, "Wynn Ashby", {"location": s.venue})
 	var ids := _residents(s, player)
@@ -73,7 +76,7 @@ func _run(theft: bool) -> Dictionary:
 	for day in DAYS:
 		s.advance_to(START + (day + 1) * 1440 - 6 * 60)   # noon of the next day
 		if theft and day == 2 and victim != 0:
-			s.submit_deed(W.deed("Theft", player, [victim], s.venue, 0.6, wit, 2, [5, 0], 0, "purse"))
+			s.submit_deed(W.deed(deed_kind, player, [victim], s.venue, magnitude, wit, 2, [5, 0] if deed_kind == "Theft" else [0, 0], 0, "purse" if deed_kind == "Theft" else ""))
 			s.advance_ticks(1)
 		var m := _moods(s, ids)
 		(out.means as Array).append(_mean(m))
@@ -106,6 +109,7 @@ func _go() -> void:
 	var u = U.new("valley_vitality")
 	var a := _run(false)
 	var b := _run(true)
+	var c := _run(true, "Kill", 1.0)
 	for d in [2, 3, 4, 6, 10, 20, 40, 59]:
 		print("  witnesses' opinion of the player (permille), day %d: %s (no theft: %s)" % [d + 1, str(b.op_days[d]), str(a.op_days[d])])
 	var band_ok := true
@@ -132,8 +136,17 @@ func _go() -> void:
 		if int(b.opinions_end[i]) <= int(a.opinions_end[i]) - 30:
 			lower += 1
 	var worst_op: int = (b.opinions_end as Array).min() if not (b.opinions_end as Array).is_empty() else 0
-	u.check((b.witnesses as Array).size() == 3 and lower >= 2 and worst_op > -500,
-		"VV4: two months on, %d of 3 witnesses still think worse of the thief, none hates them (permille %s vs %s)" % [lower, str(b.opinions_end), str(a.opinions_end)])
+	var faded := true
+	for i in (b.witnesses as Array).size():
+		if absi(int(b.opinions_end[i])) * 4 > absi(int(b.op_days[3][i])) * 3:
+			faded = false
+	u.check((b.witnesses as Array).size() == 3 and lower >= 2 and worst_op > -500 and faded,
+		"VV4: two months on, %d of 3 witnesses still think worse of the thief, none hates them, the grudge fades (permille day 4 %s, day 60 %s)" % [lower, str(b.op_days[3]), str(b.opinions_end)])
 	u.check(absf(float(b.mean_end) - float(a.mean_end)) <= 15.0,
 		"VV5: one theft leaves the town's mood within 15 of the town without it (%.1f vs %.1f)" % [float(b.mean_end), float(a.mean_end)])
+	var held := (c.witnesses as Array).size() == 3
+	for i in (c.witnesses as Array).size():
+		if absi(int(c.opinions_end[i])) * 2 < absi(int(c.op_days[3][i])) or int(c.op_days[3][i]) >= 0:
+			held = false
+	u.check(held, "VV6: a killing is still held two months on (permille day 4 %s, day 60 %s)" % [str(c.op_days[3]), str(c.opinions_end)])
 	quit(u.finish())
