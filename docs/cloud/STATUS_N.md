@@ -9,7 +9,7 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | reach audit | `claude/cloud-n-reach` | - | in progress (subagent) | - | - |
 | 1 land (farm, livestock, hunt, fish, mine) | `claude/cloud-n-land` | `9e004670` | part done, awaiting integration merge | e2e 45/45, unit 17/17 (4 planted faults), lints 0, save_audit OK, mod_lint 169/169 after registry fix; full data_tools_ci rerun pending at integration | mill race (-99,27) at 18:00 New Journey: buy rod, cast; farm strip (101,32), pen gate (120,22) by day; quarry face (15,-144); produce buyer at market cross: sell fish twice, "(glutted)", recovers after 2 nights |
 | 2 needs (off/light/full) | `claude/cloud-n-needs` | `4e3c5a30` | part done, merged into `claude/cloud-n-all` (`f6cb6416`) | e2e 16/16, unit 9/9 (planted faults), data_tools_ci 70/70, overhaul OK, lints 0 | Needs: Full, green after ~12 game h: HUD "Hungry · Thirsty"; well (-8.5,6.5) prompt; Flagon serving hatch card beside the door; Edyth's step (-22.5,11.5) with Swamp Ague (drink at the cove first); day 2-3 a coughing resident |
-| 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | `f9acb29c` | WIP pushed | - | - |
+| 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | `3ffe256d` | part done, merged into `claude/cloud-n-all` | e2e 60/60, unit 22/22 (7 planted save faults + bad sleep length), lints 0, overhaul OK, mod_lint OK after registry entry | walk south past Harrow's Stable: land agent's table ~(9,2.5,50), plot ~(15,2.25,55); pick Shopfront and photograph each stage at morning (plinth, half walls, walls to plate, finished townhouse); door at night; counter after a day's trade; check no float/sink, faces road, material matches town |
 | 4 family, pets, tavern games | `claude/cloud-n-family` | `fe034cf8` | WIP pushed | - | - |
 | 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | `43ec54b7` | WIP pushed | - | - |
 
@@ -33,7 +33,7 @@ built from plans on the player's own land outside town and reuses whatever X lan
   Baseline `data_tools_ci.sh` and `overhaul_checks_ci.sh` running on the base to separate pre-existing failures.
 - 21:35 UTC baseline on `c416fbbc`: `data_tools_ci.sh` 70/70, `overhaul_checks_ci.sh` OK (report-only). INBOX_N unchanged.
   All five parts have pushed work in progress (commits in the table).
-- 21:45 UTC part land done (`ValleyLand`, `game/scenes/valley/n/valley_land.gd`; data `data/ai/land.json`): six interact places
+- 21:40 UTC part land done (`ValleyLand`, `game/scenes/valley/n/valley_land.gd`; data `data/ai/land.json`): six interact places
   (mill-race fishing, rented strip, goat pen, quarry face, hunting ground, produce buyer), tools bought, time and
   stamina costs on the living clock, stocks that refill daily, sales discount the Belorgard price up to 30% within
   `economy.price_band` and ease back by half a day. Save section `valley_land` (ECON, mixed). Shared-file hooks:
@@ -42,7 +42,7 @@ built from plans on the player's own land outside town and reuses whatever X lan
   not reach the Chronicle economy (valley-side discount); mining/hunting are card actions, not the voxel dig/stalk sims;
   eggs/milk sell as the one animal-food good. `test_valley_mounts` perf gate 128.9 us > 100 us under load ~11 with
   five Godots running (HorseBody only); to recheck on an idle box at integration.
-- 22:20 UTC part needs done (`ValleyNeeds`, `game/scenes/valley/n/`): with Needs: Full, drain on the living clock
+- 21:50 UTC part needs done (`ValleyNeeds`, `game/scenes/valley/n/`): with Needs: Full, drain on the living clock
   only (exertion averaged; weather and night set warmth), bounded stamina-regen effect 0.5-1.25 (never downs or kills),
   HUD condition-line readout only when a need matters, village well, river (unclean, may give Swamp Ague), Flagon
   serving hatch (meal, ale, room), healer Matron Edyth Barrow (remedies via `cure_disease`), one bounded fever per
@@ -54,4 +54,15 @@ built from plans on the player's own land outside town and reuses whatever X lan
   **Found, outside N:** crossing midnight on the living clock appears to move the Chronicle a further day
   (`ValleySession._on_p5_day` -> `advance_world_days` -> `m13_session.advance_ticks`, `valley_session.gd` ~1952).
   Not changed; N's drains use the clock's own minutes.
-- 22:20 UTC `claude/cloud-n-all` = base + land + needs (conflicts only in the two append points, both kept).
+- 21:50 UTC `claude/cloud-n-all` = base + land + needs (conflicts only in the two append points, both kept).
+- 22:15 UTC part home done (`ValleyHomestead`, data `data/progression/homestead_live.json`): land agent's table south
+  of town sells a plot (120), plan board (cottage/workshop/shopfront), materials carried or bought at the market,
+  builders paid per stage, four stages over days, the house drawn from the town's own house grammar and cut at each
+  stage's height (solid from walls on), furnishing at the door, sleep in own bed (free, autosave), a shop (bakehouse,
+  produce stall, tool shop) priced within `economy.price_band`, selling within the settlement's Chronicle demand,
+  upkeep, takings; residents remark on the build and prices. Save `valley_homestead` (TRVL). Fixed a real bug in
+  `valley_sim_command_router.gd:842`: `business_withdraw` paid out but emptied a copy of the till (takings repeatable).
+  Edited `game/livelihoods/homestead_business.gd` (3 plot plans, 2 setters) and `game/surfaces/valley_surfaces.gd`
+  (`rest_at_home`). Integration: own bed and plot camping now call `ValleyNeeds.after_sleep`.
+  Open: interior not walkable (door is an interact point); house voxels appear ~2 s late after a stage/load (worker
+  thread); staff hiring not offered; smithy day labour only from >2.6 m (stables card takes the key at the anvil).
