@@ -5,9 +5,10 @@ extends Node3D
 ## FullNeedsDiseaseSim (game/livelihoods/full_needs_disease.gd, LivelihoodsSession.needs_disease) holds the player's
 ## hunger, thirst, fatigue, warmth and diseases and saves with the journey. This node is what makes them a part of
 ## walking Belorgard:
-##   - the drain follows the game clock: every move of the Chronicle (1 tick = 1 game minute: the living clock's
-##     hourly steps, a night's sleep, time inside the Flagon) is drained in game hours, with the exertion the player
-##     showed since the last move (sprinting, swimming, fighting) and the weather's warmth, rain and the hearth;
+##   - the drain follows the game clock: every move the LivingClock makes (`chronicle_advanced`; 1 tick = 1 game
+##     minute: its hourly steps, a night's sleep, time inside the Flagon) is drained in game hours, with the exertion
+##     the player showed since the last move (sprinting, swimming, fighting) and the weather's warmth, rain and the
+##     hearth. Moves of the Chronicle made by anyone else are left alone, as the clock itself leaves them;
 ##   - effects are felt and bounded: the hero's stamina regenerates slower (never below EFFECT_FLOOR of normal);
 ##     nothing here downs or kills (hunger, thirst and fatigue alone never do);
 ##   - a short readout joins the HUD's condition line only when a need matters (hud_parts);
@@ -96,7 +97,8 @@ var remarks_said := 0
 var restored_echo: Dictionary = {}
 
 var _points: Dictionary = {}       # id -> {pos: Vector3, kind: String}
-var _last_tick: Dictionary = {}    # slot -> chronicle tick drained to
+var _pending_min := 0              # game minutes the living clock moved since the last drain
+var _clock: Node = null
 var _exert_sum: Dictionary = {}    # slot -> sum(exertion * dt)
 var _exert_t: Dictionary = {}      # slot -> sum(dt)
 var _near_sick: Dictionary = {}    # slot -> true when near a sick resident since the last drain
@@ -172,7 +174,14 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		if ad.load_seq != _seen_load:
 			_seen_load = ad.load_seq
 			apply_restored(ad.take_restored())
-	_last_tick.clear()        # a load or a new world: drain from now, never across the jump
+	_pending_min = 0          # a load or a new world: drain from now, never across the jump
+	var lc: Variant = host.get("living_clock") if host != null else null
+	if lc is Node and is_instance_valid(lc) and (lc as Node).has_signal(&"chronicle_advanced"):
+		if _clock != null and is_instance_valid(_clock) and _clock != lc and _clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
+			_clock.disconnect(&"chronicle_advanced", _on_clock_advanced)
+		_clock = lc as Node
+		if not _clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
+			_clock.connect(&"chronicle_advanced", _on_clock_advanced)
 	_exert_sum.clear()
 	_exert_t.clear()
 	_place_points()
@@ -208,6 +217,8 @@ func _exit_tree() -> void:
 	if ad != null:
 		ad.capture_shared = Callable()
 	_restore_regen_all()
+	if _clock != null and is_instance_valid(_clock) and _clock.is_connected(&"chronicle_advanced", _on_clock_advanced):
+		_clock.disconnect(&"chronicle_advanced", _on_clock_advanced)
 	if _card != null and is_instance_valid(_card):
 		_card.dismiss()
 	_clear_prompt()
@@ -228,10 +239,7 @@ func _process(dt: float) -> void:
 	if a == null:
 		return
 	_sample_exertion(slot, a, dt)
-	var now := _tick_now()
-	if not _last_tick.has(slot):
-		_last_tick[slot] = now
-	elif now > int(_last_tick[slot]):
+	if _pending_min > 0:
 		drain_to_now(slot, false)
 	_accum += dt
 	if _accum < SAMPLE_S:
@@ -292,16 +300,21 @@ func _env(slot: int, exertion: float) -> Dictionary:
 	}
 
 
-## Drains `slot`'s needs from the tick it was last drained to up to the Chronicle's tick now, in steps of at most
+## LivingClock.chronicle_advanced: the game minutes it moved wait for the next drain (only with needs full).
+func _on_clock_advanced(from_tick: int, to_tick: int, _days: int) -> void:
+	if active() and to_tick > from_tick:
+		_pending_min += to_tick - from_tick
+
+
+## Drains `slot`'s needs by the game minutes the living clock moved since the last drain, in steps of at most
 ## MAX_STEP_H game hours. `resting`: the time was spent asleep (exertion 0.4, whatever was sampled).
 func drain_to_now(slot: int, resting: bool) -> Dictionary:
 	var sim := _sim()
 	if sim == null or not active():
 		return {"ok": false, "minutes": 0}
 	var now := _tick_now()
-	var from := int(_last_tick.get(slot, now))
-	_last_tick[slot] = now
-	var minutes := now - from
+	var minutes := _pending_min
+	_pending_min = 0
 	if minutes <= 0:
 		return {"ok": true, "minutes": 0}
 	var t := float(_exert_t.get(slot, 0.0))
