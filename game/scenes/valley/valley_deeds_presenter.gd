@@ -420,8 +420,8 @@ func _law_holds(dl: Object, pos: Vector3) -> bool:
 	var res := _residents()
 	if not g.is_empty() and res != null:
 		var a: Object = res.call(&"agent", String(g.guard_key))
-		if a != null:
-			gpos = a.get(&"pos") as Vector3
+		if a != null and not (StringName(a.get(&"phase")) in [&"indoors", &"away"]):
+			gpos = a.get(&"pos") as Vector3        # a guard indoors does not see through walls
 	return law.holds_watch(player_slot, pos, gpos)
 
 

@@ -328,7 +328,7 @@ func _run() -> void:
 
 	# ---- LW14-LW15: a disguised theft nobody can name; the honest stall refuses ----
 	await _rest()
-	var st2 := await _manned_stall(func(r: Dictionary) -> float: return 1.0 if _near(r, ValleyLaw.IDENTIFY_M + 0.6) == 0 else -1.0)
+	var st2 := await _manned_stall(func(r: Dictionary) -> float: return float(_near(r, 10.0)) if _near(r, ValleyLaw.IDENTIFY_M + 0.6) == 0 else -1.0)
 	var b14 := law().bounty(slot)
 	var crimes14: int = (v.session.hub_cc.trials.crimes_by_slot.get(slot, []) as Array).size()
 	var rec2: Dictionary = await _at_stall(st2, "steal") if not st2.is_empty() else {}
@@ -365,6 +365,7 @@ func _run() -> void:
 	_gate("LW17", law().disguised(slot) and warrant and not pursued, "disguised, the watch holding the warrant leaves the player be",
 		"warrant=%s pursued=%s" % [str(warrant), str(pursued)])
 	await _walk_use(fence_at, 1.2)
+	_diag("LW18")
 	var c18 := purse()
 	var n18 := law().stolen_goods(slot).size()
 	await _press_card("fence_sell")
@@ -374,6 +375,7 @@ func _run() -> void:
 	var court: Vector3 = life().places(v).court
 	var p19 := await _walk_use(court, 1.0)
 	var ids19 := LJ.card_ids(v)
+	_diag("LW19")
 	var c19 := purse()
 	var b19 := law().bounty(slot)
 	await _press_card("plead_guilty")
@@ -393,6 +395,18 @@ func _run() -> void:
 			int(sc.get("hearsay_witnesses", 0)), b19, law().bounty(slot), fine, str(law().serving(slot))])
 	print("  law: %s" % str(law().slot_state(slot)).left(400))
 	await _end(j, base_orphans)
+
+
+func _diag(tag: String) -> void:
+	var g := v.session.deeds.arrest_goal(slot)
+	var gd := -1.0
+	if not g.is_empty():
+		var a: Object = v.ai_director.residents.call(&"agent", String(g.guard_key))
+		if a != null:
+			gd = Vector2(a.pos.x - v.player_actor.global_position.x, a.pos.z - v.player_actor.global_position.z).length()
+	print("  [%s] card %s law-card '%s' deeds-card '%s' disguise %s warrant %s at %.1f m, last '%s'" % [tag, str(LJ.card_ids(v)), life().card_kind(),
+		dp()._card_kind if dp().is_card_open() else "", str(v.session.hub_cc.disguise.get_disguise(slot)).left(60), String(g.get("guard_key", "")), gd, life().last_line])
+	print("    wait %s, chronicle %d, residents %d" % [str(life().last_wait), posmod(tick(), 1440), life().minute_of_day(v)])
 
 
 func _end(j: Dictionary, base_orphans: int) -> void:

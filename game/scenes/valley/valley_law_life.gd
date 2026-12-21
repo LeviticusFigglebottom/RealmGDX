@@ -8,7 +8,8 @@ extends RefCounted
 ##     or not guilty; TrialSim, with the town's own witnesses);
 ##   - the fence: a hooded man behind the Sunken Flagon from dusk to before dawn (FENCE_FROM_MIN..FENCE_TO_MIN). He
 ##     buys stolen goods at his cut, sells a disguise and gives the syndicate's job (a parcel to the well's drop);
-##     by day the alley is empty and you may wait there until dark.
+##     by day the alley is empty and you may wait there until dark. The alley is also where a bought disguise is put
+##     on and taken off, by day or night.
 ## Per player slot (lv.local_slot); the bodies are drawn only with a display (headless keeps the rules alone).
 
 const CELL_R := 1.6            # the pen: the body is kept within this of its middle while serving
@@ -32,6 +33,7 @@ var _fence_anim: RefCounted = null
 var _fence_look: RefCounted = null
 var _t := 0.0
 var last_line := ""            # tests: the last thing the law said to the player
+var last_wait: Dictionary = {}  # tests: the last wait in the alley (from minute, minutes advanced)
 
 
 static func of(lv: Node) -> ValleyLawLife:
@@ -308,7 +310,7 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 	match kind:
 		"cell":
 			var lm := lw.minutes_left(slot)
-			pass_minutes(lv, 60 if id == "wait_hour" else lm)
+			pass_minutes(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60)
 			if lw.serving(slot) and lw.minutes_left(slot) > 0:
 				_say(lv, "An hour passes. %s left." % _hours(lw.minutes_left(slot)))
 			_check_release(lv)
@@ -320,7 +322,8 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 		"alley", "fence":
 			if id == "wait_dark":
 				var m := minute_of_day(lv)
-				pass_minutes(lv, posmod(FENCE_FROM_MIN + 15 - m, 1440))
+				var adv := pass_minutes(lv, posmod(FENCE_FROM_MIN + 15 - m, 1440))
+				last_wait = {"from_min": m, "advanced": adv, "chronicle_min": posmod(law(lv).now_tick(), 1440)}
 				_say(lv, "Dusk settles over the alley. A hooded man steps out of a doorway.")
 				return
 			var r2: Dictionary = {}
@@ -349,6 +352,12 @@ static func pass_minutes(lv: Node, minutes: int) -> int:
 	var ch: Object = s.get(&"chronicle")
 	var t0 := int(ch.call(&"get_tick"))
 	var target := t0 + minutes
+	var rig: Variant = lv.get(&"atmosphere_rig")
+	# The sky (and the residents' clock that follows it) runs up to a Chronicle step ahead of the Chronicle: the wait
+	# is counted on the sky, so "until dark" is dark where the people are.
+	var sky_min := posmod(t0, 1440)
+	if rig is AtmosphereRig and is_instance_valid(rig):
+		sky_min = clampi(int(floor((rig as AtmosphereRig).get_hour() * 60.0 + 0.0001)), 0, 1439)
 	var clock: Variant = lv.get(&"living_clock")
 	if clock is LivingClock and is_instance_valid(clock):
 		(clock as LivingClock).advance_minutes(minutes)
@@ -357,10 +366,9 @@ static func pass_minutes(lv: Node, minutes: int) -> int:
 		ch.call(&"run_to_tick", target)
 		s.call(&"sync_all")
 	var t1 := int(ch.call(&"get_tick"))
-	var rig: Variant = lv.get(&"atmosphere_rig")
 	if rig is AtmosphereRig and is_instance_valid(rig):
 		var r := rig as AtmosphereRig
-		r.set_hour(float(posmod(target, 1440)) / 60.0, r.is_clock_held())
+		r.set_hour(float(posmod(sky_min + minutes, 1440)) / 60.0, r.is_clock_held())
 		r.acknowledge_tick(t1)
 	if clock is LivingClock and is_instance_valid(clock):
 		(clock as LivingClock).set(&"_pending_minutes", float(clampi(target - t1, 0, maxi((clock as LivingClock).step_minutes - 1, 0))))
