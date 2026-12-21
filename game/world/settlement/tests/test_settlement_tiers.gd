@@ -80,7 +80,9 @@ func _sound(d: RegionDesign, label: String) -> int:
 			rects.append(Rect2((b["pos"] as Vector2) - wh, wh * 2.0))
 		for i in rects.size():
 			for j in range(i + 1, rects.size()):
-				if rects[i].grow(0.5).intersects(rects[j]):
+				# Rows stand wall to wall at a town's heart (SETTLEMENTS.md 21: rules town_cultures gap_m, 0.2 m at the least);
+				# the rule footprints are 0.3 m and more larger than what is grown.
+				if rects[i].grow(0.1).intersects(rects[j]):
 					bad += 1
 					say.call("%s and %s overlap" % [bs[i]["id"], bs[j]["id"]])
 			var rc := rects[i]
@@ -106,12 +108,16 @@ func _sound(d: RegionDesign, label: String) -> int:
 			if not (dd < dc) or dd > float(st2["half_width"]) + 12.0:
 				bad += 1
 				say.call("%s's door does not face its street (door %.1f m, centre %.1f m)" % [bs[i]["id"], dd, dc])
-		# walls stand on no house
+		# walls stand on no house: a run lies at any angle, so points along it are asked
 		for w: Dictionary in rec.get("walls", []):
-			var wwh: Vector2 = w["half"]
-			var wr := Rect2((w["pos"] as Vector2) - wwh, wwh * 2.0)
+			var wd: Vector2 = w["dir"]
+			var wt := Vector2(-wd.y, wd.x)
 			for i2 in rects.size():
-				if wr.intersects(rects[i2].grow(-0.25)) and String(w["type"]) != "gatehouse":
+				var on := false
+				for q in range(-3, 4):
+					for q2: float in [-1.0, 0.0, 1.0]:
+						on = on or rects[i2].has_point((w["pos"] as Vector2) + wt * float(q) * 1.3 * float(w["sx"]) + wd * q2)
+				if on:
 					bad += 1
 					say.call("a %s run stands on %s" % [w["type"], bs[i2]["id"]])
 	for st3: Dictionary in d.sites:
@@ -169,34 +175,36 @@ static func _density_split(rec: Dictionary) -> Vector2:
 	return Vector2(float(n_in) / a_in * 1000.0, float(n_out) / a_out * 1000.0)
 
 
-## Every plan road that leaves the place passes its wall ring through a gate (within 6 m of the crossing) or a gap.
+## No run of wall stands across a plan road that leaves the place: at the ring the road finds a gate, or a gap.
 static func _gates_ok(d: RegionDesign, rec: Dictionary) -> bool:
-	var ws: Array = rec.get("walls", [])
-	if ws.is_empty():
-		return true
-	var bb := Rect2(ws[0]["pos"], Vector2.ZERO)
-	for w: Dictionary in ws:
-		bb = bb.expand(w["pos"])
-	var arms := SettlementPlanner.road_arms(d, {"id": rec["hamlet_id"], "node": rec["hamlet_id"]})
-	for a: Dictionary in arms:
-		var pts: PackedVector2Array = a["points"]
-		var cross := Vector2.INF
-		for i in range(1, pts.size()):
-			var n := maxi(1, int(ceil(pts[i - 1].distance_to(pts[i]) / 0.5)))
-			for k in n:
-				var p := pts[i - 1].lerp(pts[i], float(k) / float(n))
-				if not bb.grow(0.01).has_point(p):
-					cross = p
-					break
-			if cross != Vector2.INF:
-				break
-		if cross == Vector2.INF:
-			continue
-		# a run of plain wall within 3 m of the crossing would block the road
-		for w2: Dictionary in ws:
-			if not bool(w2["gate"]) and String(w2["type"]) != "wall_tower" and (w2["pos"] as Vector2).distance_to(cross) < 3.0:
-				return false
+	for a: Dictionary in SettlementPlanner.road_arms(d, {"id": rec["hamlet_id"], "node": rec["hamlet_id"]}):
+		for w: Dictionary in rec.get("walls", []):
+			if bool(w["gate"]) or String(w["side"]) == "ward":
+				continue
+			var wd: Vector2 = w["dir"]
+			var t := Vector2(-wd.y, wd.x) * 3.2 * float(w["sx"])
+			for q: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+				if SettlementPlanner.poly_dist((w["pos"] as Vector2) + t * q, a["points"]) < float(a["half_width"]) * 0.6:
+					return false
 	return true
+
+
+## The ring is a town's own shape: how many different ways its runs face (a rectangle's face four), and how much of the
+## way round it is closed, from 48 directions.
+static func _ring_shape(rec: Dictionary) -> Vector2:
+	var c: Vector2 = rec["pos"]
+	var faces := {}
+	var seen := {}
+	for w: Dictionary in rec.get("walls", []):
+		if String(w["side"]) == "ward":
+			continue
+		var wd: Vector2 = w["dir"]
+		faces[Vector2i(roundi(wd.x * 6.0), roundi(wd.y * 6.0))] = true
+		var t := Vector2(-wd.y, wd.x)
+		for q in range(-4, 5):
+			var v := (w["pos"] as Vector2) + t * float(q) - c
+			seen[int(floor((atan2(v.y, v.x) + PI) / TAU * 48.0)) % 48] = true
+	return Vector2(float(faces.size()), float(seen.size()) / 48.0)
 
 
 func _run() -> void:
@@ -217,6 +225,7 @@ func _run() -> void:
 	var places := 0
 	var gates_bad := 0
 	var walled := 0
+	var shapes_bad := 0
 	var work_in := 0
 	var work_n := 0
 	var plan_ms := 0.0
@@ -245,6 +254,10 @@ func _run() -> void:
 				print("       seed %d %s: %.2f buildings a 1000 m2 within half its reach, %.2f beyond" % [seed_v, rec["hamlet_id"], dv.x, dv.y])
 			if not (rec.get("walls", []) as Array).is_empty():
 				walled += 1
+				var sh := _ring_shape(rec)
+				print("       seed %d %s: the ring faces %d ways, %.0f percent closed" % [seed_v, rec["hamlet_id"], int(sh.x), sh.y * 100.0])
+				if sh.x < 7.0 or sh.y < 0.7:
+					shapes_bad += 1
 				if not _gates_ok(d, rec):
 					gates_bad += 1
 					print("       seed %d %s: a road leaves through a wall" % [seed_v, rec["hamlet_id"]])
@@ -269,6 +282,7 @@ func _run() -> void:
 	print("       heart denser than the edge (strict) in %d of %d" % [dense_strict, places])
 	_ok(denser >= places - 2, "the heart is not thin: at least three quarters of the edge's buildings an area in %d of %d" % [denser, places])
 	_ok(walled >= places - 2 and gates_bad == 0, "walled: %d of %d, every road leaves by a gate or a gap (%d not)" % [walled, places, gates_bad])
+	_ok(shapes_bad <= 1, "a wall follows its town: at least seven facings and seven tenths closed in all but %d" % shapes_bad)
 	_ok(work_n == 0 or float(work_in) >= float(work_n) * 0.6, "work in its own district: %d of %d" % [work_in, work_n])
 	# ---- 3 a Chronicle plan, and culture without one
 	var d0 := _design(1, [0, 0, 0])

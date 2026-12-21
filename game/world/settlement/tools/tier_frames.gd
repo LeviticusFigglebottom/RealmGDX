@@ -1,0 +1,173 @@
+extends "res://tools/visual_audit/route_perf.gd"
+## Towns of any tier and culture in the real game: a New Journey whose region's hamlets are given the plans of real
+## Chronicle places (site_plans.json) and the culture asked, as town_lab.gd does, then photographs. GPU:
+##
+##   REALM_REGION=1 godot --path game --script res://world/settlement/tools/tier_frames.gd -- out=<dir> --saves-root=<dir> \
+##       --prefs-dir=<dir> places=town:hearthfolk,city:imperial,capital:fjordfolk [only=1,2] [hour=10] [views=road,gate,square,street,above]
+##
+## Views (tier_<n>_<culture>_<tier>_<view>.png): road 95 m out along the arrival road, gate before the first gate, square
+## across the market, street down a side street, quarter another, compound the castle or the close, wall along the outside, above from 75 m up.
+
+const Lab := preload("res://world/settlement/tools/town_lab.gd")
+const EYE_M := 1.7
+
+
+func _run() -> void:
+	var args := {}
+	for a: String in OS.get_cmdline_user_args():
+		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
+	var hour := String(args.get("hour", "10")).to_int()
+	var only: PackedStringArray = String(args.get("only", "")).split(",", false)
+	var vw: PackedStringArray = String(args.get("views", "road,gate,square,street,quarter,compound,wall,above")).split(",", false)
+	var facts: Array = []
+	var places: PackedStringArray = String(args.get("places", "town:hearthfolk,city:imperial,capital:fjordfolk")).split(",", false)
+	for p: String in places:
+		facts.append(Lab.facts_of(p))
+	SettlementPlanner.tool_facts = facts
+	DirAccess.make_dir_recursive_absolute(_out)
+	create_timer(float(args.get("quit_s", "420"))).timeout.connect(func() -> void:
+		print("tier_frames: hard quit (watchdog)")
+		OS.kill(OS.get_process_id()))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await _set_res(Vector2i(1920, 1080))
+	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	root.add_child(_launcher)
+	await _seconds(2.0)
+	var menu := _menu()
+	menu.call("start_new_game_flow", 1)
+	await _seconds(0.5)
+	if args.has("seed"):
+		menu.call("set_world_seed", String(args["seed"]).to_int())
+	var t0 := Time.get_ticks_msec()
+	menu.call("launch_new_world")
+	while _valley() == null and Time.get_ticks_msec() - t0 < 180000:
+		await process_frame
+	await _seconds(4.0)
+	var lv := _valley()
+	if lv == null:
+		print("tier_frames: no valley")
+		OS.kill(OS.get_process_id())
+		return
+	var world: ValleyWorld = lv.get("world")
+	var rg: RegionPager = world.region
+	print("tier_frames: loaded in %d ms" % (Time.get_ticks_msec() - t0))
+	var rider := lv.get("player_actor") as RigActor
+	var pc := lv.get("player_ctrl") as PlayerController
+	pc.set("input_enabled", false)
+	var orient := ValleyOrientation.of(lv)
+	if orient != null:
+		if ValleyOrientation.is_asking(lv):
+			orient.call("_on_road_choice", "skip")
+		else:
+			orient.choose("skip")
+		orient.choose("hide")
+	load("res://polish/graphics_quality.gd").call("apply_preset", "High", lv, root)
+	lv.call("set_live_weather", "clear")
+	for n: Node in root.find_children("*", "CanvasLayer", true, false):
+		(n as CanvasLayer).visible = false
+	var cam := Camera3D.new()
+	cam.far = 1600.0
+	cam.fov = 62.0
+	root.add_child(cam)
+	var i := -1
+	for rec: Dictionary in rg.design.settlement_recs:
+		i += 1
+		if i >= places.size() or (not only.is_empty() and not only.has(str(i))):
+			continue
+		var tag := "tier_%d_%s_%s" % [i, rec["culture"], String(rec.get("tier", "hamlet"))]
+		var ty := {}
+		for b: Dictionary in rec["buildings"]:
+			ty[String(b["type"])] = int(ty.get(String(b["type"]), 0)) + 1
+		print("tier_frames: %s %d buildings %s misses %s" % [tag, (rec["buildings"] as Array).size(), str(ty), str(rec["misses"])])
+		var c: Vector2 = rec["pos"]
+		# stand in the middle until the town is whole
+		world.teleport_player(rider, Vector3(c.x + 3.0, world.ground_y_at(c.x + 3.0, c.y) + 0.3, c.y))
+		cam.global_position = Vector3(c.x, world.ground_y_at(c.x, c.y) + 30.0, c.y + 40.0)
+		cam.make_current()
+		var tw := Time.get_ticks_msec()
+		var corners: Array = [c, c + Vector2(70, 0), c - Vector2(70, 0), c + Vector2(0, 70), c - Vector2(0, 70)]
+		await _until(func() -> bool: return corners.all(func(q: Vector2) -> bool: return rg.collision_live(q.x, q.y)), 150.0)
+		await _seconds(3.0)
+		print("tier_frames: %s stood up in %d ms, %d blocks live, video %d MB, %d draws" % [tag, Time.get_ticks_msec() - tw, int(rg.stats["blocks_live"]),
+			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
+		var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.biome_id), -1, true) as Dictionary).duplicate(true)
+		snap["hour"] = hour
+		snap["minute"] = 0
+		for v: Array in views_of(rg.design, rec):
+			if not vw.has(String(v[0])):
+				continue
+			var at: Vector2 = v[1]
+			var tgt: Vector2 = v[2]
+			var up := float(v[3])
+			var d := (tgt - at).normalized()
+			var stand := at - d * 3.0 if up < 5.0 else c
+			world.teleport_player(rider, Vector3(stand.x, world.ground_y_at(stand.x, stand.y) + 0.3, stand.y))
+			rider.set("face_yaw", atan2(d.x, d.y))
+			await _until(func() -> bool: return rg.collision_live(at.x, at.y) or up > 5.0, 60.0)
+			await _seconds(2.0)
+			lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, world.ground_y_at(at.x, at.y), at.y),
+				"volume_radius": 18.0, "volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+			cam.global_position = Vector3(at.x, world.ground_y_at(at.x, at.y) + up, at.y)
+			cam.look_at(Vector3(tgt.x, world.ground_y_at(tgt.x, tgt.y) + float(v[4]), tgt.y))
+			cam.make_current()
+			rider.visible = up > 5.0
+			await _seconds(1.0)
+			await _save("%s_%s" % [tag, v[0]])
+			print("tier_frames: %s_%s eye (%.1f, %.1f) fps %d draws %d" % [tag, v[0], at.x, at.y, int(Engine.get_frames_per_second()), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
+	OS.kill(OS.get_process_id())
+
+
+## [name, eye, target, eye height, target height] of a settlement's views.
+static func views_of(design: RegionDesign, rec: Dictionary) -> Array:
+	var c: Vector2 = rec["pos"]
+	var arms := SettlementPlanner.road_arms(design, {"id": rec["hamlet_id"], "node": rec["hamlet_id"]})
+	var far := 0.0
+	for b: Dictionary in rec["buildings"]:
+		far = maxf(far, (b["pos"] as Vector2).distance_to(c))
+	var out: Array = []
+	var gate := {}
+	for w: Dictionary in rec.get("walls", []):
+		if bool(w["gate"]) and String(w["side"]) == "gate" and (gate.is_empty() or (w["pos"] as Vector2).distance_to(rec["arrival"]) < (gate["pos"] as Vector2).distance_to(rec["arrival"])):
+			gate = w
+	if not arms.is_empty():
+		var pts: PackedVector2Array = arms[0]["points"]
+		var L := minf(SettlementPlanner.poly_len(pts), far + 75.0)
+		out.append(["road", SettlementPlanner.poly_at(pts, L)[0], c, EYE_M + 1.0, 6.0])
+		if gate.is_empty():
+			out.append(["gate", SettlementPlanner.poly_at(pts, minf(far + 8.0, L))[0], c, EYE_M, 3.0])
+	if not gate.is_empty():
+		var gd: Vector2 = gate["dir"]
+		out.append(["gate", (gate["pos"] as Vector2) + gd * 17.0 + Vector2(-gd.y, gd.x) * 3.0, gate["pos"], EYE_M, 3.5])
+		var tw := Vector2(-gd.y, gd.x)
+		out.append(["wall", (gate["pos"] as Vector2) + gd * 16.0 + tw * 34.0, (gate["pos"] as Vector2) - tw * 6.0, EYE_M, 3.0])
+	var sq: Rect2 = rec.get("square", Rect2(c - Vector2(10, 10), Vector2(20, 20)))
+	out.append(["square", sq.position + Vector2(1.0, 1.0), sq.get_center() + sq.size * 0.12, EYE_M, 2.4])
+	# the side street with the most houses, and one in another district
+	var count := {}
+	for b2: Dictionary in rec["buildings"]:
+		if String(b2["role"]) == "home":
+			count[int(b2["street"])] = int(count.get(int(b2["street"]), 0)) + 1
+	var ks: Array = count.keys()
+	ks.sort_custom(func(x: int, y: int) -> bool: return count[x] > count[y] if count[x] != count[y] else x < y)
+	var names := ["street", "quarter"]
+	for q in mini(2, ks.size()):
+		var st: Dictionary = rec["streets"][int(ks[q * mini(3, ks.size() - 1)])]
+		var sp: PackedVector2Array = st["points"]
+		var SL := SettlementPlanner.poly_len(sp)
+		out.append([names[q], SettlementPlanner.poly_at(sp, SL * 0.12)[0], SettlementPlanner.poly_at(sp, minf(SL * 0.12 + 28.0, SL))[0], EYE_M, 2.2])
+	for cp: Dictionary in rec.get("compounds", []):
+		if String(cp["id"]) != "well_yard":
+			var rc: Rect2 = cp["rect"]
+			var f := (preload("res://world/grammar/valley_site_plan.gd") as GDScript).call("turn", int(cp["rot"]), Vector2(0, 1)) as Vector2
+			var hd := absf(f.x) * rc.size.x * 0.5 + absf(f.y) * rc.size.y * 0.5
+			out.append(["compound", rc.get_center() + f * (hd + 9.0) + Vector2(-f.y, f.x) * 4.0, rc.get_center(), EYE_M + 0.6, 4.0])
+			break
+	var from := ((rec["arrival"] as Vector2) - c).normalized()
+	out.append(["above", c + from * (far * 1.15 + 25.0), c - from * far * 0.1, far * 0.75 + 18.0, 0.0])
+	return out
+
+
+func _until(done: Callable, seconds: float) -> void:
+	var end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < end and not bool(done.call()):
+		await process_frame

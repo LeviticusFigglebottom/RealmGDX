@@ -65,6 +65,7 @@ class _Cx:
 	var out := {}                  # site id -> dress dict
 	var rings := {}                # home id -> its yard ring's Rect2 (the rings pass)
 	var n_props := 0
+	var street_bb: Array[Rect2] = []
 
 	func f() -> float:
 		k += 1
@@ -96,8 +97,54 @@ class _Cx:
 	func in_disc(p: Vector2, m := 0.0) -> bool:
 		return p.distance_to(c) <= level_r - m
 
+	## What is solid and the door paths, by cells of 16 m: a city holds thousands, and a yard asks a hundred times.
+	const CELL := 16.0
+	var solid_cells := {}
+	var path_cells := {}
+	var paths_in := 0
+
+	func add_solid(rc: Rect2, tag: String) -> void:
+		var id := solid.size()
+		solid.append([rc, tag])
+		for i in range(int(floor(rc.position.x / CELL)), int(floor(rc.end.x / CELL)) + 1):
+			for j in range(int(floor(rc.position.y / CELL)), int(floor(rc.end.y / CELL)) + 1):
+				var k2 := Vector2i(i, j)
+				if not solid_cells.has(k2):
+					solid_cells[k2] = PackedInt32Array()
+				var a: PackedInt32Array = solid_cells[k2]
+				a.append(id)
+				solid_cells[k2] = a
+
+	## The solids whose cells `rc` touches, in the order they were added.
+	func solids_near(rc: Rect2) -> Array:
+		return _near(solid_cells, solid, rc)
+
+	func _near(cells: Dictionary, rows: Array, rc: Rect2) -> Array:
+		var ids := {}
+		for i in range(int(floor(rc.position.x / CELL)), int(floor(rc.end.x / CELL)) + 1):
+			for j in range(int(floor(rc.position.y / CELL)), int(floor(rc.end.y / CELL)) + 1):
+				for id: int in cells.get(Vector2i(i, j), PackedInt32Array()):
+					ids[id] = true
+		var ks: Array = ids.keys()
+		ks.sort()
+		return ks.map(func(q: int) -> Array: return rows[q])
+
+	func paths_near(rc: Rect2) -> Array:
+		while paths_in < paths.size():
+			var pr := Rect2(paths[paths_in][0], Vector2.ZERO).expand(paths[paths_in][1])
+			for i in range(int(floor(pr.position.x / CELL)), int(floor(pr.end.x / CELL)) + 1):
+				for j in range(int(floor(pr.position.y / CELL)), int(floor(pr.end.y / CELL)) + 1):
+					var k2 := Vector2i(i, j)
+					if not path_cells.has(k2):
+						path_cells[k2] = PackedInt32Array()
+					var a: PackedInt32Array = path_cells[k2]
+					a.append(paths_in)
+					path_cells[k2] = a
+			paths_in += 1
+		return _near(path_cells, paths, rc)
+
 	func path_hit(rc: Rect2, r: float, skip := "") -> bool:
-		for pa: Array in paths:
+		for pa: Array in paths_near(rc.grow(r + 0.5)):
 			if skip != "" and String(pa[2]) == skip:
 				continue
 			if SettlementDress.seg_hits(pa[0], pa[1], rc, r):
@@ -105,7 +152,7 @@ class _Cx:
 		return false
 
 	func solid_hit(rc: Rect2, skip := "") -> bool:
-		for so: Array in solid:
+		for so: Array in solids_near(rc):
 			if skip != "" and String(so[1]).begins_with(skip):
 				continue
 			if (so[0] as Rect2).intersects(rc):
@@ -132,7 +179,18 @@ class _Cx:
 	## No street within `m` of the rectangle: exact on the streets' own lines (the planner's check samples every
 	## 1.5 m and misses a rectangle's far edge), then the planner's for the plan's other roads.
 	func off_streets(rc: Rect2, m: float) -> bool:
+		if street_bb.is_empty():
+			for st0: Dictionary in rec["streets"]:
+				var pts0: PackedVector2Array = st0["points"]
+				var bb := Rect2(pts0[0], Vector2.ZERO)
+				for q0 in pts0:
+					bb = bb.expand(q0)
+				street_bb.append(bb.grow(float(st0["half_width"])))
+		var i := -1
 		for st: Dictionary in rec["streets"]:
+			i += 1
+			if not street_bb[i].intersects(rc.grow(m + 0.01)):
+				continue
 			if SettlementDress.rect_poly_dist(rc, st["points"]) < float(st["half_width"]) + m:
 				return false
 		return pcx.street_clear(rc, m)
@@ -150,7 +208,7 @@ class _Cx:
 		var h := half_of(type, rot)
 		var d := dress_of(pos)
 		(d["props"] as Array).append({"type": type, "pos": pos, "rot": rot & 3, "seed": 1 + (k + n_props) % 4, "y": gy, "of": of, "half": h})
-		solid.append([Rect2(pos - h, h * 2.0).grow(0.3), tag if tag != "" else "dress"])
+		add_solid(Rect2(pos - h, h * 2.0).grow(0.3), tag if tag != "" else "dress")
 		n_props += 1
 
 	## Tries `tries` drawn spots in `area` for a prop; true when it stands.
@@ -241,7 +299,7 @@ static func _own_e(cx: _Cx, b: Dictionary, e: Array) -> Array:
 	var hl := wh if (rot & 1) == 0 else Vector2(wh.y, wh.x)
 	var bp: Vector2 = b["pos"]
 	var out := e.duplicate()
-	for so: Array in cx.solid:
+	for so: Array in cx.solids_near(Rect2(bp - wh, wh * 2.0).grow(16.0)):
 		if String(so[1]) != id + "_own":
 			continue
 		var r: Rect2 = so[0]
@@ -354,7 +412,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	# ---- what already stands: footprints, the planner's props, the centre's pieces, the fields, the animals' pens.
 	for b: Dictionary in buildings:
 		var wh: Vector2 = b["half"]
-		cx.solid.append([Rect2((b["pos"] as Vector2) - wh, wh * 2.0), String(b["id"])])
+		cx.add_solid(Rect2((b["pos"] as Vector2) - wh, wh * 2.0), String(b["id"]))
 		var fdir := _facing(b)
 		var door: Vector2 = b["door"]
 		var stq: Dictionary = rec["streets"][int(b["street"])]
@@ -365,17 +423,17 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 	for pl: Dictionary in SettlementPlanner.plots_of(rec):
 		var kf: Array = pl["keep_free"]
 		for q in range(1, kf.size()):            # [0] is the house grown 0.5 m: the footprint above already holds it
-			cx.solid.append([kf[q], String(pl["id"]) + "_keep"])
+			cx.add_solid(kf[q], String(pl["id"]) + "_keep")
 	for st2: Dictionary in cx.sites:
 		for p: Dictionary in st2["parts"]:
 			if String(p["kind"]) == "prop":
 				var ph := cx.half_of(String(p["type"]), int(p["rot"]))
 				var pid := String(p["id"])
-				cx.solid.append([Rect2((p["pos"] as Vector2) - ph, ph * 2.0).grow(0.25), pid.get_slice("_yard", 0).get_slice("_field", 0) + "_own" if (pid.ends_with("_yard") or pid.ends_with("_field")) else "piece"])
+				cx.add_solid(Rect2((p["pos"] as Vector2) - ph, ph * 2.0).grow(0.25), pid.get_slice("_yard", 0).get_slice("_field", 0) + "_own" if (pid.ends_with("_yard") or pid.ends_with("_field")) else "piece")
 	for fr: Rect2 in rec.get("fields", []):
-		cx.solid.append([fr, "field"])
+		cx.add_solid(fr, "field")
 	for w: Dictionary in rec.get("walls", []):     # a town's wall runs, towers and gates (cloud F, SettlementTown)
-		cx.solid.append([Rect2((w["pos"] as Vector2) - (w["half"] as Vector2), (w["half"] as Vector2) * 2.0).grow(0.5), "wall"])
+		cx.add_solid(Rect2((w["pos"] as Vector2) - (w["half"] as Vector2), (w["half"] as Vector2) * 2.0).grow(0.5), "wall")
 	var pens: Array = []
 	for row: Dictionary in SettlementAnimals.plan(rec, design.seed_val):
 		if bool(row.get("ring", row.get("pen", false))) and row.get("at") is Vector2:
@@ -389,7 +447,7 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 			summary["inn_pen"] = true
 	for row2: Dictionary in pens:
 		var pr := float(row2.get("radius_m", 3.0)) * 0.6
-		cx.solid.append([Rect2((row2["at"] as Vector2) - Vector2(pr, pr), Vector2(pr, pr) * 2.0), "pen"])
+		cx.add_solid(Rect2((row2["at"] as Vector2) - Vector2(pr, pr), Vector2(pr, pr) * 2.0), "pen")
 	for b1: Dictionary in buildings:                # every home's ring first, then what stands in and round them
 		_ring(cx, b1, summary)
 	for b2: Dictionary in buildings:
@@ -421,6 +479,12 @@ static func plan_one(design: RegionDesign, rec: Dictionary, doc: Dictionary) -> 
 
 ## A trade builds in its own materials; the inn in its own; no house model more than twice.
 static func _styles(cx: _Cx, summary: Dictionary) -> void:
+	if cx.rec.has("plan") or cx.rec.has("tier"):
+		# A place the Chronicle knows, and any town, is built as its own people build: the planner's looks are its culture's
+		# (rules town_cultures), and a trade's borrowed styles below would make every fishing town the same town.
+		for b0: Dictionary in cx.rec["buildings"]:
+			(summary["styles"] as Dictionary)[String(b0["id"])] = "%s|%s|%s" % [String(b0["type"]), String(cx.rec.get("culture", "")), String(cx.rec.get("biome", ""))]
+		return
 	var parts := {}
 	for st: Dictionary in cx.sites:
 		for p: Dictionary in st["parts"]:
@@ -566,7 +630,7 @@ static func _paddocks(cx: _Cx, pens: Array, summary: Dictionary) -> void:
 			(cx.dress_of(at)["chains"] as Array).append({"kind": "fence", "cells": chain, "seed": cx.k})
 			(summary["paddocks"] as Array).append({"rule": String(row["rule"]), "rect": rc, "gate": gate, "cells": chain})
 			for q in 4:      # the rim is solid to what comes after, the inside stays the animals'
-				cx.solid.append([_rim(rc, q), "ring"])
+				cx.add_solid(_rim(rc, q), "ring")
 			break
 
 
@@ -587,7 +651,7 @@ static func _yard_why(cx: _Cx, b: Dictionary, rc: Rect2) -> String:
 	var id := String(b["id"])
 	var ydoc: Dictionary = cx.doc.get("yard", {})
 	var g := rc.grow(float(ydoc.get("clear_m", 0.5)))
-	for so: Array in cx.solid:
+	for so: Array in cx.solids_near(g):
 		var tag := String(so[1])
 		var r: Rect2 = so[0]
 		if tag == id or tag == id + "_keep":
@@ -670,7 +734,7 @@ static func _ring(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	(summary["yards"] as Array).append({"building": id, "rect": rc, "kind": kind, "gate": gate, "cells": chain})
 	cx.rings[id] = rc
 	for q3 in 4:
-		cx.solid.append([_rim(rc, q3), "ring"])
+		cx.add_solid(_rim(rc, q3), "ring")
 
 
 ## A home whose full ring has no room: a fence along its front, from corner to corner of the plot's frontage with
@@ -741,7 +805,7 @@ static func _front(cx: _Cx, b: Dictionary, summary: Dictionary, kind: String) ->
 	for run: PackedVector2Array in runs:
 		(cx.dress_of(bp)["chains"] as Array).append({"kind": kind, "cells": run, "seed": cx.k})
 		for c2: Vector2 in run:
-			cx.solid.append([Rect2(c2 - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), "ring"])
+			cx.add_solid(Rect2(c2 - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), "ring")
 	(summary["fronts"] as Array).append({"building": id, "runs": runs, "gate": gate, "kind": kind})
 	return true
 
@@ -919,7 +983,7 @@ static func _worn(cx: _Cx) -> void:
 			if cx.solid_hit(Rect2(p, Vector2.ZERO).grow(r), String(b["id"])):
 				# Another house, a field or a centre piece within the blob: its own ground stays its own.
 				var foreign := false
-				for so: Array in cx.solid:
+				for so: Array in cx.solids_near(rc):
 					var tag := String(so[1])
 					if (tag == "field" or tag == "piece" or (tag.contains("_b") and not tag.begins_with(String(b["id"])) and not tag.ends_with("_own"))) and (so[0] as Rect2).intersects(rc):
 						foreign = true
@@ -945,7 +1009,7 @@ static func _worn(cx: _Cx) -> void:
 			for st9: Dictionary in cx.rec["streets"]:       # a worn edge beside one lane never lies over another
 				if SettlementPlanner.poly_dist(p2, st9["points"]) < float(st9["half_width"]) + 0.65:
 					hit = true
-			for so2: Array in cx.solid:
+			for so2: Array in cx.solids_near(Rect2(p2 - Vector2(r2, r2), Vector2(r2, r2) * 2.0)):
 				if String(so2[1]) != "ring" and String(so2[1]) != "dress" and not String(so2[1]).ends_with("_keep") and (so2[0] as Rect2).intersects(Rect2(p2 - Vector2(r2, r2), Vector2(r2, r2) * 2.0)):
 					hit = true
 			if not hit:
@@ -988,9 +1052,19 @@ static func _square(cx: _Cx, summary: Dictionary) -> void:
 	summary["stalls"] = got
 
 
+## How far a town's houses reach from its centre (its level disc is the hamlet's measure, not the town's); a hamlet's radius.
+static func _reach(rec: Dictionary) -> float:
+	if not rec.has("tier"):
+		return float(rec["radius"])
+	var far := 0.0
+	for b: Dictionary in rec["buildings"]:
+		far = maxf(far, (b["pos"] as Vector2).distance_to(rec["pos"]))
+	return far
+
+
 ## What the trade leaves round the place: racks, nets and boats; strip fields and stooks; stumps and log piles.
 static func _outskirts(cx: _Cx) -> void:
-	var radius := float(cx.rec["radius"])
+	var radius := _reach(cx.rec) + (28.0 if cx.rec.has("tier") else 0.0)      # a town's lie beyond its wall
 	for row: Array in cx.tr.get("outskirts", []):
 		var type := String(row[0])
 		var want := int(row[1])
@@ -1011,7 +1085,7 @@ static func _outskirts(cx: _Cx) -> void:
 				if cx.solid_hit(fr2.grow(2.0)) or cx.path_hit(fr2, 2.5) or not cx.off_streets(fr2.grow(1.0), 2.5) or not cx.pcx.dry(fr2.grow(3.0)):
 					continue
 				if _strips(cx, fr2):
-					cx.solid.append([fr2, "field"])
+					cx.add_solid(fr2, "field")
 					got += 1
 			continue
 		for _t2 in 60:
@@ -1023,7 +1097,7 @@ static func _outskirts(cx: _Cx) -> void:
 			# Stooks stand on the strips; the rest on open ground.
 			if type == "stooks":
 				var on_field := false
-				for so: Array in cx.solid:
+				for so: Array in cx.solids_near(Rect2(p, Vector2.ZERO)):
 					if String(so[1]) == "field" and (so[0] as Rect2).grow(-1.0).has_point(p):
 						on_field = true
 				if not on_field:
@@ -1039,7 +1113,7 @@ static func _put_on_field(cx: _Cx, type: String, p: Vector2) -> bool:
 	var rot := int(cx.f() * 4.0) & 3
 	var h := cx.half_of(type, rot)
 	var rc := Rect2(p - h, h * 2.0).grow(0.3)
-	for so: Array in cx.solid:
+	for so: Array in cx.solids_near(rc):
 		if String(so[1]) != "field" and (so[0] as Rect2).intersects(rc):
 			return false
 	cx.put(type, Vector2(snappedf(p.x, 0.25), snappedf(p.y, 0.25)), rot, "")
@@ -1082,12 +1156,13 @@ static func _strips(cx: _Cx, fr: Rect2) -> bool:
 static func _trees(cx: _Cx) -> void:
 	var td: Dictionary = cx.tr.get("trees", {})
 	var kinds: Array = td.get("kinds", ["oak_a"])
-	var radius := float(cx.rec["radius"])
+	var radius := _reach(cx.rec)
+	var more := clampf(float((cx.rec["buildings"] as Array).size()) / 14.0, 1.0, 9.0) if cx.rec.has("tier") else 1.0   # a town's yards
 	var rc0 := 9.0
 	var cen: Dictionary = (SettlementPlanner.rules().get("centres", {}) as Dictionary).get(String(cx.rec.get("centre", "")), {})
 	rc0 = float(cen.get("radius", 9.0))
-	var jobs := [[int(td.get("green", 2)), rc0 - 1.5, rc0 + 2.0, 1.9, false], [int(td.get("n", 8)), rc0 + 5.0, radius + 4.0, 2.2, false],
-		[int(td.get("shrubs", 6)), rc0 + 4.0, radius, 1.2, true]]
+	var jobs := [[int(td.get("green", 2)), rc0 - 1.5, rc0 + 2.0, 1.9, false], [int(float(td.get("n", 8)) * more), rc0 + 5.0, radius + 4.0, 2.2, false],
+		[int(float(td.get("shrubs", 6)) * more), rc0 + 4.0, radius, 1.2, true]]
 	for job: Array in jobs:
 		var got := 0
 		for _t in int(job[0]) * 14:
@@ -1101,7 +1176,7 @@ static func _trees(cx: _Cx) -> void:
 			if not cx.clear(rc, 1.25):
 				continue
 			(cx.dress_of(p)["trees"] as Array).append([snappedf(p.x, 0.25), snappedf(p.y, 0.25), kind, int(cx.f() * 4.0) & 3])
-			cx.solid.append([rc.grow(1.0 if not bool(job[4]) else 0.0), "tree"])
+			cx.add_solid(rc.grow(1.0 if not bool(job[4]) else 0.0), "tree")
 			got += 1
 
 

@@ -584,6 +584,8 @@ func prefab(part: Dictionary) -> Dictionary:
 		part = part.duplicate()
 		part["style"] = part["look"]
 	_mutex.lock()
+	if part.has("variant"):
+		_keep[key] = true                 # drawn as instances of its own mesh (build): never let go
 	var pf: Variant = _prefabs.get(key)
 	if not _key_locks.has(key):
 		_key_locks[key] = Mutex.new()
@@ -828,6 +830,10 @@ static func decode_raw(raw: Dictionary) -> Array:
 
 static func part_xf(p: Dictionary) -> Transform3D:
 	var pos: Vector2 = p["pos"]
+	if p.has("dir"):
+		# A town wall's run (SettlementCity): it faces `dir`, any way at all, stretched `sx` along the wall to meet the next.
+		var f: Vector2 = p["dir"]
+		return Transform3D(Basis(Vector3(f.y, 0.0, -f.x) * float(p.get("sx", 1.0)), Vector3.UP, Vector3(f.x, 0.0, f.y)), Vector3(pos.x, float(p["y"]), pos.y))
 	return Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
 
 
@@ -879,6 +885,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	var dbatch := Kit.Batch.new()
 	var sbatch := Kit.Batch.new()
 	var chimneys := PackedVector3Array()
+	var inst := {}                       # prefab key -> {mesh, xfs, tints, wears}: variants (SettlementVariants)
 	for p: Dictionary in st["parts"]:
 		var pf := prefab(p)
 		if pf.is_empty():
@@ -893,7 +900,14 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 			continue
 		if dressed and String(p["kind"]) == "structure" and (pf.get("top", Vector3.INF) as Vector3) != Vector3.INF:
 			chimneys.append(xf * (pf["top"] as Vector3))
-		if merged or dressed:
+		if p.has("variant") and pf.get("mesh") != null:
+			var ik := part_key(p)
+			if not inst.has(ik):
+				inst[ik] = {"mesh": pf["mesh"], "xfs": [], "tints": [], "wears": []}
+			(inst[ik]["xfs"] as Array).append(xf)
+			(inst[ik]["tints"] as Array).append(p.get("tint", Color.WHITE))
+			(inst[ik]["wears"] as Array).append(float(p.get("wear", 0.0)))
+		elif merged or dressed:
 			var into := batch
 			if dressed:
 				into = sbatch if String(p["kind"]) == "structure" else dbatch
@@ -927,6 +941,13 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 	# The hedge and the gateway's posts: Belorgard's boundary pieces, standing on the yard's level.
 	var craft := Craft.new()
 	var draws := 0
+	for ik2: String in inst:
+		var ig: Dictionary = inst[ik2]
+		_mutex.lock()
+		var imi := Craft.instance_layer(ig["mesh"], ig["xfs"], ig["tints"], ig["wears"], mat, glow_mat)
+		_mutex.unlock()
+		node.add_child(imi)
+		draws += (ig["mesh"] as ArrayMesh).get_surface_count()
 	if dressed and visuals and not sbatch.is_empty():
 		var stmi := MeshInstance3D.new()
 		stmi.name = "Structures"

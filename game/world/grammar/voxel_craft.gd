@@ -170,6 +170,31 @@ class Pen:
 
 ## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
 ## and in build_structure is the same offset in metres, which lights, doors and chimney tops are written in.
+## Repeats of one prefab (a settlement's building variants, SettlementVariants) as instances of its one mesh: a transform a
+## plot, the plot's tint as the instance colour (multiplied into the vertex colour; the sky term in alpha is left alone) and
+## its wear (0..1) as custom data .r. The mesh's surfaces take `mat` / `glow_mat` (the caller holds a lock: workers share it).
+static func instance_layer(mesh: ArrayMesh, xfs: Array, tints: Array, wears: Array, mat: Material, glow_mat: Material) -> MultiMeshInstance3D:
+	for si in mesh.get_surface_count():
+		var want := glow_mat if mesh.surface_get_name(si) == "glow" else mat
+		if want != null and mesh.surface_get_material(si) != want:
+			mesh.surface_set_material(si, want)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+		var c: Color = tints[i] if i < tints.size() else Color.WHITE
+		mm.set_instance_color(i, Color(c.r, c.g, c.b, 1.0))
+		mm.set_instance_custom_data(i, Color(float(wears[i]) if i < wears.size() else 0.0, 0.0, 0.0, 0.0))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "Variants"
+	mmi.multimesh = mm
+	return mmi
+
+
 ## Collision triangles INSIDE solid masses: one horizontal sheet every half metre wherever two stacked voxels are
 ## both solid. The surface trimesh alone cannot tell a capsule (or a camera probe) that it sits wholly inside a
 ## chimney breast, a plinth or a haystack, because it touches no face there; with the sheets it always does.
@@ -249,7 +274,7 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 
 
 ## The town and city structures (halls, temples, market halls, keeps; M7 / M8 builders) a settlement's Chronicle plan
-## asks for (worldgen v2, docs/prod/worldgen/RECORDS.md section 2): 7 M7, 8 M8 town, 9 M8 city, 0 none. The frame-first
+## asks for (worldgen v2, docs/prod/worldgen/RECORDS.md section 2): 7 M7, 8 M8 town, 9 M8 city, 10 M9, 11 M12 crafts and commerce, 12 M12 grand, 0 none. The frame-first
 ## house types (CottageGrammar.TYPES: longhouse, townhouse ...) keep their own grammar.
 static func civic_builder(kn: StringName) -> int:
 	if String(kn) in CottageGrammar.TYPES or kn in CottageGrammar.TYPES:
@@ -260,6 +285,12 @@ static func civic_builder(kn: StringName) -> int:
 		return 8
 	if kn in M8CityStructureBuilder.ALL_TYPES:
 		return 9
+	if kn in M9Structures.ALL_TYPES:
+		return 10
+	if kn in M12CraftCivicBuilder.ALL_TYPES:
+		return 11
+	if kn in M12GrandSacredBuilder.ALL_TYPES:
+		return 12
 	return 0
 
 
@@ -280,6 +311,12 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan = M8TownStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		elif civic == 9:
 			plan = M8CityStructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 10:
+			plan = M9Structures.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 11:
+			plan = M12CraftCivicBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
+		elif civic == 12:
+			plan = M12GrandSacredBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		elif m5:
 			plan = M5StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		else:
@@ -301,6 +338,12 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			res = M8TownStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		elif civic == 9:
 			res = M8CityStructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 10:
+			res = M9Structures.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 11:
+			res = M12CraftCivicBuilder.build(plan, vol, Vector3i(2, gy, 2))
+		elif civic == 12:
+			res = M12GrandSacredBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		elif m5:
 			res = M5StructureBuilder.build(plan, vol, Vector3i(2, gy, 2))
 		else:
@@ -339,7 +382,10 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		cctx["wealth"] = ctx["wealth"]          # region settlements (SETTLEMENTS.md); Belorgard passes no wealth
 	if ctx.get("look") is Dictionary:
 		cctx["look"] = ctx["look"]              # a region house's walls and roof (SETTLEMENTS.md 18); Belorgard passes none
-	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, cctx)
+	var row := {type = kind, plan_seed = seed_v}
+	if String(ctx.get("state", "")) == "burnt":
+		row["condition"] = "burned"             # a shell left from a sack (SettlementCity, SETTLEMENTS.md 21)
+	var plan2 := CottageGrammar.plan_for(row, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
 		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)
 	var pf := CottageGrammar.prefab(plan2)
