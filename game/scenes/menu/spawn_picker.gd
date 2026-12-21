@@ -574,11 +574,10 @@ const TAKEOVER_LOT_COMMON := [30, ["Work Tools", "Plain Tunic", "Knife"], {"Labo
 
 ## Leanings in a few player words from a Chronicle person's traits (strongest first, |trait| >= 12, at most two).
 static func leanings(traits: Variant) -> String:
-	if not (traits is Array):
-		return ""
+	var axis: Array = Array(traits) if (traits is PackedInt32Array or traits is Array) else []    # the Chronicle hands packed ints
 	var picks: Array = []
-	for i in mini((traits as Array).size(), LEANING_WORDS.size()):
-		var v := int((traits as Array)[i])
+	for i in mini(axis.size(), LEANING_WORDS.size()):
+		var v := int(axis[i])
 		if absi(v) >= 12:      # the Chronicle's traits run to about 20 for most folk; 30 left every card without a word of character
 			picks.append([absi(v), String(LEANING_WORDS[i][0 if v > 0 else 1])])
 	picks.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
