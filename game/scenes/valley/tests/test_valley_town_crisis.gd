@@ -40,7 +40,7 @@ func _run(fire: bool) -> Dictionary:
 	if not bool(boot.get("ok", false)):
 		return {"ok": false, "error": String(boot.get("error", "boot failed"))}
 	var dl: ValleyDeeds = s.deeds
-	dl.join_slot(0, "Aaron Wayfarer", "a red hood and muddy boots")
+	dl.join_slot(0, "Wynn Ashby", "a red hood and muddy boots")
 	dl.advance_to_hour(9)
 	var out := {"ok": true, "start": {"pressure": int(dl.store.town_pressure), "reasons": (dl.store.town_reasons as Array).duplicate()}}
 	if fire:
