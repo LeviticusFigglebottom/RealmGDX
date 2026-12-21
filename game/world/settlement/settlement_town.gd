@@ -571,10 +571,24 @@ static func wall_ring(design: RegionDesign, cx: Object, walls: Dictionary, rects
 			var gr := Rect2(p - Vector2(4.5, 4.5), Vector2(9, 9))   # a gate is deeper than the run: room for it, else a gap
 			if blockers.any(func(br: Rect2) -> bool: return br.intersects(gr)):
 				continue
-		var variant := String(wr.get("segment_variant", "")) if not gate else ""
+		var variant := String(wr.get("segment_variant", "")) if not gate else String(wr.get("gate_variant", ""))
 		var side := "n" if nv.y < -0.5 else "s" if nv.y > 0.5 else "w" if nv.x < -0.5 else "e"
+		if gate and e["cross"] != null:
+			# The gate stands where the road goes out, not at its run's middle: a rider met the wall beside it. A plain run
+			# set a hand inside the line closes what the shift opens.
+			var off := snappedf(clampf(((e["cross"] as Vector2) - p).dot(d), -seg * 0.5, seg * 0.5), 0.5)
+			if absf(off) >= 0.5:
+				var p2 := p + d * off
+				var gr2 := Rect2(p2 - Vector2(4.5, 4.5), Vector2(9, 9))
+				if not blockers.any(func(br: Rect2) -> bool: return br.intersects(gr2)):
+					var fill := p2 - d * signf(off) * seg - nv * 0.25
+					var fr := Rect2(fill - (d * seg * 0.5 + nv * 1.5).abs(), (d * seg + nv * 3.0).abs())
+					if String(wr.get("segment", "")) != "" and absf(off) >= 1.0 and not blockers.any(func(br: Rect2) -> bool: return br.intersects(fr)):
+						out.append({"type": String(wr["segment"]), "variant": String(wr.get("segment_variant", "")), "pos": fill, "rot": SitePlan.quarter(nv), "y": float(y),
+							"gate": false, "side": side, "run_half": wr.get("run_half", []), "cell": cell})
+					p = p2
 		out.append({"type": t, "variant": variant, "pos": p, "rot": SitePlan.quarter(nv), "y": float(y), "gate": gate, "side": side,
-			"run_half": wr.get("run_half", []) if variant != "" else [], "cell": cell})
+			"run_half": wr.get("run_half", []) if variant != "" and not gate else [], "cell": cell})
 	if String(wr.get("tower", "")) != "":
 		var tower_gap := float(wr.get("tower_gap_m", seg * 3.0))
 		var towers: Array[Vector2] = []
