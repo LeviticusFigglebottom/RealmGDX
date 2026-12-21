@@ -62,7 +62,8 @@ of how a pose reads: look at `kit_stills.gd` after it.
   - The side changes damage (`input_modes.json` direction_bias), in the valley and in dungeons (`DungeonFight.begin_swing`).
   - Four guards per kit in both views (`RigStances.SIDE_GUARDS`, `ViewStances.SIDE_GUARDS`) and a mark round the screen centre
     (`ValleyHUD.set_combat_sides`): gilt barb for the next blow, gilt bar for the guard, red barb where the foe's blow comes from.
-  - Not built yet: chambers (perk), changing the side during a wind-up, sides for the barrow's skeletons (their blows have none),
+  - A held blow can be turned to another side until it becomes a heavy one (`attack_retarget`).
+  - Not built yet: chambers (perk), sides for the barrow's skeletons (their blows have none),
     a key for `combat.directional_assist` in the settings.
   - Test: `game/combat/tests/test_directional_live.gd`. Fights: `fight_log.gd style=directional`.
 

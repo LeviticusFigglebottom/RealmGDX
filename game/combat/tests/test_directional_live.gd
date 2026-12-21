@@ -51,6 +51,18 @@ func _input() -> void:
 	ci.mouse(Vector2(0, -20))
 	o = ci.poll(DT, false, true)
 	_check(o.size() == 1 and o[0][1].dir == &"overhead", "a flick up turns it (%s)" % str(o))
+	var ca := CombatInput.new(&"directional")
+	ca.mouse(Vector2(20, 0))
+	o = ca.poll(DT, true, false)
+	for i in 10:
+		ca.poll(DT, true, false)
+	ca.mouse(Vector2(-30, 0))
+	var o2 := ca.poll(DT, true, false)
+	_check(o[0][1].dir == &"right" and o2.size() == 1 and o2[0][0] == &"attack_retarget" and o2[0][1].dir == &"left", "a held blow turns from right to left (%s, %s)" % [str(o), str(o2)])
+	for i in 20:
+		ca.poll(DT, true, false)
+	ca.mouse(Vector2(0, -30))
+	_check(ca.poll(DT, true, false).is_empty(), "once it is a heavy one it does not")
 	_check(CombatRules.guard_side(&"right") == &"left" and CombatRules.guard_side(&"left") == &"right" and CombatRules.guard_side(&"thrust") == &"thrust",
 		"a cut from his right comes at your left")
 
