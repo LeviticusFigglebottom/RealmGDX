@@ -506,7 +506,7 @@ func _ready() -> void:
 	var raw_client_ov: Dictionary = session_config.get("client_prefs", {}) as Dictionary if session_config.get("client_prefs") is Dictionary else {}
 	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
 	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
-	preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)   # c-config: New Journey's combat style and gore
+	preload("res://core/journey_knobs.gd").apply_player_prefs(prefs_store, local_slot, safe_world_ov)   # c-config: New Journey's combat style, gore and view
 
 	_rt_mark(&"boot_begin")  # P1 perf: _ready phases
 	session = ValleySession.new()

@@ -80,6 +80,8 @@ $godotSuites = @(
     @{ Name = "test_config_live_quests"; Script = "res://tests/config_live/test_config_live_quests.gd" },
     @{ Name = "test_config_live_magic"; Script = "res://tests/config_live/test_config_live_magic.gd" },
     @{ Name = "test_config_live_combat"; Script = "res://tests/config_live/test_config_live_combat.gd" },
+    @{ Name = "test_config_live_camera"; Script = "res://tests/config_live/test_config_live_camera.gd" },
+    @{ Name = "test_config_live_combat_valley"; Script = "res://tests/config_live/test_config_live_combat_valley.gd" },
     @{ Name = "test_config_live_world"; Script = "res://tests/config_live/test_config_live_world.gd" },
     @{ Name = "test_config_chronicle_reach"; Script = "res://tests/config_live/test_config_chronicle_reach.gd" },
     @{ Name = "test_config_seed_worlds"; Script = "res://tests/config_live/test_config_seed_worlds.gd" },

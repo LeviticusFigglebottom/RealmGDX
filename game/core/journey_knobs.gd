@@ -10,7 +10,7 @@ extends RefCounted
 ##   - RigActor.setup              -> combat.difficulty / hit_stop / directional_assist / defeat_outcomes
 ##   - ValleySession.boot          -> world.climate picks the valley's weather climate; player.skill_rate and
 ##                                    player.perk_pace set the valley's weapon skills (apply_progression)
-##   - LivingValley._ready         -> New Journey's combat style and gore become the slot's prefs
+##   - LivingValley._ready         -> New Journey's combat style, gore and starting view become the slot's prefs
 ##   - HamletDemo / SiteSource     -> the hamlet's Chronicle is created with the journey's rule sets
 ##   - MainMenu                    -> history.epoch_years (years of history) and history.start_mode (watch first)
 ## Only keys present in the overrides change anything: an untouched journey reads exactly what it read before.
@@ -25,10 +25,12 @@ const META := &"journey_overrides"
 const COMBAT_KEYS: Array[String] = ["combat.difficulty", "combat.hit_stop", "combat.directional_assist", "combat.defeat_outcomes"]
 
 ## Player-scope knobs offered by New Journey and the per-slot client pref each one sets (ClientPrefsStore.from_dict).
-## camera.default is not one: Settings > Camera View owns the view, and the menu no longer offers it.
+## camera.default is the view the journey begins in: set (the player changed the row) it becomes the slot's Settings >
+## Camera View pref, which LivingValley._starting_view reads; untouched, the slot keeps its own Settings view.
 const PLAYER_PREFS := {
 	"combat.style": "gameplay.combat_style",
 	"content.gore": "gameplay.gore",
+	"camera.default": "camera.perspective",
 }
 
 ## world.climate -> the biome whose weather the valley lives under (data/biomes/<id>.json `weather`, placement

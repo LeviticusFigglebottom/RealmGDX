@@ -2909,7 +2909,8 @@
       "live": true,
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_combat.gd"
+        "res://tests/config_live/test_config_live_combat.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {
@@ -3532,8 +3533,10 @@
       "owner_decision": 2,
       "live": true,
       "scope": "player",
-      "reach": "pending",
-      "reach_waits_on": "nothing: Settings > Camera View owns the view (its default is over the shoulder, so this row's default misled)"
+      "reach": "live",
+      "proof": [
+        "res://tests/config_live/test_config_live_camera.gd"
+      ]
     },
     {
       "key": "player.skill_rate",
@@ -5081,7 +5084,8 @@
       ],
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd"
+        "res://tests/config_live/test_config_live_wave7b_gameplay_rules.gd",
+        "res://tests/config_live/test_config_live_combat_valley.gd"
       ]
     },
     {

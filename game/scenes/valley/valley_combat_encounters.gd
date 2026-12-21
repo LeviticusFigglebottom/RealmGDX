@@ -1589,10 +1589,16 @@ func _pick_target(f: Dictionary, rows: Array) -> Dictionary:
 	return best
 
 
-## One token pool per target slot (spec 5.6).
+## One token pool per target slot (spec 5.6). The journey's combat.max_attackers (when set above 0) is how many foes may
+## hold a melee token on one target; at 0 or unset the cap comes from combat.difficulty (combat_enemies.json
+## melee_by_difficulty, CombatRules.max_attackers_for); untouched, the "normal" pool as before (cloud T config).
 func _pool_for(slot: int) -> CombatBrain.TokenPool:
 	if not _tokens_by_slot.has(slot):
-		_tokens_by_slot[slot] = _brain.new_token_pool("normal")
+		var ov := preload("res://core/journey_knobs.gd").of_node(self) if is_inside_tree() else {}
+		var pool := _brain.new_token_pool("normal")
+		if ov.has("combat.max_attackers") or ov.has("combat.difficulty"):
+			pool.melee_cap = CombatRules.max_attackers_for(ov)
+		_tokens_by_slot[slot] = pool
 	return _tokens_by_slot[slot] as CombatBrain.TokenPool
 
 
