@@ -618,7 +618,6 @@ func _make_sling_sockets() -> void:
 		sb.basis = Basis(Vector3.UP, PI)
 		(bones[&"torso"] as Node3D).add_child(sb)
 		sockets[&"shield_back"] = sb
-		(bones[&"torso"] as Node3D).add_child(_make_strap(torso.mesh))
 	if hips != null and hips.mesh != null and not sockets.has(&"buckler_belt"):
 		var hb := hips.mesh.get_aabb()
 		var bb := Node3D.new()
@@ -746,7 +745,20 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 
 func _show_strap(on: bool) -> void:
 	var t := bones.get(&"torso") as Node3D
-	var s := t.get_node_or_null("SlingStrap") as Node3D if t != null else null
+	if t == null:
+		return
+	var s := t.get_node_or_null("SlingStrap") as Node3D
+	# Laid on the body as it is drawn: made the first time it shows, and again when the sculpted figure has come in.
+	if on and (s == null or bool(s.get_meta(&"coarse", false)) == (figure != null)):
+		if s != null:
+			t.remove_child(s)
+			s.queue_free()
+		var m: Mesh = figure.bone_mesh(&"torso") if figure != null else (meshes[&"torso"] as MeshInstance3D).mesh if meshes.has(&"torso") else null
+		if m == null:
+			return
+		s = _make_strap(m)
+		s.set_meta(&"coarse", figure == null)
+		t.add_child(s)
 	if s != null:
 		s.visible = on
 

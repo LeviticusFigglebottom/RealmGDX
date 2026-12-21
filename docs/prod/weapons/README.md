@@ -27,6 +27,45 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 **Scale.** The forms are drawn at life size and exported 1.12 times larger (`scale` in `data/combat/voxel_gear_forms.json`).
 
+## Stage four (2026-12-21): weapons, combat-anim and combat-feel in one lane
+
+**How keys are redrawn now.** `game/rig/tests/tools/key_search.gd` plays the whole blow for every small change of a swing key and
+judges it by the gates' own measures (wrists, edge, meet, thrust line, shield, chest, face, ground, where the tip meets the foe).
+A change costs a little, so a key stays where it was drawn unless a measure needs it. It prints keys to paste. It knows nothing
+of how a pose reads: look at `kit_stills.gd` after it.
+
+- **`test_weapon_fit`: 787 checks, 0 failed** (was 10 of 786). What was wrong, one by one:
+  - Arming sword and buckler, meet angle 31: `RigActor._wrist_kept` took the hand's axis as square to the weapon. The handle lies
+    slanted in the palm, so the room for the edge roll was misjudged and the roll was refused.
+  - Longsword heavy thrust 29: the held coil turned the trunk about the spine. `RigAnimator._on_line` now holds for `blade_2h` too.
+  - Dane axe heavy right and overhead (33, 36): the haft was rolled from the travel of the tick just made, so the axe came out of its
+    wind-up back first and spun half round inside one tick. The roll is now planned once ahead (`RigActor._plan_haft`), turned
+    in during the wind-up and followed. All five round hafts use it.
+  - Bow string hand 6 cm: the check measured to the middle of a closed fist. A drawing hand hooks the string in two fingers. It
+    measures to that crook now (0 cm, limit 2), with the old place as a planted fault, and the picture is `frames/s4_string_hand.jpg`.
+  - Kite and heater crosses: `shield_right_end/back/mid` redrawn; the cut ends low in front of the board.
+- **`test_hand_grip`: 777 checks**, from 32 failed; the longsword's overhead wrist went from 120 to 72 degrees (it is hoisted in one hand beside
+  the head like the long hafts).
+- **Stances.** The lone sword, buckler and dagger guards stand over staggered feet, the lone sword bladed 14 degrees more with its point
+  where it was. A shield at ease hangs upright. A buckler keeps its face to the foe through backhand and overhead (keys `buckler_*`);
+  it lay flat like a tray.
+- **Sling strap** is laid on the drawn torso (`VoxelRig._make_strap`), over the shoulder and round the waist; it was one straight box.
+- **First person.** The way home from a cut sinks out of the view (`ViewStances.HOMEWARD`); it used to end on a butt cap or pommel in front
+  of the eye. Sleeves: no diamonds left at 1080p.
+- **The cast key makes the gesture** (`living_valley.action_press_cast`); before, the spell left a still body.
+- **`combat.style = directional` is live** behind the setting (default stays `simple`):
+  - The setting reaches a fighter in play (it was read only when he was made).
+  - The mouse picks the side of a blow and of a guard. A guard that is up turns only on a clear flick. While the style is on, the mouse
+    no longer also changes the lock target; the target keys do.
+  - A guard stops what comes at its side (`CombatRules.guard_side`: his right cut comes at your left). Arrows and beasts have no side.
+  - A foe with its shield up reads the side when the wind-up gives it time, else guesses (`npc_guards`).
+  - The side changes damage (`input_modes.json` direction_bias), in the valley and in dungeons (`DungeonFight.begin_swing`).
+  - Four guards per kit in both views (`RigStances.SIDE_GUARDS`, `ViewStances.SIDE_GUARDS`) and a mark round the screen centre
+    (`ValleyHUD.set_combat_sides`): gilt barb for the next blow, gilt bar for the guard, red barb where the foe's blow comes from.
+  - Not built yet: chambers (perk), changing the side during a wind-up, sides for the barrow's skeletons (their blows have none),
+    a key for `combat.directional_assist` in the settings.
+  - Test: `game/combat/tests/test_directional_live.gd`. Fights: `fight_log.gd style=directional`.
+
 ## What changed
 
 - **Every weapon and shield is redrawn as faceted geometry** (concept sheet: `concept.png`): bevelled blades with a fuller or ridge, hafts with grain and wear, wrapped grips, a curved bow with a real string, shields with a rim, boss and painted face. Grips are 2.6 to 3.8 cm thick before scale; the old ones were 6 to 12 cm.

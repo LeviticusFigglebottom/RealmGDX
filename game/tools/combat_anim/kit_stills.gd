@@ -23,6 +23,7 @@ var _only: PackedStringArray = ["sword", "kite", "buckler", "onehand", "dagger",
 var _views: PackedStringArray = ["tp", "fp"]
 var _blows: PackedStringArray = []       # empty: the kit's own simple chain and its heavy
 var _full := false                       # full=1: also the coil, the follow-through and the way home of every blow
+var _guards := false                     # guards=1: only the four side guards of combat.style = directional, with the HUD's mark
 var _lv: Node
 var _pc: PlayerController
 var _a: RigActor
@@ -44,6 +45,8 @@ func _initialize() -> void:
 			_blows = a.substr(6).split(",")
 		elif a == "full=1":
 			_full = true
+		elif a == "guards=1":
+			_guards = true
 	_main.call_deferred()
 
 
@@ -107,6 +110,58 @@ func _blow(view: String, dir: StringName, heavy: bool) -> void:
 	await _wait(20)
 
 
+func _side_guards(view: String) -> void:
+	_pc.combat.style = &"directional"
+	_a.command(&"prefs", {"style": &"directional"})
+	for side: StringName in [&"left", &"right", &"overhead", &"thrust"]:
+		_a.command(&"block", {"on": true, "dir": side})
+		# The foe winds up the blow this guard meets.
+		_foe.fsm.begin_attack(CombatRules.guard_side(side), true, false)
+		await _wait(26)
+		await _shot(view, "guard_" + String(side))
+		_foe.fsm.release_attack()
+		await _wait(4)
+	_a.command(&"block", {"on": false, "dir": &""})
+	_pc.combat.style = &"simple"
+	_a.command(&"prefs", {"style": &"simple"})
+	if _pc.is_locked():
+		_pc.press_lock_on()
+	await _wait(30)
+
+
+## The cast key per spell: at the ground an arm's length before him (the touch) and at a wall far off (the bolt).
+func _casts(view: String) -> void:
+	_foe.global_position += Vector3(0, 0, 6.0)
+	for spell in 3:
+		_lv.call("action_select_spell", spell)
+		for far: bool in [false, true]:
+			_pc.cam_yaw = -PI * 0.5
+			_pc.cam_pitch = (-0.04 if far else -0.85) if view == "fp" else (-0.12 if far else -0.62)
+			await _wait(40)
+			var touch: bool = _lv.call("spell_touch_wanted")
+			_lv.call("action_press_cast")
+			var id := _a.fsm.swing_id
+			var cast_at := -1.0
+			var tag := "%s_%s" % [["flame", "tide", "storm"][spell], "bolt" if far else "touch"]
+			var was := ActionFSM.State.IDLE
+			for i in 120:
+				await process_frame
+				if _a.fsm.state != was:
+					was = _a.fsm.state
+					if was == ActionFSM.State.ACTIVE:
+						cast_at = _a.fsm.state_t
+						await _shot(view, tag + "_1cast")
+				if _a.fsm.state == ActionFSM.State.WINDUP and i == 12:
+					await _shot(view, tag + "_0wind")
+				if _a.fsm.state == ActionFSM.State.RECOVER and _a.fsm.clip_t > float(_a.style.clip(_a.fsm.clip).length) * 0.72:
+					await _shot(view, tag + "_2after")
+					break
+				if not _a.fsm.is_attack() and i > 5:
+					break
+			print("KIT staff %s %s: touch wanted %s, swing %d, went live %s" % [view, tag, str(touch), id, str(cast_at >= 0.0)])
+			await _wait(50)
+
+
 func _main() -> void:
 	if DisplayServer.get_name() == "headless":
 		push_error("kit_stills: needs a real window")
@@ -154,6 +209,8 @@ func _main() -> void:
 			continue
 		_kit = kit
 		_lv.call("action_equip_weapon_in_slot", 2, KITS[kit][0], "steel", KITS[kit][1])
+		# (a bow carries the shield of another place in the belt on its back)
+		_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", KITS[kit][1] if kit.begins_with("bow") else "")
 		_lv.call("action_select_weapon_slot", 1)
 		await _wait(5)
 		_lv.call("action_select_weapon_slot", 2)
@@ -189,6 +246,9 @@ func _main() -> void:
 				await _shot(view, "guard")
 				_a.fsm.set_block(false)
 				await _wait(30)
+				if _guards:
+					await _side_guards(view)
+					continue
 				var fam: StringName = _a.call("_chain_family")
 				var blows: Array = Array(CombatData.simple_chain(fam)) if _blows.is_empty() else Array(_blows)
 				var seen := {}
@@ -200,6 +260,8 @@ func _main() -> void:
 			if _pc.is_locked():
 				_pc.press_lock_on()
 			await _wait(10)
+			if kit == "staff":
+				await _casts(view)
 			# Out of the fight, seen from behind: how it is carried or slung.
 			var rd: CombatReadiness = _pc.readiness
 			var linger := rd.linger_s

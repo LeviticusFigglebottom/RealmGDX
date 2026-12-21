@@ -49,6 +49,7 @@ func _run() -> void:
 	_fit = Fit.new()
 	_arm = Arm.new()
 	_face = Face.new()
+	_face.inset_k = 0.0
 	var stage := Node3D.new()
 	root.add_child(stage)
 	var mat := StandardMaterial3D.new()
@@ -229,7 +230,7 @@ func _play(actor: RigActor, item: Node3D, sh: Node3D, run_: String, said: Array[
 			var d := _chest(actor)
 			line = maxf(line, d.x)
 			skin = maxf(skin, d.y)
-		if _with_face and st == ActionFSM.State.WINDUP and i % 3 == 0:
+		if _with_face and st == ActionFSM.State.WINDUP:
 			var seen: Array = _face._views_crossing(actor, true)
 			seen.pop_back()
 			faced += seen.size()

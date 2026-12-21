@@ -372,8 +372,8 @@ const ATTACKS := {
 	# drawn further out and back on its way up, the point the same. (Round fourteen: further still, from the hilt at
 	# his centre; was fist (-8.8, 10.2, 0.4).)
 	&"lone_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(8, 27, 0),   # round fourteen: the head turned further from the rising fist (was 18; 30 met the left forearm)
-		r = {fist = Vector3(-10.40, 10.80, -0.60), fwd = Vector3(-0.40, 0.85, -0.35), up = Vector3(-0.53, -0.52, -0.66)},
-		l = {wrist = Vector3(7.2, 1.8, 1.8), out = Vector3(1.0, 0.0, 0.2)}},
+		r = {fist = Vector3(-10.60, 10.90, -0.75), fwd = Vector3(-0.42, 0.83, -0.36), up = Vector3(-0.54, -0.54, -0.65), pole = Vector3(-0.50, -0.97, -0.73)},
+		l = {wrist = Vector3(7.14, 1.88, 1.60), out = Vector3(0.98, -0.02, 0.21), pole = Vector3(0.16, -0.51, -0.49)}},
 	&"blade_overhead_mid": {torso = Vector3(0, 10, 0),
 		r = {fist = Vector3(-6.6, 9.0, 5.0), fwd = Vector3(-0.10, 0.70, 0.70), up = Vector3(0.0, 0.7, -0.7)}},
 	&"blade_overhead_end": {torso = Vector3(22, 12, 0), head = Vector3(-15, -10, 0),
@@ -502,10 +502,17 @@ const CLASS_ATTACKS := {
 	# family's free hand hangs palm down there, and the buckler lay flat in it like a tray).
 	&"buckler_left_wind": {torso = Vector3(4, 38, 0), head = Vector3(0, -28, 0),
 		r = {fist = Vector3(-1.5, 3.6, 5.8), fwd = Vector3(0.75, 0.60, -0.28), up = Vector3(-0.52, 0.27, -0.81), pole = Vector3(-1.00, -0.50, 0.00)},
-		l = {fist = Vector3(8.4, 2.6, 2.4), fwd = Vector3(0.0, 1.0, 0.1), up = Vector3(0.45, 0.1, -0.89), pole = Vector3(0.4, -0.8, -0.6)}},
+		l = {fist = Vector3(8.40, 2.60, 2.40), fwd = Vector3(0.00, 1.00, 0.10), up = Vector3(0.45, 0.10, -0.89), pole = Vector3(0.40, -0.80, -0.60)}},
 	&"buckler_left_mid": {torso = Vector3(10, 4, 0), head = Vector3(-8, 0, 0),
 		r = {fist = Vector3(-4.5, 5.2, 6.0), fwd = Vector3(0.0, 0.0, 1.0), up = Vector3(0.99, 0.13, 0.0)},
-		l = {fist = Vector3(8.0, 2.8, 3.2), fwd = Vector3(0.0, 1.0, 0.1), up = Vector3(0.1, 0.1, -0.99), pole = Vector3(0.4, -0.8, -0.6)}},
+		l = {fist = Vector3(8.00, 2.80, 3.20), fwd = Vector3(0.00, 1.00, 0.10), up = Vector3(0.10, 0.10, -0.99), pole = Vector3(0.40, -0.80, -0.60)}},
+	# (its overhead likewise: the buckler stays before the left breast, face to the foe)
+	&"buckler_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(8, 27, 0),
+		r = {fist = Vector3(-10.60, 10.90, -0.75), fwd = Vector3(-0.42, 0.83, -0.36), up = Vector3(-0.54, -0.54, -0.65), pole = Vector3(-0.50, -0.97, -0.73)},
+		l = {fist = Vector3(6.79, 2.57, 4.88), fwd = Vector3(0.00, 1.00, 0.10), up = Vector3(-0.35, 0.10, -0.93), pole = Vector3(0.40, -0.90, -0.20)}},
+	&"buckler_overhead_mid": {torso = Vector3(0, 10, 0),
+		r = {fist = Vector3(-6.6, 9.0, 5.0), fwd = Vector3(-0.10, 0.70, 0.70), up = Vector3(0.0, 0.7, -0.7)},
+		l = {fist = Vector3(6.80, 2.80, 4.60), fwd = Vector3(0.00, 1.00, 0.10), up = Vector3(0.00, 0.10, -0.99), pole = Vector3(0.40, -0.90, -0.20)}},
 	# Sword and shield, the cut from the right: drawn back past the right shoulder with the weight back, cut through
 	# level at chest height stepping in, carried round to low left.
 	# Round nine (the lead: "the shield flies out wide left with the body"): the board stays before the body. The trunk
@@ -581,7 +588,7 @@ const CLASS_ATTACKS := {
 	# out FORWARD of the left hip (z 5.2, was 2.8), so its way from the couched haft stays before the chest.
 	&"spear_overhead_wind": {hips = Vector3(0, -10, 0), torso = Vector3(-12, -24, 0), head = Vector3(8, 24, 0), free_l = 1.0,
 		r = {fist = Vector3(-11.0, 9.0, -2.0), fwd = Vector3(-0.45, 0.85, 0.27), up = Vector3(-0.28, -0.42, 0.86), pole = Vector3(-1.00, -0.50, 0.00)},
-		l = {wrist = Vector3(9.0, 1.4, 5.2), out = Vector3(1.0, 0.0, 0.3), pole = Vector3(1.0, -0.4, 0.2)}},
+		l = {wrist = Vector3(7.26, -1.16, 4.72), out = Vector3(0.53, -0.38, -0.76), pole = Vector3(1.20, -0.84, -0.30)}},
 	# Round thirteen: the overhead's way home. From the chop's end, low and to the left, the haft is hauled back onto the
 	# guard's line with the point low at the foe's knees, then rises to the guard (it swept up across the body before).
 	&"spear_overhead_back": {hips = Vector3(0, -34, 0), torso = Vector3(0, -20, 0), head = Vector3(0, 50, 0), hips_offset = Vector3(0, -0.45, 0.3), feet = Vector3(0.1, 2.0, 0),

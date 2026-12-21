@@ -2980,7 +2980,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
 		# The cast key (G, pad LB), like the staff's own attack: the readied spell, a touch up close, a bolt further off.
-		action_cast_spell()
+		action_press_cast()
 	elif _action_pressed(event, &"spell_slot_1"):
 		action_select_spell(0)
 	elif _action_pressed(event, &"spell_slot_2"):
@@ -3297,7 +3297,7 @@ func _staff_strikes(fsm: ActionFSM) -> bool:
 		return false
 	if fsm.swing_id != _staff_blow_id:
 		_staff_blow_id = fsm.swing_id
-		_staff_blow = staff_blow_wanted(fsm.heavy)
+		_staff_blow = staff_blow_wanted(fsm.heavy) and fsm.swing_id != _cast_press_id
 	return _staff_blow
 
 
@@ -3619,6 +3619,23 @@ func action_cast_spell(charge_amount: float = 1.0) -> Dictionary:
 	if spell_touch_wanted():
 		return action_cast_spell_touch()
 	return action_cast_spell_bolt(charge_amount, _valley_spells().element_of(local_slot))
+
+
+## The cast key pressed: the hero makes the spell's gesture (the staff's own swing, whatever stands before him) and the
+## spell leaves the staff as the gesture lands (_tick_live_combat). Before, the spell went off at once from a still body.
+## Without the staff, or with no body to move, it is the plain cast.
+var _cast_press_id := -1
+
+
+func action_press_cast() -> void:
+	if player_actor == null or player_actor.fsm == null or _active_archetype() != "spell_staff":
+		action_cast_spell()
+		return
+	if _valley_spells().will_short(local_slot):
+		action_cast_spell()                    # refused, and said so
+		return
+	if player_actor.fsm.begin_attack(&"thrust", false, false):
+		_cast_press_id = player_actor.fsm.swing_id
 
 
 func action_cast_spell_touch() -> Dictionary:
