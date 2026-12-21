@@ -400,7 +400,7 @@ func _one_day(d: int) -> void:
 	var glut: Dictionary = shared["glut"]
 	for g: Variant in glut.keys():
 		var before := int(glut[g])
-		var after := int(floor(float(before) * float(m.get("decay_per_day", 0.5))))
+		var after := glut_after_day(before, float(m.get("decay_per_day", 0.5)))
 		if after <= 0:
 			glut.erase(g)
 		else:
@@ -468,6 +468,26 @@ func _band() -> float:
 	return 4.0
 
 
+## The market's multiplier (bp) for a board mean `base` with `glut` bp off it, kept within economy.price_band
+## (1/band .. band) and the surfaces' own floor and ceiling.
+static func glutted_bp(base: int, glut: int, band: float) -> int:
+	var lo := maxi(ValleySurfaces.MIN_PRICE_MULT_BP, int(ceil(float(BP) / band)))
+	var hi := mini(ValleySurfaces.MAX_PRICE_MULT_BP, int(floor(float(BP) * band)))
+	return clampi(int(round(float(base) * float(BP - clampi(glut, 0, BP)) / float(BP))), lo, hi)
+
+
+## The glut after selling `qty` more units: step a unit, never past `max_bp`.
+static func glut_after_sale(before: int, qty: int, step_bp: int, max_bp: int) -> int:
+	return clampi(before + maxi(qty, 0) * step_bp, 0, max_bp)
+
+
+## The glut a day later: it eases by `decay` (a share kept), and always falls while there is any.
+static func glut_after_day(before: int, decay: float) -> int:
+	if before <= 0:
+		return 0
+	return mini(before - 1, int(floor(float(before) * clampf(decay, 0.0, 1.0))))
+
+
 ## The market's multiplier for `good` with the glut taken off the board's own price, within the band.
 func _apply_market() -> void:
 	var s := _session()
@@ -478,8 +498,6 @@ func _apply_market() -> void:
 	var base: Dictionary = shared.get("base_bp", {})
 	var glut: Dictionary = shared.get("glut", {})
 	var band := _band()
-	var lo := maxi(ValleySurfaces.MIN_PRICE_MULT_BP, int(ceil(float(BP) / band)))
-	var hi := mini(ValleySurfaces.MAX_PRICE_MULT_BP, int(floor(float(BP) * band)))
 	for g: StringName in LAND_GOODS:
 		if not mult.has(g) and int(glut.get(String(g), 0)) == 0:
 			continue
@@ -487,7 +505,7 @@ func _apply_market() -> void:
 		if not _written_bp.has(g) or cur != int(_written_bp[g]):
 			base[String(g)] = cur                  # the board (or a load) set it: that is the mean
 		var b := int(base.get(String(g), cur))
-		var eff := clampi(int(round(float(b) * float(BP - int(glut.get(String(g), 0))) / float(BP))), lo, hi)
+		var eff := glutted_bp(b, int(glut.get(String(g), 0)), band)
 		mult[g] = eff
 		_written_bp[g] = eff
 	shared["base_bp"] = base
@@ -509,7 +527,7 @@ func _on_surface_command(rec: Dictionary) -> void:
 	var m := cfg("market")
 	var glut: Dictionary = shared["glut"]
 	var before := int(glut.get(g, 0))
-	glut[g] = mini(int(m.get("glut_max_bp", 3000)), before + qty * int(m.get("glut_step_bp", 300)))
+	glut[g] = glut_after_sale(before, qty, int(m.get("glut_step_bp", 300)), int(m.get("glut_max_bp", 3000)))
 	var sold: Dictionary = _ensure_slot(slot)["sold"]
 	sold[g] = int(sold.get(g, 0)) + qty
 	if g == "meat_fish":
