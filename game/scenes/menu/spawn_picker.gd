@@ -527,6 +527,11 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 			return {"ok": false, "error": "unresolved tokens in generated background: %s" % str(leaks)}
 
 	# Save strictly under `player_slot` (never touching any other slot!)
+	# A take-over the player chose here (choose_takeover) outlives regenerating the made-up lives of the same place.
+	if int(_slot_settlement.get(player_slot, 0)) == settlement_id:
+		for old: Variant in _slot_backgrounds.get(player_slot, []):
+			if old is Dictionary and bool((old as Dictionary).get("takeover", false)):
+				backgrounds.append(old as Dictionary)
 	_slot_settlement[player_slot] = settlement_id
 	_slot_backgrounds[player_slot] = backgrounds
 	if not _slot_selected_bg.has(player_slot) or not _has_bg_id(backgrounds, String(_slot_selected_bg[player_slot])):
@@ -541,6 +546,135 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		"backgrounds": backgrounds.duplicate(true),
 		"dossier": dossier,
 	}
+
+
+## docs/VISION.md P4(d): step into the life of anyone who already lives in the place you begin, from its ruler to
+## its beggars. Highest standing first; children are not offered. Role words are the Chronicle's (theme role_name).
+const TAKEOVER_RANK: Array[String] = ["ruler", "heir", "noble", "official", "priest", "scholar", "healer", "merchant",
+	"guard", "soldier", "artisan", "farmer", "herder", "fisher", "miner", "laborer", "entertainer", "executioner",
+	"gravedigger", "criminal", "beggar"]
+## Trait axis words (Chronicle trait order: bold kind honest greedy pious ambitious loyal hot), high side / low side.
+const LEANING_WORDS := [["bold", "cautious"], ["kind", "hard"], ["honest", "sly"], ["greedy", "open-handed"],
+	["devout", "worldly"], ["ambitious", "content"], ["loyal", "fickle"], ["quick to anger", "slow to anger"]]
+## What a life of each standing starts with: coin, gear and the skills it has had to learn (player-facing words).
+const TAKEOVER_LOT := {
+	"ruler": [400, ["Signet Ring", "Fine Cloak", "Longsword"], {"Speech": 30, "Lore": 20, "Command": 30}],
+	"heir": [200, ["Signet Ring", "Riding Cloak", "Longsword"], {"Speech": 24, "Swords": 18, "Command": 18}],
+	"noble": [220, ["Signet Ring", "Fine Cloak", "Steel Dagger"], {"Speech": 24, "Lore": 16, "Command": 16}],
+	"official": [120, ["House Ledger", "Ink and Quills", "Steel Dagger"], {"Trade": 22, "Lore": 18, "Speech": 16}],
+	"priest": [60, ["Prayer Beads", "Censer", "Plain Robe"], {"Lore": 24, "Speech": 18, "Healing": 14}],
+	"scholar": [70, ["Books", "Ink and Quills", "Plain Robe"], {"Lore": 30, "Speech": 12}],
+	"healer": [60, ["Herb Satchel", "Bandages", "Plain Robe"], {"Healing": 28, "Lore": 14}],
+	"merchant": [180, ["Trade Ledger", "Scales", "Steel Dagger"], {"Trade": 30, "Speech": 18}],
+	"guard": [40, ["Spear", "Quilted Jack", "Whistle"], {"Polearms": 22, "Blocking": 18}],
+	"soldier": [40, ["Spear", "Shield", "Quilted Jack"], {"Polearms": 22, "Blocking": 20}],
+}
+const TAKEOVER_LOT_COMMON := [30, ["Work Tools", "Plain Tunic", "Knife"], {"Labour": 20, "Trade": 8}]
+
+
+## Leanings in a few player words from a Chronicle person's traits (strongest first, |trait| >= 30, at most two).
+static func leanings(traits: Variant) -> String:
+	if not (traits is Array):
+		return ""
+	var picks: Array = []
+	for i in mini((traits as Array).size(), LEANING_WORDS.size()):
+		var v := int((traits as Array)[i])
+		if absi(v) >= 30:
+			picks.append([absi(v), String(LEANING_WORDS[i][0 if v > 0 else 1])])
+	picks.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	var words: Array[String] = []
+	for k in mini(2, picks.size()):
+		words.append(String(picks[k][1]))
+	return " and ".join(words)
+
+
+## Everyone alive who lives in `settlement_id` and is free to take over (no other player is them; no children):
+## [{id, name, role, role_word, age, leanings, office}], highest standing first, then oldest, then id.
+func takeover_candidates(ch: Object, settlement_id: int, player_slot: int) -> Array:
+	if not _is_live_chronicle(ch) or settlement_id <= 0:
+		return []
+	var taken := {}
+	for pl in ch.players():
+		var pld: Dictionary = pl
+		if int(pld.get("slot", -1)) != player_slot and int(pld.get("person", 0)) > 0:
+			taken[int(pld.get("person", 0))] = true
+	var out: Array = []
+	for n in ch.get_notables(0):
+		var nd: Dictionary = n
+		var role := String(nd.get("role", ""))
+		if int(nd.get("residence", 0)) != settlement_id or taken.has(int(nd.get("id", 0))) or role == "child" or int(nd.get("age", 0)) < 16:
+			continue
+		out.append({
+			"id": int(nd.get("id", 0)),
+			"name": String(nd.get("name", "")),
+			"role": role,
+			"role_word": role.replace("_", " "),
+			"age": int(nd.get("age", 0)),
+			"leanings": leanings(nd.get("traits", [])),
+			"office": int(nd.get("office", 0)),
+		})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ra := TAKEOVER_RANK.find(String(a["role"]))
+		var rb := TAKEOVER_RANK.find(String(b["role"]))
+		ra = TAKEOVER_RANK.size() if ra < 0 else ra
+		rb = TAKEOVER_RANK.size() if rb < 0 else rb
+		if ra != rb:
+			return ra < rb
+		if int(a["age"]) != int(b["age"]):
+			return int(a["age"]) > int(b["age"])
+		return int(a["id"]) < int(b["id"]))
+	return out
+
+
+## Makes `person_id` (one of takeover_candidates) this slot's chosen background: the journey then adopts them
+## (Chronicle player_join adopt), with their name, a lot that fits their standing and their ruler as a tie. Replaces
+## any earlier take-over choice of the slot. {ok, error, background}.
+func choose_takeover(ch: Object, settlement_id: int, player_slot: int, person_id: int) -> Dictionary:
+	if int(_slot_settlement.get(player_slot, 0)) != settlement_id or (_slot_backgrounds.get(player_slot, []) as Array).is_empty():
+		var gen := generate_backgrounds(ch, settlement_id, player_slot)
+		if not bool(gen.get("ok", false)):
+			return gen
+	var who: Dictionary = {}
+	for c: Dictionary in takeover_candidates(ch, settlement_id, player_slot):
+		if int(c["id"]) == person_id:
+			who = c
+	if who.is_empty():
+		return {"ok": false, "error": "person %d does not live in settlement %d or is not free to take over" % [person_id, settlement_id]}
+	var dossier := find_settlement_dossier(ch, settlement_id)
+	var sname := String(dossier["name"])
+	var role := String(who["role"])
+	var lot: Array = TAKEOVER_LOT.get(role, TAKEOVER_LOT_COMMON)
+	var gear: Array[String] = []
+	for g: Variant in lot[1]:
+		gear.append(String(g))
+	var lean := String(who["leanings"])
+	var nature := (" People know you as %s." % lean) if lean != "" else ""
+	var ruler := String(dossier.get("ruler_name", "the local council"))
+	var answer := "You rule %s." % String(dossier.get("realm_name", sname)) if role == "ruler" else "You answer to %s." % ruler
+	var ties: Array[Dictionary] = []
+	if role != "ruler":
+		ties.append({"person_name": ruler, "relation": "liege", "opinion": 10, "note": "Your lord in %s" % sname})
+	var bg := _make_bg_record(
+		"bg_take_%d_%d" % [player_slot, person_id], player_slot, dossier,
+		"%s of %s" % [String(who["role_word"]).capitalize(), sname], "adopt_notable", person_id, String(who["name"]),
+		"You live as %s, %s of %s, aged %d. Your household, your standing and your history are your own.%s %s" % [
+			String(who["name"]), String(who["role_word"]), sname, int(who["age"]), nature, answer],
+		"Someone who already lives here (%s, %d years)" % [String(who["role_word"]), int(who["age"])],
+		int(lot[0]), gear, (lot[2] as Dictionary).duplicate(),
+		ties,
+		"%s:take:%d" % [String(ch.state_hash()), person_id])
+	bg["takeover"] = true
+	var bgs: Array = (_slot_backgrounds.get(player_slot, []) as Array).filter(func(b: Variant) -> bool:
+		return not (b is Dictionary and bool((b as Dictionary).get("takeover", false))))
+	bgs.append(bg)
+	_slot_backgrounds[player_slot] = bgs
+	_slot_selected_bg[player_slot] = String(bg["id"])
+	return {"ok": true, "error": "", "background": bg.duplicate(true)}
+
+
+## True when the slot's chosen background is a take-over (choose_takeover), whose journey needs no new character.
+func is_takeover(player_slot: int) -> bool:
+	return bool(get_selected_background(player_slot).get("takeover", false))
 
 
 func select_background(player_slot: int, background_id: String) -> Dictionary:

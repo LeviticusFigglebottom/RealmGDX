@@ -852,7 +852,7 @@ func _sync_wizard_chrome() -> void:
 	if _wizard_back_btn != null:
 		_wizard_back_btn.text = "Back"
 	if _wizard_next_btn != null:
-		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled else "Begin Journey") if origin else "Choose Where You Begin"
+		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled and not _taking_over() else "Begin Journey") if origin else "Choose Where You Begin"
 		_wizard_next_btn.theme_type_variation = &"PrimaryButton" if origin else &""
 
 
@@ -939,7 +939,8 @@ func launch_new_world() -> Dictionary:
 	# P5 creator: the drive picks the background family (and so the OPENING tie); the creator's name replaces the
 	# generated one. Without a made character (tests, quick launches) the journey still gets a valid default one.
 	var creator := current_journey_creator()
-	var want_bg := CreatorJourney.pick_background(st.get("backgrounds", []) if st.get("backgrounds") is Array else [], creator, String(st.get("selected_bg_id", "")))
+	# A take-over keeps the person chosen (VISION P4(d)); the creator's drive only picks among the made-up lives.
+	var want_bg := "" if _taking_over() else CreatorJourney.pick_background(st.get("backgrounds", []) if st.get("backgrounds") is Array else [], creator, String(st.get("selected_bg_id", "")))
 	if want_bg != "" and want_bg != String(st.get("selected_bg_id", "")):
 		spawn_picker.select_background(player_slot, want_bg)
 		st = spawn_picker.get_slot_state(player_slot)
@@ -2001,7 +2002,7 @@ func _build_new_game_view() -> void:
 	_wizard_next_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
 		if _on_origin_page():
-			if creator_enabled:
+			if creator_enabled and not _taking_over():
 				start_character_creator()
 			else:
 				_begin_journey()
@@ -2063,7 +2064,7 @@ func start_character_creator() -> void:
 func current_journey_creator() -> Dictionary:
 	if _creator_view != null and is_instance_valid(_creator_view) and current_screen == SCREEN_CREATOR:
 		journey_creator = _creator_view.result()
-	if journey_creator.get("appearance") is Dictionary:
+	if journey_creator.get("appearance") is Dictionary and not _taking_over():
 		return CreatorRules.finalize(journey_creator)
 	var c := CreatorRules.default_creator()
 	c.appearance = CharacterCreator.young_adult(HeroLook.random_appearance(int(schema_config.active_seed) * 977 + 5), int(schema_config.active_seed) * 977 + 5)
@@ -2427,8 +2428,12 @@ func _build_origin_page() -> void:
 	if creator_enabled:
 		detail.add_child(_label("Who you are", &"SectionLabel"))
 		detail.add_child(_label("Next you make your character: a face, the road that brought you here, and how you fight. Who you know in %s follows from it." % String(at.get("name", "this place")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
+		_build_takeover_list(detail, sel_sid, String(at.get("name", "this place")))
 		if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
-			_wizard_status_lbl.text = "Beginning in %s" % String(at.get("name", ValleyMap.HOME_NAME))
+			var tk := spawn_picker.get_selected_background(player_slot) if _taking_over() else {}
+			_wizard_status_lbl.text = ("Beginning in %s as %s" % [String(at.get("name", ValleyMap.HOME_NAME)), String(tk.get("character_name", ""))]) if not tk.is_empty() \
+				else "Beginning in %s" % String(at.get("name", ValleyMap.HOME_NAME))
+		_sync_wizard_chrome()
 		return
 	detail.add_child(_label("Who you are", &"SectionLabel"))
 	var bgs: Array = st.get("backgrounds", [])
@@ -2475,12 +2480,80 @@ func _build_origin_page() -> void:
 		card.add_child(pick)
 		_mark_card(card, is_sel)
 
+	_build_takeover_list(detail, sel_sid, String(at.get("name", "this place")))
 	var chosen := spawn_picker.get_selected_background(player_slot)
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
 		_wizard_status_lbl.text = "Beginning in %s as %s" % [
 			String(chosen.get("settlement_name", String(dossier.get("name", "Belorgard")))),
 			String(chosen.get("title", "a wayfarer")),
 		]
+
+
+## VISION P4(d): live as someone who already lives in the place you begin, from its ruler to its beggars. Each is a
+## card (name, standing, age, leanings); choosing one makes the journey adopt them (SpawnPicker.choose_takeover), and
+## Next then begins the journey in their life with no new character to make. Choosing again sets it aside.
+const TAKEOVER_SHOWN := 10
+
+func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
+	var people := spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot)
+	if people.is_empty():
+		return
+	detail.add_child(_label("Or live as someone who is already here", &"SectionLabel"))
+	detail.add_child(_label("Step into the life of someone in %s: their household, standing and history become yours." % place_name, &"", true, _fs(16, Metrics.FLOOR_BODY)))
+	var sel := spawn_picker.get_selected_background(player_slot)
+	var sel_person := int(sel.get("adopt_person", 0)) if bool(sel.get("takeover", false)) else 0
+	var list := VBoxContainer.new()
+	list.name = "TakeoverList"
+	list.add_theme_constant_override(&"separation", 6)
+	detail.add_child(list)
+	for i in mini(TAKEOVER_SHOWN, people.size()):
+		var who: Dictionary = people[i]
+		var pid := int(who["id"])
+		var is_sel := pid == sel_person
+		var card := PanelContainer.new()
+		card.name = "Takeover_%d" % pid
+		card.theme_type_variation = &"CardPanel"
+		list.add_child(card)
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override(&"separation", 2)
+		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(cvb)
+		cvb.add_child(_label("%s, %s, %d" % [String(who["name"]), String(who["role_word"]), int(who["age"])], &"", true, _fs(18, Metrics.FLOOR_BODY)))
+		var lean := String(who["leanings"])
+		if lean != "":
+			cvb.add_child(_label("Known as %s." % lean, &"SubtitleLabel", true))
+		if is_sel:
+			cvb.add_child(_label(String(sel.get("summary", "")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
+		var pick := _card_toggle(is_sel, String(who["name"]))
+		pick.name = "Choose"
+		pick.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			choose_takeover(pid if not is_sel else 0)
+			_rebuild_wizard_step_body())
+		card.add_child(pick)
+		_mark_card(card, is_sel)
+	if people.size() > TAKEOVER_SHOWN:
+		detail.add_child(_label("%d more live here." % (people.size() - TAKEOVER_SHOWN), &"SubtitleLabel", true))
+
+
+func _taking_over() -> bool:
+	return spawn_picker != null and spawn_picker.is_takeover(player_slot)
+
+
+## Takes over `person_id` in the chosen place (0 sets a take-over aside: back to a character of your own).
+func choose_takeover(person_id: int) -> Dictionary:
+	var st := spawn_picker.get_slot_state(player_slot)
+	var sid := int(st.get("settlement_id", 0))
+	if person_id <= 0:
+		for bg_v: Variant in st.get("backgrounds", []):
+			if bg_v is Dictionary and not bool((bg_v as Dictionary).get("takeover", false)):
+				spawn_picker.select_background(player_slot, String((bg_v as Dictionary).get("id", "")))
+				break
+		_sync_wizard_chrome()
+		return {"ok": true, "error": ""}
+	var res := spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, person_id)
+	_sync_wizard_chrome()
+	return res
 
 
 # --- The Advanced door ---------------------------------------------------------
