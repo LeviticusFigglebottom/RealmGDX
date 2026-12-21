@@ -26,10 +26,10 @@
 ---
 
 <!-- STAGE3:BEGIN -->
-### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~16:28 UTC)
+### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`8693cafe`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19, C20, C21. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`032c6256`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -55,12 +55,13 @@
 | C19 | 60 days of the walked town | **DONE** | `3c3ee424` | - |
 | C20 | Opinions of the player fade slowly | **DONE** | `f151cb55` | - |
 | C21 | Deeds carry by standing; a ruler can declare war | **DONE** | `8693cafe` | [NEEDS PC GPU SCREENSHOTS] the war-council table's new war choices. Merge gate: Windows chronicle DLL rebuild (new directive, new binding). |
+| C22 | Towns swing hard in crises and recover | **DONE** | `231a8e35` | Merge gate: Windows chronicle DLL rebuild (hand rebuild in sys_economy.cpp). |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
 
 ### §5.2.S3 Left for the PC (only these; everything else in Stage 3 is wired and tested on Linux)
-1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C16 the schema has 324 knobs and the old DLLs refuse it. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd` and `test_world_living_economy.gd`.
+1. **Merge gate (do first):** Rebuild the Windows `chronicle` DLLs (`game/bin/chronicle.windows.template_debug.x86_64.dll` and `..._release...`) from `chronicle/` on `claude/duet-stage3` before running anything on Windows: since C16 the schema has 324 knobs and the old DLLs refuse it; C21 adds the war decree and `war_targets`, C22 the hand rebuild. `claude/duet-stage3` merges into `claude/overhaul-integration` with 0 conflicts (2026-12-21); step-by-step in `docs/PC_HANDOFF.md` section 2. Then run `chronicle/tests/goldens.sh` with `CLI=` the MinGW/Windows build, and `tests/config_live/test_world_living_politics.gd` and `test_world_living_economy.gd`.
 2. **Decision with the PC lead (world scale):** The region (the country round Belorgard with several settlements) is built and tested but only runs with `REALM_REGION=1`; turning it on by default makes 19 more New Journey settings change the walked world (`world.size`, `world.size_km`, biomes, climate spread, dungeon density, `start.place`; list: `python3 tools/config_reach/config_reach.py report`, section pending). Needs Vulkan frames and the windowed perf probe first. Twelve look knobs are also unread (`content.storeys_max`, `content.clutter`, `content.flora_density`, `content.age_bias`, `content.variety`, `culture.style_spread`, `culture.biome_adaptation`, `settlement.district_contrast`, `world.poi_density`, `biomes.overlay_rate`, `people.uniqueness_strictness`, `combat.helmet_vision`): wire them into the generators only with frames to judge the result.
 3. **GPU review:** Realm Ledger pages in all three materials at 1080p and 2560x1080, including the badge glyphs (EB Garamond / Cinzel, else bundle a fallback), the Pursuits chapter, the title Mod Manager the pause menu's Realm Ledger entry, New Journey's "How you want to begin" row and the origin page's take-over cards (C1, C5, C7, C12, C13).
 4. **GPU review:** The 14 scrubbed secondary screens' headers and the title and hub World Codex entries (C2).
@@ -74,6 +75,7 @@
 - `WorldSetupModel` stays without a Ledger page on purpose: the title's New Journey wizard already does its job with its own code.
 - v2 map: 3 of 6 presets pass with the living stores (C17). Remaining before v2 becomes the default: cold presets (dark_age, frontier_colonies) lose people on v2's colder climates; shattered provinces' realm shares move too far after a burnt hamlet. Also `world_sites_test` has 10 v2 failures from before Stage 3 (worldgen lane).
 - Pre-existing on this branch (not from Stage 3's last steps): people/tests/test_crime_chain.gd 4 failures (a witness by sight line, a rumour to Rusk) and slice_ws2 test_first_ten_minutes TM04 (gallows line of sight) fail the same with HEAD's people_sim.
+- Open design gaps for cloud lanes (docs/PC_HANDOFF.md section 5): a small realm's way up (3 of 60 soak runs), player levers to overturn a ruler scaled by standing, barks and dialogue that name a town's crisis (`PersonStore.town_reasons`), the v2 map's cold presets, a long-play soak of the walked valley.
 
 ### §6.S3 Stage 3 milestone details & log
 - **C1 (`136b619e`):** New `game/ui/ledger/` (RealmLedgerHost window per slot, LedgerPage, LedgerCard, LedgerSpecs): 5 chapters, 22 pages bound to the 6 Wave-4 models, the 10 core RPG models and the 6 M12 hub models (66/66 sims; verbs from each card's action_details). Every verb calls the model, so it goes over the CommandBus for its slot. Ways in: `ValleyHUD.toggle_realm_ledger`, new `open_ledger` action (`\` key, 132 actions), and a Realm Ledger header button on the hub window (gamepad). 195 `ledger.*` en_ui keys; `l10n_lint` now also scans `game/ui/ledger`.
@@ -139,6 +141,9 @@
 - **C21 (`8693cafe`):** `deed_standing` (fame, office, wealth, notables' regard; 1..4) scales player deeds: town opinion x standing, the province's notables from 2, the realm's court from 3, material effects by half. New `DIR_DECLARE_WAR` (ruler only, bordering realm, not at war or pacted; the war's cause is the decree). `Chronicle.war_targets`; DirectiveDesk offers 'Declare war on <realm>' per border realm at the war-council table. Soak ruler probe: 6/6 presets within every band.
   - Verified on Linux: test_ruler_war 8/8 (new, CI-registered), directive_desk_live 21/21, causal_ripples 93/93, m7 e2e 19/19, production_slice_models 9/9, unified 28/28, grand 43/44 (G34 known), goldens 6/6 + 18/18 unchanged, m4_valley, two_players, directives, tax, battle, lint, data_tools 70/70.
   - [NEEDS PC GPU SCREENSHOTS] the war-council table's new war choices. Merge gate: Windows chronicle DLL rebuild (new directive, new binding).
+- **C22 (`231a8e35`):** `TownPressure` turns the Chronicle's own settlement (siege, fire, ruins, famine, war, hunger, unrest, plenty) into the walked town's mood: lands in about a day, lifts over about a week (`PeopleSim`, `ValleyDeeds.update_town_pressure`). Living economy: a town with no timber to buy rebuilds burnt houses by hand (auto runs and goldens unchanged). Soak: Rise and fall table; a ruler's war is a big cause held to the extremes bands. Docs 032c6256: `docs/PC_HANDOFF.md` consolidated handoff, WORLD_VITALITY run E (6/6).
+  - Verified on Linux: test_valley_vitality 9/9 (VV7-VV9 new), test_valley_town_crisis 7/7 (new, CI-registered), goldens 6/6 + 18/18 unchanged, valley_crime_chain 28, ws3_talk 19, world_living_economy 8, m4_proof 21, production_slice_models 9, causal_ripples 93, unified audit pass, directive_desk_live 21, ruler_war 8, valley_deeds_live 18, two-slot soak 16, grand 43/44 (G34 known), data_tools 70/70 (FORK_DRIFT refreshed), lints 0, world vitality 6/6.
+  - Merge gate: Windows chronicle DLL rebuild (hand rebuild in sys_economy.cpp).
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -159,6 +164,7 @@
 - **2026-12-21 UTC:** C18 done: the soak measures a player's first year (`3d5def6d`), 6/6. Next: a long-play soak of the walked valley's own layer.
 - **2026-12-21 UTC:** C19 done: 60 days of the walked town (`3c3ee424`).
 - **2026-12-21 UTC:** C20+C21: opinions fade slowly (`f151cb55`); deeds carry by standing and a ruler can declare war (`8693cafe`). Next: crises that swing towns and worlds hard and recover.
+- **2026-12-21 21:10 UTC:** C22 `231a8e35` + docs `032c6256`: towns swing in crises and recover; consolidated PC handoff `docs/PC_HANDOFF.md`; world vitality run E 6/6.
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
