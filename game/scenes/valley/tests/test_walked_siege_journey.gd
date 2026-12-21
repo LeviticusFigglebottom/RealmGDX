@@ -1,7 +1,7 @@
 extends SceneTree
 ## A Chronicle siege in the walked town (part "war", item 2), headless, from New Journey:
 ##   REACH    New Journey ("A Land at War"); the world lives on; the player travels (the atlas's travel_settlement
-##            command on the CommandBus, with his slot) to a town the Chronicle has under siege. ValleySiege reads the
+##            command on the CommandBus, with the player's slot) to a town the Chronicle has under siege. ValleySiege reads the
 ##            Chronicle (get_settlements `besieged`, the host whose goal it is).
 ##   LOOKS    the besiegers' camp stands on the side their host came from: tents, a palisade, a trebuchet, a ram, a
 ##            banner at the siege lines (ValleySiegeProps; llvmpipe / NOT GPU-verified, the PC photographs it).
