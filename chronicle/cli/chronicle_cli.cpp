@@ -895,6 +895,7 @@ int main(int argc, char** argv) {
         auto arr32 = [&](const char* k, const std::vector<i32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
         auto arru = [&](const char* k, const std::vector<u32>& v) { o += ",\""; o += k; o += "\":["; for (size_t i = 0; i < v.size(); ++i) { if (i) o += ','; o += std::to_string(v[i]); } o += "]"; };
         arr8("height", m.height); arr8("biome", m.biome); arr8("water", m.water); arr8("rbiome", m.rbiome);
+        if (!m.road.empty()) arr8("road", m.road);
         arr32("elev", m.elev); arr32("temp", m.temp); arr32("rain", m.rain); arru("flow", m.flow);
         std::vector<i32> prov(m.province.begin(), m.province.end()); arr32("province", prov);
         o += ",\"settlements\":[";
@@ -926,6 +927,15 @@ int main(int argc, char** argv) {
                + ",\"settlements\":" + std::to_string(f.settlements.size()) + ",\"culture\":" + std::to_string(f.culture)
                + ",\"government\":" + std::to_string(f.government) + ",\"created\":" + std::to_string((long long)f.created)
                + ",\"claims\":" + std::to_string(f.claims.size()) + ",\"pacts\":" + std::to_string(f.treaties.size()) + "}";
+        }
+        o += "],\"culture_homes\":[";
+        for (size_t k = 0; k < w.wd.homes.size(); ++k) {
+            const CultureHome& h = w.wd.homes[k];
+            std::string cid, bid;
+            for (auto& c : w.wd.cultures) if (c.index == h.culture) cid = c.id;
+            if (h.biome < w.wd.biomes.size()) bid = w.wd.biomes[h.biome].id;
+            o += (k ? ",{" : "{");
+            o += "\"culture\":" + std::to_string(h.culture) + ",\"id\":\"" + cid + "\",\"biome\":\"" + bid + "\",\"x\":" + std::to_string(h.x) + ",\"z\":" + std::to_string(h.z) + "}";
         }
         o += "],\"routes\":[";
         first = true;

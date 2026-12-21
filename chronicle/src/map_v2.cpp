@@ -6,6 +6,7 @@
 // rng(seed, 0, WG_*, key) (SIM_CONTRACT 4.4 worldgen rule). Classic worlds never run this file.
 #include <algorithm>
 #include <queue>
+#include <tuple>
 #include "map.h"
 #include "world.h"
 
@@ -574,6 +575,100 @@ void generate_map_v2(World& w) {
         m.moisture[i] = (u8)std::clamp(m.rain[i] >> 8, 0, 255);
         if (m.water[i] == 1 || m.water[i] == 2) m.biome[i] = BC_WATER;
         else m.biome[i] = m.rbiome[i] < NB ? B[m.rbiome[i]].cls : (u8)BC_MEADOW;
+    }
+}
+
+// Roads by caravan use (v2, after the caravans exist). A view of the Map: no draws, nothing the simulation reads.
+// Each route (w.routes) gets a use: every caravan of a town splits its trips over the town's road neighbours by
+// their population over distance (caravans trade only along a route), plus foot traffic of both ends. The busiest
+// fifth are highways (3), the next 35 percent roads (2), the rest tracks (1). Each route is laid, busiest first,
+// as the cheapest path over the cells: 8-neighbour steps, climb in metres weighed heavily, a river crossing costs
+// a ford or a bridge, sea and lakes are closed (a route between two landmasses is a sea lane and draws no road),
+// and a cell that already carries a road costs half, so later routes join the trunk roads.
+void generate_roads_v2(World& w) {
+    Map& m = w.map;
+    if (m.water.empty()) return;
+    const i32 W = m.w, H = m.h;
+    const size_t N = (size_t)W * H;
+    m.road.assign(N, 0);
+    const u32 S = (u32)w.settlements.size();
+    struct Edge { u32 a, b; i64 use; };
+    std::vector<Edge> edges;
+    std::vector<std::vector<i64>> share(S);
+    for (u32 i = 0; i < S; ++i) {
+        const auto& rt = w.routes[i];
+        share[i].assign(rt.size(), 0);
+        i64 tot = 0;
+        for (size_t k = 0; k < rt.size(); ++k) {
+            share[i][k] = (i64)w.settlements[rt[k]].population * 1024 / (1 + w.route_dist[i][k] / 4000);
+            tot += share[i][k];
+        }
+        for (size_t k = 0; k < rt.size(); ++k) share[i][k] = tot > 0 ? share[i][k] * 1000 * (i64)w.settlements[i].caravans / tot : 0;
+    }
+    for (u32 i = 0; i < S; ++i)
+        for (size_t k = 0; k < w.routes[i].size(); ++k) {
+            const u32 j = w.routes[i][k];
+            if (j <= i) continue;
+            i64 use = share[i][k] + ((i64)w.settlements[i].population + w.settlements[j].population) / 4;
+            const auto& rj = w.routes[j];
+            for (size_t q = 0; q < rj.size(); ++q) if (rj[q] == i) use += share[j][q];
+            edges.push_back({i, j, use});
+        }
+    std::sort(edges.begin(), edges.end(), [](const Edge& x, const Edge& y) {
+        return x.use != y.use ? x.use > y.use : (x.a != y.a ? x.a < y.a : x.b < y.b);
+    });
+    const size_t ne = edges.size();
+    std::vector<i64> dist;
+    std::vector<i32> from;
+    for (size_t e = 0; e < ne; ++e) {
+        const u8 rank = e * 5 < ne ? 3 : (e * 100 < ne * 55 ? 2 : 1);
+        const Settlement& A = w.settlements[edges[e].a];
+        const Settlement& B = w.settlements[edges[e].b];
+        const i32 ax = std::clamp(A.x / m.cell_vox, 0, W - 1), az = std::clamp(A.z / m.cell_vox, 0, H - 1);
+        const i32 bx = std::clamp(B.x / m.cell_vox, 0, W - 1), bz = std::clamp(B.z / m.cell_vox, 0, H - 1);
+        const i32 span = std::max(std::abs(ax - bx), std::abs(az - bz));
+        const i32 mg = std::max(24, span / 2);
+        const i32 x0 = std::max(0, std::min(ax, bx) - mg), x1 = std::min(W - 1, std::max(ax, bx) + mg);
+        const i32 z0 = std::max(0, std::min(az, bz) - mg), z1 = std::min(H - 1, std::max(az, bz) + mg);
+        const i32 BW = x1 - x0 + 1, BH = z1 - z0 + 1;
+        dist.assign((size_t)BW * BH, -1); from.assign((size_t)BW * BH, -1);
+        auto li = [&](i32 x, i32 z) { return (size_t)(z - z0) * BW + (x - x0); };
+        using Q = std::tuple<i64, i64, u32>;                                   // f, g, local index
+        std::priority_queue<Q, std::vector<Q>, std::greater<Q>> q;
+        auto heur = [&](i32 x, i32 z) -> i64 {
+            i64 dx = std::abs(x - bx), dz = std::abs(z - bz);
+            return 5 * std::max(dx, dz) + 2 * std::min(dx, dz);            // half the flat octile cost: admissible
+        };
+        dist[li(ax, az)] = 0; q.push({heur(ax, az), 0, (u32)li(ax, az)});
+        bool found = false;
+        while (!q.empty()) {
+            auto [f, g, c] = q.top(); q.pop();
+            (void)f;
+            if (g != dist[c]) continue;
+            const i32 x = x0 + (i32)(c % (u32)BW), z = z0 + (i32)(c / (u32)BW);
+            if (x == bx && z == bz) { found = true; break; }
+            const size_t gi = (size_t)z * W + x;
+            for (int d = 0; d < 8; ++d) {
+                const i32 nx = x + DX8[d], nz = z + DZ8[d];
+                if (nx < x0 || nz < z0 || nx > x1 || nz > z1) continue;
+                const size_t gn = (size_t)nz * W + nx;
+                const u8 wv = m.water[gn];
+                if (wv == 1 || wv == 2) continue;
+                i64 step = d < 4 ? 10 : 14;
+                const i64 climb = std::abs((i64)fx_floor(m.elev[gn]) - (i64)fx_floor(m.elev[gi]));
+                step += climb * 8 + (climb * climb) / 2;                         // steep ground is avoided hard
+                if (wv == 3 && m.water[gi] != 3) step += 80;                    // a ford or a bridge
+                if (m.road[gn]) step = step / 2;                                // join a road already laid
+                const size_t ln = li(nx, nz);
+                const i64 ng = g + step;
+                if (dist[ln] < 0 || ng < dist[ln]) { dist[ln] = ng; from[ln] = (i32)c; q.push({ng + heur(nx, nz), ng, (u32)ln}); }
+            }
+        }
+        if (!found) continue;                                                  // across water: a sea lane
+        for (i32 c = (i32)li(bx, bz); c >= 0; c = from[(size_t)c]) {
+            const size_t gi = (size_t)(z0 + c / BW) * W + (x0 + c % BW);
+            m.road[gi] = std::max(m.road[gi], rank);
+        }
     }
 }
 } // namespace chr
