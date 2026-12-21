@@ -29,7 +29,7 @@
 ### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~16:28 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`f3cc296d`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`3d5def6d`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -51,6 +51,7 @@
 | C15 | A take-over arrives as Your Place | **DONE** | `f9ad3c3b` | [NEEDS PC GPU SCREENSHOTS] the Your Place panel (longer body than The Road In) at 1080p and 2560x1080. |
 | C16 | A living economy, on in New Journey | **DONE** | `64f531cf` | Merge gate: Windows chronicle DLL rebuild (324-knob schema). |
 | C17 | The v2 map holds the living stores | **DONE** | `f3cc296d` | - |
+| C18 | A player's first year as a soak cause; P6 and P10 audited | **DONE** | `3d5def6d` | - |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
@@ -122,6 +123,9 @@
 - **C17 (`f3cc296d`):** v2's surplus sink wore timber and fuel to a 40-day store, so burnt towns could not rebuild. v2 now uses the living stores (`kHoldDaysLiving`). v2 soak: 3 of 6 presets within every band (was 1). Still open (CLOUD, before v2 becomes the default): cold presets lose people on v2's colder climates; shattered provinces' realm shares move too far after a burnt hamlet.
   - Verified on Linux: classic goldens 6/6 unchanged; test_chronicle_sites_and_poi_events 46/46; config_chronicle_reach 87/87. `chronicle/build/linux/world_sites_test` has 10 v2 failures that predate Stage 3 (same at 956538e5).
   - -
+- **C18 (`3d5def6d`):** `tools/world_vitality` gains a third small cause, a player's first year (join at year 5, kill the bandit captain, settle a feud, bring 200 grain, pay off a debt, leave at year 6) and the band `player_powerless`. New Journey's worlds: all 6 presets within every band; by year 100 the player's year changed who rules everywhere and moved 13-76% of the realm map, population 1-4%. VISION.md records the P6 audit (needs, hourly mood, traits and quirks choosing the evening, memory, rumours, opinion of the player, faces showing mood) and P10.
+  - Verified on Linux: soak 6/6 with the player probe (docs/WORLD_VITALITY.md run D).
+  - -
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -139,6 +143,7 @@
 - **2026-12-21 UTC:** C15 done: a take-over arrives as Your Place (`f9ad3c3b`). Next: people's moods and memory of the player (P6), the world answering the player (P10), price gluts (P8).
 - **2026-12-21 UTC:** C16 done: living economy on in New Journey (`64f531cf`), all 6 presets within every band including the new markets band. VISION.md section 2.1: the owner's cybernetic design rule.
 - **2026-12-21 UTC:** C17 done: the v2 map holds the living stores (`f3cc296d`), 3 of 6 presets (was 1).
+- **2026-12-21 UTC:** C18 done: the soak measures a player's first year (`3d5def6d`), 6/6. Next: a long-play soak of the walked valley's own layer.
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
