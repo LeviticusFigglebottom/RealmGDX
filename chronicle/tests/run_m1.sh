@@ -99,6 +99,11 @@ bash tests/caravan_delay.sh > $OUT/m1_caravan_delay.txt; cdrc=$?
 cat $OUT/m1_caravan_delay.txt
 (( cdrc == 0 )) || fail "caravan_delay"
 
+echo "== (4h) roads up for a small realm (tests/rise.sh): politics.model=living leagues, momentum, claims and unions, able rulers, hired swords, why() chains"
+bash tests/rise.sh > $OUT/m1_rise.txt; rirc=$?
+cat $OUT/m1_rise.txt
+(( rirc == 0 )) || fail "rise"
+
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
 

@@ -45,24 +45,31 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 // docs/VISION.md section 2.1 and docs/WORLD_VITALITY.md run F: a small realm's ways up to dominance, each from
 // character and circumstance and each with a loop back, so no realm keeps what it wins for free.
 //   1. Leagues: when a realm holds kLeagueFear of the world's towns, its smaller neighbours band together against it
-//      (OP_LEAGUE, EK_ALLIANCE_CALL naming the threat), by their rulers' temper and grudges, call each other to its
-//      wars and press their own. Loop back: a league forms against WHOEVER grows, the riser included, and disbands
-//      once the threat falls under kLeagueEase.
-//   2. A conquest's momentum (apply.cpp OP_SIEGE): the town's share of the loser's treasury and a lift to the
-//      victor's legitimacy and cohesion that fades as both drift back to their means. Loop back: every town adds
+//      (OP_LEAGUE, EK_ALLIANCE_CALL naming the threat), by their rulers' temper and grudges: they send men to each
+//      other's walls when it besieges one of them (intent_army), weigh their joint strength when they make war on
+//      it, and call each other to its wars once together they outnumber it. Loop back: a league forms against
+//      WHOEVER grows, the riser included, and disbands once the threat falls under kLeagueEase.
+//   2. A conquest's momentum (apply.cpp OP_SIEGE): the town's share of the loser's treasury (it pays the next host)
+//      and a lift to the victor's legitimacy (a wider court, war more likely through 3) that tapers to nothing as
+//      the victor nears kLeagueFear and fades as legitimacy drifts back to its mean. Loop back: every town adds
 //      admin load, an overstretched court frays (cohesion) and its far towns rise (OP_UPRISING).
 //   3. An able or beloved ruler (ruler_standing: wits and presence, the court's opinion, legitimacy) widens the
 //      court's capacity and makes war more likely. Loop back: rulers die, and a succession costs legitimacy.
 //   4. Claims by marriage (apply.cpp OP_SUCCEED): when a ruler dies, a realm bound to it by marriage whose ruling
 //      house descends from the late ruler gains a claim (wars three times as likely); with no heir of the blood at
-//      home, the descendant's realm takes the realm whole (a union). Loop back: foreign towns are twice the work to
-//      rule and rise more often; the union's partners fear its new size (leagues).
-//   5. Rich towns hire swords (kSellswordProsperity): prosperous trading towns add paid men to the levy. Loop back:
-//      the host's upkeep drains the treasury and a broke realm raises no host.
+//      home, the descendant's realm takes the realm whole (a union), unless that would make it feared (then only
+//      the claim). Loop back: a claim is spent at the peace that ends a war between the two (OP_MAKE_PEACE);
+//      foreign towns are twice the work to rule and rise more often; a grown realm is met by a league.
+//   5. Rich towns hire swords (kSellswordProsperity): prosperous trading towns of a realm not yet feared add paid
+//      men to the levy. Loop back: the host's upkeep drains the treasury and a broke realm raises no host; a
+//      feared realm's towns stop paying.
 //   6. A breakaway that keeps going (apply.cpp OP_SIEGE): a realm that rose against another and takes a town from it
-//      gains double momentum and a claim on its old lord. Loop back: as 1 and 2.
-constexpr fx kLeagueFear = FXR(35, 100);      // a realm holding over a third of the world's towns is feared
-constexpr fx kLeagueEase = FXR(25, 100);      // ... and the league disbands once it holds under a quarter
+//      gains four times the momentum and a claim on its old lord. Loop back: as 1, 2 and 4.
+// Tuned on the vitality soak (docs/WORLD_VITALITY.md run F): a league that forms before a realm is dominant stops
+// most rises before they happen (a fear at 0.30-0.35 left a rise in 15-30% of runs); at 0.40 the realm may rise and
+// the league pulls it back down.
+constexpr fx kLeagueFear = FXR(40, 100);      // a realm holding over 40% of the world's towns is feared
+constexpr fx kLeagueEase = FXR(30, 100);      // ... and the league disbands once it holds under 30%
 constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ruler of ordinary temper calls a league
 constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
 constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
@@ -172,7 +179,7 @@ void faction_pass(Ctx& c, bool decide_only) {
     if (strong) capacity = fx_mul(capacity, F(25, 10));
     fx mean_op = court_opinion(w, f);
     // Roads up 3 (living): an able or beloved ruler's court holds more (up to half again).
-    if (w.P.politics_living && (w.P.rise_mask & 4) && ruler) capacity = fx_mul(capacity, fx_add(FX_ONE, fx_mul(F(1, 2), fx_max(0, ruler_standing(w, f, mean_op)))));
+    if (w.P.politics_living && ruler) capacity = fx_mul(capacity, fx_add(FX_ONE, fx_mul(F(1, 2), fx_max(0, ruler_standing(w, f, mean_op)))));
     fx ratio = fx_div(capacity, fx_max(FX_ONE, fx_narrow(load)));
     fx dcoh = fx_mul(F(12, 10000), fx_sub(fx_min(ratio, fx_from_int(2)), FX_ONE));
     dcoh = fx_add(dcoh, fx_mul(F(15, 10000), fx_sub(f.legitimacy, F(1, 2))));
@@ -245,7 +252,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     const bool living = w.P.politics_living;
     const u32 held = living ? held_towns(w) : 0;
     const fx standing = living ? ruler_standing(w, f, mean_op) : 0;
-    if (living && (w.P.rise_mask & 1)) {
+    if (living) {
         RngCursor rl = c.rng(Stream::POL_Policy);
         const fx mine = town_share(w, f.id, held);
         bool acted = false;
@@ -301,7 +308,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     if (f.wars.size() < 2 && over <= FX_ONE) {                   // war (v2: never past the share cap)
         fx temper = fx_add(FX_ONE, fx_mul(F(1, 2), fx_add(tr(*ruler, T_BOLD), tr(*ruler, T_AMBITIOUS))));
         temper = fx_max(F(1, 10), fx_sub(temper, fx_mul(F(3, 10), tr(*ruler, T_KIND))));
-        if (living && (w.P.rise_mask & 4)) temper = fx_mul(temper, fx_add(FX_ONE, standing));    // an able, beloved or victorious ruler
+        if (living) temper = fx_mul(temper, fx_add(FX_ONE, standing));    // an able, beloved or victorious ruler
         for (EntityId o : nbs) {
             if (w.at_war(f.id, o) || w.pacted(f.id, o)) continue;
             u32 their = w.realm_population(o), ours = pop;
@@ -330,14 +337,14 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
         if (dir && dir->kind == DIR_MUSTER) levy = fx_mul(levy, w.P.dir_muster_levy);   // muster directive
         i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
         i64 afford = fxl_floor(f.treasury) / 2;
-        if (living && (w.P.rise_mask & 16) && town_share(w, f.id, held) < kLeagueFear) {
-            // Roads up 5: prosperous trading towns hire swords of their own purse, up to their own levy again, for a
+        if (living && town_share(w, f.id, held) < kLeagueFear) {
+            // Roads up 5: prosperous trading towns hire swords of their own purse, up to half their own levy again, for a
             // realm not yet feared (a great realm's towns see no need to pay for its wars).
             for (EntityId sid : f.settlements) {
                 const Settlement& s = w.settlement(sid);
                 if (s.tier < 2 || !s.caravans || s.prosperity < kSellswordProsperity) continue;
                 i64 hired = fx_floor(fx_mul(fx_from_int((i32)(s.population * 25 / 1000)),
-                                            fx_div(fx_sub(s.prosperity, F(1, 2)), F(1, 2))));
+                                            fx_sub(s.prosperity, F(1, 2))));
                 troops += hired; afford += hired;
             }
         }

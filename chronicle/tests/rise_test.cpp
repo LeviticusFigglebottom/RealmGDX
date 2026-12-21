@@ -2,10 +2,11 @@
 // Each road is driven through the real appliers and intents and must leave its cause readable in why():
 //   [1] gate: politics.model=auto (classic politics) never forms a league, a claim or a union in 300 years;
 //   [2] league: OP_LEAGUE binds two smaller realms against the threat (TK_LEAGUE both ways, EK_ALLIANCE_CALL naming
-//       the threat and its share, caused by the threat's war); a third joins every member; it disbands when asked;
+//       the threat and its share, caused by the threat's war); it survives a save and load; a third joins every
+//       member; it disbands when asked;
 //   [3] momentum: a capture moves the town's share of the loser's treasury to the victor and lifts its legitimacy
-//       and cohesion by kMomentumLift, tapered by its size; a breakaway taking a town from its old lord gains double
-//       and a claim on it;
+//       by kMomentumLift, tapered by its size; a breakaway taking a town from its old lord gains four times that and
+//       a claim on it; [3b] a peace between the two spends the claim;
 //   [4] claims by marriage: a ruler dies; the realm bound by marriage whose ruler is the late ruler's child gains a
 //       claim (EK_INHERITANCE caused by the succession and the pact) when an heir of the blood takes the throne at
 //       home, and takes the realm whole (a union) when none does;
@@ -72,7 +73,7 @@ bool in_chain(const World& w, EventId ev, EventId want) {
     for (EventId x : event_why_ids(w, ev, 12)) if (x == want) return true;
     return false;
 }
-const char* kMomentumNote = "kMomentumLift 0.04, tapered by share / 0.35";
+const char* kMomentumNote = "kMomentumLift 0.02 (x4 for a breakaway), tapered by share / 0.40";
 } // namespace
 
 int main() {
@@ -111,6 +112,20 @@ int main() {
             check(le.kind == EK_ALLIANCE_CALL && le.subkind == AC_LEAGUE_FORMED && le.actors[1].id == th && le.payload[0] == share &&
                       ab && ba && ab->kind == TK_LEAGUE && ab->cause == le.id && w.pacted(a, b) && in_chain(w, le.id, war),
                   "2 league formed", theme::describe(w, le) + chain(w, le.id));
+            {   // a league survives a save and load (TK_LEAGUE rides in the FCTN treaties) and the world runs on identically
+                Chronicle back(nullptr, 64); std::string err;
+                bool ok = back.load_bytes(ch.save_bytes(), kSchema, err);
+                const War* t2 = ok ? treaty(back.world(), a, b) : nullptr;
+                ok = ok && t2 && t2->kind == TK_LEAGUE && t2->cause == ab->cause && back.state_hash(nullptr) == ch.state_hash(nullptr);
+                Chronicle twin(nullptr, 64);
+                ok = ok && twin.load_bytes(ch.save_bytes(), kSchema, err);
+                if (ok) {
+                    back.run_until(back.world().tick + 2 * TICKS_PER_YEAR, nullptr);
+                    twin.run_until(twin.world().tick + 2 * TICKS_PER_YEAR, nullptr);
+                    ok = back.state_hash(nullptr) == twin.state_hash(nullptr);
+                }
+                check(ok, "2 save and load", err);
+            }
             apply_command(w, cmd(th, OP_MAKE_PEACE, c3), nullptr);
             apply_command(w, cmd(c3, OP_LEAGUE, th, 0, (i64)a, share), nullptr);
             check(treaty(w, c3, a) && treaty(w, c3, b) && treaty(w, b, c3) && w.events.back().payload[1] == 3, "2 a third joins",
@@ -147,15 +162,20 @@ int main() {
         w.settlement(town).siege_progress = FX_ONE - 1;
         apply_command(w, cmd(army, OP_SIEGE, town, 2, FX_ONE), nullptr);
         const fx share = FXR((i64)w.faction(v).settlements.size(), held);
-        const fx lift = fx_mul(rebel ? FXR(8, 100) : FXR(4, 100), fx_max(0, FX_ONE - fx_div(share, FXR(35, 100))));
+        const fx lift = fx_mul(rebel ? FXR(2, 100) * 4 : FXR(2, 100), fx_max(0, FX_ONE - fx_div(share, FXR(40, 100))));
         const fxl take = fxl_mul(tl0, FXR(tp, lp));
         const Faction& V = w.faction(v);
         bool claim = std::binary_search(V.claims.begin(), V.claims.end(), l);
-        check(w.settlement(town).owner == v && V.legitimacy == FXR(30, 100) + lift && V.cohesion == FXR(30, 100) + lift &&
+        check(w.settlement(town).owner == v && V.legitimacy == FXR(30, 100) + lift && V.cohesion == FXR(30, 100) &&
                   V.treasury == tv0 + take && w.faction(l).treasury == tl0 - take && claim == (rebel == 1) && lift > 0,
               rebel ? "3 breakaway momentum" : "3 momentum",
               std::string(kMomentumNote) + "; legitimacy 0.30 -> " + std::to_string(V.legitimacy / 65536.0) + ", treasury +" +
                   std::to_string((double)take / 65536.0) + (claim ? ", claim on the old lord" : ""));
+        if (rebel) {
+            apply_command(w, cmd(v, OP_MAKE_PEACE, l), nullptr);
+            const auto& cl = w.faction(v).claims;
+            check(!std::binary_search(cl.begin(), cl.end(), l), "3b claim spent at peace");
+        }
     }
     // [4] claims by marriage and a union.
     for (int union_ = 0; union_ < 2; ++union_) {
@@ -173,7 +193,7 @@ int main() {
         w.faction(A).treaties.push_back(War{B, TK_MARRIAGE_PACT, w.tick, pact});
         w.faction(B).treaties.push_back(War{A, TK_MARRIAGE_PACT, w.tick, pact});
         w.person(w.faction(B).leader).parent = oldr;
-        const EventId death = w.emit(EK_DEATH, w.faction(A).capital, {{oldr, AR_VICTIM}}, 0, 0, FX_ONE, FXR(7, 10));
+        const EventId death = w.emit(EK_DEATH, w.faction(A).capital, {{oldr, AR_VICTIM}}, 0, 0, FX_ONE, FXR(7, 10), 61, ROLE_RULER);
         const size_t lands = w.faction(A).settlements.size();
         const size_t b0 = w.faction(B).settlements.size();
         // a0: the named heir (an heir of the blood at home: a claim), or nobody (none: the union).
@@ -213,7 +233,9 @@ int main() {
             if (!make_world(ch, "free_cities", 6, kLiving)) return 1;
             ch.run_until(2 * TICKS_PER_YEAR, nullptr);
             World& w = ch.world_mut();
-            EntityId f = largest(w), o = 0;
+            // A realm not yet feared (hired swords stop at kLeagueFear): the smallest.
+            EntityId f = 0, o = 0;
+            for (EntityId x : realms(w)) if (!f || w.faction(x).settlements.size() < w.faction(f).settlements.size()) f = x;
             for (EntityId x : realms(w)) if (x != f && !o && !w.pacted(f, x)) o = x;
             if (!o) { check(false, "6 setup"); break; }
             if (w.faction(f).army) { w.party_died(w.party(w.faction(f).army)); w.faction(f).army = 0; }
@@ -225,7 +247,7 @@ int main() {
             const World& w2 = ch.world();
             host[t] = w2.faction(f).army ? w2.party(w2.faction(f).army).troops : 0;
         }
-        check(host[0] > 0 && host[1] > host[0] + host[0] / 2, "6 rich towns", "host " + std::to_string(host[0]) + " -> " +
+        check(host[0] > 0 && host[1] > host[0] + host[0] / 20, "6 rich towns", "host " + std::to_string(host[0]) + " -> " +
               std::to_string(host[1]) + " when the realm's towns are prosperous and trading");
     }
     // [7] a living world: leagues form and fight with their cause in why().

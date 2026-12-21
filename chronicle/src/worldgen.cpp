@@ -2,7 +2,6 @@
 // households by trade, provinces (cells on the Map), realms, notables and caravans.
 // Every draw uses entity 0 (or the site's id) and a site/cell key (§4.4).
 #include <algorithm>
-#include <cstdlib> // TEMP-TUNE
 #include "knobs.h"
 #include "knob_ids.h"
 #include "pipeline.h"
@@ -22,7 +21,6 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     // classic + auto stays bit-exact with its goldens.
     P.politics_v2 = P.gen_v2 || k.option(KnobId::politics_model, "auto") == "living";
     P.politics_living = k.option(KnobId::politics_model, "auto") == "living";
-    if (const char* e = std::getenv("RISE_MASK")) P.rise_mask = (u32)std::atoi(e); // TEMP-TUNE
     P.economy_living = k.option(KnobId::economy_model, "auto") == "living";
     P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
     fx n_fx = fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)); // ~2.5/km^2

@@ -7,10 +7,12 @@
 namespace chr {
 namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
-// Roads up 2 (politics.model=living, sys_politics.cpp): a capture lifts the victor's legitimacy and cohesion by this
-// much (twice for a breakaway against its old lord); both drift back to their means within a few years.
+// Roads up 2 (politics.model=living, sys_politics.cpp): a capture lifts the victor's legitimacy by this much (four
+// times for a breakaway against its old lord), tapering to nothing at kMomentumCeiling of the world's towns; it
+// drifts back to its mean within a few years. (Lifting cohesion too shielded big realms from their uprisings and
+// cost the convergence band in the soak.)
 constexpr fx kMomentumLift = FXR(2, 100);
-constexpr fx kMomentumCeiling = FXR(35, 100);   // = sys_politics.cpp kLeagueFear: a feared realm gains no momentum,
+constexpr fx kMomentumCeiling = FXR(40, 100);   // = sys_politics.cpp kLeagueFear: a feared realm gains no momentum,
                                                  // and no union may make one (OP_SUCCEED)
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
 bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
@@ -475,7 +477,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EntityId a = c.issuer, b = c.target;
         if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
         w.end_war(a, b);
-        if (w.P.politics_living && (w.P.rise_mask & 8)) {
+        if (w.P.politics_living) {
             // Roads up 4 and 6 (sys_politics.cpp), the loop back: a claim is pressed by one war. At the peace each
             // side gives up its claim on the other, so a claim drives a war, not a feud without end.
             for (EntityId x : {a, b}) {
@@ -543,7 +545,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         // no heir of the blood at home (neither the named heir nor the late ruler's own child takes the throne),
         // that realm takes this one whole (a union); otherwise it gains a claim on it.
         EntityId kin_realm = 0, kin = 0; EventId kin_pact = 0;
-        if (w.P.politics_living && (w.P.rise_mask & 8) && old) {
+        if (w.P.politics_living && old) {
             for (auto& t : w.faction(fid).treaties) {
                 if (t.kind != TK_MARRIAGE_PACT || !faction_alive(w, t.other) || !w.faction(t.other).leader) continue;
                 const Person& rb = w.person(w.faction(t.other).leader);
@@ -764,10 +766,10 @@ void apply_command(World& w, const Command& c, const i64* ext) {
                     for (auto& war : w.faction(x).wars)
                         if (war.other == (x == owner ? loser : owner) && war.kind < 255) ++war.kind;
         w.set_settlement_owner(sid, owner, ev);
-        if (w.P.politics_living && (w.P.rise_mask & 2) && faction_alive(w, owner)) {
+        if (w.P.politics_living && faction_alive(w, owner)) {
             // Roads up 2 and 6 (sys_politics.cpp): a conquest's momentum. The victor takes the town's share of the
-            // loser's treasury and its legitimacy and cohesion lift (fading as both drift back to their means); a
-            // breakaway taking a town from its old lord gains double and a claim on the rest.
+            // loser's treasury and its legitimacy lifts (fading as it drifts back to its mean); a breakaway taking a
+            // town from its old lord gains four times the lift and a claim on the rest.
             const bool rebel = w.faction(owner).origin == loser;
             // The lift tapers with the victor's size: a small realm's victory heartens it; a realm already holding
             // kMomentumCeiling of the world's towns gains nothing more from one (its momentum is spent).

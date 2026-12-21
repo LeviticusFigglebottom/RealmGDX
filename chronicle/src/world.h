@@ -409,7 +409,6 @@ struct Params {
     // small realm and their loops back (leagues against the strongest, a conquest's momentum, an able or beloved
     // ruler, claims by marriage, rich towns hiring swords, a breakaway that keeps going; sys_politics.cpp "Roads up").
     bool politics_living = false;
-    u32 rise_mask = 31; // TEMP-TUNE
     fx climate_c = 0, climate_spread = FX_ONE, river_density = FX_ONE, lake_density = FX_ONE;
     fx patch_km = FX_ONE, climate_fidelity = FX_ONE;
     std::string climate_axis;
