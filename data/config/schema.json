@@ -3937,7 +3937,8 @@
       "doc": "Whole-system toggle. Must run correctly with any neighbours off (toggle-matrix CI).",
       "reach": "live",
       "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
+        "res://tests/config_live/test_config_live_wave8b_world_rules.gd",
+        "res://tests/config_live/test_config_live_fire.gd"
       ]
     },
     {
