@@ -321,13 +321,13 @@ func strike_from_saddle(slot: int, args: Dictionary = {}) -> Dictionary:
 	var mult := 1.0
 	var moveset := mv.duplicate(true)
 	if charge:
-		var cr := mc.couch_lance(slot, wid)
+		var cr := mc.couch_lance(slot, "lance")      # the sim knows a couched polearm as its "lance"
 		var lr := mc.resolve_couched_lance(slot, "foe") if bool(cr.get("ok", false)) else cr
 		if bool(lr.get("ok", false)):
 			mult = float(lr.get("velocity_mult", 1.0))
 			res["kind"] = "lance"
 			res["lance_shattered"] = bool(lr.get("lance_shattered", false))
-			moveset["reach_total_m"] = MountGear.rule("lance_reach_m", 3.2)
+			moveset["reach_total_m"] = MountGear.rule("lance_reach_m", 3.6)
 			moveset["poise_damage"] = float(lr.get("poise_impact", 26.0)) / 18.0
 			moveset["heavy"] = true
 			hb.speed = speed * 0.62                  # the couched hit spends the charge, as the sim's

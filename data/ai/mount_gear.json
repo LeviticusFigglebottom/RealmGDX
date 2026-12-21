@@ -18,7 +18,7 @@
     "swing_stamina": 4.0,
     "charge_stamina": 10.0,
     "run_up_m": 12.0,
-    "lance_reach_m": 3.2,
+    "lance_reach_m": 3.6,
     "swing_cooldown_s": 0.6,
     "seat_base": 22.0,
     "force_per_damage": 1.0,
