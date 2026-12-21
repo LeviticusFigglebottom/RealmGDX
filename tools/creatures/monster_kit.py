@@ -723,6 +723,11 @@ class _Ground:
             n = (len(st["a"]) - 1) * 4 * (2 if st["two"] else 1)
             held += [bool(self.names[st["bone"][0]] == "hand_r" and st["part"] not in own) or st["part"] in some] * n
         self.held = self.np.array(held)
+        worn = []
+        for st in m.strips:
+            worn += [st["part"] in some and self.names[st["bone"][0]] != "hand_r"] * ((len(st["a"]) - 1) * 4 * (2 if st["two"] else 1))
+        self.worn = self.np.array(worn)
+        self.crush = .2 * float(self.v[:, 1].max()) / 1.8          # as floor_check and test_creatures FLOOR
 
     def pose(self, clip, ph):
         return self.mo.pose(clip, ph)
@@ -731,6 +736,15 @@ class _Ground:
         w = self.np.isin(self.b, bones) & ~self.held
         q = M[self.b[w]]
         return float(((q[:, 1, :3] * self.v[w]).sum(1) + q[:, 1, 3]).mean())
+
+    def low_all(self, M, bones, lies):
+        """low(), with what only some looks wear: under one that lies it may be crushed so far and no further."""
+        w = self.worn & self.np.isin(self.b, bones)
+        lo = self.low(M, bones)
+        if not w.any():
+            return lo
+        q = M[self.b[w]]
+        return min(lo, float(((q[:, 1, :3] * self.v[w]).sum(1) + q[:, 1, 3]).min()) + (self.crush if lies else 0))
 
     def low(self, M, bones):
         w = self.np.isin(self.b, bones) & ~self.held
@@ -823,12 +837,12 @@ def _soften(k, name):
     allow = .03 * max(1.0, tall / 1.4)
     for _ in range(14):
         # the worst moment first: a key there mends its neighbours
-        at = [(g.low(g.pose(name, i / 12), parts), i) for i in range(1, 13)]
+        at = [(g.low_all(g.pose(name, i / 12), parts, name == "dead"), i) for i in range(1, 13)]
         w, i = min(at)
         if w >= -allow:
             break
         t = 1 if i == 12 else round(i / 12, 3)
-        lo = g.low(g.pose(name, t), parts)
+        lo = g.low_all(g.pose(name, t), parts, name == "dead")
         if lo >= -allow:
             break
         if t == 1:
@@ -840,7 +854,7 @@ def _soften(k, name):
             for a in "lr":
                 if g.sets[a]:
                     _raise_arm(g, name, d["pose"], [t], a, -allow * .6)
-            lo = g.low(g.pose(name, t), parts)
+            lo = g.low_all(g.pose(name, t), parts, name == "dead")
             c["keys"] = old
             if lo < -allow * .6:
                 up(d, -lo - allow * .6)
