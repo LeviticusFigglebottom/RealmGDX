@@ -7,7 +7,7 @@
     "tyrant": {"title": "Tyrant", "goal": "squeeze {realm} for every penny and every bended knee", "band": "the ruler's men", "lair": "the seat of {realm}"},
     "usurper": {"title": "Usurper", "goal": "take the seat of {realm}", "band": "the claimant's party", "lair": "a hall of sworn friends"},
     "bandit_chief": {"title": "Bandit chief", "goal": "own the roads around {home} and the purses on them", "band": "the Crag Hands", "lair": "the watchtower crag"},
-    "robber_baron": {"title": "Robber baron", "goal": "turn a noble's name into a toll on every road", "band": "the Baron's Riders", "lair": "the watchtower crag"},
+    "outlaw_lord": {"title": "Robber baron", "goal": "turn a noble's name into a toll on every road", "band": "the Baron's Riders", "lair": "the watchtower crag"},
     "cult_leader": {"title": "Cult leader", "goal": "gather the lost into a faith that answers only to them", "band": "the Hollow Chorus", "lair": "the quarry hollow"}
   },
   "states": {
@@ -114,7 +114,7 @@
     "rival": "Rival",
     "grudge": "Grudge",
     "evidence": "Your evidence",
-    "purse": "Purse",
+    "money": "Money",
     "fear": "Fear in town",
     "support": "Support"
   }

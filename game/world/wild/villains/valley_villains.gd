@@ -20,7 +20,7 @@ extends RefCounted
 ## MULTIPLAYER_READY: everything is for lv.local_slot; the villains are VillainRoll's shared state on the session.
 
 const NAME := "villains"
-const KEY_PREFIX := "villains:"
+const ID_PREFIX := "villains:"
 ## Where the player meets them (valley metres; roads from valley_landscape_builder.gd).
 const WANTED_POS := Vector3(9.5, 0.0, -22.5)      # 3 m east of ValleyDeeds.NOTICE_BOARD_POS: its own post, never the board's pick
 const LOOKOUT_POS := Vector3(-66.0, 0.0, 156.0)   # south_watchtower_switchback, 29 m from the camp (aggro 22 m)
@@ -195,7 +195,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 		var at: Vector3 = s["at"]
 		if Vector2(at.x - pos.x, at.z - pos.z).length() > REACH_M * 3.0:
 			continue
-		out.append({"id": "%s%s:%s" % [KEY_PREFIX, String(s["spot"]), String(s["vid"])], "spot": String(s["spot"]), "vid": String(s["vid"]),
+		out.append({"id": "%s%s:%s" % [ID_PREFIX, String(s["spot"]), String(s["vid"])], "spot": String(s["spot"]), "vid": String(s["vid"]),
 			"pos": _at(lv, at, pos.y), "reach": REACH_M, "fixed": true})
 	return out
 
@@ -274,7 +274,7 @@ func card_spec(lv: Node) -> Dictionary:
 	var facts: Array = [{"k": VillainRoll.word("facts.kind"), "v": String(a["title"])}, {"k": VillainRoll.word("facts.goal"), "v": String(a["goal"])},
 		{"k": VillainRoll.word("facts.band"), "v": "%d" % int(a["followers"])}, {"k": VillainRoll.word("facts.state"), "v": String(a["state"])},
 		{"k": VillainRoll.word("facts.rival"), "v": String(a["rival"])}, {"k": VillainRoll.word("facts.grudge"), "v": "%d" % int(ceil(r.grudge(slot, vid)))},
-		{"k": VillainRoll.word("facts.evidence"), "v": "%d" % r.evidence(slot, vid)}, {"k": VillainRoll.word("facts.purse"), "v": "%d" % _purse(lv)}]
+		{"k": VillainRoll.word("facts.evidence"), "v": "%d" % r.evidence(slot, vid)}, {"k": VillainRoll.word("facts.money"), "v": "%d" % _purse(lv)}]
 	var choices: Array = []
 	var title := ""
 	var sub := ""
@@ -344,7 +344,7 @@ func card_spec(lv: Node) -> Dictionary:
 				choices.append(_choice("contact:plot", VillainRoll.word("resistance.rise_plot", ra), VillainRoll.word("resistance.rise_hint", ra)))
 			choices.append(_choice("contact:rise", VillainRoll.word("resistance.rise", ra), VillainRoll.word("resistance.rise_hint", ra), r.evidence(slot, vid) > 0))
 			choices.append(_choice("close", VillainRoll.word("resistance.leave")))
-	var spec := {"title": title, "subtitle": sub, "body": body, "facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
+	var spec := {"title": title, "subtitle": sub, "body": body, "facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}  # theme-lint: ok (UI skin id)
 	if String(last_result.get("text", "")) != "" and String(last_result.get("spot", "")) == spot:
 		spec["notice"] = {"title": "", "text": String(last_result["text"])}
 	return spec
@@ -474,7 +474,7 @@ func choose(lv: Node, id: String) -> Dictionary:
 		"contact:rise":
 			res.merge(rise(lv, vid), true)
 		_:
-			res = {"ok": false, "why": "bad_choice", "spot": spot, "text": ""}
+			return {"ok": false, "why": "bad_choice", "spot": spot, "text": ""}   # a forged id: refused, nothing moves
 	last_result = res
 	if _card != null and is_instance_valid(_card) and not _ctx.is_empty():
 		var still := spot == "board" or r.is_active(vid)
@@ -599,8 +599,8 @@ func start_fight(lv: Node, vid: String) -> Dictionary:
 		at.y = float(world.get(&"landscape").call(&"ground_y_at", at.x, at.z))
 	var fid := "villain_chief_%s" % vid
 	var spec := {"id": fid, "display_name": String(v.get("name", "")), "kind": "chief", "faction": "villain_" + vid, "role": &"bandit",
-		"gear_kit": &"outlaw", "archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_type": "leather",
-		"armor_dr": 0.12, "impact_material": "flesh", "hp": CHIEF_HP, "poise": 30.0, "attack_damage": CHIEF_DAMAGE, "attack_poise": 14.0,
+		"gear_kit": &"outlaw", "archetype": "falchion", "material_tier": "iron", "shield_kind": "", "armor_type": "leather",  # theme-lint: ok (combat spec keys and material tier ids)
+		"armor_dr": 0.12, "impact_material": "flesh", "hp": CHIEF_HP, "poise": 30.0, "attack_damage": CHIEF_DAMAGE, "attack_poise": 14.0,  # theme-lint: ok (combat spec keys)
 		"windup_sec": 0.5, "active_sec": 0.15, "recover_sec": 0.55, "guard_break": false, "move_speed": 3.0, "hostile": true,
 		"pos": at, "patrol_points": [at], "person_seed": int(v.get("person", 1)) % 1000003, "loot_index": 0, "with_trail": false,
 		"side": "b", "brain_id": "bandit_cleaver"}

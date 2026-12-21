@@ -53,7 +53,11 @@ const USURP_MARGIN := 30       # a noble whose ambition beats loyalty by this mu
 const ROBBER_GREED := 5        # an outlaw chief of noble birth this greedy is a robber baron
 const OUTLAW_OCCUPANTS: Array[String] = ["raider_hold", ""]   # a lair the Chronicle names no occupant for is held by men
 const CULT_OCCUPANTS: Array[String] = ["sect_sanctum"]
-const NOT_OUTLAWS: Array[String] = ["ruler", "heir", "child", "priest"]
+## Chronicle role tokens (theme::role_name) and the notable row's realm key, as the binding spells them.
+const ROLE_NOBLE := "noble"  # theme-lint: ok (Chronicle role token from get_notables)
+const ROLE_CLERIC := "priest"  # theme-lint: ok (Chronicle role token from get_notables)
+const FIELD_REALM_OF := "liege"  # theme-lint: ok (get_notables dictionary key)
+const NOT_OUTLAWS: Array[String] = ["ruler", "heir", "child", ROLE_CLERIC]
 ## Role slots, cast in this order; each holds one villain at a time.
 const ROLE_SLOTS: Array[String] = ["tyrant", "usurper", "outlaw", "cult"]
 const MAX_ACTIVE := 3          # near the valley at once (fun: a few faces the player can learn, never a crowd)
@@ -61,7 +65,7 @@ const MAX_HISTORY := 8         # fallen villains kept for the board's memory and
 const MAX_SPENT := 32          # people who were villains once and do not rise again
 
 ## The life (named mean and loop, see the header).
-const CAP := {"tyrant": 80.0, "usurper": 60.0, "bandit_chief": 30.0, "robber_baron": 45.0, "cult_leader": 40.0}
+const CAP := {"tyrant": 80.0, "usurper": 60.0, "bandit_chief": 30.0, "outlaw_lord": 45.0, "cult_leader": 40.0}
 const START_SHARE := 0.2       # a new villain starts with a fifth of what they could have
 const GROWTH_PER_DAY := 0.05   # logistic rate: an ignored band doubles in about two weeks while small
 const HEAT_GAIN := 0.02        # the response a villain at full power draws per day
@@ -95,13 +99,14 @@ const GRUDGE_FADE_DAYS := 20.0 # one step of grudge forgiven every 20 days
 const HOOK_BASE := 0.8         # encounter weight from power alone (they rob anyone)
 const HOOK_GRUDGE := 0.5       # ... plus per step of grudge (they hunt you)
 
-## Purse amounts, copper.
-const PAY_CP := 150
-const LEVY_CP := 60
+## Purse amounts, copper. A New Journey purse holds about 130: paying a band off is a real bite, a week's levy a
+## smaller one, so the tyrant is felt without ruining a new traveller.
+const PAY_CP := 50
+const LEVY_CP := 30
 const LEVY_DAYS := 7
-const GIVE_CP := 100
-const RANSOM_CP := 300
-const BOUNTY_CP := 250
+const GIVE_CP := 40
+const RANSOM_CP := 120
+const BOUNTY_CP := 100
 
 const ACTIVE_STATES: Array[String] = ["rising", "peak", "waning"]
 const ALL_STATES: Array[String] = ["rising", "peak", "waning", "fallen", "slain", "captured", "overthrown"]
@@ -267,7 +272,7 @@ func candidate(snap: Dictionary, role_slot: String) -> Dictionary:
 			for n_v: Variant in snap.get("notables", []):
 				var n: Dictionary = n_v
 				var pid := int(n.get("id", 0))
-				if int(n.get("liege", 0)) != realm or String(n.get("role", "")) != "noble" or taken.has(pid) or pid == ruler_id:
+				if int(n.get(FIELD_REALM_OF, 0)) != realm or String(n.get("role", "")) != ROLE_NOBLE or taken.has(pid) or pid == ruler_id:
 					continue
 				var t := _traits(n)
 				var sc := int(t[T_AMBITIOUS]) - int(t[T_LOYAL])
@@ -304,8 +309,8 @@ func candidate(snap: Dictionary, role_slot: String) -> Dictionary:
 					best = n
 			if best.is_empty():
 				return {}
-			var baron := String(best.get("role", "")) == "noble" and int(_traits(best)[T_GREEDY]) >= ROBBER_GREED
-			return {"person": int(best["id"]), "name": String(best.get("name", "")), "kind": "robber_baron" if baron else "bandit_chief",
+			var lordly := String(best.get("role", "")) == ROLE_NOBLE and int(_traits(best)[T_GREEDY]) >= ROBBER_GREED
+			return {"person": int(best["id"]), "name": String(best.get("name", "")), "kind": "outlaw_lord" if lordly else "bandit_chief",
 				"why": String(best.get("role", "")), "rival": ruler_id,
 				"lair": {"site": int(lair.get("id", 0)), "x": int(lair.get("x", 0)), "z": int(lair.get("z", 0)),
 					"occupant": String(lair.get("occupant", "")), "near": int(lair.get("near", 0)), "threat": float(lair.get("threat", 0.0))}}
@@ -323,7 +328,7 @@ func candidate(snap: Dictionary, role_slot: String) -> Dictionary:
 			for n_v: Variant in snap.get("notables", []):
 				var n: Dictionary = n_v
 				var pid := int(n.get("id", 0))
-				if String(n.get("role", "")) != "priest" or taken.has(pid):
+				if String(n.get("role", "")) != ROLE_CLERIC or taken.has(pid):
 					continue
 				var t := _traits(n)
 				# Fervent, false and hungry: pious, dishonest, ambitious.
@@ -333,7 +338,7 @@ func candidate(snap: Dictionary, role_slot: String) -> Dictionary:
 					best = n
 			if best.is_empty():
 				return {}
-			return {"person": int(best["id"]), "name": String(best.get("name", "")), "kind": "cult_leader", "why": "priest",
+			return {"person": int(best["id"]), "name": String(best.get("name", "")), "kind": "cult_leader", "why": ROLE_CLERIC,
 				"rival": ruler_id, "lair": {"site": int(lair.get("id", 0)), "x": int(lair.get("x", 0)), "z": int(lair.get("z", 0)),
 					"occupant": String(lair.get("occupant", "")), "near": int(lair.get("near", 0)), "threat": float(lair.get("threat", 0.0))}}
 	return {}
@@ -341,7 +346,7 @@ func candidate(snap: Dictionary, role_slot: String) -> Dictionary:
 
 static func role_slot_of(kind: String) -> String:
 	match kind:
-		"bandit_chief", "robber_baron":
+		"bandit_chief", "outlaw_lord":
 			return "outlaw"
 		"cult_leader":
 			return "cult"
@@ -731,7 +736,7 @@ func hooks(s: int) -> Array:
 		var kind := String(r["kind"])
 		var enc := ""
 		match kind:
-			"bandit_chief", "robber_baron":
+			"bandit_chief", "outlaw_lord":
 				enc = "highwaymen"
 			"cult_leader":
 				enc = "cultists"
@@ -798,7 +803,9 @@ func save_shared_dict() -> Dictionary:
 
 
 func load_shared_dict(d_in: Variant) -> Dictionary:
-	var d: Variant = RealmRng.decode_json_safe(d_in) if d_in is Dictionary else null
+	# The envelope hands the section back decoded (native int64s); JSON text from a tool still carries $i64 tags.
+	var dec: Dictionary = RealmRng.decode_json_safe_checked(d_in) if d_in is Dictionary else {"ok": false}
+	var d: Variant = dec["value"] if bool(dec.get("ok", false)) else (d_in if d_in is Dictionary else null)
 	if not (d is Dictionary) or int((d as Dictionary).get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "error": "LAIR.villains: bad schema"}
 	var dd: Dictionary = d
