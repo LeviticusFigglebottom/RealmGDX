@@ -293,8 +293,14 @@ func _run() -> void:
 	var gs6 := s6.game_session
 	var ad6: Object = gs6.get_subsystem(DungeonBarrowSave.SUB_NAME)
 	gs6.unregister_subsystem(DungeonBarrowSave.SUB_NAME)   # a save as made before WS8b: no barrow in it
+	# ...and no site dungeons either (SiteDungeonSave shares the DUNG chunk since 2026-12-19, aa6f820a).
+	var sd6: Object = gs6.get_subsystem(SiteDungeonSave.SUB_NAME)
+	if sd6 != null:
+		gs6.unregister_subsystem(SiteDungeonSave.SUB_NAME)
 	var sv6 := s6.save_valley(p_old, {}, {keep_backup = false})
 	gs6.register_subsystem(DungeonBarrowSave.SUB_NAME, ad6)
+	if sd6 != null:
+		gs6.register_subsystem(SiteDungeonSave.SUB_NAME, sd6)
 	var no_dung := bool(sv6.get("ok", false)) and not (sv6.get("chunks", []) as Array).has("DUNG")
 	# A fight, then travel: the faction is carried.
 	var g6 := _first(b6, "goblin_tribe")
