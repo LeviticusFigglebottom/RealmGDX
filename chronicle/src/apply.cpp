@@ -7,6 +7,11 @@
 namespace chr {
 namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
+// Roads up 2 (politics.model=living, sys_politics.cpp): a capture lifts the victor's legitimacy and cohesion by this
+// much (twice for a breakaway against its old lord); both drift back to their means within a few years.
+constexpr fx kMomentumLift = FXR(4, 100);
+constexpr fx kMomentumCeiling = FXR(35, 100);   // = sys_politics.cpp kLeagueFear: a feared realm gains no momentum,
+                                                 // and no union may make one (OP_SUCCEED)
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
 bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
 void touch(World& w, EntityId sid, bool bld = true) {
@@ -154,7 +159,52 @@ EntityId raise_realm_army(World& w, EntityId fid, u32 troops, EventId cause) {
     return a.id;
 }
 
+// Roads up 1 (politics.model=living, sys_politics.cpp): a league against the strongest realm. a0 = 0: the issuer
+// calls (or joins) a league with the partner a1 against the target; every member of a league against the target is
+// then bound to every other by a TK_LEAGUE treaty whose cause is this EK_ALLIANCE_CALL (actors[1] names the threat,
+// payload[0] its share of the world's towns). a0 = 1: the threat has waned or fallen; every member's TK_LEAGUE
+// treaties against it are dropped and the league disbands. No draw.
+static EntityId league_threat_of(const World& w, const War& t) {
+    return t.kind == TK_LEAGUE && t.cause && id_index(t.cause) < w.events.size() ? w.event(t.cause).actors[1].id : 0;
+}
+void apply_league(World& w, const Command& c) {
+    const EntityId f = c.issuer, th = c.target;
+    if (!w.P.politics_living || !faction_alive(w, f) || !th || th == f) return;
+    std::vector<EntityId> m;                                        // the league's members, ascending
+    for (auto& g : w.factions)
+        if (g.flags & FF_ALIVE)
+            for (auto& t : g.treaties) if (league_threat_of(w, t) == th) { m.push_back(g.id); break; }
+    if (c.a[0] == 1) {
+        if (m.empty()) return;
+        for (EntityId x : m) {
+            auto& v = w.faction(x).treaties;
+            v.erase(std::remove_if(v.begin(), v.end(), [&](const War& t) { return league_threat_of(w, t) == th; }), v.end());
+        }
+        ++w.faction_gen;
+        EventId ev = w.emit(EK_ALLIANCE_CALL, w.faction(f).capital, {{f, AR_AGENT}, {th, AR_TARGET}}, c.cause, 0, FX_ONE, F(3, 10), (i64)m.size());
+        w.events.back().subkind = AC_LEAGUE_DISBANDED;
+        w.witness(ev);
+        return;
+    }
+    const EntityId g = (EntityId)c.a[1];
+    if (!faction_alive(w, th) || !faction_alive(w, g) || g == f || g == th || w.at_war(f, g) || w.pacted(f, g)) return;
+    for (EntityId x : {f, g}) if (!std::binary_search(m.begin(), m.end(), x)) m.insert(std::lower_bound(m.begin(), m.end(), x), x);
+    EventId ev = w.emit(EK_ALLIANCE_CALL, w.faction(th).capital, {{f, AR_AGENT}, {th, AR_TARGET}, {g, AR_AGENT}, {w.faction(f).leader, AR_AGENT}},
+                        c.cause, 0, FX_ONE, F(6, 10), c.a[2], (i64)m.size());
+    w.events.back().subkind = AC_LEAGUE_FORMED;
+    for (EntityId x : m)
+        for (EntityId y : m) {
+            if (x == y || w.pacted(x, y) || w.at_war(x, y)) continue;
+            auto& v = w.faction(x).treaties;
+            War t{y, TK_LEAGUE, w.tick, ev};
+            v.insert(std::lower_bound(v.begin(), v.end(), t, [](const War& p, const War& q) { return p.other < q.other; }), t);
+        }
+    ++w.faction_gen;
+    w.witness(ev);
+}
+
 void apply_command(World& w, const Command& c, const i64* ext) {
+    if (c.op == OP_LEAGUE) { apply_league(w, c); return; }
     if (c.op == OP_P_BATTLE) { apply_player_battle(w, c); return; }
     if (c.op == OP_P_TAX) { apply_player_tax(w, c); return; }
     if (c.op >= OP_P_DIRECTIVE) { apply_directive(w, c); return; }
@@ -480,6 +530,35 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (!faction_alive(w, fid)) return;
         EntityId pick = (EntityId)c.a[0], old = w.faction(fid).leader;
         if (pick && (!(w.person(pick).flags & PF_ALIVE) || w.person(pick).liege != fid)) pick = 0;
+        // Roads up 4 (politics.model=living, sys_politics.cpp): claims by marriage. A realm bound to this one by a
+        // marriage pact whose ruler (or the ruler's spouse) is a child of the late ruler descends from them. With
+        // no heir of the blood at home (neither the named heir nor the late ruler's own child takes the throne),
+        // that realm takes this one whole (a union); otherwise it gains a claim on it.
+        EntityId kin_realm = 0, kin = 0; EventId kin_pact = 0;
+        if (w.P.politics_living && (w.P.rise_mask & 8) && old) {
+            for (auto& t : w.faction(fid).treaties) {
+                if (t.kind != TK_MARRIAGE_PACT || !faction_alive(w, t.other) || !w.faction(t.other).leader) continue;
+                const Person& rb = w.person(w.faction(t.other).leader);
+                EntityId k = rb.parent == old ? rb.id : (rb.spouse && w.person_exists(rb.spouse) && w.person(rb.spouse).parent == old ? rb.spouse : 0);
+                if (k) { kin_realm = t.other; kin = k; kin_pact = t.cause; break; }
+            }
+            const bool blood_home = pick && (pick == w.faction(fid).heir || w.person(pick).parent == old);
+            // The great houses will not hand the throne to a realm the union would make feared: past
+            // kMomentumCeiling of the world's towns the descendant's realm gains only the claim.
+            u32 held = 0;
+            for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += (u32)g.settlements.size();
+            const bool too_great = kin_realm && FXR((i64)(w.faction(kin_realm).settlements.size() + w.faction(fid).settlements.size()),
+                                                    held ? held : 1) > kMomentumCeiling;
+            if (kin_realm && !blood_home && !too_great && !w.at_war(fid, kin_realm)) {
+                EventId ue = w.emit(EK_INHERITANCE, w.faction(fid).capital, {{kin_realm, AR_BENEFICIARY}, {fid, AR_VICTIM}, {kin, AR_AGENT}, {old, AR_VICTIM}},
+                                    c.cause, kin_pact, FX_ONE, F(8, 10), (i64)w.faction(fid).settlements.size());
+                w.events.back().subkind = IK_UNION;
+                w.witness(ue);
+                std::vector<EntityId> lands = w.faction(fid).settlements;
+                for (EntityId st : lands) w.set_settlement_owner(st, kin_realm, ue);     // the last one ends the realm
+                return;
+            }
+        }
         if (!pick) pick = w.spawn_person(w.faction(fid).capital, fid, ROLE_NOBLE, 0, w.tick - 30 * TICKS_PER_YEAR);
         Faction& f = w.faction(fid);
         bool by_heir = pick == f.heir;
@@ -492,6 +571,16 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_SUCCESSION, f.capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}}, c.cause, 0,
                             FX_ONE, F(6, 10), by_heir ? 0 : 1);
         w.faction(fid).last_succession = ev;
+        if (kin_realm && faction_alive(w, kin_realm)) {
+            auto& cl = w.faction(kin_realm).claims;
+            if (!std::binary_search(cl.begin(), cl.end(), fid)) {
+                cl.insert(std::lower_bound(cl.begin(), cl.end(), fid), fid);
+                EventId ce = w.emit(EK_INHERITANCE, w.faction(fid).capital, {{kin_realm, AR_AGENT}, {fid, AR_TARGET}, {kin, AR_BENEFICIARY}, {old, AR_VICTIM}},
+                                    ev, kin_pact, FX_ONE, F(5, 10));
+                w.events.back().subkind = IK_CLAIM;
+                w.witness(ce);
+            }
+        }
         {
             // Primogeniture: the new ruler's eldest living child; otherwise a younger kinsman.
             EntityId kid = 0; Tick bt = 0;
@@ -667,6 +756,29 @@ void apply_command(World& w, const Command& c, const i64* ext) {
                     for (auto& war : w.faction(x).wars)
                         if (war.other == (x == owner ? loser : owner) && war.kind < 255) ++war.kind;
         w.set_settlement_owner(sid, owner, ev);
+        if (w.P.politics_living && (w.P.rise_mask & 2) && faction_alive(w, owner)) {
+            // Roads up 2 and 6 (sys_politics.cpp): a conquest's momentum. The victor takes the town's share of the
+            // loser's treasury and its legitimacy and cohesion lift (fading as both drift back to their means); a
+            // breakaway taking a town from its old lord gains double and a claim on the rest.
+            const bool rebel = w.faction(owner).origin == loser;
+            // The lift tapers with the victor's size: a small realm's victory heartens it; a realm already holding
+            // kMomentumCeiling of the world's towns gains nothing more from one (its momentum is spent).
+            u32 held = 0;
+            for (auto& g : w.factions) if (g.flags & FF_ALIVE) held += (u32)g.settlements.size();
+            const fx share = FXR((i64)w.faction(owner).settlements.size(), held ? held : 1);
+            fx lift = fx_mul(rebel ? kMomentumLift * 2 : kMomentumLift, fx_max(0, fx_sub(FX_ONE, fx_div(share, kMomentumCeiling))));
+            if (faction_alive(w, loser) && w.faction(loser).treasury > 0) {
+                const u32 tp = w.settlement(sid).population, lp = w.realm_population(loser) + tp;
+                const fxl take = fxl_mul(w.faction(loser).treasury, FXR(tp, lp ? lp : 1));
+                w.faction(loser).treasury -= take;
+                w.faction(owner).treasury += take;
+            }
+            Faction& v = w.faction(owner);
+            v.legitimacy = fx_min(FX_ONE, fx_add(v.legitimacy, lift));
+            if (rebel && faction_alive(w, loser) && !std::binary_search(v.claims.begin(), v.claims.end(), loser))
+                v.claims.insert(std::lower_bound(v.claims.begin(), v.claims.end(), loser), loser);
+            ++w.faction_gen;
+        }
         Settlement& t = w.settlement(sid);
         Party& b = w.party(aid);
         u32 gar = b.troops / 10;

@@ -142,6 +142,21 @@ std::string describe(const World& w, const Event& e) {
     case EK_COLONY_FOUNDED: std::snprintf(b, sizeof b, "CHARTER   %s founds %s at %s (%lld holds)", person_name(w, A(1)).c_str(),
                                           realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]); break;
     case EK_COLONY_JOINED: std::snprintf(b, sizeof b, "FEALTY    %s swears fealty to %s", town(w, e.place).c_str(), realm_name(w, A(0)).c_str()); break;
+    case EK_ALLIANCE_CALL:      // politics.model=living: leagues against the strongest realm (sys_politics.cpp "Roads up")
+        if (e.subkind == AC_LEAGUE_DISBANDED)
+            std::snprintf(b, sizeof b, "LEAGUE    the league against %s disbands (%lld realms)", realm_name(w, A(1)).c_str(), (long long)e.payload[0]);
+        else
+            std::snprintf(b, sizeof b, "LEAGUE    %s and %s league against %s, who holds %lld%% of the towns (%lld realms)", realm_name(w, A(0)).c_str(),
+                          realm_name(w, A(2)).c_str(), realm_name(w, A(1)).c_str(), (long long)(e.payload[0] * 100 / 65536), (long long)e.payload[1]);
+        break;
+    case EK_INHERITANCE:
+        if (e.subkind == IK_UNION)
+            std::snprintf(b, sizeof b, "UNION     %s inherits %s (%lld settlements) through %s, child of %s", realm_name(w, A(0)).c_str(),
+                          realm_name(w, A(1)).c_str(), (long long)e.payload[0], person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
+        else
+            std::snprintf(b, sizeof b, "CLAIM     %s claims %s by the blood of %s, child of %s", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(),
+                          person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
+        break;
     case EK_SACKED: std::snprintf(b, sizeof b, "SACK      %s puts %s to the torch", realm_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
     case EK_CARAVAN_LOST:
         if (e.subkind == CH_BANDITS || e.subkind == CH_BEASTS)   // a road raid while a player is joined (§20.11)

@@ -48,7 +48,12 @@ enum SituationKind : u8 {
 // §6.11 bond bits. companion and life_debt (v0.3); life_debt is never evicted.
 enum Bond : u16 { BOND_KIN = 1, BOND_SPOUSE = 2, BOND_RIVAL = 4, BOND_OATH = 8, BOND_DEBT = 16, BOND_LOVER = 32, BOND_MENTOR = 64,
                   BOND_LIEGE = 128, BOND_COMPANION = 256, BOND_LIFE_DEBT = 512 };
-enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1 };
+// TK_LEAGUE (politics.model=living): a league against the strongest realm (OP_LEAGUE); the threat is actors[1] of the
+// treaty's cause event (EK_ALLIANCE_CALL subkind AC_LEAGUE_FORMED). APPEND-ONLY.
+enum TreatyKind : u8 { TK_MARRIAGE_PACT = 1, TK_LEAGUE = 2 };
+// EK_ALLIANCE_CALL.subkind and EK_INHERITANCE.subkind (politics.model=living, sys_politics.cpp "Roads up"). APPEND-ONLY.
+enum AllianceCallKind : u8 { AC_LEAGUE_FORMED = 1, AC_LEAGUE_DISBANDED = 2 };
+enum InheritanceKind : u8 { IK_CLAIM = 1, IK_UNION = 2 };
 enum FireResponse : u8 { FRS_NONE = 0, FRS_BASIC = 1, FRS_ORGANISED = 2 };
 
 // Event kinds (subset of §6.12; append-only).
@@ -123,6 +128,9 @@ enum Op : u16 {
     // Tax at the collector (SIM_CONTRACT §20.10): target = the realm, a0 = coin paid in copper pennies (cp),
     // a1 = TaxOutcome, a2 = the settlement where the collector stood (the slot's town).
     OP_P_TAX,
+    // League against the strongest realm (politics.model=living, sys_politics.cpp "Roads up"): issuer = the realm,
+    // target = the threat, a0 = 0 form or join with the partner a1 / 1 leave, a2 = the threat's share (fx).
+    OP_LEAGUE,
 };
 // OP_P_TAX outcomes (a1) and rejections (diagnostics reason = 300 + code). APPEND-ONLY.
 enum TaxOutcome : u8 { TAX_PAID = 0, TAX_PLEADED = 1, TAX_REFUSED = 2, TAX_OUTCOME_COUNT };

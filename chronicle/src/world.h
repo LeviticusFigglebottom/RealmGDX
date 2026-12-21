@@ -405,6 +405,11 @@ struct Params {
     bool gen_v2 = false;
     bool economy_living = false;  // economy.model=living: surplus wears down and glutted trades move (sys_economy, sys_people)
     bool politics_v2 = false;   // living politics (uprisings, wars for a few towns, share cap in play): v2 or politics.model=living
+    // politics.model=living only (not the v2 map alone, so the v2 goldens keep their meaning): the roads up for a
+    // small realm and their loops back (leagues against the strongest, a conquest's momentum, an able or beloved
+    // ruler, claims by marriage, rich towns hiring swords, a breakaway that keeps going; sys_politics.cpp "Roads up").
+    bool politics_living = false;
+    u32 rise_mask = 31; // TEMP-TUNE
     fx climate_c = 0, climate_spread = FX_ONE, river_density = FX_ONE, lake_density = FX_ONE;
     fx patch_km = FX_ONE, climate_fidelity = FX_ONE;
     std::string climate_axis;
