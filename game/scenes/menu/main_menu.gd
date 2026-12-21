@@ -350,6 +350,7 @@ func ensure_initialized() -> void:
 		prefs_store.load_slot(player_slot)
 		if is_host_caller:
 			prefs_store.load_host()
+	AccessibilityLive.apply_ui_scale(self, prefs_store, player_slot)   # B9: display.ui_scale on the Title too
 
 	if input_binder == null:
 		input_binder = InputBinder.new(true, "", prefs_dir)
@@ -1446,11 +1447,31 @@ func _build_root_layout() -> void:
 	_build_codex_view()
 	_build_settings_view()
 	_build_credits_view()
+	_attach_pad_navs()
 	# Realm Tools is a developer window: a release build never makes it (DevGate; UI spec S01, slice plan Q8).
 	if DevGateT.dev_tools_enabled():
 		_build_realm_tools_modal(_window_root)
 	_bind_title_l10n_controls()
 	_refresh_locale_toggle_chrome()
+
+
+## B9 pad reach (cloud T): each Title window takes focus when it opens, and takes it back on the first d-pad press
+## when nothing holds it, so a pad alone works the Title (PadNav). menu_back stays with _unhandled_input above.
+func _attach_pad_navs() -> void:
+	var pad_nav: GDScript = load("res://ui/kit/pad_nav.gd")
+	var title_first := func() -> Control:
+		return _continue_btn if (_continue_btn != null and _continue_btn.is_visible_in_tree()) else _new_game_btn
+	for v: Control in [_title_view, _new_game_view, _advanced_view, _load_view, _coop_view, _codex_view, _credits_view]:
+		if v != null and is_instance_valid(v) and v.get_node_or_null(^"PadNav") == null:
+			pad_nav.call(&"attach", v, {"preferred": title_first} if v == _title_view else {})
+	# New Journey's footer is one row: left and right stay on it (the geometric search jumped from Advanced up into
+	# the realm cards, so Begin Journey and Next were out of reach). Hidden buttons are stepped over by Godot.
+	var foot: Array[Control] = [_wizard_back_btn, _wizard_advanced_toggle_btn, _wizard_quick_begin_btn, _wizard_next_btn]
+	for i in foot.size():
+		if foot[i] == null:
+			continue
+		foot[i].focus_neighbor_left = foot[i].get_path_to(foot[i - 1]) if i > 0 and foot[i - 1] != null else NodePath(".")
+		foot[i].focus_neighbor_right = foot[i].get_path_to(foot[i + 1]) if i + 1 < foot.size() and foot[i + 1] != null else NodePath(".")
 
 
 func _create_title_vignette() -> TextureRect:

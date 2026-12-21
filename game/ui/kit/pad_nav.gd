@@ -93,6 +93,7 @@ func has_focus_inside() -> bool:
 func focus_page() -> Control:
 	if not is_shown():
 		return null
+	follow_focus_in(focus_root)
 	var target: Control = null
 	if preferred.is_valid():
 		var p: Variant = preferred.call()
@@ -110,6 +111,18 @@ func focus_page() -> Control:
 	if target != null:
 		target.grab_focus()
 	return target
+
+
+## B9 pad reach (cloud T): Godot's d-pad focus search does not pick a control clipped out of view inside a
+## ScrollContainer, so without follow_focus every row below the fold of a long page was out of the pad's reach.
+## Every ScrollContainer under the page follows focus (the page scrolls to the focused row).
+static func follow_focus_in(root: Control) -> void:
+	if root == null or not is_instance_valid(root):
+		return
+	for sc: Node in root.find_children("*", "ScrollContainer", true, false):
+		(sc as ScrollContainer).follow_focus = true
+	if root is ScrollContainer:
+		(root as ScrollContainer).follow_focus = true
 
 
 static func _can_take_focus(c: Control) -> bool:
@@ -140,6 +153,54 @@ static func focusables(root: Control, skip_text_fields := true) -> Array[Control
 		for i in range(kids.size() - 1, -1, -1):
 			stack.append(kids[i])
 	return out
+
+
+static func _side_of(event: InputEvent) -> int:
+	if pressed(event, [&"ui_down"] as Array[StringName]):
+		return SIDE_BOTTOM
+	if pressed(event, [&"ui_up"] as Array[StringName]):
+		return SIDE_TOP
+	if pressed(event, [&"ui_right"] as Array[StringName]):
+		return SIDE_RIGHT
+	if pressed(event, [&"ui_left"] as Array[StringName]):
+		return SIDE_LEFT
+	return -1
+
+
+## The control in `cands` nearest to `from` on `side`: its centre at least a few units that way, the distance along
+## the side plus twice the distance across it. Null when nothing lies that way.
+static func nearest_toward(from: Control, cands: Array[Control], side: int) -> Control:
+	if from == null or not is_instance_valid(from):
+		return null
+	var c0 := from.get_global_rect().get_center()
+	var best: Control = null
+	var best_score := INF
+	for c: Control in cands:
+		if c == from or c.is_ancestor_of(from) or from.is_ancestor_of(c):
+			continue
+		var d := c.get_global_rect().get_center() - c0
+		var along := 0.0
+		var across := 0.0
+		match side:
+			SIDE_BOTTOM:
+				along = d.y
+				across = d.x
+			SIDE_TOP:
+				along = -d.y
+				across = d.x
+			SIDE_RIGHT:
+				along = d.x
+				across = d.y
+			SIDE_LEFT:
+				along = -d.x
+				across = d.y
+		if along < 4.0:
+			continue
+		var score := along + 2.0 * absf(across)
+		if score < best_score:
+			best_score = score
+			best = c
+	return best
 
 
 static func first_focusable(root: Control) -> Control:
@@ -220,8 +281,18 @@ func handle_event(event: InputEvent) -> bool:
 	if pressed(event, SCROLL_DOWN_ACTIONS):
 		_do_scroll(1, event)
 		return true
+	if pressed(event, NAV_ACTIONS):
+		follow_focus_in(focus_root)       # rows rebuilt since the page opened
 	if not has_focus_inside() and pressed(event, NAV_ACTIONS):
 		return focus_page() != null
+	# B9: a direction Godot's focus search found nothing for (it reached _unhandled_input): the nearest control of
+	# the page that way, so a column or panel beside the focused one is never a dead end for the pad.
+	var side := _side_of(event)
+	if side >= 0 and has_focus_inside():
+		var nxt := nearest_toward(page.get_viewport().gui_get_focus_owner(), focusables(focus_root), side)
+		if nxt != null:
+			nxt.grab_focus()
+			return true
 	return false
 
 
