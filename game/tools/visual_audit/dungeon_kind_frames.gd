@@ -5,6 +5,9 @@ extends SceneTree
 ##   godot --path game --script res://tools/visual_audit/dungeon_kind_frames.gd -- out=<dir> [kinds=barrow,cave]
 ##       [seed=4242] [tier=3] [biome=<id>] [level=-1 (each level that has something to show)] [shots=entry,hall,...]
 ##       [hud] [rows (every room of the level)] [perf]
+##   walk=<s>  instead: the hero walks the level by the move and attack actions (no teleports after the entry), room by
+##       room toward the deepest, fighting what comes within reach; a frame at each new room, fight and trap.
+##       kinds=home walks the barrow of slot 0 itself.
 ## Shots per kind: entry (the hero's own lens, HUD on), hall (the largest room that is not the boss's), fight (the
 ## hero's lens on the nearest pack), trap, loot, pool, boss (the deepest room), out (the way back, or up).
 
@@ -76,6 +79,13 @@ func _run() -> void:
 	await _frames(10)
 	var kinds: Array = Array(String(_args.kinds).split(",")) if _args.has("kinds") else KINDS
 	for k: String in kinds:
+		if k == "home":
+			SettlementEntrances.of(_lv)
+			_lv.world.teleport_player(_lv.player_actor, _lv.world.dungeon_entry(0).origin)
+			_lv.apply_site_mood()
+			await _frames(30)
+			await _walk(_lv.world.dungeon_built, 0, "home", float(_args.get("walk", "120")))
+			continue
 		await _kind(k)
 	print("dungeon_frames: done")
 	OS.kill(OS.get_process_id())
@@ -115,6 +125,9 @@ func _kind(kind: String) -> void:
 		if _lv.has_method(&"apply_site_mood"):
 			_lv.call(&"apply_site_mood")
 		await _frames(20)
+		if _args.has("walk"):
+			await _walk(sd.state(SLOT).built, SLOT, "%s_L%d" % [kind, lv], float(_args.walk))
+			continue
 		await _level(kind, lv, nl, want, seen)
 
 
@@ -338,6 +351,166 @@ func _hero_shot(nm: String, wait := 40) -> void:
 		_lv.player_ctrl.cam.make_current()
 		await process_frame
 	await _save(nm)
+
+
+func _to_vox(b: Dictionary, slot: int, w: Vector3) -> Vector3:
+	var off: Vector3 = b.get("local_off", Vector3.ZERO) if slot == 0 else _lv.world.site_dungeons.state(slot).local_off
+	return (w - ValleyWorld.dungeon_origin(slot)) * 16.0 - off
+
+
+func _to_world(b: Dictionary, slot: int, v: Vector3) -> Vector3:
+	var off: Vector3 = b.get("local_off", Vector3.ZERO) if slot == 0 else _lv.world.site_dungeons.state(slot).local_off
+	return ValleyWorld.dungeon_origin(slot) + (v + off) / 16.0
+
+
+## Every place a body can walk to from `from` on a 4-voxel grid: {cell: [parent cell, floor height]}.
+func _flood(b: Dictionary, from: Vector3) -> Dictionary:
+	var vol: VoxelVolume = b.volume
+	var sz := vol.get_size()
+	var floor_of := func(x: int, z: int, y0: int) -> int:
+		if x < 4 or z < 4 or x >= sz.x - 4 or z >= sz.z - 4:
+			return -1
+		for y in range(mini(y0 + 5, sz.y - 30), maxi(y0 - 7, 1), -1):
+			if vol.get_voxel(x, y, z) == 0 and vol.get_voxel(x, y - 1, z) != 0:
+				for q: Vector2i in [Vector2i(5, 0), Vector2i(-5, 0), Vector2i(0, 5), Vector2i(0, -5), Vector2i.ZERO]:
+					if vol.get_voxel(clampi(x + q.x, 0, sz.x - 1), y + 9, clampi(z + q.y, 0, sz.z - 1)) != 0 or vol.get_voxel(clampi(x + q.x, 0, sz.x - 1), y + 24, clampi(z + q.y, 0, sz.z - 1)) != 0:
+						return -1
+				return y
+		return -1
+	var start := Vector2i(int(from.x) / 4, int(from.z) / 4)
+	var out := {start: [start, int(from.y)]}
+	var q: Array[Vector2i] = [start]
+	var i := 0
+	while i < q.size():
+		var c := q[i]
+		i += 1
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n := c + d
+			if out.has(n):
+				continue
+			var y: int = floor_of.call(n.x * 4 + 2, n.y * 4 + 2, int(out[c][1]))
+			if y < 0:
+				continue
+			out[n] = [c, y]
+			q.append(n)
+	return out
+
+
+func _walk(b: Dictionary, slot: int, tag: String, seconds: float) -> void:
+	var a := _lv.player_actor
+	var pc := _lv.player_ctrl
+	var org := Vector3(b.get("origin", Vector3i.ZERO))
+	for cl: Node in _lv.find_children("*", "CanvasLayer", true, false):
+		pass
+	pc.enter_interior(_lv.world.dungeon_view)
+	pc.call(&"set_view", &"tp")
+	_lv.action_select_weapon_slot(1)
+	var rooms := {}
+	if slot == 0:
+		for id: Variant in (b["plan"] as DungeonGrammar.Plan).rooms:
+			var r: Dictionary = b["plan"].rooms[id]
+			rooms[String(id)] = Vector3((r.lo.x + r.hi.x) * 0.5, r.lo.y, (r.lo.z + r.hi.z) * 0.5)
+	else:
+		for id: String in b.rooms:
+			rooms[id] = Vector3(b.rooms[id].centre as Vector3i) - org
+	var t_end := Time.get_ticks_msec() + int(seconds * 1000.0)
+	var been := {}
+	var n := 0
+	var fights := 0
+	var last_fight_shot := 0
+	while Time.get_ticks_msec() < t_end:
+		var here := _to_vox(b, slot, a.global_position)
+		var fl := _flood(b, here)
+		# the nearest room not yet seen
+		var goal := ""
+		var gd := INF
+		for id: String in rooms:
+			if been.has(id):
+				continue
+			var c := Vector2i(int(rooms[id].x) / 4, int(rooms[id].z) / 4)
+			if not fl.has(c):
+				continue
+			var steps := 0
+			var p := c
+			while fl[p][0] != p:
+				p = fl[p][0]
+				steps += 1
+			if steps < gd:
+				gd = steps
+				goal = id
+		if goal == "":
+			print("dungeon_walk: %s nothing more to reach (%d of %d rooms)" % [tag, been.size(), rooms.size()])
+			break
+		var path: Array[Vector2i] = []
+		var at := Vector2i(int(rooms[goal].x) / 4, int(rooms[goal].z) / 4)
+		while fl[at][0] != at:
+			path.push_front(at)
+			at = fl[at][0]
+		var ok := true
+		var pi := 0
+		var stuck_t := Time.get_ticks_msec()
+		var stuck_p := a.global_position
+		while pi < path.size() and Time.get_ticks_msec() < t_end:
+			var tgt := _to_world(b, slot, Vector3(path[pi].x * 4 + 2, float(fl[path[pi]][1]), path[pi].y * 4 + 2))
+			var foe := Vector3.INF
+			var best: DungeonBestiary = _lv._dungeon_foes()
+			if best != null:
+				for r_v: Variant in best.get_lock_on_candidates(_lv.local_slot, false):
+					var f: Vector3 = (r_v as Dictionary).get("feet", (r_v as Dictionary).get("point", Vector3.INF))
+					if bool((r_v as Dictionary).get("valid", false)) and f.distance_to(a.global_position) < 2.6 and f.distance_to(a.global_position) < foe.distance_to(a.global_position):
+						foe = f
+			if foe != Vector3.INF:
+				var df := foe - a.global_position
+				pc.set("cam_yaw", wrapf(atan2(df.x, df.z) + PI, -PI, PI))
+				a.face_yaw = atan2(df.x, df.z)
+				Input.action_release(&"move_forward")
+				if Vector2(df.x, df.z).length() > 1.4:
+					Input.action_press(&"move_forward")
+				Input.action_press(&"attack")
+				await _frames(4)
+				Input.action_release(&"attack")
+				await create_timer(0.3).timeout
+				fights += 1
+				stuck_t = Time.get_ticks_msec()
+				if Time.get_ticks_msec() - last_fight_shot > 5000:
+					last_fight_shot = Time.get_ticks_msec()
+					n += 1
+					await _save("%s_walk_%02d_fight" % [tag, n])
+				continue
+			var d := tgt - a.global_position
+			d.y = 0.0
+			if d.length() < 0.35:
+				pi += 1
+				continue
+			var ahead := path[mini(pi + 5, path.size() - 1)]
+			var look := _to_world(b, slot, Vector3(ahead.x * 4 + 2, 0, ahead.y * 4 + 2)) - a.global_position
+			var yaw := atan2(d.x, d.z)
+			pc.set("cam_yaw", wrapf(lerp_angle(float(pc.get("cam_yaw")), yaw + PI, 0.25), -PI, PI))
+			if absf(angle_difference(float(pc.get("cam_yaw")), yaw + PI)) < 0.5:
+				Input.action_press(&"move_forward")
+			else:
+				Input.action_release(&"move_forward")
+			await process_frame
+			if Time.get_ticks_msec() - stuck_t > 2500:
+				if a.global_position.distance_to(stuck_p) < 0.4:
+					pi = mini(pi + 3, path.size())
+					var act := &"move_right" if n % 2 == 0 else &"move_left"
+					Input.action_press(act)
+					await create_timer(0.4).timeout
+					Input.action_release(act)
+					ok = false
+				stuck_t = Time.get_ticks_msec()
+				stuck_p = a.global_position
+			if look == Vector3.INF:
+				break
+		Input.action_release(&"move_forward")
+		been[goal] = true
+		await create_timer(0.35).timeout
+		n += 1
+		await _save("%s_walk_%02d_%s" % [tag, n, goal])
+		print("dungeon_walk: %s room %s clean=%s hp=%.0f" % [tag, goal, ok, a.vitals.hp])
+	Input.action_release(&"move_forward")
+	print("dungeon_walk: %s rooms %d of %d, %d swings, hp %.0f" % [tag, been.size(), rooms.size(), fights, a.vitals.hp])
 
 
 func _save(nm: String) -> void:

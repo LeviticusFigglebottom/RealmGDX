@@ -3142,16 +3142,18 @@ class _B extends RefCounted:
 		var lo: Vector3i = rm.lo
 		var hi: Vector3i = rm.hi
 		var fy := int(rm.fy)
-		for z in range(lo.z, hi.z, 3):
-			for x in range(lo.x, hi.x, 3):
-				if VoxelVolume.hash3(x, z, 51) >= p:
+		# in curtains, longest at their middle, with bare roof between: single strands all over read as a bed of stakes
+		for z in range(lo.z, hi.z):
+			for x in range(lo.x, hi.x):
+				var clump := VoxelVolume.value_noise(x / 7.0, z / 7.0, 53)
+				if clump < 0.68 or VoxelVolume.hash3(x, z, 51) >= p * 14.0:
 					continue
 				var y := fy + HEAD
 				if not air(x, y, z):
 					continue
 				while y < size.y - 1 and air(x, y, z):
 					y += 1
-				var ln := mini(maxlen, y - fy - HEAD - 2)
+				var ln := mini(int(maxlen * clampf((clump - 0.6) * 4.0, 0.3, 1.0)) - int(VoxelVolume.hash3(x, z, 52) * 3.0), y - fy - HEAD - 2)
 				for k in range(1, ln):
 					put(x, y - k, z, g)
 

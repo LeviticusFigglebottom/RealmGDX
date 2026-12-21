@@ -37,6 +37,7 @@ const STEPS: Array[String] = [
 	"title",
 	"new_journey",
 	"valley_ready",
+	"player_keys",
 	"save",
 	"return_to_title",
 	"continue",
@@ -156,6 +157,8 @@ func _run_step(step_id: String) -> Dictionary:
 			return _step_new_journey()
 		"valley_ready":
 			return await _step_valley_ready("New Journey")
+		"player_keys":
+			return await _step_player_keys()
 		"save":
 			return await _step_save()
 		"return_to_title":
@@ -197,6 +200,37 @@ func _step_valley_ready(how: String) -> Dictionary:
 	if not _valley_ready():
 		return {"ok": false, "detail": "the valley went away while standing in it (scene=%s)" % _scene_id()}
 	return {"ok": true, "detail": "%s -> Living Valley, stood %.1f s" % [how, settle_s]}
+
+
+## A release build is the player's: the Controls page lists no developer action, and F12 brings up no frame-time readout.
+## In a debug build both are there by design, so the step only reports what it saw.
+func _step_player_keys() -> Dictionary:
+	var lv := _world()
+	var orch: Object = lv.get(&"hud_orchestrator") if lv != null else null
+	if orch == null:
+		return {"ok": false, "detail": "no HUD in the valley"}
+	var shown: Array[String] = []
+	for c_v: Variant in SettingsModsSaveModel.new(lv.get(&"session"), 0).binding_cards("debug"):
+		shown.append(String((c_v as Dictionary).get("action_id", "?")))
+	for pressed: bool in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = KEY_F12
+		ev.physical_keycode = KEY_F12
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		await _wait_frames(4)
+	var tel: Variant = orch.get(&"perf_telemetry_hud")
+	var up: bool = tel is CanvasItem and is_instance_valid(tel) and (tel as CanvasItem).visible or (tel is CanvasLayer and is_instance_valid(tel) and (tel as CanvasLayer).visible)
+	var debug := OS.is_debug_build()
+	if up:                                    # put it away again: the walk goes on
+		for pressed: bool in [true, false]:
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_F12
+			ev.physical_keycode = KEY_F12
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+			await _wait_frames(2)
+	return {"ok": debug or (shown.is_empty() and not up), "detail": "debug_build=%s developer_keys_on_controls=%d f12_readout=%s" % [debug, shown.size(), up]}
 
 
 func _step_save() -> Dictionary:

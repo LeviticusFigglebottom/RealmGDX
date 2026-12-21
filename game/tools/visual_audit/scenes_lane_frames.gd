@@ -57,7 +57,7 @@ var _hamlet_hours := false
 ## attack actions (no teleports), a frame every PLAY_EVERY_S plus the key stops: entrance, first fight, a trap firing
 ## (its caption on the strip), the loot, the alcove, the seals, the way out.
 var _playthrough := false
-const PLAY_S := 600.0
+var PLAY_S := 600.0             # play_s=<s>
 const PLAY_EVERY_S := 25.0
 var _rows: Array = []
 
@@ -100,6 +100,8 @@ func _initialize() -> void:
 			_cut_ab = true
 		elif a == "lock_orbit":
 			_lock_orbit = true
+		elif a.begins_with("play_s="):
+			PLAY_S = float(a.substr(7))
 		elif a.begins_with("spots="):
 			_spots_file = a.substr(6)
 		elif a == "hand_lens":
