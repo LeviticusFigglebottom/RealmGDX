@@ -69,9 +69,40 @@ func sync(now := true, sfx := false) -> void:
 	if look != _look_sig:
 		_look_sig = look
 		_want_look = WornLook.kit_of(gear)
+		_tell_armour_sim()
 	var actor: RigActor = host.get("player_actor")
 	if actor != null and is_instance_valid(actor):
 		actor.armour_turn = _armour_turn
+
+
+## The matter-and-magic armour list (M9ArmourMaterials: fire, frost, soak, the boss fights) follows what is really worn, so
+## there are not two answers to "what has he on". The outermost armour of each zone.
+func _tell_armour_sim() -> void:
+	var m9: Object = (host.get("session") as Object).get("m9_world")
+	var sim: M9ArmourMaterials = m9.get("armour") as M9ArmourMaterials if m9 != null else null
+	if sim == null:
+		return
+	if sim.has_slot(slot):
+		sim.unregister_slot(slot)
+	sim.register_slot(slot)
+	for zone: String in ["head", "torso", "arms", "hands", "legs", "feet", "cloak"]:
+		for layer: String in ["under", "mid", "over", "cloak"]:
+			var s := "%s:%s" % [zone, layer]
+			var it := gear.worn(s) if s in ItemLedger.EQUIP_SLOTS else null
+			if it == null or GearCatalog.kind(it) != &"armour":
+				continue
+			var row := GearCatalog.armour_row(GearCatalog.armour_base(it))
+			var con := String((it.craft_profile.get("stats", {}) as Dictionary).get("construction", (row["constructions"] as Array)[0]))
+			var cls := String((it.craft_profile.get("matter_props", {}) as Dictionary).get("gear_class", "gear.ferrous" if con in ["con.plate", "con.mail", "con.scale"] else "gear.hide"))
+			var cov: Dictionary = row.get("coverage", {})
+			sim.equip_piece(slot, zone, con, cls, {"coverage": clampf(float(cov.get(zone, 0.3)), 0.05, 1.0),
+				"condition": clampf(float(it.condition["durability_hits"]) / maxf(1.0, float(it.condition["max_durability_hits"])), 0.05, 1.0)})
+
+
+## Puts what the ledger says back into the hands, even when nothing in the ledger changed.
+func show_again() -> void:
+	_hand_sig = ""
+	sync(true)
 
 
 func _hand_signature() -> String:

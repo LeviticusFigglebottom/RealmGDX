@@ -3149,7 +3149,12 @@ func _on_player_actor_noise(kind: StringName, _at: Vector3) -> void:
 func _on_player_actor_executed(cmd: GameCommand) -> void:
 	if cmd == null:
 		return
-	if cmd.op == &"equip":
+	if cmd.op == &"equip" and cmd.args.has("item_id"):
+		# The inventory page put a thing on or took it off: the ledger has it, and the hands show the ledger, whatever the
+		# body made of the command's family.
+		if valley_gear != null and is_instance_valid(valley_gear):
+			valley_gear.show_again()
+	elif cmd.op == &"equip":
 		if Engine.get_physics_frames() - _slot_swap_frame > 1:
 			action_cycle_weapon_slot(1)
 		elif player_actor != null and player_actor.weapon != _equipped_world_weapon:

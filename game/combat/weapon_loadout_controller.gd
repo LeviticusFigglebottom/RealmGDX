@@ -63,7 +63,7 @@ const FALLBACK_WEAPONS := {
 	"wpn.polearm.halberd": {"id": "wpn.polearm.halberd", "family": "polearm", "hands": 2, "reach_m": 2.20, "speed": 0.85, "swing": {"cut": 26, "crush": 4}, "thrust": {"pierce": 20}, "ap": 0.30, "poise": 1.70, "stamina": 1.35, "block_eff": 0.55, "parry": 0.70},
 	"wpn.short.dagger": {"id": "wpn.short.dagger", "family": "short", "hands": 1, "reach_m": 0.50, "speed": 1.15, "swing": {"cut": 11}, "thrust": {"pierce": 15}, "ap": 0.15, "poise": 0.50, "stamina": 0.75, "block_eff": 0.35, "parry": 0.90},
 	"wpn.ranged.longbow": {"id": "wpn.ranged.longbow", "family": "ranged", "hands": 2, "draw_time": 0.85, "hold_time": 1.4, "speed_mps": 58.0, "dmg_mult": 1.45, "range_eff_m": 70.0},
-	"wpn.unarmed.fists": {"id": "wpn.unarmed.fists", "family": "unarmed", "hands": 1, "reach_m": 0.6, "speed": 1.0, "swing": {"crush": 6}, "ap": 0.0, "poise": 0.8, "stamina": 0.8, "block_eff": 0.15, "parry": 0.5},
+	"wpn.unarmed.fists": {"id": "wpn.unarmed.fists", "family": "unarmed", "hands": 1, "reach_m": 0.6, "speed": 1.0, "swing": {"crush": 8}, "ap": 0.0, "poise": 0.8, "stamina": 0.8, "block_eff": 0.15, "parry": 0.5},
 	"wpn.blunt.staff": {"id": "wpn.blunt.staff", "family": "blunt", "hands": 2, "reach_m": 1.60, "speed": 1.15, "swing": {"crush": 12}, "thrust": {"crush": 10}, "ap": 0.15, "poise": 1.10, "stamina": 0.85, "block_eff": 0.75, "parry": 1.20, "tags": ["two_handed", "focus"]},
 }
 
