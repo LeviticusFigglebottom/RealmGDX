@@ -668,6 +668,7 @@ func _register_session_subsystems() -> void:
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
+	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
@@ -2865,6 +2866,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		realm_watch._adapter.begin_staged_load()  # lane M
 	WarBandSave.begin_load(self)  # P5 war band
 	ValleySiege.state_of(self).begin_staged_load()  # the walked town's siege
+	ValleyCourt.begin_load(self)  # W lord play: the court
 	ValleyExtendedSave.begin_load(self)
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 

@@ -2,7 +2,7 @@ class_name ValleyLordPlaces
 extends ValleyTravelPlaces
 ## W lord play (docs/cloud/w/reach/travel.md, item 4): where a realm decree shows in the town, as grounded props
 ## placed with the props lane's rules (ValleyGroundedProps via ValleyTravelPlaces): the crier's tax notice in the
-## market, and the wall works by the town's edge (one spot: the scaffold while the works are under way, the finished
+## market, the wall works by the town's edge, the court's bench and the stocks on the green (one spot: the scaffold while the works are under way, the finished
 ## stretch of wall once the Chronicle's walls stand). ValleyLordWorks says which of them stands now (`show_only`):
 ## a prop that does not stand is hidden and its body takes no collision. Per player slot nothing here (what stands
 ## is the town's); no singletons.
@@ -14,6 +14,11 @@ const LORD_SPECS: Array[Dictionary] = [
 		"want": Vector2(-16.0, -33.0), "search": 18.0, "face": "point", "face_at": Vector2(-6.0, -22.0), "road_min": 1.0},
 	{"id": "works_rampart", "kind": "lord", "mech": "works", "prop": "the town's wall works",
 		"want": Vector2(-42.0, -48.0), "search": 26.0, "face": "road", "road_min": 3.0},
+	# The court (ValleyCourt): the bench by the assize waystone, the stocks on the green.
+	{"id": "court_bench", "kind": "lord", "mech": "court", "prop": "the town's bench of justice",
+		"want": Vector2(16.0, -12.0), "search": 18.0, "face": "point", "face_at": Vector2(4.0, -4.0), "road_min": 1.0},
+	{"id": "stocks", "kind": "lord", "mech": "court", "prop": "the stocks on the green",
+		"want": Vector2(-10.0, 10.0), "search": 16.0, "face": "point", "face_at": Vector2(0.0, 0.0), "road_min": 1.0},
 ]
 
 var _shown: Dictionary = {}          # prop id -> true while it stands

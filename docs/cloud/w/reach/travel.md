@@ -63,10 +63,52 @@ realm's directive in force, tax rate and host; the town's walls) and shows it (`
   (`_apply_prices`, `:165`), the market grumbling (or cheering) as you pass (`grumble`, `:219`).
 - **Muster the levies**: five levy men in a line on the green (bodies through ValleyCombatEncounters, on the player's side, idle;
   `_ensure_levy`, `:234`) with a card naming the realm's host and the days left.
-- **Raise the town walls** (aimed at this town): a scaffold over a half-built course at the town's edge (its card: masons, days
-  left, walls level); the finished stretch of wall with a tower once the works are done and the walls stand
-  (`works_scaffold` / `works_rampart`, new sculpted models in `aip_stations.py`).
+- **Raise the town walls** (aimed at this town): the Chronicle raises the walls by one at once (`apply_directive`); the town
+  shows a scaffold over a half-built course at its edge for `works.build_days` (3) days from the decree (its card: masons,
+  days of work left, walls level), then the finished stretch of wall with its tower (`works_scaffold` / `works_rampart`,
+  sculpted models in `aip_stations.py`; `refresh`, `valley_lord_works.gd`, reads the directive's `since`).
+- **A decree runs out**: at the end of its Chronicle term (`politics.directive_days`, 180 by default, 30..1080, a New
+  Journey knob) the notice comes down and the stall prices are the market's own again (`_apply_prices(0)` restores each
+  good's base). Walked in the test with the term set to 30 days in New Journey.
 - Data: `data/progression/lord_works_live.json`. Nothing new to save: all derived from the Chronicle (saved with it).
+
+### Item 4: the court (a session the player judges, with results you can walk past)
+Before: `game/politics/judiciary/royal_assize_sim.gd` (and `game/crime/trial_sim.gd`) were not bound to the valley; the
+player was only ever the accused (the watch's arrest flow). Now `ValleyCourt` (`game/scenes/valley/valley_court.gd`,
+data `data/progression/court_live.json`), created by `ValleyLordWorks.refresh` (no new `living_valley.gd` lines; the
+interact key reaches it through the `w_lord` candidates, `valley_lord_works.gd` `interact_candidates` / `open_card`):
+- **The bench** ("court_bench" in `ValleyLordPlaces`, wanted x 16, z -12 by the assize waystone: the clerk's table, the
+  lord's stool, the dock bench, the realm's banner and a lantern pole; existing models in `aip_stations.py` PLACED).
+  Who judges (`may_judge`): the slot's Chronicle person with a station (ruler, heir, office, noble or official role:
+  `Chronicle.directive_check` `station`) in the realm that holds the town. Anyone else gets the card with the roll and
+  "You hold no seat on it". It sits 07:00-18:00, not while the town is besieged or burning (`closed_why`).
+- **The docket** (`docket`, drawn once a Chronicle day, at most `cases_per_day` 2 waiting, kept `docket_days` 3):
+  first the town's own crime deeds in Belorgard's PersonStore (a resident's Theft, Assault, Poach, ...; an outlaw who
+  yielded) from the last 14 days, not heard before; only where none waits, one of the watch's charges (data: short
+  weight, brawling, poaching, a loose pig, an unpaid debt, slander) against a resident of the working trades, brought
+  by another resident (picked by a hash of the world seed and the day; no RNG). In practice the store's residents
+  commit no crimes of their own today (the store's deeds are the players'), so the docket is the watch's charges
+  unless an outlaw yields: see "Still missing".
+- **A case's card**: the accused, the charge, who brought it, the evidence (the town saw it / the watch's charge), their
+  people (kin, spouse, lover, friends at opinion >= 400), their purse, the fine. Five verdicts (`judge`):
+  acquit (Free deed), fine (Accuse deed; the accused's purse pays, the bench keeps `fine_share_bp` 50%), the stocks on
+  the green for 24 h (Imprison deed, public), gaol for 7 days (Imprison), a pardon for a price (40 cp from the
+  accused's purse, refused when they cannot pay 10 cp; Free deed). Each is a Deed of the judge in the store
+  (`ValleyDeeds.record`, witnesses by sight line from the residents about the bench); the accused's people are told
+  (`learn_fact`), so the canonical judgement moves their opinion of the judge; the plaintiff's opinion moves by
+  `plaintiff_pm`. The bench's hour runs on the living clock (`sit_minutes` 60). Repute (mercy / severity / venal)
+  names the bench on its card.
+- **The town sees it**: the verdict is cried (NoticeFeed `event.Verdict`: on screen and on the town's notice board),
+  written in the journal and on the bench's roll; the sentenced kneels in **the stocks on the green** ("stocks", new
+  sculpted model: stand, posts, the holed board, a bucket of rotten fruit; wanted x -10, z 10) until the sentence has run
+  (`refresh_visuals`; a crowd rig with visuals, a marker node headless), with its own card.
+- **Bounded**: `cases_per_day` 2 waiting, `cases_per_week` 6 heard in a rolling 7 days, fine capped at `fine_cap_cp` 60,
+  gaol at `gaol_max_days` 21. **Regulated**: the data file, and the host's `politics.law_harshness` (New Journey
+  knob, read through `JourneyKnobs.overrides_of`) scales fines and gaol days, clamped 0.25..3.0. **Disruptable**:
+  anyone may let a prisoner out of the stocks (the stocks' card: a Free deed; a player with no seat on the bench is
+  fined `fine_cap_cp` by the court, jurisdiction `court`); the bench does not sit in a siege or a fire.
+- **Saved**: CRIM, subsystem `valley_court` (mixed: the towns' courts in section 255, each slot's count of cases heard;
+  `docs/SAVES.md` row). Not touched: `sys_politics.cpp`, ruler overturning (session R).
 
 ## 3. Tests (end to end from New Journey)
 - `game/tests/w_travel/test_w_travel_live.gd` 22/22 (Linux headless, about 10 min). T1 the card offers roads; T2 the trip runs
@@ -74,10 +116,26 @@ realm's directive in force, tax rate and host; the town's walls) and shows it (`
   reopened with the interact key, resolved with a consequence saved in the trip; T5 counting house deposit, letter of credit,
   loan, letter cashed at another branch, loan default -> M8 bounty + fine; T6 ferry by day (fare, shorter, no encounter),
   refused at night. Planted fault: with the `interact_candidates` hook removed from `living_valley.gd` it fails 10 of 21 gates.
-- `game/tests/w_travel/test_w_lord_live.gd` 16/16: New Journey as the start town's ruler (take-over), the map table's realm
-  decrees: raise taxes -> notice post, its card, stall prices up (still after the next day's price sync), grumbling;
-  muster -> levy on the green with its card; build walls -> scaffold with its card, walls 1 -> 2.
-Both registered in `tools/ci/run_godot_headless_ci.ps1`.
+- `game/tests/w_travel/test_w_lord_live.gd` 20/20 (about 3.5 min): New Journey as the start town's ruler (take-over), the
+  map table's realm decrees: raise taxes (the decree's term set to 30 days on the wizard's `politics.directive_days`
+  knob) -> notice post, its card, stall prices up (still after the next day's price sync), grumbling; L4 nights at the
+  inn until the decree runs out (45 rests: a rest runs 8 to 16 hours) -> the notice is down, every stall price is the
+  market's own; muster -> levy on the green with its card; build walls -> scaffold with its card, walls 1 -> 2, after
+  the works' days the finished wall and tower with its card. The purse is staked (as before) so the nights are paid for.
+  Planted faults (one run, reverted): the `w_lord` interact hook removed from `living_valley.gd`, the stalls keeping
+  the surcharge when the decree ends, the masons never finishing -> 6 of 20 gates fail (L2 card, L4 prices, L5 card,
+  L6 card, L6 rampart, L6 wall card).
+- `game/tests/w_travel/test_w_court_live.gd` 22/22 (about 5 min): New Journey as the start town's ruler with the host's
+  `politics.law_harshness` 2.0 on the wizard's knob; only the interact key, the cards' buttons, standing at places and
+  nights at the inn. C1 bench and stocks stand, the bench's card lists the day's cases; C2 a case's card with five
+  verdicts, the fine = charge x 2.0 capped; C3 to the stocks: the accused kneels in the stocks, the stocks' card, the
+  notice board and journal, the accused and their kin (Old Wendel Marsh's sister Edyth Barrow: -107 pm) think the worse,
+  the plaintiff the better, an hour on the clock, the bench's roll; C7 let out of the stocks (Free deed); C4 a fine
+  (the purse gains the bench's share); C6 the stocks empty when the sentence has run; C5 at most 2 waiting, closed
+  after 6 in the week; C8 the CRIM save dict comes back byte-identical through `SaveGame.encode/decode_json_payload`;
+  C9 a newcomer (a background, no station) reads the roll but is offered no case. Planted faults (one run, reverted):
+  anyone may judge, the accused's people never told, no weekly bound -> C3 kin, C5, C9 fail (3 of 22).
+All three registered in `tools/ci/run_godot_headless_ci.ps1`.
 
 ## 4. Photograph (PC; everything here was llvmpipe / headless, NOT GPU-verified)
 1. Belorgard, 10:00, the wayfarers' waystone west of the green (about x -53, z 0): its card with "Take the road to ...".
@@ -89,13 +147,25 @@ Both registered in `tools/ci/run_godot_headless_ci.ps1`.
 5. Ferry landing by the fishing jetty (around x -60, z 23) at 14:00 with its card; again at 21:00 (tied up).
 6. Lord play (New Journey -> live as the ruler of the start town -> the retinue's map table -> Realm decrees): raise taxes ->
    the crier's notice post near the market (wanted x -16, z -33) at noon with its card; muster -> the levy line on the green
-   (x 2..10, z 6); build walls -> the scaffold at the town's edge (wanted x -42, z -48).
+   (x 2..10, z 6); build walls -> the scaffold at the town's edge (wanted x -42, z -48); three nights at the Flagon later,
+   the finished wall and tower in the same place (morning light).
+7. The court (same journey, 10:00): the bench by the assize waystone (placed about x 13.4, z -8.3 on seed 11
+   old_empire) with its card listing the day's cases; a case's card; then To the stocks -> the stocks on the green
+   (about x -11.1, z 12.8) with the sentenced kneeling behind the board (a crowd rig: check the pose reads as kneeling,
+   it is a standing rig set 0.35 m down) and the stocks' card; the town's notice board with the verdict.
 
 ## 5. Still missing (and why)
-- Courts: a court session where the player judges a case (`game/politics/judiciary/royal_assize_sim.gd` is not bound to the
-  valley). Not done in this pass (time); the decree results came first.
-- A Chronicle decree runs 180 days, so "the notice comes down, prices return" is code only (not walked in a test); one decree
-  per realm at a time (Chronicle rule), so each decree is tested in its own journey.
+- The court's cases are the watch's charges in practice: Belorgard's PersonStore residents commit no crimes of their
+  own (only players' deeds and outlaws' yields land there), so the "real deed" path (`docket` step 1) is wired and
+  tested only by its code path, not met in the walked test. Chronicle-level crimes (brawls, feuds) name Chronicle
+  people who are not the store's residents, so they are not brought to the bench.
+- `royal_assize_sim.gd` (juries, writs, embracery) and `trial_sim.gd` stay unbound: the bench is the lord's summary
+  justice, not the assize. Gaol has no body anywhere (a roll entry and a notice); the stocks' prisoner is a standing
+  crowd rig set lower (no kneeling pose), not the resident's own drawn body (the resident keeps walking their day).
+- The town's mood (TownPressure) is the Chronicle's (siege, famine, unrest): the court moves people's opinions through
+  the store's deeds and the bench's repute, not the town's unrest (no Chronicle op for it; `sys_politics.cpp` is session
+  R's).
+- One decree per realm at a time (Chronicle rule), so each decree is tested in its own journey.
 - The levy and the road robbers use the combat encounter bodies; no mustering drill animation.
 - The road party's other people (carters, watch, pilgrims) have no bodies; the caravan shows a wagon only.
 - A road party left standing when the game is saved is not restored (the trip row keeps `met`).

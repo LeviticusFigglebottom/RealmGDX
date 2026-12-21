@@ -13,7 +13,8 @@
     "hp": 80.0
   },
   "works": {
-    "show_rampart_walls_min": 1
+    "show_rampart_walls_min": 1,
+    "build_days": 3
   },
   "words": {
     "notice_prompt": "Read the crier's notice",
@@ -34,7 +35,7 @@
     "works_prompt_rampart": "Look at the town wall",
     "works_title_scaffold": "The wall works",
     "works_title_rampart": "The town wall",
-    "works_body_scaffold": "Masons are raising {town}'s wall on the realm's coin ({realm}'s decree, {days} more days). The walls stand at {walls}.",
+    "works_body_scaffold": "Masons are raising {town}'s wall on the realm's coin ({realm}'s decree): {build_left} more days of work. The walls stand at {walls}.",
     "works_body_rampart": "{town}'s wall stands finished: walls at {walls}. A siege will find it harder going.",
     "ok": "Go on"
   }
