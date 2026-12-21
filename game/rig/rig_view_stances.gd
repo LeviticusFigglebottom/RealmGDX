@@ -76,6 +76,23 @@ const GUARDS := {
 	&"battle_axe": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
 	&"flanged_mace": {fist = [0.70, 0.86, 0.58], blade = Vector3(-0.95, 0.26, -0.16), fore = Vector3(0.45, -0.72, 0.50)},
 }
+## Directional style: the guard turned to the side it meets (RigStances.SIDE_GUARDS through his own eyes). `shield`: how far
+## the raised board moves [across, down] in fractions of the view, and its added roll, pitch and yaw.
+const SIDE_GUARDS := {
+	&"one": {
+		&"left": {fist = [0.52, 0.90, 0.58], tip = [0.24, 0.10], fore = Vector3(0.55, -0.62, 0.55)},
+		&"right": {fist = [0.84, 0.92, 0.56], tip = [0.84, 0.08], fore = FORE},
+		&"overhead": {fist = [0.88, 0.40, 0.58], tip = [0.14, 0.20], fore = Vector3(0.45, -0.70, 0.55)},
+		&"thrust": {fist = [0.80, 0.66, 0.58], blade = Vector3(-0.80, -0.42, -0.42), fore = Vector3(0.45, -0.70, 0.55)},
+	},
+	&"two": {
+		&"left": {fist = [0.44, 0.92, 0.56], blade = Vector3(-0.30, 0.93, -0.20), fore = Vector3(0.50, -0.70, 0.50)},
+		&"right": {fist = [0.78, 0.92, 0.56], blade = Vector3(0.14, 0.96, -0.24), fore = Vector3(0.45, -0.72, 0.50)},
+		&"overhead": {fist = [0.80, 0.36, 0.58], blade = Vector3(-0.96, 0.18, -0.20), fore = Vector3(0.45, -0.72, 0.50)},
+		&"thrust": {fist = [0.74, 0.66, 0.58], blade = Vector3(-0.84, -0.36, -0.40), fore = Vector3(0.45, -0.72, 0.50)},
+	},
+	&"shield": {&"left": [-0.16, 0.0, 0.0, 0.0, 10.0], &"right": [0.20, 0.0, 0.0, 0.0, -8.0], &"overhead": [0.06, -0.36, 0.0, 14.0, 0.0], &"thrust": [0.04, 0.10, 0.0, -6.0, 0.0]},
+}
 ## Weapons that are carried like another kind: a halberd is an axe on a long haft.
 const HOLD_AS := {&"halberd": &"two_hand"}
 
@@ -177,11 +194,12 @@ const HILT_IN_VIEW := {
 }
 const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
 
-## The lowest place of the way back to the hold, along the bottom of the view.
+## The lowest place of the way back to the hold: the fist sinks out of the view and the point leads up into the hold from the
+## lower right. (Stage four: brought home along the bottom with the point hanging, the last thing seen of every cut was a butt
+## cap or a pommel standing before the eye.)
 const HOMEWARD := {
-	one = {fist = [0.80, 0.93, 0.50], blade = Vector3(0.10, -0.30, -0.95), fore = FORE},
-	# the head below the edge and near: a long haft pointed forward-down showed a small head low in the middle (hammer, round 6)
-	two = {fist = [0.68, 1.04, 0.44], blade = Vector3(0.34, -0.80, -0.49), fore = Vector3(0.50, -0.72, 0.46)},
+	one = {fist = [0.92, 1.26, 0.54], blade = Vector3(-0.22, 0.30, -0.93), fore = FORE},
+	two = {fist = [0.74, 1.22, 0.50], blade = Vector3(0.30, 0.42, -0.86), fore = Vector3(0.50, -0.72, 0.46)},
 	# a dagger comes home point up and the fist high enough that the forearm is seen behind it, not a pommel alone
 	dagger = {fist = [0.82, 0.86, 0.48], blade = Vector3(-0.20, 0.45, -0.87), fore = Vector3(0.45, -0.55, 0.70)},
 }
@@ -266,11 +284,13 @@ static func lay(row: Dictionary, length: float) -> Dictionary:
 	return {grip = grip, blade = blade.normalized(), edge = row.get("edge", Vector3.ZERO), fore = (row.get("fore", FORE) as Vector3).normalized()}
 
 
-static func hold(kit: StringName, item: StringName, state: StringName, length: float) -> Dictionary:
+static func hold(kit: StringName, item: StringName, state: StringName, length: float, side := &"") -> Dictionary:
 	var rows: Dictionary = HOLDS.get(HOLD_AS.get(item, kit), HOLDS[&"one_hand"])
 	var row: Dictionary = rows.get(state, rows.ready)
 	if state == &"block" and kit == &"one_hand" and GUARDS.has(item):
 		row = GUARDS[item]
+	if state == &"block" and side != &"" and kit in [&"one_hand", &"dagger", &"two_hand", &"polearm"]:
+		row = ((SIDE_GUARDS[&"two" if kit in [&"two_hand", &"polearm"] else &"one"]) as Dictionary).get(side, row)
 	var out := lay(row, length)
 	out.edge = AWAY.get(item, out.edge)
 	if state == &"sprint" and item == &"falchion":
@@ -314,10 +334,14 @@ static func off(kit: StringName, state: StringName) -> Dictionary:
 
 
 ## A shield's place: {centre: Vector3, turn: Vector3 (degrees: pitch, yaw, roll)}.
-static func board(kind: StringName, state: StringName) -> Dictionary:
+static func board(kind: StringName, state: StringName, side := &"") -> Dictionary:
 	var rows: Dictionary = SHIELDS.get(kind, SHIELDS[&"heater_shield"])
 	var r: Dictionary = rows.get(state, rows.ready)
-	return {centre = at(r.centre), turn = Vector3(r.pitch, r.yaw, r.roll)}
+	var g: Array = (SIDE_GUARDS[&"shield"] as Dictionary).get(side, []) if state == &"block" else []
+	if g.is_empty():
+		return {centre = at(r.centre), turn = Vector3(r.pitch, r.yaw, r.roll)}
+	var c: Array = r.centre
+	return {centre = at([float(c[0]) + float(g[0]), float(c[1]) + float(g[1]), c[2]]), turn = Vector3(float(r.pitch) + float(g[3]), float(r.yaw) + float(g[4]), float(r.roll) + float(g[2]))}
 
 
 ## The turn of a shield whose back looks at the eye.

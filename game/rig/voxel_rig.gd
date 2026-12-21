@@ -618,23 +618,7 @@ func _make_sling_sockets() -> void:
 		sb.basis = Basis(Vector3.UP, PI)
 		(bones[&"torso"] as Node3D).add_child(sb)
 		sockets[&"shield_back"] = sb
-		# the strap: from the left shoulder across the chest to the right of the waist, just off the front
-		var strap := MeshInstance3D.new()
-		strap.name = "SlingStrap"
-		var bm := BoxMesh.new()
-		var a := Vector3(tb.end.x - 1.0 * S, tb.end.y - 0.5 * S, tb.end.z + 0.35 * S)
-		var b := Vector3(tb.position.x + 1.0 * S, tb.position.y + 1.0 * S, tb.end.z + 0.35 * S)
-		bm.size = Vector3(1.1 * S, a.distance_to(b), 0.3 * S)
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = SLING_STRAP
-		mat.roughness = 0.9
-		bm.material = mat
-		strap.mesh = bm
-		strap.position = (a + b) * 0.5
-		strap.basis = Basis(Vector3.BACK, Vector2(b.x - a.x, b.y - a.y).angle() + PI * 0.5)
-		strap.visible = false
-		strap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		(bones[&"torso"] as Node3D).add_child(strap)
+		(bones[&"torso"] as Node3D).add_child(_make_strap(torso.mesh))
 	if hips != null and hips.mesh != null and not sockets.has(&"buckler_belt"):
 		var hb := hips.mesh.get_aabb()
 		var bb := Node3D.new()
@@ -643,6 +627,69 @@ func _make_sling_sockets() -> void:
 		bb.basis = Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0))
 		(bones[&"hips"] as Node3D).add_child(bb)
 		sockets[&"buckler_belt"] = bb
+
+
+## The strap of a slung shield: a flat band laid on the drawn body from the back of the left shoulder over it, down across
+## the chest and round the right of the waist to the back again. (One straight box before: its end stood up off the shoulder.)
+func _make_strap(m: Mesh) -> MeshInstance3D:
+	var tb := m.get_aabb()
+	var pts := PackedVector3Array()
+	for k in m.get_surface_count():
+		pts.append_array(m.surface_get_arrays(k)[Mesh.ARRAY_VERTEX])
+	# How far out the body stands at a height and place across it, on its front (+1) or its back (-1).
+	var skin := func(x: float, y: float, face: float) -> float:
+		var best := -INF
+		for p: Vector3 in pts:
+			if absf(p.x - x) < 1.3 * S and absf(p.y - y) < 1.3 * S:
+				best = maxf(best, p.z * face)
+		return (best if best > -INF else (tb.end.z if face > 0.0 else -tb.position.z)) * face
+	var top := Vector2(tb.get_center().x + tb.size.x * 0.27, tb.end.y - 0.9 * S)
+	var low := Vector2(tb.position.x + 0.7 * S, tb.position.y + 1.4 * S)
+	var line: Array[Vector3] = []
+	for f: float in [0.45, 0.0]:
+		var q := top.lerp(low, f)
+		line.append(Vector3(q.x, q.y, float(skin.call(q.x, q.y, -1.0))))
+	var over := -INF
+	for p: Vector3 in pts:
+		if absf(p.x - top.x) < 0.9 * S:
+			over = maxf(over, p.y)
+	line.append(Vector3(top.x, over, tb.get_center().z))
+	for i in 6:
+		var q := top.lerp(low, float(i) / 5.0)
+		line.append(Vector3(q.x, q.y, float(skin.call(q.x, q.y, 1.0))))
+	line.append(Vector3(tb.position.x, low.y - 0.3 * S, tb.get_center().z))
+	line.append(Vector3(low.x + 0.6 * S, low.y, float(skin.call(low.x, low.y, -1.0))))
+	var mid := tb.get_center()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wide := 0.5 * S
+	var rows: Array = []
+	for i in line.size():
+		var along := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
+		var out := line[i] - mid
+		out -= along * out.dot(along)
+		out = out.normalized()
+		var side := along.cross(out)
+		var c := line[i] + out * 0.14 * S
+		rows.append([c - side * wide, c + side * wide, c - side * wide + out * 0.2 * S, c + side * wide + out * 0.2 * S])
+	for i in rows.size() - 1:
+		var a: Array = rows[i]
+		var b: Array = rows[i + 1]
+		for quad: Array in [[a[2], a[3], b[3], b[2]], [a[0], a[2], b[2], b[0]], [a[3], a[1], b[1], b[3]]]:
+			for v: int in [0, 1, 2, 0, 2, 3]:
+				st.add_vertex(quad[v])
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = SLING_STRAP
+	mat.roughness = 0.9
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(mat)
+	var strap := MeshInstance3D.new()
+	strap.name = "SlingStrap"
+	strap.mesh = st.commit()
+	strap.visible = false
+	strap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return strap
 
 
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,

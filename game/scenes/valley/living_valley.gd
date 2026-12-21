@@ -3920,6 +3920,7 @@ func _tick_combat_feedback(dt: float) -> void:
 		var fp := player_ctrl.first_person_picture()      # (his own view indoors is first person too)
 		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
 		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
+		_show_combat_sides(rows, ranged)
 		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
 	if hud != null and hud.steady_cues != bool(player_ctrl.motion_reduction):
 		hud.steady_cues = bool(player_ctrl.motion_reduction)   # P4: HUD warnings hold steady under reduced motion
@@ -3945,6 +3946,30 @@ func _tick_combat_feedback(dt: float) -> void:
 	elif _lock_plate_on and aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_lock_target(false)
 	_lock_plate_on = locked
+
+
+## combat.style = directional: which side the next blow or the raised guard is on, and where the nearest wound-up blow is
+## coming from, round the screen centre while a fight is on.
+func _show_combat_sides(rows: Array, ranged: bool) -> void:
+	var on := player_ctrl.combat != null and player_ctrl.combat.style == &"directional" and not ranged \
+			and (player_ctrl.is_locked() or player_actor.fsm.is_attack() or player_actor.fsm.state == ActionFSM.State.BLOCK
+				or bool(_melee_foes().is_player_in_combat(local_slot)))
+	if not on:
+		aim_hud.set_combat_sides(false)
+		return
+	var guarding := player_actor.fsm.state == ActionFSM.State.BLOCK
+	var mine: StringName = player_actor.block_dir if guarding else (player_actor.fsm.dir if player_actor.fsm.is_attack() else player_ctrl.combat.pick_dir())
+	var theirs := &""
+	var near := 5.0
+	for row: Dictionary in rows:
+		var foe: Variant = row.get("node", null)
+		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+			continue
+		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
+		if d < near and (foe as RigActor).fsm.is_attack():
+			near = d
+			theirs = CombatRules.guard_side((foe as RigActor).fsm.dir)
+	aim_hud.set_combat_sides(true, mine, guarding, theirs)
 
 
 func _on_combat_hit(hit_info: Dictionary) -> void:

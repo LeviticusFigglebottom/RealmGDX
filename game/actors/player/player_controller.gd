@@ -116,6 +116,7 @@ var source: CommandSource
 var slot := 0
 var view := &"fp"                 # &"fp" | &"tp"
 var combat: CombatInput
+var _style_pref := &""        # gameplay.combat_style as last read from the store
 var input_binder: InputBinder
 var prefs_store: ClientPrefsStore
 var cam: Camera3D
@@ -286,6 +287,12 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 		readiness.always = bool(prefs_store.get_pref(slot, "gameplay.always_on_guard"))
 	if prefs_store.has_pref("gameplay.guard_linger_s"):
 		readiness.linger_s = clampf(float(prefs_store.get_pref(slot, "gameplay.guard_linger_s")), 0.0, 60.0)
+	# combat.style, live: a change in the settings reaches the fighter at once (it was read only when he was made).
+	var style_pref := StringName(String(prefs_store.get_pref(slot, "gameplay.combat_style")))
+	if combat != null and _style_pref != &"" and style_pref != _style_pref:
+		combat.style = style_pref
+		_send(&"prefs", {"style": style_pref})
+	_style_pref = style_pref
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
@@ -793,7 +800,9 @@ func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
 	var rel: Vector2 = motion.relative
 	if view == &"tp" and is_locked():
 		# Locked: the camera follows the target; the mouse only flicks between targets (spec 2.5).
-		var flick := lock.feed_flick(rel.x)
+		# (Directional: the mouse picks the side of a blow or a guard, so it does not also change the target; the
+		# target keys still do.)
+		var flick := lock.feed_flick(rel.x) if combat == null or combat.style != &"directional" else 0
 		if flick != 0:
 			_switch_lock(float(flick))
 		if combat != null:
@@ -984,7 +993,7 @@ func poll(dt: float) -> void:
 	if view == &"tp" and is_locked():
 		# Locked: the camera follows the target, so the right stick only switches targets: past 0.7 to one
 		# side switches once, and it must come back under 0.3 before it switches again (spec 2.5).
-		var stick := lock.feed_stick(lx)
+		var stick := lock.feed_stick(lx) if combat == null or combat.style != &"directional" else 0
 		if stick != 0:
 			_switch_lock(float(stick))
 		if combat != null and (absf(lx) > 0.001 or absf(ly) > 0.001):
