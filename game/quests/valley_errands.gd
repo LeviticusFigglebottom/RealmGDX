@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## The rows live in data/quests/errands.json, read through DataRoot (so the layered loader adds a pack's rows); the
 ## game ships none, so with no pack enabled this class offers nothing and changes nothing. A row carries its own
-## words (the pack's), a goal (a market good brought to the board) and a reward (coin, a loot hoard rolled into the
+## words (the pack's), a goal (a market good brought to the board) and a reward (money, a loot hoard rolled into the
 ## player's inventory, a spell the player learns). Nothing in a row is executed.
 ##
 ## The state is the player's journal: an accepted errand is a PlayerQuestLog entry (quest id ERRAND_PREFIX + row id,
@@ -138,8 +138,8 @@ func accept(slot: int, errand_id: String) -> Dictionary:
 	return {"ok": ok, "quest_id": quest_id_of(errand_id), "error": "" if ok else "the journal refused it"}
 
 
-## Hands the goal in at the board: takes the goods, pays the coin, rolls the hoard into the player's inventory,
-## teaches the spell, and closes the journal entry. {ok, quest_id, coin, item_ids, spell, line, error?}
+## Hands the goal in at the board: takes the goods, pays the reward money, rolls the hoard into the player's inventory,
+## teaches the spell, and closes the journal entry. {ok, quest_id, pay, item_ids, spell, line, error?}
 func turn_in(slot: int, errand_id: String) -> Dictionary:
 	var r := row(errand_id)
 	var qid := quest_id_of(errand_id)
@@ -156,9 +156,9 @@ func turn_in(slot: int, errand_id: String) -> Dictionary:
 	if good != "":
 		s.surfaces.credit_goods(slot, StringName(good), -maxi(0, int(g.get("count", 0))))
 	var rw: Dictionary = r["reward"]
-	var coin := maxi(0, int(rw.get("coin", 0)))
-	if coin > 0:
-		s.surfaces.credit_coin(slot, coin)
+	var pay := maxi(0, int(rw.get("pay", 0)))
+	if pay > 0:
+		s.surfaces.credit_coin(slot, pay)   # theme-lint: ok (ValleySurfaces API name)
 	var item_ids: Array = []
 	var hoard := String(rw.get("hoard", ""))
 	var led: Object = s.m9_world.item_ledger if s.get(&"m9_world") != null else null
@@ -166,11 +166,11 @@ func turn_in(slot: int, errand_id: String) -> Dictionary:
 		var got: Dictionary = led.submit_command(slot, "add_loot_hoard", {"hoard_id": hoard,
 			"lair_id": absi(RealmRng.hash_string(qid)) & 0x7FFFFFFF, "found_place": String(r.get("title", errand_id))})
 		item_ids = (got.get("item_ids", []) as Array).duplicate()
-	if s.get(&"purse") != null:
-		s.purse.reconcile(slot)
+	if s.get(&"purse") != null:   # theme-lint: ok (ValleySession member name)
+		s.purse.reconcile(slot)   # theme-lint: ok (ValleySession member name)
 	var line := String(r.get("done_line", ""))
 	s.quest_log.complete_quest(slot, qid, _tick(), line)
-	return {"ok": true, "quest_id": qid, "coin": coin, "item_ids": item_ids, "spell": String(rw.get("spell", "")), "line": line}
+	return {"ok": true, "quest_id": qid, "pay": pay, "item_ids": item_ids, "spell": String(rw.get("spell", "")), "line": line}
 
 
 ## The spells `slot` has learned from finished errands, in registry order.

@@ -118,6 +118,9 @@ $godotSuites = @(
     @{ Name = "test_realm_ledger"; Script = "res://ui/ledger/tests/test_realm_ledger.gd" },
     # Stage 3 C5: the Mod Manager (title Mods link, data packs staged per host) and the six Phase B pursuit pages.
     @{ Name = "test_ledger_pursuits_and_mods"; Script = "res://ui/ledger/tests/test_ledger_pursuits_and_mods.gd" },
+    # B8 modding kit: the heathland_kit example pack turned on in the Mod Manager reaches New Journey and the valley
+    # (biome, culture, building, errand quest, item, spell; all data). About 100 s headless (one region design).
+    @{ Name = "test_modkit_pack_e2e"; Script = "res://tests/modkit/test_modkit_pack_e2e.gd" },
     # Stage 3 C2: the 14 secondary screens print no slot handles or simulation names (CLAUDE_VISUAL_HOOKUP_MAP §2.5).
     @{ Name = "test_screen_jargon_scrub"; Script = "res://ui/tests/test_screen_jargon_scrub.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },
