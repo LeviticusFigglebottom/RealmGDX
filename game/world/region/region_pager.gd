@@ -164,6 +164,7 @@ var _first: Array[Vector3] = []       # this frame's places held arrivals wait a
 var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
 var _water_mat: ShaderMaterial = null
+var water_flow: WaterFlow = null      # the river's current (RegionWater.flow_of), read by the water's mesh and voice
 var look: RegionBiomeLook = null      # each biome's ground, water and air (cloud L looks, docs/cloud/l/LOOKS.md)
 var _page_mat: ShaderMaterial = null  # the overworld's terrain material with the look path on (pages only)
 var _ring_cols := PackedColorArray()
@@ -249,6 +250,7 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	M.ensure_tables()
 	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
 	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
+	water_flow = Water.flow_of(design)
 	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
 		_page_mat = look.page_material(overworld.terrain_material())
 		_water_mat = look.water_material(_water_mat)
@@ -1275,7 +1277,7 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
 	var batch := Kit.Batch.new()
 	for t in tiles:
-		var a := Water.tile(f, t)
+		var a := Water.tile(f, t, water_flow)
 		if not a.is_empty():
 			batch.add_arrays(a, Transform3D.IDENTITY)
 	if batch.is_empty():
@@ -1581,7 +1583,7 @@ func _start_far_ground() -> void:
 ## border down to its falls (RegionDesign.bel_reach, RegionWater.reach), built once with the valley. Belorgard's
 ## cells are read, not changed.
 func _start_bel_reach() -> void:
-	var arrays := Water.reach(design, bel.voxel_field)
+	var arrays := Water.reach(design, bel.voxel_field, WaterFlow.belorgard(bel))
 	if arrays.is_empty():
 		return
 	add_child(_mesh_node(arrays, _water_mat, "BelorgardUpperRiver", Vector3.ZERO))

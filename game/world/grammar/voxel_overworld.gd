@@ -2042,9 +2042,13 @@ const LEDGE_WATER := 0.3            # depth of the sheet running over each ledge
 
 ## River, millpond and the northern falls as one stepped mesh on the 0.5 m lattice (1 draw call, no shadows).
 ## Still water is flat at the water level. The falls themselves are their own curved sheet (`_falls_task`).
+var _water_flow: WaterFlow = null       # the river's and the millrace's current
+
+
 func _build_water() -> void:
 	var falls: Array = [null]
 	var ft := WorkerThreadPool.add_task(_falls_task.bind(falls), true, "falls sheet")
+	_water_flow = WaterFlow.belorgard(landscape)
 	var tiles := F.TILES * F.TILES
 	var out: Array = []
 	out.resize(tiles)
@@ -2349,6 +2353,7 @@ func _water_task(t: int, out: Array) -> void:
 	var ti := t % F.TILES
 	var tj := t / F.TILES
 	const L := 128
+	const W := WaterSurface.G
 	# Dry tiles (nothing near the water level, not on the falls) are skipped without looking at every cell.
 	var th: PackedInt32Array = field.tiles_h[t]
 	var mn := 1 << 30
@@ -2361,94 +2366,30 @@ func _water_task(t: int, out: Array) -> void:
 		out[t] = []
 		return
 	var tops := PackedFloat32Array()
-	tops.resize((L + 2) * (L + 2))
+	tops.resize((L + W * 2) * (L + W * 2))
 	var any := false
-	for j in L + 2:
-		for i in L + 2:
-			var li := ti * L + i - 1
-			var lj := tj * L + j - 1
+	for j in L + W * 2:
+		for i in L + W * 2:
+			var li := ti * L + i - W
+			var lj := tj * L + j - W
 			var w := -1000.0
 			if li >= 0 and lj >= 0 and li < 1024 and lj < 1024:
 				w = _water_top(li, lj)
-			tops[j * (L + 2) + i] = w
+			tops[j * (L + W * 2) + i] = w
 			if w > -999.0:
 				any = true
 	if not any:
 		out[t] = []
 		return
-	var v := PackedVector3Array()
-	var n := PackedVector3Array()
-	var c := PackedColorArray()
-	var uv := PackedVector2Array()
-	var ix := PackedInt32Array()
-	var quad := func(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nr: Vector3, col: Color, tuv: Vector2) -> void:
-		var b := v.size()
-		v.append(p0); v.append(p1); v.append(p2); v.append(p3)
-		for _k in 4:
-			n.append(nr)
-			c.append(col)
-			uv.append(tuv)
-		ix.append(b); ix.append(b + 1); ix.append(b + 2); ix.append(b); ix.append(b + 2); ix.append(b + 3)
 	var wl := field.water_level
-	for j in L:
-		var z0 := float(tj * L + j) * 0.5 + field.z0
-		var i := 0
-		while i < L:
-			var w: float = tops[(j + 1) * (L + 2) + i + 1]
-			if w < -999.0:
-				i += 1
-				continue
-			var x0 := float(ti * L + i) * 0.5 + field.x0
-			var zc := z0 + 0.25
-			if (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01):
-				i += 1          # the falls' ledges: the curved sheet is drawn over them (_falls_task)
-				continue
-			var churn := 0.0
-			var along := 0.0
-			if zc < FALLS_FOOT_Z + 14.0 and zc >= FALLS_FOOT_Z - 2.0 and absf(x0 - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
-				# White where the sheet lands, thinning downstream and to the sides.
-				var aside := maxf(0.0, absf(x0 + 0.25 - (FALLS_X0 + FALLS_X1) * 0.5) - (FALLS_X1 - FALLS_X0) * 0.5)
-				churn = (1.0 - smoothstep(FALLS_FOOT_Z + 1.0, FALLS_FOOT_Z + 14.0, zc)) * 0.88 * (1.0 - smoothstep(0.0, 7.0, aside))
-			elif zc < FALLS_TOP_Z:
-				churn = 0.25
-			var bed := float(field.cell_h((ti * L + i) * 2, (tj * L + j) * 2)) * 0.25
-			var depth := clampf((w - bed) / 1.6, 0.0, 1.0)
-			var col := Color(snappedf(depth, 0.25), snappedf(churn, 0.125), along, 1.0)
-			# Run of equal cells along x.
-			var run := 1
-			while i + run < L and (churn == 0.0 or zc < FALLS_TOP_Z):
-				var w2: float = tops[(j + 1) * (L + 2) + i + run + 1]
-				if absf(w2 - w) > 0.001:
-					break
-				var bed2 := float(field.cell_h((ti * L + i + run) * 2, (tj * L + j) * 2)) * 0.25
-				if absf(snappedf(clampf((w2 - bed2) / 1.6, 0.0, 1.0), 0.25) - col.r) > 0.01:
-					break
-				run += 1
-			var x1 := x0 + 0.5 * float(run)
-			quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3.UP, col, Vector2.ZERO)
-			if w > wl + 0.01:
-				# Risers down to lower neighbours (to their water top, or to the water level when they are dry).
-				var fc := Color(col.r, 1.0, along, 1.0)
-				for d: Array in [[0, 1, Vector3(0, 0, 1)], [0, -1, Vector3(0, 0, -1)], [1, 0, Vector3(1, 0, 0)], [-1, 0, Vector3(-1, 0, 0)]]:
-					var nw: float = tops[(j + 1 + int(d[1])) * (L + 2) + i + 1 + int(d[0])]
-					if nw < -999.0 or nw >= w - 0.001:
-						continue
-					var nr: Vector3 = d[2]
-					if int(d[1]) == 1:
-						quad.call(Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3(x0, nw, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), nr, fc, Vector2(nw, w))
-					elif int(d[1]) == -1:
-						quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, nw, z0), Vector3(x0, nw, z0), nr, fc, Vector2(nw, w))
-					elif int(d[0]) == 1:
-						quad.call(Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), Vector3(x1, nw, z0), nr, fc, Vector2(nw, w))
-					else:
-						quad.call(Vector3(x0, w, z0 + 0.5), Vector3(x0, w, z0), Vector3(x0, nw, z0), Vector3(x0, nw, z0 + 0.5), nr, fc, Vector2(nw, w))
-			i += run
-	var arr: Array = []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = v
-	arr[Mesh.ARRAY_NORMAL] = n
-	arr[Mesh.ARRAY_COLOR] = c
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_TEX_UV2] = uv
-	arr[Mesh.ARRAY_INDEX] = ix
-	out[t] = arr
+	var falls_x := (FALLS_X0 + FALLS_X1) * 0.5
+	var falls_hw := (FALLS_X1 - FALLS_X0) * 0.5
+	var churn_at := func(x: float, z: float, _w: float) -> float:
+		if z < FALLS_FOOT_Z + 14.0 and z >= FALLS_FOOT_Z - 2.0 and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
+			# White where the sheet lands, thinning downstream and to the sides.
+			var aside := maxf(0.0, absf(x - falls_x) - falls_hw)
+			return (1.0 - smoothstep(FALLS_FOOT_Z + 1.0, FALLS_FOOT_Z + 14.0, z)) * 0.88 * (1.0 - smoothstep(0.0, 7.0, aside))
+		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
+	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
+		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip)

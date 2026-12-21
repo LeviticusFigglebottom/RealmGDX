@@ -346,6 +346,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			region.priority_fn = held_points
 			_terrain_root.add_child(region)
 			region.start(self, overworld, build_visuals_enabled)
+		if build_visuals_enabled and DisplayServer.get_name() != "headless":
+			var voice := WaterVoice.new()
+			voice.flows.append(WaterFlow.belorgard(landscape))
+			if region != null and region.water_flow != null:
+				voice.flows.append(region.water_flow)
+			voice.focus_fn = _overworld_focus_points
+			voice.spots = [[Vector3(-84.0, water_level + 1.0, _LandscapeBuilderT.FALLS_POOL_Z + 1.0), -1.0, 0.72, 110.0],
+				[Vector3(-93.9, water_level + 0.3, 25.5), -11.0, 1.12, 26.0]]
+			_terrain_root.add_child(voice)
 		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
 			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
 		for k: String in ["terrain_ms", "water_ms", "dressing_ms", "flora_ms"]:   # P1 perf: the overworld's own split

@@ -128,13 +128,15 @@ vec3 look_recolour(vec3 base, int ms, vec3 wp, vec3 nrm, float kind) {
 	return acc;
 }
 
-// Water tints for the biomes at wp (shallow, deep), mixed toward the material's own where Belorgard holds.
-void look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
+// Water tints for the biomes at wp (shallow, deep), mixed toward the material's own where Belorgard holds. Returns
+// (clarity 0..1, 1 where the biome has snow: its slack water freezes at the edge).
+vec2 look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
 	vec2 g = (xz - look_rect.xy) / look_rect.z - 0.5;
 	ivec2 i0 = ivec2(floor(g));
 	vec2 f = fract(g);
 	vec3 s_acc = vec3(0.0);
 	vec3 d_acc = vec3(0.0);
+	vec2 more = vec2(0.0);
 	for (int c4 = 0; c4 < 4; c4++) {
 		ivec2 o = ivec2(c4 & 1, c4 >> 1);
 		vec4 tx = lk_texel(i0 + o);
@@ -142,10 +144,14 @@ void look_water(vec2 xz, inout vec3 shallow, inout vec3 deep) {
 		int a = int(tx.r * 255.0 + 0.5);
 		int b = int(tx.g * 255.0 + 0.5);
 		vec3 sh = mix(lk_pal(a, 143).rgb, lk_pal(b, 143).rgb, tx.b);
-		vec3 dp = mix(lk_pal(a, 144).rgb, lk_pal(b, 144).rgb, tx.b);
+		vec4 da = lk_pal(a, 144);
+		vec4 db = lk_pal(b, 144);
+		vec3 dp = mix(da.rgb, db.rgb, tx.b);
+		more += mix(vec2(mix(da.a, db.a, tx.b), mix(lk_pal(a, 147).w, lk_pal(b, 147).w, tx.b)), vec2(0.7, 0.0), tx.a) * wgt;
 		s_acc += mix(sh, shallow, tx.a) * wgt;
 		d_acc += mix(dp, deep, tx.a) * wgt;
 	}
 	shallow = s_acc;
 	deep = d_acc;
+	return more;
 }
