@@ -29,7 +29,7 @@
 ### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~16:28 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`64f531cf`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`f3cc296d`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -50,6 +50,7 @@
 | C14 | Ready-made characters in the character creator | **DONE** | `6415beef` | [NEEDS PC GPU SCREENSHOTS] the Ready-made characters row and the six faces. |
 | C15 | A take-over arrives as Your Place | **DONE** | `f9ad3c3b` | [NEEDS PC GPU SCREENSHOTS] the Your Place panel (longer body than The Road In) at 1080p and 2560x1080. |
 | C16 | A living economy, on in New Journey | **DONE** | `64f531cf` | Merge gate: Windows chronicle DLL rebuild (324-knob schema). |
+| C17 | The v2 map holds the living stores | **DONE** | `f3cc296d` | - |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
@@ -67,7 +68,7 @@
 10. **Held branches (outside Stage 3):** `claude/duet-l-all-wired` `b02b7570` with `claude/cloud-d-shape` `dd822de8` need the Windows `realm_voxel` ABI-3 DLL rebuild and GPU review; `prod-people` `72975dc3`, `prod-perf` `29eaa789` and `test_weapon_fit` (10/786 3P pose checks) stay with the PC lead.
 
 - `WorldSetupModel` stays without a Ledger page on purpose: the title's New Journey wizard already does its job with its own code.
-- v2 map population decline: likely the v2 surplus sink wearing timber and fuel to a 40-day store so burnt towns cannot rebuild (same mechanism found on classic). Next cloud step: give v2 the living hold days, then re-soak v2.
+- v2 map: 3 of 6 presets pass with the living stores (C17). Remaining before v2 becomes the default: cold presets (dark_age, frontier_colonies) lose people on v2's colder climates; shattered provinces' realm shares move too far after a burnt hamlet. Also `world_sites_test` has 10 v2 failures from before Stage 3 (worldgen lane).
 
 ### §6.S3 Stage 3 milestone details & log
 - **C1 (`136b619e`):** New `game/ui/ledger/` (RealmLedgerHost window per slot, LedgerPage, LedgerCard, LedgerSpecs): 5 chapters, 22 pages bound to the 6 Wave-4 models, the 10 core RPG models and the 6 M12 hub models (66/66 sims; verbs from each card's action_details). Every verb calls the model, so it goes over the CommandBus for its slot. Ways in: `ValleyHUD.toggle_realm_ledger`, new `open_ledger` action (`\` key, 132 actions), and a Realm Ledger header button on the hub window (gamepad). 195 `ledger.*` en_ui keys; `l10n_lint` now also scans `game/ui/ledger`.
@@ -118,6 +119,9 @@
 - **C16 (`64f531cf`):** New knob `economy.model` (auto | living, id 323, default auto; New Journey hands living). Each town holds a fair store of each good (30 days; 90 for timber, stone and tools: `kHoldDaysLiving`), prices read against it, stock past 4/3 of it wears down, and about one household in five a year leaves a trade sunk below 60% of its worth for one paying three times as much, never out of farming or herding (`sys_economy.cpp`, `sys_people.cpp`, `apply.cpp` OP_HOUSEHOLD_YEAR). The vitality soak gained a markets band; all 6 presets pass every band over 10 seeds and 300 years. `docs/VISION.md` section 2.1 records the owner's design rule (each system: a mean and a loop back to it, disruptions that are causes, decisions from character in proportion, named fixed rules where fun needs them, measured by the soak).
   - Verified on Linux: `test_world_living_economy` 8/8 (new, CI-registered), world_living_politics 8/8, config_chronicle_reach 87/87, config_seed_worlds 6/6, config_menu_offer 25/25, theme digest 4/4, goldens 6/6 + long 18/18 (re-blessed; auto byte-identical 12/12), data_tools 70/70, overhaul 69/69, lints 0.
   - Merge gate: Windows chronicle DLL rebuild (324-knob schema).
+- **C17 (`f3cc296d`):** v2's surplus sink wore timber and fuel to a 40-day store, so burnt towns could not rebuild. v2 now uses the living stores (`kHoldDaysLiving`). v2 soak: 3 of 6 presets within every band (was 1). Still open (CLOUD, before v2 becomes the default): cold presets lose people on v2's colder climates; shattered provinces' realm shares move too far after a burnt hamlet.
+  - Verified on Linux: classic goldens 6/6 unchanged; test_chronicle_sites_and_poi_events 46/46; config_chronicle_reach 87/87. `chronicle/build/linux/world_sites_test` has 10 v2 failures that predate Stage 3 (same at 956538e5).
+  - -
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -134,6 +138,7 @@
 - **2026-12-21 UTC:** C14 done: six ready-made characters in the creator (`6415beef`). The 23 advanced settings stay (user answered Dec 20: keep them). Next: the remaining pillar audit.
 - **2026-12-21 UTC:** C15 done: a take-over arrives as Your Place (`f9ad3c3b`). Next: people's moods and memory of the player (P6), the world answering the player (P10), price gluts (P8).
 - **2026-12-21 UTC:** C16 done: living economy on in New Journey (`64f531cf`), all 6 presets within every band including the new markets band. VISION.md section 2.1: the owner's cybernetic design rule.
+- **2026-12-21 UTC:** C17 done: the v2 map holds the living stores (`f3cc296d`), 3 of 6 presets (was 1).
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
