@@ -362,10 +362,12 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     Knobs k;
     if (!k.load_resolved(schema_path, knobs_text, err)) return false;
     if (!create(k, seed)) { err = "world data: " + w_.wd_error; return false; }
+    bool knobs_upgraded = false;   // the save's knob table is a strict subset of today's (knobs appended since)
     if (w_.knob_text != knobs_text) {
         bool legacy_subset_ok = false;
-        if (mi < CONTRACT_VERSION_MINOR) {
-            // Legacy pre-0.4 saves predate later schema knobs (e.g. world.generator, biomes.climate_fidelity):
+        {
+            // Older saves predate later schema knobs (pre-0.4: world.generator, biomes.climate_fidelity; same-minor
+            // saves from a released build such as m3-0.1 or the 2026-12-18 playtest: every knob appended since):
             // accept when every saved line round-trips identically inside the upgraded canonical knob table.
             legacy_subset_ok = true;
             size_t pos = 0;
@@ -382,6 +384,7 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
             }
         }
         if (!legacy_subset_ok) { err = "knob table does not round-trip through the schema"; return false; }
+        knobs_upgraded = true;
     }
     const std::string canonical_knobs = w_.knob_text;
     World& w = w_;
@@ -440,7 +443,10 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     }
     w.rebuild_derived();
     if (staged_missing || mi < CONTRACT_VERSION_MINOR) return true;
+    // A same-minor save with an older knob table is still checked against its own hash (the KNOB chunk holds the
+    // saved table), then takes today's canonical table so its next save and hash carry every knob.
     if (state_hash(nullptr) != hash) { err = "state hash after load differs from the saved hash"; return false; }
+    if (knobs_upgraded) w.knob_text = canonical_knobs;
     return true;
 }
 
