@@ -419,6 +419,7 @@ const RING_COLS: Array[String] = ["#4c6a28", "#456226", "#3c5624", "#344c28", "#
 var _far := {}
 var _far_q := {}
 var _pf_job: CraftJob = null
+var flora_k := 1.0                   # content.flora_density: trees, undergrowth and grass (LookKnobs; 1 on a default journey)
 
 
 func _start_far_rows() -> void:
@@ -687,6 +688,8 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 				p_tree = 0.42 if copse > 0.74 else (0.10 if (road > 5.0 and road < 9.0 and copse > 0.5) else 0.004)
 				if b.has("copse"):                       # region pages only: barer biomes keep fewer copses
 					p_tree *= float(b["copse"])
+			if flora_k != 1.0:
+				p_tree = minf(p_tree * flora_k, 0.92)
 			var roll := _h2(gi, gj, s + 3)
 			var mat := field.mat_at(x, z)
 			if mat == F.Mat.SOIL or mat == F.Mat.STUBBLE or mat == F.Mat.YARD or mat == F.Mat.COBBLE or mat == F.Mat.COBBLE_Z or mat == F.Mat.FLAG or mat == F.Mat.KERB or mat == F.Mat.WET:
@@ -714,7 +717,7 @@ func _scatter_flora(buckets: Dictionary, cells: Rect2i, within: Rect2) -> Vector
 					"birch": vname = "birch_a" if pick < 0.82 else "oak_b"    # region pages only (RegionDesign)
 					_: vname = "oak_a" if pick < 0.45 else ("oak_b" if pick < 0.86 else "birch_a")
 			else:
-				var p_under := fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + float(b["rock_weight"]) * 0.05
+				var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + float(b["rock_weight"]) * 0.05) * flora_k
 				if roll < p_tree + p_under and _clear_of_keepouts(x, z, 1.5):
 					var pk := _h2(gi, gj, s + 6)
 					var rw := float(b["rock_weight"])
@@ -771,6 +774,7 @@ func setup_page(p_design: ValleyLandscapeBuilder, p_field: F, from: VoxelOverwor
 	_tuft_inv = from._tuft_inv
 	world_seed = p_seed
 	_page = true
+	flora_k = from.flora_k
 	if bank != null and p_design is RegionDesign and OS.get_environment("REALM_BIOME_FLORA") != "0":    # 0: A/B reports
 		page_flora = bank.region_flora(p_design as RegionDesign)
 
@@ -1162,6 +1166,8 @@ func _cover_task(t: int, out: Array) -> void:
 				if _edge_cells.has(cc):
 					edge = maxf(edge, 0.55)
 				p = minf(p + edge, 0.92)
+			if flora_k != 1.0 and vname != "wheat" and vname != "crop":
+				p = minf(p * flora_k, 0.96)
 			if roll >= p:
 				continue
 			if not field.is_flat(x, z, 1.0, 1.0):
@@ -1370,6 +1376,11 @@ var _out_cull: Array = []           # [GeometryInstance3D, box centre (xz), box 
 var _out_culled := false
 
 
+## True while every local camera is on another page and the far tiles are not drawn (RegionPager.home_far stands in).
+func outside_culled() -> bool:
+	return _out_culled
+
+
 func _cull_from_outside(focus: Array[Vector3]) -> void:
 	if ring_design == null or _page:
 		return
@@ -1387,7 +1398,7 @@ func _cull_from_outside(focus: Array[Vector3]) -> void:
 			var gi := n as GeometryInstance3D
 			var end0 := gi.visibility_range_end
 			if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or (end0 > 0.0 and end0 <= OUTSIDE_REACH_M) \
-					or gi.name == &"MountainHorizonVista2km":   # the horizon tier stays
+					or gi.name == &"MountainHorizonVista2km" or gi.name == TOWN_NODE:   # the horizon tier stays; and the town, a landmark from every hill
 				continue
 			var box := gi.global_transform * gi.get_aabb()
 			if not box.has_volume() and box.size == Vector3.ZERO:
@@ -1507,6 +1518,7 @@ const BOUNDARY_RANGE_M := 230.0       # from the centre of a 128 m block
 
 
 const TOWN_KEY := 64
+const TOWN_NODE := &"Craft_64"
 const TOWN_R := 58.0
 
 

@@ -145,7 +145,7 @@ var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0,
 var _frame_bytes := 0                 # buffers uploaded this frame
 var _up_batch: Array = []             # this frame's uploads
 var _up_task := -1                    # the last frame's uploads, at work on a worker
-const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_commit"]
+const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_place", &"_step_site_commit"]
 const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
 # Steps that end the frame's steps: reading a prefab's surface back makes the GPU wait for everything before it
 # (a stall on a real card, a copy headless), so one a frame and nothing after it.
@@ -425,6 +425,12 @@ func _exit_tree() -> void:
 		if pg.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(pg.task)
 			pg.task = -1
+	if _home_far_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_home_far_task)
+		_home_far_task = -1
+	if _home_far_slot.has("node"):
+		(_home_far_slot["node"] as Node).free()
+		_home_far_slot.clear()
 	for job: Array in _far_jobs + _site_far_jobs:
 		WorkerThreadPool.wait_for_task_completion(job[0])
 		for nk: String in ["node", "smoke"]:
@@ -1568,6 +1574,7 @@ func _start_far_ground() -> void:
 	for p: Vector2i in order:
 		var slot := {}
 		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(p, slot, mat), false, "region far ground"), slot, p])
+	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
 
 
 ## The river through Belorgard's own upper channel, which is a dry bed in its frozen cells: one water mesh from its
@@ -1587,6 +1594,95 @@ func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
 	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	slot["node"] = mi
+
+
+## Belorgard's own far ground. Seen from another page its terrain tiles past 416 m are not drawn
+## (VoxelOverworld._cull_from_outside), and nothing stood in for them: from the hills the valley's heart was a hole down
+## to the sky's green floor. Drawn only while the overworld has its tiles culled; the town itself stays drawn.
+var _home_far_task := -1
+var _home_far_slot := {}
+var home_far: MeshInstance3D = null
+
+
+func _home_far_ground(mat: Material) -> void:
+	_home_far_slot["node"] = _mesh_node(home_far_arrays(bel, _ring_cols), mat, "FarGround_home", Vector3.ZERO)
+
+
+## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest cell each covers, a side down each
+## step, and a skirt round the border so that it meets the pages' far ground without a crack.
+static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -> Array:
+	var f: F = b.voxel_field
+	var K := int(RegionDesign.HALF_B * 2.0 / FAR_CELL)
+	var top := PackedInt32Array()
+	top.resize(K * K)
+	var col := PackedColorArray()
+	col.resize(K * K)
+	var wood := Color(FAR_WOOD).srgb_to_linear()
+	var water := Color(FAR_WATER).srgb_to_linear()
+	var road := Color(FAR_ROAD).srgb_to_linear()
+	var half_c := FAR_CELL * 0.5
+	for j in K:
+		for i in K:
+			var cx := -RegionDesign.HALF_B + (float(i) + 0.5) * FAR_CELL
+			var cz := -RegionDesign.HALF_B + (float(j) + 0.5) * FAR_CELL
+			var hr := f.height_range(cx, cz, half_c, half_c)
+			top[j * K + i] = int(floor((hr.x - FAR_SINK) / FAR_STEP))
+			var c := VoxelOverworld._ring_colour(int(round((hr.x + hr.y) * 0.5 / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, Color(0, 0, 0), 0.0)
+			c = c.lerp(wood, clampf(float(b.sample_biome(cx, cz)["forest_weight"]), 0.0, 1.0) * 0.85)
+			var rd := f.road_edge_at(cx, cz)
+			if rd < half_c:
+				c = c.lerp(road, clampf((half_c - rd) / FAR_CELL, 0.0, 1.0) * 0.9)
+			var edge := f.river_edge_at(cx, cz)
+			if edge < half_c:
+				c = c.lerp(water, clampf((half_c - edge) / FAR_CELL, 0.0, 1.0))
+			col[j * K + i] = c
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var cl := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var kind := Vector2(0, 2)
+	var lean := VoxelOverworld.RING_LEAN
+	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
+	for j in K:
+		for i in K:
+			var y := float(top[j * K + i]) * FAR_STEP
+			var x0 := -RegionDesign.HALF_B + float(i) * FAR_CELL
+			var z0 := -RegionDesign.HALF_B + float(j) * FAR_CELL
+			var x1 := x0 + FAR_CELL
+			var z1 := z0 + FAR_CELL
+			var c2 := col[j * K + i]
+			var quads: Array = [[PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]), Vector3.UP, c2]]
+			for s4 in 4:
+				var ni := i + dirs[s4].x
+				var nj := j + dirs[s4].y
+				var out := ni < 0 or nj < 0 or ni >= K or nj >= K
+				var yb := y - 16.0 if out else float(top[nj * K + ni]) * FAR_STEP      # the skirt; else the lower neighbour
+				if yb >= y:
+					continue
+				var pts: PackedVector3Array
+				match s4:
+					0: pts = PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)])
+					1: pts = PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)])
+					2: pts = PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)])
+					_: pts = PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)])
+				quads.append([pts, (Vector3.UP + Vector3(dirs[s4].x, 0, dirs[s4].y) * lean).normalized(), c2 * 0.985])
+			for q2: Array in quads:
+				var b0 := v.size()
+				v.append_array(q2[0])
+				for _k in 4:
+					nr.append(q2[1])
+					cl.append(q2[2])
+					uv.append(kind)
+				ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = nr
+	arrays[Mesh.ARRAY_COLOR] = cl
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = ix
+	return arrays
 
 
 ## True when every open page's far ground is in the tree.
@@ -1644,6 +1740,10 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 		for i in W:
 			var cx := x00 + (float(i) + 0.5) * FAR_CELL
 			var cz := z00 + (float(j) + 0.5) * FAR_CELL
+			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B and d.bel != null and d.bel.voxel_field != null:
+				# Belorgard's own far ground (home_far_arrays): this page draws the side down to it.
+				top[j * W + i] = int(floor((d.bel.voxel_field.height_range(cx, cz, half_c, half_c).x - FAR_SINK) / FAR_STEP))
+				continue
 			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B or cx < ext.position.x or cz < ext.position.y or cx > ext.end.x or cz > ext.end.y:
 				top[j * W + i] = -9999
 				continue
@@ -1742,6 +1842,16 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 ## Far ground that is done goes into the tree (one page a frame), and the quads of far trees follow the players as
 ## the blocks do: the nearest wanted quad is built on a worker, one at a time; one beyond reach is let go.
 func _want_far(focus: Array[Vector3]) -> void:
+	if _home_far_task >= 0 and WorkerThreadPool.is_task_completed(_home_far_task):
+		WorkerThreadPool.wait_for_task_completion(_home_far_task)
+		_home_far_task = -1
+		_misc_steps.append(func() -> void:
+			home_far = _home_far_slot["node"]
+			_home_far_slot.clear()
+			home_far.visible = false
+			add_child(home_far))
+	if home_far != null and home_far.visible != overworld.outside_culled():
+		home_far.visible = overworld.outside_culled()
 	for k in _far_jobs.size():
 		var job: Array = _far_jobs[k]
 		if WorkerThreadPool.is_task_completed(job[0]):
