@@ -127,12 +127,16 @@ const SIZE_SCALE := {"many_small": 0.75, "balanced": 1.0, "few_large": 1.3, "one
 ## {rural_spread, identity_strength, max_wealth, size}.
 static func knobs_from(overrides: Dictionary) -> Dictionary:
 	var get_k := func(k: String, dflt: Variant) -> Variant: return overrides.get("settlement." + k, dflt)
-	return {
+	var out := {
 		"rural_spread": clampf(float(get_k.call("rural_spread", 1.0)), 0.0, 2.0),
 		"identity_strength": clampf(float(get_k.call("identity_strength", 1.0)), 0.0, 2.0),
 		"max_wealth": int(MAX_TIER_WEALTH.get(String(get_k.call("max_tier", "city")), 3)),
 		"size": float(SIZE_SCALE.get(String(get_k.call("size_distribution", "balanced")), 1.0)),
 	}
+	var look := LookKnobs.from(overrides)          # the rules that change how things look; none on a default journey
+	if not look.is_empty():
+		out["look"] = look
+	return out
 
 
 ## The Chronicle's facts for the plan's settlements: {settlement id: {culture, prosperity, unrest, founding_reason}}.
@@ -567,7 +571,9 @@ static func inn_variant(r: Dictionary, wealth: int, trade: String, used: Diction
 ## The looks {walls, roof} a settlement's houses take, in the order they are handed out (SETTLEMENTS.md 18): the biome's
 ## own walls and roofs first (data/biomes settlement.materials.walls, roof_styles), then its trade's (rules.looks.by_trade),
 ## every pairing once, turned by the seed so that two places of one biome and trade still begin differently.
-static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: int) -> Array:
+## `lk` (LookKnobs) and `culture`: under content.variety 1 fewer looks, down to one; culture.biome_adaptation under 0.8 puts
+## the culture's own walls and roofs in place of the land's, over it the trade's outlandish ones go.
+static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: int, lk: Dictionary = {}, culture := "") -> Array:
 	var lr: Dictionary = r.get("looks", {})
 	if lr.is_empty():
 		return []
@@ -583,6 +589,22 @@ static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: 
 		if not roofs.has(String(e.get("style", ""))):
 			roofs.append(String(e.get("style", "")))
 	var bt: Dictionary = (lr.get("by_trade", {}) as Dictionary).get(trade, {})
+	if lk.has("adapt"):
+		var ad := LookKnobs.num(lk, "adapt")
+		if ad > 0.8:
+			bt = {}
+		else:
+			var arch: Dictionary = culture_rec(culture).get("architecture", {})
+			var cw: Array = []
+			for w3: Variant in (arch.get("materials_default", {}) as Dictionary).get("walls", []):
+				if not cw.has(String(w3)):
+					cw.append(String(w3))
+			var cr: Array = _culture_roofs(arch)
+			var keep := ad / 0.8                                # the share of the land's own looks that stays
+			walls = cw + walls.slice(0, int(roundf(float(walls.size()) * keep))).filter(func(w4: String) -> bool: return not cw.has(w4))
+			roofs = cr + roofs.slice(0, int(roundf(float(roofs.size()) * keep))).filter(func(r4: String) -> bool: return not cr.has(r4))
+			if ad < 0.4:
+				bt = {}
 	for w2: Variant in bt.get("walls", []):
 		if not walls.has(String(w2)):
 			walls.append(String(w2))
@@ -599,6 +621,22 @@ static func looks_for(r: Dictionary, biome: String, trade: String, s: int, ent: 
 		var turn := int(RealmRng.draw_f01(s, ent, S_LOOK, 0) * float(mini(out.size(), maxi(walls.size(), 1))))
 		var head := out.slice(0, turn)
 		out = out.slice(turn) + head
+	if LookKnobs.num(lk, "variety") < 1.0 and not out.is_empty():
+		out = out.slice(0, maxi(1, int(roundf(float(out.size()) * LookKnobs.num(lk, "variety")))))
+	return out
+
+
+## A culture's roof styles, the commonest first (architecture.materials_default.roof_styles: [{style, weight}]).
+static func _culture_roofs(arch: Dictionary) -> Array:
+	var rows: Array = []
+	for e: Variant in (arch.get("materials_default", {}) as Dictionary).get("roof_styles", []):
+		if e is Dictionary:
+			rows.append([float((e as Dictionary).get("weight", 0.0)), String((e as Dictionary).get("style", ""))])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else String(a[1]) < String(b[1]))
+	var out: Array = []
+	for row: Array in rows:
+		if row[1] != "" and not out.has(row[1]):
+			out.append(row[1])
 	return out
 
 
@@ -857,6 +895,11 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var lanes: Dictionary = r["lanes"]
 	var plots: Dictionary = r["plots"]
 	var style := {"culture": String(pf["culture"]), "biome": String(hm.get("biome", "")), "wealth": wealth}
+	var lk0: Dictionary = knobs.get("look", {})             # LookKnobs: only the rules moved off their defaults
+	var lk_b := LookKnobs.of_building(lk0)
+	if not lk_b.is_empty():
+		style["k"] = lk_b
+	var contrast := LookKnobs.num(lk0, "contrast")
 	var sid := "settlement_%s" % String(hm["id"])
 	pat = pat.duplicate()
 	var size_k := clampf(float(knobs.get("size", 1.0)), 0.5, 1.5)
@@ -1005,7 +1048,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	var fields: Array = []
 	var lamps: Array = []
 	# Looks (SETTLEMENTS.md 18): no look on more than `looks.max_each` buildings of the place; the inn its variant's model.
-	var looks := looks_for(r, String(hm.get("biome", "")), String(pf["trade"]), cx.s, cx.ent)
+	var looks := looks_for(r, String(hm.get("biome", "")), String(pf["trade"]), cx.s, cx.ent, lk0, String(pf["culture"]))
 	if not tw.is_empty() and looks.size() > int(tw.get("looks_per_town", 4)):
 		looks = looks.slice(0, int(tw.get("looks_per_town", 4)))   # a town's few house looks, built in rows
 	var look_models: Array = (r.get("looks", {}) as Dictionary).get("models", [])
@@ -1013,6 +1056,8 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 	if not tw.is_empty():
 		# A town builds in rows of a kind (tiers.looks_max_each): fewer prefabs to grow before its blocks stand.
 		look_max = int(tw.get("looks_max_each", 999))
+	if LookKnobs.num(lk0, "variety") < 1.0:
+		look_max = 999                                          # alike by the player's wish
 	var look_used := {}
 	var look_next := 0
 	var inn_v: Dictionary = pf.get("inn", {})
@@ -1237,6 +1282,14 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 		var look := {}
 		var bstyle := style
 		var dw := int((tw.get("district_wealth", {}) as Dictionary).get(dist_here, 0)) if dist_here != "" else 0
+		if lk0.has("contrast"):
+			dw = int(roundf(float(dw) * contrast))
+			if role == "home" and tw.is_empty() and contrast > 1.0:
+				# A hamlet has no districts: the houses nearest its heart stand richer, the last ones poorer.
+				var far_k := clampf(p0.distance_to(c) / maxf(float(pat["arm_m"]), 1.0), 0.0, 1.0)
+				dw += int(roundf((0.5 - far_k) * 2.0 * (contrast - 1.0) * 1.5))
+		if role == "home" and LookKnobs.num(lk0, "variety") > 1.0:
+			dw += int(roundf((RealmRng.draw_f01(cx.s, cx.ent, S_MIX, 9000 + buildings.size()) * 2.0 - 1.0) * (LookKnobs.num(lk0, "variety") - 1.0) * 1.2))
 		if dw != 0:
 			bstyle = style.duplicate()
 			bstyle["wealth"] = clampi(wealth + dw, 0, 3)          # the rich quarter's houses, the poor one's

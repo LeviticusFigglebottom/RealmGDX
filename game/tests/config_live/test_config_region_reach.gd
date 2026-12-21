@@ -43,6 +43,17 @@ var cases: Array = [
 	["settlement.identity_strength", {"settlement.identity_strength": 0.0}, {"settlement.identity_strength": 2.0}, "settlements", [1, 2, 3, 4, 5, 6]],
 	["settlement.max_tier", {}, {"settlement.max_tier": "hamlet"}, "settlements"],
 	["settlement.size_distribution", {}, {"settlement.size_distribution": "few_large"}, "settlements"],
+	["world.poi_density", {"world.poi_density": 0.3}, {"world.poi_density": 2.5}, "pois"],
+	["biomes.overlay_rate", {"biomes.overlay_rate": 0.0}, {"biomes.overlay_rate": 2.0}, "biome_ids"],
+	["content.flora_density", {"content.flora_density": 0.25}, {"content.flora_density": 1.75}, "flora"],
+	["content.clutter", {"content.clutter": 0.0}, {"content.clutter": 2.0}, "dress"],
+	["content.variety", {"content.variety": 0.0}, {"content.variety": 2.0}, "looks"],
+	["content.age_bias", {"content.age_bias": -1.0}, {"content.age_bias": 1.0}, "looks"],
+	["content.storeys_max", {"content.storeys_max": 1}, {"content.storeys_max": 3}, "looks"],
+	["culture.style_spread", {"culture.style_spread": 0.0}, {"culture.style_spread": 2.0}, "looks"],
+	["culture.biome_adaptation", {"culture.biome_adaptation": 0.0}, {"culture.biome_adaptation": 1.0}, "looks"],
+	["settlement.district_contrast", {"settlement.district_contrast": 0.0}, {"settlement.district_contrast": 2.0}, "looks"],
+	["people.uniqueness_strictness", {}, {"people.uniqueness_strictness": 0.0}, "look_rules"],
 ]
 
 var _cache := {}
@@ -121,6 +132,13 @@ func _run() -> void:
 					[(a["hamlets"] as Array).size(), (b["hamlets"] as Array).size()])
 				u.check((b["settlements"] as Array).size() > (a["settlements"] as Array).size(), "R1 settlement.density: a settlement is built for the 4th",
 					[(a["settlements"] as Array).size(), (b["settlements"] as Array).size(), "places to arrive in: %d, %d" % [int(a["places"]), int(b["places"])]])
+			"world.poi_density":
+				u.check((b["pois"] as Array).size() > (a["pois"] as Array).size() * 2, "R1 world.poi_density: far more places to find at 2.5 than at 0.3",
+					[(a["pois"] as Array).size(), (b["pois"] as Array).size()])
+			"content.flora_density":
+				u.check(int(b["flora"]) > int(a["flora"]) * 2, "R1 content.flora_density: more than twice the trees and undergrowth at 1.75 as at 0.25", [a["flora"], b["flora"]])
+			"content.clutter":
+				u.check(int(b["dress"]) > int(a["dress"]) * 3 / 2, "R1 content.clutter: more stands about the houses at 2 than at 0", [a["dress"], b["dress"]])
 			"biomes.target_count":
 				u.check((a["biome_ids"] as Array).size() == 3 and (b["biome_ids"] as Array).size() == 8, "R1 biomes.target_count: 3 biomes, then 8",
 					[a["biome_ids"], b["biome_ids"]])
@@ -232,7 +250,28 @@ func _facets(out: Dictionary, d: RegionDesign) -> void:
 	out["entrances"] = 0
 	out["sites"] = 0
 	out["settlements"] = []
+	out["pois"] = []
+	out["looks"] = []
+	out["dress"] = 0
+	out["flora"] = 0
+	out["look_rules"] = {}
 	if d != null:
+		out["look_rules"] = LookKnobs.of_design(d)
+		for st: Dictionary in d.sites:
+			for p: Dictionary in st.get("parts", []):
+				if String(p["kind"]) == "poi":
+					out["pois"].append([String(p["type"]), str(st["pos"])])
+				elif p.has("style"):
+					out["looks"].append(RegionSites.part_key(p))
+		for rd: Dictionary in d.settlement_recs:
+			out["dress"] = int(out["dress"]) + int((rd.get("dress", {}) as Dictionary).get("props", 0))
+		var rf: RefCounted = preload("res://world/region/region_flora.gd").new(d, ThemeData.load_json("lands/biome_flora.json"))
+		for q in 6000:
+			var fx := 300.0 + float(q % 100) * 4.0
+			var fz := -120.0 + float(q / 100) * 4.0
+			var ch: Array = rf.call(&"choose", fx, fz, q % 100, q / 100, 1, d.sample_biome(fx, fz), 40.0, 0.5, 0.5)
+			if not ch.is_empty() and String(ch[0]) != "":
+				out["flora"] = int(out["flora"]) + 1
 		out["biome_ids"] = (d.plan.get("biomes", {}) as Dictionary).get("ids", []).duplicate()
 		out["basin_biome"] = String((d.plan.get("basin", {}) as Dictionary).get("biome", ""))
 		var pr := d.playable()
@@ -301,6 +340,9 @@ func _fast(ov: Dictionary, seed_v := 1) -> Dictionary:
 	var d := RegionDesign.new()
 	d.settlement_facts = settle.get("facts", {})
 	d.settlement_knobs = settle.get("knobs", {})
+	d.set_meta(&"poi_knobs", settle.get("poi_knobs", {}))
+	d.set_meta(&"poi_sites", settle.get("poi_sites", []))
+	d.set_meta(&"poi_events", settle.get("poi_events", []))
 	d.setup(land, wseed, plan, OS.get_environment("REALM_REGION_NATIVE") != "0")
 	var out := {"ok": true, "region": true, "ground": String(h["biome"])}
 	var wb := d.playable()

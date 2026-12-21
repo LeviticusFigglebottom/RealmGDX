@@ -16,12 +16,14 @@ var warp_m := 14.0
 var warp_fine_m := 4.0
 var clump_m := 10.0                    # the share of trees drawn one by one, not by their stand
 var entries: Array = []              # per design.biome_ids index: Dictionary or null
+var flora_k := 1.0                    # content.flora_density (LookKnobs)
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
 func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 	design = p_design
 	data = p_data
+	flora_k = LookKnobs.num(LookKnobs.of_design(p_design), "flora")
 	salt = int(data.get("salt", 17))
 	stand_m = float(data.get("stand_m", 36.0))
 	stray = float(data.get("stray", 0.25))
@@ -145,6 +147,8 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 	p_tree = maxf(p_tree, float(e.get("lone_tree", 0.0)))
 	if waterside:
 		p_tree = maxf(p_tree, 0.18)
+	if flora_k != 1.0:
+		p_tree = minf(p_tree * flora_k, 0.92)            # content.flora_density
 	var roll := _h2(gi, gj, s + 3)
 	if roll < p_tree:
 		# Stands: one species over a patch some `stand_m` across (wobbly cells, each with its own uniform draw), and a
@@ -157,6 +161,8 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 		var v := _draw(e["waterside"] if waterside else e["trees"], clampf(u, 0.0, 0.9999))
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
+	if flora_k != 1.0:
+		p_under *= flora_k
 	if roll < p_tree + p_under:
 		var pk := _h2(gi, gj, s + 6)
 		var rocks: Array = e["rocks"]

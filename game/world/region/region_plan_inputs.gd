@@ -24,6 +24,7 @@ const KNOB_MAP := {
 	"biomes.patch_scale_km": "biome_patch_scale_km",
 	"biomes.climate_fidelity": "biome_climate_fidelity",
 	"biomes.edge_blend_m": "biome_edge_blend_m",
+	"biomes.overlay_rate": "biome_overlay_rate",
 }
 
 
@@ -76,6 +77,9 @@ static func resolve_knobs(overrides: Dictionary = {}, schema_path := "") -> Dict
 				out[name] = w
 			_:
 				out[name] = v
+	# Carried only when moved: a default plan is byte for byte the plan it was before overlays were wired.
+	if is_equal_approx(float(out.get("biome_overlay_rate", 1.0)), 1.0):
+		out.erase("biome_overlay_rate")
 	return out
 
 
@@ -114,6 +118,35 @@ static func load_biomes(biomes_dir := "") -> Array:
 			"coast": String(pl.get("coast", "any")),
 			"pois": pois,
 		})
+	return out
+
+
+## The overlay biomes the land's own making lays over a host (placement.overlay, trigger "worldgen": an oasis in the
+## desert, a blight, a skyshard field), sorted by id: {def (as load_biomes gives), hosts, max_share}. A war scar comes of
+## a battle in the Chronicle, never of this.
+static func load_overlays(biomes_dir := "") -> Array:
+	var dir := biomes_dir if biomes_dir != "" else DataRoot.biomes_dir()
+	var index: Variant = DataRoot.load_json(dir.path_join("_index.json"))
+	var out: Array = []
+	if not (index is Dictionary):
+		return out
+	for e: Variant in (index as Dictionary).get("biomes", []):
+		if not (e is Dictionary) or not bool((e as Dictionary).get("overlay", false)):
+			continue
+		var id := String((e as Dictionary).get("id", ""))
+		var b: Variant = DataRoot.load_json(dir.path_join(id + ".json"))
+		if not (b is Dictionary):
+			continue
+		var ov: Dictionary = ((b as Dictionary).get("placement", {}) as Dictionary).get("overlay", {})
+		if String(ov.get("trigger", "")) != "worldgen":
+			continue
+		var pois: Array = []
+		for p: Variant in (b as Dictionary).get("pois", []):
+			if p is Dictionary:
+				pois.append({"poi": String((p as Dictionary).get("poi", "")), "weight": float((p as Dictionary).get("weight", 1.0))})
+		out.append({"def": {"id": id, "habitability": float((b as Dictionary).get("habitability", 0.3)), "pois": pois},
+			"hosts": ov.get("hosts", ["*"]), "max_share": float(ov.get("max_share", 0.03))})
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return String(x["def"]["id"]) < String(y["def"]["id"]))
 	return out
 
 
@@ -192,6 +225,7 @@ static func build(seed: int, settlements: Array, focus_settlement_id: int = 0, o
 		"focus_settlement_id": focus_settlement_id,
 		"knobs": knobs,
 		"biomes": biomes,
+		"overlays": load_overlays(),
 		"pois": load_pois(),
 		"rules": rules,
 		"basin": basin,

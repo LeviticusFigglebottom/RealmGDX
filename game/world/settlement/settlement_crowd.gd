@@ -881,9 +881,14 @@ func _rig_id(a: Agent) -> String:
 func _look_person(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	var role := String(a.r.get("role", "commoner"))
+	var pseed := world_seed * 7919 + (a.eid & 0xFFFFFF)
+	var strict := LookKnobs.num(_look_k(), "strict")
+	if strict < 1.0 and float((a.eid * 2654435761) & 0xFFFF) / 65536.0 >= strict:
+		# people.uniqueness_strictness under 1: this one is let look like others, one of three faces the place has.
+		pseed = world_seed * 7919 + (absi(RealmRng.hash_string(String(rec.get("id", "")))) & 0xFFFF) + (a.eid & 0x3FF) % 3
 	return {
 		named = a.key,
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
+		person_seed = pseed,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
 		role = StringName(String(LOOK_ROLE.get(role, role))),
@@ -896,7 +901,12 @@ func _look_person(a: Agent) -> Dictionary:
 func _look_ctx(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
-		variety = 1.0, gore = "off"}
+		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
+
+
+## The journey's look rules (LookKnobs) from the country's design, {} without one.
+func _look_k() -> Dictionary:
+	return LookKnobs.of_design(_design)
 
 
 func _build_rig(a: Agent) -> void:

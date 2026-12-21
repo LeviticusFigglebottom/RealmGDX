@@ -286,6 +286,9 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 			plan = M4StructureBuilder.plan_for({type = kn, seed = seed_v, id = 1}, {biome = biome, culture = culture})
 		if String(ctx.get("variant", "")) != "":
 			plan["variant"] = StringName(String(ctx["variant"]))   # a builder's own variant (a plain run of town wall)
+		var worn_m := LookKnobs.condition_of(ctx.get("k", {}), seed_v)
+		if worn_m >= 0:
+			plan["condition"] = int(float(worn_m) / 255.0 * 75.0)      # content.age_bias: these builders count 0..100, weathered under 60
 		if ctx.has("wealth"):
 			# A region settlement's building (only they pass wealth): the builders may lay its rooms for walking in
 			# (M4StructureBuilder reads `region`: the tavern's first table stands off the door's line).
@@ -339,9 +342,24 @@ func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictiona
 		cctx["wealth"] = ctx["wealth"]          # region settlements (SETTLEMENTS.md); Belorgard passes no wealth
 	if ctx.get("look") is Dictionary:
 		cctx["look"] = ctx["look"]              # a region house's walls and roof (SETTLEMENTS.md 18); Belorgard passes none
-	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, cctx)
+	var desc := {type = kind, plan_seed = seed_v}
+	var lk: Dictionary = ctx.get("k", {})       # New Journey look rules (LookKnobs); {} on a default journey
+	if not lk.is_empty():
+		cctx["style_spread"] = LookKnobs.num(lk, "spread")
+		cctx["biome_adaptation"] = LookKnobs.num(lk, "adapt")
+		cctx["jitter"] = LookKnobs.num(lk, "variety")
+		cctx["clutter"] = LookKnobs.num(lk, "clutter")
+		cctx["storeys_max"] = minf(LookKnobs.num(lk, "storeys"), 2.0)
+		if LookKnobs.num(lk, "storeys") > 2.0:
+			desc["storeys"] = 2.0                 # 3 asks every house that can for a full upper floor (no third floor is built)
+		var worn := LookKnobs.condition_of(lk, seed_v)
+		if worn >= 0:
+			desc["condition"] = worn
+		cctx["fresh"] = LookKnobs.num(lk, "age") < 0.0 and VoxelVolume.hash3(seed_v, 79, 3) < 0.15 - 0.85 * LookKnobs.num(lk, "age")
+	var plan2 := CottageGrammar.plan_for(desc, cctx)
 	if CottageGrammar.plan_refused(plan2) != "":
-		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, cctx)
+		desc["type"] = "cottage"
+		plan2 = CottageGrammar.plan_for(desc, cctx)
 	var pf := CottageGrammar.prefab(plan2)
 	var sz: Vector3i = pf.size
 	var lo: Vector3i = pf.lo
