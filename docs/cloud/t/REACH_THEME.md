@@ -84,24 +84,39 @@ Generic pieces added to core (no theme named; `theme_lint branches` = 0):
 - The three theme branches are gone (pack `description`, named skin from the pack's `ui_skin.id`,
   `ThemeData.DEFAULT_ID`); default-id literals in menu/launcher/HUD/session use `ThemeData.DEFAULT_ID`.
 
+## 3b. Second pass (lead T's list)
+
+| Lead item | What the player meets now | Generic core piece (no theme named) |
+|---|---|---|
+| Barter across the valley | the market stall's "Trade for a measure of food" button pays in goods (the first good in `pays_with` that covers the price, at base worths); selling at the market is paid in the theme's numeraire good (smoked meat); the coin purse does not move | `ValleySurfaces.exchange` (null = the old coin rules) bound by `ValleySession._bind_theme_exchange()` from `economy/exchange.json` mode `barter`; `ThemeSitesLedger.can_pay / settle_buy / settle_sell / worth_cp`; `ValleySurfaces.can_pay`; the region-on settlement stalls go through the same canonical buy/sell |
+| People | the valley's 18-strong cast carries the theme's names ("Mara Hearth-Keeper", "Chief Torak of the Red Ochre"), its places too ("the long hearth", "the drying racks"); hamlet kin are named by the theme's name rules | `ValleyPeople.themed_cast()` over `people/names.json` `cast`; `HamletPeople._rules()` takes the theme's `names` rules when shipped |
+| Words | greetings and barks are the theme's (`dialogue/greeting.json`, `barks.json`), every symbol it does not word is the default's; the town's board, granary and stall cards and prompts read "The Speaking Stone", "The Drying Racks", "Trade at the trading ground" | `TextGrammar.shared()` follows `ThemeData` and layers the theme's dialogue folder over the default's (symbol by symbol, lexicon merged); `ThemeData.word(key, fallback)` over `words/town.json` |
+| Hardcoded paths | holiday banners, the journey-start culture and the site dungeons' text/species/kinds/entrances follow the active theme (default theme's copy when it ships none) | `ThemeData.load_json` in `calendar_season_hud.gd`, `journey_start.gd`, `site_dungeon_{entrance,planner,story}.gd` (their caches follow the theme) |
+
+**Resident names from the Chronicle (C++): written up, skipped.** The Chronicle's own notables, rulers, settlements
+and realms are named inside `chronicle/theme/theme.cpp` (compiled stand-in) and baked into the Chronicle's event
+lines (`"DEATH %s (%s) dies aged ..."`) and person records before GDScript sees them. A GDScript rename layer would
+have to rewrite every event line, quest giver, rumour and board text the Chronicle feeds, keyed by person id, and
+would drift from saves and the state hash. The clean fix is a data-driven name grammar read by `chronicle/theme`
+(C++), which needs the toolchain rebuild and PC DLLs. So: the valley cast and hamlet kin (GDScript) carry the
+theme's names; Chronicle notables ("Gisla of Caelunholt") and settlement names ("Halorias", "Belorgard") do not.
+
 ## 4. Still not reachable for a second theme (owed, with owner)
 
 - The hand-authored valley town is still there under every theme: Sunken Flagon, smithy, granary, watchtower,
   barrow, mill (`valley_landscape_builder.gd` SITE_RECORDS, valley_world; PC lanes / settlement planner). The
   theme's places stand beside it; a theme cannot yet replace or hide the default town (AUDIT finding 4/7).
-- Fantasy words on the valley's own cards and prompts (`valley_deeds_presenter.gd`, `living_valley.gd
-  interact_prompt`, "coppers", "Sunken Flagon"); the orientation quest "The Road In" (`OrientationLine`).
+- Fantasy words on the valley's cards and prompts that do not yet read `ThemeData.word` (arrest card, "coppers" in
+  some toasts, the Flagon interior, the orientation quest "The Road In" (`OrientationLine`)); the board, granary,
+  stall cards and the town prompts now do (pass 2).
 - The good a shortage quest names comes from the Chronicle's core good id ("grain"), not the theme's goods.
-- Residents' names: Chronicle's compiled stand-in (`chronicle/theme/theme.cpp`, C++).
-- Dialogue grammar: one shared `TextGrammar` per process on `DataPacks.active_theme()`, which `ThemeData.set_active`
-  does not move; the prehistoric theme ships no dialogue folder, and linking the two ids would leave it with no
-  grammar. Needs per-file fallback in `TextGrammar` first.
+- Chronicle notables' and settlements' names: Chronicle's compiled stand-in (`chronicle/theme/theme.cpp`, C++; 3b).
+- Dialogue: only greetings and a few barks are worded by the theme (layered); the rest of the grammar is the
+  default's until the theme writes it.
 - Valley voxel palette (code ramps), sky/biome look: unchanged (AUDIT finding 3).
-- Hardcoded fantasy paths still on the path: `calendar_season_hud.gd:509,528` (PC lane `game/ui/hud`),
-  `journey_start.gd:174`, `site_dungeon_*` const paths.
 - The `"theme_id": "fantasy"` export labels of ~60 showcase sims (labels only, not branches).
-- The barter goods live beside the coin purse (ThemeSitesLedger); the rest of the economy (stalls, inn, fines,
-  wages) still pays in coin under a barter theme.
+- Under a barter theme the market (buy/sell) is barter, but the inn's rent, fines, wages, horse prices, the
+  realm's collector and the Flagon still use coin (they do not go through the market's canonical buy/sell).
 
 ## 5. What the PC must photograph (llvmpipe here; NOT GPU-verified)
 
@@ -119,15 +134,21 @@ after one sleep or with the dev clock at 10:00.
    one shot at day 10:00 and one at night 22:00 (hearth light colour from the theme's ember shade).
 5. **The barter card**: stand at the ring, the prompt "[E] Barter with Ama Two-Rivers" visible; press E; the card
    with "You carry" and the three trades; press the first; the toast and the updated card.
+6b. **The market stall card** (village market square near the stalls, a keeper at the stall, day): "Trade for a
+   measure of food", pressed; the toast "You trade 0.2 knapped flint cores for a measure of food."; the HUD purse
+   unchanged.
+6c. **Talk to Mara Hearth-Keeper** (the long hearth / Flagon, evening): her name and a greeting from the theme.
 6. **The lodge card and the journal**: "[E] Ask Hunt-Mother Nira what the clan needs", the card with the clan's
    work, pressed; then the journal showing "Before First Frost at ..." (theme words).
-7. **The notice board** in the village: titles in the theme's words.
+7. **The notice board** in the village: the prompt "[E] Read the speaking stone", the card "The Speaking Stone",
+   titles in the theme's words.
 8. A **wide shot** from the green looking west at dusk, all four places with the default town at the edge: the
    look the second theme has today (judge whether it reads as one place).
 
 ## 6. Tests and gates (this part)
 
-- `game/themes/tests/test_b5_second_theme_journey.gd` (new, CI): 18 checks J1-J8 from New Journey by the menu's
+- `game/themes/tests/test_b5_second_theme_journey.gd` (new, CI): 24 checks J1-J11 (pass 2 adds the market under
+  barter, the theme's people and words) from New Journey by the menu's
   Setting button, Begin, the interact key and card buttons.
 - `game/themes/tests/test_theme_data_layers_ops.gd` (new, CI): over_default layers, QuestData per file, data ops
   with planted bad steps, discovery.
