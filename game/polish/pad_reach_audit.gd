@@ -72,7 +72,10 @@ static func push_pad(vp: Viewport, btn: JoyButton) -> void:
 ## d-pad press puts it). Returns {start, reached: Array[Control], edges, interactive, unreachable, exempted}.
 ## The walk restores nothing: call it on an open screen whose controls do not act on focus alone. A coroutine: one
 ## frame passes after each return to a reached control, so scroll-follow and layout settle as they do for a player.
-static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}) -> Dictionary:
+## `walk_root` (default `root`): where the walk may go on its way, when a screen sits in a window whose frame (tabs,
+## header buttons) leads between its parts; only the controls under `root` must be reached.
+static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}, walk_root: Control = null) -> Dictionary:
+	var wr: Control = walk_root if walk_root != null else root
 	var start := vp.gui_get_focus_owner()
 	if start == null or not (start == root or root.is_ancestor_of(start)):
 		push_pad(vp, JOY_BUTTON_DPAD_DOWN)
@@ -81,7 +84,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}) -> Dicti
 	var reached: Dictionary = {}
 	var edges := 0
 	var queue: Array[Control] = []
-	if start != null and (start == root or root.is_ancestor_of(start)):
+	if start != null and (start == wr or wr.is_ancestor_of(start)):
 		queue.append(start)
 		reached[start] = true
 	# Moves: the four d-pad directions, and "right stick down/up, then d-pad down/up" (a long page whose next control
@@ -92,7 +95,10 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}) -> Dicti
 	moves.append([1, JOY_BUTTON_DPAD_DOWN])
 	moves.append([-1, JOY_BUTTON_DPAD_UP])
 	while not queue.is_empty() and reached.size() < MAX_NODES:
-		var c: Control = queue.pop_front()
+		var cv: Variant = queue.pop_front()
+		if not is_instance_valid(cv):
+			continue      # the page rebuilt its rows under the walk
+		var c := cv as Control
 		for mv: Array in moves:
 			if not is_instance_valid(c) or not c.is_visible_in_tree():
 				break
@@ -105,7 +111,7 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}) -> Dicti
 				await vp.get_tree().process_frame
 			push_pad(vp, mv[1] as JoyButton)
 			var nf := vp.gui_get_focus_owner()
-			if nf != null and nf != c and (nf == root or root.is_ancestor_of(nf)):
+			if nf != null and nf != c and (nf == wr or wr.is_ancestor_of(nf)):
 				edges += 1
 				if not reached.has(nf):
 					reached[nf] = true
@@ -133,10 +139,14 @@ static func reach(root: Control, vp: Viewport, exempt: Dictionary = {}) -> Dicti
 		unreachable.append(c)
 	var reached_list: Array[Control] = []
 	for k: Variant in reached.keys():
-		reached_list.append(k as Control)
+		if is_instance_valid(k):
+			reached_list.append(k as Control)
 	# Activatable: a reached slider or option list must step on d-pad right / left (then it is put back).
 	var stuck: Array[Control] = []
-	for c: Control in reached_list:
+	for cv2: Variant in reached_list:
+		if not is_instance_valid(cv2):
+			continue
+		var c := cv2 as Control
 		if c is OptionButton and not (c as OptionButton).disabled and (c as OptionButton).item_count > 1 and c.is_visible_in_tree():
 			var ob := c as OptionButton
 			c.grab_focus()

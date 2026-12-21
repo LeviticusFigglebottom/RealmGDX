@@ -1102,6 +1102,9 @@ func _ensure_ui() -> void:
 	_folds_inc_btn.text = "+"
 	_folds_inc_btn.pressed.connect(func() -> void: select_process("", "", "", mini(12, _selected_folds + 1)))
 	fold_row.add_child(_folds_inc_btn)
+	# B9 pad reach: across the row, - and + lead to each other (right from - jumped to the next pane).
+	_folds_dec_btn.focus_neighbor_right = _folds_dec_btn.get_path_to(_folds_inc_btn)
+	_folds_inc_btn.focus_neighbor_left = _folds_inc_btn.get_path_to(_folds_dec_btn)
 
 	_bellows_btn = Button.new()
 	_bellows_btn.name = "BellowsToggle"
