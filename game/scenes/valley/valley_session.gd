@@ -671,6 +671,7 @@ func _register_session_subsystems() -> void:
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
+	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 	WildEncounterLog.register(self)  # cloud Y: encounters on the road, per slot (PLYR, wild_encounters)
 

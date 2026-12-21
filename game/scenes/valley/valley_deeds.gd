@@ -154,6 +154,10 @@ func update_town_pressure() -> Dictionary:
 	var owner := int(row.get("owner", 0))
 	if owner != 0:
 		at_war = int((session.chronicle.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
+	var vr := VillainRoll.of(session)   # cloud Y villains: a tyrant holding the town is felt in every mood
+	if vr != null and vr.fear_of(sid) > 0.0:
+		row = row.duplicate()
+		row["tyrant_fear"] = vr.fear_of(sid)
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
 	store.town_reasons = (tp.reasons as Array).duplicate()

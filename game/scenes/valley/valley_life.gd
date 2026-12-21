@@ -36,6 +36,7 @@ static func of(lv: Node) -> ValleyLife:
 ## One line per B2 part. Keep this list sorted by name.
 func register_all(_lv: Node) -> void:
 	add_provider("places", ValleyPlaces.new())  # cloud Y parts 3/4: wild places, nests and hunting grounds (game/world/wild/places)
+	add_provider("villains", ValleyVillains.new())  # cloud Y part 2: villains with a life (game/world/wild/villains/)
 	add_provider("wild", WildEncounters.new())  # cloud Y part 1: encounters on the road and in the wild
 
 

@@ -254,6 +254,10 @@ $godotSuites = @(
     @{ Name = "test_wild_nests"; Script = "res://tests/wild/test_wild_nests.gd" },
     # Cloud Y parts 3/4: from New Journey, a shrine's ritual, a hunt at Stag Hollow, save/load (about 2 min).
     @{ Name = "test_wild_places_journey"; Script = "res://tests/wild/test_wild_places_journey.gd" },
+    # Cloud Y part 2: villains cast from the live Chronicle, their rise, fall, grudges and save (unit, about 10 s).
+    @{ Name = "test_villain_roll"; Script = "res://tests/wild/test_villain_roll.gd" },
+    # Cloud Y part 2: villains from New Journey by player commands (board, lookout, patrol, resistance, fight, save).
+    @{ Name = "test_villains_journey"; Script = "res://tests/wild/test_villains_journey.gd" },
     @{ Name = "test_world_furnished_inn"; Script = "res://tests/slice_ws2/test_world_furnished_inn.gd" },
     # Vertical slice WS3: talk in the valley and the hamlet (ValleyTalk / HamletTalk on the S09 DialoguePanel):
     # quirk tics tell residents apart, Marta's tie line first, a giver's hook into the journal, a second-hand deed
