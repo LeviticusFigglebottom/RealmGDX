@@ -2996,10 +2996,8 @@
         "light",
         "full"
       ],
-      "reach": "live",
-      "proof": [
-        "res://tests/config_live/test_config_live_wave8b_world_rules.gd"
-      ]
+      "reach": "pending",
+      "reach_waits_on": "weapon blows on matter-site voxels (destruction.json applier in the valley)"
     },
     {
       "key": "combat.hit_stop",

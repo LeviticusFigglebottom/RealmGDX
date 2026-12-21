@@ -8,8 +8,8 @@ Tool: `tools/config_reach/config_reach.py` (`check` / `report`). Headless Linux 
 
 | | before | after this branch |
 |---|---|---|
-| `config_reach check` | 202 live, 84 chronicle, 38 pending; 259 offered (272 region on, 19 region-live); 0 errors, 3 warnings | 203 live, 84 chronicle, 37 pending; 260 offered (273 region on, 19 region-live); 0 errors, 2 warnings |
-| W1 warnings | `camera.default`, `player.background_mode`, `start.place` | `player.background_mode`, `start.place` (both explained below) |
+| `config_reach check` | 202 live, 84 chronicle, 38 pending; 259 offered (272 region on, 19 region-live); 0 errors, 3 warnings | 202 live, 84 chronicle, 38 pending; 259 offered (272 region on, 19 region-live); 0 errors, 3 warnings (round 2: `combat.destruction` demoted) |
+| W1 warnings | `camera.default`, `player.background_mode`, `start.place` | `player.background_mode`, `start.place` (both explained below), `combat.destruction` (demoted: its only reader is VoxelBreachSim, never built in the game) |
 
 Offered = tier not hidden and reach live/chronicle (`M6SchemaConfig.is_offered`). By construction no pending knob is
 offered, so "offered but pending" is empty; the real question this audit asks is whether the offered **live** knobs
@@ -36,7 +36,7 @@ headless test and a planted fault; one cannot be honoured on any live path and i
 | `combat.npc_mercy` | scaled every outcome weight alike (no effect on what a downed player gets; 0 even fell back to "rescued") | below 1, `(1 - mercy)` of the weight goes to `left`: no one spares or tends you, you wake where you fell 6 hours later at 10% health (defeat.json fallback, second clause); above 1 the wound chance is divided by it. DefeatRules itself unchanged (its unit test stays) | DF03 (npc_mercy 0 in a real journey: left, 10%); DW02 (0.5 leaves 178 of 400 unspared, 1.0 none; 2.0 halves the wounds) |
 | `combat.friendly_fire` | `CombatRules.damage` scaled `is_ally` hits, but nothing set `is_ally` and the valley's player blows skipped own-side soldiers entirely | `ValleyCombatEncounters.apply_player_melee_hit`: a blow that meets no foe but a soldier of the hero's own side (ValleyBattle's side "a", `friendly`) lands at the journey's share (`CombatRules.friendly_fire_mult`: off never, as before; reduced 0.35, the schema default; full 1.0). A foe in the arc is always taken first; the ally does not turn hostile | `test_config_live_combat_valley` FF01-FF03 (off: no hit; reduced 7 of 20; full 20; with a foe in the arc the foe is struck) |
 | `systems.fire_spread` | only VoxelBreachSim read it (never built) | ValleySpellCaster takes it (JourneyKnobs.CASTER_KEYS). Off: the fire system is off, so MagicSystem's burning cap is held shut: heat fizzles with the hard-cap tell, and (new, `MagicSystem._paints_fire`) painting igniting material born at 200 C or hotter (ember motes) is refused at the hard cap too. Nothing at a matter site catches fire, so nothing spreads. Town fires in the Chronicle are separate knobs (`magic.fire_spread_in_towns`, `sim.town_fire_rate`) | `test_config_live_fire` FS01-FS03 (a Flame bolt at the cottage door: 2 fires untouched, 0 fires and 2 fizzles with the system off) |
-| `combat.destruction` | only VoxelBreachSim reads it; nothing in game/ builds it | **not made live; demotion to `pending` proposed.** No weapon blow in the walked valley breaks a voxel (destruction.json's applier exists only in VoxelBreachSim, used by a capture tool and tests). The valley's matter sites change only through magic (burning doors), which `magic.*` and `systems.fire_spread` govern. Honouring "breakable doors/crates/walls" needs weapon-on-voxel damage at the matter sites (a feature: hit sweep against MatterSim cells with destruction.json's formula), not wiring. Proposed row: `"reach": "pending", "reach_waits_on": "weapon blows on matter-site voxels (destruction.json applier in the valley)"` | none |
+| `combat.destruction` | only VoxelBreachSim reads it; nothing in game/ builds it | **demoted to `pending` (lead approved), so New Journey no longer offers it.** No weapon blow in the walked valley breaks a voxel (destruction.json's applier exists only in VoxelBreachSim, used by a capture tool and tests). The valley's matter sites change only through magic (burning doors), which `magic.*` and `systems.fire_spread` govern. Honouring "breakable doors/crates/walls" needs weapon-on-voxel damage at the matter sites (a feature: hit sweep against MatterSim cells with destruction.json's formula), not wiring. Schema row now: `"reach": "pending", "reach_waits_on": "weapon blows on matter-site voxels (destruction.json applier in the valley)"` | none |
 
 Also done: the HUD notice board's own `RumourContractEngine` (`WorldHudOrchestrator.ensure_rumour_engine`, PC lane,
 one line) now takes the journey's rules (`test_config_live_road_sims` RS07). RigActor's downed preview (the inn's
@@ -60,7 +60,7 @@ meets only an own-side soldier in a battle hurts him at 35%. Nothing else change
 - `combat.max_attackers` (wave7b) only checked `CombatRules.max_attackers_for` arithmetic; strengthened above.
 - `combat.friendly_fire`, `combat.wounds`, `combat.npc_mercy` (wave7b) checked only the arithmetic of functions the
   world never called with the journey's values; now each also has a walked-world proof (round 2).
-  `combat.destruction` (wave8b) still checks only a simulator the game never builds (demotion proposed);
+  `combat.destruction` (wave8b) checks only a simulator the game never builds: demoted to pending;
   `systems.fire_spread` now has `test_config_live_fire`.
 - Table-driven proofs (people, quests, phase_b, menu_offer, combat CASES loops) assert each knob through a key loop; the
   heuristic "knob in a check message" misses them, but I read them: they boot the valley session with the knob and
@@ -95,11 +95,11 @@ meets only an own-side soldier in a battle hurts him at 35%. Nothing else change
 See the final report of the part (STATUS_T): the new tests, `test_config_menu_offer`, `test_config_live_combat`,
 `config_reach check`, the standalone lints, `data_tools_ci.sh` and `overhaul_checks_ci.sh`.
 
-## Every offered knob (260: 179 live, 81 chronicle)
+## Every offered knob (259: 178 live, 81 chronicle)
 
 Generated from `config_reach.py check --json` plus a static wiring audit; "journey path" means the proof file drives the valley session, the Living Valley, the launcher/menu or JourneyKnobs (file level); "unit-level" means the proof feeds the reading subsystem by hand, and the column names where the valley feeds that subsystem the journey's overrides (checked by reading the code, not by a test).
 
-### Live (179)
+### Live (178)
 
 | knob | tier | proof | strength / finding |
 |---|---|---|---|
@@ -160,7 +160,6 @@ Generated from `config_reach.py check --json` plus a static wiring audit; "journ
 | `combat.friendly_fire` | advanced | test_config_live_wave7b_gameplay_rules, test_config_live_combat_valley | FIXED: a player blow that meets no foe but an own-side soldier lands at the journey's share (off never, reduced 0.35, full); journey path (valley/menu/JourneyKnobs) |
 | `combat.permadeath` | basic | test_config_live_world | journey path (valley/menu/JourneyKnobs) |
 | `combat.defeat_outcomes` | advanced | test_config_live_combat, test_config_live_defeat | FIXED: a downed hero in the valley now wakes to the drawn outcome (ValleyDefeat: purse, hours, health, journey.defeats); was a fixed 2.5 s get-up; journey path (valley/menu/JourneyKnobs) |
-| `combat.destruction` | advanced | test_config_live_wave8b_world_rules | FALSE-LIVE (demotion proposed): only VoxelBreachSim reads it, and nothing in game/ builds VoxelBreachSim; no weapon blow in the walked valley breaks a voxel, so no live path can honour 'breakable doors/crates/walls' |
 | `combat.hit_stop` | advanced | test_config_live_combat | journey path (valley/menu/JourneyKnobs) |
 | `content.gore` | basic | test_config_live_combat | journey path (valley/menu/JourneyKnobs) |
 | `content.gore_decay_days` | advanced | test_config_live_wave8b_world_rules, test_config_live_road_sims | FIXED: road WildlifeEcologySim now takes the journey's rules too (session sim already did); journey path (valley/menu/JourneyKnobs) |
