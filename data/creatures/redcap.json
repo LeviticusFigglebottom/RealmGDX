@@ -52,11 +52,11 @@
     {"name": "belt", "mat": "wrap", "bone": "body", "c": 0.8, "dir": -90, "rings": [{"s": -8.34, "x": 0.0, "v": 0.2, "w": 2.95, "h": 2.25}, {"s": -7.34, "x": 0.0, "v": 0.15, "w": 2.95, "h": 2.25}]},
     {"name": "buckle", "mat": "iron", "bone": "body", "at": [0.0, 7.84, 2.4], "rings": [{"s": -0.15, "w": 0.55, "h": 0.55}, {"s": 0.15, "w": 0.55, "h": 0.55}]},
     {"name": "boot_l", "mat": "iron", "bone": "leg_l1", "mirror": true, "c": 0.35, "dir": -90, "rings": [{"s": -4.6, "x": 1.122, "v": -0.1, "w": 1.1, "h": 1.25}, {"s": -1.0, "x": 1.122, "v": -0.1, "w": 1.0, "h": 1.2}]},
-    {"name": "pike_haft", "mat": "wood", "bone": "hand_r", "tube": [[-4.041, 3.236, -7.553, 0.16, 0.16], [-4.041, 3.336, 13.447, 0.14, 0.14]]},
-    {"name": "pike_head", "mat": "iron", "bone": "hand_r", "tube": [[-4.041, 3.336, 12.947, 0.2, 0.2], [-4.041, 3.336, 13.447, 0.09, 0.3], [-4.041, 3.336, 14.637, 0.1, 0.55], [-4.041, 3.336, 16.847, 0.02, 0.03]]},
-    {"name": "pike_lash", "mat": "wrap", "bone": "hand_r", "tube": [[-4.041, 3.336, 12.047, 0.24, 0.24], [-4.041, 3.336, 12.947, 0.24, 0.24]]},
-    {"name": "bill_haft", "mat": "wood", "bone": "hand_r", "tube": [[-4.041, 3.236, -1.133, 0.2, 0.2], [-4.041, 3.236, 10.267, 0.17, 0.17]]},
-    {"name": "bill_head0", "mat": "iron", "bone": "hand_r", "up": [0, 0, 1], "tube": [[-4.041, 3.136, 8.967, 0.24, 0.6], [-4.041, 2.336, 8.967, 0.11, 0.6], [-4.041, 1.336, 8.867, 0.08, 1.15], [-4.041, 0.536, 8.667, 0.02, 1.75]]}
+    {"name": "pike_haft", "mat": "wood", "bone": "hand_r", "tube": [[-4.041, 3.236, -7.553, 0.16, 0.16], [-4.041, 3.336, 13.447, 0.14, 0.14]], "lopsided": true},
+    {"name": "pike_head", "mat": "iron", "bone": "hand_r", "tube": [[-4.041, 3.336, 12.947, 0.2, 0.2], [-4.041, 3.336, 13.447, 0.09, 0.3], [-4.041, 3.336, 14.637, 0.1, 0.55], [-4.041, 3.336, 16.847, 0.02, 0.03]], "lopsided": true},
+    {"name": "pike_lash", "mat": "wrap", "bone": "hand_r", "tube": [[-4.041, 3.336, 12.047, 0.24, 0.24], [-4.041, 3.336, 12.947, 0.24, 0.24]], "lopsided": true},
+    {"name": "bill_haft", "mat": "wood", "bone": "hand_r", "tube": [[-4.041, 3.236, -1.133, 0.2, 0.2], [-4.041, 3.236, 10.267, 0.17, 0.17]], "lopsided": true},
+    {"name": "bill_head0", "mat": "iron", "bone": "hand_r", "up": [0, 0, 1], "tube": [[-4.041, 3.136, 8.967, 0.24, 0.6], [-4.041, 2.336, 8.967, 0.11, 0.6], [-4.041, 1.336, 8.867, 0.08, 1.15], [-4.041, 0.536, 8.667, 0.02, 1.75]], "lopsided": true}
   ],
   "mats": {
     "skin": {"kind": "matte", "color": "skin"},
@@ -110,6 +110,7 @@
   "look": {"eye_shine": 0.4},
   "stature": {"height": 1.4, "radius": 0.21, "length": 0.68, "clear": 0.0},
   "impact": "flesh",
+  "voice": {"kin": "goblin", "pitch": 0.95},
   "clips": {
     "stand": {"cycle_s": 7.2, "pose": {"upper_arm_l": [4.0, 0.0, 12.0], "upper_arm_r": [4.0, 0.0, -12.0], "lower_arm_l": [-26.0, 0.0, 0.0], "lower_arm_r": [-48.0, 0.0, 0.0], "hand_r": [-26.0, 0.0, 0.0], "chest": [4.0, 0.0, 0.0]}, "osc": [{"bone": "chest", "ch": "rx", "amp": 1.3, "k": 2, "at": 0.3}, {"bone": "body", "ch": "y", "amp": 0.069, "k": 2, "at": 0.2}, {"bone": "body", "ch": "x", "amp": 0.166}, {"bone": "chest", "ch": "rz", "amp": 1.3, "at": 0.08}, {"bone": "head", "ch": "ry", "amp": 6, "at": 0.4}, {"bone": "head", "ch": "rx", "amp": 1.8, "k": 2, "at": 0.55}, {"bone": "upper_arm_l", "ch": "rx", "amp": 2.0, "k": 2, "at": 0.45}, {"bone": "upper_arm_r", "ch": "rx", "amp": 2.0, "k": 2, "at": 0.4}, {"bone": "jaw", "ch": "rx", "amp": 1.5, "k": 2, "at": 0.4}, {"bones": ["sway"], "ch": "rx", "amp": 2.6, "k": 1, "at": 0.35}, {"bones": ["sway"], "ch": "rz", "amp": 2.0, "k": 1, "at": 0.1}]},
     "walk": {"stride": 0.66, "legs": {"duty": 0.62, "lift": 1.04, "tuck": 34, "contact": {"leg_l": 0, "leg_r": 0.5}}, "pose": {"upper_arm_l": [4.0, 0.0, 12.0], "upper_arm_r": [4.0, 0.0, -12.0], "lower_arm_l": [-26.0, 0.0, 0.0], "lower_arm_r": [-48.0, 0.0, 0.0], "hand_r": [-26.0, 0.0, 0.0], "chest": [8.0, 0.0, 0.0], "head": [-2.2, 0.0, 0.0]}, "osc": [{"bone": "body", "ch": "y", "amp": 0.207, "k": 2, "at": 0.2}, {"bone": "body", "ch": "rz", "amp": 1.75, "at": 0.25}, {"bone": "body", "ch": "x", "amp": -0.173, "at": 0.25}, {"bone": "body", "ch": "ry", "amp": 5}, {"bone": "chest", "ch": "ry", "amp": -10}, {"bone": "chest", "ch": "rz", "amp": -2.0, "at": 0.25}, {"bone": "head", "ch": "ry", "amp": 5}, {"bone": "head", "ch": "rx", "amp": 2, "k": 2, "at": 0.4}, {"bone": "upper_arm_l", "ch": "rx", "amp": 18}, {"bone": "upper_arm_r", "ch": "rx", "amp": -18}, {"bone": "lower_arm_l", "ch": "rx", "amp": 9.0, "at": 0.1}, {"bone": "lower_arm_r", "ch": "rx", "amp": -9.0, "at": 0.1}, {"bones": ["sway"], "ch": "rx", "amp": 4.68, "k": 2, "at": 0.35}, {"bones": ["sway"], "ch": "rz", "amp": 3.6, "k": 1, "at": 0.1}]},

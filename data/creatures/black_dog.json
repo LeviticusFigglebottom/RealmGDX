@@ -45,10 +45,10 @@
     {"name": "hindclaw0_l", "mat": "claw", "bone": "hind_l3", "mirror": true, "tube": [[0.911, 0.55, -4.392, 0.14, 0.14], [0.911, 0.5, -3.96, 0.105, 0.105], [0.911, 0.08, -3.71, 0.05, 0.05]]},
     {"name": "hindclaw1_l", "mat": "claw", "bone": "hind_l3", "mirror": true, "tube": [[1.5, 0.55, -4.392, 0.14, 0.14], [1.5, 0.5, -3.96, 0.105, 0.105], [1.5, 0.08, -3.71, 0.05, 0.05]]},
     {"name": "hindclaw2_l", "mat": "claw", "bone": "hind_l3", "mirror": true, "tube": [[2.089, 0.55, -4.392, 0.14, 0.14], [2.089, 0.5, -3.96, 0.105, 0.105], [2.089, 0.08, -3.71, 0.05, 0.05]]},
-    {"name": "smoke0", "mat": "fur", "bone": "body", "up": [0, 0, 1], "tube": [[0.0, 14.0, 1.0, 0.9, 1.4], [0.0, 15.9, -0.6, 0.7, 1.0], [0.0, 17.2, -2.6, 0.06, 0.1]]},
-    {"name": "smoke1", "mat": "fur", "bone": "chest", "up": [0, 0, 1], "tube": [[0.0, 14.6, 4.0, 0.9, 1.4], [0.0, 16.9, 2.4, 0.7, 1.0], [0.0, 18.6, 0.4, 0.06, 0.1]]},
-    {"name": "smoke2", "mat": "fur", "bone": "neck1", "up": [0, 0, 1], "tube": [[0.0, 15.0, 6.6, 0.9, 1.4], [0.0, 17.3, 5.0, 0.7, 1.0], [0.0, 19.0, 3.0, 0.06, 0.1]]},
-    {"name": "smoke3", "mat": "fur", "bone": "neck2", "up": [0, 0, 1], "tube": [[0.0, 15.6, 8.6, 0.9, 1.4], [0.0, 17.4, 7.0, 0.7, 1.0], [0.0, 18.6, 5.0, 0.06, 0.1]]}
+    {"name": "smoke0", "mat": "fur", "bone": "body", "up": [0, 0, 1], "tube": [[0.0, 14.0, 1.0, 0.9, 1.4], [0.0, 15.9, -0.6, 0.7, 1.0], [0.0, 17.2, -2.6, 0.06, 0.1]], "lopsided": true},
+    {"name": "smoke1", "mat": "fur", "bone": "chest", "up": [0, 0, 1], "tube": [[0.0, 14.6, 4.0, 0.9, 1.4], [0.0, 16.9, 2.4, 0.7, 1.0], [0.0, 18.6, 0.4, 0.06, 0.1]], "lopsided": true},
+    {"name": "smoke2", "mat": "fur", "bone": "neck1", "up": [0, 0, 1], "tube": [[0.0, 15.0, 6.6, 0.9, 1.4], [0.0, 17.3, 5.0, 0.7, 1.0], [0.0, 19.0, 3.0, 0.06, 0.1]], "lopsided": true},
+    {"name": "smoke3", "mat": "fur", "bone": "neck2", "up": [0, 0, 1], "tube": [[0.0, 15.6, 8.6, 0.9, 1.4], [0.0, 17.4, 7.0, 0.7, 1.0], [0.0, 18.6, 5.0, 0.06, 0.1]], "lopsided": true}
   ],
   "mats": {
     "coat": {"kind": "coat", "color": "coat"},
@@ -93,6 +93,7 @@
   "look": {"rim": 0.5, "eye_shine": 1.6},
   "stature": {"height": 1.7, "radius": 0.21, "length": 2.53, "clear": 0.0},
   "impact": "flesh",
+  "voice": {"kin": "hound", "pitch": 0.62},
   "clips": {
     "stand": {"cycle_s": 3.6, "osc": [{"bone": "chest", "ch": "rx", "amp": 0.6}, {"bone": "body", "ch": "y", "amp": 0.05, "at": 0.2}, {"bone": "neck1", "ch": "rx", "amp": 1.3, "at": 0.15}, {"bone": "head", "ch": "rx", "amp": 1.3, "at": 0.4}, {"bones": ["tail0", "tail1", "tail2"], "ch": "rz", "amp": 3, "at": 0.1}, {"bone": "head", "ch": "ry", "amp": 5, "at": 0.3}], "pose": {}},
     "walk": {"stride": 0.92, "legs": {"duty": 0.6, "lift": 1.21, "tuck": 38, "contact": {"hind_r": 0.0, "fore_r": 0.25, "hind_l": 0.5, "fore_l": 0.75}}, "osc": [{"bone": "body", "ch": "y", "amp": 0.12, "k": 2, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 1.6, "at": 0.3}, {"bone": "hind", "ch": "ry", "amp": 3, "at": 0.05}, {"bone": "chest", "ch": "ry", "amp": 2, "at": 0.55}, {"bone": "neck1", "ch": "rx", "amp": 3, "k": 2, "at": 0.6}, {"bone": "head", "ch": "rx", "amp": 2.0999999999999996, "k": 2, "at": 0.8}, {"bones": ["tail0", "tail1", "tail2"], "ch": "rz", "amp": 3, "at": 0.2}], "pose": {}},

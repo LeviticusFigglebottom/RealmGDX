@@ -147,6 +147,12 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 		if pick < 0.0:
 			row = rows[i]
 			break
+	var rare := cur.next_f01()
+	for q: Dictionary in _doc.get("rare", []):
+		rare -= float(q["share"])
+		if rare < 0.0 and _weight(q) > 0.0 and MonsterLook.has(DungeonBestiary.creature_of(String(q["species"]))):
+			row = q
+			break
 	var lair := String(row.get("lair", ""))
 	var kind := "open"
 	if (_doc["water_lairs"] as Array).has(lair):
@@ -162,6 +168,8 @@ func _plan(cx: int, cz: int, id: int) -> Dictionary:
 			var n := cur.next_int_range(int(g[0]), int(g[1]))
 			if String(res.get("social", "")) == "solitary":
 				n = 1
+			if row.has("n"):
+				n = cur.next_int_range(int(row["n"][0]), int(row["n"][1]))
 			return {"species": String(row["species"]), "lair": lair, "at": at, "n": n, "size": size, "night_only": bool(res.get("night_only", false)) or bool(row.get("night_only", false)), "id": id}
 	return {}
 
@@ -201,7 +209,8 @@ func _rows(biome: String) -> Array:
 	if not _biomes.has(biome):
 		var d: Variant = DataRoot.load_json("biomes/%s.json" % biome)
 		var out: Array = []
-		for m: Variant in ((d as Dictionary).get("monsters", []) if d is Dictionary else []):
+		var own: Array = (d as Dictionary).get("monsters", []) if d is Dictionary else []
+		for m: Variant in own + ((_doc.get("also", {}) as Dictionary).get(biome, []) as Array):
 			var row := m as Dictionary
 			if not (_doc["never_ashore"] as Array).has(String(row.get("lair", ""))) and MonsterLook.has(DungeonBestiary.creature_of(String(row["species"]))):
 				out.append(row)

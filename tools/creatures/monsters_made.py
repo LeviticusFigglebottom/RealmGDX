@@ -214,7 +214,7 @@ def mimic():
     k.bone("jaw", [0, B + 1, 0], "body")
     gait = {}
     for n, x, z, sg in (("fl_l", 4.6, 2.8, 1), ("bl_l", 4.6, -2.8, -1)):
-        k.leg(n, "body", [[x, B + .8, z], [x + 2.2, B + 1.4, z + 1.2 * sg], [x + 2.0, .9, z + 1.6 * sg], [x + 2.0, 0, z + 1.9 * sg]], [-34, 74], .05)
+        k.leg(n, "body", [[x, B + .8, z], [x + 2.2, B + 1.4, z + 1.2 * sg], [x + 2.0, .9, z + 1.6 * sg], [x + 2.0, 0, z + 1.9 * sg]], [34, -74], .05, axis=[0, 0, 1])
         k.tube(n[:-2] + "leg_l", "flesh", None, [[x, B + .8, z, .8, .8], [x + 2.2, B + 1.4, z + 1.2 * sg, .7, .7], [x + 2.0, .9, z + 1.6 * sg, .45, .45]], bones=[n + "0", n + "1", n + "2"])
         for i in range(3):
             k.tube(n[:-2] + "claw%d_l" % i, "claw", n + "2", [[x + 2.0 + (i - 1) * .4, .6, z + 1.6 * sg, .3, .3], [x + 2.0 + (i - 1) * .9, .1, z + 1.6 * sg + 1.5, .05, .05]])
@@ -265,8 +265,8 @@ def mimic():
     legs = {"contact": gait, "duty": .56, "tuck": 26}
     ajar = mix({"head": [-26, 0, 0]}, out)
     k.loop("stand", ajar, [{"bone": "head", "ch": "rx", "amp": 5, "k": 2}, {"bone": "tongue3", "ch": "ry", "amp": 16}, {"bone": "tongue2", "ch": "ry", "amp": 10, "at": .1}, {"bone": "body", "ch": "rz", "amp": 2}], 2.4)
-    k.loop("walk", ajar, [{"bone": "head", "ch": "rx", "amp": 9, "k": 2}, {"bone": "body", "ch": "y", "amp": .5, "k": 2}, {"bone": "body", "ch": "rz", "amp": 7}, {"bone": "body", "ch": "ry", "amp": 7, "at": .25}, {"bone": "tongue3", "ch": "ry", "amp": 26}], 1, stride=.5, legs=dict(legs, lift=1.4))
-    k.loop("run", mix(ajar, {"head": [-14, 0, 0]}), [{"bone": "head", "ch": "rx", "amp": 16, "k": 2}, {"bone": "body", "ch": "y", "amp": 1.0, "k": 2}, {"bone": "body", "ch": "rx", "amp": 8, "k": 2, "at": .2}, {"bone": "body", "ch": "rz", "amp": 8}], 1, stride=.95, legs=dict(legs, duty=.42, lift=2.4))
+    k.loop("walk", ajar, [{"bone": "head", "ch": "rx", "amp": 9, "k": 2}, {"bone": "body", "ch": "y", "amp": .2, "k": 2}, {"bone": "body", "ch": "rz", "amp": 2.5}, {"bone": "body", "ch": "ry", "amp": 4, "at": .25}, {"bone": "tongue3", "ch": "ry", "amp": 26}], 1, stride=.5, legs=dict(legs, lift=1.4))
+    k.loop("run", mix(ajar, {"head": [-14, 0, 0]}), [{"bone": "head", "ch": "rx", "amp": 16, "k": 2}, {"bone": "body", "ch": "y", "amp": .3, "k": 2}, {"bone": "body", "ch": "rx", "amp": 3, "k": 2, "at": .2}, {"bone": "body", "ch": "rz", "amp": 3}], 1, stride=.95, legs=dict(legs, duty=.42, lift=2.4))
     shut = dict(inn, body=[0, 0, 0, 0, -B + .08, 0])
     tucked = {n: [(-2.6 if n.endswith("_l") else 2.6), .7, (-1.6 if n.startswith("fl") else 1.6)] for n in gait}
     k.loop("rest", shut, [], 4.0, feet=tucked)             # a chest

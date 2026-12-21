@@ -64,6 +64,7 @@
   "look": {"rim": 0.5},
   "stature": {"height": 1.67, "radius": 0.13, "length": 1.02, "clear": 0.86},
   "impact": "flesh",
+  "voice": {"kin": "insect", "pitch": 1.6},
   "clips": {
     "stand": {"cycle_s": 2.4, "osc": [{"bone": "body", "ch": "y", "amp": 0.8, "k": 1}, {"bone": "body", "ch": "x", "amp": 0.7, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 3, "at": 0.1}, {"bone": "wing0_l", "ch": "rz", "amp": 34.0, "k": 9, "at": 0.0}, {"bone": "wing0_r", "ch": "rz", "amp": -34.0, "k": 9, "at": 0.0}, {"bone": "wing1_l", "ch": "rz", "amp": 34.0, "k": 9, "at": 0.08}, {"bone": "wing1_r", "ch": "rz", "amp": -34.0, "k": 9, "at": 0.08}, {"bone": "abdomen", "ch": "rx", "amp": 5, "k": 1}, {"bone": "sting", "ch": "z", "amp": 0.3, "k": 4}, {"bone": "head", "ch": "ry", "amp": 9, "at": 0.4}], "pose": {}},
     "walk": {"cycle_s": 1.6, "pose": {"body": [9.6, 0, 0]}, "osc": [{"bone": "body", "ch": "y", "amp": 0.8, "k": 1}, {"bone": "body", "ch": "x", "amp": 0.7, "at": 0.3}, {"bone": "body", "ch": "rz", "amp": 3, "at": 0.1}, {"bone": "wing0_l", "ch": "rz", "amp": 34.0, "k": 9, "at": 0.0}, {"bone": "wing0_r", "ch": "rz", "amp": -34.0, "k": 9, "at": 0.0}, {"bone": "wing1_l", "ch": "rz", "amp": 34.0, "k": 9, "at": 0.08}, {"bone": "wing1_r", "ch": "rz", "amp": -34.0, "k": 9, "at": 0.08}, {"bone": "abdomen", "ch": "rx", "amp": 5, "k": 1}, {"bone": "sting", "ch": "z", "amp": 0.3, "k": 4}], "stride": 1.6},

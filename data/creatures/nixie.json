@@ -49,9 +49,9 @@
     {"name": "weed2_l", "mat": "weed", "bone": "head", "mirror": true, "two_sided": true, "tube": [[0.5, 25.907, 0.2, 0.26, 0.07], [0.725, 20.407, -0.6, 0.3, 0.07], [0.65, 14.907, -0.9, 0.05, 0.04]]},
     {"name": "earfin_l", "mat": "fin", "bone": "head", "mirror": true, "up": [0, 1, 0], "two_sided": true, "tube": [[1.377, 24.25, 0.8, 0.12, 0.5], [2.175, 24.65, 0.2, 0.08, 0.75], [2.827, 25.15, -0.5, 0.03, 0.2]]},
     {"name": "webhand_l", "mat": "fin", "bone": "hand_l", "mirror": true, "up": [0, 1, 0], "two_sided": true, "tube": [[3.441, 10.17, 0.125, 0.05, 0.5], [3.441, 10.07, 1.625, 0.05, 0.5]]},
-    {"name": "pearl0", "mat": "pearl", "bone": "chest", "at": [-0.6, 19.59, 1.95], "c": 0.05, "rings": [{"s": -0.16, "w": 0.16, "h": 0.16}, {"s": 0.16, "w": 0.16, "h": 0.16}]},
-    {"name": "pearl1", "mat": "pearl", "bone": "chest", "at": [0.0, 19.24, 1.95], "c": 0.05, "rings": [{"s": -0.16, "w": 0.16, "h": 0.16}, {"s": 0.16, "w": 0.16, "h": 0.16}]},
-    {"name": "pearl2", "mat": "pearl", "bone": "chest", "at": [0.6, 19.59, 1.95], "c": 0.05, "rings": [{"s": -0.16, "w": 0.16, "h": 0.16}, {"s": 0.16, "w": 0.16, "h": 0.16}]}
+    {"name": "pearl0", "mat": "pearl", "bone": "chest", "at": [-0.6, 19.59, 1.95], "c": 0.05, "rings": [{"s": -0.16, "w": 0.16, "h": 0.16}, {"s": 0.16, "w": 0.16, "h": 0.16}], "lopsided": true},
+    {"name": "pearl1", "mat": "pearl", "bone": "chest", "at": [0.0, 19.24, 1.95], "c": 0.05, "rings": [{"s": -0.16, "w": 0.16, "h": 0.16}, {"s": 0.16, "w": 0.16, "h": 0.16}], "lopsided": true},
+    {"name": "pearl2", "mat": "pearl", "bone": "chest", "at": [0.6, 19.59, 1.95], "c": 0.05, "rings": [{"s": -0.16, "w": 0.16, "h": 0.16}, {"s": 0.16, "w": 0.16, "h": 0.16}], "lopsided": true}
   ],
   "mats": {
     "skin": {"kind": "matte", "color": "skin"},
@@ -107,6 +107,7 @@
   "look": {"rim": 0.5, "eye_shine": 1.0},
   "stature": {"height": 1.63, "radius": 0.17, "length": 0.34, "clear": 0.0},
   "impact": "flesh",
+  "voice": {"kin": "fey", "pitch": 1.4},
   "clips": {
     "stand": {"cycle_s": 7.2, "pose": {"upper_arm_l": [2.0, 0.0, 10.0], "upper_arm_r": [2.0, 0.0, -10.0], "lower_arm_l": [-28.0, 0.0, 0.0], "lower_arm_r": [-28.0, 0.0, 0.0], "head": [0.0, 0.0, 5.0]}, "osc": [{"bone": "chest", "ch": "rx", "amp": 1.3, "k": 2, "at": 0.3}, {"bone": "body", "ch": "y", "amp": 0.095, "k": 2, "at": 0.2}, {"bone": "body", "ch": "x", "amp": 0.227}, {"bone": "chest", "ch": "rz", "amp": 1.3, "at": 0.08}, {"bone": "head", "ch": "ry", "amp": 10, "at": 0.4}, {"bone": "head", "ch": "rx", "amp": 1.8, "k": 2, "at": 0.55}, {"bone": "upper_arm_l", "ch": "rx", "amp": 2.0, "k": 2, "at": 0.45}, {"bone": "upper_arm_r", "ch": "rx", "amp": 2.0, "k": 2, "at": 0.4}, {"bone": "jaw", "ch": "rx", "amp": 1.5, "k": 2, "at": 0.4}, {"bones": ["sway"], "ch": "rx", "amp": 2.6, "k": 1, "at": 0.35}, {"bones": ["sway"], "ch": "rz", "amp": 2.0, "k": 1, "at": 0.1}]},
     "walk": {"stride": 1.2, "legs": {"duty": 0.62, "lift": 1.42, "tuck": 34, "contact": {"leg_l": 0, "leg_r": 0.5}}, "pose": {"upper_arm_l": [2.0, 0.0, 10.0], "upper_arm_r": [2.0, 0.0, -10.0], "lower_arm_l": [-28.0, 0.0, 0.0], "lower_arm_r": [-28.0, 0.0, 0.0], "head": [-2.2, 0.0, 5.0], "chest": [4.0, 0.0, 0.0]}, "osc": [{"bone": "body", "ch": "y", "amp": 0.284, "k": 2, "at": 0.2}, {"bone": "body", "ch": "rz", "amp": 1.75, "at": 0.25}, {"bone": "body", "ch": "x", "amp": -0.236, "at": 0.25}, {"bone": "body", "ch": "ry", "amp": 5}, {"bone": "chest", "ch": "ry", "amp": -10}, {"bone": "chest", "ch": "rz", "amp": -2.0, "at": 0.25}, {"bone": "head", "ch": "ry", "amp": 5}, {"bone": "head", "ch": "rx", "amp": 2, "k": 2, "at": 0.4}, {"bone": "upper_arm_l", "ch": "rx", "amp": 18}, {"bone": "upper_arm_r", "ch": "rx", "amp": -18}, {"bone": "lower_arm_l", "ch": "rx", "amp": 9.0, "at": 0.1}, {"bone": "lower_arm_r", "ch": "rx", "amp": -9.0, "at": 0.1}, {"bones": ["sway"], "ch": "rx", "amp": 4.68, "k": 2, "at": 0.35}, {"bones": ["sway"], "ch": "rz", "amp": 3.6, "k": 1, "at": 0.1}]},

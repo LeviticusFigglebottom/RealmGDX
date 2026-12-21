@@ -205,7 +205,7 @@ def wings(k, at, arm, fore, fingers, hip, kind="skin", parent="chest", mat="memb
     if kind != "skin":
         fo["wingq1_l"], fo["wingq0_l"] = [0, r(ht + 8 - 96 - hf - 19, 1), 0], [0, r(ht + 14 - 101 - hu + 14, 1), 0]
     pose = lambda tilt, back, curl: dict({"wing0_l": turn(("y", back), ("z", tilt)), "wing1_l": [0, -curl, 0]}, **{"wing2%s_l" % "abcd"[i]: [0, r(curl * .5), 0] for i in range(4)})   # noqa: E731
-    k.wing = {"fold": pair(fo), "show": pair(pose(42, 4, 16)), "up": pair(pose(58, 0, 10)), "down": pair(pose(-24, 6, 4)), "flat": pair(pose(8, 0, 2)), "limp": pair(pose(88, 22, 26))}
+    k.wing = {"fold": pair(fo), "show": pair(pose(42, 4, 16)), "up": pair(pose(58, 0, 10)), "down": pair(pose(-12, 6, 4)), "flat": pair(pose(8, 0, 2)), "limp": pair(pose(88, 22, 26))}
     return k
 
 
@@ -263,7 +263,15 @@ def _stoop(k, u):
     return w, {}, h, {"hind_l": [.5 * u, 5.0 * u, 7.5 * u, -50], "hind_r": [-.5 * u, 4.2 * u, 6.5 * u, -50]}, .6, .36
 
 
-ATT = {"bite": _bite, "pounce": _pounce, "swipe": _swipe, "slam": _slam, "gore": _gore, "breath": _breath, "sting": _sting, "stoop": _stoop}
+def _tail(k, u):
+    """The whole of it turned aside, then the tail brought round flat along the ground."""
+    t = k.geo["tails"]
+    w = dict({"body": [0, -16, 0], "neck1": [0, 20, 0], "head": [-4, 10, 0], "jaw": [22, 0, 0]}, **{n: [0, r(74 / len(t)), 0] for n in t})
+    h = dict({"body": [0, 30, 0, 0, 0, .8 * u], "neck1": [0, -26, 0], "head": [-4, -8, 0], "jaw": [30, 0, 0]}, **{n: [0, r(-150 / len(t)), 0] for n in t})
+    return w, {}, h, {}, .65, .36
+
+
+ATT = {"tail": _tail, "bite": _bite, "pounce": _pounce, "swipe": _swipe, "slam": _slam, "gore": _gore, "breath": _breath, "sting": _sting, "stoop": _stoop}
 
 
 def beast_clips(k, attacks=("bite", "swipe"), rest="lie", notice="roar", walk=None, run=None, fly=False, rest_curl=1.0):

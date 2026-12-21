@@ -65,7 +65,9 @@ func _species(id: String) -> void:
 		var tris := (cm.arrays(CreatureLibrary.KINDS)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 		var mo := CreatureMotion.new(spec)
 		var key := CreatureLibrary.key_of(id, outfits)
-		_ok("BUILD", "%s builds" % key, tris > 60 and tris < 3000 and cm.size <= 384 and mo.clip_list.size() <= CreatureLibrary.MAX_CLIPS and not mo.clip_list.is_empty(),
+		# A monster's mesh carries every look's own pieces (a band's hoods, helms and weapons), one draw for them all.
+		var monster := spec.has("stature")
+		_ok("BUILD", "%s builds" % key, tris > 60 and tris < (4200 if monster else 3000) and cm.size <= (448 if monster else 384) and mo.clip_list.size() <= CreatureLibrary.MAX_CLIPS and not mo.clip_list.is_empty(),
 			"%d triangles, %d bones, atlas %d, %d clips, %.2f m high" % [tris, cm.bones.size(), cm.size, mo.clip_list.size(), cm.bounds().end.y])
 		_mirror(key, cm, spec)
 		_tack(key, cm, spec)
@@ -214,24 +216,36 @@ func _floor(id: String, spec: Dictionary, m: CreatureMotion) -> void:
 	var bi: PackedInt32Array = arr[Mesh.ARRAY_BONES]
 	var deep: Array[String] = []
 	var worst := 0.0
+	# A monster (it states its `stature`) is held to the poses it is seen in: every moment of a loop, and of a one-shot the
+	# start, the blow and the end. What its fist holds may touch the ground, a hem may lie on it, a big one presses deeper.
+	var monster := spec.has("stature")
+	var allow := FLOOR_M * (maxf(1.0, float((spec["stature"] as Dictionary)["height"]) / 1.4) * 1.6 if monster else 1.0)
+	var arm := {}
+	var sinks := bool(spec.get("sinks", false))
+	for st: Dictionary in (spec.get("parts", []) as Array):
+		if String(st.get("bone", "")).begins_with("hand_") and not (String(st["name"]).begins_with("palm") or String(st["name"]).begins_with("finger")):
+			arm[String(st["name"])] = true
+	var held := _held_vertices(spec, arm) if monster else {}
 	for c in m.clip_list:
-		if c.name in [&"fly", &"glide"]:
+		if c.name in [&"fly", &"glide"] or (sinks and c.name == "dead"):
 			continue
 		var lo := INF
 		var at := 0
 		for i in 13:
+			if monster and not c.loop and not (i in [0, 7, 12]):
+				continue
 			m.begin()
 			m.add(c, i / 12.0)
 			m.solve()
 			for v in vs.size():
-				if m.leg_bone[bi[v * 4]] == 1:
+				if m.leg_bone[bi[v * 4]] == 1 or held.has(v) or (monster and m.names[bi[v * 4]].begins_with("sway")):
 					continue
 				var y := (m.xf[bi[v * 4]] * vs[v]).y
 				if y < lo:
 					lo = y
 					at = bi[v * 4]
 		worst = minf(worst, lo)
-		if lo < -FLOOR_M:
+		if lo < -allow:
 			deep.append("%s: %s %.0f mm" % [c.name, m.names[at], -lo * 1000.0])
 	_ok("FLOOR", "%s: no part of it is in the ground" % id, deep.is_empty(), "lowest %.1f mm %s" % [worst * 1000.0, deep])
 
@@ -307,3 +321,16 @@ func _pack() -> void:
 	CreatureLibrary.clear_cache()
 	for p: String in ["test_unicorn.json", "outfits/test_cover.json"]:
 		DirAccess.remove_absolute(dir.path_join(p))
+
+
+## The vertices of what a fist holds, by the order CreatureMesh writes its strips.
+static func _held_vertices(spec: Dictionary, parts: Dictionary) -> Dictionary:
+	var out := {}
+	var at := 0
+	for st in CreatureMesh.new(spec).strips:
+		var n := ((st["a"] as PackedVector3Array).size() - 1) * 4 * (2 if bool(st["two"]) else 1)
+		if parts.has(st["part"]) or parts.has(CreatureSpec.other(String(st["part"]))):
+			for i in n:
+				out[at + i] = true
+		at += n
+	return out

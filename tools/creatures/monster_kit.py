@@ -216,6 +216,8 @@ class Kit:
         if self.look:
             d["look"] = self.look
         d.update(self.extra)
+        if getattr(self, "sinks", False):
+            d["sinks"] = True
         d["clips"] = self.clips
         return d
 
@@ -484,7 +486,7 @@ def biped_clips(k, style="man", hold=None, attacks=("chop", "sweep"), rest="sit"
                         (1, {"body": [-88, 8, 0, 0, r(-hip + back), r(-hip * .35)], "chest": [2, 0, 0], "head": [-4, 22, 0], "jaw": [15, 0, 0], "upper_arm_*": [6, 0, 58], "lower_arm_*": [-12, 0, 0]}, {"leg_l": [r(.9 * u), r(1.2 * u), 0], "leg_r": [r(-.4 * u), r(.2 * u), r(1.2 * u)]}, 1)], .85)
     else:                                                 # to its knees, then on its face
         front = g["cd"] + .5 * u
-        k.once("dead", [(0, base), (.32, {"body": [8, 0, 0, 0, r(-hip * .42), r(-.4 * u)], "chest": [20, 6, 0], "head": [22, 0, 0], "jaw": [14, 0, 0], "upper_arm_*": [6, 0, 10]}, {"leg_l": [0, 0, r(-hip * .34)], "leg_r": [0, 0, r(-hip * .28)]}, 0),
+        k.once("dead", [(0, base), (.32, {"body": [8, 0, 0, 0, r(-hip * .42), r(-.4 * u)], "chest": [20, 6, 0], "head": [22, 0, 0], "jaw": [14, 0, 0], "upper_arm_*": [-104, 0, 26], "lower_arm_*": [-30, 0, 0]}, {"leg_l": [0, 0, r(-hip * .34)], "leg_r": [0, 0, r(-hip * .28)]}, 0),
                         (.75, {"body": [86, 0, 3, 0, r(-hip + front * .9), r(hip * .35)], "chest": [0, 0, 0], "head": [-24, 26, 0], "upper_arm_l": [-150, 0, 24], "upper_arm_r": [10, 0, -34], "lower_arm_*": [-14, 0, 0]}, {"leg_l": [r(.6 * u), r(.8 * u), r(-.6 * u)], "leg_r": [r(-.4 * u), 0, 0]}, 1),
                         (1, {"body": [88, 0, 3, 0, r(-hip + front), r(hip * .35)], "chest": [0, 0, 0], "head": [-16, 40, 0], "upper_arm_l": [-158, 0, 30], "upper_arm_r": [4, 0, -30], "lower_arm_*": [-10, 0, 0]}, {"leg_l": [r(.6 * u), r(.4 * u), r(-.4 * u)], "leg_r": [r(-.4 * u), 0, 0]}, 1)], .95)
     breath = [{"bone": "chest", "ch": "rx", "amp": 2.4}, {"bone": "head", "ch": "rx", "amp": 3.0, "at": .1}] + extra(.4)
@@ -715,6 +717,96 @@ class _Ground:
         return float(((q[:, 1, :3] * self.v[w]).sum(1) + q[:, 1, 3]).min())
 
 
+def fit_gait(k):
+    """No leg is asked for more than it has: where a stride outruns it the body sinks a little, then the stride shortens."""
+    if not k.legs:
+        return
+    import pymodel as pm
+    mo = pm.Motion(k.spec())
+    np = pm.np
+    k.gaits = {}
+    for name, c in k.clips.items():
+        lg = c.get("legs")
+        if not lg or not c.get("stride"):
+            continue
+        for it in range(26):
+            short = 0.0
+            mo.spec["clips"][name] = c
+            for i in range(24):
+                ph = i / 24
+                _, _, foot, pit, _ = mo._gather(name, ph)
+                X = mo.pose(name, ph) / mo.size
+                for j, q in enumerate(mo.legs):
+                    x = X[q["ids"][-1]]
+                    sole = x[:, 3] * 16 + x[:, :3] @ q["sole"]
+                    short = max(short, float(np.linalg.norm(sole - (q["rest"] + foot[j]))))
+            if short * mo.size / 16 < .02:
+                break
+            if it < 5:
+                p = c.setdefault("pose", {})
+                b = list(p.get("body", [0, 0, 0]))
+                b += [0] * (6 - len(b))
+                b[4] = r(b[4] - .018 * mo.legs[0]["rest"][1] - .018 * mo.legs[0]["hip"][1] - .02 * (mo.bones[mo.legs[0]["ids"][0]][2][1]), 2)
+                p["body"] = b
+            else:
+                c["stride"] = r(c["stride"] * .93, 3)
+                lg["lift"] = r(lg["lift"] * .97, 2)
+
+
+def soften_fall(k):
+    """Between the keys of a fall a hand, a head or a wing can pass through the floor: there the fall gets a key more,
+    held clear, and where it ends the whole of it is clear."""
+    c = k.clips.get("dead")
+    if c is None or getattr(k, "sinks", False) or "keys" not in c:
+        return
+    size = k.size or 1.0
+    g = _Ground(k.spec())
+    legs = [i for i in range(len(g.names)) if i in g.mo.legb]
+    parts = [i for i in range(len(g.names)) if i not in legs and not g.names[i].startswith("sway")]
+    tall = max(1.0, float(g.np.percentile(g.v[:, 1], 99)))
+
+    def blend(t):
+        ks = c["keys"]
+        i = 0
+        while i < len(ks) - 2 and t > ks[i + 1]["t"]:
+            i += 1
+        a, b = ks[i], ks[i + 1]
+        u = (t - a["t"]) / (b["t"] - a["t"])
+        u = u * u * (3 - 2 * u)
+
+        def m(p, q, w):
+            out = {}
+            for n in set(p) | set(q):
+                x, y = list(p.get(n, [0] * w)), list(q.get(n, [0] * w))
+                x += [0] * (max(len(x), len(y), w) - len(x))
+                y += [0] * (len(x) - len(y))
+                out[n] = [r(lerp(e, f, u), 2) for e, f in zip(x, y)]
+            return {n: out[n] for n in sorted(out)}
+        d = {"t": t, "pose": m(a.get("pose", {}), b.get("pose", {}), 3), "feet": m(a.get("feet", {}), b.get("feet", {}), 3)}
+        d["attach"] = r(lerp(a.get("attach", 0), b.get("attach", 0), u))
+        return i + 1, d
+
+    def up(q, by):
+        b = list(q.setdefault("pose", {}).get("body", [0, 0, 0]))
+        b += [0] * (6 - len(b))
+        b[4] = r(b[4] + by * 16 / size, 2)
+        q["pose"]["body"] = b
+    for t in (round(7 / 12, 3), .78, 1):
+        allow = .03 * max(1.0, tall / 1.4)
+        lo = g.low(g.pose("dead", t), parts)
+        if lo >= -allow:
+            continue
+        if t == 1:
+            up(c["keys"][-1], -lo - allow * .6)
+        else:
+            i, d = blend(t)
+            up(d, -lo - allow * .6)
+            if abs(c["keys"][min(i, len(c["keys"]) - 1)]["t"] - t) < .03:
+                c["keys"][min(i, len(c["keys"]) - 1)] = d
+            else:
+                c["keys"].insert(i, d)
+
+
 def lift_out(k):
     """The odd bodies (`unsettled`) are posed by hand; where one lies, sits or strikes, nothing of it may end under the floor."""
     g = _Ground(k.spec())
@@ -725,7 +817,7 @@ def lift_out(k):
             continue
         keyed = "keys" in c and c.get("once")
         for q in (c["keys"] if keyed else [c]):
-            ph = [q["t"]] if keyed else [i / 8 for i in range(8)]
+            ph = [q["t"]] if keyed else [i / 12 for i in range(12)]
             if k.legs and not (name in ("rest", "dead") and (not keyed or q["t"] > .7)):
                 continue                                  # it stands: the legs see to it
             lo = min(g.low(g.pose(name, p), everything) for p in ph)
@@ -781,14 +873,18 @@ def settle(k):
                 b = b + [0] * (6 - len(b))
                 b[4] = r(b[4] - lo * 16 / size, 2)
                 pose["body"] = b
-            for root, step in (("neck1", [-3, 0, 0]), ("tail0", [3, 0, 0])):
+            for root, step in (("neck1", [-3, 0, 0]), ("tail0", [3, 0, 0]), ("tail0", [-3, 0, 0])):
                 if root not in g.limb or (root == "tail0" and hasattr(k, "chain")):
                     continue                              # a serpent lies on its tail
                 for _ in range(26):                       # a long neck is lifted clear, and a tail
                     if min(g.low(g.pose(name, p), g.limb[root]) for p in phases) > -.03 * size:
                         break
                     o = list(pose.get(root, [0, 0, 0]))
+                    was = min(g.low(g.pose(name, p), g.limb[root]) for p in phases)
                     pose[root] = [r(o[0] + step[0], 2)] + o[1:]
+                    if root == "tail0" and min(g.low(g.pose(name, p), g.limb[root]) for p in phases) < was - 1e-4:
+                        pose[root] = o                    # the other way, then
+                        break
             if not arms:
                 continue
             for s in "lr":
@@ -827,6 +923,11 @@ IMPACT = {"rock": "stone", "glass": "stone", "crystal": "stone", "wood": "wood",
 LEADERS = ("chief", "king", "jarl", "captain", "leader", "baron", "tyrant", "serjeant", "keeper", "elder", "chieftain", "crowned", "maned", "grizzled", "antlered", "mitred")
 
 
+# worn, stuck in, growing or carried on one side only
+ASLANT = ("*_pouch", "baldric*", "*_plume", "*_tail", "*_collar", "f[0-9]", "noose_end", "stake", "ribcollar_cord", "quiver", "cavity", "heart", "driftwood", "strap", "pouch", "pot_handle", "sack", "sackrope", "spoon", "hat_stalk", "pack_pan",
+          "weed*", "bud*", "windowskull", "eaten*", "socketa", "socketb", "boot", "nucleus", "hook", "earring", "patch", "rat*", "f0*", "f1*", "f2*", "f3*", "f4*", "f5*", "f6*", "f7*", "f8*", "f9*", "polearm", "pumpstalk", "crow", "asp", "ledger", "tincrown")
+
+
 def stature(k, spec):
     """How high it stands, how thick its body is and how long, metres, as it stands at rest: what the fight measures by."""
     if "stature" in spec:
@@ -843,9 +944,14 @@ def stature(k, spec):
             "clear": r(max(0.0, np.percentile(v[:, 1], .5)), 2)}
 
 
-def describe(k, spec, impact="flesh"):
+def describe(k, spec, impact="flesh", voice=None):
     """What the game asks of a monster besides its shape."""
     spec = dict(spec)
+    one = ("hand_l", "hand_r", "lower_arm_l", "lower_arm_r", "upper_arm_l", "upper_arm_r")
+    for p in spec["parts"]:                               # what is on one side by design says so (test_creatures MIRROR)
+        nm = p["name"]
+        if not nm.endswith(("_l", "_r")) and (p.get("bone") in one or nm[-1].isdigit() or any(nm == q or q.endswith("*") and nm.startswith(q[:-1]) or q.startswith("*") and nm.endswith(q[1:]) for q in ASLANT)):
+            p["lopsided"] = True
     clips = spec.pop("clips")
     spec["stature"] = stature(k, dict(spec, clips=clips))
     lead = next((n for n in LEADERS if n in spec["coats"]), None)
@@ -853,6 +959,8 @@ def describe(k, spec, impact="flesh"):
         spec["leader"] = lead
     if "impact" not in spec:
         spec["impact"] = impact
+    if voice:
+        spec["voice"] = voice
     spec["clips"] = clips
     return spec
 

@@ -282,7 +282,7 @@ def croc(sid, doc, colors, coats, **kw):
             y = 8.0 if z > -9 else 7.6 + (z + 9) * .06
             k.block("%s%d" % (nm, i) + ("_l" if side else ""), "scute", "chest" if z > 3 else ("body" if z > -3.5 else "hind"), [side * 1.1, y - side * .25, z], (.5, .55, .62), rot=[-16, 0, 0], taper=.35)
     ridge(k, "tailfin", "scute", [(7.0, -13, "tail0"), (6.4, -19, "tail1"), (5.4, -25, "tail2"), (4.2, -31, "tail3"), (2.8, -36, "tail3")], 13, (.9, 1.6), .28, .7)
-    beast_clips(k, ("bite", "pounce"), rest_curl=.3)
+    beast_clips(k, ("bite", "tail"), rest_curl=.3)
     lizard_gait(k)
     return k
 
@@ -455,6 +455,10 @@ def bird_clips(k, attacks, hold, **kw):
             q["pose"].update(by[n][i] if n in by else fold)
         if "osc" in c:
             c["osc"] = [o for o in c["osc"] if not str(o.get("bone", "")).startswith(arm)]
+    spread = pair({"wing0_l": turn(("x", -88), ("z", -6)), "wing1_l": [0, -14, 0]})        # flung out on the ground, quills toward its feet
+    for q in k.clips["dead"]["keys"][2:]:
+        q["pose"] = {b: v for b, v in q["pose"].items() if not b.startswith("wing")}
+        q["pose"].update(spread)
     k.bones = [b for b in k.bones if not b["name"].startswith(arm)]
     k.life["points"].pop("weapon_l"), k.life["points"].pop("weapon_r")
     o = []

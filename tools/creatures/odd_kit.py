@@ -153,8 +153,8 @@ def serpent_clips(k, lift=(-40, -34, 10, 26), level=36, swim=False, attacks=("lu
         w, h, rs, ss = pairs[a]
         k.attack(i + 1, w, None, h, None, rs, ss)
     k.once("hurt", [(0, base), (.35, mix(base, {n0: [10, 22, 8], nz: [0, -26, 0], "head": [-12, 20, 16], "jaw": [26, 0, 0]})), (1, base)], .34)
-    limp = mix({n: [0, r(30 * math.cos(i * 1.7 + .6)), 0] for i, n in enumerate(order)}, {"body": [0, 0, 150]}, {"jaw": [26, 0, 0]})
-    k.once("dead", [(0, base), (.3, mix(base, {n0: [-20, 20, 30], "head": [-30, 0, 0], "jaw": [40, 0, 0]})), (.8, limp, None, 1), (1, mix(limp, {"head": [0, 0, 10]}), None, 1)], 1.0)
+    limp = mix({n: [0, r(30 * math.cos(i * 1.7 + .6)), 0] for i, n in enumerate(order)}, {"body": [0, 0, 180]}, {"jaw": [26, 0, 0]})
+    k.once("dead", [(0, base), (.3, mix(base, {n0: [-20, 20, 30], "head": [-30, 0, 0], "jaw": [40, 0, 0]})), (.55, {"body": [0, 0, 90, 0, 1.5 * u, 0], "jaw": [34, 0, 0]}, None, 1), (.85, limp, None, 1), (1, mix(limp, {"head": [0, 8, 0]}), None, 1)], 1.1)
     turn = 312.0 / max(1, len(k.aft))
     k.loop("rest", mix({n: [0, r(turn), 0] for n in k.aft}, {n: [0, r(-160 / len(k.fore)), 0] for n in k.fore}), [{"bone": n0, "ch": "rx", "amp": .8}, {"bone": "head", "ch": "ry", "amp": 1.5}], 6.0)
     k.loop("feed", mix(low, {n0: [30, 0, 0], nz: [10, 0, 0], "head": [4, 0, 0], "jaw": [16, 0, 0]}, s_curve), [{"bone": "head", "ch": "rx", "amp": 6, "k": 3}, {"bone": "jaw", "ch": "rx", "amp": 12, "k": 3}, {"bone": nz, "ch": "ry", "amp": 9}], 2.6)
@@ -255,6 +255,8 @@ def plain_clips(k, H=0.0, wings=(), fold=None, beat=(30, 6), dart=6.0, spin_dead
     k.once("notice", [(0, {}), (.35, {"body": [-16, 0, 0, 0, 1.5 * u, 0]}), (.6, mix({"body": [6, 0, 0, 0, .6 * u, 0]}, jaw)), (1, {})], .9)
     w1, h1 = mix({"body": [-26, 0, 0, 0, 1.6 * u, -dart * .5]}, {"jaw": [roar * .8, 0, 0]} if jaw else {}), mix({"body": [22, 0, 0, 0, -1.4 * u, dart]}, {"jaw": [4, 0, 0]} if jaw else {})
     w2, h2 = {"body": [6, -40, 14, 0, .8 * u, -dart * .3]}, mix({"body": [4, 46, -12, 0, -.4 * u, dart * .6]}, jaw)
+    if legs:                                              # on six legs it rocks, it does not rear
+        w1, h1 = [{n: ([r(v[0] * .4)] + v[1:4] + [r(v[4] * .5), r(v[5] * .5)] if n == "body" else v) for n, v in q.items()} for q in (w1, h1)]
     k.attack(1, w1, None, h1, None, .55, .3)
     k.attack(2, w2, None, h2, None, .6, .34)
     k.once("hurt", [(0, {}), (.35, {"body": [-18, 22, 18, 0, -1.0 * u, -1.6 * u]}), (1, {})], .3)
@@ -262,7 +264,7 @@ def plain_clips(k, H=0.0, wings=(), fold=None, beat=(30, 6), dart=6.0, spin_dead
     limp = mix(fold or {}, {"body": [0, 20, spin_dead, 0, r(d), 0]})
     k.once("dead", [(0, {}), (.4, {"body": [-30, 60, 60, 0, r(d * .2), 0]}), (.8, limp, None, 1), (1, limp, None, 1)], .8)
     k.loop("rest", mix(fold or {}, {"body": [0, 0, 0, 0, r(-H), 0]}), [{"bone": "body", "ch": "rx", "amp": .8}], 5.0)
-    k.loop("feed", mix({"body": [18, 0, 0, 0, r(-H * .7), 0]}, {"head": [16, 0, 0]} if "head" in names else {}), flap(.6) + [{"bone": "head", "ch": "rx", "amp": 8, "k": 4}] * ("head" in names), 1.8)
+    k.loop("feed", mix({"body": [18 if not legs else 5, 0, 0, 0, r(-H * .7), 0]}, {"head": [16 if not legs else 4, 0, 0]} if "head" in names else {}), flap(.6) + [{"bone": "head", "ch": "rx", "amp": 8, "k": 4}] * ("head" in names), 1.8)
     return k
 
 
