@@ -1,0 +1,7 @@
+{
+ "format": "realm-pack/1",
+ "id": "hostile_strings",
+ "name": "Hostile strings",
+ "version": "1.0.0",
+ "description": "Every data file but one hides a path the game must never follow."
+}

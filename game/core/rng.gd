@@ -194,7 +194,7 @@ const CONTRACT_STREAMS := {
 	"TRV_Encounter": STREAM_TRV_ENCOUNTER, "TRV_Weather": STREAM_TRV_WEATHER,
 	"TRV_Defeat": STREAM_TRV_DEFEAT, "TRV_News": STREAM_TRV_NEWS,
 	"MAG_NpcCaster": STREAM_MAG_NPC_CASTER, "MAG_Backlash": STREAM_MAG_BACKLASH, "MAG_Surge": STREAM_MAG_SURGE,
-	"MAG_Aptitude": STREAM_MAG_APTITUDE, "MAG_Lore": STREAM_MAG_LORE, "MAG_Guild": STREAM_MAG_GUILD,
+	"MAG_Aptitude": STREAM_MAG_APTITUDE, "MAG_Lore": STREAM_MAG_LORE, "MAG_Guild": STREAM_MAG_GUILD,  # theme-lint: ok (RNG stream names: renaming moves draws)
 	"MAG_WitchHunt": STREAM_MAG_WITCH_HUNT,
 	"CRF_Variance": STREAM_CRF_VARIANCE, "CRF_Profile": STREAM_CRF_PROFILE,
 	"CRF_Repertoire": STREAM_CRF_REPERTOIRE, "CRF_Feast": STREAM_CRF_FEAST,
@@ -236,6 +236,27 @@ static func draw_u64(world_seed: int, entity_id: int, stream: int, key: int, n: 
 	h = splitmix64(h ^ ((stream << 32) ^ (stream * 0x9e3779b1)))
 	h = splitmix64(h ^ key)
 	return splitmix64(h ^ n)
+
+
+## Sanitises a schema u32 domain salt override (0..4294967295); non-finite / negative -> 0.
+static func sanitize_salt(raw: Variant) -> int:
+	if (raw is bool) or not (raw is int or raw is float):
+		return 0
+	var fv := float(raw)
+	if not is_finite(fv) or fv <= 0.0:
+		return 0
+	if fv >= float(MASK_32):
+		return MASK_32
+	return int(round(fv)) & MASK_32
+
+
+## Pure stateless per-domain salt mixer (SIM_CONTRACT §4.1 / §13.2.2).
+## Strictly returns `world_seed` unchanged when `(salt & 0xFFFFFFFF) == 0`, preserving bit-identical defaults.
+static func salt_seed(world_seed: int, salt: int) -> int:
+	var s32: int = salt & MASK_32
+	if s32 == 0:
+		return world_seed
+	return splitmix64(world_seed ^ ((s32 << 32) ^ (s32 * 0x9e3779b1)))
 
 
 ## Deterministic uniform float in [0.0, 1.0).

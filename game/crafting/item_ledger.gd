@@ -47,8 +47,24 @@ var world_seed: int = 1
 var current_tick: int = 100
 var current_year: int = 100
 var promoted_cap: int = 64
+var default_discovery_mode: String = "journal"
+var default_variance_knob: float = 1.0
+var default_power_cap: float = 1.0
+var default_max_quirks: int = 2
+var default_cold_short: bool = true
+var default_buff_strength: float = 1.0
+var default_spoilage_knob: float = 1.0
+var durability_wear_scale: float = 1.0
+var knob_station_required: bool = true
+var knob_settlement_item_cap: int = 8
+var knob_regional_spread: float = 1.0
+var knob_resource_personality: float = 1.0
+var knob_lore_density: float = 1.0
+var rng_salt_cnt: int = 0
+var rng_salt_crf: int = 0
 
 var _slots: Dictionary = {}              # player_slot: int -> SlotState Dictionary
+var _settlement_promoted_items: Dictionary = {}  # settlement_id: int -> Array[int] (LRU oldest first)
 var command_log: Array[Dictionary] = []
 
 
@@ -101,6 +117,253 @@ func on_join_slot(slot: int, person_id: int, tick: int) -> void:
 
 func on_leave_slot(slot: int) -> void:
 	leave_player(slot)
+
+
+static func resolve_durability_scale(raw: Variant) -> float:
+	if raw is String or raw is StringName:
+		var key := String(raw).strip_edges().to_lower()
+		match key:
+			"off", "none", "disabled":
+				return 0.0
+			"light", "low":
+				return 0.4
+			"full", "normal", "standard":
+				return 1.0
+			_:
+				if key.is_valid_float():
+					return clampf(key.to_float(), 0.0, 3.0)
+				return 1.0
+	if CraftingData.is_finite_number(raw):
+		return clampf(float(raw), 0.0, 3.0)
+	return 1.0
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("crafting.promoted_cap"):
+		var cap_v: Variant = overrides["crafting.promoted_cap"]
+		if CraftingData.is_finite_number(cap_v):
+			promoted_cap = clampi(int(cap_v), 16, 256)
+			for sk: Variant in _slots:
+				var st: Dictionary = _slots[sk]
+				var plist: Array = st["promoted_item_ids"]
+				while plist.size() > promoted_cap:
+					var demote_id := int(plist.pop_front())
+					var old_it: ItemModel = (st["items"] as Dictionary).get(demote_id, null)
+					if old_it != null:
+						old_it.promoted = false
+	if overrides.has("crafting.discovery"):
+		var mode := String(overrides["crafting.discovery"]).strip_edges().to_lower()
+		if mode in ["open", "journal", "hidden"]:
+			default_discovery_mode = mode
+			for sk: Variant in _slots:
+				var st: Dictionary = _slots[sk]
+				var kn: Dictionary = st["knowledge"]
+				kn["discovery_mode"] = mode
+	if overrides.has("crafting.variance"):
+		var vv: Variant = overrides["crafting.variance"]
+		if CraftingData.is_finite_number(vv):
+			default_variance_knob = clampf(float(vv), 0.0, 2.0)
+	if overrides.has("crafting.power_cap"):
+		var pv: Variant = overrides["crafting.power_cap"]
+		if CraftingData.is_finite_number(pv):
+			default_power_cap = clampf(float(pv), 0.7, 1.3)
+	if overrides.has("crafting.max_quirks"):
+		var qv: Variant = overrides["crafting.max_quirks"]
+		if CraftingData.is_finite_number(qv):
+			default_max_quirks = clampi(int(qv), 0, 2)
+	if overrides.has("crafting.cold_short"):
+		default_cold_short = bool(overrides["crafting.cold_short"])
+	if overrides.has("crafting.buff_strength"):
+		var bv: Variant = overrides["crafting.buff_strength"]
+		if CraftingData.is_finite_number(bv):
+			default_buff_strength = clampf(float(bv), 0.0, 2.0)
+	if overrides.has("crafting.spoilage"):
+		var sv: Variant = overrides["crafting.spoilage"]
+		if CraftingData.is_finite_number(sv):
+			default_spoilage_knob = clampf(float(sv), 0.0, 3.0)
+	if overrides.has("combat.durability"):
+		durability_wear_scale = resolve_durability_scale(overrides["combat.durability"])
+	if overrides.has("crafting.station_required"):
+		knob_station_required = bool(overrides["crafting.station_required"])
+	if overrides.has("crafting.settlement_item_cap"):
+		var scap_v: Variant = overrides["crafting.settlement_item_cap"]
+		if CraftingData.is_finite_number(scap_v):
+			knob_settlement_item_cap = clampi(int(scap_v), 0, 32)
+			_enforce_all_settlement_item_caps()
+	if overrides.has("crafting.regional_spread"):
+		var rs_v: Variant = overrides["crafting.regional_spread"]
+		if CraftingData.is_finite_number(rs_v):
+			knob_regional_spread = clampf(float(rs_v), 0.0, 2.0)
+	if overrides.has("crafting.resource_personality"):
+		var rp_v: Variant = overrides["crafting.resource_personality"]
+		if CraftingData.is_finite_number(rp_v):
+			knob_resource_personality = clampf(float(rp_v), 0.0, 2.0)
+	if overrides.has("crafting.lore_density"):
+		var ld_v: Variant = overrides["crafting.lore_density"]
+		if CraftingData.is_finite_number(ld_v):
+			knob_lore_density = clampf(float(ld_v), 0.0, 3.0)
+	if overrides.has("rng.salt.cnt"):
+		rng_salt_cnt = RealmRng.sanitize_salt(overrides["rng.salt.cnt"])
+	if overrides.has("rng.salt.crf"):
+		rng_salt_crf = RealmRng.sanitize_salt(overrides["rng.salt.crf"])
+
+
+func compute_regional_profile_delta(base_delta: float) -> float:
+	if not is_finite(base_delta):
+		return 0.0
+	var scale := clampf(knob_regional_spread, 0.0, 2.0)
+	if scale <= 0.0:
+		return 0.0
+	if is_equal_approx(scale, 1.0):
+		return base_delta
+	return base_delta * scale
+
+
+func scale_resource_trait_nudge(base_nudge: float) -> float:
+	if not is_finite(base_nudge):
+		return 0.0
+	var scale := clampf(knob_resource_personality, 0.0, 2.0)
+	if scale <= 0.0:
+		return 0.0
+	if is_equal_approx(scale, 1.0):
+		return base_nudge
+	return base_nudge * scale
+
+
+func effective_craft_lore_yield(base_count: int) -> int:
+	if base_count <= 0:
+		return 0
+	var scale := clampf(knob_lore_density, 0.0, 3.0)
+	if scale <= 0.0:
+		return 0
+	if is_equal_approx(scale, 1.0):
+		return base_count
+	return maxi(0, int(round(float(base_count) * scale)))
+
+
+func check_station_available(required_station: String, station_present: bool = true) -> Dictionary:
+	var req := required_station.strip_edges()
+	if not knob_station_required:
+		return {"ok": true, "relaxed": true, "required_station": req}
+	if not station_present and not req.is_empty():
+		return {"ok": false, "error": "station_required", "required_station": req}
+	return {"ok": true, "relaxed": false, "required_station": req}
+
+
+func _enforce_station_requirement(domain: String, args: Dictionary, spec: Dictionary) -> Dictionary:
+	var default_st := "st.forge" if domain == "forge" else ("st.kitchen" if domain == "cook" else "st.alembic")
+	var station_present := bool(args.get("station_present", true))
+	var req_station := ""
+	if domain == "forge":
+		var proc_v: Variant = spec.get("process", {})
+		var proc: Dictionary = proc_v if proc_v is Dictionary else {}
+		req_station = String(args.get("required_station", proc.get("station", default_st))).strip_edges()
+		if not knob_station_required and (req_station.is_empty() or req_station == "none"):
+			proc["station"] = default_st
+			spec["process"] = proc
+	else:
+		req_station = String(args.get("required_station", spec.get("station", default_st))).strip_edges()
+		if not knob_station_required and (req_station.is_empty() or req_station == "none"):
+			spec["station"] = default_st
+	if knob_station_required:
+		if req_station.is_empty() or req_station == "none":
+			return {"ok": false, "error": "station_required", "required_station": default_st}
+		if not station_present:
+			return {"ok": false, "error": "station_required", "required_station": req_station}
+	return {"ok": true, "required_station": req_station}
+
+
+func promote_settlement_item(settlement_id: int, item_id: int) -> Dictionary:
+	if settlement_id <= 0 or item_id == 0:
+		return {"ok": false, "error": "invalid_settlement_or_item"}
+	var cap := clampi(knob_settlement_item_cap, 0, 32)
+	var plist: Array = _settlement_promoted_items.get(settlement_id, [])
+	var demoted: Array[int] = []
+	if cap <= 0:
+		while not plist.is_empty():
+			var old_id := int(plist.pop_front())
+			demoted.append(old_id)
+			_demote_item_if_present(old_id)
+		_settlement_promoted_items[settlement_id] = plist
+		_demote_item_if_present(item_id)
+		return {
+			"ok": true,
+			"promoted": false,
+			"capped": true,
+			"settlement_id": settlement_id,
+			"item_id": item_id,
+			"cap": 0,
+			"count": 0,
+			"demoted_ids": demoted,
+		}
+	var existing_idx := plist.find(item_id)
+	if existing_idx >= 0:
+		plist.remove_at(existing_idx)
+	plist.append(item_id)
+	while plist.size() > cap:
+		var old_id := int(plist.pop_front())
+		demoted.append(old_id)
+		_demote_item_if_present(old_id)
+	_settlement_promoted_items[settlement_id] = plist
+	return {
+		"ok": true,
+		"promoted": true,
+		"capped": not demoted.is_empty(),
+		"settlement_id": settlement_id,
+		"item_id": item_id,
+		"cap": cap,
+		"count": plist.size(),
+		"demoted_ids": demoted,
+	}
+
+
+func get_settlement_promoted_items(settlement_id: int) -> Array[int]:
+	var out: Array[int] = []
+	if _settlement_promoted_items.has(settlement_id):
+		for iid_v: Variant in (_settlement_promoted_items[settlement_id] as Array):
+			out.append(int(iid_v))
+	return out
+
+
+func settlement_promoted_count(settlement_id: int) -> int:
+	if not _settlement_promoted_items.has(settlement_id):
+		return 0
+	return (_settlement_promoted_items[settlement_id] as Array).size()
+
+
+func _enforce_all_settlement_item_caps() -> void:
+	var cap := clampi(knob_settlement_item_cap, 0, 32)
+	var sids := _settlement_promoted_items.keys()
+	sids.sort()
+	for sid_v: Variant in sids:
+		var plist: Array = _settlement_promoted_items[sid_v]
+		while plist.size() > cap:
+			var old_id := int(plist.pop_front())
+			_demote_item_if_present(old_id)
+
+
+func _demote_item_if_present(iid: int) -> void:
+	for sk: Variant in _slots:
+		var st: Dictionary = _slots[sk]
+		var it: ItemModel = (st["items"] as Dictionary).get(iid, null)
+		if it != null:
+			it.promoted = false
+
+
+func compute_item_freshness(
+	item: ItemModel,
+	elapsed_days: float,
+	ambient_c: float = 15.0,
+	container_key: String = "open",
+	spoilage_override: float = -1.0
+) -> Dictionary:
+	if item == null:
+		return {"ok": false, "error": "null_item"}
+	var spoil_days := float(item.craft_profile.get("spoil_days", item.craft_profile.get("shelf_life_days", 7.0)))
+	var eff_spoil := clampf(spoilage_override, 0.0, 3.0) if spoilage_override >= 0.0 else default_spoilage_knob
+	return CraftProfile.compute_freshness(data, spoil_days, elapsed_days, ambient_c, container_key, eff_spoil)
 
 
 ## Decode the minting slot & per-slot sequence number from a minted 64-bit item_id.
@@ -163,7 +426,7 @@ func join_player(
 		"load_frac": 0.0,
 		"promoted_item_ids": [],
 		"knowledge": {
-			"discovery_mode": "journal",
+			"discovery_mode": default_discovery_mode,
 			"material_axes": {},
 			"craft_counts": {},
 			"known_patterns": [],
@@ -343,14 +606,44 @@ func _alloc_item_id(player_slot: int) -> int:
 
 func _cmd_forge_item(player_slot: int, st: Dictionary, args: Dictionary) -> Dictionary:
 	var spec: Dictionary = args.duplicate(true)
-	spec["world_seed"] = world_seed
+	var st_chk := _enforce_station_requirement("forge", args, spec)
+	if not bool(st_chk["ok"]):
+		return st_chk
+	spec["world_seed"] = RealmRng.salt_seed(world_seed, rng_salt_crf)
 	spec["crafter_id"] = int(st["person_id"])
 	spec["craft_serial"] = int(st["craft_serial"]) + 1
 	if not spec.has("culture"):
 		spec["culture"] = String(st["culture"])
+	if not spec.has("variance_knob"):
+		spec["variance_knob"] = default_variance_knob
+	if not spec.has("power_cap"):
+		spec["power_cap"] = default_power_cap
+	if not spec.has("max_quirks"):
+		spec["max_quirks"] = default_max_quirks
+	var allow_cold_short := bool(args.get("cold_short", args.get("allow_cold_short", default_cold_short)))
 	var prof := CraftProfile.derive_forge(data, spec)
 	if not prof.ok:
 		return {"ok": false, "error": "; ".join(prof.get("errors", ["forge failed"]))}
+	if not allow_cold_short:
+		var elig_out: Array[String] = []
+		for qv: Variant in (prof.get("quirks_eligible", []) as Array):
+			var qs := String(qv)
+			if qs != "cold_short":
+				elig_out.append(qs)
+		var eff_max_q := clampi(int(spec.get("max_quirks", default_max_quirks)), 0, 2)
+		var chosen_out: Array[String] = []
+		var used_excl: Dictionary = {}
+		for qid: String in elig_out:
+			if chosen_out.size() >= eff_max_q:
+				break
+			var grp := String((data.quirks.get(qid, {}) as Dictionary).get("group", ""))
+			if grp == "sanctity" and used_excl.has(grp):
+				continue
+			chosen_out.append(qid)
+			if grp == "sanctity":
+				used_excl[grp] = true
+		prof["quirks_eligible"] = elig_out
+		prof["quirks"] = chosen_out
 
 	st["craft_serial"] = int(st["craft_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
@@ -371,16 +664,28 @@ func _cmd_forge_item(player_slot: int, st: Dictionary, args: Dictionary) -> Dict
 
 func _cmd_cook_dish(player_slot: int, st: Dictionary, args: Dictionary) -> Dictionary:
 	var spec: Dictionary = args.duplicate(true)
+	var st_chk := _enforce_station_requirement("cook", args, spec)
+	if not bool(st_chk["ok"]):
+		return st_chk
 	if not spec.has("eater_culture"):
 		spec["eater_culture"] = String(st["culture"])
+	if not spec.has("buff_strength"):
+		spec["buff_strength"] = default_buff_strength
+	var spoil_knob := clampf(float(args.get("spoilage_knob", default_spoilage_knob)), 0.0, 3.0)
 	var prof := CraftProfile.derive_cook(data, spec)
 	if not prof.ok:
 		return {"ok": false, "error": "; ".join(prof.get("errors", ["cook failed"]))}
+	if not is_equal_approx(spoil_knob, 1.0):
+		if spoil_knob <= 0.0:
+			prof["spoil_days"] = 99999.0
+		else:
+			prof["spoil_days"] = clampf(round((float(prof.get("spoil_days", 2.0)) / spoil_knob) * 10.0) / 10.0, 0.5, 99999.0)
 
 	st["meal_serial"] = int(st["meal_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
+	var crf_seed := RealmRng.salt_seed(world_seed, rng_salt_crf)
 	var item := ItemModel.create_cooked(data, iid, spec, prof, {
-		"world_seed": world_seed,
+		"world_seed": crf_seed,
 		"maker_id": int(st["person_id"]),
 		"maker_name": String(st["name"]),
 		"origin_settlement": String(args.get("settlement", st["settlement"])),
@@ -397,14 +702,24 @@ func _cmd_cook_dish(player_slot: int, st: Dictionary, args: Dictionary) -> Dicti
 
 func _cmd_brew_potion(player_slot: int, st: Dictionary, args: Dictionary) -> Dictionary:
 	var spec: Dictionary = args.duplicate(true)
+	var st_chk := _enforce_station_requirement("alchemy", args, spec)
+	if not bool(st_chk["ok"]):
+		return st_chk
+	var spoil_knob := clampf(float(args.get("spoilage_knob", default_spoilage_knob)), 0.0, 3.0)
 	var prof := CraftProfile.derive_alchemy(data, spec)
 	if not prof.ok:
 		return {"ok": false, "error": "; ".join(prof.get("errors", ["alchemy failed"]))}
+	if not is_equal_approx(spoil_knob, 1.0):
+		if spoil_knob <= 0.0:
+			prof["shelf_life_days"] = 99999
+		else:
+			prof["shelf_life_days"] = clampi(int(round(float(prof.get("shelf_life_days", 90)) / spoil_knob)), 1, 99999)
 
 	st["craft_serial"] = int(st["craft_serial"]) + 1
 	var iid := _alloc_item_id(player_slot)
+	var crf_seed := RealmRng.salt_seed(world_seed, rng_salt_crf)
 	var item := ItemModel.create_alchemical(data, iid, spec, prof, {
-		"world_seed": world_seed,
+		"world_seed": crf_seed,
 		"maker_id": int(st["person_id"]),
 		"maker_name": String(st["name"]),
 		"origin_settlement": String(args.get("settlement", st["settlement"])),
@@ -428,7 +743,8 @@ func _cmd_add_loot_hoard(player_slot: int, st: Dictionary, args: Dictionary) -> 
 		return {"ok": false, "error": "invalid loot_richness %s" % str(rich_v)}
 	var cur_seq := int(st.get("next_item_seq", 1))
 	var preview_id_base := (RealmRng.draw_u64(world_seed, player_slot + 1, RealmRng.STREAM_SYS_ID_SALT, cur_seq, lair_id) & 0x0000ffffffffffff)
-	var rolled := LootRoller.roll_hoard(data, hoard_id, world_seed, lair_id, biome,
+	var cnt_seed := RealmRng.salt_seed(world_seed, rng_salt_cnt)
+	var rolled := LootRoller.roll_hoard(data, hoard_id, cnt_seed, lair_id, biome,
 			String(args.get("origin_settlement", st["settlement"])), current_year, current_tick, {
 				"loot_richness": float(rich_v),
 				"looter_id": int(st["person_id"]),
@@ -588,11 +904,25 @@ func _remove_item_from_all_containers(st: Dictionary, iid: int) -> bool:
 
 func _cmd_wear_item(st: Dictionary, args: Dictionary) -> Dictionary:
 	var iid := int(args.get("item_id", 0))
-	var hits := int(args.get("hits_lost", 0))
+	var raw_hits := int(args.get("hits_lost", 0))
 	var it: ItemModel = (st["items"] as Dictionary).get(iid, null)
 	if it == null:
 		return {"ok": false, "error": "item %d not found" % iid}
-	return it.apply_wear(hits, current_tick, current_year, int(st["person_id"]), String(st["name"]),
+	if raw_hits <= 0:
+		return it.apply_wear(raw_hits, current_tick, current_year, int(st["person_id"]), String(st["name"]),
+				String(args.get("place", st["settlement"])), String(args.get("details", "")))
+	var wear_scale := resolve_durability_scale(args["durability_scale"]) if args.has("durability_scale") else durability_wear_scale
+	if wear_scale <= 0.0:
+		var cur_state := String(it.condition.get("state", "sound"))
+		return {
+			"ok": true,
+			"prev_state": cur_state,
+			"state": cur_state,
+			"durability_hits": int(it.condition.get("durability_hits", 0)),
+			"wear_skipped": true,
+		}
+	var eff_hits := raw_hits if is_equal_approx(wear_scale, 1.0) else maxi(1, int(round(float(raw_hits) * wear_scale)))
+	return it.apply_wear(eff_hits, current_tick, current_year, int(st["person_id"]), String(st["name"]),
 			String(args.get("place", st["settlement"])), String(args.get("details", "")))
 
 
@@ -1161,16 +1491,35 @@ func to_save_dict() -> Dictionary:
 	for k: Variant in keys:
 		var sl := int(k)
 		slots_ser[str(sl)] = to_slot_save_dict(sl)
-	return {
+	var sprom_ser: Dictionary = {}
+	var sids := _settlement_promoted_items.keys()
+	sids.sort()
+	for sid_v: Variant in sids:
+		var sid_i := int(sid_v)
+		var arr_out: Array = []
+		for pid_v: Variant in (_settlement_promoted_items[sid_v] as Array):
+			arr_out.append(int(pid_v))
+		sprom_ser[RealmRng.to_hex64(sid_i)] = arr_out
+	var out := {
 		"format": SCHEMA_FORMAT,
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
 		"current_tick": current_tick,
 		"current_year": current_year,
 		"promoted_cap": promoted_cap,
+		"station_required": knob_station_required,
+		"settlement_item_cap": knob_settlement_item_cap,
+		"settlement_promoted_items": sprom_ser,
 		"slots": slots_ser,
 		"command_log": command_log.duplicate(true),
 	}
+	if not is_equal_approx(knob_regional_spread, 1.0):
+		out["regional_spread"] = knob_regional_spread
+	if not is_equal_approx(knob_resource_personality, 1.0):
+		out["resource_personality"] = knob_resource_personality
+	if not is_equal_approx(knob_lore_density, 1.0):
+		out["lore_density"] = knob_lore_density
+	return out
 
 
 ## In-place restore from a `to_save_dict()` dictionary.
@@ -1244,10 +1593,48 @@ func _apply_full_dict(snap: Dictionary, verify_checksum: bool) -> Dictionary:
 			return {"ok": false, "error": String(parsed["error"])}
 		staged_slots[sl_num] = parsed["slot_state"]
 
+	var scap_v: Variant = snap.get("settlement_item_cap", 8)
+	if not CraftingData.is_finite_number(scap_v) or int(scap_v) < 0 or int(scap_v) > 32:
+		return {"ok": false, "error": "invalid settlement_item_cap in snapshot"}
+
+	var staged_sprom: Dictionary = {}
+	var sprom_v: Variant = snap.get("settlement_promoted_items", {})
+	if not (sprom_v is Dictionary):
+		return {"ok": false, "error": "settlement_promoted_items must be a Dictionary"}
+	for spk: Variant in (sprom_v as Dictionary):
+		var spk_s := String(spk)
+		var p_sid := RealmRng.from_hex64(spk_s)
+		var sid_num := 0
+		if bool(p_sid["ok"]):
+			sid_num = int(p_sid["value"])
+		elif spk_s.is_valid_int():
+			sid_num = spk_s.to_int()
+		else:
+			return {"ok": false, "error": "invalid settlement_promoted_items key '%s'" % spk_s}
+		var arr_v: Variant = (sprom_v as Dictionary)[spk]
+		if not (arr_v is Array):
+			return {"ok": false, "error": "settlement_promoted_items entry must be Array"}
+		var clean_arr: Array = []
+		for raw_pid: Variant in (arr_v as Array):
+			var p_pid := _decode_i64_entry(raw_pid)
+			if not bool(p_pid["ok"]):
+				return {"ok": false, "error": "corrupted settlement_promoted_items item_id"}
+			clean_arr.append(int(p_pid["value"]))
+		staged_sprom[sid_num] = clean_arr
+
 	world_seed = int(snap.get("world_seed", 1))
 	current_year = int(snap.get("current_year", 100))
 	current_tick = int(snap.get("current_tick", 0))
 	promoted_cap = int(cap_v)
+	knob_station_required = bool(snap.get("station_required", true))
+	knob_settlement_item_cap = clampi(int(scap_v), 0, 32)
+	var rs_in: Variant = snap.get("regional_spread", 1.0)
+	knob_regional_spread = clampf(float(rs_in), 0.0, 2.0) if CraftingData.is_finite_number(rs_in) else 1.0
+	var rp_in: Variant = snap.get("resource_personality", 1.0)
+	knob_resource_personality = clampf(float(rp_in), 0.0, 2.0) if CraftingData.is_finite_number(rp_in) else 1.0
+	var ld_in: Variant = snap.get("lore_density", 1.0)
+	knob_lore_density = clampf(float(ld_in), 0.0, 3.0) if CraftingData.is_finite_number(ld_in) else 1.0
+	_settlement_promoted_items = staged_sprom
 	command_log = staged_log
 	_slots = staged_slots
 

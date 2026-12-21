@@ -15,6 +15,7 @@ signal deed_recorded(rec: Dictionary)
 signal caption(text: String, kind: String)
 
 const People := preload("res://people/valley_people.gd")
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const Judge := preload("res://people/deed_judge.gd")
 const E := preload("res://people/people_enums.gd")
@@ -71,11 +72,22 @@ func ensure() -> Object:
 	if store != null:
 		return store
 	store_seed = int(session.get(&"world_seed")) if session != null else 1
-	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick())
+	store = People.build(store_seed * 7919 + 0x7A11, chronicle_tick(), _JourneyKnobs.overrides_of(session))   # the journey's knobs (c-config)
 	dialogue = Svc.new(store)
 	dialogue.coin_word = COIN_WORD
+	dialogue.price_board_fn = Callable(self, &"dialogue_prices")   # lane M: the Prices topic reads the live board
 	barks = Barks.new(store)
+	update_town_pressure()
+	store.town_mood = int(store.town_pressure) * 10   # a journey that starts mid-crisis opens on a town already feeling it
 	return store
+
+
+## The Prices topic's board: the active settlement's Chronicle prices and its neighbours (ValleyEconomyNews).
+func dialogue_prices() -> Dictionary:
+	var s: Object = session
+	if s == null or not (s is ValleySession) or s.get(&"chronicle") == null:
+		return {}
+	return ValleyEconomyNews.new(s as ValleySession).dialogue_prices()
 
 
 ## The player's Person in Belorgard's store for `slot` (joined on first use).
@@ -114,6 +126,7 @@ func sync() -> void:
 		return
 	if target <= int(store.tick):
 		return
+	update_town_pressure()
 	var floor_tick := target - MAX_CATCHUP_DAYS * 1440
 	if int(store.tick) < floor_tick:
 		store.advance_ticks(0)
@@ -121,6 +134,30 @@ func sync() -> void:
 	store.advance_to(target)
 	for sl: int in slots:
 		reconcile_purse(sl)
+
+
+## Sets the people's town pressure from the Chronicle's own settlement (docs/VISION.md section 2.1): a siege, famine,
+## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
+## Returns the TownPressure result, or {} with no Chronicle.
+func update_town_pressure() -> Dictionary:
+	if store == null or session == null or session.get(&"chronicle") == null:
+		return {}
+	var sid := int(session.get(&"active_settlement_id"))
+	var row := {}
+	for s_v: Variant in session.chronicle.call(&"get_settlements"):
+		if s_v is Dictionary and (sid == 0 or int((s_v as Dictionary).get("id", 0)) == sid):
+			row = s_v
+			break
+	if row.is_empty():
+		return {}
+	var at_war := false
+	var owner := int(row.get("owner", 0))
+	if owner != 0:
+		at_war = int((session.chronicle.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
+	var tp := TownPressure.from_settlement(row, at_war)
+	store.town_pressure = int(tp.value)
+	store.town_reasons = (tp.reasons as Array).duplicate()
+	return tp
 
 
 ## Advances the Chronicle `days` days and syncs every surface (prices, quests, map, the people). The headless stand-in
@@ -208,18 +245,38 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 	reconcile_purse(slot)                       # coin the deed moved (a theft, a gift) lands in the one purse
 	var ev_id := _last_deed_event(agent, E.deed_kind(kind))
 	barks.on_deed(d)
-	var told := String(opts.get("report_to", ""))
-	if told != "" and ev_id != 0:
-		var to_id := int(store.person_by_key(StringName(told)))
-		if to_id != 0 and store.info_row(to_id, ev_id).is_empty():
-			store.learn_fact(to_id, ev_id, agent, 220, 0)
-			store.advance_ticks(0)
-			# Told openly to the watch, it is no secret any more: the town may talk of it.
-			var ev: Dictionary = store.events[ev_id]
-			ev.flags = (int(ev.flags) & ~E.E_SECRET) | E.E_WITNESSED
-			store._touch("events", ev_id)
-	var ch_res := {}
+	_tell(String(opts.get("report_to", "")), ev_id, agent)
 	var ch_kind := String(opts.get("chronicle", ""))
+	var ch_res := _chronicle_deed(slot, ch_kind, opts, ev_id)
+	var rec := {
+		"ok": true, "slot": slot, "kind": String(kind), "subkind": String(opts.get("subkind", "")), "agent": agent,
+		"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "place": place, "pos": pos,
+		"tick": int(store.tick), "chronicle": ch_kind, "chronicle_ok": bool(ch_res.get("ok", ch_kind == "")),
+		"chronicle_result": ch_res,
+	}
+	log.append(rec)
+	deed_recorded.emit(rec)
+	return rec
+
+
+## `told_key` (a Person key) hears of event `ev_id` from `teller` at once: told openly, it is no secret any more.
+func _tell(told_key: String, ev_id: int, teller: int) -> void:
+	if told_key == "" or ev_id == 0:
+		return
+	var to_id := int(store.person_by_key(StringName(told_key)))
+	if to_id != 0 and store.info_row(to_id, ev_id).is_empty():
+		store.learn_fact(to_id, ev_id, teller, 220, 0)
+		store.advance_ticks(0)
+		# Told openly to the watch, it is no secret any more: the town may talk of it.
+		var ev: Dictionary = store.events[ev_id]
+		ev.flags = (int(ev.flags) & ~E.E_SECRET) | E.E_WITNESSED
+		store._touch("events", ev_id)
+
+
+## The Chronicle half of a signature deed (`ch_kind`, one of ValleySession.perform_deed's kinds) for `slot`, with no
+## time skip, and its consequence record. {} when `ch_kind` is "".
+func _chronicle_deed(slot: int, ch_kind: String, opts: Dictionary, ev_id: int) -> Dictionary:
+	var ch_res := {}
 	if ch_kind != "" and session != null:
 		var popts := {"advance_days": 0}
 		if opts.has("settlement_id"):
@@ -234,24 +291,20 @@ func record(slot: int, kind: StringName, opts: Dictionary = {}) -> Dictionary:
 		var prev_skip: bool = bool(qd.get(&"skip_settled_closed")) if qd != null and (&"skip_settled_closed" in qd) else false
 		if qd != null and (&"skip_settled_closed" in qd):
 			qd.set(&"skip_settled_closed", true)
+		var csid := ValleyDeedConsequences.deed_settlement(session, slot, popts)
+		var before := ValleyDeedConsequences.snapshot(session, csid)
 		ch_res = session.perform_deed(slot, ch_kind, popts)
 		if bool(ch_res.get("ok", false)):
 			# The Chronicle applies a deed at its next tick: one minute on, the world has taken it in.
 			session.chronicle.call(&"run_to_tick", chronicle_tick() + 1)
 			session.sync_all()
 			sync()
+			# What it did, in the Chronicle's numbers (docs/cloud/m/DEEDS.md): the Worldline page and the town's talk.
+			ch_res["consequences"] = ValleyDeedConsequences.note(session, slot, ch_kind, csid, before, ev_id)
 		if qd != null and (&"skip_settled_closed" in qd):
 			qd.set(&"skip_settled_closed", prev_skip)
 		_granary_cache.clear()
-	var rec := {
-		"ok": true, "slot": slot, "kind": String(kind), "subkind": String(opts.get("subkind", "")), "agent": agent,
-		"victim": victim, "witnesses": wit.duplicate(), "event": ev_id, "place": place, "pos": pos,
-		"tick": int(store.tick), "chronicle": ch_kind, "chronicle_ok": bool(ch_res.get("ok", ch_kind == "")),
-		"chronicle_result": ch_res,
-	}
-	log.append(rec)
-	deed_recorded.emit(rec)
-	return rec
+	return ch_res
 
 
 func _last_deed_event(agent: int, deed_kind: int) -> int:
@@ -334,6 +387,50 @@ func bandit_slain(slot: int, combat_id: String, pos: Vector3, observers: Array =
 		store._touch("persons", victim)
 	if captain:
 		caption.emit("Gorm Ironhand, captain of the crag, is dead.", "deed")
+	return rec
+
+
+## Whether the crag captain still lives in Belorgard's store (his Person; true when he has none yet).
+func captain_alive() -> bool:
+	ensure()
+	var cid := int(store.person_by_key(StringName(CAPTAIN_KEY)))
+	return cid == 0 or (int(store.persons[cid].flags) & E.P_ALIVE) != 0
+
+
+## The crag captain killed by one of `slot`'s war band (ValleyWarBand._on_ally_hit): the band already journaled the
+## Kill deed with the member's Person (`agent`) as agent; this is the rest of the M4 deed, for the band's leader's slot:
+## the leader reports it to the watch captain, and the Chronicle's DEED_KILL_BANDIT_CAPTAIN (the captain quest, the
+## cleared road, the consequence record) is done for `slot`. The deed_history entry names the member as agent.
+## Call it only when the captain was alive before the blow (captain_alive()).
+func band_slew_captain(slot: int, agent: int, pos: Vector3, member_id: String = "") -> Dictionary:
+	ensure()
+	sync()
+	var leader := join_slot(slot)
+	var victim := int(store.person_by_key(StringName(CAPTAIN_KEY)))
+	if victim != 0 and store.persons.has(victim) and (int(store.persons[victim].flags) & E.P_ALIVE) != 0:
+		store.persons[victim].flags = int(store.persons[victim].flags) & ~E.P_ALIVE
+		store.persons[victim].death_tick = int(store.tick)
+		store._touch("persons", victim)
+	var ev_id := _last_deed_event(agent, E.deed_kind(&"Kill")) if agent != 0 else 0
+	_tell(WATCH_CAPTAIN_KEY, ev_id, leader)
+	var ch_res := _chronicle_deed(slot, "kill_bandit_captain", {}, ev_id)
+	if bool(ch_res.get("ok", false)) and session != null:
+		for i in range(session.deed_history.size() - 1, -1, -1):
+			var dh: Dictionary = session.deed_history[i]
+			if int(dh.get("player_slot", -1)) == slot and String(dh.get("deed", "")) == "kill_bandit_captain":
+				dh["agent_person"] = agent
+				dh["by_band_member"] = member_id
+				break
+	var place := int(store.place_by_key(&"crag"))
+	var rec := {
+		"ok": true, "slot": slot, "kind": "Kill", "subkind": "bandit_captain", "agent": agent, "leader": leader,
+		"by_band_member": member_id, "victim": victim, "witnesses": [], "event": ev_id,
+		"place": place if place != 0 else int(store.venue), "pos": pos, "tick": int(store.tick),
+		"chronicle": "kill_bandit_captain", "chronicle_ok": bool(ch_res.get("ok", false)), "chronicle_result": ch_res,
+	}
+	log.append(rec)
+	deed_recorded.emit(rec)
+	caption.emit("Gorm Ironhand, captain of the crag, is dead: your war band cut him down.", "deed")
 	return rec
 
 

@@ -10,6 +10,8 @@ extends RefCounted
 const _QuestData = preload("res://quests/quest_data.gd")
 const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
+const _QuestNames = preload("res://quests/quest_names.gd")  # tavern/rival/given names: theme data
+const _ThemeData = preload("res://themes/theme_data.gd")
 const _Rng = preload("res://core/rng.gd")
 const _NoticeFeed = preload("res://core/notice_feed.gd")
 
@@ -18,28 +20,6 @@ const TICKS_PER_DAY := _ChronicleFormat.TICKS_PER_DAY
 const TICKS_PER_MONTH := _ChronicleFormat.TICKS_PER_MONTH
 const TICKS_PER_YEAR := _ChronicleFormat.TICKS_PER_YEAR
 
-const MONTH_NAMES: Array[String] = _ChronicleFormat.MONTH_NAMES
-
-const TAVERN_NAMES: Array[String] = [
-	"The Hearth & Barrel", "The Crooked Lantern", "The Millwheel Inn",
-	"The Sunken Flagon", "The Copper Kettle", "The Red Goose"
-]
-
-const RIVAL_NAMES: Array[String] = [
-	"Aldric Longstride", "Maren Ironhand", "Bram Quickblade",
-	"Hilda Greycloak", "Tovin Redspear", "Sera Thornhill"
-]
-
-const MALE_GIVEN_NAMES: Array[String] = [
-	"Aldric", "Cedric", "Fulk", "Hamon", "Jory", "Leofric", "Njal", "Odo",
-	"Sigurd", "Ulf", "Yvain", "Ansel", "Corwin", "Emeric", "Frey", "Godric",
-	"Ivo", "Osric", "Aldwin", "Bram", "Alden", "Tovin", "Hal"
-]
-
-const FEMALE_GIVEN_NAMES: Array[String] = [
-	"Brana", "Dagna", "Edda", "Gisla", "Isolde", "Katla", "Maud", "Petra",
-	"Ragna", "Thora", "Bertha", "Delia", "Hilde", "Juta", "Maren", "Hilda", "Sera"
-]
 
 const DEED_ACTION_TO_NOTICE := {
 	"DEED_BURN_BUILDING": "Arson",
@@ -61,74 +41,11 @@ const SITUATION_DEFAULT_DEED := {
 	"missing_person": "Rescue",
 }
 
-const COMPLICATION_TITLES := {
-	"shortage:feud": "Accusations of Hoarding",
-	"shortage:heresy": "Doomsday Preacher",
-	"shortage:threat": "Desperate Brigands",
-	"feud:debt": "Hired Muscle on Credit",
-	"feud:threat": "Sellswords Gone Rogue",
-	"feud:missing_person": "Runaway Heirs",
-	"threat:missing_person": "Taken in the Raid",
-	"threat:plot_forming": "Hidden Patron",
-	"threat:shortage": "Raided Stores",
-	"debt:feud": "Bitter Seizure",
-	"debt:missing_person": "Debtor in Flight",
-	"debt:lost_item": "Heirloom Sold On",
-	"missing_person:threat": "Tracks to a Lair",
-	"missing_person:feud": "Elopement & Bad Blood",
-	"missing_person:heresy": "Chalk on the Lintel",
-	"caravan_missing:threat": "Raiders Holding the Road",
-	"caravan_missing:shortage": "Empty Market Stalls",
-	"caravan_missing:debt": "Creditors at the Gate",
-}
-
-const COMPLICATION_PROSE := {
-	"shortage:feud": "Hungry households in #place# accuse the local merchants of hoarding #good#, and tempers are flaring in the market.",
-	"shortage:heresy": "A wandering preacher in #place# declares the empty stores are heaven's judgment, drawing a restless crowd.",
-	"shortage:threat": "Desperate folk driven out by the shortage have set up a brigand camp along the road outside #place#.",
-	"feud:debt": "One of the feuding houses in #place# has fallen deep into debt to hire armed kinsmen.",
-	"feud:threat": "The hired blades brought into #place# for the feud have begun preying on travellers along the road.",
-	"feud:missing_person": "A child of one feuding house has vanished from #place# — folk whisper they slipped away with kin from the rival hearth.",
-	"threat:missing_person": "During the latest raid near #place#, the attackers carried off a local townsfolk into the hills.",
-	"threat:plot_forming": "Captured supplies bear a lordly wax seal — someone of high rank is secretly funding the raiders troubling #place#.",
-	"threat:shortage": "Raiders struck the outlying barns and herds of #place#, leaving the town's stores dangerously thin.",
-	"debt:feud": "Bailiffs moving to seize collateral in #place# have turned a ledger dispute into open hostility between two households.",
-	"debt:missing_person": "Pressed past endurance by creditors, #debtor# has slipped out of #place# under cover of night.",
-	"debt:lost_item": "The pawned heirloom pledged in #place# has already been sold on to a passing pedlar.",
-	"missing_person:threat": "Lantern searchers outside #place# found fresh tracks leading straight toward a hostile camp beyond the ridge.",
-	"missing_person:feud": "Rumour spreads through #place# that #subject# fled willingly with a rival's kin, sparking bitter accusations between both families.",
-	"missing_person:heresy": "Strange chalk marks left near #subject#'s threshold point toward a secretive gathering outside #place#.",
-	"caravan_missing:threat": "The highwaymen who took #giver#'s wagons have entrenched themselves along the #origin# road, threatening all traffic to #goal#.",
-	"caravan_missing:shortage": "With #giver#'s cargo of #good# overdue from #origin#, market stalls in #goal# are beginning to run dry.",
-	"caravan_missing:debt": "With the wagons still unaccounted for, #giver#'s creditors in #goal# are pressing hard for repayment.",
-}
-
-const FALLBACK_BEAT_PROSE := {
-	"sympathetic_target.hook": "Smoke rises above the trees near #place#, and the watch warns that raiders are watching the road.",
-	"cursed_item.choice": "You weigh what to do with the blighted keepsake: hand it over as promised, seek a shrine to lift the hex, keep its strange power, or bury it deep.",
-	"doesnt_want_found.choice": "Now that you have found #subject#, the choice is yours: bring them home against their will, carry back the plain truth, tell a kind lie, or mend the rift.",
-	"double_hire.hire_A": "#subject0# draws you aside in #place# and presses silver into your palm to tip the quarrel their way.",
-	"hidden_culprit.choice": "With the hoarded stores uncovered in #place#, you must decide whether to expose the culprit to the #official#, throw the barn open to the crowd, demand hush money, or put the storehouse to the torch.",
-	"ticking_hostage.exchange": "At the appointed meeting ground outside #place#, you can pay the ransom, draw steel, or gamble on a clever ruse.",
-	"rival_adventurer.outcome": "Either #rival# beats you to the prize and boasts of it in every tavern of #place#, or you finish first and settle the score between you.",
-	"too_late_already.salvage": "The first blow has already fallen near #place#, yet what remains can still be saved if you act before dusk.",
-	"old_debt_old_wound.choice": "Returning the lost keepsake or speaking an honest apology at the old graveside could lay both grievances to rest at once.",
-	"love_across_lines.wedding_or_flight": "Bless their match and both families in #place# may yet share a feast table; force them to flee and both hearths will search the roads in grief.",
-	"the_price_of_mercy.return": "The soul you spared remembers your face on the roads around #place#, whether in gratitude, relapse, or bitter reckoning.",
-	"weather_turns.matter_answer": "The turning weather blocks the easy road to #place# — you must cross the flooded ford, cut through snowdrifts, douse the smouldering peat, or wait out the gale under cover.",
-	"ambition_ladder.return_favour": "Once raised to higher standing in #place#, your patron will either remember your service with favour or conveniently forget who opened the door.",
-	"the_informant.deal": "The informant asks a small favour in return for what they know — though whether their word holds true depends on how much honesty sits behind their smile.",
-	"the_last_heir.choice": "With the hidden claimant found near #place#, you can proclaim their birthright, guard their quiet life in secret, or sell the truth to their rivals.",
-	"siege_supply.ask": "Slip food, medicine, or urgent word past the cordon before the defenders of #place# break.",
-	"siege_supply.inside": "Inside the walls of #place#, lean rations show on every face; every sack brought through buys the town another week.",
-	"relic_chain.second_holder": "The next owner prizes the heirloom too dearly to part with it lightly — unless it was already pawned or laid to rest in the churchyard.",
-	"contest_champion.result": "Win cleanly on the green at #place# and the crowd cheers your name; fall short and the champion buys the next round; get caught cheating and the stocks await.",
-	"contest.result": "When the final bout ends at #place#, the judge awards the prize before the crowd — unless a rigged bout sends the culprit to the pillory.",
-	"dawn_execution.cell_visit": "In the cold lock-up of #place#, #condemned# speaks with bitter defiance, quiet remorse, or a secret worth hearing before dawn.",
-	"the_quiet_cult.choice": "By the standing stones outside #place#, you must decide whether to break up the rite, name the participants in town, steer them toward harmless ways, or step into the circle.",
-	"body_snatcher.choice": "In the cellar at #place#, you can expose the physician, return the dead in silence, or broker a lawful arrangement through the #official#.",
-	"gibbet_debt.choice": "At the crossroads outside #place#, you can settle the balance, cut down the dead under cover of dark, shame the creditor publicly, or petition the lord for mercy.",
-}
+## Stand-in complication titles/prose, fallback beat prose and fixed bindings are theme data:
+## data/themes/<theme>/quests/director_prose.json, read through ThemeData (see _prose()).
+const DIRECTOR_PROSE_REL := "quests/director_prose.json"
+const BASE_REWARD_PAYOUT_KEY := "base_reward_coin"  # theme-lint: ok (canonical quest base payout save key)
+const REWARD_PAYOUT_KEY := "reward_coin"  # theme-lint: ok (canonical quest reward payout save key)
 
 var data: _QuestData
 var world_seed: int = 1
@@ -138,14 +55,25 @@ var moot_sync_enabled: bool = true      # Set false ONLY for Gate Q2 negative co
 ## would be recomputed). Cuts sync() from ~250 ms to ~10 ms on a 2-year world. Default false: unchanged behaviour.
 var skip_settled_closed: bool = false
 var shared_party_credit: bool = false   # Default false: actor-attributed resolution (non-acting subscribers become moot).
+var knob_reward_scale: float = 1.0      # schema: quests.reward_scale ([0.25, 3.0], default 1.0)
+var knob_journal_hints: String = "light" # schema: quests.journal_hints ("off"/"none", "light", "full")
+var knob_callback_rate: float = 1.0     # schema: quests.callback_rate ([0.0, 2.0], default 1.0)
+var knob_lure_rate: float = 1.0         # schema: quests.lure_rate ([0.0, 2.0], default 1.0)
 var notice_feed: _NoticeFeed = null     # Optional per-slot NoticeFeed sink
 
 var _quests: Dictionary = {}            # quest_id: String -> materialized Quest Dictionary
+var _quest_base_payouts: Dictionary = {} # quest_id: String -> int base reward payout (keeps default materialize_situation dict byte-exact)
 var _situation_index: Dictionary = {}   # situation_id: int -> quest_id: String
 var _slot_pending_seq: Dictionary = {}  # player_slot: int -> last submitted seq: int
 var _slot_actor_names: Dictionary = {}  # player_slot: int -> last known actor name: String
 var _last_command_results: Dictionary = {} # player_slot: int -> last CommandBus result Dictionary
 var _last_sync_tick: int = 0
+
+
+## One table of the active theme's director prose (shared; do not change it).
+static func _prose(key: String) -> Dictionary:
+	var v: Variant = _ThemeData.table(DIRECTOR_PROSE_REL).get(key, {})
+	return v if v is Dictionary else {}
 
 
 func _init(quest_data: _QuestData = null, seed_val: int = 1) -> void:
@@ -157,6 +85,149 @@ func _init(quest_data: _QuestData = null, seed_val: int = 1) -> void:
 
 func attach_notice_feed(feed: _NoticeFeed) -> void:
 	notice_feed = feed
+
+
+static func normalize_journal_hint_mode(raw: Variant, fallback: String = "light") -> String:
+	if raw is String or raw is StringName:
+		var key := String(raw).strip_edges().to_lower()
+		if key == "off" or key == "none":
+			return "off"
+		if key == "light" or key == "full":
+			return key
+	return fallback
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("quests.reward_scale"):
+		var rv: Variant = overrides["quests.reward_scale"]
+		if (rv is int or rv is float) and not (rv is bool) and is_finite(float(rv)):
+			knob_reward_scale = clampf(float(rv), 0.25, 3.0)
+			for qid: String in _quests.keys():
+				var q: Dictionary = _quests[qid]
+				var bp := int(_quest_base_payouts.get(qid, q.get(BASE_REWARD_PAYOUT_KEY, 0)))
+				if bp > 0:
+					_quest_base_payouts[qid] = bp
+					if is_equal_approx(knob_reward_scale, 1.0):
+						q.erase(BASE_REWARD_PAYOUT_KEY)
+						q.erase(REWARD_PAYOUT_KEY)
+					else:
+						q[BASE_REWARD_PAYOUT_KEY] = bp
+						q[REWARD_PAYOUT_KEY] = scale_reward_coin(bp)
+	if overrides.has("quests.journal_hints"):
+		var norm := normalize_journal_hint_mode(overrides["quests.journal_hints"], "")
+		if not norm.is_empty():
+			knob_journal_hints = norm
+			for qid: String in _quests.keys():
+				var q: Dictionary = _quests[qid]
+				if knob_journal_hints == "light":
+					q.erase("journal_hint")
+				else:
+					q["journal_hint"] = format_quest_hint(q)
+	if overrides.has("quests.callback_rate"):
+		var cb_v: Variant = overrides["quests.callback_rate"]
+		if (cb_v is int or cb_v is float) and not (cb_v is bool) and is_finite(float(cb_v)):
+			knob_callback_rate = clampf(float(cb_v), 0.0, 2.0)
+	if overrides.has("quests.lure_rate"):
+		var lr_v: Variant = overrides["quests.lure_rate"]
+		if (lr_v is int or lr_v is float) and not (lr_v is bool) and is_finite(float(lr_v)):
+			knob_lure_rate = clampf(float(lr_v), 0.0, 2.0)
+
+
+func should_trigger_callback(seed_key: int, tick: int, base_prob: float = 0.35) -> bool:
+	var rate := clampf(knob_callback_rate, 0.0, 2.0)
+	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
+		return false
+	var eff_prob := clampf(base_prob * rate, 0.0, 1.0)
+	var roll := _Rng.draw_f01(world_seed, seed_key, _Rng.STREAM_QST_CALLBACK, tick, 0)
+	return roll < eff_prob
+
+
+func effective_lure_budget(base_lures: int = 2) -> int:
+	if base_lures <= 0:
+		return 0
+	var rate := clampf(knob_lure_rate, 0.0, 2.0)
+	if rate <= 0.0:
+		return 0
+	if is_equal_approx(rate, 1.0):
+		return base_lures
+	return maxi(0, int(round(float(base_lures) * rate)))
+
+
+func should_spawn_lure(seed_key: int, tick: int, base_prob: float = 0.30) -> bool:
+	var rate := clampf(knob_lure_rate, 0.0, 2.0)
+	if rate <= 0.0 or not is_finite(base_prob) or base_prob <= 0.0:
+		return false
+	var eff_prob := clampf(base_prob * rate, 0.0, 1.0)
+	var roll := _Rng.draw_f01(world_seed, seed_key, _Rng.STREAM_QST_DIRECTOR, tick, 1)
+	return roll < eff_prob
+
+
+func scale_reward_coin(base_coin: int) -> int:
+	if base_coin <= 0:
+		return 0
+	if is_equal_approx(knob_reward_scale, 1.0):
+		return base_coin
+	return maxi(1, int(round(float(base_coin) * knob_reward_scale)))
+
+
+func base_reward_coin_for(quest_id: String) -> int:
+	return int(_quest_base_payouts.get(quest_id, 0))
+
+
+func reward_coin_for(quest_id: String) -> int:
+	var bp := int(_quest_base_payouts.get(quest_id, 0))
+	if bp <= 0 and _quests.has(quest_id):
+		bp = int((_quests[quest_id] as Dictionary).get(BASE_REWARD_PAYOUT_KEY, 0))
+	return scale_reward_coin(bp)
+
+
+func journal_hint_mode() -> String:
+	return knob_journal_hints
+
+
+func format_quest_hint(quest: Dictionary, mode_override: String = "") -> String:
+	var mode := normalize_journal_hint_mode(mode_override, "") if not mode_override.is_empty() else knob_journal_hints
+	if mode == "off" or quest.is_empty():
+		return ""
+	var surfaces: Dictionary = quest.get("surfaces", {}) if quest.get("surfaces") is Dictionary else {}
+	if mode == "light":
+		var j_light := String(surfaces.get("journal_light", "")).strip_edges()
+		if not j_light.is_empty():
+			return j_light
+		var obj := String(surfaces.get("objective", quest.get("objective", ""))).strip_edges()
+		var place := String(quest.get("settlement_name", "")).strip_edges()
+		if not obj.is_empty() and not place.is_empty():
+			return "%s (%s)" % [obj, place]
+		return obj if not obj.is_empty() else place
+	var parts: PackedStringArray = PackedStringArray()
+	var j_full := String(surfaces.get("journal_full", "")).strip_edges()
+	if not j_full.is_empty():
+		parts.append(j_full)
+	else:
+		var obj := String(surfaces.get("objective", quest.get("objective", ""))).strip_edges()
+		var place := String(quest.get("settlement_name", "")).strip_edges()
+		var clk: Dictionary = quest.get("clock", {}) if quest.get("clock") is Dictionary else {}
+		var stage := String(clk.get("stage", "")).strip_edges()
+		var days := maxi(0, int(clk.get("days_remaining", quest.get("days_remaining", 0))))
+		if not obj.is_empty():
+			parts.append("%s (%s; %s: %d)" % [obj, place, stage, days] if not place.is_empty() else obj)
+	var site := String(quest.get("site_name", "")).strip_edges()
+	var setl := String(quest.get("settlement_name", "")).strip_edges()
+	if not site.is_empty() and site != setl:
+		parts.append(site)
+	var giver := String(quest.get("giver_name", "")).strip_edges()
+	if not giver.is_empty():
+		parts.append(giver)
+	var approaches: Variant = surfaces.get("approaches", [])
+	if approaches is Array and not (approaches as Array).is_empty():
+		var first_app: Variant = (approaches as Array)[0]
+		if first_app is Dictionary:
+			var pitch := String((first_app as Dictionary).get("pitch", "")).strip_edges()
+			if not pitch.is_empty():
+				parts.append(pitch)
+	return " — ".join(parts)
 
 
 ## GameSession subsystem hooks (`QDIR`, mixed: shared section 255 + per-slot sections)
@@ -556,7 +627,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 			var lidx := _Rng.draw_int_range(world_seed, sid, _Rng.STREAM_QST_BEAT, 2, 0, 0, locals.size() - 1)
 			giver_info = locals[lidx]
 			giver_id = int(giver_info.get("id", 0))
-	var giver_name := String(giver_info.get("name", _pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 3)))
+	var giver_name := String(giver_info.get("name", _pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_QST_BEAT, 3)))
 	var giver_role := String(giver_info.get("role", "official"))
 	var giver_voice := _pick_giver_voice(qk, giver_role, world_seed, sid, 4)
 
@@ -649,9 +720,9 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	else:
 		var occ_pool: Array = occ_nouns.get("BanditCompany", ["bandits"])
 		occupant_name = _pick_from(occ_pool, world_seed, sid, _Rng.STREAM_CNT_TEXT, 11)
-	var official_name := _pick_from(roles_nouns.get("official", ["reeve"]), world_seed, sid, _Rng.STREAM_CNT_TEXT, 12)
-	var tavern_name := _pick_from(TAVERN_NAMES, world_seed, sid, _Rng.STREAM_CNT_TEXT, 13)
-	var rival_name := _pick_from(RIVAL_NAMES, world_seed, sid, _Rng.STREAM_CNT_TEXT, 14)
+	var official_name := _pick_from(roles_nouns.get("official", _prose("bindings").get("official_fallback", ["elder"])), world_seed, sid, _Rng.STREAM_CNT_TEXT, 12)
+	var tavern_name := _pick_from(_QuestNames.meeting_house_names(), world_seed, sid, _Rng.STREAM_CNT_TEXT, 13)
+	var rival_name := _pick_from(_QuestNames.rival_names(), world_seed, sid, _Rng.STREAM_CNT_TEXT, 14)
 	var cart_units: Dictionary = data.nouns.get("cart_unit", {})
 	var cart_word := String(cart_units.get(good_tag, cart_units.get("default", "cartload")))
 	var clock_words: Dictionary = data.nouns.get("clock_words", {})
@@ -661,9 +732,9 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	var item_token := _pick_from(tokens_pool, world_seed, sid, _Rng.STREAM_CNT_TEXT, 16)
 	var med_pool: Array = goods_by_tag.get("medicine", ["feverfew"])
 	var med_name := _pick_from(med_pool, world_seed, sid, _Rng.STREAM_CNT_TEXT, 17)
-	var site_name := "%s Outskirts" % place_name if sit_kind == "threat" else place_name
+	var site_name := String(_prose("bindings").get("site_outskirts", "%s")) % place_name if sit_kind == "threat" else place_name
 	if sit_kind == "threat" and subkind == 1:
-		site_name = "The Wolf Ridge above %s" % place_name
+		site_name = String(_prose("bindings").get("site_wolf_ridge", "%s")) % place_name
 
 	var bindings := {
 		"place": place_name,
@@ -715,7 +786,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		"anatomist": subj1,
 		"accused": subj0,
 		"judge": official_name,
-		"prize": "silver",
+		"prize": String(_prose("bindings").get("prize", "")),
 	}
 
 	# Render localized surface forms
@@ -819,7 +890,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 					is_diegetic = not raw_bline.is_empty()
 		if raw_bline.is_empty():
 			var fb_key := "%s.%s" % [template_id, bid]
-			raw_bline = String(FALLBACK_BEAT_PROSE.get(fb_key, "Word spreads through #place# as events unfold."))
+			raw_bline = String(_prose("fallback_beat_prose").get(fb_key, "Word spreads through #place# as events unfold."))
 			is_diegetic = true
 		var b_res := _QuestData.render_text(raw_bline, bindings)
 		var b_txt := _ChronicleFormat.capitalize_sentences(String(b_res["text"]))
@@ -845,8 +916,8 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 			var comp_kind := String(comp_def.get("kind", ""))
 			var comp_when := String(comp_def.get("when", "boil"))
 			var comp_key := "%s:%s" % [sit_kind, comp_kind]
-			var comp_title := String(COMPLICATION_TITLES.get(comp_key, comp_kind.replace("_", " ").capitalize()))
-			var comp_raw := String(COMPLICATION_PROSE.get(comp_key, "Fresh trouble stirs in #place# as conditions worsen."))
+			var comp_title := String(_prose("complication_titles").get(comp_key, comp_kind.replace("_", " ").capitalize()))
+			var comp_raw := String(_prose("complication_prose").get(comp_key, "Fresh trouble stirs in #place# as conditions worsen."))
 			var comp_rendered := _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(comp_raw, bindings)["text"]))
 			var comp_active := midpoint_crossed and (ci == chosen_idx)
 			var comp_entry := {
@@ -870,7 +941,23 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	var j_light := _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(String(jmap.get("hint_light", "#objective# (#place#)")), bindings)["text"]))
 	var j_none := String(_QuestData.render_text(String(jmap.get("hint_none", "\"#giver_quote#\"")), bindings)["text"])
 
+	# Reward payout calculation scaled by quests.reward_scale (quest_kinds_m4.json reward_formula)
+	var giver_wealth := maxi(50, int(giver_info.get("wealth", 250)))
+	var stance_mult := 1.0
+	match stance_key:
+		"pleading":
+			stance_mult = 1.25
+		"desperate":
+			stance_mult = 1.5
+		"angry":
+			stance_mult = 1.35
+		_:
+			stance_mult = 1.0
+	var base_payout := clampi(int(round((1.0 + urgency) * stance_mult * float(giver_wealth) * 0.08)), 5, maxi(5, int(giver_wealth * 0.5)))
+	var scaled_payout := scale_reward_coin(base_payout)
+
 	var why_arr := _copy_str_array(sit.get("why", []))
+	_quest_base_payouts[qid] = base_payout
 	var quest := {
 		"quest_id": qid,
 		"situation_id": sid,
@@ -924,6 +1011,11 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		"materialized_tick": current_tick,
 		"closed_tick": -1,
 	}
+	if not is_equal_approx(knob_reward_scale, 1.0):
+		quest[BASE_REWARD_PAYOUT_KEY] = base_payout
+		quest[REWARD_PAYOUT_KEY] = scaled_payout
+	if knob_journal_hints != "light":
+		quest["journal_hint"] = format_quest_hint(quest)
 	return quest
 
 
@@ -1212,6 +1304,10 @@ func _build_raw_save_dict(include_slots: bool) -> Dictionary:
 		q["why_events"] = we_out
 		q["closed_tick"] = int(q.get("closed_tick", -1))
 		q["resolved_by_slot"] = int(q.get("resolved_by_slot", -1))
+		if q.has(BASE_REWARD_PAYOUT_KEY):
+			q[BASE_REWARD_PAYOUT_KEY] = int(q[BASE_REWARD_PAYOUT_KEY])
+		if q.has(REWARD_PAYOUT_KEY):
+			q[REWARD_PAYOUT_KEY] = int(q[REWARD_PAYOUT_KEY])
 		q_out[qid] = q
 
 	var out := {
@@ -1221,6 +1317,10 @@ func _build_raw_save_dict(include_slots: bool) -> Dictionary:
 		"world_seed": world_seed,
 		"moot_sync_enabled": moot_sync_enabled,
 		"shared_party_credit": shared_party_credit,
+		"knob_reward_scale": knob_reward_scale,
+		"knob_journal_hints": knob_journal_hints,
+		"knob_callback_rate": knob_callback_rate,
+		"knob_lure_rate": knob_lure_rate,
 		"last_sync_tick": _last_sync_tick,
 		"quests": q_out,
 	}
@@ -1310,6 +1410,16 @@ func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
 		q["resolved_by_slot"] = int(rbs_p["value"])
 		q["materialized_tick"] = int(mt_p["value"])
 		q["closed_tick"] = int(ct_p["value"])
+		if q.has(BASE_REWARD_PAYOUT_KEY):
+			var brc_p := _parse_int64(q[BASE_REWARD_PAYOUT_KEY])
+			if not bool(brc_p["ok"]):
+				return {"ok": false, "error": "invalid base reward payout in quest '%s'" % String(qid)}
+			q[BASE_REWARD_PAYOUT_KEY] = int(brc_p["value"])
+		if q.has(REWARD_PAYOUT_KEY):
+			var rc_p := _parse_int64(q[REWARD_PAYOUT_KEY])
+			if not bool(rc_p["ok"]):
+				return {"ok": false, "error": "invalid reward payout in quest '%s'" % String(qid)}
+			q[REWARD_PAYOUT_KEY] = int(rc_p["value"])
 
 		var sub_ids: Array[int] = []
 		if q.get("subject_ids") is Array:
@@ -1422,6 +1532,22 @@ func _load_raw_save_dict(data_in: Variant, restore_slots: bool) -> Dictionary:
 	world_seed = int(seed_p["value"])
 	moot_sync_enabled = bool(d.get("moot_sync_enabled", true))
 	shared_party_credit = bool(d.get("shared_party_credit", false))
+	var rs_v: Variant = d.get("knob_reward_scale", 1.0)
+	if (rs_v is int or rs_v is float) and not (rs_v is bool) and is_finite(float(rs_v)):
+		knob_reward_scale = clampf(float(rs_v), 0.25, 3.0)
+	else:
+		knob_reward_scale = 1.0
+	knob_journal_hints = normalize_journal_hint_mode(d.get("knob_journal_hints", "light"), "light")
+	var cbr_v: Variant = d.get("knob_callback_rate", 1.0)
+	if (cbr_v is int or cbr_v is float) and not (cbr_v is bool) and is_finite(float(cbr_v)):
+		knob_callback_rate = clampf(float(cbr_v), 0.0, 2.0)
+	else:
+		knob_callback_rate = 1.0
+	var lrr_v: Variant = d.get("knob_lure_rate", 1.0)
+	if (lrr_v is int or lrr_v is float) and not (lrr_v is bool) and is_finite(float(lrr_v)):
+		knob_lure_rate = clampf(float(lrr_v), 0.0, 2.0)
+	else:
+		knob_lure_rate = 1.0
 	_last_sync_tick = int(sync_tick_p["value"])
 	if restore_slots:
 		_slot_pending_seq = parsed_seq
@@ -1520,9 +1646,9 @@ static func _match_possessive_pronoun(text: String, person_name: String) -> Stri
 	var parts := person_name.strip_edges().split(" ")
 	var first := String(parts[0]) if not parts.is_empty() else ""
 	var pron := "theirs"
-	if first in MALE_GIVEN_NAMES:
+	if first in _QuestNames.male_given_names():
 		pron = "his"
-	elif first in FEMALE_GIVEN_NAMES:
+	elif first in _QuestNames.female_given_names():
 		pron = "hers"
 	var out := text
 	out = out.replace("what is his.", "what is %s." % pron)
@@ -1603,21 +1729,8 @@ static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind
 		return _ChronicleFormat.format_why_line(raw)
 	if state_tok == "moot":
 		var where := " in %s" % place_name if not place_name.is_empty() else ""
-		match sit_kind:
-			"missing_person":
-				return "Resolved organically%s — the missing person was found or returned home without player intervention" % where
-			"shortage":
-				return "Resolved organically%s — local trade or stores eased the shortage without player intervention" % where
-			"threat":
-				return "Resolved organically%s — the local watch or shifting conditions ended the threat without player intervention" % where
-			"feud":
-				return "Resolved organically%s — the feuding households settled or parted ways without player intervention" % where
-			"debt":
-				return "Resolved organically%s — the debt was cleared or forgiven without player intervention" % where
-			"caravan_missing":
-				return "Resolved organically%s — the overdue wagons reached safety without player intervention" % where
-			_:
-				return "Resolved organically%s without player intervention" % where
+		var organic: Dictionary = _prose("organic_resolution")
+		return String(organic.get(sit_kind, organic.get("_", "%s"))) % where
 	if not why_chain.is_empty():
 		var first := String(why_chain[0]).strip_edges()
 		if not first.is_empty() and not (first.find("SITUATION ") != -1 and first.find(" opens ") != -1):

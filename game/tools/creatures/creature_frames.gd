@@ -397,10 +397,46 @@ func _ride() -> void:
 				var yaw := hb.heading + ({"left": PI * 0.5, "right": -PI * 0.5}.get(view, PI) as float)
 				_look(at, yaw, 4.2 if view != "behind" else 3.8, 0.1 if view != "behind" else 0.35, 45.0)
 				await _shot("ride_%s_%s_%d" % [g[0], view, k])
+				if view == "behind":
+					_ride_measure("%s_%d" % [g[0], k], hb)
+		# The irons up close from behind, at their own height.
+		await process_frame
+		for side: float in [-1.0, 1.0]:      # three-quarter from behind each side, level with the irons, past the rump
+			var foot := hb.rider.rig.bones.get(StringName("foot_" + ("l" if side > 0.0 else "r"))) as Node3D if hb.rider != null and hb.rider.rig != null else null
+			var at2 := foot.global_position if foot != null else hb.global_position + Vector3(0, 1.4, 0)
+			var out := at2 - hb.global_position
+			out.y = 0.0
+			var fw := Vector3(sin(hb.heading), 0.0, cos(hb.heading))
+			out = (out - fw * out.dot(fw)).normalized()
+			var dir2 := (out - fw * 1.2).normalized()
+			_look(at2, atan2(dir2.x, dir2.z), 1.6, 0.1, 45.0)
+			await _shot("ride_%s_irons_%s" % [g[0], "l" if side > 0.0 else "r"])
 		print("ride %s: gait %s" % [g[0], hb.gait])
 	_keys([])
 	vm.dismount(lv.local_slot, true)
 	await _frames(20)
+
+
+## Where the irons hang against the rider's boots, in her frame (voxels; x to her left, y up from her hooves' plane):
+## the boot's sole (the ball of his foot), the iron's tread, and the leather's foot on the saddle.
+func _ride_measure(tag: String, hb: HorseBody) -> void:
+	if hb.rider == null or hb.rider.rig == null:
+		return
+	var inv := hb.rig.global_transform.affine_inverse()
+	var line := "ride_measure %s:" % tag
+	for sd: String in ["l", "r"]:
+		var f := hb.rider.rig.bones.get(StringName("foot_" + sd)) as Node3D
+		var kn := hb.rider.rig.bones.get(StringName("lower_leg_" + sd)) as Node3D
+		if f == null:
+			continue
+		var ball := inv * (f.global_transform * hb._ball_of(sd)) / HorseBody.S
+		var iron := hb.rig.point("stirrup_" + sd) / HorseBody.S
+		var top := hb.rig.point("leather_" + sd) / HorseBody.S
+		var knee := (inv * kn.global_position / HorseBody.S) if kn != null else Vector3.ZERO
+		line += " %s: sole %s iron %s (off %s) leather top %s knee %s;" % [sd, str(ball.snapped(Vector3.ONE * 0.1)),
+			str(iron.snapped(Vector3.ONE * 0.1)), str((iron - ball).snapped(Vector3.ONE * 0.1)), str(top.snapped(Vector3.ONE * 0.1)),
+			str(knee.snapped(Vector3.ONE * 0.1))]
+	print(line)
 
 
 ## A mule train on the road, from three sides and a step apart. Which groups walk is the world seed's: if this one has

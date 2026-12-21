@@ -130,12 +130,23 @@ const FISH_TABLES := {
 }
 
 var world_seed: int = 1
+var farm_variance: float = 1.0
+var rng_salt_plr: int = 0
 var _slots: Dictionary = {}       # valid player_slot (0..254) -> slot state Dictionary
 var _biome_cache: Dictionary = {} # biome_id -> Dictionary loaded from DataRoot
 
 
 func _init(p_seed: int = 1) -> void:
 	world_seed = p_seed
+
+
+func apply_knobs(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	if overrides.has("player.farm_variance"):
+		farm_variance = clampf(_finite_float(overrides["player.farm_variance"], 1.0), 0.0, 2.0)
+	if overrides.has("rng.salt.plr"):
+		rng_salt_plr = RealmRng.sanitize_salt(overrides["rng.salt.plr"])
 
 
 static func is_valid_slot(player_slot: int) -> bool:
@@ -430,7 +441,8 @@ func tick_farm_day(player_slot: int, day: int, season: String = "", weather: Dic
 		var p_blight := clampf(blight_pressure * 0.45 + damp_risk, 0.0, 0.85)
 		if p_blight > 0.001 and not bool(plot["blighted"]):
 			var eid := RealmRng.hash_string("%d:%s" % [player_slot, pid])
-			if RealmRng.draw_chance(world_seed, eid, RealmRng.STREAM_PLR_FARM, day, 1, p_blight):
+			var plr_seed := RealmRng.salt_seed(world_seed, rng_salt_plr)
+			if RealmRng.draw_chance(plr_seed, eid, RealmRng.STREAM_PLR_FARM, day, 1, p_blight):
 				plot["blighted"] = true
 				plot["health"] = maxf(0.20, float(plot["health"]) - 0.35)
 				st["total_blights"] = int(st["total_blights"]) + 1
@@ -488,7 +500,9 @@ func harvest_plot(player_slot: int, plot_id: String, day: int = 0) -> Dictionary
 	var bprof := get_biome_profile(String(plot["biome_id"]))
 	var skill := int(st["farming_skill"])
 	var eid := RealmRng.hash_string("%d:%s:%s" % [player_slot, plot_id, cid])
-	var variance := 1.0 + RealmRng.draw_bell(world_seed, eid, RealmRng.STREAM_PLR_FARM, day, 0.14, 2)
+	var spread := 0.14 * farm_variance
+	var plr_seed := RealmRng.salt_seed(world_seed, rng_salt_plr)
+	var variance := 1.0 + (RealmRng.draw_bell(plr_seed, eid, RealmRng.STREAM_PLR_FARM, day, spread, 2) if spread > 0.0 else 0.0)
 	var fert := float(plot["soil_fertility"])
 	var health := float(plot["health"])
 	var biome_mult := clampf(float(bprof["grain_mult"]), 0.65, 1.50)
@@ -566,7 +580,8 @@ func cast_fishing(
 
 	var base_prob := 0.58 * float(gdef["catch_mult"]) * (1.0 + float(skill - 1) * 0.06) * (1.0 + rain * 0.10)
 	var p_catch := clampf(base_prob, 0.15, 0.96)
-	var caught := RealmRng.draw_chance(world_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 0, p_catch)
+	var plr_seed := RealmRng.salt_seed(world_seed, rng_salt_plr)
+	var caught := RealmRng.draw_chance(plr_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 0, p_catch)
 	if not caught:
 		st["next_catch_id"] = catch_seq + 1
 		st["fishing_xp"] = int(st["fishing_xp"]) + 4
@@ -583,15 +598,15 @@ func cast_fishing(
 		weights.append(w)
 
 	var qty := RealmRng.draw_int_range(
-		world_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 1,
+		plr_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 1,
 		int(gdef["min_qty"]), int(gdef["max_qty"])
 	)
 	var creel: Array = st["fish_creel"]
 	var caught_items: Array[Dictionary] = []
 	for i in qty:
-		var fidx := RealmRng.pick_weighted(weights, world_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 10 + i)
+		var fidx := RealmRng.pick_weighted(weights, plr_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 10 + i)
 		var fdef: Dictionary = table[clampi(fidx, 0, table.size() - 1)]
-		var size_var := 1.0 + RealmRng.draw_bell(world_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 0.25, 30 + i)
+		var size_var := 1.0 + RealmRng.draw_bell(plr_seed, eid, RealmRng.STREAM_PLR_GATHER, day * 64 + catch_seq, 0.25, 30 + i)
 		var trophy_scale := float(gdef["trophy_mult"]) * (1.0 + float(skill - 1) * 0.04)
 		var weight_kg := maxf(0.15, float(fdef["base_kg"]) * size_var * (0.85 + 0.15 * trophy_scale))
 		var cid_num := int(st["next_catch_id"])

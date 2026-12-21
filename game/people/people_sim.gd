@@ -36,6 +36,8 @@ static func hourly(s: Object) -> void:
 		if not c.is_empty():
 			cmds.append(c)
 	_sort_apply(s, cmds)
+	# the town's felt mood eases toward its pressure (TownPressure: a crisis lands fast, lifts slowly)
+	s.town_mood = TownPressure.ease(int(s.town_mood), int(s.town_pressure) * 10)
 	# needs + mood (per person, order-free)
 	for id: int in ids:
 		if (int(s.persons[id].flags) & E.P_ALIVE) == 0:
@@ -108,6 +110,57 @@ static func nightly(s: Object) -> void:
 			if not c.is_empty():
 				cmds.append(c)
 	_sort_apply(s, cmds)
+	_fade_opinions_of_players(s, ids)
+
+
+## Opinions of a player fade (owner decision 2026-12-21, docs/VISION.md section 2.1): each night an NPC's opinion of a
+## player moves FADE_DIV-th of the way back toward a floor, so a petty grudge or a small kindness wears off over a
+## couple of months. Big deeds stay: while the NPC still remembers one of the player's deeds of a kind that cannot be
+## undone (SEVERE_DEEDS: a killing, a wounding, a fire set, a rescue, a healing...), half of the opinion that deed
+## gave them is the floor the opinion will not fade past. Nothing fades for a week after the NPC learns of a new deed
+## of that player's. Integer maths, ascending ids and keys (deterministic).
+const FADE_DIV := 90
+const SEVERE_DEEDS: Array[StringName] = [&"Kill", &"Wound", &"Arson", &"Poison", &"Betray", &"Imprison", &"Desecrate",
+	&"Rescue", &"Heal", &"Free", &"Spared"]
+const FADE_QUIET_TICKS := 7 * 1440
+
+
+static func _fade_opinions_of_players(s: Object, ids: Array) -> void:
+	for id: int in ids:
+		if not _npc_active(s, id):
+			continue
+		var m: Dictionary = s.rels.get(id, {})
+		if m.is_empty():
+			continue
+		var keys := m.keys()
+		keys.sort()
+		for to: int in keys:
+			if not s.is_player(to):
+				continue
+			var op := int(m[to].opinion)
+			if op == 0:
+				continue
+			var floor_pm := 0
+			var recent := false
+			for r: Dictionary in s.info.get(id, []):
+				var ev: Dictionary = s.events.get(int(r.event), {})
+				if ev.is_empty() or (int(ev.get("flags", 0)) & E.E_DEED) == 0 or _actor(ev, E.R_AGENT) != to:
+					continue
+				if int(s.tick) - int(r.learned) < FADE_QUIET_TICKS:
+					recent = true
+					break
+				var dk := int(ev.get("deed_kind", 0))
+				if dk > 0 and dk < E.DEED_KINDS.size() and E.DEED_KINDS[dk] in SEVERE_DEEDS:
+					floor_pm += Judge.opinion_delta(s, id, ev, int(r.hops)) / 2
+			if recent:
+				continue
+			floor_pm = clampi(floor_pm, -1000, 1000)
+			if (op > 0 and floor_pm >= op) or (op < 0 and floor_pm <= op):
+				continue
+			var step := (op - floor_pm) / FADE_DIV
+			if step == 0:
+				step = 1 if op > floor_pm else -1
+			s.set_rel(id, to, op - step, int(m[to].familiarity), int(m[to].bonds))
 
 
 static func _sort_apply(s: Object, cmds: Array) -> void:
@@ -268,7 +321,9 @@ static func _needs_and_mood(s: Object, id: int) -> void:
 			mem += int(r.valence) * int(r.salience) / 255 / 3
 	mem = clampi(mem, -50, 50)
 	var avg := tot / 6
-	p.mood = clampi((avg - 150) * 100 / 120 + mem, -100, 100)
+	# each person feels the town's mood a little more or less than their neighbours (75..125%, fixed per person)
+	var town := int(s.town_mood) * (75 + posmod(id * 2654435761, 51)) / 1000
+	p.mood = clampi((avg - 150) * 100 / 120 + mem + town, -100, 100)
 	s._touch("persons", id)
 
 

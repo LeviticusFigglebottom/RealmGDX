@@ -1,0 +1,9 @@
+{
+ "format": "realm-pack/1",
+ "id": "example_pack",
+ "name": "Example pack",
+ "version": "1.0.0",
+ "priority": 100,
+ "description": "Shows every merge case on small, safe registries: add a row, override part of a row, replace a row, remove a row, add a file. Used by the resolver tests.",
+ "authors": ["RealmGDX"]
+}

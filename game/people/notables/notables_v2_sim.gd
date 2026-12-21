@@ -81,6 +81,68 @@ const AMBITION_STATES := ["active", "blocked", "fulfilled", "thwarted"]
 const PLOT_STATES := ["forming", "executed", "exposed", "abandoned"]
 const SITUATION_STATES := ["open", "resolved", "expired", "moot"]
 
+const NAME_STYLE_OPTIONS: Array[String] = ["culture", "anglo", "norse", "latin", "fey", "mixed"]
+const INDEPENDENT_POLITY_KINDS: Array[String] = ["colonies", "city_states", "free_holds"]
+const STAGNATION_THRESHOLD_YEARS := 50
+
+const CULTURE_MAIN_FAITHS := {
+	"hearthfolk": "hearth_vigil",
+	"saltmarch": "tide_covenant",
+	"imperial": "sun_covenant",
+	"highland": "stone_oath",
+	"woodland": "green_ward",
+	"steppe": "sky_riders",
+}
+
+const MINORITY_FAITH_POOL: Array[String] = [
+	"hearth_vigil",
+	"tide_covenant",
+	"sun_covenant",
+	"stone_oath",
+	"green_ward",
+	"sky_riders",
+	"lantern_way",
+	"ash_penitents",
+]
+
+const QUIRK_CATALOG: Array[String] = [
+	"early_riser",
+	"soft_spoken",
+	"collects_maps",
+	"hums_when_nervous",
+	"counts_steps",
+	"keeps_strict_ledgers",
+	"feeds_stray_hounds",
+	"fears_deep_water",
+	"whittles_twigs",
+	"quotes_old_proverbs",
+	"polishes_boots_daily",
+	"prefers_cold_tea",
+]
+
+const NAME_STYLE_POOLS := {
+	"culture": {
+		"given": ["Alden", "Maren", "Corin", "Tessa", "Bram", "Lina", "Garrick", "Sera"],
+		"family": ["Valen", "Fenwick", "Oakes", "Redhill", "Marsh", "Brook", "Ashford", "Holt"],
+	},
+	"anglo": {
+		"given": ["Eadric", "Aelfwyn", "Wulfric", "Goda", "Osric", "Edyth", "Leofric", "Hilda"],
+		"family": ["Aethelwood", "Dunstan", "Aldbrook", "Whitmore", "Sutherton", "Thornbury", "Cromwell", "Langford"],
+	},
+	"norse": {
+		"given": ["Bjorn", "Astrid", "Sigurd", "Freya", "Torsten", "Ingrid", "Halvar", "Runa"],
+		"family": ["Skaldson", "Fjordholm", "Stormvik", "Kaldberg", "Ulfmark", "Norrheim", "Vinterfell", "Solvang"],
+	},
+	"latin": {
+		"given": ["Cassius", "Livia", "Marcus", "Valeria", "Titus", "Aurelia", "Decimus", "Flavia"],
+		"family": ["Valerius", "Severus", "Cornelia", "Marcellus", "Octavia", "Quintus", "Aemilius", "Fabia"],
+	},
+	"fey": {
+		"given": ["Aeloria", "Sylvan", "Thaliel", "Lirien", "Caelum", "Vaelis", "Orophin", "Seraphin"],
+		"family": ["Mistweave", "Dewpetal", "Starbough", "Glimmerfen", "Moonwhisper", "Briarveil", "Dawnleaf", "Gossamer"],
+	},
+}
+
 # 6 trait-driven personal Ambitions
 const AMBITION_CATALOG := {
 	"claim_seat": {
@@ -332,6 +394,23 @@ var ambition_stall_days: int = 8
 var systems_plots: bool = true
 var systems_succession_crises: bool = true
 
+# Wave 9C society, politics & dynamism knobs (aligned to data/config/schema.json)
+var knob_talent_spread: float = 1.0
+var knob_faith_diversity: float = 1.0
+var knob_quirk_min: int = 2
+var knob_quirk_max: int = 3
+var knob_memory_cap: int = 32
+var knob_name_style: String = "culture"
+var knob_policy_churn: float = 1.0
+var knob_independents: Array[String] = ["free_holds"]
+var knob_stagnation_guard: bool = true
+var knob_border_blend: float = 0.25
+
+# Stagnation & autonomous policy churn trackers
+var stagnation_years: int = 0
+var last_political_change_day: int = 1
+var _realm_last_policy_day: Dictionary = {}   # int realm_id -> int sim_day
+
 # Canonical entity tables (all keyed by exact int IDs in memory)
 var realms: Dictionary = {}          # int -> Dictionary
 var settlements: Dictionary = {}     # int -> Dictionary
@@ -366,7 +445,7 @@ func _load_reference_data() -> void:
 	var shared: Variant = DataRoot.load_json("cultures/_shared.json")
 	if shared is Dictionary and (shared as Dictionary).get("policy_tags") is Dictionary:
 		_culture_policy_tags = ((shared as Dictionary)["policy_tags"] as Dictionary).duplicate(true)
-	var doc_theme: Variant = DataRoot.load_json("themes/fantasy/dialogue/documents.json")
+	var doc_theme: Variant = DataRoot.load_json(DataPacks.theme_rel("dialogue/documents.json"))
 	if doc_theme is Dictionary and (doc_theme as Dictionary).get("symbols") is Dictionary:
 		_doc_symbols = ((doc_theme as Dictionary)["symbols"] as Dictionary).duplicate(true)
 
@@ -391,6 +470,9 @@ func reset_state(new_seed: int = -1) -> void:
 	next_plot_id = 5001
 	next_situation_id = 7001
 	next_proclamation_id = 9001
+	stagnation_years = 0
+	last_political_change_day = 1
+	_realm_last_policy_day.clear()
 
 
 static func _is_finite_number(v: Variant) -> bool:
@@ -466,6 +548,16 @@ func configure(overrides: Dictionary) -> Dictionary:
 	var next_stall := ambition_stall_days
 	var next_splots := systems_plots
 	var next_scrisis := systems_succession_crises
+	var next_tspread := knob_talent_spread
+	var next_fdiv := knob_faith_diversity
+	var next_qmin := knob_quirk_min
+	var next_qmax := knob_quirk_max
+	var next_mcap := knob_memory_cap
+	var next_nstyle := knob_name_style
+	var next_pchurn := knob_policy_churn
+	var next_indep := knob_independents.duplicate()
+	var next_stag := knob_stagnation_guard
+	var next_bblend := knob_border_blend
 
 	for k_v in overrides.keys():
 		var k := String(k_v)
@@ -486,12 +578,19 @@ func configure(overrides: Dictionary) -> Dictionary:
 					return {"ok": false, "error": "election_volatility out of range [0.0, 2.0]"}
 				next_evol = fv
 			"plot_rate_scale", "politics.plot_rate":
-				if not _is_finite_number(v):
-					return {"ok": false, "error": "invalid plot_rate_scale"}
-				var fv := float(v)
-				if fv < 0.0 or fv > 3.0:
-					return {"ok": false, "error": "plot_rate_scale out of range [0.0, 3.0]"}
-				next_prate = fv
+				if v is String or v is StringName:
+					var ps := String(v).strip_edges().to_lower()
+					const PLOT_RATE_ENUM := {"none": 0.0, "low": 0.5, "medium": 1.0, "high": 1.5, "rampant": 2.5}
+					if not PLOT_RATE_ENUM.has(ps):
+						return {"ok": false, "error": "invalid politics.plot_rate enum: %s" % ps}
+					next_prate = float(PLOT_RATE_ENUM[ps])
+				else:
+					if not _is_finite_number(v):
+						return {"ok": false, "error": "invalid plot_rate_scale"}
+					var fv := float(v)
+					if fv < 0.0 or fv > 3.0:
+						return {"ok": false, "error": "plot_rate_scale out of range [0.0, 3.0]"}
+					next_prate = fv
 			"succession_crisis_rate", "politics.succession_crisis_rate":
 				if not _is_finite_number(v):
 					return {"ok": false, "error": "invalid succession_crisis_rate"}
@@ -511,6 +610,63 @@ func configure(overrides: Dictionary) -> Dictionary:
 				if not (v is bool):
 					return {"ok": false, "error": "systems.succession_crises must be bool"}
 				next_scrisis = bool(v)
+			"talent_spread", "people.talent_spread":
+				if not _is_finite_number(v):
+					return {"ok": false, "error": "invalid people.talent_spread"}
+				var fv := float(v)
+				if fv < 0.0 or fv > 3.0:
+					return {"ok": false, "error": "people.talent_spread out of range [0.0, 3.0]"}
+				next_tspread = fv
+			"faith_diversity", "people.faith_diversity":
+				if not _is_finite_number(v):
+					return {"ok": false, "error": "invalid people.faith_diversity"}
+				var fv := float(v)
+				if fv < 0.0 or fv > 3.0:
+					return {"ok": false, "error": "people.faith_diversity out of range [0.0, 3.0]"}
+				next_fdiv = fv
+			"quirk_count", "people.quirk_count":
+				var qp := _parse_quirk_count(v)
+				if not bool(qp["ok"]):
+					return qp
+				next_qmin = int(qp["min"])
+				next_qmax = int(qp["max"])
+			"memory_cap", "people.memory_cap":
+				if not _is_finite_number(v):
+					return {"ok": false, "error": "invalid people.memory_cap"}
+				var mv := int(round(float(v)))
+				if mv < 8 or mv > 64:
+					return {"ok": false, "error": "people.memory_cap out of range [8, 64]"}
+				next_mcap = mv
+			"name_style", "people.name_style":
+				if not (v is String or v is StringName):
+					return {"ok": false, "error": "invalid people.name_style"}
+				var ns := String(v).strip_edges().to_lower()
+				if not (ns in NAME_STYLE_OPTIONS):
+					return {"ok": false, "error": "invalid people.name_style option: %s" % ns}
+				next_nstyle = ns
+			"policy_churn", "politics.policy_churn":
+				if not _is_finite_number(v):
+					return {"ok": false, "error": "invalid politics.policy_churn"}
+				var fv := float(v)
+				if fv < 0.0 or fv > 3.0:
+					return {"ok": false, "error": "politics.policy_churn out of range [0.0, 3.0]"}
+				next_pchurn = fv
+			"independents", "politics.independents":
+				var ip := _parse_independents(v)
+				if not bool(ip["ok"]):
+					return ip
+				next_indep = ip["values"]
+			"stagnation_guard", "sim.stagnation_guard":
+				if not (v is bool):
+					return {"ok": false, "error": "sim.stagnation_guard must be bool"}
+				next_stag = bool(v)
+			"border_blend", "culture.border_blend":
+				if not _is_finite_number(v):
+					return {"ok": false, "error": "invalid culture.border_blend"}
+				var fv := float(v)
+				if fv < 0.0 or fv > 1.0:
+					return {"ok": false, "error": "culture.border_blend out of range [0.0, 1.0]"}
+				next_bblend = fv
 			_:
 				return {"ok": false, "error": "unknown knob: %s" % k}
 
@@ -521,7 +677,493 @@ func configure(overrides: Dictionary) -> Dictionary:
 	ambition_stall_days = next_stall
 	systems_plots = next_splots
 	systems_succession_crises = next_scrisis
+	knob_talent_spread = next_tspread
+	knob_faith_diversity = next_fdiv
+	knob_quirk_min = next_qmin
+	knob_quirk_max = next_qmax
+	knob_memory_cap = next_mcap
+	knob_name_style = next_nstyle
+	knob_policy_churn = next_pchurn
+	knob_independents = next_indep
+	knob_stagnation_guard = next_stag
+	knob_border_blend = next_bblend
+	_enforce_notable_knob_invariants()
 	return {"ok": true, "error": ""}
+
+
+## Tolerant session-level knob ingestion: filters any full world `config_overrides` Dictionary for all
+## NotablesV2Sim keys (existing + Wave 9C society/politics/dynamism), ignoring unrelated subsystem keys.
+func apply_knobs(overrides: Dictionary) -> Dictionary:
+	if overrides.is_empty():
+		return {"ok": true, "applied": [], "error": ""}
+	var recognized := [
+		"law_harshness", "politics.law_harshness",
+		"election_volatility", "politics.election_volatility",
+		"plot_rate_scale", "politics.plot_rate",
+		"succession_crisis_rate", "politics.succession_crisis_rate",
+		"ambition_stall_days",
+		"systems_plots", "systems.plots",
+		"systems_succession_crises", "systems.succession_crises",
+		"talent_spread", "people.talent_spread",
+		"faith_diversity", "people.faith_diversity",
+		"quirk_count", "people.quirk_count",
+		"memory_cap", "people.memory_cap",
+		"name_style", "people.name_style",
+		"policy_churn", "politics.policy_churn",
+		"independents", "politics.independents",
+		"stagnation_guard", "sim.stagnation_guard",
+		"border_blend", "culture.border_blend",
+	]
+	var filtered: Dictionary = {}
+	var applied: Array[String] = []
+	for k: String in recognized:
+		if not overrides.has(k):
+			continue
+		var v: Variant = overrides[k]
+		if k in ["memory_cap", "people.memory_cap"] and _is_finite_number(v):
+			filtered[k] = clampi(int(round(float(v))), 8, 64)
+		elif k in ["talent_spread", "people.talent_spread", "faith_diversity", "people.faith_diversity", "policy_churn", "politics.policy_churn"] and _is_finite_number(v):
+			filtered[k] = clampf(float(v), 0.0, 3.0)
+		elif k in ["border_blend", "culture.border_blend"] and _is_finite_number(v):
+			filtered[k] = clampf(float(v), 0.0, 1.0)
+		else:
+			filtered[k] = v
+		applied.append(k)
+	if filtered.is_empty():
+		return {"ok": true, "applied": [], "error": ""}
+	var res := configure(filtered)
+	res["applied"] = applied if bool(res.get("ok", false)) else []
+	return res
+
+
+static func _parse_quirk_count(v: Variant) -> Dictionary:
+	if v is int and not (v is bool):
+		var c := clampi(int(v), 0, 5)
+		return {"ok": true, "min": c, "max": c, "error": ""}
+	if v is float and is_finite(float(v)):
+		var c := clampi(int(round(float(v))), 0, 5)
+		return {"ok": true, "min": c, "max": c, "error": ""}
+	if v is Array:
+		var arr: Array = v
+		if arr.size() != 2:
+			return {"ok": false, "error": "people.quirk_count array must have length 2"}
+		if not _is_finite_number(arr[0]) or not _is_finite_number(arr[1]):
+			return {"ok": false, "error": "people.quirk_count bounds must be numeric"}
+		var lo := clampi(int(round(float(arr[0]))), 0, 5)
+		var hi := clampi(int(round(float(arr[1]))), 0, 5)
+		if lo > hi:
+			var tmp := lo
+			lo = hi
+			hi = tmp
+		return {"ok": true, "min": lo, "max": hi, "error": ""}
+	return {"ok": false, "error": "invalid people.quirk_count (expected int or [min, max])"}
+
+
+static func _parse_independents(v: Variant) -> Dictionary:
+	if not (v is Array):
+		return {"ok": false, "error": "politics.independents must be Array of Strings"}
+	var out: Array[String] = []
+	var seen: Dictionary = {}
+	for item_v in (v as Array):
+		if not (item_v is String or item_v is StringName):
+			return {"ok": false, "error": "politics.independents entries must be Strings"}
+		var s := String(item_v).strip_edges().to_lower()
+		if not (s in INDEPENDENT_POLITY_KINDS):
+			return {"ok": false, "error": "invalid politics.independents option: %s" % s}
+		if not seen.has(s):
+			seen[s] = true
+			out.append(s)
+	out.sort()
+	return {"ok": true, "values": out, "error": ""}
+
+
+func _enforce_notable_knob_invariants() -> void:
+	for nid: int in _sorted_int_keys(notables):
+		var n: Dictionary = notables[nid]
+		if n.has("memories") and n["memories"] is Array:
+			var mems: Array = n["memories"]
+			while mems.size() > knob_memory_cap:
+				mems.remove_at(0)
+		if not is_equal_approx(knob_faith_diversity, 1.0):
+			n["faith_id"] = resolve_notable_faith(nid, String(n.get("culture_id", "hearthfolk")))
+		if knob_quirk_min != 2 or knob_quirk_max != 3:
+			n["quirks"] = generate_notable_quirks(nid)
+
+
+# ------------------------------------------------------------------------------
+# Wave 9C Helpers: Talent Spread, Faith Diversity, Quirks, Memory Ring, Names,
+# Policy Churn, Independent Polities & Stagnation Guard
+# ------------------------------------------------------------------------------
+
+## Scales an attribute/skill vector around `baseline` using `people.talent_spread`.
+func apply_talent_spread(base_attrs: Array, baseline: int = 55) -> Array:
+	var out: Array = []
+	for v_i in base_attrs:
+		var raw := int(v_i)
+		if is_equal_approx(knob_talent_spread, 1.0):
+			out.append(raw)
+		else:
+			var scaled := int(round(float(baseline) + (float(raw) - float(baseline)) * knob_talent_spread))
+			out.append(clampi(scaled, 5, 100))
+	return out
+
+
+func generate_notable_attributes(notable_id: int, baseline: int = 60) -> Array:
+	var raw: Array = []
+	for ai in 5:
+		raw.append(RealmRng.draw_int_range(world_seed, notable_id, RealmRng.STREAM_GEN_ATTRIBUTES, 20 + ai, 0, 35, 85))
+	return apply_talent_spread(raw, baseline)
+
+
+## Resolves deterministic notable faith under `people.faith_diversity` (`0.0` = strictly culture's main faith).
+func resolve_notable_faith(notable_id: int, culture_id: String = "hearthfolk") -> String:
+	var main_faith := String(CULTURE_MAIN_FAITHS.get(culture_id.strip_edges().to_lower(), "hearth_vigil"))
+	if knob_faith_diversity <= 0.0:
+		return main_faith
+	var minority_prob := clampf(0.18 * knob_faith_diversity, 0.0, 0.92)
+	var roll := RealmRng.draw_float01(world_seed, notable_id, RealmRng.STREAM_GEN_FAITH, 1, 0)
+	if roll >= minority_prob:
+		return main_faith
+	var alts: Array[String] = []
+	for fid: String in MINORITY_FAITH_POOL:
+		if fid != main_faith:
+			alts.append(fid)
+	var pick := RealmRng.draw_int_range(world_seed, notable_id, RealmRng.STREAM_GEN_FAITH, 2, 0, 0, alts.size() - 1)
+	return alts[pick]
+
+
+func get_notable_faith(notable_id: int, culture_id: String = "hearthfolk") -> String:
+	if notables.has(notable_id):
+		var n: Dictionary = notables[notable_id]
+		if n.has("faith_id") and n["faith_id"] is String:
+			return String(n["faith_id"])
+	return resolve_notable_faith(notable_id, culture_id)
+
+
+func get_quirk_range() -> Array[int]:
+	return [knob_quirk_min, knob_quirk_max]
+
+
+## Deterministically assigns `[knob_quirk_min, knob_quirk_max]` distinct quirks via `RealmRng`.
+func generate_notable_quirks(notable_id: int) -> Array[String]:
+	var count := knob_quirk_min
+	if knob_quirk_max > knob_quirk_min:
+		count = RealmRng.draw_int_range(world_seed, notable_id, RealmRng.STREAM_GEN_QUIRKS, 0, 0, knob_quirk_min, knob_quirk_max)
+	var out: Array[String] = []
+	if count <= 0:
+		return out
+	var pool: Array[String] = QUIRK_CATALOG.duplicate()
+	var n_pick := mini(count, pool.size())
+	for i in n_pick:
+		var idx := RealmRng.draw_int_range(world_seed, notable_id, RealmRng.STREAM_GEN_QUIRKS, 1 + i, 0, 0, pool.size() - 1)
+		out.append(pool[idx])
+		pool.remove_at(idx)
+	return out
+
+
+func get_notable_quirks(notable_id: int) -> Array[String]:
+	if notables.has(notable_id):
+		var n: Dictionary = notables[notable_id]
+		if n.has("quirks") and n["quirks"] is Array:
+			var out: Array[String] = []
+			for qv in (n["quirks"] as Array):
+				out.append(String(qv))
+			return out
+	return generate_notable_quirks(notable_id)
+
+
+## Appends a memory onto a notable's bounded ring buffer capped at `people.memory_cap` (`[8, 64]`).
+func record_memory(notable_id: int, kind: String, summary: String, meta: Dictionary = {}) -> Dictionary:
+	if not notables.has(notable_id):
+		return {"ok": false, "error": "unknown notable_id: %d" % notable_id}
+	var n: Dictionary = notables[notable_id]
+	if not n.has("memories") or not (n["memories"] is Array):
+		n["memories"] = []
+	var mems: Array = n["memories"]
+	mems.append({
+		"day": sim_day,
+		"tick": sim_tick,
+		"kind": kind,
+		"summary": summary,
+		"meta": meta.duplicate(true),
+	})
+	var trimmed := 0
+	while mems.size() > knob_memory_cap:
+		mems.remove_at(0)
+		trimmed += 1
+	return {
+		"ok": true,
+		"notable_id": notable_id,
+		"count": mems.size(),
+		"cap": knob_memory_cap,
+		"trimmed": trimmed,
+	}
+
+
+func get_notable_memories(notable_id: int) -> Array:
+	if not notables.has(notable_id):
+		return []
+	var n: Dictionary = notables[notable_id]
+	if n.has("memories") and n["memories"] is Array:
+		return (n["memories"] as Array).duplicate(true)
+	return []
+
+
+## Generates a deterministic notable full name honoring `people.name_style`.
+func generate_notable_name(culture_id: String, seed_tag: int) -> String:
+	var c_salt := RealmRng.hash_string(culture_id.strip_edges().to_lower()) & 0xFFFF
+	var given_style := knob_name_style
+	var family_style := knob_name_style
+	if knob_name_style == "mixed":
+		var styles: Array[String] = ["anglo", "norse", "latin", "fey"]
+		given_style = styles[RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 1, c_salt, 0, styles.size() - 1)]
+		family_style = styles[RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 2, c_salt, 0, styles.size() - 1)]
+	elif not NAME_STYLE_POOLS.has(knob_name_style):
+		given_style = "culture"
+		family_style = "culture"
+	var givens: Array = (NAME_STYLE_POOLS[given_style] as Dictionary)["given"]
+	var families: Array = (NAME_STYLE_POOLS[family_style] as Dictionary)["family"]
+	var gi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 10, c_salt, 0, givens.size() - 1)
+	var fi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 11, c_salt, 0, families.size() - 1)
+	return "%s %s" % [String(givens[gi]), String(families[fi])]
+
+
+static func _culture_name_pool_key(culture_id: String) -> String:
+	match culture_id.strip_edges().to_lower():
+		"imperial", "latin", "sun_empire":
+			return "latin"
+		"fjordfolk", "norse", "northern", "highland":
+			return "norse"
+		"woodland", "fey", "sylvan", "hedgefolk":
+			return "fey"
+		"hearthfolk", "anglo", "clanfolk":
+			return "anglo"
+		_:
+			return "culture"
+
+
+## Resolves border household / notable culture, naming & look blend under `culture.border_blend` (`[0.0, 1.0]`).
+## At `0.0`: strictly `0%` neighbour-culture blend; at `1.0`: `100%` blended border households.
+func resolve_border_culture(primary_culture: String, neighbor_culture: String, seed_tag: int) -> Dictionary:
+	var p_c := primary_culture.strip_edges().to_lower()
+	if p_c == "":
+		p_c = "hearthfolk"
+	var n_c := neighbor_culture.strip_edges().to_lower()
+	var blended := false
+	if n_c != "" and n_c != p_c:
+		if knob_border_blend >= 1.0:
+			blended = true
+		elif knob_border_blend > 0.0:
+			var pair_salt := RealmRng.hash_string(p_c + ":" + n_c) & 0xFFFF
+			var roll := RealmRng.draw_float01(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 77, pair_salt)
+			blended = roll < knob_border_blend
+
+	var eff_culture := n_c if blended else p_c
+	var pool_k := _culture_name_pool_key(eff_culture)
+	var givens: Array = (NAME_STYLE_POOLS[pool_k] as Dictionary)["given"]
+	var families: Array = (NAME_STYLE_POOLS[pool_k] as Dictionary)["family"]
+	var c_salt := RealmRng.hash_string(eff_culture) & 0xFFFF
+	var gi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 78, c_salt, 0, givens.size() - 1)
+	var fi := RealmRng.draw_int_range(world_seed, seed_tag, RealmRng.STREAM_GEN_NAME, 79, c_salt, 0, families.size() - 1)
+	var h_name := "%s %s" % [String(givens[gi]), String(families[fi])]
+	return {
+		"primary_culture": p_c,
+		"neighbor_culture": n_c,
+		"culture_id": eff_culture,
+		"name_culture": eff_culture,
+		"look_culture": eff_culture,
+		"blended": blended,
+		"dual_heritage": blended,
+		"border_blend": knob_border_blend,
+		"household_name": h_name,
+	}
+
+
+## Applies border culture assignment onto an existing notable under `culture.border_blend`.
+func assign_border_household_culture(notable_id: int, primary_culture: String, neighbor_culture: String) -> Dictionary:
+	var prof := resolve_border_culture(primary_culture, neighbor_culture, notable_id)
+	if notables.has(notable_id):
+		var n: Dictionary = notables[notable_id]
+		n["culture_id"] = String(prof["culture_id"])
+		n["border_blended"] = bool(prof["blended"])
+		if bool(prof["blended"]):
+			n["border_household_name"] = String(prof["household_name"])
+	return prof
+
+
+func allowed_independent_kind(kind: String) -> bool:
+	var k := kind.strip_edges().to_lower()
+	return k in knob_independents
+
+
+## Evaluates (and optionally commits) an independent polity formation for `settlement_id` gated by `politics.independents`.
+func evaluate_independent_polity(settlement_id: int, kind: String = "free_holds", commit: bool = false) -> Dictionary:
+	var k := kind.strip_edges().to_lower()
+	if not (k in INDEPENDENT_POLITY_KINDS):
+		return {"ok": false, "allowed": false, "kind": k, "error": "unknown_independent_kind:" + k}
+	if not allowed_independent_kind(k):
+		return {"ok": false, "allowed": false, "kind": k, "error": "independent_polity_disallowed:" + k}
+	if not settlements.has(settlement_id):
+		return {"ok": false, "allowed": true, "kind": k, "error": "unknown_settlement_id:%d" % settlement_id}
+	var s: Dictionary = settlements[settlement_id]
+	var old_owner := int(s["owner"])
+	var res := {
+		"ok": true,
+		"allowed": true,
+		"kind": k,
+		"settlement_id": settlement_id,
+		"settlement_name": String(s["name"]),
+		"previous_realm_id": old_owner,
+		"committed": false,
+		"allowed_kinds": knob_independents.duplicate(),
+	}
+	if not commit:
+		return res
+	var new_rid := 600000 + settlement_id
+	while realms.has(new_rid):
+		new_rid += 1
+	if realms.has(old_owner):
+		(realms[old_owner]["settlement_ids"] as Array).erase(settlement_id)
+	s["owner"] = new_rid
+	realms[new_rid] = {
+		"id": new_rid,
+		"name": "Free %s of %s" % [k.replace("_", " ").capitalize(), String(s["name"])],
+		"alive": true,
+		"leader": 0,
+		"heir": 0,
+		"capital": settlement_id,
+		"government": k,
+		"succession_law": "elective",
+		"legitimacy": 0.65,
+		"cohesion": 0.70,
+		"treasury": 180.0,
+		"interregnum": false,
+		"settlement_ids": [settlement_id],
+		"active_policies": [],
+		"succession_count": 0,
+	}
+	stagnation_years = 0
+	last_political_change_day = sim_day
+	_emit_event(EV_REVOLT, "Revolt", settlement_id, 0, new_rid,
+		"%s declared independence as %s (%s)." % [String(s["name"]), String(realms[new_rid]["name"]), k],
+		{"independent_kind": k, "new_realm_id": new_rid, "previous_realm_id": old_owner})
+	res["committed"] = true
+	res["new_realm_id"] = new_rid
+	res["new_realm_name"] = String(realms[new_rid]["name"])
+	return res
+
+
+func record_stagnation_years(frozen_years: int) -> void:
+	stagnation_years = maxi(0, frozen_years)
+
+
+## Computes the dynamism boost injected by `sim.stagnation_guard` once borders/rulers freeze >= 50 years.
+func compute_stagnation_dynamism_boost(frozen_years: int = -1) -> float:
+	if not knob_stagnation_guard:
+		return 0.0
+	@warning_ignore("integer_division")
+	var elapsed_years := maxi(0, (sim_day - last_political_change_day) / 360)
+	var yrs := frozen_years if frozen_years >= 0 else maxi(stagnation_years, elapsed_years)
+	if yrs < STAGNATION_THRESHOLD_YEARS:
+		return 0.0
+	return snappedf(clampf(0.35 + float(yrs - STAGNATION_THRESHOLD_YEARS) * 0.02, 0.35, 1.50), 0.000001)
+
+
+func policy_churn_cooldown_days(base_days: int = 30) -> int:
+	if knob_policy_churn <= 0.0:
+		return -1
+	var stag_boost := compute_stagnation_dynamism_boost()
+	var eff_rate := knob_policy_churn * (1.0 + stag_boost)
+	return maxi(3, int(round(float(base_days) / eff_rate)))
+
+
+## Evaluates autonomous ruler policy turnover under `politics.policy_churn` (and `sim.stagnation_guard`).
+func evaluate_autonomous_policy_churn(realm_id: int, days_since_last_change: int = -1) -> Dictionary:
+	if not realms.has(realm_id):
+		return {"ok": false, "changed": false, "error": "unknown realm_id: %d" % realm_id}
+	var r: Dictionary = realms[realm_id]
+	if not bool(r["alive"]):
+		return {"ok": true, "changed": false, "reason": "realm_not_alive", "cooldown_days": -1}
+	if knob_policy_churn <= 0.0:
+		return {"ok": true, "changed": false, "reason": "policy_churn_frozen", "cooldown_days": -1}
+	var ruler_id := int(r["leader"])
+	if ruler_id == 0 or not notables.has(ruler_id) or not bool(notables[ruler_id]["alive"]) or String(notables[ruler_id]["status"]) != "free":
+		return {"ok": true, "changed": false, "reason": "no_active_ruler", "cooldown_days": policy_churn_cooldown_days(30)}
+
+	var cd := policy_churn_cooldown_days(30)
+	var elapsed := days_since_last_change if days_since_last_change >= 0 else (sim_day - int(_realm_last_policy_day.get(realm_id, 1)))
+	if elapsed < cd:
+		return {"ok": true, "changed": false, "reason": "cooldown_active", "cooldown_days": cd, "elapsed_days": elapsed}
+
+	var stag_boost := compute_stagnation_dynamism_boost()
+	var trigger_prob := clampf(0.14 * knob_policy_churn * (1.0 + stag_boost), 0.0, 0.92)
+	var roll := RealmRng.draw_float01(world_seed, realm_id, RealmRng.STREAM_POL_POLICY, sim_day, 0)
+	if roll >= trigger_prob:
+		return {"ok": true, "changed": false, "reason": "no_churn_roll", "cooldown_days": cd, "trigger_prob": snappedf(trigger_prob, 0.000001)}
+
+	var ruler: Dictionary = notables[ruler_id]
+	var active: Array = r["active_policies"]
+	var pol_keys: Array[String] = []
+	for pk: String in POLICY_CATALOG.keys():
+		pol_keys.append(pk)
+	pol_keys.sort()
+
+	# Prefer enacting a non-conflicting policy up to 2 active policies, then rotating via repeal/enact
+	var best_enact := ""
+	var best_enact_sc := -9999.0
+	if active.size() < 2:
+		for pid: String in pol_keys:
+			if pid in active:
+				continue
+			var conflict := false
+			for ex_v in active:
+				if policies_conflict(pid, String(ex_v)):
+					conflict = true
+					break
+			if conflict:
+				continue
+			var sc := _score_policy_for_notable(ruler, pid)
+			if sc > best_enact_sc:
+				best_enact_sc = sc
+				best_enact = pid
+	if best_enact != "":
+		var er := enact_policy(realm_id, best_enact, ruler_id)
+		if bool(er.get("ok", false)):
+			_realm_last_policy_day[realm_id] = sim_day
+			return {"ok": true, "changed": true, "action": "enacted", "policy_id": best_enact, "cooldown_days": cd}
+
+	if not active.is_empty():
+		var worst_pid := String(active[0])
+		var worst_sc := 9999.0
+		for ex_v in active:
+			var epid := String(ex_v)
+			var sc := _score_policy_for_notable(ruler, epid)
+			if sc < worst_sc:
+				worst_sc = sc
+				worst_pid = epid
+		var rr := repeal_policy(realm_id, worst_pid, ruler_id)
+		if bool(rr.get("ok", false)):
+			_realm_last_policy_day[realm_id] = sim_day
+			return {"ok": true, "changed": true, "action": "repealed", "policy_id": worst_pid, "cooldown_days": cd}
+
+	return {"ok": true, "changed": false, "reason": "no_eligible_policy", "cooldown_days": cd}
+
+
+func _score_policy_for_notable(n: Dictionary, policy_id: String) -> float:
+	var spec: Dictionary = POLICY_CATALOG[policy_id]
+	var aff: Dictionary = spec["trait_affinity"]
+	var total := float(spec.get("base_approval", 0.0)) * 0.25
+	for tn: String in aff.keys():
+		total += (float(_trait_val(n, tn)) / 100.0) * float(aff[tn]) * 10.0
+	var jitter := RealmRng.draw_bell(world_seed, int(n["id"]), RealmRng.STREAM_POL_POLICY, sim_day * 13 + RealmRng.hash_string(policy_id), 2.0, 1)
+	return total + jitter
+
+
+func _step_policy_churn() -> void:
+	if knob_policy_churn <= 0.0:
+		return
+	for rid: int in _sorted_int_keys(realms):
+		evaluate_autonomous_policy_churn(rid)
 
 
 ## Verify all policy tags exist in data/cultures/_shared.json.
@@ -679,9 +1321,15 @@ func seed_from_chronicle(ch: Object, notable_limit: int = 48) -> Dictionary:
 		var attrs: Array = []
 		for ai in 5:
 			attrs.append(RealmRng.draw_int_range(world_seed, nid, RealmRng.STREAM_GEN_AMBITION, 20 + ai, 0, 35, 85))
-		notables[nid] = {
+		if not is_equal_approx(knob_talent_spread, 1.0):
+			attrs = apply_talent_spread(attrs, 60)
+		var culture_id := String(nd.get("culture", "hearthfolk"))
+		var resolved_name := String(nd.get("name", "Notable %d" % nid))
+		if knob_name_style != "culture":
+			resolved_name = generate_notable_name(culture_id, nid)
+		var entry := {
 			"id": nid,
-			"name": String(nd.get("name", "Notable %d" % nid)),
+			"name": resolved_name,
 			"role": role,
 			"liege": liege,
 			"residence": residence,
@@ -704,6 +1352,11 @@ func seed_from_chronicle(ch: Object, notable_limit: int = 48) -> Dictionary:
 			"policy_approval": 0.0,
 			"origin_source": "chronicle",
 		}
+		if not is_equal_approx(knob_faith_diversity, 1.0):
+			entry["faith_id"] = resolve_notable_faith(nid, culture_id)
+		if knob_quirk_min != 2 or knob_quirk_max != 3:
+			entry["quirks"] = generate_notable_quirks(nid)
+		notables[nid] = entry
 		if liege != 0:
 			if not by_realm.has(liege):
 				by_realm[liege] = []
@@ -898,9 +1551,11 @@ func _add_synth_notable(
 	traits: Array, fame: float, wealth: float, attrs: Array, parent_id: int,
 	sibling_ids: Array, cadet_kin_ids: Array
 ) -> void:
-	notables[nid] = {
+	var eff_name := nm if knob_name_style == "culture" else generate_notable_name("hearthfolk", nid)
+	var eff_attrs := attrs.duplicate() if is_equal_approx(knob_talent_spread, 1.0) else apply_talent_spread(attrs, 55)
+	var entry := {
 		"id": nid,
-		"name": nm,
+		"name": eff_name,
 		"role": role,
 		"liege": liege,
 		"residence": res_id,
@@ -911,7 +1566,7 @@ func _add_synth_notable(
 		"alive": true,
 		"status": "free",
 		"traits": traits.duplicate(),
-		"attributes": attrs.duplicate(),
+		"attributes": eff_attrs,
 		"fame": snappedf(fame, 0.000001),
 		"infamy": 0.0,
 		"wealth": snappedf(wealth, 0.000001),
@@ -923,6 +1578,11 @@ func _add_synth_notable(
 		"policy_approval": 0.0,
 		"origin_source": "synthetic",
 	}
+	if not is_equal_approx(knob_faith_diversity, 1.0):
+		entry["faith_id"] = resolve_notable_faith(nid, "hearthfolk")
+	if knob_quirk_min != 2 or knob_quirk_max != 3:
+		entry["quirks"] = generate_notable_quirks(nid)
+	notables[nid] = entry
 
 
 # ==============================================================================
@@ -1295,6 +1955,8 @@ func trigger_ruler_death(realm_id: int, cause: String = "natural", cause_event_i
 	var cap_id := int(r["capital"])
 	late["alive"] = false
 	late["status"] = "dead"
+	stagnation_years = 0
+	last_political_change_day = sim_day
 	var death_ev := _emit_event(EV_DEATH, "Death", cap_id, late_id, 0,
 		"%s, ruler of %s, died (%s)." % [String(late["name"]), String(r["name"]), cause],
 		{"cause": cause, "cause_event_id": cause_event_id})
@@ -1999,7 +2661,8 @@ func _step_plots() -> void:
 		var deceit_bonus := maxf(0.0, float(-_trait_val(leader, "honest")) / 1500.0)
 		var bold_bonus := maxf(0.0, float(_trait_val(leader, "bold")) / 1800.0)
 		var slot_bonus := 0.04 * float((plot["joined_slots"] as Array).size())
-		var prog_gain := (float(spec["base_daily_progress"]) + 0.015 * float(active_conspirators) + deceit_bonus + bold_bonus + slot_bonus) * plot_rate_scale
+		var stag_mult := 1.0 + compute_stagnation_dynamism_boost()
+		var prog_gain := (float(spec["base_daily_progress"]) + 0.015 * float(active_conspirators) + deceit_bonus + bold_bonus + slot_bonus) * plot_rate_scale * stag_mult
 		var warned_damp := 0.45 if bool(plot["target_warned"]) else 1.0
 		plot["progress"] = snappedf(clampf(float(plot["progress"]) + prog_gain * warned_damp, 0.0, 1.0), 0.000001)
 
@@ -2063,6 +2726,8 @@ func _execute_plot(plot: Dictionary) -> void:
 				notables[old_leader]["office"] = 0
 			r["leader"] = leader_id
 			r["interregnum"] = false
+			stagnation_years = 0
+			last_political_change_day = sim_day
 			r["legitimacy"] = snappedf(clampf(float(r["legitimacy"]) - 0.25, 0.0, 1.0), 0.000001)
 			r["cohesion"] = snappedf(clampf(float(r["cohesion"]) - 0.18, 0.0, 1.0), 0.000001)
 			endorsements_by_realm.erase(rid)
@@ -2430,6 +3095,7 @@ func step_day() -> Dictionary:
 	sim_tick = sim_day * 1440
 	_step_ambitions()
 	_step_plots()
+	_step_policy_churn()
 	return {
 		"ok": true,
 		"sim_day": sim_day,
@@ -2702,7 +3368,35 @@ func to_raw_dict() -> Dictionary:
 			slot_map[RealmRng.to_hex64(sk)] = (rmap[sk] as Dictionary).duplicate(true)
 		end_out[RealmRng.to_hex64(rk)] = slot_map
 
-	return {
+	var kb_out := {
+		"law_harshness": snappedf(law_harshness, 0.000001),
+		"election_volatility": snappedf(election_volatility, 0.000001),
+		"plot_rate_scale": snappedf(plot_rate_scale, 0.000001),
+		"succession_crisis_rate": snappedf(succession_crisis_rate, 0.000001),
+		"ambition_stall_days": ambition_stall_days,
+		"systems_plots": systems_plots,
+		"systems_succession_crises": systems_succession_crises,
+	}
+	if not is_equal_approx(knob_talent_spread, 1.0):
+		kb_out["talent_spread"] = snappedf(knob_talent_spread, 0.000001)
+	if not is_equal_approx(knob_faith_diversity, 1.0):
+		kb_out["faith_diversity"] = snappedf(knob_faith_diversity, 0.000001)
+	if knob_quirk_min != 2 or knob_quirk_max != 3:
+		kb_out["quirk_count"] = [knob_quirk_min, knob_quirk_max]
+	if knob_memory_cap != 32:
+		kb_out["memory_cap"] = knob_memory_cap
+	if knob_name_style != "culture":
+		kb_out["name_style"] = knob_name_style
+	if not is_equal_approx(knob_policy_churn, 1.0):
+		kb_out["policy_churn"] = snappedf(knob_policy_churn, 0.000001)
+	if knob_independents != ["free_holds"]:
+		kb_out["independents"] = knob_independents.duplicate()
+	if not knob_stagnation_guard:
+		kb_out["stagnation_guard"] = knob_stagnation_guard
+	if not is_equal_approx(knob_border_blend, 0.25):
+		kb_out["border_blend"] = snappedf(knob_border_blend, 0.000001)
+
+	var raw_out := {
 		"format": FORMAT_ID,
 		"version": FORMAT_VERSION,
 		"world_seed": world_seed,
@@ -2710,15 +3404,7 @@ func to_raw_dict() -> Dictionary:
 		"sim_tick": sim_tick,
 		"source_label": source_label,
 		"live_chronicle_hash": live_chronicle_hash,
-		"knobs": {
-			"law_harshness": snappedf(law_harshness, 0.000001),
-			"election_volatility": snappedf(election_volatility, 0.000001),
-			"plot_rate_scale": snappedf(plot_rate_scale, 0.000001),
-			"succession_crisis_rate": snappedf(succession_crisis_rate, 0.000001),
-			"ambition_stall_days": ambition_stall_days,
-			"systems_plots": systems_plots,
-			"systems_succession_crises": systems_succession_crises,
-		},
+		"knobs": kb_out,
 		"counters": {
 			"next_event_id": next_event_id,
 			"next_plot_id": next_plot_id,
@@ -2735,6 +3421,16 @@ func to_raw_dict() -> Dictionary:
 		"succession_records": succession_records.duplicate(true),
 		"endorsements": end_out,
 	}
+	if stagnation_years != 0:
+		raw_out["stagnation_years"] = stagnation_years
+	if last_political_change_day != 1:
+		raw_out["last_political_change_day"] = last_political_change_day
+	if not _realm_last_policy_day.is_empty():
+		var lp_out: Dictionary = {}
+		for rk: int in _sorted_int_keys(_realm_last_policy_day):
+			lp_out[RealmRng.to_hex64(rk)] = int(_realm_last_policy_day[rk])
+		raw_out["realm_last_policy_day"] = lp_out
+	return raw_out
 
 
 ## Deterministic SHA-256 hex digest (64 lowercase hex chars) via canonical RealmRng.hash_variant.
@@ -2810,6 +3506,75 @@ func from_save_dict(d: Variant) -> Dictionary:
 		return {"ok": false, "error": "invalid ambition_stall_days"}
 	if not (kb.get("systems_plots") is bool) or not (kb.get("systems_succession_crises") is bool):
 		return {"ok": false, "error": "invalid boolean system knobs"}
+	var next_tspread := 1.0
+	if kb.has("talent_spread"):
+		if not _is_finite_number(kb["talent_spread"]) or float(kb["talent_spread"]) < 0.0 or float(kb["talent_spread"]) > 3.0:
+			return {"ok": false, "error": "invalid talent_spread in snapshot"}
+		next_tspread = float(kb["talent_spread"])
+	var next_fdiv := 1.0
+	if kb.has("faith_diversity"):
+		if not _is_finite_number(kb["faith_diversity"]) or float(kb["faith_diversity"]) < 0.0 or float(kb["faith_diversity"]) > 3.0:
+			return {"ok": false, "error": "invalid faith_diversity in snapshot"}
+		next_fdiv = float(kb["faith_diversity"])
+	var next_qmin := 2
+	var next_qmax := 3
+	if kb.has("quirk_count"):
+		var qp := _parse_quirk_count(kb["quirk_count"])
+		if not bool(qp["ok"]):
+			return qp
+		next_qmin = int(qp["min"])
+		next_qmax = int(qp["max"])
+	var next_mcap := 32
+	if kb.has("memory_cap"):
+		if not (kb["memory_cap"] is int) or int(kb["memory_cap"]) < 8 or int(kb["memory_cap"]) > 64:
+			return {"ok": false, "error": "invalid memory_cap in snapshot"}
+		next_mcap = int(kb["memory_cap"])
+	var next_nstyle := "culture"
+	if kb.has("name_style"):
+		if not (kb["name_style"] is String) or not (String(kb["name_style"]) in NAME_STYLE_OPTIONS):
+			return {"ok": false, "error": "invalid name_style in snapshot"}
+		next_nstyle = String(kb["name_style"])
+	var next_pchurn := 1.0
+	if kb.has("policy_churn"):
+		if not _is_finite_number(kb["policy_churn"]) or float(kb["policy_churn"]) < 0.0 or float(kb["policy_churn"]) > 3.0:
+			return {"ok": false, "error": "invalid policy_churn in snapshot"}
+		next_pchurn = float(kb["policy_churn"])
+	var next_indep: Array[String] = ["free_holds"]
+	if kb.has("independents"):
+		var ip := _parse_independents(kb["independents"])
+		if not bool(ip["ok"]):
+			return ip
+		next_indep = ip["values"]
+	var next_stag := true
+	if kb.has("stagnation_guard"):
+		if not (kb["stagnation_guard"] is bool):
+			return {"ok": false, "error": "invalid stagnation_guard in snapshot"}
+		next_stag = bool(kb["stagnation_guard"])
+	var next_bblend := 0.25
+	if kb.has("border_blend"):
+		if not _is_finite_number(kb["border_blend"]) or float(kb["border_blend"]) < 0.0 or float(kb["border_blend"]) > 1.0:
+			return {"ok": false, "error": "invalid border_blend in snapshot"}
+		next_bblend = float(kb["border_blend"])
+	var next_stag_years := 0
+	if raw.has("stagnation_years"):
+		if not (raw["stagnation_years"] is int) or int(raw["stagnation_years"]) < 0:
+			return {"ok": false, "error": "invalid stagnation_years in snapshot"}
+		next_stag_years = int(raw["stagnation_years"])
+	var next_last_pol_chg := 1
+	if raw.has("last_political_change_day"):
+		if not (raw["last_political_change_day"] is int) or int(raw["last_political_change_day"]) < 1:
+			return {"ok": false, "error": "invalid last_political_change_day in snapshot"}
+		next_last_pol_chg = int(raw["last_political_change_day"])
+	var next_rlpd: Dictionary = {}
+	if raw.has("realm_last_policy_day"):
+		if not (raw["realm_last_policy_day"] is Dictionary):
+			return {"ok": false, "error": "realm_last_policy_day must be Dictionary"}
+		for rlk_s in (raw["realm_last_policy_day"] as Dictionary).keys():
+			var rlp := RealmRng.from_hex64(String(rlk_s), true)
+			var rlv: Variant = (raw["realm_last_policy_day"] as Dictionary)[rlk_s]
+			if not bool(rlp["ok"]) or not (rlv is int) or int(rlv) < 1:
+				return {"ok": false, "error": "invalid realm_last_policy_day entry"}
+			next_rlpd[int(rlp["value"])] = int(rlv)
 
 	var ct: Dictionary = raw["counters"]
 	for ck: String in ["next_event_id", "next_plot_id", "next_situation_id", "next_proclamation_id"]:
@@ -2901,6 +3666,19 @@ func from_save_dict(d: Variant) -> Dictionary:
 	ambition_stall_days = int(kb["ambition_stall_days"])
 	systems_plots = bool(kb["systems_plots"])
 	systems_succession_crises = bool(kb["systems_succession_crises"])
+	knob_talent_spread = next_tspread
+	knob_faith_diversity = next_fdiv
+	knob_quirk_min = next_qmin
+	knob_quirk_max = next_qmax
+	knob_memory_cap = next_mcap
+	knob_name_style = next_nstyle
+	knob_policy_churn = next_pchurn
+	knob_independents = next_indep
+	knob_stagnation_guard = next_stag
+	knob_border_blend = next_bblend
+	stagnation_years = next_stag_years
+	last_political_change_day = next_last_pol_chg
+	_realm_last_policy_day = next_rlpd
 	next_event_id = int(ct["next_event_id"])
 	next_plot_id = int(ct["next_plot_id"])
 	next_situation_id = int(ct["next_situation_id"])
@@ -3053,6 +3831,20 @@ static func _validate_notable_rows(nmap: Dictionary) -> Dictionary:
 		for ov in (nr["opinion_of"] as Dictionary).values():
 			if not (ov is int):
 				return {"ok": false, "error": "notable opinion_of values must be int"}
+		if nr.has("faith_id") and not (nr["faith_id"] is String):
+			return {"ok": false, "error": "notable faith_id must be String"}
+		if nr.has("quirks"):
+			if not (nr["quirks"] is Array):
+				return {"ok": false, "error": "notable quirks must be Array"}
+			for qv in (nr["quirks"] as Array):
+				if not (qv is String):
+					return {"ok": false, "error": "notable quirks must contain Strings"}
+		if nr.has("memories"):
+			if not (nr["memories"] is Array):
+				return {"ok": false, "error": "notable memories must be Array"}
+			for mv in (nr["memories"] as Array):
+				if not (mv is Dictionary):
+					return {"ok": false, "error": "notable memories must contain Dictionaries"}
 		if not (nr.get("ambitions") is Array):
 			return {"ok": false, "error": "notable ambitions must be Array"}
 		for amb_v in (nr["ambitions"] as Array):

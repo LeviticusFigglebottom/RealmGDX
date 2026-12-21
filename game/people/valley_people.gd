@@ -66,8 +66,13 @@ static func build(seed: int, start_tick: int, knob_overrides: Dictionary = {}) -
 	return s
 
 
-## Observer rows from the drawn residents (the scene): {id, key, pos (eye), facing, awake}. Indoor and away residents
-## are not there to see anything.
+## A trader's stall is manned only while they stand at it (first look, round ten): browsing the square, drinking at the
+## Flagon or walking home they are not keeping a stall, and nobody keeps one at night.
+const MANNED_ACTIVITIES := ["stall_front", "closing_stall"]
+
+
+## Observer rows from the drawn residents (the scene): {id, key, pos (eye), facing, awake, activity, phase}. Indoor
+## and away residents are not there to see anything.
 static func observers_from_residents(store: Object, residents: Object) -> Array:
 	var out: Array = []
 	if residents == null or not is_instance_valid(residents):
@@ -83,7 +88,8 @@ static func observers_from_residents(store: Object, residents: Object) -> Array:
 		var seated := bool(a.get(&"seated"))
 		out.append({"id": id, "key": String(a.get(&"key")),
 			"pos": (a.get(&"pos") as Vector3) + Vector3(0.0, SEATED_EYE_M if seated else EYE_M, 0.0),
-			"facing": Vector3(sin(yaw), 0.0, cos(yaw)), "awake": true})
+			"facing": Vector3(sin(yaw), 0.0, cos(yaw)), "awake": true,
+			"activity": String(a.get(&"activity")), "phase": String(phase)})
 	return out
 
 
@@ -120,12 +126,19 @@ static func observers_from_schedule(store: Object, table: Object, places: Object
 		var fdir := Vector3(look2.x - at2.x, 0.0, look2.y - at2.y)
 		var seated := bool(act.get("seated", false))
 		out.append({"id": id, "key": String(p["key"]), "pos": Vector3(at2.x, SEATED_EYE_M if seated else EYE_M, at2.y),
-			"facing": fdir.normalized() if fdir.length() > 0.05 else Vector3.FORWARD, "awake": true})
+			"facing": fdir.normalized() if fdir.length() > 0.05 else Vector3.FORWARD, "awake": true,
+			"activity": String(plan.get("activity", "")), "phase": "at"})
 	return out
 
 
+## True when an observer row stands at their stall, keeping it.
+static func is_manning(o: Dictionary) -> bool:
+	return String(o.get("activity", "")) in MANNED_ACTIVITIES and String(o.get("phase", "at")) == "at"
+
+
 ## The Person working a market stall nearest to `at` (a stall theft's victim is its keeper), from observer rows built
-## by either `observers_*`; 0 when nobody keeps a stall within `reach` metres.
+## by either `observers_*`; 0 when nobody keeps a stall within `reach` metres. A row that says what its person is doing
+## counts only when they stand at their stall (MANNED_ACTIVITIES, phase "at"); hand-made rows without it still count.
 static func stall_keeper_near(store: Object, observers: Array, at: Vector3, reach: float = 8.0) -> int:
 	var best := 0
 	var best_d := reach
@@ -133,6 +146,8 @@ static func stall_keeper_near(store: Object, observers: Array, at: Vector3, reac
 		var id := int(o.id)
 		var ex: Dictionary = store.extra.get(id, {})
 		if not (String(ex.get("job", "")) in ["merchant", "weaver", "broker", "caravaner"]):
+			continue
+		if o.has("activity") and not is_manning(o):
 			continue
 		var p: Vector3 = o.pos
 		var d := Vector2(p.x - at.x, p.z - at.z).length()

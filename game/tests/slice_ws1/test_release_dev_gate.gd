@@ -8,6 +8,8 @@ extends SceneTree
 ##              set_realm_tools_open(true) refuses.
 ##   DG07-DG10  release: in the valley the console's action (` by default) does nothing, set_dev_console_open
 ##              refuses, and --dev-shortcuts is ignored.
+##   DG11-DG12  release (G-47): the World Codex is still a player surface: the title's World Codex link opens it,
+##              and the valley's hub window shows a World Codex button that opens the in-world codex.
 ##
 ##   Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://tests/slice_ws1/test_release_dev_gate.gd
 
@@ -152,6 +154,16 @@ func _run() -> void:
 			title_visible_buttons += 1
 	_gate("DG06", title_visible_buttons == 0, "release: no visible 'Realm Tools' button text", "count=%d" % title_visible_buttons)
 
+	var codex_link: Button = lr.menu_node.find_child("CodexLinkButton", true, false)
+	var codex_ok := codex_link != null and codex_link.is_visible_in_tree()
+	if codex_ok:
+		codex_link.pressed.emit()
+		await _frames(3)
+		codex_ok = String(lr.menu_node.get("current_screen")) == "codex" and lr.menu_node.get("codex_screen") != null
+		lr.menu_node.show_screen("title")
+		await _frames(2)
+	_gate("DG11", codex_ok, "release: the title's World Codex link opens the codex")
+
 	var vr: LivingValley = await _start_valley(lr)
 	var orch: WorldHudOrchestrator = vr.hud_orchestrator if vr != null else null
 	_gate("DG07", orch != null and not orch.allow_dev_console, "release: the valley HUD binds with allow_dev_console = false")
@@ -160,6 +172,18 @@ func _run() -> void:
 	_gate("DG09", orch != null and not orch.set_dev_console_open(true) and not orch.is_dev_console_open(),
 		"release: set_dev_console_open(true) refuses")
 	_gate("DG10", vr != null and not bool(vr.get("_dev_shortcuts")), "release: --dev-shortcuts developer keys are off")
+	var hub: PlayerScreensHost = orch.screens_host if orch != null else null
+	var hub_codex_ok := false
+	if hub != null:
+		hub.open_screen(&"journal")
+		await _frames(2)
+		var hb: Button = hub.find_child("HubCodexButton", true, false)
+		if hb != null and hb.is_visible_in_tree():
+			hb.pressed.emit()
+			await _frames(3)
+			hub_codex_ok = orch.is_codex_open()
+		orch.close_codex()
+	_gate("DG12", hub_codex_ok, "release: the hub window's World Codex button opens the in-world codex")
 	await _free_launcher(lr)
 	DevGateT.force_for_tests(DevGateT.FORCE_NONE)
 

@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 root, out, kits = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
 cell = int(sys.argv[4].split('=')[1]) if len(sys.argv) > 4 else 220
 crop = {'back': (660, 380, 600, 700), 'front': (660, 380, 600, 700)}
-cols = [('ready', 'last'), ('heavy', 0.3), ('guard', 0.5), ('front_ready', 'last'), ('front_far', 'last'), ('front_rest', 'last')]
+cols = [('ready', 'last'), ('lockon_ready', 'last'), ('heavy', 0.3), ('guard', 0.5), ('front_ready', 'last'), ('front_far', 'last'), ('front_rest', 'last')]
 ch = cell * 700 // 600
 sheet = Image.new('RGB', (cell * len(cols), ch * len(kits)))
 dr = ImageDraw.Draw(sheet)

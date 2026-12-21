@@ -574,7 +574,20 @@ func _ball_of(sd: String) -> Vector3:
 		ankle += (rider.rig.rest.get(b, Vector3.ZERO) as Vector3).y
 	var ph: Dictionary = rider.rig.desc.get("physique", {}) as Dictionary
 	var k: Vector3 = ph.get("foot", Vector3.ONE)
-	return Vector3(0.12 * k.x * (1.0 if sd == "l" else -1.0) * S, -ankle, BALL * k.z * S)
+	var local := Vector3(0.12 * k.x * (1.0 if sd == "l" else -1.0) * S, -ankle, BALL * k.z * S)
+	# The sole is straight under the ankle as she stands, not down the foot's own axis: a foot the seat rolls (sole
+	# toward her flank) would otherwise put the iron beside the boot, not under it. Forward stays the foot's own.
+	var f: Variant = rider.rig.bones.get(StringName("foot_" + sd))
+	if not (f is Node3D) or rig == null:
+		return local
+	var b := (f as Node3D).global_transform.basis
+	var sc := b.get_scale().y
+	var down := -rig.global_transform.basis.y.normalized()
+	var fwd := b * Vector3(0.0, 0.0, 1.0)
+	fwd = (fwd - down * fwd.dot(down)).normalized()
+	var side := b * Vector3(1.0, 0.0, 0.0)
+	side = (side - down * side.dot(down) - fwd * side.dot(fwd)).normalized()
+	return b.inverse() * ((down * ankle + fwd * local.z + side * local.x) * sc)
 
 
 # ------------------------------------------------------------------ mount-b: footfalls, a solid body

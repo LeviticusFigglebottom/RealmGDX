@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "doc": "P5 manor live (GAME_PLAN 4.9 'property ... a light staff/tax sim and income, and it can be targeted by rivals'): how a ManorEstateSim estate lives in the valley. Bought at the Royal Assize & Exchequer waystone through the property path (PropertyDeeds), stepped each Chronicle day (LivingClock.day_rolled), weekly reckoning through ManorEstateSim.tick_weekly. Rent is valued at the Chronicle price board (grain index), tenant produce is sold at the valley market's grain price, tax follows the realm (base settlement rate + player.manor_war_tax per war, or the realm's own rate when Chronicle exposes it), raids are rolled each day on the counter RNG (STREAM_MON_RAID) from hostile hosts near the town (get_parties), its unrest and siege, times player.manor_raid_rate. Wages come from the player's purse when it can pay. Read by game/scenes/valley/valley_manor.gd.",
+  "tiers": [
+    {"tier": "rustic_cottage", "dwelling": "cottage", "storeys": 1, "rank_verb": ""},
+    {"tier": "town_merchant_house", "dwelling": "townhouse", "storeys": 2, "rank_verb": ""},
+    {"tier": "hilltop_lord_manor", "dwelling": "farmstead", "storeys": 2, "rank_verb": "hold_manor"}
+  ],
+  "produce": {"good": "grain", "units_per_holding": 3},
+  "hostile_radius_vox": 2400,
+  "raid": {
+    "base_daily_bp": 60,
+    "per_hostile_party_bp": 300,
+    "per_100_troops_bp": 40,
+    "unrest_bp": 1200,
+    "besieged_bp": 2500,
+    "max_daily_bp": 5000,
+    "strength_base": 45,
+    "strength_per_100_troops": 6,
+    "strength_unrest": 40,
+    "strength_max": 160
+  },
+  "lot": {"origin_x": 40000000, "origin_z": 40000000, "size": 128, "stride": 256},
+  "building_id_base": 9000000000,
+  "words": {
+    "offer": "Buy the deed to a {tier} in {place} ({price} cp)",
+    "offer_hint": "{holdings} · upkeep {upkeep} cp a week · {retainers} retainers",
+    "hire": "Hire a {title} ({fee} cp, {wage} cp a week)",
+    "collect": "Take the estate's treasury ({treasury} cp)",
+    "levy": "Call on the levy to garrison {estate}",
+    "levy_hint": "The realm's levy guards the estate for {days} days",
+    "already": "You already hold {estate}.",
+    "no_coin": "You need {price} cp (you have {have}).",
+    "no_place": "The exchequer keeps no roll for this place.",
+    "no_estate": "You hold no estate here.",
+    "label": "{estate} · treasury {treasury} cp · last week {net} cp · raid risk {risk}%/day",
+    "sheet": "{who} ledger for {estate}, week {week}: rents +{rent} cp (grain index {grain}%), produce +{produce} cp ({units} {good} at {price} cp), upkeep -{upkeep} cp, tax and tithe -{tax} cp ({tax_pct}%), wages {wages} cp ({wage_from}) -> net {net} cp; treasury {treasury} cp; raid risk {risk}%/day{extra}.",
+    "sheet_steward": "Steward {name}'s",
+    "sheet_nobody": "The unkept (no steward: a quarter of the rents go uncollected)",
+    "levy_on": "The levy of {realm} garrisons {estate} until day {until} (defence {defence}).",
+    "levy_repelled": "The levy at {estate} drove off raiders (strength {strength}): nothing lost.",
+    "raid_roll": "Raiders came to {estate} (strength {strength}, risk {risk}%)."
+  }
+}

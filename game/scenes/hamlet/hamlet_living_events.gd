@@ -31,6 +31,7 @@ extends Node3D
 signal event_modal_toggled(is_open: bool, event_id: String, slot_id: int)
 signal event_action_performed(slot_id: int, event_id: String, action_id: String, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
@@ -2500,9 +2501,7 @@ func _refresh_modal() -> void:
 	var def: Dictionary = EVENT_DEFS[_active_event_id]
 	var st := _ensure_slot(_active_slot_id)
 
-	_modal_eyebrow.text = "%s FAIRGROUND · SLOT %d · POUCH %d SILVER" % [
-		settlement_name.to_upper(), _active_slot_id, int(st["silver_coins"])
-	]
+	_modal_eyebrow.text = ScreenWords.w("screen.hamlet.fair_eyebrow", {"place": settlement_name, "amount": int(st["silver_coins"])})
 	_modal_title.text = String(def["title"])
 	_modal_subtitle.text = String(def["subtitle"])
 
@@ -2565,11 +2564,7 @@ func _refresh_modal() -> void:
 			]
 
 	var last_sum := String(st.get("last_action_summary", ""))
-	var last_cue := String(st.get("last_cue_id", ""))
-	_modal_feedback_label.text = "%s%s" % [
-		last_sum,
-		("  [SFX: %s]" % last_cue) if last_cue != "" else "",
-	]
+	_modal_feedback_label.text = last_sum
 
 	var acts: Array = def["actions"] as Array
 	for i in _modal_action_buttons.size():

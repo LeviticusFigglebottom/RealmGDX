@@ -30,6 +30,8 @@ var session: ValleySession = null
 ## Callable() -> Array of {id, type, pos: Vector3, s: float, road, wagon, names}; RoadTraffic.roster() in play.
 var roster_provider: Callable = Callable()
 var world_seed: int = 1
+## Lane M: ETA against the Chronicle clock (ValleyEconomyNews.caravan_eta); null = no ETA shown.
+var eta_source: RefCounted = null
 
 var _state: Dictionary = {}        # traffic_id -> {status, met_by: {slot: true}, raided_by, escorted_by}
 var _escorts: Dictionary = {}      # player_slot -> {traffic_id, progress_m, last_s, started_tick}
@@ -118,8 +120,20 @@ func parties() -> Array[Dictionary]:
 			"troops": int(cv.get("troops", 0)) if not cv.is_empty() else _local_guards(tid),
 			"cargo": _cargo_lines(cv),
 			"status": String(st.get("status", "on_road")),
+			# Lane M: the Party's schedule (Chronicle ticks) and its ETA ("due in 1 day 4 hours" / "overdue by 5 hours").
+			"order": String(cv.get("status", "")),
+			"depart": int(cv.get("depart", 0)),
+			"arrive": int(cv.get("arrive", 0)),
+			"eta_text": String(_eta(cv).get("text", "")),
+			"overdue": bool(_eta(cv).get("overdue", false)),
 		})
 	return out
+
+
+func _eta(cv: Dictionary) -> Dictionary:
+	if cv.is_empty() or eta_source == null:
+		return {}
+	return eta_source.call(&"caravan_eta", cv)
 
 
 func get_party(traffic_id: int) -> Dictionary:
@@ -130,10 +144,20 @@ func get_party(traffic_id: int) -> Dictionary:
 
 
 ## The nearest cart within `radius_m` of `pos` (on the ground plane), or {}.
+## Only a cart that stands where the player sees it can be met: one rolling on the road, or a raided cart's wreck by
+## the verge (ValleyGroundedProps.fix_roster marks it `wreck`). A camped cart (RoadTraffic `moving` false, off the
+## hour's moving share) is not drawn and not placed, so its `pos` is stale, or the origin (the village green) when it
+## has camped since the valley loaded, and it must not answer the key there.
 func nearest(pos: Vector3, radius_m: float = MEET_RADIUS_M) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := radius_m
+	var on_road: Dictionary = {}
+	for g: Variant in _roster():
+		if g is Dictionary and (bool((g as Dictionary).get("moving", true)) or bool((g as Dictionary).get("wreck", false))):
+			on_road[int((g as Dictionary).get("id", 0))] = true
 	for p: Dictionary in parties():
+		if not on_road.has(int(p["traffic_id"])):
+			continue
 		var cp: Vector3 = p["pos"]
 		var d := Vector2(cp.x - pos.x, cp.z - pos.z).length()
 		if d <= best_d:
@@ -191,6 +215,12 @@ func meet(slot: int, traffic_id: int) -> Dictionary:
 			if String(r.get("band", "fair")) in ["dear", "scarce"]:
 				news.append("They say %s is dear in %s just now (%d cp)." % [String(r["label"]).to_lower(), _place_name(dest), int(r["shop_buy_cp"])])
 				break
+	var eta := String(p.get("eta_text", ""))
+	if eta != "" and dest != 0:
+		if bool(p.get("overdue", false)):
+			news.append("They were due in %s already: %s." % [_place_name(dest), eta])
+		else:
+			news.append("They reckon to reach %s %s." % [_place_name(dest), eta.replace("due ", "")])
 	news.append("%d guards walk with them." % int(p["troops"]))
 	_journal(slot, "Met a caravan on the road", " ".join(news))
 	return _done({"ok": true, "action": "meet", "outcome": "met", "traffic_id": traffic_id,

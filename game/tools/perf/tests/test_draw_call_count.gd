@@ -184,9 +184,87 @@ func _run() -> void:
 	_ok(int(rp2["by_cat"]["far_ring"]) == 1 and int(rp2["by_cat"]["far_trees"]) == 3, "the far ground and the quads' trees are drawn whether or not a block is live (%s)" % str(rp2["by_cat"]))
 	_ok(int(dcp.count(camp, {"hide_region": true})["total"]) == 0, "hiding the pager hides all of it")
 	sc3.free()
+	# Region sites (PADS.md section 9): a live site's meshes under its block are buildings, a page's stand-ins far ring
+	# (no stand-in for a block: drawn whatever live_m says, folded by its own shader), a page's smoke buildings.
+	var sc4 := Node3D.new()
+	root.add_child(sc4)
+	var pager4 := Node3D.new()
+	pager4.set_script(pager_src)
+	sc4.add_child(pager4)
+	var blk4 := Node3D.new()
+	blk4.name = "Block_1_0_3_3"
+	pager4.add_child(blk4)
+	var site4 := Node3D.new()
+	site4.name = "Site_farmstead_1_2"
+	blk4.add_child(site4)
+	_box(site4, Vector3(0, 0, -15), "SiteMesh", BoxMesh.new())
+	var glow4 := _box(site4, Vector3(0, 0, -15), "SiteGlow", BoxMesh.new())
+	glow4.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_box(pager4, Vector3(0, 0, -40), "FarSites_1_0", BoxMesh.new())
+	_mm(pager4, Vector3(0, 0, -15), "SiteSmoke_1_0", 26, shared)
+	var dc4 := DC.new()
+	dc4.collect(sc4)
+	var r4 := dc4.count(camp)
+	var s4: Dictionary = r4.get("sites", {})
+	_ok(int(s4.get("live", -1)) == 2 and int(s4.get("far", -1)) == 1 and int(s4.get("smoke", -1)) == 1 and int(r4["by_cat"]["buildings"]) == 3 and int(r4["by_cat"]["far_ring"]) == 1 and int(r4["total"]) == 4,
+		"a live site's two meshes, a page's stand-ins and its smoke: sites %s, by category %s" % [str(s4), str(r4["by_cat"])])
+	var r4b := dc4.count(camp, {"live_m": 1.0})
+	_ok(int((r4b["sites"] as Dictionary)["far"]) == 1, "a page's stand-ins are no block's proxy: drawn whatever live_m says (%s)" % str(r4b["sites"]))
+	sc4.free()
+	# The engine's HLOD rule (RegionPager.far_tree_parent): a node with a visibility parent is drawn only while the
+	# camera is nearer the parent's centre than the parent's begin; a parent drawn hides it.
+	var sc5 := Node3D.new()
+	root.add_child(sc5)
+	var quad5 := Node3D.new()
+	quad5.name = "FarTrees_1_0_0_0"
+	sc5.add_child(quad5)
+	var whole5 := _mm(quad5, Vector3(0, 0, -20), "oak_a_far", 3, shared)
+	whole5.visibility_range_begin = 30.0
+	var mid5 := _mm(quad5, Vector3(0, 0, -20), "oak_a_far_b2", 2, shared)
+	mid5.visibility_parent = NodePath("../oak_a_far")
+	var dc5 := DC.new()
+	dc5.collect(sc5)
+	var r5 := dc5.count(camp)
+	whole5.visibility_range_begin = 10.0
+	dc5.collect(sc5)
+	var r5b := dc5.count(camp)
+	_ok(int(r5["total"]) == 1 and int(r5b["total"]) == 1 and dc5.vparent[dc5.names.find("oak_a_far_b2")] == dc5.names.find("oak_a_far"),
+		"a visibility parent nearer than its begin: its child draws (%d); beyond it the parent draws and its child does not (%d)" % [int(r5["total"]), int(r5b["total"])])
+	sc5.free()
+	# The pager's far_shadows casters: a caster casts only within the pager's CASTER_M of the camera, whatever its
+	# cast_shadow says when collected.
+	var pager6_src := GDScript.new()
+	pager6_src.source_code = pager_src.source_code + "const CASTER_M := 240.0\nvar _casters: Array = []\nfunc _caster_shadows(_f: Array) -> void:\n\tpass\n"
+	pager6_src.reload()
+	var shadow_of := func(centre_x: float) -> int:
+		var sc6 := Node3D.new()
+		root.add_child(sc6)
+		var sun6 := DirectionalLight3D.new()
+		sun6.shadow_enabled = true
+		sun6.directional_shadow_max_distance = 150.0
+		sun6.rotation_degrees = Vector3(-90, 0, 0)
+		sc6.add_child(sun6)
+		var pager6 := Node3D.new()
+		pager6.set_script(pager6_src)
+		sc6.add_child(pager6)
+		var blk6 := Node3D.new()
+		blk6.name = "Block_1_0_3_3"
+		pager6.add_child(blk6)
+		var bridge6 := _box(blk6, Vector3(0, 0, -5), "Deck", BoxMesh.new())
+		(pager6.get(&"_casters") as Array).append({"mi": bridge6, "centre": Vector3(centre_x, 0, -5), "half": 1.0})
+		var dc6 := DC.new()
+		dc6.collect(sc6)
+		var n6 := int(dc6.count(camp)["shadow_total"])
+		sc6.free()
+		return n6
+	var sh_near: int = shadow_of.call(0.0)
+	var sh_far: int = shadow_of.call(300.0)
+	_ok(sh_near == 1 and sh_far == 0, "a pager caster within CASTER_M casts (%d), its box 300 m off does not (%d)" % [sh_near, sh_far])
 	print("     synthetic checks took %d ms" % (Time.get_ticks_msec() - t0))
 	if OS.get_environment("DRAW_CALL_TEST_SYNTHETIC_ONLY") != "1":
 		await _valley_smoke()
+		if OS.get_environment("DRAW_CALL_TEST_SETTLEMENTS") != "0":
+			await _settlement_views()
 	print("%s: %d passed, %d failed" % ["PASS" if fails == 0 else "FAIL", passes, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -205,3 +283,29 @@ func _valley_smoke() -> void:
 	_ok(sane, "every crossroads total is between 50 and 2000")
 	_ok(int(res.get("unknown_aabb", -1)) == 0, "every MultiMesh of the valley has a box (%d without)" % int(res.get("unknown_aabb", -1)))
 	_ok(int(res.get("instances", 0)) > 100, "the valley has %d drawable instances" % int(res.get("instances", 0)))
+
+
+## Every plan settlement's views with the region on (seed 1, High; tools/perf/settlement_draw_calls.gd: entrance,
+## square, inn and four facings from the centre; the sun's cascades at 12:00 and 21:00; far planes 1,200 and
+## 1,900 m): each under the 350-call budget, by calculation (the world's part: no HUD, hero or people).
+## DRAW_CALL_TEST_SETTLEMENTS=0 skips it (about 10 minutes).
+func _settlement_views() -> void:
+	var t0 := Time.get_ticks_msec()
+	var SDC: GDScript = load("res://tools/perf/settlement_draw_calls.gd")
+	var sv: Object = (SDC.get(&"Views") as GDScript).new(self)
+	var res: Dictionary = await sv.call(&"run_config", "after", "", true, false)
+	var rows: Array = res["rows"]
+	var worst := 0
+	var worst_name := ""
+	var over: Array[String] = []
+	var places := {}
+	for rw: Dictionary in rows:
+		places[rw["place"]] = true
+		if int(rw["worst"]) > worst:
+			worst = int(rw["worst"])
+			worst_name = String(rw["name"])
+		if int(rw["worst"]) >= int(SDC.get(&"BUDGET")):
+			over.append("%s %d" % [rw["name"], int(rw["worst"])])
+	print("     %d settlement views of %d settlements counted in %d ms" % [rows.size(), places.size(), Time.get_ticks_msec() - t0])
+	_ok(rows.size() >= 3 * places.size() and places.size() >= 3, "every plan settlement's views counted (%d views, %d settlements)" % [rows.size(), places.size()])
+	_ok(over.is_empty(), "every settlement view is under 350 calls, colour and both hours' cascades (worst %d: %s)%s" % [worst, worst_name, "" if over.is_empty() else "; over: " + ", ".join(over)])

@@ -21,6 +21,8 @@ const DIR := "res://shipped_cache"
 const MANIFEST := "manifest.json"
 ## The data folders the field, craft and dungeon generators read (their JSON is hashed into every name).
 const DATA_DIRS := ["biomes", "cultures", "structures", "world", "themes", "magic"]
+## Folders under DATA_DIRS that no shipped generator reads (the site dungeons are built on demand, never shipped).
+const DATA_SKIP := ["themes/fantasy/dungeons"]   # theme-lint: ok (a folder left out of the cache key, not theme content read)
 
 static var _data_key := ""
 static var _data_key_dir := ""
@@ -43,8 +45,13 @@ static func find(kind: String, identity: String) -> String:
 	return p if FileAccess.file_exists(p) else ""
 
 
-## SHA-256 over every JSON file the generators read (relative path and bytes, sorted), plus the data-pack content
-## key when a pack layer or another theme is active. Worked out once per data folder (about 2 MB of JSON).
+## THE one key function for world caches and design data (the perf lane's, with the pack part from lane c-packs;
+## docs/prod/packs/README.md "Caches"). `file_name` folds it into every shipped name, and the loaders' own user://
+## keys (VoxelTerrainField._cache_path, VoxelCraftJob._sources_hash) add the same value.
+## SHA-256 over every JSON file the generators read (relative path and bytes, sorted): worked out once per data
+## folder (about 2 MB of JSON). When a pack layer or another theme is active, DataPacks.content_key() is folded in
+## on every call (it is "" for the game as shipped and memoised there), never inside the memo: a theme or pack set
+## after the first lookup must still move the key.
 static func data_key() -> String:
 	_data_mutex.lock()
 	var root := DataRoot.dir()
@@ -58,14 +65,12 @@ static func data_key() -> String:
 		for rel: String in files:
 			ctx.update(("%s\n" % rel).to_utf8_buffer())
 			ctx.update(FileAccess.get_file_as_bytes(root.path_join(rel)))
-		var packs := _pack_key()
-		if packs != "":
-			ctx.update(("packs %s\n" % packs).to_utf8_buffer())
 		_data_key = ctx.finish().hex_encode().substr(0, 32)
 		_data_key_dir = root
 	var out := _data_key
 	_data_mutex.unlock()
-	return out
+	var packs := DataPacks.content_key()
+	return out if packs == "" else (out + packs).sha256_text().substr(0, 32)
 
 
 ## Forget the data key (tests that change the data folder).
@@ -84,19 +89,9 @@ static func _collect(abs_dir: String, rel: String, out: Array[String]) -> void:
 		if f.ends_with(".json"):
 			out.append(rel.path_join(f))
 	for sub: String in d.get_directories():
+		if DATA_SKIP.has(rel.path_join(sub)):
+			continue
 		_collect(abs_dir.path_join(sub), rel.path_join(sub), out)
-
-
-## The data-pack content key (cloud C's DataPacks, when the game has it): "" for the game as shipped.
-static func _pack_key() -> String:
-	for c: Dictionary in ProjectSettings.get_global_class_list():
-		if String(c.get("class", "")) == "DataPacks":
-			var s: Variant = load(String(c.get("path", "")))
-			if s is Script:
-				for m: Dictionary in (s as Script).get_script_method_list():
-					if String(m.get("name", "")) == "content_key":
-						return String((s as Script).call(&"content_key"))
-	return ""
 
 
 ## True while baking: the loaders skip their user:// caches (they must build), then copy what they wrote.

@@ -204,7 +204,6 @@ func _run() -> void:
 			})
 			valley.hud_orchestrator._layout_hud()
 		if valley.hud != null:
-			valley.hud.show_hints = false
 			valley.hud.refresh(valley.session, valley.world, valley.current_camera_label(), false)
 			valley.hud.show_toast("Boot-to-Valley Verified · %s · Chronicle + realm_voxel Live" % valley_setl)
 

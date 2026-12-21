@@ -1,0 +1,8 @@
+{
+ "horses": [
+  {
+   "id": "bramble",
+   "model": "../../../mods/hostile_strings/horse"
+  }
+ ]
+}

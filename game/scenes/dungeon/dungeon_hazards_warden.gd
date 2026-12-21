@@ -33,6 +33,8 @@ extends Node3D
 ##   - ZERO raw RNG — deterministic `DeterministicRng` (`RealmRng`) only.
 ##   - Lossless JSON-safe `$i64` `export_state_dict()` / `import_state_dict()` & 0-orphan teardown.
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const DeterministicRng := preload("res://core/rng.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const GlowShadowsT := preload("res://scenes/dungeon/dungeon_glow_shadows.gd")
@@ -1505,7 +1507,7 @@ func open_trap_disarm_panel(trap_id: String, slot_id: int = 0) -> Dictionary:
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "Opened %s disarm overlay." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
+	_play_ui_cue(&"ui_panel_open", sid, "You kneel by the %s to work it loose." % String((_traps[trap_id] as Dictionary)["label"]), "Vault Trap")
 	_refresh_overlay_ui()
 	panel_opened.emit("trap", trap_id, sid)
 	return {
@@ -1927,6 +1929,17 @@ func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:
 	light.omni_range = 7.4
 	light.shadow_enabled = false
 	root_n.add_child(light)
+	# Banked embers (round twelve): an unlit brazier still glows dull red in its bowl, so a passage whose brazier is
+	# not lit yet reads as dim, not black (the play-through walked into a pitch-black north-west passage). Its own light,
+	# not the brazier's: lighting the brazier is still the change from dim to bright, and the brazier's light stays 0.
+	var embers := OmniLight3D.new()
+	embers.name = "BrazierEmbers_%s" % brazier_id
+	embers.position = Vector3(0.0, 1.05, 0.0)
+	embers.light_color = Color("#c2481e")
+	embers.light_energy = 0.55
+	embers.omni_range = 5.0
+	embers.shadow_enabled = false
+	root_n.add_child(embers)
 
 	if collision_enabled:
 		var body := StaticBody3D.new()
@@ -2460,7 +2473,7 @@ func _build_overlay_ui() -> void:
 	_lbl_panel_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_title)
 
-	_lbl_panel_subtitle = _make_label("SUNKEN VAULT · SLOT 0 · DARK-STONE UISKIN", 10, Color("#a8ccc0"), _font_label)
+	_lbl_panel_subtitle = _make_label(ScreenWords.w("screen.warden.subtitle_idle"), 10, Color("#a8ccc0"), _font_label)
 	_lbl_panel_subtitle.name = "HazardsSubtitleLabel"
 	_lbl_panel_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_vb.add_child(_lbl_panel_subtitle)
@@ -2531,7 +2544,7 @@ func _build_overlay_ui() -> void:
 	fvb.rotation = 0.0
 	footer_box.add_child(fvb)
 
-	_lbl_footer_meta = _make_label("LOCKPICK/TRAP & COMBATFEEL LIVE SIM · 146-SFX VERIFIED · PER-SLOT ISOLATED", 10, Color("#9ad8c4"), _font_label)
+	_lbl_footer_meta = _make_label(ScreenWords.w("screen.warden.footer"), 10, Color("#9ad8c4"), _font_label)
 	_lbl_footer_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fvb.add_child(_lbl_footer_meta)
 
@@ -2802,32 +2815,33 @@ func _refresh_overlay_ui() -> void:
 		if is_instance_valid(_lbl_panel_title):
 			_lbl_panel_title.text = "SUNKEN VAULT TRAP DISARM"
 		if is_instance_valid(_lbl_panel_subtitle):
-			_lbl_panel_subtitle.text = "%s · SLOT %d · LOCKPICKTRAPSTEALTHSIM · DARK-STONE" % [actor_nm.to_upper(), active_slot_id]
+			_lbl_panel_subtitle.text = ScreenWords.w("screen.warden.subtitle_trap", {"name": PlayerWords.name_for(active_slot_id, actor_nm)})
 		_update_status_pill(_pill_panel_status, st.to_upper(), st == "disarmed", st != "disarmed")
 
 		if is_instance_valid(_lbl_trap_name):
 			_lbl_trap_name.text = String(tr.get("label", active_trap_id)).to_upper()
 		_update_status_pill(
 			_pill_trap_glyph,
-			"SAFE-BRASS · DISARMED" if st == "disarmed" else ("WARN-TRI · %s" % st.to_upper()),
+			ScreenWords.w("screen.warden.trap_disarmed") if st == "disarmed" else ScreenWords.w("screen.warden.trap_state", {"state": st.capitalize()}),
 			st == "disarmed",
 			st != "disarmed"
 		)
 		if is_instance_valid(_lbl_trap_meta):
-			_lbl_trap_meta.text = "Sim Type: %s · Catches: %d / %d · DC: %d · Strikes Fired: %d" % [
-				String(sp.get("label", "Vault Trap")),
-				steps_req if st == "disarmed" else steps_done,
-				steps_req,
-				int(sp.get("disarm_dc_milli", 420)),
-				int(tr.get("times_triggered", 0)),
-			]
+			var dc_m := int(sp.get("disarm_dc_milli", 420))
+			_lbl_trap_meta.text = ScreenWords.w("screen.warden.trap_meta", {
+				"trap": String(sp.get("label", ScreenWords.w("screen.warden.trap_default"))),
+				"done": steps_req if st == "disarmed" else steps_done,
+				"req": steps_req,
+				"difficulty": ScreenWords.w("screen.warden.difficulty_easy" if dc_m < 350 else ("screen.warden.difficulty_fair" if dc_m < 550 else "screen.warden.difficulty_hard")),
+				"fired": int(tr.get("times_triggered", 0)),
+			})
 		if is_instance_valid(_lbl_trap_detail):
 			if st == "disarmed":
 				_lbl_trap_detail.text = "Pressure plate recessed & neutralized (safe brass glow). %s" % (
 					"Bronze dart parts salvaged." if salvaged else "Ready to salvage +2 Bronze Dart Parts (+140p)."
 				)
 			else:
-				_lbl_trap_detail.text = "Live spring-dart plate backed by LockpickTrapStealthSim. Lit braziers (+%d%% sightline) steady your disarm tool bonus." % sight_pct
+				_lbl_trap_detail.text = ScreenWords.w("screen.warden.trap_detail", {"pct": sight_pct})
 		if is_instance_valid(_btn_trap_disarm):
 			_btn_trap_disarm.disabled = (st == "disarmed")
 		if is_instance_valid(_btn_trap_salvage):
@@ -2851,9 +2865,9 @@ func _refresh_overlay_ui() -> void:
 		if is_instance_valid(_lbl_panel_title):
 			_lbl_panel_title.text = "VAULT WARDEN · CRYPT SENTINEL DUEL"
 		if is_instance_valid(_lbl_panel_subtitle):
-			_lbl_panel_subtitle.text = "%s · SLOT %d · COMBATFEELDIRECTOR · BEAT %d" % [
-				actor_nm.to_upper(), active_slot_id, int(duel.get("turn_index", 0))
-			]
+			_lbl_panel_subtitle.text = ScreenWords.w("screen.warden.subtitle_duel", {
+				"name": PlayerWords.name_for(active_slot_id, actor_nm), "beat": int(duel.get("turn_index", 0)),
+			})
 		_update_status_pill(
 			_pill_panel_status,
 			"VICTORY · SEAL" if status == "victory" else status.to_upper(),
@@ -2937,9 +2951,7 @@ func _refresh_overlay_ui() -> void:
 			_lbl_vault_overview_body.text = "\n".join(vlines)
 
 	if is_instance_valid(_lbl_footer_meta):
-		_lbl_footer_meta.text = "AUDIO TELEMETRY: %d RECEIPTS · 146-SFX VERIFIED · SLOT %d ISOLATED" % [
-			_audio_receipts.size(), active_slot_id
-		]
+		_lbl_footer_meta.text = ScreenWords.w("screen.warden.footer")
 	if is_instance_valid(_lbl_footer_receipt):
 		_lbl_footer_receipt.text = String(prof.get("last_receipt_text", "Ready in the Sunken Vault."))
 

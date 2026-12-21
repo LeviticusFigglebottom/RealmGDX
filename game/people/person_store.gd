@@ -63,6 +63,9 @@ var settlement_id := 0
 var venue := 0                     # the inn's Building id (where the evening happens)
 var _hour_noise := 60
 var settlement_info: Dictionary = {}
+var town_pressure := 0             # TownPressure target the valley sets from the Chronicle settlement (crisis < 0)
+var town_mood := 0                 # the felt town mood in tenths, eased hourly toward town_pressure x 10 (PeopleSim)
+var town_reasons: Array = []       # TownPressure reason tokens behind town_pressure, worst first
 var quirk_reg: Array = []          # u16 quirk id -> registry entry (people/data/quirks.json)
 var activities: Array = []         # people/data/activities.json activities
 
@@ -863,7 +866,8 @@ func snapshot() -> PackedByteArray:
 		t[table] = rows
 	return var_to_bytes({"v": 1, "tick": tick, "seed": seed, "serial": _serial.duplicate(), "tags": Array(tags),
 		"names": names.duplicate(true), "extra": extra.duplicate(true), "handled": handled.duplicate(), "tables": t,
-		"meta": {"venue": venue, "settlement_id": settlement_id, "settlement_info": settlement_info.duplicate(true)}})
+		"meta": {"venue": venue, "settlement_id": settlement_id, "settlement_info": settlement_info.duplicate(true),
+			"town": [town_pressure, town_mood, town_reasons.duplicate()]}})
 
 
 func load_snapshot(b: PackedByteArray) -> void:
@@ -883,6 +887,10 @@ func load_snapshot(b: PackedByteArray) -> void:
 	venue = int(meta.get("venue", 0))
 	settlement_id = int(meta.get("settlement_id", 0))
 	settlement_info = meta.get("settlement_info", {}).duplicate(true)
+	var town: Array = meta.get("town", [0, 0, []])
+	town_pressure = int(town[0])
+	town_mood = int(town[1])
+	town_reasons = (town[2] as Array).duplicate()
 	persons.clear(); info.clear(); rels.clear(); events.clear(); situations.clear(); slots.clear(); places.clear()
 	schedule.clear(); goals.clear()
 	for table: String in d.tables:

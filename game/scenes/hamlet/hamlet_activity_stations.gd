@@ -29,6 +29,7 @@ extends Node3D
 signal station_modal_toggled(is_open: bool, station_id: String, slot_id: int)
 signal station_action_performed(slot_id: int, station_id: String, action_id: String, receipt: Dictionary)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PropBakerT := preload("res://world/prop_baker.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 const _KeyCapKit = preload("res://ui/kit/ui_keycap.gd")
@@ -2166,9 +2167,7 @@ func _refresh_modal() -> void:
 	var cs := campcraft_sim.get_slot_state(_active_slot_id) if campcraft_sim != null else {}
 	var m := horsemanship_sim.get_mount_state(_active_slot_id) if horsemanship_sim != null else {}
 
-	_modal_eyebrow.text = "%s HAMLET · VILLAGE SQUARE · SLOT %d · POUCH %d SILVER" % [
-		settlement_name.to_upper(), _active_slot_id, int(st["silver_coins"])
-	]
+	_modal_eyebrow.text = ScreenWords.w("screen.hamlet.square_eyebrow", {"place": settlement_name, "amount": int(st["silver_coins"])})
 	_modal_title.text = String(def["title"])
 	_modal_subtitle.text = String(def["subtitle"])
 
@@ -2196,7 +2195,7 @@ func _refresh_modal() -> void:
 			var sup: Dictionary = cs.get("supplies", {}) as Dictionary
 			var sharp_m := int(gear.get("blade_sharpness_milli", 920))
 			var wax_s := "WAXED (24h · 0%% rain loss)" if bool(gear.get("bowstring_waxed", false)) else "UNWAXED (-32%% rain tension)"
-			_modal_telemetry_title.text = "CAMPCRAFT GEAR-CARE BENCH · LIVE SMITHY TELEMETRY"
+			_modal_telemetry_title.text = ScreenWords.w("screen.hamlet.gear_bench")
 			_modal_telemetry_body.text = (
 				"Broadsword: %d%% durability · %d.%02dx edge sharpness\n"
 				+ "Armour & Straps: %d%% plate integrity · %d%% harness fit\n"
@@ -2208,11 +2207,11 @@ func _refresh_modal() -> void:
 				int(gear.get("armour_strap_integrity_milli", 600)) / 10,
 				wax_s,
 			]
-			_modal_slate_label.text = "Workshop Stock: %d whetstones · %d rivet kits · %d beeswax cakes · SFX: clang_metal" % [
-				int(sup.get("whetstone_uses", 0)),
-				int(sup.get("rivet_kits", 0)),
-				int(sup.get("beeswax_cakes", 0)),
-			]
+			_modal_slate_label.text = ScreenWords.w("screen.hamlet.gear_stock", {
+				"whetstones": int(sup.get("whetstone_uses", 0)),
+				"rivets": int(sup.get("rivet_kits", 0)),
+				"wax": int(sup.get("beeswax_cakes", 0)),
+			})
 
 		"hamlet_market_stall":
 			var sel_idx := int(st["selected_staple_idx"]) % STAPLE_ORDER.size()
@@ -2262,11 +2261,7 @@ func _refresh_modal() -> void:
 			]
 
 	var last_sum := String(st.get("last_action_summary", ""))
-	var last_cue := String(st.get("last_cue_id", ""))
-	_modal_feedback_label.text = "%s%s" % [
-		last_sum,
-		("  [SFX: %s]" % last_cue) if last_cue != "" else "",
-	]
+	_modal_feedback_label.text = last_sum
 
 	var acts: Array = def["actions"] as Array
 	for i in mini(3, acts.size()):

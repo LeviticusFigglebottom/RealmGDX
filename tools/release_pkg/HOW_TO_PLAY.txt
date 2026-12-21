@@ -177,18 +177,19 @@ Settings > Controls, and a gamepad works too.
       followed from your deeds, and why.
 
   MAGIC
-    Spells need a staff in hand. With a staff, G casts a bolt and Caps Lock a
-    touch spell; 5, 6 and 7 choose Flame, Tide or Storm. While the staff is in
-    hand, the lower right corner shows the three substances, the one you have
-    chosen marked with a diamond, and your keys for casting. Fire spreads
+    Spells need a staff in hand. With a staff, the attack (left mouse) or G
+    casts the spell you have chosen; 5, 6 and 7 choose Flame, Tide or Storm.
+    While the staff is in hand, the lower right corner shows the three
+    substances, the one you have chosen marked with a diamond, and what your
+    next cast will be. Fire spreads
     through dry wood and thatch, water puts it out, and a storm finds whatever
     is wet. The valley knows who started a fire, the tithe granary's most of
     all. A great fire can outrun the realm itself: it burns slower, and new
     flames gutter out until it dies down.
 
-    The touch spell reaches only an arm's length: kindle a wick, douse a
-    flame, spark a wet hinge. In the Sunken Flagon, Caps Lock casts it with
-    no staff in hand.
+    Cast at something within arm's length and the spell is a touch: kindle a
+    wick, douse a flame, spark a wet hinge. Further off it flies as a bolt. In
+    the Sunken Flagon, G casts with no staff in hand.
 
   TRADE, GEAR AND CRAFT
     You set out with an arming sword in your satchel. Your Inventory (I),
@@ -240,8 +241,7 @@ Settings > Controls, and a gamepad works too.
     Y (hold)            Yield
 
   MAGIC
-    G                   Cast a bolt (staff in hand)
-    Caps Lock           Cast a touch spell (staff in hand)
+    G                   Cast (staff in hand; a touch up close)
     5 6 7               Flame, Tide, Storm
     Tab (hold)          Spell and belt wheel (in the Sunken Flagon);
                         in the valley a tap picks the next substance

@@ -19,6 +19,7 @@ signal bank_action_completed(player_slot: int, action: String, result: Dictionar
 signal ambition_backed(player_slot: int, notable_id: int, ambition_id: String, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
@@ -876,12 +877,11 @@ func _ensure_ui() -> void:
 func _update_header_text() -> void:
 	if not _ui_built:
 		return
-	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var reg_label: String = String(active_spec.get("register", "regal")).to_upper()
-	_eyebrow_lbl.text = "BANKING & COUNCIL · %s · %s" % [skin_label, reg_label]
+	var people: String = String(active_spec.get("display_name", active_skin_id))
+	_eyebrow_lbl.text = ScreenWords.w("screen.council.eyebrow", {"people": people})
 	var tot_dep := float(_cached_bank.get("total_deposits", 0.0))
 	var day_n := _economy.sim_day if _economy != null else 1
-	_slot_badge_lbl.text = "SLOT %d · DAY %d · VAULT %.0f CP" % [player_slot, day_n, tot_dep]
+	_slot_badge_lbl.text = ScreenWords.w("screen.council.badge", {"day": day_n, "amount": int(round(tot_dep))})
 
 
 func _sync_error_banner() -> void:

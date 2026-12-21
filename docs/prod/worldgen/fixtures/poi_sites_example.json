@@ -1,0 +1,396 @@
+{
+ "doc": "Worked example of Chronicle.get_sites() on a world.generator=v2 world at year 100 (schema realm-poi-site/1, docs/prod/worldgen/RECORDS.md section 4). Hand-made to fix the shape before the call ships: positions, names and ids are illustrative. Cloud K reads kind dungeon/lair, cloud L the rest.",
+ "sites": [
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639681,
+   "kind": "ruin",
+   "poi": "haunted_manor",
+   "x": 41230,
+   "z": 18800,
+   "biome": "mixed_forest",
+   "biome_class": 2,
+   "realm": 2,
+   "near": 216172782113783815,
+   "near_m": 380.0,
+   "year": 100,
+   "since": 49,
+   "threat": 0.4,
+   "dark": false,
+   "occupant": "bandit_hold",
+   "hoard_value": 2,
+   "sanctity": 0.0,
+   "story": "Old Rendholt, burned when Osumar's levies took it in year 49, and never lived in again.",
+   "history": [
+    {
+     "year": 49,
+     "change": "made",
+     "event_kind": "sacked",
+     "detail": "Osumar levies"
+    },
+    {
+     "year": 72,
+     "change": "reoccupied",
+     "event_kind": "bandits",
+     "detail": "bandit_hold"
+    }
+   ],
+   "source": {
+    "settlement": 216172782113783820,
+    "tier": "village",
+    "buildings": [
+     "fortified_manor",
+     "chapel",
+     "churchyard",
+     "granary",
+     "cottage"
+    ]
+   },
+   "plan_seed": 2654435761
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639682,
+   "kind": "dungeon",
+   "poi": "haunted_manor",
+   "x": 41260,
+   "z": 18760,
+   "biome": "mixed_forest",
+   "biome_class": 2,
+   "realm": 2,
+   "near": 216172782113783815,
+   "near_m": 380.0,
+   "year": 100,
+   "since": 49,
+   "threat": 0.5,
+   "dark": false,
+   "occupant": "bandit_hold",
+   "hoard_value": 3,
+   "sanctity": 0.0,
+   "story": "The cellars under Old Rendholt's manor.",
+   "history": [
+    {
+     "year": 49,
+     "change": "made",
+     "event_kind": "sacked",
+     "detail": "Osumar levies"
+    },
+    {
+     "year": 72,
+     "change": "reoccupied",
+     "event_kind": "bandits",
+     "detail": "bandit_hold"
+    }
+   ],
+   "source": {
+    "settlement": 216172782113783820,
+    "tier": "village",
+    "buildings": [
+     "fortified_manor"
+    ]
+   },
+   "plan_seed": 1013904226,
+   "origin": "ruin_keep",
+   "depth_tier": 2
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639683,
+   "kind": "dungeon",
+   "poi": "crypt",
+   "x": 41100,
+   "z": 19020,
+   "biome": "mixed_forest",
+   "biome_class": 2,
+   "realm": 2,
+   "near": 216172782113783815,
+   "near_m": 420.0,
+   "year": 100,
+   "since": 49,
+   "threat": 0.6,
+   "dark": true,
+   "occupant": "cult_sanctum",
+   "hoard_value": 2,
+   "sanctity": -0.3,
+   "story": "The crypt under Old Rendholt's chapel, sealed since the burning.",
+   "history": [
+    {
+     "year": 49,
+     "change": "made",
+     "event_kind": "sacked",
+     "detail": "chapel burned"
+    }
+   ],
+   "source": {
+    "settlement": 216172782113783820,
+    "tier": "village",
+    "buildings": [
+     "chapel",
+     "churchyard"
+    ]
+   },
+   "plan_seed": 3668339987,
+   "origin": "crypt",
+   "depth_tier": 3
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639684,
+   "kind": "battlefield",
+   "poi": "battlefield",
+   "x": 52010,
+   "z": 30400,
+   "biome": "temperate_meadow",
+   "biome_class": 1,
+   "realm": 3,
+   "near": 216172782113783817,
+   "near_m": 900.0,
+   "year": 100,
+   "since": 61,
+   "threat": 0.1,
+   "dark": true,
+   "occupant": "",
+   "hoard_value": 0,
+   "sanctity": 0.0,
+   "story": "Where the Duke of Varn broke the free city's militia in year 61: 412 dead.",
+   "history": [
+    {
+     "year": 61,
+     "change": "made",
+     "event_kind": "battle",
+     "detail": "412 dead"
+    }
+   ],
+   "source": {
+    "battle": 144115188075861403,
+    "sides": [
+     3,
+     6
+    ],
+    "dead": 412
+   },
+   "plan_seed": 2027808452
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639685,
+   "kind": "mass_grave",
+   "poi": "barrow",
+   "x": 52300,
+   "z": 30160,
+   "biome": "temperate_meadow",
+   "biome_class": 1,
+   "realm": 3,
+   "near": 216172782113783817,
+   "near_m": 880.0,
+   "year": 100,
+   "since": 61,
+   "threat": 0.0,
+   "dark": true,
+   "occupant": "",
+   "hoard_value": 0,
+   "sanctity": -0.1,
+   "story": "The long mound over the militia dead of year 61.",
+   "history": [
+    {
+     "year": 61,
+     "change": "made",
+     "event_kind": "battle",
+     "detail": "412 dead"
+    }
+   ],
+   "source": {
+    "battle": 144115188075861403,
+    "sides": [
+     3,
+     6
+    ],
+    "dead": 412
+   },
+   "plan_seed": 387276917
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639686,
+   "kind": "plague_pit",
+   "poi": "plague_pit",
+   "x": 23500,
+   "z": 41020,
+   "biome": "lakeland",
+   "biome_class": 5,
+   "realm": 1,
+   "near": 216172782113783811,
+   "near_m": 160.0,
+   "year": 100,
+   "since": 83,
+   "threat": 0.0,
+   "dark": true,
+   "occupant": "",
+   "hoard_value": 0,
+   "sanctity": -0.2,
+   "story": "Lime and bones by the lake shore, from the sweating sickness of year 83.",
+   "history": [
+    {
+     "year": 83,
+     "change": "made",
+     "event_kind": "plague",
+     "detail": "sweating sickness"
+    }
+   ],
+   "source": {
+    "settlement": 216172782113783811,
+    "tier": "town",
+    "buildings": []
+   },
+   "plan_seed": 3041712678
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639687,
+   "kind": "shrine",
+   "poi": "standing_stones",
+   "x": 60110,
+   "z": 9020,
+   "biome": "pine_upland",
+   "biome_class": 3,
+   "realm": 0,
+   "near": 216172782113783822,
+   "near_m": 1400.0,
+   "year": 100,
+   "since": -220,
+   "threat": 0.0,
+   "dark": false,
+   "occupant": "",
+   "hoard_value": 0,
+   "sanctity": 0.2,
+   "story": "Eleven stones on the high moor, older than any realm.",
+   "history": [],
+   "source": {},
+   "plan_seed": 1401181143
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639688,
+   "kind": "lair",
+   "poi": "wolf_den",
+   "x": 66400,
+   "z": 52200,
+   "biome": "taiga",
+   "biome_class": 2,
+   "realm": 0,
+   "near": 216172782113783823,
+   "near_m": 1900.0,
+   "year": 100,
+   "since": 31,
+   "threat": 0.3,
+   "dark": false,
+   "occupant": "",
+   "hoard_value": 0,
+   "sanctity": 0.0,
+   "story": "A den under the roots of a fallen pine; the shepherds of Kesh lose ewes to it every winter.",
+   "history": [
+    {
+     "year": 31,
+     "change": "made",
+     "event_kind": "monsters",
+     "detail": "wolves"
+    },
+    {
+     "year": 90,
+     "change": "cleared",
+     "event_kind": "war_band",
+     "detail": "Kesh hunters"
+    },
+    {
+     "year": 97,
+     "change": "reoccupied",
+     "event_kind": "monsters",
+     "detail": "wolves"
+    }
+   ],
+   "source": {},
+   "plan_seed": 4055616904,
+   "depth_tier": 1
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639689,
+   "kind": "dungeon",
+   "poi": "abandoned_mine",
+   "x": 70200,
+   "z": 15800,
+   "biome": "alpine",
+   "biome_class": 4,
+   "realm": 4,
+   "near": 216172782113783824,
+   "near_m": 1100.0,
+   "year": 100,
+   "since": 40,
+   "threat": 0.7,
+   "dark": false,
+   "occupant": "spider_nest",
+   "hoard_value": 4,
+   "sanctity": 0.0,
+   "story": "The silver mine of Haldersgill, flooded and left when the town died in year 77.",
+   "history": [
+    {
+     "year": 40,
+     "change": "made",
+     "event_kind": "founded",
+     "detail": "silver"
+    },
+    {
+     "year": 77,
+     "change": "abandoned",
+     "event_kind": "famine",
+     "detail": "Haldersgill emptied"
+    }
+   ],
+   "source": {
+    "resource": 288230376151711832,
+    "settlement": 216172782113783824,
+    "tier": "hamlet",
+    "buildings": [
+     "mine_head",
+     "smithy"
+    ]
+   },
+   "plan_seed": 2415085369,
+   "origin": "mine",
+   "depth_tier": 4
+  },
+  {
+   "schema": "realm-poi-site/1",
+   "id": 360287970189639690,
+   "kind": "lair",
+   "poi": "cave_mouth",
+   "x": 30020,
+   "z": 60110,
+   "biome": "mixed_forest",
+   "biome_class": 2,
+   "realm": 2,
+   "near": 216172782113783813,
+   "near_m": 1300.0,
+   "year": 100,
+   "since": 12,
+   "threat": 0.5,
+   "dark": false,
+   "occupant": "goblin_warren",
+   "hoard_value": 1,
+   "sanctity": 0.0,
+   "story": "A cave above the beck where the goblins of the Fell came down from in year 12.",
+   "history": [
+    {
+     "year": 12,
+     "change": "made",
+     "event_kind": "monsters",
+     "detail": "goblins"
+    }
+   ],
+   "source": {},
+   "plan_seed": 774553834,
+   "origin": "cave",
+   "depth_tier": 2
+  }
+ ]
+}

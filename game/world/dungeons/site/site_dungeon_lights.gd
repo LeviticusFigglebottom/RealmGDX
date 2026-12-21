@@ -1,0 +1,79 @@
+class_name SiteDungeonLights
+extends RefCounted
+## Which light anchors of a built site dungeon level get a real light (pure data; the scene that shows the level makes
+## one OmniLight3D per entry). Kept inside the Hollowbone Barrow's own envelope, which the PC lane tuned on the GPU
+## (27 torches in the level, at most 11 within 8 m of any room centre): at most MAX_NEAR lights within NEAR_M of any
+## room centre and MAX_LEVEL in the level. Kinds are taken by priority (fire that lights a room first, then shafts of
+## daylight, lava, candles and glowing fungus), every anchor of a kind in order, a light skipped where its room is full;
+## candles and fungus thinned first, since a cluster of them reads as one light.
+
+const NEAR_M := 8.0
+const MAX_NEAR := 12
+const MAX_LEVEL := 48
+const S := 1.0 / 16.0
+## kind: [colour, energy, range m, take every nth anchor]
+const SPEC := {
+	"braziers": [Color(1.0, 0.52, 0.22), 3.2, 8.0, 1],
+	"torches": [Color(1.0, 0.60, 0.28), 2.4, 6.0, 1],
+	"lamps": [Color(1.0, 0.78, 0.48), 1.8, 6.0, 1],
+	"sky": [Color(0.62, 0.72, 0.9), 1.6, 9.0, 1],
+	"lava": [Color(1.0, 0.32, 0.08), 2.0, 7.0, 6],
+	"candles": [Color(1.0, 0.72, 0.42), 0.8, 3.0, 3],
+	"fungus": [Color(0.35, 0.85, 0.75), 0.7, 3.5, 2],
+}
+const ORDER := ["braziers", "torches", "lamps", "sky", "lava", "candles", "fungus"]
+
+
+## `b`: SiteDungeonBuilder.build_level(...). Returns [{pos (voxels, like the anchors), color, energy, range, kind}].
+static func plan(b: Dictionary) -> Array:
+	var an: Dictionary = b.get("anchors", {})
+	var centres: Array[Vector3] = []
+	var rids: Array = (b.get("rooms", {}) as Dictionary).keys()
+	rids.sort()
+	for rid: Variant in rids:
+		centres.append(Vector3((b.rooms[rid] as Dictionary).centre as Vector3i))
+	var load := PackedInt32Array()
+	load.resize(centres.size())
+	var out: Array = []
+	for k: String in ORDER:
+		var arr: Array = an.get(k, [])
+		var sp: Array = SPEC[k]
+		for i in range(0, arr.size(), int(sp[3])):
+			if out.size() >= MAX_LEVEL:
+				return out
+			var v: Variant = arr[i]
+			if not (v is Vector3 or v is Vector3i):
+				continue
+			var pos := Vector3(v)
+			var hits: Array[int] = []
+			var full := false
+			for ci in centres.size():
+				if (pos - centres[ci]).length() * S <= NEAR_M:
+					if load[ci] >= MAX_NEAR:
+						full = true
+						break
+					hits.append(ci)
+			if full:
+				continue
+			for ci in hits:
+				load[ci] += 1
+			out.append({pos = pos, color = sp[0], energy = sp[1], range = sp[2], kind = k})
+	return out
+
+
+## The most lights within NEAR_M of one room centre, and that room: {most, room}.
+static func densest(b: Dictionary, lights: Array) -> Dictionary:
+	var best := 0
+	var at := ""
+	var rids: Array = (b.get("rooms", {}) as Dictionary).keys()
+	rids.sort()
+	for rid: String in rids:
+		var c := Vector3((b.rooms[rid] as Dictionary).centre as Vector3i)
+		var n := 0
+		for l: Dictionary in lights:
+			if ((l.pos as Vector3) - c).length() * S <= NEAR_M:
+				n += 1
+		if n > best:
+			best = n
+			at = rid
+	return {most = best, room = at}

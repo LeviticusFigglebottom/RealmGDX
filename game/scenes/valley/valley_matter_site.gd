@@ -127,6 +127,9 @@ func _finish(opts: Dictionary, t0: int) -> ValleyMatterSite:
 		watch.watch_opening(opening_name, door.from, door.to + Vector3i(0, 0, 1), owner)
 	watch.watch_footprint(footprint_name, footprint.from, footprint.to, owner)
 	fire = FireResponse.new(region, watch, actors, deeds)
+	var ov_v: Variant = opts.get("config_overrides", {})
+	if ov_v is Dictionary and not (ov_v as Dictionary).is_empty() and fire.has_method(&"apply_knobs"):
+		fire.call(&"apply_knobs", ov_v)
 	# the stand point: the yard side of the butt, toward the house
 	if has_butt:
 		fire.add_water_source(butt, butt + Vector3(0, 0, -(BUTT.z * 0.5 + 6.0) * region.voxel_m) - Vector3(0, 3.0 * region.voxel_m, 0))

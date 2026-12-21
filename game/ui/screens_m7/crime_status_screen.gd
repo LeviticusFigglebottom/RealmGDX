@@ -17,6 +17,7 @@ signal trial_resolved(player_slot: int, result: Dictionary)
 signal disguise_cleared(player_slot: int, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
@@ -803,11 +804,10 @@ func _ensure_ui() -> void:
 func _update_header_text() -> void:
 	if not _ui_built:
 		return
-	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var reg_label: String = String(active_spec.get("register", "dark")).to_upper()
-	_eyebrow_lbl.text = "CRIME & UNDERWORLD · %s · %s" % [skin_label, reg_label]
-	var w_tag := "▲ WANTED" if is_wanted() else "✓ CLEAR"
-	_slot_badge_lbl.text = "SLOT %d · %s · %d CP" % [player_slot, w_tag, get_total_bounty_cp()]
+	var people: String = String(active_spec.get("display_name", active_skin_id))
+	_eyebrow_lbl.text = ScreenWords.w("screen.crime.eyebrow", {"people": people})
+	var w_tag := ScreenWords.w("screen.crime.wanted") if is_wanted() else ScreenWords.w("screen.crime.clear")
+	_slot_badge_lbl.text = ScreenWords.w("screen.crime.badge", {"standing": w_tag, "amount": get_total_bounty_cp()})
 
 
 func _sync_error_banner() -> void:

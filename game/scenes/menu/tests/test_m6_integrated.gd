@@ -1,6 +1,6 @@
 extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
-##   - InputBinder (127 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
+##   - InputBinder (130 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
 ##   - ClientPrefsStore (43 prefs: 37 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
 ##   - M6SchemaConfig (276 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
@@ -75,13 +75,13 @@ func _initialize() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T1: InputBinder (127 actions, 6 toggleable hold, rebinding, 2-slot isolation)
+# T1: InputBinder (130 actions, 6 toggleable hold, rebinding, 2-slot isolation)
 # ------------------------------------------------------------------------------
 
 func _test_input_binder() -> void:
 	var tmp := _make_temp_dir("input")
 	var ib := InputBinder.new(true, "", tmp)
-	_check(ib.action_count() == 127, "input_122_actions", "got %d" % ib.action_count())
+	_check(ib.action_count() == 130, "input_122_actions", "got %d" % ib.action_count())
 
 	var toggles := ib.get_toggleable_hold_actions()
 	_check(toggles.size() == 6, "input_6_toggleable_hold", "got %s" % str(toggles))
@@ -89,7 +89,7 @@ func _test_input_binder() -> void:
 		_check(expected in toggles, "input_toggleable_%s" % expected)
 
 	var reg := ib.apply_slot_to_input_map(0)
-	_check(bool(reg["ok"]) and int(reg["registered"]) == 127, "input_register_all_122", str(reg))
+	_check(bool(reg["ok"]) and int(reg["registered"]) == 130, "input_register_all_122", str(reg))
 	for rec: Dictionary in ib.actions_ordered:
 		var aid := String(rec["id"])
 		_check(InputMap.has_action(StringName(aid)), "inputmap_has_%s" % aid)
@@ -258,11 +258,21 @@ func _test_client_prefs_store() -> void:
 # T3: M6SchemaConfig (276 knobs, 6 presets, dynamic knob, GameSession parity, Forecast)
 # ------------------------------------------------------------------------------
 
+func _schema_file_knob_count() -> int:
+	var path := ProjectSettings.globalize_path("res://").path_join("../data/config/schema.json").simplify_path()
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary and (parsed as Dictionary).get("knobs") is Array:
+		return ((parsed as Dictionary)["knobs"] as Array).size()
+	return -1
+
+
 func _test_schema_config() -> void:
 	var cfg := M6SchemaConfig.new()
 	var lr := cfg.load_all()
 	_check(bool(lr["ok"]), "schema_load_ok", String(lr.get("error", "")))
-	_check(int(lr["knob_count"]) == 276, "schema_276_knobs", "got %d" % int(lr["knob_count"]))
+	# Lane M: the count follows data/config/schema.json (275 at the M6 pin, lanes add knobs) instead of a fixed number.
+	var file_knobs := _schema_file_knob_count()
+	_check(file_knobs >= 275 and int(lr["knob_count"]) == file_knobs, "schema_275_knobs", "got %d of %d" % [int(lr["knob_count"]), file_knobs])
 	_check(int(lr["group_count"]) == 25, "schema_25_groups", "got %d" % int(lr["group_count"]))
 	_check(int(lr["preset_count"]) == 6, "schema_6_presets", "got %d" % int(lr["preset_count"]))
 
@@ -271,7 +281,10 @@ func _test_schema_config() -> void:
 	root.add_child(host)
 	var ui := cfg.build_ui(host, {"default_tier": "basic"})
 	var reg: Dictionary = ui["widget_registry"]
-	_check(reg.size() == 276, "schema_ui_276_widgets", "got %d" % reg.size())
+	# c-config: every rule the menu offers (schema `reach` live / chronicle, not hidden) has a widget, and no other.
+	var offered := cfg.offered_keys()
+	_check(reg.size() == offered.size() and offered.all(func(k: String) -> bool: return reg.has(k)) and offered.size() >= 80,
+		"schema_ui_offered_widgets", "got %d of %d offered" % [reg.size(), offered.size()])
 	host.queue_free()
 
 	var dyn_cfg := cfg.clone_model()
@@ -284,7 +297,7 @@ func _test_schema_config() -> void:
 		"range": [0.5, 4.0],
 		"doc": "Dynamic integration verification knob.",
 	})
-	_check(bool(dyn_res["ok"]) and dyn_cfg.knobs_ordered.size() == 277, "schema_277th_dynamic_knob")
+	_check(bool(dyn_res["ok"]) and dyn_cfg.knobs_ordered.size() == file_knobs + 1, "schema_276th_dynamic_knob")
 
 	# Macro slider + Experimental detection + GameSession.validate_config_overrides parity
 	_check(bool(cfg.apply_preset("old_empire")["ok"]), "schema_apply_old_empire")
@@ -491,7 +504,7 @@ func _test_main_menu_scene() -> void:
 	menu.select_preset("free_cities")
 	menu.set_world_seed(7)
 	menu.set_wizard_step(2)
-	_check(menu.schema_ui_handle.has("widget_registry") and (menu.schema_ui_handle["widget_registry"] as Dictionary).size() == 276, "menu_wizard_276_knobs")
+	_check(menu.schema_ui_handle.has("widget_registry") and (menu.schema_ui_handle["widget_registry"] as Dictionary).size() == menu.schema_config.offered_keys().size(), "menu_wizard_offered_knobs")
 	menu.set_wizard_step(3)
 	_check(M6WatchMode._is_live_chronicle(menu.watch_mode.ch), "menu_wizard_watch_live")
 	menu.set_wizard_step(4)

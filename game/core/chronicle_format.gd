@@ -6,77 +6,55 @@ extends RefCounted
 ## without altering authoritative Chronicle data.
 ## ZERO RNG; ZERO player singletons; ZERO var_to_bytes.
 
+const _ThemeData = preload("res://themes/theme_data.gd")
+
 const TICKS_PER_HOUR := 60
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
 const TICKS_PER_YEAR := 518400
 
-const MONTH_NAMES: Array[String] = [
-	"Firstthaw", "Seedmoon", "Blossom", "Highsun", "Haytide", "Reapmoon",
-	"Ciderfall", "Leafshed", "Frostcome", "Darkmoon", "Midwinter", "Snowend"
-]
+## The month names are theme data: chronicle/calendar.json "months" (twelve), read through ThemeData by
+## month_names() (docs/prod/theme/AUDIT.md finding 24). The compiled chronicle writes months as numbers.
+const CALENDAR_REL := "chronicle/calendar.json"
+
+
+## The active theme's twelve month names (a fresh copy); "Month 1".."Month 12" when the theme ships none.
+static func month_names() -> Array[String]:
+	var out: Array[String] = []
+	var v: Variant = _ThemeData.table(CALENDAR_REL).get("months", [])
+	if v is Array and (v as Array).size() == 12:
+		for m: Variant in v:
+			out.append(String(m))
+		return out
+	for i in 12:
+		out.append("Month %d" % (i + 1))
+	return out
 
 const CLI_TAGS: Array[String] = [
 	"FIRE OUT",
 	"SITUATION", "RECOGNISE", "FIREBREAK", "RECONCILE",
 	"MARRIAGE",
-	"CAPTURE", "GALLOWS", "DROUGHT", "BUCKETS", "REBUILT", "CHARTER", "CLEARED", "CARAVAN", "MISSING",
-	"MUTINY", "CRISIS", "PLAGUE", "FAMINE", "FALLEN", "BURNED", "FEALTY", "GROWTH", "PRICES", "THREAT", "PLAYER", "BATTLE",
-	"PEACE", "ANNEX", "CROWN", "EXILE", "DEATH", "COURT", "NUDGE", "BIRTH", "EVENT",
+	"CAPTURE", "GALLOWS", "DROUGHT", "BUCKETS", "REBUILT", "CHARTER", "CLEARED", "CARAVAN", "MISSING",  # theme-lint: ok (compiled chronicle tokens)
+	"MUTINY", "CRISIS", "DECREE", "REPEAL", "PLAGUE", "FAMINE", "FALLEN", "BURNED", "FEALTY", "GROWTH", "PRICES", "THREAT", "PLAYER", "BATTLE",  # theme-lint: ok (compiled chronicle tokens, not shown; labels are theme data)
+	"PEACE", "ANNEX", "CROWN", "EXILE", "DEATH", "COURT", "NUDGE", "BIRTH", "EVENT",  # theme-lint: ok (compiled chronicle tokens)
 	"FALL", "PLOT", "PACT", "FIRE", "SACK", "RAID", "RISE", "DEED", "FEUD", "DEBT",
 	"WAR", "ORE",
 ]
 
-const TAG_LABELS := {
-	"WAR": "War",
-	"PEACE": "Peace",
-	"MUTINY": "Mutiny",
-	"RECOGNISE": "Treaty",
-	"FALL": "Fall",
-	"ANNEX": "Annexed",
-	"CAPTURE": "Capture",
-	"BATTLE": "Battle",
-	"CROWN": "Crown",
-	"CRISIS": "Crisis",
-	"PLOT": "Plot",
-	"GALLOWS": "Gallows",
-	"EXILE": "Exile",
-	"PLAGUE": "Plague",
-	"DROUGHT": "Drought",
-	"FAMINE": "Famine",
-	"DEATH": "Death",
-	"FALLEN": "Fallen",
-	"COURT": "Court",
-	"NUDGE": "Nudge",
-	"MARRIAGE": "Marriage",
-	"PACT": "Pact",
-	"BIRTH": "Birth",
-	"FIRE": "Fire",
-	"BUCKETS": "Fire Watch",
-	"FIREBREAK": "Firebreak",
-	"FIRE OUT": "Fire Out",
-	"BURNED": "Burned",
-	"REBUILT": "Rebuilt",
-	"CHARTER": "Charter",
-	"FEALTY": "Fealty",
-	"SACK": "Sack",
-	"RAID": "Raid",
-	"RISE": "Rise",
-	"GROWTH": "Growth",
-	"ORE": "Ore",
-	"PRICES": "Prices",
-	"DEED": "Deed",
-	"SITUATION": "Situation",
-	"CLEARED": "Cleared",
-	"THREAT": "Threat",
-	"CARAVAN": "Caravan",
-	"RECONCILE": "Reconciled",
-	"FEUD": "Feud",
-	"DEBT": "Debt",
-	"MISSING": "Missing",
-	"PLAYER": "Traveller",
-	"EVENT": "Event",
+## Player-facing tag labels ("CROWN" -> "Crown") are theme data: data/themes/<theme>/chronicle/tags.json, read
+## through ThemeData (tag_labels()).
+const TAG_LABELS_REL := "chronicle/tags.json"
+## Used only when no theme ships the table (a test's bare data root): the theme-neutral labels that differ
+## from the capitalised tag. Every other tag shows capitalised.
+const NEUTRAL_TAG_LABELS := {
+	"RECOGNISE": "Treaty", "ANNEX": "Annexed", "BUCKETS": "Fire Watch", "RECONCILE": "Reconciled", "REPEAL": "Decree Lapsed", "PLAYER": "Traveller",
 }
+
+
+## The active theme's tag -> label table (shared; do not change it).
+static func tag_labels() -> Dictionary:
+	var v: Variant = _ThemeData.table(TAG_LABELS_REL).get("labels", {})
+	return v if v is Dictionary and not (v as Dictionary).is_empty() else NEUTRAL_TAG_LABELS
 
 
 static func ordinal(n: int) -> String:
@@ -99,7 +77,8 @@ static func format_due_day(tick: int) -> String:
 	var rem := tick % TICKS_PER_YEAR
 	var mo := rem / TICKS_PER_MONTH
 	var day := (rem % TICKS_PER_MONTH) / TICKS_PER_DAY + 1
-	var mname := MONTH_NAMES[clampi(mo, 0, MONTH_NAMES.size() - 1)]
+	var months := month_names()
+	var mname := months[clampi(mo, 0, months.size() - 1)]
 	return "%s of %s, Year %d" % [ordinal(day), mname, yr]
 
 
@@ -111,7 +90,8 @@ static func format_calendar_tick(tick: int) -> String:
 	var rem := tick % TICKS_PER_YEAR
 	var mo := rem / TICKS_PER_MONTH
 	var day := (rem % TICKS_PER_MONTH) / TICKS_PER_DAY + 1
-	var mname := MONTH_NAMES[clampi(mo, 0, MONTH_NAMES.size() - 1)]
+	var months := month_names()
+	var mname := months[clampi(mo, 0, months.size() - 1)]
 	return "Day %d of %s, Year %d" % [day, mname, yr]
 
 
@@ -143,6 +123,45 @@ static func format_date_short(raw_or_tick: Variant, tick: int = -1) -> String:
 	if m != null:
 		return "Y%d M%02d" % [m.get_string(1).to_int(), m.get_string(2).to_int()]
 	return s
+
+
+## A span of game minutes as players read it: "under an hour", "5 hours", "1 day", "2 days 4 hours".
+static func span_text(ticks: int) -> String:
+	var t := absi(ticks)
+	@warning_ignore("integer_division")
+	var days := t / TICKS_PER_DAY
+	@warning_ignore("integer_division")
+	var hours := (t % TICKS_PER_DAY) / TICKS_PER_HOUR
+	if days == 0 and hours == 0:
+		return "under an hour"
+	var parts: PackedStringArray = []
+	if days > 0:
+		parts.append("%d day%s" % [days, "" if days == 1 else "s"])
+	if hours > 0:
+		parts.append("%d hour%s" % [hours, "" if hours == 1 else "s"])
+	return " ".join(parts)
+
+
+## The tick a caravan Party is due: the Chronicle lands caravans in its daily pass (chronicle.cpp World.Daily,
+## run_caravan_pass; sys_economy.cpp intent_caravan `tick >= arrive`), so at the first midnight at or after `arrive`.
+static func caravan_due_tick(arrive: int) -> int:
+	if arrive <= 0:
+		return 0
+	@warning_ignore("integer_division")
+	return ((arrive + TICKS_PER_DAY - 1) / TICKS_PER_DAY) * TICKS_PER_DAY
+
+
+## A caravan Party's arrival against the Chronicle clock (party fields `arrive`, `status`): ETA = due - now, with
+## due = caravan_due_tick(arrive). {moving, due_tick, eta_ticks, overdue, text}; an idle (resting) caravan is not
+## moving and has no ETA. "overdue" = still on the road after the midnight it was due.
+static func caravan_eta(arrive: int, now_tick: int, status: String) -> Dictionary:
+	if not (status in ["trade", "return"]) or arrive <= 0:
+		return {"moving": false, "due_tick": 0, "eta_ticks": 0, "overdue": false, "text": ""}
+	var due := caravan_due_tick(arrive)
+	var d := due - now_tick
+	if d >= 0:
+		return {"moving": true, "due_tick": due, "eta_ticks": d, "overdue": false, "text": "due in %s" % span_text(d)}
+	return {"moving": true, "due_tick": due, "eta_ticks": d, "overdue": true, "text": "overdue by %s" % span_text(-d)}
 
 
 static func collapse_spaces(s: String) -> String:
@@ -235,7 +254,7 @@ static func parse_event_line(raw: String, fallback_tick: int = -1) -> Dictionary
 	if tag == "SITUATION":
 		body = _humanize_situation_event_body(body)
 	body = capitalize_first(body)
-	var tag_label := String(TAG_LABELS.get(tag, tag.capitalize())) if not tag.is_empty() else ""
+	var tag_label := String(tag_labels().get(tag, tag.capitalize())) if not tag.is_empty() else ""
 	var display := body
 	if not tag_label.is_empty() and tag != "SITUATION":
 		display = "[%s] %s" % [tag_label, body]
@@ -262,8 +281,18 @@ static func format_why_prose(raw: String) -> String:
 	return ("%s — %s" % [String(p["date"]), line]) if String(p["date"]) != "" else line
 
 
-## EventKinds that the Chronicle core writes as "kind 24" (chronicle/src/core_tokens.h), told in words.
-const UNWORDED_EVENTS := {24: "an army is raised", 25: "an army goes home", 26: "the capital is moved"}
+## EventKinds that the Chronicle core writes as "kind 24" (chronicle/src/core_tokens.h), told in words. The words
+## are theme data: chronicle/tags.json "unworded_events" (keyed by the kind number as text) and "unworded_fallback"
+## (any other kind), read through ThemeData. The fallback below is used only when no theme ships them.
+const UNWORDED_NEUTRAL := "an unnamed event"
+
+
+static func unworded_event(kind: int) -> String:
+	var t := _ThemeData.table(TAG_LABELS_REL)
+	var ev: Variant = t.get("unworded_events", {})
+	if ev is Dictionary and (ev as Dictionary).has(str(kind)):
+		return String((ev as Dictionary)[str(kind)])
+	return String(t.get("unworded_fallback", UNWORDED_NEUTRAL))
 
 
 ## The Chronicle's state words told as prose. Situation states ("threat opens in Draidor", "feud moot in Draidor")
@@ -276,7 +305,7 @@ static func prose(tag: String, body: String) -> String:
 	var re_kind := RegEx.create_from_string("(?i)^kind (\\d+)$")     # the core has no sentence for this event yet
 	var km := re_kind.search(b)
 	if km != null:
-		b = String(UNWORDED_EVENTS.get(int(km.get_string(1)), "something the annals do not name"))
+		b = unworded_event(int(km.get_string(1)))
 	var re_sit := RegEx.new()
 	re_sit.compile("(?i)^(.+?)\\s+(opens|moot|resolved|expired)\\s+in\\s+(.+)$")
 	var m := re_sit.search(b)

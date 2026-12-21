@@ -173,7 +173,6 @@ func _run() -> void:
 			if orch.onboarding_overlay != null:
 				orch.onboarding_overlay.set_suppressed_reason(&"capture_clean", true)
 			if valley.hud != null:
-				valley.hud.show_hints = false
 				valley.hud.refresh(valley.session, valley.world, valley.current_camera_label(), false)
 				if valley.hud.get("_market_panel") is Control:
 					(valley.hud.get("_market_panel") as Control).visible = false

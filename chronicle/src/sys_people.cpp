@@ -645,6 +645,20 @@ void intent_demography(Ctx& c) {
             v = fx_mul(v, fx_clamp(fx_ratio(s.stock[GOOD_METAL], s.demand[GOOD_METAL] + FX_ONE), 0, FX_ONE));
         if (v > bestv) { bestv = v; need_good = g; }
     }
+    // economy.model=living: a household whose trade has sunk below 60% of its worth, while `need_good` pays three
+    // times as much here, takes that trade up; about one in five such households a year (a fixed slice of the
+    // household's own hash, so no extra draw), never the land's own (STAPLE, FARE) and never a notable's household.
+    fx trade_v[NUM_GOODS] = {};
+    const bool trades_move = w.P.economy_living && need_good != GOOD_STAPLE;
+    if (trades_move) {
+        for (u8 g = 0; g < NUM_GOODS; ++g) {
+            fx v = fx_mul(fx_div(s.price_smoothed[g], kGoodBase[g]), s.yield[g]);
+            if (g == GOOD_STAPLE) v = fx_mul(v, F(13, 10));
+            if (s.workers[g] >= s.land[g]) v = v / 4;
+            trade_v[g] = v;
+        }
+    }
+    const u32 trade_slice = (u32)((c.tick / TICKS_PER_YEAR) % 5);
     fx ruin = s.households.empty() ? 0 : FXR(s.ruined, (i64)s.households.size());
     // Precompute settlement-constant death/birth/migration thresholds and migration destination once (exact same bits).
     static constexpr fx kDeathP[8] = {F(45, 1000), F(6, 1000), F(9, 1000), F(18, 1000), F(40, 1000), F(90, 1000), F(200, 1000), F(400, 1000)};
@@ -717,7 +731,13 @@ void intent_demography(Ctx& c) {
                 if (bt <= bt16 && bt > bt31) { smask |= 1u << i; ++moved; }
             }
         }
-        if (dmask || births || smask) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, need_good);
+        i64 trade_arg = need_good;
+        if (trades_move && !promoted && survivors > 0 && h.good < NUM_GOODS && h.good != need_good
+                && h.good != GOOD_STAPLE && h.good != GOOD_FARE && (u32)((heh >> 40) % 5) == trade_slice
+                && s.price_smoothed[h.good] < fx_mul(kGoodBase[h.good], F(6, 10))
+                && fx_mul(trade_v[h.good], fx_from_int(3)) < bestv)
+            trade_arg |= (i64)(need_good + 1) << 8;
+        if (dmask || births || smask || (trade_arg >> 8)) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, trade_arg);
         if (push && mig_dest && !promoted && survivors > 0) {
             const u64 mpre = mix64(mix64(heh ^ msalt_tag) ^ (u64)tick);
             if ((fx)(mix64(mpre) >> 48) < mig_q) c.emit(OP_MIGRATE, hid, (i64)mig_dest);

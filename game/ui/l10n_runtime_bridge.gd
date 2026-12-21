@@ -27,6 +27,7 @@ extends RefCounted
 signal locale_changed(slot_id: int, locale: String, rebound_count: int)
 signal binding_changed(slot_id: int, binding_count: int)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const L10nT := preload("res://core/l10n_string_table.gd")
 const RngLib := preload("res://core/rng.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
@@ -1383,13 +1384,13 @@ func _update_preview_panel_chrome(entry: Dictionary, viewport_size: Vector2) -> 
 	var pill_wr: WeakRef = entry.get("pill_ref", null)
 	var pill_lbl: Label = (pill_wr.get_ref() as Label) if pill_wr != null else null
 	if pill_lbl != null and is_instance_valid(pill_lbl):
-		var loc_tag := "PSEUDO +35%" if is_pseudo else loc.to_upper()
+		var loc_tag := ScreenWords.w("screen.l10n.pseudo") if is_pseudo else loc.to_upper()
 		if audit_rep.is_empty():
-			pill_lbl.text = "SLOT %d · %s · READY" % [slot_id, loc_tag]
+			pill_lbl.text = ScreenWords.w("screen.l10n.pill_ready", {"seat": ScreenWords.seat(slot_id), "locale": loc_tag})
 		else:
 			var clips := int(audit_rep["h_overflow_count"]) + int(audit_rep["v_overflow_count"]) + int(audit_rep["parent_clip_count"])
-			var status_txt := "OK · 0 CLIP" if bool(audit_rep["ok"]) else "WARN · %d CLIP" % clips
-			pill_lbl.text = "SLOT %d · %s · %s" % [slot_id, loc_tag, status_txt]
+			var status_txt := ScreenWords.w("screen.l10n.fits") if bool(audit_rep["ok"]) else ScreenWords.wp("screen.l10n.clipped", clips)
+			pill_lbl.text = ScreenWords.w("screen.l10n.pill", {"seat": ScreenWords.seat(slot_id), "locale": loc_tag, "status": status_txt})
 
 	var btn_en_wr: WeakRef = entry.get("btn_en_ref", null)
 	var btn_en: Button = (btn_en_wr.get_ref() as Button) if btn_en_wr != null else null

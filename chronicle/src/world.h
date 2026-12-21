@@ -277,7 +277,9 @@ struct Party {
     Tick depart = 0, arrive = 0;         // caravans: current leg (position is interpolated)
     u32 leader_row = 0xFFFFFFFFu;        // [derived] cached row_ref for leader (validated against leader id)
 };
-enum PartyFlag : u32 { PTF_ALIVE = 1 };
+// PTF_IN_BUBBLE (OP_P_BATTLE open..close): the army is fighting an instanced battle around a player; the hourly army
+// intent holds it (no move, no siege, no auto-battle) until the slice's result comes back.
+enum PartyFlag : u32 { PTF_ALIVE = 1, PTF_IN_BUBBLE = 2 };
 
 // §6.11 Situation goal predicate (M4, SITU v3).
 struct SituationPredicate {
@@ -362,6 +364,16 @@ struct Deed {
     u8 trace = 0; u8 attribution = 0; u8 slot = 0; u32 bubble_seq = 0;
 };
 
+// Directive (DIRV, staged optional contract table; P5 leader verbs): one active row per faction, sorted by
+// faction. A row lives from `since` (the tick the directive was taken) until `until` (it lapses at the first
+// daily pass at or after it). `target` is the settlement of a build_wall (0 otherwise); `event` is the
+// PolicyEnacted event, the cause of everything the directive brings about. The table is empty in every world
+// where no directive was ever issued, and an empty DIRV is neither hashed nor saved (save.cpp).
+struct Directive {
+    EntityId faction = 0; u8 kind = DIR_NONE; EntityId issuer = 0; Tick since = 0, until = 0; EntityId target = 0;
+    EventId event = 0;
+};
+
 // Resolved knob values the systems read (frozen at world creation, §13.1).
 struct Params {
     u64 seed = 0;
@@ -383,12 +395,35 @@ struct Params {
     fx quests_density = FX_ONE, quests_clock_speed = FX_ONE, fauna_density = FX_ONE;
     bool quests_moot_enabled = true;
     i32 days_per_season = 90;
+    // Directive knobs (politics.directive_*, staged world knobs: chronicle.cpp resolve_directive_params). They are
+    // read at every use (monthly faction pass, daily economy, apply), never copied into a Directive row.
+    i32 dir_days = 180, dir_wall_max = 3;
+    fx dir_tax_raise = FX_ONE, dir_tax_lower = FX_ONE, dir_unrest_raise = 0, dir_unrest_lower = 0,
+       dir_peace_bonus = 0, dir_muster_levy = FX_ONE, dir_min_fame = FX_ONE;
+    fxl dir_wall_cost = 0;
     // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
     bool gen_v2 = false;
+    bool economy_living = false;  // economy.model=living: surplus wears down and glutted trades move (sys_economy, sys_people)
+    bool politics_v2 = false;   // living politics (uprisings, wars for a few towns, share cap in play): v2 or politics.model=living
     fx climate_c = 0, climate_spread = FX_ONE, river_density = FX_ONE, lake_density = FX_ONE;
     fx patch_km = FX_ONE, climate_fidelity = FX_ONE;
     std::string climate_axis;
     i32 biome_target = 0;
+    // Live cadence knobs (time.live_politics_days, politics.live_war_boost/live_peace_boost, politics.army_speed,
+    // politics.siege_rate: staged world knobs, players.cpp resolve_live_params). They act only while a player
+    // slot is active (World::live_player), so history before the first join and worlds without a player are the
+    // same at any value. live_pol_days 30 = the monthly pass only (the pre-knob scheduler).
+    i32 live_pol_days = 30;
+    fx live_war_boost = FX_ONE, live_peace_boost = FX_ONE, army_speed = FX_ONE, siege_rate = FX_ONE;
+    // Tax at the collector (OP_P_TAX, §20.10; staged politics.tax_* knobs, players.cpp resolve_live_params):
+    // copper pennies per treasury coin, the unrest a refusal adds to the town, the opinion it costs with the
+    // realm's ruler and officers (of +-1000).
+    i32 tax_cp_per_coin = 10, tax_refuse_opinion = 80;
+    fx tax_refuse_unrest = 0;
+    // Live caravan hazards (§20.11; staged economy.caravan_* knobs): multipliers on the per-day chances of a
+    // weather hold-up, a war detour and a road raid (banditry / beasts) of a caravan on the road while a player is
+    // joined. 0 switches that hazard off.
+    fx car_weather = FX_ONE, car_war = FX_ONE, car_raid = FX_ONE;
 };
 
 class Knobs;
@@ -417,6 +452,7 @@ struct World {
     std::vector<JournalEntry> journal;   // external input (sorted by arrival, slot, seq)
     size_t journal_cursor = 0;
     std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
+    std::vector<Directive> directives;   // DIRV (staged, optional): active directives, sorted by faction
     std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
     std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
@@ -708,6 +744,20 @@ struct World {
     PlayerSlot* slot_row(u8 slot);
     const PlayerSlot* slot_row(u8 slot) const;
     u8 slot_of(EntityId person) const;               // 255 = not a player
+    // The faction's active directive (DIRV), or null. The table holds at most one row per faction.
+    const Directive* directive_of(EntityId faction) const {
+        for (const Directive& d : directives) if (d.faction == faction) return &d;
+        return nullptr;
+    }
+    // A player slot is active (joined and not left): the live cadence knobs apply (§20.9).
+    bool live_player() const {
+        for (auto& s : slots) if (s.flags & PSF_ACTIVE) return true;
+        return false;
+    }
+    // Live politics (§20.9): extra faction/injector decision passes every P.live_pol_days days while a player is
+    // joined; every per-pass chance is then scaled by 1 / passes per month so the rate per month is kept.
+    bool live_politics() const { return P.live_pol_days < 30 && live_player(); }
+    i32 live_passes_per_month() const { return (30 + P.live_pol_days - 1) / P.live_pol_days; }
     bool is_player(EntityId person) const { return person && person_exists(person) && (this->person(person).flags & PF_PLAYER); }
     // Region scope (§1.1, §20.4): the union over active slots of the focus province and its neighbours.
     std::vector<EntityId> region_provinces() const;

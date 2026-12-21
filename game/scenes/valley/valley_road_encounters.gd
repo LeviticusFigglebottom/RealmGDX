@@ -1473,6 +1473,8 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 
 
 func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
+	if ValleyRankVerbs.is_rank_choice(act_id):   # P5: the watch's rank verbs (volunteer, paid shift)
+		return _exec_rank_verb(sid, slot_rec, "road_patrol", act_id)
 	var comp_id := int(slot_rec.get("company_id", 0))
 	match act_id:
 		"predator_threat_report":
@@ -1610,6 +1612,21 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 			}
 		_:
 			return {"ok": false, "error": "unknown_road_patrol_action:" + act_id}
+
+
+## P5: a rank verb chosen on the card (ValleyRankVerbs, data/progression/rank_privileges.json). A refusal shows its
+## reason (the rank it needs) on the card.
+func _exec_rank_verb(sid: int, slot_rec: Dictionary, enc_id: String, act_id: String) -> Dictionary:
+	var rv := ValleyRankVerbs.of(_session) if _session != null else null
+	if rv == null:
+		return {"ok": false, "error": "no_session"}
+	var res := rv.perform(act_id, sid)
+	if not bool(res.get("ok", false)):
+		(slot_rec["last_badge_by_encounter"] as Dictionary)[enc_id] = "REFUSED"
+		(slot_rec["last_summary_by_encounter"] as Dictionary)[enc_id] = String(res.get("reason_text", res.get("error", "")))
+		if _modal_open and _active_encounter_id == enc_id and _active_slot_id == sid:
+			_refresh_modal()
+	return res
 
 
 func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: Dictionary) -> Dictionary:
@@ -2020,6 +2037,8 @@ func _refresh_modal() -> void:
 	for ad_v: Variant in (spec.get("actions", []) as Array):
 		var ad: Dictionary = ad_v as Dictionary
 		choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
+	if _session != null:   # P5: rank verbs used here
+		choices.append_array(ValleyRankVerbs.of(_session).choices_for("encounter:" + _active_encounter_id, _active_slot_id))
 
 	var notice: Dictionary = {}
 	var last_badge := String((slot_rec["last_badge_by_encounter"] as Dictionary).get(_active_encounter_id, ""))

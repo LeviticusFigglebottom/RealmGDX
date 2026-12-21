@@ -13,6 +13,7 @@ extends RefCounted
 
 const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 const _DensityDirector = preload("res://quests/density_director.gd")
+const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 
 const TICKS_PER_DAY := 1440
 const MAX_PROCLAMATIONS := 12
@@ -40,6 +41,7 @@ func ensure_density() -> Object:
 	if density != null or session == null or session.get(&"chronicle") == null:
 		return density
 	density = _DensityDirector.new(null, maxi(1, int(session.get(&"world_seed"))))
+	_JourneyKnobs.apply_director(density, _JourneyKnobs.overrides_of(session))   # the journey's quest knobs (c-config)
 	density.sync_valley_from_chronicle(session.chronicle, 5)
 	if session.get(&"notice_feed") != null:
 		density.attach_notice_feed(session.notice_feed)

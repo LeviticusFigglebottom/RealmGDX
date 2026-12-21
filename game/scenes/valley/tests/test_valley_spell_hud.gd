@@ -40,16 +40,24 @@ func _initialize() -> void:
 	_ok(hud.selected_name() == "Tide", "a select by player slot 1 leaves slot 0's HUD alone (%s)" % hud.selected_name())
 	caster.cycle_spell(0, 1)
 	_ok(hud.selected_name() == "Storm", "the radial tap (cycle) shows Storm (%s)" % hud.selected_name())
-	var bolt_key := _key_name(binder, "cast_bolt")
-	var touch_key := _key_name(binder, "cast_touch")
+	var cast_key := _key_name(binder, "attack")
 	hud._process(0.0)
-	_ok(bolt_key != "" and touch_key != "" and hud.keys_text().contains(bolt_key) and hud.keys_text().contains(touch_key),
-		"the cast keys come from slot 0's bindings (\"%s\": %s, %s)" % [hud.keys_text(), bolt_key, touch_key])
-	_ok(touch_key != _key_name(binder, "debug_toggle_hints"), "the touch cast key (%s) is not the hints toggle's (%s)" % [touch_key, _key_name(binder, "debug_toggle_hints")])
-	var reb := binder.rebind_keys(0, "cast_touch", ["KEY_MINUS"])
+	_ok(cast_key != "" and hud.keys_text().contains(cast_key) and hud.keys_text().contains("Cast"),
+		"the one cast input comes from slot 0's bindings: the staff's attack (\"%s\": %s)" % [hud.keys_text(), cast_key])
+	_ok(not InputMap.has_action(&"cast_touch") and not InputMap.has_action(&"debug_toggle_hints"),
+		"no separate touch-cast key and no hints toggle exist")
+	var touch := [false]
+	hud.touch_fn = func() -> bool: return bool(touch[0])
+	touch[0] = true
 	hud._process(0.0)
-	_ok(bool(reb.get("ok", false)) and hud.keys_text().contains(_KeyCapT.event_text(InputBinder.key_token_to_event("KEY_MINUS"), false)) and not hud.keys_text().contains(touch_key),
-		"a rebind of cast_touch shows at once (\"%s\")" % hud.keys_text())
+	var touch_word := hud.keys_text()
+	touch[0] = false
+	hud._process(0.0)
+	_ok(touch_word.contains("Touch") and hud.keys_text().contains("Cast"), "the word says Touch when something is in reach, Cast otherwise (\"%s\" / \"%s\")" % [touch_word, hud.keys_text()])
+	var reb := binder.rebind_keys(0, "attack", ["KEY_MINUS"])
+	hud._process(0.0)
+	_ok(bool(reb.get("ok", false)) and hud.keys_text().contains(_KeyCapT.event_text(InputBinder.key_token_to_event("KEY_MINUS"), false)) and not hud.keys_text().contains(cast_key),
+		"a rebind of the attack shows at once (\"%s\")" % hud.keys_text())
 	var upright := true
 	for l: Label in hud.labels():
 		upright = upright and is_zero_approx(l.rotation)

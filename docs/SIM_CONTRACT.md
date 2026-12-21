@@ -1251,6 +1251,11 @@ thereby carried out in front of the player instead of being teleported into the 
 - The resolved world knob table is written in canonical form into the save header and into the `KNOB` chunk, which is
   the first contract chunk and is hashed at every golden point (v0.3 accepts Track S deviation 4: the hash covers the
   knob table every decade, not only at year 0).
+- **Staged world knobs** (schema `"staged": true`, 2026-12-18, the `politics.directive_*` knobs of §20.8). A staged
+  knob's `key=value` line enters the canonical table (save header, `KNOB`, hash) **only when its value differs from
+  the schema default**. Adding a staged knob therefore moves no golden, and a save written before it existed (which
+  lacks the line) still round-trips (`load_resolved` gives it the default, `canonical_text` omits it again).
+  Systems read staged knobs at every use, never copied into state rows, so they are ready for `SetKnob`.
 
 ### 13.2 Every RNG domain has a config scalar
 
@@ -1460,6 +1465,14 @@ flag bit), added once saves exceed 50 MB.
   (`INFO`: event, subject, [source, confidence], valence, salience, hops, [distortion], learned; `RELN`: to, opinion,
   familiarity, bonds), rows sorted by event id and by `to` respectively.
 
+- **`DIRV` (player directives, §20.8), staged optional contract chunk, v1, between `PSLT` and `SCHD`.** Rows
+  `{EntityId faction; u8 kind; EntityId issuer; Tick since, until; EntityId target; EventId event}` sorted by faction,
+  at most one per faction. **While the table is empty the chunk is not hashed, not written and not sent in a delta**,
+  so every world in which no directive was ever active has exactly its pre-directive hash and save bytes; a save
+  without `DIRV` loads as an empty table (no migration, the hash check still applies). Once a directive is active
+  `DIRV` is hashed like any contract chunk; when the last one lapses it drops out again. In `DLT2` it is one row
+  (key 0) holding the whole table, present only when the base or the target has directives.
+
 Unknown chunks with the OPTIONAL flag are skipped; unknown CONTRACT chunks refuse the load.
 
 ### 15.3 Snapshot plus deltas
@@ -1623,6 +1636,10 @@ New player commands (v0.3; ops appended, names as exposed):
   harmful dish fed to someone else arrives as a `Poison` Deed, not through `eat`.
 - `dig {cell, amount}` and `build_piece {piece, pos, rot}`: player building (GAPS G-1); completed structures register
   Building rows owned by the actor (§6.5, §6.9).
+- `directive {faction, kind, settlement}` (`OP_P_DIRECTIVE`, 2026-12-18): a leader's directive (§20.8). GDExtension:
+  `submit_directive(actor_id, slot, kind, settlement_id, client_seq)` (faction = the actor's liege), with the reads
+  `directive_check(actor_id, kind, settlement_id)`, `get_directives()`, `get_realm_policy(faction_id)`,
+  `directive_rejections(since)` and `directive_kinds()`.
 
 There is no setter on any view. GDScript code that needs to change world state goes through `submit`; a missing op
 is added to `ops.h`, not worked around.
@@ -1691,6 +1708,7 @@ non-overlap invariant `lot_overlaps() == 0` across all settlements (§6.5, §6.9
 | 0.2 | 2026-12-10 | M0 review. Stream registry names (schema `rng_streams[].enum`/`side`) mapped 1:1 onto §4.3 constants, lint L10/L11; §13.3 rewritten with real schema keys (40 phantom knob names removed, 30 knobs added to the schema incl. `rng.salt.*`, `sim.fire_lethality`, `politics.diplomacy_rate`, `politics.law_harshness`, `content.gore_decay_days`, `content.flora_density`); appended DEM_NotableDeath, POL_RevoltResponse, GEN_Background, PPL_Witness, POL_Colony, INJ_DarkEvent, CNT_BiomeQuirk, CNT_Flora, MAG_Surge; `time.scale` replaced by `time.day_length_min`; live flag defined; seasons must divide 360; daily economy stays unsliced (spike d); Party home province provisional. Goldens re-blessed (knob table and streams changed). |
 | 0.3 | 2026-12-10 | Registry integration pass (DESIGN_DATA_INDEX §5/§6a, STRUCTURES, CRAFTING, GAPS, MULTIPLAYER_READY, M1_TRACK_S). **Multiplayer made concrete (§20)**: PlayerSlot table + `PSLT` chunk, `PlayerCommand {actor_id, slot, client_seq}`, journal sorted by `(arrival, slot, seq)`, union focus set, per-slot bubbles, delta encoders, `Standing` replaces `standing_with_player`, knob `scope`. **Streams**: 28 constants appended (97 → 125) (WG 0x0E–0x11, GEN 0x0A–0x0B, POL 0x0B, MON 0x06–0x07, QST 0x07–0x08, CNT 0x0B–0x0F, MAG 0x04–0x07, new domains CRF 0x0E and PLR 0x0F) with §13.3 rows; `QST_Reward` split to `quests.rewards`. **Tables**: entity type 16 Animal (§6.13); staged-field rule; NameRef lineage/parent seeds; Person flag bits, accepted extensions, genesis `resource_nudge`/`hardship`; Settlement accepted extensions, `workers` as state, `CraftProfile`; Building `style_culture`, `district`, roles; Site `hoard_value`, `sanctity`, `last_entered_tick`, `stage`, player-hamlet path; Item craft fields + per-player ledger + promotion caps; Situation kinds enumerated (fire = 12, opportunity = 13), `subkind`/`strikes`/`ladder`; Quest `variant`/`credit`/predicates; BuildIntent `convert`; bonds companion/life_debt; Party orders aligned with M1 code. **Enums**: EventKind numbered (0–46 = M1 code, 47–103 appended) with aliases; Event `deed_kind`; DeedKind numbered 0–40. **Scheduler**: monthly-sliced lairs, weekly stir. **API**: `players()`, `submit(actor_id, …, client_seq)`, `craft_preview`, commands craft/eat/dig/build_piece/RequestCompression. **Tokens**: building roles, `reagent`, `air`, damage types, weapon families blunt/thrown, monster families, light kinds, 19 skills, content-token rule. **Gates**: divergence wording, two-player gate. All nine Track S deviations accepted. Goldens must be re-blessed when Chronicle conforms (§19.1). |
 | 0.4 | 2026-12-12 | M3 Chronicle deviation reconciliation (M1_TRACK_S §9–§11) + M4 wire formats pinned. **Adopted deviations:** `MON_Migrate` confirmed bound to `monsters.migration_rate` (§13.3, §19.1 item 3); `DLT2` delta wire header with per-table `u16 chunk_version` and version-mismatch refusal codified (§15.3, §19.1 item 17, §20.5); `Building.history` adopted as `BuildingMark {event, tick, change, detail}` with `BuildingChange` 0–9 and M3 conversion/burn event staging (§6.5); `BF_CLEARED = 64` / `cleared` history mark and cleared-plot reuse adopted (§6.5, §12); settlement `Site` `biome` (`u16` on `SITE` v1 wire, widening §5.2 `BiomeId = u8`) / zero `population`/`threat` conventions and global cross-settlement lot non-overlap invariant `lot_overlaps() == 0` adopted (§5.2, §6.5, §6.9). **M4 wire formats pinned:** `ANML` v1 76-byte fixed-width binary layout with bare `u32 name_seed`, herd/flock `count: u16`, `HERD 16` / `PENNED 32` flags, and Chronicle-derived per-head Bubble seeds (`GEN_AnimalTraits` `key = head_index + 1`, exposed via `plan_seed` / `animal_head_seed`; §4.3, §6.13, §15.2, §17.2); basic-8 `Good` wire order, `economy.price_band` formula, and `prices(settlement)` price-board feed (§6.4, §17.2); caravan `Party` `cargo[G]`, `depart`/`arrive` leg interpolation and encounter/escort/raid hooks (§6.8, §17.2); `SchedulePhase` (`0..7`), `_vocab.hours` + `_vocab.rooms` `slots {work, sleep, sit, store, owner_scope}` anchor resolution and `schedule_of(person, tick)` view schema (§6.2, §11.4, §17.2). Schema remains v2 (275 knobs, 125 streams). See §19.2. |
+| 0.4+ | 2026-12-18 | **Player directives (§20.8), hash-neutral.** `OP_P_DIRECTIVE` appended; `DirectiveKind`/`DirectiveReject` core tokens; staged optional `DIRV` chunk (not hashed, saved or delta-encoded while empty, §15.2); staged world knobs (`"staged": true`, omitted from `KNOB` at their default, §13.1): 10 `politics.directive_*` knobs (schema 285 knobs). `PolicyEnacted`/`PolicyRepealed` emitted. Every golden and long golden unchanged (no re-bless). |
 
 ### 19.1 Conformance list for Chronicle (v0.3)
 
@@ -1830,3 +1848,114 @@ Time runs for everyone. Pause is a host setting (single-player: pause freely). S
 ### 20.7 Gate
 
 From M4, the two-player gate (§16.3) runs nightly.
+
+### 20.8 Directives (P5 leader verbs, 2026-12-18)
+
+A player who leads (or serves) a realm gives it a **directive** that biases the realm AI for
+`politics.directive_days` (default 180 days). `OP_P_DIRECTIVE` (appended `Op`) is a `PlayerCommand`: target = faction,
+`a0` = `DirectiveKind` (`raise_taxes 1, lower_taxes 2, make_peace 3, muster 4, build_wall 5`, append-only), `a1` = the
+target settlement of `build_wall`.
+
+**Who may issue (`directive_check`, `chronicle/src/players.cpp`).** The issuer is alive and not captive; the faction is a
+living realm with a capital; the issuer is **sworn** to it (`liege == faction`) and is an **officer**: its ruler or
+heir, an office holder (`Person.office`), a ruler/heir/noble/official by role, or a sworn member with
+`fame >= politics.directive_min_fame`. A player is an ordinary Person, so an adopted noble or official directs at once
+and a newcomer earns it by fame. One active directive per realm. `make_peace` needs a war, `muster` coin, `build_wall`
+an own settlement below `politics.directive_wall_max` and `politics.directive_wall_cost` in the treasury. A refusal is
+logged in diagnostics as `{tick, slot, seq, 100 + DirectiveReject}` (`no_actor 1, bad_kind 2, bad_realm 3, not_sworn 4,
+not_officer 5, active 6, at_peace 7, treasury 8, bad_settlement 9, walls_max 10`).
+
+**Effects (existing draws only: a directive changes chances and amounts, never the number of draws).**
+raise/lower taxes multiply the monthly tax rate (`politics.directive_tax_raise` / `_lower`) and add/subtract
+`politics.directive_unrest_raise` / `_lower` to every town's daily unrest target; `make_peace` adds
+`politics.directive_peace_bonus` to the monthly peace chance (same `POL_Diplomacy` draw) and becomes the treaty's second
+cause; `muster` raises the host at once (even in peace; `EK_ARMY_RAISED` caused by the decree), keeps it under arms
+at home while the directive holds and multiplies the war levy by `politics.directive_muster_levy`; `build_wall` pays
+the treasury and raises `Settlement.walls` by one at once (a `BR_WALL` Building row waits for a wall building type in
+`sites.cpp`). Enacting emits `PolicyEnacted` (place = capital or the target town, actors issuer/faction/target,
+`subkind` = `DirectiveKind`, importance 0.6); the daily pass lapses it with `PolicyRepealed` (cause = the enactment,
+importance 0.35). `DirectiveKind` values are the first policy tags of `PolicyEnacted.subkind` (§6.12); the M7
+`POLI` Policy instances may later absorb `DIRV`. State: `DIRV` (§15.2); knobs: staged (§13.1).
+
+### 20.9 Live politics cadence (staged, 2026-12-18)
+
+At the live time scale (1 game day ≈ 30 real minutes) the monthly faction/injector pass (P7) runs once every ~15 real
+hours, so a play session never sees a new war. Five **staged** world knobs (§13.1: off the `KNOB` line and the hash at
+their defaults, so no golden moves) give a live cadence that acts **only while a player slot is active**
+(`World::live_player`: some `PlayerSlot` has `PSF_ACTIVE`). History before the first join, and any world without a
+player, is the same at every value (only the `KNOB` chunk differs; `tests/cadence.sh`).
+
+- `time.live_politics_days` N (int 1..30, default 30). With N < 30 and a player joined, on every day of the month with
+  `day_of_month % N == 0` other than the 1st, the faction pass runs **decisions only** (`intent_faction_live`: peace,
+  war, levy, annexation, fealty of free holds, plot uncovered; cohesion, legitimacy, treasury and weariness stay
+  monthly) and the injector pass runs whole, both in the P7 position. Every per-pass chance of these passes, and of the
+  monthly pass itself, is multiplied by `1 / ceil(30 / N)` (the passes per month), so the rate per month is kept.
+  Hourly notable batching is skipped on such a day as on the 1st. N = 30: no extra pass, no scaled chance.
+- `politics.live_war_boost` / `politics.live_peace_boost` (default 1.0): with a player joined, further multipliers on
+  the war-declaration and peace chances (on top of the scale above).
+- `politics.army_speed` (default 1.0): with a player joined, a host's hourly march `speed x 60` is multiplied.
+- `politics.siege_rate` (default 1.0): with a player joined, the hourly siege progress (after its 1/240 cap) is
+  multiplied.
+
+No new stream, draw kind or state row: an extra pass draws on its own tick's keys. The knobs are read at every use, so
+they are ready for `SetKnob`. Making a non-default value the default re-blesses only worlds with a joined player
+(the six goldens have none); any save or test hash taken after a join moves.
+
+Godot side: `game/world/realm/live_cadence.gd` (`LiveCadence`) is the one switch. `ENABLED_BY_DEFAULT` (false) decides
+whether `ValleySession.boot` and the New Journey wizard's watch-mode world add `LiveCadence.LIVE_KNOBS`
+(`time.live_politics_days` 1, `politics.live_war_boost` 300, `politics.live_peace_boost` 60, `politics.siege_rate` 8);
+session config / boot opts `live_cadence` and the environment variable `REALM_LIVE_CADENCE` override it per run.
+
+### 20.10 Tax at the collector (staged, 2026-12-18)
+
+The realm's tax collector (GDScript `game/world/realm/realm_collectors.gd`) assesses each player slot standing in a
+town of the realm at the realm's own rate (`realm_tax_rate` plus a war surcharge) on purse and holdings, in copper
+pennies (cp). The answer reaches the realm as `OP_P_TAX` (appended `Op`), a `PlayerCommand` through the session's
+CommandBus: target = the realm, `a0` = cp paid, `a1` = `TaxOutcome` (`paid 0, pleaded 1, refused 2`, append-only),
+`a2` = the town where the collector stood.
+
+- **Units.** The treasury counts coin (`fxl`), as Person wealth and the market's prices do; 1 coin = 1 crown = 10 cp
+  (`JourneyPurse.CP_PER_CROWN`, the market's `price x 10`). A payment of N cp adds `N / politics.tax_cp_per_coin`
+  coin (default 10, fixed point, no rounding to whole coin). The cp come out of the GDScript valley purse, which is the
+  player's coin; the player Person's Chronicle wealth is not touched.
+- **Paid / pleaded**: the treasury rises by the cp paid (a plea that ends at 0 cp changes nothing).
+- **Refused** (`a0` must be 0): the town's `unrest` rises at once by `politics.tax_refuse_unrest` (default 0.05; it eases
+  back toward its daily target, §6.4) and every officer of the realm (its ruler, heir, office holders, nobles and
+  officials sworn to it; the same people as §20.8's station) thinks `politics.tax_refuse_opinion` (default 80 of
+  +-1000) worse of the refuser (`Rel.opinion`). This is the player's standing with the realm in Chronicle terms;
+  `Chronicle.realm_standing(realm, person)` reads it (ruler's opinion, officers' mean).
+- **Validation** (`tax_check`, `players.cpp`): the issuer is a living player, the realm a living `FK_REALM`, the outcome
+  known, `0 <= a0 <= 10^8` (0 when refused), and the town is the realm's. A refusal is logged as
+  `{tick, slot, seq, 300 + TaxReject}` (`no_actor 1, bad_realm 2, bad_outcome 3, bad_amount 4, bad_settlement 5`).
+- No draw, no event (the collector's card, notice and rumour tell it), no new state row. A world that never sees
+  `OP_P_TAX` is unchanged; the three knobs are staged (§13.1). Tests: `chronicle/tests/tax.sh`.
+
+### 20.11 Live caravan hazards (staged, 2026-12-18)
+
+Without a player the daily caravan pass lands a caravan at the first midnight after `Party.arrive`, so a caravan is
+never really late (army raids within 2 km aside). While a player slot is active (`World::live_player`), a serial pass
+runs every midnight **before** the caravan pass (`caravan_hazards`, `sys_economy.cpp`), over the caravans on the road
+(trade or return leg) in ascending id, at each one's interpolated position:
+
+| hazard | stream (entity = the caravan, key) | daily chance | cost |
+|---|---|---|---|
+| weather | `TRV_Weather`, tick | season (spring 3 %, summer 1.5 %, autumn 4 %, winter 8 %) x2 upland/mountain, x1.5 wetland, x `economy.caravan_weather_delay` | 1-2 days (winter 1-3) |
+| war | `TRV_Encounter`, tick | a host at war with the caravan's realm within 8 km of it or 3 km of its goal: 40 % x `economy.caravan_war_delay` | 1-3 days |
+| road | `TRV_Encounter`, tick ^ `"ROAD" << 32` | danger = half the province's danger + max(0, 0.5 - the nearest town's safety) + half the threat of the worst lair (`SR_LAIR` site) within 4 km, clamped to 1: plundered (loaded caravans only) danger x 1 % x `economy.caravan_raid_rate`, else held danger x 15 % x the same | lost, or 1-2 days |
+
+- A delay adds the days (at most 5 a day) to both `depart` and `arrive`, so the leg (and the return leg, which is
+  `arrive - depart`) keeps its length; the leg's start point is moved so the caravan stays where it stands. It emits
+  `EK_CARAVAN_DELAYED` (appended, 104): place = the settlement nearest the caravan (`Map.nearest`), actors
+  {home victim, agent (the enemy realm or the lair; 0 for weather and brigands), goal target, caravan instrument},
+  `subkind` = `CaravanHazard` (`weather 1, war 2, bandits 3, beasts 4`, append-only) of the hazard that cost most
+  days, payload {days, new arrival tick}, importance 0.15.
+- A road raid is `EK_CARAVAN_LOST` with `subkind` = bandits or beasts and actor 1 = the town it was lost near (the
+  army raid keeps subkind 0 and actor 1 = the enemy realm); the cargo is gone, the caravan rests 30 days at home and a
+  `caravan_missing` Situation opens as for the army raid.
+- No player: the pass never runs, so the six goldens and every world without a player are unchanged at any knob value
+  (only `KNOB` differs when a knob is set). History before the first join is the same. Tests:
+  `chronicle/tests/caravan_delay.sh` (neutrality, delays move arrivals and caravans land no earlier, war detours name
+  the enemy, threads 1 = 6, save/load and delta mid-hazard, a leave stops them).
+
+Godot side: `game/scenes/valley/valley_economy_news.gd` tells "late by N days because ..." on the arrival notice and
+"held up near X by Y" / "lost on the road near X" for the valley's caravans from these events.

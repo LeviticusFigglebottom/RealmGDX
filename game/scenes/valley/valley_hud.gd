@@ -57,7 +57,6 @@ const CROSSHAIR_DOT := &"dot"        # first person, hands free
 const CROSSHAIR_AIM := &"aim"        # bow drawn or staff raised: ticks close in as spread falls
 
 var active_slot: int = 0
-var show_hints: bool = false
 var text_scale: float = 1.0
 var external_orchestrator_active: bool = false
 ## `16_9` keeps the clusters in the middle 16:9 of a wider screen; `full` spreads them to the safe edges.
@@ -156,6 +155,8 @@ var _wl_modal: Control
 var _wl_ctrl: _WorldlineView
 # The player's Worldline (WS4): a live page over the journey's Chronicle. `_wl_modal` stays the developer viewer.
 var _ledger_modal: Control
+## The Realm Ledger (game/ui/ledger/): the pages over the headless panel models, built on first open.
+var _realm_host: RealmLedgerHost
 var _ledger_ctrl: _WorldlineLedger
 var _map_modal: Control
 var _map_canvas: Control
@@ -221,6 +222,7 @@ func is_any_overlay_open() -> bool:
 	return (_book_modal != null and _book_modal.visible) \
 		or (_wl_modal != null and _wl_modal.visible) \
 		or (_ledger_modal != null and _ledger_modal.visible) \
+		or (_realm_host != null and _realm_host.is_open()) \
 		or (_map_modal != null and _map_modal.visible)
 
 
@@ -231,6 +233,8 @@ func close_all_overlays() -> void:
 		_wl_modal.visible = false
 	if _ledger_modal != null:
 		_ledger_modal.visible = false
+	if _realm_host != null and _realm_host.is_open():
+		_realm_host.close()
 	if _map_modal != null:
 		_map_modal.visible = false
 	_sync_ambient_visibility()
@@ -878,8 +882,30 @@ func _sync_compass_and_prompt_from_parent() -> void:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
 			_apply_prompt(near_prompt)
+		_prompt_to_target_side(p, actor.global_position)
 	elif _in_dungeon and not _manual_prompt_active and _prompt_text != "":
 		_apply_prompt("")               # what stood beside him above ground does not follow him down
+
+
+## First-look round nine: the prompt stands at the side of its band where the thing it names is, never over the hero.
+const _PromptSide := preload("res://ui/kit/prompt_side.gd")
+var prompt_side := 0.5
+func _prompt_to_target_side(parent_scene: Node, player_pos: Vector3) -> void:
+	if _prompt_panel == null or _prompt_text.strip_edges() == "":
+		return
+	var at: Variant = null
+	if parent_scene.has_method(&"interact_target"):
+		var t: Variant = parent_scene.call(&"interact_target")
+		if t is Dictionary and not (t as Dictionary).is_empty():
+			at = (t as Dictionary).get("pos")
+	if at == null:
+		var door := FlagonDoor.of(parent_scene)
+		if door != null and door.at_door(player_pos):
+			at = door.entry().get("door")
+	var side := _PromptSide.of(get_viewport().get_camera_3d() if get_viewport() != null else null, at, prompt_side)
+	if side != prompt_side:
+		prompt_side = side
+		_pin(_prompt_panel, side, 1.0, Vector2.ZERO)
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
@@ -1596,6 +1622,34 @@ func toggle_worldline_ledger(session: ValleySession) -> bool:
 		_ledger_modal.visible = true
 		_sync_ambient_visibility()
 	return _ledger_modal.visible
+
+
+## The Realm Ledger for this HUD's slot over the live session: chapters of pages bound to the panel models, every
+## verb over the CommandBus. Built on first open (no cost on the valley's load); closing it hands the cursor back.
+func toggle_realm_ledger(session: ValleySession, page_id: StringName = &"") -> bool:
+	_ensure_windows()
+	var was_open := _realm_host != null and _realm_host.is_open()
+	close_all_overlays()
+	if was_open or session == null:
+		return false
+	if _realm_host == null:
+		var layer := get_node_or_null("HudWindows")
+		_realm_host = RealmLedgerHost.new()
+		_realm_host.player_slot = active_slot
+		_realm_host.manage_mouse_mode = false
+		(layer if layer != null else self).add_child(_realm_host)
+		_realm_host.closed.connect(func(_slot: int) -> void: _close_windows_from_ui())
+	if _realm_host.player_slot != active_slot or _realm_host.get_meta(&"session_id", 0) != session.get_instance_id():
+		_realm_host.player_slot = active_slot
+		_realm_host.bind({"session": session})
+		_realm_host.set_meta(&"session_id", session.get_instance_id())
+	_realm_host.open(page_id)
+	_sync_ambient_visibility()
+	return _realm_host.is_open()
+
+
+func realm_ledger() -> RealmLedgerHost:
+	return _realm_host
 
 
 func toggle_local_map(session: ValleySession) -> bool:

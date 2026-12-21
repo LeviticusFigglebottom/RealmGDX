@@ -15,6 +15,8 @@ signal invite_requested(invite_code: String)
 signal ready_toggled(slot: int, is_ready: bool)
 signal resync_requested(slot: int)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
+const PlayerWords := preload("res://ui/kit/player_words.gd")
 const MAX_SLOTS := 4
 const SYNC_BADGE_OK := "✓ IN SYNC"
 const SYNC_BADGE_RESYNC := "⚠ RESYNCING"
@@ -87,7 +89,7 @@ func _build_ui() -> void:
 	root_v.add_child(top_row)
 
 	var kicker := Label.new()
-	kicker.text = "CO-OP LOCKSTEP LOBBY · RLMNET/1 · FORMAT-3 DELTA SYNC"
+	kicker.text = ScreenWords.w("screen.coop.kicker")
 	kicker.theme_type_variation = "SectionLabel"
 	kicker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(kicker)
@@ -121,7 +123,7 @@ func _build_ui() -> void:
 
 	# Peer slots (0..3)
 	var slots_hdr := Label.new()
-	slots_hdr.text = "PLAYER SLOTS (0..3) · RTT / JITTER / DROP / SHA-256 PARITY"
+	slots_hdr.text = ScreenWords.w("screen.coop.seats_header")
 	slots_hdr.theme_type_variation = "SectionLabel"
 	root_v.add_child(slots_hdr)
 
@@ -148,7 +150,7 @@ func _build_ui() -> void:
 		cv.add_child(r1)
 
 		var name_lbl := Label.new()
-		name_lbl.text = "SLOT %d · Open" % s
+		name_lbl.text = ScreenWords.w("screen.coop.seat_open", {"seat": ScreenWords.seat(s)})
 		name_lbl.add_theme_font_size_override("font_size", 16)
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r1.add_child(name_lbl)
@@ -224,7 +226,7 @@ func _build_ui() -> void:
 	bw_row.add_child(_bw_bar)
 
 	_security_lbl = Label.new()
-	_security_lbl.text = "Hostile Blocked: 0 · Spoofs Blocked: 0 · Desync Audits: 0 · Format-3 Snaps: 0"
+	_security_lbl.text = ScreenWords.w("screen.coop.security", {"hostile": 0, "spoofs": 0, "resyncs": 0, "snapshots": 0})
 	_security_lbl.add_theme_font_size_override("font_size", 13)
 	_security_lbl.add_theme_color_override("font_color", _skin_spec.get("muted_ink_color", Color.html("#c4b69e")))
 	root_v.add_child(_security_lbl)
@@ -327,19 +329,20 @@ func update_from_telemetry(telemetry: Dictionary) -> void:
 		var bw_pb: ProgressBar = w["bw_bar"]
 
 		if not occ:
-			name_lbl.text = "SLOT %d · Open Co-op Seat" % i
+			name_lbl.text = ScreenWords.w("screen.coop.seat_open", {"seat": ScreenWords.seat(i)})
 			ready_lbl.text = "OPEN"
 			badge_lbl.text = "WAITING"
 			badge_lbl.add_theme_color_override("font_color", _status_color("OPEN"))
-			net_lbl.text = "Invite a peer to join via Format-3 .rlmsav snapshot"
-			detail_lbl.text = "Awaiting RLMNET/1 HELLO handshake"
+			net_lbl.text = ScreenWords.w("screen.coop.invite")
+			detail_lbl.text = ScreenWords.w("screen.coop.waiting")
 			bw_pb.value = 0.0
 			continue
 
 		var is_h := bool(rec.get("is_host", false))
-		var role_tag := "HOST" if is_h else ("LATE-JOIN" if String(rec.get("joined_mode", "")) == "late_snapshot" else "PEER")
+		var role_tag := ScreenWords.w("screen.coop.role_host") if is_h else (ScreenWords.w("screen.coop.role_late") if String(rec.get("joined_mode", "")) == "late_snapshot" else ScreenWords.w("screen.coop.role_guest"))
 		var cult := String(rec.get("culture", "neutral")).capitalize()
-		name_lbl.text = "SLOT %d · %s [%s · %s]" % [i, String(rec.get("display_name", "Player")), role_tag, cult]
+		name_lbl.text = ScreenWords.w("screen.coop.seat_taken", {"seat": ScreenWords.seat(i),
+			"name": PlayerWords.name_for(i, String(rec.get("display_name", ""))), "role": role_tag, "people": cult})
 		ready_lbl.text = "READY" if bool(rec.get("ready", false)) else "NOT READY"
 
 		var st := String(rec.get("sync_state", "SYNCED"))
@@ -384,12 +387,12 @@ func update_from_telemetry(telemetry: Dictionary) -> void:
 	]
 	_bw_bar.value = clampf((total_kb / cap_kb) * 100.0, 2.0 if total_kb > 0.0 else 0.0, 100.0)
 
-	_security_lbl.text = "Hostile Blocked: %d · Spoofs Blocked: %d · Desync Resyncs: %d · Format-3 Snaps: %d" % [
-		int(telemetry.get("hostile_packets_rejected", 0)),
-		int(telemetry.get("spoof_attempts_blocked", 0)),
-		int(telemetry.get("desync_reports_count", 0)),
-		int(telemetry.get("snapshots_sent", 0)),
-	]
+	_security_lbl.text = ScreenWords.w("screen.coop.security", {
+		"hostile": int(telemetry.get("hostile_packets_rejected", 0)),
+		"spoofs": int(telemetry.get("spoof_attempts_blocked", 0)),
+		"resyncs": int(telemetry.get("desync_reports_count", 0)),
+		"snapshots": int(telemetry.get("snapshots_sent", 0)),
+	})
 
 
 func current_sync_badge_text() -> String:

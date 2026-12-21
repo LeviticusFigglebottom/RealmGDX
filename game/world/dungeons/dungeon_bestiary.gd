@@ -378,6 +378,10 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		count_by[rec.species] = int(count_by.get(rec.species, 0)) + 1
 	var species := count_by.keys()
 	species.sort()
+	# Every drawn MultiMesh in the world sits behind a visibility range (the scene budget, P4-06). The faction is
+	# only ever seen from inside the barrow: the range is the barrow's whole diagonal, so nothing in it drops out
+	# from any spot within, and from the valley (1.4 km off) the sets are skipped before culling.
+	var draw_range := maxf((_bounds_hi - _bounds_lo).length(), LEASH_M * 2.0) + 8.0
 	for sid: Variant in species:
 		var rig := rb.build(String(sid), 1 + world_seed % 7, &"none")
 		if not bool(rig.get("ok", false)):
@@ -391,6 +395,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 				var v: Array = vs[vi]
 				var vc := CreatureCrowd.make("Occupants_%s_%s" % [String(sid), String(v[0])], cid, v[1] as Array, int(count_by[sid]), true)
 				vc.layers |= InteriorView.BODY_LAYER
+				vc.visibility_range_end = draw_range   # each look's crowd is a MultiMesh too (P4-06)
 				add_child(vc)
 				var key := "%s#%d" % [String(sid), vi]
 				_crowds[key] = vc
@@ -400,6 +405,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		if CreatureLibrary.has(String(sid)):
 			# A living creature of the animal kit (game/creatures): moves instead of one frozen pose.
 			var crowd := CreatureCrowd.make("Occupants_%s" % String(sid), String(sid), [], int(count_by[sid]), true)
+			crowd.visibility_range_end = draw_range   # a crowd is a MultiMesh too (P4-06)
 			crowd.layers |= InteriorView.BODY_LAYER        # lit at the rim in the interior view, like the rest
 			add_child(crowd)
 			_crowds[String(sid)] = crowd
@@ -416,6 +422,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		mmi.name = "Occupants_%s" % String(sid)
 		mmi.layers |= InteriorView.BODY_LAYER              # lit at the rim in the interior view
 		mmi.multimesh = mm
+		mmi.visibility_range_end = draw_range
 		add_child(mmi)
 		_species_mm[String(sid)] = mmi
 	var idx_by: Dictionary = {}
@@ -439,6 +446,7 @@ func _build_visuals(pal: MonsterPalette) -> void:
 		_matter_mm = MultiMeshInstance3D.new()
 		_matter_mm.name = "LairMatter"
 		_matter_mm.multimesh = mm2
+		_matter_mm.visibility_range_end = draw_range
 		add_child(_matter_mm)
 	visuals_built = true
 	_sync_visuals(0.0)
@@ -632,6 +640,7 @@ func _damage_occupant(rec: Dictionary, raw: float, dtype: String, slot: int, dir
 		"loot_drop": loot,
 		"source": source,
 		"hit_dir": dir,
+		"slot": slot,                   # the player slot that struck (site levels count a pack's kills per slot)
 	}
 	combat_hit.emit(res)
 	if defeated and int(loot.get("roll_count", 0)) >= 0 and bool(loot.get("ok", false)):
@@ -701,9 +710,14 @@ static func _loot_text(rec: Dictionary, loot: Dictionary) -> String:
 
 ## Ticks the faction against `rows` = [{slot, actor: RigActor, untouchable: bool}] (the valley's player rows).
 ## `frozen` (hit-stop) holds every body for the frame. Returns {player_damage_applied, events}.
+## Tools only (combat-feel round twelve): the occupants hold still, as under a menu. Disabling this node's processing
+## does not do it, for the host (the valley, the vault) ticks it; with that alone the "frozen" foes went on striking.
+var hold_still := false
+
+
 func tick_combat(dt: float, rows: Array, frozen := false) -> Dictionary:
 	var out := {"player_damage_applied": 0.0, "events": []}
-	if frozen or dt <= 0.0:
+	if frozen or hold_still or dt <= 0.0:
 		_sync_visuals(0.0)
 		return out
 	sim_time += dt

@@ -19,6 +19,7 @@ signal close_requested()
 signal survey_requested(slot: int, gx: int, gz: int)
 signal pin_requested(slot: int, gx: int, gz: int, pin_type: String, label: String)
 
+const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const MAP_IMG_W := 640
 const MAP_IMG_H := 440
 const MOON_ICON_PX := 40
@@ -477,7 +478,7 @@ func refresh() -> void:
 			cartography_sim.settlements.size() if cartography_sim != null else 0,
 		]
 	if _slot_badge_lbl != null:
-		_slot_badge_lbl.text = "SLOT %d  |  %.1f%% CHARTED" % [viewer_slot, cov_pct]
+		_slot_badge_lbl.text = ScreenWords.w("screen.atlas.charted", {"pct": int(round(cov_pct))})
 
 	if _coords_lbl != null:
 		_coords_lbl.text = "You stand in %s, %d m up." % [_humanize(biome_id).to_lower(), elev_m]
@@ -574,7 +575,7 @@ func _ensure_ui() -> void:
 
 	_slot_badge_lbl = Label.new()
 	_slot_badge_lbl.name = "SlotCoverageBadge"
-	_slot_badge_lbl.text = "SLOT 0  |  0.0% CHARTED"
+	_slot_badge_lbl.text = ScreenWords.w("screen.atlas.charted", {"pct": 0})
 	_slot_badge_lbl.add_theme_font_size_override(&"font_size", 14)
 	_slot_badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_slot_badge_lbl.rotation = 0.0

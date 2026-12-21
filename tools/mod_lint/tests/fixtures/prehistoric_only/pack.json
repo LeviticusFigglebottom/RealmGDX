@@ -1,0 +1,7 @@
+{
+ "format": "realm-pack/1",
+ "id": "prehistoric_only",
+ "name": "Only for another theme",
+ "version": "1.0.0",
+ "themes": ["prehistoric"]
+}

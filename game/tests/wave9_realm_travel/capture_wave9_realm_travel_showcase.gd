@@ -164,7 +164,6 @@ func _run() -> void:
 		valley.caption_strip.set_suppressed(true)
 		valley.caption_strip.visible = false
 	if valley.hud != null:
-		valley.hud.show_hints = false
 		valley.hud.set_suppressed(true)
 	if valley.player_actor != null and is_instance_valid(valley.player_actor):
 		valley.player_actor.visible = false

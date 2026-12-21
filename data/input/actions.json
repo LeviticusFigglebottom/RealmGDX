@@ -346,7 +346,7 @@
     },
     {
       "id": "cast_bolt",
-      "label": "Cast Spell (Bolt / Ranged)",
+      "label": "Cast Spell",
       "group": "magic",
       "context": "world",
       "default_keys": ["KEY_G"],
@@ -354,19 +354,7 @@
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Cast the selected spell's ranged bolt form at the crosshair target (replaces raw KEY_G in inn_evening.gd)."
-    },
-    {
-      "id": "cast_touch",
-      "label": "Cast Spell (Touch / Close)",
-      "group": "magic",
-      "context": "world",
-      "default_keys": ["KEY_CAPSLOCK"],
-      "gamepad": "JOY_BUTTON_DPAD_UP",
-      "mode": "press",
-      "allow_toggle": false,
-      "remappable": true,
-      "doc": "Cast the selected spell's close-range touch form (e.g. kindle, douse, spark; replaces raw KEY_H in inn_evening.gd). Default moved from H to Caps Lock (ws6b) so it no longer shares H with debug_toggle_hints, which the valley handles in the same input handler."
+      "doc": "Cast the readied spell (Flame, Tide or Storm) with the staff in hand. Up close, at what is within reach under the crosshair, it is the touch form (kindle, douse, spark); further off it is the bolt. The staff's own attack casts the same way, so this key is an alternative to it (Stage 3 removed the separate touch key and the developer hints toggle)."
     },
     {
       "id": "spell_slot_1",
@@ -475,6 +463,54 @@
       "allow_toggle": false,
       "remappable": true,
       "doc": "Issue or cycle companion orders: Hold, Follow, Charge (G-23 and combat/input_modes.json)."
+    },
+    {
+      "id": "warband_follow",
+      "label": "War Band: Follow",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F2"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout FOLLOW to your war band: they form up behind you and fight what comes at them (ValleyWarBand, P5)."
+    },
+    {
+      "id": "warband_hold",
+      "label": "War Band: Hold",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F3"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout HOLD: the band forms a line where you stand and holds it."
+    },
+    {
+      "id": "warband_charge",
+      "label": "War Band: Charge",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F4"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout CHARGE: each member runs at the nearest hostile and fights freely."
+    },
+    {
+      "id": "warband_fall_back",
+      "label": "War Band: Fall Back",
+      "group": "world",
+      "context": "world",
+      "default_keys": ["KEY_F6"],
+      "gamepad": null,
+      "mode": "press",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Shout FALL BACK: the band breaks off and rings you; a routed band rallies to it."
     },
     {
       "id": "pause",
@@ -933,20 +969,8 @@
       "doc": "Switch between Control (no fire) and Year-20 Fire settlement history in HamletDemo (replaces raw KEY_F5 in spikes/hamlet/scenes/hamlet_demo.gd; kept in debug context so world quick_save owns F5)."
     },
     {
-      "id": "debug_toggle_hints",
-      "label": "Toggle Demo HUD Hints",
-      "group": "debug",
-      "context": "debug",
-      "default_keys": ["KEY_CTRL+KEY_F1"],
-      "gamepad": null,
-      "mode": "toggle",
-      "allow_toggle": false,
-      "remappable": false,
-      "doc": "Show or hide the developer hint line (HamletDemo, the valley HUD). A chord, Ctrl+F1, live only in a debug build started with --dev-shortcuts; H belongs to call_horse (lead decision 2026-12-16)."
-    },
-    {
       "id": "debug_freecam_toggle",
-      "label": "Toggle Walk / Free-Fly Camera",
+      "label": "Photo Mode",
       "group": "debug",
       "context": "debug",
       "default_keys": ["KEY_TAB"],
@@ -1183,6 +1207,18 @@
       "allow_toggle": false,
       "remappable": true,
       "doc": "Open or close your Worldline: your deeds and what the Chronicle has traced back to them since (WS4; ValleyHud.toggle_worldline_ledger). F8 is also the debug-only debug_worldline divergence viewer, which wins only in debug builds with --dev-shortcuts."
+    },
+    {
+      "id": "open_ledger",
+      "label": "Realm Ledger",
+      "group": "ui",
+      "context": "world",
+      "default_keys": ["KEY_BACKSLASH"],
+      "gamepad": null,
+      "mode": "toggle",
+      "allow_toggle": false,
+      "remappable": true,
+      "doc": "Open or close the Realm Ledger (game/ui/ledger/realm_ledger_host.gd): the pages bound to the headless panel models, chapter by chapter (ValleyHud.toggle_realm_ledger). The gamepad reaches it through the hub window's Realm Ledger header button."
     },
     {
       "id": "map_select_site",

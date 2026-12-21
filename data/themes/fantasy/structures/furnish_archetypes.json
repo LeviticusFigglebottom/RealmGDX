@@ -1,0 +1,31 @@
+{
+  "format": "realm-theme-furnish/1",
+  "theme": "fantasy",
+  "doc": "Building type -> interior furnish archetype (game/world/interiors/interior_kit_assembler.gd archetypes) for this theme's structure types. Read by StructureRegistry.furnish_archetypes() through ThemeData; a type not listed here is not furnished after its builder runs. Moved out of structure_registry.gd TYPE_TO_FURNISH_ARCHETYPE (c-theme, docs/prod/theme/AUDIT.md finding 20).",
+  "types": {
+    "cottage": "cottage_living",
+    "farmstead": "cottage_living",
+    "longhouse": "cottage_living",
+    "shepherd_hut": "cottage_living",
+    "townhouse_row": "cottage_living",
+    "tenement": "cottage_living",
+    "tavern": "tavern_common",
+    "inn": "tavern_common",
+    "wayside_inn": "tavern_common",
+    "smithy": "smithy_workshop",
+    "armourer": "smithy_workshop",
+    "chapel": "chapel_nave",
+    "temple": "chapel_nave",
+    "library": "scholar_study",
+    "academy": "scholar_study",
+    "alchemist": "scholar_study",
+    "trading_post": "merchant_counting",
+    "merchant_house": "merchant_counting",
+    "exchange": "merchant_counting",
+    "barracks": "barracks_dorm",
+    "watch_house": "barracks_dorm",
+    "noble_mansion": "noble_solar",
+    "manor_house": "noble_solar",
+    "palace": "noble_solar"
+  }
+}

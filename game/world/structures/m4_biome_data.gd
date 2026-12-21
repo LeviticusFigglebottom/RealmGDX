@@ -70,6 +70,11 @@ static func _default_data_dir() -> String:
 
 
 static func _read_json(path: String) -> Dictionary:
+	var layered := DataPacks.overlaid_rel(path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		return merged if merged is Dictionary else {}
 	if not FileAccess.file_exists(path):
 		push_warning("M4BiomeData: missing json %s" % path)
 		return {}
@@ -245,7 +250,7 @@ static func _profile_locked(biome_id: StringName, culture_override: Variant, dat
 	var bjson := _read_json(ddir.path_join("biomes").path_join(String(bid) + ".json"))
 	var shared: Dictionary = _read_json(ddir.path_join("biomes/_shared_palette.json")).get("groups", {})
 	var cpath := ddir.path_join("cultures").path_join(String(cid) + ".json")
-	if not FileAccess.file_exists(cpath):
+	if not DataPacks.file_exists(cpath):
 		cid = StringName(DEFAULT_CULTURE.get(bid, &"hearthfolk"))
 		cpath = ddir.path_join("cultures").path_join(String(cid) + ".json")
 	var cjson := _read_json(cpath)

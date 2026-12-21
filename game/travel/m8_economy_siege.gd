@@ -24,9 +24,37 @@ const LOAN_DAILY_RATE := 0.0045
 const LOC_FEE_RATE := 0.03
 const REPAIR_COIN_PER_HP := 2
 
+const VALID_GOODS_SETS: Array[String] = ["basic8", "extended"]
+const BASIC8_GOODS_CATALOG: Array[String] = [
+	"grain", "meat_fish", "timber", "stone", "iron", "tools_weapons", "cloth", "luxury",
+]
+const EXTENDED_SPECIALTY_GOODS: Array[String] = [
+	"spices", "glassware", "dyes", "parchment", "timber_cured", "fine_leather",
+]
+const GOODS_BASE_PRICES := {
+	"grain": 1.0,
+	"meat_fish": 1.5,
+	"timber": 1.2,
+	"stone": 2.0,
+	"iron": 4.0,
+	"tools_weapons": 8.0,
+	"cloth": 3.0,
+	"luxury": 20.0,
+	"spices": 14.0,
+	"glassware": 11.0,
+	"dyes": 9.5,
+	"parchment": 6.5,
+	"timber_cured": 4.5,
+	"fine_leather": 7.5,
+}
+
 var world: WorldSilhouettes
 var world_seed: int = 1
 var sim_day: int = 1
+
+# Live runtime config knobs (100% backward compatible at defaults!)
+var knob_settlement_walls_threshold: float = 0.5
+var knob_economy_goods_set: String = "basic8"
 
 # Per-slot Banking ledgers (strictly isolated by int player_slot)
 var bank_slots: Dictionary = {}        # int player_slot -> Dictionary
@@ -59,6 +87,126 @@ func attach_notice_feed(feed: NoticeFeed, p_travel: TravelSim = null) -> void:
 	notice_feed = feed
 	if p_travel != null:
 		travel_ref = p_travel
+
+
+## Tolerant runtime config ingestion for M8EconomySiege (`settlement.walls_threshold`, `economy.goods_set`).
+func apply_knobs(overrides: Dictionary) -> Dictionary:
+	if not overrides.is_empty():
+		if overrides.has("settlement.walls_threshold"):
+			var raw_wt: Variant = overrides["settlement.walls_threshold"]
+			if _is_finite_number(raw_wt):
+				knob_settlement_walls_threshold = clampf(float(raw_wt), 0.0, 1.0)
+		if overrides.has("economy.goods_set"):
+			var raw_gs := String(overrides["economy.goods_set"]).strip_edges().to_lower()
+			if raw_gs in VALID_GOODS_SETS:
+				knob_economy_goods_set = raw_gs
+	return {
+		"ok": true,
+		"settlement.walls_threshold": knob_settlement_walls_threshold,
+		"economy.goods_set": knob_economy_goods_set,
+	}
+
+
+## Returns whether `threat_level` (normalized `[0.0, 1.0]`) meets `settlement.walls_threshold`
+## to authorize constructing curtain walls and gatehouses.
+func should_authorize_walls(threat_level: float) -> bool:
+	if not is_finite(threat_level):
+		return false
+	return clampf(threat_level, 0.0, 1.0) >= knob_settlement_walls_threshold
+
+
+## Evaluates (and optionally commits) a wall-building fortification charter for `settlement_id`
+## governed by `settlement.walls_threshold`.
+func evaluate_fortification_charter(settlement_id: int, threat_level: float, commit: bool = false) -> Dictionary:
+	if not fortifications.has(settlement_id):
+		return {"ok": false, "error": "unknown settlement_id: %d" % settlement_id}
+	if not is_finite(threat_level):
+		return {"ok": false, "error": "invalid threat_level"}
+	var clamped_threat := clampf(threat_level, 0.0, 1.0)
+	var fort: Dictionary = fortifications[settlement_id]
+	var already_walled := bool(fort.get("has_walls", false))
+	var authorized := already_walled or should_authorize_walls(clamped_threat)
+	var committed := false
+	if commit and authorized and not already_walled:
+		var secs: Dictionary = {}
+		for sec_id: String in WALL_SECTIONS:
+			secs[sec_id] = {
+				"id": sec_id,
+				"kind": "gate" if sec_id == "gatehouse" else "curtain",
+				"hp": 100.0,
+				"max_hp": 100.0,
+				"breached": false,
+			}
+		fort["has_walls"] = true
+		fort["sections"] = secs
+		fort["garrison_defense_mult"] = 1.0
+		fort["charter_authorized"] = true
+		if world != null and world.settlements.has(settlement_id):
+			world.settlements[settlement_id]["has_walls"] = true
+		committed = true
+	return {
+		"ok": true,
+		"settlement_id": settlement_id,
+		"threat_level": snappedf(clamped_threat, 0.001),
+		"walls_threshold": snappedf(knob_settlement_walls_threshold, 0.001),
+		"already_walled": already_walled,
+		"authorized": authorized,
+		"committed": committed,
+		"has_walls": bool(fort.get("has_walls", false)),
+	}
+
+
+## Returns the active trade-goods catalogue governed by `economy.goods_set` (`basic8` vs `extended`).
+func active_goods_catalog() -> Array[String]:
+	var out: Array[String] = BASIC8_GOODS_CATALOG.duplicate()
+	if knob_economy_goods_set == "extended":
+		for g: String in EXTENDED_SPECIALTY_GOODS:
+			out.append(g)
+	return out
+
+
+func is_good_available(good_id: String) -> bool:
+	return good_id.strip_edges().to_lower() in active_goods_catalog()
+
+
+## Returns a deterministic market quote for `good_id` at `settlement_id`, honoring `economy.goods_set`.
+func quote_good_price(settlement_id: int, good_id: String, day: int = -1) -> Dictionary:
+	var gid := good_id.strip_edges().to_lower()
+	if not is_good_available(gid):
+		return {
+			"ok": false,
+			"error": "good_not_in_active_goods_set:%s" % gid,
+			"good_id": gid,
+			"goods_set": knob_economy_goods_set,
+		}
+	var snap := compute_market_snapshot(settlement_id, day)
+	if not bool(snap.get("ok", false)):
+		return snap
+	var base_p := float(GOODS_BASE_PRICES.get(gid, 4.0))
+	if gid == "grain":
+		base_p = float(snap["effective_grain_price"])
+	elif gid == "luxury":
+		base_p = float(snap["luxury_price"])
+	else:
+		var g_hash := RealmRng.hash_string(gid)
+		var reg_bps := RealmRng.draw_int_range(world_seed, settlement_id, RealmRng.STREAM_ECO_TRADE, g_hash & 0xFFFF, 1, 8800, 11400)
+		var mod := float(reg_bps) / 10000.0
+		if bool(snap["is_market_day"]):
+			mod *= 0.92
+		elif bool(snap["suspended_by_siege"]):
+			mod *= 1.32
+		elif bool(snap["embargoed"]):
+			mod *= 1.22
+		base_p = snappedf(base_p * mod, 0.01)
+	return {
+		"ok": true,
+		"settlement_id": settlement_id,
+		"good_id": gid,
+		"goods_set": knob_economy_goods_set,
+		"specialty": gid in EXTENDED_SPECIALTY_GOODS,
+		"price": base_p,
+		"is_market_day": bool(snap["is_market_day"]),
+	}
 
 
 func sync_from_world() -> void:
@@ -752,7 +900,7 @@ func compute_market_snapshot(settlement_id: int, day: int = -1) -> Dictionary:
 	var luxury_avail := active_md or (int(s["tier"]) >= 2 and not besieged and not embargoed)
 	var eff_grain := snappedf(base_grain * (1.0 - discount_pct / 100.0) * (1.35 if besieged else (1.20 if embargoed else 1.0)), 0.01)
 
-	return {
+	var snap_out := {
 		"ok": true,
 		"settlement_id": settlement_id,
 		"settlement_name": String(s["name"]),
@@ -770,6 +918,23 @@ func compute_market_snapshot(settlement_id: int, day: int = -1) -> Dictionary:
 		"effective_grain_price": eff_grain,
 		"luxury_price": snappedf(base_lux * (0.90 if active_md else 1.0), 0.01),
 	}
+	if knob_economy_goods_set == "extended":
+		var spec_quotes: Dictionary = {}
+		for sg: String in EXTENDED_SPECIALTY_GOODS:
+			var g_hash := RealmRng.hash_string(sg)
+			var reg_bps := RealmRng.draw_int_range(world_seed, settlement_id, RealmRng.STREAM_ECO_TRADE, g_hash & 0xFFFF, 1, 8800, 11400)
+			var mod := float(reg_bps) / 10000.0
+			if active_md:
+				mod *= 0.92
+			elif besieged:
+				mod *= 1.32
+			elif embargoed:
+				mod *= 1.22
+			spec_quotes[sg] = snappedf(float(GOODS_BASE_PRICES[sg]) * mod, 0.01)
+		snap_out["goods_set"] = knob_economy_goods_set
+		snap_out["available_goods"] = active_goods_catalog()
+		snap_out["specialty_prices"] = spec_quotes
+	return snap_out
 
 
 # ==============================================================================
@@ -889,7 +1054,7 @@ func save_shared_dict() -> Dictionary:
 	var ps_out: Dictionary = {}
 	for sid: int in WorldSilhouettes.sorted_int_keys(price_shifts):
 		ps_out[RealmRng.to_hex64(sid)] = (price_shifts[sid] as Dictionary).duplicate(true)
-	return {
+	var shared_out := {
 		"schema_version": SCHEMA_VERSION,
 		"world_seed": world_seed,
 		"sim_day": sim_day,
@@ -901,6 +1066,11 @@ func save_shared_dict() -> Dictionary:
 		"embargoes": emb_out,
 		"price_shifts": ps_out,
 	}
+	if not is_equal_approx(knob_settlement_walls_threshold, 0.5):
+		shared_out["knob_settlement_walls_threshold"] = snappedf(knob_settlement_walls_threshold, 0.001)
+	if knob_economy_goods_set != "basic8":
+		shared_out["knob_economy_goods_set"] = knob_economy_goods_set
+	return shared_out
 
 
 func load_shared_dict(raw: Variant) -> Dictionary:
@@ -977,11 +1147,25 @@ func load_shared_dict(raw: Variant) -> Dictionary:
 				return {"ok": false, "error": "corrupt price_shift payload in ECON"}
 			new_ps[int(pk["value"])] = (dec_p["value"] as Dictionary).duplicate(true)
 
+	var next_wt := 0.5
+	if d.has("knob_settlement_walls_threshold"):
+		if not _is_finite_number(d["knob_settlement_walls_threshold"]):
+			return {"ok": false, "error": "invalid knob_settlement_walls_threshold in ECON"}
+		next_wt = clampf(float(d["knob_settlement_walls_threshold"]), 0.0, 1.0)
+	var next_gs := "basic8"
+	if d.has("knob_economy_goods_set"):
+		var raw_gs := String(d["knob_economy_goods_set"]).strip_edges().to_lower()
+		if not (raw_gs in VALID_GOODS_SETS):
+			return {"ok": false, "error": "invalid knob_economy_goods_set in ECON"}
+		next_gs = raw_gs
+
 	world_seed = int(p_seed["value"])
 	sim_day = int(p_day["value"])
 	next_loan_id = int(p_nl["value"])
 	next_loc_id = int(p_nloc["value"])
 	next_notice_seq = int(p_ns["value"])
+	knob_settlement_walls_threshold = next_wt
+	knob_economy_goods_set = next_gs
 	fortifications = new_forts
 	market_schedules = new_ms
 	embargoes = new_emb

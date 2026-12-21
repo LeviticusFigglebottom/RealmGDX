@@ -124,6 +124,10 @@ static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Di
 	else:
 		fb = _hang(lower_dir, spec.get("out", side_axis))
 		hand = fb
+		if spec.has("cock"):
+			# Round fifteen (the lead: the ward's palm out, fingers up): a free hand may bend back at the wrist, toward the
+			# back of the hand (`out`), by this many degrees; the forearm cannot stand upright before the belly.
+			hand = fb.rotated(fb.z, deg_to_rad(float(spec["cock"])))
 	var out := {}
 	out[StringName("upper_arm" + sfx)] = _deg(ub.get_euler())
 	out[StringName("lower_arm" + sfx)] = _deg((ub.inverse() * fb).get_euler())

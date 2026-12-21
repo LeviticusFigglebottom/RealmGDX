@@ -256,6 +256,15 @@ halt, walk, trot, gallop; then the dust), `gaits`, `herd`, `wolf_attack`, `barro
 `godot --path game --fixed-fps 30 --script res://tools/creatures/creature_frames.gd -- out=<dir> only=turn,gaits,feet,herd,wolf,yard,pens,road,pack,barrow`.
 Seed 1 has no pack train; take `pack` with `seed=2`. `only=draws` prints the draw counts. `only=lie,root,dead` shows animals on the ground in play, `only=canopy` the crown cut.
 
+## Where I stopped (round six, 2026-12-18)
+
+Pushed at 138a7b93 (integration 6453f306 merged): pen kit seeded per inn, neat bale stack, pale plank mounting
+block, tail locks, lying pig head up with a lighter belly, irons under the boot along the horse's down
+(`HorseBody._ball_of`), ride frames with irons close-ups and `ride_measure`. Combat-anim has the seat measurements.
+Full state and the next steps: `realm_claude/requests/lead_creatures_6.md`. Still to look at: the rider frames
+(`.userdata/ride4`, run under `tools/perf/crash_catch.py`) and the in-game kit photos (`.userdata/kitrun6`), whose
+`record:` lines decide the note to cloud F about every settlement sharing one wealth and culture.
+
 ## Still open
 
 - **Canopies**: the rule is written (`game/world/canopy/canopy_fade.gd`, `game/shaders/canopy_cut.gdshaderinc`, tested, and seen

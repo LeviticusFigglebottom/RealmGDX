@@ -36,6 +36,7 @@ const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const DevGateT := preload("res://core/dev_gate.gd")
 const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
+const JourneyKnobsT := preload("res://core/journey_knobs.gd")   # c-config: history years, watch first, stale watch world
 
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
@@ -191,6 +192,10 @@ var _new_game_btn: Button = null
 var _load_btn: Button = null
 var _coop_btn: Button = null
 var _codex_btn: Button = null
+var _codex_link_btn: Button = null
+## Stage 3 C5: the Mod Manager (the Realm Ledger with only its mods page), from the title's Mods link.
+var _mods_link_btn: Button = null
+var mod_manager: RealmLedgerHost = null
 var _settings_btn: Button = null
 var _credits_btn: Button = null
 var _quit_btn: Button = null
@@ -204,6 +209,10 @@ var _new_game_view: Control = null
 ## P5 creator: the character creator (its window) and the chunk it last made (kept while the menu lives, so Back
 ## and forth through New Journey keeps the character). `creator_enabled` false restores the old two-step wizard.
 var creator_enabled: bool = true
+## VISION P2: the way this journey begins (data/config/experiences.json, JourneyExperiences): the opening's road,
+## optionally the world preset and whose life to take over. Applied to the place once per choice (`_experience_applied`).
+var experience_id: String = JourneyExperiences.default_id()
+var _experience_applied := ""
 ## Where this slot's journey begins (the value `start.place` takes; JourneyPlaces).
 var journey_places := JourneyPlaces.new()
 var _start_place: Dictionary = {}
@@ -689,6 +698,23 @@ func toggle_realm_tools() -> bool:
 	return set_realm_tools_open(not is_realm_tools_open())
 
 
+## Opens the Mod Manager over the title: the installed data packs (valid, staged for the next start, clashing) and
+## the saves on disk, through SettingsModsSaveModel; the host (slot 0) turns packs on or off and keeps the list.
+## `mods_dir` "" = the game's own mods folder. Returns the window's host.
+func open_mod_manager(mods_dir := "") -> RealmLedgerHost:
+	if mod_manager == null or not is_instance_valid(mod_manager):
+		mod_manager = RealmLedgerHost.new()
+		mod_manager.only_pages = [&"mods"]
+		mod_manager.manage_mouse_mode = false        # the title already shows the cursor
+		add_child(mod_manager)
+		mod_manager.bind({"session": null, "mods_dir": mods_dir})
+		mod_manager.closed.connect(func(_slot: int) -> void:
+			if _mods_link_btn != null and is_instance_valid(_mods_link_btn) and _mods_link_btn.is_visible_in_tree():
+				_mods_link_btn.grab_focus())
+	mod_manager.open(&"mods")
+	return mod_manager
+
+
 func show_screen(screen_name: String) -> void:
 	ensure_initialized()
 	var prev_screen := current_screen
@@ -830,7 +856,7 @@ func _sync_wizard_chrome() -> void:
 	if _wizard_back_btn != null:
 		_wizard_back_btn.text = "Back"
 	if _wizard_next_btn != null:
-		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled else "Begin Journey") if origin else "Choose Where You Begin"
+		_wizard_next_btn.text = ("Next: Who You Are" if creator_enabled and not _taking_over() else "Begin Journey") if origin else "Choose Where You Begin"
 		_wizard_next_btn.theme_type_variation = &"PrimaryButton" if origin else &""
 
 
@@ -878,9 +904,9 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 ## Prepares the Spawn Picker for `player_slot` from the active Watch Mode Chronicle (booting one if needed).
 func prepare_spawn_picker() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
 		spawn_picker.reset_slots()
-		var booted := start_watch_world(5)
+		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 		if not bool(booted.get("ok", false)):
 			return booted
 	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
@@ -895,14 +921,51 @@ func prepare_spawn_picker() -> Dictionary:
 			break
 	if not found:
 		sid = int((roster[0] as Dictionary)["id"])
-	return spawn_picker.generate_backgrounds(watch_mode.ch, sid, player_slot)
+	var gen := spawn_picker.generate_backgrounds(watch_mode.ch, sid, player_slot)
+	if bool(gen.get("ok", false)):
+		_apply_experience(sid)
+	return gen
+
+
+## VISION P2: the chosen way to begin takes over its person in `sid` once per (experience, place); the player may set
+## it aside on the origin page and it stays aside.
+func _apply_experience(sid: int) -> void:
+	var key := "%s:%d" % [experience_id, sid]
+	if _experience_applied == key:
+		return
+	_experience_applied = key
+	if experience_id == "":
+		return                  # no way chosen: the place's lives stay as the player leaves them
+	var exp := JourneyExperiences.find(experience_id)
+	var pid := JourneyExperiences.takeover_pick(exp, spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot))
+	if pid > 0:
+		spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, pid)
+	elif _taking_over():
+		choose_takeover(0)
+
+
+## Picks the way to begin (an id of data/config/experiences.json); an experience with a preset sets it.
+func select_experience(id: String) -> Dictionary:
+	ensure_initialized()
+	if id == "":
+		experience_id = ""
+		_experience_applied = ""
+		return {"ok": true, "error": "", "experience": {}}
+	var exp := JourneyExperiences.find(id)
+	if exp.is_empty():
+		return {"ok": false, "error": "unknown experience '%s'" % id}
+	experience_id = id
+	_experience_applied = ""
+	if String(exp.get("preset", "")) != "":
+		select_preset(String(exp["preset"]))
+	return {"ok": true, "error": "", "experience": exp}
 
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch() or JourneyKnobsT.watch_world_stale(watch_mode, schema_config):
 		spawn_picker.reset_slots()
-		var booted := start_watch_world(5)
+		var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 		if not bool(booted.get("ok", false)):
 			return booted
 
@@ -914,10 +977,13 @@ func launch_new_world() -> Dictionary:
 			return prep
 		st = spawn_picker.get_slot_state(player_slot)
 		sid = int(st.get("settlement_id", 0))
+	_apply_experience(sid)          # VISION P2: Quick Begin skips the origin page, so the way to begin applies here too
+	st = spawn_picker.get_slot_state(player_slot)
 	# P5 creator: the drive picks the background family (and so the OPENING tie); the creator's name replaces the
 	# generated one. Without a made character (tests, quick launches) the journey still gets a valid default one.
 	var creator := current_journey_creator()
-	var want_bg := CreatorJourney.pick_background(st.get("backgrounds", []) if st.get("backgrounds") is Array else [], creator, String(st.get("selected_bg_id", "")))
+	# A take-over keeps the person chosen (VISION P4(d)); the creator's drive only picks among the made-up lives.
+	var want_bg := "" if _taking_over() else CreatorJourney.pick_background(st.get("backgrounds", []) if st.get("backgrounds") is Array else [], creator, String(st.get("selected_bg_id", "")))
 	if want_bg != "" and want_bg != String(st.get("selected_bg_id", "")):
 		spawn_picker.select_background(player_slot, want_bg)
 		st = spawn_picker.get_slot_state(player_slot)
@@ -957,6 +1023,7 @@ func launch_new_world() -> Dictionary:
 		"state_hash": String(watch_mode.ch.state_hash()),
 		"rule_report": String(watch_mode.ch.get_rule_report()),
 		"join_receipt": join_res,
+		"experience": {"id": experience_id, "road": String(JourneyExperiences.find(experience_id).get("road", ""))} if experience_id != "" else {},
 	}
 	# Asked again here: the realm may have been changed since the place was chosen (Quick Begin skips the page).
 	if start_place() != JourneyPlaces.HUB and open_start_places(spawn_picker.inspect_settlements(watch_mode.ch)).any(func(p: Dictionary) -> bool: return String(p["place"]) == start_place()):
@@ -1696,6 +1763,29 @@ func _build_title_view() -> void:
 		show_screen(SCREEN_COOP))
 	links.add_child(_coop_link_btn)
 
+	# G-47: the World Codex is a player surface, so the title reaches it in release builds too (Realm Tools keeps
+	# its own developer entry).
+	_codex_link_btn = Button.new()
+	_codex_link_btn.name = "CodexLinkButton"
+	_codex_link_btn.text = UiPanelModel.shared_strings().tr_key("title.codex_link")
+	_codex_link_btn.tooltip_text = UiPanelModel.shared_strings().tr_key("title.codex_link_hint")
+	_codex_link_btn.theme_type_variation = &"TextLinkButton"
+	_codex_link_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"parchment_turn")
+		show_screen(SCREEN_CODEX))
+	links.add_child(_codex_link_btn)
+
+	# Stage 3 C5: data packs are chosen before a world loads, so the title reaches the Mod Manager in release builds.
+	_mods_link_btn = Button.new()
+	_mods_link_btn.name = "ModsLinkButton"
+	_mods_link_btn.text = UiPanelModel.shared_strings().tr_key("title.mods_link")
+	_mods_link_btn.tooltip_text = UiPanelModel.shared_strings().tr_key("title.mods_link_hint")
+	_mods_link_btn.theme_type_variation = &"TextLinkButton"
+	_mods_link_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"parchment_turn")
+		open_mod_manager())
+	links.add_child(_mods_link_btn)
+
 	_credits_link_btn = Button.new()
 	_credits_link_btn.name = "CreditsLinkButton"
 	_credits_link_btn.text = "Credits"
@@ -1956,12 +2046,12 @@ func _build_new_game_view() -> void:
 	_wizard_next_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"button_click")
 		if _on_origin_page():
-			if creator_enabled:
+			if creator_enabled and not _taking_over():
 				start_character_creator()
 			else:
 				_begin_journey()
 		else:
-			set_wizard_step(STEP_ORIGIN))
+			set_wizard_step(STEP_HISTORY if JourneyKnobsT.watches_history(schema_config) and current_wizard_step != STEP_HISTORY else STEP_ORIGIN))
 	foot.add_child(_wizard_next_btn)
 
 	_wizard_quick_begin_btn = Button.new()
@@ -2018,7 +2108,7 @@ func start_character_creator() -> void:
 func current_journey_creator() -> Dictionary:
 	if _creator_view != null and is_instance_valid(_creator_view) and current_screen == SCREEN_CREATOR:
 		journey_creator = _creator_view.result()
-	if journey_creator.get("appearance") is Dictionary:
+	if journey_creator.get("appearance") is Dictionary and not _taking_over():
 		return CreatorRules.finalize(journey_creator)
 	var c := CreatorRules.default_creator()
 	c.appearance = CharacterCreator.young_adult(HeroLook.random_appearance(int(schema_config.active_seed) * 977 + 5), int(schema_config.active_seed) * 977 + 5)
@@ -2092,6 +2182,8 @@ func _build_realm_page() -> void:
 				select_theme(target_tid))
 			trow.add_child(tb)
 			_theme_cards_buttons[tid] = tb
+
+	_build_experience_row()
 
 	var grid := GridContainer.new()
 	grid.name = "RealmCards"
@@ -2382,8 +2474,12 @@ func _build_origin_page() -> void:
 	if creator_enabled:
 		detail.add_child(_label("Who you are", &"SectionLabel"))
 		detail.add_child(_label("Next you make your character: a face, the road that brought you here, and how you fight. Who you know in %s follows from it." % String(at.get("name", "this place")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
+		_build_takeover_list(detail, sel_sid, String(at.get("name", "this place")))
 		if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
-			_wizard_status_lbl.text = "Beginning in %s" % String(at.get("name", ValleyMap.HOME_NAME))
+			var tk := spawn_picker.get_selected_background(player_slot) if _taking_over() else {}
+			_wizard_status_lbl.text = ("Beginning in %s as %s" % [String(at.get("name", ValleyMap.HOME_NAME)), String(tk.get("character_name", ""))]) if not tk.is_empty() \
+				else "Beginning in %s" % String(at.get("name", ValleyMap.HOME_NAME))
+		_sync_wizard_chrome()
 		return
 	detail.add_child(_label("Who you are", &"SectionLabel"))
 	var bgs: Array = st.get("backgrounds", [])
@@ -2430,12 +2526,117 @@ func _build_origin_page() -> void:
 		card.add_child(pick)
 		_mark_card(card, is_sel)
 
+	_build_takeover_list(detail, sel_sid, String(at.get("name", "this place")))
 	var chosen := spawn_picker.get_selected_background(player_slot)
 	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl):
 		_wizard_status_lbl.text = "Beginning in %s as %s" % [
 			String(chosen.get("settlement_name", String(dossier.get("name", "Belorgard")))),
 			String(chosen.get("title", "a wayfarer")),
 		]
+
+
+## VISION P2: "How you want to begin": one toggle per way to begin (data/config/experiences.json), its pitch under the
+## row. Choosing one may set the world preset (A Land at War) and whose life you take over where you begin.
+func _build_experience_row() -> void:
+	var exps := JourneyExperiences.all()
+	if exps.is_empty():
+		return
+	_wizard_body.add_child(_label("How you want to begin", &"SectionLabel"))
+	var row := HFlowContainer.new()
+	row.name = "ExperienceRow"
+	row.add_theme_constant_override(&"h_separation", 8)
+	row.add_theme_constant_override(&"v_separation", 8)
+	_wizard_body.add_child(row)
+	var pitch := ""
+	for e: Dictionary in exps:
+		var eid := String(e["id"])
+		var b := Button.new()
+		b.name = "Experience_%s" % eid
+		b.text = String(e.get("label", eid))
+		b.tooltip_text = String(e.get("pitch", ""))
+		b.toggle_mode = true
+		b.set_pressed_no_signal(eid == experience_id)
+		b.theme_type_variation = &"PrimaryButton" if eid == experience_id else &""
+		b.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			select_experience("" if eid == experience_id else eid)   # pressing the chosen one again leaves it open
+			_rebuild_wizard_step_body())
+		row.add_child(b)
+		if eid == experience_id:
+			pitch = String(e.get("pitch", ""))
+	if pitch == "":
+		pitch = "Choose one, or leave it: you decide how to begin when you arrive."
+	if pitch != "":
+		var pl := _label(pitch, &"SubtitleLabel", true)
+		pl.name = "ExperiencePitch"
+		_wizard_body.add_child(pl)
+
+
+## VISION P4(d): live as someone who already lives in the place you begin, from its ruler to its beggars. Each is a
+## card (name, standing, age, leanings); choosing one makes the journey adopt them (SpawnPicker.choose_takeover), and
+## Next then begins the journey in their life with no new character to make. Choosing again sets it aside.
+const TAKEOVER_SHOWN := 10
+
+func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:
+	var people := spawn_picker.takeover_candidates(watch_mode.ch, sid, player_slot)
+	if people.is_empty():
+		return
+	detail.add_child(_label("Or live as someone who is already here", &"SectionLabel"))
+	detail.add_child(_label("Step into the life of someone in %s: their household, standing and history become yours." % place_name, &"", true, _fs(16, Metrics.FLOOR_BODY)))
+	var sel := spawn_picker.get_selected_background(player_slot)
+	var sel_person := int(sel.get("adopt_person", 0)) if bool(sel.get("takeover", false)) else 0
+	var list := VBoxContainer.new()
+	list.name = "TakeoverList"
+	list.add_theme_constant_override(&"separation", 6)
+	detail.add_child(list)
+	for i in mini(TAKEOVER_SHOWN, people.size()):
+		var who: Dictionary = people[i]
+		var pid := int(who["id"])
+		var is_sel := pid == sel_person
+		var card := PanelContainer.new()
+		card.name = "Takeover_%d" % pid
+		card.theme_type_variation = &"CardPanel"
+		list.add_child(card)
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override(&"separation", 2)
+		cvb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(cvb)
+		cvb.add_child(_label("%s, %s, %d" % [String(who["name"]), String(who["role_word"]), int(who["age"])], &"", true, _fs(18, Metrics.FLOOR_BODY)))
+		var lean := String(who["leanings"])
+		if lean != "":
+			cvb.add_child(_label("Known as %s." % lean, &"SubtitleLabel", true))
+		if is_sel:
+			cvb.add_child(_label(String(sel.get("summary", "")), &"", true, _fs(16, Metrics.FLOOR_BODY)))
+		var pick := _card_toggle(is_sel, String(who["name"]))
+		pick.name = "Choose"
+		pick.pressed.connect(func() -> void:
+			_play_menu_foley(&"button_click")
+			choose_takeover(pid if not is_sel else 0)
+			_rebuild_wizard_step_body())
+		card.add_child(pick)
+		_mark_card(card, is_sel)
+	if people.size() > TAKEOVER_SHOWN:
+		detail.add_child(_label("%d more live here." % (people.size() - TAKEOVER_SHOWN), &"SubtitleLabel", true))
+
+
+func _taking_over() -> bool:
+	return spawn_picker != null and spawn_picker.is_takeover(player_slot)
+
+
+## Takes over `person_id` in the chosen place (0 sets a take-over aside: back to a character of your own).
+func choose_takeover(person_id: int) -> Dictionary:
+	var st := spawn_picker.get_slot_state(player_slot)
+	var sid := int(st.get("settlement_id", 0))
+	if person_id <= 0:
+		for bg_v: Variant in st.get("backgrounds", []):
+			if bg_v is Dictionary and not bool((bg_v as Dictionary).get("takeover", false)):
+				spawn_picker.select_background(player_slot, String((bg_v as Dictionary).get("id", "")))
+				break
+		_sync_wizard_chrome()
+		return {"ok": true, "error": ""}
+	var res := spawn_picker.choose_takeover(watch_mode.ch, sid, player_slot, person_id)
+	_sync_wizard_chrome()
+	return res
 
 
 # --- The Advanced door ---------------------------------------------------------
@@ -2506,10 +2707,11 @@ func _rebuild_advanced_body(tab_id: String) -> void:
 		var needs_boot := (not M6WatchMode._is_live_chronicle(watch_mode.ch)
 			or _slot_already_joined_in_watch()
 			or watch_mode.active_preset_id != schema_config.active_preset_id
-			or watch_mode.active_seed != schema_config.active_seed)
+			or watch_mode.active_seed != schema_config.active_seed
+			or JourneyKnobsT.watch_world_stale(watch_mode, schema_config))
 		if needs_boot:
 			spawn_picker.reset_slots()
-			var booted := start_watch_world(5)
+			var booted := start_watch_world(JourneyKnobsT.prologue_years(schema_config))
 			if not bool(booted.get("ok", false)):
 				_advanced_body.add_child(_label("The realm's history could not be prepared: %s" % String(booted.get("error", "")), &"", true))
 				return

@@ -1,0 +1,4 @@
+{
+ "schema": "example-pack-notes/1",
+ "notes": ["A file that only this pack has. A loader that asks for ai/example_pack_notes.json gets it."]
+}

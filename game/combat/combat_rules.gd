@@ -11,6 +11,44 @@ const VARIANCE := Vector2(0.92, 1.08)
 const BACK_MULT := 1.25
 
 
+## Friendly-fire damage multiplier from schema knob `combat.friendly_fire` ("off" -> 0.0, "reduced" -> 0.35, "full" -> 1.0).
+static func friendly_fire_mult(overrides: Dictionary = {}) -> float:
+	var mode := String(overrides.get("combat.friendly_fire", "reduced")).strip_edges().to_lower()
+	match mode:
+		"off":
+			return 0.0
+		"full":
+			return 1.0
+		"reduced":
+			return 0.35
+		_:
+			return 0.35
+
+
+## Max melee attack tokens per target from schema knob `combat.max_attackers` (0 = derive from `combat.difficulty`).
+static func max_attackers_for(overrides: Dictionary = {}) -> int:
+	if overrides.has("combat.max_attackers"):
+		var raw: Variant = overrides["combat.max_attackers"]
+		if (raw is int or raw is float) and not (raw is bool) and is_finite(float(raw)):
+			var explicit := int(raw)
+			if explicit > 0:
+				return clampi(explicit, 1, 8)
+	var diff := String(overrides.get("combat.difficulty", "normal")).strip_edges().to_lower()
+	match diff:
+		"story":
+			return 1
+		"easy", "forgiving":
+			return 2
+		"normal":
+			return 3
+		"hard":
+			return 4
+		"brutal":
+			return 5
+		_:
+			return 3
+
+
 ## Stance modifiers with neutral defaults for every key the rules read.
 static func stance_mods(stance: StringName) -> Dictionary:
 	var m := {damage = 1.0, attack_speed = 1.0, attack_stamina = 1.0, block_stamina = 1.0, stamina_regen = 1.0,
@@ -20,9 +58,9 @@ static func stance_mods(stance: StringName) -> Dictionary:
 
 
 ## Damage of a landed swing before the defender's block: {amount, type, raw}.
-## a = {family, dir, heavy, stance, style, is_player, shove, riposte}; zone; d_is_player; from_back; v (difficulty);
-## rng (RandomNumberGenerator, combat.local) or null for the mean.
-static func damage(a: Dictionary, zone: StringName, d_is_player: bool, from_back: bool, v: float, rng: RandomNumberGenerator) -> Dictionary:
+## a = {family, dir, heavy, stance, style, is_player, is_ally, shove, riposte}; zone; d_is_player; from_back; v (difficulty);
+## rng (RandomNumberGenerator, combat.local) or null for the mean; overrides (optional config_overrides Dictionary).
+static func damage(a: Dictionary, zone: StringName, d_is_player: bool, from_back: bool, v: float, rng: RandomNumberGenerator, overrides: Dictionary = {}) -> Dictionary:
 	var dtype := "crush"
 	var raw := 0.0
 	if a.get("shove", false):
@@ -47,6 +85,8 @@ static func damage(a: Dictionary, zone: StringName, d_is_player: bool, from_back
 		amt *= v
 	elif a.get("is_player", false):
 		amt /= sqrt(maxf(v, 0.01))
+	if bool(a.get("is_ally", false)):
+		amt *= friendly_fire_mult(overrides)
 	if rng != null:
 		amt *= rng.randf_range(VARIANCE.x, VARIANCE.y)
 	return {amount = amt, type = dtype, raw = raw}

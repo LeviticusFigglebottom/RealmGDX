@@ -5,9 +5,12 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (127 actions across 4 contexts and 9 groups; 122 until
+- `data/input/actions.json` — single canonical action table (130 actions across 4 contexts and 9 groups; 122 until
   WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
-  `menu_scroll_up` / `menu_scroll_down`, 2026-12-16. `--check-boot` prints `input=127/127 prefs=40`).
+  `menu_scroll_up` / `menu_scroll_down`, 2026-12-16, 131 with the P5 war band's shouted orders `warband_follow` (F2),
+  `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6), 132 with Stage 3's `open_ledger` (`\`, the
+  Realm Ledger), and 130 once Stage 3 dropped `cast_touch` (one cast: `cast_bolt` or the staff's attack is a touch up
+  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints `input=130/130 prefs=43`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -116,8 +119,7 @@ Every action entry in `actions[]` declares:
 
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
-| `cast_bolt` | Cast Spell (Bolt / Ranged) | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | Replaces raw `KEY_G` in `inn_evening.gd` |
-| `cast_touch` | Cast Spell (Touch / Close) | `KEY_CAPSLOCK` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd`; default moved from `KEY_H` to `KEY_CAPSLOCK` (ws6b); H is now `call_horse` |
+| `cast_bolt` | Cast Spell | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | The one cast (Stage 3): the readied spell's touch form at what is within reach under the crosshair, else its bolt; the staff's attack casts the same way. Replaced the separate `cast_touch` (removed) |
 | `spell_slot_1` | Spell Slot 1 (Flame) | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
 | `spell_slot_2` | Spell Slot 2 (Tide) | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
 | `spell_slot_3` | Spell Slot 3 (Storm) | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
@@ -192,14 +194,17 @@ Every action entry in `actions[]` declares:
 
 ### 2.4 Context: `debug` (10 actions; 2 shared with `world`)
 
+A release build (`DevGate` off) lists none of the `debug` group on the Controls page except `debug_freecam_toggle`
+(Photo Mode, listed under Camera), and the frame-time readout (`debug_render_overlay`) has no effect there. The
+developer console was already debug-build only. A debug build lists every action (Stage 3, `test_valley_player_words` W4).
+
 | Action ID | Label | Context | Default keys | Mode | Remap | Source |
 |---|---|---|---|---|---|---|
 | `dev_console` | Developer Console | `world`, `debug` | `KEY_QUOTELEFT` | `toggle` | yes | G-39 in-game developer console |
 | `debug_render_overlay` | Render Feature Overlay | `world`, `debug` | `KEY_F12` | `toggle` | no | `game/rendering/feature_overlay.gd:40` |
 | `debug_cycle_time` | Cycle Time of Day (Debug/Demo) | `debug` | `KEY_T` | `press` | no | `spikes/hamlet/scenes/hamlet_demo.gd:453`, `slice.gd:488` |
 | `debug_toggle_history` | Toggle Fire History (Hamlet Demo) | `debug` | `KEY_F5` | `toggle` | no | `spikes/hamlet/scenes/hamlet_demo.gd:456` |
-| `debug_toggle_hints` | Toggle Demo HUD Hints | `debug` | `KEY_CTRL+KEY_F1` (chord) | `toggle` | no | `hamlet_demo.gd`, `living_valley.gd`; debug builds with `--dev-shortcuts` only |
-| `debug_freecam_toggle` | Toggle Walk / Free-Fly Camera | `debug` | `KEY_TAB` | `toggle` | no | `game/scenes/dungeon/dungeon.gd:796` |
+| `debug_freecam_toggle` | Photo Mode | `debug` | `KEY_TAB` | `toggle` | no | `game/scenes/dungeon/dungeon.gd:796` |
 | `debug_weather_cycle` | Cycle Weather Front (Debug) | `debug` | `KEY_R` | `press` | no | `game/scenes/slice/slice.gd:490` |
 | `debug_wind_cycle` | Cycle Wind Strength (Debug) | `debug` | `KEY_G` | `press` | no | `game/scenes/slice/slice.gd:489` |
 | `debug_time_step_back` | Step Time Back 30m (Debug) | `debug` | `KEY_BRACKETLEFT` | `press` | no | `game/scenes/slice/slice.gd:491` |
@@ -255,7 +260,7 @@ within-context collisions**:
 | East / B (`JOY_BUTTON_B`) | `dodge` | `dialogue_close` | `menu_back` |
 | West / X (`JOY_BUTTON_X`) | `interact` (talk / open / use) | — | `menu_secondary` |
 | North / Y (`JOY_BUTTON_Y`) | `stance_cycle` | — | `menu_tertiary` |
-| D-Pad Up (`JOY_BUTTON_DPAD_UP`) | `cast_touch` | `dialogue_prev` | `menu_up` |
+| D-Pad Up (`JOY_BUTTON_DPAD_UP`) | — | `dialogue_prev` | `menu_up` |
 | D-Pad Down (`JOY_BUTTON_DPAD_DOWN`) | `crouch` | `dialogue_next` | `menu_down` |
 | D-Pad Left (`JOY_BUTTON_DPAD_LEFT`) | `swap_weapon` | — | `menu_left` |
 | D-Pad Right (`JOY_BUTTON_DPAD_RIGHT`) | `spell_radial` (tap cycle / hold wheel) | — | `menu_right` |
@@ -390,6 +395,7 @@ read only when the game runs with `--dev-shortcuts`.
 | `open_travel` | Open Waypost Travel | `KEY_F7` | — | `world` | `toggle` | yes |
 | `open_chronicle_book` | Chronicle Book | `KEY_F11` | — | `world` | `toggle` | yes |
 | `open_worldline` | Your Worldline | `KEY_F8` | — | `world` | `toggle` | yes |
+| `open_ledger` | Realm Ledger | `KEY_BACKSLASH` | — | `world` | `toggle` | yes |
 | `map_select_site` | Map: Select Site | `MOUSE_BUTTON_LEFT` | — | `menu` | `press` | no |
 | `debug_render_feature_1` | Render Feature 1 (Debug) | `KEY_KP_1` | — | `debug` | `toggle` | no |
 | `debug_render_feature_2` | Render Feature 2 (Debug) | `KEY_KP_2` | — | `debug` | `toggle` | no |

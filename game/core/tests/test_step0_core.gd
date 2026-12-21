@@ -5,7 +5,7 @@ extends SceneTree
 ##   2. Unified DataRoot priority, missing_error(extra_required), preload compatibility
 ##   3. Unified RealmRng SplitMix64, stream constants, overflow-safe draw_int_range, finite-safe draw_bell, pick_weighted, $i64 JSON codec, hash_variant
 ##   4. Unified RLMSAVE SaveGame (Format-3 TLV, Format-2 Chronicle bridge, cross-language envelope.py round-trip, skip-optional vs refuse-required, trailing/CRC/header/version errors, keep-last-good .bak recovery, 3 rotating autosaves, quicksave/manual/ironman)
-##   5. Unified NoticeFeed over all 209 real data/surfacing/channels.json entries, toast_when, rate-limit & merge, arrival digest ranking, 2-player isolation, PLYR persistence
+##   5. Unified NoticeFeed over all 210 real data/surfacing/channels.json entries, toast_when, rate-limit & merge, arrival digest ranking, 2-player isolation, PLYR persistence
 ##   6. GameSession live Chronicle + 2-player isolation + runtime schema.json config override validation + subsystem fan-out + save/load
 ##   7. Consolidated VoxelPalette (M2 index preservation + cottage kit + register_group + clone + apply_biome_tint) and Masonry.rubble
 ##   8. Static zero-singleton, zero-raw-RNG, and zero-var_to_bytes scan over game/core/**
@@ -687,15 +687,15 @@ func _test_save_game_and_cross_oracle(scratch_dir: String) -> void:
 		_check(int(br_load["envelope"]["chunks_by_tag"]["WARB"]["json"]["big"]) == RealmRng.INT64_MAX, "save.bridge_v2_game_chunk_preserved")
 
 
-# ---- 5. NoticeFeed over all 209 real channels.json entries ----
+# ---- 5. NoticeFeed over all 210 real channels.json entries ----
 func _test_notice_feed() -> void:
 	var feed := NoticeFeed.new(true)
-	_check(feed.entry_count() == 209, "notice.total_209", "got=%d" % feed.entry_count())
+	_check(feed.entry_count() == 210, "notice.total_210", "got=%d" % feed.entry_count())
 	_check(feed.deed_entry_count() == 40, "notice.deeds_40", "got=%d" % feed.deed_entry_count())
 	_check(feed.situation_entry_count() == 70, "notice.situations_70", "got=%d" % feed.situation_entry_count())
-	_check(feed.event_entry_count() == 99, "notice.events_99", "got=%d" % feed.event_entry_count())
+	_check(feed.event_entry_count() == 100, "notice.events_100", "got=%d" % feed.event_entry_count())
 
-	# Sweep all 209 real entries cleanly (verifying every urgency class routes without error)
+	# Sweep all 210 real entries cleanly (verifying every urgency class routes without error)
 	var sweep_feed := NoticeFeed.new(true)
 	sweep_feed.register_slot(0)
 	var counts := {"now": 0, "next_visit": 0, "background": 0}
@@ -721,7 +721,7 @@ func _test_notice_feed() -> void:
 			res = sweep_feed.push_situation(0, String(e["situation_kind"]), String(e["stage"]), ctx)
 		_check(bool(res["ok"]), "notice.sweep.%s" % String(e["key"]), String(res.get("error", "")))
 		sweep_idx += 1
-	_check(counts["now"] == 58 and counts["next_visit"] == 67 and counts["background"] == 84, "notice.urgency_counts", str(counts))
+	_check(counts["now"] == 58 and counts["next_visit"] == 68 and counts["background"] == 84, "notice.urgency_counts", str(counts))
 
 	# Detailed behavioural tests on a clean 2-player feed
 	feed.register_slot(0)

@@ -366,7 +366,7 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	# - F8 is `open_worldline` for a player (WS4: the live Worldline page, opened and closed by the same key), and the
 	#   `debug_worldline` divergence viewer only with --dev-shortcuts in a debug build;
 	# - the chronicle book opens through the scene's action and the pause key closes it;
-	# - Ctrl+F1 toggles the dev hints (with --dev-shortcuts), H is call_horse; F1 is Help, so the burn deed is
+	# - there is no hints toggle (Stage 3), H is call_horse; F1 is Help, so the burn deed is
 	#   `debug_deed_burn` (F2) and only with --dev-shortcuts; E at the forge works a smithy shift; E at the old market
 	#   board does nothing (WS3: the stall's card sells grain).
 	sc._dev_shortcuts = false
@@ -392,11 +392,9 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var b_opened: bool = sc.hud._book_modal != null and sc.hud._book_modal.visible
 	sc.pause_menu._unhandled_input(_make_action_event(&"pause"))
 	var esc_closed_book := (not sc.hud.is_any_overlay_open()) and (not sc.pause_menu.visible) and sc.player_ctrl.input_enabled
-	var hints_before := sc.hud.show_hints
+	# Stage 3: there is no developer hints toggle any more (no action, no HUD flag); H is call_horse and opens nothing.
 	sc._unhandled_input(_make_key_event("H", false, false))
-	var h_left_hints := sc.hud.show_hints == hints_before  # H is call_horse now (lead decision 2026-12-16)
-	sc._unhandled_input(_make_key_event("F1", false, true))
-	var hints_toggled := h_left_hints and sc.hud.show_hints != hints_before
+	var hints_toggled := not InputMap.has_action(&"debug_toggle_hints") and not ("show_hints" in sc.hud) and not sc.hud.is_any_overlay_open()
 	sc._dev_shortcuts = false
 	sc._unhandled_input(_make_key_event("F1", false, false))
 	sc._unhandled_input(_make_key_event("F2", false, false))

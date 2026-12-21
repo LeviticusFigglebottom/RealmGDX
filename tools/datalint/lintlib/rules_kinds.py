@@ -20,9 +20,17 @@ def rule_kinds(repo, reg):
     if not reg.deed_kinds:
         return out
     deeds, events = reg.deed_kinds, reg.event_kinds | reg.event_aliases
+    surf = repo.get("surfacing/channels.json")
+    notice_only = set()
+    if isinstance(surf, dict) and isinstance(surf.get("notice_only_events"), dict):
+        notice_only = {
+            k for k, v in surf["notice_only_events"].items()
+            if isinstance(k, str) and isinstance(v, str) and v.strip()
+        }
     for rel, path, key, val in _scan(repo):
+        ev_valid = events | notice_only if rel == "surfacing/channels.json" else events
         for rx, valid, what, sect in ((DEED_KEY, deeds, "DeedKind", "§10.1"),
-                                      (EVENT_KEY, events, "EventKind or alias", "§6.12")):
+                                      (EVENT_KEY, ev_valid, "EventKind or alias", "§6.12")):
             m = rx.match(key)
             if not m or m.group(1) in valid:
                 continue

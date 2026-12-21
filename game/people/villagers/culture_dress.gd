@@ -30,6 +30,11 @@ static func _load_raw(id: StringName) -> Dictionary:
 	if s == "" or s.begins_with("_") or s.contains("/") or s.contains("\\"):
 		return {}
 	var path := data_dir() + s + ".json"
+	var layered := DataPacks.overlaid_rel(path)
+	if layered != "":
+		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
+		var merged: Variant = DataPacks.load_json(layered)
+		return merged if merged is Dictionary else {}
 	if not FileAccess.file_exists(path):
 		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -105,7 +110,7 @@ static func people_cultures() -> Array[StringName]:
 	var seen := {}
 	var out: Array[StringName] = []
 	var dpath := data_dir()
-	var files: PackedStringArray = DirAccess.get_files_at(dpath)
+	var files: PackedStringArray = DataPacks.files_at(dpath)
 	for raw_f: String in files:
 		var f := raw_f.trim_suffix(".remap")
 		if f.begins_with("_") or not f.ends_with(".json"):

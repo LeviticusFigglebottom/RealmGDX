@@ -15,9 +15,21 @@ extends RefCounted
 
 const SCHEMA_FORMAT := "m9_world_state/2"
 const MAX_SLOT := 254
+const PREVALENCE_SCALE := {
+	"none": 0.0,
+	"rare": 0.35,
+	"common": 1.0,
+	"everywhere": 2.0,
+}
 
 var world_seed: int = 909
 var current_tick: int = 0
+
+var knob_prevalence: String = "common"
+var knob_prevalence_mult: float = 1.0
+var knob_learning_speed: float = 1.0
+var knob_lore_density: float = 1.0
+var _learning_frac_by_slot: Dictionary = {}  # int slot -> { school: float }
 
 var matter_registry: MatterRegistry
 var craft_data: CraftingData
@@ -95,18 +107,102 @@ func apply_knobs(cfg: Dictionary) -> Dictionary:
 	var r1 := spell_composer.configure(cfg)
 	if not bool(r1["ok"]):
 		return r1
+	spell_composer.apply_knobs(cfg)
 	var r2 := caster_law_morph.apply_knobs(cfg)
 	if not bool(r2["ok"]):
 		return r2
 	var r3 := alchemy_forge.apply_knobs(cfg)
 	if not bool(r3["ok"]):
 		return r3
+	if item_ledger != null:
+		item_ledger.apply_knobs(cfg)
+	if armour != null:
+		armour.apply_knobs(cfg)
 	if cfg.has("combat.style"):
 		var style := String(cfg["combat.style"]).strip_edges().to_lower()
 		if style in M9DirectionalCombat.VALID_STYLES:
 			for s: int in active_slots():
 				combat.set_combat_style(s, style)
-	return {"ok": true}
+	if cfg.has("magic.prevalence"):
+		var raw_prev := String(cfg["magic.prevalence"]).strip_edges().to_lower()
+		if not PREVALENCE_SCALE.has(raw_prev):
+			return {"ok": false, "error": "invalid_magic_prevalence", "value": raw_prev}
+		knob_prevalence = raw_prev
+		knob_prevalence_mult = float(PREVALENCE_SCALE[raw_prev])
+	if cfg.has("magic.learning_speed"):
+		var raw_ls: Variant = cfg["magic.learning_speed"]
+		if (raw_ls is bool) or not (raw_ls is float or raw_ls is int) or not is_finite(float(raw_ls)):
+			return {"ok": false, "error": "invalid_magic_learning_speed", "value": raw_ls}
+		knob_learning_speed = clampf(float(raw_ls), 0.25, 4.0)
+	if cfg.has("magic.lore_density"):
+		var raw_ld: Variant = cfg["magic.lore_density"]
+		if (raw_ld is bool) or not (raw_ld is float or raw_ld is int) or not is_finite(float(raw_ld)):
+			return {"ok": false, "error": "invalid_magic_lore_density", "value": raw_ld}
+		knob_lore_density = clampf(float(raw_ld), 0.0, 3.0)
+	return {
+		"ok": true,
+		"magic.prevalence": knob_prevalence,
+		"magic.prevalence_mult": knob_prevalence_mult,
+		"magic.learning_speed": knob_learning_speed,
+		"magic.lore_density": knob_lore_density,
+	}
+
+
+func scale_magic_learning(base_gain: float) -> float:
+	if not is_finite(base_gain) or base_gain <= 0.0:
+		return 0.0
+	if is_equal_approx(knob_learning_speed, 1.0):
+		return base_gain
+	return snappedf(base_gain * knob_learning_speed, 0.001)
+
+
+func effective_lore_count(base_count: int) -> int:
+	if base_count <= 0 or knob_lore_density <= 0.0:
+		return 0
+	if is_equal_approx(knob_lore_density, 1.0):
+		return base_count
+	return maxi(1, int(round(float(base_count) * knob_lore_density)))
+
+
+func effective_prevalence_count(base_count: int) -> int:
+	if base_count <= 0 or knob_prevalence_mult <= 0.0:
+		return 0
+	if is_equal_approx(knob_prevalence_mult, 1.0):
+		return base_count
+	return maxi(1, int(round(float(base_count) * knob_prevalence_mult)))
+
+
+func practice_magic(slot: int, raw_school: String, base_xp: float = 10.0) -> Dictionary:
+	if not _slot_meta.has(slot) or not spell_composer.has_slot(slot):
+		return {"ok": false, "error": "unregistered_slot"}
+	var school := M9SpellComposer.normalize_school(raw_school)
+	if school == "":
+		return {"ok": false, "error": "unknown_school", "school": raw_school}
+	var scaled_xp := scale_magic_learning(base_xp)
+	var st: Dictionary = spell_composer._slots[slot]
+	var skills: Dictionary = st["skills"]
+	var before := int(skills.get(school, 0))
+	var frac_map: Dictionary = _learning_frac_by_slot.get(slot, {})
+	var carry := float(frac_map.get(school, 0.0)) + scaled_xp
+	var whole := int(floor(carry + 1e-6))
+	var rem := maxf(0.0, snappedf(carry - float(whole), 0.001))
+	frac_map[school] = rem
+	_learning_frac_by_slot[slot] = frac_map
+	var after := mini(100, before + maxi(0, whole))
+	skills[school] = after
+	if after != before:
+		st["max_will"] = spell_composer._compute_max_will(int(st["wits"]), int(st["presence"]), skills)
+	return {
+		"ok": true,
+		"slot": slot,
+		"school": school,
+		"base_xp": base_xp,
+		"scaled_xp": scaled_xp,
+		"skill_before": before,
+		"skill_after": after,
+		"skill_delta": after - before,
+		"learning_speed": knob_learning_speed,
+	}
 
 
 # ------------------------------------------------------------------ Slot Lifecycle (Atomic Join / Leave)
@@ -186,6 +282,7 @@ func leave_player(slot: int) -> Dictionary:
 	combat.unregister_slot(slot)
 	alchemy_forge.unregister_slot(slot)
 	_slot_meta.erase(slot)
+	_learning_frac_by_slot.erase(slot)
 	return {"ok": true, "slot": slot}
 
 
@@ -217,9 +314,31 @@ func cast_and_record(
 	aim_dir: Vector3 = Vector3(1.0, 0.0, 0.0),
 	opts: Dictionary = {}
 ) -> Dictionary:
+	var sub_key := M9SpellComposer.normalize_school(String(recipe.get("substance", "")))
+	var pre_skill := -1
+	if not is_equal_approx(knob_learning_speed, 1.0) and spell_composer.has_slot(slot) and sub_key != "":
+		var pre_st: Dictionary = spell_composer._slots[slot]
+		pre_skill = int((pre_st["skills"] as Dictionary).get(sub_key, 0))
 	var res := spell_composer.cast_spell(slot, arena, recipe, origin_cell, aim_dir, opts)
 	if bool(res["ok"]):
-		caster_law_morph.record_spell_deed(slot, String(res["substance"]), bool(recipe.get("profane", false)), 1)
+		var sub := String(res["substance"])
+		if pre_skill >= 0 and spell_composer.has_slot(slot):
+			var st: Dictionary = spell_composer._slots[slot]
+			var skills: Dictionary = st["skills"]
+			var post_skill := int(skills.get(sub, pre_skill))
+			var base_delta := maxi(1, post_skill - pre_skill)
+			var scaled := scale_magic_learning(float(base_delta))
+			var frac_map: Dictionary = _learning_frac_by_slot.get(slot, {})
+			var total := float(frac_map.get(sub, 0.0)) + scaled
+			var whole := int(floor(total + 1e-6))
+			frac_map[sub] = maxf(0.0, snappedf(total - float(whole), 0.001))
+			_learning_frac_by_slot[slot] = frac_map
+			var adjusted := mini(100, pre_skill + whole)
+			skills[sub] = adjusted
+			st["max_will"] = spell_composer._compute_max_will(int(st["wits"]), int(st["presence"]), skills)
+			res["skill_gain"] = adjusted - pre_skill
+			res["learning_speed"] = knob_learning_speed
+		caster_law_morph.record_spell_deed(slot, sub, bool(recipe.get("profane", false)), 1)
 	return res
 
 
@@ -257,6 +376,8 @@ func import_chunk_dict(snap: Variant) -> Dictionary:
 
 
 func to_dict(include_checksum := true) -> Dictionary:
+	if spell_composer != null:
+		spell_composer.current_tick = current_tick
 	var meta_out := {}
 	for s: int in active_slots():
 		var m: Dictionary = _slot_meta[s]
@@ -270,6 +391,11 @@ func to_dict(include_checksum := true) -> Dictionary:
 		"format": SCHEMA_FORMAT,
 		"world_seed_i64": RealmRng.to_hex64(world_seed),
 		"current_tick_i64": RealmRng.to_hex64(current_tick),
+		"knobs": {
+			"prevalence": knob_prevalence,
+			"learning_speed_milli": clampi(int(round(knob_learning_speed * 1000.0)), 250, 4000),
+			"lore_density_milli": clampi(int(round(knob_lore_density * 1000.0)), 0, 3000),
+		},
 		"slots": meta_out,
 		"spell_composer": spell_composer.to_dict(),
 		"armour": armour.to_dict(),
@@ -387,12 +513,33 @@ func from_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	):
 		return {"ok": false, "error": "slot_set_mismatch_across_subsystems"}
 
+	var new_prevalence := "common"
+	var new_prevalence_mult := 1.0
+	var new_learning_speed := 1.0
+	var new_lore_density := 1.0
+	if d.has("knobs"):
+		if not (d["knobs"] is Dictionary):
+			return {"ok": false, "error": "invalid_knobs_section"}
+		var kd: Dictionary = d["knobs"]
+		var pv := String(kd.get("prevalence", "common")).strip_edges().to_lower()
+		if not PREVALENCE_SCALE.has(pv):
+			return {"ok": false, "error": "invalid_magic_prevalence"}
+		new_prevalence = pv
+		new_prevalence_mult = float(PREVALENCE_SCALE[pv])
+		new_learning_speed = clampf(float(int(kd.get("learning_speed_milli", 1000))) / 1000.0, 0.25, 4.0)
+		new_lore_density = clampf(float(int(kd.get("lore_density_milli", 1000))) / 1000.0, 0.0, 3.0)
+
 	# Preserve any attached audio handles across commit
 	var prev_sb := combat.sound_bank
 	var prev_ab := combat.audio_bridge
 
 	world_seed = int(p_seed["value"])
 	current_tick = int(p_tick["value"])
+	knob_prevalence = new_prevalence
+	knob_prevalence_mult = new_prevalence_mult
+	knob_learning_speed = new_learning_speed
+	knob_lore_density = new_lore_density
+	_learning_frac_by_slot.clear()
 	_slot_meta = new_meta
 	spell_composer = tmp_sp
 	armour = tmp_ar

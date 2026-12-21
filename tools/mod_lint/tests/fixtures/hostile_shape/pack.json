@@ -1,0 +1,10 @@
+{
+ "format": "realm-pack/1",
+ "id": "hostile_shape",
+ "name": "Tries to pull the floor out from under the loaders",
+ "version": "1.0.0",
+ "remove_files": [
+  "ai/mounts.json",
+  "biomes/fen.json"
+ ]
+}

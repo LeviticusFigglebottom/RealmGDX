@@ -42,6 +42,7 @@ const JourneyStartT := preload("res://scenes/valley/journey_start.gd")
 const JOURNEY_KEYS: Array[String] = [
 	"seed", "preset", "overrides", "settlement_id", "settlement_name", "background", "adopt_person", "opening_preset",
 	"creator",   # P5: the character (appearance, lifepath, discipline), so every scene dresses the same body
+	"experience",   # VISION P2: the way the journey began ({id, road}), so the opening's road holds in every scene
 ]
 const TRAVEL_SNAPSHOT_DIR := ".travel"
 const ReleaseFlowProbeT := preload("res://scenes/release_flow_probe.gd")
@@ -476,7 +477,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 127 and mapped_n == 127
+	var input_ok := actions_n == 130 and mapped_n == 130
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_want := prefs_in_data()
