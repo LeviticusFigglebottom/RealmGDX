@@ -209,7 +209,9 @@ func _sites(rg: RegionPager, at: Array) -> void:
 	var sname := NodePath("Site_%s" % String(st["id"]))
 	while Time.get_ticks_msec() - t0 < 600000 and run.state != RegionPager.LIVE:
 		await process_frame
-		var live := owner.root != null and owner.root.get_node_or_null(sname) != null
+		# Drawn, not merely in the tree: its node stands there hidden while its parts are placed (_step_site_place).
+		var node := owner.root.get_node_or_null(sname) as Node3D if owner.root != null else null
+		var live := node != null and node.visible
 		var shown: bool = fs.visible and not folded.call(fmat)
 		both += 1 if live and shown else 0
 		none += 1 if not live and not shown else 0
