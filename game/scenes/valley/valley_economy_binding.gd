@@ -341,6 +341,7 @@ func after_world_ready() -> void:
 	ValleyNeeds.of(host).build(host.get("world") as ValleyWorld)  # lane N needs: well, river, hatch, healer, the fever
 	ValleyHomestead.of(host).build(host.get("world") as ValleyWorld)  # lane N home: the plot, the build, the home and shop
 	ValleyWater.of(host).build(host.get("world") as ValleyWorld)  # lane N water: the jetty's boats, swimming, horse gear
+	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
