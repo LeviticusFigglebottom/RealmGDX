@@ -76,21 +76,23 @@ consequences, never too chaotic and never without effect. Every system in the ga
 
 ### 4.1 The soak
 
-`tools/world_vitality/world_vitality.py` runs the history simulator (`chronicle_cli`) over every preset, six seeds,
+`tools/world_vitality/world_vitality.py` runs the history simulator (`chronicle_cli`) over every preset, ten seeds,
 and checkpoints at years 10, 50, 100, 200 and 300. Next to each untouched run it runs two **small causes** at year 5,
 each the size of one person's act: a ruler's temperament shifted (`--nudge ruler:ambitious:40@y5`) and one town set
-alight (`--ignite s1@y5`). The current numbers: `docs/WORLD_VITALITY.md`.
+alight (`--ignite hamlet@y5`); and, since 2026-12-21, a player's first year: someone arrives in the first town at
+year 5, kills its bandit captain, settles a feud, brings 200 grain, pays off a debt and leaves at year 6
+(`chronicle_cli --players`). The current numbers: `docs/WORLD_VITALITY.md`.
 
 ### 4.2 The bands
 
-A preset passes a band when at most one of its six seeds misses it.
+A preset passes a band when at most one of its ten seeds misses it.
 
 | Lens | Band | Why |
 |---|---|---|
 | No convergence | From year 50: at least 2 realms. From year 100: effective realms (1 / Σ share²) ≥ 1.6. From year 200: no realm holds more than 85% of settlements. | One realm owning everything ends the strategy game. |
 | No collapse | Population at every checkpoint ≥ 50% of year 10's. | A dying world is a stalled world. |
 | No stall | Events per year in each later window ≥ 40% of the year 10–50 rate; at least 1 war, fallen realm or succession per century window. | Something must keep happening. |
-| You matter | At year 100, at least half the seeds show a small cause changed who rules or which realm holds which town (≥ 2%). | A cause must reach beyond its own street. |
+| You matter | At year 100, at least half the seeds show a small cause changed who rules or which realm holds which town (≥ 2%); the same for the player's first year alone. | A cause, and a player, must reach beyond their own street. |
 | No blow-up | At year 100, the median small cause moves population ≤ 25%, effective realms ≤ 40% (relative) and the top realm's share ≤ 0.25. | It changes the particulars, not the world's character. |
 | Markets move | From year 100: at most half of all (town, good) prices sit below 60% of the good's base, and at most half the towns hold tools at the price floor (≤ 30%). | Pinned prices make trade, caravans and livelihoods meaningless (P8). |
 
@@ -120,6 +122,9 @@ A preset passes a band when at most one of its six seeds misses it.
   of farming or herding). A first try that wore every good down to 40 days starved burnt towns of timber to rebuild
   and doubled famines; that is why the store differs by good. New Journey hands `living` to every new world; the
   schema default stays `auto` (classic and v2 goldens byte-identical before the bless).
+- **A player's first year matters, in proportion.** With the player probe, all 6 presets stay within every band.
+  By year 100 a player's year of deeds in one town has changed who rules in every preset and moved 13-76% of the
+  realm map (median by preset), while population moves 1-4% and no preset becomes another kind of world.
 - **Small causes**: everywhere they change who rules and which realm holds which town, and no cause shifts what
   kind of world grows (two standard errors, ten seeds).
 - **Still open: the v2 map loses its people** over centuries and its event rate falls with them (P9 below). The v2
@@ -143,8 +148,8 @@ headless on Linux. PC = needs Vulkan frames, a Windows DLL rebuild, art, animati
 | P3 | Character creator: face presets, four lifepath stages, four disciplines (`game/scenes/menu/creator/character_creator.gd`, `game/people/data/creator/`); six ready-made characters in a row at the top of the Look page (`pregens.json`, `CreatorRules.pregen_creator`), each taken whole and still editable; journey background carries name, purse and kit (`test_creator_pregens` 11/11). | PC: GPU look at the creator's new row and each ready-made face. |
 | P4 | (a) "The Road In" ends with earning Bramble the mare (`game/scenes/valley/valley_orientation.gd`, `valley_mounts.gd`); (b) "I know these roads" sets it aside; (c) arrival after a watched history in a chosen place; (d) take over anyone alive who lives there, ruler to beggar (origin step "Or live as someone who is already here", `SpawnPicker.takeover_candidates` / `choose_takeover`, `tests/slice_ws1/test_takeover_anyone.gd`). A take-over arrives as "Your Place": who you are, whom you answer to and what your place lets you do (a ruler's decrees at the War Council Table, `DirectiveDesk`; a servant's work; a merchant's trade), with an opening tie to their own lord or counsellor (`ValleyOrientation.road_offer`, `JourneyStart.resolve_opening_tie`, `tests/slice_ws1/test_your_place.gd`). | The cards' and panel's look and the opening's feel (PC). |
 | P5 | The walked world is the 512 m valley with Belorgard plus linked scenes; 2 km and 3–5 hamlets is the next milestone (`docs/GAPS.md` §2.1). Cities of hundreds of buildings are not walkable yet. | Settlement scale-up: layouts and data CLOUD; streaming, draw calls and look PC. |
-| P6 | NPC daily schedules and sheltering, notables with traits (`docs/VILLAGERS.md`, `docs/M6_NOTABLES_V2.md`). | Audit moods, feelings and memory of the player (CLOUD). |
+| P6 | Audited 2026-12-21. The walked town's people (`PersonStore` via `ValleyPeople`, `game/people/`): six needs and an hourly mood from them plus what they recently learned (`PeopleSim._needs_and_mood`); eight traits and two quirks choose their evening (`PeopleSim` activity scoring with `quirk_bonus`); memory of facts and deeds (Info, cap 32), rumours that spread at shared tables, opinion and familiarity toward the player that conversation and deeds move (`DeedJudge`, `DialogueService`), faces that show their mood while they talk (`ValleyTalk._speak`). The realm's notables carry traits that drive plots, wars and tolls in the Chronicle. | Faces and moods under Vulkan (PC); a long-play soak of the walked town's moods and opinions (CLOUD). |
 | P7 | Chronicle realms, wars, battles, captures, successions, uprisings and living politics on any map (`politics.model`, Stage 3), warbands. | PC: rebuild the Windows `chronicle` DLLs from this source (the old DLLs refuse the 324-knob schema). |
 | P8 | Chronicle prices, caravans, famines; valley economy binding (`docs/CHRONICLE_BALANCE_REPORT.md`). Living economy on in New Journey (`economy.model`, section 4.3): glutted prices fall from about 70% of town goods to 10-25%, tools leave the floor, all 6 presets keep their people over 300 years (`tests/config_live/test_world_living_economy.gd`). | The v2 map's sink with the living hold days (CLOUD); PC: rebuild the Windows `chronicle` DLLs (the 324-knob schema). |
 | P9 | Section 4.3: New Journey's worlds pass every band in all 6 presets, markets included (`politics.model` and `economy.model` living; `tests/config_live/test_world_living_politics.gd`, `test_world_living_economy.gd`). The v2 map passes 3 of 6. | The v2 map's cold presets and shattered provinces' fire reach (CLOUD source + soak, before v2 becomes the default); a long-play soak of the walked valley's own layer (CLOUD); PC DLL rebuild as P7. |
-| P10 | Deeds, witnesses, bounties, reputation, quests from situations (`docs/GAPS.md` §2.1, `docs/DYNAMIC_QUESTS.md`). | Audit how the world answers the player over time (CLOUD). |
+| P10 | Deeds, witnesses, bounties, reputation, quests from situations (`docs/GAPS.md` §2.1, `docs/DYNAMIC_QUESTS.md`); the valley's causal ripples (`ValleyCausalRipples`, loops 1-10: elections, bounties, companions, heirs, trials, prices). Over centuries: a player's first year of deeds (bandit captain, feud, grain, debt) reaches every preset's history without changing its kind (section 4.3, the soak's player probe). | A long-play soak of the walked valley's own answer to the player (CLOUD); how it reads on screen (PC). |

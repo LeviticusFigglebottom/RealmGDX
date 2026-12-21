@@ -23,6 +23,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import tempfile
 import re
 import statistics
 import subprocess
@@ -32,6 +33,19 @@ PRESETS = ["old_empire", "dark_age", "frontier_colonies", "free_cities", "shatte
 CHECKPOINTS = [10, 50, 100, 200, 300]
 # Two small causes of the size a person makes: a ruler's temperament shifted, and one hamlet set alight.
 PROBES = {"temper": ["--nudge", "ruler:ambitious:40@y5"], "fire": ["--ignite", "hamlet@y5"]}
+# A third small cause the size of a player's first year: someone arrives in the first town at year 5, kills its
+# bandit captain, settles a feud, brings 200 grain, pays off a debt, and leaves at year 6 (chronicle_cli --players).
+DEEDS_SCRIPT = """y5 0 join s1
+y5+60 0 deed_kill_bandit 1 s1
+y5+1440 0 deed_mediate 2 s1
+y5+2880 0 deed_deliver 3 s1 0 200
+y5+4320 0 deed_debt 4 s1
+y6 0 leave 5
+"""
+_deeds_path = os.path.join(tempfile.gettempdir(), "world_vitality_deeds.txt")
+with open(_deeds_path, "w", encoding="utf-8", newline="\n") as _fh:
+    _fh.write(DEEDS_SCRIPT)
+PROBES["player"] = ["--players", _deeds_path]
 
 BANDS = {
     "seed_tolerance": 1,          # a preset may miss a band in at most this many seeds
@@ -45,6 +59,7 @@ BANDS = {
     # character alone (how many realms, how dominant the largest, how many people). Particulars diverging over a
     # century is the butterfly; the character moving is the blow-up.
     "butterfly_min_reach": 0.02,  # at year 100, at least half the seeds show rulers or the realm map moved this much
+                                  # (also for the player's year alone: "player_powerless")
     "butterfly_max_pop": 0.25,    # at year 100, median |population change| against the untouched run
     # After a century a small cause has made a different history: who rules and which town is whose differ, and a
     # single run's numbers wander as far as another seed's would. The blow-up is a cause that pushes worlds toward a
@@ -185,6 +200,10 @@ def main() -> int:
                     row["butterfly_pop"] = max(abs(n["pop"] - r["pop"]) / max(1, r["pop"]) for n in nuds)
                     row["butterfly_eff"] = max(abs(shape(n)["eff_realms"] - sh["eff_realms"]) for n in nuds)
                     row["butterfly_top"] = max(abs(shape(n)["top_share"] - sh["top_share"]) for n in nuds)
+                    pn = nuds[list(PROBES).index("player")]
+                    row["player_ruler"] = ruler_move(r, pn)
+                    row["player_map"] = map_move(r, pn)
+                    row["player_pop"] = abs(pn["pop"] - r["pop"]) / max(1, r["pop"])
                     for pr, n in zip(PROBES, nuds):
                         nsh = shape(n)
                         row["probe_" + pr] = {"eff_realms": nsh["eff_realms"], "top_share": nsh["top_share"], "pop": n["pop"]}
@@ -212,6 +231,9 @@ def main() -> int:
             reach = [max(r["butterfly_map"], r["butterfly_ruler"]) for r in y100]
             if sum(1 for x in reach if x >= BANDS["butterfly_min_reach"]) * 2 < len(reach):
                 miss.setdefault("butterfly_powerless", set()).update(seeds)
+            preach = [max(r["player_map"], r["player_ruler"]) for r in y100]
+            if sum(1 for x in preach if x >= BANDS["butterfly_min_reach"]) * 2 < len(preach):
+                miss.setdefault("player_powerless", set()).update(seeds)
             if statistics.median(r["butterfly_pop"] for r in y100) > BANDS["butterfly_max_pop"]:
                 miss.setdefault("butterfly_blowup_pop", set()).update(seeds)
             for stat, floor in (("eff_realms", 0.25), ("top_share", 0.05), ("pop", 0.0)):
@@ -228,8 +250,8 @@ def main() -> int:
         misses[p] = {k: sorted(v) for k, v in miss.items() if len(v) > BANDS["seed_tolerance"]}
     lines = ["# World vitality soak (`tools/world_vitality/world_vitality.py`)", "",
              "Bands: `docs/VISION.md` section 4.2. Small causes at year 5: %s. Seeds %s. Knobs: %s. A preset fails a band when more than %d seed(s) miss it." % (", ".join("%s `%s`" % (k, " ".join(v)) for k, v in PROBES.items()), seeds, ", ".join("`%s`" % k for k in SETS) or "defaults", BANDS["seed_tolerance"]), "",
-             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) |",
-             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+             "| Preset | Year | Realms (median) | Effective realms (min / median) | Top share (median / max) | Pop vs y10 (min) | Events/yr (median) | Conflicts/century (min) | Small cause: rulers changed (median) | Small cause: realm map moved (median / max) | Small cause: pop / eff. realms / top share moved (median) | Glutted prices (median / max) | Tools at the floor (median) | Player's year: rulers changed / realm map moved / pop moved (median) |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for p in presets:
         rows = report[p]
         for y in cps:
@@ -240,13 +262,17 @@ def main() -> int:
             be = [r.get("butterfly_eff") for r in ys if "butterfly_eff" in r]
             bt = [r.get("butterfly_top") for r in ys if "butterfly_top" in r]
             br = [r.get("butterfly_ruler") for r in ys if "butterfly_ruler" in r]
-            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s | %.2f / %.2f | %.2f |" % (
+            pr_ = [r["player_ruler"] for r in ys if "player_ruler" in r]
+            pm_ = [r["player_map"] for r in ys if "player_map" in r]
+            pp_ = [r["player_pop"] for r in ys if "player_pop" in r]
+            lines.append("| `%s` | %d | %g | %.2f / %.2f | %.2f / %.2f | %.2f | %.0f | %.1f | %s | %s | %s | %.2f / %.2f | %.2f | %s |" % (
                 p, y, statistics.median(r["realms"] for r in ys), min(r["eff_realms"] for r in ys), statistics.median(r["eff_realms"] for r in ys),
                 statistics.median(r["top_share"] for r in ys), max(r["top_share"] for r in ys),
                 min(r["pop"] / max(1, p10[r["seed"]]) for r in ys), statistics.median(r["event_rate"] for r in ys),
                 min(r["conflicts_per_century"] for r in ys), ("%.2f" % statistics.median(br)) if br else "-",
                 ("%.2f / %.2f" % (statistics.median(bm), max(bm))) if bm else "-", ("%.2f / %.2f / %.2f" % (statistics.median(bp), statistics.median(be), statistics.median(bt))) if bp else "-",
-                statistics.median(r["glut_share"] for r in ys), max(r["glut_share"] for r in ys), statistics.median(r["tool_floor_share"] for r in ys)))
+                statistics.median(r["glut_share"] for r in ys), max(r["glut_share"] for r in ys), statistics.median(r["tool_floor_share"] for r in ys),
+                ("%.2f / %.2f / %.2f" % (statistics.median(pr_), statistics.median(pm_), statistics.median(pp_))) if pr_ else "-"))
     lines += ["", "## Verdict", ""]
     bad = 0
     for p in presets:
