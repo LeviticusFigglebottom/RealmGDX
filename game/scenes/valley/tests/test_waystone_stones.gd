@@ -217,6 +217,11 @@ func _gate_open(sc: LivingValley, st: ValleyWaystoneStones) -> void:
 		stand.y = sc.world.ground_y_at(stand.x, stand.z)
 		sc.world.teleport_player(sc.player_actor, stand)
 		sc.player_actor.global_position = stand
+		# Looking at it, as a player before the stone does: the interact key goes to what the player looks at
+		# (InteractPick, 4093a9e4), and since the shut-stall prompt (46e4ab76) stall_c's front 2 m behind the guild
+		# stone's reading spot is a candidate too, so a hero left facing north there takes the stall, not the stone
+		# (test_prop_collision's REACH gate turns the hero the same way).
+		sc.player_actor.face_yaw = atan2(-out.x, -out.z)
 		await _frames(1)
 		sc.last_waystone_receipt.clear()
 		var slot := sc.local_slot
