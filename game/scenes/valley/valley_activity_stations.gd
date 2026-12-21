@@ -1848,7 +1848,8 @@ func _refresh_modal() -> void:
 		for c: Dictionary in choices:
 			if String(c["id"]) != DECREES_BACK:
 				why["" if bool(c["enabled"]) else String(c["hint"])] = true
-		if why.size() == 1 and not why.has(""):
+		var in_force: bool = desk.realm_state(_active_slot_id).get("directive") is Dictionary     # then they are locked, not refused
+		if why.size() == 1 and not why.has("") and not in_force:
 			refusal = String(why.keys()[0])
 			choices = [choices[choices.size() - 1]]
 	else:
