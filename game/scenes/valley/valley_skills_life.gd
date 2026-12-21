@@ -1,0 +1,357 @@
+class_name ValleySkillsLife
+extends RefCounted
+## B2 (cloud X skills): use-based weapon skills and trades lived in the walked valley. A ValleyLife provider
+## ("skills"); per LivingValley, for its own player slot (lv.local_slot) only. No singletons, no RNG.
+##
+##  (a) Felt in play: every APPLY_EVERY_S the weapon in hand is looked up (the same weapon id -> family rule as the
+##      hit hook, ValleyEconomyBinding.record_use) and WeaponSkills.felt_combat_mods (bounded by its FELT_CAPS) is
+##      put on the player's own body: RigActor.skill_mods (swing stamina, reach, poise break, armour pierce, read
+##      by RigActor and DungeonFight) and ActionFSM.draw_speed_mult (bow draw; 1.0 for every other family).
+##  (b) The world answers: a family's level rising or a perk opening is a HUD toast ("Your blade work is sharper:
+##      Flowing Edge"). Toasts queue, coalesce per family (the newest level wins), wait TOAST_HOLD_S after the event
+##      (so the game's own line is read first) and keep TOAST_GAP_S apart. A load swaps the model: the snapshot is
+##      retaken silently, so restored levels never toast.
+##  (c) Trades: a shift at the smithy's forge (ValleySurfaces day_labour, workplace smithy, the forge's existing
+##      E) teaches smithing ("craft", ItemLedger knowledge; TradeSkills) and pays a skilled hand a bonus.
+##  (d) The drill-master at the drill ring: paid lessons (ValleySkillLessons: price per level, per day, level cap).
+
+const PROVIDER := "skills"
+const TRAINER_ID := "skills:drill_master"
+const TRAINER_REACH_M := 2.2
+const TRAINER_OFFSET_M := 3.6
+const APPLY_EVERY_S := 0.25
+const TOAST_GAP_S := 4.0
+const TOAST_HOLD_S := 2.0
+const TOAST_QUEUE_MAX := 4
+const TOAST_LOG_MAX := 24
+
+## How the world names a family's practice in a toast.
+const FAMILY_WORK := {
+	"blade": "blade work",
+	"short": "short-blade work",
+	"heavy": "heavy-weapon work",
+	"polearm": "polearm work",
+	"ranged": "marksmanship",
+	"unarmed": "brawling",
+}
+const FAMILY_NAME := {
+	"blade": "Blades",
+	"short": "Short blades",
+	"heavy": "Heavy weapons",
+	"polearm": "Polearms",
+	"ranged": "Bows and throwing",
+	"unarmed": "Unarmed",
+}
+
+var toast_log: Array[String] = []       # the lines shown, newest last (tests and tools read it)
+var last_mods: Dictionary = {}          # what was last put on the body
+var last_shift: Dictionary = {}         # the last forge shift's trade outcome
+var last_lesson: Dictionary = {}        # the last lesson's outcome (ok or refused)
+
+var _lv: Node = null
+var _acc := 0.0
+var _clock := 0.0
+var _since_toast := 999.0
+var _ws_seen: WeaponSkills = null
+var _slot_seen := -1
+var _levels: Dictionary = {}            # family -> level
+var _perks: Dictionary = {}             # family -> Array of perk ids
+var _queue: Array[Dictionary] = []      # {fam, kind: level|perk|trade, text, at}
+var _surf_bound: Object = null
+var _card: InteractionCardPresenter = null
+
+
+# ------------------------------------------------------------------ readers
+
+static func _session(lv: Node) -> ValleySession:
+	return lv.get(&"session") as ValleySession if lv != null else null
+
+
+static func _ws(lv: Node) -> WeaponSkills:
+	var s := _session(lv)
+	return s.progression.weapon_skills if s != null and s.progression != null else null
+
+
+static func _slot(lv: Node) -> int:
+	return int(lv.get(&"local_slot")) if lv != null else 0
+
+
+## The skill key for the weapon in hand (the hit hook's own rule): its id when WeaponSkills knows it, else the
+## fallback table's family; "" with no weapon a family knows (a staff).
+static func weapon_key(lv: Node) -> String:
+	var ws := _ws(lv)
+	var lo: Variant = lv.get(&"weapon_loadout") if lv != null else null
+	if ws == null or not (lo is WeaponLoadoutController):
+		return ""
+	var wid := String((lo as WeaponLoadoutController).get_active_loadout().get("weapon_id", ""))
+	if ws.resolve_skill_family(wid) != "":
+		return wid
+	var fb: Dictionary = WeaponLoadoutController.FALLBACK_WEAPONS.get(wid, {})
+	var fam := String(fb.get("family", ""))
+	return fam if ws.resolve_skill_family(fam) != "" else ""
+
+
+func trainer_pos(lv: Node) -> Vector3:
+	var ring: Variant = ValleyGroundedProps.use_point_of(lv, "sparring_ring")
+	if not (ring is Vector3):
+		return Vector3.INF
+	var rp: Vector3 = ring
+	var w := lv.get(&"world") as ValleyWorld
+	var toward := Vector3(-1.0, 0.0, 0.0)
+	if w != null and w.smithy_pos != Vector3.ZERO:
+		var d := Vector3(w.smithy_pos.x - rp.x, 0.0, w.smithy_pos.z - rp.z)
+		if d.length() > 0.5:
+			toward = d.normalized()
+	var at := rp + toward * TRAINER_OFFSET_M
+	if w != null and w.landscape != null:
+		at.y = float(w.landscape.ground_y_at(at.x, at.z))
+	return at
+
+
+# ------------------------------------------------------------------ ValleyLife provider
+
+func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	var at := trainer_pos(lv)
+	if not at.is_finite() or Vector2(at.x - pos.x, at.z - pos.z).length() > 8.0:
+		return []
+	return [{"id": TRAINER_ID, "pos": Vector3(at.x, pos.y, at.z), "reach": TRAINER_REACH_M, "fixed": true}]
+
+
+func interact_prompt(_lv: Node, t: Dictionary) -> String:
+	if String(t.get("id", "")) == TRAINER_ID:
+		return "[E] Ask the drill-master for a lesson"
+	return ""
+
+
+func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	if String(t.get("id", "")) != TRAINER_ID:
+		return false
+	open_trainer_card(lv)
+	return true
+
+
+func on_valley_tick(lv: Node, dt: float) -> void:
+	_lv = lv
+	_clock += dt
+	_since_toast += dt
+	_bind_surfaces(lv)
+	_acc += dt
+	if _acc >= APPLY_EVERY_S:
+		_acc = 0.0
+		apply_felt_mods(lv)
+		_watch_levels(lv)
+	_pump_toasts(lv)
+
+
+# ------------------------------------------------------------------ (a) felt in play
+
+## Puts the weapon in hand's felt modifiers on the player's own body. Returns what was applied ({} = untrained).
+func apply_felt_mods(lv: Node) -> Dictionary:
+	var actor := lv.get(&"player_actor") as RigActor
+	var ws := _ws(lv)
+	if actor == null or not is_instance_valid(actor) or ws == null:
+		return {}
+	var key := weapon_key(lv)
+	var mods: Dictionary = ws.felt_combat_mods(_slot(lv), key) if key != "" else {}
+	actor.skill_mods = mods
+	if actor.fsm != null:
+		actor.fsm.draw_speed_mult = float(mods.get("draw_mult", 1.0)) if String(mods.get("family", "")) == "ranged" else 1.0
+	last_mods = mods
+	return mods
+
+
+# ------------------------------------------------------------------ (b) the world answers
+
+func _watch_levels(lv: Node) -> void:
+	var ws := _ws(lv)
+	var slot := _slot(lv)
+	if ws == null or not ws.has_slot(slot):
+		return
+	var fresh := ws != _ws_seen or slot != _slot_seen
+	_ws_seen = ws
+	_slot_seen = slot
+	for fam: String in WeaponSkills.CANONICAL_FAMILIES:
+		var sk := ws.get_skill(slot, fam)
+		var lvl := int(sk.get("level", 0))
+		var perks: Array = (sk.get("unlocked_perks", []) as Array).duplicate()
+		if not fresh and _levels.has(fam):
+			var was_perks: Array = _perks.get(fam, [])
+			var got_perk := false
+			for pid_v: Variant in perks:
+				if not was_perks.has(pid_v):
+					got_perk = true
+					var pname := String((ws.perks_by_id.get(String(pid_v), {}) as Dictionary).get("display_name", String(pid_v)))
+					_queue_toast(fam, "perk", "Your %s is sharper: %s." % [String(FAMILY_WORK.get(fam, fam)), pname])
+			if not got_perk and lvl > int(_levels[fam]):
+				_queue_toast(fam, "level", "Your %s improves: level %d." % [String(FAMILY_WORK.get(fam, fam)), lvl])
+		_levels[fam] = lvl
+		_perks[fam] = perks
+
+
+func _queue_toast(fam: String, kind: String, text: String) -> void:
+	if kind == "level":
+		for q: Dictionary in _queue:
+			if String(q["fam"]) == fam and String(q["kind"]) == "level":
+				q["text"] = text              # coalesce: the newest level wins, in the old place in line
+				return
+	_queue.append({"fam": fam, "kind": kind, "text": text, "at": _clock})
+	while _queue.size() > TOAST_QUEUE_MAX:
+		var drop := 0
+		for i in _queue.size():
+			if String(_queue[i]["kind"]) == "level":
+				drop = i
+				break
+		_queue.remove_at(drop)
+
+
+func _pump_toasts(lv: Node) -> void:
+	if _queue.is_empty() or _since_toast < TOAST_GAP_S or _clock - float(_queue[0]["at"]) < TOAST_HOLD_S:
+		return
+	var q: Dictionary = _queue.pop_front()
+	_since_toast = 0.0
+	toast_log.append(String(q["text"]))
+	if toast_log.size() > TOAST_LOG_MAX:
+		toast_log.remove_at(0)
+	var hud: Variant = lv.get(&"hud")
+	if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", String(q["text"]))
+
+
+func pending_toasts() -> int:
+	return _queue.size()
+
+
+## Seconds of the valley's frames this provider has seen (the toasts' own clock).
+func clock_s() -> float:
+	return _clock
+
+
+# ------------------------------------------------------------------ (c) trades
+
+func _bind_surfaces(lv: Node) -> void:
+	var s := _session(lv)
+	var surf: ValleySurfaces = s.surfaces if s != null else null
+	if surf == null or surf == _surf_bound:
+		return
+	_surf_bound = surf
+	surf.command_applied.connect(_on_command_applied)
+
+
+func _on_command_applied(rec: Dictionary) -> void:
+	if _lv == null or not is_instance_valid(_lv) or StringName(rec.get("op", &"")) != &"day_labour":
+		return
+	var slot := _slot(_lv)
+	if int(rec.get("player_slot", -1)) != slot:
+		return
+	var wp := String((rec.get("args", {}) as Dictionary).get("workplace", ""))
+	var skill := String(TradeSkills.WORK_FOR_SKILL.get(wp, ""))
+	if skill == "":
+		return
+	var led := ValleyEconomyBinding.of(_lv).ledger()
+	var s := _session(_lv)
+	if led == null or s == null or s.surfaces == null:
+		return
+	var before := TradeSkills.level_of(led, slot, skill)
+	var res := led.practise_trade(slot, skill, TradeSkills.SHIFT_GAIN, TradeSkills.SHIFT_TEACH_CAP)
+	if not bool(res.get("ok", false)):
+		return
+	var bonus := TradeSkills.shift_bonus_cp(before)
+	if bonus > 0:
+		s.surfaces.credit_coin(slot, bonus)
+		if s.purse != null:
+			s.purse.reconcile(slot)
+	var after := float(res["after"])
+	last_shift = {"skill": skill, "before": before, "after": after, "bonus_cp": bonus, "workplace": wp}
+	var line := "Smithing %d. The smith adds %d copper for a skilled hand." % [int(floor(after)), bonus] if bonus > 0 \
+		else "Smithing %d. The smith watches your hammer and says nothing." % int(floor(after))
+	if int(floor(after)) > int(floor(before)):
+		line = "Your smithing improves: level %d. The smith adds %d copper for a skilled hand." % [int(floor(after)), bonus]
+	elif after <= before:
+		line = "Smithing %d. Plain shifts have taught you all they can; the rest is in the crafting." % int(floor(after))
+	_queue_toast("trade:" + skill, "trade", line)
+
+
+# ------------------------------------------------------------------ (d) the drill-master
+
+func open_trainer_card(lv: Node) -> void:
+	_lv = lv
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "DrillMasterCard"
+		lv.add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
+	_present_card(lv, {})
+	if lv.has_method(&"sync_modal_input_state"):
+		lv.call(&"sync_modal_input_state", true)
+
+
+func _present_card(lv: Node, notice: Dictionary) -> void:
+	var s := _session(lv)
+	var ws := _ws(lv)
+	var lessons := ValleySkillLessons.of(s)
+	var slot := _slot(lv)
+	if ws == null or lessons == null or not ws.has_slot(slot):
+		_card.dismiss()
+		return
+	var choices: Array = []
+	for fam: String in WeaponSkills.CANONICAL_FAMILIES:
+		var chk := lessons.can_take(slot, fam)
+		var lvl := int(chk["level"])
+		var at_cap := String(chk["reason"]) == "cap"
+		choices.append({
+			"id": "lesson_" + fam,
+			"text": "%s, level %d: %d copper" % [String(FAMILY_NAME.get(fam, fam)), lvl, int(chk["price_cp"])] if not at_cap
+				else "%s, level %d: he has no more to teach" % [String(FAMILY_NAME.get(fam, fam)), lvl],
+			"hint": "About one level of drill. Past level %d you learn only in real fights." % ValleySkillLessons.LESSON_MAX_LEVEL,
+			"enabled": not at_cap,
+		})
+	choices.append({"id": "leave", "text": "Thank him and go", "hint": "", "enabled": true})
+	_card.present({
+		"title": "The Drill-Master",
+		"subtitle": "Lessons at the drill ring",
+		"body": "A grey veteran leans on the rail. \"I can show you the forms. What you keep, you learn with steel that bites back.\"",
+		"facts": [
+			{"k": "Your purse", "v": "%d copper" % int(s.surfaces.coin_of(slot))},
+			{"k": "Lessons left today", "v": str(maxi(0, lessons.left_today(slot)))},
+			{"k": "He teaches to", "v": "level %d" % ValleySkillLessons.LESSON_MAX_LEVEL},
+		],
+		"notice": notice,
+		"choices": choices,
+		"show_hints": true,
+		"realm_material": "forge_iron",
+	})
+
+
+func _on_card_choice(choice_id: String) -> void:
+	var lv := _lv
+	if lv == null or not is_instance_valid(lv):
+		return
+	if not choice_id.begins_with("lesson_"):
+		_card.dismiss()
+		return
+	var fam := choice_id.trim_prefix("lesson_")
+	var res := ValleySkillLessons.of(_session(lv)).take(_slot(lv), fam)
+	last_lesson = res
+	var work := String(FAMILY_WORK.get(fam, fam))
+	var notice := {}
+	if bool(res.get("ok", false)):
+		notice = {"title": "A Hard Hour", "text": "You paid %d copper. Sweat and bruises, and your %s is level %d now." % [int(res["price_cp"]), work, int(res["level"])]}
+	else:
+		match String(res.get("reason", "")):
+			"broke":
+				notice = {"title": "No Pay, No Lesson", "text": "The lesson is %d copper and your purse will not cover it." % int(res.get("price_cp", 0))}
+			"today":
+				notice = {"title": "Enough for Today", "text": "\"Your arms are lead. Come back tomorrow.\""}
+			"cap":
+				notice = {"title": "Nothing More to Teach", "text": "\"I have shown you every form I know. The rest is learned in real fights.\""}
+			_:
+				notice = {"title": "Not Now", "text": "He shakes his head."}
+	apply_felt_mods(lv)
+	_present_card(lv, notice)
+
+
+func _on_card_dismissed() -> void:
+	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
+		_lv.call(&"sync_modal_input_state", true)

@@ -202,9 +202,12 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	# Third person: the hero steps into the swing (lunge_m) during ACTIVE; half of that step is reach.
 	var lunge := float(tuned.get("lunge_m", 0.0)) if prof == "tp" else 0.0
 	reach += lunge * 0.5
+	# B2 skills (cloud X): a trained hand reaches a little farther (RigActor.skill_mods, bounded by WeaponSkills).
+	var skill_reach := float(actor.skill_mods.get("reach_add_m", 0.0))
+	reach += skill_reach
 	var arc_cos := cos(deg_to_rad(float(tuned.get("arc_deg", 120.0)) * 0.5))
 	var row := pick_target(slot, reach, arc_cos)
-	var last := {"hit": false, "reach_m": reach, "arc_deg": float(tuned.get("arc_deg", 120.0)), "lunge_m": 0.0, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
+	var last := {"hit": false, "skill_reach_add_m": skill_reach, "reach_m": reach, "arc_deg": float(tuned.get("arc_deg", 120.0)), "lunge_m": 0.0, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
 	_st(slot).last = last
 	# The step in: the full lunge at air, less when the target is already close (never into its body). It is an
 	# impulse on the actor's own knock channel (about 0.19 m per m/s), so walls and ledges stop it as usual.
@@ -264,6 +267,12 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 		swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(feel_ctx.get("damage_mult", 1.0))
 		swing_mv["poise_damage"] = float(swing_mv.get("poise_damage", 1.0)) * float(feel_ctx.get("poise_mult", 1.0))
 	swing_mv["hit_stop_ms"] = hit_stop_ms
+	# B2 skills (cloud X): the trained hand breaks more poise and finds the gaps in armour (RigActor.skill_mods).
+	var sk: Dictionary = actor.skill_mods
+	swing_mv["poise_damage"] = float(swing_mv.get("poise_damage", 1.0)) * float(sk.get("poise_mult", 1.0))
+	swing_mv["armor_pierce"] = clampf(float(swing_mv.get("armor_pierce", 0.10)) + float(sk.get("pierce_add", 0.0)), 0.0, 0.90)
+	last["skill_poise_mult"] = float(sk.get("poise_mult", 1.0))
+	last["skill_pierce_add"] = float(sk.get("pierce_add", 0.0))
 	# The reach, arc and wall test above already chose: the foes are told which target, and the same resolved reach
 	# and arc, so the two can never disagree.
 	swing_mv["target_id"] = String(row["id"])
