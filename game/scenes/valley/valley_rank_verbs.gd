@@ -316,6 +316,9 @@ func _watch_shift(slot: int, g: Dictionary) -> Dictionary:
 	var fid := String(g["faction"])
 	var wars := _realm_wars(fid)
 	var pay := int(RankPrivileges.knob(session, "player.watch_shift_pay", 18)) * (2 if wars > 0 else 1)
+	var council := ValleyCouncil.of(session)   # B2 factions: a funded watch (council motion fund_watch) pays more
+	if council != null:
+		pay = council.watch_pay(pay, fid)
 	var purse_after := _pay(slot, pay)
 	var deed := _civic_deed(slot, fid, 0.5)
 	var st := _st(slot)
