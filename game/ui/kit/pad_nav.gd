@@ -93,6 +93,7 @@ func has_focus_inside() -> bool:
 func focus_page() -> Control:
 	if not is_shown():
 		return null
+	follow_focus_in(focus_root)
 	var target: Control = null
 	if preferred.is_valid():
 		var p: Variant = preferred.call()
@@ -110,6 +111,18 @@ func focus_page() -> Control:
 	if target != null:
 		target.grab_focus()
 	return target
+
+
+## B9 pad reach (cloud T): Godot's d-pad focus search does not pick a control clipped out of view inside a
+## ScrollContainer, so without follow_focus every row below the fold of a long page was out of the pad's reach.
+## Every ScrollContainer under the page follows focus (the page scrolls to the focused row).
+static func follow_focus_in(root: Control) -> void:
+	if root == null or not is_instance_valid(root):
+		return
+	for sc: Node in root.find_children("*", "ScrollContainer", true, false):
+		(sc as ScrollContainer).follow_focus = true
+	if root is ScrollContainer:
+		(root as ScrollContainer).follow_focus = true
 
 
 static func _can_take_focus(c: Control) -> bool:
@@ -220,6 +233,8 @@ func handle_event(event: InputEvent) -> bool:
 	if pressed(event, SCROLL_DOWN_ACTIONS):
 		_do_scroll(1, event)
 		return true
+	if pressed(event, NAV_ACTIONS):
+		follow_focus_in(focus_root)       # rows rebuilt since the page opened
 	if not has_focus_inside() and pressed(event, NAV_ACTIONS):
 		return focus_page() != null
 	return false

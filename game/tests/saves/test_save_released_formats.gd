@@ -96,7 +96,7 @@ func _run() -> void:
 	var live_before := _chron(live)
 
 	# ---- F1: proto-0.1, format 1 -------------------------------------------------------------------------------
-	var f1 := _gunzip_to("proto-0.1_chronicle_f1_c0.2.sav.gz", "f1/proto01.sav")
+	var f1 := _gunzip_to("proto-0.1_chronicle_f1_c0.2.sav.gz", "f1/proto01.rlmsav")
 	var v1 := SaveGame.validate_file(f1)
 	var l1 := live.load_valley(f1)
 	_ok(not bool(l1.get("ok", true)) and String(l1.get("error", "")) != "",
@@ -119,7 +119,7 @@ func _run() -> void:
 
 	# ---- F2: format 2 snapshots ---------------------------------------------------------------------------------
 	for row: Array in [["m2-0.1_chronicle_f2_c0.3.sav.gz", "proto-0.2 / m2-0.1"], ["m3-0.1_chronicle_f2_c0.4.sav.gz", "m3-0.1"]]:
-		var p := _gunzip_to(String(row[0]), "f2/%s" % String(row[0]).trim_suffix(".gz"))
+		var p := _gunzip_to(String(row[0]), "f2/%s" % String(row[0]).trim_suffix(".sav.gz") + ".rlmsav")
 		var tag := String(row[1])
 		var hdr: Dictionary = (SaveGame.validate_file(p).get("envelope", {}) as Dictionary).get("header", {})
 		var s := _boot()
@@ -147,7 +147,7 @@ func _run() -> void:
 	_ok(ph == String(expect["people_hash"]), "F3 the town's people come back as they were (people hash %s vs %s)" % [ph, String(expect["people_hash"])])
 	var acc := 0
 	for n: Dictionary in s3.quest_board.notices(0):
-		if bool(n.accepted) and String(n.quest_id) in (expect["accepted_quests"] as Array):
+		if bool(n.accepted) and str(n.quest_id) in (expect["accepted_quests"] as Array):
 			acc += 1
 	_ok(acc == (expect["accepted_quests"] as Array).size(), "F3 the notices the player had taken are still taken (%d of %d)" % [acc, (expect["accepted_quests"] as Array).size()])
 	_ok(int(c3.get("players", 0)) >= 1, "F3 the player of that day is in the world (%d)" % int(c3.get("players", 0)))
@@ -157,39 +157,39 @@ func _run() -> void:
 	# ---- F4: preferences ----------------------------------------------------------------------------------------
 	var pd := _tmp.path_join("prefs_m2")
 	_write(pd.path_join("m2_prefs_0.cfg"), FileAccess.get_file_as_bytes(FIX + "m2_prefs_0.cfg"))
-	var st := ClientPrefsStore.new(false, "", pd)
+	var st := ClientPrefsStore.new(true, "", pd)
 	var lr := st.load_slot(0)
-	_ok(bool(lr.get("migrated_legacy", false)) and String(st.get_pref(0, "gameplay.combat_style")) == "directional"
-		and String(st.get_pref(0, "camera.perspective")) == "third_person" and String(st.get_pref(0, "gameplay.gore")) == "full"
+	_ok(bool(lr.get("migrated_legacy", false)) and str(st.get_pref(0, "gameplay.combat_style")) == "directional"
+		and str(st.get_pref(0, "camera.perspective")) == "third_person" and str(st.get_pref(0, "gameplay.gore")) == "full"
 		and is_equal_approx(float(st.get_pref(0, "input.mouse_sensitivity")), 2.5),
 		"F4 m2 prefs migrate key by key (style %s, camera %s, gore %s, sens %s)" % [st.get_pref(0, "gameplay.combat_style"),
 			st.get_pref(0, "camera.perspective"), st.get_pref(0, "gameplay.gore"), st.get_pref(0, "input.mouse_sensitivity")])
 	var pp := _tmp.path_join("prefs_pt")
 	_write(pp.path_join("prefs_0.cfg"), FileAccess.get_file_as_bytes(FIX + "playtest-2026-12-18_prefs_0.cfg"))
 	_write(pp.path_join("host_prefs.cfg"), FileAccess.get_file_as_bytes(FIX + "playtest-2026-12-18_host_prefs.cfg"))
-	var st2 := ClientPrefsStore.new(false, "", pp)
+	var st2 := ClientPrefsStore.new(true, "", pp)
 	st2.load_slot(0)
 	st2.load_host()
 	var bad: Array[String] = []
 	var want: Dictionary = expect["prefs_slot0"]
 	for k: String in want.keys():
-		if str(st2.get_pref(0, k)) != str(want[k]):
+		if not _same(st2.get_pref(0, k), want[k]):
 			bad.append("%s=%s (want %s)" % [k, str(st2.get_pref(0, k)), str(want[k])])
 	var want_h: Dictionary = expect["prefs_host"]
 	for k: String in want_h.keys():
-		if str(st2.get_host_prefs().get(k, null)) != str(want_h[k]):
+		if not _same(st2.get_host_prefs().get(k, null), want_h[k]):
 			bad.append("host %s" % k)
 	_ok(bad.is_empty() and want.size() >= 30, "F4 playtest prefs: all %d player and %d host values as set (%s)" % [want.size(), want_h.size(), ", ".join(bad)])
-	_ok(String(st2.get_pref(0, "accessibility.colour_blind_cues")) == "deuteranopia" and bool(st2.get_pref(0, "accessibility.motion_reduction"))
+	_ok(str(st2.get_pref(0, "accessibility.colour_blind_cues")) == "deuteranopia" and bool(st2.get_pref(0, "accessibility.motion_reduction"))
 		and is_equal_approx(float(st2.get_pref(0, "accessibility.text_size")), 1.25), "F4 the accessibility choices survive the upgrade")
 
 	# ---- F5: planted faults -------------------------------------------------------------------------------------
 	var live_now := _chron(live)
-	var m3p := _tmp.path_join("f2/m3-0.1_chronicle_f2_c0.4.sav")
+	var m3p := _tmp.path_join("f2/m3-0.1_chronicle_f2_c0.4.rlmsav")
 	var b := FileAccess.get_file_as_bytes(m3p)
 	var flip := b.duplicate()
 	flip[flip.size() / 2] = flip[flip.size() / 2] ^ 0x10
-	var pf := _tmp.path_join("f5/flip.sav")
+	var pf := _tmp.path_join("f5/flip.rlmsav")
 	_write(pf, flip)
 	var lf := live.load_valley(pf)
 	_ok(not bool(lf.get("ok", true)) and _chron(live).hash == live_now.hash, "F5 planted: a one-byte flip in a released save is refused, session untouched ('%s')" % String(lf.get("error", "")))
@@ -200,7 +200,7 @@ func _run() -> void:
 	if ok_plant:
 		var vpos := at + needle.size()
 		changed[vpos] = (0x7A if changed[vpos] != 0x7A else 0x79)   # same length, a value the schema never wrote
-	var pk := _tmp.path_join("f5/knob.sav")
+	var pk := _tmp.path_join("f5/knob.rlmsav")
 	_write(pk, changed)
 	var lk := live.load_valley(pk)
 	_ok(ok_plant and not bool(lk.get("ok", true)) and _chron(live).hash == live_now.hash,
@@ -212,6 +212,13 @@ func _run() -> void:
 	_clean(_tmp)
 	print("RELEASED_SAVE_FORMATS_SUMMARY: passed=%d failed=%d" % [_passed, _failed])
 	quit(_failed)
+
+
+## JSON keeps every number as a float: compare numbers as numbers, the rest as text.
+func _same(a: Variant, b: Variant) -> bool:
+	if (a is int or a is float) and (b is int or b is float):
+		return is_equal_approx(float(a), float(b))
+	return str(a) == str(b)
 
 
 func _find(hay: PackedByteArray, needle: PackedByteArray) -> int:
@@ -233,7 +240,7 @@ func _play_on(s: ValleySession, tag: String) -> void:
 		_ok(bool(j.get("ok", false)), "%s: a player joins the loaded world (%s)" % [tag, String(j.get("error", ""))])
 	var t0 := int(s.deeds.chronicle_tick())
 	s.deeds.advance_days(1)
-	_ok(int(s.deeds.chronicle_tick()) >= t0 + 1440, "%s: a day passes in the loaded world (%d -> %d)" % [tag, t0, int(s.deeds.chronicle_tick())])
+	_ok(int(s.deeds.chronicle_tick()) / 1440 == t0 / 1440 + 1, "%s: a day passes in the loaded world (%d -> %d)" % [tag, t0, int(s.deeds.chronicle_tick())])
 	var p := _tmp.path_join("resave/%s.rlmsav" % tag.replace(" ", "").replace("/", "_"))
 	DirAccess.make_dir_recursive_absolute(p.get_base_dir())
 	var sv := s.save_valley(p)

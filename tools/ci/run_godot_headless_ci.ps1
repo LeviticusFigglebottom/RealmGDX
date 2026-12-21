@@ -128,6 +128,8 @@ $godotSuites = @(
     # Lane b-pad: every slice page by gamepad and by keyboard alone in the live valley (InputEvents; ~2 min), and the
     # P5 character creator's pages.
     @{ Name = "test_pad_pages"; Script = "res://scenes/valley/tests/test_pad_pages.gd" },
+    # B9 (cloud T): every Title screen, New Journey page, Settings tab, the creator, the Mod Manager and all Realm Ledger pages fully d-pad reachable; B closes.
+    @{ Name = "test_pad_reach_all_screens"; Script = "res://tests/ui/test_pad_reach_all_screens.gd" },
     @{ Name = "test_pad_creator"; Script = "res://scenes/menu/tests/test_pad_creator.gd" },
     @{ Name = "test_windup_pose_face"; Script = "res://rig/tests/test_windup_pose_face.gd" },
     @{ Name = "test_combat_feedback_vfx"; Script = "res://combat/vfx/tests/test_combat_feedback_vfx.gd" },
@@ -312,6 +314,10 @@ $godotSuites = @(
     @{ Name = "test_qa_first_hour_and_save_fuzz_bot"; Script = "res://tests/qa/test_qa_first_hour_and_save_fuzz_bot.gd" },
     # G-36 100-year save-at-scale budget, bit-flip CRC corruption recovery, ironman lock & legacy Format-2 migration.
     @{ Name = "test_save_scale_recovery_and_migration"; Script = "res://tests/saves/test_save_scale_recovery_and_migration.gd" },
+    # B9 (cloud T): every released save format (proto-0.1 .. playtest-2026-12-18) refused with a reason or loaded and played on.
+    @{ Name = "test_save_released_formats"; Script = "res://tests/saves/test_save_released_formats.gd" },
+    # B9 (cloud T): no string-table key leaks to the player in a live 2-slot session, both themes, ids built at run time.
+    @{ Name = "test_l10n_runtime_leak_audit"; Script = "res://tests/l10n/test_l10n_runtime_leak_audit.gd" },
     # Track 2 / Track 5 pure-backend headless coverage (start.place, SiteDungeonSave+Roster, G-35 l10n packs, M12 132-structure planner, M13 SDK scaffold).
     @{ Name = "test_settlement_start"; Script = "res://world/settlement/tests/test_settlement_start.gd" },
     @{ Name = "test_valley_site_dungeons_live_backend"; Script = "res://tests/world/test_valley_site_dungeons_live_backend.gd" },
