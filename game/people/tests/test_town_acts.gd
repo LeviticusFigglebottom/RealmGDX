@@ -8,7 +8,8 @@ extends SceneTree
 ##   TA2  the drawn residents (ResidentScheduleTable `town_acts` in data/ai/belorgard_residents.json): minutes per
 ##        zone and activity over an ordinary and a market day move the right way (siege: the market thins and people
 ##        stay in; fire: a crowd at the burning home; ruins: rebuilding it; famine and hunger: a queue at the granary
-##        and quarrels on the square; plenty: the Flagon's tables fill of an evening); the watch keeps its posts
+##        and quarrels on the square; plenty: the market fills by day, the Flagon's tables of an evening); the watch
+##        keeps its posts
 ##   TA3  a calm town is unchanged: the store's schedules hour by hour match the same week scored with the town
 ##        terms stripped from the data; the table's plans match the base schedule minute by minute, and reasons no
 ##        rule names (war, unrest, want) change nothing
@@ -209,7 +210,7 @@ static func _min(run: Dictionary, kind: String, key: String) -> int:
 
 static func _judge_table(reason: String, calm: Dictionary, run: Dictionary) -> Array:
 	var bad: Array = []
-	if run.guards != calm.guards:
+	if run.guards != calm.guards:      # the watch (not_roles guard) is never moved
 		bad.append("the watch left its posts")
 	match reason:
 		"siege":
@@ -230,8 +231,10 @@ static func _judge_table(reason: String, calm: Dictionary, run: Dictionary) -> A
 			if _min(run, "act", "quarrelling") < q / 3:
 				bad.append("quarrelling %d min < %d" % [_min(run, "act", "quarrelling"), q / 3])
 		"plenty":
-			if _min(run, "act", "seated_drinking") < _min(calm, "act", "seated_drinking") + 300:
-				bad.append("Flagon tables +%d min < 300" % (_min(run, "act", "seated_drinking") - _min(calm, "act", "seated_drinking")))
+			if _min(run, "act", "seated_drinking") < _min(calm, "act", "seated_drinking") + 600:
+				bad.append("Flagon tables +%d min < 600" % (_min(run, "act", "seated_drinking") - _min(calm, "act", "seated_drinking")))
+			if _min(run, "act", "browsing") < _min(calm, "act", "browsing") + 300:
+				bad.append("browsing +%d min < 300" % (_min(run, "act", "browsing") - _min(calm, "act", "browsing")))
 	return bad
 
 

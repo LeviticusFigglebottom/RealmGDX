@@ -175,8 +175,8 @@ func current_town_reasons() -> Array:
 ## The crisis layer (town_acts in belorgard_residents.json): for each reason the town feels, worst first, the first rule
 ## of that reason whose window holds `m` and whose `when` lists the person's planned activity takes a fixed share of the
 ## people (share_pm per mille, one counter draw per person and rule: the same people every day, no state) to the rule's
-## zone and activity. The ruin rules carry `lot`, the burned home they gather at. Guards and the away are never in a
-## `when` list, so the watch and the levy keep their posts.
+## zone and activity; a rule's `not_roles` (the watch, children) are never taken. The ruin rules (`at_ruin`) carry
+## `lot`, the burned home they gather at. Away residents (the levy) never reach here.
 func _town_act(person: Dictionary, res: Dictionary, reasons: Array, m: int) -> Dictionary:
 	var act := String(res.get("activity", ""))
 	for r_v: Variant in reasons:

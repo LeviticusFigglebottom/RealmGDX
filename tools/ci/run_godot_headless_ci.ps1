@@ -200,6 +200,8 @@ $godotSuites = @(
     @{ Name = "test_valley_vitality"; Script = "res://tests/world/test_valley_vitality.gd" },
     @{ Name = "test_ruler_war"; Script = "res://world/realm/tests/test_ruler_war.gd" },
     @{ Name = "test_valley_town_crisis"; Script = "res://scenes/valley/tests/test_valley_town_crisis.gd" },
+    # The people act on the crisis (TownPressure reasons): activities.json `town` scoring and the residents' town_acts.
+    @{ Name = "test_town_acts"; Script = "res://people/tests/test_town_acts.gd" },
     @{ Name = "test_takeover_anyone"; Script = "res://tests/slice_ws1/test_takeover_anyone.gd" },
     @{ Name = "test_journey_experiences"; Script = "res://tests/slice_ws1/test_journey_experiences.gd" },
     @{ Name = "test_creator_pregens"; Script = "res://people/creator/tests/test_creator_pregens.gd" },
