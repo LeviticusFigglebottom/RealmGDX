@@ -58,6 +58,7 @@ var session: Object:
 		_session_ref = weakref(v) if v != null else null
 var _session_ref: WeakRef = null
 var _slots: Dictionary = {}      # slot -> state (see _st)
+var _hue: Dictionary = {}        # slot -> [{guard, ev, teller}] cries not yet carried to the watch (not saved: seconds)
 
 
 # ------------------------------------------------------------------ registry
@@ -237,8 +238,24 @@ func on_deed(slot: int, rec: Dictionary, observers: Array) -> void:
 	post_bounty(slot, ev)
 	var guard := _nearest_guard(observers, rec.get("pos", Vector3.ZERO) as Vector3, int(rec.get("agent", 0)))
 	if guard != "":
-		deeds().call(&"_tell", guard, ev, int(wit[0]))
+		# The cry is carried to the guard by the walked town (ValleyLawLife's frame calls raise_hue): a headless
+		# session without bodies keeps the old chain (the nightly report).
+		if not _hue.has(slot):
+			_hue[slot] = []
+		(_hue[slot] as Array).append({"guard": guard, "ev": ev, "teller": int(wit[0])})
 		rec["hue_and_cry"] = guard
+
+
+## The hue and cry of named crimes reaches the guards called (once each). Returns how many were told.
+func raise_hue(slot: int) -> int:
+	var q: Array = _hue.get(slot, [])
+	if q.is_empty():
+		return 0
+	_hue.erase(slot)
+	var d := deeds()
+	for h: Dictionary in q:
+		d.call(&"_tell", String(h.guard), int(h.ev), int(h.teller))
+	return q.size()
 
 
 func _nearest_guard(observers: Array, at: Vector3, agent: int) -> String:
@@ -273,8 +290,8 @@ func post_bounty(slot: int, ev: int) -> int:
 	var dk := int(e.get("deed_kind", -1))
 	if dk >= 0 and dk < E.DEED_KINDS.size():
 		kname = String(E.DEED_KINDS[dk])
-	var fine := clampi(int(deeds().dialogue.call(&"arrest_fine", ev)), FINE_MIN_CP, FINE_MAX_CP)
-	var add := mini(fine, maxi(0, BOUNTY_CAP_CP - int(c.trials.bounty_by_slot.get(slot, 0))))
+	# Each crime carries its own fine (and wears off on its own); the slot's total is held at the cap.
+	var add := clampi(int(deeds().dialogue.call(&"arrest_fine", ev)), FINE_MIN_CP, FINE_MAX_CP)
 	var wids: Array = []
 	for id: int in s.persons.keys():
 		if not s.is_player(id) and int(s.info_row(id, ev).get("hops", -1)) == 0:
@@ -287,6 +304,7 @@ func post_bounty(slot: int, ev: int) -> int:
 	if not bool(r.get("ok", false)):
 		return -1
 	(st["crimes"] as Dictionary)[str(int((r["crime"] as Dictionary)["crime_id"]))] = ev
+	c.trials.bounty_by_slot[slot] = mini(int(c.trials.bounty_by_slot.get(slot, 0)), BOUNTY_CAP_CP)
 	return add
 
 

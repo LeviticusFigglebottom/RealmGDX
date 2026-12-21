@@ -412,6 +412,7 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 		return
 	var slot := int(lv.get(&"local_slot"))
 	_t += dt
+	lw.raise_hue(slot)
 	if lw.serving(slot):
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)

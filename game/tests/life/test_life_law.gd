@@ -23,7 +23,8 @@ extends SceneTree
 ##   LW18 the fence buys the later stolen goods
 ##   LW19 the assize: plead guilty, witnesses counted, a verdict, the charges and warrant closed, a bounded fine or
 ##        a sentence in the cell
-##   LW20 zero script errors and zero orphan nodes
+##   LW21 a night later the syndicate's heat has fallen back toward its floor (the loop to the mean)
+##   LW20 zero script errors and zero orphan nodes (checked last)
 ##   godot --headless --path game --script res://tests/life/test_life_law.gd
 
 const LJ := preload("res://tests/life/life_journey.gd")
@@ -394,6 +395,16 @@ func _run() -> void:
 		"prompt '%s' verdict=%s eyewitnesses=%d hearsay=%d bounty %d->%d fine=%d serving=%s" % [p19, verdict, int(sc.get("direct_eyewitnesses", 0)),
 			int(sc.get("hearsay_witnesses", 0)), b19, law().bounty(slot), fine, str(law().serving(slot))])
 	print("  law: %s" % str(law().slot_state(slot)).left(400))
+
+	# ---- LW21: the loop back to the mean: a night later the syndicate's heat has fallen back ----
+	if law().serving(slot):
+		await _walk_use(life().places(v).cell, 0.0)
+		await _press_card("wait_out")
+	var h21 := law().heat()
+	await _rest()
+	await _frames(4)
+	_gate("LW21", law().heat() < h21 and law().heat() >= float(ValleyLaw.HEAT_FLOOR[ValleyLaw.SYNDICATE]),
+		"a night later the syndicate's heat falls back toward where it started", "%.2f -> %.2f" % [h21, law().heat()])
 	await _end(j, base_orphans)
 
 

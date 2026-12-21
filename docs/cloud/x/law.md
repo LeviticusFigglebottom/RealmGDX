@@ -11,7 +11,7 @@ interact key through `ValleyLife`).
 | What | Before | After |
 | --- | --- | --- |
 | Theft at a stall | coin from the keeper, witnessed | the same, and the stall's wares go in the pack **marked stolen** (`UnderworldSim.register_item`, `stolen = true`) |
-| Witnesses | `CrimeWitness` sight line | the same; a **named** witnessed crime posts a **bounty** (`TrialSim.record_crime`, the watch's own fine clamped 10..40) and the first witness raises the **hue and cry** to the nearest guard within 40 m (he takes the warrant on the watch's next hour) |
+| Witnesses | `CrimeWitness` sight line | the same; a **named** witnessed crime posts a **bounty** (`TrialSim.record_crime`, the watch's own fine clamped 10..40) and the first witness raises the **hue and cry** to the nearest guard within 40 m (he takes the warrant on the watch's next hour; carried by the walked town's frame, so a headless session keeps the old nightly-report chain) |
 | Disguise | a Ledger button with no effect | **bought from the fence** (150 coppers), put on and taken off in the alley behind the Flagon. A disguised crime is witnessed but **not identified** unless a witness stands within 2.5 m (`CrimeWitness.identifying`, no roll); then it is seen through (`DisguiseSim.mark_blown`). While it holds, the guard with your warrant **does not come** unless he walks within 2.5 m. Each crime wears it 0.25 (DisguiseSim integrity); at the model's torn line (0.45) it is thrown away: two crimes per disguise |
 | Fence | router ops only | **the hooded man behind the Sunken Flagon**, 19:00 to 05:00 (by day the alley is empty; "wait in the alley until dark"). Buys stolen goods at his cut (`UnderworldSim.sell_to_fence`), sells the disguise, gives the syndicate's job |
 | Honest stalls | - | a stall card offers "Offer the goods in your pack"; stolen wares are **refused** (`sell_to_legal_merchant`, `stolen_goods_rejected`) |
@@ -25,7 +25,7 @@ interact key through `ValleyLife`).
 - **Mean: nobody is wanted.** Every open crime's bounty wears off 6 coppers a game day (`TrialSim.decay_bounties`);
   at 0 the crime is let go and its warrant closes (`PeopleSim._close_warrant`), so the guard goes back to his rounds.
 - **Bounded fines and bounties.** One crime's bounty is the watch's fine (`DialogueService.arrest_fine`) clamped to
-  10..40; a slot's bounty never passes 120 (`economy.price_band`'s default 4 x the base fine of 30); a court fine is
+  10..40 (each crime wears off on its own); a slot's total bounty is held at 120 (`economy.price_band`'s default 4 x the base fine of 30); a court fine is
   paid from the purse and never more than 120; an outlaw verdict's bounty is clamped to the same cap.
 - **Bounded sentences.** 4..48 hours; stocks 2 hours.
 - **Syndicate heat.** Every fence sale (+0.04) and job (+0.05) raises the Nightmarket Cutpurses' heat; it falls back
@@ -57,7 +57,34 @@ interact key through `ValleyLife`).
 
 ## Test
 
-`game/tests/life/test_life_law.gd` (registered in `tools/ci/run_godot_headless_ci.ps1`). RESULTS_PLACEHOLDER
+`game/tests/life/test_life_law.gd` (registered in `tools/ci/run_godot_headless_ci.ps1`), from New Journey by player
+commands only (walk, face, interact, card buttons, quick save / quick load); time passes by a night at the Flagon,
+waiting in the cell or the alley, and the living clock. **21/21** (LW0-LW20), exit 0, 0 script errors, 0 orphans
+(about 11 minutes headless on the shared box; it waits real seconds for the stalls to open and the guard to walk).
+
+| Gate | What | Result |
+| --- | --- | --- |
+| LW0 | New Journey boots with the law provider | PASS |
+| LW1 | a night at the Flagon runs the clock to 07:00 | PASS |
+| LW2 | a manned stall | PASS |
+| LW3 | theft witnessed and named: bounty 22, wares marked stolen, hue and cry to the captain | PASS |
+| LW4 | the guard walks up; the arrest card offers "Go quietly" | PASS (about 75 s) |
+| LW5 | the lock-up, 11 h, pack held, bounty 22 -> 0 | PASS |
+| LW6 | walking off puts you back in the cell | PASS |
+| LW7 | quick save / load mid-sentence keeps release tick and held goods | PASS |
+| LW8 | sitting it out (660 min) lets you out with the goods | PASS |
+| LW9 | the hooded man after dark | PASS |
+| LW10 | **planted fault**: disguise refused at 130 < 150, purse and disguise unchanged | PASS |
+| LW11 | the job: well drop, reward 20, heat 0.20 -> 0.25 | PASS |
+| LW12 | fence pays his quote (30) for the stolen goods | PASS |
+| LW13 | disguise bought (150) and worn | PASS |
+| LW14 | disguised theft with nobody within 2.5 m: not identified, no bounty, no charge | PASS |
+| LW15 | an honest stall refuses the stolen wares (`stolen_goods_rejected`) | PASS |
+| LW16 | hood off in the alley; the next theft is named, bounty 22 | PASS |
+| LW17 | disguised again: the warrant stands, the guard does not come | PASS |
+| LW18 | the fence buys the later goods (+44) | PASS |
+| LW19 | the assize: plead guilty, 2 eyewitnesses, fined 25, bounty 22 -> 0, warrant closed | PASS |
+| LW20 | 0 script errors, 0 orphan nodes | PASS |
 
 ## PC photo list (nothing here was rendered; any render would be `llvmpipe / NOT GPU-verified`)
 
