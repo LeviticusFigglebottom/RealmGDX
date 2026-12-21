@@ -4,10 +4,10 @@
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| all (merge of 1-4) | `claude/cloud-y-all` | `d47362e8` | merging (villains pending) | see log | - |
+| all (merge of 1-4) | `claude/cloud-y-all` | `0f0ce289` | **READY** (fresh merge on `trial-stage3` `c416fbbc` + `cloud-x-reach` `e0cb6679`) | 8 Y suites 127/127 (director 35, villain_roll 18, places_data 8, nests 10, life_hook 5, encounters_journey 22, places_journey 13, villains_journey 16), 0 SCRIPT ERROR, 0 leaks; neighbours green: valley_extended_wiring_save 18/18, valley_vitality, valley_town_crisis, valley_deeds_live; data_tools 70/70; overhaul 69/69; theme_lint 0 T01 (13067 = baseline); raw_rng 0; input strict 0; l10n strict 0/0; save_audit OK; fork_drift fresh | Merge this one branch (it contains parts 1-4 and X's `ValleyLife` hook). No `chronicle/` change: no DLL rebuild. PC-lane edits: `game/ui/strings/en_ui.json` (+10 keys), `game/ui/models/atlas_travel_model.gd` (1 line). Shared edits: `valley_session.gd` (fast-travel roll, 3 subsystem lines), `town_pressure.gd` (`W_TYRANT` -20 term), `valley_deeds.gd` (4 lines), `valley_life.gd` (3 providers). Photo lists: `docs/cloud/y/ENCOUNTERS.md`, `VILLAINS.md`, `PLACES.md` (llvmpipe / NOT GPU-verified: no frames taken) |
 | 0 reach audit | `claude/cloud-y-encounters` | `f05eff86` | done | - | `docs/cloud/y/REACH.md` |
 | 1 road and wild encounters | `claude/cloud-y-encounters` | `5bdd7fb2` | done on its branch | `test_wild_director` 35/35, `test_wild_encounters_journey` 22/22, data_tools 70/70, overhaul OK, lints 0 | `docs/cloud/y/ENCOUNTERS.md` photo list (5 shots: mill road afternoon (-95,15)->(-200,48), highroad morning, farmland junction (88,-6) after 20:00 ghost, deepwood trail dusk, a fight mid-swing). PC-lane edits: `game/ui/strings/en_ui.json` (+10 `atlas.encounter.*`), `game/ui/models/atlas_travel_model.gd` (1 line: warning tone). `valley_session.gd`: fast-travel roll uses the director; `WildEncounterLog` subsystem line |
-| 2 villains | `claude/cloud-y-villains` | - | in progress | - | - |
+| 2 villains | `claude/cloud-y-villains` | `6d88c2ad` | done on its branch | `test_villain_roll` 18/18, `test_villains_journey` 16/16, data_tools/overhaul green, lints 0 | `docs/cloud/y/VILLAINS.md` photo list (wanted post (9.5,-22.5) noon, chief's lookout (-66,156) late afternoon, lookout fight, tyrant patrol (46,-5) morning, resistance contact (-30,3.5) dusk, cult hollow (12,-148) night on seed 11; tyrant needs seed 13) |
 | 3 places outside towns | `claude/cloud-y-places` | `f25cf55e` | done on its branch (not yet merged with parts 1-2) | `test_wild_places_data` 8/8, `test_wild_places_journey` 13/13 (re-run by the lead), data_tools 70/70, overhaul OK, lints 0 | `docs/cloud/y/PLACES.md` photo list (10 shots: shrine (88,-14) at 18:00, stones (136,145) at dusk, falls, Stag Hollow at dawn, wolf den at dusk, gibbet and altar at night, crag camp, map pin, a marker post at 30 m); placeholder marker posts only. No PC-lane edits; one line in `valley_session.gd` (`WildPlacesStore` subsystem) |
 | 4 hunting grounds and nests | `claude/cloud-y-places` | `f25cf55e` | done on its branch | `test_wild_nests` 10/10 | see part 3 |
 
@@ -47,3 +47,21 @@
 - **2026-12-22 ~00:05 UTC:** `claude/cloud-y-all` = encounters + places (conflicts only in the one-line lists:
   `valley_life.gd` register_all, CI rows, `registries.json`). Added `looters` and `cultists` kinds (hook-only) so the
   places provider's hooks are staged instead of dropped. `test_wild_director` 35/35 on the merge.
+- **2026-12-22 ~00:50 UTC:** Part 2 done on `claude/cloud-y-villains` (`6d88c2ad`). Villains are real Chronicle people cast by
+  named rules (tyrant: the valley realm's cruel or greedy ruler or one over a restless town; usurper: the crisis
+  claimant or an ambitious noble; bandit chief / robber baron bound to the nearest Chronicle lair; cult leader: a
+  pious, dishonest, ambitious priest), at most 3 live. Followers grow logistically; success builds the realm's heat,
+  which fades and eats into the band (mean about 0.385 of the cap, measured 0.351); fall below 10% or on death; a
+  45-day vacuum, then someone new. Met at a wanted post by the notice board, the chief's lookout on the switchback,
+  a cult hollow, the tyrant's patrol on the highroad and a resistance contact; expose (needs evidence from
+  encounters), bounty, ransom, pay, join (a price on your head), seize, challenge (a real fighter; the kill is the
+  Chronicle's bandit-captain deed and the person dies there). Tyrant fear enters `TownPressure` (-20). Overthrow uses
+  R's plot desk when present, else a bounded abstract rising that records a defeat deed but does not depose in the
+  Chronicle (R's job). Grudges send highwaymen through the encounter director with the chief's name.
+  Notes for others: R: overthrow defers to `session.plot_desk()`; the Chronicle's lairs have `occupant: ""` in
+  old_empire, so sect sanctums and raider holds are not told apart. P: tyrant fear has reason key `tyrant` for barks.
+- **2026-12-22 ~01:15 UTC:** `claude/cloud-y-all` (`0f0ce289`) = parts 1-4 merged: **READY**. Gates in the Now table, all run
+  on this merge. REACH "after" table and the merged species order for the PC monsters lane in `docs/cloud/y/REACH.md`:
+  wolf, dire_boar, black_dog, barrow_wight, red_deer, werewolf, draugr, then rabbit, wildfowl, crow_murder, carrion_hound.
+  Next (not started): Y places and encounters in the region's country (`REALM_REGION=1`), saving the live road
+  encounter, beast bodies once a spawner outside the PC-owned combat file exists.
