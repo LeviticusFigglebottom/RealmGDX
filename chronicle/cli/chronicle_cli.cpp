@@ -55,6 +55,7 @@ void usage() {
                          "  [--animals [all|wild|<settlement>|<animal_id>]] [--prices <settlement|all>] [--caravans]\n"
                          "  [--situations [open|all|<settlement>]] [--situations-all] [--why <event_id>]\n"
                          "  [--sites [all|dungeon|lair|ruin|shrine|battlefield|mass_grave|plague_pit|landmark]] [--poi-events]\n"
+                         "  [--realms-every]  at every decade print one line of each realm's settlements (tools/world_vitality Rise table)\n"
                          "  [--stream-scale <stream id, e.g. 0x0903>]  print the stream's chance/spread scale after worldgen and exit\n"
                          "  settlement: numeric id | 0x hex id | s<N> (serial) | hamlet (lowest-id tier-0 settlement at the end) | all\n"
                          "  entity: numeric id | 0x hex id | ruler | rulerN (ruler of realm #N)\n"
@@ -314,6 +315,7 @@ int main(int argc, char** argv) {
     bool show_animals = false, show_caravans = false, show_situations = false, situations_all = false;
     bool show_sites = false, show_poi_events = false;
     u64 why_ev = 0;
+    bool realms_every = false;                                // --realms-every: one "realms at year" line per decade
     i64 stream_scale = -1;                                    // --stream-scale <stream id>: print its 13.3 scales and exit
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -370,6 +372,7 @@ int main(int argc, char** argv) {
             else sites_ref = "all";
         }
         else if (a == "--poi-events") show_poi_events = true;
+        else if (a == "--realms-every") realms_every = true;
         else if (a == "--stream-scale") stream_scale = (i64)std::strtoll(next().c_str(), nullptr, 0);
         else { usage(); return 2; }
     }
@@ -483,6 +486,16 @@ int main(int argc, char** argv) {
         flush_events(c);
         print_trace(c);
         if (hash) std::printf("%s\n", hash_line(c).c_str());
+        if (realms_every) {
+            // A per-decade view of who holds how many settlements, read by world_vitality.py's per-realm rise measure
+            // (names joined by '|'; a realm with no settlement is left out). Output only: the sim is untouched.
+            const World& cw = c.world();
+            std::printf("realms at year %lld:", (long long)year_of(cw.tick));
+            for (auto& f : cw.factions)
+                if ((f.flags & FF_ALIVE) && !f.settlements.empty())
+                    std::printf(" %s=%zu|", theme::realm_name(cw, f.id).c_str(), f.settlements.size());
+            std::printf("\n");
+        }
         if (delta_year >= 0 && year_of(c.world().tick) == delta_year) delta_base = c.save_bytes();
         auto it = save_at.find(year_of(c.world().tick));
         if (it != save_at.end()) {

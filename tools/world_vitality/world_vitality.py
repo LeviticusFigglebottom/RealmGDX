@@ -98,6 +98,7 @@ _RE_HEAD = re.compile(r"population (\d+), notables (\d+).*?events (\d+): wars (\
 # counts of those turns (cumulative to the run's year) feed the "Rise and fall" table.
 _RE_TURNS = re.compile(r"mutinies (\d+) \(recognised (\d+)\), captures (\d+).*?annexations (\d+).*?plots revealed (\d+).*?famines (\d+), fires (\d+) \(great \d+, rebuilt (\d+), sacks (\d+)\)")
 _RE_PRICE = re.compile(r"^\s*\[\d+\]\s+(\S+)\s+\([^)]+\)\s+base=([\d.]+)\s+price=([\d.]+)\s")
+_RE_DECADE = re.compile(r"^realms at year (\d+):(.*)$")
 _RE_REALM = re.compile(r"^\s{2}(.+?)\s{2,}settlements\s+(\d+)\s+pop\s+(\d+).*?ruler\s+(.+?)\s*$")
 
 
@@ -111,13 +112,24 @@ def run_cli(cli: str, root: str, preset: str, seed: int, years: int, probe: str 
         cmd += ["--set", kv]
     if probe:
         cmd += PROBES[probe]
+    else:
+        cmd += ["--realms-every"]       # per-decade realm sizes for the per-realm rise measure (output only)
     cp = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     if cp.returncode != 0 or "--- summary at year" not in cp.stdout:
         raise RuntimeError("chronicle_cli failed (%d): %s" % (cp.returncode, " ".join(cmd)))
     out = cp.stdout
-    rec = {"pop": 0, "events": 0, "wars": 0, "fallen": 0, "successions": 0, "realms": {}, "rulers": {}}
+    rec = {"pop": 0, "events": 0, "wars": 0, "fallen": 0, "successions": 0, "realms": {}, "rulers": {}, "decades": {}}
     pairs = glut = towns_tools = floor_tools = 0
     for ln in out.splitlines():
+        dm = _RE_DECADE.match(ln)
+        if dm:
+            sizes = {}
+            for part in dm[2].split("|"):
+                name, eq, n = part.strip().rpartition("=")
+                if eq and name:
+                    sizes[name] = sizes.get(name, 0) + int(n)
+            rec["decades"][int(dm[1])] = sizes
+            continue
         pm = _RE_PRICE.match(ln)
         if pm:
             ratio = float(pm[3]) / max(1e-9, float(pm[2]))
@@ -164,6 +176,52 @@ def map_move(a: dict, b: dict) -> float:
     return 0.5 * sum(abs(a["realms"].get(n, 0) / ta - b["realms"].get(n, 0) / tb) for n in names)
 
 
+# Per-realm rise (2026-12-21, cloud R). The world-level "One rose" column reads only the world's top share at the
+# checkpoints, so it cannot fire when the realm that rises replaces a larger one (a 3-realm world, or an old empire
+# whose provinces take over). The per-realm measure follows each realm by name through every decade of the run
+# (chronicle_cli --realms-every, the same run as the year-300 checkpoint, so no extra simulation): a realm ROSE when it
+# held settlements but under RISE_FROM of all held settlements at some decade and over RISE_TO at RISE_HOLD
+# consecutive later decades (dominance held for at least ten years, so a one-decade flash does not count). Denser
+# checkpoints (every decade instead of 10/50/100/200/300) are used for this table only; they see a rise that peaks
+# and falls between two checkpoints, which is still a rise the world lived through.
+#   "Rose to the top" is the looser reading: under RISE_FROM at some decade, later the single largest realm (also
+# for RISE_HOLD decades running).
+# A preset has ENOUGH REALMS for the rise target when its median realm count at year 10 is at least RISE_MIN_REALMS:
+# with four or more realms an even split gives each at most a quarter, so "under a quarter" is an ordinary realm and
+# "over 0.4" is a real climb to dominance; with three, an even split is a third and a realm under a quarter is already
+# a marked underdog that has to more than double against only two rivals (reported, not held to the target).
+RISE_FROM = 0.25
+RISE_TO = 0.4
+RISE_HOLD = 2
+RISE_MIN_REALMS = 4
+RISE_TARGET = (0.25, 0.5)        # owner's brief: a rise in roughly a quarter to a half of runs
+
+
+def realm_rises(decades: dict, hold: int = RISE_HOLD) -> tuple:
+    """(rose, rose_to_top, names that rose) for one run's {year: {realm: settlements}}; the later share must hold for
+    `hold` consecutive decades."""
+    years = sorted(decades, key=int)
+    shares = []
+    for y in years:
+        tot = sum(decades[y].values()) or 1
+        shares.append({n: c / tot for n, c in decades[y].items() if c > 0})
+    rose, top, names = False, False, []
+    for i, sh in enumerate(shares):
+        for n, v in sh.items():
+            if v >= RISE_FROM:
+                continue
+            later = shares[i + 1:]
+            if any(all(s.get(n, 0.0) > RISE_TO for s in later[k:k + hold]) and k + hold <= len(later) for k in range(len(later))):
+                rose = True
+                if n not in names:
+                    names.append(n)
+            def _top(s: dict) -> bool:
+                return bool(s) and s.get(n, 0.0) == max(s.values()) and sum(1 for x in s.values() if x == s.get(n, 0.0)) == 1
+            if any(all(_top(s) for s in later[k:k + hold]) and k + hold <= len(later) for k in range(len(later))):
+                top = True
+    return rose, top, names
+
+
 def rise_and_fall(report: dict, presets: list, cps: list) -> list:
     """Owner direction 2026-12-21: the bands hold the long run, not every moment. Per preset over its seeds: how often a
     great realm broke (its share of towns fell by a quarter or more between two checkpoints), how often one rose (from
@@ -172,12 +230,14 @@ def rise_and_fall(report: dict, presets: list, cps: list) -> list:
     famines, fires and the share rebuilt."""
     out = ["", "## Rise and fall", "",
            "Seeds in which a great realm broke (share of towns down 0.25+ between checkpoints) / one rose (from under 0.25 to over 0.4); realm count swing (median of max - min); population swing (median of max / min); then by year %d, the median run's wars, realms fallen, towns captured, breakaway realms, successions, plots revealed, famines, fires and the share of fire-burned streets rebuilt." % cps[-1], "",
-           "| Preset | Great realm broke | One rose | Realm count swing | Pop swing | Wars | Realms fallen | Towns captured | Breakaways | Successions | Plots revealed | Famines | Fires (rebuilt) |",
-           "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+           "One rose (realm) follows each realm by name through every decade: it held settlements but under %.2f of them at some decade and over %.2f at %d decades running later; rose to the top: under %.2f, later the single largest realm (%d decades running). Presets with enough realms (median realms at year %d >= %d) aim for a rise in %d%% to %d%% of runs (`world_vitality.py` RISE_*)." % (RISE_FROM, RISE_TO, RISE_HOLD, RISE_FROM, RISE_HOLD, cps[0], RISE_MIN_REALMS, RISE_TARGET[0] * 100, RISE_TARGET[1] * 100), "",
+           "| Preset | Great realm broke | One rose | One rose (realm) | Rose to the top | Enough realms | Realm count swing | Pop swing | Wars | Realms fallen | Towns captured | Breakaways | Successions | Plots revealed | Famines | Fires (rebuilt) |",
+           "| --- | ---: | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for p in presets:
         rows = report[p]
         seeds = sorted({r["seed"] for r in rows})
-        broke = rose = 0
+        broke = rose = rrose = rtop = 0
+        have_dec = False
         swings, pops = [], []
         for s in seeds:
             rs = sorted((r for r in rows if r["seed"] == s), key=lambda r: r["year"])
@@ -186,6 +246,12 @@ def rise_and_fall(report: dict, presets: list, cps: list) -> list:
                 broke += 1
             if any(tops[i] < 0.25 and tops[j] > 0.4 for i in range(len(tops)) for j in range(i + 1, len(tops))):
                 rose += 1
+            dec = rs[-1].get("decades") or {}
+            if dec:
+                have_dec = True
+                a_, b_, _ = realm_rises(dec)
+                rrose += a_
+                rtop += b_
             swings.append(max(r["realms"] for r in rs) - min(r["realms"] for r in rs))
             pops.append(max(r["pop"] for r in rs) / max(1, min(r["pop"] for r in rs)))
         last = [r for r in rows if r["year"] == cps[-1]]
@@ -197,8 +263,11 @@ def rise_and_fall(report: dict, presets: list, cps: list) -> list:
             return "%g" % statistics.median(v) if v else "-"
         fires = [r["turns"] for r in last if r.get("turns")]
         reb = ("%s (%.0f%%)" % (tmed("fires"), 100.0 * sum(t["rebuilt"] for t in fires) / max(1, sum(t["fires"] for t in fires)))) if fires else "-"
-        out.append("| `%s` | %d of %d | %d of %d | %g | %.2f | %s | %s | %s | %s | %s | %s | %s | %s |" % (
-            p, broke, len(seeds), rose, len(seeds), statistics.median(swings), statistics.median(pops),
+        first = [r["realms"] for r in rows if r["year"] == cps[0]]
+        enough = bool(first) and statistics.median(first) >= RISE_MIN_REALMS
+        out.append("| `%s` | %d of %d | %d of %d | %s | %s | %s | %g | %.2f | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+            p, broke, len(seeds), rose, len(seeds), ("%d of %d" % (rrose, len(seeds))) if have_dec else "-",
+            ("%d of %d" % (rtop, len(seeds))) if have_dec else "-", "yes" if enough else "no", statistics.median(swings), statistics.median(pops),
             med("wars"), med("fallen"), tmed("captures"), tmed("breakaways"), med("successions"), tmed("plots"), tmed("famines"), reb))
     return out
 
@@ -274,6 +343,8 @@ def main() -> int:
                        "glut_share": r["glut_share"], "tool_floor_share": r["tool_floor_share"],
                        "wars": r["wars"], "fallen": r["fallen"], "successions": r["successions"], "turns": r.get("turns", {}),
                        "realm_sizes": dict(r["realms"])}
+                if y == cps[-1]:
+                    row["decades"] = {str(k): v for k, v in r.get("decades", {}).items()}
                 if y >= 50 and not a.no_probes:
                     nuds = [res[(p, s, y, pr)] for pr in PROBES]
                     # the larger of the two causes' reach: who rules (people's lives diverge, as they should), the
