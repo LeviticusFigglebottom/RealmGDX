@@ -101,6 +101,8 @@ var _pending_min := 0              # game minutes the living clock moved since t
 var _clock: Node = null
 var _exert_sum: Dictionary = {}    # slot -> sum(exertion * dt)
 var _exert_t: Dictionary = {}      # slot -> sum(dt)
+var _work_min: Dictionary = {}     # slot -> game minutes of hard work since the last drain (lane N weave: note_work)
+var _work_sum: Dictionary = {}     # slot -> sum(exertion * minutes) of that work
 var _near_sick: Dictionary = {}    # slot -> true when near a sick resident since the last drain
 var _base_regen: Dictionary = {}   # slot -> the hero's own stamina regen before we touched it
 var _readout: Dictionary = {}      # slot -> last readout string
@@ -184,6 +186,8 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 			_clock.connect(&"chronicle_advanced", _on_clock_advanced)
 	_exert_sum.clear()
 	_exert_t.clear()
+	_work_min.clear()
+	_work_sum.clear()
 	_place_points()
 
 
@@ -257,6 +261,8 @@ func exertion_now(slot: int, a: RigActor) -> float:
 	var sst: Dictionary = s.swim.state_of(slot) if (s != null and s.swim != null) else {}
 	if bool(sst.get("swimming", false)):
 		return 2.2
+	if ValleyWeave.rowing(host, slot, a):  # lane N weave: pulling the oars is work
+		return ValleyWeave.row_exertion()
 	var fighting := a.fsm != null and a.fsm.is_attack()
 	var ce: Variant = host.get("combat_encounters")
 	if ce != null and is_instance_valid(ce) and (ce as Object).has_method(&"is_player_in_combat"):
@@ -319,6 +325,11 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 		return {"ok": true, "minutes": 0}
 	var t := float(_exert_t.get(slot, 0.0))
 	var ex := (float(_exert_sum.get(slot, 0.0)) / t) if t > 0.001 else 1.0
+	# lane N weave: the game minutes spent at hard work on the land count at that work's exertion
+	var wk := ValleyWeave.blend_exertion(ex, minutes, float(_work_min.get(slot, 0.0)), float(_work_sum.get(slot, 0.0)))
+	ex = wk[0]
+	_work_min[slot] = wk[1]
+	_work_sum[slot] = wk[2]
 	if resting:
 		ex = 0.4
 	last_exertion = ex
@@ -340,6 +351,15 @@ func drain_to_now(slot: int, resting: bool) -> Dictionary:
 			outbreak.caught_by[str(slot)] = int(outbreak.caught_by.get(str(slot), 0)) + 1
 	_after_drain(slot)
 	return {"ok": true, "minutes": minutes, "exertion": ex}
+
+
+## Lane N weave: `minutes` of the game clock were spent at work as hard as `exertion` (tilling, harvesting, quarrying,
+## hunting: ValleyWeave hears the land's work); the next drain counts those minutes at that exertion.
+func note_work(slot: int, exertion: float, minutes: float) -> void:
+	if not active() or minutes <= 0.0:
+		return
+	_work_min[slot] = float(_work_min.get(slot, 0.0)) + minutes
+	_work_sum[slot] = float(_work_sum.get(slot, 0.0)) + exertion * minutes
 
 
 func _after_drain(slot: int) -> void:

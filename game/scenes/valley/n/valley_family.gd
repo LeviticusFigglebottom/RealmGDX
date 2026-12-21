@@ -371,7 +371,12 @@ func on_new_day(slot: int, d: int) -> void:
 		child["person"] = _add_child_person(slot, child)
 	births += 1
 	var full := "%s %s" % [nm, String(live.get("surname", ""))]
-	_notice(slot, "event.Birth", word("notice_child") % [full, String(live.get("full_name", "")), String(sp.get("name", ""))])
+	var note := word("notice_child") % [full, String(live.get("full_name", "")), String(sp.get("name", ""))]
+	var hm := _home_node()
+	if hm != null and hm.has_method(&"child_notice"):  # lane N weave: born in the family's own house
+		var at_home := String(hm.call(&"child_notice", slot, full, String(live.get("full_name", "")), String(sp.get("name", ""))))
+		note = at_home if at_home != "" else note
+	_notice(slot, "event.Birth", note)
 	_toast(word("toast_child") % full)
 
 
@@ -410,6 +415,8 @@ func home_lot(slot: int) -> String:
 func home_label(slot: int) -> String:
 	var hm := _home_node()
 	if hm != null and hm.has_method(&"house_ready") and bool(hm.call(&"house_ready", slot)):
+		if hm.has_method(&"house_label") and String(hm.call(&"house_label", slot)) != "":
+			return String(hm.call(&"house_label", slot))  # lane N weave: the house by its plan ("your cottage")
 		return String(sec("home").get("house_label", "your house"))
 	return String(sec("home").get("label", "home"))
 
@@ -417,7 +424,7 @@ func home_label(slot: int) -> String:
 func _home_node() -> Node:
 	if host == null:
 		return null
-	for nm: String in ["ValleyHomestead", "ValleyHome"]:
+	for nm: String in ["ValleyWeave", "ValleyHomestead", "ValleyHome"]:  # lane N weave first: the finished homestead
 		var n := host.get_node_or_null(nm)
 		if n != null:
 			return n

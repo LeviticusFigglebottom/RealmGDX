@@ -1,0 +1,71 @@
+{
+  "schema": "realm-valley-weave/1",
+  "id": "valley_weave",
+  "version": 1,
+  "doc": "Lane N weave (docs/cloud/n/reach/weave.md): where the lane's parts answer each other and the living world. The family lives in the player's finished homestead; residents near the player remark once a day per kind on the player's livelihoods (a catch, a harvest, a hunt, a glut at the market, a boat, war gear for the horse, the shop); hard work on the land and rowing count as exertion for player.needs = full. Words the player reads and the bounds; theme words live here, not in code.",
+  "home": {
+    "lot_prefix": "homestead_",
+    "seat_side_m": 1.5,
+    "doc": "The finished house becomes a home lot the residents' routines can walk to (BelorgardPlaces.homes); the spouse and children live there instead of the Flagon."
+  },
+  "remark": {
+    "reach_m": 6.0,
+    "every_s": 20.0,
+    "max_per_day": 6,
+    "fresh_days": 1,
+    "order": ["catch", "harvest", "hunt", "glut", "shop", "boat", "gear"],
+    "standing": ["shop", "boat", "gear"],
+    "doc": "A resident out and about within reach_m of the player says one line about the first kind in order that is due: an event kind (catch, harvest, hunt, glut) for fresh_days after it happened, a standing kind (shop, boat, gear) while the player has it. Each kind at most once a day per player, at most max_per_day lines a day, and every_s seconds between lines."
+  },
+  "work": {
+    "exertion": 2.0,
+    "row_exertion": 1.8,
+    "kinds": {
+      "till": ["field", "till_min"],
+      "harvest": ["field", "harvest_min"],
+      "dig": ["quarry", "dig_min"],
+      "hunt": ["hunt", "hunt_min"]
+    },
+    "doc": "Land work that tires the body (till, harvest, dig, hunt) counts as this exertion for the game minutes it took (the land's own minutes for it, data/ai/land.json); pulling the oars counts as row_exertion while the rower moves."
+  },
+  "words": {
+    "house_label": "your {plan}",
+    "moved_in_toast": "{spouse} carries the last bundle in. Your family lives in {house} now.",
+    "moved_in_notice": "{player} and {spouse} have made their home in {house} south of Belorgard.",
+    "child_home_notice": "A child, {child}, is born to {player} and {spouse} in {house}.",
+    "door_spouse": "{spouse} meets you at the door.",
+    "door_children": "{children} run out to meet you."
+  },
+  "remarks": {
+    "catch": [
+      "Saw you at the race with your rod. Something biting?",
+      "Fresh fish today, I hear. You've the knack.",
+      "That's a fine catch you landed."
+    ],
+    "harvest": [
+      "Your strip came in well. Good soil, that.",
+      "Saw you bringing in the harvest. Hard work, but worth it.",
+      "A full basket from your own field. Well done."
+    ],
+    "hunt": [
+      "Venison on your back again? The wood's been kind.",
+      "A clean shot, they say. You've a steady hand."
+    ],
+    "glut": [
+      "The buyer says the market's swimming in your goods. Prices are down.",
+      "You've flooded the square. Cheap for us, less for you!"
+    ],
+    "shop": [
+      "Your counter's the talk of the lane.",
+      "I'll stop by your shop tomorrow."
+    ],
+    "boat": [
+      "A boat of your own! Take me out on the pond some day.",
+      "Saw your skiff at the jetty. She looks sound."
+    ],
+    "gear": [
+      "That's proper war gear on your horse. Expecting trouble?",
+      "A war saddle! You'll be riding with the patrol next."
+    ]
+  }
+}

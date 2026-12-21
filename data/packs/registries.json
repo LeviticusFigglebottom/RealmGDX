@@ -3248,6 +3248,11 @@
      ]
     }
    ]
+  },
+  {
+   "id": "ai.valley_weave",
+   "match": "ai/valley_weave.json",
+   "collections": []
   }
  ]
 }

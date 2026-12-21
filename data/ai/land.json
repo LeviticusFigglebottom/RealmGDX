@@ -51,11 +51,22 @@
     "egg_per_hen": 1, "milk_per_goat": 1, "good": "meat_fish",
     "doc": "Fed animals give eggs (hens) and milk (goats) every day, kept for you up to keep_days; unfed, they give nothing. A day's feed is one measure of grain from your goods, or fodder bought from the farmer. Eggs and milk go to market as the market's food from animals (Meat & Fish)."
   },
+  "eat": {
+    "grain": {"nutrition": 30.0, "minutes": 20},
+    "meat_fish": {"nutrition": 40.0, "minutes": 20},
+    "doc": "Lane N weave: eating from your own goods through the land's eat path (the livelihoods' eat op, which player.needs = full takes off hunger): a measure of grain at the field, eggs, milk or meat at the pen."
+  },
   "market": {
     "glut_step_bp": 300, "glut_max_bp": 3000, "decay_per_day": 0.5, "notice_at_bp": 1200,
     "doc": "Each unit the player sells of a good lowers that good's price at Belorgard's market by glut_step_bp (never more than glut_max_bp below the price the Chronicle's board gives, and never outside economy.price_band). The glut halves each day, so the price comes back to the board's mean."
   },
   "lines": {
+    "eat_grain": "Eat a bowl of porridge from your grain",
+    "eat_meat_fish": "Cook and eat from your own eggs and meat",
+    "eat_hint": "A meal from your own goods, if you are hungry",
+    "ate_grain": "You boil a measure of your own grain into porridge and eat it.",
+    "ate_meat_fish": "You cook what your own animals and snares gave you and eat it hot.",
+    "nothing_to_eat": "You carry nothing of that to eat.",
     "field_unrented": "The farmer leans on his spade. \"That strip's to let, by the season. Twenty copper and the hoe's yours to use.\"",
     "field_empty": "Your strip lies bare and ready.",
     "field_untilled": "Last year's stubble stands in your strip. It wants turning before anything goes in.",

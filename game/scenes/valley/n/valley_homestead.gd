@@ -1132,6 +1132,8 @@ func card_spec(slot: int, kind: String) -> Dictionary:
 		sub = word("home_sub")
 		body = word("home_body", {"comfort": int(h.get("comfort_score", 0)),
 			"furnished": word("home_bare") if names.is_empty() else word("home_furnished", {"list": ", ".join(names)})})
+		var greet := ValleyWeave.door_greeting(host, slot)  # lane N weave: the family who live here meet you
+		body = (greet + " " + body) if greet != "" else body
 		choices = door_choices(slot)
 	else:
 		match phase(slot):

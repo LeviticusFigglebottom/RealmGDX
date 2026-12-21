@@ -35,6 +35,9 @@ const LAND_GOODS: Array[StringName] = [&"meat_fish", &"grain", &"cloth", &"stone
 ## RealmRng stream for this module's draws (the gather stream; keys keep the draws apart).
 const STREAM := RealmRng.STREAM_PLR_GATHER
 
+## Lane N weave: every choice made at a place, with its outcome (ValleyWeave hears the work, the catch, the sale).
+signal worked(slot: int, choice_id: String, result: Dictionary)
+
 var host: Node = null
 var world: ValleyWorld = null
 var visuals := true
@@ -773,6 +776,8 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 							"enabled": purse >= cost, "hint": "Ripe in about %d days with water" % int(cd["growth_days"])})
 					if choices.is_empty():
 						choices.append({"id": "none", "text": "Nothing will grow in this season", "enabled": false, "hint": ""})
+				if _goods(slot, &"grain") > 0:
+					choices.append(_eat_row(slot, &"grain"))  # lane N weave: eat your own grain
 		"fishing":
 			var fs := cfg("fishing")
 			facts.append({"k": "The pool", "v": _stock_word(stock("fishing"), int(fs.get("stock_max", 8)))})
@@ -838,6 +843,8 @@ func card_spec(slot: int, place_id: String) -> Dictionary:
 					choices.append({"id": "fodder", "text": "Buy fodder from the farmer and feed them (%d)" % fcp, "enabled": purse >= fcp, "hint": ""})
 			if int(rec["eggs"]) + int(rec["milk"]) > 0:
 				choices.append({"id": "collect", "text": "Collect %d eggs and %d milk" % [int(rec["eggs"]), int(rec["milk"])], "enabled": true, "hint": "For the market"})
+			if _goods(slot, &"meat_fish") > 0:
+				choices.append(_eat_row(slot, &"meat_fish"))  # lane N weave: eat your own eggs and meat
 		"buyer":
 			var s := _session()
 			for g: StringName in LAND_GOODS:
@@ -878,6 +885,12 @@ func _draw_int(slot: int, salt: int, lo: int, hi: int) -> int:
 
 ## Does `choice_id` at `place_id` for `slot` (what the card's button does). {ok, line, ...}.
 func choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
+	var out := _choose(slot, place_id, choice_id)
+	worked.emit(slot, choice_id, out)  # lane N weave: residents' remarks, work as exertion
+	return out
+
+
+func _choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 	_catch_up()
 	var rec := _ensure_slot(slot)
 	if choice_id.begins_with("buy:"):
@@ -972,6 +985,8 @@ func choose(slot: int, place_id: String, choice_id: String) -> Dictionary:
 			return {"ok": true, "qty": eggs + milk, "line": "You collect %d eggs and %d of milk for the market." % [eggs, milk]}
 	if choice_id.begins_with("sow:"):
 		return _sow(slot, choice_id.substr(4))
+	if choice_id.begins_with("eat:"):
+		return _eat_own(slot, StringName(choice_id.substr(4)))
 	if choice_id.begins_with("sell:"):
 		return _sell(slot, StringName(choice_id.substr(5)))
 	return {"ok": false, "line": ""}
@@ -1015,6 +1030,22 @@ func _sow(slot: int, crop_id: String) -> Dictionary:
 		return {"ok": false, "line": "The seed will not go in (%s)." % String(r.get("error", ""))}
 	pass_time(int(cfg("field").get("plant_min", 30)))
 	return {"ok": true, "line": "You sow the strip with %s. Keep it watered." % String((FarmingFishingSim.CROPS[crop_id] as Dictionary)["name"])}
+
+
+## Lane N weave: a meal from the slot's own goods (grain at the field; eggs, milk or meat at the pen) through the
+## same eat op as the fish on the bank (player.needs = full takes it off hunger).
+func _eat_own(slot: int, good: StringName) -> Dictionary:
+	var ec: Dictionary = cfg("eat").get(String(good), {})
+	if ec.is_empty() or _goods(slot, good) <= 0:
+		return {"ok": false, "line": line("nothing_to_eat")}
+	_give(slot, good, -1)
+	var r := _sim(slot, &"eat", {"nutrition": float(ec.get("nutrition", 30.0))})
+	pass_time(int(ec.get("minutes", 20)))
+	return {"ok": true, "ate": String(good), "hunger": float(r.get("hunger", -1.0)), "line": line("ate_" + String(good))}
+
+
+func _eat_row(slot: int, good: StringName) -> Dictionary:
+	return {"id": "eat:" + String(good), "text": line("eat_" + String(good)), "enabled": _goods(slot, good) > 0, "hint": line("eat_hint")}
 
 
 func _give_back(slot: int, cp: int) -> void:
