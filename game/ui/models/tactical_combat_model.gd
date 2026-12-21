@@ -238,6 +238,9 @@ func combat_stance_card() -> Dictionary:
 	var wname := t("tactical.combat.unarmed")
 	if c != null and wid != "" and c.weapons.has(wid):
 		wname = String((c.weapons[wid] as Dictionary).get("name", wid))
+	if wname.begins_with("wpn."):                    # "wpn.blade.arming": the core's id, until the weapon has a name
+		var parts := wname.split(".")
+		wname = (" ".join([parts[parts.size() - 1], parts[1]])).replace("_", " ").capitalize()
 	elif wid != "":
 		wname = wid.replace(".", " ").replace("_", " ").capitalize()
 

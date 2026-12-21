@@ -33,7 +33,7 @@ static func build(node_name: String, heading: String, lines: Array = [], opts: D
 	face.name = "Face"
 	face.theme_type_variation = &"SelectedCardPanel" if selected else &"CardPanel"
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # overhaul-ok: fills its own button, one card of a grid
 	face.modulate = Color.WHITE if selected else DIM
 	b.add_child(face)
 	var col := VBoxContainer.new()
@@ -79,7 +79,7 @@ static func build(node_name: String, heading: String, lines: Array = [], opts: D
 	var glow := Panel.new()
 	glow.name = "Glow"
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)   # overhaul-ok: fills its own button, one card of a grid
 	glow.add_theme_stylebox_override(&"panel", Art.slice("menu_gilt/line_glow", {"modulate": Color(1, 1, 1, 0.3)}))
 	glow.visible = false
 	b.add_child(glow)

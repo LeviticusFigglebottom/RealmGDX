@@ -157,7 +157,10 @@ static func build(card: Dictionary, th: Theme, material: String, text_scale: flo
 		i += 1
 
 	var reason := String(card.get("reason", "")).strip_edges()
-	if not bool(card.get("enabled", true)) and reason != "":
+	# "Can't afford" on the badge and "You can't afford that yet." under it say one thing.
+	var badge_words := String(st.get("word", "")).to_lower()
+	var said_already := badge_words.contains(" ") and reason.to_lower().contains(badge_words)
+	if not bool(card.get("enabled", true)) and reason != "" and not said_already:
 		var rl := Page.line(reason)
 		rl.name = "Reason"
 		rl.add_theme_font_size_override(&"font_size", Page.body_px(text_scale))

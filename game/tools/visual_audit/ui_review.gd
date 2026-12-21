@@ -269,6 +269,9 @@ func _world() -> void:
 		_launcher.enter_interior_veiled(RealmLauncher.FlagonDoorT.INTERIOR_ID)
 		await _arrived("inn")
 		await _shoot("h02_inn")
+		var inn := _launcher.active_world
+		await _open_each(inn, "InnHearthActivities", "list_stations", "open_activity", "close_activity", "i1_inn_activity", 3)
+		await _open_each(inn, "InnPatronTalesAndGear", "list_stations", "open_station", "close_station", "i2_inn_landmark", 3)
 	if _want("hamlet"):
 		_launcher.travel_to_realm("hamlet")
 		await _arrived("hamlet")
@@ -277,7 +280,7 @@ func _world() -> void:
 		await _open_each(w, "HamletActivityStations", "list_stations", "open_station", "close_modal", "d1_hamlet_station", 2)
 		await _open_each(w, "HamletLivingEvents", "list_events", "open_event", "close_modal", "d2_hamlet_event", 2)
 	if _want("dungeon"):
-		_launcher.travel_to_realm("dungeon")
+		_launcher.travel_to_realm("dungeon")          # run with --player-session (shoot script): the vault as a player meets it
 		await _arrived("dungeon")
 		await _shoot("h04_dungeon")
 		var d := _launcher.active_world
@@ -348,8 +351,7 @@ func _ledger(v: LivingValley) -> void:
 
 func _cards(v: LivingValley) -> void:
 	for c: Array in [["k1_codex", "action_open_codex", "action_close_codex"], ["k2_notice_board", "action_open_notice_board", "action_close_notice_board"],
-			["k3_atlas", "action_open_atlas", "action_close_atlas"], ["k4_map", "action_toggle_map", "action_toggle_map"],
-			["k5_worldline", "action_toggle_worldline_ledger", "action_toggle_worldline_ledger"], ["k6_chronicle_book", "action_toggle_book", "action_toggle_book"]]:
+			["k3_atlas", "action_open_atlas", "action_close_atlas"], ["k5_worldline", "action_toggle_worldline_ledger", "action_toggle_worldline_ledger"], ["k6_chronicle_book", "action_toggle_book", "action_toggle_book"]]:
 		v.call(String(c[1]))
 		await _seconds(0.6)
 		await _shoot(String(c[0]))

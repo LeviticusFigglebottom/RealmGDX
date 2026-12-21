@@ -680,7 +680,7 @@ func _bound_name(binder: InputBinder, act: String) -> String:
 	var names := PackedStringArray()
 	for k: Variant in (eff["keys"] as Array):
 		names.append(InputBinder.human_label(k))
-	return " / ".join(names)
+	return " / ".join(names).replace("BACKSLASH", "\\")      # the key as it is printed
 
 
 func card_beat() -> Dictionary:

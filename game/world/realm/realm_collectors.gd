@@ -872,7 +872,7 @@ func refugees_arrive(hid: String, tpl: String, from_sid: int, vars: Dictionary, 
 		"kin": kin, "arrive_tick": now, "leave_tick": now + maxi(1, int(rc.get("stay_days", 3))) * TICKS_PER_DAY, "left": false}
 	refugees.append(g)
 	var why := _fill(String((_texts().get("refugee_why", {}) as Dictionary).get(tpl, "war")), {"owner": String(g.owner)})
-	var walk := _fill(_line("refugees_walk"), {"names": _join(names), "road": _road_name(String(g.road)), "place": String(g.place)})
+	var walk := _fill(_line("refugees_walk" if names.size() > 1 else "refugees_walk_one"), {"names": _join(names), "road": _road_name(String(g.road)), "place": String(g.place)})
 	for slot: int in _slots_here():
 		_notify(slot, "event.Refugees", walk, now, 0.55)
 		for i in names.size():

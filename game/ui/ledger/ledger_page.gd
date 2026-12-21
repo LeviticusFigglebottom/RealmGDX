@@ -121,7 +121,8 @@ func refresh() -> void:
 		var sec: Dictionary = sec_v
 		var cards := _cards_of(sec)
 		var heading_key := String(sec.get("heading", ""))
-		if heading_key != "":
+		# A lone card that bears its section's own name does not need the name twice.
+		if heading_key != "" and not (cards.size() == 1 and String(cards[0].get("title", "")).to_lower() == _t(heading_key).to_lower()):
 			_list.add_child(_heading("Section%d" % si, _t(heading_key), si > 0))
 		if cards.is_empty():
 			var e := Label.new()
@@ -199,6 +200,16 @@ static func _shared_reason(cards: Array[Dictionary]) -> String:
 	return why
 
 
+static var _nought_re: RegEx = null
+
+
+## A part that only counts to nought: "You carry 0 loads of goods", "Bounty owed: 0", "You have dealings with 0 of 12".
+static func _nought() -> RegEx:
+	if _nought_re == null:
+		_nought_re = RegEx.create_from_string("^(?!.*[1-9]).*(?:^|\\s)0(?:\\s|$)|\\bwith 0 of \\d")
+	return _nought_re
+
+
 ## A card's lines as someone would write them down: what there is none of is left out ("0 pets", "Bounty owed: 0"),
 ## part by part where a line lists several things. A line that says nothing else goes.
 static func spoken(lines: Variant) -> Array:
@@ -209,7 +220,7 @@ static func spoken(lines: Variant) -> Array:
 		var kept := PackedStringArray()
 		for part: String in String(ln).split(" · ", false):
 			var p := part.strip_edges()
-			if p == "" or p.begins_with("0 ") or p.ends_with(": 0") or (p.ends_with(" 0") and p.split(" ").size() == 2):
+			if p == "" or p.begins_with("0 ") or _nought().search(p) != null:
 				continue
 			kept.append(p)
 		if not kept.is_empty():

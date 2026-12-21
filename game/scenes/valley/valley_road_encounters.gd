@@ -59,7 +59,7 @@ const ROAD_TALES: Array[Dictionary] = [
 	{
 		"id": "tale_hearthguard_oath",
 		"title": "Oath of the Twin Spears",
-		"note": "Since the Wolf-Winter, Belongard watchmen walk in pairs with kettle helms and road-lanterns so no traveller marches alone.",
+		"note": "Since the Wolf-Winter, Belorgard watchmen walk in pairs with kettle helms and road-lanterns so no traveller marches alone.",
 		"morale_gain": 9,
 	},
 	{
@@ -121,7 +121,7 @@ const ENCOUNTER_SPECS: Array[Dictionary] = [
 		"voxel": Vector3i(483, 37, 560),
 		"accent_hex": "#c9534b",
 		"trim_hex": "#3b475a",
-		"motto": "Twin spear-and-shield watchmen pacing the Belongard East Road against wolf packs & poachers.",
+		"motto": "Twin spear-and-shield watchmen pacing the Belorgard East Road against wolf packs & poachers.",
 		"actions": [
 			{
 				"id": "predator_threat_report",
@@ -279,7 +279,7 @@ func _seed_fallback_caravan_graph() -> void:
 	var s_specs := [
 		{"id": 1001, "name": "Belorgard", "x_m": 0, "z_m": 0, "tier": 2, "pop": 240, "owner": 1},
 		{"id": 1002, "name": "Redmere Ford", "x_m": 420, "z_m": 160, "tier": 2, "pop": 195, "owner": 1},
-		{"id": 1003, "name": "Belongard Keep", "x_m": -380, "z_m": 210, "tier": 3, "pop": 310, "owner": 2},
+		{"id": 1003, "name": "Belorgard Keep", "x_m": -380, "z_m": 210, "tier": 3, "pop": 310, "owner": 2},
 	]
 	for sd: Dictionary in s_specs:
 		var sid := int(sd["id"])
@@ -315,7 +315,7 @@ func _seed_fallback_mercenary_board() -> void:
 	if mercenary_sim.realms.is_empty():
 		mercenary_sim.realms[1] = {
 			"id": 1,
-			"name": "Belongard March",
+			"name": "Belorgard March",
 			"leader_name": "Warden Aldric",
 			"capital": 1001,
 			"wars": 1,
@@ -1132,7 +1132,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 			"heavy_lancers": 0,
 			"sappers": 0,
 			"initial_ration_days": 10,
-			"motto": "Lantern and Spear Keep Belongard Road",
+			"motto": "Lantern and Spear Keep Belorgard Road",
 		})
 		if bool(c_res.get("ok", false)):
 			comp_id = int(c_res["company_id"])
@@ -1406,7 +1406,7 @@ func _exec_salt_caravan_action(sid: int, slot_rec: Dictionary, act_id: String, _
 						rumour_sim.investigate_clue(sid, rumour_contract_id, cid_str)
 			else:
 				var fallback_leads := [
-					"Redmere Salt-Tariff Surge — East Road barrels fetching +18% beyond Belongard Ford.",
+					"Redmere Salt-Tariff Surge — East Road barrels fetching +18% beyond Belorgard Ford.",
 					"Timber Convoy Delayed — Wheelwrights paying premium silver for seasoned oak axles.",
 					"Grain Speculators Watching Belorgard — Tithe Granary prices tightening before harvest.",
 				]
@@ -1486,7 +1486,7 @@ func _exec_road_patrol_action(sid: int, slot_rec: Dictionary, act_id: String, _o
 			var raid_pct := int(bstate.get("road_raid_pressure", 0)) / 1000
 			var amb_pct := int(ambush.get("ambush_odds_milli", 0)) / 10
 			var risk_band := "HIGH" if raid_pct >= 55 else ("MODERATE" if raid_pct >= 25 else "LOW")
-			var detail := "Belongard Road Risk [%s]: %d Dire Wolves · %d Prey · %d%% Raid Pressure · %d%% Ambush Odds" % [
+			var detail := "Belorgard Road Risk [%s]: %d Dire Wolves · %d Prey · %d%% Raid Pressure · %d%% Ambush Odds" % [
 				risk_band, wolves, prey, raid_pct, amb_pct,
 			]
 			return {
@@ -1991,10 +1991,10 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 					salt_left = int((rv as Dictionary).get("qty", 0))
 			var house := String(car.get("merchant_house", "Redmere Salt Factors"))
 			return [
-				{"k": "CARAVAN HOUSE & ESCORT", "v": "%s · Escort %d" % [house, int(car.get("escort_strength", 14))]},
-				{"k": "POUCH & BARTER", "v": "%d cp · Salt x%d · Pelts x%d" % [int(slot_rec["coin_cp"]), int(slot_rec["salt_provisions"]), int(slot_rec["valley_pelts"])]},
-				{"k": "WAGON CARGO & ROUTE", "v": "Salt Barrels %d · Value %d cp" % [salt_left, int(car.get("cargo_value_cp", 0))]},
-				{"k": "TRADE RUMOURS & AUDITS", "v": "%d Rumours · %d Manifest Audits" % [(slot_rec["rumours_purchased"] as Array).size(), int(slot_rec["manifest_audits"])]},
+				{"k": "THE HOUSE", "v": "%s, %d guards riding" % [house, int(car.get("escort_strength", 14))]},
+				{"k": "YOU HAVE", "v": "%d coin · %d salt · %d pelts" % [int(slot_rec["coin_cp"]), int(slot_rec["salt_provisions"]), int(slot_rec["valley_pelts"])]},
+				{"k": "THE WAGONS", "v": "%d barrels of salt, worth %d coin" % [salt_left, int(car.get("cargo_value_cp", 0))]},
+				{"k": "YOU KNOW", "v": "%d rumours · %d looks at the tally" % [(slot_rec["rumours_purchased"] as Array).size(), int(slot_rec["manifest_audits"])]},
 			]
 
 		"road_patrol":
@@ -2003,10 +2003,10 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 			var wolves := int(bstate.get("predator_pop", 0)) / 1000
 			var raid_pct := int(bstate.get("road_raid_pressure", 0)) / 1000
 			return [
-				{"k": "PREDATOR THREAT", "v": "%d Dire Wolves · %d%% Road-Raid Risk" % [wolves, raid_pct]},
-				{"k": "HEARTHGUARD BANNER", "v": "%d Watchmen · Morale %d%%" % [int(comp.get("headcount", 12)), int(comp.get("morale_bp", 7800)) / 100]},
-				{"k": "BOUNTY STIPENDS & COIN", "v": "%d Claims (+%d cp) · Pouch %d cp" % [int(slot_rec["bounty_stipends_claimed"]), int(slot_rec["total_bounty_cp"]), int(slot_rec["coin_cp"])]},
-				{"k": "PATROL LOG & SIGHTINGS", "v": "%d Sightings · %d Rally Checks" % [int(slot_rec["sightings_logged"]), int(slot_rec["rally_checks"])]},
+				{"k": "THE ROAD", "v": "%d wolves about; %d in a hundred meet them" % [wolves, raid_pct]},
+				{"k": "THE WATCH", "v": "%d on the road, heart at %d%%" % [int(comp.get("headcount", 12)), int(comp.get("morale_bp", 7800)) / 100]},
+				{"k": "YOUR PAY", "v": "%d bounties, %d coin; %d in your purse" % [int(slot_rec["bounty_stipends_claimed"]), int(slot_rec["total_bounty_cp"]), int(slot_rec["coin_cp"])]},
+				{"k": "YOU TOLD THEM", "v": "%d sightings · %d musters" % [int(slot_rec["sightings_logged"]), int(slot_rec["rally_checks"])]},
 			]
 
 		_:
@@ -2015,10 +2015,10 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 			if mood_lbl == "":
 				mood_lbl = "Quiet Road"
 			return [
-				{"k": "SEASON & FESTIVAL LORE", "v": "%s · Year %d · Renown %d" % [festival_sim.current_season, festival_sim.current_year, int(f_slot.get("renown", 20))]},
-				{"k": "VALLEY AIR & BALLADS", "v": "%s · %d Ballads Heard" % [mood_lbl, int(slot_rec["ballads_heard"])]},
-				{"k": "CHRONICLE VERSES & MORALE", "v": "%d Verses · Morale %d/100" % [int(slot_rec["verses_commissioned"]), int(slot_rec["morale_points"])]},
-				{"k": "ROAD TALES & JOURNAL", "v": "%d Tales · %d Notes (%d actions)" % [int(slot_rec["road_tales_shared"]), (slot_rec["journal_notes"] as Array).size(), int(counts.get("wandering_minstrel", 0))]},
+				{"k": "THE SEASON", "v": "%s, year %d; your renown is %d" % [festival_sim.current_season, festival_sim.current_year, int(f_slot.get("renown", 20))]},
+				{"k": "THE TUNE", "v": "%s · %d ballads heard" % [mood_lbl, int(slot_rec["ballads_heard"])]},
+				{"k": "YOUR VERSES", "v": "%d verses about you · spirits %d of 100" % [int(slot_rec["verses_commissioned"]), int(slot_rec["morale_points"])]},
+				{"k": "TALES", "v": "%d told · %d written down · %d visits" % [int(slot_rec["road_tales_shared"]), (slot_rec["journal_notes"] as Array).size(), int(counts.get("wandering_minstrel", 0))]},
 			]
 
 

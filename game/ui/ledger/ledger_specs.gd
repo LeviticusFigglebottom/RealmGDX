@@ -459,9 +459,9 @@ static func _law() -> Dictionary:
 		_sec("ledger.section.law.trial", func(m): return m.active_trial_card(), [
 			_verb("hear_verdict", func(m, _c): return m.resolve_trial(), null, {"always": true}),
 		], {"empty": "ledger.empty.law.trial"}),
-		_sec("ledger.section.law.defenses", func(m): return m.defense_cards(), [
+		_sec("ledger.section.law.defenses", func(m): return (m.defense_cards() as Array).filter(func(c: Dictionary) -> bool: return bool(c.get("enabled", false))), [
 			_verb("plead", func(m, c): return m.plead(String(c.get("verb", "")))),
-		]),
+		], {"empty": "ledger.empty.law.defenses"}),
 		_sec("ledger.section.law.history", func(m): return m.history_cards(), [], {"empty": "ledger.empty.law.history"}),
 	])
 
@@ -534,7 +534,7 @@ static func _open_campaign(m: Object) -> int:
 ## worked crafts on the worked-goods material.
 static func _hub(id: StringName, prefix: String, raw_key: String, cats: Array, register: String) -> Dictionary:
 	var mat := MAT_REGAL if register == "regal" else MAT_WORKED
-	var secs: Array = [_sec("ledger.section.houses.summary", func(m): return m.summary_card())]
+	var secs: Array = [_sec("ledger.section.houses.summary", func(m): return _hub_summary(m))]
 	var dyn := func(m, c) -> Array: return _hub_verbs(m, c, raw_key)
 	if cats.is_empty():
 		var fn := func(m): return _hub_cards(m, m.institution_cards() if prefix == "institutions" else m.enterprise_cards(), prefix)
@@ -553,6 +553,14 @@ static func _hub(id: StringName, prefix: String, raw_key: String, cats: Array, r
 
 ## A house's lines without the two its card already tells: that it was never visited (its badge) and its list of verbs
 ## (its buttons).
+static func _hub_summary(m: Object) -> Dictionary:
+	var c: Dictionary = (m.summary_card() as Dictionary).duplicate()
+	var st: Dictionary = c.get("status", {}) if c.get("status") is Dictionary else {}
+	if String(st.get("tone", "")) == "muted":        # "Dormant": nothing to mark before the player has dealings here
+		c["status"] = {}
+	return c
+
+
 static func _hub_cards(m: Object, cards: Array, prefix: String) -> Array:
 	var hint := String(m.t("panel.%s.dormant_hint" % prefix))
 	var verbs_lead := String(m.t("panel.%s.verbs_line" % prefix, {"verbs": ""})).strip_edges()

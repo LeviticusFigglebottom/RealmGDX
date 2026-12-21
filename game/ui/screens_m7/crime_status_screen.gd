@@ -320,7 +320,7 @@ func pay_fine(amount_cp: int = -1, jurisdiction: String = "") -> Dictionary:
 		return res
 
 	clear_error()
-	_status_message = "Paid %d cp fine (remaining bounty: %d cp)." % [
+	_status_message = "Paid %d cp fine (remaining bounty: %d cp).".replace(" cp", Page.money()) % [
 		int(res.get("paid_cp", pay_amt)), int(res.get("remaining_bounty_cp", 0))
 	]
 	command_emitted.emit(player_slot, cmd)
@@ -885,7 +885,7 @@ func _render_overview_tab() -> void:
 		for b: Dictionary in _cached_bounties.slice(0, mini(3, _cached_bounties.size())):
 			var ex_s := " [EXILED]" if bool(b["exiled"]) else ""
 			_left_list.add_child(_make_small_label(
-				"▲ %s · %d cp (%d chg)%s" % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"]), ex_s],
+				"▲ %s · %d cp (%d chg)%s".replace(" cp", Page.money()) % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"]), ex_s],
 				"", -2
 			))
 		var brow := HBoxContainer.new()
@@ -934,7 +934,7 @@ func _render_overview_tab() -> void:
 	var ew_n := (_cached_wanted.get("eyewitness_ids", []) as Array).size()
 	var heat_word := "HIGH" if heat_pct >= 60 else ("WARM" if heat_pct >= 25 else "COOL")
 	_left_list.add_child(_make_small_label(
-		"Heat: %d%% (%s) · %d Eyewitness · Purse %d cp" % [
+		"Heat: %d%% (%s) · %d Eyewitness · Purse %d cp".replace(" cp", Page.money()) % [
 			heat_pct, heat_word, ew_n, int(_cached_trial_status.get("coin_cp", 0))
 		], "SubtitleLabel", -2
 	))
@@ -1016,7 +1016,7 @@ func _render_bounties_tab() -> void:
 	else:
 		for b: Dictionary in _cached_bounties:
 			_left_list.add_child(_make_small_label(
-				"▲ %s — %d cp (%d active charges)" % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"])], "", -1
+				"▲ %s — %d cp (%d active charges)".replace(" cp", Page.money()) % [String(b["label"]), int(b["bounty_cp"]), int(b["charges"])], "", -1
 			))
 			var deeds_s := ", ".join(b["deeds"] as Array)
 			if deeds_s != "":
@@ -1027,7 +1027,7 @@ func _render_bounties_tab() -> void:
 	hdr.text = "SETTLEMENT & STATUS"
 	_right_box.add_child(hdr)
 	_right_box.add_child(_make_small_label(
-		"Total Bounty: %d cp · Coin: %d cp · Gaol Days: %d · Rep: %+d" % [
+		"Total Bounty: %d cp · Coin: %d cp · Gaol Days: %d · Rep: %+d".replace(" cp", Page.money()) % [
 			get_total_bounty_cp(), int(_cached_trial_status.get("coin_cp", 0)),
 			int(_cached_trial_status.get("gaol_days_served", 0)), int(_cached_trial_status.get("reputation", 0))
 		], "", -1

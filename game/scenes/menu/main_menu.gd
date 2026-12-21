@@ -2123,11 +2123,36 @@ func current_journey_creator() -> Dictionary:
 	var nm := String(bg.get("character_name", "")).strip_edges()
 	if nm != "":
 		c.name = nm
+	if _taking_over():
+		c.appearance = _resident_look(int(bg.get("adopt_person", 0)), nm)
 	# Nobody made a character: the road that brought them follows the background the wizard picked.
 	var drive := CreatorJourney.drive_for_archetype(String(bg.get("archetype", "")))
 	if drive != "":
 		(c.lifepath as Dictionary)["drive"] = drive
 	return CreatorRules.finalize(c)
+
+
+## The body of a resident taken over: a man or a woman as their name says, grey when they are old, and always the
+## same for the same person (a 57-year-old noblewoman arrived as a young man-at-arms).
+func _resident_look(person_id: int, nm: String) -> Dictionary:
+	var age := 30
+	for n: Variant in watch_mode.ch.get_notables(0):
+		if int((n as Dictionary).get("id", 0)) == person_id:
+			age = int((n as Dictionary).get("age", 30))
+			break
+	var want := "fem" if HamletResidents._guess_sex(nm, person_id) == &"f" else "masc"
+	var seed_val := absi(person_id * 31 + 7) % 1000003
+	var a := HeroLook.random_appearance(seed_val)
+	for i in 40:
+		if String(a.get("body", "")) == want:
+			break
+		a = HeroLook.random_appearance(seed_val + 1 + i)
+	if age < 50:
+		return CharacterCreator.young_adult(a, seed_val)
+	var hair: Dictionary = a.get("hair", {}) as Dictionary
+	hair["colour"] = "white" if age >= 65 else "grey"
+	a["hair"] = hair
+	return HeroLook.normalize(a)
 
 
 func _rebuild_wizard_step_body() -> void:
