@@ -324,7 +324,10 @@ $godotSuites = @(
     @{ Name = "test_n_land_e2e"; Script = "res://scenes/valley/n/tests/test_n_land_e2e.gd" },
     # lane N needs: player.needs = full in the walked valley (docs/cloud/n/reach/needs.md; the e2e ~2 min).
     @{ Name = "test_n_needs_unit"; Script = "res://scenes/valley/n/tests/test_n_needs_unit.gd" },
-    @{ Name = "test_n_needs_e2e"; Script = "res://scenes/valley/n/tests/test_n_needs_e2e.gd" }
+    @{ Name = "test_n_needs_e2e"; Script = "res://scenes/valley/n/tests/test_n_needs_e2e.gd" },
+    # lane N home: a plot bought, built from plans in stages, furnished, slept in, a shop run (docs/cloud/n/reach/home.md; e2e ~4 min).
+    @{ Name = "test_n_home_unit"; Script = "res://scenes/valley/n/tests/test_n_home_unit.gd" },
+    @{ Name = "test_n_home_e2e"; Script = "res://scenes/valley/n/tests/test_n_home_e2e.gd" }
 )
 
 if ($Profile -eq "full") {
