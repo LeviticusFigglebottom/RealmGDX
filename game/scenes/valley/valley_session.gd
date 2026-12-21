@@ -671,6 +671,7 @@ func _register_session_subsystems() -> void:
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
+	ValleyHomesteadSave.register(self)  # lane N home: the slot's plot, plan, site and shop (TRVL, valley_homestead)
 
 
 func _current_chronicle_tick() -> int:
@@ -2860,6 +2861,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		realm_watch._adapter.begin_staged_load()  # lane M
 	WarBandSave.begin_load(self)  # P5 war band
 	ValleyExtendedSave.begin_load(self)
+	ValleyHomesteadSave.begin_load(self)  # lane N home
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
 	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
