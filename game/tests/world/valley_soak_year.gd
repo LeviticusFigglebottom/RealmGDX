@@ -71,7 +71,7 @@ func _go() -> void:
 		print("   saves: ")
 		for sv: Dictionary in r.saves:
 			print("     d%d people %d B, store snapshot %d B, extended %d B, surfaces %d B, static mem %.1f MB, objects %d" % [int(sv.day), int(sv.people_json),
-				int(sv.store_snapshot), int(sv.extended), int(sv.surfaces_json), float(sv.static_mem) / 1048576.0, int(sv.objects)])
+				int(sv.store_snapshot), int(sv.extended), int(sv.surfaces_json), float(sv.static_mem) / 1048576.0, int(sv.objects)], " notices %d B quest log %d B " % [int(sv.get("notices", 0)), int(sv.get("quest_log", 0))], str(sv.get("parts", {})))
 	if not res.is_empty():
 		print("== bands table rows (quiet / player):")
 		print(Soak.band_rows(res))

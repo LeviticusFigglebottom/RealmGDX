@@ -23,6 +23,8 @@ const ExtSave := preload("res://scenes/valley/valley_extended_save.gd")
 const SLOT := 0
 const ACT_HOUR := 11          # the player's day happens at 11:00 (stalls are manned, the square is full)
 const FIRE_INTENSITY := 255   # the disruption probe: the Chronicle's own fire in Belorgard (test_valley_town_crisis)
+## The live clock steps the Chronicle an hour at a time (LivingClock.DEFAULT_STEP_MINUTES): 24 steps a day.
+const STEPS_PER_DAY := 24
 
 
 static func _mean(a: Array) -> float:
@@ -87,8 +89,15 @@ static func run(opts: Dictionary = {}) -> Dictionary:
 	if with_player:
 		pid = dl.join_slot(SLOT, "Wynn Ashby", "a red hood and muddy boots")
 	dl.advance_to_hour(ACT_HOUR)
+	# The live clock (game/world/clock/living_clock.gd) drives the soak, headless: no sky rig, no scene jobs.
+	var tz0 := Time.get_ticks_usec()
+	s.sync_all()
+	var sync_start := Time.get_ticks_usec() - tz0
+	var clock := LivingClock.new(s)
+	dl.bind_clock(clock)
+	s.bind_p5_clock(clock)
 	var out := {"ok": true, "days": days, "player": with_player, "seed": seed_v, "fire_day": fire_day, "samples": [],
-		"saves": [], "deeds": {}, "usec": {"boot": Time.get_ticks_usec() - t_boot, "days": 0, "player": 0, "samples": 0, "saves": 0}}
+		"saves": [], "deeds": {}, "usec": {"boot": Time.get_ticks_usec() - t_boot, "days": 0, "player": 0, "samples": 0, "saves": 0, "sync_all_start": sync_start}}
 	var st: Object = dl.store
 	var start_ids := _residents(st)
 	var max_id0 := 0
@@ -107,12 +116,21 @@ static func run(opts: Dictionary = {}) -> Dictionary:
 		if fault == "no_schedules" and day == 1:
 			dl.store.activities = []
 			dl.store.schedule.clear()
-		dl.advance_minutes(1440)
-		var midnight := (int(dl.chronicle_tick()) / 1440) * 1440
-		s._on_p5_day(midnight, 1)
-		s.flush_p5_day()
+		var tc := Time.get_ticks_usec()
+		# The live clock's day: 24 Chronicle hours, each one a LivingClock step (the people follow on
+		# chronicle_advanced; on the day's rollover the P5 day runs on day_rolled), then the day's refresh jobs.
+		for h in STEPS_PER_DAY:
+			clock.advance_minutes(1440 / STEPS_PER_DAY)
+			if h < STEPS_PER_DAY - 1:
+				clock.flush_jobs()
+		var tj := Time.get_ticks_usec()
+		clock.flush_jobs()
+		var us: Dictionary = out.usec
+		us["clock_steps"] = int(us.get("clock_steps", 0)) + (tj - tc)
+		us["day_jobs"] = int(us.get("day_jobs", 0)) + (Time.get_ticks_usec() - tj)
 		if dl.barks != null:
-			(dl.barks.log as Array).clear()          # the presenter drains the bark log every frame
+			dl.barks.update(120.0, [], {})            # the presenter's frames for the day: barks due are spoken or expire
+			(dl.barks.log as Array).clear()          # and the presenter drains the bark log every frame
 		if fault == "journal_leak":
 			for i in 400:
 				(dl.store.journal as Array).append({"kind": "cmd", "seq": i, "leak": day})
@@ -135,11 +153,19 @@ static func run(opts: Dictionary = {}) -> Dictionary:
 			print("  [soak %s] day %d: town %d/%d mood %.1f sd %.1f, events %d info %d rels %d journal %d, %.1f s" % [
 				"player" if with_player else "quiet", day, int(sm.town_pressure), int(sm.town_mood), float(sm.mood_mean),
 				float(sm.mood_sd), int(sm.events), int(sm.info_rows), int(sm.rel_rows), int(sm.journal),
-				float(Time.get_ticks_usec() - t_boot) / 1e6])
+				float(Time.get_ticks_usec() - t_boot) / 1e6], " ", str(out.usec))
+	# What one ValleySession.sync_all (travel, a deed, sleep) costs at the end of the run, against its first day.
+	var tz := Time.get_ticks_usec()
+	s.sync_all()
+	(out.usec as Dictionary)["sync_all_end"] = Time.get_ticks_usec() - tz
 	out["deeds"] = counts
 	out["end"] = (out.samples as Array)[-1] if not (out.samples as Array).is_empty() else {}
 	out["pid"] = pid
 	out["day0_tick"] = day_start_tick
+	var pr: Dictionary = clock.perf_report()
+	(out.usec as Dictionary)["clock_jobs"] = pr.get("job_total_usec", {})
+	out["clock"] = {"notices": int(pr.get("notices_pushed", 0)), "rumours": int(pr.get("rumours_recorded", 0)), "days": int(pr.get("days_crossed", 0))}
+	clock.free()
 	s.release()
 	return out
 
@@ -349,7 +375,15 @@ static func _dirty_rows(st: Object) -> int:
 static func save_sizes(s: ValleySession, dl: ValleyDeeds, day: int) -> Dictionary:
 	var people := PeopleSave.capture_people(dl)
 	var ext := ExtSave.snapshot_all(s)
-	return {"day": day, "people_json": JSON.stringify(people).length(), "store_snapshot": (dl.store.snapshot() as PackedByteArray).size(),
+	var parts := {}
+	if not people.is_empty():
+		parts["log"] = JSON.stringify(people.get("log", [])).length()
+		parts["dialogue"] = JSON.stringify(people.get("dialogue", {})).length()
+		parts["barks"] = JSON.stringify(people.get("barks", {})).length()
+		parts["journal"] = JSON.stringify(PeopleSave.encode(dl.store.journal).get("v", [])).length()
+	var notices := var_to_bytes(s.notice_feed.to_dict(SLOT)).size() if s.notice_feed != null and s.notice_feed.has_slot(SLOT) else 0
+	var qlog := var_to_bytes(s.quest_log.to_dict(SLOT)).size() if s.quest_log != null else 0
+	return {"day": day, "people_json": JSON.stringify(people).length(), "parts": parts, "notices": notices, "quest_log": qlog, "store_snapshot": (dl.store.snapshot() as PackedByteArray).size(),
 		"extended": var_to_bytes(ext).size(), "surfaces_json": s.surfaces.encode_json().length(),
 		"static_mem": OS.get_static_memory_usage(), "objects": int(Performance.get_monitor(Performance.OBJECT_COUNT))}
 
@@ -372,7 +406,7 @@ const BANDS := [
 		"why": "pinned or running-away prices make trade meaningless (VISION 4.2 markets band, P8)"},
 	{"id": "S7", "lens": "bounded", "band": "memory tables stay bounded: Info rows <= 32 per notable and 12 per other, relationships <= 30 per person, and the people's journal, event table, warrants handled and dirty rows grow at most linearly with what the player does (per-day growth in the last third no more than 1.5x the first third, and at most 40 events and 40 journal rows a day)",
 		"why": "a table that grows without bound is a save and memory blow-up over a long game"},
-	{"id": "S8", "lens": "bounded", "band": "the people's save grows no faster in the last third of the run than in the first, and stays under 4 MB",
+	{"id": "S8", "lens": "bounded", "band": "the slot's save (the people, the notices, the purse and the quest log) grows by at most 400 bytes a day in the last third of the run and stays under 1 MB",
 		"why": "save size must not run away with play time"},
 	{"id": "S9", "lens": "no stall", "band": "rumours keep moving: some fact is learned in every 14-day window (fresh Info rows > 0) and facts in circulation never fall below half the start",
 		"why": "a town whose gossip has run dry has stalled (VV3 over the year)"},
@@ -382,9 +416,25 @@ const BANDS := [
 		"why": "one person's year changes the particulars of a street, not the town's character (VISION 2.1 rule 3)"},
 	{"id": "S12", "lens": "bounded", "band": "the player's standing stays within -1000..1000 and their purse within 0..100000 coppers",
 		"why": "a player's numbers that run away make office and trade meaningless"},
+	{"id": "S14", "lens": "bounded", "band": "the player's realm standing and trust sit at their 1000 clamp on at most a tenth of the days, and routine play does not make them an Elder (rank 4) within a quarter-year",
+		"why": "a newcomer made the realm's Councillor by a watch a day is a hero by a snap of the fingers (VISION 2)"},
+	{"id": "S15", "lens": "bounded", "band": "one ValleySession.sync_all (travel, a deed, sleep) at the end costs at most twice its first day's, plus 0.1 s",
+		"why": "a call that slows with the journey's age is a hitch that grows without bound"},
+	{"id": "S6e", "lens": "markets move", "band": "at most half the goods sit at an edge of the price band (index <= 0.3 or >= 3.7) on more than half the days",
+		"why": "a market pinned at its floor and ceiling is a flat market, whatever the numbers say (P8)"},
 	{"id": "S13", "lens": "no collapse", "band": "at least 90% of the starting residents are alive at the end",
 		"why": "a dying town is a stalled town (VISION 4.2 no collapse, at the scale of one town)"},
 ]
+
+
+## S8: the save may grow by this much a day late in the run (bytes; what a player's year adds that is worth keeping:
+## the purse's own journal, opinions and memories), and never past SAVE_MAX_BYTES.
+const SAVE_GROWTH_PER_DAY := 400.0
+const SAVE_MAX_BYTES := 1024 * 1024
+
+
+static func _save_total(sv: Dictionary) -> int:
+	return int(sv.people_json) + int(sv.get("notices", 0)) + int(sv.surfaces_json) + int(sv.get("quest_log", 0))
 
 
 static func _crisis(sm: Dictionary) -> bool:
@@ -497,11 +547,12 @@ static func check_bands(run_r: Dictionary, quiet: Dictionary = {}) -> Array:
 	# S8
 	var sv: Array = run_r.get("saves", [])
 	if sv.size() >= 3:
-		var g_first := float(int(sv[1].people_json) - int(sv[0].people_json)) / float(maxi(1, int(sv[1].day) - int(sv[0].day)))
-		var g_last := float(int(sv[-1].people_json) - int(sv[-2].people_json)) / float(maxi(1, int(sv[-1].day) - int(sv[-2].day)))
-		var size_end := int(sv[-1].people_json)
-		out.append(_ok("S8", g_last <= maxf(g_first, 0.0) * 1.0 + 200.0 and size_end < 4 * 1024 * 1024,
-			"people save %d -> %d bytes (%.0f B/day early, %.0f B/day late)" % [int(sv[0].people_json), size_end, g_first, g_last]))
+		var k := sv.size() / 3
+		var g_first := float(_save_total(sv[k]) - _save_total(sv[0])) / float(maxi(1, int(sv[k].day) - int(sv[0].day)))
+		var g_last := float(_save_total(sv[-1]) - _save_total(sv[-1 - k])) / float(maxi(1, int(sv[-1].day) - int(sv[-1 - k].day)))
+		var size_end := _save_total(sv[-1])
+		out.append(_ok("S8", g_last <= SAVE_GROWTH_PER_DAY and size_end < SAVE_MAX_BYTES,
+			"people + notices + purse save %d -> %d bytes (%.0f B/day in the first third, %.0f B/day in the last)" % [_save_total(sv[0]), size_end, g_first, g_last]))
 	# S9
 	var s9 := true
 	var s9d := ""
@@ -541,6 +592,37 @@ static func check_bands(run_r: Dictionary, quiet: Dictionary = {}) -> Array:
 			worst = maxf(worst, absf(float(sm[i].mood_mean) - float(qs[i].mood_mean)))
 			worst_p = maxi(worst_p, absi(int(sm[i].town_pressure) - int(qs[i].town_pressure)))
 		out.append(_ok("S11", worst <= 15.0 and worst_p <= 10, "mood at most %.1f from the quiet town, pressure at most %d" % [worst, worst_p]))
+	# S14 (player runs)
+	if bool(run_r.get("player", false)) and sm[-1].has("player"):
+		var pinned := 0
+		var elder_day := -1
+		for x: Dictionary in sm:
+			var p: Dictionary = x.player
+			if absi(int(p.standing)) >= 1000 or absi(int(p.trust)) >= 1000:
+				pinned += 1
+			if elder_day < 0 and int(p.rank) >= 4:
+				elder_day = int(x.day)
+		out.append(_ok("S14", pinned * 10 <= n and (elder_day < 0 or elder_day > 91),
+			"%d of %d days at the clamp, Elder %s, standing %d trust %d rank %d at the end" % [pinned, n, "never" if elder_day < 0 else "on day %d" % elder_day,
+			int(sm[-1].player.standing), int(sm[-1].player.trust), int(sm[-1].player.rank)]))
+	# S15
+	var us: Dictionary = run_r.get("usec", {})
+	if us.has("sync_all_end") and us.has("sync_all_start"):
+		var a := int(us.sync_all_start)
+		var b := int(us.sync_all_end)
+		out.append(_ok("S15", b <= 2 * a + 100000, "sync_all %.0f ms on day 1, %.0f ms at the end" % [float(a) / 1000.0, float(b) / 1000.0]))
+	# S6e
+	var edge_days := 0
+	for x: Dictionary in sm:
+		var at_edge := 0
+		var goods := (x.prices as Dictionary).size()
+		for g: Variant in (x.prices as Dictionary).keys():
+			var r := float(x.prices[g])
+			if r <= 0.3 or r >= 3.7:
+				at_edge += 1
+		if goods > 0 and at_edge * 2 > goods:
+			edge_days += 1
+	out.append(_ok("S6e", edge_days * 2 <= n, "more than half the goods at a band edge on %d of %d days (%s)" % [edge_days, n, str(sm[-1].prices)]))
 	# S13
 	out.append(_ok("S13", int(sm[-1].alive) * 10 >= int(sm[0].residents0) * 9, "%d of %d alive, %d dead, %d born" % [int(sm[-1].alive), int(sm[0].residents0), int(sm[-1].dead), int(sm[-1].born)]))
 	return out
