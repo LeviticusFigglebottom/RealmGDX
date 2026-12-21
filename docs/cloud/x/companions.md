@@ -84,7 +84,8 @@ Nearby suites re-run green: `test_valley_life_hook` 5/5, `test_m_warband_live` (
 `test_m7_progression_integrated` 32/32, `test_config_live_wave7b_gameplay_rules` 33/33.
 
 Lints: raw_rng_lint 0; theme_lint 13067 = baseline (0 T01/T02); l10n_lint --strict 0/0; input_lint --strict-raw 0;
-save_audit --check OK. CI wrapper totals are in the final report.
+save_audit --check OK. `tools/ci/data_tools_ci.sh`: 70/70 (the first run caught the new data file missing from
+`data/packs/registries.json`; the row was added). `tools/ci/overhaul_checks_ci.sh`: exit 0 (report-only gates).
 
 ## Not proven here (follow-ups)
 
