@@ -3085,6 +3085,11 @@
    ]
   },
   {
+   "id": "progression.faction_hall",
+   "match": "progression/faction_hall.json",
+   "collections": []
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [
