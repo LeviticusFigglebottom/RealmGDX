@@ -2582,7 +2582,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 	var inn_a: RigActor = inn_sc.pc.actor
 	var inn_dir: OpeningArrivalDirector = inn_sc.arrival_director
 	var marta_rig: RigActor = inn_b.npcs[inn_b.store.person_by_key(&"marta")]
-	var inn_dark: Dictionary = inn_sc.dark_poi_sightline_status(inn_b.spawn_at + Vector3(0.0, 1.55, 0.0))
+	var inn_dark: Dictionary = inn_sc.dark_poi_sightline_status(inn_sc.door_eye())   # the inn door, not the arrival spot (session P)
 	var inn_props: Dictionary = inn_sc.matter_prop_distances(inn_b.spawn_at)
 	var inn_responses := {}
 	var inn_pid := int(inn_b.players[0].person)
