@@ -3085,6 +3085,20 @@
    ]
   },
   {
+   "id": "progression.homestead_live",
+   "match": "progression/homestead_live.json",
+   "collections": [
+    {
+     "path": "plans",
+     "kind": "list",
+     "key": "id",
+     "required": [
+      "id"
+     ]
+    }
+   ]
+  },
+  {
    "id": "progression.rank_privileges",
    "match": "progression/rank_privileges.json",
    "collections": [

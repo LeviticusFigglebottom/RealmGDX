@@ -55,7 +55,7 @@ func _data() -> void:
 
 
 func _save_check() -> void:
-	var good := ValleyHomesteadSave.make_slot(0, "plot_cottage", {"stone": 3}, 1, 1, "")
+	var good := ValleyHomesteadSave.make_slot(0, "plot_cottage", {"stone": 3}, 1, 1, "", 12)
 	_ok("SAVE", "a good record passes", ValleyHomesteadSave.validate(good) == "", ValleyHomesteadSave.validate(good))
 	var plants := {
 		"negative pile": func(d: Dictionary) -> void: (d["pile"] as Dictionary)["stone"] = -2,
@@ -64,6 +64,7 @@ func _save_check() -> void:
 		"site out of range": func(d: Dictionary) -> void: d["site"] = 500,
 		"plan not a string": func(d: Dictionary) -> void: d["plan"] = 4,
 		"fractional days": func(d: Dictionary) -> void: d["work_days"] = 1.5,
+		"negative settlement": func(d: Dictionary) -> void: d["settlement"] = -3,
 	}
 	for name: String in plants.keys():
 		var d := good.duplicate(true)

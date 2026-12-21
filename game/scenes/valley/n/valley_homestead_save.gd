@@ -2,7 +2,7 @@ class_name ValleyHomesteadSave
 extends RefCounted
 ## Lane N home: the valley side of a slot's homestead saved with the journey, a GameSession subsystem adapter
 ## `valley_homestead` in the TRVL chunk (docs/SAVES.md), mixed scope like TRVL's other adapters. Per player slot: the
-## plot owned (its site index), the plan chosen, the building stuff stacked on site and not yet built in, the stage the
+## plot owned (its site index and the settlement whose valley holds it), the plan chosen, the building stuff stacked on site and not yet built in, the stage the
 ## builders are paid for and their days of work on it, and the shop kind. The homestead itself (stage, furnishings)
 ## and the shop (price, counter stock, till, ledger) live in HomesteadBusinessSim and save with the livelihoods
 ## (TRVL livelihoods_json). Whole numbers and strings only, so Continue gives back the same bytes.
@@ -66,12 +66,13 @@ class Adapter extends RefCounted:
 
 
 ## A slot's record (the canonical shape; ValleyHomestead keeps its live state in the same shape).
-static func make_slot(site: int, plan: String, pile: Dictionary, paid_stage: int, work_days: int, shop: String) -> Dictionary:
+## `settlement` is the Chronicle settlement whose valley holds the plot (its site is placed only there).
+static func make_slot(site: int, plan: String, pile: Dictionary, paid_stage: int, work_days: int, shop: String, settlement := 0) -> Dictionary:
 	var p := {}
 	for g: String in GOODS:
 		p[g] = maxi(0, int(pile.get(g, 0)))
-	return {"schema_version": SCHEMA_VERSION, "site": site, "plan": plan, "pile": p, "paid_stage": paid_stage,
-		"work_days": work_days, "shop": shop}
+	return {"schema_version": SCHEMA_VERSION, "site": site, "settlement": settlement, "plan": plan, "pile": p,
+		"paid_stage": paid_stage, "work_days": work_days, "shop": shop}
 
 
 static func _whole(v: Variant) -> bool:
@@ -83,6 +84,8 @@ static func validate(d: Dictionary) -> String:
 		return "unsupported schema_version"
 	if not _whole(d.get("site", -1)) or int(d.get("site", -1)) < 0 or int(d.get("site", -1)) > 63:
 		return "site must be a whole number 0..63"
+	if not _whole(d.get("settlement", 0)) or int(d.get("settlement", 0)) < 0:
+		return "settlement must be a whole number >= 0"
 	if not (d.get("plan", "") is String) or not (d.get("shop", "") is String):
 		return "plan and shop must be strings"
 	var pile: Variant = d.get("pile", {})

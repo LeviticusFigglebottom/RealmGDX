@@ -180,10 +180,19 @@ func build(p_world: ValleyWorld, p_visuals: bool = DisplayServer.get_name() != "
 		state.clear()
 		for s_v: Variant in ad.restored.keys():
 			apply_restored(int(s_v), ad.take_restored(int(s_v)))
-	_ensure_site(site_of(_slot()))
+	if here(_slot()):
+		_ensure_site(site_of(_slot()))
 	for s2: Variant in state.keys():
-		_ensure_site(int((state[s2] as Dictionary).get("site", 0)))
 		_refresh_house(int(s2))
+
+
+## Whether `slot`'s plot is in the valley now built: a plot not yet bought is offered in every valley; a bought one
+## stands only in the valley of the settlement it was bought in (region on: other hamlets have none of it).
+func here(slot: int) -> bool:
+	if world == null:
+		return false
+	var st: Dictionary = state.get(slot, {})
+	return st.is_empty() or int(st.get("settlement", 0)) == 0 or int(st.get("settlement", 0)) == world.settlement_id
 
 
 func _clear() -> void:
@@ -389,7 +398,7 @@ func phase(slot: int) -> String:
 func _refresh_house(slot: int) -> void:
 	var st: Dictionary = state.get(slot, {})
 	var plan_id := String(st.get("plan", ""))
-	if plan_id == "" or home(slot).is_empty():
+	if plan_id == "" or home(slot).is_empty() or not here(slot):
 		return
 	var hv: Dictionary = houses.get(slot, {})
 	if hv.is_empty() or String(hv.get("plan", "")) != plan_id:
@@ -733,7 +742,7 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 				return {"ok": false, "error": "owned"}
 			if not _pay(slot, plot_price()):
 				return {"ok": false, "error": "short", "line": word("short")}
-			state[slot] = ValleyHomesteadSave.make_slot(site_of(slot), "", {}, -1, 0, "")
+			state[slot] = ValleyHomesteadSave.make_slot(site_of(slot), "", {}, -1, 0, "", world.settlement_id if world != null else 0)
 			_journal(slot, word("journal_bought"))
 			return {"ok": true, "line": word("bought_plot")}
 		"plan":
@@ -972,7 +981,7 @@ func interact_target(slot: int) -> Dictionary:
 	if a == null or world == null:
 		return {}
 	var site: Dictionary = sites.get(site_of(slot), {})
-	if site.is_empty():
+	if site.is_empty() or not here(slot):
 		return {}
 	var p := a.global_position
 	var best := {}
@@ -1263,7 +1272,8 @@ func capture_slot(slot: int) -> Dictionary:
 	var st: Dictionary = state.get(slot, {})
 	if st.is_empty():
 		return {}
-	return ValleyHomesteadSave.make_slot(int(st["site"]), String(st["plan"]), st["pile"], int(st["paid_stage"]), int(st["work_days"]), String(st["shop"]))
+	return ValleyHomesteadSave.make_slot(int(st["site"]), String(st["plan"]), st["pile"], int(st["paid_stage"]), int(st["work_days"]), String(st["shop"]),
+		int(st.get("settlement", 0)))
 
 
 func apply_restored(slot: int, d: Dictionary) -> void:
@@ -1271,5 +1281,5 @@ func apply_restored(slot: int, d: Dictionary) -> void:
 		state.erase(slot)
 		return
 	state[slot] = ValleyHomesteadSave.make_slot(int(d.get("site", 0)), String(d.get("plan", "")), d.get("pile", {}),
-		int(d.get("paid_stage", -1)), int(d.get("work_days", 0)), String(d.get("shop", "")))
+		int(d.get("paid_stage", -1)), int(d.get("work_days", 0)), String(d.get("shop", "")), int(d.get("settlement", 0)))
 	_drop_house(slot)
