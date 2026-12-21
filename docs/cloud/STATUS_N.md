@@ -6,12 +6,12 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| reach audit | `claude/cloud-n-reach` | - | starting | - | - |
-| 1 land (farm, livestock, hunt, fish, mine) | `claude/cloud-n-land` | - | starting | - | - |
-| 2 needs (off/light/full) | `claude/cloud-n-needs` | - | starting | - | - |
-| 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | - | starting | - | - |
-| 4 family, pets, tavern games | `claude/cloud-n-family` | - | starting | - | - |
-| 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | - | starting | - | - |
+| reach audit | `claude/cloud-n-reach` | - | in progress (subagent) | - | - |
+| 1 land (farm, livestock, hunt, fish, mine) | `claude/cloud-n-land` | - | in progress (subagent) | - | - |
+| 2 needs (off/light/full) | `claude/cloud-n-needs` | - | in progress (subagent) | - | - |
+| 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | - | in progress (subagent) | - | - |
+| 4 family, pets, tavern games | `claude/cloud-n-family` | - | in progress (subagent) | - | - |
+| 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | - | in progress (subagent) | - | - |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
 built from plans on the player's own land outside town and reuses whatever X lands for property.
@@ -27,3 +27,7 @@ built from plans on the player's own land outside town and reuses whatever X lan
   the walked valley has no station, person or place offering them yet (details to `docs/cloud/n/REACH.md`).
   Template for closing the gap: `ValleyMounts` (node built from `ValleyEconomyBinding.after_world_ready`, own
   interact pick, prompt, save section).
+- 21:10 UTC toolchain OK (godot 4.8-beta5 linux, 3 .so built, import exit 0, native smoke OK). Five part agents
+  started in separate worktrees (`claude/cloud-n-{land,needs,home,family,water}`), each writing
+  `docs/cloud/n/reach/<part>.md` and an e2e test from New Journey under `game/scenes/valley/n/tests/`.
+  Baseline `data_tools_ci.sh` and `overhaul_checks_ci.sh` running on the base to separate pre-existing failures.
