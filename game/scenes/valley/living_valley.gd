@@ -1650,13 +1650,7 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
-		if session.player_needs_mode == FullNeedsDiseaseSim.MODE_FULL and session.livelihoods != null:
-			session.livelihoods.needs_disease.tick_hours(local_slot, dt / 60.0, {
-				"in_water": bool(sst.get("in_water", false)),
-				"submersion": float(sst.get("submersion", 0.0)),
-				"ambient_temp_c": amb_temp,
-				"near_hearth": near_h,
-			})
+		# lane N needs: player.needs = full drains on the game clock in ValleyNeeds (scenes/valley/n/valley_needs.gd)
 		if near_h != _last_near_hearth:
 			_last_near_hearth = near_h
 			if hud_orchestrator != null:
@@ -2447,6 +2441,7 @@ func action_rest_tavern() -> Dictionary:
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
 	session.surfaces.flush()
 	ValleyOrientation.after_rest(self, rests_before)  # prod-quest: a night's rest runs the living clock to first light
+	ValleyNeeds.of(self).after_sleep(local_slot, rests_before)  # lane N needs: the night drained as sleep, then rested
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		hud.show_toast("You take a room for the night and sleep. You wake warm, dry and rested.")
