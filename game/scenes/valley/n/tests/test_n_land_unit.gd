@@ -84,6 +84,12 @@ func _run() -> void:
 		if ValleyLand.line(mt.get_string(1)) == "":
 			missing.append(mt.get_string(1))
 	_ok("DATA", "every line the cards use is in data", missing.is_empty(), str(missing))
+	var no_model: Array[String] = []
+	for p2: Dictionary in doc.get("places", []):
+		for pr: Array in p2.get("props", []):
+			if AiVoxelModels.model(String(pr[0])).is_empty():
+				no_model.append(String(pr[0]))
+	_ok("DATA", "every prop a place shows is a voxel model the game has", no_model.is_empty(), str(no_model))
 	var gear := String(ValleyLand.tool_row("rod").get("gear", ""))
 	_ok("DATA", "the rod is a gear FarmingFishingSim knows", FarmingFishingSim.FISHING_GEAR.has(gear), gear)
 
