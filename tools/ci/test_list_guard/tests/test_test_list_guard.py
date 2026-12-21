@@ -73,3 +73,25 @@ def test_chronicle_standalone_planted(tmp_path):
     (d / "a.sh").write_text("#!/bin/bash\nexit 3\n")  # a failing runner fails the run
     r = subprocess.run(["bash", sh, str(d), str(m1), str(tmp_path)], capture_output=True, text=True)
     assert r.returncode == 1 and "FAILED: a" in r.stdout
+
+
+def _fake_godot(tmp_path, body):
+    g = tmp_path / "godot"
+    g.write_text("#!/bin/bash\n" + body)
+    g.chmod(0o755)
+    return str(g)
+
+
+def test_runner_fails_hidden_script_errors(tmp_path):
+    """Planted fault: a suite that exits 0 but prints SCRIPT ERROR fails the Linux runner (0 SCRIPT ERROR invariant)."""
+    runner = os.path.join(REPO, "tools/ci/run_godot_headless_ci.sh")
+    args = ["bash", runner, "--only", "test_commands", "--skip-python", "-q", "--logs", str(tmp_path)]
+    bad = _fake_godot(tmp_path, 'echo "SCRIPT ERROR: Invalid call."\necho "  at: x (res://x.gd:1)"\nexit 0\n')
+    r = subprocess.run(args + ["--godot", bad], capture_output=True, text=True, env=dict(os.environ, XDG_DATA_HOME=str(tmp_path)))
+    assert r.returncode != 0 and "1 SCRIPT ERROR" in r.stdout
+    r = subprocess.run(args + ["--godot", bad, "--allow-script-errors"], capture_output=True, text=True,
+                       env=dict(os.environ, XDG_DATA_HOME=str(tmp_path)))
+    assert r.returncode == 0
+    good = _fake_godot(tmp_path, "echo ok\nexit 0\n")
+    r = subprocess.run(args + ["--godot", good], capture_output=True, text=True, env=dict(os.environ, XDG_DATA_HOME=str(tmp_path)))
+    assert r.returncode == 0, r.stdout[-500:]
