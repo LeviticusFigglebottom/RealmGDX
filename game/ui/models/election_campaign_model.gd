@@ -53,6 +53,8 @@ func _seat_title(seat_id: String, settlement_id: int) -> String:
 	var place := ""
 	if settlement_id > 0 and session != null and session.has_method(&"settlement_name"):
 		place = String(session.call(&"settlement_name", settlement_id)).strip_edges()
+	if place != "" and RegEx.create_from_string("\\d{6,}").search(seat_clean) != null:   # a Chronicle id is no seat's name
+		return t("election.seat_of_place", {"place": place})
 	if seat_label != "" and place != "":
 		return t("election.seat_title_place", {"seat": seat_label, "place": place})
 	if seat_label != "":

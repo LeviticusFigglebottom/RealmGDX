@@ -418,7 +418,7 @@ func boss_cards() -> Array:
 			lines.append(t("tactical.boss.hazard_line", {"hazard": hazard}))
 
 		if not weak.is_empty():
-			lines.append(t("tactical.boss.weak_line", {"tags": ", ".join(weak)}))
+			lines.append(t("tactical.boss.weak_line", {"tags": ", ".join(weak.map(func(w: Variant) -> String: return String(w).replace("_", " ")))}))
 		if claimable:
 			lines.append(t("tactical.boss.spoil_ready_line", {"item": String(b.get("relic_blueprint_name", ""))}))  # theme-lint: ok (BossEncounterSim field key)
 
@@ -519,7 +519,7 @@ func lair_cards() -> Array:
 			if raid_days >= 0:
 				lines.append(tp("tactical.lair.raid_countdown", raid_days))
 			if promoted and nname != "":
-				lines.append(t("tactical.lair.champion_line", {"name": nname}))
+				lines.append(t("tactical.lair.champion_line", {"name": nname.replace("_", " ")}))
 			lines.append(t("tactical.lair.discovered_line") if discovered else t("tactical.lair.undiscovered_line"))
 
 		var badge := status("idle", "tactical.lair.status.undiscovered")

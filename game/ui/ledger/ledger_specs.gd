@@ -50,7 +50,7 @@ const MAT_REGAL := "menu_gilt"
 
 const CHAPTERS: Array[StringName] = [&"journey", &"livelihood", &"pursuits", &"arms", &"law", &"houses"]
 const CHAPTER_PAGES := {
-	&"journey": [&"new_journey", &"theme_choice", &"mods", &"character", &"journal", &"codex", &"atlas", &"site_dungeons"],
+	&"journey": [&"journal", &"character", &"atlas", &"site_dungeons", &"codex", &"new_journey", &"theme_choice", &"mods"],
 	# Stage 3 C5 (Phase B): the worked crafts, the homestead, the quiet trades, mounts and ships, court and faith, the
 	# fight itself.
 	&"pursuits": [&"workshop", &"homestead", &"heist", &"depth", &"court", &"tactics"],
@@ -59,6 +59,10 @@ const CHAPTER_PAGES := {
 	&"law": [&"law", &"civic", &"war_sea", &"election"],
 	&"houses": [&"institutions", &"enterprise", &"civic_martial", &"artisans", &"agrarian", &"court_spectacle"],
 }
+
+## Pages about setting a journey up, not about living it: during a journey the index leaves them out (they stay
+## bound, and open where they are asked for by name: the title's Mods link, New Journey).
+const BEFORE_THE_JOURNEY: Array[StringName] = [&"new_journey", &"theme_choice", &"mods"]
 
 
 static func page_ids() -> Array[StringName]:
@@ -363,14 +367,14 @@ static func _spells() -> Dictionary:
 		]),
 		_sec("ledger.section.spells.schools", func(m): return _spell_choices(m, "school"), [
 			_verb("choose", func(m, c): return m.set_school(String(c.get("choice", ""))), func(c): return not bool(c.get("chosen", false))),
-		]),
+		], {"choices": true}),
 		_sec("ledger.section.spells.forms", func(m): return _spell_choices(m, "form"), [
 			_verb("choose", func(m, c): return m.set_form(String(c.get("choice", ""))), func(c): return not bool(c.get("chosen", false))),
-		]),
+		], {"choices": true}),
 		_sec("ledger.section.spells.reagents", func(m): return _spell_choices(m, "reagent"), [
 			_verb("bind_reagent", func(m, c): return m.set_reagent(String(c.get("choice", ""))), func(c): return not bool(c.get("chosen", false))),
 			_verb("unbind_reagent", func(m, _c): return m.set_reagent(""), func(c): return bool(c.get("chosen", false))),
-		], {"empty": "ledger.empty.spells.reagents"}),
+		], {"empty": "ledger.empty.spells.reagents", "choices": true}),
 		_sec("ledger.section.spells.known", func(m): return _spell_choices(m, "known"), [
 			_verb("ready_spell", func(m, c): return m.select_entry(int(c.get("choice", 0))), func(c): return not bool(c.get("chosen", false))),
 		], {"empty": "ledger.empty.spells.known"}),
@@ -417,7 +421,7 @@ static func _war_band() -> Dictionary:
 		]),
 		_sec("ledger.section.war_band.orders", func(m): return m.order_cards(), [
 			_verb("shout", func(m, c): return m.shout(String(c.get("order", ""))), func(c): return not bool(c.get("selected", false))),
-		]),
+		], {"choices": true}),
 		_sec("ledger.section.war_band.members", func(m): return m.member_cards(), [
 			_verb("dismiss", func(m, c): return m.dismiss(String(c.get("member_id", "")))),
 		], {"empty": "ledger.empty.war_band.members"}),
@@ -449,7 +453,7 @@ static func _law() -> Dictionary:
 		_sec("ledger.section.law.standing", func(m): return m.standing_card(), [
 			_verb("pay_bounty", func(m, _c): return m.pay_bounty(), func(c): return int(c.get("bounty_cp", 0)) > 0, {"always": true}),
 			_verb("stand_trial", func(m, _c): return m.begin_trial(), func(c): return int(c.get("active_charges", 0)) > 0 and not bool(c.get("has_active_trial", false)), {"always": true}),
-			_verb("clear_disguise", func(m, _c): return m.clear_disguise(), null, {"always": true}),
+			_verb("clear_disguise", func(m, _c): return m.clear_disguise(), func(c): return String(c.get("disguise_faction", "")) != "", {"always": true}),
 		]),
 		_sec("ledger.section.law.charges", func(m): return m.charge_cards(), [], {"empty": "ledger.empty.law.charges"}),
 		_sec("ledger.section.law.trial", func(m): return m.active_trial_card(), [
@@ -533,18 +537,32 @@ static func _hub(id: StringName, prefix: String, raw_key: String, cats: Array, r
 	var secs: Array = [_sec("ledger.section.houses.summary", func(m): return m.summary_card())]
 	var dyn := func(m, c) -> Array: return _hub_verbs(m, c, raw_key)
 	if cats.is_empty():
-		var fn := func(m): return m.institution_cards() if prefix == "institutions" else m.enterprise_cards()
+		var fn := func(m): return _hub_cards(m, m.institution_cards() if prefix == "institutions" else m.enterprise_cards(), prefix)
 		secs.append(_sec("ledger.section.houses.all", fn, [], {"dyn_verbs": dyn}))
 	else:
 		for cat_v: Variant in cats:
 			var cat := String(cat_v)
 			var fn: Callable
 			if prefix == "civic_martial":
-				fn = func(m): return m.system_cards(cat)
+				fn = func(m): return _hub_cards(m, m.system_cards(cat), prefix)
 			else:
-				fn = func(m): return m.cards(cat)
+				fn = func(m): return _hub_cards(m, m.cards(cat), prefix)
 			secs.append(_sec("panel.%s.category.%s" % [prefix, cat], fn, [], {"dyn_verbs": dyn}))
 	return _page(id, mat, secs)
+
+
+## A house's lines without the two its card already tells: that it was never visited (its badge) and its list of verbs
+## (its buttons).
+static func _hub_cards(m: Object, cards: Array, prefix: String) -> Array:
+	var hint := String(m.t("panel.%s.dormant_hint" % prefix))
+	var verbs_lead := String(m.t("panel.%s.verbs_line" % prefix, {"verbs": ""})).strip_edges()
+	var out: Array = []
+	for c_v: Variant in cards:
+		var c: Dictionary = (c_v as Dictionary).duplicate()
+		c["lines"] = (c.get("lines", []) as Array).filter(func(l: Variant) -> bool:
+			return String(l) != hint and not String(l).begins_with(verbs_lead))
+		out.append(c)
+	return out
 
 
 static func _hub_verbs(m: Object, c: Dictionary, raw_key: String) -> Array:
@@ -568,7 +586,7 @@ static func _hub_verbs(m: Object, c: Dictionary, raw_key: String) -> Array:
 ## saves on disk. Only the host stages packs and writes the manifest; a pack change takes effect on the next start.
 static func _mods() -> Dictionary:
 	return _page(&"mods", MAT_WRITTEN, [
-		_sec("ledger.section.mods.summary", func(m): return m.summary_card(), [
+		_sec("ledger.section.mods.summary", func(m): return _mods_card(m), [
 			_verb("write_mod_list", func(m, _c): return m.write_enabled_manifest(), func(c): return bool(c.get("is_host", false)) and bool(c.get("manifest_dirty", false)), {"always": true}),
 		]),
 		_sec("ledger.section.mods.packs", func(m): return m.mod_pack_cards(), [
@@ -764,3 +782,18 @@ static func _tactics() -> Dictionary:
 		_sec("ledger.section.tactics.wild", func(m): return m.wildlife_cards(), [], {"empty": "ledger.empty.tactics.wild"}),
 		_sec("ledger.section.tactics.scars", func(m): return m.hardship_scars_card()),
 	])
+
+
+## What the Mod Manager says first: how many packs are on, and what waits for the next start. (The model's own summary
+## counts preferences, bindings and telemetry; the Settings window is where a player meets those.)
+static func _mods_card(m: Object) -> Dictionary:
+	var c: Dictionary = (m.summary_card() as Dictionary).duplicate()
+	c["title"] = m.t("ledger.mods.card_title")
+	var on := int(c.get("enabled_pack_count", 0))
+	var lines: Array = []
+	lines.append(m.t("ledger.mods.none_on") if on == 0 else m.tp("ledger.mods.count_on", on))
+	lines.append(m.t("ledger.mods.how"))
+	if bool(c.get("restart_required", false)) or bool(c.get("manifest_dirty", false)):
+		lines.append(m.t("settings_panel.mods.restart_required_line"))
+	c["lines"] = lines
+	return c

@@ -44,6 +44,7 @@ var _bought_seen := -1
 var _beat_sig := ""
 var _journal_wired: WeakRef = null
 var _overlay_wired: WeakRef = null
+var _way_told := false                  # the arrival card of a chosen way to begin has been read (way_offer)
 var _choice: RoadChoicePanel = null     # the start choice asked in the middle of the screen (ask_road_choice)
 var _road_applied := false              # VISION P2: the journey's way to begin answered the start choice (once)
 
@@ -154,7 +155,7 @@ func tick(_dt: float) -> void:
 	_apply_journey_road(l)
 	_poll_facts()
 	_sync_card()
-	if _choice != null and not l.offer_pending(slot):
+	if _choice != null and not l.offer_pending(slot) and not _choice.is_told():
 		_close_road_choice()      # answered elsewhere (the journal, the card)
 
 
@@ -172,7 +173,7 @@ func _apply_journey_road(l: OrientationLine) -> void:
 	elif road == "sandbox":
 		choose("skip")
 		var place := takeover_info()
-		if not place.is_empty():
+		if not place.is_empty() and not ValleyArrival.is_arriving(host):    # the arrival's card says it instead (way_offer)
 			var tk: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary)
 			_toast(String(tk.get("toast", "")).replace("{name}", String(place.name)).replace("{duty}", place_duty(place)))
 
@@ -224,6 +225,32 @@ func _walked_names(t: String) -> String:
 func place_duty(place: Dictionary) -> String:
 	var hints: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary).get("skip_hint", {}) as Dictionary
 	return _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
+
+
+## The card a journey opens with when New Journey chose its way to begin (orientation.json `offer_ways`): who you are,
+## why you are here and where to go first, with one plaque ("told" answers nothing: the road is already chosen). {} when
+## no way was chosen, or once it has been told.
+func way_offer() -> Dictionary:
+	var s := _session()
+	var j: Dictionary = s.get(&"journey") as Dictionary if s != null and s.get(&"journey") is Dictionary else {}
+	var exp: Dictionary = j.get("experience", {}) as Dictionary if j.get("experience") is Dictionary else {}
+	if _way_told or String(exp.get("id", "")) == "":
+		return {}
+	var ways: Dictionary = LineT.data().get("offer_ways", {}) as Dictionary
+	var place := takeover_info()
+	var id := String(exp["id"])
+	if not place.is_empty():
+		id = "takeover_guided" if String(exp.get("road", "")) == "guided" else "takeover"
+	if not (ways.get(id) is Dictionary):
+		return {}
+	var w: Dictionary = ways[id]
+	var bg: Dictionary = j.get("background", {}) as Dictionary if j.get("background") is Dictionary else {}
+	var hook := String((j.get("opening", {}) as Dictionary).get("hook", "")) if j.get("opening") is Dictionary else ""
+	var fill := func(t: String) -> String:
+		return _resolve_tokens(_walked_names(t.replace("{summary}", String(place.get("summary", ""))).replace("{hook}", hook)
+			.replace("{duty}", place_duty(place) if not place.is_empty() else "").replace("{name}", String(bg.get("character_name", "a traveller"))))).strip_edges()
+	return {"title": String(w.get("title", "")), "body": fill.call(String(w.get("body", ""))), "told": String(w.get("act", "")),
+		"told_hint": fill.call(String(w.get("hint", "")))}
 
 
 ## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
@@ -754,11 +781,12 @@ func ask_road_choice() -> bool:
 	if l != null:
 		_apply_journey_road(l)   # a journey begun with a way to begin has answered it already
 	var orch: Variant = host.get(&"hud_orchestrator")
-	if l == null or not l.offer_pending(slot) or is_asking(host) or not (orch is Node) or not is_instance_valid(orch) \
+	var offer := road_offer() if l != null and l.offer_pending(slot) else way_offer()
+	if l == null or offer.is_empty() or is_asking(host) or not (orch is Node) or not is_instance_valid(orch) \
 			or bool(host.call(&"_is_any_modal_open")):
 		return false
 	_choice = RoadChoicePanel.new()
-	_choice.configure(road_offer(), float((orch as Object).get(&"text_scale")))
+	_choice.configure(offer, float((orch as Object).get(&"text_scale")))
 	var layer := CanvasLayer.new()
 	layer.name = "RoadChoiceLayer"
 	layer.layer = UiMetricsT.LAYER_WINDOW
@@ -778,7 +806,9 @@ static func is_asking(valley: Node) -> bool:
 
 func _on_road_choice(id: String) -> void:
 	_close_road_choice()
-	if id != "later":
+	if id == "told":
+		_way_told = true
+	elif id != "later":
 		choose(id)
 
 
