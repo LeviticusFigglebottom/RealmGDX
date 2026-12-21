@@ -255,6 +255,7 @@ func open_stall(keeper: int) -> Dictionary:
 	return _card.present({"title": "%s's Stall" % dl.store.first_name(keeper), "subtitle": "The market square",
 		"body": "%s is busy with another customer. Coin and wares sit within easy reach." % nm,
 		"choices": [
+			{"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."},
 			{"id": "buy_grain", "text": "Buy a measure of grain", "enabled": true, "hint": "At the market's price today."},
 			{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
 				"hint": "Theft is a deed. Eyes in the square may be on you."},
@@ -314,6 +315,10 @@ func _on_choice(id: String) -> void:
 			if id == "steal":
 				close_card()
 				_done(dl.steal_from_stall(player_slot, pos, observers(), _los))
+			elif id == "wares":
+				close_card()
+				if valley.get("valley_gear") is ValleyGear:
+					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
 		"arrest":

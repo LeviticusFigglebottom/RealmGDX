@@ -36,8 +36,30 @@ static func of_drop(p_session: ValleySession, drop: Dictionary) -> LootBody:
 	if bool(hoard.get("ok", false)):
 		b.coin_cp = int(hoard["coin_cp"]) + 4 + (foe % 23)       # few outlaws are quite penniless
 		b.goods = hoard["commodities"]
+		var spare := 0                       # one spare weapon in a pack is a find; five are a cart
 		for it: ItemModel in hoard["items"]:
-			b.items.append(ItemSources.real_thing(it, led.data, HOARD, ctx))
+			var real := ItemSources.real_thing(it, led.data, HOARD, ctx)
+			spare += 1 if GearCatalog.kind(real) == &"weapon" else 0
+			if GearCatalog.kind(real) != &"weapon" or spare <= 1:
+				b.items.append(real)
+	return b
+
+
+## A chest found in a dungeon: `key` names it (site and room), `tier` is how deep it lay.
+static func dungeon_chest(p_session: ValleySession, key: String, tier: int) -> LootBody:
+	var b := LootBody.new()
+	b.session = p_session
+	b.title = "An old chest"
+	b.subtitle = "Nobody has lifted the lid in a long while"
+	var who := RealmRng.hash_string(key) & 0x7FFFFFFFFFFF
+	var c := ItemSources.chest_plan(tier, who, p_session.world_seed)
+	var ctx := GearMaker.context(p_session, who, String(c["wealth"]))
+	ctx["place"] = "another age"
+	ctx["year"] = maxi(2, int(ctx["year"]) - 40 - who % 160)
+	b.items = ItemSources.make_all(c["plan"], p_session.m9_world.item_ledger.data, ctx)
+	for it: ItemModel in b.items:
+		it.owner_of_record = 0
+	b.coin_cp = int(c["coin_cp"])
 	return b
 
 

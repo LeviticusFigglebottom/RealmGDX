@@ -217,6 +217,7 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	# 3. Live 4-Slot Weapon Switching + ViewModel Shader + 0 SubViewports
 	# ------------------------------------------------------------------
+	TestArms.give(lv)
 	var vm := lv.ensure_viewmodel_attached()
 	var stances_seen: Array[String] = []
 	var archs_seen: Array[String] = []
@@ -241,19 +242,22 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	var rack_pos := lv.combat_encounters.get_armory_rack_position()
 	lv.world.teleport_player(lv.player_actor, rack_pos + Vector3(0.0, 0.2, 1.4))
-	var rack_seen := {}
-	for _k in 12:
-		var r_res := lv.combat_encounters.interact_armory_rack(lv.weapon_loadout, 1, "weapon")
-		if bool(r_res.get("ok", false)):
-			rack_seen[String(r_res.get("archetype", ""))] = true
-	var tier_res := lv.combat_encounters.interact_armory_rack(lv.weapon_loadout, 1, "tier")
-	var rack_ok := rack_seen.size() == 12 and bool(tier_res.get("ok", false))
-	lv.weapon_loadout.reset_default_loadout()
+	var near := lv.combat_encounters.get_nearest_interactable(lv.player_actor.global_position, Vector3(0.0, 0.0, -1.0), 3.2)
+	var before := lv.weapon_loadout.get_active_loadout()
+	var n_before := lv.valley_gear.ledger().list_items(lv.local_slot).size()
+	lv.action_context_interact()
+	var shop_open := lv.valley_gear.is_exchange_open()
+	var rack_n := lv.valley_gear._exchange.shop.stock.size() if shop_open else 0
+	var rack_ok := String(near.get("kind", "")) == "armory_rack" and shop_open and rack_n >= 6 and lv._is_any_modal_open() \
+		and lv.valley_gear.ledger().list_items(lv.local_slot).size() == n_before and lv.weapon_loadout.get_active_loadout() == before
+	if shop_open:
+		lv.valley_gear._exchange.close()
+	await process_frame
 	lv.action_select_weapon_slot(1)
 	_gate("P6B-04", rack_ok,
-		"Smithy Armory Weapon Rack cycles all 12 weapon archetypes, shields & material tiers into player loadout",
-		"unique_archetypes=%d/12 tier_cycle=%s" % [rack_seen.size(), String((tier_res.get("loadout_slot", {}) as Dictionary).get("material_tier", ""))],
-		"rack=%d" % rack_seen.size())
+		"the smith's rack opens his boards (things for sale, nothing for free)",
+		"kind=%s open=%s things=%d" % [String(near.get("kind", "")), shop_open, rack_n],
+		"rack=%s" % shop_open)
 
 	# ------------------------------------------------------------------
 	# 5. Armor-Piercing Differential on Timber vs Mail vs Plate Dummies
@@ -384,16 +388,17 @@ func _run() -> void:
 	lv.action_select_weapon_slot(2)
 	lv.world.teleport_player(lv.player_actor, sk_p + Vector3(0.0, 0.2, 0.8))
 	lv.action_context_interact()
-	var equipped_after_loot := String(lv.weapon_loadout.get_active_loadout().get("archetype", ""))
+	var led6: ItemLedger = lv.valley_gear.ledger()
+	var looted := led6.list_items(lv.local_slot).any(func(it: ItemModel) -> bool: return GearCatalog.kind(it) == &"weapon" and GearCatalog.archetype_of(it) == loot_arch and not it.craft_spec.has("given"))
 	var bandit_ok := (
 		culled_at_camp >= 6
 		and not bool(lv.combat_encounters.get_target_status("bandit_skirmisher").get("alive", true))
 		and not loot_id.is_empty()
-		and equipped_after_loot == loot_arch
+		and looted
 	)
 	_gate("P6B-07", bandit_ok,
-		"Watchtower Bandit takedown drops gleaming weapon pickup, [E] equips cleanly & distant AI (>95m) distance-culls",
-		"culled_ai=%d loot=%s(%s) equipped=%s" % [culled_at_camp, loot_id, loot_arch, equipped_after_loot],
+		"a fallen watchtower bandit can be searched: his own weapon goes into the pack; distant AI (>95m) distance-culls",
+		"culled_ai=%d loot=%s(%s) looted=%s" % [culled_at_camp, loot_id, loot_arch, looted],
 		"culled=%d|loot=%s" % [culled_at_camp, loot_arch])
 
 	# ------------------------------------------------------------------

@@ -61,8 +61,6 @@ var last_trade: Dictionary = {}
 
 var _market_state: Dictionary = {}
 var _accum := 0.0
-var _loot_seen: Dictionary = {}       # drop id -> drop info (from loot_dropped)
-var _loot_awarded: Dictionary = {}    # drop id -> true
 var _card: InteractionCardPresenter = null
 var _card_tid := 0
 var _wired_market: Object = null
@@ -326,8 +324,6 @@ func after_world_ready() -> void:
 		var enc := ce as ValleyCombatEncounters
 		if not enc.combat_hit.is_connected(_on_combat_hit):
 			enc.combat_hit.connect(_on_combat_hit)
-		if not enc.loot_dropped.is_connected(_on_loot_dropped):
-			enc.loot_dropped.connect(_on_loot_dropped)
 	var lt := Time.get_ticks_usec()       # P1 perf: load-trace spans for the parts of this phase
 	apply_restored()
 	LoadTrace.add("economy.apply_restored", lt)
@@ -361,7 +357,6 @@ func _process(dt: float) -> void:
 	_wire_barrow()
 	if session.purse != null:
 		session.purse.reconcile(slot)
-	_poll_loot()
 	var actor: Variant = host.get("player_actor")
 	if caravans != null and actor is Node3D and is_instance_valid(actor):
 		for out: Dictionary in caravans.tick({slot: (actor as Node3D).global_position}):
@@ -446,29 +441,6 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 
 
 # ------------------------------------------------------------------ loot through LootRoller
-
-func _on_loot_dropped(info: Dictionary) -> void:
-	var did := String(info.get("id", ""))
-	# Drop ids restart at 1 whenever the encounters are built again (quick load, hamlet travel): a drop that comes
-	# in under an id already awarded is a new drop, not the old one.
-	_loot_awarded.erase(did)
-	_loot_seen[did] = info.duplicate(true)
-
-
-func _poll_loot() -> void:
-	if _loot_seen.is_empty():
-		return
-	var ce: Variant = host.get("combat_encounters")
-	if not (ce is ValleyCombatEncounters):
-		return
-	for d: Dictionary in (ce as ValleyCombatEncounters).list_loot_drops():
-		var did := String(d["id"])
-		if bool(d.get("picked_up", false)) and _loot_seen.has(did) and not _loot_awarded.has(did):
-			_loot_awarded[did] = true
-			var award := award_bandit_loot(_slot(), _loot_seen[did] as Dictionary)
-			if bool(award.get("ok", false)):
-				_toast(String(award.get("line", "")))
-
 
 ## Everything a fallen outlaw had, into `slot`'s ledger and purse (LootBody): what he fought with, what he wore that is
 ## worth taking, the coin and spoil of his pack. The search page takes piece by piece instead.

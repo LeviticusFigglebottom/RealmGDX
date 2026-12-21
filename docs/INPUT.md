@@ -5,12 +5,12 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (130 actions across 4 contexts and 9 groups; 122 until
+- `data/input/actions.json` — single canonical action table (131 actions across 4 contexts and 9 groups; 122 until
   WS4 added `open_chronicle_book` and `open_worldline`, 125 with prod-mount `call_horse`, 127 with b-pad
   `menu_scroll_up` / `menu_scroll_down`, 2026-12-16, 131 with the P5 war band's shouted orders `warband_follow` (F2),
   `warband_hold` (F3), `warband_charge` (F4) and `warband_fall_back` (F6), 132 with Stage 3's `open_ledger` (`\`, the
   Realm Ledger), and 130 once Stage 3 dropped `cast_touch` (one cast: `cast_bolt` or the staff's attack is a touch up
-  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints `input=130/130 prefs=43`).
+  close and a bolt further off) and the developer `debug_toggle_hints`. `--check-boot` prints, since the quick bar added `use_quick_item` (2026-12-21), `input=131/131 prefs=43`).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -120,9 +120,9 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `cast_bolt` | Cast Spell | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | The one cast (Stage 3): the readied spell's touch form at what is within reach under the crosshair, else its bolt; the staff's attack casts the same way. Replaced the separate `cast_touch` (removed) |
-| `spell_slot_1` | Spell Slot 1 (Flame) | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
-| `spell_slot_2` | Spell Slot 2 (Tide) | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
-| `spell_slot_3` | Spell Slot 3 (Storm) | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
+| `spell_slot_1` | Quick Slot 5 | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
+| `spell_slot_2` | Quick Slot 6 | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
+| `spell_slot_3` | Quick Slot 7 | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
 | `spell_radial` | Spell & Belt Radial / Cycle | `KEY_TAB` | `JOY_BUTTON_DPAD_RIGHT` | `hold` | **yes** | yes | Tap cycles spell; hold opens radial wheel (G-34) |
 
 #### World interaction (`group: world`)
@@ -383,10 +383,11 @@ read only when the game runs with `--dev-shortcuts`.
 | `lock_on` | Lock On / Release Target | `MOUSE_BUTTON_MIDDLE` | `JOY_BUTTON_RIGHT_STICK` | `world` | `press` | yes |
 | `lock_on_switch_left` | Lock On: Target to the Left | `KEY_COMMA` | — | `world` | `press` | yes |
 | `lock_on_switch_right` | Lock On: Target to the Right | `KEY_PERIOD` | — | `world` | `press` | yes |
-| `weapon_slot_1` | Weapon Slot 1 | `KEY_1` | — | `world` | `press` | yes |
-| `weapon_slot_2` | Weapon Slot 2 | `KEY_2` | — | `world` | `press` | yes |
-| `weapon_slot_3` | Weapon Slot 3 | `KEY_3` | — | `world` | `press` | yes |
-| `weapon_slot_4` | Weapon Slot 4 | `KEY_4` | — | `world` | `press` | yes |
+| `use_quick_item` | Use Quick Item | `KEY_EQUAL` | `JOY_BUTTON_DPAD_UP` | `world` | `press` | yes |
+| `weapon_slot_1` | Quick Slot 1 | `KEY_1` | — | `world` | `press` | yes |
+| `weapon_slot_2` | Quick Slot 2 | `KEY_2` | — | `world` | `press` | yes |
+| `weapon_slot_3` | Quick Slot 3 | `KEY_3` | — | `world` | `press` | yes |
+| `weapon_slot_4` | Quick Slot 4 | `KEY_4` | — | `world` | `press` | yes |
 | `open_companions` | Open Companions | `KEY_P` | — | `world` | `toggle` | yes |
 | `open_council` | Open Council | `KEY_O` | — | `world` | `toggle` | yes |
 | `open_crime` | Open Standing | `KEY_U` | — | `world` | `toggle` | yes |

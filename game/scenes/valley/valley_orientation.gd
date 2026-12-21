@@ -802,6 +802,8 @@ func _on_step_completed(p_slot: int, step_id: String) -> void:
 	var l := line()
 	if step_id == "stable":
 		_offer_stable(false)
+	if step_id == "yard":
+		_yard_arms(false)
 	_toast(LineT.step_text(step_id, "done", l.flavour(slot) if l != null else "blade"))
 
 
@@ -812,13 +814,27 @@ func _on_step_started(p_slot: int, step_id: String) -> void:
 		_bought_seen = _bought_count()
 	if step_id == "stable":
 		_offer_stable(true)
+	if step_id == "yard":
+		_yard_arms(true)
 	_beat_sig = ""
+
+
+## Ser Aldric teaches with his own practice arms: a pupil who owns no blade, bow or staff is lent one for the lesson and
+## hands it back when it is done (owner, 2026-12-21: nobody is given a weapon that is not theirs).
+func _yard_arms(lend: bool) -> void:
+	var vg: Variant = host.get(&"valley_gear")
+	if vg is ValleyGear and is_instance_valid(vg):
+		if lend:
+			(vg as ValleyGear).lend_practice_arms("Ser Aldric")
+		else:
+			(vg as ValleyGear).return_loans()
 
 
 func _on_line_finished(p_slot: int, how: String) -> void:
 	if p_slot != slot:
 		return
 	_offer_stable(false)
+	_yard_arms(false)
 	_toast(String((LineT.data().get("finished_toast", {}) as Dictionary).get(how, "")))
 	_beat_sig = ""
 	_sync_card()

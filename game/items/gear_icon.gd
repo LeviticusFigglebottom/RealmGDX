@@ -4,6 +4,7 @@ extends RefCounted
 ## section 7). Weapons and shields are engraved from their own models (tools/ui_art/gear_icons.py), so the picture is the
 ## thing; clothes, food, tools and spells have drawn ones.
 
+const MONEY := "coins"
 const DIR := "res://ui/textures/items/"
 ## What a thing is drawn as when its own picture is not there.
 const KIND_ICON := {
@@ -18,7 +19,9 @@ const BY_THING := {
 	"lockpicks": "tools", "forge_tongs": "tools", "work_tools": "tools", "whetstone": "tools", "spade": "tools",
 }
 
-static var _cache := {}
+const Art := preload("res://ui/kit/ui_art.gd")
+
+static var _has := {}
 
 
 static func key_of(it: ItemModel) -> String:
@@ -43,12 +46,12 @@ static func key_of(it: ItemModel) -> String:
 
 
 static func has(key: String) -> bool:
-	return key != "" and ResourceLoader.exists(DIR + key + ".png")
+	if key == "":
+		return false
+	if not _has.has(key):
+		_has[key] = ResourceLoader.exists(DIR + key + ".png") or (not OS.has_feature("template") and FileAccess.file_exists(ProjectSettings.globalize_path(DIR + key + ".png")))
+	return _has[key]
 
 
 static func tex(key: String) -> Texture2D:
-	if key == "":
-		return null
-	if not _cache.has(key):
-		_cache[key] = load(DIR + key + ".png") if has(key) else null
-	return _cache[key]
+	return Art.tex("items/" + key) if has(key) else null

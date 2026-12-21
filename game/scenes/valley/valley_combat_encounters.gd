@@ -2969,7 +2969,7 @@ func interact_with(interactable_id: String, loadout: WeaponLoadoutController, ta
 	if interactable_id == "duelist_ser_aldric":
 		return start_sparring_duel()
 	if interactable_id == "armory_weapon_rack":
-		return interact_armory_rack(loadout, target_slot, "weapon")
+		return interact_armory_rack(loadout, target_slot)
 	for d: Dictionary in _loot_drops:
 		if String(d["id"]) == interactable_id and not bool(d.get("picked_up", false)):
 			return pickup_loot_drop(interactable_id, loadout, target_slot)

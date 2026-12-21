@@ -1,16 +1,13 @@
 class_name InventoryScreen
 extends Control
-## G-30 Inventory & Equipment Screen (docs/UI_STYLE.md §1–§4, docs/UI_SCREENS.md §3.1).
+## What the hero owns (docs/UI_STYLE.md, G-30; items lane 2026-12-21): himself on the left in what he wears, with a recess
+## for every place a thing can go; his pack in the middle and the quick bar under it; the maker's tag of the chosen thing
+## on the right, set against what he has on.
 ##
-## Driven live by ItemLedger + ItemModel for a specific `player_slot: int`:
-##   - 5 core equipment slots (weapon, offhand, armour, cloak, charm) mapped onto ItemLedger.EQUIP_SLOTS
-##   - Bag filter tabs (All, Weapons, Armour, Provisions, Curios)
-##   - Hanging Maker's Tag (Item Detail Card) dynamically skinned to the maker's culture
-##     (`item.craft_spec["culture"]`, falling back to origin_culture, overridden by dark places)
-##   - Encumbrance bar + Swim-weight threshold warning (15.0 kg = SwimController.HEAVY_ARMOUR_KG)
-##   - Routes `&"equip"` via CommandBus / CommandOps (plus live ItemLedger equip/unequip sync)
-##
-## Strictly MULTIPLAYER_READY: bound explicitly to `player_slot: int` with ZERO player singletons.
+## The ItemLedger is the truth; PlayerGear knows what goes where. Everything works three ways: by mouse (click to look,
+## double click or the other button to wear, wield or use, drag onto a place, a quick cell or off the page), by keys (the
+## arrows, accept, the quick keys 1 to 7 on the thing in focus) and by pad (accept, X to use, Y to lay down).
+## Strictly per player_slot; no singletons.
 
 signal equip_command_emitted(player_slot: int, cmd: GameCommand)
 signal item_selected(player_slot: int, item_id: int)
@@ -25,14 +22,24 @@ const PlayerWords := preload("res://ui/kit/player_words.gd")
 const SWIM_WEIGHT_THRESHOLD_KG: float = SwimLib.HEAVY_ARMOUR_KG  # 15.0 kg (GAPS G-12)
 const FILTER_ORDER: Array[StringName] = [&"all", &"weapons", &"armour", &"provisions", &"curios"]
 
-## 5 core UI equipment slots -> canonical ItemLedger.EQUIP_SLOTS mapping.
+## The places on the body -> ItemLedger.EQUIP_SLOTS, outermost first where a place has layers. `side`: which side of him.
 const UI_EQUIP_SLOTS: Array[Dictionary] = [
-	{"id": "weapon", "label": "WEAPON", "ledger_slot": "main_hand", "fallbacks": ["main_hand"]},
-	{"id": "offhand", "label": "OFFHAND", "ledger_slot": "off_hand", "fallbacks": ["off_hand"]},
-	{"id": "armour", "label": "ARMOUR", "ledger_slot": "torso:over", "fallbacks": ["torso:over", "torso:mid", "torso:under", "head:over"]},
-	{"id": "cloak", "label": "CLOAK", "ledger_slot": "cloak:cloak", "fallbacks": ["cloak:cloak", "cloak:over"]},
-	{"id": "charm", "label": "CHARM", "ledger_slot": "neck", "fallbacks": ["neck", "ring_0", "ring_1"]},
+	{"id": "head", "label": "Head", "ledger_slot": "head:over", "fallbacks": ["head:over", "head:mid", "head:under"], "side": 0, "ghost": "helm"},
+	{"id": "charm", "label": "Neck", "ledger_slot": "neck", "fallbacks": ["neck"], "side": 0, "ghost": "ring"},
+	{"id": "cloak", "label": "Cloak", "ledger_slot": "cloak:cloak", "fallbacks": ["cloak:cloak", "cloak:over"], "side": 0, "ghost": "cloak"},
+	{"id": "coat", "label": "Over", "ledger_slot": "torso:over", "fallbacks": ["torso:over"], "side": 0, "ghost": "tunic"},
+	{"id": "armour", "label": "Body", "ledger_slot": "torso:mid", "fallbacks": ["torso:mid"], "side": 0, "ghost": "mail"},  # theme-lint: ok (equip slot id)
+	{"id": "shirt", "label": "Under", "ledger_slot": "torso:under", "fallbacks": ["torso:under"], "side": 0, "ghost": "tunic"},
+	{"id": "legs", "label": "Legs", "ledger_slot": "legs:mid", "fallbacks": ["legs:over", "legs:mid"], "side": 0, "ghost": "hose"},
+	{"id": "weapon", "label": "Right hand", "ledger_slot": "main_hand", "fallbacks": ["main_hand"], "side": 1, "ghost": "sword"},
+	{"id": "offhand", "label": "Left hand", "ledger_slot": "off_hand", "fallbacks": ["off_hand"], "side": 1, "ghost": "shield"},
+	{"id": "arms", "label": "Arms", "ledger_slot": "arms:mid", "fallbacks": ["arms:over", "arms:mid"], "side": 1, "ghost": "glove"},
+	{"id": "hands", "label": "Hands", "ledger_slot": "hands:mid", "fallbacks": ["hands:over", "hands:mid"], "side": 1, "ghost": "glove"},
+	{"id": "ring", "label": "Ring", "ledger_slot": "ring_0", "fallbacks": ["ring_0"], "side": 1, "ghost": "ring"},
+	{"id": "ring2", "label": "Ring", "ledger_slot": "ring_1", "fallbacks": ["ring_1"], "side": 1, "ghost": "ring"},
+	{"id": "feet", "label": "Feet", "ledger_slot": "feet:mid", "fallbacks": ["feet:over", "feet:mid"], "side": 1, "ghost": "boot"},
 ]
+const PACK_COLS := 6
 
 const STRINGS := {
 	"ui.inv.title": "Satchel and Belt",
@@ -40,12 +47,18 @@ const STRINGS := {
 	"ui.inv.filter_weapons": "Weapons",
 	"ui.inv.filter_armour": "Armour",
 	"ui.inv.filter_provisions": "Provisions",
-	"ui.inv.filter_curios": "Curios",
-	"ui.inv.sec_equipped": "WORN AND WIELDED",
-	"ui.inv.sec_pack": "IN THE SATCHEL",
-	"ui.inv.btn_equip": "EQUIP",
-	"ui.inv.btn_unequip": "UNEQUIP",
-	"ui.inv.btn_store": "PACK",
+	"ui.inv.filter_curios": "Belongings",
+	"ui.inv.sec_equipped": "On you",
+	"ui.inv.sec_pack": "In the pack",
+	"ui.inv.sec_quick": "Quick bar",
+	"ui.inv.quick_hint": "Drag a thing here, or press its number while you look at it.",
+	"ui.inv.btn_equip": "Put on",
+	"ui.inv.btn_wield": "Take in hand",
+	"ui.inv.btn_drop": "Lay down",
+	"ui.inv.btn_unequip": "Take off",
+	"ui.inv.btn_stow": "Put away",
+	"ui.inv.btn_quick": "To quick bar",
+	"ui.inv.btn_unquick": "Off quick bar",
 	"ui.inv.empty_pack": "Your satchel holds nothing but lint and road dust.",
 	"ui.inv.empty_filter": "No items in this satchel section.",
 	"ui.inv.empty_tag": "Select an item to read its mark and history.",
@@ -101,10 +114,18 @@ var _load_bar: ProgressBar
 var _warn_lbl: Label
 var _error_panel: PanelContainer
 var _error_lbl: Label
-var _equip_grid: GridContainer
+var gear: PlayerGear = null
+## ValleyGear while the page is open in the valley: it lays things on the ground and lets the body eat. Null elsewhere.
+var gear_host: Object = null
+var _doll: PaperDoll
+var _sides: Array[VBoxContainer] = []
+var _guard_lbl: Label
+var _quick_row: HBoxContainer
+var _sockets: Dictionary = {}          # place -> ItemSocket
+var _focus_place := ""
 var _filter_buttons: Dictionary = {}
 var _bag_scroll: ScrollContainer
-var _bag_list: VBoxContainer
+var _bag_list: GridContainer
 var _card_panel: PanelContainer
 var _card_scroll: ScrollContainer
 var _card_box: VBoxContainer
@@ -134,6 +155,7 @@ func bind(
 ) -> void:
 	player_slot = p_player_slot
 	_ledger = p_ledger
+	gear = PlayerGear.new(p_ledger, p_player_slot) if p_ledger != null else null
 	_command_bus = p_command_bus
 	_seq_provider = p_seq_provider
 	actor_id = p_actor_id
@@ -154,6 +176,7 @@ func bind(
 
 func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 	player_slot = p_slot
+	gear = PlayerGear.new(_ledger, p_slot) if _ledger != null else null
 	if p_actor_id >= 0:
 		actor_id = p_actor_id
 	elif _ledger != null:
@@ -273,7 +296,7 @@ func select_filter(filter_id: StringName) -> bool:
 func select_item(item_id: int) -> bool:
 	_selected_item_id = item_id
 	clear_error()
-	_render_bag_list()
+	_mark_chosen()
 	_render_item_card()
 	if _selected_item_id != 0:
 		item_selected.emit(player_slot, _selected_item_id)
@@ -292,12 +315,17 @@ func equip_item(item_id: int, ui_slot_id: String = "") -> Dictionary:
 		set_error(err2)
 		return {"ok": false, "error": err2}
 	if String(it.condition.get("state", "sound")) == "broken":
-		var err3 := "Broken item cannot be equipped — must be reforged."
+		var err3 := "It is broken. A smith must remake it first."
 		set_error(err3)
 		return {"ok": false, "error": err3}
 
 	var resolved_ui_slot: String = ui_slot_id if ui_slot_id != "" else _infer_ui_equip_slot(it)
-	var ledger_slot: String = _ui_slot_to_ledger_slot(resolved_ui_slot)
+	var may := GearCatalog.slots_for(it)
+	if may.is_empty() and ui_slot_id == "":
+		var err4 := String(PlayerGear.ERR_WORDS["nowhere"])
+		set_error(err4)
+		return {"ok": false, "error": err4}
+	var ledger_slot: String = _ledger_slot_for(it, resolved_ui_slot)
 	var family: String = _weapon_family_for_item(it)
 
 	# 1. Route `&"equip"` through CommandBus / CommandOps (validates req: ["family"])
@@ -318,6 +346,8 @@ func equip_item(item_id: int, ui_slot_id: String = "") -> Dictionary:
 		return {"ok": false, "error": lerr, "command": cmd}
 
 	clear_error()
+	if GearCatalog.kind(it) == &"weapon":
+		gear.quick_add(item_id)
 	equip_command_emitted.emit(player_slot, cmd)
 	refresh()
 	inventory_changed.emit(player_slot)
@@ -362,27 +392,54 @@ func unequip_ui_slot(ui_slot_id: String) -> Dictionary:
 	return {"ok": true, "ui_slot": ui_slot_id, "equip_slot": ledger_slot, "command": cmd}
 
 
-func store_selected_in_pack(container_id: String = "ct.pack") -> Dictionary:
-	if _ledger == null or not _ledger.is_slot_active(player_slot):
-		var err := "Inventory slot %d is not active." % player_slot
-		set_error(err)
-		return {"ok": false, "error": err}
-	if _selected_item_id == 0:
-		var err2 := "Select an item to pack."
-		set_error(err2)
-		return {"ok": false, "error": err2}
-	var res: Dictionary = _ledger.submit_command(player_slot, "store_in_container", {
-		"item_id": _selected_item_id,
-		"container_id": container_id,
-	})
-	if not bool(res.get("ok", false)):
-		var lerr := String(res.get("error", "Could not store item."))
-		set_error(lerr)
-		return res
-	clear_error()
+## The chosen thing's own verb: wear or wield it, take it off, eat it, read a spell from the bar.
+func use_selected() -> Dictionary:
+	var it := get_selected_item()
+	if it == null:
+		return {"ok": false, "error": "nothing chosen"}
+	var on := gear.slot_of(it.item_id)
+	if on != "":
+		return unequip_ui_slot(_ui_slot_of(on))
+	if not GearCatalog.slots_for(it).is_empty():
+		return equip_item(it.item_id)
+	var r: Dictionary = gear_host.call(&"use", it.item_id) if gear_host != null and is_instance_valid(gear_host) else gear.use_item(it.item_id)
+	set_error("" if bool(r.get("ok", false)) else String(r.get("error", "")))
+	refresh()
+	if bool(r.get("ok", false)):
+		inventory_changed.emit(player_slot)
+	return r
+
+
+func set_quick_cell(cell: int, item_id: int) -> Dictionary:
+	var it := _ledger.get_item(player_slot, item_id) if _ledger != null else null
+	if it == null or not GearCatalog.quickable(it):
+		set_error("That has no use on the quick bar.")
+		return {"ok": false, "error": _error_message}
+	var r := gear.set_quick(cell, {"kind": "item", "item_id": item_id})
+	set_error("" if bool(r.get("ok", false)) else String(r.get("error", "")))
 	refresh()
 	inventory_changed.emit(player_slot)
-	return res
+	return r
+
+
+func clear_quick_cell(cell: int) -> Dictionary:
+	var r := gear.set_quick(cell, {})
+	refresh()
+	inventory_changed.emit(player_slot)
+	return r
+
+
+func drop_selected() -> Dictionary:
+	var it := get_selected_item()
+	if it == null or gear_host == null or not is_instance_valid(gear_host):
+		set_error("There is nowhere to lay it down here.")
+		return {"ok": false, "error": _error_message}
+	var r: Dictionary = gear_host.call(&"drop", it.item_id)
+	set_error("" if bool(r.get("ok", false)) else String(r.get("error", "")))
+	_selected_item_id = 0
+	refresh()
+	inventory_changed.emit(player_slot)
+	return r
 
 
 func refresh() -> void:
@@ -480,21 +537,25 @@ func _submit_bus_command(cmd: GameCommand) -> String:
 
 
 func _infer_ui_equip_slot(it: ItemModel) -> String:
-	if it.template_kind == "armour":
-		var b := it.base_id.to_lower()
-		if b.contains("cloak") or b.contains("mantle") or b.contains("cape"):
-			return "cloak"
-		if b.contains("shield") or b.contains("buckler"):
-			return "offhand"
-		return "armour"
-	if it.template_kind == "loot_unique":
-		return "charm"
-	if it.template_kind == "weapon":
-		var fam := _weapon_family_for_item(it)
-		if fam == "shield":
-			return "offhand"
-		return "weapon"
-	return "charm"
+	var may := GearCatalog.slots_for(it)
+	return _ui_slot_of(may[0]) if not may.is_empty() else ""
+
+
+func _ui_slot_of(ledger_slot: String) -> String:
+	for d: Dictionary in UI_EQUIP_SLOTS:
+		if ledger_slot in (d["fallbacks"] as Array):
+			return String(d["id"])
+	return ""
+
+
+## Where `it` goes when it is put on at `ui_slot_id`: its own layer there, else the place itself.
+func _ledger_slot_for(it: ItemModel, ui_slot_id: String) -> String:
+	for d: Dictionary in UI_EQUIP_SLOTS:
+		if String(d["id"]) == ui_slot_id:
+			for s: String in GearCatalog.slots_for(it):
+				if s in (d["fallbacks"] as Array):
+					return s
+	return _ui_slot_to_ledger_slot(ui_slot_id)
 
 
 func _weapon_family_for_item(it: ItemModel) -> String:
@@ -548,13 +609,13 @@ func _matches_filter(it: ItemModel) -> bool:
 		&"all":
 			return true
 		&"weapons":
-			return it.template_kind in ["weapon", "tool"]
+			return GearCatalog.kind(it) in [&"weapon", &"shield"]
 		&"armour":
-			return it.template_kind == "armour"
+			return GearCatalog.kind(it) in [&"armour", &"clothing"]  # theme-lint: ok (item kind token)
 		&"provisions":
 			return it.template_kind in ["dish", "drink", "potion"]
 		&"curios":
-			return it.template_kind == "loot_unique"
+			return GearCatalog.kind(it) in [&"curio", &"tool"]
 		_:
 			return true
 
@@ -598,7 +659,7 @@ func page_title() -> String:
 
 
 func page_subtitle() -> String:
-	return "Purse %d cp · carrying %.1f of %.0f kg" % [_cached_coin, _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
+	return GearCatalog.word("purse_load") % [_cached_coin, _cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 
 
 func _ensure_ui() -> void:
@@ -695,13 +756,50 @@ func _ensure_ui() -> void:
 	_error_lbl.custom_minimum_size = Vector2(120, 0)
 	_error_panel.add_child(_error_lbl)
 
-	# Main split: worn gear and satchel on the left, the maker's tag on the right.
+	# Main split: himself, his pack, the maker's tag.
 	var split := HBoxContainer.new()
 	split.name = "InventorySplit"
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 14)
+	split.add_theme_constant_override("separation", 16)
 	root_v.add_child(split)
+
+	var him := VBoxContainer.new()
+	him.name = "WornColumn"
+	him.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	him.add_theme_constant_override("separation", 6)
+	split.add_child(him)
+	var row := HBoxContainer.new()
+	row.name = "WornRow"
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 8)
+	him.add_child(row)
+	for side in 2:
+		var col := VBoxContainer.new()
+		col.name = "Places%d" % side
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 5)
+		_sides.append(col)
+	row.add_child(_sides[0])
+	var stage := PanelContainer.new()
+	stage.name = "DollStage"
+	stage.theme_type_variation = "InnerRecessPanel"
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.clip_contents = true
+	row.add_child(stage)
+	_doll = PaperDoll.new()
+	_doll.name = "PaperDoll"
+	_doll.custom_minimum_size = Vector2(212, 330)
+	_doll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_doll.focus_mode = Control.FOCUS_NONE
+	_doll.tooltip_text = "Drag to turn. Scroll to look closer."
+	stage.add_child(_doll)
+	row.add_child(_sides[1])
+	_guard_lbl = Label.new()
+	_guard_lbl.name = "GuardLine"
+	_guard_lbl.theme_type_variation = "SubtitleLabel"
+	_guard_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	him.add_child(_guard_lbl)
 
 	var left_v := VBoxContainer.new()
 	left_v.name = "SatchelColumn"
@@ -711,33 +809,32 @@ func _ensure_ui() -> void:
 	left_v.add_theme_constant_override("separation", 6)
 	split.add_child(left_v)
 
-	var eq_hdr := Label.new()
-	eq_hdr.name = "WornHeader"
-	eq_hdr.theme_type_variation = "SectionLabel"
-	eq_hdr.text = tr_key("ui.inv.sec_equipped")
-	left_v.add_child(eq_hdr)
-
-	_equip_grid = GridContainer.new()
-	_equip_grid.name = "EquipmentGrid"
-	_equip_grid.columns = 5
-	_equip_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_equip_grid.add_theme_constant_override("h_separation", 6)
-	_equip_grid.add_theme_constant_override("v_separation", 6)
-	left_v.add_child(_equip_grid)
-
 	var pack_hdr := Label.new()
 	pack_hdr.name = "PackHeader"
 	pack_hdr.theme_type_variation = "SectionLabel"
 	pack_hdr.text = tr_key("ui.inv.sec_pack")
 	left_v.add_child(pack_hdr)
 
-	# The satchel scrolls inside a recessed well.
 	var bag: Dictionary = Page.well("BagWell", "InnerRecessPanel", 2)
 	_bag_scroll = bag["scroll"]
 	_bag_scroll.name = "BagScroll"
-	_bag_list = bag["list"]
+	_bag_list = GridContainer.new()
 	_bag_list.name = "BagItems"
+	_bag_list.columns = PACK_COLS
+	_bag_list.add_theme_constant_override("h_separation", 5)
+	_bag_list.add_theme_constant_override("v_separation", 5)
+	(bag["list"] as VBoxContainer).add_child(_bag_list)
 	left_v.add_child(bag["panel"] as Control)
+
+	var qh := Label.new()
+	qh.name = "QuickHeader"
+	qh.theme_type_variation = "SectionLabel"
+	qh.text = tr_key("ui.inv.sec_quick")
+	left_v.add_child(qh)
+	_quick_row = HBoxContainer.new()
+	_quick_row.name = "QuickBarRow"
+	_quick_row.add_theme_constant_override("separation", 5)
+	left_v.add_child(_quick_row)
 
 	# Right pane: the maker's tag, a written leaf.
 	_card_panel = PanelContainer.new()
@@ -745,8 +842,7 @@ func _ensure_ui() -> void:
 	_card_panel.theme_type_variation = "LeafPanel"
 	_card_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_card_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_card_panel.size_flags_stretch_ratio = 0.85
-	_card_panel.custom_minimum_size = Vector2(200, 0)
+	_card_panel.custom_minimum_size = Vector2(290, 0)
 	_card_panel.clip_contents = true
 	_card_panel.rotation = 0.0
 	split.add_child(_card_panel)
@@ -761,7 +857,7 @@ func _ensure_ui() -> void:
 	_card_box = VBoxContainer.new()
 	_card_box.name = "MakersTagBody"
 	_card_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_card_box.add_theme_constant_override("separation", 5)
+	_card_box.add_theme_constant_override("separation", 4)
 	_card_scroll.add_child(_card_box)
 
 
@@ -793,7 +889,7 @@ func _render_all() -> void:
 	_sync_error_banner()
 
 	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
-	_coin_lbl.text = "Purse: %d cp" % _cached_coin
+	_coin_lbl.text = GearCatalog.word("purse") % _cached_coin
 	_load_lbl.text = "Load %.1f / %.0f kg" % [_cached_total_kg, ItemLedger.CARRY_CAPACITY_KG]
 	_load_bar.value = clampf((_cached_total_kg / ItemLedger.CARRY_CAPACITY_KG) * 100.0, 0.0, 100.0)
 
@@ -810,110 +906,174 @@ func _render_all() -> void:
 		var fb: Button = _filter_buttons[fid]
 		Page.toolbar_button(fb, page_theme(), text_scale, fid == _active_filter)
 
+	var vp := get_viewport()
+	var had := vp.gui_get_focus_owner() if vp != null else null
+	var inside := had != null and is_ancestor_of(had) and had is ItemSocket
 	_render_equip_grid()
 	_render_bag_list()
 	_render_item_card()
+	if inside:
+		_refocus.call_deferred()
+
+
+## The page is drawn again after every change; the focus stays where the hand was (the same place, else the first thing).
+func _refocus() -> void:
+	var k: Variant = _sockets.get(_focus_place, null)
+	if not (k is ItemSocket) or not is_instance_valid(k):
+		for p: String in _sockets:
+			if p.begins_with("pack:"):
+				k = _sockets[p]
+				break
+	if k is ItemSocket and is_instance_valid(k) and (k as ItemSocket).is_visible_in_tree():
+		(k as ItemSocket).grab_focus()
+
+
+func _socket(place: String, px: float) -> ItemSocket:
+	var k := ItemSocket.new(place, px)
+	k.name = "Socket_" + place.replace(":", "_")
+	_sockets[place] = k
+	k.asked.connect(_on_asked)
+	k.given.connect(_on_given)
+	k.focus_entered.connect(func() -> void:
+		_focus_place = place
+		if k.item_id != 0:
+			select_item(k.item_id))
+	return k
 
 
 func _render_equip_grid() -> void:
-	_clear_box(_equip_grid)
-	var th: Theme = page_theme()
-	var body_font: Font = th.get_font("font", "Label") if th != null else null
-	for slot_def: Dictionary in UI_EQUIP_SLOTS:
-		var uid: String = String(slot_def["id"])
-		var ulbl: String = String(slot_def["label"])
-		var it: ItemModel = _cached_equip_map.get(uid, null)
+	_sockets.clear()
+	for col in _sides:
+		_clear_box(col)
+	for d: Dictionary in UI_EQUIP_SLOTS:
+		var uid := String(d["id"])
+		var k := _socket("slot:" + uid, 52.0)
+		k.ghost_key = String(d["ghost"])
+		k.tooltip_text = String(d["label"])
+		k.show_item(_cached_equip_map.get(uid, null))
+		if k.item != null:
+			k.tooltip_text = "%s: %s" % [d["label"], GearCatalog.title(k.item)]
+		k.accepts = func(data: Dictionary) -> bool:
+			var it := _ledger.get_item(player_slot, int(data["item_id"])) if _ledger != null else null
+			return it != null and GearCatalog.slots_for(it).any(func(s: String) -> bool: return s in (d["fallbacks"] as Array))
+		k.pressed.connect(func() -> void:
+			if k.item_id != 0:
+				select_item(k.item_id))
+		_sides[int(d["side"])].add_child(k)
+	if _doll != null and gear != null:
+		_doll.show_gear(gear)
+	if gear != null and gear.active():
+		_guard_lbl.text = "Turns cuts %.0f%%, points %.0f%%, blows %.0f%%" % [gear.turned("torso", "cut") * 100.0, gear.turned("torso", "pierce") * 100.0, gear.turned("torso", "crush") * 100.0]
+	else:
+		_guard_lbl.text = ""
 
-		var cell := PanelContainer.new()
-		cell.name = "EquipSlot_%s" % uid
-		cell.theme_type_variation = "InnerRecessPanel"
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.clip_contents = true
-		_equip_grid.add_child(cell)
 
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 0)
-		cell.add_child(cv)
+func _render_quick_bar() -> void:
+	_clear_box(_quick_row)
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var info := QuickBar.cell(gear, c)
+		var k := _socket("cell:%d" % c, 52.0)
+		k.cap = _key_word(c)
+		var it := gear.item(int(gear.quick(c).get("item_id", 0))) if gear != null else null
+		k.show_item(it, int(info["count"]))
+		if it == null:
+			k.icon_key = String(info["icon"])       # a spell
+			k.tooltip_text = String(info["title"]) if String(info["title"]) != "" else tr_key("ui.inv.quick_hint")
+		k.worn = bool(info["lit"])
+		k.accepts = func(data: Dictionary) -> bool:
+			var t := _ledger.get_item(player_slot, int(data["item_id"])) if _ledger != null else null
+			return t != null and GearCatalog.quickable(t)
+		k.pressed.connect(func() -> void: _on_cell_pressed(c, k))
+		_quick_row.add_child(k)
 
-		var sl := Label.new()
-		sl.theme_type_variation = "SectionLabel"
-		sl.add_theme_font_size_override("font_size", Page.label_px(text_scale))
-		sl.text = ulbl
-		sl.clip_text = true
-		cv.add_child(sl)
 
-		var val_btn := Button.new()
-		val_btn.theme_type_variation = "FlatChoiceButton"
-		val_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		val_btn.clip_text = true
-		val_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		val_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if body_font != null:
-			val_btn.add_theme_font_override("font", body_font)
-		val_btn.add_theme_font_size_override("font_size", Page.body_px(text_scale))
-		_apply_compact_button_padding(val_btn, 0, 2)
-		if it != null:
-			val_btn.text = FormatLib.capitalize_first(it.display_name)
-			val_btn.tooltip_text = val_btn.text
-			val_btn.pressed.connect(select_item.bind(it.item_id))
-		else:
-			val_btn.text = "Empty"
-			val_btn.disabled = true
-		cv.add_child(val_btn)
+static func _key_word(c: int) -> String:
+	for ev: InputEvent in (InputMap.action_get_events(QuickBar.action_of(c)) if InputMap.has_action(QuickBar.action_of(c)) else []):
+		if ev is InputEventKey:
+			var ke := ev as InputEventKey
+			return OS.get_keycode_string(ke.physical_keycode if int(ke.physical_keycode) != 0 else ke.keycode)
+	return str(c)
+
+
+## Accept on a cell: the chosen thing goes there; with nothing new to put, the cell's own thing is chosen.
+func _on_cell_pressed(c: int, k: ItemSocket) -> void:
+	var it := get_selected_item()
+	if it != null and it.item_id != k.item_id and GearCatalog.quickable(it):
+		set_quick_cell(c, it.item_id)
+	elif k.item_id != 0:
+		select_item(k.item_id)
+
+
+func _on_asked(what: StringName, k: ItemSocket) -> void:
+	if k.item_id != 0:
+		select_item(k.item_id)
+	if String(what).begins_with("cell_"):
+		if k.item_id != 0:
+			set_quick_cell(String(what).trim_prefix("cell_").to_int(), k.item_id)
+	elif what == &"drop":
+		if k.place.begins_with("cell:"):
+			clear_quick_cell(k.place.trim_prefix("cell:").to_int())
+		elif k.item_id != 0:
+			drop_selected()
+	elif k.item_id != 0:
+		use_selected()
+
+
+func _on_given(data: Dictionary, k: ItemSocket) -> void:
+	var iid := int(data["item_id"])
+	select_item(iid)
+	if k.place.begins_with("slot:"):
+		equip_item(iid, k.place.trim_prefix("slot:"))
+	elif k.place.begins_with("cell:"):
+		set_quick_cell(k.place.trim_prefix("cell:").to_int(), iid)
+	elif String(data["from"]).begins_with("cell:"):
+		clear_quick_cell(String(data["from"]).trim_prefix("cell:").to_int())
+	elif String(data["from"]).begins_with("slot:"):
+		unequip_ui_slot(String(data["from"]).trim_prefix("slot:"))
+
+
+func _mark_chosen() -> void:
+	for p: String in _sockets:
+		var k: ItemSocket = _sockets[p]
+		if is_instance_valid(k):
+			var on := k.item_id != 0 and k.item_id == _selected_item_id
+			if on != k.chosen:
+				k.chosen = on
+				k.queue_redraw()
 
 
 func _render_bag_list() -> void:
 	_clear_box(_bag_list)
-	if _cached_items.is_empty() and _cached_commodities.is_empty():
-		var el := Page.line(tr_key("ui.inv.empty_pack"), "SubtitleLabel")
+	_render_quick_bar()
+	var loose := _cached_filtered.filter(func(it: ItemModel) -> bool: return gear.slot_of(it.item_id) == "")
+	if loose.is_empty() and (_cached_commodities.is_empty() or not _active_filter in [&"all", &"curios"]):
+		_bag_list.columns = 1
+		var el := Page.line(tr_key("ui.inv.empty_pack") if _cached_items.is_empty() else tr_key("ui.inv.empty_filter"), "SubtitleLabel")
 		el.name = "EmptySatchelLabel"
 		_bag_list.add_child(Page.empty_state(el))
+		_mark_chosen()
 		return
-
-	if _cached_filtered.is_empty() and (_active_filter != &"all" and _active_filter != &"curios"):
-		_bag_list.add_child(Page.empty_state(Page.line(tr_key("ui.inv.empty_filter"), "SubtitleLabel")))
-		return
-
-	for it: ItemModel in _cached_filtered:
-		var is_sel: bool = (it.item_id == _selected_item_id)
-		var eq_tag: String = _equipped_label_for_item(it.item_id)
-		var stats: Dictionary = it.craft_profile.get("stats", {})
-		var band: String = String(stats.get("band", "")).capitalize()
-		var badges: Array[String] = []
-		if eq_tag != "":
-			badges.append("worn")
-		if it.is_stolen():
-			badges.append("stolen")
-		if it.promoted:
-			badges.append("storied")
-		if it.bulky:
-			badges.append("bulky")
-		var cond_s: String = String(it.condition.get("state", "sound"))
-		if cond_s != "sound":
-			badges.append(cond_s)
-
-		var suffix: String = ("  (" + ", ".join(badges) + ")") if not badges.is_empty() else ""
-		var band_str: String = (" · " + band) if band != "" else ""
-		var row := Button.new()
-		row.name = "ItemRow_%d" % (it.item_id & 0xFFFF)
-		Page.list_row(row, page_theme(), text_scale, is_sel)
-		row.text = "%s%s · %.2f kg%s" % [FormatLib.capitalize_first(it.display_name), band_str, it.effective_weight_kg(), suffix]
-		row.pressed.connect(select_item.bind(it.item_id))
-		_bag_list.add_child(row)
-
-	if _active_filter in [&"all", &"curios"] and not _cached_commodities.is_empty():
-		var chdr := Label.new()
-		chdr.theme_type_variation = "SectionLabel"
-		chdr.text = "GOODS IN BULK"
-		_bag_list.add_child(chdr)
+	_bag_list.columns = PACK_COLS
+	var ids := {}
+	for it: ItemModel in loose:
+		ids[it.item_id] = true
+	for st: Dictionary in gear.stacks():
+		var it: ItemModel = st["item"]
+		if not ids.has(it.item_id):
+			continue
+		var k := _socket("pack:%d" % it.item_id, 56.0)
+		k.show_item(it, int(st["count"]))
+		k.accepts = func(data: Dictionary) -> bool: return not String(data["from"]).begins_with("pack:")
+		k.pressed.connect(select_item.bind(it.item_id))
+		_bag_list.add_child(k)
+	if _active_filter in [&"all", &"curios"]:
 		for c: Dictionary in _cached_commodities:
-			var c_kg: float = float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))
-			_bag_list.add_child(Page.line("%s × %d  (%s, %.2f kg)" % [
-				Page.plain_name(String(c.get("id", "good"))),
-				int(c.get("count", 0)),
-				String(c.get("freshness_state", "fresh")),
-				c_kg,
-			]))
+			var k := _socket("goods:" + String(c.get("id", "good")), 56.0)
+			k.icon_key = "tools" if not String(c.get("id", "")) in ["grain", "meat_fish"] else ("bread" if String(c["id"]) == "grain" else "meat")
+			k.count = int(c.get("count", 0))
+			k.tooltip_text = "%s, %d, %.1f kg in bulk" % [Page.plain_name(String(c.get("id", "good"))), k.count, float(c.get("count", 0)) * float(c.get("unit_kg", 0.25))]
+			_bag_list.add_child(k)
+	_mark_chosen()
 
 
 func _render_item_card() -> void:
@@ -950,111 +1110,56 @@ func _render_item_card() -> void:
 		_card_box.add_child(Page.empty_state(Page.line(tr_key("ui.inv.empty_tag"), "SubtitleLabel")))
 		return
 
-	var card_spec: Dictionary = SkinLib.get_skin_spec(active_card_skin_id, "", card_rot)
-	var maker_disp: String = String(card_spec.get("display_name", active_card_skin_id)).to_upper()
-
-	var hdr := Page.line("MAKER'S TAG · %s WORK" % maker_disp, "SectionLabel")
-	_card_box.add_child(hdr)
-
-	var nm := Page.line(FormatLib.capitalize_first(it.display_name), "HeadingLabel")
-	nm.name = "CardItemTitle"
-	_card_box.add_child(nm)
-
-	_card_box.add_child(Page.line("By %s · %s · Year %d" % [
-		PlayerWords.humanize(it.maker_name, player_slot) if it.maker_name != "" else "an unknown hand",
-		it.origin_settlement if it.origin_settlement != "" else "the Realm",
-		it.crafted_year,
-	], "SubtitleLabel"))
-
-	_card_box.add_child(HSeparator.new())
-
-	# Material, quality, stats and weight
-	var stats: Dictionary = it.craft_profile.get("stats", {})
-	var dom_mat: String = String(it.craft_profile.get("dominant_material", it.parts.get("primary", it.base_id)))
-	var band: String = String(stats.get("band", "common")).capitalize()
-
-	var eff_w: float = it.effective_weight_kg()
-	var soak_delta: float = maxf(0.0, eff_w - it.weight_kg)
-	var weight_line: String = "%.2f kg (soaked, +%.2f kg)" % [eff_w, soak_delta] if soak_delta > 0.005 else "%.2f kg" % eff_w
-
-	var cond_st: String = String(it.condition.get("state", "sound"))
-	var dur_cur: int = int(it.condition.get("durability_hits", 1))
-	var dur_max: int = maxi(1, int(it.condition.get("max_durability_hits", 1)))
-
-	var detail_lines: Array[String] = [
-		"%s, %s quality" % [Page.plain_name(dom_mat), band.to_lower()],
-		"Weight %s%s" % [weight_line, " · bulky" if it.bulky else ""],
-		"Condition: %s (%d of %d blows left)" % [cond_st, dur_cur, dur_max],
-	]
-	if stats.has("light_damage"):
-		detail_lines.append("Damage %.1f · blocks %.0f%%" % [float(stats["light_damage"]), float(stats.get("block_eff", 0.5)) * 100.0])
-	elif stats.has("cut_reduce"):
-		detail_lines.append("Turns cuts %.0f%% · thrusts %.0f%% · blows %.0f%%" % [
-			float(stats["cut_reduce"]) * 100.0,
-			float(stats.get("pierce_reduce", 0.0)) * 100.0,
-			float(stats.get("crush_reduce", 0.0)) * 100.0,
-		])
-	if it.process_summary.strip_edges() != "":
-		detail_lines.append(it.process_summary)
-
-	for dl: String in detail_lines:
-		_card_box.add_child(Page.line(dl))
-
-	# Flags in words, never by colour alone
-	var flag_parts: Array[String] = []
-	if it.is_stolen():
-		flag_parts.append("STOLEN: honest traders refuse it")
-	if it.promoted:
-		flag_parts.append("NAMED IN THE CHRONICLE")
-	if cond_st == "broken":
-		flag_parts.append("BROKEN: must be reforged")
-	for q_str: String in it.quirks:
-		flag_parts.append(Page.plain_name(q_str).to_upper())
-	if not flag_parts.is_empty():
-		_card_box.add_child(Page.line(" · ".join(flag_parts), "SectionLabel"))
-
-	# Provenance (last two entries)
-	if not it.history.is_empty():
-		var hh := Label.new()
-		hh.theme_type_variation = "SectionLabel"
-		hh.text = "PROVENANCE"
-		_card_box.add_child(hh)
-		var start_i: int = maxi(0, it.history.size() - 2)
-		for hi in range(start_i, it.history.size()):
-			var ev: Dictionary = it.history[hi]
-			_card_box.add_child(Page.line("Year %d · %s: %s" % [
-				int(ev.get("year", it.crafted_year)),
-				String(ev.get("kind", "event")).capitalize(),
-				provenance_words(PlayerWords.humanize(String(ev.get("details", "")), player_slot)),
-			], "SubtitleLabel"))
-
-	# Actions
-	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 8)
+	var n := 1
+	for st: Dictionary in gear.stacks():
+		if (st["ids"] as Array).has(it.item_id):
+			n = int(st["count"])
+	ItemCard.fill(_card_box, it, {"rival": gear.rival_of(it), "count": n, "slot": player_slot})
+	var on := gear.slot_of(it.item_id)
+	var kind := GearCatalog.kind(it)
+	var btn_row := HFlowContainer.new()
+	btn_row.name = "CardActions"
+	btn_row.add_theme_constant_override("h_separation", 8)
+	btn_row.add_theme_constant_override("v_separation", 6)
 	_card_box.add_child(btn_row)
-
-	var eq_lbl: String = _equipped_label_for_item(it.item_id)
-	var eq_btn := Button.new()
-	eq_btn.name = "EquipActionButton"
-	eq_btn.theme_type_variation = "PrimaryButton"
-	eq_btn.clip_text = true
-	eq_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if eq_lbl != "":
-		eq_btn.text = tr_key("ui.inv.btn_unequip")
-		eq_btn.pressed.connect(func() -> void: unequip_ui_slot(eq_lbl.to_lower()))
+	var verb := ""
+	if on != "":
+		verb = tr_key("ui.inv.btn_stow" if kind in [&"weapon", &"shield"] else "ui.inv.btn_unequip")
+	elif not GearCatalog.slots_for(it).is_empty():
+		verb = tr_key("ui.inv.btn_wield" if kind in [&"weapon", &"shield"] else "ui.inv.btn_equip")
 	else:
-		eq_btn.text = tr_key("ui.inv.btn_equip")
-		eq_btn.disabled = (cond_st == "broken")
-		eq_btn.pressed.connect(func() -> void: equip_selected())
-	btn_row.add_child(eq_btn)
+		verb = String({"eat": "Eat", "drink": "Drink", "bind": "Bind a wound", "whet": "Whet the blade in hand"}.get(GearCatalog.use_of(it), ""))
+	if verb != "":
+		var eq_btn := _card_button("EquipActionButton", verb, true)
+		eq_btn.disabled = String(it.condition.get("state", "")) == "broken" and on == ""
+		eq_btn.pressed.connect(func() -> void: use_selected())
+		btn_row.add_child(eq_btn)
+	if GearCatalog.quickable(it):
+		var cell := gear.quick_cell_of(it.item_id)
+		var qb := _card_button("QuickActionButton", tr_key("ui.inv.btn_unquick" if cell != 0 else "ui.inv.btn_quick"), false)
+		qb.pressed.connect(func() -> void:
+			if cell != 0:
+				clear_quick_cell(cell)
+			elif gear.quick_add(it.item_id) == 0:
+				set_error("The quick bar is full. Drag it onto the cell you would change.")
+			else:
+				refresh()
+				inventory_changed.emit(player_slot))
+		btn_row.add_child(qb)
+	if gear_host != null and is_instance_valid(gear_host):
+		var db := _card_button("DropActionButton", tr_key("ui.inv.btn_drop"), false)
+		db.pressed.connect(func() -> void: drop_selected())
+		btn_row.add_child(db)
 
-	var pack_btn := Button.new()
-	pack_btn.name = "PackActionButton"
-	pack_btn.text = tr_key("ui.inv.btn_store")
-	pack_btn.clip_text = true
-	pack_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pack_btn.pressed.connect(func() -> void: store_selected_in_pack())
-	btn_row.add_child(pack_btn)
+
+func _card_button(p_name: String, text: String, primary: bool) -> Button:
+	var b := Button.new()
+	b.name = p_name
+	b.text = text
+	b.theme_type_variation = &"PrimaryButton" if primary else &""
+	b.focus_mode = Control.FOCUS_ALL
+	Page.compact(b, _card_panel.theme if _card_panel.theme != null else page_theme(), 12, 6)
+	return b
 
 
 ## A provenance line in words for the player (the stored record keeps its numbers): "q=161 fine" -> "fine work",

@@ -5,7 +5,7 @@ extends SceneTree
 ##   RS01..RS05: Project/export preset integrity, DataRoot JSON resolution, live C++ Chronicle
 ##               world creation + stepping, live C++ realm_voxel volume round-trip, and UiSkin
 ##               Theme builds across neutral, dark, and all 11 cultural skins (13/13 WCAG AA).
-##   RS06..RS09: ClientPrefsStore (every pref of the data) + InputBinder (130 actions), SaveGame Format-3 .rlmsav
+##   RS06..RS09: ClientPrefsStore (every pref of the data) + InputBinder (131 actions), SaveGame Format-3 .rlmsav
 ##               round-trip (lossless $i64), Format-3 tamper rejection negative control, and all 7
 ##               playable PackedScene resources.
 ##   RS10..RS21: RealmLauncher boot check + route/CLI resolution + MainMenu (3 themes, Co-op,
@@ -322,7 +322,7 @@ func _run_section_1_packaging_and_natives() -> void:
 func _run_section_2_core_save_and_scene_resources() -> void:
 	print("\n=== SECTION 2: ClientPrefs/InputBinder, SaveGame Format-3 & Scene Resources (RS06..RS09) ===")
 
-	# RS06: ClientPrefsStore + InputBinder(130) for slot=0
+	# RS06: ClientPrefsStore + InputBinder(131) for slot=0
 	var tmp_prefs := _make_temp_dir("core_prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp_prefs)
 	ps.load_slot(0)
@@ -340,7 +340,7 @@ func _run_section_2_core_save_and_scene_resources() -> void:
 	var rs06_ok: bool = want["all"] > 0 and ps.pref_count() == want["all"] and ps.per_player_count() == want["per_player"] and ps.host_count() == want["host"] \
 		and ib.action_count() == 130 and mapped == 130
 	_gate("RS06", rs06_ok,
-		"ClientPrefsStore (every pref of client_prefs.json) & InputBinder (130 canonical InputMap actions) initialize for slot=0",
+		"ClientPrefsStore (every pref of client_prefs.json) & InputBinder (131 canonical InputMap actions) initialize for slot=0",
 		"prefs=%d actions=%d/%d" % [ps.pref_count(), mapped, ib.action_count()])
 	_digest_payload["rs06"] = {"prefs": ps.pref_count(), "mapped": mapped}
 

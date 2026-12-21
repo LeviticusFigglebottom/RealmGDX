@@ -103,6 +103,8 @@ func pays(it: ItemModel) -> int:
 
 ## "" when this keeper would take it, else why not, in his words.
 func refuses(it: ItemModel) -> String:
+	if it.craft_spec.has(ValleyGear.LOAN_KEY):
+		return "That is %s's. Give it back to him." % String(it.craft_spec[ValleyGear.LOAN_KEY])
 	if it.is_stolen():
 		return "That has another's mark on it. Take it away."
 	var k := GearCatalog.kind(it)

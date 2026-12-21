@@ -130,10 +130,10 @@ func _unit_rules() -> void:
 							worst.skill_hi = maxi(worst.skill_hi, int(der.skills[k]))
 						worst.coin_lo = mini(worst.coin_lo, int(der.coin_cp))
 						worst.coin_hi = maxi(worst.coin_hi, int(der.coin_cp))
-						if (der.loadout as Array).size() != 4:
+						if (der.loadout as Array).size() != 2:
 							worst["loadout_bad"] = true
 	_gate("CC05", worst.attr_lo >= 20 and worst.attr_hi <= 80 and worst.skill_hi <= 40 and worst.coin_lo >= 0 and not worst.has("loadout_bad"),
-		"all %d choice sets resolve inside the clamps with 4 loadout slots" % combos, worst)
+		"all %d choice sets resolve inside the clamps with the discipline's own two arms" % combos, worst)
 	var dc := CreatorRules.default_creator()
 	_gate("CC06", CreatorRules.validate(dc).is_empty() and String(dc.get("format", "")) == "realm-creator/1" and String(dc.get("digest", "")).length() == 16,
 		"default creator is valid, formatted and digested", CreatorRules.validate(dc))
@@ -147,7 +147,7 @@ func _unit_rules() -> void:
 	var ctrl := WeaponLoadoutController.new(0)
 	var bow := CreatorRules.finalize({"name": "T", "appearance": {}, "lifepath": dc.lifepath, "discipline": "bow"})
 	var nset := CreatorJourney.apply_loadout(ctrl, bow)
-	_gate("CC09", nset == 4 and String(ctrl.get_active_loadout().get("archetype", "")) == "recurve_bow", "the bow discipline starts with the bow in hand", ctrl.get_active_loadout().get("archetype", ""))
+	_gate("CC09", nset == 2 and String(ctrl.get_active_loadout().get("archetype", "")) == "recurve_bow", "the bow discipline starts with the bow in hand", ctrl.get_active_loadout().get("archetype", ""))
 
 
 # ---------------------------------------------------------------- UI

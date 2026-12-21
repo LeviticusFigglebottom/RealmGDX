@@ -1,6 +1,8 @@
 {
   "format": "realm-items/1",
   "doc": "Items lane. Everyday things a person can own that the combat data does not define: clothes, tools and food. `wear`: the ItemLedger equipment slot; `look`: what it puts on the body (WornLook: a figure kit's own keys, FigureSpec); `use`: what the hand does with it. price_cp is a fair common price in copper pennies. Weapons, shields and armour take their numbers from data/combat; `gear_look` gives each armour piece its look on the body.",
+  "words": {"money": "%d copper", "take_money": "You take %d copper.", "sold": "Sold for %d copper.", "bought": "Yours, for %d copper.", "gives": "He gives %d copper for it.", "have": "%s. You have %d copper.", "money_and_spoil": "%d copper and some spoil", "purse_load": "%d copper, carrying %.1f of %.0f kg", "borrowed": "On loan from %s", "purse": "Purse: %d copper",
+    "kinds": {"weapon": "Weapon", "shield": "Shield", "armour": "Armour", "clothing": "Clothing", "food": "Food and drink", "potion": "Draught", "tool": "Belongings", "curio": "Curio"}},
   "wear": {
     "clo.rags": {"name": "Ragged tunic", "wear": "torso:under", "weight_kg": 0.5, "price_cp": 2, "warmth": 0, "look": {"tunic": "gear_rag"}},
     "clo.tunic": {"name": "Plain tunic", "wear": "torso:under", "weight_kg": 0.6, "price_cp": 12, "warmth": 1, "look": {"tunic": "gear_undyed"}},
@@ -93,7 +95,7 @@
     "arm.tabard": {"over": "tabard", "over_group": "gear_madder"}
   },
   "cuts": {
-    "arming_coat": {"name": "Arming coat", "look": {"tunic": "gear_madder", "metal": "gear_iron", "pieces": {"arms": "quilt", "badge": true}}},
+    "arming_coat": {"name": "Padded gambeson", "look": {"tunic": "gear_madder", "metal": "gear_iron", "pieces": {"arms": "quilt", "badge": true}}},
     "mail_standard": {"name": "Mail collar and sleeves", "look": {"pieces": {"mail_sleeve": true, "mail_collar": true, "spaulder_r": 1, "spaulder_l": 1}}},
     "spellblade_jack": {"name": "Boiled-leather jack", "look": {"tunic": "gear_leather", "metal": "gear_latten", "pieces": {"arms": "quilt", "sash": true}}}
   },

@@ -20,6 +20,23 @@ static func cell_of_event(event: InputEvent) -> int:
 	return 0
 
 
+## The cell a pad's one "use" button means: a dressing or draught when hurt, else food, else whatever can be used (0 none).
+static func first_use(gear: PlayerGear, hurt: bool) -> int:
+	var food := 0
+	var mend := 0
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
+		if it == null or not GearCatalog.use_of(it) in ["eat", "drink", "bind"]:
+			continue
+		if float(GearCatalog.thing_row(it.base_id).get("heal", 0.0)) > 0.0 or it.template_kind == "potion":
+			mend = c if mend == 0 else mend
+		elif food == 0:
+			food = c
+	if hurt:
+		return mend if mend != 0 else food
+	return food if food != 0 else mend
+
+
 ## [{label, icon, count, lit, kind, title}] for cells 1..7. `icon` is a GearIcon key ("" = an empty socket).
 static func cells(gear: PlayerGear) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

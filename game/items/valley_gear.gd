@@ -6,6 +6,8 @@ extends Node
 ## things on the ground, and lets the player search the fallen. One per scene, for the scene's own player slot.
 
 const HEAP_REACH_M := 1.9
+const CHEST_SIDE_M := 1.9
+const CHEST_BACK_M := 0.55
 const SPELLS: Array[String] = ["Flame", "Tide", "Storm"]
 
 var host: Node                      # LivingValley
@@ -17,6 +19,7 @@ var _look_sig := ""
 var _want_look := {}
 var _heap_nodes := {}               # container id -> Node3D
 var _heap_rev := -1
+var _chest_pos := Vector3.INF
 var last_press := {}
 
 
@@ -136,6 +139,17 @@ func press(cell: int) -> Dictionary:
 	return last_press
 
 
+## The pad's use button: the first thing on the bar that feeds or mends him.
+func use_first() -> Dictionary:
+	var actor: RigActor = host.get("player_actor")
+	var hurt := actor != null and is_instance_valid(actor) and actor.vitals != null and actor.vitals.hp < actor.vitals.max_hp * 0.7
+	var c := QuickBar.first_use(gear, hurt)
+	if c == 0:
+		_say("No food or dressing on your quick bar.")
+		return {"ok": false, "why": "nothing"}
+	return press(c)
+
+
 func use(iid: int) -> Dictionary:
 	var r := gear.use_item(iid)
 	if bool(r.get("ok", false)):
@@ -200,12 +214,120 @@ func _wear(it: ItemModel, broke: String) -> void:
 		_hand_sig = ""
 
 
+const LOAN_KEY := "loan"
+
+
+## What the hero lacks for a lesson, on loan: a waster, a bow, a staff. Marked as the lender's; nobody will buy them.
+func lend_practice_arms(lender: String) -> int:
+	if gear == null:
+		return 0
+	var have := {"blade": false, "bow": false, "staff": false}
+	for it: ItemModel in gear.ledger.list_items(slot):
+		if GearCatalog.kind(it) == &"weapon":
+			have["staff" if GearCatalog.is_focus(it) else ("bow" if GearCatalog.archetype_of(it) == "recurve_bow" else "blade")] = true
+	var n := 0
+	for row: Array in [["blade", "wpn.blunt.club", {"name": "wooden waster", "tier": "iron"}], ["bow", "wpn.ranged.shortbow", {"name": "practice bow", "tier": "iron"}],
+			["staff", "wpn.blunt.staff", {"name": "singed practice staff", "tier": "iron", "focus": true}]]:
+		if bool(have[row[0]]):
+			continue
+		var it := GearMaker.make(gear.ledger.data, String(row[1]), GearMaker.context(host.get("session"), 0, "poor", 900 + n), row[2])
+		it.craft_spec[LOAN_KEY] = lender
+		var r := gear.ledger.add_item(slot, it)
+		gear.quick_add(int(r.get("item_id", 0)))
+		n += 1
+	if n > 0:
+		_say("%s lends you what you lack for the lesson." % lender)
+	return n
+
+
+func return_loans() -> int:
+	var n := 0
+	for it: ItemModel in (gear.ledger.list_items(slot) if gear != null else []):
+		if it.craft_spec.has(LOAN_KEY):
+			gear.ledger.remove_item(slot, it.item_id)
+			n += 1
+	return n
+
+
 ## Struck from his hand: it lies at his feet until he takes it up again.
 func disarmed() -> void:
 	var it := gear.in_hand() if gear != null else null
 	if it != null:
 		drop(it.item_id)
 		_say("Your %s is struck from your hand!" % it.display_name)
+
+
+# ------------------------------------------------------------------------------------------- bodies, chests, shops
+
+var _exchange: ExchangeWindow
+
+
+func is_exchange_open() -> bool:
+	return _exchange != null and is_instance_valid(_exchange) and not _exchange.is_queued_for_deletion()
+
+
+## Goes through a fallen fighter's things: the search page, or (no screen: tests, soaks) everything at once.
+func search_body(rec: Dictionary) -> Dictionary:
+	var id := String(rec["id"])
+	if not rec.get("body") is LootBody:
+		rec["body"] = LootBody.of_drop(host.get("session"), rec)      # what is left on him stays with him
+	var b: LootBody = rec["body"]
+	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+		var r := b.take_all(slot)
+		_done_with(id)
+		r["kind"] = "loot_drop"
+		_say("You take %d copper and %d things." % [int(r["coin_cp"]), int(r["count"])])
+		sync(true, true)
+		return r
+	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
+	_exchange.closed.connect(func() -> void:
+		if b.empty():
+			_done_with(id))
+	return {"ok": true, "kind": "loot_drop", "opened": true}
+
+
+func _done_with(id: String) -> void:
+	var ce: ValleyCombatEncounters = host.get("combat_encounters")
+	if ce != null and is_instance_valid(ce):
+		ce.pickup_loot_drop(id)
+
+
+## A chest in the deep, just opened. What the player leaves in it is lifted out onto the floor beside it, so nothing is
+## lost: the level remembers only that the chest was opened.
+func open_find(key: String, tier: int) -> Dictionary:
+	var b := LootBody.dungeon_chest(host.get("session"), key, tier)
+	if DisplayServer.get_name() == "headless" or bool((host.get("session_config") as Dictionary).get("loot_without_page", false)):
+		return b.take_all(slot)
+	_open(ExchangeWindow.open_body(self, host.get("session"), slot, b, _text_scale()))
+	_exchange.closed.connect(func() -> void:
+		b.take_purse(slot)
+		for it: ItemModel in b.items.duplicate():
+			var r := b.take(it, slot)
+			if bool(r.get("ok", false)) and it != gear.in_hand():
+				drop(it.item_id))
+	return {"ok": true, "opened": true}
+
+
+func open_shop(keeper: String, place := 0) -> ExchangeWindow:
+	return _open(ExchangeWindow.open_shop(self, host.get("session"), slot, ItemTrade.open(host.get("session"), slot, keeper, place), _text_scale()))
+
+
+func open_chest(place: int) -> ExchangeWindow:
+	return _open(ExchangeWindow.open_body(self, host.get("session"), slot, LootBody.home_chest(host.get("session"), slot, place), _text_scale()))
+
+
+func _open(w: ExchangeWindow) -> ExchangeWindow:
+	if is_exchange_open():
+		_exchange.close()
+	_exchange = w
+	w.closed.connect(func() -> void: host.call_deferred(&"sync_modal_input_state", true))
+	host.call(&"sync_modal_input_state", true)
+	return w
+
+
+func _text_scale() -> float:
+	var h: Variant = host.get("hud")
+	return float((h as Object).get("text_scale")) if h != null and is_instance_valid(h) and (h as Object).get("text_scale") != null else 1.0
 
 
 # ------------------------------------------------------------------------------------------- on the ground
@@ -237,6 +359,78 @@ func heap_near(pos: Vector3) -> Dictionary:
 			best_d = d
 			best = h
 	return best
+
+
+## What the interact key could use here: a heap of his own things, his chest by the inn's door.
+func candidates(pos: Vector3) -> Array:
+	var out: Array = []
+	var h := candidate(pos)
+	if not h.is_empty():
+		out.append(h)
+	_stand_chest()
+	if _chest_pos.is_finite() and _chest_pos.distance_to(pos) < HEAP_REACH_M:
+		out.append({"id": "home_chest", "kind": "home_chest", "pos": Vector3(_chest_pos.x, pos.y, _chest_pos.z), "reach": HEAP_REACH_M, "fixed": true})
+	return out
+
+
+## The guests' chest stands by the Flagon's door, against the wall: what a player leaves in it stays for him.
+func _stand_chest() -> void:
+	if _chest_pos.is_finite():
+		return
+	var e: Dictionary = FlagonDoor.of(host).entry()
+	if not e.get("outside") is Vector3:
+		return
+	var out_dir: Vector3 = e.get("out_dir", Vector3.FORWARD)
+	var side := out_dir.cross(Vector3.UP).normalized()
+	_chest_pos = (e["outside"] as Vector3) + side * CHEST_SIDE_M - out_dir * CHEST_BACK_M
+	var world: Node3D = host.get("world")
+	if DisplayServer.get_name() == "headless" or world == null:
+		return
+	var n := chest_mesh()
+	n.name = "GuestChest"
+	world.add_child(n)
+	n.global_position = _chest_pos
+	n.rotation.y = atan2(out_dir.x, out_dir.z)
+
+
+## An oak chest with iron bands, its front to +Z, 0.9 m wide.
+static func chest_mesh() -> MeshInstance3D:
+	var size := Vector3i(28, 18, 17)
+	var vol := VoxelVolume.new()
+	var pal := VoxelPalette.new(&"people")
+	GearLayers.register_groups(pal)
+	vol.create(size)
+	pal.apply_to(vol)
+	var oak: Array = pal.groups[&"gear_hide"]
+	var dark: Array = pal.groups[&"gear_leather"]
+	var iron: Array = pal.groups[&"gear_iron"]
+	for z in size.z:
+		for y in size.y:
+			for x in size.x:
+				var lid := y >= 11
+				if lid:                          # a barrel lid
+					var r := Vector2((z - 8.0) / 8.4, (y - 11.0) / 6.6).length()
+					if r > 1.0 or y == 11 and (z == 0 or z == size.z - 1):
+						continue
+				elif y == 0 and x > 2 and x < 25 and z > 2 and z < 14:
+					continue                     # it stands on its feet
+				var c := int(oak[(y / 3 + (x / 9)) % 3])
+				if y % 4 == 3 and not lid:
+					c = int(dark[1])
+				if x in [3, 4, 23, 24]:
+					c = int(iron[2 if (y + z) % 5 else 1])
+				if y == 10:
+					c = int(dark[2])
+				if z == size.z - 1 and absi(x * 2 - 27) <= 3 and y >= 8 and y <= 12:
+					c = int(iron[0 if y != 10 else 3])
+				vol.set_voxel(x, y, z, c)
+	var m := MeshInstance3D.new()
+	m.mesh = vol.build_mesh(Vector2i.ZERO, Vector2i(size.x, size.z), 1.0 / 32.0, Vector3(-size.x * 0.5, 0.0, -size.z * 0.5))
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.9
+	m.material_override = mat
+	return m
 
 
 func candidate(pos: Vector3) -> Dictionary:

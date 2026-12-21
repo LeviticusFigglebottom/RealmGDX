@@ -29,6 +29,11 @@ static func doc() -> Dictionary:
 	return _doc
 
 
+## A word the pages say (items.json `words`): a reskin changes them there.
+static func word(key: String) -> String:
+	return String((doc().get("words", {}) as Dictionary).get(key, key))
+
+
 static func wear_row(base_id: String) -> Dictionary:
 	return (doc().get("wear", {}) as Dictionary).get(base_id, {})
 

@@ -1085,6 +1085,7 @@ func _bind_road_encounters() -> void:
 		"world": world,
 		"session": session,
 		"item_ledger": session.m9_world.item_ledger if (session != null and session.m9_world != null) else null,
+		"gear_host": valley_gear,
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
@@ -1109,6 +1110,7 @@ func _bind_wilderness_sites() -> void:
 		"world": world,
 		"session": session,
 		"item_ledger": session.m9_world.item_ledger if (session != null and session.m9_world != null) else null,
+		"gear_host": valley_gear,
 		"sound_bank": sound_bank,
 		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
@@ -1732,7 +1734,12 @@ func _is_any_modal_open() -> bool:
 	var e_open := is_road_encounter_open()
 	var w_open := is_wilderness_site_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
-	return p_open or h_open or s_open or e_open or w_open or o_open or ValleyOrientation.is_asking(self)
+	return p_open or h_open or s_open or e_open or w_open or o_open or _exchange_open() or ValleyOrientation.is_asking(self)
+
+
+## Items lane: a body, a chest or a keeper's boards are open.
+func _exchange_open() -> bool:
+	return valley_gear != null and is_instance_valid(valley_gear) and valley_gear.is_exchange_open()
 
 
 func sync_modal_input_state(recapture_mouse := true) -> void:
@@ -1752,10 +1759,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	)
 	var talk_open := hud_orchestrator != null and hud_orchestrator.is_dialogue_open()  # WS3: the talk panel
 	var choice_open := ValleyOrientation.is_asking(self)  # prod-first-look: the start choice
-	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
+	var exchange_open := _exchange_open()
+	var any_modal := exchange_open or pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open or talk_open or choice_open
 
 	if hud != null:
-		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
+		hud.set_suppressed(exchange_open or pause_open or orch_modal_open or station_open or encounter_open or wild_open or choice_open)
 		hud.set_dialogue_open(talk_open)   # P4: the talk panel takes the layout's dialogue region
 
 	if hud_orchestrator != null:
@@ -1767,7 +1775,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 			hud_orchestrator.screens_host.input_enabled = (
 				(not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open) and (not wild_open)
 				and (not hud_orchestrator.is_dev_console_open())
-				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open) and (not choice_open)
+				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open) and (not choice_open) and (not exchange_open)
 			)
 
 	if caption_strip != null:
@@ -1785,6 +1793,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	if mo != null:
 		mo.os_writes_enabled = not is_automated_mode()
 		mo.set_reason(&"pause", self, pause_open)
+		mo.set_reason(&"exchange", self, exchange_open)
 		mo.set_reason(&"valley_overlay", self, valley_overlay_open)
 		mo.set_reason(&"station", self, station_open)
 		mo.set_reason(&"road_encounter", self, encounter_open)
@@ -2304,6 +2313,10 @@ func site_dungeon_interact() -> bool:
 			_site_level_visited()
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
+	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
+		var st: Dictionary = sd.slots[slot]
+		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
+		return true
 	if hud != null:
 		hud.show_toast(_site_use_line(res))
 	return true
@@ -2643,9 +2656,8 @@ func interact_candidates() -> Array:
 				# Each list already holds its thing to its own radius; the rule only weighs which is looked at.
 				out.append({"id": "%s:%s" % [f[0], String(d["id"])], "kind": String(f[0]), "ref": String(d["id"]),
 					"pos": _flat_at(d.get("world_pos", pos), pos), "reach": INF, "fixed": f[0] != "road_encounter"})
-	var heap := valley_gear.candidate(pos) if valley_gear != null else {}
-	if not heap.is_empty():
-		out.append(heap)
+	if valley_gear != null:
+		out.append_array(valley_gear.candidates(pos))
 	var door := FlagonDoor.of(self)
 	if door.at_door(pos):
 		var e := door.entry()
@@ -2735,6 +2747,8 @@ func interact_prompt() -> String:
 			return "[E] Talk to %s" % String(t.get("name", "them"))
 		"gear_heap":
 			return "[E] Take up %s" % String(t.get("name", "your things"))
+		"home_chest":
+			return "[E] Open your chest"
 		"deeds_board":
 			return "[E] Read the notice board"
 		"deeds_granary":
@@ -2756,12 +2770,16 @@ func use_interact_target(t: Dictionary) -> bool:
 	var pos := player_actor.global_position
 	match kind:
 		"combat":
+			var rec := combat_encounters.loot_record(String(t.ref))
+			if not rec.is_empty():
+				last_combat_interact_receipt = valley_gear.search_body(rec)
+				return true
 			var ce_res := combat_encounters.interact_with(String(t.ref), weapon_loadout)
 			last_combat_interact_receipt = ce_res.duplicate(true)
 			if bool(ce_res.get("ok", false)):
 				var ce_kind := String(ce_res.get("kind", ""))
-				if ce_kind == "armory_rack" or ce_kind == "loot_drop":
-					_apply_active_weapon_loadout_to_player(true)
+				if ce_kind == "armory_rack":
+					valley_gear.open_shop(String(ce_res.get("keeper", "smith")))
 				if hud_orchestrator != null:
 					hud_orchestrator.play_ui_foley(&"button_click")
 				if hud != null and not String(ce_res.get("notice", "")).is_empty():
@@ -2792,6 +2810,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return SettlementServices.of(self).use_point(t.get("pt", {}) as Dictionary)
 		"gear_heap":
 			return valley_gear.take_heap(String(t.ref)) > 0
+		"home_chest":
+			return valley_gear.open_chest(session.active_settlement_id) != null
 		"talk":
 			return ValleyTalk.of(self).interact_from_player()     # the same resident: the candidate came from its nearest()
 		"dungeon_mouth":
@@ -2984,6 +3004,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_context_interact()
 	elif _action_pressed(event, &"swap_weapon"):
 		action_cycle_weapon_slot(1)
+	elif _action_pressed(event, &"use_quick_item"):
+		valley_gear.use_first()
 	elif QuickBar.cell_of_event(event) != 0:
 		action_press_quick(QuickBar.cell_of_event(event))
 	elif _action_pressed(event, &"cast_bolt"):
@@ -3177,6 +3199,8 @@ func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
 	return weapon_loadout.get_active_loadout()
 
 
+## Tests, films and tools: makes a weapon (and shield) real in the ledger and puts it on quick cell `slot_num`, replacing
+## what an earlier call put there. Play gives things through StartGear, ItemTrade and LootBody.
 func action_equip_weapon_in_slot(
 	slot_num: int,
 	archetype_or_id: String,
@@ -3190,13 +3214,18 @@ func action_equip_weapon_in_slot(
 	var it := GearMaker.make(g.ledger.data, wid, ctx, {"tier": material_tier, "focus": archetype_or_id == "spell_staff"})
 	if it == null:
 		return {}
+	it.craft_spec["given"] = true
 	var cell := clampi(slot_num, 1, WeaponLoadoutController.SLOT_COUNT)
 	var held := g.in_hand() == null or g.quick_cell_of(g.in_hand().item_id) == cell
+	for old: ItemModel in [g.item(int(g.quick(cell).get("item_id", 0))), g.worn("off_hand")]:
+		if old != null and bool(old.craft_spec.get("given", false)) and (old != g.worn("off_hand") or GearCatalog.hands_of(it) == 1):
+			g.ledger.remove_item(local_slot, old.item_id)
 	var iid := int(g.ledger.add_item(local_slot, it).get("item_id", 0))
 	g.set_quick(cell, {"kind": "item", "item_id": iid})
 	if shield_kind != "":
 		var sh := GearMaker.make(g.ledger.data, String(WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(shield_kind, shield_kind)), ctx, {"tier": material_tier})
 		if sh != null:
+			sh.craft_spec["given"] = true
 			g.ledger.add_item(local_slot, sh, "off_hand")
 	if held:
 		g.equip(iid, "main_hand")

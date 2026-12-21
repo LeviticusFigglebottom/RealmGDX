@@ -243,7 +243,7 @@ func _run() -> void:
 	if v.ai_director != null and is_instance_valid(v.ai_director):
 		v.ai_director.set_hour(12.0)
 		v.ai_director.tick(0.1)
-	v.action_select_weapon_slot(1)
+	TestArms.give(v)
 	var al: Vector3 = ce.get_target_status("duelist_ser_aldric")["pos"]
 	_stand(v, al + Vector3(0.0, 0.0, 1.6), al)
 	await _physics(2)

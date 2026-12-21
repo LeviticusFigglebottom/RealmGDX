@@ -34,6 +34,15 @@
   "on_a_body": {
     "bandit": [["bread", 45], ["small_beer", 25], ["cheese", 20], ["bandages", 25], ["torch", 12], ["wpn.short.knife", 25], ["wpn.unarmed.knuckles", 8], ["wpn.thrown.knife", 14], ["arm.hood", 30], ["arm.jerkin", 25], ["arm.bracers", 18], ["clo.boots", 15], ["arm.cap", 10], ["healing_draught", 6], ["clo.signet", 2]]
   },
+  "chests": {
+    "_doc": "What a dungeon's chest holds by its depth: coin [low, high], how many arms, pieces of armour and other things, and how good.",
+    "1": {"coin": [12, 60], "arms": 1, "plate": 0, "things": 2, "wealth": "middling"},
+    "2": {"coin": [40, 160], "arms": 1, "plate": 1, "things": 2, "wealth": "rich"},
+    "3": {"coin": [120, 420], "arms": 2, "plate": 1, "things": 3, "wealth": "noble"},
+    "arms": ["wpn.blade.arming", "wpn.blade.long", "wpn.blade.curved", "wpn.blade.great", "wpn.blade.thin", "wpn.heavy.axe", "wpn.heavy.great_axe", "wpn.heavy.war_pick", "wpn.blunt.mace", "wpn.blunt.flail", "wpn.blunt.warhammer", "wpn.polearm.halberd", "wpn.polearm.glaive", "wpn.polearm.lucerne", "wpn.polearm.boar_spear", "wpn.short.stiletto", "wpn.short.parrying", "wpn.ranged.longbow", "wpn.ranged.crossbow", "wpn.blunt.staff", "shd.heater", "shd.tower", "shd.round"],
+    "plate": ["arm.coif", "arm.open_helm", "arm.great_helm", "arm.mail_shirt", "arm.hauberk", "arm.scale_coat", "arm.brigandine", "arm.breastplate", "arm.cuirass", "arm.vambraces", "arm.gauntlets", "arm.greaves", "arm.sabatons", "arm.spaulders"],
+    "things": ["healing_draught", "healing_draught", "bandages", "clo.signet", "clo.cloak_fine", "clo.robe_fine", "books", "lantern", "arrow_quiver", "salted_provisions", "rope"]
+  },
   "hoards": {
     "old_weapon": ["wpn.blade.arming", "wpn.polearm.spear", "wpn.heavy.axe", "wpn.short.dagger", "wpn.blunt.mace", "wpn.blade.chopper", "wpn.heavy.war_pick", "wpn.blunt.flail"],
     "_barrow": ["wpn.blade.arming", "wpn.blade.long", "wpn.blade.great", "wpn.heavy.great_axe", "wpn.polearm.spear", "wpn.blunt.flail", "wpn.heavy.axe", "shd.round", "arm.open_helm"],

@@ -35,6 +35,11 @@ static func size_of(population: int) -> String:
 	return "city"
 
 
+## Whose boards a stall with these goods has: worked metal is a smith's.
+static func keeper_for(goods: Array) -> String:
+	return "smith" if "iron" in goods or "tools_weapons" in goods else "market"
+
+
 ## What `keeper` ("smith" | "market") of a place shows this week: [{base, opts}]. Bigger places show more, and rarer.
 static func shop_plan(keeper: String, place: int, week: int, seed_val: int, population: int, biome := "", culture := "") -> Array:
 	var k: Dictionary = (doc()["keepers"] as Dictionary).get(keeper, {})
@@ -100,6 +105,21 @@ static func foe_plan(archetype: String, tier: String, shield_kind: String, foe: 
 	return out
 
 
+## A dungeon chest of depth `tier`: {plan, coin_cp, wealth}. The same chest in the same world always holds the same.
+static func chest_plan(tier: int, who: int, seed_val: int) -> Dictionary:
+	var c: Dictionary = doc()["chests"]
+	var row: Dictionary = c[str(clampi(tier, 1, 3))]
+	var plan: Array = []
+	var k := 0
+	for kind: String in ["arms", "plate", "things"]:
+		for i in int(row[kind]):
+			var pool: Array = c[kind]
+			var id := String(pool[_draw(seed_val, who, 20 + k, i, 0, pool.size() - 1)])
+			plan.append({"base": id, "opts": {"focus": id == "wpn.blunt.staff", "worn": float(_draw(seed_val, who, 30 + k, i, 0, 35)) / 100.0}, "salt": k * 10 + i})
+		k += 1
+	return {"plan": plan, "coin_cp": _draw(seed_val, who, 40, 0, int(row["coin"][0]), int(row["coin"][1])), "wealth": String(row["wealth"])}
+
+
 static func make_all(plan: Array, data: CraftingData, ctx: Dictionary) -> Array[ItemModel]:
 	var out: Array[ItemModel] = []
 	for i in plan.size():
@@ -128,7 +148,7 @@ static func real_thing(it: ItemModel, data: CraftingData, hoard: String, ctx: Di
 			pool = h["victim_belongings"]
 		_:
 			return it
-	var who := it.look_seed ^ int(ctx.get("person", 0))
+	var who := RealmRng.hash_string("%d|%s" % [it.craft_key, hoard]) & 0x7FFFFFFFFFFF
 	var c := ctx.duplicate()
 	c["person"] = who
 	c["wealth"] = "rich" if pool == h["_tomb"] or pool == h["_barrow"] else "middling"
