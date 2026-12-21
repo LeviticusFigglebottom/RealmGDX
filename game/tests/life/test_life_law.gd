@@ -401,10 +401,12 @@ func _run() -> void:
 		await _walk_use(life().places(v).cell, 0.0)
 		await _press_card("wait_out")
 	var h21 := law().heat()
-	await _rest()
-	await _frames(4)
+	var slept21 := await _rest()
+	var t21 := Time.get_ticks_msec()
+	while law().heat() >= h21 and Time.get_ticks_msec() - t21 < 4000:
+		await _frames(5)                       # the law's own beat (twice a second) settles the new day
 	_gate("LW21", law().heat() < h21 and law().heat() >= float(ValleyLaw.HEAT_FLOOR[ValleyLaw.SYNDICATE]),
-		"a night later the syndicate's heat falls back toward where it started", "%.2f -> %.2f" % [h21, law().heat()])
+		"a night later the syndicate's heat falls back toward where it started", "%.2f -> %.2f after %d min" % [h21, law().heat(), slept21])
 	await _end(j, base_orphans)
 
 

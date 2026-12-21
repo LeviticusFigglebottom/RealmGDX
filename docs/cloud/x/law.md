@@ -59,7 +59,7 @@ interact key through `ValleyLife`).
 
 `game/tests/life/test_life_law.gd` (registered in `tools/ci/run_godot_headless_ci.ps1`), from New Journey by player
 commands only (walk, face, interact, card buttons, quick save / quick load); time passes by a night at the Flagon,
-waiting in the cell or the alley, and the living clock. **21/21** (LW0-LW20), exit 0, 0 script errors, 0 orphans
+waiting in the cell or the alley, and the living clock. **22/22** (LW0-LW21), exit 0, 0 script errors, 0 orphans
 (about 11 minutes headless on the shared box; it waits real seconds for the stalls to open and the guard to walk).
 
 | Gate | What | Result |
@@ -84,7 +84,28 @@ waiting in the cell or the alley, and the living clock. **21/21** (LW0-LW20), ex
 | LW17 | disguised again: the warrant stands, the guard does not come | PASS |
 | LW18 | the fence buys the later goods (+44) | PASS |
 | LW19 | the assize: plead guilty, 2 eyewitnesses, fined 25, bounty 22 -> 0, warrant closed | PASS |
-| LW20 | 0 script errors, 0 orphan nodes | PASS |
+| LW21 | a night later the syndicate's heat has fallen back toward its floor | PASS |
+| LW20 | 0 script errors, 0 orphan nodes (checked last) | PASS |
+
+## Gates run (this branch, headless Linux)
+
+| Gate | Result |
+| --- | --- |
+| `test_life_law` | 22/22, exit 0 |
+| `test_valley_life_hook` | 5/5 |
+| `test_ws5b_watch_pursuit` | 14/14 (failed 5 on the first cut: a zero-bounty charge at the cap wore off at once and closed the warrant; fixed: each crime keeps its own bounty, the total is held at the cap) |
+| `test_valley_crime_chain` | 28/28 (failed 1 on the first cut: the hue and cry told the watch at once in a headless session; fixed: the cry is carried by the walked town's frame) |
+| `test_valley_deeds_live` | 18/18 |
+| `test_ws5c_one_purse` | 22/22 |
+| `test_m7_craft_crime_integrated` | pass (exit 0) |
+| `test_crime_chain` | 46/50, the 4 known pre-existing failures (carter facing away / rumour reach), unchanged |
+| `tools/ci/data_tools_ci.sh` | 69/70; the one failure, `fork_drift doc check`, was a stale `docs/FORK_DRIFT.md` summary (the game's `trial_sim.gd`, `disguise_sim.gd`, `crime_witness.gd` now differ from their spike copies); regenerated with `--write-doc`, that gate re-run alone: fresh |
+| `tools/ci/overhaul_checks_ci.sh` | OK: 69 pytest passed; gates 2 PASS, 4 NEEDS_PC (report-only) |
+| save_audit `--check` | OK, 475 entry points, 225 rows |
+| theme_lint | baseline 13067, 0 errors |
+| raw_rng_lint | 0 |
+| l10n_lint `--strict` | 0 / 0 |
+| input_lint `--strict-raw` | 0 |
 
 ## PC photo list (nothing here was rendered; any render would be `llvmpipe / NOT GPU-verified`)
 
@@ -92,7 +113,9 @@ waiting in the cell or the alley, and the living clock. **21/21** (LW0-LW20), ex
    pen of eight posts and two rails. Steps: steal at a stall in the morning (07:30-17:00), wait by the stall for the
    guard, choose "Go quietly": the player stands inside the pen; E at the gate shows the card.
 2. **The hooded man**: behind the Sunken Flagon (about x -28, z -29), 19:00-05:00, with a lantern. E: the fence card.
-   By day the same spot shows the empty-alley card.
+   By day the same spot shows the empty-alley card. His body comes from `CrowdRigFactory` only with a display; a
+   headless probe built the lock-up mesh (864 vertices) but the rig factory gave no body there, so check on the PC
+   that he stands, faces the Flagon's door and holds the lantern.
 3. **The assize**: 3.5 m west of the assize waystone (about x 1.3, z -12). With a bounty, E shows charges and
    witnesses and the two pleas.
 4. **The drop**: the village well's stand point (about x -8.5, z 9) after taking the fence's job: "[E] Leave the parcel".
