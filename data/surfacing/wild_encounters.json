@@ -1164,6 +1164,245 @@
           }
         }
       ]
+    },
+    "looters": {
+      "who": "looters",
+      "doc": "Drawn only through a place's hook (game/world/wild/places/valley_places.gd encounter_hooks): a fresh battlefield or a grave near the road. Weight 0 otherwise.",
+      "weight": {
+        "base": 0.0,
+        "add": {},
+        "mult": {
+          "night": 0.3
+        },
+        "need": [],
+        "never": [
+          "in_town"
+        ]
+      },
+      "cast": {
+        "tribe": "outlaw_band",
+        "species": "bandit",
+        "count": [
+          2,
+          3
+        ]
+      },
+      "amounts": {
+        "spoils": {
+          "pct": 0.0,
+          "min": 6,
+          "max": 24
+        },
+        "bribe": {
+          "pct": 0.06,
+          "min": 4,
+          "max": 20
+        }
+      },
+      "fighters": {
+        "brains": [
+          "bandit_skirmisher",
+          "bandit_skirmisher",
+          "bandit_cleaver"
+        ],
+        "kit": "outlaw",
+        "hostile": true,
+        "names": [
+          "Looter",
+          "Grave-robber",
+          "Looter"
+        ]
+      },
+      "texts": {
+        "prompt": "[E] Face the looters",
+        "title": "Looters by {place}",
+        "body": "{count} {people} with sacks and a pry-bar are coming up from {place}, close to {road}. One has a dead man's boots slung round his neck. They stop when they see you.",
+        "travel": "Met looters coming up from {place}.",
+        "rumour_seen": "Looters have been picking over {place} again."
+      },
+      "choices": [
+        {
+          "id": "talk",
+          "label": "Shame them",
+          "hint": "The dead were somebody's. Your name may carry weight.",
+          "odds": {
+            "base": 0.35,
+            "fame": 0.005,
+            "count": -0.05
+          },
+          "win": {
+            "minutes": 10,
+            "trace": "talked",
+            "standing": "consecrate_shrine",
+            "standing_mag": 0.3,
+            "outcome": "They mutter, drop the sacks and go. Nobody likes to be named a grave-robber.",
+            "rumour": "A traveller shamed the looters off {place}."
+          },
+          "lose": {
+            "minutes": 10,
+            "trace": "declined",
+            "outcome": "They laugh at you and walk off with their sacks."
+          }
+        },
+        {
+          "id": "pay",
+          "label": "Pay them to leave it ({bribe} {money})",
+          "hint": "Money for the dead's peace, for a while.",
+          "needs": {
+            "money": "bribe"
+          },
+          "money": "-bribe",
+          "minutes": 5,
+          "trace": "bribed",
+          "outcome": "You pay {bribe} {money}. They shoulder empty sacks and go off down the road.",
+          "rumour": "Somebody paid the looters to leave {place} alone."
+        },
+        {
+          "id": "rob",
+          "label": "Take a share",
+          "hint": "The dead won't miss it. The town might hear.",
+          "money": "+spoils",
+          "minutes": 20,
+          "trace": "robbed",
+          "standing": "steal",
+          "outcome": "You go through the sacks with them. Your share is {spoils} {money} and a bad taste.",
+          "rumour": "A traveller was seen picking over {place} with the looters."
+        },
+        {
+          "id": "avoid",
+          "label": "Leave them to it",
+          "hint": "Not your dead, not your fight.",
+          "minutes": 0,
+          "trace": "avoided",
+          "outcome": "You keep to the road and don't look back."
+        },
+        {
+          "id": "fight",
+          "label": "Drive them off",
+          "hint": "They are armed with whatever they found.",
+          "fight": true,
+          "trace": "fought",
+          "outcome": "A pry-bar swings. You were ready for it.",
+          "won": {
+            "standing": "defend_town",
+            "trace": "killed_outlaws",
+            "law_report": "torwald_reed",
+            "rumour": "Someone ran the looters off {place}."
+          }
+        }
+      ]
+    },
+    "cultists": {
+      "who": "cultists",
+      "doc": "Drawn only through a place's hook (a sacrificial altar at night, valley_places.gd) or a villain's (a cult leader's followers). Weight 0 otherwise.",
+      "weight": {
+        "base": 0.0,
+        "add": {},
+        "mult": {
+          "night": 0.4
+        },
+        "need": [],
+        "never": [
+          "in_town"
+        ]
+      },
+      "cast": {
+        "tribe": "bone_cult",
+        "species": "bone_cult",
+        "count": [
+          2,
+          4
+        ]
+      },
+      "amounts": {
+        "tithe": {
+          "pct": 0.08,
+          "min": 5,
+          "max": 30
+        }
+      },
+      "fighters": {
+        "brains": [
+          "bandit_skirmisher",
+          "bandit_cleaver",
+          "bandit_skirmisher",
+          "bandit_skirmisher"
+        ],
+        "kit": "outlaw",
+        "hostile": true,
+        "names": [
+          "Hooded one",
+          "Bone-bearer",
+          "Hooded one",
+          "Chanter"
+        ]
+      },
+      "texts": {
+        "prompt": "[E] Approach the hooded figures",
+        "title": "Hooded figures by {place}",
+        "body": "{count} {people} in hoods walk in file from {place} toward {road}, carrying a bundle of bones wrapped in red cloth. The one in front asks, softly, whether you have come to hear.",
+        "travel": "Passed hooded figures coming from {place}.",
+        "rumour_seen": "Hooded folk were seen walking from {place} by night."
+      },
+      "choices": [
+        {
+          "id": "talk",
+          "label": "Listen, and ask who leads them",
+          "hint": "Learn something. They may say too much.",
+          "odds": {
+            "base": 0.5,
+            "fame": 0.002
+          },
+          "win": {
+            "minutes": 20,
+            "trace": "informed",
+            "outcome": "They speak of a leader who 'opens the old ways'. You remember the words for the watch.",
+            "rumour": "A traveller asked the hooded folk from {place} who leads them."
+          },
+          "lose": {
+            "minutes": 20,
+            "trace": "talked",
+            "outcome": "They smile and say nothing useful, and walk on."
+          }
+        },
+        {
+          "id": "pay",
+          "label": "Give them a tithe ({tithe} {money})",
+          "hint": "They will remember a friend.",
+          "needs": {
+            "money": "tithe"
+          },
+          "money": "-tithe",
+          "minutes": 5,
+          "trace": "paid_toll",
+          "standing": "steal",
+          "standing_mag": 0.3,
+          "outcome": "You give {tithe} {money}. The leader touches your brow with a cold thumb.",
+          "rumour": "Someone gave money to the hooded folk by {place}."
+        },
+        {
+          "id": "avoid",
+          "label": "Step off the road and let them pass",
+          "hint": "Quiet and careful.",
+          "minutes": 10,
+          "trace": "avoided",
+          "outcome": "You wait in the ditch until the chanting fades."
+        },
+        {
+          "id": "fight",
+          "label": "Break up the procession",
+          "hint": "They carry knives under the cloth.",
+          "fight": true,
+          "trace": "fought",
+          "outcome": "The bundle drops. Knives come out.",
+          "won": {
+            "standing": "defend_town",
+            "trace": "killed_outlaws",
+            "law_report": "torwald_reed",
+            "rumour": "Someone broke up the hooded procession by {place}."
+          }
+        }
+      ]
     }
   },
   "lair_kinds": {

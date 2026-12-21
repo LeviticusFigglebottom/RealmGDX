@@ -245,9 +245,9 @@ func _hooks(d: Dictionary) -> void:
 	var f := _quiet_world()
 	var base := float(D.weights(d, f)["highwaymen"])
 	var hooks := [{"kind": "highwaymen", "weight": 2.0, "source": "villains", "ref": "v1", "facts": {"chief": "Odo Varn"}},
-		{"kind": "cultists", "weight": 3.0, "source": "villains"}]
+		{"kind": "sky_whales", "weight": 3.0, "source": "villains"}]
 	var ws := D.weights(d, f, hooks)
-	_gate("WD9", absf(float(ws["highwaymen"]) - base - 2.0) < 0.001 and not ws.has("cultists") and String(D.hook_for("highwaymen", hooks).get("ref", "")) == "v1",
+	_gate("WD9", absf(float(ws["highwaymen"]) - base - 2.0) < 0.001 and not ws.has("sky_whales") and String(D.hook_for("highwaymen", hooks).get("ref", "")) == "v1",
 		"a provider's hook adds its weight to the kind it names (an unknown kind is left to its provider)")
 	_fault("WD9", float(D.weights(d, f, hooks, ["highwaymen"])["highwaymen"]) == 0.0, "memory wins over a hook")
 
