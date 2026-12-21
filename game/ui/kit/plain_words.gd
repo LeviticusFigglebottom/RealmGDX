@@ -35,7 +35,7 @@ static func fact(text: String) -> String:
 	var kept := PackedStringArray()
 	for part: String in text.split(" · ", false):
 		var p := line(part)
-		if p == "" or p.begins_with("0 ") or p.ends_with(": 0") or p.ends_with(" 0") or p.ends_with(" x0"):
+		if p == "" or p == "0" or p.begins_with("0 ") or p.ends_with(": 0") or p.ends_with(" 0") or p.ends_with(" x0"):
 			continue
 		kept.append(p)
 	return ", ".join(kept)

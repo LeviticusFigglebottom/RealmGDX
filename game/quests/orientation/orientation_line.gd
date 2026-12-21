@@ -566,7 +566,9 @@ func _complete_step(slot: int, sid: String) -> void:
 func step_body(slot: int, sid: String) -> String:
 	var body := step_text(sid, "body", flavour(slot))
 	var drive := String((_slots.get(slot, {}) as Dictionary).get("drive", ""))
-	if sid == "arrival" and drive != "":
+	if sid == "arrival" and drive == "resident":       # a life taken over: nobody's road brought them here
+		body = step_text(sid, "body", "resident")
+	elif sid == "arrival" and drive != "":
 		body += " " + String((data().get("drive_lines", {}) as Dictionary).get(drive, ""))
 	return body.strip_edges()
 

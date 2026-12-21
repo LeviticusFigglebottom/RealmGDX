@@ -2950,6 +2950,8 @@ func _refresh_overlay_ui() -> void:
 func _present_card(prof: Dictionary) -> void:
 	var spec := {"subtitle": "The Sunken Vault", "realm_material": "forge_iron"}  # theme-lint: ok (UI realm material id, ui_art.gd)
 	var last := String(prof.get("last_receipt_text", ""))
+	if last.begins_with("Ready") or last.contains(" ready"):
+		last = ""            # the system's own opening line, nothing that happened
 	if active_panel_mode == "trap":
 		var tr := get_trap_state(active_trap_id)
 		var safe := String(tr.get("state", "armed")) == "disarmed"

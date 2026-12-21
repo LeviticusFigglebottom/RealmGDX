@@ -2109,7 +2109,7 @@ func _refresh_modal() -> void:
 			var lbl_txt := String(ad["label"])
 			if _active_station_id == "knucklebones_table" and String(ad["id"]) == "cycle_stake":
 				var cur_stake := int((st["dice"] as Dictionary)["stake"])
-				lbl_txt = "1. Set Stake [Now %d coppers · 5 / 10 / 20]" % cur_stake
+				lbl_txt = "1. Set the stake (now %d coppers)" % cur_stake
 			_action_buttons[i].text = lbl_txt
 			_action_hints[i].visible = true
 			_action_hints[i].text = "  %s" % String(ad["hint"])

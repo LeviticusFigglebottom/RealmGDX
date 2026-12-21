@@ -1743,7 +1743,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 				{"k": "YOUR TALLY", "v": "%d clean parries · %d answers · %d hits" % [int(sts.get("perfect_parries", 0)), int(sts.get("ripostes_landed", 0)), int(sts.get("hits_landed", 0))]},
 				{"k": "NEXT DRILL", "v": "%s, %s guard [%s]" % [String(ps.get("weapon_family", "blade")).capitalize(), cur_arc.capitalize(), glyph]},
 				{"k": "YOUR BREATH", "v": "%d%% left; the post stands %d of %d" % [int(ps.get("stamina_milli", 0)) / 1000, int(ds.get("poise_milli", 0)) / 1000, int(ds.get("max_poise_milli", 60000)) / 1000]},
-				{"k": "LAST CLASH", "v": "%s · %d sparks · %d drills" % [String(slot_rec.get("last_sparring_outcome", "READY")), int(slot_rec.get("last_sparring_sparks", 0)), act_cnt]},
+				{"k": "LAST CLASH", "v": ("%s · %d sparks · %d drills" % [String(slot_rec.get("last_sparring_outcome", "")), int(slot_rec.get("last_sparring_sparks", 0)), act_cnt]) if act_cnt > 0 else ""},
 			]
 
 		"travellers_hearth":
@@ -1783,7 +1783,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			return [
 				{"k": "THE HORSE", "v": "%s, trust %d%% (%s)" % [String(m.get("name", "Destrier")), int(m.get("bond_milli", 0)) / 10, String(m.get("bond_tier", "steadied")).replace("_", " ").capitalize()]},
 				{"k": "SHOES", "v": "%s · wear left: %d" % [String(m.get("shoe_type", "iron_shoes")).replace("_", " ").capitalize(), int(m.get("shoe_durability_milli", 0))]},
-				{"k": "AT THE CHARGE", "v": "%.1f force at the last · %d charges ridden · %s" % [kj, int(sts.get("charges_executed", 0)), String(m.get("barding_tier", "mail_barding")).replace("_", " ").capitalize()]},
+				{"k": "AT THE CHARGE", "v": ("%.1f force at the last · %d charges ridden · %s" if kj > 0.05 else "%.0f · %d charges ridden · %s") % [kj, int(sts.get("charges_executed", 0)), String(m.get("barding_tier", "mail_barding")).replace("_", " ").capitalize()]},
 				{"k": "CONDITION", "v": "%d%% fresh · lathered %d%% · %d silver in the box" % [(int(m.get("stamina_milli", 0)) * 100) / maxi(1, int(m.get("stamina_max_milli", 1100))), int(m.get("lather_milli", 0)) / 10, int(ss.get("silver_coins", 0))]},
 			]
 
@@ -1833,6 +1833,7 @@ func _refresh_modal() -> void:
 
 	var choices: Array[Dictionary] = []
 	var desk := _directive_desk() if _active_station_id == "war_council_table" else null
+	var refusal := ""
 	if desk != null and bool(slot_rec.get("decree_mode", false)):
 		facts = facts.filter(func(f: Dictionary) -> bool: return String(f["k"]).to_lower() in ["the treasury", "the realm"])
 		for o: Dictionary in desk.options(_active_slot_id):
@@ -1842,6 +1843,14 @@ func _refresh_modal() -> void:
 			choices.append({"id": DECREE_PREFIX + String(o["id"]), "text": String(o["label"]),
 				"hint": String(o["hint"]) if on else String(o["reason_text"]), "enabled": on})
 		choices.append({"id": DECREES_BACK, "text": "Back to the band", "hint": "", "enabled": true})
+		# The court refuses every decree for one reason: it is said once, and there is nothing to press but the way back.
+		var why := {}
+		for c: Dictionary in choices:
+			if String(c["id"]) != DECREES_BACK:
+				why["" if bool(c["enabled"]) else String(c["hint"])] = true
+		if why.size() == 1 and not why.has(""):
+			refusal = String(why.keys()[0])
+			choices = [choices[choices.size() - 1]]
 	else:
 		for ad_v: Variant in (spec.get("actions", []) as Array):
 			var ad: Dictionary = ad_v as Dictionary
@@ -1864,7 +1873,7 @@ func _refresh_modal() -> void:
 	_presenter.present({
 		"title": String(spec["title"]),
 		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
-		"body": "Your word goes out under the seal. One decree holds at a time." if desk != null and bool(slot_rec.get("decree_mode", false)) else String(spec["motto"]),
+		"body": (refusal if refusal != "" else "Your word goes out under the seal. One decree holds at a time.") if desk != null and bool(slot_rec.get("decree_mode", false)) else String(spec["motto"]),
 		"facts": facts,
 		"notice": notice,
 		"choices": choices,

@@ -2602,7 +2602,7 @@ func _refresh_modal() -> void:
 		var facts := ModalCard.facts_of(_modal_telemetry_body.text)
 		facts.append_array(ModalCard.facts_of("\n".join(_modal_slate_label.text.split(" · ", false))) if _modal_slate_label.text.count(": ") > 1 else ModalCard.facts_of(_modal_slate_label.text))
 		ModalCard.present(_modal_layer, _modal_panel, {"title": String(def["title"]), "subtitle": "%s, %s" % [settlement_name, "the fairground"], "body": String(def["subtitle"]),
-			"facts": facts, "notice": {"title": "", "text": last_sum} if last_sum != "" else {}, "choices": choices},
+			"facts": facts, "notice": {"title": "", "text": last_sum} if last_sum != "" and int(st["actions_taken"]) > 0 else {}, "choices": choices},
 			func(id: String) -> void: _on_action_button_pressed(int(id)), func() -> void: close_modal(true))
 
 

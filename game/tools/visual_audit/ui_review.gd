@@ -2,7 +2,7 @@ extends SceneTree
 ## The UI review sheet: boots the real launcher and photographs every screen a player can open, windowed on the GPU.
 ##   godot --path game --script res://tools/visual_audit/ui_review.gd -- out=<dir> [res=1920x1080,2560x1080]
 ##         [only=title,journey,creator,start,hud,pause,ledger,hub,cards,council,inn,hamlet,dungeon] [pages=market,law]
-##         [begin=<experience id>|none] [take=rule|serve|trade] [focus=0] [far=1]
+##         [begin=<experience id>|none, or several: begin=guided,war,trade runs `start` for each] [take=rule|serve|trade] [focus=0] [far=1]
 ## title: title, Mod Manager, World Codex, settings, co-op, load, credits.   journey: New Journey's steps and Advanced.
 ## creator: its four pages and the ready-made faces.   start: the arrival, its question and the first minute of play.
 ## ledger: every Realm Ledger page (far=1 also shows each page's far end).   hub: the ten hub screens.
@@ -126,7 +126,13 @@ func _run() -> void:
 	if _want("creator"):
 		await _creator()
 	if _wants_any(["start", "hud", "pause", "ledger", "hub", "cards", "council", "inn", "hamlet", "dungeon"]):
-		await _world()
+		var ways := _begin.split(",", false)
+		for i in ways.size():
+			_begin = ways[i]
+			if i > 0:
+				_launcher.return_to_menu()
+				await _seconds(1.5)
+			await _world()
 	_note("done")
 	OS.kill(OS.get_process_id())
 

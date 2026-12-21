@@ -246,6 +246,7 @@
       "objective": "Reach the door of the Sunken Flagon before full dark.",
       "giver": "The road",
       "body": {
+        "resident": "Your day's work is done and the light is going amber. Across the green the Sunken Flagon's lamp is already lit, as it is every evening, and Marta will have kept your place by the fire.",
         "default": "The road brings you in as the light goes amber. Across the green the Sunken Flagon's lamp is already lit. Whatever brought you to this valley, a fire and a bed come first.",
         "blade": "Your sword-arm aches from the road and your shield has taken the shape of your back. Across the green the Sunken Flagon's lamp is already lit. A fire first; the world can wait until morning.",
         "bow": "You have counted three hares and a fox since the bridge without once unslinging the bow. Across the green the Sunken Flagon's lamp is already lit, and the smoke from its chimney smells of mutton.",
@@ -620,6 +621,7 @@
     }
   },
   "drive_lines": {
+    "resident": "",
     "drive.debt": "The debt came with you, as debts do; somebody in this valley knows the sum to the penny.",
     "drive.kin": "Somewhere here is kin you barely know, and the letter in your pack says they need you.",
     "drive.vow": "You made a vow at a graveside. It has brought you this far, and it will want more of you yet.",

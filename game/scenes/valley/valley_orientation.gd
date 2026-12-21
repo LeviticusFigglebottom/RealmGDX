@@ -360,6 +360,8 @@ func resolve_flavour() -> String:
 
 ## The creator's lifepath drive (why the character came), "" without a creator.
 func resolve_drive() -> String:
+	if not takeover_info().is_empty():
+		return "resident"
 	var cfg: Dictionary = host.get(&"session_config") as Dictionary if host.get(&"session_config") is Dictionary else {}
 	var c := CreatorJourney.creator_from(cfg, _session())
 	var lp: Dictionary = c.get("lifepath", {}) if c.get("lifepath") is Dictionary else {}

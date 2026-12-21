@@ -78,19 +78,19 @@ const STATION_ORDER: Array[String] = [
 ## the Vault Warden (212, 222), both Great Hall Pillars, and gallery timber posts.
 const DEFAULT_STATION_SPECS := {
 	"alchemy_bench": {
-		"label": "Alchemist's Alembic Bench",
+		"label": "old still",
 		"short_label": "ALEMBIC BENCH",
 		"voxel_xz": Vector2i(254, 118),
 		"facing_deg": 24.0,
 	},
 	"sanctified_font": {
-		"label": "Sanctified Restorative Font",
+		"label": "spring",
 		"short_label": "SANCTIFIED FONT",
 		"voxel_xz": Vector2i(271, 135),
 		"facing_deg": 0.0,
 	},
 	"crypt_lectern": {
-		"label": "Carved Crypt Lore Lectern",
+		"label": "carved tablets",
 		"short_label": "CRYPT LECTERN",
 		"voxel_xz": Vector2i(286, 117),
 		"facing_deg": -22.0,
@@ -2563,6 +2563,8 @@ func _present_card(prof: Dictionary, vitals: Dictionary, read: Array, sight_pct:
 			for tid: String in TABLET_ORDER:
 				choices.append({"id": tid, "text": String((TABLET_SPECS[tid] as Dictionary)["title"]), "hint": "Read" if read.has(tid) else "Not read yet"})
 	var last := String(prof.get("last_receipt_text", ""))
+	if last.begins_with("Ready") or last.contains(" ready"):
+		last = ""            # the system's own opening line, nothing that happened
 	ModalCard.present(_panel_root, _main_panel, {"title": title, "subtitle": "The Sunken Vault", "body": body, "facts": facts, "choices": choices,
 		"notice": {"title": "", "text": last} if last != "" else {}, "realm_material": "forge_iron"}, _on_card_choice, func() -> void: close_panel())  # theme-lint: ok (UI realm material id, ui_art.gd)
 
