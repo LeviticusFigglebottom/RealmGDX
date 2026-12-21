@@ -85,6 +85,9 @@ static func plant(r: Dictionary, id: String) -> Dictionary:
 					(x.player as Dictionary)["rank"] = 5
 		"S15":
 			(c.usec as Dictionary)["sync_all_end"] = int(c.usec.get("sync_all_start", 100000)) * 10 + 200000   # a call that slows with age
+		"S16":
+			for sv: Dictionary in c.saves:
+				sv["static_mem"] = int(sv.static_mem) + int(sv.day) * 1024 * 1024   # a megabyte a day leaked
 		"S6e":
 			for x: Dictionary in sm:
 				for g: Variant in (x.prices as Dictionary).keys():

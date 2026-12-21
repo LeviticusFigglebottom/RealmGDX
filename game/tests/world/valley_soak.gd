@@ -406,10 +406,10 @@ const BANDS := [
 		"why": "pinned or running-away prices make trade meaningless (VISION 4.2 markets band, P8)"},
 	{"id": "S7", "lens": "bounded", "band": "memory tables stay bounded: Info rows <= 32 per notable and 12 per other, relationships <= 30 per person, and the people's journal, event table, warrants handled and dirty rows grow at most linearly with what the player does (per-day growth in the last third no more than 1.5x the first third, and at most 40 events and 40 journal rows a day)",
 		"why": "a table that grows without bound is a save and memory blow-up over a long game"},
-	{"id": "S8", "lens": "bounded", "band": "the slot's save (the people, the notices, the purse and the quest log) grows by at most 400 bytes a day in the last third of the run and stays under 1 MB",
+	{"id": "S8", "lens": "bounded", "band": "the slot's save (the people, the notices, the purse and the quest log) grows by at most 400 bytes a day in the last third of a year (1500 in the quarter form, while the capped tables fill) and stays under 1 MB",
 		"why": "save size must not run away with play time"},
-	{"id": "S9", "lens": "no stall", "band": "rumours keep moving: some fact is learned in every 14-day window (fresh Info rows > 0) and facts in circulation never fall below half the start",
-		"why": "a town whose gossip has run dry has stalled (VV3 over the year)"},
+	{"id": "S9", "lens": "no stall", "band": "rumours keep moving: some fact is learned in every 30-day window (fresh Info rows > 0) and facts in circulation never fall below half the start",
+		"why": "a town whose gossip has run dry has stalled (VV3 over the year); a hamlet of ninety hears news about once a week, so a quiet fortnight is life and a silent month is a stall"},
 	{"id": "S10", "lens": "you matter", "band": "the player is known: by the end at least half the residents hold an opinion of the player, the mean of those is positive for a helper, and their standing in the realm has risen by 100 or more",
 		"why": "your deeds have real, felt effects (VISION 2, P10)"},
 	{"id": "S11", "lens": "no blow-up", "band": "a player's year moves the town's mean mood by at most 15 from the quiet town at every sample, and the town's pressure by at most 10",
@@ -422,6 +422,8 @@ const BANDS := [
 		"why": "a call that slows with the journey's age is a hitch that grows without bound"},
 	{"id": "S6e", "lens": "markets move", "band": "at most half the goods sit at an edge of the price band (index <= 0.3 or >= 3.7) on more than half the days",
 		"why": "a market pinned at its floor and ceiling is a flat market, whatever the numbers say (P8)"},
+	{"id": "S16", "lens": "bounded", "band": "the process's memory grows by at most 128 KB a day over the last third of the run",
+		"why": "a leak that grows with play time ends a long game; a year adds about 16-22 MB (5-7%) today"},
 	{"id": "S13", "lens": "no collapse", "band": "at least 90% of the starting residents are alive at the end",
 		"why": "a dying town is a stalled town (VISION 4.2 no collapse, at the scale of one town)"},
 ]
@@ -431,6 +433,12 @@ const BANDS := [
 ## the purse's own journal, opinions and memories), and never past SAVE_MAX_BYTES.
 const SAVE_GROWTH_PER_DAY := 400.0
 const SAVE_MAX_BYTES := 1024 * 1024
+## In a quarter-year (the CI form) the bounded tables are still filling (memories to their caps, the deed log to 32,
+## the journal to 64-128 entries, the notice journal to 200 lines), so the quarter form allows this much a day.
+const SAVE_FILL_PER_DAY := 1500.0
+## S16: process memory may grow this much a day (measured: 86-93 KB a day in the first quarter, 50-65 KB a day in the
+## last third of the year; the planted leak is a megabyte a day).
+const MEM_GROWTH_PER_DAY := 128.0 * 1024.0
 
 
 static func _save_total(sv: Dictionary) -> int:
@@ -551,14 +559,15 @@ static func check_bands(run_r: Dictionary, quiet: Dictionary = {}) -> Array:
 		var g_first := float(_save_total(sv[k]) - _save_total(sv[0])) / float(maxi(1, int(sv[k].day) - int(sv[0].day)))
 		var g_last := float(_save_total(sv[-1]) - _save_total(sv[-1 - k])) / float(maxi(1, int(sv[-1].day) - int(sv[-1 - k].day)))
 		var size_end := _save_total(sv[-1])
-		out.append(_ok("S8", g_last <= SAVE_GROWTH_PER_DAY and size_end < SAVE_MAX_BYTES,
-			"people + notices + purse save %d -> %d bytes (%.0f B/day in the first third, %.0f B/day in the last)" % [_save_total(sv[0]), size_end, g_first, g_last]))
+		var limit := SAVE_GROWTH_PER_DAY if n >= 300 else SAVE_FILL_PER_DAY
+		out.append(_ok("S8", g_last <= limit and size_end < SAVE_MAX_BYTES,
+			"people + notices + purse save %d -> %d bytes (%.0f B/day in the first third, %.0f B/day in the last; at most %.0f)" % [_save_total(sv[0]), size_end, g_first, g_last, limit]))
 	# S9
 	var s9 := true
 	var s9d := ""
 	var f0 := int(sm[0].facts_in_circulation)
-	for i in range(0, n, 14):
-		var win := sm.slice(i, mini(n, i + 14))
+	for i in range(0, n, 30):
+		var win := sm.slice(i, mini(n, i + 30))
 		var any := false
 		for x: Dictionary in win:
 			any = any or int(x.info_fresh) > 0
@@ -623,6 +632,12 @@ static func check_bands(run_r: Dictionary, quiet: Dictionary = {}) -> Array:
 		if goods > 0 and at_edge * 2 > goods:
 			edge_days += 1
 	out.append(_ok("S6e", edge_days * 2 <= n, "more than half the goods at a band edge on %d of %d days (%s)" % [edge_days, n, str(sm[-1].prices)]))
+	# S16
+	if sv.size() >= 3:
+		var k3 := sv.size() / 3
+		var mem_late := float(int(sv[-1].static_mem) - int(sv[-1 - k3].static_mem)) / float(maxi(1, int(sv[-1].day) - int(sv[-1 - k3].day)))
+		out.append(_ok("S16", mem_late <= MEM_GROWTH_PER_DAY, "static memory %.1f -> %.1f MB, %.0f KB a day late in the run" % [float(sv[0].static_mem) / 1048576.0,
+			float(sv[-1].static_mem) / 1048576.0, mem_late / 1024.0]))
 	# S13
 	out.append(_ok("S13", int(sm[-1].alive) * 10 >= int(sm[0].residents0) * 9, "%d of %d alive, %d dead, %d born" % [int(sm[-1].alive), int(sm[0].residents0), int(sm[-1].dead), int(sm[-1].born)]))
 	return out

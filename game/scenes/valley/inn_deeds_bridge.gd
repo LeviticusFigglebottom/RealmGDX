@@ -108,12 +108,12 @@ static func apply_to_valley(session: Object, slot: int, deeds_in: Array) -> Dict
 		if not (d.get("witnesses", []) as Array).is_empty() and keep != 0 and keep != victim and not (keep in wit):
 			wit.append(keep)
 		var dd: Dictionary = Witness.deed(kind, agent, [victim] if victim != 0 else [], place, float(d.get("magnitude", 1.0)),
-			wit, 2 if not wit.is_empty() else 1, [0, int(d.get("flags", 0))], slot, String(d.get("subkind", "")), vd.log.size() + 1)
+			wit, 2 if not wit.is_empty() else 1, [0, int(d.get("flags", 0))], slot, String(d.get("subkind", "")), vd.next_seq())
 		store.call(&"submit_deed", dd)
 		store.call(&"advance_ticks", 0)
 		var rec := {"ok": true, "slot": slot, "kind": kind, "subkind": String(d.get("subkind", "")), "agent": agent,
 			"victim": victim, "witnesses": wit.duplicate(), "place": place, "tick": int(store.get("tick")), "from": "inn",
 			"inn_victim": String((d.get("victim", {}) as Dictionary).get("name", ""))}
-		vd.log.append(rec)
+		vd.remember(rec)
 		recorded.append(rec)
 	return {"ok": true, "recorded": recorded}

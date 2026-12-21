@@ -111,6 +111,7 @@ static func nightly(s: Object) -> void:
 				cmds.append(c)
 	_sort_apply(s, cmds)
 	_fade_opinions_of_players(s, ids)
+	s.forget_events()
 
 
 ## Opinions of a player fade (owner decision 2026-12-21, docs/VISION.md section 2.1): each night an NPC's opinion of a
