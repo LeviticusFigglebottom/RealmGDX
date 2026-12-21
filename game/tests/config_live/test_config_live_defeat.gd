@@ -107,7 +107,10 @@ func _journey_down(tag: String, rows: Dictionary) -> Dictionary:
 		await _frames(3)            # the valley sees the hero down and plans the defeat
 		out["planned"] = v.defeat_plan.duplicate(true)
 		v._downed_t = 2.4           # skip the rest of the 2.5 s on the ground
-		await _frames(6)
+		for _i in 240:              # the wake comes on the valley's next combat tick (later on a loaded machine)
+			await process_frame
+			if not v.last_defeat.is_empty():
+				break
 		out["woke"] = v.last_defeat.duplicate(true)
 		out["up"] = not v.player_actor.is_down()
 		out["hp_frac"] = snappedf(v.player_actor.vitals.hp / maxf(1.0, v.player_actor.vitals.max_hp), 0.01)
