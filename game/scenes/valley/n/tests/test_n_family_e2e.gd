@@ -547,11 +547,14 @@ func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 
 func _gate_save(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	# Ironman: the night's rest is the save, at most one a minute (AutosaveManager min gap): wait it out, then sleep.
+	# A save asked for inside the gap waits for it (the valley flushes it on a later frame): let it land.
 	var am: Variant = lv.get("autosave_manager")
 	if am is AutosaveManager:
-		await _until(func() -> bool: return (am as AutosaveManager).remaining_min_gap_s() <= 0.0, 60 * 75)
+		await _until(func() -> bool: return (am as AutosaveManager).remaining_min_gap_s() <= 0.0 and not (am as AutosaveManager).has_pending(), 60 * 75)
 	await _rest(lv)
 	await _frames(10)
+	if am is AutosaveManager:
+		await _until(func() -> bool: return not (am as AutosaveManager).has_pending(), 60 * 75)
 	var st := vf.state(slot)
 	var purse := vf.coin(slot)
 	print("  purse readings at the save: ", lv.session.purse.readings(slot))

@@ -38,7 +38,8 @@
   },
   "home": {
     "default_lot": "sunken_flagon_tavern",
-    "label": "the Flagon"
+    "label": "the Flagon",
+    "house_label": "your house"
   },
   "pets": {
     "strays": [

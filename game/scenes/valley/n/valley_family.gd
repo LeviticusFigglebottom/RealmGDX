@@ -394,22 +394,34 @@ func _add_child_person(slot: int, child: Dictionary) -> int:
 
 # ------------------------------------------------------------------ the spouse at home
 
+## Where the spouse sleeps: a home lane's lot when it gives one the residents can walk to
+## (`ValleyHomestead.resident_home_lot(slot)`, lane N part home; read at runtime), else the Flagon.
 func home_lot(slot: int) -> String:
-	var hm: Node = host.get_node_or_null("ValleyHome") if host != null else null
-	if hm != null and hm.has_method(&"player_home_lot"):
-		var lot := String(hm.call(&"player_home_lot", slot))
-		if lot != "":
+	var hm := _home_node()
+	if hm != null and hm.has_method(&"resident_home_lot"):
+		var lot := String(hm.call(&"resident_home_lot", slot))
+		var r := _residents()
+		if lot != "" and (r == null or r.places == null or r.places.homes.has(lot)):
 			return lot
 	return String(sec("home").get("default_lot", "sunken_flagon_tavern"))
 
 
+## What the player calls home in the toast: their own house once a home lane has finished it, else the Flagon.
 func home_label(slot: int) -> String:
-	var hm: Node = host.get_node_or_null("ValleyHome") if host != null else null
-	if hm != null and hm.has_method(&"player_home_label"):
-		var lab := String(hm.call(&"player_home_label", slot))
-		if lab != "":
-			return lab
+	var hm := _home_node()
+	if hm != null and hm.has_method(&"house_ready") and bool(hm.call(&"house_ready", slot)):
+		return String(sec("home").get("house_label", "your house"))
 	return String(sec("home").get("label", "home"))
+
+
+func _home_node() -> Node:
+	if host == null:
+		return null
+	for nm: String in ["ValleyHomestead", "ValleyHome"]:
+		var n := host.get_node_or_null(nm)
+		if n != null:
+			return n
+	return null
 
 
 func _keep_spouse_home(slot: int) -> void:

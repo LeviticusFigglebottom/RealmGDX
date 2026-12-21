@@ -28,8 +28,10 @@ reconcile, the causal ripples).
   shift each step; some folk (20 %, RealmRng by world and resident) are simply not looking and say so.
 - **Wedding**: the day after a yes, 07:00-20:00, the interact key on the green (`anchors.green_centre`, 4 m) opens
   "The wedding on the green"; the vows marry them in the sim, set the store's spouse field and spouse bond, push a
-  notice, and the spouse moves in where the player lives: the Flagon (`sunken_flagon_tavern` home lot) or a home lane's
-  `ValleyHome.player_home_lot(slot)` when one exists (not pushed yet by part `home`; read at runtime).
+  notice, and the spouse moves in where the player lives: the Flagon (`sunken_flagon_tavern` home lot). Part `home`'s
+  `ValleyHomestead` (branch `claude/cloud-n-home`) is read at runtime: once `house_ready(slot)` the toast says "your
+  house"; a `resident_home_lot(slot)` naming a lot the residents can walk to (BelorgardPlaces) would move the spouse
+  there (the homestead is not such a lot yet, so the spouse sleeps at the Flagon).
 - **Children**: the first after 2 days of marriage, then every 3, at most 3 (bounded), each a Person row in the town's
   store (parent = the player's Person, kin bonds), with a notice. The eldest is heir; the spouse's **Our family**
   topic names another heir or hands the road on ("retirement", by choice).
@@ -60,6 +62,9 @@ a suitor (`key`, `last_walk`, `last_gift`, `betrothed_day`), the spouse (`wed_da
 children's and the parent's Person rows save with the town's people (`ValleyPeopleSave`). Proven by the e2e SAVE gate.
 
 ## Still missing / limits
+
+- Ironman saves only at a night's rest and at most one a minute (AutosaveManager min gap): a rest inside the gap is
+  saved a little later by the valley's own flush (the e2e waits for it).
 
 - The child is not drawn as a body in the world (a Person row only); the spouse's move is their schedule's home lot.
 - Pets are boxes in the windowed game (no animal kit hook yet); headless draws nothing.
