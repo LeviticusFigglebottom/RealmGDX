@@ -669,6 +669,7 @@ func _register_session_subsystems() -> void:
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
+	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
 

@@ -1,0 +1,923 @@
+class_name ValleyPlaces
+extends RefCounted
+## Cloud Y parts 3/4: the walked valley's places outside the town, nests and hunting grounds, on the interact key.
+## A ValleyLife provider ("places"); per LivingValley, for its own player slot (lv.local_slot). No RNG of its own
+## (RealmRng keyed by the world seed, the place, the day and the attempt), no player singletons.
+##
+##   places   WildPlaces plans a bounded set of the 88 POI types on the countryside (anchors, biome natives, the
+##            Chronicle's sites near the valley); walking up shows "[E] <prompt>", E opens a card with who is there,
+##            the story (the Chronicle's battle, lair or events) and the choices of its template; outcomes are kept
+##            in WildPlacesStore (shared: looted, tended, laid, cleared; per slot: used today, boons, discoveries)
+##            and the world answers (looters come back after days, a tended shrine starts a rumour).
+##   nests    WildNests lives each nest's and ground's population to today (season, famine, war) and the player
+##            hunts a ground (stalk / track / snares: meat and hides into the pack through the item ledger) and
+##            confronts a nest (scout / fight / drive off). The wolf den's fight wakes the valley's own wolf pack
+##            (ValleyCombatEncounters); each wolf killed is one fewer in the den. Clearing a nest clears its LairSim
+##            lair (lair_ref) too.
+##   found    a place first come within DISCOVER_M is remembered per slot: a toast, a journal line and a map pin.
+##   roads    encounter_hooks(lv, pos) offers the "wild" director looters near a fresh battlefield, pilgrims toward
+##            a shrine, a beast on a kill near a swollen nest, highwaymen near an occupied camp, a ghost at night;
+##            on_encounter_outcome(lv, hook, choice, outcome) answers back (a nest loses a beast, looters scatter).
+
+const PROVIDER := "places"
+const CAND := "places:"
+const NEAR_M := 9.0            # candidates are offered inside this flat distance
+const REACH_M := 2.6           # and used inside this one (InteractPick reach)
+const DISCOVER_M := 16.0       # first time this close: found
+const TICK_S := 0.5            # discovery, the den's wolves and the day are looked at this often
+const WOLF_IDS: Array[String] = ["wolf_alpha", "wolf_stalker", "wolf_runner"]
+const BANDIT_IDS: Array[String] = ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman"]
+const TICKS_PER_DAY := 1440
+## How long a driven-off nest leaves the roads alone (days).
+const DRIVE_PAUSE_DAYS := 10
+## Hunting draws: the monsters' hunt stream (RealmRng), keyed by the place, the day and the slot's attempt.
+const STREAM_HUNT := RealmRng.STREAM_MON_HUNT
+
+var wp: WildPlaces = null
+var wn: WildNests = null
+var plan_list: Array = []        # WildPlaces.plan rows
+var nest_list: Array = []        # [{id, kind: nest | ground, pos: Vector3}]
+var last_outcome: Dictionary = {}
+var toast_log: Array[String] = []
+var plan_count := 0              # times the valley was planned (tests: once per world and day)
+
+var _lv: Node = null
+var _plan_key := ""
+var _acc := 0.0
+var _card: InteractionCardPresenter = null
+var _open: Dictionary = {}       # {type: place | nest | ground, id}
+var _markers: Node3D = null
+var _wolf_alive: Dictionary = {}
+
+
+func _init() -> void:
+	wp = WildPlaces.new()
+	wn = WildNests.new()
+
+
+# ------------------------------------------------------------------ readers
+
+static func _session(lv: Node) -> ValleySession:
+	return lv.get(&"session") as ValleySession if lv != null else null
+
+
+static func _slot(lv: Node) -> int:
+	return int(lv.get(&"local_slot")) if lv != null else 0
+
+
+static func _world(lv: Node) -> ValleyWorld:
+	return lv.get(&"world") as ValleyWorld if lv != null else null
+
+
+func store(lv: Node) -> WildPlacesStore:
+	var s := _session(lv)
+	return WildPlacesStore.of(s) if s != null else null
+
+
+static func _tick(lv: Node) -> int:
+	var s := _session(lv)
+	return int(s.chronicle.call(&"get_tick")) if s != null and s.chronicle != null else 0
+
+
+static func today(lv: Node) -> int:
+	return _tick(lv) / TICKS_PER_DAY
+
+
+static func hour(lv: Node) -> float:
+	return float(posmod(_tick(lv), TICKS_PER_DAY)) / 60.0
+
+
+func _seed(lv: Node) -> int:
+	var s := _session(lv)
+	return int(s.world_seed) if s != null else 1
+
+
+func _settlement_row(lv: Node) -> Dictionary:
+	var s := _session(lv)
+	if s == null or s.chronicle == null:
+		return {}
+	for r_v: Variant in s.chronicle.call(&"get_settlements"):
+		if r_v is Dictionary and int((r_v as Dictionary).get("id", 0)) == int(s.active_settlement_id):
+			return r_v
+	return {}
+
+
+## The world's pull on the land and its people: famine, war (the valley's realm), prosperity.
+func world_facts(lv: Node) -> Dictionary:
+	var row := _settlement_row(lv)
+	var war := false
+	var s := _session(lv)
+	if s != null and s.chronicle != null and not row.is_empty():
+		for r_v: Variant in s.chronicle.call(&"get_realms"):
+			if r_v is Dictionary and int((r_v as Dictionary).get("id", 0)) == int(row.get("owner", 0)):
+				war = int((r_v as Dictionary).get("wars", 0)) > 0
+	return {"famine": bool(row.get("famine", false)), "war": war, "prosperity": float(row.get("prosperity", 1.0))}
+
+
+# ------------------------------------------------------------------ the plan
+
+func ensure_plan(lv: Node) -> void:
+	var w := _world(lv)
+	if w == null or w.landscape == null:
+		return
+	var key := "%d:%d" % [w.get_instance_id(), today(lv)]
+	if key == _plan_key:
+		return
+	_plan_key = key
+	plan_count += 1
+	var t := WildPlaces.ValleyTerrain.new(w.landscape)
+	nest_list.clear()
+	var reserved: Array = []
+	var snap := float(wn.model.get("snap_m", 24.0))
+	for id: String in wn.ids:
+		var r := wn.rec(id)
+		var at := wp.snap(t, float(r["xz"][0]), float(r["xz"][1]), snap)
+		if not at.is_finite():
+			continue
+		nest_list.append({"id": id, "kind": String(r["kind"]), "pos": at})
+		reserved.append([Vector2(at.x, at.z), 30.0])
+	var s := _session(lv)
+	var rows: Array = s.chronicle.call(&"get_sites", "") if s != null and s.chronicle != null else []
+	var home := _settlement_row(lv)
+	plan_list = wp.plan(_seed(lv), t, rows, int(s.active_settlement_id) if s != null else 0,
+		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved)
+	_build_markers(lv)
+
+
+func place_by_id(id: String) -> Dictionary:
+	for p: Dictionary in plan_list:
+		if String(p["id"]) == id:
+			return p
+	return {}
+
+
+func nest_by_id(id: String) -> Dictionary:
+	for n: Dictionary in nest_list:
+		if String(n["id"]) == id:
+			return n
+	return {}
+
+
+## Where a place stands (tests walk there): a place id, a nest id or a POI id (its first place).
+func pos_of(lv: Node, id: String) -> Vector3:
+	ensure_plan(lv)
+	for p: Dictionary in plan_list:
+		if String(p["id"]) == id or String(p["poi"]) == id:
+			return p["pos"]
+	var n := nest_by_id(id)
+	return n["pos"] if not n.is_empty() else Vector3.INF
+
+
+# ------------------------------------------------------------------ the nests' days
+
+func nest_state(lv: Node, id: String) -> Dictionary:
+	var st := store(lv)
+	if st == null:
+		return {}
+	if not st.nests.has(id):
+		var f := wn.fresh_state(id)
+		f["day"] = today(lv)
+		st.nests[id] = f
+	return st.nests[id]
+
+
+## Lives every nest and ground to today (once a day). The world's facts are read at the day's turn.
+func live_to_today(lv: Node) -> void:
+	var st := store(lv)
+	if st == null:
+		return
+	var d := today(lv)
+	if st.last_day == d and st.nests.size() == wn.ids.size():
+		return
+	var facts := world_facts(lv)
+	for id: String in wn.ids:
+		var ns := nest_state(lv, id)
+		for ev: Dictionary in wn.advance(id, ns, d, facts):
+			if String(ev.get("kind", "")) == "resettled":
+				var line := WildPlaces.fill(String(wn.words().get("resettled", "")), {"name": String((wn.rec(id).get("words", {}) as Dictionary).get("name", id))})
+				st.add_log(d, "resettled", id, line)
+				_rumour(lv, "wild_nest:%s:%d" % [id, d], line)
+		_mirror_lair(lv, id, ns)
+	# looters come back: a battlefield cleared long enough ago is fresh again (WildPlaces.states_of reads it)
+	st.last_day = d
+
+
+func _mirror_lair(lv: Node, id: String, ns: Dictionary) -> void:
+	var s := _session(lv)
+	var ref := int(wn.rec(id).get("lair_ref", 0))
+	if s == null or ref == 0 or s.lair_sim == null or not s.lair_sim.lairs_by_id.has(ref):
+		return
+	var lair: Dictionary = s.lair_sim.lairs_by_id[ref]
+	if not bool(lair.get("cleared", false)):
+		lair["population"] = clampi(int(round(float(ns.get("n", 0.0)))), 0, int(lair.get("capacity", 99)))
+
+
+# ------------------------------------------------------------------ ValleyLife provider
+
+func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
+	ensure_plan(lv)
+	var out: Array = []
+	for p: Dictionary in plan_list:
+		var at: Vector3 = p["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= NEAR_M:
+			out.append({"id": CAND + String(p["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+	for n: Dictionary in nest_list:
+		var at: Vector3 = n["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() <= NEAR_M:
+			out.append({"id": CAND + String(n["id"]), "pos": Vector3(at.x, pos.y, at.z), "reach": REACH_M, "fixed": true})
+	return out
+
+
+func interact_prompt(_lv: Node, t: Dictionary) -> String:
+	var id := String(t.get("id", "")).trim_prefix(CAND)
+	var p := place_by_id(id)
+	if not p.is_empty():
+		return "[E] " + String((wp.places.get(String(p["poi"]), {}) as Dictionary).get("prompt", ""))
+	var r := wn.rec(id)
+	if not r.is_empty():
+		return "[E] " + String((r.get("words", {}) as Dictionary).get("prompt", ""))
+	return ""
+
+
+func use_interact_target(lv: Node, t: Dictionary) -> bool:
+	var id := String(t.get("id", "")).trim_prefix(CAND)
+	if not place_by_id(id).is_empty():
+		open_card(lv, "place", id, {})
+		return true
+	var r := wn.rec(id)
+	if not r.is_empty():
+		open_card(lv, String(r["kind"]), id, {})
+		return true
+	return false
+
+
+func on_valley_tick(lv: Node, dt: float) -> void:
+	_lv = lv
+	_acc += dt
+	if _acc < TICK_S:
+		return
+	_acc = 0.0
+	ensure_plan(lv)
+	live_to_today(lv)
+	_discover(lv)
+	_watch_wolves(lv)
+
+
+# ------------------------------------------------------------------ found
+
+func _discover(lv: Node) -> void:
+	var actor := lv.get(&"player_actor") as Node3D
+	var st := store(lv)
+	if actor == null or not is_instance_valid(actor) or st == null:
+		return
+	var pos := actor.global_position
+	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	for p: Dictionary in plan_list:
+		var at: Vector3 = p["pos"]
+		if not found.has(String(p["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= DISCOVER_M:
+			discover(lv, String(p["id"]))
+
+
+## Remembers a place as found by this slot: a toast, a journal line, a pin on the map. False when already found.
+func discover(lv: Node, id: String) -> bool:
+	var st := store(lv)
+	var p := place_by_id(id)
+	if st == null or p.is_empty():
+		return false
+	var slot := _slot(lv)
+	var found: Dictionary = st.slot(slot)["discovered"]
+	if found.has(id):
+		return false
+	found[id] = today(lv)
+	var e: Dictionary = wp.places.get(String(p["poi"]), {})
+	var w: Dictionary = wp.data.get("words", {})
+	var vars := wp.vars_of(String(p["poi"]), [] as Array[String])
+	_toast(lv, WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))
+	var s := _session(lv)
+	if s != null and s.surfaces != null:
+		s.surfaces.submit(slot, &"add_journal", {"kind": &"discovery", "title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),
+			"body": WildPlaces.fill(String(w.get("discovered_journal_body", "{line}")), vars)})
+		var at: Vector3 = p["pos"]
+		s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String(e.get("title", id)))})
+	return true
+
+
+func is_discovered(lv: Node, id: String) -> bool:
+	var st := store(lv)
+	return st != null and (st.slot(_slot(lv))["discovered"] as Dictionary).has(id)
+
+
+# ------------------------------------------------------------------ the story the Chronicle gives
+
+func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
+	var out := {}
+	var s := _session(lv)
+	if s == null or s.chronicle == null:
+		return out
+	var ch: Object = s.chronicle
+	var year := int(ch.call(&"get_year")) if ch.has_method(&"get_year") else 0
+	var realms := {}
+	for r_v: Variant in ch.call(&"get_realms"):
+		if r_v is Dictionary:
+			realms[int((r_v as Dictionary)["id"])] = String((r_v as Dictionary).get("name", ""))
+	var home := _settlement_row(lv)
+	var hx := Vector2(float(home.get("x", 0)), float(home.get("z", 0)))
+	var site: Dictionary = p.get("site", {})
+	# a battle: the place's own site, else the battlefield nearest the town
+	var bat := site if String(site.get("kind", "")) == "battlefield" else _nearest_site(ch, "battlefield", hx)
+	if not bat.is_empty():
+		var src: Dictionary = bat.get("source", {})
+		var sides: Array = src.get("sides", [])
+		var lw: Dictionary = (wp.data.get("lore", {}) as Dictionary).get("battle", {})
+		var side_txt := ""
+		if sides.size() >= 2:
+			side_txt = WildPlaces.fill(String(lw.get("sides", "{a} against {b}")), {"a": realms.get(int(sides[0]), "?"), "b": realms.get(int(sides[1]), "?")})
+		elif sides.size() == 1:
+			side_txt = WildPlaces.fill(String(lw.get("one_side", "{a}")), {"a": realms.get(int(sides[0]), "?")})
+		out["battle"] = {"dead": int(src.get("dead", 0)), "year": int(bat.get("year", 0)), "sides": side_txt, "story": String(bat.get("story", ""))}
+		out["battle_years_ago"] = maxi(0, year - int(bat.get("year", year))) if String(site.get("kind", "")) == "battlefield" or String(p.get("poi", "")) == "battlefield" else -1
+	var lair := site if String(site.get("kind", "")) == "lair" else _nearest_site(ch, "lair", hx)
+	if not lair.is_empty() and String(lair.get("story", "")) != "":
+		out["lair"] = {"story": String(lair.get("story", "")), "occupant": String(lair.get("occupant", ""))}
+	# the valley's own history: an event at this town, picked by the place (so each place remembers its own)
+	var evs := _town_events(lv)
+	if not evs.is_empty():
+		var pick: Dictionary = evs[posmod(RealmRng.hash_string(String(p.get("id", ""))), evs.size())]
+		out["history"] = {"event": String(pick.get("text", ""))}
+		out["death"] = {"event": String(pick.get("text", ""))}
+		out["rumour"] = {"event": String((evs[evs.size() - 1] as Dictionary).get("text", ""))}
+	if not site.is_empty() and String(site.get("story", "")) != "":
+		out["story"] = {"line": String(site.get("story", ""))}
+	return out
+
+
+func _nearest_site(ch: Object, kind: String, hx: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var bd := INF
+	for r_v: Variant in ch.call(&"get_sites", kind):
+		var r: Dictionary = r_v
+		var d := Vector2(float(r.get("x", 0)), float(r.get("z", 0))).distance_to(hx)
+		if d < bd or (d == bd and int(r.get("id", 0)) < int(best.get("id", 0))):
+			bd = d
+			best = r
+	return best
+
+
+func _town_events(lv: Node) -> Array:
+	var s := _session(lv)
+	var ch: Object = s.chronicle
+	var n := int(ch.call(&"event_count")) if ch.has_method(&"event_count") else 0
+	var out: Array = []
+	for e_v: Variant in ch.call(&"events_since", maxi(0, n - 600), 0.2, false):
+		var e: Dictionary = e_v
+		if int(e.get("place", 0)) == int(s.active_settlement_id) and not bool(e.get("secret", false)) and String(e.get("text", "")) != "":
+			out.append(e)
+	return out.slice(maxi(0, out.size() - 24))
+
+
+# ------------------------------------------------------------------ the card
+
+func open_card(lv: Node, type: String, id: String, notice: Dictionary) -> void:
+	_lv = lv
+	if _card == null or not is_instance_valid(_card):
+		_card = InteractionCardPresenter.new()
+		_card.name = "WildPlacesCard"
+		lv.add_child(_card)
+		_card.choice_selected.connect(_on_card_choice)
+		_card.dismissed.connect(_on_card_dismissed)
+	_card.bind(lv.get(&"hud_orchestrator"), _slot(lv))
+	_open = {"type": type, "id": id}
+	live_to_today(lv)
+	if type == "place":
+		discover(lv, id)
+		_card.present(_place_spec(lv, id, notice))
+	else:
+		_card.present(_nest_spec(lv, id, notice))
+	if lv.has_method(&"sync_modal_input_state"):
+		lv.call(&"sync_modal_input_state", true)
+
+
+func _ctx(lv: Node, p: Dictionary) -> Dictionary:
+	var st := store(lv)
+	var s := _session(lv)
+	var facts := lore_facts(lv, p)
+	var wf := world_facts(lv)
+	facts["prosperity"] = wf["prosperity"]
+	if String(p.get("poi", "")) == "bandit_camp":
+		facts["occupied"] = _camp_occupied(lv)
+	return {"day": today(lv), "hour": hour(lv), "purse": s.surfaces.coin_of(_slot(lv)) if s != null and s.surfaces != null else 0,
+		"st": st.place(String(p["id"])), "slot_st": st.slot(_slot(lv)), "facts": facts}
+
+
+## The crag's outlaws are the valley's own (ValleyCombatEncounters): the camp is empty while none of them stands.
+func _camp_occupied(lv: Node) -> bool:
+	var ce: Object = lv.get(&"combat_encounters")
+	if ce == null or not ce.has_method(&"get_target_status"):
+		return true
+	var seen := false
+	for bid: String in BANDIT_IDS:
+		var stt: Dictionary = ce.call(&"get_target_status", bid)
+		if not stt.is_empty():
+			seen = true
+			if bool(stt.get("alive", false)):
+				return true
+	return not seen
+
+
+func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
+	var p := place_by_id(id)
+	var poi := String(p["poi"])
+	var e: Dictionary = wp.places.get(poi, {})
+	var ctx := _ctx(lv, p)
+	var states := wp.states_of(poi, ctx["st"], int(ctx["day"]), float(ctx["hour"]), ctx["facts"])
+	var w: Dictionary = wp.data.get("words", {})
+	var sw: Dictionary = w.get("states", {})
+	var st_words: Array[String] = []
+	for s: String in states:
+		if s != "day" and s != "night" and sw.has(s):
+			st_words.append(String(sw[s]))
+	var facts: Array = [{"k": String(w.get("facts_who", "Who")), "v": wp.occupant(poi, states)}]
+	if not st_words.is_empty():
+		facts.append({"k": String(w.get("facts_state", "State")), "v": ", ".join(st_words)})
+	var boons := _active_boons(lv)
+	if not boons.is_empty():
+		facts.append({"k": String(w.get("facts_boon", "Blessing")), "v": ", ".join(boons)})
+	facts.append({"k": String(w.get("facts_purse", "Purse")), "v": "%d" % int(ctx["purse"])})
+	var choices: Array = []
+	for c: Dictionary in wp.choices_of(poi, states):
+		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": String(c.get("hint", "")), "enabled": true})
+	return {"title": WildPlaces.cap(String(e.get("title", poi))), "subtitle": String(wp.registry_row(poi).get("name", "")),
+		"body": String(e.get("line", "")), "facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+
+
+func _active_boons(lv: Node) -> Array[String]:
+	var out: Array[String] = []
+	var st := store(lv)
+	var b: Dictionary = st.slot(_slot(lv))["boons"]
+	var d := today(lv)
+	var ks := b.keys()
+	ks.sort()
+	for k: Variant in ks:
+		if int(b[k]) >= d:
+			out.append(wp.boon_name(String(k)))
+	return out
+
+
+func _on_card_choice(choice_id: String) -> void:
+	var lv := _lv
+	if lv == null or not is_instance_valid(lv) or _open.is_empty():
+		return
+	choose(lv, choice_id)
+
+
+## Takes a choice on the open card (the card's button does this). Returns the outcome (tests read last_outcome).
+func choose(lv: Node, choice_id: String) -> Dictionary:
+	var type := String(_open.get("type", ""))
+	var id := String(_open.get("id", ""))
+	var res: Dictionary
+	if type == "place":
+		res = _place_choice(lv, id, choice_id)
+	elif type == "ground":
+		res = _ground_choice(lv, id, choice_id)
+	else:
+		res = _nest_choice(lv, id, choice_id)
+	last_outcome = res
+	if bool(res.get("leave", false)) or bool(res.get("close", false)):
+		if _card != null:
+			_card.dismiss()
+		return res
+	var notice := {"title": String(res.get("title", "")), "text": String(res.get("text", ""))}
+	if type == "place":
+		_card.present(_place_spec(lv, id, notice))
+	else:
+		_card.present(_nest_spec(lv, id, notice))
+	return res
+
+
+func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
+	var p := place_by_id(id)
+	var poi := String(p["poi"])
+	var ctx := _ctx(lv, p)
+	var r := wp.resolve(poi, choice_id, ctx)
+	if not bool(r.get("ok", false)) or bool(r.get("leave", false)):
+		return r
+	var slot := _slot(lv)
+	var st := store(lv)
+	var s := _session(lv)
+	var day := int(ctx["day"])
+	var w: Dictionary = wp.data.get("words", {})
+	if int(r.get("cost_cp", 0)) > 0 and s.surfaces != null:
+		s.surfaces.credit_coin(slot, -int(r["cost_cp"]))
+	if int(r.get("pay_cp", 0)) > 0 and s.surfaces != null:
+		s.surfaces.credit_coin(slot, int(r["pay_cp"]))
+	if s.purse != null and (int(r.get("cost_cp", 0)) > 0 or int(r.get("pay_cp", 0)) > 0):
+		s.purse.reconcile(slot)
+	if String(r.get("item", "")) != "":
+		var got := give(lv, [{"id": String(r["item"]), "count": int(r.get("count", 1))}])
+		if not bool(got.get("ok", false)):
+			r["text"] = String(r["text"]) + " " + String(w.get("no_pack", ""))
+	_heal(lv, float(r.get("heal", 0.0)) - float(r.get("hurt", 0.0)))
+	if String(r.get("boon", "")) != "":
+		var b: Dictionary = st.slot(slot)["boons"]
+		b[String(r["boon"])] = maxi(int(b.get(String(r["boon"]), -1)), day + int(r.get("boon_days", 1)) - 1)
+	if String(r.get("used_key", "")) != "":
+		(st.slot(slot)["used"] as Dictionary)[String(r["used_key"])] = day
+	var pst := st.place(id)
+	for k: Variant in (r["set"] as Dictionary).keys():
+		pst[String(k)] = maxi(int(pst.get(String(k), -1)), int((r["set"] as Dictionary)[k]))
+	if String(r.get("rumour", "")) == "tended":
+		var line := WildPlaces.fill(String(wp.rules.get("tended_rumour", "")), {"title": String((wp.places[poi] as Dictionary).get("title", poi)),
+			"town": String(s.settlement_name(int(s.active_settlement_id)))})
+		st.add_log(day, "tended", id, line)
+		_rumour(lv, "wild_place:%s:tended:%d" % [id, day], line)
+	if bool(r.get("mark", false)) and s.surfaces != null:
+		var at: Vector3 = p["pos"]
+		s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String((wp.places[poi] as Dictionary).get("title", poi)))})
+	return r
+
+
+## Puts goods into the slot's pack (the item ledger's commodities, through ValleyEconomyBinding.award_hoard_result).
+func give(lv: Node, goods: Array) -> Dictionary:
+	var eco := ValleyEconomyBinding.of(lv)
+	if eco == null:
+		return {"ok": false}
+	return eco.award_hoard_result(_slot(lv), {"ok": true, "coin_cp": 0, "commodities": goods, "items": []})
+
+
+## Heals (positive) or hurts (negative) the player's body by a share of its max health; a hurt never kills.
+func _heal(lv: Node, share: float) -> void:
+	if is_zero_approx(share):
+		return
+	var actor := lv.get(&"player_actor") as RigActor
+	if actor == null or not is_instance_valid(actor) or actor.vitals == null:
+		return
+	var v := actor.vitals
+	v.hp = clampf(v.hp + share * v.max_hp, 1.0, v.max_hp)
+
+
+func _toast(lv: Node, text: String) -> void:
+	toast_log.append(text)
+	if toast_log.size() > 24:
+		toast_log.remove_at(0)
+	var hud: Variant = lv.get(&"hud")
+	if hud != null and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", text)
+
+
+func _rumour(lv: Node, rid: String, text: String) -> void:
+	var s := _session(lv)
+	var ql: Object = s.get(&"quest_log") if s != null else null
+	if ql != null and text != "":
+		ql.call(&"record_rumor", _slot(lv), {"rumor_id": rid, "settlement_id": int(s.active_settlement_id), "tick": _tick(lv), "text": text})
+
+
+func _on_card_dismissed() -> void:
+	_open = {}
+	if _lv != null and is_instance_valid(_lv) and _lv.has_method(&"sync_modal_input_state"):
+		_lv.call(&"sync_modal_input_state", true)
+
+
+# ------------------------------------------------------------------ hunting grounds and nests
+
+func _nwords(id: String) -> Dictionary:
+	var w: Dictionary = wn.words().duplicate()
+	var rw: Dictionary = wn.rec(id).get("words", {})
+	var vars := {"name": String(rw.get("name", id)), "Name": WildPlaces.cap(String(rw.get("name", id))), "sign": String(rw.get("sign", "")),
+		"beast": String(rw.get("beast", "")), "beasts": String(rw.get("beasts", "")), "a_beast": String(rw.get("beast", ""))}
+	return {"w": w, "vars": vars}
+
+
+func _hour_word(h: float) -> String:
+	var a := wn.activity_at(h)
+	var hw: Dictionary = wn.words().get("hour_words", {})
+	return String(hw.get("high" if a >= 0.9 else ("mid" if a >= 0.6 else "low"), ""))
+
+
+func _nest_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
+	var ns := nest_state(lv, id)
+	var nw := _nwords(id)
+	var w: Dictionary = nw["w"]
+	var vars: Dictionary = nw["vars"]
+	var day := today(lv)
+	var season := WildNests.season_of_day(day)
+	var facts: Array = []
+	var choices: Array = []
+	if String(wn.rec(id)["kind"]) == "ground":
+		var slot_st := store(lv).slot(_slot(lv))
+		facts.append({"k": String(w.get("facts_population", "")), "v": wn.band_word(id, ns)})
+		facts.append({"k": String(w.get("facts_season", "")), "v": String((w.get("season", {}) as Dictionary).get(season, season))})
+		facts.append({"k": String(w.get("facts_hour", "")), "v": _hour_word(hour(lv))})
+		facts.append({"k": String(w.get("facts_tracked", "")), "v": "yes" if int((slot_st["tracked"] as Dictionary).get(id, -1)) == day else "no"})
+		choices.append({"id": "stalk", "text": WildPlaces.fill(String(w.get("stalk", "")), vars), "hint": String(w.get("stalk_hint", "")), "enabled": true})
+		choices.append({"id": "track", "text": String(w.get("track", "")), "hint": String(w.get("track_hint", "")), "enabled": true})
+		if bool(wn.rec(id).get("snares", false)):
+			var set_day := int((slot_st["snares"] as Dictionary).get(id, -1))
+			choices.append({"id": "snares", "text": String(w.get("snare_take" if set_day >= 0 else "snare_set", "")), "hint": String(w.get("snare_hint", "")), "enabled": true})
+		choices.append({"id": "leave", "text": String(w.get("leave", "")), "hint": "", "enabled": true})
+	else:
+		var stages: Array = w.get("stage", [])
+		facts.append({"k": String(w.get("facts_population", "")), "v": String(stages[clampi(wn.stage_of(id, ns), 0, stages.size() - 1)]) if not wn.is_cleared(ns) else String(w.get("raids_none", ""))})
+		facts.append({"k": String(w.get("facts_season", "")), "v": String((w.get("season", {}) as Dictionary).get(season, season))})
+		facts.append({"k": String(w.get("facts_raids", "")), "v": _raids_word(id, ns, day)})
+		for c: Array in [["scout", "scout", "scout_hint"], ["fight", "fight", "fight_hint"], ["drive", "drive", "drive_hint"], ["leave", "nest_leave", ""]]:
+			choices.append({"id": String(c[0]), "text": String(w.get(String(c[1]), "")), "hint": String(w.get(String(c[2]), "")) if String(c[2]) != "" else "", "enabled": true})
+	var title_key := "ground_title" if String(wn.rec(id)["kind"]) == "ground" else "nest_title"
+	var body_key := "ground_body" if String(wn.rec(id)["kind"]) == "ground" else "nest_body"
+	return {"title": WildPlaces.fill(String(w.get(title_key, "{Name}")), vars), "subtitle": "", "body": WildPlaces.fill(String(w.get(body_key, "{sign}")), vars),
+		"facts": facts, "notice": notice, "choices": choices, "show_hints": true}
+
+
+func _raids_word(id: String, ns: Dictionary, day: int) -> String:
+	var w := wn.words()
+	if wn.is_cleared(ns):
+		return String(w.get("raids_none", ""))
+	if int(ns.get("paused_until", -1)) > day:
+		return String(w.get("raids_paused", ""))
+	return String(w.get("raids_on", ""))
+
+
+func _yield_words(goods: Array) -> String:
+	var parts: Array[String] = []
+	for g: Dictionary in goods:
+		parts.append(wp.item_name(String(g["id"])) if int(g.get("count", 1)) <= 1 else "%d x %s" % [int(g["count"]), wp.item_name(String(g["id"]))])
+	return ", ".join(parts)
+
+
+func _ground_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
+	var slot := _slot(lv)
+	var st := store(lv)
+	var slot_st := st.slot(slot)
+	var ns := nest_state(lv, id)
+	var nw := _nwords(id)
+	var w: Dictionary = nw["w"]
+	var vars: Dictionary = nw["vars"]
+	var day := today(lv)
+	var h := hour(lv)
+	var key := RealmRng.hash_string(id) & 0x7FFFFFFF
+	var out := {"ok": true, "choice": choice_id, "id": id, "taken": 0, "goods": []}
+	match choice_id:
+		"stalk":
+			var hunts: Dictionary = slot_st["hunts"]
+			var hd: Array = hunts.get(id, [-1, 0])
+			var n_today := int(hd[1]) if int(hd[0]) == day else 0
+			if n_today >= int(wn.model.get("hunts_per_day", 2)):
+				out["ok"] = false
+				out["text"] = String(w.get("stalk_spent", ""))
+				return out
+			hunts[id] = [day, n_today + 1]
+			var p := wn.stalk_chance(id, ns, h, int((slot_st["tracked"] as Dictionary).get(id, -1)) == day)
+			out["chance"] = p
+			if RealmRng.draw_f01(_seed(lv), key, STREAM_HUNT, day, slot * 64 + n_today) < p and wn.take(id, ns, 1) == 1:
+				var goods: Array = (wn.rec(id).get("yield", []) as Array).duplicate(true)
+				give(lv, goods)
+				out["taken"] = 1
+				out["goods"] = goods
+				out["text"] = WildPlaces.fill(String(w.get("stalk_ok", "")), {"yield": _yield_words(goods)})
+				if float(ns.get("n", 0.0)) <= wn.floor_of(id) + 0.5:
+					_rumour(lv, "wild_ground:%s:thin:%d" % [id, day], WildPlaces.fill(String(w.get("hunted_rumour", "")), vars))
+			else:
+				out["text"] = String(w.get("stalk_miss", ""))
+		"track":
+			(slot_st["tracked"] as Dictionary)[id] = day
+			var tv := vars.duplicate()
+			tv["band"] = WildPlaces.cap(wn.band_word(id, ns))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			out["text"] = WildPlaces.fill(String(w.get("track_line", "")), tv)
+		"snares":
+			var sn: Dictionary = slot_st["snares"]
+			var set_day := int(sn.get(id, -1))
+			if set_day < 0:
+				sn[id] = day
+				out["text"] = String(w.get("snare_set_ok", ""))
+			elif set_day >= day:
+				out["text"] = String(w.get("snare_take_early", ""))
+			else:
+				sn.erase(id)
+				var caught := wn.take(id, ns, wn.snare_catch(id, ns, RealmRng.draw_f01(_seed(lv), key, STREAM_HUNT, day, 4096 + slot)))
+				if caught > 0:
+					var goods: Array = []
+					for g: Dictionary in (wn.rec(id).get("yield", []) as Array):
+						goods.append({"id": String(g["id"]), "count": int(g.get("count", 1)) * caught})
+					give(lv, goods)
+					out["taken"] = caught
+					out["goods"] = goods
+					out["text"] = WildPlaces.fill(String(w.get("snare_take_ok", "")), {"yield": _yield_words(goods)})
+				else:
+					out["text"] = String(w.get("snare_take_none", ""))
+		_:
+			out["leave"] = true
+	return out
+
+
+func _nest_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
+	var ns := nest_state(lv, id)
+	var nw := _nwords(id)
+	var w: Dictionary = nw["w"]
+	var vars: Dictionary = nw["vars"]
+	var day := today(lv)
+	var r := wn.rec(id)
+	var out := {"ok": true, "choice": choice_id, "id": id, "killed": 0}
+	match choice_id:
+		"scout":
+			var tv := vars.duplicate()
+			var stages: Array = w.get("stage", [])
+			tv["stage"] = WildPlaces.cap(String(stages[clampi(wn.stage_of(id, ns), 0, stages.size() - 1)])) if not wn.is_cleared(ns) else WildPlaces.cap(String(w.get("raids_none", "")))
+			tv["season"] = String((w.get("season", {}) as Dictionary).get(WildNests.season_of_day(day), ""))
+			tv["raids"] = _raids_word(id, ns, day)
+			out["text"] = WildPlaces.fill(String(w.get("scout_line", "")), tv)
+		"fight":
+			if wn.is_cleared(ns):
+				out["text"] = String(w.get("fight_empty", ""))
+			elif String(r.get("fight", "card")) == "live_pack" and _wake_pack(lv):
+				out["text"] = String(w.get("fight_live", ""))
+				out["live"] = true
+				out["close"] = true
+				_toast(lv, String(out["text"]))
+			else:
+				var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
+				var killed := wn.take(id, ns, mini(2, int(ceil(float(ns.get("n", 0.0))))))
+				_heal(lv, -(0.15 + 0.25 * frac))
+				out["killed"] = killed
+				var goods: Array = []
+				for g: Dictionary in (r.get("loot", []) as Array):
+					goods.append({"id": String(g["id"]), "count": int(g.get("count", 1)) * killed})
+				if killed > 0:
+					give(lv, goods)
+				var tv := vars.duplicate()
+				tv["killed"] = killed
+				tv["beasts_or_beast"] = String(vars["beast"]) if killed == 1 else String(vars["beasts"])
+				out["text"] = WildPlaces.fill(String(w.get("fight_card", "")), tv)
+				if wn.is_cleared(ns) or float(ns.get("n", 0.0)) < 0.5:
+					clear_nest(lv, id)
+					out["text"] = String(out["text"]) + " " + String(w.get("fight_clear", ""))
+					out["cleared"] = true
+		"drive":
+			var frac := float(ns.get("n", 0.0)) / maxf(1.0, float(r.get("capacity", 1)))
+			var season := WildNests.season_of_day(day)
+			if wn.is_cleared(ns):
+				out["text"] = String(w.get("fight_empty", ""))
+			elif frac >= 0.85 or (season == "winter" and frac >= 0.6):
+				out["text"] = String(w.get("drive_fail", ""))
+				out["ok"] = false
+			else:
+				wn.pause(ns, day + DRIVE_PAUSE_DAYS)
+				out["text"] = WildPlaces.fill(String(w.get("drive_ok", "")), {"days": DRIVE_PAUSE_DAYS})
+		_:
+			out["leave"] = true
+	return out
+
+
+## Clears a nest: its beasts gone, its raids stopped, and LairSim's lair of the same den cleared too.
+func clear_nest(lv: Node, id: String) -> void:
+	var ns := nest_state(lv, id)
+	var day := today(lv)
+	wn.clear(id, ns, day)
+	var st := store(lv)
+	st.add_log(day, "cleared", id, String((wn.rec(id).get("words", {}) as Dictionary).get("name", id)))
+	var s := _session(lv)
+	var ref := int(wn.rec(id).get("lair_ref", 0))
+	if s != null and ref != 0:
+		var ls := s.ensure_lair_sim(_slot(lv))
+		if ls != null and ls.lairs_by_id.has(ref) and not bool((ls.lairs_by_id[ref] as Dictionary).get("cleared", false)):
+			ls.clear_lair(ref, _slot(lv))
+
+
+## The wolf den's fight: the valley's own pack (ValleyCombatEncounters) wakes and comes for the player.
+func _wake_pack(lv: Node) -> bool:
+	var ce: Object = lv.get(&"combat_encounters")
+	if ce == null or not ce.has_method(&"get_target_status") or not ce.has_method(&"_alert_wolf_pack"):
+		return false
+	var any := false
+	for wid: String in WOLF_IDS:
+		if bool((ce.call(&"get_target_status", wid) as Dictionary).get("alive", false)):
+			any = true
+	if any:
+		ce.call(&"_alert_wolf_pack", "")
+	return any
+
+
+## Each of the pack's wolves that dies is one fewer in the den; the den's last makes it cleared.
+func _watch_wolves(lv: Node) -> void:
+	var ce: Object = lv.get(&"combat_encounters")
+	if ce == null or not ce.has_method(&"get_target_status"):
+		return
+	var den := ""
+	for id: String in wn.ids:
+		if String(wn.rec(id).get("fight", "")) == "live_pack":
+			den = id
+	if den == "":
+		return
+	for wid: String in WOLF_IDS:
+		var stt: Dictionary = ce.call(&"get_target_status", wid)
+		if stt.is_empty():
+			continue
+		var alive := bool(stt.get("alive", false))
+		if bool(_wolf_alive.get(wid, alive)) and not alive:
+			var ns := nest_state(lv, den)
+			if not wn.is_cleared(ns):
+				wn.take(den, ns, 1)
+				if float(ns.get("n", 0.0)) < 0.5:
+					clear_nest(lv, den)
+		_wolf_alive[wid] = alive
+
+
+# ------------------------------------------------------------------ the roads (the "wild" director's draws)
+
+func encounter_hooks(lv: Node, pos: Vector3) -> Array:
+	ensure_plan(lv)
+	live_to_today(lv)
+	var out: Array = []
+	var day := today(lv)
+	var h := hour(lv)
+	var radius := float(wn.model.get("hook_radius_m", 140.0))
+	var st := store(lv)
+	if st == null:
+		return out
+	for n: Dictionary in nest_list:
+		var at: Vector3 = n["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() > radius or String(n["kind"]) != "nest":
+			continue
+		var id := String(n["id"])
+		var pr := wn.pressure(id, nest_state(lv, id), day, h)
+		if pr >= float(wn.model.get("swollen_at", 0.6)) * 0.5:
+			var rw: Dictionary = wn.rec(id).get("words", {})
+			out.append({"kind": "beast_on_kill", "weight": clampf(pr * 2.0, 0.0, 3.0), "source": PROVIDER, "ref": id,
+				"facts": {"species": String(wn.rec(id).get("species", "")), "beasts": String(rw.get("beasts", "")), "den": String(rw.get("name", ""))}})
+	for p: Dictionary in plan_list:
+		var at: Vector3 = p["pos"]
+		if Vector2(at.x - pos.x, at.z - pos.z).length() > radius:
+			continue
+		var poi := String(p["poi"])
+		var ctx := _ctx(lv, p)
+		var states := wp.states_of(poi, ctx["st"], day, h, ctx["facts"])
+		var title := String((wp.places.get(poi, {}) as Dictionary).get("title", poi))
+		var t := String((wp.places.get(poi, {}) as Dictionary).get("template", ""))
+		if "fresh" in states:
+			out.append({"kind": "looters", "weight": 1.5, "source": PROVIDER, "ref": String(p["id"]), "facts": {"place": title}})
+		if t == "shrine" or poi == "standing_stones":
+			out.append({"kind": "pilgrims", "weight": 1.2 if "tended" in states else 0.6, "source": PROVIDER, "ref": String(p["id"]), "facts": {"place": title}})
+		if "occupied" in states:
+			out.append({"kind": "highwaymen", "weight": 1.0, "source": PROVIDER, "ref": String(p["id"]), "facts": {"place": title}})
+		if t == "haunt" and "night" in states and not ("laid" in states):
+			out.append({"kind": "cultists" if poi == "sacrificial_altar" else "ghost", "weight": 0.8, "source": PROVIDER, "ref": String(p["id"]), "facts": {"place": title}})
+	return out
+
+
+func on_encounter_outcome(lv: Node, hook: Dictionary, choice: String, outcome: Dictionary) -> void:
+	var st := store(lv)
+	if st == null:
+		return
+	var ref := String(hook.get("ref", ""))
+	var day := today(lv)
+	match String(hook.get("kind", "")):
+		"beast_on_kill":
+			if choice == "fight" and not wn.rec(ref).is_empty():
+				var ns := nest_state(lv, ref)
+				var k := maxi(1, int(outcome.get("killed", 1))) if bool(outcome.get("won", true)) else 0
+				if k > 0 and wn.take(ref, ns, k) > 0 and float(ns.get("n", 0.0)) < 0.5:
+					clear_nest(lv, ref)
+		"looters", "highwaymen":
+			if choice in ["fight", "rob"] and bool(outcome.get("won", true)):
+				var pst := st.place(ref)
+				pst["cleared_until"] = maxi(int(pst.get("cleared_until", -1)), day + int(wp.rules.get("looters_return_days", 6)))
+		"pilgrims":
+			if choice in ["help", "talk", "join"]:
+				var pst := st.place(ref)
+				pst["tended_until"] = maxi(int(pst.get("tended_until", -1)), day + 3)
+		"ghost", "cultists":
+			if choice in ["help", "pay"]:
+				var pst := st.place(ref)
+				pst["laid_until"] = maxi(int(pst.get("laid_until", -1)), day + 10)
+
+
+# ------------------------------------------------------------------ placeholder markers (visuals on only)
+
+func _build_markers(lv: Node) -> void:
+	if _markers != null and is_instance_valid(_markers):
+		_markers.queue_free()
+		_markers = null
+	var w := _world(lv)
+	if w == null or not w.build_visuals_enabled:
+		return
+	_markers = Node3D.new()
+	_markers.name = "WildPlaceMarkers"
+	lv.add_child(_markers)
+	var spots: Array = []
+	for p: Dictionary in plan_list:
+		if not bool(p.get("anchor", false)):
+			spots.append([p["pos"], Color(0.82, 0.74, 0.45) if not bool((wp.registry_row(String(p["poi"])).get("dark", false))) else Color(0.45, 0.4, 0.5)])
+	for n: Dictionary in nest_list:
+		spots.append([n["pos"], Color(0.55, 0.42, 0.3) if String(n["kind"]) == "nest" else Color(0.45, 0.62, 0.38)])
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.12
+	mesh.bottom_radius = 0.16
+	mesh.height = 1.6
+	for sp: Array in spots:
+		var m := MeshInstance3D.new()
+		m.mesh = mesh
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = sp[1]
+		m.material_override = mat
+		var at: Vector3 = sp[0]
+		m.position = at + Vector3(0.0, 0.8, 0.0)
+		_markers.add_child(m)
