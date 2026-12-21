@@ -155,10 +155,15 @@ def triangles(it, key):
     return out
 
 
-def engrave(it):
+TOP_VIEW = ("crossbow",)         # its bow lies across the thickness: seen from above
+
+
+def engrave(it, top=False):
     shield = it.get("kind") == "shield"
     key = it["tiers"]["steel"][0]
     tris = triangles(it, key)
+    if top:
+        tris = [(t[:, [1, 0, 2]], n[[1, 0, 2]]) for t, n in tris]
     if not tris:
         return None
     ang = math.radians(0 if shield else 45)
@@ -230,7 +235,7 @@ def build():
     vol = json.load(open(VOLUMES, encoding="utf-8"))
     for name, it in vol["items"].items():
         if it.get("kind") in ("weapon", "bow", "shield", "thrown", "ammo") and name != "quiver":
-            im = engrave(it)
+            im = engrave(it, name in TOP_VIEW)
             if im is not None:
                 out[name] = im
     return out
