@@ -715,9 +715,40 @@ class _Ground:
         return float(((q[:, 1, :3] * self.v[w]).sum(1) + q[:, 1, 3]).min())
 
 
+def lift_out(k):
+    """The odd bodies (`unsettled`) are posed by hand; where one lies, sits or strikes, nothing of it may end under the floor."""
+    g = _Ground(k.spec())
+    size = k.size or 1.0
+    everything = list(range(len(g.names)))
+    for name, c in k.clips.items():
+        if name == "dead" and getattr(k, "sinks", False):
+            continue
+        keyed = "keys" in c and c.get("once")
+        for q in (c["keys"] if keyed else [c]):
+            ph = [q["t"]] if keyed else [i / 8 for i in range(8)]
+            if k.legs and not (name in ("rest", "dead") and (not keyed or q["t"] > .7)):
+                continue                                  # it stands: the legs see to it
+            lo = min(g.low(g.pose(name, p), everything) for p in ph)
+            if lo < -.05 * size:
+                rows = [q] if keyed or "keys" not in c else c["keys"]
+                for w in rows:
+                    p = w.setdefault("pose", {})
+                    b = list(p.get("body", [0, 0, 0]))
+                    b += [0] * (6 - len(b))
+                    b[4] = r(b[4] - (lo + .02 * size) * 16 / size, 2)
+                    p["body"] = b
+    for n in ("", "2"):
+        a, b = k.clips.get("rear" + n), k.clips.get("strike" + n)
+        if a and b and "keys" in a and "keys" in b:
+            b["keys"][0]["pose"] = dict(a["keys"][-1]["pose"])
+    return k
+
+
 def settle(k):
     """Holds every clip to the ground: an arm that would go through it is lifted, a body that lies or sits comes to rest
     on it, and what a sleeper or a dead hand held lies flat."""
+    if getattr(k, "unsettled", False) or hasattr(k, "chain") or hasattr(k, "arms_"):
+        return lift_out(k)
     spec = k.spec()
     g = _Ground(spec)
     size = k.size or 1.0
@@ -751,8 +782,8 @@ def settle(k):
                 b[4] = r(b[4] - lo * 16 / size, 2)
                 pose["body"] = b
             for root, step in (("neck1", [-3, 0, 0]), ("tail0", [3, 0, 0])):
-                if root not in g.limb:
-                    continue
+                if root not in g.limb or (root == "tail0" and hasattr(k, "chain")):
+                    continue                              # a serpent lies on its tail
                 for _ in range(26):                       # a long neck is lifted clear, and a tail
                     if min(g.low(g.pose(name, p), g.limb[root]) for p in phases) > -.03 * size:
                         break

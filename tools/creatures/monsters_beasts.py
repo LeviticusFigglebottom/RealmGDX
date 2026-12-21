@@ -1,6 +1,7 @@
 """Beasts: hounds, bear, great cats, boar, mammoth, crocodiles; griffin and great birds; harpies; wyvern and drakes."""
 from beast_kit import *                                             # noqa: F401,F403
 from monster_kit import biped, biped_clips, face, skirt, std_mats   # noqa: F401
+from odd_kit import fairface, tresses
 
 SPECIES = {}
 
@@ -488,19 +489,14 @@ def harpy():
 def siren():
     k = birdwoman("siren", "A siren: a pale, grave woman's face and long wet hair above a gull's white breast and wings. Lovely until the eyes, which do not blink, and the talons, which hold. Looks: white, storm-petrel, gold.",
                   dict(skin="#c4a48c", deep="#94745f", light="#ddc2aa", inner="#a86a5c", down="#d5d2c6", down_deep="#9c998c", feather="#a8a89e", feather_deep="#66665e", covert="#dedbd0", shank="#8d8468", hair="#5b3a26", hair_deep="#33200f", eye="#5fc3c9", tooth="#ddd6c2", shell="#d9b7a4", pearl="#e8e4da"), {}, H=26.5, fore=(.5, 1.1), sh=2.7)
-    face(k, crown=.94, nose="small", nose_size=(1.0, .9), ear="none", eye=(.42, .02, .17, .11), jaw=(.66, .36, .90), brow=(.72, .10, .03), teeth=False, cheek=.96)
+    fairface(k)
     g = k.geo
     hy, hz, hw, hh, hd = g["hy"], g["hz"], g["hw"], g["hh"], g["hd"]
-    k.slices("scalp", "hair", "head", [(hy + hh * 1.04, 0, hz - .25, hw * .68, hd * .68), (hy + hh * .62, 0, hz - .15, hw * 1.08, hd * 1.0), (hy - hh * .2, 0, hz - .55, hw * 1.12, hd * .82), (hy - hh * 2.2, 0, hz - 1.5, hw * 1.25, hd * .55), (hy - hh * 4.0, 0, hz - 2.1, hw * .8, hd * .3)], c=.55, two_sided=True)
-    k.cut("scalp", z=[hz + hd * .30, 99], y=[0, hy + hh * .62])
-    k.fringe("scalp", hy - hh * 2.8, hy - hh * 4.1)
-    k.tube("tress_l", "hair", "head", [[hw * .95, hy + hh * .3, hz + .5, .35, .3], [hw * 1.25, hy - hh * .8, hz + .8, .42, .34], [hw * 1.1, hy - hh * 2.2, hz + 1.1, .36, .3], [hw * .9, hy - hh * 3.6, hz + 1.2, .06, .06]])
+    tresses(k, hy - hh * 4.0)
     for i in range(5):
         a = (i - 2) * .55
         k.block("pearl%d" % i, "pearl", "head", [math.sin(a) * hw * 1.05, hy + hh * .66, hz - .15 + math.cos(a) * hd * 1.05], (.17, .17, .17), c=.06)
     k.mat("pearl", "matte")
-    k.tint("inner", .8, ["jaw"], y=[g["mouth"][0] - .35, 99], z=[g["mouth"][1] - .6, 99], ax=[0, .6])
-    k.tint("hair_deep", .65, ["scalp", "tress_*"], spots={"scale": .5, "min": .5, "seed": 3, "stretch": [1, .2, 1]})
     wings(k, [2.4, g["sy"] - .1, g["fs"]], 7.4, 8.4, [15, 16, 14, 10], [2.0, g["hip"] + 1, -1.0], "feather", bone_mat="covert", thick=.55, fold=(128, -14, 158))
     k.coats = {"white": {}, "petrel": {"colors": {"down": "#5a626b", "down_deep": "#3a4048", "feather": "#3c434c", "feather_deep": "#22272e", "covert": "#7c858e", "hair": "#1f1c22", "hair_deep": "#0f0d11"}}, "gold": {"colors": {"hair": "#b98d45", "hair_deep": "#7d5b27", "down": "#e0d4b4", "down_deep": "#b09f74", "covert": "#e6dcc0"}}}
     bird_clips(k, ("cast", "claw"), None, rest="crouch", feed="still", roar=26, look=10)
