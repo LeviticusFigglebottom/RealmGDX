@@ -3200,13 +3200,7 @@
   {
    "id": "themes.words.town",
    "match": "themes/*/words/town.json",
-   "collections": [
-    {
-     "path": "words",
-     "kind": "map",
-     "required": []
-    }
-   ]
+   "collections": []
   }
  ]
 }
