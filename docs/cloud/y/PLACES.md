@@ -1,0 +1,147 @@
+# Cloud Y parts 3 and 4: places outside towns, hunting grounds and nests
+
+Branch `claude/cloud-y-places`. Every one of the 88 point-of-interest types in `data/biomes/_pois.json` now has a
+reason to go: someone or something there, a story from the Chronicle, a small ritual or a reward. The walked valley
+round Belorgard carries a bounded set of them, plus two nests and three hunting grounds whose beasts live, breed,
+roam and recover with the seasons, the world and the player. All of it is reached from New Journey by walking up and
+pressing E.
+
+## What the player meets
+
+| Where | Prompt | What it does |
+| --- | --- | --- |
+| A wild place (11 in the old_empire seed 11 valley, at most 14) | `[E] Kneel at the wayside shrine`, `[E] Walk among the standing stones`, `[E] Look up at the gibbet`... | A card: who is there now (pilgrims, looters, a ghost at night, outlaws, nobody), the place's line, its state (tended or neglected, fresh, picked clean, at rest, empty for now), and 3-5 choices from its template (below). Found the first time you come within 16 m: a toast, a journal line and a map pin. |
+| A hunting ground (Stag Hollow, the hedge-bank warren, the millpond reeds) | `[E] Hunt in Stag Hollow` | Stalk (a chance from how thick the game is and the hour; dawn and dusk best; better after reading the sign), read the sign (how many, the season), set snares and take them the next day (warren, reeds). Meat, hides and fowl go into the pack (the item ledger's goods). Two stalks a ground a day. |
+| A nest (the wolf den under the fallen oak, the boar wallow in the alders) | `[E] Creep up to the wolf den` | Watch it (its stage: a sign / a few / settled / many / overflowing, the season, whether it raids), fight (the wolf den wakes the valley's own wolf pack, and every wolf killed is one fewer in the den; the wallow is fought on the card: beasts killed, a wound taken, tusks and meat), drive them off with fire and noise (no kill; the roads are quiet of them for 10 days; refused when there are too many or in a hungry winter). Clearing a nest stops its raids and clears its LairSim lair (and LairSim's Chronicle deed). |
+
+Templates (all words in `data/surfacing/wild_places.json`):
+
+| Template | Places (of 88) | Choices |
+| --- | --- | --- |
+| shrine | wayshrine, ice_shrine, spore_shrine | an offering (2 copper: half your hurts healed, a blessing for the day, the shrine tended for 5 days and talked of in town), a prayer (what the place remembers), go on |
+| wonder | standing_stones, fairy_ring, giant_tree, wishing_well, waterfall_grotto, chalk_figure, tor, natural_arch, slot_canyon, glass_garden, resonance_spire, skyshard_isle, inverted_waterfall, mirage_pool, mirage_shrine, sulfur_vent | the place's own small rite (some only at dusk or after dark: "Touch the tallest stone as the sun goes down", "Leave a crust of bread inside the ring and walk away without looking back"), rest a while (heal, once a day), take it in (lore), go on |
+| spring | hot_spring | bathe (full heal, warm bones), listen to the bathers (news), go |
+| dweller | hermit_cottage, shepherd_hut, oracle_cave, lighthouse, nomad_camp, caravanserai, mushroom_hollow, leper_colony, witch_hut, hunting_lodge | talk (the valley's history), a gift for a day's advice, news on the roads, leave |
+| work | windmill, beehive_garden, woodcutters_camp, charcoal_burners_clearing, fishing_weir, salt_pans, peat_cuttings, waterhole, obsidian_quarry | lend a hand by day (pay), buy what they make (into the pack), news, go on |
+| bridge | toll_bridge, troll_bridge, floodgate | pay the toll (safe passage two days), talk, turn back |
+| ruin | ruined_tower, hillfort, drowned_village, stilt_village_ruin, cliff_dwellings, shipwreck, frozen_ship, sand_swallowed_caravan | search (salvage; picked clean for 8 days), climb for the view, read what is left, leave |
+| entrance | abandoned_mine, cave_mouth, ice_cave, lava_tube, sinkhole, buried_city, sunken_temple, overgrown_ziggurat, geode_grotto | peer in (who lives there, from the Chronicle's lairs), mark it on the map, leave it |
+| camp | bandit_camp, smugglers_cove, wreckers_light | count them from cover, pay for passage, raid at night (spoil, a cut, the camp empty 12 days; the crag camp is empty while none of the valley's own outlaws stands), slip away |
+| battle | battlefield, plague_pit | read the names (the Chronicle battle: dead, year, sides, its story), bury the dead (at rest 20 days), drive the looters off (they come back after 6 days), search the dead (refused while the looters are there), walk on |
+| grave | crypt, ossuary, barrow, kurgan, mausoleum_row, giant_grave, bog_body_site, mammoth_graveyard, fossil_bed, dragon_skeleton | pay respects, read the stones, dig for grave goods (an ill omen), leave them |
+| haunt | gallows_hill, gibbet_cage, hanging_tree, execution_block, pirate_gibbets, plague_village, haunted_manor, sacrificial_altar, necromancer_tower, blight_heart | wait and listen (at night the dead talk: an event of this town's history), lay them to rest (a candle), take what is left (bad luck), hurry on |
+| nest | wolf_den, monster_lair, termite_cathedral, bone_pit | the nest card (part 4) |
+
+Every entry carries `setpiece` (the kind on `claude/duet-l-all-wired`'s `_rules.json` chronicle_pois, where one
+exists) so a set piece can be attached by POI id when that branch lands; nothing here depends on it at runtime.
+
+## Model
+
+- **Data:** `data/surfacing/wild_places.json` (one entry per POI id; templates; boons; item names; lore lines; the
+  valley's placement rules) and `data/surfacing/wild_nests.json` (the nests and grounds, the population model).
+- **Planner** (`game/world/wild/places/wild_places.gd`, `WildPlaces.plan`, pure): anchors first (the valley's own
+  landmarks: the wayside shrine at the `road_traffic.json` shrine hook, the standing stones, the foot of the falls,
+  below the crag camp), then the nests and grounds are reserved, then biome-native places drawn by weight from the
+  POI lists of the biomes the valley's districts stand for (Deepwood -> deepwood, the pine uplands -> pine_upland,
+  the river bend -> lakeland, the farmlands -> temperate_meadow, the crag -> chalk_downs), each kind at most once,
+  then up to 4 of the Chronicle's own sites near Belorgard (`get_sites`, `near` = the valley's settlement), set on
+  the bearing the Chronicle gives (a battle recorded south of the town is south in the valley). Natives come before
+  the Chronicle's sites, so a new battle never moves an old place. Ground: outside the town (72 m), off the water,
+  6 m off the roads (or 3-12 m beside one for a roadside kind), clear of buildings, the combat grounds and the
+  barrow, mill, farmstead and quarry, gentle slope; spacing is the POI's `min_spacing_km` x 22 valley metres per
+  km, never under 36 m. Deterministic: seed + Chronicle -> the same valley.
+- **State** (`WildPlacesStore`, a GameSession subsystem): shared per place tended / laid / looted / cleared until
+  a day; per slot discoveries, today's uses, boons. `WildPlaces.states_of` turns those, the hour and the world
+  (prosperity, the battle's age, the crag's outlaws) into states; `WildPlaces.resolve` turns a choice into an
+  outcome (pure); `ValleyPlaces` applies it (purse, body, pack, boons, rumour, map pin).
+- **Nests** (`game/world/wild/places/wild_nests.gd`, `WildNests`, pure) and the provider (`valley_places.gd`,
+  `ValleyPlaces`, ValleyLife "places").
+
+### Mean, loop, bounds (VISION 2.1)
+
+| System | Mean | Loop back | Disruptions (causes) | Bounds (named) |
+| --- | --- | --- | --- | --- |
+| A ground's game / a nest's brood | K_eff, the land's keep | `RECOVERY_LOGISTIC`: dN/day = r x season_growth x N x (1 - N/K_eff) | spring brood pulse (x2), winter no breeding and a thinning (0.4%/day) and wider roaming (x1.6), famine brings poachers (K x0.75), war takes the hunters (K x1.15), the player's hunting, clearing a nest | `K_BAND` 0.6-1.2 K; N <= K_eff; `FLOOR_PAIRS` (a ground never hunted below 2 pairs); a cleared nest resettles once, after resettle_days, never in winter; 2 stalks a ground a slot a day |
+| A shrine | tended while the town prospers (prosperity >= 0.35) | an offering tends it 5 days | a poor town lets the lamp go out | once a day per slot |
+| A battlefield | quiet mounds | looters come back `looters_return_days` (6) after they were driven off | a battle the Chronicle records near the town makes it fresh (6 years) | burying lays it 20 days |
+| A camp | occupied | raided camps fill again after 12 days | the valley's own outlaws killed empty it | raid only at night |
+
+Measured in `test_wild_nests` NN7: ten years at Stag Hollow (K 14) hunted every three weeks swings 3.6-11.9, mean
+8.9; hunted every day it sinks to its hidden pairs (2.9-5.0, mean 4.3) and never to nothing; it recovers from the
+floor to 70% of K in 45 days of spring.
+
+## Saves
+
+`WildPlacesStore` (`game/world/wild/places/wild_places_store.gd`), subsystem `wild_places` in chunk `LAIR` (mixed):
+section 255 the places' states, the nests' populations and the day they were lived to, a short log; each slot's
+section its discoveries, uses, boons, snares, hunts and tracking. Canonical JSON, no `var_to_bytes`. The plan is not
+saved (derived from the seed and the Chronicle). Rows in `docs/SAVES.md` section 5. Registered in
+`ValleySession._register_session_subsystems` (one line).
+
+## The roads (contract with parts 1 and 2)
+
+`ValleyPlaces.encounter_hooks(lv, pos)` (within 140 m): `beast_on_kill` near a nest pressing on the roads
+(weight = 2 x N/K x roam(season) x activity(hour), up to 3; none while the nest is cleared or driven off),
+`looters` near a fresh battlefield, `pilgrims` toward a shrine or the stones (more when tended), `highwaymen` near an
+occupied camp, `ghost` (or `cultists` at the altar) at a haunt by night. `on_encounter_outcome`: a beast killed
+there is one fewer in its nest (the last clears it); looters or highwaymen beaten stay away 6 days; pilgrims helped
+tend their shrine 3 days; a ghost helped is laid 10 days.
+
+## Tests (registered in `tools/ci/run_godot_headless_ci.ps1` after `test_valley_life_hook`)
+
+| Test | Checks | Planted faults |
+| --- | --- | --- |
+| `game/tests/wild/test_wild_places_data.gd` | 8/8: all 88 resolve; choices, boons, items exist; the shrine's offering; looters; the planner bounded, spaced, outside town, deterministic, a Chronicle battle on its bearing | a POI removed is named (WD2); two places sharing a line (WD3); two places 4 m apart fail the spacing check (WD8) |
+| `game/tests/wild/test_wild_nests.gd` | 10/10: seasons, recovery on the logistic, the floor, famine and war within the band, resettling once, roaming and the hour, a ten-year soak | growth off: no recovery (NN8); no floor pairs: hunted out (NN9) |
+| `game/tests/wild/test_wild_places_journey.gd` | 13/13 from New Journey by walk / face / E / card buttons / quick save / quick load: the shrine found (toast, journal, pin), its prompt, its card, the offering (paid, healed, blessed, tended, a rumour), once a day; Stag Hollow's card, a tracked stalk (meat and a hide in the pack, one fewer deer); quick save, a second stalk, quick load restores; the den's beasts on the roads and one killed there; at the den: scout, drive off, the roads quiet | a forged candidate for a place that does not exist is refused (WJ12) |
+
+## Photo list (PC, old_empire seed 11 New Journey; valley x, z in metres; New Journey starts at 18:00)
+
+1. The wayside shrine at (88, -14), 18:00-19:00, from the east highroad at (96, -20) facing west: the prompt
+   `[E] Kneel at the wayside shrine`, then the card after E (offer / pray / go on), then the notice after "offer".
+2. The standing stones at (136, 145), dusk (17:00-21:00), from (136, 132) facing south: the card's ritual line
+   "Touch the tallest stone as the sun goes down"; press it at dusk and again at noon (refused: "until dusk").
+3. The foot of the falls at (-73, -155), morning, from the rock spit facing north.
+4. Stag Hollow at (140, 94) at dawn (05:00-09:00) from (130, 90): the marker post (green), the hunting card, and the
+   pack after a stalk (2 x fresh meat, a hide).
+5. The wolf den at (112, 147) at dusk from (118, 138): the marker post (brown), the den card; "Fight them" and the
+   pack coming out of the trees.
+6. The boar wallow at (-140, 100) by day, across the river from the mill side.
+7. The gibbet cage at (-144, 48) after 21:00 (who is there: "the caged one, talking to the road"), and the
+   sacrificial altar at (-204, 204) at night.
+8. The crag camp marker at (-28, 150) at night: the camp card ("Raid the camp while they sleep").
+9. The map and the journal after walking out to the shrine: the pin "The wayside shrine" and "Found the wayside shrine".
+10. Any marker post (beige: a place; grey: a dark place) from 30 m, to judge whether placeholder posts read at all.
+
+## Species needing 3D bodies most (in order)
+
+1. **dire_boar** (the alder wallow: a nest with no body at all; the card fight stands in for it).
+2. **wolf** (the den's pack has the procedural wolves of `valley_combat_encounters.gd`; a real body is the next step,
+   and `beast_on_kill` encounters will want them on the roads).
+3. **red_deer** (Stag Hollow; today the procedural stags and `wildlife_herds` deer).
+4. **rabbit** (the warren's snares and stalks).
+5. **wildfowl** (duck/goose at the millpond reeds).
+6. **crow_murder** (battlefield, gallows and gibbet occupants: crows on the beam).
+7. **carrion_hound** (the bone pit, a nest kind not yet placed in the valley).
+
+## REACH "after" rows (section 3 and 4)
+
+| What | After | Where |
+| --- | --- | --- |
+| 88 POI types with a reason to go | W (in the valley: the ones that fit it) / H (all 88 resolved) | `data/surfacing/wild_places.json`; test_wild_places_data |
+| Wild places in the walked valley | W | `ValleyPlaces` ("places" provider): prompt, card, ritual, reward |
+| A reason to go (occupant, story from history, ritual, reward) | W | occupants by state, Chronicle battle/lair/events as lore, boons, heal, pack goods, pay |
+| Wayside shrine | W | the road-traffic shrine hook now has the player's own prompt and offering |
+| Discovery named in the journal and on the map | W | toast + `add_journal` + `add_map_pin` (ValleySurfaces) |
+| Places answer back (looters return, a tended shrine talked of) | W | `WildPlacesStore` states; quest_log rumour |
+| Hunting grounds | W | Stag Hollow, the warren, the reeds: stalk / track / snares; meat into the item ledger |
+| Wolf den | W | a nest: scout / fight (the live pack) / drive off; replaces "a keep-out circle" |
+| Seasons, broods, nests moving with the world and the player | W (felt) / H (soak) | `WildNests`; test_wild_nests |
+| LairSim's two abstract lairs | W (tied) | lair_ref 101 (wolf den) and 102 (wallow): clearing a nest clears the lair; populations mirrored daily |
+| Encounters from places and nests | H (hooks ready) | `encounter_hooks` / `on_encounter_outcome` for the "wild" director (part 1) |
+| Set pieces for the places | - (by POI id later) | `setpiece` field per entry; the duet-l branch is not merged |
+
+Not done: the region (other towns' country) does not yet carry these places (the planner is the valley's; the
+region's `RegionSites` could call `WildPlaces` with a region Terrain later); placeholder posts only (no set pieces);
+the wallow fight is a card, not a live fight; boons other than healing are named blessings without a mechanical
+effect yet.

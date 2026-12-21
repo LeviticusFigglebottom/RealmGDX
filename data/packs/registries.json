@@ -3120,6 +3120,16 @@
    ]
   },
   {
+   "id": "surfacing.wild_nests",
+   "match": "surfacing/wild_nests.json",
+   "collections": []
+  },
+  {
+   "id": "surfacing.wild_places",
+   "match": "surfacing/wild_places.json",
+   "collections": []
+  },
+  {
    "id": "themes.chronicle.calendar",
    "match": "themes/*/chronicle/calendar.json",
    "collections": []
