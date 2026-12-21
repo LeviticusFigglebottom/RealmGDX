@@ -64,8 +64,8 @@ hammer, crate, spear) and no fence or furrows are drawn.
 
 `test_n_land_e2e.gd`: launcher -> `launch_new_world` -> valley; stand at each place, face it, press `interact`
 (InputEventAction), press the card's buttons; sleep with `ValleyOrientation.sleep_until_morning`; Save Journey ->
-Return to Title -> Continue. Result: `N_LAND_E2E_SUMMARY: passed=44 failed=0`, 0 SCRIPT ERROR, 0 orphans (about 2 min).
-`test_n_land_unit.gd`: bounds, loop, data, save round trip, and four planted faults each caught (16/16).
+Return to Title -> Continue. Result: `N_LAND_E2E_SUMMARY: passed=45 failed=0`, 0 SCRIPT ERROR, 0 orphans (about 2 min).
+`test_n_land_unit.gd`: bounds, loop, data, save round trip, prop models, and four planted faults each caught (17/17).
 
 ## For the PC to photograph (llvmpipe / NOT GPU-verified: no image was taken in the cloud)
 
