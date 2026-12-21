@@ -104,6 +104,8 @@ func _run() -> void:
 	root.add_child(_cam)
 	_lv.action_select_weapon_slot(4)
 	var sp := _lv._valley_spells()
+	if _lv._fire_crew != null:
+		_lv._fire_crew.thrown.connect(func(_a: Vector3, _b: Vector3) -> void: set_meta(&"thrown", true))
 	var cots: Array = sp.plan_sites.filter(func(s: Dictionary) -> bool: return String(s.get("type", "")) == "cottage")
 	print("s10 cottages ", cots.map(func(s: Dictionary) -> String: return "%s %s" % [s.id, s.pos]))
 	var first := int(_args.get("cottage", "0"))
@@ -178,8 +180,19 @@ func _burn(sp: ValleySpellCaster, st: Dictionary) -> void:
 			var who := _bucket(sp)
 			if who != Vector3.INF:
 				var to := (c - who).normalized()
-				_look(who - to * 3.4 + Vector3(to.z, 0, -to.x) * 1.8 + Vector3(0, 1.9, 0), who.lerp(c, 0.3) + Vector3(0, 1.0, 0))
-				await _play(0.5)
+				var side_v := Vector3(to.z, 0, -to.x)
+				_look(who + side_v * 3.6 - to * 0.6 + Vector3(0, 1.7, 0), who + to * 0.7 + Vector3(0, 0.9, 0))
+				await _play(0.1)
+				for w in 60:                       # until a bucket goes over
+					var rs := _bucket(sp)
+					if rs != Vector3.INF and rs.distance_to(who) > 0.7:
+						who = rs
+						_look(who + side_v * 3.6 - to * 0.6 + Vector3(0, 1.7, 0), who + to * 0.7 + Vector3(0, 0.9, 0))
+					if has_meta(&"thrown"):
+						remove_meta(&"thrown")
+						await _play(0.2)
+						break
+					await _play(0.1)
 				await _save("buckets_%d" % i)
 				_look(eye, c + Vector3(0, 1.9, 0))
 	await _play(20.0, "late_fire")
@@ -221,21 +234,32 @@ func _douse(sp: ValleySpellCaster, st: Dictionary) -> void:
 	await _save("wall_alight")
 	_lv.action_select_spell(1)
 	await _aim(wall)
+	var off := (p - wall).normalized()
+	var beside := Vector3(off.z, 0, -off.x)
+	var lens := wall + off * 5.0 + beside * 4.2
+	lens.y = p.y + 2.0
 	_lv.action_cast_spell(1.0)
-	await _frames(9)
+	_look(lens, wall.lerp(p, 0.35) + Vector3(0, 0.6, 0))
+	await _frames(5)
 	await _save("tide_in_air")
-	await _play(0.35, "tide_cast")
+	await _play(0.25, "tide_cast")
 	await _save("tide_lands")
-	await _play(0.6)
-	_lv.action_cast_spell(1.0)
-	await _play(2.0)
+	for k in 4:
+		await _play(0.5)
+		(sp.will_of(_lv.player_actor.actor_id) as Dictionary)["cur"] = 74.0
+		await _aim(wall + Vector3(0, 0.5 * (k % 3), 0))
+		_lv.action_cast_spell(1.0)
+	_look(lens, wall + Vector3(0, 0.6, 0))
+	await _play(1.6)
 	await _save("doused")
 	print("s10 hot after tide ", site.region.hot_spots(64).size())
 	_lv.action_select_spell(2)
 	var foot := wall.lerp(p, 0.15)
 	foot.y = p.y
 	await _aim(foot)
+	(sp.will_of(_lv.player_actor.actor_id) as Dictionary)["cur"] = 74.0
 	_lv.action_cast_spell(1.0)
+	_look(lens, foot + Vector3(0, 0.8, 0))
 	await _frames(4)
 	await _save("storm_on_wet")
 	await _play(1.0, "storm_cast")

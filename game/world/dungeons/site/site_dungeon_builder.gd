@@ -437,8 +437,15 @@ class _B extends RefCounted:
 		for cb: Dictionary in corr_boxes:
 			_skin_corridor(cb)
 		_tick("skin_corr")
+		if not natural and style != "stack":
+			SiteDressingRooms.open_up(self, 0.45)
+			_tick("open_up")
 		_links()
 		_tick("_links")
+		for sp: Dictionary in (plan.get("mission", {}) as Dictionary).get("set_pieces", []):
+			set_piece_rooms[String(sp.get("room", ""))] = int(sp.get("level", -1)) == level
+		SiteDressing.first(self)
+		_tick("_dress_first")
 		_style_pass()
 		_tick("_style_pass")
 		for id: String in room_ids:
@@ -449,8 +456,6 @@ class _B extends RefCounted:
 		_tick("features")
 		_door_dressing()
 		_tick("_door_dressing")
-		for sp: Dictionary in (plan.get("mission", {}) as Dictionary).get("set_pieces", []):
-			set_piece_rooms[String(sp.get("room", ""))] = int(sp.get("level", -1)) == level
 		_mission()
 		_tick("_mission")
 		SiteDressing.dress(self)
@@ -1002,6 +1007,13 @@ class _B extends RefCounted:
 			if pr.intersects(r):
 				return false
 		return true
+
+	## True when column (x, z) is on one of the room's lanes.
+	func _foot_lane(rm: Dictionary, x: int, z: int) -> bool:
+		for ln: Rect2i in rm.lanes:
+			if ln.has_point(Vector2i(x, z)):
+				return true
+		return false
 
 	func floor_ok(rm: Dictionary, x: int, z: int, ht: int) -> bool:
 		var fy := int(rm.fy)
@@ -2747,10 +2759,33 @@ class _B extends RefCounted:
 			var rm: Dictionary = rooms[String(boss.room)]
 			mission_points["boss"] = {kind = "boss", pos = _boss_dais(rm), room = String(rm.id)}
 
+	## A wall spot (as spot) whose stand point, `off` voxels out from its middle, is clear for a body: the first of six.
+	func _spot_facing(rm: Dictionary, sx: int, sz: int, ht: int, off: int) -> Vector3i:
+		var first := NONE
+		for attempt in 6:
+			var p := spot(rm, sx, sz, ht, true, 30)
+			if p == NONE:
+				break
+			if first == NONE:
+				first = p
+			var o := _wall_dir(rm, Rect2i(p.x, p.z, sx, sz))
+			var q := Vector3i(p.x + sx / 2 - o.x * off, p.y, p.z + sz / 2 - o.y * off)
+			var ok := true
+			for dz in range(-4, 5, 4):
+				for dx in range(-4, 5, 4):
+					if not solid(q.x + dx, q.y - 1, q.z + dz):
+						ok = false
+					for y in range(q.y, q.y + HEAD, 6):
+						if not air(q.x + dx, y, q.z + dz):
+							ok = false
+			if ok:
+				return p
+		return first
+
 	func _key_piece(rm: Dictionary, kind: String) -> Vector3i:
 		var c: Vector2i = rm.c
 		if kind == "key":
-			var p := spot(rm, 6, 6, 12, true, 30)
+			var p := _spot_facing(rm, 6, 6, 12, 8)
 			if p == NONE:
 				return Vector3i(c.x, rm.fy, c.y)
 			box(Vector3i(p.x + 1, p.y, p.z + 1), Vector3i(p.x + 5, p.y + 7, p.z + 5), trim_g)
@@ -2760,7 +2795,7 @@ class _B extends RefCounted:
 			var pt := Vector3i(p.x + 3 - out.x * 8, p.y, p.z + 3 - out.y * 8)
 			_lane_to_centre(rm, pt, 10)
 			return pt
-		var q := spot(rm, 8, 4, 30, true, 30)
+		var q := _spot_facing(rm, 8, 4, 30, 7)
 		if q == NONE:
 			return Vector3i(c.x, rm.fy, c.y)
 		var out2 := _wall_dir(rm, Rect2i(q.x, q.z, 8, 4))

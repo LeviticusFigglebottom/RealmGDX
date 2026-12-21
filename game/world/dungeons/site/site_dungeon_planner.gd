@@ -326,7 +326,9 @@ static func _occupants(p: Dictionary, K: Dictionary, TH: Dictionary, R: SiteRng)
 			line.species = String(R.pick(src))
 			line.room = id
 			line.level = int(L.index)
-			line.live_species = String(fac.get("live", ""))
+			# a boss keeps its own faction's guards about it, never one stock kind for every faction
+			var esc: Array = lists.get("guard", [])
+			line.live_species = String(R.pick(esc)) if String(line.role) == "boss" and not esc.is_empty() else String(fac.get("live", ""))
 			packs.append(line)
 	p.occupants = {faction = String(p.faction), packs = packs}
 

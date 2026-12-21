@@ -102,6 +102,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
+	if not best_pre.is_empty():
+		best_pre["layout"] = layout_of(occ.get("occupants", []), slain, best_pre["monster_data"])
 	var vol: VoxelVolume = built["volume"]
 	var sz := vol.get_size()
 	var off := local_off_of(sz)
@@ -164,6 +166,29 @@ static func field_roster(rows: Array, slain: Array) -> Dictionary:
 	for sp: String in order:
 		roster.append({species = sp, count = [int(count[sp]), int(count[sp])], where = "hero_room" if boss.has(sp) else "side_room", matter = ""})
 	return {roster = roster, pack_bodies = packs}
+
+
+## The bestiary's layout (DungeonOccupants.plan's shape) from the site's own occupant rows, so every pack stands in the
+## room it was planned for: guards on the way, a lair in its side room, the boss and its following at the end. (The
+## barrow's placer keeps one lair a species, which put a whole site's guards in one room.)
+static func layout_of(rows: Array, slain: Array, md: MonsterData) -> Dictionary:
+	var out: Array = []
+	var lairs := {}
+	for r_v: Variant in rows:
+		var r: Dictionary = r_v
+		if slain.has(String(r.get("pack_key", ""))) or String(r.get("species", "")) == "":
+			continue
+		var sid := String(r.species)
+		var display := sid.capitalize()
+		var hoard := ""
+		var res: Dictionary = md.resolve_species(sid) if md != null and md.loaded else {}
+		if bool(res.get("ok", false)):
+			display = String(res.get("display_name", display))
+			hoard = DungeonOccupants._hoard_of(res)
+		out.append({id = "site_%s" % String(r.id), uid = out.size() + 1, species = sid, display_name = display, room_id = String(r.room_id),
+			matter = "", hoard = hoard, cell = r.cell, yaw = float(r.yaw)})
+		lairs[sid] = String(r.room_id)
+	return {ok = not out.is_empty(), occupants = out, lair_rooms = lairs, errors = [], layout_hash = DungeonOccupants.layout_hash(out)}
 
 
 ## The level's pools as DungeonGrammar.build_water_field reads them: a site pool is water edge to edge (the
@@ -553,6 +578,19 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 			bd = d
 			best = {kind = "link", id = String(id), pos = p}
 	return best
+
+
+## True when the voxel under `w` in slot `slot` is open lava (SiteDungeonBuilder.hazard_ids).
+func on_fire_floor(slot: int, w: Vector3) -> bool:
+	if not slots.has(slot):
+		return false
+	var built: Dictionary = slots[slot].built
+	var c := Vector3i(world_cell(slot, w - Vector3(0.0, 0.03, 0.0)).floor())
+	var vol: VoxelVolume = built.volume
+	var sz := vol.get_size()
+	if c.x < 0 or c.y < 0 or c.z < 0 or c.x >= sz.x or c.y >= sz.y or c.z >= sz.z:
+		return false
+	return SiteDungeonBuilder.hazard_ids(built.pal).has(vol.get_voxel(c.x, c.y, c.z))
 
 
 ## The set trap whose plate is under `w` in slot `slot`: {id, trap, pos} or {}.

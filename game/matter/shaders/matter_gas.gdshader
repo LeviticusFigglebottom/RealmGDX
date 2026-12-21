@@ -42,9 +42,10 @@ void fragment() {
 	float n = fract(sin(dot(cell, vec2(12.9898, 78.233)) + v_half * 317.0) * 43758.5453);
 	float d = length(m) + (n - 0.5) * 0.30;
 	float a = COLOR.a * (1.0 - smoothstep(0.35, 0.95, d));
+	a *= smoothstep(0.7, 3.2, length(VERTEX));        // thin at the lens: a square a hand off is a grey pane, not smoke
 	a = floor(a * 6.0 + 0.5) / 6.0;
 	if (a < 0.01) discard;
-	ALBEDO = COLOR.rgb * (0.88 + 0.12 * step(0.5, n) + 0.10 * m.y);
+	ALBEDO = COLOR.rgb * (0.50 + 0.10 * step(0.5, n) + 0.08 * m.y);     // (darker than its gas: firelight on it read as cream confetti)
 	ROUGHNESS = 1.0;
 	EMISSION = COLOR.rgb * v_emit;
 	ALPHA = a;

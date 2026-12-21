@@ -2,7 +2,7 @@ shader_type spatial;
 // Additive MatterSim gas (build_gas_mesh surface "add": fire, ember motes). See matter_gas.gdshader.
 render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabled;
 
-uniform float brightness = 1.7;
+uniform float brightness = 0.95;
 uniform float cube = 0.045;         // m: a flame is built of squares this wide, stepped in four heats, as VoxelFlame's are cubes
 varying vec2 v_q;
 varying float v_hash;

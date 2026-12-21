@@ -154,7 +154,8 @@
     "#a8b4b0",
     70
    ],
-   "water": "#36525a"
+   "water": "#36525a",
+   "line": "Where the riders laid their dead"
   },
   "catacomb": {
    "ambient": [
@@ -243,7 +244,8 @@
     "#d8c49a",
     110
    ],
-   "water": "#4a4a34"
+   "water": "#4a4a34",
+   "line": "The city under the city"
   },
   "cave": {
    "ambient": [
@@ -303,7 +305,8 @@
     "#a0e8d8",
     60
    ],
-   "water": "#2c7a74"
+   "water": "#2c7a74",
+   "line": "Older than any hand"
   },
   "mine": {
    "ambient": [
@@ -371,7 +374,8 @@
     "#d8b888",
     120
    ],
-   "water": "#4c5a4a"
+   "water": "#4c5a4a",
+   "line": "The seam that was not worth it"
   },
   "ruin_hideout": {
    "ambient": [
@@ -463,7 +467,8 @@
     "#d0d4d0",
     90
    ],
-   "water": "#3a5a60"
+   "water": "#3a5a60",
+   "line": "Someone has moved in"
   },
   "sunken_temple": {
    "ambient": [
@@ -568,7 +573,8 @@
     60
    ],
    "flame": "#86f0b4",
-   "water": "#2a8c78"
+   "water": "#2a8c78",
+   "line": "The water came, and the prayers went on"
   },
   "delve_hold": {
    "ambient": [
@@ -677,7 +683,8 @@
     "#a8b4d8",
     60
    ],
-   "water": "#2c4a70"
+   "water": "#2c4a70",
+   "line": "Halls without a hearth"
   },
   "spire": {
    "ambient": [
@@ -787,7 +794,8 @@
     "#c8b4ff",
     90
    ],
-   "flame": "#a48cff"
+   "flame": "#a48cff",
+   "line": "Lamps still burn upstairs"
   },
   "sewer": {
    "ambient": [
@@ -878,7 +886,8 @@
     "#b8c890",
     60
    ],
-   "water": "#56682a"
+   "water": "#56682a",
+   "line": "What the town sends down"
   },
   "warren": {
    "ambient": [
@@ -954,7 +963,8 @@
     "#f0c880",
     70
    ],
-   "water": "#4c4020"
+   "water": "#4c4020",
+   "line": "Dug by small, busy hands"
   },
   "flooded_depth": {
    "ambient": [
@@ -1082,7 +1092,8 @@
     80
    ],
    "flame": "#7cd0f0",
-   "water": "#1f7090"
+   "water": "#1f7090",
+   "line": "Down to where the light is blue"
   },
   "lava_depth": {
    "ambient": [
@@ -1192,7 +1203,8 @@
     "ember",
     "#ff8a3c",
     110
-   ]
+   ],
+   "line": "The mountain's own hearth"
   },
   "lair": {
    "ambient": [
@@ -1253,7 +1265,8 @@
     "#e8dcb8",
     100
    ],
-   "water": "#5a5c40"
+   "water": "#5a5c40",
+   "line": "Mind the bones"
   }
  }
 }

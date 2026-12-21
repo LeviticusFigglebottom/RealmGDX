@@ -13,7 +13,8 @@ const STRIKE_S := 0.15            # the strike's length, ending on the blow
 const FOLLOW_S := 0.12            # the weapon runs on this long after it
 const FALL_S := {"skeleton": 0.85, "giant_spider": 0.7, "goblin_tribe": 0.55}
 const PLAN := {"skeleton": 0, "goblin_tribe": 1, "giant_spider": 2}
-const PARTS := {"body": 0, "cephalo": 0, "head": 1, "arm_l": 2, "arm_r": 3, "leg_l": 4, "leg_r": 5, "abdomen": 6}
+const PARTS := {"body": 0, "cephalo": 0, "head": 1, "arm_l": 2, "arm_r": 3, "leg_l": 4, "leg_r": 5, "abdomen": 6,
+	"jaw": 1, "leg_fl": 4, "leg_br": 4, "leg_fr": 5, "leg_bl": 5, "tail": 6}
 ## Weapon-arm angles (rad; negative lifts forward and up), the trunk's coil and the weapon's reach past the body's
 ## middle at the moment of the blow (m): what the step in has to make up.
 const ARM := {

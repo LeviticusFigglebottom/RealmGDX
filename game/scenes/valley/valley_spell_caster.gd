@@ -1102,6 +1102,8 @@ func _add_view(site: ValleyMatterSite, magic: MagicSystem, meshes: Dictionary = 
 	var parent: Node = view_parent if view_parent != null else self
 	parent.add_child(holder)
 	holder.transform = site.xf
+	if not plan_sites.is_empty():
+		holder.position.y -= 0.014       # its strip of ground lies level with the valley's: a hair under, or the two flicker
 	if async_step:
 		var av := ValleyMatterView.new()
 		holder.add_child(av)

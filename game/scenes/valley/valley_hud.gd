@@ -441,6 +441,7 @@ func set_compass_heading(yaw_rad: float, landmarks: Array = []) -> void:
 
 ## The place under ground the player is in (LivingValley.apply_site_mood); "" the barrow.
 var dungeon_name := ""
+var dungeon_line := ""                 # what stands under it on the banner; "" the common one
 
 
 func notify_district_change(district_name: String, chronicle: Object = null, in_dungeon: bool = false) -> bool:
@@ -448,7 +449,7 @@ func notify_district_change(district_name: String, chronicle: Object = null, in_
 	if clean_name == "" or clean_name == _last_district_name:
 		return false
 	_last_district_name = clean_name
-	var sub := "Beneath the Stones" if in_dungeon else _banner_time_of_day(chronicle)
+	var sub := (dungeon_line if dungeon_line != "" else "Beneath the Stones") if in_dungeon else _banner_time_of_day(chronicle)
 	_last_banner_key = "%s|%s" % [clean_name, "dungeon" if in_dungeon else "surface"]
 	show_location_banner(clean_name, sub, LOCATION_BANNER_DURATION_S)
 	return true

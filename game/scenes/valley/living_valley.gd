@@ -643,6 +643,7 @@ func _ready() -> void:
 
 	_rt_mark(&"weather_quality_hud")  # P1 perf: _ready phases
 	_ready_done = true
+	_warm_spell_looks()
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	else:
@@ -2282,6 +2283,7 @@ func apply_site_mood(relight := true) -> void:
 	var slot := site_dungeon_slot_here()
 	if hud != null:
 		hud.dungeon_name = dungeon_place_name() if _in_dungeon else ""
+		hud.dungeon_line = String(world.site_dungeons.mood(slot).get("line", "")) if slot >= 0 else ""
 	if atmosphere_rig == null or not is_instance_valid(atmosphere_rig):
 		return
 	atmosphere_rig.interior_mood = world.site_dungeons.mood(slot) if slot >= 0 else {}
@@ -2307,12 +2309,27 @@ const SITE_TRAPS := {
 }
 
 
+var _site_burn_t := 0.0
+
+
+## Molten rock underfoot burns: twice a second, never the last breath.
+func _site_burn_tick(slot: int) -> void:
+	_site_burn_t -= get_process_delta_time()
+	if _site_burn_t > 0.0 or player_actor.vitals == null or not world.site_dungeons.on_fire_floor(slot, player_actor.global_position):
+		return
+	_site_burn_t = 0.5
+	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
+	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
+	_hud_last_sig = ""
+
+
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
 ## and its line. Returns the trap's kind, "" when none went off.
 func site_dungeon_trap_tick() -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0 or world.is_held(player_actor):
 		return ""
+	_site_burn_tick(slot)
 	var t := world.site_dungeons.trap_underfoot(slot, player_actor.global_position)
 	if t.is_empty():
 		return ""
@@ -3592,6 +3609,45 @@ func spell_form_vfx() -> SpellFormVfx:
 	return _form_vfx
 
 
+## Fire, smoke, steam and the spell cubes are drawn once, a pixel wide, while the loading cover is up: their pipelines
+## are then built, and the first cast in anger does not stop the game for a second and a half (S10 measured 1.52 s).
+func _warm_spell_looks() -> void:
+	if DisplayServer.get_name() == "headless" or player_ctrl == null or player_ctrl.cam == null:
+		return
+	spell_form_vfx()
+	var hold := Node3D.new()
+	hold.name = "SpellWarm"
+	player_ctrl.cam.add_child(hold)
+	hold.position = Vector3(0.0, 0.0, -1.0)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	arr[Mesh.ARRAY_COLOR] = PackedColorArray([Color.BLACK, Color.BLACK, Color.BLACK, Color.BLACK])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
+	arr[Mesh.ARRAY_TEX_UV2] = PackedVector2Array([Vector2(0.002, 0.0), Vector2(0.002, 0.0), Vector2(0.002, 0.0), Vector2(0.002, 0.0)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	for path: String in ["res://matter/shaders/matter_gas.gdshader", "res://matter/shaders/matter_gas_add.gdshader", "res://matter/shaders/matter_liquid.gdshader"]:
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var m := ShaderMaterial.new()
+		m.shader = load(path)
+		am.surface_set_material(0, m)
+		var mi := MeshInstance3D.new()
+		mi.mesh = am
+		mi.custom_aabb = AABB(-Vector3.ONE * 0.2, Vector3.ONE * 0.4)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hold.add_child(mi)
+	var lamp := OmniLight3D.new()                   # a shadowed fire light, as the first burning site makes
+	lamp.light_energy = 0.001
+	lamp.omni_range = 1.5
+	lamp.shadow_enabled = true
+	hold.add_child(lamp)
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if is_instance_valid(hold):
+			hold.queue_free())
+
+
 ## The sound of each stage of a form (SpellFormVfx.staged), through the audio bridge's spell cues.
 func _on_spell_staged(school: String, form: String, stage: String, pos: Vector3) -> void:
 	if audio_bridge == null or not is_instance_valid(audio_bridge) or stage == "end":
@@ -3708,6 +3764,8 @@ func _valley_spells() -> ValleySpellCaster:
 	if ai_director != null and is_instance_valid(ai_director) and ai_director.residents != null:
 		_fire_crew = ValleyFireCrew.new()
 		_fire_crew.bind(_spells, ai_director.residents)
+		_fire_crew.thrown.connect(func(from: Vector3, to: Vector3) -> void:
+			spell_form_vfx().play("water", "cone", from, from + (to - from).limit_length(4.0), {}))
 	_spells.spell_selected.connect(func(_ps: int, _i: int, spell_name: String) -> void:
 		if hud != null:
 			hud.show_toast("%s is ready." % spell_name))

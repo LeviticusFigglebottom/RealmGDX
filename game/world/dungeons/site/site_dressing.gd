@@ -9,6 +9,50 @@ extends RefCounted
 ## `b` is the builder's working object (SiteDungeonBuilder._B), `rm` a room record of it.
 
 const K := preload("res://world/dungeons/site/site_dressing_kit.gd")
+const V := preload("res://world/dungeons/site/site_dressing_rooms.gd")
+## What lies about on the floors of each style (palette groups).
+const LITTER := {"axial": [&"bone", &"dcobble", &"rag"], "lattice": [&"bone", &"bone", &"dcobble"], "organic": [&"drock", &"drock", &"bone"],
+	"drift": [&"drock", &"dtimber", &"rust"], "compound": [&"dcobble", &"dplank", &"straw"], "concentric": [&"clay", &"cstone", &"dmoss"],
+	"great_halls": [&"cstone", &"sbasalt", &"rust"], "stack": [&"book", &"wax", &"dplaster"], "channel_grid": [&"silt", &"rag", &"bone"],
+	"burrow": [&"bone", &"straw", &"rag"], "terraced": [&"drock", &"silt", &"bone"], "den": [&"bone", &"bone", &"fur"]}
+
+
+## The one large piece a room is built round, set before pillars, props and the mission's own things take the floor.
+static func first(b: RefCounted) -> void:
+	for id: String in b.room_ids:
+		var rm: Dictionary = b.rooms[id]
+		var big := int(rm.hx) * int(rm.hz) >= 1000
+		var grand := String(rm.role) == "boss" or (b.set_piece_rooms as Dictionary).has(id)
+		var entry := String(rm.role) in ["entrance", "stair_up", "stair_down"]
+		match String(b.style):
+			"axial":
+				if grand:
+					K.ship(b, rm)
+			"concentric":
+				if grand or big or String(rm.role) == "hall":
+					K.idol(b, rm)
+					V.altar(b, rm)
+			"great_halls":
+				if grand or big:
+					K.guardian(b, rm)
+					K.guardian(b, rm)
+				if big and not entry and b.R.chance(0.5):
+					V.shaft(b, rm, "lava" if b.R.chance(0.5) else "crystal")
+			"drift":
+				if big and not entry and b.R.chance(0.5):
+					V.shaft(b, rm, "lamps")
+			"den":
+				if big or grand:
+					K.ribcage(b, rm)
+			"terraced":
+				if String(b.lkind).contains("lava") and not (rm.feats as Dictionary).has("lava"):
+					V.fire_river(b, rm)
+			"channel_grid":
+				if big and b.R.chance(0.5):
+					V.shaft(b, rm, "wglow")
+			"organic":
+				if big and not entry and b.R.chance(0.35):
+					V.shaft(b, rm, "crystal")
 
 
 static func dress(b: RefCounted) -> void:
@@ -33,11 +77,15 @@ static func dress(b: RefCounted) -> void:
 				else:
 					_drowned(b, rm, big, grand)
 			"den": _den(b, rm, big, grand)
+		if String(b.style) != "stack" and String(rm.role) != "entrance" and b.R.chance(0.28):
+			V.collapse(b, rm)
+		if not grand and b.R.chance(0.35):
+			V.last_camp(b, rm)
+		V.litter(b, rm, LITTER.get(String(b.style), [&"dcobble"]))
 
 
 static func _axial(b: RefCounted, rm: Dictionary, big: bool, grand: bool) -> void:
 	if grand:
-		K.ship(b, rm)
 		K.wisp_bowl(b, rm)
 	for i in (3 if big else 1):
 		K.standing_stone(b, rm)
@@ -98,8 +146,6 @@ static func _compound(b: RefCounted, rm: Dictionary, big: bool, grand: bool) -> 
 
 
 static func _concentric(b: RefCounted, rm: Dictionary, big: bool, grand: bool) -> void:
-	if grand or big or String(rm.role) == "hall":
-		K.idol(b, rm)
 	if grand or b.R.chance(0.5):
 		K.flame_bowl(b, rm)
 	K.mural(b, rm, K.EYE, 2, &"cstone", 14)
@@ -174,8 +220,6 @@ static func _molten(b: RefCounted, rm: Dictionary, big: bool, grand: bool) -> vo
 
 
 static func _den(b: RefCounted, rm: Dictionary, big: bool, grand: bool) -> void:
-	if big or grand:
-		K.ribcage(b, rm)
 	if grand or b.R.chance(0.4):
 		K.great_skull(b, rm)
 	if int(b.level) == 0 and (String(rm.role) == "entrance" or big):
