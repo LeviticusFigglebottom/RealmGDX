@@ -5,7 +5,7 @@
 //       the threat and its share, caused by the threat's war); it survives a save and load; a third joins every
 //       member; it disbands when asked;
 //   [3] momentum: a capture moves the town's share of the loser's treasury to the victor and lifts its legitimacy
-//       by kMomentumLift, tapered by its size; a breakaway taking a town from its old lord gains four times that and
+//       by kMomentumLift, tapered by its size; a breakaway taking a town from its old lord gains twice that and
 //       a claim on it; [3b] a peace between the two spends the claim;
 //   [4] claims by marriage: a ruler dies; the realm bound by marriage whose ruler is the late ruler's child gains a
 //       claim (EK_INHERITANCE caused by the succession and the pact) when an heir of the blood takes the throne at
@@ -73,7 +73,7 @@ bool in_chain(const World& w, EventId ev, EventId want) {
     for (EventId x : event_why_ids(w, ev, 12)) if (x == want) return true;
     return false;
 }
-const char* kMomentumNote = "kMomentumLift 0.02 (x4 for a breakaway), tapered by share / 0.40";
+const char* kMomentumNote = "kMomentumLift 0.02 (x2 for a breakaway), tapered by share / 0.40";
 } // namespace
 
 int main() {
@@ -162,7 +162,7 @@ int main() {
         w.settlement(town).siege_progress = FX_ONE - 1;
         apply_command(w, cmd(army, OP_SIEGE, town, 2, FX_ONE), nullptr);
         const fx share = FXR((i64)w.faction(v).settlements.size(), held);
-        const fx lift = fx_mul(rebel ? FXR(2, 100) * 4 : FXR(2, 100), fx_max(0, FX_ONE - fx_div(share, FXR(40, 100))));
+        const fx lift = fx_mul(rebel ? FXR(2, 100) * 2 : FXR(2, 100), fx_max(0, FX_ONE - fx_div(share, FXR(40, 100))));
         const fxl take = fxl_mul(tl0, FXR(tp, lp));
         const Faction& V = w.faction(v);
         bool claim = std::binary_search(V.claims.begin(), V.claims.end(), l);

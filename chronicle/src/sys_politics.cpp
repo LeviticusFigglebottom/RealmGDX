@@ -65,7 +65,7 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
 //      men to the levy. Loop back: the host's upkeep drains the treasury and a broke realm raises no host; a
 //      feared realm's towns stop paying.
 //   6. A breakaway that keeps going (apply.cpp OP_SIEGE): a realm that rose against another and takes a town from it
-//      gains four times the momentum and a claim on its old lord. Loop back: as 1, 2 and 4.
+//      gains twice the momentum and a claim on its old lord. Loop back: as 1, 2 and 4.
 // Tuned on the vitality soak (docs/WORLD_VITALITY.md run F): a league that forms before a realm is dominant stops
 // most rises before they happen (a fear at 0.30-0.35 left a rise in 15-30% of runs); at 0.40 the realm may rise and
 // the league pulls it back down.
@@ -378,9 +378,11 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
     }
     // Roads up, the loop back on whoever rose: a feared realm's towns take heart from its rivals and rise more often,
     // by twice the square of its share over kLeagueFear (twice at the fear, eight times at 0.8). It bites even when
-    // no rival is left to call a league (a league needs two).
+    // no rival is left to call a league (a league needs two). An old empire within its mandate (the opening map's
+    // first realm, kImperialMandateTicks) did not rise, and its towns are used to it: it is spared, so an Old Empire
+    // world still opens as one.
     fx feared = FX_ONE;
-    if (living) {
+    if (living && !(id_serial(f.id) == 1 && !f.origin && c.tick < kImperialMandateTicks)) {
         const fx mine = town_share(w, f.id, held);
         if (mine >= kLeagueFear) { fx r = fx_div(mine, kLeagueFear); feared = fx_mul(fx_from_int(2), fx_mul(r, r)); }
     }

@@ -7,8 +7,8 @@
 namespace chr {
 namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
-// Roads up 2 (politics.model=living, sys_politics.cpp): a capture lifts the victor's legitimacy by this much (four
-// times for a breakaway against its old lord), tapering to nothing at kMomentumCeiling of the world's towns; it
+// Roads up 2 (politics.model=living, sys_politics.cpp): a capture lifts the victor's legitimacy by this much (twice
+// for a breakaway against its old lord), tapering to nothing at kMomentumCeiling of the world's towns; it
 // drifts back to its mean within a few years. (Lifting cohesion too shielded big realms from their uprisings and
 // cost the convergence band in the soak.)
 constexpr fx kMomentumLift = FXR(2, 100);
@@ -769,7 +769,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (w.P.politics_living && faction_alive(w, owner)) {
             // Roads up 2 and 6 (sys_politics.cpp): a conquest's momentum. The victor takes the town's share of the
             // loser's treasury and its legitimacy lifts (fading as it drifts back to its mean); a breakaway taking a
-            // town from its old lord gains four times the lift and a claim on the rest.
+            // town from its old lord gains twice the lift and a claim on the rest.
             const bool rebel = w.faction(owner).origin == loser;
             // The lift tapers with the victor's size: a small realm's victory heartens it; a realm already holding
             // kMomentumCeiling of the world's towns gains nothing more from one (its momentum is spent).
