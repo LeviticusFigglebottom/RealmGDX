@@ -29,7 +29,7 @@ const NPC_KITS := {
 	&"outlaw": {tunic = &"gear_rag", trous = &"gear_hose", boot = &"gear_hide", belt = &"gear_undyed", pieces = {boots = 2, bracers = &"gear_hide", jerkin = &"gear_hide", laced = false, cord = true, half_mask = true}},
 	&"working": {boot = &"gear_hide", belt = &"gear_leather", pieces = {boots = 2}},
 	&"aproned": {boot = &"gear_leather", belt = &"gear_leather", pieces = {boots = 1}, over = "apron", over_group = &"gear_undyed"},
-	&"smith": {boot = &"gear_leather", belt = &"gear_hide", pieces = {boots = 3, bracers = &"gear_leather"}, over = "leather_apron", over_group = &"gear_leather"},
+	&"smith": {boot = &"gear_leather", belt = &"gear_hide", pieces = {boots = 3}, over = "leather_apron", over_group = &"gear_leather"},
 	&"robed": {boot = &"gear_leather", belt = &"gear_undyed", pieces = {boots = 1, cord = true}},
 	&"child": {boot = &"gear_hide", belt = &"gear_undyed", pieces = {boots = 1, cord = true}},
 }

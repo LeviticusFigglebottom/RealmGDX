@@ -74,20 +74,21 @@ static func make_prop(kind: StringName) -> Node3D:
 
 
 ## How a worked tool sits in the hands. `down`: the head leaves the fist on the little-finger side. `thin`: the haft's
-## thickness against the model's whole voxel (6 cm, more than a fist closes on). `grip_l`: where the other hand takes
+## thickness against the model's whole voxel (6 cm, more than a fist closes on; hammer, hoe and scythe are cut at
+## 1/64 m to their true size and need none). `grip_l`: where the other hand takes
 ## the haft, metres from the fist toward the head. `roll`: turned about the haft (degrees). `up`: the fist takes the haft this much nearer the head than the
 ## model's origin (metres), so the head is at the ground and not in it. `size`: the whole model against
 ## its data (a tankard was the size of a head). `hang`: it hangs plumb from the fist (HangingProp).
 const HANGING := preload("res://ai/hanging_prop.gd")
 const FIT := {
 	&"tankard": {size = 0.42},
-	&"ledger": {size = 0.5},
+	&"ledger": {size = 1.0},
 	&"lantern": {size = 0.55, hang = true},
 	&"pail": {size = 0.45, hang = true},
 	&"broom": {down = true, thin = 0.6, grip_l = 0.46, up = 0.5},
-	&"hoe": {down = true, thin = 0.6, grip_l = 0.44},
-	&"scythe": {down = true, thin = 0.6, grip_l = 0.44, up = 0.375, roll = 90.0},
-	&"hammer": {thin = 0.62, long = 0.62},
+	&"hoe": {down = true, grip_l = 0.44},
+	&"scythe": {down = true, grip_l = 0.44, up = 0.375, roll = 90.0},
+	&"hammer": {},
 	&"poker": {thin = 0.6},
 	&"staff": {thin = 0.6},
 }

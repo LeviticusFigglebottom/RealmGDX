@@ -202,6 +202,10 @@ func _turn(rig: VoxelRig, file: String) -> void:
 			_cam.look_at_from_position(mid + d * DIST, mid)
 			_alone(rig)               # every time: the village puts its people back as they come nearer
 			await _frames(4)
+			for k in 60:              # not in the middle of a blink (the outrider's "shut eyes", 2026-12-19)
+				if rig._shown.get(&"eyes", &"eyes_open") == &"eyes_open":
+					break
+				await _frames(1)
 			await RenderingServer.frame_post_draw
 			var img := root.get_texture().get_image()
 			img.convert(Image.FORMAT_RGB8)

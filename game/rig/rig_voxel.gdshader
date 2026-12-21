@@ -91,6 +91,14 @@ void fragment() {
 			// (kept faint: at dusk a stronger one lit a white beard like a lamp against dark skin)
 			EMISSION = ALBEDO * vec3(0.06, 0.042, 0.024) * mix(0.45, 1.0, grey);
 		}
+		// Pale undyed cloth in shade takes the blue of the sky and reads as another, grey cloth: one sleeve of a cream shirt
+		// slate, the other cream (trades sheet). It keeps a little of its own warmth, as grey hair does.
+		if (abs(kind - KIND_CLOTH) < 0.5) {
+			float hi = max(COLOR.r, max(COLOR.g, COLOR.b));
+			float pale = clamp(1.0 - (hi - min(COLOR.r, min(COLOR.g, COLOR.b))) / max(hi, 0.001) / 0.6, 0.0, 1.0) * smoothstep(0.25, 0.6, hi);
+			ALBEDO *= mix(vec3(1.0), vec3(1.0, 0.94, 0.86), pale);
+			EMISSION = ALBEDO * vec3(0.115, 0.072, 0.036) * pale;
+		}
 	}
 	METALLIC = mirror;
 	ROUGHNESS = mirror > 0.0 ? metal_polish : rough;

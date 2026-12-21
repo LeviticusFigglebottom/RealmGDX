@@ -5,21 +5,22 @@ extends SceneTree
 ## Writes <out>/trades.png.
 
 const DT := 1.0 / 60.0
-const WINDOW := Vector2i(1280, 720)
-const CELL := Vector2i(360, 400)
-const DIST: Array[float] = [2.0, 5.0]
+const WINDOW := Vector2i(1920, 1080)
+const CELL := Vector2i(420, 620)
+const DIST: Array[float] = [2.2, 5.0]
 const YAWS: Array[float] = [0.0, -40.0, -90.0]
 const HEAD := 22
-## [name, prop in the right hand, prop in the left, pose (ResidentPoses), time in the loop, walking]
+## [name, prop in the right hand, prop in the left, pose (ResidentPoses), time in the loop, walking, who]. `who` is what
+## the valley gives that person (ValleyResidents._look_person): a role dresses its bearer, so a smith has his apron.
 const PEOPLE: Array = [
-	["smith, hammer raised", &"hammer", &"", &"hammer", 0.45, false],
-	["smith, hammer struck", &"hammer", &"", &"hammer", 0.6, false],
-	["farmer, hoe raised", &"hoe", &"", &"hoe", 0.5, false],
-	["farmer, hoe bites", &"hoe", &"", &"hoe", 1.2, false],
-	["clerk, ledger, writing", &"", &"ledger", &"tally", 0.3, false],
-	["clerk, ledger, looks up", &"", &"ledger", &"tally", 4.6, false],
-	["walking with a hoe", &"hoe", &"", &"shoulder", 0.3, true],
-	["walking with a scythe", &"scythe", &"", &"shoulder", 0.7, true],
+	["smith, hammer raised", &"hammer", &"", &"hammer", 0.45, false, {named = "orin_forge", role = &"blacksmith"}],
+	["smith, hammer struck", &"hammer", &"", &"hammer", 0.6, false, {role = &"smith", sex = &"f"}],
+	["farmer, hoe raised", &"hoe", &"", &"hoe", 0.5, false, {named = "wendel_marsh", role = &"farmer", age_band = &"elder"}],
+	["farmer, hoe bites", &"hoe", &"", &"hoe", 1.2, false, {role = &"farmer", sex = &"f"}],
+	["clerk, ledger, writing", &"", &"ledger", &"tally", 0.3, false, {role = &"scholar"}],
+	["clerk, ledger, looks up", &"", &"ledger", &"tally", 4.6, false, {role = &"merchant", sex = &"f"}],
+	["walking with a hoe", &"hoe", &"", &"shoulder", 0.3, true, {role = &"farmer"}],
+	["walking with a scythe", &"scythe", &"", &"shoulder", 0.7, true, {role = &"farmer", sex = &"f"}],
 ]
 
 var _out := "user://trade_sheet"
@@ -107,8 +108,9 @@ func _people(stage: Node3D, cam: Camera3D) -> void:
 	var rows: Array[Image] = []
 	for i in PEOPLE.size():
 		var e := PEOPLE[i] as Array
-		var person := {person_seed = 4242 + i * 97, lineage_seed = 3 + i, culture = &"hearthfolk", role = e[4], wealth = &"common",
-			sex = &"m" if i % 2 == 0 else &"f", age_band = &"adult"}
+		var person := {person_seed = 4242 + i * 97, lineage_seed = 3 + i, culture = &"hearthfolk", role = &"commoner", wealth = &"common",
+			sex = &"m", age_band = &"adult"}
+		person.merge(e[6] as Dictionary, true)
 		factory.begin_frame()
 		factory.request(i, person, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
 		var got := factory.take(i, mat, glow)
@@ -178,23 +180,35 @@ func _row(cam: Camera3D, rig: VoxelRig, title: String, pose: Dictionary) -> Imag
 	var hr := (rig.bones[&"hand_r"] as Node3D).global_position
 	var hl := (rig.bones[&"hand_l"] as Node3D).global_position
 	var mid := (hr + hl) * 0.5
+	var whole := AABB(rig.global_position, Vector3(0, 1.75, 0))
+	for held: StringName in [&"weapon_r", &"weapon_l"]:
+		var it := rig.held(held)
+		if it != null:
+			for m: Node in it.find_children("*", "MeshInstance3D", true, false) + ([it] if it is MeshInstance3D else []):
+				whole = whole.merge((m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb())
 	var c := 0
 	for d: float in DIST:
 		for yaw: float in YAWS:
 			var dir := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(yaw))
-			var at := Vector3(mid.x, clampf(mid.y, 0.9, 1.25), mid.z)
+			var at := Vector3(mid.x, 1.12, mid.z)
+			if d > 3.0:                    # the whole figure and the whole tool
+				at = whole.get_center()
 			cam.global_position = at + dir * d + Vector3(0, 0.25, 0)
 			cam.look_at(at)
 			for k in (40 if c == 0 else 20):      # the sculpted body and the full meshes come in over some frames
 				if not pose.is_empty():
 					rig.set_pose(pose)
 				await process_frame
+			for k in 240:             # the near mesh is in, and not in a blink
+				if rig._full and rig._shown.get(&"eyes", &"eyes_open") == &"eyes_open":
+					break
+				await process_frame
 			await RenderingServer.frame_post_draw
 			var im := root.get_texture().get_image()
 			im.convert(Image.FORMAT_RGB8)
 			var from := (im.get_size() - CELL) / 2
 			out.blit_rect(im, Rect2i(from, CELL), Vector2i(c * CELL.x, HEAD))
-			_label(out, "%d m, %s" % [int(d), "front" if yaw == 0.0 else ("three-quarter" if yaw > -60.0 else "side")], Vector2i(c * CELL.x + 6, HEAD + 4))
+			_label(out, "%.1f m, %s" % [d, "front" if yaw == 0.0 else ("three-quarter" if yaw > -60.0 else "side")], Vector2i(c * CELL.x + 6, HEAD + 4))
 			c += 1
 	return out
 

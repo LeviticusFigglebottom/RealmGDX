@@ -16,7 +16,7 @@ static const float TONES = 6.0f; // shade steps between two colours of a ramp
 enum { H_PRIM, H_BONE, H_MAT, H_MODE, H_BLEND, H_SHADE, H_PAT, H_PFREQ, H_PSHADE, H_PDEPTH, H_ONLY, H_THICK, H_MAT2, H_COUNT, HEADER };
 enum { P_ELL, P_BOX, P_CONE, P_LOFT, P_TUBE, P_STAMP, P_REGION, P_PLATE };
 enum { M_ADD, M_CUT, M_PAINT, M_SHELL, M_FILL };
-enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE, T_PLEATS };
+enum { T_NONE, T_STRANDS, T_MAIL, T_QUILT, T_FOLDS, T_PLAID, T_FUR, T_ROWS, T_WOOD, T_STUBBLE, T_PLEATS, T_HAIR };
 
 struct FigureSculptor::Op {
 	const float *p = nullptr;
@@ -310,6 +310,29 @@ float FigureSculptor::pattern(const Op &o, const Vector3 &p, float along) const 
 		}
 		case T_WOOD:
 			return noise3(p.x * f * 3.0f, p.y * 0.5f, p.z * f * 3.0f) * 2.0f - 1.0f;
+		case T_HAIR: {
+			// Combed hair: strands that leave the whorl, the knot or the parting (the shape's own up axis) and run down the
+			// head from there. Each strand is one tone for a hand's length and ends in a point over the next: the marks on a
+			// head of hair all run the way it was combed. + is darker.
+			Vector3 q(p.x - o.p[0], p.y - o.p[1], p.z - o.p[2]);
+			if (o.rot) {
+				q = Vector3(o.m[0] * q.x + o.m[1] * q.y + o.m[2] * q.z, o.m[3] * q.x + o.m[4] * q.y + o.m[5] * q.z, o.m[6] * q.x + o.m[7] * q.y + o.m[8] * q.z);
+			}
+			const float r = std::max(q.length(), 0.01f), rho = std::sqrt(q.x * q.x + q.z * q.z);
+			// how far down the strand: along the skull, then straight down
+			const float run = q.y > 0.0f ? std::acos(std::min(1.0f, q.y / r)) * 2.9f : 4.555f - q.y;
+			const float a = std::atan2(q.x, q.z) * f + std::sin(run * 0.7f) * 0.12f;
+			const int c = (int)std::floor(a);
+			const float u = std::fabs(a - (float)c - 0.5f), own = h3(c, 11, 3);
+			const float e = run * 0.2f + own * 1.7f;
+			const int part = (int)std::floor(e);
+			const float t = e - (float)part;
+			const float wide = t < 0.5f ? 0.5f : 0.5f - (t - 0.5f) * 0.8f;
+			// most strands have a shadow line down one side, which is what the eye follows
+			const bool line = a - (float)c < 0.3f && own > 0.3f;
+			const float tone = u > wide ? 0.95f : (line ? 0.7f : (own * 2.0f - 1.0f) * 0.4f + (h3(c, part, 5) * 2.0f - 1.0f) * 0.3f - 0.2f);
+			return tone * clampf((rho / r - 0.2f) / 0.3f, 0.0f, 1.0f);      // where they all meet there is one tone
+		}
 		case T_STUBBLE:
 			return h3((int)std::floor(p.x * 4.0f + 0.01f), (int)std::floor(p.y * 4.0f + 0.01f), (int)std::floor(p.z * 4.0f + 0.01f)) > 0.45f ? 1.0f : 0.0f;
 	}
@@ -1253,6 +1276,20 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 					way[i] = n;
 				}
 			}
+		}
+	}
+	// Hair takes the light of the head it lies on more than of the lock it is cut from: a lock's own planes, each with
+	// its light, are patches that cross the strands, and a head of hair reads as camouflage. The strands are painted (T_HAIR).
+	for (size_t i : face) {
+		const Mat &M = mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)];
+		if (bone != 2 || relax <= 0 || M.surface != 0.0f || M.glow || way[i] == Vector3()) {
+			continue;
+		}
+		const float c = 1.0f / (float)cell_res;
+		const Vector3 at = Vector3((float)((int)(i % g.sx) + g.ox) + 0.5f, (float)((int)(i / ((size_t)g.sx * g.sz)) + g.oy) + 0.5f, (float)((int)((i / g.sx) % g.sz) + g.oz) + 0.5f) * c - joints[2];
+		Vector3 out_n(at.x, std::max(0.0f, at.y - 4.2f) * 0.8f, at.z + 0.35f);
+		if (out_n.length_squared() > 0.01f) {
+			way[i] = (out_n.normalized() * 0.7f + way[i] * 0.3f).normalized();
 		}
 	}
 	for (size_t i : face) {

@@ -12,7 +12,7 @@ extends RefCounted
 
 enum { ELL, BOX, CONE, LOFT, TUBE, STAMP, REGION, PLATE }
 enum { ADD, CUT, PAINT, SHELL, FILL }
-enum { PLAIN, STRANDS, MAIL, QUILT, FOLDS, PLAID, FUR, ROWS, WOOD, STUBBLE, PLEATS }
+enum { PLAIN, STRANDS, MAIL, QUILT, FOLDS, PLAID, FUR, ROWS, WOOD, STUBBLE, PLEATS, HAIR }
 
 ## Skeleton bones after RigParts.BONES: the interchangeable faces and hands (VoxelRig shows one of each set).
 const EXTRA: Array[StringName] = [

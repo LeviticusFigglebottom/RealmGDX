@@ -128,8 +128,12 @@ def check_model(name, m):
             bad("shape", "the box is not tight on axis %s" % "xyz"[i])
 
     # ---- bounds
+    if m.get("voxel_m", 0.0625) not in (0.0625, 0.03125, 0.015625):
+        bad("bounds", "voxel_m must be 1/16, 1/32 or 1/64 m")
+        return out
     if kind in MAX_SIZE:
-        lim = MAX_SIZE[kind]
+        k = 0.0625 / m.get("voxel_m", 0.0625)                                  # the limits are written in 1/16 m
+        lim = [int(v * k) for v in MAX_SIZE[kind]]
         if any(size[i] > lim[i] for i in range(3)):
             bad("bounds", "size %s is over the %s limit %s" % (size, kind, list(lim)))
 

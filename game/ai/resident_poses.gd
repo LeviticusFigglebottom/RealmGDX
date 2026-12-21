@@ -7,6 +7,9 @@ extends RefCounted
 ## thigh forward, lower leg +x bends the knee.
 
 const D := PI / 180.0
+## The most a shoulder may roll toward what a hand reaches for (metres). A fighter in a quilted coat has more room
+## (RigPoseKit.MAX_PROTRACT); on a farm hand in a thin sleeve 9 cm showed daylight between the sleeve and the yoke.
+const SHOULDER_ROLL := 0.032
 
 
 static func _put(p: Dictionary, bone: StringName, deg: Vector3) -> void:
@@ -32,7 +35,7 @@ static func _arms(p: Dictionary, spec: Dictionary) -> void:
 	for b: StringName in a:
 		var s := String(b)
 		if s.begins_with("shoulder_"):
-			p[b] = (a[b] as Vector3) / 16.0
+			p[b] = ((a[b] as Vector3) / 16.0).limit_length(SHOULDER_ROLL)
 		elif s.begins_with("upper_arm") or s.begins_with("lower_arm") or s.begins_with("hand"):
 			p[b] = (a[b] as Vector3) * D
 
@@ -76,7 +79,7 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# below the waist (as at the blow, trunk bent 22 degrees) and carried into the trunk's frame of the moment.
 			var bend := 12.0 - 8.0 * raise + 10.0 * struck
 			var lean := Basis(Vector3.RIGHT, deg_to_rad(bend - 22.0))
-			_arms(p, {l = {wrist = _bd(lean * RigPoseKit.to_body(Vector3(1.8, 2.1, 6.0))), out = lean * Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
+			_arms(p, {l = {wrist = _bd(lean * RigPoseKit.to_body(Vector3(2.0, 2.2, 5.4))), out = lean * Vector3(0.0, 1.0, 0.1), pole = Vector3(1.0, -0.4, -0.6)}})
 			_plus(p, &"torso", Vector3(bend, -6.0 * raise, 0.0))
 			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
 		&"quench":
@@ -180,11 +183,13 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			# (AiProps.FIT, down), so the grip's axis points back up the haft to the butt. The left hand is placed here,
 			# above the right, not at the tool's GripL (which is toward the head, below it).
 			p.erase(&"gear_ik")
-			var head := Vector3(0.0, -0.55, 0.83).lerp(Vector3(0.0, 0.55, 0.83), up).normalized()
-			var fist := Vector3(-0.3, -2.0, 6.6).lerp(Vector3(-0.3, 1.0, 7.0), up)
-			var left := fist - head * 4.0 + Vector3(0.5, 0.0, 0.0)
-			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = _wrist_dir(-1, fist), pole = Vector3(-1.0, -0.4, -0.5)},
-				l = {fist = _bd(left), fwd = -head, up = _wrist_dir(1, left), pole = Vector3(1.0, -0.5, -0.4)}})
+			# Both elbows hang: an elbow lifted out to the side turns the upper arm a quarter round, and its shoulder with it,
+			# out of the yoke. Both fists are within the arms' reach on every body.
+			var head := Vector3(0.0, -0.5, 0.86).lerp(Vector3(0.0, 0.32, 0.95), up).normalized()
+			var fist := Vector3(-0.3, 0.8, 5.9).lerp(Vector3(-0.2, -1.6, 4.5), up)
+			var left := fist - head * 3.6
+			_arms(p, {r = {fist = _bd(fist), fwd = -head, up = _wrist_dir(-1, fist), pole = Vector3(-0.4, -1.0, -0.6)},
+				l = {fist = _bd(left), fwd = -head, up = _wrist_dir(1, left), pole = Vector3(0.4, -1.0, -0.6)}})
 			_plus(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
 			_plus(p, &"head", Vector3(8.0, 0.0, 0.0))
 		&"mow":
