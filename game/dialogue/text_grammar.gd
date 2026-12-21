@@ -80,6 +80,23 @@ func _init(theme: String = "fantasy") -> void:
 			for fr in syms[k]:
 				arr.append(_norm(fr))
 			symbols[k] = arr
+	# A theme pack that ships its own grammar beside its manifest (game/themes/<theme>/data/dialogue: the prehistoric
+	# pack's town talk) adds its symbols over the data folder's.
+	var pack_dir := "res://themes/%s/data/dialogue" % theme
+	if DirAccess.dir_exists_absolute(pack_dir):
+		var pfiles := Array(DirAccess.get_files_at(pack_dir))
+		pfiles.sort()
+		for f: String in pfiles:
+			if not f.ends_with(".json"):
+				continue
+			var pd: Variant = DataRoot.load_json(pack_dir.path_join(f))
+			if pd is Dictionary:
+				var psyms: Dictionary = (pd as Dictionary).get("symbols", {})
+				for k: String in psyms:
+					var parr: Array = []
+					for fr in psyms[k]:
+						parr.append(_norm(fr))
+					symbols[k] = parr
 	for cat: String in LEX_CATS:
 		var m: Variant = lexicon.get(cat, {})
 		if m is Dictionary:
