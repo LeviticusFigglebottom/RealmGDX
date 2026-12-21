@@ -1613,7 +1613,7 @@ func _fall(info: Dictionary, push: Vector3, flags: int) -> StringName:
 		_down(push)
 		var d := deeds.emit(CombatDeeds.DEFEAT, agent, [actor_id], global_position,
 				{subkind = vk, payload = [1 if yielded else 0, int(overkill)], witnesses = wits, magnitude = overkill})
-		var pv := DefeatRules.preview(vk, attacker.traits if attacker else {}, config.get("combat.defeat_outcomes", []), hash([actor_id, d.bubble_seq]))
+		var pv := DefeatRules.preview(vk, attacker.traits if attacker else {}, config.get("combat.defeat_outcomes", []), hash([actor_id, d.bubble_seq]), config)
 		downed.emit({deed = d, preview = pv, victor_kind = vk, attacker_id = agent})
 		return &"downed"
 	var how := CombatRules.npc_falls(String(info.get("dtype", "cut")), info.zone, overkill, info.family, info.kind == &"shove")

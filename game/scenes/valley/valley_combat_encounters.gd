@@ -755,6 +755,13 @@ func spawn_battle_fighter(p_spec: Dictionary) -> Dictionary:
 	return f
 
 
+## The journey's combat.friendly_fire share of a blow that lands on the hero's own side (CombatRules: off 0.0,
+## reduced 0.35 by default, full 1.0).
+func friendly_fire_mult() -> float:
+	var ov: Dictionary = preload("res://core/journey_knobs.gd").of_node(self) if is_inside_tree() else {}
+	return CombatRules.friendly_fire_mult(ov)
+
+
 ## Takes a battle soldier off the field (its body freed; its tokens given back).
 func remove_battle_fighter(id: String) -> void:
 	var f: Dictionary = _targets_by_id.get(id, {})
@@ -1067,10 +1074,18 @@ func apply_player_melee_hit(
 
 	var best_target: Dictionary = {}
 	var best_dist := 9999.0
+	# Cloud T config: combat.friendly_fire. A soldier of the hero's own side is struck only when the blow meets no
+	# foe, and then at the journey's share (off 0 = never, as before; reduced 0.35, the schema default; full 1.0).
+	var ff := friendly_fire_mult()
+	var best_friend: Dictionary = {}
+	var best_friend_dist := 9999.0
 
 	for tgt_v: Variant in _all_targets():
 		var tgt: Dictionary = tgt_v as Dictionary
-		if not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)) or bool(tgt.get("friendly", false)):
+		if not bool(tgt.get("alive", false)) or not bool(tgt.get("present", true)):
+			continue
+		var friend := bool(tgt.get("friendly", false))
+		if friend and ff <= 0.0:
 			continue
 		var tpos: Vector3 = tgt["pos"] as Vector3
 		var to := Vector3(tpos.x - attacker_pos.x, 0.0, tpos.z - attacker_pos.z)
@@ -1078,17 +1093,30 @@ func apply_player_melee_hit(
 		if want_id != "":
 			# The caller chose: only that one, with a little slack for the frame between its test and this call.
 			if String(tgt["id"]) == want_id and dist <= reach + float(tgt.get("radius", 0.45)) + 0.35:
-				best_target = tgt
+				if friend:
+					best_friend = tgt
+				else:
+					best_target = tgt
 				break
 			continue
 		if dist > reach + float(tgt.get("radius", 0.45)):
 			continue
 		if dist > 0.25 and (to / dist).dot(fwd) < cone_cos:
 			continue
-		if dist < best_dist:
+		if friend:
+			if dist < best_friend_dist:
+				best_friend_dist = dist
+				best_friend = tgt
+		elif dist < best_dist:
 			best_dist = dist
 			best_target = tgt
 
+	var ally_struck := false
+	if best_target.is_empty() and not best_friend.is_empty():
+		best_target = best_friend
+		ally_struck = true
+		raw_dmg *= ff
+		poise_dmg *= ff
 	if best_target.is_empty():
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
 
@@ -1106,7 +1134,7 @@ func apply_player_melee_hit(
 		"heavy": bool(moveset.get("heavy", false)),
 		"hit_dir": fwd,
 		"is_headshot": is_crit,
-		"source": "melee",
+		"source": "friendly_fire" if ally_struck else "melee",
 		"archetype": arch,
 		"attacker_slot": attacker_slot,
 		"attacker_pos": attacker_pos,
