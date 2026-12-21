@@ -23,6 +23,7 @@ const W_HUNGER := 80.0
 const UNREST_CALM := 0.2     # above this, (unrest - UNREST_CALM) x W_UNREST
 const W_UNREST := 50.0
 const W_PLENTY := 30.0       # (prosperity - 0.5) x W_PLENTY, either way
+const W_TYRANT := -20        # row.tyrant_fear (0..1, cloud Y VillainRoll.fear_of) x W_TYRANT: a tyrant's men in town
 
 
 static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
@@ -41,6 +42,9 @@ static func from_settlement(row: Dictionary, at_war: bool) -> Dictionary:
 	var fs := float(row.get("food_security", 1.0))
 	if fs < FOOD_SAFE:
 		parts.append([int(round((fs - FOOD_SAFE) * W_HUNGER)), "hunger"])
+	var fear := clampf(float(row.get("tyrant_fear", 0.0)), 0.0, 1.0)
+	if fear > 0.0:
+		parts.append([int(round(fear * W_TYRANT)), "tyrant"])
 	var un := float(row.get("unrest", 0.0))
 	if un > UNREST_CALM:
 		parts.append([int(round((UNREST_CALM - un) * W_UNREST)), "unrest"])
