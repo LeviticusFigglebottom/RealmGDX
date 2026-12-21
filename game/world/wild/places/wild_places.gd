@@ -385,7 +385,10 @@ func chronicle_poi(r: Dictionary) -> String:
 	var poi := String(r.get("poi", ""))
 	if places.has(poi) and String((places[poi] as Dictionary).get("template", "")) != KIND_NEST:
 		return poi
-	var by_kind := String((valley.get("chronicle_kinds", {}) as Dictionary).get(String(r.get("kind", "")), ""))
+	var by_kind := ""
+	for m_v: Variant in valley.get("chronicle_kinds", []):
+		if String((m_v as Dictionary).get("role", "")) == String(r.get("kind", "")):
+			by_kind = String((m_v as Dictionary).get("poi", ""))
 	if places.has(by_kind) and String((places[by_kind] as Dictionary).get("template", "")) != KIND_NEST:
 		return by_kind
 	return ""
@@ -564,7 +567,7 @@ static func _as_int(v: Variant) -> int:
 # ------------------------------------------------------------------ a choice and its outcome
 
 ## What happens when a player takes `choice_id` at a place. Pure: returns the outcome; the caller applies it.
-## ctx: {day, hour, purse, st (the place's shared state), slot_st (the slot's), facts (lore and state facts)}
+## ctx: {day, hour, money (copper the slot holds), st (the place's shared state), slot_st (the slot's), facts (lore and state facts)}
 ## Outcome: {ok, text, refused (why) | "", cost_cp, pay_cp, heal, hurt, item, count, boon, boon_days, mark, rumour,
 ##           set: {key: day} (place state), used_key}
 func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
@@ -611,7 +614,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 		out["text"] = String(w.get("once_today", ""))
 		return out
 	var cost := int(eff.get("cost_cp", 0))
-	if cost > int(ctx.get("purse", 0)):
+	if cost > int(ctx.get("money", 0)):
 		out["refused"] = "broke"
 		out["text"] = String(w.get("broke", ""))
 		return out

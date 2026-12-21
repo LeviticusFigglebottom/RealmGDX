@@ -40,6 +40,7 @@ var nest_list: Array = []        # [{id, kind: nest | ground, pos: Vector3}]
 var last_outcome: Dictionary = {}
 var toast_log: Array[String] = []
 var plan_count := 0              # times the valley was planned (tests: once per world and day)
+var last_found: Dictionary = {}  # the last discovery: {id, journal, pin} (the surfaces' answers, "" = queued)
 
 var _lv: Node = null
 var _plan_key := ""
@@ -294,11 +295,13 @@ func discover(lv: Node, id: String) -> bool:
 	var vars := wp.vars_of(String(p["poi"]), [] as Array[String])
 	_toast(lv, WildPlaces.fill(String(w.get("discovered_toast", "{Title}")), vars))
 	var s := _session(lv)
+	last_found = {"id": id, "journal": "no surfaces", "pin": "no surfaces"}
 	if s != null and s.surfaces != null:
-		s.surfaces.submit(slot, &"add_journal", {"kind": &"discovery", "title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),
+		last_found["journal"] = s.surfaces.submit(slot, &"add_journal", {"kind": &"discovery",
+			"title": WildPlaces.cap(WildPlaces.fill(String(w.get("discovered_journal_title", "{title}")), vars)),
 			"body": WildPlaces.fill(String(w.get("discovered_journal_body", "{line}")), vars)})
 		var at: Vector3 = p["pos"]
-		s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String(e.get("title", id)))})
+		last_found["pin"] = s.surfaces.submit(slot, &"add_map_pin", {"pos": Vector2i(roundi(at.x), roundi(at.z)), "label": WildPlaces.cap(String(e.get("title", id)))})
 	return true
 
 
@@ -338,7 +341,7 @@ func lore_facts(lv: Node, p: Dictionary) -> Dictionary:
 		out["battle_years_ago"] = maxi(0, year - int(bat.get("year", year))) if String(site.get("kind", "")) == "battlefield" or String(p.get("poi", "")) == "battlefield" else -1
 	var lair := site if String(site.get("kind", "")) == "lair" else _nearest_site(ch, "lair", hx)
 	if not lair.is_empty() and String(lair.get("story", "")) != "":
-		out["lair"] = {"story": String(lair.get("story", "")), "occupant": String(lair.get("occupant", ""))}
+		out["occupant"] = {"story": String(lair.get("story", "")), "occupant": String(lair.get("occupant", ""))}
 	# the valley's own history: an event at this town, picked by the place (so each place remembers its own)
 	var evs := _town_events(lv)
 	if not evs.is_empty():
@@ -405,7 +408,7 @@ func _ctx(lv: Node, p: Dictionary) -> Dictionary:
 	facts["prosperity"] = wf["prosperity"]
 	if String(p.get("poi", "")) == "bandit_camp":
 		facts["occupied"] = _camp_occupied(lv)
-	return {"day": today(lv), "hour": hour(lv), "purse": s.surfaces.coin_of(_slot(lv)) if s != null and s.surfaces != null else 0,
+	return {"day": today(lv), "hour": hour(lv), "money": _money(lv),
 		"st": st.place(String(p["id"])), "slot_st": st.slot(_slot(lv)), "facts": facts}
 
 
@@ -442,7 +445,7 @@ func _place_spec(lv: Node, id: String, notice: Dictionary) -> Dictionary:
 	var boons := _active_boons(lv)
 	if not boons.is_empty():
 		facts.append({"k": String(w.get("facts_boon", "Blessing")), "v": ", ".join(boons)})
-	facts.append({"k": String(w.get("facts_purse", "Purse")), "v": "%d" % int(ctx["purse"])})
+	facts.append({"k": String(w.get("facts_money", "")), "v": "%d" % int(ctx["money"])})
 	var choices: Array = []
 	for c: Dictionary in wp.choices_of(poi, states):
 		choices.append({"id": String(c["id"]), "text": String(c["text"]), "hint": String(c.get("hint", "")), "enabled": true})
@@ -506,12 +509,7 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	var s := _session(lv)
 	var day := int(ctx["day"])
 	var w: Dictionary = wp.data.get("words", {})
-	if int(r.get("cost_cp", 0)) > 0 and s.surfaces != null:
-		s.surfaces.credit_coin(slot, -int(r["cost_cp"]))
-	if int(r.get("pay_cp", 0)) > 0 and s.surfaces != null:
-		s.surfaces.credit_coin(slot, int(r["pay_cp"]))
-	if s.purse != null and (int(r.get("cost_cp", 0)) > 0 or int(r.get("pay_cp", 0)) > 0):
-		s.purse.reconcile(slot)
+	_pay(lv, int(r.get("pay_cp", 0)) - int(r.get("cost_cp", 0)))
 	if String(r.get("item", "")) != "":
 		var got := give(lv, [{"id": String(r["item"]), "count": int(r.get("count", 1))}])
 		if not bool(got.get("ok", false)):
@@ -536,12 +534,28 @@ func _place_choice(lv: Node, id: String, choice_id: String) -> Dictionary:
 	return r
 
 
+## The copper the slot holds (the valley's one wallet, ValleySurfaces), and a change to it mirrored to ValleyPurse.
+func _money(lv: Node) -> int:
+	var s := _session(lv)
+	return s.surfaces.call(&"coin_of", _slot(lv)) if s != null and s.surfaces != null else 0  # theme-lint: ok (ValleySurfaces API name)
+
+
+func _pay(lv: Node, delta_cp: int) -> void:
+	var s := _session(lv)
+	if delta_cp == 0 or s == null or s.surfaces == null:
+		return
+	s.surfaces.call(&"credit_coin", _slot(lv), delta_cp)  # theme-lint: ok (ValleySurfaces API name)
+	var wallet: Object = s.get(&"purse")  # theme-lint: ok (ValleySession field name)
+	if wallet != null:
+		wallet.call(&"reconcile", _slot(lv))
+
+
 ## Puts goods into the slot's pack (the item ledger's commodities, through ValleyEconomyBinding.award_hoard_result).
 func give(lv: Node, goods: Array) -> Dictionary:
 	var eco := ValleyEconomyBinding.of(lv)
 	if eco == null:
 		return {"ok": false}
-	return eco.award_hoard_result(_slot(lv), {"ok": true, "coin_cp": 0, "commodities": goods, "items": []})
+	return eco.award_hoard_result(_slot(lv), {"ok": true, "coin_cp": 0, "commodities": goods, "items": []})  # theme-lint: ok (LootRoller hoard key)
 
 
 ## Heals (positive) or hurts (negative) the player's body by a share of its max health; a hurt never kills.
@@ -905,9 +919,9 @@ func _build_markers(lv: Node) -> void:
 	var spots: Array = []
 	for p: Dictionary in plan_list:
 		if not bool(p.get("anchor", false)):
-			spots.append([p["pos"], Color(0.82, 0.74, 0.45) if not bool((wp.registry_row(String(p["poi"])).get("dark", false))) else Color(0.45, 0.4, 0.5)])
+			spots.append([p["pos"], _marker_colour("dark" if bool(wp.registry_row(String(p["poi"])).get("dark", false)) else "place")])
 	for n: Dictionary in nest_list:
-		spots.append([n["pos"], Color(0.55, 0.42, 0.3) if String(n["kind"]) == "nest" else Color(0.45, 0.62, 0.38)])
+		spots.append([n["pos"], _marker_colour(String(n["kind"]))])
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.12
 	mesh.bottom_radius = 0.16
@@ -921,3 +935,8 @@ func _build_markers(lv: Node) -> void:
 		var at: Vector3 = sp[0]
 		m.position = at + Vector3(0.0, 0.8, 0.0)
 		_markers.add_child(m)
+
+
+func _marker_colour(kind: String) -> Color:
+	var c: Array = (wp.valley.get("markers", {}) as Dictionary).get(kind, [0.7, 0.7, 0.7])
+	return Color(float(c[0]), float(c[1]), float(c[2]))

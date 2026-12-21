@@ -90,21 +90,21 @@ func _run() -> void:
 				bad.append("%s/%s boon %s" % [poi, String(c["id"]), String(eff["boon"])])
 	_gate("WD4", bad.is_empty(), "every choice, boon and item named exists; 3-5 choices a place", str(bad.slice(0, 4)))
 
-	var ctx := {"day": 10, "hour": 9.0, "purse": 10, "st": {}, "slot_st": {"used": {}}, "facts": {"prosperity": 0.2}}
+	var ctx := {"day": 10, "hour": 9.0, "money": 10, "st": {}, "slot_st": {"used": {}}, "facts": {"prosperity": 0.2}}
 	var r := wp.resolve("wayshrine", "offer", ctx)
 	var ok5 := bool(r.ok) and int(r.cost_cp) == 2 and String(r.boon) == "wayfarers_grace" and int((r["set"] as Dictionary).get("tended_until", 0)) == 15 \
 		and String(r.text).contains("Your shoulders loosen") and String(r.rumour) == "tended"
 	ctx["slot_st"] = {"used": {String(r.used_key): 10}}
 	var again := wp.resolve("wayshrine", "offer", ctx)
 	ctx["slot_st"] = {"used": {}}
-	ctx["purse"] = 1
+	ctx["money"] = 1
 	var broke := wp.resolve("wayshrine", "offer", ctx)
 	var neglected := wp.states_of("wayshrine", {}, 10, 9.0, {"prosperity": 0.2})
 	var tended := wp.states_of("wayshrine", {"tended_until": 15}, 10, 9.0, {"prosperity": 0.2})
 	_gate("WD5", ok5 and String(again.refused) == "today" and String(broke.refused) == "broke" and "neglected" in neglected and "tended" in tended,
 		"a shrine's offering blesses and tends it; once a day; the purse must cover it", "%s / %s / %s" % [String(r.text), String(again.refused), String(broke.refused)])
 
-	var bctx := {"day": 20, "hour": 14.0, "purse": 0, "st": {}, "slot_st": {"used": {}}, "facts": {"battle_years_ago": 2}}
+	var bctx := {"day": 20, "hour": 14.0, "money": 0, "st": {}, "slot_st": {"used": {}}, "facts": {"battle_years_ago": 2}}
 	var s1 := wp.resolve("battlefield", "search", bctx)
 	var d1 := wp.resolve("battlefield", "drive", bctx)
 	var st6: Dictionary = {"cleared_until": int((d1["set"] as Dictionary).get("cleared_until", -1))}
