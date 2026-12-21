@@ -43,6 +43,7 @@ var post_pos := Vector3.INF
 var aboard: Dictionary = {}          # slot -> boat_id the slot's body is carried by
 var hires: Dictionary = {}           # slot -> {"boat_id": int, "deposit_cp": int}
 var last_toast := ""
+var toast_log: Array[String] = []    # the last few toasts said (newest last), for the tests and the HUD's history
 var last_prompt := ""
 var gasps := 0
 var landings := 0
@@ -818,6 +819,9 @@ func _toast(text: String) -> void:
 	if text == "":
 		return
 	last_toast = text
+	toast_log.append(text)
+	if toast_log.size() > 8:
+		toast_log.pop_front()
 	var h: Variant = host.get("hud") if host != null else null
 	if h != null and is_instance_valid(h) and (h as Object).has_method(&"show_toast"):
 		(h as Object).call(&"show_toast", text)

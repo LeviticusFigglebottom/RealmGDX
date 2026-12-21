@@ -286,7 +286,11 @@ func _water(lv: LivingValley) -> void:
 		await _seconds(0.25)
 		t += 0.25
 	var st0 := a.vitals.stamina
-	await _seconds(2.0)
+	t = 0.0
+	while t < 12.0 and a.global_position.x > -78.0:       # out into the deep of the pond
+		_look(lv, Vector2(-82.0, 34.0) - Vector2(a.global_position.x, a.global_position.z))
+		await _seconds(0.25)
+		t += 0.25
 	_release_keys()
 	var sst := sess.swim.state_of(slot)
 	_ok("SWIM", "walking into the pond, the player swims", bool(sst.get("swimming", false)), str(a.global_position))
@@ -298,12 +302,10 @@ func _water(lv: LivingValley) -> void:
 	while t < 14.0 and vw.gasps == 0:
 		await _seconds(0.25)
 		t += 0.25
-		if int(t * 4.0) % 4 == 0:
-			print("    dive t=%.1f pos=%s swim=%s" % [t, str(a.global_position), str(sess.swim.state_of(slot).get("breath", -1))])
-	var warned := vw.last_toast
 	Input.action_release(&"crouch")
 	await _seconds(1.0)
-	_ok("SWIM", "held under, the swimmer is warned and then forced up gasping", vw.gasps == 1 and ValleyWater.prompt("gasp") == vw.last_toast or warned == ValleyWater.prompt("gasp"), "gasps=%d toast=%s" % [vw.gasps, vw.last_toast])
+	_ok("SWIM", "held under, the swimmer is warned and then forced up gasping", vw.gasps == 1 and vw.toast_log.has(ValleyWater.prompt("breath"))
+		and vw.toast_log.find(ValleyWater.prompt("breath")) < vw.toast_log.rfind(ValleyWater.prompt("gasp")), "gasps=%d toasts=%s" % [vw.gasps, str(vw.toast_log)])
 	_ok("SWIM", "nobody drowns: a little health lost, never below 1", a.vitals.hp >= 1.0 and a.vitals.hp < hp0 + 0.01 and not a.dead and not bool(sess.swim.state_of(slot).get("head_under", true)), "hp %.1f -> %.1f" % [hp0, a.vitals.hp])
 	# Swim back to the bank and walk out.
 	Input.action_press(&"move_forward")
