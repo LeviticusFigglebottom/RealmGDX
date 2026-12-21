@@ -171,6 +171,82 @@ func _apply_journey_road(l: OrientationLine) -> void:
 		choose("begin")
 	elif road == "sandbox":
 		choose("skip")
+		var place := takeover_info()
+		if not place.is_empty():
+			var tk: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary)
+			_toast(String(tk.get("toast", "")).replace("{name}", String(place.name)).replace("{duty}", place_duty(place)))
+
+
+## VISION P4(d): who the journey took over, when it took over someone who already lives here ({} otherwise):
+## {person, name, role, group (experiences.json takeover_groups: rule | serve | trade | ""), summary}.
+func takeover_info() -> Dictionary:
+	var s := _session()
+	var j: Variant = s.get(&"journey") if s != null else null
+	if not (j is Dictionary):
+		return {}
+	var pid := int((j as Dictionary).get("adopt_person", 0))
+	var bg: Dictionary = (j as Dictionary).get("background", {}) if (j as Dictionary).get("background") is Dictionary else {}
+	if pid <= 0:
+		pid = int(bg.get("adopt_person", 0))
+	if pid <= 0:
+		return {}
+	var role := ""
+	var nm := String(bg.get("character_name", ""))
+	var ch: Variant = s.get(&"chronicle")
+	if ch is Object and (ch as Object).has_method(&"get_notables"):
+		for n_v: Variant in (ch as Object).call(&"get_notables", 0):
+			if n_v is Dictionary and int((n_v as Dictionary).get("id", 0)) == pid:
+				role = String((n_v as Dictionary).get("role", ""))
+				if nm == "":
+					nm = String((n_v as Dictionary).get("name", ""))
+				break
+	var group := ""
+	var groups: Dictionary = JourneyExperiences.data().get("takeover_groups", {}) as Dictionary
+	for g: String in groups.keys():
+		if role in (groups[g] as Array):
+			group = g
+			break
+	return {"person": pid, "name": nm, "role": role, "group": group, "summary": String(bg.get("summary", ""))}
+
+
+## `t` with the start settlement's recorded (Chronicle) name replaced by the name the walked town goes by, so the
+## player meets one name for the town (test_first_look FL14).
+func _walked_names(t: String) -> String:
+	var s := _session()
+	if s == null or not s.has_method(&"recorded_name") or not s.has_method(&"settlement_name"):
+		return t
+	var rec := String(s.call(&"recorded_name"))
+	var walked := String(s.call(&"settlement_name"))
+	return t.replace(rec, walked) if rec != "" and walked != "" and rec != walked else t
+
+
+## What the player's place lets them do, in their words (orientation.json offer_takeover.skip_hint by group).
+func place_duty(place: Dictionary) -> String:
+	var hints: Dictionary = (LineT.data().get("offer_takeover", {}) as Dictionary).get("skip_hint", {}) as Dictionary
+	return _resolve_tokens(String(hints.get(String(place.get("group", "")), hints.get("default", ""))))
+
+
+## The start choice's words: the stranger's road, or for a take-over, "Your Place" with who you are and what your
+## place lets you do (VISION P4(d)).
+func road_offer() -> Dictionary:
+	var base: Dictionary = (LineT.data().get("offer", {}) as Dictionary).duplicate(true)
+	var place := takeover_info()
+	if place.is_empty():
+		return base
+	var tk: Dictionary = LineT.data().get("offer_takeover", {}) as Dictionary
+	var body := String(place.summary).strip_edges()
+	var j: Dictionary = _session().get(&"journey") as Dictionary
+	var hook := String((j.get("opening", {}) as Dictionary).get("hook", "")) if j.get("opening") is Dictionary else ""
+	for part: String in [hook, String(tk.get("question", ""))]:
+		if part.strip_edges() != "":
+			body = (body + " " if body != "" else "") + part.strip_edges()
+	base["title"] = String(tk.get("title", base.get("title", "")))
+	base["body"] = _walked_names(body)
+	for k: String in ["begin", "begin_hint", "skip"]:
+		base[k] = String(tk.get(k, base.get(k, "")))
+	base["skip_hint"] = place_duty(place)
+	base["takeover"] = true
+	return base
 
 
 # ------------------------------------------------------------------ the line and its places
@@ -550,9 +626,9 @@ func _resolve_tokens(t: String) -> String:
 	var binder: Variant = host.get(&"input_binder")
 	var map := {"{move}": "WASD", "{interact}": "interact", "{open_journal}": "open_journal", "{open_map}": "open_map",
 		"{block}": "block", "{attack}": "attack", "{heavy_attack}": "heavy_attack", "{cast_bolt}": "cast_bolt",
-		"{open_market}": "open_market"}
+		"{open_market}": "open_market", "{open_ledger}": "open_ledger"}
 	var fallback := {"interact": "E", "open_journal": "J", "open_map": "M", "block": "right mouse", "attack": "left mouse",
-		"heavy_attack": "hold left mouse", "cast_bolt": "G", "open_market": "the Market page"}
+		"heavy_attack": "hold left mouse", "cast_bolt": "G", "open_market": "the Market page", "open_ledger": "\\"}
 	var out := t
 	for tok: String in map.keys():
 		if not out.contains(tok):
@@ -682,7 +758,7 @@ func ask_road_choice() -> bool:
 			or bool(host.call(&"_is_any_modal_open")):
 		return false
 	_choice = RoadChoicePanel.new()
-	_choice.configure(LineT.data().get("offer", {}) as Dictionary, float((orch as Object).get(&"text_scale")))
+	_choice.configure(road_offer(), float((orch as Object).get(&"text_scale")))
 	var layer := CanvasLayer.new()
 	layer.name = "RoadChoiceLayer"
 	layer.layer = UiMetricsT.LAYER_WINDOW

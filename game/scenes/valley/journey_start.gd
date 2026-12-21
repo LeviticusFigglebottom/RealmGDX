@@ -46,7 +46,13 @@ const _HOOKS := {
 	"rival": "You and %s have crossed before, and neither of you came out of it well.",
 	"mentor": "%s taught you once; they will want to know what you made of it.",
 	"heirloom": "%s has your grandfather's compass. You saw it on the table.",
+	"liege": "%s expects to hear from you before the holiday.",
+	"counsel": "%s keeps your counsel, and has business waiting for you.",
 }
+
+## VISION P4(d): a journey that takes over someone who already lives here gets a tie that fits their life (their
+## lord, or for a ruler the one who keeps their counsel), never a stranger's hook. Partner roles, in order of choice.
+const TAKEOVER_COUNSEL_ROLES: Array[String] = ["heir", "official", "noble", "guard", "soldier"]
 
 
 ## The OPENING preset id for a wizard background (`archetype` from M6SpawnPicker), or the id itself when it already
@@ -98,6 +104,11 @@ static func resolve_opening_tie(chronicle: Object, settlement_id: int, person_id
 	var ties_v: Variant = bg.get("social_ties", [])
 	if ties_v is Array and not (ties_v as Array).is_empty() and (ties_v as Array)[0] is Dictionary:
 		want_name = String(((ties_v as Array)[0] as Dictionary).get("person_name", "")).strip_edges()
+	var taken_over := int(bg.get("adopt_person", 0)) > 0 and String(bg.get("archetype", "")) == "adopt_notable"
+	if taken_over:
+		kind = "liege" if want_name != "" else "counsel"
+		if kind == "counsel":
+			tie_spec = {"partner": TAKEOVER_COUNSEL_ROLES}
 	if want_name != "":
 		for r: Dictionary in residents:
 			if String(r.get("name", "")) == want_name:
