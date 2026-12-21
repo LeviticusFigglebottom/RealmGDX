@@ -305,6 +305,20 @@ void generate_world(World& w) {
         s.yield[GOOD_TOOL] = FX_ONE;
         s.yield[GOOD_CLOTH] = fx_add(F(6, 10), fx_mul(F(5, 10), res[RES_PASTURE]));
         s.yield[GOOD_LUXURY] = FX_ONE;
+        // v2: poor land feeds fewer people, not hungrier ones. A field or pasture under 0.9 keeps three quarters of
+        // the shortfall as land (fewer hands it can hold, `land_f`), so each farmer brings in nearly a fair harvest and a
+        // cold, dry or rough town is small and sparse instead of starving down over the centuries (docs/WORLD_VITALITY.md,
+        // run F). The quarter left in the yield still makes a poor harvest, a drought and a famine bite harder there.
+        fx land_f = FX_ONE;
+        if (P.gen_v2) {
+            const fx fair = F(9, 10);
+            for (int g : {(int)GOOD_STAPLE, (int)GOOD_FARE}) {
+                if (s.yield[g] >= fair) continue;
+                const fx short_by = fx_sub(fair, s.yield[g]);
+                if (g == GOOD_STAPLE) land_f = fx_max(F(35, 100), fx_div(s.yield[g], fair));
+                s.yield[g] = fx_sub(fair, fx_mul(short_by, F(1, 4)));
+            }
+        }
         // Founding reason: the strongest local draw.
         static const TagId reason_of[NUM_RES] = {FR_FIELDS, FR_PASTURE, FR_WOODS, FR_QUARRY, FR_MINE, FR_HARBOUR};
         fx bestr = -1; s.founding_reason = FR_FIELDS;
@@ -322,11 +336,19 @@ void generate_world(World& w) {
         s.tier = (u8)tier;
         // v2: hamlets are 6-15 households (data/structures/settlements.json hamlet households), not 15-30.
         u32 pop = P.gen_v2 && tier == 0 ? (u32)r.range(28, 70) : (u32)r.range((i32)pop_lo[tier], (i32)pop_hi[tier]);
+        if (land_f != FX_ONE) pop = std::max<u32>(28, (u32)fx_floor(fx_mul(fx_from_int((i32)pop), land_f)));
         // Households of 2-7 members: a head, maybe a spouse, children; trades by local yields.
         fxl gw[NUM_GOODS] = {fxl_mul(fxl_from_int(52), s.yield[GOOD_STAPLE]), fxl_mul(fxl_from_int(14), s.yield[GOOD_FARE]),
                              fxl_mul(fxl_from_int(6), s.yield[GOOD_FUEL]), fxl_mul(fxl_from_int(5), s.yield[GOOD_BUILD]),
                              fxl_mul(fxl_from_int(7), s.yield[GOOD_METAL]), fxl_from_int(4), fxl_mul(fxl_from_int(4), s.yield[GOOD_CLOTH]),
                              fxl_from_int(1 + (i32)tier)};
+        if (P.gen_v2) {
+            // v2: poor land takes more hands, not fewer. A field or flock that yields under 1 draws households in
+            // inverse proportion (52 / yield), so a cold or dry town lives on its land with few crafts, instead of
+            // starting short of food and starving down over the centuries (docs/WORLD_VITALITY.md, run F).
+            if (s.yield[GOOD_STAPLE] < FX_ONE) gw[GOOD_STAPLE] = fxl_div(fxl_from_int(52), fx_max(F(1, 4), s.yield[GOOD_STAPLE]));
+            if (s.yield[GOOD_FARE] < FX_ONE) gw[GOOD_FARE] = fxl_div(fxl_from_int(14), fx_max(F(1, 4), s.yield[GOOD_FARE]));
+        }
         u32 made = 0;
         while (made < pop) {
             RngCursor hr(w.R, s.id, Stream::WG_SiteFounding, (u64)s.next_household_slot);
