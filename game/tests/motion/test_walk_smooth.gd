@@ -1,0 +1,507 @@
+extends SceneTree
+## Lane prod-motion (owner, 12-21: "as they would take a step forward, it would pause and glitch them forward a few
+## steps ... blip forward and backwards"): every walking system, measured on the frames that are drawn.
+##   godot --headless --path game --script res://tests/motion/test_walk_smooth.gd [-- only=crowds,actor,horse,hamlet fps=30,60,144]
+## The test starts itself again once per frame rate (`--fixed-fps`, so the engine's own physics ticks and interpolation
+## run as they do in play) and gates what those runs print. MotionProbe says what a fault is. Sections:
+##   PLANTED  a made-up walker that stutters, one that steps back and one that skates are each caught, a smooth one is not
+##   crowds   the outlying settlements' people (SettlementCrowd), Belorgard's (ValleyResidents) and the road's
+##            (RoadTraffic) under the real AiDirector, their clock following a sky that runs at the game's own day
+##            length; a viewer on foot among them, then one galloping through
+##   actor    a RigActor on the physics tick: starts, walks, turns, stops
+##   horse    a horse walked to a gallop with a rider up
+##   hamlet   the hamlet scene's residents, every tier
+##   load     crowds again with frames of 4 to 90 ms mixed (no fixed rate: the director is stepped by hand)
+
+const Probe := preload("res://tools/motion/motion_probe.gd")
+const D := preload("res://world/region/region_design.gd")
+const BANDS := {"0-6 m": Vector2(0, 6), "6-18 m": Vector2(6, 18), "18-33 m": Vector2(18, 33), "33-60 m": Vector2(33, 60), "60-125 m": Vector2(60, 125)}
+const FPS: Array[int] = [30, 60, 144]
+const SELF := "res://tests/motion/test_walk_smooth.gd"
+
+var _passed := 0
+var _failed := 0
+var _probe: Node = null
+
+
+class FakeRegion extends RefCounted:
+	var design: RegionDesign = null
+
+
+class FakeWorld extends Node3D:
+	var region: Object = null
+	var players: Array = []
+	var culture_id := &"hearthfolk"
+
+	func ground_y_at(x: float, z: float) -> float:
+		var reg := region as FakeRegion
+		return reg.design.sample_height(x, z) if reg != null and reg.design != null else 0.0
+
+
+class Viewer extends Node3D:
+	var crouched := false
+	var sprint := false
+	var velocity := Vector3.ZERO
+	var slot := 0
+	var face_yaw := 0.0
+
+
+## The sky's clock at the game's default pace (AtmosphereRig: a day in 30 real minutes).
+class SkyClock extends RefCounted:
+	var hour := 7.0
+	var day_length_min := 30.0
+
+	func get_hour() -> float:
+		return hour
+
+	func get_day() -> int:
+		return 0
+
+
+class FakeValley extends Node:
+	var session: Object = null
+	var atmosphere_rig: Object = null
+
+
+class Flat extends HorseTerrain:
+	func ground_y(_x: float, _z: float) -> float:
+		return 0.0
+
+	func water_y(_p: Vector3) -> float:
+		return -INF
+
+	func on_road(_x: float, _z: float) -> bool:
+		return false
+
+	func inside(_x: float, _z: float) -> bool:
+		return true
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	_run.call_deferred()
+
+
+func _gate(id: String, cond: bool, detail: String) -> void:
+	if cond:
+		_passed += 1
+	else:
+		_failed += 1
+	print("  [%s] %s -- %s" % ["PASS" if cond else "FAIL", id, detail])
+
+
+func _run() -> void:
+	var only := PackedStringArray()
+	var fps := PackedStringArray()
+	var child := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			only = a.get_slice("=", 1).split(",")
+		elif a.begins_with("fps="):
+			fps = a.get_slice("=", 1).split(",")
+		elif a.begins_with("child="):
+			child = a.get_slice("=", 1)
+	if child != "":
+		await _child(child, fps[0] if not fps.is_empty() else "60")
+		quit(0)
+		return
+	print("== test_walk_smooth ==")
+	_planted()
+	if only.is_empty():
+		only = PackedStringArray(["crowds", "actor", "horse", "hamlet", "load"])
+	for sec: String in only:
+		var rates := fps
+		if rates.is_empty():
+			rates = PackedStringArray(["60"]) if sec == "load" else PackedStringArray(["30", "60", "144"])
+		for r: String in rates:
+			_spawn(sec, r)
+	print("== test_walk_smooth: %d passed, %d failed ==" % [_passed, _failed])
+	quit(mini(_failed, 100))
+
+
+func _spawn(sec: String, rate: String) -> void:
+	var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://")])
+	if sec != "load":
+		args.append_array(["--fixed-fps", rate])
+	args.append_array(["--script", SELF, "--", "child=" + sec, "fps=" + rate])
+	var out: Array = []
+	var t0 := Time.get_ticks_msec()
+	OS.execute(OS.get_executable_path(), args, out, true)
+	var text := "" if out.is_empty() else String(out[0])
+	var n := 0
+	print(" -- %s at %s fps (%.0f s)" % [sec, rate, (Time.get_ticks_msec() - t0) / 1000.0])
+	for l: String in text.split("\n"):
+		if l.begins_with("ROW "):
+			n += 1
+			_judge(sec, rate, JSON.parse_string(l.substr(4)) as Dictionary)
+		elif l.contains("SCRIPT ERROR") or l.begins_with("NOTE") or l.contains("Parse Error"):
+			print("    " + l.strip_edges())
+	if text.contains("SCRIPT ERROR"):
+		_gate("%s@%s errors" % [sec, rate], false, "a script error in the run")
+	if n == 0:
+		_gate("%s@%s rows" % [sec, rate], false, "no measurement came back: %s" % text.right(600))
+
+
+func _judge(sec: String, rate: String, r: Dictionary) -> void:
+	print("    " + Probe.line(r))
+	for f: Variant in (r.get("faults", []) as Array):
+		print("        " + str(f))
+	if int(r["walk_frames"]) == 0:
+		if bool(r.get("must_walk", false)):
+			_gate("%s@%s %s" % [sec, rate, r["name"]], false, "nobody walked")
+		return
+	var id := "%s@%s %s" % [sec, rate, r["name"]]
+	_gate(id + " blips", int(r["lurch"]) == 0 and int(r["back"]) == 0 and int(r["pop"]) == 0,
+		"forward blips %d, backward steps %d, pops %d, worst jump %.3f m" % [int(r["lurch"]), int(r["back"]), int(r["pop"]), float(r["worst_jump_m"])])
+	_gate(id + " pauses", float(r["longest_stall_s"]) <= 0.1, "longest pause in mid walk %.2f s, %d frames" % [float(r["longest_stall_s"]), int(r["stall"])])
+	_gate(id + " stride", absf(float(r["match"]) - 1.0) <= 0.08, "covers %.2f m for each metre the legs walk" % float(r["match"]))
+	if bool(r.get("feet", true)):
+		_gate(id + " feet", float(r["slide"]) <= float(r.get("slide_max", 0.25)) and int(r["foot_pop"]) == 0,
+			"the standing foot moves at %.2f of the body's speed, %d frames a foot jumps" % [float(r["slide"]), int(r["foot_pop"])])
+
+
+# ------------------------------------------------------------------ planted faults
+
+func _fake(kind: String) -> Dictionary:
+	var tr := Probe.Track.new()
+	tr.name = kind
+	var x := 0.0
+	var shown := 0.0
+	for i in 360:
+		x += 1.44 / 60.0
+		match kind:
+			"half-second clock":
+				shown = shown if i % 30 != 0 else x
+			"step back":
+				shown = x - (0.03 if i % 50 < 2 else 0.0)
+			_:
+				shown = x
+		var ph := x / 0.7
+		var plant := floorf(ph) * 0.7 + 0.35
+		var other := lerpf(plant - 0.7, plant + 0.7, ph - floorf(ph))
+		var foot := shown if kind == "skating" else plant
+		var down := Vector3(foot, 0.08, 0)
+		var up := Vector3(other, 0.2, 0)
+		var right := int(floorf(ph)) % 2 == 0
+		Probe.push(tr, 1.0 / 60.0, i / 60.0, Vector3(shown, 0, 0), Vector3(shown, 0.8, 0), down if right else up, up if right else down, 0.0, 1.44, 5.0)
+	return Probe.analyse(tr)
+
+
+func _planted() -> void:
+	var good := _fake("smooth")
+	_gate("PLANTED smooth", int(good["lurch"]) + int(good["back"]) + int(good["stall"]) + int(good["pop"]) == 0 and float(good["slide"]) < 0.1 and int(good["foot_pop"]) == 0 and absf(float(good["match"]) - 1.0) < 0.02,
+		Probe.line(good))
+	var clock := _fake("half-second clock")
+	_gate("PLANTED clock stutter caught", int(clock["lurch"]) >= 8 and float(clock["longest_stall_s"]) > 0.4, Probe.line(clock))
+	var back := _fake("step back")
+	_gate("PLANTED backward blip caught", int(back["back"]) >= 5, Probe.line(back))
+	var skate := _fake("skating")
+	_gate("PLANTED skating caught", float(skate["slide"]) > 0.9, Probe.line(skate))
+
+
+# ------------------------------------------------------------------ the measuring runs
+
+func _child(sec: String, rate: String) -> void:
+	_probe = Probe.new()
+	_probe.set("on", false)
+	root.add_child(_probe)
+	match sec:
+		"crowds":
+			await _crowds(false)
+		"load":
+			await _crowds(true)
+		"actor":
+			await _actor()
+		"horse":
+			await _horse()
+		"hamlet":
+			await _hamlet()
+	print("NOTE %s at %s fps done, engine physics %d/s, interpolation %s" % [sec, rate, Engine.physics_ticks_per_second, str(physics_interpolation)])
+
+
+func _row(r: Dictionary, more := {}) -> void:
+	r.merge(more, true)
+	for k: Variant in r.keys():
+		if r[k] is float and not is_finite(r[k]):
+			r[k] = 0.0
+	print("ROW " + JSON.stringify(r))
+
+
+func _rows(label: String, tracks: Array, more := {}) -> void:
+	for b: String in BANDS:
+		var rows: Array = []
+		var faults: Array = []
+		for tr: Variant in tracks:
+			var q := Probe.analyse(tr, 0, BANDS[b])
+			if int(q["frames"]) > 0:
+				rows.append(q)
+				for f: Variant in q["faults"]:
+					if faults.size() < 4:
+						faults.append(String(q["name"]) + ": " + str(f))
+		if rows.is_empty():
+			continue
+		var t := Probe.total("%s %s" % [label, b], rows)
+		t["faults"] = faults
+		_row(t, more)
+
+
+## The people of the settlements, of Belorgard and of the roads. `ragged`: frames of every length, stepped by hand.
+func _crowds(ragged: bool) -> void:
+	var bel := ValleyLandscapeBuilder.new()
+	bel.prepare(1)
+	var design := RegionDesign.new()
+	design.setup(bel, 1, D.make_plan(1, [], 0, {}), true)
+	var w := FakeWorld.new()
+	var reg := FakeRegion.new()
+	reg.design = design
+	w.region = reg
+	root.add_child(w)
+	var v := Viewer.new()
+	w.add_child(v)
+	w.players = [v]
+	var fv := FakeValley.new()
+	var sky := SkyClock.new()
+	fv.atmosphere_rig = sky
+	root.add_child(fv)
+	var d := AiDirector.new()
+	root.add_child(d)
+	d.setup(fv, w, {"world_seed": 1, "visuals": true, "threaded_rigs": false, "ai_wildlife": false, "ai_yard": false, "ai_settlement_animals": false})
+	var rec: Dictionary = design.settlement_recs[0]
+	for r0: Dictionary in design.settlement_recs:
+		if (r0["buildings"] as Array).size() > (rec["buildings"] as Array).size():
+			rec = r0
+	var c: Vector2 = rec["pos"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var frame := func(sample: bool) -> float:
+		var dt := root.get_process_delta_time()
+		if ragged:
+			dt = [0.004, 0.011, 0.016, 0.02, 0.034, 0.05, 0.09][rng.randi() % 7]
+		if dt <= 0.0:
+			dt = 1.0 / 60.0
+		sky.hour = fposmod(sky.hour + dt * 24.0 / (sky.day_length_min * 60.0), 24.0)
+		d.tick(dt)
+		if sample:
+			_probe.set("on", true)
+			_probe.call(&"_process", dt)
+			_probe.set("on", false)
+		return dt
+	var at := func(p: Vector2) -> void:
+		v.position = Vector3(p.x, w.ground_y_at(p.x, p.y), p.y)
+	# ---- a settlement: the hour with the most people on the street
+	at.call(c)
+	for _i in 5:
+		await process_frame
+		frame.call(false)
+	var sc := d.settlements
+	var best := 7.0
+	var most := -1
+	for q in range(5 * 6, 21 * 6):
+		var n := 0
+		for r: Dictionary in sc.roster_at(float(q) * 10.0):
+			if String(r["phase"]) == "walk":
+				n += 1
+		if n > most:
+			most = n
+			best = float(q) / 6.0
+	print("NOTE settlement %s, %d residents, most on the street at %.2f h (%d walking)" % [String(rec["id"]), int(sc.counts["agents"]), best, most])
+	sky.hour = best - 0.05
+	await _warm(frame, 150)
+	var by := {}
+	_watch_new(sc.drawn_agents(), by, v, "settle ")
+	var t := 0.0
+	while t < 9.0:
+		await process_frame
+		t += float(frame.call(true))
+		_watch_new(sc.drawn_agents(), by, v, "settle ")
+	_rows("settlement on foot", by.values(), {"must_walk": false})
+	# ---- the same street from a gallop, 9.6 m/s through the middle
+	(_probe.get("tracks") as Array).clear()
+	by.clear()
+	sky.hour = best - 0.05
+	at.call(c + Vector2(-60, 4))
+	await _warm(frame, 150)
+	var x := -60.0
+	while x < 60.0:
+		await process_frame
+		_watch_new(sc.drawn_agents(), by, v, "settle ")
+		x += 9.6 * float(frame.call(true))
+		at.call(c + Vector2(x, 4))
+	_rows("settlement at a gallop", by.values())
+	# ---- Belorgard's own people, at the hour they go to work
+	(_probe.get("tracks") as Array).clear()
+	by.clear()
+	at.call(Vector2(0, 7))
+	sky.hour = 6.9
+	await _warm(frame, 200)
+	t = 0.0
+	while t < 22.0:
+		await process_frame
+		_watch_new(d.residents.agents, by, v, "")
+		t += float(frame.call(true))
+	_rows("Belorgard on foot", by.values(), {"must_walk": false})
+	# ---- the road: ride beside the nearest group
+	(_probe.get("tracks") as Array).clear()
+	by.clear()
+	var g0: RoadTraffic.Group = null
+	for g: RoadTraffic.Group in d.traffic.groups:
+		if g.moving and not g.is_cart and g.stop_i < 0 and (g0 == null or g.people > g0.people):
+			g0 = g
+	if g0 != null:
+		var off := Vector2(7, 5)
+		for _i in 200:
+			await process_frame
+			at.call(Vector2(g0.pos.x, g0.pos.z) + off)
+			frame.call(false)
+		t = 0.0
+		var p0 := Vector2(g0.pos.x, g0.pos.z)
+		while t < 9.0:
+			await process_frame
+			at.call(p0 + off + Vector2(t, 0))
+			for g: RoadTraffic.Group in d.traffic.groups:
+				for i in g.rigs.size():
+					var rig: CrowdRig = g.rigs[i]
+					if g.drawn and not by.has(rig):
+						var an: RigAnimator = g.anims[i]
+						by[rig] = _probe.call(&"watch", "%s %d" % [g.id, i], rig, func() -> float: return an.speed, {"dist": func() -> float: return _flat_d(rig, v)})
+			t += float(frame.call(true))
+		_rows("road people", by.values())
+	d.teardown()
+
+
+func _warm(frame: Callable, n: int) -> void:
+	for _i in n:
+		await process_frame
+		frame.call(false)
+
+
+func _watch_new(agents: Array, by: Dictionary, v: Node3D, pre: String) -> void:
+	for a: Variant in agents:
+		if a.rig == null or by.has(a.rig):
+			continue
+		var ag: Variant = a
+		var rig: CrowdRig = a.rig
+		by[rig] = _probe.call(&"watch", pre + String(a.key), rig, func() -> float: return ag.speed_now, {"dist": func() -> float: return _flat_d(rig, v)})
+
+
+static func _flat_d(a: Node3D, b: Node3D) -> float:
+	return Vector2(a.global_position.x - b.global_position.x, a.global_position.z - b.global_position.z).length()
+
+
+func _floor() -> void:
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(400, 2, 400)
+	cs.shape = bs
+	cs.position.y = -1.0
+	sb.add_child(cs)
+	root.add_child(sb)
+
+
+func _body(seed_n: int, age := "adult") -> RigActor:
+	var lk := NpcAssembler.look_for({person_seed = seed_n, lineage_seed = 3, culture = &"hearthfolk", role = &"commoner", wealth = &"common",
+		sex = &"m", age_band = StringName(age)}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "off"})
+	var a := RigActor.new()
+	root.add_child(a)
+	a.setup(NpcAssembler.build_rig_desc(lk), ResourceLoader.load("res://rig/styles/default.tres") as RigStyle, RigBake.material(), null, &"", seed_n)
+	return a
+
+
+## A physical walker: off, along, round a corner, stop, off again, run.
+func _actor() -> void:
+	_floor()
+	var a := _body(11)
+	a.global_position = Vector3(0, 0.02, 0)
+	for _i in 60:
+		await process_frame
+	var tr: Variant = _probe.call(&"watch", "a walker on the physics tick", a.rig, func() -> float: return a.anim.speed, {"dist": func() -> float: return 3.0})
+	_probe.set("on", true)
+	for leg: Array in [[2.5, Vector3(0, 0, 0.5), 0.0], [2.0, Vector3(0.5, 0, 0), PI * 0.5], [0.8, Vector3.ZERO, PI * 0.5], [2.0, Vector3(0, 0, -0.5), PI]]:
+		var t := 0.0
+		a.command(&"move", {dir = leg[1], sprint = false})
+		a.command(&"look", {yaw = leg[2], rate = 10.0})
+		while t < float(leg[0]):
+			await process_frame
+			t += root.get_process_delta_time()
+	_probe.set("on", false)
+	_row(Probe.total("RigActor walk", [Probe.analyse(tr)]), {"must_walk": true, "faults": Probe.analyse(tr)["faults"]})
+
+
+func _horse() -> void:
+	_floor()
+	var hb := HorseBody.new()
+	root.add_child(hb)
+	hb.setup("bramble", Flat.new(), true)
+	hb.mode = &"idle"
+	hb.place(Vector3.ZERO, 0.0)
+	var a := _body(11)
+	a.global_position = Vector3(-1.0, 0.02, 0)
+	for _i in 30:
+		await process_frame
+	a.carrier = hb
+	a.anim.ride = true
+	hb.rider = a
+	hb.mode = &"ridden"
+	for _i in 40:
+		await process_frame          # up in the saddle
+	var th: Variant = _probe.call(&"watch", "the horse", null, func() -> float: return absf(hb.speed), {"body": hb, "dist": func() -> float: return 4.0})
+	var tr: Variant = _probe.call(&"watch", "her rider", a.rig, func() -> float: return absf(hb.speed), {"dist": func() -> float: return 4.0})
+	_probe.set("on", true)
+	for leg: Array in [[3.0, Vector3(0, 0, 1), false, true], [3.0, Vector3(0, 0, 1), false, false], [5.0, Vector3(0.3, 0, 1).normalized(), true, false], [3.0, Vector3.ZERO, false, false]]:
+		var t := 0.0
+		while t < float(leg[0]):
+			a.move_dir = leg[1]
+			a.sprint = leg[2]
+			a.want_crouch = leg[3]
+			hb.stamina = 100.0
+			await process_frame
+			t += root.get_process_delta_time()
+	_probe.set("on", false)
+	for q: Array in [["horse", th], ["rider", tr]]:
+		_row(Probe.total(q[0], [Probe.analyse(q[1])]), {"must_walk": true, "feet": false, "faults": Probe.analyse(q[1])["faults"]})
+
+
+func _hamlet() -> void:
+	var h: Node = load("res://scenes/hamlet/hamlet_demo.tscn").instantiate()
+	h.set(&"live_clock", true)
+	root.add_child(h)
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 120000:
+		var nv: Variant = h.get("npc_actors")
+		if nv is Array and not (nv as Array).is_empty() and h.get("player_actor") != null:
+			break
+		await process_frame
+	var npcs: Array = h.get("npc_actors")
+	var player: RigActor = h.get("player_actor")
+	if npcs.is_empty() or player == null:
+		return
+	# the time of day with the most of them on the way, and the player set down in the middle of those
+	var best_t := 0.3
+	var most := -1
+	for q in 96:
+		var n := 0
+		for a: HamletNpcActor in npcs:
+			var p0: Vector3 = HamletSchedule.sample_at(a.schedule_plan, q / 96.0).pos
+			var p1: Vector3 = HamletSchedule.sample_at(a.schedule_plan, fposmod(q / 96.0 + 1.0 / HamletSchedule.DAY_SECONDS, 1.0)).pos
+			if p0.distance_to(p1) > 6.0:
+				n += 1
+		if n > most:
+			most = n
+			best_t = q / 96.0
+	for a: HamletNpcActor in npcs:
+		a.set_day_time(best_t)
+		a.reset_physics_interpolation()
+	print("NOTE hamlet: %d residents, %d walking at day %.2f; day rate %.5f" % [npcs.size(), most, best_t, (npcs[0] as HamletNpcActor).day_rate])
+	for _i in 40:
+		await process_frame
+	var tracks: Array = []
+	for a: HamletNpcActor in npcs:
+		tracks.append(_probe.call(&"watch", String(a.name), a.rig, func() -> float: return a.anim.speed, {"dist": func() -> float: return _flat_d(a, player)}))
+	_probe.set("on", true)
+	var t := 0.0
+	while t < 10.0:
+		await process_frame
+		t += root.get_process_delta_time()
+	_probe.set("on", false)
+	_rows("hamlet", tracks)

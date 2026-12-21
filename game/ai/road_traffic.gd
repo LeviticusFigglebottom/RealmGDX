@@ -14,6 +14,7 @@ extends Node3D
 ## camp until the camp is cleared; the deepwood trail is cut 40 m short of the wolf den; roads start 30 m from the
 ## market cross so a cart never drives through the square.
 
+const WALK_MOST := 2.0           # m/s: the briskest a road person walks to get back to their place in the group
 const TOWN_START_M := 30.0
 const ROAD_END_MARGIN_M := 12.0
 const TIER_A_M := 40.0
@@ -59,12 +60,16 @@ class Group extends RefCounted:
 	var yaw := 0.0
 	var moving := true
 	var drawn := false
+	var fresh := true          # not drawn a moment ago: its people stand where the group is
 	var slow := 1.0            # 1 = full speed, 0 = stopped for a player
 	var s_offset := 0.0        # distance lost to slowing for players
 	var aside := 0.0
 	var rigs: Array[CrowdRig] = []
 	var anims: Array[RigAnimator] = []
 	var looks: Array[NpcLook] = []
+	var at := PackedVector2Array()      # where each person is drawn, how they move and which way they face: they walk
+	var vel := PackedVector2Array()     # to their place in the group on their own legs, they are not carried there
+	var face := PackedFloat32Array()
 	var near_last := false
 	var dist := INF
 	var t := 0.0
@@ -696,6 +701,7 @@ func _set_drawn(g: Group, on: bool) -> void:
 	if g.drawn == on:
 		return
 	g.drawn = on
+	g.fresh = true
 	for rig: CrowdRig in g.rigs:
 		rig.visible = on
 
@@ -704,7 +710,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 	var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
 	var right := Vector3(fwd.z, 0.0, -fwd.x)
 	g.pose_accum += dt
-	var do_pose := g.dist <= TIER_A_M or g.pose_accum >= 0.1
+	var do_pose := g.pose_accum >= ValleyResidents.pose_step(g.dist, true)
 	var pdt := g.pose_accum
 	if do_pose:
 		g.pose_accum = 0.0
@@ -723,7 +729,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			off = fwd * (-1.1 * float(i)) + right * (0.5 * float(i % 2))
 		var p := g.pos + off
 		var yaw := g.yaw
-		var walk := g.speed * g.slow
+		var pace := Vector2(fwd.x, fwd.z) * (g.speed * g.slow if g.stop_i < 0 else 0.0)
 		var stop_pose: StringName = &""
 		if blend > 0.0:
 			var spots: Array = stop["spots"]
@@ -731,26 +737,36 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			var sp: Vector3 = spot["pos"]
 			if i >= spots.size():
 				sp += Vector3(0.7, 0.0, 0.5)
-			var leg := sp - p
 			if blend >= 0.999:
 				yaw = float(spot["yaw"])
-				walk = 0.0
 				var poses: Array = (STOP_KINDS[String(stop["kind"])] as Dictionary)["poses"]
 				stop_pose = poses[i % poses.size()]
-			else:
-				var leaving := g.stop_t > g.stop_dwell * 0.5
-				var to_yaw := atan2(-leg.x, -leg.z) if leaving else atan2(leg.x, leg.z)
-				yaw = lerp_angle(g.yaw, to_yaw, clampf(blend * 4.0, 0.0, 1.0)) if not leaving else lerp_angle(g.yaw, to_yaw, clampf(blend * 4.0, 0.0, 1.0))
-				walk = clampf(leg.length() / STOP_BLEND_S * 1.5, 0.5, 1.4)
 			p = p.lerp(sp, blend)
-		p.y = _ground(p.x, p.z)
+		if g.at.size() <= i:
+			g.at.append(Vector2(p.x, p.z))
+			g.vel.append(pace)
+			g.face.append(yaw)
+		var here := g.at[i]
+		var to := Vector2(p.x, p.z) - here
+		if to.length() > 8.0 or g.fresh:
+			here = Vector2(p.x, p.z)            # just come into sight, or the group was set elsewhere
+			g.vel[i] = pace
+			g.face[i] = yaw
+		elif dt > 0.0:
+			g.vel[i] = g.vel[i].move_toward((pace + to * 2.5).limit_length(WALK_MOST), 4.0 * dt)
+			here += g.vel[i] * dt
+			var v := g.vel[i]
+			g.face[i] = PathWalk.turn(g.face[i], atan2(v.x, v.y) if v.length() > 0.25 else yaw, dt)
+		g.at[i] = here
+		var walk := g.vel[i].length() if g.vel[i].length() > 0.04 else 0.0
+		p = Vector3(here.x, _ground(here.x, here.y), here.y)
 		rig.position = p
-		rig.rotation.y = yaw
+		rig.rotation.y = g.face[i]
 		rig.set_casts_shadow(shadow and i == 0)
 		if do_pose:
 			var anim := g.anims[i]
 			anim.speed = walk
-			anim.local_vel = Vector3(0.0, 0.0, walk)
+			anim.local_vel = Vector3(g.vel[i].x, 0.0, g.vel[i].y).rotated(Vector3.UP, -g.face[i])
 			anim.on_floor = true
 			var pose := anim.evaluate(pdt)
 			pose = NpcAssembler.apply_posture(pose, g.looks[i], false, 7.0)
@@ -761,6 +777,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 			elif g.type == "pilgrim" and night:
 				ResidentPoses.apply(pose, &"lantern", g.t)
 			rig.set_pose(pose)
+	g.fresh = false
 
 
 func _person_role(g: Group) -> StringName:
@@ -808,8 +825,11 @@ func _build_people(g: Group) -> void:
 		elif g.type == "pilgrim" and i == 0:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"staff"))
 		g.rigs.append(rig)
-		g.anims.append(RigAnimator.new(_style))
+		g.anims.append(RigAnimator.new(_style).fit(rig))
 		g.looks.append(got["look"] as NpcLook)
+		g.anims[-1].walk = WalkStyle.of(g.looks[-1], g.id * 4 + i)
+		if g.type == "traveller" and i == 0:
+			g.anims[-1].load_k = 0.7            # his sack
 
 
 ## A greeting when a player passes a walker (spec 3.4), through the gate under the walker's own name.

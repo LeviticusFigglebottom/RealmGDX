@@ -112,6 +112,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 		residents = ValleyResidents.new()
 		residents.name = "ValleyResidents"
 		add_child(residents)
+		residents.mood_of = _mood_of
 		residents.setup(world, clock, places, nav, table, gate, common)
 	if bool(opts.get("ai_traffic", true)):
 		traffic = RoadTraffic.new()
@@ -210,7 +211,8 @@ func _read_sky_clock() -> Dictionary:
 		var h := float((rig as Object).call(&"get_hour"))
 		if (rig as Object).has_method(&"get_day"):
 			day = int((rig as Object).call(&"get_day"))
-		return {"minute": h * 60.0, "day": day}
+		var len_v: Variant = (rig as Object).get(&"day_length_min")      # real minutes a day: the pace walks are timed at
+		return {"minute": h * 60.0, "day": day, "rate": 1440.0 / maxf(float(len_v), 0.01) if len_v != null else 0.0}
 	if rig is Object and is_instance_valid(rig) and (rig as Object).has_method(&"get_rig_telemetry"):
 		var tel: Dictionary = (rig as Object).call(&"get_rig_telemetry") as Dictionary
 		if tel.has("hour"):
@@ -221,6 +223,16 @@ func _read_sky_clock() -> Dictionary:
 	if hour < 0.0:
 		return {}
 	return {"minute": hour * 60.0 + minute, "day": day}
+
+
+func _mood_of(key: String) -> int:
+	var ses: Variant = valley.get(&"session") if valley != null and is_instance_valid(valley) else null
+	var deeds: Variant = (ses as Object).get(&"deeds") if ses is Object and is_instance_valid(ses) else null
+	var store: Variant = (deeds as Object).get(&"store") if deeds is Object and is_instance_valid(deeds) else null
+	if not (store is PersonStore):
+		return 0
+	var id := (store as PersonStore).person_by_key(StringName(key))
+	return int(((store as PersonStore).persons.get(id, {}) as Dictionary).get("mood", 0)) if id != 0 else 0
 
 
 func teardown() -> void:

@@ -95,8 +95,13 @@ var ride_gait := &"halt"      # the mount's gait: halt | walk | trot | canter | 
 var ride_phase := 0.0         # her stride, 0..1 per full stride (both diagonals / all four feet)
 var ride_turn := 0.0          # her yaw rate, rad/s (+ = turning left): the rider leans into the bend
 
+# ---- the walk (lane prod-motion): how this person goes, WalkStyle's numbers; empty = a grown, easy walker ----
+var walk := {}
+var load_k := 0.0             # 0..1 how heavy what they carry is: shorter steps, bent under it
+
 # ---- state ----
 var phase := 0.0
+var leg_w := 0.0              # 0 standing legs .. 1 legs that step (the feet are placed on the ground, VoxelRig.walk_legs)
 var t := 0.0
 var gait_w := 0.0             # 0 standing .. 1 moving (smoothed)
 var run_w := 0.0
@@ -284,6 +289,61 @@ func reset_death() -> void:
 	_limp.clear()
 
 
+const WALK_STRIDE := 1.17          # metres a full stride (two steps) = this x sqrt(speed x leg)
+const LEG_OF_HIPS := 0.86          # the leg, hip joint to ankle, against the hips' height at rest
+const WALK_DUTY := 0.6             # share of the stride a foot stands, walking ...
+const RUN_DUTY := 0.36             # ... and running
+var _stride_m := 0.0               # metres the body travels in one full stride of the phase, now
+
+
+## Measures the body this animates (the length of its legs): call it once, when the two are put together.
+func fit(rig: VoxelRig) -> RigAnimator:
+	leg_k = rig.leg_k
+	hips_rest = (rig.rest[&"hips"] as Vector3).y
+	return self
+
+
+## Where each foot is in its step, for VoxelRig.walk_legs: "step_r" / "step_l" = (metres before the hip, metres off the
+## ground, degrees the toe points down), "step_w" = (how far the legs step, the way of travel in the body's frame x, z).
+## A foot that stands goes back under the body exactly as fast as the body goes on, so it stays where it was set down.
+func _step_legs(p: Dictionary, dead: bool) -> void:
+	for k: StringName in [&"step_r", &"step_l", &"step_w"]:
+		p.erase(k)                        # (a cross-fade brings the last pose's along)
+	var w := leg_w * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 - yield_w)
+	if dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED]):
+		w = 0.0
+	if w < 0.002:
+		return
+	var way := Vector2(local_vel.x, local_vel.z)
+	way = way.normalized() if way.length() > 0.05 else Vector2(0.0, 1.0)
+	var u := fposmod((phase - PI * 0.5) / TAU, 1.0)       # the right foot is set down at phase PI / 2
+	p[&"step_r"] = _foot_at(u)
+	p[&"step_l"] = _foot_at(fposmod(u + 0.5, 1.0))
+	p[&"step_w"] = Vector3(w, way.x, way.y)
+
+
+func _foot_at(u: float) -> Vector3:
+	var duty := lerpf(WALK_DUTY, RUN_DUTY, run_w)
+	var d := _stride_m * duty                               # what the standing foot covers under the body
+	var amp := clampf(d / 0.7, 0.0, 1.2)
+	var heel := (0.075 + 0.07 * run_w) * amp
+	var lift := lerpf(0.05 + 0.02 * amp, 0.17, run_w) * float(walk.get("lift", 1.0)) * (1.0 - 0.3 * load_k)
+	var toe_up := 13.0 * amp * (1.0 - run_w)
+	var toe_off := lerpf(34.0, 52.0, run_w) * amp
+	if u < duty:
+		var k := u / duty
+		var off := smoothstep(0.62, 1.0, k)
+		return Vector3(d * (0.5 - k), heel * off * off, -toe_up * (1.0 - smoothstep(0.0, 0.18, k)) + toe_off * off)
+	var q := (u - duty) / (1.0 - duty)
+	var m := -d * (1.0 - duty) / duty                       # it leaves the ground, and comes to it, at the ground's own speed
+	var q2 := q * q
+	var q3 := q2 * q
+	var z := (2.0 * q3 - 3.0 * q2 + 1.0) * (-d * 0.5) + (q3 - 2.0 * q2 + q) * m + (-2.0 * q3 + 3.0 * q2) * (d * 0.5) + (q3 - q2) * m
+	var up := sin(PI * q)
+	var y := heel * (1.0 - q) * (1.0 - q) + lift * up * up + 0.2 * run_w * amp * pow(sin(PI * minf(1.0, q * 1.35)), 2.0) * (1.0 - q)
+	return Vector3(z, y, lerpf(toe_off, -toe_up, smoothstep(0.0, 0.85, q)))
+
+
 func evaluate(dt: float) -> Dictionary:
 	t += dt
 	var dead := fsm != null and fsm.is_down()
@@ -350,7 +410,8 @@ func evaluate(dt: float) -> Dictionary:
 	# Soles on the ground (VoxelRig.plant_feet) wherever both feet are meant to stand: not walking, in the air,
 	# rolling, astride, sitting, getting on or off, or falling dead (those place their own feet).
 	var standing := 0.0 if (dead or _mclip != &"" or (fsm != null and fsm.state in [ActionFSM.State.DODGE, ActionFSM.State.DOWNED, ActionFSM.State.YIELDED])) else 1.0
-	standing *= (1.0 - gait_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 if plant_on else 0.0)
+	_step_legs(p, dead)
+	standing *= (1.0 - leg_w) * (1.0 - sit_w) * (1.0 - air_w) * (1.0 - ride_w) * (1.0 - authored_w) * (1.0 if plant_on else 0.0)
 	plant_w = standing if dt <= 0.0 else lerpf(plant_w, standing, 1.0 - exp(-16.0 * dt))
 	if plant_w > 0.001:
 		# How far the body may sink onto its legs: a little, but deep in a heavy two-handed blow or a spear's lunge.
@@ -380,9 +441,15 @@ func _base(dt: float) -> Dictionary:
 		land_k = clampf(maxf(-vy / 6.0, landing_impact), 0.3, 1.0)
 	_was_floor = on_floor
 	land_t = maxf(0.0, land_t - dt)
-	var stride := lerpf(g.g(&"walk_stride", 0.95), g.g(&"run_stride", 1.7), run_w)
+	# A walk's stride grows with the root of the speed and the leg (people quicken their steps and lengthen them
+	# alike); a run's is the style's.
+	var leg_m := hips_rest * LEG_OF_HIPS
+	var stride := lerpf(WALK_STRIDE * sqrt(maxf(eff, 0.12) * leg_m) * float(walk.get("stride", 1.0)) * (1.0 - 0.12 * load_k),
+		g.g(&"run_stride", 1.7) * leg_m / 0.75, run_w)
 	if crouch_w > 0.5:
-		stride = g.g(&"crouch_stride", 0.6)
+		stride = minf(stride, g.g(&"crouch_stride", 0.6))
+	_stride_m = stride * (clampf(speed / eff, 0.0, 1.0) if eff > 0.01 else 0.0)
+	leg_w = move_toward(leg_w, smoothstep(0.04, 0.3, eff), dt * 6.0)
 	var dphase := eff * dt / maxf(stride, 0.1) * TAU
 	if dt > 0.0:
 		foot_plant_pulse = foot_plant_pulse * exp(-14.0 * dt)
@@ -422,9 +489,9 @@ func _base(dt: float) -> Dictionary:
 	var c := cos(phase)
 	var leg := lerpf(g.g(&"leg_swing", 30.0), g.g(&"run_leg_swing", 50.0), run_w) * w
 	var knee := lerpf(g.g(&"knee", 45.0), g.g(&"run_knee", 85.0), run_w) * w
-	var arm := lerpf(g.g(&"arm_swing", 24.0), g.g(&"run_arm_swing", 42.0), run_w) * w
+	var arm := lerpf(g.g(&"arm_swing", 24.0) * float(walk.get("arm", 1.0)) * (1.0 - 0.5 * load_k), g.g(&"run_arm_swing", 42.0), run_w) * w
 	var elbow := lerpf(g.g(&"elbow", -18.0), g.g(&"run_elbow", -75.0), run_w) * w
-	var bob := lerpf(g.g(&"bob", 0.7), g.g(&"run_bob", 1.3), run_w) * w
+	var bob := lerpf(g.g(&"bob", 0.7) * float(walk.get("bounce", 1.0)), g.g(&"run_bob", 1.3), run_w) * w
 	var cw := 1.0 - crouch_w * 0.45
 	# Walking backwards or sideways: the swing turns with the direction of travel.
 	var mv := Vector2(local_vel.x, local_vel.z)
@@ -453,9 +520,11 @@ func _base(dt: float) -> Dictionary:
 	var s_elbow_r := sin(phase - 0.65)
 	var s_elbow_l := sin(phase + PI - 0.65)
 	var hip_yaw := g.g(&"hip_yaw", 7.0) * s * w
-	var hip_roll := g.g(&"hip_roll", 4.0) * s * w
-	var pelvis_y := bob * 0.55 * (cos(2.0 * phase - 0.35) - 1.0) * S
-	var pelvis_x := -s * 0.28 * S * w * (1.0 - run_w * 0.35)
+	# The hip drops on the side whose foot is in the air; the trunk leans a little over the one that stands.
+	var sway := float(walk.get("sway", 1.0)) * (1.0 + 0.6 * load_k)
+	var hip_roll := g.g(&"hip_roll", 4.0) * c * w * sway
+	var pelvis_y := bob * 0.55 * (cos(2.0 * phase - 0.35) - 1.0) * S - 0.018 * w
+	var pelvis_x := c * 0.34 * S * w * (1.0 - run_w * 0.35) * sway      # over the standing foot (right leg forward at sin 1, in the air at cos 1)
 	var gait := {
 		&"upper_leg_r": Vector3(ul_r, 0.0, -leg * 0.5 * s * side),
 		&"upper_leg_l": Vector3(ul_l, 0.0, leg * 0.5 * s * side),
@@ -470,7 +539,10 @@ func _base(dt: float) -> Dictionary:
 		&"hand_r": Vector3(arm * 0.14 * s_elbow_r * fwd, 0.0, 0.0),
 		&"hand_l": Vector3(arm * 0.14 * s_elbow_l * fwd, 0.0, 0.0),
 		&"hips": Vector3(3.0 * run_w * fwd * w, hip_yaw, hip_roll + rad_to_deg(move_bank_rad) * 0.25 * (1.0 - sit_w)),
-		&"torso": Vector3(g.g(&"run_lean", 14.0) * run_w * fwd, -g.g(&"torso_twist", 6.0) * s * w - hip_yaw, -hip_roll * 0.8),
+		&"torso": Vector3(g.g(&"run_lean", 14.0) * run_w * fwd + (float(walk.get("lean", 1.5)) + 7.0 * load_k) * w * (1.0 - run_w) * fwd,
+			-g.g(&"torso_twist", 6.0) * float(walk.get("arm", 1.0)) * s * w - hip_yaw, -hip_roll * 0.8),
+		&"head": Vector3(float(walk.get("head", 0.0)) * w - (float(walk.get("lean", 1.5)) + 5.0 * load_k) * 0.6 * w * (1.0 - run_w),
+			g.g(&"torso_twist", 6.0) * float(walk.get("arm", 1.0)) * s * w * 0.8, hip_roll * 0.2),
 		&"hips_offset": Vector3(pelvis_x, pelvis_y, 0.0),
 	}
 	var stand := _scaled_pose(&"crouch", crouch_w)
@@ -1596,7 +1668,7 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik" or b == &"plant" or b == &"feet" or b == &"step" or b == &"step_r" or b == &"step_l" or b == &"step_w":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v

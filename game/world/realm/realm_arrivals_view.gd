@@ -15,8 +15,6 @@ const NODE_NAME := "RealmArrivals"
 const WALK_SPEED := 1.4
 const REFRESH_S := 0.5
 const TALK_REACH_M := 3.2
-const ARRIVE_M := 0.25
-const POSE_FAR_M := 45.0
 const DRAW_M := 180.0
 ## A walker whose stay began less than this many game minutes ago walks in from the road; later, it is placed.
 const WALK_IN_WINDOW_MIN := 90
@@ -35,6 +33,10 @@ class Walker extends RefCounted:
 	var look: NpcLook = null
 	var t := 0.0
 	var walking := false
+	var walk: PathWalk = null
+	var walk_from := 0            # path_i when `walk` set out
+	var stand_yaw := NAN
+	var pose_accum := 0.0
 
 
 var host: Node = null
@@ -247,6 +249,7 @@ func _road_in(road_id: String) -> PackedVector2Array:
 func _leave(w: Walker) -> void:
 	w.leaving = true
 	w.at_stand = false
+	w.walk = null
 	var road_path := _road_in(String(w.spec.get("road", "")))
 	if road_path.size() < 2 or String(w.spec.role) == "toll_keeper":
 		w.path = PackedVector2Array()
@@ -268,25 +271,20 @@ func _move(w: Walker, dt: float) -> void:
 	if w.path_i >= w.path.size():
 		if not w.leaving and not w.at_stand:
 			w.at_stand = true
-			w.yaw = _face_yaw(w.spec, Vector2(w.pos.x, w.pos.z))
+			w.stand_yaw = _face_yaw(w.spec, Vector2(w.pos.x, w.pos.z))
+		if not is_nan(w.stand_yaw) and w.at_stand:
+			w.yaw = PathWalk.turn(w.yaw, w.stand_yaw, dt, 4.0)
 		return
-	var step := WALK_SPEED * dt
-	while step > 0.0 and w.path_i < w.path.size():
-		var tgt := w.path[w.path_i]
-		var here := Vector2(w.pos.x, w.pos.z)
-		var d := tgt - here
-		var l := d.length()
-		if l <= maxf(step, ARRIVE_M):
-			w.pos = Vector3(tgt.x, 0.0, tgt.y)
-			step -= l
-			w.path_i += 1
-		else:
-			var n := d / l
-			w.pos = Vector3(here.x + n.x * step, 0.0, here.y + n.y * step)
-			w.yaw = atan2(n.x, n.y)
-			step = 0.0
-		w.walking = true
-	w.pos.y = _ground(w.pos.x, w.pos.z)
+	if w.walk == null:
+		w.walk = PathWalk.new()
+		w.walk.start(w.path.slice(w.path_i), Vector2(w.pos.x, w.pos.z))
+		w.walk_from = w.path_i
+	var going := w.walk.step(dt, WALK_SPEED)
+	w.path_i = mini(w.walk_from + w.walk.next, w.path.size()) if going else w.path.size()
+	w.walking = going
+	if w.walk.dir != Vector2.ZERO:
+		w.yaw = PathWalk.turn(w.yaw, atan2(w.walk.dir.x, w.walk.dir.y), dt)
+	w.pos = Vector3(w.walk.pos.x, _ground(w.walk.pos.x, w.walk.pos.y), w.walk.pos.y)
 
 
 func _face_yaw(spec: Dictionary, at: Vector2) -> float:
@@ -339,13 +337,16 @@ func _draw(w: Walker, dt: float, pp: Variant) -> void:
 		return
 	w.rig.position = w.pos
 	w.rig.rotation.y = w.yaw
-	if pp != null and (pp as Vector3).distance_to(w.pos) > POSE_FAR_M and int(w.t * 10.0) % 3 != 0:
+	w.pose_accum += dt
+	if pp != null and w.pose_accum < ValleyResidents.pose_step((pp as Vector3).distance_to(w.pos), w.walking):
 		return
-	var spd := WALK_SPEED if w.walking else 0.0
+	var pdt := w.pose_accum
+	w.pose_accum = 0.0
+	var spd := w.walk.speed if w.walking and w.walk != null else 0.0
 	w.anim.speed = spd
 	w.anim.local_vel = Vector3(0.0, 0.0, spd)
 	w.anim.on_floor = true
-	var pose := w.anim.evaluate(dt)
+	var pose := w.anim.evaluate(pdt)
 	if w.look != null:
 		pose = NpcAssembler.apply_posture(pose, w.look, false, 7.0)
 	if not w.walking:
@@ -386,7 +387,8 @@ func _build(w: Walker) -> void:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"sack"))
 	w.rig = rig
 	w.look = got["look"] as NpcLook
-	w.anim = RigAnimator.new(_style)
+	w.anim = RigAnimator.new(_style).fit(rig)
+	w.anim.walk = WalkStyle.of(got["look"] as NpcLook, int(w.spec.get("seed", 1)), -40.0 if String(w.spec.role) == "refugee" else 0.0)
 	w.anim.on_floor = true
 	w.anim.ready = false
 

@@ -71,6 +71,7 @@ var traits := {}              # personality (lower-case trait -> -1..1), for def
 var config := {}              # knob values (CombatData.knob_defaults() merged with overrides)
 var deeds: CombatDeeds        # shared per Bubble (the host sets it); a private one otherwise
 var standalone := true        # ticks itself in _physics_process; a host sets false and ticks in order
+var between_ticks := true     # moved on the physics tick: drawn between two ticks (TickSmooth); false: its owner moves it every frame
 var handlers := {}            # op -> Callable(actor, cmd): ops other systems add (cast, dig, build_piece...)
 var dead := false
 var downed_t := -1.0          # seconds downed (-1 = not downed)
@@ -206,8 +207,7 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
-	anim.leg_k = rig.leg_k
-	anim.hips_rest = (rig.rest[&"hips"] as Vector3).y
+	anim.fit(rig)
 	fsm.state_changed.connect(_on_fsm_state)
 	anim.event.connect(_on_anim_beat)
 	hit_dealt.connect(func(i: Dictionary) -> void: emit_anim_event(&"contact", {result = i.get("result", &"hit"),
@@ -282,6 +282,11 @@ func _build_hurtboxes() -> void:
 		hb.set_meta(&"bone", b)
 		(rig.bones[b] as Node3D).add_child(hb)
 		_hurt_rids.append(hb.get_rid())
+
+
+func _enter_tree() -> void:
+	if between_ticks:
+		TickSmooth.ask(self)
 
 
 func _physics_process(delta: float) -> void:
