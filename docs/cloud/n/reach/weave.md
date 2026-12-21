@@ -43,10 +43,10 @@ water merged). One new node, `ValleyWeave` (`game/scenes/valley/n/valley_weave.g
   quarried stone to the builders, rent/till/sow, buy and row a skiff (exertion, remark), horse and war saddle
   (remark), court and wed while building (spouse at the Flagon), the builders finish, the family moves in (toast,
   notice, the door greeting), harvest and eat your own grain, the shop stocked with it (remarks), the remark log's
-  bounds; save -> title -> Continue keeps it. Result line `N_WEAVE_E2E_SUMMARY`.
+  bounds; save -> title -> Continue keeps it. `N_WEAVE_E2E_SUMMARY: passed=51 failed=0 total=51` (~4 min headless).
 - `game/scenes/valley/n/tests/test_n_weave_unit.gd`: data, `blend_exertion`, `pick_kind`, three simulated days, and
   planted faults (a kind twice a day, lines too close, over the day's cap, an empty line, a forgetful picker) that
-  `check_log` catches.
+  `check_log` catches. `N_WEAVE_UNIT_SUMMARY: passed=34 failed=0`.
 
 ## Still missing
 
