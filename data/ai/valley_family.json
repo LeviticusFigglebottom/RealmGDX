@@ -42,8 +42,8 @@
   },
   "pets": {
     "strays": [
-      {"pet_id": "hound", "species": "hound", "name": "Patch", "label": "a stray hound", "offset": [5.5, -3.0]},
-      {"pet_id": "cat", "species": "cat", "name": "Sooty", "label": "a stray cat", "offset": [3.0, 5.0]}
+      {"pet_id": "hound", "species": "hound", "name": "Patch", "label": "a stray hound", "offset": [3.0, -9.0]},
+      {"pet_id": "cat", "species": "cat", "name": "Sooty", "label": "a stray cat", "offset": [3.0, 9.0]}
     ],
     "feed_cost_cp": 2,
     "follow_m": 2.2,

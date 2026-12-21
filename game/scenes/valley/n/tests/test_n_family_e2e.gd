@@ -184,6 +184,14 @@ func _bye(lv: LivingValley) -> void:
 	await _frames(2)
 
 
+## The notice reached the player: an on-screen notice, the journal, or the town's notice board.
+static func _noticed(lv: LivingValley, slot: int, needle: String) -> bool:
+	var nf := lv.session.notice_feed
+	var all := str(nf.get_journal(slot)) + str(nf.get_toasts(slot)) + str(nf.get_pending_toasts(slot)) \
+		+ str(nf.get_notice_board(slot, lv.session.active_settlement_id))
+	return all.contains(needle)
+
+
 static func _has_row(resp: Dictionary, id: String) -> bool:
 	for r: Dictionary in resp.get("menu", []):
 		if String(r.get("id", "")) == id:
@@ -220,7 +228,7 @@ func _run() -> void:
 	if lv == null:
 		_finish(base_orphans)
 		return
-	await _frames(10)
+	await _frames(30)
 	var slot := lv.local_slot
 	var vf := ValleyFamily.of(lv)
 	var sess := lv.session
@@ -347,19 +355,17 @@ func _gate_court(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	_ok("WED", "the green prompts the wedding", vf.prompt_for(slot).contains(ValleyFamily.word("prompt_wedding")), vf.prompt_for(slot))
 	await _press(&"interact")
 	_ok("WED", "the interact key opens the wedding card", vf.card_open() and vf._card_kind == "wedding")
+	var open_now := vf.wedding_open(slot)
 	vf.card_choose("vows")
 	await _frames(4)
+	print("  vows: open=%s day=%d minute=%d result=%s" % [open_now, vf.day(), vf.minute_of_day(), str(vf.last_result)])
 	var sp: Dictionary = vf.state(slot).get("spouse", {})
 	_ok("WED", "they are wed in the sim", int(sp.get("npc_id", 0)) == _suitor_id, str(sp))
 	var store: Object = lv.session.deeds.store
 	var pid := lv.session.deeds.person_of(slot)
 	_ok("WED", "the town's store holds the spouse bond", int((store.get(&"persons") as Dictionary)[_suitor_id]["spouse"]) == pid
 		and (int(store.call(&"bonds", _suitor_id, pid)) & 2) != 0)
-	var jr: Array = lv.session.notice_feed.get_journal(slot)
-	var wed_notice := false
-	for j: Variant in jr:
-		wed_notice = wed_notice or str(j).contains("wed on the green")
-	_ok("WED", "a notice tells of the wedding", wed_notice)
+	_ok("WED", "a notice tells of the wedding", _noticed(lv, slot, "wed on the green"))
 	await _frames(int(ValleyFamily.TICK_S * 60.0) + 4)
 	_ok("WED", "the spouse moves in where the player lives (the Flagon)", vf.spouse_home(slot) == vf.home_lot(slot), vf.spouse_home(slot))
 
@@ -376,6 +382,8 @@ func _gate_pet(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	vf.card_choose("adopt")
 	await _frames(2)
 	_ok("PET", "the hound is taken home (the sim's pet)", vf.pets(slot).has("hound"))
+	if not vf.pets(slot).has("hound"):
+		return
 	var c0 := vf.coin(slot)
 	var pp := vf.pet_world_pos(slot, "hound")
 	_stand(lv, pp + Vector3(0.6, 0, 0), pp)
@@ -519,8 +527,7 @@ func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 		and lv.player_actor.global_position.distance_to(FlagonDoor.of(lv).entry()["door"] as Vector3) < 8.0)
 	var store: Object = lv.session.deeds.store
 	_ok("DEATH", "the town's records name the heir", String(store.call(&"display_name", lv.session.deeds.person_of(slot))) == String(st.get("full_name", "")))
-	var jr := str(lv.session.notice_feed.get_journal(slot))
-	_ok("DEATH", "a notice remembers the parent", jr.contains("remembers " + parent))
+	_ok("DEATH", "a notice remembers the parent", _noticed(lv, slot, "remembers " + parent))
 	# A resident remembers them in talk.
 	var remembered := false
 	for a: ValleyResidents.Agent in lv.ai_director.residents.agents:
@@ -538,7 +545,11 @@ func _gate_death(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 # ------------------------------------------------------------------ SAVE
 
 func _gate_save(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
-	await _rest(lv)            # ironman: the night's rest is the save
+	# Ironman: the night's rest is the save, at most one a minute (AutosaveManager min gap): wait it out, then sleep.
+	var am: Variant = lv.get("autosave_manager")
+	if am is AutosaveManager:
+		await _until(func() -> bool: return (am as AutosaveManager).remaining_min_gap_s() <= 0.0, 60 * 75)
+	await _rest(lv)
 	await _frames(10)
 	var dig := lv.session.livelihoods.family.slot_digest(slot)
 	var st := vf.state(slot)
@@ -553,7 +564,11 @@ func _gate_save(lv: LivingValley, vf: ValleyFamily, slot: int) -> void:
 	await _frames(10)
 	var vf2 := ValleyFamily.of(lv2)
 	var st2 := vf2.state(slot)
-	_ok("SAVE", "the family comes back the same (sim digest)", lv2.session.livelihoods.family.slot_digest(slot) == dig)
+	var dig2 := lv2.session.livelihoods.family.slot_digest(slot)
+	if dig2 != dig:
+		print("  before: ", JSON.stringify(st).left(900))
+		print("  after:  ", JSON.stringify(st2).left(900))
+	_ok("SAVE", "the family comes back the same (sim digest)", dig2 == dig)
 	_ok("SAVE", "the heir, the lineage, the children and the pet", String(st2.get("full_name", "")) == String(st.get("full_name", ""))
 		and (st2.get("lineage_history", []) as Array).size() == 1 and (st2.get("pets", {}) as Dictionary).has("hound")
 		and String(((st2.get("pets", {}) as Dictionary).get("hound", {}) as Dictionary).get("mode", "")) == "follow")

@@ -125,12 +125,12 @@ func day() -> int:
 	return int(s.chronicle.call(&"get_tick")) / 1440
 
 
+## The valley's hour as its people live it (the residents' clock, which follows the living clock); else the sky's.
 func minute_of_day() -> int:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).clock != null:
 		return (ai as AiDirector).clock.minute_of_day()
-	var s := _session()
-	return posmod(int(s.chronicle.call(&"get_tick")), 1440) if s != null and s.chronicle != null else 720
+	return FlagonDoor.valley_minute_of_day(host)
 
 
 func _seed() -> int:
@@ -236,8 +236,8 @@ func _name_lineage(slot: int) -> void:
 	if bool(st.get("named_from_person", false)):
 		return
 	var full := String(store.call(&"display_name", pid)).strip_edges()
-	if full == "" or full == "someone":
-		return
+	if full == "" or full == "someone" or full.left(1) != full.left(1).to_upper():
+		return   # no character name yet ("a stranger"): keep the stand-in
 	var parts := full.split(" ", false)
 	st["given_name"] = parts[0]
 	st["surname"] = parts[parts.size() - 1] if parts.size() > 1 else String(st["surname"])
@@ -330,6 +330,7 @@ func _physics_process(dt: float) -> void:
 		if from >= 0 and d > from:
 			on_new_day(slot, d)
 	_keep_spouse_home(slot)
+	_name_lineage(slot)
 	_sync_prompt()
 
 
@@ -586,6 +587,13 @@ func _remembrance(slot: int, npc: int, resp: Dictionary) -> void:
 	resp["lines"] = ls
 	remarks.append({"who": npc, "text": text})
 	last_remark = text
+
+
+static func has_menu_row(resp: Dictionary, id: String) -> bool:
+	for r: Variant in (resp.get("menu", []) as Array):
+		if String((r as Dictionary).get("id", "")) == id:
+			return true
+	return false
 
 
 func _first(npc: int) -> String:
