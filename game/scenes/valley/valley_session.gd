@@ -667,6 +667,7 @@ func _register_session_subsystems() -> void:
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
+	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
@@ -2259,6 +2260,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		surfaces.market.price_mult_bp[tid] = mult_bp
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
+	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 
 
 ## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
@@ -2859,6 +2861,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
 	WarBandSave.begin_load(self)  # P5 war band
+	ValleySiege.state_of(self).begin_staged_load()  # the walked town's siege
 	ValleyExtendedSave.begin_load(self)
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 

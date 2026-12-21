@@ -303,7 +303,7 @@ func _run() -> void:
 	var paid1 := int(b.state(slot).get("wages_paid", 0))
 	_ok("WAGES", "at the next dawn the band's wages (18 a day) come out of the one purse", wb.today() > day0 and paid1 - paid0 == 18 * (wb.today() - day0)
 		and c1 - s.surfaces.coin_of(slot) >= paid1 - paid0, "days %d paid %d purse %d -> %d" % [wb.today() - day0, paid1 - paid0, c1, s.surfaces.coin_of(slot)])
-	_ok("WAGES", "the band's panel shows the daily bill", wb.hud_text(slot).contains("Wages 18"), wb.hud_text(slot).split("\n")[1] if wb.hud_text(slot).contains("\n") else wb.hud_text(slot))
+	_ok("WAGES", "the band's panel shows the daily bill", wb.hud_text(slot).split("\n")[0].contains("Wages 18"), wb.hud_text(slot).split("\n")[0])
 
 	# ---- BATTLE: march with the levy, the world runs on until the host meets the enemy.
 	_stand(lv, yard + Vector3(1.0, 0.0, 0.0), PI)

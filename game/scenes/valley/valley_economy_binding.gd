@@ -188,7 +188,7 @@ func market_state() -> Dictionary:
 		"licence": "Valley Charter · %s" % sname,
 		"is_market_day": true,
 		"is_fence": false,
-		"closed": false,
+		"closed": session.surfaces != null and session.surfaces.market_closed_reason != "",
 		"merchant_coin": int(sm.get("merchant_coin", 0)),
 		"goods": goods,
 	}, true)

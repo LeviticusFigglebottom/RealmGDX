@@ -1672,6 +1672,7 @@ func _process(dt: float) -> void:
 
 	_tick_live_combat(dt)
 	ValleyWarBand.of(self).frame(dt)  # P5 war band: the band's bodies, orders and fights (game/combat/warband)
+	ValleySiege.of(self).frame(dt)  # a Chronicle siege of the walked town: camp, shortage, the four answers
 	if ai_director != null and is_instance_valid(ai_director):
 		ai_director.tick(dt, _in_dungeon)
 	if not _in_dungeon:

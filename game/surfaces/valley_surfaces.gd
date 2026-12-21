@@ -89,6 +89,9 @@ var command_log: Array[Dictionary] = []
 var deeds_log: Array[Dictionary] = []
 
 ## Settlement market state (shared world state observed & mutated cleanly via commands).
+## A shut market (the walked town under siege, ValleySiege.apply_market): buy and sell are refused with this reason.
+## Not saved: re-derived from the siege at every Chronicle price sync.
+var market_closed_reason := ""
 var market: Dictionary = {
 	settlement_id = &"harrow_ford",
 	merchant_coin = 2000,
@@ -616,6 +619,8 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			return {ok = true}
 
 		&"buy":
+			if market_closed_reason != "" and str(a.get("market", "")) == "":
+				return {ok = false, reason = market_closed_reason}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:
@@ -643,6 +648,8 @@ func _apply(cmd: GameCommand) -> Dictionary:
 			return {ok = true}
 
 		&"sell":
+			if market_closed_reason != "" and str(a.get("market", "")) == "":
+				return {ok = false, reason = market_closed_reason}
 			var good := StringName(str(a.get("good", a.get("item", ""))))
 			var qty := int(a.get("qty", 1))
 			if qty <= 0 or qty > MAX_QTY:

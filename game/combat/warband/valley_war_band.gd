@@ -1105,7 +1105,7 @@ func hud_text(slot: int) -> String:
 	var lines: Array = ["War band %d/%d  %s  Morale %s %d" % [int(s["members"]), int(s["cap"]), String(s["hud_order"]),
 		String(s["morale_state"]).capitalize(), int(s["morale"])]]
 	if int(s.get("wages_day", 0)) > 0 or int(s.get("owed", 0)) > 0:
-		lines.append("  Wages %d copper a day%s" % [int(s["wages_day"]), ("  OWED %d" % int(s["owed"])) if int(s["owed"]) > 0 else ""])
+		lines[0] = String(lines[0]) + "  Wages %d a day%s" % [int(s["wages_day"]), ("  OWED %d" % int(s["owed"])) if int(s["owed"]) > 0 else ""]
 	for e: Dictionary in s["list"]:
 		var tag := "down" if bool(e["down"]) else "%d/%d" % [ceili(float(e["hp"])), roundi(float(e["max_hp"]))]
 		if bool(s["routed"]) and not bool(e["down"]):
