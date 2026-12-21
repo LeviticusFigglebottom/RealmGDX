@@ -29,7 +29,7 @@
 ### §0.S3 Stage 3 Cloud Duet branch (live, updated 2026-12-21 ~16:28 UTC)
 | Branch / Target | Verified SHA | Status & Rules |
 | --- | --- | --- |
-| **`origin/claude/duet-stage3`** | **`3d5def6d`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
+| **`origin/claude/duet-stage3`** | **`3c3ee424`** (base `c4b48aeb (code 2ce45991)`) | Stage 3 code branch (pure GDScript / data / tests, ZERO `.dll`, ZERO `main`). Milestones done: C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19. Merge into `claude/overhaul-integration` after PC GPU screenshots. |
 
 ### §5.1.S3 Stage 3 queue status
 | Item | What | Status | SHA | PC action flags |
@@ -52,6 +52,7 @@
 | C16 | A living economy, on in New Journey | **DONE** | `64f531cf` | Merge gate: Windows chronicle DLL rebuild (324-knob schema). |
 | C17 | The v2 map holds the living stores | **DONE** | `f3cc296d` | - |
 | C18 | A player's first year as a soak cause; P6 and P10 audited | **DONE** | `3d5def6d` | - |
+| C19 | 60 days of the walked town | **DONE** | `3c3ee424` | - |
 
 **Remaining:**
 - Nothing: Stage 3 queue complete.
@@ -70,6 +71,7 @@
 
 - `WorldSetupModel` stays without a Ledger page on purpose: the title's New Journey wizard already does its job with its own code.
 - v2 map: 3 of 6 presets pass with the living stores (C17). Remaining before v2 becomes the default: cold presets (dark_age, frontier_colonies) lose people on v2's colder climates; shattered provinces' realm shares move too far after a burnt hamlet. Also `world_sites_test` has 10 v2 failures from before Stage 3 (worldgen lane).
+- Opinions of the player never fade (PersonStore rels have no decay). Asked the owner whether they should fade slowly; if yes: a weekly nudge toward 0 for edges not refreshed by new Info, in PeopleSim.nightly, with test_valley_vitality extended.
 
 ### §6.S3 Stage 3 milestone details & log
 - **C1 (`136b619e`):** New `game/ui/ledger/` (RealmLedgerHost window per slot, LedgerPage, LedgerCard, LedgerSpecs): 5 chapters, 22 pages bound to the 6 Wave-4 models, the 10 core RPG models and the 6 M12 hub models (66/66 sims; verbs from each card's action_details). Every verb calls the model, so it goes over the CommandBus for its slot. Ways in: `ValleyHUD.toggle_realm_ledger`, new `open_ledger` action (`\` key, 132 actions), and a Realm Ledger header button on the hub window (gamepad). 195 `ledger.*` en_ui keys; `l10n_lint` now also scans `game/ui/ledger`.
@@ -126,6 +128,9 @@
 - **C18 (`3d5def6d`):** `tools/world_vitality` gains a third small cause, a player's first year (join at year 5, kill the bandit captain, settle a feud, bring 200 grain, pay off a debt, leave at year 6) and the band `player_powerless`. New Journey's worlds: all 6 presets within every band; by year 100 the player's year changed who rules everywhere and moved 13-76% of the realm map, population 1-4%. VISION.md records the P6 audit (needs, hourly mood, traits and quirks choosing the evening, memory, rumours, opinion of the player, faces showing mood) and P10.
   - Verified on Linux: soak 6/6 with the player probe (docs/WORLD_VITALITY.md run D).
   - -
+- **C19 (`3c3ee424`):** `tests/world/test_valley_vitality.gd`: Belorgard's own PersonStore for 60 days with and without a petty theft on day 3. Moods stay in a living band and keep moving, memory stays within its caps while rumours travel, witnesses stay 6-10% colder toward the player two months on, the town's mood is unmoved. Found: opinions of the player never fade without a new deed (design call left to the owner).
+  - Verified on Linux: test_valley_vitality 5/5 (new, CI-registered).
+  - -
 
 - **2026-12-20 ~20:35 UTC:** C1 done: Realm Ledger, 22 pages over the panel models (`claude/duet-stage3` `136b619e`). All Linux gates green; [NEEDS PC GPU SCREENSHOTS].
 - **2026-12-20 ~22:30 UTC:** C2 done: 14 screens scrubbed, World Codex reachable from the title and hub in release builds (`claude/duet-stage3` `9a5e649b`). Also fixes C1's launcher boot check (131 -> 132 actions).
@@ -144,6 +149,7 @@
 - **2026-12-21 UTC:** C16 done: living economy on in New Journey (`64f531cf`), all 6 presets within every band including the new markets band. VISION.md section 2.1: the owner's cybernetic design rule.
 - **2026-12-21 UTC:** C17 done: the v2 map holds the living stores (`f3cc296d`), 3 of 6 presets (was 1).
 - **2026-12-21 UTC:** C18 done: the soak measures a player's first year (`3d5def6d`), 6/6. Next: a long-play soak of the walked valley's own layer.
+- **2026-12-21 UTC:** C19 done: 60 days of the walked town (`3c3ee424`).
 <!-- STAGE3:END -->
 
 ## 1. What Is Already Built & Wired (Do NOT Duplicate Finished Plumbing!)
