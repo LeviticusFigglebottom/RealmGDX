@@ -24,7 +24,7 @@
     "notice_k_decree": "Decree",
     "notice_k_tax": "Tax",
     "notice_k_prices": "At the stalls",
-    "notice_v_prices": "{good}: {now} cp (was {was} cp)",
+    "notice_v_prices": "{good}: {now|money} (was {was|money})",
     "grumble_raise": ["\"Another tax, and the harvest not in.\"", "\"They tax the salt now, and the bread after.\"", "\"Let the lord eat his own coin.\"", "\"Prices up again. Who orders this?\""],
     "grumble_lower": ["\"Cheaper at the stalls today, thank the realm.\"", "\"A lighter tax. Long may it last.\""],
     "levy_prompt": "Speak with the levy",

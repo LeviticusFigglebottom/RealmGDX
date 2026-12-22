@@ -52,7 +52,7 @@ static func cfg(section: String) -> Dictionary:
 
 static func word(key: String, args: Dictionary = {}) -> String:
 	var w: Variant = (live_cfg().get("words", {}) as Dictionary).get(key, key)
-	return String(w).format(args) if not (w is Array) else ""
+	return VoiceWords.fill(String(w), args) if not (w is Array) else ""
 
 
 static func find(p_host: Node) -> ValleyLordWorks:
