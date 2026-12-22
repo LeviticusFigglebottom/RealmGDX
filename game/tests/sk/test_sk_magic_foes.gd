@@ -18,6 +18,8 @@ extends SceneTree
 ##   MF4  the block key: the guard takes it for stamina (planted: with his back to it, it does not)
 ##   MF5  the attack key while he winds up: the spell breaks, its Will is spent, he is open (planted: a scratch breaks nothing)
 ##   MF6  he runs dry: no spell until his Will comes back (planted: a caster whose Will is topped up does not)
+##   MF8  with part "bodies" in the tree (SpellField): a ward raised between them takes his bolt (planted: once it is gone
+##        the bolt lands whole). Without that part it says NOTE and is not counted
 ##   MF7  he falls, and what he leaves is a staff
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_magic_foes.gd
 
@@ -138,6 +140,7 @@ func _run() -> void:
 	await _guards()
 	await _breaks()
 	await _dry()
+	await _warded()
 	await _falls()
 	await _end(j)
 
@@ -332,6 +335,31 @@ func _dry() -> void:
 	var again := await _until(func() -> bool: return int(c.stats.begun) > n1, 15.0, false, _heal)
 	_gate("MF6", never and ran and held and woke and again and pause > 5.0, "his Will runs dry; he casts nothing until it is back",
 		"%d spells in %.1f s, then none for %.1f s, then again; planted, topped up: %d spells and not dry" % [n1 - n0, took, pause, topped_casts])
+
+
+## The ward is laid by the bodies part's own strike (a written ward's recipe; the writing and the key are its tests').
+func _warded() -> void:
+	if not ResourceLoader.exists(FoeCaster.FIELD_PATH):
+		print("NOTE MF8 no SpellField in this tree: the ward is proven with a stand-in only (test_sk_magic_foes_keys FK8e, FK11d)")
+		return
+	f["hp"] = f["max_hp"]
+	var field: Object = (load(FoeCaster.FIELD_PATH) as Object).call(&"of", v)
+	var got: Array = []
+	for up: bool in [true, false]:
+		await _fresh()
+		await _next_bolt()
+		if up:
+			var p := v.player_actor.global_position
+			var d := (f["pos"] as Vector3) - p
+			d.y = 0.0
+			field.call(&"strike", v.local_slot, {"substance": "heat", "form": "ward", "modifiers": [], "counters": []}, p, p + d.normalized() * 1.0)
+		var hp0 := v.player_actor.hp
+		await _until(func() -> bool: return _bolt().is_empty(), 4.0)
+		got.append([bool(v.player_actor.last_hit.get("warded", false)), hp0 - v.player_actor.hp])
+		v.session.m9_spell_bridge._wards.clear()
+		await J.frames(self, 20)
+	_gate("MF8", got[0][0] and float(got[0][1]) < float(got[1][1]) * 0.7 and not got[1][0] and float(got[1][1]) > 0.0, "a ward between them takes his bolt; without it the bolt lands",
+		"[warded, lost] %s; planted, the ward gone: %s" % [str(got[0]), str(got[1])])
 
 
 func _falls() -> void:
