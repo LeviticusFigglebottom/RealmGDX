@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the Chronicle GDExtension DLL (Windows, MinGW) from WSL hymn:
-#   wsl -d hymn -- bash /mnt/c/Users/Aaron/Documents/GitHub/RealmGDX/chronicle/gdx/build.sh [template_debug|template_release]
+#   wsl -d hymn -- bash /mnt/c/Users/<user>/Documents/GitHub/RealmGDX/chronicle/gdx/build.sh [template_debug|template_release]
 # Uses a private workdir ~/realm/chronicle_gdx with its own copy of ~/realm/godot-cpp (copied once),
 # so the realm_voxel build (gdx/) is never touched. Output: chronicle/build/gdx/ and
 # spikes/chronicle_view/bin/.

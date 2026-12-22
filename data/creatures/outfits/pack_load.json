@@ -6,7 +6,7 @@
     {"name": "girth", "mat": "strap", "wrap": "torso", "s": [1.4, 2.4], "grow": 0.2, "sides": [2, 3, 4, 5, 6]},
     {"name": "pannier_l", "mat": "wicker", "bone": "body", "mirror": true, "dir": -90, "c": 0.5, "rings": [
       {"s": -26.2, "v": -1.4, "x": 6.4, "w": 2.1, "h": 4.6}, {"s": -24.4, "v": -1.4, "x": 6.3, "w": 2.1, "h": 4.7}, {"s": -18.2, "v": -1.4, "x": 5.9, "w": 1.6, "h": 4.0}]},
-    {"name": "lid_l", "mat": "sack", "bone": "body", "mirror": true, "dir": -90, "c": 0.7, "rings": [
+    {"name": "cover_l", "mat": "sack", "bone": "body", "mirror": true, "dir": -90, "c": 0.7, "rings": [
       {"s": -27.6, "v": -1.4, "x": 6.3, "w": 1.2, "h": 3.2}, {"s": -26.1, "v": -1.4, "x": 6.4, "w": 2.2, "h": 4.75}]},
     {"name": "roll", "mat": "sack", "bone": "body", "c": 0.9, "rings": [{"s": -5.8, "v": 27.8, "w": 1.7, "h": 1.6}, {"s": 3.4, "v": 27.8, "w": 1.7, "h": 1.6}]},
     {"name": "lash1", "mat": "strap", "wrap": "roll", "s": [-4.2, -3.6], "grow": 0.12},

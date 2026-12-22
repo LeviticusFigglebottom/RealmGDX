@@ -960,12 +960,12 @@ static func _unzip_buffer(v: Variant) -> Variant:
 	if not (v is Array) or (v as Array).size() != 3 or not (v[2] is PackedByteArray):
 		return v
 	var b: PackedByteArray = (v[2] as PackedByteArray).decompress(int(v[1]), FileAccess.COMPRESSION_ZSTD)
-	match int(v[0]):
-		TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
-		TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
-		TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
-		TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
-		TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
+	var which: int = int(v[0])
+	if which == TYPE_PACKED_VECTOR3_ARRAY: return b.to_vector3_array()
+	elif which == TYPE_PACKED_VECTOR2_ARRAY: return b.to_vector2_array()
+	elif which == TYPE_PACKED_COLOR_ARRAY: return b.to_color_array()
+	elif which == TYPE_PACKED_INT32_ARRAY: return b.to_int32_array()
+	elif which == TYPE_PACKED_FLOAT32_ARRAY: return b.to_float32_array()
 	return b
 
 

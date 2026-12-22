@@ -21,7 +21,7 @@ extends SceneTree
 ##      Forfeiture Docket (390 cp fine, 3 $i64 artifacts, 0 cp drift!)
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://livelihoods/polders/tools/capture_polders_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://livelihoods/polders/tools/capture_polders_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600

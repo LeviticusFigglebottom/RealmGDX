@@ -38,6 +38,14 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):               # only=site: the site dungeons, a line for each thing a level is made of
 			only = a.substr(5)
+	if only == "figures":
+		_figures(160)
+		quit()
+		return
+	if only == "ground":
+		await _ground()
+		quit()
+		return
 	if only == "site":
 		_sites(true)
 		quit()
@@ -76,7 +84,29 @@ func _run() -> void:
 					for i in mesh.get_surface_count():
 						parts.append(mesh.surface_get_arrays(i))
 		print("HASH person %d %s %s" % [s2, _md5(var_to_bytes(_plain(rd))), _md5(var_to_bytes(parts))])
+	_figures(160)
 	quit()
+
+
+## The drawn people whole, near mesh with the moving face: every culture, callings, ages, wealth.
+func _figures(count: int) -> void:
+	var cultures: Array = ["hearthfolk", "fjordfolk", "forgefolk", "hedgefolk", "canopy_kin", "steppe_riders", "wellfolk", "clanfolk", "imperial", "fenfolk"]
+	var roles: Array = [&"smith", &"baker", &"guard", &"priest", &"farmer", &"noble", &"miner", &"beggar", &"merchant", &"ruler", &"innkeeper", &"herder", &"woodcutter"]
+	var all := PackedInt32Array(range(RigParts.BONES.size()))
+	for i in count:
+		var who := {"person_seed": 9001 + i * 53, "sex": ["m", "f"][(i / 10) % 2], "age_band": [&"adult", &"adult", &"elder", &"youth", &"child", &"adult", &"elder"][i % 7],
+			"culture": StringName(cultures[i % 10]), "role": roles[i % 13], "wealth": [&"poor", &"common", &"wealthy", &"noble"][i % 4]}
+		if i % 11 == 0:
+			who["named"] = &"somebody"
+		var rd := NpcAssembler.build_rig_desc(NpcAssembler.look_for(who, {"culture": who["culture"]}))
+		var m := FigureModel.new()
+		if not m.sculpt.plan(rd):
+			print("HASH figure %d %s %s is not drawn" % [i, who["culture"], who["role"]])
+			continue
+		var spec := _md5(var_to_bytes(_plain(m.sculpt.spec)))
+		m.sculpt.sculpt()
+		var near := m.near_arrays(all)
+		print("HASH figure %d %s %s spec %s near %s face %s" % [i, who["culture"], who["role"], spec, _md5(var_to_bytes(near)), "moves" if m.face != null else "none"])
 
 
 func _sites(parts: bool) -> void:
@@ -95,3 +125,27 @@ func _sites(parts: bool) -> void:
 			if parts:
 				for k3: Variant in built:
 					print("HASH    %s %s" % [k3, _md5(var_to_bytes(_plain(built[k3])))])
+
+
+## The ground: every plant of the flora bank, and the cover and water of each tile of the home valley. (The terrain itself:
+## region_parity_digest.gd and tools/ci/shipped_cache_check.sh.)
+func _ground() -> void:
+	var bank: RefCounted = load("res://world/foliage/voxel_flora_bank.gd").new()
+	bank.call(&"start")
+	WorkerThreadPool.wait_for_group_task_completion(int(bank.get("_grp")))
+	var names: Array = bank.get("_names")
+	for i in names.size():
+		print("HASH plant %s %s" % [names[i], _md5(var_to_bytes(_plain((bank.get("_out") as Array)[i])))])
+	bank.set("_grp", -1)
+	var vw := ValleyWorld.new()
+	root.add_child(vw)
+	vw.build_valley(null, 0, {"region": false, "build_visuals": true, "build_dungeon": false, "build_nav": false, "seed": 1})
+	await process_frame
+	var ow: VoxelOverworld = vw.overworld
+	for what: StringName in [&"_cover_task", &"_water_task"]:
+		var n := VoxelTerrainField.TILES * VoxelTerrainField.TILES
+		var out: Array = []
+		out.resize(n)
+		for t in n:
+			ow.call(what, t, out)
+			print("HASH %s %d %s" % [what, t, _md5(var_to_bytes(_plain(out[t])))])

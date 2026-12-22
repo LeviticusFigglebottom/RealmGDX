@@ -207,6 +207,11 @@ func _run() -> void:
 	_drive(hb, 3.0, -X)
 	var back := hb.speed
 	_ok("GAIT", "back reins her in, then backs her", back < -0.5 and back >= -MountData.rf("rein_back", 0.8) - 0.01, "%.2f m/s" % back)
+	# The same direction by the forward key, the view turned round: she comes about and trots off that way.
+	for i in roundi(6.0 / DT):
+		hb._step(-X, false, false, DT, true, true)
+	_ok("GAIT", "forward behind her turns her round, never backs her", hb.speed > MountData.gait_speed(&"trot") - 0.05 and hb.forward().dot(-X) > 0.98,
+		"%.2f m/s, %.2f of the way round" % [hb.speed, hb.forward().dot(-X)])
 	hb.queue_free()
 
 	# ---- STAMINA

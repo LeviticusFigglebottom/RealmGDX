@@ -218,8 +218,8 @@ func border_strip(side: Vector2i) -> Array:
 	var o := Vector2i(N - APRON if side.x > 0 else 0, N - APRON if side.y > 0 else 0)
 	var size := Vector2i(N if side.x == 0 else APRON, N if side.y == 0 else APRON)
 	if d_h.is_empty():
-		var lo := Vector2i(o / 4)                          # 4 cells to a node; node DESIGN_APRON is cell 0
-		_window = Rect2i(lo, Vector2i(size / 4) + Vector2i.ONE * (DESIGN_APRON * 2 + 1))
+		var lo := Vector2i(int(o.x / 4.0), int(o.y / 4.0))                          # 4 cells to a node; node DESIGN_APRON is cell 0
+		_window = Rect2i(lo, Vector2i(int(size.x / 4.0), int(size.y / 4.0)) + Vector2i.ONE * (DESIGN_APRON * 2 + 1))
 		_build_design_grids()
 		if is_instance_valid(native):
 			_native_setup()

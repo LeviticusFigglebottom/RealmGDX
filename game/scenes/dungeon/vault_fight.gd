@@ -139,6 +139,22 @@ func setup(p_dungeon: Node3D, vault_seed: int, build_visuals: bool) -> Dictionar
 	return summary
 
 
+## The weapon's own pace and parry window, as in the valley (data/combat/profiles.json): the Vault's hero fought on the bare
+## clips, where a great axe was as quick as a sword.
+func _tune(hero: RigActor) -> void:
+	var sl := int(dungeon.get(&"local_slot"))
+	var lo := fight_loadout(sl)
+	if lo == null or hero.fsm == null:
+		return
+	var key := CombatProfiles.held_key(fight_archetype(sl), String(lo.get_active_moveset().get("weapon_id", "")))
+	if not CombatProfiles.has_archetype(key):
+		return
+	CombatProfiles.bind(hero.fsm, key, &"fp" if fight_profile(sl) == "fp" else &"tp")
+	if not hero.parry_judge.is_valid():
+		hero.parry_judge = func() -> bool: return hero._block_t <= CombatProfiles.parry_window_sec(CombatProfiles.held_key(fight_archetype(sl),
+				String(fight_loadout(sl).get_active_moveset().get("weapon_id", ""))), fight_profile(sl), hero.stance)
+
+
 ## The hero's strike ticks go to DungeonFight (as the valley's do). Bows and staves do not strike.
 func _bind_strike() -> void:
 	var hero: Variant = dungeon.get(&"vault_hero")
@@ -498,6 +514,8 @@ func _process(dt: float) -> void:
 		var hero: Variant = dungeon.get(&"vault_hero")
 		if hero is RigActor and is_instance_valid(hero) and not (hero as RigActor).strike_host.is_valid():
 			_bind_strike()                     # (a host freed under it, or the hero mounted after the fight)
+		if hero is RigActor and is_instance_valid(hero):
+			_tune(hero)
 	_mount_feel()
 	var rs := rows()
 	bestiary.tick_combat(0.0 if frozen else dt, rs, frozen)

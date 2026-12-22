@@ -160,6 +160,7 @@ func bind_session(p_session: ValleySession) -> void:
 	_known_tick = _tick()
 	_event_cursor = _event_count()
 	_jobs.clear()
+	_quest_places.clear()
 
 
 ## Binds the sky clock. With `sync_hour` the rig's hour is set to the Chronicle's time of day (unless the rig holds
@@ -332,11 +333,7 @@ func _run_job(job: StringName) -> void:
 				session._sync_market_prices_from_chronicle(session.active_settlement_id)
 		&"quests":
 			if session != null and session.quest_director != null:
-				var qd := session.quest_director
-				var was := qd.skip_settled_closed
-				qd.skip_settled_closed = true
-				qd.sync(session.chronicle, session.quest_log, 0)
-				qd.skip_settled_closed = was
+				_sync_quests()
 		&"map":
 			if session != null and session.valley_map != null:
 				session.valley_map.sync_from_chronicle(session.chronicle, session.structure_states)
@@ -351,6 +348,32 @@ func _run_job(job: StringName) -> void:
 	var us := Time.get_ticks_usec() - us0
 	_job_max_usec[job] = maxi(int(_job_max_usec.get(job, 0)), us)
 	_job_total_usec[job] = int(_job_total_usec.get(job, 0)) + us
+
+
+var _quest_places: Array[int] = []      # places whose quests the day's job has still to word
+var _quest_ctx := {}
+const QUESTS_FRAME_USEC := 4000
+
+## The day's quests, a few places a frame: the realm's 700 worded at once were a frame of 2 s and more every morning.
+func _sync_quests() -> void:
+	var qd := session.quest_director
+	var was := qd.skip_settled_closed
+	qd.skip_settled_closed = true
+	var us0 := Time.get_ticks_usec()
+	if _quest_places.is_empty():
+		_quest_places = qd.situation_places(session.chronicle)
+		_quest_ctx = qd.world_context(session.chronicle)
+		if _quest_places.is_empty():
+			qd.sync(session.chronicle, session.quest_log, 0)
+	while not _quest_places.is_empty():
+		qd.sync(session.chronicle, session.quest_log, _quest_places.pop_front(), _quest_ctx)
+		if Time.get_ticks_usec() - us0 > QUESTS_FRAME_USEC:
+			break
+	qd.skip_settled_closed = was
+	if _quest_places.is_empty():
+		_quest_ctx = {}
+	else:
+		_jobs.push_front(&"quests")              # the rest next frame, before anything that reads them
 
 
 # ------------------------------------------------------------------------------ news

@@ -7,6 +7,8 @@ read both without the lock: two threads at the same new operator jump to address
 tools/perf/operator_race crashes the engine that way in seconds. Which operators have that cache is the compiler's rule
 (GDScriptByteCodeGenerator::write_binary_operator), and this is it, followed to the letter:
   * an operand with no known type: untyped names, items of a Dictionary or plain Array, max() and other untyped results;
+  * a `match` with a pattern that is a name (`F.Mat.MEADOW`, a constant, -1) and no plain literal, whatever is matched: write
+    if and elif. It killed the home valley's _cover_task in 2 loads of 8 (editor build, 2026-12-22);
   * an operand that is an object: `o == null`, `not o`, `k in o`;
   * / and % of whole numbers, typed or not. A debug build never fills their cache, a release build does: no test of ours
     can see it. They are counted, not listed (--whole lists them): the patched template (tools/engine) closes them.
@@ -15,6 +17,8 @@ So code that workers run gives a value a type before it computes with it (`var n
 `Array[int]`, `Dictionary[String, int]`), asks `is_instance_valid(o)` or `if o:`, `typeof(v) == TYPE_NIL`, `[..].has(x)`,
 and formats `str(v)`.
 
+It also fails on a task whose id nobody keeps (unclaimed()).
+
 What it does: parses every script under game/ (gdparse.py), infers types (the engine's from gdx/extension_api.json, our own
 native classes' from extension_classes.json), starts at each WorkerThreadPool.add_task / add_group_task / Thread.start
 callable, follows the calls, and lists what is open. Where it cannot tell, it lists.
@@ -22,6 +26,8 @@ callable, follows the calls, and lists what is open. Where it cannot tell, it li
   python tools/op_lint/op_lint.py               compare with the baseline (exit 1 when a function has more than it had)
   python tools/op_lint/op_lint.py --list [part] the functions, or every operator (file:line) of those whose name holds `part`
   python tools/op_lint/op_lint.py --files       totals by file
+  python tools/op_lint/op_lint.py --cold        the places that start tasks which meet whole-number / or % (open in the official release engine)
+                                                and are not marked `# op_lint: warmed <where>`: run once on one thread before many do
   python tools/op_lint/op_lint.py --update      write the baseline again; refused when any count would grow
 """
 import argparse
@@ -338,6 +344,8 @@ class Walk:
             for pats, binds, guard, body in s[2]:
                 for p in pats:
                     self.type(p)
+                    if self.named(p):
+                        self.found.append((s[3], "match on a name"))
                 self.scopes.append({b: V for b in binds})
                 if guard:
                     self.type(guard)
@@ -345,6 +353,12 @@ class Walk:
                 self.scopes.pop()
         elif k in ("expr", "return") and s[1] is not None:
             self.type(s[1])
+
+    @staticmethod
+    def named(p):
+        """A pattern that is neither a plain literal nor a binding nor `_`: the compiler keeps the type of its value in a
+        temporary of no type and compares with that (gdscript_compiler.cpp, PT_EXPRESSION), whatever is matched."""
+        return p[0] not in ("lit", "bind", "any") and not (p[0] == "id" and p[1] == "_")
 
     def item(self, t, e):
         if e[0] == "call" and e[1][0] == "id" and e[1][1] == "range":
@@ -559,7 +573,7 @@ class Walk:
         w = self.w
         ts = [self.type(a) for a in args]
         if fn[0] == "attr" and fn[2] in ("add_task", "add_group_task") and fn[1][0] == "id" and fn[1][1] == "WorkerThreadPool":
-            self.entries.append((self.handed(args[0]), line))
+            self.entries.append((self.handed(args[0]), line, "group" if fn[2] == "add_group_task" else "task"))
             return "int"
         for a, t in zip(args, ts):                          # a method handed on as a value may be called from here
             if t == "Callable" and a[0] in ("id", "attr"):
@@ -585,7 +599,7 @@ class Walk:
                     self.calls.append(f)
                 return ("obj", t[1])
             if name == "start" and t == ("obj", "Thread") and args:
-                self.entries.append((self.handed(args[0]), line))
+                self.entries.append((self.handed(args[0]), line, "thread"))
             if t[1] in w.b:
                 return next((self.api_type(m.get("return_type")) for m in w.b[t[1]].get("methods", []) if m["name"] == name), V)
             r = self.ret(self.find_func(t[1], name), name)
@@ -643,7 +657,7 @@ def scan(root, api_path):
     with open(EXTENSIONS, encoding="utf-8") as fh:
         api["classes"] = api["classes"] + json.load(fh)["classes"]
     w = World(root, api)
-    walks, todo, blind = {}, [], []
+    walks, todo, blind, starts = {}, [], [], []
 
     def walk(f):
         if f not in walks:
@@ -661,12 +675,41 @@ def scan(root, api_path):
                 seen_l.add(g)
                 x = walk(g)
                 stack += [h for h in x.calls if h.outer is not None]
-                for h, line in x.entries:
+                for h, line, kind in x.entries:
                     if h is None:
                         blind.append("%s:%d" % (f.cls.path, line))
                     else:
                         todo.append(h)
+                        starts.append((h, f.cls.path, line, kind))
     n_entries, reached = len(set(todo)), {}
+
+    def next_of(f):
+        x = walk(f)
+        out = list(x.calls)
+        for n in x.loose:
+            c = [g for g in w.methods.get(n, []) if not skipped(g)]
+            out += c if 0 < len(c) <= FEW else []
+        return out
+
+    def cold():
+        """Every place a task starts, with the whole-number / and % its first run may meet: [kind, path, line, function, how many, mark]."""
+        rows = []
+        for h, path, line, kind in starts:
+            seen, more, ops = set(), [h], set()
+            while more:
+                f = more.pop()
+                if f in seen or skipped(f):
+                    continue
+                seen.add(f)
+                ops |= {(f.cls.path, x[0]) for x in walk(f).found if x[1].endswith(" whole")}
+                more += next_of(f)
+            with open(os.path.join(root, path), encoding="utf-8") as fh:
+                src = fh.read().split("\n")
+            m = next((m for m in (re.search(r"#\s*op_lint: warmed (.+)", t) for t in src[max(line - 2, 0):line]) if m), None)
+            rows.append([kind, path, line, label(h), len(ops), m[1].strip() if m else ""])
+        return sorted(rows, key=lambda r: (bool(r[5]), {"group": 0, "task": 1, "thread": 2}[r[0]], -r[4], r[1], r[2]))
+
+    w.cold = cold
     todo = [(f, "task") for f in todo]
     while todo:
         f, why = todo.pop(0)
@@ -687,6 +730,23 @@ def scan(root, api_path):
     return w, hits, reached, n_entries, blind
 
 
+def unclaimed(root):
+    """Tasks whose id is thrown away, tools included. Nobody can wait for them: the pool frees them when the engine shuts down,
+    and the task's function then locks the mutex of a script that is gone already (exit 139 after the last line)."""
+    out = []
+    for d, _, files in os.walk(root):
+        rel = os.path.relpath(d, root).replace(os.sep, "/") + "/"
+        if "/tests/" in "/" + rel or "/addons/" in "/" + rel or rel.startswith(".godot"):
+            continue
+        for f in sorted(files):
+            if f.endswith(".gd"):
+                with open(os.path.join(d, f), encoding="utf-8") as fh:
+                    for i, line in enumerate(fh, 1):
+                        if re.match(r"\s*WorkerThreadPool\.add_(group_)?task\(", line):
+                            out.append("%s%s:%d" % ("" if rel == "./" else rel, f, i))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=os.path.join(ROOT, "game"))
@@ -695,6 +755,7 @@ def main():
     ap.add_argument("--list", nargs="?", const="", default=None)
     ap.add_argument("--files", action="store_true")
     ap.add_argument("--whole", action="store_true", help="list / and %% of whole numbers too")
+    ap.add_argument("--cold", action="store_true", help="the places that start a task whose first run nobody warmed")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--first", action="store_true", help="write a first baseline")
     a = ap.parse_args()
@@ -710,6 +771,14 @@ def main():
         print("op_lint: NOT READ %s" % x)
     for x in sorted(set(blind)):
         print("op_lint: a task whose function I cannot name: %s" % x)
+    if a.cold:
+        rows = [r for r in w.cold() if r[4]]
+        left = [r for r in rows if not r[5]]
+        print("op_lint: %d places start a task that meets whole-number / or %% on its first run; %d of them are not warmed (%d are group tasks: all threads at the same line at once)" % (
+            len(rows), len(left), sum(1 for r in left if r[0] == "group")))
+        for r in rows:
+            print("%-6s %4d  %s:%d  %s%s" % (r[0], r[4], r[1], r[2], r[3], "   warmed " + r[5] if r[5] else ""))
+        return 0
     if a.files:
         by = defaultdict(int)
         for v in hits.values():
@@ -740,7 +809,10 @@ def main():
         print("op_lint: MORE  %s: %d, was %d" % (k, n, b))
         for h in sorted(hits[k])[:12]:
             print("            %s:%d  %s" % h[:3])
-    if worse or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
+    lost = unclaimed(a.root)
+    for x in lost:
+        print("op_lint: UNCLAIMED %s: keep the task's id and wait for it before the game ends" % x)
+    if worse or lost or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
         print("op_lint: FAIL. Give the value a type before computing with it (the head of tools/op_lint/op_lint.py says why).")
         return 1
     print("op_lint: ok (baseline %d)" % sum(base.values()))
