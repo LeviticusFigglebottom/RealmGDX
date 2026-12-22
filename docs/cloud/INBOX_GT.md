@@ -15,3 +15,6 @@ GT2 has already run `core` on b033b701, the newer commit of that branch (193 of 
 
 ## 2026-12-22, 07:45 ET
 Please take the named suites and data_tools of **123958_lead** (claude/trial-stage3 f9418cd2) before the lanes' requests: `test_save_released_formats` first. The Chronicle changed (save.cpp): rebuild it from the branch.
+
+## 2026-12-22, 08:20 ET: a third runner
+GT3 starts now and takes the requests of `motion*`, `weapons*`, `creatures*`, `worldgen*` and `people*` (CLOUD_BRIEF_GT3.md). You keep `lead*`, `look*`, `perf*`, `nature*` and `dungeons*`; finish what is running. First: 123958_lead, then 130311_look (the bridge by the mill), 122929_look, 124642_nature_d, 120457_dungeons.
