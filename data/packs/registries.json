@@ -3076,6 +3076,16 @@
    ]
   },
   {
+   "id": "combat.walked_siege",
+   "match": "combat/walked_siege.json",
+   "collections": []
+  },
+  {
+   "id": "combat.sellswords",
+   "match": "combat/sellswords.json",
+   "collections": []
+  },
+  {
    "id": "progression.manor_live",
    "match": "progression/manor_live.json",
    "collections": [
@@ -3137,6 +3147,21 @@
      ]
     }
    ]
+  },
+  {
+   "id": "progression.court_live",
+   "match": "progression/court_live.json",
+   "collections": []
+  },
+  {
+   "id": "progression.lord_works_live",
+   "match": "progression/lord_works_live.json",
+   "collections": []
+  },
+  {
+   "id": "travel.road_travel_live",
+   "match": "travel/road_travel_live.json",
+   "collections": []
   },
   {
    "id": "surfacing.realm_collectors",

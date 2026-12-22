@@ -861,6 +861,97 @@
         }
       ]
     },
+    "caravan": {
+      "who": "caravan",
+      "weight": {
+        "base": 0.0,
+        "add": {
+          "caravans_transit": 0.7,
+          "road_arterial": 0.2
+        },
+        "mult": {
+          "night": -0.8,
+          "storm": -0.5,
+          "war": -0.3
+        },
+        "need": [
+          "on_road"
+        ],
+        "never": [
+          "in_town"
+        ]
+      },
+      "cast": {
+        "role": "carter",
+        "count": [
+          2,
+          4
+        ]
+      },
+      "amounts": {
+        "fee": {
+          "pct": 0.0,
+          "min": 8,
+          "max": 16
+        },
+        "spoils": {
+          "pct": 0.0,
+          "min": 10,
+          "max": 25
+        }
+      },
+      "texts": {
+        "prompt": "[E] Hail the caravan",
+        "title": "A caravan on {road}",
+        "body": "{count} wagons roll along {road} under a merchant's flag, the drivers watching the verges.",
+        "travel": "Fell in with a merchant caravan on the road.",
+        "rumour_seen": "A caravan came through on {road}."
+      },
+      "choices": [
+        {
+          "id": "help",
+          "label": "Ride guard a while",
+          "hint": "The merchant pays a guard.",
+          "minutes": 40,
+          "money": "+fee",
+          "standing": "escort_caravan",
+          "standing_mag": 0.5,
+          "law": "Repair",
+          "law_report": "tessa_road",
+          "trace": "helped",
+          "outcome": "You walk beside the lead wagon to the next milestone. The merchant pays {fee} {money}.",
+          "rumour": "Tessa Road heard a traveller rode guard on a caravan along {road}."
+        },
+        {
+          "id": "talk",
+          "label": "Ask the news from up the road",
+          "hint": "",
+          "minutes": 5,
+          "news": true,
+          "trace": "talked",
+          "outcome": "The merchant leans down from the box. {news}"
+        },
+        {
+          "id": "rob",
+          "label": "Raid the last wagon",
+          "hint": "The drivers are armed. The watch will hear.",
+          "money": "+spoils",
+          "standing": "steal",
+          "law": "Theft",
+          "law_report": "torwald_reed",
+          "trace": "robbed",
+          "outcome": "You drag a sack off the tail of the last wagon and run for the trees.",
+          "rumour": "Someone raided a caravan on {road}."
+        },
+        {
+          "id": "avoid",
+          "label": "Let it pass",
+          "hint": "",
+          "trace": "avoided",
+          "outcome": "You stand aside and the wagons roll by."
+        }
+      ]
+    },
     "broken_cart": {
       "who": "carter",
       "weight": {

@@ -136,6 +136,9 @@ $godotSuites = @(
     @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" },
     # Vertical slice WS1: New Journey -> valley -> realm travel continuity, and the release dev-tool gate.
     @{ Name = "test_journey_continuity"; Script = "res://tests/slice_ws1/test_journey_continuity.gd" },
+    @{ Name = "test_w_travel_live"; Script = "res://tests/w_travel/test_w_travel_live.gd" },
+    @{ Name = "test_w_lord_live"; Script = "res://tests/w_travel/test_w_lord_live.gd" },
+    @{ Name = "test_w_court_live"; Script = "res://tests/w_travel/test_w_court_live.gd" },
     @{ Name = "test_release_dev_gate"; Script = "res://tests/slice_ws1/test_release_dev_gate.gd" },
     # WS11: the exported-EXE flow probe (title -> New Journey -> valley -> save -> Continue), walked headless.
     @{ Name = "test_release_flow_probe"; Script = "res://tests/release_smoke/test_release_flow_probe.gd" },
@@ -195,6 +198,12 @@ $godotSuites = @(
     @{ Name = "test_valley_s10_spell_wiring"; Script = "res://scenes/valley/tests/test_valley_s10_spell_wiring.gd" },
     # Stage 3 C7: the valley speaks in player words (toast literals and live toasts), and the pause menu opens the ledger.
     @{ Name = "test_valley_player_words"; Script = "res://scenes/valley/tests/test_valley_player_words.gd" },
+    # Cloud W war: the war band from New Journey (muster card, daily wages and desertion, march with the realm's host, a battle tipped within the standing cap).
+    @{ Name = "test_war_band_journey"; Script = "res://scenes/valley/tests/test_war_band_journey.gd" },
+    # Cloud W war: a Chronicle siege in the walked town from New Journey (camp, shortage, shut stall, defend/attack/sneak/bargain, save).
+    @{ Name = "test_walked_siege_journey"; Script = "res://scenes/valley/tests/test_walked_siege_journey.gd" },
+    # Cloud W war round 2: a sellsword company hired at its camp by the yard (contract, orders, wages, served, breaches, debt) and the muster field (banner, march, the levy's line) from New Journey.
+    @{ Name = "test_sellsword_muster_journey"; Script = "res://scenes/valley/tests/test_sellsword_muster_journey.gd" },
     @{ Name = "test_world_living_politics"; Script = "res://tests/config_live/test_world_living_politics.gd" },
     @{ Name = "test_world_living_economy"; Script = "res://tests/config_live/test_world_living_economy.gd" },
     @{ Name = "test_valley_vitality"; Script = "res://tests/world/test_valley_vitality.gd" },
@@ -306,7 +315,10 @@ $godotSuites = @(
     # polish-r4: the five waystones on grounded standing stones in the default game (one draw call each), each
     # answering interact from its stone (notice, card, codex); the old kiosk spots answer nothing.
     @{ Name = "test_waystone_stones"; Script = "res://scenes/valley/tests/test_waystone_stones.gd" },
-    # polish-r4: the 14 grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
+    # Cloud W craft: forging, cooking and alchemy at the town's forge, yard kitchen and wise-woman's bench from New
+    # Journey (simple / standard / deep, materials from the purse's goods, the item in the ledger, saved, bounded sales).
+    @{ Name = "test_w_craft_live"; Script = "res://scenes/valley/tests/test_w_craft_live.gd" },
+    # polish-r4 (+ cloud W craft's kitchen and bench: 16): the grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
     # mechanic still opens from 1.5 m beyond its use point).
     @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
     # Lane ws7b (inn purse): one journey purse and satchel through the Flagon's door (ale, peddler kit, theft, a save

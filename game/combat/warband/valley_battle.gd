@@ -17,6 +17,8 @@ extends Node3D
 ##          a war band member is the shared swept blow (RigActor.receive_hit). The war band fights side "b" on its
 ##          own shouts (HOSTILE_KINDS). The valley's levied residents (RealmWatch) march in side "a" by name.
 ## ROUT     a side that has lost half its men breaks: the rest flee to the rear and leave the field (counted lost).
+## BOUND    the player's and his band's kills count in the slice sent back only up to a cap scaled by his standing;
+##          a slice won only by kills above it is sent undecided (WarTip, data/combat/warband.json war_tip).
 ## FEEDBACK one side gone (dead or fled) or the player farther than politics.battle_leave_m: RealmBattle.close ->
 ##          OP_P_BATTLE (the Chronicle's own rule moves troops, morale, the loser's retreat; EK_BATTLE at the valley
 ##          is the F11 book's annal); kills by the player and the band are Kill deeds in Belorgard's store (the band's
@@ -258,6 +260,43 @@ func open_battle(slot: int, m: Dictionary) -> Dictionary:
 		int(a.owner), int(_session().active_settlement_id), 0.85) if rw != null else ""
 	_caption(String(battle.open_text))
 	return {"ok": true, "n": battle.n.duplicate(), "troops": battle.troops.duplicate(), "center": center, "text": battle.open_text}
+
+
+## A local fight with no Chronicle host on one side (a siege's assault on the walls, ValleySiege): the same field,
+## soldiers, rows, rout and deeds as an instanced battle, but nothing is held or sent through OP_P_BATTLE; when it
+## closes `d.on_close` (outcome, lost, battle) is called and the caller writes the consequence. d: {names [a, b],
+## leaders [a, b], n [a, b], realms [a, b], why, center (Vector3, optional), dir (optional), on_close (Callable)}.
+## Side "a" is the player's side.
+func open_local(slot: int, d: Dictionary) -> Dictionary:
+	if is_active():
+		return {"ok": false, "reason": "busy"}
+	var enc := _bind()
+	if enc == null or _session() == null:
+		return {"ok": false, "reason": "no_field"}
+	_seq += 1
+	var lp := _leader_pos(slot)
+	var field := pick_field(lp) if not (d.get("center") is Vector3) else [d.center, (d.get("dir", Vector3.FORWARD) as Vector3)]
+	var center: Vector3 = field[0]
+	var dir: Vector3 = field[1]
+	var names: Array = d.get("names", ["the town", "the enemy"])
+	var n: Array = d.get("n", [4, 4])
+	var realms: Array = d.get("realms", [0, 0])
+	battle = {"seq": _seq, "slot": slot, "ours": 0, "theirs": 0, "why": String(d.get("why", "local")), "local": true,
+		"our_realm": int(realms[0]), "their_realm": int(realms[1]), "troops": [int(n[0]), int(n[1])], "morale": [1.0, 1.0],
+		"n": [int(n[0]), int(n[1])], "center": center, "dir": dir, "t0": sim_time, "realm_names": [String(names[0]), String(names[1])],
+		"leaders": d.get("leaders", ["", ""]), "routed": "", "closed": false, "player_kills": 0, "band_kills": 0, "soldier_kills": 0,
+		"deeds": [], "levy": [], "ch_id": (_session().chronicle as Object).get_instance_id() if _session().chronicle != null else 0,
+		"tick0": int(_session().chronicle.call(&"get_tick")) if _session().chronicle != null else 0, "on_close": d.get("on_close", Callable())}
+	soldiers.clear()
+	_slot_of_row.clear()
+	var cult_b := _culture_for(int(realms[1]))
+	for side_i in 2:
+		for k in int(n[side_i]):
+			var sid := "%s%d_%s_%02d" % [ID_PREFIX, _seq, "a" if side_i == 0 else "b", k]
+			_spawn(enc, sid, side_i, k, _line_spot(center, dir, side_i, k, int(n[side_i])), dir, [], cult_b)
+	battle["open_text"] = String(d.get("open_text", ""))
+	_caption(String(battle.open_text))
+	return {"ok": true, "n": battle.n.duplicate(), "center": center, "text": battle.open_text}
 
 
 ## An open place for the field near `lp`: [center, dir from the player to the field].
@@ -563,8 +602,19 @@ func close_battle(outcome: int) -> Dictionary:
 		if bool(rec.dead) or bool(rec.fled):
 			lost[int(rec.side)] += 1
 	b["lost"] = lost
+	if bool(b.get("local", false)):
+		return _close_local(outcome, lost)
 	var rb := realm_battle()
-	var res := rb.close(int(b.slot), int(b.ours), int(b.theirs), outcome, int(b.n[0]), lost[0], int(b.n[1]), lost[1])
+	# The player's reach is bounded by his standing (WarTip): his and his band's kills beyond the cap do not count.
+	var by_player := 0
+	for sid: String in soldiers:
+		var kr := String(soldiers[sid].get("killer", ""))
+		if int(soldiers[sid].side) == 1 and (kr.begins_with("p:") or kr.begins_with("m:")):
+			by_player += 1
+	var tip := WarTip.bound(_session(), rb.person_of(int(b.slot)), int(b.n[1]), lost[1], by_player, outcome, ROUT_LOSS)
+	b["tip"] = tip
+	outcome = int(tip.outcome)
+	var res := rb.close(int(b.slot), int(b.ours), int(b.theirs), outcome, int(b.n[0]), lost[0], int(b.n[1]), int(tip.lost_theirs))
 	b["closed"] = true
 	b["outcome"] = outcome
 	b["result"] = res
@@ -612,12 +662,40 @@ func close_battle(outcome: int) -> Dictionary:
 			text += " " + RealmWatch.fill(rw.words("line", "battle_levy_fell"), {"names": RealmWatch._join(fell), "valley": vars.valley})
 		if not stood.is_empty():
 			text += " " + RealmWatch.fill(rw.words("line", "battle_levy_stood"), {"names": RealmWatch._join(stood), "valley": vars.valley})
+	if bool(tip.get("capped", false)):
+		text += " " + String(WarTip.doc().get("line_capped", ""))
+	elif int(tip.get("by_player", 0)) > 0:
+		text += " " + String(WarTip.doc().get("line_counted", ""))
 	b["close_text"] = text
 	_caption(text)
 	history.append({"seq": int(b.seq), "ours": int(b.ours), "theirs": int(b.theirs), "outcome": RealmBattle.OUTCOME_NAMES[outcome],
 		"n": b.n.duplicate(), "lost": lost.duplicate(), "player_kills": int(b.player_kills), "band_kills": int(b.band_kills),
+		"tip": tip.duplicate(),
 		"text": text, "ok": bool(res.get("ok", false))})
 	return res
+
+
+func _close_local(outcome: int, lost: Array) -> Dictionary:
+	var b := battle
+	b["closed"] = true
+	b["outcome"] = outcome
+	var enc := _enc()
+	if enc != null:
+		for sid: String in soldiers:
+			var f: Dictionary = enc._targets_by_id.get(sid, {})
+			if not f.is_empty() and bool(f.get("alive", false)):
+				enc._release_tokens(sid)
+				f["aggro"] = false
+				f["state"] = "idle"
+	var cb: Callable = b.get("on_close", Callable())
+	var text := ""
+	if cb.is_valid():
+		text = String(cb.call(outcome, lost.duplicate(), b))
+	b["close_text"] = text
+	_caption(text)
+	history.append({"seq": int(b.seq), "local": true, "why": String(b.why), "outcome": RealmBattle.OUTCOME_NAMES[outcome], "n": b.n.duplicate(),
+		"lost": lost.duplicate(), "player_kills": int(b.player_kills), "band_kills": int(b.band_kills), "text": text, "ok": true})
+	return {"ok": true, "outcome": outcome, "local": true}
 
 
 ## True when the session's Chronicle is no longer the one the battle was opened in (a load), or went back in time.

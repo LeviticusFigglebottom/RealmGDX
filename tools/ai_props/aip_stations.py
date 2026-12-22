@@ -604,6 +604,114 @@ def cart_pennant():
     return s
 
 
+def _ashlar(s, x0, x1, y0, y1, z0, z1, salt=0):
+    """Coursed ashlar: rows of blocks 2 voxels high, joints staggered course to course."""
+    for y in range(y0, y1 + 1):
+        course = (y - y0) // 2
+        for x in range(x0, x1 + 1):
+            joint = (x - x0 + (3 if course % 2 else 0)) % 6 == 0 or (y - y0) % 2 == 1 and (x + salt) % 11 == 0
+            s.box(x, y, z0, x, y, z1, "stone_d" if joint else ("stone" if (x * 7 + y * 3 + salt) % 5 else "stone_d"))
+
+
+def works_scaffold():
+    """W lord play: a town's wall works under way: three courses of new ashlar on a footing, a timber scaffold of
+    poles, ledgers and a plank deck at the course top, a ladder, a hod of stones and a mortar tub. Lies along x."""
+    s = _station()
+    s.box(-31, 0, -7, 29, 0, 12, "mud")                                     # the trodden works yard
+    _ashlar(s, -28, 27, 1, 9, -3, 2, salt=3)
+    for x in range(-28, 28, 9):                                            # the next course, laid in part
+        if x < 10:
+            s.box(x, 10, -3, x + 4, 11, 2, "stone")
+    for x in (-30, -12, 6, 24):                                            # poles, front and back
+        post(s, x, 5, 34, "wood_d", w=1)
+        post(s, x, -6, 34, "wood_d", w=1)
+    for y in (12, 24):                                                     # ledgers along x, putlogs into the wall
+        s.box(-30, y, 5, 24, y, 5, "wood")
+        s.box(-30, y, -6, 24, y, -6, "wood")
+        for x in (-30, -12, 6, 24):
+            s.box(x, y, -5, x, y, 4, "wood_d")
+    for z in range(3, 6):                                                  # the plank deck at the course top
+        s.box(-29, 13, z, 23, 13, z, "wood_l" if z % 2 else "wood")
+    for y in range(0, 26, 3):                                              # the ladder
+        s.box(26, y, 6, 28, y, 6, "wood")
+    s.box(26, 0, 7, 26, 26, 7, "wood_d")
+    s.box(28, 0, 7, 28, 26, 7, "wood_d")
+    s.box(-24, 14, 3, -20, 16, 5, "stone")                                 # stones stacked on the deck
+    s.box(-6, 0, 8, -1, 3, 12, "wood_d")                                   # the mortar tub
+    s.box(-5, 3, 9, -2, 3, 11, "ash")
+    s.box(8, 0, 8, 12, 2, 11, "stone_d")                                   # a pile of dressed stone
+    s.box(9, 3, 9, 11, 4, 10, "stone")
+    s.markers = {"use": (0, 0, 14)}
+    return s
+
+
+def works_rampart():
+    """W lord play: the wall works finished: a stretch of town wall on a battered footing, a wall walk behind a
+    crenellated parapet, and a squat tower at one end with a banner pole. Lies along x."""
+    s = _station()
+    s.box(-34, 0, -4, 33, 1, 4, "stone_d")                                 # footing
+    _ashlar(s, -33, 32, 2, 25, -3, 3, salt=7)
+    s.box(-33, 26, -3, 32, 26, 3, "stone_d")                               # wall walk
+    for x in range(-33, 33):                                               # crenellated parapet on the field side
+        if (x + 33) % 6 < 3:
+            s.box(x, 27, -3, x, 31, -2, "stone")
+        else:
+            s.box(x, 27, -3, x, 28, -2, "stone")
+    _ashlar(s, 33, 44, 0, 33, -6, 6, salt=11)                              # the tower
+    for x in range(33, 45):
+        if (x - 33) % 4 < 2:
+            s.box(x, 34, -6, x, 37, -6, "stone")
+            s.box(x, 34, 6, x, 37, 6, "stone")
+    s.box(37, 34, -2, 40, 34, 2, "stone_d")
+    post(s, 38, 0, 26, "wood_d", w=1, y0=35)
+    for z in range(1, 9):                                                  # the town's banner
+        s.box(38, 52, z, 38, 60, z, "wine" if z < 8 else "gold")
+    s.box(-2, 2, 4, 1, 14, 4, "wood_d")                                    # a postern door in the wall
+    s.markers = {"use": (0, 0, 8)}
+    return s
+
+
+def tax_notice():
+    """W lord play: a crier's notice post in the market: a post on a stone foot with a nailed proclamation under a
+    little pent roof and the realm's ribbon (the tax decree, cried and posted)."""
+    s = _station()
+    for (a, b, d) in disc_cells(3.0):
+        s.put(a, 0, b, "stone_d")
+    s.box(-1, 0, -1, 0, 30, 0, "wood_d")
+    s.box(-6, 18, 1, 5, 28, 1, "wood")                                     # the board
+    s.box(-5, 19, 2, 4, 27, 2, "page")                                     # the proclamation
+    for y in (21, 23, 25):
+        s.box(-4, y, 2, 3, y, 2, "ink")
+    s.box(-1, 19, 2, 0, 20, 2, "wine")                                     # the seal
+    s.box(-7, 29, -1, 6, 29, 3, "wood_d")                                  # pent roof
+    s.box(-6, 30, 0, 5, 30, 2, "wood")
+    s.box(6, 14, 1, 6, 27, 1, "wine")                                      # ribbon
+    s.markers = {"use": (0, 0, 5)}
+    return s
+
+
+def stocks():
+    """W lord play, the court: the town's stocks on the green: a plank stand on a trodden patch, two stout posts
+    with a cap rail, and the hinged board (two halves, three holes for the neck and the wrists, an iron hasp)
+    at kneeling height; a bucket of rotten fruit by the post. Lies along x; the prisoner kneels on the z+ side."""
+    s = _station()
+    for (a, b, d) in disc_cells(9.0):
+        s.put(a, 0, b, "mud")
+    s.box(-11, 1, -3, 11, 1, 10, "wood_d")                                 # the stand
+    for x in (-9, 8):                                                      # the posts and their cap rail
+        s.box(x, 2, -1, x + 1, 22, 1, "wood_d")
+    s.box(-10, 23, -1, 10, 24, 1, "wood")
+    s.box(-8, 10, 0, 7, 12, 0, "wood")                                     # the board, lower half
+    s.box(-8, 13, 0, 7, 15, 0, "wood_l")                                   # upper half
+    for (x0, x1) in ((-6, -5), (-1, 0), (4, 5)):                           # wrist, neck, wrist
+        s.box(x0, 12, 0, x1, 13, 0, None)
+    s.box(7, 12, 1, 7, 14, 1, "iron")                                      # the hasp
+    s.box(10, 2, 6, 13, 5, 9, "wood")                                      # the bucket
+    s.box(11, 6, 7, 12, 6, 8, "wine")
+    s.markers = {"use": (0, 0, 16)}
+    return s
+
+
 def build():
     return {
         "sparring_ring": sparring_ring(), "guild_strongbox": guild_strongbox(), "war_council_table": war_council_table(),
@@ -611,6 +719,8 @@ def build():
         "patrol_barrier": patrol_barrier(), "patrol_lantern_pole": patrol_lantern_pole(), "patrol_banner": patrol_banner(),
         "lute_case": lute_case(), "minstrel_hat": minstrel_hat(),
         "cart_body_raided": cart_body_raided(), "cart_wheel_broken": cart_wheel_broken(), "cart_pennant": cart_pennant(),
+        "works_scaffold": works_scaffold(), "works_rampart": works_rampart(), "tax_notice": tax_notice(),
+        "stocks": stocks(),
     }
 
 
@@ -634,4 +744,27 @@ PLACED = {
     "road_patrol": [("patrol_barrier", (0, 0, 0), 0), ("patrol_lantern_pole", (-34, 0, -4), 0), ("patrol_banner", (30, 0, -6), 0)],
     "wandering_minstrel": [("stool", (0, 0, 0), 0), ("lute_case", (-12, 0, 4), 1), ("minstrel_hat", (4, 0, 14), 0)],
     "cart_raided": [("@cart_raided", (0, 0, 0), 0)],
+    # Cloud W craft: the Flagon's yard kitchen (a work table, a barrel and a crate of stores, a bench) and the
+    # wise-woman's bench (a table, a basket of herbs and goods, a crate, a stool). Placed parts stand on the ground;
+    # game/scenes/valley/valley_craft_stations.gd opens the crafting card at each.
+    "flagon_kitchen": [("table", (0, 0, 0), 0), ("barrel", (-21, 0, 0), 0), ("crate", (21, 0, -1), 0),
+                       ("bench", (0, 0, -13), 0)],
+    "wise_bench": [("table", (0, 0, 0), 0), ("basket_goods", (-21, 0, 2), 0), ("crate", (20, 0, 0), 1),
+                   ("stool", (0, 0, 13), 0)],
+    # W travel: the counting house's table in the market (the clerk's stool behind it, the strongbox crate and the
+    # lantern pole beside it) and the ferry landing by the jetty (the ferryman's lantern pole, a crate and a barrel).
+    "counting_house": [("table", (0, 0, 0), 0), ("stool", (0, 0, -14), 0), ("stool", (0, 0, 14), 0),
+                       ("crate", (22, 0, -2), 1), ("patrol_lantern_pole", (-24, 0, -6), 0)],
+    "ferry_landing": [("patrol_lantern_pole", (0, 0, 0), 0), ("crate", (12, 0, 4), 0), ("barrel", (-10, 0, 6), 0)],
+    # W lord play: a decree's results in the town (game/scenes/valley/valley_lord_works.gd): the wall works under way
+    # and finished, and the crier's tax notice in the market.
+    "works_scaffold": [("works_scaffold", (0, 0, 0), 0)],
+    "works_rampart": [("works_rampart", (0, 0, 0), 0)],
+    "tax_notice": [("tax_notice", (0, 0, 0), 0)],
+    # W lord play, the court (game/scenes/valley/valley_court.gd): the bench where the town's lord hears cases (the
+    # clerk's table, the lord's stool behind, the dock bench before it, the realm's banner and a
+    # lantern pole), and the stocks on the green while a sentence runs.
+    "court_bench": [("table", (0, 0, 0), 0), ("stool", (0, 0, -14), 0), ("bench", (0, 0, 22), 0),
+                    ("patrol_banner", (-26, 0, -8), 0), ("patrol_lantern_pole", (24, 0, -8), 0)],
+    "stocks": [("stocks", (0, 0, 0), 0)],
 }

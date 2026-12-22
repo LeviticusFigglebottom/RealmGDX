@@ -668,6 +668,8 @@ func _register_session_subsystems() -> void:
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
+	ValleySiege.register(self)  # a Chronicle siege of the walked town (TRVL, valley_siege)
+	ValleyCourt.register(self)  # W lord play: the town's court (CRIM, valley_court)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
 	ValleySkillLessons.register(self)  # B2 skills: the drill-master's paid lessons (PLYR, skill_lessons)
 	ValleyCouncil.register(self)  # B2 cloud X factions: the hall's council, its sittings and effects (PROG, faction_council)
@@ -675,6 +677,7 @@ func _register_session_subsystems() -> void:
 	ValleyManor.register(self)  # P5: the player's estate (ECON, manor)
 	ValleyHomes.register(self)  # B2 property: furnishings, lodger, weekly reckoning of the walked town's houses (PLYR, valley_homes)
 	WildPlacesStore.register(self)  # cloud Y parts 3/4: wild places, nests and hunting grounds (LAIR, wild_places)
+	StationCraft.register_save(self)  # cloud W craft: the town stations' modes, practice and buyers (ECON, valley_craft)
 	RealmCollectors.register(self)  # lane M: tax collector, bridge toll, refugees in person (NOTB, realm_collectors)
 	VillainRoll.register(self)  # cloud Y: villains with a life, shared and per-slot grudges (LAIR, villains)
 	ValleyExtendedSave.register(self)  # Wave 6: VOXD, RSCH, KEYF, BUBL/STLH, GATH, LAIR & extended PLYR
@@ -1257,7 +1260,8 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 	var roll := RealmRng.draw_f01(world_seed, ent_id, RealmRng.STREAM_TRV_ENCOUNTER, now_tick, 1)
 	var encounter_kind := "none"
 	var encounter_text := ""
-	if float(plan["encounter_chance"]) > 0.0 and roll < float(plan["encounter_chance"]):
+	var by_water := String(opts.get("mode", "road")) == "ferry"   # W travel: the ferry crossing meets no road
+	if not by_water and float(plan["encounter_chance"]) > 0.0 and roll < float(plan["encounter_chance"]):
 		# Cloud Y: who is met is the wild director's draw from the live world (war, famine, lairs, season, the
 		# slot's deeds), on the same roll stream and key; "none" when nothing in this world fits the road.
 		var wild := WildEncounters.travel_encounter(self, player_slot, ent_id, now_tick)
@@ -1309,6 +1313,7 @@ func travel_to_settlement(player_slot: int, to_settlement_id: int, opts: Diction
 		"gait": String(plan["gait"]),
 		"encounter_kind": encounter_kind,
 		"encounter_text": encounter_text,
+		"mode": "ferry" if by_water else "road",
 		"arrival_notice_count": arrival_notices.size(),
 		"tick": now_tick,
 	}
@@ -2288,6 +2293,7 @@ func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 		surfaces.market.price_mult_bp[tid] = mult_bp
 		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
 		surfaces.market.stock[tid] = st_units
+	ValleySiege.apply_market(self)  # a siege of the walked town: dearer food, thinner stock, a shut stall
 
 
 ## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
@@ -2888,6 +2894,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
 	WarBandSave.begin_load(self)  # P5 war band
+	ValleySiege.state_of(self).begin_staged_load()  # the walked town's siege
+	ValleyCourt.begin_load(self)  # W lord play: the court
 	ValleyExtendedSave.begin_load(self)
 	var pre_ext := ValleyExtendedSave.snapshot_all(self)
 
