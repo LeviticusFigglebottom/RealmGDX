@@ -19,7 +19,8 @@ var _host: Node = null
 var _done := Callable()
 var _move := {}                    # ValleyOrientation.begin_minutes' plan
 var _veil: CanvasLayer = null
-var _drawn := false                # the card hides the world: the work may begin
+var _shown := 0                    # frames since the card was raised, and when that was
+var _since := 0
 var _over := false
 var _paused := false               # this passage paused the tree (and gives it back)
 ## Tools and tests: frames of work and the longest of them.
@@ -91,8 +92,16 @@ func _begin(title: String, line: String) -> void:
 		_veil = LoadingVeilT.new()
 		_host.add_child(_veil)
 	_veil.call(&"raise", title, line)
-	await _veil.call(&"drawn")
-	_drawn = true
+	_since = Time.get_ticks_msec()
+
+
+## The card hides the world: the work may begin. By the clock, not by a drawn frame (LoadingVeil.drawn): none is drawn
+## headless or in a minimised window, and the hours would wait for one.
+func _covered() -> bool:
+	_shown += 1
+	if DisplayServer.get_name() == "headless":
+		return _shown > 1
+	return _shown > 3 and Time.get_ticks_msec() - _since > int(LoadingVeilT.FADE_IN_S * 1000.0) + 50
 
 
 func _process(_dt: float) -> void:
@@ -102,7 +111,7 @@ func _process(_dt: float) -> void:
 				_veil.queue_free()
 			queue_free()
 		return
-	if not _drawn:
+	if not _covered():
 		return
 	var clock: Variant = _move.get("clock")
 	var us0 := Time.get_ticks_usec()
