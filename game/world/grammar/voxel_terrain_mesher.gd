@@ -22,7 +22,7 @@ const RAMPS := {
 	F.Mat.DRY: ["#7c8a38", "#748235", "#6c7a32", "#64722f"],
 	F.Mat.FOREST: ["#4c5626", "#465022", "#40481f", "#3a421c"],
 	F.Mat.DIRT: ["#8a6a44", "#836440", "#7d5f3c", "#775a38"],
-	F.Mat.RUT: ["#6b4a2b", "#644526", "#5c3f24", "#553a20"],
+	F.Mat.RUT: ["#7d5e3b", "#775a38", "#725535", "#6c5032"],
 	F.Mat.VERGE: ["#6e7c36", "#687632", "#62702f", "#5c6a2c"],
 	# Setts, flags and kerb: one tone each; the shade slot is a state the terrain shader draws (wheel line, moss, soot).
 	F.Mat.COBBLE: ["#9a8a76", "#9a8a76", "#9a8a76", "#9a8a76"],
