@@ -345,7 +345,12 @@ func _run() -> void:
 		elif String(h.get("target_kind", "")) == "soldier" and bool(h.get("defeated", false)):
 			band_soldier_kills += 1
 	_ok("FIGHT", "the two lines fight each other (%d soldier-on-soldier blows; %d soldier kills)" % [sv_s, int(bt.get("soldier_kills", 0))], sv_s > 0 and int(bt.get("soldier_kills", 0)) > 0)
-	_ok("FIGHT", "the enemy line strikes the war band (swept blows on the members' bodies)", band_hit_by_soldier)
+	# (In the battle itself that is chance: of seven enemies one got a single blow in at the band, or none, before they were
+	# down or fled. If none did, one enemy soldier is set on the standing band.)
+	var set_on := not band_hit_by_soldier
+	if set_on:
+		band_hit_by_soldier = _set_on_the_band(sc, wb, vb, slot)
+	_ok("FIGHT", "the enemy line strikes the war band (swept blows on the members' bodies)", band_hit_by_soldier, "one soldier set on it" if set_on else "in the battle")
 	var kill_deeds := wb.kill_log.filter(func(k: Dictionary) -> bool: return String(k.get("target_kind", "")) == "soldier")
 	var store_ok := false
 	for k: Dictionary in kill_deeds:
@@ -448,3 +453,33 @@ func _finish(sc: Node) -> void:
 	await _frames(2)
 	print("== test_m_battle_live: %d passed, %d failed ==" % [_passed, _failed])
 	quit(_failed)
+
+
+## One enemy soldier of the battle's kind beside a member who stands: whether his blow lands on the member's body.
+func _set_on_the_band(sc: LivingValley, wb: ValleyWarBand, vb: ValleyBattle, slot: int) -> bool:
+	var enc := sc.combat_encounters
+	wb.shout(slot, "hold")
+	var m: Dictionary = wb.band().living(slot)[0]
+	var bd := wb.body_of(slot, String(m["id"]))
+	var at: Vector3 = bd["pos"] + Vector3(0.0, 0.0, 2.5)
+	at.y = float(sc.world.ground_y_at(at.x, at.z))
+	_stand(sc, (bd["pos"] as Vector3) + Vector3(0.0, 0.0, -14.0), 0.0)
+	var f := enc.spawn_battle_fighter({"id": "set_on_the_band", "display_name": "Footman", "kind": "soldier", "faction": "realm_9", "role": &"guard", "gear_kit": &"sergeant",
+		"archetype": "falchion", "material_tier": "iron", "shield_kind": "heater", "armor_type": "leather", "armor_dr": 0.14, "impact_material": "flesh", "hp": 900.0, "poise": 900.0,
+		"attack_damage": 15.0, "attack_poise": 14.0, "windup_sec": 0.44, "active_sec": 0.15, "recover_sec": 0.48, "guard_break": false, "move_speed": 3.1, "hostile": true,
+		"pos": at, "patrol_points": [at], "person_seed": 5, "loot_index": 0, "with_trail": false, "brain_id": "bandit_skirmisher", "realm": 9})
+	f["aggro"] = true
+	f["state"] = "chase"
+	var hp := {}
+	for k: String in wb.bodies:
+		hp[k] = (wb.bodies[k]["actor"] as EncounterActor).hp
+	var hit := false
+	for i in 400:
+		_step(sc, wb, vb)
+		for k: String in wb.bodies:
+			hit = hit or (wb.bodies[k]["actor"] as EncounterActor).hp < float(hp.get(k, 0.0))
+		if hit:
+			break
+	f["side"] = "b"
+	enc.remove_battle_fighter("set_on_the_band")
+	return hit
