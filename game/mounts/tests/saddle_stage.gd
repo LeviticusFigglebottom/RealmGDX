@@ -52,15 +52,15 @@ var told: Array = []                  # [kind, result] of every blow SaddleFight
 var tick_n := 0
 
 
-func build(p_root: Node, weapon: String, board := "", drawn := false) -> void:
+func build(p_root: Node, weapon: String, board := "", drawn := false, at := Vector3.ZERO, ground: HorseTerrain = null) -> void:
 	root = p_root
 	var mat := StandardMaterial3D.new()
 	hb = HorseBody.new()
 	root.add_child(hb)
 	hb.set_physics_process(false)
-	hb.setup("bramble", HorseTerrain.new(), drawn)
-	hb.place(Vector3.ZERO, 0.0)              # facing +z
-	rider = RigWorld.spawn_actor(root, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
+	hb.setup("bramble", ground if ground != null else HorseTerrain.new(), drawn)
+	hb.place(at, 0.0)                        # facing +z
+	rider = RigWorld.spawn_actor(root, at, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
 	rider.standalone = false
 	rider.collision_layer = 0
 	host.actor = rider

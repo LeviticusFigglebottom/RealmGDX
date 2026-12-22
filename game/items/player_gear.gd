@@ -109,7 +109,8 @@ func stacks() -> Array[Dictionary]:
 
 
 static func stack_key(it: ItemModel) -> String:
-	if not GearCatalog.kind(it) in [&"food", &"potion", &"tool"] or it.promoted or it.custom_name != "":
+	var by_the_handful := it.base_id.begins_with("wpn.thrown.")        # javelins and knives are counted, as arrows are
+	if (not GearCatalog.kind(it) in [&"food", &"potion", &"tool"] and not by_the_handful) or it.promoted or it.custom_name != "":
 		return ""
 	return "%s|%s|%s|%s" % [it.base_id, it.display_name, GearCatalog.band(it), it.is_stolen()]
 

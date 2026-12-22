@@ -157,7 +157,7 @@ func on_strike(slot: int, actor: RigActor, t0: float, t1: float, a1: float) -> v
 ## is worth; `poise`: what it takes from his footing (18 = one light blow).
 func land_lance(slot: int, row: Dictionary, contact: Vector3, mult: float, poise: float) -> Dictionary:
 	var actor: RigActor = host.call(&"fight_actor", slot)
-	var ctx := begin_swing(slot, true)
+	var ctx := begin_swing(slot, true, true)
 	if ctx.is_empty() or actor == null:
 		return {"hit": false, "target_id": "", "damage": 0.0}
 	var mv: Dictionary = ctx["swing_mv"]
@@ -165,6 +165,7 @@ func land_lance(slot: int, row: Dictionary, contact: Vector3, mult: float, poise
 	mv["guard_break"] = true
 	ctx["swing_dir"] = &"thrust"
 	ctx["reach"] = 5.0
+	ctx["lance"] = true
 	var tuned: Dictionary = (ctx["tuned"] as Dictionary).duplicate(true)
 	tuned["poise"] = {"light": poise, "heavy": poise}
 	tuned["arc_deg"] = 200.0
@@ -176,7 +177,7 @@ func land_lance(slot: int, row: Dictionary, contact: Vector3, mult: float, poise
 ## A swing's first half: the combo step, the whoosh, the trail, the step in. Reach, the hit cone, the lunge, poise
 ## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it. {} = no
 ## weapon or nobody to fight.
-func begin_swing(slot: int, heavy: bool) -> Dictionary:
+func begin_swing(slot: int, heavy: bool, lance := false) -> Dictionary:
 	var actor: RigActor = host.call(&"fight_actor", slot)
 	var loadout: WeaponLoadoutController = host.call(&"fight_loadout", slot)
 	if actor == null or loadout == null or host.call(&"fight_foes", slot) == null:
@@ -240,7 +241,7 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	_st(slot).last = last
 	# The step in: the full lunge at air, less when the target is already close (never into its body). It is an
 	# impulse on the actor's own knock channel (about 0.19 m per m/s), so walls and ledges stop it as usual.
-	if lunge > 0.0 and actor.is_on_floor():
+	if lunge > 0.0 and actor.is_on_floor() and not actor.is_riding():
 		var step_m := lunge
 		if not row.is_empty():
 			var t_feet: Vector3 = row.get("feet", row["point"])
@@ -252,7 +253,7 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 			last["lunge_m"] = step_m
 	var ctx := {"heavy": heavy, "mv": mv, "swing_mv": swing_mv, "swing_dir": swing_dir, "tuned": tuned, "prof": prof, "arch": arch,
 		"reach": reach, "arc_cos": arc_cos}
-	if actor.saddle != null:
+	if actor.saddle != null and not lance:
 		actor.saddle.on_swing(ctx)
 	return ctx
 
@@ -286,7 +287,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 		var t_face := Vector3(sin(float(row.get("yaw", 0.0))), 0.0, cos(float(row.get("yaw", 0.0))))
 		if t_face.dot(dir) >= cos(deg_to_rad(float(bs.get("arc_deg", 60.0)))):
 			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(bs.get("damage_mult", 2.0))
-	if extras.has("point_blank"):
+	if extras.has("point_blank") and not sw.has("lance"):      # (a couched lance is never too near)
 		var pb: Dictionary = extras["point_blank"]
 		if dist < float(pb.get("within_m", 1.0)):
 			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(pb.get("damage_mult", 0.5))
