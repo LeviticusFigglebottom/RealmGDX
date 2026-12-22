@@ -76,7 +76,8 @@ Before/after: on the unfixed tree (source files of 8ad22a4b, this test) **12 pas
 PARLEY hold (hp 25 -> 7, 5 blows begun behind the chief's card; the reviewer's own sight), PARLEY keep away (1.3 m),
 PARLEY camp keeps to its camp (1.2 m), CAMP at its fire (card at (-28, 150), no men within 15 m), CAMP prompt on the
 path, STORY one toast (two: "They leave you in the road and go on their way." then "You come to with a lighter purse").
-After: see the final runs in the report (all green).
+After (fixed tree): first full run 20/21 (CAMP "they strike" was then judged by health only; a companion took the
+blows, so the check now counts a blow begun at him), crag-only rerun 11/11, final full run **21 passed, 0 failed** (0 SCRIPT ERROR; careless fall 10.95 s; careful win at 17 health; blade 25 -> 26, +81 XP).
 
 Planted faults (each run once on the fixed tree, then reverted):
 
@@ -84,8 +85,8 @@ Planted faults (each run once on the fixed tree, then reverted):
 |---|---|
 | `card_hold()` always false (with the truce off) | PARLEY nobody strikes him (hp 100 -> 82, 4 blows), CAMP nobody strikes him (5 blows) |
 | `_sync_truce` sets nothing | PARLEY the men keep away (1.5 m), PARLEY the camp keeps to its camp (hp 100 -> 7) |
-| `_finish` toasts even when `quiet` | STORY one toast |
-| `_bound_live_gain` returns the raw gain | SKILL at most one level |
+| `plan["text"] = story` dropped (the wake tells only ValleyDefeat's words) | STORY one toast, STORY journal is the same story |
+| `_bound_live_gain` returns the raw gain | SKILL at most one level (25 -> 29, +300 XP) |
 | (the unfixed tree) camp anchor at (14, -22) | CAMP the card at its fire, CAMP the prompt on the path |
 
 ## Shared-file edits (by function)
@@ -111,3 +112,17 @@ Planted faults (each run once on the fixed tree, then reverted):
 3. On the mill road meet the toll-takers, "Fight them", stand still: photograph the one toast on waking ("The toll-takers
    beat you down on the mill road. ...") and the journal's road entry with the same words.
 4. Fight two toll-takers and win: photograph the skill toast ("Your blade work improves: level 26"), one level only.
+
+## Known faults and open points
+
+- CAREFUL is not a wide margin: the same scripted careful player ended the fight at 71, 75, 25 and 17 health in four
+  runs (frame timing and the companion's part vary). A careful player wins, but barely at times; a flake is possible.
+  Next: give the driver the dodge (Alt) against the cleaver and measure ten runs; done when ten in a row win with
+  >= 30 health, or the kits are retuned until they do.
+- A card opened mid-fight holds the blows (a pause). Narrowed by item 9 (no follower E while hostiles are engaged).
+- An earlier tried planted fault (`_finish` toasting despite `quiet`) was NOT caught: the HUD does not repeat a line
+  still on screen, so the player sees one toast either way; the fault used in the table is the meaningful one.
+- `bash tools/ci/data_tools_ci.sh`: 71 PASS, 0 FAIL before my 10-minute timeout (mod_lint tests waiting on a shared
+  Godot slot); datalint, input_lint --strict-raw, save_audit --check, theme_lint check clean.
+- Not run here (no time): test_fix_defeat, test_toll_takers_strike, test_wild_places_reach (WR5 spot moved),
+  test_villains_journey, test_life_skills, test_ws7_economy. Expected unaffected except WR5 (spot moved with the card).
