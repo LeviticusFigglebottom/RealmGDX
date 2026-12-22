@@ -1,5 +1,14 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+## Now (session of 18:06 UTC on; read this first, the Handoff below is the session before)
+Updated 2026-12-22 19:25 UTC. The session before has ended ("HANDOFF DONE"); its branches are taken over. `claude/cloud-w-next-ledger` is the same
+line as `claude/cloud-w-ledger` (it was used while both sessions ran; ignore it).
+
+| Part | Branch | State | Gates so far | PC must look at |
+|---|---|---|---|---|
+| **one ledger** (core, chest, law, barter, land, herbs) + luxury run + forge + AUDIT_2 items 3, 5, 7, 9, 4, 6, on `cloud-z-step34` `42ccc890` | `claude/cloud-w-ledger` `85ed240b` | **WIP: neighbour suites running on this head** | see the log entry 19:25 | the chest's card with herbs, stolen wares and items; decree cards; the waystone's lines |
+| the same with `claude/cloud-n-review` `e383a4c0` merged and its two conflicts (`land.json`, `valley_land.gd`) settled, **for Z** | `claude/cloud-w-ledger-n` `62fdb72a` | WIP, no Godot suite run yet | - | - |
+
 ## Handoff
 Written 2026-12-22 ~19:00 UTC by the W session that ran 14:03-19:00 UTC. That session read the 10:40 ET handoff order late
 (it pulled at 15:40 UTC and missed it), so it kept working until it saw the 13:00 ET note; it is ending now. The next session
@@ -77,7 +86,7 @@ should begin here.
 AUDIT_2 items 3, 5, 7, 9, 4, 6 (09:55 ET, as listed in step 6).
 
 ## Now
-**New session started** 2026-12-22 18:10 UTC (the new session of INBOX_W 13:00 ET). Note: `-ledger-law`, `-fix-luxury` and this
+(older) **New session started** 2026-12-22 18:10 UTC (the new session of INBOX_W 13:00 ET). Note: `-ledger-law`, `-fix-luxury` and this
 file were still being pushed at 18:06-18:07 UTC, so the session before may still be running. If you are it: please write here
 what you hold and stop at a pushed state. Until I know, I work on `claude/cloud-w-next-*` branches, on top of yours, and push to none of yours.
 
@@ -115,6 +124,30 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 | craft (item 5) | `claude/cloud-w-craft` | `2cc3c37d` | **READY**: forge (smithy yard), yard kitchen and wise-woman's bench in Belorgard by `interact`; simple/standard/deep (knob `crafting.complexity`, simple when unset); materials from the purse and gathered goods, quality and material change worth; bounded sale (fair worth x town price 0.6-1.6 x glut >= 0.4, 3 sales/day/buyer, buyer purse); saved (`valley_craft`, SAVES row). No chronicle change. | `test_w_craft_live` 39/39 (from New Journey, player input only, planted fault caught; rerun by lead 38/38); data_tools 70/70; overhaul_checks 69/69; lints 0; neighbours green. Pre-existing on base, not from W: `test_waystone_stones` 35/37 (grand_guild_post), `test_prop_collision` WALK 2 | `docs/cloud/w/reach/craft.md` section 4: forge card at (23.2, 13.6) 18:30 vs farrier card 2.6 m away; deep card temperature line and swing bar at 1080p and 2560x1080; yard kitchen 09:00; bench 09:00 and 21:00; town board after two sales. Kitchen and bench are furniture assemblies: a hearth and a still model are owed |
 
 ## Log
+
+### 2026-12-22 19:25 UTC (new session)
+- **Merged**: all five ledger parts, fix-luxury and fix-forge on `cloud-z-step34` `42ccc890`. On the merge: law 14/14, land 21/21, herbs 27/27,
+  barter exit 0, chest 10/10, released_formats 50/50, travel_live 22/22, craft_live 39/39 (0 SCRIPT ERROR).
+- **The one player's proof**: `tests/w_ledger/test_w_one_ledger_journey.gd` 10/10: buy, steal, pick herbs, fish, buy a house, one of each kind into its
+  chest by the card, a night, F5/F9, out again, sell. Money and house by the player's own purse.
+- **Law's planted fault proved** (lift_goods writes the old store, the sweep off): 6/14 (WL3-5, 8-12 fail).
+- The chest's card now takes herbs, barter goods, stolen wares and single items (it had rows for the eight market goods only), seven to a page.
+- Herbs brewed at the bench or put away leave the glade's satchel too (they could be brewed twice). Bought meat no longer takes the age of the
+  fish beside it: dated and undated goods keep stacks of their own. `test_w_ledger_goods` 26/26.
+- **AUDIT_2 5** decree cards say the price in numbers (walls 1000, muster "N coin now (M men at 2 a man)", the tax's old and new rate); the test
+  issues each and compares the treasury. **For U**: `directive_desk.gd` changed only in `options()`'s hint line and a new `price_text`; your
+  `cloud-u-war` merges with one conflict, in `data/packs/registries.json` (keep both entries).
+- **AUDIT_2 4** the "3.5 h" that took 2: the trip counted from the Chronicle's last whole hour. It counts from the visible minute now
+  (`ValleyOrientation.pass_minutes`), and the waystone names the hour of arrival and says when the stalls are shut then. 6 of 6 trips right.
+  **For Z**: your `fix-audit2` lists trips; this is `ValleyRoadTravel._advance_clock` and `waystone_card`.
+- **AUDIT_2 6** stalls and the forge go on: a levied keeper's shut stall says who marches; while the smith marches his journeyman buys from
+  half a purse. `test_w_fix_ruler_live` 18/18.
+- **AUDIT_2 7** a road party's "No sign now of ..." only for one the player spoke to (it was within 35 m).
+- **AUDIT_2 9** the Flagon's kitchen takes its hour (W's forge fix carries it): `test_w_fix_forge_live` 6/6. `[@interact]` raw in prompts: QA read the
+  prompt's source; the HUD draws the key (`valley_hud._apply_prompt`). No change.
+- The luxury keeper leaves the stall before noon: with trips at their true length, who sets out from Belorgard at eight finds no luxury in
+  Wilimere that day. The bound's test now starts each day at dawn, as QA did; luxury's steps are a little steeper (15% a unit sold, 18% bought).
+- Compared with the base: `test_n_weave_e2e` 51/51 on both (the land part's 44/48 is gone); `test_ws7_economy` 56/57 on the base too (Z has fixed it).
 
 ### 2026-12-22 19:05 UTC
 HANDOFF DONE (section at the top). This session saw the 10:40 ET handoff order only at 18:06 UTC (with the 13:00 ET
