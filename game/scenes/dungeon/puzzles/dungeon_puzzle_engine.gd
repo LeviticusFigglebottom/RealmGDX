@@ -980,17 +980,17 @@ func _emit_portcullis_feedback(acting_slot: int, notify_slots: Array[int], actio
 			notify_slots,
 			"Portcullis Chain",
 			"bars_rattle",
-			"%s OVERLOAD JAM at %s — iron ratchet pin locks at %d%%!" % [action_text, format_milli_kg(total), lift_pct],
+			"%s Too much weight (%s): the ratchet jams with the gate %d%% raised." % [action_text, format_milli_kg(total), lift_pct],
 			"warning",
 			SoundBank.BUS_SFX
 		)
 	elif bool(pc["latched_open"]):
-		var coop_tag := " [CO-OP DUAL-PLATE SYNC]" if bool(pc["coop_synchronized"]) else " [BALLAST BALANCED]"
+		var coop_tag := ", two of you on the plates" if bool(pc["coop_synchronized"]) else ""
 		_emit_audio_caption_many(
 			notify_slots,
 			"Portcullis Gate",
 			"door_open",
-			"%s Counterweight balanced at %s%s — portcullis hoists to 100%% and latches!" % [action_text, format_milli_kg(total), coop_tag],
+			"%s The counterweight balances at %s%s. The portcullis rises all the way and latches." % [action_text, format_milli_kg(total), coop_tag],
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1098,9 +1098,9 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 		sid,
 		String(vspec["label"]),
 		"water_stream",
-		"Sluice shifts %d mm (%s -> %s): Upper=%dmm Canal=%dmm Grate=%dmm." % [
-			moved_mm, src, dst,
-			int(heights["cistern_upper"]), int(heights["cistern_canal"]), int(heights["cistern_grate"]),
+		"Water runs from the %s to the %s. It stands %d cm above, %d cm in the canal and %d cm at the grate." % [
+			src.replace("cistern_", "").replace("_", " "), dst.replace("cistern_", "").replace("_", " "),
+			int(heights["cistern_upper"]) / 10, int(heights["cistern_canal"]) / 10, int(heights["cistern_grate"]) / 10,
 		],
 		"info",
 		SoundBank.BUS_SFX
@@ -1109,9 +1109,9 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 	if quench_triggered:
 		_emit_audio_caption(
 			sid,
-			"MatterSim Quench",
+			"The Fire Grate",
 			"matter_quench_steam",
-			"Floodwater surges into the oil-fire sump — blazing fire curtain quenches into billowing white steam (680°C -> 98°C)!",
+			"The water floods the burning oil, and the white-hot grate goes out in a roar of steam.",
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1121,7 +1121,7 @@ func turn_sluice_valve(slot_id: int, valve_id: String, transfer_mm: int) -> Dict
 			sid,
 			"Sluice Cistern",
 			"splash",
-			"Timber raft floats level with the upper vault ledge above the quenched fire-grate — sluice seal #3 releases!",
+			"The raft floats level with the upper ledge above the drowned grate. The third seal gives.",
 			"success",
 			SoundBank.BUS_SFX
 		)
@@ -1588,22 +1588,22 @@ func _engage_vault_lock(mechanism_id: String, acting_slot: int) -> void:
 			"locks_engaged": engaged.duplicate(),
 			"total_treasure_pence": total_pence,
 			"relics": loot_copy,
-			"chronicle_summary": "All five ancient seals of the %s yielded; the iron-bound sanctum opened to reveal relics valued at %d pence." % [vault_name, total_pence],
+			"chronicle_summary": "All five ancient seals of the %s yielded; the iron-bound sanctum opened to reveal relics worth %s." % [vault_name, VoiceWords.money(total_pence)],
 		}
 
 		_emit_audio_caption(
 			acting_slot,
 			"Master Vault",
 			"door_open",
-			"ALL 5 SEALS ENGAGED — the iron-bound door of %s grinds open!" % vault_name,
+			"All five seals are broken. The iron-bound door of %s grinds open." % vault_name,
 			"success",
 			SoundBank.BUS_SFX
 		)
 		_emit_audio_caption(
 			acting_slot,
-			"Chronicle Discovery",
+			"The Coffer",
 			"ui_coin_clink",
-			"Chronicle recorded: %s unsealed (%d relics, %d pence treasure)." % [vault_name, loot_copy.size(), total_pence],
+			"%s is open: %s, worth %s." % [vault_name, VoiceWords.count(loot_copy.size(), "relic"), VoiceWords.money(total_pence)],
 			"success",
 			SoundBank.BUS_SFX
 		)
