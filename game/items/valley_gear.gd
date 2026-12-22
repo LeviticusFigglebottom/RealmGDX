@@ -65,6 +65,7 @@ func sync(now := true, sfx := false) -> void:
 		host.call(&"_apply_active_weapon_loadout_to_player", sfx)
 	else:
 		host.call(&"_sync_hud_weapon_bar")
+	_hang_arms()
 	var look := WornLook.signature(gear)
 	if look != _look_sig:
 		_look_sig = look
@@ -73,6 +74,35 @@ func sync(now := true, sfx := false) -> void:
 	var actor: RigActor = host.get("player_actor")
 	if actor != null and is_instance_valid(actor):
 		actor.armour_turn = _armour_turn
+
+
+var _arms_sig := ""
+
+
+## The weapons he keeps to hand hang on him: of those on his quick keys the first short one at the hip and the first long one
+## on the back, and the empty scabbard of the sword he has drawn.
+func _hang_arms() -> void:
+	var actor: RigActor = host.get("player_actor")
+	if actor == null or not is_instance_valid(actor) or actor.rig == null:
+		return
+	var held := gear.in_hand()
+	var rows: Array[ItemModel] = []
+	for c in range(1, ItemLedger.QUICK_CELLS + 1):
+		var it := gear.item(int(gear.quick(c).get("item_id", 0)))
+		if it != null and it != held and GearCatalog.kind(it) == &"weapon" and String(it.condition.get("state", "")) != "broken" and GearCatalog.archetype_of(it) != WeaponLoadoutController.UNARMED:
+			rows.append(it)
+	var sig := "%d|%s|%d" % [held.item_id if held != null else 0, ",".join(rows.map(func(i: ItemModel) -> String: return str(i.item_id))), actor.rig.get_instance_id()]
+	if sig == _arms_sig:
+		return
+	_arms_sig = sig
+	var away: Array = rows.map(func(i: ItemModel) -> Node3D:
+		var v := GearCatalog.weapon_view(i)
+		return WeaponMeshFactory.build_item(String(v["model"]), String(v["archetype"]), String(v["material_tier"])))
+	var hung := ArmsWorn.hang(actor.rig, away, actor.weapon)
+	var pc: PlayerController = host.get("player_ctrl")
+	if pc != null and is_instance_valid(pc) and pc.cameras:
+		for n in hung:
+			PlayerController._layer_all(n, PlayerController.FP_HIDE_LAYER)
 
 
 ## The matter-and-magic armour list (M9ArmourMaterials: fire, frost, soak, the boss fights) follows what is really worn, so

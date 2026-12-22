@@ -315,8 +315,14 @@ func jab_aim() -> Vector2:
 	var row := mark()
 	if row.is_empty():
 		return Vector2(clampf(look_off(), -0.5, 0.5), 0.45)
-	var a := _aim_at(row)
-	return Vector2(clampf(_bearing(row), -1.0, 0.9), a.y)
+	# From the fist to where his chest will be as the point goes home.
+	var fist := (rider.rig.sockets[&"weapon_r"] as Node3D).global_position
+	var chest := (row.get("feet", row.get("point", Vector3.ZERO)) as Vector3) + Vector3.UP * float(row.get("height", 1.7)) * 0.68
+	var left := 0.0
+	if rider.fsm.state == ActionFSM.State.WINDUP:
+		left = _mid_active_s()
+	var rel := Basis(Vector3.UP, hb.heading).inverse() * (chest - fist) - Vector3(0.0, 0.0, hb.speed * left)
+	return Vector2(clampf(atan2(rel.x, maxf(rel.z, 0.05)), -1.2, 1.1), clampf(atan2(-rel.y, Vector2(rel.x, rel.z).length()), 0.0, 0.9))
 
 
 ## From the fist to the point.
