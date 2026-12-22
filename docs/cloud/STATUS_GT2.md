@@ -42,3 +42,5 @@
 - heartbeat 2026-12-22 12:59 UTC
 - 2026-12-22 13:09 UTC: INBOX 07:45 ET read. Stopped 5f16e72f core at 75/194 (only test_landmarks_dry failed); started core of 122929_look on d488a9fb. 110443 and 114147 answered as superseded. 123958_lead core left per INBOX. Queue after: 100708_perf-town2, 124642_nature_d.
 - heartbeat 2026-12-22 13:09 UTC
+- 2026-12-22 13:18 UTC: 122929_look: overhaul done (ui_layout FAIL new: helm_view full-rect), core 38/194 with test_data_packs (biome parity) and test_landmarks_dry failing; pushed early
+- heartbeat 2026-12-22 13:18 UTC
