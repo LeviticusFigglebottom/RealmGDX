@@ -18,13 +18,6 @@
       "max_per_use": 60,
       "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
       "doc": "a piece made at the forge (StationCraft station_craft; amount 1 + its quality x2; eight counted a day)"
-    },
-    "smithing:repair": {
-      "skill": "smithing",
-      "xp": 6.0,
-      "max_per_use": 6,
-      "hook": "game/scenes/valley/sk/hooks/sk_hooks_grit.gd",
-      "doc": "a worn item mended (ItemLedger repair_item; six counted a day)"
     }
   },
   "effect_keys": {

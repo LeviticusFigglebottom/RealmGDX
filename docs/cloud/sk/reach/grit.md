@@ -37,7 +37,7 @@ GRIT4 rests at the Flagon's door and presses the card's buttons. In GRIT4 the le
 | --- | --- | --- |
 | A shift at the smithy's forge | **Reached** (GRIT3): ValleySurfaces `day_labour` (workplace smithy) -> `smithing:shift`, 40 XP, two counted a day | E at the smithy (about 4.5 m from `world.smithy_pos`) |
 | Making at the forge | **Reached** (GRIT3): StationCraft `station_craft` (a finished forge piece) -> `smithing:craft`, 20 x (1 + 2 x quality), eight a day | the forge card (E at the forge yard: `ValleyCraftStations`), Buy, Forge a knife |
-| Mending | **Wired, not proven live**: ItemLedger `repair_item` (SIM) -> `smithing:repair`, six a day | the inventory's repair (where the UI sends it) |
+| Mending | Moved to engineering (`repair_mend`, sk_hooks_wits.gd): one act teaches one skill | - |
 | Perks | `smithing.hands_add` (StationCraft.hand_of -> `_make` and the hand loop: quality and worth), `thrift_add` (StationCraft.forge_need: timber less, never below one; the card's "Takes" line and shortfall follow it), `sale_mult` (StationCraft.quote, forge buyer), `sales_add` (StationCraft.sales_cap: `_cmd_sell` and the card), `shift_add` (ValleySkillsLife shift pay), `strikes_add` (StationCraft deep forge target strikes) | GRIT7 shift +3 copper live, GRIT8 quote x1.12 and the sale live, GRIT9 4 strikes live; GRITK7 hands, thrift, sales cap |
 | **Missing** | leader's versions: no smith companion and no "your town's smithy" hook exist to read a party or town scope; every smithing key is `self` | |
 

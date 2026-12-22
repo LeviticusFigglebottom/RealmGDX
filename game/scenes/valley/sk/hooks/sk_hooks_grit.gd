@@ -7,7 +7,7 @@ extends SkHooks
 ##             sitting or down), ledges climbed or mantled (RigActor ground_steps / air_steps), hard landings walked
 ##             away from (RigActor.landed faster than a jump lands). Every kind is capped a world day (DAY_CAP).
 ##  smithing   a shift at the smithy's forge (ValleySurfaces day_labour), a piece made at the forge (StationCraft
-##             station_craft), a worn item mended (ItemLedger repair_item); capped a day.
+##             station_craft); capped a day. (Repairs teach engineering: sk_hooks_wits.gd.)
 ##
 ## It also puts the athletics perks on the player's body each tick (`body_mods` -> RigActor.athletic_mods, read in
 ## RigActor._move / tick) and keeps the swimmer's breath (SwimController max_breath x "athletics.breath_mult").
@@ -23,7 +23,7 @@ const GROUND_STEP_SHARE := 0.25   # a step up a stair counts a quarter of a mant
 ## Uses counted a world day, per source (metres for the strides; pieces, shifts, mends, climbs, falls otherwise).
 const DAY_CAP := {
 	"stride:walk": 3000.0, "stride:run": 2000.0, "stride:swim": 800.0, "stride:climb": 60.0, "stride:fall": 10.0,
-	"smithing:shift": 2.0, "smithing:craft": 8.0, "smithing:repair": 6.0,
+	"smithing:shift": 2.0, "smithing:craft": 8.0,
 }
 const BODY_KEYS: Array[String] = ["sprint_mult", "wind_mult", "swim_mult", "land_mult"]
 
@@ -40,7 +40,7 @@ var _breath_set := false
 func _on_bind() -> void:
 	on_command(&"day_labour", _on_labour)
 	on_sim(&"station_craft", _on_craft)
-	on_sim(&"repair_item", _on_repair)
+	# A repair teaches engineering only (sk_hooks_wits.gd repair_mend): one act, one skill.
 
 
 func _on_unbind() -> void:
@@ -94,11 +94,6 @@ func _on_craft(_cmd: GameCommand, res: Dictionary) -> void:
 	# A finished piece only (a hand-worked loop's heats and strikes come back without an item).
 	if bool(res.get("ok", false)) and String(res.get("station", "")) == "forge" and int(res.get("item_id", 0)) != 0:
 		_count("smithing:craft", 1.0 + 2.0 * clampf(float(res.get("quality01", 0.0)), 0.0, 1.0))
-
-
-func _on_repair(_cmd: GameCommand, res: Dictionary) -> void:
-	if bool(res.get("ok", false)):
-		_count("smithing:repair", 1.0)
 
 
 # ------------------------------------------------------------------ athletics: the body, polled
