@@ -7,6 +7,8 @@ extends SceneTree
 ##        is marked burnt
 ##   OT2  a month passes, it is saved and opened again: the same settlements in the same places with the same houses
 ##   OT3  planted: laid after that month without the record, at least one of the two countries has changed, so OT2 can fail
+##   OT5  Belorgard itself, the one place its players know, is the published build's own: all it places, and every
+##        building to its last voxel (fixtures/released/playtest-2026-12-21_belorgard.json, dumped by that build)
 ##   OT4  a house burnt after the old save was opened is kept through the next save
 ## `dump` prints each settlement's id, tier, place and houses, for comparing two builds on the same save.
 ## godot --headless --path game --script res://tests/saves/test_save_old_towns.gd [-- dump]
@@ -57,6 +59,32 @@ func _lay(s: ValleySession) -> Array:
 	return [out, d]
 
 
+## What of Belorgard for world seed `sd` is not as in `pub`.
+func _unlike(pub: Array, sd: int) -> Array:
+	var b := ValleyLandscapeBuilder.new()
+	b.prepare(sd)
+	var out: Array = []
+	var grown := {}
+	if b.site_plan.sites.size() != pub.size():
+		out.append("%d things" % b.site_plan.sites.size())
+	for i in mini(pub.size(), b.site_plan.sites.size()):
+		var st: Dictionary = b.site_plan.sites[i]
+		var pos: Vector2 = st["pos"]
+		var now := [str(st.get("id", "")), str(st.get("type", "")), str(st.get("kind", "")), int(st.get("seed", 0)), int(st.get("rot", 0)), "%.2f %.2f %.2f" % [pos.x, pos.y, b.sample_grid_height(pos.x, pos.y)], ""]
+		if String(now[2]) == "structure":
+			var k := "%s:%d" % [now[1], now[3]]
+			if not grown.has(k):
+				var g: Dictionary = preload("res://world/grammar/voxel_craft.gd").new().grow_structure(String(now[1]), int(now[3]))
+				grown[k] = "" if g.is_empty() else (g["vol"] as VoxelVolume).get_data().hex_encode().sha256_text().left(16)
+			now[6] = grown[k]
+		var was: Array = pub[i]
+		for f in 7:
+			if str(int(was[f]) if was[f] is float else was[f]) != str(now[f]):
+				out.append("%s: %s, not %s" % [now[0], now[f], was[f]])
+				break
+	return out
+
+
 func _go() -> void:
 	_tmp = OS.get_user_data_dir().path_join("test_save_old_towns")
 	DirAccess.make_dir_recursive_absolute(_tmp)
@@ -84,6 +112,11 @@ func _go() -> void:
 				print("DUMP %s %d %s %s %d houses" % [tag, r[0], r[1], r[2], (r[3] as Array).size()])
 		var m := TownMarks.of(s)
 		_ok("OT1", laid.size() >= 1 and houses > 0 and strangers == 0 and m != null and m.towns.is_empty(), "%s: %d settlements, all of the Chronicle's, %d houses, none burnt" % [tag, laid.size(), houses])
+		var pub: Array = JSON.parse_string(FileAccess.get_file_as_string(FIX + "playtest-2026-12-21_belorgard.json"))["sites"]
+		var off := _unlike(pub, int(s.world_seed))
+		_ok("OT5", pub.size() == 138 and off.is_empty(), "%s: Belorgard is the published build's in all %d things it places %s" % [tag, pub.size(), off.slice(0, 5)])
+		if tag == PLAYTESTS[0]:
+			_ok("OT5", not _unlike(pub, int(s.world_seed) + 1).is_empty(), "planted: the town of another seed is not")
 		# a house burnt now, in the largest town of the country
 		var d: RegionDesign = res[1]
 		var big: Array = laid.reduce(func(a: Array, b: Array) -> Array: return b if (b[3] as Array).size() > (a[3] as Array).size() else a)
