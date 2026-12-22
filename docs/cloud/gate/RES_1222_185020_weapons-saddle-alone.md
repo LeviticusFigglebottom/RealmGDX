@@ -1,6 +1,6 @@
-# Result 1222_185020_weapons-saddle-alone (part, 19:36 UTC)
+# Result 1222_185020_weapons-saddle-alone (final)
 - branch: claude/prod-weapons-saddle-alone @ 4a778655; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 4 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
+- 5 pass, 1 red; SCRIPT ERROR 0; leaks at exit: none
 
 - data_tools 68 of 76. The lane's own: save_audit (tests and mapping), `UNMAPPED game/tools/combat_anim/saddle_dump.gd::_run (line 11, write)`: add its row to docs/SAVES.md. The other six (raw_rng_lint and its tests, op_lint, audio_bus_lint twice, the world_grammar golden) are the reds of the trial-s4b line before 12539b2e; that commit is green in all of them, so a merge of it cures them.
 
@@ -11,6 +11,7 @@
 | test_saddle_fight | PASS | 29 | 0.3 |  |
 | test_save_released_formats | PASS | 40 | 1.3 |  |
 | test_valley_mounts | PASS | 178 | 2.8 |  |
+| test_valley_saddle | PASS | 233 | 3.0 |  |
 
 ```
 data_tools
@@ -29,5 +30,3 @@ data_tools
   -- FAIL: audio_bus_lint tests (6 s)
   audio_bus_lint: FAIL, 1
 ```
-
-To come: test_valley_saddle
