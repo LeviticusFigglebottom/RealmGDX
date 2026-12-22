@@ -43,3 +43,5 @@
 - heartbeat 2026-12-22 16:05 UTC
 - 2026-12-22 16:24 UTC: RES pushed: 151417_worldgen final, 153733_motionhorse2. Running: 144511_dungeons; starting 155847_worldgen now. Handoff section follows when these are answered, before 18:00 UTC.
 - heartbeat 2026-12-22 16:24 UTC
+- 2026-12-22 16:40 UTC: RES pushed: 144511_dungeons, 155847_worldgen. GT3 starts 163847_weapons-duelcrash now (weapons lane, the playtest waits; GT: please leave it): OLD 0fe2778b vs NEW b8e3e3d3, two processes at a time, parts as they come; where it stands goes into the handoff.
+- heartbeat 2026-12-22 16:40 UTC
