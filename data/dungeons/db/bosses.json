@@ -268,12 +268,12 @@
    "endings": [{"id": "leave_her_be", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
   },
   {
-   "id": "deep_serpent", "band_k": 0.62, "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
+   "id": "deep_serpent", "band_k": 0.72, "kinds": ["cave", "lair", "sunken_temple", "flooded_depth", "beast_nest", "smugglers_cove"], "factions": ["beasts", "great_beast", "drowned"], "bodies": ["giant_serpent", "swamp_croc", "crocodile", "sea_serpent", "pike_monster"],
    "named": false, "hp_k": 2.9, "poise": 60,
    "phases": [
-    {"at": 1.0, "windup_k": 1.0, "damage_k": 1.0, "sig": "sweep", "room": []},
-    {"at": 0.6, "windup_k": 0.92, "damage_k": 1.1, "sig": "heavy", "room": ["flood"]},
-    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.25, "sig": "sweep", "room": []}
+    {"at": 1.0, "windup_k": 1.0, "damage_k": 0.8, "sig": "sweep", "room": []},
+    {"at": 0.6, "windup_k": 0.92, "damage_k": 0.9, "sig": "heavy", "room": ["flood"]},
+    {"at": 0.3, "windup_k": 0.86, "damage_k": 1.0, "sig": "sweep", "room": []}
    ],
    "weakness": {"dtype": "cold", "open": false, "from": ["rumour"]},
    "endings": [{"id": "leave_it_the_lake", "kind": "leave", "needs_known": false, "forfeit_reward": true, "result": "gone"}]
