@@ -103,6 +103,9 @@ std::string describe(const World& w, const Event& e) {
         if (e.subkind == SH_COUP)   // a plot seated a new ruler by force (players.cpp, §20.12)
             std::snprintf(b, sizeof b, "COUP      %s seizes the rule of %s from %s", person_name(w, A(1)).c_str(), realm_name(w, A(0)).c_str(),
                           person_name(w, A(2)).c_str());
+        else if (e.subkind == SH_CLAIM)   // a player seated a chosen claimant (players.cpp OP_P_SEAT, §20.13)
+            std::snprintf(b, sizeof b, "CLAIM     %s takes the rule of %s from %s, raised by %s", person_name(w, A(1)).c_str(),
+                          realm_name(w, A(0)).c_str(), person_name(w, A(2)).c_str(), person_name(w, A(3)).c_str());
         else std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
                            realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : "");
         break;
