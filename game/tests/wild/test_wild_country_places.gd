@@ -406,6 +406,10 @@ func _run() -> void:
 				var sp: Vector3 = hidden_plan[rid]
 				await ground_ready(p, v.player_actor.global_position, sp)
 				var gone: float = await p.walk_keys(sp, 1.5, 60.0, true)
+				if gone > 1.5 and maxf(absf(sp.x), absf(sp.z)) < 250.0:   # Belorgard's own ground: stepping where keys stick
+					await p.go(sp, 1.5)
+					var now3: Vector3 = v.player_actor.global_position
+					gone = Vector2(sp.x - now3.x, sp.z - now3.z).length()
 				if gone > 6.0:
 					print("  WC3 could not walk to the hidden spot of %s (%.0f m short); next" % [rid, gone])
 					continue
@@ -433,7 +437,8 @@ func _run() -> void:
 		for r: Dictionary in cl:
 			var rp: Vector3 = r["pos"]
 			var rid := String(r["id"])
-			if visited.has(rid) or Vector2(rp.x - at.x, rp.z - at.z).length() > DETOUR_M or acts.size() >= MAX_ACTS and not String(r["poi"]).begins_with("site:"):
+			var site := String(r["poi"]).begins_with("site:")
+			if visited.has(rid) or Vector2(rp.x - at.x, rp.z - at.z).length() > (20.0 if site else DETOUR_M) or acts.size() >= MAX_ACTS and not site:
 				continue
 			visited[rid] = true
 			var dist := await approach(p, rp, pl.reach_of(rid))
