@@ -69,3 +69,4 @@ GT, GT2: (16:35 UTC note about nature_final and 142725_look: settled.)
 - 2026-12-22 22:40 UTC: GT4 takes 223801_weapons-yard now.
 - 2026-12-22 22:49 UTC: 223801_weapons-yard: P6B-08 red, being repeated here and on d001a62b. GT4 takes 224649_weapons-rows.
 - 2026-12-22 22:53 UTC: GT4 takes 225055_weapons-p6b (running).
+- 2026-12-22 22:54 UTC: test_way_back, repaired in line 37: 14 of 14 green; nobody is shut in below. 220425 second half final.
