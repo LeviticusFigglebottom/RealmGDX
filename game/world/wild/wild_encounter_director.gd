@@ -130,6 +130,10 @@ static func weights(d: Dictionary, facts: Dictionary, hooks: Array = [], memory:
 		if not out.has(hk) or hk in memory:
 			continue                     # a kind this table cannot stage is left to its provider (reported, not drawn)
 		out[hk] = float(out[hk]) + clampf(float((h_v as Dictionary).get("weight", 0.0)), 0.0, 3.0)
+	for h_v: Variant in hooks:          # a scaling hook (a ward or an omen on the slot) multiplies, after every add
+		if h_v is Dictionary and (h_v as Dictionary).has("mult") and out.has(String((h_v as Dictionary).get("kind", ""))):
+			var hk := String((h_v as Dictionary)["kind"])
+			out[hk] = float(out[hk]) * clampf(float((h_v as Dictionary)["mult"]), 0.0, 3.0)
 	return out
 
 
@@ -180,11 +184,12 @@ static func draw(d: Dictionary, facts: Dictionary, hooks: Array, st: Dictionary,
 	return {"kind": k, "reason": "drawn", "weights": wts, "hook": hook_for(k, hooks)}
 
 
-## The strongest hook naming `kind` (its facts fill the texts and its source hears the outcome), {} if none.
+## The strongest hook naming `kind` (its facts fill the texts and its source hears the outcome), {} if none. A scaling
+## hook ("mult") only scales and is never the one staged.
 static func hook_for(kind: String, hooks: Array) -> Dictionary:
 	var best: Dictionary = {}
 	for h_v: Variant in hooks:
-		if h_v is Dictionary and String((h_v as Dictionary).get("kind", "")) == kind:
+		if h_v is Dictionary and String((h_v as Dictionary).get("kind", "")) == kind and not (h_v as Dictionary).has("mult"):
 			if best.is_empty() or float((h_v as Dictionary).get("weight", 0.0)) > float(best.get("weight", 0.0)):
 				best = h_v
 	return best
