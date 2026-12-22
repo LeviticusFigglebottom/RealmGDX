@@ -26,7 +26,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_rect = ColorRect.new()
-	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: the dark round a closed helm's sight slit is the whole view, under the HUD
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://ui/hud/helm_view.gdshader") as Shader

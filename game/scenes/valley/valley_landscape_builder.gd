@@ -949,7 +949,7 @@ func _populate_landmarks_and_anchors() -> void:
 		"fishing_jetty": g.call(-66.0, 29.0),
 		"waterfall_cascade": g.call(WATERFALL_CENTER.x, WATERFALL_CENTER.y),
 		"old_quarry": g.call(12.0, -148.0),
-		"farmland_barn": g.call(112.0, 18.0),
+		"farmland_barn": g.call(112.0, 18.0),       # the farm: on its lane, before the barn (ValleySitePlan has the barn beside it)
 		# North of the east highroad, clear of the carriageway (it used to stand on the centre line).
 		"wayside_shrine": g.call(88.0, -16.0),
 		"wheat_terraces": g.call(136.0, 48.0),

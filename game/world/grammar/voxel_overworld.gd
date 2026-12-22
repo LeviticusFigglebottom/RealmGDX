@@ -2324,6 +2324,7 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 		var qi := MultiMeshInstance3D.new()
 		qi.name = "MillQuay_%d" % v
 		qi.multimesh = qw
+		qi.custom_aabb = _mm_box(qw)
 		qi.visibility_range_end = 220.0
 		add_child(qi)
 	var box := BoxMesh.new()
@@ -2352,6 +2353,16 @@ func _mill_works(axle: Vector3, rad: float) -> void:
 	drip.scale_max = 0.8
 	drip.color_ramp = _fade_ramp(Color(0.90, 0.96, 1.0), 0.0, 0.8)      # theme-lint: ok (water is water)
 	_falls_particles("MillDrip", drip, box, 50, 0.65, Vector3(axle.x, axle.y - rad * 0.35, axle.z + rad * 0.80), 45.0)
+
+
+## The box round all a MultiMesh's instances, given by hand: the renderer (and the draw count, test_draw_call_count) would read them back.
+static func _mm_box(mm: MultiMesh) -> AABB:
+	var out := AABB()
+	var one := mm.mesh.get_aabb()
+	for k in mm.instance_count:
+		var b := mm.get_instance_transform(k) * one
+		out = b if k == 0 else out.merge(b)
+	return out.grow(0.1)
 
 
 ## The bank beside the mill, planted once the flora's meshes are there.
@@ -2390,6 +2401,7 @@ func _mill_plants() -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "MillBank_" + kd
 		mmi.multimesh = mm
+		mmi.custom_aabb = _mm_box(mm)
 		mmi.visibility_range_end = 120.0
 		add_child(mmi)
 
@@ -2474,6 +2486,7 @@ func _build_falls_rocks() -> void:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "FallsRocks"
 	mmi.multimesh = mm
+	mmi.custom_aabb = _mm_box(mm)
 	mmi.visibility_range_end = 400.0
 	add_child(mmi)
 

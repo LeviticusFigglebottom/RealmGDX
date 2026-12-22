@@ -11,8 +11,8 @@
   "pens_doc": "Post-and-rail pens (game/creatures/stock_pens.gd): `half` is half the size in metres, a gate is [side, metres from the side's middle, width]. A flock with `pen` lives in it.",
   "pens": [
     {"id": "cow_field", "near": "farmland_barn", "offset": [27, -7.5], "half": [6.5, 9.5], "gates": [["w", 7, 3]]},
-    {"id": "pig_pen", "near": "farmland_barn", "offset": [7.5, -12.5], "half": [3.5, 4.5], "gates": [["s", 0, 2.5]]},
-    {"id": "goat_pen", "near": "farmland_barn", "offset": [8.5, -0.5], "half": [2.5, 3.5], "gates": [["n", -1, 2]]},
+    {"id": "pig_pen", "near": "farmland_barn", "offset": [14.5, -13.5], "half": [3.5, 4.5], "gates": [["s", 0, 2.5]]},
+    {"id": "goat_pen", "near": "farmland_barn", "offset": [15, 2], "half": [2.5, 3.5], "gates": [["n", -1, 2]]},
     {"id": "harrows_paddock", "near": "village_center", "offset": [31.5, 55], "half": [7.5, 6.5], "gates": [["w", -2, 3]]},
     {"id": "sheep_fold", "near": "farmland_barn", "offset": [-26.5, -4], "half": [6.5, 6.5], "gates": [["e", 0, 3]]}
   ],
