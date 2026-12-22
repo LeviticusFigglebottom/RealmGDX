@@ -70,8 +70,10 @@ func _quit_journey() -> void:
 	await _frames(6)
 
 
+## A key press as the player's key sends it (Input.parse_input_event: every node's _unhandled_input sees it, as the
+## war band's rail and the campaign's cards do).
 func _press(action: StringName) -> void:
-	await LJ.press(self, v, action)
+	await p.press(action)
 
 
 func _card_ids() -> PackedStringArray:
@@ -157,9 +159,9 @@ func _pledge() -> String:
 		if wb.last_prompt != "":
 			break
 	await _press(&"interact")
-	await _frames(3)
-	print("  muster: %d surveyed points, prompt '%s', card %s" % [cands.size(), wb.last_prompt, str(_card_ids())])
-	var got := await _click("march:")
+	await _frames(4)
+	var got := await p.click_choice(["march:"])          # the muster card is the war band's own (QA's reader clicks it)
+	print("  muster: prompt '%s', clicked '%s'" % [wb.last_prompt, got])
 	await _close_cards()
 	return got
 
@@ -293,7 +295,10 @@ func _journey_march() -> void:
 		return
 	var got := await _pledge()
 	_ok("MARCH", "the muster rail's card takes the pledge to march", got.begins_with("march:") and got != "march:0", got)
-	await _frames(10)
+	for _i in 900:                                    # told at the next game minute
+		await _frames(1)
+		if not _told("pledge").is_empty():
+			break
 	_ok("MARCH", "the campaign says when and where to be", not _told("pledge").is_empty(), str(_told("pledge")))
 	# F5 / F9 in mid-war
 	await _press(&"quick_save")
