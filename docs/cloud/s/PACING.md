@@ -25,8 +25,10 @@ The sample: `game/world/dungeons/tools/s_sampler.gd -- --n 200 --walk 60 --out <
 225 of 249 blueprints used, 263 of 5427 neighbouring room pairs repeat a blueprint and variant (crossings left out),
 near pairs held 659/805 and far pairs 117/140, 60 of 60 first levels walk-lint clean.
 
-What the sample says about item 3 (room to play): 5357 of 5432 furnished rooms are smaller than the smallest size of
+What the sample says about item 3 (room to play): before the refit 5357 of 5432, after it 5295 of 5432 furnished rooms are smaller than the smallest size of
 their blueprint (`fit: under`): today's generator makes rooms 2.75-6 m across, the blueprints are drawn at the
 brief's bands (fight rooms 8 m clear, boss rooms 14 m). The furnish layer squeezes the blueprint into the room and
 drops the blocking props that do not fit (`dropped`), so it never blocks a way, but the rooms only become what the
-blueprints draw when the PC dungeons lane's widened generator lands. This number is the measure to watch.
+blueprints draw when the PC dungeons lane's widened generator lands. Since the refit every blueprint fits that
+generator's boxes (B12: smallest 9 m, boss 13 m), so this number should fall to near 0 once it is merged: the
+measure to watch.

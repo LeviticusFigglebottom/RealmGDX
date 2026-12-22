@@ -1,6 +1,6 @@
 # Lane S sample: 200 site dungeons
 
-Generated (2026-12-22, `claude/cloud-s-blueprints`) by `game/world/dungeons/tools/s_sampler.gd -- --n 200 --walk 60` (default `dungeon.*` knobs; kinds in turn, tiers 1-6, eight biomes). 140319 ms.
+Generated (2026-12-22, `claude/cloud-s-blueprints`, after the refit to the PC generator sizes) by `game/world/dungeons/tools/s_sampler.gd -- --n 200 --walk 60` (default `dungeon.*` knobs; kinds in turn, tiers 1-6, eight biomes). 194580 ms.
 
 ## Faults: 0
 
@@ -23,7 +23,7 @@ Generated (2026-12-22, `claude/cloud-s-blueprints`) by `game/world/dungeons/tool
 | warren | 15 | 441 | 50 | 60 |
 
 - One-line stories: 183 different over 200 dungeons.
-- Blueprints used: 225 of 249 in the library; rooms by fit: { &"ok": 74, &"under": 5357, &"over": 1, &"none": 0 } (`under`: the generated room is smaller than the blueprint's smallest size, see item 3).
+- Blueprints used: 225 of 249 in the library; rooms by fit: { &"ok": 122, &"under": 5295, &"over": 15, &"none": 0 } (`under`: the generated room is smaller than the blueprint's smallest size, see item 3).
 - Repeats: 263 of 5427 neighbouring room pairs share blueprint and variant (crossings left out).
 - Programme pairs: near held 659/805, far held 117/140.
 - Secrets: 406; puzzles: 494, by family { "star_dials": 29, "water_channels": 46, "brazier_ring": 32, "many_way_lock": 59, "lever_bank": 49, "history_seal": 31, "pressure_plates": 34, "ancestor_bones": 12, "mirror_beam": 47, "sluice_pools": 38, "statue_push": 44, "counterweight_scales": 44, "bell_chime": 29 }.
