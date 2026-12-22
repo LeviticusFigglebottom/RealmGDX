@@ -2342,6 +2342,26 @@ func sync_all() -> Dictionary:
 	return q_sync
 
 
+## The hero has walked into another settlement: everything that hangs on that place is brought up to the Chronicle's minute, its
+## quests (worded, escalated, closed), the map, its prices, the board and the deeds. sync_all does the same for every settlement of
+## the realm, 700 quests: 2 to 3 s in one frame at a town's gate. The others' come with the living clock's day (LivingClock,
+## a few settlements a frame).
+func sync_place() -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {}
+	valley_map.sync_from_chronicle(chronicle, structure_states)
+	var was := quest_director.skip_settled_closed
+	quest_director.skip_settled_closed = true           # a quest that closed before today is as it was
+	var q_sync := quest_director.sync(chronicle, quest_log, active_settlement_id)
+	quest_director.skip_settled_closed = was
+	_sync_market_prices_from_chronicle(active_settlement_id)
+	if quest_board != null:
+		quest_board.on_sync(q_sync)
+	if deeds != null:
+		deeds.sync()
+	return q_sync
+
+
 func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
 	if chronicle == null:
 		return

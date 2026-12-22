@@ -4,7 +4,7 @@ extends SceneTree
 ## natively inside `game/livelihoods/apiaries/`.
 ##
 ## Run TWICE for 100% bit-identical SHA-256 APIARY_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://livelihoods/apiaries/tests/test_royal_apiaries_integrated.gd
+##   godot --headless --path game -s res://livelihoods/apiaries/tests/test_royal_apiaries_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 9797979797979797  # > 2^52, exercises lossless $i64 JSON encoding

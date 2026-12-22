@@ -3,7 +3,7 @@ extends RefCounted
 ## The pieces SiteDressing sets in a site dungeon's rooms (which style gets which is there). `b` is the builder's working
 ## object (SiteDungeonBuilder._B), `rm` a room record. A piece that finds no free floor or wall is left out.
 
-const HANG := 36                     # lowest voxel over a floor that may hang above a lane
+const HANG := DungeonSpace.FIGHT_H + 1   # nothing hangs lower than the lens rests
 
 const GOLD := &"gold"                # theme-lint: ok (VoxelPalette group id)
 const IRON := &"iron"                # theme-lint: ok (VoxelPalette group id)
@@ -101,6 +101,13 @@ static func wall_patch(b: RefCounted, w: Dictionary, len: int, y0: int, ht: int,
 	return -1
 
 
+## Something drawn softer than a voxel (ValleySiteDungeonFx): cloths {pos, out, w, h, dye}, chains {a, b}, nets {pos, x, z}.
+static func soft(b: RefCounted, kind: String, d: Dictionary) -> void:
+	if not (b.anchors as Dictionary).has(kind):
+		b.anchors[kind] = []
+	(b.anchors[kind] as Array).append(d)
+
+
 static func anchor(b: RefCounted, kind: String, p: Vector3) -> void:
 	if not (b.anchors as Dictionary).has(kind):
 		b.anchors[kind] = []
@@ -173,17 +180,11 @@ static func banner(b: RefCounted, rm: Dictionary, g: StringName, shade: int) -> 
 		return
 	for u in 13:
 		face_put(b, w, a + u, y1, 1, &"dtimber")
-	for y in range(y0, y1):
-		for u in range(1, 12):
-			if (y < y0 + 5 and absi(u - 6) < 5 - (y - y0)) or VoxelVolume.hash3(a + u, y, 5) > 0.97:
-				continue
-			var edge := u in [1, 11] or y == y1 - 2
-			face_put(b, w, a + u, y, 1, BRASS if edge else g, 0 if edge else shade)
-	var my := (y0 + y1) / 2 - 2
-	for r in 9:
-		for c in 9:
-			if String(SUNBURST[r])[c] == "#":
-				face_put(b, w, a + 2 + c, my + r, 1, BRASS, 2)
+	# the cloth itself hangs from the rod as cloth (ValleySiteDungeonFx), dyed as the palette says
+	var at := face(w, a, 1)
+	var out := Vector3(0.0, 0.0, float(w.n)) if int(w.ax) == 0 else Vector3(float(w.n), 0.0, 0.0)
+	var mid := Vector3(at.x + 6.5, y1, at.y + 0.5) if int(w.ax) == 0 else Vector3(at.x + 0.5, y1, at.y + 6.5)
+	soft(b, "cloths", {pos = mid - out * 0.4, out = out, w = 11.0, h = float(y1 - y0), dye = (b.pal.get("_entries") as Array)[b.gid(g, shade)][0]})
 
 
 ## A key-fret of dull metal let into the wall at breast height.
@@ -392,13 +393,9 @@ static func chandelier(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 			b.put(x, y + 2, z, &"lamp")
 			anchor(b, "candles", Vector3(x + 0.5, y + 3, z + 0.5))
 	for d: Vector2i in [Vector2i(6, 0), Vector2i(-6, 0), Vector2i(0, 6), Vector2i(0, -6)]:
-		for k in 7:
-			var x := c.x + d.x * (6 - k) / 6
-			var z := c.y + d.y * (6 - k) / 6
-			if b.air(x, y + k, z):
-				b.put(x, y + k, z, IRON)
-	for yy in range(y + 6, top):
-		b.put(c.x, yy, c.y, IRON)
+		soft(b, "chains", {a = Vector3(c.x + d.x + 0.5, y + 1, c.y + d.y + 0.5), b = Vector3(c.x + 0.5, minf(y + 8, top), c.y + 0.5)})
+	if top > y + 8:
+		soft(b, "chains", {a = Vector3(c.x + 0.5, y + 8, c.y + 0.5), b = Vector3(c.x + 0.5, top, c.y + 0.5)})
 
 
 ## A faceted lamp on a chain.
@@ -409,8 +406,7 @@ static func hung_lamp(b: RefCounted, rm: Dictionary, g: StringName) -> void:
 	if top < fy + HANG + 5:
 		return
 	var y := maxi(fy + HANG, top - 9)
-	for yy in range(y + 4, top):
-		b.put(c.x + 3, yy, c.y + 3, IRON)
+	soft(b, "chains", {a = Vector3(c.x + 3.5, y + 4, c.y + 3.5), b = Vector3(c.x + 3.5, top, c.y + 3.5)})
 	for dy in 5:
 		var r: int = [0, 1, 2, 1, 0][dy]
 		for dz in range(-r, r + 1):

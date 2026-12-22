@@ -343,6 +343,8 @@ func _run() -> void:
 	if "all=1" in OS.get_cmdline_user_args():
 		under_pages = rg.open_pages.duplicate()
 	var worst_all := INF
+	while rg.pages.values().any(func(q: RegionPager.Page) -> bool: return q.task >= 0):      # the pager's own work on a page first
+		await process_frame
 	for p in under_pages:
 		if not arrays.has(p):
 			arrays[p] = RegionPager.far_ground_arrays(design, p, rg._ring_cols)

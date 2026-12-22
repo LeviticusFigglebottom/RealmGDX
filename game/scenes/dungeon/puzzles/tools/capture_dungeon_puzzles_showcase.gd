@@ -7,7 +7,7 @@ extends SceneTree
 ##   game/scenes/dungeon/puzzles/tests/results/dungeon_puzzles_vault_showcase.png
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://scenes/dungeon/puzzles/tools/capture_dungeon_puzzles_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://scenes/dungeon/puzzles/tools/capture_dungeon_puzzles_showcase.gd
 
 const CAP_W := 1920
 const CAP_H := 1080

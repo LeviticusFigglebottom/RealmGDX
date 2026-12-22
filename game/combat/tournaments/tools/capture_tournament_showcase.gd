@@ -7,7 +7,7 @@ extends SceneTree
 ##   game/combat/tournaments/tests/results/grand_tournaments_showcase.png
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://combat/tournaments/tools/capture_tournament_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://combat/tournaments/tools/capture_tournament_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600

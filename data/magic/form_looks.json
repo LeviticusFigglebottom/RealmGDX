@@ -1,7 +1,7 @@
 {
  "format": "realm-magic-looks",
  "schema_version": 1,
- "doc": "How each substance looks when it is cast (game/magic/fx/spell_form_vfx.gd draws the form; this says of what). ramp: core, body, edge, dying (sRGB); boost multiplies the first two so they bloom. glow 1 = its own light, 0 = lit by the room. rise / gravity (m/s, m/s2), swirl (m), jag (m, snapped several times a second), drag 0..1. cube: [thickness, length along travel] in voxels. count scales the number of cubes. glyph: the 9 x 9 mark a rune, ward or aura of it carries, so a school is told by its shape and not only its colour. light: [colour, energy, range m]. residue: what is left on the ground for a while.",
+ "doc": "How each substance looks when it is cast (game/magic/fx/spell_form_vfx.gd draws the form; this says of what). ramp: core, body, edge, dying (sRGB); boost multiplies the first two so they bloom. glow 1 = its own light, 0 = lit by the room. rise / gravity (m/s, m/s2), swirl (m), jag (m, snapped several times a second), drag 0..1. cube: [thickness, length along travel] in voxels. count scales the number of cubes. glyph: the 9 x 9 mark a rune, ward or aura of it carries, so a school is told by its shape and not only its colour. light: [colour, energy, range m]. seam: the heat in fresh-broken stone. debris: share of the cubes kept beside the school's own body (SpellBody). residue: what is left on the ground for a while.",
  "schools": {
   "heat": {
    "ramp": ["#ffc45a", "#ff7a1c", "#d02c08", "#3a0c04"], "boost": 1.7, "glow": 1.0,
@@ -16,7 +16,7 @@
    "glyph": ["....#....", ".#..#..#.", "..#.#.#..", "...###...", "#########", "...###...", "..#.#.#..", ".#..#..#.", "....#...."]
   },
   "charge": {
-   "ramp": ["#ffffff", "#b8c4ff", "#6a5cf0", "#241a5a"], "boost": 2.1, "glow": 1.0,
+   "ramp": ["#ffffff", "#b8c4ff", "#6a5cf0", "#241a5a"], "boost": 2.1, "debris": 0.2, "glow": 1.0,
    "rise": 0.0, "gravity": 0.0, "swirl": 0.0, "jag": 0.17, "drag": 0.2, "cube": [0.7, 4.2], "count": 0.9,
    "light": ["#a8b4ff", 4.2, 9.0], "residue": "#20202c",
    "glyph": ["......##.", ".....##..", "....##...", "...##....", "..######.", "....##...", "...##....", "..##.....", ".##......"]
@@ -28,9 +28,9 @@
    "glyph": [".........", ".##...##.", "#..#.#..#", "....#....", ".##...##.", "#..#.#..#", "....#....", ".##...##.", "#..###..#"]
   },
   "earth": {
-   "ramp": ["#a08c6c", "#7c6a50", "#5a4c3a", "#352c22"], "boost": 1.15, "glow": 0.16,
+   "ramp": ["#d9c7a2", "#ab9470", "#7c684c", "#4a3c2c"], "boost": 1.25, "glow": 0.22, "seam": "#ffa040",
    "rise": 1.6, "gravity": 8.5, "swirl": 0.0, "jag": 0.0, "drag": 0.15, "cube": [2.3, 2.3], "count": 0.7,
-   "light": ["#c0a070", 0.0, 4.0], "residue": "#4a3e30",
+   "light": ["#ffb060", 1.1, 5.0], "residue": "#4a3e30",
    "glyph": ["#########", "#.......#", "#.#####.#", "#.#...#.#", "#.#.#.#.#", "#.#...#.#", "#.#####.#", "#.......#", "#########"]
   },
   "rot": {

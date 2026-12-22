@@ -16,6 +16,7 @@
 #include "voxel_world.h"
 #include "voxel_volume.h"
 #include "stream/sm_core.h"
+#include "thread_start.h"
 #include <deque>
 #include <memory>
 #include <mutex>
@@ -176,7 +177,7 @@ private:
 
 	// async seam audit (non-blocking during walk)
 	struct SeamAuditState {
-		std::thread th;
+		realm::Crew crew;
 		std::atomic<bool> running{ false };
 		std::atomic<bool> done{ false };
 		int64_t boundary_tiles = 0, edge_rows = 0, uncovered_rows = 0, gap_voxels = 0, overlaps = 0;

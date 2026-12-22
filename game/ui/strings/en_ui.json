@@ -3099,6 +3099,7 @@
     "settings_panel.pref.display.vsync": "Vertical Sync (VSync)",
     "settings_panel.pref.gameplay.aim_assist": "Ranged Aim Assist",
     "settings_panel.pref.gameplay.always_on_guard": "Always Keep Weapon Raised",
+    "settings_panel.pref.gameplay.directional_assist": "Guard Turns By Itself",
     "settings_panel.pref.gameplay.guard_linger_s": "Guard Readiness Linger",
     "settings_panel.pref.input.toggle_attack": "Toggle Heavy Attack Charge",
     "settings_panel.pref.input.toggle_block": "Toggle Block",

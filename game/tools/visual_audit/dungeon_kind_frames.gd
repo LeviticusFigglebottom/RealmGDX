@@ -84,6 +84,21 @@ func _run() -> void:
 			_lv.world.teleport_player(_lv.player_actor, _lv.world.dungeon_entry(0).origin)
 			_lv.apply_site_mood()
 			await _frames(30)
+			var dr := _lv.world.get("_dungeon_root") as Node3D        # what stands there: a barrow with no walls has been photographed
+			var parts := dr.find_children("BatchedStaticMesh*", "MeshInstance3D", true, false)
+			var shown := parts.filter(func(m: Node) -> bool: return (m as MeshInstance3D).is_visible_in_tree())
+			print("HOME barrow: %d pieces, %d shown, root at %s, lens cull %d" % [parts.size(), shown.size(), dr.global_position, _lv.player_ctrl.cam.cull_mask])
+			for m: MeshInstance3D in parts.slice(0, 3):
+				print("  ", m.name, " layers ", m.layers, " box ", m.global_transform * m.get_aabb(), " range ", m.visibility_range_begin, "..", m.visibility_range_end, " mat ", m.get_surface_override_material(0))
+			if _args.has("shots") and String(_args.shots).contains("third"):
+				var bl: Dictionary = _lv.world.dungeon_built
+				var way := {}
+				for c: Dictionary in (bl.plan as Object).get("corridors"):
+					if not bool(c.is_stair):
+						var mz := Vector3((c.lo.x + c.hi.x) / 2, c.floor_y, (c.lo.z + c.hi.z) / 2)
+						way = {a = Vector3(c.lo.x, c.floor_y, mz.z), b = Vector3(c.hi.x, c.floor_y, mz.z)} if int(c.axis) == 0 else {a = Vector3(mz.x, c.floor_y, c.lo.z), b = Vector3(mz.x, c.floor_y, c.hi.z)}
+				await _thirds(_lv.world.dungeon_bestiary, bl.volume, "hero_room", way, "home")
+				continue
 			await _walk(_lv.world.dungeon_built, 0, "home", float(_args.get("walk", "120")))
 			continue
 		await _kind(k)
@@ -175,6 +190,13 @@ func _level(kind: String, lv: int, nl: int, want: Array, seen: Dictionary) -> vo
 				a.rotation.y = a.face_yaw
 				_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
 				await _hero_shot(tag + "_fight", 26)
+	if want.has("third") and st.bestiary != null:
+		var way := {}
+		for e: Dictionary in st.plan.levels[lv].edges:
+			if bool(e.get("main", false)) and String(e.kind) == "open" and (e.path[0] as Vector3i).y == (e.path[1] as Vector3i).y:
+				way = {a = Vector3(e.path[0]), b = Vector3(e.path[1])}
+				break
+		await _thirds(st.bestiary, b.volume, boss_id, way, tag)
 	if want.has("trap") and not seen.has("trap"):
 		await _point_shot(b, "trap", tag + "_trap", seen, "trap")
 	if want.has("loot") and not seen.has("loot"):
@@ -337,6 +359,68 @@ func _open_near(b: Dictionary, p: Vector3, d: float) -> Vector3:
 		if _open(b, v + Vector3(0, 6, 0)) and _open(b, v + Vector3(0, 24, 0)) and not _open(b, v - Vector3(0, 7, 0)) and _sight(b, v + Vector3(0, 16, 0), pv + Vector3(0, 16, 0)):
 			return q
 	return p + Vector3(d, 0.3, 0)
+
+
+## Fights from the lens behind him (third person): in the passage `way` {a, b} (volume cells), in the first pack's room
+## and in the boss's. Where the lens comes to rest is written out: 4.0 m behind him when nothing pulls it in.
+func _thirds(best: DungeonBestiary, vol: VoxelVolume, boss_id: String, way: Dictionary, tag: String) -> void:
+	var picks := {}
+	for rec: Dictionary in best.occupants:
+		if not bool(rec.alive) or bool(rec.get("lurk", false)):
+			continue
+		var k := "boss" if boss_id != "" and String(rec.get("room_id", "")) == boss_id else "hall"
+		if not picks.has(k):
+			picks[k] = rec
+	if not way.is_empty() and picks.has("hall"):
+		var a: Vector3 = way.a
+		var z: Vector3 = way.b
+		var d := (z - a).normalized()
+		var m := (a + z) * 0.5
+		await _duel(best, picks.hall, m - d * 16.0, m + d * 18.0, tag + "_third_way")
+	for k: String in ["hall", "boss"]:
+		if not picks.has(k):
+			continue
+		var c := Vector3(best.occupants[best.occupants.find(picks[k])].home if k == "hall" else picks[k].cell)
+		var from := c + Vector3(38, 0, 0)
+		for n in 16:                                     # where a man can stand 2.4 m off it
+			var ang := TAU * n / 16.0
+			var q := c + Vector3(sin(ang), 0.0, cos(ang)) * 38.0
+			if vol.get_voxel(int(q.x), int(q.y) + 8, int(q.z)) == 0 and vol.get_voxel(int(q.x), int(q.y) + 24, int(q.z)) == 0 and vol.get_voxel(int(q.x), int(q.y) - 1, int(q.z)) != 0:
+				from = q
+				break
+		await _duel(best, picks[k], from, c, "%s_third_%s" % [tag, k])
+
+
+func _duel(best: DungeonBestiary, rec: Dictionary, hero: Vector3, foe: Vector3, nm: String) -> void:
+	rec.cell = foe
+	(rec.ai as MonsterAI).cell_pos = foe
+	var a := _lv.player_actor
+	_lv.world.teleport_player(a, best.cell_to_world(hero + Vector3(0.5, 0.4, 0.5)))
+	await _frames(4)
+	var to := best.cell_to_world(foe) - a.global_position
+	a.face_yaw = atan2(to.x, to.z)
+	a.rotation.y = a.face_yaw
+	_lv.player_ctrl.set_view(&"tp")
+	_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
+	await _hero_shot(nm, 24)
+	if _args.has("blows"):                       # three strokes from behind him and three from his own eyes, as they land
+		for v: StringName in [&"tp", &"fp"]:
+			_lv.player_ctrl.set_view(v)
+			await _frames(20)
+			for n in 3:
+				var at := best.cell_to_world(rec.cell) - a.global_position
+				a.face_yaw = atan2(at.x, at.z)
+				_lv.player_ctrl.set("cam_yaw", wrapf(a.face_yaw + PI, -PI, PI))
+				Input.action_press(&"attack")
+				await _frames(3)
+				Input.action_release(&"attack")
+				await create_timer(0.17).timeout
+				await _save("%s_blow_%s%d" % [nm, v, n])
+				await create_timer(0.55).timeout
+			print("BLOWS %s %s: foe alive %s hp %s" % [nm, v, rec.alive, (rec.ai as MonsterAI).hp])
+		_lv.player_ctrl.set_view(&"tp")
+	print("LENS %s: %.2f m from his shoulders, foe %s %.1f m off" % [nm, _lv.player_ctrl.cam.global_position.distance_to(a.global_position + Vector3.UP * 1.4),
+		String(rec.species), best.cell_to_world(rec.cell).distance_to(a.global_position)])
 
 
 func _hero_shot(nm: String, wait := 40) -> void:
@@ -520,4 +604,11 @@ func _save(nm: String) -> void:
 	var img := root.get_texture().get_image()
 	img.save_jpg("%s/%s.jpg" % [_out, nm], 0.92)
 	if _args.has("perf"):
+		var ms: Array[float] = []                    # 120 frames as they stand, no vsync: what a frame costs here
+		for i in 120:
+			var t0 := Time.get_ticks_usec()
+			await process_frame
+			ms.append((Time.get_ticks_usec() - t0) / 1000.0)
+		ms.sort()
+		print("dungeon_frames: frame %s p50 %.1f ms p95 %.1f ms worst %.1f ms at %s" % [nm, ms[60], ms[114], ms[119], root.size])
 		print("dungeon_frames: perf %s draws %d prims %d" % [nm, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])

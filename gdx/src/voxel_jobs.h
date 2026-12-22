@@ -10,7 +10,7 @@
 #include <godot_cpp/variant/array.hpp>
 #include "voxel_volume.h"
 #include <atomic>
-#include <thread>
+#include "thread_start.h"
 #include <vector>
 
 namespace godot {
@@ -25,7 +25,7 @@ public:
 	std::vector<Vector2i> origins;
 	std::vector<std::vector<Vector3>> faces;
 	std::vector<Variant> shapes;
-	std::vector<std::thread> workers;
+	realm::Crew workers;
 	std::atomic<int> next{ 0 }, done{ 0 };
 	std::atomic<uint64_t> work_us{ 0 };
 	int chunk = 64, nx = 0, nz = 0;

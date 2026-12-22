@@ -20,7 +20,7 @@ Status: **spike complete, 2026-12-10; verifier fixes the same day** (see "Verifi
 
 ## How to run
 ```
-G=C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe   P=spikes\rig
+G=C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe   P=spikes\rig
 $G --headless --fixed-fps 60 --path $P --script res://tests/test_rig.gd      # 90 checks, ~3 s, exit code = failures
 $G --headless --fixed-fps 60 --path $P --script res://tests/test_village.gd  # ~18 s (region build)
 $G --fixed-fps 30 --path $P --script res://tools/rig_capture.gd -- <out_dir> [stills walk attack_fp attack_tp dir poses death]   # also writes sheet_*.png

@@ -119,13 +119,13 @@ How to run (on a fresh checkout without `.godot/`, run the `--import` line once 
 
 ```powershell
 # First-time class cache import on a fresh checkout (headless, exit code 0)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' --headless --path 'C:\Users\Aaron\Documents\GitHub\RealmGDX\spikes\villagers' --import
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' --headless --path 'C:\Users\<user>\Documents\GitHub\RealmGDX\spikes\villagers' --import
 
 # Automated gates (headless, ~33 s, exit code 0 = PASS)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' --headless --path 'C:\Users\Aaron\Documents\GitHub\RealmGDX\spikes\villagers' --script res://tests/test_villagers.gd
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' --headless --path 'C:\Users\<user>\Documents\GitHub\RealmGDX\spikes\villagers' --script res://tests/test_villagers.gd
 
 # Contact sheets (windowed Forward+, writes spikes/villagers/results/*.png)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' --fixed-fps 30 --path 'C:\Users\Aaron\Documents\GitHub\RealmGDX\spikes\villagers' --script res://tools/render_sheets.gd
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' --fixed-fps 30 --path 'C:\Users\<user>\Documents\GitHub\RealmGDX\spikes\villagers' --script res://tools/render_sheets.gd
 ```
 
 Latest run (`test_villagers.gd`, `33245 ms`, `0` engine/script errors, **8/8 PASS**):

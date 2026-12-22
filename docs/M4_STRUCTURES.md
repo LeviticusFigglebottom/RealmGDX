@@ -38,16 +38,16 @@ spikes/m4_structures/
 
 ```powershell
 # 0. Fresh checkout only (registers GDExtension / class_name cache when .godot/ is absent):
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --import --path spikes/m4_structures
 
 # 1. Automated gate suite + regressions + negative controls (headless, exit 0 on PASS)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --headless --path spikes/m4_structures `
   --script res://tests/test_m4_structures.gd
 
 # 2. Render all 3 windowed contact sheets (requires real GPU window, NOT --headless)
-& 'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
+& 'C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe' `
   --path spikes/m4_structures `
   --script res://tools/render_sheets.gd
 ```

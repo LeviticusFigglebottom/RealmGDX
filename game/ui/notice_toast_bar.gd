@@ -132,7 +132,7 @@ func _build() -> void:
 	dv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	dv.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	dv.add_theme_constant_override("separation", 4)
+	dv.add_theme_constant_override("separation", 2)
 	_digest_panel.add_child(dv)
 	_digest_col = dv
 
@@ -158,7 +158,7 @@ func _build() -> void:
 	_digest_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_digest_list.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_digest_list.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_digest_list.add_theme_constant_override("separation", 3)
+	_digest_list.add_theme_constant_override("separation", 2)
 	dv.add_child(_digest_list)
 
 

@@ -5,7 +5,8 @@ shader_type spatial;
 //
 // One animal: skinned by a skeleton, coat and tint per instance. A herd (`crowd`): one MultiMesh whose every animal
 // is posed on its own from `clip_tex`, the species' clips sampled into a texture (rows: samples; three texels a bone).
-// INSTANCE_CUSTOM = (phase a, phase b, blend a to b, clip a + 16 * clip b + 256 * coat), COLOR.rgb = the tint.
+// INSTANCE_CUSTOM = (phase a, phase b, blend a to b, clip a + 16 * clip b + 256 * coat), COLOR.rgb = the tint,
+// COLOR.a = 1 less how far this one is faded for the lens (ActorFader).
 render_mode diffuse_lambert, specular_schlick_ggx, cull_back;
 
 #include "res://shaders/include/clouds.gdshaderinc"
@@ -27,6 +28,7 @@ varying vec3 world_pos;
 varying flat float kind;
 varying flat float layer;
 varying flat vec3 tinted;
+varying flat float ghost;
 varying float v_sheen;
 varying float v_spec;
 varying float v_rough;
@@ -52,6 +54,7 @@ void vertex() {
 	kind = UV2.y;
 	layer = coat_layer;
 	tinted = tint;
+	ghost = fade;
 	if (crowd) {
 		int code = int(INSTANCE_CUSTOM.w + 0.5);
 		int bone = int(UV2.x + 0.5);
@@ -63,15 +66,16 @@ void vertex() {
 		NORMAL = normalize(mat3(m) * NORMAL);
 		layer = float(code >> 8);
 		tinted = COLOR.rgb;
+		ghost = max(fade, 1.0 - COLOR.a);
 	}
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	if (fade > 0.001 && !IN_SHADOW_PASS) {
+	if (ghost > 0.001 && !IN_SHADOW_PASS) {
 		const mat4 bayer = mat4(vec4(0.0, 12.0, 3.0, 15.0), vec4(8.0, 4.0, 11.0, 7.0), vec4(2.0, 14.0, 1.0, 13.0), vec4(10.0, 6.0, 9.0, 5.0));
 		ivec2 cell = ivec2(FRAGCOORD.xy) & ivec2(3);
-		if (fade > (bayer[cell.x][cell.y] + 0.5) / 16.0) {
+		if (ghost > (bayer[cell.x][cell.y] + 0.5) / 16.0) {
 			discard;
 		}
 	}

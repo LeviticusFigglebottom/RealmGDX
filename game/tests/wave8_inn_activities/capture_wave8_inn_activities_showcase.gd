@@ -6,13 +6,13 @@ extends SceneTree
 ## Road-Salt Escort contract & pinned rumour, Knucklebones 2d6 Hazard hand), opens the
 ## upright Hearthfolk UiSkin overlay, frames the warm taproom with grounded stations on
 ## the left 60% and the Hearthfolk panel on the right 36%, and saves:
-##   C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_post2\renders\wave8_inn_activities_showcase.png
+##   C:\Users\<user>\AppData\Local\Temp\realm_ag\wave_post2\renders\wave8_inn_activities_showcase.png
 ##
 ## Run windowed (Forward+ Vulkan, NO --headless):
 ##   Godot_v4.8-beta5_win64_console.exe --fixed-fps 30 --resolution 1920x1080 --path game -s res://tests/wave8_inn_activities/capture_wave8_inn_activities_showcase.gd
 
 const SCENE_PATH := "res://scenes/inn/inn_evening.tscn"
-const OUT_PNG_ABS := "C:/Users/Aaron/AppData/Local/Temp/realm_ag/wave_post2/renders/wave8_inn_activities_showcase.png"
+const OUT_PNG_ABS := "user://renders/wave8_inn_activities_showcase.png"
 const CAP_W := 1920
 const CAP_H := 1080
 

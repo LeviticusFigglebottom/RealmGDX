@@ -11,7 +11,7 @@ extends SceneTree
 ##   planted every measure is shown a fault made on purpose and must see it
 ##   held    through every tick of every two-handed blow, wind-up to recovery, the left fist is on the haft (it may slide along it)
 ##   close   standing, walking and on guard the fists of a two-hander are both on the haft and APART_CM apart or more
-## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_hand_grip.gd [-- only=<item> all=1 table=<csv>: every tick]
+## Run: godot --headless --fixed-fps 60 --path game --script res://rig/tests/test_hand_grip.gd [-- only=<item> models=1 (the other weapons of the armoury) all=1 table=<csv>: every tick]
 
 const DT := 1.0 / 60.0
 const WRIST_DEG := 80.0             # in a blow: a blade that runs on along the forearm bends a rigid fist by 75
@@ -27,6 +27,7 @@ const SIZES: Array[float] = [0.75, 1.0, 1.1]
 var _n := 0
 var _bad := 0
 var _only := ""
+var _models := false
 var _all := false
 var _table: FileAccess
 var _label := ""
@@ -57,6 +58,8 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("only="):
 			_only = a.substr(5)
+		elif a == "models=1":
+			_models = true
 		elif a == "all=1":
 			_all = true
 		elif a.begins_with("table="):
@@ -117,11 +120,22 @@ func _section(item: Node3D, y0: float, y1: float) -> PackedVector2Array:
 	return Geometry2D.convex_hull(out)
 
 
+## Archetypes, or with models=1 every other weapon that is swung or drawn.
+func _all_arms() -> Array[String]:
+	if not _models:
+		return WeaponKit.list_archetypes()
+	var out: Array[String] = []
+	for e: Array in GearHolds.every_weapon():
+		if e[0] != e[1] and not (e[0] in preload("res://rig/tests/test_weapon_fit.gd").NOT_SWUNG):
+			out.append(e[0])
+	return out
+
+
 func _handles() -> void:
-	for arch: String in WeaponKit.list_archetypes():
+	for arch: String in _all_arms():
 		if _only != "" and _only != arch:
 			continue
-		var item := WeaponKit.make_archetype(arch)
+		var item := GearHolds.make(arch)
 		var shape := HandMesh.shape_for(item)
 		var at: Array[float] = [0.0]
 		var gl := item.get_node_or_null("GripL") as Node3D
@@ -170,14 +184,15 @@ func _wrists(stage: Node3D) -> void:
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3.ZERO, 0.0, mat, mat, GearLayers.hero_desc(&"soldier"))
 	actor.standalone = false
 	var kits: Array = []
-	for arch: String in WeaponKit.list_archetypes():
+	for arch: String in _all_arms():
 		kits.append([arch, ""])
-	kits.append(["arming_sword", "heater_shield"])
+	if not _models:
+		kits.append(["arming_sword", "heater_shield"])
 	for e: Array in kits:
 		var arch: String = e[0]
 		if _only != "" and _only != arch:
 			continue
-		var mv := WeaponLoadoutController.get_moveset_profile(arch, "", e[1] != "", "steel")
+		var mv := WeaponLoadoutController.get_moveset_profile(GearHolds.archetype(arch), "", e[1] != "", "steel")
 		var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
 		actor.fsm.set_block(false)
 		actor.family = fam
@@ -185,7 +200,7 @@ func _wrists(stage: Node3D) -> void:
 		actor.anim.family = fam
 		actor.anim.bow_draw_weight = 0.0
 		actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-		var item := WeaponKit.make_archetype(arch)
+		var item := GearHolds.make(arch)
 		actor.rig.hold(&"weapon_r", item)
 		actor.weapon = item
 		actor.rig.hold(&"weapon_l", WeaponKit.make_shield(e[1]) if e[1] != "" else null)
@@ -196,7 +211,7 @@ func _wrists(stage: Node3D) -> void:
 		for pose: String in ["carry", "idle", "walk", "guard"]:
 			actor.anim.ready = pose != "carry"
 			actor.anim.speed = 1.6 if pose == "walk" else 0.0
-			actor.fsm.set_block(pose == "guard" and arch != "recurve_bow")
+			actor.fsm.set_block(pose == "guard" and GearHolds.archetype(arch) != "recurve_bow")
 			_tick(actor, 40, {})
 			var m := {}
 			_label = name + " " + pose
@@ -206,7 +221,7 @@ func _wrists(stage: Node3D) -> void:
 				_both(name + " " + pose, actor, item)
 		actor.fsm.set_block(false)
 		actor.anim.speed = 0.0
-		if arch == "recurve_bow":
+		if GearHolds.archetype(arch) == "recurve_bow":
 			var m := {}
 			_label = name + " draw"
 			for i in 60:
@@ -336,16 +351,16 @@ func _eyes(stage: Node3D) -> void:
 	var actor: RigActor = RigWorld.spawn_actor(stage, Vector3(0, 0, 40), 0.0, mat, mat, desc)
 	actor.standalone = false
 	var kits: Array = []
-	for arch: String in WeaponKit.list_archetypes():
+	for arch: String in _all_arms():
 		kits.append([arch, ""])
-	for kind: String in WeaponKit.list_shields():
+	for kind: String in (WeaponKit.list_shields() if not _models else []):
 		kits.append(["arming_sword", kind])
 	var planted := false
 	for e: Array in kits:
 		var arch: String = e[0]
 		if _only != "" and _only != arch:
 			continue
-		var mv := WeaponLoadoutController.get_moveset_profile(arch, "", e[1] != "", "steel")
+		var mv := WeaponLoadoutController.get_moveset_profile(GearHolds.archetype(arch), "", e[1] != "", "steel")
 		var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
 		actor.fsm.set_block(false)
 		actor.family = fam
@@ -355,7 +370,7 @@ func _eyes(stage: Node3D) -> void:
 		var vm := ViewModel.new(actor, actor.rig.desc, null, null)
 		stage.add_child(vm)
 		vm.attach_to_camera(cam, true)
-		var item := WeaponKit.make_archetype(arch)
+		var item := GearHolds.make(arch)
 		vm.set_weapon(item, item.get_meta(&"family", &"blade"))
 		if e[1] != "":
 			vm.set_shield(WeaponKit.make_shield(e[1]))
@@ -365,13 +380,13 @@ func _eyes(stage: Node3D) -> void:
 		for pose: String in ["carry", "idle", "walk", "guard"]:
 			actor.anim.ready = pose != "carry"
 			actor.anim.speed = 1.6 if pose == "walk" else 0.0
-			actor.fsm.set_block(pose == "guard" and arch != "recurve_bow")
+			actor.fsm.set_block(pose == "guard" and GearHolds.archetype(arch) != "recurve_bow")
 			var m := {}
 			_eye_tick(actor, vm, 90, m)
 			_report(name + " " + pose, m, WRIST_STAND_DEG)
 		actor.fsm.set_block(false)
 		actor.anim.speed = 0.0
-		if arch == "recurve_bow":
+		if GearHolds.archetype(arch) == "recurve_bow":
 			var m := {}
 			for i in 60:
 				item.call(&"set_draw_amount", minf(i / 30.0, 1.0))

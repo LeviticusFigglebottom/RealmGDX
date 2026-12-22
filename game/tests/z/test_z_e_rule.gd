@@ -194,6 +194,10 @@ func _run() -> void:
 	v.set(&"planted_old_reach", true)
 	var pr: Dictionary = await _press_silent("rest", pts["rest"], found["rest"])
 	v.set(&"planted_old_reach", false)
+	var rq := ValleyRest.of(v)                # the planted press opened the Flagon's question: a player leaves it
+	if rq.card_open():
+		rq._card.choice_selected.emit("leave")
+		await _frames(3)
 	_gate("E4", bool(pr.get("tried", false)) and String(pr.get("changed", "")) != "",
 		"planted fault: with the old reach back, E with no words near the Flagon acts again (E2's check catches it)",
 		"%s; changed: %s" % [String(pr.get("at", "-")), String(pr.get("changed", "-"))])

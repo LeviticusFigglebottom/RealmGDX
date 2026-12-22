@@ -1492,8 +1492,11 @@ static func is_reliquary_dry(x: int, z: int, pool: Dictionary) -> bool:
 	var dais_half: int = int(pool.get("dais_half", 12))
 	var bridge_half: int = int(pool.get("bridge_half", 8))
 	var along_x: bool = bool(pool.get("along_x", true))
-	if absi(x - cx) <= dais_half and absi(z - cz) <= dais_half:
+	var dais_len: int = int(pool.get("dais_len", dais_half))      # the island's half along the room (a square one: the same)
+	if absi(x - cx) <= (dais_len if along_x else dais_half) and absi(z - cz) <= (dais_half if along_x else dais_len):
 		return true
+	var pad: int = int(pool.get("pad", 13))
+	var way: int = int(pool.get("way", 9))
 	if along_x:
 		if absi(z - cz) <= bridge_half:
 			return true
@@ -1502,13 +1505,13 @@ static func is_reliquary_dry(x: int, z: int, pool: Dictionary) -> bool:
 			return true
 	for ex_v in pool.get("exits", []):
 		var ex: Vector3i = ex_v
-		if absi(x - ex.x) <= 13 and absi(z - ex.z) <= 13:
+		if absi(x - ex.x) <= pad and absi(z - ex.z) <= pad:
 			return true
 		if along_x:
-			if absi(x - ex.x) <= 9 and mini(ex.z, cz) <= z and z <= maxi(ex.z, cz):
+			if absi(x - ex.x) <= way and mini(ex.z, cz) <= z and z <= maxi(ex.z, cz):
 				return true
 		else:
-			if absi(z - ex.z) <= 9 and mini(ex.x, cx) <= x and x <= maxi(ex.x, cx):
+			if absi(z - ex.z) <= way and mini(ex.x, cx) <= x and x <= maxi(ex.x, cx):
 				return true
 	return false
 
@@ -2110,8 +2113,11 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		along_x = along_x,
 		cx = cx,
 		cz = cz,
-		dais_half = 17 if plan.lairs.is_empty() else 34,      # BarrowHalls: an island to fight on
-		bridge_half = 7 if plan.lairs.is_empty() else 14,
+		dais_half = 17 if plan.lairs.is_empty() else 69,      # BarrowHalls: an island to fight on, and ways as wide as any
+		dais_len = 17 if plan.lairs.is_empty() else 104,
+		bridge_half = 7 if plan.lairs.is_empty() else 26,
+		pad = 13 if plan.lairs.is_empty() else 28,
+		way = 9 if plan.lairs.is_empty() else 26,
 		exits = (r.exits as Array).duplicate(),
 	}
 	for z in range(pool_lo.z, pool_hi.z):
@@ -2127,11 +2133,25 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 	var px_off := 28 if along_x else 17
 	var pz_off := 17 if along_x else 28
 	if not plan.lairs.is_empty():                              # the pillars at the edge of the island, not in it
-		px_off = 46 if along_x else 34
-		pz_off = 34 if along_x else 46
+		px_off = 92 if along_x else 60
+		pz_off = 60 if along_x else 92
+		# the altar at the end of the island farther from the doors, the floor before it open
+		var sg := 1
+		var far := -1
+		for s: int in [-1, 1]:
+			var d := 1 << 20
+			for ex: Vector3i in r.exits:
+				d = mini(d, absi((ex.x - cx if along_x else ex.z - cz) - s * 88))
+			if d > far:
+				far = d
+				sg = s
+		if along_x:
+			cx += sg * 88
+		else:
+			cz += sg * 88
 	for sx: int in [-1, 1]:
 		for sz: int in [-1, 1]:
-			var pc := Vector2i(cx + sx * px_off, cz + sz * pz_off)
+			var pc := Vector2i(int(pool_rec.cx) + sx * px_off, int(pool_rec.cz) + sz * pz_off)
 			if pc.x > lo.x + 6 and pc.x < hi.x - 6 and pc.y > lo.z + 6 and pc.y < hi.z - 6:
 				b.pillar(pc, pool_lo.y - 1, hi.y, 4, &"cstone", true)
 
@@ -2146,8 +2166,10 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		k.candelabra(Vector3i(cx - 7, fy, cz + 7))
 		k.candelabra(Vector3i(cx + 7, fy, cz + 7))
 
-	k.cold_lantern(Vector3i(cx - (36 if along_x else 0), hi.y - 1, cz - (0 if along_x else 36)), 10)
-	k.lantern(Vector3i(cx + (36 if along_x else 0), hi.y - 1, cz + (0 if along_x else 36)), 8)
+	var lx := int(pool_rec.cx)
+	var lz := int(pool_rec.cz)
+	k.cold_lantern(Vector3i(lx - (36 if along_x else 0), hi.y - 1, lz - (0 if along_x else 36)), 10)
+	k.lantern(Vector3i(lx + (36 if along_x else 0), hi.y - 1, lz + (0 if along_x else 36)), 8)
 
 	b.daylight_shaft(Vector2i(cx, cz), fy, hi.y, Vector3(11.0, 5.0, 11.0))
 	var fcount := 6 + int(profile.fungus_extra) * 2

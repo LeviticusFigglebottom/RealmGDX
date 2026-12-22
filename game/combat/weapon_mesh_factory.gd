@@ -175,14 +175,16 @@ static func map_weapon_id_to_archetype(weapon_id: String, weapon_row: Dictionary
 			return "recurve_bow"
 		"wpn.thrown.knife":
 			return "rondel_dagger"
-		"wpn.thrown.javelin", "wpn.thrown.net":
-			return "ash_spear"
+		# What is thrown is held in one hand: a javelin as a two-handed spear, or a flask of oil as a caster's staff (which it
+		# then was, spells and all), are the wrong holds (weapons lane, stage four).
+		"wpn.thrown.javelin":
+			return "arming_sword"
+		"wpn.thrown.net", "wpn.thrown.flask":
+			return "flanged_mace"
 		"wpn.thrown.axe":
 			return "battle_axe"
 		"wpn.thrown.rock":
 			return "flanged_mace"
-		"wpn.thrown.flask":
-			return "spell_staff"
 
 	# Fallback using weapon_row metadata (family, hands, tags)
 	var fam := String(weapon_row.get("family", "")).to_lower()
@@ -210,7 +212,7 @@ static func map_weapon_id_to_archetype(weapon_id: String, weapon_row: Dictionary
 		"ranged":
 			return "recurve_bow"
 		"thrown":
-			return "ash_spear" if id.contains("javelin") else "rondel_dagger"
+			return "rondel_dagger"
 		_:
 			if id.begins_with("wpn.ranged."):
 				return "recurve_bow"
