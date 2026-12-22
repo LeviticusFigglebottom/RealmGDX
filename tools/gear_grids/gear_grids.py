@@ -44,7 +44,7 @@ MAX_QUADS = 2600                  # one mesh: 5,200 triangles
 MAX_HOLD = (5.2, 6.0)             # cm, x and y: what a hand closes on, wrapping included
 MAX_BLADE_THICK = 1.7             # cm, where a blade is a blade
 MAX_BLADE_WIDE = 9.5              # cm
-HOLD_FIELDS = ("family", "hands", "hand_shape", "butt")     # exported for voxel_gear.gd build_weapon
+HOLD_FIELDS = ("family", "hands", "hand_shape", "butt", "hang")     # exported for voxel_gear.gd build_weapon
 MAX_BOARD = 22.0                  # cm, a shield from its straps to its boss
 # VoxelPalette groups stored dark to light; every other source ramp is lit to dark.
 WORLD_DARK_TO_LIGHT = {"brass"}

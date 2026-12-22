@@ -3,7 +3,7 @@ extends SceneTree
 ## noon light, 1920 x 1080, every item named. Then people holding it, and their hands close up.
 ## Needs a window (gdrun.sh -w); about two minutes.
 ## godot --path game --script res://tools/visual_audit/new_gear_sheet.gd -- out=<dir> [pages=steel,tiers,held,hands]
-## steel: every item, the flat a little turned. tiers: iron beside masterwork gilt. held: eight people a page, standing
+## steel: every item, the flat a little turned. tiers: iron beside masterwork gilt. held: four people a page, standing
 ## ready. hands: the fist on the handle.
 
 const DT := 1.0 / 60.0
@@ -17,13 +17,13 @@ const PAGES := [
 ## [item, an older archetype that stands the same way, shield]
 const PEOPLE := [
 	["great_sword", "bastard_longsword", ""], ["rapier", "arming_sword", ""], ["woodaxe", "great_dane_axe", ""], ["maul", "great_dane_axe", ""],
-	["pitchfork", "ash_spear", ""], ["flail", "flanged_mace", "round_shield"], ["crossbow", "arming_sword", ""], ["sickle", "rondel_dagger", ""],
+	["pitchfork", "ash_spear", ""], ["flail", "flanged_mace", "round_shield"], ["crossbow", "arming_sword", ""], ["sickle", "arming_sword", ""],
 	["warhammer", "lucerne_warhammer", ""], ["glaive", "halberd", ""], ["quarterstaff", "spell_staff", ""], ["club", "flanged_mace", "barrel_lid"],
 	["chopper", "falchion", "tower_shield"], ["longbow", "recurve_bow", ""], ["shortbow", "recurve_bow", ""], ["hatchet", "battle_axe", "plank_door"],
 ]
 const HANDS := [
-	["knuckles", "rondel_dagger", ""], ["sling_stone", "rondel_dagger", ""], ["oil_flask", "rondel_dagger", ""], ["sling", "rondel_dagger", ""],
-	["casting_net", "rondel_dagger", ""], ["crossbow", "arming_sword", ""], ["rapier", "arming_sword", ""], ["throwing_knife", "rondel_dagger", ""],
+	["knuckles", "arming_sword", ""], ["sling_stone", "arming_sword", ""], ["oil_flask", "arming_sword", ""], ["sling", "arming_sword", ""],
+	["casting_net", "arming_sword", ""], ["crossbow", "arming_sword", ""], ["rapier", "arming_sword", ""], ["throwing_knife", "arming_sword", ""],
 ]
 
 var _out := "user://new_gear"
@@ -52,6 +52,7 @@ func _run() -> void:
 	root.mode = Window.MODE_WINDOWED
 	root.borderless = true
 	root.size = PAGE
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.msaa_3d = Viewport.MSAA_4X
 	_light()
 	_ui = CanvasLayer.new()
@@ -197,36 +198,35 @@ func _save(name: String) -> void:
 
 
 func _people() -> void:
-	for i in 8:
-		var a: RigActor = RigWorld.spawn_actor(_stage, Vector3((i - 3.5) * 1.75, 0, 0), 0.0, RigBake.material(), null, GearLayers.hero_desc(&"soldier"))
+	for i in 4:
+		var a: RigActor = RigWorld.spawn_actor(_stage, Vector3((i - 1.5) * 1.9, 0, 0), 0.0, RigBake.material(), null, GearLayers.hero_desc(&"soldier"))
 		a.standalone = false
 		_actors.append(a)
 	for i in 240:                   # the sculpted bodies are built in the background
 		await process_frame
 	if "held" in _pages:
-		for page in 2:
-			await _pose(PEOPLE.slice(page * 8, page * 8 + 8))
-			for side in 2:
-				_cam.fov = 20.0
-				var from := Vector3(-6.5, 1.8, 21.0) if side == 0 else Vector3(9.5, 1.8, 20.0)
-				_cam.global_position = from
-				_cam.look_at(Vector3(0, 1.12, 0))
-				for i in 8:
-					_label(PEOPLE[page * 8 + i][0], _cam.unproject_position(_actors[i].global_position + Vector3(0, -0.12, 0.3)))
-				await _save("held_%d_%s" % [page + 1, "a" if side == 0 else "b"])
+		_cam.fov = 10.6
+		_cam.global_position = Vector3(-7.0, 1.9, 20.0)
+		_cam.look_at(Vector3(0, 1.12, 0))
+		for page in 4:
+			await _pose(PEOPLE.slice(page * 4, page * 4 + 4))
+			for i in 4:
+				_label(PEOPLE[page * 4 + i][0], _cam.unproject_position(_actors[i].global_position + Vector3(0, -0.1, 0.3)), 26)
+			await _save("held_%d" % (page + 1))
 	if "hands" in _pages:
-		await _pose(HANDS)
 		var sheet := Image.create(PAGE.x, PAGE.y, false, Image.FORMAT_RGB8)
-		for i in 8:
-			for o in 8:
-				_actors[o].visible = o == i
-			var fist: Vector3 = (_actors[i].rig.sockets[&"weapon_r"] as Node3D).global_position
-			_cam.fov = 32.0
+		_cam.fov = 32.0
+		for i in HANDS.size():
+			if i % 4 == 0:
+				await _pose(HANDS.slice(i, i + 4))
+			for o in 4:
+				_actors[o].visible = o == i % 4
+			var fist: Vector3 = (_actors[i % 4].rig.sockets[&"weapon_r"] as Node3D).global_position
 			_cam.global_position = fist + Vector3(-0.95, 0.35, 1.05)
 			_cam.look_at(fist)
 			for k in 4:
 				await process_frame
-			if DisplayServer.get_name() != "headless":        # headless is a dry run for script errors
+			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 			var im := root.get_texture().get_image()
 			if im == null:
