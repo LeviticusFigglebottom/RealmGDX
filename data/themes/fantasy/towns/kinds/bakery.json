@@ -1,0 +1,122 @@
+{
+ "id": "bakery",
+ "doc": "The ovens are lit at four, the first loaves out by six, and by noon there is nothing left but crumbs and the smell. Buys grain by the sack and timber for the ovens.",
+ "types": ["bakery"],
+ "frontage": true,
+ "districts": ["market", "craft"],
+ "tier_min": "village",
+ "rarity": 0.25,
+ "needs": {"trades_any": ["grain", "trade", "timber"]},
+ "why": "{town} has the grain and the hungry mouths to keep an oven going before dawn.",
+ "words": {
+  "noun": "bakery",
+  "verb": "Buy bread at",
+  "names": ["{owner}'s Ovens", "The Golden Crust", "The Wheatsheaf Bakery", "{owner} the Baker", "The Warm Loaf", "The Sign of the Peel"],
+  "greet": ["\"Fresh from the oven, mind your fingers.\"", "\"Early bird gets the white loaf. You're not early.\"", "\"Rye, wheat or maslin? The buns are yesterday's, half price.\"", "\"Floury hands, sorry. What'll you have?\""],
+  "crisis": {
+   "siege": "\"Bran and sawdust bread, by the lord's order. One loaf a head.\"",
+   "fire": "\"Oven fire got into the rafters. We're baking in the street oven.\"",
+   "plague": "\"Bread on the sill. Coin in the vinegar dish.\"",
+   "famine": "\"No flour, no bread. I've acorn cake and shame.\"",
+   "war": "\"Hardtack for the army, by the cartload. What's left is yours.\"",
+   "unrest": "\"They broke my window over the price of bread. As if I set it.\""
+  }
+ },
+ "staff": [
+  {"role": "baker", "shift": "day", "n": 1},
+  {"role": "journeyman", "shift": "day", "n": [0, 1]},
+  {"role": "shop girl", "shift": "day", "n": [0, 1]}
+ ],
+ "hours": {"open": 4, "close": 14},
+ "stock": [
+  {"id": "maslin_loaf", "words": "a maslin loaf of wheat and rye", "price": 2, "qty": [14, 30], "use": {"eat": {"nutrition": 35.0}}},
+  {"id": "white_loaf", "words": "a white manchet loaf", "price": 4, "qty": [4, 10], "use": {"eat": {"nutrition": 40.0, "buff": {"id": "fed_warm", "label": "Warm white bread", "hours": 2, "stamina": 0.05, "warmth": 0.05}}}},
+  {"id": "honey_bun", "words": "a honey bun, sticky", "price": 3, "qty": [6, 14], "use": {"eat": {"nutrition": 25.0, "buff": {"id": "sweet_tooth", "label": "Sugar in the blood", "hours": 2, "stamina": 0.08, "warmth": 0.0}}}},
+  {"id": "trencher_stack", "words": "a stack of trenchers for the road", "price": 5, "qty": [3, 8], "use": {"eat": {"nutrition": 60.0}, "keep": "trenchers"}},
+  {"id": "flour_sack", "words": "a sack of sifted flour", "price": 16, "qty": [1, 4], "use": {"good": ["grain", 1]}}
+ ],
+ "buys": ["grain", "timber"],
+ "buy_bp": 9500,
+ "till": [80, 170, 340, 620],
+ "acts": [
+  {
+   "id": "coin_in_cake",
+   "label": "Buy a slice of the lucky cake (3 copper)",
+   "hint": "The baker hides a silver bean in one cake each day. Find it and you're king of the bakery for the day, and the bean's yours.",
+   "cost": 3,
+   "chance": {"p": 0.12, "friend_bp": 0,
+    "win": [{"eat": {"nutrition": 20.0}}, {"coin": 20}, {"fame": 2}, {"buff": {"id": "bean_king", "label": "King of the Bean", "hours": 24}}],
+    "lose": [{"eat": {"nutrition": 20.0}}],
+    "win_text": "Crunch — the bean! The baker crowns you with a paper crown and the whole queue bows.",
+    "lose_text": "Just cake. Good cake, though."}
+  },
+  {
+   "id": "dawn_shift",
+   "label": "Knead and stoke the ovens before dawn",
+   "hint": "From four to six the oven never waits. A copper wage, the first loaf, and the baker's thanks.",
+   "once_per_day": true,
+   "effects": [{"eat": {"nutrition": 40.0, "buff": {"id": "fed_warm", "label": "First loaf of the day", "hours": 4, "stamina": 0.08, "warmth": 0.1}}}, {"coin": 5}, {"friend": 3}, {"tire": 50.0}],
+   "text": "Forearms deep in dough, face red from the oven mouth. The first loaf is yours, and five copper."
+  },
+  {
+   "id": "baking_contest",
+   "label": "Enter your own loaf in the baker's judging",
+   "hint": "Once a day the baker judges a stranger's bread. Rise well and you earn a name and a stall price; sink and the whole shop laughs.",
+   "cost": 2,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 40,
+    "win": [{"coin": 10}, {"fame": 3}, {"friend": 3}],
+    "lose": [{"fame": -1}],
+    "win_text": "The baker breaks it, sniffs, and is quiet a long moment. \"Who taught you?\" Ten copper for the recipe.",
+    "lose_text": "It lands on the counter like a doorstop. The journeyman uses it as one."}
+  }
+ ],
+ "thief": {
+  "id": "lift_loaf",
+  "label": "Lift a loaf from the cooling rack",
+  "hint": "The rack is by the open window. The baker's dog is under the counter.",
+  "chance": {"p": 0.55, "friend_bp": 0, "busy_bp": 1000,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -40}, {"law": "Theft"}, {"fame": -2}],
+   "win_text": "Warm bread under the arm, and away.",
+   "lose_text": "The dog finds your ankle before you find the door."}
+ },
+ "lord": {
+  "id": "assize_of_bread",
+  "label": "Hold the assize of bread",
+  "hint": "Your right to weigh the loaves. Every baker's are light by a little. The fine goes in your purse.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"till_take": 0.2}, {"friend": -10}, {"standing": "Threaten"}],
+  "text": "The scale tips. \"A quarter-ounce!\" The baker pays the fine with flour still on the coins."
+ },
+ "friend": {
+  "id": "baker_dozen",
+  "label": "Ask for a baker's dozen on account",
+  "hint": "Thirteen to the dozen, for friends. Pay when the road pays you.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"eat": {"nutrition": 50.0}}, {"keep": "loaf_bundle"}, {"debt": 6}],
+  "text": "Thirteen loaves in a cloth. \"I'll chalk it. You're good for it.\""
+ },
+ "wealth": [
+  {"price_bp": 9500, "stock_bp": 8000, "drop": ["white_loaf", "honey_bun"], "add": [{"id": "horse_bread", "words": "a loaf of pea-and-bran horse bread", "price": 1, "qty": [10, 24], "use": {"eat": {"nutrition": 25.0}}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11000, "stock_bp": 12000, "add": [{"id": "seed_cake", "words": "a caraway seed cake", "price": 6, "qty": [3, 8], "use": {"eat": {"nutrition": 30.0, "buff": {"id": "sweet_tooth", "label": "Seed cake", "hours": 3, "stamina": 0.08, "warmth": 0.0}}}}]},
+  {"price_bp": 12500, "stock_bp": 13000, "drop": ["maslin_loaf"], "add": [{"id": "spice_cake", "words": "a saffron and currant cake", "price": 14, "qty": [1, 4], "use": {"eat": {"nutrition": 40.0, "buff": {"id": "sweet_tooth", "label": "Saffron cake", "hours": 5, "stamina": 0.12, "warmth": 0.05}}}}, {"id": "wafers", "words": "a twist of honey wafers", "price": 8, "qty": [2, 6], "use": {"eat": {"nutrition": 15.0}, "keep": "wafers"}}]}
+ ],
+ "culture": {
+  "norse": {"drop": ["white_loaf"], "add": [{"id": "flatbrod", "words": "a stack of crisp rye flatbread", "price": 3, "qty": [8, 18], "use": {"eat": {"nutrition": 35.0}, "keep": "flatbread"}}], "words": {"greet": ["\"Flatbread keeps all winter. Soft bread is for people who don't sail.\""]}},
+  "latin": {"add": [{"id": "olive_bread", "words": "a round of olive bread", "price": 4, "qty": [6, 14], "use": {"eat": {"nutrition": 40.0}}}], "price_bp": 9500, "words": {"greet": ["\"Stamped loaves, honest weight. The magistrate checks.\"", "\"Panis! Fresh panis!\""]}},
+  "hearthfolk": {"add": [{"id": "griddle_scone", "words": "a buttered griddle scone", "price": 2, "qty": [8, 18], "use": {"eat": {"nutrition": 25.0, "buff": {"id": "fed_warm", "label": "Buttered scone", "hours": 2, "stamina": 0.05, "warmth": 0.08}}}}], "words": {"greet": ["\"Scones off the griddle, butter's on the side. Sit, sit.\""]}},
+  "fey": {"add": [{"id": "fairy_cake", "words": "a small cake that smells of elderflower", "price": 5, "qty": [2, 6], "use": {"eat": {"nutrition": 20.0}, "buff": {"id": "light_step", "label": "Light on your feet", "hours": 3}}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 22000, "stock_bp": 4000, "drop": ["white_loaf", "honey_bun", "flour_sack"]},
+  "fire": {"stock_bp": 5000},
+  "plague": {"hours": {"open": 5, "close": 10}},
+  "famine": {"price_bp": 20000, "stock_bp": 3000, "drop": ["white_loaf", "honey_bun", "flour_sack", "trencher_stack"]},
+  "war": {"price_bp": 13000, "stock_bp": 7000},
+  "unrest": {"price_bp": 12000, "hours": {"open": 5, "close": 11}}
+ }
+}
