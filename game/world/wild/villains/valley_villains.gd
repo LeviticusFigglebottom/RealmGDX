@@ -133,6 +133,8 @@ func args_of(lv: Node, r: VillainRoll, id: String) -> Dictionary:
 func _surface(lv: Node, r: VillainRoll, d: int) -> void:
 	var session: Object = lv.get(&"session")
 	var slot := int(lv.get(&"local_slot"))
+	# Who was already about when the journey began is on the boards and in the town's talk; only news is cried on screen.
+	var opening := r.posted.is_empty()
 	for e: Dictionary in r.log:
 		var key := "%d:%s:%s" % [int(e["day"]), String(e["id"]), String(e["what"])]
 		if r.posted.has(key) or not r.villains.has(String(e["id"])):
@@ -148,7 +150,7 @@ func _surface(lv: Node, r: VillainRoll, d: int) -> void:
 		var tick := d * VillainRoll.TICKS_PER_DAY
 		var nf: Object = session.get(&"notice_feed")
 		var sid := int(session.get(&"active_settlement_id"))
-		if nf != null and nf.has_method(&"push_notice"):
+		if nf != null and nf.has_method(&"push_notice") and not (opening and what == "risen"):
 			nf.call(&"push_notice", slot, "event.Villain", {"text": text, "settlement_id": sid, "player_settlement_id": sid,
 				"in_settlement": true, "tick": tick, "importance": 0.6})
 		var ql: Object = session.get(&"quest_log")
@@ -157,8 +159,8 @@ func _surface(lv: Node, r: VillainRoll, d: int) -> void:
 		var bd: Variant = session.get(&"quest_board")
 		if bd is Object and bd != null and what in ["risen", "exposed", "fallen", "slain", "overthrown", "captured"]:
 			var procs: Array = (bd as Object).get(&"proclamations")
-			procs.push_front({"quest_id": "villain:" + key, "kind": "villain", "source": NAME, "title": String(a["title"]),
-				"text": text, "tick": tick, "date": "", "settlement_id": sid})
+			procs.push_front({"quest_id": "villain:" + key, "kind": "villain", "source": NAME, "title": "%s: %s" % [String(a["title"]), String(a["name"])],
+				"text": text, "tick": tick, "date": ChronicleFormat.format_calendar_tick(tick), "settlement_id": sid})
 			if procs.size() > ValleyQuestBoard.MAX_PROCLAMATIONS:
 				procs.resize(ValleyQuestBoard.MAX_PROCLAMATIONS)
 

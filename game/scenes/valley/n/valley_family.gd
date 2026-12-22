@@ -272,7 +272,7 @@ func _build_visuals() -> void:
 	var door: Vector3 = FlagonDoor.of(host).entry().get("door", table_pos)
 	var out := StandIns.yaw_to(door, (table_pos + stage_pos) * 0.5)
 	_yard.prop([["dice_table", Vector3.ZERO, 0.0], ["stool", Vector3(-0.95, 0.0, 0.1), 0.0], ["stool", Vector3(0.95, 0.0, -0.15), 0.0]], table_pos, out, true)
-	_yard.prop("barrel", stage_pos, out, true)
+	_yard.prop([["barrel", Vector3.ZERO, 0.0], ["lute_case", Vector3(-0.85, 0.0, 0.1), PI * 0.5], ["minstrel_hat", Vector3(0.1, 0.0, 0.85), 0.0]], stage_pos, out, true)
 	for sid: Variant in stray_pos.keys():
 		_pet_bodies["stray:" + String(sid)] = _yard.beast(_pet_model(String(_stray(String(sid)).get("sim_kind", "hound"))), stray_pos[sid], out, "sit")
 

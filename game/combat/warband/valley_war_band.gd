@@ -1008,11 +1008,12 @@ func _spawn_body(slot: int, m: Dictionary, at: Vector3, yaw: float) -> void:
 	if _style == null:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	var seed_i := int(m.get("look_seed", 0))
-	var look: NpcLook = NpcAssembler.look_for({
-		person_seed = seed_i, lineage_seed = seed_i / 3, culture = &"hearthfolk", role = StringName(String(m.get("role", "guard"))),
-		gear_kit = StringName(String(m.get("gear_kit", "watch"))), wealth = &"common",
-		sex = &"f" if (seed_i & 3) == 1 else &"m", age_band = &"adult",
-	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	var look: NpcLook = NpcAssembler.look_for(({
+		"person_seed": seed_i, "lineage_seed": seed_i / 3, "culture": &"hearthfolk", "role": StringName(String(m.get("role", "guard"))),
+		"gear_kit": StringName(String(m.get("gear_kit", "watch"))), "wealth": &"common",
+		"sex": &"f" if (seed_i & 3) == 1 else &"m", "age_band": &"adult",
+	} if ValleyCompanionLife.look_of(String(m["id"])).is_empty() else {"person_seed": seed_i, "lineage_seed": seed_i / 3,
+		"culture": &"hearthfolk", "wealth": &"common", "age_band": &"adult"}.merged(ValleyCompanionLife.look_of(String(m["id"])), true)), {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
 	var actor := EncounterActor.new()
 	actor.name = "WarBand_%d_%s" % [slot, String(m["id"])]
 	actor.encounter_id = String(m["id"])

@@ -2898,7 +2898,12 @@ func action_context_interact() -> void:
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
 	if _in_dungeon and site_dungeon_interact():  # WIRING.md item 6: a site level's key, lock, lever, secret or stair
 		return
-	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
+	# The barrow's stair is 8 m from the forge: the key goes to the one the HUD's prompt names (its nearest rule), so
+	# "Work at the Smithy" never takes anybody underground.
+	var smithy_d := Vector2(pos.x - smithy_w.x, pos.z - smithy_w.z).length()
+	var forge_first := smithy_d < ValleyHUD.SMITHY_REACH_M + 0.5 \
+		and maxf(0.0, smithy_d - (ValleyHUD.SMITHY_REACH_M - ValleyHUD.PROXIMITY_PROMPT_RADIUS_M)) <= Vector2(pos.x - portal_w.x, pos.z - portal_w.z).length()
+	if (pos.distance_to(portal_w) < 6.0 and not forge_first) or _in_dungeon:
 		action_toggle_dungeon()
 	elif pos.distance_to(tavern_w) < 8.0:
 		action_rest_tavern()

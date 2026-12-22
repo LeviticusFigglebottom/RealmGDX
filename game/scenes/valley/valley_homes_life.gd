@@ -457,7 +457,7 @@ func _build_set(g: Node3D, world: Object, hs: Dictionary, sets: int) -> void:
 	# Against the front wall, either side of the door, and clear of the way in.
 	_piece(g, world, door + out * 0.30 + side * 1.75, "bench", yaw)
 	_piece(g, world, door + out * 0.28 - side * 1.25, "planter", yaw)
-	_piece(g, world, door + out * 0.28 - side * 2.35, "planter", yaw)
+	_piece(g, world, door + out * 0.28 - side * 2.55, "planter", yaw)
 	if sets < 2:
 		return
 	_piece(g, world, door + out * 0.55 + side * 2.75, "patrol_lantern_pole", yaw)

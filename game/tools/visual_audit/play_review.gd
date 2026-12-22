@@ -95,11 +95,14 @@ func _run() -> void:
 	while veil != null and veil.visible and Time.get_ticks_msec() - _t0 < 90000:
 		await process_frame
 	print("play_review: in the valley after %.1f s, hour %.2f at %s" % [(Time.get_ticks_msec() - _t0) / 1000.0, v.atmosphere_rig.get_hour(), v.player_actor.global_position])
-	await _seconds(2.0)
+	var t_ask := Time.get_ticks_msec()                 # the arrival's question comes a few seconds in: "I know these roads"
+	while not ValleyOrientation.is_asking(v) and Time.get_ticks_msec() - t_ask < 14000:
+		await process_frame
 	if ValleyOrientation.is_asking(v):
-		await _act(&"dialogue_next")
-		await _act(&"dialogue_choice_1")
 		await _seconds(0.5)
+		await _act(&"dialogue_choice_2")
+		await _seconds(1.0)
+	print("play_review: arrival question answered=%s after %.1f s" % [not ValleyOrientation.is_asking(v), (Time.get_ticks_msec() - t_ask) / 1000.0])
 	for raw: String in lines:
 		var ln := raw.strip_edges()
 		if ln == "" or ln.begins_with("#"):

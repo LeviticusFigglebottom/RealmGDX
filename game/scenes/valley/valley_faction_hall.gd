@@ -424,5 +424,6 @@ func _build_banner(v: Node) -> void:
 	var pole := AiVoxelModels.make("banner_blue", true)      # the realm's colours by the door, facing whoever comes
 	if pole != null:
 		root.add_child(pole)
-		pole.global_position = StandIns.low_ground(world, at + out_dir * 0.75 + side * 1.7)
+		pole.global_position = StandIns.low_ground(world, at + out_dir * 0.55 + side * 2.5)
+		pole.scale = Vector3.ONE * 0.72                          # by the door, not over the front of the house
 		pole.rotation.y = atan2(out_dir.x, out_dir.z)
