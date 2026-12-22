@@ -131,3 +131,49 @@ static func set_breaches(root: Node3D, n: int, town: Vector3, dir: Vector3, grou
 			var bm := BoxMesh.new()
 			bm.size = Vector3(1.1 - k * 0.15, 0.6, 0.9)
 			_mesh(holder, bm, p + Vector3(float(k % 2) * 0.7 - 0.35, 0.3 + float(k >> 1) * 0.5, float(k) * 0.3 - 0.45), float(k) * 0.6, stone, "Rubble%d_%d" % [i, k])
+
+
+# ------------------------------------------------------------------ shared camp pieces (sellswords' camp, muster field)
+
+## A banner on a pole at `at` (ground level), the cloth facing `yaw`. Returns the pole's holder.
+static func banner(parent: Node3D, at: Vector3, yaw: float, cloth: Color, nm: String = "Banner") -> Node3D:
+	var root := Node3D.new()
+	root.name = nm
+	parent.add_child(root)
+	root.position = at
+	root.rotation.y = yaw
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.05
+	pole.bottom_radius = 0.07
+	pole.height = 4.2
+	_mesh(root, pole, Vector3(0.0, 2.1, 0.0), 0.0, _mat(Color(0.42, 0.29, 0.17)), "Pole")
+	var flag := BoxMesh.new()
+	flag.size = Vector3(1.3, 1.0, 0.04)
+	_mesh(root, flag, Vector3(0.7, 3.5, 0.0), 0.0, _mat(cloth), "Cloth")
+	return root
+
+
+## A tent (canvas prism) at `at` (ground level) facing `yaw`.
+static func tent(parent: Node3D, at: Vector3, yaw: float, nm: String = "Tent") -> MeshInstance3D:
+	var pm := PrismMesh.new()
+	pm.size = Vector3(3.0, 2.3, 3.8)
+	return _mesh(parent, pm, at + Vector3(0.0, 1.15, 0.0), yaw, _mat(Color(0.78, 0.72, 0.58)), nm)
+
+
+## A standing figure in kit (the same body the war band and the battle use: NpcAssembler look on an EncounterActor),
+## placed at `at` facing `yaw`; no collider, no brain. Tick it with `encounter_tick` to keep its idle pose.
+static func figure(parent: Node3D, nm: String, look_seed: int, gear_kit: String, archetype: String, tier: String, shield: String,
+		at: Vector3, yaw: float) -> EncounterActor:
+	var style := ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+	var look: NpcLook = NpcAssembler.look_for({
+		person_seed = look_seed, lineage_seed = look_seed / 3, culture = &"hearthfolk", role = &"guard",
+		gear_kit = StringName(gear_kit), wealth = &"common", sex = &"f" if (look_seed & 3) == 1 else &"m", age_band = &"adult",
+	}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+	var actor := EncounterActor.new()
+	actor.name = nm
+	actor.encounter_id = nm
+	parent.add_child(actor)
+	actor.setup_fighter(NpcAssembler.build_rig_desc(look), style, archetype, tier, shield, AiData.key_id("figure:" + nm))
+	actor.collision_layer = 0
+	actor.place(at, yaw)
+	return actor

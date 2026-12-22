@@ -173,6 +173,26 @@
       "none": "You owe your band nothing."
     }
   },
+  "muster_field": {
+    "doc": "The realm's host gathering at the muster field (game/scenes/valley/valley_muster_field.gd, ValleyMusterField). While the valley realm's host is in the field a banner stands at a field edge dist_m from the town's middle (the flattest open spot on a ring, off water and landmarks); its card offers \"March with the levy\" as the yard's muster card does. When a slot marches with the host, a line of levy bodies (one per troops_per_body of the host's troops, between bodies_min and bodies_max, named from the valley's levy roll where it has names) stands dressed behind the banner until the battle opens (they then fight in its line) or the march ends. The march is kept with the band (saved).",
+    "dist_m": [64.0, 56.0, 72.0, 48.0],
+    "reach_m": 2.6,
+    "troops_per_body": 60,
+    "bodies_min": 4,
+    "bodies_max": 12,
+    "file_m": 1.6,
+    "line_back_m": 4.0,
+    "banner_rgb": [0.2, 0.32, 0.62],
+    "words": {
+      "prompt": "The muster field",
+      "title": "The Muster Field",
+      "subtitle": "The host of %s under %s",
+      "body": "%s men of the levy are in the field. The banner marks where the valley's own fall in.",
+      "body_marching": "You are with the host. The levy stands dressed in its line, waiting for word of the enemy.",
+      "gather": "The levy of %s gathers on the muster field.",
+      "leave": "Leave"
+    }
+  },
   "war_tip": {
     "doc": "How far the player's own blade and war band may tip a battle of the realm's hosts (ValleyBattle.close_battle, WarTip). The enemy losses the player and his band cause count toward the slice sent to the Chronicle only up to cap_frac of the enemy's slice, cap_frac = min(max_frac, per_standing x standing) x mult, where standing (1..4) mirrors the Chronicle's deed_standing (fame, office or rule, wealth). A slice won only by kills above the cap is sent undecided (the host did not break: no retreat). A host may override mult with player.war_tip_mult in its config overrides (0 = the band's kills never count).",
     "per_standing": 0.1,

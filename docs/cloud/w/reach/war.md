@@ -18,7 +18,7 @@ Path: Title -> New Journey (`MainMenu.launch_new_world`, `game/scenes/menu/main_
 | **Bound on the player's tip** | **missing** | the slice's winner was the whole battle's winner: a captain with 20 hired swords decided every battle they walked into, whatever their standing |
 | Ruler's war decree | reachable for a ruler | war-council map table, decrees page (`valley_activity_stations.gd:45`, DirectiveDesk; C21 `war_targets`) |
 | `game/travel/warband_battle.gd` (abstract M8 battles) | panel/command only | `valley_sim_command_router.gd` M8 ops; no walked-world entry |
-| `game/combat/mercenaries/` | road encounter only | `valley_road_encounters.gd:191` (road patrol card) |
+| `game/combat/mercenaries/` | road encounter only | `valley_road_encounters.gd:191` (road patrol card); `mercenary_company_sim.gd` (the player as a company captain taking contracts) is panel/command only. Round 2 adds hiring a sellsword company in the walked world (section 2b) |
 | **Chronicle sieges in the walked town** | **missing** | a siege within reach is a herald notice and refugees (`game/world/realm/realm_watch.gd:384`, :403) and town mood (`TownPressure`, siege -35); the town looked and traded as in peace |
 | M8 sieges (`m8_economy_siege.gd`) | panel/command only | `siege_start/bombard/lift/wall_repair` via `valley_sim_command_router.gd:41`, gated by `politics.siege_rate` (:598); never fed by the Chronicle's sieges |
 
@@ -76,6 +76,48 @@ realm was at peace on arrival and at war again after 82 days in the valley.
   `data/combat/walked_siege.json`. What the player cannot do: lift or win the Chronicle's siege directly (no
   Chronicle op for it; `sys_politics.cpp` belongs to session R).
 
+
+## 2b. Round 2: sellswords in the walked world, the muster field
+
+### A sellsword company for hire (item 1)
+- Where: a camp by the training yard (`ValleySellswords`, `game/scenes/valley/valley_sellswords.gd`; ticked from
+  `ValleyWarBand.frame`, no `living_valley.gd` edit): three tents, the company's banner and its captain (the war band's
+  own body: `ValleySiegeProps.figure`), `camp.offset_from_yard` (-9, 0, 7.5) m from the yard's centre. One company per
+  town, by (world seed, settlement id) (`SellswordContract.company_for`); data/combat/sellswords.json has two
+  (the Grey Lances, 4 swords; the Red Hounds, 6).
+- How: walk to the captain, the prompt "Talk to the sellsword captain", the interact key opens the contract card.
+  Choices (each a WarBand command with the player's slot): "Contract N swords for 3 / 7 days: A copper now, then W a
+  day" (`warband_contract`), "Break the contract" (`warband_break`), "Pay the N copper you owe" (`warband_merc_pay`).
+- Rules (`SellswordContract`, `game/combat/mercenaries/sellsword_contract.gd`): N = min(company swords, room under
+  `WarBand.cap_for`), refused below `min_swords` (2), so the band stays within its cap (20 at most, rank floor 6).
+  The advance leaves the one purse at signing; the swords are war band members with source `sellsword` (they take the
+  four shouts, share the band's morale, fight by its rules); their daily wage is the band's own wage (paid at dawn by
+  `WarBand.settle_days`, owed when the purse is short). A sword under contract cannot be sent home alone.
+- End and breaches (each dawn, `SellswordContract.on_dawn` from `settle_days`): served at the dawn of the last day
+  (the company marches off; wages still owed become a debt); the player breaking it forfeits the advance, a Betray deed
+  against the captain (the valley's store; witnesses remember), refused for `refuse_days` (10); unpaid until they
+  desert (3 days): the whole company walks off, the owed wages become a debt, the same deed and refusal; the company
+  breaks it itself after losing `break_losses_frac` (half) of its swords and pays back the unearned advance. While a
+  debt stands the company refuses. Signing is a Recruit deed against the captain.
+- Regulated: everything in data/combat/sellswords.json; host override `player.sellsword_price_mult` (0 = no
+  contracts). The band panel shows "Contract: <company> until day N".
+- Saved: in the war band's TRVL row (`contract`, `merc` per company, members with source `sellsword`).
+- Not used: `MercenaryCompanySim` (the player running a company) stays panel/command only; this is the other side,
+  hiring one.
+
+### The muster field (item 2)
+- `ValleyMusterField` (`game/scenes/valley/valley_muster_field.gd`, ticked from `ValleyWarBand.frame`): while the valley
+  realm's host is in the field a banner (and two tents) stands at a field edge 48-72 m from the town's middle (the
+  flattest open spot on a ring, off water and landmarks; `field_pos`).
+- The interact key at the banner opens "The Muster Field" card with the same "March with the levy" choice as the
+  yard (`ValleyWarBand.march_choice` / `choose`).
+- Marching: a line of levy bodies (`line_size`: host troops / 60, 4-12) stands dressed behind the banner, a caption
+  "The levy of X gathers on the muster field". When the host meets an enemy host the battle opens (as before, around
+  the player) and the line is taken down (the levy fight in the battle's line by name, RealmWatch).
+- The march is now kept with the band (`march_army`, saved) and given back to `ValleyBattle` after a load (before,
+  a load forgot it).
+- Bounded: data/combat/warband.json `muster_field`.
+
 ## 3. Tests (headless, from New Journey)
 
 - `game/scenes/valley/tests/test_war_band_journey.gd` (29 checks): wizard "A Land at War" seed 7 -> valley; the world
@@ -86,6 +128,13 @@ realm was at peace on arrival and at war again after 82 days in the valley.
 - `game/scenes/valley/tests/test_walked_siege_journey.gd` (18 checks): wizard seed 3 -> valley; the atlas's Travel to a
   besieged town; camp; shortage and the shut stall (the Market page's buy refused); siege card by `interact`; DEFEND
   fight; SNEAK; BARGAIN and the stall reopening (the Market page's buy goes through); quick save/load.
+- `game/scenes/valley/tests/test_sellsword_muster_journey.gd` (round 2; see its header): RULES rows (the company breaks
+  its own contract after half its swords fall, refund; a sword under contract cannot be dismissed; save round trip);
+  wizard seed 7 -> valley; CAMP; walk to the captain, `interact`, the cap override shrinks and refuses the offer; sign;
+  Recruit deed; bodies and panel; InputMap CHARGE/FOLLOW reach the company; a dawn's wage; quick save/load keeps the
+  contract; served at the last dawn; break -> Betray deed and refusal; after the refusal, unpaid three dawns -> the
+  company walks, the debt; pay the debt at the card; price knob 0; then the war: the muster field's banner, `interact`,
+  march, the levy's line, quick save/load keeps march and line, the battle opens and the line is taken down.
 - Setup that is not a player act is said in the tests: coin put in the purse (a patron), the clock run on an hour at a
   time (`LivingClock.advance_minutes`, time passing as in play), the field stepped at a fixed dt as
   `test_m_battle_live.gd` does.
@@ -99,6 +148,11 @@ realm was at peace on arrival and at war again after 82 days in the valley.
    notice board toward the camp).
 3. The siege card and the Market page's "closed" state on day 3 of the siege.
 4. The muster card with Wages/Owed facts and the "Pay the wages you owe" choice; the band panel's first line.
+6. The sellswords' camp: New Journey, "A Land at War", seed 7, Quick Begin; from the training yard's rail walk about
+   12 m west-south-west to the tents and banner; the captain at 10:00; then the contract card, and the band panel's
+   "Contract:" line with the company following in column.
+7. The muster field: same journey, about 82 days in (the realm's host out): the blue banner 48-72 m off the notice
+   board (the atlas/compass toward it); before and after choosing "March with the levy" (the levy's line of 4-12).
 5. A battle opened by "March with the levy" (seed 7, about 82 + 13 days in): the CHARGE and the close caption with the
    tip line.
 
@@ -107,8 +161,11 @@ realm was at peace on arrival and at war again after 82 days in the valley.
 - The Chronicle's siege outcome is not changed by the walked-town answers (no Chronicle op; would need `chronicle/`
   and session R's `sys_politics.cpp`). The answers move the town (market, stock, breaches, relief, grain through the
   Chronicle's deliver_grain deed) and the player (coin, deeds, crime).
-- The start town is rarely besieged; a siege is reached by travelling to it. No muster field prop for the realm's host
-  (the march is offered at the training yard).
-- `game/travel/warband_battle.gd` and `game/combat/mercenaries/` stay off the walked path.
+- The start town is rarely besieged; a siege is reached by travelling to it.
+- `game/travel/warband_battle.gd` and `MercenaryCompanySim` (the player running a company) stay off the walked path;
+  hiring a company is walked (round 2).
+- Sellswords: no contract extension (sign again after it is served); the company camps at the yard in every town (no
+  inn camp); one company per town; the levy's line does not walk with the player to the battle (the battle opens around
+  the player wherever they stand, and the levy's men are in its line).
 - Tunables are data plus host overrides, not schema.json knobs: a schema knob changes `chronicle/src/knob_ids.h` and
   the committed Windows DLLs' fingerprint (needs a PC rebuild).

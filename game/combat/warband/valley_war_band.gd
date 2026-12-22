@@ -118,6 +118,7 @@ func band() -> WarBand:
 		b.purse_debit_fn = _purse_debit
 		b.companions_fn = _companions
 		b.wage_mult_fn = _wage_mult
+		b.contract_price_mult_fn = _contract_price_mult
 		b.today_fn = today
 		if not b.member_left.is_connected(_on_member_left):
 			b.member_left.connect(_on_member_left)
@@ -196,6 +197,20 @@ func _wage_mult() -> float:
 	return float(WarBand.wages_doc().get("mult", 1.0))
 
 
+## Sellsword prices: the host's `player.sellsword_price_mult` config override when it has one, else
+## data/combat/sellswords.json `price_mult` (0 = no contracts offered).
+func _contract_price_mult() -> float:
+	var s := _session()
+	var gs: Variant = s.get(&"game_session") if s != null else null
+	if gs != null and gs is Object:
+		var ov: Variant = (gs as Object).get(&"config_overrides")
+		if ov is Dictionary and (ov as Dictionary).has(WarBand.PRICE_KNOB):
+			var v: Variant = (ov as Dictionary)[WarBand.PRICE_KNOB]
+			if (v is int or v is float) and not (v is bool):
+				return clampf(float(v), 0.0, 10.0)
+	return float(SellswordContract.doc().get("price_mult", 1.0))
+
+
 ## Today's day number on the Chronicle's clock (wages fall due at each new one); -1 without a Chronicle.
 func today() -> int:
 	var s := _session()
@@ -217,7 +232,7 @@ func _settle_wages(b: WarBand) -> void:
 			"deserted": r.get("deserted", []), "owed": int(r.get("owed", 0))})
 		if slot == local_slot() and String(r.get("line", "")) != "":
 			_caption(&"warband_wages", String(r["line"]), "", false)
-			if not (r.get("deserted", []) as Array).is_empty():
+			if not (r.get("deserted", []) as Array).is_empty() or not (r.get("contract", {}) as Dictionary).is_empty():
 				_toast(String(r["line"]))
 
 
@@ -363,6 +378,8 @@ func frame(dt: float) -> void:
 		tick(dt)
 	if host != null:
 		ValleyBattle.of(host).frame(dt)            # lane M: the instanced battle (its trigger and its field)
+		ValleySellswords.of(host).frame(dt)        # the sellsword company's camp by the yard (contracts)
+		ValleyMusterField.of(host).frame(dt)       # the realm's host gathering at the muster field
 
 
 func tick(dt: float) -> void:
@@ -1106,6 +1123,9 @@ func hud_text(slot: int) -> String:
 		String(s["morale_state"]).capitalize(), int(s["morale"])]]
 	if int(s.get("wages_day", 0)) > 0 or int(s.get("owed", 0)) > 0:
 		lines[0] = String(lines[0]) + "  Wages %d a day%s" % [int(s["wages_day"]), ("  OWED %d" % int(s["owed"])) if int(s["owed"]) > 0 else ""]
+	var ct := SellswordContract.contract(b, slot)
+	if not ct.is_empty():
+		lines.append("  Contract: %s until day %d" % [String(SellswordContract.company(String(ct.company)).get("name", "")), int(ct.end_day)])
 	for e: Dictionary in s["list"]:
 		var tag := "down" if bool(e["down"]) else "%d/%d" % [ceili(float(e["hp"])), roundi(float(e["max_hp"]))]
 		if bool(s["routed"]) and not bool(e["down"]):
@@ -1201,7 +1221,10 @@ func muster_choices(slot: int) -> Array:
 			waiting += 1
 	if waiting > 0:
 		out.append({"id": "muster", "text": String(mu.get("companions_text", "Call your companions")), "hint": "%d waiting" % waiting, "enabled": not full})
-	var live := b.living(slot)
+	var live: Array = []
+	for m: Dictionary in b.living(slot):
+		if String(m.get("source", "")) != SellswordContract.SOURCE:     # a company leaves whole, at its camp
+			live.append(m)
 	if not live.is_empty():
 		var last: Dictionary = live[live.size() - 1]
 		out.append({"id": "dismiss:" + String(last["id"]), "text": String(mu.get("dismiss_text", "Send %s home")) % String(last["name"]), "hint": "", "enabled": true})
@@ -1278,6 +1301,9 @@ func choose(slot: int, choice_id: String) -> Dictionary:
 	if choice_id.begins_with("march:") and host != null:
 		var aid := int(choice_id.substr(6))
 		ValleyBattle.of(host).march_with(slot, aid)
+		var mb := band()
+		if mb != null:
+			mb.ensure_slot(slot)["march_army"] = aid        # kept with the band (saved); ValleyMusterField restores it
 		return {"ok": true, "line": "You fall in with the host." if aid != 0 else "You stay in the valley."}
 	return {"ok": false}
 
