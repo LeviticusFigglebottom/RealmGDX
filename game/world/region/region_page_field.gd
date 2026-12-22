@@ -365,8 +365,42 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 		if pd.is_empty():
 			return native.call(&"cells", ci0, cj0, nw, nh)
 		if native_pads and kernel_pads_ok():
-			return native.call(&"cells_padded", ci0, cj0, nw, nh, pd)
-	return _cells_gd(ci0, cj0, nw, nh, pd)
+			return _ways(native.call(&"cells_padded", ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+	return _ways(_cells_gd(ci0, cj0, nw, nh, pd), ci0, cj0, nw, nh, pd)
+
+
+## A pad laid as a way (a town's street: its material number and a half, WAY) is graded like a road: its cells carry the road
+## flag, and the mesher draws them as a slope instead of a stair (VoxelTerrainMesher._road_grade). The passes read the
+## material's whole part, so only this looks at the half.
+const WAY := 0.5
+
+
+static func is_way(pads: PackedFloat64Array, p: int) -> bool:
+	return pads[p + 4] >= 0.0 and pads[p + 4] - floorf(pads[p + 4]) > 0.25
+
+
+func _ways(c: Array, ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array) -> Array:
+	var rr: PackedByteArray = c[2]
+	var any := false
+	for p in range(0, pd.size(), PAD_N):
+		if not is_way(pd, p):
+			continue
+		any = true
+		var r := pd[p + 2] - 0.5
+		var ci := (pd[p] - x0) / CELL - float(ci0)
+		var cj := (pd[p + 1] - z0) / CELL - float(cj0)
+		var rc := r / CELL
+		for j in range(maxi(int(floor(cj - rc)), 0), mini(int(ceil(cj + rc)), nh - 1) + 1):
+			var dj := float(j) + 0.5 - cj
+			var w := rc * rc - dj * dj
+			if w <= 0.0:
+				continue
+			w = sqrt(w)
+			for i in range(maxi(int(ceil(ci - w - 0.5)), 0), mini(int(floor(ci + w - 0.5)), nw - 1) + 1):
+				rr[j * nw + i] = 1
+	if any:
+		c[2] = rr
+	return c
 
 
 ## VoxelTerrainField.cells_of for a page: the same rules without Belorgard's hand-drawn places, with the water level

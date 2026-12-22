@@ -108,6 +108,23 @@ func _planted(d: RegionDesign) -> void:
 			w["gate"] = true
 			w["side"] = "gate"
 			break
+	# the way in: a street torn up, and one raised a metre and a half across
+	var keep_pads := d.site_pads.duplicate()
+	var bare := PackedFloat64Array()
+	for p0 in range(0, keep_pads.size(), 8):
+		if not RegionPageField.is_way(keep_pads, p0):
+			bare.append_array(keep_pads.slice(p0, p0 + 8))
+	d.site_pads = bare
+	d.index_site_pads()
+	_ok(_has(d, rec, "way"), "a gate with turf behind it is caught")
+	d.site_pads = keep_pads.duplicate()
+	for p1 in range(0, d.site_pads.size(), 8):
+		if RegionPageField.is_way(d.site_pads, p1) and Vector2(d.site_pads[p1], d.site_pads[p1 + 1]).distance_to(rec["pos"]) < 45.0:
+			d.site_pads[p1 + 3] += 2.5
+	d.index_site_pads()
+	_ok(_has(d, rec, "way"), "a stair across the way in is caught")
+	d.site_pads = keep_pads
+	d.index_site_pads()
 	for i in walls.size():
 		if String(walls[i]["side"]) == "run":
 			var w2: Dictionary = walls[i]

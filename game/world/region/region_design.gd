@@ -1091,6 +1091,21 @@ func pads_mat(x: float, z: float) -> int:
 	return mat if o[O_ROAD] > 0.4 else -1
 
 
+## Is the ground at (x, z) a way (a road's bed, or a town's street laid as one), and how high: [is, height].
+func way_at(x: float, z: float) -> Array:
+	var hit := _pads_at(x, z)
+	var top := -1
+	for k in range(0, hit.size(), 3):
+		if hit[k + 2] > 1.0:
+			top = int(hit[k])
+	if top >= 0 and RegionPageField.is_way(site_pads, top):
+		return [true, site_pads[top + 3]]
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	_road(x, z, o)
+	return [o[O_ROAD] < 0.9, o[O_BED]] if o[O_ROAD] < 0.9 else [false, sample_height(x, z)]
+
+
 ## The pads that reach the cell under (x, z), in laying order, 3 numbers each: [index in site_pads, the apron's
 ## weight of the ground under it (0 on the pad, 1 past the apron), 0 in the apron / 1 on the pad / 2 on the pad where
 ## its material shows]. Empty on a road's bed or away from every pad.

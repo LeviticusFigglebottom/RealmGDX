@@ -777,7 +777,7 @@ static func _facing(b: Dictionary, ctx: Dictionary) -> StringName:
 
 const REGION_BAY := 24           # voxels: 1.5 m
 const REGION_CLEAR := 48         # the main room's open floor, 3 by 3 m
-const REGION_WAY := 16           # the way from the door to the hearth, the beds and the stairs, 1 m
+const REGION_WAY := 18           # the way from the door to the hearth, the beds and the stairs: 1 m, and a voxel either side
 
 
 static func _lot(b: Dictionary) -> Rect2i:

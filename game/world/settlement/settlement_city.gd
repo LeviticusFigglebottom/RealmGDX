@@ -855,6 +855,25 @@ static func plan(cx: SettlementPlanner._Ctx, pf: Dictionary, knobs: Dictionary, 
 				arrival = SettlementPlanner.poly_at(way0, maxf(Build._along(way0, wg["pos"]) - 11.0, 0.0))[0]
 	if not small:
 		b.own_ground = b.wall_poly if walled else outline_poly(g)
+		# Every road of the region that comes onto the town's ground is given up to it (RegionDesign.give_ground): each has its street.
+		var known := {}
+		for ks: Dictionary in b.streets:
+			if bool(ks["real"]) and not ks.has("suburb"):
+				known[String(ks.get("road", ""))] = true
+		for ar: Dictionary in ms:
+			if bool(ar["real"]):
+				known[String(ar.get("road", ""))] = true
+		for rd3: Dictionary in design.plan.get("roads", []):
+			if known.has(String(rd3["id"])):
+				continue
+			var on := false
+			var rl := SettlementPlanner.poly_len(rd3["points"])
+			var rk := 0.0
+			while rk <= rl and not on:
+				on = Geometry2D.is_point_in_polygon(SettlementPlanner.poly_at(rd3["points"], rk)[0], b.own_ground)
+				rk += 3.0
+			if on:
+				b.streets.append({"points": rd3["points"], "half_width": float(rd3["half_width"]), "real": true, "ring": false, "lane": false, "from_m": 0.0, "level": 0, "main": true, "road": String(rd3["id"]), "passing": true})
 		for ps: Dictionary in b.streets:                  # a road that passes through is the town's as far as its own ground goes
 			if not bool(ps.get("passing", false)):
 				continue
@@ -2342,7 +2361,7 @@ class Build:
 				var pw := clampi(w + (1 if lv == 0 or (tier_rules.get("fine_districts", []) as Array).has(d) else 0) - (1 if lv >= 3 or d == "slum" else 0), 0, 3)
 				var mat := int(F.Mat.get(String(paving[pw]), F.Mat.DIRT))
 				var y := float(st["y"]) if st.has("y") else SettlementPlanner._street_y(cx, st, at)
-				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat), 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
+				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + (RegionPageField.WAY if cx.smooth else 0.0), 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
 				if cx.pads_ok(pad):
 					SettlementPlanner._pad(cx, SettlementPlanner._group(cx, at, si, k), pad)
 
