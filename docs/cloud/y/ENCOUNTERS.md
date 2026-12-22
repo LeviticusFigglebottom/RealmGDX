@@ -49,6 +49,10 @@ An encounter left behind is logged as `passed`, and its "seen" line goes into th
   `log_cap` (48); odds are clamped 0.05..0.95; amounts by min/max. A kind with no weight in this world (no war, no
   species to cast) is never drawn: there is no flat fallback table.
 
+- **Play time and holds**: at least `quiet_play_s` (210 s of play at rate 1, floor 45 s) between two meetings, saved with the slot;
+  after a place is found nobody is met for `hold_place_s` (75 s), after an outlying town for `hold_town_s` (45 s), both shorter at
+  a higher rate. A den near the road sends its own beasts, told by their name (`cast_hook`).
+
 ## The knobs
 
 | Knob | Where | Effect |
