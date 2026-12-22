@@ -1,0 +1,5 @@
+# Request 1222_120457_dungeons
+- lane: dungeons
+- branch: claude/prod-burnt
+- commit: adfa3a2bf2e7eefba71b45877ebcbc529e5854dd
+- suites: test_spell_burns_house test_town_marks test_town_marks_country test_town_marks_stock test_house_state test_valley_town_marks test_burnt_household test_region_lay test_valley_town_crisis test_valley_spell_matter test_valley_life test_culture_forms data_tools
