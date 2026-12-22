@@ -313,7 +313,14 @@ func gather_ledger_card() -> Dictionary:
 		return card("gather.ledger", t("gather.title"), [t("error.action.not_ready")], status("idle"), false, t("error.action.not_ready"))
 
 	var ledger := gather.get_slot_ledger(player_slot)
-	var items: Dictionary = ledger.get("items", {}) if ledger.get("items") is Dictionary else {}
+	var items: Dictionary = (ledger.get("items", {}) as Dictionary).duplicate() if ledger.get("items") is Dictionary else {}
+	# Cloud W ledger: the forage's picks lie in the ItemLedger (the one inventory); the card shows them from there.
+	var led := StationCraft._ledger(session) if session != null else null
+	if led != null and led.is_slot_active(player_slot):
+		for fid: String in StationCraft.FORAGE_FLORA:
+			var fq := led.goods_count(player_slot, fid)
+			if fq > 0:
+				items[fid] = int(items.get(fid, 0)) + fq
 	var stolen: Array = ledger.get("stolen_items", []) if ledger.get("stolen_items") is Array else []
 	var crimes := int(ledger.get("crimes_committed", 0))
 

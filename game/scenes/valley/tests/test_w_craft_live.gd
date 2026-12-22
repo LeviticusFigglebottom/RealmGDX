@@ -424,9 +424,8 @@ func _gate_deep_kitchen(lv: LivingValley) -> void:
 
 func _gate_bench(lv: LivingValley) -> void:
 	var slot := lv.local_slot
-	var sg := StationCraft._gather(lv.session, slot)
 	await _goto(lv, "bench")
-	var herbs0 := sg.get_slot_item_qty(slot, "herbs")
+	var herbs0 := StationCraft.flora_count(lv.session, slot, "herbs")
 	var coin0 := lv.session.surfaces.coin_of(slot)
 	var bought := 0
 	for _i in 4:
@@ -434,12 +433,12 @@ func _gate_bench(lv: LivingValley) -> void:
 		if bool(r.get("ok", false)):
 			bought += 1
 	_ok("BENCH", "the wise-woman sells herbs, %d bunches a day at most, out of the purse" % int(StationCraft.SUPPLY["bench"]["per_day"]),
-		bought == int(StationCraft.SUPPLY["bench"]["per_day"]) and sg.get_slot_item_qty(slot, "herbs") == herbs0 + 2 * bought and lv.session.surfaces.coin_of(slot) < coin0,
-		"bought %d, herbs %d" % [bought, sg.get_slot_item_qty(slot, "herbs")])
+		bought == int(StationCraft.SUPPLY["bench"]["per_day"]) and StationCraft.flora_count(lv.session, slot, "herbs") == herbs0 + 2 * bought and lv.session.surfaces.coin_of(slot) < coin0,
+		"bought %d, herbs %d" % [bought, StationCraft.flora_count(lv.session, slot, "herbs")])
 	var s := await _choose(lv, "make")
 	var pot := _item(lv, int(s.get("item_id", 0)))
 	_ok("BENCH", "the bench's one choice brews a healing draught from 2 herbs", bool(s.get("ok", false)) and pot != null and pot.template_kind in ["potion", "tonic", "remedy"]
-		and sg.get_slot_item_qty(slot, "herbs") == herbs0 + 2 * bought - 2, str(s))
+		and StationCraft.flora_count(lv.session, slot, "herbs") == herbs0 + 2 * bought - 2, str(s))
 	await _choose(lv, "mode:deep")
 	var sc := _sc(lv)
 	var begin := await _choose(lv, "deep:begin")

@@ -213,8 +213,7 @@ func facts(station: String) -> Array[Dictionary]:
 		"kitchen":
 			f.append({"k": "You carry", "v": "%d meat & fish, %d grain, %d luxury" % [surf.goods_of(slot, &"meat_fish"), surf.goods_of(slot, &"grain"), surf.goods_of(slot, &"luxury")]})
 		"bench":
-			var sg := StationCraft._gather(sess, slot)
-			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [sg.get_slot_item_qty(slot, "herbs") if sg != null else 0, sg.get_slot_item_qty(slot, "mushrooms") if sg != null else 0]})
+			f.append({"k": "You carry", "v": "%d herbs, %d mushrooms" % [StationCraft.flora_count(sess, slot, "herbs"), StationCraft.flora_count(sess, slot, "mushrooms")]})
 	var b := sc.buyer_state(sess, slot, station)
 	var purse := sc.buyer_purse(sess, station)
 	f.append({"k": "Buyer's purse today", "v": "%d of %d copper" % [purse - int(b["spent_cp"]), purse]})

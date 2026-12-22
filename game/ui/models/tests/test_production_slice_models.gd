@@ -189,7 +189,9 @@ func _run() -> void:
 	var wb0_re := WarBandModel.new(vs2, 0, ui_strings)
 	var at0_re := AtlasTravelModel.new(vs2, 0, ui_strings)
 	var sd0_re := SiteDungeonModel.new(vs2, 0, ui_strings)
-	var g_re := vs2.ensure_gather_sim(0).get_slot_item_qty(0, gath_item)
+	# Cloud W ledger: a forage pick lies in the ItemLedger as goods (the one inventory), not in the gather sim.
+	var g_in_led := bool((r_gath.get("result", {}) as Dictionary).get("in_ledger", false))
+	var g_re := vs2.m9_world.item_ledger.goods_count(0, gath_item) if g_in_led else vs2.ensure_gather_sim(0).get_slot_item_qty(0, gath_item)
 	var camp_re := vs2.ensure_campcraft_sim(0).get_slot_state(0)
 	var el_re := vs2.ensure_election_sim(0)
 	_ok(bool(r_camp.get("ok", false)) and bool(r_gath.get("ok", false)) and gath_qty >= 2
