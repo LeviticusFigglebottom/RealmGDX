@@ -72,7 +72,7 @@ own). Effects are one-key objects:
 | `buff` | {id, label, hours} | a timed state other kinds read (`haggled` cuts prices a tenth) |
 | `friend` | int | the keeper's friendship (clamped) |
 | `fame` | int | the slot's name in this town |
-| `debt` | int | owed to this business |
+| `debt` | int | owed to this business: the card offers "Settle what you owe"; no act that gives credit while any is owed (test_town_credit) |
 | `till_take` | 0..1 | a share of the till into the purse (the lord's levy) |
 | `steal` | n | the first row in stock goes to you, unpaid |
 | `standing` | deed kind | the realm's standing (ProgressionWorld.dispatch_deed) |

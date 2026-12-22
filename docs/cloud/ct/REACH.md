@@ -2,8 +2,10 @@
 
 How this was checked: the code was read on `claude/cloud-ct-work` (u-all + z-all + overhaul-integration +
 s-interiors) following real input from the title screen. Proof of the "after" column:
-`game/tests/townlife/test_town_life_journey.gd` (New Journey, player commands only) and the model and part tests in
-`game/world/townlife/tests/`.
+`game/tests/townlife/test_town_life_journey.gd` and `test_town_city_walk.gd`, both driven as QA drives
+(`game/tests/townlife/town_drive.gd`, docs/cloud/AUDIT1_ORDERS.md rule 1: Title -> New Journey -> Begin Journey by
+the buttons, E through `Input.parse_input_event`, QA's run along a line, card buttons clicked), and the model and part
+tests in `game/world/townlife/tests/`.
 
 Key: **W** reached in the world by walking up and pressing a prompt; **P** a panel or menu only; **H** headless or
 test only; **-** missing.
