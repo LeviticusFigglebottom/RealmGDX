@@ -226,7 +226,7 @@
    },
    "what": "",
    "who": "",
-   "endings": {},
+   "endings": {"leave_it_the_lake": {"prompt": "[E] Back away along the shore and leave it the lake", "done": "You step back from the water, slowly. The wake turns away into the dark, and the lake goes still. Whatever it guards, it keeps.", "talk": "Someone saw the {body} in the lake under {place} and let it be. It keeps what it has down there.", "deed": "left the {body} of {place} its lake"}},
    "slain": "The {body} slides back into the black water and does not rise."
   },
   "naga_oracle": {
@@ -301,11 +301,11 @@
     "record": "\"The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.\"",
     "survivor": "",
     "rumour": "Smiths say you'd need cold, a lot of it, to hurt the thing in {place}. Fire only feeds it.",
-    "known": "cold and water soften its scales."
+    "known": "cold and water soften its scales, and the old cistern above could drown the vent it lives on."
    },
    "what": "a smelter's log",
    "who": "",
-   "endings": {},
+   "endings": {"quench_the_vent": {"prompt": "[E] Break the old cistern into the vent and choke the fire", "done": "Water roars down into the vent and comes back as steam. Below, the {body}'s fire gutters. Without the vent's heat it will weaken, day by day.", "talk": "Someone flooded the vent under {place}. The {body}'s fire is going out, they say.", "deed": "choked the fire of the {body} of {place}"}},
    "slain": "The {body} cools, and darkens, and is still."
   },
   "basilisk": {
@@ -319,13 +319,13 @@
    "cues": [{"sound": "dry_rattle", "visual": "crouch_gather"}, {"sound": "rising_whine", "visual": "eyes_kindle_green"}, {"sound": "wall_battering", "visual": "stone_dust"}],
    "weakness": {
     "record": "",
-    "survivor": "\"It shuts its eyes when it lunges. I saw it, and that's why I'm not stone. Don't look at it when the eyes glow.\"",
+    "survivor": "\"It shuts its eyes when it lunges. I saw it, and that's why I'm not stone. Don't look at it when the eyes glow. Hold a bright shield up to it, if you have the nerve.\"",
     "rumour": "",
-    "known": "it shuts its eyes as it lunges; never meet them when they glow."
+    "known": "it shuts its eyes as it lunges; never meet them when they glow. A polished shield shows it its own gaze."
    },
    "what": "",
    "who": "a half-turned man, stone to the knee",
-   "endings": {},
+   "endings": {"mirror_its_gaze": {"prompt": "[E] Raise the polished shield to its eyes", "done": "The {body} looks into the shield and sees itself. It stiffens, greys and cracks, and is stone like the men in its field.", "talk": "Someone turned the {body}'s own eyes on it under {place}. There's one more statue down there now.", "deed": "turned the {body} of {place} to stone with its own gaze"}},
    "slain": "The {body}'s eyes go dull, and the statues are only statues."
   },
   "bog_hag": {
@@ -436,12 +436,12 @@
    "weakness": {
     "record": "",
     "survivor": "",
-    "rumour": "Trappers say the cold thing in {place} goes soft by a fire. Take a torch, take two.",
-    "known": "fire melts it."
+    "rumour": "Trappers say the cold thing in {place} goes soft by a fire. Take a torch, take two. And they say it only walks because someone took the dead king's crown.",
+    "known": "fire melts it, and it walks for the crown taken from the king in the ice."
    },
    "what": "",
    "who": "",
-   "endings": {},
+   "endings": {"return_the_crown": {"prompt": "[E] Lay the frozen crown back on the dead king's brow", "done": "You set the crown back where it was taken from. The {body} stops, bows its white head, and the cold goes out of the air. Its hoard stays with its king.", "talk": "Someone gave the dead king under {place} his crown back. The cold's gone out of the cavern.", "deed": "gave the dead king of {place} his crown and his rest"}},
    "slain": "The {body} shatters like a frozen pond."
   },
   "thorn_queen": {
