@@ -120,8 +120,17 @@ No PC-lane file (`game/rig/`, `game/ui/`, menus, settlement, region, dungeons, s
   (newest first, kinds with words, far/old left out); WA1-WA3 species by hour, season, biome; WA4-WA5 a sighting
   every 254 m at knob 1 (min 100 m), 131 m at knob 3, none at 0 / fault: no floor; WA6 determinism; WA7 winter
   activity higher; WM15 save round trip / fault: a corrupt section is refused.
-- `game/tests/wayside/test_wayside_journey.gd` (New Journey, a few minutes): see the results table in the final report
-  section below.
+- `game/tests/wayside/test_wayside_journey.gd` (New Journey, 5-10 min on a shared 4-core box): **25/25**, 4 planted
+  faults. WJ2 walking every road out of town (576 m): 9 scenes, one every 64 m, 14 people (3 of them traces); WJ3-WJ6
+  walk up to people, the prompt, interact, the card's choices, a choice the card lacks refused, asking them goes to
+  the rumours provider's `tell` (a fake provider stands in for part 4); WJ7-WJ8 rest at a camp: 60 minutes, the sky
+  moves one hour, hp 40% -> 65%, a second rest refused, a forged id refused; WJ9-WJ11 a condemned outlaw (pinned
+  facts): a hanging with a crowd, the toast, `[E] Watch the hanging`, watching: the rumour list +1 and
+  `hear_event({kind: hanging, pos})`; WJ12 war: 7 scenes, people 14 -> 5, 5 traces (burned camps, abandoned
+  fields); WJ13-WJ18 at dawn in autumn with `travel.wildlife` 3, after 18 m a flock crosses 28 m ahead, moves across
+  the road, `[E] Watch the crows` tells "Crows on the stubble after the harvest.", `animals_near` lists the herd,
+  walking at them they flee, the sighting is logged; WJ19-WJ20 save and load keep the log / a corrupt section is
+  refused; WJ21 with the AI stack's bodies mounted, the fair's people are crowd rigs. 0 SCRIPT ERROR.
 
 ## Photo list (PC; `llvmpipe / NOT GPU-verified` for any software render)
 

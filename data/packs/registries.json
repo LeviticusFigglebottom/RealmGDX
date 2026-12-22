@@ -3197,6 +3197,17 @@
    "collections": []
   },
   {
+   "id": "surfacing.wayside_life",
+   "match": "surfacing/wayside_life.json",
+   "collections": [
+    {
+     "path": "kinds",
+     "kind": "map",
+     "required": []
+    }
+   ]
+  },
+  {
    "id": "surfacing.wild_encounters",
    "match": "surfacing/wild_encounters.json",
    "collections": [
