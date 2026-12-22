@@ -2,7 +2,7 @@ extends SceneTree
 ## prod-quest: the orientation questline "The Road In" played through in the real game, headless: New Journey in the
 ## launcher's wizard, then every step completed by the game's own events (no debug call into the line):
 ##   OQ01  New Journey offers the line; the orientation card shows the start choice (not the five arrival beats)
-##   OQ02  "Show me the valley" on the card; walking to the Flagon's door completes Dusk on the Meadow Road
+##   OQ02  "Show me the valley" on the card; walking to the Flagon's door completes Down the Meadow Road
 ##   OQ03  in through the Flagon's door and back out: Marta's welcome (the door's arrival); the line came back through
 ##         the realm-travel snapshot
 ##   OQ04  rest at the Flagon's door: the living clock runs to first light, and the night is counted
@@ -149,7 +149,7 @@ func _run() -> void:
 	await _frames(2)
 	_note_card(v)
 	_gate("OQ02", chose and not_yet and _step(v) == "welcome" and String(v.session.quest_log.get_entry(slot, "orient_arrival").get("status", "")) == "completed",
-		"Show me the valley, then the Flagon's door: Dusk on the Meadow Road is done (6 m away it was not)", [chose, not_yet, _step(v)])
+		"Show me the valley, then the Flagon's door: Down the Meadow Road is done (6 m away it was not)", [chose, not_yet, _step(v)])
 
 	# ---- OQ03 in and out of the Flagon
 	var state_in := JSON.stringify(l.to_dict(slot))

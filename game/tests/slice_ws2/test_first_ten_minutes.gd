@@ -1,9 +1,9 @@
 extends SceneTree
 ## Vertical slice WS2: the OPENING scene half (docs/OPENING.md §4, items 1-5) run from New Journey, not `--scene inn`:
-## title -> New Journey (wizard) -> the valley at 18:00 -> walk to the Flagon's door -> the interact key -> the inn
+## title -> New Journey (wizard) -> the valley at 15:00 -> walk to the Flagon's door -> the interact key -> the inn
 ## as an interior -> the first ten minutes. Headless proxies stand in for the captures (frames owed to the PC, see
 ## docs/visual-audit/slice-ws2/README.md). Run twice in one process; both runs must give the same state hash.
-##   TM01  New Journey arrives in the valley at 18:00 on the OPENING date, with the background's tie in the valley
+##   TM01  New Journey arrives in the valley at 15:00 on the OPENING date, with the background's tie in the valley
 ##   TM02  the Flagon's door takes the player in; the inn runs the director's ARRIVAL mode for the wizard's preset
 ##   TM03  30 s of sim from the door: >= 2 quirk barks (bark events from quirk notables, distinct speakers)
 ##   TM04  2 min from the door: the gallows is present and in view (nodes in the tree and visible, inside the camera's
@@ -130,8 +130,8 @@ func _one_run(tag: String, gates: bool) -> Dictionary:
 		"hook": String(vop.get("hook", "")),
 	}
 	if gates:
-		_gate("TM01", posmod(tick, 1440) == 1080 and minute == 1080 and int(start.get("days_before", -1)) >= 0 and vo.partner_of(slot) != 0,
-			"New Journey arrives in the valley at 18:00 on the OPENING date, with the background's tie in the valley",
+		_gate("TM01", posmod(tick, 1440) == 900 and minute == 900 and int(start.get("days_before", -1)) >= 0 and vo.partner_of(slot) != 0,
+			"New Journey arrives in the valley at 15:00 on the OPENING date, with the background's tie in the valley",
 			"%s, %d days before %s; preset %s, tie %s with %s" % [String(s.chronicle.call(&"get_date")), int(start.get("days_before", -1)),
 				String(start.get("holiday_name", "")), s.opening_preset_id(), state["valley"]["tie"], state["valley"]["partner"]])
 
