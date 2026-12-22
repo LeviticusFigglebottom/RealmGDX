@@ -145,6 +145,20 @@ func _run() -> void:
 	_ok("the way back home is asked for", st.cards.size() == 2)
 	await _ride(sc, st)
 	_ok("he is home, and free", sc._hamlet_idx == home and sc.player_ctrl.input_enabled)
+
+	var mark := Vector3(sc.player_actor.global_position)
+	_ok("the journey is saved at home", bool(sc.action_quick_save().get("ok", false)))
+	var key := InputEventAction.new()
+	key.action = &"quick_load"
+	key.pressed = true
+	root.push_input(key)
+	await _frames(2)
+	_ok("the quick load key goes behind the card too", st.cards.size() == 3 and not sc.player_ctrl.input_enabled, str(st.cards))
+	root.push_input(key)
+	await _frames(2)
+	_ok("pressed twice, it loads once", st.cards.size() == 3)
+	await _ride(sc, st)
+	_ok("he is back where he saved, and free", sc._hamlet_idx == home and sc.player_ctrl.input_enabled and sc.player_actor.global_position.distance_to(mark) < 2.0, "%.2f m off" % sc.player_actor.global_position.distance_to(mark))
 	sc.prepare_for_teardown()
 	st.queue_free()
 	await _frames(4)
