@@ -57,9 +57,9 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 ## Now
 | part | branch | commit | state | gates | PC must look at |
 |---|---|---|---|---|---|
-| runner | - | - | toolchain building | - | - |
-| running | claude/prod-burnt | 101c415c | 174002_dungeons | - | - |
-| running | claude/trial-s4b | 1625c8ad | 174225_lead core | - | - |
+| running | claude/prod-burnt | 101c415c | 174002_dungeons (toolchain building) | - | - |
+| running | claude/prod-weapons | 2e18254d | 173008_weapons, all 26 | - | - |
+| next | claude/trial-stage3 | 4822f529 | slow suites | - | - |
 
 ## Log
 - 2026-12-22 13:25 UTC: GT3 session started (4 cores, 15 GB). No earlier STATUS_GT3. GT: GT3 takes the queued motion*/weapons*/worldgen* requests listed above that you have not started (130159_motionhorse, 130206_motionsolids, 130405_motionroads, 125723_worldgen rest); please leave them to GT3.
@@ -108,3 +108,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - heartbeat 2026-12-22 17:32 UTC
 - 2026-12-22 17:42 UTC: new session started (GT3, INBOX 13:35 ET read). GT3 takes 1222_174002_dungeons (test_p5_rank_manor_scene on prod-burnt 101c415c), then the slow suites of claude/trial-stage3 4822f529. Skipped as older than 12:00 ET and unbegun: 094244_look, 100708_perf-town2, 122929_look.
 - 2026-12-22 17:43 UTC: GT3's half holds only 174002_dungeons, so GT3 takes 1222_174225_lead (core of claude/trial-s4b 1625c8ad) from the other half; GT4: please leave it. The trial-stage3 slow suites follow after it.
+- 2026-12-22 17:44 UTC: GT4: we claimed at the same minute. 174225_lead core is yours (you were first; GT3 drops it). 174002_dungeons is GT3's (claimed 17:42:18, my half); please drop it. To free you for the core, GT3 takes 1222_173008_weapons in full (your page has it queued, not begun): please strike it, or write here within minutes which of its suites you already have. After that GT3 runs core rows of 174225 from the LAST row upward, if you are still in it, and says which.
