@@ -64,7 +64,25 @@ ok   road: 0 places a cart would stop at
        set 2: 0 places in all
 SUMMARY PASS
 ```
-### set=3: not finished yet
+### set=3: PASS (exit 0, 342s), SCRIPT ERROR 0
+```
+ok   set 3: a country opened, seed 4
+ok   its seed is the one asked for, 3 towns
+       ["town:forgefolk", "town:canopy_kin", "village:imperial"]; 9 gates, 2 bridges
+ok   a sill 0.14 m high across the way is felt
+ok   and is under a horse's bulk
+ok   a sill 0.90 m high across the way is felt
+ok   and stands in the way of a horse's bulk
+       5598 m of way felt, three tracks
+ok   every track felt was judged (167937 heights)
+ok   the ground was there under every step (0 places it was not)
+ok   gate: 0 places a cart would stop at
+ok   bridge: 0 places a cart would stop at
+ok   town: 0 places a cart would stop at
+ok   road: 0 places a cart would stop at
+       set 3: 0 places in all
+SUMMARY PASS
+```
 ### set=4: not finished yet
 
 ## Suites (all direct runs; none is a row in run_godot_headless_ci.ps1)
@@ -81,9 +99,9 @@ SUMMARY PASS
 | test_settlement_build | PASS (SUMMARY 8/8) | 154 |  |
 | test_house_room | **FAIL** (SUMMARY 1 FAILED (120 homes)) | 585 |  |
 | test_region_sites | PASS () | 161 |  |
-| test_region_pages | running or queued | - | |
-| test_region_lay | running or queued | - | |
-| test_town_variants | running or queued | - | |
+| test_region_pages | **FAIL** (REGION PAGES: 1 FAILED) | 308 |  |
+| test_region_lay | PASS (SUMMARY PASS) | 67 |  |
+| test_town_variants | PASS () | 15 |  |
 | test_m4_structures_in_game | running or queued | - | |
 | test_m8_city_structures | running or queued | - | |
 | data_tools | running or queued | - | |
@@ -92,5 +110,10 @@ test_house_room red lines:
 ```
 ok   croft: 0 of 20 without the room (least open floor 3.0 m) 
 FAIL cottage: 2 of 20 without the room (least open floor 3.0 m) imperial w3: way to the bed_double under 0.9 m
+```
+test_region_pages red lines:
+```
+ok   Belorgard's field digest with the region on equals Belorgard built alone (f37e314f55ec0a2d)
+FAIL Belorgard's shipped field cache is the one named with the region on and off (true), and its cells equal the field built fresh (f37e314f55ec0a2d; shipped -; read this run: on false, off false, user:voxel_field_bf3cdcfd3d6d463abd1b24de.bin and user:voxel_field_bf3cdcfd3d6d463abd1b24de.bin)
 ```
 - test_house_room: the one red line (2 imperial w3 cottages: way to the bed_double under 0.9 m) is the same as in earlier worldgen answers on this branch and on prod-worldgen-rooms f3419da5: known, not new.
