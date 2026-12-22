@@ -490,7 +490,8 @@ func answer_card(title: String, want: Array, avoid: Array, depth := 4) -> Array:
 ## Plays one line from wherever it stands to an ending, by what is on screen. `line_id` is used only to read the
 ## journal's Active/Settled state (the J screen); `title` is the words the cards and pins carry. Returns
 ## {ending, iterations, walks, sleeps, days}.
-func play_line(line_id: String, title: String, want: Array, avoid: Array, max_iter := 80, save_after_stage := -1) -> Dictionary:
+func play_line(line_id: String, title: String, want: Array, avoid: Array, max_iter := 80, save_after_stage := -1, max_asks := 0) -> Dictionary:
+	var asks := 0
 	var walks := 0
 	var sleeps := 0
 	var meetings := 0
@@ -504,6 +505,11 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 		var t := read_target_for(title)
 		if t.is_empty():
 			lost_here("iter %d" % it, "no pin or goal line says where %s goes on" % title)
+			# the goal line says "or ask at the Flagon": he asks the innkeeper for work; if she has nothing, a night
+			if asks < max_asks:
+				asks += 1
+				if (await ask_innkeeper()).contains("asking after"):
+					continue
 			sleeps += 1
 			await sleep_flagon("(nothing on screen to follow)")
 			continue
@@ -530,7 +536,7 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			await work_forge()
 		sleeps += 1
 		await sleep_flagon("(waiting: '%s')" % g.left(80))
-	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "meetings": meetings, "days": day() - d0, "saved": saved}
+	return {"ending": journal_state(line_id), "iterations": steps, "walks": walks, "sleeps": sleeps, "asks": asks, "meetings": meetings, "days": day() - d0, "saved": saved}
 
 
 ## At a pin, the HUD prompt that names `who`: as found, else after a step round the spot (four sides, 1.6 m out), as a
@@ -597,3 +603,40 @@ func work_forge() -> void:
 	await frames(8)
 	step("a shift at the forge (purse thin)", "HUD said '%s'; purse %d -> %d" % [pr, p0, purse()])
 	await close_all()
+
+
+## "Anyone need a hand?" at the innkeeper (the first hour's way in, MQ night): walk to her at the Flagon by keys (she is
+## seen standing there; her place is read again as she moves), E when the HUD says "Talk to Marta...", the talk row
+## clicked, her answer read, Esc out. Returns what she said ("" when the talk did not open).
+func ask_innkeeper() -> String:
+	var said := ""
+	var a: Variant = null
+	for _try in 5:
+		a = v.ai_director.residents.agent("marta_quillfeather") if v.ai_director != null and v.ai_director.residents != null else null
+		if a == null:
+			break
+		await go((a as Object).get(&"pos") as Vector3, 1.3)
+		if prompt().contains("Marta"):
+			break
+	var pr := prompt()
+	if not pr.contains("Marta"):
+		step("ask at the Flagon", "could not find the innkeeper (HUD '%s')" % pr)
+		return ""
+	await key(KEY_E)
+	await frames(8)
+	var talk := ValleyTalk.of(v)
+	var clicked := false
+	if talk.is_open() and talk.panel != null:
+		for b: Button in talk.panel.choice_buttons():
+			if String(b.get_meta(&"choice_id", "")) == "stories:ask" and not b.disabled:
+				keys_used["click"] = int(keys_used.get("click", 0)) + 1
+				b.pressed.emit()                       # "Anyone need a hand?", clicked
+				clicked = true
+				break
+		await frames(8)
+		for l: Dictionary in talk.last_response.get("lines", []):
+			said = String(l.get("text", ""))
+	step("E on '%s'; click 'Anyone need a hand?'" % pr, "talk open %s, row %s; she says: %s" % [str(talk.is_open()), str(clicked), said])
+	await close_all()
+	await idle(1.5)
+	return said

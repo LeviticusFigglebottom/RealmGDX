@@ -15,7 +15,7 @@
   },
   "stages": {
     "muster": {
-      "prompt": "[E] Ask about the drum",
+      "prompt": "Ask {sergeant} about the drum",
       "title": "The Drum at the Spear Ground",
       "body": "{sergeant} kicks the war drum until it stops rocking. \"The band is called. {enemy} want the south trail and the chief says no, which makes it our business.\" A long look at you. \"Two arms, two legs, not sick on berry mash. That's the whole test. A share of every kill, meat most days, a cairn if it comes to that. Put your hand in the ochre, or get off my ground. I've a war to fill.\"",
       "journal": "The war band is called against {enemy}. {sergeant} keeps the hand-rock at the spear ground.",

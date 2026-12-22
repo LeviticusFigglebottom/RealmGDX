@@ -4,7 +4,8 @@ extends SceneTree
 ## by a key; every target chosen from what is on screen (the goal line, the map's pins); walking by held keys with
 ## the camera turned (no teleport, no stepping); E through Input.parse_input_event; a card's buttons pressed; time
 ## passed by sleeping at the Flagon (E on its forecourt); one quick save and load (F5, F9) in the middle.
-## The player wants the war: other stories' leads are turned down on their cards; at the yard he signs the roll,
+## The player wants the war: other stories' leads are turned down on their cards; with nothing on screen to follow he
+## asks the innkeeper at the Flagon for work ("Anyone need a hand?", the first hour's way in); at the yard he signs the roll,
 ## drills, marches, holds the line, and at a siege (outside their wall, or behind our granary) he sells the hour
 ## or the gate: he changes sides.
 ##   PW0  New Journey by its buttons reaches the valley
@@ -49,7 +50,7 @@ func _run() -> void:
 		return
 	var e := StoryEngine.of(p.v.session)
 	# The war first: other leads come first (lowest priority); he says no to each on its card.
-	var r := await p.play_line("war", "The War", WANT, AVOID, 90, 3)
+	var r := await p.play_line("war", "The War", WANT, AVOID, 90, 3, 4)
 	e = StoryEngine.of(p.v.session)
 	var run: Dictionary = e.run_of(p.v.local_slot, "war")
 	var hist: Array = run.get("history", [])
