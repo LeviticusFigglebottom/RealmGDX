@@ -124,6 +124,13 @@ func _run() -> void:
 		_ok("CO1", _stands(a, WATER + float(c[0])) and not a.in_water, "%.1f m over the water, %.0f kg: stands at %.2f after %.2f s" % [c[0], c[1], a.global_position.y - WATER, float(r.ended) - float(r.began)])
 		_ok("CO2", float(r.most) <= MOST_M and (float(r.hands) < 0.12 or float(r.get("rise", 0.0)) < 0.8), "%.3f m in the longest tick, fists %.2f m from the edge's height" % [r.most, r.hands])
 	x += 20.0
+	_pond(x, 0.6)                                       # a jetty's lip hangs over his head: he leans back from it first
+	_box(Vector3(x - 0.3, WATER + 0.4, -4), Vector3(x, WATER + 0.6, 4))
+	await physics_frame
+	var lip := _man(x, 0.0)
+	await _go(lip, 5.0)
+	_ok("CO1", _stands(lip, WATER + 0.6), "round a jetty's lip: stands at %.2f" % (lip.global_position.y - WATER))
+	x += 20.0
 	_pond(x, 0.7)
 	await physics_frame
 	var j := _man(x, 0.0)
@@ -192,9 +199,9 @@ func _run() -> void:
 		_ok("CO8", _stands(a, WATER + 0.5), "wading%s: stands at %.2f over the water" % [", the shore called dry" if dry else "", a.global_position.y - WATER])
 
 	# a shoal a hand over the water, a metre wide, and a bank behind it: 1.4 m can be climbed from there, 1.9 m cannot
-	_swim.water_query = func(p: Vector3) -> float: return WATER if p.y < WATER and p.x < x - 1.0 else -INF
 	for high: float in [1.4, 1.9]:
 		x += 20.0
+		_swim.water_query = func(p: Vector3) -> float: return WATER if p.y < WATER and p.x < x - 1.0 else -INF
 		_pond(x, 0.1 + high)
 		_box(Vector3(x - 1.0, 0, -4), Vector3(x, WATER + 0.1, 4))
 		await physics_frame

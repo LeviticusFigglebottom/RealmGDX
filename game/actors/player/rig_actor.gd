@@ -784,9 +784,11 @@ func _climb_step(dt: float) -> void:
 	var from: Vector3 = climb.from
 	var land: Vector3 = climb.land
 	var over := smoothstep(0.56, 0.98, u)
+	if over > 0.0:
+		from -= (climb.dir as Vector3) * float(climb.lean)
 	var to := Vector3(lerpf(from.x, land.x, over), lerpf(from.y, land.y + 0.03, smoothstep(0.1, 0.6, u)), lerpf(from.z, land.z, over))
 	if over <= 0.0:
-		to -= (climb.dir as Vector3) * 0.05 * smoothstep(0.0, 0.15, u)
+		to -= (climb.dir as Vector3) * float(climb.lean) * smoothstep(0.0, 0.12, u)
 	move_and_collide(to - global_position)
 	climb.held = float(climb.held) + dt if global_position.distance_to(to) > 0.12 else 0.0
 	rotation.y = lerp_angle(rotation.y, atan2((climb.dir as Vector3).x, (climb.dir as Vector3).z), 1.0 - exp(-12.0 * dt))

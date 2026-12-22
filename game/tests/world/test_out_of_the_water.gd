@@ -24,7 +24,7 @@ const PLATE_KG := 45.0
 const ASIDE: Array[float] = [1.5, -1.5, 2.6, -2.6]
 const FEET_M := 1.07
 const MOST_S := 40.0
-const OVER_M := 0.3                 # so far over the water he must stand: a shoal at a bank's foot is no way out
+const OVER_M := 0.55                 # so far over the water he must stand: a shoal at a bank's foot is no way out
 
 var _fails := 0
 var _lv: LivingValley

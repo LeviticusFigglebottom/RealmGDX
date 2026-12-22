@@ -66,6 +66,7 @@ func _climb(eye: StringName, kg: float) -> void:
 	var n := 0
 	var over := -1
 	for i in 700:
+		_rider.set("face_yaw", atan2(d.x, d.y))
 		_rider.move_dir = Vector3(d.x, 0.0, d.y) if over < 0 else Vector3.ZERO
 		if cam != null:
 			var c := _rider.global_position + Vector3(0.0, 1.0, 0.0)

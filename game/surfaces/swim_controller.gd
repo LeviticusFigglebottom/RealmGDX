@@ -29,7 +29,8 @@ const EXIT_HOP_V := 2.6                # m/s assist when surfacing against a sho
 const CLIMB_REACH := 1.0               # m over the water: the highest edge a swimmer pulls himself onto (edge_over)
 const CLIMB_FEET := 2.1                # m over his feet, standing on the bed: both arms up and a push of the legs
 const CLIMB_STAND := 1.5                # m over his feet when he stands at the water's edge, on a shoal under a bank
-const CLIMB_EDGE := 0.3                # m over the water: a shoal no higher than this is still the water's edge
+const CLIMB_LEAN: Array[float] = [0.06, 0.2, 0.38]
+const CLIMB_EDGE := 0.5                # m over the water: a shoal no higher than this is still the water's edge
 const CLIMB_FAR := 1.1                 # m past his chest: how far in the edge may lie (a steep bank leans away)
 const CLIMB_STEP := 4.0 * S            # what is no higher is a step, not a climb (RigActor.MAX_STEP)
 const HAUL_V := 1.1                    # m/s up a wall under water, hand over hand: a man in plate as well, slower
@@ -173,17 +174,27 @@ func armour_of(slot_key: int) -> float:
 ## ceiling, a grating, a rail on the edge, somebody standing there or a cliff refuse it. {} or {land, edge, rise}: where his feet
 ## come to stand, the edge under his hands, and how high it is over his feet.
 static func edge_over(body: CharacterBody3D, dir: Vector3, level: float, radius: float) -> Dictionary:
+	for lean: float in CLIMB_LEAN:                     # back from it first, where a lip hangs over his head
+		var e := _edge_from(body, dir, level, radius, lean)
+		if not e.is_empty():
+			return e
+	return {}
+
+
+static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius: float, lean: float) -> Dictionary:
 	var at := body.global_position
 	var reach := level + CLIMB_REACH
-	if body.is_on_floor():
+	if body.is_on_floor() or at.y > level - 0.7:       # he stands, or clings to a slope he cannot stand on; a swimmer hangs deeper
 		reach = maxf(reach, at.y + CLIMB_STAND)
 	var top := minf(reach, at.y + CLIMB_FEET)
 	if top <= at.y + CLIMB_STEP:
 		return {}
 	var space := body.get_world_3d().direct_space_state
 	var xf := body.global_transform
-	var back := -dir * 0.06
+	var back := -dir * lean
 	if body.test_move(xf, back):
+		if lean > CLIMB_LEAN[0]:
+			return {}
 		back = Vector3.ZERO
 	xf.origin += back
 	var d := radius
@@ -209,7 +220,7 @@ static func edge_over(body: CharacterBody3D, dir: Vector3, level: float, radius:
 		var land := there.origin + kc.get_travel()
 		if land.y - at.y < CLIMB_STEP or land.y > reach + 0.1:
 			continue
-		return {land = land, edge = hit.position as Vector3, rise = land.y - at.y}
+		return {land = land, edge = hit.position as Vector3, rise = land.y - at.y, lean = back.length()}
 	return {}
 
 
