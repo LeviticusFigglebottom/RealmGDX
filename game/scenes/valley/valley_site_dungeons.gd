@@ -57,7 +57,7 @@ func roster() -> Dictionary:
 		return {}
 	var have: Variant = session.get(&"site_dungeon_roster")
 	if have is Dictionary and String((have as Dictionary).get("source", "")) == "region_plan" and (have as Dictionary).has("plans_by_site_id"):
-		return have as Dictionary
+		return SiteAfterLive.overlay_roster(session, have as Dictionary)   # cloud DB life after: plans as they stand now
 	var design: Variant = (world.get(&"region") as Object).get(&"design")
 	var rplan: Variant = (design as Object).get(&"plan") if design is Object else null
 	if not (rplan is Dictionary) or (rplan as Dictionary).is_empty():
@@ -91,7 +91,7 @@ static func save_of(session: Object) -> SiteDungeonSave:
 ## Level `level` of `plan`, ready to mount: the built dict with the blocker ids in `opened` cleared, its walk lint
 ## (reach kept), occupants and lights, and (on the same worker) the collision faces per chunk and, with
 ## `want_vis`, the whole-volume mesh. Touches no node and no session state.
-static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = []) -> Dictionary:
+static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool, slain: Array = [], delve: Dictionary = {}) -> Dictionary:
 	var built := SiteDungeonBuilder.build_level(plan, level)
 	var cleared := {}
 	for id: Variant in opened:
@@ -99,7 +99,8 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 			cleared[String(id)] = true
 	var walk := SiteDungeonWalk.lint(built, plan, level, {keep_reach = true})
 	var reach: Dictionary = walk.get("reach", {})
-	var occ := SiteDungeonOccupants.plan(plan, level, built, reach)
+	# cloud DB: the journey's delve setting sizes the packs (and the party that goes down together); {} as before
+	var occ := SiteDungeonOccupants.plan(DelveNumbers.packs_for(plan, delve, int(delve.get("players", 1))) if not delve.is_empty() else plan, level, built, reach)
 	var fielded := field_roster(occ.get("occupants", []), slain)
 	var best_seed := (int(plan.get("seed", 1)) * 31 + level) & 0x7fffffff
 	var best_pre := DungeonBestiary.plan_data(built, reach, best_seed, fielded.roster) if not (fielded.roster as Array).is_empty() else {}
@@ -123,6 +124,7 @@ static func prepare(plan: Dictionary, level: int, opened: Array, want_vis: bool,
 		reach_n = reach.size(), occupants = occ.get("occupants", []), occupants_ok = bool(occ.get("ok", false)),
 		lights = SiteDungeonLights.plan(built), faces = faces, meshes = meshes,
 		reach = reach, roster = fielded.roster, pack_bodies = fielded.pack_bodies, best_seed = best_seed, best_pre = best_pre,
+		delve = delve,
 	}
 
 
@@ -227,6 +229,9 @@ func prefetch(slot: int, level := -1) -> bool:
 	var site := site_for_slot(slot)
 	if site.is_empty():
 		return false
+	if level < 0 and SiteAfterLive.stale(self, slot, site):   # cloud DB life after: the place changed since it was built
+		_drain(slot)
+		unmount(slot)
 	var lv := level if level >= 0 else int((slots.get(slot, {}) as Dictionary).get("level", 0))
 	lv = clampi(lv, 0, (site.plan.levels as Array).size() - 1)
 	if slots.has(slot) and int(slots[slot].level) == lv:
@@ -238,9 +243,10 @@ func prefetch(slot: int, level := -1) -> bool:
 	var opened := open_ids(save, String(site.site_id))
 	var slain: Array = (save.site_state(String(site.site_id)).get("packs_slain", []) as Array).duplicate() if save != null else []
 	var want_vis := bool(world.get(&"build_visuals_enabled"))
+	var delve := DelveLive.profile_for_world(world)   # cloud DB: the journey's delve setting, read on the main thread
 	var out: Array = [{}]
 	var task := WorkerThreadPool.add_task(func() -> void:
-		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain),
+		out[0] = ValleySiteDungeons.prepare(plan, lv, opened, want_vis, slain, delve),
 		true, "site dungeon level")
 	_pending[Vector2i(slot, lv)] = {task = task, out = out}
 	return true
@@ -418,6 +424,7 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 		best = DungeonBestiary.new()
 		n.add_child(best)
 		best.pre_planned = prep.get("best_pre", {})
+		best.delve = prep.get("delve", {})   # cloud DB: the setting's wits, damage and tells (DelveWits)
 		best.setup(prep.built, prep.reach, int(prep.best_seed), ValleyWorld.dungeon_origin(slot), off, drawn, prep.roster)
 		best.combat_hit.connect(_on_site_hit.bind(slot))
 	root.add_child(n)
@@ -429,6 +436,11 @@ func _install(slot: int, root: Node3D, rel: Vector3, prep: Dictionary) -> void:
 		reach_n = int(prep.reach_n), walk_ok = bool(prep.walk_ok), occupants = prep.occupants, lights = prep.lights,
 		local_off = off, node = n, cleared = prep.cleared, rel = rel, root = root, bestiary = best, water_field = wf,
 		pack_bodies = (prep.get("pack_bodies", {}) as Dictionary).duplicate(true)}
+	# cloud DB: the level's boss fight, its book, survivor, anchors and other ways out (DbBossLive; none without a boss)
+	var boss := DbBossLive.make(self, slot, prep, site, best, world.get(&"session"))
+	if boss != null:
+		n.add_child(boss)
+		slots[slot]["boss"] = boss
 
 
 static func _vis_node(i: int, mesh: ArrayMesh, view: Variant) -> MeshInstance3D:
@@ -586,6 +598,7 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 		var now := SiteFurnish.purpose_label(String(fr.use))
 		b["purpose_label"] = built_as if built_as == now else "%s (%s)" % [built_as, now]
 	b["story_line"] = String(SiteFurnish.furnish(st.plan).story_line) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""
+	b["after_line"] = SiteAfterLive.banner_line(world.get(&"session"), String(st.site_id)) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""   # cloud DB life after
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
 	b["kind_label"] = SiteSize.label(st.plan)          # cloud DB: the kind and its size band ("An ice cavern, a delve")
@@ -631,6 +644,17 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "s", id = "s|" + String(id), pos = p}
+	# cloud DB: the boss's points (DbBossLive.use_points), id "b|<point id>"
+	var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
+	if bl is DbBossLive and is_instance_valid(bl):
+		var bps := (bl as DbBossLive).use_points()
+		var bids := bps.keys()
+		bids.sort()
+		for id: Variant in bids:
+			var d := (bps[id] as Vector3).distance_to(w)
+			if d <= POINT_REACH_M and d < bd:
+				bd = d
+				best = {kind = "b", id = "b|" + String(id), pos = bps[id]}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
@@ -688,6 +712,8 @@ func use_prompt(slot: int, u: Dictionary) -> String:
 		if String(sp.get("kind", "")) == "puzzle" and save != null:
 			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
 		return SiteLive.prompt(sp, solved)
+	if String(u.kind) == "b" and (slots[slot] as Dictionary).get("boss", null) is DbBossLive:
+		return (slots[slot].boss as DbBossLive).prompt(String(u.id).substr(2))   # cloud DB
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
 		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
@@ -749,6 +775,11 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -> Dictionary:
 	if not slots.has(slot):
 		return {ok = false, why = "no_site", opened = [], events = [], results = []}
+	if point_id.begins_with("b|"):   # cloud DB: the boss's book, survivor, anchors and other ways out
+		var bl: Variant = (slots[slot] as Dictionary).get("boss", null)
+		if bl is DbBossLive and is_instance_valid(bl):
+			return (bl as DbBossLive).use(point_id.substr(2), player_slot)
+		return {ok = false, why = "no_boss", opened = [], events = [], results = []}
 	if point_id.begins_with("s|"):
 		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
 		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
@@ -767,7 +798,8 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 	var session: Object = world.get(&"session")
 	var save := save_of(session)
 	var ps := point_steps(save, st.plan, st.built, player_slot, point_id, from_room)
-	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = []}
+	ps = SiteLoot.tool_steps(session, st.plan, st.built, player_slot, point_id, ps)   # cloud DB loot: the key ring, the grapnel
+	var out := {ok = bool(ps.ok), why = String(ps.why), opened = [], events = [], results = [], text = String(ps.get("text", ""))}
 	if not bool(ps.ok):
 		return out
 	for step: Array in ps.steps:

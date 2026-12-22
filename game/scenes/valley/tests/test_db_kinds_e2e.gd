@@ -2,7 +2,8 @@ extends SceneTree
 ## Cloud DB "kinds and sizes", end to end (docs/cloud/db/REACH.md "Kinds and sizes"): in the living valley with the
 ## region on (seed 1, as New Journey makes it), by player commands only (teleport to stand, the interact key):
 ##   DK1 the region places a dungeon of one of the twelve new kinds; the player stands at its mouth
-##   DK2 the interact prompt at the mouth names the kind and the size band ("... (a crypt and mausoleum; a hold, ...)")
+##   DK2 the interact prompt at the mouth names the site by its title and, in the reading's line under it, the kind
+##       and the size band ("[E] Go down into <title>" / "<signs>: a crypt and mausoleum; a hold, ...; <danger>")
 ##   DK3 the mouth's key takes the player down into that site's level 0
 ##   DK4 the entry room's banner names the kind and the band (kind_label), and the size band is the plan's
 ##   DK5 the entry toast the player reads carries it
@@ -111,7 +112,9 @@ func _run() -> void:
 	# DK2: the prompt
 	var prompt := lv.interact_prompt()
 	print("     prompt: %s" % prompt)
-	_ok(prompt.begins_with("[E] Go down into") and names_kind_and_size(prompt, plan), "DK2 the mouth's prompt names the kind and the size band")
+	var title := SiteDungeonStory.title_name(plan, reader.site_for_slot(slot).get("near", {}))
+	_ok(prompt.begins_with("[E] Go down into %s" % title) and prompt.contains("\n") and names_kind_and_size(prompt.get_slice("\n", 1), plan),
+		"DK2 the mouth's prompt names the site by its title, and the kind and the size band in the reading under it")
 	# DK3: in by the key
 	var sd: ValleySiteDungeons = vw.site_dungeons
 	_ok(sd != null, "DK2 walking up to the mouth made the world's site dungeons (prefetch)")
