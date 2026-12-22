@@ -19,7 +19,7 @@ extends SceneTree
 ##                                           Evidence Weight Scale, Embracery/Pardon/Writ Docket & Chancery Gallery inset
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://politics/judiciary/tools/capture_assize_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://politics/judiciary/tools/capture_assize_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600

@@ -472,11 +472,13 @@ func _init_mechanisms() -> void:
 	var t_sym0 := RUNE_SYMBOLS[target_rings[0]]
 	var t_sym1 := RUNE_SYMBOLS[target_rings[1]]
 	var t_sym2 := RUNE_SYMBOLS[target_rings[2]]
-	var clue_text := "Carved Frieze: \"Outer ring bears %s [%s %s]; middle ring honours %s [%s %s]; apex seals %s [%s %s].\"" % [
-		String((RUNE_SPECS[t_sym0] as Dictionary)["verse_phrase"]), t_sym0, String((RUNE_SPECS[t_sym0] as Dictionary)["glyph"]),
-		String((RUNE_SPECS[t_sym1] as Dictionary)["verse_phrase"]), t_sym1, String((RUNE_SPECS[t_sym1] as Dictionary)["glyph"]),
-		String((RUNE_SPECS[t_sym2] as Dictionary)["verse_phrase"]), t_sym2, String((RUNE_SPECS[t_sym2] as Dictionary)["glyph"]),
+	# The clue, a sentence a ring: each is a caption of its own, so none of it is cut off
+	var clue_lines: Array[String] = [
+		"The outer ring bears %s %s." % [String((RUNE_SPECS[t_sym0] as Dictionary)["verse_phrase"]), String((RUNE_SPECS[t_sym0] as Dictionary)["glyph"])],
+		"The middle ring honours %s %s." % [String((RUNE_SPECS[t_sym1] as Dictionary)["verse_phrase"]), String((RUNE_SPECS[t_sym1] as Dictionary)["glyph"])],
+		"The inmost is sealed with %s %s." % [String((RUNE_SPECS[t_sym2] as Dictionary)["verse_phrase"]), String((RUNE_SPECS[t_sym2] as Dictionary)["glyph"])],
 	]
+	var clue_text := " ".join(clue_lines)
 
 	_mechanisms["rune_dial_obelisk"] = {
 		"id": "rune_dial_obelisk",
@@ -612,7 +614,8 @@ func inspect_rune_obelisk(slot_id: int) -> Dictionary:
 	tick_count += 1
 	var ob: Dictionary = _mechanisms["rune_dial_obelisk"]
 	var clue := String(ob["clue_inscription"])
-	_emit_audio_caption(sid, "Rune Frieze", "ui_click", clue, "info", SoundBank.BUS_SFX)
+	for ln: String in clue.split(". ", false):
+		_emit_audio_caption(sid, "The carved frieze", "ui_click", ln.trim_suffix(".") + ".", "info", SoundBank.BUS_SFX)
 	return {
 		"ok": true,
 		"slot_id": sid,

@@ -7,10 +7,10 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(__file__))
 import importlib.util
 spec = importlib.util.spec_from_file_location('cp', os.path.join(os.path.dirname(__file__), 'capture_parity.py'))
-OUT = r'C:\Users\Aaron\Documents\GitHub\RealmGDX\captures\world_parity'
+OUT = os.path.expanduser(r'~\Documents\GitHub\RealmGDX\captures\world_parity')
 views = sys.argv[1].split(',') if len(sys.argv) > 1 else ['room1', 'gallery', 'prison']
-EXE = r'C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe'
-PROJ = r'C:\Users\Aaron\Documents\GitHub\RealmGDX\spikes\world'
+EXE = os.path.expanduser(r'~\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe')
+PROJ = os.path.expanduser(r'~\Documents\GitHub\RealmGDX\spikes\world')
 import subprocess
 def cap(view, out):
     if os.path.exists(out): return

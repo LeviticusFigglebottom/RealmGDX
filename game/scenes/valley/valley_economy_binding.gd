@@ -419,7 +419,7 @@ func follow_place(pos_by_slot: Dictionary) -> Dictionary:
 		changed[slot] = sid
 		if slot == _slot() and session.active_settlement_id != sid:
 			session.active_settlement_id = sid
-			session.sync_all()                     # the market's prices are this hamlet's now (as travel does)
+			session.sync_place()                   # this hamlet's prices, quests and deeds (as travel does for them all)
 	return changed
 
 

@@ -59,10 +59,10 @@ var state := HamletSchedule.sample_at(sched.schedules[0], 0.72)
 
 ## 2. How to run
 
-All commands run from `C:\Users\Aaron\Documents\GitHub\RealmGDX` in Windows PowerShell 5.1 (run **one Godot process at a time**):
+All commands run from `C:\Users\<user>\Documents\GitHub\RealmGDX` in Windows PowerShell 5.1 (run **one Godot process at a time**):
 
 ```powershell
-$GODOT = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+$GODOT = "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 
 # 0. One-time class/GDExtension import (required on a fresh checkout)
 & $GODOT --headless --path spikes/hamlet --import

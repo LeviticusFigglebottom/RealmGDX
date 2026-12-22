@@ -1,0 +1,100 @@
+{
+ "format": "realm-delve-text",
+ "version": 1,
+ "doc": "What the player reads of the named delve settings (data/dungeons/db/delve_settings.json, knob dungeon.delve_setting): their names and pitch, the reading at a dungeon's mouth (signs, size, danger for you), the heavy-blow call, the supply caches and the stories of a fall below. {site}, {near}, {name}, {who}, {items}, {captors}, {hours}, {size}, {danger} are filled in by game/world/dungeons/db.",
+ "settings": {
+  "lantern_lit": {"name": "Lantern lit", "pitch": "For a first delve. The dwellers are slow to notice you, come one at a time and break when hurt; their blows are slow and called out; every level leaves something to bind your wounds."},
+  "wayfarer": {"name": "Wayfarer's road", "pitch": "The places below as they are. The dwellers fight as their kind fights; a little is left on each landing."},
+  "old_blood": {"name": "Old blood", "pitch": "For one who has done this before. They hear you sooner, circle to your flank, cry out for their kin and fall back to them; more of them, harder blows, quicker tells, little to find."},
+  "no_quarter": {"name": "No quarter", "pitch": "They fight to the last. The whole level answers a cry, two may strike at once, the tells are short and the blows heavy. You find nothing below but what you brought."}
+ },
+ "danger_bands": [
+  "well within your strength",
+  "a fair match for you",
+  "a stern test for you",
+  "beyond you, by the look of it",
+  "death waits there for you"
+ ],
+ "danger_bands_party": [
+  "well within the strength of your party",
+  "a fair match for your party",
+  "a stern test even for your party",
+  "beyond your party, by the look of it",
+  "death waits there even for your party"
+ ],
+ "size_bands": [
+  "a single den, a few minutes' work",
+  "a small place, under the hour",
+  "{levels} levels deep, an hour or more below",
+  "{levels} levels deep, a long day below"
+ ],
+ "danger_signs": [
+  "a cold hearth by the mouth, long out",
+  "old bones scattered at the threshold",
+  "fresh claw marks gouged in the arch",
+  "a warning post, its board scratched with a skull",
+  "the bones of a whole party heaped at the threshold"
+ ],
+ "faction_signs": {
+  "restless_dead": "a breath of the grave from the dark",
+  "grave_robbers": "spoil-heaps of fresh earth and a broken spade",
+  "cult": "chalk signs daubed over the lintel",
+  "bandits": "a tattered banner on a pole and the ash of a watch-fire",
+  "smugglers": "rope-marks on the stone and a lantern hook",
+  "goblins": "crude banners of hide and a heap of gnawed bones",
+  "vermin": "droppings and a reek of nests",
+  "beasts": "claw marks and a trail of torn fur",
+  "drowned": "wet weed on the steps, though no rain has fallen",
+  "constructs": "the ground scored by something very heavy",
+  "elementals": "scorched or frosted stone around the arch",
+  "great_beast": "a furrow in the earth as wide as a cart"
+ },
+ "faction_sign_default": "tracks in the dirt going in, none coming out",
+ "setting_word": "({name})",
+ "prompt_reading": "{signs}: {size}; {danger}",
+ "rumour": "They say {site} is {size}, and {danger_plain}.",
+ "rumour_site": "{name}, the {poi} by {near},",
+ "danger_plain": [
+  "nothing a careful soul need fear",
+  "a fair fight for one who knows a blade",
+  "a stern place that has turned folk back",
+  "that few who went in came out",
+  "that none who went in came out"
+ ],
+ "callout": "{name} draws back for a heavy blow!",
+ "supplies": "On the landing you find what a delver before you left behind: {items}.",
+ "supplies_deepest": "Tucked in a crack of the deepest level: {items}.",
+ "captors": ["grave_robbers", "cult", "bandits", "smugglers", "goblins"],
+ "defeat": {
+  "dragged_out": {
+   "wake": "{who} came down after you and dragged you out by the collar. You wake at the mouth of the {site}, hurting but whole.",
+   "journal": "I fell in the {site}. {who} came down after me and dragged me out.",
+   "rumour": "They say {who} hauled a fallen delver out of the {site} by the collar."
+  },
+  "found_by_passerby": {
+   "wake": "A charcoal-burner from {near} found you at the mouth of the {site} and bound your hurts. You owe them for it.",
+   "journal": "I fell in the {site}. A stranger from {near} found me at the mouth and patched me up, for a price.",
+   "rumour": "They say one of ours found a delver half dead at the mouth of the {site}."
+  },
+  "robbed_at_mouth": {
+   "wake": "You come to at the mouth of the {site}. Something dragged you up and threw you out, and your purse is lighter.",
+   "journal": "I fell in the {site} and woke at its mouth, robbed.",
+   "rumour": "They say the {site} spat out a delver, robbed to the skin."
+  },
+  "taken_prisoner": {
+   "wake": "The {captors} kept you in the dark for most of a day. In the small hours you worked loose and crawled out of the {site}.",
+   "journal": "I fell in the {site} and was held there by the {captors}. I got out in the night.",
+   "rumour": "They say the {captors} of the {site} took a delver alive, and the delver got away."
+  }
+ },
+ "captor_words": {
+  "grave_robbers": "grave robbers",
+  "cult": "cultists",
+  "bandits": "outlaws",
+  "smugglers": "smugglers",
+  "goblins": "goblins"
+ },
+ "captor_default": "dwellers",
+ "passer_default": "a passer-by",
+ "deed_title": "Fallen in the {site}"
+}

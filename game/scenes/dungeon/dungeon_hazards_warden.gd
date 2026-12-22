@@ -839,11 +839,7 @@ func check_step_hazards(world_pos: Vector3, slot_id: int = 0) -> Dictionary:
 
 		var prof: Dictionary = _slot_profiles[sid]
 		prof["traps_triggered_count"] = int(prof["traps_triggered_count"]) + 1
-		prof["last_receipt_text"] = "TRAP STRIKE [%s]: %s (-%d HP)" % [
-			String(tr["label"]),
-			String(receipt["caption_text"]),
-			int(receipt["damage_milli"]) / 1000,
-		]
+		prof["last_receipt_text"] = String(receipt["caption_text"])
 
 		_record_audio_receipt(sid, String(receipt["trigger_cue"]), "trap_step_strike")
 		_sync_trap_visual(tid)
@@ -889,9 +885,7 @@ func action_trap_inspect(trap_id: String, slot_id: int = -1) -> Dictionary:
 	var sp: Dictionary = LockpickTrapStealthSim.TRAP_SPECS[String(tr["trap_type"])]
 	var bonus_pct := get_sightline_bonus_milli() / 10
 	var prof: Dictionary = _slot_profiles[sid]
-	prof["last_receipt_text"] = "Inspected %s: %d spring catches (DC %d, +%d%% brazier sightline)." % [
-		String(tr["label"]), int(sim_t.get("steps_required", 2)), int(sp["disarm_dc_milli"]), bonus_pct
-	]
+	prof["last_receipt_text"] = "You kneel to the plate and find its catches."
 	_record_audio_receipt(sid, "ui_notice_chime", "trap_inspect")
 	_refresh_overlay_ui()
 	return {
@@ -938,17 +932,13 @@ func action_trap_disarm_step(trap_id: String, slot_id: int = -1, opts: Dictionar
 		tr["disarmed_by_slot"] = sid
 		tr["cooldown_remaining_s"] = 0.0
 		prof["traps_disarmed_count"] = int(prof["traps_disarmed_count"]) + 1
-		prof["last_receipt_text"] = "DISARMED %s — salvaged %s (safe recessed plate)." % [
-			String(tr["label"]), String(res.get("salvaged_item", "spring"))
-		]
+		prof["last_receipt_text"] = "The plate settles, dead. You keep what drove it."
 		_record_audio_receipt(sid, "ui_panel_open", "trap_disarmed")
 		_sync_trap_visual(tid)
 		_refresh_overlay_ui()
 		trap_disarmed.emit(tid, sid, res)
 	elif outcome == "DISARM_STEP":
-		prof["last_receipt_text"] = "Careful tension on %s: catch %d/%d released." % [
-			String(tr["label"]), int(res.get("steps_done", 1)), int(res.get("steps_required", 2))
-		]
+		prof["last_receipt_text"] = "A catch lets go under your fingers."
 		_record_audio_receipt(sid, "ui_click", "trap_disarm_step")
 		_refresh_overlay_ui()
 	elif outcome == "TRAP_TRIGGERED":
@@ -957,7 +947,7 @@ func action_trap_disarm_step(trap_id: String, slot_id: int = -1, opts: Dictionar
 		tr["cooldown_remaining_s"] = TRAP_STEP_COOLDOWN_S
 		tr["flash_timer_s"] = 0.75
 		prof["traps_triggered_count"] = int(prof["traps_triggered_count"]) + 1
-		prof["last_receipt_text"] = "MISFIRE on %s! Spring snapped loose." % String(tr["label"])
+		prof["last_receipt_text"] = "Your hand slips and the spring snaps loose."
 		_record_audio_receipt(sid, String(res.get("trigger_cue", "wpn_ranged_release")), "trap_misfire")
 		_sync_trap_visual(tid)
 		_refresh_overlay_ui()
@@ -1056,6 +1046,12 @@ func get_warden_duel_state(slot_id: int = -1) -> Dictionary:
 	return duel
 
 
+## A stroke of his, as the hero sees it.
+static func _stroke_words(arc: String) -> String:
+	return String({"HIGH": "the overhead blow", "LEFT": "the cut from the left", "RIGHT": "the cut from the right", "THRUST": "the thrust",
+		"UNBLOCKABLE_HEAVY": "the great sweep"}.get(arc, "the blow"))
+
+
 func _choose_next_warden_arc(slot_id: int, turn_idx: int) -> String:
 	# Deterministic varied telegraph pattern: always starts with parryable HIGH, includes UNBLOCKABLE_HEAVY
 	# on cadence so Timed Parry AND Sidestep Dodge are both meaningfully exercised!
@@ -1117,7 +1113,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 		duel["status"] = "retreated"
 		duel["last_action"] = "yield_retreat"
 		duel["last_outcome"] = "RETREATED"
-		duel["last_summary"] = "Delver yields ground with honour; Vault Warden resumes vigil."
+		duel["last_summary"] = "You step back. The warden grounds his halberd and stands his watch again."
 		prof["last_receipt_text"] = String(duel["last_summary"])
 		_play_ui_cue(&"ui_panel_close", sid, String(duel["last_summary"]), "Vault Warden")
 		_sync_warden_visual(sid)
@@ -1181,11 +1177,11 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 				cue_name = String(((aevs[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "combat_parry"))
 			if outcome == "PERFECT_PARRY":
 				duel["perfect_parries"] = int(duel["perfect_parries"]) + 1
-				summary = "PERFECT PARRY on %s! Warden staggered & exposed for Riposte (hit-stop %dt)." % [w_arc, hitstop]
+				summary = "You turn %s aside. He reels, wide open." % _stroke_words(w_arc)
 			elif outcome == "GUARD_BREAK":
-				summary = "GUARD CRUSHED by %s! Dodge unblockable heavy strikes (hit-stop %dt)." % [w_arc, hitstop]
+				summary = "%s breaks your guard. No blade stops that one: step aside from it." % (_stroke_words(w_arc).left(1).to_upper() + _stroke_words(w_arc).substr(1))
 			else:
-				summary = "Deflected %s on guard (-%d HP chip, hit-stop %dt)." % [w_arc, int(primary_receipt.get("hp_damage_milli", 0)) / 1000, hitstop]
+				summary = "You catch %s on your guard, and feel it in your arm." % _stroke_words(w_arc)
 
 		"sidestep_dodge":
 			var w_tel := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
@@ -1200,7 +1196,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 			outcome = "SIDESTEP_DODGE"
 			hitstop = 2
 			cue_name = "step_stone_2"
-			summary = "SIDESTEP DODGE evades %s cleanly — flank counter ready!" % w_arc
+			summary = "You are not there when %s comes down. His side is open." % _stroke_words(w_arc)
 			_play_3d_cue(&"step_stone_2", _warden_position, sid, summary, "Delver Footwork")
 			primary_receipt = {
 				"ok": true,
@@ -1246,13 +1242,8 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 				cue_name = String(((aevs2[0] as Dictionary).get("audio", {}) as Dictionary).get("cue_id", "hit_plate"))
 
 			var w_after := combat_director.get_slot_state(w_slot)
-			summary = "%s lands (%s: -%d Warden HP, hit-stop %dt%s)." % [
-				"HEAVY OVERHEAD" if is_heavy else "QUICK SLASH",
-				outcome,
-				dmg_hp,
-				hitstop,
-				", POISE SHATTERED!" if poise_broken else "",
-			]
+			summary = ("Your heavy blow" if is_heavy else "Your cut") + (" goes home where he is open." if outcome == "RIPOSTE_STRIKE" else (" lands." if dmg_hp > 0 else " rings on his plate and does no harm.")) \
+				+ (" He staggers." if poise_broken else "")
 
 			# If player just cashed in a riposte/stagger punish and Warden survived, let Warden recover into next beat
 			if int(w_after.get("hp_milli", 0)) > 0 and warden_exposed:
@@ -1269,7 +1260,7 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 					counter_receipt = combat_director.resolve_clash(w_slot, sid, {"auto_advance_to_active": true})
 					var c_dmg := int(counter_receipt.get("hp_damage_milli", 0)) / 1000
 					if c_dmg > 0:
-						summary += " Warden counters for -%d HP!" % c_dmg
+						summary += " He answers at once, and it hurts."
 				# Advance Warden out of recovery so the next exchange telegraphs cleanly
 				for _rec2 in 60:
 					if not bool(combat_director.get_telegraph_hud_descriptor(w_slot, sid).get("active", false)):
@@ -1298,11 +1289,11 @@ func action_warden_duel_move(move_kind: String, slot_id: int = -1) -> Dictionary
 			"perfect_parries": int(duel["perfect_parries"]),
 			"lit_braziers": get_lit_brazier_count(),
 		}
-		summary = "VICTORY! Vault Warden kneels in salute — Warden's Iron Seal awarded (+%dp valor)!" % IRON_SEAL_VALOR_PENCE
+		summary = "The warden goes down on one knee and holds out his iron seal. The vault is yours."
 		_play_ui_cue(&"ui_level_unlock", sid, summary, "Vault Warden")
 	elif int(p_end.get("hp_milli", 0)) <= 0:
 		duel["status"] = "defeat"
-		summary = "Delver knocked back onto the flagstones! Reset Sparring Challenge to duel again."
+		summary = "He puts you on your back on the flagstones, and waits. You may stand up to him again."
 	else:
 		# Prime next telegraphed Warden intent if Warden isn't currently staggered/exposed
 		var w_tel_end := combat_director.get_telegraph_hud_descriptor(w_slot, sid)
@@ -1524,7 +1515,7 @@ func open_warden_duel_panel(slot_id: int = 0) -> Dictionary:
 		_panel_root.visible = true
 	if is_instance_valid(_prompt_panel):
 		_prompt_panel.visible = false
-	_play_ui_cue(&"ui_panel_open", sid, "Vault Warden raises halberd — Crypt Sentinel Duel engaged!", "Vault Warden")
+	_play_ui_cue(&"ui_panel_open", sid, "The warden lifts his halberd and waits for you.", "Vault Warden")
 	_sync_warden_visual(sid)
 	_refresh_overlay_ui()
 	panel_opened.emit("warden", "vault_warden", sid)

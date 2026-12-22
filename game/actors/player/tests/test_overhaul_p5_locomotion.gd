@@ -488,7 +488,7 @@ func _test_animator_footsteps_and_stances() -> void:
 			phases_left[0] if not phases_left.is_empty() else -1.0
 		])
 
-	# 4B. All 8 weapon-family stances: distinct upper-body poses + identical active lower-body gait!
+	# 4B. All 9 weapon-family stances: distinct upper-body poses + identical active lower-body gait!
 	var stances := RigAnimator.WEAPON_STANCES
 	var upper_sigs := {}
 	var lower_ref: Dictionary = {}
@@ -539,8 +539,8 @@ func _test_animator_footsteps_and_stances() -> void:
 				distinct_pairs += 1
 
 	_gate("P5-04B",
-		stances.size() == 8 and distinct_pairs == total_pairs and lower_match_all and legs_moving,
-		"All 8 weapon-family stances produce pairwise distinct upper-body poses while preserving lower-body gait",
+		stances.size() == 9 and distinct_pairs == total_pairs and lower_match_all and legs_moving,
+		"All 9 weapon-family stances produce pairwise distinct upper-body poses while preserving lower-body gait",
 		"distinct=%d/%d min_sep=%.2f rad lower_split_ok=%s legs_moving=%s" % [
 			distinct_pairs, total_pairs, min_pair_diff, str(lower_match_all), str(legs_moving)
 		])

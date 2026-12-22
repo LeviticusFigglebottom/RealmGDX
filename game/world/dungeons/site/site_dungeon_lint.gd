@@ -101,7 +101,7 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 					var r: Dictionary = L.rooms[rid]
 					if _overlap(blo, bhi, r.lo, r.hi, 2):
 						v.append("EDGE_CUTS_ROOM:%s:%s" % [e.id, rid])
-			if int(e.w) < 20 or int(e.h) < 32:
+			if int(e.w) < (DungeonSpace.CRAWL_W if String(e.kind) == "crawl" or int(e.w) == DungeonSpace.CRAWL_W else (DungeonSpace.MAIN_W if bool(e.get("main", false)) else DungeonSpace.SIDE_W)) or int(e.h) < 32:
 				v.append("EDGE_TOO_SMALL:%s:%dx%d" % [e.id, int(e.w), int(e.h)])
 		# corridors of different edges keep (w_a + w_b) / 2 + min_rock apart but where both end at one room's wall
 		var rects := {}
@@ -118,12 +118,16 @@ static func lint(plan: Dictionary, RU: Dictionary = {}) -> Dictionary:
 	# 6. counts by tier
 	var tiers: Dictionary = RU.get("tiers", {})
 	var tr: Dictionary = tiers.get(str(int(plan.tier)), {})
+	if String(plan.get("size", "")) == SiteSize.DEN:
+		tr = SiteSize.rules(RU, SiteSize.DEN, int(plan.tier))     # cloud DB: a den's own counts
 	if not tr.is_empty():
 		var nrooms := all_ids.size()
 		var scale := 1.0
 		var want_lo := int(tr.rooms[0])
 		if nrooms < mini(5, want_lo):
 			v.append("TOO_FEW_ROOMS:%d" % nrooms)
+		if String(plan.get("size", "")) == SiteSize.DEN and (nrooms > int(tr.rooms[1]) or (plan.levels as Array).size() != 1):
+			v.append("DEN_TOO_BIG:%d rooms, %d levels" % [nrooms, (plan.levels as Array).size()])
 	return {ok = v.is_empty(), violations = v, reached = (full.reached as Dictionary).size(), rooms = all_ids.size()}
 
 

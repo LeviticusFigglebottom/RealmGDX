@@ -27,6 +27,19 @@ func _run() -> void:
 	await _t("ambience", func() -> Variant: return lv.audio_bridge.set_biome_ambience("dungeon", 1.0, SoundBank.DEFAULT_AMBIENCE_DB) if lv.audio_bridge != null else null)
 	await _t("weather to scene", func() -> Variant: return lv.apply_live_weather_to_scene())
 	await _t("orchestrator context", func() -> void: lv._refresh_orchestrator_context())
+	var ho: Object = lv.hud_orchestrator
+	var sid := lv.session.active_settlement_id
+	var cult := lv.session.settlement_culture(sid)
+	for dark: bool in [true, false]:
+		await _t("  culture, dark %s" % dark, func() -> void: ho.set_culture_context(cult, cult, dark, false))
+	await _t("  weather extra", func() -> Variant: return lv._current_calendar_weather_extra())
+	await _t("  calendar", func() -> Variant: return ho.update_calendar_from_chronicle(lv.session.chronicle, "x", lv._current_calendar_weather_extra()))
+	await _t("  calendar hud", func() -> Variant: return ho.calendar_hud.update_from_chronicle(lv.session.chronicle, "x", {}))
+	await _t("  season calendar", func() -> void: ho.sync_season_calendar_hud(false, int(lv.session.chronicle.call(&"get_tick"))))
+	await _t("  layout", func() -> void: ho._layout_hud())
+	await _t("  the map's sites", func() -> Variant: return lv._build_orchestrator_sites())
+	await _t("  the map's pins", func() -> Variant: return lv._map_world_pins())
+	await _t("  market state", func() -> Variant: return ValleyEconomyBinding.of(lv).market_state())
 	await _t("music context", func() -> Variant: return lv._build_valley_music_context())
 	await _t("music mood", func() -> Variant: return lv.hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 1.2, "probe", false))
 	await _t("hud refresh", func() -> void: lv.hud.refresh(lv.session, lv.world, lv.current_camera_label(), false))

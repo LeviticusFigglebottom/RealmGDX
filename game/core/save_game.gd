@@ -1093,13 +1093,26 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 	if at_step.is_valid():
 		at_step.call("the new file is whole")
 
-	# 2. Keep-last-good: preserve previous valid primary as .bak (via .bak.tmp -> .bak)
+	# 2. Keep-last-good: the previous save, if it is whole, becomes the .bak by its name alone. Its bytes have long been on
+	# the disk: a copy made now would be as fresh as the new file, and a power cut could take both. (`heal` closes the gap.)
 	if keep_backup and FileAccess.file_exists(abs_p):
 		var prev_bytes := FileAccess.get_file_as_bytes(abs_p)
 		var prev_check := read_envelope(prev_bytes)
 		if bool(prev_check["ok"]):
 			var bak_tmp := bak_p + TMP_SUFFIX
-			if _write_bytes_raw(bak_tmp, prev_bytes) == "":
+			_swap_mutex.lock()
+			var kept := _swap_locked(abs_p, bak_p) == ""
+			if kept and at_step.is_valid():
+				at_step.call("%s is now the .bak" % abs_p.get_file())
+			var moved := _swap_locked(tmp_p, abs_p) if kept else ""
+			_swap_mutex.unlock()
+			if kept:
+				if moved != "":
+					return {"ok": false, "code": "io", "error": moved}
+				if at_step.is_valid():
+					at_step.call("done")
+				return {"ok": true, "code": "", "error": "", "path": abs_p, "envelope": check["envelope"]}
+			if _write_bytes_raw(bak_tmp, prev_bytes) == "":          # a backup on another disk: a copy
 				if _rename_replace(bak_tmp, bak_p) != "":
 					DirAccess.remove_absolute(bak_tmp)
 
@@ -1155,6 +1168,23 @@ static func validate_file(path: String, migrations: Dictionary = {}) -> Dictiona
 		_memo = keep
 		_memo_mutex.unlock()
 	return out
+
+
+## Codes that say a file is whole but not for this version of the game: no reason to go back to an older save.
+const NOT_DAMAGE: Array[String] = ["format_newer", "format_unknown", "contract_major", "contract_minor_newer", "chunk_version_newer", "chunk_unknown_contract", "no_migration"]
+
+
+## validate_file, or, for a file that is damaged (empty, cut short, zeros after a power cut), its .bak: {..., recovered}.
+static func validate_or_backup(path: String) -> Dictionary:
+	var r := validate_file(path)
+	r["recovered"] = false
+	if bool(r["ok"]) or String(r["code"]) in NOT_DAMAGE or not FileAccess.file_exists(_abs_path(path) + BAK_SUFFIX):
+		return r
+	var b := validate_file(path + BAK_SUFFIX)
+	if not bool(b["ok"]):
+		return r
+	b["recovered"] = true
+	return b
 
 
 ## Loads and validates a save file; if primary is corrupt or truncated, automatically recovers from .bak

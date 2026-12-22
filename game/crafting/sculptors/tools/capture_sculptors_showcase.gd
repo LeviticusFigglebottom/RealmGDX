@@ -24,7 +24,7 @@ extends SceneTree
 ##                                                  0 cp drift) & Carrara Marble Quarry Jib Crane 3D Inset!
 ##
 ## Run windowed (NOT --headless — uses real Forward+ Vulkan GPU!):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://crafting/sculptors/tools/capture_sculptors_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://crafting/sculptors/tools/capture_sculptors_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600

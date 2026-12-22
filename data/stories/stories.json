@@ -1,0 +1,418 @@
+{
+  "schema": "realm-stories-words/1",
+  "_doc": "Cloud MQ: the story engine's shared words, anchors and figures (game/world/stories/story_engine.gd). Lines live in data/stories/lines/<id>.json. Text keys are paths into this file (StoryEngine.word).",
+  "you": "you",
+  "prompt": "[E] Speak with {who}",
+  "prompt_custom": "[E] {text}",
+  "leave": "Go",
+  "later": "Not now",
+  "put_aside": "Put this business aside",
+  "put_aside_hint": "The story closes for you. The world goes on without you in it.",
+  "put_aside_done": "You let it go. Somebody else will carry it, or nobody will.",
+  "costs": "Costs {cost} copper.",
+  "odds": "About {odds} it goes your way.",
+  "days": "{days} days",
+  "act": "{title} - act {act}",
+  "since": "Since you last spoke: {text}",
+  "next_meeting": "Next: {who}, at {where}. It is in your journal.",
+  "proclaim_title": "By the town's word",
+  "why": {
+    "purse": "(not enough coin)",
+    "var": "(you do not know enough yet)",
+    "renown": "(nobody here knows your name well enough)",
+    "mark": "(the world is not like that)",
+    "alive": "(they are dead)",
+    "dead": "(they still live)"
+  },
+  "facts": {
+    "who": "Who",
+    "where": "Where",
+    "purse": "Your purse",
+    "clock": "Time left"
+  },
+  "journal": {
+    "line": "{title}: {who}, {where}. {why}"
+  },
+  "notes": {
+    "recast": "{old} is dead. {new} stands where they stood.",
+    "dead": "{old} is dead, and what they carried went into the ground with them."
+  },
+  "fight": {
+    "won": "It is over. You are standing; they are not.",
+    "lost": "You broke off. It will be told against you."
+  },
+  "singer": {
+    "name": "the singer",
+    "prompt": "[E] Listen to the singer",
+    "title": "What they sing at the Flagon",
+    "subtitle": "Songs of {home}",
+    "none": "Old songs, about old wars. Nobody has made a new one in years."
+  },
+  "anchors": {
+    "flagon": {
+      "name": "outside the Flagon",
+      "at": [
+        -10.5,
+        -11.0
+      ],
+      "face": [
+        -14.5,
+        -14.5
+      ],
+      "_src": "Flagon door (-14.5,-14.5) per REACH; 5 m clear of the door and its companions"
+    },
+    "singer": {
+      "name": "the Flagon's porch",
+      "at": [
+        -12.0,
+        -17.5
+      ],
+      "face": [
+        -14.5,
+        -14.5
+      ],
+      "_src": "3.9 m from the Flagon door; kitchen want (-16.5,-22) clear"
+    },
+    "green": {
+      "name": "the green",
+      "at": [
+        -3.0,
+        -3.0
+      ],
+      "face": [
+        0.0,
+        -2.5
+      ],
+      "_src": "valley_world.gd:543 green centre (0,-2.5)"
+    },
+    "fountain": {
+      "name": "the fountain",
+      "at": [
+        4.0,
+        -6.0
+      ],
+      "face": [
+        0.5,
+        -7.0
+      ],
+      "_src": "voxel_terrain_field.gd SQUARE_C fountain (0.5,-7)"
+    },
+    "granary": {
+      "name": "behind the granary",
+      "at": [
+        24.0,
+        -26.0
+      ],
+      "face": [
+        24.25,
+        -19.75
+      ],
+      "_src": "north side of valley_deeds.gd GRANARY_POS"
+    },
+    "hall": {
+      "name": "the realm hall door",
+      "at": [
+        14.0,
+        -27.0
+      ],
+      "face": [
+        10.5,
+        -28.3
+      ],
+      "_src": "cottage_ne door (~10.5,-28.3), the realm hall; counting house want (10,-31) 5 m away"
+    },
+    "yard": {
+      "name": "the training yard",
+      "at": [
+        30.0,
+        19.0
+      ],
+      "face": [
+        34.0,
+        16.0
+      ],
+      "_src": "valley_war_band.gd YARD_FALLBACK (34,16); Bram (28,11), sellsword captain (25,23.5), muster (35.5,23.6) all over 6 m"
+    },
+    "highroad": {
+      "name": "the east highroad",
+      "at": [
+        60.0,
+        -3.0
+      ],
+      "face": [
+        46.0,
+        -5.0
+      ],
+      "_src": "east_caravan_highroad; road-watch checkpoint (56,-10) 8 m"
+    },
+    "shrine": {
+      "name": "by the wayside shrine",
+      "at": [
+        84.5,
+        -18.5
+      ],
+      "face": [
+        88.0,
+        -16.0
+      ],
+      "_src": "valley_site_plan.gd SHRINE_POS (88,-16); Y's shrine place (88,-14)"
+    },
+    "bridge": {
+      "name": "the stone bridge",
+      "at": [
+        -65.0,
+        6.5
+      ],
+      "face": [
+        -56.0,
+        4.0
+      ],
+      "_src": "valley_landscape_builder.gd:33 bridge crown (-66,6); waystone (-56,4) 9 m"
+    },
+    "jetty": {
+      "name": "the jetty",
+      "at": [
+        -60.5,
+        33.5
+      ],
+      "face": [
+        -63.25,
+        30.25
+      ],
+      "_src": "valley_site_plan.gd JETTY_POS; ferry (-60,23) and boats over 4 m"
+    },
+    "mill": {
+      "name": "the mill",
+      "at": [
+        -99.5,
+        20.0
+      ],
+      "face": [
+        -96.0,
+        24.5
+      ],
+      "_src": "valley_site_plan.gd MILL_POS (-96,24.5); abbey waystone (-92,18) 7.7 m"
+    },
+    "cottage": {
+      "name": "the back-lane cottage",
+      "at": [
+        -27.5,
+        35.5
+      ],
+      "face": [
+        -30.0,
+        38.0
+      ],
+      "_src": "cottage_back_sw door (-30,38)"
+    },
+    "deepwood": {
+      "name": "the deepwood trail",
+      "at": [
+        6.5,
+        64.0
+      ],
+      "face": [
+        4.0,
+        62.0
+      ],
+      "_src": "valley_landscape_builder.gd:354 deepwood trail head (4,62)"
+    },
+    "terraces": {
+      "name": "the wheat terraces",
+      "at": [
+        132.0,
+        46.0
+      ],
+      "face": [
+        136.0,
+        48.0
+      ],
+      "_src": "wheat terraces (136,48)"
+    },
+    "stones": {
+      "name": "the standing stones",
+      "at": [
+        132.0,
+        149.0
+      ],
+      "face": [
+        136.0,
+        152.0
+      ],
+      "_src": "valley_landscape_builder.gd:956 standing stones (136,152)"
+    },
+    "barrow": {
+      "name": "the sunken barrow",
+      "at": [
+        -11.5,
+        133.0
+      ],
+      "face": [
+        -14.0,
+        136.0
+      ],
+      "_src": "valley_landscape_builder.gd:958 sunken barrow arch (-14,136); no interact owner"
+    },
+    "quarry": {
+      "name": "the quarry road",
+      "at": [
+        5.0,
+        -142.0
+      ],
+      "face": [
+        12.0,
+        -148.0
+      ],
+      "_src": "north_quarry_road; Y's cult hollow (12,-148) 9 m"
+    },
+    "falls": {
+      "name": "the falls",
+      "at": [
+        -72.0,
+        -154.0
+      ],
+      "face": [
+        -75.5,
+        -157.5
+      ],
+      "_src": "valley_site_plan.gd FALLS_SPIT"
+    },
+    "south_road": {
+      "name": "the south road",
+      "at": [
+        -52.0,
+        120.0
+      ],
+      "face": [
+        -66.0,
+        156.0
+      ],
+      "_src": "below the switchback; camp (-42,172) 53 m, lookout (-66,156) 38 m"
+    }
+  },
+  "site_names": {
+    "dungeon": "the deep place near {home}",
+    "burial": "the old barrows",
+    "ruin": "the old ruin",
+    "lair": "the den in the hills",
+    "shrine": "the hill shrine",
+    "faith": "the holy spring",
+    "landmark": "the standing stones",
+    "resource": "the old workings",
+    "meadow": "the high meadow",
+    "battlefield": "the old battlefield",
+    "mass_grave": "the long grave",
+    "plague_pit": "the plague pit",
+    "execution": "the hanging tree"
+  },
+  "figures": {
+    "townsfolk": [
+      "Hesk Marrow",
+      "Ilsa Fenn",
+      "Old Tobin",
+      "Wenna Vale",
+      "Corran Pike",
+      "Mags Holloway"
+    ],
+    "soldier": [
+      "Sergeant Brannoc",
+      "Ida Kettleworth",
+      "Rook",
+      "Tam Ashby",
+      "Big Harl"
+    ],
+    "officer": [
+      "Captain Orlen Vasse",
+      "Captain Ysolde Marr",
+      "Lieutenant Dace"
+    ],
+    "envoy": [
+      "Envoy Pell Garrow",
+      "Envoy Sabeth Lorne"
+    ],
+    "claimant": [
+      "Lady Ancret of the Hollows",
+      "Ser Maddoc Fane"
+    ],
+    "ruler": [
+      "Lord Edric",
+      "Lady Imeyne"
+    ],
+    "elder": [
+      "Grandmother Oska",
+      "Old Fennick",
+      "Mother Agathe"
+    ],
+    "scholar": [
+      "Brother Coll",
+      "Mistress Lisane Dray"
+    ],
+    "cleric": [
+      "Mother Alys",
+      "Father Gerrin"
+    ],
+    "zealot": [
+      "The Barefoot Saint",
+      "Brother Ashen"
+    ],
+    "healer": [
+      "Nell Brightwater",
+      "Doctor Pallis"
+    ],
+    "merchant": [
+      "Osric Hale",
+      "Madam Teodora Vence",
+      "Fat Gilles"
+    ],
+    "criminal": [
+      "Sallow Jack",
+      "The Widow Crane",
+      "Knuckles Darrow"
+    ],
+    "official": [
+      "Reeve Hobbs",
+      "Clerk Amsel Tine"
+    ],
+    "woodfolk": [
+      "Rowan of the Deep Wood",
+      "Thessaly Moss",
+      "Grey Wick"
+    ],
+    "farmer": [
+      "Goodman Tull",
+      "Bette Furrow"
+    ],
+    "miner": [
+      "Durrin Cole",
+      "Hab Stonecutter"
+    ],
+    "singer": [
+      "Linnet",
+      "Blind Ambrose"
+    ],
+    "child": [
+      "Pip",
+      "Wren"
+    ],
+    "past_history_forged": [
+      "Brother Anselm",
+      "Sister Maudry"
+    ],
+    "past_market_craft": [
+      "Captain Joss Varrow",
+      "Hild the Red"
+    ],
+    "past_culture_kin": [
+      "Aunt Ysa",
+      "Old Mother Teel"
+    ],
+    "past_local_calling": [
+      "Lark Rennick",
+      "Fen Doyle"
+    ],
+    "past_adopt_notable": [
+      "Steward Oswin",
+      "Mistress Edda"
+    ]
+  }
+}

@@ -16,7 +16,7 @@ extends SceneTree
 ##   4. `UiSkin` Exploration Coverage, Weather Sight-Radius Physics, 2P Chart Sharing & Trade-Map Folio Ledger
 ##
 ## Run windowed (NOT --headless):
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --path game --fixed-fps 30 --script res://travel/cartography/tools/capture_cartography_showcase.gd
+##   godot --path game --fixed-fps 30 --script res://travel/cartography/tools/capture_cartography_showcase.gd
 
 const S := 1.0 / 16.0
 const CAP_W := 1600

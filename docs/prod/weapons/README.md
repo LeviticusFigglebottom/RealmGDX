@@ -27,6 +27,41 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
 
 **Scale.** The forms are drawn at life size and exported 1.12 times larger (`scale` in `data/combat/voxel_gear_forms.json`).
 
+## Stage four, round five (2026-12-21)
+
+**How a pose is drawn without the window.** `game/tools/combat_anim/pose_dump.gd` (headless) writes the triangles of a fighter or of
+the first-person view at chosen moments, `tools/combat_anim/pose_view.py` draws them flat-shaded in seconds. For drawing
+keys only: the look is judged on real frames (`kit_stills.gd`, `heavies=1 full=1`).
+
+- **Both hands on the haft in every two-handed blow.** `test_hand_grip` "held" looks at every tick (3 cm, planted fault). The overheads
+  were hoisted in one hand; now the forward hand slides down the haft to the other as it goes up (a key's `slide_l`) and back as the
+  blow falls. The fists stop at the right shoulder: above the head, arms this short cross the face.
+- **A two-handed heavy has a tell of its own** (`RigStances.HEAVY_KEYS`): the overhead goes over the helmet, the cuts from the sides trail low
+  behind a back turned to the foe and carry him round. A held blow goes over from the light key in 0.2 s from the moment it is heavy
+  (`RigAnimator._high_step`). A heavy is at its top after 72 % of the wind-up and waits there (`RigCombatMotion.TOP_AT`).
+- **Lock-on in rooms.** The locked view was held 1.6 s as long as there was room behind the hero, also when the foe had left it. Now the
+  view may not turn further from the foe than 0.74 of the half frame, and once he is past it the hold is let go
+  (`PlayerController._drive_locked_camera`, `LOCK_KEEP_K`). `lock_orbit.gd` counts the foe alone where the view is the hero's own.
+- **First person.** The backhand is cocked low at the left with the blade rising past the edge (the forearm stood there like a post). The raised kite
+  and heater show a foe two metres off down to the belt (`test_viewmodel_coverage` "foe", planted fault). Overhead coils stand at
+  the right, off the foe.
+  Every board has rows of its own, looked up by its model (`ViewStances.SHIELDS`): the tower shield went by the kite's and hid the foe while the
+  gate, which knew three boards, passed. The gate now holds all seven, and the four side guards of the directional style.
+- **Third person.** The lone sword's warding hand is 14 cm further out and stays up through the backhand; the spear's held thrust stands
+  over its back foot.
+- **Every weapon has its hold.** `GearHolds` says per model whether it leads with one edge, two or none, whether its haft rolls in the hands
+  and whether it has a second face; the rig, the view model and the gates ask there. All gates run on the new models with `models=1`.
+  - Bare hands: stance `fists` (guard, cover, straight right, left hook, uppercut, body blow), in both views. The hook strikes with the left hand.
+  - Crossbow (shouldered, kick, wound in the stirrup: `wind_w`) and sling (the cords stream round the hand): `RigAnimator.shooter`.
+  - Javelin, flask and net are held in one hand. A flask had the caster's staff as its archetype, a javelin two hands.
+  - Throwing itself is not built: there is no throw in the game yet.
+- **Every weapon has its pace.** `CombatProfiles.held_key("bastard_longsword", "wpn.blade.great")`: speed, poise, parry, stamina, reach and hit-stop are set
+  apart from the archetype's own weapon by the two rows in `weapons.json`. `impact_feel.json` `weapon_weight` does the same for sound, shake and knockback.
+  The Sunken Vault's hero fought on the bare clips; he is on the same tables now (`VaultFight._tune`).
+- **Directional style.** Against several, only the man he fights (locked, else who struck first, for 2.5 s) asks for the right side; a raised guard
+  meets the others from in front for the assisted block's stamina. "Guard Turns By Itself" in the settings (`gameplay.directional_assist`).
+  Skeletons and goblins cut from the left, the right and overhead; the body turns and tips to that side, the HUD marks it.
+
 ## Stage four (2026-12-21): weapons, combat-anim and combat-feel in one lane
 
 **How keys are redrawn now.** `game/rig/tests/tools/key_search.gd` plays the whole blow for every small change of a swing key and
@@ -70,8 +105,7 @@ of how a pose reads: look at `kit_stills.gd` after it.
   - Four guards per kit in both views (`RigStances.SIDE_GUARDS`, `ViewStances.SIDE_GUARDS`) and a mark round the screen centre
     (`ValleyHUD.set_combat_sides`): gilt barb for the next blow, gilt bar for the guard, red barb where the foe's blow comes from.
   - A held blow can be turned to another side until it becomes a heavy one (`attack_retarget`).
-  - Not built yet: chambers (perk), sides for the barrow's skeletons (their blows have none),
-    a key for `combat.directional_assist` in the settings.
+  - Not built yet: chambers (perk).
   - Test: `game/combat/tests/test_directional_live.gd`. Fights: `fight_log.gd style=directional`.
 
 **Pictures:** `frames/s4_kits_lockon_1/2.jpg` (the lock-on camera, a man 2 m ahead), `s4_kits_first_person_1/2.jpg`, `s4_side_guards.jpg`,

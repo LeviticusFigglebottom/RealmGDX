@@ -97,18 +97,18 @@ Executed **twice** in separate Godot 4.8-beta5 headless processes:
 
 ### Fresh Checkout Prerequisite (`--headless --import`)
 ```powershell
-& "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m7_progression --import
+& "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m7_progression --import
 ```
 *(Required once on a fresh checkout without `.godot/` so Godot builds `.godot/global_script_class_cache.cfg` and registers all `M7*` script classes.)*
 
 ### Run Automated Headless Gate Suite (`P1–P6`)
 ```powershell
-& "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m7_progression --script res://tests/test_m7_progression.gd
+& "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --headless --path spikes/m7_progression --script res://tests/test_m7_progression.gd
 ```
 
 ### Render Windowed Forward+ `1600×900` Dashboard Capture
 ```powershell
-& "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --path spikes/m7_progression --fixed-fps 30 --script res://tools/capture_m7_progression.gd
+& "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe" --path spikes/m7_progression --fixed-fps 30 --script res://tools/capture_m7_progression.gd
 ```
 
 ### Repo Validation Lints

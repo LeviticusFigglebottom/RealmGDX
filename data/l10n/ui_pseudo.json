@@ -432,6 +432,7 @@
     "prefs.accessibility.caption_speaker_names": "[!!Shöw Sþëåkër Ñåmës îñ Çåþtîöñs ~~~~ ~~~~ ~~~!!]",
     "prefs.accessibility.colour_blind_cues": "[!!Çölöûr-Blîñð Çûës & Shåþës ~~~~ ~~~~ ~~!!]",
     "prefs.gameplay.combat_style": "[!!Mëlëë Çömßåt Stÿlë ~~~~ ~~~!!]",
+    "prefs.gameplay.directional_assist": "[!!Gûårð Tûrñs Bÿ Îtsëlf ({pct}%) ~~~~ ~~~~ ~~~!!]",
     "prefs.gameplay.always_on_guard": "[!!Ålwåÿs Öñ Gûårð ~~~~ ~~!!]",
     "prefs.gameplay.guard_linger_s": "[!!Ståÿ Öñ Gûårð Åftër å Fîght ({s} s) ~~~~ ~~~~ ~~~~ ~!!]",
     "prefs.gameplay.gore": "[!!Görë Þrësëñtåtîöñ ~~~~ ~~!!]",

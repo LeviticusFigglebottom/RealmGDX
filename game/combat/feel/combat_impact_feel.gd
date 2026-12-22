@@ -34,7 +34,11 @@ static func step_up(weight: String, steps := 1) -> String:
 	return String(order[clampi(i + steps, 0, order.size() - 1)])
 
 
-static func archetype_weight(archetype: String) -> String:
+## `weapon_id`: a weapon of the kind that is much heavier or lighter than the one it is named for (weapon_weight).
+static func archetype_weight(archetype: String, weapon_id := "") -> String:
+	var own: Dictionary = doc().get("weapon_weight", {})
+	if own.has(weapon_id):
+		return String(own[weapon_id])
 	return String((doc().get("archetype_weight", {}) as Dictionary).get(archetype, "medium"))
 
 

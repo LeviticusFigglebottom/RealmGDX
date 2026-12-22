@@ -1,0 +1,318 @@
+class_name DbBossBook
+extends RefCounted
+## Cloud DB item 2 (docs/cloud/db/BOSSES.md): which boss a site dungeon plan has, and its words.
+##
+## The rules and the bosses are core data (data/dungeons/db/bosses.json); the names, lines and cues are the active
+## theme's (dungeons/boss_text.json, by boss id). A plan's boss pack (`occupants.packs[]` with role boss) takes the
+## first boss that fits, in this order: its kind is listed and its body is one of `bodies`; its faction is listed and
+## its body is one of `bodies` (any kind); its kind is listed and the boss takes `any_body`. None fits: the pack
+## fights as it always did. The plan is never changed (its pack keys are in saves).
+##
+## card(plan, near): the boss as one fight needs it: {id, def, pack_key, species, level, room, named, region, name,
+## given, title, body, place, near}. line(card, path): a theme line with its tokens filled. lint(): the data and text
+## checked (each check has a planted fault in tests/test_db_bosses_unit.gd). arena(): the fair-arena check.
+## Pure data, no nodes; SiteRng on the plan's own seed (no raw RNG). No theme nouns: every id comes from data.
+
+const DATA_REL := "dungeons/db/bosses.json"
+const TEXT_SUB := "dungeons/boss_text.json"
+const SPECIES_REL := "monsters/species.json"
+const KEY := 0x0B055
+const SOURCES := ["rumour", "record", "survivor"]
+const ROOM_ACTIONS := ["adds", "dark", "collapse", "flood", "fire", "ward"]
+const DTYPES := ["", "cut", "crush", "pierce", "heat", "cold", "water", "shock", "sanctity", "arcane"]
+const MIN_BOSSES := 15
+
+static var _data: Dictionary = {}
+static var _text: Dictionary = {}
+static var _text_theme := ""
+
+
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var v: Variant = DataRoot.load_json(DATA_REL)
+		_data = v if v is Dictionary else {}
+	return _data
+
+
+static func rules() -> Dictionary:
+	return data().get("rules", {})
+
+
+## The active theme's boss text (cached; a theme change reloads it).
+static func text() -> Dictionary:
+	if _text_theme != ThemeData.active_id() or _text.is_empty():
+		_text_theme = ThemeData.active_id()
+		var v: Variant = ThemeData.load_json(TEXT_SUB)
+		_text = v if v is Dictionary else {}
+	return _text
+
+
+static func def_of(id: String, D: Dictionary = {}) -> Dictionary:
+	for b: Variant in (D if not D.is_empty() else data()).get("bosses", []):
+		if b is Dictionary and String((b as Dictionary).get("id", "")) == id:
+			return b
+	return {}
+
+
+## The plan's boss pack, or {} when it has none.
+static func boss_pack(plan: Dictionary) -> Dictionary:
+	for pk: Variant in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if pk is Dictionary and String((pk as Dictionary).get("role", "")) == "boss":
+			return pk
+	return {}
+
+
+## The boss definition that fits `plan` ({} when none does or the plan has no boss pack).
+static func pick(plan: Dictionary, D: Dictionary = {}) -> Dictionary:
+	var pk := boss_pack(plan)
+	if pk.is_empty():
+		return {}
+	var kind := String(plan.get("kind", ""))
+	var fac := String(plan.get("faction", (plan.get("occupants", {}) as Dictionary).get("faction", "")))
+	var body := String(pk.get("species", ""))
+	var bosses: Array = (D if not D.is_empty() else data()).get("bosses", [])
+	for pass_i in 3:
+		for b_v: Variant in bosses:
+			if not (b_v is Dictionary):
+				continue
+			var b: Dictionary = b_v
+			var kinds: Array = b.get("kinds", [])
+			var facs: Array = b.get("factions", [])
+			var bodies: Array = b.get("bodies", [])
+			match pass_i:
+				0:
+					if kinds.has(kind) and bodies.has(body):
+						return b
+				1:
+					if facs.has(fac) and bodies.has(body):
+						return b
+				2:
+					if kinds.has(kind) and bool(b.get("any_body", false)):
+						return b
+	return {}
+
+
+## Everything one fight with the plan's boss needs to know of it, or {} when the plan has no boss that fits.
+static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T: Dictionary = {}) -> Dictionary:
+	var def := pick(plan, D)
+	if def.is_empty():
+		return {}
+	var pk := boss_pack(plan)
+	var tx: Dictionary = (T if not T.is_empty() else text()).get("bosses", {}).get(String(def.id), {})
+	var R := SiteRng.new(int(plan.get("seed", 0)), KEY)
+	var given := ""
+	var nm := ""
+	var place := SiteDungeonStory.name(plan, near)
+	var body := SiteDungeonStory._boss_word(plan)
+	var vals := {"place": place, "body": body, "near": SiteDungeonStory.context(plan, near).get("near", "")}
+	if bool(def.get("named", false)) and not (tx.get("names", []) as Array).is_empty():
+		given = String(R.pick(tx.get("names", [])))
+		var ep: Array = tx.get("epithets", [])
+		nm = "%s %s" % [given, String(R.pick(ep))] if not ep.is_empty() else given
+	else:
+		var G: Dictionary = (T if not T.is_empty() else text()).get("generic", {})
+		nm = _fill(String(tx.get("title", G.get("title_unnamed", "{body}"))), vals)
+		given = nm
+	return {
+		id = String(def.id), def = def, tx = tx, pack_key = SiteDungeonSave.pack_key(pk), species = String(pk.get("species", "")),
+		level = int(pk.get("level", 0)), room = String(pk.get("room", "")), named = bool(def.get("named", false)),
+		region = bool(def.get("region", false)), name = nm, given = given, title = nm, body = body, place = place,
+		near = String(vals.near), site_id = String(plan.get("site_id", "")),
+	}
+
+
+## A line of the card's boss: `path` is "intro", "phases/2", "tells/heavy", "weakness/record", "endings/rest/done", ...;
+## falls back to the theme's generic line of the same path. Tokens filled from the card and `extra`.
+static func line(c: Dictionary, path: String, extra: Dictionary = {}, T: Dictionary = {}) -> String:
+	var v: Variant = _walk(c.get("tx", {}), path)
+	if v == null or (v is String and String(v) == ""):
+		v = _walk((T if not T.is_empty() else text()).get("generic", {}), path)
+	if not (v is String):
+		return ""
+	var vals := {"name": String(c.get("name", "")), "given": String(c.get("given", "")), "body": String(c.get("body", "")),
+		"place": String(c.get("place", "")), "near": String(c.get("near", ""))}
+	vals.merge(extra, true)
+	return _fill(String(v), vals)
+
+
+static func _walk(root: Variant, path: String) -> Variant:
+	var cur: Variant = root
+	for part: String in path.split("/"):
+		if cur is Dictionary:
+			cur = (cur as Dictionary).get(part, null)
+		elif cur is Array and part.is_valid_int() and int(part) < (cur as Array).size():
+			cur = (cur as Array)[int(part)]
+		else:
+			return null
+	return cur
+
+
+static func _fill(s: String, vals: Dictionary) -> String:
+	var out := s
+	for k: String in vals:
+		out = out.replace("{%s}" % k, String(vals[k]))
+	return out
+
+
+# ------------------------------------------------------------------ fair arena
+
+## Is the boss room of `built` a fair arena? Against data/dungeons/play_space.json (boss_clear: the clear width;
+## boss_h_min: the clear height) and the walk flood `reach` (volume-local stand cells): the room box is at least
+## boss_clear_m across and the disc of half that round its middle is mostly walkable. An unfair room keeps the fight
+## but drops the room actions that need floor (arena.drop_when_tight): {ok, across_m, h_m, share, drop}.
+static func arena(built: Dictionary, room_id: String, reach: Dictionary, R: Dictionary = {}) -> Dictionary:
+	var A: Dictionary = (R if not R.is_empty() else rules()).get("arena", {})
+	var room: Dictionary = (built.get("rooms", {}) as Dictionary).get(room_id, {})
+	if room.is_empty():
+		return {ok = false, across_m = 0.0, h_m = 0.0, share = 0.0, drop = A.get("drop_when_tight", []), why = "no_room"}
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	var lo: Vector3i = (room.lo as Vector3i) - origin
+	var hi: Vector3i = (room.hi as Vector3i) - origin
+	var across := float(mini(hi.x - lo.x, hi.z - lo.z)) / 16.0
+	var h := float(hi.y - int(room.get("floor_y", lo.y + origin.y)) + origin.y) / 16.0 if room.has("floor_y") else float(hi.y - lo.y) / 16.0
+	var need := float(A.get("boss_clear_m", 12.0))
+	var cx := (lo.x + hi.x) / 2
+	var cz := (lo.z + hi.z) / 2
+	var r_vox := int(need * 0.5 * 16.0 * 0.5)          # half the clear radius: the middle that must be floor
+	var fy := int(room.get("floor_y", lo.y + origin.y)) - origin.y
+	var have := 0
+	var total := 0
+	for z in range(cz - r_vox, cz + r_vox + 1, 4):
+		for x in range(cx - r_vox, cx + r_vox + 1, 4):
+			if (x - cx) * (x - cx) + (z - cz) * (z - cz) > r_vox * r_vox:
+				continue
+			total += 1
+			for dy in range(-3, 7):
+				if reach.has(Vector3i(x, fy + dy, z)):
+					have += 1
+					break
+	var share := float(have) / float(maxi(1, total))
+	var ok := across >= need * 0.999 and h >= float(A.get("boss_h_min_m", 4.0)) * 0.999 and share >= float(A.get("reach_share_min", 0.45))
+	return {ok = ok, across_m = across, h_m = h, share = snappedf(share, 0.01), drop = [] if ok else A.get("drop_when_tight", []),
+		why = "" if ok else ("narrow" if across < need * 0.999 else ("low" if h < float(A.get("boss_h_min_m", 4.0)) * 0.999 else "cluttered"))}
+
+
+# ------------------------------------------------------------------ lint
+
+## Every fault in the boss data `D` and its theme text `T` (empty = sound). `species`: the monster species ids that
+## exist (a body that is not one is a fault); `kinds`: the dungeon kind ids that exist, and `pending`: kind ids
+## another part is adding (a boss may wait for one of those, never for an unknown one).
+static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: Dictionary = {}, pending: Array = []) -> Array[String]:
+	var errs: Array[String] = []
+	var R: Dictionary = D.get("rules", {})
+	var sigs: Dictionary = R.get("signatures", {})
+	var endk: Array = (R.get("endings", {}) as Dictionary).get("kinds", [])
+	var endr: Array = (R.get("endings", {}) as Dictionary).get("results", [])
+	var cap := int((R.get("endings", {}) as Dictionary).get("cost_cp_max", 400))
+	var bosses: Array = D.get("bosses", [])
+	if bosses.size() < MIN_BOSSES:
+		errs.append("too_few_bosses:%d" % bosses.size())
+	var seen := {}
+	var TB: Dictionary = T.get("bosses", {})
+	for b_v: Variant in bosses:
+		var b: Dictionary = b_v if b_v is Dictionary else {}
+		var id := String(b.get("id", ""))
+		if id == "" or seen.has(id):
+			errs.append("bad_or_repeated_id:%s" % id)
+			continue
+		seen[id] = true
+		if (b.get("kinds", []) as Array).is_empty() and (b.get("factions", []) as Array).is_empty():
+			errs.append("%s:keyed_by_nothing" % id)
+		for k: Variant in b.get("kinds", []):
+			if not kinds.is_empty() and not kinds.has(String(k)) and not pending.has(String(k)):
+				errs.append("%s:unknown_kind:%s" % [id, String(k)])
+		if (b.get("bodies", []) as Array).is_empty():
+			errs.append("%s:no_bodies" % id)
+		for sp: Variant in b.get("bodies", []):
+			if not species.is_empty() and not species.has(String(sp)):
+				errs.append("%s:unknown_body:%s" % [id, String(sp)])
+		var hp_k := float(b.get("hp_k", 1.0))
+		if hp_k < 1.0 or hp_k > float(R.get("hp_k_max", 4.0)):
+			errs.append("%s:hp_k_out_of_band" % id)
+		var ph: Array = b.get("phases", [])
+		if ph.size() < 2 or ph.size() > 3:
+			errs.append("%s:phases_not_2_or_3" % id)
+		var last := 2.0
+		for i in ph.size():
+			var p: Dictionary = ph[i] if ph[i] is Dictionary else {}
+			var at := float(p.get("at", -1.0))
+			if (i == 0 and not is_equal_approx(at, 1.0)) or at >= last or at <= 0.0:
+				errs.append("%s:phase_%d_threshold" % [id, i])
+			last = at
+			if not sigs.has(String(p.get("sig", ""))):
+				errs.append("%s:phase_%d_unknown_signature:%s" % [id, i, String(p.get("sig", ""))])
+			for ra: Variant in p.get("room", []):
+				if not ROOM_ACTIONS.has(String(ra)):
+					errs.append("%s:phase_%d_unknown_room_action:%s" % [id, i, String(ra)])
+			if float(p.get("windup_k", 1.0)) < 0.6 or float(p.get("damage_k", 1.0)) > 2.0:
+				errs.append("%s:phase_%d_unfair_numbers" % [id, i])
+		var wk: Dictionary = b.get("weakness", {})
+		var from: Array = wk.get("from", [])
+		if from.is_empty():
+			errs.append("%s:weakness_not_learnable" % id)
+		for s: Variant in from:
+			if not SOURCES.has(String(s)):
+				errs.append("%s:unknown_source:%s" % [id, String(s)])
+		if not DTYPES.has(String(wk.get("dtype", ""))):
+			errs.append("%s:unknown_dtype:%s" % [id, String(wk.get("dtype", ""))])
+		if String(wk.get("dtype", "")) == "" and not bool(wk.get("open", false)):
+			errs.append("%s:weakness_changes_nothing" % id)
+		var ends := {}
+		for e_v: Variant in b.get("endings", []):
+			var e: Dictionary = e_v if e_v is Dictionary else {}
+			var eid := String(e.get("id", ""))
+			if eid == "" or ends.has(eid):
+				errs.append("%s:bad_ending_id:%s" % [id, eid])
+			ends[eid] = true
+			if not endk.has(String(e.get("kind", ""))):
+				errs.append("%s:%s:unknown_ending_kind" % [id, eid])
+			if not endr.has(String(e.get("result", ""))):
+				errs.append("%s:%s:unknown_ending_result" % [id, eid])
+			if absi(int(e.get("cost_cp", 0))) > cap:
+				errs.append("%s:%s:cost_over_cap" % [id, eid])
+			if int(e.get("from_phase", 0)) >= ph.size() and ph.size() > 0:
+				errs.append("%s:%s:from_phase_never_comes" % [id, eid])
+		# the theme's words
+		var tx: Dictionary = TB.get(id, {})
+		if tx.is_empty():
+			errs.append("%s:no_text" % id)
+			continue
+		if String(tx.get("intro", "")) == "":
+			errs.append("%s:text_no_intro" % id)
+		if (tx.get("phases", []) as Array).size() != ph.size():
+			errs.append("%s:text_phases_count" % id)
+		if (tx.get("cues", []) as Array).size() != ph.size():
+			errs.append("%s:text_cues_count" % id)
+		for i in ph.size():
+			var sg := String((ph[i] as Dictionary).get("sig", ""))
+			if String((tx.get("tells", {}) as Dictionary).get(sg, "")) == "":
+				errs.append("%s:text_no_tell:%s" % [id, sg])
+			if String((tx.get("answer", {}) as Dictionary).get(sg, "")) == "":
+				errs.append("%s:text_no_answer:%s" % [id, sg])
+			if i > 0 and String((tx.get("phases", []) as Array)[i] if i < (tx.get("phases", []) as Array).size() else "") == "":
+				errs.append("%s:text_no_phase_line:%d" % [id, i])
+		if bool(b.get("named", false)) and ((tx.get("names", []) as Array).is_empty() or (tx.get("epithets", []) as Array).is_empty()):
+			errs.append("%s:named_without_names" % id)
+		for s: Variant in from:
+			if String((tx.get("weakness", {}) as Dictionary).get(String(s), "")) == "":
+				errs.append("%s:text_no_weakness_line:%s" % [id, String(s)])
+		if String((tx.get("weakness", {}) as Dictionary).get("known", "")) == "":
+			errs.append("%s:text_no_known_line" % id)
+		if from.has("record") and String(tx.get("what", "")) == "":
+			errs.append("%s:text_record_without_what" % id)
+		if from.has("survivor") and String(tx.get("who", "")) == "":
+			errs.append("%s:text_survivor_without_who" % id)
+		for eid: String in ends:
+			var et: Dictionary = (tx.get("endings", {}) as Dictionary).get(eid, {})
+			for f: String in ["prompt", "done", "talk", "deed"]:
+				if String(et.get(f, "")) == "":
+					errs.append("%s:text_ending_%s_no_%s" % [id, eid, f])
+		if String(tx.get("slain", "")) == "":
+			errs.append("%s:text_no_slain" % id)
+	return errs
+
+
+## Every species id of the monster data (for lint).
+static func species_ids() -> Dictionary:
+	var v: Variant = DataRoot.load_json(SPECIES_REL)
+	return (v as Dictionary).get("species", {}) if v is Dictionary else {}

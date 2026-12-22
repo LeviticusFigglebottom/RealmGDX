@@ -55,7 +55,10 @@ func _run() -> void:
 				bad += 1
 				if first_bad == "":
 					first_bad = "seed %d tier %d: %s" % [1000 + s * 7919, tier, str((l.violations as Array).slice(0, 4))]
-			rooms_by_tier[tier] = (rooms_by_tier.get(tier, []) as Array) + [int(p.stats.rooms)]
+			# cloud DB: a den (size band below tier 1, 2-3 rooms: test_db_kinds K2) is not a tier-1 hold; the growth
+			# check reads the holds and delves only
+			if String(p.get("size", "")) != "den":
+				rooms_by_tier[tier] = (rooms_by_tier.get(tier, []) as Array) + [int(p.stats.rooms)]
 		_ok("K:%s" % kind, bad == 0, "%d seeds x tiers 1-6 lint clean" % SEEDS, first_bad if bad > 0 else "%d ms" % (Time.get_ticks_msec() - t_kind))
 		var means := []
 		for t in range(1, 7):

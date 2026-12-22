@@ -158,7 +158,7 @@ func _run() -> void:
 	var s0b := ValleySession.new()
 	var ld0 := s0b.load_valley(p_calm)
 	var b0b := _mount(holder, s0b)
-	_ok("F1", bool(sv0.get("ok", false)) and bool(ld0.get("ok", false)) and int(st0.schema_version) == 3 and _calm(st0)
+	_ok("F1", bool(sv0.get("ok", false)) and bool(ld0.get("ok", false)) and int(st0.schema_version) == 4 and _calm(st0)
 			and _canon(b0b) == fresh_json and _whole(b0b),
 		"A calm barrow saves calm, and Continue gives it back calm, byte for byte",
 		"%d bodies, fire per arena %s, capture %d us" % [st0.occupants.size(), str(_fire_counts(st0)), cap_calm_us])

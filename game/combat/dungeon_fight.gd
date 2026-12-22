@@ -196,10 +196,10 @@ func begin_swing(slot: int, heavy: bool) -> Dictionary:
 	var feel: CombatFeelHooks = host.call(&"fight_feel", slot)
 	var audio: WorldAudioBridge = host.call(&"fight_audio", slot)
 	if feel != null:
-		feel.on_swing_start(arch, heavy, actor.global_position + Vector3(0.0, 1.2, 0.0))
+		feel.on_swing_start(arch, heavy, actor.global_position + Vector3(0.0, 1.2, 0.0), String(mv.get("weapon_id", "")))
 	elif audio != null and is_instance_valid(audio):
 		audio.on_weapon_swing(StringName(String(swing_mv.get("audio_family", "blade"))), actor.global_position, heavy, slot, actor.actor_id)
-	var tuned := CombatProfiles.resolve(arch, prof)
+	var tuned := CombatProfiles.resolve(CombatProfiles.held_key(arch, String(mv.get("weapon_id", ""))), prof)
 	var rules := CombatProfiles.view_rules(prof)
 	var reach := float(mv.get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
 	if tuned.get("reach_m", null) != null:
@@ -306,7 +306,7 @@ func land_swing(slot: int, sw: Dictionary, row: Dictionary, contact: Vector3) ->
 			# and the target bar's word, by the weight of the blow (data/combat/impact_feel.json).
 			var side := {"right": -1.0, "left": 1.0}.get(String(swing_dir), 0.0) as float
 			var face := Vector3(sin(actor.face_yaw), 0.0, cos(actor.face_yaw))
-			var fr := feel.on_player_hit(res, {"archetype": arch, "heavy": heavy, "riposte": bool(feel_ctx.get("riposte", false)),
+			var fr := feel.on_player_hit(res, {"archetype": arch, "weapon_id": String(mv.get("weapon_id", "")), "heavy": heavy, "riposte": bool(feel_ctx.get("riposte", false)),
 				"dir": dir, "swing_side": side, "swing_dir": face.cross(Vector3.UP) * side if side != 0.0 else Vector3.UP})
 			last["feel"] = fr
 			last["riposte"] = bool(feel_ctx.get("riposte", false))

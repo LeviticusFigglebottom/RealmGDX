@@ -385,6 +385,32 @@ func _camera() -> void:
 		pc.update_camera(1.0 / 60.0)
 	check(pc.cam_hit_distance > 3.0 and cam.global_position.y - p.global_position.y < 3.0,
 		"interior: with room again it is behind him, %.2f m back and %.2f m up" % [pc.cam_hit_distance, cam.global_position.y - p.global_position.y])
+	# A foe on him and no lock: he stood exactly behind the hero's head. The lens steps out and turns; his aim does not.
+	pc.lock.clear()
+	var close := foe
+	close.global_position = p.global_position + Vector3(sin(p.face_yaw), 0.0, cos(p.face_yaw)) * 1.4
+	pc.cam_yaw = wrapf(p.face_yaw + PI, -PI, PI)
+	pc.cam_pitch = -0.2
+	var apart := func() -> float:            # degrees between his head and the foe's, as the lens sees them
+		var l := cam.global_position
+		return rad_to_deg((p.global_position + Vector3(0.0, 1.5, 0.0) - l).angle_to(close.global_position + Vector3(0.0, 1.5, 0.0) - l))
+	var yaw_was := pc.cam_yaw
+	for i in 120:
+		pc.update_camera(1.0 / 60.0)
+	var clear_deg: float = apart.call()
+	var ray := pc.aim_ray()
+	var ray_off := rad_to_deg(absf(angle_difference(atan2(-ray.forward.x, -ray.forward.z), pc.cam_yaw)))
+	var lens_f := -cam.global_basis.z
+	var lens_off := rad_to_deg(absf(angle_difference(atan2(-lens_f.x, -lens_f.z), pc.cam_yaw)))
+	check(clear_deg > 6.0, "interior: the foe on him stands %.1f degrees clear of his head (it was hidden behind it)" % clear_deg)
+	check(ray_off < 1.0 and lens_off > 10.0 and is_equal_approx(pc.cam_yaw, yaw_was), "interior: the view is turned %.0f degrees and his aim %.1f; planted: the lens's own ray would miss by the first" % [lens_off, ray_off])
+	pc.ranged_aiming = true
+	for i in 8:
+		pc.update_camera(1.0 / 60.0)
+	lens_f = -cam.global_basis.z
+	var aim_off := rad_to_deg(absf(angle_difference(atan2(-lens_f.x, -lens_f.z), pc.cam_yaw)))
+	check(aim_off < 1.0, "interior: drawing a bow brings the lens back to his aim (%.1f degrees off)" % aim_off)
+	pc.ranged_aiming = false
 	pc.enter_interior(null)
 	wall_in.queue_free()
 	foe.queue_free()

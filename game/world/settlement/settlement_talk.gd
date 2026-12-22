@@ -221,6 +221,7 @@ func _news(npc: int, b: Dictionary) -> Array:
 		return out
 	if not b.has("news_said"):
 		b["news_said"] = {}
+	DelveLive.seed_rumours(sess as Object, player_slot, int(tw.rec.get("settlement_id", 0)))   # cloud DB: how dangerous its dungeon is
 	for line: String in SettlementReasons.news_for(sess as Object, player_slot, int(tw.rec.get("settlement_id", 0))):
 		if not (b["news_said"] as Dictionary).has(line):
 			(b["news_said"] as Dictionary)[line] = true

@@ -2,18 +2,22 @@ class_name BarrowHalls
 extends RefCounted
 ## P3 combat-feel round five: the Hollowbone Barrow's halls, big enough to fight in.
 ##
-## DungeonGrammar lays a barrow of 3.5 m rooms: too small for a pack, a hero and a camera. `plan_for` takes the same
-## seeded plan and spreads it: the goblins' warren and the spider's hollow become 9 m chambers with 4.2 m of headroom,
-## the crypt 5.5 m wide, the rest 4.7 m, with the same rooms, doors, stairs and passages in the same places relative
-## to one another. The lairs are dressed here (cover, bones and webs along the walls, the floor left open), the warren
+## DungeonGrammar lays a barrow of 3.5 m rooms and 1.6 m passages: too small for a pack, a hero and a camera. `plan_for`
+## takes the same seeded plan and spreads it to the sizes of DungeonSpace (docs/prod/dungeons/SPACE.md): the lairs are
+## 10.5 m chambers, the crypt 10 m wide, the rest 9 m, the passages 3.25 m with 2.25 m doors, with the same rooms,
+## doors, stairs and passages in the same places relative to one another. The lairs are dressed here (cover, bones and webs along the walls, the floor left open), the warren
 ## gets side burrows its goblins come out of, and each lair has its own pools of light (`plan.lair_lights`).
 ## Pure data and seeded (RealmRng through DungeonGrammar); safe on a worker thread.
 
-const LAIR_HALF := 72                # 9 m square
+const LAIR_HALF := 84                # 10.5 m square
 const LAIR_HEAD := 68                # 4.25 m
-const HERO_HALF := 44
-const ROOM_HALF := 38
-const GAP := 36                      # wall to wall between neighbouring rooms of full width
+const HERO_HALF := 80
+const ROOM_HALF := 72
+const ROOM_HEAD := 60
+const WAY_W := 52                    # passages and stairs, 3.25 m
+const WAY_H := 52
+const GATE_W := 36
+const GAP := 60                      # wall to wall between neighbouring rooms of full width
 const MARGIN := 44
 const BURROW_W := 22                 # 1.4 m wide, 2.4 m high, 1.5 m deep
 const BURROW_H := 38
@@ -70,6 +74,9 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 			r.ceiling_style = &"rock"
 			r.floor_style = &"dirt"
 			r.wall_style = &"cobble"
+		elif rid != &"hero_room" and r.kind != &"alcove":
+			top = maxi(top, int(r.floor_y) + ROOM_HEAD)
+			r.ceiling_h = top - int(r.floor_y)
 		r.lo = Vector3i(at_x[lo_g.x] - h, r.lo.y, at_z[lo_g.y] - h)
 		r.hi = Vector3i(at_x[hi_g.x] + h, top, at_z[hi_g.y] + h)
 
@@ -94,7 +101,7 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 		# off the lens, in his own view, it read as grey placeholder panels with black lines).
 		r.wall_style = host.get("wall_style", &"cobble") if host.get("wall_style", &"ashlar") != &"ashlar" else &"cobble"
 
-	# Passages run between the same two walls; their width and their offset from the cell's centre line stay.
+	# Passages run between the same two walls, about the same centre line, as wide as a main way must be.
 	var mid_shift := {}
 	for c: Dictionary in plan.corridors:
 		var along_x := int(c.axis) == 0
@@ -115,16 +122,27 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 			var dx := at_x[_cell_of(old_mid.x)] - _old_centre(old_mid.x)
 			lo = Vector3i(lo.x + dx, lo.y, a.hi.z)
 			hi = Vector3i(hi.x + dx, hi.y, b.lo.z)
+		if along_x:
+			lo.z = (lo.z + hi.z) / 2 - WAY_W / 2
+			hi.z = lo.z + WAY_W
+		else:
+			lo.x = (lo.x + hi.x) / 2 - WAY_W / 2
+			hi.x = lo.x + WAY_W
+		hi.y = maxi(int(c.from_y), int(c.to_y)) + WAY_H
 		c.lo = lo
 		c.hi = hi
 		mid_shift[c.id] = Vector3i((lo.x + hi.x) / 2, 0, (lo.z + hi.z) / 2) - old_mid
 	for dr: Dictionary in plan.doors:
 		dr.base = (dr.base as Vector3i) + (mid_shift[dr.corridor_id] as Vector3i)
+		dr.w = GATE_W
 	for st: Dictionary in plan.stair_links:
 		for c: Dictionary in plan.corridors:
 			if c.id == st.corridor_id:
 				st.corr_lo = c.lo
 				st.corr_hi = c.hi
+				st.width = WAY_W
+				st.ceiling_y = c.hi.y
+				st.min_headroom = int(c.hi.y) - int(st.y_hi)
 
 	# Where passages and the alcove open into each room.
 	for rid: StringName in plan.rooms:
@@ -184,7 +202,7 @@ static func _plan_burrows(plan: DungeonGrammar.Plan) -> void:
 	var r: Dictionary = plan.rooms[plan.lairs["goblin_tribe"]]
 	var mid := _mid(r)
 	var fy: int = r.floor_y
-	for off: int in [-44, 44, 0]:
+	for off: int in [-54, 54, 0]:
 		for side in 4:
 			if plan.burrows.size() >= BURROWS:
 				return

@@ -1432,7 +1432,7 @@ func _refresh_orchestrator_context() -> void:
 		var host := hud_orchestrator.screens_host
 		var sites := _build_orchestrator_sites()
 		host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_sites(sites))
-		if world != null and world.region != null:      # PLACES.md: the journey's pins and the waypoint, drawn
+		if world != null:      # PLACES.md: the journey's pins and the waypoint, drawn (cloud U part 5: and the map's knowledge, region on or off)
 			var wpins := _map_world_pins()
 			host.with_screen(&"map", func(s: Control) -> void: (s as MapScreen).set_world_pins(wpins))
 		host.with_screen(&"chronicle", func(s: Control) -> void: (s as ChronicleViewerScreen).set_settlement(sid))
@@ -1460,6 +1460,8 @@ func _map_world_pins() -> Array:
 		for pin: Dictionary in (session.surfaces.player_state(local_slot).get("map_pins", []) as Array):
 			var pv: Vector2i = pin.get("pos", Vector2i.ZERO)
 			out.append({"label": String(pin.get("label", "")), "pos": to_chart.call(float(pv.x), float(pv.y)), "kind": "pin"})
+	for mp: Dictionary in MapKnowledge.of(session).world_pins(local_slot, int(session.chronicle.call(&"get_tick")) if session.chronicle != null else 0):  # cloud U part 5
+		out.append({"label": String(mp["label"]), "pos": to_chart.call(float(mp["x"]), float(mp["z"])), "kind": String(mp["kind"])})
 	var wp := SettlementReasons.waypoint(session, local_slot)
 	if not wp.is_empty():
 		var p: Vector3 = wp["pos"]
@@ -1602,8 +1604,14 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
+	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
+	if not fall.is_empty():
+		defeat_plan = fall
 	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, self)  # lane N time: the hours pass on the sky too
+	# (DB's own ValleyLawLife.pass_minutes here was the same fix as lane N's: apply(..., self) passes the hours on the
+	# sky once; calling both would pass them twice.)
 	defeat_plan = {}
+	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
 		if String(last_defeat.get("wound_text", "")) != "":
@@ -1636,7 +1644,12 @@ func _wake_clear_of_foes() -> void:
 					and ((r as Dictionary)["pos"] as Vector3).distance_to(p) < DEFEAT_SAFE_M * 2.0:
 				foe_at.append((r as Dictionary)["pos"])
 		var to := Vector3.INF
-		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"]:
+		# One owner of where he wakes: a fall in a site dungeon is that place's story (cloud DB, DelveLive.after_fall
+		# brought him out by the mouth he went in by); only foes in sight still move him on.
+		var delve := not (last_defeat.get("delve", {}) as Dictionary).is_empty()
+		if delve:
+			woke = "site_mouth"
+		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"] and not delve:
 			to = town
 			woke = "town"
 		elif not foe_at.is_empty():
@@ -1768,6 +1781,7 @@ func _process(dt: float) -> void:
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	_dungeon_ahead_tick(dt)
 	_sync_form_vfx(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
@@ -2404,13 +2418,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		apply_live_weather_to_scene()
 		LoadTrace.add("enter.weather", lt)
 		lt = Time.get_ticks_usec()
-		_refresh_orchestrator_context()
-		LoadTrace.add("enter.context", lt)
-		lt = Time.get_ticks_usec()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
-		LoadTrace.add("enter.music", lt)
+		_pages_and_music(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, "valley_dungeon_enter")
+		LoadTrace.add("enter.pages", lt)
 		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
@@ -2437,14 +2446,29 @@ func action_toggle_dungeon(restoring := false) -> void:
 			caption_strip.set_dark_override(false, false)
 		apply_site_mood(false)
 		apply_live_weather_to_scene()
-		_refresh_orchestrator_context()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
+		_pages_and_music(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, "valley_dungeon_exit")
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+
+
+## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
+## after the one that carries him through the door. Headless they are done when this returns.
+func _pages_and_music(mood: StringName, why: String) -> void:
+	var here := _in_dungeon
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	_refresh_orchestrator_context()
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	if hud_orchestrator != null:
+		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+		hud_orchestrator.set_music_mood(mood, 0.0 if is_automated_mode() else 1.2, why, false)
 
 
 # ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
@@ -2507,6 +2531,33 @@ func _site_burn_tick(slot: int) -> void:
 	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
+
+
+## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
+## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
+const MOUTH_AHEAD_M := 180.0
+var _ahead_t := 0.0
+
+
+func _dungeon_ahead_tick(dt: float) -> void:
+	_ahead_t -= dt
+	if _ahead_t > 0.0 or world == null or world.region == null or player_actor == null:
+		return
+	_ahead_t = 0.5
+	var pos := player_actor.global_position
+	if ValleyWorld.in_dungeon(pos):
+		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	var best := -1
+	var bd := MOUTH_AHEAD_M
+	for e: Dictionary in SettlementEntrances.entrances_of(self):
+		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < bd and int(e.get("slot", 0)) > 0:
+			bd = d
+			best = int(e["slot"])
+	if best > 0:
+		world.prefetch_site_dungeon(best)
+	if world.site_dungeons != null:
+		world.site_dungeons.keep_only(best)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
@@ -2576,6 +2627,8 @@ func site_dungeon_interact() -> bool:
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
+		if SiteLoot.on_reward(self, slot, res):   # cloud DB loot: the find said, a chart's site on the map; no old chest
+			return true
 		var st: Dictionary = sd.slots[slot]
 		valley_gear.open_find("%s|%s" % [String(st.site_id), String(u.id)], int(((st.built.mission_points as Dictionary).get(String(u.id), {}) as Dictionary).get("tier", 1)))
 		return true
@@ -2585,6 +2638,11 @@ func site_dungeon_interact() -> bool:
 
 
 static func _site_use_line(res: Dictionary) -> String:
+	if String(res.get("text", "")) != "":
+		return String(res.text)   # cloud S: a clue, lore note, mark or puzzle speaks for itself
+	for ev: Variant in res.get("events", []):
+		if ev is Dictionary and String((ev as Dictionary).get("kind", "")) == "strain":
+			return "It shifts a little under the blow (%d of %d)." % [int(ev.hits), int(ev.of)]
 	if not (res.get("opened", []) as Array).is_empty():
 		return "Something gives way."
 	match String(res.get("why", "")):
@@ -2605,6 +2663,10 @@ func _site_level_visited() -> void:
 		return
 	var st := world.site_dungeons.state(slot)
 	session.submit_sim_command(local_slot, &"site_dungeon_progress", {site_id = String(st.site_id), action = "visit_level", arg = int(st.level)})
+	DelveLive.on_level(self)   # cloud DB: the delve setting's supplies on a level reached first
+	var lantern := SiteLoot.lantern_line(session, local_slot, st.plan, int(st.level))   # cloud DB loot: the lantern's tell
+	if lantern != "" and hud != null:
+		hud.show_toast(lantern)
 	site_dungeon_room_tick(1.0)
 
 
@@ -2627,6 +2689,10 @@ func site_dungeon_room_tick(dt: float) -> String:
 		var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
+			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
+				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
+		if String(b.get("after_line", "")) != "":
+			line += " " + String(b.after_line)   # cloud DB life after: what the place has become since
 		hud.show_toast(line)
 	return rid
 
@@ -3076,7 +3142,14 @@ func pick_words(t: Dictionary) -> String:
 		"deeds_stall":
 			return "[E] %s" % ThemeData.word("prompt.stall", "Trade at the stall")
 		"dungeon_mouth":
-			return "[E] Go down into the %s" % String(t.get("name", "dark"))
+			var dm_rec: Dictionary = t.get("rec", {}) as Dictionary
+			var dm: Dictionary = world.site_dungeons.site_for_slot(int(dm_rec.get("slot", 0))) if world.site_dungeons != null else {}
+			var dm_site := String(dm.get("site_id", ""))
+			# cloud DB: one place, one name (the plan's title, as the banner has it; the POI's name only when there is no
+			# plan); life after (what became of the place); the reading (signs; kind and size band from SiteSize; danger)
+			var dm_go := "[E] Go down into %s" % SiteDungeonStory.title_name(dm.plan, dm.get("near", {})) if not dm.is_empty() \
+				else "[E] Go down into the %s" % String(t.get("name", "dark"))
+			return SiteAfterLive.mouth_prompt(session, dm_site, dm_go) + DelveLive.mouth_line(self, dm_rec)
 		"deeds_stall_shut":
 			return "[E] %s" % ThemeData.word("prompt.stall_shut", "Look over the stall")
 		"realm_arrival":
@@ -3766,6 +3839,7 @@ func _active_combat_profile() -> String:
 	return CombatProfiles.view_profile(player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp")
 
 
+var _reload_s := 0.0             # ... and how long winding it takes
 var _reload_t := 0.0             # s until the crossbow in hand is wound again
 
 
@@ -3887,6 +3961,11 @@ func fight_profile(_slot: int) -> String:
 	return _active_combat_profile()
 
 
+## The weapon in hand as CombatProfiles knows it: its archetype, and which weapon of that kind (held_key).
+func fight_weapon_key(_slot: int) -> String:
+	return CombatProfiles.held_key(_active_archetype(), String(weapon_loadout.get_active_moveset().get("weapon_id", "")) if weapon_loadout != null else "")
+
+
 func fight_archetype(_slot: int) -> String:
 	return _active_archetype()
 
@@ -3980,6 +4059,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
 	_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
+	_reload_s = _reload_t
 	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
 	# little way out along that sight line (the bow in the view is drawn small and near).
 	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -4414,11 +4494,11 @@ func _tick_live_combat(dt: float) -> void:
 	var view: StringName = player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp"
 	# One FSM, tuned per weapon and per view from data/combat/profiles.json (a change waits for the swing to end).
 	if fsm != null and CombatProfiles.has_archetype(active_arch):
-		CombatProfiles.bind(fsm, active_arch, view)
+		CombatProfiles.bind(fsm, fight_weapon_key(local_slot), view)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
-	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
+	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, fight_weapon_key(local_slot), prof, dt, _combat_sys_accum)
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
@@ -4433,6 +4513,8 @@ func _tick_live_combat(dt: float) -> void:
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
 	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	if player_actor.anim != null:
+		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
@@ -4644,7 +4726,15 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 	var near := 5.0
 	for row: Dictionary in rows:
 		var foe: Variant = row.get("node", null)
-		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+		if String(row.get("state", "")) != "windup":
+			continue
+		if String(row.get("swing", "")) != "":           # the barrow's bones and goblins: no body of their own
+			var gap := (row.get("feet", row.get("point", Vector3.INF)) as Vector3).distance_to(player_actor.global_position)
+			if gap < near:
+				near = gap
+				theirs = CombatRules.guard_side(StringName(String(row["swing"])))
+			continue
+		if not (foe is RigActor) or not is_instance_valid(foe):
 			continue
 		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
 		if d < near and (foe as RigActor).fsm.is_attack():

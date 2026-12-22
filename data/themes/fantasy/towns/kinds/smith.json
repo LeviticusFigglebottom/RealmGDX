@@ -1,0 +1,125 @@
+{
+ "id": "smith",
+ "doc": "The forge at the heart of every working place: nails, hinges, shoes for horses, blades put back to an edge. Opens at first light, when the fire has been coaxed back. Buys iron, charcoal wood and broken tools.",
+ "types": ["smithy", "smithy_house", "bellows_house"],
+ "frontage": true,
+ "districts": ["craft", "works"],
+ "tier_min": "hamlet",
+ "rarity": 0.3,
+ "needs": {},
+ "why": "Nothing in {town} gets built, shod or mended without the forge.",
+ "words": {
+  "noun": "smithy",
+  "verb": "Visit",
+  "names": ["{owner}'s Forge", "The Ringing Anvil", "{owner} the Smith", "The Black Shop", "The Bellows and Tongs", "{owner} and Sons, Ironworkers"],
+  "greet": ["\"Don't touch anything orange. What d'you need?\"", "\"Nails by the hundred, shoes by the four, edges while you wait.\"", "\"Speak up — been at the anvil since dawn.\"", "\"If it's iron and it's broken, set it on the bench.\""],
+  "crisis": {
+   "siege": "\"Arrowheads and spear-points for the walls. Your hinge can wait.\"",
+   "fire": "\"Fire's my trade, not my friend. We lost the coal store.\"",
+   "plague": "\"Lay it on the anvil and step back. I'll call you when it's done.\"",
+   "famine": "\"Folk are trading me ploughs for bread. I've no bread either.\"",
+   "war": "\"The lord's steward wants every blade in town. Prices are his doing, not mine.\"",
+   "unrest": "\"I've a hammer and a big lad. Buy what you came for.\""
+  }
+ },
+ "staff": [
+  {"role": "smith", "shift": "day", "n": 1},
+  {"role": "striker", "shift": "day", "n": [0, 1]},
+  {"role": "apprentice", "shift": "day", "n": [0, 2]}
+ ],
+ "hours": {"open": 6, "close": 18},
+ "stock": [
+  {"id": "nails", "words": "a bag of a hundred nails", "price": 8, "qty": [4, 10], "use": {"good": ["iron", 0], "keep": "nails"}},
+  {"id": "knife", "words": "a sturdy belt knife", "price": 18, "qty": [2, 6], "use": {"keep": "belt_knife"}},
+  {"id": "hand_axe", "words": "a hand axe, new-hafted", "price": 58, "qty": [1, 3], "use": {"good": ["tools_weapons", 1]}},
+  {"id": "iron_bar", "words": "a bar of good bloom iron", "price": 34, "qty": [2, 6], "use": {"good": ["iron", 1]}},
+  {"id": "sharpen", "words": "an edge put back on your blade", "price": 4, "qty": [6, 12], "use": {"buff": {"id": "keen_edge", "label": "A fresh edge", "hours": 24}}}
+ ],
+ "buys": ["iron", "timber", "tools_weapons"],
+ "buy_bp": 9000,
+ "till": [140, 300, 600, 1100],
+ "acts": [
+  {
+   "id": "strike_for_smith",
+   "label": "Swing the sledge as striker for an hour",
+   "hint": "The smith taps where, you strike. Miss the beat and the work is spoiled; keep it and earn a coin and the smith's respect.",
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 30,
+    "win": [{"coin": 10}, {"friend": 4}, {"tire": 60.0}],
+    "lose": [{"coin": 3}, {"tire": 60.0}],
+    "win_text": "Tap, strike, tap, strike — the bar folds clean. \"You've done this before.\" Ten copper.",
+    "lose_text": "You strike where the tap was a breath ago. The bar cracks. Three copper for your sweat, and a look."}
+  },
+  {
+   "id": "horseshoe_toss",
+   "label": "Pitch horseshoes in the yard (3 copper a throw)",
+   "hint": "The apprentices pitch shoes at the peg behind the shop. Ring it and take the pot.",
+   "cost": 3,
+   "chance": {"p": 0.3, "friend_bp": 0, "busy_bp": 0,
+    "win": [{"coin": 9}, {"fame": 1}],
+    "lose": [],
+    "win_text": "Clang! The shoe spins round the peg and settles. The apprentices groan and pay up.",
+    "lose_text": "The shoe thuds into the mud a hand short. \"Again?\""}
+  },
+  {
+   "id": "temper_test",
+   "label": "Bring your blade for the smith's test of temper",
+   "hint": "Ten copper: the smith flexes, rings and files your steel and tells you the truth. If it's good, it's honed for nothing; if it's bad, at least you know.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 20,
+    "win": [{"buff": {"id": "keen_edge", "label": "Honed by a master", "hours": 72}}, {"fame": 1}],
+    "lose": [{"buff": {"id": "keen_edge", "label": "A fresh edge", "hours": 12}}],
+    "win_text": "The blade sings when struck. \"Someone knew their trade.\" The smith hones it free.",
+    "lose_text": "The file bites too easily. \"Soft. It'll hold an edge till lunch.\" A quick hone, at least."}
+  }
+ ],
+ "thief": {
+  "id": "pinch_tools",
+  "label": "Slip a pair of tongs under your coat",
+  "hint": "The yard is noisy and the smith is busy at the fire. Smiths have long arms.",
+  "chance": {"p": 0.45, "friend_bp": 0, "busy_bp": 1500,
+   "win": [{"steal": 1}],
+   "lose": [{"friend": -50}, {"law": "Theft"}, {"fame": -3}],
+   "win_text": "Under the coat and out the gate. Still warm.",
+   "lose_text": "A hand like a vice and a face like the forge. \"Put. It. Back.\""}
+ },
+ "lord": {
+  "id": "requisition_blades",
+  "label": "Requisition blades for the garrison",
+  "hint": "Your right to arm the town. The smith gives what's on the rack, and the price comes out of next year's goodwill.",
+  "rank_min": 3,
+  "once_per_day": true,
+  "effects": [{"good": ["tools_weapons", 1]}, {"till_take": 0.1}, {"friend": -12}, {"standing": "Threaten"}],
+  "text": "The smith takes the best blade off the rack and hands it over hilt first, slowly."
+ },
+ "friend": {
+  "id": "forge_time",
+  "label": "Ask to use the forge after hours",
+  "hint": "A friend of the smith may work the fire when the shop is shut. Bring your own iron; leave the edge sharper.",
+  "min_friend": 50,
+  "once_per_day": true,
+  "effects": [{"buff": {"id": "keen_edge", "label": "Honed at a friend's forge", "hours": 96}}, {"tire": 40.0}, {"friend": 1}],
+  "text": "\"Bank the fire when you're done.\" You work your blade to a mirror by lamplight."
+ },
+ "wealth": [
+  {"price_bp": 9500, "stock_bp": 7000, "drop": ["hand_axe"], "add": [{"id": "mended_pot", "words": "a patched cooking pot", "price": 6, "qty": [1, 4], "use": {"keep": "pot"}}]},
+  {"price_bp": 10000, "stock_bp": 10000},
+  {"price_bp": 11500, "stock_bp": 12000, "add": [{"id": "arming_blade", "words": "an arming blade, plain hilt", "price": 62, "qty": [1, 2], "use": {"good": ["tools_weapons", 1]}}]},
+  {"price_bp": 13000, "stock_bp": 13000, "drop": ["nails"], "add": [{"id": "steeled_blade", "words": "a steeled blade with a blued finish", "price": 120, "qty": [1, 2], "use": {"good": ["tools_weapons", 2]}}, {"id": "gate_hinges", "words": "a pair of scrolled gate hinges", "price": 36, "qty": [1, 3], "use": {"good": ["iron", 1]}}]}
+ ],
+ "culture": {
+  "norse": {"add": [{"id": "bearded_axe", "words": "a bearded axe", "price": 60, "qty": [1, 3], "use": {"good": ["tools_weapons", 1]}}], "drop": ["hand_axe"], "words": {"greet": ["\"Axes for wood, axes for raiders. Same edge.\"", "\"Bog iron, but I fold it well. Try it.\""]}},
+  "forgefolk": {"price_bp": 9000, "stock_bp": 14000, "add": [{"id": "rune_chisel", "words": "a mason's chisel with a maker's rune", "price": 22, "qty": [2, 5], "use": {"good": ["tools_weapons", 0], "keep": "chisel"}}], "words": {"greet": ["\"Our iron. Our fire. Our marks. You'll not find better above ground.\""]}},
+  "latin": {"add": [{"id": "short_sword", "words": "a short stabbing sword, legion pattern", "price": 60, "qty": [1, 2], "use": {"good": ["tools_weapons", 1]}}], "words": {"greet": ["\"Made to the pattern, stamped with the mark. Tell the quartermaster it's mine.\""]}},
+  "clanfolk": {"add": [{"id": "dirk", "words": "a long dirk with a bog-oak grip", "price": 24, "qty": [1, 4], "use": {"keep": "dirk"}}]}
+ },
+ "crisis": {
+  "siege": {"price_bp": 16000, "stock_bp": 7000, "drop": ["nails"]},
+  "fire": {"stock_bp": 5000, "hours": {"open": 8, "close": 14}},
+  "plague": {"hours": {"open": 8, "close": 14}},
+  "famine": {"price_bp": 10500},
+  "war": {"price_bp": 15000, "stock_bp": 6000},
+  "unrest": {"price_bp": 11000}
+ }
+}

@@ -11,19 +11,28 @@ const RAISE := 22                    # voxels a great room's roof goes up
 const GALLERY_Y := 38                # the blind gallery's floor over the room's
 
 
-## Opens up the great rooms of the level. `share`: how many of the rooms that could be are.
+## True for a room that is opened up. `share`: how many of the rooms that could be are.
+static func _opens(rm: Dictionary, share: float) -> bool:
+	if bool(rm.blobby) or not (String(rm.shape) in ["rect", "hall", "octagon", "round"]) or int(rm.hx) * int(rm.hz) < 700:
+		return false
+	return String(rm.role) in ["boss", "hall", "set_piece"] or VoxelVolume.hash3(int(rm.c.x), int(rm.c.y), 91) <= share
+
+
+## The great square rooms' roofs, before the ways are cut (so the new stone is laid without asking what stands there).
+static func raise_roofs(b: RefCounted, share: float) -> void:
+	for id: String in b.room_ids:
+		var rm: Dictionary = b.rooms[id]
+		if String(rm.shape) in ["rect", "hall"] and _opens(rm, share):
+			rm["raised"] = raise_roof(b, rm)
+
+
+## Their galleries, and the lanterns over round rooms, once the ways are there to keep clear of.
 static func open_up(b: RefCounted, share: float) -> void:
 	for id: String in b.room_ids:
 		var rm: Dictionary = b.rooms[id]
-		if bool(rm.blobby) or not (String(rm.shape) in ["rect", "hall", "octagon", "round"]) or int(rm.hx) * int(rm.hz) < 700:
-			continue
-		var great := String(rm.role) in ["boss", "hall", "set_piece"]
-		if not great and VoxelVolume.hash3(int(rm.c.x), int(rm.c.y), 91) > share:
-			continue
-		if String(rm.shape) in ["rect", "hall"]:
-			if raise_roof(b, rm):
-				gallery(b, rm)
-		else:
+		if bool(rm.get("raised", false)):
+			gallery(b, rm)
+		elif String(rm.shape) in ["octagon", "round"] and _opens(rm, share):
 			lantern_roof(b, rm)
 
 
@@ -48,6 +57,10 @@ static func raise_roof(b: RefCounted, rm: Dictionary) -> bool:
 		return false
 	var along_x := int(rm.hx) >= int(rm.hz)
 	var n := (hi.z - lo.z) if along_x else (hi.x - lo.x)
+	for side in 4:
+		var ax := side < 2
+		b.lay_wall(ax, [lo.z - 1, hi.z, lo.x - 1, hi.x][side], (lo.x if ax else lo.z) - 1, (hi.x if ax else hi.z) + 1, base, top + 1, rm.wall_g, rm.wall_pat)
+	var was := top - 10
 	for a in n:
 		var t := (a + 0.5) / n * 2.0 - 1.0
 		var y1 := top - int(round(10.0 * (1.0 - sqrt(maxf(0.0, 1.0 - t * t)))))
@@ -55,31 +68,14 @@ static func raise_roof(b: RefCounted, rm: Dictionary) -> bool:
 			b.carve(Vector3i(lo.x, base, lo.z + a), Vector3i(hi.x, y1, lo.z + a + 1))
 		else:
 			b.carve(Vector3i(lo.x + a, base, lo.z), Vector3i(lo.x + a + 1, y1, hi.z))
-	_paint(b, rm, base, top)
+		b.lay_roof(along_x, (lo.z if along_x else lo.x) + a, lo.x if along_x else lo.z, hi.x if along_x else hi.z, mini(was, y1), y1 + 1, rm)
+		if a > 0 and was > y1:                                   # the riser on the falling side belongs to the course before
+			b.lay_roof(along_x, (lo.z if along_x else lo.x) + a, lo.x if along_x else lo.z, hi.x if along_x else hi.z, y1, was + 1, rm)
+		was = y1
 	rm.top = top
 	rm.hi = Vector3i(hi.x, top, hi.z)
 	rm.vault = 10
 	return true
-
-
-## The walls and roof between y0 and y1 in the room's own stone.
-static func _paint(b: RefCounted, rm: Dictionary, y0: int, y1: int) -> void:
-	var lo: Vector3i = rm.lo
-	var hi: Vector3i = rm.hi
-	for z in range(lo.z - 1, hi.z + 1):
-		for x in range(lo.x - 1, hi.x + 1):
-			var edge := x < lo.x or x >= hi.x or z < lo.z or z >= hi.z
-			if edge:
-				for y in range(y0, y1 + 1):
-					if b.solid(x, y, z):
-						b.put_id(x, y, z, b.wall_id(x, y, z, x if z < lo.z or z >= hi.z else z, rm.wall_g, rm.wall_pat))
-				continue
-			var y := y0
-			while y <= y1 + 1 and b.air(x, y, z):
-				y += 1
-			for yy in range(y, mini(y + 4, y1 + 2)):
-				if b.solid(x, yy, z) and (b.air(x + 1, yy, z) or b.air(x - 1, yy, z) or b.air(x, yy, z + 1) or b.air(x, yy, z - 1) or yy == y):
-					b.put_id(x, yy, z, b.wall_id(x, yy, z, x + z * 3, rm.wall_g, "cobble" if String(rm.wall_pat) != "brick" else "brick"))
 
 
 ## A blind gallery let into the two long walls: an arcade of thick piers over a parapet, dark behind, here and there a
@@ -215,6 +211,10 @@ static func fire_river(b: RefCounted, rm: Dictionary) -> void:
 	var fy := int(rm.fy)
 	var along_x: bool = b.R.chance(0.5)
 	var mid := float(rm.c.y if along_x else rm.c.x) + (float(b.R.f()) - 0.5) * 0.9 * float(rm.hz if along_x else rm.hx)
+	if int(rm.clear) > 0:                                        # round the floor that is fought on, never through it
+		if int(rm.clear) + 28 > int(rm.hz if along_x else rm.hx):
+			return                                                 # no room for it between the fight and the wall
+		mid = float(rm.c.y if along_x else rm.c.x) + (1.0 if mid > float(rm.c.y if along_x else rm.c.x) else -1.0) * float(int(rm.clear) + 14)
 	var n := 0
 	for a in range((lo.x if along_x else lo.z) - 2, (hi.x if along_x else hi.z) + 2):
 		var at := mid + sin(a * 0.11) * 5.0 + sin(a * 0.043 + 1.0) * 6.0
@@ -224,6 +224,8 @@ static func fire_river(b: RefCounted, rm: Dictionary) -> void:
 			var x := a if along_x else c
 			var z := c if along_x else a
 			var d := absf(c - at)
+			if x < lo.x or x >= hi.x or z < lo.z or z >= hi.z:      # never out in a doorway
+				continue
 			if d > wide + 1.5 or not b.solid(x, fy - 1, z) or not b.air(x, fy, z):
 				continue
 			if not b._rect_free(rm, Rect2i(x, z, 1, 1)):
