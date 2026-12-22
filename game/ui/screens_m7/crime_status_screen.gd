@@ -934,9 +934,7 @@ func _render_overview_tab() -> void:
 	var ew_n := (_cached_wanted.get("eyewitness_ids", []) as Array).size()
 	var heat_word := "hunting you" if heat_pct >= 60 else ("asking after you" if heat_pct >= 25 else "not looking")
 	_left_list.add_child(_make_small_label(
-		"The watch is %s · seen by %d · purse %d cp".replace(" cp", Page.money()) % [
-			heat_word, ew_n, int(_cached_trial_status.get("coin_cp", 0))
-		], "SubtitleLabel", -2
+		"The watch is %s%s." % [heat_word, ", and %d saw you" % ew_n if ew_n > 0 else ""], "SubtitleLabel", -2
 	))
 	_left_list.add_child(_make_bar(float(heat_pct), 100.0))
 
@@ -997,16 +995,16 @@ func _render_overview_tab() -> void:
 		for f: Dictionary in _cached_fences:
 			var lock_s := "✕ Lockdown" if bool(f["locked_down"]) else "● Open"
 			_right_box.add_child(_make_small_label(
-				"◆ %s · %s (%d/100) · watched %d%% · %s" % [
+				"◆ %s: you are %s to them (%d of 100). Watched %d in a hundred. %s" % [
 					String(f["name"]), String(f["rank_title"]), int(f["standing"]),
 					int(round(float(f["heat"]) * 100.0)), lock_s
 				], "", -2
 			))
-		_right_box.add_child(_make_small_label(
-			"Stolen goods held: %d · being passed on: %d · jobs taken: %d" % [
-				_cached_hot_items, _cached_launder_jobs, _cached_contracts
-			], "SubtitleLabel", -2
-		))
+		var dealings := PackedStringArray()
+		for part: Array in [[_cached_hot_items, "%d stolen things on you"], [_cached_launder_jobs, "%d being passed on"], [_cached_contracts, "%d jobs taken"]]:
+			if int(part[0]) > 0:
+				dealings.append(String(part[1]) % int(part[0]))
+		_right_box.add_child(_make_small_label(". ".join(dealings) + "." if not dealings.is_empty() else "You have no dealings with them.", "SubtitleLabel", -2))
 
 
 func _render_bounties_tab() -> void:

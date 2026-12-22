@@ -21,8 +21,8 @@ signal pin_requested(slot: int, gx: int, gz: int, pin_type: String, label: Strin
 
 const ScreenWords := preload("res://ui/kit/screen_words.gd")
 const PlayerWords := preload("res://ui/kit/player_words.gd")
-const MAP_IMG_W := 720
-const MAP_IMG_H := 460
+const MAP_IMG_W := 800
+const MAP_IMG_H := 440
 ## The closest the sheet comes, in cells across: a new traveller's few charted squares fill a good part of it.
 const CLOSEST_CELLS := 25
 const MAP_FRAME_PX := 12                 # the frame CartographySim draws inside the picture
@@ -305,6 +305,12 @@ func _draw_map_names() -> void:
 	var here := cartography_sim.get_slot_state(viewer_slot)
 	var me: Vector2 = at.call(int(here.get("pos_x", 0)), int(here.get("pos_z", 0)))
 	taken.append(Rect2(me - Vector2(14, 14), Vector2(28, 28)))
+	if place_name != "":                       # where you stand has a name before any other
+		var ps := font.get_string_size(place_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		var pp := me + Vector2(-ps.x * 0.5, 14.0 + ps.y * 0.8)
+		taken.append(Rect2(pp - Vector2(0, ps.y * 0.8), ps))
+		_map_tex_rect.draw_string_outline(font, pp, place_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(UiArt.palette("manuscript")["ground"], 0.9))
+		_map_tex_rect.draw_string(font, pp, place_name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiArt.accent("manuscript"))
 	var ids := cartography_sim.settlements.keys()
 	ids.sort()
 	for sid: Variant in ids:
@@ -319,6 +325,8 @@ func _draw_map_names() -> void:
 		var nm := ChronicleFormat.tell_twin(String(st.get("name", "")))
 		if nm == TownName.held_recorded and nm != "":
 			nm = ValleyMap.HOME_NAME
+		if nm == place_name:
+			continue
 		var sz := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 		var p: Vector2 = at.call(x, z)
 		for spot: Vector2 in [Vector2(-sz.x * 0.5, -10.0), Vector2(-sz.x * 0.5, 12.0 + sz.y * 0.8), Vector2(12.0, sz.y * 0.3), Vector2(-12.0 - sz.x, sz.y * 0.3)]:

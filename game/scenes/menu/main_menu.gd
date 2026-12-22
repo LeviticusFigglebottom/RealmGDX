@@ -87,7 +87,7 @@ const WINDOW_JOURNEY := Vector2(1180, 800)
 const WINDOW_LOAD := Vector2(920, 720)
 const WINDOW_CREDITS := Vector2(860, 760)
 const WINDOW_COOP := Vector2(760, 640)
-const WINDOW_CODEX := Vector2(1180, 780)
+const WINDOW_CODEX := Vector2(1360, 836)
 const WINDOW_TOOLS := Vector2(640, 620)
 const WINDOW_SCRIM := 0.46
 
@@ -3364,6 +3364,8 @@ func ensure_codex_mounted() -> Dictionary:
 	var tot := codex_model.total_entry_count()
 	if _codex_status_lbl != null:
 		_codex_status_lbl.text = codex_screen.pages_line()
+		_codex_status_lbl.visible = false          # said beside the title; the book gets the room
+		_codex_view.call(&"set_title", "World Codex", codex_screen.pages_line())
 	return {
 		"ok": true,
 		"total_entries": tot,

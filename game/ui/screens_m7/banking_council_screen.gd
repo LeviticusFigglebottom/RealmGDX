@@ -881,7 +881,7 @@ func _update_header_text() -> void:
 	_eyebrow_lbl.text = ScreenWords.w("screen.council.eyebrow", {"people": people})
 	var tot_dep := float(_cached_bank.get("total_deposits", 0.0))
 	var day_n := _economy.sim_day if _economy != null else 1
-	_slot_badge_lbl.text = ScreenWords.w("screen.council.badge", {"day": day_n, "amount": int(round(tot_dep))})
+	_slot_badge_lbl.text = ScreenWords.w("screen.council.badge", {"day": day_n, "amount": int(round(tot_dep))}) if tot_dep >= 1.0 else ScreenWords.w("screen.council.badge_none")
 
 
 func _sync_error_banner() -> void:
@@ -1050,12 +1050,9 @@ func _render_overview_tab() -> void:
 
 	if not _cached_succession.is_empty():
 		var r0: Dictionary = _cached_succession[0]
-		var intr := " ▲ INTERREGNUM" if bool(r0["interregnum"]) else ""
+		var intr := " ▲ " + ScreenWords.w("screen.council.interregnum") if bool(r0["interregnum"]) else ""
 		_right_box.add_child(_make_small_label(
-			"%s (%s%s): %s → %s" % [
-				String(r0["realm_name"]), String(r0["law"]).capitalize(), intr,
-				String(r0["leader_name"]), String(r0["heir_name"])
-			], "", -2
+			"%s%s" % [_heir_line(r0), intr], "", -2
 		))
 
 	var shown_a := mini(2, _cached_ambitions.size())
@@ -1143,21 +1140,24 @@ func _render_council_tab() -> void:
 			vrow.add_child(vb)
 
 
+## "In the Empire of Zanilstead, Isolde of Morodor will follow Cedric of Draordor: the first-born inherits."
+func _heir_line(r: Dictionary) -> String:
+	var how := "the first-born inherits" if String(r["law"]) == "primogeniture" else "the great vote for the next"
+	return "In %s, %s will follow %s: %s." % [String(r["realm_name"]), String(r["heir_name"]), String(r["leader_name"]), how]
+
+
 func _render_succession_tab() -> void:
-	_left_sec_lbl.text = "REALM SUCCESSION & LAWS"
+	_left_sec_lbl.text = "Who rules after whom"
 	if _cached_succession.is_empty():
 		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel")))
 	else:
 		for r: Dictionary in _cached_succession:
 			_left_list.add_child(_make_small_label(
-				"✦ %s · %s Law · Legitimacy %d%%" % [
-					String(r["realm_name"]), String(r["law"]).capitalize(), int(round(float(r["legitimacy"]) * 100.0))
-				], "", -1
+				"✦ %s" % _heir_line(r), "", -1
 			))
 			_left_list.add_child(_make_small_label(
-				"Ruler: %s → Heir: %s · Influence: %.1f" % [
-					String(r["leader_name"]), String(r["heir_name"]), float(r["slot_influence"])
-				], "SubtitleLabel", -2
+				"%d in a hundred call the claim good%s" % [int(round(float(r["legitimacy"]) * 100.0)),
+					". Your word there weighs %.1f." % float(r["slot_influence"]) if float(r["slot_influence"]) > 0.05 else "."], "SubtitleLabel", -2
 			))
 
 	var hdr := Label.new()

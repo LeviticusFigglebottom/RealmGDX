@@ -108,6 +108,8 @@ func _run() -> void:
 	_ok(ChronicleFormat.format_why_prose("CARAVAN a caravan of Galormar bound for Belorgard is held up").contains("Far Belorgard")
 		and ChronicleFormat.tell_twin("Far Belorgard") == "Far Belorgard", "K10 the other Belorgard is the far one")
 	ChronicleFormat.twin_town = []
+	var home := ChronicleFormat.format_why_prose("DELAY a caravan of Galormar bound for Galormar is held up near Galormar by the weather: 2 days late")
+	_ok(home == "A caravan on its way home to Galormar is held up within sight of it by the weather: 2 days late", "K10 a caravan going home says so (%s)" % home)
 
 	# K11: every woodcut the map names is there, and the pages that have one of their own find it
 	var map: Dictionary = DataRoot.load_json(Plates.DATA_REL)

@@ -984,10 +984,12 @@ func _slate_row_style(selected: bool) -> StyleBox:
 
 func _render_office() -> void:
 	_clear_box(_office_box)
+	# On the iron page the merchant's dealings lie on a vellum leaf, in the leaf's own ink.
+	_office_panel.theme = Page.tag_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
 	var ohdr := Label.new()
 	ohdr.theme_type_variation = "SectionLabel"
 	var trader_nm: String = String(_market_state.get("merchant_name", "Factor"))
-	var fence_tag: String = " · FENCE" if bool(_market_state.get("is_fence", false)) else ""
+	var fence_tag: String = ", who asks no questions" if bool(_market_state.get("is_fence", false)) else ""
 	ohdr.text = "%s · %s%s" % [tr_key("ui.market.sec_office"), trader_nm, fence_tag]
 	_office_box.add_child(ohdr)
 

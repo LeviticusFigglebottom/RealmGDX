@@ -317,6 +317,9 @@ static func prose(tag: String, body: String) -> String:
 	b = re_strike.sub(b, "")
 	if tag == "":                      # a core token this build has no label for ("DELAY a caravan of ...") is not a word
 		b = RegEx.create_from_string("^[A-Z]{3,}(?: [A-Z]{3,})* (?=[a-z])").sub(b, "")
+	# A caravan on its homeward leg is filed as "of X bound for X", held up "near X".
+	b = RegEx.create_from_string("(?i)\\bcaravan of (.+?) bound for \\1(?= is\\b| was\\b|$|[,.:])").sub(b, "caravan on its way home to $1")
+	b = RegEx.create_from_string("home to (.+?) (is|was) held up near \\1\\b").sub(b, "home to $1 $2 held up within sight of it")
 	var re_kind := RegEx.create_from_string("(?i)^kind (\\d+)$")     # the core has no sentence for this event yet
 	var km := re_kind.search(b)
 	if km != null:
