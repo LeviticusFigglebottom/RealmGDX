@@ -1,92 +1,84 @@
 # STATUS Y (cloud lead Y: encounters, villains, places worth finding)
 
-## Handoff (2026-12-22 ~17:30 UTC, lane Y session 3; for the next Y session)
+## Handoff (2026-12-22, lane Y session 4; for the next Y session, and for Z)
 
 ### Branches (all pushed; never force-pushed)
 | Branch | Full sha | Base | State |
 |---|---|---|---|
-| `claude/cloud-y-country` | `b4895b9e565c6216080739db862ff31ffabb029d` | fresh merge of `cloud-z-all` `6874f0c5` (z-all has since moved to `fbef1350`: merge again before Z takes it) | **READY**: contains everything below that is not yet in z-all. **Merge this one branch** |
-| `claude/cloud-y-fix-roadparty` | `64c71d629c82670df762eb4a061c1fff7f045d11` | merge of `cloud-z-all` `8ad22a4b` | **READY**, contained in `cloud-y-country` |
-| `claude/cloud-y-country-enc` | `5ebab9d841d5f81449b6b88a3e12517d4942b86e` | fix-roadparty | part branch, contained in `cloud-y-country` |
-| `claude/cloud-y-country-places` | `99dbb44e5fb7dfd1fb42600a6f38819e97c14947` | fix-roadparty `d0b97bfe` | part branch, contained in `cloud-y-country` |
-| `claude/cloud-y-country-count` | `403a1c23bc08ce0d8f6495f33b2a7f9dc01dd4a7` | fix-roadparty `d0b97bfe` | part branch (tool + "before"), contained in `cloud-y-country` |
-| `claude/cloud-y-fix-places` | `22cfa3bc0105ee2de313e417365f4566b0b552b1` | - | merged in `cloud-z-all` (QA audit 2: item 10 CLOSED) |
-| `claude/cloud-y-all` (+ encounters/villains/places) | `f5203885...` | - | merged in `cloud-z-all` |
+| `claude/cloud-y-country` | `0e5656d7b129cb1341ba7a1c1548032085e5f36b` | merge of `cloud-z-all` `fbef1350` (still its tip when this was written) | **READY. Merge this one branch**; it contains everything below and session 3's READY work |
+| `claude/cloud-y-nests`, `claude/cloud-y-encsave` | `b30adf7b`, `e5629030` | `cloud-y-country` `e54691e4` | part branches, contained |
+| older `claude/cloud-y-*` | see the log | - | contained or merged in `cloud-z-all` |
 
-### What is proved, on `b4895b9e`, headless Linux (llvmpipe, no frames)
-`export GODOT=$HOME/.cache/realmgdx-cloud/godot/godot; XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --path game --script res://tests/wild/<test>.gd`
-(the region tests set `REALM_REGION=1` themselves): `test_wild_director` 52/52, `test_wild_country_data` 7/7,
-`test_villain_roll` 18/18, `test_wild_places_data` 11/11, `test_wild_nests` 10/10, `test_wild_country_encounters` 8/8,
-`test_wild_country_places` 6/6 + 2 SKIP (WC3, WC6: see below; one run of two failed WC2/WC4/WC7 after a fall through the
-region floor), `test_wild_road_party` 6/6, `test_wild_encounters_journey` 22/22, `test_wild_places_reach` 9/9,
-`test_wild_places_journey` 13/13, `test_villains_journey` 16/16; 0 SCRIPT ERROR. `bash tools/ci/data_tools_ci.sh` 76/76;
-input_lint strict 0; theme_lint 0 T01 (12978 = baseline); raw_rng 0; l10n strict 0/0; save_audit OK; fork_drift fresh.
-Fail-without-fix: road_party 3/6 on z-all `b274da63`; country_encounters 4/8 on the base wild code; country_places WC0-WC5
-fail on the base. Count: `REALM_REGION=1 XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --fixed-fps 60 --path game --script
-res://tests/wild/tools/country_count.gd -- seed=11 out=/abs/country_11.json` (seeds 11, 13, 5; 6-20 min each), before and
-after in `docs/cloud/y/COUNTRY.md`. No `chronicle/` change in any Y branch (no DLL rebuild).
+### What is new
+1. **Audit 2, all three places and the text slips.** The den, the wallow and the grotto change the pack, the purse, health, or who comes at you; a
+   driven-off pack lies low for 10 days. Mills and barrow tell sentences, not state lines. `docs/cloud/y/PLACES.md` "After QA audit 2".
+2. **Density.** Uneven gaps, quiet after a find and after a town, 210 s of play between meetings, no kind of place twice in the country,
+   no words while running past. Y's own looks: one in 94-134 s at a sprint (three seeds); see "NOT proved". `COUNTRY.md` "second pass".
+3. **Country dens and hunting grounds**, 3-5 a seed, about half off in the pages; 27 nest kinds and 22 grounds by biome.
+4. **The encounter before you is saved**, a running fight too. On the old code a load in mid-fight was booked as a win.
+5. A den near the road sends its own beasts (before: any beast of the land, and its raw id could reach the words).
+
+### What is proved, headless Linux (no frames), 0 SCRIPT ERROR in every run listed
+Command: `XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --path game --script res://tests/wild/<test>.gd`
+| On sha | Tests |
+|---|---|
+| `0e5656d7` | `test_wild_country_places` 6/6 + 2 SKIP (twice), `test_wild_country_nests` 8/8, `test_wild_places_reach` 9/9, `test_wild_places_change` 10/10, `test_wild_places_journey` 13/13, `test_wild_places_data` 14/14; fork_drift fresh, public_lint 0 |
+| `3dda5744` (one small places fix before) | `test_wild_director` 58/58, `test_wild_nests` 12/12, `test_wild_country_data` 12/12, `test_villain_roll` 18/18, `test_wild_country_encounters` 8/8, `test_toll_takers_strike` 5/5, `data_tools_ci.sh` 78/78 (its lints included) |
+| `5cfda135` (before the dens were thinned) | `test_wild_encounters_journey` 21/21, `test_wild_road_party` 6/6, `test_villains_journey` 16/16, `test_wild_encounter_save` 14/14 |
+| `fb9692dd` or before | `overhaul_checks_ci.sh` exit 0 (report-only) |
+
+Fail without the repair: `test_wild_places_change` 2/10 on `cloud-z-all` `fbef1350`; `test_wild_encounter_save` 4/14 on `e54691e4`.
+No `chronicle/` change (no DLL rebuild).
+
+Two tests were changed, not loosened: `test_wild_country_places` walks seed 5 (seed 11's road now passes one country place on purpose),
+thresholds as before; `test_wild_encounters_journey` may answer "wait" when beasts are drawn, which offer no talk.
 
 ### NOT proved
-- WC3 live (a country place hidden by a rise is not found from there): no such spot along the walked roads on seeds 11,
-  13, 5, so it SKIPs; the rule is proved only by `test_wild_country_data` CD1-CD3 (planted faults) and the valley tests.
-- WC6, the ten nature kinds' acts (`data/surfacing/nature_acts.json`, adapter in `game/world/wild/places/wild_country.gd`):
-  proved only in a local scratch merge with `claude/prod-nature` (deleted, never pushed). Re-prove once prod-nature is in.
-- The owner's density aim: after the repair the count is still above it by number (a look every 39-59 s, an act every
-  45-90 s; see COUNTRY.md "After"). Not tuned further.
-- No frames: every photo list (ENCOUNTERS.md, PLACES.md, VILLAINS.md "Country" and earlier sections) is owed by the PC.
+- **The aim at a walk.** The count sprints. "One in 3-4 minutes at a walk" is reckoned from the speeds, not measured. All looks together (towns,
+  tolls, carts included) are one in 51-68 s at a sprint, above the aim by number; what is left over is mostly not the wild's.
+- WC3 (a country place hidden by a rise, live) and WC6 (the ten nature kinds) SKIP: no such spot on the route; `prod-nature` not merged.
+- Saving an encounter with the country on, or one that carries a villain's or a den's hook, was not walked.
+- No frames at all: everything here still needs the PC's eye.
 
-### Known faults (not Y code) and suspicions
-- Region floor: walking by keys in the country the body falls 5-16 m under `ground_y_at` (round the farmstead yard at
-  about (368,-268) and (541,-18) on seed 11, by road_3/road_8, at Belunford (484,267)); FallNet sends it to Belorgard. About
-  half the region test runs. Suspect page/block collision not live where `ground_live_at` says it is. PC / region lane.
-- Wading wins E: standing in water `needs:wading` (pos = the body) beats every prompt; anything set down in water cannot be
-  used. Repaired for W's road party only (`ValleyRoadTravel._dry_spot`). N lane.
-- `test_w_travel_live` 12/18 on plain `cloud-z-all` `8ad22a4b` (T4 road never met over 11 legs, T5 counting house card): W.
-- No travellers on the region's roads (road traffic is basin-only); arriving in an outlying town is not told. Not Y.
+### Known faults, not Y code
+- **Engine crash, 3 times in about 45 long runs** (`test_wild_places_change`, `test_wild_country_places`, the count on seed 13): "/root: caller
+  thread can't call propagate_notification", signal 11, the same addresses each time (godot+4462bd1, +4465595, +4465822, +4dd3ca5). Each
+  passed when run again. It is the trace other lanes report (STATUS_GT, GT2, N, MQ). No Y code runs on a worker; the cause was not looked for here.
+- The region's floor did not drop anybody in this session's final runs; session 3 saw it in about half. Not looked into.
+- The two shrines at (88,-14): with Z (`cloud-z-fix-audit2`).
+
+### Shared and PC-lane files touched (all function-scoped)
+`game/scenes/valley/valley_combat_encounters.gd` (`wolves_lie_low`, `set_wolves_lie_low`, one term in `_tick_wolf`);
+`game/scenes/valley/valley_session.gd` (one line in `load_valley`).
 
 ### Next steps, in order (each with its "done when")
-1. Merge `cloud-z-all` (now `fbef1350`) into `cloud-y-country`; rerun the 12 suites above. Done when all green (WC3/WC6
-   SKIP) and STATUS says READY on the new sha.
-2. INBOX_Y audit 2 (14:50 UTC), **not begun**: (1) wolf den, boar wallow (not fought) and grotto change only words: give
-   each act a consequence; (2) text slips "stow the a sack of flour" / "the a string of fish" (windmill, weir), "SITUATION
-   threat opens in Pellaemund" (barrow `read`), raw "ARMY ..." line (windmill and weir `news`); (3) the two shrines at
-   (88,-14), with Z (INBOX_Z). Done when QA's PLAY_1 route shows a change at each and no raw tokens, by a player test.
-3. Once `claude/prod-nature` is merged: run `test_wild_country_places` with fine flora on; WC6 must PASS (not SKIP). Done
-   when WC6 passes on the integration tip.
-4. Density toward the aim (COUNTRY.md): fewer prompts that do not invite a stop on the road, meant quiet stretches; rerun
-   the count. Done when looks come about every 2-3 min and acts about every 5 on the three seeds.
-5. Not begun from the brief: region-country nests and hunting grounds (nests are basin-only), the live encounter is not
-   saved across a load, beast bodies need a spawner outside the PC-owned combat file.
+1. When `prod-nature` is in `cloud-z-all`: run `test_wild_country_places` with fine flora on. Done when WC6 passes, and the count (`country_count.gd`)
+   on three seeds is not denser than COUNTRY.md's last table.
+2. Measure the count at a walk. Done when the table has a measured walking row.
+3. Beast bodies in encounters and country dens (card fights now): needs a beast spawner outside the PC's combat file. **Blocked** on the PC monsters lane.
+4. A country journey over months: winter, famine, resettling (only in pure tests now).
+
+### Photo list and species for the PC
+Lists: `PLACES.md`, `ENCOUNTERS.md`, `VILLAINS.md`, `COUNTRY.md`. New, seed 11 old_empire: the wolf den after driving them off (112,147) at dusk; the grotto's ledge
+(-73,-155); with `REALM_REGION=1`, the elk stand by the road near (430,-140), and the wayside of seed 5 at (317,-15).
+Bodies wanted most: wolf, dire_boar, cave_bear, hedge_goblin, giant_spider, moor_hound, gloom_moth; then black_dog, barrow_wight, red_deer, elk, roe_deer.
 
 ### Decisions and why
-- "An hour" for no-repeat = an hour of **play** (slot play clock, saved as `play_ms`): the valley clock runs 48 game min
-  per real min and jumps on sleep/travel. Knob `pacing.repeat_window_play_min` 60.
-- Play-time quiet stretch `pacing.quiet_play_s` 150 / `floor_play_s` 45 (divided by rate): the count saw one meeting a
-  minute at a sprint.
-- "No sign now of ..." only when seen people leave on their own, never when he walked on past them.
-- W's road party counts as the encounter while it stands; a trip's encounter counts as the last one; a walk-in left
-  behind by a trip is traced, not toasted (OWNERS.md "Road encounters" open item: Z may close it).
-- Places are found only in sight (range, 75 deg cone, ground and physics ray), valley and country alike.
-- WC3/WC6 are SKIPs with written reasons, never counted as passes.
-
-### Agreements with other sessions
-Y's director chooses who is met on a trip, W stages (OWNERS.md). Y edited W's `valley_road_travel.gd` `_stage` + `_dry_spot`
-(14 lines). R owns `sys_politics.cpp`, W battles, P town talk. Places agents do not edit encounter files and vice versa.
+- Thinning stopped where the wild meets the aim: emptying the roads further to make up for the towns would make them dead.
+- A running fight comes back as a fight: as "waiting" it could be farmed, left out it was an escape by F9.
+- One thin trunk or post no longer hides a place (it did, from clear ground); walls, rises and thick woods still do.
+- Session 3's decisions stand (an hour of play for no-repeat; places found only in sight; W's road party counts as the encounter).
 
 ### Toolchain traps
-- `bash tools/ci/cloud_linux_toolchain.sh` takes about 25 min from cold; a new worktree needs the `.so` copied into
-  `game/bin/` (never committed) and `$GODOT --headless --path game --import` after any merge that adds a `class_name`
-  (otherwise "Identifier ... not declared" parse errors).
-- Never run two worktrees off one `.godot` cache from another base. Long runs in the background; a background command is
-  killed after its limit (one 12-suite loop was cut off: run suites in groups).
-- `grep -c 'SCRIPT ERROR'` also counts the gate text "no SCRIPT ERROR": count `^SCRIPT ERROR`.
-- Region tests are flaky on the floor fault above: on a FAIL look for `FALL-THROUGH caught` before blaming Y code.
+`cloud_linux_toolchain.sh` took 15-20 min from cold. Three godots at once on 4 cores is the most that stays reliable. After a merge that adds a `class_name`,
+run `--import`. Count `^SCRIPT ERROR`. On rc=134 read the log's tail: the engine crash above, run it again and write it down.
 
 ## Now
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 | --- | --- | --- | --- | --- | --- |
-| **country (INBOX 07:05 ET items 1-4, merged)** | `claude/cloud-y-country` | `b4895b9e` | **READY** (fresh merge of `cloud-z-all` `6874f0c5`) | 12 Y suites green, 2 SKIP with reasons (see Handoff); data_tools 76/76; input strict 0, theme 0 T01 (12978 = baseline), raw_rng 0, l10n strict 0/0, save_audit OK, fork_drift fresh | merge this one branch (contains fix-roadparty and the three country parts). `docs/cloud/y/COUNTRY.md` before/after; photo lists in `ENCOUNTERS.md` and `PLACES.md` "Country" sections |
+| **all of session 4** (audit 2, density, country dens, saved encounter) | `claude/cloud-y-country` | `0e5656d7` | **READY** (contains `cloud-z-all` `fbef1350`) | see the Handoff table | the Handoff photo list |
+| **country (INBOX 07:05 ET items 1-4, merged)** | `claude/cloud-y-country` | `b4895b9e` | superseded by the row above | 12 Y suites green, 2 SKIP with reasons (see Handoff); data_tools 76/76; input strict 0, theme 0 T01 (12978 = baseline), raw_rng 0, l10n strict 0/0, save_audit OK, fork_drift fresh | merge this one branch (contains fix-roadparty and the three country parts). `docs/cloud/y/COUNTRY.md` before/after; photo lists in `ENCOUNTERS.md` and `PLACES.md` "Country" sections |
 | country: encounters fit the ground (item 3) | `claude/cloud-y-country-enc` | `47663e85` + pacing in progress | gates green on its merge with fix-roadparty (contains `cloud-z-all` `8ad22a4b`): director 50/50, `test_wild_country_encounters` 8/8 (4/8 on base code: CE3 refugees inside Belunford, CE4 no ground, CE5 no country roads, CE6 no hour window), encounters_journey 22/22, road_party 6/6; lints 0, theme baseline, save_audit OK | not READY yet: play-time pacing after the count (one meeting a minute) being added |
 | country: every place an act; nature set pieces (item 2) | `claude/cloud-y-country-places` | - | running (subagent) | - | - |
 | country: count as a player meets it (item 1) | `claude/cloud-y-country-count` | `403a1c23` | "before" table done | tool `game/tests/wild/tools/country_count.gd` (not CI), 3 seeds x 3 towns, 0 SCRIPT ERROR | `docs/cloud/y/COUNTRY.md` |
@@ -225,3 +217,6 @@ Y's director chooses who is met on a trip, W stages (OWNERS.md). Y edited W's `v
   uneven gaps between road places, no kind of place twice, no words while running past; three-seed count running.
   Two part branches in work: `claude/cloud-y-nests` (country dens and hunting grounds), `claude/cloud-y-encsave` (the
   encounter before you is saved). The two shrines at (88,-14) stay with Z (`cloud-z-fix-audit2`).
+- **2026-12-22, end of session 4:** `claude/cloud-y-country` **READY** (`0e5656d7`). Audit 2 closed on Y's side, density tuned and counted again on
+  three seeds, country dens and hunting grounds, the live encounter saved, dens send their own beasts. What is left waits on `prod-nature` or the
+  PC monsters lane, or is listed under next steps.
