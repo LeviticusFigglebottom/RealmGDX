@@ -23,7 +23,7 @@ extends SceneTree
 ## Run: REALM_REGION is set by the test.  godot --headless --path game --script res://tests/wild/test_wild_country_places.gd
 ## (about 8-12 min on a shared box: run it in the background).
 
-const SEED := 11
+const SEED := 5             # its road out passes three country places; seed 11's passes one since the gaps were widened on purpose (COUNTRY.md)
 const QP := preload("res://tests/qa/qa_play_lib.gd")
 const STEP_M := 22.0             # route waypoints along the roads
 const DETOUR_M := 90.0           # a country place this near the road is walked to
