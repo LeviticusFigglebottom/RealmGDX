@@ -1190,10 +1190,16 @@ static func keep_side(g: Ground, poly: PackedVector2Array, pts: PackedVector2Arr
 					moved = true
 	if not moved:
 		return poly
+	# The wall comes in by degrees, not by a jog; where that would press a house, it stays as it was.
+	for _p in 6:
+		for i5 in n:
+			r[i5] = minf(r[i5], minf(r[(i5 + 1) % n], r[(i5 + n - 1) % n]) * 1.1 + 1.0)
+	for i6 in n:
+		if r[i6] < maxf(least[i6], 12.0):
+			return poly
 	var out := PackedVector2Array()
 	for i3 in n:
-		if r[i3] > 0.0:
-			out.append(g.c + dirs[i3] * r[i3])
+		out.append(g.c + dirs[i3] * r[i3])
 	# facets again: a point that hardly turns the wall goes
 	var again := true
 	while again and out.size() > 8:
@@ -1205,6 +1211,15 @@ static func keep_side(g: Ground, poly: PackedVector2Array, pts: PackedVector2Arr
 				out.remove_at(i4)
 				again = true
 				break
+	for i7 in out.size():
+		var a7 := out[i7]
+		var b7 := out[(i7 + 1) % out.size()]
+		var c7 := out[(i7 + 2) % out.size()]
+		if a7.distance_to(b7) < 5.0 or (b7 - a7).normalized().dot((c7 - b7).normalized()) < 0.5:
+			return poly                              # a fold or a stub: no wall is built so
+		for p7 in pts:
+			if SettlementPlanner.seg_dist(p7, a7, b7) < 2.6:
+				return poly
 	return out
 
 

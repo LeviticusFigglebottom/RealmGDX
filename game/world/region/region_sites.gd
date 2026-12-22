@@ -1252,7 +1252,7 @@ func build(st: Dictionary, visuals: bool, mat: Material, glow_mat: Material, mer
 ## The collision of a prefab many plots repeat: its faces cut into shapes of SHARED_TRIS triangles, each made once (its tree
 ## is built on the main thread, a step a shape) and then only set down, however many houses use it. A town of ninety houses
 ## cut into shapes of 128 triangles house by house was minutes of the pager's budget before a wall could be walked up to.
-const SHARED_TRIS := 448
+const SHARED_TRIS := 144
 var shared_shapes := false               # RegionPager turns it on: it sets the places down; tools and tests read `faces`
 var _shapes := {}                        # prefab key -> Array[ConcavePolygonShape3D]
 
@@ -1272,12 +1272,18 @@ func grow_shape(key: String) -> bool:
 	return have.size() * SHARED_TRIS * 3 >= cf.size()
 
 
-## Main thread: sets the prefab's shapes down on a site's body where one plot stands.
-func set_down(body: StaticBody3D, key: String, xf: Transform3D) -> void:
+## Main thread: sets the prefab's shapes from `from` on down on a site's body where one plot stands, DOWN_A_STEP at a time.
+## Returns where to go on, -1 when all are down.
+const DOWN_A_STEP := 12
+
+func set_down(body: StaticBody3D, key: String, xf: Transform3D, from := 0) -> int:
+	var all: Array = _shapes.get(key, [])
 	var o := body.create_shape_owner(body)
 	body.shape_owner_set_transform(o, xf)
-	for sh: ConcavePolygonShape3D in _shapes.get(key, []):
-		body.shape_owner_add_shape(o, sh)
+	var to := mini(from + DOWN_A_STEP, all.size())
+	for k in range(from, to):
+		body.shape_owner_add_shape(o, all[k])
+	return to if to < all.size() else -1
 
 
 ## Main thread: one concave shape of `faces[from .. from + SHAPE_TRIS * 3)` on a site's body (its tree is built here).

@@ -943,19 +943,21 @@ func _step_site_shape(run: SiteRun, from: int) -> void:
 
 ## One step: a repeated house's shared collision (RegionSites.grow_shape makes a shape a step, once a prefab), then set down
 ## where this plot stands.
-func _step_site_set_down(run: SiteRun, at: int) -> void:
+func _step_site_set_down(run: SiteRun, at: int, from := 0) -> void:
 	if run.block.state != LIVE or run.block.gen != run.gen or run.out.is_empty():
 		return
 	var t := Time.get_ticks_usec()
 	var pl: Array = (run.out["places"] as Array)[at]
 	if not sites_kit.grow_shape(String(pl[0])):
-		_misc_steps.push_front(_step_site_set_down.bind(run, at))
+		_misc_steps.push_front(_step_site_set_down.bind(run, at, from))
 		return
 	var body: StaticBody3D = run.out["body"]
 	if body.get_parent() == null:
 		add_child(body)
 		run.block.bodies.append(body)
-	sites_kit.set_down(body, String(pl[0]), pl[1])
+	var next := sites_kit.set_down(body, String(pl[0]), pl[1], from)
+	if next >= 0:
+		_misc_steps.push_front(_step_site_set_down.bind(run, at, next))
 	(stats.get_or_add("site_set_down_us", []) as Array).append(Time.get_ticks_usec() - t)
 
 
