@@ -117,3 +117,17 @@ def test_extra_pack_row_added_and_checked(tmp_path):
     ctx, bps, _ = L.lint(ROOT, "fantasy", [str(p)])
     assert any(b["id"] == "mod_cell" for b in bps)
     assert any(r == "B03" and "mod_cell" in w for (r, w, m) in ctx.errors)
+
+
+def test_b09_unknown_occupant_faction():
+    d = base_docs()
+    bp(d, "catacomb_priest_cell")["change"]["occupant"]["cultt"] = {"add": []}
+    assert "B09" in rules_for(d, "catacomb_priest_cell")
+
+
+def test_b01_prop_clash(tmp_path):
+    import json
+    p = tmp_path / "catacomb.json"
+    p.write_text(json.dumps({"format": "realm-dungeon-blueprints", "props": {"pillar": {"size": [5, 5, 1], "blocks": True, "cover": "", "light": False, "climb": False}}, "blueprints": []}))
+    ctx, _, _ = L.lint(ROOT, "fantasy", [str(p)])
+    assert any(r == "B01" and "pillar" in m for (r, w, m) in ctx.errors)

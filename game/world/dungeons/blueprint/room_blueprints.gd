@@ -13,6 +13,8 @@ const FILES := ["barrow", "catacomb", "cave", "mine", "ruin_hideout", "sunken_te
 	"warren", "flooded_depth", "lava_depth", "lair", "shared"]
 const SIDES := ["n", "s", "e", "w"]
 const FACINGS := ["n", "s", "e", "w", "in", "out", "door"]
+## Tolerance (metres, and grid cells) both validators use, so float32 positions here judge as Python's floats do.
+const EPS := 0.0001
 const WALL_TS := [0.15, 0.85, 0.5, 0.3, 0.7, 0.05, 0.95, 0.4, 0.6, 0.2, 0.8]
 
 static var _cache: Dictionary = {}
@@ -325,13 +327,13 @@ static func _place_on_wall(pr: Dictionary, props: Dictionary, w: float, d: float
 				cx = fp.x / 2.0 if side == "w" else w - fp.x / 2.0
 			var ok := true
 			for q: Dictionary in placed:
-				if blk and bool(q.blocks) and float(q.u) >= 0.0 and absf(cx - q.cx) < (fp.x + q.fw) / 2.0 and absf(cz - q.cz) < (fp.y + q.fd) / 2.0:
+				if blk and bool(q.blocks) and float(q.u) >= 0.0 and absf(cx - q.cx) < (fp.x + q.fw) / 2.0 - EPS and absf(cz - q.cz) < (fp.y + q.fd) / 2.0 - EPS:
 					ok = false
 					break
 			if ok and blk:
 				for e_v: Variant in entrances:
 					var kb := keep_box(e_v, w, d, keep)
-					if cx + fp.x / 2.0 > kb[0] and cx - fp.x / 2.0 < kb[1] and cz + fp.y / 2.0 > kb[2] and cz - fp.y / 2.0 < kb[3]:
+					if cx + fp.x / 2.0 > kb[0] + EPS and cx - fp.x / 2.0 < kb[1] - EPS and cz + fp.y / 2.0 > kb[2] + EPS and cz - fp.y / 2.0 < kb[3] - EPS:
 						ok = false
 						break
 			if ok:
@@ -365,10 +367,10 @@ static func _grid(bl: Array, w: float, d: float, cell: float, grow: float, walls
 	var g := PackedByteArray()
 	g.resize(nx * nz)
 	for q: Dictionary in bl:
-		var x0 := int(floor((q.cx - q.fw / 2.0 - grow) / cell + 0.000001))
-		var x1 := int(ceil((q.cx + q.fw / 2.0 + grow) / cell - 0.000001))
-		var z0 := int(floor((q.cz - q.fd / 2.0 - grow) / cell + 0.000001))
-		var z1 := int(ceil((q.cz + q.fd / 2.0 + grow) / cell - 0.000001))
+		var x0 := int(floor((q.cx - q.fw / 2.0 - grow) / cell + EPS))
+		var x1 := int(ceil((q.cx + q.fw / 2.0 + grow) / cell - EPS))
+		var z0 := int(floor((q.cz - q.fd / 2.0 - grow) / cell + EPS))
+		var z1 := int(ceil((q.cz + q.fd / 2.0 + grow) / cell - EPS))
 		for z in range(maxi(0, z0), mini(nz, z1)):
 			for x in range(maxi(0, x0), mini(nx, x1)):
 				g[z * nx + x] = 1

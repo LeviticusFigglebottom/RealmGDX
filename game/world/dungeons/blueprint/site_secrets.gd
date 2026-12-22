@@ -14,6 +14,9 @@ extends RefCounted
 
 const K_SECRETS := 0x5EC2
 const TEXT_SUB := "dungeons/furnish_text.json"
+## A mark this far (voxels) from the entry room's middle stays out of the mouth's reach (ValleySiteDungeons
+## MOUTH_REACH_M 2.5 m), with a margin.
+const MOUTH_CLEAR_VOX := 46.0
 
 
 ## {clues: [Clue], caches: [Cache], lore: [Lore], shortcut: {} | {edge, level, mark_room, pos}}.
@@ -84,8 +87,36 @@ static func plan_secrets(plan: Dictionary, furnish: Dictionary) -> Dictionary:
 			var to := String(sc.get("to_room", ""))
 			var fr0: Dictionary = (flv[0] as Dictionary).get("rooms", {}) if not flv.is_empty() else {}
 			var sp := spots_of(fr0, levels[0], to)
-			out.shortcut = {edge = "", link = String(sc.link), level = 0, mark_room = to, pos = (sp[0] as Dictionary).pos if not sp.is_empty() else Vector3.ZERO,
-				text = _line(T, "shortcut", String(sc.get("kind", "")))}
+			# the farthest spot from the room's middle: the middle is where the mouth sets a body down
+			var r0: Dictionary = ((levels[0] as Dictionary).get("rooms", {}) as Dictionary).get(to, {})
+			var mid := (SiteFurnish._v3(r0.get("lo")) + SiteFurnish._v3(r0.get("hi"))) * 0.5
+			var far := Vector3.ZERO
+			var fd := -1.0
+			for q: Dictionary in sp:
+				var dq := Vector2((q.pos as Vector3).x - mid.x, (q.pos as Vector3).z - mid.z).length()
+				if dq > fd:
+					fd = dq
+					far = q.pos
+			var mark_room := to
+			if fd < MOUTH_CLEAR_VOX:
+				# a small entry room: the mouth's own spot would swallow the mark (there the key is the way out), so
+				# the shaft's foot is marked just past the entry, in the first room on the way in
+				var L0: Dictionary = levels[0]
+				var best_d := 1 << 30
+				for e_v: Variant in L0.get("edges", []):
+					var e: Dictionary = e_v
+					if String(e.get("kind", "")) == "secret" or (String(e.a) != to and String(e.b) != to):
+						continue
+					var nb := String(e.b) if String(e.a) == to else String(e.a)
+					var dn := int(((L0.rooms as Dictionary).get(nb, {}) as Dictionary).get("depth", 99))
+					if dn < best_d or (dn == best_d and nb < mark_room):
+						best_d = dn
+						mark_room = nb
+						far = _nearest_spot(spots_of(fr0, L0, nb), _edge_end(e, nb))
+						if far == Vector3.INF:
+							far = _edge_end(e, nb)
+			out.shortcut = {edge = "", link = String(sc.link), level = 0, mark_room = mark_room, pos = far,
+				text = _line(T, "shortcut", String(sc.get("kind", "")) + ("" if mark_room == to else "_near"))}
 	# hidden caches: from tier 2, one per level in a dead end (side role, no reward, reached without secrets)
 	var rewarded := {}
 	for r_v: Variant in mission.get("rewards", []):

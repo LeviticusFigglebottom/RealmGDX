@@ -24,6 +24,7 @@ import sys
 from collections import deque
 
 SIDES = ("n", "s", "e", "w")
+EPS = 1e-4  # the same tolerance as RoomBlueprints.EPS (float32 there)
 FACINGS = ("n", "s", "e", "w", "in", "out", "door")
 ZONES = ("entry", "mid", "deep", "any")
 ROLES = ("entrance", "room", "hall", "junction", "side", "reward", "key", "lever", "boss", "secret",
@@ -85,8 +86,13 @@ def load_docs(root: str, theme: str, extra: list[str]):
         tgt["blueprints"] = [r for r in tgt.get("blueprints", []) if r is not None]
         if "programme" in doc:
             tgt["programme"] = doc["programme"]
-    for doc in files.values():
-        props.update(doc.get("props", {}))
+    clashes = []
+    for name, doc in files.items():
+        for pid, rec in doc.get("props", {}).items():
+            if pid in props and props[pid] != rec:
+                clashes.append((name, pid))
+            props[pid] = rec
+    play["_prop_clashes"] = clashes
     return play, props, kinds, files
 
 
@@ -183,13 +189,13 @@ def place_on_wall(pr, props_vocab, w, d, placed, entrances, keep, k):
             continue
         ok = True
         for q in placed:
-            if (blk and q[5]) and abs(cx - q[1]) < (fw + q[3]) / 2 and abs(cz - q[2]) < (fd + q[4]) / 2:
+            if (blk and q[5]) and abs(cx - q[1]) < (fw + q[3]) / 2 - EPS and abs(cz - q[2]) < (fd + q[4]) / 2 - EPS:
                 ok = False
                 break
         if ok and blk:
             for e in entrances:
                 bx0, bx1, bz0, bz1 = keep_box(e, w, d, keep)
-                if cx + fw / 2 > bx0 and cx - fw / 2 < bx1 and cz + fd / 2 > bz0 and cz - fd / 2 < bz1:
+                if cx + fw / 2 > bx0 + EPS and cx - fw / 2 < bx1 - EPS and cz + fd / 2 > bz0 + EPS and cz - fd / 2 < bz1 - EPS:
                     ok = False
                     break
         if ok:
@@ -226,10 +232,10 @@ class Grid:
 
     def mark(self, cx, cz, hw, hd):
         c = self.cell
-        x0 = int(math.floor((cx - hw) / c + 1e-6))
-        x1 = int(math.ceil((cx + hw) / c - 1e-6))
-        z0 = int(math.floor((cz - hd) / c + 1e-6))
-        z1 = int(math.ceil((cz + hd) / c - 1e-6))
+        x0 = int(math.floor((cx - hw) / c + EPS))
+        x1 = int(math.ceil((cx + hw) / c - EPS))
+        z0 = int(math.floor((cz - hd) / c + EPS))
+        z1 = int(math.ceil((cz + hd) / c - EPS))
         for z in range(max(0, z0), min(self.nz, z1)):
             row = self.blocked[z]
             for x in range(max(0, x0), min(self.nx, x1)):
@@ -378,6 +384,10 @@ def check_schema(ctx: Ctx, bp: dict, where: str, kind_names) -> bool:
     for c in CHANGES:
         if c not in bp["change"]:
             ctx.err("B01", where, f"change.{c} missing")
+    facs = set(ctx.kinds.get("factions", {}).keys()) | {"*"}
+    for fac in (bp["change"].get("occupant") or {}):
+        if fac not in facs:
+            ctx.err("B09", where, f"change.occupant names unknown faction '{fac}'")
     if len(bp["variants"]) < 2:
         ctx.err("B01", where, "needs >= 2 variants")
     ids = [v.get("id") for v in bp["variants"]]
@@ -417,7 +427,7 @@ def check_space(ctx: Ctx, bp: dict, where: str):
             ctx.err("B03", where, f"entrance {e.get('side')}@{e.get('at')} width {e['w']} m < {need}")
     if boss and sz["h"][0] < PS["boss_h_min"] - 1e-6:
         ctx.err("B10", where, f"boss room height {sz['h'][0]} m < boss_h_min {PS['boss_h_min']}")
-    sizes = {(sz["w"][0], sz["d"][0]), (sz["w"][1], sz["d"][1])}
+    sizes = {(w, d) for w in sz["w"] for d in sz["d"]}   # all four corners of the size range
     for (w, d) in sorted(sizes):
         for label, plist in layouts(bp):
             tag = f"{label} at {w}x{d} m"
@@ -547,6 +557,8 @@ def check_programmes(ctx: Ctx, files: dict, bps: list):
 def lint(root: str, theme: str = "fantasy", extra: list[str] | None = None, docs=None):
     play, props, kinds, files = docs if docs is not None else load_docs(root, theme, extra or [])
     ctx = Ctx(play, props, kinds)
+    for name, pid in play.get("_prop_clashes", []):
+        ctx.err("B01", name, f"prop '{pid}' is defined again with a different record (ids are shared by every file)")
     bps = []
     seen_ids = {}
     for name, doc in files.items():

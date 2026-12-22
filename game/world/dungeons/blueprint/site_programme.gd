@@ -61,30 +61,33 @@ static func assign(plan: Dictionary, lib: Dictionary) -> Dictionary:
 		counts[lk] = kc
 		# required purposes: once per dungeon (on the level whose zones fit them best: entry on the first level,
 		# deep on the last)
-		for spec: Dictionary in PR:
-			if not bool(spec.get("required", false)) or int(kc.get(String(spec.purpose), 0)) >= 1:
-				continue
-			var zone := String(spec.get("zone", "any"))
-			if zone == "entry" and li != 0:
-				continue
-			if zone == "deep" and li != levels.size() - 1:
-				continue
-			var best := ""
-			var best_s := -1e9
-			for id: Variant in ids:
-				if given.has(id):
+		# exact roles first for every required purpose, then fallback roles; a fallback never takes the boss room
+		# or the entrance (their own purposes need them)
+		for pass_i in 2:
+			for spec: Dictionary in PR:
+				if not bool(spec.get("required", false)) or int(kc.get(String(spec.purpose), 0)) >= 1:
 					continue
-				var room: Dictionary = rooms[id]
-				var rf := role_fit(spec, String(room.get("role", "")))
-				if rf < 0:
+				var zone := String(spec.get("zone", "any"))
+				if zone == "entry" and li != 0:
 					continue
-				var s := _zone_score(zone, String(zone_of[id])) * 2.0 + (1.0 if String(room.get("purpose", "")) == String(spec.purpose) else 0.0) - 3.0 * rf
-				if s > best_s:
-					best_s = s
-					best = String(id)
-			if best != "":
-				given[best] = String(spec.purpose)
-				kc[String(spec.purpose)] = int(kc.get(String(spec.purpose), 0)) + 1
+				if zone == "deep" and li != levels.size() - 1:
+					continue
+				var best := ""
+				var best_s := -1e9
+				for id: Variant in ids:
+					if given.has(id):
+						continue
+					var room: Dictionary = rooms[id]
+					var rf := role_fit(spec, String(room.get("role", "")))
+					if rf < 0 or rf > pass_i or (rf > 0 and String(room.get("role", "")) in ["boss", "entrance"]):
+						continue
+					var s := _zone_score(zone, String(zone_of[id])) * 2.0 + (1.0 if String(room.get("purpose", "")) == String(spec.purpose) else 0.0) - 3.0 * rf
+					if s > best_s:
+						best_s = s
+						best = String(id)
+				if best != "":
+					given[best] = String(spec.purpose)
+					kc[String(spec.purpose)] = int(kc.get(String(spec.purpose), 0)) + 1
 		# every other room, in a seeded order so the same layout does not always fill west to east
 		var order := R.fork(li + 1).shuffled(ids)
 		for id: Variant in order:

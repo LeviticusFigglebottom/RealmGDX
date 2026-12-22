@@ -62,7 +62,9 @@
   "shortcut": {
    "": "A door barred from the other side. Whoever comes back this way can open it.",
    "lift": "A lift cage hangs here on its chain; from the deep end it can be wound up to this room.",
-   "rope": "A rope end hangs down a shaft here; someone who climbs out from the deep end can let it down."
+   "rope": "A rope end hangs down a shaft here; someone who climbs out from the deep end can let it down.",
+   "lift_near": "Chain marks on the stone and a shaft beside the way in: a lift comes up here from the deep end, if someone winds it.",
+   "rope_near": "A shaft opens beside the way in, its lip worn by rope: whoever climbs out from the deep end can let one down."
   },
   "lore": {
    "history": [
