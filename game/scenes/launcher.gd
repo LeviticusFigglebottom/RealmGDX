@@ -1057,6 +1057,36 @@ func _veiled(title: String, line: String, place: String, job: Callable) -> void:
 	print("LOADING_CARD ", last_veiled_timings)
 
 
+func is_veiled() -> bool:
+	return _veiled_busy or _transitioning
+
+
+## A valley that builds itself anew (a journey or a quick load with the country off): `job` behind the card, which stays up until
+## the first frames after it are calm (one of 1.6 s follows the build). `done` is called when the card lifts.
+const CALM_FRAMES := 30
+const CALM_MS := 60.0
+const CALM_WAIT_MS := 5000
+
+func build_veiled(title: String, line: String, place: String, job: Callable, done: Callable) -> void:
+	await _veiled(title, line, place, _build_then_calm.bind(job))
+	if done.is_valid():
+		done.call()
+
+
+func _build_then_calm(job: Callable) -> void:
+	if not job.is_valid():
+		return                                # the valley went while the card was being drawn
+	job.call()
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	var until := Time.get_ticks_msec() + CALM_WAIT_MS
+	var calm := 0
+	while calm < CALM_FRAMES and Time.get_ticks_msec() < until:
+		var t := Time.get_ticks_usec()
+		await get_tree().process_frame
+		calm = calm + 1 if (Time.get_ticks_usec() - t) / 1000.0 < CALM_MS else 0
+
+
 ## Behind the card: waits until the plants the player will see first stand (at most ValleyWorld.PLANTS_WAIT_S), so the card
 ## never lifts off bare ground.
 func _ground_grown() -> void:
@@ -1514,6 +1544,9 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(_pending_interior_purse.get("coin_out", 0)),
 					"ledger": _pending_interior_purse.get("ledger_out", {}), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
 			_vault_road["minutes"] = 0
+			# The vault keeps no save of its own: leaving the game down there, he stands at this hour again, with nothing lost before it.
+			if from_scene == SCENE_VALLEY and norm == SCENE_DUNGEON and valley.has_method(&"request_valley_autosave"):
+				valley.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Setting out for the Sunken Vault", true, {"force": true, "background": false})
 			var rig: Variant = valley.get("atmosphere_rig")
 			_vault_road["left_minute"] = floori((rig as AtmosphereRig).get_hour() * 60.0) if rig is AtmosphereRig and is_instance_valid(rig) else -1
 	if _vault_road.is_empty():

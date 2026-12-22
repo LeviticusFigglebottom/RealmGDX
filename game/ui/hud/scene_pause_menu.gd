@@ -22,6 +22,7 @@ class Host extends Node:
 	var on_block := Callable()             # (on: bool): the scene's HUD steps aside while paused
 	var on_resume := Callable()            # (recapture: bool): back to the world
 	var on_return := Callable()            # back to the title
+	var on_back_taken := Callable()        # () -> bool: a panel of the place is open and closes on the back key
 
 	func _init() -> void:
 		name = "PauseHost"
@@ -29,6 +30,9 @@ class Host extends Node:
 
 	func is_automated_mode() -> bool:
 		return false
+
+	func back_is_taken() -> bool:
+		return on_back_taken.is_valid() and bool(on_back_taken.call())
 
 	func can_return_to_menu() -> bool:
 		return on_return.is_valid()

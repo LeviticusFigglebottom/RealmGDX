@@ -7,6 +7,9 @@ extends SceneTree
 ##   VJ4  home: the same purse and the four things; a stall buys them; what they fetch is in proportion
 ##   VJ5  the road took its hours: four there, four back, and the time below
 ##   VJ6  saved and loaded: the four things and the mark are there
+##   VJ8  a stolen thing and a lent one go down and come home exactly as they were, with everything else he carries
+##   VJ9  struck down below he keeps all of it, and gets nothing twice
+##   VJ10 back to the title out of the vault: he stands where he set out, without the relics and without their mark
 ##   VJ7  a second visit: the coffer stands open and empty, and gives nothing twice
 ## Plant: `-- plant=handover` (the altar tells nobody) turns VJ3 red.
 ##   godot --headless --path game --script res://scenes/dungeon/tests/test_vault_journey.gd
@@ -91,6 +94,13 @@ func _run() -> void:
 	var s := v.session
 	s.surfaces.credit_coin(0, 150 - s.surfaces.coin_of(0))
 	s.purse.reconcile(0)
+	var pack := s.m9_world.item_ledger.list_items(0)
+	(pack[0] as ItemModel).owner_of_record = 777
+	(pack[0] as ItemModel).holder_id = 1
+	(pack[1] as ItemModel).craft_spec[ValleyGear.LOAN_KEY] = "Harl"
+	var kept := {}
+	for it: ItemModel in pack:
+		kept[it.item_id] = JSON.stringify(it.to_save_dict(), "", true)
 	var had := names(s.m9_world.item_ledger, 0)
 	var left_at := sky(v)
 
@@ -142,6 +152,14 @@ func _run() -> void:
 	_ok("VJ3", whole and worth == table and after_coin == 150 - DungeonAlchemyAlcove.SILVER_OFFERING_PENCE,
 		"in the pack: %s; worth %d as the panel says %d; purse %d after an offering" % [", ".join(told), worth, table, after_coin])
 
+	hero.die()
+	var t0 := Time.get_ticks_msec()
+	while (hero.is_down() or hero.hp <= 1.0) and Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+	break_seals(altar)
+	await _frames(2)
+	_ok("VJ9", hero.hp > 1.0 and relics_in(vj.ledger, 0).size() == 4 and vj.coin() == after_coin, "struck down and up again with %.0f health: %d of the four, purse %d" % [hero.hp, relics_in(vj.ledger, 0).size(), vj.coin()])
+
 	vj.set("_secs", 600.0)          # ten real minutes below: eight hours of the day
 	r = launcher.travel_to_realm("valley")
 	await _frames(10)
@@ -151,6 +169,18 @@ func _run() -> void:
 	got = relics_in(led, 0)
 	_ok("VJ4", s.purse.coin(0) == after_coin and s.surfaces.coin_of(0) == after_coin and got.size() == 4 and names(led, 0).size() == had.size() + 4,
 		"home: purse %d (%d), %d of the four, %d things (%d)" % [s.purse.coin(0), after_coin, got.size(), names(led, 0).size(), had.size() + 4])
+	var same := 0
+	var other: Array[String] = []
+	for it: ItemModel in led.list_items(0):
+		if kept.has(it.item_id):
+			if JSON.stringify(it.to_save_dict(), "", true) == String(kept[it.item_id]):
+				same += 1
+			else:
+				other.append(it.display_name)
+	var lent := led.get_item(0, (pack[1] as ItemModel).item_id)
+	var hot := led.get_item(0, (pack[0] as ItemModel).item_id)
+	_ok("VJ8", same == kept.size() and hot.is_stolen() and String(lent.craft_spec.get(ValleyGear.LOAN_KEY, "")) == "Harl",
+		"%d of %d things exactly as they went down; stolen still stolen, lent still lent; changed: %s" % [same, kept.size(), str(other)])
 	var gone := sky(v) - left_at
 	_ok("VJ5", absi(gone - 960) <= 5, "gone %d minutes by sky and Chronicle (480 of road and 480 below)" % gone)
 
@@ -188,6 +218,35 @@ func _run() -> void:
 		stall.sell(it.item_id)
 	var fetched := s.purse.coin(0) - before
 	_ok("VJ4", relics_in(led, 0).is_empty() and refused and absi(fetched - 495) <= 4, "a stall gives %d for the four; the smith wants none of them" % fetched)
+
+	s.journey.erase(VaultJourney.MARK)
+	s.surfaces.credit_coin(0, 7)
+	s.purse.reconcile(0)
+	var set_out := s.purse.coin(0)
+	r = launcher.travel_to_realm("dungeon")
+	await _frames(20)
+	d = launcher.active_world
+	vj = d.get("vault_journey") as VaultJourney
+	break_seals(d.get("reliquary_bridge") as DungeonReliquaryBridge)
+	await _frames(2)
+	var below := relics_in(vj.ledger, 0).size()
+	launcher.return_to_menu()
+	await _frames(3)
+	var newest: Dictionary = {}
+	for sv_v: Dictionary in launcher.menu_node.discovered_saves:
+		if String(sv_v.get("label", "")).contains("Setting out"):
+			newest = sv_v
+			break
+	var path := String(newest.get("path", ""))
+	var lr: Dictionary = launcher.load_world_from_save(path) if path != "" else {}
+	await _frames(10)
+	v = launcher.active_world as LivingValley
+	if v == null:
+		_ok("VJ10", false, "no save from setting out: %s" % str(launcher.menu_node.discovered_saves).left(400))
+	else:
+		led = v.session.m9_world.item_ledger
+		_ok("VJ10", bool(lr.get("ok", false)) and below == 4 and relics_in(led, 0).is_empty() and not v.session.journey.has(VaultJourney.MARK) and v.session.purse.coin(0) == set_out,
+			"%d of the four below, then the title; Continue: %d of the four, mark %s, purse %d (%d)" % [below, relics_in(led, 0).size(), str(v.session.journey.has(VaultJourney.MARK)), v.session.purse.coin(0), set_out])
 	await _finish(launcher)
 
 

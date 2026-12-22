@@ -1627,6 +1627,27 @@ func stagger_for(t: float) -> void:
 	fsm.stagger(t)
 
 
+## The row (shields.json) of the shield on his arm, {} with none: what a raised guard meets the blow with.
+func arm_shield() -> Dictionary:
+	var off: Node3D = rig.held(&"weapon_l") if rig != null else null
+	if off == null or String(off.get_meta(&"shield_kind", "")) == "":
+		return {}
+	if off.get_parent() == rig.sockets.get(&"shield_back") or off.get_parent() == rig.sockets.get(&"buckler_belt"):
+		return {}                          # slung (a bow or a staff in hand)
+	return WeaponLoadoutController.get_shield_entry(String(off.get_meta(&"shield_id",
+		WeaponLoadoutController.SHIELD_KIND_DEFAULT_ID.get(String(off.get_meta(&"shield_kind")), "shd.heater"))))
+
+
+## What his raised guard catches a blow on: the shield, else the weapon in his hand by its own row; {} lets the family stand
+## for it.
+func caught_on() -> Dictionary:
+	var sh := arm_shield()
+	if not sh.is_empty() or weapon == null or not is_instance_valid(weapon):
+		return sh
+	var id := String(weapon.get_meta(&"weapon_id", WeaponLoadoutController.ARCHETYPE_DEFAULT_WEAPON_ID.get(String(weapon.get_meta(&"archetype", "")), "")))
+	return CombatData.weapon(id) if id != "" else {}
+
+
 ## Resolves a blow against this actor. Returns &"hit", &"blocked", &"guard_break", &"parried", &"dodged",
 ## &"downed", &"killed", or &"dead" (already down).
 func receive_hit(info: Dictionary) -> StringName:
@@ -1669,7 +1690,7 @@ func receive_hit(info: Dictionary) -> StringName:
 				emit_anim_event(&"block_impact", {result = &"parried", point = info.get("point", global_position), heavy = info.heavy})
 				hit_taken.emit(info)
 				return &"parried"
-			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode)
+			var bc := CombatRules.block_cost(float(info.damage), family, stance, mode, caught_on())
 			if info.get("guard_break", false) or vitals.is_winded() or float(bc.cost) > vitals.stamina:
 				vitals.spend(float(bc.cost))
 				fsm.stagger(float((CombatData.vitals().get("guard", {}).get("guard_break", {}) as Dictionary).get("time", 0.9)))

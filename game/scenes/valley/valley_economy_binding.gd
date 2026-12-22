@@ -487,9 +487,12 @@ func award_hoard_result(slot: int, loot: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "no ledger or no loot"}
 	var st: Dictionary = led.slot_state(slot)
 	var ids: Array = []
-	for it: Variant in loot.get("items", []):
+	var found: Array = loot.get("items", [])
+	for i in found.size():
+		var it: Variant = found[i]
 		if it is ItemModel:
 			it = ItemSources.real_thing(it as ItemModel, led.data, String(loot.get("hoard_id", "")), GearMaker.context(session, int(loot.get("occupant_no", 0))))
+			found[i] = it                 # what he is told he takes is what he gets (DungeonBestiary._loot_text)
 			var add := PlayerGear.new(led, slot).take_new(it as ItemModel)
 			if bool(add.get("ok", false)):
 				ids.append(int(add["item_id"]))
