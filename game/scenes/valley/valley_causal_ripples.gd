@@ -641,6 +641,11 @@ static func on_site_dungeon_event(
 	var cleared := "cleared" in events
 	if boss_slain or cleared:
 		var bounty_cp := (150 if boss_slain else 0) + (100 if cleared else 0)
+		# cloud DB life after: a place cleared before (now retaken, haunted or reinforced) pays the town's thanks once
+		# per clearing, not the first bounty again (SiteAfter caps a site at 4 changes, so this stays bounded).
+		if int(SiteAfterLive.row(session, site_id).get("clears", 0)) >= 1:
+			bounty_cp = int(SiteAfter.cap("reclear_thanks_cp")) if cleared else 0
+			details["reclear"] = true
 		var led2 := _ensure_item_ledger_slot(session, slot)
 		if led2 != null:
 			var st: Dictionary = led2.slot_state(slot)
