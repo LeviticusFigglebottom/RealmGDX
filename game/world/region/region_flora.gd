@@ -1,0 +1,185 @@
+extends RefCounted
+## Which tree, shrub or rock stands at a scatter point of a region page (docs/cloud/l/FLORA.md). Each point draws
+## its biome from RegionDesign.biome_weights (dithered and clumpy, so two biomes interfinger over tens of metres) and
+## draws from that biome's lists in data/themes/fantasy/lands/biome_flora.json: how dense, how the trees gather
+## (forest, copse, groves, scattered), lone trees, stands of one species, waterside trees by rivers. A biome the data
+## does not list answers "legacy" and the scatter keeps Belorgard's shared variants for it.
+##
+## Pure: a function of the design, the point, its lattice cell and the page seed. Any thread.
+
+const SHORE := {"reed_clump": 3, "rocks": 1}      # what lines the water where a biome names nothing ("shore")
+
+var design: RegionDesign
+var data := {}
+var salt := 17
+var stand_m := 36.0                  # a stand of one species is about this wide
+var stray := 0.25
+var warp_m := 14.0
+var warp_fine_m := 4.0
+var clump_m := 10.0                    # the share of trees drawn one by one, not by their stand
+var entries: Array = []              # per design.biome_ids index: Dictionary or null
+var flora_k := 1.0                    # content.flora_density (LookKnobs)
+var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
+
+
+func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
+	design = p_design
+	data = p_data
+	flora_k = LookKnobs.num(LookKnobs.of_design(p_design), "flora")
+	salt = int(data.get("salt", 17))
+	stand_m = float(data.get("stand_m", 36.0))
+	stray = float(data.get("stray", 0.25))
+	warp_m = float(data.get("warp_m", 14.0))
+	warp_fine_m = float(data.get("warp_fine_m", 4.0))
+	clump_m = float(data.get("clump_m", 10.0))
+	var table: Dictionary = data.get("biomes", {})
+	var seen := {}
+	for id: Variant in design.biome_ids:
+		var e: Variant = table.get(String(id))
+		if e is Dictionary:
+			var ed := _prepare(e)
+			entries.append(ed)
+			for key in ["trees", "under", "rocks", "waterside", "shore"]:
+				for v: String in (ed[key] as Array)[0]:
+					seen[v] = true
+		else:
+			entries.append(null)
+	# A far look-alike (far_as) is built with the species that draws with it.
+	var far_as: Dictionary = data.get("far_as", {})
+	for v: String in seen.keys():
+		if far_as.has(v):
+			seen[String(far_as[v])] = true
+	names = seen.keys()
+	names.sort()
+
+
+## VoxelOverworld._h2, the scatter's own hash.
+static func _h2(ix: int, iz: int, s: int) -> float:
+	var n: int = ix * 374761393 + iz * 668265263 + s * 1442695041
+	n = (n ^ (n >> 13)) * 1274126177
+	n = n ^ (n >> 16)
+	return float(n & 0x7FFFFFFF) / 2147483647.0
+
+
+## Lists as [names, cumulative weights] for weighted draws.
+static func _prepare(e: Dictionary) -> Dictionary:
+	var out := e.duplicate()
+	if not e.has("shore"):
+		e = e.duplicate()
+		e["shore"] = SHORE
+	for key in ["trees", "under", "rocks", "waterside", "shore"]:
+		var src: Dictionary = e.get(key, {})
+		var ks: Array = src.keys()
+		ks.sort()
+		var cum := PackedFloat32Array()
+		var acc := 0.0
+		for k: String in ks:
+			acc += float(src[k])
+			cum.append(acc)
+		out[key] = [ks, cum]
+	return out
+
+
+static func _draw(list: Array, u: float) -> String:
+	var ks: Array = list[0]
+	var cum: PackedFloat32Array = list[1]
+	if ks.is_empty():
+		return ""
+	var t := u * cum[cum.size() - 1]
+	for i in cum.size():
+		if t < cum[i]:
+			return ks[i]
+	return ks[ks.size() - 1]
+
+
+## The biome index whose flora stands at (x, z): one draw from RegionDesign.biome_weights, made clumpy and uniform.
+## The point is first pushed about by a two-scale wander (`warp_m` over some 30 m, `warp_fine_m` over some 9 m), so a
+## border's stands reach into the neighbour in lobes and tongues; then the draw is one uniform number per wobbly cell
+## about `clump_m` across (a clump of one biome's flora, never salt and pepper). Uniform matters: biome_pick's own
+## clump noise gathers round 0.5, which turns the plan's ~50 m blend into a ~10 m step (docs/cloud/l/FLORA.md 4);
+## with a uniform draw the share of a biome's flora follows its weight, so the fall-off is as wide as the blend.
+func biome_at(x: float, z: float) -> int:
+	var sv := design.seed_val
+	var wx := x + (ValleyLandscapeBuilder._vnoise(x / 30.0 + 3.0, z / 30.0 - 1.0, sv + 4901) - 0.5) * 2.0 * warp_m \
+			+ (ValleyLandscapeBuilder._vnoise(x / 9.0 - 6.0, z / 9.0 + 2.0, sv + 4903) - 0.5) * 2.0 * warp_fine_m
+	var wz := z + (ValleyLandscapeBuilder._vnoise(x / 30.0 - 8.0, z / 30.0 + 5.0, sv + 4907) - 0.5) * 2.0 * warp_m \
+			+ (ValleyLandscapeBuilder._vnoise(x / 9.0 + 4.0, z / 9.0 - 7.0, sv + 4909) - 0.5) * 2.0 * warp_fine_m
+	var w := design.biome_weights(wx, wz)
+	if w.is_empty():
+		return -1
+	var tot := 0.0
+	for v in w:
+		tot += v
+	if tot <= 0.0:
+		return 0
+	var cx := x + (ValleyLandscapeBuilder._vnoise(x / 7.0 + 1.0, z / 7.0 + 9.0, sv + 4913) - 0.5) * clump_m
+	var cz := z + (ValleyLandscapeBuilder._vnoise(x / 7.0 - 3.0, z / 7.0 - 4.0, sv + 4917) - 0.5) * clump_m
+	var u := _h2(int(floor(cx / clump_m)), int(floor(cz / clump_m)), sv + 4919 + salt) * tot
+	var acc := 0.0
+	for b in w.size():
+		acc += w[b]
+		if u < acc:
+			return b
+	return w.size() - 1
+
+
+## [] for a biome the data does not list (the caller keeps Belorgard's rule); [""] for nothing here; else
+## [variant, is_tree]. `b` is the design's sample_biome at the point, `copse` and `clump` the scatter's own noises.
+func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: float, clump: float, copse: float) -> Array:
+	var bi := biome_at(x, z)
+	if bi < 0 or bi >= entries.size() or entries[bi] == null:
+		return []
+	var e: Dictionary = entries[bi]
+	var fw := clampf(float(b["forest_weight"]) * float(e.get("forest_mul", 1.0)) + float(e.get("forest_add", 0.0)), 0.0, 0.95)
+	if float(b.get("reed_weight", 0.0)) > 0.5:
+		fw = 0.0                                       # the river's own edge: reeds and cover only
+	var rw := float(b["rock_weight"])
+	var waterside := String(b["tree_species"]) == "willow" and not ((e["waterside"] as Array)[0] as Array).is_empty()
+	var p_tree := 0.0
+	match String(e.get("cluster", "copse")):
+		"forest", "copse":
+			p_tree = clampf(fw * 1.25 - 0.16, 0.0, 0.85) * (0.35 + clump * 1.1)
+			if fw < 0.3:
+				p_tree = 0.42 if copse > 0.74 else (0.10 if (road > 5.0 and road < 9.0 and copse > 0.5) else 0.004)
+				if b.has("copse"):
+					p_tree *= float(b["copse"])
+		"groves":
+			var gs := float(e.get("grove_scale", 0.035))
+			var grove := ValleyLandscapeBuilder._vnoise(x * gs + 3.0, z * gs - 7.0, s + 227 + bi * 13)
+			p_tree = float(e.get("grove_p", 0.5)) * (0.6 + fw) if grove > float(e.get("grove_cut", 0.6)) else 0.0
+		"scattered":
+			p_tree = float(e.get("scatter_p", 0.005)) * (0.5 + fw * 2.0)
+	p_tree = maxf(p_tree, float(e.get("lone_tree", 0.0)))
+	if waterside:
+		p_tree = maxf(p_tree, 0.075)          # willows here and there: closer, their strands shut the river away
+	if flora_k != 1.0:
+		p_tree = minf(p_tree * flora_k, 0.92)            # content.flora_density
+	var roll := _h2(gi, gj, s + 3)
+	if roll < p_tree:
+		# Stands: one species over a patch some `stand_m` across (wobbly cells, each with its own uniform draw), and a
+		# share of strays drawn one by one. Both draws are uniform, so the weights hold over a region.
+		var wx := x + (ValleyLandscapeBuilder._vnoise(x * 0.03 + 1.0, z * 0.03 - 5.0, s + 31) - 0.5) * stand_m
+		var wz := z + (ValleyLandscapeBuilder._vnoise(x * 0.03 - 7.0, z * 0.03 + 2.0, s + 37) - 0.5) * stand_m
+		var u := _h2(int(floor(wx / stand_m)), int(floor(wz / stand_m)), s + 19 + bi * 7)
+		if _h2(gi, gj, s + 5) < stray:
+			u = _h2(gi, gj, s + 4)
+		var v := _draw(e["waterside"] if waterside else e["trees"], clampf(u, 0.0, 0.9999))
+		return [v, true] if v != "" else [""]
+	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
+	if float(b.get("reed_weight", 0.0)) > 0.25:
+		# Along the water: reeds in stands and a stone here and there, so a bank is never a bare lip.
+		var stand := ValleyLandscapeBuilder._vnoise(x * 0.16 + 6.0, z * 0.16 - 2.0, s + 241)
+		if roll < p_tree + (0.42 if stand > 0.52 else 0.07) * flora_k:
+			return [_draw(e["shore"], _h2(gi, gj, s + 10)), false]
+	if flora_k != 1.0:
+		p_under *= flora_k
+	if roll < p_tree + p_under:
+		var pk := _h2(gi, gj, s + 6)
+		var rocks: Array = e["rocks"]
+		var v2 := ""
+		if pk < float(e.get("rock_share", 0.15)) + rw * float(e.get("rock_rw", 0.5)) and not (rocks[0] as Array).is_empty():
+			v2 = _draw(rocks, _h2(gi, gj, s + 8))
+		else:
+			v2 = _draw(e["under"], _h2(gi, gj, s + 9))
+		return [v2, false] if v2 != "" else [""]
+	return [""]

@@ -75,6 +75,7 @@ static func _read_json(path: String) -> Dictionary:
 		# Layered read (docs/prod/packs/DESIGN.md): a theme override or a data pack touches this file.
 		var merged: Variant = DataPacks.load_json(layered)
 		return merged if merged is Dictionary else {}
+	path = DataRoot.biome_file(path)
 	if not FileAccess.file_exists(path):
 		push_warning("M4BiomeData: missing json %s" % path)
 		return {}

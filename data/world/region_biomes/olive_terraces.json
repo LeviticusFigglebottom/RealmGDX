@@ -1,0 +1,433 @@
+{
+  "schema": "realm-biome/1",
+  "id": "olive_terraces",
+  "name": "Olive Terraces",
+  "family": "temperate",
+  "tagline": "Sun-dried hills stepped into dry-stone terraces: silver olive groves, black cypress spires, maquis scrub and whitewashed villages under terracotta.",
+  "rollout": "catalogue",
+  "default_weight": 1.4,
+  "habitability": 0.75,
+  "tone": {
+    "whimsy": 0.7,
+    "dread": 0.25
+  },
+  "placement": {
+    "temperature_c": [15, 21],
+    "rainfall": [0.3, 0.62],
+    "elevation_m": [10, 800],
+    "slope_max": 1.2,
+    "coast": "prefer",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["laurel_forest", "coastal_cliffs", "archipelago", "karst", "steppe"],
+      "avoids": ["taiga", "fen"]
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 110,
+    "relief_m": 150,
+    "roughness": 0.45,
+    "octaves": 5,
+    "domain_warp": 0.25,
+    "ridge": 0.35,
+    "terrace_m": 1.5,
+    "erosion": 0.45,
+    "features": ["terraced_orchards", "dry_stone_walls", "gullies", "rounded_hills"],
+    "strata": [
+      {
+        "group": "redearth",
+        "depth_m": 0.6
+      },
+      {
+        "group": "drystone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["dirt", "path", "pebble", "tuft", "herb", "wood", "stone"],
+    "groups": {
+      "terraceturf": {
+        "hex": ["#8a8a46", "#9a9852", "#7a7c3c", "#a6a05e", "#6e7236"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "redearth": {
+        "hex": ["#a05c3a", "#8e5032", "#b26c46", "#7c462c"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "drystone": {
+        "hex": ["#dcd2ba", "#cbc0a6", "#e8e0cc", "#b9ae94", "#a89c82"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "oliveleaf": {
+        "hex": ["#8c9c7a", "#9eae8c", "#7a8a68", "#b0bc9c"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "olivebark": {
+        "hex": ["#6c645a", "#7e7568", "#58514a", "#8e8476"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "WOOD"
+      },
+      "cypress": {
+        "hex": ["#263824", "#30442c", "#1e2e1c", "#3a5034"],
+        "sway": 0.35,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "maquis": {
+        "hex": ["#4c5c32", "#5a6a3a", "#42502a", "#687846", "#55603c"],
+        "sway": 0.4,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "maquisbloom": {
+        "hex": ["#e6a2bc", "#f0d044", "#f6f2ea", "#a888c8"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "LEAF"
+      }
+    },
+    "roles": {
+      "top": "terraceturf",
+      "sub": "redearth",
+      "deep": "drystone",
+      "cliff": "drystone",
+      "path": "path",
+      "shore": "pebble",
+      "accent": "maquisbloom"
+    }
+  },
+  "water": {
+    "tint": "#3e9ab4",
+    "clarity": 0.9,
+    "behaviour": "flowing",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "olive",
+      "op": "planned:olive_tree",
+      "density_per_ha": 22,
+      "slope": [0, 0.8],
+      "wetness": [0, 0.7],
+      "altitude": [0, 0.8],
+      "cluster": 0.85,
+      "scale": [0.7, 1.1],
+      "recipe": "short taper trunk (olivebark) ra 3 rb 2, leaning 15-30 degrees and twisted by a hash per tree; it splits at 1-1.5 m into 2-3 gnarled limbs (fill_taper ra 2 rb 1); 3-5 small overlapping fill_blob crowns (oliveleaf) radius 5-7 vox, height x0.6, gaps between them so sky shows through; planted on terrace treads in rows that follow the terrace contour (cluster along the step), never on the riser"
+    },
+    {
+      "species": "cypress",
+      "op": "planned:cypress",
+      "density_per_ha": 3,
+      "slope": [0, 0.6],
+      "wetness": [0, 0.8],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [0.8, 1.3],
+      "recipe": "hidden taper trunk (olivebark) ra 2 rb 1; one tall fill_cone of cypress radius 4-6 vox, height 10-14x radius, widest at a quarter height and pinched to a 1-vox tip; lone on hilltops and in lines along roads, chapels and graveyards"
+    },
+    {
+      "species": "maquis",
+      "op": "planned:maquis_scrub",
+      "density_per_ha": 60,
+      "slope": [0.3, 1.5],
+      "wetness": [0, 0.6],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [0.6, 1.0],
+      "recipe": "2-4 low overlapping fill_blob shrubs (maquis) radius 4-8 vox, height x0.6, packed into one thicket; spring and summer: 3-8 maquisbloom voxels sprinkled on the crowns by hash; covers every slope too steep to terrace and the risers of abandoned terraces"
+    },
+    {
+      "species": "holm_oak",
+      "op": "oak",
+      "density_per_ha": 2,
+      "slope": [0, 1.0],
+      "wetness": [0.2, 0.8],
+      "altitude": [0, 1],
+      "cluster": 0.4,
+      "scale": [0.5, 0.8],
+      "palette": {
+        "oakleaf": "maquis",
+        "oak": "olivebark"
+      }
+    },
+    {
+      "species": "vine_rows",
+      "op": "planned:vine_rows",
+      "density_per_ha": 10,
+      "slope": [0, 0.5],
+      "wetness": [0, 0.6],
+      "altitude": [0, 0.6],
+      "cluster": 0.9,
+      "scale": [0.9, 1.1],
+      "recipe": "rows of 1-vox wood posts 1.2 m tall, 3 m apart along the terrace contour; between posts small fill_blob clumps (herb) radius 2-3 vox on a 1-vox wire line; only on terrace treads near villages"
+    },
+    {
+      "species": "limestone_outcrop",
+      "op": "boulder",
+      "density_per_ha": 3,
+      "slope": [0.2, 1.2],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.7,
+      "scale": [1.0, 2.5],
+      "palette": {
+        "stone": "drystone"
+      },
+      "recipe": "mossy=false"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "terraceturf",
+      "density": 0.75,
+      "where": "flat"
+    },
+    {
+      "group": "tuft",
+      "density": 0.25,
+      "where": "flat"
+    },
+    {
+      "group": "maquisbloom",
+      "density": 0.06,
+      "where": "slopes"
+    },
+    {
+      "group": "pebble",
+      "density": 0.12,
+      "where": "eroded_slopes"
+    },
+    {
+      "group": "herb",
+      "density": 0.08,
+      "where": "summer"
+    }
+  ],
+  "fauna": {
+    "critters": ["lizard", "cicada", "tortoise", "scorpion"],
+    "game": ["wild_goat", "hare", "partridge", "boar"],
+    "birds": ["hoopoe", "swift", "kestrel", "bee_eater"]
+  },
+  "monsters": [
+    {
+      "species": "satyr_band",
+      "weight": 2,
+      "family": "fey",
+      "lair": "grove",
+      "matter_hook": "wine-soaked: they stagger in the soak and burn like the oil they steal",
+      "night_only": false
+    },
+    {
+      "species": "harpy_flock",
+      "weight": 2,
+      "family": "beast",
+      "lair": "cliff_ledges",
+      "matter_hook": "wind riders: a gale grounds them, smoke blinds them",
+      "night_only": false
+    },
+    {
+      "species": "bronze_sentinel",
+      "weight": 1,
+      "family": "construct",
+      "lair": "ruined_shrine",
+      "matter_hook": "metal: conducts Storm, too hot to touch at noon",
+      "night_only": false
+    },
+    {
+      "species": "vrykolakas",
+      "weight": 1,
+      "family": "undead",
+      "lair": "hillside_crypt",
+      "matter_hook": "sanctity: holy ground and salt bind it",
+      "night_only": true
+    },
+    {
+      "species": "smugglers",
+      "weight": 1.5,
+      "family": "human",
+      "lair": "coves",
+      "matter_hook": "oil and lamp smuggling: their caches burn",
+      "night_only": true
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 7,
+      "cloudy": 2,
+      "drizzle": 0.8,
+      "rain": 1.2,
+      "downpour": 0.5,
+      "storm": 0.6
+    },
+    "fog": 0.1,
+    "wind_mult": 1.0,
+    "light_tint": "#fff4dc",
+    "sky_tint": "#7ab4e4",
+    "specials": [
+      {
+        "id": "sirocco",
+        "weight": 0.5,
+        "doc": "hot dust wind from the dry side: ochre haze, everything dries, fire spreads fast"
+      },
+      {
+        "id": "summer_haze",
+        "weight": 0.8,
+        "doc": "white noon glare and heat shimmer over the terraces"
+      }
+    ],
+    "season_amplitude": 1.1
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 27,
+      "night": 14,
+      "season_swing": 9
+    },
+    "humidity": 0.4,
+    "ground_soak": 0.15,
+    "dry_rate_mult": 1.5,
+    "fire_spread_mult": 1.35,
+    "sanctity_bias": 0.05,
+    "notes": "Hot dry summers: thin red soil drains at once, resinous maquis and stored oil burn hot; winter rain is short and hard."
+  },
+  "pois": [
+    {
+      "poi": "wayshrine",
+      "weight": 3
+    },
+    {
+      "poi": "windmill",
+      "weight": 2
+    },
+    {
+      "poi": "shepherd_hut",
+      "weight": 2
+    },
+    {
+      "poi": "ruined_tower",
+      "weight": 2
+    },
+    {
+      "poi": "oracle_cave",
+      "weight": 1.5
+    },
+    {
+      "poi": "hillfort",
+      "weight": 1
+    },
+    {
+      "poi": "natural_arch",
+      "weight": 1
+    },
+    {
+      "poi": "smugglers_cove",
+      "weight": 1
+    },
+    {
+      "poi": "crypt",
+      "weight": 1.5
+    },
+    {
+      "poi": "sacrificial_altar",
+      "weight": 1
+    },
+    {
+      "poi": "execution_block",
+      "weight": 0.6
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["whitewash", "drystone"],
+      "frame": "wood",
+      "roof": "terracotta"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "tile_terracotta",
+        "weight": 7
+      },
+      {
+        "style": "vigas_flat",
+        "weight": 2
+      }
+    ],
+    "layout_bias": "terraced_slope",
+    "economy": {
+      "grain": 0.8,
+      "meat_fish": 1.0,
+      "timber": 0.5,
+      "stone": 1.3,
+      "iron": 0.5,
+      "cloth": 1.0,
+      "luxury": 1.3,
+      "extended": {
+        "olive_oil": 2.0,
+        "wine": 1.5,
+        "honey": 1.1
+      }
+    },
+    "special_buildings": ["olive_press", "wine_cellar", "hilltop_chapel", "threshing_floor"],
+    "max_tier": "city",
+    "notes": "Whitewashed cubes with terracotta roofs stacked up a slope along the terrace lines, a chapel and a cypress on the crown, the olive press by the lowest well."
+  },
+  "quirks": [
+    {
+      "id": "olive_harvest",
+      "kind": "both",
+      "doc": "Autumn harvest: nets under the trees, crowds at the press; oil is food, lamp fuel and trade, and stored oil makes a fire in a press or cellar burn hotter and longer.",
+      "systems": ["chronicle.economy", "content.flora", "matter"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "oil_yield": 1.6,
+        "oil_fire_mult": 1.4
+      }
+    },
+    {
+      "id": "terrace_steps",
+      "kind": "gameplay",
+      "doc": "The land is a staircase of 1-1.5 m dry-stone risers: carts and mounts keep to ramps and paths, a shove in a fight can drop someone off a terrace, and a high terrace is a ready firing step.",
+      "systems": ["terrain_fn", "player", "combat"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "step_m": 1.5,
+        "mount_speed_off_path": 0.6
+      }
+    },
+    {
+      "id": "cicada_noon",
+      "kind": "both",
+      "doc": "Summer noon: cicadas drown out footsteps (stealth bonus), heat drains stamina in armour, and villages empty for the siesta until late afternoon.",
+      "systems": ["weather", "player", "audio"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "noon_heat_mult": 1.3,
+        "footstep_mask": 0.5
+      }
+    }
+  ],
+  "ambience": {
+    "music": ["lute", "oud_soft", "pastoral"],
+    "day": ["cicadas", "goat_bells", "wind_in_olives", "church_bell_far"],
+    "night": ["crickets", "scops_owl", "dog_bark_far"],
+    "tags": ["sunlit", "pastoral", "ancient"]
+  },
+  "distinct_from": "Stepped dry-stone terraces of silver-green olives, black cypress spires and whitewashed terracotta villages on warm dry hills; the only biome built from terrace steps and the only Mediterranean summer land.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

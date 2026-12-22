@@ -22,6 +22,8 @@ const Craft := preload("res://world/grammar/voxel_craft.gd")
 const CraftJob := preload("res://world/grammar/voxel_craft_job.gd")
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
+const PoiPlan := preload("res://world/pois/setpieces/poi_setpiece_plan.gd")
+const PoiGrammar := preload("res://world/pois/setpieces/poi_setpiece_grammar.gd")
 const BEL_HALF := 256.0
 
 ## The proof farmstead (the hamlet lane brings the rest): on page (1, 0), beside a lane.
@@ -120,6 +122,8 @@ static func plan(design: RegionDesign) -> void:
 			_paving_last(design, rec2["own_ground"])
 	if not own.is_empty():
 		design.give_ground(own)
+	# The places of interest (cloud L pois, docs/cloud/l/POIS.md): set pieces with a story, clear of all the above.
+	PoiPlan.plan_into(design)
 	design.index_site_pads()
 
 
@@ -632,18 +636,31 @@ func prefab(part: Dictionary) -> Dictionary:
 		kl.unlock()
 		return pf
 	var t0 := Time.get_ticks_usec()
-	if src == "-":
-		src = CraftJob._sources_hash()
-	var job := CraftJob.new()
-	job.craft = Craft.new()
-	job._src_hash = src
-	job._specs = [part.duplicate(true)]
-	job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
-	job.built.resize(1)
-	job._grow(0)
+	var out := {}
+	if String(part["kind"]) == "poi":
+		# A place of interest grows from its own grammar (docs/cloud/l/POIS.md), not the craft job.
+		out = PoiGrammar.prefab(part["spec"])
+	else:
+		if src == "-":
+			src = CraftJob._sources_hash()
+		var job := CraftJob.new()
+		job.craft = Craft.new()
+		job._src_hash = src
+		job._specs = [part.duplicate(true)]
+		job.keys = [key]                     # its finished-prefab cache is keyed by this (CraftJob._grow)
+		job.built.resize(1)
+		job._grow(0)
+		out = job.built[0]
+		if not out.has("mesh") and out.has("surfaces"):
+			# A prefab from the user cache (the valley's own buildings write it) comes as surfaces, not a mesh.
+			var m := ArrayMesh.new()
+			for sf: Array in out["surfaces"]:
+				m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+				if bool(sf[1]):
+					m.surface_set_name(m.get_surface_count() - 1, "glow")
+			out["mesh"] = m
 	if grow_delay_ms > 0:
 		OS.delay_msec(grow_delay_ms)      # tests: a slow growth (test_region_sites)
-	var out: Dictionary = job.built[0]
 	_mutex.lock()
 	_src_hash = src
 	_prefabs[key] = out
@@ -1077,7 +1094,9 @@ static func part_xf(p: Dictionary) -> Transform3D:
 		# A town wall's run (SettlementCity): it faces `dir`, any way at all, stretched `sx` along the wall to meet the next.
 		var f: Vector2 = p["dir"]
 		return Transform3D(Basis(Vector3(f.y, 0.0, -f.x) * float(p.get("sx", 1.0)), Vector3.UP, Vector3(f.x, 0.0, f.y)), Vector3(pos.x, float(p["y"]), pos.y))
-	return Transform3D(Basis(Vector3.UP, float(int(p["rot"])) * PI * 0.5), Vector3(pos.x, float(p["y"]), pos.y))
+	# (A place of interest may turn freely: its part's yaw, docs/cloud/l/POIS.md.)
+	var ang := float(p["yaw"]) if p.has("yaw") else float(int(p["rot"])) * PI * 0.5
+	return Transform3D(Basis(Vector3.UP, ang), Vector3(pos.x, float(p["y"]), pos.y))
 
 
 ## A settlement building's door ramp (collision only, prefab space): from the sill down to the ground over its steps,

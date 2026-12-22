@@ -823,26 +823,44 @@ func _furnish() -> void:
 	if rich:
 		_wall(sleep_f, sleep_room, 20, 11, 37, _wardrobe, &"wardrobe", _far_from_door(sleep_f))
 		_wall(sleep_f, sleep_room, 14, 10, 11, _chest, &"chest", _far_from_door(sleep_f))
-	if not poor:
+	# content.clutter (plan.interior.clutter, absent = 1): under 0.5 a bare house, over 1.3 one that keeps everything.
+	var clutter := float(plan.interior.get("clutter", 1.0))
+	if not poor and clutter >= 0.25:
 		_wall(&"g", &"main", 16, 6, 28, _dresser, &"dresser", _near_hearth(false))
-	_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _near_hearth(false))
+	if clutter >= 0.5:
+		_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _near_hearth(false))
 	# The trade.
 	_workplace(work_room)
 	# Stores by the door, a peg rail with cloaks, a rug, lights, herbs drying.
-	_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _near_door())
+	if clutter >= 0.5:
+		_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _near_door())
 	_wall(&"g", &"main", 14, 3, 25, _pegs, &"pegs", _near_door())
-	_rug(&"g", &"main")                      # a rag rug: the poor make theirs from worn-out clothes
+	if clutter >= 0.25:
+		_rug(&"g", &"main")                      # a rag rug: the poor make theirs from worn-out clothes
 	if two and not poor:
 		_rug(&"u", &"up")
 	if rich and rng.randf() < 0.7:
 		_free_small(&"g", &"main", 20, 16, 6, _cat, &"cat")
 	# A plate shelf high on the hall wall (and a shelf of odds and ends in the chamber): over head
 	# height, so it costs no floor (a small cottage keeps its crockery up out of the way).
-	_high_shelf(&"g", &"main", _near_hearth(false))
-	if two:
+	if clutter >= 0.5:
+		_high_shelf(&"g", &"main", _near_hearth(false))
+	if clutter < 0.5:
+		pass
+	elif two:
 		_high_shelf(&"u", &"up", _far_from_door(&"u"))
 	else:
 		_high_shelf(&"g", &"main", _far_from_door(&"g"))   # and one over the beds in a one-room cottage
+	if clutter > 1.3:
+		# A house that keeps everything: crates and a barrel more along the walls, another shelf, a chest by the hearth.
+		_wall(&"g", &"main", 10, 10, 10, _crate, &"crate", _near_door())
+		_high_shelf(&"g", &"main", _near_door())
+		_wall(&"g", &"main", 14, 10, 11, _chest, &"chest", _near_hearth(false))
+		if clutter > 1.6:
+			_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _far_from_door(&"g"))
+			_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _far_from_door(&"g"))
+			if two:
+				_wall(&"u", &"up", 10, 10, 10, _crate, &"crate", _far_from_door(&"u"))
 	_lights(two)
 
 

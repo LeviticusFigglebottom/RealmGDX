@@ -146,11 +146,11 @@ var stats := {"commit_us_max": 0, "step_max": "", "blocks_live": 0, "loaded": 0,
 var _frame_bytes := 0                 # buffers uploaded this frame
 var _up_batch: Array = []             # this frame's uploads
 var _up_task := -1                    # the last frame's uploads, at work on a worker
-const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_commit"]
+const _SHOWS: Array[StringName] = [&"_step_show", &"_step_quad_show", &"_step_site_place", &"_step_site_commit"]
 const _UPLOADS: Array[StringName] = [&"_step_upload", &"_step_site_upload"]
 # Steps that end the frame's steps: reading a prefab's surface back makes the GPU wait for everything before it
-# (a stall on a real card, a copy headless), so one a frame and nothing after it.
-const _LAST: Array[StringName] = [&"_step_site_read"]
+# (a stall on a real card, a copy headless), so one a frame and nothing after it; and a page's far ground, one a frame.
+const _LAST: Array[StringName] = [&"_step_site_read", &"_step_far_ground"]
 var _frame_top := ["", 0]             # the longest step of this frame and its us
 var _unhung: Array[Node] = []         # nodes out of the tree, to be freed on a worker (_free_unhung)
 var _unhung_vals: Array = []          # big values let go (a block's tree hash, its finished task's output), dropped on a worker
@@ -165,6 +165,9 @@ var _first: Array[Vector3] = []       # this frame's places held arrivals wait a
 var _shapes := {}                     # "variant|k" -> BoxShape3D
 var _tables := {}
 var _water_mat: ShaderMaterial = null
+var water_flow: WaterFlow = null      # the river's current (RegionWater.flow_of), read by the water's mesh and voice
+var look: RegionBiomeLook = null      # each biome's ground, water and air (cloud L looks, docs/cloud/l/LOOKS.md)
+var _page_mat: ShaderMaterial = null  # the overworld's terrain material with the look path on (pages only)
 var _ring_cols := PackedColorArray()
 var _far_jobs: Array = []             # far-ground pages still at work: [task id, {node}]
 var far_ground := {}                  # Vector2i -> MeshInstance3D: every open page's far ground, once built
@@ -191,6 +194,7 @@ var far_sites := {}                   # Vector2i -> MeshInstance3D: a page's far
 var _site_far_jobs: Array = []        # pages whose stand-ins are at work: [task id, slot, page]
 var site_smoke := {}                  # Vector2i -> MultiMeshInstance3D: a page's chimney smoke
 var _site_far_started := {}           # pages whose stand-ins were asked for
+var roadside: RegionRoadside = null   # cloud L roadside (docs/cloud/l/ROADSIDE.md): milestones, signposts, graves, carts, travellers
 
 
 # ------------------------------------------------------------------ before the overworld is built
@@ -204,8 +208,15 @@ func prepare(p_bel: ValleyLandscapeBuilder, p_seed: int, p_plan: Dictionary = {}
 	design = RegionDesign.new()
 	design.settlement_facts = p_settle.get("facts", {})      # cloud F, SETTLEMENTS.md: the journey's Chronicle facts
 	design.settlement_knobs = p_settle.get("knobs", {})      # and settlement.* settings
+	design.set_meta(&"poi_knobs", p_settle.get("poi_knobs", {}))   # cloud L pois: world.poi_density, content.*
+	design.set_meta(&"poi_events", p_settle.get("poi_events", []))  # cloud L pois: Chronicle events with a place (POIS.md)
+	design.set_meta(&"poi_sites", p_settle.get("poi_sites", []))    # cloud L pois: Chronicle get_sites rows (POIS.md)
 	design.setup(bel, seed_val, p_plan, use_native)
+	look = RegionBiomeLook.new()        # cloud L looks: palette now, ground map on workers
+	look.start(design)
 	open_pages = design.open_pages()
+	roadside = RegionRoadside.new()
+	roadside.setup(design, seed_val, p_settle.get("roadside", {}))
 	stats["design_ms"] = design.setup_ms
 	for rec: Dictionary in design.settlement_recs:      # where each settlement stands, for whoever photographs them
 		print("region settlement %s \"%s\" at (%.0f, %.0f): %s, %s round %s, %d buildings, %s, %s" % [rec["hamlet_id"],
@@ -246,6 +257,10 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 	M.ensure_tables()
 	_tables = {"top": M._top, "strata": M._strata, "earth": M._earth, "wet": M._wet, "kind": M._kind, "cls": M._class}
 	_water_mat = VoxelOverworld.water_material(ValleyLandscapeBuilder.WATER_LEVEL)
+	water_flow = Water.flow_of(design)
+	if visuals and look != null:          # cloud L looks: the pages' own ground and water materials
+		_page_mat = look.page_material(overworld.terrain_material())
+		_water_mat = look.water_material(_water_mat)
 	for hx in VoxelOverworld.RING_COLS:
 		_ring_cols.append(Color(hx).srgb_to_linear())
 	for p in open_pages:
@@ -269,8 +284,10 @@ func start(p_world: Node, p_overworld: VoxelOverworld, p_visuals: bool) -> void:
 				pg.quads.append(q)
 				_quads.append(q)
 	_build_outer_walls()
+	overworld.bank.start_region(design, overworld.material() if visuals else null, overworld.glow_material() if visuals else null)    # biome flora (FLORA.md)
 	if visuals:
 		_start_far_ground()
+		_start_bel_reach()
 	_assign_sites()
 	sites_kit.drop_meshes = merge_sites
 	sites_kit.shared_shapes = true
@@ -287,6 +304,16 @@ func ground_y(x: float, z: float) -> float:
 	var f := page_field(x, z)
 	var y := f.height_at(x, z) if f != null else design.sample_height(x, z)
 	return maxf(y, design.deck_y_at(x, z))
+
+
+## The surface of the region's water in Belorgard's own upper channel over a point (RegionDesign.bel_reach), or -INF
+## where its mesh draws none: the same rule the mesh is made by (RegionWater.reach_top), by world position.
+func reach_water_y(x: float, z: float) -> float:
+	if design.bel_reach.is_empty() or not (design.bel_reach["rect"] as Rect2).has_point(Vector2(x, z)):
+		return -INF
+	var f: VoxelTerrainField = bel.voxel_field
+	var w := Water.reach_top(design, f, int(floor((x - f.x0) * 2.0)), int(floor((z - f.z0) * 2.0)))
+	return w if w > -999.0 else -INF
 
 
 ## The river's surface over a point, or -INF where there is no water. The level is the place's own (the river comes
@@ -379,6 +406,8 @@ static func _nearest_in(rects: Array, x: float, z: float, inset: float) -> Vecto
 
 
 func _exit_tree() -> void:
+	if look != null:                      # cloud L looks: join the ground map's workers
+		look.wait()
 	for gj: Array in _grow:
 		_CraftJob.serve_growth(gj[0], false)
 		WorkerThreadPool.wait_for_task_completion(gj[0])
@@ -410,6 +439,12 @@ func _exit_tree() -> void:
 		if pg.task >= 0:
 			WorkerThreadPool.wait_for_task_completion(pg.task)
 			pg.task = -1
+	if _home_far_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_home_far_task)
+		_home_far_task = -1
+	if _home_far_slot.has("node"):
+		(_home_far_slot["node"] as Node).free()
+		_home_far_slot.clear()
 	for job: Array in _far_jobs + _site_far_jobs:
 		WorkerThreadPool.wait_for_task_completion(job[0])
 		for nk: String in ["node", "smoke"]:
@@ -439,6 +474,8 @@ func _exit_tree() -> void:
 		for body in b.bodies:
 			if is_instance_valid(body) and body.get_parent() == null:
 				body.free()
+	if overworld != null and is_instance_valid(overworld) and overworld.bank != null and overworld.bank.region != null:
+		overworld.bank.region.call(&"let_go")          # after the blocks above, which wait for the variants they draw
 
 
 func _process(_dt: float) -> void:
@@ -768,7 +805,7 @@ func _block_task(b: Block) -> void:
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
 	var ko := RegionSites.keep_outs(design.sites, b.rect)    # flora and cover keep off every site that reaches the block
 	gen.keep_rects = ko[0]
-	gen.keep_clear = ko[1]
+	gen.keep_clear = ko[1] + (roadside.keep_clear(b.rect) if roadside != null else [])
 	var mark := {}
 	var t := Time.get_ticks_usec()
 	var ups: Array = []
@@ -791,6 +828,9 @@ func _block_task(b: Block) -> void:
 		_cover(gen, tiles, root, b, ups)
 		mark["cover"] = (Time.get_ticks_usec() - t) / 1000.0
 	gen.free()
+	t = Time.get_ticks_usec()
+	_roadside(b, root)
+	mark["roadside"] = (Time.get_ticks_usec() - t) / 1000.0
 	# The root goes into the tree empty and its children follow a few at a time (_step_show_kids): entering the tree
 	# makes each node's rendering instance on the main thread, so one step must not take a block's hundreds at once.
 	var kids := root.get_children()
@@ -893,6 +933,20 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		if _pack_task < 0 and Time.get_ticks_msec() - _packed_at > PACK_EVERY_MS:
 			_packed_at = Time.get_ticks_msec()
 			_pack_task = WorkerThreadPool.add_task(sites_kit.pack_idle.bind(PACK_IDLE_MS), false, "region pack surfaces")
+
+
+## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root (shown with the
+## block's other children), its body added in the block's commit (_plan_commit).
+func _roadside(b: Block, root: Node3D) -> void:
+	if roadside == null:
+		return
+	var f := b.page.field
+	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
+		overworld.material() if visuals else null, overworld.glow_material() if visuals else null)
+	if res.is_empty():
+		return
+	root.add_child(res["node"] as Node3D)
+	b.out["roadside_body"] = res["body"]
 
 
 ## How much a site is needed now: -1 when its block holds an arrival, else the distance from its footprint to the
@@ -1207,7 +1261,7 @@ func _assign_sites() -> void:
 
 
 func _field_dict(f: RegionPageField) -> Dictionary:
-	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0}
+	return {"tiles_h": f.tiles_h, "tiles_r": f.tiles_r, "tiles_m": f.tiles_m, "border": f.border, "x0": f.x0, "z0": f.z0, "lip": f.lip}
 
 
 func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3, ups: Variant = null) -> MeshInstance3D:
@@ -1220,7 +1274,7 @@ func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3
 
 
 func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
-	var mat := overworld.terrain_material()
+	var mat: Material = _page_mat if _page_mat != null else overworld.terrain_material()
 	var flat := PackedInt32Array()
 	var batch := Kit.Batch.new()
 	var steep := false
@@ -1253,7 +1307,11 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 			batch.add_arrays(arrays, Transform3D.IDENTITY)
 	var gm: MeshInstance3D = null
 	if not flat.is_empty():
-		gm = _mesh_node((f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat) as Array)[0], mat, "Ground", Vector3.ZERO, ups)
+		var res2: Array = f.native.call(&"mesh_tiles", _field_dict(f), _tables, flat)
+		gm = MeshInstance3D.new()
+		gm.name = "Ground"
+		pend_mesh(gm, [_packed(res2[0] as Array, mat, b.rect, float(res2[1]), float(res2[2]))], ups)
+		gm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(gm)
 	elif not batch.is_empty():
 		gm = MeshInstance3D.new()
@@ -1268,10 +1326,43 @@ func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3
 		b.relief.append({"mi": gm, "half": RegionGrid.BLOCK_M * 0.5, "centre": Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)})
 
 
+const PACK_M := 65535.0 / 256.0        # a packed ground's box: 16-bit positions in it are exactly 1/256 m apart
+
+
+## A block's ground in the renderer's packed format (8 bytes a position, 4 a UV: a third less memory, and ground is most of
+## what the country holds). The packed positions are steps of the mesh's own box: two corners stretch it to PACK_M from a
+## whole metre, so every cell (0.25 m) stays exactly where it was and two blocks still meet without a crack.
+## [arrays, material, false, the box it is culled by].
+static func _packed(a: Array, mat: Material, rect: Rect2, lo: float, hi: float) -> Array:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	if v.is_empty() or hi - lo > PACK_M - 2.0:
+		return [a, mat]
+	var org := Vector3(floorf(rect.position.x), floorf(lo) - 1.0, floorf(rect.position.y))
+	var n := v.size()
+	var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for p: Vector3 in [org, org + Vector3.ONE * PACK_M]:
+		v.append(p)
+		nr.append(Vector3.UP)
+		c.append(Color.WHITE)
+		uv.append(Vector2.ZERO)
+	ix.append(n)
+	ix.append(n + 1)
+	ix.append(n)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = nr
+	a[Mesh.ARRAY_COLOR] = c
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_INDEX] = ix
+	return [a, mat, false, AABB(Vector3(rect.position.x, lo, rect.position.y), Vector3(rect.size.x, maxf(hi - lo, 0.1), rect.size.y))]
+
+
 func _water_mesh(f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
 	var batch := Kit.Batch.new()
 	for t in tiles:
-		var a := Water.tile(f, t)
+		var a := Water.tile(f, t, water_flow)
 		if not a.is_empty():
 			batch.add_arrays(a, Transform3D.IDENTITY)
 	if batch.is_empty():
@@ -1428,14 +1519,14 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	for key: String in buckets:
 		var vname := key.get_slice("|", 2)
 		var list: Array = buckets[key]
-		var is_tree := vname in Bank.TREES
+		var is_tree := overworld.bank.is_tree(vname)
 		var sc := Bank.TREE_SCALE if is_tree else 1.0
 		for xf: Transform3D in list:
 			var tk := int((xf.origin.z - b.rect.position.y) / FLORA_BODY_M) * 4 + int((xf.origin.x - b.rect.position.x) / FLORA_BODY_M)
 			if not boxes.has(tk):
 				boxes[tk] = []
 			var rot := xf.basis.orthonormalized()
-			var bl: Array = overworld.bank.boxes.get(vname, [])
+			var bl: Array = overworld.bank.boxes_for(vname)
 			for k in bl.size():
 				(boxes[tk] as Array).append(["%s|%d" % [vname, k], (bl[k][1] as Vector3) * sc, Transform3D(rot, xf * (bl[k][0] as Vector3))])
 		if not visuals:
@@ -1447,8 +1538,11 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 				for xf2: Transform3D in list:
 					(under_n[vname] as Array).append(Transform3D(xf2.basis, xf2.origin - centre))
 				continue
+			var garr := overworld.bank.glow_arrays_of(vname)
 			for xf2: Transform3D in list:
-				under.add_arrays(overworld.bank.arrays[vname] as Array, xf2)
+				under.add_arrays(overworld.bank.arrays_of(vname), xf2)
+				if not garr.is_empty():
+					under.add_arrays(garr, xf2, true)
 			continue
 		if not hash.has(vname):
 			hash[vname] = {}
@@ -1459,18 +1553,18 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 				hash[vname][hk] = []
 			(hash[vname][hk] as Array).append(xf3)
 			rel.append(Transform3D(xf3.basis, xf3.origin - centre))
-		var near := _mmi(root, vname, overworld.bank.meshes[vname] as Mesh, rel, [], ups)
+		var near := _mmi(root, vname, overworld.bank.mesh_of(vname), rel, [], ups)
 		near.position = centre
 		near.visibility_range_end = VoxelOverworld.TREE_NEAR_M
 		if not far_trees_256:               # else the page's quads draw the far trees (_quad_task)
-			var far := _mmi(root, vname + "_far", overworld.bank.meshes[vname + Bank.FAR_SUFFIX] as Mesh, rel, [], ups)
+			var far := _mmi(root, vname + "_far", overworld.bank.far_mesh_of(vname), rel, [], ups)
 			far.position = centre
 			far.visibility_range_begin = VoxelOverworld.TREE_NEAR_M
 	# Undergrowth as instances: the same few shapes over and over, a MultiMesh per variant (2 or 3 a block, so 1 to 2
 	# more draws a block than the merged mesh, for about half a page's video memory).
 	var inst := 0
 	for vname2: String in under_n:
-		var um := _mmi(root, "Under_" + vname2, overworld.bank.meshes[vname2] as Mesh, under_n[vname2] as Array, [], ups)
+		var um := _mmi(root, "Under_" + vname2, overworld.bank.mesh_of(vname2), under_n[vname2] as Array, [], ups)
 		um.position = centre
 		um.visibility_range_end = VoxelOverworld.UNDER_RANGE_M + VoxelOverworld.REGION_M * 0.71
 		um.visibility_range_end_margin = 12.0
@@ -1567,6 +1661,26 @@ func _start_far_ground() -> void:
 	for p: Vector2i in order:
 		_far_todo.append([p, mat])
 	_far_dispatch()
+	_home_far_task = WorkerThreadPool.add_task(_home_far_ground.bind(mat), false, "Belorgard's far ground")
+
+
+## The river through Belorgard's own upper channel, which is a dry bed in its frozen cells: one water mesh from its
+## border down to its falls (RegionDesign.bel_reach, RegionWater.reach), built once with the valley. Belorgard's
+## cells are read, not changed.
+func _start_bel_reach() -> void:
+	var arrays := Water.reach(design, bel.voxel_field, WaterFlow.belorgard(bel))
+	if arrays.is_empty():
+		return
+	add_child(_mesh_node(arrays, _water_mat, "BelorgardUpperRiver", Vector3.ZERO))
+
+
+func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
+	var t0 := Time.get_ticks_usec()
+	var arrays := far_ground_arrays(design, p, _ring_cols, look)
+	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
+	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
+	slot["node"] = mi
 
 
 ## A few pages at a time: the pool's low-priority slots (a third of its threads) are where the engine's own threaded loads
@@ -1580,13 +1694,93 @@ func _far_dispatch() -> void:
 		_far_jobs.append([WorkerThreadPool.add_task(_far_ground_task.bind(next[0], slot, next[1]), false, "region far ground"), slot, next[0]])
 
 
-func _far_ground_task(p: Vector2i, slot: Dictionary, mat: Material) -> void:
-	var t0 := Time.get_ticks_usec()
-	var arrays := far_ground_arrays(design, p, _ring_cols)
-	var mi := _mesh_node(arrays, mat, "FarGround_%d_%d" % [p.x, p.y], Vector3.ZERO)
-	slot["verts"] = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-	slot["ms"] = (Time.get_ticks_usec() - t0) / 1000.0
-	slot["node"] = mi
+## Belorgard's own far ground. Seen from another page its terrain tiles past 416 m are not drawn
+## (VoxelOverworld._cull_from_outside), and nothing stood in for them: from the hills the valley's heart was a hole down
+## to the sky's green floor. Drawn only while the overworld has its tiles culled; the town itself stays drawn.
+var _home_far_task := -1
+var _home_far_slot := {}
+var home_far: MeshInstance3D = null
+
+
+func _home_far_ground(mat: Material) -> void:
+	_home_far_slot["node"] = _mesh_node(home_far_arrays(bel, _ring_cols), mat, "FarGround_home", Vector3.ZERO)
+
+
+## As far_ground_arrays, from Belorgard's frozen cells: FAR_CELL cells under the lowest cell each covers, a side down each
+## step, and a skirt round the border so that it meets the pages' far ground without a crack.
+static func home_far_arrays(b: ValleyLandscapeBuilder, cols: PackedColorArray) -> Array:
+	var f: F = b.voxel_field
+	var K := int(RegionDesign.HALF_B * 2.0 / FAR_CELL)
+	var top := PackedInt32Array()
+	top.resize(K * K)
+	var col := PackedColorArray()
+	col.resize(K * K)
+	var wood := Color(FAR_WOOD).srgb_to_linear()
+	var water := Color(FAR_WATER).srgb_to_linear()
+	var road := Color(FAR_ROAD).srgb_to_linear()
+	var half_c := FAR_CELL * 0.5
+	for j in K:
+		for i in K:
+			var cx := -RegionDesign.HALF_B + (float(i) + 0.5) * FAR_CELL
+			var cz := -RegionDesign.HALF_B + (float(j) + 0.5) * FAR_CELL
+			var hr := f.height_range(cx, cz, half_c, half_c)
+			top[j * K + i] = int(floor((hr.x - FAR_SINK) / FAR_STEP))
+			var c := VoxelOverworld._ring_colour(int(round((hr.x + hr.y) * 0.5 / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, Color(0, 0, 0), 0.0)
+			c = c.lerp(wood, clampf(float(b.sample_biome(cx, cz)["forest_weight"]), 0.0, 1.0) * 0.85)
+			var rd := f.road_edge_at(cx, cz)
+			if rd < half_c:
+				c = c.lerp(road, clampf((half_c - rd) / FAR_CELL, 0.0, 1.0) * 0.9)
+			var edge := f.river_edge_at(cx, cz)
+			if edge < half_c:
+				c = c.lerp(water, clampf((half_c - edge) / FAR_CELL, 0.0, 1.0))
+			col[j * K + i] = c
+	var v := PackedVector3Array()
+	var nr := PackedVector3Array()
+	var cl := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var kind := Vector2(0, 2)
+	var lean := VoxelOverworld.RING_LEAN
+	var dirs: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
+	for j in K:
+		for i in K:
+			var y := float(top[j * K + i]) * FAR_STEP
+			var x0 := -RegionDesign.HALF_B + float(i) * FAR_CELL
+			var z0 := -RegionDesign.HALF_B + float(j) * FAR_CELL
+			var x1 := x0 + FAR_CELL
+			var z1 := z0 + FAR_CELL
+			var c2 := col[j * K + i]
+			var quads: Array = [[PackedVector3Array([Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1)]), Vector3.UP, c2]]
+			for s4 in 4:
+				var ni := i + dirs[s4].x
+				var nj := j + dirs[s4].y
+				var out := ni < 0 or nj < 0 or ni >= K or nj >= K
+				var yb := y - 16.0 if out else float(top[nj * K + ni]) * FAR_STEP      # the skirt; else the lower neighbour
+				if yb >= y:
+					continue
+				var pts: PackedVector3Array
+				match s4:
+					0: pts = PackedVector3Array([Vector3(x0, y, z0), Vector3(x0, y, z1), Vector3(x0, yb, z1), Vector3(x0, yb, z0)])
+					1: pts = PackedVector3Array([Vector3(x1, y, z1), Vector3(x1, y, z0), Vector3(x1, yb, z0), Vector3(x1, yb, z1)])
+					2: pts = PackedVector3Array([Vector3(x1, y, z0), Vector3(x0, y, z0), Vector3(x0, yb, z0), Vector3(x1, yb, z0)])
+					_: pts = PackedVector3Array([Vector3(x0, y, z1), Vector3(x1, y, z1), Vector3(x1, yb, z1), Vector3(x0, yb, z1)])
+				quads.append([pts, (Vector3.UP + Vector3(dirs[s4].x, 0, dirs[s4].y) * lean).normalized(), c2 * 0.985])
+			for q2: Array in quads:
+				var b0 := v.size()
+				v.append_array(q2[0])
+				for _k in 4:
+					nr.append(q2[1])
+					cl.append(q2[2])
+					uv.append(kind)
+				ix.append_array(PackedInt32Array([b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = nr
+	arrays[Mesh.ARRAY_COLOR] = cl
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_INDEX] = ix
+	return arrays
 
 
 ## True when every open page's far ground is in the tree.
@@ -1601,7 +1795,7 @@ func far_ready() -> bool:
 ## road crosses), then rounded down to a terrace: it never stands above the ground a live block draws there, so the two
 ## can be drawn together. No haze is baked in: a player can stand on this ground, so its haze is the engine's fog,
 ## which is measured from each camera.
-static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray) -> Array:
+static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArray, look: RegionBiomeLook = null) -> Array:
 	var K := int(RegionGrid.PAGE_M / FAR_CELL)
 	var r := RegionGrid.page_rect(p)
 	var ext := d.extent()
@@ -1638,12 +1832,37 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 	var water := Color(FAR_WATER).srgb_to_linear()
 	var road := Color(FAR_ROAD).srgb_to_linear()
 	var haze := Color(0, 0, 0)
+	# The lowest pad that reaches each cell, laid pad by pad: a page asked every pad of the country for every cell (a town has
+	# hundreds), 13 s of a worker a page, and the game's own loads stood behind that in the pool.
+	var pad_lo := PackedFloat64Array()
+	pad_lo.resize(W * W)
+	pad_lo.fill(INF)
+	for pd in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+		var reach := RegionSites.pad_reach(d.site_pads, pd)
+		var px := d.site_pads[pd]
+		var pz := d.site_pads[pd + 1]
+		var rx := reach.x + half_c
+		var rz := reach.y + half_c
+		var ia := maxi(int(floor((px - rx - x00) / FAR_CELL - 0.5)), 0)
+		var ib := mini(int(ceil((px + rx - x00) / FAR_CELL - 0.5)), W - 1)
+		var ja := maxi(int(floor((pz - rz - z00) / FAR_CELL - 0.5)), 0)
+		var jb := mini(int(ceil((pz + rz - z00) / FAR_CELL - 0.5)), W - 1)
+		for pj in range(ja, jb + 1):
+			if absf(z00 + (float(pj) + 0.5) * FAR_CELL - pz) >= rz:
+				continue
+			for pi in range(ia, ib + 1):
+				if absf(x00 + (float(pi) + 0.5) * FAR_CELL - px) < rx:
+					pad_lo[pj * W + pi] = minf(pad_lo[pj * W + pi], d.site_pads[pd + 3] - 0.5)
 	var nv := PackedFloat64Array()
 	nv.resize(RegionDesign.O_N)
 	for j in W:
 		for i in W:
 			var cx := x00 + (float(i) + 0.5) * FAR_CELL
 			var cz := z00 + (float(j) + 0.5) * FAR_CELL
+			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B and d.bel != null and d.bel.voxel_field != null:
+				# Belorgard's own far ground (home_far_arrays): this page draws the side down to it.
+				top[j * W + i] = int(floor((d.bel.voxel_field.height_range(cx, cz, half_c, half_c).x - FAR_SINK) / FAR_STEP))
+				continue
 			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B or cx < ext.position.x or cz < ext.position.y or cx > ext.end.x or cz > ext.end.y:
 				top[j * W + i] = -9999
 				continue
@@ -1669,15 +1888,14 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			if road_d < FAR_CELL * 0.75 + 6.0:
 				lo = minf(lo, bed - 2.0)
 			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
-			for pd: int in RegionPageField.pads_near(d.pad_cells, cx - half_c, cz - half_c, cx + half_c, cz + half_c):
-				var reach := RegionSites.pad_reach(d.site_pads, pd)
-				if absf(cx - d.site_pads[pd]) < reach.x + half_c and absf(cz - d.site_pads[pd + 1]) < reach.y + half_c:
-					lo = minf(lo, d.site_pads[pd + 3] - 0.5)
+			lo = minf(lo, pad_lo[j * W + i])
 			top[j * W + i] = int(floor((lo - FAR_SINK) / FAR_STEP))
 			if not inside:
 				continue
 			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
 			c = c.lerp(wood, clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0) * 0.85)
+			if look != null:                  # cloud L looks: the biomes' hue at distance
+				c = look.far_tint(c, cx, cz, mid, mid > 140.0)
 			if road_d < half_c:
 				c = c.lerp(road, clampf((half_c - road_d) / FAR_CELL, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6))
 			var edge := nv[RegionDesign.O_EDGE]
@@ -1740,6 +1958,16 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 ## Far ground that is done goes into the tree (one page a frame), and the quads of far trees follow the players as
 ## the blocks do: the nearest wanted quad is built on a worker, one at a time; one beyond reach is let go.
 func _want_far(focus: Array[Vector3]) -> void:
+	if _home_far_task >= 0 and WorkerThreadPool.is_task_completed(_home_far_task):
+		WorkerThreadPool.wait_for_task_completion(_home_far_task)
+		_home_far_task = -1
+		_misc_steps.append(func() -> void:
+			home_far = _home_far_slot["node"]
+			_home_far_slot.clear()
+			home_far.visible = false
+			add_child(home_far))
+	if home_far != null and home_far.visible != overworld.outside_culled():
+		home_far.visible = overworld.outside_culled()
 	for k in _far_jobs.size():
 		var job: Array = _far_jobs[k]
 		if WorkerThreadPool.is_task_completed(job[0]):
@@ -1917,13 +2145,14 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		var br := Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M))
 		var ko := RegionSites.keep_outs(design.sites, br)    # as the block's own task: no tree on a site
 		gen.keep_rects = ko[0]
-		gen.keep_clear = ko[1]
+		gen.keep_clear = ko[1] + (roadside.keep_clear(br) if roadside != null else [])    # and off the roadside props
 		gen.scatter_flora(buckets, br)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)
-			if not (vname in Bank.TREES):
+			if not overworld.bank.is_tree(vname):
 				continue
+			vname = overworld.bank.far_key(vname)      # look-alikes share one far mesh (FLORA.md: draw calls)
 			if not per.has(vname):
 				per[vname] = [[], [], [], []]
 			(per[vname][bi] as Array).append_array(buckets[key] as Array)
@@ -1936,8 +2165,8 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 	var ups: Array = []
 	q.out["uploads"] = ups
 	for vname2: String in names:
-		var mesh: Mesh = overworld.bank.meshes[vname2 + Bank.FAR_SUFFIX]
-		var mb: AABB = _far_boxes[vname2]
+		var mesh: Mesh = overworld.bank.far_mesh_of(vname2)
+		var mb: AABB = _far_boxes[vname2] if _far_boxes.has(vname2) else mesh.get_aabb()
 		var boxes: Array = []
 		var all: Array = []
 		var whole := AABB()
@@ -2018,6 +2247,10 @@ func _plan_commit(b: Block) -> void:
 			for k in range(0, part.size(), SHAPES_PER_STEP):
 				b.steps.append(_step_flora_shapes.bind(body, part, k))
 			b.steps.append(_step_add_body.bind(b, body))
+	if b.out.get("roadside_body") is StaticBody3D:     # cloud L roadside: its props' body, as a flora body
+		var rb: StaticBody3D = b.out["roadside_body"]
+		made.append(rb)
+		b.steps.append(_step_add_body.bind(b, rb))
 	for bg: Dictionary in _decks_of(b):
 		b.steps.append(_step_deck_body.bind(b, bg))
 	for up: Array in b.out.get("uploads", []):
@@ -2123,8 +2356,11 @@ static func upload(up: Array) -> void:
 	if up[0] is MeshInstance3D:
 		var mesh := ArrayMesh.new()
 		for sf: Array in up[1]:
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array)
+			var pack := sf.size() > 3              # _packed
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf[0] as Array, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if pack else 0)
 			mesh.surface_set_material(mesh.get_surface_count() - 1, sf[1] as Material)
+			if pack:
+				mesh.custom_aabb = sf[3]
 		(up[0] as MeshInstance3D).mesh = mesh
 	elif up[0] is ArrayMesh:
 		# A building variant's shared mesh (RegionSites._instance_layer): filled by the first site that brings it.

@@ -1660,6 +1660,49 @@ static func _build_palisade(st: _BuildState) -> void:
 		st.cutaway_y = 48
 		return
 
+	if st.plan.variant == &"road":
+		# A town's gate on a high road (SettlementTown's rings): 3.5 m between the posts and 3.6 m under the beam, so a
+		# rider and a loaded wain pass; the leaves stand open against the stockade, a watch brattice sits on the beam.
+		const LO := 36
+		const HI := 92
+		const BEAM := 58
+		st.place_op(&"palisade_wall", Vector3i(16, 0, 54), {facing = Vector3i(0, 0, 1), half_w = 15, height = 42, stake_mode = false})
+		st.place_op(&"palisade_wall", Vector3i(112, 0, 54), {facing = Vector3i(0, 0, 1), half_w = 15, height = 42, stake_mode = false})
+		for px: int in [LO - 6, HI]:
+			st.fill_timber_box(Vector3i(px, -4, 50), Vector3i(px + 6, BEAM + 30, 58), true, bark_g)
+			for hy: int in [14, 40, 72]:
+				st.fill_box_g(Vector3i(px, hy, 59), Vector3i(px + 6, hy + 1, 59), &"iron", 0)      # theme-lint: ok (palette group id, as the pieces beside it)
+			# A raking strut inside, foot out from the wall.
+			for k in 24:
+				st.fill_timber_box(Vector3i(px + 2, k, 26 + k), Vector3i(px + 4, k + 3, 27 + k), true, tim_g)
+		st.fill_timber_box(Vector3i(LO - 8, BEAM, 50), Vector3i(HI + 8, BEAM + 5, 58), false, bark_g)
+		# Knee braces under the beam, clear of a rider's head in the middle.
+		for k2 in 12:
+			st.fill_timber_box(Vector3i(LO + 1 + k2, BEAM - 12 + k2, 52), Vector3i(LO + 3 + k2, BEAM - 9 + k2, 56), true, tim_g)
+			st.fill_timber_box(Vector3i(HI - 3 - k2, BEAM - 12 + k2, 52), Vector3i(HI - 1 - k2, BEAM - 9 + k2, 56), true, tim_g)
+		# The brattice: a boarded breast with a gap to look through, and a little shingled roof over it.
+		st.fill_timber_box(Vector3i(LO, BEAM + 6, 56), Vector3i(HI, BEAM + 15, 57), true, plk_g)
+		st.fill_timber_box(Vector3i(LO - 8, BEAM + 31, 50), Vector3i(HI + 8, BEAM + 33, 58), false, bark_g)
+		for r in 9:
+			st.fill_box_g(Vector3i(LO - 10, BEAM + 33 + r, 44 + r), Vector3i(HI + 10, BEAM + 34 + r, 45 + r), plk_g, -1)
+			st.fill_box_g(Vector3i(LO - 10, BEAM + 33 + r, 63 - r), Vector3i(HI + 10, BEAM + 34 + r, 64 - r), plk_g, -1)
+		st.fill_box_g(Vector3i(LO - 10, BEAM + 42, 53), Vector3i(HI + 10, BEAM + 43, 55), plk_g, -1)
+		# The leaves, folded right back flat along the stockade: a road may cross the gate slantwise, and a leaf left
+		# standing inward stopped a rider.
+		for lx: int in [LO - 32, HI + 7]:
+			st.fill_timber_box(Vector3i(lx, 1, 46), Vector3i(lx + 25, 46, 47), true, plk_g)
+			for hy2: int in [8, 36]:
+				st.fill_box_g(Vector3i(lx, hy2, 45), Vector3i(lx + 25, hy2 + 1, 45), &"iron", 0)      # theme-lint: ok (palette group id, as the pieces beside it)
+		wall_banner(st, LO - 3, 46, 59, 3, 18, st.mats.ribbon, &"gold")      # theme-lint: ok (palette group id, as the pieces beside it)
+		wall_banner(st, HI + 3, 46, 59, 3, 18, st.mats.ribbon, &"gold")      # theme-lint: ok (palette group id, as the pieces beside it)
+		st.add_light(Vector3(st.wp(LO + 4, 40, 62)), &"FIRE", 1.4, 6.5)
+		st.door_world_pos = st.wp(64, 0, 56)
+		st.anchors[&"gate_north"] = st.wp(64, 0, 36)
+		st.anchors[&"gate_south"] = st.wp(64, 0, 96)
+		st.floors = [{id = &"ground", name = &"gate_passage", y = st.origin.y, rect = Rect2i(st.origin.x + LO, st.origin.z + 28, HI - LO, 60), rooms = [&"gate_passage"]}]
+		st.add_slot(&"work", &"palisade_gate_guard", st.wp(LO + 8, 0, 34), &"ground", &"gate_passage", Vector3i(0, 0, 1))
+		st.cutaway_y = 48
+		return
 	if st.plan.variant == &"town":
 		# The gate a road runs through (SettlementCity): two log towers, a way a rider and a laden cart pass, a walk over it.
 		st.paint_path(41, 4, 87, st.lot.z - 2)

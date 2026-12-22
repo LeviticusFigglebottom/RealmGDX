@@ -1,0 +1,25 @@
+{
+ "format": "realm-lands-poi-index",
+ "schema_version": 1,
+ "doc": "The set-piece kinds of the region's places of interest, one file each (docs/cloud/l/POIS.md); round two adds waystation, mass_grave and pilgrim_cairn (registry site roles waystation; burial, mass_grave, plague_pit; landmark).",
+ "kinds": [
+  "watchtower",
+  "roadside_shrine",
+  "standing_stones",
+  "battlefield",
+  "outlying_farm",
+  "woodcutter_camp",
+  "hunting_lodge",
+  "bandit_camp",
+  "mine_entrance",
+  "hermit_hut",
+  "wizards_ruin",
+  "shipwreck",
+  "monster_nest",
+  "old_bridge",
+  "border_post",
+  "waystation",
+  "mass_grave",
+  "pilgrim_cairn"
+ ]
+}
