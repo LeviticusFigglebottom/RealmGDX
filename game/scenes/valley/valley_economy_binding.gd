@@ -362,6 +362,7 @@ func after_world_ready() -> void:
 	ValleyFamily.of(host).build(host.get("world") as ValleyWorld)  # lane N family: courtship, the heir, pets, dice, the barrel
 	ValleyWeave.of(host).build(host.get("world") as ValleyWorld)  # lane N weave: the family at home, remarks, work as exertion
 	ValleyRest.of(host)  # lane N time: the wait key (rest_wait) and the Flagon asks before a room
+	ValleyBandView.of(host)  # lane N review: the band in words, aside from the one met, no follower's E in a fight
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
@@ -451,11 +452,17 @@ func _on_combat_hit(hit: Dictionary) -> void:
 			action = "heavy_hit"
 	var tk := String(hit.get("target_kind", ""))
 	var target_kind := "training_dummy" if tk == "dummy" else ("sparring_partner" if (tk == "duelist" or bool(hit.get("spar_yielded", false))) else "live_foe")
-	last_skill_use = record_use(slot, weapon_id, action, target_kind)
+	# Play review 24 (lane N fights): the foe and the game day bound the gain (WeaponSkills._bound_live_gain).
+	var day := int(session._current_chronicle_tick()) / 1440 if session.has_method(&"_current_chronicle_tick") else -1
+	var bound := {"target_id": String(hit.get("target_id", ""))}
+	if day >= 0:
+		bound["day"] = day
+	last_skill_use = record_use(slot, weapon_id, action, target_kind, bound)
 
 
 ## One weapon-skill use for `slot` (falls back to the weapon's family when the item table does not know its id).
-func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe") -> Dictionary:
+## `bound`: WeaponSkills' optional target_id and day (one fight is not three levels).
+func record_use(slot: int, weapon_id: String, action: String, target_kind: String = "live_foe", bound: Dictionary = {}) -> Dictionary:
 	if session == null or session.progression == null:
 		return {"ok": false, "error": "no progression"}
 	var ws := session.progression.weapon_skills
@@ -463,7 +470,7 @@ func record_use(slot: int, weapon_id: String, action: String, target_kind: Strin
 	if ws.resolve_skill_family(key) == "":
 		var fb: Dictionary = WeaponLoadoutController.FALLBACK_WEAPONS.get(weapon_id, {})
 		key = String(fb.get("family", "blade"))
-	var res := ws.record_combat_use(slot, key, action, {"target_kind": target_kind})
+	var res := ws.record_combat_use(slot, key, action, bound.merged({"target_kind": target_kind}))
 	res["weapon"] = weapon_id
 	res["action_kind"] = action
 	return res

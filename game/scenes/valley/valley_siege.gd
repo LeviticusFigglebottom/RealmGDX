@@ -241,6 +241,7 @@ func tick(dt: float) -> void:
 		_acc = 0.0
 		_sync_props()
 		_sync_prompt()
+		ValleySiegeLook.of(host).step()   # lane N item 26: the town looks and acts besieged (bunting, stalls, people, watch)
 
 
 ## The Chronicle's word on the town: begun, going on, lifted.

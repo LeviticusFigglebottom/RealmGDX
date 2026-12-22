@@ -253,6 +253,7 @@ func update_town_pressure() -> Dictionary:
 			break
 	if row.is_empty():
 		return {}
+	row = ValleySiegeLook.row_for(session, row)   # lane N item 26: the walked town's siege (a forced one too) is felt
 	var at_war := false
 	var owner := int(row.get("owner", 0))
 	if owner != 0:
@@ -267,7 +268,7 @@ func update_town_pressure() -> Dictionary:
 		row["story_mood"] = se.mood
 	var tp := TownPressure.from_settlement(row, at_war)
 	store.town_pressure = int(tp.value)
-	store.town_reasons = (tp.reasons as Array).duplicate()
+	store.town_reasons = ValleySiegeLook.reasons_for(session, (tp.reasons as Array).duplicate())   # + siege_shut: keepers in
 	_update_town_story(int(row.get("id", sid)), row, at_war, tp)
 	return tp
 

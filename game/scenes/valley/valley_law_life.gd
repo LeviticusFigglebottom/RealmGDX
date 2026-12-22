@@ -144,7 +144,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	match String(t.get("what", "")):
 		"cell":
-			return "[@interact] The lock-up door"
+			return "[@interact] Call the guard at the lock-up door"   # lane N cards (review item 30): say what E does
 		"court":
 			return "[@interact] Go before the assize"
 		"fence":
@@ -237,6 +237,7 @@ func open_cell(lv: Node) -> Dictionary:
 func open_court(lv: Node) -> Dictionary:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
+	lw.charge_known(slot)            # play review item 18: the court hears what the town can put to you (a robbed keeper's word)
 	var charges := lw.open_charges(slot)
 	var judge := lw.magistrate()
 	var facts: Array = [{"k": "Bounty on you", "v": "%d %s" % [lw.bounty(slot), ValleyLaw.COIN_WORD]}]
@@ -263,6 +264,23 @@ func open_court(lv: Node) -> Dictionary:
 		]
 	return _present(lv, "court", {"title": "The Assize", "subtitle": "Belorgard's court", "body": body, "facts": facts,
 		"choices": choices, "realm_material": "manuscript"})
+
+
+## Play review item 28: what the court decided is said on the court's own card (its notice), where the player is
+## looking when they plead, not only in a toast that a crowd's shouts can bury. One button puts the card away.
+func open_verdict(lv: Node, title: String, line: String, jailed: bool) -> Dictionary:
+	if line == "":
+		return {}
+	var lw := law(lv)
+	var slot := int(lv.get(&"local_slot"))
+	return _present(lv, "verdict", {"title": "The Assize", "subtitle": "Belorgard's court",
+		"body": "%s puts down the pen." % String(lw.magistrate().name),
+		"notice": {"title": title, "text": line},
+		"facts": [{"k": "Bounty on you", "v": "%d %s" % [lw.bounty(slot), ValleyLaw.COIN_WORD]},
+			{"k": "Your purse", "v": "%d %s" % [lw.purse(slot), ValleyLaw.COIN_WORD]}],
+		"choices": [{"id": "leave", "text": "Go with the guard" if jailed else "Leave the court", "enabled": true,
+			"hint": "The cell's gate shuts behind you." if jailed else "The assize turns to its next business."}],
+		"realm_material": "manuscript"})
 
 
 func open_fence(lv: Node) -> Dictionary:
@@ -324,12 +342,18 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 			_check_release(lv, id == "wait_out")      # sat out: the sentence is over (no stale "hours left")
 		"court":
 			if id == "pay_posted":
-				_say(lv, String(lw.pay_posted(slot).get("line", "")))
+				var pl := String(lw.pay_posted(slot).get("line", ""))
+				_say(lv, pl)
+				open_verdict(lv, "The clerk's roll", pl, false)
 				return
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))
-			if bool(r.get("ok", false)) and lw.serving(slot):
+			var jailed := bool(r.get("ok", false)) and lw.serving(slot)
+			if jailed:
 				_place_in_cell(lv)
+			open_verdict(lv, "The verdict", String(r.get("line", "")), jailed)
+		"verdict":
+			pass                                        # read: the card is put away
 		"alley", "fence":
 			if id == "wait_dark":
 				var m := minute_of_day(lv)
@@ -427,6 +451,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var slot := int(lv.get(&"local_slot"))
 	_t += dt
 	lw.raise_hue(slot)
+	if lv.has_method(&"set_hands_stowed"):
+		lv.call(&"set_hands_stowed", &"lockup", lw.serving(slot))   # lane N cards (review item 29): no sword in the cell
 	if lw.serving(slot):
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)
