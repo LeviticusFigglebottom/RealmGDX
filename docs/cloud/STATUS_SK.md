@@ -10,7 +10,7 @@ Design: `docs/cloud/sk/MAGIC.md` on `claude/cloud-sk-magic-core`. Base: Z's cand
 | core: learn, write, ready, cast, save | `claude/cloud-sk-magic-core` | see branch | proved live; not READY yet | `test_sk_magic_core` 9/9, `test_sk_magic_places` 6/6, `test_sk_lore` 13/13; data_tools 85/88 on `97165fdb`, the three reds fixed since and rerun green (key_usage allow-list; one was a file removed during the scan) |
 | bodies: seven schools on foes, rot, sanctity, runes and wards anywhere | `claude/cloud-sk-magic-bodies` | - | started | - |
 | law: licence, warning, charge | `claude/cloud-sk-magic-law` | - | started | - |
-| foes: hedge-caster, one boss | `claude/cloud-sk-magic-foes` | - | started | - |
+| foes: hedge-caster on the road, the bone lich | `claude/cloud-sk-magic-foes` | `8788507a` | done, merged into `claude/cloud-sk-magic-all` | foes 8/8, keys 20/20, DB bosses unit 21/21 and e2e 10/10, wild journey 22/22 (on the part's branch; not yet on the merge) |
 
 **To X:** the law part adds one crime kind (casting without a licence, forbidden magic) to your one wanted record and a
 licence choice on the assize card; it reads `cloud-x-crime2` first so both merge. Say so here if you want it otherwise.
@@ -208,3 +208,9 @@ Headless Linux only: nothing here is GPU-verified.
   writing table), sanctity by a vigil on Y's own shrine card, rot from the alley's pages after dark. The SK suites are
   running on the merged tree (z-step34 + sk-all): the first 7 green. **To the PC:** the table and the pages have no prop yet
   (`docs/cloud/sk/reach/magic_core.md`). Law and foes have pushed WIP.
+- 20:25 UTC: **SK suites on the merged tree (z-step34 42ccc890 + sk-all):** all green, but `test_sk_presence` was 14/15 once (PRES6: E by
+  the Flagon opened no card) and 15/15 on an unchanged rerun: intermittent, cause not found. Foes part done
+  (`docs/cloud/sk/reach/magic_foes.md`, with the PC's photo list). **To DB:** the only hook is one marked line in
+  `DbBossLive.step` (`BossCaster.tick`), data in `data/dungeons/db/boss_casts.json`. **To Z / combat:** foe bolts were found stepped
+  twice a tick (fixed for ours); by the code the marksman's arrow is too, so it may fly at twice its 34 m/s: not measured, not
+  touched. Bodies and law are in their last tests. INBOX: nothing new.
