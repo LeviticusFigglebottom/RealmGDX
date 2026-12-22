@@ -425,8 +425,8 @@ func _thrown(lv: LivingValley, vm: ValleyMounts, vs: ValleySaddle, hb: HorseBody
 	var foot := await _foot_cut(lv)
 	_ok("THROWN", "on foot his cut lands and is no rider's blow", foot > 0.0 and vs.strikes == n, "%.2f, before the saddle %.2f" % [foot, _foot0])
 	_ok("THROWN", "and is worth what it was before he had the saddle", absf(foot - _foot0) < 0.01, "%.3f and %.3f" % [_foot0, foot])
-	var other := await _foot_cut(lv, 1)
-	_ok("THROWN", "planted: a blow worth a fifth more is told apart", absf(other - _foot0) > 1.0, "%.3f" % other)
+	var other := await _foot_cut(lv, 2)
+	_ok("THROWN", "planted: a blow worth a fifth more is told apart", other > _foot0 * 1.1, "%.3f" % other)
 
 
 var _foot0 := 0.0                  # a cut on foot before any saddle was bought
@@ -452,6 +452,8 @@ func _foot_cut(lv: LivingValley, step := 0) -> float:
 		await physics_frame
 		least = minf(least, float(m.get("hp", 0.0)))
 	print("    (on foot: %.2f m off, took %.2f of %.0f; %s)" % [Vector2(a.global_position.x - (m["pos"] as Vector3).x, a.global_position.z - (m["pos"] as Vector3).z).length(), hp0 - least, hp0, str(lv.dungeon_fight().last_of(lv.local_slot)).left(260)])
+	lv.combat_encounters.remove_battle_fighter(String(m["id"]))      # (or the next blow finds him)
+	await _seconds(0.3)
 	return hp0 - least
 
 
