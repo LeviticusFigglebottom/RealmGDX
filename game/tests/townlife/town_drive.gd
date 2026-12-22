@@ -31,7 +31,9 @@ func frames(n: int) -> void:
 
 
 ## Title -> New Journey -> the first way to begin (or `experience_id`) -> Begin Journey, by the buttons.
-func boot(experience_id := "", seed_val := 11) -> Dictionary:
+## `knobs` {rule: value} are New Journey's rules, set as the rules panel sets them (the menu's schema_config.set_knob),
+## before Begin Journey: e.g. {"world.generator": "v2"} for a country of generated towns (with REALM_REGION=1).
+func boot(experience_id := "", seed_val := 11, knobs: Dictionary = {}) -> Dictionary:
 	tmp = OS.get_user_data_dir().path_join("town_drive_" + tag)
 	DirAccess.make_dir_recursive_absolute(tmp)
 	launcher = FD.make_launcher(tree, tmp, tag)
@@ -62,6 +64,12 @@ func boot(experience_id := "", seed_val := 11) -> Dictionary:
 	if eb != null:
 		eb.pressed.emit()
 	await frames(2)
+	if not knobs.is_empty():
+		var sc: Object = menu.get("schema_config")
+		for k: String in knobs.keys():
+			var kr: Variant = sc.call("set_knob", k, knobs[k]) if sc != null else {}
+			info["knob:" + k] = kr is Dictionary and bool((kr as Dictionary).get("ok", false))
+		await frames(2)
 	var qb := menu.find_child("WizardQuickBeginButton", true, false) as Button
 	info["begin_button"] = qb != null
 	if qb == null:

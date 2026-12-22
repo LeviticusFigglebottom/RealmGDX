@@ -125,6 +125,22 @@ static func wealth_of(rec: Dictionary, chron: Dictionary = {}) -> int:
 	return 1
 
 
+## The people of a settlement by building, from its cast (SettlementPeople.cast: the folk the crowd walks): {building id:
+## [names]}, those who work there first, then the grown members of the household that lives there. A business in that
+## building is kept by them (TownModel._make with `own_people`).
+static func people_of(cast: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for r_v: Variant in (cast.get("residents", []) as Array):
+		var r: Dictionary = r_v
+		if String(r.get("work", "")) != "":
+			(out.get_or_add(String(r["work"]), []) as Array).append(String(r.get("name", "")))
+	for r_v2: Variant in (cast.get("residents", []) as Array):
+		var r2: Dictionary = r_v2
+		if String(r2.get("work", "")) == "" and String(r2.get("age_band", "")) in ["adult", "elder"] and not bool(r2.get("lodger", false)):
+			(out.get_or_add(String(r2.get("home", "")), []) as Array).append(String(r2.get("name", "")))
+	return out
+
+
 ## A TownModel town record for a settlement record and the Chronicle's row: sid and entity as TownLife.region_towns
 ## keys them, the tier, wealth, culture and family, trades (the record's trade and the Chronicle's), the facts, the
 ## crises the facts imply (war, unrest) with the Chronicle's own, and the buildings by type and district.
@@ -152,9 +168,9 @@ static func from_record(rec: Dictionary, chron: Dictionary = {}) -> Dictionary:
 		var b: Dictionary = b_v
 		var pos: Variant = b.get("door", b.get("pos", Vector3.ZERO))
 		if pos is Vector2:
-			pos = Vector3((pos as Vector2).x, float(rec.get("ground_y", 0.0)), (pos as Vector2).y)
+			pos = Vector3((pos as Vector2).x, float(b.get("y", rec.get("ground_y", 0.0))), (pos as Vector2).y)
 		bs.append({"id": String(b.get("id", "")), "type": String(b.get("type", "")), "pos": pos if pos is Vector3 else Vector3.ZERO,
-			"district": String(b.get("district", ""))})
+			"district": String(b.get("district", "")), "role": String(b.get("role", ""))})
 	var cid := String(chron.get("culture", rec.get("culture", "")))
 	return {"sid": "s%d" % sid_n, "entity": sid_n + 7, "name": String(rec.get("name", "")), "tier": String(rec.get("tier", "hamlet")),
 		"wealth": wealth_of(rec, chron), "culture": cid, "family": family_of(cid), "trades": trades, "facts": facts,

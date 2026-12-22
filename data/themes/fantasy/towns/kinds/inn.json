@@ -2,6 +2,7 @@
  "id": "inn",
  "doc": "Beds for the road: a room for the night, a hot supper by the fire, a tub and a stall in the yard. Open day and night; a porter keeps the door after dark. Buys the kitchen's meat and grain and the linen's cloth.",
  "types": ["inn", "wayside_inn", "posting_house", "caravanserai"],
+ "roles": ["inn"],
  "frontage": true,
  "districts": ["market", "docks"],
  "tier_min": "village",

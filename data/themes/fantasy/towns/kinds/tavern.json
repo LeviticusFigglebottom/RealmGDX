@@ -2,6 +2,7 @@
  "id": "tavern",
  "doc": "The town's drinking room: ale, a pie, a fiddle in the corner and dice on the back table. Opens at noon, roars in the evening, shuts late. Buys grain for the brewing and meat for the pies.",
  "types": ["tavern", "inn", "gaming_house"],
+ "roles": ["inn"],
  "frontage": true,
  "districts": ["market", "docks", "slum"],
  "tier_min": "hamlet",

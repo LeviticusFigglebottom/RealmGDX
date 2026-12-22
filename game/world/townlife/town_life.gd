@@ -74,7 +74,8 @@ func replan() -> void:
 
 func _towns_key_of(lv: Node) -> String:
 	var d := SettlementServices.design_of(lv)
-	return "%d:%d" % [_seed(lv.get(&"session")), d.get_instance_id() if d != null else 0]
+	var cr: Object = SettlementTalk.crowd_of(lv) if d != null else null
+	return "%d:%d:%d" % [_seed(lv.get(&"session")), d.get_instance_id() if d != null else 0, cr.get_instance_id() if cr != null else 0]
 
 
 ## Belorgard as a town record: its tier and wealth from town_life.json, its places at the live landmarks.
@@ -117,11 +118,24 @@ func region_towns(lv: Node) -> Array:
 	var plan: Variant = d.get(&"plan")
 	if ch is Object and ch != null and plan is Dictionary:
 		chron_rows = SettlementPlanner.facts_from(ch as Object, plan as Dictionary)
+	var crowd: Object = SettlementTalk.crowd_of(lv) if lv.is_inside_tree() else null
+	var casts: Dictionary = {}
+	if crowd != null:
+		for tw: Variant in (crowd.get(&"towns") as Array):
+			if tw is Object and (tw as Object).get(&"rec") is Dictionary:
+				casts[String(((tw as Object).get(&"rec") as Dictionary).get("id", ""))] = (tw as Object).get(&"cast")
+	var seed_val := int(d.get(&"seed_val"))
 	for r_v: Variant in (recs as Array):
 		if r_v is Dictionary:
 			var r: Dictionary = r_v
 			var row: Variant = chron_rows.get(int(r.get("settlement_id", 0)), {})
-			out.append(TownSizes.from_record(r, row if row is Dictionary else {}))
+			var t := TownSizes.from_record(r, row if row is Dictionary else {})
+			# Its own people: the crowd's cast (the folk the player meets there), else the same cast made from the record.
+			var cast_v: Variant = casts.get(String(r.get("id", "")), null)
+			var cast: Dictionary = cast_v if cast_v is Dictionary else SettlementPeople.cast(r, seed_val)
+			t["own_people"] = true
+			t["people"] = TownSizes.people_of(cast)
+			out.append(t)
 	return out
 
 

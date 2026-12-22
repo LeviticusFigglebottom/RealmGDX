@@ -55,6 +55,7 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 			if have.has(kid):
 				continue
 			var types: Array = TownCatalog.kind(kid).get("types", []) as Array
+			var roles: Array = TownCatalog.kind(kid).get("roles", []) as Array
 			var pick: Dictionary = {}
 			if pass_i < 2:
 				for b_v: Variant in bs:
@@ -62,11 +63,14 @@ static func plan_town(seed: int, town: Dictionary) -> Array:
 					if used_b.has(String(b.get("id", ""))):
 						continue
 					var bt := String(b.get("type", ""))
-					if (pass_i == 0 and not types.is_empty() and bt == String(types[0])) or (pass_i == 1 and bt in types):
+					var br := String(b.get("role", ""))
+					if (pass_i == 0 and not types.is_empty() and bt == String(types[0])) or (pass_i == 1 and (bt in types or (br != "" and br in roles))):
 						pick = b
 						break
 			elif bool(TownCatalog.kind(kid).get("frontage", true)):
 				pick = _frontage(bs, used_b, top.get("frontage_types", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
+				if pick.is_empty():
+					pick = _frontage_by_role(bs, used_b, top.get("frontage_roles", []) as Array, TownCatalog.kind(kid).get("districts", []) as Array)
 			if pick.is_empty():
 				continue
 			used_b[String(pick.get("id", ""))] = true
@@ -107,6 +111,22 @@ static func _frontage(bs: Array, used_b: Dictionary, fr: Array, districts: Array
 				if pass_i == 0 and not districts.is_empty() and not (String(b.get("district", "")) in districts):
 					continue
 				return b
+	return {}
+
+
+## A free building of one of `roles` (a generated town's homes in its culture's own house types), in the kind's
+## `districts` first; the planner lays the old core first, so the first free one is the nearest the heart of town.
+static func _frontage_by_role(bs: Array, used_b: Dictionary, roles: Array, districts: Array) -> Dictionary:
+	if roles.is_empty():
+		return {}
+	for pass_i in 2:
+		for b_v: Variant in bs:
+			var b: Dictionary = b_v
+			if used_b.has(String(b.get("id", ""))) or not (String(b.get("role", "")) in roles):
+				continue
+			if pass_i == 0 and not districts.is_empty() and not (String(b.get("district", "")) in districts):
+				continue
+			return b
 	return {}
 
 
@@ -151,6 +171,14 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 	var key := TownCatalog.kind_ids().find(kid) + 1
 	var names := _names_pool()
 	var fam := String(RealmRng.pick_from(names[1], seed, ent, RealmRng.STREAM_TWN_LIFE, key, 0))
+	# A generated town's own people (`own_people`): the folk the settlement's cast puts in this building keep it, by
+	# their names; more hands come from the culture's own name rules. Belorgard and synthetic towns keep the pool.
+	var own := bool(town.get("own_people", false))
+	var cul := String(town.get("culture", ""))
+	var locals: Array = ((town.get("people", {}) as Dictionary).get(building_id, []) as Array).duplicate() if own else []
+	if own:
+		fam = String(locals[0]).get_slice(" ", String(locals[0]).get_slice_count(" ") - 1) if not locals.is_empty() \
+			else SettlementPeople._name(cul, "family", seed, ent * 131 + 70000 + key)
 	var staff: Array = []
 	var si := 0
 	for st_v: Variant in (k.get("staff", []) as Array):
@@ -158,8 +186,16 @@ static func _make(seed: int, town: Dictionary, kid: String, index: int, building
 		var n_v: Variant = st.get("n", 1)
 		var n := int(n_v) if not (n_v is Array) else RealmRng.draw_int_range(seed, ent, RealmRng.STREAM_TWN_LIFE, key * 16 + si, 1, int(n_v[0]), int(n_v[1]))
 		for i in n:
-			var given := String(RealmRng.pick_from(names[0], seed, ent, RealmRng.STREAM_TWN_LIFE, key * 64 + si * 8 + i, 2))
-			staff.append({"name": "%s %s" % [given, fam] if staff.is_empty() else given, "role": String(st.get("role", "")), "shift": String(st.get("shift", "day"))})
+			var nm0 := ""
+			if own and not locals.is_empty():
+				nm0 = String(locals.pop_front())
+			elif own:
+				var given0 := SettlementPeople._name(cul, "given_f" if (si + i) % 2 == 1 else "given_m", seed, ent * 131 + 71000 + key * 64 + si * 8 + i)
+				nm0 = "%s %s" % [given0, fam] if staff.is_empty() else given0
+			else:
+				var given := String(RealmRng.pick_from(names[0], seed, ent, RealmRng.STREAM_TWN_LIFE, key * 64 + si * 8 + i, 2))
+				nm0 = "%s %s" % [given, fam] if staff.is_empty() else given
+			staff.append({"name": nm0, "role": String(st.get("role", "")), "shift": String(st.get("shift", "day"))})
 		si += 1
 	var keeper := String((staff[0] as Dictionary)["name"]) if not staff.is_empty() else fam
 	var forms: Array = (k.get("words", {}) as Dictionary).get("names", ["{owner}"]) as Array
