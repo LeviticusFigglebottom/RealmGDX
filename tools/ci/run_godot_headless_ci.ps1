@@ -326,6 +326,8 @@ $godotSuites = @(
     @{ Name = "test_life_property"; Script = "res://tests/life/test_life_property.gd" },
     # B2 cloud X part 4: the houses' arrears, repossession, recovery, catch-up cap and save section (headless session).
     @{ Name = "test_m_valley_homes_rules"; Script = "res://tests/world/test_m_valley_homes_rules.gd" },
+    # Cloud W ledger (house chest): New Journey -> buy a house, goods/money/item into its ItemLedger chest (weigh nothing), sleep, F5/F9, out again; old stash migrates (about 3 min).
+    @{ Name = "test_w_ledger_chest"; Script = "res://tests/w_ledger/test_w_ledger_chest.gd" },
     # B2 cloud X skills: felt perks, skill toasts, the drill-master's paid lessons, forge smithing, save/load (about 2 min).
     @{ Name = "test_life_skills"; Script = "res://tests/life/test_life_skills.gd" },
     # B2 cloud X factions: New Journey -> join, rank, council motion sits on the clock, town effect, hall door, save/load (about 6 min)
@@ -436,6 +438,9 @@ $godotSuites = @(
     # Cloud W craft: forging, cooking and alchemy at the town's forge, yard kitchen and wise-woman's bench from New
     # Journey (simple / standard / deep, materials from the purse's goods, the item in the ledger, saved, bounded sales).
     @{ Name = "test_w_craft_live"; Script = "res://scenes/valley/tests/test_w_craft_live.gd" },
+    @{ Name = "test_w_ledger_goods"; Script = "res://tests/w_ledger/test_w_ledger_goods.gd" },
+    # Audit 1 round 2 (cloud W): the forge's honest worth, its hours and its day bound, played from New Journey.
+    @{ Name = "test_w_fix_forge_live"; Script = "res://tests/w_travel/test_w_fix_forge_live.gd" },
     # polish-r4 (+ cloud W craft's kitchen and bench: 16): the grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
     # mechanic still opens from 1.5 m beyond its use point).
     @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },

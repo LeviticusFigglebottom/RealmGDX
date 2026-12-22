@@ -92,7 +92,14 @@ static func of(p_session: Object) -> ValleyHomes:
 
 func deeds_book() -> PropertyDeeds:
 	var prog: Variant = session.get(&"progression") if session != null else null
-	return (prog as ProgressionWorld).property_deeds if prog is ProgressionWorld else null
+	if not (prog is ProgressionWorld):
+		return null
+	var book := (prog as ProgressionWorld).property_deeds
+	var m9: Variant = session.get(&"m9_world")
+	var led: ItemLedger = (m9 as Object).get(&"item_ledger") as ItemLedger if m9 is Object else null
+	if book != null and led != null and book.item_ledger != led:
+		book.bind_ledger(led)   # the chests are the ledger's containers (normally bound by ValleyPurse.bind)
+	return book
 
 
 func _progression() -> ProgressionWorld:
@@ -395,53 +402,44 @@ func pay_arrears(slot: int, bid: int) -> Dictionary:
 
 
 ## The chest: money (MONEY_KEY) or one market good (GOOD_PREFIX + id) in (`put` true) or out. {ok, text}.
+## The chest is the owner's ItemLedger container (PropertyDeeds.stash_deposit / stash_withdraw with the ledger bound):
+## the money or goods move between the pack and the chest, and the one purse follows the ledger (ValleyPurse).
 func stash_move(slot: int, bid: int, key: String, qty: int, put: bool) -> Dictionary:
 	var book := deeds_book()
 	if book == null or owner_of(bid) != slot or qty <= 0:
 		return {"ok": false, "text": word("locked")}
-	var surf := _surfaces()
 	var what := ""
+	var id := ""
 	if key == MONEY_KEY:
 		what = "%d %s" % [qty, String(cfg().get("money_word", "money"))]
-		if put:
-			if not purse_move(slot, -qty):
-				return {"ok": false, "text": word("why_insufficient_coin", {"price": qty, "have": maxi(0, purse_of(slot))})}
-			var r := book.stash_deposit(slot, bid, key, qty)
-			if not bool(r.get("ok", false)):
-				purse_move(slot, qty)
-				return {"ok": false, "text": String(r.get("error", ""))}
-		else:
-			var r2 := book.stash_withdraw(slot, bid, key, qty)
-			if not bool(r2.get("ok", false)):
-				return {"ok": false, "text": word("empty_chest")}
-			purse_move(slot, qty)
+		id = PropertyDeeds.STASH_COIN_ID
 	elif key.begins_with(GOOD_PREFIX):
-		var good := StringName(key.trim_prefix(GOOD_PREFIX))
-		what = String(good).replace("_", " ")
-		if put:
-			_reconcile(slot)
-			if surf.goods_of(slot, good) < qty:
-				return {"ok": false, "text": word("empty_chest")}
-			var r3 := book.stash_deposit(slot, bid, key, qty)
-			if not bool(r3.get("ok", false)):
-				return {"ok": false, "text": String(r3.get("error", ""))}
-			surf.credit_goods(slot, good, -qty)
-			_reconcile(slot)
-		else:
-			var r4 := book.stash_withdraw(slot, bid, key, qty)
-			if not bool(r4.get("ok", false)):
-				return {"ok": false, "text": word("empty_chest")}
-			surf.credit_goods(slot, good, qty)
-			_reconcile(slot)
+		id = key.trim_prefix(GOOD_PREFIX)
+		what = id.replace("_", " ")
 	else:
+		return {"ok": false, "text": word("empty_chest")}
+	_reconcile(slot)
+	var r := book.stash_deposit(slot, bid, id, qty) if put else book.stash_withdraw(slot, bid, id, qty)
+	_reconcile(slot)
+	if not bool(r.get("ok", false)):
+		if put and key == MONEY_KEY:
+			return {"ok": false, "text": word("why_insufficient_coin", {"price": qty, "have": maxi(0, purse_of(slot))})}
 		return {"ok": false, "text": word("empty_chest")}
 	return {"ok": true, "text": word("stored" if put else "taken", {"what": what})}
 
 
+## The chest's contents in the card's keys (MONEY_KEY, GOOD_PREFIX + good id); {} for a house the slot does not own.
 func stash_of(slot: int, bid: int) -> Dictionary:
 	if owner_of(bid) != slot:
 		return {}
-	return deed(bid).get("stash", {})
+	var book := deeds_book()
+	var raw: Dictionary = book.stash_view(bid) if book != null else {}
+	var out := {}
+	for k: Variant in raw:
+		var id := String(k)
+		var key := MONEY_KEY if id == PropertyDeeds.STASH_COIN_ID else (id if id.begins_with(GOOD_PREFIX) else GOOD_PREFIX + id)
+		out[key] = int(out.get(key, 0)) + int(raw[k])
+	return out
 
 
 ## The slot's houses in the walked town (bids, in data order).

@@ -43,6 +43,8 @@ func bind(p_surfaces: ValleySurfaces, p_ledger: ItemLedger, p_progression: Progr
 	surfaces = p_surfaces
 	ledger = p_ledger
 	progression = p_progression
+	if p_progression != null and p_progression.property_deeds != null and p_ledger != null:
+		p_progression.property_deeds.bind_ledger(p_ledger)   # house chests are ledger containers (cloud W ledger)
 
 
 ## Binds optional extended coin-mirror subsystems (lazily created M8, Maritime, Shipyard, Crime/Underworld,
