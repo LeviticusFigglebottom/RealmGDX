@@ -1,10 +1,11 @@
 extends SceneTree
-## Dungeons lane: the Sunken Vault gives something, once: through the real launcher, a journey from the
+## Dungeons lane: the Sunken Vault gives something, once, and takes its time: through the real launcher, a journey from the
 ## valley down and home again, saved, loaded and gone down a second time.
 ##   VJ1  down there he has the purse and the pack he left with, on the font's panel too
 ##   VJ2  one health: his hurt is on the panels, the Warden's blow is his, the spring mends him
 ##   VJ3  five seals broken: four named things in the pack, with a weight, a price and a line of story; a coin offered is gone
 ##   VJ4  home: the same purse and the four things; a stall buys them; what they fetch is in proportion
+##   VJ5  the road took its hours: four there, four back, and the time below
 ##   VJ6  saved and loaded: the four things and the mark are there
 ##   VJ7  a second visit: the coffer stands open and empty, and gives nothing twice
 ## Plant: `-- plant=handover` (the altar tells nobody) turns VJ3 red.
@@ -68,6 +69,10 @@ static func break_seals(b: DungeonReliquaryBridge) -> void:
 		b.action_step_flagstone(0, st)
 
 
+static func sky(v: LivingValley) -> int:
+	return floori(float(v.session.chronicle.call(&"get_tick")) / 1440.0) * 1440 + floori(v.atmosphere_rig.get_hour() * 60.0)
+
+
 func _run() -> void:
 	print("== test_vault_journey ==")
 	_tmp = OS.get_user_data_dir().path_join("vault_journey_tmp")
@@ -87,6 +92,7 @@ func _run() -> void:
 	s.surfaces.credit_coin(0, 150 - s.surfaces.coin_of(0))
 	s.purse.reconcile(0)
 	var had := names(s.m9_world.item_ledger, 0)
+	var left_at := sky(v)
 
 	var r := launcher.travel_to_realm("dungeon")
 	await _frames(20)
@@ -136,6 +142,7 @@ func _run() -> void:
 	_ok("VJ3", whole and worth == table and after_coin == 150 - DungeonAlchemyAlcove.SILVER_OFFERING_PENCE,
 		"in the pack: %s; worth %d as the panel says %d; purse %d after an offering" % [", ".join(told), worth, table, after_coin])
 
+	vj.set("_secs", 600.0)          # ten real minutes below: eight hours of the day
 	r = launcher.travel_to_realm("valley")
 	await _frames(10)
 	v = launcher.active_world as LivingValley
@@ -144,6 +151,8 @@ func _run() -> void:
 	got = relics_in(led, 0)
 	_ok("VJ4", s.purse.coin(0) == after_coin and s.surfaces.coin_of(0) == after_coin and got.size() == 4 and names(led, 0).size() == had.size() + 4,
 		"home: purse %d (%d), %d of the four, %d things (%d)" % [s.purse.coin(0), after_coin, got.size(), names(led, 0).size(), had.size() + 4])
+	var gone := sky(v) - left_at
+	_ok("VJ5", absi(gone - 960) <= 5, "gone %d minutes by sky and Chronicle (480 of road and 480 below)" % gone)
 
 	var sv: Dictionary = v.action_quick_save(true)
 	for it: ItemModel in got:

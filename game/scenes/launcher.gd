@@ -1502,7 +1502,7 @@ func _carry_interior_purse(next_cfg: Dictionary, opts: Dictionary, norm: String)
 	_pending_interior_purse = {}
 
 
-## Dungeons lane: the traveller's own purse and pack on the way to the Sunken Vault and home (VaultJourney). However
+## Dungeons lane: the traveller's own purse, pack and hours on the way to the Sunken Vault and home (VaultJourney). However
 ## many hops lie between, they reach the valley on the next arrival there. A road that never touches the vault is left as
 ## it was.
 func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, eff_slot: int) -> void:
@@ -1513,11 +1513,17 @@ func _carry_vault_road(next_cfg: Dictionary, norm: String, from_scene: String, e
 			if not _pending_interior_purse.is_empty():             # out of the inn by the signpost: what he has is the inn's
 				_vault_road["purse"] = {"slot": eff_slot, "coin_cp": int(_pending_interior_purse.get("coin_out", 0)),
 					"ledger": _pending_interior_purse.get("ledger_out", {}), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
+			_vault_road["minutes"] = 0
+			var rig: Variant = valley.get("atmosphere_rig")
+			_vault_road["left_minute"] = floori((rig as AtmosphereRig).get_hour() * 60.0) if rig is AtmosphereRig and is_instance_valid(rig) else -1
 	if _vault_road.is_empty():
 		return
+	if from_scene == SCENE_DUNGEON or norm == SCENE_DUNGEON:
+		_vault_road["minutes"] = int(_vault_road["minutes"]) + RealmTravelSignpostT.route_minutes(from_scene, norm)
 	if from_scene == SCENE_DUNGEON and active_world != null and is_instance_valid(active_world):
 		var vj := active_world.get("vault_journey") as VaultJourney
 		if vj != null:
+			_vault_road["minutes"] = int(_vault_road["minutes"]) + vj.minutes_inside()
 			_vault_road["taken"] = vj.taken
 			var out := vj.purse_out()
 			if not out.is_empty():

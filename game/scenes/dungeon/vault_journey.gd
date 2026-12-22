@@ -2,14 +2,15 @@ class_name VaultJourney
 extends Node
 ## Dungeons lane: the Sunken Vault as a part of the journey. The traveller's own purse and pack go down with him, his own
 ## health is the health on the vault's panels, what the saint kept comes into his pack as real things (once in a journey),
-## and all of it comes home.
+## and all of it comes home with the hours the road took.
 ##
-## Out (RealmLauncher, valley to vault): `pack_for(session, slot)` is the `vault_road` of the travel config.
+## Out (RealmLauncher, valley to vault): `pack_for(session, slot, minute)` is the `vault_road` of the travel config.
 ## Down there: one VaultJourney under the vault, seeded from it.
-## Home (FlagonDoor.after_world_ready): `come_home(host, road)` puts purse, pack and mark into the valley.
+## Home (FlagonDoor.after_world_ready): `come_home(host, road)` puts purse, pack, mark and hours into the valley.
 ## Per player slot; no RNG.
 
 const MARK := "vault"                         # session.journey[MARK]: {"taken": true}; saved with the valley
+const MINUTES_PER_SECOND := 0.8               # 30 real minutes are a day (AtmosphereRig's default)
 const SAINT := "Saint Aldric"
 
 var scene: Node3D = null
@@ -19,6 +20,7 @@ var took_now := false
 var coin_in := 0
 var ledger_in := {}
 var ledger: ItemLedger = null
+var _secs := 0.0
 var _hp_seen := -1
 var _purse_seen := -1
 
@@ -35,7 +37,7 @@ static func pack_for(session: Object, p_slot: int) -> Dictionary:
 	return {"purse": purse, "taken": bool(mark.get("taken", false))}
 
 
-## The valley as he comes home: his purse and pack as they are now, and the vault's mark.
+## The valley as he comes home: his purse and pack as they are now, the vault's mark, and the hours gone.
 static func come_home(host: Node, road: Dictionary) -> Dictionary:
 	var session: Object = host.get("session") as Object
 	var p_slot := int(host.get("local_slot"))
@@ -44,9 +46,19 @@ static func come_home(host: Node, road: Dictionary) -> Dictionary:
 		res = JourneyPurse.apply_return(session, p_slot, road["purse_out"] as Dictionary)
 		if bool(road.get("taken", false)) and session.get("journey") is Dictionary:
 			(session.get("journey") as Dictionary)[MARK] = {"taken": true}
+	var gone := int(road.get("minutes", 0))
+	if gone > 0:
+		res["clock"] = FlagonDoor.of(host).pass_time(int(road.get("left_minute", -1)), gone)
+		_say_the_hour(host, int((res["clock"] as Dictionary).get("minute_of_day", 0)), gone)
 	if host.has_method(&"request_valley_autosave"):
 		host.call(&"request_valley_autosave", AutosaveManager.TRIGGER_TRAVEL, "Home from the Sunken Vault", true)
 	return res
+
+
+static func _say_the_hour(host: Node, minute: int, gone: int) -> void:
+	var hud: Variant = host.get("hud")
+	if hud is Object and is_instance_valid(hud) and (hud as Object).has_method(&"show_toast"):
+		(hud as Object).call(&"show_toast", "Home from the Sunken Vault. You were gone %d hours; it is %02d:%02d." % [roundi(gone / 60.0), floori(minute / 60.0), posmod(minute, 60)])
 
 
 # ------------------------------------------------------------------------------------------ in the vault
@@ -101,7 +113,8 @@ func _exit_tree() -> void:
 		font.font_blessing_granted.disconnect(_on_font)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_secs += dt
 	share_vitals()
 
 
@@ -204,3 +217,7 @@ func purse_out() -> Dictionary:
 	share_vitals()
 	return {"slot": slot, "coin_in": coin_in, "coin_out": coin(), "ledger_in": ledger_in.duplicate(true),
 		"ledger_out": ledger.to_slot_save_dict(slot), "cp_per_crown": JourneyPurse.CP_PER_CROWN}
+
+
+func minutes_inside() -> int:
+	return floori(_secs * MINUTES_PER_SECOND)
