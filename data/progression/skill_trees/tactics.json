@@ -7,8 +7,8 @@
   "sources": {
     "battle_fought": {
       "skill": "tactics",
-      "xp": 40,
-      "max_per_use": 80,
+      "xp": 100,
+      "max_per_use": 200,
       "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
       "doc": "a battle on the field closed with you in it (won counts most, then lost, then undecided; kills add): ValleyBattle.history"
     },

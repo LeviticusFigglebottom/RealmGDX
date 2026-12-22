@@ -25,6 +25,20 @@
       "max_per_use": 10,
       "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
       "doc": "a piece of furniture fitted in your house (homestead_furnish)"
+    },
+    "wall_defence": {
+      "skill": "engineering",
+      "xp": 30,
+      "max_per_use": 30,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "an assault on the town's walls held with you on them (a siege's \"Man the walls\" won: ValleyBattle.history, why siege_assault)"
+    },
+    "repair_mend": {
+      "skill": "engineering",
+      "xp": 0.5,
+      "max_per_use": 15,
+      "hook": "game/scenes/valley/sk/hooks/sk_hooks_wits.gd",
+      "doc": "gear mended from real wear (repair_item: XP by the durability hits restored; nothing for a sound item); three repairs a day teach"
     }
   },
   "effect_keys": {

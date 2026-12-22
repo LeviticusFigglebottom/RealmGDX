@@ -7,6 +7,7 @@ extends SceneTree
 ##           (the planted fault) and no perk leave it at the game's own value
 ##   WITK90  every consumer is identity with no book at all (a session without skill trees plays as before)
 ##   WITK91  stacking every perk keeps each consumer inside its key's bounds
+##   WITK92  the hook module loads and names every wits source
 ##
 ## Run: godot --headless --path game --script res://tests/sk/test_sk_wits_keys.gd
 
@@ -225,8 +226,22 @@ func _run() -> void:
 			out_b.append(k)
 	var days_all := _consumer("engineering.days_mult", all)
 	var rout_all := _consumer("tactics.hold_add", all)
+	_hook_check(proto)
 	_gate("WITK91", out_b.is_empty() and days_all >= 1.0 and rout_all <= 0.9, "every side-a perk at once stays inside the keys' bounds",
 		"out %s days %.0f rout %.2f" % [str(out_b), days_all, rout_all])
+
+
+## WITK92: the hook module loads, keeps its attribute, and every wits source it teaches is one the book knows.
+func _hook_check(proto: SkillBook) -> void:
+	var scr: Variant = load("res://scenes/valley/sk/hooks/sk_hooks_wits.gd")
+	var h: Object = (scr as Script).new() if scr is Script else null
+	var src_ok := true
+	for sid: Variant in proto.sources:
+		var sk := String((proto.sources[sid] as Dictionary).get("skill", ""))
+		if sk in SKILLS and String((proto.sources[sid] as Dictionary).get("hook", "")).ends_with("sk_hooks_wits.gd"):
+			src_ok = src_ok and FileAccess.get_file_as_string("res://scenes/valley/sk/hooks/sk_hooks_wits.gd").contains('"%s"' % String(sid))
+	_gate("WITK92", h != null and String(h.get(&"ATTRIBUTE")) == "wits" and src_ok, "the wits hook module loads and names every wits source",
+		"hook=%s sources_named=%s" % [str(h), str(src_ok)])
 
 
 ## scouting.encounter_rate_mult at band scope: the rate with a hired war band member walking with the leader.

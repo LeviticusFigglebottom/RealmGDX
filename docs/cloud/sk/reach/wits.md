@@ -54,7 +54,7 @@ Missing: the pickpocket SIM op (`stealth_pickpocket`) still has no walked caller
 
 | What the player does | Where | Source | Reach |
 | --- | --- | --- | --- |
-| Stands in a battle until it closes (won, lost, or left) | the instanced field (`ValleyBattle`): the hourly meeting of two hosts while marching with the levy (the muster card), or a siege's assault ("Man the walls" / "Join the assault") | `battle_fought` 40 x (1 won, 0.7 lost, 0.4 undecided, + 0.1 a kill) | the meeting itself is the Chronicle's: the test opens the field with `ValleyBattle.force`, or `open_local` (the siege's own entry) when this world has no hostile pair in reach, then leaves it by walking (WITS5) |
+| Stands in a battle until it closes (won, lost, or left) | the instanced field (`ValleyBattle`): the hourly meeting of two hosts while marching with the levy (the muster card), or a siege's assault ("Man the walls" / "Join the assault") | `battle_fought` 100 x (1 won, 0.7 lost, 0.4 undecided, + 0.1 a kill), at most 200 | the meeting itself is the Chronicle's: the test opens the field with `ValleyBattle.force`, or `open_local` (the siege's own entry) when this world has no hostile pair in reach, then leaves it by walking (WITS5) |
 | Shouts orders to the war band during a battle | the band's order keys | `band_order` 3, ten a day; nothing in peace | real input when a band and a battle exist; not in this test |
 
 | Key | Consumer | Perks | Proven |
@@ -73,6 +73,8 @@ Missing: the pickpocket SIM op (`stealth_pickpocket`) still has no walked caller
 | Buys the plot and chooses a plan at its table | the plot by the road (slot 0: about x 0, z 56) | `build_plan` 20 (homestead_start) | real input (WITS4); the homestead reads the interact key itself, so the test calls its `try_interact` as the key does |
 | The builders finish a stage (stuff on site, wage paid, days pass) | the same plot, at the day's rollover | `build_stage` 45 (homestead_deliver) | real input over days; not in this test |
 | Furnishes the house | the finished door | `build_furnish` 10 | real input; not in this test |
+| Holds the walls in a siege's assault ("Man the walls", won) | the siege lines | `wall_defence` 30 | real input during a Chronicle siege; not in this test |
+| Mends worn gear (the Character sheet's repair) | anywhere | `repair_mend` 0.5 a durability hit restored, at most 15; three a day; nothing for a sound item | panel only (PC: the sheet's button); not in this test |
 
 | Key | Consumer | Perks | Proven |
 | --- | --- | --- | --- |
@@ -83,13 +85,14 @@ Missing: the pickpocket SIM op (`stealth_pickpocket`) still has no walked caller
 | `engineering.salvage_frac` | `valley_homestead.gd: salvage_of` (from `_work_day`: offcuts back to the pack, `last_salvage`) | 2a, 4b, 6b, 9a, 10b | keys test |
 | `engineering.relief_add` (town) | `valley_siege.gd: relief_of` (from `_on_assault_closed`, a held assault) | 3a, 5b, 7b, 10a | keys test |
 
-Missing: repairs (`repair_item`, `m9_armour_repair`) teach nothing here; they are free and repeatable, and smithing
-(part grit) is the better owner.
+Open: one plot per slot means the homestead alone takes engineering to about level 6; the rest comes from walls held
+in sieges and gear mended from real wear. Repairs may also be counted by smithing (part grit): the lead should pick one
+owner. `m9_armour_repair` teaches nothing.
 
 ## What this part closed
 
-- Every wits skill now rises from something the player really does in the walked valley (eleven of twelve sources
-  have a live path; `band_order` needs a band and a battle together).
+- Every wits skill now rises from something the player really does in the walked valley (fourteen sources; `band_order`
+  needs a band and a battle together, `repair_mend` the sheet's button).
 - 27 key/scope pairs read at the place they act, each bounded, identity with no perk and with no book at all
   (WITK90).
 - The fence, the walk's reveal radius, the battle's rout line and the builders' wage are proven live with the perk
