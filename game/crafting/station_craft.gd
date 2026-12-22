@@ -195,7 +195,7 @@ func skill_of(slot: int, station: String) -> int:
 
 ## Cloud SK: a smithing perk's value for the slot (SkillBook.fx at the forge; identity with no book).
 static func sk_fx(session: Object, slot: int, key: String) -> float:
-	var b := SkillBook.of(session) if session != null else null
+	var b := _sk_book(session)   # never creates a book (a session without one keeps no skill_book subsystem)
 	return b.fx(slot, key) if b != null else (1.0 if key.ends_with("_mult") else 0.0)
 
 
