@@ -21,6 +21,7 @@ const REL := "lands/ground_plants.json"
 const CELL := 8.0
 const RINGS := {"near": 40.0, "mid": 68.0, "far": 90.0}   # a cell is made when its middle is this near a lens
 const HEAVY := ["fern", "bracken", "bluebell", "bramble", "yarrow", "heather", "foxglove", "lupin", "orchid"]
+const VILLAGE := ["daisy", "buttercup", "clover", "poppy", "dock", "nettle", "yarrow", "reed", "cattail", "sedge", "moss", "fern"]
 const LITE_FROM := Vector2(19.0, 27.0)       # these kinds are drawn by their light mesh beyond this, the full one within
 const KEEP_M := 14.0
 const JOBS := 3
@@ -215,7 +216,7 @@ func _process(dt: float) -> void:
 		for ring: String in RINGS:
 			sets.append((_cells[ring] as Dictionary).duplicate())
 		_pack = {}
-		_pack_task = WorkerThreadPool.add_task(_pack_job.bind(sets, _pack, focus.duplicate()), false, "ground plants pack")
+		_pack_task = WorkerThreadPool.add_task(_pack_job.bind(sets, _pack, focus.duplicate()), true, "ground plants pack")
 
 
 func _want(focus: Array[Vector3]) -> void:
@@ -256,9 +257,12 @@ func _want(focus: Array[Vector3]) -> void:
 		return
 	todo.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var at := 0
-	while _jobs.size() < JOBS and at < todo.size():
+	# An arrival (nothing down about the lens yet) goes ahead of the streaming's own work, which would hold it up for
+	# seconds; keeping up with a rider does not.
+	var arriving := todo.size() > 150
+	while _jobs.size() < (JOBS + 2 if arriving else JOBS) and at < todo.size():
 		var list: Array = []
-		var stop := mini(at + (CELLS_PER_JOB if todo.size() < 80 else CELLS_PER_JOB * 4), todo.size())
+		var stop := mini(at + (CELLS_PER_JOB if todo.size() < 80 else CELLS_PER_JOB * 3), todo.size())
 		while at < stop:
 			var e: Array = todo[at]
 			at += 1
@@ -280,7 +284,7 @@ func _want(focus: Array[Vector3]) -> void:
 		if list.is_empty():
 			continue
 		var out: Array = []
-		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), false, "ground plants"), list, out])
+		_jobs.append([WorkerThreadPool.add_task(_cells_job.bind(list, out, _q), arriving, "ground plants"), list, out])
 
 
 func _gather() -> void:
@@ -576,21 +580,25 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var path := _nature.path_dist(sx, sz) if not home else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if not home else 0.0
 			subs[sj * 4 + si] = [hb, wave, path, {}, {}, VLB._vnoise(sx * 0.03 - 7.0, sz * 0.03 + 9.0, s + 9003), glade]
-	if ring == "mid":
+	# Round houses the geese and the goats keep the grass down, and only what thrives there flowers: a village is where a
+	# view has the most to draw already, and each kind of plant is a draw.
+	var grazed := false
+	var village := false
+	if not home and design != null:
+		for rec: Dictionary in design.settlement_recs:
+			var ds := (rec["pos"] as Vector2).distance_to(rect.get_center()) - float(rec.get("radius", 40.0))
+			grazed = grazed or ds < 6.0
+			village = village or ds < 36.0
+	elif home:
+		grazed = rect.get_center().length() < F.TOWN_R + 6.0
+		village = rect.get_center().length() < F.TOWN_R + 36.0
+	if ring == "mid" and not village:
 		_air(out, c, fld, subs, region.places.items_in(rect.grow(9.0)) if not home and region != null and region.places != null else [])
 	# Beasts and people keep the grass short about a set piece, so it stands clear of the sward.
 	var trodden: Array = []
 	if not home and region != null and region.places != null and ring != "mid":
 		for it: Dictionary in region.places.items_in(rect.grow(9.0)):
 			trodden.append(Vector3((it["pos"] as Vector2).x, (it["pos"] as Vector2).y, float(it["radius"]) + 1.0))
-	# Round houses the geese and the goats keep the grass down.
-	var grazed := false
-	if not home and design != null:
-		for rec: Dictionary in design.settlement_recs:
-			if (rec["pos"] as Vector2).distance_to(rect.get_center()) < float(rec.get("radius", 40.0)) + 6.0:
-				grazed = true
-	elif home:
-		grazed = rect.get_center().length() < F.TOWN_R + 6.0
 	var gx0 := c.x * n
 	var gz0 := c.y * n
 	for j in n:
@@ -638,7 +646,7 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 					ps[hab] = lp
 				var lp2: PackedFloat32Array = ps[hab]
 				for q in list.size():
-					if String((_kinds[list[q][0]] as Array)[4]) != "mid":
+					if String((_kinds[list[q][0]] as Array)[4]) != "mid" or (village and not VILLAGE.has(list[q][0])):
 						continue
 					acc += lp2[q] * (0.62 + 0.45 * float(sub[6]))      # glades are where the flowers are
 					if roll < acc:

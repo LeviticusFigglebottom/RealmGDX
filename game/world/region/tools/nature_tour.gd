@@ -90,7 +90,10 @@ func _save(shot: String) -> void:
 		row.append([RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), RenderingServer.viewport_get_render_info(rid, t, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)])
 	var gc := root.find_child("GroundCarpet", true, false)
 	var ff := root.find_child("FloraField", true, false)
-	print("nature_tour: %s view %s shadow %s fps %.0f carpet %s field %s" % [shot, row[0], row[1], Engine.get_frames_per_second(), gc.get(&"stats") if gc != null else {}, ff.get(&"stats") if ff != null else {}])
+	var t0 := Time.get_ticks_msec()
+	while gc != null and not bool(gc.call(&"settled")) and Time.get_ticks_msec() - t0 < 12000:
+		await process_frame
+	print("nature_tour: %s plants down %d ms after the wait, view %s shadow %s fps %.0f carpet %s field %s" % [shot, Time.get_ticks_msec() - t0, row[0], row[1], Engine.get_frames_per_second(), gc.get(&"stats") if gc != null else {}, ff.get(&"stats") if ff != null else {}])
 	await super._save(shot)
 
 
