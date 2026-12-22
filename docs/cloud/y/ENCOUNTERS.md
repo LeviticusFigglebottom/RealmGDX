@@ -66,7 +66,7 @@ and the journal body ends with it. The atlas shows the new kinds (`atlas.encount
 
 ## Tests
 
-- `game/tests/wild/test_wild_director.gd` (headless, 35 checks with planted faults; about 40 s): world facts drive draws
+- `game/tests/wild/test_wild_director.gd` (headless, 50 checks with planted faults since the hour of play and the country; about 40 s): world facts drive draws
   (war -> deserters and patrol up; famine near -> refugees; night + crossroads -> the dead, from species.json; beasts
   from the road's biome and the lairs near, winter packs heavier, none on the open meadow), no repeats in memory over
   200 encounters, the quiet stretch holds in metres and minutes, rate 0 -> none, rate 3 denser but never under the
@@ -131,4 +131,96 @@ crowd rigs and the outlaw / watch / sergeant kits; only the fight path spawns th
 - The live encounter is not saved (a load lets it wander off). Time costs move the Chronicle, not the sky clock.
 - The fighters on the road use the crag bandits' CombatBrain rows; a duel is to the death or until the player walks
   away (no yield rule yet for the challenger).
+- Region roads (REALM_REGION=1): walked since the country section below (INBOX_Y 2026-12-22 #3).
+
+## No kind twice within an hour of play (a rule, region on or off)
+
+The owner's order: "never repeat within an hour". **The hour is an hour of play, not of the valley clock.** The valley
+clock (`data/ai/valley_clock.json`, `ValleyClock`) follows the sky at `time_scale` 48: one game day is 30 real minutes,
+so 60 game minutes are 75 seconds of walking, and the clock also jumps hours at a time on a sleep, a wait or a trip.
+An hour on that clock would let the same toll-takers come back three or four times in a real hour. So each player slot
+keeps its own play clock in `WildEncounterLog` (`play_s`: the frame time the valley ran for that slot, a hitch or a
+load counted as one second at most), and each kind met is stamped on it (`recent`: kind -> play second). The director
+bars a kind met less than `pacing.repeat_window_play_min` (60) minutes of play ago (`WildEncounterDirector.barred`,
+used by the walk-ins, `peek` and fast travel), on top of the old short memory (`memory`, the last 4 kinds), which is
+kept. Fast travel meets are stamped too; a trip takes days of the Chronicle but seconds of play, so twenty trips in a
+row never meet a kind twice. When every kind that fits the ground was met within the hour, the road stays empty
+(`nothing_fits`) rather than repeat: at rate 1 that is rare (about 10 kinds fit a busy road, about 12 encounters an
+hour at a walk); at rate 3 on a quiet road it does happen, by design.
+
+Saved: `play_ms` and `recent_ms` in the slot's `wild_encounters` section (`docs/SAVES.md` row); an older save loads
+with play 0 and nothing recent (WD13e). 0 for the window keeps the short memory only.
+
+## Country (REALM_REGION=1)
+
+With the country round Belorgard on (`ValleyWorld.region_on()`), the walk-in director reads the ground by position.
+With the region off nothing here changes (WD15c; the valley tests below are unchanged and green).
+
+| What | How | Where |
+| --- | --- | --- |
+| Town | `in_town` from the world's hamlet places (`ValleyWorld.hamlet_places`: idx, settlement_id, pos, radius_m; Belorgard at the origin): inside a pad (`radius_m` + `country.town_pad_m` 20 m; Belorgard never less than `town_clear_m` 85 m) no metres count, no check is made and nothing is drawn; an encounter that would be set down inside a pad is not drawn (`town_ahead`). Not `hamlet_containing`: that counts Belorgard's whole 512 m page as the hub. | `WildEncounters.town_at`, `on_valley_tick`, `place_info`, `check` |
+| Roads | `_ensure_roads` adds the plan's own roads outside the basin (`region.design.plan["roads"]`, `basin: false`) with their kind and a class from data (`country.road_class`: highroad -> arterial, lane, trail), and the plan's junction nodes as crossroads; the basin keeps the traffic roads. `on_road`, the road's class, crossroads, `place_ahead` and the card's road name (`country.road_kind_names`) work on country roads. Ground height is `ValleyWorld.ground_y_at` (the basin's inside it, the region's past it). | `_add_country_roads`, `_ground` |
+| Facts at the spot | The encounter's spot is chosen first (ahead on the road walked) and the facts are read there: the biome is `RegionDesign.biome_at(x, z)` (the monster pools follow it; a `biome_<id>` fact for the weights); the nearest town by `RegionPlaces.nearest` over the hamlet places and the metres from its pad's edge give `near_town` (1 at the edge, 0 at `near_town_m` 150) and `far_from_town` (0 at 150 m, 1 at `far_town_m` 450); war and hunger (`home_famine`, `famine_near`, `patrol_strength`, the realm at war ...) are read for **that town's** Chronicle settlement, and `{home}` in the texts is its name. | `WildWorldRead.read` (`place.country`, `biome`, `town_sid`, `town_m`) |
+| Weights (data) | near a town: `patrol` +0.7 (and x0.5 far out), `pilgrims` +0.5, `broken_cart` +0.4, `caravan` +0.3; far from every town: `beast_on_kill` +0.8 (x0.5 near), `ghost` +0.6, `deserters` +0.6, `hunters` +0.3, `highwaymen` +0.3 | `data/surfacing/wild_encounters.json` `kinds.*.weight`, `country` |
+| What is recorded | the live encounter's `ground` {at, from, biome, on_road, road, klass, road_kind, town_idx, town_sid, town_m}; the log row adds `biome`, `town`, `town_m` | `ground_of`, `_ground_row` |
+
+### Gates
+
+- `test_wild_director.gd` (pure, 50 checks, about 40 s): WD13 the window is an hour of play or more; WD13b `barred`
+  bars a kind met 10 min ago and not one met 61 min ago (fault: window 0 bars only the memory); WD13c three hours of a
+  busy road at rate 3: 30 encounters, no kind twice within 60 min of play (fault: window 0 -> 9001 repeat pairs);
+  WD13d past the hour kinds come back; WD13e the play clock and the stamps survive a save, an old save loads with
+  nothing barred (fault: a save without the stamps forgets the hour); WD14 twenty fast-travel trips meet no kind
+  twice; WD15 near/far and the ground's biome as facts; WD15b near a town patrols, pilgrims and carts weigh more, far
+  out the dead, deserters and beasts (fault: a table without the near_town weights); WD15c region off reads neither.
+- `test_wild_country_encounters.gd` (New Journey by clicks with the country on and the encounter rate 3, keys only,
+  about 6 min): CE0 boot; CE1 the road from Belorgard to the nearest outlying hamlet (seed 11: Belunford at (480, 280),
+  934 m by road) walked by keys, no teleport, no stepping; CE2 walk-ins on the way (4 at seed 11: caravan, highwaymen,
+  hunters, beast_on_kill); CE3 none drawn or set down in a town, and no director check at all inside a pad (back out
+  to the pad's edge and in again twice); CE4 each one's recorded ground is the world's (biome_at, on a road, nearest
+  town and its metres, `near_town`, the town's name); CE5 the director's roads hold the country's (14, with classes, 48
+  crossroads) and walk-ins stand on them; CE6 no kind twice within the hour of play; CE7 no SCRIPT ERROR.
+  Run against the base (d0b97bfe2's wild code and data with this test): 4/8, CE3 FAIL (refugees set down inside
+  Belunford's pad, at the basin landscape's height 18.25 m, some 14 m under the country's ground), CE4 FAIL (no ground
+  recorded), CE5 FAIL (0 country roads, every walk-in "on the open country"), CE6 FAIL (no hour window; play clock
+  absent). Here: 8/8 (4 walk-ins, 17 checks, 0 in a pad, keys 46, step 0, tp 0; about 5-6 min).
+- Region off, unchanged: `test_wild_encounters_journey.gd` 22/22. `test_wild_road_party.gd` (the last repair on this
+  base, never run: it did not parse, a loop variable shadowing `want`; renamed here) now runs: RP0-RP2 and RP5 pass,
+  RP3 fails (at the party the HUD offers "Drink from the river" instead of the party's prompt, 2.1 m from it) and RP4
+  follows from it (the party still stands, so no walk-in is drawn, as RP2 requires). The same on the base's wild code (RP3
+  fails identically there); left to the road party's owner.
+
+### Known, not this lane's
+
+- Walking into Belunford's middle (about 14 m from its centre at seed 11) the player fell through the ground and the
+  fall net put him back at Belorgard (`FALL-THROUGH caught: ... 14.21 m under ground`), twice in one run; the test
+  stops at 60% of the pad's radius on the road it came by. Reported to the settlement / region owners
+  (`game/world/settlement`, `game/world/region` are read-only here).
+
+### Photo list (for the PC; llvmpipe here, NOT GPU-verified)
+
+All with `REALM_REGION=1`, New Journey preset `old_empire`, seed 11, background `market_craft`, encounter rate 3,
+starting in Belorgard at 18:00 on day 1; walk the highroad east then the lane north-east to Belunford.
+
+1. The caravan on the highroad about 130 m out of Belorgard (temperate meadow), about 18:50: carts near a town.
+2. The toll-takers on the highroad in the witchwood, about 290 m from the nearest town (around (410, -70)), 19:20.
+3. The hunters on the highroad in the pine upland, about 320 m from a town (around (540, 15)), 19:50.
+4. The beast on a kill on the country lane in the mixed forest, about 120 m short of Belunford (around (525, 215)),
+   20:25, dusk.
+5. Standing in Belunford's pad (inside 48 m of (480, 280)) for a minute: no prompt, nothing on the road.
+
 - Region roads (REALM_REGION=1) are not walked by this provider yet: it reads the valley's six roads.
+
+## One encounter at a time with the road party (2026-12-22, `claude/cloud-y-fix-roadparty`)
+
+The open item in `docs/cloud/z/OWNERS.md` ("W's road party and a Y walk-in encounter do not check each other"):
+- While lane W's road party from a trip stands (stage open or fight), it is the encounter: the walk-in director draws
+  nothing, and the party's time and place count as the last encounter, so the quiet stretch runs from its end.
+- A trip's encounter (`travel_encounter`) counts as the last one too: the quiet stretch runs from the arrival.
+- A waiting walk-in left behind by a trip (a jump of the body, a rebuilt hamlet world, or a new road trip) is traced
+  as passed with no "No sign now of ..." toast in the town of arrival.
+- W's `_stage` sets the party down on dry ground (`_dry_spot`): in a river the wading "Drink" prompt took E from
+  every side and the party could not be spoken to.
+- Test `game/tests/wild/test_wild_road_party.gd` (New Journey by clicks with encounter rate 3, trips by E at the
+  wayfarers' waystone and the trip's button, walking by keys): 6/6; on `cloud-z-all` `b274da63` without the repair
+  3/6 (RP2: highwaymen drawn while the pilgrims' party stood; RP3: the party in the river; RP4 follows).

@@ -95,7 +95,7 @@ an end-to-end test from New Journey that uses player commands only (walk, face, 
 | Nests (wolf den wakes the real pack; boar wallow by card), seasons and broods, LairSim lairs tied in | - / H | W | same |
 | Villains and nests feeding the encounter director (`encounter_hooks`, `on_encounter_outcome`) | - | W | `test_wild_director` WD9, `test_wild_places_journey` WJ10 |
 
-Still missing: the region's other towns' country (`REALM_REGION=1`) carries no Y places or encounters; set pieces
+Still missing: the region's country (`REALM_REGION=1`) carries no Y places yet (its walk-in encounters fit the ground since INBOX_Y 2026-12-22 #3: `ENCOUNTERS.md` "Country", `test_wild_country_encounters`); set pieces
 (duet-l) attach later by POI id; beasts and ghosts have no bodies to fight (the beast spawner is inside the PC-owned
 `valley_combat_encounters.gd`); the live encounter on the road is not saved across a load (it wanders off); blessings
 other than healing have no effect yet; Chronicle lairs report `occupant: ""` in old_empire.

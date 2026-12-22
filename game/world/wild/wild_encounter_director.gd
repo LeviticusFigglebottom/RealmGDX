@@ -11,7 +11,9 @@ extends RefCounted
 ##           metres that comes up with p = rate * check_m / extra_m (capped at max_check_p). At rate 1 that is
 ##           150 m + about 150 m = about 300 m between encounters.
 ##   loop    each encounter resets the stretch, and its kind goes into the slot's short memory (the last `memory`
-##           kinds are not drawn again), so after a burst the road falls quiet and the next one is something else.
+##           kinds are not drawn again) and is stamped on the slot's play clock (no kind again within
+##           repeat_window_play_min minutes of play: barred()), so after a burst the road falls quiet and the next one
+##           is something else.
 ##           What the player did feeds back as facts (paid tolls draw more toll-takers, killed outlaws fewer, robbed
 ##           travellers bring the watch), and the world's own state (war, famine, lairs) pushes weights, never the
 ##           pacing: a war changes WHO you meet, not how often.
@@ -73,7 +75,8 @@ static func quiet_bounds(d: Dictionary, rate: float) -> Dictionary:
 	var p := pacing(d)
 	var r := maxf(clamp_rate(rate), 0.001)
 	return {"m": maxf(float(p.get("floor_m", 60.0)), float(p.get("quiet_m", 150.0)) / r),
-		"min": maxf(float(p.get("floor_min", 8.0)), float(p.get("quiet_min", 20.0)) / r)}
+		"min": maxf(float(p.get("floor_min", 8.0)), float(p.get("quiet_min", 20.0)) / r),
+		"play_s": maxf(float(p.get("floor_play_s", 0.0)), float(p.get("quiet_play_s", 0.0)) / r)}
 
 
 ## The chance one check (every check_m walked, once the stretch is over) brings an encounter.
@@ -101,11 +104,29 @@ static func due(d: Dictionary, st: Dictionary, rate: float, world_seed: int, slo
 		return {"due": false, "reason": "rate_zero", "roll": 1.0, "p": 0.0}
 	var q := quiet_bounds(d, r)
 	if float(st.get("walked_m", 0.0)) - float(st.get("last_m", 0.0)) < float(q["m"]) \
-			or float(st.get("now_min", 0.0)) - float(st.get("last_min", 0.0)) < float(q["min"]):
+			or float(st.get("now_min", 0.0)) - float(st.get("last_min", 0.0)) < float(q["min"]) \
+			or (st.has("play_s") and float(st["play_s"]) - float(st.get("last_play_s", 0.0)) < float(q["play_s"])):
 		return {"due": false, "reason": "quiet", "roll": 1.0, "p": 0.0}
 	var pp := check_p(d, r)
 	var roll := RealmRng.draw_f01(world_seed, _ent(slot, SALT_DUE), STREAM, int(st.get("checks", 0)), 0)
 	return {"due": roll < pp, "reason": "due" if roll < pp else "no_roll", "roll": roll, "p": pp}
+
+
+## The kinds not to draw now: the short memory (the last pacing.memory met) and every kind met less than
+## pacing.repeat_window_play_min minutes of play ago (`recent`: kind -> play seconds when met; `play_s`: the slot's play
+## clock now). Sorted, no duplicates. A window of 0 keeps the short memory only.
+static func barred(p: Dictionary, memory: Array, recent: Dictionary, play_s: float) -> Array:
+	var out: Array = []
+	for k: Variant in memory:
+		if not (String(k) in out):
+			out.append(String(k))
+	var win_s := maxf(0.0, float(p.get("repeat_window_play_min", 0.0))) * 60.0
+	for k: Variant in recent.keys():
+		var ago := play_s - float(recent[k])
+		if ago < win_s and ago >= -1.0 and not (String(k) in out):
+			out.append(String(k))
+	out.sort()
+	return out
 
 
 static func _ent(slot: int, salt: int) -> int:
@@ -176,7 +197,7 @@ static func draw(d: Dictionary, facts: Dictionary, hooks: Array, st: Dictionary,
 	var du := due(d, st, rate, world_seed, slot)
 	if not bool(du["due"]):
 		return {"kind": "", "reason": String(du["reason"]), "weights": {}, "hook": {}}
-	var mem: Array = st.get("memory", [])
+	var mem: Array = barred(pacing(d), st.get("memory", []), st.get("recent", {}), float(st.get("play_s", 0.0)))
 	var wts := weights(d, facts, hooks, mem)
 	var k := pick(wts, world_seed, slot, int(st.get("checks", 0)))
 	if k == "":
