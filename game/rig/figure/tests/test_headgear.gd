@@ -98,7 +98,7 @@ func _planted(hat: String) -> void:
 	look.face[&"sculpt"] = {"hat": hat, "hair_style": "short", "beard": "", "ears": "large", "bare_face": true}
 	var d := NpcAssembler.build_rig_desc(look)
 	var bone := FigureOps.bone_index(&"head")
-	var y: float = FigureHead.RIMS[hat] + 0.8 if FigureHead.RIMS.has(hat) else (5.62 if hat == "circlet" else 4.0)
+	var y: float = FigureGarb.RIM[hat] + 0.8 if FigureGarb.RIM.has(hat) else (5.62 if hat == "circlet" else 4.0)
 	for at: Array in [["side", Vector3.RIGHT], ["back", Vector3.FORWARD]]:
 		for cm: float in [0.5, 1.0]:
 			var ask := cm * 0.16
@@ -168,7 +168,7 @@ func _showing(f: FigureSculpt, hat: String) -> Array:
 			if not hair.has(m) and not flesh.has(m) and not lining.has(m):
 				continue
 			var at := eye.origin / k + (b.x * ((i % COLS) + 0.5 - COLS * 0.5) - b.y * (i / COLS + 0.5 - ROWS * 0.5)) * STEP - b.z * 0.1 * (pic[i] >> 8)
-			if (at.y > float(FigureHead.RIMS[hat]) + 0.3) if lining.has(m) else _hidden(hat, at, flesh.has(m)):
+			if (at.y > float(FigureGarb.RIM[hat]) + 0.3) if lining.has(m) else _hidden(hat, at, flesh.has(m)):
 				bad += 1
 				worst = "%s at %s" % [hair.get(m, lining.get(m, "skin")), at.snapped(Vector3.ONE * 0.1)]
 	return [bad, worst]
@@ -182,7 +182,7 @@ static func _hidden(hat: String, at: Vector3, flesh: bool) -> bool:
 		return at.y > -0.9
 	if hat == "exec_hood":
 		return at.y > -0.6 and not (flesh and at.z > 0.6 and at.y > 2.8 and at.y < 5.0)
-	if FigureHead.RIMS.has(hat) and at.y > float(FigureHead.RIMS[hat]) + 0.3:
+	if FigureGarb.RIM.has(hat) and at.y > float(FigureGarb.RIM[hat]) + 0.3:
 		return true
 	if LOW.has(hat):
 		return at.y > 5.75 or (at.y > float(LOW[hat]) and at.z < MOUTH_OF_IT)

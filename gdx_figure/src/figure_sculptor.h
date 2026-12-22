@@ -65,6 +65,17 @@ class FigureSculptor : public RefCounted {
 	struct Out;
 	struct Space;
 	int relax = 0;
+	bool round_head = true;
+	struct Sway {
+		int bone = 0, with = 0, mat = -1, axis = 1;
+		float from = 0, to = 1, most = 1, fade = 0;
+		Vector3 lo, hi;
+	};
+	std::vector<Sway> sways;
+	void hang(int bone, int mat, const Vector3 &p, Out &out) const;
+	int skirt = -1, skirt_first = 0; // the bone the skirts are carved on, and the first of its sixteen panels
+	float skirt_waist = 0, skirt_ring = 0, skirt_z = 0;
+	int read(const PackedFloat32Array &ops, std::vector<Op> &list) const;
 	static const int BODY = 15; // RigParts.BONES: the rest are interchangeable faces and hands
 	static const int HAND_R = 5, HAND_L = 8;
 	float prim(const Op &o, const Vector3 &p, float &along, float &cap) const;
@@ -93,6 +104,16 @@ public:
 	// 0: every cell is a cube. 1 or more: the painted cells stay, but the surface they lie on is drawn out onto the
 	// surface they were cut from (a surface net over the distance field).
 	void set_relax(int p_relax) { relax = p_relax; }
+	// The head and all on it are round (true ellipsoids, melted joins, eased light); false: cut in planes like the rest.
+	void set_round(bool on) { round_head = on; }
+	// Corners shared with a second bone. Rows of 14: bone, second bone, material (-1 any), axis, from, to, most, box lo xyz,
+	// box hi xyz, fade (metres from the box's sides over which it dies out). Metres in the bone's own space.
+	void set_sways(const PackedFloat32Array &rows);
+	// The cloth round the legs (FigureCloth): carved on `bone` in the hips' space, hung on the panels from `first`.
+	void set_skirt(int bone, int first, float waist, float ring, float z) { skirt = bone, skirt_first = first, skirt_waist = waist, skirt_ring = ring, skirt_z = z; }
+	// Runs more operations on the figure as it stands.
+	void add(const PackedFloat32Array &ops);
+	PackedFloat32Array front(int bone, const PackedVector2Array &points, const PackedInt32Array &own) const;
 	Array bake(const PackedInt32Array &bones, int factor, const PackedInt32Array &folded, bool skinned) const;
 	// The box of a bone's solid cells, figure units relative to the bone's joint.
 	AABB bone_box(int bone) const;

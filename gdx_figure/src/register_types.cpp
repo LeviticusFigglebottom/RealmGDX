@@ -2,6 +2,7 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
+#include "figure_cloth.h"
 #include "figure_sculptor.h"
 
 using namespace godot;
@@ -9,6 +10,7 @@ using namespace godot;
 static void init_figure(ModuleInitializationLevel p_level) {
 	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
 		GDREGISTER_CLASS(FigureSculptor);
+		GDREGISTER_CLASS(FigureCloth);
 	}
 }
 static void done_figure(ModuleInitializationLevel p_level) {}

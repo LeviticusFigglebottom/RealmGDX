@@ -234,13 +234,18 @@ func _speak(npc: int, lines: Array) -> void:
 	if a == null or a.rig == null or not is_instance_valid(a.rig):
 		return
 	var said := 0.0
+	var words := ""
 	for l: Dictionary in lines:
 		if int(l.get("who", 0)) == npc:
 			said += VoxelRig.speech_secs(String(l.get("text", "")))
+			words = String(l.get("text", ""))          # the last thing said is what the face stays with
 	var rig := a.rig as VoxelRig
 	rig.talk(minf(said, 9.0))
 	var mood := int((_store().call(&"person", npc) as Dictionary).get("mood", 0)) if _store().has_method(&"person") else 0
-	rig.set_mood(&"pleased" if mood >= 15 else (&"stern" if mood <= -15 else &"rest"), said + 2.0)
+	rig.set_mood(FacePlay.mood_of(words, mood), said + 2.0)
+	var hero := _player_body()
+	if hero != null:
+		rig.glance(hero.global_position + Vector3.UP * 1.6, said + 2.0)
 
 
 func _is_giver(npc: int) -> bool:

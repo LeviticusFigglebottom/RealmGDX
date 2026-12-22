@@ -43,6 +43,8 @@ static func style_tag(site: Dictionary) -> String:
 		tag += "|%s/%s" % [String((lk as Dictionary).get("walls", "")), String((lk as Dictionary).get("roof", ""))]   # a house's look (SETTLEMENTS.md 18)
 	if String(d.get("variant", "")) != "":
 		tag += "|v:%s" % String(d["variant"])         # a builder variant (a town wall's plain run, SETTLEMENTS.md 20)
+	if d.get("k") is Dictionary:
+		tag += LookKnobs.tag(d["k"])                  # New Journey look rules moved off their defaults
 	if String(d.get("state", "")) != "":
 		tag += "|s:%s" % String(d["state"])           # a burnt shell in a sacked quarter (SETTLEMENTS.md 21)
 	return tag

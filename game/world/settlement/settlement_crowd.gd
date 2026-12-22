@@ -400,6 +400,8 @@ func _tick_drawn(a: Agent, dt: float, minute: float, viewers: Array) -> void:
 	var pose := a.anim.evaluate(pdt)
 	pose = NpcAssembler.apply_posture(pose, a.look, false, 7.0)
 	ResidentPoses.apply(pose, &"", a.t, a.rig.leg_drop_m)
+	if a.speed_now < 0.05:
+		IdleManners.apply(pose, a.look, a.t, a.rig.held(&"weapon_r") == null, a.rig.held(&"weapon_l") == null)
 	var want_head := 0.0
 	if not is_nan(a.talk_look):
 		want_head = clampf(wrapf(a.talk_look - a.yaw, -PI, PI), -HEAD_YAW_MAX, HEAD_YAW_MAX)
@@ -1084,9 +1086,14 @@ func _rig_id(a: Agent) -> String:
 func _look_person(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	var role := String(a.r.get("role", "commoner"))
+	var pseed := world_seed * 7919 + (a.eid & 0xFFFFFF)
+	var strict := LookKnobs.num(_look_k(), "strict")
+	if strict < 1.0 and float((a.eid * 2654435761) & 0xFFFF) / 65536.0 >= strict:
+		# people.uniqueness_strictness under 1: this one is let look like others, one of three faces the place has.
+		pseed = world_seed * 7919 + (absi(RealmRng.hash_string(String(rec.get("id", "")))) & 0xFFFF) + (a.eid & 0x3FF) % 3
 	return {
 		named = a.key,
-		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
+		person_seed = pseed,
 		lineage_seed = (AiData.key_id(String(a.r.get("household", a.r.get("home", "")))) & 0xFFFF) + 1,
 		culture = StringName(String(rec.get("culture", "hearthfolk"))),
 		role = StringName(String(LOOK_ROLE.get(role, role))),
@@ -1099,7 +1106,12 @@ func _look_person(a: Agent) -> Dictionary:
 func _look_ctx(a: Agent) -> Dictionary:
 	var rec := a.town.rec
 	return {culture = StringName(String(rec.get("culture", "hearthfolk"))), wealth = WEALTH_LOOK[clampi(int(rec.get("wealth", 1)), 0, 3)],
-		variety = 1.0, gore = "off"}
+		variety = LookKnobs.num(_look_k(), "variety"), gore = "off"}
+
+
+## The journey's look rules (LookKnobs) from the country's design, {} without one.
+func _look_k() -> Dictionary:
+	return LookKnobs.of_design(_design)
 
 
 func _build_rig(a: Agent) -> void:

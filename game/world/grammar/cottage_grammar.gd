@@ -317,16 +317,20 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	# ---- proportions: culture (CULTURES §7.1 effective value), then v2 human scale (SCALE.md) ----
 	var ref: Dictionary = shared.get("reference", {bay = 16, plate = 42, eave = 7, verge = 5, roof_pitch_deg = 45, plinth_h = 6, roof_thickness = 4, jetty = 0})
 	var legal: Dictionary = shared.get("legal_ranges", {})
+	# culture.style_spread: how far a culture's proportions stand from the common ones; content.variety: how far one house
+	# strays from the next. Both 1 unless a journey moved them.
+	var sv: float = v * clampf(float(ctx.get("style_spread", 1.0)), 0.0, 2.0)
+	var jk: float = clampf(float(ctx.get("jitter", 1.0)), 0.0, 2.0)
 	var prop: Dictionary = arch.get("proportions", ref)
 	var eff := func(k: String) -> int:
 		var r: float = float(ref.get(k, 0))
 		var c: float = float(prop.get(k, r))
-		var e := roundi(r + (c - r) * v)
+		var e := roundi(r + (c - r) * sv)
 		var lr: Array = legal.get(k, [-1000, 1000])
 		return clampi(e, int(lr[0]), int(lr[1]))
 	var jit: Dictionary = arch.get("jitter", {})
-	p.bay = maxi(16, eff.call("bay") + R.i("bay_jitter", -int(jit.get("bay", 0)), int(jit.get("bay", 0))))   # door clear >= 12 (D1)
-	var plate_c: int = eff.call("plate") + R.i("plate_jitter", -int(jit.get("plate", 0)), int(jit.get("plate", 0)))
+	p.bay = maxi(16, eff.call("bay") + R.i("bay_jitter", -int(float(jit.get("bay", 0)) * jk), int(float(jit.get("bay", 0)) * jk)))   # door clear >= 12 (D1)
+	var plate_c: int = eff.call("plate") + R.i("plate_jitter", -int(float(jit.get("plate", 0)) * jk), int(float(jit.get("plate", 0)) * jk))
 	p.plate = clampi(plate_c + 6, 44, 52)
 	p.eave = eff.call("eave")
 	p.verge = eff.call("verge")
@@ -383,6 +387,8 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 		rs = str(look["roof"])
 		trace.append("look roof %s" % rs)
 	var raw_pitch := tan(deg_to_rad(pitch_deg)) + float(ROOF[rs][3]) + R.f("pitch_jitter") * 0.1 - 0.05
+	if jk != 1.0:
+		raw_pitch += (R.f("pitch_jitter") * 0.1 - 0.05) * (jk - 1.0) * 2.0
 	var flat_roof := rs in ["flat_mud", "adobe", "vigas_flat", "dome", "stone_slab_low", "slab", "none", "ice_dome", "iceblock", "turf_dome"]
 	var min_pitch := 1.15 if storeys == 1.5 else (0.20 if flat_roof else 0.50)
 	p.pitch = snappedf(clampf(raw_pitch, min_pitch, 1.70), 0.05)
@@ -511,7 +517,7 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 		window_style = &"small"
 	set_plan_meta(p, &"window_style", window_style)
 	var orn: Dictionary = arch.get("ornament_rates", {})
-	p.flower_boxes = R.chance("flower_box", float(orn.get("flower_box", 0.3))) and cond in [&"new", &"rebuilt"] and not is_abandoned
+	p.flower_boxes = R.chance("flower_box", float(orn.get("flower_box", 0.3)) * jk) and cond in [&"new", &"rebuilt"] and not is_abandoned
 
 	# ---- facade, upper storey (spaced windows, no glasshouses) ----
 	var full := storeys >= 2.0
@@ -530,9 +536,9 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 	for h_raw: Variant in hist:
 		if h_raw is Dictionary and str((h_raw as Dictionary).get("change", "")) == "expanded":
 			expanded += 1
-	var want_wing := R.chance("wing", float(prog.wing) * v)
-	var want_lean := R.chance("lean_to", float(prog.lean_to) * (1.0 if t == &"smithy_house" else v))
-	var want_porch := R.chance("porch", float(prog.porch) * v)
+	var want_wing := R.chance("wing", float(prog.wing) * v * jk)
+	var want_lean := R.chance("lean_to", float(prog.lean_to) * (1.0 if t == &"smithy_house" else v * jk))
+	var want_porch := R.chance("porch", float(prog.porch) * v * jk)
 	var order := [&"lean_to", &"wing", &"porch"]
 	for k in expanded:
 		for o: StringName in order:
@@ -611,6 +617,12 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 				if p.storeys != 1.5 and p.pitch < 0.50:
 					p.pitch = 0.55 if p.roof.form == &"hipped" else 0.50
 				trace.append("rebuilt: roof %s (ladder step %d), fresh timber, %s band from h %d" % [nr, step, band_d.infill, band_d.h])
+	if bool(ctx.get("fresh", false)) and cond == &"new":
+		# content.age_bias below 0: a house just raised, its oak not yet silvered and its straw still yellow.
+		if not p.materials.timber in STONE_INFILL and not monolithic:
+			p.materials.timber = &"freshoak"
+		if p.materials.thatch in [&"straw", &"thatch", &"hay"]:
+			p.materials.thatch = &"freshthatch"
 	var c_raw: Variant = b.get("condition", 255)
 	var wear_val: float = 1.0 - clampf(float(c_raw) / 255.0, 0.0, 1.0) if (c_raw is int or c_raw is float) else 0.4
 	var burn_val := clampf(float(b.get("burn", 0)) / 255.0, 0.0, 1.0)
@@ -651,6 +663,8 @@ static func plan_for(b: Dictionary, ctx: Dictionary) -> BuildingPlan:
 			# A region settlement's house (only they pass wealth; Belorgard none): the way in from its front door is kept
 			# clear 2 m deep, not 0.9 m (CottageInterior keep-clear; the walk test goes 1.9 m in, settle round four).
 			p.interior["door_clear"] = 32
+		if float(ctx.get("clutter", 1.0)) != 1.0:
+			p.interior["clutter"] = clampf(float(ctx["clutter"]), 0.0, 2.0)      # content.clutter (CottageInterior)
 		trace.append("household %d, %s %s" % [hh, p.interior.wealth, role])
 	else:
 		trace.append("nobody lives here (%s%s)" % [cond, ", abandoned" if is_abandoned else ""])
@@ -1567,7 +1581,7 @@ static func _load(rel: String) -> Dictionary:
 static func _load_locked(rel: String) -> Dictionary:
 	if _data_cache.has(rel):
 		return _data_cache[rel]
-	var path := data_dir().path_join(rel)
+	var path := DataRoot.biome_file(data_dir().path_join(rel))
 	var d := {}
 	var layered := DataPacks.overlaid_rel(path)
 	if layered != "":

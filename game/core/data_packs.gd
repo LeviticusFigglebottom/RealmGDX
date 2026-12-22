@@ -498,6 +498,9 @@ static func list_json(dir_rel: String) -> Array[String]:
 			var rel := String(rel_v)
 			if rel.begins_with(prefix) and not rel.substr(prefix.length()).contains("/"):
 				names[rel.substr(prefix.length())] = true
+	if clean == "biomes" and DataRoot.country_on():      # the country's own biomes: the folder and the index name the same ones (DataRoot._with_country)
+		for e: Variant in DataRoot.country_registry().get("add", []):
+			names[String((e as Dictionary).get("id", "")) + ".json"] = true
 	var out: Array[String] = []
 	for n: Variant in names:
 		out.append(String(n))

@@ -330,7 +330,7 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 		&"weapon_l": [&"hand_l", Vector3(b.tw + 2.0 + b.OX, b.ty + 2.5, 5.5 + b.OZ)],
 	}
 	var rd := RigParts.describe(sp, joints, b.root(), sockets, b.eye_point(), float(b.h0 + 8))
-	RigPhysique.apply(rd, String(look.recipe.get(&"sex", &"m")), String(look.recipe.get(&"age_band", &"adult")))
+	RigPhysique.apply(rd, String(look.recipe.get(&"sex", &"m")), String(look.recipe.get(&"age_band", &"adult")), RigPhysique.own(look))
 	if debug.get("break_joint_offset", false):
 		# Negative control: corrupt upper_leg_r mesh offset so the thigh jams straight into the torso.
 		if rd.parts.has(&"upper_leg_r"):
@@ -397,9 +397,16 @@ static func posture_pose(look_in: Variant) -> Dictionary:
 			p[&"torso"] = Vector3(deg_to_rad(-2.0), 0.0, 0.0)
 			p[&"upper_arm_r"] = Vector3(0.0, 0.0, deg_to_rad(-2.0))
 			p[&"upper_arm_l"] = Vector3(0.0, 0.0, deg_to_rad(2.0))
+		&"adult":
+			# how a person carries himself: upright, slouched, chest out
+			var stoop := float(RigPhysique.own(look).stoop)
+			if stoop != 0.0:
+				p[&"torso"] = Vector3(deg_to_rad(stoop), 0.0, 0.0)
+				p[&"head"] = Vector3(deg_to_rad(-stoop * 0.7), 0.0, 0.0)
 		&"elder":
-			p[&"torso"] = Vector3(deg_to_rad(13.0), 0.0, 0.0)
-			p[&"head"] = Vector3(deg_to_rad(-7.0), 0.0, 0.0)
+			var bent := float(RigPhysique.own(look).stoop) + 2.0
+			p[&"torso"] = Vector3(deg_to_rad(bent), 0.0, 0.0)
+			p[&"head"] = Vector3(deg_to_rad(-bent * 0.6), 0.0, 0.0)
 			p[&"upper_arm_r"] = Vector3(deg_to_rad(6.0), 0.0, deg_to_rad(-3.0))
 			p[&"upper_arm_l"] = Vector3(deg_to_rad(6.0), 0.0, deg_to_rad(3.0))
 			p[&"lower_arm_r"] = Vector3(deg_to_rad(-12.0), 0.0, 0.0)

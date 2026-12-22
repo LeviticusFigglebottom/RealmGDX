@@ -1072,6 +1072,8 @@ func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
 	elif kind == &"sit":
 		kind = &""
 	ResidentPoses.apply(pose, kind, a.t, a.rig.leg_drop_m)
+	if kind == &"" and a.speed_now < 0.05 and not sitting:
+		IdleManners.apply(pose, a.look, a.t, a.held_r == &"", a.held_l == &"")
 	if a.held_l == &"lantern":
 		ResidentPoses.apply(pose, &"lantern", a.t)
 	_head_look(a, pose, pdt, pts)

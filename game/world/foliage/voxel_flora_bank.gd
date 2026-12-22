@@ -7,6 +7,7 @@ extends RefCounted
 
 const Kit := preload("res://world/grammar/voxel_mesh_kit.gd")
 const S := 1.0 / 16.0
+const RegionFloraT := preload("res://world/region/region_flora.gd")
 
 ## name -> {kind, down, canonical, size, seed}
 const SPECS := {
@@ -98,6 +99,86 @@ func finish(mat: Material) -> void:
 
 func ids(group: StringName) -> Array:
 	return pal.groups[group]
+
+
+# ---- the region's biome flora (docs/cloud/l/FLORA.md): built on demand for the pages, never for Belorgard alone.
+
+var region: RefCounted = null        # BiomeFloraSet, made by the first page that asks
+var _choosers := {}                  # RegionDesign instance id -> RegionFlora
+var _rmutex := Mutex.new()
+
+
+## Starts growing the biome flora `design`'s biomes name (pool helpers; any thread). RegionPager.start calls it.
+func start_region(design: RegionDesign, mat: Material, glow_mat: Material = null) -> void:
+	if OS.get_environment("REALM_BIOME_FLORA") == "0":
+		return
+	var ch: RegionFloraT = _chooser(design)
+	(region as Object).call(&"start", ch.names, mat, 4, glow_mat)
+
+
+## The page scatter's chooser for `design`, its variants built (waits for them; helps build them). Any thread.
+func region_flora(design: RegionDesign) -> RegionFloraT:
+	var ch: RegionFloraT = _chooser(design)
+	(region as Object).call(&"start", ch.names, null, 0)
+	(region as Object).call(&"ensure")
+	return ch
+
+
+func _chooser(design: RegionDesign) -> RegionFloraT:
+	_rmutex.lock()
+	if region == null:
+		region = load("res://world/foliage/biome_flora_set.gd").new()
+	var key := design.get_instance_id()
+	if not _choosers.has(key):
+		_choosers[key] = RegionFloraT.new(design, region.get(&"data"))
+	var ch: RegionFloraT = _choosers[key]
+	_rmutex.unlock()
+	return ch
+
+
+func is_tree(v: String) -> bool:
+	return v in TREES or (region != null and bool(region.call(&"is_tree", v)))
+
+
+## The species whose far mesh draws `v` beyond the near range on the pages: the data's `far_as` lets look-alikes
+## share one far MultiMesh a quad (fewer draw calls), else `v` itself.
+func far_key(v: String) -> String:
+	if region == null:
+		return v
+	var k := String((region.get(&"data") as Dictionary).get("far_as", {}).get(v, v))
+	return k if meshes.has(k + FAR_SUFFIX) or (region.get(&"meshes") as Dictionary).has(k + FAR_SUFFIX) else v
+
+
+func mesh_of(v: String) -> Mesh:
+	return meshes[v] if meshes.has(v) else (region.get(&"meshes") as Dictionary).get(v) as Mesh
+
+
+## The mesh a shadow set draws: the variant without its glow surface, when it has one.
+func shadow_mesh_of(v: String) -> Mesh:
+	if region != null and (region.get(&"meshes") as Dictionary).has(v + "@shadow"):
+		return (region.get(&"meshes") as Dictionary)[v + "@shadow"]
+	return mesh_of(v)
+
+
+## The glowing voxels' arrays of a biome flora variant ([] for none): merged undergrowth adds them to its glow bucket.
+func glow_arrays_of(v: String) -> Array:
+	if region == null:
+		return []
+	return (region.get(&"arrays") as Dictionary).get(v + "@glow", []) as Array
+
+
+func far_mesh_of(v: String) -> Mesh:
+	return mesh_of(v + FAR_SUFFIX)
+
+
+func arrays_of(v: String) -> Array:
+	return arrays[v] if arrays.has(v) else (region.get(&"arrays") as Dictionary).get(v, []) as Array
+
+
+func boxes_for(v: String) -> Array:
+	if boxes.has(v):
+		return boxes[v]
+	return (region.get(&"boxes") as Dictionary).get(v, []) as Array if region != null else []
 
 
 func _build_variant(vname: String) -> Array:

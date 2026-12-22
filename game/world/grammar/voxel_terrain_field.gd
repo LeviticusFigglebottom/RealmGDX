@@ -479,6 +479,10 @@ func collision_heights() -> PackedFloat32Array:
 					a1 = tiles_h[(cj1 >> 8) * TILES + tcol]
 				sum += a0[(cj0 & 255) * TILE + (ci & 255)] + a1[(cj1 & 255) * TILE + (ci & 255)]
 			row[ni] = float(sum) * (CELL * 0.25)
+			if cell_r(ci1, cj1) == 1:
+				var g := _grade_node(ni, nj)
+				if not is_nan(g):
+					row[ni] = g
 		rows[nj] = row,
 		NODES, -1, true, "voxel terrain collision")
 	_wait_group(grp)
@@ -494,6 +498,30 @@ func collision_heights() -> PackedFloat32Array:
 			var nj := (NODES - 1 if ak.y > 0 else 0) if ak.y != 0 else k
 			out[nj * NODES + ni] = node_height(ni, nj)
 	return out
+
+
+## A road's smooth grade (m), as it is drawn (VoxelTerrainMesher._road_grade), at a node where four road cells meet: a step of the
+## road's bed is a ramp to ride on as well as to look at (half a metre at the bridge's west end stopped every horse). NAN elsewhere.
+func _grade_node(ni: int, nj: int) -> float:
+	const R := 6                          # VoxelTerrainMesher.GRADE_R
+	const TOLERANCE := 3.0                # VoxelTerrainMesher.GRADE_TOLERANCE
+	var a := ni * 2
+	var b := nj * 2
+	for k in 4:
+		if cell_r(a - 1 + (k & 1), b - 1 + (k >> 1)) != 1:
+			return NAN
+	var s := 0
+	var n := 0
+	for j in range(b - R, b + R):
+		for i in range(a - R, a + R):
+			if cell_r(i, j) == 1:
+				s += cell_h(i, j)
+				n += 1
+	var at := float(s) / float(n)
+	for k in 4:
+		if absf(at - float(cell_h(a - 1 + (k & 1), b - 1 + (k >> 1)))) > TOLERANCE:
+			return NAN
+	return at * CELL
 
 
 ## Collision height (m) of a 0.5 m node: the mean of the four cells that meet there, across an open border too.
@@ -620,6 +648,13 @@ func _prepare_road_beds() -> void:
 			var prev := hs.duplicate()
 			for k in range(1, poly.size() - 1):
 				hs[k] = prev[k - 1] * 0.25 + prev[k] * 0.5 + prev[k + 1] * 0.25
+		# West of the stone bridge the ground falls to the river beside the road; the bed runs level with the deck's end over it, or a rider
+		# goes down into a hole two metres deep and meets the deck half a metre up.
+		if rid == "west_bridge_mill":
+			var west := ValleyLandscapeBuilder.BRIDGE_CENTER.x - ValleyLandscapeBuilder.BRIDGE_HALF_LEN
+			for k in poly.size():
+				if poly[k].x < ValleyLandscapeBuilder.BRIDGE_CENTER.x:
+					hs[k] = lerpf(hs[k], ValleyLandscapeBuilder.BRIDGE_END_Y, 1.0 - _sstep(9.0, 17.0, west - poly[k].x))
 		for k in poly.size() - 1:
 			var seg: Dictionary = segs[si]
 			_seg_a[si] = seg["a"]

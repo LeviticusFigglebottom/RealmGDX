@@ -17,7 +17,23 @@ extends VoxelTerrainField
 const DESIGN_APRON := 6
 const _Kernel := &"RegionKernel"          # the native cells and mesher (gdx/src/region); GDScript without it
 const D := preload("res://world/region/region_design.gd")
-const KERNEL_ABI := 2                     # RegionKernel::abi() of the kernel these scripts match
+const KERNEL_ABI := 9                     # RegionKernel::abi() of the kernel these scripts match (6: river banks)
+const TERRACE_NEAR_M := 6.0               # terraces are cut as Belorgard cuts them this near its border,
+const TERRACE_FAR_M := 56.0               # ... and broken up in full from here on (`_cells_gd`)
+const TERRACE_WANDER := 0.11              # how far a step line's height wanders, m per cell of its step (0.25 m)
+const TERRACE_RAMP := 0.42                # the patch noise above 1 - this: a ramp of 0.25 m steps
+const TERRACE_HALF := 0.42                # ... below this: terraces on the odd quarter metres
+const TERRACE_SLOPE := 0.34               # patches only on ground gentler than this: clear of the 1 m terraces (slope over 0.42),
+                                          # beside which an odd level or a ramp would make a 0.75 m step
+## The five numbers above as the cell pass and the kernel read them; empty cuts every terrace on the one set of levels
+## (as before the shape lane's second round: tools measure against it).
+var terrace := PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, TERRACE_WANDER, TERRACE_RAMP, TERRACE_HALF])
+const TERRACE_PAD_SKIRT_M := 28.0        # ... nor on a hamlet pad or within this of its edge (the design's skirt is 26 m)
+const LIP_SCALE := 0.31                   # grass over the lip (VoxelTerrainMesher.lip_drape): patches some 3 m across,
+const LIP_SHARE := 0.55                   # ... and the noise under this (times the ease from Belorgard's border) drapes it
+## The mesher's turf lips: [near, far, noise scale, share, seed] (`setup_page` fills the seed); empty meshes every lip as
+## Belorgard does, one voxel of grass over earth. The pager hands it to the kernel in the field's dictionary.
+var lip := PackedFloat64Array()
 
 var page := Vector2i.ZERO
 var native: Object = null
@@ -59,6 +75,11 @@ func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := tr
 	landscape = design
 	page = p
 	seed_val = p_seed
+	lip = PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, LIP_SCALE, LIP_SHARE, float(p_seed + 977)])
+	# The design's hamlet pads (x, z, radius, y) with their 26 m skirts: no terrace is broken up there.
+	terrace = PackedFloat64Array([TERRACE_NEAR_M, TERRACE_FAR_M, TERRACE_WANDER, TERRACE_RAMP, TERRACE_HALF])
+	for k in range(0, design._pads.size(), 4):
+		terrace.append_array(PackedFloat64Array([design._pads[k], design._pads[k + 1], design._pads[k + 2] + TERRACE_PAD_SKIRT_M]))
 	water_level = D.NO_WATER              # no one level: see d_water
 	var r := RegionGrid.page_rect(p)
 	x0 = r.position.x
@@ -187,7 +208,7 @@ func trim() -> void:
 	if native != null:
 		native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
 			"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river, "slope": d_slope, "hw": d_hw, "dir": d_dir,
-			"forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock, "moss": d_moss, "cell_x": cell_x, "cell_z": cell_z})
+			"forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock, "moss": d_moss, "cell_x": cell_x, "cell_z": cell_z, "terrace": terrace})
 
 
 func _find_bumps(only: Array = []) -> Array:
@@ -209,7 +230,7 @@ func _native_setup() -> void:
 	native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
 		"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river,
 		"slope": d_slope, "hw": d_hw, "dir": d_dir, "forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock,
-		"moss": d_moss, "cell_x": cell_x, "cell_z": cell_z})
+		"moss": d_moss, "cell_x": cell_x, "cell_z": cell_z, "terrace": terrace})
 
 
 ## The APRON-deep strip of this page's own cells along `side`, as the neighbour page there needs it:
@@ -381,6 +402,7 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 	mm.resize(nw * nh)
 	var rr := PackedByteArray()
 	rr.resize(nw * nh)
+	var terr := terrace.size() >= 5
 	for lj in wh:
 		var cj := cj0 + lj - MARGIN
 		var z := (float(cj) + 0.5) * CELL + z0
@@ -439,7 +461,37 @@ func _cells_gd(ci0: int, cj0: int, nw: int, nh: int, pd: PackedFloat64Array = Pa
 						unit = 1
 						if dd <= pr - 0.5 or pr == 0.0:
 							pad_mat = int(pd[p + 4])
-			var q := int(round(h * INV_CELL / float(unit))) * unit
+			# Terrace steps broken up (docs/slice/b1/PLAN_WORLD.md section 5e): a 0.5 m terrace cut on one set of levels
+			# runs along its contour as one even band for hundreds of metres. Away from Belorgard's border, in patches some
+			# 9 m across with ragged edges, the levels are the odd quarter metres (a half step where two patches meet) or the
+			# ground is cut in 0.25 m steps (a ramp, whose risers are turf alone); the step line itself wanders by a noise
+			# of a metre or so. Steep ground (1 m steps and more) keeps its levels and only its lines wander: a half step
+			# there would be a stair up a slope that is closed to walkers, so the patches keep to slopes under TERRACE_SLOPE. Nothing within TERRACE_NEAR_M of Belorgard, on
+			# a road's grade, on a pad or under water changes.
+			var half_up := false
+			var hc := h                    # the height that is cut into steps
+			if terr and (unit == 2 or unit == 4) and not padded and road >= 6.0 and h >= wl - 0.2:
+				var bdx := maxf(absf(x) - 256.0, 0.0)
+				var bdz := maxf(absf(z) - 256.0, 0.0)
+				var tf := _sstep(terrace[0], terrace[1], sqrt(bdx * bdx + bdz * bdz))
+				# Hamlet pads and their skirts are cut as they were: pads win (`setup_page` lists them after the five).
+				for k in range(5, terrace.size() - 2, 3):
+					var qx := x - terrace[k]
+					var qz := z - terrace[k + 1]
+					if qx * qx + qz * qz < terrace[k + 2] * terrace[k + 2]:
+						tf = 0.0
+						break
+				if tf > 0.0:
+					hc = h + (ValleyLandscapeBuilder._vnoise(x * 0.83 + 5.5, z * 0.83 - 2.5, seed_val + 709) - 0.5) * terrace[2] * float(unit) * tf
+					if unit == 2 and slope < TERRACE_SLOPE:
+						var pp := ValleyLandscapeBuilder._vnoise(x * 0.11 + 17.0, z * 0.11 - 29.0, seed_val + 701) * 0.78 + ValleyLandscapeBuilder._vnoise(x * 0.47 - 3.0, z * 0.47 + 13.0, seed_val + 703) * 0.22
+						if pp > 1.0 - terrace[3] * tf:
+							unit = 1
+						elif pp < terrace[4] * tf:
+							half_up = true
+			var q := int(round(hc * INV_CELL / float(unit))) * unit
+			if half_up:
+				q = int(round(hc * 2.0 + 0.5)) * 2 - 1
 			hq[lj * w + li] = q
 			if inner_j and li >= MARGIN and li < MARGIN + nw:
 				var forest := lerpf(lerpf(d_forest[r], d_forest[r + 1], tx), lerpf(d_forest[r + dg], d_forest[r + dg + 1], tx), tz)
