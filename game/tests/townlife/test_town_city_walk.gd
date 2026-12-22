@@ -168,19 +168,26 @@ func _run() -> void:
 			LJ.press_card(v, "leave")
 			await process_frame
 			print("  a second night: woke at %.1f h" % TownLife.hour_of(v))
-		for b: Dictionary in biz:
-			if used.has(String(b["kind"])):
-				continue
-			await _go(v, b)
-			var pr := LJ.prompt(v)
-			if not pr.contains(String(b["name"])):
-				print("  note: at %s the HUD says '%s'" % [String(b["name"]), pr])
-				continue
-			if not tl.is_open_now(v, b):
-				shut_seen.append("%s@%.0f" % [String(b["kind"]), TownLife.hour_of(v)])
-			if await _use(v, tl, b):
-				used[String(b["kind"])] = true
-				print("  %5.2f h %s (%s)" % [TownLife.hour_of(v), String(b["name"]), String(b["kind"])])
+		# The last morning: keep going round the doors still to see while the day goes on (a door that opens at nine
+		# is passed at seven and again later), until each is used or the evening comes.
+		for _lap in (12 if round_i == 2 else 1):
+			if round_i == 2 and (TownLife.hour_of(v) > 18.0 or used.size() >= kinds.size()):
+				break
+			for b: Dictionary in biz:
+				if used.has(String(b["kind"])):
+					continue
+				await _go(v, b)
+				var pr := LJ.prompt(v)
+				if not pr.contains(String(b["name"])):
+					print("  note: at %s the HUD says '%s'" % [String(b["name"]), pr])
+					continue
+				if not tl.is_open_now(v, b):
+					shut_seen.append("%s@%.0f" % [String(b["kind"]), TownLife.hour_of(v)])
+					if round_i == 2:
+						continue
+				if await _use(v, tl, b):
+					used[String(b["kind"])] = true
+					print("  %5.2f h %s (%s)" % [TownLife.hour_of(v), String(b["name"]), String(b["kind"])])
 	var missing: Array = kinds.keys().filter(func(k: String) -> bool: return not used.has(k))
 	_gate("CW3", used.size() >= 30, "walking door to door, the player uses %d kinds of business" % used.size(), "not used: %s; shut when first met: %s" % [str(missing), str(shut_seen)])
 	# ---- save inside a business and load
