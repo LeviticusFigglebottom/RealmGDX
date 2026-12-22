@@ -91,7 +91,7 @@ const _FEET_1H := Vector3(1.6, 5.0, 40.0)
 const _FEET_LONE := Vector3(1.2, 4.6, 38.0)
 const _FEET_GREAT := Vector3(2.2, 6.0, 45.0)
 const _FEET_SPEAR := Vector3(1.8, 6.0, 40.0)
-const _FEET_DAGGER := Vector3(1.8, 4.4, 35.0)
+const _FEET_DAGGER := Vector3(1.3, 4.6, 35.0)
 ## Round ten (the lead): the two-handers' ready, the feet staggered front to back, hardly wider (wide feet lowered the body
 ## so far that a heavy thrust's hit zone dropped to the leg, test_rig hit_zones).
 const _FEET_STAGGER := Vector3(0.6, 6.0, 35.0)   # round eleven (the lead): the visible stagger; was 0.4, 4.0, 30
@@ -207,7 +207,9 @@ const STANCES := {
 		# dagger out before the right hip with its point up at the foe's belly, the empty hand forward as a ward.
 		# (First drawn with the dagger before the belly: from behind both elbows stood out and no blade showed. Now the
 		# body is bladed and the dagger held out past the right hip, point up and forward; the elbows hang down, not out.)
-		ready = {hips = Vector3(0, -24, 0), torso = Vector3(14, -10, 0), head = Vector3(-10, 34, 0), hips_offset = Vector3(0, -1.1, -0.2), feet = _FEET_DAGGER,
+		# (Later: he stands. The camera looks down on him from behind and the tunic hides the knees, so the deep crouch over wide
+		# feet read as kneeling, seen in the Sunken Vault. The hips came up from -1.1 to -0.5 and the feet in from 1.8 to 1.3.)
+		ready = {hips = Vector3(0, -24, 0), torso = Vector3(9, -10, 0), head = Vector3(-6, 34, 0), hips_offset = Vector3(0, -0.5, -0.2), feet = _FEET_DAGGER,
 			# Round ten (the lead: the blade pointed sideways from the front, the free hand lay across the belly): the point in at the
 			# foe, the free hand up and forward at the breast, warding.
 			# Round eleven (the lead: from the front the blade still read sideways): the wrist turned in, the point at the foe

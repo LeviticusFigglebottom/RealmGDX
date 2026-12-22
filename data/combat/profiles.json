@@ -901,7 +901,7 @@
       "weapon_id": "wpn.polearm.halberd",
       "hands": 2,
       "family": "polearm",
-      "frame_mult": 1.2,
+      "frame_mult": 1.35,
       "poise_mult": 1.7,
       "parry_mult": 0.85,
       "reach_m": 2.03,
