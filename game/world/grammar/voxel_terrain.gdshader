@@ -219,6 +219,11 @@ void fragment() {
 			// Bedding: slabs with fine cracks.
 			vec3 s = region_look ? bedrock(v) : slabs(v, vec2(14.0, 9.0));
 			alb = mix(alb, mix(alb * (1.0 + s.y * 0.05), alb * 0.70, s.x), fade);
+			if (region_look) {
+				// The beds the hill is made of run on through it, level but for a slow swell: seen from afar as well.
+				float lie = world_pos.y * 0.9 + vnoise(world_pos.xz * 0.045) * 3.0;
+				alb *= 0.90 + 0.20 * vnoise(vec2(lie, 4.5)) * (1.0 - 0.5 * smoothstep(0.93, 1.0, world_nrm.y)) + 0.05 * vnoise(vec2(lie * 3.7, 9.5));
+			}
 			if (mat == M_WET) {
 				rough = 0.42;                // spray-wet: a dull sheen
 				spec = 0.38;

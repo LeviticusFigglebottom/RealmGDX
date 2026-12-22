@@ -536,6 +536,9 @@ static func _road_grade(field: F, gi0: int, gj0: int, hh: PackedInt32Array) -> A
 	return [sm, ch]
 
 
+const PIN := 1.0                         # units: how far a corner of the bend goes to meet ground that stands
+
+
 ## Natural cells on the field's bend (VoxelTerrainField.bend_nodes): `sm` 2 and their corners in `ch`; a corner a graded road cell
 ## touches keeps the road's height, so the two surfaces meet. [sm, ch, corners a road touches].
 static func _bend_cells(field: F, gi0: int, gj0: int, hh: PackedInt32Array, sm: PackedByteArray, ch: PackedFloat32Array) -> Array:
@@ -546,6 +549,8 @@ static func _bend_cells(field: F, gi0: int, gj0: int, hh: PackedInt32Array, sm: 
 		ch.resize(cw * cw)
 	var rc := PackedByteArray()
 	rc.resize(cw * cw)
+	var used := PackedByteArray()          # corners the bend draws; 2: held where they are
+	used.resize(cw * cw)
 	if road:
 		for j in W:
 			for i in W:
@@ -569,6 +574,28 @@ static func _bend_cells(field: F, gi0: int, gj0: int, hh: PackedInt32Array, sm: 
 			for k in 4:
 				if rc[qs[k]] == 0:
 					ch[qs[k]] = y[k]
+					used[qs[k]] = 1
+	# Where the bend ends at ground that stands (a pad's lawn, a crag), a corner within PIN of the standing top takes its height:
+	# a hand's breadth between the two was a dark slit in the grass. First the tops the bend meets as it is: they stay met.
+	for pass_n in 2:
+		if not any:
+			break
+		for j in W:
+			for i in W:
+				if sm[j * W + i] != 0:
+					continue
+				var top := float(hh[j * W + i])
+				for q2: int in [j * cw + i, j * cw + i + 1, (j + 1) * cw + i, (j + 1) * cw + i + 1]:
+					if used[q2] != 1:
+						continue
+					var d := absf(ch[q2] - top)
+					if pass_n == 0:
+						if d <= 0.0005:
+							used[q2] = 2
+					elif d <= PIN:
+						used[q2] = 2
+						ch[q2] = top
+						rc[q2] = 1
 	return [sm, ch, rc if any else PackedByteArray()]
 
 
@@ -658,6 +685,12 @@ static func _emit_bends(buf: _Buf, field: F, gi0: int, gj0: int, own_m: PackedBy
 			var col := _top[mb]
 			buf.quad(Vector3(x0, y00, z0), Vector3(x1, y10, z0), Vector3(x1, y11, z1), Vector3(x0, y01, z1), Vector3.UP, col, col, col, col, _kind[mb >> 2], absf(y00 - y11) > absf(y10 - y01), mb)
 			var e := buf.n.size()
+			if (mb >> 2) == int(F.Mat.ROCK):          # rock breaks in planes: half the light is the lattice cell's own
+				var fl := _bend_normal(field, gi0 + int(floor(float(i) / float(BL))) * BL + (BL >> 1), gj0 + int(floor(float(j) / float(BL))) * BL + (BL >> 1))
+				var at: Array[Vector2i] = [Vector2i(i, j), Vector2i(i + wd, j), Vector2i(i + wd, j + dp), Vector2i(i, j + dp)]
+				for k in 4:
+					buf.n[e - 4 + k] = fl.lerp(_bend_normal(field, gi0 + at[k].x, gj0 + at[k].y), 0.5).normalized()
+				continue
 			buf.n[e - 4] = _bend_normal(field, gi0 + i, gj0 + j)
 			buf.n[e - 3] = _bend_normal(field, gi0 + i + wd, gj0 + j)
 			buf.n[e - 2] = _bend_normal(field, gi0 + i + wd, gj0 + j + dp)

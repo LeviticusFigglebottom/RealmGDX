@@ -383,7 +383,7 @@ func apron_r(ak: Vector2i, ci: int, cj: int) -> int:
 	return ((border[ak] as Array)[1] as PackedByteArray)[_apron_at(ak, ci, cj)]
 
 
-## 1 when the cell is drawn as part of a road's smooth grade, 2 when it is natural ground that bends (bend_nodes), else 0.
+## 1 when the cell is drawn as part of a road's smooth grade, 2 when it is natural ground that bends (bend_nodes), 3 when that is bare rock, else 0.
 func cell_r(ci: int, cj: int) -> int:
 	if ci < 0 or cj < 0 or ci >= N or cj >= N:
 		if not border.is_empty():
@@ -453,21 +453,35 @@ func slope_at(x: float, z: float) -> float:
 
 
 ## Natural ground does not stand in steps: turf, soil and sand off the pads, roads and paving bend. The bend is a surface on a
-## lattice of BL cells (2 m), each node the mean of the natural cells within BW of it, bilinear between; a cell whose top is
-## within the mesher's GRADE_TOLERANCE of it is drawn on it and walked on it. Rock, cliffs and all that is built keep their steps.
-const BENDS: Array[int] = [Mat.MEADOW, Mat.LUSH, Mat.DRY, Mat.FOREST, Mat.VERGE, Mat.SAND, Mat.SOIL, Mat.STUBBLE, Mat.MUD, Mat.MOSS]
-## Bare ground that bends too where it runs down to a road (the bed is eased into it over 6 m): a stepped verge beside the road's
-## smooth grade stood along it as a row of dark teeth.
-const SHOULDER: Array[int] = [Mat.ROCK, Mat.SCREE, Mat.GRAVEL]
+## lattice of BL cells (2 m), each node the mean of the natural cells within BW of it, bilinear between; where
+## most of a lattice cell's ground lies within CRAG_TOLERANCE of it (_crag), all of it is drawn on it and walked on it. Cliffs and all that is built keep their steps.
+## Bare rock bends as well, in planes: its nodes are thrown up and down by ROCK_ROUGH and every lattice cell has one light, so a stony hillside
+## breaks like stone. It used to stand in terraces, an amphitheatre of benches; only a crag stands now.
+const BENDS: Array[int] = [Mat.MEADOW, Mat.LUSH, Mat.DRY, Mat.FOREST, Mat.VERGE, Mat.SAND, Mat.SOIL, Mat.STUBBLE, Mat.MUD, Mat.MOSS, Mat.SCREE, Mat.GRAVEL]
 const BL := 8
 const BW := 6
 const BN := N / BL + 5
+const BC := N / BL + 2                   # lattice cells a side with one of margin: the crag flags that follow the nodes in `bends`
 const BMIN := 24
-const BEND_TOLERANCE := 3.0              # VoxelTerrainMesher.GRADE_TOLERANCE
+const CRAG_TOLERANCE := 14.0             # units: only what stands further off the bend is a crag and keeps its faces (at 5 a bent cliff wore patches of steps)
+const CRAG_KIN := 4                      # a crag has so many crags among its eight neighbours: none stands alone on a slope
+const ROCK_ROUGH := 1.6                  # units a node of bare rock is moved, up or down
 var bends := PackedFloat32Array()        # (BN x BN) node heights in units, node (a, b) at [(b + 2) * BN + a + 2]; NAN: too little natural ground
 
-
 var bent := PackedByteArray()            # (N x N) cell_bends of every cell, from the kernel; empty: asked cell by cell
+
+
+## The bend's cell flag for a material off pads and water: 2 it slopes, 3 bare rock, 0 it keeps its steps.
+static func bend_flag(mat: int) -> int:
+	return 3 if mat == int(Mat.ROCK) else (2 if BENDS.has(mat) else 0)
+
+
+## 0..1 by a node's place in the world (cells): the same on both sides of a page's border and in the kernel.
+static func _node_hash(x: int, z: int) -> float:
+	var h: int = (x * 374761393 + z * 668265263) & 0xffffffff
+	h = ((h ^ (h >> 13)) * 1274126177) & 0xffffffff
+	h ^= h >> 16
+	return float(h & 65535) / 65535.0
 
 
 ## What the kernel's static functions read of a field.
@@ -493,17 +507,26 @@ func bend_nodes_gd() -> PackedFloat32Array:
 	rn.resize(rows * BN)
 	var ps := PackedFloat64Array()
 	var pn := PackedInt32Array()
+	var pk := PackedInt32Array()
+	var rk := PackedInt32Array()
+	pk.resize(rows + 1)
+	rk.resize(rows * BN)
+	var wx := int(round(x0 * INV_CELL))
+	var wz := int(round(z0 * INV_CELL))
 	ps.resize(rows + 1)
 	pn.resize(rows + 1)
 	for j in rows:
 		for i in rows:
-			var on := cell_r(lo + i, lo + j) != 0      # a road's bed pulls the ground beside it to its own level
+			var r := cell_r(lo + i, lo + j)
+			var on := r != 0      # a road's bed pulls the ground beside it to its own level
 			ps[i + 1] = ps[i] + (float(cell_h(lo + i, lo + j)) if on else 0.0)
 			pn[i + 1] = pn[i] + int(on)
+			pk[i + 1] = pk[i] + (1 if r == 3 else (-1000 if r == 1 else 0))     # no roughness by a road
 		for a in BN:
 			var c := (a - 2) * BL - lo
 			rs[j * BN + a] = ps[c + BW] - ps[c - BW]
 			rn[j * BN + a] = pn[c + BW] - pn[c - BW]
+			rk[j * BN + a] = pk[c + BW] - pk[c - BW]
 	var out := PackedFloat32Array()
 	out.resize(BN * BN)
 	for b in BN:
@@ -511,10 +534,33 @@ func bend_nodes_gd() -> PackedFloat32Array:
 		for a2 in BN:
 			var s := 0.0
 			var m := 0
+			var rock := 0
 			for k in range(c2 - BW, c2 + BW):
 				s += rs[k * BN + a2]
 				m += rn[k * BN + a2]
-			out[b * BN + a2] = s / float(m) if m >= BMIN else NAN
+				rock += rk[k * BN + a2]
+			if m < BMIN:
+				out[b * BN + a2] = NAN
+				continue
+			var hgt := s / float(m)
+			if rock > 0:
+				hgt += (_node_hash(wx + (a2 - 2) * BL, wz + (b - 2) * BL) - 0.5) * 2.0 * ROCK_ROUGH * float(rock) / float(m)
+			out[b * BN + a2] = hgt
+	var nodes := out.duplicate()
+	out.resize(BN * BN + BC * BC)
+	var rw := BC + 2
+	var raw := PackedInt32Array()
+	raw.resize(rw * rw)
+	for b3 in rw:
+		for a3 in rw:
+			raw[b3 * rw + a3] = _crag(nodes, a3 - 2, b3 - 2)
+	for b4 in BC:
+		for a4 in BC:
+			var q := (b4 + 1) * rw + a4 + 1
+			var near := 0
+			for o: int in [-rw - 1, -rw, -rw + 1, -1, 1, rw - 1, rw, rw + 1]:
+				near += int(raw[q + o] == 1)
+			out[BN * BN + b4 * BC + a4] = 1.0 if raw[q] == 2 or (raw[q] == 1 and near >= CRAG_KIN) else 0.0
 	return out
 
 
@@ -539,16 +585,35 @@ func cell_bends(ci: int, cj: int) -> bool:
 
 
 func cell_bends_gd(ci: int, cj: int) -> bool:
-	if bends.is_empty() or cell_r(ci, cj) != 2:
+	if bends.is_empty() or cell_r(ci, cj) < 2:
 		return false
-	var k := (int(floor(float(cj) / float(BL))) + 2) * BN + int(floor(float(ci) / float(BL))) + 2
-	if is_nan(bends[k] + bends[k + 1] + bends[k + BN] + bends[k + BN + 1]):
-		return false
-	var c := float(cell_h(ci, cj))
-	for q in 4:
-		if absf(bend_at(float(ci + (q & 1)), float(cj + (q >> 1))) - c) > BEND_TOLERANCE:
-			return false
-	return true
+	return bends[BN * BN + (int(floor(float(cj) / float(BL))) + 1) * BC + int(floor(float(ci) / float(BL))) + 1] == 0.0
+
+
+## Whether lattice cell (a, b) is a crag and keeps its steps: most of its natural cells stand further off the bend than their
+## tolerance. Whole lattice cells, not single ones: cell by cell a slope was left strewn with lone dark blocks. 1: it would be a
+## crag, and is one among CRAG_KIN others (bend_nodes); 2: no ground to bend; 0: it bends.
+func _crag(nodes: PackedFloat32Array, a: int, b: int) -> int:
+	var k := (b + 2) * BN + a + 2
+	var n00: float = nodes[k]
+	var n10: float = nodes[k + 1]
+	var n01: float = nodes[k + BN]
+	var n11: float = nodes[k + BN + 1]
+	if is_nan(n00 + n10 + n01 + n11):
+		return 2
+	var off := 0
+	var all := 0
+	for j in BL:
+		var fz := (float(j) + 0.5) / float(BL)
+		for i in BL:
+			var r := cell_r(a * BL + i, b * BL + j)
+			if r < 2:
+				continue
+			var fx := (float(i) + 0.5) / float(BL)
+			all += 1
+			if absf(lerpf(lerpf(n00, n10, fx), lerpf(n01, n11, fx), fz) - float(cell_h(a * BL + i, b * BL + j))) > CRAG_TOLERANCE:
+				off += 1
+	return 1 if off * 2 > all else 0
 
 
 ## The drawn ground's height at a world position (m): the bend where the cell lies on it, else the cell's top. What stands or grows
@@ -1034,7 +1099,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, my_pads: Array) -> Array:
 				mm[(lj - MARGIN) * nw + (li - MARGIN)] = mb
 				# Road bed and shoulder, off the square and off levelled pads: drawn as a smooth grade.
 				if river > 2.0 and not on_pad and square_weight(x, z) <= 0.0:
-					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1 if road < 1.5 and not padded else (2 if (mb >> 2) in BENDS or (road < 6.0 and (mb >> 2) in SHOULDER) else 0)
+					rr[(lj - MARGIN) * nw + (li - MARGIN)] = 1 if road < 1.5 and not padded else bend_flag(mb >> 2)
 	# Neighbour passes (Jacobi, so the result does not depend on which tile computes a cell).
 	for _pass in MARGIN - 1:
 		var src := hq.duplicate()
