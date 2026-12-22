@@ -19,3 +19,5 @@
 - heartbeat 2026-12-22 14:22 UTC
 - 2026-12-22 14:34 UTC: 130405_motionroads all green; 140902_worldgen parts pushed (ways set=0,1 red; settlement_dress red as on base 97a3168d); 141603_motionsolids2 4/5 green, data_tools running.
 - heartbeat 2026-12-22 14:34 UTC
+- 2026-12-22 14:39 UTC: GT3 takes 142904_creatures (prod-creatures-2 7dda1952), started now.
+- heartbeat 2026-12-22 14:39 UTC
