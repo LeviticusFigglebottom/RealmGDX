@@ -314,22 +314,44 @@ func _face_party(v: LivingValley, rt: ValleyRoadTravel) -> Array[String]:
 	return _card_ids(v)
 
 
-const KINDS := ["caravan_merchant", "patrol_watch", "road_bandits", "pilgrim_news", "broken_wagon"]
-
-
-## Which party the session's seeded encounter roll (ValleySession.travel_to_settlement on STREAM_TRV_ENCOUNTER) will
-## put on the road to `sid` if the trip starts now (the clock runs the trip's minutes first). Read only.
+## Which party the trip to `sid` will put on the road if it starts now (the clock runs the trip's minutes first).
+## Cloud Z: the session's seeded travel roll (ValleySession.travel_to_settlement, STREAM_TRV_ENCOUNTER draw 1) says
+## whether the road is met; the wild director (cloud Y, WildEncounters.travel_encounter, draw 2 on the same key)
+## chooses who; W stages its scene for the director's kind through director_stage (road_travel_live.json). This
+## reads the director's weights and roll without its log's side effects. The director reads the live world at the
+## trip's start here and at the arrival in the game, so the prediction can miss: a miss is counted, not gated.
+## {kind: the staged W scene, or "none" when the road is not met or the director's kind is not one W stages, director, now}.
 func _predict(v: LivingValley, sid: int, plan: Dictionary) -> Dictionary:
 	if not bool(plan.get("ok", false)):
-		return {"kind": "none", "now": 0}
+		return {"kind": "none", "director": "", "now": 0}
 	var s := v.session
 	var minutes := maxi(30, roundi(float(plan["travel_hours"]) * 60.0))
 	# The Chronicle runs on whole hours: a trip's clock stops at the hour it reaches.
 	var now := ((int(s.chronicle.call(&"get_tick")) + minutes) / 60) * 60
 	var ent := sid ^ (v.local_slot * 4099)
 	if RealmRng.draw_f01(s.world_seed, ent, RealmRng.STREAM_TRV_ENCOUNTER, now, 1) >= float(plan["encounter_chance"]):
-		return {"kind": "none", "now": now}
-	return {"kind": String(KINDS[RealmRng.draw_int_range(s.world_seed, ent, RealmRng.STREAM_TRV_ENCOUNTER, now, 2, 0, KINDS.size() - 1)]), "now": now}
+		return {"kind": "none", "director": "", "now": now}
+	var d := WildEncounterDirector.doc()
+	if d.is_empty():
+		return {"kind": "none", "director": "", "now": now}
+	var log := WildEncounterLog.of(s)
+	var st: Dictionary = log.slot(v.local_slot) if log != null and log.has_slot(v.local_slot) else WildEncounterLog.blank()
+	var pacing: Dictionary = d.get("pacing", {})
+	var tr: Dictionary = log.traces(v.local_slot, int(pacing.get("trace_window", 8))) if log != null and log.has_slot(v.local_slot) else {}
+	var read := WildWorldRead.read(s, v.local_slot, {"on_road": true, "klass": "arterial"}, {"hour": float(posmod(now, WildWorldRead.TICKS_PER_DAY)) / 60.0, "now_min": float(now)}, tr, d)
+	var wts := WildEncounterDirector.weights(d, read["facts"], [], st.get("memory", []))
+	var keys: Array = wts.keys()
+	keys.sort()
+	var arr: Array = []
+	var total := 0.0
+	for k: Variant in keys:
+		arr.append(float(wts[k]))
+		total += float(wts[k])
+	if total <= 0.0:
+		return {"kind": "none", "director": "", "now": now}
+	var dk := String(keys[RealmRng.pick_weighted(arr, s.world_seed, ent, RealmRng.STREAM_TRV_ENCOUNTER, now, 2)])
+	var stage := String(ValleyRoadTravel.cfg("director_stage").get(dk, dk))
+	return {"kind": stage if stage in ValleyRoadTravel.ENCOUNTER_KINDS else "none", "director": dk, "now": now}
 
 
 ## The caravan the road to `sid` would put in the way (ValleyRoadTravel._pick_caravan's rule, read from the
@@ -352,6 +374,8 @@ func _raidable(v: LivingValley, sid: int, now: int) -> bool:
 	# A cart whose good its destination already sells at the market's ceiling with none in store cannot show any
 	# change (neither price nor stores): not that one.
 	var good := ValleyRoadTravel._top_cargo(best)
+	if good == "":
+		return false   # an empty cart: nothing whose market could answer
 	for r: Dictionary in (s.price_board(int(best["destination"])).get("goods", []) as Array):
 		if String(r["theme_id"]) == good and float(r.get("index_ratio", 1.0)) >= 3.5 and float(r.get("stock", 0.0)) < 1.0:
 			return false
@@ -396,7 +420,7 @@ func _run() -> void:
 	var nights := 0
 	var predicted_ok := 0
 	var caravans_passed := 0
-	while legs < 20 and nights < 60:
+	while legs < 30 and nights < 60:
 		if saved_done and market_done and bodies_seen.has("caravan_merchant") and bodies_seen.has("patrol_watch") and bodies_seen.has("pilgrim_news"):
 			break
 		# The player picks the road (all of them are on the waystone's card); the test reads which one the
@@ -419,8 +443,11 @@ func _run() -> void:
 		var pick := -1
 		var pick_kind := ""
 		var pick_now := 0
+		var any_pick: Dictionary = {}
 		for d: Dictionary in rt.destinations(slot):
 			var pr := _predict(v, int(d["settlement_id"]), d["plan"] as Dictionary)
+			if any_pick.is_empty() and String(pr["director"]) != "":
+				any_pick = {"idx": int(d["idx"]), "kind": String(pr["kind"]), "now": int(pr["now"])}
 			if String(pr["kind"]) == "caravan_merchant" and escort_done and not market_done and not _raidable(v, int(d["settlement_id"]), int(pr["now"])):
 				caravans_passed += 1
 				continue   # the guards would drive a raid off: wait for a caravan that can be taken
@@ -429,6 +456,13 @@ func _run() -> void:
 				pick_kind = String(pr["kind"])
 				pick_now = int(pr["now"])
 				break
+		# The director does not draw a kind met in its last few encounters (wild_encounters.json pacing.memory): a
+		# night's rest does not clear that, meeting others on the road does. So when no road meets a wanted party but
+		# one meets somebody, the player takes that road (and settles whatever stands there).
+		if pick < 0 and not any_pick.is_empty() and nights % 2 == 1:
+			pick = int(any_pick["idx"])
+			pick_kind = String(any_pick["kind"])
+			pick_now = int(any_pick["now"])
 		if pick < 0:
 			v.pillar_hub.close_card()
 			await _frames(2)
@@ -450,19 +484,24 @@ func _run() -> void:
 		var r := {"ok": rt.last_trip != before_trip, "trip": rt.last_trip.duplicate(true)}
 		legs += 1
 		var trip: Dictionary = r.get("trip", {})
-		var enc := String(trip.get("encounter", "none"))
-		if enc == pick_kind:
+		var enc := String(trip.get("encounter", "none"))   # the director's kind (cloud Y)
+		var staged := String(trip.get("stage", "none"))    # the W road scene staged for it (director_stage)
+		if staged == pick_kind:
 			predicted_ok += 1
 		else:
-			print("    leg %d: the roll read %s at tick %d, the trip arrived at tick %d and met %s" % [legs, pick_kind, pick_now, int(trip.get("tick_to", 0)), enc])
+			print("    leg %d: the roll read %s at tick %d, the trip arrived at tick %d and the director chose %s (staged: %s)" % [legs, pick_kind, pick_now, int(trip.get("tick_to", 0)), enc, staged])
 		if not bool(r.get("ok", false)):
 			_gate("R0", false, "trip %d from the waystone" % legs, r.get("error", ""))
 			break
-		if enc == "none":
+		var party := rt.party_of(slot)
+		if enc == "none" or staged == "none" or party.is_empty():
+			# Nobody met, or the director's kind is not one W stages (a duel, a beast on its kill): that is the News
+			# card's line only and no party stands on the road. A staged kind with no party is the fault R1 gates.
+			if staged != "none" and party.is_empty():
+				_gate("R1", false, "%s (the director's %s) stands on the road with its people" % [staged, enc], "no party")
 			rt.close_card()
 			await _frames(2)
 			continue
-		var party := rt.party_of(slot)
 		var kind := String(party.get("kind", ""))
 		print("    leg %d: %s met on the road to %s (picked for %s)" % [legs, kind, String(trip.get("to_name", "")), pick_kind])
 		# ---- R1 the party's people on the road
@@ -525,12 +564,28 @@ func _run() -> void:
 			var cid := int(cv.get("id", 0))
 			var roll := RealmRng.draw_f01(s.world_seed, cid ^ int(rt.pending[slot]["key"]) ^ (slot << 40), RealmRng.STREAM_TRV_ENCOUNTER, ValleyRoadTravel.STREAM_KEY_ROAD, 2)
 			var dest_name := s.settlement_name(int(cv.get("destination", 0)) if int(cv.get("destination", 0)) != 0 else s.active_settlement_id)
-			if roll >= odds:
+			# A cart whose good its destination already sells at the market's ceiling with none in store cannot show the
+			# raid in the price or the stores (the game says so: news_price_capped). Such a cart is let by like one the
+			# guards would hold, so R3 still sees the price or the stores move; only when the road runs out of legs is
+			# it raided (legs 24 on) and the card's capped line is what R3 reads (the loss named, and why nothing moved).
+			var good3 := ValleyRoadTravel._top_cargo(cv)
+			var capped := good3 == ""   # an empty cart (no manifest) has no good whose market could answer: let it by
+			if good3 == "":
+				print("    the cart carries nothing (an empty manifest): no market can answer for it")
+			for gr: Dictionary in (s.price_board(int(cv.get("destination", 0)) if int(cv.get("destination", 0)) != 0 else s.active_settlement_id).get("goods", []) as Array):
+				if String(gr["theme_id"]) == good3 and float(gr.get("index_ratio", 1.0)) >= 3.95 and float(gr.get("stock", 0.0)) < 1.0:
+					capped = true
+			var let_by := capped and (legs < 24 or good3 == "")
+			if let_by:
+				caravans_passed += 1
+				if good3 != "":
+					print("    the cart's %s is at the ceiling in %s with none in store: let by" % [good3, dest_name])
+			if roll >= odds or let_by:
 				_click(v, "escort")
 				await _frames(4)
 				var oe: Dictionary = rt.last_outcome
 				var te := _card_text(v)
-				if not escort_done:
+				if not escort_done and good3 != "":
 					escort_done = true
 					var be := int(oe.get("dest_price_before", 0))
 					var ae := int(oe.get("dest_price_after", 0))
@@ -550,6 +605,8 @@ func _run() -> void:
 				var s0 := roundi(float(oc.get("dest_stock_before", 0.0)))
 				var s1 := roundi(float(oc.get("dest_stock_after", 0.0)))
 				var shown: bool = txt.contains(PlainWords.line("%d cp (it was %d cp)" % [a, b])) if a != b else (s1 < s0 and txt.contains("stores fell from %d to %d" % [s0, s1]))
+				if a == b and s0 == s1 and capped:
+					shown = txt.contains(PlainWords.line("as dear as the market allows (%d cp), with none in store" % a))
 				_gate("R3", String(oc.get("outcome", "")) == "plundered" and a >= b and b > 0 and txt.contains("News on arrival") and txt.contains(dest_name) and shown,
 					"the raid shows in the News on arrival card's market: the cart's good in %s %d cp (was %d cp), stores %d (were %d)" % [dest_name, a, b, s1, s0], txt.replace("\n", " | ").left(500))
 			rt.close_card()
