@@ -477,6 +477,8 @@ $godotSuites = @(
     @{ Name = "test_n_rv_plots_e2e"; Script = "res://scenes/valley/n/tests/test_n_rv_plots_e2e.gd" }
     # lane N review (band): followers behind and aside from the one met, no follower's E in a fight, the band in words, wild places found in view, cleared, a way from the road (~6 min).
     @{ Name = "test_n_band_e2e"; Script = "res://scenes/valley/n/tests/test_n_band_e2e.gd" }
+    # lane N QA audit 2: the healer by day in a default journey, the barrel's hour played out; by keys from New Journey (~2 min).
+    @{ Name = "test_n_audit2_e2e"; Script = "res://scenes/valley/n/tests/test_n_audit2_e2e.gd" }
 )
 
 if ($Profile -eq "full") {
