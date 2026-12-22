@@ -531,7 +531,11 @@ func _want_pages(focus: Array[Vector3]) -> void:
 				var tp := Time.get_ticks_usec()
 				WorkerThreadPool.wait_for_task_completion(pg.task)
 				pg.task = -1
-				pg.ready = true
+				# Ready is a promise that the field is there and whole: every block and quad of the page reads it on a worker. (A page
+				# once stood ready without one: null fields and empty arrays in the workers, then a crash.)
+				pg.ready = pg.field != null
+				if not pg.ready:
+					continue
 				_log("page %s field ready in %d ms %s" % [p, Time.get_ticks_msec() - pg.t0, JSON.stringify(pg.field.timings)])
 				_note_step("_page_done", Time.get_ticks_usec() - tp)
 			else:
@@ -555,6 +559,7 @@ func _want_pages(focus: Array[Vector3]) -> void:
 	# own groups need.
 	if next != null and building == 0:
 		next.t0 = Time.get_ticks_msec()
+		next.ready = false
 		next.task = WorkerThreadPool.add_task(_page_task.bind(next), true, "region page")
 
 
@@ -569,7 +574,6 @@ func _page_task(pg: Page) -> void:
 	if f == null:
 		f = RegionPageField.new()
 		f.setup_page(design, pg.id, seed_val, use_native)
-		pg.field = f
 	for sz in range(-1, 2):
 		for sx in range(-1, 2):
 			var side := Vector2i(sx, sz)
@@ -587,6 +591,7 @@ func _page_task(pg: Page) -> void:
 	f.serial = f.native != null
 	f.build_page()
 	f.trim()
+	pg.field = f                      # only now: nobody sees it half built
 
 
 ## On the outermost pages a corner can have no page beyond it while a side has: the corner then repeats the side
