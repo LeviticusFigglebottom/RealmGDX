@@ -165,9 +165,10 @@ func _run() -> void:
 		var ppos2: Vector3 = party["pos"]
 		var want_pr := ValleyRoadTravel.word("party_prompt_" + String(party["kind"]))
 		# Round the party until its own prompt is up (a river's or a passer-by's may be nearer from one side).
-		for k in 8:
+		# (Standing in a river, the wading "Drink" prompt wins over all: the party is spoken to from dry ground.)
+		for k in 16:
 			var ang := float(k) * TAU / 8.0
-			await p.go(ppos2 + Vector3(cos(ang), 0.0, sin(ang)) * 2.5, 1.0, false)
+			await p.go(ppos2 + Vector3(cos(ang), 0.0, sin(ang)) * (2.5 if k < 8 else 4.3), 1.0, false)
 			p.look_at(ppos2)
 			await p.frames(10)
 			if p.hud_prompt().contains(want_pr):
