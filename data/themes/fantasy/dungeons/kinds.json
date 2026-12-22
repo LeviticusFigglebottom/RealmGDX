@@ -3533,8 +3533,8 @@
       "yeti"
      ],
      "boss": [
-      "yeti",
-      "wendigo"
+      "cave_bear",
+      "werewolf"
      ]
     },
     "arid": {
@@ -3561,7 +3561,8 @@
       "crocodile"
      ],
      "boss": [
-      "were_jaguar"
+      "giant_serpent",
+      "crocodile"
      ]
     },
     "dark": {
@@ -3649,7 +3650,7 @@
    ],
    "boss": [
     "pirates",
-    "siren"
+    "wreckers"
    ],
    "live": "goblin_tribe"
   },
@@ -3756,9 +3757,9 @@
     "gloom_moth"
    ],
    "boss": [
-    "djinn",
     "lich",
-    "obsidian_golem"
+    "obsidian_golem",
+    "crystal_golem"
    ],
    "live": "skeleton"
   }
