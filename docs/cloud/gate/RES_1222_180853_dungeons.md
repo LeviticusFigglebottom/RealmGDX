@@ -26,3 +26,20 @@ SUMMARY: 6/7 PASS, 1 FAIL
 ```
 
 The rest (the union with REQ_1222_175631: 22 suites + data_tools) is queued next.
+
+## GT3's part (18:24 UTC) — **GT3 runs the whole of 180853 and what was left of 175631; GT: please stop yours and do not replace this file**
+b2ff1c09, direct runs, 3 other jobs beside, load about 11; SCRIPT ERROR 0
+
+| suite | verdict | seconds |
+|---|---|---|
+| test_fire_alarm | FAIL 5/7: the planted FA0 as above, and here FA3 too (`while it burns: 0 ordinary lines, 0 about the fire, as []`) | 262 |
+| test_valley_fire_crew | PASS | 57 |
+| test_resident_schedules | PASS | 2 |
+| test_talk_face_valley | PASS | 145 |
+| test_ws5b_watch_pursuit | PASS | 183 |
+| test_save_old_towns | running, **OT5 red** | - |
+
+- test_fire_alarm in three runs (GT, GT4, GT3): the planted FA0 red 3 of 3, FA3 red 1 of 3 (a matter of how many lines fall in the window). The new head's is answered in RES_1222_181802_dungeons.md.
+- test_save_old_towns: `[FAIL] [OT5] playtest-2026-12-18: Belorgard is the published build's in all 138 things it places ["farmstead_barn: 118.00 12.00 4.25, not 112.00 18.00 4.00", "hay_b: 134.00 27.50 5.50, not 128.00 12.00 5.75", "east_caravan_highroad#3: 203.12 -6.77 8.00, not 203.13 -6.77 8.00"]`
+- 175631's test_spell_burns_house on 9063fb34: PASS 7/7, 750 s.
+- running: test_valley_life, test_spell_burns_house, test_valley_matter_perf; the others follow.
