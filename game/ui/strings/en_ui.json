@@ -1288,6 +1288,7 @@
     "hud.aware_unaware": "Unseen",
     "hud.caption_speaker": "{speaker}: {text}",
     "hud.cold": "Cold",
+    "hud.goal.free": "Find work in town: the notice board by the market cross, or ask at the Flagon.",
     "hud.health": "HEALTH",
     "hud.help_heading": "Controls",
     "hud.help_toggle_hint": "Press {key} for Controls",
