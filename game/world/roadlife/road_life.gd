@@ -68,6 +68,13 @@ var _world_names: Dictionary = {}    # WildWorldRead's words: realm, enemy, plac
 func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 	var out: Array = []
 	var reach := float(_talk_doc().get("reach_m", 4.0))
+	# A road encounter waiting right here (cloud Y) keeps the interact key: the travellers step back from it.
+	var vl := ValleyLife.of(lv)
+	var wild: Object = vl.provider("wild") if vl != null else null
+	if wild != null and wild.has_method(&"live_of"):
+		var e: Dictionary = wild.call(&"live_of", _slot(lv))
+		if not e.is_empty() and String(e.get("state", "")) == "waiting" and Vector2((e["pos"] as Vector3).x - pos.x, (e["pos"] as Vector3).z - pos.z).length() < 8.0:
+			return out
 	for p: Dictionary in _near:
 		if String(p.get("state", "")) == "flee":
 			continue
