@@ -1508,20 +1508,34 @@ func perform_gather_action(player_slot: int, kind: String, args: Dictionary = {}
 ## Old saves (and picks made before the slot had a ledger): the walked forage's flora counted in the gather sim's slot
 ## records moves into the ItemLedger once, live or still staged for the lazy gather sim. Returns the count moved.
 func migrate_gather_flora() -> int:
+	# A save carries a slot's gather records twice (GATH `gather_slots` and the valley chunk's `gather_state`) and
+	# ensure_gather_sim uses the first it finds (live sim, then GATH, then the valley chunk): the same order here, so
+	# the first copy moves and the later copies of that slot are only cleared.
 	var moved := 0
+	var done := {}
 	if gather_sim != null:
 		for sl_v: Variant in gather_sim.ledgers_by_slot.keys():
 			var rec: Variant = gather_sim.ledgers_by_slot[sl_v]
 			if rec is Dictionary and (rec as Dictionary).get("items") is Dictionary:
 				moved += StationCraft.migrate_gather_flora(self, int(sl_v), (rec as Dictionary)["items"])
-	for staged: Variant in [_staged_gather_state, _staged_extended.get("gather_slots", {})]:
+			done[int(sl_v)] = true
+	for staged: Variant in [_staged_extended.get("gather_slots", {}), _staged_gather_state]:
 		if not (staged is Dictionary):
 			continue
+		var here := {}
 		for sl_k: Variant in (staged as Dictionary).keys():
+			var sl_i := str(sl_k).to_int()
 			var row: Variant = (staged as Dictionary)[sl_k]
 			if row is Dictionary and (row as Dictionary).get("ledger") is Dictionary \
 					and ((row as Dictionary)["ledger"] as Dictionary).get("items") is Dictionary:
-				moved += StationCraft.migrate_gather_flora(self, str(sl_k).to_int(), ((row as Dictionary)["ledger"] as Dictionary)["items"])
+				var items: Dictionary = ((row as Dictionary)["ledger"] as Dictionary)["items"]
+				if done.has(sl_i):
+					for id: String in StationCraft.FORAGE_FLORA:
+						items.erase(id)
+				else:
+					moved += StationCraft.migrate_gather_flora(self, sl_i, items)
+			here[sl_i] = true
+		done.merge(here)
 	return moved
 
 
