@@ -267,12 +267,12 @@
       "hands": 1,
       "mass_kg": 0.25,
       "reach_m": 0.45,
-      "speed": 1.2,
+      "speed": 1.35,
       "swing": {
-        "cut": 9
+        "cut": 11
       },
       "thrust": {
-        "pierce": 11
+        "pierce": 13
       },
       "ap": 0.05,
       "poise": 0.4,
@@ -372,12 +372,12 @@
       "hands": 1,
       "mass_kg": 0.45,
       "reach_m": 0.55,
-      "speed": 1.1,
+      "speed": 1.12,
       "swing": {
-        "cut": 12
+        "cut": 16
       },
       "ap": 0.0,
-      "poise": 0.6,
+      "poise": 0.8,
       "stamina": 0.8,
       "block_eff": 0.3,
       "parry": 0.6,
@@ -812,7 +812,7 @@
         "cut": 8
       },
       "thrust": {
-        "pierce": 20
+        "pierce": 23
       },
       "ap": 0.2,
       "poise": 1.0,
