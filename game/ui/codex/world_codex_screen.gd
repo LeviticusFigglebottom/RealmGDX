@@ -8,6 +8,7 @@ extends Control
 const Words := preload("res://ui/codex/codex_words.gd")
 const Plates := preload("res://ui/codex/codex_plates.gd")
 const Art := preload("res://ui/kit/ui_art.gd")
+const PadNav := preload("res://ui/kit/pad_nav.gd")
 const GRAIN := "res://ui/textures/detail/vellum.png"
 const SUPPORTED_QUICK_SKINS: Array[String] = ["hearthfolk", "imperial", "dark"]
 const MAX_INDEX_ROWS := 260
@@ -723,17 +724,21 @@ func _sync_chapter_tabs() -> void:
 
 
 func _refresh_filter_pills() -> void:
+	var at := _focused_word(_filter_pills_box)
 	_clear_children_immediate(_filter_pills_box)
 	for pair: Array in [["all", "Every page"], ["discovered", "Written down"], ["bookmarked", "Marked"], ["dark", "Dark places"]]:
 		var mode_id := String(pair[0])
 		var b := Button.new()
 		b.text = String(pair[1])
 		_style_word(b, filter_mode == mode_id)
-		b.pressed.connect(func() -> void: set_filter_mode(mode_id))
+		# Deferred: the row is written again, and a button cannot be freed inside its own `pressed`.
+		b.pressed.connect(func() -> void: set_filter_mode(mode_id), CONNECT_DEFERRED)
 		_filter_pills_box.add_child(b)
+	_join_words(_filter_pills_box, at)
 
 
 func _refresh_sub_pills() -> void:
+	var at := _focused_word(_sub_pills_box)
 	_clear_children_immediate(_sub_pills_box)
 	if compact_inset_mode:
 		return
@@ -748,8 +753,22 @@ func _refresh_sub_pills() -> void:
 		_style_word(b, sub_filter == key and (key != "" or rollout_filter == ""), 16.0)
 		b.pressed.connect(func() -> void:
 			rollout_filter = ""
-			set_sub_filter(key))
+			set_sub_filter(key), CONNECT_DEFERRED)
 		_sub_pills_box.add_child(b)
+	_join_words(_sub_pills_box, at)
+
+
+## Which word of a filter row holds the pad's focus (-1: none), read before the row is written again.
+func _focused_word(box: Control) -> int:
+	var f := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	return f.get_index() if f != null and f.get_parent() == box else -1
+
+
+## The d-pad walks a filter row word by word, and a word just pressed keeps the focus when its row is written again.
+func _join_words(box: Control, at: int) -> void:
+	PadNav.chain_row(box)
+	if at >= 0 and at < box.get_child_count():
+		(box.get_child(at) as Control).grab_focus()
 
 
 func _refresh_entries_and_detail() -> void:

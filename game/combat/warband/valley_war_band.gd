@@ -482,6 +482,7 @@ func _tick_slot(b: WarBand, slot: int, dt: float) -> void:
 ## Each living member's place for the order: [Vector3 on the ground, yaw].
 func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: float) -> Array:
 	var out: Array = []
+	var taken: Array[Vector2] = []
 	var anchor := lp
 	var yaw := lyaw
 	var key := order
@@ -509,6 +510,9 @@ func _spots(b: WarBand, slot: int, order: String, n: int, lp: Vector3, lyaw: flo
 			if order == "hold":
 				back = float(rank) * float(fm.get("rank_m", 1.4))
 			p = anchor - fwd * back + right * lateral
+		var there := WalkRound.room(Vector2(p.x, p.z), taken, WarBandData.fight_f("apart_m", 1.1))
+		taken.append(there)
+		p = Vector3(there.x, p.y, there.y)
 		p.y = _ground(p.x, p.z, anchor.y)
 		out.append([p, yaw])
 	return out
@@ -605,24 +609,30 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 			away = Vector3(lp.x - pos.x, 0.0, lp.z - pos.z)
 		if away.length() > 0.05 and not attacking:
 			var dir := away.normalized()
-			var sp := speed * WarBandData.fight_f("run_speed_mult", 1.45)
-			pos += dir * sp * dt
-			moved = sp
-			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(8.0 * dt, 0.0, 1.0))
+			var go := _gather(bd, dir * speed * WarBandData.fight_f("run_speed_mult", 1.45), dt)
+			pos += go * dt
+			moved = go.length()
+			yaw = PathWalk.turn(yaw, atan2(dir.x, dir.z), dt, 8.0)
 	elif not tgt.is_empty():
 		state = "engage"
 		var fp: Vector3 = tgt["pos"]
 		var to := Vector3(fp.x - pos.x, 0.0, fp.z - pos.z)
 		var d := to.length()
 		var dir := to / d if d > 0.01 else Vector3(sin(yaw), 0.0, cos(yaw))
+		var round_foe := WalkRound.of(bd)
+		var by := round_foe.aim(Vector2(pos.x, pos.z), Vector2(fp.x, fp.z), dt)
+		if round_foe.bent and d > 1.5:
+			dir = Vector3(by.x - pos.x, 0.0, by.y - pos.z).normalized()
 		var reach := actor.reach_m() + float(tgt.get("radius", 0.45))
 		if not attacking:
 			yaw = lerp_angle(yaw, atan2(dir.x, dir.z), clampf(10.0 * dt, 0.0, 1.0))
-		if not attacking and d > reach - 0.15:
-			var sp := speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > 3.0 else 1.0)
-			pos += dir * minf(sp * dt, maxf(0.0, d - (reach - 0.35)))
-			moved = sp
-		elif not attacking and float(bd["cooldown"]) <= 0.0 and fs in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+		# Off the mark and up to reach at their own ease: the pace falls with the last strides, it is not cut off.
+		var short := maxf(0.0, d - (reach - 0.35))
+		var near := not attacking and d > reach - 0.15
+		var go := _gather(bd, dir * minf(speed * (WarBandData.fight_f("run_speed_mult", 1.45) if d > 3.0 else 1.0), 0.5 + short * 4.0) if near else Vector3.ZERO, dt)
+		pos += go.limit_length(short / maxf(dt, 0.001)) * dt
+		moved = go.length()
+		if not near and not attacking and float(bd["cooldown"]) <= 0.0 and fs in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
 			_begin_swing(b, slot, bd, m)
 	else:
 		var to_s := Vector3(spot_p.x - pos.x, 0.0, spot_p.z - pos.z)
@@ -641,7 +651,11 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 		bd["spot_was"] = spot_p
 		var go: Vector3 = bd.get("go", Vector3.ZERO)
 		var want := Vector3.ZERO if attacking or (d < 0.35 and sv.length() < 0.25 and go.length() < 0.2) else (sv + to_s * 1.8).limit_length(most)
-		go = go.move_toward(want, 7.0 * dt)
+		var round_it := WalkRound.of(bd)
+		var by := round_it.aim(Vector2(pos.x, pos.z), Vector2(spot_p.x, spot_p.z), dt)
+		if round_it.bent and want != Vector3.ZERO:
+			want = Vector3(by.x - pos.x, 0.0, by.y - pos.z).normalized() * maxf(want.length(), speed * 0.8)
+		go = go.move_toward(want, (7.0 if not round_it.bent else 14.0) * dt)
 		pos += go * dt
 		moved = go.length()
 		if moved > 0.3:
@@ -662,7 +676,9 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	var lg := Vector3(pos.x - lp.x, 0.0, pos.z - lp.z)
 	if lg.length() < 1.0 and lg.length() > 0.001:
 		pos = Vector3(lp.x, pos.y, lp.z) + lg.normalized() * 1.0
-	pos.y = _ground(pos.x, pos.z, pos.y)
+	var kept := WalkRound.of(bd)._clear_of(Vector2((bd["pos"] as Vector3).x, (bd["pos"] as Vector3).z), Vector2(pos.x, pos.z), dt) if WalkRound.on else Vector2(pos.x, pos.z)
+	pos = Vector3(kept.x, pos.y, kept.y)
+	pos.y = PathWalk.climb((bd["pos"] as Vector3).y, _ground(pos.x, pos.z, pos.y), moved, dt)
 	bd["pos"] = pos
 	bd["yaw"] = yaw
 	bd["state"] = state
@@ -682,11 +698,19 @@ func _tick_member(b: WarBand, slot: int, bd: Dictionary, m: Dictionary, spot: Ar
 	bd["pose_acc"] = 0.0
 	var step := actor.encounter_tick(pose_dt)
 	if step != Vector3.ZERO:
-		bd["pos"] = actor.global_position
+		bd["pos"] = WalkRound.of(bd).next(pos, actor.global_position, 0.0)
+		actor.global_position = bd["pos"]
 	# The blow lands on the first ACTIVE frame of the swing.
 	if actor.fsm.state == ActionFSM.State.ACTIVE and not bool(bd.get("swing_done", true)):
 		bd["swing_done"] = true
 		_resolve_swing(b, slot, bd, m)
+
+
+## A member's own pace, eased toward `want` (m/s): nobody is at a run, or stock still, from one frame to the next.
+static func _gather(bd: Dictionary, want: Vector3, dt: float) -> Vector3:
+	var go: Vector3 = (bd.get("go", Vector3.ZERO) as Vector3).move_toward(want, 9.0 * dt)
+	bd["go"] = go
+	return go
 
 
 func _begin_swing(b: WarBand, slot: int, bd: Dictionary, m: Dictionary) -> void:

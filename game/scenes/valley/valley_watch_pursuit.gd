@@ -54,7 +54,7 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	arrived = false
 	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M):
 		var nav: Variant = residents.get(&"nav")
-		path = (nav as Object).call(&"find_path", here, goal) if nav != null else PackedVector2Array([goal])
+		path = (nav as Object).call(&"find_path", here, _reach(goal)) if nav != null else PackedVector2Array([goal])
 		if path.is_empty():
 			path = PackedVector2Array([goal])
 		path_i = 0
@@ -82,6 +82,12 @@ func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> D
 	a.pos = (places as Object).call(&"ground", here) if places != null else Vector3(here.x, (a.pos as Vector3).y, here.y)
 	a.speed_now = pace
 	return {"pursuing": true, "guard_key": key, "distance": here.distance_to(goal)}
+
+
+## Where he can come to him: before the way in of a tent the player has gone into.
+static func _reach(goal: Vector2) -> Vector2:
+	var door := WalkRound.door_of(goal)
+	return door if door != Vector2.INF else WalkRound.outside(goal)
 
 
 func _take(residents: Object, a: Object, key: String) -> void:
