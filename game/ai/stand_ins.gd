@@ -94,9 +94,9 @@ func beast(species: String, at: Vector3, yaw: float, clip := "stand", coat := 0,
 	return b
 
 
-## One voxel prop (or several merged into one draw: [[model, offset, yaw], ...]) with its shadow; `solid` gives it a box
-## to walk round.
-func prop(model: Variant, at: Vector3, yaw: float, solid := false) -> Node3D:
+## One voxel prop (or several merged into one draw: [[model, offset, yaw], ...]) with its shadow; `solid`: a walker goes
+## round what stands of it (PropSolids: a tent's mouth is open). `scale_k`: drawn at this many times its size.
+func prop(model: Variant, at: Vector3, yaw: float, solid := false, scale_k := 1.0) -> Node3D:
 	if not shown():
 		return null
 	var parts: Array = []
@@ -110,9 +110,11 @@ func prop(model: Variant, at: Vector3, yaw: float, solid := false) -> Node3D:
 	mi.mesh = me
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(mi)
-	mi.global_transform = Transform3D(Basis(Vector3.UP, yaw), at)
+	mi.global_transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale_k), at)
 	if solid:
-		mi.add_child(AiProps.build_colliders(parts))
+		var b := PropSolids.body(parts, scale_k)
+		b.scale = Vector3.ONE / scale_k
+		mi.add_child(b)
 	return mi
 
 
