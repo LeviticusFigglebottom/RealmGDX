@@ -50,6 +50,13 @@ static func _wild(v: LivingValley) -> WildEncounters:
 	return ValleyLife.of(v).provider("wild") as WildEncounters
 
 
+## The road party standing for the slot (lane W's, open or fighting), {} when none.
+static func _party(v: LivingValley, slot: int) -> Dictionary:
+	var rt := ValleyRoadTravel.find(v)
+	var party: Dictionary = rt.party_of(slot) if rt != null else {}
+	return party if String(party.get("stage", "")) in ["open", "fight"] else {}
+
+
 static func _st(v: LivingValley) -> Dictionary:
 	return WildEncounterLog.of(v.session).slot(v.local_slot)
 
@@ -127,7 +134,7 @@ func _run() -> void:
 		trips.append("%s:%s" % [String(r.get("pick", "")), String((r.get("trip", {}) as Dictionary).get("encounter", r.get("error", "")))])
 		if not bool(r.get("ok", false)):
 			break
-		party = WildEncounters.road_party_of(v, slot)
+		party = _party(v, slot)
 		if not party.is_empty():
 			break
 		await p.close_all()                         # the News on Arrival card
@@ -152,12 +159,12 @@ func _run() -> void:
 	var need := float(q["m"]) + 220.0                # past the quiet stretch, with a dozen checks after it
 	await _walk_ring(p, 99999.0, func() -> bool: return watch.call() or float(st["walked_m"]) - walked0 >= need)
 	var outside := float(st["walked_m"]) - walked0
-	var still := not WildEncounters.road_party_of(v, slot).is_empty()
+	var still := not _party(v, slot).is_empty()
 	_gate("RP2", not drawn[0] and still and outside >= need,
 		"no walk-in is drawn from the wild while the road party stands (%.0f m walked outside the town)" % outside,
 		"drawn=%s kind='%s' party still=%s last_draw=%s" % [drawn[0], drawn_kind[0], still, str(wild.last_draw.get("reason", ""))])
 	# ---- RP3 back to the party; its card's button resolves it
-	party = WildEncounters.road_party_of(v, slot)
+	party = _party(v, slot)
 	var resolved := false
 	var chose := ""
 	var at_party := ""
@@ -186,7 +193,7 @@ func _run() -> void:
 		if chose != "":
 			await p.press_card(chose)
 			await p.frames(10)
-		resolved = WildEncounters.road_party_of(v, slot).is_empty()
+		resolved = _party(v, slot).is_empty()
 		await p.close_all()
 	await p.frames(10)
 	var lm := float(st["last_m"])
