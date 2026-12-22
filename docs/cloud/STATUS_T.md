@@ -15,6 +15,9 @@ Still running, reported here when done: data_tools_ci; `test_valley_site_dungeon
 To look at on the PC: the room card at the Flagon's door (price, purse, waking hour); "Leave Hollowbone Barrow" on the HUD all the while below; Esc in a talk after F9 and at the Vault's altar.
 One thing for the PC lead: below ground E still takes you out from anywhere when nothing is in reach (now it says so). Nearness to the stair would be a rule change; T left it.
 
+**After the merge (INBOX 16:35 ET), branch `claude/cloud-t-pt3` `e33f1a7e439334bf5666f469b41ac6f9b438a772`** = `trial-s4b` 01d7fb85 + `cloud-t-pt2` + two commits (the PC's merge was not pushed yet; expect one small conflict where both of us replaced the lambda in `dungeon.gd`, keep either). op_lint and lambda_lint ok.
+- The hamlet and the inn: **no player was hitting the fault there.** Both pass the same test without a change (talk, cards, five pages, the waypost's journal), but only because their nodes stand in a lucky order. Their menus now ask what is open, as the valley's does. `test_esc_hamlet_inn` 64/0; with the hamlet's old menu 55/9 once the menu stands last in the tree. It is hardening: safe to leave out of the playtest build. `test_esc_takes_the_top` 105/0 here.
+
 ## Handoff
 
 Written 2026-12-22 ~17:30 UTC by cloud lead T on the PC lead's order (INBOX_T 10:40 ET). A new session continues from this section alone.
