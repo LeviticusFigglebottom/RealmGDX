@@ -1,0 +1,23 @@
+{
+  "schema": "realm-theme-skill-tree/1",
+  "theme": "prehistoric",
+  "skill": {
+    "name": "Club and Axe",
+    "doc": "Weight on a handle: stone axe, club and maul. It breaks guards and bones.",
+    "work": "club work"
+  },
+  "perks": {
+    "heavy_8a": {
+      "name": "Through the Hide"
+    },
+    "heavy_10a": {
+      "name": "Skull-Breaker"
+    },
+    "heavy_5b": {
+      "name": "Club Drill"
+    },
+    "heavy_8b": {
+      "name": "Club Line"
+    }
+  }
+}
