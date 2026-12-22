@@ -42,12 +42,13 @@ def _ids(lst, key="id"):
 
 def build(repo) -> Registries:
     r = Registries()
-    for _, b in repo.area("biomes", shared=False):
+    for _, b in list(repo.area("biomes", shared=False)) + list(repo.area("world/region_biomes", shared=False)):
         if isinstance(b, dict) and isinstance(b.get("id"), str):
             r.biomes.add(b["id"])
             if isinstance(b.get("family"), str):
                 r.biome_families.add(b["family"])
-    for b in dig(repo.get("biomes/_index.json") or {}, "biomes", []) or []:
+    # ... and the country's own biomes, which the Chronicle's registry does not list (world/region_registry.json)
+    for b in (dig(repo.get("biomes/_index.json") or {}, "biomes", []) or []) + (dig(repo.get("world/region_registry.json") or {}, "add", []) or []):
         if isinstance(b, dict) and isinstance(b.get("family"), str):
             r.biome_families.add(b["family"])
     for _, c in repo.area("cultures", shared=False):

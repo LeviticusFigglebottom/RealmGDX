@@ -4,7 +4,7 @@ extends SceneTree
 ## Trustless Hawala Bills of Exchange natively inside `game/travel/caravanserai/`.
 ##
 ## Run TWICE for 100% bit-identical SHA-256 CARAVANSERAI_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game -s res://travel/caravanserai/tests/test_caravanserai_integrated.gd
+##   godot --headless --path game -s res://travel/caravanserai/tests/test_caravanserai_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 8601860186018601  # > 2^52, genuinely exercises lossless $i64 JSON encoding!

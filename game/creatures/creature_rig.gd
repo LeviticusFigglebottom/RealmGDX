@@ -134,7 +134,7 @@ func set_phase(p: float) -> void:
 
 ## A clip that plays once has ended.
 func done() -> bool:
-	return _cur == null or (not _cur.loop and _cur_phase >= 1.0)
+	return not is_instance_valid(_cur) or (not _cur.loop and _cur_phase >= 1.0)
 
 
 func _rnd() -> float:
@@ -149,7 +149,7 @@ func advance(dt: float, own_phase := false) -> void:
 		return
 	if not own_phase or _cur.stride <= 0.0:
 		_cur_phase = _step(_cur, _cur_phase, dt)
-	if Engine.is_in_physics_frame() and is_inside_tree() and is_physics_interpolated_and_enabled():
+	if Engine.is_in_physics_frame() and is_inside_tree() and TickSmooth.smooths(get_parent()):
 		if _posed != Engine.get_physics_frames():
 			_was_xf.assign(motion.xf)
 			_posed = Engine.get_physics_frames()

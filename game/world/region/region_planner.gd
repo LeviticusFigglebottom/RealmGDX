@@ -16,6 +16,7 @@ var rules: Dictionary = {}
 var basin: Dictionary = {}
 var biome_defs: Array = []
 var poi_defs: Array = []
+var _overlays: Array = []
 var settlements: Array = []
 var focus_id: int = 0
 
@@ -91,6 +92,7 @@ func run(inputs: Dictionary) -> Dictionary:
 	basin = inputs["basin"]
 	biome_defs = inputs["biomes"]
 	poi_defs = inputs.get("pois", [])
+	_overlays = inputs.get("overlays", [])
 	settlements = inputs.get("settlements", [])
 	focus_id = int(inputs.get("focus_settlement_id", 0))
 	_reach_in = inputs.get("basin_reach", {})
@@ -797,6 +799,8 @@ func _build_biomes() -> Dictionary:
 				locked[o] = 1
 		stats["biomes_patched"] = int(stats.get("biomes_patched", 0)) + 1
 
+	k = _lay_overlays(win, k, all, enabled, user_w)
+
 	# Blend: box blur of the one-hot field over biomes.edge_blend_m, then bytes that add up to 255.
 	var rad := maxi(1, int(roundf(clampf(float(knobs.get("biome_edge_blend_m", 48.0)), 8.0, 256.0) / (2.0 * cell))))
 	var acc := PackedFloat64Array()
@@ -840,6 +844,85 @@ func _build_biomes() -> Dictionary:
 		ids.append(String(sel_defs[si]["id"]))
 		share.append(P.q1024(float(lead[si]) / float(n * n)))
 	return {"ids": ids, "cell_m": cell, "n": n, "origin": -half, "data": data, "share": share}
+
+
+## Overlay biomes (inputs.overlays) laid over their hosts, one ragged patch each: whether one comes is a draw against
+## OVERLAY_P x biomes.overlay_rate cubed (none at 0, now and then a wide valley has one at 1, nearly every valley one or
+## two at 2). A patch keeps out of the basin's reach and off the bounds. A valley of the usual size has no room for a full
+## patch between the two: over 1 the patch is made to fit, up to 1 it stays away, as it did before the rule was read.
+## Returns the new count of biomes.
+const OVERLAY_P := 0.12
+const OVERLAY_KEY := 40                # this draw's keys in the biome stream
+
+func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, user_w: Dictionary) -> int:
+	var rate := clampf(float(knobs.get("biome_overlay_rate", 1.0)), 0.0, 4.0)
+	if rate <= 0.0:
+		return k
+	var taken := {}                        # node -> overlay index
+	var come: Array = []
+	var clear_m := basin_half * float((rules["biomes"] as Dictionary)["basin_reach_frac"]) + 80.0
+	for oi in (_overlays as Array).size():
+		var ov: Dictionary = _overlays[oi]
+		var id := String(ov["def"]["id"])
+		if bool(ov.get("asked", false)) and rate <= 1.0:
+			continue
+		var w := clampf(float(user_w.get(id, 1.0)), 0.0, 10.0)
+		if (not all and not enabled.has(id)) or _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY, oi) >= OVERLAY_P * rate * rate * rate * w:
+			continue
+		var hosts: Array = ov["hosts"]
+		var host_ok := PackedByteArray()
+		for si in k:
+			host_ok.append(1 if hosts.has("*") or hosts.has(String(sel_defs[si]["id"])) else 0)
+		var want := int(ceilf(maxf(float(ov["max_share"]), 0.035) * float(n * n)))
+		var reach := sqrt(float(want) / 3.14159265) * cell
+		if rate > 1.0 and reach > (half - clear_m) * 0.34:
+			reach = maxf((half - clear_m) * 0.34, 60.0)
+			want = int(3.14159265 * reach * reach / (cell * cell))
+		var fray := LatticeNoise.new(seed, RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, half, 160.0)
+		for t in 40:
+			var c := Vector2(_f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, 1, t), _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, 2, t)) * 2.0 - Vector2.ONE
+			c *= half - reach * 1.6
+			if maxf(absf(c.x), absf(c.y)) < clear_m + reach:
+				continue
+			var cells: Array = []
+			var ok := true
+			for j in n:
+				for i in n:
+					var dx := _gx(i) - c.x
+					var dz := _gx(j) - c.y
+					var dr := sqrt(dx * dx + dz * dz)
+					if dr < reach * (0.75 + 0.5 * fray.at(_gx(i), _gx(j))):
+						var o := j * n + i
+						if taken.has(o) or (host_ok[win[o]] == 0 and dr < reach * 0.5):
+							ok = false
+							break
+						if host_ok[win[o]] == 1:
+							cells.append(o)
+				if not ok:
+					break
+			if not ok or cells.size() < want / 2:
+				continue
+			for o2: int in cells:
+				taken[o2] = come.size()
+			come.append(ov["def"])
+			break
+	if come.is_empty():
+		return k
+	# The plan's biomes stay sorted by id: every index moves with its record.
+	var was := sel_defs.duplicate()
+	was.append_array(come)
+	var order: Array = range(was.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return String(was[a]["id"]) < String(was[b]["id"]))
+	var to := PackedInt32Array()
+	to.resize(was.size())
+	sel_defs = []
+	for q in order.size():
+		to[int(order[q])] = q
+		sel_defs.append(was[int(order[q])])
+	for o3 in n * n:
+		win[o3] = to[k + int(taken[o3])] if taken.has(o3) else to[win[o3]]
+	stats["overlays"] = come.size()
+	return was.size()
 
 
 # ===================================================================== Hamlets

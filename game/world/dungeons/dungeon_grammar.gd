@@ -357,9 +357,9 @@ class WaterField extends RefCounted:
 
 class _GrammarBuilder extends DungeonBuilder:
 	func _init(dungeon_plan: DungeonPlan = null) -> void:
-		super(dungeon_plan if dungeon_plan != null else Plan.new())
+		super(dungeon_plan if is_instance_valid(dungeon_plan) else Plan.new())
 		var b_biome: Variant = plan.get("biome")
-		if b_biome != null:
+		if typeof(b_biome) != TYPE_NIL:
 			pal.apply_biome_tint(StringName(b_biome))
 		reset_anchors()
 
@@ -525,7 +525,7 @@ class _GrammarBuilder extends DungeonBuilder:
 				shade = maxi(shade - 1, 0)
 			put(x, y, z, &"dflag", shade)
 			return
-		var mid := absf((z - (r.lo.z + r.hi.z) * 0.5) if r.hi.x - r.lo.x > r.hi.z - r.lo.z else (x - (r.lo.x + r.hi.x) * 0.5))
+		var mid := absf((z - ((r.lo as Vector3i).z + (r.hi as Vector3i).z) * 0.5) if (r.hi as Vector3i).x - (r.lo as Vector3i).x > (r.hi as Vector3i).z - (r.lo as Vector3i).z else (x - ((r.lo as Vector3i).x + (r.hi as Vector3i).x) * 0.5))
 		var n := VoxelVolume.hash3(x, y, z)
 		if n < 0.07 and mid > 6.0:
 			put(x, y, z, &"dcobble", 1 + int(n * 40.0))
@@ -536,7 +536,7 @@ class _GrammarBuilder extends DungeonBuilder:
 		if not solid(x, y, z) or solid(x, y - 1, z):
 			return
 		if style == &"plank":
-			var along_x: bool = r.hi.x - r.lo.x > r.hi.z - r.lo.z
+			var along_x: bool = (r.hi as Vector3i).x - (r.lo as Vector3i).x > (r.hi as Vector3i).z - (r.lo as Vector3i).z
 			var across := z if along_x else x
 			var board := floori(across / 6.0)
 			if posmod(across, 6) == 0:
@@ -1044,9 +1044,9 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 		bfs_h += 1
 		for e: Dictionary in all_edges:
 			var nxt := &""
-			if e.a_room == u:
+			if str(e.a_room) == str(u):
 				nxt = e.b_room
-			elif e.b_room == u:
+			elif str(e.b_room) == str(u):
 				nxt = e.a_room
 			if nxt != &"" and not depth.has(nxt):
 				depth[nxt] = int(depth[u]) + 1
@@ -1159,8 +1159,8 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 			var y_top := maxi(y_min + 44, maxi(ya, yb) + 44)
 			c_lo = Vector3i(x_start, y_min, zc - w / 2)
 			c_hi = Vector3i(x_end, y_top, zc + w - w / 2)
-			(ra.exits as Array).append(Vector3i(x_start if ra.hi.x == x_start else x_end, ya, zc))
-			(rb.exits as Array).append(Vector3i(x_end if rb.lo.x == x_end else x_start, yb, zc))
+			(ra.exits as Array).append(Vector3i(x_start if (ra.hi as Vector3i).x == x_start else x_end, ya, zc))
+			(rb.exits as Array).append(Vector3i(x_end if (rb.lo as Vector3i).x == x_end else x_start, yb, zc))
 		else:
 			var z_start := mini(ra.hi.z, rb.hi.z)
 			var z_end := maxi(ra.lo.z, rb.lo.z)
@@ -1170,8 +1170,8 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 			var y_top := maxi(y_min + 44, maxi(ya, yb) + 44)
 			c_lo = Vector3i(xc - w / 2, y_min, z_start)
 			c_hi = Vector3i(xc + w - w / 2, y_top, z_end)
-			(ra.exits as Array).append(Vector3i(xc, ya, z_start if ra.hi.z == z_start else z_end))
-			(rb.exits as Array).append(Vector3i(xc, yb, z_end if rb.lo.z == z_end else z_start))
+			(ra.exits as Array).append(Vector3i(xc, ya, z_start if (ra.hi as Vector3i).z == z_start else z_end))
+			(rb.exits as Array).append(Vector3i(xc, yb, z_end if (rb.lo as Vector3i).z == z_end else z_start))
 
 		var cid := StringName("corr_%d" % corr_idx)
 		var crecord := {
@@ -1224,7 +1224,7 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 			var mid_x := (c_lo.x + c_hi.x) / 2
 			var mid_z := (c_lo.z + c_hi.z) / 2
 			var nrm := Vector3i(1, 0, 0) if axis == 0 else Vector3i(0, 0, 1)
-			var style := &"bars" if (e.a_room == &"hero_room" or e.b_room == &"hero_room") and plan.theme_kind == &"strongroom" else &"guest"
+			var style := &"bars" if (str(e.a_room) == "hero_room" or str(e.b_room) == "hero_room") and str(plan.theme_kind) == "strongroom" else &"guest"
 			plan.doors.append({
 				id = StringName("door_%d" % (plan.doors.size() + 1)),
 				corridor_id = cid,
@@ -1244,7 +1244,7 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 	if plan.theme_kind == &"strongroom" and not plan.doors.is_empty():
 		var has_bars := false
 		for dr: Dictionary in plan.doors:
-			if dr.style == &"bars":
+			if str(dr.style) == "bars":
 				has_bars = true
 				break
 		if not has_bars:
@@ -1331,24 +1331,24 @@ static func _attach_alcove(plan: Plan, active: Dictionary, seed_val: int) -> voi
 	var d: Vector2i = pick[1]
 	var hr: Dictionary = plan.rooms[hrid]
 	var fy: int = hr.floor_y
-	var cx: int = (hr.lo.x + hr.hi.x) / 2
-	var cz: int = (hr.lo.z + hr.hi.z) / 2
+	var cx: int = ((hr.lo as Vector3i).x + (hr.hi as Vector3i).x) / 2
+	var cz: int = ((hr.lo as Vector3i).z + (hr.hi as Vector3i).z) / 2
 	var alo: Vector3i
 	var ahi: Vector3i
 	if d.x > 0:
 		alo = Vector3i(hr.hi.x, fy, cz - 14)
-		ahi = Vector3i(hr.hi.x + 22, fy + 44, cz + 14)
+		ahi = Vector3i((hr.hi as Vector3i).x + 22, fy + 44, cz + 14)
 		(hr.exits as Array).append(Vector3i(hr.hi.x, fy, cz))
 	elif d.x < 0:
-		alo = Vector3i(hr.lo.x - 22, fy, cz - 14)
+		alo = Vector3i((hr.lo as Vector3i).x - 22, fy, cz - 14)
 		ahi = Vector3i(hr.lo.x, fy + 44, cz + 14)
 		(hr.exits as Array).append(Vector3i(hr.lo.x, fy, cz))
 	elif d.y > 0:
 		alo = Vector3i(cx - 14, fy, hr.hi.z)
-		ahi = Vector3i(cx + 14, fy + 44, hr.hi.z + 22)
+		ahi = Vector3i(cx + 14, fy + 44, (hr.hi as Vector3i).z + 22)
 		(hr.exits as Array).append(Vector3i(cx, fy, hr.hi.z))
 	else:
-		alo = Vector3i(cx - 14, fy, hr.lo.z - 22)
+		alo = Vector3i(cx - 14, fy, (hr.lo as Vector3i).z - 22)
 		ahi = Vector3i(cx + 14, fy + 44, hr.lo.z)
 		(hr.exits as Array).append(Vector3i(cx, fy, hr.lo.z))
 	plan.rooms[&"alcove_1"] = {
@@ -1492,8 +1492,11 @@ static func is_reliquary_dry(x: int, z: int, pool: Dictionary) -> bool:
 	var dais_half: int = int(pool.get("dais_half", 12))
 	var bridge_half: int = int(pool.get("bridge_half", 8))
 	var along_x: bool = bool(pool.get("along_x", true))
-	if absi(x - cx) <= dais_half and absi(z - cz) <= dais_half:
+	var dais_len: int = int(pool.get("dais_len", dais_half))      # the island's half along the room (a square one: the same)
+	if absi(x - cx) <= (dais_len if along_x else dais_half) and absi(z - cz) <= (dais_half if along_x else dais_len):
 		return true
+	var pad: int = int(pool.get("pad", 13))
+	var way: int = int(pool.get("way", 9))
 	if along_x:
 		if absi(z - cz) <= bridge_half:
 			return true
@@ -1502,13 +1505,13 @@ static func is_reliquary_dry(x: int, z: int, pool: Dictionary) -> bool:
 			return true
 	for ex_v in pool.get("exits", []):
 		var ex: Vector3i = ex_v
-		if absi(x - ex.x) <= 13 and absi(z - ex.z) <= 13:
+		if absi(x - ex.x) <= pad and absi(z - ex.z) <= pad:
 			return true
 		if along_x:
-			if absi(x - ex.x) <= 9 and mini(ex.z, cz) <= z and z <= maxi(ex.z, cz):
+			if absi(x - ex.x) <= way and mini(ex.z, cz) <= z and z <= maxi(ex.z, cz):
 				return true
 		else:
-			if absi(z - ex.z) <= 9 and mini(ex.x, cx) <= x and x <= maxi(ex.x, cx):
+			if absi(z - ex.z) <= way and mini(ex.x, cx) <= x and x <= maxi(ex.x, cx):
 				return true
 	return false
 
@@ -1523,14 +1526,14 @@ static func build_water_field(built: Dictionary, scale := 1.0 / 16.0) -> RefCoun
 	var wf: RefCounted = null
 	if ResourceLoader.exists("res://surfaces/swim_controller.gd"):
 		var swim_script := load("res://surfaces/swim_controller.gd")
-		if swim_script != null and swim_script.get("WaterField") != null:
+		if is_instance_valid(swim_script) and is_instance_valid(swim_script.get("WaterField")):
 			wf = swim_script.WaterField.new(Vector2i(sz.x, sz.z), scale, Vector3(origin))
-	if wf == null:
+	if not is_instance_valid(wf):
 		wf = WaterField.new(Vector2i(sz.x, sz.z), scale, Vector3(origin))
 	var levels: PackedFloat32Array = wf.get("levels")
 	for p: Dictionary in built.get("water_pools", []):
-		var plo: Vector3i = p.lo - origin
-		var phi: Vector3i = p.hi - origin
+		var plo: Vector3i = (p.lo as Vector3i) - origin
+		var phi: Vector3i = (p.hi as Vector3i) - origin
 		var sy: float = float(int(p.surface_y) - origin.y) + 0.8
 		var local_pool := p.duplicate(true)
 		local_pool.cx = int(p.cx) - origin.x
@@ -1572,8 +1575,8 @@ static func build(plan: Plan, world: Object = null, origin := Vector3i.ZERO) -> 
 		var r: Dictionary = plan.rooms[rid]
 		b.dress_m4(r, r.floor_style, r.ceiling_style, r.wall_style, float(profile.moss))
 	for c: Dictionary in plan.corridors:
-		if not c.is_stair:
-			b.dress_m4(c, &"flag" if not c.is_loop else &"dirt", &"plank", profile.wall, float(profile.moss))
+		if not bool(c.is_stair):
+			b.dress_m4(c, &"flag" if not bool(c.is_loop) else &"dirt", &"plank", profile.wall, float(profile.moss))
 
 	# Pass 4: Build compliant vertical stairs & framed flat-corridor doorways.
 	var built_stairs: Array = []
@@ -1590,7 +1593,7 @@ static func build(plan: Plan, world: Object = null, origin := Vector3i.ZERO) -> 
 		built_stairs.append(res)
 
 	for c: Dictionary in plan.corridors:
-		if not c.is_stair:
+		if not bool(c.is_stair):
 			b.tunnel_frames(c, int(c.axis), 28)
 
 	var built_doors: Array = []
@@ -1610,7 +1613,7 @@ static func build(plan: Plan, world: Object = null, origin := Vector3i.ZERO) -> 
 	# Pass 6: Life pass (hanging moss & roots, strictly above HEADROOM >= 34; skip finished plank ceilings!).
 	for rid: StringName in rkeys:
 		var r: Dictionary = plan.rooms[rid]
-		if r.get("ceiling_style", &"rock") == &"plank":
+		if str(r.get("ceiling_style", &"rock")) == "plank":
 			continue
 		var rid_salt := _str_salt(String(rid))
 		b.drape_life(r.lo, r.hi, float(profile.hmoss_chance), &"hmoss", 8, plan.seed + rid_salt)
@@ -1621,7 +1624,7 @@ static func build(plan: Plan, world: Object = null, origin := Vector3i.ZERO) -> 
 
 	var vhash := _voxel_hash(b.volume.get_data())
 
-	if world != null:
+	if is_instance_valid(world):
 		if world is VoxelWorld:
 			var vw := world as VoxelWorld
 			var id_map := vw.register_volume_palette(b.volume, true)
@@ -2110,8 +2113,11 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		along_x = along_x,
 		cx = cx,
 		cz = cz,
-		dais_half = 17 if plan.lairs.is_empty() else 34,      # BarrowHalls: an island to fight on
-		bridge_half = 7 if plan.lairs.is_empty() else 14,
+		dais_half = 17 if plan.lairs.is_empty() else 69,      # BarrowHalls: an island to fight on, and ways as wide as any
+		dais_len = 17 if plan.lairs.is_empty() else 104,
+		bridge_half = 7 if plan.lairs.is_empty() else 26,
+		pad = 13 if plan.lairs.is_empty() else 28,
+		way = 9 if plan.lairs.is_empty() else 26,
 		exits = (r.exits as Array).duplicate(),
 	}
 	for z in range(pool_lo.z, pool_hi.z):
@@ -2127,11 +2133,25 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 	var px_off := 28 if along_x else 17
 	var pz_off := 17 if along_x else 28
 	if not plan.lairs.is_empty():                              # the pillars at the edge of the island, not in it
-		px_off = 46 if along_x else 34
-		pz_off = 34 if along_x else 46
+		px_off = 92 if along_x else 60
+		pz_off = 60 if along_x else 92
+		# the altar at the end of the island farther from the doors, the floor before it open
+		var sg := 1
+		var far := -1
+		for s: int in [-1, 1]:
+			var d := 1 << 20
+			for ex: Vector3i in r.exits:
+				d = mini(d, absi((ex.x - cx if along_x else ex.z - cz) - s * 88))
+			if d > far:
+				far = d
+				sg = s
+		if along_x:
+			cx += sg * 88
+		else:
+			cz += sg * 88
 	for sx: int in [-1, 1]:
 		for sz: int in [-1, 1]:
-			var pc := Vector2i(cx + sx * px_off, cz + sz * pz_off)
+			var pc := Vector2i(int(pool_rec.cx) + sx * px_off, int(pool_rec.cz) + sz * pz_off)
 			if pc.x > lo.x + 6 and pc.x < hi.x - 6 and pc.y > lo.z + 6 and pc.y < hi.z - 6:
 				b.pillar(pc, pool_lo.y - 1, hi.y, 4, &"cstone", true)
 
@@ -2146,8 +2166,10 @@ static func _furnish_flooded_reliquary(b: _GrammarBuilder, k: _GrammarKit, plan:
 		k.candelabra(Vector3i(cx - 7, fy, cz + 7))
 		k.candelabra(Vector3i(cx + 7, fy, cz + 7))
 
-	k.cold_lantern(Vector3i(cx - (36 if along_x else 0), hi.y - 1, cz - (0 if along_x else 36)), 10)
-	k.lantern(Vector3i(cx + (36 if along_x else 0), hi.y - 1, cz + (0 if along_x else 36)), 8)
+	var lx := int(pool_rec.cx)
+	var lz := int(pool_rec.cz)
+	k.cold_lantern(Vector3i(lx - (36 if along_x else 0), hi.y - 1, lz - (0 if along_x else 36)), 10)
+	k.lantern(Vector3i(lx + (36 if along_x else 0), hi.y - 1, lz + (0 if along_x else 36)), 8)
 
 	b.daylight_shaft(Vector2i(cx, cz), fy, hi.y, Vector3(11.0, 5.0, 11.0))
 	var fcount := 6 + int(profile.fungus_extra) * 2

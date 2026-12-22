@@ -1,0 +1,996 @@
+extends "res://world/nature/fine_mesh.gd"
+## Trees, shrubs and stones as fine shaped meshes in the crisp faceted style: trunks of tapered flat-sided bark with
+## root flares and limbs, crowns of single folded leaves over their boughs, needles in drooping fronds, stones cut in
+## planes. It takes the same data as the voxel forms (lands/biome_flora.json: form, palette groups, seed, numbers) and
+## answers three meshes of one plant:
+##   near  every leaf (drawn within some 50 m of a lens, and the one that casts shadows);
+##   mid   the same plant from fewer, larger leaves (to some 140 m);
+##   far   faceted masses of the same outline and colours (beyond).
+## Lengths are metres before VoxelFloraBank.TREE_SCALE. Pure: seeded hashes only; any thread.
+
+const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
+	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall"]
+## How each kind of broadleaf holds itself. `wide` the crown's half width against the tree's height, `stem` how much of the height the
+## bole keeps to itself, `up` how steeply its limbs rise, `lean` and `kink` of the bole; `rings`: storeys of leaf from the
+## lowest up, each [height, how far out (of the half width), masses, their size (of the half width), how tall for their width].
+const HABITS := {
+	"oak": {"wide": 0.44, "stem": 0.34, "up": 0.55, "lean": 0.05, "kink": 0.30, "rings": [[0.52, 0.66, 6, 0.40, 0.62], [0.70, 0.52, 5, 0.42, 0.66], [0.86, 0.18, 3, 0.42, 0.66]]},
+	"lime": {"wide": 0.27, "stem": 0.24, "up": 1.1, "lean": 0.02, "kink": 0.08, "rings": [[0.36, 0.40, 5, 0.50, 0.95], [0.54, 0.46, 5, 0.54, 1.0], [0.72, 0.36, 4, 0.52, 1.05], [0.88, 0.0, 1, 0.52, 1.15]]},
+	"ash": {"wide": 0.25, "stem": 0.46, "up": 1.9, "lean": 0.03, "kink": 0.10, "rings": [[0.56, 0.52, 4, 0.36, 0.80], [0.71, 0.60, 5, 0.36, 0.85], [0.85, 0.34, 4, 0.34, 0.95], [0.96, 0.0, 1, 0.28, 1.2]]},
+	"beech": {"wide": 0.42, "stem": 0.28, "up": 0.25, "lean": 0.03, "kink": 0.06, "rings": [[0.40, 0.74, 7, 0.40, 0.46], [0.53, 0.66, 6, 0.42, 0.52], [0.68, 0.52, 5, 0.42, 0.56], [0.84, 0.18, 3, 0.42, 0.66]]},
+	"maple": {"wide": 0.32, "stem": 0.30, "up": 0.8, "lean": 0.05, "kink": 0.14, "rings": [[0.46, 0.50, 5, 0.50, 0.80], [0.66, 0.46, 5, 0.52, 0.84], [0.84, 0.06, 2, 0.52, 0.84]]},
+	"rowan": {"wide": 0.24, "stem": 0.30, "up": 1.6, "lean": 0.10, "kink": 0.18, "rings": [[0.50, 0.40, 4, 0.48, 1.0], [0.72, 0.36, 3, 0.46, 1.0], [0.90, 0.0, 1, 0.42, 1.1]]},
+	"elm": {"wide": 0.36, "stem": 0.40, "up": 1.5, "lean": 0.04, "kink": 0.12, "rings": [[0.60, 0.42, 4, 0.34, 0.80], [0.78, 0.74, 7, 0.34, 0.66], [0.91, 0.42, 5, 0.38, 0.60]]},
+	"poplar": {"wide": 0.105, "stem": 0.12, "up": 3.0, "lean": 0.01, "kink": 0.05, "rings": [[0.27, 0.30, 3, 0.74, 1.7], [0.44, 0.34, 3, 0.78, 1.8], [0.61, 0.30, 3, 0.72, 1.8], [0.77, 0.14, 2, 0.66, 1.9], [0.92, 0.0, 1, 0.46, 2.2]]},
+}
+const HEAD_M := 3.45                 # crowns collide from here up: over a rider's head on the smallest tree, its foot sunk in a slope
+const BOLE_M := 1.15                 # a bole's post is as wide as the bole is here, over the flare of its roots
+const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
+
+
+static func knows(form: String) -> bool:
+	return FINE.has(form)
+
+
+## REALM_FINE_FLORA=0 grows the voxel plants instead (before-and-after pictures).
+static func on() -> bool:
+	return OS.get_environment("REALM_FINE_FLORA") != "0"
+
+
+## Collision boxes of a plant from its middle mesh. A tree: one post up to where a rider's head is, from its bark
+## at the hip, over the flare of its roots (they are stepped over), then its crown in slices, so a lens is kept out of the leaves.
+static func boxes(arr: Array, tree: bool) -> Array:
+	var bank: GDScript = load("res://world/foliage/voxel_flora_bank.gd")
+	if not tree:
+		return bank.call(&"boxes_of", arr, 5)
+	var vv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var kinds: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var ii: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	var low := 0.0
+	var keep := PackedInt32Array()
+	for t in range(0, ii.size(), 3):
+		var y0 := minf(vv[ii[t]].y, minf(vv[ii[t + 1]].y, vv[ii[t + 2]].y))
+		var y1 := maxf(vv[ii[t]].y, maxf(vv[ii[t + 1]].y, vv[ii[t + 2]].y))
+		if y0 >= CLEAR_M - 0.2:
+			keep.append_array([ii[t], ii[t + 1], ii[t + 2]])
+		elif y1 > BOLE_M and kinds[ii[t]].y > 1.5:
+			for k in 3:
+				# The part of this side of the bole that stands between knee and head.
+				var a := vv[ii[t + k]]
+				var b := vv[ii[t + posmod(k + 1, 3)]]
+				for y: float in [BOLE_M, CLEAR_M]:
+					if (a.y - y) * (b.y - y) < 0.0:
+						var q := a.lerp(b, (y - a.y) / (b.y - a.y))
+						lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.z))
+						hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.z))
+				if a.y > BOLE_M and a.y < CLEAR_M:
+					lo = Vector2(minf(lo.x, a.x), minf(lo.y, a.z))
+					hi = Vector2(maxf(hi.x, a.x), maxf(hi.y, a.z))
+			low = maxf(low, minf(y1, CLEAR_M))
+	var out: Array = []
+	if hi.x > lo.x:
+		out.append([Vector3((lo.x + hi.x) * 0.5, low * 0.5, (lo.y + hi.y) * 0.5), Vector3(hi.x - lo.x, low, hi.y - lo.y)])
+	if not keep.is_empty():
+		var up := arr.duplicate()
+		up[Mesh.ARRAY_INDEX] = keep
+		for bx: Array in bank.call(&"boxes_of", up, 5):
+			# Leaves stop the lens, never a body: what hangs lower than a rider's head parts round him.
+			var top := (bx[0] as Vector3).y + (bx[1] as Vector3).y * 0.5
+			var bot := maxf((bx[0] as Vector3).y - (bx[1] as Vector3).y * 0.5, HEAD_M)
+			if top - bot > 0.15:
+				out.append([Vector3((bx[0] as Vector3).x, (top + bot) * 0.5, (bx[0] as Vector3).z), Vector3((bx[1] as Vector3).x, top - bot, (bx[1] as Vector3).z)])
+	return out
+
+
+## One plant at one level. `groups`: role -> [hex or linear Color...]; `glows`: roles that glow -> true.
+static func build(form: String, seed_v: int, params: Dictionary, groups: Dictionary, glows: Dictionary, level: int) -> Dictionary:
+	var m: RefCounted = (load("res://world/nature/fine_flora.gd") as GDScript).new()
+	m.set(&"sd", seed_v)
+	m.set(&"p", params)
+	m.set(&"lod", level)
+	m.set(&"glow", glows)
+	m.set(&"leaf_kind", LEAF if bool(params.get("turns", false)) else EVER)
+	m.call(&"set_groups", groups)
+	m.call(&"grow", form)
+	return m.call(&"result")
+
+
+## Half a metre of laid hedge (VoxelCraft.boundary_piece): twigs, a body of small dark leaves, new shoots along the top, a few
+## flowers. Pieces overlap, so a run reads as one hedge. Mesh arrays, its foot at the origin.
+static func hedge(variant: int, groups: Dictionary) -> Array:
+	var m: RefCounted = (load("res://world/nature/fine_flora.gd") as GDScript).new()
+	m.set(&"sd", 700 + variant)
+	m.set(&"p", {"flowers": 1 if variant == 1 else 0, "top": 0.98 + 0.07 * float(posmod(variant, 3))})
+	m.call(&"set_groups", groups)
+	m.call(&"_hedge")
+	return (m.call(&"result") as Dictionary)["arrays"]
+
+
+func _hedge() -> void:
+	var top := num("top", 1.0)
+	stream(100)
+	for i in 3:
+		var at_p := Vector3(rr(-0.16, 0.16), 0.0, rr(-0.16, 0.16))
+		limb(PackedVector3Array([at_p, at_p + Vector3(rr(-0.08, 0.08), 0.42, rr(-0.08, 0.08))]), PackedFloat32Array([0.030, 0.018]), "bark", 4)
+	stream(200)
+	crown(Vector3(0, 0.40, 0), Vector3(0.36, 0.30, 0.36), "leaf", 24.0, 0.15, 0.1, 0.60, 0.15, 0.82)
+	crown(Vector3(rr(-0.04, 0.04), top - 0.32, rr(-0.04, 0.04)), Vector3(0.34, 0.32, 0.34), "leaf", 26.0, 0.14, 0.0, 0.60, 0.25, 1.05)
+	stream(300)
+	for i in 7:
+		var o := Vector3(rr(-0.26, 0.26), top - 0.10, rr(-0.26, 0.26))
+		leaf(o, Vector3(rr(-0.4, 0.4), 1.0, rr(-0.4, 0.4)), rr(0.12, 0.20), 0.06, Vector3.UP, col("new", r(), 0.9), col("new", r(), 1.2), 0.5)
+	for i in int(num("flowers", 0.0)) * 9:
+		var d := Vector3(rr(-1, 1), rr(0.0, 1.0), rr(-1, 1)).normalized()
+		for k in 3:
+			leaf(Vector3(0, top - 0.34, 0) + d * 0.35 + Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1)) * 0.02, Vector3(rr(-1, 1), 0.4, rr(-1, 1)), 0.05, 0.05, d, col("berry", r(), 1.0), col("berry", r(), 1.2), 0.3)
+
+
+func grow(form: String) -> void:
+	if form == "birch" and has("bark"):
+		# The voxel birch keeps its scars in the bark's own shades; here they are marks on a white pole.
+		var pale: Array = (g["bark"] as Array).filter(func(q: Color) -> bool: return q.get_luminance() > 0.28)
+		if not pale.is_empty():
+			g["bark"] = pale
+	if form == "snag":
+		bark_gain = 0.62 if not has("ember") else 1.5       # bleached wood stands in the open sun
+	elif form == "birch":
+		bark_gain = 0.92
+	match form:
+		"round", "oak", "twisted": _broad()
+		"birch": _birch()
+		"spire", "pine": _spire()
+		"windbent": _windbent()
+		"snag": _snag()
+		"weeping": _weeping()
+		"bearded": _bearded()
+		"knees": _knees()
+		"flat_crown": _flat_crown()  # theme-lint: ok (a tree's crown)
+		"palm": _palm()
+		"tree_fern": _tree_fern()
+		"buttress": _buttress()
+		"cap": _cap()
+		"mound", "thicket": _mound()
+		"clump": _clump()
+		"tangle": _tangle()
+		"bigleaf": _bigleaf()
+		"rounded", "tor", "rocks": _stones()
+		"shards": _shards()
+		"deadfall": _deadfall()
+
+
+## Broadleaf trees of every build: height, crown width, how high the crown sits, how many limbs, how open it is.
+func _broad() -> void:
+	if HABITS.has(String(p.get("habit", ""))):
+		_habit(HABITS[p["habit"]])
+		return
+	var h := num("height", 58.0) / 16.0 * num("stretch", 1.18)
+	var cr := num("crown", 20.0) / 16.0  # theme-lint: ok (a tree's crown)
+	var tall := num("tall", 1.0)
+	var girth := num("girth", 0.15) * (0.6 + h * 0.16)
+	stream(50)
+	var lean := Vector3(r() - 0.5, 0, r() - 0.5) * h * num("tilt", 0.16)
+	var bole := h * num("bole", 0.70)
+	var moss := num("moss", 0.55)
+	var pts := trunk(bole, girth, girth * 0.55, lean, num("kink", 0.35), "bark", 8, 5 if h < 5.0 else 7, moss)
+	roots(int(num("roots", 5.0)), girth * 2.6, girth, girth * 2.2, "bark", moss)
+	var top := pts[pts.size() - 1]
+	var limbs := int(num("limbs", num("branches", 4.0))) + 1
+	var low := maxf(2.05, bole * num("fork", 0.60))
+	var ends: Array = []
+	stream(200)
+	for i in limbs:
+		var a := TAU * (float(i) + rr(-0.22, 0.22)) / float(limbs) + 0.7
+		var t := lerpf(low / bole, 0.97, float(i) / maxf(float(limbs - 1), 1.0)) if bole > low else 0.95
+		var from := along(pts, t)
+		var reach := cr * rr(0.78, 1.12)
+		var to := from + Vector3(cos(a) * reach, cr * tall * rr(0.30, 0.85) + 0.25, sin(a) * reach)
+		bough(from, to, girth * 0.46, girth * 0.16, "bark", 5, rr(-0.05, 0.10), 3, 0.3)
+		ends.append(to)
+	bough(top, top + Vector3(rr(-0.2, 0.2), cr * tall * 0.75, rr(-0.2, 0.2)), girth * 0.5, girth * 0.16, "bark", 5, 0.0, 2)
+	if lod == NEAR:
+		stream(250)
+		for i in limbs:
+			var e: Vector3 = ends[i]
+			var o := along(pts, 0.8)
+			for j in 2:
+				var a2 := atan2(e.z - o.z, e.x - o.x) + (0.85 if j == 0 else -0.85) + rr(-0.2, 0.2)
+				var f2 := o.lerp(e, rr(0.65, 0.85))
+				bough(f2, f2 + Vector3(cos(a2), rr(0.4, 0.9), sin(a2)) * cr * 0.45, girth * 0.18, girth * 0.06, "bark", 4, 0.0, 2)
+	var dens := num("dens", 15.0)
+	var size := num("leaf_m", 0.30)
+	var droop := num("droop", 0.1)
+	var wide := num("wide", 0.62)
+	if num("bare", 0.0) < 1.0 and has("leaf"):
+		stream(300)
+		var ry := num("flat", 0.72)
+		for i in ends.size():
+			var gone := r() < num("bare", 0.0)
+			var q := cr * rr(0.50, 0.68)
+			var tone := rr(0.90, 1.08)
+			var ce: Vector3 = (ends[i] as Vector3) + Vector3(0, q * 0.35, 0)
+			ce.y = maxf(ce.y, CLEAR_M + q * ry * tall * 1.1)
+			if not gone:
+				crown(ce, Vector3(q, q * ry * tall, q), "leaf", dens, size, droop, wide, 0.5, tone)
+		if num("bare", 0.0) < 0.5:
+			var qt := cr * 0.76
+			var ct := top + Vector3(0, cr * tall * 0.62, 0)
+			ct.y = maxf(ct.y, CLEAR_M + qt * ry * tall * 1.2)
+			crown(ct, Vector3(qt, qt * ry * tall * 1.1, qt), "leaf", dens, size, droop, wide, 0.5, 1.06)
+	if has("berry") and lod == NEAR:
+		stream(400)
+		for i in int(900.0 * num("berries", 0.05)):
+			var d := Vector3(rr(-1, 1), rr(-0.9, 0.7), rr(-1, 1)).normalized()
+			var q2: Vector3 = (ends[int(r() * 0.999 * float(ends.size()))] as Vector3) + Vector3(0, cr * 0.25, 0) + d * cr * 0.62
+			q2.y = maxf(q2.y, 1.9)
+			for k in 2:
+				var o2 := Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1)) * 0.07
+				leaf(q2 + o2, Vector3(rr(-1, 1), -0.6, rr(-1, 1)), 0.085, 0.085, d, col("berry", r(), 1.0), col("berry", r(), 1.3), 0.6)
+	if has("strand"):
+		stream(500)
+		for i in int(num("charms", 0.0)):
+			var e3: Vector3 = ends[posmod(i, ends.size())]
+			var s0 := e3 + Vector3(rr(-0.4, 0.4), 0.0, rr(-0.4, 0.4))
+			var s1 := Vector3(s0.x, maxf(CLEAR_M, s0.y - rr(0.6, 1.3)), s0.z)
+			if lod == NEAR:
+				limb(PackedVector3Array([s0, s1]), PackedFloat32Array([0.012, 0.012]), "strand", 3)
+			if has("bead") and lod != FAR:
+				gem(s1, 0.07, 0.12, "bead", glow.has("bead"))
+
+
+## A broadleaf by its habit: a bole that runs on up through the crown, limbs from it to every mass of leaf.
+func _habit(hb: Dictionary) -> void:
+	var h := num("height", 110.0) / 16.0
+	var w := h * float(hb["wide"]) * num("spread", 1.0)
+	var girth := h * num("stout", 0.034)
+	var moss := num("moss", 0.55)
+	stream(50)
+	var bole := h * 0.86
+	var pts := trunk(bole, girth, girth * 0.26, Vector3(r() - 0.5, 0, r() - 0.5) * h * float(hb["lean"]) * 2.0, float(hb["kink"]) * h * 0.13, "bark", 9, 7, moss)
+	roots(int(num("roots", 6.0)), girth * 2.4, girth, girth * 2.0, "bark", moss)
+	var rings: Array = hb["rings"]
+	var dens := num("dens", 14.0)
+	var size := num("leaf_m", 0.30)
+	var spots: Array = []                             # [centre, radius, tall, tone]
+	stream(200)
+	for k in rings.size():
+		var rg: Array = rings[k]
+		var turn := r() * TAU
+		var count := int(rg[2])
+		for i in count:
+			var a := turn + TAU * (float(i) + rr(-0.22, 0.22)) / float(count)
+			var y := h * (float(rg[0]) + rr(-0.035, 0.035))
+			var stem := along(pts, y / bole)
+			var out := w * float(rg[1]) * rr(0.82, 1.16)
+			var q := w * float(rg[3]) * rr(0.86, 1.14)
+			var ce := Vector3(stem.x + cos(a) * out, y, stem.z + sin(a) * out)
+			var tall := float(rg[4])
+			ce.y = maxf(ce.y, CLEAR_M + q * tall * 1.12)
+			spots.append([ce, q, tall, lerpf(0.86, 1.08, float(k) / maxf(float(rings.size() - 1), 1.0)) * rr(0.94, 1.06)])
+	stream(240)
+	var limbs := 0
+	for s: Array in spots:
+		var ce2: Vector3 = s[0]
+		var axis := along(pts, clampf(ce2.y / bole, 0.0, 1.0))
+		var off := Vector2(ce2.x - axis.x, ce2.z - axis.z).length()
+		if off < w * 0.12:
+			continue
+		limbs += 1
+		if lod != NEAR and posmod(limbs, 2) == 0:
+			continue
+		stream(240 + limbs)
+		var from_y := clampf(ce2.y - off * float(hb["up"]) - h * 0.03, h * float(hb["stem"]), bole * 0.98)
+		bough(along(pts, from_y / bole), ce2 - Vector3(0, float(s[1]) * 0.15, 0), girth * lerpf(0.52, 0.22, from_y / bole), girth * 0.07, "bark", 5, rr(-0.06, 0.05) if float(hb["up"]) < 1.0 else rr(-0.10, -0.03), 3, 0.3)
+	if num("bare", 0.0) >= 1.0 or not has("leaf"):
+		return
+	stream(300)
+	for s2: Array in spots:
+		var q2: float = s2[1]
+		crown(s2[0], Vector3(q2, q2 * float(s2[2]), q2), "leaf", dens, size, num("droop", 0.1), num("wide_leaf", 0.62), 0.5, float(s2[3]))
+	if has("berry") and lod == NEAR:
+		stream(400)
+		for i in int(900.0 * num("berries", 0.05)):
+			var s3: Array = spots[int(r() * 0.999 * float(spots.size()))]
+			var d := Vector3(rr(-1, 1), rr(-0.7, 0.5), rr(-1, 1)).normalized()
+			var at2: Vector3 = (s3[0] as Vector3) + Vector3(d.x, d.y * float(s3[2]), d.z) * float(s3[1])
+			at2.y = maxf(at2.y, CLEAR_M)
+			for j in 2:
+				leaf(at2 + Vector3(rr(-1, 1), rr(0, 1), rr(-1, 1)) * 0.07, Vector3(rr(-1, 1), -0.6, rr(-1, 1)), 0.09, 0.09, d, col("berry", r(), 1.0), col("berry", r(), 1.3), 0.6)
+
+
+## Silver birch: slim pale poles with dark scars, twigs that hang, small light leaves.
+func _birch() -> void:
+	var h := num("height", 90.0) / 16.0 * 1.12
+	var girth := 0.115 + h * 0.008
+	stream(50)
+	var pts := trunk(h, girth, 0.028, Vector3(r() - 0.5, 0, r() - 0.5) * 1.5, 0.30, "bark", 7, 9, 0.0)
+	roots(4, girth * 2.0, girth, girth * 1.6, "mark" if has("mark") else "bark", 0.0)
+	if lod == NEAR and has("mark"):
+		stream(150)
+		for i in int(num("marks", 24.0)):
+			var t := rr(0.03, 0.78)
+			var q := along(pts, t)
+			var rad := lerpf(girth, 0.028, pow(t, 0.85)) * 1.03
+			var a := r() * TAU
+			var u := Vector3(cos(a), 0, sin(a))
+			var s := Vector3(-u.z, 0, u.x) * rad * rr(0.55, 1.0)
+			var back := u * s.length() * 0.35
+			var hh := rr(0.02, 0.055)
+			var cc := col("mark", r(), 1.2)
+			cc.a = 0.85
+			var o := q + u * (rad + 0.004)
+			tri(o - s - back, o + Vector3(0, hh, 0), o + s - back, u, cc, cc, cc, Vector3.ZERO, WOOD, Vector2(q.x, q.z))
+			tri(o - s - back, o + s - back, o - Vector3(0, hh, 0), u, cc, cc, cc, Vector3.ZERO, WOOD, Vector2(q.x, q.z))
+	stream(200)
+	const NB := 9
+	for i in NB:
+		var f := float(i) / float(NB - 1)
+		var from := along(pts, lerpf(0.44, 0.97, f))
+		var a := 2.4 * float(i) + rr(-0.3, 0.3)
+		var reach := lerpf(1.25, 0.35, f) * rr(0.8, 1.15)
+		var to := from + Vector3(cos(a) * reach, reach * 0.72, sin(a) * reach)
+		bough(from, to, 0.038, 0.014, "bark", 4, 0.08, 2)
+		var q := lerpf(0.72, 0.46, f) * rr(0.85, 1.15)
+		to.y = maxf(to.y, CLEAR_M + q * 1.0)
+		crown(to, Vector3(q, q * 0.92, q), "leaf", 22.0, 0.17, 0.55, 0.66, 0.7, rr(0.95, 1.12))
+	crown(pts[pts.size() - 1] + Vector3(0, 0.1, 0), Vector3(0.42, 0.62, 0.42), "leaf", 22.0, 0.17, 0.5, 0.66, 0.7, 1.12)
+
+
+## Conifers: whorls of drooping fronds that shorten to a spire. Data: height, width, tiers, droop, snow, taper.
+func _spire() -> void:
+	var h := num("height", 110.0) / 16.0 * 1.10
+	var w := num("width", 20.0) / 16.0 * 1.18
+	var tiers := int(num("tiers", 9.0)) + 2
+	var droop := num("droop", 1.2)
+	var bole := maxf(2.05, h * num("bole", 0.22))
+	var girth := 0.12 + h * 0.013
+	var taper := num("taper", 1.0)
+	var snow := num("snow", 0.0) if has("snow") else 0.0
+	tiers = maxi(tiers, int((h - bole) / 0.40))          # no gaps: a frond hides the root of the one above
+	w = maxf(w, h * 0.17 if taper > 0.7 else h * 0.075)
+	stream(50)
+	var pts := trunk(h, girth, 0.02, Vector3(r() - 0.5, 0, r() - 0.5) * 0.5, 0.10, "bark", 7, 6, 0.35)
+	roots(5, girth * 2.2, girth, girth * 1.6, "bark", 0.5)
+	stream(200)
+	if lod == FAR:
+		const RINGS := 5
+		for i in RINGS:
+			var t := float(i) / float(RINGS)
+			var y0 := lerpf(bole - 0.1, h, t)
+			var pk := Vector3(0, minf(lerpf(bole, h, t + 1.55 / float(RINGS)), h + 0.1), 0)
+			var q := w * pow(1.0 - t, taper) * 0.86 + 0.08
+			for s in 6:
+				var a1 := TAU * (float(s) + 0.5 * float(posmod(i, 2))) / 6.0
+				var a2 := a1 + TAU / 6.0
+				var lo1 := Vector3(cos(a1) * q, y0 - 0.12 * droop * q * rr(0.6, 1.4), sin(a1) * q)
+				var lo2 := Vector3(cos(a2) * q, y0 - 0.12 * droop * q * rr(0.6, 1.4), sin(a2) * q)
+				var nm := Vector3(cos((a1 + a2) * 0.5), 0.55, sin((a1 + a2) * 0.5)).normalized()
+				var h2 := r()
+				var cc := col("snow", h2, 1.0) if h2 < snow * 0.8 else col("needle", h2, 0.95)
+				cc.a = 0.9
+				var lo := Color(cc.r * 0.8, cc.g * 0.8, cc.b * 0.8, 0.8)
+				tri(lo1, pk, lo2, nm, lo, cc, lo, Vector3(0.2, 0.1, 0.2), LEAF, Vector2.ZERO, true)
+		return
+	for i in tiers:
+		var t := float(i) / float(tiers)
+		var y := lerpf(bole, h * 0.965, t)
+		var q := w * pow(1.0 - t, taper * 0.82) * rr(0.86, 1.12) + 0.13
+		var nf := int(clampf(5.0 + q * 5.5, 5.0, 12.0) * (1.0 if lod == NEAR else 0.62))
+		var o := along(pts, y / h)
+		var turn := r() * TAU
+		var lit := lerpf(0.80, 1.14, t)
+		for k in nf:
+			var a := turn + TAU * (float(k) + rr(-0.25, 0.25)) / float(nf)
+			var u := Vector3(cos(a), 0, sin(a))
+			var side := Vector3(-u.z, 0, u.x)
+			var l := q * rr(0.82, 1.16)
+			var up := rr(-0.20, 0.20)                       # fronds of a whorl leave the bole at their own heights
+			var root_p := o + Vector3(0, 0.16 * l + up, 0)
+			var tip := o + u * l + Vector3(0, up - (0.16 + 0.17 * droop) * l, 0)
+			tip.y = maxf(tip.y, 1.92)
+			var nm := (u * 0.55 + Vector3(0, 1.0, 0)).normalized()
+			var hh := r()
+			var c0 := col("needle", hh, 0.62 * lit)
+			var c1 := col("needle", hh, 1.18 * lit)
+			if r() < snow:
+				c1 = col("snow", hh, 1.0)
+				c0 = c0.lerp(c1, 0.55)
+			var open := 0.62 + 0.35 * t
+			# The frond: a broad folded blade with side sprays, like a feather laid over the one below.
+			leaf(root_p, tip - root_p, root_p.distance_to(tip), l * (0.56 if lod == NEAR else 0.95), nm, c0, c1, 0.4, open, false, -0.10)
+			if lod == NEAR and l > 0.30:
+				for s: float in [-1.0, 1.0]:
+					for m in (2 if l > 0.7 else 1):
+						var f := root_p.lerp(tip, 0.36 + 0.30 * float(m))
+						var sl := l * (0.46 - 0.12 * float(m))
+						leaf(f, u * 0.75 + side * s * 0.85 + Vector3(0, -0.10 * droop, 0), sl, sl * 0.46, nm, c0, c1, 0.45, open, false, -0.10)
+	for k in 4:
+		var a3 := TAU * float(k) / 4.0
+		leaf(pts[pts.size() - 1] - Vector3(0, 0.25, 0), Vector3(cos(a3) * 0.10, 1, sin(a3) * 0.10), 0.50, 0.09, Vector3(cos(a3), 0.3, sin(a3)).normalized(),
+			col("needle", 0.5, 0.8), col("snow" if snow > 0.0 else "needle", 0.5, 1.1), 0.4)
+
+
+## Pines the wind has shaped: a leaning trunk and flat pads of needles thrown to one side.
+func _windbent() -> void:
+	var h := num("height", 60.0) / 16.0 * 1.15
+	var reach := num("reach", 26.0) / 16.0
+	var cr := num("crown", 14.0) / 16.0  # theme-lint: ok (a tree's crown)
+	var girth := 0.12 + h * 0.018
+	var pts := trunk(h, girth, girth * 0.35, Vector3(reach, 0, reach * 0.25), 0.4, "bark", 7, 7, 0.2)
+	roots(4, girth * 2.8, girth, girth * 1.8, "bark", 0.3)
+	stream(200)
+	const PADS := 6
+	for i in PADS:
+		var from := along(pts, lerpf(0.52, 1.0, float(i) / float(PADS - 1)))
+		var a := rr(-0.9, 0.9)
+		var to := from + Vector3(cos(a) * reach * 0.62, rr(0.08, 0.4), sin(a) * reach * 0.75)
+		bough(from, to, girth * 0.34, girth * 0.12, "bark", 4, 0.06, 2)
+		var q := cr * rr(0.75, 1.15)
+		var low := CLEAR_M if h > 3.2 else 0.5
+		crown(Vector3(to.x, maxf(to.y + 0.1, low + q * 0.45), to.z), Vector3(q * 1.25, q * 0.42, q), "leaf", 24.0, 0.24, -0.5, 0.34, 0.4, rr(0.92, 1.12))
+	if has("dead"):
+		for i in 3:
+			var f := along(pts, rr(0.35, 0.6))
+			bough(f, f + Vector3(-rr(0.2, 0.6), rr(0.1, 0.5), rr(-0.6, 0.6)), 0.04, 0.012, "dead", 4, 0.0, 2)
+
+
+## Standing dead wood: bleached or charred, bare crooked arms.
+func _snag() -> void:
+	var h := num("height", 60.0) / 16.0 * 1.15
+	var girth := 0.17 + h * 0.022
+	stream(50)
+	var pts := trunk(h, girth, girth * 0.32, Vector3(r() - 0.5, 0, r() - 0.5) * h * 0.28, 0.5, "bark", 7, 8, 0.0)
+	roots(int(num("roots", 4.0)) + 1, girth * 2.8, girth, girth * 1.7, "bark", 0.0)
+	stream(200)
+	const ARMS := 7
+	for i in ARMS:
+		var t := lerpf(0.42, 0.98, float(i) / float(ARMS - 1))
+		var from := along(pts, t)
+		var a := 2.4 * float(i) + rr(-0.4, 0.4)
+		var l := lerpf(1.45, 0.55, t) * rr(0.7, 1.2)
+		var el := from + Vector3(cos(a) * l * 0.62, l * rr(0.10, 0.35), sin(a) * l * 0.62)
+		var to := el + Vector3(cos(a + 0.6) * l * 0.42, l * rr(0.45, 0.75), sin(a + 0.6) * l * 0.42)
+		bough(from, el, girth * 0.36, girth * 0.22, "bark", 5, 0.0, 2)
+		bough(el, to, girth * 0.22, 0.012, "bark", 4, 0.0, 2)
+		if lod == NEAR:
+			var keep := _k
+			bough(el, el + Vector3(cos(a - 0.8), 0.35, sin(a - 0.8)) * l * 0.45, girth * 0.14, 0.008, "bark", 3, 0.0, 2)
+			_k = keep
+		if has("leaf") and posmod(i, 2) == 0 and (i >> 1) < int(num("tufts", 0.0)):
+			crown(to, Vector3(0.46, 0.26, 0.46), "leaf", 26.0, 0.17, -0.2, 0.42, 0.4)
+	if has("ember") and lod != FAR:
+		stream(400)
+		for i in 34:                                        # live coals in the cracks of the bark
+			var t2 := rr(0.02, 0.85)
+			var q := along(pts, t2)
+			var rad := lerpf(girth, girth * 0.32, pow(t2, 0.85)) * 1.08
+			var a2 := r() * TAU
+			var u := Vector3(cos(a2), 0, sin(a2))
+			var s := Vector3(-u.z, 0, u.x) * rr(0.012, 0.035)
+			var cc := col("ember", r(), 1.0)
+			tri(q + u * rad - s, q + u * rad + s, q + u * rad + Vector3(0, rr(0.06, 0.20), 0), u, cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true, true)
+
+
+## Willow: a stout bole, arching limbs, curtains of long leaves to a little over a rider's head.
+func _weeping() -> void:
+	var h := num("height", 84.0) / 16.0
+	const G := 0.30
+	stream(50)
+	var pts := trunk(h * 0.62, G, G * 0.6, Vector3(r() - 0.5, 0, r() - 0.5) * 0.9, 0.4, "bark", 8, 5, 0.8)
+	roots(6, 0.8, G, 0.55, "bark", 0.8)
+	stream(200)
+	var ends: Array = []
+	var top := pts[pts.size() - 1]
+	for i in 7:
+		var a := TAU * (float(i) + rr(-0.2, 0.2)) / 7.0
+		var reach := rr(1.25, 1.85)
+		var from := along(pts, rr(0.75, 1.0))
+		var to := top + Vector3(cos(a) * reach, rr(0.85, 1.5), sin(a) * reach)
+		bough(from, to, G * 0.36, G * 0.10, "bark", 5, 0.12, 3)
+		ends.append(to)
+	stream(300)
+	for e: Vector3 in ends:
+		crown(e, Vector3(0.95, 0.48, 0.95), "leaf", 13.0, 0.30, 0.8, 0.34, 0.5)
+	crown(top + Vector3(0, 1.45, 0), Vector3(1.25, 0.62, 1.25), "leaf", 13.0, 0.30, 0.7, 0.34, 0.5, 1.1)
+	stream(400)
+	var strands := int(num("strands", 34.0)) * (3 if lod == NEAR else 1)
+	for i in strands:
+		var a := TAU * (float(i) + r()) / float(strands)
+		var q := rr(1.2, 2.55)
+		var y0 := top.y + 1.15 - (q - 1.4) * 0.35 + rr(-0.25, 0.25)
+		var y1 := rr(1.75, 2.55)
+		var x := top.x * 0.8 + cos(a) * q
+		var z := top.z * 0.8 + sin(a) * q
+		var u := Vector3(cos(a), 0.25, sin(a)).normalized()
+		var hh := r()
+		if lod == FAR:
+			leaf(Vector3(x, y0, z), Vector3(0, -1, 0), y0 - y1, 0.55, u, col("strand", hh, 0.85), col("strand", hh, 1.0), 0.7, 0.8)
+			continue
+		var sz := 0.34 if lod == NEAR else 0.72
+		var steps := int((y0 - y1) / (0.20 if lod == NEAR else 0.5)) + 1
+		for k in steps:
+			var f := float(k) / float(steps)
+			var tw := a + (1.1 if posmod(k, 2) == 0 else -1.1)
+			leaf(Vector3(x, lerpf(y0, y1, f), z), Vector3(cos(tw) * 0.36, -1.0, sin(tw) * 0.36), sz, sz * 0.26, u, col("strand", hh, 0.76 + 0.2 * f), col("strand", hh, 1.0 + 0.2 * f), 0.4 + 0.5 * f, 0.85)
+
+
+## Many-stemmed trees hung with moss (laurel).
+func _bearded() -> void:
+	var stems := int(num("stems", 3.0))
+	var h := num("height", 66.0) / 16.0
+	var cr := num("crown", 15.0) / 16.0 * 1.25  # theme-lint: ok (a tree's crown)
+	stream(200)
+	var ends: Array = []
+	for i in stems:
+		var a := TAU * (float(i) + rr(-0.2, 0.2)) / float(stems)
+		var u := Vector3(cos(a), 0, sin(a))
+		var pts := PackedVector3Array([u * 0.10 - Vector3(0, 0.1, 0), u * 0.28 + Vector3(0, h * 0.35, 0), u * 0.75 + Vector3(0, h * 0.72, 0), u * 1.05 + Vector3(0, h, 0)])
+		limb(pts, PackedFloat32Array([0.20, 0.15, 0.11, 0.06]), "bark", 7, 0.25, 0.9)
+		ends.append(pts[3])
+		ends.append(pts[2] + Vector3(-u.z, 0.5, u.x) * 0.9)
+		bough(pts[2], ends[ends.size() - 1], 0.08, 0.03, "bark", 4, 0.0, 2)
+	stream(300)
+	for e: Vector3 in ends:
+		var q := cr * rr(0.8, 1.05)
+		crown(Vector3(e.x, maxf(e.y, CLEAR_M + q * 0.76), e.z), Vector3(q, q * 0.68, q), "leaf", 17.0, 0.27, 0.15, 0.42, 0.45, rr(0.92, 1.1))
+	if has("beard") and lod != FAR:
+		stream(400)
+		for i in int(num("beards", 30.0)) * (2 if lod == NEAR else 1):
+			var e2: Vector3 = ends[posmod(i, ends.size())]
+			var a := r() * TAU
+			var q2 := cr * rr(0.3, 0.95)
+			var y0 := maxf(e2.y - 0.1, 2.6)
+			leaf(Vector3(e2.x + cos(a) * q2, y0, e2.z + sin(a) * q2), Vector3(0, -1, 0), minf(rr(0.3, 0.85), y0 - 1.9), 0.10, Vector3(cos(a), 0.2, sin(a)), col("beard", r(), 0.8), col("beard", r(), 1.05), 0.8, 0.8)
+
+
+## Swamp trees on stilt roots, thin crowns in tiers.
+func _knees() -> void:
+	var h := num("height", 96.0) / 16.0
+	stream(50)
+	var pts := trunk(h, 0.24, 0.05, Vector3(r() - 0.5, 0, r() - 0.5) * 0.9, 0.35, "bark", 7, 7, 0.9)
+	stream(120)
+	var knees := int(num("knees", 7.0))
+	for i in (knees if lod != FAR else 0):
+		var a := TAU * (float(i) + rr(-0.2, 0.2)) / float(knees)
+		var u := Vector3(cos(a), 0, sin(a))
+		limb(PackedVector3Array([Vector3(0, rr(0.7, 1.15), 0), u * 0.42 + Vector3(0, rr(0.55, 0.8), 0), u * rr(0.75, 1.05) - Vector3(0, 0.12, 0)]), PackedFloat32Array([0.10, 0.075, 0.05]), "bark", 4, 0.2, 0.8)
+	stream(200)
+	for i in 8:
+		var t := lerpf(0.42, 1.0, float(i) / 7.0)
+		var from := along(pts, t)
+		var a := 2.4 * float(i) + rr(-0.3, 0.3)
+		var l := lerpf(1.15, 0.25, t) * rr(0.8, 1.2)
+		var to := from + Vector3(cos(a) * l, 0.18, sin(a) * l)
+		bough(from, to, 0.06, 0.02, "bark", 4, 0.0, 2)
+		var q := lerpf(0.82, 0.52, t) * rr(0.85, 1.15)
+		crown(Vector3(to.x, maxf(to.y, CLEAR_M + q * 0.55), to.z), Vector3(q, q * 0.46, q), "leaf", 19.0, 0.23, 0.2, 0.55, 0.5, rr(0.95, 1.25))
+		if has("moss") and lod == NEAR:
+			var keep := _k
+			for k in 4:
+				var b := r() * TAU
+				var y0 := maxf(to.y - 0.1, 2.5)
+				leaf(Vector3(to.x + cos(b) * q * 0.6, y0, to.z + sin(b) * q * 0.6), Vector3(0, -1, 0), rr(0.25, 0.6), 0.08, Vector3(cos(b), 0.2, sin(b)), col("moss", r(), 0.9), col("moss", r(), 1.2), 0.8, 0.7)
+			_k = keep
+
+
+## Acacias: a forked bole under one flat, wide table of leaf.
+func _flat_crown() -> void:
+	var h := num("height", 58.0) / 16.0 * 1.25
+	var sp := num("spread", 28.0) / 16.0 * 1.2
+	stream(50)
+	var pts := trunk(h * 0.55, 0.20, 0.13, Vector3(r() - 0.5, 0, r() - 0.5) * 0.9, 0.3, "bark", 7, 4, 0.0)
+	roots(4, 0.5, 0.18, 0.35, "bark", 0.0)
+	stream(200)
+	var top := pts[pts.size() - 1]
+	for i in 7:
+		var a := TAU * (float(i) + rr(-0.25, 0.25)) / 7.0
+		var q := sp * (rr(0.45, 0.9) if i > 0 else 0.1)
+		var to := Vector3(top.x + cos(a) * q, h + rr(-0.15, 0.15), top.z + sin(a) * q)
+		bough(top, to, 0.10, 0.03, "bark", 5, -0.10, 3)
+		crown(to + Vector3(0, 0.12, 0), Vector3(sp * 0.46, 0.27, sp * 0.46), "leaf", 24.0, 0.20, -0.3, 0.42, 0.45, rr(0.92, 1.12))
+
+
+## Palms: a ringed, leaning trunk and long fronds, each a rib with leaflets.
+func _palm() -> void:
+	var h := num("height", 118.0) / 16.0 * 0.92
+	var ln := num("lean", 18.0) / 16.0
+	stream(50)
+	var a0 := r() * TAU
+	var pts := PackedVector3Array()
+	var rad := PackedFloat32Array()
+	for i in 11:
+		var t := float(i) / 10.0
+		pts.append(Vector3(cos(a0) * ln * t * t, -0.1 if i == 0 else h * t, sin(a0) * ln * t * t))
+		rad.append(lerpf(0.21, 0.12, t) * (1.35 if i == 0 else (1.08 if posmod(i, 2) == 0 else 0.92)))
+	limb(pts, rad, "bark", 7, 0.05)
+	var top := pts[pts.size() - 1]
+	stream(200)
+	_fronds(top, int(num("fronds", 9.0)) + 5, rr(1.9, 2.3), 0.85, "leaf", 0.55)
+	if has("fruit") and lod == NEAR:
+		for i in 18:
+			var a := r() * TAU
+			gem(top + Vector3(cos(a) * 0.20, -0.18 - r() * 0.25, sin(a) * 0.20), 0.05, 0.06, "fruit", false)
+
+
+func _fronds(top: Vector3, count: int, length: float, rise: float, role: String, wide: float) -> void:
+	for i in count:
+		var a := TAU * 0.382 * float(i) + r() * 0.2
+		var u := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-u.z, 0, u.x)
+		var up := rise * lerpf(1.0, 0.15, float(posmod(i, 5)) / 4.0)
+		var l := length * rr(0.82, 1.1)
+		var hh := r()
+		var steps := 9 if lod == NEAR else 4
+		var prev := top
+		for k in range(1, steps + 1):
+			var t := float(k) / float(steps)
+			var q := top + u * l * (t - 0.12 * t * t) + Vector3(0, l * (up * t - (up + 0.42) * t * t), 0)
+			q.y = maxf(q.y, 1.9)
+			var w := l * wide * 0.62 * sin(PI * minf(0.10 + t * 0.86, 1.0))
+			var nm := (Vector3.UP + u * t * 0.7).normalized()
+			if lod == FAR:
+				leaf(prev, q - prev, prev.distance_to(q) * 1.3, w * 0.9, nm, col(role, hh, 0.8), col(role, hh, 1.1), 0.5, 0.9)
+			else:
+				leaf(prev, q - prev, prev.distance_to(q) * 1.15, 0.07, nm, col(role, hh, 0.7), col(role, hh, 0.9), 0.3 + 0.5 * t, 0.9)
+				for s: float in [-1.0, 1.0]:
+					leaf(q, side * s + u * 0.55 - Vector3(0, 0.28, 0), w, w * (0.20 if lod == NEAR else 0.5), nm, col(role, hh, 0.78), col(role, hh, 1.2), 0.35 + 0.55 * t, 0.95)
+			prev = q
+
+
+func _tree_fern() -> void:
+	var h := maxf(num("height", 62.0) / 16.0 * 0.85, 2.3)
+	var pts := trunk(h, 0.17, 0.11, Vector3(0.25, 0, 0.1), 0.15, "bark", 7, 5, 0.4)
+	stream(200)
+	_fronds(pts[pts.size() - 1], int(num("fronds", 11.0)) + 3, 1.75, 0.75, "leaf", 0.62)
+
+
+## Jungle giants: fins at the foot, a tall clean bole, crowns in storeys, lianas.
+func _buttress() -> void:
+	var h := num("height", 200.0) / 16.0
+	stream(50)
+	var pts := trunk(h, 0.46, 0.22, Vector3(r() - 0.5, 0, r() - 0.5) * 1.2, 0.35, "bark", 9, 9, 0.5)
+	stream(120)
+	var fins := int(num("fins", 5.0))
+	for i in fins:
+		var a := TAU * (float(i) + rr(-0.2, 0.2)) / float(fins)
+		var u := Vector3(cos(a), 0, sin(a))
+		var s := Vector3(-u.z, 0, u.x)
+		var l := rr(1.0, 1.5)
+		for sg: float in [-1.0, 1.0]:
+			var cc := col("bark", r(), 1.45)
+			cc.a = 0.7
+			var th := s * sg * 0.075
+			tri(u * 0.3 + th + Vector3(0, 2.6, 0), u * l + th * 0.6 - Vector3(0, 0.1, 0), u * 0.3 + th * 1.4 - Vector3(0, 0.1, 0), (s * sg + Vector3(0, 0.2, 0)).normalized(), cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+	stream(200)
+	for i in 9:
+		var from := along(pts, lerpf(0.62, 1.0, float(i) / 8.0))
+		var a := 2.4 * float(i)
+		var l := rr(1.5, 2.7)
+		var to := from + Vector3(cos(a) * l, rr(0.5, 1.1), sin(a) * l)
+		bough(from, to, 0.17, 0.05, "bark", 5, 0.05, 3, 0.5)
+		crown(to, Vector3(1.55, 0.78, 1.55) * rr(0.85, 1.1), "leaf", 8.0, 0.42, 0.15, 0.55, 0.45, rr(0.9, 1.2))
+	if has("liana") and lod != FAR:
+		stream(400)
+		for i in int(num("lianas", 14.0)):
+			var a := r() * TAU
+			var q := rr(0.6, 2.4)
+			var s0 := Vector3(cos(a) * q, h * rr(0.6, 0.85), sin(a) * q)
+			var s1 := Vector3(cos(a) * q * 0.9, rr(0.3, 2.2), sin(a) * q * 0.9)
+			limb(PackedVector3Array([s0, s0.lerp(s1, 0.5) + Vector3(0.15, 0, 0.1), s1]), PackedFloat32Array([0.035, 0.03, 0.02]), "liana", 3)
+
+
+## Mushrooms, from the ankle to the roof.
+func _cap() -> void:
+	var hgt := num("height", 60.0) / 16.0
+	var crad := num("cap", 24.0) / 16.0
+	var srad := num("stem", 5.0) / 16.0
+	var spread := num("spread", 22.0) / 16.0
+	var many := int(num("caps", 3.0))
+	for i in many:
+		stream(200 + i * 20)
+		var k := 1.0 if i == 0 else rr(0.34, 0.62)
+		var a := r() * TAU
+		var foot := Vector3.ZERO if i == 0 else Vector3(cos(a), 0, sin(a)) * spread * rr(0.75, 1.15)
+		_mushroom(foot, hgt * k, crad * k, srad * k, Vector3(rr(-0.12, 0.12), 0, rr(-0.12, 0.12)), 0.64 if posmod(i, 3) != 2 else 0.95, i)
+	if hgt < 1.6 or lod == FAR:
+		return
+	# The young ones about its foot, from a finger high to a knee, crowded where the stem leaves the ground.
+	for i in int(num("young", 11.0)):
+		stream(600 + i * 9)
+		var a2 := TAU * (float(i) + rr(-0.4, 0.4)) / 5.0
+		var out := srad * 1.25 + rr(0.08, 0.95) * (0.5 if posmod(i, 2) == 0 else 1.0)
+		var h2 := rr(0.13, 0.52)
+		_mushroom(Vector3(cos(a2) * out, 0, sin(a2) * out), h2, h2 * rr(0.34, 0.60), h2 * 0.085, Vector3(cos(a2), 0, sin(a2)) * 0.22, rr(0.7, 1.3), 40 + i)
+
+
+## One mushroom: a stem with a skirt, a domed cap whose rim turns under, raised spots, gills that run in to the stem and hold
+## the light it gives at night (surface kind GLOWS, nature_tree.gdshader).
+func _mushroom(foot: Vector3, h: float, rad: float, srad: float, lean: Vector3, dome: float, salt: int) -> void:
+	var small := rad < 0.4
+	var sides := (14 if not small else 7) if lod == NEAR else ((9 if not small else 5) if lod == MID else 6)
+	var tip := foot + Vector3(lean.x * h, h, lean.z * h)
+	var neck := foot.lerp(tip, 0.45) - lean * h * 0.12
+	limb(PackedVector3Array([foot - Vector3(0, 0.08, 0), neck, tip]), PackedFloat32Array([srad * 1.35, srad * 0.74, srad * 0.86]), "stem", 8 if not small else 5, 0.12)
+	var prof: Array = [Vector2(0.90, -0.17), Vector2(1.0, -0.06), Vector2(0.93, 0.20 * dome), Vector2(0.72, 0.62 * dome), Vector2(0.40, 0.90 * dome), Vector2(0.0, dome)]
+	if small or lod != NEAR:
+		prof = [Vector2(1.0, -0.12), Vector2(0.86, 0.34 * dome), Vector2(0.46, 0.84 * dome), Vector2(0.0, dome)]
+	var rows := prof.size()
+	var pts: Array = []
+	for q in rows:
+		var ring := PackedVector3Array()
+		for s in sides:
+			var an := TAU * float(s) / float(sides)
+			var wb := 0.95 + 0.10 * VoxelVolume.hash3(s, salt, sd + 77)
+			var pr: Vector2 = prof[q]
+			ring.append(tip + Vector3(cos(an) * rad * pr.x * wb, rad * (pr.y - (0.05 * sin(an * 3.0 + float(salt)) if q < 2 else 0.0)), sin(an) * rad * pr.x * wb))
+		pts.append(ring)
+	for q in rows - 1:
+		var t := float(q) / float(rows - 1)
+		for s in sides:
+			var s2 := posmod(s + 1, sides)
+			var p0: Vector3 = pts[q][s]
+			var p1: Vector3 = pts[q][s2]
+			var p2: Vector3 = pts[q + 1][s]
+			var p3: Vector3 = pts[q + 1][s2]
+			var mid := (p0 + p1 + p2 + p3) * 0.25
+			var nm := (p1 - p0).cross(p2 - p0).normalized()
+			if nm.dot(mid - tip + Vector3(0, rad * 0.1, 0)) < 0.0:
+				nm = -nm
+			var h2 := VoxelVolume.hash3(s, q + salt * 7, sd + 3)
+			var own := 0.93 + 0.14 * h2                          # one colour a cap; its facets differ by a breath
+			var shade := VoxelVolume.hash3(salt, 5, sd + 21)
+			var lo := col("cap", shade, lerpf(0.66, 1.10, t) * own)
+			var hi := col("cap", shade, lerpf(0.80, 1.28, t) * own)
+			tri(p0, p1, p2, nm, lo, lo, hi, Vector3.ZERO, STONE, Vector2.ZERO)
+			if q < rows - 2:
+				tri(p1, p3, p2, nm, lo, hi, hi, Vector3.ZERO, STONE, Vector2.ZERO)
+	# Raised spots, larger toward the crown, crowding to flecks at the rim.
+	if has("spot") and lod != FAR:
+		stream(1500 + salt * 40)
+		var ns := int(num("spots", 0.0) * (620.0 if not small else 150.0) * (1.0 if lod == NEAR else 0.5))
+		for i in ns:
+			var u := sqrt((float(i) + 0.35) / float(ns))
+			var an2 := 2.39996 * float(i) + rr(-0.25, 0.25)
+			var y0 := dome * (1.0 - pow(u, 2.4) * 0.94)
+			var nr := Vector3(cos(an2) * u * 1.15, 1.05 - u * 0.75, sin(an2) * u * 1.15).normalized()
+			var c0 := tip + Vector3(cos(an2) * rad * u * 0.93, rad * y0, sin(an2) * rad * u * 0.93)
+			var rr0 := rad * lerpf(0.17, 0.065, u) * rr(0.75, 1.25)
+			var ex := nr.cross(Vector3.BACK if absf(nr.z) < 0.9 else Vector3.RIGHT).normalized()
+			var ey := nr.cross(ex)
+			var cs := col("spot", r(), rr(0.86, 1.06))
+			for e in 5:
+				var e1 := TAU * float(e) / 5.0
+				var e2 := TAU * float(e + 1) / 5.0
+				tri(c0 + (ex * cos(e1) + ey * sin(e1)) * rr0 - nr * rad * 0.03, c0 + (ex * cos(e2) + ey * sin(e2)) * rr0 - nr * rad * 0.03, c0 + nr * rad * 0.045, (nr + (ex * cos((e1 + e2) * 0.5) + ey * sin((e1 + e2) * 0.5)) * 0.5).normalized(), cs, cs, cs, Vector3.ZERO, STONE, Vector2.ZERO)
+	# Gills: thin blades from the stem to the rim, light and dark between; far off a plain pale underside.
+	var rim: PackedVector3Array = pts[0]
+	var hub := tip - Vector3(0, rad * 0.02, 0)
+	for s in sides:
+		var g1 := col("gill", 0.2, 0.62)
+		var gi := Color(g1.r * 0.6, g1.g * 0.6, g1.b * 0.6, 0.7)
+		tri(rim[s], rim[posmod(s + 1, sides)], hub + Vector3(0, rad * dome * 0.12, 0), Vector3.DOWN, g1, g1, gi, Vector3.ZERO, GLOWS, Vector2.ZERO)
+	if lod == NEAR:
+		var blades := 34 if not small else 0
+		for i in blades:
+			var an3 := TAU * float(i) / float(blades)
+			var d := Vector3(cos(an3), 0, sin(an3))
+			var side := Vector3(-d.z, 0, d.x)
+			var out := tip + d * rad * 0.90 - Vector3(0, rad * 0.13, 0)
+			var in_top := tip + d * srad * 0.8
+			var belly := tip + d * rad * (0.50 if posmod(i, 2) == 0 else 0.62) - Vector3(0, rad * (0.17 if posmod(i, 2) == 0 else 0.13), 0)
+			var cg := col("gill", 0.9 if posmod(i, 2) == 0 else 0.4, 1.12)
+			var ci := Color(cg.r * 0.7, cg.g * 0.7, cg.b * 0.7, 0.8)
+			tri(out, belly, in_top, side, cg, cg, ci, Vector3.ZERO, GLOWS, Vector2.ZERO, true)
+	if not small and lod != FAR and h > 1.6:
+		# The skirt left on the stem from when the cap was closed.
+		var ring_at := neck.lerp(tip, 0.55)
+		for s in 9:
+			var a1 := TAU * float(s) / 9.0
+			var a2 := TAU * float(s + 1) / 9.0
+			var u1 := Vector3(cos(a1), 0, sin(a1))
+			var u2 := Vector3(cos(a2), 0, sin(a2))
+			var ck := col("stem", 0.8, 1.25)
+			var drop := rad * (0.10 + 0.05 * VoxelVolume.hash3(s, salt, sd))
+			tri(ring_at + u1 * srad * 0.75, ring_at + u2 * srad * 0.75, ring_at + (u1 + u2) * 0.5 * srad * 2.1 - Vector3(0, drop, 0), (u1 + u2 + Vector3(0, 0.8, 0)).normalized(), ck, ck, ck, Vector3.ZERO, STONE, Vector2.ZERO, true)
+
+
+## Shrubs: a few low masses of leaf with twigs under them, and their flowers.
+func _mound() -> void:
+	var q0 := num("r", 9.0) / 16.0
+	var flat := num("flat", 0.75)
+	var spread := num("spread", 10.0) / 16.0
+	stream(200)
+	var ces: Array = []
+	for i in int(num("mounds", 3.0)):
+		var a := TAU * 0.382 * float(i) + r()
+		var q := q0 * rr(0.75, 1.15)
+		var d := (0.0 if i == 0 else spread) * rr(0.55, 1.05)
+		var ce := Vector3(cos(a) * d, q * flat * 0.62, sin(a) * d)
+		var tone := rr(0.9, 1.15)
+		ces.append([ce, q])
+		if lod == NEAR:
+			var keep := _k
+			for k in 3:
+				bough(Vector3(ce.x * 0.6, -0.04, ce.z * 0.6), ce + Vector3(rr(-0.5, 0.5) * q, q * 0.2, rr(-0.5, 0.5) * q), 0.022, 0.008, "twig" if has("twig") else "leaf", 3, 0.0, 2)
+			_k = keep
+		crown(ce, Vector3(q, q * flat, q), "leaf", num("dens", 62.0 if q > 0.4 else 90.0), num("leaf_m", 0.135), 0.0, num("wide", 0.55), 0.4, tone)
+	var bloom := num("bloom", 0.0)
+	if has("flower") and bloom > 0.0 and lod != FAR:
+		stream(400)
+		for i in int(260.0 * bloom * (1.0 if lod == NEAR else 0.4)):
+			var e: Array = ces[int(r() * 0.999 * float(ces.size()))]
+			var d2 := Vector3(rr(-1, 1), rr(0.05, 1.0), rr(-1, 1)).normalized()
+			var q2: float = e[1]
+			var o: Vector3 = (e[0] as Vector3) + Vector3(d2.x * q2, d2.y * q2 * flat, d2.z * q2) * 1.03
+			var cc := col("flower", r(), 0.95)
+			var s := 0.05 if lod == NEAR else 0.09
+			var tw := d2.cross(Vector3.UP).normalized() if absf(d2.y) < 0.95 else Vector3.RIGHT
+			for k in (3 if lod == NEAR else 1):
+				var a3 := TAU * float(k) / 3.0
+				leaf(o, tw * cos(a3) + d2.cross(tw) * sin(a3) + d2 * 0.4, s, s * 0.8, d2, cc, col("flower", 0.5, 1.15), 0.45)
+
+
+## Tall grasses and rushes as one clump.
+func _clump() -> void:
+	var tufts := int(num("tufts", 6.0))
+	var tall := num("tall", 18.0) / 16.0 * 1.15
+	stream(200)
+	for t in tufts:
+		var a := TAU * 0.382 * float(t)
+		var d := 0.62 * sqrt(float(t) / float(tufts))
+		var o := Vector3(cos(a) * d, 0, sin(a) * d)
+		for i in (12 if lod == NEAR else 5):
+			var b := r() * TAU
+			var h := tall * rr(0.55, 1.05)
+			var u := Vector3(cos(b), 0, sin(b))
+			var foot := o + u * rr(0.0, 0.10)
+			var bend := h * rr(0.12, 0.45)
+			var mid := foot + u * bend * 0.35 + Vector3(0, h * 0.6, 0)
+			var tip := foot + u * bend + Vector3(0, h, 0)
+			var hh := r()
+			var nm := (u * 0.6 + Vector3(0, 0.8, 0)).normalized()
+			var s := Vector3(-u.z, 0, u.x) * (0.015 if lod == NEAR else 0.038)
+			var c0 := col("blade", hh, 0.62)
+			var c1 := col("blade", hh, 1.0)
+			var m2 := Vector2(o.x, o.z)
+			tri(foot - s, foot + s, mid - s, nm, c0, c0, c1, Vector3(0, 0, 0.55), LEAF, m2, true)
+			tri(foot + s, mid + s, mid - s, nm, c0, c1, c1, Vector3(0, 0.55, 0.55), LEAF, m2, true)
+			tri(mid - s, mid + s, tip, nm, c1, c1, col("blade", hh, 1.28), Vector3(0.55, 0.55, 1.2), LEAF, m2, true)
+			if has("head") and i < int(num("heads", 0.0)) and lod == NEAR:
+				leaf(tip - Vector3(0, 0.10, 0), Vector3(u.x * 0.3, 1, u.z * 0.3), 0.24, 0.05, nm, col("head", hh, 0.9), col("head", hh, 1.2), 1.2)
+
+
+## Thorn, bramble, dry scrub: arching bare canes, few leaves, berries.
+func _tangle() -> void:
+	var stems := int(num("stems", 9.0)) + 5
+	var reach := num("reach", 14.0) / 16.0
+	stream(200)
+	for i in stems:
+		stream(200 + i * 7)
+		var a := TAU * (float(i) + rr(-0.3, 0.3)) / float(stems)
+		var u := Vector3(cos(a), 0, sin(a))
+		var l := reach * rr(0.7, 1.2)
+		var h := l * rr(0.55, 1.05)
+		var side := Vector3(-u.z, 0, u.x) * rr(-0.3, 0.3) * l
+		var pts := PackedVector3Array([-u * 0.03 - Vector3(0, 0.05, 0), u * l * 0.28 + Vector3(0, h * 0.78, 0) + side * 0.3, u * l * 0.68 + Vector3(0, h, 0) + side * 0.7, u * l + Vector3(0, h * 0.62, 0) + side])
+		limb(pts, PackedFloat32Array([0.034, 0.026, 0.018, 0.006]), "stem", 4 if lod == NEAR else 3, 0.1)
+		if lod == FAR:
+			continue
+		for k in int((8.0 if lod == NEAR else 3.0) * (1.0 + 2.2 * num("leaves", 0.4))):
+			var q := along(pts, rr(0.25, 1.0))
+			var b := r() * TAU
+			var d := Vector3(cos(b), rr(0.0, 0.9), sin(b))
+			if r() < num("leaves", 0.4):
+				var s := 0.12 if lod == NEAR else 0.22
+				leaf(q, d, s, s * 0.6, (d + Vector3.UP).normalized(), col("leaf", r(), 0.85), col("leaf", r(), 1.2), 0.4)
+			else:
+				var cc := col("stem", r(), 1.6)
+				tri(q - Vector3(0, 0.012, 0), q + Vector3(0, 0.012, 0), q + d * 0.085, Vector3.UP, cc, cc, cc, Vector3.ZERO, WOOD, Vector2.ZERO, true)
+			if has("berry") and r() < num("berries", 0.0):
+				gem(q + Vector3(0, -0.04, 0), 0.026, 0.03, "berry", glow.has("berry"))
+
+
+func _bigleaf() -> void:
+	stream(200)
+	for i in int(num("leaves", 7.0)) + 5:
+		var a := TAU * 0.382 * float(i)
+		var u := Vector3(cos(a), 0, sin(a))
+		var l := num("reach", 16.0) / 16.0 * rr(0.65, 1.1)
+		var tip := u * l * 0.45 + Vector3(0, rr(0.45, 1.15), 0)
+		limb(PackedVector3Array([Vector3.ZERO, tip]), PackedFloat32Array([0.025, 0.014]), "stem", 3)
+		leaf(tip - u * 0.05, u + Vector3(0, 0.05, 0), l * 0.95, l * 0.62, (Vector3.UP + u * 0.3).normalized(), col("leaf", r(), 0.8), col("leaf", r(), 1.25), 0.5, 1.0, false, 0.16)
+
+
+## Stones, cut in planes, sunk in the ground, with moss, lichen, turf or snow lying on them.
+func _stones() -> void:
+	var high := num("tallness", 1.0)
+	var q0 := num("r", num("w", 18.0) * 0.55) / 16.0
+	stream(200)
+	for i in int(num("stones", num("layers", 3.0))):
+		var k := 1.0 if i == 0 else rr(0.38, 0.72)
+		var q := q0 * k
+		var a := TAU * 0.382 * float(i) + r()
+		var d := 0.0 if i == 0 else (q0 + q) * rr(0.72, 0.98)
+		mass(Vector3(cos(a) * d, q * 0.34 * high, sin(a) * d), Vector3(q * rr(0.95, 1.3), q * rr(0.72, 0.95) * high, q * rr(0.85, 1.15)), "stone", 0.42, 1.0, 0.0, 0.95, STONE,
+			-0.42 / maxf(high, 0.5), "cap", 1.0 - num("cap", 0.45) * 0.85)
+	if has("fern") and lod == NEAR:
+		stream(400)
+		for i in int(num("ferns", 3.0)):
+			var a := r() * TAU
+			var o := Vector3(cos(a), 0, sin(a)) * q0 * rr(1.2, 1.5)
+			for k in 6:
+				var b := TAU * float(k) / 6.0
+				leaf(o, Vector3(cos(b), rr(0.5, 0.9), sin(b)), 0.34, 0.09, Vector3.UP, col("fern", r(), 0.8), col("fern", r(), 1.2), 0.5)
+
+
+## Crystals and glass: leaning six-sided prisms with cut points.
+func _shards() -> void:
+	stream(200)
+	var h := num("height", 40.0) / 16.0
+	var th := num("thick", 5.0) / 16.0
+	if has("rock"):
+		mass(Vector3(0, th * 0.4, 0), Vector3(th * 2.2, th * 1.2, th * 2.0), "rock", 0.4, 1.0, 0.0, 0.9, STONE, -0.3)
+	for i in int(num("blades", 6.0)):
+		var a := TAU * 0.382 * float(i) + r()
+		var k := 1.0 if i == 0 else rr(0.35, 0.8)
+		var foot := Vector3(cos(a), 0, sin(a)) * (0.0 if i == 0 else th * rr(0.8, 1.8))
+		var d := (Vector3.UP + Vector3(cos(a), 0, sin(a)) * (0.10 if i == 0 else rr(0.25, 0.65))).normalized()
+		var hh := h * k
+		var rad := th * lerpf(0.55, 1.0, k) * 0.55
+		var s := d.cross(Vector3.RIGHT).normalized()
+		var t := d.cross(s)
+		var role := "accent" if has("accent") and posmod(i, 3) == 2 else "blade"
+		var lo := foot - d * 0.15
+		var hi := foot + d * hh * 0.78
+		for q in 6:
+			var e1 := s * cos(TAU * float(q) / 6.0) + t * sin(TAU * float(q) / 6.0)
+			var e2 := s * cos(TAU * float(q + 1) / 6.0) + t * sin(TAU * float(q + 1) / 6.0)
+			var nm := (e1 + e2).normalized()
+			var c0 := col(role, r(), 0.72)
+			var c1 := col(role, r(), 1.15)
+			tri(lo + e1 * rad * 0.8, hi + e1 * rad, lo + e2 * rad * 0.8, nm, c0, c1, c0, Vector3.ZERO, STONE, Vector2.ZERO)
+			tri(lo + e2 * rad * 0.8, hi + e1 * rad, hi + e2 * rad, nm, c0, c1, c1, Vector3.ZERO, STONE, Vector2.ZERO)
+			tri(hi + e1 * rad, foot + d * hh, hi + e2 * rad, (nm + d * 0.9).normalized(), c1, col(role, r(), 1.4), c1, Vector3.ZERO, STONE, Vector2.ZERO)
+
+
+## A fallen trunk, mossed over, its root plate torn up at one end, with ferns and shelf mushrooms.
+func _deadfall() -> void:
+	stream(200)
+	var l := num("length", 2.7)
+	var rad := num("girth", 0.24)
+	var pts := PackedVector3Array()
+	var rs := PackedFloat32Array()
+	for i in 6:
+		var t := float(i) / 5.0
+		pts.append(Vector3(lerpf(-l * 0.5, l * 0.5, t), rad * 0.72 + rr(-0.02, 0.05), rr(-0.08, 0.08)))
+		rs.append(rad * lerpf(1.0, 0.62, t))
+	limb(pts, rs, "bark", 8, 0.22, 1.5)
+	var ring := col("wood" if has("wood") else "bark", 0.5, 2.0)
+	for s in 8:                                            # the broken end's pale rings
+		var a1 := TAU * float(s) / 8.0
+		var a2 := TAU * float(s + 1) / 8.0
+		var o := pts[5] + Vector3(0.01, 0, 0)
+		tri(o, o + Vector3(0, cos(a1), sin(a1)) * rs[5] * 0.95, o + Vector3(0, cos(a2), sin(a2)) * rs[5] * 0.95, Vector3.RIGHT, Color(ring.r * 0.6, ring.g * 0.6, ring.b * 0.6), ring, ring, Vector3.ZERO, WOOD, Vector2.ZERO)
+	if lod == FAR:
+		return
+	for i in 7:                                            # roots in the air
+		var a := TAU * (float(i) + r() * 0.5) / 7.0
+		var to := pts[0] + Vector3(-0.35, cos(a), sin(a)) * rad * rr(1.7, 2.6)
+		to.y = maxf(to.y, 0.0)
+		bough(pts[0], to, rad * 0.32, 0.015, "bark", 4, 0.0, 2, 0.6)
+	for i in 3:
+		var f := along(pts, rr(0.45, 0.95))
+		bough(f, f + Vector3(rr(0.2, 0.5), rr(0.25, 0.7), rr(-0.6, 0.6)), 0.05, 0.012, "bark", 4, 0.0, 2)
+	stream(400)
+	if has("cap") and lod == NEAR:
+		for i in 7:
+			var s2 := 1.0 if r() > 0.5 else -1.0
+			var o2 := along(pts, rr(0.15, 0.85)) + Vector3(0, rad * rr(-0.1, 0.55), s2 * rad * 0.85)
+			leaf(o2, Vector3(rr(-0.4, 0.4), 0.05, s2), 0.15, 0.20, Vector3.UP, col("cap", r(), 0.8), col("cap", r(), 1.3), 0.0, 1.0, false, 0.05)
+	if has("fern"):
+		for i in 4:
+			var o3 := Vector3(rr(-l * 0.45, l * 0.45), 0, (rad + 0.15) * (1.0 if posmod(i, 2) == 0 else -1.0))
+			for k in 7:
+				var b := TAU * float(k) / 7.0
+				leaf(o3, Vector3(cos(b), rr(0.55, 1.0), sin(b)), rr(0.28, 0.44), 0.10, Vector3.UP, col("fern", r(), 0.8), col("fern", r(), 1.25), 0.5)

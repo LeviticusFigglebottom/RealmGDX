@@ -22,7 +22,7 @@ const S := 1.0 / 16.0
 class _MissionBuilder extends DungeonBuilder:
 	func _init(dungeon_plan: MissionGraph.Plan = null) -> void:
 		super(dungeon_plan)
-		if dungeon_plan != null:
+		if is_instance_valid(dungeon_plan):
 			pal.apply_biome_tint(dungeon_plan.biome)
 
 	func create_volume() -> void:
@@ -187,7 +187,7 @@ class _MissionBuilder extends DungeonBuilder:
 				shade = maxi(shade - 1, 0)
 			put(x, y, z, &"dflag", shade)
 			return
-		var mid := absf((z - (r.lo.z + r.hi.z) * 0.5) if r.hi.x - r.lo.x > r.hi.z - r.lo.z else (x - (r.lo.x + r.hi.x) * 0.5))
+		var mid := absf((z - ((r.lo as Vector3i).z + (r.hi as Vector3i).z) * 0.5) if (r.hi as Vector3i).x - (r.lo as Vector3i).x > (r.hi as Vector3i).z - (r.lo as Vector3i).z else (x - ((r.lo as Vector3i).x + (r.hi as Vector3i).x) * 0.5))
 		var n := VoxelVolume.hash3(x, y, z)
 		if n < 0.07 and mid > 6.0:
 			put(x, y, z, &"dcobble", 1 + int(n * 40.0))
@@ -198,7 +198,7 @@ class _MissionBuilder extends DungeonBuilder:
 		if not solid(x, y, z) or solid(x, y - 1, z):
 			return
 		if style == &"plank":
-			var along_x: bool = r.hi.x - r.lo.x > r.hi.z - r.lo.z
+			var along_x: bool = (r.hi as Vector3i).x - (r.lo as Vector3i).x > (r.hi as Vector3i).z - (r.lo as Vector3i).z
 			var across := z if along_x else x
 			var board := floori(across / 6.0)
 			if posmod(across, 6) == 0:
@@ -741,7 +741,7 @@ static func build_liquid_mesh(built: Dictionary, max_run := 8) -> ArrayMesh:
 	var vol: VoxelVolume = built.get("volume")
 	var anc: Dictionary = built.get("anchors", {})
 	var water_pts: Array = anc.get("water", [])
-	if vol == null or water_pts.is_empty():
+	if not is_instance_valid(vol) or water_pts.is_empty():
 		return ArrayMesh.new()
 	var sz := vol.get_size()
 	var origin: Vector3i = built.get("origin", Vector3i.ZERO)

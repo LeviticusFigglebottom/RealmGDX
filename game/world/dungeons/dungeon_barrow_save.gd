@@ -16,7 +16,7 @@ extends RefCounted
 ## barrow to the fresh journey's faction instead of carrying the running one over.
 
 const SUB_NAME := "barrow"
-const SCHEMA_VERSION := 3
+const SCHEMA_VERSION := 4
 const SCHEMA_MIN := 1
 
 var _live: WeakRef = null

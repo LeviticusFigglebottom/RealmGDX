@@ -11,7 +11,7 @@ on **stock Godot 4.8-beta5**, 1:1. Spec and verified findings: `docs/SPEC.md`.
 | `harness/dump_behaviour.gd` | Behaviour dump; run on both engines, then `harness/compare_dumps.py dumps/ref dumps/ours` |
 | `dumps/ref/` | Reference outputs (240 files) |
 | `captures/ref/` | Reference screenshots (via the game's own `tools/capture.gd`) |
-| `gdx/` | Extension source. Build: `wsl -d hymn -- bash /mnt/c/Users/Aaron/Documents/GitHub/RealmGDX/gdx/build.sh` (run from PowerShell, not Git Bash) |
+| `gdx/` | Extension source. Build: `wsl -d hymn -- bash /mnt/c/Users/<user>/Documents/GitHub/RealmGDX/gdx/build.sh` (run from PowerShell, not Git Bash) |
 | `game_bin/` | Built DLL |
 | `analysis/probe_ours/` | Stock beta5 test project with the extension (needs `.godot/extension_list.cfg`) |
 

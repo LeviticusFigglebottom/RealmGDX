@@ -111,7 +111,7 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 	var has_lineage := raw_lin != 0
 
 	var culture_raw: Variant = person.get("culture", null)
-	if culture_raw == null:
+	if typeof(culture_raw) == TYPE_NIL:
 		culture_raw = ctx.get("culture", &"hearthfolk")
 	var culture := CultureDress.resolve_id(culture_raw)
 	var dress := CultureDress.dress(culture)
@@ -128,7 +128,7 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 
 	var age := _norm_age(person.get("age_band", &"adult"))
 	var wealth_raw: Variant = person.get("wealth", null)
-	if wealth_raw == null:
+	if typeof(wealth_raw) == TYPE_NIL:
 		wealth_raw = ctx.get("wealth", &"common")
 	var wealth := _norm_wealth(wealth_raw)
 	var role := _norm_role(person.get("role", person.get("job", &"commoner")))
@@ -302,7 +302,7 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 		if bi <= 0 or bi > RigParts.BONES.size():
 			return &"torso"
 		var bn: StringName = RigParts.BONES[bi - 1]
-		if misassign_skirt and y < b.ty and built.layers[x + sz.x * (y + sz.y * z)] == VillagerBodyBuilder.L_CLOTH:
+		if misassign_skirt and y < b.ty and int(built.layers[x + sz.x * (y + sz.y * z)]) == VillagerBodyBuilder.L_CLOTH:
 			var fx := x - b.OX
 			var fz := z - b.OZ
 			if fz >= 6 or fz <= 0 or fx < b.cx - 3 or fx > b.cx + 3:
@@ -330,7 +330,7 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 		&"weapon_l": [&"hand_l", Vector3(b.tw + 2.0 + b.OX, b.ty + 2.5, 5.5 + b.OZ)],
 	}
 	var rd := RigParts.describe(sp, joints, b.root(), sockets, b.eye_point(), float(b.h0 + 8))
-	RigPhysique.apply(rd, String(look.recipe.get(&"sex", &"m")), String(look.recipe.get(&"age_band", &"adult")))
+	RigPhysique.apply(rd, String(look.recipe.get(&"sex", &"m")), String(look.recipe.get(&"age_band", &"adult")), RigPhysique.own(look))
 	if debug.get("break_joint_offset", false):
 		# Negative control: corrupt upper_leg_r mesh offset so the thigh jams straight into the torso.
 		if rd.parts.has(&"upper_leg_r"):
@@ -397,9 +397,16 @@ static func posture_pose(look_in: Variant) -> Dictionary:
 			p[&"torso"] = Vector3(deg_to_rad(-2.0), 0.0, 0.0)
 			p[&"upper_arm_r"] = Vector3(0.0, 0.0, deg_to_rad(-2.0))
 			p[&"upper_arm_l"] = Vector3(0.0, 0.0, deg_to_rad(2.0))
+		&"adult":
+			# how a person carries himself: upright, slouched, chest out
+			var stoop := float(RigPhysique.own(look).stoop)
+			if stoop != 0.0:
+				p[&"torso"] = Vector3(deg_to_rad(stoop), 0.0, 0.0)
+				p[&"head"] = Vector3(deg_to_rad(-stoop * 0.7), 0.0, 0.0)
 		&"elder":
-			p[&"torso"] = Vector3(deg_to_rad(13.0), 0.0, 0.0)
-			p[&"head"] = Vector3(deg_to_rad(-7.0), 0.0, 0.0)
+			var bent := float(RigPhysique.own(look).stoop) + 2.0
+			p[&"torso"] = Vector3(deg_to_rad(bent), 0.0, 0.0)
+			p[&"head"] = Vector3(deg_to_rad(-bent * 0.6), 0.0, 0.0)
 			p[&"upper_arm_r"] = Vector3(deg_to_rad(6.0), 0.0, deg_to_rad(-3.0))
 			p[&"upper_arm_l"] = Vector3(deg_to_rad(6.0), 0.0, deg_to_rad(3.0))
 			p[&"lower_arm_r"] = Vector3(deg_to_rad(-12.0), 0.0, 0.0)
@@ -429,10 +436,11 @@ static func posture_pose(look_in: Variant) -> Dictionary:
 ## Combine an animated pose (from RigAnimator.evaluate) with the person's age/wound posture.
 ## When seated (sitting = true), hips_offset is calibrated to a SCALE.md bench of height `seat_h_vox`
 ## (default 7.0 voxels) so hips sit flush on the seat and boots stay cleanly at y >= 0 for all age bands.
-static func apply_posture(anim_pose: Dictionary, look_in: Variant, sitting := false, seat_h_vox := 7.0) -> Dictionary:
+## `bearing`: this person's posture_pose(), kept by whoever poses the same person all day (it never changes for one look).
+static func apply_posture(anim_pose: Dictionary, look_in: Variant, sitting := false, seat_h_vox := 7.0, bearing: Variant = null) -> Dictionary:
 	var out := anim_pose.duplicate()
 	var look := _resolve_look(look_in)
-	var base := posture_pose(look)
+	var base: Dictionary = posture_pose(look) if bearing == null else bearing
 	var has_sling := bool(look.feature(&"sling", false))
 	for k: StringName in base:
 		if sitting and k in [&"upper_leg_r", &"upper_leg_l", &"lower_leg_r", &"lower_leg_l", &"foot_r", &"foot_l", &"hips_offset", &"hips"]:
@@ -949,7 +957,7 @@ static func _choose_dress_and_items(look: NpcLook, culture: StringName, dress: D
 		var tp := float(rba.get(String(age), 0.5 if age == &"youth" else 0.6))
 		if deeds > 0 or prng.chance(&"canopy_tattoo", tp):
 			tattoo = clampi(1 + (1 if (deeds >= 2 or age == &"elder") else 0), 1, 2)
-	if culture == &"forgefolk" and look.feature(&"beard", &"") == &"long" and prng.chance(&"beard_rings", 0.65):
+	if str(culture) == "forgefolk" and str(look.feature(&"beard", &"")) == "long" and prng.chance(&"beard_rings", 0.65):
 		beard_rings = true
 
 	# Headwear from culture table (if not already set by signature garment).
@@ -990,7 +998,7 @@ static func _choose_dress_and_items(look: NpcLook, culture: StringName, dress: D
 			if age != &"child":
 				garb = &"tunic"
 				over_kind = &"tabard"
-				over_g = lin.sett_a if lin.sett_a != tunic_g else &"madder"
+				over_g = lin.sett_a if str(lin.sett_a) != str(tunic_g) else &"madder"
 				sash_g = &""
 				trim_g = accent_g
 				hat_kind = &"helmet" if culture != &"wellfolk" else &"wrap"
@@ -1232,16 +1240,16 @@ static func _choose_dress_and_items(look: NpcLook, culture: StringName, dress: D
 			if g_item != &"":
 				s[g_item] = true
 		return s.size()
-	if _count_slots.call() > 6 and trim_g != &"" and trim_g != accent_g:
+	if float(_count_slots.call()) > 6 and trim_g != &"" and trim_g != accent_g:
 		trim_g = accent_g
-	if _count_slots.call() > 6 and sash_g != &"" and belt_g != &"":
+	if float(_count_slots.call()) > 6 and sash_g != &"" and belt_g != &"":
 		sash_g = belt_g
-	if _count_slots.call() > 6 and hat_kind != &"" and hat_kind not in [&"exec_hood", &"circlet", &"helmet"]:
+	if float(_count_slots.call()) > 6 and hat_kind != &"" and hat_kind not in [&"exec_hood", &"circlet", &"helmet"]:
 		for cand_h: StringName in [over_g, tunic_g, boot_g, trous_g]:
 			if cand_h != &"" and cand_h != look.slot(&"hair"):
 				hat_g = cand_h
 				break
-	if _count_slots.call() > 6 and belt_g != &"" and boot_g != &"" and boot_g != tunic_g:
+	if float(_count_slots.call()) > 6 and belt_g != &"" and boot_g != &"" and boot_g != tunic_g:
 		belt_g = boot_g
 
 	# Wear & patches from wealth, condition, and thrift culture value.
@@ -1369,7 +1377,7 @@ static func _apply_wounds(look: NpcLook, wounds: int, gore: StringName, culture:
 # ================================================================== HELPERS
 
 static func _norm_int(v: Variant, fallback: int) -> int:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return fallback
 	if v is int:
 		return int(v)
@@ -1383,7 +1391,7 @@ static func _norm_int(v: Variant, fallback: int) -> int:
 
 
 static func _norm_float(v: Variant, fallback: float) -> float:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return fallback
 	if v is float or v is int:
 		return float(v)
@@ -1421,7 +1429,7 @@ static func _resolve_look(look_in: Variant) -> NpcLook:
 
 
 static func _norm_sex(v: Variant, prng: _LookDraw) -> StringName:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return &"m" if prng.chance(&"sex", 0.5) else &"f"
 	if v is int or v is float:
 		return &"f" if roundi(float(v)) == 1 else &"m"
@@ -1435,7 +1443,7 @@ static func _norm_sex(v: Variant, prng: _LookDraw) -> StringName:
 
 
 static func _norm_age(v: Variant) -> StringName:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return &"adult"
 	if v is int or v is float:
 		return AGE_BANDS[clampi(roundi(float(v)), 0, AGE_BANDS.size() - 1)]
@@ -1454,7 +1462,7 @@ static func _norm_age(v: Variant) -> StringName:
 
 
 static func _norm_wealth(v: Variant) -> StringName:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return &"common"
 	if v is int or v is float:
 		var idx := clampi(roundi(float(v)), 0, WEALTH_TIERS.size() - 1)
@@ -1469,7 +1477,7 @@ static func _norm_wealth(v: Variant) -> StringName:
 
 
 static func _norm_role(v: Variant) -> StringName:
-	if v == null or not (v is String or v is StringName):
+	if typeof(v) == TYPE_NIL or not (v is String or v is StringName):
 		return &"commoner"
 	var s := String(v).strip_edges().to_lower()
 	if s.begins_with("role."):
@@ -1485,17 +1493,17 @@ static func _norm_traits(v: Variant, culture: StringName) -> Dictionary:
 	var out := {}
 	for t: StringName in TRAIT_ORDER:
 		out[t] = roundi(float(means.get(String(t), 0.0)) * 0.4)
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return out
 	if v is Array:
 		var arr: Array = v
 		for i in mini(arr.size(), TRAIT_ORDER.size()):
-			if arr[i] != null:
+			if typeof(arr[i]) != TYPE_NIL:
 				out[TRAIT_ORDER[i]] = clampi(_norm_int(arr[i], int(out[TRAIT_ORDER[i]])), -100, 100)
 	elif v is Dictionary:
 		var d: Dictionary = v
 		for k in d:
-			if d[k] == null:
+			if typeof(d[k]) == TYPE_NIL:
 				continue
 			var kn := StringName(String(k).to_lower())
 			if out.has(kn):
@@ -1504,14 +1512,14 @@ static func _norm_traits(v: Variant, culture: StringName) -> Dictionary:
 
 
 static func _norm_wounds(v: Variant) -> int:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return 0
 	if v is int or v is float:
 		return roundi(float(v)) & 0xFFFF
 	var mask := 0
 	if v is Array:
 		for item in v:
-			if item == null:
+			if typeof(item) == TYPE_NIL:
 				continue
 			if item is int or item is float:
 				mask |= (1 << clampi(roundi(float(item)), 0, 15))
@@ -1526,7 +1534,7 @@ static func _norm_wounds(v: Variant) -> int:
 
 
 static func _norm_condition(v: Variant) -> Dictionary:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return {level = 255, sooty = false}
 	if v is int or v is float:
 		var fv := float(v)
@@ -1551,7 +1559,7 @@ static func _norm_condition(v: Variant) -> Dictionary:
 
 
 static func _norm_deeds(v: Variant) -> int:
-	if v == null:
+	if typeof(v) == TYPE_NIL:
 		return 0
 	if v is Array:
 		return (v as Array).size()

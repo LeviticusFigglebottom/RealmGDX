@@ -34,7 +34,7 @@ func clip_index(clip: String) -> int:
 
 
 func texture() -> Texture2DArray:
-	if _tex == null:
+	if not is_instance_valid(_tex):
 		var imgs: Array[Image] = []
 		for p in pixels:
 			var im := Image.new()
@@ -57,7 +57,7 @@ func _material(crowd: bool, through := false) -> ShaderMaterial:
 	m.set_shader_parameter(&"coats", texture())
 	m.set_shader_parameter(&"crowd", crowd)
 	m.set_shader_parameter(&"crisp_cut", spec.has("stature"))      # a monster: far off, a cut hat left specks over the head
-	m.set_shader_parameter(&"fine", arrays[Mesh.ARRAY_CUSTOM0] != null)
+	m.set_shader_parameter(&"fine", typeof(arrays[Mesh.ARRAY_CUSTOM0]) != TYPE_NIL)
 	m.set_shader_parameter(&"span", float((spec.get("stature", {}) as Dictionary).get("height", 1.4)))
 	var hot := 0
 	for i in clip_names.size():
@@ -74,7 +74,7 @@ func _material(crowd: bool, through := false) -> ShaderMaterial:
 
 
 static func _add(to: ArrayMesh, a: Array) -> void:
-	var flags := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) if a[Mesh.ARRAY_CUSTOM0] != null else 0
+	var flags := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) if typeof(a[Mesh.ARRAY_CUSTOM0]) != TYPE_NIL else 0
 	to.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, flags)
 
 
@@ -94,7 +94,7 @@ func skin_mesh() -> ArrayMesh:
 
 ## The same mesh for a MultiMesh of many (CreatureCrowd).
 func crowd_mesh() -> ArrayMesh:
-	if _crowd == null:
+	if not is_instance_valid(_crowd):
 		var made := ArrayMesh.new()             # whole before anyone else can see it (DungeonBestiary.warm runs on a worker)
 		for a0: Array in [arrays] + ([veil] if not veil.is_empty() else []):
 			var a := a0.duplicate()

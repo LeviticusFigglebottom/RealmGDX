@@ -1,0 +1,1691 @@
+{
+ "format": "realm-ground-plants",
+ "schema_version": 1,
+ "doc": "The small plants of the ground by biome (game/world/nature/ground_carpet.gd). `kinds`: how far each plant is drawn: it grows in between the first two metres and dies away between the next two; near, mid or far is the ring of cells that holds it. `default` and `biomes`: `grass` = tint over the turf's own colour, height, how much of the sward is filled, share of tall seeding grass; then per habitat (open meadow, lush, dry, forest floor, verge of a road, shore, rock, bare earth) plant -> [chance inside its drift, drift size m, how rare drifts are 0..1]. A habitat a biome does not name is the default's. `air`: the small life of the air per 8 m cell [in the open, under trees]: butterfly, bee, dragonfly, moth, firefly, down, petal, leaf, wisp, spark (nature_flier.gdshader). `moods`: rare patches (NatureDesign.mood) that lie over the biomes named in fey_in and stark_in, with a sward, plants and small life of their own.",
+ "kinds": {
+  "grass": [0, 0, 18, 30, "near"],
+  "grass_far": [17, 27, 48, 78, "far"],
+  "tall": [0, 0, 22, 34, "near"],
+  "tall_far": [24, 34, 52, 82, "far"],
+  "clover": [0, 0, 24, 46, "mid"],
+  "violet": [0, 0, 24, 46, "mid"],
+  "litter": [0, 0, 18, 32, "near"],
+  "needles": [0, 0, 18, 32, "near"],
+  "moss": [0, 0, 24, 46, "mid"],
+  "pebbles": [0, 0, 18, 32, "near"],
+  "caps_brown": [0, 0, 24, 46, "mid"],
+  "caps_red": [0, 0, 24, 46, "mid"],
+  "caps_glow": [0, 0, 24, 46, "mid"],
+  "anemone": [0, 0, 24, 46, "mid"],
+  "ivy": [0, 0, 24, 46, "mid"],
+  "edelweiss": [0, 0, 24, 46, "mid"],
+  "lily": [0, 0, 24, 46, "mid"],
+  "saltwort": [0, 0, 24, 46, "mid"],
+  "succulent": [0, 0, 24, 46, "mid"],
+  "daisy": [0, 0, 24, 46, "mid"],
+  "cowslip": [0, 0, 24, 46, "mid"],
+  "buttercup": [0, 0, 34, 56, "mid"],
+  "poppy": [0, 0, 34, 56, "mid"],
+  "cornflower": [0, 0, 34, 56, "mid"],
+  "bluebell": [0, 0, 34, 56, "mid"],
+  "foxglove": [0, 0, 34, 56, "mid"],
+  "lupin": [0, 0, 34, 56, "mid"],
+  "thistle": [0, 0, 34, 56, "mid"],
+  "yarrow": [0, 0, 34, 56, "mid"],
+  "marigold": [0, 0, 34, 56, "mid"],
+  "orchid": [0, 0, 34, 56, "mid"],
+  "moonflower": [0, 0, 34, 56, "mid"],
+  "cotton": [0, 0, 34, 56, "mid"],
+  "heather": [0, 0, 34, 56, "mid"],
+  "fern": [0, 0, 34, 56, "mid"],
+  "bracken": [0, 0, 34, 56, "mid"],
+  "sedge": [0, 0, 34, 56, "mid"],
+  "dock": [0, 0, 34, 56, "mid"],
+  "nettle": [0, 0, 34, 56, "mid"],
+  "bramble": [0, 0, 34, 56, "mid"],
+  "deadstalk": [0, 0, 34, 56, "mid"],
+  "sprout": [0, 0, 34, 56, "mid"],
+  "crop": [0, 0, 34, 56, "mid"],
+  "reed": [0, 0, 42, 60, "mid"],
+  "cattail": [0, 0, 42, 60, "mid"],
+  "wheat": [0, 0, 42, 60, "mid"],
+  "hang": [0, 0, 40, 62, "mid"],
+  "hang_wood": [0, 0, 40, 62, "mid"]
+ },
+ "default": {
+  "grass": {
+   "tint": [1, 1, 1],
+   "h": 1.0,
+   "fill": 0.92,
+   "tall": 0.22
+  },
+  "open": {
+   "clover": [0.35, 9, 0.45],
+   "daisy": [0.55, 11, 0.52],
+   "buttercup": [0.6, 14, 0.55],
+   "poppy": [0.5, 10, 0.68],
+   "cornflower": [0.45, 12, 0.66],
+   "yarrow": [0.35, 16, 0.6],
+   "violet": [0.35, 7, 0.66],
+   "lupin": [0.5, 10, 0.72],
+   "dock": [0.1, 20, 0.5],
+   "thistle": [0.12, 14, 0.6]
+  },
+  "lush": {
+   "clover": [0.4, 9, 0.4],
+   "buttercup": [0.6, 12, 0.5],
+   "cowslip": [0.55, 9, 0.58],
+   "orchid": [0.4, 8, 0.7],
+   "fern": [0.18, 12, 0.6],
+   "sedge": [0.3, 10, 0.55],
+   "cornflower": [0.4, 11, 0.68]
+  },
+  "dry": {
+   "yarrow": [0.4, 12, 0.5],
+   "poppy": [0.5, 9, 0.62],
+   "thistle": [0.25, 14, 0.55],
+   "deadstalk": [0.18, 12, 0.5],
+   "pebbles": [0.18, 8, 0.5],
+   "marigold": [0.35, 9, 0.68]
+  },
+  "forest": {
+   "fern": [0.45, 11, 0.42],
+   "anemone": [0.7, 10, 0.52],
+   "bluebell": [0.8, 14, 0.55],
+   "violet": [0.4, 7, 0.6],
+   "ivy": [0.45, 9, 0.5],
+   "moss": [0.35, 7, 0.45],
+   "litter": [0.6, 9, 0.3],
+   "caps_brown": [0.18, 8, 0.6],
+   "caps_red": [0.22, 6, 0.74],
+   "sprout": [0.14, 12, 0.5],
+   "lily": [0.5, 7, 0.7],
+   "bramble": [0.18, 14, 0.62],
+   "foxglove": [0.3, 8, 0.72]
+  },
+  "verge": {
+   "daisy": [0.5, 8, 0.5],
+   "yarrow": [0.3, 12, 0.5],
+   "dock": [0.16, 10, 0.5],
+   "nettle": [0.2, 12, 0.6],
+   "poppy": [0.45, 9, 0.6],
+   "clover": [0.4, 7, 0.45],
+   "thistle": [0.18, 11, 0.55],
+   "foxglove": [0.25, 9, 0.7],
+   "cornflower": [0.4, 9, 0.62]
+  },
+  "shore": {
+   "reed": [0.5, 9, 0.42],
+   "cattail": [0.4, 7, 0.55],
+   "sedge": [0.5, 8, 0.4],
+   "marigold": [0.3, 6, 0.6],
+   "pebbles": [0.3, 6, 0.4]
+  },
+  "rock": {
+   "moss": [0.25, 6, 0.5],
+   "pebbles": [0.3, 5, 0.4],
+   "sedge": [0.08, 8, 0.6]
+  },
+  "bare": {
+   "pebbles": [0.35, 6, 0.35],
+   "deadstalk": [0.06, 9, 0.6]
+  },
+  "air": {
+   "butterfly": [0.5, 0.12],
+   "bee": [0.4, 0.1],
+   "moth": [0.2, 0.35],
+   "firefly": [0.25, 0.55],
+   "down": [0.12, 0.04],
+   "leaf": [0.02, 0.5]
+  }
+ },
+ "biomes": {
+  "temperate_meadow": {
+   "grass": {
+    "tint": [1.02, 1.03, 0.92],
+    "h": 1.12,
+    "fill": 0.96,
+    "tall": 0.34
+   },
+   "open": {
+    "clover": [0.35, 9, 0.45],
+    "daisy": [0.55, 11, 0.52],
+    "buttercup": [0.6, 14, 0.55],
+    "poppy": [0.5, 10, 0.68],
+    "cornflower": [0.45, 12, 0.66],
+    "yarrow": [0.35, 16, 0.6],
+    "violet": [0.35, 7, 0.66],
+    "lupin": [0.5, 10, 0.72],
+    "dock": [0.1, 20, 0.5],
+    "thistle": [0.12, 14, 0.6]
+   },
+   "air": {
+    "butterfly": [0.8, 0.2],
+    "bee": [0.7, 0.2],
+    "moth": [0.2, 0.3],
+    "firefly": [0.4, 0.6],
+    "down": [0.35, 0.1],
+    "leaf": [0.03, 0.35]
+   }
+  },
+  "mixed_forest": {
+   "grass": {
+    "tint": [1, 1, 0.95],
+    "h": 1,
+    "fill": 0.9,
+    "tall": 0.24
+   }
+  },
+  "deepwood": {
+   "grass": {
+    "tint": [0.82, 0.95, 0.85],
+    "h": 0.95,
+    "fill": 0.8,
+    "tall": 0.2
+   },
+   "forest": {
+    "fern": [0.65, 12, 0.3],
+    "anemone": [0.7, 10, 0.52],
+    "bluebell": [0.8, 14, 0.55],
+    "violet": [0.4, 7, 0.6],
+    "ivy": [0.6, 9, 0.38],
+    "moss": [0.6, 8, 0.3],
+    "litter": [0.45, 9, 0.35],
+    "caps_brown": [0.18, 8, 0.6],
+    "caps_red": [0.22, 6, 0.74],
+    "sprout": [0.14, 12, 0.5],
+    "lily": [0.5, 7, 0.7],
+    "bramble": [0.18, 14, 0.62],
+    "foxglove": [0.35, 8, 0.66],
+    "caps_glow": [0.25, 6, 0.72]
+   },
+   "air": {
+    "butterfly": [0.2, 0.08],
+    "moth": [0.3, 0.6],
+    "firefly": [0.4, 1.1],
+    "leaf": [0.1, 0.7],
+    "wisp": [0.0, 0.03]
+   }
+  },
+  "lakeland": {
+   "grass": {
+    "tint": [0.92, 1.05, 0.95],
+    "h": 1.05,
+    "fill": 0.95,
+    "tall": 0.3
+   },
+   "open": {
+    "clover": [0.4, 9, 0.4],
+    "buttercup": [0.6, 12, 0.5],
+    "cowslip": [0.55, 9, 0.58],
+    "orchid": [0.4, 8, 0.64],
+    "fern": [0.18, 12, 0.6],
+    "sedge": [0.3, 10, 0.55],
+    "cornflower": [0.4, 11, 0.68],
+    "daisy": [0.5, 10, 0.52],
+    "marigold": [0.4, 8, 0.6]
+   },
+   "shore": {
+    "reed": [0.7, 9, 0.3],
+    "cattail": [0.5, 7, 0.45],
+    "sedge": [0.5, 8, 0.4],
+    "marigold": [0.3, 6, 0.6],
+    "pebbles": [0.3, 6, 0.4]
+   },
+   "air": {
+    "butterfly": [0.5, 0.2],
+    "bee": [0.3, 0.1],
+    "dragonfly": [0.5, 0.2],
+    "moth": [0.3, 0.4],
+    "firefly": [0.8, 0.9]
+   }
+  },
+  "birch_hills": {
+   "grass": {
+    "tint": [1.08, 1.0, 0.82],
+    "h": 1,
+    "fill": 0.9,
+    "tall": 0.3
+   },
+   "forest": {
+    "fern": [0.45, 11, 0.42],
+    "anemone": [0.7, 10, 0.52],
+    "bluebell": [0.6, 12, 0.62],
+    "violet": [0.4, 7, 0.6],
+    "ivy": [0.45, 9, 0.5],
+    "moss": [0.35, 7, 0.45],
+    "litter": [0.55, 9, 0.3],
+    "caps_red": [0.22, 6, 0.74],
+    "sprout": [0.14, 12, 0.5],
+    "lily": [0.5, 7, 0.7],
+    "bramble": [0.18, 14, 0.62],
+    "bracken": [0.5, 12, 0.4],
+    "lupin": [0.6, 11, 0.58]
+   },
+   "open": {
+    "clover": [0.35, 9, 0.45],
+    "daisy": [0.55, 11, 0.52],
+    "buttercup": [0.6, 14, 0.55],
+    "cornflower": [0.45, 12, 0.66],
+    "yarrow": [0.35, 16, 0.6],
+    "violet": [0.35, 7, 0.66],
+    "lupin": [0.6, 13, 0.55],
+    "dock": [0.1, 20, 0.5],
+    "thistle": [0.12, 14, 0.6],
+    "heather": [0.3, 11, 0.6]
+   },
+   "air": {
+    "butterfly": [0.7, 0.25],
+    "bee": [0.5, 0.15],
+    "moth": [0.2, 0.4],
+    "firefly": [0.2, 0.5],
+    "leaf": [0.15, 1.1],
+    "down": [0.2, 0.05]
+   }
+  },
+  "taiga": {
+   "grass": {
+    "tint": [1.0, 1.0, 1.0],
+    "h": 0.7,
+    "fill": 0.3,
+    "tall": 0.1
+   },
+   "open": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "lush": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "dry": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "forest": {
+    "needles": [0.75, 9, 0.2],
+    "fern": [0.25, 12, 0.55],
+    "moss": [0.5, 8, 0.35],
+    "caps_brown": [0.25, 8, 0.55],
+    "caps_red": [0.2, 6, 0.72],
+    "bracken": [0.2, 12, 0.6],
+    "sprout": [0.18, 12, 0.5],
+    "anemone": [0.4, 9, 0.68],
+    "heather": [0.25, 10, 0.65]
+   },
+   "verge": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "rock": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "air": {
+    "moth": [0.1, 0.15]
+   }
+  },
+  "pine_upland": {
+   "grass": {
+    "tint": [0.96, 1.0, 0.9],
+    "h": 0.9,
+    "fill": 0.75,
+    "tall": 0.25
+   },
+   "forest": {
+    "needles": [0.75, 9, 0.2],
+    "fern": [0.25, 12, 0.55],
+    "moss": [0.5, 8, 0.35],
+    "caps_brown": [0.25, 8, 0.55],
+    "caps_red": [0.2, 6, 0.72],
+    "bracken": [0.2, 12, 0.6],
+    "sprout": [0.18, 12, 0.5],
+    "anemone": [0.4, 9, 0.68],
+    "heather": [0.25, 10, 0.65]
+   },
+   "open": {
+    "clover": [0.35, 9, 0.45],
+    "daisy": [0.55, 11, 0.52],
+    "buttercup": [0.6, 14, 0.55],
+    "yarrow": [0.35, 16, 0.6],
+    "violet": [0.35, 7, 0.66],
+    "lupin": [0.6, 12, 0.58],
+    "dock": [0.1, 20, 0.5],
+    "thistle": [0.12, 14, 0.6],
+    "heather": [0.45, 14, 0.5],
+    "foxglove": [0.4, 9, 0.64]
+   },
+   "dry": {
+    "yarrow": [0.4, 12, 0.5],
+    "thistle": [0.25, 14, 0.55],
+    "deadstalk": [0.18, 12, 0.5],
+    "pebbles": [0.18, 8, 0.5],
+    "marigold": [0.35, 9, 0.68],
+    "heather": [0.5, 11, 0.45]
+   },
+   "rock": {
+    "moss": [0.25, 6, 0.5],
+    "pebbles": [0.3, 5, 0.4],
+    "sedge": [0.08, 8, 0.6],
+    "heather": [0.2, 8, 0.55]
+   },
+   "air": {
+    "butterfly": [0.4, 0.1],
+    "bee": [0.4, 0.1],
+    "moth": [0.2, 0.4],
+    "firefly": [0.1, 0.3],
+    "leaf": [0.0, 0.12]
+   }
+  },
+  "highland_moor": {
+   "grass": {
+    "tint": [1.05, 0.95, 0.8],
+    "h": 0.9,
+    "fill": 0.62,
+    "tall": 0.34
+   },
+   "open": {
+    "heather": [0.9, 17, 0.33],
+    "cotton": [0.45, 10, 0.6],
+    "bracken": [0.3, 14, 0.6],
+    "sedge": [0.4, 9, 0.45],
+    "deadstalk": [0.18, 9, 0.5],
+    "pebbles": [0.12, 8, 0.5],
+    "moss": [0.3, 7, 0.5]
+   },
+   "lush": {
+    "cotton": [0.6, 9, 0.45],
+    "sedge": [0.6, 8, 0.35],
+    "moss": [0.5, 7, 0.4],
+    "heather": [0.5, 12, 0.5],
+    "orchid": [0.3, 7, 0.7]
+   },
+   "dry": {
+    "heather": [0.9, 15, 0.35],
+    "deadstalk": [0.25, 10, 0.5],
+    "pebbles": [0.25, 7, 0.45]
+   },
+   "forest": {
+    "fern": [0.25, 12, 0.55],
+    "moss": [0.5, 8, 0.35],
+    "caps_brown": [0.25, 8, 0.55],
+    "caps_red": [0.2, 6, 0.72],
+    "bracken": [0.5, 11, 0.45],
+    "sprout": [0.18, 12, 0.5],
+    "anemone": [0.4, 9, 0.68],
+    "heather": [0.6, 12, 0.4]
+   },
+   "verge": {
+    "heather": [0.5, 9, 0.5],
+    "thistle": [0.25, 11, 0.5],
+    "cotton": [0.3, 8, 0.6],
+    "yarrow": [0.25, 10, 0.6]
+   },
+   "rock": {
+    "moss": [0.35, 6, 0.45],
+    "heather": [0.3, 8, 0.5],
+    "pebbles": [0.35, 5, 0.4]
+   },
+   "air": {
+    "butterfly": [0.25, 0.1],
+    "bee": [0.6, 0.2],
+    "moth": [0.4, 0.4],
+    "wisp": [0.02, 0.02],
+    "down": [0.25, 0.05]
+   }
+  },
+  "fen": {
+   "grass": {
+    "tint": [0.88, 0.98, 0.8],
+    "h": 1.05,
+    "fill": 0.8,
+    "tall": 0.5
+   },
+   "open": {
+    "sedge": [0.7, 10, 0.3],
+    "cotton": [0.5, 9, 0.52],
+    "reed": [0.3, 9, 0.56],
+    "marigold": [0.5, 8, 0.55],
+    "orchid": [0.35, 8, 0.64],
+    "deadstalk": [0.2, 10, 0.5],
+    "moss": [0.3, 7, 0.5]
+   },
+   "lush": {
+    "sedge": [0.7, 9, 0.3],
+    "reed": [0.45, 8, 0.45],
+    "cattail": [0.4, 7, 0.5],
+    "marigold": [0.5, 7, 0.5],
+    "lily": [0.3, 7, 0.62]
+   },
+   "forest": {
+    "fern": [0.45, 11, 0.42],
+    "anemone": [0.7, 10, 0.52],
+    "violet": [0.4, 7, 0.6],
+    "ivy": [0.45, 9, 0.5],
+    "moss": [0.6, 8, 0.3],
+    "caps_brown": [0.18, 8, 0.6],
+    "caps_red": [0.22, 6, 0.74],
+    "sprout": [0.14, 12, 0.5],
+    "lily": [0.5, 7, 0.7],
+    "foxglove": [0.3, 8, 0.72],
+    "sedge": [0.5, 9, 0.4],
+    "cattail": [0.2, 8, 0.6],
+    "caps_glow": [0.25, 6, 0.7]
+   },
+   "shore": {
+    "reed": [0.8, 9, 0.25],
+    "cattail": [0.6, 7, 0.4],
+    "sedge": [0.5, 8, 0.4],
+    "marigold": [0.3, 6, 0.6],
+    "pebbles": [0.3, 6, 0.4]
+   },
+   "dry": {
+    "sedge": [0.5, 9, 0.4],
+    "deadstalk": [0.4, 9, 0.4],
+    "cotton": [0.4, 8, 0.55]
+   },
+   "air": {
+    "dragonfly": [0.7, 0.4],
+    "butterfly": [0.15, 0.1],
+    "moth": [0.5, 0.5],
+    "firefly": [0.9, 0.9],
+    "wisp": [0.05, 0.05]
+   }
+  },
+  "coastal_cliffs": {
+   "grass": {
+    "tint": [1.02, 1.05, 0.95],
+    "h": 0.8,
+    "fill": 0.9,
+    "tall": 0.3
+   },
+   "open": {
+    "clover": [0.35, 9, 0.45],
+    "daisy": [0.55, 11, 0.52],
+    "poppy": [0.5, 10, 0.68],
+    "yarrow": [0.35, 16, 0.6],
+    "violet": [0.35, 7, 0.66],
+    "dock": [0.1, 20, 0.5],
+    "thistle": [0.25, 10, 0.5],
+    "saltwort": [0.3, 8, 0.6],
+    "edelweiss": [0.4, 7, 0.6]
+   },
+   "air": {
+    "butterfly": [0.5, 0.1],
+    "bee": [0.4, 0.1],
+    "down": [0.3, 0.1]
+   }
+  },
+  "chalk_downs": {
+   "grass": {
+    "tint": [1.05, 1.03, 0.9],
+    "h": 0.72,
+    "fill": 0.97,
+    "tall": 0.14
+   },
+   "open": {
+    "clover": [0.35, 9, 0.45],
+    "daisy": [0.55, 11, 0.52],
+    "buttercup": [0.6, 14, 0.55],
+    "poppy": [0.6, 12, 0.58],
+    "cornflower": [0.5, 12, 0.6],
+    "yarrow": [0.35, 16, 0.6],
+    "violet": [0.35, 7, 0.66],
+    "lupin": [0.5, 10, 0.72],
+    "thistle": [0.12, 14, 0.6],
+    "orchid": [0.5, 9, 0.55],
+    "cowslip": [0.5, 10, 0.58]
+   },
+   "air": {
+    "butterfly": [1.1, 0.3],
+    "bee": [0.7, 0.2],
+    "down": [0.4, 0.1],
+    "moth": [0.2, 0.3],
+    "firefly": [0.1, 0.4]
+   }
+  },
+  "alpine": {
+   "grass": {
+    "tint": [1, 1, 1],
+    "h": 0.55,
+    "fill": 0.3,
+    "tall": 0.05
+   },
+   "open": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "lush": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "dry": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "forest": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "verge": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "rock": {
+    "edelweiss": [0.3, 6, 0.62],
+    "moss": [0.25, 6, 0.5],
+    "pebbles": [0.35, 5, 0.4]
+   },
+   "air": {
+    "butterfly": [0.1, 0.05]
+   }
+  },
+  "steppe": {
+   "grass": {
+    "tint": [1.05, 1.0, 0.86],
+    "h": 1.15,
+    "fill": 0.85,
+    "tall": 0.8
+   },
+   "open": {
+    "deadstalk": [0.3, 12, 0.45],
+    "yarrow": [0.4, 14, 0.55],
+    "poppy": [0.5, 14, 0.66],
+    "thistle": [0.2, 11, 0.55],
+    "cornflower": [0.4, 13, 0.68]
+   },
+   "dry": {
+    "deadstalk": [0.4, 11, 0.4],
+    "yarrow": [0.35, 11, 0.55],
+    "pebbles": [0.18, 8, 0.5]
+   },
+   "forest": {
+    "yarrow": [0.4, 12, 0.5],
+    "poppy": [0.5, 9, 0.62],
+    "thistle": [0.25, 14, 0.55],
+    "deadstalk": [0.18, 12, 0.5],
+    "pebbles": [0.18, 8, 0.5],
+    "marigold": [0.35, 9, 0.68]
+   },
+   "air": {
+    "butterfly": [0.4, 0.2],
+    "bee": [0.4, 0.2],
+    "down": [0.4, 0.1]
+   }
+  },
+  "savanna": {
+   "grass": {
+    "tint": [1.1, 1.02, 0.72],
+    "h": 1.25,
+    "fill": 0.88,
+    "tall": 0.85
+   },
+   "open": {
+    "deadstalk": [0.3, 12, 0.45],
+    "marigold": [0.4, 11, 0.62],
+    "dock": [0.12, 10, 0.6],
+    "thistle": [0.15, 11, 0.6]
+   },
+   "dry": {
+    "deadstalk": [0.45, 11, 0.38],
+    "pebbles": [0.2, 8, 0.5]
+   },
+   "forest": {
+    "yarrow": [0.4, 12, 0.5],
+    "thistle": [0.25, 14, 0.55],
+    "deadstalk": [0.18, 12, 0.5],
+    "pebbles": [0.18, 8, 0.5],
+    "marigold": [0.35, 9, 0.68],
+    "fern": [0.12, 9, 0.6]
+   },
+   "air": {
+    "butterfly": [0.3, 0.2],
+    "down": [0.25, 0.1],
+    "moth": [0.3, 0.3]
+   }
+  },
+  "desert_dunes": {
+   "grass": {
+    "tint": [1.05, 0.98, 0.8],
+    "h": 0.8,
+    "fill": 0.1,
+    "tall": 0.7
+   },
+   "open": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "lush": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66],
+    "marigold": [0.3, 8, 0.55],
+    "sedge": [0.3, 8, 0.5]
+   },
+   "dry": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "forest": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "verge": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "bare": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "rock": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "air": {
+    "moth": [0.1, 0.1]
+   }
+  },
+  "badlands": {
+   "grass": {
+    "tint": [1.05, 0.95, 0.75],
+    "h": 0.8,
+    "fill": 0.16,
+    "tall": 0.6
+   },
+   "open": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "lush": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "dry": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "forest": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "verge": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "bare": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "rock": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "air": {
+    "moth": [0.1, 0.1]
+   }
+  },
+  "redrock_canyon": {
+   "grass": {
+    "tint": [1.05, 0.98, 0.78],
+    "h": 0.85,
+    "fill": 0.22,
+    "tall": 0.6
+   },
+   "open": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "lush": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66],
+    "marigold": [0.35, 8, 0.55]
+   },
+   "dry": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "forest": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "verge": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "bare": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "rock": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "air": {
+    "moth": [0.1, 0.1],
+    "butterfly": [0.1, 0.1]
+   }
+  },
+  "ashlands": {
+   "grass": {
+    "tint": [0.8, 0.75, 0.68],
+    "h": 0.8,
+    "fill": 0.14,
+    "tall": 0.6
+   },
+   "open": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "lush": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "dry": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "forest": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "verge": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "rock": {
+    "pebbles": [0.35, 5, 0.35]
+   },
+   "bare": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "air": {
+    "spark": [0.12, 0.2]
+   }
+  },
+  "jungle": {
+   "grass": {
+    "tint": [0.85, 1.02, 0.8],
+    "h": 1.2,
+    "fill": 0.75,
+    "tall": 0.3
+   },
+   "open": {
+    "fern": [0.6, 10, 0.3],
+    "dock": [0.4, 9, 0.4],
+    "ivy": [0.5, 8, 0.4],
+    "orchid": [0.6, 7, 0.55],
+    "lily": [0.4, 7, 0.6],
+    "moss": [0.4, 7, 0.4],
+    "litter": [0.4, 9, 0.4],
+    "caps_glow": [0.2, 6, 0.74],
+    "sprout": [0.25, 9, 0.5]
+   },
+   "lush": {
+    "fern": [0.6, 10, 0.3],
+    "dock": [0.4, 9, 0.4],
+    "ivy": [0.5, 8, 0.4],
+    "orchid": [0.6, 7, 0.55],
+    "lily": [0.4, 7, 0.6],
+    "moss": [0.4, 7, 0.4],
+    "litter": [0.4, 9, 0.4],
+    "caps_glow": [0.2, 6, 0.74],
+    "sprout": [0.25, 9, 0.5]
+   },
+   "forest": {
+    "fern": [0.6, 10, 0.3],
+    "dock": [0.4, 9, 0.4],
+    "ivy": [0.5, 8, 0.4],
+    "orchid": [0.6, 7, 0.55],
+    "lily": [0.4, 7, 0.6],
+    "moss": [0.4, 7, 0.4],
+    "litter": [0.4, 9, 0.4],
+    "caps_glow": [0.2, 6, 0.74],
+    "sprout": [0.25, 9, 0.5]
+   },
+   "verge": {
+    "fern": [0.6, 10, 0.3],
+    "dock": [0.4, 9, 0.4],
+    "ivy": [0.5, 8, 0.4],
+    "orchid": [0.6, 7, 0.55],
+    "lily": [0.4, 7, 0.6],
+    "moss": [0.4, 7, 0.4],
+    "litter": [0.4, 9, 0.4],
+    "caps_glow": [0.2, 6, 0.74],
+    "sprout": [0.25, 9, 0.5]
+   },
+   "air": {
+    "butterfly": [0.7, 0.6],
+    "dragonfly": [0.3, 0.2],
+    "moth": [0.5, 0.7],
+    "firefly": [0.8, 1.2],
+    "leaf": [0.05, 0.3]
+   }
+  },
+  "olive_terraces": {
+   "grass": {
+    "tint": [1.06, 1.0, 0.8],
+    "h": 0.9,
+    "fill": 0.8,
+    "tall": 0.5
+   },
+   "open": {
+    "yarrow": [0.4, 12, 0.5],
+    "poppy": [0.7, 14, 0.52],
+    "thistle": [0.25, 14, 0.55],
+    "deadstalk": [0.18, 12, 0.5],
+    "pebbles": [0.18, 8, 0.5],
+    "marigold": [0.45, 9, 0.55],
+    "lupin": [0.4, 10, 0.62],
+    "violet": [0.3, 7, 0.6]
+   },
+   "forest": {
+    "yarrow": [0.4, 12, 0.5],
+    "poppy": [0.5, 9, 0.62],
+    "thistle": [0.25, 14, 0.55],
+    "deadstalk": [0.18, 12, 0.5],
+    "pebbles": [0.18, 8, 0.5],
+    "marigold": [0.35, 9, 0.68],
+    "violet": [0.4, 8, 0.55]
+   }
+  },
+  "laurel_forest": {
+   "grass": {
+    "tint": [0.86, 1.0, 0.84],
+    "h": 1.05,
+    "fill": 0.75,
+    "tall": 0.2
+   },
+   "forest": {
+    "fern": [0.6, 10, 0.3],
+    "dock": [0.4, 9, 0.4],
+    "ivy": [0.5, 8, 0.4],
+    "orchid": [0.6, 7, 0.55],
+    "lily": [0.4, 7, 0.6],
+    "moss": [0.4, 7, 0.4],
+    "litter": [0.4, 9, 0.4],
+    "caps_glow": [0.2, 6, 0.74],
+    "sprout": [0.25, 9, 0.5],
+    "caps_brown": [0.25, 7, 0.55],
+    "foxglove": [0.3, 8, 0.62]
+   }
+  },
+  "cactus_scrub": {
+   "grass": {
+    "tint": [1.05, 0.98, 0.78],
+    "h": 0.8,
+    "fill": 0.2,
+    "tall": 0.6
+   },
+   "open": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.35, 8, 0.48],
+    "saltwort": [0.12, 9, 0.66],
+    "marigold": [0.4, 9, 0.6],
+    "poppy": [0.3, 10, 0.68]
+   },
+   "dry": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "forest": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "lush": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "verge": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "rock": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "bare": {
+    "pebbles": [0.3, 7, 0.4],
+    "deadstalk": [0.14, 10, 0.55],
+    "succulent": [0.18, 8, 0.62],
+    "saltwort": [0.12, 9, 0.66]
+   },
+   "air": {
+    "butterfly": [0.2, 0.1],
+    "bee": [0.3, 0.1],
+    "moth": [0.3, 0.2]
+   }
+  },
+  "oasis": {
+   "grass": {
+    "tint": [0.92, 1.08, 0.8],
+    "h": 1.1,
+    "fill": 0.8,
+    "tall": 0.4
+   },
+   "open": {
+    "clover": [0.4, 9, 0.4],
+    "buttercup": [0.6, 12, 0.5],
+    "orchid": [0.5, 8, 0.55],
+    "fern": [0.18, 12, 0.6],
+    "sedge": [0.3, 10, 0.55],
+    "cornflower": [0.4, 11, 0.68],
+    "marigold": [0.5, 8, 0.52]
+   },
+   "forest": {
+    "fern": [0.6, 10, 0.3],
+    "dock": [0.4, 9, 0.4],
+    "ivy": [0.5, 8, 0.4],
+    "orchid": [0.6, 7, 0.55],
+    "lily": [0.4, 7, 0.6],
+    "moss": [0.4, 7, 0.4],
+    "litter": [0.4, 9, 0.4],
+    "caps_glow": [0.2, 6, 0.74],
+    "sprout": [0.25, 9, 0.5]
+   }
+  },
+  "blighted_land": {
+   "grass": {
+    "tint": [0.75, 0.72, 0.62],
+    "h": 0.85,
+    "fill": 0.4,
+    "tall": 0.6
+   },
+   "open": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "lush": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "dry": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "forest": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6],
+    "caps_glow": [0.2, 6, 0.68]
+   },
+   "verge": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "shore": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6],
+    "reed": [0.2, 8, 0.6]
+   },
+   "air": {
+    "moth": [0.3, 0.3],
+    "spark": [0.02, 0.02]
+   }
+  },
+  "skyshard_reach": {
+   "grass": {
+    "tint": [0.95, 1.02, 1.05],
+    "h": 0.75,
+    "fill": 0.7,
+    "tall": 0.25
+   },
+   "open": {
+    "moonflower": [0.6, 10, 0.55],
+    "heather": [0.4, 11, 0.55],
+    "edelweiss": [0.4, 8, 0.55],
+    "moss": [0.3, 7, 0.5],
+    "pebbles": [0.2, 7, 0.5]
+   },
+   "forest": {
+    "needles": [0.75, 9, 0.2],
+    "fern": [0.25, 12, 0.55],
+    "moss": [0.5, 8, 0.35],
+    "caps_brown": [0.25, 8, 0.55],
+    "caps_red": [0.2, 6, 0.72],
+    "bracken": [0.2, 12, 0.6],
+    "sprout": [0.18, 12, 0.5],
+    "anemone": [0.4, 9, 0.68],
+    "heather": [0.25, 10, 0.65],
+    "moonflower": [0.5, 9, 0.58]
+   },
+   "air": {
+    "wisp": [0.2, 0.2],
+    "down": [0.5, 0.3],
+    "butterfly": [0.3, 0.1]
+   }
+  },
+  "blossom_vale": {
+   "grass": {
+    "tint": [0.98, 1.08, 0.88],
+    "h": 1.0,
+    "fill": 0.97,
+    "tall": 0.24
+   },
+   "open": {
+    "daisy": [0.8, 13, 0.38],
+    "cowslip": [0.6, 10, 0.5],
+    "violet": [0.5, 8, 0.5],
+    "lupin": [0.6, 11, 0.55],
+    "buttercup": [0.7, 13, 0.45],
+    "orchid": [0.5, 9, 0.58],
+    "clover": [0.5, 9, 0.4]
+   },
+   "forest": {
+    "bluebell": [0.9, 14, 0.42],
+    "anemone": [0.8, 10, 0.45],
+    "violet": [0.5, 8, 0.5],
+    "lily": [0.6, 8, 0.55],
+    "moss": [0.3, 7, 0.5],
+    "fern": [0.2, 10, 0.6]
+   },
+   "air": {
+    "petal": [1.2, 2.6],
+    "butterfly": [1.0, 0.6],
+    "bee": [0.9, 0.5],
+    "firefly": [0.6, 1.0],
+    "down": [0.2, 0.1]
+   }
+  },
+  "karst": {
+   "grass": {
+    "tint": [0.94, 1.03, 0.88],
+    "h": 1,
+    "fill": 0.88,
+    "tall": 0.24
+   },
+   "rock": {
+    "moss": [0.25, 6, 0.5],
+    "pebbles": [0.3, 5, 0.4],
+    "sedge": [0.08, 8, 0.6],
+    "fern": [0.2, 7, 0.5],
+    "violet": [0.2, 6, 0.6]
+   }
+  },
+  "glacier": {
+   "grass": {
+    "tint": [1, 1, 1],
+    "h": 0.5,
+    "fill": 0.02,
+    "tall": 0
+   },
+   "open": {},
+   "lush": {},
+   "dry": {},
+   "forest": {},
+   "verge": {},
+   "rock": {
+    "pebbles": [0.15, 6, 0.5]
+   },
+   "bare": {
+    "pebbles": [0.15, 6, 0.5]
+   },
+   "shore": {
+    "pebbles": [0.2, 6, 0.4]
+   },
+   "air": {}
+  },
+  "tundra": {
+   "grass": {
+    "tint": [1.02, 0.95, 0.8],
+    "h": 0.6,
+    "fill": 0.6,
+    "tall": 0.3
+   },
+   "open": {
+    "moss": [0.5, 9, 0.35],
+    "cotton": [0.4, 9, 0.55],
+    "heather": [0.35, 11, 0.55],
+    "edelweiss": [0.35, 8, 0.6],
+    "pebbles": [0.25, 7, 0.45],
+    "sedge": [0.3, 9, 0.5]
+   },
+   "forest": {
+    "needles": [0.35, 9, 0.4],
+    "moss": [0.35, 8, 0.45],
+    "edelweiss": [0.35, 6, 0.66],
+    "pebbles": [0.2, 7, 0.5],
+    "heather": [0.2, 9, 0.6],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "rock": {
+    "moss": [0.35, 6, 0.45],
+    "pebbles": [0.35, 5, 0.4]
+   },
+   "air": {
+    "moth": [0.1, 0.1]
+   }
+  },
+  "crystal_barrens": {
+   "grass": {
+    "tint": [0.9, 0.98, 1.08],
+    "h": 0.75,
+    "fill": 0.35,
+    "tall": 0.35
+   },
+   "open": {
+    "moonflower": [0.5, 9, 0.58],
+    "pebbles": [0.4, 7, 0.4],
+    "deadstalk": [0.15, 9, 0.55],
+    "succulent": [0.2, 8, 0.6]
+   },
+   "dry": {
+    "pebbles": [0.4, 7, 0.35],
+    "moonflower": [0.3, 8, 0.66]
+   },
+   "forest": {
+    "moonflower": [0.6, 9, 0.5],
+    "caps_glow": [0.3, 7, 0.6],
+    "moss": [0.3, 7, 0.5]
+   },
+   "air": {
+    "wisp": [0.18, 0.18]
+   }
+  },
+  "obsidian_fields": {
+   "grass": {
+    "tint": [0.7, 0.7, 0.7],
+    "h": 0.7,
+    "fill": 0.08,
+    "tall": 0.5
+   },
+   "open": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "lush": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "dry": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "forest": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "verge": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "rock": {
+    "pebbles": [0.4, 5, 0.35]
+   },
+   "bare": {
+    "pebbles": [0.4, 5, 0.35]
+   },
+   "air": {
+    "spark": [0.08, 0.08]
+   }
+  },
+  "fungal_forest": {
+   "grass": {
+    "tint": [0.85, 0.95, 0.92],
+    "h": 0.85,
+    "fill": 0.6,
+    "tall": 0.15
+   },
+   "open": {
+    "caps_brown": [0.4, 9, 0.45],
+    "caps_glow": [0.4, 8, 0.52],
+    "clover": [0.4, 8, 0.45],
+    "moss": [0.5, 8, 0.35],
+    "violet": [0.3, 7, 0.6]
+   },
+   "forest": {
+    "caps_glow": [0.55, 8, 0.45],
+    "caps_brown": [0.5, 8, 0.42],
+    "caps_red": [0.4, 7, 0.55],
+    "moss": [0.7, 8, 0.25],
+    "fern": [0.35, 11, 0.5],
+    "moonflower": [0.4, 8, 0.62]
+   },
+   "air": {
+    "wisp": [0.1, 0.25],
+    "moth": [0.5, 0.8],
+    "firefly": [0.6, 1.2],
+    "down": [0.5, 0.9]
+   }
+  },
+  "necropolis_plain": {
+   "grass": {
+    "tint": [0.85, 0.88, 0.78],
+    "h": 0.9,
+    "fill": 0.55,
+    "tall": 0.55
+   },
+   "open": {
+    "deadstalk": [0.35, 11, 0.42],
+    "lily": [0.4, 7, 0.6],
+    "moonflower": [0.25, 7, 0.7],
+    "pebbles": [0.2, 7, 0.5],
+    "bramble": [0.12, 10, 0.62]
+   },
+   "forest": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6],
+    "ivy": [0.5, 8, 0.45],
+    "lily": [0.4, 7, 0.58]
+   },
+   "air": {
+    "wisp": [0.1, 0.08],
+    "moth": [0.5, 0.5]
+   }
+  },
+  "warscar": {
+   "grass": {
+    "tint": [0.92, 0.88, 0.72],
+    "h": 0.9,
+    "fill": 0.6,
+    "tall": 0.5
+   },
+   "open": {
+    "deadstalk": [0.35, 10, 0.42],
+    "poppy": [0.8, 13, 0.5],
+    "pebbles": [0.3, 7, 0.45],
+    "nettle": [0.2, 9, 0.58],
+    "bramble": [0.12, 10, 0.6]
+   },
+   "dry": {
+    "poppy": [0.6, 10, 0.55],
+    "deadstalk": [0.4, 10, 0.4],
+    "pebbles": [0.35, 7, 0.4]
+   },
+   "forest": {
+    "deadstalk": [0.45, 10, 0.35],
+    "pebbles": [0.35, 6, 0.35],
+    "litter": [0.12, 9, 0.6],
+    "bramble": [0.14, 12, 0.6]
+   },
+   "air": {
+    "moth": [0.2, 0.2],
+    "butterfly": [0.15, 0.05],
+    "spark": [0.03, 0.03]
+   }
+  },
+  "archipelago": {
+   "grass": {
+    "tint": [1.0, 1.05, 0.85],
+    "h": 0.9,
+    "fill": 0.8,
+    "tall": 0.4
+   },
+   "open": {
+    "clover": [0.35, 9, 0.45],
+    "daisy": [0.55, 11, 0.52],
+    "poppy": [0.5, 10, 0.68],
+    "cornflower": [0.45, 12, 0.66],
+    "yarrow": [0.35, 16, 0.6],
+    "violet": [0.35, 7, 0.66],
+    "lupin": [0.5, 10, 0.72],
+    "thistle": [0.12, 14, 0.6],
+    "saltwort": [0.25, 8, 0.6],
+    "marigold": [0.4, 9, 0.58]
+   }
+  },
+  "mangrove": {
+   "grass": {
+    "tint": [0.85, 1.0, 0.8],
+    "h": 1.05,
+    "fill": 0.6,
+    "tall": 0.4
+   },
+   "forest": {
+    "fern": [0.6, 10, 0.3],
+    "dock": [0.4, 9, 0.4],
+    "ivy": [0.5, 8, 0.4],
+    "orchid": [0.6, 7, 0.55],
+    "lily": [0.4, 7, 0.6],
+    "moss": [0.4, 7, 0.4],
+    "litter": [0.4, 9, 0.4],
+    "caps_glow": [0.2, 6, 0.74],
+    "sprout": [0.25, 9, 0.5],
+    "reed": [0.3, 8, 0.52],
+    "sedge": [0.4, 8, 0.45]
+   },
+   "shore": {
+    "reed": [0.7, 8, 0.3],
+    "cattail": [0.4, 7, 0.55],
+    "sedge": [0.5, 8, 0.4],
+    "marigold": [0.3, 6, 0.6],
+    "pebbles": [0.3, 6, 0.4]
+   },
+   "air": {
+    "dragonfly": [0.6, 0.4],
+    "firefly": [1.0, 1.4],
+    "moth": [0.3, 0.5]
+   }
+  },
+  "river_delta": {
+   "grass": {
+    "tint": [0.94, 1.05, 0.85],
+    "h": 1.1,
+    "fill": 0.93,
+    "tall": 0.5
+   },
+   "open": {
+    "clover": [0.4, 9, 0.4],
+    "buttercup": [0.6, 12, 0.5],
+    "cowslip": [0.55, 9, 0.58],
+    "orchid": [0.4, 8, 0.7],
+    "fern": [0.18, 12, 0.6],
+    "sedge": [0.3, 10, 0.55],
+    "cornflower": [0.4, 11, 0.68],
+    "reed": [0.3, 9, 0.55],
+    "cattail": [0.25, 8, 0.6]
+   },
+   "shore": {
+    "reed": [0.8, 9, 0.25],
+    "cattail": [0.4, 7, 0.55],
+    "sedge": [0.5, 8, 0.4],
+    "marigold": [0.3, 6, 0.6],
+    "pebbles": [0.3, 6, 0.4]
+   },
+   "air": {
+    "dragonfly": [0.7, 0.3],
+    "butterfly": [0.5, 0.2],
+    "firefly": [0.8, 0.6]
+   }
+  },
+  "salt_marsh": {
+   "grass": {
+    "tint": [1.0, 1.0, 0.85],
+    "h": 1.0,
+    "fill": 0.75,
+    "tall": 0.6
+   },
+   "open": {
+    "saltwort": [0.7, 9, 0.35],
+    "sedge": [0.6, 9, 0.35],
+    "cotton": [0.25, 8, 0.62],
+    "deadstalk": [0.2, 9, 0.5]
+   },
+   "lush": {
+    "saltwort": [0.6, 8, 0.4],
+    "reed": [0.5, 8, 0.42]
+   },
+   "dry": {
+    "saltwort": [0.5, 9, 0.45],
+    "pebbles": [0.25, 7, 0.45],
+    "deadstalk": [0.3, 9, 0.45]
+   },
+   "air": {
+    "dragonfly": [0.4, 0.2],
+    "moth": [0.3, 0.3],
+    "wisp": [0.03, 0.03]
+   }
+  },
+  "witchwood": {
+   "grass": {
+    "tint": [0.86, 0.86, 0.72],
+    "h": 0.95,
+    "fill": 0.6,
+    "tall": 0.4
+   },
+   "forest": {
+    "caps_glow": [0.45, 7, 0.5],
+    "caps_red": [0.4, 7, 0.52],
+    "bramble": [0.4, 12, 0.45],
+    "litter": [0.7, 9, 0.25],
+    "moss": [0.5, 8, 0.35],
+    "moonflower": [0.35, 8, 0.62],
+    "fern": [0.25, 11, 0.55],
+    "deadstalk": [0.2, 9, 0.55]
+   },
+   "open": {
+    "deadstalk": [0.35, 10, 0.42],
+    "moonflower": [0.35, 8, 0.6],
+    "bramble": [0.2, 12, 0.55],
+    "thistle": [0.25, 10, 0.55],
+    "caps_red": [0.2, 7, 0.65]
+   },
+   "air": {
+    "leaf": [0.4, 1.6],
+    "moth": [0.5, 0.8],
+    "firefly": [0.2, 0.5],
+    "wisp": [0.06, 0.1]
+   }
+  }
+ },
+ "moods": {
+  "fey": {
+   "grass": {
+    "tint": [0.82, 1.05, 0.95],
+    "h": 0.95,
+    "fill": 0.95,
+    "tall": 0.15
+   },
+   "open": {
+    "moonflower": [0.6, 8, 0.42],
+    "caps_glow": [0.18, 6, 0.58],
+    "lily": [0.5, 7, 0.5],
+    "orchid": [0.5, 8, 0.5],
+    "bluebell": [0.7, 10, 0.45],
+    "clover": [0.4, 8, 0.45],
+    "moss": [0.3, 7, 0.5]
+   },
+   "forest": {
+    "moonflower": [0.55, 8, 0.4],
+    "caps_glow": [0.4, 7, 0.45],
+    "bluebell": [0.8, 11, 0.4],
+    "fern": [0.4, 10, 0.45],
+    "moss": [0.6, 8, 0.3],
+    "lily": [0.4, 7, 0.55]
+   },
+   "air": {
+    "wisp": [0.35, 0.45],
+    "firefly": [1.2, 1.8],
+    "down": [0.9, 0.8],
+    "petal": [0.4, 0.8],
+    "moth": [0.5, 0.8],
+    "butterfly": [0.6, 0.4]
+   },
+   "lush": {
+    "moonflower": [0.6, 8, 0.42],
+    "caps_glow": [0.18, 6, 0.58],
+    "lily": [0.5, 7, 0.5],
+    "orchid": [0.5, 8, 0.5],
+    "bluebell": [0.7, 10, 0.45],
+    "clover": [0.4, 8, 0.45],
+    "moss": [0.3, 7, 0.5]
+   },
+   "dry": {
+    "moonflower": [0.6, 8, 0.42],
+    "caps_glow": [0.18, 6, 0.58],
+    "lily": [0.5, 7, 0.5],
+    "orchid": [0.5, 8, 0.5],
+    "bluebell": [0.7, 10, 0.45],
+    "clover": [0.4, 8, 0.45],
+    "moss": [0.3, 7, 0.5]
+   },
+   "verge": {
+    "moonflower": [0.6, 8, 0.42],
+    "caps_glow": [0.18, 6, 0.58],
+    "lily": [0.5, 7, 0.5],
+    "orchid": [0.5, 8, 0.5],
+    "bluebell": [0.7, 10, 0.45],
+    "clover": [0.4, 8, 0.45],
+    "moss": [0.3, 7, 0.5]
+   }
+  },
+  "stark": {
+   "grass": {
+    "tint": [0.8, 0.72, 0.56],
+    "h": 0.85,
+    "fill": 0.55,
+    "tall": 0.5
+   },
+   "open": {
+    "deadstalk": [0.45, 9, 0.35],
+    "bramble": [0.18, 10, 0.55],
+    "pebbles": [0.2, 7, 0.45],
+    "nettle": [0.2, 9, 0.6],
+    "thistle": [0.2, 10, 0.55]
+   },
+   "forest": {
+    "deadstalk": [0.35, 8, 0.4],
+    "bramble": [0.16, 11, 0.5],
+    "litter": [0.45, 8, 0.35],
+    "caps_brown": [0.2, 7, 0.55],
+    "moss": [0.2, 8, 0.55]
+   },
+   "air": {
+    "moth": [0.4, 0.6],
+    "spark": [0.0, 0.0],
+    "leaf": [0.1, 0.5]
+   },
+   "lush": {
+    "deadstalk": [0.45, 9, 0.35],
+    "bramble": [0.18, 10, 0.55],
+    "pebbles": [0.2, 7, 0.45],
+    "nettle": [0.2, 9, 0.6],
+    "thistle": [0.2, 10, 0.55]
+   },
+   "dry": {
+    "deadstalk": [0.45, 9, 0.35],
+    "bramble": [0.18, 10, 0.55],
+    "pebbles": [0.2, 7, 0.45],
+    "nettle": [0.2, 9, 0.6],
+    "thistle": [0.2, 10, 0.55]
+   },
+   "verge": {
+    "deadstalk": [0.45, 9, 0.35],
+    "bramble": [0.18, 10, 0.55],
+    "pebbles": [0.2, 7, 0.45],
+    "nettle": [0.2, 9, 0.6],
+    "thistle": [0.2, 10, 0.55]
+   }
+  },
+  "fey_in": ["temperate_meadow", "mixed_forest", "deepwood", "lakeland", "birch_hills", "pine_upland", "highland_moor", "fen", "chalk_downs", "taiga", "karst", "laurel_forest", "coastal_cliffs", "river_delta", "olive_terraces"],
+  "stark_in": ["temperate_meadow", "mixed_forest", "deepwood", "lakeland", "birch_hills", "pine_upland", "highland_moor", "fen", "chalk_downs", "taiga", "karst", "laurel_forest", "coastal_cliffs", "river_delta", "olive_terraces", "steppe", "archipelago", "salt_marsh", "mangrove"]
+ }
+}

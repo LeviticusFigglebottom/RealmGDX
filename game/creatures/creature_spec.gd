@@ -98,7 +98,7 @@ static func dressed(id: String, outfits: Array = []) -> Dictionary:
 	for o: Variant in outfits:
 		var od := load_outfit(String(o)).duplicate(true)
 		if od.is_empty():
-			push_error("CreatureSpec: no outfit %s" % o)
+			push_error("CreatureSpec: no outfit %s" % str(o))
 			continue
 		var paint: Array = (d.get("paint", []) as Array) + (od.get("paint", []) as Array)
 		od.erase("paint")
@@ -133,7 +133,7 @@ static func _merge_named(a: Array, b: Array) -> Array:
 	for bv: Dictionary in b:
 		var at := -1
 		for i in out.size():
-			if out[i] is Dictionary and (out[i] as Dictionary).get("name") == bv["name"]:
+			if out[i] is Dictionary and str((out[i] as Dictionary).get("name", "")) == str(bv["name"]):
 				at = i
 		if bool(bv.get("drop", false)):
 			if at >= 0:

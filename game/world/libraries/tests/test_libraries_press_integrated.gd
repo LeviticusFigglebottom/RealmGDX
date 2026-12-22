@@ -3,7 +3,7 @@ extends SceneTree
 ## Illuminated Manuscripts, Scholarly Treatises & Censorship (`game/world/libraries/`).
 ##
 ## Run TWICE for 100% bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://world/libraries/tests/test_libraries_press_integrated.gd
+##   godot --headless --path game --script res://world/libraries/tests/test_libraries_press_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 5151515151515151  # > 2^52, exercises lossless $i64 encoding

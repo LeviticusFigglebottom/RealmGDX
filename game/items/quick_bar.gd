@@ -46,12 +46,12 @@ static func cells(gear: PlayerGear) -> Array[Dictionary]:
 
 
 static func cell(gear: PlayerGear, c: int) -> Dictionary:
-	var e := gear.quick(c) if gear != null else {}
+	var e := gear.quick(c) if is_instance_valid(gear) else {}
 	if String(e.get("kind", "")) == "spell":
 		var n := String(e["name"])
 		return {"label": n, "icon": "spell_" + n.to_lower(), "count": 0, "lit": false, "kind": &"spell", "title": n}
-	var it := gear.item(int(e.get("item_id", 0))) if gear != null else null
-	if it == null:
+	var it := gear.item(int(e.get("item_id", 0))) if is_instance_valid(gear) else null
+	if not is_instance_valid(it):
 		return {"label": "", "icon": "", "count": 0, "lit": false, "kind": &"", "title": ""}
 	var n_same := 0
 	var key := PlayerGear.stack_key(it)

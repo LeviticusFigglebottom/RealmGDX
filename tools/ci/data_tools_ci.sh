@@ -33,6 +33,7 @@
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
 #  (21) theme_lint tests + check        hardcoded fantasy nouns/rules/palettes/theme paths/branches in core,
 #                                       planners and UI must not rise above tools/theme_lint/baseline.json
+#  (21) op_lint tests + check           script operators whose first run races between worker threads (engine a661dfdbc)
 #  (21) datalint tests + data check     cross-area rules over data/ (S003/S004 keys come from data/packs/registries.json)
 #  (22) mod_lint tests + example pack   pack resolver twin, hostile fixtures; example pack lints clean (--strict)
 #                                       and the Python/GDScript parity fixture is current
@@ -247,6 +248,8 @@ gate "integration_map tests"                                      pytest_suite t
 gate "integration_map --check (spike/class map complete)"         $PY -I -B tools/integration_map/integration_map.py --root . --check docs/INTEGRATION_PLAN.md
 gate "surfacing_lint tests"                                       pytest_suite tools/surfacing_lint/tests
 gate "surfacing_lint coverage (--strict)"                         $PY -I -B tools/surfacing_lint/surfacing_lint.py --data data --contract docs/SIM_CONTRACT.md --out "$OUT/surfacing.md" --json "$OUT/surfacing.json" --strict
+gate "public_lint tests"                                          pytest_suite tools/public_lint/tests
+gate "public_lint (no home folder with a name, no compiled Python)" $PY -I -B tools/public_lint/public_lint.py --root .
 gate "save_audit tests"                                           pytest_suite tools/save_audit/tests
 gate "save_audit mapping (--check docs/SAVES.md)"                 $PY -I -B tools/save_audit/save_audit.py --root . --check docs/SAVES.md --out "$OUT/saves.md" --json "$OUT/saves.json"
 gate "ui_skin_lint tests"                                         pytest_suite tools/ui_skin_lint/tests
@@ -290,6 +293,8 @@ gate "ai_budget check"                                            $PY -I -B tool
 gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
 gate "theme_lint tests"                                           pytest_suite tools/theme_lint/tests
 gate "theme_lint check (no new hardcoded theme nouns/palettes)"   $PY -I -B tools/theme_lint/theme_lint.py check
+gate "op_lint tests"                                              pytest_suite tools/op_lint/tests
+gate "op_lint check (no open operators in worker code)"           $PY -I -B tools/op_lint/op_lint.py
 gate "datalint tests"                                             pytest_suite tools/datalint/tests
 gate "datalint data (baseline)"                                   $PY -I -B tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json --no-info --json "$OUT/datalint.json"
 gate "mod_lint tests"                                             pytest_suite tools/mod_lint/tests

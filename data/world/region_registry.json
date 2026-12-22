@@ -1,0 +1,85 @@
+{
+  "doc": "What the open country (the region) asks of the biome registry beyond the Chronicle's. `add`: registry entries (data/biomes/_index.json) of biomes the Chronicle's own maps never hold, their files in world/region_biomes; `placement` widens a biome's envelope for the country's climates only. The Chronicle does not read this file, so a seed gives the world it always gave. DataRoot._with_country, RegionPlanInputs.load_biomes.",
+  "add": [
+    {
+      "id": "olive_terraces",
+      "name": "Olive Terraces",
+      "family": "temperate",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "laurel_forest",
+      "name": "Laurel Cloudwood",
+      "family": "temperate",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    },
+    {
+      "id": "cactus_scrub",
+      "name": "Cactus Scrub",
+      "family": "arid",
+      "rollout": "catalogue",
+      "overlay": false,
+      "layer": "surface"
+    }
+  ],
+  "placement": {
+    "desert_dunes": {
+      "temperature_c": [
+        22,
+        40
+      ]
+    },
+    "fen": {
+      "temperature_c": [
+        -2,
+        12
+      ]
+    },
+    "jungle": {
+      "temperature_c": [
+        22,
+        38
+      ],
+      "rainfall": [
+        0.66,
+        1.0
+      ]
+    },
+    "mangrove": {
+      "temperature_c": [
+        22,
+        36
+      ]
+    },
+    "savanna": {
+      "temperature_c": [
+        20,
+        36
+      ],
+      "rainfall": [
+        0.3,
+        0.66
+      ]
+    },
+    "steppe": {
+      "elevation_m": [
+        0,
+        800
+      ]
+    },
+    "tundra": {
+      "temperature_c": [
+        -22,
+        -5
+      ],
+      "rainfall": [
+        0.1,
+        0.85
+      ]
+    }
+  }
+}

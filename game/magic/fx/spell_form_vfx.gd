@@ -1,6 +1,9 @@
 class_name SpellFormVfx
 extends Node3D
-## The look of the seven spell forms (touch, bolt, cone, wave, rune, ward, aura) in the seven schools, in voxels.
+## The look of the seven spell forms (touch, bolt, cone, wave, rune, ward, aura) in the seven schools.
+##
+## Each school has a body of its own (SpellBody: flame, ice, lightning, water, stone, tendrils, light); the cubes here are
+## what flies off it, its marks and the plates of its wards.
 ##
 ## The form says how the cubes move and the school says what they are (data/magic/form_looks.json: colour ramp, weight,
 ## drift, cube shape, light, a 9 x 9 mark): fire climbs and breaks into tongues, ice flies as splinters and sinks, storm
@@ -73,13 +76,15 @@ static func _rand(i: int) -> Color:
 
 
 func _ready() -> void:
-	# the one pipeline every form shares is built now, not at the first cast: a spent burst, drawn for a few frames
+	# the pipelines the schools share are built now, not at the first cast: spent bursts, drawn for a few frames
 	if DisplayServer.get_name() != "headless":
-		var e := _spawn("heat", BURST, Vector3.ZERO, 4)
-		e["t"] = 0.0
-		e["end"] = 0.5
-		(e.mat as ShaderMaterial).set_shader_parameter(&"radius", 0.0)
-		(e.node as Node3D).scale = Vector3.ONE * 0.001
+		for k: String in ["heat", "cold", "water"]:
+			var e := _spawn(k, BURST, Vector3.ZERO, 4)
+			SpellBody.dress(e, look_of(k), {aim = Vector3.ZERO, radius = 0.01}, _rand)
+			e["t"] = 0.0
+			e["end"] = 0.5
+			(e.mat as ShaderMaterial).set_shader_parameter(&"radius", 0.0)
+			(e.node as Node3D).scale = Vector3.ONE * 0.001
 
 
 # ------------------------------------------------------------------ casting
@@ -101,19 +106,23 @@ func play(school: String, form: String, origin: Vector3, point: Vector3, opts: D
 	match f:
 		4:
 			out = _stand(k, f, point, _rune_tiles(look, n, true), float(opts.get("life", -1.0)))
+			if n.y > 0.7:
+				SpellBody.dress(out, look, {radius = RUNE_R, life = out.end}, _rand)
 		5:
 			out = _stand(k, f, point, _ward_tiles(look, point - origin), float(opts.get("life", -1.0)))
+			SpellBody.dress(out, look, {aim = point - origin, radius = WARD_R, life = out.end}, _rand)
 		6:
 			var life := float(opts.get("life", AURA_S))
 			var ring := _stand(k, 4, point, _rune_tiles(look, Vector3.UP, false), life)
 			ring["follow"] = opts.get("follow", null)
-			out = _spawn(k, f, point, int(COUNT[6] * float(look.get("count", 1.0))))
+			out = _spawn(k, f, point, int(COUNT[6] * float(look.get("count", 1.0)) * float(look.get("debris", 0.45))))
 			out["end"] = life
 			out["follow"] = opts.get("follow", null)
 			(out.mat as ShaderMaterial).set_shader_parameter(&"life", life)
 			(out.mat as ShaderMaterial).set_shader_parameter(&"radius", 1.05 * sc)
+			SpellBody.dress(out, look, {radius = 1.0 * sc, life = life}, _rand)
 		_:
-			out = _spawn(k, f, origin, int(COUNT[f] * float(look.get("count", 1.0))))
+			out = _spawn(k, f, origin, int(COUNT[f] * float(look.get("count", 1.0)) * float(look.get("debris", 0.45))))
 			var m: ShaderMaterial = out.mat
 			var aim := point - origin
 			var flight := 0.0
@@ -127,8 +136,12 @@ func play(school: String, form: String, origin: Vector3, point: Vector3, opts: D
 			m.set_shader_parameter(&"radius", {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc)
 			m.set_shader_parameter(&"floor_y", point.y - origin.y - 0.02 if n.y > 0.7 else -1000.0)
 			out["aim"] = aim
+			out["fly"] = flight
 			out["land"] = flight if f == 1 else (0.07 if f == 0 else flight * 0.6)
-			out["end"] = flight + float(LIFE[f])
+			var floor_at := point.y - origin.y - 0.02 if n.y > 0.7 else -1000.0
+			SpellBody.dress(out, look, {aim = aim, normal = n, flight = flight if f in [1, 3] else (0.07 if f == 0 else 0.01),
+				radius = {0: 0.45, 1: 1.0, 2: 1.0, 3: 0.95}[f] * sc, floor_y = floor_at}, _rand)
+			out["end"] = flight + maxf(float(LIFE[f]), SpellBody.SHARD_S + 0.1 if k in ["cold", "earth"] else 1.9)
 			out["normal"] = n
 			out["leaves"] = {0: 0.3, 1: 0.55, 2: 0.0, 3: 0.0}[f] * sc
 			if f == 3:
@@ -145,12 +158,15 @@ func spring(id: int) -> void:
 		return
 	e["spent"] = e.t
 	e["end"] = float(e.t) + 1.0
-	(e.mat as ShaderMaterial).set_shader_parameter(&"spent_t", e.t)
+	for mt: ShaderMaterial in e.mats:
+		mt.set_shader_parameter(&"spent_t", e.t)
 	var at: Vector3 = (e.node as Node3D).position
 	if int(e.form) == 4:
 		var b := _spawn(String(e.school), BURST, at + Vector3.UP * 0.05, int(COUNT[8] * float(look_of(String(e.school)).get("count", 1.0))))
 		b["end"] = float(LIFE[8])
 		(b.mat as ShaderMaterial).set_shader_parameter(&"radius", 1.1)
+		SpellBody.dress(b, look_of(String(e.school)), {aim = Vector3.ZERO, radius = 1.1, floor_y = -0.06}, _rand)
+		b["end"] = SpellBody.SHARD_S + 0.1
 		_leave(String(e.school), at, Vector3.UP, 0.8)
 	staged.emit(String(e.school), "rune" if int(e.form) == 4 else "ward", "spring", at)
 
@@ -171,7 +187,8 @@ func end(id: int) -> void:
 	if e.is_empty() or (float(e.end) >= 0.0 and float(e.end) - float(e.t) < 0.5):
 		return
 	e["end"] = float(e.t) + 0.5
-	(e.mat as ShaderMaterial).set_shader_parameter(&"life", e.end)
+	for mt: ShaderMaterial in e.mats:
+		mt.set_shader_parameter(&"life", e.end)
 	staged.emit(String(e.school), String(FORMS.find_key(int(e.form))), "end", (e.node as Node3D).position)
 
 
@@ -293,7 +310,7 @@ func _spawn(school: String, form: int, at: Vector3, count: int, tiles: Array = [
 	mi.custom_aabb = AABB(Vector3(-32, -8, -32), Vector3(64, 24, 64))
 	mi.position = at
 	add_child(mi)
-	var e := {id = _next, form = form, school = school, node = mi, mat = m, t = 0.0, end = -1.0, light = null}
+	var e := {id = _next, form = form, school = school, node = mi, mat = m, mats = [m], t = 0.0, end = -1.0, light = null}
 	_next += 1
 	var li: Array = look.get("light", ["#ffffff", 0.0, 4.0])
 	if form != RESIDUE and float(li[1]) > 0.0:
@@ -422,7 +439,8 @@ func _process(dt: float) -> void:
 			continue
 		var t := float(e.t) + dt
 		e["t"] = t
-		(e.mat as ShaderMaterial).set_shader_parameter(&"t", t)
+		for mt: ShaderMaterial in e.mats:
+			mt.set_shader_parameter(&"t", t)
 		var f: Variant = e.get("follow", null)
 		if f is Node3D and is_instance_valid(f):
 			(e.node as Node3D).position = (f as Node3D).global_position
@@ -450,14 +468,15 @@ func _shine(e: Dictionary, t: float) -> void:
 			k = exp(-t * 4.5)
 			o.position = (e.get("aim", Vector3.ZERO) as Vector3) + Vector3.UP * 0.25
 		1:
-			var fl := end_t - float(LIFE[1])
+			var fl := float(e.fly)
 			o.position = (e.aim as Vector3) * clampf(t / maxf(fl, 0.01), 0.0, 1.0) + (e.normal as Vector3) * 0.2
 			k = 0.55 if t < fl else 1.25 * exp(-(t - fl) * 5.0)
 		2:
 			o.position = (e.aim as Vector3) * clampf(t * 2.2, 0.1, 0.7)
 			k = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.35, 0.95, t))
 		3:
-			var fl3 := end_t - float(LIFE[3])
+			var fl3 := float(e.fly)
+			end_t = fl3 + float(LIFE[3])
 			o.position = (e.aim as Vector3) * clampf(t / maxf(fl3, 0.01), 0.0, 1.0) + Vector3.UP * 0.5
 			k = 0.8 * (1.0 - smoothstep(fl3, end_t, t))
 		4:

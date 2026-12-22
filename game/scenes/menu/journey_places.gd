@@ -85,4 +85,4 @@ static func region_on() -> bool:
 		for m: Dictionary in s.get_script_method_list():
 			if String(m["name"]) == "region_on":
 				return bool(s.call(&"region_on"))
-	return OS.get_environment("REALM_REGION") == "1"
+	return DataRoot.country_on()

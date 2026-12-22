@@ -120,6 +120,10 @@ var _site_room := ""
 var _site_room_t := 0.0
 var _dark_dread_override := false
 var _last_near_hearth := false
+var _look_key := ""                  # cloud L looks: the region biome blend last applied to the sky
+var _look_t := 0.0
+var _weather_carry: RegionWeatherCarry = null   # cloud L fauna: weather continuity across region biome borders
+var _carry_ms := -1
 var _last_deed := "burn_granary"
 var _ready_done := false
 var _load_timings := {}   # b-load: _ready part -> ms (tools/visual_audit/load_phases.gd prints it)
@@ -902,7 +906,17 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "error": "session unavailable"}
 	weather_sim = session.weather_sim
 	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
-	var snap := session.sync_weather_to_world(target_biome, -1, true)
+	var rlook: RegionBiomeLook = world.region.look if (not _in_dungeon and world != null and world.region != null) else null
+	var look_at := player_actor.global_position if (player_actor != null and is_instance_valid(player_actor)) else Vector3.ZERO
+	var weather_biome := target_biome
+	if rlook != null:                      # cloud L looks: the region's biome where this viewer stands
+		target_biome = rlook.biome_at(look_at)
+		_look_key = rlook.viewer_key(look_at)
+		weather_biome = _carry_weather_biome(rlook, look_at, target_biome)
+	var snap := session.sync_weather_to_world(weather_biome, -1, true)
+	if rlook != null:
+		snap = rlook.tint_snapshot(snap, look_at)
+		snap["tint_fade_s"] = _weather_carry.fade_s()
 	weather_sim = session.weather_sim
 
 	var center := Vector3.ZERO
@@ -954,6 +968,24 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		"calendar_extra": cal_extra,
 		"soundscape_state": ac_state,
 	}
+
+
+## Cloud L fauna (docs/cloud/l/FAUNA.md section 6): the biome the weather sim follows for this viewer. The front
+## carries on over a border when the new biome has odds for it, else holds a while; never re-rolled on the seam.
+func _carry_weather_biome(rlook: RegionBiomeLook, at: Vector3, dominant: String) -> String:
+	if _weather_carry == null:
+		_weather_carry = RegionWeatherCarry.new()
+	var now := Time.get_ticks_msec()
+	var dt := float(now - _carry_ms) / 1000.0 if _carry_ms >= 0 else 0.0
+	_carry_ms = now
+	var ws := session.weather_sim
+	var allowed := func(b: String, st: String) -> bool:
+		return ws == null or int((ws.get_biome_seasonal_profile(b, ws.season_index)["state_weights_bps"] as Dictionary).get(st, 0)) > 0
+	var dec := _weather_carry.decide(dominant, float(rlook.weights_at(at).get(dominant, 1.0)), ws.weather_state if ws != null else "", allowed, dt)
+	var wb := String(dec["biome"])
+	if ws != null and not bool(dec["resync"]) and ws.biome_id != wb and not ws.surface_precipitation_blocked:
+		ws.set_biome(wb, false)            # the front carries on into the new biome; its odds take the next turn
+	return wb
 
 
 ## Switches live valley weather (`auto` or any of the 9 canonical states) across WeatherClimateSim, AtmosphereRig & CalendarHud.
@@ -1668,6 +1700,7 @@ func _process(dt: float) -> void:
 	if _in_dungeon:
 		site_dungeon_room_tick(dt)
 		site_dungeon_trap_tick()
+	_dungeon_ahead_tick(dt)
 	_sync_form_vfx(dt)
 	if player_actor != null and is_instance_valid(player_actor):
 		var sst: Dictionary = session.swim.state_of(local_slot)
@@ -1702,6 +1735,11 @@ func _process(dt: float) -> void:
 					true
 				)
 	world.pump_streamer(1, 2000)
+	_look_t += dt
+	if _look_t > 2.0 and not _in_dungeon and world.region != null and world.region.look != null and player_actor != null and is_instance_valid(player_actor):
+		_look_t = 0.0                      # cloud L looks: re-apply sky, weather and sound when the biome blend moves
+		if world.region.look.viewer_key(player_actor.global_position) != _look_key or (_weather_carry != null and _weather_carry.pending != ""):
+			apply_live_weather_to_scene()
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
@@ -2298,13 +2336,8 @@ func action_toggle_dungeon(restoring := false) -> void:
 		apply_live_weather_to_scene()
 		LoadTrace.add("enter.weather", lt)
 		lt = Time.get_ticks_usec()
-		_refresh_orchestrator_context()
-		LoadTrace.add("enter.context", lt)
-		lt = Time.get_ticks_usec()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
-		LoadTrace.add("enter.music", lt)
+		_pages_and_music(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, "valley_dungeon_enter")
+		LoadTrace.add("enter.pages", lt)
 		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
@@ -2331,14 +2364,29 @@ func action_toggle_dungeon(restoring := false) -> void:
 			caption_strip.set_dark_override(false, false)
 		apply_site_mood(false)
 		apply_live_weather_to_scene()
-		_refresh_orchestrator_context()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
+		_pages_and_music(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, "valley_dungeon_exit")
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+
+
+## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
+## after the one that carries him through the door. Headless they are done when this returns.
+func _pages_and_music(mood: StringName, why: String) -> void:
+	var here := _in_dungeon
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	_refresh_orchestrator_context()
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	if hud_orchestrator != null:
+		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+		hud_orchestrator.set_music_mood(mood, 0.0 if is_automated_mode() else 1.2, why, false)
 
 
 # ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
@@ -2401,6 +2449,33 @@ func _site_burn_tick(slot: int) -> void:
 	player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - 7.0)
 	spell_form_vfx().play("heat", "touch", player_actor.global_position + Vector3(0.0, 0.6, 0.0), player_actor.global_position, {scale = 1.2})
 	_hud_last_sig = ""
+
+
+## A dungeon's first level is built on a worker long before he is at its mouth: from MOUTH_AHEAD_M off (a horse at a run
+## needs some 15 s for it). Twice a second. Inside, ValleySiteDungeons.prefetch_links does the same for the stairs.
+const MOUTH_AHEAD_M := 180.0
+var _ahead_t := 0.0
+
+
+func _dungeon_ahead_tick(dt: float) -> void:
+	_ahead_t -= dt
+	if _ahead_t > 0.0 or world == null or world.region == null or player_actor == null:
+		return
+	_ahead_t = 0.5
+	var pos := player_actor.global_position
+	if ValleyWorld.in_dungeon(pos):
+		return                                    # below, the stairs see to it (prefetch_links in the trap tick)
+	var best := -1
+	var bd := MOUTH_AHEAD_M
+	for e: Dictionary in SettlementEntrances.entrances_of(self):
+		var d := Vector2(pos.x, pos.z).distance_to(e["mouth"] as Vector2)
+		if d < bd and int(e.get("slot", 0)) > 0:
+			bd = d
+			best = int(e["slot"])
+	if best > 0:
+		world.prefetch_site_dungeon(best)
+	if world.site_dungeons != null:
+		world.site_dungeons.keep_only(best)
 
 
 ## Springs the trap whose plate the player treads on: marked sprung for everyone over the bus, then its hurt, its look
@@ -3010,6 +3085,8 @@ func action_context_interact() -> void:
 		return
 	if not _in_dungeon and SettlementEntrances.interact(self, pos):  # B1: a dungeon entrance's mouth (region on only)
 		return
+	if not _in_dungeon and PoiHooks.interact(self, pos):  # cloud L pois: a place's chest, clue or person (region on only)
+		return
 	var tavern_w := FlagonDoor.of(self).rest_point(world.world_pos(Vector3(world.anchors.tavern_door)))  # WS2: on the Flagon's door
 	# The smithy's work is at the forge (world.smithy_pos), not the old green anchor mid-square (prod-ui).
 	var smithy_w: Vector3 = world.smithy_pos if world.smithy_pos != Vector3.ZERO else world.world_pos(Vector3(world.anchors.smithy_yard))
@@ -3485,6 +3562,7 @@ func _active_combat_profile() -> String:
 	return CombatProfiles.view_profile(player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp")
 
 
+var _reload_s := 0.0             # ... and how long winding it takes
 var _reload_t := 0.0             # s until the crossbow in hand is wound again
 
 
@@ -3606,6 +3684,11 @@ func fight_profile(_slot: int) -> String:
 	return _active_combat_profile()
 
 
+## The weapon in hand as CombatProfiles knows it: its archetype, and which weapon of that kind (held_key).
+func fight_weapon_key(_slot: int) -> String:
+	return CombatProfiles.held_key(_active_archetype(), String(weapon_loadout.get_active_moveset().get("weapon_id", "")) if weapon_loadout != null else "")
+
+
 func fight_archetype(_slot: int) -> String:
 	return _active_archetype()
 
@@ -3699,6 +3782,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
 	_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
+	_reload_s = _reload_t
 	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
 	# little way out along that sight line (the bow in the view is drawn small and near).
 	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -4133,11 +4217,11 @@ func _tick_live_combat(dt: float) -> void:
 	var view: StringName = player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp"
 	# One FSM, tuned per weapon and per view from data/combat/profiles.json (a change waits for the swing to end).
 	if fsm != null and CombatProfiles.has_archetype(active_arch):
-		CombatProfiles.bind(fsm, active_arch, view)
+		CombatProfiles.bind(fsm, fight_weapon_key(local_slot), view)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
-	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
+	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, fight_weapon_key(local_slot), prof, dt, _combat_sys_accum)
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
@@ -4152,6 +4236,8 @@ func _tick_live_combat(dt: float) -> void:
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
 	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	if player_actor.anim != null:
+		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
@@ -4363,7 +4449,15 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 	var near := 5.0
 	for row: Dictionary in rows:
 		var foe: Variant = row.get("node", null)
-		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+		if String(row.get("state", "")) != "windup":
+			continue
+		if String(row.get("swing", "")) != "":           # the barrow's bones and goblins: no body of their own
+			var gap := (row.get("feet", row.get("point", Vector3.INF)) as Vector3).distance_to(player_actor.global_position)
+			if gap < near:
+				near = gap
+				theirs = CombatRules.guard_side(StringName(String(row["swing"])))
+			continue
+		if not (foe is RigActor) or not is_instance_valid(foe):
 			continue
 		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
 		if d < near and (foe as RigActor).fsm.is_attack():

@@ -1,144 +1,144 @@
 gpu: AMD Radeon RX 9070 XT | 1.4.359 | renderer forward_plus
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/01_title_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/01_title_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/01_title_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/01_title_2560x1080.png
 quality as the game starts: Medium
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x00_first_frame_as_played_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x00_first_frame_as_played_1920x1080.png
 quality for the sheet: High
 placed hero (0.0, 3.4, 2.0) cam (0.5, 5.3, 4.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02a_pause_column_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02b_pause_settings_graphics_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02c_pause_settings_audio_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02d_pause_settings_controls_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02e_pause_settings_gameplay_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02a_pause_column_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02b_pause_settings_graphics_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02c_pause_settings_audio_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02d_pause_settings_controls_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02e_pause_settings_gameplay_1920x1080.png
 placed hero (13.6, 3.3, -0.4) cam (11.3, 5.2, 1.0) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/03_hud_caption_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/03_hud_caption_1920x1080.png
 placed hero (6.0, 3.4, -0.4) cam (3.4, 5.3, 0.2) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04a_turnaround_front_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04c_turnaround_left_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04b_turnaround_back_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04d_turnaround_right_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05a_sword_shield_idle_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05b_sword_shield_block_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06a_poses_dane_axe_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06b_poses_warhammer_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06c_poses_spear_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06d_poses_bow_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06e_poses_staff_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04a_turnaround_front_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04c_turnaround_left_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04b_turnaround_back_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04d_turnaround_right_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05a_sword_shield_idle_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05b_sword_shield_block_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06a_poses_dane_axe_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06b_poses_warhammer_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06c_poses_spear_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06d_poses_bow_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06e_poses_staff_1920x1080.png
 placed hero (6.0, 3.4, -0.4) cam (3.4, 5.3, 0.2) view tp
 placed hero (0.0, 3.4, 7.0) cam (0.5, 5.3, 9.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/07_belorgard_square_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/07_belorgard_square_1920x1080.png
 placed hero (-8.0, 3.3, -9.900001) cam (-5.5, 4.9, -8.7) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/08_cottage_flagon_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/08_cottage_flagon_1920x1080.png
 placed hero (-40.0, 2.4, 3.0) cam (-37.4, 4.3, 2.2) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/09_highroad_bridge_mill_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/09_highroad_bridge_mill_1920x1080.png
 placed hero (68.3, 2.9, 104.0) cam (65.9, 4.8, 102.9) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/10_deepwood_shrine_tower_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/10_deepwood_shrine_tower_1920x1080.png
 placed hero (-36.0, 20.6, 166.0) cam (-34.5, 22.5, 163.8) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11a_combat_windup_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11b_combat_block_spark_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11a_combat_windup_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11b_combat_block_spark_1920x1080.png
 combat: enemy state at end recover, parry event {  }
 combat: player vitals <RefCounted#-9223371305384928570>
 placed hero (0.0, 3.4, 7.0) cam (0.5, 5.3, 9.6) view tp
 shot 12 at (1920, 1080): draw calls 458, fps 130
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/12_safe_zone_perf_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/12_safe_zone_perf_1920x1080.png
 placed hero (0.0, 3.4, 2.0) cam (0.5, 5.3, 4.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02a_pause_column_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02b_pause_settings_graphics_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02c_pause_settings_audio_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02d_pause_settings_controls_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02e_pause_settings_gameplay_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02a_pause_column_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02b_pause_settings_graphics_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02c_pause_settings_audio_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02d_pause_settings_controls_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02e_pause_settings_gameplay_2560x1080.png
 placed hero (13.6, 3.3, -0.4) cam (11.3, 5.2, 1.0) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/03_hud_caption_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/03_hud_caption_2560x1080.png
 placed hero (6.0, 3.4, -0.4) cam (3.4, 5.3, 0.2) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04a_turnaround_front_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04c_turnaround_left_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04b_turnaround_back_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04d_turnaround_right_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05a_sword_shield_idle_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05b_sword_shield_block_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06a_poses_dane_axe_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06b_poses_warhammer_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06c_poses_spear_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06d_poses_bow_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06e_poses_staff_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04a_turnaround_front_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04c_turnaround_left_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04b_turnaround_back_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/04d_turnaround_right_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05a_sword_shield_idle_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/05b_sword_shield_block_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06a_poses_dane_axe_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06b_poses_warhammer_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06c_poses_spear_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06d_poses_bow_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/06e_poses_staff_2560x1080.png
 placed hero (6.0, 3.4, -0.4) cam (3.4, 5.3, 0.2) view tp
 placed hero (0.0, 3.4, 7.0) cam (0.5, 5.3, 9.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/07_belorgard_square_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/07_belorgard_square_2560x1080.png
 placed hero (-8.0, 3.3, -9.900001) cam (-5.5, 4.9, -8.7) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/08_cottage_flagon_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/08_cottage_flagon_2560x1080.png
 placed hero (-40.0, 2.4, 3.0) cam (-37.4, 4.3, 2.2) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/09_highroad_bridge_mill_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/09_highroad_bridge_mill_2560x1080.png
 placed hero (68.3, 2.9, 104.0) cam (65.9, 4.8, 102.9) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/10_deepwood_shrine_tower_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/10_deepwood_shrine_tower_2560x1080.png
 placed hero (-36.0, 20.6, 166.0) cam (-34.5, 22.5, 163.8) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11a_combat_windup_2560x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11b_combat_block_spark_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11a_combat_windup_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/11b_combat_block_spark_2560x1080.png
 combat: enemy state at end recover, parry event {  }
 combat: player vitals <RefCounted#-9223371305384928570>
 placed hero (0.0, 3.4, 7.0) cam (0.5, 5.3, 9.6) view tp
 shot 12 at (2560, 1080): draw calls 419, fps 127
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/12_safe_zone_perf_2560x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/12_safe_zone_perf_2560x1080.png
 placed hero (0.0, 3.4, 2.0) cam (0.5, 5.3, 4.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02a_pause_column_1280x720.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02b_pause_settings_graphics_1280x720.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02c_pause_settings_audio_1280x720.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02d_pause_settings_controls_1280x720.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02e_pause_settings_gameplay_1280x720.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02a_pause_column_1280x720.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02b_pause_settings_graphics_1280x720.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02c_pause_settings_audio_1280x720.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02d_pause_settings_controls_1280x720.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/02e_pause_settings_gameplay_1280x720.png
 placed hero (13.6, 3.3, -0.4) cam (11.3, 5.2, 1.0) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/03_hud_caption_1280x720.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/03_hud_caption_1280x720.png
 placed hero (0.0, 3.4, 7.0) cam (0.5, 5.3, 9.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_journal_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_inventory_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_map_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_market_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_crafting_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_chronicle_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_character_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_companions_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_council_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_crime_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x20_codex_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x21_notice_board_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x22_atlas_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x23_waystone_1920x1080.png
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x24_station_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_journal_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_inventory_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_map_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_market_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_crafting_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_chronicle_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_character_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_companions_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_council_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x10_hub_crime_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x20_codex_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x21_notice_board_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x22_atlas_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x23_waystone_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x24_station_1920x1080.png
 extra x24_station -> { "ok": false, "error": "unknown_station:smithy" }
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x25_road_encounter_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x25_road_encounter_1920x1080.png
 extra x25_road_encounter -> { "ok": true, "encounter_id": "salt_caravan", "slot_id": 0, "title": "Salt-Merchant Caravan", "audio_receipt": { "ok": true, "mode": &"ui", "cue": &"ui_panel_op
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x26_wilderness_site_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x26_wilderness_site_1920x1080.png
 extra x26_wilderness_site -> { "ok": true, "site_id": "herbalist_glade", "slot_id": 0, "title": "Moonwort Herbalist Glade", "audio_receipt": { "ok": true, "mode": &"ui", "cue": &"ui_panel_o
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x30_first_person_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x30_first_person_1920x1080.png
 placed hero (-88.4, -2.7, 22.5) cam (-86.0, -1.1, 21.4) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_watermill_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_watermill_1920x1080.png
 placed hero (74.0, 2.8, -5.0) cam (71.4, 4.4, -4.4) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_wayside_shrine_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_wayside_shrine_1920x1080.png
 placed hero (-38.7, 20.6, 158.4) cam (-38.5, 22.2, 155.7) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_watchtower_crag_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_watchtower_crag_1920x1080.png
 placed hero (98.2, 4.5, 15.8) cam (95.5, 6.1, 15.8) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_farmland_barn_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_farmland_barn_1920x1080.png
 placed hero (10.9, 10.8, -134.0) cam (11.1, 12.4, -131.4) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_old_quarry_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_old_quarry_1920x1080.png
 placed hero (126.7, 10.1, 141.6) cam (124.6, 11.7, 139.9) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_standing_stones_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_standing_stones_1920x1080.png
 placed hero (-12.5, 4.6, 121.8) cam (-12.7, 6.2, 119.1) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_sunken_barrow_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_sunken_barrow_1920x1080.png
 placed hero (-75.9, -2.7, -157.4) cam (-74.4, -1.1, -155.2) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_waterfall_cascade_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_waterfall_cascade_1920x1080.png
 placed hero (122.8, 6.1, 43.3) cam (120.1, 7.7, 42.9) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_wheat_terraces_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_wheat_terraces_1920x1080.png
 placed hero (17.7, 3.1, -16.5) cam (16.1, 4.7, -14.3) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_granary_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_granary_1920x1080.png
 placed hero (10.7, 3.3, 7.8) cam (8.3, 5.0, 6.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_smithy_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x40_landmark_smithy_1920x1080.png
 placed hero (40.9, 2.8, -6.8) cam (40.7, 4.5, -6.3) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_040m_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_040m_1920x1080.png
 placed hero (85.0, 3.3, -9.2) cam (82.4, 5.1, -8.5) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_085m_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_085m_1920x1080.png
 placed hero (130.0, 7.2, -11.5) cam (127.4, 8.900001, -10.8) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_130m_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_130m_1920x1080.png
 placed hero (175.0, 8.8, -13.7) cam (172.4, 10.6, -13.0) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_175m_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_175m_1920x1080.png
 placed hero (220.0, 8.7, -16.0) cam (217.4, 10.5, -15.3) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_220m_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x50_highroad_220m_1920x1080.png
 placed hero (0.0, 3.4, 7.0) cam (0.5, 5.3, 9.6) view tp
-saved C:/Users/Aaron/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x60_square_midnight_1920x1080.png
+saved C:/Users/<user>/AppData/Local/Temp/realm_claude/phase0/baseline_raw/x60_square_midnight_1920x1080.png

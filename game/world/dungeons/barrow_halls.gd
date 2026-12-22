@@ -2,18 +2,22 @@ class_name BarrowHalls
 extends RefCounted
 ## P3 combat-feel round five: the Hollowbone Barrow's halls, big enough to fight in.
 ##
-## DungeonGrammar lays a barrow of 3.5 m rooms: too small for a pack, a hero and a camera. `plan_for` takes the same
-## seeded plan and spreads it: the goblins' warren and the spider's hollow become 9 m chambers with 4.2 m of headroom,
-## the crypt 5.5 m wide, the rest 4.7 m, with the same rooms, doors, stairs and passages in the same places relative
-## to one another. The lairs are dressed here (cover, bones and webs along the walls, the floor left open), the warren
+## DungeonGrammar lays a barrow of 3.5 m rooms and 1.6 m passages: too small for a pack, a hero and a camera. `plan_for`
+## takes the same seeded plan and spreads it to the sizes of DungeonSpace (docs/prod/dungeons/SPACE.md): the lairs are
+## 10.5 m chambers, the crypt 10 m wide, the rest 9 m, the passages 3.25 m with 2.25 m doors, with the same rooms,
+## doors, stairs and passages in the same places relative to one another. The lairs are dressed here (cover, bones and webs along the walls, the floor left open), the warren
 ## gets side burrows its goblins come out of, and each lair has its own pools of light (`plan.lair_lights`).
 ## Pure data and seeded (RealmRng through DungeonGrammar); safe on a worker thread.
 
-const LAIR_HALF := 72                # 9 m square
+const LAIR_HALF := 84                # 10.5 m square
 const LAIR_HEAD := 68                # 4.25 m
-const HERO_HALF := 44
-const ROOM_HALF := 38
-const GAP := 36                      # wall to wall between neighbouring rooms of full width
+const HERO_HALF := 80
+const ROOM_HALF := 72
+const ROOM_HEAD := 60
+const WAY_W := 52                    # passages and stairs, 3.25 m
+const WAY_H := 52
+const GATE_W := 36
+const GAP := 60                      # wall to wall between neighbouring rooms of full width
 const MARGIN := 44
 const BURROW_W := 22                 # 1.4 m wide, 2.4 m high, 1.5 m deep
 const BURROW_H := 38
@@ -70,13 +74,16 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 			r.ceiling_style = &"rock"
 			r.floor_style = &"dirt"
 			r.wall_style = &"cobble"
+		elif rid != &"hero_room" and str(r.kind) != "alcove":
+			top = maxi(top, int(r.floor_y) + ROOM_HEAD)
+			r.ceiling_h = top - int(r.floor_y)
 		r.lo = Vector3i(at_x[lo_g.x] - h, r.lo.y, at_z[lo_g.y] - h)
 		r.hi = Vector3i(at_x[hi_g.x] + h, top, at_z[hi_g.y] + h)
 
 	# The alcove keeps its size and slides with its host's wall.
 	for rid: StringName in plan.rooms:
 		var r: Dictionary = plan.rooms[rid]
-		if r.kind != &"alcove":
+		if str(r.kind) != "alcove":
 			continue
 		var host: Dictionary = plan.rooms[r.host]
 		var d: Vector2i = r.dir
@@ -84,27 +91,27 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 		var deep := Vector3i(22, 44, 28) if d.x != 0 else Vector3i(28, 44, 22)
 		var lo := Vector3i(mid.x - 14, r.lo.y, mid.y - 14)
 		if d.x != 0:
-			lo.x = host.hi.x if d.x > 0 else host.lo.x - 22
+			lo.x = (host.hi as Vector3i).x if d.x > 0 else (host.lo as Vector3i).x - 22
 		else:
-			lo.z = host.hi.z if d.y > 0 else host.lo.z - 22
+			lo.z = (host.hi as Vector3i).z if d.y > 0 else (host.lo as Vector3i).z - 22
 		r.lo = lo
 		r.hi = lo + deep
 		r.exits = [Vector3i(lo.x + deep.x / 2, r.floor_y, lo.z + deep.z / 2)]
 		# Round nine: the barrow's stone, its host's walls (the grammar's ashlar is big flat blocks of one shade: a hand
 		# off the lens, in his own view, it read as grey placeholder panels with black lines).
-		r.wall_style = host.get("wall_style", &"cobble") if host.get("wall_style", &"ashlar") != &"ashlar" else &"cobble"
+		r.wall_style = host.get("wall_style", &"cobble") if str(host.get("wall_style", &"ashlar")) != "ashlar" else &"cobble"
 
-	# Passages run between the same two walls; their width and their offset from the cell's centre line stay.
+	# Passages run between the same two walls, about the same centre line, as wide as a main way must be.
 	var mid_shift := {}
 	for c: Dictionary in plan.corridors:
 		var along_x := int(c.axis) == 0
 		var a: Dictionary = plan.rooms[c.from]
 		var b: Dictionary = plan.rooms[c.to]
-		if (along_x and a.lo.x > b.lo.x) or (not along_x and a.lo.z > b.lo.z):
+		if (along_x and (a.lo as Vector3i).x > (b.lo as Vector3i).x) or (not along_x and (a.lo as Vector3i).z > (b.lo as Vector3i).z):
 			var t := a
 			a = b
 			b = t
-		var old_mid := Vector3i((c.lo.x + c.hi.x) / 2, 0, (c.lo.z + c.hi.z) / 2)
+		var old_mid := Vector3i(((c.lo as Vector3i).x + (c.hi as Vector3i).x) / 2, 0, ((c.lo as Vector3i).z + (c.hi as Vector3i).z) / 2)
 		var lo: Vector3i = c.lo
 		var hi: Vector3i = c.hi
 		if along_x:
@@ -115,30 +122,41 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 			var dx := at_x[_cell_of(old_mid.x)] - _old_centre(old_mid.x)
 			lo = Vector3i(lo.x + dx, lo.y, a.hi.z)
 			hi = Vector3i(hi.x + dx, hi.y, b.lo.z)
+		if along_x:
+			lo.z = (lo.z + hi.z) / 2 - WAY_W / 2
+			hi.z = lo.z + WAY_W
+		else:
+			lo.x = (lo.x + hi.x) / 2 - WAY_W / 2
+			hi.x = lo.x + WAY_W
+		hi.y = maxi(int(c.from_y), int(c.to_y)) + WAY_H
 		c.lo = lo
 		c.hi = hi
 		mid_shift[c.id] = Vector3i((lo.x + hi.x) / 2, 0, (lo.z + hi.z) / 2) - old_mid
 	for dr: Dictionary in plan.doors:
 		dr.base = (dr.base as Vector3i) + (mid_shift[dr.corridor_id] as Vector3i)
+		dr.w = GATE_W
 	for st: Dictionary in plan.stair_links:
 		for c: Dictionary in plan.corridors:
-			if c.id == st.corridor_id:
+			if str(c.id) == str(st.corridor_id):
 				st.corr_lo = c.lo
 				st.corr_hi = c.hi
+				st.width = WAY_W
+				st.ceiling_y = c.hi.y
+				st.min_headroom = int(c.hi.y) - int(st.y_hi)
 
 	# Where passages and the alcove open into each room.
 	for rid: StringName in plan.rooms:
 		var r: Dictionary = plan.rooms[rid]
-		if r.kind == &"alcove":
+		if str(r.kind) == "alcove":
 			continue
 		var was: Dictionary = old_rooms[rid]
 		var ex_out: Array = []
 		for e: Vector3i in was.exits:
 			var p := Vector3i(at_x[_cell_of(e.x)] + e.x - _old_centre(e.x), e.y, at_z[_cell_of(e.z)] + e.z - _old_centre(e.z))
-			if e.x == was.lo.x or e.x == was.hi.x:
-				p.x = r.lo.x if e.x == was.lo.x else r.hi.x
-			elif e.z == was.lo.z or e.z == was.hi.z:
-				p.z = r.lo.z if e.z == was.lo.z else r.hi.z
+			if e.x == (was.lo as Vector3i).x or e.x == (was.hi as Vector3i).x:
+				p.x = (r.lo as Vector3i).x if e.x == (was.lo as Vector3i).x else (r.hi as Vector3i).x
+			elif e.z == (was.lo as Vector3i).z or e.z == (was.hi as Vector3i).z:
+				p.z = (r.lo as Vector3i).z if e.z == (was.lo as Vector3i).z else (r.hi as Vector3i).z
 			ex_out.append(p)
 		r.exits = ex_out
 
@@ -159,7 +177,7 @@ static func widen(plan: DungeonGrammar.Plan, seed_v: int, roster: Array = []) ->
 static func _choose_lairs(plan: DungeonGrammar.Plan, seed_v: int) -> Dictionary:
 	var free: Array = []
 	for rid: StringName in plan.rooms:
-		if not (plan.rooms[rid].kind in [&"hero_room", &"vestibule", &"alcove"]):
+		if not (str(plan.rooms[rid].kind) in ["hero_room", "vestibule", "alcove"]):
 			free.append(rid)
 	free.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
 	var out := {}
@@ -184,7 +202,7 @@ static func _plan_burrows(plan: DungeonGrammar.Plan) -> void:
 	var r: Dictionary = plan.rooms[plan.lairs["goblin_tribe"]]
 	var mid := _mid(r)
 	var fy: int = r.floor_y
-	for off: int in [-44, 44, 0]:
+	for off: int in [-54, 54, 0]:
 		for side in 4:
 			if plan.burrows.size() >= BURROWS:
 				return
@@ -193,16 +211,16 @@ static func _plan_burrows(plan: DungeonGrammar.Plan) -> void:
 			var lo: Vector3i
 			var hi: Vector3i
 			if n.x != 0:
-				lo = Vector3i(r.hi.x if n.x > 0 else r.lo.x - BURROW_D, fy, mid.y + lat - BURROW_W / 2)
+				lo = Vector3i((r.hi as Vector3i).x if n.x > 0 else (r.lo as Vector3i).x - BURROW_D, fy, mid.y + lat - BURROW_W / 2)
 				hi = lo + Vector3i(BURROW_D, BURROW_H, BURROW_W)
 			else:
-				lo = Vector3i(mid.x + lat - BURROW_W / 2, fy, r.hi.z if n.z > 0 else r.lo.z - BURROW_D)
+				lo = Vector3i(mid.x + lat - BURROW_W / 2, fy, (r.hi as Vector3i).z if n.z > 0 else (r.lo as Vector3i).z - BURROW_D)
 				hi = lo + Vector3i(BURROW_W, BURROW_H, BURROW_D)
 			if lo.x < 8 or lo.z < 8 or hi.x > plan.size.x - 8 or hi.z > plan.size.z - 8:
 				continue
 			var clear := true
-			for o: Variant in plan.rooms.values() + plan.corridors:
-				if o != r and lo.x - 5 < o.hi.x and hi.x + 5 > o.lo.x and lo.z - 5 < o.hi.z and hi.z + 5 > o.lo.z:
+			for o: Dictionary in plan.rooms.values() + plan.corridors:
+				if o != r and lo.x - 5 < (o.hi as Vector3i).x and hi.x + 5 > (o.lo as Vector3i).x and lo.z - 5 < (o.hi as Vector3i).z and hi.z + 5 > (o.lo as Vector3i).z:
 					clear = false
 					break
 			if not clear:
@@ -214,10 +232,10 @@ static func _plan_burrows(plan: DungeonGrammar.Plan) -> void:
 # ------------------------------------------------------------------ dressing (called by DungeonGrammar.build)
 
 static func furnish(b: DungeonBuilder, k: BedroomKit, plan: DungeonGrammar.Plan, r: Dictionary) -> bool:
-	if r.id == plan.lairs.get("goblin_tribe", &""):
+	if str(r.id) == str(plan.lairs.get("goblin_tribe", &"")):
 		_warren(b, k, plan, r)
 		return true
-	if r.id == plan.lairs.get("giant_spider", &""):
+	if str(r.id) == str(plan.lairs.get("giant_spider", &"")):
 		_web_hollow(b, k, plan, r)
 		return true
 	return false
@@ -328,7 +346,7 @@ static func _corners(lo: Vector3i, hi: Vector3i) -> Array:
 
 
 static func _mid(r: Dictionary) -> Vector2i:
-	return Vector2i((r.lo.x + r.hi.x) / 2, (r.lo.z + r.hi.z) / 2)
+	return Vector2i(((r.lo as Vector3i).x + (r.hi as Vector3i).x) / 2, ((r.lo as Vector3i).z + (r.hi as Vector3i).z) / 2)
 
 
 static func _centres(half: Array[int]) -> Array[int]:

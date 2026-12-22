@@ -2,10 +2,11 @@
   python peek.py const <hexaddr> [<hexaddr> ...]       -> float32 / float64 / int32 at each address
   python peek.py dis <hexstart> <hexend>                -> disassembly (Intel syntax)
 """
+import os
 import sys, struct, pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 
-pe = pefile.PE(r'C:\Users\Aaron\Documents\GitHub\RealmGDX\reference\engine\godot.windows.editor.x86_64.exe', fast_load=True)
+pe = pefile.PE(os.path.expanduser(r'~\Documents\GitHub\RealmGDX\reference\engine\godot.windows.editor.x86_64.exe'), fast_load=True)
 B = pe.OPTIONAL_HEADER.ImageBase
 
 

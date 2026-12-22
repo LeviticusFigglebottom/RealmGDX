@@ -487,81 +487,82 @@ static func _encode_safe(v: Variant, tag: bool, depth: int, err: Array) -> Varia
 	if depth > 128:
 		err.append("JSON nesting depth exceeded")
 		return null
-	match typeof(v):
-		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
-			return v
-		TYPE_STRING_NAME:
-			return String(v)
-		TYPE_INT:
-			if not tag and v >= -MAX_JSON_SAFE_INT and v <= MAX_JSON_SAFE_INT:
-				return v
-			return {I64_TAG: to_hex64(v)}
-		TYPE_FLOAT:
-			if not is_finite(v):
-				err.append("NaN/Inf is not allowed in a save payload")
+	var which: int = typeof(v)
+	if which == TYPE_NIL or which == TYPE_BOOL or which == TYPE_STRING:
+		return v
+	elif which == TYPE_STRING_NAME:
+		return String(v)
+	elif which == TYPE_INT:
+		var iv: int = v
+		if not tag and iv >= -MAX_JSON_SAFE_INT and iv <= MAX_JSON_SAFE_INT:
+			return iv
+		return {I64_TAG: to_hex64(v)}
+	elif which == TYPE_FLOAT:
+		if not is_finite(v):
+			err.append("NaN/Inf is not allowed in a save payload")
+			return null
+		return v
+	elif which == TYPE_DICTIONARY:
+		var d: Dictionary = v
+		if d.has(HELD) and d[HELD] is Held:
+			var held: Held = d[HELD]
+			var out_h: Variant = _encode_safe(held.value, held.tag, depth, err)
+			if not err.is_empty():
 				return null
-			return v
-		TYPE_DICTIONARY:
-			var d: Dictionary = v
-			if d.has(HELD) and d[HELD] is Held:
-				var held: Held = d[HELD]
-				var out_h: Variant = _encode_safe(held.value, held.tag, depth, err)
-				if not err.is_empty():
+			for k0: Variant in d:                 # what was put into it afterwards
+				if String(k0) != HELD:
+					out_h[String(k0)] = _encode_safe(d[k0], tag, depth + 1, err)
+			return out_h
+		var keys: Array[String] = []
+		var names := false
+		for k: Variant in d:
+			if k is String:
+				keys.append(k)
+			elif k is StringName:
+				names = true
+				keys.append(String(k))
+			else:
+				err.append("object keys must be strings (got %s)" % type_string(typeof(k)))
+				return null
+		keys.sort()
+		if names:
+			for i in range(1, keys.size()):
+				if keys[i] == keys[i - 1]:
+					err.append("duplicate stringified object key '%s'" % keys[i])
 					return null
-				for k0: Variant in d:                 # what was put into it afterwards
-					if String(k0) != HELD:
-						out_h[String(k0)] = _encode_safe(d[k0], tag, depth + 1, err)
-				return out_h
-			var keys: Array[String] = []
-			var names := false
-			for k: Variant in d:
-				if k is String:
-					keys.append(k)
-				elif k is StringName:
-					names = true
-					keys.append(String(k))
-				else:
-					err.append("object keys must be strings (got %s)" % type_string(typeof(k)))
-					return null
-			keys.sort()
-			if names:
-				for i in range(1, keys.size()):
-					if keys[i] == keys[i - 1]:
-						err.append("duplicate stringified object key '%s'" % keys[i])
-						return null
-			var out_d: Dictionary = {}
-			for ks: String in keys:
-				var ev: Variant = _encode_safe(d[ks] if d.has(ks) else d[StringName(ks)], tag, depth + 1, err)
-				if not err.is_empty():
-					return null
-				out_d[ks] = ev
-			return out_d
-		TYPE_ARRAY:
-			var out_a: Array = []
-			for item: Variant in (v as Array):
-				var ea: Variant = _encode_safe(item, tag, depth + 1, err)
-				if not err.is_empty():
-					return null
-				out_a.append(ea)
-			return out_a
-		TYPE_PACKED_BYTE_ARRAY, TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY:
-			var out_i: Array = []
-			for x: int in v:
-				if not tag and x >= -MAX_JSON_SAFE_INT and x <= MAX_JSON_SAFE_INT:
-					out_i.append(x)
-				else:
-					out_i.append({I64_TAG: to_hex64(x)})
-			return out_i
-		TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_FLOAT64_ARRAY:
-			var out_f: Array = []
-			for x2: float in v:
-				if not is_finite(x2):
-					err.append("NaN/Inf in %s" % type_string(typeof(v)))
-					return null
-				out_f.append(x2)
-			return out_f
-		TYPE_PACKED_STRING_ARRAY:
-			return Array(v)
+		var out_d: Dictionary = {}
+		for ks: String in keys:
+			var ev: Variant = _encode_safe(d[ks] if d.has(ks) else d[StringName(ks)], tag, depth + 1, err)
+			if not err.is_empty():
+				return null
+			out_d[ks] = ev
+		return out_d
+	elif which == TYPE_ARRAY:
+		var out_a: Array = []
+		for item: Variant in (v as Array):
+			var ea: Variant = _encode_safe(item, tag, depth + 1, err)
+			if not err.is_empty():
+				return null
+			out_a.append(ea)
+		return out_a
+	elif which == TYPE_PACKED_BYTE_ARRAY or which == TYPE_PACKED_INT32_ARRAY or which == TYPE_PACKED_INT64_ARRAY:
+		var out_i: Array = []
+		for x: int in v:
+			if not tag and x >= -MAX_JSON_SAFE_INT and x <= MAX_JSON_SAFE_INT:
+				out_i.append(x)
+			else:
+				out_i.append({I64_TAG: to_hex64(x)})
+		return out_i
+	elif which == TYPE_PACKED_FLOAT32_ARRAY or which == TYPE_PACKED_FLOAT64_ARRAY:
+		var out_f: Array = []
+		for x2: float in v:
+			if not is_finite(x2):
+				err.append("NaN/Inf in %s" % type_string(typeof(v)))
+				return null
+			out_f.append(x2)
+		return out_f
+	elif which == TYPE_PACKED_STRING_ARRAY:
+		return Array(v)
 	err.append("unsupported value type %s" % type_string(typeof(v)))
 	return null
 
@@ -578,7 +579,7 @@ static func decode_json_safe(v: Variant) -> Variant:
 static func decode_json_safe_checked(v: Variant, depth: int = 0) -> Dictionary:
 	if depth > 128:
 		return {"ok": false, "value": null, "error": "JSON nesting depth exceeded"}
-	if v == null or v is bool or v is String:
+	if typeof(v) == TYPE_NIL or v is bool or v is String:
 		return {"ok": true, "value": v, "error": ""}
 	if v is StringName:
 		return {"ok": true, "value": String(v), "error": ""}
@@ -627,7 +628,7 @@ static func decode_json_safe_checked(v: Variant, depth: int = 0) -> Dictionary:
 static func canonical_json(v: Variant, tag_all_ints: bool = false) -> String:
 	var res := canonical_json_checked(v, tag_all_ints)
 	if not bool(res["ok"]):
-		push_error("RealmRng.canonical_json: %s" % res["error"])
+		push_error("RealmRng.canonical_json: %s" % str(res["error"]))
 		return ""
 	return String(res["text"])
 
@@ -646,85 +647,86 @@ static func _safe_text(v: Variant, tag: bool, depth: int, err: Array) -> String:
 	if depth > 128:
 		err.append("JSON nesting depth exceeded")
 		return ""
-	match typeof(v):
-		TYPE_INT:
-			if not tag and v >= -MAX_JSON_SAFE_INT and v <= MAX_JSON_SAFE_INT:
-				return str(v)
-			return "{\"$i64\":\"" + to_hex64(v) + "\"}"
-		TYPE_STRING, TYPE_STRING_NAME:
-			return _quote_json_string(String(v))
-		TYPE_DICTIONARY:
-			var d: Dictionary = v
-			if d.has(HELD) and d[HELD] is Held:
-				var got: Variant = _encode_safe(d, tag, depth, err)
-				return _stringify_canonical(got) if err.is_empty() else ""
-			var keys: Array[String] = []
-			var names := false
-			for k: Variant in d:
-				if k is String:
-					keys.append(k)
-				elif k is StringName:
-					names = true
-					keys.append(String(k))
-				else:
-					err.append("object keys must be strings (got %s)" % type_string(typeof(k)))
+	var which: int = typeof(v)
+	if which == TYPE_INT:
+		var iv: int = v
+		if not tag and iv >= -MAX_JSON_SAFE_INT and iv <= MAX_JSON_SAFE_INT:
+			return str(iv)
+		return "{\"$i64\":\"" + to_hex64(v) + "\"}"
+	elif which == TYPE_STRING or which == TYPE_STRING_NAME:
+		return _quote_json_string(String(v))
+	elif which == TYPE_DICTIONARY:
+		var d: Dictionary = v
+		if d.has(HELD) and d[HELD] is Held:
+			var got: Variant = _encode_safe(d, tag, depth, err)
+			return _stringify_canonical(got) if err.is_empty() else ""
+		var keys: Array[String] = []
+		var names := false
+		for k: Variant in d:
+			if k is String:
+				keys.append(k)
+			elif k is StringName:
+				names = true
+				keys.append(String(k))
+			else:
+				err.append("object keys must be strings (got %s)" % type_string(typeof(k)))
+				return ""
+		keys.sort()
+		if names:
+			for i in range(1, keys.size()):
+				if keys[i] == keys[i - 1]:
+					err.append("duplicate stringified object key '%s'" % keys[i])
 					return ""
-			keys.sort()
-			if names:
-				for i in range(1, keys.size()):
-					if keys[i] == keys[i - 1]:
-						err.append("duplicate stringified object key '%s'" % keys[i])
-						return ""
-			var parts := PackedStringArray()
-			for ks: String in keys:
-				parts.append(_quote_json_string(ks) + ":" + _safe_text(d[ks] if d.has(ks) else d[StringName(ks)], tag, depth + 1, err))
-				if not err.is_empty():
-					return ""
-			return "{" + ",".join(parts) + "}"
-		TYPE_ARRAY:
-			var parts2 := PackedStringArray()
-			for item: Variant in (v as Array):
-				parts2.append(_safe_text(item, tag, depth + 1, err))
-				if not err.is_empty():
-					return ""
-			return "[" + ",".join(parts2) + "]"
+		var parts := PackedStringArray()
+		for ks: String in keys:
+			parts.append(_quote_json_string(ks) + ":" + _safe_text(d[ks] if d.has(ks) else d[StringName(ks)], tag, depth + 1, err))
+			if not err.is_empty():
+				return ""
+		return "{" + ",".join(parts) + "}"
+	elif which == TYPE_ARRAY:
+		var parts2 := PackedStringArray()
+		for item: Variant in (v as Array):
+			parts2.append(_safe_text(item, tag, depth + 1, err))
+			if not err.is_empty():
+				return ""
+		return "[" + ",".join(parts2) + "]"
 	var enc: Variant = _encode_safe(v, tag, depth, err)
 	return _stringify_canonical(enc) if err.is_empty() else ""
 
 
 static func _stringify_canonical(v: Variant) -> String:
-	match typeof(v):
-		TYPE_NIL:
-			return "null"
-		TYPE_BOOL:
-			return "true" if v else "false"
-		TYPE_INT:
-			return str(v)
-		TYPE_FLOAT:
-			var fv := float(v)
-			if fv == 0.0:
-				fv = 0.0
-			var s := JSON.stringify(fv)
-			if s.find(".") < 0 and s.find("e") < 0 and s.find("E") < 0:
-				s += ".0"
-			return s
-		TYPE_STRING:
-			return _quote_json_string(v)
-		TYPE_ARRAY:
-			var parts := PackedStringArray()
-			for item: Variant in (v as Array):
-				parts.append(_stringify_canonical(item))
-			return "[" + ",".join(parts) + "]"
-		TYPE_DICTIONARY:
-			var d: Dictionary = v
-			var keys: Array[String] = []
-			for k: Variant in d:
-				keys.append(String(k))
-			keys.sort()
-			var parts2 := PackedStringArray()
-			for k2: String in keys:
-				parts2.append(_quote_json_string(k2) + ":" + _stringify_canonical(d[k2]))
-			return "{" + ",".join(parts2) + "}"
+	var which: int = typeof(v)
+	if which == TYPE_NIL:
+		return "null"
+	elif which == TYPE_BOOL:
+		return "true" if v else "false"
+	elif which == TYPE_INT:
+		return str(v)
+	elif which == TYPE_FLOAT:
+		var fv := float(v)
+		if fv == 0.0:
+			fv = 0.0
+		var s := JSON.stringify(fv)
+		if s.find(".") < 0 and s.find("e") < 0 and s.find("E") < 0:
+			s += ".0"
+		return s
+	elif which == TYPE_STRING:
+		return _quote_json_string(v)
+	elif which == TYPE_ARRAY:
+		var parts := PackedStringArray()
+		for item: Variant in (v as Array):
+			parts.append(_stringify_canonical(item))
+		return "[" + ",".join(parts) + "]"
+	elif which == TYPE_DICTIONARY:
+		var d: Dictionary = v
+		var keys: Array[String] = []
+		for k: Variant in d:
+			keys.append(String(k))
+		keys.sort()
+		var parts2 := PackedStringArray()
+		for k2: String in keys:
+			parts2.append(_quote_json_string(k2) + ":" + _stringify_canonical(d[k2]))
+		return "{" + ",".join(parts2) + "}"
 	return _quote_json_string(str(v))
 
 
@@ -732,7 +734,7 @@ static var _needs_escape: RegEx = RegEx.create_from_string("[\\x00-\\x1f\"\\\\]"
 
 
 static func _quote_json_string(s: String) -> String:
-	if _needs_escape.search(s) == null:       # P1 perf: nearly every string; the loop below reads it a letter at a time
+	if not is_instance_valid(_needs_escape.search(s)):       # P1 perf: nearly every string; the loop below reads it a letter at a time
 		return "\"" + s + "\""
 	var parts := PackedStringArray()
 	parts.append("\"")

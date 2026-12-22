@@ -1746,6 +1746,24 @@ func _emit_discovery_toast(player_slot: int, settlement_id: int, msg: String) ->
 # 6. Illuminated 2D Parchment Fog-of-War Map Renderer (`render_fog_map_image`)
 # ==============================================================================
 
+## All that render_fog_map_image reads, copied: a sheet can be drawn from it on a worker while the country goes on changing.
+func render_copy(player_slot: int) -> CartographySim:
+	var c := CartographySim.new(world_seed, current_tick, current_year)
+	c.land_grid = land_grid.duplicate()
+	c.biome_idx_grid = biome_idx_grid.duplicate()
+	c.elevation_grid = elevation_grid.duplicate()
+	c.faction_owner_grid = faction_owner_grid.duplicate()
+	c.biome_palette_ids = biome_palette_ids.duplicate()
+	c.factions = factions.duplicate(true)
+	c.settlements = settlements.duplicate(true)
+	c.road_links = road_links.duplicate(true)
+	c.landmarks = landmarks.duplicate(true)
+	if slots.has(player_slot):
+		c.slots = {player_slot: (slots[player_slot] as Dictionary).duplicate(true)}
+		c.slots[player_slot]["fog_grid"] = (slots[player_slot]["fog_grid"] as PackedByteArray).duplicate()
+	return c
+
+
 ## Renders an illuminated cartographer's parchment map Image (default 512x360, RGBA8) contrasting:
 ##   - Sepia-ink unexplored cloud-fog with antique rhumb lines & "HERE BE DRAGONS" filigree
 ##   - Translucent rumored sepia mist revealing faint coastlines & settlement silhouettes
