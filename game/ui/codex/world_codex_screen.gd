@@ -703,7 +703,7 @@ func _sync_chapter_tabs() -> void:
 		tb.size_flags_vertical = Control.SIZE_SHRINK_END
 		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cid_cap := cid
-		tb.pressed.connect(func() -> void: select_chapter(cid_cap))
+		tb.pressed.connect(func() -> void: select_chapter(cid_cap), CONNECT_DEFERRED)   # these build their own row again: after the press, not in it
 		_tab_row.add_child(tb)
 		_tab_buttons[cid] = tb
 
@@ -715,7 +715,7 @@ func _refresh_filter_pills() -> void:
 		var b := Button.new()
 		b.text = String(pair[1])
 		_style_word(b, filter_mode == mode_id)
-		b.pressed.connect(func() -> void: set_filter_mode(mode_id))
+		b.pressed.connect(func() -> void: set_filter_mode(mode_id), CONNECT_DEFERRED)
 		_filter_pills_box.add_child(b)
 
 
@@ -734,7 +734,7 @@ func _refresh_sub_pills() -> void:
 		_style_word(b, sub_filter == key and (key != "" or rollout_filter == ""), 16.0)
 		b.pressed.connect(func() -> void:
 			rollout_filter = ""
-			set_sub_filter(key))
+			set_sub_filter(key), CONNECT_DEFERRED)
 		_sub_pills_box.add_child(b)
 
 
@@ -1021,4 +1021,4 @@ static func _clear_children_immediate(parent: Node) -> void:
 	while parent.get_child_count() > 0:
 		var ch := parent.get_child(parent.get_child_count() - 1)
 		parent.remove_child(ch)
-		ch.queue_free()          # not free(): a filter's button is still sending `pressed` while its row is built again
+		ch.free()
