@@ -136,7 +136,7 @@ func _build() -> void:
 
 	var eyebrow := Label.new()
 	eyebrow.name = "HamletPauseEyebrow"
-	eyebrow.text = "THE REALM · PAUSED"
+	eyebrow.text = "The realm · paused"
 	eyebrow.theme_type_variation = "SectionLabel"
 	v.add_child(eyebrow)
 
@@ -364,8 +364,10 @@ func refresh() -> void:
 		else String(_DAY_WORDS.get(_day_phase(day_lbl), "A quiet hour"))
 	_btn_history.visible = dev
 	_btn_time.visible = dev
-	_btn_history.text = "Switch History -> Control (No Fire) [F5]" if is_ign else "Switch History -> Year-20 Fire (IGN) [F5]"
-	_btn_time.text = "Cycle Time of Day: %s [T]" % day_lbl
+	var hist_key := KeyCapT.action_text(&"debug_toggle_history")
+	var time_key := KeyCapT.action_text(&"debug_cycle_time")
+	_btn_history.text = ("Switch History -> Control (No Fire)" if is_ign else "Switch History -> Year-20 Fire (IGN)") + (" [%s]" % hist_key if hist_key != "" else "")
+	_btn_time.text = "Cycle Time of Day: %s" % day_lbl + (" [%s]" % time_key if time_key != "" else "")
 	_btn_camera.text = ("Camera: %s [V]" % cam_s) if dev else "Camera: %s" % cam_s
 
 

@@ -989,7 +989,7 @@ static func _build_comparison_strip(comparison: Dictionary) -> PanelContainer:
 	var hdr := HBoxContainer.new()
 	hdr.add_theme_constant_override(&"separation", 8)
 	vb.add_child(hdr)
-	hdr.add_child(_make_label("PRESET STORY COMPARISON (SEED %d, %d YEARS)" % [int(comparison["seed"]), int(comparison["years"])], 12, Color("#d4b47a")))
+	hdr.add_child(_make_label("How the stories compare (seed %d, %s)" % [int(comparison["seed"]), VoiceWords.count(int(comparison["years"]), "year")], 12, Color("#d4b47a")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(sp)

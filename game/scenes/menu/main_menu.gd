@@ -2576,7 +2576,7 @@ func _build_origin_page() -> void:
 			var gear_names: Array[String] = []
 			for g in gear:
 				gear_names.append(String(g).replace("_", " "))
-			var carry := "You carry %d coin" % int(bg.get("starting_coin", 0))
+			var carry := "You carry %s" % VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN)
 			if not gear_names.is_empty():
 				carry += ", " + ", ".join(gear_names)
 			cvb.add_child(_label(carry + ".", &"SubtitleLabel", true))
@@ -2658,7 +2658,7 @@ func _build_who_you_are(detail: Control, place_name: String) -> void:
 	var gear: Array[String] = []
 	for g: Variant in bg.get("starting_gear", []):
 		gear.append(String(g).to_lower())
-	vb.add_child(_label("You have %d coin%s." % [int(bg.get("starting_coin", 0)), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
+	vb.add_child(_label("You have %s%s." % [VoiceWords.money(int(bg.get("starting_coin", 0)) * CreatorJourney.CP_PER_CROWN), (", " + ", ".join(gear)) if not gear.is_empty() else ""], &"SubtitleLabel", true))
 
 
 func _build_takeover_list(detail: Control, sid: int, place_name: String) -> void:

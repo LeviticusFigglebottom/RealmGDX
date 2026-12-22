@@ -855,11 +855,11 @@ func build_picker_ui(parent: Control, ch: Object, slots: Array = [0, 1], opts :=
 	var left_hdr := HBoxContainer.new()
 	left_hdr.add_theme_constant_override(&"separation", 8)
 	left_vb.add_child(left_hdr)
-	left_hdr.add_child(_make_label("SETTLEMENT ROSTER (%d)" % roster.size(), 14, Color("#ece4d4")))
+	left_hdr.add_child(_make_label("Towns (%d)" % roster.size(), 14, Color("#ece4d4")))
 	var sp_l := Control.new()
 	sp_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_hdr.add_child(sp_l)
-	left_hdr.add_child(_make_pill("CHRONICLE LIVE VIEW", Color("#332920"), Color("#ece4d4")))
+	left_hdr.add_child(_make_pill("As the realm stands", Color("#332920"), Color("#ece4d4")))
 
 	var left_scroll := ScrollContainer.new()
 	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -982,15 +982,15 @@ func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array, interac
 	for s in sits:
 		if sit_parts.size() >= 2:
 			break
-		sit_parts.append("%s (%dd)" % [String((s as Dictionary)["kind"]).replace("_", " "), int((s as Dictionary)["days_remaining"])])
+		sit_parts.append("%s (%s more)" % [String((s as Dictionary)["kind"]).replace("_", " "), VoiceWords.count(int((s as Dictionary)["days_remaining"]), "day")])
 	if bool(d["famine"]):
-		sit_parts.append("FAMINE")
+		sit_parts.append("famine")
 	if bool(d["fire"]):
-		sit_parts.append("FIRE")
-	var sit_txt := "Situations: " + (", ".join(sit_parts) if not sit_parts.is_empty() else "Calm")
-	var price_txt := "Prices: %s %.2f [%s], %s %.2f [%s]  |  %s" % [
-		String(dear["label"]), float(dear["price"]), String(dear["band"]).to_upper(),
-		String(cheap["label"]), float(cheap["price"]), String(cheap["band"]).to_upper(),
+		sit_parts.append("fire")
+	var sit_txt := "Troubles: " + (", ".join(sit_parts) if not sit_parts.is_empty() else "none")
+	var price_txt := "Dearest: %s (%s). Cheapest: %s (%s). %s." % [
+		String(dear["label"]), String(dear["band"]).to_lower(),
+		String(cheap["label"]), String(cheap["band"]).to_lower(),
 		sit_txt,
 	]
 	vb.add_child(_make_label(price_txt, 11, Color("#d4b47a"), true))
@@ -1082,7 +1082,7 @@ func _build_background_card(bg: Dictionary, selected: bool, accent: Color, playe
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
-	top.add_child(_make_pill("%d COIN" % int(bg["starting_coin"]), Color("#5c4420"), Color("#fff3d4")))
+	top.add_child(_make_pill(VoiceWords.money(int(bg["starting_coin"]) * CreatorJourney.CP_PER_CROWN), Color("#5c4420"), Color("#fff3d4")))
 	if on_sel_bg is Callable and (on_sel_bg as Callable).is_valid() and not selected:
 		var sel_btn := Button.new()
 		sel_btn.text = "Select"
