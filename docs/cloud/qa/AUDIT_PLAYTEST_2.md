@@ -104,7 +104,7 @@ teaches a beginner that guarding is wrong. Wolves are easier than the yard.
 - Thrown weapons (new in b0ed02156): not played. A blow from the saddle answers "You cannot fight from the saddle. Dismount first."
 - Load times (26 to 36 s) and the 2.4 to 4.9 s frame at F5 are of a headless software machine with other runs beside it.
 
-*Corrected 20:25 UTC: the first version said Bramble stuck 0.9 m above the ground at (3, 26). That was the rider's height in the
+*Corrected 19:59 UTC: the first version said Bramble stuck 0.9 m above the ground at (3, 26). That was the rider's height in the
 saddle, and a control ride without a load stops at the same kind of thing. It is not a fault of loading.*
 
 ## The PC must look at
@@ -115,7 +115,7 @@ saddle, and a control ride without a load stops at the same kind of thing. It is
 4. The barrow's last room at (8179, 7): does anything there look like an end?
 5. F5 in the real build: is there a stutter?
 
-## Second round, on b0ed02156 (21:45 UTC, the lead's list of 15:05 ET)
+## Second round, on b0ed02156 (21:28 UTC, the lead's list of 15:05 ET)
 
 | Asked | Answer |
 | --- | --- |
