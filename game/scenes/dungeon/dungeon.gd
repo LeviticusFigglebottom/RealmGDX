@@ -933,12 +933,16 @@ func _generator_key() -> String:
 static func _generator_key_for(cfg: DungeonSceneConfig) -> String:
 	# P1 perf: the scripts do not change while the game runs; their text is read once (about 100 ms of file reads).
 	var size_key := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
+	_gen_key_lock.lock()              # the prefetch asks on a worker
 	if not _gen_key_memo.has(size_key):
 		_gen_key_memo[size_key] = _generator_key_read(cfg)
-	return String(_gen_key_memo[size_key])
+	var k := String(_gen_key_memo[size_key])
+	_gen_key_lock.unlock()
+	return k
 
 
 static var _gen_key_memo := {}
+static var _gen_key_lock := Mutex.new()
 
 
 static func _generator_key_read(cfg: DungeonSceneConfig) -> String:
