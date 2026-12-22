@@ -20,6 +20,7 @@ var clump_m := 10.0                    # the share of trees drawn one by one, no
 var entries: Array = []              # per design.biome_ids index: Dictionary or null
 var flora_k := 1.0                    # content.flora_density (LookKnobs)
 var nature: NatureDesign = null       # deer paths, glades, gloom and age of the woods (null: the voxel plants' even scatter)
+var moods := {}                       # ground_plants.json `moods`: the biomes where fey and stark patches may lie
 var names: Array = []                # every variant the region's biomes name (built by BiomeFloraSet)
 
 
@@ -30,6 +31,8 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 	salt = int(data.get("salt", 17))
 	if preload("res://world/nature/fine_flora.gd").on():
 		nature = NatureDesign.new(p_design.seed_val)
+		var gp: Variant = ThemeData.load_json("lands/ground_plants.json")
+		moods = (gp as Dictionary).get("moods", {}) if gp is Dictionary else {}
 	stand_m = float(data.get("stand_m", 36.0))
 	stray = float(data.get("stray", 0.25))
 	warp_m = float(data.get("warp_m", 14.0))
@@ -58,6 +61,13 @@ func _init(p_design: RegionDesign, p_data: Dictionary) -> void:
 			for w: Variant in ages.get(v2, []):
 				if String(w) != "":
 					seen[String(w)] = true
+		for id2: Variant in design.biome_ids:
+			if (moods.get("fey_in", []) as Array).has(String(id2)):
+				seen["blossom"] = true
+				seen["giant_cap_teal"] = true
+			if (moods.get("stark_in", []) as Array).has(String(id2)):
+				seen["oak_dead"] = true
+				seen["charred_snag"] = true
 	names = seen.keys()
 	names.sort()
 
@@ -221,6 +231,13 @@ func choose(x: float, z: float, gi: int, gj: int, s: int, b: Dictionary, road: f
 		var v := _draw(e["waterside"] if waterside else e["trees"], clampf(u, 0.0, 0.9999))
 		if nature != null and v != "":
 			v = _aged(v, old, _h2(gi, gj, s + 505))
+			var md := nature.mood(x, z)
+			var mu := _h2(gi, gj, s + 507)
+			var bid := String(design.biome_ids[bi])
+			if mu < md.x * 0.42 and (moods.get("fey_in", []) as Array).has(bid):
+				v = "blossom" if mu < md.x * 0.27 else "giant_cap_teal"
+			elif mu < md.y * 0.62 and (moods.get("stark_in", []) as Array).has(bid):
+				v = "oak_dead" if mu < md.y * 0.42 else "charred_snag"
 		return [v, true] if v != "" else [""]
 	var p_under := (fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + rw * 0.05) * float(e.get("under_mul", 1.0)) + float(e.get("under_add", 0.0))
 	if float(b.get("reed_weight", 0.0)) > 0.25:

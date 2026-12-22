@@ -25,10 +25,12 @@ const JOBS := 3
 const CELLS_PER_JOB := 6
 const STRIDE := 16                            # floats an instance: transform 12, custom 4
 const REFRESH_S := 0.30
+const SHOW_US := 350
 const PUSH_RANGE := 34.0
 const HALF_B := 256.0
 ## The small life of the air, in the shader's order of styles; data `air` says how many a cell holds, by biome.
 const FLIERS := ["fly_butterfly", "fly_bee", "fly_dragonfly", "fly_moth", "fly_firefly", "fly_down", "fly_petal", "fly_leaf", "fly_wisp", "fly_spark"]
+const AUTUMN := [0.0, 0.0, 0.72, 0.85]      # how far the broadleaves have turned, by season (spring, summer, autumn, winter)
 const CALM := {"clear": 1.0, "overcast": 0.8, "heatwave": 0.9, "fog": 0.45, "rain": 0.08, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "sandstorm": 0.0}
 
 var overworld: VoxelOverworld = null
@@ -38,11 +40,14 @@ var seed_val := 1
 var flora_k := 1.0                            # content.flora_density
 var weather_fn := Callable()                 # () -> {state: String}: the small fliers keep under leaves in rain (AiDirector)
 var calm := 1.0
+var _turning := 0.0
 var stats := {"cells": 0, "plants": 0, "kinds": 0, "cell_us": 0, "tris": 0}
 
 var _data := {}
 var _kinds := {}
 var _habitats := {}                           # biome id -> prepared lists
+var _fey: Array = []                         # biomes where a fey patch may lie, and a stark one (data `moods`)
+var _stark: Array = []
 var _mat: ShaderMaterial = null
 var _air_mat: ShaderMaterial = null
 var _meshes := {}                             # kind -> ArrayMesh
@@ -50,10 +55,14 @@ var _tris := {}
 var _nodes := {}                              # kind -> {mi, mm: [a, b], cap: [n, n], on}
 var _cells := {}                              # "ring" -> {Vector2i: {kind: PackedFloat32Array}}
 var _jobs: Array = []                         # [task, ring, [cells], out]
-var _busy := {}                               # ring|cell in a job
+var _busy := {}                               # (cell x, ring, cell z) in a job
 var _dirty := false
 var _pack_task := -1
 var _pack := {}
+var _todo: Array = []                         # kinds of the last pack still to be written
+var _sums := [0, 0, 0]
+var _bodies: Array = []                       # nodes near a lens that part the plants (looked for every quarter second)
+var _look := 0.0
 var _t := 0.0
 var _q := -1.0
 var _nature: NatureDesign = null
@@ -83,6 +92,11 @@ func setup(p_overworld: VoxelOverworld, p_region: RegionPager, p_seed: int, basi
 	_habitats[""] = _prepare(def, {})
 	for id: String in table:
 		_habitats[id] = _prepare(def, table[id])
+	var moods: Dictionary = _data.get("moods", {})
+	_habitats["~fey"] = _prepare(def, moods.get("fey", {}))
+	_habitats["~stark"] = _prepare(def, moods.get("stark", {}))
+	_fey = moods.get("fey_in", [])
+	_stark = moods.get("stark_in", [])
 	for ring: String in RINGS:
 		_cells[ring] = {}
 
@@ -134,7 +148,7 @@ func _exit_tree() -> void:
 
 ## The world's plants are down for every lens (tools and tests wait on this).
 func settled() -> bool:
-	return not _meshes.is_empty() and _jobs.is_empty() and _pack_task < 0 and not _dirty and _t < REFRESH_S and int(stats["cells"]) > 0
+	return not _meshes.is_empty() and _jobs.is_empty() and _pack_task < 0 and _todo.is_empty() and not _dirty and _t < REFRESH_S and int(stats["cells"]) > 0
 
 
 func _process(dt: float) -> void:
@@ -155,7 +169,12 @@ func _process(dt: float) -> void:
 		return
 	_push(focus, dt)
 	if weather_fn.is_valid():
-		var want := float(CALM.get(String((weather_fn.call() as Dictionary).get("state", "clear")), 1.0))
+		var wx: Dictionary = weather_fn.call()
+		var want := float(CALM.get(String(wx.get("state", "clear")), 1.0))
+		var turning: float = AUTUMN[clampi(int(wx.get("season", 0)), 0, 3)]
+		if not is_equal_approx(turning, _turning) and overworld != null:
+			_turning = turning
+			overworld.tree_material().set_shader_parameter(&"season", turning)
 		if absf(want - calm) > 0.001:
 			calm = move_toward(calm, want, dt * 0.12)
 			_air_mat.set_shader_parameter(&"calm", calm)
@@ -174,7 +193,7 @@ func _process(dt: float) -> void:
 			_q = -1.0                                   # the running cells are the old density's: wait for them
 			return
 	_want(focus)
-	if _dirty and _pack_task < 0:
+	if _dirty and _pack_task < 0 and _todo.is_empty():
 		_dirty = false
 		var sets: Array = []
 		for ring: String in RINGS:
@@ -185,7 +204,9 @@ func _process(dt: float) -> void:
 
 func _want(focus: Array[Vector3]) -> void:
 	var todo: Array = []                            # [distance, ring, cell]
+	var ri := -1
 	for ring: String in RINGS:
+		ri += 1
 		var reach: float = RINGS[ring]
 		var have: Dictionary = _cells[ring]
 		var drop: Array = []
@@ -206,8 +227,10 @@ func _want(focus: Array[Vector3]) -> void:
 			var c0 := Vector2i(int(floor(f2.x / CELL)), int(floor(f2.z / CELL)))
 			for j in range(-n, n + 1):
 				for i in range(-n, n + 1):
+					if i * i + j * j > (n + 1) * (n + 1):
+						continue
 					var c3 := c0 + Vector2i(i, j)
-					if have.has(c3) or seen.has(c3) or _busy.has("%s|%d|%d" % [ring, c3.x, c3.y]):
+					if have.has(c3) or seen.has(c3) or _busy.has(Vector3i(c3.x, ri, c3.y)):
 						continue
 					var d := Vector2(f2.x - (float(c3.x) + 0.5) * CELL, f2.z - (float(c3.y) + 0.5) * CELL).length()
 					if d < reach:
@@ -237,7 +260,7 @@ func _want(focus: Array[Vector3]) -> void:
 				(_cells[e[1]] as Dictionary)[c4] = {}
 				continue
 			list.append([e[1], c4, fld, home])
-			_busy["%s|%d|%d" % [e[1], c4.x, c4.y]] = true
+			_busy[Vector3i(c4.x, RINGS.keys().find(e[1]), c4.y)] = true
 		if list.is_empty():
 			continue
 		var out: Array = []
@@ -254,13 +277,26 @@ func _gather() -> void:
 		var out: Array = j[2]
 		for i in (j[1] as Array).size():
 			var e: Array = j[1][i]
-			_busy.erase("%s|%d|%d" % [e[0], (e[1] as Vector2i).x, (e[1] as Vector2i).y])
+			_busy.erase(Vector3i((e[1] as Vector2i).x, RINGS.keys().find(e[0]), (e[1] as Vector2i).y))
 			(_cells[e[0]] as Dictionary)[e[1]] = out[i]
 		_dirty = true
 	if _pack_task >= 0 and WorkerThreadPool.is_task_completed(_pack_task):
 		WorkerThreadPool.wait_for_task_completion(_pack_task)
 		_pack_task = -1
-		_show()
+		_todo = _meshes.keys()
+		_sums = [0, 0, 0]
+	# Written kind by kind, a fraction of a millisecond a frame: each kind is whole by itself.
+	var t0 := Time.get_ticks_usec()
+	while not _todo.is_empty():
+		_show(_todo.pop_back())
+		if _todo.is_empty():
+			_pack = {}
+			stats["plants"] = _sums[0]
+			stats["tris"] = _sums[1]
+			stats["kinds"] = _sums[2]
+			stats["cells"] = (_cells["near"] as Dictionary).size() + (_cells["mid"] as Dictionary).size() + (_cells["far"] as Dictionary).size()
+		if Time.get_ticks_usec() - t0 > SHOW_US:
+			break
 
 
 # ------------------------------------------------------------------ what is drawn
@@ -275,41 +311,32 @@ func _pack_job(sets: Array, out: Dictionary) -> void:
 				out[kind].append_array(c[kind])
 
 
-func _show() -> void:
-	var plants := 0
-	var tris := 0
-	var on := 0
-	for kind: String in _meshes:
-		var buf: PackedFloat32Array = _pack.get(kind, PackedFloat32Array())
-		var n := buf.size() / STRIDE
-		if n == 0:
-			if _nodes.has(kind):
-				(_nodes[kind]["mi"] as Node3D).visible = false
-			continue
-		if not _nodes.has(kind):
-			_nodes[kind] = _node(kind)
-		var nd: Dictionary = _nodes[kind]
-		var side := 1 - int(nd["on"])
-		var mm: MultiMesh = nd["mm"][side]
-		if int(nd["cap"][side]) < n:
-			var cap := (n + n / 4 + 255) / 256 * 256
-			mm.instance_count = cap
-			nd["cap"][side] = cap
-		buf.resize(mm.instance_count * STRIDE)
-		mm.visible_instance_count = n
-		mm.buffer = buf
-		var mi: MultiMeshInstance3D = nd["mi"]
-		mi.multimesh = mm
-		mi.visible = true
-		nd["on"] = side
-		plants += n
-		tris += n * int(_tris[kind])
-		on += 1
-	_pack = {}
-	stats["plants"] = plants
-	stats["tris"] = tris
-	stats["kinds"] = on
-	stats["cells"] = (_cells["near"] as Dictionary).size() + (_cells["mid"] as Dictionary).size() + (_cells["far"] as Dictionary).size()
+func _show(kind: String) -> void:
+	var buf: PackedFloat32Array = _pack.get(kind, PackedFloat32Array())
+	var n := buf.size() / STRIDE
+	if n == 0:
+		if _nodes.has(kind):
+			(_nodes[kind]["mi"] as Node3D).visible = false
+		return
+	if not _nodes.has(kind):
+		_nodes[kind] = _node(kind)
+	var nd: Dictionary = _nodes[kind]
+	var side := 1 - int(nd["on"])
+	var mm: MultiMesh = nd["mm"][side]
+	if int(nd["cap"][side]) < n:
+		var cap := (n + n / 4 + 255) / 256 * 256
+		mm.instance_count = cap
+		nd["cap"][side] = cap
+	buf.resize(mm.instance_count * STRIDE)
+	mm.visible_instance_count = n
+	mm.buffer = buf
+	var mi: MultiMeshInstance3D = nd["mi"]
+	mi.multimesh = mm
+	mi.visible = true
+	nd["on"] = side
+	_sums[0] += n
+	_sums[1] += n * int(_tris[kind])
+	_sums[2] += 1
 
 
 func _node(kind: String) -> Dictionary:
@@ -337,18 +364,28 @@ func _node(kind: String) -> Dictionary:
 
 ## The bodies the plants part round: every rig and horse near a lens, and where the nearest have just trodden.
 func _push(focus: Array[Vector3], dt: float) -> void:
+	_look -= dt
+	if _look <= 0.0:
+		_look = 0.25
+		_bodies.clear()
+		for grp: StringName in [VoxelRig.GROUP, &"horses"]:  # theme-lint: ok (the group of the animals themselves)
+			for nd: Node in get_tree().get_nodes_in_group(grp):
+				var n3 := nd as Node3D
+				if n3 == null or not n3.is_visible_in_tree():
+					continue
+				for f in focus:
+					if f.distance_squared_to(n3.global_position) < PUSH_RANGE * PUSH_RANGE:
+						_bodies.append([n3, 1.15 if grp == &"horses" else 0.72])  # theme-lint: ok (the group of the animals themselves)
+						break
 	var list: Array = []
-	for grp: StringName in [VoxelRig.GROUP, &"horses"]:
-		for nd: Node in get_tree().get_nodes_in_group(grp):
-			var n3 := nd as Node3D
-			if n3 == null or not n3.is_visible_in_tree():
-				continue
-			var p := n3.global_position
-			var d := INF
-			for f in focus:
-				d = minf(d, f.distance_squared_to(p))
-			if d < PUSH_RANGE * PUSH_RANGE:
-				list.append([d, p, 1.15 if grp == &"horses" else 0.72])
+	for b: Array in _bodies:
+		if not is_instance_valid(b[0]):
+			continue
+		var p := (b[0] as Node3D).global_position
+		var d := INF
+		for f in focus:
+			d = minf(d, f.distance_squared_to(p))
+		list.append([d, p, b[1]])
 	list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var rows: Array[Vector4] = []
 	for k in mini(list.size(), 10):
@@ -369,8 +406,10 @@ func _push(focus: Array[Vector3], dt: float) -> void:
 	var n := rows.size()
 	while rows.size() < 16:
 		rows.append(Vector4.ZERO)
-	_mat.set_shader_parameter(&"pushers", rows)
-	_mat.set_shader_parameter(&"pusher_count", n)
+	for m: ShaderMaterial in [_mat, overworld.tree_material() if VoxelOverworld.Bank.Fine.on() else null]:
+		if m != null:
+			m.set_shader_parameter(&"pushers", rows)
+			m.set_shader_parameter(&"pusher_count", n)
 
 
 # ------------------------------------------------------------------ a cell's plants (pool threads; pure)
@@ -479,6 +518,13 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 				var b := design.biome_pick(sx, sz, 5)
 				id = String(design.biome_ids[b]) if b >= 0 else ""
 			var hb: Dictionary = _habitats.get(id, _habitats[""])
+			if not home:
+				var md := _nature.mood(sx, sz)
+				var mu := NatureDesign.h2(int(sx), int(sz), s + 9005)      # patches interfinger with the biome's own
+				if mu < md.x * 0.85 and _fey.has(id):
+					hb = _habitats["~fey"]
+				elif mu < md.y * 0.85 and _stark.has(id):
+					hb = _habitats["~stark"]
 			var wave := VLB._vnoise(sx * 0.085 + 4.0, sz * 0.085 - 2.0, s + 9001)
 			var path := _nature.path_dist(sx, sz) if not home else 99.0
 			var glade := clampf(1.0 - _nature.glade_edge(sx, sz) / 3.0, 0.0, 1.0) if not home else 0.0
@@ -620,6 +666,6 @@ func cell_plants(ring: String, c: Vector2i, fld: F, home: bool, k: float) -> Dic
 			var tint := Color(t2.r * here.r / maxf(b0.r, 0.001), t2.g * here.g / maxf(b0.g, 0.001), t2.b * here.b / maxf(b0.b, 0.001))
 			if kind.begins_with("grass") or kind.begins_with("tall"):
 				if hab == "forest" or hab == "bare" or hab == "shore" or hab == "rock":
-					tint = tint.lerp(Color(0.16, 0.24, 0.07), 0.55)       # green over brown leaf mould, not brown grass
+					tint = tint.lerp(Plants.pc("mould", 0), 0.55)       # green over brown leaf mould, not brown grass
 			_put(out, kind, x, hr.x - 0.012, z, NatureDesign.h2(gi, gj, sal + 8) * TAU, sc, sy, tint, rnd)
 	return out

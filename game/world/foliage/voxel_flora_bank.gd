@@ -44,8 +44,8 @@ const SOLID: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b", "
 
 ## Belorgard's shared variants as fine shaped meshes (world/nature/fine_flora.gd): form, palette groups, numbers.
 const FINE_SPECS := {
-	"oak_a": {"form": "oak", "tree": true, "seed": 5, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 62, "crown": 25, "limbs": 5, "girth": 0.20, "kink": 0.5, "flat": 0.70}},
-	"oak_b": {"form": "oak", "tree": true, "seed": 23, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 72, "crown": 22, "limbs": 4, "girth": 0.17, "tall": 1.15}},
+	"oak_a": {"form": "oak", "tree": true, "seed": 5, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 62, "crown": 25, "limbs": 5, "girth": 0.20, "kink": 0.5, "flat": 0.70}},  # theme-lint: ok (a tree's crown)
+	"oak_b": {"form": "oak", "tree": true, "seed": 23, "groups": {"bark": "bark", "leaf": "oakleaf"}, "p": {"height": 72, "crown": 22, "limbs": 4, "girth": 0.17, "tall": 1.15}},  # theme-lint: ok (a tree's crown)
 	"birch_a": {"form": "birch", "tree": true, "seed": 9, "groups": {"bark": "birch", "mark": "bark", "leaf": "birchleaf"}, "p": {"height": 92, "marks": 24}},
 	"pine_a": {"form": "pine", "tree": true, "seed": 3, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 122, "width": 21, "tiers": 10, "droop": 1.4}},
 	"pine_b": {"form": "pine", "tree": true, "seed": 17, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 98, "width": 24, "tiers": 8, "droop": 1.0}},

@@ -179,7 +179,7 @@ func _fauna_weather() -> Dictionary:
 	if not (ws is Object and is_instance_valid(ws)):
 		return {}
 	var az := deg_to_rad(float((ws as Object).get(&"wind_azimuth_deg")))
-	return {"state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az))}
+	return {"state": String((ws as Object).get(&"weather_state")), "wind": Vector2(-sin(az), cos(az)), "season": int((ws as Object).get(&"season_index"))}
 
 
 ## The barrow's beasts (the valley world's DungeonBestiary, when it has one), for their fight calls.

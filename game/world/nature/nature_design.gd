@@ -118,3 +118,10 @@ func gloom(x: float, z: float) -> float:
 ## The age of the wood round a point, 0 young .. 1 ancient. Slow, some 150 m across.
 func age(x: float, z: float) -> float:
 	return clampf((_vn(x * 0.0068 + 60.0, z * 0.0068 - 33.0, 8501) - 0.5) * 1.9 + 0.5, 0.0, 1.0)
+
+
+## The mood of a place: x how fey (glowing glades, blossom, wisps), y how stark (dead wood, thorn, silence), 0..1 each,
+## never both. Rare patches some 90 to 160 m across that come on over 30 m; the biomes where each may lie are data's.
+func mood(x: float, z: float) -> Vector2:
+	var n := _vn(x * 0.0082 + 71.0, z * 0.0082 - 27.0, 8901) * 0.86 + _vn(x * 0.05, z * 0.05, 8903) * 0.14
+	return Vector2(smoothstep(0.735, 0.80, n), smoothstep(0.265, 0.20, n))

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Writes plants' meshes as raw floats for tools/nature_preview.py, a small software drawing for a first look without
 ## the PC's window, and prints their triangles. Never a judgement of the look: that is made on GPU frames.
-##   godot --headless --path game --script res://world/nature/tools/dump_plants.gd -- out=<dir> [what=trees|plants] [only=a,b]
+##   godot --headless --path game --script res://world/nature/tools/dump_plants.gd -- out=<dir> [what=trees|plants|pieces] [only=a,b]
 
 const Plants := preload("res://world/nature/plant_meshes.gd")
 const FloraSet := preload("res://world/foliage/biome_flora_set.gd")
@@ -24,6 +24,11 @@ func _initialize() -> void:
 		for k: String in Plants.KINDS:
 			if only.is_empty() or only.has(k):
 				_write(out, k, Plants.build(k), 0.0)
+	elif what == "pieces":
+		var Pieces: GDScript = load("res://world/nature/nature_pieces.gd")
+		for k2: String in Pieces.KINDS:
+			if only.is_empty() or only.has(k2):
+				_write(out, k2, Pieces.make(k2, 77)["arrays"], 1.0)
 	else:
 		var fs := FloraSet.new()
 		var names := fs.variants.keys()

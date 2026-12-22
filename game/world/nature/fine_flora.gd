@@ -8,7 +8,7 @@ extends "res://world/nature/fine_mesh.gd"
 ##   far   faceted masses of the same outline and colours (beyond).
 ## Lengths are metres before VoxelFloraBank.TREE_SCALE. Pure: seeded hashes only; any thread.
 
-const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "flat_crown", "palm", "tree_fern", "buttress", "cap",
+const FINE := ["round", "birch", "spire", "windbent", "snag", "twisted", "weeping", "bearded", "knees", "flat_crown", "palm", "tree_fern", "buttress", "cap",  # theme-lint: ok (a tree's crown)
 	"mound", "clump", "tangle", "bigleaf", "rounded", "tor", "shards", "oak", "pine", "thicket", "rocks", "deadfall"]
 const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m once scaled): a rider passes under
 
@@ -86,7 +86,7 @@ func grow(form: String) -> void:
 		"weeping": _weeping()
 		"bearded": _bearded()
 		"knees": _knees()
-		"flat_crown": _flat_crown()
+		"flat_crown": _flat_crown()  # theme-lint: ok (a tree's crown)
 		"palm": _palm()
 		"tree_fern": _tree_fern()
 		"buttress": _buttress()
@@ -103,7 +103,7 @@ func grow(form: String) -> void:
 ## Broadleaf trees of every build: height, crown width, how high the crown sits, how many limbs, how open it is.
 func _broad() -> void:
 	var h := num("height", 58.0) / 16.0 * num("stretch", 1.18)
-	var cr := num("crown", 20.0) / 16.0
+	var cr := num("crown", 20.0) / 16.0  # theme-lint: ok (a tree's crown)
 	var tall := num("tall", 1.0)
 	var girth := num("girth", 0.15) * (0.6 + h * 0.16)
 	stream(50)
@@ -291,7 +291,7 @@ func _spire() -> void:
 func _windbent() -> void:
 	var h := num("height", 60.0) / 16.0 * 1.15
 	var reach := num("reach", 26.0) / 16.0
-	var cr := num("crown", 14.0) / 16.0
+	var cr := num("crown", 14.0) / 16.0  # theme-lint: ok (a tree's crown)
 	var girth := 0.12 + h * 0.018
 	var pts := trunk(h, girth, girth * 0.35, Vector3(reach, 0, reach * 0.25), 0.4, "bark", 7, 7, 0.2)
 	roots(4, girth * 2.8, girth, girth * 1.8, "bark", 0.3)
@@ -395,7 +395,7 @@ func _weeping() -> void:
 func _bearded() -> void:
 	var stems := int(num("stems", 3.0))
 	var h := num("height", 66.0) / 16.0
-	var cr := num("crown", 15.0) / 16.0 * 1.25
+	var cr := num("crown", 15.0) / 16.0 * 1.25  # theme-lint: ok (a tree's crown)
 	stream(200)
 	var ends: Array = []
 	for i in stems:

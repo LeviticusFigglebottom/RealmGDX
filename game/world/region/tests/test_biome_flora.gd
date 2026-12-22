@@ -64,11 +64,15 @@ func _run() -> void:
 		if a == "digest_only=1":
 			digest_only = true
 	var t0 := Time.get_ticks_msec()
+	# A judges the scatter (which tree stands where) with the voxel meshes it was fixed with; the fine meshes
+	# (world/nature) take over for the rest.
+	OS.set_environment("REALM_FINE_FLORA", "0")
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
 	vw.build_valley(null, 0, {"region": false, "build_visuals": false, "build_dungeon": false, "build_nav": false})
 	var dg := bel_digest(vw.overworld)
 	print("     Belorgard flora digest %s (%d ms)" % [dg, Time.get_ticks_msec() - t0])
+	OS.set_environment("REALM_FINE_FLORA", "")
 	if digest_only:
 		quit(0)
 		return
@@ -450,4 +454,4 @@ func _pages(vw: ValleyWorld, design: RegionDesign) -> void:
 	var nb := (runs[0][0] as Array).size()
 	print("     page flora: %s" % str(runs[0][1]))
 	print("     Belorgard's rule on it: %s" % str(runs[2][1]))
-	_ok(new_max <= 10, "E far tree meshes a block (at most 10 where three biomes meet; a MultiMesh each): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])
+	_ok(new_max <= 12, "E far tree meshes a block (at most 12 where three biomes meet; a MultiMesh each, where the voxel trees had 10 near and 10 far): biome flora at most %d, mean %.1f; Belorgard's rule at most %d, mean %.1f" % [new_max, float(new_sum) / nb, old_max, float(old_sum) / nb])

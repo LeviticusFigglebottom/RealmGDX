@@ -194,7 +194,7 @@
   "pine_old": {"form": "spire", "tree": true, "solid": true, "seed": 325, "groups": {"bark": "pinebark", "needle": "pine"}, "p": {"height": 176, "width": 27, "tiers": 12, "droop": 1.7, "bole": 0.3}},
   "pine_dead": {"form": "snag", "tree": true, "solid": true, "seed": 327, "groups": {"bark": "snagwood"}, "p": {"height": 96, "roots": 3, "tufts": 0}, "clear": false},
   "scots_pine": {"form": "spire", "tree": true, "solid": true, "seed": 329, "groups": {"bark": "scotsbark", "needle": "spruce"}, "p": {"height": 128, "width": 27, "tiers": 3, "droop": 0.5, "bole": 0.56, "taper": 0.55}},
-  "spruce_young": {"form": "spire", "tree": true, "solid": true, "seed": 331, "groups": {"bark": "pinebark", "needle": "spruce", "snow": "snow"}, "p": {"height": 60, "width": 15, "tiers": 7, "droop": 1.5, "snow": 0.7}},
+  "spruce_young": {"form": "spire", "tree": true, "solid": true, "seed": 331, "groups": {"bark": "pinebark", "needle": "spruce", "snow": "snow"}, "p": {"height": 74, "width": 11, "tiers": 9, "droop": 1.9, "snow": 0.7}},
   "hazel": {"form": "mound", "seed": 341, "groups": {"leaf": "hazelleaf"}, "p": {"mounds": 5, "r": 12, "flat": 1.15, "rough": 0.4, "spread": 11}, "solid": true},
   "holly": {"form": "mound", "seed": 343, "groups": {"leaf": "hollyleaf", "flower": "rowanberry"}, "p": {"mounds": 3, "r": 12, "flat": 1.35, "rough": 0.35, "bloom": 0.1, "spread": 8}, "solid": true},
   "briar": {"form": "tangle", "seed": 345, "groups": {"stem": "thorn", "leaf": "briarleaf", "berry": "rowanberry"}, "p": {"stems": 13, "reach": 20, "leaves": 0.75, "berries": 0.25}, "solid": true}

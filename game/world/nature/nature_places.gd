@@ -15,6 +15,7 @@ var design: RegionDesign = null
 var roadside: RegionRoadside = null
 var nature: NatureDesign = null
 var data := {}
+var moods := {}                        # ground_plants.json `moods`
 var _known := {}                       # Vector2i lattice cell -> item or {}
 var _lock := Mutex.new()
 
@@ -25,6 +26,8 @@ func setup(p_design: RegionDesign, p_seed: int, p_roadside: RegionRoadside) -> v
 	nature = NatureDesign.new(p_seed)
 	var raw: Variant = ThemeData.load_json(REL)
 	data = raw if raw is Dictionary else {}
+	var gp: Variant = ThemeData.load_json("lands/ground_plants.json")
+	moods = (gp as Dictionary).get("moods", {}) if gp is Dictionary else {}
 
 
 static func _draw(w: Dictionary, u: float) -> String:
@@ -69,6 +72,11 @@ func _choose(i: int, j: int) -> Dictionary:
 	var tabs: Dictionary = (data["biomes"] as Dictionary).get(id, data["default"])
 	var u := float(g["u"])
 	var table: Dictionary = (data["tables"] as Dictionary)[_draw(tabs, NatureDesign.h2(i, j, nature.sd + 8601))]
+	var md := nature.mood(p.x, p.y)
+	if md.x > 0.4 and (moods.get("fey_in", []) as Array).has(id):
+		table = (data["tables"] as Dictionary)["fey"]
+	elif md.y > 0.4 and (moods.get("stark_in", []) as Array).has(id):
+		table = (data["tables"] as Dictionary)["stark"]
 	# The first kind drawn that fits the ground; a small one if the ground is broken.
 	for t in 7:
 		var kind := _draw(table, fposmod(u + 0.382 * float(t), 1.0))
