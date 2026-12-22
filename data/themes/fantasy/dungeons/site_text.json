@@ -28,7 +28,8 @@
     "Moss-Grown",
     "Bone-White",
     "Restless"
-   ]
+   ],
+   "a_name": "a barrow"
   },
   "catacomb": {
    "name": "catacomb",
@@ -53,7 +54,8 @@
     "Ashen",
     "Lower",
     "Bricked"
-   ]
+   ],
+   "a_name": "a catacomb"
   },
   "cave": {
    "name": "cave",
@@ -78,7 +80,8 @@
     "Glittering",
     "Cold",
     "Muttering"
-   ]
+   ],
+   "a_name": "a cave"
   },
   "mine": {
    "name": "mine",
@@ -103,7 +106,8 @@
     "Silver",
     "Tin",
     "Grudging"
-   ]
+   ],
+   "a_name": "an old mine"
   },
   "ruin_hideout": {
    "name": "ruined keep",
@@ -128,7 +132,8 @@
     "Last",
     "Empty",
     "Gutted"
-   ]
+   ],
+   "a_name": "a ruined hideout"
   },
   "sunken_temple": {
    "name": "sunken temple",
@@ -153,7 +158,8 @@
     "Silent",
     "Moon",
     "Tidewashed"
-   ]
+   ],
+   "a_name": "a sunken temple"
   },
   "delve_hold": {
    "name": "hold",
@@ -178,7 +184,8 @@
     "Thunder",
     "Deep",
     "Golden"
-   ]
+   ],
+   "a_name": "a delving hold"
   },
   "spire": {
    "name": "spire",
@@ -203,7 +210,8 @@
     "Humming",
     "Shuttered",
     "Clockwork"
-   ]
+   ],
+   "a_name": "a tower"
   },
   "sewer": {
    "name": "sewer",
@@ -228,7 +236,8 @@
     "Green",
     "Choked",
     "Grand"
-   ]
+   ],
+   "a_name": "a sewer"
   },
   "warren": {
    "name": "goblin warren",
@@ -253,7 +262,8 @@
     "Tangled",
     "Smoky",
     "Rattling"
-   ]
+   ],
+   "a_name": "a goblin warren"
   },
   "flooded_depth": {
    "name": "flooded depth",
@@ -278,7 +288,8 @@
     "Glass-Dark",
     "Bottomless",
     "Murmuring"
-   ]
+   ],
+   "a_name": "a flooded depth"
   },
   "lava_depth": {
    "name": "fire depth",
@@ -303,7 +314,8 @@
     "Molten",
     "Ash",
     "Brimstone"
-   ]
+   ],
+   "a_name": "a fire depth"
   },
   "lair": {
    "name": "lair",
@@ -328,6 +340,319 @@
     "Grim",
     "Snarling",
     "Old"
+   ],
+   "a_name": "a beast's lair"
+  },
+  "crypt": {
+   "name": "crypt and mausoleum",
+   "a_name": "a crypt and mausoleum",
+   "tone": "regal",
+   "short": "The house of a great family's dead: a bronze door, a processional way, and every generation in its own vault.",
+   "nouns": [
+    "Mausoleum",
+    "Crypt",
+    "Tomb",
+    "Sepulchre",
+    "Vaults",
+    "House of Rest"
+   ],
+   "adjs": [
+    "Marble",
+    "Bronze-Doored",
+    "Silent",
+    "Gilded",
+    "Weeping",
+    "Sealed",
+    "Proud",
+    "Lichened",
+    "Last",
+    "Cold"
+   ]
+  },
+  "dragon_roost": {
+   "name": "dragon's roost",
+   "a_name": "a dragon's roost",
+   "tone": "dark",
+   "short": "A fire-scoured cavern high in the rock where a dragon sleeps on everything it ever took.",
+   "nouns": [
+    "Roost",
+    "Eyrie",
+    "Hoard",
+    "Lair",
+    "Crag",
+    "Furnace"
+   ],
+   "adjs": [
+    "Scorched",
+    "Smoking",
+    "Gilded",
+    "Molten",
+    "High",
+    "Ashen",
+    "Red",
+    "Burnt",
+    "Golden",
+    "Sleeping"
+   ]
+  },
+  "beast_nest": {
+   "name": "beast's nest",
+   "a_name": "a beast's nest",
+   "tone": "plain",
+   "short": "A den dug under roots and banks by a pack that hunts the country round about.",
+   "nouns": [
+    "Den",
+    "Earth",
+    "Holt",
+    "Burrow",
+    "Nest",
+    "Sett"
+   ],
+   "adjs": [
+    "Scratched",
+    "Muddy",
+    "Rank",
+    "Howling",
+    "Hidden",
+    "Root-Bound",
+    "Gnawed",
+    "Low",
+    "Bitter",
+    "Snarling"
+   ]
+  },
+  "insect_hive": {
+   "name": "insect hive",
+   "a_name": "an insect hive",
+   "tone": "dark",
+   "short": "Galleries chewed out of clay and wood-pulp by things with too many legs, humming in the dark.",
+   "nouns": [
+    "Hive",
+    "Comb",
+    "Mound",
+    "Nest",
+    "Cells",
+    "Swarm"
+   ],
+   "adjs": [
+    "Humming",
+    "Waxen",
+    "Teeming",
+    "Clicking",
+    "Chewed",
+    "Paper",
+    "Droning",
+    "Sweet",
+    "Restless",
+    "Amber"
+   ]
+  },
+  "oubliette": {
+   "name": "gaol and oubliette",
+   "a_name": "a gaol and oubliette",
+   "tone": "dark",
+   "short": "A lord's gaol under the ground: cell blocks, a questioning room, and at the bottom the pit where people were forgotten.",
+   "nouns": [
+    "Gaol",
+    "Oubliette",
+    "Cells",
+    "Pit",
+    "Dungeon",
+    "Keep"
+   ],
+   "adjs": [
+    "Forgotten",
+    "Iron",
+    "Silent",
+    "Bolted",
+    "Black",
+    "Dripping",
+    "Hopeless",
+    "Lord's",
+    "Chained",
+    "Deep"
+   ]
+  },
+  "smugglers_cove": {
+   "name": "smugglers' cove",
+   "a_name": "a smugglers' cove",
+   "tone": "plain",
+   "short": "Sea caves the tide cut and free-traders improved: quays, stores, and a stair that comes up somewhere respectable.",
+   "nouns": [
+    "Cove",
+    "Hole",
+    "Landing",
+    "Caves",
+    "Wharf",
+    "Run"
+   ],
+   "adjs": [
+    "Smugglers'",
+    "Tidal",
+    "Dark",
+    "Brandy",
+    "Wreckers'",
+    "Hidden",
+    "Salt",
+    "Moonless",
+    "Black",
+    "Night"
+   ]
+  },
+  "haunted_manor": {
+   "name": "haunted manor",
+   "a_name": "a haunted manor",
+   "tone": "regal",
+   "short": "A great house where something went wrong one night and never went right again; the family is still at home.",
+   "nouns": [
+    "Manor",
+    "House",
+    "Hall",
+    "Grange",
+    "Court",
+    "Lodge"
+   ],
+   "adjs": [
+    "Shuttered",
+    "Whispering",
+    "Empty",
+    "Grey",
+    "Weeping",
+    "Cold",
+    "Mourning",
+    "Old",
+    "Lamplit",
+    "Fallen"
+   ]
+  },
+  "ice_cavern": {
+   "name": "ice cavern",
+   "a_name": "an ice cavern",
+   "tone": "plain",
+   "short": "Meltwater halls under a glacier, blue and groaning, where whatever falls in is kept forever.",
+   "nouns": [
+    "Caverns",
+    "Ice Halls",
+    "Grotto",
+    "Crevasse",
+    "Deeps",
+    "Vault"
+   ],
+   "adjs": [
+    "Blue",
+    "Frozen",
+    "Groaning",
+    "Glass",
+    "White",
+    "Rime",
+    "Shivering",
+    "Still",
+    "Deep",
+    "Hollow"
+   ]
+  },
+  "fey_hollow": {
+   "name": "fey hollow",
+   "a_name": "a fey hollow",
+   "tone": "regal",
+   "short": "Halls the roots of an old tree drew back to make for the folk under the hill. Mind your manners and your name.",
+   "nouns": [
+    "Hollow",
+    "Hill",
+    "Court",
+    "Mound",
+    "Bower",
+    "Ring"
+   ],
+   "adjs": [
+    "Gloaming",
+    "Silver",
+    "Thorned",
+    "Laughing",
+    "Moonlit",
+    "Glowworm",
+    "Tangled",
+    "Fair",
+    "Green",
+    "Midnight"
+   ]
+  },
+  "cult_shrine": {
+   "name": "cult shrine",
+   "a_name": "a cult shrine",
+   "tone": "dark",
+   "short": "An honest shrine once, until a cult moved in under it and found a different god in the dark.",
+   "nouns": [
+    "Shrine",
+    "Sanctum",
+    "Chapel",
+    "Fane",
+    "Temple",
+    "Undercroft"
+   ],
+   "adjs": [
+    "Defiled",
+    "Red",
+    "Hooded",
+    "Chanting",
+    "Blind",
+    "Veiled",
+    "Blood",
+    "Hollow",
+    "False",
+    "Black"
+   ]
+  },
+  "siege_tunnel": {
+   "name": "siege tunnel",
+   "a_name": "a siege tunnel",
+   "tone": "plain",
+   "short": "Galleries an army's sappers dug under a wall, met in the dark by the defenders' countermines. Both sides are still down there.",
+   "nouns": [
+    "Saps",
+    "Mines",
+    "Tunnels",
+    "Galleries",
+    "Workings",
+    "Countermines"
+   ],
+   "adjs": [
+    "Sappers'",
+    "Collapsed",
+    "Powder",
+    "Old",
+    "Broken",
+    "Blind",
+    "Smoke-Black",
+    "Deep",
+    "Lost",
+    "Bloody"
+   ]
+  },
+  "vault_library": {
+   "name": "vault library",
+   "a_name": "a vault library",
+   "tone": "regal",
+   "short": "A learned order put its books under the ground to keep them from fire and kings. The books are still there; so is what guards them.",
+   "nouns": [
+    "Library",
+    "Stacks",
+    "Archive",
+    "Athenaeum",
+    "Vaults",
+    "Scriptorium"
+   ],
+   "adjs": [
+    "Sealed",
+    "Silent",
+    "Chained",
+    "Dusty",
+    "Forbidden",
+    "Lamplit",
+    "Learned",
+    "Lost",
+    "Buried",
+    "Vellum"
    ]
   }
  },
@@ -383,6 +708,54 @@
   "lair_mouth": {
    "name": "the lair mouth",
    "line": "The ground before the opening is trampled bare and scattered with the remains of other people's plans."
+  },
+  "mausoleum_door": {
+   "name": "the mausoleum door",
+   "line": "A small temple of stone stands over the stair, its bronze doors green with age and the family's arms over the lintel."
+  },
+  "roost_ledge": {
+   "name": "the roost ledge",
+   "line": "The rock round the opening is scorched glassy, and the slope below it glitters with dropped coin among the bones."
+  },
+  "nest_hole": {
+   "name": "the nest hole",
+   "line": "A hole dug under a bank of roots, the earth before it scratched bare and stinking of the pack."
+  },
+  "hive_mound": {
+   "name": "the hive mound",
+   "line": "A tall mound of chewed clay, holed like a sponge; the air around it hums."
+  },
+  "gaol_hatch": {
+   "name": "the gaol hatch",
+   "line": "An iron-bound hatch in the floor of a fallen gatehouse, with a winch and a rusted chain going down."
+  },
+  "sea_cave_mouth": {
+   "name": "the sea cave",
+   "line": "A cave at the foot of the cliff with a good dry ledge, a ring bolt sunk in the rock, and a stair cut where no fisherman would need one."
+  },
+  "manor_steps": {
+   "name": "the manor steps",
+   "line": "Steps go down beside a shuttered house to a cellar door that someone has lately left open."
+  },
+  "ice_mouth": {
+   "name": "the ice mouth",
+   "line": "The glacier's snout is split by a blue arch, and cold breath comes out of it."
+  },
+  "root_door": {
+   "name": "the root door",
+   "line": "Roots as thick as a man close over a round door in the hillside. There are no tracks, but the grass before it is flattened in a ring."
+  },
+  "shrine_porch": {
+   "name": "the shrine porch",
+   "line": "A wayside shrine, its saint's face chiselled off, and behind the altar a stair that was never in the plan."
+  },
+  "sap_head": {
+   "name": "the sap head",
+   "line": "A timbered trench runs to a black mouth under the old wall, half-choked with spoil and rusted gabions."
+  },
+  "library_door": {
+   "name": "the library door",
+   "line": "A carved door in a sunken court, its stone books open on the lintel and a reader's bell beside it."
   }
  },
  "factions": {
@@ -433,6 +806,54 @@
   "great_beast": {
    "name": "a great beast",
    "short": "One creature, very large, very hungry and very much at home."
+  },
+  "house_dead": {
+   "name": "the house's dead",
+   "short": "Generations of one family who were promised rest together and mean to keep it."
+  },
+  "dragon_brood": {
+   "name": "a dragon and its brood",
+   "short": "A dragon, its young and the drakes that feed on its leavings."
+  },
+  "wild_pack": {
+   "name": "a hunting pack",
+   "short": "A pack that has learned that sheep are easier than deer."
+  },
+  "swarm": {
+   "name": "a swarm",
+   "short": "Workers, soldiers and somewhere in the middle of them a queen."
+  },
+  "gaolers": {
+   "name": "the gaolers",
+   "short": "Men who kept the keys and have kept on keeping them, for whoever pays."
+  },
+  "forgotten": {
+   "name": "the forgotten",
+   "short": "The prisoners nobody came back for, and who stopped waiting."
+  },
+  "sea_raiders": {
+   "name": "sea raiders",
+   "short": "Pirates and wreckers who use the cove when the excise men are about."
+  },
+  "haunting": {
+   "name": "the haunting",
+   "short": "The family and household who died here, going about the night they died, again and again."
+  },
+  "frost_folk": {
+   "name": "the frost-folk",
+   "short": "Cold things that came down with the ice and stay where it stays."
+  },
+  "fey_court": {
+   "name": "the fey court",
+   "short": "Lords and ladies under the hill and their small, sharp servants."
+  },
+  "siege_dead": {
+   "name": "the siege dead",
+   "short": "Sappers and countermines who died in the dark and are still digging."
+  },
+  "wardens": {
+   "name": "the wardens",
+   "short": "Wards and watchers the order left to keep the books, which do not tell readers from thieves."
   }
  },
  "purposes": {
@@ -654,7 +1075,194 @@
   "whelp_den": "Whelping Den",
   "winch": "Winch",
   "worked_out_stope": "Worked-Out Stope",
-  "yard": "Yard"
+  "yard": "Yard",
+  "mausoleum_door": "Mausoleum Door",
+  "processional_way": "Processional Way",
+  "house_vault": "House Vault",
+  "loculi_gallery": "Loculi Gallery",
+  "mourning_chapel": "Mourning Chapel",
+  "embalmers_room": "Embalmers' Room",
+  "effigy_hall": "Hall of Effigies",
+  "child_vault": "Children's Vault",
+  "grave_goods_vault": "Grave-Goods Vault",
+  "sextons_lodge": "Sexton's Lodge",
+  "bronze_gate_winch": "Bronze Gate Winch",
+  "founders_tomb": "Founder's Tomb",
+  "sealed_heir_vault": "Sealed Heir's Vault",
+  "upper_vault_stair": "Upper Vault Stair",
+  "lower_vault_stair": "Lower Vault Stair",
+  "ancestor_court": "Court of Ancestors",
+  "scorched_ledge": "Scorched Ledge",
+  "slag_hall": "Slag Hall",
+  "bone_ledge": "Bone Ledge",
+  "ember_vent_cave": "Ember Vent",
+  "servants_warren": "Servants' Warren",
+  "tribute_hall": "Tribute Hall",
+  "egg_hollow": "Egg Hollow",
+  "hoard_spill": "Hoard Spill",
+  "tribute_keepers_niche": "Tribute-Keeper's Niche",
+  "chain_gate": "Chain Gate",
+  "hoard_cavern": "Hoard Cavern",
+  "dead_knights_cleft": "Dead Knight's Cleft",
+  "updraft_chimney": "Updraft Chimney",
+  "lower_roost": "Lower Roost",
+  "burnt_army": "Field of the Burnt Army",
+  "scratched_hole": "Scratched Hole",
+  "sleeping_hollow": "Sleeping Hollow",
+  "gnawed_bone_cave": "Gnawing Hollow",
+  "scent_post": "Scent Post",
+  "drag_trail": "Drag Trail",
+  "puddle_cave": "Puddle Cave",
+  "cub_den": "Cub Den",
+  "dead_travellers_kit": "Dead Traveller's Kit",
+  "poachers_camp": "Poachers' Camp",
+  "root_choke": "Root Choke",
+  "alpha_den": "Alpha's Den",
+  "old_sett": "Old Sett",
+  "bank_climb": "Bank Climb",
+  "root_drop": "Root Drop",
+  "killing_ring": "Killing Ring",
+  "hive_mouth": "Hive Mouth",
+  "brood_cells": "Brood Cells",
+  "fungus_garden": "Fungus Garden",
+  "waxen_gallery": "Waxen Gallery",
+  "nectar_store": "Nectar Store",
+  "husk_heap": "Husk Heap",
+  "drone_cell": "Drone Cell",
+  "cocooned_victims": "Cocooned Victims",
+  "dead_beekeepers_post": "Dead Beekeeper's Post",
+  "wax_plug": "Wax Plug",
+  "queens_chamber": "Queen's Chamber",
+  "dry_old_comb": "Dry Old Comb",
+  "vent_shaft_up": "Vent Shaft",
+  "deep_cells": "Deep Cells",
+  "great_comb": "Great Comb",
+  "gatehouse_stair": "Gatehouse Stair",
+  "cell_crossing": "Cell Crossing",
+  "cell_block": "Cell Block",
+  "question_room": "Questioning Room",
+  "guard_room": "Guard Room",
+  "debtors_hall": "Debtors' Hall",
+  "condemned_row": "Condemned Row",
+  "solitary_cell": "Solitary Cell",
+  "confiscated_goods": "Confiscated Goods",
+  "turnkeys_room": "Turnkey's Room",
+  "cell_lever_bank": "Cell Lever Bank",
+  "the_oubliette": "The Oubliette",
+  "escape_tunnel": "Escape Tunnel",
+  "warders_stair": "Warders' Stair",
+  "lower_cells": "Lower Cells",
+  "gallows_yard": "Gallows Yard",
+  "cliff_stair": "Cliff Stair",
+  "tidal_quay": "Tidal Quay",
+  "contraband_store": "Contraband Store",
+  "rum_cellar": "Rum Cellar",
+  "lookout_gallery": "Lookout Gallery",
+  "net_loft": "Net Loft",
+  "counting_room": "Counting Room",
+  "hidey_hole": "Hidey-Hole",
+  "excise_cache": "Excise Cache",
+  "captains_cabin": "Captain's Cabin",
+  "boom_chain_winch": "Boom Chain Winch",
+  "captains_landing": "Captain's Landing",
+  "false_wall_store": "False-Wall Store",
+  "rope_stair": "Rope Stair",
+  "sea_tunnel": "Sea Tunnel",
+  "wreck_berth": "Wreck Berth",
+  "entrance_hall": "Entrance Hall",
+  "long_gallery": "Long Gallery",
+  "drawing_room": "Drawing Room",
+  "dining_hall": "Dining Hall",
+  "nursery": "Nursery",
+  "servants_hall": "Servants' Hall",
+  "manor_library": "Library",
+  "wine_cellar": "Wine Cellar",
+  "maids_room": "Maid's Room",
+  "family_strongroom": "Family Strongroom",
+  "stewards_office": "Steward's Office",
+  "dumbwaiter": "Dumbwaiter",
+  "master_bedchamber": "Master Bedchamber",
+  "priest_hole": "Priest Hole",
+  "grand_stair": "Grand Stair",
+  "ballroom": "Ballroom",
+  "glacier_snout": "Glacier Snout",
+  "frozen_lake": "Frozen Lake",
+  "blue_ice_hall": "Blue Ice Hall",
+  "icicle_gallery": "Icicle Gallery",
+  "frozen_fall": "Frozen Fall",
+  "crevasse_cave": "Crevasse Cave",
+  "meltwater_pool": "Meltwater Pool",
+  "frost_pocket": "Frost Pocket",
+  "frozen_cache": "Frozen Cache",
+  "expedition_camp": "Expedition Camp",
+  "ice_dam": "Ice Dam",
+  "glacier_heart": "Heart of the Glacier",
+  "ice_tomb": "Ice Tomb",
+  "ice_ramp": "Ice Ramp",
+  "crevasse_drop": "Crevasse Drop",
+  "ice_bound_ship": "Ice-Bound Ship",
+  "root_gate": "Root Gate",
+  "toadstool_court": "Toadstool Court",
+  "glowworm_grotto": "Glowworm Grotto",
+  "dancing_ring": "Dancing Ring",
+  "dew_pool": "Dew Pool",
+  "thorn_maze": "Thorn Maze",
+  "changeling_crib": "Changeling Crib",
+  "trinket_trove": "Trinket Trove",
+  "hob_pantry": "Hob's Pantry",
+  "root_curtain": "Root Curtain",
+  "throne_under_the_hill": "Throne under the Hill",
+  "mortal_bower": "Mortal's Bower",
+  "root_ladder": "Root Ladder",
+  "deep_root_way": "Deep Root Way",
+  "midnight_banquet": "Midnight Banquet",
+  "shrine_door": "Shrine Door",
+  "processional_cloister": "Processional Cloister",
+  "initiates_dormitory": "Initiates' Dormitory",
+  "rite_scriptorium": "Scriptorium of Rites",
+  "votive_hall": "Votive Hall",
+  "penitents_cells": "Penitents' Cells",
+  "robing_room": "Robing Room",
+  "votive_niche": "Votive Niche",
+  "tithe_coffer": "Tithe Coffer",
+  "hierophants_cell": "Hierophant's Cell",
+  "veil_rope": "Veil Rope",
+  "blood_altar": "Blood Altar",
+  "true_shrine": "The True Shrine",
+  "bell_stair": "Bell Stair",
+  "sacrifice_pit": "Sacrifice Pit",
+  "sap_head": "Sap Head",
+  "gallery_crossing": "Gallery Crossing",
+  "mine_gallery": "Mine Gallery",
+  "siege_powder_store": "Powder Store",
+  "sappers_billet": "Sappers' Billet",
+  "listening_post": "Listening Post",
+  "countermine_breach": "Countermine Breach",
+  "spoil_pocket": "Spoil Pocket",
+  "paymasters_chest": "Paymaster's Chest",
+  "engineers_post": "Engineer's Post",
+  "prop_release": "Prop Release",
+  "chamber_under_the_wall": "Chamber under the Wall",
+  "sally_tunnel": "Sally Tunnel",
+  "sap_ramp": "Sap Ramp",
+  "deep_countermine": "Deep Countermine",
+  "camouflet": "Camouflet",
+  "readers_gate": "Readers' Gate",
+  "stack_crossing": "Stack Crossing",
+  "reading_room": "Reading Room",
+  "map_room": "Map Room",
+  "bindery": "Bindery",
+  "chained_library": "Chained Library",
+  "catalogue_hall": "Catalogue Hall",
+  "carrel": "Carrel",
+  "rare_book_press": "Rare-Book Press",
+  "archivists_office": "Archivist's Office",
+  "index_wheel": "Index Wheel",
+  "forbidden_stacks": "Forbidden Stacks",
+  "censored_shelf": "Censored Shelf",
+  "librarians_stair": "Librarians' Stair",
+  "lower_stacks": "Lower Stacks",
+  "reading_dome": "Reading Dome"
  },
  "names": {
   "patterns": {
@@ -864,6 +1472,174 @@
     [
      "the {Adj} {Noun}",
      1
+    ]
+   ],
+   "crypt": [
+    [
+     "the {Adj} {Noun} of {given}",
+     4
+    ],
+    [
+     "the {Noun} of the House of {given}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     2
+    ]
+   ],
+   "dragon_roost": [
+    [
+     "{beast}'s {Noun}",
+     4
+    ],
+    [
+     "the {Adj} {Noun} of {place}",
+     3
+    ],
+    [
+     "the {Adj} {Noun}",
+     2
+    ]
+   ],
+   "beast_nest": [
+    [
+     "the {Adj} {Noun}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     3
+    ],
+    [
+     "{beast}'s {Noun}",
+     2
+    ]
+   ],
+   "insect_hive": [
+    [
+     "the {Adj} {Noun}",
+     4
+    ],
+    [
+     "the {Adj} {Noun} of {place}",
+     2
+    ],
+    [
+     "{place} {Noun}",
+     2
+    ]
+   ],
+   "oubliette": [
+    [
+     "the {Adj} {Noun} of {place}",
+     4
+    ],
+    [
+     "{given}'s {Noun}",
+     2
+    ],
+    [
+     "the {Adj} {Noun}",
+     2
+    ]
+   ],
+   "smugglers_cove": [
+    [
+     "{given}'s {Noun}",
+     3
+    ],
+    [
+     "the {Adj} {Noun}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     2
+    ]
+   ],
+   "haunted_manor": [
+    [
+     "{place} {Noun}",
+     4
+    ],
+    [
+     "the {Adj} {Noun} of {place}",
+     3
+    ],
+    [
+     "{given}'s {Noun}",
+     2
+    ]
+   ],
+   "ice_cavern": [
+    [
+     "the {Adj} {Noun} of {place}",
+     3
+    ],
+    [
+     "the {Adj} {Noun}",
+     3
+    ],
+    [
+     "{place} {Noun}",
+     2
+    ]
+   ],
+   "fey_hollow": [
+    [
+     "the {Adj} {Noun}",
+     4
+    ],
+    [
+     "the {Adj} {Noun} of {place}",
+     2
+    ],
+    [
+     "{given}'s {Noun}",
+     1
+    ]
+   ],
+   "cult_shrine": [
+    [
+     "the {Adj} {Noun} of {place}",
+     4
+    ],
+    [
+     "the {Noun} of Saint {given}",
+     3
+    ],
+    [
+     "the {Adj} {Noun}",
+     2
+    ]
+   ],
+   "siege_tunnel": [
+    [
+     "the {Adj} {Noun} of {place}",
+     4
+    ],
+    [
+     "{given}'s {Noun}",
+     2
+    ],
+    [
+     "{place} {Noun}",
+     2
+    ]
+   ],
+   "vault_library": [
+    [
+     "the {Adj} {Noun} of {place}",
+     3
+    ],
+    [
+     "the {Noun} of {given} {epithet}",
+     2
+    ],
+    [
+     "the {Adj} {Noun}",
+     3
     ]
    ]
   },
@@ -1504,6 +2280,206 @@
     "Killed the beast of {name}. {near} paid the bounty and told the tale three times before supper."
    ],
    "situation": "threat"
+  },
+  "family_curse": {
+   "title": "The Family Curse",
+   "notice": [
+    "The last of an old family pays for someone to go down into {name} and set its dead at rest. Ask at {near}.",
+    "NOTICE: the dead of {name} walk at the new moon. {near} pays for quiet."
+   ],
+   "rumours": [
+    "The old family's dead don't like how the last son spends the money.",
+    "Lights in the mausoleum, and the bronze door open in the morning.",
+    "They buried the founder with his sword and his grudges, both.",
+    "Nobody from {near} takes the churchyard path after dark now."
+   ],
+   "journal_open": [
+    "The dead of {name} will not rest, and the family's last heir in {near} wants it ended."
+   ],
+   "journal_done": [
+    "The founder of {name} lies quiet now, and so does his house. {near} sleeps easier."
+   ],
+   "situation": "heresy"
+  },
+  "dragon_tribute": {
+   "title": "The Dragon's Tribute",
+   "notice": [
+    "{near} has paid a dragon in {name} a tithe of cattle every spring for three years. They would like to stop.",
+    "A DRAGON dens in {name}. The reeve of {near} pays any who will end it, or make it go."
+   ],
+   "rumours": [
+    "It took the miller's whole herd and left the miller, which is worse.",
+    "On still nights you can hear it breathing from the ridge.",
+    "There's a {boss} up in {name}, and a hoard under it you could buy a county with.",
+    "The smoke over {name} isn't from any chimney."
+   ],
+   "journal_open": [
+    "A dragon in {name} takes tribute from {near}. Someone has to stand up to it."
+   ],
+   "journal_done": [
+    "The dragon of {name} is dealt with. {near} keeps its cattle, and the whole country is talking."
+   ],
+   "situation": "threat"
+  },
+  "hive_swarm": {
+   "title": "The Swarm",
+   "notice": [
+    "Something out of {name} has stripped the orchards of {near} bare and stung a child half to death. Silver for whoever burns it out.",
+    "WANTED: someone with a strong stomach to clear the hive in {name}."
+   ],
+   "rumours": [
+    "The hum carries a mile on a still day.",
+    "Found a sheep wrapped up like a parcel, and empty inside.",
+    "The beekeeper went to look at {name} with his smoke-pot and his veil. Neither came back.",
+    "They say the queen is as big as a pony."
+   ],
+   "journal_open": [
+    "A hive in {name} is spreading over the fields of {near}."
+   ],
+   "journal_done": [
+    "The queen of {name} is dead and the hive falls silent. {near}'s orchards will bear again."
+   ],
+   "situation": "threat"
+  },
+  "forgotten_prisoner": {
+   "title": "The Forgotten Prisoner",
+   "notice": [
+    "A widow of {near} swears her husband was put into the pit under {name} for a debt and never brought out. She would have his bones, or him.",
+    "NOTICE: the old gaol at {name} is to be searched. {near} pays for the names of those still in it."
+   ],
+   "rumours": [
+    "The old lord's gaolers never handed in their keys.",
+    "You can still hear knocking under the gatehouse, if you put your ear to the stone.",
+    "They say the oubliette has no bottom, only a floor that used to be people.",
+    "Ask at {near} who went down for debt and never came up."
+   ],
+   "journal_open": [
+    "Someone was left in the pit under {name}. {near} wants to know who, and what is left."
+   ],
+   "journal_done": [
+    "Brought the forgotten of {name} into the light, or what was left of them. {near} has buried them with their names."
+   ],
+   "situation": "missing_person"
+  },
+  "manor_inheritance": {
+   "title": "The Inheritance",
+   "notice": [
+    "A cousin of the old family has the deed to {name} and nothing else: the house will not let her in. She pays for an escort to the strongroom.",
+    "WANTED: steady nerves. The heir to {name} pays well for someone to walk her house before she does."
+   ],
+   "rumours": [
+    "The house was shut up the night the old lord died. Nobody's opened the dining room since.",
+    "Lights in the long gallery, and music, and nobody playing it.",
+    "The steward hid the family plate before the end. It's still in there.",
+    "The last maid out of {name} won't speak of it, not even drunk."
+   ],
+   "journal_open": [
+    "The heir of {name} cannot take up her house while its dead keep it."
+   ],
+   "journal_done": [
+    "The household of {name} is at rest and the heir has her keys. {near} has a new neighbour."
+   ],
+   "situation": "succession"
+  },
+  "frozen_expedition": {
+   "title": "The Lost Expedition",
+   "notice": [
+    "An expedition went under the ice at {name} last winter. {near} pays for news of them, and more for their maps.",
+    "NOTICE: a guide is wanted to {name}. Warm clothes and a cold heart."
+   ],
+   "rumours": [
+    "They took ropes and lamps and a scholar who'd read about it. That was the trouble.",
+    "The ice groans at night like something turning over in its sleep.",
+    "There's a ship in the glacier, they say. Masts and all. Nowhere near the sea.",
+    "Something tall walks the snout of the glacier at dusk."
+   ],
+   "journal_open": [
+    "An expedition from {near} went into {name} and did not come out."
+   ],
+   "journal_done": [
+    "Found what was left of the expedition in {name}. {near} has its maps, and its dead, back."
+   ],
+   "situation": "missing_person"
+  },
+  "fey_bargain": {
+   "title": "The Fey Bargain",
+   "notice": [
+    "Someone in {near} made a bargain with the folk under {name} and the price has come due. They would like it unmade.",
+    "NOTICE: if you know the old courtesies, {near} pays for an envoy to {name}."
+   ],
+   "rumours": [
+    "Milk goes sour overnight, and the cows won't go near the hill.",
+    "My grandmother said never to eat their food. Never. Not a crumb.",
+    "Lights dancing on the hill at {name}, and music you can almost remember.",
+    "There's a {boss} under the hill who keeps every promise, to the letter."
+   ],
+   "journal_open": [
+    "A bargain with the court under {name} is tearing {near} apart."
+   ],
+   "journal_done": [
+    "The bargain of {name} is unmade, or paid. {near} puts out milk for them still, to be safe."
+   ],
+   "situation": "plot_forming"
+  },
+  "taken_pilgrims": {
+   "title": "The Taken Pilgrims",
+   "notice": [
+    "Pilgrims bound for the shrine at {name} have been going missing. {near} pays for their return, and for the end of whoever took them.",
+    "WANTED: the hooded ones of {name}. The priest of {near} offers silver and absolution."
+   ],
+   "rumours": [
+    "The shrine's new keepers wear their hoods even at noon.",
+    "Six went up to {name} on the feast day. Four came back, and they won't say a word.",
+    "There's chanting from under the shrine that isn't any hymn I know.",
+    "They say the saint's face was chiselled off by the keepers themselves."
+   ],
+   "journal_open": [
+    "Pilgrims are vanishing at the shrine of {name}. {near} wants them found."
+   ],
+   "journal_done": [
+    "The cult under {name} is broken and its captives are free. {near} rang every bell it has."
+   ],
+   "situation": "heresy"
+  },
+  "siege_gold": {
+   "title": "The Siege Gold",
+   "notice": [
+    "The besiegers' pay chest went down into the saps under {name} and never came out. {near} has heard of it, and so have worse people.",
+    "NOTICE: the old siege workings at {name} are unsafe. The reeve of {near} pays for them to be cleared before someone tries."
+   ],
+   "rumours": [
+    "My great-grandfather dug those tunnels. He said the paymaster went in with the chest and the roof came down.",
+    "You can hear picks in the hill some nights. Nobody's digging.",
+    "Both armies left their dead under that wall. Neither came back for them.",
+    "There's still powder down there. Dry, too, if the tales are right."
+   ],
+   "journal_open": [
+    "A siege's pay chest lies lost in the saps under {name}, and men from {near} keep dying looking for it."
+   ],
+   "journal_done": [
+    "Cleared the old saps of {name} and found the paymaster's chest. {near} has put up a stone for the dead of both sides."
+   ],
+   "situation": "lost_item"
+  },
+  "forbidden_book": {
+   "title": "The Forbidden Book",
+   "notice": [
+    "A scholar staying at {near} pays well for one book from the sealed library at {name}. He will not say why.",
+    "NOTICE: whatever has woken in {name}, {near} would like it to go back to sleep."
+   ],
+   "rumours": [
+    "The order sealed it from the inside. Ask yourself why.",
+    "There's a book in there that reads you back.",
+    "Lights in the reading dome, and pages turning, and nobody to turn them.",
+    "The last thief out of {name} could only speak in footnotes."
+   ],
+   "journal_open": [
+    "A book in the sealed library of {name} is wanted by a scholar in {near}, and something in the library wants it kept."
+   ],
+   "journal_done": [
+    "Brought the forbidden book up out of {name}. {near} would rather not know what it says."
+   ],
+   "situation": "lost_item"
   }
  },
  "rewards": {
@@ -1636,6 +2612,48 @@
      "a blade forged in the mountain's heart",
      "a crown of cooled fire, faintly warm"
     ]
+   },
+   "crypt": {
+    "low": [
+     "a mourning ring with a lock of hair under crystal",
+     "a silver funeral plate of the house"
+    ],
+    "mid": [
+     "the founder's signet, its seal cut deep",
+     "a jewelled reliquary of the family saint"
+    ],
+    "high": [
+     "the founder's sword, laid on his breast and never drawn since",
+     "the house's charter, sealed by a king of the {culture}"
+    ]
+   },
+   "haunted_manor": {
+    "low": [
+     "a locket with two portraits, one scratched out",
+     "a child's silver rattle"
+    ],
+    "mid": [
+     "the lady's pearls, cold as the night she died",
+     "a music box that plays the ballroom's last waltz"
+    ],
+    "high": [
+     "the family's portrait-ring, every face on it watching",
+     "the steward's lost will, naming the true heir"
+    ]
+   },
+   "fey_hollow": {
+    "low": [
+     "a cup that never quite empties",
+     "a ribbon that ties itself"
+    ],
+    "mid": [
+     "a silver bell that only animals hear",
+     "a cloak of moth-wing grey"
+    ],
+    "high": [
+     "a crown of living hawthorn",
+     "a mortal's name, written down and given back"
+    ]
    }
   },
   "hoard": {
@@ -1722,6 +2740,48 @@
      "the treasury of the drowned faith",
      "a golden altar-service fit for a {culture_adj} emperor"
     ]
+   },
+   "dragon_roost": {
+    "low": [
+     "a slope of loose coin from a dozen kingdoms",
+     "a knight's gilded spurs"
+    ],
+    "mid": [
+     "a chest of crowns half melted into one lump",
+     "the regalia of a town that no longer exists"
+    ],
+    "high": [
+     "the dragon's hoard, a hill of gold you could lose a man in",
+     "a crown with a dragon's tooth-marks in the rim"
+    ]
+   },
+   "smugglers_cove": {
+    "low": [
+     "a cask of brandy that paid no duty",
+     "a bale of fine silk"
+    ],
+    "mid": [
+     "the ring's strongbox of silver",
+     "a chest of tea worth more than its weight in coin"
+    ],
+    "high": [
+     "the excise-man's own seized hoard",
+     "the captain's chest, and his book of who paid whom"
+    ]
+   },
+   "siege_tunnel": {
+    "low": [
+     "a purse of old campaign coin",
+     "a sapper's silver flask"
+    ],
+    "mid": [
+     "a strongbox of the besiegers' pay",
+     "a general's campaign plate"
+    ],
+    "high": [
+     "the paymaster's chest, its seals unbroken",
+     "a banner and the gold that was sent to keep it flying"
+    ]
    }
   },
   "cache": {
@@ -1765,6 +2825,48 @@
     "high": [
      "the smuggling ring's hoarded takings",
      "a cache of stolen guild plate"
+    ]
+   },
+   "beast_nest": {
+    "low": [
+     "a dead pedlar's pack, chewed",
+     "a shepherd's knife and crook"
+    ],
+    "mid": [
+     "a hunter's longbow and quiver, still good",
+     "a merchant's purse, still knotted"
+    ],
+    "high": [
+     "a knight's horse-harness, silver-mounted",
+     "a ring on a finger in the bones"
+    ]
+   },
+   "insect_hive": {
+    "low": [
+     "a comb of black honey",
+     "a cocooned traveller's boots"
+    ],
+    "mid": [
+     "a beekeeper's purse",
+     "royal jelly in a waxed pot"
+    ],
+    "high": [
+     "amber with a jewel set in it by no human hand",
+     "the queen's amber, warm to the touch"
+    ]
+   },
+   "ice_cavern": {
+    "low": [
+     "a frozen supply sledge",
+     "a scholar's notebook, readable once thawed"
+    ],
+    "mid": [
+     "the expedition's surveying glass",
+     "furs of a beast nobody has named"
+    ],
+    "high": [
+     "a ship's strongbox from the frozen hull",
+     "a sword in the ice, older than the glacier"
     ]
    }
   },
@@ -1823,6 +2925,34 @@
     "high": [
      "the testament of the founding saint",
      "a {culture_adj} book of the dead"
+    ]
+   },
+   "vault_library": {
+    "low": [
+     "a bestiary with the margins full of corrections",
+     "a map of the country before the roads"
+    ],
+    "mid": [
+     "an order's book of wards, bound in iron",
+     "a herbal with every poison marked in red"
+    ],
+    "high": [
+     "the forbidden book, chained shut",
+     "the order's last catalogue, naming what they hid and where"
+    ]
+   },
+   "oubliette": {
+    "low": [
+     "a prisoner's tally scratched on a plank",
+     "the gaol book of the last year"
+    ],
+    "mid": [
+     "a list of the lord's enemies and what was done to them",
+     "a confession nobody was meant to read"
+    ],
+    "high": [
+     "the warrant that put an innocent man in the pit, signed and sealed",
+     "the keys and ledger of the whole gaol"
     ]
    }
   }
@@ -2135,5 +3265,30 @@
    "bandit_bounty",
    "lost_heir"
   ]
+ },
+ "sizes": {
+  "doc": "The size bands of data/dungeons/site_rules.json `size_bands`, as the mouth's prompt and the entry banner read them (game/world/dungeons/db/site_size.gd). Tokens: {levels} / {chambers} in words, {level_s} / {chamber_s} the plural ending.",
+  "den": {
+   "name": "den",
+   "mouth": "a den, {chambers} chamber{chamber_s} past the mouth: a few minutes' work"
+  },
+  "hold": {
+   "name": "hold",
+   "mouth": "a hold, {levels} level{level_s} down: under the half hour"
+  },
+  "delve": {
+   "name": "delve",
+   "mouth": "a delve, {levels} level{level_s} down: an hour and more"
+  },
+  "deep_delve": {
+   "name": "deep delve",
+   "mouth": "a deep delve, {levels} level{level_s} down: hours, and bring a lamp"
+  }
+ },
+ "size_line": {
+  "doc": "How the mouth line and the banner label join the kind (kinds.<k>.a_name) and the band.",
+  "join": "{kind}; {size}",
+  "label": "{kind}, a {band}",
+  "plural": "s"
  }
 }

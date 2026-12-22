@@ -581,7 +581,7 @@ static func on_site_dungeon_event(
 	var act_low := action.strip_edges().to_lower()
 
 	# 3A. Loot Reward -> Deterministic LootRoller ItemModel + Coin Hoard (40..120 cp)
-	if act_low == "loot_reward" and (is_first or rewarded or ("looted" in events)):
+	if act_low == "loot_reward" and not res.has("loot") and (is_first or rewarded or ("looted" in events)):   # cloud DB loot answered: no second roll
 		var led := _ensure_item_ledger_slot(session, slot)
 		var loot_eid := RealmRng.hash_string("site_loot:%s:%s:%d" % [site_id, String(arg), slot])
 		var hoard_cp := RealmRng.draw_int_range(wseed, loot_eid, RealmRng.STREAM_CNT_LOOT, tick, slot, 40, 120)
@@ -641,6 +641,11 @@ static func on_site_dungeon_event(
 	var cleared := "cleared" in events
 	if boss_slain or cleared:
 		var bounty_cp := (150 if boss_slain else 0) + (100 if cleared else 0)
+		# cloud DB life after: a place cleared before (now retaken, haunted or reinforced) pays the town's thanks once
+		# per clearing, not the first bounty again (SiteAfter caps a site at 4 changes, so this stays bounded).
+		if int(SiteAfterLive.row(session, site_id).get("clears", 0)) >= 1:
+			bounty_cp = int(SiteAfter.cap("reclear_thanks_cp")) if cleared else 0
+			details["reclear"] = true
 		var led2 := _ensure_item_ledger_slot(session, slot)
 		if led2 != null:
 			var st: Dictionary = led2.slot_state(slot)
@@ -650,6 +655,9 @@ static func on_site_dungeon_event(
 				var it_eq: ItemModel = led2.get_item(slot, main_iid)
 				var was_promoted := it_eq.promoted if it_eq != null else false
 				var victim_name := String(arg).strip_edges()
+				var boss_name := _db_boss_victim(session, site_id, action, String(arg))   # cloud DB: the boss's own name
+				if boss_name != "":
+					victim_name = boss_name
 				if victim_name == "":
 					victim_name = "Site Guardian of %s" % site_id
 				var slay_res := led2.submit_command(slot, "record_slay", {
@@ -1694,6 +1702,16 @@ static func _credit_coin(session: Object, slot: int, delta_cp: int) -> void:
 	var surf: Object = _get_obj(session, &"surfaces")
 	if surf != null and surf.has_method(&"has_player") and bool(surf.call(&"has_player", slot)) and surf.has_method(&"credit_coin"):
 		surf.call(&"credit_coin", slot, delta_cp)
+
+
+## Cloud DB: the name a slay of the boss pack (or a boss ending that slays) records on the weapon, "" otherwise.
+static func _db_boss_victim(session: Object, site_id: String, action: String, arg: String) -> String:
+	var r: Variant = session.get(&"site_dungeon_roster") if session != null else null
+	if not (r is Dictionary):
+		return ""
+	var plan: Dictionary = ((r as Dictionary).get("plans_by_site_id", {}) as Dictionary).get(site_id, {})
+	var near: Dictionary = ((r as Dictionary).get("near_by_site_id", {}) as Dictionary).get(site_id, {})
+	return DbBossLive.victim_name(plan, near, action, arg) if not plan.is_empty() else ""
 
 
 static func _append_deed_history(session: Object, entry: Dictionary) -> void:

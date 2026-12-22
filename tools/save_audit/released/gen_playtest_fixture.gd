@@ -2,7 +2,7 @@ extends SceneTree
 ## B9 fixture generator, run INSIDE a checkout of tag playtest-2026-12-18 (copied to res://_b9_gen.gd, then removed).
 ## Writes the save and preferences a player of that build had on disk, through that build's own code:
 ##   ValleySession.save_valley (what autosave / quick save call) and ClientPrefsStore.save_slot / save_host.
-## Args: -- --out=<dir>
+## Args: -- --out=<dir>   For another tag, replace the date throughout this copy; the test lists the tags (PLAYTESTS).
 const SEED := 4242
 
 func _initialize() -> void:

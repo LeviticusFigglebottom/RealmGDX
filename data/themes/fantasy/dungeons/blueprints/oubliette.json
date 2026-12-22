@@ -1,0 +1,3547 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "oubliette",
+ "props": {
+  "gaol_cell_door": {
+   "size": [
+    1.4,
+    0.3,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "gaol_scratched_tally": {
+   "size": [
+    1.6,
+    0.1,
+    1.2
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "gaol_shackle_wall": {
+   "size": [
+    3.0,
+    0.4,
+    2.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "gaol_rack": {
+   "size": [
+    1.2,
+    2.4,
+    1.0
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": false
+  },
+  "gaol_pit_grate": {
+   "size": [
+    3.0,
+    3.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "a lord's gaol, to keep his enemies under his feet: cells off a grid of passages, and at the bottom the pit of forgetting",
+  "rooms": [
+   {
+    "purpose": "gatehouse_stair",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "cell_crossing",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "junction"
+    ]
+   },
+   {
+    "purpose": "cell_block",
+    "count": [
+     1,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "question_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room",
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "guard_room",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "debtors_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "condemned_row",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "solitary_cell",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "confiscated_goods",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "turnkeys_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "cell_lever_bank",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "the_oubliette",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "escape_tunnel",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "warders_stair",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "lower_cells",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up",
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "gallows_yard",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   }
+  ],
+  "near": [
+   [
+    "guard_room",
+    "gatehouse_stair"
+   ],
+   [
+    "turnkeys_room",
+    "guard_room"
+   ],
+   [
+    "question_room",
+    "cell_block"
+   ],
+   [
+    "confiscated_goods",
+    "guard_room"
+   ]
+  ],
+  "far": [
+   [
+    "the_oubliette",
+    "gatehouse_stair"
+   ],
+   [
+    "escape_tunnel",
+    "guard_room"
+   ]
+  ],
+  "reuse": {
+   "bandits": {
+    "guard_room": "bandit_mess",
+    "debtors_hall": "ransom_cells"
+   },
+   "vermin": {
+    "debtors_hall": "rat_court"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "gaol_gatehouse_stair",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "gatehouse_stair"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "desk",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "gaol_shackle_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "torch_sconce",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "intake_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The stair down from the gatehouse: a desk where prisoners were written in, the book still open."
+  },
+  {
+   "id": "gaol_cell_crossing",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "cell_crossing"
+   ],
+   "roles": [
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "gaol_cell_door",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_cell_door",
+     "at": "wall"
+    },
+    {
+     "prop": "drain_grate",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "cell_numbers"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A crossing of cell passages, a drain in the middle, doors on every side."
+  },
+  {
+   "id": "gaol_cell_block",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "cell_block"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cell_bars",
+     "at": "wall"
+    },
+    {
+     "prop": "cell_bars",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_cell_door",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_scratched_tally",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "scratched_names"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A block of cells behind bars, straw on the floors, a bucket in each, scratches on every wall."
+  },
+  {
+   "id": "gaol_question_room",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "question_room"
+   ],
+   "roles": [
+    "room",
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "gaol_shackle_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "brazier",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "chair",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_rack",
+     "at": "wall",
+     "min_side": 13.0
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "clerks_record"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The questioning room: a chair with straps, a rack, a brazier, a clerk's stool in the corner to write down the answers."
+  },
+  {
+   "id": "gaol_guard_room",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "guard_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "weapon_rack",
+     "at": "wall"
+    },
+    {
+     "prop": "table",
+     "at": "wall",
+     "min_side": 10.0
+    },
+    {
+     "prop": "bench",
+     "at": "wall"
+    },
+    {
+     "prop": "barrel",
+     "at": "wall",
+     "min_side": 9.5
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "key_hooks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The guard room: a table, dice, a rack of cudgels, a board of hooks for the keys of the blocks."
+  },
+  {
+   "id": "gaol_debtors_hall",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "debtors_hall"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "bench",
+     "at": "wall"
+    },
+    {
+     "prop": "bench",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_scratched_tally",
+     "at": "wall"
+    },
+    {
+     "prop": "straw_pile",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "chalked_debts"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The debtors' hall, where the poor were kept together until someone paid, their names chalked with their sums."
+  },
+  {
+   "id": "gaol_condemned_row",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "condemned_row"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cell_bars",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_cell_door",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_cell_door",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "last_words"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "The condemned row: single cells facing one way, toward the door they would be taken out by."
+  },
+  {
+   "id": "gaol_solitary_cell",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "solitary_cell"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "gaol_shackle_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_scratched_tally",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "hidden_letter"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "scratched_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A cell too low to stand and too short to lie in."
+  },
+  {
+   "id": "gaol_confiscated_goods",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "confiscated_goods"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "shelf",
+     "at": "wall"
+    },
+    {
+     "prop": "chest",
+     "at": "wall"
+    },
+    {
+     "prop": "crate",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "confiscated"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "labels"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "Everything taken off the prisoners, labelled and shelved, as if one day it would be given back."
+  },
+  {
+   "id": "gaol_turnkeys_room",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "turnkeys_room"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cot",
+     "at": "wall"
+    },
+    {
+     "prop": "barrel",
+     "at": "wall"
+    },
+    {
+     "prop": "table",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "key"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "key_ring"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "The turnkey's room: his cot, his ale, and the great ring of keys."
+  },
+  {
+   "id": "gaol_cell_lever_bank",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "cell_lever_bank"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     10
+    ],
+    "d": [
+     6,
+     10
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "lever",
+     "at": "wall"
+    },
+    {
+     "prop": "lever",
+     "at": "wall"
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "numbered_levers"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A bank of levers that throw the bolts of a whole block at once, each lever stamped with a number."
+  },
+  {
+   "id": "gaol_the_oubliette",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "the_oubliette"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     18
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     4.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 4.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "gaol_shackle_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_shackle_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "bone_pile",
+     "at": "wall",
+     "min_side": 14.5
+    },
+    {
+     "prop": "chains",
+     "at": "wall"
+    },
+    {
+     "prop": "gaol_pit_grate",
+     "at": [
+      0.5,
+      0.5
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "forgotten_ring"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "names_in_the_wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 13.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 14.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 14.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 14.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 15.0
+      }
+     ]
+    }
+   ],
+   "doc": "The oubliette: a round vault with a grate in the floor over the pit, and what has climbed out of the pit standing round it."
+  },
+  {
+   "id": "gaol_escape_tunnel",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "escape_tunnel"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     8
+    ],
+    "d": [
+     8,
+     12
+    ],
+    "h": [
+     3.0,
+     3.8
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 1.6,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "rubble",
+     "at": "wall"
+    },
+    {
+     "prop": "bedroll",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "spoon_and_map"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "loose_stone"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall"
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall"
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall"
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall"
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall"
+      }
+     ]
+    }
+   ],
+   "doc": "A tunnel scraped out with a spoon over twenty years, behind a loose stone in a cell, nearly finished."
+  },
+  {
+   "id": "gaol_warders_stair",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "warders_stair",
+    "lower_cells"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "cell_bars",
+     "at": "wall"
+    },
+    {
+     "prop": "torch_sconce",
+     "at": "wall"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "gate_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A narrow stair between the gaol's levels, a gate at the top and another at the bottom."
+  },
+  {
+   "id": "gaol_gallows_yard",
+   "kinds": [
+    "oubliette"
+   ],
+   "purposes": [
+    "gallows_yard"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     16
+    ],
+    "d": [
+     9,
+     16
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.2,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "prop": "stocks",
+     "at": "wall",
+     "min_side": 9.5
+    },
+    {
+     "prop": "gaol_shackle_wall",
+     "at": "wall"
+    },
+    {
+     "prop": "timber_frame",
+     "at": "wall"
+    },
+    {
+     "prop": "trapdoor",
+     "at": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.7,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "cache"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.95,
+      0.5
+     ],
+     "kind": "hangmans_tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.4,
+     "remove": [
+      "straw_pile"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "straw_pile",
+      "bedroll"
+     ]
+    },
+    "occupant": {
+     "gaolers": {
+      "add": [
+       {
+        "prop": "weapon_rack",
+        "at": "wall"
+       },
+       {
+        "prop": "barrel",
+        "at": "wall",
+        "min_side": 9.5
+       }
+      ]
+     },
+     "forgotten": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "gaol_scratched_tally",
+        "at": "wall"
+       }
+      ]
+     },
+     "vermin": {
+      "add": [
+       {
+        "prop": "bone_pile",
+        "at": "wall",
+        "min_side": 10.5
+       },
+       {
+        "prop": "sack_pile",
+        "at": "wall",
+        "min_side": 10.0
+       }
+      ]
+     },
+     "bandits": {
+      "add": [
+       {
+        "prop": "crate",
+        "at": "wall",
+        "min_side": 10.0
+       },
+       {
+        "prop": "bedroll",
+        "at": "wall"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "kept",
+     "weight": 3
+    },
+    {
+     "id": "fallen",
+     "weight": 1,
+     "add": [
+      {
+       "prop": "rubble",
+       "at": "wall",
+       "min_side": 11.0
+      }
+     ]
+    }
+   ],
+   "doc": "A yard under a shaft of grey light where the gallows stood, its beam still up."
+  }
+ ]
+}

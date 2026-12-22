@@ -8,6 +8,7 @@ extends SceneTree
 ## Part 1, through the real launcher and wizard (New Journey rows set on the menu's own model):
 ##   DF01  defeat_outcomes [robbed]: the hero wakes robbed, half his purse gone, and the row is in journey.defeats
 ##   DF02  defeat_outcomes [rescued]: nothing taken, 4 hours pass on the valley's clock
+##   DF04  ... and on the clock he sees (the sky), not on the Chronicle alone
 ##   DF03  npc_mercy 0: no one spares him: `left` where he fell at 10% health
 ## Part 2, the same ValleyDefeat.resolve the valley calls, over 400 downs (bandit victor):
 ##   DW01  combat.wounds off: no wound; rare < normal < harsh; only harsh maims
@@ -103,6 +104,7 @@ func _journey_down(tag: String, rows: Dictionary) -> Dictionary:
 		out["handed"] = (v.session.game_session.config_overrides as Dictionary).duplicate(true)
 		out["coin_before"] = v.session.surfaces.coin_of(v.local_slot)
 		out["minute_before"] = _minutes(v)
+		out["sky_before"] = _sky(v)
 		v.player_actor._down()
 		await _frames(3)            # the valley sees the hero down and plans the defeat
 		out["planned"] = v.defeat_plan.duplicate(true)
@@ -116,6 +118,7 @@ func _journey_down(tag: String, rows: Dictionary) -> Dictionary:
 		out["hp_frac"] = snappedf(v.player_actor.vitals.hp / maxf(1.0, v.player_actor.vitals.max_hp), 0.01)
 		out["coin_after"] = v.session.surfaces.coin_of(v.local_slot)
 		out["minute_after"] = _minutes(v)
+		out["sky_after"] = _sky(v)
 		out["log"] = (v.session.journey.get("defeats", []) as Array).duplicate(true) if v.session.journey.get("defeats") is Array else []
 	else:
 		out["error"] = String(out.get("error", "")) + " no valley"
@@ -131,6 +134,11 @@ func _journey_down(tag: String, rows: Dictionary) -> Dictionary:
 static func _minutes(v: LivingValley) -> int:
 	var ch: Object = v.session.chronicle
 	return int(ch.call(&"get_tick")) if ch != null and ch.has_method(&"get_tick") else -1
+
+
+## Minutes of the day on the sky, which is the clock the player sees (it stood still while the Chronicle went on).
+static func _sky(v: LivingValley) -> int:
+	return int(v.atmosphere_rig.get_hour() * 60.0) if v.atmosphere_rig != null else -1
 
 
 func _tally(ov: Dictionary, n: int = 400) -> Dictionary:
@@ -192,6 +200,8 @@ func _run() -> void:
 		and b_min >= 4 * 60 - 5 and is_equal_approx(float(b.get("hp_frac", 0.0)), 0.5),
 		"defeat_outcomes [rescued]: nothing taken, four hours pass, wakes at half health",
 		str([b.get("error", ""), b.get("woke", {}).get("outcome", ""), b.get("coin_before"), b.get("coin_after"), b_min, b.get("hp_frac")]))
+	var sky_min := posmod(int(b.get("sky_after", 0)) - int(b.get("sky_before", 0)), 1440)
+	_gate("DF04", absi(sky_min - 240) <= 8, "\"Hours have passed\": the clock the player sees moves the same four hours", "%d minutes" % sky_min)
 	_gate("DF03", String((c.get("woke", {}) as Dictionary).get("outcome", "")) == "left" and is_equal_approx(float(c.get("hp_frac", 0.0)), 0.1),
 		"npc_mercy 0: no one spares him; he wakes where he fell at 10% health",
 		str([c.get("error", ""), c.get("woke", {}).get("outcome", ""), c.get("hp_frac")]))

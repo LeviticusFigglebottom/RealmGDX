@@ -582,6 +582,12 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 			var r := tell(host, teller)
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
+		# cloud DB: what the town says of its bosses (a weakness heard is learnt; a dragon's raids; how one ended)
+		var sess := _session(host)
+		var bl := DbBossTalk.tell(sess, _slot(host), int(sess.get(&"active_settlement_id")) if sess != null else 0,
+			String(teller.get("id", "talk:%d" % npc))) if sess != null else {}
+		if not bl.is_empty() and String(bl.text) != "":
+			lines.append({"who": npc, "text": String(bl.text), "kind": "rumour", "boss_site": String(bl.site_id)})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
 	if choice == "rumours:map" or choice == "rumours:tales":
 		var ware := choice.trim_prefix("rumours:")

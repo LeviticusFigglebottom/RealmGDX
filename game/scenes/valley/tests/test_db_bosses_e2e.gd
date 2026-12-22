@@ -1,0 +1,483 @@
+extends SceneTree
+## Cloud DB item 2 live (docs/cloud/db/BOSSES.md, REACH.md "## Bosses"): in the living valley with the region on
+## (seed 1, a New Journey), by player commands only (the S lane's way: set down at a stand, the interact key
+## (action_context_interact), the melee swing (action_perform_melee_swing) and the valley's own combat frame):
+##   BE1  the mouth's key takes the player into a site whose plan has a boss; the stairs take him to its level
+##   BE2  its weakness is learnt where it lies (the book beside the boss room, or the survivor by the way in): the
+##        interact key prompts, the line is read out and the save holds it for this player
+##   BE3  walking into the boss room wakes it: its name and intro are said (and what he learnt)
+##   BE4  the fight runs through every phase by his blows: each phase says its line and cue and starts its room action
+##        (the escort out of the walls, dark, stones, flood, fire, a ward broken at its anchors); a signature wind-up
+##        is told with the answer he learnt; the boss's health and blows are the boss's, not the body's
+##   BE5  it falls: slain in the save for everyone, its name in the deed history (a named boss), the slain line said
+##   BE6  another site, another way out: its ending point prompts and, taken, is saved (boss_end), the boss leaves the
+##        fight, the deed history keeps it; rebuilt, the level fields no boss
+## The hero is kept on his feet between blows (the fight's numbers are BU's; this is the path). [NEEDS PC GPU REVIEW]
+## godot --headless --path game --script res://scenes/valley/tests/test_db_bosses_e2e.gd
+
+const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
+const WAIT_MS := 300000
+
+var fails := 0
+var passes := 0
+var _tmp_dirs: Array[String] = []
+var lv: LivingValley = null
+var vw: ValleyWorld = null
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("  [PASS] " if c else "  [FAIL] ") + what)
+	if c:
+		passes += 1
+	else:
+		fails += 1
+
+
+func _initialize() -> void:
+	AudioServer.set_bus_mute(0, true)
+	create_timer(1700.0).timeout.connect(func() -> void:
+		print("FAIL watchdog: the test ran past 1700 s")
+		quit(2))
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await physics_frame
+
+
+func _tmp(tag: String) -> String:
+	var p := OS.get_user_data_dir().path_join("db_boss_" + tag)
+	DirAccess.make_dir_recursive_absolute(p)
+	_tmp_dirs.append(p)
+	return p
+
+
+func _run() -> void:
+	OS.set_environment("REALM_REGION", "1")
+	var ps: PackedScene = ResourceLoader.load(VALLEY_SCENE)
+	lv = ps.instantiate() as LivingValley
+	lv.valley_seed = 1
+	lv.autosave_root = _tmp("saves")
+	lv.prefs_dir = _tmp("prefs")
+	lv.enable_autosave = false
+	lv.quick_save_base = _tmp("quick").path_join("quick.rlmsav")
+	root.add_child(lv)
+	await _frames(6)
+	vw = lv.world
+	if vw == null or vw.region == null:
+		_ok(false, "BE1 the valley is up with the region on")
+		_end()
+		return
+	vw.arrival_timeout_s = 280.0
+	# every mouth's boss (no state is changed by looking)
+	var ents: Array = vw.region.design.entrances
+	var fight_e := {}
+	var end_e := {}
+	var coin := DbBossEnd.purse(lv.session, lv.local_slot)
+	for e: Dictionary in ents:
+		var s := int(e["slot"])
+		var site := vw.site_dungeons.site_for_slot(s) if vw.site_dungeons != null else {}
+		if site.is_empty():
+			vw.ensure_dungeon(s, vw.roster_spec(s))
+			site = vw.site_dungeons.site_for_slot(s)
+		if site.is_empty():
+			continue
+		var c := DbBossBook.card(site.plan, site.near)
+		if c.is_empty():
+			continue
+		var from: Array = (c.def.weakness as Dictionary).get("from", [])
+		print("     slot %d: %s (%s) %s level %d/%d, learnt from %s, endings %s" % [s, String(c.name), String(c.id), String(site.plan.kind), int(c.level),
+			(site.plan.levels as Array).size(), str(from), str((c.def.endings as Array).map(func(x: Dictionary) -> String: return String(x.id)))])
+		var learn_here := from.has("record") or from.has("survivor")
+		var score := (10 if learn_here else 0) + (4 if (c.def.phases as Array).size() == 3 else 0) - int(c.level) * 3
+		if learn_here and (fight_e.is_empty() or score > int(fight_e._score)):
+			fight_e = e.duplicate()
+			fight_e["_score"] = score
+			fight_e["_card"] = c
+	for e: Dictionary in ents:
+		if int(e["slot"]) == int(fight_e.get("slot", -1)):
+			continue
+		var site2 := vw.site_dungeons.site_for_slot(int(e["slot"]))
+		if site2.is_empty():
+			continue
+		var c2 := DbBossBook.card(site2.plan, site2.near)
+		if c2.is_empty():
+			continue
+		for en: Dictionary in c2.def.endings:
+			var fine := String(en.result) != "sealed" and String(en.kind) not in ["spare", "leave"] and int(en.get("cost_cp", 0)) <= maxi(0, coin)
+			var from2: Array = (c2.def.weakness as Dictionary).get("from", [])
+			if bool(en.get("needs_known", false)) and not (from2.has("record") or from2.has("survivor")):
+				fine = false
+			if fine and (end_e.is_empty() or int(c2.level) < int((end_e._card as Dictionary).level)):
+				end_e = e.duplicate()
+				end_e["_card"] = c2
+				end_e["_ending"] = en
+	_ok(not fight_e.is_empty(), "BE0 a mouth whose boss can be learnt on the way (slot %s: %s), and one for another way out (slot %s: %s), purse %d" % [
+		str(fight_e.get("slot", -1)), String((fight_e.get("_card", {}) as Dictionary).get("name", "")), str(end_e.get("slot", -1)),
+		String((end_e.get("_ending", {}) as Dictionary).get("id", "")), coin])
+	if fight_e.is_empty():
+		_end()
+		return
+	await _hear_rumour()
+	await _fight_site(fight_e)
+	if not end_e.is_empty():
+		await _leave_dungeon()
+		await _end_site(end_e)
+	else:
+		print("     no second site offers another way out at this seed: BE6 skipped")
+	_end()
+
+
+# ------------------------------------------------------------------ the town's talk
+
+## BE7: walk up to a resident of the town, the interact key, "Rumours?": a boss's weakness is told and learnt.
+func _hear_rumour() -> void:
+	var save := SiteDungeonSave.of(lv.session)
+	var heard := ""
+	var said := ""
+	var tried := 0
+	var stalk := SettlementTalk.of(lv)
+	var vtalk := ValleyTalk.of(lv)
+	var agents: Array = []           # [pos, talk] of who may be talked to: the region's drawn residents, the valley's
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 30000:
+		for a: Dictionary in stalk._candidates():
+			agents.append([a.pos, stalk])
+		var res: Variant = lv.ai_director.residents if lv.ai_director != null else null
+		if res != null:
+			for a2: Variant in (res as Object).get(&"agents"):
+				agents.append([(a2 as Object).get(&"pos"), vtalk])
+		if not agents.is_empty():
+			break
+		await _frames(10)
+	var me := lv.player_actor.global_position
+	agents.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector3).distance_to(me) < (b[0] as Vector3).distance_to(me))
+	for a: Array in agents.slice(0, 6):
+		tried += 1
+		var ap: Vector3 = a[0]
+		var talk: ResidentTalk = a[1]
+		vw.teleport_player(lv.player_actor, ap + Vector3(1.0, 0.3, 0.0))
+		await _frames(4)
+		var to := ap - lv.player_actor.global_position
+		lv.player_actor.face_yaw = atan2(to.x, to.z)
+		lv.player_actor.rotation.y = lv.player_actor.face_yaw
+		lv.action_context_interact()
+		await _frames(3)
+		if not talk.is_open():
+			continue
+		if not _talk_button(talk, "topic:rumours"):
+			talk.choose("topic:rumours")
+		await _frames(3)
+		for l: Dictionary in talk.last_response.get("lines", []):
+			if String(l.get("boss_site", "")) != "":
+				heard = String(l.boss_site)
+				said = String(l.text)
+		if not _talk_button(talk, "farewell"):
+			talk.close()
+		await _frames(3)
+		if heard != "":
+			break
+	print("     %d to talk to; \"%s\"" % [agents.size(), said])
+	_ok(heard != "" and save.boss_known(lv.local_slot, heard).has("rumour"),
+		"BE7 a resident asked \"Rumours?\" (%d tried) tells of a boss's weakness, and it is learnt (site %s)" % [tried, heard])
+
+
+func _talk_button(talk: ResidentTalk, id: String) -> bool:
+	if talk.panel == null:
+		return false
+	for b: Button in talk.panel.choice_buttons():
+		if String(b.get_meta(&"choice_id", "")) == id and not b.disabled:
+			b.pressed.emit()
+			return true
+	return false
+
+
+# ------------------------------------------------------------------ the fight
+
+func _enter(e: Dictionary) -> bool:
+	var slot := int(e["slot"])
+	var m: Vector2 = e["mouth"]
+	var to_arch := ((e["pos"] as Vector2) - m).normalized()
+	vw.teleport_player(lv.player_actor, Vector3(m.x - to_arch.x * 0.5, vw.ground_y_at(m.x, m.y) + 0.4, m.y - to_arch.y * 0.5))
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
+		await physics_frame
+	await _frames(20)
+	lv.player_actor.face_yaw = atan2(to_arch.x, to_arch.y)
+	lv.player_actor.rotation.y = lv.player_actor.face_yaw
+	lv.action_context_interact()
+	await _frames(20)
+	return lv._in_dungeon and ValleyWorld.dungeon_slot_at(lv.player_actor.global_position) == slot
+
+
+## Down the stairs (each a link point and the interact key) until the level `want` stands.
+func _go_to_level(slot: int, want: int) -> bool:
+	var sd := vw.site_dungeons
+	for _hop in 8:
+		var st := sd.state(slot)
+		if int(st.level) == want:
+			return true
+		var pick := ""
+		for id: String in (st.built as Dictionary).get("link_points", {}):
+			var t := sd.link_target(slot, id)
+			if not t.is_empty() and int(t.level) > int(st.level) and int(t.level) <= want:
+				pick = id
+				break
+		if pick == "":
+			return false
+		vw.teleport_player(lv.player_actor, sd._stand_world(slot, st.built.link_points[pick] as Vector3i))
+		await _frames(3)
+		lv.action_context_interact()
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < WAIT_MS and vw.is_held(lv.player_actor):
+			await physics_frame
+		await _frames(6)
+	return int(sd.state(slot).level) == want
+
+
+func _live(slot: int) -> DbBossLive:
+	var b: Variant = vw.site_dungeons.state(slot).get("boss", null)
+	return b as DbBossLive if b is DbBossLive and is_instance_valid(b) else null
+
+
+func _learn(slot: int, live: DbBossLive) -> String:
+	for pid: String in ["record", "survivor"]:
+		var at: Dictionary = live.use_points()
+		if not at.has(pid):
+			continue
+		vw.teleport_player(lv.player_actor, at[pid] as Vector3)
+		await _frames(3)
+		var prompt := lv.site_dungeon_prompt()
+		lv.action_context_interact()
+		await _frames(2)
+		print("     %s: \"%s\"" % [prompt, live.lines.back() if not live.lines.is_empty() else ""])
+		if live.known(lv.local_slot):
+			return pid + "|" + prompt
+	return ""
+
+
+func _fight_site(e: Dictionary) -> void:
+	var slot := int(e["slot"])
+	var c: Dictionary = e._card
+	var entered := await _enter(e)
+	var survivor_first := ""
+	var sd := vw.site_dungeons
+	var live0 := _live(slot)
+	if entered and live0 != null and live0.use_points().has("survivor"):
+		survivor_first = await _learn(slot, live0)
+	var down := entered and await _go_to_level(slot, int(c.level))
+	_ok(entered and down, "BE1 into slot %d by the mouth's key and down to the boss's level %d (%s, %s)" % [slot, int(c.level), String(c.name), String(sd.state(slot).plan.kind) if entered else ""])
+	if not down:
+		return
+	var live := _live(slot)
+	var how := survivor_first if survivor_first != "" else (await _learn(slot, live) if live != null else "")
+	var save := SiteDungeonSave.of(lv.session)
+	var sid := String(sd.state(slot).site_id)
+	_ok(live != null and how != "" and save.boss_known(lv.local_slot, sid).size() > 0 and String(how).split("|")[1].begins_with("[E]"),
+		"BE2 the weakness learnt from the %s by the interact key; the save holds %s" % [how.split("|")[0], str(save.boss_known(lv.local_slot, sid))])
+	if live == null or live.fight == null:
+		_ok(false, "BE3 the boss's fight stands on its level")
+		return
+	# BE3: into the room
+	var centre := live._centre_world()
+	vw.teleport_player(lv.player_actor, centre + Vector3(1.0, 0.1, 0.0))
+	for _i in 30:
+		await process_frame
+		_tick(0.05)
+		if live.engaged:
+			break
+	var intro := live.lines.filter(func(l: String) -> bool: return l.contains(String(c.name).split(" ")[0]) or l.contains(String(live.card.body))).size() > 0
+	_ok(live.engaged and intro and (live.lines as Array).any(func(l: String) -> bool: return l.contains(DbBossBook.line(live.card, "weakness/known"))),
+		"BE3 into the boss room: %s wakes; intro said with what was learnt: \"%s\"" % [String(live.card.name), live.lines[0] if not live.lines.is_empty() else ""])
+	# BE4: the fight
+	var rec := live.boss_rec()
+	var ai: MonsterAI = rec.ai
+	var body_hp := live.body_hp
+	var phases_seen := {0: true}
+	var rooms_seen := {}
+	var tells := 0
+	var swings := 0
+	var hits := 0
+	var known_answers := 0
+	var waited := 0
+	for _round in 400:
+		if not bool(rec.alive):
+			break
+		# break a ward first: its anchors, by the interact key
+		if live.fight.warded:
+			for pid: String in live.use_points().keys():
+				if pid.begins_with("anchor:"):
+					vw.teleport_player(lv.player_actor, live.use_points()[pid] as Vector3)
+					await _frames(2)
+					lv.action_context_interact()
+					rooms_seen["ward_broken"] = true
+		var bw := live.best.cell_to_world(rec.cell)
+		var away := (lv.player_actor.global_position - bw)
+		away.y = 0.0
+		var stand := bw + (away.normalized() if away.length() > 0.1 else Vector3(1, 0, 0)) * (float(rec.radius) + 0.9)
+		if lv.player_actor.global_position.distance_to(stand) > 0.6:
+			vw.teleport_player(lv.player_actor, Vector3(stand.x, bw.y + 0.1, stand.z))
+			await _frames(1)
+		var to := bw - lv.player_actor.global_position
+		lv.player_actor.face_yaw = atan2(to.x, to.z)
+		lv.player_actor.rotation.y = lv.player_actor.face_yaw
+		_heal()
+		lv._hitstop_t = 0.0
+		if lv.player_actor.fsm != null:
+			lv.player_actor.fsm.hitstop = 0.0
+		# In the last phase, hold the blows until a signature wind-up has been seen (at most 60 rounds): the check
+		# is that its tell is told, not that it happens to come before the last of about a dozen blows.
+		var hold := tells == 0 and int(live.fight.phase) == (c.def.phases as Array).size() - 1 and waited < 60
+		if hold:
+			waited += 1
+		else:
+			var r := lv.action_perform_melee_swing(true)
+			swings += 1
+			if bool(r.get("hit", false)) and String(r.get("target_id", "")) == live.boss_id:
+				hits += 1
+		# the boss's answer: a few frames of the valley's combat frame
+		for _k in 6:
+			_tick(0.05)
+			await process_frame
+		phases_seen[live.fight.phase] = true
+		for cu: Array in live.cues:
+			if String(cu[0]).begins_with("tell_"):
+				tells += 1
+			elif String(cu[0]) != "phase":
+				rooms_seen[String(cu[0])] = true
+		live.cues.clear()
+	for l: String in live.lines:
+		for sg: String in ["heavy", "sweep", "gaze"]:
+			var ans := DbBossBook.line(live.card, "answer/%s" % sg)
+			if ans != "" and l.contains(ans):
+				known_answers += 1
+	for ph: Variant in c.def.phases:
+		for a: Variant in (ph as Dictionary).get("room", []):
+			if String(a) == "adds":
+				rooms_seen["adds"] = live.add_ids.all(func(id: String) -> bool: return not bool(live.best.find(id).get("db_held", false)))
+			if String(a) == "ward" and live.fight.phase >= 1:
+				rooms_seen["ward"] = true
+	var all_phases := phases_seen.size() == (c.def.phases as Array).size()
+	print("     %d swings, %d on the boss; phases %s; room %s; tells %d (%d with the answer)" % [swings, hits, str(phases_seen.keys()), str(rooms_seen.keys()), tells, known_answers])
+	print("     lines: %s" % str(live.lines.slice(0, 12)))
+	_ok(all_phases and tells > 0 and known_answers > 0 and not rooms_seen.is_empty() and ai.max_hp > body_hp * 1.5,
+		"BE4 through %d phases by %d blows; %d signature tells (%d with the learnt answer); the room: %s; health %.0f (body x%.1f)" % [phases_seen.size(), hits, tells, known_answers, str(rooms_seen.keys()), ai.max_hp, float(c.def.hp_k)])
+	await _frames(4)
+	var st := save.site_state(sid)
+	var named_ok := not bool(c.named) or lv.session.deed_history.any(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_named_slain" and String(h.get("boss_name", "")) == String(c.name))
+	_ok(not bool(rec.alive) and int(st.boss_slain) == 1 and named_ok and live.finished and live.lines.has(DbBossBook.line(live.card, "slain")),
+		"BE5 %s falls: slain in the save, %s, \"%s\"" % [String(c.name), "named in the deed history" if bool(c.named) else "unnamed", DbBossBook.line(live.card, "slain")])
+	# the one boss engine (BossEncounterSim) has it: defeated under its own name, its deed, its relic in the ledger
+	var sim: BossEncounterSim = lv.session.boss_sim
+	var simb := {}
+	if sim != null:
+		for b: Dictionary in sim.list_bosses():
+			if String(b.get("live_key", "")) == "site:" + sid:
+				simb = b
+	var relic := lv.session.deed_history.filter(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_relic" and String(h.get("site_id", "")) == sid)
+	var led: ItemLedger = lv.session.m9_world.item_ledger if lv.session.m9_world != null else null
+	var item: ItemModel = led.get_item(lv.local_slot, int(relic[0].relic_item_id)) if led != null and not relic.is_empty() else null
+	_ok(not bool(c.named) or (bool(simb.get("defeated", false)) and String(simb.get("name", "")) == String(c.name) and item != null and sim.deed_log.size() > 0),
+		"BE5 BossEncounterSim records %s defeated (deed %d) and its relic is in the ledger: %s" % [String(simb.get("name", "")), sim.deed_log.size() if sim != null else 0, item.display_name if item != null else "none"])
+
+
+func _tick(dt: float) -> void:
+	lv._hitstop_t = 0.0
+	if lv.player_actor.fsm != null:
+		lv.player_actor.fsm.hitstop = 0.0
+	lv._tick_live_combat(dt)
+	var slot := lv.site_dungeon_slot_here()
+	var live := _live(slot) if slot >= 0 else null
+	if live != null:
+		live.step()
+
+
+func _heal() -> void:
+	if lv.player_actor.vitals != null:
+		lv.player_actor.vitals.hp = lv.player_actor.vitals.max_hp
+		lv.player_actor.vitals.stamina = lv.player_actor.vitals.max_stamina
+	lv._downed_t = -1.0
+
+
+func _leave_dungeon() -> void:
+	var slot := lv.site_dungeon_slot_here()
+	if slot < 0:
+		return
+	# back up to level 0's way in and out by the key
+	for _hop in 8:
+		var st := vw.site_dungeons.state(slot)
+		if int(st.level) == 0:
+			break
+		var pick := ""
+		for id: String in (st.built as Dictionary).get("link_points", {}):
+			var t := vw.site_dungeons.link_target(slot, id)
+			if not t.is_empty() and int(t.level) < int(st.level):
+				pick = id
+				break
+		if pick == "":
+			break
+		vw.teleport_player(lv.player_actor, vw.site_dungeons._stand_world(slot, st.built.link_points[pick] as Vector3i))
+		await _frames(3)
+		lv.action_context_interact()
+		await _frames(6)
+	vw.teleport_player(lv.player_actor, vw.site_dungeons.entry_world(slot))
+	await _frames(3)
+	lv.action_context_interact()
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < WAIT_MS and (vw.is_held(lv.player_actor) or lv._in_dungeon):
+		await physics_frame
+	await _frames(10)
+
+
+# ------------------------------------------------------------------ another way out
+
+func _end_site(e: Dictionary) -> void:
+	var slot := int(e["slot"])
+	var c: Dictionary = e._card
+	var en: Dictionary = e._ending
+	var entered := await _enter(e)
+	var live0 := _live(slot)
+	if entered and bool(en.get("needs_known", false)) and live0 != null and live0.use_points().has("survivor"):
+		await _learn(slot, live0)
+	var down := entered and await _go_to_level(slot, int(c.level))
+	var live := _live(slot)
+	if down and live != null and bool(en.get("needs_known", false)) and not live.known(lv.local_slot):
+		await _learn(slot, live)
+	var pid := "end:" + String(en.id)
+	var pts: Dictionary = live.use_points() if live != null else {}
+	if not (down and pts.has(pid)):
+		_ok(false, "BE6 the ending point %s stands in slot %d (entered %s, down %s)" % [pid, slot, entered, down])
+		return
+	var coin0 := DbBossEnd.purse(lv.session, lv.local_slot)
+	vw.teleport_player(lv.player_actor, pts[pid] as Vector3)
+	await _frames(3)
+	var prompt := lv.site_dungeon_prompt()
+	lv.action_context_interact()
+	await _frames(3)
+	var save := SiteDungeonSave.of(lv.session)
+	var sid := String(vw.site_dungeons.state(slot).site_id)
+	var rec := live.boss_rec()
+	var hist := lv.session.deed_history.filter(func(h: Dictionary) -> bool: return String(h.get("deed_kind", "")) == "site_dungeon_boss_ending" and String(h.get("site_id", "")) == sid)
+	var coin1 := DbBossEnd.purse(lv.session, lv.local_slot)
+	print("     %s -> \"%s\"; purse %d -> %d" % [prompt, live.lines.back() if not live.lines.is_empty() else "", coin0, coin1])
+	_ok(prompt.begins_with("[E]") and save.boss_end_tags(sid).has(String(en.id)) and (rec.is_empty() or not bool(rec.alive)) and hist.size() == 1
+			and coin1 == coin0 - int(en.get("cost_cp", 0)),
+		"BE6 %s at %s: saved %s, the boss leaves the fight, the deed history keeps \"%s\"" % [String(en.id), String(c.name), str(save.boss_end_tags(sid)), String(hist[0].text) if not hist.is_empty() else ""])
+	# rebuilt from the save, the level fields no boss
+	var lvl := int(vw.site_dungeons.state(slot).level)
+	var slain: Array = save.site_state(sid).get("packs_slain", [])
+	var prep := ValleySiteDungeons.prepare(vw.site_dungeons.state(slot).plan, lvl, [], false, slain)
+	var fielded := (prep.occupants as Array).filter(func(o: Dictionary) -> bool: return String(o.pack_key) == String(c.pack_key) and not slain.has(String(o.pack_key)))
+	var roster_has := (prep.pack_bodies as Dictionary).values().any(func(pl: Array) -> bool: return pl.any(func(p: Array) -> bool: return String(p[0]) == String(c.pack_key)))
+	_ok(slain.has(String(c.pack_key)) and fielded.is_empty() and not roster_has, "BE6 rebuilt from the save, the level fields no boss")
+
+
+func _end() -> void:
+	if lv != null and is_instance_valid(lv):
+		root.remove_child(lv)
+		lv.free()
+	for d in _tmp_dirs:
+		OS.move_to_trash(d)
+	print("SUMMARY: %d/%d PASS, %d FAIL" % [passes, passes + fails, fails])
+	quit(0 if fails == 0 else 1)
