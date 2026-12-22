@@ -199,6 +199,15 @@ func _saddle(lv: LivingValley) -> void:
 	_ok("GEAR", "the saddle node is built with the valley", vs != null)
 	if vs == null:
 		return
+	if OS.get_environment("SADDLE_VIEW") == "fp" and OS.get_environment("SADDLE_FILM") != "":
+		await _lend(lv, "rondel_dagger")          # the short blade as he sees it himself: ready, and a cut
+		lv.player_ctrl.set_view(&"fp")
+		await _seconds(1.0)
+		_film_at(lv.player_actor.global_position, "dagger")
+		await _seconds(0.5)
+		await _foot_cut(lv)
+		_film_at(lv.player_actor.global_position, "")
+		lv.player_ctrl.set_view(&"tp")
 	await _lend(lv, "arming_sword")
 	_foot0 = await _foot_cut(lv)
 	_set_purse(lv, 500)                    # setup (not a player command): enough for a horse and its gear
@@ -361,6 +370,8 @@ func _saddle(lv: LivingValley) -> void:
 		_ok("SADDLE", "and the steel is in him", _touch < 0.30, "%.2f m from his body" % _touch)
 	await _seconds(1.0)
 	await _thrown(lv, vm, vs, hb)
+	if OS.get_environment("SADDLE_FILM") != "":
+		return                                    # (the pictures are taken; what is saved needs none)
 	# GEARSAVE.
 	lv = await _save_and_continue()
 	if lv == null:
