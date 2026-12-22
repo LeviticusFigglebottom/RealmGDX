@@ -22,8 +22,10 @@ const SCHEMA_VERSION := 1
 const TICKS_PER_DAY := 1440
 const LESSONS_PER_DAY := 2
 const LESSON_MAX_LEVEL := 30
-const BASE_PRICE_CP := 20
-const PRICE_PER_LEVEL_CP := 4
+## AUDIT_1 round 2 (R7): 20 + 4 a level asked 120 of a level-25 fighter with 130 in his purse; half that now (60 at
+## level 25, 68 at 29): a lesson is a day's two shifts and some, not the whole purse.
+const BASE_PRICE_CP := 10
+const PRICE_PER_LEVEL_CP := 2
 const DAWN_HOUR := 6
 const BOUND_KEYS: Array[String] = ["shift", "groom"]
 const MAX_OWED_MIN := 24 * 60
