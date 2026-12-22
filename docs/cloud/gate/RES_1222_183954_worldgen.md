@@ -1,12 +1,20 @@
-# Result 1222_183954_worldgen (part, 20:16 UTC)
+# Result 1222_183954_worldgen (part, 20:26 UTC)
 - branch: claude/prod-worldgen2 @ 531507db; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 14 pass, 3 red; SCRIPT ERROR 0; leaks at exit: none
+- 18 pass, 3 red; SCRIPT ERROR 0; leaks at exit: none
 
 - `test_m8_city_structures` does not exist; its nearest name, `test_m8_city_structures_integrated`, was run.
 - test_house_room is new on this branch (trial-s4b b10a31ee has no such file), so there is no base to compare with.
 
 test_ways_ridden, the lines asked for (9 leading blanks, 'gates gone through', the sums and any FAIL):
 ```
+set=0: 0 lines with 9 leading blanks
+set=1: 6 lines with 9 leading blanks
+         [0] _signposts (res://world/roadside/region_roadside.gd:630)
+         [1] setup (res://world/roadside/region_roadside.gd:68)
+         [2] prepare (res://world/region/region_pager.gd:224)
+         [3] build_valley (res://scenes/valley/valley_world.gd:306)
+         [4] _ride (res://world/region/tests/test_ways_ridden.gd:164)
+         [5] _run (res://world/region/tests/test_ways_ridden.gd:149)
 set=5: 0 lines with 9 leading blanks
 ok   a gate stood clear for the planted beams (0 gates gone through)
 ok   town: 0 places a cart would stop at
@@ -33,6 +41,10 @@ SUMMARY PASS
 | test_settlement_looks | **FAIL** (exit 1) | 42 | 0.6 |  |
 | test_settlement_people | PASS | 40 | 0.6 |  |
 | test_settlement_placement | PASS | 100 | 0.7 |  |
+| test_settlement_planner | PASS | 72 | 0.6 |  |
+| test_settlement_services | PASS | 90 | 1.3 |  |
+| test_settlement_tiers | PASS | 224 | 0.7 |  |
+| test_town_variants | PASS | 14 | 0.9 |  |
 | test_ways_ridden:set=5 | PASS | 383 | 2.2 |  |
 
 ```
@@ -44,4 +56,4 @@ test_settlement_looks
   FAIL no two settlements of a valley share their set of looks
 ```
 
-To come: test_settlement_planner, test_settlement_services, test_settlement_tiers, test_town_variants, test_ways_ridden:set=0, test_ways_ridden:set=1, test_ways_ridden:set=2, test_ways_ridden:set=3, test_ways_ridden:set=4, test_ways_ridden:set=6
+To come: test_ways_ridden:set=0, test_ways_ridden:set=1, test_ways_ridden:set=2, test_ways_ridden:set=3, test_ways_ridden:set=4, test_ways_ridden:set=6
