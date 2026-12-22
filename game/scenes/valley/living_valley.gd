@@ -1601,7 +1601,10 @@ func _wake_from_defeat() -> void:
 	var fall := DelveLive.fall_story(self, defeat_plan)   # cloud DB: a fall in a site dungeon becomes the place's story
 	if not fall.is_empty():
 		defeat_plan = fall
-	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
+	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, null)
+	# The hours pass as a night's rest does, the sky with the Chronicle. (Only the Chronicle went on: "Hours have
+	# passed" stood under a clock that had moved four minutes.)
+	ValleyLawLife.pass_minutes(self, int(last_defeat.get("hours", 0)) * 60)
 	defeat_plan = {}
 	DelveLive.after_fall(self, last_defeat)   # cloud DB: out by the mouth, remembered
 	if hud != null:
