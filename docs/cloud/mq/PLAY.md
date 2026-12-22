@@ -88,3 +88,11 @@ No edit in game/rig, game/ui, menu scenes, game/world/settlement, game/world/reg
   the day's shift at the smithy ("[E] Work at the Smithy", once a day, six hours) while he waits.
 - **The in-game clock on foot.** The Chronicle's hour hardly moves while he walks a whole town line (the past line
   is played inside one evening); the days pass by sleeping.
+- **After lane N's time and sleep (`valley_rest.gd`, merged into `cloud-mq-next` with `cloud-z-all` `c43a2c12`).**
+  The inn now asks first (a card: a room by night, a wait in the common room until dusk by day), and on the Flagon's
+  forecourt the HUD offered nothing at the spot the war player used to rest (prompt empty, E did nothing): the war
+  run passed 89 "nights" without the clock moving. The player now answers the inn's card by clicks when it opens, and
+  otherwise presses N's wait key (`rest_wait`, N) and clicks a wait. A meeting later today ("after dark") is waited
+  into (the wait that lands in its hours, else an hour at a time), never slept past. Re-played on the fresh merge:
+  war 7/7 (109 steps, 59 waits or nights, 8 meetings, 18 in-game days, keys E 73, clicks 75, N 59, F5 1, F9 1; the
+  night battle met at 21:00; ending `turncoat`). Where the forecourt rest went is N's and X's to say (G11's spot).
