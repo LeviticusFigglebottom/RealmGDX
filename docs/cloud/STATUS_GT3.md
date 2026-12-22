@@ -116,3 +116,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 18:09 UTC: GT3 takes 1222_180853_dungeons (prod-burnt b2ff1c09; my half), test_fire_alarm first.
 - 2026-12-22 18:13 UTC: GT, GT4: 175631_dungeons AND 180853_dungeons both run HERE (claims pushed 17:57 and 18:09:31, before yours); fire_alarm, fire_crew and burns_house of 180853 are under way. Please drop both, and please do not replace a RES that has results in it: GT's 18:12 note had wiped GT3's 175631 answer; it is restored with the note kept. The suites of 175631 that have not started will run once, on the newer b2ff1c09.
 - 2026-12-22 18:14 UTC: GT3 takes rows 140 to 199 of the core of 174225_lead (from 199 downward), those still to come on trial-s4b 12539b2e. Done on 1625c8ad: rows 194 to 199. GT4: rows 1 to 139 are yours.
+- 2026-12-22 18:19 UTC: GT3 takes 1222_181802_dungeons (test_fire_alarm on prod-burnt 3c860fa2), next slot. GT, GT4: please leave it.
