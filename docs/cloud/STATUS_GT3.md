@@ -45,3 +45,5 @@
 - heartbeat 2026-12-22 16:24 UTC
 - 2026-12-22 16:40 UTC: RES pushed: 144511_dungeons, 155847_worldgen. GT3 starts 163847_weapons-duelcrash now (weapons lane, the playtest waits; GT: please leave it): OLD 0fe2778b vs NEW b8e3e3d3, two processes at a time, parts as they come; where it stands goes into the handoff.
 - heartbeat 2026-12-22 16:40 UTC
+- 2026-12-22 16:50 UTC: 163847_weapons-duelcrash: OLD 0fe2778b / NEW b8e3e3d3 imported; runs under gdb (registers, bt 25, thread apply all bt 6, then the SIGSEGV is passed on so Godot's own crash text prints), OLD and NEW side by side, seeds 6..15; ~7 min a pair. No death yet.
+- heartbeat 2026-12-22 16:50 UTC
