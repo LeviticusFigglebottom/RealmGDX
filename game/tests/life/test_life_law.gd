@@ -98,13 +98,13 @@ func _rest() -> int:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	var t0 := tick()
-	for dist: float in [5.0, 6.5, 4.0]:
-		await LJ.walk_to(self, v, door + od * dist, 0.0)
-		LJ.face(v, door + od * (dist + 4.0))
-		await _frames(1)
-		if v.interact_target().is_empty():
-			break
+	# 2 m out from the door, facing out (E acts only under the rest's words, QA audit 1 item 3); the Flagon asks first
+	# (lane N time), as test_life_skills does.
+	await LJ.walk_to(self, v, door + od * 2.0, 0.0)
+	LJ.face(v, door + od * 9.0)
+	await _frames(2)
 	await LJ.press(self, v, &"interact")
+	await LJ.answer_inn(self, v)
 	await _frames(3)
 	return tick() - t0
 
