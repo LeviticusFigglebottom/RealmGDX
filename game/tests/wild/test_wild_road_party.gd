@@ -163,14 +163,14 @@ func _run() -> void:
 	var at_party := ""
 	if not party.is_empty():
 		var ppos2: Vector3 = party["pos"]
-		var want := ValleyRoadTravel.word("party_prompt_" + String(party["kind"]))
+		var want_pr := ValleyRoadTravel.word("party_prompt_" + String(party["kind"]))
 		# Round the party until its own prompt is up (a river's or a passer-by's may be nearer from one side).
 		for k in 8:
 			var ang := float(k) * TAU / 8.0
 			await p.go(ppos2 + Vector3(cos(ang), 0.0, sin(ang)) * 2.5, 1.0, false)
 			p.look_at(ppos2)
 			await p.frames(10)
-			if p.hud_prompt().contains(want):
+			if p.hud_prompt().contains(want_pr):
 				break
 		var me: Vector3 = v.player_actor.global_position
 		at_party = "HUD '%s' %.1f m from it" % [p.hud_prompt(), Vector2(ppos2.x - me.x, ppos2.z - me.z).length()]
