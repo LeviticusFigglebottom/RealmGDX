@@ -89,7 +89,7 @@ func valley_town(lv: Node) -> Dictionary:
 		var pos := (at as Vector3) + Vector3(float(off[0]), 0.0, float(off[1]))
 		places.append({"kind": String(p["kind"]), "pos": pos, "building_id": "valley:" + String(p.get("landmark", ""))})
 	var s: Object = lv.get(&"session")
-	var name := String(s.call(&"display_town_name")) if s != null and s.has_method(&"display_town_name") else ""
+	var name := String(s.call(&"settlement_name")) if s != null and s.has_method(&"settlement_name") else ""
 	return {"sid": VALLEY_SID, "entity": 1, "name": name, "tier": String(vd.get("tier", "village")), "wealth": int(vd.get("wealth", 1)),
 		"culture": "", "family": "", "trades": [], "facts": {}, "buildings": [], "places": places}
 
