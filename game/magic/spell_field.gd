@@ -73,13 +73,13 @@ func _actor(slot: int) -> RigActor:
 	if host == null:
 		return null
 	var a: Variant = host.call(&"fight_actor", slot) if host.has_method(&"fight_actor") else host.get(&"player_actor")
-	return a as RigActor if a is RigActor and is_instance_valid(a) else null
+	return a as RigActor if is_instance_valid(a) and a is RigActor else null
 
 
 func _caster() -> ValleySpellCaster:
 	var host := lv()
 	var sp: Variant = host.get(&"_spells") if host != null else null
-	return sp as ValleySpellCaster if sp is ValleySpellCaster and is_instance_valid(sp) else null
+	return sp as ValleySpellCaster if is_instance_valid(sp) and sp is ValleySpellCaster else null
 
 
 func bridge() -> ValleyM9SpellBridge:
@@ -88,7 +88,7 @@ func bridge() -> ValleyM9SpellBridge:
 		return sp.m9_bridge
 	var host := lv()
 	var s: Variant = host.get(&"session") if host != null else null
-	return (s as Object).get(&"m9_spell_bridge") as ValleyM9SpellBridge if s is Object and is_instance_valid(s) else null
+	return (s as Object).get(&"m9_spell_bridge") as ValleyM9SpellBridge if is_instance_valid(s) and s is Object else null
 
 
 # ------------------------------------------------------------------ the bodies of the world
@@ -100,17 +100,17 @@ func _hosts(at: Vector3) -> Array[Object]:
 		return out
 	if bool(host.get(&"_in_dungeon")):
 		var df: Variant = host.call(&"_dungeon_foes") if host.has_method(&"_dungeon_foes") else null
-		if df is DungeonBestiary and is_instance_valid(df):
+		if is_instance_valid(df) and df is DungeonBestiary:
 			out.append(df)
 		return out
 	var ce: Variant = host.get(&"combat_encounters")
-	if ce is ValleyCombatEncounters and is_instance_valid(ce):
+	if is_instance_valid(ce) and ce is ValleyCombatEncounters:
 		out.append(ce)
 	var w: Variant = host.get(&"world")
-	var wm: Variant = (w as Object).get(&"wild_monsters") if w is Object and is_instance_valid(w) else null
-	if wm is Object and is_instance_valid(wm):
+	var wm: Variant = (w as Object).get(&"wild_monsters") if is_instance_valid(w) and w is Object else null
+	if is_instance_valid(wm) and wm is Object:
 		for b: Variant in (wm as Object).call(&"all"):
-			if b is DungeonBestiary and is_instance_valid(b) and (not (b is WildBestiary) or (b as WildBestiary).centre.distance_to(at) < WildBestiary.REACH_M * 2.0):
+			if is_instance_valid(b) and b is DungeonBestiary and (not (b is WildBestiary) or (b as WildBestiary).centre.distance_to(at) < WildBestiary.REACH_M * 2.0):
 				out.append(b)
 	return out
 
@@ -389,7 +389,7 @@ func bolt_landed(slot: int, info: Dictionary) -> void:
 	var at: Vector3 = info.get("position", Vector3.ZERO)
 	var want := String(info.get("target_id", ""))
 	var col: Variant = info.get("collider", null)
-	if want == "" and col is Node and is_instance_valid(col):
+	if want == "" and is_instance_valid(col) and col is Node:
 		want = String((col as Node).get_meta(&"combat_target_id", ""))
 	var ctx := _ctx(slot, {"substance": school, "form": "bolt", "plain": true})
 	ctx["log"] = last if String(last.get("school", "")) == school else ctx.log
@@ -579,7 +579,7 @@ func _mend(slot: int, form: String, at: Vector3, reach: float) -> void:
 		return
 	for bd: Dictionary in (wb as ValleyWarBand).bodies.values():
 		var m: Variant = bd.get("actor", null)
-		if int(bd.get("slot", -1)) == slot and m is RigActor and is_instance_valid(m) and _flat((m as RigActor).global_position, at) <= reach:
+		if int(bd.get("slot", -1)) == slot and is_instance_valid(m) and m is RigActor and _flat((m as RigActor).global_position, at) <= reach:
 			_mend_one(m, hp)
 
 
@@ -889,9 +889,9 @@ func _sync_walls(wards: Array) -> void:
 		var id := int(w.id)
 		want[id] = true
 		var had: Variant = _walls.get(id, null)
-		if had is StaticBody3D and is_instance_valid(had) and (had as StaticBody3D).get_meta(&"at") == w.pos:
+		if is_instance_valid(had) and had is StaticBody3D and (had as StaticBody3D).get_meta(&"at") == w.pos:
 			continue
-		if had is Node and is_instance_valid(had):
+		if is_instance_valid(had) and had is Node:
 			(had as Node).queue_free()
 		var s := shape("ward")
 		var body := StaticBody3D.new()

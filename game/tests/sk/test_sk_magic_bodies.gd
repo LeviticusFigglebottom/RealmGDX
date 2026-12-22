@@ -268,16 +268,25 @@ func _run() -> void:
 		if bool(_rec(id).alive):
 			v.combat_encounters._apply_damage_to_target(_rec(id), {"raw_damage": 2000.0, "source": "spell_tick", "hit_stop_ms": 0})
 	bow["rallied"] = true                         # (his fellows' fall does not send him running)
-	await _by("bandit_marksman", 13.0)
+	for k in 24:                                  # where nothing of the camp stands between them
+		var q := LJ.ground(v, (bow.pos as Vector3) + Vector3(sin(TAU * k / 24.0), 0.0, cos(TAU * k / 24.0)) * 13.0)
+		if field._wall((bow.pos as Vector3) + Vector3(0.0, 1.4, 0.0), q + Vector3(0.0, 1.0, 0.0)).is_empty() \
+				and field._wall((bow.pos as Vector3) + Vector3(0.0, 1.0, 0.0), q + Vector3(0.0, 0.5, 0.0)).is_empty():
+			LJ.stand(v, q, bow.pos)
+			await J.frames(self, 4)
+			break
 	var wall := await _cast("Stone Wall", _chest("bandit_marksman"))
 	var up := br.standing("ward")
 	var wounds := {"shut": 0.0, "open": 0.0}
 	var in_wall := {}
+	var lodged := {}
 	var count := func() -> void:
 		for a: Dictionary in v.combat_encounters._enemy_arrows:
 			var p := v.combat_encounters._live_arrow(a)
 			var hit: Variant = p.last_hit_info.get("collider") if p != null and p.is_lodged() else null
-			if hit is Node and is_instance_valid(hit) and String((hit as Node).name).begins_with("SpellWall"):
+			if p != null and p.is_lodged():
+				lodged[p.get_instance_id()] = "%s %.1f m from him" % [(hit as Node).name if is_instance_valid(hit) and hit is Node else "-", p.global_position.distance_to(hero.global_position)]
+			if is_instance_valid(hit) and hit is Node and String((hit as Node).name).begins_with("SpellWall"):
 				in_wall[p.get_instance_id()] = true
 	process_frame.connect(count)
 	for key: String in ["shut", "open"]:
@@ -288,15 +297,22 @@ func _run() -> void:
 		v.combat_encounters.enemy_attack_resolved.connect(feel)
 		if not up.is_empty():                       # behind it, straight between the archer and himself
 			var w0: Vector3 = up[0].pos
-			var end := Time.get_ticks_msec() + 20000
+			var end := Time.get_ticks_msec() + 40000
 			while Time.get_ticks_msec() < end and (in_wall.size() < 2 if key == "shut" else float(wounds.open) <= 0.0):
 				var away := w0 - (bow.pos as Vector3)
 				away.y = 0.0
-				LJ.stand(v, w0 + away.normalized() * 0.9, bow.pos)
+				var spot2 := w0 + away.normalized() * 0.9
+				if key == "open":                   # he shifts his ground between shots: a clear line again
+					for k in 24:
+						var q := LJ.ground(v, (bow.pos as Vector3) + away.normalized().rotated(Vector3.UP, TAU * k / 24.0) * 12.0)
+						if field._wall((bow.pos as Vector3) + Vector3(0.0, 1.3, 0.0), q + Vector3(0.0, 0.7, 0.0)).is_empty():
+							spot2 = q
+							break
+				LJ.stand(v, spot2, bow.pos)
 				await J.frames(self, 3)
 		v.combat_encounters.enemy_attack_resolved.disconnect(feel)
 	process_frame.disconnect(count)
-	print("INFO archer: alive %s state %s aggro %s swings %s hp %s, %.1f m from him, %s" % [bow.alive, bow.state, bow.aggro, bow.get("swings"), bow.hp, SpellField._flat(bow.pos, hero.global_position), field.statuses("bandit_marksman")])
+	print("INFO archer: alive %s state %s aggro %s swings %s hp %s, %.1f m from him, %s, arrows %s" % [bow.alive, bow.state, bow.aggro, bow.get("swings"), bow.hp, SpellField._flat(bow.pos, hero.global_position), field.statuses("bandit_marksman"), lodged.values()])
 	_gate("MB6", up.size() == 1 and in_wall.size() >= 1 and float(wounds.shut) == 0.0 and float(wounds.open) > 0.0, "the wall stops the marksman's arrows; without it they land",
 		"cast %s, arrows in the wall %d, wounds behind it %.1f, without it %.1f" % [wall.get("ok", wall.get("why")), in_wall.size(), wounds.shut, wounds.open])
 	v.combat_encounters._apply_damage_to_target(bow, {"raw_damage": 2000.0, "source": "spell_tick", "hit_stop_ms": 0})

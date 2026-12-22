@@ -1,0 +1,66 @@
+# Magic, part bodies: what a spell does to a foe (cloud SK, branch `claude/cloud-sk-magic-bodies`)
+
+Design: `docs/cloud/sk/MAGIC.md`. Code: `game/magic/spell_field.gd` (`SpellField.of(lv)`), numbers in the block `bodies` of
+`data/magic/walked.json`, words in `data/themes/fantasy/magic/walked.json`.
+
+## What works
+
+- Every spell that leaves a player's hand reaches `SpellField.strike` through `ValleyMagicLife.left_hand`: the valley's
+  encounters, the lairs of the open country, the barrow and the site dungeons. Damage goes through each host's own path
+  (`_apply_damage_to_target`, `_damage_occupant`), so armour, poise, kills, loot and `combat_hit` are theirs.
+- Palm: one body close by. Dart: flies at 24 m/s, takes the first body, stops at a wall. Fan: all before him, not through
+  walls. Tide-line: goes along the ground through bodies. Mantle: pulses about him for six seconds. Sigil and Wall below.
+- Flame burns on (a soaked body does not take fire). Frost slows, and freezes a soaked body fast. Storm leaps to the next
+  body, further through the wet. Tide soaks, shoves and puts out. Stone breaks poise and a raised guard and keeps the
+  poise low. Rot eats armour (three casts deep) and weakens the arm until the fight is over, and takes 6 health of the
+  caster, never his last. Sanctity strikes the dead far harder than the living, drives them back, keeps them and their
+  bones down, mends the caster and his band, holds his Will back for 12 s, and is refused before Will is paid to a hand that
+  used rot today. The known bolts lay the same statuses; their own projectile still deals their damage.
+- Sigils and walls stand on open ground (`site_id` "world" in `ValleyM9SpellBridge`; four sigils and two walls a slot), are
+  saved with the bridge, run out, and are drawn by `_sync_form_vfx`. A sigil goes off under a hostile foot only. A Stone
+  or Frost wall is a body in the world: arrows, bolts and feet stop at it, the hero's too. Other walls take 60 % (90 % of
+  what they counter) off a blow or arrow that crosses them and wear down; they burn or soak a foe who walks through. A
+  Sanctity wall is hallowed ground: the dead stay out, the living in it are mended.
+- `ward_turns(point, school, damage, from = INF) -> {final, turned, ward}`. With `from` only a wall that lies between
+  turns it; without it any wall within 2.6 m of the point does. The hero's body asks it for blows and arrows itself
+  (`RigActor.ward_judge`); a sender that has already asked sets `warded = true` in the hit's info, or uses a `kind` other
+  than swing, shove or arrow.
+- Friends and the band are never struck by an area; a neutral (Ser Aldric outside a spar) only when he is aimed at.
+  Townspeople cannot be hit by any blow in this game, so there is no deed to file here; matter's own deeds are unchanged.
+
+## Tests
+
+RESULTS_HERE
+
+## Not proved
+
+- No picture and no sound has been judged: everything was run headless.
+- Lairs of the open country are the same class as the barrow's bodies, but no spell was cast at one live. Mending a band
+  member and Will after Sanctity were not tried live (Will is proved in the keys test, a band member nowhere).
+- Only one player slot was played. Rules are per slot, but `ward_judge` is set on the local slot's body.
+- Balance: the numbers are first guesses.
+
+## Known faults
+
+- A sigil or wall that fell on an awake matter site (within 14 m of a cottage) is the site's own. SpellField springs such
+  a sigil under a hostile foot too, but then only the bodies are struck, not the matter.
+- A sigil laid in one site dungeon lies at a place in the world that the next dungeon in the same slot also uses; it could
+  be found there for the rest of its ten minutes.
+- Statuses are not saved: a load clears nothing worse than a few seconds of burning, and rot on a foe.
+- A burning body is shown by a small flame each half second; there is no lasting look for soaked, chilled or rotted, only
+  the word on the target's bar.
+
+## For the PC to photograph
+
+1. Training yard, 3.8 m south of the middle post (34.0, 13.3), Flame Fan, both views: the fan covers the three posts, all
+   three burn for five seconds, "Alight" on the target's bar.
+2. The crag (-34, 172): Tide at the cleaver, then Frost Fan close up: "Frozen fast", and does he read as frozen?
+3. The crag: Rot Dart at the cleaver: the dart's flight, "Armour eaten", the caster's health bar dropping.
+4. The crag: a Flame Sigil on the slope before the skirmisher: does it lie on the ground, does it spring under him?
+5. The crag: a Stone Wall between the hero and the marksman (-48, 178): arrows standing in it; walk into it; the camera
+   behind it in third person.
+6. Two foes a few metres apart, Storm at one: the arc to the second.
+7. A Flame Wall with an arrow coming through: the ring over its plates.
+8. The barrow: Sanctity Palm at one of the dead: the recoil, "Recoils", and the words over bones that stay down.
+9. Quick save and quick load beside a standing sigil and wall: both drawn again within a second.
+10. The Sanctity Mantle with a band member beside him; and Sanctity after Rot on one day: the refusal's words.
