@@ -10,6 +10,7 @@ extends SceneTree
 const ACTS := [["stand", 0.1], ["walk", 0.12], ["run", 0.2], ["notice", 0.5], ["rear", 1.0], ["strike", 0.58], ["rear2", 1.0], ["strike2", 0.58], ["hurt", 0.35], ["dead", 1.0], ["rest", 0.0], ["feed", 0.0]]
 
 var _a := {"out": "user://", "mode": "line,shape", "baked": "1", "size": "1920x1080", "dark": "0", "yaw": "28", "people": "1"}
+var _near_mesh := false
 var _folk := {}                       # a CrowdRig -> its PersonFoe
 var _jobs: Array = []
 var _vp: SubViewport = null
@@ -90,7 +91,7 @@ func _run() -> void:
 
 ## A villager of the game as it is now (the sculpted figure), 1.7 m, to measure by.
 func _man() -> Node3D:
-	var got := PersonFoe._describe({"person": {"role": "farmer", "culture": "hearthfolk"}, "kit": FigureSpec.NPC_KITS[&"working"], "acc": {}}, 4242)
+	var got := PersonFoe._describe({"person": {"role": "farmer", "culture": "hearthfolk"}, "kit": FigureSpec.NPC_KITS[&"working"], "acc": {}}, 77)
 	var r := CrowdRig.from_desc(got["desc"] as Dictionary, RigBake.material(), null)
 	_world.add_child(r)
 	var an := RigAnimator.new(ResourceLoader.load("res://rig/styles/default.tres") as RigStyle)
@@ -127,6 +128,9 @@ func _person(sp: String, look: String, clip: String, phase: float) -> Node3D:
 	if p.rig == null:
 		return null
 	_folk[p.rig] = p
+	if _near_mesh and p.rig.figure != null:                  # a face is judged as he is seen from close by
+		p.rig.figure.bake_full([PackedInt32Array(range(RigParts.BONES.size()))])
+		p.rig._use_full(true)
 	p.rig.visible = true
 	for i in 30:
 		p.show(Transform3D.IDENTITY, "stand" if i < 8 and clip != "dead" else clip, phase, 0.58, 0.04, 1.4 if clip == "walk" else (4.0 if clip == "run" else 0.0), 1, Vector3.ZERO, 5.0)
@@ -230,6 +234,7 @@ func _acts(j: Array) -> void:
 
 
 func _faces(j: Array) -> void:
+	_near_mesh = true
 	var cell := Vector2i(480, 440)
 	var cols := mini(4, (j[1] as Array).size())
 	var rows := int(ceil(float((j[1] as Array).size()) / cols))
@@ -254,6 +259,7 @@ func _faces(j: Array) -> void:
 		_drop(f)
 	_vp.size = was
 	sheet.save_png(String(_a["out"]).path_join("%s_face.png" % j[0]))
+	_near_mesh = false
 	print("saved %s_face" % j[0])
 
 

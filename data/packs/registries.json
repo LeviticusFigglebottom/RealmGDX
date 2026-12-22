@@ -2847,6 +2847,16 @@
    ]
   },
   {
+   "id": "ui.codex_plates",
+   "match": "ui/codex_plates.json",
+   "collections": []
+  },
+  {
+   "id": "ui.ledger_who_may",
+   "match": "ui/ledger_who_may.json",
+   "collections": []
+  },
+  {
    "id": "ui.codex_words",
    "match": "ui/codex_words.json",
    "collections": [
@@ -2976,11 +2986,6 @@
      "required": []
     }
    ]
-  },
-  {
-   "id": "themes.dungeons.moods",
-   "match": "themes/*/dungeons/moods.json",
-   "collections": []
   },
   {
    "id": "themes.dungeons.kinds",
