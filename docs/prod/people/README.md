@@ -53,6 +53,40 @@ means, not one run):
 One mesh, one material and one draw per person; 15 body bones plus 16 for the face and hands. Residents more than 25 m
 away pose only hips, torso and legs (`VoxelRig.set_pose_at`, 8 of 15 bones); what that saves in physics is not measured.
 
+## Round six (2026-12-22): a crowd that costs little, faces that answer the words
+
+- **The bones are set in the library** (`gdx_figure/src/figure_bones.cpp`, class FigureBones): `set_pose`, the walk's and the
+  stance's legs, the skin's bones, the parts of the hands that show, face, skirt and sway. The script's own sums stay (a game
+  without the library) and `test_figure_bones.gd` holds the two together: the same to a hundredth of a millimetre.
+- **Gliding** (`VoxelRig.glide`): somebody a few steps off is posed 16 to 20 times a second and drawn on his way from pose to pose
+  in every frame. Nobody who carries a thing: things hang on the bones themselves.
+- **Overlooked** (`CrowdRig._nobody_sees`): behind every camera and without a shadow a person is neither drawn on nor posed but
+  2.5 times a second.
+- **The sculptor** works out which way a cell faces once, at the end, and does not ask the air: the same people to the last bit.
+- **Faces answer the words.** The dialogue service says how each line is meant (`feel`), and in every scene the speaker's face
+  plays the lines in turn (`ResidentTalk.play_lines`). Who lies (Odile, asked about Harl) smiles with the mouth only and looks away.
+  The talk's lens is a third closer and stays for the last words.
+- Fixed: the straight line across a shaven face (a second beard shadow, not the stubble as round five had it), the dark slits in
+  aprons at the tunic's hem, flat hands in folded and clasped arms, the shawl over a rolled sleeve.
+- `test_talk_face_hamlet` H1: a resident who walks without a body gets it at once when somebody speaks to him, and is not thrown
+  aside by another who stands in him (`hamlet_shadow_casters.gd`, `wake`, `let_go`).
+
+**Cost.** Forty people in a made-up square (`bench_crowd.gd`, headless, other lanes working): 10.5 and 12.6 ms a frame before, 2.2 ms
+with the library, 2.6 ms (slowest tenth 4.1) since a gliding walker's feet are also set down in every frame. The aim was 3 ms. In the real square (15 people
+drawn, the perf lane's tool) `set_pose` went from 48 to 12.5 us a person and the bodies' own step from 43 to 16 us; the residents'
+share from 2.0 to between 0.9 and 1.3 ms. The frame as a whole did not get measurably shorter: people are not what makes a square slow.
+
+**Building a person**, old and new library in turn, three pairs: 177 / 202, 198 / 152, 176 / 141 ms, the sculpting alone 78 to 86 against 51 to 75; the
+people are the same to the last bit. Fifty at once against trial f9418cd2: 121 and 147 ms on the worker before, 129 and 128 now (no gain to be seen);
+on the main thread 3.8 and 4.3 ms a person before, 0.6 and 0.9 now, with one person at 16 ms in one of the two runs, not explained.
+
+**A trap.** The first version of gliding let the feet slide at up to 1.7 times the body's speed. `test_walk_smooth` caught it (29 failed).
+The gait now sets the feet from the hips as they are drawn, in every frame, and the motion probe reads the bones as drawn: 286 / 0.
+
+**Tools:** `bench_build.gd` (a sum over all results shows whether the sculptor still makes the same people), `bench_crowd.gd`,
+`talk_moods.gd` (real talks in the real scenes), `tools/people/garb.py` (writes `garb.json`), `tools/people/ras.cpp` (draws what
+`face_dump.gd` dumps, without a window).
+
 ## Round five (2026-12-21): faces that move, bodies of their own, ten peoples
 
 Sheets: `frames/faces.png`, `moods.png`, `speech.png`, `bodies.png`, `cultures.png`, `crowd.png`, `walk.png`
@@ -134,12 +168,24 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Where I stopped (keep current)
 
-- **Branch:** `claude/prod-people`, with `trial/s4b` (d6028e77) merged.
-- **Round five is done**; its sheets are for the lead to judge.
-- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch (`skirt` and its panels are new
-  bones: a scene cache made before has to be made again).
+- **Branch:** `claude/prod-people`, with `trial/s4b` (f9418cd2) merged. Round five is in the trial; round six is offered.
+- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch.
 
 ## Gates
+
+**A worker never asks the renderer anything (22 December).** `test_person_foe` hung in every run once a foe's body brought its two coarse part
+meshes from the worker (round six): a scaled part mesh is read back (`surface_get_arrays`), only the main thread answers that, and the main thread
+was waiting for the worker. Now the worker brings the two boxes, the first-person arms work from arrays, and a foe let go in mid-cut is let go:
+the wait is at the end of the game only (`FigureModel.settle_at_the_end`). Gates: `test_worker_readback.gd` (a main thread that stands still on
+purpose; each kind of body job must end all the same), PF3b to PF3d of `test_person_foe`, and `READS BACK` in `tools/op_lint`.
+
+Round six, on the last code (3 lines of script later: cover, figures, figure_sculpt and body_rules run again): `test_cover` 1113 / 0,
+figure_bones 56 / 0, skirts 27 / 0, figures 95 / 0, body_rules 3368 / 0, figure_sculpt 21 / 0, soles 136 / 0, shoulder_attach 302 / 0, arm_clear 604 / 0,
+talk_face hamlet 14 / 0 and valley 15 / 0, feelings 6 / 0, creator_pregens 11 / 11. On 1173bab0 or the same code before its commit: `test_cover -- all`
+1165 / 0, headgear 557 / 0, walk_smooth 286 / 0, test_rig 174 / 0, hero_look 301, character_creator 31, valley_life 17, schedules 13,
+settlement_actors 36, settlement_people 19, hamlet_resident_lod 20, dialogue coverage 3, census hamlet, inn, valley 18, 11, 17: none failed. swing_contact
+30, weapon_fit 787 and npc_kits 8 / 0 ran while the last library was being put in place. **Always run `test_cover`
+both ways**: without an argument it adds twelve made-up strangers that `all` leaves out, and one of them was red after round five.
 
 Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended with no script errors.
 
@@ -161,6 +207,8 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 
 | file | what |
 |---|---|
+| `talk_inn.jpg`, `talk_valley.jpg` | round six: real talks in the real scenes, the faces answering the words |
+| `shawl.png` | round six: the clanfolk miner in her shawl, arms down and wound up to strike |
 | `faces.png` | round five: all 31 faces, front and three-quarter, 2.5 m |
 | `moods.png`, `speech.png` | round five: six people through fourteen moods; two people talking and glancing |
 | `bodies.png` | round five: forty people of every calling side by side, idling |
@@ -169,7 +217,7 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 | `foes_offline.png` | round five: the 41 human foes of people.json on these figures, offline renderer, without weapons |
 | `walk.png` | round five: cloak, gowns, apron and long hair in a walk and a turn |
 | `creator_faces_noon.png`, `_dusk.png`, `_inn.png` | round four: the eight creator presets, front, three-quarter, side and back, in three lights |
-| `trades.png` | round four: two smiths, hoe raised and biting, two clerks, hoe and scythe carried; 2.2 m and 5 m, three headings |
+| `trades.png` | round six: two smiths, hoe raised and biting, two clerks, hoe and scythe carried; 2.2 m and 5 m, three headings |
 | `cloaks.png` | round four: hood and mantle, coat, cloak, plaid, fur cloak; front, three-quarter, back |
 | `pregens.png` | round four: the six ready-made characters in the creator's own preview, front, back, face and profile |
 | `work.png` | baker at work, smith, hoe, ledger and shoulder carry, four headings |
@@ -178,10 +226,9 @@ Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended wit
 
 ## Not done
 
-- **The round five sheets are one step older than the code.** After they were shot: stubble that follows the beard's edge (on the
-  sheets it ends in a straight line across the face), whole brow ends, a straw that starts between the lips, a hand over the
-  eyes that reaches the eyes. Those four were only looked at with the offline rasteriser.
-- Thin dark slits in an apron or a tabard at the height of the tunic's hem behind it (`trades.png`, hoe raised, 2.2 m).
+- One short dark dash is left on a pale apron below the belt (`trades.png`, hoe raised); the long slits are gone.
+- The straw in a mouth broke off in the air on `trades.png`; it is thicker now, seen whole in the offline renderer only.
+- A farmer with a hoe in his hands may have a second one on his back.
 - Peoples meet in one valley as single persons too: a guard of another people keeps that people's arms.
 - The Linux library of `gdx_figure` builds (`build.sh linux template_debug`) but is not committed.
 - Toes come up to the shin in `sneak` (the pose is the motion lane's); bare legs therefore wear no calf straps.

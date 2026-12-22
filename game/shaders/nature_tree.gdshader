@@ -12,6 +12,7 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/corner_shade.gdshaderinc"
 
 global uniform float sky_night;
 
@@ -30,6 +31,7 @@ varying vec3 world_pos;
 varying float openness;
 varying float kind;
 varying float leafy;
+varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 varying float cleared;                       // 0 a whole leaf .. 1 none
 varying flat float hold;                     // how far a leaf holds out: gone where `cleared` is over it
 
@@ -130,23 +132,25 @@ void vertex() {
 		cc *= 0.86 + 0.28 * h1;
 	}
 	COLOR.rgb = cc;
+	corner = cc;
 }
 
 void fragment() {
+	vec3 shade_c = corner_shade(COLOR.rgb, corner, 0.35, 2.8);
 	if (!IN_SHADOW_PASS && (cleared > 0.0 || canopy_cut > 0.0)) {
 		bool leaf = leafy > 0.5;
 		if (max(cleared, canopy_amount(world_pos, CAMERA_POSITION_WORLD, leaf)) > (leaf ? hold : canopy_grain(FRAGCOORD.xy) * 0.98 + 0.01)) {
 			discard;
 		}
 	}
-	ALBEDO = COLOR.rgb * albedo_gain;
+	ALBEDO = shade_c * albedo_gain;
 	ROUGHNESS = kind > 1.5 && kind < 2.5 ? 0.82 : 0.92;
 	SPECULAR = 0.22;
 	AO = mix(0.32, 1.0, smoothstep(0.0, 0.85, openness));
 	AO_LIGHT_AFFECT = 0.0;
 	if (kind > 2.15 && kind < 2.45) {
 		// Gills: a breath of light by day in the shade of the cap, a soft lamp at night that comes and goes slowly.
-		EMISSION = COLOR.rgb * (0.05 + (0.85 + 0.20 * sin(TIME * 0.7 + world_pos.x + world_pos.z)) * sky_night);
+		EMISSION = shade_c * (0.05 + (0.85 + 0.20 * sin(TIME * 0.7 + world_pos.x + world_pos.z)) * sky_night);
 	}
 }
 

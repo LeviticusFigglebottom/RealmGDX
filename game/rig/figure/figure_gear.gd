@@ -276,7 +276,7 @@ func face_items() -> void:
 				o.cone(HEAD, wood(), v(1.4, 1.3, 4.05), 0.26, v(1.4, 1.8, 4.1), 0.33)
 				o.ell(HEAD, o.mat(&"ember", [Color("#e8793a"), Color("#8a3018")], VoxelPalette.Surface.MATTE, true), v(1.4, 2.06, 4.1), Vector3(0.2, 0.12, 0.2))
 			"straw":
-				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.5, my, 1.9, 0.12], [1.3, my - 0.2, 3.6, 0.12], [1.9, my, 4.6, 0.12]])
+				o.tube(HEAD, _ramp(&"g_straw", ["#dcc078", "#b89a54", "#8a7038"]), [[0.5, my, 1.9, 0.17], [1.3, my - 0.2, 3.6, 0.17], [1.9, my, 4.6, 0.16]])      # (thinner than a cell it fell into scraps in the air)
 			"flower":
 				var pk := _ramp(&"g_petal", ["#f0808a", "#d05462", "#a03844"])
 				for k in 5:

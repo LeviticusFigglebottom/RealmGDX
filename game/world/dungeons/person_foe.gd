@@ -65,10 +65,12 @@ func near(metres: float) -> bool:
 			_free_rig()
 		return false
 	if rig == null and metres < BUILD_M:
-		if _task < 0 and _got[0] == null:
-			_ask()
-		elif _got[0] != null:
-			_collect()
+		if _task < 0:
+			if _got[0] == null:
+				_ask()
+			else:
+				_raise()
+		elif _done() and _got[0] != null:
 			_raise()
 	shown = rig != null and metres < (FAR_M if shown else NEAR_M)
 	if rig != null and rig.visible != shown:
@@ -81,24 +83,46 @@ func _ask() -> void:
 		_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	if _warm == null:
 		_warm = CrowdRigFactory.new(false)          # fills on the main thread what the description code fills lazily
-	for i in range(_tasks.size() - 1, -1, -1):
-		if WorkerThreadPool.is_task_completed(_tasks[i]):
-			WorkerThreadPool.wait_for_task_completion(_tasks[i])       # its asker may be gone: the pool wants it collected
-			_tasks.remove_at(i)
+	_reap()
 	if not _tasks.is_empty():
 		return                                        # one at a time: a band is cut over a few frames, not in one
+	FigureModel.settle_at_the_end(settle)
 	var got := _got
 	var r := row
 	_task = WorkerThreadPool.add_task(func() -> void: got[0] = _describe(r, int(got[1])), false, "PersonFoe")
 	_tasks.append(_task)
 
 
-func _collect() -> void:
-	if _task >= 0:
-		if _tasks.has(_task):
-			WorkerThreadPool.wait_for_task_completion(_task)
-			_tasks.erase(_task)
-		_task = -1
+## Whether his worker has ended. Until then its answer is not even looked at; nobody ever waits for it in play.
+func _done() -> bool:
+	if _tasks.has(_task):
+		if not WorkerThreadPool.is_task_completed(_task):
+			return false
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_tasks.erase(_task)
+	_task = -1
+	return true
+
+
+## Collects the workers that have ended, whose askers may be gone: the pool wants that.
+static func _reap() -> void:
+	for i in range(_tasks.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(_tasks[i]):
+			WorkerThreadPool.wait_for_task_completion(_tasks[i])
+			_tasks.remove_at(i)
+
+
+## Waits for whoever is still being made (the end of the game, tests).
+static func settle() -> void:
+	for t: int in _tasks:
+		WorkerThreadPool.wait_for_task_completion(t)
+	_tasks.clear()
+
+
+## How many workers are still at somebody (tests).
+static func working() -> int:
+	_reap()
+	return _tasks.size()
 
 
 ## Worker: who he is, what he wears, and his body.
@@ -124,6 +148,7 @@ static func _describe(r: Dictionary, seed_v: int) -> Dictionary:
 	var m := FigureModel.make(desc)
 	if is_instance_valid(m):
 		desc["figure_model"] = m
+		desc["coarse"] = CrowdRig.coarse_of(desc)
 	else:
 		desc["no_figure"] = true
 	return {"desc": desc, "ok": is_instance_valid(m)}
@@ -253,10 +278,11 @@ func _free_rig() -> void:
 	shown = false
 
 
-## The bestiary goes: nothing of him is left, and no worker is still at him.
+## The bestiary goes: nothing of him is left. A worker still at him is let go, not waited for (a body takes 50 to 200 ms):
+## his answer falls into an array nobody holds any more, and the task is collected when the next one asks (_reap).
 func free_all() -> void:
-	_collect()
-	_got[0] = null
+	_task = -1
+	_got = [null, _got[1]]
 	if rig != null and is_instance_valid(rig):
 		rig.free()
 	rig = null

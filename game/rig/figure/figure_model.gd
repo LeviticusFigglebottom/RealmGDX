@@ -245,15 +245,20 @@ static func _mesh(levels: Array, edges: Array) -> ArrayMesh:
 
 ## Unskinned mesh of one bone in the bone's own space: the first-person sleeves.
 func bone_mesh(bone: StringName) -> ArrayMesh:
+	return _plain(bone_arrays(bone))
+
+
+## The same as arrays: a worker must not read a mesh back from the renderer (it would wait for the main thread).
+func bone_arrays(bone: StringName) -> Array:
 	var a: Array = _grids(true).call(&"bake", PackedInt32Array([FigureOps.bone_index(bone)]), 1, FigureSculpt.folded(), false)
-	if bone == &"head" and _face() != null:
+	if bone == &"head" and is_instance_valid(_face()):
 		a.resize(Mesh.ARRAY_MAX)
 		for c: int in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 			a[c] = PackedInt32Array() if c == Mesh.ARRAY_BONES else PackedFloat32Array()
 		a = _append(a, face.arrays())
 		a[Mesh.ARRAY_BONES] = null
 		a[Mesh.ARRAY_WEIGHTS] = null
-	return _plain(a)
+	return a
 
 
 ## Unskinned mesh of one hand in a shape, or of the cuff (about the wrist joint).
@@ -307,16 +312,19 @@ class ArmJob extends Job:
 		if model.sculpt.plan(rd):
 			model.ok = true
 			for b: StringName in BONES:
-				var m := model.bone_mesh(b)
-				if m != null:
+				var m := model.bone_arrays(b)
+				if not m.is_empty():
 					var wear := HandMesh.sleeve_of(m)
-					if wear.kind == &"cloth" and HandMesh.wear_of(model.sculpt).kind != &"skin":
-						wear.kind = &"tucked"
-					meshes[b] = FigureModel._plain(HandMesh.build(&"sleeve", b == &"lower_arm_r", HandMesh.size_of(model.sculpt), wear.kind).arrays(wear))
+					var kind: StringName = wear["kind"]
+					var hand: StringName = HandMesh.wear_of(model.sculpt)["kind"]
+					if kind == &"cloth" and hand != &"skin":
+						kind = &"tucked"
+						wear["kind"] = kind
+					meshes[b] = FigureModel._plain(HandMesh.build(&"sleeve", b == &"lower_arm_r", HandMesh.size_of(model.sculpt), kind).arrays(wear))
 			for side: String in ["_r", "_l"]:
 				for shape: StringName in HandMesh.SHAPES.keys() + HandMesh.VIEW_SHAPES:
 					var m := model.hand_mesh(shape, side == "_r")
-					if m != null:
+					if is_instance_valid(m):
 						meshes[StringName("hand%s_%s" % [side, shape])] = m
 			model.release()
 		emit_signal.call_deferred(&"ready")
@@ -332,6 +340,7 @@ static func start(j: Job) -> bool:
 	_reap()
 	if _running.size() >= AT_ONCE:
 		return false
+	settle_at_the_end(settle)
 	RigBake.material()             # made once, on the main thread
 	FigureOps.bone_index(&"hips")
 	j.task = WorkerThreadPool.add_task(j.run, false, "FigureModel")
@@ -355,6 +364,7 @@ static func abandon(j: Job) -> void:
 
 
 static var _eyes: Array[Vector3] = []
+static var _looks: Array[Vector3] = []      # which way each of them looks
 static var _eyes_frame := -1
 
 
@@ -365,13 +375,27 @@ static func eyes(tree: SceneTree) -> Array[Vector3]:
 		return _eyes
 	_eyes_frame = fr
 	_eyes.clear()
+	_looks.clear()
 	var c := tree.root.get_camera_3d()
 	if c != null:
 		_eyes.append(c.global_position)
+		_looks.append(-c.global_basis.z)
 	for n: Node in tree.get_nodes_in_group(&"figure_eyes"):
 		if n is Camera3D and n.is_inside_tree():
 			_eyes.append((n as Camera3D).global_position)
+			_looks.append(-(n as Camera3D).global_basis.z)
 	return _eyes
+
+
+## Whether nobody can see a person who stands at `at`: behind every camera, or far out to the side of what it takes in.
+static func out_of_sight(tree: SceneTree, at: Vector3) -> bool:
+	eyes(tree)
+	for i in _eyes.size():
+		var to := at - _eyes[i]
+		var d := to.length()
+		if d < 3.0 or to.dot(_looks[i]) > d * 0.3:
+			return false
+	return not _eyes.is_empty()
 
 
 static func _reap() -> void:
@@ -380,7 +404,15 @@ static func _reap() -> void:
 			_left.remove_at(i)
 
 
-## Waits for everything in flight (scene teardown, tests).
+## The game ends: whoever still has workers waits for them there (`wait`), once, and nowhere in play. A task nobody waited for
+## runs on while the scripts go. The workers ask the renderer nothing (test_worker_readback), so this wait has an end.
+static func settle_at_the_end(wait: Callable) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and not tree.root.tree_exiting.is_connected(wait):
+		tree.root.tree_exiting.connect(wait)
+
+
+## Waits for everything in flight (the end of the game, tests).
 static func settle() -> void:
 	for j: Job in _running.duplicate():
 		if j.task >= 0:

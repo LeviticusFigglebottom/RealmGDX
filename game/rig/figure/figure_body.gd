@@ -244,6 +244,13 @@ func _skirts() -> void:
 			if not over in ["coat", "wrap_coat"] and not bool(piece("plate", false)):
 				var hem: float = piece("hem", ty - 2.1)
 				skirt(m(&"tunic"), hem if not fem else minf(hem, knee + 0.1), 0.5 if not fem else 0.85, 0.16)
+	# where the hem of what is under it comes flush with an apron or a tabard it is the apron one sees: no dark slit in it
+	if over in ["apron", "leather_apron", "tabard"]:
+		var on := m(&"over") if has(&"over") else m(&"linen")
+		var wide := 2.7 if over == "tabard" else 2.95
+		var low := _tabard_hem() if over == "tabard" else knee - (0.6 if over == "leather_apron" else 0.0)
+		for z: float in ([1.0, -1.0] if over == "tabard" else [1.0]):
+			o.box(SKIRT, on, Vector3(0, (ty + 1.0 + low + 0.5) * 0.5, z * 8.0), Vector3(wide, (ty + 1.0 - low - 0.5) * 0.5, 7.0), 0.0, {mode = FigureOps.PAINT})
 
 
 # ---------- trunk ----------
@@ -828,7 +835,8 @@ func _strap(strap: int, buckle: int) -> void:
 			o.box(HIPS, strap, Vector3(k, y - 1.25 - k * 0.25, z + 0.3), Vector3(0.2, 1.0 + k * 0.25, 0.3), 0.06, {shade = 0.35 if k < 1.0 else 0.15})
 	elif s.buckle:
 		# a frame, the strap through it with its tongue, and the strap's end hanging straight
-		o.box(HIPS, buckle, Vector3(0, y, 3.5), Vector3(0.75, 0.75, 3.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = -0.2})
-		o.box(HIPS, strap, Vector3(0, y, 3.5), Vector3(0.5, 0.5, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 1.1})
+		var tb := 0.5 if ["apron", "leather_apron"].has(s.over) else 0.75          # (higher, its top came through the bib)
+		o.box(HIPS, buckle, Vector3(0, y, 3.5), Vector3(0.75, tb, 3.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = -0.2})
+		o.box(HIPS, strap, Vector3(0, y, 3.5), Vector3(0.5, tb - 0.25, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 1.1})
 		o.box(HIPS, buckle, Vector3(0.25, y, 3.5), Vector3(0.375, 0.125, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 0.1})
 		o.box(HIPS, strap, Vector3(1.375, y - 1.0, 3.5), Vector3(0.375, 0.85, 3.0), 0.0, {mode = FigureOps.SHELL, thick = 0.28, shade = 0.35})
