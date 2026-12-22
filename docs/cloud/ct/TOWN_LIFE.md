@@ -17,6 +17,7 @@ the lane writes against.
 | `game/world/townlife/tests/test_town_model.gd` | model test (headless, no world) |
 | `game/tests/townlife/test_town_life_journey.gd` | end to end from New Journey with player commands only |
 | `game/tests/townlife/test_town_joins_a.gd` | the joined old sims (Royal Mint, Craft Guilds, Market Auctions, Plague Medicine, Academy and Universities) as acts at the changer, guildhall, market hall, hospital and academy, pressed from New Journey by player commands |
+| `game/tests/townlife/test_town_joins_b.gd` | the joined acts of the library, theatre, arena, bathhouse and brewery (from the Library Press, Travelling Troupes, Grand Tournament and Festival Tourneys, Thermal Bathhouse and Culinary Brewing sims), from New Journey with player commands only |
 
 Core code names no kind, no good and no place: every noun is in the theme's data (theme_lint).
 
@@ -33,6 +34,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
 {
  "id": "<same as file name>",
  "doc": "...",
+ "from": "...",                           optional: the realm-house sim whose rules a kind's acts were joined from (its file, and which act came from which rule); the sim's code stays as it is
  "types": [structure type ids from data/structures that can host it],
  "frontage": true,                        default true: may take a free frontage building (top.frontage_types) when no building of its own type is free; false for kinds that need their own structure (a tower, a wharf)
  "tier_min": "hamlet|village|town|city|metropolis|capital",

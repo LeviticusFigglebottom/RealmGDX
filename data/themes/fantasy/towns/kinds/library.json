@@ -1,6 +1,7 @@
 {
  "id": "library",
  "doc": "A library: chained books, a reading room with good light, a copying desk and a librarian who knows where everything is and will not tell you without a reason. Teaches by the hour; pays scribes; sells paper, maps and almanacs.",
+ "from": "The Library Press (game/world/libraries/library_press_sim.gd, the enterprise hub's library): a printing run that pays only if it sells against one illuminated copy bound by hand that teaches longer (acts print_run, bind_manuscript); a banned title printed in secret for three times the price, at the risk of a raid (underground_press); the broadside stock row.",
  "types": ["library", "printing_house", "monastery"],
  "frontage": true,
  "districts": ["temple", "noble", "market"],
@@ -32,7 +33,8 @@
   {"id": "almanac", "words": "this year's almanac", "price": 10, "qty": [2, 6], "use": {"keep": "almanac", "buff": {"id": "lesson_seasons", "label": "Lesson: the seasons and the stars", "hours": 72}}},
   {"id": "paper_ink", "words": "paper, a quill and a pot of ink", "price": 5, "qty": [6, 20], "use": {"keep": "paper_and_ink"}},
   {"id": "copied_map", "words": "a copied map of the region", "price": 22, "qty": [1, 4], "use": {"keep": "region_map", "buff": {"id": "lesson_roads", "label": "Lesson: the roads of the region", "hours": 168}}},
-  {"id": "reading_hour", "words": "an hour in the reading room", "price": 2, "qty": [10, 30], "use": {"buff": {"id": "studied", "label": "An hour among books", "hours": 6}}}
+  {"id": "reading_hour", "words": "an hour in the reading room", "price": 2, "qty": [10, 30], "use": {"buff": {"id": "studied", "label": "An hour among books", "hours": 6}}},
+  {"id": "broadside", "words": "a printed broadside of the week's news", "price": 1, "qty": [10, 30], "use": {"keep": "broadside", "rumour": true}}
  ],
  "buys": ["cloth", "luxury"],
  "buy_bp": 8000,
@@ -79,6 +81,42 @@
     "lose": [{"friend": 1}],
     "win_text": "\"...Hm. I had not considered it that way.\" Three scribes look up in astonishment.",
     "lose_text": "Seven citations, two of them in languages you don't read. You concede, and the librarian is gracious about it."}
+  },
+  {
+   "id": "print_run",
+   "label": "Pay for a printing run of broadsides",
+   "hint": "The press in the back room: set the type once, pull two hundred sheets and sell them about the town. Paper is cheap; the setting is not, so a run pays only if it sells.",
+   "cost": 20,
+   "once_per_day": true,
+   "chance": {"p": 0.55, "friend_bp": 20,
+    "win": [{"coin": 34}, {"fame": 2}, {"keep": "broadside"}, {"tire": 60.0}],
+    "lose": [{"coin": 8}, {"keep": "broadside"}, {"tire": 60.0}],
+    "win_text": "The sheets sell before the ink is dry. By supper every tavern in the town has one pinned to the wall, and your name is at the foot of it.",
+    "lose_text": "A wet week. Half the run curls in the damp and the rest go to wrap fish. You sell a few, and keep one to remember it by."}
+  },
+  {
+   "id": "bind_manuscript",
+   "label": "Bind an illuminated copy of your own",
+   "hint": "One copy, by hand, with gold leaf on the capitals. Slow and dear beside the press, but a book read from a fair hand stays with you longer.",
+   "cost": 24,
+   "once_per_day": true,
+   "chance": {"p": 0.65, "friend_bp": 20,
+    "win": [{"keep": "illuminated_copy"}, {"buff": {"id": "lesson_illuminated", "label": "Lesson: a fair copy, read slowly and remembered", "hours": 240}}, {"fame": 1}, {"tire": 120.0}],
+    "lose": [{"keep": "spoiled_folio"}, {"friend": -1}, {"tire": 120.0}],
+    "win_text": "Two days' work in an afternoon. The gold takes, the binding holds, and the librarian turns the pages with a clean cloth and says nothing, which is high praise.",
+    "lose_text": "A breath at the wrong moment and the gold leaf lifts and folds. The capital looks like a squashed wasp. You keep the folio; nobody else would."}
+  },
+  {
+   "id": "underground_press",
+   "label": "Print a forbidden pamphlet in the cellar",
+   "hint": "The title is on the lord's list of banned books. Printed in secret it sells for three times the price, if the watch does not hear the press.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 0,
+    "win": [{"coin": 30}, {"fame": 1}, {"rumour": true}],
+    "lose": [{"law": "Lie"}, {"friend": -12}, {"fame": -2}],
+    "win_text": "A hundred sheets, sold from under coats by nightfall. Everyone has read it and nobody admits to it.",
+    "lose_text": "Boots on the cellar stairs. The watch takes the type, the sheets and your name, and the librarian swears never to have seen you before."}
   }
  ],
  "thief": {

@@ -1,6 +1,7 @@
 {
  "id": "arena",
  "doc": "The fighting ground: bouts by class every afternoon, fight nights with team fights, a beast and a title bout, a bookmaker's book on every bout, and a ring you can step into yourself. The bouts, the champion, the odds and the player's own duels are the `arena` part (game/world/townlife/parts/town_arena.gd); every word and number it uses is the `arena` object below.",
+ "from": "The Grand Tournament (game/combat/tournaments/grand_tournament_sim.gd, the civic-martial hub) and the Festival Tourneys (game/world/festivals/festival_tourney_sim.gd, the enterprise hub): a course at the tilt with an entry fee and a purse, scored higher on the helm than the shield (tilt_helm, tilt_shield); the melee where a beaten knight pays ransom (bohurt); a bard's ballad of your bouts (ballad); the roll of arms stock row.",
  "types": ["arena"],
  "frontage": true,
  "districts": ["market", "civic", "docks", "craft"],
@@ -34,7 +35,8 @@
   {"id": "meat_skewer", "words": "a skewer of hot meat", "price": 5, "qty": [6, 14], "use": {"eat": {"nutrition": 30.0}}},
   {"id": "stand_ale", "words": "a cup of thin ale", "price": 3, "qty": [10, 24], "use": {"drink": 25.0}},
   {"id": "favour_ribbon", "words": "a fighter's favour ribbon", "price": 4, "qty": [3, 10], "use": {"keep": "favour_ribbon"}},
-  {"id": "cushion", "words": "a stand cushion for the day", "price": 2, "qty": [4, 12], "use": {"buff": {"id": "good_seat", "label": "A cushion in the stands", "hours": 8}}}
+  {"id": "cushion", "words": "a stand cushion for the day", "price": 2, "qty": [4, 12], "use": {"buff": {"id": "good_seat", "label": "A cushion in the stands", "hours": 8}}},
+  {"id": "roll_of_arms", "words": "the painted roll of the day's arms", "price": 3, "qty": [3, 10], "use": {"keep": "roll_of_arms"}}
  ],
  "buys": ["meat_fish"],
  "buy_bp": 8500,
@@ -94,6 +96,54 @@
    "once_per_day": true,
    "effects": [{"rumour": true}, {"friend": 1}],
    "text": "Something large shifts behind the bars. The keeper talks while he forks straw."
+  },
+  {
+   "id": "tilt_helm",
+   "label": "Ride a course at the tilt and aim for the helm",
+   "hint": "A blunted lance and three courses down the barrier. A lance broken on the helm scores highest and takes the day's purse; a lance that skids off it leaves you open to his.",
+   "cost": 6,
+   "once_per_day": true,
+   "chance": {"p": 0.3, "friend_bp": 10,
+    "win": [{"coin": 24}, {"fame": 4}, {"keep": "broken_lance"}, {"tire": 60.0}],
+    "lose": [{"fame": -1}, {"tire": 90.0}],
+    "win_text": "The third course. Your point takes him square on the helm and the lance bursts into splinters. The marshal calls the score, the stands rise, and the purse is yours.",
+    "lose_text": "Your point skids off his helm, and his takes you full on the shield. The sky, the sand, and a long groan from the stands."}
+  },
+  {
+   "id": "tilt_shield",
+   "label": "Ride a course at the tilt and aim for the shield",
+   "hint": "The safe line: a fair strike on the shield scores less than the helm, but it rarely puts you on the sand. A smaller share of the purse.",
+   "cost": 6,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 10,
+    "win": [{"coin": 10}, {"fame": 1}, {"tire": 45.0}],
+    "lose": [{"tire": 60.0}],
+    "win_text": "Three clean strikes on the shield. Nothing splendid, but the marshal counts them all and you take a share of the purse.",
+    "lose_text": "Your horse shies at the barrier on every course. No strikes, no score, and your entry fee stays with the marshal."}
+  },
+  {
+   "id": "bohurt",
+   "label": "Join the melee and take a knight for ransom",
+   "hint": "Blunted swords, forty riders, one field. Unhorse a knight and his ransom is yours; be taken yourself and you owe the master of games your own.",
+   "cost": 4,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 10, "busy_bp": -500,
+    "win": [{"coin": 20}, {"fame": 3}, {"tire": 120.0}],
+    "lose": [{"debt": 15}, {"fame": -1}, {"tire": 120.0}],
+    "win_text": "In the dust and the din you drag a knight from his saddle by the belt. He yields, and his squire pays his ransom to you before the trumpets sound.",
+    "lose_text": "Three riders at once and you are down. A squire leads you off the field by the bridle, and the master of games writes your ransom against your name."}
+  },
+  {
+   "id": "ballad",
+   "label": "Pay the bard to make a ballad of your bouts",
+   "hint": "A song in the taverns carries a name further than any purse. A good bard makes you a hero; a bad one makes you a joke the whole town can sing.",
+   "cost": 12,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 20,
+    "win": [{"fame": 4}, {"keep": "ballad_sheet"}],
+    "lose": [{"fame": -1}, {"keep": "ballad_sheet"}],
+    "win_text": "Four verses, a stirring chorus, and you unhorse a giant in the third. By evening the stands are singing it.",
+    "lose_text": "The bard rhymes your name with donkey. The stands sing it all the way home, and you have paid for the copy."}
   }
  ],
  "thief": {
