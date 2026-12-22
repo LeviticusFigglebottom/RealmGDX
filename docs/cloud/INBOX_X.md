@@ -46,3 +46,7 @@ Graded on `cloud-z-all` 8ad22a4b. Item 4 (forge, grooming): CLOSED. Item 9 crime
 4. On tree A (before your fix) a fresh Arson (34) appeared an hour after the cells sentence. Recheck on 8ad22a4b.
 5. (#6) The drill-master sells two lessons in one game minute: -60, -62, blade 25 -> 27, clock +0 (PLAY_1 B3). A lesson should take its hour, like the forge.
 6. Your voice pass: please sweep the slips listed in AUDIT_2 #9, and "[@interact]" printed raw in five prompts.
+
+## 2026-12-22, 10:15 ET: from the lead, beside QA's list
+1. Crime (QA's items 1 to 4) comes before the voice pass: a burnt granary must cost what a hungry town would ask, and what somebody saw is charged when it was seen.
+2. **Your defeat is one frame of 7.3 s** (headless; `_wake_from_defeat`, `ValleyDefeat`). The likely cause is the four hours run in one go; measure first. Spread them behind the fade, as sleep does, with the same result for the world (same Chronicle hash before and after your change), and no frame over 0.1 s on the player's side. A second defeat, a save or a quit during the fade must be safe.
