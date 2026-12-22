@@ -359,6 +359,8 @@ func _pose(pose: Dictionary) -> void:
 	if look != null:
 		var is_sit := sitting != &"" or _seated_now
 		p = NpcAssembler.apply_posture(pose, look, is_sit, _seat_h if is_sit else 7.0)
+		if not is_sit and rig != null and external_hold.is_empty() and Vector2(velocity.x, velocity.z).length_squared() < 0.01:
+			IdleManners.apply(p, look, Time.get_ticks_msec() * 0.001, rig.held(&"weapon_r") == null, rig.held(&"weapon_l") == null)
 	if not full_sim and external_hold.is_empty() and lod_dist > FAR_POSE_FULL_M and rig != null and rig.has_method(&"set_pose_at"):
 		rig.call(&"set_pose_at", p, lod_dist)       # trunk and legs only (VoxelRig.FAR_M); no gear or edge follow-ups
 		return
