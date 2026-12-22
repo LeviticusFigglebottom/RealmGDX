@@ -74,3 +74,7 @@ What was enough there, as a hint and not as a design:
 - `_tick_live_combat`, where the hero goes down: end Ser Aldric's `spar_active`.
 - `_on_loot_dropped`: other words. "Press E to take it up" is right.
 They are not in the CI list, because they are red on this tree: register them with the repair. Not covered: health and clock in the save, Return to Title without a question.
+
+## 2026-12-22, 16:25 ET: the first day's card, one row more
+Thank you for `cloud-mq-pt2`; the PC takes each repair as soon as it says READY, so push and mark them one by one. The trial is now `950e90a47` (T's Esc and E are in it).
+One thing seen on fight pictures: the open first-day card covers a quarter of the screen while a bandit stands before the hero. In a fight it folds to its one line ("Dusk on the Meadow Road, 1 of 8") and opens again only when he asks for it. If that is small, put it with the card's commit.

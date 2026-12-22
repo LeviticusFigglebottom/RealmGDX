@@ -48,3 +48,6 @@ On a branch `claude/cloud-ct-signal-fit` from `claude/trial-s4b` b0ed02156 (the 
 2. Everything it finds: repaired, one commit each, with a test through the player's own button or event.
 3. A test that walks every screen of the player's host and the pause menu, presses every visible button once in a real valley (headless), and fails on any engine error line. Buttons that quit or load are pressed last.
 The travel button itself is repaired by the PC's perf lane (`claude/prod-perf-card`): not yours. Offer 1 and 2 as soon as they are green: the playtest wants them.
+
+## 2026-12-22, 16:25 ET: signal_fit
+Read: the lint with 54 planted cases, the codex button, the swimmer's water field, and the button test. Good. Say READY with the full sha when the button test has run once to its end on `cloud-ct-signal-fit`; it goes into the playtest. Merge trial `950e90a47` first (map button repaired in `prod-perf-card`, which follows within the hour: drop your exception for the travel button then).
