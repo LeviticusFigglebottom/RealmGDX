@@ -2,6 +2,46 @@
  "format": "realm-monster-forms",
  "schema_version": 1,
  "doc": "The bodies MonsterForms builds (game/monsters/monster_forms.gd) for species that have no hand-made rig in MonsterRigBuilder: one of six forms with its measures (voxels: 1/16 m for bipeds, 1/32 m for the rest), palette groups (palette.json) and gear. radius: metres, for standing off and for blows.",
+ "palette": {
+  "rug": [
+   "#c8843a",
+   "#a0442a",
+   "#7a2a1e"
+  ],
+  "dcloth": [
+   "#4a3e34",
+   "#3a3028",
+   "#2c241e",
+   "#201a16"
+  ],
+  "hmoss": [
+   "#4a6a34",
+   "#365026",
+   "#263a1a"
+  ],
+  "ratfur": [
+   "#6e6054",
+   "#584c42",
+   "#443a32",
+   "#322a24"
+  ],
+  "batfur": [
+   "#4a4048",
+   "#383038",
+   "#28222a"
+  ],
+  "tail": [
+   "#b88880",
+   "#946a64"
+  ],
+  "beady": [
+   "#141010"
+  ],
+  "fishscale": [
+   "#7a9a8a",
+   "#62806e"
+  ]
+ },
  "forms": {
   "draugr": {
    "form": "biped",

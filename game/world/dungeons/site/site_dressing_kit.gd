@@ -75,14 +75,19 @@ static func face_put(b: RefCounted, w: Dictionary, a: int, y: int, out: int, g: 
 	b.put(p.x, y, p.y, g, shade)
 
 
-## A whole patch of standing wall `len` x `ht` from height y0 with air before it: its first coordinate, or -1.
-static func wall_patch(b: RefCounted, w: Dictionary, len: int, y0: int, ht: int) -> int:
+## A whole patch of standing wall `len` x `ht` from height y0 with air before it: its first coordinate, or -1. Never over a
+## doorway, though it be shut: a hidden door is wall too, and what hangs on it would stand in the way once it opens.
+static func wall_patch(b: RefCounted, w: Dictionary, len: int, y0: int, ht: int, rm: Dictionary) -> int:
 	if w.is_empty() or int(w.a1) - int(w.a0) < len:
 		return -1
 	for t in 8:
 		var a: int = b.R.i(int(w.a0), int(w.a1) - len)
 		var ok := true
 		for u in range(0, len, 2):
+			var before := face(w, a + u, 1)
+			if b._foot_lane(rm, before.x, before.y):
+				ok = false
+				break
 			for y in range(y0, y0 + ht, 3):
 				var p := face(w, a + u, 0)
 				var q := face(w, a + u, 1)
@@ -120,7 +125,7 @@ static func bowl(b: RefCounted, cx: int, y: int, cz: int, r: int, g: StringName,
 static func mural(b: RefCounted, rm: Dictionary, art: Array, k: int, g: StringName, up: int) -> void:
 	var w := wall(b, rm)
 	var y0 := int(rm.fy) + up
-	var a := wall_patch(b, w, String(art[0]).length() * k, y0, art.size() * k)
+	var a := wall_patch(b, w, String(art[0]).length() * k, y0, art.size() * k, rm)
 	if a < 0:
 		return
 	for r in art.size():
@@ -163,7 +168,7 @@ static func banner(b: RefCounted, rm: Dictionary, g: StringName, shade: int) -> 
 	var y0 := int(rm.fy) + 12
 	if y1 - y0 < 14:
 		return
-	var a := wall_patch(b, w, 13, y0, y1 - y0)
+	var a := wall_patch(b, w, 13, y0, y1 - y0, rm)
 	if a < 0:
 		return
 	for u in 13:
@@ -194,8 +199,8 @@ static func inlay_band(b: RefCounted, rm: Dictionary) -> void:
 			var p := face(w, a, 0)
 			var q := face(w, a, 1)
 			for r in 6:
-				if String(FRET[5 - r])[posmod(a, 8)] == "#" and b.solid(p.x, y0 + r, p.y) and b.air(q.x, y0 + r, q.y) and VoxelVolume.hash3(p.x, r, p.y) < 0.85:
-					b.put(p.x, y0 + r, p.y, BRASS)
+				if String(FRET[5 - r])[posmod(a, 8)] == "#" and b.solid(p.x, y0 + r, p.y) and b.air(q.x, y0 + r, q.y) and VoxelVolume.value_noise(a / 9.0, r / 9.0, side + 70) < 0.8:
+					b.put(p.x, y0 + r, p.y, BRASS, 0 if r in [0, 5] else 1)      # (worn away in stretches, not in specks)
 
 
 ## Half-columns up the walls with a rib over the ceiling between them, where the ceiling is high enough.
@@ -276,7 +281,7 @@ static func vines(b: RefCounted, rm: Dictionary, n: int) -> void:
 static func outfall_pipe(b: RefCounted, rm: Dictionary) -> void:
 	var w := wall(b, rm)
 	var y0 := int(rm.fy) + 10
-	var a := wall_patch(b, w, 13, y0, 12)
+	var a := wall_patch(b, w, 13, y0, 12, rm)
 	if a < 0:
 		return
 	for dy in range(-6, 7):

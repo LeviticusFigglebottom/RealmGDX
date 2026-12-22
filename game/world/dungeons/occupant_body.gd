@@ -58,7 +58,7 @@ static func bake(rig: Dictionary) -> ArrayMesh:
 			else:
 				stack.append([ch, cxf])
 	tmp.free()
-	if (acc[0].v as PackedVector3Array).is_empty():
+	if (acc[0].v as PackedVector3Array).is_empty() and (acc[1].v as PackedVector3Array).is_empty():     # (a wisp is all glow)
 		return null
 	var out := ArrayMesh.new()
 	for k in 2:

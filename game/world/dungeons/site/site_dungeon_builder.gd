@@ -2759,18 +2759,16 @@ class _B extends RefCounted:
 			var rm: Dictionary = rooms[String(boss.room)]
 			mission_points["boss"] = {kind = "boss", pos = _boss_dais(rm), room = String(rm.id)}
 
-	## A wall spot (as spot) whose stand point, `off` voxels out from its middle, is clear for a body: the first of six.
+	## A wall spot (as spot) whose stand point, `off` voxels out from its middle, is clear for a body, with a clear way from it to the middle; NONE when the room is too full.
 	func _spot_facing(rm: Dictionary, sx: int, sz: int, ht: int, off: int) -> Vector3i:
-		var first := NONE
-		for attempt in 6:
+		for attempt in 14:
 			var p := spot(rm, sx, sz, ht, true, 30)
 			if p == NONE:
 				break
-			if first == NONE:
-				first = p
+			(rm.props as Array).pop_back()             # taken again below, for the one that is kept
 			var o := _wall_dir(rm, Rect2i(p.x, p.z, sx, sz))
 			var q := Vector3i(p.x + sx / 2 - o.x * off, p.y, p.z + sz / 2 - o.y * off)
-			var ok := true
+			var ok := _way_clear(rm, q, 5)
 			for dz in range(-4, 5, 4):
 				for dx in range(-4, 5, 4):
 					if not solid(q.x + dx, q.y - 1, q.z + dz):
@@ -2779,14 +2777,27 @@ class _B extends RefCounted:
 						if not air(q.x + dx, y, q.z + dz):
 							ok = false
 			if ok:
+				(rm.props as Array).append(Rect2i(p.x, p.z, sx, sz))
 				return p
-		return first
+		return NONE                                    # too crowded: the caller lays it in the clear middle of the room
+
+	## True when the lane _lane_to_centre would lay from `p` meets nothing already standing.
+	func _way_clear(rm: Dictionary, p: Vector3i, half: int) -> bool:
+		var c: Vector2i = rm.c
+		var a := Rect2i(mini(p.x, c.x) - half, p.z - half, absi(p.x - c.x) + half * 2, half * 2)
+		var b := Rect2i(c.x - half, mini(p.z, c.y) - half, half * 2, absi(p.z - c.y) + half * 2)
+		for pr: Rect2i in rm.props:
+			if pr.intersects(a) or pr.intersects(b):
+				return false
+		return true
 
 	func _key_piece(rm: Dictionary, kind: String) -> Vector3i:
 		var c: Vector2i = rm.c
 		if kind == "key":
 			var p := _spot_facing(rm, 6, 6, 12, 8)
 			if p == NONE:
+				put(c.x, rm.fy, c.y, &"bone", 1)
+				put(c.x + 1, rm.fy, c.y, &"gold", 3)
 				return Vector3i(c.x, rm.fy, c.y)
 			box(Vector3i(p.x + 1, p.y, p.z + 1), Vector3i(p.x + 5, p.y + 7, p.z + 5), trim_g)
 			put(p.x + 3, p.y + 7, p.z + 3, &"gold", 3)
@@ -2877,16 +2888,17 @@ class _B extends RefCounted:
 		# a chest spot whose access point in front is clear of pillars and props (larger rooms carry pillar rows)
 		var p := NONE
 		var pt := Vector3i.ZERO
-		for attempt in 6:
+		for attempt in 14:
 			var c := spot(rm, 10, 7, 12, true, 30)
 			if c == NONE:
 				break
+			(rm.props as Array).pop_back()
 			var o := _wall_dir(rm, Rect2i(c.x, c.z, 10, 7))
 			var q := Vector3i(c.x + 5 - o.x * 9, c.y, c.z + 3 - o.y * 9)
 			if p == NONE:
 				p = c
 				pt = q
-			var ok := true
+			var ok := _way_clear(rm, q, 5)
 			for dz in range(-4, 5, 4):
 				for dx in range(-4, 5, 4):
 					for y in range(q.y, q.y + HEAD, 6):
@@ -2898,6 +2910,7 @@ class _B extends RefCounted:
 				break
 		if p == NONE:
 			return Vector3i(rm.c.x, rm.fy, rm.c.y)
+		(rm.props as Array).append(Rect2i(p.x, p.z, 10, 7))
 		match kind:
 			"hoard":
 				vol.fill_cone(Vector3(p.x + 5, p.y, p.z + 3.5), 4.0, 5.0, 1.0, ids(&"gold"), 0.5, p.x, true)

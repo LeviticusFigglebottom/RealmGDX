@@ -205,7 +205,7 @@ void vertex() {
 		float rr = radius * (0.82 + 0.16 * sin(up_u * 9.0 + r.w * TAU_)) * in_;
 		place = vec3(cos(turn) * rr, 0.08 + up_u * 1.75, sin(turn) * rr) + h13(id + tick) * jag * 0.8;
 		along = normalize(vec3(-sin(turn), 0.35, cos(turn)));
-		s = in_ * smoothstep(0.0, 0.12, up_u) * (1.0 - smoothstep(0.75, 1.0, up_u)) * (0.75 + 0.5 * r.w);
+		s = 0.6 * in_ * smoothstep(0.0, 0.12, up_u) * (1.0 - smoothstep(0.75, 1.0, up_u)) * (0.75 + 0.5 * r.w);
 		heat = 0.1 + up_u * 0.75;
 	} else {
 		// residue: what the spell leaves on the ground

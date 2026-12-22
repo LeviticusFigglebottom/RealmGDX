@@ -8,10 +8,14 @@ extends RefCounted
 ## Deterministic from (species, variant seed); no raw random numbers.
 
 const REL := "monsters/forms.json"
+## The keys of a row that name palette groups.
+const GROUP_KEYS := ["skin", "cloth", "trim", "eyes", "beard", "hood", "mask", "wraps", "growth", "cracks", "spikes", "staff", "coat", "belly",
+	"thin", "ribs", "crown", "spines", "band", "horns", "torso", "wing"]
 const BIPED_VOXEL := 1.0 / 16.0
 const BEAST_VOXEL := 1.0 / 32.0
 
 static var _rows: Dictionary = {}
+static var _own: Dictionary = {}                 # colours no species palette has (forms.json `palette`)
 static var _lock := Mutex.new()
 
 
@@ -20,6 +24,7 @@ static func rows() -> Dictionary:
 	if _rows.is_empty():
 		var v: Variant = DataRoot.load_json(REL)
 		if v is Dictionary:
+			_own = (v as Dictionary).get("palette", {})
 			_rows = (v as Dictionary).get("forms", {})
 	_lock.unlock()
 	return _rows
@@ -37,6 +42,12 @@ static func radius(species: String, fallback: float) -> float:
 ## Builds `species` into the builder `b`; returns {plan, voxel, hover} for its rig header.
 static func make(b: MonsterRigBuilder, species: String, vseed: int) -> Dictionary:
 	var o: Dictionary = rows().get(species, {})
+	b.pal.reset_added()
+	for k: String in GROUP_KEYS:
+		if o.get(k) is String and String(o[k]) != "" and not b.pal.ensure(StringName(String(o[k])), _own.get(String(o[k]), [])):
+			push_warning("MonsterForms: %s has no colour '%s'" % [species, o[k]])
+	for g: StringName in [&"flame", &"tusk", &"horn"]:
+		b.pal.ensure(g)
 	match String(o.get("form", "")):
 		"biped":
 			_biped(b, o, vseed)
@@ -463,9 +474,9 @@ static func _serpent(b: MonsterRigBuilder, o: Dictionary, vseed: int) -> void:
 	var hc := top + Vector3(0.0, hr * 0.5, hr * 0.7)
 	var hp := int(hr) + 7
 	b._begin(&"head", &"body", top, Vector3i(int(c.x) - hp, int(top.y - hr) - 3, int(top.z) - hp), Vector3i(hp * 2 + 1, int(hr * 3.0) + 12, int(hr * 4.0) + 14))
-	b._ell(hc, Vector3(hr * 1.05, hr * 0.82, hr), coat, _paint(b, coat, vseed, band, 0.02))
-	b._loft([[hc.z, hc.y + hr * 0.05, hr * 0.9, hr * 0.55], [hc.z + hr * 1.9, hc.y - hr * 0.1, hr * 0.5, hr * 0.34]], c.x, coat)
-	b._loft([[hc.z, hc.y - hr * 0.72, hr * 0.7, hr * 0.26], [hc.z + hr * 1.7, hc.y - hr * 0.95, hr * 0.4, hr * 0.2]], c.x, band)
+	b._ell(hc, Vector3(hr * 1.15, hr * 0.68, hr * 1.05), coat, _paint(b, coat, vseed, band, 0.02))
+	b._loft([[hc.z, hc.y + hr * 0.02, hr * 0.98, hr * 0.5], [hc.z + hr * 1.5, hc.y + hr * 0.08, hr * 0.62, hr * 0.32], [hc.z + hr * 2.3, hc.y + hr * 0.1, hr * 0.5, hr * 0.26]], c.x, coat)
+	b._loft([[hc.z, hc.y - hr * 0.52, hr * 0.8, hr * 0.24], [hc.z + hr * 2.0, hc.y - hr * 0.72, hr * 0.46, hr * 0.18]], c.x, band)
 	for side: int in [-1, 1]:
 		b._ell(hc + Vector3(side * hr * 0.72, hr * 0.42, hr * 0.62), Vector3(1.3, 1.3, 1.3), _g(o, "eyes", "gobeye"))
 		b._tube(hc + Vector3(side * hr * 0.3, -hr * 0.25, hr * 1.6), hc + Vector3(side * hr * 0.3, -hr * 0.75, hr * 1.7), 0.95, 0.92, &"tusk")

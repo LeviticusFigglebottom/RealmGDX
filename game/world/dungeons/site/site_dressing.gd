@@ -13,7 +13,7 @@ const V := preload("res://world/dungeons/site/site_dressing_rooms.gd")
 ## What lies about on the floors of each style (palette groups).
 const LITTER := {"axial": [&"bone", &"dcobble", &"rag"], "lattice": [&"bone", &"bone", &"dcobble"], "organic": [&"drock", &"drock", &"bone"],
 	"drift": [&"drock", &"dtimber", &"rust"], "compound": [&"dcobble", &"dplank", &"straw"], "concentric": [&"clay", &"cstone", &"dmoss"],
-	"great_halls": [&"cstone", &"sbasalt", &"rust"], "stack": [&"book", &"wax", &"dplaster"], "channel_grid": [&"silt", &"rag", &"bone"],
+	"great_halls": [&"cstone", &"sbasalt", &"rust"], "stack": [&"book", &"wax", &"dplaster"], "channel_grid": [&"silt", &"rag", &"bone"],  # theme-lint: ok (VoxelPalette group ids)
 	"burrow": [&"bone", &"straw", &"rag"], "terraced": [&"drock", &"silt", &"bone"], "den": [&"bone", &"bone", &"fur"]}
 
 
