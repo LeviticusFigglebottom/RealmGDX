@@ -613,6 +613,11 @@ func set_shown(on: bool) -> void:
 		anchor.visible = on
 
 
+## The next time it is seen the weapon comes up from where it is carried (after swimming: RigActor.hands_wet).
+func draw_again() -> void:
+	_out_t = 0.0
+
+
 func set_visible_mode(on: bool) -> void:
 	set_shown(on)
 

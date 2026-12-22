@@ -733,20 +733,26 @@ func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
 		_push_t = 0.0
 		return
 	var dir := flat.normalized()
-	if is_on_wall():
-		var n := -Vector3(get_wall_normal().x, 0.0, get_wall_normal().z)
-		if n.normalized().dot(dir) > 0.4:
-			_push_wall = n.normalized()
+	# What stands in his way: a wall, or a deck's edge that takes him at the shoulder or the head (the engine calls that a
+	# ceiling, and he would go on under the jetty).
+	var lip := false
+	for i in get_slide_collision_count():
+		var n := get_slide_collision(i).get_normal()
+		var flat_n := -Vector3(n.x, 0.0, n.z)
+		if n.y < 0.7 and flat_n.length() > 0.25 and flat_n.normalized().dot(dir) > 0.4:
+			_push_wall = flat_n.normalized()
+			lip = n.y < -0.3 and in_water
 			if _push_t <= 0.0:
 				_push_from = before
 				_push_t = 0.0001
+			break
 	# Against a steep bank he slides up and down and touches it only now and then: what counts is that he gets no further.
 	if _push_t <= 0.0 or (global_position - _push_from).dot(dir) > 0.15 or _push_wall.dot(dir) < 0.4:
 		_push_t = 0.0
 		return
 	_push_t += dt
 	var wall := _push_wall
-	if not jumps and _push_t < CLIMB_PUSH_S:
+	if not jumps and not lip and _push_t < CLIMB_PUSH_S:     # a lip over the water: now, or he is under it
 		return
 	var e := SwimController.edge_over(self, wall, _wet_level, RADIUS)
 	if e.is_empty():
@@ -761,7 +767,8 @@ func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
 	climb.dir = wall
 	climb.t = 0.0
 	climb.held = 0.0
-	climb.dur = lerpf(0.45, 1.2, clampf(float(e.rise) / 1.6, 0.0, 1.0)) * (1.0 + minf(kg, 60.0) / 60.0)
+	climb.over = maxf((e.land as Vector3).y, (e.edge as Vector3).y) + 0.03
+	climb.dur = lerpf(0.55, 1.5, clampf(float(e.rise) / 1.6, 0.0, 1.0)) * (1.0 + minf(kg, 60.0) / 60.0)
 	vitals.spend(minf(vitals.stamina, float(e.rise) * (4.0 + 0.35 * kg)))
 	velocity = Vector3.ZERO
 	knock = Vector3.ZERO
@@ -783,12 +790,12 @@ func _climb_step(dt: float) -> void:
 	var u := clampf(float(climb.t) / float(climb.dur), 0.0, 1.0)
 	var from: Vector3 = climb.from
 	var land: Vector3 = climb.land
-	var over := smoothstep(0.56, 0.98, u)
+	var over := smoothstep(0.6, 0.96, u)
 	if over > 0.0:
-		from -= (climb.dir as Vector3) * float(climb.lean)
-	var to := Vector3(lerpf(from.x, land.x, over), lerpf(from.y, land.y + 0.03, smoothstep(0.1, 0.6, u)), lerpf(from.z, land.z, over))
+		from += (climb.aside as Vector3) - (climb.dir as Vector3) * float(climb.lean)
+	var to := Vector3(lerpf(from.x, land.x, over), lerpf(from.y, float(climb.over), smoothstep(0.12, 0.62, u)), lerpf(from.z, land.z, over))
 	if over <= 0.0:
-		to -= (climb.dir as Vector3) * float(climb.lean) * smoothstep(0.0, 0.12, u)
+		to += ((climb.aside as Vector3) - (climb.dir as Vector3) * float(climb.lean)) * smoothstep(0.0, 0.12, u)
 	move_and_collide(to - global_position)
 	climb.held = float(climb.held) + dt if global_position.distance_to(to) > 0.12 else 0.0
 	rotation.y = lerp_angle(rotation.y, atan2((climb.dir as Vector3).x, (climb.dir as Vector3).z), 1.0 - exp(-12.0 * dt))
@@ -804,10 +811,14 @@ func _climb_step(dt: float) -> void:
 			apply_floor_snap()
 
 
+static func _by_edge(at: Vector3, edge: Vector3, dir: Vector3) -> Vector2:
+	return Vector2((at - edge).dot(dir), at.y - edge.y)
+
+
 ## Both fists on the edge a shoulder's width apart until he is over it.
 func _hands_on_edge() -> void:
 	var u := float(climb.t) / float(climb.dur)
-	var w := smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.62, 0.8, u)) * smoothstep(0.35, 0.8, float(climb.rise))
+	var w := smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.7, 0.86, u)) * smoothstep(0.35, 0.8, float(climb.rise))
 	if w <= 0.0:
 		return
 	var dir: Vector3 = climb.dir
@@ -816,7 +827,7 @@ func _hands_on_edge() -> void:
 		var sgn := 1.0 if side == &"_l" else -1.0
 		var hand := rig.bones[StringName("hand" + side)] as Node3D
 		var now := hand.global_transform * Vector3(0.0, -2.0 * S, 0.0)
-		var on := (climb.edge as Vector3) + across * sgn * 0.24 + dir * 0.05 + Vector3(0.0, 0.05, 0.0)
+		var on := (climb.edge as Vector3) + across * sgn * 0.24 + dir * 0.05 + Vector3(0.0, 0.025, 0.0)
 		var pole := (rig.bones[StringName("upper_arm" + side)] as Node3D).global_position + across * sgn * 0.6 - dir * 0.5 + Vector3(0.0, 0.1, 0.0)
 		rig.reach(side, now.lerp(on, w), pole, 2.0 * S, 5.0 * S)
 
@@ -1024,11 +1035,19 @@ func _animate(dt: float) -> void:
 	anim.local_vel = global_transform.basis.inverse() * hv
 	anim.on_floor = is_on_floor() or carrier != null or held_still or climbing()
 	anim.climb = float(climb.t) / float(climb.dur) if climbing() else -1.0
-	anim.climb_rise = float(climb.get("rise", 0.0))
+	if climbing():
+		var edge: Vector3 = climb.edge
+		var dir: Vector3 = climb.dir
+		var k := maxf(rig.scale.y, 0.01)
+		anim.climb_rise = climb.rise
+		anim.climb_at = _by_edge(global_position, edge, dir) / k
+		anim.climb_from = _by_edge(climb.from as Vector3, edge, dir) / k
+		anim.climb_to = _by_edge(climb.land as Vector3, edge, dir) / k
 	anim.guard_side = block_dir if fsm.state == ActionFSM.State.BLOCK else &""
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
+	_put_away(dt)
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
 	anim.move_bank_rad = move_bank_rad
@@ -1069,6 +1088,43 @@ func is_riding() -> bool:
 	return carrier != null and is_instance_valid(carrier)
 
 
+## A rider has his weapon put away: he sheathes it before his foot goes to the stirrup, it comes out the moment he fights
+## or guards from the saddle and goes back when that is over, and once he is down again he draws it. The hand goes to the
+## belt (or over the shoulder) for it. Swimming he has them free as well, and draws again once he stands on land; climbing out
+## there is no hand to reach with, so what was not put away yet simply is. In a fight there is no time for that and it is simply out. A shaft and a lance stay in
+## his hand (SaddleFight.wants_weapon; agreed with the weapons lane, 12-22): the blow decides, this only obeys.
+const PUT_AWAY_AFTER_S := 6.0
+const DRY_HANDS_S := 0.45            # so long after the water his hands are still empty
+var _fought_t := INF
+var _wet_s := 0.0
+
+
+## His hands are for the water: they swim, or they are on an edge.
+func hands_wet() -> bool:
+	return _wet_s > 0.0
+
+
+func _sheathes() -> bool:
+	return weapon != null and is_instance_valid(weapon) and weapon.has_meta(&"gear_voxel") and not dead and not is_down()
+
+
+func _put_away(dt: float) -> void:
+	var fighting := fsm != null and (fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK)
+	_fought_t = 0.0 if fighting else _fought_t + dt
+	_wet_s = DRY_HANDS_S if (is_swimming or climbing()) and not fighting else maxf(0.0, _wet_s - dt) if not fighting else 0.0
+	var want := _sheathes() and not fighting and (_wet_s > 0.0 or is_riding() and _fought_t > PUT_AWAY_AFTER_S or anim.mount_active())
+	if want != rig.stowed:
+		if fighting or climbing() or dt <= 0.0 or not _sheathes():
+			rig.stowed = want and dt > 0.0
+			anim.reach_t = -1.0
+		elif anim.reach_t < 0.0:
+			anim.reach_t = 0.0
+			anim.reach_back = ArmsWorn.on_back(weapon)
+		elif anim.reach_t >= RigAnimator.REACH_S * 0.5:
+			rig.stowed = want
+	anim.stowed = rig.stowed
+
+
 ## Plays getting on or off a mount (RigAnimator.begin_mount) after the host has already moved the body: the hips
 ## start from `hips_world` (where they stood beside her, or sat in the saddle) and travel to their new place.
 func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
@@ -1076,7 +1132,7 @@ func begin_mount_clip(kind: StringName, hips_world: Vector3) -> void:
 		return
 	var hips := rig.bones[&"hips"] as Node3D
 	var from: Vector3 = (hips.get_parent() as Node3D).global_transform.affine_inverse() * hips_world - (rig.rest[&"hips"] as Vector3)
-	anim.begin_mount(kind, from)
+	anim.begin_mount(kind, from, kind == &"mount" and _sheathes() and not rig.stowed)
 	# The body is at its new place already: its pose with it, or one frame shows the old pose there (lane prod-motion).
 	_animate(0.0)
 	rig._tick_posed = -1
@@ -1119,7 +1175,7 @@ func _face_turn() -> void:
 		# The cords hang from the hand at rest and stream round it as it is whirled: they turn, the hand does not.
 		GearHolds.stream(weapon, global_basis.orthonormalized(), anim.sling_out(), anim.t * TAU * RigAnimator.SLING_TURNS)
 		return
-	if weapon == null or not GearHolds.rolls(weapon):
+	if weapon == null or weapon.has_meta(&"in_hand") or not GearHolds.rolls(weapon):
 		return
 	if not weapon.has_meta(&"face_base"):
 		weapon.set_meta(&"face_base", weapon.basis)

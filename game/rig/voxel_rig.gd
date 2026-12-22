@@ -509,6 +509,10 @@ func _hands_step() -> void:
 	var off := held(&"weapon_l")
 	if off != null and off.get_parent() != null and off.get_parent().name in ["shield_back", "buckler_belt"]:
 		off = null                       # slung: the hand is free
+	if main != null and main.has_meta(&"in_hand"):
+		main = null                      # put away (_stow_step)
+	if off != null and off.has_meta(&"in_hand"):
+		off = null
 	if main != null and main.get_meta(&"gear_mount", &"") == &"weapon_l":
 		off = main                       # a bow: carried in the main slot, held in the left fist
 		main = null
@@ -980,12 +984,67 @@ func _make_strap(m: Mesh) -> MeshInstance3D:
 ## Puts the held shield on the back (or the buckler on the belt) while the body's stance is one of SLING_STANCES,
 ## and back where it is carried otherwise. Reads the stance from the RigActor this is the body of.
 func _sling_step() -> void:
+	_stow_step()
 	var a := get_parent()
 	var anim: Variant = a.get(&"anim") if a != null and &"anim" in a else null
 	var st: StringName = (anim as RigAnimator).get_effective_weapon_stance() if anim is RigAnimator else &""
 	if anim is RigAnimator and (anim as RigAnimator).climb >= 0.0:
 		st = &"bow_draw"                    # both hands on the edge: any shield goes on the back
 	sling(st if st in SLING_STANCES else &"")
+
+
+## Put away (lane prod-motion: a rider has his hands for the reins): what is in the hands hangs where ArmsWorn hangs what is
+## put away, a sword in the empty scabbard it left at the hip, the shield on the back. `stowed` is set by whoever's body this
+## is (RigActor._put_away); the next pose puts the things there. What is held stays held (`held`): only where it hangs
+## changes. The sockets are this rig's own, beside arms_hip and arms_back, which ArmsWorn.hang empties.
+var stowed := false
+
+
+func _stow_step() -> void:
+	for slot: StringName in [&"weapon_r", &"weapon_l"]:
+		var it := held(slot)
+		if it == null or it.get_meta(&"family", &"") == &"shield" or not it.has_meta(&"gear_voxel"):
+			continue
+		var away := it.has_meta(&"in_hand")
+		if stowed == away:
+			continue
+		if stowed:
+			var rest := ArmsWorn.rest(self, it)
+			if rest.is_empty():
+				continue
+			var at := _stow_socket(rest[0], &"stow_back" if ArmsWorn.on_back(it) else &"stow_hip")
+			it.set_meta(&"in_hand", it.transform)
+			it.set_meta(&"in_hand_at", it.get_parent().name)
+			it.get_parent().remove_child(it)
+			at.add_child(it)
+			it.transform = rest[1]
+			# Into the empty scabbard that hangs there; where nobody hung one, it brings its own: no bare blade at a leg.
+			if ArmsWorn.sheathed(it) and not it.has_node(^"Scabbard") and (rest[0] as Node3D).find_child("Scabbard*", false, false) == null:
+				var shell := ArmsWorn._scabbard(it)
+				shell.name = "Scabbard"
+				shell.set_meta(&"for_stow", true)
+				it.add_child(shell)
+		else:
+			it.get_parent().remove_child(it)
+			(sockets[StringName(it.get_meta(&"in_hand_at"))] as Node3D).add_child(it)
+			it.transform = it.get_meta(&"in_hand")
+			it.remove_meta(&"in_hand")
+			it.remove_meta(&"in_hand_at")
+			var shell := it.get_node_or_null(^"Scabbard")
+			if shell != null and shell.has_meta(&"for_stow"):
+				it.remove_child(shell)
+				shell.queue_free()
+
+
+func _stow_socket(beside: Node3D, name: StringName) -> Node3D:
+	var n := sockets.get(name) as Node3D
+	if n == null or not is_instance_valid(n):
+		n = Node3D.new()
+		n.name = String(name)
+		beside.get_parent().add_child(n)
+		sockets[name] = n
+	n.transform = beside.transform
+	return n
 
 
 ## The held shield's place for a stance: &"" carries it as built (forearm or fist), &"bow_draw" slings any shield,
@@ -997,7 +1056,9 @@ func sling(stance: StringName) -> void:
 		return
 	var home: StringName = sh.get_meta(&"gear_mount", &"weapon_l")
 	var to := home
-	if stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
+	if stowed:
+		to = &"shield_back"
+	elif stance == &"bow_draw" or (stance == &"staff_channel" and home == &"shield_l"):
 		to = &"shield_back" if home == &"shield_l" else &"buckler_belt"
 	if not sockets.has(to):
 		to = home
@@ -1022,10 +1083,21 @@ func _sling_place(sh: Node3D, to: StringName) -> Transform3D:
 	# the real corners, not the turned box (that hung a canted kite a hand lower than it need be)
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
+	var pts := PackedVector3Array()
 	for v: Vector3 in (mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
 		var p := b * (mi.transform * v)
+		pts.append(p)
 		lo = lo.min(p)
 		hi = hi.max(p)
+	# On the back the board's rim lies against him: the grip and straps in its hollow give way (they stood it a hand off).
+	if back:
+		var mid := (lo + hi) * 0.5
+		var half := (hi - lo) * 0.5
+		var rim := INF
+		for p: Vector3 in pts:
+			if absf(p.x - mid.x) > half.x * 0.8 or absf(p.y - mid.y) > half.y * 0.8:
+				rim = minf(rim, p.z)
+		lo.z = rim if rim < INF else lo.z
 	var rise := float(SLING_RISE.get(String(sh.get_meta(&"shield_kind", "")), 0.0)) * S if back else 0.0
 	var y := rise - hi.y if back else -(lo.y + hi.y) * 0.5
 	return Transform3D(b, Vector3(-(lo.x + hi.x) * 0.5, y, -lo.z))
@@ -1049,6 +1121,8 @@ func _show_strap(on: bool) -> void:
 		t.add_child(s)
 	if s != null:
 		s.visible = on
+		if on and meshes.has(&"torso"):                 # what does not see the trunk does not see its strap (his own eyes)
+			(s as MeshInstance3D).layers = (meshes[&"torso"] as MeshInstance3D).layers
 
 
 ## A bone's transform in the body's frame with every joint at rest (the bind pose).
@@ -1285,6 +1359,8 @@ func _gear_ik(g: Vector3) -> void:
 		carried.position = Vector3(0.0, slide, 0.0)
 	if g.x > 0.001:
 		var main := held(&"weapon_r")
+		if main != null and main.has_meta(&"in_hand"):
+			main = null
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
 		if grip != null:
 			# The forward hand slides along the haft toward the rear hand until it can reach (never closer

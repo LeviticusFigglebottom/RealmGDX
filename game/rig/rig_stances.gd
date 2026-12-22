@@ -384,6 +384,10 @@ const RIDE := {
 	bow_l = {fist = Vector3(2.2, 1.7, 4.4), fwd = Vector3(0.40, 0.62, 0.68), up = Vector3(-0.2, 0.75, -0.62)},
 }
 
+## The right hand at the hilt on the left hip, and over the right shoulder (RigAnimator._reach_layer).
+const REACH_BELT := {fist = Vector3(2.9, -0.6, 4.0), fwd = Vector3(0.30, -0.72, -0.62), up = Vector3(-0.75, 0.25, -0.6), pole = Vector3(-1.0, -0.6, 0.2)}
+const REACH_BACK := {fist = Vector3(-4.4, 8.6, 0.6), fwd = Vector3(0.1, 0.95, -0.3), up = Vector3(0.2, -0.3, -0.93), pole = Vector3(-0.8, 0.5, 0.4)}
+
 ## Swing keys. blade = one hand; the left arm is left out, so it stays where the stance holds it (a shield
 ## stays up through a cut). heavy = two hands: the right is the rear hand and the left follows the haft
 ## (gear_ik); with arms this short a two-handed weapon cannot point across to the fighter's right or

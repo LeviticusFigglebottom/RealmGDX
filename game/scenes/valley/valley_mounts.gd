@@ -544,6 +544,8 @@ func mount(slot: int, horse_id: String = "bramble") -> Dictionary:
 	if ctrl is PlayerController and is_instance_valid(ctrl):
 		var pc := ctrl as PlayerController
 		_cam_saved[slot] = {"dist": pc.tp_distance, "height": pc.tp_height, "fov": pc.tp_fov_offset}
+	if slot == _slot():
+		_sync_prompt()
 	mounted.emit(slot, horse_id)
 	return {"ok": true, "error": ""}
 
@@ -900,6 +902,9 @@ func _toast(line: String) -> void:
 ## The prompt the local player should read now ("" none): "[@interact] Dismount", "[@interact] Mount Bramble".
 ## The marker names the action; the HUD draws the key the player has bound to it (UiKeyCap.marker_cap).
 func prompt_for(slot: int) -> String:
+	var a := _actor(slot)
+	if a != null and a.anim != null and a.anim.mount_active():
+		return ""                                # on his way up, or down
 	if riding.has(slot):
 		return "[@interact] %s" % MountData.prompt("dismount")
 	match String(interact_target(slot).get("kind", "")):

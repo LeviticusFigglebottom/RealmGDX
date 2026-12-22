@@ -657,7 +657,9 @@ func _update_vm(dt: float) -> void:
 	# not taken away on the frame he sits, which left the room with nothing of him in it).
 	var seat_ok := view != &"fp" or actor.is_riding() or (actor.sitting == &"" and actor.anim.sit_w < 0.5)
 	vm.set_shown((view == &"fp" or own_view_t > INTERIOR_OWN_HANDS_AT) and (cam.is_current() or not cam.is_inside_tree()) and not actor.is_down()
-		and seat_ok and not actor.anim.mount_active() and not actor.yielded and not actor.climbing())
+		and seat_ok and not actor.anim.mount_active() and not actor.yielded and not actor.hands_wet())
+	if actor.hands_wet():
+		vm.draw_again()                          # on land again he draws it, it is not simply there
 	# Climbing out of the water his own arms are seen at the edge, not the drawn hands before the lens.
 	var own := view == &"fp" and actor.climbing()
 	if own != _own_arms:
@@ -1573,6 +1575,10 @@ func update_camera(dt: float = -1.0) -> void:
 		cam.position = shake_off
 		# combat-anim: the view takes part in the blow (ViewModel.view_sway: into the cut, the overhead's dip, kicks).
 		cam.rotation = kick_rot + (vm.view_sway() if vm != null and vm.visible and not motion_reduction else Vector3.ZERO)
+		if actor.climbing() and not motion_reduction:      # over the edge he looks at his hands; the pull rocks him
+			var u := float(actor.climb.t) / float(actor.climb.dur)
+			var big := smoothstep(0.35, 0.9, float(actor.climb.rise))
+			cam.rotation += Vector3(-0.30 * smoothstep(0.2, 0.5, u) * (1.0 - smoothstep(0.62, 0.95, u)), 0.0, 0.035 * sin(u * TAU) * (1.0 - u)) * big
 		cam.fov = maxf(30.0, _effective_cam_fov() - _fov_punch)
 		cam_hit_distance = 0.0
 		return

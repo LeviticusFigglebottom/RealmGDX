@@ -30,6 +30,8 @@ const CLIMB_REACH := 1.0               # m over the water: the highest edge a sw
 const CLIMB_FEET := 2.1                # m over his feet, standing on the bed: both arms up and a push of the legs
 const CLIMB_STAND := 1.5                # m over his feet when he stands at the water's edge, on a shoal under a bank
 const CLIMB_LEAN: Array[float] = [0.06, 0.2, 0.38]
+const CLIMB_ONTO: Array[float] = [0.3, 0.06]
+const CLIMB_ASIDE: Array[float] = [0.0, 0.25, -0.25, 0.45, -0.45]     # m along the edge: up beside a mooring post, not against it
 const CLIMB_EDGE := 0.5                # m over the water: a shoal no higher than this is still the water's edge
 const CLIMB_FAR := 1.1                 # m past his chest: how far in the edge may lie (a steep bank leans away)
 const CLIMB_STEP := 4.0 * S            # what is no higher is a step, not a climb (RigActor.MAX_STEP)
@@ -174,15 +176,17 @@ func armour_of(slot_key: int) -> float:
 ## ceiling, a grating, a rail on the edge, somebody standing there or a cliff refuse it. {} or {land, edge, rise}: where his feet
 ## come to stand, the edge under his hands, and how high it is over his feet.
 static func edge_over(body: CharacterBody3D, dir: Vector3, level: float, radius: float) -> Dictionary:
-	for lean: float in CLIMB_LEAN:                     # back from it first, where a lip hangs over his head
-		var e := _edge_from(body, dir, level, radius, lean)
-		if not e.is_empty():
-			return e
+	for aside: float in CLIMB_ASIDE:
+		for lean: float in CLIMB_LEAN:                 # back from it first, where a lip hangs over his head
+			var e := _edge_from(body, dir, level, radius, lean, aside)
+			if not e.is_empty():
+				return e
 	return {}
 
 
-static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius: float, lean: float) -> Dictionary:
+static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius: float, lean: float, aside: float) -> Dictionary:
 	var at := body.global_position
+	var along := Vector3(dir.z, 0.0, -dir.x) * aside
 	var reach := level + CLIMB_REACH
 	if body.is_on_floor() or at.y > level - 0.7:       # he stands, or clings to a slope he cannot stand on; a swimmer hangs deeper
 		reach = maxf(reach, at.y + CLIMB_STAND)
@@ -197,6 +201,11 @@ static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius
 			return {}
 		back = Vector3.ZERO
 	xf.origin += back
+	if aside != 0.0:
+		if body.test_move(xf, along):
+			return {}
+		xf.origin += along
+		at += along
 	var d := radius
 	while d <= radius + CLIMB_FAR:
 		d += S
@@ -207,20 +216,21 @@ static func _edge_from(body: CharacterBody3D, dir: Vector3, level: float, radius
 			continue
 		var rise := (hit.position as Vector3).y - at.y
 		var up := Vector3(0.0, rise + 0.04, 0.0)
-		var on := dir * (d + 0.06) - back
 		if body.test_move(xf, up):
 			continue
-		var there := Transform3D(xf.basis, xf.origin + up)
-		if body.test_move(there, on):
-			continue
-		there.origin += on
-		var kc := KinematicCollision3D.new()
-		if not body.test_move(there, Vector3(0.0, -0.3, 0.0), kc) or kc.get_normal().y < 0.6:
-			continue
-		var land := there.origin + kc.get_travel()
-		if land.y - at.y < CLIMB_STEP or land.y > reach + 0.1:
-			continue
-		return {land = land, edge = hit.position as Vector3, rise = land.y - at.y, lean = back.length()}
+		for deep: float in CLIMB_ONTO:                 # well onto it where there is room, else just over its lip
+			var there := Transform3D(xf.basis, xf.origin + up)
+			var on := dir * (d + deep) - back
+			if body.test_move(there, on):
+				continue
+			there.origin += on
+			var kc := KinematicCollision3D.new()
+			if not body.test_move(there, Vector3(0.0, -0.3, 0.0), kc) or kc.get_normal().y < 0.6:
+				continue
+			var land := there.origin + kc.get_travel()
+			if land.y - at.y < CLIMB_STEP or land.y > reach + 0.1:
+				continue
+			return {land = land, edge = hit.position as Vector3, rise = land.y - at.y, lean = back.length(), aside = along}
 	return {}
 
 
