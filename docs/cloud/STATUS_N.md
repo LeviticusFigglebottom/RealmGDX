@@ -4,28 +4,28 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 
 **2026-12-22 16:58 UTC: new session started.** Handoff shas checked against the repository: `cloud-n-review` 6986c59e and the six parts match.
 
-### This session, now (2026-12-22 22:30 UTC)
+### This session, now (2026-12-22 23:34 UTC)
 
 | Branch | Sha | State |
 | --- | --- | --- |
-| `claude/cloud-n-review` | `d558f1acc37aab09a13dfcaf1daf7fc15e47b8ec` | **READY**. Base `cloud-z-step34` `42ccc890` (its present tip) + W's `cloud-w-fix-forge` `b1ee0f82` |
-| `claude/cloud-n-on-next` | `0636eb6d2e3cee3e278326094c6fa9b1bc37f753` | **READY for Z's next batch**: the same work on `cloud-z-next` `8b07069f`, four conflicts resolved. **Z: take this one, not both.** `cloud-z-next` has moved since (`203e67b6`, CT's days): not merged or run here |
+| `claude/cloud-n-on-next` | `aea259c36e9ee45b4538f7fc37aef4d468ac0353` | **READY. Z: take this one.** `cloud-z-next` `6bc04c19` (which already holds lane N's game code, by W's `cloud-w-ledger-n`) + lane N's later fixes: tests, a CI row and the note only, no game code |
+| `claude/cloud-n-review` | `b9b7a08d82c313b58b70140e8d0a8171c899a619` | **READY**, on `cloud-z-step34` `42ccc890` + W's `cloud-w-fix-forge` `b1ee0f82`. Only for a tree without `cloud-z-next` |
 
-Both hold: the play review's list, QA audit 2's four items, Y's wading report, a stranger's week by one trade.
+**Z, two things on your `cloud-z-next`:**
+1. `test_n_family_e2e` does not parse there: two merges each added `const LJ`. Cured on `cloud-n-on-next`.
+2. `test_z_first_hour` FH1 is red (3/4): five notices in ten minutes. Several "New country on your map: ..." lines are among them; they are not lane N's.
 
-**Gates** (Linux headless, NOT GPU-verified; a suite marked * was last run before later commits that do not touch what it tests):
-- On `cloud-n-on-next`: words 23/23, week 28/28, fights 24/24*, and on the merge of `8b07069f`: band 30/30, cards 43/43, land 45/45 and 19/19, wading 6/6, audit2 11/11,
-  plots 8/8, weave 51/51, siege 24/24, needs 16/16, family 63/63, home 60/60, water 53/53, healer 5/5, barrel/dog 23/23, time 13/13, first hour 4/4,
-  E rule 8/8, fix_crime 13/13, crime_chain 50/50, road life 23/23, fix_defeat 19/19, places_reach 9/9, wild encounters 22/22, villains 16/16; data_tools 89/89; lints and key_text_lint 0.
-- On `cloud-n-review`: the same lane N suites green, and belorgard fit 9/9*, warband 40/40* (its speed row too), mounts 100/100*, ruler 16/16*, toll-takers 5/5*, life_skills 13/13*,
-  w_craft 39/39*; data_tools 86/86*; overhaul_checks OK*; shipped caches byte-equal*.
-- Careful fighter, with the mended driver: ten fights in a row won with 32 to 80 health (the handoff asked for 30); three later ones, in full runs, won with 71, 29 and 82.
-
-**Red, not from here:** `test_life_law` LW10, LW16, LW17 (the base has them and two more: X). `test_w_fix_forge_live` F4 on `cloud-z-next` itself (W/SK). `test_ws7_economy` CARAV on
-`cloud-z-step34` (cured in `cloud-z-next`).
-**Seen twice in about 160 runs:** a crash, signal 11 on a worker thread, both times with the same stack (`test_n_audit2_e2e`, `test_n_rv_words_e2e`); a second run passed. I take it for the engine's race on
-untyped values that `trial-stage3`'s typed code cures, but have not proved it. `test_n_time_e2e` TM08 was red once on `cloud-n-on-next` and green in the two runs since; it now says what stood at the door.
-**Not run:** the full core profile on either branch; anything on a GPU.
+**Gates on `cloud-n-on-next`** (Linux headless, NOT GPU-verified), on the merge of `203e67b6`: week 28/28, land 45/45 and 19/19, weave 51/51, cards 43/43, needs 16/16, home 60/60 and 22/22,
+family 21/21, water 53/53 and 35/35, wading 6/6, audit2 11/11, plots 8/8, band 30/30, siege 24/24, barrel/dog 23/23, time 13/13, fights 24/24, W's ledger land 22/22,
+`test_life_law` 22/22. Again after the merge of `6bc04c19` (rebaked caches, test helpers): family 63/63, healer 5/5, words 23/23 three times in a row. Lints 0. data_tools was 89/89 on the
+merge of `8b07069f` and was not run since.
+**Gates on `cloud-n-review`:** the lane N suites, belorgard fit 9/9, warband 40/40 (its speed row too), mounts 100/100, ruler 16/16, toll-takers 5/5, data_tools 86/86, overhaul_checks OK, shipped caches
+byte-equal; some of these ran before later commits that do not touch what they test. Red there and on its base: `test_life_law` LW10, LW16, LW17 and `test_ws7_economy` CARAV, both cured in `cloud-z-next`.
+**Careful fighter**, with the mended driver: ten fights in a row won with 32 to 80 health (the handoff asked for 30); four later ones won with 71, 29, 82 and 82.
+**`test_w_fix_forge_live` F4** was red on `cloud-z-next` itself at `ff6917b3` (W/SK); not looked at since.
+**Seen twice in about 200 runs:** a crash, signal 11 on a worker thread, both times with the same stack; a second run passed. I take it for the engine's race on untyped values that
+`trial-stage3`'s typed code cures, but have not proved it. `test_n_time_e2e` TM08 was red once and green in every run since; it now says what stood at the door.
+**Not run:** the full core profile; anything on a GPU.
 
 **What changed in the game** (`docs/cloud/n/reach/week.md`):
 1. What lies in the water is used before the drink at the wader's feet (the pick and `ValleyKeyGate`).
@@ -36,10 +36,10 @@ untyped values that `trial-stage3`'s typed code cures, but have not proved it. `
 
 **For the lead to decide:** all the land's work together earns 317 a day until the town's first 2000 copper is spent, then shares its 160 a day. A smaller first purse would bound it sooner, but
 would bind W's traders too.
-**Other lanes.** W: `cloud-w-ledger-land` and this work both change `valley_land.gd` (`_one_day`, `card_spec`, `_choose`, `_sell`); outlying markets' purses and stocks still never refill
-(`SettlementServices.open_market`). Y: on `cloud-n-on-next` your WildSight decides what is found; lane N's `ValleySight` keeps only its clearings and lanes. Z: `test_n_fights_e2e` needs `--timeout 1800` on a shared box.
+**Other lanes.** W: outlying markets' purses and stocks still never refill
+(`SettlementServices.open_market`). Y: your WildSight decides what is found; lane N's `ValleySight` keeps only its clearings and lanes. Z: `test_n_fights_e2e` needs `--timeout 1800` on a shared box.
 
-**Next steps:** (1) merge the moved `cloud-z-next` and run the lane N suites again; done when green. (2) a week of mixed work, once the lead has decided on the purse. (3) with W, the outlying markets' purses.
+**Next steps:** (1) a week of mixed work, once the lead has decided on the purse. (2) With W, the outlying markets' purses. (3) The PC photographs (each `review_*.md` and `week.md`).
 The Handoff below is the earlier session's; its next steps 1 to 8 are done.
 
 ## Handoff
@@ -175,14 +175,14 @@ None of the INBOX_N 09:15 ET list is unbegun. From INBOX_Z's play review, not N'
 | fix: healer dresses wounds; needs places in the one pick (QA round 2 #4) | `claude/cloud-n-fix-healer` | `b51009f4` | **READY** (merge of `cloud-z-all` `4cdf9647`) | on the merge: `test_n_healer_e2e` 5/5 by keys (3/5 red on base), `test_n_needs_e2e` green, `test_z_belorgard_fit` 9/9, data_tools_ci 76/76 | Edyth's door after a fight, Needs: full: the prompt names her, the dressing and its price |
 | fix: land e2e MARKET (Z's CI red) | `claude/cloud-n-fix-land-market` | `148d5b11` | **READY** (on `4cdf9647`) | `test_n_land_e2e` 45/45, `test_n_land_unit` 17/17; test-only | - |
 | fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | `e7d5ea03` | **READY** (fresh merge of `cloud-z-all` `4cdf9647`) | on the merge: `test_n_fix_barrel_dog` 23/23 by keys (8 red before the fix), `test_n_family_unit` 21/21, `test_n_family_e2e` green, 0 SCRIPT ERROR; data_tools_ci 76/76; 7 planted faults each red | barrel by the Flagon 19:00: a set takes an hour, tips <=14, once a night; Patch fed when hungry only |
-| review (play review list of INBOX_Z 03:00 ET + QA audit 2 #1-4, wading, a week by one trade) | `claude/cloud-n-review`, on Z's next batch `claude/cloud-n-on-next` | `d558f1ac`, `0636eb6d` | **READY** | see "This session, now" | each `docs/cloud/n/reach/review_*.md` and `week.md`, "photograph" section |
+| review (play review list of INBOX_Z 03:00 ET + QA audit 2 #1-4, wading, a week by one trade) | `claude/cloud-n-on-next` (or `claude/cloud-n-review` on step34) | `aea259c3` (`b9b7a08d`) | **READY** | see "This session, now" | each `docs/cloud/n/reach/review_*.md` and `week.md`, "photograph" section |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
 built from plans on the player's own land outside town and reuses whatever X lands for property.
 
 ## Log
 
-### 2026-12-22, second session (16:55-22:30 UTC)
+### 2026-12-22, second session (from 16:55 UTC)
 - Merged `cloud-z-step34` and W's forge; wading cured; the week by one trade measured and the land retuned; the market's purse refills; self-defence is no crime.
 - Tests that had been passing over, or failing for, a night that never came (they stood outside the Flagon's 3 m reach or never answered its card): family, words. The fight driver
   let its guard down as the blow fell. The week's first planted fault was no fault and was replaced.
