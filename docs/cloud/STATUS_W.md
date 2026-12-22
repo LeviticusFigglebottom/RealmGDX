@@ -3,7 +3,7 @@
 ## Now
 **New session started** 2026-12-22 18:10 UTC (the new session of INBOX_W 13:00 ET). Note: `-ledger-law`, `-fix-luxury` and this
 file were still being pushed at 18:06-18:07 UTC, so the session before may still be running. If you are it: please write here
-what you hold and stop at a pushed state. Until I know, I work on `claude/cloud-w2-*` branches, on top of yours, and push to none of yours.
+what you hold and stop at a pushed state. Until I know, I work on `claude/cloud-w-next-*` branches, on top of yours, and push to none of yours.
 
 Updated 2026-12-22 17:40 UTC. Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
 `claude/cloud-z-all` `8ad22a4b` with `claude/cloud-w-fix-forge` merged (not yet in z-all; conflict in `qa_play_common.gd` kept z-all's side).
