@@ -38,3 +38,14 @@ test_home_land
   FAIL and what he laid down lies on the step in his reach ((0.0, 0.0, 0.0))
   FAIL a horse left in the passage stands before the arch (136.00 m out)
 ```
+
+## GT3 (23:19 UTC): the rest of test_home_land on 272955ec; stopped there, since 231347 has a newer commit
+```
+FAIL saved again and loaded: its own ground but for the barrow's stair: (the same 24 cells, 1 of 8 steps)
+FAIL saved on the passage's floor: the hero stands on the stair (0.31 m over it, 0.01 m from its middle, 0.69 m from where he was)
+FAIL saved at its wall: the hero stands on the stair (-1.68 m over it, 14.00 m from its middle, 1.57 m from where he was)
+FAIL and what he laid down lies on the step in his reach ((0.0, 0.0, 0.0))
+```
+- The third is the one a player would feel: saved at the wall of the passage, he stands 1.68 m UNDER the ground after the load.
+- The same five lines with the plant `cell`. The plant `stay` had not come to its own check yet.
+- test_way_back runs on to its end here (it differs from 924cbb6b only by its repaired list).
