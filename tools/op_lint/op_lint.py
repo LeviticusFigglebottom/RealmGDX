@@ -22,7 +22,8 @@ It also fails on a task whose id nobody keeps (unclaimed()), and on a worker tha
 that, between its frames: a worker that asks stands still until then, and for ever when the main thread is waiting for the
 worker. It hung every foe let go while his body was being made (2026-12-22). Work with the arrays before they become a mesh,
 or read them on the main thread and hand them over. ANSWERED names the few that may ask, and who answers them.
-And it fails on a static variable that workers fill without a lock (static_lint.py).
+And it fails on a static variable that workers fill without a lock (static_lint.py), and on a lambda that uses its owner and is
+kept by something that may outlive it (lambda_lint.py, with a baseline of its own).
 
 What it does: parses every script under game/ (gdparse.py), infers types (the engine's from gdx/extension_api.json, our own
 native classes' from extension_classes.json), starts at each WorkerThreadPool.add_task / add_group_task / Thread.start
@@ -44,6 +45,7 @@ from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gdparse import Cls, Func, Parser  # noqa: E402
+import lambda_lint  # noqa: E402
 import static_lint  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -112,7 +114,7 @@ class World:
                     p = os.path.join(d, fn)
                     rel = os.path.relpath(p, root).replace("\\", "/")
                     try:
-                        with open(p, encoding="utf-8") as fh:
+                        with open(p, encoding="utf-8-sig") as fh:
                             c = Parser(rel, fh.read()).file()
                     except (SyntaxError, IndexError) as x:
                         self.errors.append("%s: %s" % (rel, x))
@@ -759,7 +761,7 @@ def scan(root, api_path):
                 seen.add(f)
                 ops |= {(f.cls.path, x[0]) for x in walk(f).found if x[1].endswith(" whole")}
                 more += next_of(f)
-            with open(os.path.join(root, path), encoding="utf-8") as fh:
+            with open(os.path.join(root, path), encoding="utf-8-sig") as fh:
                 src = fh.read().split("\n")
             m = next((m for m in (re.search(r"#\s*op_lint: warmed (.+)", t) for t in src[max(line - 2, 0):line]) if m), None)
             rows.append([kind, path, line, label(h), len(ops), m[1].strip() if m else ""])
@@ -823,7 +825,7 @@ def unclaimed(root):
             continue
         for f in sorted(files):
             if f.endswith(".gd"):
-                with open(os.path.join(d, f), encoding="utf-8") as fh:
+                with open(os.path.join(d, f), encoding="utf-8-sig") as fh:
                     for i, line in enumerate(fh, 1):
                         if re.match(r"\s*WorkerThreadPool\.add_(group_)?task\(", line):
                             out.append("%s%s:%d" % ("" if rel == "./" else rel, f, i))
@@ -900,7 +902,10 @@ def main():
     bare = static_lint.unlocked(a.root, reached)
     for x in bare:
         print("op_lint: NO LOCK %s before a lock is taken: workers share it (the head of tools/op_lint/static_lint.py)" % x)
-    if worse or lost or bare or w.asks or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
+    kept = lambda_lint.check(a.root, a.api)
+    for x in kept:
+        print("op_lint: OUTLIVES %s: give a method's name (the head of tools/op_lint/lambda_lint.py)" % x)
+    if worse or lost or bare or kept or w.asks or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
         print("op_lint: FAIL. The head of tools/op_lint/op_lint.py says why, and what to write instead.")
         return 1
     print("op_lint: ok (baseline %d)" % sum(base.values()))

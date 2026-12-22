@@ -104,7 +104,7 @@ def unlocked(root, reached):
             names[f.cls.path].add(re.split(r"[:@.]", f.name)[0] + (":lambda" if "lambda" in f.name else ""))
     out = []
     for path in sorted(names):
-        with open(os.path.join(root, path), encoding="utf-8") as fh:
+        with open(os.path.join(root, path), encoding="utf-8-sig") as fh:
             for i, n, s, what in judge(fh.read().split("\n"), names[path]):
                 out.append("%s:%d  %s: %s %s" % (path, i, n, s, what))
     return out

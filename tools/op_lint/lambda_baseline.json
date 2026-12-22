@@ -1,0 +1,14 @@
+{
+ "actors/player/actor_host.gd": 1,
+ "ai/ai_director.gd": 2,
+ "combat/warband/valley_war_band.gd": 1,
+ "scenes/dungeon/dungeon.gd": 3,
+ "scenes/dungeon/procedural_dungeon_host.gd": 1,
+ "scenes/dungeon/vault_fight.gd": 3,
+ "scenes/inn/inn_bubble.gd": 7,
+ "scenes/slice/slice.gd": 6,
+ "scenes/valley/living_valley.gd": 4,
+ "scenes/valley/valley_spell_caster.gd": 1,
+ "scenes/valley/valley_world.gd": 1,
+ "ui/screens/inventory_screen.gd": 2
+}
