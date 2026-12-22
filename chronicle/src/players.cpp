@@ -661,6 +661,7 @@ void resolve_directive_params(World& w, const Knobs& k) {
     P.war_tribute = fx_clamp(k.fixed(KnobId::politics_war_tribute_share, F(1, 10)), 0, F(3, 10));
     P.war_answer_max = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_answer_max, fx_from_int(2))), 0, 6);
     P.war_siege_days = std::clamp<i32>(fx_floor(k.fixed(KnobId::politics_war_siege_days, fx_from_int(6))), 1, 360);
+    P.war_floor = fx_clamp(k.fixed(KnobId::politics_war_levy_floor_share, 0), 0, F(3, 10));
     P.war_fear = fx_clamp(k.fixed(KnobId::politics_war_answer_fear, F(3, 2)), FX_ONE, fx_from_int(10));
 }
 
@@ -1517,6 +1518,13 @@ EntityId cede_town(const World& w, EntityId loser, EntityId winner) {
 }
 } // namespace
 
+// The fewest hands a declared war calls out: 40, or politics.war_levy_floor_share of the realm's people up to
+// kLevyFloorMost (townsfolk with bills, not a trained host: a great realm's own levy is larger).
+static constexpr i64 kLevyFloorLeast = 40, kLevyFloorMost = 120;
+static i64 war_levy_floor(const World& w, u32 people) {
+    return std::clamp<i64>(fxl_floor(fxl_mul(fxl_from_int(people), w.P.war_floor)), kLevyFloorLeast, kLevyFloorMost);
+}
+
 i64 war_levy_estimate(const World& w, EntityId fid, bool defend) {
     if (!faction_alive_u(w, fid)) return 0;
     const Faction& f = w.faction(fid);
@@ -1526,8 +1534,9 @@ i64 war_levy_estimate(const World& w, EntityId fid, bool defend) {
     i64 troops = fxl_floor(fxl_mul(fxl_from_int(pop * 25 / 1000), levy));
     const i64 afford = fxl_floor(f.treasury) / 2;
     if (troops > afford && !defend) troops = afford;            // a realm attacked calls out every hand, paid or not
-    if (troops < 40) troops = 40;                               // the townsfolk are called out, paid or not
-    return troops > 0 ? troops : 0;
+    const i64 least = war_levy_floor(w, pop);
+    if (troops < least) troops = least;                         // the townsfolk are called out, paid or not
+    return troops;
 }
 
 i64 war_upkeep_day(const World& w, EntityId fid) {

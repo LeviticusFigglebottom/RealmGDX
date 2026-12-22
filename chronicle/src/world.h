@@ -402,7 +402,7 @@ struct Params {
        dir_peace_bonus = 0, dir_muster_levy = FX_ONE, dir_min_fame = FX_ONE;
     fxl dir_wall_cost = 0;
     // A ruler's war (politics.war_*, staged like the directive knobs; players.cpp "a ruler's war").
-    fx war_upkeep = FX_ONE, war_tribute = FXR(1, 10), war_fear = FXR(3, 2);
+    fx war_upkeep = FX_ONE, war_tribute = FXR(1, 10), war_fear = FXR(3, 2), war_floor = 0;
     i32 war_feed_days = 90, war_white_days = 7, war_march_hour = 8, war_answer_max = 2, war_siege_days = 6;
     // world.generator = v2 (worldgen lane): the map v2 climate and hydrology knobs.
     bool gen_v2 = false;

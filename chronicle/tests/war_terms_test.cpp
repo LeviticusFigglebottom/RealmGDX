@@ -10,8 +10,10 @@
 //       leave an equal alone; the heralds may be called back until then, at the cost of standing;
 //   [8] under the walls of a player's capital the victor dictates a peace (land, coin) and the reign goes on; only a
 //       realm with one town and an empty chest falls, and the player lives on as a subject.
+//   [9] politics.war_levy_floor_share: a realm's fewest hands follow its people, from 40 to 120; at 0 they are 40.
 // Planted faults (by hand, reverted; docs/cloud/u/WAR.md): no enemy host -> [1]/[2] fail; no hold -> [1] fails;
-// no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails.
+// no upkeep -> [3] fails; no feed rule -> [4] fails; terms ignoring the score -> [5] fails; war_answer not called -> [7] fails; war_dictate returning false -> [8] fails; the floor left at 40 -> [9] fails.
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -106,6 +108,22 @@ int main() {
     // ---------------------------------------------------------------- [4a] the card's numbers before the decree
     const i64 levy = war_levy_estimate(w, fid);
     check(levy > 0 && war_feed_need(w, fid) == 0, "cost.levy_estimate_first_war_needs_no_feed", "levy " + n(levy));
+    // ---------------------------------------------------------------- [9] the floor: 40, or a share of the people up to 120
+    {
+        Chronicle cf(nullptr, 64); std::string err;
+        check(cf.load_bytes(ch.save_bytes(), kSchema, err), "floor.load", err);
+        World& m = cf.world_mut();
+        std::vector<std::pair<EntityId, i64>> was;
+        for (auto& f : m.factions) if ((f.flags & FF_ALIVE) && f.kind == FK_REALM && !army_alive(m, f.id)) was.push_back({f.id, war_levy_estimate(m, f.id, true)});
+        m.P.war_floor = FXR(1, 10);
+        i64 raised = 0, wrong = 0;
+        for (auto& x : was) {
+            const i64 now = war_levy_estimate(m, x.first, true), want = std::max<i64>(x.second, std::clamp<i64>((i64)m.realm_population(x.first) / 10, 40, 120));
+            if (now > x.second) ++raised;
+            if (std::abs(now - want) > 1) ++wrong;
+        }
+        check(raised > 0 && wrong == 0, "floor.follows_the_people_between_40_and_120", n(raised) + " realms call out more, " + n(wrong) + " wrong");
+    }
     // ---------------------------------------------------------------- [1] both hosts, held to dawn
     const Tick t_decl = w.tick;
     directive(ch, pid, fid, DIR_DECLARE_WAR, town);

@@ -70,6 +70,7 @@ const PLAYER_KNOBS := {
 	"politics.war_answer_max": {"act": "war", "days": 2},
 	"politics.war_answer_fear": {"act": "war", "days": 2},
 	"politics.war_siege_days": {"act": "war", "days": 14, "terms": false},
+	"politics.war_levy_floor_share": {"act": "war", "days": 1},
 	# The salts of streams that draw only while a player is joined: monsters (the live passes' lair draws) and travel
 	# (caravan hazards on the road).
 	"rng.salt.mon": {"act": "", "days": 180, "base": LIVE},

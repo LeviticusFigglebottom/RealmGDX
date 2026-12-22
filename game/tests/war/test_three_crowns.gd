@@ -127,6 +127,7 @@ func _grow(menu: MainMenu, seed_val: int) -> Object:
 func _pick_part() -> Array:
 	var menu := _menu(root, "pick")
 	menu.select_preset("old_empire")
+	menu.select_experience("ruler")            # as the player's click: it sets the levy floor by the people
 	var table: Array[String] = ["CROWNS | seed | crown | realm | towns | people | men now (every hand) | treasury | strongest neighbour | its men | at war with"]
 	var rows11: Array = []
 	for sd: int in SEEDS:
@@ -142,6 +143,20 @@ func _pick_part() -> Array:
 			var them: Dictionary = r["strongest"]
 			table.append("CROWNS | %d | %s | %s | %d | %d | %d (%d) | %d | %s | %d | %s" % [sd, r["id"], r["realm_name"], r["towns"], r["people"], r["men"], r["men_full"],
 				r["treasury"], them.get("realm_name", "none"), int(them.get("men", 0)), ", ".join(r["at_war_with"]) if not (r["at_war_with"] as Array).is_empty() else "nobody"])
+		# The lead's rule (INBOX_U 2026-12-22 17:00 ET): the great one is outweighed by nobody much, the middling one by one
+		# neighbour, the beset one by several where several border it, and more heavily than the middling one.
+		var by := {}
+		for r: Dictionary in picked["rows"]:
+			by[String(r["id"])] = r
+		_ok("MIDDLE", "seed %d: nobody much outweighs the great crown" % sd, by.has("great") and int(by["great"]["stronger"]) == 0)
+		if by.has("middling") and by.has("beset"):
+			var m: Dictionary = by["middling"]
+			var z: Dictionary = by["beset"]
+			_ok("MIDDLE", "seed %d: the middling crown stands between: one neighbour outweighs it, less heavily than the beset one" % sd,
+				int(m["stronger"]) <= 1 and int(z["stronger"]) >= int(m["stronger"]) and float(m["outweighed"]) < float(z["outweighed"])
+				and int(m["men_full"]) < int(by["great"]["men_full"]) and int(m["men_full"]) > int(z["men_full"]),
+				"men %d / %d / %d, outweighed by %d (%.1fx) and %d (%.1fx)" % [int(by["great"]["men_full"]), int(m["men_full"]), int(z["men_full"]),
+					int(m["stronger"]), float(m["outweighed"]), int(z["stronger"]), float(z["outweighed"])])
 		for id: String in picked["missing"]:
 			table.append("CROWNS | %d | %s | %s" % [sd, id, picked["missing"][id]])
 		if sd == SEEDS[0]:
@@ -275,6 +290,8 @@ func _menu_part() -> void:
 	menu.prepare_spawn_picker()
 	_ok("MENU", "Serve a Household begins in the first place on offer again", int(menu.spawn_picker.get_slot_state(0)["settlement_id"]) == int(menu.spawn_picker.inspect_settlements(menu.watch_mode.ch)[0]["id"])
 		and menu.find_child("CrownRow", true, false) == null)
+
+	_ok("MENU", "the levy floor by the people goes with Rule a Realm", not menu.schema_config.get_user_overrides().has("politics.war_levy_floor_share"))
 
 	# A new seed: the old crowns go at once, the new world's come.
 	(menu.find_child("Experience_ruler", true, false) as Button).pressed.emit()
