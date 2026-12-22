@@ -1134,7 +1134,7 @@ static func plan_one(design: RegionDesign, pf: Dictionary, knobs: Dictionary = {
 				else:
 					cursors[si2] = minf(float(cursors[si2]), s_at + rs)
 			continue
-		if SettlementCity.foot_rects(bc, half, face, float(plots["road_clear_m"])).any(func(fr0: Rect2) -> bool: return not cx.street_clear(fr0, 0.0)):
+		if SettlementCity.foot_rects(bc, half, face, minf(float(plots["road_clear_m"]), 0.35)).any(func(fr0: Rect2) -> bool: return not cx.street_clear(fr0, 0.0)):
 			cx.miss("street")
 			continue
 		if not cx.dry(foot):

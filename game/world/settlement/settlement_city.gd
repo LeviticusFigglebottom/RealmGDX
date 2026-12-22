@@ -179,6 +179,15 @@ static func foot_of(b: Dictionary, grow := 0.0) -> Array[Rect2]:
 	return foot_rects(b["pos"], SettlementPlanner.own_half(b), SettlementPlanner.in_world(b, Vector2(0, 1)), grow)
 
 
+## Do two buildings stand on one another's ground (`apart` metres between them wanted)?
+static func overlap(a: Dictionary, b: Dictionary, apart := 0.0) -> bool:
+	for ra in foot_of(a):
+		for rb in foot_of(b, apart):
+			if ra.intersects(rb):
+				return true
+	return false
+
+
 static func rect_pt_dist(rc: Rect2, p: Vector2) -> float:
 	var dx := maxf(maxf(rc.position.x - p.x, p.x - rc.end.x), 0.0)
 	var dy := maxf(maxf(rc.position.y - p.y, p.y - rc.end.y), 0.0)
@@ -1229,7 +1238,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 	for pp: Dictionary in plan_p:
 		var yv: Variant = cx.level(Rect2((pp["pos"] as Vector2) - Vector2(2, 2), Vector2(4, 4)), 30.0)
 		ys.append(float(yv))
-	for _ease in 24:
+	for _ease in ys.size():
 		for q5 in ys.size():
 			ys[q5] = maxf(float(ys[q5]), maxf(float(ys[(q5 + 1) % ys.size()]), float(ys[(q5 + ys.size() - 1) % ys.size()])) - 0.5)
 	for q6 in plan_p.size():
@@ -1604,7 +1613,8 @@ class Build:
 					return false
 			if not gate:
 				# never across the region's roads that have no gate here (a path to a site keeps its gap)
-				if g.region_road_near(p, h.x * 0.55):
+				if g.region_road_near(p, 1.0):
+					# A second way out beside a gate, too near it for a gatehouse of its own: the wall stops for it, square on.
 					cx.miss("wall_road")
 					return false
 				for bb: Dictionary in buildings:

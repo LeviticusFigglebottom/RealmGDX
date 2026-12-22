@@ -170,8 +170,12 @@ func _run() -> void:
 	var wat := _top_of(DressProps.wattle(craft, 0))
 	var post := _top_of(craft.boundary_piece("fence_post", 0))
 	_ok(wat > 0.9 and wat <= post + 0.07, "the wattle hurdle stands %.2f m, a rail fence post %.2f m" % [wat, post])
-	f = _design(1)
+	# (a house square to the world's axes and short of room has a front fence: the first seed with one)
 	var gated := false
+	for sg in range(1, 9):
+		f = _design(sg)
+		if f.settlement_recs.any(func(r: Dictionary) -> bool: return not (r["dress"].get("fronts", []) as Array).is_empty()):
+			break
 	for rec: Dictionary in f.settlement_recs:
 		for fr: Dictionary in rec["dress"].get("fronts", []):
 			if not gated:

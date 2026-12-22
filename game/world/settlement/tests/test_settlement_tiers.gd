@@ -64,14 +64,6 @@ func _road_edge(d: RegionDesign, p: Vector2) -> float:
 	return o[RegionDesign.O_ROAD]
 
 
-static func _overlap(a: Dictionary, b: Dictionary) -> bool:
-	for ra: Rect2 in SettlementCity.foot_of(a):
-		for rb: Rect2 in SettlementCity.foot_of(b, -0.2):
-			if ra.intersects(rb):
-				return true
-	return false
-
-
 func _on_way(d: RegionDesign, rec: Dictionary, rc: Rect2, was: String) -> String:
 	for p: Vector2 in [rc.position, rc.end, Vector2(rc.position.x, rc.end.y), Vector2(rc.end.x, rc.position.y), rc.get_center()]:
 		if _road_edge(d, p) < 0.3:
@@ -100,7 +92,7 @@ func _sound(d: RegionDesign, label: String) -> int:
 			for j in range(i + 1, rects.size()):
 				# Rows stand wall to wall at a town's heart (SETTLEMENTS.md 21: rules town_cultures gap_m, 0.2 m at the least);
 				# the rule footprints are 0.3 m and more larger than what is grown.
-				if rects[i].grow(0.1).intersects(rects[j]) and _overlap(bs[i], bs[j]):
+				if rects[i].grow(0.1).intersects(rects[j]) and SettlementCity.overlap(bs[i], bs[j], -0.2):
 					bad += 1
 					say.call("%s and %s overlap" % [bs[i]["id"], bs[j]["id"]])
 			var hit := ""
@@ -271,6 +263,9 @@ func _run() -> void:
 					print("       seed %d %s: a road leaves through a wall" % [seed_v, rec["hamlet_id"]])
 			for b: Dictionary in rec["buildings"]:
 				if String(b["role"]) == "home" or not b.has("district"):
+					continue
+				# the halls and inns that face the square (tiers.common.on_square) belong to the market whatever their kind
+				if (SettlementPlanner.rules()["tiers"]["common"]["on_square"] as Array).has(String(b["type"])) and (rec["square"] as Rect2).grow(16.0).has_point(b["pos"]):
 					continue
 				var want_d := SettlementTown.district_of_type(String(b["type"]), rec["districts"])
 				if want_d == "":

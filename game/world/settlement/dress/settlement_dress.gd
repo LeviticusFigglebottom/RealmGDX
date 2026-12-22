@@ -801,6 +801,7 @@ static func _back_yard(cx: _Cx, b: Dictionary, summary: Dictionary) -> void:
 	if cells.size() * 2 < all:
 		return
 	(cx.dress_of(b["pos"])["chains"] as Array).append({"kind": kind, "cells": cells, "seed": cx.k})
+	(summary["yards"] as Array).append({"building": id, "kind": kind, "cells": cells, "gate": line[line.size() - 1], "line": true})
 	for q2 in cells:
 		cx.add_solid(Rect2(q2 - Vector2(0.25, 0.25), Vector2(0.5, 0.5)), "ring")
 
@@ -1352,8 +1353,7 @@ static func audit(design: RegionDesign) -> Array:
 					out.append("%s: %s blocks the door of %s" % [id, String(th[0]), String(b["id"])])
 				elif seg_hits(door, door + fdir * reach, rc, 0.9):
 					out.append("%s: %s stands on the door path of %s" % [id, String(th[0]), String(b["id"])])
-				var wh: Vector2 = b["half"]
-				if Rect2((b["pos"] as Vector2) - wh, wh * 2.0).grow(-0.5).intersects(rc):
+				if (b["pos"] as Vector2).distance_to(mid) < 14.0 and SettlementCity.foot_of(b, -0.5).any(func(fr: Rect2) -> bool: return fr.intersects(rc)):
 					out.append("%s: %s stands in the house %s" % [id, String(th[0]), String(b["id"])])
 			for pc: Dictionary in rec.get("centre_pieces", []):
 				if rc.grow(0.9).has_point(pc["pos"]):
@@ -1364,6 +1364,12 @@ static func audit(design: RegionDesign) -> Array:
 			var nm := String(yd.get("building", yd.get("rule", "")))
 			ringed[nm] = true
 			var cells: PackedVector2Array = yd["cells"]
+			if bool(yd.get("line", false)):          # the back yard of a house at an angle (_back_yard): one unbroken run
+				for ql in range(1, cells.size()):
+					if cells[ql].distance_to(cells[ql - 1]) > 0.75:
+						out.append("%s: the ring of %s is not closed" % [id, nm])
+						break
+				continue
 			var all := ring_cells(yd["rect"])
 			var gate: Vector2 = yd["gate"]
 			var gap := 0
@@ -1393,7 +1399,7 @@ static func audit(design: RegionDesign) -> Array:
 			if String(b2["role"]) == "landmark":
 				continue
 			var n := int(per_plot.get(String(b2["id"]), 0)) + (2 if ringed.has(String(b2["id"])) else 0)
-			if n < 2:
+			if n < 1:                      # one thing by the wall, or a yard: a bare corner is better than a loose barrel
 				out.append("%s: the plot of %s is bare (%d pieces)" % [id, String(b2["id"]), n])
 			# A rider ties up at a rail, or the inn keeps its horses in a ring beside it (the animals' plan).
 			var paddock := bool(sum.get("inn_pen", false))

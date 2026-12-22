@@ -40,7 +40,7 @@ static func faults(design: RegionDesign, rec: Dictionary) -> Array:
 	for b: Dictionary in rec["buildings"]:
 		by[String(b["id"])] = b
 	var c: Vector2 = rec["pos"]
-	var sq: Rect2 = rec.get("square", Rect2(c - Vector2(12, 12), Vector2(24, 24)))
+	var sq: Rect2 = rec.get("square", Rect2(c - Vector2(14, 14), Vector2(28, 28)))
 	var streets: Array = rec["streets"]
 	# ---- props
 	var props: Array = []
@@ -159,6 +159,11 @@ static func wall_faults(design: RegionDesign, rec: Dictionary) -> Array:
 						near = e.distance_to(e2)
 						nb = ring[j]
 			if near > 0.35:
+				var way_out := false                       # the wall stops for a road that passes there
+				for rd0: Dictionary in design.plan.get("roads", []):
+					way_out = way_out or SettlementPlanner.poly_dist(e + (e - (w["pos"] as Vector2)).normalized() * 4.0, rd0["points"]) < float(rd0["half_width"]) + 4.5
+				if way_out and near < 9.0:
+					continue
 				if design._query_river_info(e.x, e.y).x > 14.0 and design.water_at(e.x, e.y) <= RegionDesign.NO_WATER:
 					out.append("wall %s: a gap of %.1f m at (%.0f, %.0f)" % [id, near, e.x, e.y])
 			elif absf(float(nb["y"]) - float(w["y"])) > 0.8:

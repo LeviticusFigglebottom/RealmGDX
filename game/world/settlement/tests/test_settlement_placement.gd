@@ -7,7 +7,8 @@ const D := preload("res://world/region/region_design.gd")
 const Lab := preload("res://world/settlement/tools/town_lab.gd")
 const SETS := [["town:hearthfolk", "city:imperial", "village:fjordfolk"], ["town:clanfolk", "town:fenfolk", "town:wellfolk"],
 	["city:hearthfolk", "town:steppe_riders", "village:hedgefolk"], ["town:forgefolk", "town:canopy_kin", "village:imperial"],
-	["town:fjordfolk", "capital:hearthfolk", "village:clanfolk"], ["hamlet/hamlet:hearthfolk", "hamlet/hamlet:fenfolk", "town:imperial"]]
+	["town:fjordfolk", "capital:hearthfolk", "village:clanfolk"], ["hamlet/hamlet:hearthfolk", "hamlet/hamlet:fenfolk", "town:imperial"],
+	["city:fenfolk", "village:hearthfolk", "town:hedgefolk"]]
 
 var fails := 0
 
@@ -47,13 +48,13 @@ func _run() -> void:
 				for line: String in f:
 					var kd := line.get_slice(" ", 0)
 					kinds[kd] = int(kinds.get(kd, 0)) + 1
-				print("       seed %d %s %s %s: %d buildings, %d faults" % [seeds[si], rec["hamlet_id"], rec["culture"], rec.get("tier", "hamlet"), (rec["buildings"] as Array).size(), f.size()])
+				print("       seed %d %s %s %s: %d buildings, misses %s, %d faults" % [seeds[si], rec["hamlet_id"], rec["culture"], rec.get("tier", "hamlet"), (rec["buildings"] as Array).size(), str(rec["misses"]), f.size()])
 				for q in mini(f.size(), 8):
 					print("         " + String(f[q]))
 			if keep == null:
 				keep = d
 	SettlementPlanner.tool_facts = []
-	_ok(places >= 18, "%d settlements looked at" % places)
+	_ok(places >= 20, "%d settlements looked at" % places)
 	_ok(total == 0, "nothing loose, nothing askew: %d faults %s" % [total, str(kinds)])
 	_planted(keep)
 	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
@@ -84,8 +85,12 @@ func _planted(d: RegionDesign) -> void:
 	_ok(_has(d, rec, "prop"), "a barrel rolled into the open is caught")
 	part["pos"] = was
 	part["rot"] = (int(part["rot"]) + 2) & 3
+	if part.has("dir"):
+		part["dir"] = -(part["dir"] as Vector2)
 	_ok(_has(d, rec, "prop"), "a thing turned to the wall is caught")
 	part["rot"] = (int(part["rot"]) + 2) & 3
+	if part.has("dir"):
+		part["dir"] = -(part["dir"] as Vector2)
 	var of := String(part["of"])
 	part["of"] = ""
 	_ok(_has(d, rec, "prop"), "a thing of nobody's is caught")
