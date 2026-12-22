@@ -6080,6 +6080,17 @@
        ],
        "alt_dwell_s": 8.0
       },
+      "raising_house": {
+       "anchor": "home_door",
+       "face_house": true,
+       "pose": "hammer",
+       "prop": "hammer",
+       "dwell_s": [
+        8,
+        14
+       ],
+       "doc": "two of a household at work on their own house while it is raised again after a fire (ValleyResidents.plan_of, TownMarks)"
+      },
       "smith_hammering": {
        "anchor": "anvil",
        "face": "anvil_face",
