@@ -2835,6 +2835,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -2935,6 +2936,8 @@ func interact_prompt() -> String:
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
+		"needs":  # lane N needs
+			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3017,6 +3020,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyLordWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
+		"needs":  # lane N needs
+			return ValleyNeeds.of(self).interact(t)
 		"theme_site":
 			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsu != null and tsu.interact(String(t.ref))
