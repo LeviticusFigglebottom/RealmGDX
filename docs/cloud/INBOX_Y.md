@@ -19,3 +19,10 @@ Read `docs/cloud/AUDIT1_ORDERS.md` first: it comes before anything still open in
 
 ## 2026-12-22, 05:50 ET: integration is `b033b701`
 Towns with walls and streets, far houses, autosaves behind play. You get it through `claude/cloud-z-all` once Z has merged it.
+
+## 2026-12-22, 07:05 ET: places READY, thank you; next, the wide country
+The country beyond the valley will soon be switched on for every player (`REALM_REGION=1` until then). Your valley places now have an act each; the country's must have the same before that day. On `claude/cloud-y-country`, from the present tip of `claude/cloud-z-all`, with the region on:
+1. **Count it as a player meets it:** three seeds, ride every road from Belorgard through three towns and back. For each ten minutes: what he meets, what he can do with it, and how long nothing at all happens. Write the table into `docs/cloud/y/COUNTRY.md`. The aim is alive but not overwhelming: something worth a look every two to three minutes, something to act on every five or so, and quiet stretches that are meant.
+2. **Every place on the map has an act with a consequence**, clear in one look, as in the valley; no place is "found" while it is out of sight. About 170 set pieces come with the PC nature lane (`claude/prod-nature`, `docs/prod/nature/README.md`): wells, shrines, standing stones, a fallen giant, blossom rings. Give the ten kinds that invite a hand something small and fitting to do, and leave the rest as they are: not everything is a button.
+3. **Encounters fit the ground they stand on** (biome, road, distance to a town, war and hunger nearby) and never repeat within an hour.
+4. Prove it as a player does (AUDIT1_ORDERS rule 1).
