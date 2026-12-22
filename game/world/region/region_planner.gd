@@ -847,8 +847,10 @@ func _build_biomes() -> Dictionary:
 
 
 ## Overlay biomes (inputs.overlays) laid over their hosts, one ragged patch each: whether one comes is a draw against
-## OVERLAY_P x biomes.overlay_rate cubed (about one valley in three has one at 1, nearly every valley two or three at 2,
-## none at 0). A patch keeps out of the basin's reach and off the bounds. Returns the new count of biomes.
+## OVERLAY_P x biomes.overlay_rate cubed (none at 0, now and then a wide valley has one at 1, nearly every valley one or
+## two at 2). A patch keeps out of the basin's reach and off the bounds. A valley of the usual size has no room for a full
+## patch between the two: over 1 the patch is made to fit, up to 1 it stays away, as it did before the rule was read.
+## Returns the new count of biomes.
 const OVERLAY_P := 0.12
 const OVERLAY_KEY := 40                # this draw's keys in the biome stream
 
@@ -862,6 +864,8 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 	for oi in (_overlays as Array).size():
 		var ov: Dictionary = _overlays[oi]
 		var id := String(ov["def"]["id"])
+		if bool(ov.get("asked", false)) and rate <= 1.0:
+			continue
 		var w := clampf(float(user_w.get(id, 1.0)), 0.0, 10.0)
 		if (not all and not enabled.has(id)) or _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY, oi) >= OVERLAY_P * rate * rate * rate * w:
 			continue
@@ -871,6 +875,9 @@ func _lay_overlays(win: PackedInt32Array, k: int, all: bool, enabled: Array, use
 			host_ok.append(1 if hosts.has("*") or hosts.has(String(sel_defs[si]["id"])) else 0)
 		var want := int(ceilf(maxf(float(ov["max_share"]), 0.035) * float(n * n)))
 		var reach := sqrt(float(want) / 3.14159265) * cell
+		if rate > 1.0 and reach > (half - clear_m) * 0.34:
+			reach = maxf((half - clear_m) * 0.34, 60.0)
+			want = int(3.14159265 * reach * reach / (cell * cell))
 		var fray := LatticeNoise.new(seed, RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, half, 160.0)
 		for t in 40:
 			var c := Vector2(_f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, 1, t), _f01(RealmRng.STREAM_WG_BIOMES, OVERLAY_KEY + 1 + oi, 2, t)) * 2.0 - Vector2.ONE

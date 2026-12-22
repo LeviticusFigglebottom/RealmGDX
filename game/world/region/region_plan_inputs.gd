@@ -123,7 +123,8 @@ static func load_biomes(biomes_dir := "") -> Array:
 
 ## The overlay biomes the land's own making lays over a host (placement.overlay, trigger "worldgen": an oasis in the
 ## desert, a blight, a skyshard field), sorted by id: {def (as load_biomes gives), hosts, max_share}. A war scar comes of
-## a battle in the Chronicle, never of this.
+## a battle in the Chronicle, never of this. What the Chronicle may also bring (a blight) comes last, marked "asked": the
+## land makes it by itself only where biomes.overlay_rate is turned up.
 static func load_overlays(biomes_dir := "") -> Array:
 	var dir := biomes_dir if biomes_dir != "" else DataRoot.biomes_dir()
 	var index: Variant = DataRoot.load_json(dir.path_join("_index.json"))
@@ -138,15 +139,17 @@ static func load_overlays(biomes_dir := "") -> Array:
 		if not (b is Dictionary):
 			continue
 		var ov: Dictionary = ((b as Dictionary).get("placement", {}) as Dictionary).get("overlay", {})
-		if String(ov.get("trigger", "")) != "worldgen":
+		var trig := String(ov.get("trigger", ""))
+		if trig != "worldgen" and trig != "worldgen_or_chronicle":
 			continue
 		var pois: Array = []
 		for p: Variant in (b as Dictionary).get("pois", []):
 			if p is Dictionary:
 				pois.append({"poi": String((p as Dictionary).get("poi", "")), "weight": float((p as Dictionary).get("weight", 1.0))})
 		out.append({"def": {"id": id, "habitability": float((b as Dictionary).get("habitability", 0.3)), "pois": pois},
-			"hosts": ov.get("hosts", ["*"]), "max_share": float(ov.get("max_share", 0.03))})
-	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return String(x["def"]["id"]) < String(y["def"]["id"]))
+			"hosts": ov.get("hosts", ["*"]), "max_share": float(ov.get("max_share", 0.03)), "asked": trig != "worldgen"})
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
+		return String(x["def"]["id"]) < String(y["def"]["id"]) if x["asked"] == y["asked"] else not bool(x["asked"]))
 	return out
 
 
