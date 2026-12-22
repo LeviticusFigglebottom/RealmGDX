@@ -78,12 +78,14 @@ var _grp := -1
 var _out: Array = []
 var _names: Array = []
 var _t0 := 0
+var _held_set: GDScript = null
 
 
 func start() -> void:
 	if _grp >= 0:
 		return
 	_t0 = Time.get_ticks_msec()
+	_held_set = _set_script()         # compiled here and held: its first asker was a worker, while the main thread may wait for him
 	pal = VoxelPalette.new()
 	var names: Array = SPECS.keys()
 	for tn in TREES:
@@ -95,6 +97,11 @@ func start() -> void:
 	_grp = WorkerThreadPool.add_group_task(func(i: int) -> void:
 		out[i] = _build_variant(String(names[i])),
 		names.size(), -1, true, "voxel flora bank")
+
+
+## BiomeFloraSet, which preloads this script and so cannot be preloaded by it.
+static func _set_script() -> GDScript:
+	return load("res://world/foliage/biome_flora_set.gd") as GDScript
 
 
 func finish(mat: Material) -> void:
@@ -154,7 +161,7 @@ func home_flora(design: RegionDesign) -> RegionFloraT:
 func lone_home_flora(seed_v: int, flora_k: float, mat: Material, glow_mat: Material) -> RegionFloraT:
 	_rmutex.lock()
 	if not is_instance_valid(region):
-		region = load("res://world/foliage/biome_flora_set.gd").new()
+		region = _set_script().new()
 	_rmutex.unlock()
 	var ch: RegionFloraT = RegionFloraT.new(null, region.get(&"data"), seed_v)
 	ch.flora_k = flora_k
@@ -169,7 +176,7 @@ func ensure_region() -> void:
 func _chooser(design: RegionDesign) -> RegionFloraT:
 	_rmutex.lock()
 	if not is_instance_valid(region):
-		region = load("res://world/foliage/biome_flora_set.gd").new()
+		region = _set_script().new()
 	var key := design.get_instance_id()
 	if not _choosers.has(key):
 		_choosers[key] = RegionFloraT.new(design, region.get(&"data"))
@@ -319,7 +326,7 @@ func boxes_for(v: String) -> Array:
 
 ## [arrays] of a shared variant as a fine mesh; a tree's near mesh rides along under its own name (finish()).
 func _fine_variant(v: String, far: bool) -> Array:
-	var fs: RefCounted = load("res://world/foliage/biome_flora_set.gd").new()
+	var fs: RefCounted = _set_script().new()
 	var lv: Array = fs.call(&"fine_levels", v)
 	if far:
 		return [lv[2]["arrays"]]

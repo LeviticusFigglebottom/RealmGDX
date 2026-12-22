@@ -31,7 +31,7 @@ const CLEAR_M := 1.95                 # no leaf of a tree hangs lower (2.6 m onc
 ## nature_tree.gdshader's `leaf_cleared`: how far a leaf at `p` gives way to the view (0 whole, 1 gone) for a lens at `lens` and
 ## players whose heads are at `heads`. Leaves collide with nothing below a rider's head, so the lens may stand among them.
 const CLEAR_LINE := Vector2(0.7, 1.25)
-const CLEAR_LENS := Vector2(0.7, 1.5)
+const CLEAR_LENS := Vector2(0.9, 1.7)
 
 static func cleared(p: Vector3, lens: Vector3, heads: Array[Vector3]) -> float:
 	var a := 1.0 - smoothstep(CLEAR_LENS.x, CLEAR_LENS.y, p.distance_to(lens))
