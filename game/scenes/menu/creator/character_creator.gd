@@ -17,6 +17,7 @@ const Art := preload("res://ui/kit/ui_art.gd")
 const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const UiWindowT := preload("res://ui/kit/ui_window.gd")
 const PadNavT := preload("res://ui/kit/pad_nav.gd")
+const CardButton := preload("res://ui/kit/card_button.gd")
 
 signal back_requested
 signal begin_requested(creator: Dictionary)
@@ -61,7 +62,7 @@ const WEAPON_WORDS := {
 	"arming_sword": "an arming sword", "recurve_bow": "a recurve bow", "spell_staff": "a spell staff",
 	"rondel_dagger": "a rondel dagger", "great_dane_axe": "a Dane axe", "heater_shield": "a heater shield",
 }
-const FALLBACK_NAMES: Array[String] = ["Wynn Ashby", "Maud Fenwick", "Hale Corrow", "Tamsin Reed", "Osric Vane",
+const FALLBACK_NAMES: Array[String] = ["Wynn Ashby", "Maud Fenwick", "Hale Corrow", "Tamsin Reed", "Isolde Vane",
 	"Elsabet Marr", "Brannock Hythe", "Ysolde Penn"]
 
 var creator: Dictionary = {}
@@ -532,15 +533,18 @@ func _build_look() -> void:
 	var pregens := CreatorRules.pregens()
 	if not pregens.is_empty():
 		_left.add_child(_label("Ready-made characters", &"SectionLabel"))
-		var gr := HFlowContainer.new()
+		var gr := GridContainer.new()
 		gr.name = "PregenRow"
-		gr.add_theme_constant_override(&"h_separation", 8)
+		gr.columns = 2
+		gr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		gr.add_theme_constant_override(&"h_separation", 10)
 		gr.add_theme_constant_override(&"v_separation", 8)
 		_left.add_child(gr)
 		for p: Dictionary in pregens:
 			var gid := String(p.get("id", ""))
-			gr.add_child(_button("Pregen_%s" % gid, "%s, %s" % [String(p.get("name", "")), String(p.get("title", ""))],
-				String(p.get("pitch", "")), func() -> void: apply_pregen(gid)))
+			gr.add_child(CardButton.build("Pregen_%s" % gid, String(p.get("name", "")), [String(p.get("pitch", ""))], {
+				"subtitle": String(p.get("title", "")), "text_scale": text_scale,
+				"on_press": func() -> void: apply_pregen(gid)}))
 		_left.add_child(_label("Or make your own", &"SubtitleLabel"))
 	_left.add_child(_label("Begin from a face", &"SectionLabel"))
 	var pr := HFlowContainer.new()
