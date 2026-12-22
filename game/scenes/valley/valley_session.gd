@@ -665,6 +665,7 @@ func _register_session_subsystems() -> void:
 	game_session.register_subsystem("valley_player", player_save)
 	ValleyPeopleSave.register(self)  # WS5b: Belorgard's people, the notice board and M5 director, Council and Crime pages
 	ValleyMountSave.register(self)  # prod-mount: the slot's horses (TRVL, valley_mounts)
+	ValleyWaterSave.register(self)  # lane N water: boat hire and horse gear (TRVL, n_water)
 	RealmWatch.register(self)  # lane M: the realm watch's levy roll and heralds (NOTB, valley_realm_watch)
 	WarBandSave.register(self)  # P5 war band: the slot's band (TRVL, valley_warband)
 	ValleyRankVerbs.register(self)  # P5: rank verbs in the valley (PLYR, rank_verbs)
@@ -2889,6 +2890,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	player_save.begin_staged_load()
 	ValleyPeopleSave.begin_load(self)
 	ValleyMountSave.begin_load(self)  # prod-mount
+	ValleyWaterSave.begin_load(self)  # lane N water
 	if realm_watch != null and realm_watch._adapter != null:
 		realm_watch._adapter.begin_staged_load()  # lane M
 	WarBandSave.begin_load(self)  # P5 war band

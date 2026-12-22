@@ -64,6 +64,9 @@ var yaw_rate := 0.0
 var travel := Vector3(0.0, 0.0, 1.0)
 var stamina := 100.0
 var blown := false
+var gear_speed := 1.0                # lane N water: the fitted gear's speed multiplier (MountGear.apply_to)
+var gear_drain := 1.0                # lane N water: the gear's multiplier on the stamina a gait costs
+var gear_turn := 1.0                 # lane N water: the gear's multiplier on how fast she turns
 var gait := &"halt"
 var sprint_t := 0.0
 var on_road := false
@@ -276,7 +279,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 	var want := 0.0
 	var want_rate := 0.0
 	var reining := false
-	var max_turn := MountData.turn_rate_at(speed)
+	var max_turn := MountData.turn_rate_at(speed) * gear_turn
 	var pos := global_position
 	if dir.length_squared() > 0.01:
 		dir = dir.normalized()
@@ -302,7 +305,7 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 				g = &"gallop" if sprint_t >= MountData.rf("gallop_after_s", 1.2) else &"canter"
 			else:
 				sprint_t = 0.0
-			want = MountData.gait_speed(g)
+			want = MountData.gait_speed(g) * gear_speed
 			if absf(err) > 1.3:
 				want = minf(want, MountData.gait_speed(&"trot"))     # a hard turn is taken gathered, not flat out
 			want_rate = clampf(err * 2.5, -max_turn, max_turn)
@@ -366,7 +369,9 @@ func _step(dir_in: Vector3, sprint: bool, collect: bool, dt: float, ridden: bool
 
 func _stamina(dt: float) -> void:
 	var g := MountData.gait(gait)
-	stamina = clampf(stamina - float(g.get("drain", 0.0)) * dt, 0.0, MountData.rf("stamina_max", 100.0))
+	var drain := float(g.get("drain", 0.0))
+	drain *= gear_drain if drain > 0.0 else 1.0
+	stamina = clampf(stamina - drain * dt, 0.0, MountData.rf("stamina_max", 100.0))
 	if stamina <= 0.0:
 		blown = true
 	elif blown and stamina >= MountData.rf("blown_until", 35.0):

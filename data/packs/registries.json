@@ -422,6 +422,21 @@
    ]
   },
   {
+   "id": "ai.mount_gear",
+   "match": "ai/mount_gear.json",
+   "collections": [
+    {
+     "path": "items",
+     "kind": "map",
+     "required": [
+      "slot",
+      "name",
+      "price_cp"
+     ]
+    }
+   ]
+  },
+  {
    "id": "ai.road_traffic",
    "match": "ai/road_traffic.json",
    "collections": [

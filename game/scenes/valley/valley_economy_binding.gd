@@ -332,6 +332,7 @@ func after_world_ready() -> void:
 	LoadTrace.add("economy.grounded_props", lt)
 	lt = Time.get_ticks_usec()
 	ValleyMounts.of(host).build(host.get("world") as ValleyWorld)  # prod-mount: the stable, the horse, riding
+	ValleySaddle.of(host).build()  # the horse's gear, fighting from the saddle (with lane N water: ValleyWater.build does this)
 	LoadTrace.add("economy.mounts", lt)
 	ArrivalCardT.of(host).call(&"watch", host.get("world"))  # b1 safety: the loading card over a long arrival hold
 	if session != null and session.purse != null:
