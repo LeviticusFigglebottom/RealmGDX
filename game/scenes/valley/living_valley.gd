@@ -2551,7 +2551,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 		if String(b.get("era_line", "")) != "":
 			line += ". " + String(b.era_line)
 			if String(b.get("kind_label", "")) != "" and int(b.get("level", -1)) == 0:
-				line += ". " + String(b.kind_label)       # cloud DB: the kind and its size, once, at the way in
+				line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."   # cloud DB: the kind and its size, once, at the way in
 		hud.show_toast(line)
 	return rid
 

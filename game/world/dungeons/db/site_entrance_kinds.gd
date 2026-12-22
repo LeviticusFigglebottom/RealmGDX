@@ -9,7 +9,7 @@ extends RefCounted
 ## a step above the ground row) outside the way's keep-clear band, so it never blocks the way in.
 ## Called by SiteDungeonEntrance.build with its builder `b` (SiteDungeonEntrance._B); pure, worker-safe, SiteRng only.
 
-const STYLES := ["mausoleum", "roost", "nest_burrow", "hive", "gaol", "sea_cave", "manor", "ice_arch", "root_door",
+const STYLES := ["mausoleum", "roost", "nest_burrow", "hive", "gaol", "sea_cave", "gate_piers", "ice_arch", "root_door",
 	"shrine", "sap_trench", "library_porch"]
 
 
@@ -21,7 +21,7 @@ static func build(b: Object, style: String) -> bool:
 		"hive": _hive(b)
 		"gaol": _gaol(b)
 		"sea_cave": _sea_cave(b)
-		"manor": _manor(b)
+		"gate_piers": _gate_piers(b)
 		"ice_arch": _ice_arch(b)
 		"root_door": _root_door(b)
 		"shrine": _shrine(b)
@@ -110,7 +110,7 @@ static func _mausoleum(b: Object) -> void:
 static func _roost(b: Object) -> void:
 	b.maw()
 	var glass := _g(b, "glass", "basalt")
-	var gold := _g(b, "coin", "stone")
+	var gold := _g(b, "scatter", "stone")
 	var V: VoxelVolume = b.vol
 	var R: SiteRng = b.R
 	for i in int(400 * float(b.s)):
@@ -167,7 +167,7 @@ static func _hive(b: Object) -> void:
 static func _gaol(b: Object) -> void:
 	b.well_head()
 	var wood := _g(b, "timber", "wood")
-	var iron := _g(b, "metal", "iron")
+	var iron := _g(b, "metal", "stone")
 	var walls := _g(b, "walls", "stone")
 	var sp: Array = _spots(b, 2, int(b.Dz) - 12, 18, 14)
 	if not sp.is_empty():
@@ -198,7 +198,7 @@ static func _sea_cave(b: Object) -> void:
 
 
 ## A manor's cellar steps between gate piers capped with stone balls, a garden wall running off to either side.
-static func _manor(b: Object) -> void:
+static func _gate_piers(b: Object) -> void:
 	b.ruin_stair()
 	var walls := _g(b, "walls", "stone")
 	var trim := _g(b, "trim", "stone")
@@ -281,8 +281,8 @@ static func _sap_trench(b: Object) -> void:
 static func _library_porch(b: Object) -> void:
 	b.steps()
 	var st := _g(b, "statue", "stone")
-	var book := _g(b, "books", "stone")
-	var iron := _g(b, "metal", "iron")
+	var band := _g(b, "bands", "stone")
+	var iron := _g(b, "metal", "stone")
 	var sp: Array = _spots(b, 1, int(b.Dz) - 10, 1, 10)
 	for g: Array in sp:
 		var x := int(g[0])
@@ -290,7 +290,7 @@ static func _library_porch(b: Object) -> void:
 		var z := int(g[2])
 		_box(b, x - 3, y - 1, z - 3, x + 3, y + 2, z + 3, st)
 		for k in 5:
-			_box(b, x - 2, y + 3 + k * 5, z - 2, x + 2, y + 5 + k * 5, z + 2, book if k % 2 == 0 else st)
+			_box(b, x - 2, y + 3 + k * 5, z - 2, x + 2, y + 5 + k * 5, z + 2, band if k % 2 == 0 else st)
 		_box(b, x - 1, y + 28, z - 1, x + 1, y + 31, z + 1, st)
 		if int(g[3]) > 0:
 			_post(b, x + 8, y, z, _g(b, "timber", "wood"), 16, 1)

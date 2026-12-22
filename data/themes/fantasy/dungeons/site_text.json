@@ -3288,7 +3288,7 @@
  "size_line": {
   "doc": "How the mouth line and the banner label join the kind (kinds.<k>.a_name) and the band.",
   "join": "{kind}; {size}",
-  "label": "{kind}, {band}",
+  "label": "{kind}, a {band}",
   "plural": "s"
  }
 }

@@ -73,7 +73,9 @@ func _run() -> void:
 		_end()
 		return
 	vw.arrival_timeout_s = 280.0
-	var sd: ValleySiteDungeons = vw.site_dungeons
+	# the roster is read through a reader of its own until the world makes its site dungeons (it does so as the
+	# player walks up to a mouth: interact_candidates -> prefetch_site_dungeon)
+	var reader: ValleySiteDungeons = vw.site_dungeons if vw.site_dungeons != null else ValleySiteDungeons.new(vw)
 	# DK1: the first mouth (in slot order) whose site is one of the new kinds; the kinds of all are printed
 	var ents: Array = (vw.region.design.entrances as Array).duplicate()
 	ents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["slot"]) < int(b["slot"]))
@@ -81,7 +83,7 @@ func _run() -> void:
 	var plan: Dictionary = {}
 	var seen: Array = []
 	for e: Dictionary in ents:
-		var site := sd.site_for_slot(int(e["slot"]))
+		var site := reader.site_for_slot(int(e["slot"]))
 		if site.is_empty():
 			continue
 		var p: Dictionary = site.plan
@@ -111,9 +113,14 @@ func _run() -> void:
 	print("     prompt: %s" % prompt)
 	_ok(prompt.begins_with("[E] Go down into") and names_kind_and_size(prompt, plan), "DK2 the mouth's prompt names the kind and the size band")
 	# DK3: in by the key
-	var entry := vw.dungeon_entry(slot).origin
+	var sd: ValleySiteDungeons = vw.site_dungeons
+	_ok(sd != null, "DK2 walking up to the mouth made the world's site dungeons (prefetch)")
+	if sd == null:
+		_end(lv)
+		return
 	lv.action_context_interact()
 	await _frames(20)
+	var entry := vw.dungeon_entry(slot).origin
 	var inside := lv.player_actor.global_position
 	_ok(lv._in_dungeon and ValleyWorld.dungeon_slot_at(inside) == slot and inside.distance_to(entry) < 2.0, "DK3 the mouth's key takes the player into slot %d" % slot)
 	# DK4: the entry banner
@@ -134,7 +141,8 @@ func _run() -> void:
 		toast = String(lv.hud.call(&"last_toast"))
 	var line := "%s: %s" % [String(b.get("title", "")), String(b.get("room_label", ""))]
 	if String(b.get("era_line", "")) != "":
-		line += ". " + String(b.era_line) + ". " + String(b.kind_label)
+		line += ". " + String(b.era_line)
+		line = line.trim_suffix(".") + ". " + String(b.kind_label) + "."
 	print("     toast: %s" % (toast if toast != "" else line))
 	_ok(names_kind_and_size(toast if toast != "" else line, plan), "DK5 the way-in toast names the kind and the size")
 	# planted faults
