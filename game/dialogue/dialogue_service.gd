@@ -440,8 +440,13 @@ func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
 				"rumours":
 					_topic_rumours(player_id, npc, c, sess, lines)
 				"people":
-					return _resp(player_id, npc, [{"who": npc, "text": _say(c, "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}],
-						_people_menu(npc, c))
+					# Play review item 17: the intro ("I don't gossip. But since you asked...") is followed by the
+					# gossip itself, about a real person the speaker knows of, and the menu names the others.
+					var pl: Array = [{"who": npc, "text": _say(c, "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}]
+					var who := _people_known(npc, c)
+					if not who.is_empty():
+						_topic_person(player_id, npc, int(who[0]), c, pl, true)
+					return _resp(player_id, npc, pl, _people_menu(npc, c, who.slice(1)))
 				"self":
 					_topic_self(player_id, npc, c, lines)
 				"smalltalk":
@@ -522,38 +527,77 @@ func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, l
 		_line(lines, npc, _say(c, "rumour.none", _seed(npc, "rumour_none"), player_id), "topic")
 
 
-func _people_menu(npc: int, c: Dictionary) -> Array:
-	var rs: Array = store.relationships(npc).filter(func(r): return not store.is_player(int(r.to)))
+## Who the speaker can talk about, the most worth telling first (play review item 17): the people they hold an edge to
+## (by how strongly and how well they know them), then, when those are few, the town's others the speaker has only
+## heard of, the most talked-about nature first (the strongest trait). Living, not players, not the speaker; at most 6.
+func _people_known(npc: int, _c: Dictionary) -> Array:
+	var rs: Array = []
+	for r: Dictionary in store.relationships(npc):
+		var to := int(r.to)
+		if not store.is_player(to) and store.persons.has(to) and (int(store.persons[to].flags) & E.P_ALIVE) != 0:
+			rs.append(r)
 	rs.sort_custom(func(a, b):
 		var va := absi(int(a.opinion)) * int(a.familiarity)
 		var vb := absi(int(b.opinion)) * int(b.familiarity)
 		return va > vb if va != vb else int(a.to) < int(b.to))
-	var m: Array = []
+	var out: Array = []
 	for r in rs.slice(0, 6):
-		m.append({"id": "people:%d" % int(r.to), "label": store.display_name(int(r.to))})
+		out.append(int(r.to))
+	if out.size() >= 3:
+		return out
+	var town: Array = []
+	for id: int in store.persons.keys():
+		var p: Dictionary = store.persons[id]
+		if id == npc or out.has(id) or store.is_player(id) or (int(p.flags) & E.P_ALIVE) == 0:
+			continue
+		var best := 0
+		for tv in (p.get("traits", []) as Array):
+			best = maxi(best, absi(int(tv)))
+		town.append([best, R.mix64(npc ^ (id << 3)) & 0xFFFF, id])
+	town.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else (a[1] < b[1] if a[1] != b[1] else a[2] < b[2]))
+	for t in town:
+		if out.size() >= 6:
+			break
+		out.append(int(t[2]))
+	return out
+
+
+func _people_menu(npc: int, c: Dictionary, who: Array = []) -> Array:
+	if who.is_empty():
+		who = _people_known(npc, c)
+	var m: Array = []
+	for id in who.slice(0, 5):
+		m.append({"id": "people:%d" % int(id), "label": store.display_name(int(id))})
+	m.append({"id": "topic:menu", "label": _label(c, "menu.back", "Ask about something else.")})
 	m.append({"id": "farewell", "label": _label(c, "menu.farewell", "Farewell")})
 	return m
 
 
-func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Array) -> void:
+## One line about `subj` in the speaker's voice: by their bond, or their opinion; someone the speaker holds no edge to
+## is spoken of by what the town says of their nature (the trait gossip), or else as a stranger. `gossip`: the opening
+## line of "Tell me about someone", so the town's talk of a nature is preferred to "Can't say I know them well".
+func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Array, gossip: bool = false) -> void:
 	c.subject = Ctx.subject(store, npc, subj)
 	var sym := ""
 	var bond := String(c.subject.bond)
 	var by_bond: Dictionary = {"spouse": "people.spouse", "kin": "people.kin", "lover": "people.lover", "rival": "people.rival",
 		"mentor": "people.mentor", "debt": "people.debt", "liege": "people.liege", "oath": "people.oath"}
+	var known: bool = not (store.rel(npc, subj) as Dictionary).is_empty()
 	if bond != "" and by_bond.has(bond):
 		sym = by_bond[bond]
 	elif int(c.subject.opinion) >= 30:
 		sym = "people.likes"
 	elif int(c.subject.opinion) <= -30:
 		sym = "people.dislikes"
+	elif (not known or gossip) and String(c.subject.pole) != "":
+		sym = "people.trait_gossip"
 	else:
 		sym = "people.neutral"
 	# A secret lover is not discussed as a lover with strangers.
 	if bond == "lover" and "secret(lover)" in c.speaker.quirks and int(c.rel.familiarity) < 160:
 		sym = "people.likes"
-	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id), "topic")
-	if int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
+	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id, {"quirk_tics": false} if sym == "people.trait_gossip" else {}), "topic")
+	if sym != "people.trait_gossip" and int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
 		_line(lines, npc, _say(c, "people.trait_gossip", _seed(npc, "pole", subj), player_id, {"quirk_tics": false}), "topic")
 
 

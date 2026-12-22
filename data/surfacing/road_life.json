@@ -857,6 +857,12 @@
     "trade_none": "\"Sold out, I'm afraid. Next time.\"",
     "trade_poor": "\"You'll need more than that.\"",
     "toast_fled": "Travellers flee down {road}: {what}.",
+    "danger_words": {
+      "highwaymen": "toll-takers with drawn blades",
+      "deserters": "deserters on the road",
+      "beast_on_kill": "a beast at its kill",
+      "ghost": "something pale at the crossroads"
+    },
     "distance_words": {
       "near": "a short walk",
       "far": "{km} km"

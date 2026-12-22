@@ -510,6 +510,8 @@ func charge_known(slot: int) -> int:
 			continue
 		if not Judge.is_crime(StringName(String(rec.get("kind", "")))) or not s.events.has(ev):
 			continue
+		if not PeopleSim._is_crime_event(s.events[ev], s):
+			continue                             # lane N: an outlaw's fall or self-defence is no charge (the watch's own rule)
 		if _remembered_by_others(s, ev) and post_bounty(slot, ev) >= 0:
 			known[ev] = true
 			n += 1

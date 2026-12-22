@@ -405,6 +405,7 @@ func _run() -> void:
 		"prompt '%s' verdict=%s eyewitnesses=%d hearsay=%d bounty %d->%d fine=%d serving=%s" % [p19, verdict, int(sc.get("direct_eyewitnesses", 0)),
 			int(sc.get("hearsay_witnesses", 0)), b19, law().bounty(slot), fine, str(law().serving(slot))])
 	print("  law: %s" % str(law().slot_state(slot)).left(400))
+	await _press_card("leave")                  # play review item 28: the verdict stays on the court's card until put away
 
 	# ---- LW21: the loop back to the mean: a night later the syndicate's heat has fallen back ----
 	if law().serving(slot):

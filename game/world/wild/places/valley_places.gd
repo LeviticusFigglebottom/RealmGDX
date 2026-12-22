@@ -14,7 +14,8 @@ extends RefCounted
 ##            confronts a nest (scout / fight / drive off). The wolf den's fight wakes the valley's own wolf pack
 ##            (ValleyCombatEncounters); each wolf killed is one fewer in the den. Clearing a nest clears its LairSim
 ##            lair (lair_ref) too.
-##   found    a place first come within DISCOVER_M is remembered per slot: a toast, a journal line and a map pin.
+##   found    a place first seen within ValleySight.SIGHT_M (in view: lane N review) is remembered per slot: a toast,
+##            a journal line and a map pin.
 ##   roads    encounter_hooks(lv, pos) offers the "wild" director looters near a fresh battlefield, pilgrims toward
 ##            a shrine, a beast on a kill near a swollen nest, highwaymen near an occupied camp, a ghost at night;
 ##            on_encounter_outcome(lv, hook, choice, outcome) answers back (a nest loses a beast, looters scatter).
@@ -99,7 +100,10 @@ func _seed(lv: Node) -> int:
 
 
 func _settlement_row(lv: Node) -> Dictionary:
-	var s := _session(lv)
+	return _home_row(_session(lv))
+
+
+static func _home_row(s: ValleySession) -> Dictionary:
 	if s == null or s.chronicle == null:
 		return {}
 	for r_v: Variant in s.chronicle.call(&"get_settlements"):
@@ -131,8 +135,17 @@ func ensure_plan(lv: Node) -> void:
 		return
 	_plan_key = key
 	plan_count += 1
-	var t := WildPlaces.ValleyTerrain.new(w.landscape)
-	nest_list.clear()
+	var lay := layout(w.landscape, _session(lv))
+	nest_list = lay["nests"]
+	plan_list = lay["places"]
+	_build_markers(lv)
+
+
+## Where the places, nests and grounds stand on `landscape` for `s` (no side effects): {places, nests}. ValleyWorld
+## asks it before the flora is sown, so each stands in a clearing (lane N review, ValleySight.clear_for_places).
+func layout(landscape: Object, s: ValleySession) -> Dictionary:
+	var t := WildPlaces.ValleyTerrain.new(landscape)
+	var nests: Array = []
 	var reserved: Array = []
 	var snap := float(wn.model.get("snap_m", 24.0))
 	for id: String in wn.ids:
@@ -140,14 +153,13 @@ func ensure_plan(lv: Node) -> void:
 		var at := wp.snap(t, float(r["xz"][0]), float(r["xz"][1]), snap)
 		if not at.is_finite():
 			continue
-		nest_list.append({"id": id, "kind": String(r["kind"]), "pos": at})
+		nests.append({"id": id, "kind": String(r["kind"]), "pos": at})
 		reserved.append([Vector2(at.x, at.z), 30.0])
-	var s := _session(lv)
 	var rows: Array = s.chronicle.call(&"get_sites", "") if s != null and s.chronicle != null else []
-	var home := _settlement_row(lv)
-	plan_list = wp.plan(_seed(lv), t, rows, int(s.active_settlement_id) if s != null else 0,
+	var home := _home_row(s)
+	var places := wp.plan(int(s.world_seed) if s != null else 1, t, rows, int(s.active_settlement_id) if s != null else 0,
 		Vector2(float(home.get("x", 0)), float(home.get("z", 0))), reserved)
-	_build_markers(lv)
+	return {"places": places, "nests": nests}
 
 
 func place_by_id(id: String) -> Dictionary:
@@ -333,13 +345,17 @@ func _discover(lv: Node) -> void:
 		return
 	var pos := actor.global_position
 	var found: Dictionary = st.slot(_slot(lv))["discovered"]
+	# Lane N review: found only when in view (ValleySight: rays over the ground, past trees and craft), within its
+	# reach; behind a wood it is not found however near (the play review: "Found" behind the trees).
 	for p: Dictionary in plan_list:
 		var at: Vector3 = p["pos"]
-		if not found.has(String(p["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= DISCOVER_M:
+		if not found.has(String(p["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= ValleySight.SIGHT_M \
+				and ValleySight.found_now(lv, at):
 			discover(lv, String(p["id"]))
 	for n: Dictionary in nest_list:                     # a nest or a ground is found the same way (QA: the den's wolves
 		var at: Vector3 = n["pos"]                        # bit before anything said a den was there)
-		if not found.has(String(n["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= maxf(DISCOVER_M, reach_of(String(n["id"])) + 6.0):
+		var reach := maxf(ValleySight.SIGHT_M, reach_of(String(n["id"])) + 6.0)
+		if not found.has(String(n["id"])) and Vector2(at.x - pos.x, at.z - pos.z).length() <= reach and ValleySight.found_now(lv, at, reach):
 			discover(lv, String(n["id"]))
 
 

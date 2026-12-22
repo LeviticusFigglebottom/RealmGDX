@@ -358,7 +358,7 @@ func flee(lv: Node, p: Dictionary, T: float, what: String, key: String) -> void:
 	log.add_danger(slot, {"road": String(p["road"]), "s": float(p["s"]), "x": pp.x, "z": pp.z, "t": T, "level": float(td.get("danger_level", 1.0)),
 		"what": what}, int(td.get("danger_cap", 24)))
 	var v := vars_of(p)
-	v["what"] = what
+	v["what"] = String((td.get("danger_words", {}) as Dictionary).get(what, "danger"))     # words, not the encounter's id
 	_toast(lv, fill(String(td.get("toast_fled", "")), v))
 	var vl := ValleyLife.of(lv)
 	var rum: Object = vl.provider("rumours") if vl != null else null

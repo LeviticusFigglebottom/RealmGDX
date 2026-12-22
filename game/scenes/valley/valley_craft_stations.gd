@@ -166,7 +166,7 @@ func choices(station: String) -> Array:
 		var m0: Dictionary = (StationCraft.MATERIALS[station] as Array)[0]
 		var need0 := StationCraft.needs(station, String(r0["id"]), String(m0["id"]))
 		var short0 := sc.shortfall(sess, slot, need0)
-		out.append({"id": "make", "text": "%s %s" % [_verb(station), String(r0["label"])], "hint": "Takes " + needs_text(need0)
+		out.append({"id": "make", "text": "%s %s (%s)" % [_verb(station), String(r0["label"]), _time_words(station)], "hint": "Takes " + needs_text(need0)
 			+ ("" if short0.is_empty() else " (you are short)"), "enabled": short0.is_empty()})
 	else:
 		var p := StationCraft.process_of(station, String(pk["process"]))
@@ -176,7 +176,7 @@ func choices(station: String) -> Array:
 			out.append({"id": "cycle:process", "text": "Work: %s" % String(p["label"]), "hint": "How you work it"})
 		var need := StationCraft.needs(station, String(pk["recipe"]), String(pk["material"]))
 		var short := sc.shortfall(sess, slot, need)
-		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it" % _verb(station)) if mode == "standard" else "Start the work by hand",
+		out.append({"id": "make" if mode == "standard" else "deep:begin", "text": ("%s it (%s)" % [_verb(station), _time_words(station)]) if mode == "standard" else "Start the work by hand (%s)" % _time_words(station),
 			"hint": "Takes " + needs_text(need) + ("" if short.is_empty() else " (you are short)"), "enabled": short.is_empty()})
 	var left := sc.supply_left_today(sess, slot, station)
 	# Audit 1 round 2: once the buyer takes no more of your work today, the keeper sells you no more stock today.
@@ -269,6 +269,11 @@ func send(op: StringName, args: Dictionary) -> Dictionary:
 		res = {"ok": bool(r.get("ok", false)), "error": String(r.get("error", ""))}
 	last_result = res
 	return res
+
+
+## The time a piece takes, for its button (lane N, QA audit 2): the one number the work passes (StationCraft.WORK_MINUTES).
+static func _time_words(station: String) -> String:
+	return ValleyLand.span_words(int(StationCraft.WORK_MINUTES.get(station, 60)))
 
 
 func _on_choice(id: String) -> void:

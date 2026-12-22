@@ -169,6 +169,16 @@ func _sleep(lv: LivingValley) -> void:
 	await _frames(4)
 
 
+## Opens `id`'s card for a trade with its keeper. Since the play review (item 12, docs/cloud/n/reach/review_cards.md)
+## a keeper trades only within his hours: a player who finds him gone home sleeps and comes back in the morning.
+func _open_trade(lv: LivingValley, land: ValleyLand, id: String) -> bool:
+	if not land.keeper_here(id):
+		await _leave(land)
+		print("  (info) %s's keeper has gone home at %.1f h: sleep till morning" % [id, land._hour()])
+		await _sleep(lv)
+	return await _open(lv, land, id)
+
+
 # ------------------------------------------------------------------ run
 
 func _run() -> void:
@@ -259,7 +269,7 @@ func _play(lv: LivingValley) -> void:
 	await _leave(land)
 
 	# MARKET
-	opened = await _open(lv, land, "buyer")
+	opened = await _open_trade(lv, land, "buyer")
 	_ok("MARKET", "the produce buyer's card opens", opened)
 	var mult0 := int(s.surfaces.market.price_mult_bp.get(&"meat_fish", 10000))
 	var price0 := s.surfaces.sell_price(&"meat_fish")
@@ -281,13 +291,15 @@ func _play(lv: LivingValley) -> void:
 	var glut_after_sale := land.glut_bp(&"meat_fish")
 
 	# FIELD
-	opened = await _open(lv, land, "field")
+	opened = await _open_trade(lv, land, "field")
 	_ok("FIELD", "the strip's card opens and offers it to rent", opened and land.choice_index("rent") >= 0, _offered(land))
 	r = await _press(land, "rent")
 	_ok("FIELD", "the strip is rented", bool(r.get("ok", false)) and land.rented(slot), String(r.get("line", "")))
 	await _rest_breath(lv, 30.0)
 	r = await _press(land, "till")
 	_ok("FIELD", "the soil is turned", bool(r.get("ok", false)) and bool(land._plot(slot).get("tilled", false)), String(r.get("line", "")))
+	if not land.keeper_here("field"):          # the farmer sells the seed
+		await _open_trade(lv, land, "field")
 	var crops := land.crops_in_season()
 	var crop := ""
 	for c: String in ["turnip", "winter_rye", "barley", "wheat", "moonherb", "flax"]:
@@ -303,7 +315,7 @@ func _play(lv: LivingValley) -> void:
 	await _leave(land)
 
 	# QUARRY
-	opened = await _open(lv, land, "quarry")
+	opened = await _open_trade(lv, land, "quarry")
 	_ok("QUARRY", "the quarry face's card opens and offers a pick", opened and land.choice_index("buy:pick") >= 0, _offered(land))
 	r = await _press(land, "buy:pick")
 	_ok("QUARRY", "the pick is bought", bool(r.get("ok", false)) and land.has_tool(slot, "pick"), String(r.get("line", "")))
@@ -316,7 +328,7 @@ func _play(lv: LivingValley) -> void:
 	await _leave(land)
 
 	# HUNT
-	opened = await _open(lv, land, "hunt")
+	opened = await _open_trade(lv, land, "hunt")
 	_ok("HUNT", "the hunting ground's card opens by the spoor post and offers a bow", opened and land.choice_index("buy:bow") >= 0, _offered(land))
 	r = await _press(land, "buy:bow")
 	_ok("HUNT", "the bow is bought", bool(r.get("ok", false)) and land.has_tool(slot, "bow"), String(r.get("line", "")))
@@ -333,7 +345,7 @@ func _play(lv: LivingValley) -> void:
 	await _leave(land)
 
 	# MARKET again: the meat on top of the fish gluts Meat & Fish past the mark; the buyer says so, the journal has it.
-	if s.surfaces.goods_of(slot, &"meat_fish") > 0 and await _open(lv, land, "buyer"):
+	if s.surfaces.goods_of(slot, &"meat_fish") > 0 and await _open_trade(lv, land, "buyer"):
 		var j0 := (s.surfaces.player_state(slot).get("journal", []) as Array).size()
 		r = await _press(land, "sell:meat_fish")
 		# The hunt's meat varies with the hour it is stalked (2 or 3 for one kill), so the second sale may stop just short
@@ -347,7 +359,7 @@ func _play(lv: LivingValley) -> void:
 		glut_after_sale = land.glut_bp(&"meat_fish")
 
 	# PEN
-	opened = await _open(lv, land, "pen")
+	opened = await _open_trade(lv, land, "pen")
 	_ok("PEN", "the pen's card opens and offers a hen", opened and land.choice_index("buy:hen") >= 0, _offered(land))
 	r = await _press(land, "buy:hen")
 	_ok("PEN", "a hen is bought", bool(r.get("ok", false)) and int(land.slot_state(slot)["hens"]) == 1, String(r.get("line", "")))
@@ -395,7 +407,7 @@ func _play(lv: LivingValley) -> void:
 	_ok("RECOVER", "the race's pool has regrown", land.stock("fishing") == int(ValleyLand.cfg("fishing")["stock_max"]), "stock=%d" % land.stock("fishing"))
 
 	# Sell something more so the save carries a glut, then SAVE.
-	if s.surfaces.goods_of(slot, &"stone") > 0 and await _open(lv, land, "buyer"):
+	if s.surfaces.goods_of(slot, &"stone") > 0 and await _open_trade(lv, land, "buyer"):
 		await _press(land, "sell:stone")
 		await _leave(land)
 	var before_slot := land.capture_slot(slot)
