@@ -8,8 +8,9 @@ extends SceneTree
 ##   YN5  he presses, turns 50 degrees and lets go: the bolt goes where the crosshair is then, also at one who steps aside
 ##   YN6  on a wall 5 and 15 m off a tapped spell strikes within 0.2 m of what the crosshair was on, turned or not
 ##   YN7  a flicked javelin the same: from 1, 2 and 4 m, turned onto him and turned away
+##   YN8  a cast is drawn from the staff's head, and scorches the ground but never hangs a scorch on him
 ##   YN4  the ground before his feet still takes the touch form; without a staff the cast says what is missing
-## With a window, YARD_FILM=<dir>: only the tapped spell in third person at 2 and 5 m, every second frame as he sees it.
+## With a window, YARD_FILM=<dir>: only the tapped spells, both views, at 2 and 5 m, four frames each as he sees them.
 ## Run: godot --headless --fixed-fps 60 --path game --script res://scenes/valley/tests/test_yard_lessons_near.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -152,17 +153,17 @@ func _wall_miss(lv: LivingValley, at: Vector3, out: Vector3, d: float, turn: flo
 		await _both(4)
 		_lay_on(lv, mark)
 	await _both(4)
-	var under := {"p": _crosshair_on(lv, wall)}
+	var under := {"p": _crosshair_on(lv)}
 	var struck: Array[Vector3] = []
 	var watch := func(h: Dictionary) -> void: struck.append(h.get("position", Vector3.INF) as Vector3)
 	var fired := await _cast_while(lv, func(i: int) -> void:
 		if turn != 0.0 and i >= 3 and i < 8:
 			lv.player_ctrl.cam_yaw += deg_to_rad(turn / 5.0)
-		if turn != 0.0:
-			under.p = _crosshair_on(lv, wall))
+		if turn != 0.0 or lv.player_ctrl.view == &"fp":       # (what it rests on as the bolt leaves; the eye sways a little)
+			under.p = _crosshair_on(lv))
 	var proj := fired.get("projectile") as RangedArrowProjectile
 	var beside := 0.0
-	var late := _crosshair_on(lv, wall)
+	var late := _crosshair_on(lv)
 	if proj != null and is_instance_valid(proj):
 		proj.impacted.connect(watch)
 		var ray := lv._player_aim_ray()
@@ -177,13 +178,13 @@ func _wall_miss(lv: LivingValley, at: Vector3, out: Vector3, d: float, turn: flo
 		"late": struck[0].distance_to(late) if not struck.is_empty() else INF}
 
 
-func _crosshair_on(lv: LivingValley, wall: StaticBody3D) -> Vector3:
+func _crosshair_on(lv: LivingValley) -> Vector3:
 	var ray := lv._player_aim_ray()
 	var from: Vector3 = ray["origin"]
 	var q := PhysicsRayQueryParameters3D.create(from, from + (ray["forward"] as Vector3) * 60.0, 1)
 	q.exclude = lv._player_shot_exclude()
 	var hit := lv.world.get_world_3d().direct_space_state.intersect_ray(q)
-	return hit["position"] if hit.get("collider") == wall else Vector3.INF
+	return hit.get("position", Vector3.INF)          # the wall, or what stands before it
 
 
 ## Where he stands and which way he looks for the wall: 17 m with nothing between.
@@ -253,19 +254,57 @@ func _film(lv: LivingValley, dummy: Vector3, side: Vector3, dir: String) -> void
 	DirAccess.make_dir_recursive_absolute(dir)
 	if lv.atmosphere_rig != null:
 		lv.atmosphere_rig.set_hour(11.0, true)
-	await _take_up(lv, "spell_staff")
-	for d: float in [2.0, 5.0]:
-		await _stand(lv, dummy, side, d)
-		await _both(60)
-		await _aim(lv, dummy)
-		hits.clear()
-		root.push_input(_key(&"cast_bolt"))
-		for i in 70:
-			await _both(1)
-			if i % 2 == 0:
-				root.get_texture().get_image().save_jpg("%s/spell_%dm_%03d.jpg" % [dir, int(d), i], 0.92)
-		_ok(hits.any(func(h: Dictionary) -> bool: return String(h.get("source", "")) == "spell_bolt"), "FILM the spell strikes him at %d m" % int(d))
-		await _rest(lv)
+	for view: StringName in [&"tp", &"fp"]:
+		if lv.player_ctrl.view != view:
+			lv.toggle_camera_view()
+		await _both(20)
+		await _take_up(lv, "spell_staff")
+		for spell in 3:
+			lv.action_select_spell(spell)
+			for d: float in [2.0, 5.0]:
+				await _stand(lv, dummy, side, d)
+				await _both(150)                 # (the last one's smoke is gone)
+				await _aim(lv, dummy)
+				hits.clear()
+				lv.last_projectile_fired = {}
+				root.push_input(_key(&"cast_bolt"))
+				var since := -1
+				for i in 70:
+					await _both(1)
+					since += int(since >= 0 or not lv.last_projectile_fired.is_empty())
+					if since in [1, 4, 9, 20]:
+						root.get_texture().get_image().save_jpg("%s/%s_%s_%dm_%02d.jpg" % [dir, view, ["fire", "tide", "storm"][spell], int(d), since], 0.92)
+				_ok(hits.any(func(h: Dictionary) -> bool: return String(h.get("source", "")) == "spell_bolt"), "FILM %s: spell %d strikes him at %d m" % [view, spell, int(d)])
+				await _rest(lv)
+
+
+## What is drawn of a cast: it starts at the staff's head, and a scorch lies on the ground, never on him.
+func _drawn(lv: LivingValley, dummy: Vector3, side: Vector3, view: StringName) -> void:
+	var fx := lv.spell_form_vfx()
+	var marks := func() -> int: return fx._live.filter(func(e: Dictionary) -> bool: return int(e.form) == SpellFormVfx.RESIDUE).size()
+	await _stand(lv, dummy, side, 4.0)
+	fx.clear()
+	await _cast_while(lv, func(_i: int) -> void: pass)
+	var off := Vector3.ZERO
+	for e: Dictionary in fx._live:
+		off = e.get("off", off)
+	var struck := await _struck("spell_bolt")
+	await _both(20)
+	var on_him := int(marks.call())
+	await _rest(lv)
+	await _stand(lv, dummy, side, 5.5)
+	var spot := dummy + side * 2.0
+	spot.y = float(lv.world.landscape.ground_y_at(spot.x, spot.z))
+	for _i in 4:
+		_lay_on(lv, spot)
+		await _both(4)
+	fx.clear()
+	await _cast_while(lv, func(_i: int) -> void: pass)
+	await _both(40)
+	var on_ground := int(marks.call())
+	await _rest(lv)
+	_ok(struck and on_him == 0 and on_ground == 1, "YN8 %s: no scorch hangs on the straw man (%d), one lies on the ground when that is struck (%d)" % [view, on_him, on_ground])
+	_ok(off.length() > 0.1 and off.length() < SpellFormVfx.SEEN_OFF_M, "YN8 %s: the cast is drawn from the staff's head, %s m from where the shot starts" % [view, off])
 
 
 func _hit_body(at: Node, id: String) -> Node3D:
@@ -353,8 +392,6 @@ func _run() -> void:
 			side = s
 			break
 	if OS.get_environment("YARD_FILM") != "" and DisplayServer.get_name() != "headless":
-		if lv.player_ctrl.view != &"tp":
-			lv.toggle_camera_view()
 		await _film(lv, dummy, side, OS.get_environment("YARD_FILM"))
 		await _done(lv)
 		return
@@ -397,6 +434,7 @@ func _run() -> void:
 			_ok(worst < 0.2, "YN6 %s: the tapped spell strikes the wall where the crosshair is -- %s" % [view, "; ".join(says)])
 			if view == &"tp":
 				_ok(late > 0.2, "YN6 tp planted: measured to where the lens has slid by the release, the same bolt is %.2f m off" % late)
+		await _drawn(lv, dummy, side, view)
 		await _flicks(lv, dummy, side, view)
 		await _take_up(lv, "recurve_bow")
 		var arrows := {}

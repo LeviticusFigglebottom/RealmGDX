@@ -10,6 +10,7 @@ uniform float t = 0.0;
 uniform float life = -1.0;
 uniform float spent_t = -1.0;
 uniform vec3 aim = vec3(0.0, 0.0, 1.0);
+uniform vec3 seen_from = vec3(0.0);     // where the staff's head stands, from the shot's true start: drawn from there, on the true line within JOIN metres
 uniform vec3 up_n = vec3(0.0, 1.0, 0.0);
 uniform float flight = 0.01;
 uniform float radius = 1.0;
@@ -24,6 +25,12 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable
 varying float v_u;
 varying float v_seed;
 varying float v_a;
+
+const float JOIN = 1.8;
+vec3 on_line(float k) {
+	float left = max(1.0 - length(aim) * k / (min(JOIN, length(aim) * 0.8) + 0.001), 0.0);
+	return aim * k + seen_from * left * left;
+}
 
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) {
@@ -59,7 +66,7 @@ void vertex() {
 	} else if (mode == 1) {
 		born = r.x * flight;
 		age = t - born;
-		place = aim * r.x + vec3(r.y - 0.5, r.z - 0.5, r.w - 0.5) * 0.12;
+		place = on_line(r.x) + vec3(r.y - 0.5, r.z - 0.5, r.w - 0.5) * 0.12;
 		s = 0.6;
 	} else if (mode == 2) {
 		born = r.w * 0.34;

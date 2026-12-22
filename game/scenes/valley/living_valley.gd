@@ -3866,6 +3866,22 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 		"on_body": soft or _is_body(ap["collider"]), "on_ground": not soft and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
 
+## Where the staff's head is seen, for what is drawn of a cast; the shot itself leaves from _solve_shot's muzzle.
+## In first person it lies on the eye's line through the head he sees, SEEN_HEAD_M off: at the head's own place, a hand
+## before the lens, a stroke filled the picture.
+const SEEN_HEAD_M := 1.4
+func _staff_head(else_at: Vector3, aim_at: Vector3) -> Vector3:
+	var in_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
+	var staff := _equipped_vm_weapon if in_view else _equipped_world_weapon
+	var tip := staff.get_node_or_null(^"Tip") as Node3D if is_instance_valid(staff) and staff.is_inside_tree() else null
+	if tip == null:
+		return else_at
+	if not in_view:
+		return tip.global_position
+	var eye := player_ctrl.cam.global_position
+	return eye + (ViewModel.seen_at(player_ctrl.cam, tip.global_position) - eye).normalized() * minf(SEEN_HEAD_M, eye.distance_to(aim_at) * 0.6)
+
+
 ## Something a missile wounds: a combat target's hit body (a straw man too) or somebody's own.
 static func _is_body(collider: Variant) -> bool:
 	return is_instance_valid(collider) and (collider is Hurtbox or collider is RigActor or (collider is Node and (collider as Node).has_meta(&"combat_target_id")))
@@ -4332,7 +4348,7 @@ func action_cast_spell_touch() -> Dictionary:
 	if bool(res.get("ok", false)):
 		# Seen and heard where it touches, also on bare stone that does not burn.
 		var el := String(res.get("element", "fire"))
-		spell_form_vfx().play(el, "touch", from, at, {quiet = true, marks = bool(shot["on_ground"])})
+		spell_form_vfx().play(el, "touch", from, at, {quiet = true, seen_from = _staff_head.bind(from, at), marks = bool(shot["on_ground"])})
 		if audio_bridge != null and is_instance_valid(audio_bridge) and DisplayServer.get_name() != "headless":
 			audio_bridge.on_spell_event(String(res.get("school", el)), "cast", at, local_slot, String(res.get("spell", "")), player_actor.actor_id)
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
@@ -4379,11 +4395,13 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
+	var head := _staff_head.bind(shot["muzzle"], shot["aim_point"])
+	proj.show_from(head.call() as Vector3, 1.8)
 	# The spell itself: a cast command for this slot onto the MatterSim site the bolt lands on (if any).
 	var spell_res := _valley_spells().cast(local_slot, shot["muzzle"] as Vector3, shot["aim_point"] as Vector3)
 
 	if bool(spell_res.get("ok", false)):
-		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true, marks = bool(shot["on_ground"])})
+		spell_form_vfx().play(element, "bolt", shot["muzzle"], shot["aim_point"], {speed = speed, quiet = true, seen_from = head, marks = bool(shot["on_ground"])})
 	_set_staff_rig_charge(0.0)
 	_staff_charge_t = 0.0
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):

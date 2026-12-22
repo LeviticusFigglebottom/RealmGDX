@@ -159,7 +159,9 @@ func launch(origin: Vector3, initial_velocity: Vector3) -> void:
 ## Only what is drawn: the arrow is seen to leave from `world` (the bow) and joins its true path within JOIN_M. The
 ## path, the sweep and the hit are untouched.
 const JOIN_M := 6.0
-func show_from(world: Vector3) -> void:
+var _join_m := JOIN_M
+func show_from(world: Vector3, join_m := JOIN_M) -> void:
+	_join_m = join_m
 	_shown_p0 = global_position if is_inside_tree() else position
 	_shown_off = world - _shown_p0
 	_place_shown()
@@ -169,7 +171,7 @@ func _place_shown() -> void:
 	if _visual_root == null or _shown_off == Vector3.ZERO:
 		return
 	var here := global_position if is_inside_tree() else position
-	var left := 1.0 - smoothstep(0.0, JOIN_M, here.distance_to(_shown_p0)) if state == State.FLYING else 0.0
+	var left := 1.0 - smoothstep(0.0, _join_m, here.distance_to(_shown_p0)) if state == State.FLYING else 0.0
 	if left <= 0.0:
 		_shown_off = Vector3.ZERO
 		_visual_root.position = Vector3.ZERO
