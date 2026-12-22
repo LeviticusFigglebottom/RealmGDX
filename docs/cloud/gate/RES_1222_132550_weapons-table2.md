@@ -92,3 +92,12 @@ SUMMARY {"arm":"wpn.blade.chopper","enc":"bandits","enemy_swings_per_fight":16.1
 SUMMARY {"arm":"wpn.blunt.flail","enc":"bandits","enemy_swings_per_fight":15.0,"guard_breaks_per_fight":0.0,"hits_per_fight":11.9,"hits_taken_per_fight":5.2,"mean_hp_left":0.27,"mean_time_s":35.7,"mean_win_s":36.5,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":2.2,"runs":30,"staggers_per_fight":5.3,"win_rate":0.93}
 ```
 Left: job 5 retry (running, runner A) and one more try of job 2 (runner B, after the weapons-point bandits job).
+
+## Part 9 (15:30 UTC): job 5 retry (aldric; arming_sword+heater_shield, curved+buckler, great_dane_axe, heavy.axe+heater_shield) — exit 0, 1303 s, all four arms accepted, 0 SCRIPT ERROR
+```
+SUMMARY {"arm":"arming_sword+heater_shield","enc":"aldric","enemy_swings_per_fight":5.8,"guard_breaks_per_fight":0.0,"hits_per_fight":13.0,"hits_taken_per_fight":0.6,"mean_hp_left":0.97,"mean_time_s":15.0,"mean_win_s":14.8,"parries_per_fight":0.1,"policy":"skilled","ripostes_per_fight":1.5,"runs":30,"staggers_per_fight":2.0,"win_rate":0.97}
+SUMMARY {"arm":"wpn.blade.curved+buckler","enc":"aldric","enemy_swings_per_fight":8.1,"guard_breaks_per_fight":0.1,"hits_per_fight":13.5,"hits_taken_per_fight":0.7,"mean_hp_left":0.53,"mean_time_s":20.7,"mean_win_s":19.1,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.8,"runs":30,"staggers_per_fight":1.3,"win_rate":0.53}
+SUMMARY {"arm":"great_dane_axe","enc":"aldric","enemy_swings_per_fight":2.0,"guard_breaks_per_fight":0.0,"hits_per_fight":5.6,"hits_taken_per_fight":0.6,"mean_hp_left":1.0,"mean_time_s":8.2,"mean_win_s":8.2,"parries_per_fight":0.4,"policy":"skilled","ripostes_per_fight":1.5,"runs":30,"staggers_per_fight":2.3,"win_rate":1.0}
+SUMMARY {"arm":"wpn.heavy.axe+heater_shield","enc":"aldric","enemy_swings_per_fight":5.7,"guard_breaks_per_fight":0.0,"hits_per_fight":8.5,"hits_taken_per_fight":0.7,"mean_hp_left":0.83,"mean_time_s":17.3,"mean_win_s":17.2,"parries_per_fight":0.0,"policy":"skilled","ripostes_per_fight":0.8,"runs":30,"staggers_per_fight":2.4,"win_rate":0.83}
+```
+Left: one more try of job 2 (runner B, after the weapons-point bandits job).
