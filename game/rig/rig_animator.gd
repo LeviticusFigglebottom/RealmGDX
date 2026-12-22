@@ -1492,7 +1492,7 @@ var climb := -1.0
 var climb_rise := 0.0
 const CLIMB_HANG := {torso = Vector3(6, 0, 0), head = Vector3(-14, 0, 0), upper_leg_r = Vector3(-16, 0, 2), lower_leg_r = Vector3(34, 0, 0),
 	upper_leg_l = Vector3(6, 0, -2), lower_leg_l = Vector3(22, 0, 0)}
-const CLIMB_OVER := {torso = Vector3(46, 0, 0), head = Vector3(-30, 0, 0), upper_leg_r = Vector3(-88, 0, 6), lower_leg_r = Vector3(104, 0, 0),
+const CLIMB_OVER := {torso = Vector3(58, 0, 0), head = Vector3(-38, 0, 0), hips_offset = Vector3(0, -3.0, -1.0), upper_leg_r = Vector3(-88, 0, 6), lower_leg_r = Vector3(104, 0, 0),
 	upper_leg_l = Vector3(14, 0, -3), lower_leg_l = Vector3(26, 0, 0)}
 const CLIMB_KNEEL := {torso = Vector3(40, 0, 0), head = Vector3(-26, 0, 0), upper_leg_r = Vector3(-92, 0, 6), lower_leg_r = Vector3(98, 0, 0),
 	upper_leg_l = Vector3(-34, 0, -3), lower_leg_l = Vector3(96, 0, 0), hips_offset = Vector3(0, -5.0, 0),

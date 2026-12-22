@@ -1,7 +1,8 @@
 extends SceneTree
 ## Out of the water by one's own hands (RigActor._seek_edge, SwimController.edge_over): no jump, no hop, in any armour.
 ##   CO1  a landing half a metre and one a metre over the water: he goes at it, pushes, and stands on it; so does a man in plate
-##   CO2  the way there is one motion: no tick moves him further than MOST_M, and his hands lie on the edge while he pulls
+##   CO2  the way there is one motion: no tick moves him further than MOST_M, and his hands lie on the edge while he pulls (until it is
+##        lower than his arms are long)
 ##   CO3  with jump he begins at once
 ##   CO4  refused: an edge out of reach, a grating over it, a rail on it, somebody standing there, the underside of a jetty, diving
 ##   CO5  a man in plate on the bottom walks to the wall, hauls himself up it to the air and stands on the landing
@@ -80,7 +81,7 @@ func _go(a: RigActor, s: float, jump := false, dive := false) -> Dictionary:
 				r.began = t
 				r.rise = a.climb.rise
 			var u := float(a.climb.t) / float(a.climb.dur)
-			if u > 0.2 and u < 0.6:
+			if u > 0.15 and u < 0.42:
 				var worst := 0.0
 				for side: String in ["_l", "_r"]:
 					var fist: Vector3 = (a.rig.bones[StringName("hand" + side)] as Node3D).global_transform * Vector3(0, -2.0 / 16.0, 0)

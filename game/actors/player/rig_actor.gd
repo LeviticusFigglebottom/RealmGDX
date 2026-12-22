@@ -710,6 +710,8 @@ const CLIMB_WET_M := 12.0            # so far from where he last was in the wate
 var climb_out := true               # false: only a test's planted case
 var climb := {}                      # {from, land, edge, dir, rise, t, dur, held}
 var _push_t := 0.0
+var _push_from := Vector3.ZERO      # where the push began, and the wall it goes against
+var _push_wall := Vector3.ZERO
 var _wet_level := -INF               # the water he is in, or came from and still stands lower than
 var _wet_at := Vector3.ZERO
 
@@ -727,16 +729,23 @@ func _seek_edge(before: Vector3, want: Vector3, jumps: bool, dt: float) -> void:
 		_wet_level = -INF
 	var flat := Vector3(want.x, 0.0, want.z)
 	var low := _wet_level > -INF and global_position.y < _wet_level - 0.05
-	if not low or flat.length() < 0.1 or not is_on_wall() or is_down() or swim_vertical < -0.05:
-		_push_t = maxf(0.0, _push_t - dt * 2.0)
+	if not low or flat.length() < 0.1 or is_down() or swim_vertical < -0.05:
+		_push_t = 0.0
 		return
 	var dir := flat.normalized()
-	var wall := -Vector3(get_wall_normal().x, 0.0, get_wall_normal().z).normalized()
-	var made := (global_position - before).dot(dir)
-	if wall.dot(dir) < 0.4 or made > flat.length() * dt * 0.5:
-		_push_t = maxf(0.0, _push_t - dt * 2.0)
+	if is_on_wall():
+		var n := -Vector3(get_wall_normal().x, 0.0, get_wall_normal().z)
+		if n.normalized().dot(dir) > 0.4:
+			_push_wall = n.normalized()
+			if _push_t <= 0.0:
+				_push_from = before
+				_push_t = 0.0001
+	# Against a steep bank he slides up and down and touches it only now and then: what counts is that he gets no further.
+	if _push_t <= 0.0 or (global_position - _push_from).dot(dir) > 0.15 or _push_wall.dot(dir) < 0.4:
+		_push_t = 0.0
 		return
 	_push_t += dt
+	var wall := _push_wall
 	if not jumps and _push_t < CLIMB_PUSH_S:
 		return
 	var e := SwimController.edge_over(self, wall, _wet_level, RADIUS)
@@ -796,7 +805,7 @@ func _climb_step(dt: float) -> void:
 ## Both fists on the edge a shoulder's width apart until he is over it.
 func _hands_on_edge() -> void:
 	var u := float(climb.t) / float(climb.dur)
-	var w := smoothstep(0.0, 0.14, u) * (1.0 - smoothstep(0.66, 0.84, u)) * smoothstep(0.35, 0.8, float(climb.rise))
+	var w := smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.62, 0.8, u)) * smoothstep(0.35, 0.8, float(climb.rise))
 	if w <= 0.0:
 		return
 	var dir: Vector3 = climb.dir
@@ -807,7 +816,7 @@ func _hands_on_edge() -> void:
 		var now := hand.global_transform * Vector3(0.0, -2.0 * S, 0.0)
 		var on := (climb.edge as Vector3) + across * sgn * 0.24 + dir * 0.05 + Vector3(0.0, 0.05, 0.0)
 		var pole := (rig.bones[StringName("upper_arm" + side)] as Node3D).global_position + across * sgn * 0.6 - dir * 0.5 + Vector3(0.0, 0.1, 0.0)
-		rig.reach(side, now.lerp(on, w), pole)
+		rig.reach(side, now.lerp(on, w), pole, 2.0 * S, 5.0 * S)
 
 
 ## Continuous-collision backstop for falls (fall-through fix): if this tick moved the feet down past a
