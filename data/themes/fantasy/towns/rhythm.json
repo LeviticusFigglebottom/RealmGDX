@@ -1,0 +1,127 @@
+{
+ "format": "realm-town-rhythm",
+ "schema_version": 1,
+ "doc": "Cloud CT: a town's rhythm (docs/cloud/ct/TOWN_LIFE.md section 4), read by game/world/townlife/parts/town_rhythm.gd (TownRhythm). Market days, rest days, feasts, curfew, bells and the watch, all as data: kind ids, hours and words live here, never in code. Hours are 0..24 like a kind file's; a widen pair is [hours earlier, hours later]. Feasts come from the culture's calendar holidays (data/cultures/<culture>.json, season anchors, the same 360-day year as journey_start.gd) and from its observances (data/cultures/_observances.json culture_weights); names from the theme's cultures files.",
+ "calendar": {
+  "days_per_year": 360,
+  "days_per_season": 90,
+  "seasons": ["spring", "summer", "autumn", "winter"],
+  "doc": "The year the culture holidays are anchored in (journey_start.gd DAYS_PER_YEAR / DAYS_PER_SEASON)."
+ },
+ "default_culture": "hearthfolk",
+ "default_culture_doc": "The culture a town with none keeps the calendar of (Belorgard reads the session's settlement culture first).",
+ "market": {
+  "every_days": 7,
+  "tier_min": "village",
+  "observance": "market_day",
+  "clock_doc": "Belorgard's market day is the valley clock's (data/ai/valley_clock.json market_day_every_days / market_day_offset), so the stalls and the people's schedules agree; every other town's day in the week is drawn from the seed.",
+  "widen": {
+   "general_shop": [1, 2],
+   "market_hall": [2, 3],
+   "bakery": [1, 1],
+   "cookshop": [1, 2],
+   "tailor": [1, 2],
+   "money_changer": [1, 2],
+   "pawnbroker": [1, 2],
+   "apothecary": [1, 1],
+   "smith": [0, 2],
+   "stable": [1, 2],
+   "tavern": [1, 1],
+   "warehouse": [1, 2]
+  },
+  "stalls": [0, 0, 4, 10, 22, 30, 36],
+  "stalls_doc": "Stalls in the square on a market day, by tier (tiers.order of town_life.json).",
+  "act": {
+   "kinds": ["general_shop", "market_hall", "bakery", "cookshop"],
+   "label": "Work the stall on {market} (an hour)",
+   "hint": "Cry the keeper's wares in the market crush: a few coppers, a tired voice and a name in the square.",
+   "hours": 1,
+   "takings": [4, 14],
+   "tire": 60,
+   "friend": 2,
+   "fame": 1,
+   "texts": [
+    "You cry pies and rope until your voice cracks. The keeper presses {n} copper into your hand.",
+    "A farmer haggles you down twice and buys anyway. {n} copper, and the keeper nods at you.",
+    "You sell a blanket to a man who wanted a bucket. {n} copper; nobody asks how."
+   ]
+  },
+  "words": {"name": "market day"}
+ },
+ "rest": {
+  "every_days": 7,
+  "after_market": 1,
+  "observance": "weekly_rite",
+  "shut": ["general_shop", "smith", "tailor", "armourer", "bowyer", "money_changer", "pawnbroker", "bank", "courthouse", "town_hall", "guildhall", "warehouse", "market_hall", "academy"],
+  "open_long": {"temple": [2, 2]},
+  "by_culture": {
+   "imperial": {"after_market": 2},
+   "fjordfolk": {"after_market": 3},
+   "wellfolk": {"after_market": 4}
+  },
+  "doc": "A culture that keeps a weekly rite (observances culture_weights.weekly_rite above 0) rests one day in every_days, after_market days after its market day; the kinds in `shut` stay shut that day (vocab hours: rest_day culture_holy_day), the temple keeps long hours. A culture with no weekly rite has no rest day."
+ },
+ "feast": {
+  "activities": ["feast", "dance", "fair"],
+  "observances": ["fortnight_fair", "guild_day"],
+  "observance_tier_min": "village",
+  "long": {
+   "tavern": [2, 2],
+   "inn": [0, 0],
+   "bakery": [2, 2],
+   "cookshop": [2, 3],
+   "temple": [2, 3],
+   "brewery": [1, 3],
+   "theatre": [2, 2],
+   "gaming_house": [0, 2]
+  },
+  "act": {
+   "kinds": ["tavern", "inn", "cookshop"],
+   "label": "Join the feast for {feast} ({cost} {money})",
+   "hint": "A seat on the bench, a full plate, a cup raised with strangers; you leave fed, warm and known.",
+   "cost": 6,
+   "eat": {"nutrition": 45.0, "buff": {"id": "feasted", "label": "Full from the feast", "hours": 8, "stamina": 0.1, "warmth": 0.1}},
+   "drink": 30.0,
+   "buff": {"id": "feast_cheer", "label": "Feast cheer", "hours": 6},
+   "friend": 3,
+   "fame": 1,
+   "texts": [
+    "Someone hands you a drumstick and a song you don't know the words to. You sing anyway.",
+    "The bench is packed, the pie is hot, and a stranger toasts your health. You toast theirs.",
+    "A fiddler plays too fast, the dancers keep up, and you are pulled in. Your feet hurt; you are grinning."
+   ]
+  },
+  "doc": "A calendar holiday of the town's culture whose activities include any of `activities`, or an observance in `observances` that the culture keeps (weight above 0, a cycle day drawn per town), is a feast: the kinds in `long` open [earlier, later]; at the kinds in act.kinds a guest may join it once a day."
+ },
+ "curfew": {
+  "crises": ["war", "unrest", "siege"],
+  "from": 21,
+  "until": 6,
+  "shut": ["tavern", "gaming_house", "theatre", "bathhouse", "arena", "brewery", "slum_lodging"],
+  "doc": "In war, unrest or siege the town keeps a curfew: from `from` until `until` the kinds in `shut` are shut (a night kind that opens after the curfew does not open at all); the curfew bell rings and the watch doubles (watch.double)."
+ },
+ "bells": {
+  "dawn": [6, 5, 6, 7],
+  "noon": 12,
+  "dusk": [19, 20, 18, 17],
+  "doc": "Bell hours: dawn and dusk by season (spring, summer, autumn, winter), noon fixed; the curfew bell at curfew.from when a curfew is on.",
+  "words": {
+   "dawn": "The dawn bell rings over {town}. Shutters come down; the day's work begins.",
+   "noon": "The noon bell rings over {town}.",
+   "dusk": "The dusk bell rings over {town}. Lamps are lit and the watch changes.",
+   "curfew": "The curfew bell tolls over {town}. Off the streets, and taverns shut."
+  }
+ },
+ "watch": {
+  "kinds": ["guard_tower", "gatehouse", "barracks"],
+  "posts": [0, 1, 2, 4, 8, 12, 16],
+  "posts_doc": "Watchmen on duty at once, by tier (tiers.order).",
+  "double": 2,
+  "words": {"day": "the day watch", "night": "the night watch"}
+ },
+ "words": {
+  "done_today": "You have done that today.",
+  "town_unnamed": "the town",
+  "short": "You cannot pay {cost} {money}."
+ }
+}
