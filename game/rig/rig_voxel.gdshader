@@ -114,7 +114,10 @@ void light() {
 		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
 	}
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	// A plane the sun only grazes lies half in its own shadow map: a row of hard notches along a level forearm. There the
+	// shadow is let go; what little light such a plane takes shows nothing.
+	float hold = LIGHT_IS_DIRECTIONAL ? mix(1.0, ATTENUATION, smoothstep(0.0, 0.14, ndl)) : ATTENUATION;
+	DIFFUSE_LIGHT += ndl * hold * LIGHT_COLOR / PI * shade;
 	if (v_warm > 0.0) {
 		float wrap = clamp(dot(NORMAL, LIGHT) * 0.5 + 0.5, 0.0, 1.0) - ndl;      // where the plain sun no longer reaches
 		DIFFUSE_LIGHT += v_warm * max(wrap, 0.0) * ATTENUATION * LIGHT_COLOR * vec3(1.0, 0.82, 0.6) / PI * shade;
