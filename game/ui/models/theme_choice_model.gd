@@ -19,22 +19,9 @@ func _init(p_registry: ThemeRegistry = null, p_slot: int = 0, p_strings: UiStrin
 		pending = DataPacks.DEFAULT_THEME
 
 
-## The registry the game builds (the same packs WorldHudOrchestrator registers): the default pack, then every
-## script pack that can register itself.
+## The registry the game builds (the same one the menu and WorldHudOrchestrator use): ThemeRegistry.build_default.
 static func build_registry() -> ThemeRegistry:
-	var reg := ThemeRegistry.new()
-	var fpack := FantasyThemeAdapter.build_pack()
-	if not fpack.is_empty():
-		reg.register_pack(fpack)
-	PrehistoricThemePack.register_into(reg)
-	var sp_path := "res://themes/steampunk/steampunk_pack.gd"
-	if ResourceLoader.exists(sp_path):
-		var sp: Variant = ResourceLoader.load(sp_path)
-		if sp is Script and (sp as Script).has_method(&"register_into"):
-			(sp as Script).call(&"register_into", reg)
-	if reg.has_pack(DataPacks.DEFAULT_THEME):
-		reg.switch_theme(DataPacks.DEFAULT_THEME)
-	return reg
+	return ThemeRegistry.build_default()
 
 
 func choose(pack_id: String) -> bool:

@@ -11,7 +11,7 @@ extends RefCounted
 const FORMAT := "realm-site-dungeon"
 const VERSION := 1
 const RULES_REL := "dungeons/site_rules.json"
-const THEME_KINDS_REL := "themes/fantasy/dungeons/kinds.json"
+const THEME_KINDS_SUB := "dungeons/kinds.json"   # in the active theme (ThemeData)
 
 const K_KIND := 1
 const K_ERA := 2
@@ -25,6 +25,7 @@ const K_LEVEL := 100
 
 static var _rules_cache: Dictionary = {}
 static var _theme_cache: Dictionary = {}
+static var _theme_cache_id := ""
 static var _family_cache: Dictionary = {}
 
 
@@ -39,9 +40,10 @@ static func theme_kinds(rel := "") -> Dictionary:
 	if rel != "":
 		var v2: Variant = DataRoot.load_json(rel)
 		return v2 if v2 is Dictionary else {}
-	if _theme_cache.is_empty():
-		var v: Variant = DataRoot.load_json(THEME_KINDS_REL)
+	if _theme_cache.is_empty() or _theme_cache_id != ThemeData.active_id():
+		var v: Variant = ThemeData.load_json(THEME_KINDS_SUB)
 		_theme_cache = v if v is Dictionary else {}
+		_theme_cache_id = ThemeData.active_id()
 	return _theme_cache
 
 

@@ -112,6 +112,13 @@ var market: Dictionary = {
 ##   inns:    inn id -> {name, rate}
 var markets: Dictionary = {}
 var inns: Dictionary = {}
+## The exchange rule of the active theme (B5), or null for coin. When set (ValleySession.set_theme_id, from the theme's
+## `economy/exchange.json` mode "barter"), a market buy is paid and a market sale is paid out in goods through it
+## (`can_pay(slot, cp)`, `settle_buy(slot, cp)`, `settle_sell(slot, cp)`; ThemeSitesLedger) and no coin moves on either
+## side. Null: the coin rules below, unchanged.
+var exchange: Object = null
+## The last barter settlement of a market trade ({} after a coin trade): {ok, id, qty, name}.
+var last_exchange: Dictionary = {}
 
 
 func _init(p_seed := 1, p_needs: RefCounted = null, p_audio: MaterialAudio = null,
@@ -215,6 +222,17 @@ func player_state(player_slot: int) -> Dictionary:
 func set_hp(player_slot: int, value: int) -> void:
 	if _players.has(player_slot):
 		_players[player_slot].hp = clampi(value, 0, int(_players[player_slot].max_hp))
+
+
+static func _qty_words(q: float) -> String:
+	return str(int(round(q))) if absf(q - round(q)) < 0.05 else "%.1f" % q
+
+
+## True when the slot can pay `total_cp` at the market: its purse, or under a barter exchange its goods.
+func can_pay(player_slot: int, total_cp: int) -> bool:
+	if exchange != null:
+		return bool(exchange.call(&"can_pay", player_slot, total_cp))
+	return coin_of(player_slot) >= total_cp
 
 
 ## The slot's purse in copper (-1 for an unknown slot). The valley's one purse (ValleyPurse mirrors it).
@@ -643,13 +661,22 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
 			var unit := buy_price(good, mid)
 			var total := unit * qty
-			if total <= 0 or int(p.coin) < total:
-				return {ok = false, reason = "insufficient coin (%d < %d)" % [int(p.coin), total]}
-			p.coin = int(p.coin) - total
-			mk.merchant_coin = mini(MAX_COIN, int(mk.merchant_coin) + total)
+			last_exchange = {}
+			if exchange != null:
+				# Barter: goods worth `total` leave the slot's pack; neither purse moves.
+				var paid: Dictionary = exchange.call(&"settle_buy", s, total)
+				if not bool(paid.get("ok", false)):
+					return {ok = false, reason = String(paid.get("reason", "nothing to trade"))}
+				last_exchange = paid
+			else:
+				if total <= 0 or int(p.coin) < total:
+					return {ok = false, reason = "insufficient coin (%d < %d)" % [int(p.coin), total]}
+				p.coin = int(p.coin) - total
+				mk.merchant_coin = mini(MAX_COIN, int(mk.merchant_coin) + total)
 			mk.stock[good] = avail - qty
 			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
-			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], "Paid %d copper (%d each) at %s." % [total, unit, display_name(market.settlement_id) if mid == &"" else _place_name(mid)])
+			var at_b := display_name(market.settlement_id) if mid == &"" else _place_name(mid)
+			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], ("Gave %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_b]) if not last_exchange.is_empty() else "Paid %d copper (%d each) at %s." % [total, unit, at_b])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
 			return {ok = true}
@@ -672,13 +699,22 @@ func _apply(cmd: GameCommand) -> Dictionary:
 				return {ok = false, reason = "unknown market %s" % smid}
 			var unit := sell_price(good, smid)
 			var payout := unit * qty
-			if payout <= 0 or int(smk.merchant_coin) < payout:
-				return {ok = false, reason = "merchant purse too low (%d < %d)" % [int(smk.merchant_coin), payout]}
+			last_exchange = {}
+			if exchange != null:
+				# Barter: the merchant pays in goods worth `payout`; neither purse moves.
+				var got: Dictionary = exchange.call(&"settle_sell", s, payout)
+				if not bool(got.get("ok", false)):
+					return {ok = false, reason = String(got.get("reason", "nothing offered"))}
+				last_exchange = got
+			else:
+				if payout <= 0 or int(smk.merchant_coin) < payout:
+					return {ok = false, reason = "merchant purse too low (%d < %d)" % [int(smk.merchant_coin), payout]}
+				p.coin = mini(MAX_COIN, int(p.coin) + payout)
+				smk.merchant_coin = int(smk.merchant_coin) - payout
 			p.inventory[good] = have - qty
-			p.coin = mini(MAX_COIN, int(p.coin) + payout)
-			smk.merchant_coin = int(smk.merchant_coin) - payout
 			smk.stock[good] = int(smk.stock.get(good, 0)) + qty
-			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], "Received %d copper (%d each) at %s." % [payout, unit, display_name(market.settlement_id) if smid == &"" else _place_name(smid)])
+			var at_s := display_name(market.settlement_id) if smid == &"" else _place_name(smid)
+			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], ("Received %s %s at %s." % [_qty_words(float(last_exchange.qty)), String(last_exchange.name), at_s]) if not last_exchange.is_empty() else "Received %d copper (%d each) at %s." % [payout, unit, at_s])
 			audio.play_sfx(s, &"coin_clink")
 			audio.voice_bark(s, &"merchant", &"merchant", "Always buying—here's your coin.")
 			return {ok = true}

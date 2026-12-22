@@ -84,6 +84,7 @@ static func build_pack() -> Dictionary:
 	return {
 		"id": PACK_ID,
 		"name": "Fantasy: Realm",
+		"description": "Castles, cobbled roads and old kingdoms.",
 		"format": "realm-theme-pack/1",
 		"ops_module": "res://themes/fantasy/fantasy_adapter.gd",
 		"repo_source_dir": DataRoot.path("themes/fantasy"),

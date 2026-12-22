@@ -76,7 +76,10 @@
         "unit": "bundle",
         "measure_singular": "meat-bundle",
         "measure_plural": "meat-bundles",
-        "tags": ["food", "numeraire"]
+        "tags": [
+          "food",
+          "numeraire"
+        ]
       },
       {
         "index": 1,
@@ -87,7 +90,10 @@
         "unit": "basket",
         "measure_singular": "fish-basket",
         "measure_plural": "fish-baskets",
-        "tags": ["food", "fare"]
+        "tags": [
+          "food",
+          "fare"
+        ]
       },
       {
         "index": 2,
@@ -98,7 +104,10 @@
         "unit": "cake",
         "measure_singular": "peat-cake",
         "measure_plural": "peat-cakes",
-        "tags": ["fuel", "hearth"]
+        "tags": [
+          "fuel",
+          "hearth"
+        ]
       },
       {
         "index": 3,
@@ -109,7 +118,10 @@
         "unit": "bundle",
         "measure_singular": "rib-bundle",
         "measure_plural": "rib-bundles",
-        "tags": ["build", "shelter"]
+        "tags": [
+          "build",
+          "shelter"
+        ]
       },
       {
         "index": 4,
@@ -120,7 +132,10 @@
         "unit": "core",
         "measure_singular": "flint-core",
         "measure_plural": "flint-cores",
-        "tags": ["ore", "knapping"]
+        "tags": [
+          "ore",
+          "knapping"
+        ]
       },
       {
         "index": 5,
@@ -131,7 +146,10 @@
         "unit": "blade",
         "measure_singular": "obsidian-blade",
         "measure_plural": "obsidian-blades",
-        "tags": ["tool", "military"]
+        "tags": [
+          "tool",
+          "military"
+        ]
       },
       {
         "index": 6,
@@ -142,7 +160,10 @@
         "unit": "pelt",
         "measure_singular": "mammoth-hide",
         "measure_plural": "mammoth-hides",
-        "tags": ["cloth", "shelter"]
+        "tags": [
+          "cloth",
+          "shelter"
+        ]
       },
       {
         "index": 7,
@@ -153,7 +174,10 @@
         "unit": "strand",
         "measure_singular": "amber-strand",
         "measure_plural": "amber-strands",
-        "tags": ["luxury", "prestige"]
+        "tags": [
+          "luxury",
+          "prestige"
+        ]
       }
     ]
   },
@@ -257,10 +281,22 @@
       }
     },
     "forms": {
-      "touch": {"name": "Ochre Mark", "verb": "daub"},
-      "bolt": {"name": "Drum-Pulse", "verb": "strike"},
-      "cone": {"name": "Smoke-Breath", "verb": "waft"},
-      "ward": {"name": "Totem Circle", "verb": "bind"}
+      "touch": {
+        "name": "Ochre Mark",
+        "verb": "daub"
+      },
+      "bolt": {
+        "name": "Drum-Pulse",
+        "verb": "strike"
+      },
+      "cone": {
+        "name": "Smoke-Breath",
+        "verb": "waft"
+      },
+      "ward": {
+        "name": "Totem Circle",
+        "verb": "bind"
+      }
     }
   },
   "structures": {
@@ -280,27 +316,61 @@
         "role": "shelter",
         "name": "Mammoth-Bone Lodge",
         "blurb": "Curved mammoth-rib vaulted lodge draped in ochre-stitched mammoth hides, ringed hearth stones, and knapping pit.",
-        "lot_size": [96, 72, 96],
+        "lot_size": [
+          96,
+          72,
+          96
+        ],
         "ops": [
           {
             "op": "ground_pad",
-            "params": {"sx": 96, "sz": 96, "cleared_radius": 36.0, "turf_role": "ground", "path_role": "soil"}
+            "params": {
+              "sx": 96,
+              "sz": 96,
+              "cleared_radius": 36.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
           },
           {
             "op": "bone_lodge",
-            "params": {"cx": 48, "cz": 44, "rx": 26, "rz": 24, "arch_h": 44, "with_drying_rack": true}
+            "params": {
+              "cx": 48,
+              "cz": 44,
+              "rx": 26,
+              "rz": 24,
+              "arch_h": 44,
+              "with_drying_rack": true
+            }
           },
           {
             "op": "hearth_stones",
-            "params": {"cx": 48, "cz": 38, "radius": 5.5, "light_energy": 2.4, "light_range": 7.5}
+            "params": {
+              "cx": 48,
+              "cz": 38,
+              "radius": 5.5,
+              "light_energy": 2.4,
+              "light_range": 7.5
+            }
           },
           {
             "op": "flint_knap_pit",
-            "params": {"cx": 16, "cz": 74, "radius": 7}
+            "params": {
+              "cx": 16,
+              "cz": 74,
+              "radius": 7
+            }
           },
           {
             "op": "canopy_tree",
-            "params": {"x": 12, "z": 14, "height": 20, "crown_r": 6.0, "bark_role": "birch_bark", "leaf_role": "foliage"}
+            "params": {
+              "x": 12,
+              "z": 14,
+              "height": 20,
+              "crown_r": 6.0,
+              "bark_role": "birch_bark",
+              "leaf_role": "foliage"
+            }
           }
         ]
       },
@@ -308,27 +378,58 @@
         "role": "dwelling",
         "name": "Winter Pit-Dwelling",
         "blurb": "Semi-subterranean flint-and-rubble pit shelter with stepped entry ramp, mammoth-rib rafters, sod-and-hide roof, and sunken hearth.",
-        "lot_size": [96, 68, 96],
+        "lot_size": [
+          96,
+          68,
+          96
+        ],
         "ops": [
           {
             "op": "ground_pad",
-            "params": {"sx": 96, "sz": 96, "cleared_radius": 36.0, "turf_role": "ground", "path_role": "soil"}
+            "params": {
+              "sx": 96,
+              "sz": 96,
+              "cleared_radius": 36.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
           },
           {
             "op": "pit_dwelling_shell",
-            "params": {"cx": 48, "cz": 42, "radius": 24, "pit_depth": 6, "roof_h": 44}
+            "params": {
+              "cx": 48,
+              "cz": 42,
+              "radius": 24,
+              "pit_depth": 6,
+              "roof_h": 44
+            }
           },
           {
             "op": "hearth_stones",
-            "params": {"cx": 48, "cz": 36, "y_offset": -6, "radius": 5.0, "light_energy": 2.3, "light_range": 7.0}
+            "params": {
+              "cx": 48,
+              "cz": 36,
+              "y_offset": -6,
+              "radius": 5.0,
+              "light_energy": 2.3,
+              "light_range": 7.0
+            }
           },
           {
             "op": "flint_knap_pit",
-            "params": {"cx": 18, "cz": 74, "radius": 6}
+            "params": {
+              "cx": 18,
+              "cz": 74,
+              "radius": 6
+            }
           },
           {
             "op": "rock_outcrop",
-            "params": {"x": 82, "z": 16, "radius": 5.5}
+            "params": {
+              "x": 82,
+              "z": 16,
+              "radius": 5.5
+            }
           }
         ]
       },
@@ -336,31 +437,96 @@
         "role": "shrine",
         "name": "Totem Hearth-Ring",
         "blurb": "Ceremonial megalithic standing stones, ochre-and-chalk carved clan totems, arched mammoth-rib portal, and great sacred hearth.",
-        "lot_size": [104, 76, 104],
+        "lot_size": [
+          104,
+          76,
+          104
+        ],
         "ops": [
           {
             "op": "ground_pad",
-            "params": {"sx": 104, "sz": 104, "cleared_radius": 42.0, "turf_role": "ground", "path_role": "soil"}
+            "params": {
+              "sx": 104,
+              "sz": 104,
+              "cleared_radius": 42.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
           },
           {
             "op": "totem_ring",
-            "params": {"cx": 52, "cz": 48, "radius": 33.0, "pillar_height": 34}
+            "params": {
+              "cx": 52,
+              "cz": 48,
+              "radius": 33.0,
+              "pillar_height": 34
+            }
           },
           {
             "op": "hearth_stones",
-            "params": {"cx": 52, "cz": 46, "radius": 7.0, "light_energy": 3.0, "light_range": 10.0}
+            "params": {
+              "cx": 52,
+              "cz": 46,
+              "radius": 7.0,
+              "light_energy": 3.0,
+              "light_range": 10.0
+            }
           },
           {
             "op": "flint_knap_pit",
-            "params": {"cx": 86, "cz": 84, "radius": 6}
+            "params": {
+              "cx": 86,
+              "cz": 84,
+              "radius": 6
+            }
           },
           {
             "op": "canopy_tree",
-            "params": {"x": 14, "z": 14, "height": 22, "crown_r": 6.5, "bark_role": "birch_bark", "leaf_role": "foliage"}
+            "params": {
+              "x": 14,
+              "z": 14,
+              "height": 22,
+              "crown_r": 6.5,
+              "bark_role": "birch_bark",
+              "leaf_role": "foliage"
+            }
+          }
+        ]
+      },
+      "barter_ring": {
+        "role": "market",
+        "name": "Barter Ring",
+        "blurb": "A ring of lashed birch posts capped with bone, hide awnings between them and an ochre-marked trading stone at its heart.",
+        "lot_size": [
+          96,
+          48,
+          96
+        ],
+        "ops": [
+          {
+            "op": "ground_pad",
+            "params": {
+              "sx": 96,
+              "sz": 96,
+              "cleared_radius": 40.0,
+              "turf_role": "ground",
+              "path_role": "soil"
+            }
+          },
+          {
+            "op": "post_ring",
+            "params": {
+              "cx": 48,
+              "cz": 48,
+              "radius": 30,
+              "count": 10,
+              "height": 30
+            }
           }
         ]
       }
-    }
+    },
+    "data_ops": "structures/ops.json"
   },
   "dialogue": {
     "format": "realm-theme-dialogue/1",
@@ -484,33 +650,277 @@
     "format": "realm-theme-palettes/1",
     "theme": "prehistoric",
     "groups": {
-      "ground": {"hex": ["#7c8642", "#6e7a3a", "#8a924c", "#747e3e"], "sway": 0.0, "glow": false, "surface": 10.0},
-      "soil": {"hex": ["#8e6844", "#7e5a38", "#9a744e", "#725232"], "sway": 0.0, "glow": false, "surface": 6.0},
-      "moss": {"hex": ["#566c30", "#647a38"], "sway": 0.0, "glow": false, "surface": 10.0},
-      "stone_primary": {"hex": ["#b49e7e", "#a48e6e", "#c2ac8a", "#9c8768"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "stone_dark": {"hex": ["#786854", "#6b5c4a", "#86755e"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "flint": {"hex": ["#343438", "#434244", "#27272a", "#525050"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "obsidian_glass": {"hex": ["#1c1b22", "#2a2834", "#3b384a"], "sway": 0.0, "glow": false, "surface": 5.0},
-      "hearth_stone": {"hex": ["#5e564e", "#6c635a", "#504942"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "wood_primary": {"hex": ["#8c6238", "#7c5630", "#9c6e42"], "sway": 0.0, "glow": false, "surface": 3.0},
-      "wood_dark": {"hex": ["#4c3420", "#3e2a18", "#583d26"], "sway": 0.0, "glow": false, "surface": 3.0},
-      "birch_bark": {"hex": ["#d6cbb6", "#c6ba9f", "#dfd6c4", "#5c5042"], "sway": 0.0, "glow": false, "surface": 3.0},
-      "hide_tanned": {"hex": ["#b87d46", "#a86e3b", "#c68b52", "#9c6434"], "sway": 0.0, "glow": false, "surface": 7.0},
-      "hide_dark": {"hex": ["#744828", "#643c20", "#82522e"], "sway": 0.0, "glow": false, "surface": 7.0},
-      "lashing": {"hex": ["#d2b886", "#c2a674"], "sway": 0.0, "glow": false, "surface": 7.0},
-      "fur_pelt": {"hex": ["#5a402c", "#4c3524", "#6c4e36", "#7a5a40"], "sway": 0.0, "glow": false, "surface": 7.0},
-      "bone_ivory": {"hex": ["#ece3cf", "#ded4be", "#f4edd9", "#d4c8ae"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "jerky_meat": {"hex": ["#7a261c", "#8e3022", "#681e16"], "sway": 0.0, "glow": false, "surface": 8.0},
-      "cover_primary": {"hex": ["#b87d46", "#a86e3b"], "sway": 0.0, "glow": false, "surface": 7.0},
-      "cover_secondary": {"hex": ["#744828", "#643c20"], "sway": 0.0, "glow": false, "surface": 7.0},
-      "accent": {"hex": ["#b83820", "#cc4428"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "foliage": {"hex": ["#5e7a2e", "#6e8c36", "#4e6a24", "#989e3c"], "sway": 0.0, "glow": false, "surface": 1.0},
-      "ash": {"hex": ["#46423e", "#56514c"], "sway": 0.0, "glow": false, "surface": 6.0},
-      "ember": {"hex": ["#ff8c28", "#ffae3c", "#ff5c18", "#ffd464"], "sway": 0.0, "glow": true, "surface": 0.0},
-      "pigment_ochre": {"hex": ["#b8321a", "#c83c20", "#a42a16"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "pigment_yellow": {"hex": ["#d69a28", "#e2a834"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "pigment_charcoal": {"hex": ["#1c1918", "#262220"], "sway": 0.0, "glow": false, "surface": 2.0},
-      "pigment_chalk": {"hex": ["#f2ecdf", "#e6dfd0"], "sway": 0.0, "glow": false, "surface": 2.0}
+      "ground": {
+        "hex": [
+          "#7c8642",
+          "#6e7a3a",
+          "#8a924c",
+          "#747e3e"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 10.0
+      },
+      "soil": {
+        "hex": [
+          "#8e6844",
+          "#7e5a38",
+          "#9a744e",
+          "#725232"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 6.0
+      },
+      "moss": {
+        "hex": [
+          "#566c30",
+          "#647a38"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 10.0
+      },
+      "stone_primary": {
+        "hex": [
+          "#b49e7e",
+          "#a48e6e",
+          "#c2ac8a",
+          "#9c8768"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "stone_dark": {
+        "hex": [
+          "#786854",
+          "#6b5c4a",
+          "#86755e"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "flint": {
+        "hex": [
+          "#343438",
+          "#434244",
+          "#27272a",
+          "#525050"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "obsidian_glass": {
+        "hex": [
+          "#1c1b22",
+          "#2a2834",
+          "#3b384a"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 5.0
+      },
+      "hearth_stone": {
+        "hex": [
+          "#5e564e",
+          "#6c635a",
+          "#504942"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "wood_primary": {
+        "hex": [
+          "#8c6238",
+          "#7c5630",
+          "#9c6e42"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 3.0
+      },
+      "wood_dark": {
+        "hex": [
+          "#4c3420",
+          "#3e2a18",
+          "#583d26"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 3.0
+      },
+      "birch_bark": {
+        "hex": [
+          "#d6cbb6",
+          "#c6ba9f",
+          "#dfd6c4",
+          "#5c5042"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 3.0
+      },
+      "hide_tanned": {
+        "hex": [
+          "#b87d46",
+          "#a86e3b",
+          "#c68b52",
+          "#9c6434"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "hide_dark": {
+        "hex": [
+          "#744828",
+          "#643c20",
+          "#82522e"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "lashing": {
+        "hex": [
+          "#d2b886",
+          "#c2a674"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "fur_pelt": {
+        "hex": [
+          "#5a402c",
+          "#4c3524",
+          "#6c4e36",
+          "#7a5a40"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "bone_ivory": {
+        "hex": [
+          "#ece3cf",
+          "#ded4be",
+          "#f4edd9",
+          "#d4c8ae"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "jerky_meat": {
+        "hex": [
+          "#7a261c",
+          "#8e3022",
+          "#681e16"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 8.0
+      },
+      "cover_primary": {
+        "hex": [
+          "#b87d46",
+          "#a86e3b"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "cover_secondary": {
+        "hex": [
+          "#744828",
+          "#643c20"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 7.0
+      },
+      "accent": {
+        "hex": [
+          "#b83820",
+          "#cc4428"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "foliage": {
+        "hex": [
+          "#5e7a2e",
+          "#6e8c36",
+          "#4e6a24",
+          "#989e3c"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 1.0
+      },
+      "ash": {
+        "hex": [
+          "#46423e",
+          "#56514c"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 6.0
+      },
+      "ember": {
+        "hex": [
+          "#ff8c28",
+          "#ffae3c",
+          "#ff5c18",
+          "#ffd464"
+        ],
+        "sway": 0.0,
+        "glow": true,
+        "surface": 0.0
+      },
+      "pigment_ochre": {
+        "hex": [
+          "#b8321a",
+          "#c83c20",
+          "#a42a16"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "pigment_yellow": {
+        "hex": [
+          "#d69a28",
+          "#e2a834"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "pigment_charcoal": {
+        "hex": [
+          "#1c1918",
+          "#262220"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      },
+      "pigment_chalk": {
+        "hex": [
+          "#f2ecdf",
+          "#e6dfd0"
+        ],
+        "sway": 0.0,
+        "glow": false,
+        "surface": 2.0
+      }
     }
   },
   "forbidden_fantasy_terms": [
@@ -540,5 +950,6 @@
     "elf",
     "mage",
     "wizard"
-  ]
+  ],
+  "description": "Bone, hide and fire at the dawn of the clans. Nothing is bought: everything is bartered."
 }

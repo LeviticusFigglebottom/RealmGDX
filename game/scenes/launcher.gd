@@ -104,7 +104,7 @@ const ALL_WORLD_SCENES: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_INN, 
 var input_binder: InputBinder = null
 var prefs_store: ClientPrefsStore = null
 var theme_registry: ThemeRegistry = null
-var active_theme_id: String = "fantasy"
+var active_theme_id: String = ThemeData.DEFAULT_ID
 var menu_node: MainMenu = null
 var active_world: Node = null
 var active_scene_id: String = ""
@@ -1105,7 +1105,8 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 
 	var saved_theme := String(hdr.get("theme_id", "")).strip_edges().to_lower()
 	var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
-	if (saved_theme == "" or saved_theme == "fantasy") and chunks_by_tag.has("TRVL"):
+	# An empty header theme, or the default one (older saves wrote the default there), defers to TRVL's own record.
+	if (saved_theme == "" or saved_theme == ThemeData.DEFAULT_ID) and chunks_by_tag.has("TRVL"):
 		var trvl_secs: Dictionary = (chunks_by_tag["TRVL"] as Dictionary).get("decoded_sections", {})
 		var sh_key := str(SaveGame.SHARED_SECTION)
 		if trvl_secs.has(sh_key) and trvl_secs[sh_key] is Dictionary:
@@ -1115,7 +1116,7 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 				if trvl_theme != "":
 					saved_theme = trvl_theme
 	if saved_theme == "":
-		saved_theme = "fantasy"
+		saved_theme = ThemeData.DEFAULT_ID
 
 	world_load_requested.emit(save_path, hdr, route)
 	var session_cfg := {
@@ -1141,7 +1142,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	var cfg := session_config.duplicate(true)
 	var req_theme := String(cfg.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if req_theme == "":
-		req_theme = "fantasy"
+		req_theme = ThemeData.DEFAULT_ID
 	if theme_registry != null and theme_registry.has_pack(req_theme):
 		theme_registry.switch_theme(req_theme)
 		active_theme_id = req_theme
@@ -1291,7 +1292,7 @@ func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
 		eff_slot = slot
 	var eff_theme := String(opts.get("theme_id", active_theme_id)).strip_edges().to_lower()
 	if eff_theme == "":
-		eff_theme = active_theme_id if active_theme_id != "" else "fantasy"
+		eff_theme = active_theme_id if active_theme_id != "" else ThemeData.DEFAULT_ID
 
 	var from_scene := active_scene_id
 	var was_muted := AudioServer.is_bus_mute(0)

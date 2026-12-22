@@ -69,7 +69,7 @@ const RealmArtisansModelT := preload("res://ui/models/realm_artisans_model.gd")
 const RealmAgrarianModelT := preload("res://ui/models/realm_agrarian_model.gd")
 const RealmCourtSpectacleModelT := preload("res://ui/models/realm_court_spectacle_model.gd")
 
-const PREHISTORIC_STUB_DIR := "res://themes/tests/fixtures/prehistoric"
+const PREHISTORIC_STUB_DIR := "themes/prehistoric"   # the shipped theme folder data/themes/prehistoric (DataRoot-relative)
 
 const PLAYER_VISIBLE_FIELDS: PackedStringArray = [
 	"title",

@@ -1,8 +1,0 @@
-{
- "format": "realm-theme-furnish/1",
- "theme": "prehistoric",
- "doc": "Test-only stub of a second theme (game/themes/tests/test_theme_data.gd): proves theme-data callers change output with no code edit. Not a playable pack.",
- "types": {
-  "pit_dwelling": "cottage_living"
- }
-}

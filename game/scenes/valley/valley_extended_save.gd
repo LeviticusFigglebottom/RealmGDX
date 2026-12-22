@@ -47,6 +47,7 @@ static func register(session: Object) -> Dictionary:
 	g.register_subsystem(SUB_GATH, gath)
 	g.register_subsystem(SUB_LAIR, lair)
 	g.register_subsystem(SUB_EXT_PLYR, eplyr)
+	ThemeSitesLedger.of(session)   # B5: PLYR `theme_sites`, the goods each slot carries at the theme's places
 	return {
 		"voxd": voxd,
 		"rsch": rsch,

@@ -458,8 +458,6 @@ func load_all(base_data_dir := "", theme_name := "") -> bool:
 	loaded = false
 	var root_dir := base_data_dir if base_data_dir != "" else _DataRoot.dir()
 	var qdir := root_dir.path_join("quests")
-	var tdir := root_dir.path_join(_ThemeData.resolve_rel("quests", root_dir) if theme_name == "" \
-		else _ThemeData.rel("quests", theme_name))
 
 	var sit_raw := _load_json(qdir.path_join("situation_kinds.json"))
 	var st_raw := _load_json(qdir.path_join("story_templates.json"))
@@ -473,10 +471,10 @@ func load_all(base_data_dir := "", theme_name := "") -> bool:
 	director_rules = _load_json(qdir.path_join("director.json"))
 	var schema_raw := _load_json(root_dir.path_join("config").path_join("schema.json"))
 
-	text_kinds = _load_json(tdir.path_join("text_kinds.json"))
-	nouns = _load_json(tdir.path_join("nouns.json"))
-	var tt_raw := _load_json(tdir.path_join("text_templates.json"))
-	var tc_raw := _load_json(tdir.path_join("text_consequences.json"))
+	text_kinds = _theme_quest_doc(root_dir, theme_name, "text_kinds.json")
+	nouns = _theme_quest_doc(root_dir, theme_name, "nouns.json")
+	var tt_raw := _theme_quest_doc(root_dir, theme_name, "text_templates.json")
+	var tc_raw := _theme_quest_doc(root_dir, theme_name, "text_consequences.json")
 
 	situation_kinds.clear()
 	situation_kind_order.clear()
@@ -998,3 +996,13 @@ static func _scan_surface_field(field_name: String, text: String, token_leaks: A
 	var dleaks := find_dev_doc_leaks(text)
 	for dl: String in dleaks:
 		doc_leaks.append("%s:%s" % [field_name, dl])
+
+
+## One theme quest document, resolved per file (ThemeData): the active theme's copy when it ships one (merged onto
+## the default theme's when it is an `over_default` layer), else the default theme's. `theme_name` reads that theme.
+func _theme_quest_doc(root_dir: String, theme_name: String, file: String) -> Dictionary:
+	var sub := "quests/" + file
+	if theme_name != "":
+		return _load_json(root_dir.path_join(_ThemeData.rel(sub, theme_name)))
+	var doc: Variant = _ThemeData.over_default(_load_json(root_dir.path_join(_ThemeData.resolve_rel(sub, root_dir))), sub, root_dir)
+	return doc if doc is Dictionary else {}

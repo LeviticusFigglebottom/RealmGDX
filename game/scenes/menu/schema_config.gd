@@ -24,7 +24,7 @@ const MAX_PREVIEW_YEARS := 200
 const MAX_SAFE_INT_FLOAT := 9007199254740991.0  # 2^53 - 1 exact integer range in IEEE-754 double
 
 var schema_version: int = 0
-var theme_id: String = "fantasy"
+var theme_id: String = ThemeData.DEFAULT_ID
 var schema_path: String = ""
 var presets_dir: String = ""
 
@@ -108,7 +108,7 @@ func _load_schema(path: String) -> Dictionary:
 		return {"ok": false, "error": "schema missing knobs[]"}
 
 	schema_version = int(root.get("schema_version", 0))
-	theme_id = String(root.get("theme", "fantasy"))
+	theme_id = String(root.get("theme", ThemeData.DEFAULT_ID))
 	var raw_tiers: Variant = root.get("tiers", {})
 	if not (raw_tiers is Dictionary):
 		return {"ok": false, "error": "schema tiers must be JSON object"}

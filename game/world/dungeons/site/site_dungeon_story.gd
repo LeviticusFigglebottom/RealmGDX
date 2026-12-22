@@ -14,9 +14,10 @@ extends RefCounted
 ## `near` (optional everywhere): {name, id | settlement | settlement_id, culture} of the nearest settlement, as
 ## SiteDungeonRoster gives it (`near_by_site_id`).
 
-const TEXT_REL := "themes/fantasy/dungeons/site_text.json"
-const SPECIES_REL := "themes/fantasy/monsters/species.json"
-const CULTURE_REL := "themes/fantasy/cultures/%s.json"
+## In the active theme (ThemeData; the default theme's copy when it ships none).
+const TEXT_SUB := "dungeons/site_text.json"
+const SPECIES_SUB := "monsters/species.json"
+const CULTURE_SUB := "cultures/%s.json"
 
 ## Journal stages: the reason's own lines, then the deed lines (by the kind's tone).
 const STAGES := ["open", "done"]
@@ -59,6 +60,16 @@ const _HISTORY_MARK_DEEP_HOOKS := {
 static var _text_cache: Dictionary = {}
 static var _species_cache: Dictionary = {}
 static var _culture_cache: Dictionary = {}
+static var _cache_theme := ""
+
+
+## The caches follow the active theme: a theme change empties them.
+static func _follow_theme() -> void:
+	if _cache_theme != ThemeData.active_id():
+		_cache_theme = ThemeData.active_id()
+		_text_cache = {}
+		_species_cache = {}
+		_culture_cache = {}
 static var _token_re: RegEx = null
 
 var knob_content_history_marks: float = 1.0
@@ -180,8 +191,9 @@ static func text(rel := "") -> Dictionary:
 	if rel != "":
 		var v2: Variant = DataRoot.load_json(rel)
 		return v2 if v2 is Dictionary else {}
+	_follow_theme()
 	if _text_cache.is_empty():
-		var v: Variant = DataRoot.load_json(TEXT_REL)
+		var v: Variant = ThemeData.load_json(TEXT_SUB)
 		_text_cache = v if v is Dictionary else {}
 	return _text_cache
 
@@ -727,16 +739,18 @@ static func _culture_word(culture: String, field: String) -> String:
 static func _culture_display(culture: String) -> Dictionary:
 	if culture == "" or not culture.is_valid_identifier():
 		return {}
+	_follow_theme()
 	if not _culture_cache.has(culture):
-		var v: Variant = DataRoot.load_json(CULTURE_REL % culture)
+		var v: Variant = ThemeData.load_json(CULTURE_SUB % culture)
 		_culture_cache[culture] = ((v as Dictionary).get("display", {}) as Dictionary) if v is Dictionary and (v as Dictionary).get("display") is Dictionary else {}
 	return _culture_cache[culture]
 
 
 ## The boss's species name, lower case for use inside a sentence ("hill troll").
 static func _boss_word(plan: Dictionary) -> String:
+	_follow_theme()
 	if _species_cache.is_empty():
-		var v: Variant = DataRoot.load_json(SPECIES_REL)
+		var v: Variant = ThemeData.load_json(SPECIES_SUB)
 		_species_cache = (v as Dictionary).get("species", {}) if v is Dictionary and (v as Dictionary).get("species") is Dictionary else {"_": {}}
 	var packs: Array = (plan.get("occupants") as Dictionary).get("packs", []) if plan.get("occupants") is Dictionary else []
 	for pk: Variant in packs:

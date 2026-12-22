@@ -1,0 +1,8 @@
+{
+ "format": "realm-theme-furnish/1",
+ "theme": "prehistoric",
+ "doc": "The prehistoric theme's structures/furnish_archetypes.json (data/themes/prehistoric/, read through ThemeData; promoted from the second-theme test fixture, B5). Files this theme does not ship come from the default theme.",
+ "types": {
+  "pit_dwelling": "cottage_living"
+ }
+}

@@ -10,7 +10,7 @@ const QuestCatalogT := preload("res://quests/m5_quest_catalog.gd")
 const QuestNamesT := preload("res://quests/quest_names.gd")
 const HamletThemeT := preload("res://world/hamlet/hamlet_theme.gd")
 ## A test-only stub of a second theme: a few theme documents laid out like data/themes/prehistoric/.
-const STUB_DIR := "res://themes/tests/fixtures/prehistoric"
+const STUB_DIR := "themes/prehistoric"   # the shipped theme folder data/themes/prehistoric (DataRoot-relative)
 
 var _fails := 0
 var _checks := 0
@@ -65,8 +65,10 @@ func _init() -> void:
 	_check(ThemeData.active_id() == "prehistoric", "session theme_id setter sets ThemeData")
 	_check(ThemeData.rel("monsters/tribes.json") == "themes/prehistoric/monsters/tribes.json", "rel() follows the active theme")
 
-	# A pack without the file falls back to the default theme's copy (no data/themes/prehistoric/ yet).
-	var has_pre := DirAccess.dir_exists_absolute(DataRoot.path("themes/prehistoric/structures"))
+	# A theme without the file falls back to the default theme's copy. Asked of a theme id with no folder at all
+	# (data/themes/prehistoric/ ships its own quests now, so it is no longer the "missing pack").
+	gs.theme_id = "zz_folderless"
+	var has_pre := DirAccess.dir_exists_absolute(DataRoot.path("themes/zz_folderless"))
 	if not has_pre:
 		_check(ThemeData.resolve_rel("structures/heraldry.json") == "themes/fantasy/structures/heraldry.json",
 			"resolve_rel() falls back to fantasy for a missing file")
@@ -85,7 +87,7 @@ func _init() -> void:
 		var c_fan := QuestCatalogT.new()
 		c_fan.load_all()
 		_check(not c_fan.nouns.is_empty(), "M5QuestCatalog.load_all() reads the active theme's quests")
-		gs.theme_id = "prehistoric"
+		gs.theme_id = "zz_folderless"
 		var her_cat_p := HeraldryGenerator.read_heraldry_catalog()
 		gs.theme_id = "fantasy"
 		var her_cat_f := HeraldryGenerator.read_heraldry_catalog()
@@ -154,7 +156,7 @@ func _snapshot() -> Dictionary:
 
 
 func _second_theme_stub(gs: GameSession) -> void:
-	_check(DirAccess.dir_exists_absolute(STUB_DIR), "second-theme stub fixture exists")
+	_check(DirAccess.dir_exists_absolute(DataRoot.path(STUB_DIR)), "second-theme folder data/themes/prehistoric exists")
 	var fan := _snapshot()
 	var fan_words := _fantasy_words(_moved_table_output())
 	var distinct := {}

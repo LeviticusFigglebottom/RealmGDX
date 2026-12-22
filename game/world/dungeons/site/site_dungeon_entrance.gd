@@ -15,7 +15,7 @@ extends RefCounted
 ## world y = terrain_height - ground_y / 16. `door_pos` stands on the floor in front of the dark way down, and
 ## `trigger_box` (inclusive voxel box) covers the dark end: stepping into it goes down to level 0.
 
-const DATA_REL := "themes/fantasy/dungeons/entrances.json"
+const DATA_SUB := "dungeons/entrances.json"   # in the active theme (ThemeData; the default theme's when it has none)
 const RISE := 4
 const GOING := 6
 const CLEAR_W := 20
@@ -23,6 +23,7 @@ const CLEAR_H := 40
 const K_ENTRANCE := 0xE471
 
 static var _data: Dictionary = {}
+static var _data_theme := ""
 static var _cultures: Dictionary = {}
 static var _lock := Mutex.new()
 
@@ -30,9 +31,10 @@ static var _lock := Mutex.new()
 ## The entrance recipes (entrances.json), loaded once.
 static func data() -> Dictionary:
 	_lock.lock()
-	if _data.is_empty():
-		var v: Variant = DataRoot.load_json(DATA_REL)
+	if _data.is_empty() or _data_theme != ThemeData.active_id():
+		var v: Variant = ThemeData.load_json(DATA_SUB)
 		_data = v if v is Dictionary else {}
+		_data_theme = ThemeData.active_id()
 	var d := _data
 	_lock.unlock()
 	return d

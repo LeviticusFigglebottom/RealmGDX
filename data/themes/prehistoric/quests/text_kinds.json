@@ -1,0 +1,97 @@
+{
+  "format": "realm-theme-quest-text",
+  "schema_version": 1,
+  "theme": "prehistoric",
+  "layer": "over_default",
+  "doc": "Prehistoric player-facing text for the six M4 quest kinds and the giver's stances, an over_default layer (ThemeData.over_default): what is named here replaces the default theme's text, the rest (rumours, barks, proclamations, the journal frame) is the default theme's until this theme writes it. Symbols as in the default theme's file.",
+  "stances": {
+    "guarded": ["Not here. The fire has ears.", "Ask the elders. I said nothing."],
+    "calm_ask": ["Sit by the fire a moment. There is a thing that wants doing.", "You have a hunter's hands. Will you hear me?"],
+    "pleading": ["Please. I have asked every hearth.", "I will give what I have, I swear it on the bones."],
+    "desperate": ["Take this, it was my mother's. Only help us.", "I will owe you a winter. Anything, after."],
+    "angry": ["Again! They did it AGAIN!", "If no one else will, I will go up there myself with a spear."],
+    "bitter_or_grieving": ["You said you would come.", "It is done now. Leave it."]
+  },
+  "quest_kinds": {
+    "relieve_shortage": {
+      "title": ["Bare Racks at #place#", "Before First Frost at #place#", "A Hungry Moon"],
+      "objective": "Fill #place#'s racks with #good# again, #cart_count# #cart#s' worth.",
+      "offer": {
+        "duty": ["The racks are bare and the herds are moons away. Find us #good#, from any clan."],
+        "worry": ["I cannot trade what I have not got. Bring #good# here and I will give hides and more."],
+        "mercy": ["The little ones cry at the cold hearth. If you can do anything, do it."],
+        "plea": ["We ate the seed-nuts last moon. Please."]
+      },
+      "approaches": {
+        "deliver": "Barter for #good# where it is plenty and carry it here.",
+        "expose": "Someone is hiding a full cache. Find it.",
+        "fight": "Clear the trail so the runners come back.",
+        "pay": "Give hides to a neighbour clan for a sledge of food."
+      },
+      "thanks": ["The racks are hung again. You did that.", "My sister smoked you this fish. Do not argue."],
+      "moot": ["The chief's hunters came back heavy this morning. Late for some, but they came.", "Runners from the river clan traded the lot. We are fed."]
+    },
+    "clear_threat": {
+      "title": ["Fires on the Ridge", "The Game Trail", "#occupant# at #site#"],
+      "objective": "Drive #occupant# from #site#.",
+      "offer": {
+        "duty": ["#occupant# are at #site#. The hunters will not go past the stones."],
+        "worry": ["Two hides gone from the drying racks, and tracks as wide as my hand."],
+        "plea": ["My boy went to check the snares near #site#. He came back white and would not speak."]
+      },
+      "approaches": {
+        "fight": "Take spears to #site#.",
+        "pay": "Leave a gift at #site# and hope it is enough.",
+        "persuade": "Speak with them, if they speak."
+      },
+      "thanks": ["The trail is quiet. The children can go to the berry slopes again."],
+      "moot": ["The chief's spears went up to #site# at dawn. It is over.", "#occupant# moved on. Nobody knows why, and nobody is asking."]
+    },
+    "recover_caravan": {
+      "title": ["Overdue from #origin#", "The #giver# Sledges", "Tracks in the Snow"],
+      "objective": "Get #giver#'s load of #good# to #goal#, or learn what became of it.",
+      "offer": {
+        "worry": ["Four sledges of #good#, three runners, one of them my sister's son. Four sleeps late."],
+        "plea": ["My man runs for #giver#. He is never late."],
+        "duty": ["That #good# was for the clan's winter. Find it."]
+      },
+      "approaches": {
+        "fight": "Take it back from whoever has it.",
+        "pay": "If they want a gift for it, give what is fair.",
+        "deliver": "If it is only stuck, get it moving.",
+        "inform": "At least learn what happened to the runners."
+      },
+      "moot_clock_lines": {
+        "simmer": "A mark on the speaking stone: #giver#'s gift stands until the #due_day#.",
+        "boil": "#good# is dear again. #giver# paces by the barter ring.",
+        "crisis": "#giver# has asked #rival#. You see them run out along the north trail.",
+        "rival_success": "#rival# drags the sledges in. #giver# hangs a string of beads on their neck by the fire."
+      },
+      "thanks": ["Every bundle counted! Well. Nearly every bundle."],
+      "moot": ["#rival# found them stuck at the ford. Took the gift, too.", "The sledges just came in. A broken runner, nothing more."]
+    },
+    "end_feud": {
+      "title": ["The Boundary Stake", "Bad Blood at #place#", "Two Hearths"]
+    },
+    "settle_debt": {
+      "title": ["What #subject# Owes", "The Tally Stick", "Debts and Bride-Gifts"]
+    },
+    "find_missing": {
+      "title": ["The Empty Furs", "Have You Seen #subject#?", "Torches in the Wood"],
+      "objective": "Find #subject#, or learn the truth and bring it home.",
+      "offer": {
+        "plea": ["#subject# went to the far snares three sleeps ago and never came back.", "I keep the fire high at night. Three nights now. The wood is nearly gone, and so am I."],
+        "worry": ["My best tracker, gone. That is not like #subject#.", "#subject#'s dog came home alone, muddy to the ears. Now the dog will not eat either."],
+        "duty": ["The chief's child is missing. Quietly, please.", "The family will give for news, good or bad. Bring it quietly either way."]
+      },
+      "approaches": {
+        "rescue": "Bring them home, whatever it takes.",
+        "pay": "If someone holds them, give what they ask.",
+        "inform": "Even if it is bad news, bring it.",
+        "persuade": "If they left on their own, talk to them."
+      },
+      "thanks": ["Lay out one more fur by the fire. Just one more.", "We had already built the cairn. The children are playing on it now."],
+      "moot": ["The hunters found #subject# at the old flint pit, leg broken but alive.", "#subject# walked in at the evening meal as if nothing had happened."]
+    }
+  }
+}
