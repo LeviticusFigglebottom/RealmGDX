@@ -38,6 +38,9 @@ signal site_removed(site: ValleyMatterSite)
 signal ladder_changed(rung_id: String, info: Dictionary)
 signal composed_cast_executed(player_slot: int, result: Dictionary)
 signal rune_triggered(event: Dictionary)
+## A composed spell left the hand (whether or not it fell on a matter site): what the view and the sound follow.
+signal form_cast(player_slot: int, school: String, form: String, origin: Vector3, point: Vector3, result: Dictionary)
+signal ward_turned(ward_id: int, world_point: Vector3, result: Dictionary)
 
 const _JourneyKnobs := preload("res://core/journey_knobs.gd")
 const _M9Bridge := preload("res://magic/valley_m9_spell_bridge.gd")
@@ -209,7 +212,10 @@ func evaluate_ward(world_point: Vector3, incoming_substance: String, raw_damage:
 	var site := site_near(world_point)
 	if site == null:
 		return {"ok": true, "warded": false, "final_damage": raw_damage}
-	return m9_bridge.evaluate_ward_mitigation(site.site_id, site.to_local(world_point), incoming_substance, raw_damage)
+	var res := m9_bridge.evaluate_ward_mitigation(site.site_id, site.to_local(world_point), incoming_substance, raw_damage)
+	if bool(res.get("warded", false)):
+		ward_turned.emit(int(res.ward_id), world_point, res)
+	return res
 
 
 func export_m9_state() -> Dictionary:
@@ -613,6 +619,7 @@ func cast_composed(
 	if site == null:
 		out["ok"] = true
 		out["why"] = "still waking" if not _pending.is_empty() else "no matter here"
+		form_cast.emit(player_slot, sub, form, world_origin, world_point, out)
 		cast_submitted.emit(player_slot, out)
 		return out
 	var n := int(_seq.get(player_slot, 0)) + 1
@@ -641,6 +648,7 @@ func cast_composed(
 	if ex_ok:
 		out["exec"] = _last_composed_exec.duplicate(true)
 		composed_cast_executed.emit(player_slot, _last_composed_exec.duplicate(true))
+		form_cast.emit(player_slot, sub, form, world_origin, world_point, out)
 	cast_submitted.emit(player_slot, out)
 	return out
 
@@ -1129,6 +1137,8 @@ func _add_view(site: ValleyMatterSite, magic: MagicSystem, meshes: Dictionary = 
 	var parent: Node = view_parent if view_parent != null else self
 	parent.add_child(holder)
 	holder.transform = site.xf
+	if not plan_sites.is_empty():
+		holder.position.y -= 0.014       # its strip of ground lies level with the valley's: a hair under, or the two flicker
 	if async_step:
 		var av := ValleyMatterView.new()
 		holder.add_child(av)

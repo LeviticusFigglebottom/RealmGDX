@@ -97,18 +97,6 @@ func _load_dialogue_dir(theme: String) -> void:
 			lexicon = d if lexicon.is_empty() else ThemeData.merge_over(lexicon, d)
 			continue
 		_add_symbols((d as Dictionary).get("symbols", {}), appends)
-	# A theme pack that ships its own grammar beside its manifest (game/themes/<theme>/data/dialogue: the prehistoric
-	# pack's town talk) adds its symbols over the data folder's.
-	var pack_dir := "res://themes/%s/data/dialogue" % theme
-	if DirAccess.dir_exists_absolute(pack_dir):
-		var pfiles := Array(DirAccess.get_files_at(pack_dir))
-		pfiles.sort()
-		for f: String in pfiles:
-			if not f.ends_with(".json"):
-				continue
-			var pd: Variant = DataRoot.load_json(pack_dir.path_join(f))
-			if pd is Dictionary:
-				_add_symbols((pd as Dictionary).get("symbols", {}), appends)
 	# "+name": fragments another file adds to a symbol it does not own (town.json adds rumour.body lines for the
 	# Chronicle's town news), so the owner's file stays as it is.
 	for pair: Array in appends:

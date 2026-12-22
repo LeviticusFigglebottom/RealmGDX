@@ -242,11 +242,12 @@ static func _fantasy_hits(doc: Dictionary, terms: Array) -> Array:
 
 
 func _tt04(u: Object) -> void:
-	var pre: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://themes/prehistoric/data/prehistoric_theme.json"))
+	# Cloud Z: the prehistoric theme is one data theme (data/themes/prehistoric, B5); its town talk moved there.
+	var pre: Dictionary = DataRoot.load_json("themes/prehistoric/theme.json")
 	var terms: Array = (pre.get("forbidden_fantasy_terms", []) as Array).duplicate()
 	terms.append_array(["fantasy", "cottage", "market town", "penny", "pennies", "crowns", "reeve", "bailiff", "monarchy",
 		"belfry", "nave", "lantern", "chimney", "parish", "guild", "guildhall"])
-	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://themes/prehistoric/data/dialogue/town.json"))
+	var doc: Dictionary = DataRoot.load_json("themes/prehistoric/dialogue/town.json")
 	var hits := _fantasy_hits(doc, terms)
 	u.check(hits.is_empty(), "TT04 the prehistoric town lines hold no fantasy term (%d terms)" % terms.size(), hits)
 	var planted := doc.duplicate(true)

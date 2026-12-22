@@ -69,12 +69,13 @@ apart (30); boat post and ferry landing (37); two justice spots ~12 m apart (31,
     Source: `docs/cloud/x/companions.md` 1.
 12. **Drill-master prompt and card** (X). ~(43.5, 17.4), 3.6 m toward the smithy from the tilting pell (47.1, 17.6):
     `[E] Ask the drill-master for a lesson`, the six lessons; blade lesson (120): "A Hard Hour" then toast; second
-    try: "No Pay, No Lesson". No body stands there (follow-up). **KEYGATE:** at the war band's muster post (yard) the
-    drill-master is picked if nearer. Source: `docs/cloud/x/skills.md` 3.
+    try: "No Pay, No Lesson". No body stands there (follow-up). The war band's muster no longer shares this ground:
+    since Z it stands at the training yard's south rail (entry 14). Source: `docs/cloud/x/skills.md` 3.
 13. **Sellswords' camp** (W). NJ "A Land at War", seed 7, 10:00: yard centre + (-9, 0, +7.5) = ~(25.75, 24): tents,
     grey banner, the captain; E: contract card (3 or 7 days); after hiring, the band panel "Contract:" line and the
     company in column. Source: `docs/cloud/w/reach/war.md` 6.
-14. **Muster card wages** (W). At the war band's muster post in the yard: card with Wages/Owed and "Pay the wages
+14. **Muster card wages** (W). At the war band's muster post, the training yard's south rail level with Ser Aldric's
+    post, ~(35.5, 23.6) (moved by Z, INBOX_Z item 6): card with Wages/Owed and "Pay the wages
     you owe"; band panel's first line. Source: war.md 4.
 15. **Couched lance through the yard** (N). Buy a war saddle (Harrow's Stable, entry 41), take an ash spear from the armory
     rack; west of the yard on z = 16 gallop east at the straw man: the lance toast (no swing animation: known). Source:
