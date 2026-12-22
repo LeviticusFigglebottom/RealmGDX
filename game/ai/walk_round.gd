@@ -10,10 +10,12 @@ extends RefCounted
 const BODY_M := 0.38               # a walker's middle never comes nearer to a box than this
 const AHEAD_M := 2.5               # how far on the way is looked at when no goal is known
 const LOOK_S := 0.2                # the way is looked at again this often
+const WARM_US := 60
 const OUT_MPS := 3.0               # somebody caught inside when a thing is put up comes out at this pace
 
 static var on := true                            # tests: false = as it was, straight through
 static var _standing: Dictionary = {}            # body instance id -> [centre, half x, half z, axis x, axis z]
+static var _doors: Dictionary = {}               # body instance id -> the ground before its way in
 static var _version := 0
 static var _town: WeakRef = null                 # the walked town's TownNav, once there is one
 static var _bare: TownNav = null                 # the register alone, where there is no town
@@ -28,15 +30,20 @@ var _goal := Vector2.INF
 # ------------------------------------------------------------------ what stands where
 
 ## `rect`: the footprint in the body's own frame (metres). Called when the body comes into the tree.
-static func stand(b: Node3D, rect: Rect2) -> void:
+## `way_in`: it has one, in the middle of its front (+z): whoever hunts somebody inside goes there (door_of).
+static func stand(b: Node3D, rect: Rect2, way_in := false) -> void:
 	var xf := b.global_transform
 	var c := xf * Vector3(rect.get_center().x, 0.0, rect.get_center().y)
 	_standing[b.get_instance_id()] = [Vector2(c.x, c.z), rect.size.x * 0.5, rect.size.y * 0.5,
 		Vector2(xf.basis.x.x, xf.basis.x.z), Vector2(xf.basis.z.x, xf.basis.z.z)]
+	if way_in:
+		var m := xf * Vector3(0.0, 0.0, rect.end.y + TownNav.INFLATE_M + 0.02)
+		_doors[b.get_instance_id()] = Vector2(m.x, m.z)
 	_version += 1
 
 
 static func gone(id: int) -> void:
+	_doors.erase(id)
 	if _standing.erase(id):
 		_version += 1
 
@@ -45,27 +52,43 @@ static func town(nav: TownNav) -> void:
 	_town = weakref(nav)
 
 
-## The route finder that knows houses and props alike.
+## The route finder that knows houses and props alike. Its corners are asked a little at a time (AiDirector each frame,
+## and here); until all are, the props alone: a wall one cannot yet find a way round must not stop anybody.
 static func nav() -> TownNav:
 	var n: TownNav = _town.get_ref() as TownNav if _town != null else null
-	if n == null:
-		if _bare == null:
-			_bare = TownNav.new()
-		n = _bare
-	sync(n)
-	return n
+	if n != null:
+		sync(n)
+		if n.is_warm() or not n.warm(WARM_US):
+			return n
+	if _bare == null:
+		_bare = TownNav.new()
+	sync(_bare)
+	return _bare
 
 
 ## Gives `n` the register as it is now. True when that changed something.
 static func sync(n: TownNav) -> bool:
 	var id := n.get_instance_id()
-	if int(_seen.get(id, 0)) == _version:
+	var v := _version if on else -1
+	if int(_seen.get(id, 0)) == v:
 		return false
 	if _seen.size() > 8:
 		_seen.clear()
-	_seen[id] = _version
-	n.set_props(_standing.values())
+	_seen[id] = v
+	n.set_props(_standing.values() if on else [])
 	return true
+
+
+## The ground before the way in of the tent (or mound) that `p` is inside of, or INF: where a hunter waits for him.
+static func door_of(p: Vector2) -> Vector2:
+	if not on:
+		return Vector2.INF
+	for id: int in _doors:
+		var s: Array = _standing[id]
+		var d := p - (s[0] as Vector2)
+		if absf(d.dot((s[3] as Vector2).normalized())) < float(s[1]) and absf(d.dot((s[4] as Vector2).normalized())) < float(s[2]) + 0.1:
+			return _doors[id]
+	return Vector2.INF
 
 
 ## `p`, or the nearest place clear of whatever stands there: where somebody is told to stand.
@@ -77,6 +100,32 @@ static func outside(p: Vector2) -> Vector2:
 			break
 		p = n.exit_point(i, p)
 	return p
+
+
+## `p`, or a place near it that is clear of what stands there and of `taken` (each further than `apart` off): nobody is
+## sent to where somebody else already stands.
+static func room(p: Vector2, taken: Array[Vector2], apart: float) -> Vector2:
+	var q := outside(p)
+	if q.distance_to(p) < 0.01:
+		return p
+	var best := q
+	for k in 25:
+		var c := q if k == 0 else q + Vector2.from_angle(float(k) * 2.4) * (0.45 * sqrt(float(k)))
+		var free := nav().box_index_at(c, BODY_M) < 0
+		for t: Vector2 in taken:
+			free = free and t.distance_to(c) >= apart
+		if free:
+			best = c
+			break
+	return best
+
+
+## Which way a way in looks (from door_of).
+static func facing_out(door: Vector2) -> Vector2:
+	for id: int in _doors:
+		if (_doors[id] as Vector2).distance_to(door) < 0.01:
+			return ((_standing[id] as Array)[4] as Vector2).normalized()
+	return Vector2(0, 1)
 
 
 static func outside3(p: Vector3) -> Vector3:
@@ -101,13 +150,13 @@ func aim(from: Vector2, goal: Vector2, dt: float) -> Vector2:
 	if not on or _nothing():
 		return goal
 	var n := nav()
-	if n != _bare and not n.is_warm():        # just changed: its corners are asked a little each frame (AiDirector), not all now
-		return goal
 	_wait -= dt
 	if _wait <= 0.0 or (_goal != Vector2.INF and _goal.distance_to(goal) > 1.5):
 		_wait = LOOK_S
 		_goal = goal
-		var to := outside(goal)
+		var to := door_of(goal)
+		if to == Vector2.INF:
+			to = outside(goal)
 		if n.box_index_at(from, BODY_M) < 0 and n.is_clear(from, to) and to.distance_to(goal) < 0.01:
 			path.clear()
 		else:
