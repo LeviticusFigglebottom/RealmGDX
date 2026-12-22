@@ -145,6 +145,7 @@ var matter_last_report: Dictionary = {}
 var landscape_digest: String = ""
 ## WS5b: the granary as the town chunk draws it (burnt / scorched after the arson deed); see valley_granary_mesh.gd.
 var granary_mesh: ValleyGranaryMesh = null
+var town_marks: ValleyTownMarks = null       # the town's burnt houses as TownMarks has them
 
 var _mat: StandardMaterial3D
 var _glow: StandardMaterial3D
@@ -351,6 +352,11 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	granary_mesh = null                       # a new overworld draws the prefab as grown
 	if overworld != null:
 		_granary_mesh().update(self, true)   # WS5b: a load of a valley whose granary burned draws it burnt at once
+		if town_marks != null:
+			town_marks.free()
+		town_marks = ValleyTownMarks.new().setup(self, session, settlement_id)
+		add_child(town_marks)
+		town_marks.step(true)                # and its burnt houses
 
 	_stage("overworld_and_nav_boxes")
 	# Copy populated doors, campfires, fire_sources, shrines & npc_spawns from landscape.

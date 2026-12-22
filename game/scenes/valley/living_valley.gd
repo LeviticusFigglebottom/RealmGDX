@@ -3903,6 +3903,8 @@ func _valley_spells() -> ValleySpellCaster:
 	_spells.ward_turned.connect(func(wid: int, at: Vector3, _res: Dictionary) -> void:
 		var fx := spell_form_vfx()
 		fx.turn_blow(fx.standing_id("ward", wid), at))
+	if world != null and world.town_marks != null:
+		world.town_marks.bind_caster(_spells)
 	if world != null and world.landscape != null and world.landscape.site_plan != null:
 		_spells.plan_sites = world.landscape.site_plan.sites
 		_spells.view_parent = world
