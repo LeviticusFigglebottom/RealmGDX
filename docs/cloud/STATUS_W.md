@@ -35,6 +35,16 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 
 ## Log
 
+### 2026-12-22 15:40 UTC
+INBOX_W 09:55 ET read (AUDIT_2). Order kept: the ledger first. Then, as I read the lead's numbers against AUDIT_2's
+top ten (the numbers do not match one-to-one, so by the words in brackets): bound the luxury run (a glut at the source and a
+road risk the trader can see, ~2x honest work); a decree's card carries its price and the decrees page is paced (first hour);
+the Flagon kitchen takes its time like the forge; W's words (road party "No sign now" for parties never met; muster and
+sellswords prompts that lag and print "[@interact]"); then crime/war leftovers only where W holds the code. Item 1 (war)
+is U's; I answer U's questions on muster and siege. Forge: `b1ee0f82` is merged under `claude/cloud-w-ledger`; I will
+compare it with X's forge in `cloud-z-all` and keep only what X's lacks (W's station: worth vs materials, the buyer's day
+purse), as a small commit, or drop it, and say which here.
+
 ### 2026-12-22 15:30 UTC
 - `test_w_travel_live` 22/22 on `claude/cloud-w-ledger` (`ea8e92d7`). The `encounters` question is settled without Y: with
   the wizard's rate 3.0 the chance is 0.27 a leg and the director did choose (refugees on leg 4, highwaymen on leg 7); the
