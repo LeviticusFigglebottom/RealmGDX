@@ -17,6 +17,12 @@ import gear_grids as gg  # noqa: E402
 
 WEAPONS = {"arming_sword", "bastard_longsword", "falchion", "battle_axe", "great_dane_axe", "flanged_mace",
            "lucerne_warhammer", "ash_spear", "halberd", "rondel_dagger", "recurve_bow", "spell_staff"}
+# 2026-12-21: a model for every row of weapons.json and shields.json that is a thing one holds
+ARMOURY = {"great_sword", "rapier", "chopper", "belt_knife", "stiletto", "sickle", "parrying_dagger", "hatchet", "war_pick", "woodaxe",
+           "club", "flail", "warhammer", "maul", "quarterstaff", "boar_spear", "glaive", "pitchfork", "billhook", "knuckles",
+           "shortbow", "longbow", "crossbow", "sling", "throwing_knife", "javelin", "throwing_axe", "sling_stone", "oil_flask", "casting_net"}
+SHIELDS = {"buckler", "heater_shield", "kite_shield", "round_shield", "tower_shield", "barrel_lid", "plank_door"}
+BOWS = ("recurve_bow", "shortbow", "longbow")
 
 
 @pytest.fixture(scope="module")
@@ -124,7 +130,47 @@ def test_earclip_covers_a_concave_outline():
 # --- the shipped forms ---
 
 def test_all_items_present(data):
-    assert set(data["items"]) == WEAPONS | {"arrow", "quiver", "buckler", "heater_shield", "kite_shield"}
+    assert set(data["items"]) == WEAPONS | ARMOURY | SHIELDS | {"arrow", "bolt", "quiver"}
+
+
+def test_every_row_has_a_model(data):
+    """Only bare and gauntleted fists need none."""
+    def rows(o):
+        if isinstance(o, dict):
+            if str(o.get("id", ""))[:4] in ("wpn.", "shd."):
+                yield o["id"]
+            for v in o.values():
+                yield from rows(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from rows(v)
+    want = set(rows(gg.load_json(gg.WEAPONS))) | set(rows(gg.load_json(gg.SHIELDS)))
+    have = {it.get("data_row") for it in data["items"].values()}
+    assert want - have == {"wpn.unarmed.fists", "wpn.unarmed.gauntlet"}
+
+
+def test_grips_match_the_family_the_stances_were_fitted_to(data):
+    def spread(n):
+        m = data["items"][n]["markers"]
+        return m["GripL"][1] - m["pivot"][1]
+    for new, old in {"great_sword": "bastard_longsword", "woodaxe": "great_dane_axe", "maul": "great_dane_axe", "warhammer": "lucerne_warhammer",
+                     "quarterstaff": "spell_staff", "boar_spear": "ash_spear", "glaive": "halberd", "pitchfork": "ash_spear", "billhook": "halberd"}.items():
+        assert spread(new) == pytest.approx(spread(old)), new
+        assert data["items"][new]["markers"]["pivot"] == data["items"][old]["markers"]["pivot"], new
+
+
+def test_a_flail_is_as_long_as_haft_and_chain(data):
+    d = only(data, "flail")
+    d["items"]["flail"]["hang_cm"] -= 6
+    text = " ".join(e[2] for e in errors(d))
+    assert "the top is at" in text and "haft and chain end" in text
+
+
+def test_new_items_say_how_they_are_held(data, volumes):
+    for name in ARMOURY:
+        it = volumes["items"][name]
+        assert it["family"] and it["hands"] in (1, 2), name
+        assert ("GripL" in it["markers"]) == (it["hands"] == 2 and it["kind"] != "bow" and name != "crossbow"), name
 
 
 def test_shipped_forms_have_no_errors(data):
@@ -153,7 +199,7 @@ def test_axe_bits_thin_to_the_edge(data):
 
 def test_tiers_look_different(data):
     resolve = gg.load_palettes()
-    for name in WEAPONS:
+    for name in WEAPONS | ARMOURY | SHIELDS:
         looks = set()
         for tier in data["role_ramps"]["tiers"]:
             m, _ = gg.cut_item(data["items"][name], tier)
@@ -161,21 +207,22 @@ def test_tiers_look_different(data):
         assert len(looks) == 5, name
 
 
-def test_bow_limbs_keep_their_length_and_the_string_holds_them(data):
-    b = data["items"]["recurve_bow"]["bow"]
+@pytest.mark.parametrize("name", BOWS)
+def test_bow_limbs_keep_their_length_and_the_string_holds_them(data, name):
+    b = data["items"][name]["bow"]
     lengths, nocks = [], []
     for t in (0.0, 0.5, 1.0):
         line, nock, ny = forge.bow_limb(t, b)
         lengths.append(float(np.linalg.norm(np.diff(np.array(line), axis=0), axis=1).sum()))
         nocks.append(ny)
-        rods, pt = forge.bow_string(data["items"]["recurve_bow"], t)
+        rods, pt = forge.bow_string(data["items"][name], t)
         assert rods[0][1] == pt == rods[1][0]
     assert max(lengths) - min(lengths) < 0.02 * lengths[0]
     assert nocks[0] < nocks[1] < nocks[2] and nocks[2] - nocks[0] > 20
 
 
 def test_shields_have_a_boss_and_bend_round_the_arm(data):
-    for name in ("heater_shield", "kite_shield"):
+    for name in ("heater_shield", "kite_shield", "round_shield", "tower_shield"):
         m, g = gg.cut_item(data["items"][name], "steel", facets=False)
         v = m["cells"]
         front = [np.where(v[x, v.shape[1] // 2] != 0)[0].max() for x in (2, v.shape[0] // 2)]
@@ -250,8 +297,9 @@ def test_export_markers_are_metres_from_the_pivot(data, volumes):
     assert 1.10 <= k <= 1.15                   # the owner, 2026-12-17: slightly larger than life
     assert it["markers"]["Tip"] == pytest.approx([0, (src["Tip"][0] - src["pivot"][0]) * k / 100, (src["Tip"][1] - src["pivot"][1]) * k / 100])
     assert it["cell_m"] == pytest.approx(data["items"]["arming_sword"]["cell_m"] * k, abs=1e-6)
-    bow = volumes["items"]["recurve_bow"]
-    assert len(bow["strings"]) == len(bow["nocks"]) == 9
+    for name in BOWS:
+        bow = volumes["items"][name]
+        assert len(bow["strings"]) == len(bow["nocks"]) == 9
 
 
 def test_only_the_staff_glows(volumes):

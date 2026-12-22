@@ -74,7 +74,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	for s in setls:
 		if s is Dictionary:
 			var sid := int(s["id"])
-			setl_names[sid] = String(s.get("name", "Settlement"))
+			setl_names[sid] = _ChronicleFormat.tell_twin(String(s.get("name", "Settlement")))
 			if sid == settlement_id:
 				focus_setl = s
 	if focus_setl.is_empty() and not setls.is_empty():

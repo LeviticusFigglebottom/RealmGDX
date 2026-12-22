@@ -22,6 +22,7 @@ const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
 const AIM_DEG := 30.0
 const STEPS := 8                  # points filled in between two frames: at 40 m/s the Tip moves 0.6 m a frame
 
+var _only := ""          # one archetype: its row is printed and put into the file, the rest is left as it is
 var _out := "res://../docs/combat-profiles/measured_reach.json"
 
 
@@ -29,6 +30,8 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("out="):
 			_out = a.substr(4)
+		elif a.begins_with("only="):
+			_only = a.substr(5)
 	_run.call_deferred()
 
 
@@ -47,13 +50,15 @@ func _run() -> void:
 	await _frames(20)
 	var lo := WeaponLoadoutController.new(0)
 	var rows := {}
-	for arch: String in WeaponKit.list_archetypes():
+	for arch: String in WeaponKit.list_archetypes() + ([WeaponLoadoutController.UNARMED] as Array[String]):
+		if _only != "" and arch != _only:
+			continue
 		lo.equip_slot(1, arch, "steel", "")
 		lo.select_slot(1)
 		var mv := lo.get_active_moveset()
-		var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+		var fam := SceneGear.family_of(lo)
 		a.family = fam
-		a.fsm.family = fam
+		a.fsm.family = fam if fam != &"" else &"blade"
 		a.anim.family = fam
 		a.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 		var w := lo.build_active_weapon_node()
@@ -61,8 +66,8 @@ func _run() -> void:
 		a.weapon = w
 		CombatProfiles.bind(a.fsm, arch, &"tp")
 		await _frames(30)
-		var tip := w.get_node("Tip") as Node3D
-		var row := {"family_rig": String(fam), "stance": String(mv.get("stance_id", "")), "tip_len_m": snappedf(tip.position.length(), 0.001),
+		var tip := func() -> Vector3: return a.weapon_segment()[1]      # a weapon's Tip, or the fist
+		var row := {"family_rig": String(fam), "stance": String(mv.get("stance_id", "")), "tip_len_m": snappedf((w.get_node("Tip") as Node3D).position.length() if w != null else 0.12, 0.001),
 			"chain": [], "swings": {}}
 		for d: StringName in CombatData.simple_chain(fam):
 			(row["chain"] as Array).append(String(d))
@@ -85,7 +90,7 @@ func _run() -> void:
 					guard += 1
 					if a.fsm.state == ActionFSM.State.ACTIVE:
 						a.rig.sync_skin()
-						pts.append(a.global_transform.affine_inverse() * tip.global_position)
+						pts.append(a.global_transform.affine_inverse() * (tip.call() as Vector3))
 				a.fsm.release_attack()
 				await _frames(24)
 				var r := 0.0
@@ -136,6 +141,14 @@ func _run() -> void:
 			row["swings"] = {}
 		for k: String in row["swings"]:
 			print("    %-16s %s" % [k, str(row["swings"][k])])
+	if _only != "":
+		var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_out))
+		(doc["archetypes"] as Dictionary)[_only] = rows[_only]
+		var f1 := FileAccess.open(_out, FileAccess.WRITE)
+		f1.store_string(JSON.stringify(doc, "  ") + "\n")
+		f1.close()
+		quit(0)
+		return
 	# Knockback: how far one landed blow really moves a standing dummy (RigActor path; WeaponKit.FAMILY.knock).
 	var knocks := {}
 	for case: Array in [["arming_sword", false], ["arming_sword", true], ["great_dane_axe", false], ["great_dane_axe", true],

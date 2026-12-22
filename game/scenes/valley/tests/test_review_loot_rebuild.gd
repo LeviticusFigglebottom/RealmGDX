@@ -1,26 +1,11 @@
 extends SceneTree
-## Review (b-review, finding F1): ValleyEconomyBinding keyed awarded bandit loot by the drop id, but
-## ValleyCombatEncounters numbers its drops from 1 again on every build_encounters (quick load, hamlet travel).
-## The first drop after a rebuild reused an awarded id and its loot was never put in the ledger.
-## Headless:
+## Bandit loot after the encounters are built again (quick load, hamlet travel): drop ids restart at 1, and what lies on a
+## body belongs to that body (LootBody on the loot record), so a new body under an old id is a new find, and a body gone
+## through once is empty.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_review_loot_rebuild.gd
 
 var _passed := 0
 var _failed := 0
-
-
-class CountingBinding extends ValleyEconomyBinding:
-	var awards: Array = []
-
-	func award_bandit_loot(slot: int, drop: Dictionary) -> Dictionary:
-		awards.append([slot, String(drop.get("id", ""))])
-		return {"ok": false}
-
-
-class Host extends Node:
-	var combat_encounters: ValleyCombatEncounters = null
-	var local_slot := 0
-	var session = null
 
 
 func _ok(cond: bool, label: String, detail := "") -> void:
@@ -36,47 +21,35 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func _kill_and_pick(ce: ValleyCombatEncounters, lo: WeaponLoadoutController) -> String:
-	var bandit: Dictionary = ce._targets_by_id.get("bandit_skirmisher", {}) as Dictionary
-	var info: Dictionary = ce._spawn_loot_drop(bandit)
-	var did := String(info.get("id", ""))
-	ce.pickup_loot_drop(did, lo)
-	return did
-
-
 func _run() -> void:
 	print("=== review: bandit loot after an encounter rebuild ===")
 	await process_frame
 	var base_orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
-	var host := Host.new()
-	root.add_child(host)
+	var s := ValleySession.new()
+	s.boot({"preset": "old_empire", "seed": 1, "jump_in_year": 0})
+	var led := s.m9_world.item_ledger
 	var ce := ValleyCombatEncounters.new()
-	host.add_child(ce)
-	host.combat_encounters = ce
+	root.add_child(ce)
 	ce.build_encounters(null, 7, false)
-	var b := CountingBinding.new()
-	b.host = host
-	host.add_child(b)
-	ce.loot_dropped.connect(b._on_loot_dropped)
-	var lo := WeaponLoadoutController.new(0)
-
-	var id1 := _kill_and_pick(ce, lo)
-	b._poll_loot()
-	_ok(b.awards.size() == 1, "the first picked-up drop is awarded once", str(b.awards))
-	b._poll_loot()
-	_ok(b.awards.size() == 1, "polling again does not award it twice", str(b.awards))
-
-	# Quick load / hamlet travel: the same encounters node is built again and its drop ids restart.
-	ce.build_encounters(null, 7, false)
-	var id2 := _kill_and_pick(ce, lo)
-	_ok(id1 == id2, "the rebuilt encounters reuse the drop id (the case under test)", "%s / %s" % [id1, id2])
-	b._poll_loot()
-	_ok(b.awards.size() == 2, "the first drop after a rebuild is awarded too", str(b.awards))
-	b._poll_loot()
-	_ok(b.awards.size() == 2, "and only once", str(b.awards))
-
+	var sizes: Array[int] = []
+	var ids: Array[String] = []
+	for round in 2:
+		var bandit: Dictionary = ce._targets_by_id.get("bandit_skirmisher", {}) as Dictionary
+		var did := String(ce._spawn_loot_drop(bandit).get("id", ""))
+		ids.append(did)
+		var rec := ce.loot_record(did)
+		var body := LootBody.of_drop(s, rec)
+		var n0 := led.list_items(0).size()
+		var got := body.take_all(0)
+		ce.pickup_loot_drop(did)
+		sizes.append(led.list_items(0).size() - n0)
+		_ok(int(got["count"]) >= 1 and sizes[-1] == int(got["count"]), "body %d: his things are in the pack once" % (round + 1), str(got["names"]))
+		_ok(ce.loot_record(did).is_empty() and not bool(ce.pickup_loot_drop(did).get("ok", true)) and int(body.take_all(0)["count"]) == 0, "and there is nothing more on him")
+		ce.build_encounters(null, 7, false)
+	_ok(ids[0] == ids[1], "the rebuilt encounters reuse the drop id (the case under test)", str(ids))
 	ce.prepare_for_teardown()
-	host.queue_free()
+	ce.queue_free()
+	s.release()
 	await process_frame
 	await process_frame
 	var orphans := int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) - base_orphans

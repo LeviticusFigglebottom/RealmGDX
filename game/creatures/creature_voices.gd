@@ -29,6 +29,7 @@ var fighters: Callable
 var _doc: Dictionary = {}
 var _rules: Dictionary = {}
 var _species: Dictionary = {}
+var _kin: Dictionary = {}
 var _rec: Dictionary = {}        # animal id -> {p, acc, state, clip, idle, rest, n}
 var _last_kind: Dictionary = {}  # "species/kind" -> when
 var _last_var: Dictionary = {}   # cue -> variant played last
@@ -47,6 +48,7 @@ func _init(p_seed: int = 1) -> void:
 	_doc = AiData.load_doc("animal_voices")
 	_rules = _doc.get("rules", {}) as Dictionary
 	_species = _doc.get("species", {}) as Dictionary
+	_kin = _doc.get("kin", {}) as Dictionary
 	# combat-feel's sound tell (impact_feel.json audio.telegraph_tell.by_kind) is the wind-up's voice when it names this
 	# species' own wind-up cue: then it is not said here as well (one growl, one hiss).
 	var tells: Variant = ((CombatData.combat("impact_feel").get("audio", {}) as Dictionary).get("telegraph_tell", {}) as Dictionary).get("by_kind", {})
@@ -96,6 +98,8 @@ func watch_fighters(rows: Array) -> void:
 		var kind := String(row.get("kind", ""))
 		var sp: Dictionary = _species.get(kind, {}) as Dictionary
 		if sp.is_empty():
+			sp = _monster(kind)
+		if sp.is_empty():
 			continue
 		var id := AiData.key_id(String(row.get("id", "")))
 		var r: Dictionary = _rec.get(id, {}) as Dictionary
@@ -103,7 +107,28 @@ func watch_fighters(rows: Array) -> void:
 			r = {"state": "", "hp": float(row.get("hp", 0.0)), "alive": not bool(row.get("fallen", false)), "hurt_t": -1000.0}
 			_rec[id] = r
 		var p := (row.get("pos", Vector3.ZERO) as Vector3) + Vector3(0.0, float(sp.get("mouth_m", 0.5)), 0.0)
+		var aggro := bool(row.get("aggro", false))
+		if aggro and not bool(r.get("aggro", false)) and sp.has("notice") and now - float(_last_kind.get(kind + "/notice", -1000.0)) > NOTICE_GAP_S:
+			_say(id, kind, sp, "notice", p, p.distance_to(_ear), "fight")
+		r["aggro"] = aggro
 		_fight_voice(id, kind, sp, r, String(row.get("state", "")), not bool(row.get("fallen", false)), float(row.get("hp", 0.0)), p)
+
+
+## A monster's calls: its kin's row (animal_voices.json `kin`), as deep as its own figure says (data/creatures `voice`).
+const NOTICE_GAP_S := 3.0
+var _monsters: Dictionary = {}
+func _monster(kind: String) -> Dictionary:
+	if not _monsters.has(kind):
+		var out := {}
+		var v: Dictionary = CreatureLibrary.spec_of(DungeonBestiary.creature_of(kind)).get("voice", {}) as Dictionary
+		var row: Dictionary = (_kin.get(String(v.get("kin", "")), {}) as Dictionary).duplicate(true)
+		for k: Variant in row:
+			(row[k] as Dictionary)["pitch"] = float((row[k] as Dictionary).get("pitch", 1.0)) * float(v.get("pitch", 1.0))
+		if not row.is_empty():
+			out = row
+			out["mouth_m"] = float(MonsterLook.stature(DungeonBestiary.creature_of(kind)).get("height", 1.0)) * 0.85
+		_monsters[kind] = out
+	return _monsters[kind] as Dictionary
 
 
 ## The fight's own calls: a wind-up as it begins, a hurt when the hp drops (not twice within HURT_GAP_S), a death cry.
@@ -275,7 +300,7 @@ func _say(id: int, species: String, sp: Dictionary, kind: String, p: Vector3, d:
 	if of > 1 and k == int(_last_var.get(base, 0)):
 		k = 1 + k % of                                # never the same one twice running
 	_last_var[base] = k
-	var cue := StringName("%s_%d" % [base, k])
+	var cue := StringName("%s_%d" % [base, k]) if int(v.get("n", 1)) > 0 else StringName(base)
 	_last_kind[species + "/" + kind] = now
 	var db := float(v.get("db", -10.0))
 	var pitch := float(v.get("pitch", 1.0)) * (1.0 + 0.05 * (RealmRng.draw_f01(world_seed, id, RealmRng.STREAM_CNT_TEXT, 7, 7) - 0.5))      # each has its own voice
