@@ -1,7 +1,10 @@
-# Result 1222_203833_weapons-guard2 (part, 21:11 UTC)
+# Result 1222_203833_weapons-guard2 (part, 21:12 UTC)
 - branch: claude/fix-playtest2-fights @ 996f4ee5; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 16 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 7 runs, 366 objects in 1 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
+- **test_crafting_integrated C1 is old**: trial-s4b b0ed0215 and b7e024ed fail it with the same line (42 of 43). The worked examples in examples.json want other `light_damage` numbers than the game now derives (example C: 11.3, not 9.3): the examples are to be derived anew, or the weapon values looked at.
+- data_tools is green: mod_lint asks for **no** new expected.json.
+- test_bout_and_guard passes but prints 240 engine errors: `!is_inside_tree()` in get_global_transform, from rig_actor.gd:1282 `_segment` < `emit_anim_event` (865) < `_on_fsm_state` (896).
 - The tool knows no `wpn.sword.long` or `wpn.axe.great`; the nearest ids are `wpn.blade.long` and `wpn.heavy.great_axe`.
 
 Two-handed, no shield, 10 runs each:
