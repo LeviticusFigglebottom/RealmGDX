@@ -45,6 +45,7 @@ var toast_seen := {}              # text -> times
 var _last_toast_text := ""
 var _last_prompt := ""
 var prompts_seen := {}            # prompt -> times
+var prompt_log: Array = []        # {at, text}: each prompt the first time the HUD shows it, in order
 var keys_used := {}               # key name -> presses
 var panels_seen := {}             # panel id -> opens
 var _last_panel := ""
@@ -300,7 +301,7 @@ func observe() -> void:
 		var old := _last_toast_text.split("\n")
 		for line: String in txt.split("\n"):
 			if line.strip_edges() != "" and not old.has(line):
-				toasts.append({"at": clock_str(), "text": line})
+				toasts.append({"at": clock_str(), "played": played_min(), "text": line})
 				toast_seen[line] = int(toast_seen.get(line, 0)) + 1
 				_bin()["toasts"] = int(_bin()["toasts"]) + 1
 				_note_terms(line)
@@ -310,6 +311,8 @@ func observe() -> void:
 	if pr != _last_prompt:
 		_last_prompt = pr
 		if pr != "":
+			if not prompts_seen.has(pr):
+				prompt_log.append({"at": clock_str(), "played": played_min(), "text": pr})
 			prompts_seen[pr] = int(prompts_seen.get(pr, 0)) + 1
 			(_bin()["prompts"] as Dictionary)[pr] = true
 			_note_terms(pr)
@@ -778,3 +781,33 @@ func dungeon_round(fight_it: bool) -> void:
 		await key("E")
 		await frames(30)
 		log_row("E to go back up", "in dungeon %s, place %s" % [str(v._in_dungeon), place()], "key")
+
+
+## Round 2: walks toward `to` by keys round walls (a player's feel for a corridor): hold W toward the goal; when the
+## body stops getting closer for a second, try the headings off the goal's line (+-45, +-90, +-135 degrees) for a
+## second each by keys and go on from the best. No stepping, no teleport. Returns the distance still to go.
+func seek(to: Vector3, stop := 2.0, max_s := 30.0) -> float:
+	var start := Time.get_ticks_msec()
+	var p := v.player_actor.global_position
+	var left := Vector2(to.x - p.x, to.z - p.z).length()
+	while left > stop and Time.get_ticks_msec() - start < int(max_s * 1000.0) and not v._is_any_modal_open():
+		var before := left
+		left = await walk_keys(to, stop, 1.5)
+		if left <= stop or before - left > 0.5:
+			continue
+		var best_off := 0.0
+		var best_left := left
+		var base := v.player_actor.global_position
+		for off_deg: float in [45.0, -45.0, 90.0, -90.0, 135.0, -135.0]:
+			var d := Vector2(to.x - base.x, to.z - base.z).normalized().rotated(deg_to_rad(off_deg)) * 4.0
+			await walk_keys(base + Vector3(d.x, 0, d.y), 0.5, 1.2)
+			var q := v.player_actor.global_position
+			var l2 := Vector2(to.x - q.x, to.z - q.z).length()
+			if q.distance_to(base) > 1.0 and l2 < best_left + 2.0:
+				best_off = off_deg
+				best_left = l2
+				break
+		var q2 := v.player_actor.global_position
+		left = Vector2(to.x - q2.x, to.z - q2.z).length()
+	how["keys"] += 1
+	return left
