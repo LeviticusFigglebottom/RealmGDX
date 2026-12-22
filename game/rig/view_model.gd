@@ -837,8 +837,9 @@ func update_pose(dt: float, pose_override: Dictionary = {}, state_override: Stri
 		if g == &"trot":
 			post = smoothstep(0.0, 0.7, maxf(0.0, sin(ph)))
 		rein_nod = Vector3(0.0, -0.05 * post + sin(ph * 2.0) * 0.01 * (1.0 if g == &"trot" else 0.0), -cos(ph) * amp)
-		grip = grip.lerp((ViewStances.RIDE_R.grip as Vector3) + rein_nod, _ride_cur)
-		_cur.blade = (_cur.blade as Vector3).normalized().slerp((ViewStances.RIDE_R.blade as Vector3).normalized(), _ride_cur)
+		var held: Dictionary = ViewStances.RIDE_HAFT if weapon != null and float(weapon.get_meta(&"butt_m", 0.0)) > ViewStances.RIDE_TAIL_M else ViewStances.RIDE_R
+		grip = grip.lerp((held.grip as Vector3) + rein_nod, _ride_cur)
+		_cur.blade = (_cur.blade as Vector3).normalized().slerp((held.blade as Vector3).normalized(), _ride_cur)
 	if seat != null and seat.lance_down > 0.0:
 		# The lance comes down from the right and lies along her neck, the point on the man; a blow drives it back at him.
 		var ln := ViewStances.lay(ViewStances.LANCE, _length())

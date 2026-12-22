@@ -350,6 +350,10 @@ const SHIELDS := {
 ## A couched lance through his own eyes: the fist low at the right, the shaft running out over her ears to the crosshair.
 const LANCE := {fist = [0.80, 0.94, 0.56], tip = [0.555, 0.60], fore = Vector3(0.40, -0.55, 0.72)}
 const RIDE_R := {grip = Vector3(0.24, -0.42, -0.85), blade = Vector3(0.45, -0.50, -0.74), fore = Vector3(0.42, -0.70, 0.58)}
+## A shaft (a tail longer than RIDE_TAIL_M behind the fist) is carried upright at his right: laid down as a sword is, its butt
+## stood before his eyes.
+const RIDE_HAFT := {grip = Vector3(0.42, -0.44, -0.82), blade = Vector3(0.08, 0.95, -0.30), fore = Vector3(0.42, -0.70, 0.58)}
+const RIDE_TAIL_M := 0.35
 const RIDE_L := {grip = Vector3(-0.24, -0.42, -0.85), up = Vector3(-0.30, 0.30, -0.90), elbow = Vector3(-0.35, -0.70, 0.62)}
 
 ## The view's share of a swing per direction (degrees: pitch, yaw, roll) for [coil, drive, follow-through].
