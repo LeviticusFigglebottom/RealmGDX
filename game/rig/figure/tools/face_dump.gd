@@ -45,6 +45,37 @@ static func skin(arr: Array, xf: Dictionary) -> PackedFloat32Array:
 	return out
 
 
+## Legs in a stride (degrees the right thigh is forward, the left as far back; over 60 both forward: he sits), and the skirts.
+static func _stride(m: FigureModel, xf: Dictionary, deg: float) -> void:
+	var j := m.sculpt.joints
+	var ix := func(b: StringName) -> int: return FigureOps.bone_index(b)
+	for side: int in [-1, 1]:
+		var sd := "_r" if side < 0 else "_l"
+		var a := deg if side < 0 or deg > 60.0 else -deg
+		var up: int = ix.call(StringName("upper_leg" + sd))
+		var lo: int = ix.call(StringName("lower_leg" + sd))
+		var ft: int = ix.call(StringName("foot" + sd))
+		var hip := Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(a)), j[up] / 16.0)
+		var knee := hip * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(deg if deg > 60.0 else (8.0 if a > 0.0 else 26.0))), (j[lo] - j[up]) / 16.0)
+		xf[up] = hip
+		xf[lo] = knee
+		xf[ft] = knee * Transform3D(Basis.IDENTITY, (j[ft] - j[lo]) / 16.0)
+	var c := m.sculpt.cloth()
+	if c.is_empty():
+		return
+	var cl: RefCounted = ClassDB.instantiate(&"FigureCloth")
+	cl.call(&"set_shape", c.measures, c.legs)
+	var hips: Transform3D = xf[0]
+	var legs := PackedVector3Array()
+	for sd: String in ["_r", "_l"]:
+		for b: String in ["upper_leg", "lower_leg", "foot"]:
+			legs.append(hips.affine_inverse() * (xf[ix.call(StringName(b + sd))] as Transform3D).origin)
+	cl.call(&"step", RID(), 0, hips, legs, Vector3.ZERO, 0.0)
+	var p: Array = cl.call(&"panels")
+	for i in 16:
+		xf[int(ix.call(&"panel_0a")) + i] = hips * (p[i] as Transform3D)
+
+
 func _run() -> void:
 	var o := {"dump": "", "set": "types", "who": "", "mood": "rest", "open": "-1", "gaze": "0,0", "seed": "1", "n": "24", "culture": "hearthfolk", "whole": "0", "role": "commoner", "wealth": "common"}
 	for a: String in OS.get_cmdline_user_args():
@@ -107,6 +138,9 @@ func _run() -> void:
 					xf[b] = Transform3D(Basis.IDENTITY, m.sculpt.joints[b] / 16.0)
 				for e in FigureOps.EXTRA.size():
 					xf[15 + e] = Transform3D(Basis.IDENTITY, m.sculpt.joints[15 + e] / 16.0)
+				if o.has("stride"):
+					for e: String in String(o.stride).split(","):
+						_stride(m, xf, float(e))
 			var fb := fp.bones()
 			for e in FigureOps.FACE_BONES:
 				xf[15 + e] = (xf.get(2, Transform3D.IDENTITY) as Transform3D) * fb[e]

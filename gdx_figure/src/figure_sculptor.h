@@ -73,6 +73,8 @@ class FigureSculptor : public RefCounted {
 	};
 	std::vector<Sway> sways;
 	void hang(int bone, int mat, const Vector3 &p, Out &out) const;
+	int skirt = -1, skirt_first = 0; // the bone the skirts are carved on, and the first of its sixteen panels
+	float skirt_waist = 0, skirt_ring = 0, skirt_z = 0;
 	int read(const PackedFloat32Array &ops, std::vector<Op> &list) const;
 	static const int BODY = 15; // RigParts.BONES: the rest are interchangeable faces and hands
 	static const int HAND_R = 5, HAND_L = 8;
@@ -107,6 +109,8 @@ public:
 	// Corners shared with a second bone. Rows of 14: bone, second bone, material (-1 any), axis, from, to, most, box lo xyz,
 	// box hi xyz, fade (metres from the box's sides over which it dies out). Metres in the bone's own space.
 	void set_sways(const PackedFloat32Array &rows);
+	// The cloth round the legs (FigureCloth): carved on `bone` in the hips' space, hung on the panels from `first`.
+	void set_skirt(int bone, int first, float waist, float ring, float z) { skirt = bone, skirt_first = first, skirt_waist = waist, skirt_ring = ring, skirt_z = z; }
 	// Runs more operations on the figure as it stands.
 	void add(const PackedFloat32Array &ops);
 	PackedFloat32Array front(int bone, const PackedVector2Array &points, const PackedInt32Array &own) const;

@@ -35,14 +35,14 @@ const SITES := {
 	"waist": [&"torso", [&"torso", &"hips"], &"upper_leg_r", 2.4, Vector3(0.5, 0, 0.85)],
 	"hip": [&"upper_leg_r", [&"hips", &"upper_leg_r"], &"upper_leg_r", 0.0, Vector3(-1, 0, 0.2)],
 }
-## The same for the rules those seven do not try, each on the first person dressed for it: a bare knee through a kilt and a
-## bare forearm through its rolled sleeve are the posed rule's alone, a toe through a boot is the boots' rule.
+## The same for the rules those seven do not try, each on the first person dressed for it: a bare forearm through its rolled
+## sleeve is the posed rule's alone, a toe through a boot is the boots' rule. (A leg through a kilt was tried here while a
+## skirt was two halves on two thighs. It is one cloth that moves now, and test_skirts.gd judges it, with its own plant.)
 const MORE := {
-	"knee": [&"lower_leg_r", [&"upper_leg_r"], &"lower_leg_r", 1.5, Vector3(-1, 0, 0.3)],
 	"elbow": [&"lower_arm_r", [&"upper_arm_r"], &"lower_arm_r", 1.2, Vector3(-1, 0, 0)],
 	"toe": [&"foot_r", [&"foot_r"], &"foot_r", -1.2, Vector3(0, 0, 1)],
 }
-const ONLY := {"knee": "posed", "elbow": "posed", "toe": "boots"}
+const ONLY := {"elbow": "posed", "toe": "boots"}
 const PROUD := ["cloak", "fur_cloak", "plaid", "mantle"]
 
 var passed := 0
@@ -528,7 +528,6 @@ func _planted(poses: Dictionary, all: Array) -> void:
 				continue
 			var fit := false
 			match site:
-				"knee": fit = f.spec.garb == "kilt" and f.spec.age == "adult"
 				"elbow": fit = f.spec.rolled and f.spec.mats.has(&"tunic") and not f.spec.over in ["coat", "wrap_coat"]
 				"toe": fit = f.spec.mats.has(&"boot") and not f.spec.clogs
 			if not fit:

@@ -21,7 +21,10 @@ const EXTRA: Array[StringName] = [
 	&"hand_r_open", &"hand_r_grip", &"hand_r_haft", &"hand_r_thin", &"hand_r_bow", &"hand_r_draw", &"hand_r_cast",
 	&"hand_l_open", &"hand_l_grip", &"hand_l_haft", &"hand_l_thin", &"hand_l_bow", &"hand_l_draw", &"hand_l_cast",
 	&"hand_r_grip_thrust", &"hand_r_haft_thrust",       # the weapon hand in a thrust (HandMesh.SHAPES, right hand only)
-	&"hair_back", &"hair_r", &"hair_l", &"beard_tip", &"cloak_low", &"skirt_ur", &"skirt_ul", &"skirt_lr", &"skirt_ll",       # VoxelRig._sway_step
+	&"hair_back", &"hair_r", &"hair_l", &"beard_tip", &"cloak_low",       # VoxelRig._sway_step
+	&"skirt",                                                            # carved on: the cloth round the legs, in the hips' space
+	&"panel_0a", &"panel_1a", &"panel_2a", &"panel_3a", &"panel_4a", &"panel_5a", &"panel_6a", &"panel_7a",      # and what it hangs on (FigureCloth)
+	&"panel_0b", &"panel_1b", &"panel_2b", &"panel_3b", &"panel_4b", &"panel_5b", &"panel_6b", &"panel_7b",
 ]
 const FACE_BONES := 12             # the first of them
 const CELL := 0.25                 # one face cell: 1/64 m
@@ -30,6 +33,7 @@ static var _bone_index := {}
 
 var list := PackedFloat32Array()
 var far := PackedFloat32Array()    # more of it for the far meshes only: the face, painted on (FaceMesh draws the near one)
+var cloth: Array = []              # the skirts' measures on the board (FigureBody.skirt): waist, knee and hem heights, [half width, depth] at the three, a leg's radius
 var hangs := {}                    # swaying bone -> [its parent, where it hangs from, where it ends, which way it is free (the other is the body), degrees]
 var sways: Array = []              # corners shared with a second bone: [bone, second, material, axis, from, to, most, lo, hi, fade], on the board
 var _colors := PackedColorArray()

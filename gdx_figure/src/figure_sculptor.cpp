@@ -1089,6 +1089,36 @@ struct FigureSculptor::Out {
 void FigureSculptor::hang(int bone, int mat, const Vector3 &p, Out &out) const {
 	int to[4] = { bone, 0, 0, 0 };
 	float w[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
+	if (bone == skirt) {
+		const int PANELS = 8;
+		float a = std::atan2(p.x, p.z - skirt_z) / 6.2831853f * (float)PANELS;
+		a = a < 0.0f ? a + (float)PANELS : a;
+		const int i = (int)std::floor(a) % PANELS, j = (i + 1) % PANELS;
+		float u = a - std::floor(a);
+		u = u * u * (3.0f - 2.0f * u);
+		const float top = clampf((p.y - skirt_waist) / 0.03f, 0.0f, 1.0f); // over the belt it is the hips' own
+		if (top > 0.0f) {
+			to[0] = 0;
+			w[0] = top;
+			to[1] = skirt_first + i;
+			w[1] = (1.0f - top) * (1.0f - u);
+			to[2] = skirt_first + j;
+			w[2] = (1.0f - top) * u;
+		} else {
+			const float low = clampf((skirt_ring + 0.03f - p.y) / 0.06f, 0.0f, 1.0f);
+			const int k[4] = { i, j, PANELS + i, PANELS + j };
+			const float q[4] = { (1.0f - low) * (1.0f - u), (1.0f - low) * u, low * (1.0f - u), low * u };
+			for (int e = 0; e < 4; e++) {
+				to[e] = skirt_first + k[e];
+				w[e] = q[e];
+			}
+		}
+		for (int e = 0; e < 4; e++) {
+			out.bones.push_back(to[e]);
+			out.weights.push_back(w[e]);
+		}
+		return;
+	}
 	int n = 1;
 	for (const Sway &s : sways) {
 		if (s.bone != bone || (s.mat >= 0 && s.mat != mat) || n == 4) {
@@ -1295,7 +1325,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 		flesh[i] = i > 0 && mats[std::min(i - 1, mats.size() - 1)].surface == 8.0f;
 	}
 	auto one = [&](size_t a, size_t b) { return g.mat[a] == g.mat[b] || (flesh[g.mat[a]] && flesh[g.mat[b]]); };
-	const bool hand = bone == HAND_R || bone == HAND_L || bone >= BODY + 12;
+	const bool hand = bone == HAND_R || bone == HAND_L || (bone >= BODY + 12 && bone != skirt);
 	for (size_t i : face) {
 		Vector3 n = g.get_n(i);
 		if (relax > 0 && n != Vector3()) {
@@ -1669,7 +1699,7 @@ void FigureSculptor::mesh(const Grid &g, int cell_res, const Vector3 &joint, int
 	if (mr > 0) {
 		std::vector<uint8_t> hard(net.size(), 0);
 		for (size_t i : face) {
-			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f || bone >= 15) {
+			if (mats[std::min((size_t)(g.mat[i] - 1), mats.size() - 1)].surface == 4.0f || (bone >= 15 && bone != skirt)) {
 				int y = (int)(i / ((size_t)g.sx * g.sz)), z = (int)((i / g.sx) % g.sz), x = (int)(i % g.sx);
 				for (int k = 0; k < 8; k++) {
 					hard[(size_t)(x + (k & 1)) + (size_t)cx * ((size_t)(z + ((k >> 2) & 1)) + (size_t)cz * (size_t)(y + ((k >> 1) & 1)))] = 1;
@@ -2018,6 +2048,11 @@ Array FigureSculptor::bake(const PackedInt32Array &bones, int factor, const Pack
 			all.add(*e);
 		}
 	}
+	if (std::find(want.begin(), want.end(), skirt) != want.end()) {
+		if (const Grid *e = ready(skirt)) {
+			all.add(*e);
+		}
+	}
 	// The head and the faces that fill its windows are meshed as one surface.
 	const int HEAD = 2, EYES = BODY, BROW = BODY + 3, MOUTH = BODY + 7, HANDS = BODY + 12;
 	bool loose = false;
@@ -2230,6 +2265,7 @@ void FigureSculptor::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_relax", "times"), &FigureSculptor::set_relax);
 	ClassDB::bind_method(D_METHOD("set_round", "on"), &FigureSculptor::set_round);
 	ClassDB::bind_method(D_METHOD("set_sways", "rows"), &FigureSculptor::set_sways);
+	ClassDB::bind_method(D_METHOD("set_skirt", "bone", "first", "waist", "ring", "z"), &FigureSculptor::set_skirt);
 	ClassDB::bind_method(D_METHOD("add", "ops"), &FigureSculptor::add);
 	ClassDB::bind_method(D_METHOD("front", "bone", "points", "own"), &FigureSculptor::front);
 	ClassDB::bind_method(D_METHOD("bone_box", "bone"), &FigureSculptor::bone_box);

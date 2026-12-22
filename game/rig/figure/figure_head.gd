@@ -157,7 +157,7 @@ func _skull() -> void:
 	var stout: float = f.get("stout", 0.0)          # -1 gaunt .. 1 fat
 	# The neck: a column that fills its collar. Its foot is a ball about the joint, so a turned or bowed head turns
 	# inside the collar and never swings a stump of neck out through the cloth.
-	var nr := neck_r(fem, child, stout) * 0.98      # (a round neck in an eight-sided collar)
+	var nr := neck_r(fem, child, stout) * 0.98 * float(o.physique.get("neck_k", 1.0))      # (a round neck in an eight-sided collar)
 	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.68, nr * 0.2, nr * 0.58), {shade = 0.35})
 	o.loft(HEAD, skin, 0, 2, [[h + 0.28, 0, -0.33, nr * 0.74, nr * 0.62], [h + 1.0, 0, -0.36, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
 	if f.hat == "bascinet" or f.get("sealed", false):

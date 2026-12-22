@@ -254,6 +254,12 @@ func _layer_groups() -> Dictionary:
 
 ## Draws the sculpted meshes; false when a group has none yet.
 func _figure_skins() -> bool:
+	var c := figure.sculpt.cloth()
+	_cloth = null
+	if not c.is_empty():
+		_cloth = ClassDB.instantiate(&"FigureCloth")
+		_cloth.call(&"set_shape", c.measures, c.legs)
+		_cloth_on = true
 	var groups := _layer_groups()
 	for l: int in groups:
 		if not figure.base.has(FigureModel.key(groups[l])):
@@ -575,6 +581,7 @@ func sync_skin(dt := 0.0) -> void:
 			if moved & (1 << on) or _shown_last.get(part, -1) != b:
 				_shown_last[part] = b
 				RenderingServer.skeleton_bone_set_transform(_skeleton, b, g[on])
+		_skirt_step(g, moved, dt)
 		if _full:
 			const HEAD_I := 2
 			if (_face_new or full or moved & (1 << HEAD_I)) and _face_of == figure:
@@ -582,23 +589,35 @@ func sync_skin(dt := 0.0) -> void:
 				var fb := face.bones()
 				for i in fb.size():
 					RenderingServer.skeleton_bone_set_transform(_skeleton, _bone_list.size() + i, g[HEAD_I] * fb[i])
-			_skirt_step(g, moved)
 			_sway_step(g, moved, dt)
 	_skin_dirty = false
 
 
-const SKIRTS := [[&"skirt_ur", &"upper_leg_r", &"upper_leg_l"], [&"skirt_ul", &"upper_leg_l", &"upper_leg_r"], [&"skirt_lr", &"lower_leg_r", &"lower_leg_l"], [&"skirt_ll", &"lower_leg_l", &"lower_leg_r"]]
+var _cloth: RefCounted            # FigureCloth: the skirts' panels, when this person wears any
+var _cloth_on := true
+var _was_at := Vector3.INF
+var _going := Vector3.ZERO        # which way and how fast the figure goes (m/s, eased)
 
 
-## A skirt is one cloth over two legs: the half on one thigh is drawn, toward the middle, half to where the other thigh is.
-func _skirt_step(g: Array[Transform3D], moved: int) -> void:
-	for e: Array in SKIRTS:
-		var a := FigureOps.bone_index(e[1])
-		var b := FigureOps.bone_index(e[2])
-		if moved & ((1 << a) | (1 << b)):
-			var x := g[b]
-			x.origin += x.basis * (figure.sculpt.joints[a] - figure.sculpt.joints[b]) / 16.0
-			RenderingServer.skeleton_bone_set_transform(_skeleton, FigureOps.bone_index(e[0]), x)
+## The cloth round the legs goes with them at any distance: a stride would come through it otherwise.
+func _skirt_step(g: Array[Transform3D], moved: int, dt: float) -> void:
+	if _cloth == null:
+		return
+	const LEG_BITS := 0b111111000000001
+	if not (_cloth_on or moved & LEG_BITS):
+		return
+	var inv := g[0].affine_inverse()
+	var legs := PackedVector3Array()
+	for i: int in [9, 10, 11, 12, 13, 14]:
+		legs.append(inv * g[i].origin)
+	var drag := Vector3.ZERO
+	if _full and dt > 0.0 and is_inside_tree():
+		var at := global_position
+		if _was_at != Vector3.INF:
+			_going = _going.lerp((at - _was_at) / dt if at.distance_squared_to(_was_at) < 1.0 else Vector3.ZERO, minf(dt * 8.0, 1.0))
+		_was_at = at
+		drag = ((global_transform.basis * g[0].basis).inverse() * _going * -0.22).limit_length(0.8)
+	_cloth_on = _cloth.call(&"step", _skeleton, FigureOps.bone_index(&"panel_0a"), g[0], legs, drag, dt)
 
 
 ## Hair, beards and cloaks: each is a weight on a string that wants to hang where it was cut, is slower than the body and

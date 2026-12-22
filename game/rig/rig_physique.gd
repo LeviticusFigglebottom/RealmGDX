@@ -145,6 +145,7 @@ static func apply(rd: Dictionary, sex := "m", age := "adult", mine := {}) -> Dic
 	rd.leg_k = legs(ty, tt, h, age, (d[&"upper_leg_l"] as Vector3).y - (d[&"foot_l"] as Vector3).y).y
 	rd.physique = {
 		broad = float(mine.get("broad", 1.0)),
+		neck_k = wide / big,          # the neck is the head's but its collar the trunk's, and a tall man's head has not grown with him
 		h = h, gx = gx, gz = gz, arm = arm, hand = hand, head = (sc[&"head"] as Vector3).x, foot = sc[&"foot_l"],
 		half = half, half_n = half_n, arm_z = [(d[&"hand_l"] as Vector3).z, 0.3], neck = [tt, neck], wrist = [(d[&"hand_l"] as Vector3).y, wr],
 		# heights on the board -> heights on the body: along the trunk and legs, and along the arms

@@ -32,8 +32,8 @@ static func parent_of(extra: StringName) -> StringName:
 		return &"hand_l"
 	if t == "cloak_low":
 		return &"torso"
-	if t.begins_with("skirt_"):
-		return {"ur": &"upper_leg_r", "ul": &"upper_leg_l", "lr": &"lower_leg_r", "ll": &"lower_leg_l"}[t.substr(6)]
+	if t == "skirt" or t.begins_with("panel_"):
+		return &"hips"
 	return &"head"
 
 
@@ -53,7 +53,7 @@ func plan(rd: Dictionary, even := false) -> bool:
 		for b: StringName in RigParts.BONES:
 			scales.append(ops.physique.head if b == &"head" else (ops.physique.hand if b in [&"hand_r", &"hand_l"] else 1.0))
 		for b: StringName in FigureOps.EXTRA:
-			scales.append(ops.physique.hand if String(b).begins_with("hand") else ops.physique.head)
+			scales.append(ops.physique.hand if String(b).begins_with("hand") else (ops.physique.head if parent_of(b) == &"head" else 1.0))
 	for b: StringName in RigParts.BONES:
 		joints.append(j[b])
 	for b: StringName in FigureOps.EXTRA:
@@ -80,6 +80,31 @@ func sculpt(res := RES) -> void:
 	sculptor.call(&"sculpt", ops.list, res)
 	sculptor.call(&"set_relax", RELAX)
 	painted = false
+	var c := cloth()
+	if not c.is_empty():
+		sculptor.call(&"set_skirt", FigureOps.bone_index(&"skirt"), FigureOps.bone_index(&"panel_0a"), c.measures[0], c.measures[1], c.measures[3])
+
+
+## The skirts as FigureCloth wants them (hips' space, metres): {measures, legs (hip, knee, ankle, right then left, at rest)};
+## {} for somebody without.
+func cloth() -> Dictionary:
+	if ops.cloth.is_empty():
+		return {}
+	var h := FigureOps.bone_index(&"hips")
+	var p := func(x: float, y: float, z: float) -> Vector3: return (ops._at(&"hips", Vector3(x, y, z)) - joints[h]) / 16.0
+	var c: Array = ops.cloth
+	var out := PackedFloat32Array([(p.call(0, c[0], 0) as Vector3).y, (p.call(0, c[1], 0) as Vector3).y, (p.call(0, c[2], 0) as Vector3).y, (p.call(0, 0, -0.05) as Vector3).z])
+	for i in 3:
+		out.append((p.call(c[3 + i][0], 0, 0) as Vector3).x)
+		out.append((p.call(0, 0, c[3 + i][1]) as Vector3).z)
+	var g := float(ops.physique.get("gx", 1.0)) / 16.0
+	out.append(float(c[6]) * g + 0.034)      # the leg, the cloth and a finger of air
+	out.append(float(c[6]) * g + 0.026)
+	var legs := PackedVector3Array()
+	for sd: String in ["_r", "_l"]:
+		for b: String in ["upper_leg", "lower_leg", "foot"]:
+			legs.append((joints[FigureOps.bone_index(StringName(b + sd))] - joints[h]) / 16.0)
+	return {measures = out, legs = legs}
 
 
 ## Paints the face on, for the meshes seen from afar. The near mesh has to be baked before.

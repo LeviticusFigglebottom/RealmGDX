@@ -175,6 +175,14 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 
 func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
 	var k: Dictionary = rd.get("kit_def", HERO_KITS.get(StringName(String(rd.get("dress", kit))), NPC_KITS.get(kit, {})))      # kit_def: a foe's own (data/monsters/people.json)
+	var worn: Dictionary = rd.get("worn_kit", {})        # items lane: what this person really has on (WornLook.kit_of)
+	if not worn.is_empty():
+		k = worn
+		for role: StringName in [&"boot", &"glove", &"sash", &"hat"]:
+			if not k.has(String(role)) and out.mats.has(role):
+				out.mats.erase(role)                 # nothing on the feet is bare feet
+		if k.has("hat_group"):
+			_mat(&"hat", k["hat_group"])
 	if k.is_empty():
 		return
 	if k.get("worn", false):

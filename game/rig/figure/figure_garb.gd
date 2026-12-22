@@ -12,6 +12,7 @@ const PATH := "res://people/data/garb.json"
 const TORSO := &"torso"
 const HIPS := &"hips"
 const HEAD := &"head"
+const SKIRT := &"skirt"
 const LEGS: Array[StringName] = [&"upper_leg_r", &"upper_leg_l", &"lower_leg_r", &"lower_leg_l"]
 const SLEEVES: Array[StringName] = [&"upper_arm_r", &"upper_arm_l", &"lower_arm_r", &"lower_arm_l"]
 ## Callings with a row of their own, and those whose apron, tools and hat are their trade's and stay.
@@ -304,9 +305,7 @@ func _weave(role: StringName, e: Array) -> void:
 		return
 	var m := b.m(role)
 	var opt := _pat(e, 0).merged({only = m})
-	for bone: StringName in [TORSO, HIPS] + LEGS + ([] if role == &"over" else SLEEVES):       # (a coat's sleeves are plain: the whole patterned is noise)
-		if role == &"over" and String(bone).contains("leg") and not s.over in ["coat", "wrap_coat"]:
-			continue
+	for bone: StringName in [TORSO, HIPS, SKIRT] + LEGS + ([] if role == &"over" else SLEEVES):       # (a coat's sleeves are plain: the whole patterned is noise)
 		o.box(bone, m, Vector3(0, 9, 0), Vector3(14, 12, 14), 0.0, ({mode = FigureOps.PAINT} as Dictionary).merged(opt))
 
 
@@ -331,7 +330,7 @@ func _bands(over: bool) -> void:
 					op.only = cm
 				if y >= 0.0:
 					# on the shin the board is stretched more than on the thigh
-					_paint(LEGS, t, Vector3(0, y + 0.12 + wide * 0.5, 0), Vector3(9, wide * 0.5, 9), op)
+					_paint([SKIRT], t, Vector3(0, y + 0.12 + wide * 0.5, 0), Vector3(9, wide * 0.5, 9), op)
 			"cuff":
 				_paint(SLEEVES, t, Vector3(0, b.wrist + 0.4 + wide * 0.5, 0), Vector3(9, wide * 0.5, 9), op)
 			"neck":
@@ -340,18 +339,18 @@ func _bands(over: bool) -> void:
 				_paint([TORSO], t, Vector3(0, b.tt, 0), Vector3(9, 1.9, 9), op)
 				_paint([&"upper_arm_r", &"upper_arm_l"], t, Vector3(0, b.tt + 1.2, 0), Vector3(9, 2.2, 9), op)
 			"front":
-				_paint([TORSO, HIPS] + LEGS, t, Vector3(0, mid - 2.0, 5), Vector3(0.45, 12, 5), op)
+				_paint([TORSO, HIPS, SKIRT], t, Vector3(0, mid - 2.0, 5), Vector3(0.45, 12, 5), op)
 			"clavi":
 				for side: int in [-1, 1]:
-					_paint([TORSO, HIPS] + LEGS, t, Vector3(side * 1.6, mid - 2.0, 0), Vector3(0.3, 12, 9), op)
+					_paint([TORSO, HIPS, SKIRT], t, Vector3(side * 1.6, mid - 2.0, 0), Vector3(0.3, 12, 9), op)
 			"overfront":
 				for side: int in [-1, 1]:
-					_paint([TORSO, HIPS] + LEGS, t, Vector3(side * 0.95, mid - 2.0, 5), Vector3(0.36, 12, 5), op)
+					_paint([TORSO, HIPS, SKIRT], t, Vector3(side * 0.95, mid - 2.0, 5), Vector3(0.36, 12, 5), op)
 				_paint([HEAD], t, Vector3(0, b.tt + 1.0, 0), Vector3(9, 1.2, 9), op)
 			"overwrap":
 				# the coat is folded over to the right and its edge runs from the throat to the arm
 				o.box(TORSO, t, Vector3(-0.2, b.tt - 3.4, 3.2), Vector3(0.34, 4.6, 2.6), 0.0, op.merged({mode = FigureOps.PAINT, rot = Vector3(0, 0, -0.5)}))
-				_paint(LEGS + [HIPS], t, Vector3(-2.1, b.ty - 2.0, 5), Vector3(0.3, 5, 5), op)
+				_paint([SKIRT, HIPS], t, Vector3(-2.1, b.ty - 2.0, 5), Vector3(0.3, 5, 5), op)
 				_paint([HEAD], t, Vector3(0, b.tt + 1.0, 0), Vector3(9, 1.2, 9), op)
 
 
@@ -366,7 +365,7 @@ func _patchwork() -> void:
 		var z := 3.0 if i % 3 != 2 else -3.0
 		var r := 0.55 + 0.4 * FigureFaces.roll(sd, 540 + i)
 		var turn := Vector3(0, 0, (FigureFaces.roll(sd, 560 + i) - 0.5) * 0.7)
-		for bone: StringName in [TORSO, HIPS, &"upper_leg_r", &"upper_leg_l"]:
+		for bone: StringName in [TORSO, HIPS, SKIRT]:
 			o.box(bone, c, Vector3(x, y, z), Vector3(r + 0.14, r + 0.1, 3), 0.0, {mode = FigureOps.PAINT, only = cm, rot = turn, shade = 1.1})
 			o.box(bone, c, Vector3(x, y, z), Vector3(r, r - 0.05, 3), 0.0, {mode = FigureOps.PAINT, only = c, rot = turn, pat = FigureOps.CHECK if i % 2 == 0 else 0, pf = 1.6, ps = 0.5})
 
@@ -536,7 +535,7 @@ func _vest(mat: int, op: Dictionary, thick: float) -> void:
 
 ## Leather tongues (or lames) that hang from a cuirass over the thighs.
 func _skirt_flaps(mat: int, tip: int) -> void:
-	for bone: StringName in [HIPS, &"upper_leg_r", &"upper_leg_l"]:
+	for bone: StringName in [HIPS, SKIRT]:
 		_shell(bone, mat, Vector3(0, b.ty + 0.1, 0), Vector3(9, 1.5, 9), 0.24, {pat = FigureOps.STRIPES, pf = 1.0, ps = 0.7})
 		_paint([bone], tip, Vector3(0, b.ty - 1.25, 0), Vector3(9, 0.18, 9), {only = mat})
 
@@ -565,10 +564,10 @@ func _fur_edge() -> void:
 	var hem: float = b.hems.get(b.m(&"over"), b.knee + 0.2)
 	if s.over == "coat":
 		for side: int in [-1, 1]:
-			for bone: StringName in [TORSO, HIPS] + LEGS:
+			for bone: StringName in [TORSO, HIPS, SKIRT]:
 				_shell(bone, fur, Vector3(side * 1.05, (hem + b.tt) * 0.5 - 0.6, 5), Vector3(0.42, (b.tt - hem) * 0.5 - 0.4, 5), 0.32, op.merged({only = b.m(&"over")}))
 	if s.over in ["coat", "wrap_coat"]:
-		for bone: StringName in LEGS:
+		for bone: StringName in [SKIRT]:
 			_shell(bone, fur, Vector3(0, hem + 0.4, 0), Vector3(9, 0.42, 9), 0.3, op.merged({only = b.m(&"over")}))
 		for side: int in [-1, 1]:
 			_shell(StringName("lower_arm" + ("_r" if side < 0 else "_l")), fur, Vector3(side * b.half, b.wrist + 0.8, b.az), Vector3(3, 0.42, 3), 0.28, op)
@@ -667,7 +666,7 @@ func _hat(gr: FigureGear, kind: String) -> void:
 				o.ell(HEAD, au, _at(sd * 2.95, 4.75, 1.45), Vector3(0.24, 0.3, 0.24))
 		"wimple":
 			gr._wrap_head(g, 0.28, {}, 5.3, -0.9)
-			var nr := FigureHead.neck_r(b.fem, b.child, b.st)
+			var nr := FigureHead.neck_r(b.fem, b.child, b.st) * float(o.physique.get("neck_k", 1.0))
 			o.loft(HEAD, g, 0, 2, [[h - 0.9, 0, -0.3, nr + 0.5, nr + 0.42], [h + 0.4, 0, -0.35, nr + 0.5, nr + 0.42]], {shade = 0.2})
 			_drape(g, 5.75, 1.5)
 		"hennin":

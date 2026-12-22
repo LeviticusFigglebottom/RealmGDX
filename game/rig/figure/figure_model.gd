@@ -77,6 +77,11 @@ func _face() -> FaceMesh:
 	return face
 
 
+## A group's bones with the cloth that hangs from them.
+static func _dressed(bones: PackedInt32Array) -> PackedInt32Array:
+	return bones + PackedInt32Array([FigureOps.bone_index(&"skirt")]) if bones.has(0) else bones
+
+
 func bake_base(groups: Array) -> void:
 	var s := _grids()
 	sculpt.paint_far()
@@ -86,7 +91,7 @@ func bake_base(groups: Array) -> void:
 		if base.has(k):
 			continue
 		var none := PackedInt32Array()
-		base[k] = _mesh([_handed(s.call(&"bake", bones, 2, none, true), bones, true), _handed(s.call(&"bake", bones, 4, none, true), bones, true)], [EDGE_UNIT])
+		base[k] = _mesh([_handed(s.call(&"bake", _dressed(bones), 2, none, true), bones, true), _handed(s.call(&"bake", _dressed(bones), 4, none, true), bones, true)], [EDGE_UNIT])
 
 
 func bake_full(groups: Array) -> void:
@@ -99,14 +104,14 @@ func bake_full(groups: Array) -> void:
 		var k := key(bones)
 		if full.has(k):
 			continue
-		near[k] = _handed(s.call(&"bake", bones, 1, none, true), bones, false)
+		near[k] = _handed(s.call(&"bake", _dressed(bones), 1, none, true), bones, false)
 		if bones.has(2) and _face() != null:
 			near[k] = _append(near[k], face.arrays())
 	sculpt.paint_far()
 	for bones: PackedInt32Array in groups:
 		var k := key(bones)
 		if near.has(k):
-			full[k] = _mesh([near[k], _handed(s.call(&"bake", bones, 2, none, true), bones, true, true), _handed(s.call(&"bake", bones, 4, none, true), bones, true, true)], [EDGE_HALF, EDGE_UNIT])
+			full[k] = _mesh([near[k], _handed(s.call(&"bake", _dressed(bones), 2, none, true), bones, true, true), _handed(s.call(&"bake", _dressed(bones), 4, none, true), bones, true, true)], [EDGE_HALF, EDGE_UNIT])
 	if face != null:
 		face.forget()
 
@@ -115,7 +120,7 @@ func bake_full(groups: Array) -> void:
 func near_arrays(bones: PackedInt32Array) -> Array:
 	var s := _grids(true)
 	sculpt.sway(true)
-	var a := _handed(s.call(&"bake", bones, 1, PackedInt32Array(), true), bones, false)
+	var a := _handed(s.call(&"bake", _dressed(bones), 1, PackedInt32Array(), true), bones, false)
 	return _append(a, face.arrays()) if bones.has(2) and _face() != null else a
 
 
