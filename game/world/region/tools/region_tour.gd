@@ -4,10 +4,14 @@ extends "res://tools/region/region_ride.gd"
 ##   REALM_REGION=1 godot --path game --script res://world/region/tools/region_tour.gd -- out=<dir> --saves-root=<dir>
 ##     --prefs-dir=<dir> [seed=1] [set=<knob>=<json>]... [biomes=1] [pois=1] [borders=<n>] [shots=<json file>]
 ##     [only=a,b] [hours=12,18.6] [weather=clear] [tag=x] [max=<n>] [helm=1] [water=<n>]
+##     [live=<dir>] [live_s=230]
 ## biomes=1: per biome of the plan, the place where it is purest: <biome>_eye (2.2 m up, down the most open view) and
 ##   <biome>_high (26 m up). pois=1: per point of interest, from out along its way in, 2.4 m up. borders=n: n places
 ##   where two looked biomes meet; water=n: n places along the country's river, its falls, its lakes and pools a biome, from 14 m up along the border. shots: [{name, at: [x, z], look: [x, z], h, hour,
 ##   weather}]. set: overrides for New Journey (a knob the menu does not offer is set all the same).
+## live: afterwards, for live_s seconds, <dir>/cmd.json is read whenever its "id" changes: {id, shaders: [res paths read again],
+##   scripts: [res paths], water: true (Belorgard's water is made again), shots: [...],
+##   find: [parts of names]}; pictures go to <dir>, then <dir>/done_<id>.
 ## Prints one line a picture (place, biome, draw calls) and writes tour.json.
 
 var _seed := 0
@@ -19,6 +23,10 @@ var _weather := "clear"
 var _tag := ""
 var _max := 999
 var _file := ""
+var _live := ""
+var _live_s := 230.0
+var _weather_now := ""
+var _cam: Camera3D = null
 
 
 func _run() -> void:
@@ -32,6 +40,8 @@ func _run() -> void:
 			"only": _only = v.split(",", false)
 			"weather": _weather = v
 			"tag": _tag = v
+			"live": _live = v
+			"live_s": _live_s = float(v)
 			"max": _max = int(v)
 			"shots": _file = v
 			"hours":
@@ -81,6 +91,7 @@ func _run() -> void:
 	cam.fov = 70.0
 	GraphicsQuality.see_far(cam)
 	root.add_child(cam)
+	_cam = cam
 	var shots: Array = []
 	if _rg != null:
 		var d := _rg.design
@@ -99,7 +110,6 @@ func _run() -> void:
 			for s: Dictionary in raw:
 				shots.append(s)
 	var rows: Array = []
-	var weather_now := ""
 	var done := 0
 	for hour: float in _hours:
 		for s: Dictionary in shots:
@@ -109,48 +119,11 @@ func _run() -> void:
 			if done >= _max:
 				break
 			done += 1
-			var at := Vector2(s["at"][0], s["at"][1]) if s["at"] is Array else s["at"] as Vector2
-			var look := Vector2(s["look"][0], s["look"][1]) if s["look"] is Array else s["look"] as Vector2
-			var hh := float(s.get("hour", hour))
-			var wt := String(s.get("weather", _weather))
-			var dir := (look - at).normalized()
-			var stand := at - dir * 3.0
-			world.teleport_player(_rider, Vector3(stand.x, world.ground_y_at(stand.x, stand.y) + 0.3, stand.y))
-			_rider.set("face_yaw", atan2(dir.x, dir.y))
-			pc.set("cam_yaw", atan2(-dir.x, -dir.y))
-			if _rg != null:
-				var ahead := at + dir * minf(at.distance_to(look), 60.0)
-				await _until(func() -> bool: return _rg.collision_live(at.x, at.y) and _rg.collision_live(ahead.x, ahead.y), 40.0)
-				await _until(func() -> bool: return int(_rg.stats.get("jobs_running", 0)) == 0, 4.0)
-			await _seconds(1.6)
-			if wt != weather_now:
-				lv.call("set_live_weather", wt)
-				weather_now = wt
-			var y0 := world.ground_y_at(at.x, at.y)
-			var wy := _rg.design.water_at(at.x, at.y) if _rg != null else -1000.0
-			var eye := Vector3(at.x, maxf(y0, wy) + float(s.get("h", 2.2)), at.y)
-			var ly := world.ground_y_at(look.x, look.y) + float(s.get("lh", 1.6))
-			cam.global_position = eye
-			cam.look_at(Vector3(look.x, ly, look.y))
-			cam.make_current()
-			var biome := String(world.biome_id)
-			var snap: Dictionary = {}
-			if _rg != null and _rg.look != null:
-				biome = _rg.look.biome_at(eye)
-			snap = (lv.get("session").call("sync_weather_to_world", biome, -1, true) as Dictionary).duplicate(true)
-			snap["hour"] = int(hh)
-			snap["minute"] = int(fmod(hh, 1.0) * 60.0)
-			if _rg != null and _rg.look != null:
-				snap = _rg.look.tint_snapshot(snap, eye)
-			lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, y0 - 1.2, at.y), "volume_radius": 18.0,
-				"volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
-			_rider.visible = float(s.get("h", 2.2)) > 6.0
-			await _seconds(2.5 if wt == "clear" else 4.0)
-			var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
-			var full := "%s%s_%02d%s" % [nm, _tag, int(hh), "" if wt == "clear" else "_" + wt]
-			print("region_tour: SHOT %s %s at (%.1f, %.1f, %.1f) look (%.1f, %.1f) calls %d %s" % [full, biome, eye.x, eye.y, eye.z, look.x, look.y, calls, String(s.get("note", ""))])
-			rows.append({"name": full, "biome": biome, "at": [at.x, at.y], "look": [look.x, look.y], "h": s.get("h", 2.2), "hour": hh, "weather": wt, "calls": calls})
-			await _save(full)
+			var row := await _shot(lv, world, pc, s, hour)
+			if not row.is_empty():
+				rows.append(row)
+	if _live != "":
+		await _live_loop(lv, world, pc)
 	if _want.get("helm", 0) > 0:
 		# combat.helmet_vision: the hero in a closed helm, his own eyes the camera; on, then off.
 		_rider.visible = true
@@ -166,6 +139,150 @@ func _run() -> void:
 			print("region: ", l)
 	_write("tour.json", {"gpu": RenderingServer.get_video_adapter_name(), "rows": rows})
 	quit()
+
+
+## One picture: the hero is set down there so the ground comes, the camera stands clear of trunks and rock, the hour and
+## the weather are put on, and it waits for the light to settle. {} when the ground never came.
+func _shot(lv: Node, world: ValleyWorld, pc: PlayerController, s: Dictionary, hour: float, dir_out := "") -> Dictionary:
+	var at := Vector2(s["at"][0], s["at"][1]) if s["at"] is Array else s["at"] as Vector2
+	var look := Vector2(s["look"][0], s["look"][1]) if s["look"] is Array else s["look"] as Vector2
+	var hh := float(s.get("hour", hour))
+	var wt := String(s.get("weather", _weather))
+	var dir := (look - at).normalized()
+	var stand := at - dir * 3.0
+	if Vector2(_rider.global_position.x, _rider.global_position.z).distance_to(stand) > 4.0:
+		world.teleport_player(_rider, Vector3(stand.x, world.ground_y_at(stand.x, stand.y) + 0.3, stand.y))
+	_rider.set("face_yaw", atan2(dir.x, dir.y))
+	pc.set("cam_yaw", atan2(-dir.x, -dir.y))
+	if _rg != null and maxf(absf(at.x), absf(at.y)) > RegionDesign.HALF_B:
+		var ahead := at + dir * minf(at.distance_to(look), 60.0)
+		var there := func() -> bool: return _rg.collision_live(at.x, at.y) and _rg.collision_live(ahead.x, ahead.y)
+		await _until(there, 90.0)
+		if not bool(there.call()):
+			print("region_tour: NO GROUND at %s for %s" % [at, s["name"]])
+			return {}
+		await _until(func() -> bool: return int(_rg.stats.get("jobs_running", 0)) == 0, 8.0)
+	await _seconds(float(s.get("settle", 1.6)))
+	if wt != _weather_now:
+		lv.call("set_live_weather", wt)
+		_weather_now = wt
+	at = _clear(world, at, look, float(s.get("h", 2.2))) if not bool(s.get("exact", false)) else at
+	var y0 := world.ground_y_at(at.x, at.y)
+	var wy := _rg.design.water_at(at.x, at.y) if _rg != null and maxf(absf(at.x), absf(at.y)) > RegionDesign.HALF_B else -1000.0
+	var eye := Vector3(at.x, maxf(y0, wy) + float(s.get("h", 2.2)), at.y)
+	if s.has("y"):
+		eye.y = float(s["y"])
+	var ly := world.ground_y_at(look.x, look.y) + float(s.get("lh", 1.6))
+	if s.has("ly"):
+		ly = float(s["ly"])
+	_cam.fov = float(s.get("fov", 70.0))
+	_cam.global_position = eye
+	_cam.look_at(Vector3(look.x, ly, look.y))
+	_cam.make_current()
+	var biome := String(world.biome_id)
+	var snap: Dictionary = {}
+	if _rg != null and _rg.look != null:
+		biome = _rg.look.biome_at(eye)
+	snap = (lv.get("session").call("sync_weather_to_world", biome, -1, true) as Dictionary).duplicate(true)
+	snap["hour"] = int(hh)
+	snap["minute"] = int(fmod(hh, 1.0) * 60.0)
+	if _rg != null and _rg.look != null:
+		snap = _rg.look.tint_snapshot(snap, eye)
+	lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(at.x, y0 - 1.2, at.y), "volume_radius": 18.0,
+		"volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+	_rider.visible = float(s.get("h", 2.2)) > 6.0
+	await _seconds(float(s.get("wait", 2.5 if wt == "clear" else 4.0)))
+	var calls := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	var full := "%s%s_%02d%s" % [s["name"], _tag, int(hh), "" if wt == "clear" else "_" + wt]
+	print("region_tour: SHOT %s %s at (%.1f, %.1f, %.1f) look (%.1f, %.1f) calls %d %s" % [full, biome, eye.x, eye.y, eye.z, look.x, look.y, calls, String(s.get("note", ""))])
+	for k in int(s.get("strip", 0)):               # the same view a few times, `dt` seconds apart: water is judged moving
+		await RenderingServer.frame_post_draw
+		var fr := root.get_texture().get_image()
+		var cut: Array = s.get("cut", [480, 270, 960, 540])
+		fr = fr.get_region(Rect2i(int(cut[0]), int(cut[1]), int(cut[2]), int(cut[3])))
+		fr.save_jpg((dir_out if dir_out != "" else _out).path_join("%s_m%d.jpg" % [s["name"], k]), 0.9)
+		await _seconds(float(s.get("dt", 0.25)))
+	if dir_out != "":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg(dir_out.path_join(String(s["name"]) + ".jpg"), 0.92)
+	else:
+		await _save(full)
+	return {"name": full, "biome": biome, "at": [at.x, at.y], "look": [look.x, look.y], "h": s.get("h", 2.2), "hour": hh, "weather": wt, "calls": calls}
+
+
+## The nearest spot to `at` with a clear view toward `look`: nothing solid (a trunk, a rock, a wall) within 9 m ahead over the
+## width of the picture, nor within 1.2 m round the lens.
+func _clear(world: ValleyWorld, at: Vector2, look: Vector2, h: float) -> Vector2:
+	var space := root.world_3d.direct_space_state
+	var best := at
+	var best_open := -1.0
+	for ring in 5:
+		for k in (1 if ring == 0 else 8):
+			var p := at + Vector2.from_angle(TAU * float(k) / 8.0) * float(ring) * 2.5
+			var eye := Vector3(p.x, world.ground_y_at(p.x, p.y) + h, p.y)
+			var ahead := (look - p).normalized()
+			var open := 9.0
+			for a: float in [-0.55, -0.28, 0.0, 0.28, 0.55]:
+				var u := ahead.rotated(a)
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3(u.x, 0.0, u.y) * 9.0, 1))
+				if not hit.is_empty():
+					open = minf(open, eye.distance_to(hit["position"]))
+			for m in 6:
+				var u2 := Vector2.from_angle(TAU * float(m) / 6.0)
+				if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3(u2.x, 0.0, u2.y) * 1.2, 1)).is_empty():
+					open = minf(open, 0.5)
+			if open > best_open + 0.5:
+				best_open = open
+				best = p
+			if best_open >= 9.0:
+				return best
+	return best
+
+
+func _live_loop(lv: Node, world: ValleyWorld, pc: PlayerController) -> void:
+	DirAccess.make_dir_recursive_absolute(_live)
+	var end := Time.get_ticks_msec() + int(_live_s * 1000.0)
+	var last := ""
+	print("region_tour: LIVE")
+	FileAccess.open(_live.path_join("ready"), FileAccess.WRITE).store_string("ready")
+	while Time.get_ticks_msec() < end:
+		await _seconds(0.3)
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(_live.path_join("cmd.json"))) if FileAccess.file_exists(_live.path_join("cmd.json")) else null
+		if not (raw is Dictionary) or String((raw as Dictionary).get("id", "")) == last:
+			continue
+		var cmd: Dictionary = raw
+		last = String(cmd["id"])
+		if last == "quit":
+			break
+		for sp: String in cmd.get("scripts", []):
+			var gs := load(sp) as GDScript
+			gs.source_code = FileAccess.get_file_as_string(ProjectSettings.globalize_path(sp))
+			print("region_tour: script %s %s" % [sp, error_string(gs.reload(true))])
+		for sh: String in cmd.get("shaders", []):
+			var rs := load(sh)
+			rs.set("code", FileAccess.get_file_as_string(ProjectSettings.globalize_path(sh)))
+		for k: String in cmd.get("params", {}):
+			var v: Variant = cmd["params"][k]
+			for mat: Variant in [_rg._water_mat if _rg != null else null, (world.overworld.get_node("VoxelWater") as MeshInstance3D).mesh.surface_get_material(0)]:
+				if mat is ShaderMaterial:
+					(mat as ShaderMaterial).set_shader_parameter(k, Vector3(v[0], v[1], v[2]) if v is Array else v)
+		if bool(cmd.get("water", false)):
+			var old := world.overworld.get_node_or_null("VoxelWater")
+			for nm: String in ["FallsSheet", "FallsSpray", "FallsMist", "FallsRocks"]:
+				var fo := world.overworld.get_node_or_null(nm)
+				if fo != null:
+					fo.free()
+			if old != null:
+				old.free()
+			world.overworld.call("_build_water")
+		var list: Array = cmd.get("shots", [])
+		if not (cmd.get("find", []) as Array).is_empty() and _rg != null:      # by the names biomes=1, pois=1 and water=n give
+			for f: Dictionary in biome_shots(_rg.design) + _poi_shots(_rg.design) + _water_shots(_rg.design, 5):
+				if (cmd["find"] as Array).any(func(o: String) -> bool: return String(f["name"]).contains(o)):
+					list.append(f)
+		for s: Dictionary in list:
+			await _shot(lv, world, pc, s, float(s.get("hour", 12.0)), _live)
+		FileAccess.open(_live.path_join("done_" + last), FileAccess.WRITE).store_string("done")
 
 
 ## Where each biome of the plan is purest (its mean weight over a 55 m ring is highest), clear of water, roads, pads and

@@ -19,6 +19,9 @@ var _gone := 0.0
 var _at := Vector2.INF
 var _pic_n := 0
 var _skip := 0
+var _pipe_n: Array = []
+var _draw_ms := 0.0
+var _draw_t0 := 0
 
 
 func _run() -> void:
@@ -77,6 +80,8 @@ func _run() -> void:
 				(adj[j] as Array).append(i)
 	physics_frame.connect(_drive)
 	process_frame.connect(_sample_frame)
+	RenderingServer.frame_pre_draw.connect(func() -> void: _draw_t0 = Time.get_ticks_usec())
+	RenderingServer.frame_post_draw.connect(func() -> void: _draw_ms = (Time.get_ticks_usec() - _draw_t0) / 1000.0)
 	var home := _p2()
 	var left: Array = _rg.design.settlement_recs.duplicate()
 	var legs: Array = []
@@ -129,6 +134,19 @@ func _run() -> void:
 	quit()
 
 
+## Pipelines the renderer has made by where they were asked for (canvas, mesh, surface, draw, specialization), since the last
+## frame: one made while drawing holds the frame up.
+func _pipes(diff: bool) -> Array:
+	var now: Array = []
+	for k: int in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		now.append(int(RenderingServer.get_rendering_info(k)))
+	if diff:
+		return range(now.size()).map(func(i: int) -> int: return now[i] - int(_pipe_n[i]) if _pipe_n.size() == now.size() else -1)
+	_pipe_n = now
+	return now
+
+
 func _begin() -> void:
 	_dt.clear()
 	_dc.clear()
@@ -153,10 +171,11 @@ func _sample_frame() -> void:
 		_dc.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		_where.append(p)
 		if now - _last > 300000:               # a frame anybody would feel: what the pager and the engine say of it
-			print("JOURNEY: frame of %d ms at (%.0f, %.0f), %d ms into the run: process %.0f ms, physics %.0f ms, the pager's longest step %s, nodes %d" % [
+			print("JOURNEY: frame of %d ms at (%.0f, %.0f), %d ms into the run: process %.0f ms, physics %.0f ms, drawing %.0f ms, pipelines made %s, the pager's longest step %s, nodes %d" % [
 				(now - _last) / 1000, p.x, p.y, now / 1000, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
-				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, str(_rg._frame_top), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
+				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, _draw_ms, str(_pipes(true)), str(_rg._frame_top), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 	_last = now
+	_pipes(false)
 	if _pics and _gone > _every:
 		_gone = 0.0
 		_skip = 4                             # the picture's own long frames are not the game's
