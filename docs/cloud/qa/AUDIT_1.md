@@ -25,7 +25,7 @@ minutes with nothing to do, no on-screen goal). Fewer things that work completel
 | Trade (trader) | **F** | No goods, stalls shut, purse moved 0 in six buy/sell rounds, grain pinned at 3 for 37 h |
 | Ruling (lord) | **F** | Save broken after a decree; one tax decree locks out war, levy and walls for 180 days; war band vanishes |
 | Crime (chaos-maker) | **D** | Town reacts to arson well; arson never charged; "Resist" costs nothing; paid fine does not clear warrant |
-| Exploring | **C-** | Roads alive; POIs (wolf den, stones, hollow, bandit lookout) give nothing to press; 15-54 s frame freezes out of town (headless, re-check on PC) |
+| Exploring | **C-** | Roads alive; POIs (wolf den, stones, hollow, bandit lookout) give nothing to press; 15-54 s frame freezes out of town (headless, re-check on PC; **corrected below: mostly the driver's clock**) |
 | Saves | **D** | Quick save/load round-trips for most; DIRV breaks a ruler's save; fights, pursuit, road party not saved |
 | Writing and consistency | **C** | New data text is clean; old Wave 5 sims shout raw ids; five names for money; "[E]" hard-coded 80 times |
 | Accessibility | **C** | Captions, colour cues, UI scale; no key remapping UI, no wait key, 58 actions with no pad binding |
@@ -172,6 +172,15 @@ showcase scripts. Effort no player sees: 614 test files (255k lines), multi-hour
 walked game above has the breaks listed here.
 
 ### What the PC must look at (cannot be judged headless)
+
+> **Correction, 2026-12-22 (QA round 3, lead's note of 05:35 ET):** most of the long freezes above were the driver's
+> clock, not the game. `qa_play_lib.observe()` measured the time since its last call as one frame, and when the walker
+> got stuck `LifeJourney.walk_to` stepped the body the rest of the way without calling `observe()`, so a whole stepped
+> walk was counted as one frame ("HITCH 9613 ms" 40 m short of the waystone). F9's load (28 and 30 s) is time to load,
+> not a frame. With the clock mended (`claude/cloud-qa-play1` 9066df43) nothing out of town went over 3.6 s in 37 game
+> hours on `cloud-z-all` 8ad22a4b (PLAY_1 round 3, "Frames"). What stays: the atlas' first opening (2.5-3.4 s), stairs
+> (2.3-2.9 s), waking from a sleep (2-9 s), a barrow defeat (7.3 s), and the waystone trip (30 s, really a load).
+> The walker stuck 40.4 m short of the waystone stands at (-13.6, 3.3, 8.7) against `FloraCollision/Flora_1_2`.
 
 - Frame freezes of 15-54 s out of town (explorer, `[hitch]` lines in PLAY_1); in town worst 3.5 s. Headless on a
   shared CPU: confirm or clear on the PC.

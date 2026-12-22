@@ -1,5 +1,15 @@
 # PLAY_1: three players, played headless by keys (QA audit, 22 December)
 
+
+> **Correction, 2026-12-22 (QA round 3, lead's note of 05:35 ET):** most of the long freezes above were the driver's
+> clock, not the game. `qa_play_lib.observe()` measured the time since its last call as one frame, and when the walker
+> got stuck `LifeJourney.walk_to` stepped the body the rest of the way without calling `observe()`, so a whole stepped
+> walk was counted as one frame ("HITCH 9613 ms" 40 m short of the waystone). F9's load (28 and 30 s) is time to load,
+> not a frame. With the clock mended (`claude/cloud-qa-play1` 9066df43) nothing out of town went over 3.6 s in 37 game
+> hours on `cloud-z-all` 8ad22a4b (PLAY_1 round 3, "Frames"). What stays: the atlas' first opening (2.5-3.4 s), stairs
+> (2.3-2.9 s), waking from a sleep (2-9 s), a barrow defeat (7.3 s), and the waystone trip (30 s, really a load).
+> The walker stuck 40.4 m short of the waystone stands at (-13.6, 3.3, 8.7) against `FloraCollision/Flora_1_2`.
+
 Tree: `claude/cloud-qa-play1` (the merged tree). Godot 4.8-beta5, headless, Linux, CPU shared with another
 Godot process (so frame times below are worse than a desktop, but the *same* frames in the same places hitch).
 
