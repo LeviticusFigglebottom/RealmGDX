@@ -581,7 +581,9 @@ func _past_entry(snap: Dictionary, line_id: String, role: String) -> Dictionary:
 	var past: Dictionary = snap.get("past", {})
 	var key := String(past.get("family", ""))
 	var pid := int(past.get("partner_id", 0))
-	if pid != 0 and StoryCast.alive(snap, pid):
+	# play: nobody who rules a realm pulls a traveller aside at a tavern door over an old debt; the life's own figure does
+	var rules := (snap.get("realms", []) as Array).any(func(r: Variant) -> bool: return pid != 0 and int((r as Dictionary).get("leader", 0)) == pid)
+	if pid != 0 and not rules and StoryCast.alive(snap, pid):
 		var pe := StoryCast._person_entry(StoryCast.notable(snap, pid), "past")
 		pe["past"] = key
 		return pe

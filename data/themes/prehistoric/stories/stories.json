@@ -23,7 +23,7 @@
   },
   "pin": {
     "lead": "{who} asks for you ({title})",
-    "meet": "{who} ({title})",
+    "meet": "{who}{when} ({title})",
     "after": "{who} has a word for you ({title})"
   },
   "after": {

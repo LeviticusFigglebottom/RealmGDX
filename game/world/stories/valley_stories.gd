@@ -183,6 +183,17 @@ static func when_words(days: int) -> String:
 	return StoryEngine.word("when.one") if days == 1 else StoryEngine.word("when.many", {"days": days})
 
 
+## What a pin says of the hour: ", in 2 days", ", after dark" when the meeting keeps hours that are not now, else "".
+static func pin_when(e: StoryEngine, run: Dictionary) -> String:
+	var st := e.stage_of(run)
+	var days := maxi(0, int(run.get("stage_day", 0)) + int(st.get("wait_days", 0)) - e.day)
+	if days > 0:
+		return when_words(days)
+	if e.minutes_to_hours(st) > 0:
+		return ", " + String(StoryEngine.span(String(st["hours"])).get("when", ""))
+	return ""
+
+
 ## Play (docs/cloud/mq/PLAY.md): a way to every meeting. One map mark per line (MapKnowledge, id "story:<line>") at
 ## the anchor of its current meeting, or of the lead's first, named "who (title)"; faded when the line closes. A new
 ## lead is told once ("X is asking for you, at Y", paced by the first hour's gate). The compass ribbon's goal mark
@@ -212,7 +223,9 @@ func _wayfind(lv: Node, e: StoryEngine, slot: int) -> void:
 			continue                    # the first hour's quiet (MQ night): this lead is not offered yet
 		var at := String(e.stage_of(e.run_of(slot, line_id)).get("at", ""))
 		var where := anchor_pos(at)
-		var words := StoryEngine.word("pin.lead" if state == "lead" else "pin.meet", {"who": String(j["who"]), "title": String(j["title"])})
+		# play: the pin says when, too; while the guided road holds the goal line nothing else on screen does (PLAY.md G12)
+		var words := StoryEngine.word("pin.lead" if state == "lead" else "pin.meet", {"who": String(j["who"]), "title": String(j["title"]),
+			"when": pin_when(e, e.run_of(slot, line_id)) if state == "active" else ""})
 		var m := mk.mark_of(slot, id)
 		if m.is_empty() or String(m.get("words", "")) != words or (m.get("pos", []) as Array) != [roundi(where.x), roundi(where.z)]:
 			mk.mark(slot, {"id": id, "kind": "story", "pos": where, "words": words, "source": NAME, "state": "known", "tick": tick})

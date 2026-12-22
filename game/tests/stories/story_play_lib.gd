@@ -261,7 +261,7 @@ func read_target(prefer_lead := false) -> Dictionary:
 	var best := {}
 	for p: Dictionary in pins():
 		var lbl := String(p["label"])
-		var who := lbl.get_slice(" (", 0).strip_edges()
+		var who := lbl.get_slice(" (", 0).get_slice(", ", 0).strip_edges()
 		if who.length() >= 3 and g.contains(who) and not prefer_lead:
 			return {"pos": Vector3(float(p["x"]), 0.0, float(p["z"])), "label": lbl, "why": "the goal line names %s; the map has a pin '%s'" % [who, lbl]}
 		if lbl.contains("asks for you") and best.is_empty():
@@ -343,6 +343,7 @@ func walk_keys(to: Vector3, stop := 2.0, max_s := 60.0) -> float:
 			break
 		look_at(to)
 		await tree.physics_frame
+		_crumb(pos())
 		nframe += 1
 		if left < best - 0.5:
 			best = left
@@ -385,11 +386,61 @@ const ROAD_N := Vector3(3, 0, -50)
 const ROAD_S := Vector3(5, 0, 45)
 
 
+## The way he came, a step every CRUMB_M: he knows it, and goes back along it when the straight line is a wall.
+const CRUMB_M := 3.0
+var _trail: Array[Vector3] = []
+
+
+func _crumb(at: Vector3) -> void:
+	if _trail.is_empty() or _trail[-1].distance_to(at) >= CRUMB_M:
+		if not _trail.is_empty() and _trail[-1].distance_to(at) > 12.0:
+			_trail.clear()                             # carried off (a load, a door): the old way does not lead on from here
+		_trail.append(at)
+		if _trail.size() > 1200:
+			_trail = _trail.slice(200)
+
+
+## Back along his own steps to where they passed nearest `to`, when that is nearer to it than he is now.
+func _retrace(to: Vector3) -> bool:
+	var me := pos()
+	var i := -1
+	var j := -1
+	for k in _trail.size():
+		if i < 0 or _trail[k].distance_to(me) <= _trail[i].distance_to(me) + 0.01:
+			i = k
+		if j < 0 or _flat(_trail[k], to) < _flat(_trail[j], to):
+			j = k
+	if i < 0 or j < 0 or absi(i - j) < 2 or _flat(_trail[j], to) > _flat(me, to) - 4.0:
+		return false
+	var way: Array[Vector3] = _trail.slice(mini(i, j), maxi(i, j) + 1)
+	if j < i:
+		way.reverse()
+	var c := 0
+	while c < way.size():
+		var ahead := c                                 # a loop in the old way is cut short
+		for n in range(c + 1, way.size()):
+			if way[n].distance_to(way[c]) < CRUMB_M * 0.8:
+				ahead = n
+		c = ahead
+		if await walk_keys(way[c], 1.2, 6.0) > 3.0 or v._is_any_modal_open():
+			return false
+		c += 1
+	return true
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 ## Walks to a target by keys and turns to face it: straight on first; where a house or a wall stops him, back to the
 ## green and out by the road that faces the target, as a player finds his way round town. Bounded.
 func go(to: Vector3, stop := 2.2) -> float:
 	var from := pos()
-	var left := await seek(to, stop, maxf(25.0, from.distance_to(to) * 0.6))
+	var left := await walk_keys(to, stop, 60.0)        # straight on; at the first wall, his own way back if it leads there
+	if left > stop + 0.6 and not v._is_any_modal_open() and await _retrace(to):
+		left = _flat(pos(), to)
+	if left > stop:
+		left = await seek(to, stop, maxf(25.0, from.distance_to(to) * 0.6))
 	if left > stop + 0.6:
 		# caught on something: back out the way he came, then the road mouth nearest him (a yard or a back lane opens
 		# on a road), then the green
@@ -421,6 +472,10 @@ func go(to: Vector3, stop := 2.2) -> float:
 	return left
 
 
+## "[E] Rest at the Tavern" is offered this far out of the door (test_flagon_door FD11).
+const REST_OUT_M := 2.4
+
+
 ## A night at the Sunken Flagon: walk to its forecourt, look away from the door, E (the game's own way to sleep).
 ## Returns the Chronicle minutes it moved.
 var want_span := ""                                    # the hours the goal line names for later today ("" = none)
@@ -437,15 +492,15 @@ func sleep_flagon(why := "") -> int:
 	var door: Vector3 = e["door"]
 	var od: Vector3 = e["out_dir"]
 	await close_all()
-	await go(door + od * 5.0, 0.8)
-	look_at(door + od * 10.0)
+	await go(door + od * REST_OUT_M, 0.8)
+	look_at(door + od * 8.0)
 	await frames(3)
 	# someone standing on the forecourt takes the E ("[E] Talk to ..."): a step aside until the HUD offers the rest
 	var side := od.cross(Vector3.UP).normalized()
 	for off: Vector3 in [Vector3.ZERO, side * 2.5, -side * 2.5, od * 1.5, side * 2.5 + od * 1.5, -side * 2.5 + od * 1.5]:
 		if off != Vector3.ZERO:
-			await walk_keys(door + od * 5.0 + off, 0.5, 4.0)
-			look_at(door + od * 10.0 + off)
+			await walk_keys(door + od * REST_OUT_M + off, 0.5, 4.0)
+			look_at(door + od * 8.0 + off)
 			await frames(4)
 		if prompt() == "" or prompt().contains("Rest"):
 			break
@@ -457,8 +512,8 @@ func sleep_flagon(why := "") -> int:
 	var took := chron() - t0
 	if took <= 0 and purse() < 24:
 		await work_forge()                             # no room without the coin: a shift at the forge, then the night
-		await go(door + od * 5.0, 0.8)
-		look_at(door + od * 10.0)
+		await go(door + od * REST_OUT_M, 0.8)
+		look_at(door + od * 8.0)
 		await frames(3)
 		await key(KEY_E)
 		await frames(10)
@@ -645,6 +700,8 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			continue
 		await close_all()
 		var g0 := goal()
+		if not g0.begins_with(title) and String(t["label"]).get_slice(" (", 0).contains(", "):
+			g0 = title + ": " + String(t["label"])      # the guided road holds the goal line: the pin says when
 		var off_hours := false                       # the goal line's hours ("after dark") and the clock on screen disagree
 		want_span = ""
 		if g0.begins_with(title):
@@ -665,7 +722,7 @@ func play_line(line_id: String, title: String, want: Array, avoid: Array, max_it
 			continue
 		var left := await go(t["pos"], 2.2)
 		walks += 1
-		var who := String(t["label"]).get_slice(" (", 0).replace(" asks for you", "").strip_edges()
+		var who := String(t["label"]).get_slice(" (", 0).get_slice(", ", 0).replace(" asks for you", "").strip_edges()
 		var pr := await find_prompt(t["pos"], who)
 		step("walk to %s" % String(t["label"]), "%s; %.1f m short; HUD prompt '%s'" % [String(t["why"]), left, pr])
 		if pr.contains(who):
@@ -753,7 +810,7 @@ func read_target_for(title: String) -> Dictionary:
 			if lbl.contains("asks for you"):
 				leads.append(row)
 				continue
-			var who := lbl.get_slice(" (", 0).strip_edges()
+			var who := lbl.get_slice(" (", 0).get_slice(", ", 0).strip_edges()
 			if g.contains(who):
 				row["why"] = "the goal line names %s; the map pin '%s'" % [who, lbl]
 				return row
