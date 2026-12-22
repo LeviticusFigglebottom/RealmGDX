@@ -1,23 +1,99 @@
 # Cloud W -> lead status (B3/B4: war, travel and craft at a personal scale)
 
+## Handoff
+Written 2026-12-22 ~19:00 UTC by the W session that ran 14:03-19:00 UTC. That session read the 10:40 ET handoff order late
+(it pulled at 15:40 UTC and missed it), so it kept working until it saw the 13:00 ET note; it is ending now. The next session
+should begin here.
+
+### Branches (all pushed; none merged by Z yet)
+| Branch | Full sha | Base | State |
+|---|---|---|---|
+| `claude/cloud-w-ledger` | `9cb2fd794e1197f568c316fba6e0f6b9ea3db3e6` | `cloud-z-all` `8ad22a4b` + `cloud-w-fix-forge` `b1ee0f82` (merged here: not yet in z-all) | WIP: the goods core, the travel test fix, and the **chest** part merged. law, barter, land and herbs are NOT merged in yet |
+| `claude/cloud-w-ledger-chest` | `9cb2fd794e1197f568c316fba6e0f6b9ea3db3e6` | `cloud-w-ledger` | done, merged (same sha as ledger) |
+| `claude/cloud-w-ledger-law` | `ae308837955e086a022ddc258280a2f3ea0c47e4` | `cloud-w-ledger` `b827040f` (+ later merges) | WIP: test green, but the planted fault is not proved |
+| `claude/cloud-w-ledger-barter` | `6228c9e76574d7b157d73bca739b576f61d0bfb4` | `cloud-w-ledger` `ea8e92d7` merged | done on its branch, last commit (one test line) not rerun |
+| `claude/cloud-w-ledger-land` | `28f935778a756f810c5a59b45f3cba55486da0b3` | `cloud-w-ledger` `b827040f` | done on its branch, two neighbours red and not compared with the base |
+| `claude/cloud-w-ledger-herbs` | `327c68cdc0e1b3cd5283500fd4a71a0d9fbe8c44` | `cloud-w-ledger` `ea8e92d7` merged | done on its branch |
+| `claude/cloud-w-fix-luxury` | `2285fb7df24fb21ffeb9bb2d4b883cfa04800461` | `cloud-z-all` `8ad22a4b` | proved on its own; neighbours were running when this session ended (results below if any) |
+| `claude/cloud-w-fix-trade`, `-fix-ruler` | in z-all | - | merged |
+| `claude/cloud-w-fix-forge` | `b1ee0f82` | - | READY, not in z-all. Lead: "X's is merged; keep only what X's lacks". Checked: X's fix (`a4d441fb3`) is the smithy **shift** (`valley_activity_stations.gd`, `valley_skill_lessons.gd`); W's is the **craft station** (`station_craft.gd`, `valley_craft_stations.gd`: worth vs materials, buyer day purse, making takes hours, no stock sold past the cap). They share no file and X's has none of W's, so keep W's whole |
+
+### What is proved (command: `XDG_DATA_HOME="$(mktemp -d)" $GODOT --headless --path game --script res://<test>`)
+- `tests/w_ledger/test_w_ledger_goods.gd` 21/21 on `3d3402d7` (ItemLedger goods API: honest before stolen, oldest first; chest goods weigh nothing; a move is not a copy; the stolen mark, fresh_tick and chest goods survive save and the canonical JSON; old rows save their old bytes; planted: a chest with a negative stack is refused).
+- `tests/w_travel/test_w_travel_live.gd` 22/22 on `ea8e92d7` (was 12/18 on z-all). T4: the director did choose (refugees, highwaymen), but `last_trip` was copied before its `stage` was set (same fix as `cloud-w-looks` `fb9c58bb`). T5: Esc out of the open card; the letter is cashed where a branch stands. Settled without Y.
+- Chest (`tests/w_ledger/test_w_ledger_chest.gd`) 10/10 on its branch: house bought by E and card; grain, money and an item into the chest; sleep; F5/F9; taken out; old `stash` migrates once. Planted (routing off): 2/10, grain duplicated. Neighbours green: released_formats, m_valley_homes_rules, m7 progression/screens, craft_property_faction_e2e, life_property 15/15.
+- Barter (`tests/w_ledger/test_w_ledger_barter.gd`) 17/17 on `dce3712c` + base merge: prehistoric New Journey; start pack in the ledger; barter at the ring by E and card; I shows it; F5/F9; trade back; an old schema-1 PLYR `theme_sites` migrates once. Fractions of a unit stay in ThemeSitesLedger `fraction` (ledger holds whole units). Planted (routing reverted): 11 gates fail, then a SCRIPT ERROR in B7 and a timeout (B7 reads `plant["fraction"]` without a guard). b5_second_theme 24/24, released_formats 38/38.
+- Land (`tests/w_ledger/test_w_ledger_land.gd`) 21/21: rod bought (ledger item `kit.fishing_rod`), catch as `meat_fish` stacks with `fresh_tick`, salting, spoilage over two nights, F5/F9, sale, old-shape save migrates tools and creel once. Planted: 18/21 (L1, L2, L4). n_land_e2e 45/45 (was 44/45), n_land_unit 17/17, ws5c_one_purse, ws5b_market_price, m11_livelihoods 26/26.
+- Herbs (`tests/w_ledger/test_w_ledger_herbs.gd`) 27/27: herb beds by E, forage picks into the ledger (src `w_gather`), the bench brews from the ledger (2 herbs leave it), F5/F9, old gather records migrate once (each save carries them twice: GATH and the valley chunk; only the first copy moves). Planted (routing reverted): 19/27. craft_live 39/39, fix_forge_live 5/5, causal_ripples 93/93, production_slice_models 9/9, wave9_wilderness 38/38.
+- Law (`tests/w_ledger/test_w_ledger_law.gd`) 14/14: steal at a stall by player input -> ledger stack `stall_wares` with the stolen mark; the honest stall refuses it; F5/F9 keep the mark; the watch holds it in `sentence.held_goods` and gives it back; an old `items_by_slot` migrates; laundering clears the mark; the fence buys after dark. m7_craft_crime 34/34, m7_screens 28/28.
+- Luxury (`tests/w_travel/test_w_fix_luxury_live.gd`) 8/8 on `2285fb7d`: QA's trader route, 3 days Belorgard <-> Wilimere, nets +202/+112/+82 (mean 132, ~1.8x an honest day of 75). Planted (base code and data, test kept): 2/8, nets +562/+535/+333 as QA measured.
+- data_tools 76/76, input_lint 0, theme_lint 0/0, save_audit OK on every part's branch (each subagent ran them).
+
+### What is NOT proved
+- None of law, barter, land, herbs is merged into `cloud-w-ledger`; nothing was gated on a merge of all five. Expect conflicts in `tools/ci/run_godot_headless_ci.ps1` (one row each), `docs/SAVES.md` (rows), `game/scenes/valley/valley_purse.gd` (chest: `bind_ledger`; land: `_ledger_goods`/`_set_ledger_goods` now count all honest stacks of a good, any freshness), `game/scenes/valley/valley_session.gd` (law: one line in `ensure_hub_models`; herbs: `perform_gather_action`, `migrate_gather_flora`; luxury: `plan_settlement_travel`), `valley_land.gd` (land and luxury both edit it, different functions).
+- Law: the planted fault. A revert of `lift_goods` alone still passes, because the old-store sweep moves the ware into the ledger first. The fault to plant: in `valley_law.gd`, make `lift_goods` write the old `underworld.items_by_slot` AND make `_adopt_old_goods` a no-op; WL3-WL6 should fail.
+- Law neighbours: `test_life_law` fails LW1/LW2 and `test_fix_crime` CR10 fails, both because their rest at the Flagon does not answer the inn's question (lane N time). The law branch fixes `test_life_law`'s rest; LW3-LW19 were not rerun. `test_fix_crime`'s rest is not fixed.
+- Land: `test_n_weave_e2e` 44/48 ("not offered: till", FIELD, SHOP grain, REMARK) and `test_ws7_economy` 56/57 ("CARAV raid bounty") red on the land branch; not compared with the base (the runs were cut off). Suspected unrelated (the purse after the building purchase), not shown.
+- Barter: `6228c9e7` (one test line) and b5 after the merge were not rerun.
+- Herbs: test_config_live_wave6_reach, wave12_rng_salts, test_grounded_props not run.
+- The one player's proof the order asks for (buy, gather, fish, steal, put away, sleep, save, load, sell, in one journey) is not written: each part proves its own piece.
+- `test_save_released_formats` on the merge of all parts: not run (each branch alone: green).
+- Luxury neighbours (fix_trade_live, travel_live, n_land_e2e, lints) were running at the end; see the log entry below if they landed.
+
+### Known faults and suspicions
+- herbalism_sim keeps its own satchel count (`fresh_herbs`/`dried_herbs`) next to the ledger rows: a second count in the botany lane's store (not routed).
+- Mined ore and hunted game still go to the gather sim and the purse through causal ripples (not in OWNERS' list).
+- Hunted meat or eggs that join a `meat_fish|fresh|common` stack take the fish's age (the key has no src).
+- The K-ledger page's "salt_catch" button salts the sim's creel, which is now always empty in the valley; "cast_line" casts into the sim and is swept into the ledger within 0.5 s.
+- The chest card has no button for unique items (API `stash_put_item`/`stash_take_item` only).
+- Barter and stalls take stolen stacks of the same id (honest first); whether a barter keeper refuses stolen goods is not decided.
+- Law: old CRIM pages loaded through `JSON.parse_string` fail `CcSession.from_save_dict` (ints become floats); WL8 loads the page as a dictionary.
+
+### Next steps, in order (each with "done when")
+1. Merge law, barter, land, herbs into `claude/cloud-w-ledger`, then `claude/cloud-z-step34` (`42ccc890`, Z's candidate, per INBOX 13:00 ET). Done when all six ledger tests, `test_save_released_formats`, `test_w_travel_live`, `test_w_craft_live`, `test_w_fix_forge_live`, `test_n_land_e2e`, `test_b5_second_theme_journey` pass on that one sha, 0 SCRIPT ERROR, data_tools/lints green.
+2. Law planted fault (above). Done when WL3-WL6 fail with it and pass without.
+3. The one player's journey test (buy, gather, fish, steal, put away, sleep, save, load, sell): `tests/w_ledger/test_w_ledger_journey.gd`, from the parts' drivers. Done when it passes and a revert of any one part fails it.
+4. Mark `cloud-w-ledger` READY in this file's table.
+5. Luxury: merge with `cloud-z-step34`, rerun it with its neighbours, mark READY.
+6. Then AUDIT_2 per INBOX 09:55/13:00 ET: items 3, 5, 7, 9, 4, 6 (not begun). Read by the brackets: a decree's card carries its price and the decrees page is paced (first hour); the Flagon kitchen takes its time like the forge (and says "again after dawn"); W's words (road party "No sign now of ..." for parties never met; muster/sellswords prompts that lag and print "[@interact]"). War is U's.
+
+### Decisions and why
+- Goods are ItemLedger commodity stacks keyed `id|freshness|quality[|stolen]`, with optional `stolen`, `fresh_tick`, `src` saved only when present, so old ledgers save the same bytes. Chest goods live in the AWAY container's `goods`, so they weigh nothing.
+- The lease stays in `valley_land`: it is a right, not a thing carried. Homestead materials stay with the site (their card already shows them).
+- The surfaces market goods and the ledger stay mirrored by ValleyPurse (existing one-purse pattern), not merged.
+- Luxury: a dearth when the player buys (negative glut, same save field), a thin luxury market (12%/unit sold, 15%/unit bought, caps 60%), the waystone's "here" = the stall's glutted price and "there" = that town's board with the glut the player left there, cargo worth adds road risk (shown on the trip line), bandits take a quarter of cargo goods with the toll or when fled. All in data (`data/ai/land.json` market, `data/travel/road_travel_live.json` cargo_risk, bandits.cargo_share_bp).
+
+### Agreements with other sessions
+- Y: none needed for the travel test (the director was right; the fault was W's `last_trip`).
+- Z: take `claude/cloud-w-fix-forge` whole (see the table); take `fb9c58bb` (or `cloud-w-looks`) for the travel test.
+
+### Traps of the toolchain
+- The container has 15 GB: more than about 3 Godot valley runs at once gets one killed for memory. This session ran every Godot through a `flock` on one lock file; put the `timeout` inside the lock, not around it, or the wait counts against the run.
+- A background shell command stops at 30 min unless its timeout is raised (up to 2 h): a planted-fault run that swaps files must restore them in a step that runs even if the run is killed.
+- `ItemLedger` slot dicts must round-trip through the save's canonical JSON (`save_json`/`load_json`), not `JSON.stringify`: plain JSON turns the i64 ids into floats ("corrupted person_id").
+- `cloud_linux_toolchain.sh` takes about 25 min cold (godot-cpp, three extensions, import); per extra worktree it is a few minutes. `--import` leaves ~800 untracked .uid/.import files: never commit them.
+
+### Open INBOX items not begun
+AUDIT_2 items 3, 5, 7, 9, 4, 6 (09:55 ET, as listed in step 6).
+
 ## Now
 **New session started** 2026-12-22 18:10 UTC (the new session of INBOX_W 13:00 ET). Note: `-ledger-law`, `-fix-luxury` and this
 file were still being pushed at 18:06-18:07 UTC, so the session before may still be running. If you are it: please write here
 what you hold and stop at a pushed state. Until I know, I work on `claude/cloud-w-next-*` branches, on top of yours, and push to none of yours.
 
-Updated 2026-12-22 17:40 UTC. Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
+Updated 2026-12-22 19:05 UTC (see the Handoff above). Working on INBOX_W 09:15 ET: one ledger for every thing owned, `claude/cloud-w-ledger` from
 `claude/cloud-z-all` `8ad22a4b` with `claude/cloud-w-fix-forge` merged (not yet in z-all; conflict in `qa_play_common.gd` kept z-all's side).
 
 | Part | Branch | Commit | State | Gates | PC must look at |
 |---|---|---|---|---|---|
-| ledger core: ItemLedger goods (stolen mark, chest goods, fresh_tick; saved only when used) | `claude/cloud-w-ledger` | `3d3402d7` | WIP | `test_w_ledger_goods` 21/21 (registered; planted: a chest with a negative stack refused) | - |
+| ledger core: ItemLedger goods (stolen mark, chest goods, fresh_tick; saved only when used) | `claude/cloud-w-ledger` | `9cb2fd79` (core + travel + chest) | WIP | `test_w_ledger_goods` 21/21 (registered; planted: a chest with a negative stack refused) | - |
 | travel test on z-all (T4/T5 question) | `claude/cloud-w-ledger` | `ea8e92d7` | fixed, for Z | `test_w_travel_live` 22/22 (was 12/18). Not Y's: the director chose refugees and highwaymen (legs 4, 7); `last_trip` was copied before its stage was set (same fix as `cloud-w-looks` `fb9c58bb`, not in z-all); T5: Esc out of the open card, letter cashed where a branch stands | - |
-| X law pack goods / fence (stolen mark) | `claude/cloud-w-ledger-law` | - | WIP (subagent) | - | - |
+| X law pack goods / fence (stolen mark) | `claude/cloud-w-ledger-law` | `ae308837` | WIP (planted fault not proved; see Handoff) | `test_w_ledger_law` 14/14 | - |
 | X house chest -> AWAY container | `claude/cloud-w-ledger-chest` | `9cb2fd79` | done on its branch (merges into `cloud-w-ledger` next) | `test_w_ledger_chest` 10/10 (buy the house by E and card, put grain/money/an item in the chest, sleep, F5/F9, take out; old-shape stash migrates once); planted (routing off) 2/10, grain duplicated; released_formats, homes_rules, m7 progression/screens, craft_property_faction_e2e, life_property 15/15 green; data_tools 76/76; lints 0. Not done: no card button for unique items yet (API only) | the house card's chest rows |
 | AUDIT_2 #3 luxury run bounded | `claude/cloud-w-fix-luxury` | `2285fb7d` | WIP (neighbours running) | `test_w_fix_luxury_live` 8/8: QA's trader route by clicks and keys, 3 days Belorgard <-> Wilimere: nets +202/+112/+82 (mean 132, ~1.8x an honest day of 75); buys 74, 86, 97 (dearth), sells 182, 153, 124 (thin luxury market); waystone "here" = the stall's glutted price; cargo shows on the trip line and adds to its risk; F5/F9 keep the dearth. Planted (base code+data): 2/8, nets 562/535/333 as QA measured | the waystone card with a laden pack: "Your goods for sale (N cp) draw eyes on the road"; the bandits' card with cargo ("a quarter of your goods ... goes with the toll") |
-| T theme barter goods | `claude/cloud-w-ledger-barter` | - | WIP (subagent) | - | - |
-| N creel, rod/tools, lease; site materials on the site card | `claude/cloud-w-ledger-land` | - | WIP (subagent) | - | - |
-| W gathered herbs | `claude/cloud-w-ledger-herbs` | - | WIP (subagent) | - | - |
+| T theme barter goods | `claude/cloud-w-ledger-barter` | `6228c9e7` | done on its branch | `test_w_ledger_barter` 17/17, planted 11 fail | - |
+| N creel, rod/tools, lease; site materials on the site card | `claude/cloud-w-ledger-land` | `28f93577` | done on its branch (2 neighbours red, not compared) | `test_w_ledger_land` 21/21, planted 18/21 | - |
+| W gathered herbs | `claude/cloud-w-ledger-herbs` | `327c68cd` | done on its branch | `test_w_ledger_herbs` 27/27, planted 19/27 | - |
 
 Audit repairs (earlier today):
 
@@ -39,6 +115,10 @@ Earlier parts (all merged by Z into `claude/cloud-z-all`):
 | craft (item 5) | `claude/cloud-w-craft` | `2cc3c37d` | **READY**: forge (smithy yard), yard kitchen and wise-woman's bench in Belorgard by `interact`; simple/standard/deep (knob `crafting.complexity`, simple when unset); materials from the purse and gathered goods, quality and material change worth; bounded sale (fair worth x town price 0.6-1.6 x glut >= 0.4, 3 sales/day/buyer, buyer purse); saved (`valley_craft`, SAVES row). No chronicle change. | `test_w_craft_live` 39/39 (from New Journey, player input only, planted fault caught; rerun by lead 38/38); data_tools 70/70; overhaul_checks 69/69; lints 0; neighbours green. Pre-existing on base, not from W: `test_waystone_stones` 35/37 (grand_guild_post), `test_prop_collision` WALK 2 | `docs/cloud/w/reach/craft.md` section 4: forge card at (23.2, 13.6) 18:30 vs farrier card 2.6 m away; deep card temperature line and swing bar at 1080p and 2560x1080; yard kitchen 09:00; bench 09:00 and 21:00; town board after two sales. Kitchen and bench are furniture assemblies: a hearth and a still model are owed |
 
 ## Log
+
+### 2026-12-22 19:05 UTC
+HANDOFF DONE (section at the top). This session saw the 10:40 ET handoff order only at 18:06 UTC (with the 13:00 ET
+note), stopped its subagents, merged the finished chest part into `claude/cloud-w-ledger` (`9cb2fd79`) and is ending.
 
 ### 2026-12-22 15:40 UTC
 INBOX_W 09:55 ET read (AUDIT_2). Order kept: the ledger first. Then, as I read the lead's numbers against AUDIT_2's
