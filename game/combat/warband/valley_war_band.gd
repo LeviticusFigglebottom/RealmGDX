@@ -1266,13 +1266,23 @@ func _update_hud(_b: WarBand) -> void:
 
 # ------------------------------------------------------------------ the muster at the training yard
 
+var _yard_at := Vector3.INF        # the yard of the ground it was read from (asked for every frame by the prompts)
+var _yard_ground := 0
+
+
 func _yard_pos() -> Vector3:
 	var w: Variant = host.get(&"world") if host != null else null
 	if w != null and is_instance_valid(w) and (w as Object).has_method(&"get_combat_anchors"):
+		var ls: Variant = (w as Object).get(&"landscape")
+		var id := (ls as Object).get_instance_id() if ls is Object else 0
+		if id != 0 and id == _yard_ground:
+			return _yard_at
 		var anc: Dictionary = (w as Object).call(&"get_combat_anchors")
 		var ty: Dictionary = anc.get("village_training_yard", {})
 		if ty.get("center") is Vector3:
-			return (ty["center"] as Vector3) + MUSTER_OFFSET
+			_yard_at = (ty["center"] as Vector3) + MUSTER_OFFSET
+			_yard_ground = id
+			return _yard_at
 	return YARD_FALLBACK + MUSTER_OFFSET
 
 

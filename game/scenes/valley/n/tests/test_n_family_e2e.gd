@@ -24,6 +24,8 @@ extends SceneTree
 
 const SCENE_LAUNCHER := "res://scenes/launcher.tscn"
 
+const LJ := preload("res://tests/life/life_journey.gd")
+
 var _passed := 0
 var _failed := 0
 var _root_dir := ""
@@ -122,7 +124,7 @@ func _stand(lv: LivingValley, p: Vector3, face_to: Vector3 = Vector3.INF) -> voi
 
 func _rest_point(lv: LivingValley) -> Vector3:
 	var e := FlagonDoor.of(lv).entry()
-	return (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 4.0
+	return (e["door"] as Vector3) + (e["out_dir"] as Vector3) * 2.4       # under the rest's words: no words, no act
 
 
 ## A night's rest at the Flagon: stand by its door (not in the doorway) and press the interact key.
@@ -132,6 +134,7 @@ func _rest(lv: LivingValley) -> int:
 	_stand(lv, _rest_point(lv), FlagonDoor.of(lv).entry()["door"] as Vector3)
 	await _frames(2)
 	await _press(&"interact")
+	await LJ.answer_inn(self, lv)      # the Flagon asks: by day "until dusk" first, then the room
 	await _frames(6)
 	return vf.day() - d0
 
