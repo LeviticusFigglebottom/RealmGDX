@@ -7,22 +7,25 @@ shader_type spatial;
 render_mode diffuse_lambert, specular_schlick_ggx;
 
 #include "res://shaders/include/clouds.gdshaderinc"
+#include "res://shaders/include/corner_shade.gdshaderinc"
 
 uniform float albedo_gain = 1.0;
 uniform int live_mask[4];
 
 varying vec3 world_pos;
+varying flat vec3 corner;              // one corner's COLOR, for corner_shade
 
 void vertex() {
 	int s = clamp(int(UV.x + 0.5), 0, 127);
 	if (((live_mask[s >> 5] >> (s & 31)) & 1) != 0) {
 		VERTEX = vec3(0.0);
 	}
+	corner = COLOR.rgb;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb * albedo_gain;
+	ALBEDO = corner_shade(COLOR.rgb, corner, 0.45, 2.2) * albedo_gain;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.25;
 }

@@ -106,7 +106,7 @@ func group_shows(g: Dictionary, phase: String, weather: String) -> bool:
 ## The kinds a point can hold: {"ground": {kind: weight}, "flock": {...}, "motes": {...}, "density": d}.
 func mix_at(p: Vector2) -> Dictionary:
 	var out := {"ground": {}, "flock": {}, "motes": {}, "density": 0.0}
-	if look == null:
+	if not is_instance_valid(look):
 		return out
 	var pos := Vector3(p.x, 0.0, p.y)
 	var fa := look.fauna_at(pos)

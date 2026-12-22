@@ -17,7 +17,11 @@ So code that workers run gives a value a type before it computes with it (`var n
 `Array[int]`, `Dictionary[String, int]`), asks `is_instance_valid(o)` or `if o:`, `typeof(v) == TYPE_NIL`, `[..].has(x)`,
 and formats `str(v)`.
 
-It also fails on a task whose id nobody keeps (unclaimed()).
+It also fails on a task whose id nobody keeps (unclaimed()), and on a worker that asks the renderer for something back
+(READS_BACK: a mesh's arrays, a texture's image, a multimesh's rows, RenderingServer.*_get_*). Only the main thread answers
+that, between its frames: a worker that asks stands still until then, and for ever when the main thread is waiting for the
+worker. It hung every foe let go while his body was being made (2026-12-22). Work with the arrays before they become a mesh,
+or read them on the main thread and hand them over. ANSWERED names the few that may ask, and who answers them.
 
 What it does: parses every script under game/ (gdparse.py), infers types (the engine's from gdx/extension_api.json, our own
 native classes' from extension_classes.json), starts at each WorkerThreadPool.add_task / add_group_task / Thread.start
@@ -46,6 +50,30 @@ BASE = os.path.join(HERE, "baseline.json")
 EXTENSIONS = os.path.join(HERE, "extension_classes.json")       # our own native classes (dump_extensions.gd)
 SKIP = ("/tests/", "/tools/", "/addons/")
 FEW = 3                       # a call on a value of no known type is followed when this many script methods or fewer have the name
+
+# Methods that wait for the renderer's answer, by the class that has them; "=x" is a property whose reading does.
+READS_BACK = {
+    "Mesh": {"surface_get_arrays", "surface_get_blend_shape_arrays", "get_faces", "create_trimesh_shape", "create_convex_shape", "create_outline",
+             "generate_triangle_mesh"},
+    "ArrayMesh": {"lightmap_unwrap", "regen_normal_maps"},
+    "MeshInstance3D": {"create_trimesh_collision", "create_convex_collision", "create_multiple_convex_collisions", "bake_mesh_from_current_blend_shape_mix",
+                       "bake_mesh_from_current_skeleton_pose"},
+    "SurfaceTool": {"create_from", "append_from", "create_from_blend_shape"},
+    "MeshDataTool": {"create_from_surface"},
+    "MultiMesh": {"get_instance_transform", "get_instance_transform_2d", "get_instance_color", "get_instance_custom_data", "get_aabb", "=buffer"},
+    "Texture2D": {"get_image"}, "Texture3D": {"get_data"}, "TextureLayered": {"get_layer_data"},
+    "Shader": {"get_shader_uniform_list", "get_default_texture_parameter"},
+    "RenderingServer": {"force_draw", "force_sync", "bake_render_uv2"},       # and every *_get_* (reads_back)
+}
+RS_LOCAL = re.compile(r"mesh_surface_get_format_|get_rendering_device$|get_video_adapter_|get_current_rendering_|get_default_clear_color$")
+# Functions a worker may ask in, and why nobody stands still for it. A new one needs whoever waits for its task to wait as
+# VoxelCraftJob.serve_growth does (RenderingServer.force_sync until it is done), never with a bare wait_for_task_completion.
+ANSWERED = {
+    "world/grammar/voxel_mesh_kit.gd.Batch::add_mesh": "VoxelCraft.coarse_arrays: VoxelCraftJob.serve_growth, RegionPager._join",
+    "world/region/region_sites.gd::mesh_arrays": "the dressing of a site: RegionPager._join",
+    "world/region/region_sites.gd::_variant_arrays": "a site: RegionPager._join",
+    "scenes/inn/inn_matter_view.gd::clone_matches": "only with REALM_VERIFY_CLONE set, a developer's check",
+}
 
 PACKED = {"PackedByteArray": "int", "PackedInt32Array": "int", "PackedInt64Array": "int", "PackedFloat32Array": "float",
           "PackedFloat64Array": "float", "PackedStringArray": "String", "PackedVector2Array": "Vector2",
@@ -209,12 +237,30 @@ class Walk:
     def __init__(self, w, f, outer_scopes=None, outer_lambdas=None):
         self.w, self.f, self.c = w, f, f.cls
         self.scopes = list(outer_scopes or []) + [{}]
-        self.found, self.calls, self.loose, self.entries = [], [], [], []
+        self.found, self.calls, self.loose, self.entries, self.asks = [], [], [], [], []
         self.lambdas = dict(outer_lambdas or {})
         self.busy = set()
         for name, typ, default in f.params:
             self.scopes[-1][name] = self.type(default) if isinstance(typ, tuple) else w.resolve(typ, self.c)
         self.block(f.body)
+
+    def reads_back(self, t, name, line):
+        """Notes a question to the renderer: `name` on a value of type `t` (V: by its name, when no other class has it)."""
+        w = self.w
+        if t == V:
+            owners = {c for c, ns in READS_BACK.items() if name in ns}
+            if owners and not any(m["name"] == name for cn, c in w.e.items() if cn not in owners for m in c.get("methods", [])) \
+                    and not any(m["name"] == name for c in w.b.values() for m in c.get("methods", [])) and name not in w.methods:
+                self.asks.append((line, name))
+            return
+        cn = self.find_func(t[1], name) if isinstance(t, tuple) and t[0] == "obj" else None
+        if cn == "RenderingServer" and re.match(r"(\w+_)?get(_|$)", name) and not RS_LOCAL.match(name):
+            self.asks.append((line, "RenderingServer." + name))
+        while isinstance(cn, str) and cn in w.e:
+            if name in READS_BACK.get(cn, ()):
+                self.asks.append((line, "%s.%s" % (cn, name.lstrip("="))))
+                return
+            cn = w.e[cn].get("inherits")
 
     # ---- names
     def look(self, name):
@@ -302,12 +348,12 @@ class Walk:
         if e is None or (c, name) in self.busy:
             return V
         self.busy.add((c, name))
-        keep = self.c, self.scopes, self.found, self.calls, self.loose, self.entries
-        self.c, self.scopes, self.found, self.calls, self.loose, self.entries = c, [{}], [], [], [], []
+        keep = self.c, self.scopes, self.found, self.calls, self.loose, self.entries, self.asks
+        self.c, self.scopes, self.found, self.calls, self.loose, self.entries, self.asks = c, [{}], [], [], [], [], []
         try:
             return self.type(e)
         finally:
-            self.c, self.scopes, self.found, self.calls, self.loose, self.entries = keep
+            self.c, self.scopes, self.found, self.calls, self.loose, self.entries, self.asks = keep
             self.busy.discard((c, name))
 
     # ---- statements
@@ -325,7 +371,11 @@ class Walk:
                 self.lambdas[s[1]] = s[4][1]
             self.scopes[-1][s[1]] = self.w.resolve(s[2], self.c) if s[2] else (t if s[3] else V)
         elif k == "assign":
-            a, b = self.type(s[2]), self.type(s[3])
+            n = len(self.asks)
+            a = self.type(s[2])
+            if not s[1] and s[2][0] == "attr" and len(self.asks) > n:      # mm.buffer = x writes
+                self.asks.pop()
+            b = self.type(s[3])
             if s[1]:
                 self.op(s[1] + "=", a, b, s[4])
         elif k in ("if", "while"):
@@ -389,7 +439,10 @@ class Walk:
         if k == "id":
             return self.name_type(e[1])
         if k == "attr":
-            return self.attr(self.type(e[1]), e[2])
+            t = self.type(e[1])
+            if e[2] == "buffer" and isinstance(t, tuple) and t[0] == "obj":
+                self.reads_back(t, "=buffer", 0)
+            return self.attr(t, e[2])
         if k == "index":
             t = self.type(e[1])
             self.type(e[2])
@@ -590,6 +643,7 @@ class Walk:
             r = self.ret(self.find_func(w.super_of(self.c), name), name)
             return V if r is None else r
         t = self.type(fn[1])
+        self.reads_back(t, name, line)
         if name in ("call", "callv", "call_deferred"):
             self.by_word(args)
         if isinstance(t, tuple) and t[0] in ("obj", "meta"):
@@ -710,7 +764,15 @@ def scan(root, api_path):
         return sorted(rows, key=lambda r: (bool(r[5]), {"group": 0, "task": 1, "thread": 2}[r[0]], -r[4], r[1], r[2]))
 
     w.cold = cold
+    for f in list(todo):                             # j.run of a Job may be a run() of any job made from it
+        kids = list(w.kids.get(f.cls, []))
+        while kids:
+            k = kids.pop()
+            if f.name in k.funcs:
+                todo.append(k.funcs[f.name])
+            kids += w.kids.get(k, [])
     todo = [(f, "task") for f in todo]
+    starters = list(todo)
     while todo:
         f, why = todo.pop(0)
         if f in reached or skipped(f):
@@ -723,6 +785,25 @@ def scan(root, api_path):
             c = [g for g in w.methods.get(n, []) if not skipped(g)]
             if 0 < len(c) <= FEW:
                 todo += [(g, me + " (by its name alone)") for g in c]
+    # Questions to the renderer: [path, line, function, what, who runs it]. A name that a builtin or an engine class has too
+    # (merge, bake) leads nowhere here: a crash needs only a doubt to be typed away, this needs the call to be real.
+    theirs = {m["name"] for c in list(w.b.values()) + list(w.e.values()) for m in c.get("methods", [])}
+    sure, todo, w.asks = {}, starters, []
+    while todo:
+        f, why = todo.pop(0)
+        if f in sure or skipped(f):
+            continue
+        sure[f] = why
+        x = walk(f)
+        todo += [(g, label(f)) for g in x.calls]
+        for n in x.loose:
+            c = [g for g in w.methods.get(n, []) if not skipped(g)]
+            if 0 < len(c) <= FEW and n not in theirs:
+                todo += [(g, label(f) + " (by its name alone)") for g in c]
+    for f in sure:
+        if label(f) not in ANSWERED:
+            w.asks += [[f.cls.path, line, label(f), what, sure[f]] for line, what in set(walk(f).asks)]
+    w.asks.sort(key=str)
     hits = defaultdict(list)
     for f in reached:
         for h in walk(f).found:
@@ -812,8 +893,10 @@ def main():
     lost = unclaimed(a.root)
     for x in lost:
         print("op_lint: UNCLAIMED %s: keep the task's id and wait for it before the game ends" % x)
-    if worse or lost or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
-        print("op_lint: FAIL. Give the value a type before computing with it (the head of tools/op_lint/op_lint.py says why).")
+    for path, line, me, what, why in w.asks:
+        print("op_lint: READS BACK  %s:%d  %s in %s   <- %s: only the main thread answers that; a worker must not ask" % (path, line, what, me, why))
+    if worse or lost or w.asks or any(not any(k in "/" + x for k in SKIP) for x in w.errors):
+        print("op_lint: FAIL. The head of tools/op_lint/op_lint.py says why, and what to write instead.")
         return 1
     print("op_lint: ok (baseline %d)" % sum(base.values()))
     return 0

@@ -805,6 +805,16 @@ func _held_to_front() -> bool:
 
 # ------------------------------------------------------------------ a block, on a worker
 
+## The circles flora keeps out of over `r`: the sites' own, the roadside's props, the set pieces of the woods.
+func _keep_clear(sites_own: Array, r: Rect2) -> Array:
+	var out := sites_own.duplicate()
+	if is_instance_valid(roadside):
+		out.append_array(roadside.keep_clear(r))
+	if is_instance_valid(places):
+		out.append_array(places.keep_clear(r))
+	return out
+
+
 func _block_task(b: Block) -> void:
 	var t0 := Time.get_ticks_usec()
 	var pg := b.page
@@ -822,7 +832,7 @@ func _block_task(b: Block) -> void:
 	gen.setup_page(design, f, overworld, seed_val + pg.id.x * 7919 + pg.id.y * 104729)
 	var ko := RegionSites.keep_outs(design.sites, b.rect)    # flora and cover keep off every site that reaches the block
 	gen.keep_rects = ko[0]
-	gen.keep_clear = ko[1] + (roadside.keep_clear(b.rect) if roadside != null else []) + (places.keep_clear(b.rect) if places != null else [])
+	gen.keep_clear = _keep_clear(ko[1], b.rect)
 	var mark := {}
 	var t := Time.get_ticks_usec()
 	var ups: Array = []
@@ -847,7 +857,7 @@ func _block_task(b: Block) -> void:
 	gen.free()
 	t = Time.get_ticks_usec()
 	_roadside(b, root)
-	if places != null:
+	if is_instance_valid(places):
 		var pr := places.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
 			overworld.tree_material() if visuals else null, overworld.glow_material() if visuals else null, _pool_mat)
 		if not pr.is_empty():
@@ -967,7 +977,7 @@ func _want_sites(focus: Array[Vector3]) -> void:
 ## The block's roadside (RegionRoadside.build_block): its merged props and labels under the root (shown with the
 ## block's other children), its body added in the block's commit (_plan_commit).
 func _roadside(b: Block, root: Node3D) -> void:
-	if roadside == null:
+	if not is_instance_valid(roadside):
 		return
 	var f := b.page.field
 	var res := roadside.build_block(b.rect, func(x: float, z: float) -> float: return f.height_at(x, z), visuals,
@@ -1303,7 +1313,7 @@ func _mesh_node(arrays: Array, mat: Material, node_name: String, origin: Vector3
 
 
 func _ground_meshes(b: Block, f: RegionPageField, tiles: Array[int], root: Node3D, ups: Array) -> void:
-	var mat: Material = _page_mat if _page_mat != null else overworld.terrain_material()
+	var mat: Material = _page_mat if is_instance_valid(_page_mat) else overworld.terrain_material()
 	var flat := PackedInt32Array()
 	var batch := Kit.Batch.new()
 	var steep := false
@@ -1635,7 +1645,7 @@ func _flora(b: Block, gen: VoxelOverworld, root: Node3D, ups: Array) -> void:
 	gen.scatter_flora(buckets, b.rect)
 	_off_the_way(buckets, gen)
 	SettlementDress.add_trees(design.sites, gen, buckets, b.rect)      # the settlements' own trees and shrubs
-	if places != null:
+	if is_instance_valid(places):
 		var pf := b.page.field
 		places.add_trees(buckets, b.rect, func(x: float, z: float) -> float: return pf.height_at(x, z))
 	var centre := Vector3(b.rect.get_center().x, 0.0, b.rect.get_center().y)
@@ -2009,7 +2019,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 		for i in W:
 			var cx := x00 + (float(i) + 0.5) * FAR_CELL
 			var cz := z00 + (float(j) + 0.5) * FAR_CELL
-			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B and d.bel != null and d.bel.voxel_field != null:
+			if maxf(absf(cx), absf(cz)) < RegionDesign.HALF_B and is_instance_valid(d.bel) and is_instance_valid(d.bel.voxel_field):
 				# Belorgard's own far ground (home_far_arrays): this page draws the side down to it.
 				top[j * W + i] = int(floor((d.bel.voxel_field.height_range(cx, cz, half_c, half_c).x - FAR_SINK) / FAR_STEP))
 				continue
@@ -2044,7 +2054,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 				continue
 			var c := VoxelOverworld._ring_colour(int(round(mid / VoxelOverworld.RING_STEP)), (cx + 1024.0) / 8.0 - 0.5, (cz + 1024.0) / 8.0 - 0.5, cols, haze, 0.0)
 			c = c.lerp(wood, clampf(nv[RegionDesign.O_FOREST], 0.0, 1.0) * 0.85)
-			if look != null:                  # cloud L looks: the biomes' hue at distance
+			if is_instance_valid(look):       # cloud L looks: the biomes' hue at distance
 				c = look.far_tint(c, cx, cz, mid, mid > 140.0)
 			if road_d < half_c:
 				c = c.lerp(road, clampf((half_c - road_d) / FAR_CELL, 0.0, 1.0) * (0.9 if nv[RegionDesign.O_KIND] < 1.5 else 0.6))
@@ -2301,11 +2311,11 @@ func _quad_task(q: Quad, f: RegionPageField) -> void:
 		var br := Rect2(q.rect.position + Vector2(bi % 2, bi / 2) * RegionGrid.BLOCK_M, Vector2(RegionGrid.BLOCK_M, RegionGrid.BLOCK_M))
 		var ko := RegionSites.keep_outs(design.sites, br)    # as the block's own task: no tree on a site
 		gen.keep_rects = ko[0]
-		gen.keep_clear = ko[1] + (roadside.keep_clear(br) if roadside != null else []) + (places.keep_clear(br) if places != null else [])    # and off the roadside props and the set pieces
+		gen.keep_clear = _keep_clear(ko[1], br)    # and off the roadside props and the set pieces
 		gen.scatter_flora(buckets, br)
 		_off_the_way(buckets, gen)
 		SettlementDress.add_trees(design.sites, gen, buckets, br)
-		if places != null:
+		if is_instance_valid(places):
 			places.add_trees(buckets, br, func(x: float, z: float) -> float: return f.height_at(x, z))
 		for key: String in buckets:
 			var vname := key.get_slice("|", 2)

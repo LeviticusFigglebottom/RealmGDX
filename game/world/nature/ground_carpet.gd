@@ -45,6 +45,7 @@ const CALM := {"clear": 1.0, "overcast": 0.8, "heatwave": 0.9, "fog": 0.45, "rai
 var overworld: VoxelOverworld = null
 var region: RegionPager = null
 var focus_fn := Callable()
+var heads_fn := Callable()                    # the players' heads (Array[Vector3]): the lenses alone do not say whom to clear the view to
 var seed_val := 1
 var flora_k := 1.0                            # content.flora_density
 var weather_fn := Callable()                 # () -> {state: String}: the small fliers keep under leaves in rain (AiDirector)
@@ -515,6 +516,12 @@ func _push(focus: Array[Vector3], dt: float) -> void:
 	for t: Array in _trail:
 		var q: Vector3 = t[0]
 		rows.append(Vector4(q.x, q.y, q.z, float(t[1])))
+	var seen: Array[Vector4] = []                        # the players, before whom the leaves give way
+	var heads: Array[Vector3] = heads_fn.call() if heads_fn.is_valid() else ([] as Array[Vector3])
+	for k in 4:
+		seen.append(Vector4(heads[k].x, heads[k].y, heads[k].z, 1.0) if k < heads.size() else Vector4.ZERO)
+	if VoxelOverworld.Bank.Fine.on() and overworld != null:
+		overworld.tree_material().set_shader_parameter(&"players", seen)
 	var n := rows.size()
 	while rows.size() < 16:
 		rows.append(Vector4.ZERO)
