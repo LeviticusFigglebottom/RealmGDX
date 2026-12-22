@@ -126,6 +126,12 @@ func _run() -> void:
 			for p: Dictionary in HeroLook.presets():
 				if o.who == "" or String(p.id) in String(o.who).split(","):
 					ds.append([p.id, HeroLook.rig_desc(p.appearance, HeroLook.DRESSES[0])])
+		"foes":                            # the human foes of data/monsters/people.json
+			var rows: Dictionary = PersonFoe.rows()
+			for sp: String in rows:
+				for l: String in rows[sp]:
+					if o.who == "" or sp in String(o.who).split(","):
+						ds.append(["%s %s" % [sp, l], PersonFoe._describe(rows[sp][l], 3 + ds.size() * 7).desc])
 		"hats":                            # every hat of the peoples on the same few heads
 			var hats: Array = String(o.who).split(",") if o.who != "" else FigureGarb.OPEN + FigureGarb.CLOSE + FigureGarb.RIM.keys()
 			for i in hats.size():

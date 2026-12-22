@@ -134,15 +134,14 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Where I stopped (keep current)
 
-- **Branch:** `claude/prod-people`, with `trial/s4b` (c37f020c) and `claude/prod-motion` (70879ee7) merged.
+- **Branch:** `claude/prod-people`, with `trial/s4b` (d6028e77) merged.
 - **Round five is done**; its sheets are for the lead to judge.
 - `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch (`skirt` and its panels are new
   bones: a scene cache made before has to be made again).
 
 ## Gates
 
-Round five. test_cover, headgear, body_rules, figure_sculpt, figures, hero_look and valley_life on the final code; the others on
-b046fd5f, before the last changes to stubble, brows and one idle habit. Every run ended with no script errors.
+Round five, on the merge with trial/s4b d6028e77 (6831dc50). Every run ended with no script errors.
 
 | gate | result |
 |---|---|
@@ -153,7 +152,9 @@ b046fd5f, before the last changes to stubble, brows and one idle habit. Every ru
 | test_shoulder_attach, test_arm_clear, test_soles, test_npc_kits | 302 / 0, 604 / 0, 136 / 0, 8 / 0 |
 | test_hero_look, test_character_creator, test_creator_pregens | 301 / 301, 31 / 31, 11 / 11 |
 | test_valley_life, test_resident_schedules | 17 / 0, 13 / 0 |
-| talk_face valley, hamlet | 15 / 0, 14 / 0 |
+| test_person_foe, test_culture_order | 8 / 0, 10 / 0 |
+| talk_face valley | 15 / 0 |
+| talk_face hamlet | 14 / 0 in three runs of four; once a resident took 20 frames and 31 cm to stop (H1), cause not found |
 | census hamlet, inn, valley | 18 / 0, 11 / 0, 17 / 0 |
 
 ## Frames
@@ -165,6 +166,7 @@ b046fd5f, before the last changes to stubble, brows and one idle habit. Every ru
 | `bodies.png` | round five: forty people of every calling side by side, idling |
 | `cultures.png` | round five: ten peoples: poor, common, rich, ruler (man and woman), priest, soldier, merchant, beggar |
 | `crowd.png` | round five: a market of the hearthfolk, the wellfolk and the hedgefolk |
+| `foes_offline.png` | round five: the 41 human foes of people.json on these figures, offline renderer, without weapons |
 | `walk.png` | round five: cloak, gowns, apron and long hair in a walk and a turn |
 | `creator_faces_noon.png`, `_dusk.png`, `_inn.png` | round four: the eight creator presets, front, three-quarter, side and back, in three lights |
 | `trades.png` | round four: two smiths, hoe raised and biting, two clerks, hoe and scythe carried; 2.2 m and 5 m, three headings |
