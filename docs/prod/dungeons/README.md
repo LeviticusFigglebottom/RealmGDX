@@ -61,7 +61,7 @@ Banners are cloth, chains are links, webs are spun (`dungeon_soft.gdshader`, `Va
 schools), `s10_sheet.jpg` (the burning house and the composed casts), `walk_barrow_and_home.jpg`, `vault_playthrough.jpg`.
 
 ## Known wrong
-- Burnt remains fall into large striped heaps (MatterSim keeps their volume).
+- Burnt remains keep their volume in MatterSim; charred beams, wall pieces and boards lie over and out of them (`FireHeap`). The bare ash between them still steps like a terrace close up.
 - Residents sit calmly beside a burning house (people lane).
 - The vault's hall has 7.9 m clear in its voxels, but the altar, a scene of its own, stands in that floor. At the altar the two pillars frame the lens.
 - The gaol approach is 1.6 m wide: the hall's wall and the collapsed tunnel are right behind its sides.

@@ -32,6 +32,7 @@ static func build_all(r: MatterRegion) -> Dictionary:
 		flu[c] = _fluid_mesh(r, c, off)
 	r.sim.take_dirty_chunks()
 	r.sim.take_fluid_chunks()
+	r.set_meta(&"heap_posts", FireHeap.posts(r))
 	return {voxel = vox, fluid = flu, spots = r.hot_spots(FIRE_LIGHTS), heap_meshes = FireHeap.meshes()}
 
 

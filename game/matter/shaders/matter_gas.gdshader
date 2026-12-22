@@ -13,7 +13,7 @@ uniform float lean = 0.45;         // ... and how far it leans with the air, x t
 varying float v_emit;
 varying float v_thin;
 varying float v_dark;              // 1: smoke
-uniform float smoke_body = 0.62;   // how much a puff of the column hides where it leaves the fire
+uniform float smoke_body = 0.95;   // how much a puff of the column hides where it leaves the fire
 varying vec2 v_q;
 varying float v_half;
 uniform float cube = 0.0625;       // m: smoke and steam in squares of a voxel, three weights of grey, like the rest of the world
@@ -37,10 +37,10 @@ void vertex() {
 	world.y += fract(TIME * 0.25 + h3) * drift * size;
 	float grow = 0.8 + 0.5 * h2;
 	v_thin = 1.0;
-	// One puff of smoke in three does not hang about its block but goes up in the column, opening and thinning.
+	// Three puffs of smoke in five do not hang about their block but go up in the column, opening and thinning.
 	// (Smoke only: it is dark. Steam and mist are pale and stay where the sim has them.)
 	v_dark = max(COLOR.r, max(COLOR.g, COLOR.b)) < 0.55 ? 1.0 : 0.0;
-	if (h1 > 0.66 && max(COLOR.r, max(COLOR.g, COLOR.b)) < 0.55) {
+	if (h1 > 0.40 && max(COLOR.r, max(COLOR.g, COLOR.b)) < 0.55) {
 		float t = fract(TIME * (0.10 + 0.05 * h2) + h3);
 		float up_m = column_m * t * (0.7 + 0.6 * h2);
 		world.y += up_m;
@@ -48,7 +48,7 @@ void vertex() {
 		world.z += up_m * lean * 0.35 + cos(TIME * 0.4 + h1 * 20.0 + t * 4.0) * 0.35 * t;
 		grow *= 1.5 + 2.6 * t;
 		v_dark = 2.0;                             // (one of the column)
-		v_thin = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.45, 1.0, t));
+		v_thin = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.35, 1.0, t));
 	}
 	v_half = size * 0.5 * grow;
 	world.xyz += (right * UV.x + up * UV.y) * v_half;
@@ -61,13 +61,20 @@ void fragment() {
 	float n = fract(sin(dot(cell, vec2(12.9898, 78.233)) + v_half * 317.0) * 43758.5453);
 	float d = length(m) + (n - 0.5) * 0.30;
 	float a = (v_dark > 1.5 ? max(COLOR.a, smoke_body) : COLOR.a) * (1.0 - smoothstep(0.35, 0.95, d));
-	a *= v_thin;
+	if (v_dark > 1.5) {
+		// The column is dark squares that hide what is behind them, and it thins by losing squares, not by paling: seen
+		// through, a dark puff on a bright sky is a pale one.
+		if (n > v_thin * 1.15) discard;
+		a = d < 0.62 ? smoke_body : a;
+	} else {
+		a *= v_thin;
+	}
 	a *= smoothstep(0.7, 3.2, length(VERTEX));        // thin at the lens: a square a hand off is a grey pane, not smoke
 	a = floor(a * 6.0 + 0.5) / 6.0;
 	if (a < 0.01) discard;
 	// Smoke's colour is written in sRGB and arrives as it is written: taken for linear light its dark brown was as pale as an
 	// evening sky. (Steam and mist are near white, where the two hardly differ.)
-	vec3 c = v_dark > 0.5 ? pow(COLOR.rgb, vec3(2.2)) * vec3(1.12, 1.0, 0.88) : COLOR.rgb * 0.55;
+	vec3 c = v_dark > 0.5 ? pow(COLOR.rgb, vec3(2.2)) * vec3(0.42, 0.37, 0.27) : COLOR.rgb * 0.55;
 	ALBEDO = c * (0.92 + 0.22 * step(0.5, n) + 0.16 * m.y);
 	ROUGHNESS = 1.0;
 	EMISSION = COLOR.rgb * v_emit;
