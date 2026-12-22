@@ -463,8 +463,10 @@ func _run() -> void:
 	vb = ValleyBattle.of(lv)
 	vb.auto_trigger = false
 	mf = ValleyMusterField.of(lv)
-	_ok("MUSTER", "a quick save and load keep the march and the levy's line", bool(ql.get("ok", false)) and int(vb.marching.get(slot, 0)) == int(host_row.get("id", -1))
-		and mf.levy_line != null, "marching %s" % str(vb.marching))
+	b = ValleyWarBand.of(lv).band()
+	_ok("MUSTER", "a quick save and load keep the march (saved with the band) and the levy's line", bool(ql.get("ok", false))
+		and int(b.state(slot).get("march_army", 0)) == int(host_row.get("id", -1)) and int(vb.marching.get(slot, 0)) == int(host_row.get("id", -1))
+		and mf.levy_line != null, "saved %d, marching %s" % [int(b.state(slot).get("march_army", 0)), str(vb.marching)])
 	var rb := vb.realm_battle()
 	var hours := 0
 	var met := {}

@@ -128,13 +128,19 @@ realm was at peace on arrival and at war again after 82 days in the valley.
 - `game/scenes/valley/tests/test_walked_siege_journey.gd` (18 checks): wizard seed 3 -> valley; the atlas's Travel to a
   besieged town; camp; shortage and the shut stall (the Market page's buy refused); siege card by `interact`; DEFEND
   fight; SNEAK; BARGAIN and the stall reopening (the Market page's buy goes through); quick save/load.
-- `game/scenes/valley/tests/test_sellsword_muster_journey.gd` (round 2; see its header): RULES rows (the company breaks
+- `game/scenes/valley/tests/test_sellsword_muster_journey.gd` (round 2, 34 checks; see its header): RULES rows (the company breaks
   its own contract after half its swords fall, refund; a sword under contract cannot be dismissed; save round trip);
   wizard seed 7 -> valley; CAMP; walk to the captain, `interact`, the cap override shrinks and refuses the offer; sign;
   Recruit deed; bodies and panel; InputMap CHARGE/FOLLOW reach the company; a dawn's wage; quick save/load keeps the
   contract; served at the last dawn; break -> Betray deed and refusal; after the refusal, unpaid three dawns -> the
   company walks, the debt; pay the debt at the card; price knob 0; then the war: the muster field's banner, `interact`,
   march, the levy's line, quick save/load keeps march and line, the battle opens and the line is taken down.
+  Planted faults, each caught (run by hand, reverted): the offer ignoring the band's cap (CONTRACT x2 fail); no
+  Betray deed (BREACH x2); no levy bodies in the line (MUSTER); the contract never served (SERVED x2); the march not
+  restored from the save (MUSTER save/load).
+  Seen while testing (not this part's code): in these worlds a one-hour `LivingClock.advance_minutes(60)` around midnight
+  ran the Chronicle 1500 minutes, so a dawn wait crosses two days; the wages settle both days (bounded by
+  `max_days_per_settle`), and the checks count days instead of assuming one.
 - Setup that is not a player act is said in the tests: coin put in the purse (a patron), the clock run on an hour at a
   time (`LivingClock.advance_minutes`, time passing as in play), the field stepped at a fixed dt as
   `test_m_battle_live.gd` does.
