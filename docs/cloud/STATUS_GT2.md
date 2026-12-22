@@ -12,7 +12,9 @@
 | left | claude/trial-stage3 | - | core of 123958_lead: left per INBOX 07:45 ET (combined tree coming) | - | - |
 | answered | claude/prod-perf-graphics | ca4b03e9 | RES_1222_100708_perf-town2_core.md: 188/193; NEW ws9_census_valley worst heading 35/28; rest base | 0 SCRIPT ERROR | - |
 | running | claude/prod-nature | a215626b | core of REQ_1222_124642_nature_d | - | - |
-| queued | claude/prod-weapons | 3aecfd70 | core of REQ_1222_132557_weapons | - | - |
+| not begun | claude/prod-weapons | 3aecfd70 | core of REQ_1222_132557_weapons: left for the next session (INBOX 10:40 ET) | - | - |
+| queued | claude/fix-barrow-pieces | 730d5641 | named suites of REQ_1222_144511_dungeons (INBOX 10:40 ET names it) -> RES_1222_144511_dungeons.md | - | - |
+| queued | claude/prod-nature | a305a120 | named suites of REQ_1222_153727_nature_final -> RES_1222_153727_nature_final.md | - | - |
 | answered | - | - | 083432_perf core and 090315_look core: pointer to 094000_lead core (INBOX order) | - | - |
 
 ## Log
@@ -63,3 +65,5 @@
 - heartbeat 2026-12-22 15:30 UTC
 - 2026-12-22 15:41 UTC: 124642_nature_d core 43/194: the two prod-look failures (data_packs, landmarks_dry), pushed early
 - heartbeat 2026-12-22 15:41 UTC
+- 2026-12-22 16:01 UTC: INBOX 10:40 ET (handoff) read. Finishing nature core; then 144511_dungeons and 153727_nature_final named suites (GT: both are in your queue too; GT2 takes them unless your STATUS shows them running). 132557_weapons core left for the next session. Handoff section by about 18:00 UTC.
+- heartbeat 2026-12-22 16:01 UTC
