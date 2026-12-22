@@ -581,7 +581,7 @@ def main(argv=None) -> int:
     if args.cmd == "resolve":
         text = json.dumps(res, indent=2) + "\n"
         if args.out:
-            with open(args.out, "w", encoding="utf-8") as fh:
+            with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(text)
         else:
             sys.stdout.write(text)
@@ -589,7 +589,7 @@ def main(argv=None) -> int:
     if args.cmd == "table":
         text = markdown_table(res)
         if args.out:
-            with open(args.out, "w", encoding="utf-8") as fh:
+            with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(text)
         else:
             sys.stdout.write(text)

@@ -33,8 +33,8 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
   rules (`ValleySaddle`: the war saddle, the stamina, what a charge is worth). Without it a rider only rides.
   - Cuts are the body's own blows: same press, same clock, same strike host, so the damage falls when the steel is in the man (`MeleeContact`). A plain
     press cuts to the side the foe is on. Let go too soon at a gallop, the arm waits for him (`ActionFSM.stay`).
-  - The lance comes down by itself after 12 m at the gallop, is led onto the man in her way, and strikes when its point reaches him, if it is braced (the
-    attack key, 0.9 s). Never by a rule about distance. It is run out through the fist to the butt (`VoxelRig.haft_out`) and goes over her neck to the near side.
+  - The lance comes down by itself after 12 m at the gallop and is carried level; in the last second it is brought down (20 to 22 degrees), is led onto the man in her way, and strikes when its point reaches him, if it is braced (the
+    attack key, 0.9 s). One charge strikes once: the shaft must come up before it can strike again. Slower than 4 m/s the key is a thrust. Never by a rule about distance. It is run out through the fist to the butt (`VoxelRig.haft_out`) and goes over her neck to the near side.
   - Guard with a shield, bow, crossbow, sling and throws turn him in the saddle; a bow does not come round to his off side.
   - While his hands are busy the stick leans her, it does not turn her to the view.
   - The poses are `RigStances.RIDE_FIGHT`, played by `RigAnimator._ride_fight` over the seat. She answers a blow (`HorseBody.struck`) and a lance's shock (`checked`).
@@ -44,7 +44,11 @@ A buckler in the left fist therefore faces what the fist punches at, not the fig
   the player's own until he takes it up. The next like it comes to hand on the same key. `game/combat/tests/test_throwing.gd`. A flask and a net are still only struck with.
 - **The sling looses a stone** and is whirled faster as it is drawn, with a whirr each turn. The crossbow looses a bolt.
 - **Arms worn are the arms fought with** (`ArmsWorn`): the hero's quick-key weapons hang on him, one at the hip and one on the back; a drawn sword leaves its
-  scabbard. Fighters lose the sculpted shield, bow case and dirk that did not match their hands.
+  scabbard, cut to the section of that very blade. Gate: `game/rig/tests/test_arms_worn.gd`. Fighters lose the sculpted shield, bow case and dirk that did not match their hands.
+
+- **The lens outdoors** (`PlayerController._track_open`): on his guard, not locked, with a foe before him within 2.4 m, the lens goes over the roomier shoulder
+  and turns 0.3 rad, as it does indoors; the aim does not turn. Not in the saddle, and not for somebody he only talks to. Gate: `game/actors/player/tests/test_open_shoulder.gd`.
+- `measure_weapon_reach.gd -- items=<ids>` prints how far a weapon's own model reaches beside what the table says.
 
 ## Stage four, round five (2026-12-21)
 
