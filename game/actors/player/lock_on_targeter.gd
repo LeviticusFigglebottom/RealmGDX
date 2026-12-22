@@ -73,9 +73,15 @@ func clear() -> void:
 	target_changed.emit(slot, "")
 
 
+## A named method of a node (Callable(self, &"rows")), never a lambda that uses `self`: that holds the node's bare address,
+## and asking a freed node's lambda whether it is valid reads freed memory (tools/perf/freed_lambda_hammer.gd).
 func add_provider(p: Callable) -> void:
 	if p.is_valid() and not providers.has(p):
 		providers.append(p)
+
+
+func remove_provider(p: Callable) -> void:
+	providers.erase(p)
 
 
 ## Every candidate this slot may lock, valid or not.

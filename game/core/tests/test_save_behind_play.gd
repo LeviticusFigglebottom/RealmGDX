@@ -340,6 +340,7 @@ func _child(a: PackedStringArray) -> void:
 			OS.kill(OS.get_process_id())
 	_save(it, 5, a[1], true)
 	(it[2] as AutosaveManager).settle()
+	SaveGame.at_step = Callable()          # left in the static it outlives this object, and freeing it at exit corrupts the heap (abort or hang)
 	quit(0)
 
 
