@@ -225,7 +225,19 @@ static func _fill(tpl: String, session: Object, site_id: String, r: Dictionary) 
 	var kname := String(((ST.get("kinds", {}) as Dictionary).get(String(plan.get("kind", "")), {}) as Dictionary).get("name", ""))
 	var s := tpl.replace("{site}", SiteDungeonStory.title_name(plan, near)).replace("{near}", String(near.get("name", ""))) \
 		.replace("{faction}", fname).replace("{kind}", kname)
-	return s.substr(0, 1).to_upper() + s.substr(1) if s != "" else s
+	return _sentences(s)
+
+
+## Each sentence begins with a capital ("the drowned" opens a sentence as "The drowned").
+static func _sentences(s: String) -> String:
+	var out := ""
+	var up := true
+	for i in s.length():
+		var ch := s.substr(i, 1)
+		out += ch.to_upper() if up and ch != " " else ch
+		if ch != " ":
+			up = ch in [".", "!", "?"]
+	return out
 
 
 ## The text of `part` (mouth | banner | talk) for a row: the who's own when it has one, else the state's.
@@ -282,7 +294,7 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 	if int((ts.said as Dictionary).get(player_slot, 0)) >= int(TK.get("per_day", 3)):
 		return {}
 	var roster := _roster(session)
-	var best: Array = []
+	var best: Array = []      # [times told, not near this town, -since, -gen, site_id, told key]: the least told first
 	for id: Variant in (save.after.sites as Dictionary).keys():
 		var r: Dictionary = save.after.sites[id]
 		if String(r.state) == "entered" or d - int(r.since) > int(TK.get("fresh_days", 8)):
@@ -292,12 +304,12 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 			continue
 		var near := String(((roster.get("near_by_site_id", {}) as Dictionary).get(id, {}) as Dictionary).get("name", ""))
 		var here := 0 if (town != "" and near == town) else 1
-		best.append([here, -int(r.since), -int(r.gen), String(id), tk])
+		best.append([int((ts.told as Dictionary).get(tk, 0)), here, -int(r.since), -int(r.gen), String(id), tk])
 	if best.is_empty():
 		return {}
 	best.sort()
 	var pick: Array = best[0]
-	var sid := String(pick[3])
+	var sid := String(pick[4])
 	var r2: Dictionary = save.after.sites[sid]
 	var pool: Variant
 	if String(r2.state) == "cleared" and String(r2.prev) != "" and SiteAfter.is_hostile(String(r2.prev)):
@@ -306,12 +318,12 @@ static func news(session: Object, player_slot: int, town := "") -> Dictionary:
 		pool = _text(r2, "talk")
 	if not (pool is Array) or (pool as Array).is_empty():
 		return {}
-	var n := int((ts.told as Dictionary).get(pick[4], 0))
-	var i := RealmRng.draw_int_range(_wseed(session), RealmRng.hash_string("site_after_talk|" + sid), RealmRng.STREAM_CNT_TEXT, d, n, 0, (pool as Array).size() - 1)
+	var n := int((ts.told as Dictionary).get(pick[5], 0))
+	var i := RealmRng.draw_int_range(_wseed(session), RealmRng.hash_string("site_after_talk|" + sid), RealmRng.STREAM_CNT_TEXT, int(r2.since), int(r2.gen), 0, (pool as Array).size() - 1)
 	var line := _fill(String((pool as Array)[(i + n) % (pool as Array).size()]), session, sid, r2)
 	if line == "":
 		return {}
-	ts.told[pick[4]] = n + 1
+	ts.told[pick[5]] = n + 1
 	ts.said[player_slot] = int((ts.said as Dictionary).get(player_slot, 0)) + 1
 	return {site_id = sid, state = String(r2.state), who = String(r2.who), text = line}
 

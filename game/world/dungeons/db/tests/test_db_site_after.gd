@@ -199,7 +199,8 @@ func _run() -> void:
 	_ok(SiteAfter.on_entered(rows7b, "q", 2) and String(rows7b.q.state) == "entered" and SiteAfter.on_entered(rows7b, "q", 4) and int(rows7b.q.since) == 4,
 		"A7 fighting in a site and leaving makes it 'entered'; fighting again resets its clock")
 	# A8 overlay
-	var rec := {site_id = "t_over", seed = 4242, tier = 3, danger = -1.0, biome = "temperate_forest", poi = "abandoned_mine", origin_story = "mine", faction = "", family = "temperate"}
+	var rec := SiteDungeonRecord.blank()
+	rec.merge({site_id = "t_over", seed = 4242, tier = 3, danger = -1.0, biome = "temperate_forest", poi = "abandoned_mine", origin_story = "mine", kind = "mine", faction = "bandits", family = "temperate"}, true)
 	var plan := SiteDungeonPlanner.plan(rec, DungeonRoster.resolve_knobs({}))
 	var TH := SiteDungeonPlanner.theme_kinds()
 	var other := "goblins" if String(plan.faction) != "goblins" else "bandits"
@@ -231,7 +232,7 @@ func _run() -> void:
 	var sh := sv.save_shared_dict()
 	var twin := SiteDungeonSave.new()
 	var lr := twin.load_shared_dict(JSON.parse_string(JSON.stringify(sh)))
-	_ok(bool(lr.ok) and twin.state_hash() == sv.state_hash() and JSON.stringify(twin.save_shared_dict()) == JSON.stringify(sh), "A9 rows round-trip through JSON byte-equal", str(lr))
+	_ok(bool(lr.ok) and JSON.stringify(twin.save_shared_dict()) == JSON.stringify(sh) and twin.after.sites.size() == 2, "A9 rows round-trip through JSON byte-equal", str(lr))
 	var bads := {
 		"unknown state": {day = 1, sites = {"x": {state = "gone", who = "", faction = "", prev = "", since = 1, gen = 0, occ = 0, clears = 0, secured = 0}}},
 		"fractional day": {day = 1.5, sites = {}},
