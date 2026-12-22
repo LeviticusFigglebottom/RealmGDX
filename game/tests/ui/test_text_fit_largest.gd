@@ -15,6 +15,7 @@ extends SceneTree
 const MainMenuT := preload("res://scenes/menu/main_menu.gd")
 const Fit := preload("res://polish/text_fit_audit.gd")
 const Reach := preload("res://polish/pad_reach_audit.gd")
+const WordRowT := preload("res://ui/kit/word_row.gd")
 const Specs := preload("res://ui/ledger/ledger_specs.gd")
 const ValleySessionT := preload("res://scenes/valley/valley_session.gd")
 
@@ -66,6 +67,9 @@ func _fit(tag: String, page: Control) -> void:
 	if page == null:
 		_ok(false, "TF %s: the page opens" % tag)
 		return
+	if page.get_viewport().get_visible_rect().size != Vector2(WINDOW) / UI_MAX:
+		_ok(false, "TF %s: the page stands on the canvas meant (it has %s)" % [tag, str(page.get_viewport().get_visible_rect().size)])
+		return
 	var found := Fit.scan(page, Rect2(Vector2.ZERO, Vector2(_vp.size)))
 	for f: Dictionary in found:
 		print("    CUT %s | %s | %s '%s' need %.0f have %.0f" % [tag, String(f["kind"]), String(f["path"]), String(f["text"]).left(60).replace("\n", " "), float(f["need"]), float(f["have"])])
@@ -94,6 +98,8 @@ func _run() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_vp.gui_disable_input = false
 	root.add_child(_vp)
+	_ok(_vp.get_visible_rect().size == Vector2(_vp.size) and Vector2i(preload("res://ui/kit/ui_metrics.gd").canvas_size(_vp)) == Vector2i(1280, 720),
+		"the pages lay out on a real canvas of %s, not on a headless window without a size" % str(_vp.get_visible_rect().size))
 	await _planted()
 
 	var tmp := OS.get_user_data_dir().path_join("words_text_fit")
@@ -259,4 +265,98 @@ func _planted() -> void:
 		and not kinds.has("VBoxContainer/Fits"),
 		"TF3 planted fault: a fixed-width clipped label, an ellipsised button, a word broken in two and a label past its clipping panel are each caught (%s)" % str(kinds))
 	win.queue_free()
+	await _frames(1)
+	await _planted_boxes()
+
+
+## The kinds added with the in-world pages: words whose scroll box is itself past the window, a scroll box squeezed to
+## less than a line, a speech (RichTextLabel) with a word wider than its box, a field whose hint is cut; and the row
+## that wraps: every word whole where an HBoxContainer cuts them.
+func _planted_boxes() -> void:
+	var win := Panel.new()
+	win.name = "Win"
+	win.size = Vector2(300, 200)
+	win.clip_contents = true
+	_vp.add_child(win)
+	var boxes := {"Far": Rect2(250, 0, 200, 80), "Flat": Rect2(0, 100, 200, 4), "Good": Rect2(0, 110, 200, 60)}
+	for nm: String in boxes:
+		var sc := ScrollContainer.new()
+		sc.name = nm
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		win.add_child(sc)
+		sc.position = (boxes[nm] as Rect2).position
+		sc.size = (boxes[nm] as Rect2).size
+		var l := Label.new()
+		l.name = "Words"
+		l.text = "Words to read"
+		sc.add_child(l)
+	var speech := RichTextLabel.new()
+	speech.name = "Speech"
+	speech.text = "Unquestionably so"
+	speech.position = Vector2(0, 175)
+	speech.size = Vector2(40, 20)
+	win.add_child(speech)
+	var field := LineEdit.new()
+	field.name = "Field"
+	field.placeholder_text = "Give it a name, if you wish"
+	field.position = Vector2(210, 100)
+	field.size = Vector2(60, 30)
+	win.add_child(field)
+	await _frames(3)
+	(win.get_node("Flat") as Control).size.y = 4.0
+	var kinds := {}
+	for f: Dictionary in Fit.scan(win, Rect2(Vector2.ZERO, Vector2(_vp.size))):
+		kinds[String(f["path"])] = String(f["kind"])
+	_ok(String(kinds.get("Far/Words", "")).begins_with("box_clipped") and kinds.get("Flat/Words", "") == "squeezed" and not kinds.has("Good/Words")
+		and kinds.get("Speech", "") == "mid_word" and kinds.get("Field", "") == "cut",
+		"TF4 planted faults: a scroll box past its window, one squeezed flat, a speech and a field's hint too long for their boxes are each caught; a good box is not (%s)" % str(kinds))
+	win.queue_free()
+	var cuts := {}
+	for made: Array in [["HBoxContainer", HBoxContainer.new()], ["WordRow", WordRowT.new()]]:
+		var row := made[1] as Container
+		row.position = Vector2.ZERO
+		row.size = Vector2(300, 40)
+		_vp.add_child(row)
+		for t: String in ["Rumours and notices", "Settled", "Chronicle of the realm"]:
+			var b := Button.new()
+			b.text = t
+			b.clip_text = true
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(b)
+		await _frames(3)
+		row.size.x = 300.0
+		await _frames(3)
+		cuts[made[0]] = Fit.scan(row, Rect2(Vector2.ZERO, Vector2(300, 720))).size()
+		row.queue_free()
+	_ok(int(cuts["HBoxContainer"]) > 0 and int(cuts["WordRow"]) == 0, "TF5 the same three buttons in 300 px: a plain row cuts words, the wrapping row none (%s)" % str(cuts))
+	await _wide_rows()
+
+
+## At text 1.0 nothing moves: with room enough the wrapping row places its children where an HBoxContainer does.
+func _wide_rows() -> void:
+	var rects := []
+	for made: Container in [HBoxContainer.new(), WordRowT.new()]:
+		if made is HBoxContainer:
+			made.add_theme_constant_override(&"separation", 6)
+		else:
+			made.set(&"separation", 6)
+		_vp.add_child(made)
+		for t: Array in [["Active (2)", 1.0, true], ["Rumours and notices", 1.5, true], ["HINTS", 1.0, false], ["Full", 1.0, true]]:
+			var b := Button.new()
+			b.text = String(t[0])
+			if bool(t[2]):
+				b.clip_text = true
+				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				b.size_flags_stretch_ratio = float(t[1])
+			made.add_child(b)
+		made.size = Vector2(1000, 0)
+		await _frames(3)
+		rects.append(made.get_children().map(func(c: Control) -> Rect2: return c.get_rect()))
+		made.queue_free()
+	var same := true
+	for i in 4:
+		var a: Rect2 = rects[0][i]
+		var b: Rect2 = rects[1][i]
+		same = same and a.position.distance_to(b.position) <= 1.5 and a.size.distance_to(b.size) <= 1.5
+	_ok(same, "TF6 with room to spare the wrapping row stands as the plain row did (%s)" % str(rects))
 	await _frames(1)

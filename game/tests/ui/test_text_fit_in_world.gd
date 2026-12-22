@@ -7,6 +7,8 @@ extends SceneTree
 ##   TW1  the pause menu (Start): no cut words
 ##   TW2  the hub (Back), every tab stepped with RB, and every tab row and section of its own a page carries: none
 ##   TW3  the Chronicle Book (Back then X), every chapter (RB), and the Worldline (Back then Y): none
+##   TW4  with the rows wrapped at that size, the d-pad still reaches every control of every hub page, the Chronicle
+##        Book and the pause menu, and presses no page into a dead end
 ## The audit itself carries its planted faults in test_text_fit_largest (TF3).
 ##   godot --headless --path game --script res://tests/ui/test_text_fit_in_world.gd   (exit = failures)
 
@@ -37,6 +39,14 @@ func _own_tabs(tag: String, scr: Control, win: Control) -> void:
 			await h.fit("%s / %s" % [tag, nm], win)
 
 
+## Every control on the page is reached from where focus lands, by the d-pad (or the right stick, then the d-pad).
+func _reach(tag: String, screen: Control, walk_root: Control = null) -> void:
+	var r: Dictionary = await Host.Reach.reach(screen, h.vp, {"Close": "B closes the window"}, walk_root)
+	var un: Array = r["unreachable"]
+	h.ok(r["start"] != null and un.is_empty(), "%s: %d controls at text %.2f, all reached by the pad%s" % [tag, (r["interactive"] as Array).size(), Host.TEXT_MAX,
+		(" UNREACHABLE: " + Host.Reach.names(un, screen)) if not un.is_empty() else ""])
+
+
 func _run() -> void:
 	print("=== test_text_fit_in_world ===")
 	h = Host.new(self)
@@ -45,6 +55,7 @@ func _run() -> void:
 
 	await h.pad(JOY_BUTTON_START)
 	await h.fit("TW1 pause menu", lv.pause_menu.get("_main_view") as Control)
+	await _reach("TW4 pause menu", lv.pause_menu.get("_main_view") as Control)
 	await h.pad(JOY_BUTTON_B)
 
 	var host := lv.hud_orchestrator.screens_host
@@ -61,6 +72,7 @@ func _run() -> void:
 		seen[sid] = true
 		var win := host.get("_win") as Control
 		await h.fit("TW2 hub / %s" % sid, win)
+		await _reach("TW4 hub / %s" % sid, host.get_screen(sid), win)
 		await _own_tabs("TW2 hub / %s" % sid, host.get_screen(sid), win)
 		await h.pad(JOY_BUTTON_RIGHT_SHOULDER)
 	h.ok(seen.size() == order.size(), "TW2 every hub page was walked (%d of %d)" % [seen.size(), order.size()])
@@ -69,6 +81,7 @@ func _run() -> void:
 	await h.pad(JOY_BUTTON_BACK)
 	await h.pad(JOY_BUTTON_X)
 	var hud := lv.hud
+	await _reach("TW4 Chronicle Book", hud._book_modal)
 	for i in 4:
 		await h.fit("TW3 Chronicle Book / %d" % (i + 1), hud._book_modal)
 		await h.pad(JOY_BUTTON_RIGHT_SHOULDER)
