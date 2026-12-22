@@ -3529,6 +3529,11 @@
    "id": "themes.towns.sizes",
    "match": "themes/*/towns/sizes.json",
    "collections": []
+  },
+  {
+   "id": "themes.towns.identity",
+   "match": "themes/*/towns/identity.json",
+   "collections": []
   }
  ]
 }

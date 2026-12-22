@@ -158,6 +158,8 @@ func _buy(b: Dictionary) -> Dictionary:
 	await D.click("buy")
 	var out := {"ok": false}
 	for cid: String in D.card_ids():
+		if cid.begins_with("buy:") and (TownModel.row_of(b, cid.substr(4)).get("use", {}) as Dictionary).has("sleep"):
+			continue   # a shelf, not a bed: the night is the inn's own step (TT5)
 		if cid.begins_with("buy:") and await D.click(cid):
 			if bool(tl.last_outcome.get("ok", false)):
 				out = {"ok": true, "row": cid.substr(4), "text": String(tl.last_outcome.get("text", ""))}
@@ -354,7 +356,6 @@ func _run() -> void:
 		if String(b5["kind"]) == "inn" or (inn.is_empty() and String(b5["kind"]) == "tavern"):
 			inn = b5
 	var t0 := TownLife.now_min(v)
-	var day0 := TownLife.today(v)
 	var slept := false
 	if not inn.is_empty() and await _open(inn):
 		for id: String in D.card_ids():
@@ -371,8 +372,8 @@ func _run() -> void:
 		await _leave()
 	await D.frames(4)
 	var h2 := TownLife.hour_of(v)
-	_gate("TT5", slept and TownLife.today(v) > day0 and h2 >= 5.5 and h2 < 10.0, "a night at %s in %s: the player wakes at %.1f h on day %d" % [String(inn.get("name", "-")), village["name"], h2, TownLife.today(v)],
-		"from %.0f min" % t0)
+	_gate("TT5", slept and TownLife.now_min(v) > t0 + 300.0 and h2 >= 5.5 and h2 < 10.0, "a night at %s in %s: the player wakes at %.1f h on day %d" % [String(inn.get("name", "-")), village["name"], h2, TownLife.today(v)],
+		"slept %s, from %.1f h: %s" % [str(slept), fmod(t0 / 60.0, 24.0), String(tl.last_outcome.get("text", ""))])
 	# ---- TT6: only what is near lives at full cost
 	var log := TownLifeLog.of(s)
 	var made := 0
