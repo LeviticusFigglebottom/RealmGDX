@@ -56,7 +56,7 @@ static func culture_architecture(culture: String) -> Dictionary:
 ## The generator styles this code builds.
 static func styles() -> Array:
 	return ["mound", "crypt_house", "outcrop", "adit", "ruin_stair", "steps", "rock_gate", "tower_base", "grate",
-		"burrow", "well_head", "cone", "maw"]
+		"burrow", "well_head", "cone", "maw"] + SiteEntranceKinds.STYLES      # cloud DB: the twelve new kinds' pieces
 
 
 ## The builder culture of a plan ("" for a natural place).
@@ -91,6 +91,8 @@ static func build(plan: Dictionary, p_data: Dictionary = {}) -> Dictionary:
 		"well_head": b.well_head()
 		"cone": b.cone()
 		"maw": b.maw()
+		_: SiteEntranceKinds.build(b, String(rec.style))
+	SiteEntranceKinds.marks(b, SiteSize.entrance_marks(plan, D))      # cloud DB: the size band read from outside
 	var out := b.result()
 	out["build_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return out
@@ -133,6 +135,7 @@ class _B:
 	var keep: Array[Rect2i] = []
 	var anchors := {torches = [], braziers = [], lamps = [], smoke = [], glow = [], drips = []}
 	var _dark_of := {}
+	var mark_count := 0             # cloud DB: waymark cairns set for the size band (SiteEntranceKinds.marks)
 
 	func _init(p: Dictionary, r: Dictionary, d: Dictionary, id: String) -> void:
 		plan = p
@@ -143,7 +146,7 @@ class _B:
 		R = SiteRng.new(seed, K_ENTRANCE + absi(eid.hash()) % 100000)
 		salt = absi(seed * 7919 + eid.hash()) % 100003
 		tier = clampi(int(p.get("tier", 1)), 1, 6)
-		s = 1.0 + float(r.get("grow", 0.06)) * (tier - 1)
+		s = (1.0 + float(r.get("grow", 0.06)) * (tier - 1)) * SiteSize.entrance_scale(p, d)   # cloud DB: a den stands smaller
 		var wl: Array = (D.get("tier", {}) as Dictionary).get("wear", [0.1, 0.2, 0.32, 0.45, 0.58, 0.7])
 		wear = clampf(float(wl[tier - 1]) + R.f() * 0.12 - 0.06, 0.0, 0.95)
 		family = String(p.get("family", ""))
@@ -561,7 +564,7 @@ class _B:
 			facing = Vector3i(0, 0, 1), rot = 0, trigger_box = {lo = trig_lo, hi = trig_hi}, anchors = anchors,
 			voxel_hash = hc.finish().hex_encode().substr(0, 16), entrance_id = eid, style = String(rec.style),
 			mood = String(rec.get("mood", "plain")), tier = tier, wear = wear, family = family, culture = culture,
-			arch = arch_kind, way_w = 2 * hw, way_h = wh,
+			arch = arch_kind, way_w = 2 * hw, way_h = wh, size = String(plan.get("size", "")), marks = mark_count, scale = s,
 		}
 
 	# ---------------------------------------------------------------- the styles
