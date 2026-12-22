@@ -1,0 +1,47 @@
+{
+ "format": "realm-dungeon-furnish-text",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Words of the furnish layer (game/world/dungeons/blueprint/site_furnish.gd): the generated one-line story of a site dungeon and the names of programme purposes that site_text.json does not name. docs/cloud/s/BLUEPRINTS.md.",
+ "story": {
+  "built": "built by {who} {years} years ago for {built_for}",
+  "now": "now {faction} live here",
+  "reuse": ", who use the {purpose} as {use}",
+  "join": "; ",
+  "end": "."
+ },
+ "cultures": {
+  "": "hands nobody remembers",
+  "canopy_kin": "the canopy kin",
+  "clanfolk": "the clanfolk",
+  "fenfolk": "the fenfolk",
+  "fjordfolk": "the fjordfolk",
+  "forgefolk": "the forgefolk",
+  "hearthfolk": "the hearthfolk",
+  "hedgefolk": "the hedgefolk",
+  "imperial": "the old empire",
+  "steppe_riders": "the steppe riders",
+  "wellfolk": "the wellfolk"
+ },
+ "breach": {
+  "delving": "later delvers dug through it",
+  "collapse": "part of it fell in",
+  "flood": "a flood came through it",
+  "rebuild": "squatters walled parts of it anew"
+ },
+ "factions": {
+  "restless_dead": "the restless dead",
+  "grave_robbers": "grave robbers",
+  "cult": "a hidden cult",
+  "vermin": "vermin",
+  "beasts": "wild beasts",
+  "goblins": "goblins",
+  "bandits": "bandits",
+  "drowned": "the drowned",
+  "constructs": "old constructs",
+  "smugglers": "smugglers",
+  "elementals": "fire spirits",
+  "great_beast": "a great beast"
+ },
+ "purposes": {}
+}
