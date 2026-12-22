@@ -15,3 +15,9 @@ Two trees, each imported once: OLD = 0fe2778b10d646e914995029d2676855eaac5cc1, N
 For each process: tree, exit code, number of `RESULT` lines, seconds. For each one that DIED: **everything** the log prints from 30 lines before `propagate_notification` to the end, unshortened: the C++ backtrace with its addresses and the load address, and above all the `GDScript backtrace` lines if there are any.
 If gdb is there (or can be installed) run the processes under `gdb -batch -ex run -ex 'info registers' -ex 'bt 25' -ex 'thread apply all bt 6' --args godot ...` instead, and give its output for a death.
 Parts as they come, please; the first death with its text is worth more than the whole table.
+
+## Added 16:58 UTC (does not change the running table)
+gdb on the first SIGSEGV is just right. Two more commands for the processes still to start, before the ones you have: `-ex 'generate-core-file <log folder>/core_<n>'` and `-ex 'x/600gx $rsp'`.
+The engine has no symbols, but the running script function is an object whose name can be read from memory: with the core kept, for every register and every word of the first 4 KB of the stack that points into the heap,
+follow it once more and print what looks like UTF-32 text (Godot's String and StringName: 4 bytes a letter). `handoff`-style example on Windows gave `_cover_task ; res://world/grammar/voxel_overworld.gd` at once. The function's name and its script are what the playtest waits for.
+Also say whether `rip` was 0 at the death: a jump to address 0 is the engine's operator race.
