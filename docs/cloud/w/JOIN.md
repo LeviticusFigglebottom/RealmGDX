@@ -10,7 +10,7 @@ One line a choice. "PT" is the playtest line, "cloud" the cloud tree. Chronicle:
 - **Sleep and the clock**: the cloud's `pass_minutes` / `visible_minute` (a sleep before midnight no longer wakes a day late); PT's helper for the same is out.
 - **The minute after a load**: PT's (`LivingClock.minutes_to_save`). The cloud's `sky_to_chronicle` runs first and serves saves without a minute; it ran last and would have wiped the saved one.
 - **Being downed**: the cloud's `ValleyDefeat`; a friendly bout with Ser Aldric stays PT's (he gets up whole, no hours, no coin, no wound).
-- **Fighting from the saddle**: PT's `SaddleFight` has the body, the cloud's `ValleySaddle` the rules.
+- **Fighting from the saddle**: PT's `SaddleFight` has the body, the cloud's `ValleySaddle` the rules. The weapons lane had made that join itself (`claude/prod-weapons-saddle-alone` 4a778655, with `test_valley_saddle`), so that branch is merged too; `test_n_water_e2e` is the weapons lane's version of it (`prod-weapons-saddle`), which rides past a man instead of a fenced-in straw one.
 - **Esc**: PT's (`back_is_taken`).
 - **Warnings of foes** (`DungeonBestiary`): PT's "he must know of him" and the cloud's leash and call, in one condition.
 - **A blow's cost**: PT's thrown weapons and the cloud's stamina skill, both.
