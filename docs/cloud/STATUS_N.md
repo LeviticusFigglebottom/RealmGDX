@@ -12,9 +12,9 @@ Base: `origin/claude/trial-stage3` (`c416fbbc`). Linux headless only; any render
 | 3 home (build on own land, furnish, business) | `claude/cloud-n-home` | `3ffe256d` | READY via `claude/cloud-n-all` | e2e 60/60, unit 22/22 (7 planted save faults + bad sleep length), lints 0, overhaul OK, mod_lint OK after registry entry | walk south past Harrow's Stable: land agent's table ~(9,2.5,50), plot ~(15,2.25,55); pick Shopfront and photograph each stage at morning (plinth, half walls, walls to plate, finished townhouse); door at night; counter after a day's trade; check no float/sink, faces road, material matches town |
 | 4 family, pets, tavern games | `claude/cloud-n-family` | `6a758689` | READY via `claude/cloud-n-all` | e2e 63/63 (real death in the bandit camp under permadeath, heir plays on), unit 19/19 (planted over-limit night caught), data_tools_ci 70/70, overhaul OK, lints 0 | Flagon forecourt 18:00-21:00: dice table and performer's barrel either side of the door, stray hound and cat 9 m along the front, a crowd; a resident's talk menu with "Court"; the green 07:00-10:00 the day after a proposal with the wedding card; hound at heel, whistle from 25 m; a resident's remembrance line after the heir takes over |
 | 5 water and saddle (rowboat, swim, sailing, mounted rules) | `claude/cloud-n-water` | `387b92c9` | READY via `claude/cloud-n-all` | e2e 52/52, rules 35/35 (4 planted save faults), test_valley_mounts 100/100, data_tools_ci 70/70, overhaul OK | at 10:00: Wade's Boats post (-55,0,28.4) facing west; skiff off jetty head (-68.9,-1,30.25); rowing south; boat beached ~(-67,-1,42); diving at (-78,34) breath then gasp toast; stable card "Tack and gear"; gallop east along z=16 through the training yard west gate with a spear at the straw man |
-| fix: time and sleep (AUDIT1 item 8 + round 2 F9 sky, nights mend) | `claude/cloud-n-fix-time` | `ae050073` | in progress (gates running) | `test_n_time_e2e` 13/13 by keys (11/13 red on `cloud-z-all`); data_tools_ci 76/76; input/save/theme/config lints 0 | Flagon forecourt 10:00 and 20:00, E: the card; N anywhere: "Pass the time"; F1 help row |
-| fix: healer sees to the hurt (QA round 2 #4) | `claude/cloud-n-fix-healer` | - | in progress | - | - |
-| fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | - | in progress (subagent) | - | - |
+| fix: time and sleep (AUDIT1 item 8 + round 2 F9 sky, nights mend) | `claude/cloud-n-fix-time` | `034b5095` | gates running on the merge of `cloud-z-all` `4cdf9647` | `test_n_time_e2e` 13/13 by keys (11/13 red on `cloud-z-all`); needs/home/land e2e, life_property, orientation_live, flagon_door, hud_layout, config_live_defeat green; data_tools_ci 76/76; input/save/theme/config lints 0 | Flagon forecourt 10:00 and 20:00, E: the card; N anywhere: "Pass the time"; F1 help row |
+| fix: healer dresses wounds; needs places in the one pick (QA round 2 #4) | `claude/cloud-n-fix-healer` | `289579c6` (merged `4cdf9647`) | gates running | `test_n_healer_e2e` 5/5 (3/5 red on base), `test_n_needs_e2e` green on the merge | Edyth's door after a fight, Needs: full: the prompt names her, the dressing and its price |
+| fix: barrel and dog (AUDIT1 items 4, 3 for N) | `claude/cloud-n-fix-barrel-dog` | `e7d5ea03` (merged `4cdf9647`) | gates running on the merge | `test_n_fix_barrel_dog` 23/23 by keys (8 red before), 7 planted faults; family unit 21/21, family e2e, weave, z fit green on `7e1c3003`; data_tools 76/76, lints 0 | barrel by the Flagon 19:00: a set takes an hour, tips <=14, once a night; Patch fed when hungry only |
 
 Overlap note: lane X (B2) owns buying/inheriting a town house, rest and decoration. Part 3 here keeps to a homestead
 built from plans on the player's own land outside town and reuses whatever X lands for property.
@@ -148,4 +148,21 @@ built from plans on the player's own land outside town and reuses whatever X lan
   restored) and the healer: both taken. Shared edits listed in `docs/cloud/n/reach/fix_time.md`. Note for Z (item 3 /
   round 2 #9): E at the Flagon with no words on the HUD (8 m reach vs 3 m prompt) now opens the Flagon's card instead
   of sleeping; the reach itself is still Z's `legacy_key_action`.
+- 10:55 UTC barrel/dog (subagent) done `dbb21aa5`: a set takes an hour on the clock and 15 stamina, pays once a night
+  (night turns at 06:00), tips capped 2 + 2/skill + 1 per 4 listeners, at most 14; a pet eats only when hungry
+  (>= 10), loyalty from one meal a day; the family's prompt and key come from one `key_target`, refreshed every
+  physics frame (the 0.25 s prompt refresh against a fresh key decision made QA's mismatches). Shared edits:
+  `family_heir_pets.gd:perform_act` (optional `tip_cap_cp`), `livelihoods_session.gd` (one line), CI row,
+  `docs/SAVES.md` family row (`fed_day`, per-performance `night`). Open: a following pet is hard to reach (waits
+  2.2 m ahead, reach 1.8 m); widening it let the dog take E from the Flagon, so needs a heel/sit or the legacy rest in
+  the valley's pick (Z). "Press again" for the barrel did not reproduce (once-a-night held); the cap is new.
+- Healer (QA round 2 #4) `claude/cloud-n-fix-healer`: Edyth dresses wounds (a copper per 5 hp missing, at least 3,
+  half an hour). Its first run showed "[E] Talk to Pip Marsh" while E opened her card: `ValleyNeeds` read the key and
+  wrote the prompt with its own chooser. The well, river, hatch and healer are now candidates of
+  `LivingValley.interact_candidates` like the land places (three one-liners in `living_valley.gd`).
+- Time branch also: the serving hatch's "room" is by night; `test_life_property` PR13 waits for dusk. Lane X's
+  faction hall bunk keeps its own sleep without a night rule (X).
+- **Pre-existing, not N:** `test_life_factions` F5/F7/F9/F10/F11 fail identically on untouched `cloud-z-all`
+  `7e1c3003` (X). `test_n_land_e2e` MARKET (Z's red list) passed 45/45 here on `7e1c3003`: does not reproduce.
+- Load: more than three headless Godots at once were OOM-killed in this container (15 GB); runs now one at a time.
 
