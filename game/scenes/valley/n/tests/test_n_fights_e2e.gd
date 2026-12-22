@@ -264,7 +264,7 @@ func _run() -> void:
 	if j.is_empty():
 		quit(1)
 		return
-	# A developer's shortcut (never in CI): "crag" runs only the parley and the camp, "fall" only the second journey.
+	# A developer's shortcut (never in CI): "careful" runs only the careful fight, "crag" only the parley and the camp, "fall" only the second journey.
 	var only := OS.get_environment("N_FIGHTS_ONLY")
 	var e: Dictionary = {}
 	if only == "fall":
@@ -275,13 +275,13 @@ func _run() -> void:
 			str(e.get("kind", "")))
 	if not e.is_empty():
 		await _gate_careful(e)
-	if only != "fall":
+	if only != "fall" and only != "careful":
 		await _gate_parley()
 		await _gate_camp()
 	print("  reached by keys %d times, by stepping %d" % [how["keys"], how["step"]])
 	await LJ.finish(self, j)
 	v = null
-	if only == "crag":
+	if only == "crag" or only == "careful":
 		quit(_failed)
 		return
 	j = await _boot("n_fights_2")
@@ -391,7 +391,8 @@ func _road_men(fids: Array) -> Array:
 # ------------------------------------------------------------------ CAREFUL + SKILL
 
 ## A careful player: faces the nearest, raises the guard against a blow he can hold (the skirmisher's), steps back
-## out of one that breaks a guard (the cleaver's great axe), and strikes when nobody is winding up.
+## out of one that breaks a guard (the cleaver's great axe) and dodges (Alt) as it falls, and strikes when nobody is
+## winding up.
 func _gate_careful(e: Dictionary) -> void:
 	var b0 := blade()
 	var fids := await _start_road_fight(e)
@@ -407,6 +408,9 @@ func _gate_careful(e: Dictionary) -> void:
 	var hp0 := hp()
 	var low := hp0
 	var back_t := 0
+	var dodge_t := 0
+	var dodges := 0
+	var dodged := {}      # the wind-up already dodged, by man (one press a blow)
 	while frame < hz * 150:
 		var men := _road_men(fids)
 		if men.is_empty() or v.player_actor.is_down():
@@ -430,6 +434,13 @@ func _gate_careful(e: Dictionary) -> void:
 					Input.action_press(&"move_back")
 					back_t = 24
 					steps_back += 1
+				var fid := String(threat.get("id", ""))
+				var left_s := float(threat.get("windup_sec", 0.0)) - float(threat.get("windup_clock", 0.0))
+				if left_s <= 0.12 and dodge_t <= 0 and not dodged.has(fid):
+					Input.action_press(&"dodge")
+					dodge_t = 3
+					dodged[fid] = true
+					dodges += 1
 			elif not blocking:
 				Input.action_release(&"move_forward")
 				mouse(MOUSE_BUTTON_RIGHT, true)
@@ -453,6 +464,13 @@ func _gate_careful(e: Dictionary) -> void:
 						frame += 1
 						mouse(MOUSE_BUTTON_LEFT, false)
 						swings += 1
+		for id: Variant in dodged.keys():
+			if String((v.combat_encounters._targets_by_id.get(String(id), {}) as Dictionary).get("state", "")) != "windup":
+				dodged.erase(id)
+		if dodge_t > 0:
+			dodge_t -= 1
+			if dodge_t == 0:
+				Input.action_release(&"dodge")
 		if back_t > 0:
 			back_t -= 1
 			if back_t == 0:
@@ -462,14 +480,15 @@ func _gate_careful(e: Dictionary) -> void:
 		low = minf(low, hp())
 	Input.action_release(&"move_forward")
 	Input.action_release(&"move_back")
+	Input.action_release(&"dodge")
 	if blocking:
 		mouse(MOUSE_BUTTON_RIGHT, false)
 	await phys(10)
 	var left := _road_men(fids).size()
 	var won := left == 0 and not v.player_actor.is_down()
 	var b1 := blade()
-	print("    MEASURE careful fight: %.1f s, %d swings, %d guards raised, %d steps back, hp %.0f -> %.0f (lowest %.0f), %d left standing, last_outcome %s" % [
-		float(frame) / hz, swings, blocks, steps_back, hp0, hp(), low, left, str(_wild().last_outcome).left(160)])
+	print("    MEASURE careful fight: %.1f s, %d swings, %d guards raised, %d steps back, %d dodges, hp %.0f -> %.0f (lowest %.0f), %d left standing, last_outcome %s" % [
+		float(frame) / hz, swings, blocks, steps_back, dodges, hp0, hp(), low, left, str(_wild().last_outcome).left(160)])
 	print("    MEASURE blade: level %d -> %d, xp %d -> %d (%d blows landed of this fight on record)" % [int(b0.get("level", 0)), int(b1.get("level", 0)),
 		int(b0.get("xp", 0)), int(b1.get("xp", 0)), int(b1.get("live_uses", 0)) - int(b0.get("live_uses", 0))])
 	_ok("CAREFUL", "a careful player wins the fight against two toll-takers and stays on his feet", won,

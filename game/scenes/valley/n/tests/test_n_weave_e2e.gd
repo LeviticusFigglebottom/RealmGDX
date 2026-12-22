@@ -146,6 +146,9 @@ func _hunger(lv: LivingValley) -> float:
 
 
 ## Shifts at the forge (the interact key by the anvil) until the purse holds `want`.
+var _forged := false     # the smithy's shift was worked by the key at least once this run
+
+
 func _earn(lv: LivingValley, want: int) -> void:
 	var sm: Vector3 = lv.world.smithy_pos if lv.world.smithy_pos != Vector3.ZERO else lv.world.world_pos(Vector3(lv.world.anchors.smithy_yard))
 	await _stand(lv, sm + Vector3(4.0, 0.0, 0.0), sm)
@@ -158,8 +161,10 @@ func _earn(lv: LivingValley, want: int) -> void:
 		n += 1
 	# A shift is once a day since AUDIT_1 item 4 (test_fix_forge): the first is worked by the key; the rest of what the
 	# purse needs stands for further days of work and is credited by code (not reached), as the forge is not what this
-	# test checks.
-	if n > 0 and _coin(lv) < want:
+	# test checks. A second need on the same day finds the day's shift worked (the forge says so): that is a further day's
+	# work too, so the credit asks only that the key has worked the forge once in this run.
+	_forged = _forged or n > 0
+	if _forged and _coin(lv) < want:
 		lv.session.surfaces.credit_coin(lv.local_slot, want - _coin(lv))
 		if lv.session.purse != null:
 			lv.session.purse.reconcile(lv.local_slot)
