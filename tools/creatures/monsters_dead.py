@@ -303,8 +303,7 @@ def lordly(sid, doc, colors, looks, H=30.0, style="stiff", attacks=("chop", "swe
     k.tint("hide_deep", .7, ["shield_board"], spots={"scale": 1.3, "min": .5, "seed": 5, "stretch": [1, .2, .8]})
     if icy:
         k.mat("ice", "metal")
-        k.tint("frost", .55, ["skull", "brow", "hair", "beard", "helm*", "crown*", "mail", "mail_sleeve_*", "cloak", "cloak_collar", "arm_*"], n=[0, 1, .25], nmin=.12, chance=.6, spots={"scale": .7, "min": .42, "seed": 21})
-        k.tint("frost", .35, ["mail", "cloak"], chance=.35, spots={"scale": .6, "min": .55, "seed": 22})
+        k.tint("frost", .55, ["skull", "brow", "hair", "beard", "helm*", "crown*", "mail", "mail_sleeve_*", "cloak", "cloak_collar", "arm_*"], n=[0, 1, .25], nmin=.12, spots={"scale": 2.6, "min": .56, "seed": 21})
         for i in range(4):
             k.tube("icicle%d" % i, "ice", "jaw", [[-.9 + .6 * i, by - 2.0, hz + hd * 1.0, .2, .2], [-.9 + .6 * i, by - 3.6 - (i % 2), hz + hd * 1.0, .03, .03]])
     k.looks(looks)

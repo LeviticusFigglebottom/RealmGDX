@@ -302,6 +302,7 @@ def fire_elemental():
         k.bone("tip%d" % i, [0, (hip + 6, g["sy"] + 5, hy + 4)[i], (0, g["fs"], hz)[i]], "lick%d" % i)
     k.slices("skull", "skin", "head", [(hy + hh, 0, hz - .3, hw * .6, hd * .6), (hy + hh * .3, 0, hz, hw * .95, hd * .95), (hy - hh * .5, 0, hz, hw * .85, hd * .9), (hy - hh, 0, hz + .3, hw * .5, hd * .6)], c=.8)
     k.block("eye_l", "heart", "head", [hw * .42, hy + hh * .15, hz + hd * .93], (.5, .36, .2), rot=[0, 0, -18])
+    k.slices("throat", "flame", "head", [(hy - hh * .4, 0, hz - .2, hw * .42, hd * .42), (lerp(g["sy"], hy - hh, .5), 0, lerp(g["fs"], hz, .5) - .1, hw * .34, hd * .34), (g["sy"] - .8, 0, g["fs"], hw * .7, hd * .6)], c=.4)
     k.bone("jaw2", [0, hy, hz], "head")
     k.block("mouthfire", "heart", "head", [0, hy - hh * .5, hz + hd * .92], (.85, .4, .2), c=.2)
     k.block("heartfire", "heart", "chest", [0, g["chest_y"] + 1, g["fs"] * .6 + g["cd"] * .92], (1.6, 2.0, .5), c=.7)

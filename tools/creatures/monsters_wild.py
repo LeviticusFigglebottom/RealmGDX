@@ -68,7 +68,7 @@ def sea_serpent():
     for i in range(16):
         z = g["zf"] - 1 - i * 7.0
         t = z / (g["zf"] if z > 0 else -g["zb"])
-        w = g["rad"](t)
+        w = g["rad"](z)
         b = ("neck%d" % min(5, max(1, int(z / g["L"] + .5))) if z > g["L"] * .5 else ("body" if z > -g["L"] * .5 else "tail%d" % min(8, int(-z / g["L"] - .5))))
         k.tube("crest%d" % i, "fin", b, [[0, w * 1.7, z, .16, 2.4], [0, w * 1.8 + 2.8 - .10 * i, z - 1.8, .12, 1.7], [0, w * 1.8 + 5.4 - .22 * i, z - 4.0, .06, .3]], up=[0, 0, 1], two_sided=True)
         if i % 4 == 1:
@@ -154,7 +154,7 @@ def spine_of(k, name, mat, n, h, w, every=1.0, lean=1.0, start=None):
     for i in range(n):
         z = lerp(z0, g["zb"] * .92, i / (n - 1))
         t = z / (g["zf"] if z > 0 else -g["zb"])
-        rad = g["rad"](t)
+        rad = g["rad"](z)
         L = g["L"]
         b = ("neck%d" % min(len(k.fore), max(1, int(z / L + .5))) if z > L * .5 else ("body" if z > -L * .5 else "tail%d" % min(len(k.aft) - 1, int(-z / L - .5))))
         q = h * (1.0 - .55 * abs(t))
@@ -192,7 +192,7 @@ def magma_wyrm():
     for i in range(17):                                   # basalt rides on fire: a bright band shows between plates
         z = lerp(g["zf"] - 2, g["zb"] * .9, i / 16)
         t = z / (g["zf"] if z > 0 else -g["zb"])
-        w = g["rad"](t)
+        w = g["rad"](z)
         L = g["L"]
         b = ("neck%d" % min(5, max(1, int(z / L + .5))) if z > L * .5 else ("body" if z > -L * .5 else "tail%d" % min(10, int(-z / L - .5))))
         k.along("slab%d" % i, "plate", b, [(z - 2.6, 0, w * 1.0, w * 1.12, w * .92), (z + 2.2, 0, w * 1.02, w * 1.24, w * 1.04)], c=w * .5)
