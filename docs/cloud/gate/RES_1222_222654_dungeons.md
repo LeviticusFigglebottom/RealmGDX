@@ -3,7 +3,7 @@
 
 **test_barrow_mouth PASS 5 of 5; test_barrow_end PASS 9 of 9 (246 s).**
 
-**But test_home_land is red on this branch and GREEN on its base** (trial-s4b 950e90a4, 582 s): an old save no longer keeps its own ground. Seen on 073d6f85; on 924cbb6b it runs now.
+**But test_home_land is red on this branch and GREEN on its base** (trial-s4b 950e90a4, 582 s): an old save no longer keeps its own ground. Red on 073d6f85 and on 924cbb6b.
 ```
 FAIL the old save: its own ground
 FAIL saved again and loaded: its own ground
