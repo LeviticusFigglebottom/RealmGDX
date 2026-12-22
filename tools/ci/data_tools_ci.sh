@@ -301,6 +301,8 @@ gate "worldgen_audit tests"                                       pytest_suite t
 gate "worldgen_audit static biome envelope (--strict)"            $PY -I -B tools/worldgen_audit/worldgen_audit.py --root . --out "$OUT/worldgen_audit.md" --json "$OUT/worldgen_audit.json" --strict
 gate "chronicle_balance tests"                                    pytest_suite tools/chronicle_balance/tests
 gate "l10n_lint tests"                                            pytest_suite tools/l10n_lint/tests
+gate "test_list_guard tests (planted faults)"                       pytest_suite tools/ci/test_list_guard/tests
+gate "test_list_guard (every listed test can run and end)"           $PY -I -B tools/ci/test_list_guard/test_list_guard.py
 gate "l10n_lint check (G-35 en_ui & panel model keys)"            $PY -I -B tools/l10n_lint/l10n_lint.py --strict --json "$OUT/l10n_lint.json"
 
 echo

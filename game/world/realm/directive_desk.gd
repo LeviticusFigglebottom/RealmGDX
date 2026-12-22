@@ -202,6 +202,8 @@ func _war_options(player_slot: int, k: Dictionary) -> Array[Dictionary]:
 			row["reason"] = r
 			row["reason_text"] = String(REASONS.get(r, r))
 			row["target"] = int(t.get("settlement", 0))
+			row["realm_name"] = String(t.get("realm_name", ""))
+			row["town"] = String(t.get("town", ""))
 			out.append(row)
 		if targets.is_empty():
 			why = "no_neighbour"

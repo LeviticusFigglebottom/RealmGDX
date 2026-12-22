@@ -240,7 +240,10 @@ func update_town_pressure() -> Dictionary:
 	if store == null or session == null or session.get(&"chronicle") == null \
 			or not (session.chronicle as Object).has_method(&"get_settlements"):
 		return {}
-	var sid := int(session.get(&"active_settlement_id"))
+	if not (session.chronicle as Object).has_method(&"get_settlements"):
+		return {}   # a stand-in Chronicle (tests, tools) without the settlement view
+	var sid_v: Variant = session.get(&"active_settlement_id")   # null on a session without one (int(null) errors)
+	var sid := int(sid_v) if sid_v != null else 0
 	var row := {}
 	for s_v: Variant in session.chronicle.call(&"get_settlements"):
 		if s_v is Dictionary and (sid == 0 or int((s_v as Dictionary).get("id", 0)) == sid):
@@ -251,7 +254,7 @@ func update_town_pressure() -> Dictionary:
 	var at_war := false
 	var owner := int(row.get("owner", 0))
 	if owner != 0:
-		at_war = int((session.chronicle.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
+		at_war = (session.chronicle as Object).has_method(&"get_realm_policy") and int((session.chronicle.call(&"get_realm_policy", owner) as Dictionary).get("wars", 0)) > 0
 	var vr := VillainRoll.of(session)   # cloud Y villains: a tyrant holding the town is felt in every mood
 	if vr != null and vr.fear_of(sid) > 0.0:
 		row = row.duplicate()

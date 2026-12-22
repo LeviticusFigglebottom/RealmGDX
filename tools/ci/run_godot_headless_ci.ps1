@@ -62,6 +62,9 @@ $godotSuites = @(
     # valley-crash: the craft workers' shared caches under a forced first-touch race, a few craft jobs and one
     # valley load/free (about 2 minutes); the long version is in the full profile.
     @{ Name = "test_valley_load_stress"; Script = "res://tests/world/test_valley_load_stress.gd" },
+    # ci3: a building read back from the craft volume cache and the finished-prefab cache equals the one grown fresh
+    # (per key: collision, metadata, merged surfaces), with planted faults (about 15 s).
+    @{ Name = "test_craft_cache_roundtrip"; Script = "res://tests/world/test_craft_cache_roundtrip.gd" },
     @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     # World track round three: road grade, Belorgard density, falls, field determinism; the walkable Flagon and its door contract; dry landmarks.
     @{ Name = "test_valley_ground"; Script = "res://tests/world/test_valley_ground.gd" },
@@ -121,6 +124,7 @@ $godotSuites = @(
     # Stage 3 C2: the 14 secondary screens print no slot handles or simulation names (CLAUDE_VISUAL_HOOKUP_MAP §2.5).
     @{ Name = "test_screen_jargon_scrub"; Script = "res://ui/tests/test_screen_jargon_scrub.gd" },
     @{ Name = "test_valley_extended_wiring_save"; Script = "res://scenes/valley/tests/test_valley_extended_wiring_save.gd" },
+    @{ Name = "test_world_days_follow"; Script = "res://scenes/valley/tests/test_world_days_follow.gd" },
     @{ Name = "test_valley_router_purse_complete"; Script = "res://scenes/valley/tests/test_valley_router_purse_complete.gd" },
     @{ Name = "test_valley_causal_ripples"; Script = "res://scenes/valley/tests/test_valley_causal_ripples.gd" },
     @{ Name = "test_m12_hub_world_ripples_e2e"; Script = "res://scenes/valley/tests/test_m12_hub_world_ripples_e2e.gd" },

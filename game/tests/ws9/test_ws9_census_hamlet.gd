@@ -13,7 +13,12 @@ func _case() -> void:
 		# before WS9 (799aa17): estimate 6998, surfaces 1723, shadow surfaces 1715, geometry 1039, materials 111
 		# WS9 (b28b0e7): estimate 881 / worst 933; WS9b: 251 / 293, in play 205 / 270 (docs/slice/ws9b/README.md)
 		"estimate_start_view": 276, "estimate_worst_heading": 322, "estimate_in_play": 226, "estimate_in_play_worst": 297,
-		"mesh_surfaces": 154, "shadow_surfaces": 48, "geometry": 149, "materials": 9, "unmerged_box_leaves": 5, "min_baked_parts": 450,
+		# min_baked_parts 450 -> 420 (cloud T ci2): measured 455 -> 428 since bfed5e86 (stations keep 4 m from the
+		# travel post). The stations moved, so the fair's bunting poles stand closer and its garlands are shorter:
+		# 30 segments of rope + two pennant boxes instead of 39 (27 parts), all still baked into the one bunting mesh.
+		# Nothing escaped the baker (unmerged_box_leaves 3, surfaces and geometry unchanged); with the post rule
+		# switched off the count is 455 again.
+		"mesh_surfaces": 154, "shadow_surfaces": 48, "geometry": 149, "materials": 9, "unmerged_box_leaves": 5, "min_baked_parts": 420,
 		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "min_RealmTravelWaypost3D.baked_parts": 70,
 	}
 
