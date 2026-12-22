@@ -161,6 +161,7 @@ var _drop_tasks: Array[int] = []      # page fields let go on workers
 var _site_far_pending := 0            # stand-ins made but not yet in the tree (_step_far_sites)
 var _all_blocks: Array[Block] = []
 var _near_blocks: Array[Block] = []    # the blocks of the pages near a focus point: all a frame looks at
+var _key_reads: Array[String] = []     # prefabs grown whose surfaces the card has been asked for and has not all sent yet
 var _misc_steps: Array[Callable] = []  # main-thread steps that belong to no block
 var _commit: Array[Block] = []
 var _first: Array[Vector3] = []       # this frame's places held arrivals wait at (priority_fn), read by _held_to_front
@@ -907,8 +908,12 @@ func _want_sites(focus: Array[Vector3]) -> void:
 		_log("site prefab %s grown in %d ms" % [key, Time.get_ticks_msec() - int(_key_t0.get(key, Time.get_ticks_msec()))])
 		if visuals:
 			for si: int in sites_kit.surface_count(key):
-				_misc_steps.append(_step_site_read.bind(key, si))
+				_misc_steps.append(_step_site_ask.bind(key, si))
 		_misc_steps.append(_step_key_ready.bind(key))
+	for k6 in range(_key_reads.size() - 1, -1, -1):
+		if sites_kit.reads_done(_key_reads[k6]):
+			_misc_steps.append(_step_key_ready.bind(_key_reads[k6]))
+			_key_reads.remove_at(k6)
 	if _grow.size() < growers:
 		var need := {}
 		for run in site_runs:
@@ -1011,6 +1016,9 @@ func _site_task(run: SiteRun, mat: Material, glow: Material) -> void:
 
 
 func _step_key_ready(key: String) -> void:
+	if not sites_kit.reads_done(key):
+		_key_reads.append(key)            # _want_sites looks again every time it runs
+		return
 	_key_state[key] = 3
 	sites_kit.mark_key_ready(key, not visuals)
 
@@ -1124,6 +1132,12 @@ func _drop_site_out(run: SiteRun) -> void:
 func _site_fence(run: SiteRun) -> void:
 	if run.fence == null and run.state != LIVE:
 		run.fence = _box(Vector3(run.rect.get_center().x, 10.0, run.rect.get_center().y), Vector3(run.rect.size.x, FENCE_H, run.rect.size.y), "SiteFence")
+
+
+## One surface of a grown prefab asked back from the card; read on the spot (_step_site_read, the next step) where it cannot be.
+func _step_site_ask(key: String, si: int) -> void:
+	if not sites_kit.ask_surface(key, si):
+		_misc_steps.push_front(_step_site_read.bind(key, si))
 
 
 func _step_site_read(key: String, si: int) -> void:

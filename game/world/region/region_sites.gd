@@ -716,6 +716,96 @@ func read_surface(key: String, si: int) -> void:
 	_mutex.unlock()
 
 
+## Main thread: asks the card for one surface of a grown prefab and does not wait (read_surface stands still until the card
+## has answered: 10 to 30 ms for a house, now and then a second). False: it cannot be asked so, read it. reads_done() says
+## when a prefab's last answer is in.
+func ask_surface(key: String, si: int) -> bool:
+	_mutex.lock()
+	var pf: Dictionary = _prefabs.get(key, {})
+	_mutex.unlock()
+	if pf.is_empty() or pf.get("mesh") == null:
+		return false
+	var msh: ArrayMesh = pf["mesh"]
+	var glow := msh.surface_get_name(si) == "glow"
+	if not _asked.has(key):
+		_asked[key] = {"at": Time.get_ticks_msec(), "left": 0, "recs": {}, "mesh": msh}
+	var ask: Dictionary = _asked[key]
+	if not ask_raw(msh, si, func(raw: Dictionary) -> void:
+			(ask["recs"] as Dictionary)[si] = [{"raw": raw}, glow]
+			ask["left"] = int(ask["left"]) - 1):
+		return false
+	ask["left"] = int(ask["left"]) + 1
+	return true
+
+
+const ASK_PATIENCE_MS := 2000
+
+## Main thread: true once everything asked for of this prefab is in (at once when nothing was). An answer that never comes is
+## read the old way after ASK_PATIENCE_MS.
+func reads_done(key: String) -> bool:
+	if not _asked.has(key):
+		return true
+	var ask: Dictionary = _asked[key]
+	if int(ask["left"]) > 0 and Time.get_ticks_msec() - int(ask["at"]) < ASK_PATIENCE_MS:
+		return false
+	_asked.erase(key)
+	var recs: Dictionary = ask["recs"]
+	var msh: ArrayMesh = ask["mesh"]
+	var out: Array = []
+	_mutex.lock()
+	var had: Array = _surfs.get(key, [])          # the surfaces that had to be read (ask_surface said no), in their order
+	_mutex.unlock()
+	var next := 0
+	for si in msh.get_surface_count():
+		if recs.has(si):
+			out.append(recs[si])
+		elif int(ask["left"]) > 0:
+			out.append([{"raw": RenderingServer.mesh_get_surface(msh.get_rid(), si)}, msh.surface_get_name(si) == "glow"])
+		elif next < had.size():
+			out.append(had[next])
+			next += 1
+	_mutex.lock()
+	_surfs[key] = out
+	_mutex.unlock()
+	return true
+
+
+var _asked := {}          # prefab key -> {at, left: answers still out, recs: surface -> [{raw}, glow], mesh}; main thread only
+
+
+## The three buffers of a surface as mesh_get_surface gives them (what decode_raw and _rasterise_raw read), asked of the card
+## without waiting: `done` gets them on the main thread some frames later. False when there is no rendering device or the
+## surface has another layout: then `done` is never called.
+static func ask_raw(msh: ArrayMesh, si: int, done: Callable) -> bool:
+	var rd := RenderingServer.get_rendering_device()
+	if not is_instance_valid(rd):
+		return false
+	var raw := {"format": int(msh.surface_get_format(si)), "primitive": int(msh.surface_get_primitive_type(si)),
+		"vertex_count": msh.surface_get_array_len(si), "index_count": msh.surface_get_array_index_len(si)}
+	if not raw_decodable(raw):
+		return false
+	var rids := {"vertex_data": RenderingServer.mesh_surface_get_vertex_buffer_rd_rid(msh.get_rid(), si),
+		"attribute_data": RenderingServer.mesh_surface_get_attribute_buffer_rd_rid(msh.get_rid(), si),
+		"index_data": RenderingServer.mesh_surface_get_index_buffer_rd_rid(msh.get_rid(), si)}
+	if not (rids["vertex_data"] as RID).is_valid() or (int(raw["index_count"]) > 0 and not (rids["index_data"] as RID).is_valid()):
+		return false
+	var wait := [0]
+	var asked := {}
+	for part: String in rids:
+		if (rids[part] as RID).is_valid():
+			asked[part] = true
+	wait[0] = asked.size()
+	for part2: String in asked:
+		var err := rd.buffer_get_data_async(rids[part2], func(bytes: PackedByteArray) -> void:
+			raw[part2] = bytes
+			wait[0] = int(wait[0]) - 1
+			if int(wait[0]) == 0:
+				done.call(raw))
+		if err != OK:
+			return false          # an answer already asked for counts down and calls nobody: `wait` never reaches 0
+	return true
+
+
 ## Main thread, after a prefab's last read: sites that need it may merge it from now on. Its own mesh is let go (its
 ## buffers on the card): every site merges from the surfaces read back, kept in memory for the next time a site's
 ## block comes (STREAMING.md).
