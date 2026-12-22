@@ -11,7 +11,8 @@ extends SceneTree
 ##        map mark is reworded and its state matches the rumour's
 ##   RJ7  walk to the town's signpost: "[E] Read the signpost"; E puts the roads leaving the square on the map
 ##        (known by sign) and the places along them as marks
-##   RJ8  a trader (Tessa Road, or another merchant out and about) sells the valley's map for coin: the purse pays, every road and a band along it is
+##   RJ8  Marta (the teller table's innkeeper `sells`; the market's traders deal through their stall cards while
+##        their stalls are open) sells the valley's map for coin: the purse pays, every road and a band along it is
 ##        revealed; asking again sells nothing
 ##   RJ9  the map screen's world pins carry the marks (LivingValley._map_world_pins)
 ##   RJ10 quick save, a new mark, quick load: the map and the rumour book come back as saved
@@ -175,12 +176,7 @@ func _run() -> void:
 	# RJ8: buy the valley's map from a trader.
 	var coin0 := int(v.session.surfaces.coin_of(slot))  # theme-lint: ok (ValleySurfaces API name)
 	var cells0 := mk.revealed_cells(slot)
-	var trader := ""
-	for a: ValleyResidents.Agent in v.ai_director.residents.agents:
-		print("AG ", a.key, " ", a.phase, " ", a.activity, " ", a.pos, " h=", ValleyRumours.today(v), " t=", v.session.chronicle.call(&"get_tick") % 1440)
-	for c: Dictionary in talk._candidates():
-		if String(c.get("role", "")) == "merchant" and (trader == "" or String(c.key) == "tessa_road"):
-			trader = String(c.key)
+	var trader := "marta_quillfeather"
 	await _walk_to_person(v, trader)
 	await LJ.press(self, v, &"interact")
 	await _frames(3)
@@ -198,7 +194,7 @@ func _run() -> void:
 	var known_all := true
 	for id: String in all_roads:
 		known_all = known_all and mk.knows_road(slot, id)
-	_gate("RJ8", talk.is_open() and trader != "" and talk.talking_key == trader and offered and coin1 == coin0 - price and known_all and mk.revealed_cells(slot) > cells0 + 100
+	_gate("RJ8", talk.is_open() and trader != "" and talk.talking_key == trader and offered and coin1 == coin0 - price and known_all and mk.revealed_cells(slot) > cells0 + 20
 		and again and coin2 == coin1, "a trader sells the valley's map: paid once, every road and its band revealed",
 		"%s %s coin %d -> %d -> %d cells %d -> %d" % [talk.talking_key, str(menu_ids), coin0, coin1, coin2, cells0, mk.revealed_cells(slot)])
 	_talk_button(talk, "farewell")

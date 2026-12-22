@@ -15,7 +15,7 @@ extends RefCounted
 ## newest resolved_keep; heard keeps heard_cap; told keeps told_keep tellers. Canonical JSON (no var_to_bytes).
 
 const SUB_NAME := "rumours"
-const META := &"rumour_book"
+const META := &"rumour_log"
 const SCHEMA_VERSION := 1
 const STATES: Array[String] = ["open", "true", "exaggerated", "false", "faded"]
 const INT_FIELDS: Array[String] = ["claim_level", "day", "tick", "resolved_day"]

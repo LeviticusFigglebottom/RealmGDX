@@ -556,7 +556,7 @@ static func of_talk(talk: Object) -> ValleyRumours:
 
 
 ## ValleyTalk._scene_choice hook: "topic:rumours" adds the teller's rumour to the town's own rumours; "rumours:map"
-## and "rumours:book" buy from a trader. {} when this is not ours (the talk goes on as before).
+## and "rumours:tales" buy from a trader. {} when this is not ours (the talk goes on as before).
 static func talk_choice(talk: Object, choice: String) -> Dictionary:
 	var self_r := of_talk(talk)
 	if self_r == null:
@@ -583,7 +583,7 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 			if not r.is_empty():
 				lines.append({"who": npc, "text": String(r["line"]), "kind": "rumour"})
 		return {"npc": npc, "player": pid, "speaker": talk.call(&"_giver_name", npc), "lines": lines, "menu": menu, "closed": bool(resp.get("closed", false)), "outcome": "rumour"}
-	if choice == "rumours:map" or choice == "rumours:book":
+	if choice == "rumours:map" or choice == "rumours:tales":
 		var ware := choice.trim_prefix("rumours:")
 		lines.append({"who": npc, "text": buy(host, ware), "kind": "trade"})
 		var c: Dictionary = DialogueContext.build(talk.call(&"_store"), npc, pid, svc.call(&"memory", pid), svc.call(&"overrides_for", pid))
@@ -593,13 +593,14 @@ func _talk_choice(talk: Object, choice: String) -> Dictionary:
 	return {}
 
 
-## ValleyTalk._decorate hook: a trader's menu offers the valley's map and a traveller's book.
+## ValleyTalk._decorate hook: a teller who sells (the teller table's `sells`: the innkeeper, a trader) offers the
+## valley's map and a traveller's book.
 static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionary:
 	var self_r := of_talk(talk)
 	if self_r == null or bool(out.get("closed", false)):
 		return out
 	var teller := self_r.teller_of_talk(talk)
-	if String(teller.get("kind", "")) != "pedlar":
+	if teller.is_empty() or not bool(self_r.mill.teller_row(String(teller.get("kind", ""))).get("sells", false)):
 		return out
 	var tk: Dictionary = self_r._words("talk")
 	var menu: Array = (out.get("menu", []) as Array).duplicate()
@@ -611,13 +612,13 @@ static func talk_decorate(talk: Object, out: Dictionary, _npc: int) -> Dictionar
 		if String((menu[i] as Dictionary).get("id", "")) == "farewell":
 			at = i
 			break
-	menu.insert(at, {"id": "rumours:book", "label": RumourMill.fill(String(tk.get("book_label", "")), {"price": int(tk.get("book_price", 6))})})
+	menu.insert(at, {"id": "rumours:tales", "label": RumourMill.fill(String(tk.get("tales_label", "")), {"price": int(tk.get("tales_price", 6))})})
 	menu.insert(at, {"id": "rumours:map", "label": RumourMill.fill(String(tk.get("map_label", "")), {"price": int(tk.get("map_price", 12))})})
 	out["menu"] = menu
 	return out
 
 
-## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "book" (the
+## Buys a ware from a trader for this slot: "map" (the roads out of town and what lies along them) or "tales" (the
 ## farthest places, marked). Returns the trader's answer.
 func buy(lv: Node, ware: String) -> String:
 	var tk: Dictionary = _words("talk")
@@ -645,19 +646,19 @@ func buy(lv: Node, ware: String) -> String:
 		var mk := knowledge(lv)
 		var subs: Array = []
 		for sb: Dictionary in subjects(lv):
-			if String(sb["source"]) in ["place", "nest", "ground"] and mk.mark_of(slot, "book:" + String(sb["id"])).is_empty():
+			if String(sb["source"]) in ["place", "nest", "ground"] and mk.mark_of(slot, "tales:" + String(sb["id"])).is_empty():
 				subs.append(sb)
 		subs.sort_custom(func(a: Dictionary, c: Dictionary) -> bool:
 			var da := Vector2((a["pos"] as Vector3).x, (a["pos"] as Vector3).z).length()
 			var dc := Vector2((c["pos"] as Vector3).x, (c["pos"] as Vector3).z).length()
 			return da > dc if not is_equal_approx(da, dc) else String(a["id"]) < String(c["id"]))
-		var n := mini(int(tk.get("book_places", 3)), subs.size())
+		var n := mini(int(tk.get("tales_places", 3)), subs.size())
 		for i in n:
 			var sb: Dictionary = subs[i]
-			mk.mark(slot, {"id": "book:" + String(sb["id"]), "kind": "book", "pos": sb["pos"], "words": RumourMill.fill(String(tk.get("book_mark", "{name}")), {"name": String(sb["name"])}),
-				"source": "book", "state": "known", "tick": _tick(lv)})
+			mk.mark(slot, {"id": "tales:" + String(sb["id"]), "kind": "tales", "pos": sb["pos"], "words": RumourMill.fill(String(tk.get("tales_mark", "{name}")), {"name": String(sb["name"])}),
+				"source": "tales", "state": "known", "tick": _tick(lv)})
 			mk.reveal(slot, sb["pos"], 24.0)
-		_journal(lv, String(tk.get("book_journal_title", "")), RumourMill.fill(String(tk.get("book_journal_body", "")), {"n": n}))
+		_journal(lv, String(tk.get("tales_journal_title", "")), RumourMill.fill(String(tk.get("tales_journal_body", "")), {"n": n}))
 	return String(tk.get(ware + "_bought", ""))
 
 
