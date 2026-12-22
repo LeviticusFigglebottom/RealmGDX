@@ -45,9 +45,9 @@ func _run() -> void:
 		await h.settle(40)
 		await _road_choice()
 		await _talk()
-		await _stall()
 		await _door_cards()
 		await _open_cards()
+		await _stall()                       # by now the keepers have walked to their stalls
 		await _longest_card()
 		await _trade()
 		await _ledger()
@@ -170,7 +170,9 @@ func _shut_card() -> void:
 func _stall() -> void:
 	var dp := v.deeds_presenter
 	var opened := false
-	for i in 6:
+	for k in 12:
+		var i := k % 6
+		ValleyTalk.of(v).close()
 		var front: Vector3 = dp.stall_front_at(i, 0.0)
 		front.y = v.player_actor.global_position.y
 		v.player_actor.global_position = front
