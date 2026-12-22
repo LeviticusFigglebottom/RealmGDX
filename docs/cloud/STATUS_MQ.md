@@ -54,6 +54,32 @@ sometimes hanging for good; cured (0 of 40).
   closed, so `prebuild_step` never runs): the first opening builds them. Left alone.
 - Worth a look later: 8,243 quests in a war world's quest director make 83 % of its save.
 
+## INBOX 14:40 ET, answered
+
+`claude/cloud-mq-save-memory` `885b3c8ea14d606e19985980ed5df3b25b991438`: tests and two CI rows on top of the edfe3f03 you took, nothing else.
+
+1. **A long war journey, saved, read by other eyes, loaded and compared**: `tests/saves/test_save_long_war.gd` 5/5. "A Land at War" from New
+   Journey, six nights and thirty days on, 55 MB: each of its 23 JSON parts parses with the engine's own parser and with ours; the 15 parts of the session are
+   in the file byte for byte; after F9 and a second F5 the two files hold the same but for one derived value, the fingerprint of the hamlet's
+   voxels (a load builds it for the new day); the Chronicle's hash is the same. Planted: a part ending in a comma with its checksum
+   mended passes the light check and is caught by the parsers. The 28 encoder checks stay in CI.
+2. **Every page opened for the first time after three journeys and one F9**: `tests/saves/test_pages_after_load.gd` 6/6. All ten pages read
+   word for word the same on their first opening as when they are bound anew while open; the market names today's town, Buy moves coin and stock
+   once, each of 181 buttons has a listener; planted: another hamlet's slate is told apart. So `wire` before `bind` is harmless.
+3. The like-for-like "before" is in the table: two rests, stopped in the third, whose peak was 9.5 GB.
+4. For the cloud tree: `claude/cloud-mq-save-cure-cloud` `b201d304827a5e2a82d60d649cc13c1fb41d4660`, written to INBOX_Z; the same suites and both new tests pass there.
+
+## Quest lines, now
+
+`claude/cloud-mq-next2` `8fd9e1e014da1e179573f4b3af20d1f43e032e02` (**WIP**: `cloud-mq-next` 06cfa3fe + `cloud-z-step34` 42ccc890 + the cure). By keys and clicks from New
+Journey, autosaves on: **crown 8/8** (the king dies, the claimant the story names rules a week later: the lever proved by keys), **faith 8/8**,
+**guilds 8/8**; below 7/8 on an earlier sha (its one red was my check looking before the Chronicle's next tick), playing again; wild and war to come.
+What playing them found and this branch mends (docs/cloud/mq/PLAY.md): Marta could not be asked "Anyone need a hand?" inside the Flagon, where she is;
+the map's pin did not say when; two meeting places could not be reached in the walled town and one stood in a house; the Flagon's
+meetings stood where its door used to be; the old acquaintance at the tavern was the reigning king; the child pickpocket was
+"Old Tobin"; four lines were over in one evening; and no ending was ever heard of again. Now every ending has an echo: a
+week later one of the cast has a word for you (44 short scenes, both themes), a year later it is talk.
+
 ## Handoff
 
 Written 2026-12-22 ~16:50 UTC by the second MQ cloud session, on the lead's order of 10:40 ET. Everything is pushed.

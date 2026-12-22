@@ -221,3 +221,5 @@ four commits the lead has taken into the playtest (STATUS_MQ.md, top). No `chron
 `core/rng.gd`, `core/game_session.gd`, `core/autosave_manager.gd`, `launcher.gd`, `player_screens_host.gd` and, by a line or two, the
 valley's session, scene and economy binding. Proved on that sha: test_save_memory 6/6, the save and load suites, test_launcher 32/32, flagon
 door 13/13, player screens 34/34, 19/19, 27/27; public_lint 0, theme 0 T01, l10n 0/0. Not run on it: op_lint (not in your tree yet; 0 open on the playtest tree).
+
+**The same evening, later:** two more tests on top (tests and two CI rows only): `claude/cloud-mq-save-cure-cloud` `b201d304827a5e2a82d60d649cc13c1fb41d4660`. Take this one.
