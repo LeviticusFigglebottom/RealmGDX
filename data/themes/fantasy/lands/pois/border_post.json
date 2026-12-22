@@ -1,0 +1,364 @@
+{
+ "format": "realm-lands-poi-kind",
+ "schema_version": 1,
+ "id": "border_post",
+ "registry_poi": "toll_bridge",
+ "dark": false,
+ "place": "on_road",
+ "road_m": [
+  0,
+  0
+ ],
+ "half": [
+  9.0,
+  7.0
+ ],
+ "height": 12,
+ "relief_max": 2.0,
+ "weight": 1.2,
+ "road_lane_m": 3.2,
+ "biomes": {
+  "families": {},
+  "default": 1.0
+ },
+ "states": {
+  "intact": 1.6,
+  "ruined": 1.4,
+  "occupied": 2.0,
+  "abandoned": 1.2
+ },
+ "hooks": {
+  "loot": 0.8,
+  "person": 1.8,
+  "clue": 1.2
+ },
+ "hooks_by_state": {
+  "occupied": {
+   "person": 3.0
+  }
+ },
+ "leads_to": {
+  "dungeon": 0.1,
+  "quest": 1.6,
+  "none": 0.8
+ },
+ "causes": {
+  "ruined": {
+   "stormed_in_the_war": 2,
+   "kingdom_fell": 1
+  },
+  "abandoned": {
+   "border_moved": 2,
+   "toll_abolished": 1
+  },
+  "occupied": {
+   "toll_collected": 3
+  },
+  "intact": {
+   "toll_collected": 2,
+   "kept_by_the_crown": 1
+  }
+ },
+ "layouts": [
+  {
+   "id": "toll_gate",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "barrier",
+     "at": [
+      0,
+      0.1
+     ],
+     "params": {}
+    },
+    {
+     "sym": "hut",
+     "at": [
+      -0.65,
+      -0.3
+     ],
+     "rot": 1,
+     "params": {
+      "w": [
+       3.0,
+       3.6
+      ],
+      "d": [
+       2.6,
+       3.0
+      ],
+      "h": [
+       2.1,
+       2.4
+      ],
+      "roof": {
+       "gable": 2,
+       "hip": 1
+      },
+      "walls": "culture",
+      "chimney": true
+     }
+    },
+    {
+     "sym": "signboard",
+     "at": [
+      0.55,
+      0.6
+     ],
+     "params": {}
+    },
+    {
+     "sym": "fence_wing",
+     "at": [
+      0,
+      0.1
+     ],
+     "params": {}
+    },
+    {
+     "sym": "banner",
+     "at": [
+      0.6,
+      -0.35
+     ],
+     "params": {
+      "h": [
+       3.6,
+       4.4
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      -0.65,
+      0.6
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "r": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "gate_towers",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "tower",
+     "at": [
+      -0.5,
+      0
+     ],
+     "params": {
+      "plan": "square",
+      "r": [
+       1.6,
+       2.0
+      ],
+      "storeys": [
+       2,
+       3
+      ],
+      "storey_h": [
+       2.5,
+       2.9
+      ],
+      "crown": {
+       "crenel": 3,
+       "hip": 1
+      }
+     }
+    },
+    {
+     "sym": "tower",
+     "at": [
+      0.5,
+      0
+     ],
+     "params": {
+      "plan": "square",
+      "r": [
+       1.6,
+       2.0
+      ],
+      "storeys": [
+       2,
+       3
+      ],
+      "storey_h": [
+       2.5,
+       2.9
+      ],
+      "crown": {
+       "crenel": 3,
+       "hip": 1
+      }
+     }
+    },
+    {
+     "sym": "wall_wing",
+     "at": [
+      0,
+      0
+     ],
+     "params": {
+      "h": [
+       2.4,
+       3.2
+      ]
+     }
+    },
+    {
+     "sym": "barrier",
+     "at": [
+      0,
+      0.6
+     ],
+     "params": {}
+    },
+    {
+     "sym": "banner",
+     "at": [
+      -0.3,
+      0.45
+     ],
+     "params": {
+      "h": [
+       3.6,
+       4.4
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      0.72,
+      0.65
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "r": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "blockhouse",
+   "weight": 1.0,
+   "slots": [
+    {
+     "sym": "blockhouse",
+     "at": [
+      0.62,
+      -0.3
+     ],
+     "params": {
+      "w": [
+       3.6,
+       4.4
+      ],
+      "h": [
+       4.6,
+       5.6
+      ]
+     }
+    },
+    {
+     "sym": "barrier",
+     "at": [
+      0,
+      0.0
+     ],
+     "params": {}
+    },
+    {
+     "sym": "palisade_wing",
+     "at": [
+      0,
+      -0.7
+     ],
+     "params": {
+      "h": [
+       2.0,
+       2.6
+      ]
+     }
+    },
+    {
+     "sym": "signboard",
+     "at": [
+      -0.6,
+      0.5
+     ],
+     "params": {}
+    },
+    {
+     "sym": "banner",
+     "at": [
+      -0.62,
+      -0.45
+     ],
+     "params": {
+      "h": [
+       3.6,
+       4.4
+      ]
+     }
+    },
+    {
+     "sym": "fire",
+     "at": [
+      -0.62,
+      0.1
+     ],
+     "states": [
+      "occupied"
+     ],
+     "params": {
+      "r": 0.4
+     }
+    }
+   ]
+  }
+ ],
+ "hook_details": {
+  "person": [
+   "keeper"
+  ],
+  "loot": [
+   "coin_purse",
+   "old_weapon"
+  ],
+  "clue": [
+   "ledger_page",
+   "old_seal",
+   "letter"
+  ]
+ },
+ "situations": [
+  "debt",
+  "feud",
+  "threat"
+ ],
+ "anchors": {
+  "person": [
+   -0.45,
+   0.78
+  ],
+  "loot": [
+   0.6,
+   -0.72
+  ],
+  "clue": [
+   0.45,
+   0.8
+  ]
+ }
+}

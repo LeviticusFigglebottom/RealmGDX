@@ -42,9 +42,9 @@ func _init(ops: FigureOps, spec: Dictionary) -> void:
 	elbow = (j[&"lower_arm_l"] as Vector3).y
 	wrist = (j[&"hand_l"] as Vector3).y
 	az = (j[&"hand_l"] as Vector3).z
-	fem = s.sex == "f"
-	child = s.age == "child"
-	old = s.age == "elder"
+	fem = str(s.sex) == "f"
+	child = str(s.age) == "child"
+	old = str(s.age) == "elder"
 	st = float(s.stout)
 	kw = (1.0 + (half - 5.5) * 0.15) * float(o.physique.get("broad", 1.0))      # (broad shoulders are the trunk's; the neck on them is the head's)
 	garb = FigureGarb.new(self)
@@ -107,7 +107,7 @@ func _legs() -> void:
 		if bare_shin:
 			o.ell(lo, sm, Vector3(x, knee + 0.05, 0.85 * r), Vector3(0.7, 0.75, 0.6) * r, {k = 0.3, shade = -0.1})
 		_foot(ft, lo, x, side, bare)
-		if s.patches > 1 and side < 0:
+		if float(s.patches) > 1 and float(side) < 0:
 			o.box(up, m(&"rag"), Vector3(x + 0.2, knee + 1.3, 1.3), Vector3(0.75, 0.7, 0.9), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = 0.1})
 
 
@@ -170,7 +170,7 @@ func skirt(mat: int, hem: float, flare: float, grow := 0.0, opt := {}) -> void:
 	o.loft(SKIRT, mat, 0, 2, [at.call(hem), at.call((hem + ty) * 0.5), at.call(ty), [ty + 1.3, 0.0, -0.05, rx - 0.35, rz - 0.3]], op)
 	var low: Array = at.call(hem)
 	var top: Array = at.call(ty)
-	o.loft(SKIRT, mat, 0, 2, [[hem - 0.5, 0, low[2], low[3] - 0.9, low[4] - 0.85], [ty, 0, 0, top[3] - 0.9, top[4] - 0.85], [ty + 1.6, 0, 0, rx - 1.05, rz - 1.0]], {mode = FigureOps.CUT, shade = 1.5})
+	o.loft(SKIRT, mat, 0, 2, [[hem - 0.5, 0, low[2], float(low[3]) - 0.9, float(low[4]) - 0.85], [ty, 0, 0, float(top[3]) - 0.9, float(top[4]) - 0.85], [ty + 1.6, 0, 0, rx - 1.05, rz - 1.0]], {mode = FigureOps.CUT, shade = 1.5})
 	_hem(SKIRT, hem, true)
 	# what the panels are cut to: the widest of them all, the longest hem
 	var ring := knee + 0.3 if hem < knee - 0.4 else (hem + ty) * 0.5
@@ -209,11 +209,11 @@ func _skirts() -> void:
 	# two skirts, one over the other: the inner one hangs close and plain, or its folds come through
 	var under := garb.has("apron_dress") or float(s.get("coat_hem", 0.0)) > 0.0
 	var inner := {pd = 0.0, ps = 0.15}
-	var hang := 1.35 if s.garb in ["dress", "robe"] else 0.6
+	var hang := 1.35 if ["dress", "robe"].has(str(s.garb)) else 0.6
 	match over:
 		"apron", "leather_apron":
 			var to := knee - (0.6 if over == "leather_apron" else 0.0)
-			if s.garb == "tunic":
+			if str(s.garb) == "tunic":
 				# as steep as the tunic under it, or the tunic's hem comes through
 				var th: float = minf(float(piece("hem", ty - 2.1)), knee + 0.1 if fem else 99.0)
 				hang = (0.85 if fem else 0.5) * (ty - to) / maxf(ty - th, 1.0) / 0.75 * 1.05
@@ -223,7 +223,7 @@ func _skirts() -> void:
 	if garb.has("apron_dress"):
 		skirt(m(&"over"), 2.9, 1.45, 0.4)
 	var long: float = s.get("coat_hem", 0.0)
-	if over in ["coat", "wrap_coat"] and (s.garb == "tunic" or long > 0.0):
+	if over in ["coat", "wrap_coat"] and (str(s.garb) == "tunic" or long > 0.0):
 		skirt(m(&"over"), long if long > 0.0 else knee + 0.2, 0.85 if long <= 0.0 else 1.6, 0.12 if long <= 0.0 else 0.42)
 		if over == "coat":
 			# open down the front
@@ -236,14 +236,21 @@ func _skirts() -> void:
 			skirt(m(&"tunic"), 1.7 if not child else 2.4, 0.85 if under else 1.35, 0.0, inner if under else {pf = 12.0})
 		"kilt", "wrap_skirt":
 			var g := m(&"skirt") if has(&"skirt") else m(&"tunic")
-			if s.garb == "kilt":
+			if str(s.garb) == "kilt":
 				skirt(g, knee + 0.8, 0.7, 0.0, {pat = FigureOps.PLAID, pf = 0.62, ps = 0.2, pd = 0.05, mat2 = m(&"trim") if has(&"trim") else -1})
 			else:
 				skirt(g, knee + 0.6, 0.75)
 		_:
-			if not over in ["coat", "wrap_coat"] and not piece("plate", false):
+			if not over in ["coat", "wrap_coat"] and not bool(piece("plate", false)):
 				var hem: float = piece("hem", ty - 2.1)
 				skirt(m(&"tunic"), hem if not fem else minf(hem, knee + 0.1), 0.5 if not fem else 0.85, 0.16)
+	# where the hem of what is under it comes flush with an apron or a tabard it is the apron one sees: no dark slit in it
+	if over in ["apron", "leather_apron", "tabard"]:
+		var on := m(&"over") if has(&"over") else m(&"linen")
+		var wide := 2.7 if over == "tabard" else 2.95
+		var low := _tabard_hem() if over == "tabard" else knee - (0.6 if over == "leather_apron" else 0.0)
+		for z: float in ([1.0, -1.0] if over == "tabard" else [1.0]):
+			o.box(SKIRT, on, Vector3(0, (ty + 1.0 + low + 0.5) * 0.5, z * 8.0), Vector3(wide, (ty + 1.0 - low - 0.5) * 0.5, 7.0), 0.0, {mode = FigureOps.PAINT})
 
 
 # ---------- trunk ----------
@@ -259,7 +266,7 @@ func trunk(grow := 0.0) -> Array:
 		rows = [[ty + 1.6, 0, 0, 3.3, 2.1], [ty + 0.42 * h, 0, 0.0, 2.75, 1.8], [tt - 4.0, 0, 0.12, 3.35, 2.2], [tt - 2.0, 0, -0.02, 3.7, 1.9], [tt - 1.1, 0, -0.12, 2.7, 1.5], [tt + 0.05, 0, -0.2, nk, nk * 0.96]]
 	else:
 		rows = [[ty + 1.6, 0, 0, 3.4, 2.15], [ty + 0.4 * h, 0, 0.0, 3.3, 2.08], [tt - 3.8, 0, 0.1, 3.95, 2.42], [tt - 2.0, 0, -0.02, 4.25, 2.2], [tt - 1.1, 0, -0.12, 3.2, 1.75], [tt + 0.05, 0, -0.2, nk, nk * 0.96]]
-	if s.age == "youth" and not fem:
+	if str(s.age) == "youth" and not fem:
 		# not yet grown: straight from hip to armpit, the shoulders still narrow
 		for e: Array in [[1, 3.15, 1.95], [2, 3.4, 2.05], [3, 3.6, 1.85]]:
 			rows[e[0]][3] = e[1]
@@ -315,7 +322,7 @@ func _trunk() -> void:
 		o.ell(TORSO, cm, Vector3(0, tt - NAPE.x, -0.2 - nk * NAPE.y), Vector3(nk * NAPE.z, NAPE.x + 0.08, nk * NAPE.w), {k = 0.3})
 		# and it runs down into the back: left as a ledge, its underside was a dark slot across the shoulders from behind
 		o.ell(TORSO, cm, Vector3(0, tt - NAPE.x - 0.85, -0.2 - nk * NAPE.y * 1.05), Vector3(nk * NAPE.z * 0.95, 0.8, nk * NAPE.w * 0.9), {k = 0.2})
-	if not bare_chest and not child and not s.belly and not plated and int(piece("jerkin", -1)) < 0:
+	if not bool(bare_chest) and not bool(child) and not bool(s.belly) and not bool(plated) and int(piece("jerkin", -1)) < 0:
 		for side: int in [-1, 1]:
 			var at := ty + 0.4 * (tt - ty)
 			_fold(TORSO, cm, Vector3(side * 0.7, at - 0.75, 2.0), Vector3(side * 1.5, at + 0.9, 2.1))
@@ -352,9 +359,9 @@ func _trunk() -> void:
 	if not plated and int(piece("jerkin", -1)) < 0:
 		_cut_of_cloth(cm)
 	_collar_cut(cm)
-	if s.patches > 0:
+	if float(s.patches) > 0:
 		o.box(TORSO, m(&"rag"), Vector3(-2.1, ty + 4.6, 2.0), Vector3(0.8, 0.8, 1.4), 0.0, {mode = FigureOps.SHELL, thick = 0.26})
-		if s.patches > 2:
+		if float(s.patches) > 2:
 			o.box(TORSO, m(&"rag"), Vector3(2.0, tt - 4.0, -2.0), Vector3(0.9, 0.7, 1.4), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = 0.3})
 
 
@@ -388,12 +395,12 @@ func neckband(mat: int, up: float, thick: float, op := {}) -> void:
 func _collar_cut(cm: int) -> void:
 	if piece("mail_collar", false) or piece("plate", false):
 		return
-	if s.collar == "open":
+	if str(s.collar) == "open":
 		# open at the throat: the skin lies flush between two turned edges, so nothing gapes and nothing stands off
 		var deep := 1.75 if fem else 1.35
 		o.ell(TORSO, cm, Vector3(0, tt - 0.2, 2.2), Vector3(0.98, deep + 0.35, 2.1), {mode = FigureOps.PAINT, shade = 0.75})
 		o.ell(TORSO, m(&"skin"), Vector3(0, tt - 0.2, 2.2), Vector3(0.74, deep, 2.1), {mode = FigureOps.PAINT, shade = 0.1})
-		if s.sex == "m" and not child:
+		if str(s.sex) == "m" and not child:
 			for i in 2:
 				o.tube(TORSO, m(&"belt") if has(&"belt") else cm, [[-0.6, tt - 1.45 - i * 0.6, 2.3 + i * 0.1, 0.12], [0.6, tt - 1.65 - i * 0.6, 2.3 + i * 0.1, 0.12]], {shade = 0.3})
 	else:
@@ -439,7 +446,7 @@ func _arms() -> void:
 			fore = m(&"skin")
 			fop = {}
 		o.cone(lo, fore, el, (0.72 if fore == m(&"skin") else 0.8) * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else (1.1 if s.mats.has(&"glove") else 0.55), 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
-		if fore != m(&"skin") and not s.wounds.get("lost_hand", false):
+		if fore != m(&"skin") and not bool(s.wounds.get("lost_hand", false)):
 			# the wrist inside the cuff: no gap opens between sleeve and hand
 			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
 		if fore == m(&"skin"):
@@ -456,7 +463,7 @@ func _arms() -> void:
 					o.loft(up, sleeve, 0, 2, [[elbow + (0.56 + i * 0.1) * seg, x - side * 0.16, az, 0.88 * r, 0.88 * r], [elbow + (0.65 + i * 0.08) * seg, x - side * 0.17, az, 0.9 * r, 0.9 * r]], {shade = -0.3 + i * 0.35})
 			if int(s.tattoo) > 0:
 				o.box(lo, o.mat(&"tattoo", [Color("#2a3a4e"), Color("#22303e")], VoxelPalette.Surface.SKIN), wr + Vector3(0, 0.95, 0), Vector3(2, 0.5, 2), 0.0, {mode = FigureOps.PAINT, only = m(&"skin"), pat = FigureOps.QUILT, pf = 1.4, ps = 0.0, mat2 = m(&"skin")})
-		elif s.garb == "robe" or s.wide_sleeve:
+		elif str(s.garb) == "robe" or s.wide_sleeve:
 			# a robe's sleeve opens toward the hand
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.3, x, az - 0.05, 1.3 * r, 1.34 * r], [elbow - 0.2, x - side * 0.1, az, 0.8 * r, 0.8 * r], [elbow + 0.5, x - side * 0.1, az, 0.5 * r, 0.5 * r]], op)
 			o.loft(lo, sleeve, 0, 2, [[wrist + 0.2, x, az - 0.05, 1.0 * r, 1.04 * r], [wrist + 0.45, x, az - 0.05, 1.0 * r, 1.04 * r]], {mode = FigureOps.PAINT, shade = 1.4})      # the dark inside it
@@ -471,13 +478,13 @@ func _arms() -> void:
 			_fold(up, sleeve, Vector3(x - side * 1.0 * r, elbow + 0.5, az + 0.25), Vector3(x, elbow + 0.95, az + 0.6 * r), 0.17)
 		if s.wounds.get("burn", false) and side > 0 and fore == m(&"skin"):
 			o.cone(lo, m(&"skin"), el, 1.2, wr, 1.1, {mode = FigureOps.PAINT, pat = FigureOps.FUR, pf = 1.2, ps = 1.0, shade = 0.7})
-		if s.patches > 3 and side > 0:
+		if float(s.patches) > 3 and float(side) > 0:
 			o.box(up, m(&"rag"), el + Vector3(side * 0.8, 0.4, 0), Vector3(0.9, 0.6, 0.7), 0.0, {mode = FigureOps.SHELL, thick = 0.26})
 
 
 ## Hands are not sculpted: HandMesh draws them, and FigureModel puts them into the same mesh. Only a stump is.
 func _hands() -> void:
-	if not s.wounds.get("lost_hand", false):
+	if not bool(s.wounds.get("lost_hand", false)):
 		return
 	var base := &"hand_r"
 	var wr := Vector3(-half, wrist, az)
@@ -492,7 +499,7 @@ func _hands() -> void:
 
 ## Goes on before the trunk: the cloak is hollowed out, and then the body fills it.
 func _cloak() -> void:
-	if not s.over in ["cloak", "fur_cloak"]:
+	if not ["cloak", "fur_cloak"].has(s.over):
 		return
 	var g := m(&"over")
 	var low := maxf(knee - 1.6, 2.0)
@@ -533,15 +540,15 @@ func _overs() -> void:
 	var g := m(&"over") if has(&"over") else m(&"linen")
 	match s.over as String:
 		"apron", "leather_apron":
-			var leather: bool = s.over == "leather_apron"
+			var leather: bool = str(s.over) == "leather_apron"
 			apron(g, knee - (0.6 if leather else 0.0), leather)
 		"coat", "wrap_coat":
-			_coat(g, s.over == "wrap_coat")
+			_coat(g, str(s.over) == "wrap_coat")
 		"cloak", "fur_cloak":
 			o.loft(TORSO, g, 0, 3, [[tt - 1.7, 0, -0.1, half - 0.55, 2.7], [tt - 0.4, 0, -0.2, 3.4, 2.3], [tt + 0.5, 0, -0.22, neck() + 0.4, neck() + 0.36]], {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
-			if s.over == "fur_cloak":
+			if str(s.over) == "fur_cloak":
 				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
-				if s.collar == "open":
+				if str(s.collar) == "open":
 					for cut: int in [g, m(&"fur")]:
 						o.box(TORSO, -1, Vector3(0, tt + 0.2, 2.3), Vector3(0.36, 1.2, 2.0), 0.0, {mode = FigureOps.CUT, only = cut})       # open at the throat by two fingers
 				# the fur is a solid roll: hollow it where the neck is, or it fills the throat under the skin and its own
@@ -602,12 +609,12 @@ func _coat(g: int, wrap: bool) -> void:
 			if side > 0:
 				for bone: StringName in [TORSO, HIPS]:
 					o.box(bone, g, Vector3(0, (tt + ty) * 0.5 - 1.55, -5.0), Vector3(gap, (tt - ty) * 0.5 + 1.5, 4.6), 0.0, {mode = FigureOps.SHELL, thick = 0.26})
-				if s.garb != "tunic" and not s.has("coat_hem"):
+				if str(s.garb) != "tunic" and not s.has("coat_hem"):
 					for up: StringName in [SKIRT]:
 						o.box(up, g, Vector3(0, ty + 0.6, -5.0), Vector3(gap, 2.6, 4.6), 0.0, {mode = FigureOps.SHELL, thick = 0.27})
 			# lapels
 			o.box(TORSO, g, Vector3(side * 1.1, tt - 2.4, 2.5), Vector3(0.5, 1.6, 1.4), 0.0, {mode = FigureOps.PAINT, only = g, shade = -0.5})
-		if s.garb != "tunic" and not s.has("coat_hem"):
+		if str(s.garb) != "tunic" and not s.has("coat_hem"):
 			# over a robe or a dress the coat's own skirt lies on the cloth below it
 			for up: StringName in [SKIRT]:
 				o.box(up, g, Vector3((x0 + x1) * 0.5, ty + 0.6, 0), Vector3((x1 - x0) * 0.5, 2.6, 9.0), 0.0, op.merged({mode = FigureOps.SHELL, thick = 0.27}))
@@ -630,7 +637,7 @@ func _stud(mat: int, x: float, y: float, hx: float, hy: float) -> void:
 
 
 func _tabard_hem() -> float:
-	return maxf(knee + 0.1, float(piece("hem", ty - 2.1)) - 0.3 if s.garb == "tunic" else ty - 2.8)
+	return maxf(knee + 0.1, float(piece("hem", ty - 2.1)) - 0.3 if str(s.garb) == "tunic" else ty - 2.8)
 
 
 func tabard(g: int, trim: int) -> void:
@@ -814,13 +821,13 @@ func _strap(strap: int, buckle: int) -> void:
 	var tall := 0.28 if cord else 0.46
 	# A cloak hangs over the belt: the belt is the gown's, under the cloak, so it shows only in front of the cloak's edges
 	# (wrapped round the whole, it was drawn on the cloak's back, the cloaks sheet from behind).
-	var cloaked: bool = s.over in ["cloak", "fur_cloak"]
+	var cloaked: bool = ["cloak", "fur_cloak"].has(s.over)
 	var bz := 6.9 if cloaked else 0.0
 	var bd := 6.0 if cloaked else 12.0
 	for bone: StringName in [HIPS, TORSO]:
 		# the hips wear it; on the trunk it is only the same line, under it, for when the waist bends
 		o.box(bone, strap, Vector3(0, y, bz), Vector3(12, tall if bone == HIPS else tall - 0.1, bd), 0.0, {mode = FigureOps.SHELL, thick = 0.42 if bone == HIPS else 0.2, shade = 0.0, pat = FigureOps.ROWS if cord else 0, pf = 2.0, ps = 0.3})
-	var z := 2.5 + st * 0.45 + (0.75 if s.belly else 0.0) + (0.3 if s.over in ["apron", "leather_apron", "coat", "wrap_coat", "tabard"] or int(piece("jerkin", -1)) >= 0 else 0.0)
+	var z := 2.5 + st * 0.45 + (0.75 if s.belly else 0.0) + (0.3 if ["apron", "leather_apron", "coat", "wrap_coat", "tabard"].has(s.over) or int(piece("jerkin", -1)) >= 0 else 0.0)
 	if cord:
 		# a square knot, and the two ends hanging
 		o.box(HIPS, strap, Vector3(0.88, y, z + 0.1), Vector3(0.5, 0.38, 0.5), 0.15, {shade = -0.25})
@@ -828,7 +835,8 @@ func _strap(strap: int, buckle: int) -> void:
 			o.box(HIPS, strap, Vector3(k, y - 1.25 - k * 0.25, z + 0.3), Vector3(0.2, 1.0 + k * 0.25, 0.3), 0.06, {shade = 0.35 if k < 1.0 else 0.15})
 	elif s.buckle:
 		# a frame, the strap through it with its tongue, and the strap's end hanging straight
-		o.box(HIPS, buckle, Vector3(0, y, 3.5), Vector3(0.75, 0.75, 3.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = -0.2})
-		o.box(HIPS, strap, Vector3(0, y, 3.5), Vector3(0.5, 0.5, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 1.1})
+		var tb := 0.5 if ["apron", "leather_apron"].has(s.over) else 0.75          # (higher, its top came through the bib)
+		o.box(HIPS, buckle, Vector3(0, y, 3.5), Vector3(0.75, tb, 3.0), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = -0.2})
+		o.box(HIPS, strap, Vector3(0, y, 3.5), Vector3(0.5, tb - 0.25, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 1.1})
 		o.box(HIPS, buckle, Vector3(0.25, y, 3.5), Vector3(0.375, 0.125, 3.5), 0.0, {mode = FigureOps.PAINT, shade = 0.1})
 		o.box(HIPS, strap, Vector3(1.375, y - 1.0, 3.5), Vector3(0.375, 0.85, 3.0), 0.0, {mode = FigureOps.SHELL, thick = 0.28, shade = 0.35})

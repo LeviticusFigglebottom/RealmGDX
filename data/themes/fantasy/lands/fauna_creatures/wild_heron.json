@@ -1,0 +1,3 @@
+{"id": "wild_heron", "extends": "crow", "doc": "A heron or bittern of the fen and lake shores: the crow's frame in heron grey (cloud L fauna).",
+ "colors": {"coat": "#a8aeb2", "wing": "#6e767e", "beak": "#d8a840", "leg": "#9a8a5a", "sheen": "#dcdcd6", "eye_lit": "#e9e2d2"},
+ "coats": {"grey": {}, "bittern": {"colors": {"coat": "#9a7a50", "wing": "#6a4e32", "sheen": "#b89a6a"}}}}

@@ -151,9 +151,9 @@ static func hero_desc(kit: StringName = DEFAULT_KIT, look: NpcLook = null) -> Di
 ## otherwise working dress from CIVIL_KITS over their culture's clothes (children: &"child", never armour).
 ## NpcAssembler.look_for's person may name one outright (`gear_kit = &"outlaw"`); otherwise the role decides.
 static func npc_kit_for(look: NpcLook) -> StringName:
-	if look == null:
+	if not is_instance_valid(look):
 		return &""
-	if look.recipe.get(&"age_band", &"adult") == &"child":
+	if str(look.recipe.get(&"age_band", &"adult")) == "child":
 		return &"child"
 	var asked: StringName = look.recipe.get(&"gear_kit", &"")
 	if asked in NPC_KITS or asked in CIVIL_KITS:
@@ -161,7 +161,7 @@ static func npc_kit_for(look: NpcLook) -> StringName:
 	var role: StringName = look.recipe.get(&"role", &"")
 	match role:
 		&"guard":
-			return &"sergeant" if look.recipe.get(&"wealth", &"common") in [&"wealthy", &"noble"] else &"watch"
+			return &"sergeant" if str(look.recipe.get(&"wealth", &"common")) in ["wealthy", "noble"] else &"watch"
 		&"bandit", &"outlaw", &"brigand":
 			return &"outlaw"
 	return CIVIL_ROLE_KIT.get(role, &"working")
@@ -186,7 +186,7 @@ static func dress_npc(kit: StringName, b: VillagerBodyBuilder, vol: VoxelVolume,
 	g._tt = b.tt
 	g._classify = classify
 	g._begin()
-	g._dress(kit, b.look.slot(&"hat") if b.look != null else &"")
+	g._dress(kit, b.look.slot(&"hat") if is_instance_valid(b.look) else &"")
 	return {volume = g.layer, offset = -PAD, tags = g.tags, painted = g.painted}
 
 
@@ -335,7 +335,7 @@ func _paint(bones: Array, group: StringName, y0 := -99, y1 := 999, bias := 0, ru
 ## Mail: link rows alternate two shades; flanks and undersides a step darker.
 func _mail(bones: Array, y0 := -99, y1 := 999, where := Callable()) -> void:
 	_paint(bones, &"gear_mail", y0, y1, 0, func(p: Vector3i, shade: float, src: StringName) -> int:
-		if where.is_valid() and not where.call(p, shade, src):
+		if where.is_valid() and not bool(where.call(p, shade, src)):
 			return -1
 		return (p.y & 1) + (1 if shade > 0.6 else 0) + (1 if shade > 0.9 else 0))
 
@@ -344,7 +344,7 @@ func _mail(bones: Array, y0 := -99, y1 := 999, where := Callable()) -> void:
 ## the next plate starts. `face` is the flat's ramp index (1..3); flanks fall a step darker.
 func _plate(bones: Array, y0: int, y1: int, face := 2, group := &"gear_iron", where := Callable()) -> void:
 	_paint(bones, group, y0, y1, 0, func(p: Vector3i, shade: float, src: StringName) -> int:
-		if where.is_valid() and not where.call(p, shade, src):
+		if where.is_valid() and not bool(where.call(p, shade, src)):
 			return -1
 		if p.y == y1 and y1 > y0:
 			return face - 1 if shade < 0.75 else face

@@ -115,7 +115,7 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 			hero_rid = rid
 		elif kind != "vestibule" and (cells_by_room[rid] as Array).size() >= 24:
 			side.append(rid)
-	if hero_rid == null or (cells_by_room[hero_rid] as Array).size() < 8:
+	if typeof(hero_rid) == TYPE_NIL or (cells_by_room[hero_rid] as Array).size() < 8:
 		# A plan without a usable crypt: the restless dead take the biggest side room instead.
 		hero_rid = _biggest(side, cells_by_room)
 	var lair_rooms: Dictionary = {}
@@ -129,14 +129,14 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 		elif chosen.has(String(line.species)):
 			rid = chosen[String(line.species)]
 		else:
-			var free: Array = side.filter(func(x: Variant) -> bool: return not taken.has(x) and x != hero_rid)
+			var free: Array = side.filter(func(x: Variant) -> bool: return not taken.has(x) and str(x) != str(hero_rid))
 			if free.is_empty():
 				free = side.duplicate()
 			if not free.is_empty():
 				var pick := RealmRng.draw_int_range(world_seed, FACTION_ENTITY, RealmRng.STREAM_MON_SPAWN, 100 + li, side_i, 0, free.size() - 1)
 				rid = free[pick]
 				side_i += 1
-		if rid == null:
+		if typeof(rid) == TYPE_NIL:
 			(out.errors as Array).append("no_room_for:%s" % String(line.species))
 			continue
 		taken[rid] = true
@@ -170,7 +170,7 @@ static func plan(built: Dictionary, reach: Dictionary, world_seed: int, monster_
 		var n := RealmRng.draw_int_range(world_seed, FACTION_ENTITY, RealmRng.STREAM_MON_SPAWN, 200 + li, 0, int(cnt_r[0]), int(cnt_r[1]))
 		var display := sid.capitalize()
 		var hoard := ""
-		if monster_data != null and monster_data.loaded:
+		if is_instance_valid(monster_data) and monster_data.loaded:
 			var res := monster_data.resolve_species(sid)
 			if bool(res.get("ok", false)):
 				display = String(res.get("display_name", display))

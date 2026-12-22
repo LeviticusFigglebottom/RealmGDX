@@ -56,6 +56,7 @@ void RegionKernel::setup(const Dictionary &p) {
 	water = p["water"]; dry = p["dry"]; rock = p["rock"]; moss = p["moss"];
 	kind = p["kind"]; dir = p["dir"];
 	gi = p["cell_x"]; gj = p["cell_z"];
+	terrace = p.has("terrace") ? (PackedFloat64Array)p["terrace"] : PackedFloat64Array();
 }
 
 // RegionPageField._page_material: VoxelTerrainField._material without Belorgard's hand-drawn places (the falls, the
@@ -125,6 +126,8 @@ Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedF
 	const float *H = h.ptr(), *RD = road.ptr(), *BD = bed.ptr(), *RV = river.ptr(), *SL = slope.ptr(), *HW = hw.ptr(), *FO = forest.ptr();
 	const float *WA = water.ptr(), *DY = dry.ptr(), *RK = rock.ptr(), *MS = moss.ptr();
 	const uint8_t *KD = kind.ptr(), *DR = dir.ptr();
+	const bool terr = terrace.size() >= 5;
+	const double *TR = terrace.ptr();
 	for (int lj = 0; lj < wh; lj++) {
 		int64_t cj = cj0 + lj - MARGIN;
 		double z = ((double)cj + 0.5) * CELL + z0;
@@ -179,7 +182,32 @@ Array RegionKernel::cells_padded(int ci0, int cj0, int nw, int nh, const PackedF
 					}
 				}
 			}
-			hq[(size_t)lj * w + li] = (int)std::round(hh * 4.0 / (double)unit) * unit;
+			// Terrace steps broken up (RegionPageField._cells_gd): patches of half-up levels and of 0.25 m ramps, and a
+			// wandering step line, eased in from Belorgard's border.
+			bool half_up = false;
+			double hc = hh;
+			if (terr && (unit == 2 || unit == 4) && !padded && rd >= 6.0 && hh >= wl - 0.2) {
+				double bdx = std::fabs(x) - 256.0, bdz = std::fabs(z) - 256.0;
+				bdx = bdx > 0.0 ? bdx : 0.0;
+				bdz = bdz > 0.0 ? bdz : 0.0;
+				double tf = sstep(TR[0], TR[1], std::sqrt(bdx * bdx + bdz * bdz));
+				// Hamlet pads and their skirts: as they were (RegionPageField.setup_page lists them after the five).
+				for (int k = 5; k < (int)terrace.size() - 2; k += 3) {
+					double qx = x - TR[k], qz = z - TR[k + 1];
+					if (qx * qx + qz * qz < TR[k + 2] * TR[k + 2]) { tf = 0.0; break; }
+				}
+				if (tf > 0.0) {
+					hc = hh + (vnoise(x * 0.83 + 5.5, z * 0.83 - 2.5, seed + 709) - 0.5) * TR[2] * (double)unit * tf;
+					if (unit == 2 && sl < 0.34) { // TERRACE_SLOPE
+						double pp = vnoise(x * 0.11 + 17.0, z * 0.11 - 29.0, seed + 701) * 0.78 + vnoise(x * 0.47 - 3.0, z * 0.47 + 13.0, seed + 703) * 0.22;
+						if (pp > 1.0 - TR[3] * tf) unit = 1;
+						else if (pp < TR[4] * tf) half_up = true;
+					}
+				}
+			}
+			int q = (int)std::round(hc * 4.0 / (double)unit) * unit;
+			if (half_up) q = (int)std::round(hc * 2.0 + 0.5) * 2 - 1;
+			hq[(size_t)lj * w + li] = q;
 			if (inner_j && li >= MARGIN && li < MARGIN + nw) {
 				int o = (lj - MARGIN) * nw + (li - MARGIN);
 				double fl = bil(FO), dr = bil(DY), rk = bil(RK), ms = bil(MS);
@@ -231,6 +259,7 @@ namespace {
 constexpr double AO_LEVEL[4] = { 0.52, 0.70, 0.86, 1.0 };
 constexpr double KIND_STONE = 2.0, KIND_SOIL = 6.0, KIND_GRASS = 10.0;
 constexpr int GR = 6; // VoxelTerrainMesher.GRADE_R
+constexpr double GRADE_TOLERANCE = 3.0; // VoxelTerrainMesher.GRADE_TOLERANCE
 constexpr int W = T + 2, CW = W + 1;
 
 struct Grid {
@@ -288,18 +317,32 @@ inline Vector3 V(double x, double y, double z) { return Vector3((float)x, (float
 inline int floordiv2(int a) { return (int)std::floor((double)a / 2.0); }
 inline int posmod(int a, int b) { int m = a % b; return m < 0 ? m + b : m; }
 
-void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col) {
+void quad_facing(Buf &buf, const Vector3 &p0, const Vector3 &p1, const Vector3 &p2, const Vector3 &p3, const Vector3 &nrm, const Color &col, double kind = KIND_SOIL) {
 	Vector3 cr = (p1 - p0).cross(p2 - p0);
 	if ((double)cr.length_squared() < 1e-10) cr = (p2 - p0).cross(p3 - p0);
-	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, KIND_SOIL, false);
-	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, KIND_SOIL, false);
+	if (cr.dot(nrm) > 0.0f) buf.quad(p3, p2, p1, p0, nrm, col, col, col, col, kind, false);
+	else buf.quad(p0, p1, p2, p3, nrm, col, col, col, col, kind, false);
 }
 
 struct Tables {
 	PackedColorArray top, strata, earth, wet;
 	PackedFloat32Array kind;
 	PackedByteArray cls;
+	PackedFloat64Array lip;   // RegionPageField.lip (the field dict's "lip"); empty: one voxel of turf at every lip
 };
+
+// VoxelTerrainMesher.lip_drape: how many cells of turf hang over a turf step's lip at (x, z).
+int lip_drape(const PackedFloat64Array &lp, double x, double z) {
+	double bdx = std::fabs(x) - 256.0, bdz = std::fabs(z) - 256.0;
+	bdx = bdx > 0.0 ? bdx : 0.0;
+	bdz = bdz > 0.0 ? bdz : 0.0;
+	double tf = sstep(lp[0], lp[1], std::sqrt(bdx * bdx + bdz * bdz));
+	if (tf <= 0.0) return 1;
+	double n = RegionKernel::vnoise(x * lp[2] + 3.1, z * lp[2] - 8.3, (int64_t)lp[4]);
+	if (n < lp[3] * tf * 0.35) return 3;
+	if (n < lp[3] * tf) return 2;
+	return 1;
+}
 
 // VoxelTerrainMesher._road_grade. Returns false when no cell is graded (sm is then all zero and ch unused).
 bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh, std::vector<uint8_t> &sm, std::vector<float> &ch) {
@@ -336,12 +379,47 @@ bool road_grade(const Grid &g, int gi0, int gj0, const std::vector<int32_t> &hh,
 			bool ok = true, differs = false;
 			for (int q : { j * CW + i, j * CW + i + 1, (j + 1) * CW + i, (j + 1) * CW + i + 1 }) {
 				double v = ch[q];
-				if (std::isnan(v) || std::fabs(v - c) > 1.0) { ok = false; break; }
+				if (std::isnan(v) || std::fabs(v - c) > GRADE_TOLERANCE) { ok = false; break; }
 				if (std::fabs(v - c) > 0.02) differs = true;
 			}
 			if (ok && differs) sm[(size_t)j * W + i] = 1;
 		}
 	return true;
+}
+
+// VoxelTerrainMesher._bank_seam: a seam taller than SEAM_M beside a graded road, in a lip of turf and courses of
+// earth or rock.
+constexpr double SEAM_M = 0.3;
+void bank_seam(Buf &buf, const Tables &tb, const Vector3 &a, const Vector3 &b, double ny, const Vector3 &nrm, bool turf, const Color &top_col) {
+	const double ay = (double)a.y, by = (double)b.y;
+	bool above = ny > ay;
+	double hi = above ? ny : (ay < by ? ay : by);
+	double lo = above ? (ay > by ? ay : by) : ny;
+	bool rock = std::fabs(hi - lo) >= 4.0 * CELL - 0.01;
+	double y = hi;
+	bool first = true;
+	Color col = tb.earth[0];
+	while (y > lo + 0.001) {
+		int band = (int)std::floor((y - 0.001) / (2.0 * CELL));
+		double yl = (double)band * 2.0 * CELL;
+		if (yl < lo) yl = lo;
+		double kind = rock ? KIND_STONE : KIND_SOIL;
+		if (first && turf) {
+			yl = y - CELL;
+			if (yl < lo) yl = lo;
+			col = scale(top_col, 0.74);
+			kind = KIND_GRASS;
+		} else {
+			col = rock ? tb.strata[posmod(band * 5 + (band >> 2), (int)tb.strata.size())] : tb.earth[posmod(band, (int)tb.earth.size())];
+		}
+		first = false;
+		quad_facing(buf, V(a.x, y, a.z), V(b.x, y, b.z), V(b.x, yl, b.z), V(a.x, yl, a.z), nrm, col, kind);
+		y = yl;
+	}
+	if (std::fabs(ay - by) > 0.001) {
+		double lev = above ? lo : hi;
+		quad_facing(buf, V(a.x, lev, a.z), V(b.x, lev, b.z), b, a, nrm, col, rock ? KIND_STONE : KIND_SOIL);
+	}
 }
 
 void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<float> &ch, int mb, const std::vector<int32_t> &hh, const std::vector<uint8_t> &sm, double xo, double zo) {
@@ -361,6 +439,10 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 		double ny = (double)hh[p + e.nb] * CELL, da = (double)e.a.y - ny, db = (double)e.b.y - ny;
 		if (std::fabs(da) < 0.001 && std::fabs(db) < 0.001) continue;
 		Vector3 q2 = V(e.b.x, ny, e.b.z), q3 = V(e.a.x, ny, e.a.z);
+		if ((std::fabs(da) < std::fabs(db) ? std::fabs(da) : std::fabs(db)) > SEAM_M && (da > 0.0) == (db > 0.0)) {
+			bank_seam(buf, tb, e.a, e.b, ny, da > 0.0 ? e.out : -e.out, tb.cls[mb >> 2] == 0, col);
+			continue;
+		}
 		if (da >= -0.001 && db >= -0.001) quad_facing(buf, e.a, e.b, q2, q3, e.out, seam);
 		else if (da <= 0.001 && db <= 0.001) quad_facing(buf, e.a, e.b, q2, q3, -e.out, seam);
 		else {
@@ -370,8 +452,11 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 	}
 }
 
-void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo) {
+void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo, int drape, bool land) {
 	const Color top = tb.top[mb];
+	// Region pages: a step of one or two cells in turf or soil (a metre in bare rock: a steep face is a stair of them) is the ground itself bending (kind + 0.25, the shader
+	// rounds it), in the colour of its own top, not a dark lip over earth.
+	const bool soft = land && (cls <= 1 ? c - nh <= 2 : cls == 2 && c - nh <= 4);
 	int y_hi = c;
 	bool first = true;
 	while (y_hi > nh) {
@@ -379,8 +464,11 @@ void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int 
 		Color col;
 		double kind = KIND_SOIL;
 		int band = floordiv2(y_hi - 1);
-		if (cls == 0 && first) {
-			y_lo = MAX(nh, c - 1);
+		if (soft) {
+			col = top;
+			kind = (double)tb.kind[mb >> 2] + 0.25;
+		} else if (cls == 0 && first) {
+			y_lo = MAX(nh, c - drape);
 			col = scale(top, 0.74);
 			kind = KIND_GRASS;
 		} else if (cls == 3) {
@@ -395,17 +483,18 @@ void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int 
 			y_lo = MAX(nh, band * 2);
 			col = tb.earth[posmod(band, (int)tb.earth.size())];
 		}
+		const int um = land && (soft || (cls == 0 && first)) ? mb : 0;
 		first = false;
-		Color lo = y_lo == nh ? scale(col, 0.70) : col;
+		Color lo = y_lo == nh ? scale(col, soft ? 0.88 : 0.70) : col;
 		double yt = (double)y_hi * CELL, yb = (double)y_lo * CELL;
 		if (dir < 2) {
 			double x = xo + (double)(a + dir) * CELL, za = zo + (double)b0 * CELL, zb = zo + (double)b1 * CELL;
-			if (dir == 0) buf.quad(V(x, yt, za), V(x, yt, zb), V(x, yb, zb), V(x, yb, za), Vector3(-1, 0, 0), col, col, lo, lo, kind, false);
-			else buf.quad(V(x, yt, zb), V(x, yt, za), V(x, yb, za), V(x, yb, zb), Vector3(1, 0, 0), col, col, lo, lo, kind, false);
+			if (dir == 0) buf.quad(V(x, yt, za), V(x, yt, zb), V(x, yb, zb), V(x, yb, za), Vector3(-1, 0, 0), col, col, lo, lo, kind, false, um);
+			else buf.quad(V(x, yt, zb), V(x, yt, za), V(x, yb, za), V(x, yb, zb), Vector3(1, 0, 0), col, col, lo, lo, kind, false, um);
 		} else {
 			double z = zo + (double)(a + dir - 2) * CELL, xa = xo + (double)b0 * CELL, xb = xo + (double)b1 * CELL;
-			if (dir == 2) buf.quad(V(xb, yt, z), V(xa, yt, z), V(xa, yb, z), V(xb, yb, z), Vector3(0, 0, -1), col, col, lo, lo, kind, false);
-			else buf.quad(V(xa, yt, z), V(xb, yt, z), V(xb, yb, z), V(xa, yb, z), Vector3(0, 0, 1), col, col, lo, lo, kind, false);
+			if (dir == 2) buf.quad(V(xb, yt, z), V(xa, yt, z), V(xa, yb, z), V(xb, yb, z), Vector3(0, 0, -1), col, col, lo, lo, kind, false, um);
+			else buf.quad(V(xa, yt, z), V(xb, yt, z), V(xb, yb, z), V(xa, yb, z), Vector3(0, 0, 1), col, col, lo, lo, kind, false, um);
 		}
 		y_hi = y_lo;
 	}
@@ -469,13 +558,14 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 				buf.quad(V(x0, y, z0), V(x1, y, z0), V(x1, y, z1), V(x0, y, z1), up, scale(col, l0), scale(col, l1), scale(col, l3), scale(col, l2), kd, l0 + l3 < l1 + l2, mb);
 			}
 		}
+	const bool lip = tb.lip.size() == 5;
 	for (int dir = 0; dir < 4; dir++) {
 		bool along_x = dir >= 2;
 		int nb = dir == 0 ? -1 : (dir == 1 ? 1 : (dir == 2 ? -W : W));
 		for (int a = 0; a < T; a++) {
-			int start = -1, rc = 0, rn = 0, rcls = 0, rmb = 0;
+			int start = -1, rc = 0, rn = 0, rcls = 0, rmb = 0, rdr = 1;
 			for (int b = 0; b <= T; b++) {
-				int c = 0, nh = 0, cls = 0, mb = 0;
+				int c = 0, nh = 0, cls = 0, mb = 0, dr = 1;
 				bool has = false;
 				if (b < T) {
 					int i = along_x ? b : a, j = along_x ? a : b, p = (j + 1) * W + (i + 1);
@@ -485,13 +575,14 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 						has = true;
 						mb = own_m[j * T + i];
 						cls = tb.cls[mb >> 2];
+						if (cls == 0 && lip) dr = lip_drape(tb.lip, xo + ((double)i + 0.5) * CELL, zo + ((double)j + 0.5) * CELL);
 					}
 				}
-				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || (cls == 0 && mb != rmb))) {
-					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo);
+				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || ((cls == 0 || (lip && (cls == 1 || (cls == 2 && c - nh <= 4)))) && (mb != rmb || dr != rdr)))) {
+					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo, rdr, lip);
 					start = -1;
 				}
-				if (has && start < 0) { start = b; rc = c; rn = nh; rcls = cls; rmb = mb; }
+				if (has && start < 0) { start = b; rc = c; rn = nh; rcls = cls; rmb = mb; rdr = dr; }
 			}
 		}
 	}
@@ -560,6 +651,7 @@ PackedFloat32Array RegionKernel::node_heights(const Dictionary &f, int ni0, int 
 Array RegionKernel::mesh_tiles(const Dictionary &f, const Dictionary &tt, const PackedInt32Array &tiles) {
 	Tables tb;
 	tb.top = tt["top"]; tb.strata = tt["strata"]; tb.earth = tt["earth"]; tb.wet = tt["wet"]; tb.kind = tt["kind"]; tb.cls = tt["cls"];
+	if (f.has("lip") && f["lip"].get_type() == Variant::PACKED_FLOAT64_ARRAY) tb.lip = f["lip"];
 	Held hd(f);
 	Buf buf;
 	for (int i = 0; i < tiles.size(); i++) build_tile(buf, hd.g, hd.km[tiles[i]].ptr(), tb, tiles[i], f["x0"], f["z0"]);

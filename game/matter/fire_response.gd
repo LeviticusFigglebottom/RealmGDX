@@ -204,13 +204,13 @@ func step(dt: float) -> void:
 			continue
 		var p := actors.position_of(id)
 		var f := watch.nearest_fire(p, SEE_RADIUS_M)
-		r.t += dt
-		match r.state:
+		r.t = float(r.t) + dt
+		match StringName(str(r.state)):
 			&"idle":
 				if not f.is_empty():
-					if r.seen_t < 0.0:
+					if float(r.seen_t) < 0.0:
 						r.seen_t = _t
-					if _t - r.seen_t < response_delay_s:
+					if _t - float(r.seen_t) < response_delay_s:
 						continue
 					if mode == &"basic" and p.distance_to(f.pos) > BASIC_RADIUS_M:
 						continue
@@ -218,14 +218,14 @@ func step(dt: float) -> void:
 					if mode == &"organised":
 						alarm_raised.emit(id, f)
 					r.fire = f.id
-					var fights: bool = mode != &"none" and (r.bold >= 50 or r.role == &"fire_warden") and not water_sources.is_empty()
+					var fights: bool = str(mode) != "none" and (float(r.bold) >= 50 or str(r.role) == "fire_warden") and not water_sources.is_empty()
 					r.state = &"fetch" if fights else &"flee"
 					r.t = 0.0
 			&"fetch":
 				var w := _nearest_water(p)
 				_intent(id, &"fetch", w)
 				if _move(id, p, w, dt, FETCH_REACH_M):
-					if r.t >= effective_fetch_s():
+					if float(r.t) >= effective_fetch_s():
 						r.carrying = true
 						r.state = &"throw"
 						r.t = 0.0
@@ -244,13 +244,13 @@ func step(dt: float) -> void:
 				stand.y = p.y
 				if p.distance_to(Vector3(tgt.x, p.y, tgt.z)) > THROW_RANGE_M or absf(tgt.y - p.y) > THROW_RISE_M:
 					_move(id, p, stand, dt)
-				elif r.carrying and r.t >= effective_throw_s():
+				elif r.carrying and float(r.t) >= effective_throw_s():
 					throw_water(id, tgt)
 					r.carrying = false
 					r.state = &"fetch" if water_sources.size() > 0 else &"idle"
 					r.t = 0.0
 			&"flee":
-				var away: Vector3 = p + (p - (f.pos if not f.is_empty() else p)).normalized() * 6.0
+				var away: Vector3 = p + (p - ((f.pos as Vector3) if not f.is_empty() else p)).normalized() * 6.0
 				_intent(id, &"flee", away)
 				_move(id, p, away, dt)
 				if f.is_empty() or p.distance_to(f.pos) > SEE_RADIUS_M * 0.8:

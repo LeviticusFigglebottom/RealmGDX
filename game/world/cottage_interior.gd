@@ -81,18 +81,18 @@ func build() -> void:
 	var rooms := {main = Rect2i(c.x0 + 1, c.z0 + 1, c.x1 - c.x0 - 1, c.z1 - c.z0 - 1)}
 	if not plan.wing.is_empty():
 		var wl: int = int(plan.wing.bays) * plan.bay
-		var wx0 := c.x0 if plan.wing.side == &"west" else c.x1 - wl
+		var wx0 := c.x0 if str(plan.wing.side) == "west" else c.x1 - wl
 		rooms.wing = Rect2i(wx0 + 1, c.z1 + 2, wl - 1, int(plan.wing.depth) * plan.bay - 2)
 	if not plan.lean_to.is_empty():
 		var l: Dictionary = plan.lean_to
 		var dep: int = l.depth
-		var xlo := c.x1 if l.side == &"east" else c.x0 - dep
+		var xlo := c.x1 if str(l.side) == "east" else c.x0 - dep
 		var lz0 := c.z0 + int(l.z_lo_bays) * plan.bay
 		rooms.lean = Rect2i(xlo + 1, lz0 + 1, dep - 1, c.z1 - lz0 - 1)
 	fl[&"g"] = _floor(G, rooms)
 	var doors: Array = c.anchors.get(&"doors", [])
-	var front: Dictionary = doors[0] if not doors.is_empty() and doors[0].kind == &"front" else {}
-	fl.g.seed = Vector2i(front.at.x, front.at.z - 7) if not front.is_empty() else rooms.main.get_center()
+	var front: Dictionary = doors[0] if not doors.is_empty() and str(doors[0].kind) == "front" else {}
+	fl.g.seed = Vector2i((front.at as Vector3i).x, (front.at as Vector3i).z - 7) if not front.is_empty() else rooms.main.get_center()
 	if c._up_h > 0:
 		fl[&"u"] = _floor(c._y_up, {up = Rect2i(c.x0 + 1, c.rz0 + 1, c.x1 - c.x0 - 1, c.rz1 - c.rz0 - 1)})
 	_scan(&"g")
@@ -108,16 +108,16 @@ func build() -> void:
 		var n: Vector3i = d.n
 		var at: Vector3i = d.at
 		var half := int(d.w) / 2 + 2
-		var deep := int(plan.interior.get("door_clear", 15)) if d.kind == &"front" else 15
+		var deep := int(plan.interior.get("door_clear", 15)) if str(d.kind) == "front" else 15
 		for k in range(1, deep):
 			for u in range(-half, half + 1):
 				var p := Vector2i(at.x, at.z) - Vector2i(n.x, n.z) * k + Vector2i(absi(n.z), absi(n.x)) * u
 				_mark(&"g", p, 2, false)
-				if d.kind != &"front":
+				if str(d.kind) != "front":
 					_mark(&"g", Vector2i(at.x, at.z) + Vector2i(n.x, n.z) * (k + 1) + Vector2i(absi(n.z), absi(n.x)) * u, 2, false)
-		_target(&"g", [Vector2i(at.x, at.z) - Vector2i(n.x, n.z) * 6], StringName("door_" + d.kind))
-		if d.kind != &"front":
-			_target(&"g", [Vector2i(at.x, at.z) + Vector2i(n.x, n.z) * 7], StringName("in_" + d.kind))
+		_target(&"g", [Vector2i(at.x, at.z) - Vector2i(n.x, n.z) * 6], StringName("door_" + str(d.kind)))
+		if str(d.kind) != "front":
+			_target(&"g", [Vector2i(at.x, at.z) + Vector2i(n.x, n.z) * 7], StringName("in_" + str(d.kind)))
 		if d.has("hinge"):
 			var h: Vector3i = d.hinge
 			for j in range(0, int(d.w) + 1):
@@ -199,9 +199,9 @@ func _mark(f: StringName, p: Vector2i, v: int, only_free := true) -> void:
 		return
 	var F: Dictionary = fl[f]
 	var i := _i(p)
-	if only_free and F.occ[i] != 0:
+	if only_free and int(F.occ[i]) != 0:
 		return
-	if v == 2 and F.occ[i] == 1:
+	if float(v) == 2 and int(F.occ[i]) == 1:
 		return
 	F.occ[i] = v
 
@@ -235,7 +235,7 @@ func _centres(f: StringName, walk: PackedByteArray) -> PackedByteArray:
 		for x in range(4, gw - 4):
 			var ok := true
 			for dz in range(-4, 5):
-				if hw[DISC[dz + 4] - 2][(z + dz) * gw + x] == 0:
+				if int(hw[int(DISC[dz + 4]) - 2][(z + dz) * gw + x]) == 0:
 					ok = false
 					break
 			if ok:
@@ -343,11 +343,11 @@ func _uses() -> Array:
 
 func _hearth() -> void:
 	var ch: Dictionary = plan.chimney
-	if ch.side == &"":
+	if str(ch.side) == "":
 		return
 	var G: int = fl.g.y
 	var zc := (c.rz0 + c.rz1) / 2
-	if ch.get("style", &"gable") == &"ridge":
+	if str(ch.get("style", &"gable")) == "ridge":
 		# A fire cut into the south face of the stack that already rises from the floor.
 		var xc := c.x0 + int(ch.get("bay_line", 1)) * plan.bay
 		var hx: int = ch.stack_half
@@ -372,7 +372,7 @@ func _hearth() -> void:
 		return
 	# Inglenook against a gable stack: stone cheeks and back, a timber mantel beam, a hood narrowing up
 	# into the wall, a stone hearth, the fire, a pot on a chain.
-	var east: bool = ch.side == &"east"
+	var east: bool = str(ch.side) == "east"
 	var half: int = ch.breast_half
 	var wdt := 2 * half + 2
 	var dep := 7
@@ -497,7 +497,7 @@ func _stairs() -> void:
 			tried += 1
 			var score := _stair_score(s)
 			if score < 0.0:
-				_why["unreachable"] = _why.get("unreachable", 0) + 1
+				_why["unreachable"] = int(_why.get("unreachable", 0)) + 1
 			if score > best_score:
 				best_score = score
 				best = s
@@ -531,21 +531,21 @@ func _stair_layout(cd: Dictionary, G: int, U: int, n: int) -> Dictionary:
 	var treads: Array = []                      # [Rect2i, stand height]
 	var arrive: Rect2i
 	var foot: Array = []                        # alternative approach points
-	if cd.kind == &"straight":
+	if str(cd.kind) == "straight":
 		for k in range(1, n):
-			var a0: int = cd.p0 + (cd.dir * (k - 1) * t if cd.dir > 0 else -(k * t - 1))
+			var a0: int = int(cd.p0) + (int(cd.dir) * (k - 1) * t if float(cd.dir) > 0 else -(k * t - 1))
 			treads.append([_rect(cd.ax, a0, cd.l, t, W), G + k * R / n])
-		var a_end: int = cd.p0 + (cd.dir * (n - 1) * t if cd.dir > 0 else -((n - 1) * t) - 11)
+		var a_end: int = int(cd.p0) + (int(cd.dir) * (n - 1) * t if float(cd.dir) > 0 else -((n - 1) * t) - 11)
 		arrive = _rect(cd.ax, a_end, cd.l, 12, W)
 		var f0: Rect2i = treads[0][0]
 		var c0 := f0.get_center()
-		var dv := Vector2i(cd.dir, 0) if cd.ax == 0 else Vector2i(0, cd.dir)
+		var dv := Vector2i(cd.dir, 0) if float(cd.ax) == 0 else Vector2i(0, cd.dir)
 		foot = [c0 - dv * 8]      # a 4-deep first tread with a 7-high second behind it is climbed from in front only
 	else:
 		var m: int = n - 1
 		var m1: int = cd.m1
-		var north: bool = cd.zw == 0
-		var east: bool = cd.xe == 1
+		var north: bool = float(cd.zw) == 0
+		var east: bool = float(cd.xe) == 1
 		var zl := main.position.y if north else main.end.y - W
 		var xc := main.end.x - W if east else main.position.x
 		var dx := 1 if east else -1
@@ -569,32 +569,32 @@ func _stair_layout(cd: Dictionary, G: int, U: int, n: int) -> Dictionary:
 	# wall, in the outshot (2031, 2035, 2054: the planner saw it served through the outshot's doorway, and
 	# the player met a wall). A capsule (radius 4.5) has to stand there.
 	if not main.grow(-4).has_point(foot[0]):
-		_why["foot_out"] = _why.get("foot_out", 0) + 1
+		_why["foot_out"] = int(_why.get("foot_out", 0)) + 1
 		return {}
 	# Fit: every tread column has floor, is free, and has headroom over the tread once the floor above
 	# is cut away there; the arrival is upper floor with headroom; all inside the main range.
 	for tr: Array in treads:
 		var r: Rect2i = tr[0]
 		if not main.encloses(r):
-			_why["outside"] = _why.get("outside", 0) + 1
+			_why["outside"] = int(_why.get("outside", 0)) + 1
 			return {}
 		for z in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
 				var i := _i(Vector2i(x, z))
-				if fl.g.floor[i] == 0 or fl.g.occ[i] != 0 or fl.g.clear[i] < U - G - 2:
-					_why["ground"] = _why.get("ground", 0) + 1
+				if int(fl.g.floor[i]) == 0 or int(fl.g.occ[i]) != 0 or int(fl.g.clear[i]) < U - G - 2:
+					_why["ground"] = int(_why.get("ground", 0)) + 1
 					return {}
 				if (U - int(tr[1])) + int(fl.u.clear[i]) < HEAD:
-					_why["headroom"] = _why.get("headroom", 0) + 1
+					_why["headroom"] = int(_why.get("headroom", 0)) + 1
 					return {}
 	if not Rect2i(fl.u.rooms.up).encloses(arrive):
-		_why["arrive_out"] = _why.get("arrive_out", 0) + 1
+		_why["arrive_out"] = int(_why.get("arrive_out", 0)) + 1
 		return {}
 	for z in range(arrive.position.y, arrive.end.y):
 		for x in range(arrive.position.x, arrive.end.x):
 			var i := _i(Vector2i(x, z))
-			if fl.u.floor[i] == 0 or fl.u.clear[i] < HEAD - 2:
-				_why["arrive_low"] = _why.get("arrive_low", 0) + 1
+			if int(fl.u.floor[i]) == 0 or int(fl.u.clear[i]) < HEAD - 2:
+				_why["arrive_low"] = int(_why.get("arrive_low", 0)) + 1
 				return {}
 	var cells: Array = []
 	var on_tread := {}
@@ -625,12 +625,12 @@ func _stair_layout(cd: Dictionary, G: int, U: int, n: int) -> Dictionary:
 				var p := Vector2i(x, z)
 				if on_tread.has(p) or seen_s.has(p) or entry.has_point(p) or arrive.has_point(p):
 					continue
-				if not main.has_point(p) or not _in(p) or fl.g.floor[_i(p)] == 0:
+				if not main.has_point(p) or not _in(p) or int(fl.g.floor[_i(p)]) == 0:
 					continue
 				# Region houses (door_clear set, settle round four): the stair's boarded side may not stand in the
 				# front door's keep-clear either; it stood 1 m in from Fenothas's inn door and stopped the walk.
-				if plan.interior.has("door_clear") and fl.g.occ[_i(p)] == 2:
-					_why["screen_door"] = _why.get("screen_door", 0) + 1
+				if plan.interior.has("door_clear") and int(fl.g.occ[_i(p)]) == 2:
+					_why["screen_door"] = int(_why.get("screen_door", 0)) + 1
 					return {}
 				seen_s[p] = true
 				screen.append(p)
@@ -647,7 +647,7 @@ func _rect(ax: int, a0: int, l: int, run: int, W: int) -> Rect2i:
 ## from the arrival. -1 = unusable.
 func _stair_score(s: Dictionary) -> float:
 	var walk: PackedByteArray = fl.g.walk.duplicate()
-	for p: Vector2i in s.cells + s.screen:
+	for p: Vector2i in (s.cells as Array) + (s.screen as Array):
 		walk[_i(p)] = 0
 	var seen := _reach(&"g", walk)
 	var foot_ok := false
@@ -662,7 +662,7 @@ func _stair_score(s: Dictionary) -> float:
 		for k: String in fl.g.rooms:
 			_g0[k] = _count(s0, fl.g.rooms[k])
 	for k: String in fl.g.rooms:
-		if _count(seen, fl.g.rooms[k]) < int(_g0[k] * (0.55 if k == "main" else 0.8)):
+		if _count(seen, fl.g.rooms[k]) < int(float(_g0[k]) * (0.55 if k == "main" else 0.8)):
 			return -1.0
 	for alts: Array in fl.g.targets:
 		var any := false
@@ -698,7 +698,7 @@ func _stair_score(s: Dictionary) -> float:
 						break
 		if hit:
 			crossed += 1
-	return (g + u * 1.2) * (1.0 + (0.15 if s.t == 5 else 0.0) + (0.1 if s.W >= 12 else 0.0)) / (1.0 + 0.03 * crossed)
+	return (g + u * 1.2) * (1.0 + (0.15 if float(s.t) == 5 else 0.0) + (0.1 if float(s.W) >= 12 else 0.0)) / (1.0 + 0.03 * crossed)
 
 
 func _build_stair(s: Dictionary, G: int, U: int) -> void:
@@ -730,14 +730,14 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 			var q := p + d
 			if holes.has(q) or arrive.grow(1).has_point(q) or not _in(q):
 				continue
-			if fl.u.floor[_i(q)] == 1 and not _s(q.x, U + 8, q.y):
+			if int(fl.u.floor[_i(q)]) == 1 and not _s(q.x, U + 8, q.y):
 				rail[q] = true
 	for q: Vector2i in rail:
 		var post := posmod(q.x + q.y, 3) == 0
 		for k in range(0, 15):
 			if post or k == 7 or k >= 13:
 				vol.set_voxel(q.x, U + k, q.y, c._timber(q.x, U + k, q.y, post))
-	for p: Vector2i in s.cells + s.screen:
+	for p: Vector2i in (s.cells as Array) + (s.screen as Array):
 		_mark(&"g", p, 1, false)
 	for p: Vector2i in holes:
 		_mark(&"u", p, 1, false)
@@ -765,7 +765,7 @@ func _furnish() -> void:
 	var two := fl.has(&"u") and not stair.is_empty()
 	var sleep_f := &"u" if two else &"g"
 	var sleep_room := &"up" if two else (&"wing" if fl.g.rooms.has("wing") else &"main")
-	var lean_big: bool = fl.g.rooms.has("lean") and fl.g.base.get("lean", 0) >= 400
+	var lean_big: bool = fl.g.rooms.has("lean") and float(fl.g.base.get("lean", 0)) >= 400
 	var work_room := &"lean" if lean_big else (&"wing" if fl.g.rooms.has("wing") and two else &"main")
 	# Hall: a table with seats, near the hearth (in a one-room house the beds claim their walls first).
 	if two:
@@ -823,26 +823,44 @@ func _furnish() -> void:
 	if rich:
 		_wall(sleep_f, sleep_room, 20, 11, 37, _wardrobe, &"wardrobe", _far_from_door(sleep_f))
 		_wall(sleep_f, sleep_room, 14, 10, 11, _chest, &"chest", _far_from_door(sleep_f))
-	if not poor:
+	# content.clutter (plan.interior.clutter, absent = 1): under 0.5 a bare house, over 1.3 one that keeps everything.
+	var clutter := float(plan.interior.get("clutter", 1.0))
+	if not poor and clutter >= 0.25:
 		_wall(&"g", &"main", 16, 6, 28, _dresser, &"dresser", _near_hearth(false))
-	_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _near_hearth(false))
+	if clutter >= 0.5:
+		_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _near_hearth(false))
 	# The trade.
 	_workplace(work_room)
 	# Stores by the door, a peg rail with cloaks, a rug, lights, herbs drying.
-	_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _near_door())
+	if clutter >= 0.5:
+		_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _near_door())
 	_wall(&"g", &"main", 14, 3, 25, _pegs, &"pegs", _near_door())
-	_rug(&"g", &"main")                      # a rag rug: the poor make theirs from worn-out clothes
+	if clutter >= 0.25:
+		_rug(&"g", &"main")                      # a rag rug: the poor make theirs from worn-out clothes
 	if two and not poor:
 		_rug(&"u", &"up")
 	if rich and rng.randf() < 0.7:
 		_free_small(&"g", &"main", 20, 16, 6, _cat, &"cat")
 	# A plate shelf high on the hall wall (and a shelf of odds and ends in the chamber): over head
 	# height, so it costs no floor (a small cottage keeps its crockery up out of the way).
-	_high_shelf(&"g", &"main", _near_hearth(false))
-	if two:
+	if clutter >= 0.5:
+		_high_shelf(&"g", &"main", _near_hearth(false))
+	if clutter < 0.5:
+		pass
+	elif two:
 		_high_shelf(&"u", &"up", _far_from_door(&"u"))
 	else:
 		_high_shelf(&"g", &"main", _far_from_door(&"g"))   # and one over the beds in a one-room cottage
+	if clutter > 1.3:
+		# A house that keeps everything: crates and a barrel more along the walls, another shelf, a chest by the hearth.
+		_wall(&"g", &"main", 10, 10, 10, _crate, &"crate", _near_door())
+		_high_shelf(&"g", &"main", _near_door())
+		_wall(&"g", &"main", 14, 10, 11, _chest, &"chest", _near_hearth(false))
+		if clutter > 1.6:
+			_wall(&"g", &"main", 11, 11, 12, _barrel, &"barrel", _far_from_door(&"g"))
+			_wall(&"g", &"main", 14, 3, 24, _shelf, &"shelf", _far_from_door(&"g"))
+			if two:
+				_wall(&"u", &"up", 10, 10, 10, _crate, &"crate", _far_from_door(&"u"))
 	_lights(two)
 
 
@@ -906,7 +924,7 @@ func _any() -> Callable:
 
 
 func _near_hearth(_far: bool) -> Callable:
-	var h: Vector2 = Vector2(host.anchors.hearth[0].x, host.anchors.hearth[0].z) if not host.anchors.hearth.is_empty() else Vector2(fl.g.rooms.main.get_center())
+	var h: Vector2 = Vector2(host.anchors.hearth[0].x, host.anchors.hearth[0].z) if not bool(host.anchors.hearth.is_empty()) else Vector2(fl.g.rooms.main.get_center())
 	return func(_f: StringName, p: Vector2) -> float: return p.distance_to(h)
 
 
@@ -923,7 +941,7 @@ func _near_door() -> Callable:
 ## A piece with its back to a wall: w along the wall, dep out of it, h tall. `draw(o, a, d)` gets the
 ## front-left-bottom corner o (at the floor's stand level), a along the piece, d toward the wall.
 func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Callable, kind: StringName, score: Callable) -> bool:
-	if not fl.has(f) or not fl[f].rooms.has(room):
+	if not bool(fl.has(f)) or not bool(fl[f].rooms.has(room)):
 		return false
 	var F: Dictionary = fl[f]
 	var r: Rect2i = F.rooms[room]
@@ -959,7 +977,7 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 						var k := _i(q)
 						# Floor with room over it for the piece (not standing height: a bed or a chest
 						# goes under the eaves of a loft, where a person cannot stand).
-						if F.occ[k] != 0 or F.floor[k] == 0 or F.clear[k] < h + 1:
+						if int(F.occ[k]) != 0 or int(F.floor[k]) == 0 or int(F.clear[k]) < h + 1:
 							fits = false
 							break
 						cells.append(q)
@@ -974,10 +992,10 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 				var sides: Array = []
 				if bed:
 					for q: Vector2i in [mid - a * 6, mid + a * (w - 1 + 6)]:
-						if r.has_point(q) and _in(q) and F.occ[_i(q)] != 1:
+						if r.has_point(q) and _in(q) and int(F.occ[_i(q)]) != 1:
 							sides.append(q)
-				if _in(front) and F.occ[_i(front)] != 1:
-					cands.append([score.call(f, centre) + rng.randf() * 4.0, o, a, d, cells, [front] + (sides if not r.has_point(front) else [])])
+				if _in(front) and int(F.occ[_i(front)]) != 1:
+					cands.append([float(score.call(f, centre)) + rng.randf() * 4.0, o, a, d, cells, [front] + (sides if not r.has_point(front) else [])])
 				elif bed:
 					# A bed is got into from either side as well as from its foot. Where the foot point is
 					# off the room's floor (verifier F6: in 2024's and 2055's 31-wide wing a 30-long bed's
@@ -985,8 +1003,8 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 					# to one sleeper), its sides serve. A spot whose foot point is off the grid or occupied is
 					# tried after every other, without a draw from rng, so other houses furnish as before.
 					if not sides.is_empty():
-						cands.append([1000.0 + score.call(f, centre), o, a, d, cells, sides])
-	cands.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+						cands.append([1000.0 + float(score.call(f, centre)), o, a, d, cells, sides])
+	cands.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
 	var tries := 0
 	for cd: Array in cands:
 		tries += 1
@@ -1038,7 +1056,7 @@ func _overhang(f: StringName, r: Rect2i, before: Dictionary, cells: Array, kind:
 		own[q] = true
 	var n := 0
 	for p: Vector2i in before:
-		if int(before[p]) == 1 and fl[f].walk[_i(p)] == 0 and not own.has(p):
+		if int(before[p]) == 1 and int(fl[f].walk[_i(p)]) == 0 and not own.has(p):
 			n += 1
 	if n > 0:
 		overhangs += n
@@ -1058,7 +1076,7 @@ func _free_small(f: StringName, room: StringName, w: int, dep: int, h: int, draw
 				for i in w:
 					var q := Vector2i(x + i, z + j)
 					var k := _i(q)
-					if F.occ[k] != 0 or F.walk[k] == 0 or F.clear[k] < h + 1:
+					if int(F.occ[k]) != 0 or int(F.walk[k]) == 0 or int(F.clear[k]) < h + 1:
 						fits = false
 						break
 					cells.append(q)
@@ -1066,7 +1084,7 @@ func _free_small(f: StringName, room: StringName, w: int, dep: int, h: int, draw
 					break
 			if fits:
 				cands.append([rng.randf(), Vector2i(x, z), cells])
-	cands.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	cands.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
 	for cd: Array in cands.slice(0, 20):
 		if not _ok(f, cd[2]):
 			continue
@@ -1091,7 +1109,7 @@ func _table_group(f: StringName, room: StringName, rich: bool, poor: bool, small
 	var len := 16 if small else clampi(8 + household * 5, 16, 30)
 	var wid := 11
 	var across := 23
-	var hx := Vector2(host.anchors.hearth[0].x, host.anchors.hearth[0].z) if not host.anchors.hearth.is_empty() else Vector2(r.get_center())
+	var hx := Vector2(host.anchors.hearth[0].x, host.anchors.hearth[0].z) if not bool(host.anchors.hearth.is_empty()) else Vector2(r.get_center())
 	var best: Array = []
 	for along_x: bool in [true, false]:
 		var w := len if along_x else across
@@ -1104,7 +1122,7 @@ func _table_group(f: StringName, room: StringName, rich: bool, poor: bool, small
 					for i in w:
 						var q := Vector2i(x + i, z + j)
 						var k := _i(q)
-						if F.occ[k] != 0 or F.walk[k] == 0 or F.clear[k] < 14:
+						if int(F.occ[k]) != 0 or int(F.walk[k]) == 0 or int(F.clear[k]) < 14:
 							fits = false
 							break
 						cells.append(q)
@@ -1113,7 +1131,7 @@ func _table_group(f: StringName, room: StringName, rich: bool, poor: bool, small
 				if fits:
 					var cc := Vector2(x + w * 0.5, z + dep * 0.5)
 					best.append([cc.distance_to(hx) * 0.6 + cc.distance_to(Vector2(r.get_center())) * 0.4 + rng.randf() * 3.0, Vector2i(x, z), along_x, cells, w, dep])
-	best.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	best.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
 	var n := 0
 	for cd: Array in best:
 		n += 1
@@ -1177,7 +1195,7 @@ func _wall_table_any(f: StringName, room: StringName, poor: bool) -> bool:
 ## (V13) checks that it closes none. (At +27 it stopped the release controller's step-up at 2010's stair
 ## foot: test_houses.)
 func _high_shelf(f: StringName, room: StringName, score: Callable) -> bool:
-	if not fl.has(f) or not fl[f].rooms.has(room):
+	if not bool(fl.has(f)) or not bool(fl[f].rooms.has(room)):
 		return false
 	var F: Dictionary = fl[f]
 	var r: Rect2i = F.rooms[room]
@@ -1203,16 +1221,16 @@ func _high_shelf(f: StringName, room: StringName, score: Callable) -> bool:
 							break
 					for j in 4:
 						var q := b - d * j
-						if not _in(q) or F.floor[_i(q)] == 0 or F.clear[_i(q)] < 39:
+						if not _in(q) or int(F.floor[_i(q)]) == 0 or int(F.clear[_i(q)]) < 39:
 							fits = false
 							break
 					if not fits:
 						break
 				if fits:
-					cands.append([score.call(f, Vector2(p0 + a * (w / 2))) + rng.randf() * 4.0, p0, a, d])
+					cands.append([float(score.call(f, Vector2(p0 + a * (w / 2)))) + rng.randf() * 4.0, p0, a, d])
 	if cands.is_empty():
 		return false
-	cands.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	cands.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
 	var p0: Vector2i = cands[0][1]
 	var a: Vector2i = cands[0][2]
 	var d: Vector2i = cands[0][3]
@@ -1252,7 +1270,7 @@ func _rug(f: StringName, room: StringName) -> void:
 			for dz in range(-5, 6, 2):
 				for dx in range(-8, 9, 2):
 					var q := Vector2i(x + dx, z + dz)
-					if F.occ[_i(q)] == 0 and F.walk[_i(q)] == 1:
+					if int(F.occ[_i(q)]) == 0 and int(F.walk[_i(q)]) == 1:
 						free += 1
 			if free > bs:
 				bs = free
@@ -1266,7 +1284,7 @@ func _lights(two: bool) -> void:
 	var G: int = fl.g.y
 	if _table_top.x >= 0:
 		if two:
-			var deck: int = fl.u.y - 2
+			var deck: int = int(fl.u.y) - 2
 			var chain := maxi(1, deck - (G + 32) - 7)
 			kit.lantern(Vector3i(_table_top.x, deck, _table_top.z), chain)
 		else:

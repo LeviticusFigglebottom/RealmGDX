@@ -196,7 +196,7 @@ static func map_weapon_id_to_archetype(weapon_id: String, weapon_row: Dictionary
 	var is_two_hand := false
 	if hands_v is int or hands_v is float:
 		is_two_hand = int(hands_v) >= 2
-	elif hands_v is Array and (2 in hands_v) and not (1 in hands_v):
+	elif hands_v is Array and (2 in (hands_v as Array)) and not (1 in (hands_v as Array)):
 		is_two_hand = true
 	match fam:
 		"blade":

@@ -455,6 +455,9 @@ func _row(gi: GeometryInstance3D, hints: Dictionary) -> Dictionary:
 	if gi.custom_aabb.size != Vector3.ZERO:
 		local = gi.custom_aabb
 		mm_ok = true
+	elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh.custom_aabb.size != Vector3.ZERO:
+		local = (gi as MultiMeshInstance3D).multimesh.custom_aabb       # set by who filled it (world/nature/flora_field.gd)
+		mm_ok = true
 	if not mm_ok and gi.is_visible_in_tree():
 		unknown_aabb.append(String(gi.get_path()))
 	local = local.grow(gi.extra_cull_margin)
