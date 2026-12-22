@@ -6,9 +6,18 @@ extends RefCounted
 ## One parse per file per run; every reader gets the same Dictionary and must treat it as read-only.
 
 static var _cache: Dictionary = {}
+## Workers read this too: a cache several threads write without a lock is freed twice or read half made.
+static var _lock := Mutex.new()
 
 
 static func load_doc(id: String) -> Dictionary:
+	_lock.lock()
+	var d := _load_locked(id)
+	_lock.unlock()
+	return d
+
+
+static func _load_locked(id: String) -> Dictionary:
 	if _cache.has(id):
 		return _cache[id] as Dictionary
 	var path := DataRoot.dir().path_join("ai").path_join(id + ".json")
@@ -33,7 +42,9 @@ static func load_doc(id: String) -> Dictionary:
 
 
 static func clear_cache() -> void:
+	_lock.lock()
 	_cache.clear()
+	_lock.unlock()
 
 
 ## "HH:MM" -> minute of day.

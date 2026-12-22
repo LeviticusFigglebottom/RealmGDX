@@ -81,7 +81,7 @@ class Parser:
         self.t = tokenize(src)
         self.i = 0
         self.depth = 0
-        self.here = 0              # the indent of the statement being read: a lambda's body stands deeper than that
+        self.open = [-1]                                      # the indents of the blocks that are open here
         self.path = path
 
     def at(self):
@@ -263,7 +263,6 @@ class Parser:
     def block(self, parent):
         """After a colon. `parent`: the indent of the line that opened it."""
         saved, self.depth = self.depth, 0
-        here = self.here
         out = []
         if not self.at().first:
             while True:
@@ -275,8 +274,10 @@ class Parser:
                 break
         else:
             ind = self.at().indent
-            while ind > parent and self.at().k != "eof" and self.at().first and self.at().indent == ind and \
-                    not (self.at().k == "op" and self.at().v in (",", ")", "]", "}")):     # a lambda's body, closed on a line of its own
+            self.open.append(ind)
+            while ind > parent and self.at().k != "eof" and self.at().first and self.at().indent == ind:
+                if self.at().k == "op" and self.at().v in (",", ")", "]", "}"):
+                    break                                   # the call goes on, on a line of its own, as deep as the lambda's body
                 out.append(self.statement(ind))
                 while self.at().v == ";" and not self.at().first:
                     self.next()
@@ -284,7 +285,8 @@ class Parser:
                         out.append(self.statement(ind))
                 if not self.at().first:
                     break                                   # a lambda's body, closed by its call's bracket or comma
-        self.depth, self.here = saved, here
+            self.open.pop()
+        self.depth = saved
         return out
 
     def var_stmt(self, line):
@@ -302,7 +304,6 @@ class Parser:
         return ("var", name, typ, infer, e, line)
 
     def statement(self, indent):
-        self.here = indent
         t = self.at()
         if t.k == "op" and t.v == "@":
             self.annotations()
@@ -539,5 +540,6 @@ class Parser:
             self.next()
         self.signature(f)
         self.expect(":")
-        f.body = self.block(self.here)
+        # Its body is deeper than the block it stands in; not always than its own line, which may be another lambda's last.
+        f.body = self.block(self.open[-1])
         return ("lambda", f)

@@ -6,6 +6,8 @@ const DataRoot := preload("res://core/data_root.gd")
 
 static var root_override := ""
 static var _cache: Dictionary = {}
+## Workers read this too: a cache several threads write without a lock is freed twice or read half made.
+static var _lock := Mutex.new()
 
 
 static func root() -> String:
@@ -20,12 +22,15 @@ static func root() -> String:
 ## `root_override` (tests with their own data folder) is never layered.
 static func data(rel: String) -> Variant:
 	var p := root().path_join(rel)
+	_lock.lock()
 	if root_override == "" and not _cache.has(p) and DataPacks.has_overlay(rel):
 		var merged: Variant = DataPacks.load_json(rel)
 		if typeof(merged) == TYPE_NIL:
 			push_error("PeopleData: cannot open %s" % p)
 		_cache[p] = merged
-	return load_path(p)
+	var v: Variant = _load_locked(p)
+	_lock.unlock()
+	return v
 
 
 ## Loads res://people/data/<name> (or any res:// / absolute path).
@@ -34,6 +39,13 @@ static func local(name: String) -> Variant:
 
 
 static func load_path(p: String) -> Variant:
+	_lock.lock()
+	var v: Variant = _load_locked(p)
+	_lock.unlock()
+	return v
+
+
+static func _load_locked(p: String) -> Variant:
 	if _cache.has(p):
 		return _cache[p]
 	var f := FileAccess.open(p, FileAccess.READ)

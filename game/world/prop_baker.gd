@@ -24,14 +24,25 @@ const _ALLOWED_FLAGS: Array[int] = [BaseMaterial3D.FLAG_ALBEDO_FROM_VERTEX_COLOR
 	BaseMaterial3D.FLAG_USE_TEXTURE_REPEAT, BaseMaterial3D.FLAG_ALBEDO_TEXTURE_FORCE_SRGB]
 
 static var _material: ShaderMaterial = null
+static var _material_lock := Mutex.new()
 
 
 ## One shared material for every baked prop: all of them draw as one surface with one material.
 static func material() -> ShaderMaterial:
-	if not is_instance_valid(_material):
-		_material = ShaderMaterial.new()
-		_material.shader = SHADER
-	return _material
+	_material_lock.lock()
+	var m := _material
+	_material_lock.unlock()
+	if is_instance_valid(m):
+		return m
+	m = ShaderMaterial.new()          # made outside the lock, as RigBake.material does; the first one made is everybody's
+	m.shader = SHADER
+	_material_lock.lock()
+	if is_instance_valid(_material):
+		m = _material
+	else:
+		_material = m
+	_material_lock.unlock()
+	return m
 
 
 ## Bakes the subtree under `root` (root included). Returns {groups, merged, kept} counts.

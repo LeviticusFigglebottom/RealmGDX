@@ -104,7 +104,7 @@ static func _prepare(e: Dictionary) -> Dictionary:
 	if not e.has("shore"):
 		e = e.duplicate()
 		e["shore"] = SHORE
-	for key in ["trees", "under", "rocks", "waterside", "shore"]:
+	for key in ["trees", "under", "rocks", "waterside", "shore", "far_trees"]:
 		var src: Dictionary = e.get(key, {})
 		var ks: Array = src.keys()
 		ks.sort()
@@ -129,6 +129,7 @@ static func _draw(list: Array, u: float) -> String:
 	return ks[ks.size() - 1]
 
 
+const FAR_SLOPE_M := Vector2(110.0, 170.0)      # from the green (the origin): the near mix up to x, `far_trees` alone past y
 const APART_M := 2.2                  # no two stems stand nearer
 const CLOSE: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1)]
 const CROSS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -283,7 +284,13 @@ func _choose_of(e: Dictionary, bi: int, bid: String, x: float, z: float, gi: int
 		var u := _h2(int(floor(wx / stand_m)), int(floor(wz / stand_m)), s + 19 + bi * 7)
 		if _h2(gi, gj, s + 5) < stray:
 			u = _h2(gi, gj, s + 4)
-		var v := _draw(e["waterside"] if waterside else e["trees"], clampf(u, 0.0, 0.9999))
+		var kinds: Array = e["trees"]
+		var dark: Array = e["far_trees"]
+		if bid == "home" and not (dark[0] as Array).is_empty():
+			# The slopes one sees from the green are one dark wood: the light kinds thin out with the way from it, tree by tree.
+			if _h2(gi, gj, s + 509) < smoothstep(FAR_SLOPE_M.x, FAR_SLOPE_M.y, sqrt(x * x + z * z)):
+				kinds = dark
+		var v := _draw(e["waterside"] if waterside else kinds, clampf(u, 0.0, 0.9999))
 		if is_instance_valid(nature) and v != "":
 			v = _aged(v, old, _h2(gi, gj, s + 505))
 			var md := nature.mood(x, z)
