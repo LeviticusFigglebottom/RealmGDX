@@ -498,12 +498,12 @@ const ATTACKS := {
 	# The heavy cut from the right at its top (the lead: "a deep twist with the back turned to the foe and the weapon low and far
 	# behind"): the trunk wound right round, the hands before the belly, the haft trailing behind him and down; and its end: carried
 	# round by the weight.
-	&"heavy_right_low": {hips = Vector3(0, -44, 0), torso = Vector3(12, -56, 0), head = Vector3(-8, 86, 0), hips_offset = Vector3(0, -1.7, -0.5),
-		r = {fist = Vector3(0.27, 2.45, 5.20), fwd = Vector3(-0.92, -0.35, 0.16), up = Vector3(-0.28, 0.34, -0.90), pole = Vector3(-1.16, 0.17, -0.31)}},
+	&"heavy_right_low": {hips = Vector3(0, -44, 0), torso = Vector3(10, -54, 0), head = Vector3(-6, 84, 0), hips_offset = Vector3(0, -1.6, -0.5),
+		r = {fist = Vector3(-0.04, 2.80, 4.95), fwd = Vector3(-0.88, -0.44, 0.18), up = Vector3(-0.44, 0.63, -0.64), pole = Vector3(-1.26, 0.35, -0.32)}},
 	&"heavy_right_round": {hips = Vector3(0, 20, 0), torso = Vector3(12, 48, 0), head = Vector3(-8, -52, 0), hips_offset = Vector3(0, -0.8, 0.6),
 		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.86, -0.25, 0.45), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_left_low": {hips = Vector3(0, 40, 0), torso = Vector3(12, 56, 0), head = Vector3(-8, -84, 0), hips_offset = Vector3(0, -1.7, -0.5),
-		r = {fist = Vector3(-1.60, 2.00, 5.60), fwd = Vector3(0.93, -0.32, 0.18), up = Vector3(0.25, 0.20, -0.95), pole = Vector3(-1.00, -0.40, -0.20)}},
+		r = {fist = Vector3(-1.14, 2.38, 5.75), fwd = Vector3(0.86, -0.37, 0.35), up = Vector3(0.26, -0.27, -0.93), pole = Vector3(-1.23, -0.22, -0.03)}},
 	&"heavy_left_round": {hips = Vector3(0, -26, 0), torso = Vector3(10, -52, 0), head = Vector3(-8, 60, 0), hips_offset = Vector3(0, -0.8, 0.6),
 		r = {fist = Vector3(-2.8, 3.6, 5.4), fwd = Vector3(0.90, -0.08, 0.43), up = Vector3(-0.3, 0.0, -0.95)}},
 	&"heavy_right_mid": {hips = Vector3(0, -20, 0), torso = Vector3(8, -44, 0), head = Vector3(-8, 40, 0),

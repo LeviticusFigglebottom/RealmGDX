@@ -36,6 +36,9 @@ keys only: the look is judged on real frames (`kit_stills.gd`, `heavies=1 full=1
 - **Both hands on the haft in every two-handed blow.** `test_hand_grip` "held" looks at every tick (3 cm, planted fault). The overheads
   were hoisted in one hand; now the forward hand slides down the haft to the other as it goes up (a key's `slide_l`) and back as the
   blow falls. The fists stop at the right shoulder: above the head, arms this short cross the face.
+- **A two-handed heavy has a tell of its own** (`RigStances.HEAVY_KEYS`): the overhead goes over the helmet, the cuts from the sides trail low
+  behind a back turned to the foe and carry him round. A held blow goes over from the light key in 0.2 s from the moment it is heavy
+  (`RigAnimator._high_step`). A heavy is at its top after 72 % of the wind-up and waits there (`RigCombatMotion.TOP_AT`).
 - **Lock-on in rooms.** The locked view was held 1.6 s as long as there was room behind the hero, also when the foe had left it. Now the
   view may not turn further from the foe than 0.74 of the half frame, and once he is past it the hold is let go
   (`PlayerController._drive_locked_camera`, `LOCK_KEEP_K`). `lock_orbit.gd` counts the foe alone where the view is the hero's own.

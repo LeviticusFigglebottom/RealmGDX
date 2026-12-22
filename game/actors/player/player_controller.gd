@@ -1105,7 +1105,7 @@ func poll(dt: float) -> void:
 	elif actor.swim_controller != null and _sent.has(&"swim") and float((_sent[&"swim"] as Dictionary).get("vertical", 0.0)) != 0.0:
 		_state(&"swim", {"vertical": 0.0})
 	# Presentation: the weapon carried low while sprinting, and relaxed out of a fight (CombatReadiness).
-	actor.anim.ready = readiness.tick(dt, actor, is_locked(), lock, get_tree() if is_inside_tree() else null) and actor.family != &"" and not sprint
+	actor.anim.ready = readiness.tick(dt, actor, is_locked(), lock, get_tree() if is_inside_tree() else null) and (actor.family != &"" or actor.anim.weapon_stance == &"fists") and not sprint
 	if jump_edge:
 		_send(&"jump")
 	if dodge_edge:

@@ -247,12 +247,12 @@ func _main() -> void:
 				_lv.call("action_press_quick", _lv.weapon_loadout.active_slot)
 			print("KIT fists: armed %s" % str(_lv.weapon_loadout.is_armed()))
 		else:
-			_lv.call("action_equip_weapon_in_slot", 2, KITS[kit][0], "steel", KITS[kit][1])
-		# (a bow carries the shield of another place in the belt on its back)
-		if KITS[kit][0] != "":
+			# (the other cell first: arming a cell takes the last lent shield away)
 			_lv.call("action_equip_weapon_in_slot", 1, "arming_sword", "steel", KITS[kit][1] if kit.begins_with("bow") else "")
 			_lv.call("action_select_weapon_slot", 1)
 			await _wait(5)
+			_lv.call("action_equip_weapon_in_slot", 2, KITS[kit][0], "steel", KITS[kit][1])
+		if KITS[kit][0] != "":
 			_lv.call("action_select_weapon_slot", 2)
 		for view: String in _views:
 			world.call("teleport_player", _a, at)

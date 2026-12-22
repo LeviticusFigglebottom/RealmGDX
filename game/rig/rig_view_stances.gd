@@ -67,10 +67,10 @@ const HOLDS := {
 	},
 	# Bare hands: both fists low in the corners, up before the lens on guard, away when there is no fight.
 	&"fists": {
-		ready = {fist = [0.74, 0.93, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
+		ready = {fist = [0.74, 0.91, 0.50], blade = Vector3(-0.86, 0.50, -0.06), fore = Vector3(0.42, -0.70, 0.58)},
 		sprint = {fist = [0.80, 1.04, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
 		relaxed = {fist = [0.86, 1.40, 0.52], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
-		block = {fist = [0.645, 0.70, 0.44], blade = Vector3(-0.30, 0.55, 0.78), fore = Vector3(0.22, -0.92, 0.32)},
+		block = {fist = [0.65, 0.72, 0.44], blade = Vector3(-0.95, 0.24, 0.18), fore = Vector3(0.22, -0.92, 0.32)},
 		lowered = {fist = [0.80, 1.16, 0.50], blade = Vector3(-0.42, 0.86, -0.28), fore = Vector3(0.42, -0.70, 0.58)},
 	},
 	# the string hand, waiting below the view; drawn, it is on the string (ViewModel)
@@ -244,7 +244,7 @@ const SHORT := {
 ## The longsword is raised beside the head and no higher: hilt and crossguard stay in the frame, where higher hands
 ## left nothing to see but two sleeves.
 const HILT_IN_VIEW := {
-		&"overhead_wind": {fist = [0.80, 0.44, 0.46], blade = Vector3(0.22, 0.88, 0.42), fore = Vector3(0.58, -0.64, 0.50)},
+		&"overhead_wind": {fist = [0.90, 0.40, 0.48], blade = Vector3(0.06, 0.90, 0.43), fore = Vector3(0.58, -0.64, 0.50)},
 }
 const ITEM_SWINGS := {&"lucerne_warhammer": FROM_THE_RIGHT, &"halberd": FROM_THE_RIGHT, &"rondel_dagger": SHORT, &"bastard_longsword": HILT_IN_VIEW}
 
