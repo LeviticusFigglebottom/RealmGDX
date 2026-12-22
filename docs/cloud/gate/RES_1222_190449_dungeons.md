@@ -34,3 +34,6 @@ SUMMARY: 0/1 PASS, 1 FAIL
 ```
 
 The suites are queued near the front.
+
+## Note (19:20 UTC)
+The suites part was replaced by REQ_1222_190846_dungeons (05b0c3b5) before it started; answered there.
