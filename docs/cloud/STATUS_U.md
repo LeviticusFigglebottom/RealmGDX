@@ -232,3 +232,11 @@ the place name after the trip). AUDIT_2 #2 names U for the trip card.
     - Lints clean; data_tools 75/76, with the miss fixed in 4fa5378a.
   - **`chronicle/` changed: the PC rebuilds the DLLs.** See the Handoff at the top: what is not proved, and the
     next steps.
+- **2026-12-22 ~17:20 UTC (new session):** Toolchain rebuilt. `cloud-u-war` 82a0ae2f = Z's candidate `cloud-z-step34` 42ccc890
+  merged; W's three journeys, the campaign journey, ruler tests and released saves are running on it.
+  - `claude/cloud-u-warloss` (on `cloud-u-war`, **`chronicle/` changed**): a war can be lost. Threatened neighbours answer a
+    declaration together (envoys' card before the march, the heralds can be called back), a peace is dictated under the
+    capital's walls, only a realm with nothing left falls. Seven `politics.war_*` knobs, appended and staged. Chronicle CI: ALL
+    PORTABLE GATES PASS, goldens 6/6 and 18/18 unchanged, no bless. In the valley: WIP, journeys running.
+  - In parallel worktrees: `claude/cloud-u-crowns` (three crowns on New Journey), `claude/cloud-u-audit` (AUDIT_1's two items, the
+    map at market stalls, region roads).
