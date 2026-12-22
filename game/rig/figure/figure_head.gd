@@ -158,7 +158,7 @@ func _skull() -> void:
 	# The neck: a column that fills its collar. Its foot is a ball about the joint, so a turned or bowed head turns
 	# inside the collar and never swings a stump of neck out through the cloth.
 	var nr := neck_r(fem, child, stout) * 0.98 * float(o.physique.get("neck_k", 1.0))      # (a round neck in an eight-sided collar)
-	o.ell(HEAD, skin, v(0, 0.0, -0.12), Vector3(nr * 0.68, nr * 0.2, nr * 0.58), {shade = 0.35})
+	o.ell(HEAD, skin, v(0, 0.0, 0.1), Vector3(nr * 0.68, nr * 0.19, nr * 0.55), {shade = 0.35})
 	o.loft(HEAD, skin, 0, 2, [[h + 0.12, 0, -0.33, nr * 0.74, nr * 0.62], [h + 1.0, 0, -0.36, nr, nr * 0.98], [h + 2.0, 0, -0.5, nr * 0.96, nr]], {shade = 0.35})
 	if f.hat == "bascinet" or f.get("sealed", false):
 		return                         # a closed helm holds no head: nothing of one can show
@@ -184,7 +184,7 @@ func _skull() -> void:
 	var cz := (2.3 if not (fem or child) else (2.11 if fem else 2.02)) + jut
 	var cr := 0.36 + cw * 0.3
 	o.ell(HEAD, skin, v(0, cy + 0.32, cz), Vector3(cr * 1.2, 0.5, 0.62), {k = 0.6})
-	o.ell(HEAD, skin, v(0, cy - 0.08, cz - 1.0), Vector3(cr * 1.2, 0.32, 0.9), {k = 0.4, shade = 0.2})        # under the chin the throat runs back into the neck
+	o.ell(HEAD, skin, v(0, cy + 0.04, cz - 1.0), Vector3(cr * 1.1, 0.3, 0.9), {k = 0.4, shade = 0.2})        # under the chin the throat runs back into the neck
 	o.ell(HEAD, skin, v(0, float(n.mouth_y) + 0.2, 2.16 - maxf(-jut, 0.0) * 0.2), Vector3(1.05 * w, 0.66, 0.52 if not child else 0.46), {k = 0.7})       # the mouth's own forward curve
 	if not child:
 		o.ell(HEAD, skin, v(0, lerpf(cy + 0.32, float(n.mouth_y), 0.52), 2.98 + jut * 0.6), Vector3(0.75, 0.15, 0.3), {mode = FigureOps.CUT, k = 0.4})       # the dip under the lip, which makes the chin a chin

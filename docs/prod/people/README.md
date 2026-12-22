@@ -122,31 +122,25 @@ Sheets to judge: `frames/creator_faces_noon.png`, `_dusk.png`, `_inn.png`, `trad
 
 ## Where I stopped (keep current)
 
-- **Branch:** `claude/prod-people`, with `trial/stage3` merged; it merges without conflict into `trial/stage3` and `claude/prod-weapons` (33381b09).
-- **Round four is done**; the sheets above are for the lead to judge.
-- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch.
+- **Branch:** `claude/prod-people`, with `trial/s4b` (c37f020c) and `claude/prod-motion` (70879ee7) merged.
+- **Round five is done**; its sheets are for the lead to judge.
+- `realm_figure` was rebuilt for Windows, debug and release, from the source on this branch (`skirt` and its panels are new
+  bones: a scene cache made before has to be made again).
 
 ## Gates
 
-Round four, run on the code of 572bc6c3. Every run ended with no script errors.
-
-| gate | result |
-|---|---|
-| `test_cover.gd -- all` (179 people, every pose) | 891 / 0; worst collar gap 18.8 mm (the rule is 20.5) |
-| `test_cover.gd` default | 876 / 0 |
-| test_figure_sculpt | 16 / 0 |
-| test_body_rules (now with hand and sleeve colours, and shoulders in the trades) | 2528 / 0 |
-| test_headgear | 557 / 0 |
-| test_figures | 95 / 0 |
-| test_hero_look, test_character_creator, test_creator_pregens | 301 / 301, 31 / 31, 11 / 11 |
-| test_valley_life | 17 / 0 |
-| `tools/ai_props` pytest | 333 / 0 |
-| test_hand_grip | **777 checks, 32 failed**: every one a wrist angle in a weapon swing. Those poses are the weapons lane's |
+@@GATES@@
 
 ## Frames
 
 | file | what |
 |---|---|
+| `faces.png` | round five: all 31 faces, front and three-quarter, 2.5 m |
+| `moods.png`, `speech.png` | round five: six people through fourteen moods; two people talking and glancing |
+| `bodies.png` | round five: forty people of every calling side by side, idling |
+| `cultures.png` | round five: ten peoples: poor, common, rich, ruler (man and woman), priest, soldier, merchant, beggar |
+| `crowd.png` | round five: a market of the hearthfolk, the wellfolk and the hedgefolk |
+| `walk.png` | round five: cloak, gowns, apron and long hair in a walk and a turn |
 | `creator_faces_noon.png`, `_dusk.png`, `_inn.png` | round four: the eight creator presets, front, three-quarter, side and back, in three lights |
 | `trades.png` | round four: two smiths, hoe raised and biting, two clerks, hoe and scythe carried; 2.2 m and 5 m, three headings |
 | `cloaks.png` | round four: hood and mantle, coat, cloak, plaid, fur cloak; front, three-quarter, back |
@@ -157,6 +151,5 @@ Round four, run on the code of 572bc6c3. Every run ended with no script errors.
 
 ## Not done
 
-- **No Linux build** of `gdx_figure`; without one people fall back to the coarse parts.
-- **Shadow edges on a bare forearm** held level under a high sun: a row of small hard notches (Wendel, hoe raised, at 2 m). The
-  arm's mesh and paint are clean; it is the shadow map on a grazing plane.
+- The Linux library of `gdx_figure` builds (`build.sh linux template_debug`) but is not committed.
+- A chin rests on its own collar in `death_a`, and toes touch the shin in `sneak`: the poses are the motion lane's.

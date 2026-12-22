@@ -121,8 +121,13 @@ static func dress(sp: FigureSpec, look: NpcLook, kit: StringName) -> void:
 		return
 	if beggar:
 		out.patches = maxi(int(out.patches), 3)
+		for r: StringName in [&"skirt", &"over", &"sash"]:
+			if out.mats.has(r):
+				out.mats[r] = out.mats.get(&"tunic", 0)       # rags are the colour of dirt, whatever the people wear
 		_ground(sp, row, sd)
 		return
+	if wealth in ["wealthy", "noble"] or role in ["ruler", "noble", "priest"]:
+		out.patches = 0
 	# what is worn
 	var garb := String(row.get("garb", out.garb))
 	if role == "guard" and not row.has("garb"):
@@ -399,9 +404,6 @@ func legs() -> void:
 				for q: Array in [[0.9, 0.5], [1.7, 0.4]]:
 					_shell(ft, lt, Vector3(x, 0.7, float(q[0])), Vector3(2, 0.8, 0.17), 0.13, {shade = -0.2})
 				_shell(ft, lt, Vector3(x, 1.75, 0), Vector3(2, 0.17, 2), 0.13, {shade = -0.2})
-				if kind == "bare" and s.sex == "m":
-					for i in 2:
-						_shell(lo, lt, Vector3(x, 2.35 + i * 0.75, 0), Vector3(2, 0.12, 2), 0.12, {shade = -0.2, rot = Vector3(0, 0, 0.3 * (1 if i == 0 else -1))})
 			"curl":
 				if b.has(&"boot") and not s.clogs:
 					o.tube(ft, b.m(&"boot"), [[x + side * 0.12, 0.62, 1.7, 0.62], [x + side * 0.12, 0.72, 2.6, 0.42], [x + side * 0.1, 1.25, 3.1, 0.26], [x + side * 0.1, 1.65, 2.85, 0.16]], {k = 0.2})
@@ -671,7 +673,8 @@ func _hat(gr: FigureGear, kind: String) -> void:
 		"wimple":
 			gr._wrap_head(g, 0.28, {}, 5.3, -0.9)
 			var nr := FigureHead.neck_r(b.fem, b.child, b.st) * float(o.physique.get("neck_k", 1.0))
-			o.loft(HEAD, g, 0, 2, [[h - 0.9, 0, -0.3, nr + 0.5, nr + 0.42], [h + 0.4, 0, -0.35, nr + 0.5, nr + 0.42]], {shade = 0.2})
+			o.loft(HEAD, g, 0, 2, [[h - 0.9, 0, -0.3, nr + 0.5, nr + 0.42], [h + 0.85, 0, -0.35, nr + 0.52, nr + 0.5]], {shade = 0.2})
+			o.ell(HEAD, g, _at(0, 0.4, 1.25), Vector3(1.7, 0.42, 1.2), {mode = FigureOps.PAINT, only = b.m(&"skin"), shade = 0.15})       # and up under the chin
 			_drape(g, 5.75, 1.5)
 		"hennin":
 			gr._wrap_head(g, 0.24, {}, 6.0, 3.4)

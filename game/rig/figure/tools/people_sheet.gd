@@ -104,7 +104,7 @@ func _grid(name: String, cells: Array, cols: int) -> void:
 	await _save([all] as Array[Image], name)
 
 
-func _head_shot(cam: Camera3D, rig: VoxelRig, yaw: float, dist := 1.35, size := FACE) -> Image:
+func _head_shot(cam: Camera3D, rig: VoxelRig, yaw: float, dist := 2.6, size := FACE) -> Image:
 	var hd := (rig.bones[&"head"] as Node3D).global_position + Vector3(0, 0.155, 0)
 	var dir := Vector3(0, 0.05, 1).normalized().rotated(Vector3.UP, rig.rotation.y + deg_to_rad(yaw))
 	cam.look_at_from_position(hd + dir * dist, hd)
@@ -133,7 +133,7 @@ func _faces(stage: Node3D, cam: Camera3D) -> void:
 		_stand(rig, -1.0)
 		await _near(rig)
 		for yaw: float in [0.0, 38.0]:
-			cells.append([await _head_shot(cam, rig, yaw, 1.45), t + (", old" if old else "") if yaw == 0.0 else ""])
+			cells.append([await _head_shot(cam, rig, yaw, 2.5), t + (", old" if old else "") if yaw == 0.0 else ""])
 		rig.queue_free()
 		i += 1
 	await _grid("faces", cells, 12)
@@ -153,7 +153,7 @@ func _moods(stage: Node3D, cam: Camera3D) -> void:
 			for k in 14:
 				await process_frame
 				OS.delay_msec(35)
-			cells.append([await _head_shot(cam, rig, 12.0, 1.45, Vector2i(230, 290)), String(m)])
+			cells.append([await _head_shot(cam, rig, 12.0, 2.5, Vector2i(230, 290)), String(m)])
 		rig.queue_free()
 	await _grid("moods", cells, MOODS.size())
 	cells.clear()
@@ -167,7 +167,7 @@ func _moods(stage: Node3D, cam: Camera3D) -> void:
 			OS.delay_msec(70)
 			await process_frame
 			rig.glance((rig.bones[&"head"] as Node3D).global_position + Vector3(sin(i * 0.5) * 1.6, 0.1, 2.0), 1.0)
-			cells.append([await _head_shot(cam, rig, 12.0, 1.45, Vector2i(230, 290)), "speech"])
+			cells.append([await _head_shot(cam, rig, 12.0, 2.5, Vector2i(230, 290)), "speech"])
 		rig.queue_free()
 	await _grid("speech", cells, MOODS.size())
 
@@ -177,12 +177,12 @@ func _bodies(stage: Node3D, cam: Camera3D) -> void:
 	cam.fov = 30.0
 	for row in 4:
 		var rigs: Array = []
-		for i in 11:
+		for i in 10:
 			var rig := _person({person_seed = 7000 + row * 211 + i * 17, sex = &"m" if (i + row) % 2 == 0 else &"f", culture = FOLKS[(row * 3 + i) % 10],
 				role = [&"commoner", &"farmer", &"smith", &"innkeeper", &"beggar", &"merchant", &"scholar", &"commoner", &"noble", &"guard", &"commoner"][i],
 				wealth = &"noble" if i == 8 else &"common", age_band = [&"adult", &"adult", &"adult", &"adult", &"adult", &"adult", &"elder", &"child", &"adult", &"adult", &"elder" if row % 2 == 0 else &"child"][i]})
 			stage.add_child(rig)
-			rig.position = Vector3(-3.9 + i * 0.78, 0, 0)
+			rig.position = Vector3(-3.4 + i * 0.76, 0, 0)
 			rigs.append(rig)
 		for k in 30:
 			for j in rigs.size():
@@ -192,7 +192,7 @@ func _bodies(stage: Node3D, cam: Camera3D) -> void:
 		for k in 8:
 			await process_frame
 		var im: Image = await _shot()
-		cells.append([im.get_region(Rect2i(0, 150, 1920, 800)), "bodies, row %d: commoner, farmer, smith, innkeeper, beggar, merchant, scholar, child, noble, guard" % (row + 1)])
+		cells.append([im.get_region(Rect2i(0, 270, 1920, 590)), "bodies, row %d: commoner, farmer, smith, innkeeper, beggar, merchant, scholar, child, noble, guard" % (row + 1)])
 		for r: Node in rigs:
 			r.queue_free()
 		await process_frame
@@ -215,7 +215,7 @@ func _cultures(stage: Node3D, cam: Camera3D) -> void:
 				p.merge({person_seed = 900 + f * 331 + x * 29, culture = FOLKS[f], sex = &"m" if i == 0 else &"f"})
 				var rig := _person(p)
 				stage.add_child(rig)
-				rig.position = Vector3(-4.6 + x * 0.835, 0, 0)
+				rig.position = Vector3(-4.18 + x * 0.76, 0, 0)
 				rig.rotation.y = -0.25 + 0.05 * (x - 5)
 				rigs.append(rig)
 				x += 1
@@ -223,11 +223,11 @@ func _cultures(stage: Node3D, cam: Camera3D) -> void:
 			for j in rigs.size():
 				_stand(rigs[j], -1.0)
 			await process_frame
-		cam.look_at_from_position(Vector3(0, 1.25, 8.9), Vector3(0, 0.98, 0))
+		cam.look_at_from_position(Vector3(0, 1.25, 10.0), Vector3(0, 0.98, 0))
 		for k in 8:
 			await process_frame
 		var im: Image = await _shot()
-		cells.append([im.get_region(Rect2i(0, 130, 1920, 800)), FOLKS[f] + ": poor, common, rich, ruler (man, woman); priest, soldier, merchant, beggar"])
+		cells.append([im.get_region(Rect2i(0, 270, 1920, 550)), FOLKS[f] + ": poor, common, rich, ruler (man, woman); priest, soldier, merchant, beggar"])
 		for r: Node in rigs:
 			r.queue_free()
 		await process_frame
@@ -256,11 +256,13 @@ func _crowd(stage: Node3D, cam: Camera3D) -> void:
 				walkers.append(rig)
 			rig.set_mood([&"rest", &"pleased", &"joy", &"rest", &"sly", &"rest", &"curious"][i % 7])
 			rigs.append(rig)
+		var stalls := _stalls(folk)
+		stage.add_child(stalls)
 		for k in 50:
 			for j in rigs.size():
 				_stand(rigs[j], 30.0 + j * 7.3 + k * DT, 1.2 if rigs[j] in walkers else 0.0)
 			await process_frame
-		for v: Array in [[Vector3(0.5, 2.6, 9.5), Vector3(0, 0.8, -2.5), 45.0, "from 10 m"], [Vector3(1.4, 1.55, 3.4), Vector3(-0.6, 1.2, -1.5), 50.0, "from among them"]]:
+		for v: Array in [[Vector3(0.5, 2.3, 7.0), Vector3(0, 0.75, -2.5), 40.0, "from 10 m"], [Vector3(-0.4, 1.6, 1.6), Vector3(0.4, 1.25, -3.0), 55.0, "from among them"]]:
 			cam.fov = v[2]
 			cam.look_at_from_position(v[0], v[1])
 			for k in 40:
@@ -268,10 +270,40 @@ func _crowd(stage: Node3D, cam: Camera3D) -> void:
 					_stand(rigs[j], 31.0 + j * 7.3 + k * DT, 1.2 if rigs[j] in walkers else 0.0)
 				await process_frame
 			cells.append([await _shot(), folk + ", " + String(v[3])])
+		stalls.queue_free()
 		for r: Node in rigs:
 			r.queue_free()
 		await process_frame
 	await _grid("crowd", cells, 2)
+
+
+## Boards on trestles under an awning, with wares: plain boxes, only so that a market has something to stand round.
+func _stalls(folk: String) -> Node3D:
+	var out := Node3D.new()
+	var h := folk.length()
+	for i in 3:
+		var st := Node3D.new()
+		st.position = Vector3(-4.4 + i * 4.2, 0, -7.4 + (i % 2) * 0.5)
+		out.add_child(st)
+		var parts: Array = [[Vector3(0, 0.82, 0), Vector3(2.4, 0.06, 0.8), Color(0.42, 0.3, 0.2)]]
+		for sx: float in [-1.15, 1.15]:
+			for sz: float in [-0.7, 0.4]:
+				parts.append([Vector3(sx, 1.1, sz), Vector3(0.07, 2.2, 0.07), Color(0.34, 0.24, 0.16)])
+		for q in 8:
+			parts.append([Vector3(-1.15 + q * 0.328, 2.22, -0.1), Vector3(0.33, 0.04, 1.5), [Color(0.62, 0.2, 0.16), Color(0.16, 0.42, 0.42), Color(0.3, 0.42, 0.2)][(i + h) % 3] if q % 2 == 0 else Color(0.82, 0.78, 0.66)])
+			parts.append([Vector3(-1.0 + q * 0.28, 0.93, 0.08 * (q % 3) - 0.1), Vector3(0.2, 0.16, 0.3), [Color(0.75, 0.55, 0.25), Color(0.6, 0.2, 0.15), Color(0.35, 0.5, 0.2)][(q + i) % 3]])
+		for p: Array in parts:
+			var mi := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = p[1]
+			var mt := StandardMaterial3D.new()
+			mt.albedo_color = p[2]
+			mt.roughness = 0.95
+			bm.material = mt
+			mi.mesh = bm
+			mi.position = p[0]
+			st.add_child(mi)
+	return out
 
 
 func _walk(stage: Node3D, cam: Camera3D) -> void:

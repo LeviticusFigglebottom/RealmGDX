@@ -126,6 +126,14 @@ func _run() -> void:
 			for p: Dictionary in HeroLook.presets():
 				if o.who == "" or String(p.id) in String(o.who).split(","):
 					ds.append([p.id, HeroLook.rig_desc(p.appearance, HeroLook.DRESSES[0])])
+		"hats":                            # every hat of the peoples on the same few heads
+			var hats: Array = String(o.who).split(",") if o.who != "" else FigureGarb.OPEN + FigureGarb.CLOSE + FigureGarb.RIM.keys()
+			for i in hats.size():
+				if String(hats[i]) == "":
+					continue
+				var look := NpcAssembler.look_for({person_seed = 40 + i % 7, sex = &"m" if i % 2 == 0 else &"f", role = &"commoner", age_band = &"adult"}, {culture = StringName(CultureDress.people_cultures()[i % 10])})
+				look.face[&"sculpt"] = {"hat": hats[i], "hair_style": ["long", "short", "curls", "tied", "braids"][i % 5]}
+				ds.append([hats[i], NpcAssembler.build_rig_desc(look)])
 		"people":                          # anybody of test_body_rules' cast, by the name it prints
 			for e: Array in (load("res://rig/figure/tests/test_body_rules.gd") as GDScript).call(&"people"):
 				if String(e[0]).replace(" ", "_") in String(o.who).split(","):

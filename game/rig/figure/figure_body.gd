@@ -542,10 +542,11 @@ func _overs() -> void:
 			if s.over == "fur_cloak":
 				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
 				if s.collar == "open":
-					o.box(TORSO, -1, Vector3(0, tt + 0.2, 2.3), Vector3(0.45, 1.2, 2.0), 0.0, {mode = FigureOps.CUT})       # open at the throat by two fingers
+					for cut: int in [g, m(&"fur")]:
+						o.box(TORSO, -1, Vector3(0, tt + 0.2, 2.3), Vector3(0.36, 1.2, 2.0), 0.0, {mode = FigureOps.CUT, only = cut})       # open at the throat by two fingers
 				# the fur is a solid roll: hollow it where the neck is, or it fills the throat under the skin and its own
 				# inside, the collar's, can be neither seen nor measured (test_cover, fjordfolk)
-				o.loft(TORSO, m(&"fur"), 0, 2, [[tt - 0.6, 0, -0.2, neck() - 0.2, neck() - 0.32], [tt + 1.4, 0, -0.2, neck() - 0.05, neck() - 0.05]], {mode = FigureOps.CUT, only = m(&"fur")})
+				o.loft(TORSO, m(&"fur"), 0, 2, [[tt - 0.6, 0, -0.2, neck() - 0.2, neck() - 0.31], [tt + 1.4, 0, -0.2, neck() - 0.05, neck() - 0.07]], {mode = FigureOps.CUT, only = m(&"fur")})
 			_stud(m(&"metal"), -1.5, tt - 1.5, 0.5, 0.5)
 		"mantle":
 			band(g, 1.5, 1, 0.42, {pat = FigureOps.ROWS, pf = 1.1, ps = 0.3, pd = 0.05})
@@ -566,7 +567,9 @@ func _overs() -> void:
 			o.loft(TORSO, m(&"linen"), 0, 3, [[tt - 1.45, 0, 0.0, half - 1.0, 2.85], [tt - 0.6, 0, -0.15, 3.0, 2.1], [tt + 0.05, 0, -0.2, neck() + 0.28, neck() + 0.26]], {shade = -0.1})
 	if has(&"sash"):
 		o.loft(HIPS, m(&"sash"), 0, 3, [[ty + 0.7, 0, 0, 3.75 * kw, 2.5], [ty + 2.5, 0, 0, 3.6 * kw, 2.45]], {mode = FigureOps.SHELL, thick = 0.4, pat = FigureOps.ROWS, pf = 1.3, ps = 0.5})
-		o.tube(SKIRT, m(&"sash"), [[2.4, ty + 1.0, 2.6, 0.45], [2.6, ty - 0.8, 2.75, 0.5], [2.7, knee + 0.2, 2.7, 0.42]], {shade = 0.1, fz = 0.5})
+		# its two ends lie on the skirt: a stick of their own stood off the cloth at every stride
+		for e: Array in [[1.95, 0.42, knee + 0.2, 0.05], [2.45, 0.34, knee + 1.4, 0.2]]:
+			o.box(SKIRT, m(&"sash"), Vector3(e[0], (ty + 1.2 + float(e[2])) * 0.5, 4.0), Vector3(e[1], (ty + 1.2 - float(e[2])) * 0.5, 3.6), 0.0, {mode = FigureOps.SHELL, thick = 0.26, shade = e[3]})
 
 
 ## An apron: bib, skirt and strings.

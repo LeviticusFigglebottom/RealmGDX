@@ -226,7 +226,7 @@ func _eye(s: int, c: Vector3) -> void:
 		var edge: Callable = edge_up if top else edge_lo
 		var far := 0.90 if top else -0.88
 		# [share of the way from the edge to the rim, height over the ball, tone, share of the bone]
-		var prof: Array = [[0.0, -0.03, 2.2, 1.0], [0.0, 0.05, 1.5, 1.0], [0.1, 0.085, 0.75, 1.0], [0.45, 0.09, 0.62, 0.8], [0.66, 0.05, 1.5 if hood < 0.3 else 1.15, 0.4], [0.82, 0.035, 1.05, 0.12], [1.0, -0.14, 1.1, 0.0]]
+		var prof: Array = [[0.0, -0.03, 2.2, 1.0], [0.0, 0.05, 1.5, 1.0], [0.1, 0.09, 0.75, 1.0], [0.45, 0.13, 0.62, 0.85], [0.66, 0.13, 1.5 if hood < 0.3 else 1.15, 0.5], [0.82, 0.09, 1.05, 0.15], [1.0, -0.14, 1.1, 0.0]]
 		if not top:
 			prof = [[0.0, -0.03, 1.6, 1.0], [0.0, 0.045, 0.85, 1.0], [0.14, 0.075, 0.6, 1.0], [0.5, 0.06 + bag * 0.05, 0.9 + bag * 0.25, 0.6], [0.72, 0.03 + bag * 0.02, 1.05 + bag * 0.7, 0.2], [1.0, -0.14, 1.1, 0.0]]
 		var grid: Array = []
@@ -330,7 +330,16 @@ func _brows() -> void:
 			var wide := th * (0.62 + 0.5 * smoothstep(0.0, 0.25, t)) * (1.0 - 0.72 * smoothstep(0.55, 1.0, t))
 			for e: float in [1.0, 0.0, -1.0]:
 				pts.append(Vector2(s * lerpf(x0, x1, t), y + e * wide))
+		# the forehead under a brow is hills of its own, and the brow slides over them: it rides on the highest near it
 		var zs := _front(pts, 0.0)
+		for off: Vector2 in [Vector2(-0.14, 0), Vector2(0.14, 0), Vector2(0, 0.16), Vector2(0, -0.16)]:
+			var by := PackedVector2Array()
+			for q in pts:
+				by.append(q + off)
+			var there := _front(by, 0.0)
+			for i in zs.size():
+				if zs[i] != 0.0 and there[i] - zs[i] < 0.4:
+					zs[i] = maxf(zs[i], there[i])
 		var grid: Array = []
 		for i in SEG + 1:
 			var t := float(i) / SEG
@@ -341,7 +350,7 @@ func _brows() -> void:
 				# drawn in tufts: each length of it a little lighter or darker than the next, its lower edge in shade
 				var tn: float = [0.0, 0.5, 1.4][e] + (0.35 if i % 2 == 0 else -0.1)
 				var fade := 0.45 if (i == 0 and not joined) or i == SEG else 0.0
-				row.append(_pt(Vector3(q.x, q.y, z + (0.03 if e != 1 else 0.05 + th * 0.45)), Vector3(s * lerpf(0.15, 0.9, t), [0.55, 0.12, -0.25][e], 1.0),
+				row.append(_pt(Vector3(q.x, q.y, z + (0.035 if e != 1 else 0.07 + th * 0.45)), Vector3(s * lerpf(0.15, 0.9, t), [0.55, 0.12, -0.25][e], 1.0),
 					_tone(&"brow", tn).lerp(_tone(&"skin", 1.0), fade), 0.0, on))
 			grid.append(row)
 		_sheet(grid)
