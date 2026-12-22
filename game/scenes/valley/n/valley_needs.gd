@@ -54,8 +54,8 @@ const SICK_LINES: Array[String] = [
 const L := {
 	"prompt_well": "Drink from the well",
 	"prompt_river": "Drink from the river (the water is not clean)",
-	"prompt_hatch": "The Flagon's serving hatch",
-	"prompt_healer": "Matron Edyth, the healer",
+	"prompt_hatch": "Order at the Flagon's serving hatch",
+	"prompt_healer": "Ask Matron Edyth, the healer, for a remedy",
 	"drank_well": "You draw a bucket and drink. Cold and clean.",
 	"drank_river": "You cup the river water and drink. It tastes of mud.",
 	"hatch_title": "The Sunken Flagon",

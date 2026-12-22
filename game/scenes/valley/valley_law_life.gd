@@ -144,7 +144,7 @@ func interact_candidates(lv: Node, pos: Vector3, _fwd: Vector3) -> Array:
 func interact_prompt(lv: Node, t: Dictionary) -> String:
 	match String(t.get("what", "")):
 		"cell":
-			return "[E] The lock-up door"
+			return "[E] Call the guard at the lock-up door"   # lane N cards (review item 30): say what E does
 		"court":
 			return "[E] Go before the assize"
 		"fence":
@@ -427,6 +427,8 @@ func on_valley_tick(lv: Node, dt: float) -> void:
 	var slot := int(lv.get(&"local_slot"))
 	_t += dt
 	lw.raise_hue(slot)
+	if lv.has_method(&"set_hands_stowed"):
+		lv.call(&"set_hands_stowed", &"lockup", lw.serving(slot))   # lane N cards (review item 29): no sword in the cell
 	if lw.serving(slot):
 		var a: Variant = lv.get(&"player_actor")
 		var pl := places(lv)
