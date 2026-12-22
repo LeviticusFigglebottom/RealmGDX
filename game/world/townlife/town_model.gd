@@ -391,7 +391,8 @@ static func fill(t: String, v: Dictionary) -> String:
 
 ## The acts on offer to a player at `biz`: [{act, role}] with role acts | thief | lord | friend. `ctx`: {open (bool),
 ## friend (int), rank (int), day (int), done {act: day}}. An act already done today (once_per_day) or one that
-## needs the door open while it is shut is listed with `enabled` false and a `why`.
+## needs the door open while it is shut is listed with `enabled` false and a `why`. An act with `crises` [..] is offered
+## only while one of those crises is on (ctx.crises: the town's crises today), and not listed otherwise.
 static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 	var k := TownCatalog.kind(String(biz.get("kind", "")))
 	var out: Array = []
@@ -410,6 +411,8 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			continue
 		if role == "friend" and int(ctx.get("friend", 0)) < int(a.get("min_friend", int((TownCatalog.top().get("friend", {}) as Dictionary).get("favour_at", 50)))):
 			continue
+		if a.get("crises", null) is Array and not _any_in(a["crises"] as Array, ctx.get("crises", []) as Array):
+			continue
 		var why := ""
 		if bool(a.get("open_only", role != "thief")) and not bool(ctx.get("open", true)):
 			why = "shut"
@@ -419,6 +422,13 @@ static func acts_for(biz: Dictionary, ctx: Dictionary) -> Array:
 			why = "short"
 		out.append({"act": a, "role": role, "enabled": why == "", "why": why})
 	return out
+
+
+static func _any_in(want: Array, have: Array) -> bool:
+	for w: Variant in want:
+		if String(w) in have:
+			return true
+	return false
 
 
 static func act_by_id(biz: Dictionary, aid: String) -> Dictionary:

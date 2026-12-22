@@ -1,6 +1,7 @@
 {
  "id": "market_hall",
- "doc": "The covered market: stalls under one roof, the town's weights and measures on a chain, a clerk of the market and a crier. Sells every market good in bulk at the town's price and buys them all back. On market days it roars; the crier calls auctions at noon.",
+ "doc": "The covered market: stalls under one roof, the town's weights and measures on a chain, a clerk of the market and a crier. Sells every market good in bulk at the town's price and buys them all back. On market days it roars; the crier calls auctions at noon, where you can bid against a rival, put in a sealed bid for a forfeited pledge, or agree a forward price on grain (from the old Market Auctions rules).",
+ "from": "Bidding against a rival at the hammer, sealed bids for forfeited pledges and a forward price on grain, from the old Market Auctions rules.",
  "types": ["market_hall", "covered_bazaar", "exchange", "caravanserai"],
  "frontage": true,
  "districts": ["market"],
@@ -74,6 +75,42 @@
    "once_per_day": true,
    "effects": [{"coin": 7}, {"friend": 2}, {"tire": 60.0}, {"rumour": true}],
    "text": "Sack, stall, sack, stall. The clerk pays seven copper and the porters tell you which merchant is cheating whom."
+  },
+  {
+   "id": "bid_rival",
+   "label": "Bid against the draper for the estate lot (45 copper held)",
+   "hint": "An estate's silver plate goes under the hammer and a rich draper wants it too. The clerk holds your forty-five copper. Win, and it is yours with the clerk's premium kept; lose, and you get your money back less the premium, and the draper remembers your face.",
+   "cost": 45,
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 20, "busy_bp": -1000,
+    "win": [{"good": ["luxury", 1]}, {"keep": "auction_ticket"}, {"fame": 2}],
+    "lose": [{"coin": 42}, {"rumour": true}],
+    "win_text": "The draper shakes his head at the last call. \"Sold, to the stranger.\" The plate is wrapped in straw and handed down to you.",
+    "lose_text": "The draper nods once more than you can. The clerk hands back your money, three copper short for the premium, and the draper tips his hat at you."}
+  },
+  {
+   "id": "sealed_bid",
+   "label": "Put in a sealed bid for a forfeited pledge (12 copper)",
+   "hint": "Pledges that were never redeemed are sold by sealed bid at the clerk's table. Nobody knows the other bids until the seals are broken. The highest takes it; the others get their coin back, less two copper for the wax.",
+   "cost": 12,
+   "once_per_day": true,
+   "chance": {"p": 0.4, "friend_bp": 10,
+    "win": [{"keep": "forfeit_pledge"}, {"coin": 6}, {"friend": 1}],
+    "lose": [{"coin": 10}],
+    "win_text": "The seals are broken in a row. Yours is the highest by a copper. The pledge is a good silver buckle, and the clerk counts out your change from the bid.",
+    "lose_text": "A cooper outbid you by three copper. The clerk returns your coin, less two copper for the wax."}
+  },
+  {
+   "id": "grain_forward",
+   "label": "Agree a price today for grain at the next market (18 copper down)",
+   "hint": "A carter will bring grain next week at today's price. If the roads are bad or the harvest thin, grain is dear by then and you are ahead; if the carts come in full, you have paid over the odds.",
+   "cost": 18,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 0,
+    "win": [{"good": ["grain", 2]}, {"fame": 1}],
+    "lose": [{"good": ["grain", 1]}],
+    "win_text": "The carts came late and thin. Grain is dear in the hall, and you have two sacks at last week's price.",
+    "lose_text": "Every cart in the valley came in at once. Your one sack would have cost half as much today."}
   }
  ],
  "thief": {

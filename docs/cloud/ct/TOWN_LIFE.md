@@ -45,6 +45,7 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
  "stock": [{"id", "words", "price", "qty": [lo, hi], "use": {effect key: value, ...}}],
  "buys": [market good ids], "buy_bp": 9000,  what the keeper buys from you, at buy_bp of the market's price
  "till": [poor, common, well_off, rich],   the keeper's coin
+ "from": "...",                           optional: which old realm-house simulation's rules an act or row came from (words, not read by code)
  "acts": [act, act, ...],                 at least two, each fun by itself
  "thief": act, "lord": act (rank_min), "friend": act (min_friend),
  "wealth": [4 rows: {"price_bp", "stock_bp", "add": [stock rows], "drop": [row ids]}],
@@ -54,7 +55,8 @@ acts, the thief's act, the lord's act (rank 3+ in the home realm), the friend's 
 ```
 
 An act: `{"id", "label", "hint", "cost" (copper, paid first), "once_per_day", "open_only" (default true except the
-thief's), "effects": [..]}` or with `"chance": {"p", "friend_bp" (per friendship point), "busy_bp" (at busy hours),
+thief's), "crises" (optional [crisis ids]: the act is offered only while one of them is on in the town, e.g. a watch on
+the plague cordon; lint C09 checks the ids), "effects": [..]}` or with `"chance": {"p", "friend_bp" (per friendship point), "busy_bp" (at busy hours),
 "win": [..], "lose": [..], "win_text", "lose_text"}`, or `"handler": "<part>"` (a part's code does it: arena, bank,
 own). Effects are one-key objects:
 

@@ -83,8 +83,8 @@ static func kinds_for_type(t: String) -> Array[String]:
 ## C01 a kind file's id differs from its name, or a kinds_order id has no file; C02 a required key is missing;
 ## C03 a stock row is malformed (id, words, price > 0, qty [lo, hi] lo <= hi); C04 an effect key is unknown;
 ## C05 an act is malformed (id, label, chance p in 0..1, win and lose lists); C06 hours out of 0..24;
-## C07 a duplicate stock or act id in one kind; C08 a wealth table is not four rows; C09 a crisis id is not in
-## crisis_order; C10 fewer than two fun acts; C13 a law deed that is not a deed kind (PeopleEnums.DEED_KINDS), or a
+## C07 a duplicate stock or act id in one kind; C08 a wealth table is not four rows; C09 a crisis id (a kind's or an
+## act's `crises`) is not in crisis_order; C10 fewer than two fun acts; C13 a law deed that is not a deed kind (PeopleEnums.DEED_KINDS), or a
 ## standing deed that is neither a deed kind nor a FactionLedger.DEED_ALIASES key.
 static func validate(top_doc: Dictionary = {}, kind_docs: Dictionary = {}) -> Array[String]:
 	if top_doc.is_empty():
@@ -127,6 +127,9 @@ static func validate(top_doc: Dictionary = {}, kind_docs: Dictionary = {}) -> Ar
 				all_acts.append(k[role])
 		for a_v: Variant in all_acts:
 			out.append_array(_check_act(id, a_v))
+			for c_v: Variant in (((a_v as Dictionary).get("crises", []) as Array) if a_v is Dictionary and (a_v as Dictionary).get("crises", null) is Array else []):
+				if not (String(c_v) in crises):
+					out.append("C09 %s: act %s crisis %s not in crisis_order" % [id, String((a_v as Dictionary).get("id", "")), String(c_v)])
 			var aid := String((a_v as Dictionary).get("id", "")) if a_v is Dictionary else ""
 			if seen.has("a:" + aid):
 				out.append("C07 %s: act %s twice" % [id, aid])

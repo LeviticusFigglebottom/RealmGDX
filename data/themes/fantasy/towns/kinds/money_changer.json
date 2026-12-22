@@ -1,6 +1,7 @@
 {
  "id": "money_changer",
- "doc": "A bench and a pair of scales where the road's coin meets the town's. Buy and sell silver marks at a rate that differs from town to town and day to day (carry marks from a cheap town to a dear one), keep a little luxury as a hedge, and play the weighing game: spot the clipped coin. The marks page and the weighing game are the code part `bank` (game/world/townlife/parts/town_bank.gd), with tunables and words in the `bank` object below.",
+ "doc": "A bench and a pair of scales where the road's coin meets the town's. Buy and sell silver marks at a rate that differs from town to town and day to day (carry marks from a cheap town to a dear one), keep a little luxury as a hedge, play the weighing game (spot the clipped coin), have your purse assayed, try to pass a clipped coin, or wager on the trial of the pyx. Assaying, clipped coin and the trial of the pyx from the old Royal Mint rules. The marks page and the weighing game are the code part `bank` (game/world/townlife/parts/town_bank.gd), with tunables and words in the `bank` object below.",
+ "from": "Assaying on the touchstone, the risk of passing clipped coin and the trial of the pyx, from the old Royal Mint rules.",
  "types": ["exchange", "covered_bazaar"],
  "frontage": true,
  "districts": ["market", "noble"],
@@ -28,7 +29,8 @@
  "hours": {"open": 8, "close": 17},
  "stock": [
   {"id": "plate_cup", "words": "a small plate cup (a hedge you can carry)", "price": 55, "qty": [1, 4], "use": {"good": ["luxury", 1]}},
-  {"id": "touchstone", "words": "a pocket touchstone", "price": 12, "qty": [1, 3], "use": {"keep": "touchstone"}}
+  {"id": "touchstone", "words": "a pocket touchstone", "price": 12, "qty": [1, 3], "use": {"keep": "touchstone"}},
+  {"id": "coin_balance", "words": "a coin balance in a wooden case, to weigh what you are paid", "price": 18, "qty": [1, 3], "use": {"keep": "coin_balance"}}
  ],
  "buys": ["luxury"],
  "buy_bp": 9300,
@@ -60,6 +62,41 @@
    "once_per_day": true,
    "effects": [{"rumour": true}, {"friend": 1}],
    "text": "\"Up the road they pay more for marks. Down the river, less. Don't tell them I told you.\""
+  },
+  {
+   "id": "assay_purse",
+   "label": "Have your purse assayed on the touchstone (3 copper)",
+   "hint": "The assayer streaks each coin on the black stone and weighs the doubtful ones. A full-weight old piece is worth more than its face; a clipped one is worth less, and it is cut in half before you get it back.",
+   "cost": 3,
+   "once_per_day": true,
+   "chance": {"p": 0.5, "friend_bp": 20,
+    "win": [{"coin": 12}, {"friend": 2}, {"keep": "assay_slip"}],
+    "lose": [{"coin": -6}, {"keep": "cut_coin"}],
+    "win_text": "A heavy coin of the old king's striking, full weight and good silver. The changer buys it from you above its face and writes you an assay slip.",
+    "lose_text": "Two of your coins have been clipped at the rim. The assayer cuts them through with shears and hands back the halves as scrap."}
+  },
+  {
+   "id": "pass_clipped",
+   "label": "Pass a clipped coin across the bench at full weight",
+   "hint": "A shaved coin spends like a whole one if nobody weighs it. A busy bench weighs less carefully. Caught, and it goes in the town's book as a cheat.",
+   "once_per_day": true,
+   "chance": {"p": 0.45, "friend_bp": 10, "busy_bp": 1500,
+    "win": [{"coin": 9}],
+    "lose": [{"coin": -10}, {"friend": -20}, {"fame": -3}, {"law": "Lie"}],
+    "win_text": "The changer glances at it, drops it in the tray and counts out your change. Nobody weighs it.",
+    "lose_text": "The coin goes on the pan and the pan does not lie. \"Ten copper fine for the bench, and your name to the watch.\""}
+  },
+  {
+   "id": "pyx_wager",
+   "label": "Lay a wager on the trial of the pyx (10 copper)",
+   "hint": "Once a year sample coins from the mint's sealed chest are melted and weighed against the standard. Back the mint to pass and win if it does; if the coin proves short, the master of the mint is in trouble and your stake is gone.",
+   "cost": 10,
+   "once_per_day": true,
+   "chance": {"p": 0.6, "friend_bp": 0,
+    "win": [{"coin": 16}, {"friend": 1}],
+    "lose": [{"rumour": true}, {"fame": 1}],
+    "win_text": "Word comes back from the trial: the coin is within the remedy, a hair under the standard and no more. The changer pays out.",
+    "lose_text": "The trial finds the coin short. The master of the mint is called before the exchequer, and the whole bench talks of nothing else."}
   }
  ],
  "thief": {
