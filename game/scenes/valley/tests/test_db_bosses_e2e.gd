@@ -89,7 +89,7 @@ func _run() -> void:
 		var from: Array = (c.def.weakness as Dictionary).get("from", [])
 		print("     slot %d: %s (%s) %s level %d/%d, learnt from %s, endings %s" % [s, String(c.name), String(c.id), String(site.plan.kind), int(c.level),
 			(site.plan.levels as Array).size(), str(from), str((c.def.endings as Array).map(func(x: Dictionary) -> String: return String(x.id)))])
-		var learn_here := from.has("book") or from.has("survivor")
+		var learn_here := from.has("record") or from.has("survivor")
 		var score := (10 if learn_here else 0) + (4 if (c.def.phases as Array).size() == 3 else 0) - int(c.level) * 3
 		if learn_here and (fight_e.is_empty() or score > int(fight_e._score)):
 			fight_e = e.duplicate()
@@ -107,7 +107,7 @@ func _run() -> void:
 		for en: Dictionary in c2.def.endings:
 			var fine := String(en.result) != "sealed" and String(en.kind) not in ["spare", "leave"] and int(en.get("cost_cp", 0)) <= maxi(0, coin)
 			var from2: Array = (c2.def.weakness as Dictionary).get("from", [])
-			if bool(en.get("needs_known", false)) and not (from2.has("book") or from2.has("survivor")):
+			if bool(en.get("needs_known", false)) and not (from2.has("record") or from2.has("survivor")):
 				fine = false
 			if fine and (end_e.is_empty() or int(c2.level) < int((end_e._card as Dictionary).level)):
 				end_e = e.duplicate()
@@ -242,7 +242,7 @@ func _live(slot: int) -> DbBossLive:
 
 
 func _learn(slot: int, live: DbBossLive) -> String:
-	for pid: String in ["book", "survivor"]:
+	for pid: String in ["record", "survivor"]:
 		var at: Dictionary = live.use_points()
 		if not at.has(pid):
 			continue

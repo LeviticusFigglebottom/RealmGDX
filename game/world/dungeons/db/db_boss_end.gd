@@ -28,21 +28,21 @@ static func tick(session: Object) -> int:
 ## The coin in `slot`'s one purse (ValleySurfaces), -1 when there is none.
 static func purse(session: Object, slot: int) -> int:
 	var surf: Variant = session.get(&"surfaces") if session != null else null
-	if surf == null or not (surf as Object).has_method(&"coin_of") or not bool((surf as Object).call(&"has_player", slot)):
+	if surf == null or not (surf as Object).has_method(&"coin_of") or not bool((surf as Object).call(&"has_player", slot)):   # theme-lint: ok (ValleySurfaces / session API names)
 		return -1
-	var p: Variant = session.get(&"purse")
+	var p: Variant = session.get(&"purse")   # theme-lint: ok (ValleySurfaces / session API names)
 	if p != null and (p as Object).has_method(&"reconcile"):
 		(p as Object).call(&"reconcile", slot)
-	return int((surf as Object).call(&"coin_of", slot))
+	return int((surf as Object).call(&"coin_of", slot))   # theme-lint: ok (ValleySurfaces / session API names)
 
 
 static func _move_coin(session: Object, slot: int, delta: int) -> void:
 	if delta == 0:
 		return
 	var surf: Variant = session.get(&"surfaces")
-	if surf != null and (surf as Object).has_method(&"credit_coin"):
-		(surf as Object).call(&"credit_coin", slot, delta)
-	var p: Variant = session.get(&"purse")
+	if surf != null and (surf as Object).has_method(&"credit_coin"):   # theme-lint: ok (ValleySurfaces / session API names)
+		(surf as Object).call(&"credit_coin", slot, delta)   # theme-lint: ok (ValleySurfaces / session API names)
+	var p: Variant = session.get(&"purse")   # theme-lint: ok (ValleySurfaces / session API names)
 	if p != null and (p as Object).has_method(&"reconcile"):
 		(p as Object).call(&"reconcile", slot)
 

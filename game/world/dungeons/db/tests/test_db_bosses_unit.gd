@@ -99,7 +99,7 @@ func _initialize() -> void:
 		"from_phase_never_comes": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[2].endings[1]["from_phase"] = 7,
 		"phase_1_threshold": func(d: Dictionary, _t: Dictionary) -> void: d.bosses[0].phases[1]["at"] = 1.5,
 		"text_no_tell": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.tells as Dictionary).erase("sweep"),
-		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["book"] = "",
+		"text_no_weakness_line": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king.weakness["record"] = "",
 		"named_without_names": func(_d: Dictionary, t: Dictionary) -> void: t.bosses.barrow_king["names"] = [],
 		"text_ending_rest_no_prompt": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.endings.rest as Dictionary).erase("prompt"),
 		"text_cues_count": func(_d: Dictionary, t: Dictionary) -> void: (t.bosses.barrow_king.cues as Array).pop_back(),
@@ -211,7 +211,7 @@ func _initialize() -> void:
 	var save := SiteDungeonSave.new()
 	var sid := String(plan.site_id)
 	var r_nk := DbBossEnd.apply(sess, save, 0, sid, "rest", plan)
-	save.learn_boss(0, sid, "book")
+	save.learn_boss(0, sid, "record")
 	var r_ok := DbBossEnd.apply(sess, save, 0, sid, "rest", plan)
 	var r_again := DbBossEnd.apply(sess, save, 0, sid, "rest", plan)
 	var st := save.site_state(sid)
@@ -231,7 +231,7 @@ func _initialize() -> void:
 	var early := DbBossEnd.apply(sess2, save2, 0, bsid, "spare", bp, {}, 1)
 	sess2.surfaces.coin[0] = 100
 	var paid := DbBossEnd.apply(sess2, save2, 0, bsid, "pay_off", bp)
-	_ok(String(poor.why) == "no_coin" and String(early.why) == "needs_phase" and bool(paid.ok) and int(sess2.surfaces.coin[0]) == 40,
+	_ok(String(poor.why) == "short_funds" and String(early.why) == "needs_phase" and bool(paid.ok) and int(sess2.surfaces.coin[0]) == 40,
 		"BU6 paying off: refused at 20 coin (%s), spare refused before phase 2 (%s), paid at 100 -> %d left" % [String(poor.why), String(early.why), int(sess2.surfaces.coin[0])])
 	# troll: seal, then starve; the trick slays
 	var tp := _plan_for("cave", "goblins", "cave_troll")

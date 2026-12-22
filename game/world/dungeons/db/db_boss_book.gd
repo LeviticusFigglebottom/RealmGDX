@@ -17,7 +17,7 @@ const DATA_REL := "dungeons/db/bosses.json"
 const TEXT_SUB := "dungeons/boss_text.json"
 const SPECIES_REL := "monsters/species.json"
 const KEY := 0x0B055
-const SOURCES := ["rumour", "book", "survivor"]
+const SOURCES := ["rumour", "record", "survivor"]
 const ROOM_ACTIONS := ["adds", "dark", "collapse", "flood", "fire", "ward"]
 const DTYPES := ["", "cut", "crush", "pierce", "heat", "cold", "water", "shock", "sanctity", "arcane"]
 const MIN_BOSSES := 15
@@ -121,7 +121,7 @@ static func card(plan: Dictionary, near: Dictionary = {}, D: Dictionary = {}, T:
 	}
 
 
-## A line of the card's boss: `path` is "intro", "phases/2", "tells/heavy", "weakness/book", "endings/rest/done", ...;
+## A line of the card's boss: `path` is "intro", "phases/2", "tells/heavy", "weakness/record", "endings/rest/done", ...;
 ## falls back to the theme's generic line of the same path. Tokens filled from the card and `extra`.
 static func line(c: Dictionary, path: String, extra: Dictionary = {}, T: Dictionary = {}) -> String:
 	var v: Variant = _walk(c.get("tx", {}), path)
@@ -298,8 +298,8 @@ static func lint(D: Dictionary, T: Dictionary, species: Dictionary = {}, kinds: 
 				errs.append("%s:text_no_weakness_line:%s" % [id, String(s)])
 		if String((tx.get("weakness", {}) as Dictionary).get("known", "")) == "":
 			errs.append("%s:text_no_known_line" % id)
-		if from.has("book") and String(tx.get("what", "")) == "":
-			errs.append("%s:text_book_without_what" % id)
+		if from.has("record") and String(tx.get("what", "")) == "":
+			errs.append("%s:text_record_without_what" % id)
 		if from.has("survivor") and String(tx.get("who", "")) == "":
 			errs.append("%s:text_survivor_without_who" % id)
 		for eid: String in ends:

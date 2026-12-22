@@ -140,7 +140,7 @@ func ending_why(e: Dictionary, known: bool, coin: int) -> String:
 		return "needs_phase"
 	var cost := int(e.get("cost_cp", 0))
 	if cost > 0 and coin < cost:
-		return "no_coin"
+		return "short_funds"
 	return ""
 
 

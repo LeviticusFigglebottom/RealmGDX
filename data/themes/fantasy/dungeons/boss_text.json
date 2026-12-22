@@ -6,7 +6,7 @@
  "generic": {
   "title_unnamed": "the {body} of {place}",
   "known_intro": "You remember what you were told: {known}",
-  "book_prompt": "[E] Read {what}",
+  "record_prompt": "[E] Read {what}",
   "survivor_prompt": "[E] Hear {who} out",
   "anchor_prompt": "[E] Break the {anchor}",
   "anchor_broken": "The {anchor} cracks and goes dark. {left} left.",
@@ -18,7 +18,7 @@
   "already_known": "You know this already.",
   "end_needs_known": "You do not know how. Someone must have known: ask in {near}, or look for what the place left behind.",
   "end_needs_phase": "Not yet. {name} is not ready to listen.",
-  "end_no_coin": "You have not the {cost} it asks.",
+  "end_short_funds": "You have not the {cost} it asks.",
   "end_done": "It is done.",
   "sealed_line": "{name} is still in there, starving in the dark.",
   "sealed_gaunt": "{name} is gaunt and slow with hunger.",
@@ -57,7 +57,7 @@
    "answer": {"heavy": "His ring hand is open now: strike before it falls.", "sweep": "Step in under it; the old oath-ring leaves his left side bare."},
    "cues": [{"sound": "iron_scrape_on_stone", "visual": "frost_creeping_from_feet"}, {"sound": "horn_call_muffled", "visual": "niche_dust_bursts"}, {"sound": "candle_hiss_out", "visual": "eyes_kindle_blue"}],
    "weakness": {
-    "book": "The grave-warden's tally says: \"He was burned once and did not rise for a hundred years. And mark this: when he lifts his blade his ring hand opens, and he is open with it.\"",
+    "record": "The grave-warden's tally says: \"He was burned once and did not rise for a hundred years. And mark this: when he lifts his blade his ring hand opens, and he is open with it.\"",
     "survivor": "\"He let me live to tell it. Fire, he hates fire. And watch his hand, the one with the ring: when it opens, go in.\"",
     "rumour": "",
     "known": "fire hurts him, and when his ring hand opens he is open."
@@ -76,7 +76,7 @@
    "answer": {"heavy": "A crushing blow will shatter what it holds together; strike with weight.", "gaze": "Turn your back; it cannot hold a gaze that will not meet it.", "sweep": "Get behind it while it spreads its hands."},
    "cues": [{"sound": "page_turn_and_whisper", "visual": "breath_frost_in_fist"}, {"sound": "stone_hum_rising", "visual": "ward_stones_pale_fire"}, {"sound": "roof_groan", "visual": "dust_from_ceiling"}],
    "weakness": {
-    "book": "In the margin, in a cramped hand: \"Its bones are old and dry. A hammer undoes it where a blade only scratches. And it is hungry, always, for what it has not read: it would bargain for a book.\"",
+    "record": "In the margin, in a cramped hand: \"Its bones are old and dry. A hammer undoes it where a blade only scratches. And it is hungry, always, for what it has not read: it would bargain for a book.\"",
     "survivor": "",
     "rumour": "",
     "known": "a crushing blow undoes its bones, and it will bargain for knowledge."
@@ -95,7 +95,7 @@
    "answer": {"heavy": "That bad knee buckles when the weight goes back: hit now.", "sweep": "Go in on the bad-knee side, the left; the swing cannot follow."},
    "cues": [{"sound": "boot_scrape", "visual": "weight_shift_back_foot"}, {"sound": "two_finger_whistle", "visual": "side_doors_bang_open"}, {"sound": "lamp_smash_whoomph", "visual": "straw_catching"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "\"I rode with that lot. The captain took a crossbow bolt in the knee two winters back and never says so. When the weight goes on the back foot, that knee gives.\"",
     "rumour": "They say {name} limps when it rains. An old wound in the knee. Hit low and hit when the weight shifts, if you're fool enough to go up there.",
     "known": "the bad knee gives when the weight goes back: strike then."
@@ -117,7 +117,7 @@
    "answer": {"sweep": "She always turns on the left foot first; go right.", "heavy": "She steps in blind on her bad eye side: meet her there."},
    "cues": [{"sound": "chain_rattle_whirl", "visual": "hook_chain_circle"}, {"sound": "sluice_gate_groan", "visual": "water_sheet_across_floor"}, {"sound": "crew_shout", "visual": "hooks_in_lantern_light"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "",
     "rumour": "Sailors say {name} lost an eye to a gaff and won't own it. She always turns the same way first. Watch which, and go the other.",
     "known": "she turns left first and is blind on one side: go right, and in on the blind side."
@@ -136,7 +136,7 @@
    "answer": {"heavy": "Up there his belly is bare; a spear-point or an arrow takes him.", "sweep": "Duck and stab: he cannot see past the spin."},
    "cues": [{"sound": "pot_helm_clang", "visual": "jump_onto_drum"}, {"sound": "war_drum_fast", "visual": "torches_thrown"}, {"sound": "scream_rising", "visual": "helm_thrown_away"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "",
     "rumour": "The goblin chief under {place} likes to jump up and show off. Stick something pointy in him while he's up there. That's how my uncle did it, near enough.",
     "known": "when he jumps up to strike, his belly is bare to a point."
@@ -156,7 +156,7 @@
    "answer": {"heavy": "Fire under it now: it flinches from the heat and drops its guard.", "sweep": "Lure it under the cracked roof: the stones fall on it too."},
    "cues": [{"sound": "deep_grunt_breath", "visual": "fists_raised_high"}, {"sound": "pillar_crack", "visual": "pillar_shudder_dust"}, {"sound": "roof_tremble", "visual": "stones_falling_shadow"}],
    "weakness": {
-    "book": "Scratched into a timber by the miners: \"It hates fire. Brand it and it backs off. The roof by the old pillars is cracked: bring it down on the brute if you dare.\"",
+    "record": "Scratched into a timber by the miners: \"It hates fire. Brand it and it backs off. The roof by the old pillars is cracked: bring it down on the brute if you dare.\"",
     "survivor": "",
     "rumour": "They say the thing under {place} can't abide fire. And that the old roof there would come down on it, if anyone were mad enough to bring it.",
     "known": "fire hurts it, and the cracked roof will fall on it."
@@ -179,7 +179,7 @@
    "answer": {"sweep": "Fire scatters the tails; burn them as they come.", "heavy": "A torch thrust into the knot makes it shrink back."},
    "cues": [{"sound": "squealing_swell", "visual": "rats_from_cracks"}, {"sound": "lantern_tipping", "visual": "lights_snuffed_one_by_one"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "\"Fire. I had a torch and it would not come near me. When the torch went out, it came.\"",
     "rumour": "The rat-catchers say the thing under {place} is many rats grown together, and all rats fear fire. Burn its stores and it'll starve.",
     "known": "fire scatters it, and without its stores it starves."
@@ -199,7 +199,7 @@
    "answer": {"heavy": "Up on her hind legs her chest is bare: strike now.", "sweep": "Go over it or back; she cannot turn while she swings."},
    "cues": [{"sound": "huff_and_jaw_pop", "visual": "rearing_up"}, {"sound": "roar_echo", "visual": "young_from_dark"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "\"She's only angry for the young. When she rears she's all chest and no guard. Or back away slow and leave her be: she won't follow past the mouth.\"",
     "rumour": "",
     "known": "when she rears her chest is bare; and she will let you go if you leave her be."
@@ -219,7 +219,7 @@
    "answer": {"sweep": "It strikes slow in the cold; a frost spell freezes the coil.", "heavy": "Cold makes it sluggish: strike with frost as it rises."},
    "cues": [{"sound": "water_rushing_back", "visual": "body_curve_drawn"}, {"sound": "wall_crack_water", "visual": "water_rising"}, {"sound": "hiss_low", "visual": "coil_tightening"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "",
     "rumour": "Fishermen say the thing in {place} goes slow in the cold. They wait for frost before they pass it.",
     "known": "cold slows it."
@@ -238,7 +238,7 @@
    "answer": {"gaze": "Turn your back to her and wait out the song.", "sweep": "Lightning stops her heart for a moment; strike with the storm."},
    "cues": [{"sound": "low_choir_hum", "visual": "eyes_widen_gold"}, {"sound": "idols_answer", "visual": "ward_shimmer"}, {"sound": "basin_crack_rush", "visual": "sea_flooding_in"}],
    "weakness": {
-    "book": "A temple record: \"The serpent-oracle is undone by the storm. When the sky-fire struck the temple she lay still for a night. She takes offerings: gold laid on the altar buys her silence.\"",
+    "record": "A temple record: \"The serpent-oracle is undone by the storm. When the sky-fire struck the temple she lay still for a night. She takes offerings: gold laid on the altar buys her silence.\"",
     "survivor": "",
     "rumour": "",
     "known": "lightning stops her, and she takes offerings."
@@ -258,7 +258,7 @@
    "answer": {"sweep": "Fire boils it back; and the old sluice would let it out, if you knew where.", "heavy": "Heat it as it towers and it falls apart."},
    "cues": [{"sound": "wave_drawing_back", "visual": "water_pulled_into_shape"}, {"sound": "lamps_drowned_hiss", "visual": "darkness_with_wet_glints"}],
    "weakness": {
-    "book": "The sluice-keeper's book: \"The water in the low hall is held, not trapped. Open the old sluice and it will go out to the river and be glad of it. Until then, fire drives it back.\"",
+    "record": "The sluice-keeper's book: \"The water in the low hall is held, not trapped. Open the old sluice and it will go out to the river and be glad of it. Until then, fire drives it back.\"",
     "survivor": "",
     "rumour": "",
     "known": "fire drives it back, and opening the old sluice would free it."
@@ -278,7 +278,7 @@
    "answer": {"heavy": "Cold cracks it while it glows; and it stands open as it draws back.", "sweep": "Go under the arms while it turns."},
    "cues": [{"sound": "stone_grind", "visual": "cracks_glow"}, {"sound": "vent_roar", "visual": "fire_vents"}, {"sound": "slam_and_rumble", "visual": "roof_dust"}],
    "weakness": {
-    "book": "The makers' rule: \"The warden kneels to the word. Speak it plainly and it will stand aside for ever. Cold cracks its glass; it is open when it draws back to strike.\"",
+    "record": "The makers' rule: \"The warden kneels to the word. Speak it plainly and it will stand aside for ever. Cold cracks its glass; it is open when it draws back to strike.\"",
     "survivor": "",
     "rumour": "",
     "known": "it kneels to the command word; cold cracks it; it is open as it draws back."
@@ -298,7 +298,7 @@
    "answer": {"sweep": "Water and frost dull its scales; strike as it swings.", "heavy": "Cold into its throat as it rears."},
    "cues": [{"sound": "rock_sizzle", "visual": "tail_arc_glow"}, {"sound": "floor_split_roar", "visual": "fire_cracks"}, {"sound": "stone_rain", "visual": "ember_rain"}],
    "weakness": {
-    "book": "\"The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.\"",
+    "record": "\"The fire-worm's scales go dull and soft in water. We drove it off with the cistern once.\"",
     "survivor": "",
     "rumour": "Smiths say you'd need cold, a lot of it, to hurt the thing in {place}. Fire only feeds it.",
     "known": "cold and water soften its scales."
@@ -318,7 +318,7 @@
    "answer": {"heavy": "It shuts its eyes as it lunges: that is your moment.", "gaze": "Back to it until the glow fades."},
    "cues": [{"sound": "dry_rattle", "visual": "crouch_gather"}, {"sound": "rising_whine", "visual": "eyes_kindle_green"}, {"sound": "wall_battering", "visual": "stone_dust"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "\"It shuts its eyes when it lunges. I saw it, and that's why I'm not stone. Don't look at it when the eyes glow.\"",
     "rumour": "",
     "known": "it shuts its eyes as it lunges; never meet them when they glow."
@@ -337,7 +337,7 @@
    "answer": {"gaze": "Turn your back to her and let the glamour pass.", "heavy": "Fire, she fears fire: burn her as she lifts it."},
    "cues": [{"sound": "kettle_bubble", "visual": "cat_eyes"}, {"sound": "one_breath_candles", "visual": "dark_falls"}, {"sound": "mud_suck", "visual": "shapes_from_mud"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "",
     "rumour": "Grandmother said the old woman in {place} fears fire more than anything, and she'll strike a bargain for coin. Never meet her eyes.",
     "known": "she fears fire, and she will take a price."
@@ -356,7 +356,7 @@
    "answer": {"sweep": "Under the left wing there is an old wound, unhealed: go in there as the tail goes round.", "heavy": "The old wound under the wing is open when it rears: strike it."},
    "cues": [{"sound": "coin_slide_and_breath", "visual": "tail_gathered"}, {"sound": "deep_inhale_roar", "visual": "chest_glow_wings_wide"}, {"sound": "smoke_roar", "visual": "smoke_fills_roost"}],
    "weakness": {
-    "book": "A hunter's account: \"I put a spear in it under the left wing, forty years gone. That wound never closed. When it rears, the wound is there.\"",
+    "record": "A hunter's account: \"I put a spear in it under the left wing, forty years gone. That wound never closed. When it rears, the wound is there.\"",
     "survivor": "\"I was in the roost. I saw it rear, and under the wing the scales were gone: an old wound, black and raw.\"",
     "rumour": "Old Tam swears his father speared {name} under the wing, years back, and it never healed. Ask him. He tells it every night.",
     "known": "an old wound under its left wing is open when it rears or swings."
@@ -376,7 +376,7 @@
    "answer": {"sweep": "Fire and smoke drive it back; burn the comb.", "heavy": "Smoke slows the sting; strike as it curls."},
    "cues": [{"sound": "hum_rising", "visual": "workers_pour"}, {"sound": "wax_tearing", "visual": "lamps_out"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "",
     "rumour": "Beekeepers know: smoke a hive and the queen sickens. Seal the hive at {place} and smoke it, and wait.",
     "known": "fire and smoke drive it back, and a smoked hive dies."
@@ -395,7 +395,7 @@
    "answer": {"heavy": "The keys are heavy and slow: step in as they go back.", "sweep": "Jump the chain; he overreaches every time."},
    "cues": [{"sound": "keys_jangle", "visual": "key_ring_back"}, {"sound": "alarm_chain", "visual": "turnkeys_running"}, {"sound": "brazier_tumble", "visual": "cells_dark"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "\"He swings slow with those keys. And the cells: if you open them, we will help you. Every one of us.\"",
     "rumour": "",
     "known": "he swings slow, and the prisoners would rise if the cells were opened."
@@ -414,7 +414,7 @@
    "answer": {"gaze": "Turn away and say nothing; she only wants to be seen.", "sweep": "A blessing scatters her; and her ring would let her go."},
    "cues": [{"sound": "sob_breath", "visual": "face_turning"}, {"sound": "candles_one_by_one", "visual": "dark_gallery"}, {"sound": "frames_creak", "visual": "portraits_step_down"}],
    "weakness": {
-    "book": "Her letters, tied in ribbon: \"My love, I wait with your ring on my finger. I will not rest until it is in your hand again.\" The last one is unanswered.",
+    "record": "Her letters, tied in ribbon: \"My love, I wait with your ring on my finger. I will not rest until it is in your hand again.\" The last one is unanswered.",
     "survivor": "",
     "rumour": "",
     "known": "a blessing scatters her, and her ring returned would let her rest."
@@ -434,7 +434,7 @@
    "answer": {"heavy": "Fire, it melts: strike with flame as it lifts.", "sweep": "Burn the ice it breathes; get behind it."},
    "cues": [{"sound": "ice_creak", "visual": "breath_frost_halo"}, {"sound": "icicles_ring", "visual": "icicles_falling"}, {"sound": "wind_howl", "visual": "whiteout"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "",
     "rumour": "Trappers say the cold thing in {place} goes soft by a fire. Take a torch, take two.",
     "known": "fire melts it."
@@ -453,7 +453,7 @@
    "answer": {"gaze": "Look away: she cannot take what is not given.", "sweep": "A clean cut parts the thorns; go through."},
    "cues": [{"sound": "leaves_rustle_laugh", "visual": "eyes_green"}, {"sound": "roots_creak", "visual": "children_from_roots"}, {"sound": "candle_blown", "visual": "only_eyes_glow"}],
    "weakness": {
-    "book": "A tinker's song-sheet, the last verse: \"Ask the Thorn her riddle back / what grows the more you take away? / Say 'a hole', and she will laugh / and let you go upon your way.\"",
+    "record": "A tinker's song-sheet, the last verse: \"Ask the Thorn her riddle back / what grows the more you take away? / Say 'a hole', and she will laugh / and let you go upon your way.\"",
     "survivor": "",
     "rumour": "My gran said the lady in the hollow hill loves a riddle. Answer hers right and she'll let you go. And a clean blade parts her thorns.",
     "known": "a clean cut parts her thorns, and her riddle's answer is 'a hole'."
@@ -472,7 +472,7 @@
    "answer": {"heavy": "His old wound pulls him short: step in as he lifts.", "sweep": "Duck under the pole; he swings high."},
    "cues": [{"sound": "mattock_lift_grunt", "visual": "mattock_high"}, {"sound": "fuse_hiss", "visual": "sparks_along_fuse"}, {"sound": "shouts_in_galleries", "visual": "lanterns_in_side_tunnels"}],
    "weakness": {
-    "book": "",
+    "record": "",
     "survivor": "\"He took a sword in the side at the breach and it never mended right. He swings short. He'd yield, I think, if he thought it honourable.\"",
     "rumour": "",
     "known": "an old wound pulls his swings short; and he would yield with honour."
@@ -491,7 +491,7 @@
    "answer": {"heavy": "A blessing burns the rite out of them: strike holy as the knife goes up.", "gaze": "Turn your back to the trance.", "sweep": "Go in under the chain while it swings out."},
    "cues": [{"sound": "chant_swell", "visual": "knife_raised"}, {"sound": "stones_kindle", "visual": "ward_ring"}, {"sound": "lamps_snuffed", "visual": "faithful_from_cells"}],
    "weakness": {
-    "book": "A confession found in a cell: \"The rite cannot bear a blessing. When the Voice raises the knife it is open, all its mind on the rite.\"",
+    "record": "A confession found in a cell: \"The rite cannot bear a blessing. When the Voice raises the knife it is open, all its mind on the rite.\"",
     "survivor": "",
     "rumour": "They say the cult under {place} can't abide a holy word, and their leader's eyes go blind in the rite.",
     "known": "a blessing burns them, and the leader is open when the knife goes up."

@@ -499,11 +499,11 @@ func _place_points(reach: Dictionary, settled: bool) -> void:
 					avoid.append(c2)
 	if level != int(card.level):
 		return
-	if from.has("book"):
+	if from.has("record"):
 		var br := _antechamber(rooms, String(card.room), entry)
 		var c3 := _cell_in(cells, br, rooms, origin, avoid, 40.0)
 		if c3.x > -9999:
-			points["book"] = {kind = "book", cell = c3}
+			points["record"] = {kind = "record", cell = c3}
 			avoid.append(c3)
 	var dais: Vector3i = ((built.get("mission_points", {}) as Dictionary).get("boss", {}) as Dictionary).get("pos", (rooms.get(String(card.room), {}) as Dictionary).get("centre", Vector3i.ZERO))
 	var k := 0
@@ -591,8 +591,8 @@ func use_points() -> Dictionary:
 func prompt(pid: String, player_slot := 0) -> String:
 	var p: Dictionary = points.get(pid, {})
 	match String(p.get("kind", "")):
-		"book":
-			return DbBossBook.line(card, "book_prompt", {"what": DbBossBook.line(card, "what")})
+		"record":
+			return DbBossBook.line(card, "record_prompt", {"what": DbBossBook.line(card, "what")})
 		"survivor":
 			return DbBossBook.line(card, "survivor_prompt", {"who": DbBossBook.line(card, "who")})
 		"anchor":
@@ -609,7 +609,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 	var p: Dictionary = points.get(pid, {})
 	var session := _session()
 	match String(p.get("kind", "")):
-		"book", "survivor":
+		"record", "survivor":
 			var src := String(p.kind)
 			var save := _save()
 			var first := save != null and not save.boss_known(player_slot, site_id).has(src)
@@ -643,7 +643,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 				why = f.ending_why(e, known(player_slot), maxi(0, DbBossEnd.purse(session, player_slot)) if session != null else 0)
 			if why != "":
 				out.why = why
-				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "needs_phase": "end_needs_phase", "no_coin": "end_no_coin"}.get(why, "end_needs_phase"),
+				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "needs_phase": "end_needs_phase", "short_funds": "end_short_funds"}.get(why, "end_needs_phase"),
 					{"cost": str(absi(int(e.get("cost_cp", 0))))})
 				return out
 			var r2: Variant = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress", {site_id = site_id, action = "boss_end", arg = eid}) if session != null else {}
@@ -653,7 +653,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 			out.ok = ok2
 			if not ok2:
 				out.why = String(rr.get("why", rr.get("error", "refused")))
-				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "no_coin": "end_no_coin"}.get(out.why, "end_needs_phase"),
+				out.text = DbBossBook.line(card, {"needs_known": "end_needs_known", "short_funds": "end_short_funds"}.get(out.why, "end_needs_phase"),
 					{"cost": str(absi(int(e.get("cost_cp", 0))))})
 				return out
 			out.events = rr.get("events", [])
@@ -666,7 +666,7 @@ func use(pid: String, player_slot: int) -> Dictionary:
 ## The boss leaves the fight by an ending: gone (its body and escort go), slain (it falls), sealed (it stays, starving).
 func _ended(result: String) -> void:
 	for id: String in points.keys():
-		if String((points[id] as Dictionary).kind) in ["end", "book", "survivor", "anchor"]:
+		if String((points[id] as Dictionary).kind) in ["end", "record", "survivor", "anchor"]:
 			points.erase(id)
 	if result == "sealed":
 		return
