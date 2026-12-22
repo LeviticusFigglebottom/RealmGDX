@@ -217,3 +217,11 @@ Y's director chooses who is met on a trip, W stages (OWNERS.md). Y edited W's `v
   section written at the top. QA audit 2 items for Y not begun (listed in the Handoff). Session ends.
 - **2026-12-22 ~17:00 UTC:** new session started (INBOX_Y 11:45 ET). The Handoff's shas match the repository. Merging `cloud-z-all`
   `fbef1350` into `cloud-y-country`, toolchain bootstrapping; then audit 2 items, then density.
+- **2026-12-22 ~17:45 UTC:** On `claude/cloud-y-country` (WIP, `adcc6608`, merged with `cloud-z-all` `fbef1350`): audit 2 places done:
+  the den, the wallow and the grotto now change pack, purse, health or who comes at you; mills' and barrow's raw lines
+  told as sentences (`test_wild_places_change` 10/10 by clicks and keys; `test_wild_places_data` 13/13). One earlier run of
+  that test ended in an engine crash (signal 11 on a worker thread, "caller thread can't call propagate_notification"),
+  the next run was clean: not Y code as far as seen, watching. Pacing: quiet after a find and after an outlying town,
+  uneven gaps between road places, no kind of place twice, no words while running past; three-seed count running.
+  Two part branches in work: `claude/cloud-y-nests` (country dens and hunting grounds), `claude/cloud-y-encsave` (the
+  encounter before you is saved). The two shrines at (88,-14) stay with Z (`cloud-z-fix-audit2`).
