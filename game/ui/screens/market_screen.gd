@@ -756,9 +756,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_title_lbl)
 
 	# Toolbar: buy or sell, then the market's charter and the day's word.
-	var mode_row := HBoxContainer.new()
+	var mode_row := Page.WordRow.new()
 	mode_row.name = "TradeModeRow"
-	mode_row.add_theme_constant_override("separation", 6)
+	mode_row.separation = 6
 	root_v.add_child(mode_row)
 
 	_btn_mode_buy = Button.new()
@@ -781,8 +781,7 @@ func _ensure_ui() -> void:
 	_sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_sub_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_sub_lbl.clip_text = true
-	_sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # the whole charter line, on two lines when it must
 	mode_row.add_child(_sub_lbl)
 
 	_error_panel = PanelContainer.new()

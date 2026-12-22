@@ -1936,6 +1936,11 @@ func open_interaction_card(spec: Dictionary) -> Dictionary:
 		card_spec.erase("owner")
 	var prev_owner := interaction_card_owner if (interaction_card_owner != null and is_instance_valid(interaction_card_owner)) else null
 	interaction_card_owner = new_owner
+	# This slot's text size, whatever scale the system that asks was built with (most never hear of a change).
+	if card_spec.has("text_scale"):
+		card_spec = card_spec.duplicate()
+		card_spec.erase("text_scale")
+	card.set(&"text_scale", text_scale)
 	card.call(&"configure_card", card_spec)
 	card.call(&"open")
 	_card_open = true

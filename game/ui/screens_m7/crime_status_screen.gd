@@ -715,9 +715,9 @@ func _ensure_ui() -> void:
 	_title_lbl.clip_text = true
 	root_v.add_child(_title_lbl)
 
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "CrimeTabRow"
-	tab_row.add_theme_constant_override("separation", 4)
+	tab_row.separation = 4
 	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.add_child(tab_row)
 

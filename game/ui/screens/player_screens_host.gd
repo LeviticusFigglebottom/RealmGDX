@@ -188,6 +188,7 @@ var _hint_lbl: Label
 var _tab_glyphs: int = -1
 const UiKeyCapGlyphs := preload("res://ui/kit/ui_keycap.gd")
 var _content_stack: Control
+var _page_scroll: ScrollContainer
 var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
 var _group_btn: Button
@@ -330,7 +331,17 @@ func _ensure_ui() -> void:
 	_page_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page_ground.clip_contents = true
 	_win.content().add_child(_page_ground)
-	_page_ground.add_child(_content_stack)
+	# Larger text: a page taller than the window scrolls in it (focus and the right stick move it) instead of losing its
+	# foot. While the page fits, the scroll does nothing and shows no bar.
+	_page_scroll = ScrollContainer.new()
+	_page_scroll.name = "PageScroll"
+	_page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_page_scroll.follow_focus = true
+	_page_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_page_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_page_ground.add_child(_page_scroll)
+	_page_scroll.add_child(_content_stack)
 
 	_screens = {}
 
@@ -493,6 +504,45 @@ func _apply_embed_layout() -> void:
 	if embed_mode and _win.panel != null:
 		_win.panel.position = Vector2.ZERO
 		_win.panel.size = size
+
+
+var _wide_seen := 0.0
+
+## Room, in lines of text, that a page's list or pane keeps when the page is too tall for the window.
+const PANE_KEEP_LINES := 5.0
+
+
+## The page area is as tall as the shown page needs, never less than the window gives it: past that it scrolls. A list
+## with its own scroll asks for no height, so in a crowded page it would be squeezed to nothing; it keeps some lines.
+func _fit_page_height(rows_changed := true) -> void:
+	if _content_stack == null or not _open:
+		return
+	var scr: Control = _screens.get(_active_screen_id, null) as Control
+	if scr == null:
+		return
+	var keep := PANE_KEEP_LINES * 1.4 * float(Page.body_px(text_scale))
+	var stack: Array[Node] = []
+	if rows_changed:
+		stack.append(scr)
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is ScrollContainer:
+			if (n as ScrollContainer).custom_minimum_size.y < keep:
+				(n as ScrollContainer).custom_minimum_size.y = keep
+			continue
+		for ch in n.get_children():
+			if ch is Control:
+				stack.append(ch)
+	var most := scr.get_combined_minimum_size()
+	for ch in scr.get_children():
+		if ch is Control and (ch as Control).visible:
+			most = most.max((ch as Control).get_combined_minimum_size())
+	if _content_stack.size.x > 1.0 and most.x > _content_stack.size.x + 0.5 and (rows_changed or not is_equal_approx(most.x, _wide_seen)):
+		_wide_seen = most.x
+		Page.wrap_lines(scr)
+	var need := most.y
+	if not is_equal_approx(_content_stack.custom_minimum_size.y, need):
+		_content_stack.custom_minimum_size.y = need
 
 
 func set_input_binder(binder: InputBinder) -> void:
@@ -740,6 +790,8 @@ func open_screen(screen_id: StringName) -> bool:
 	_sync_tab_bar()
 	_sync_visibility()
 	_apply_embed_layout()
+	_fit_page_height()
+	_page_scroll.scroll_vertical = 0
 	_floor_dirty = true
 
 	if not was_open and manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
@@ -972,7 +1024,8 @@ func dispatch_input_event(event: InputEvent) -> bool:
 			return true
 		if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) or _any_action_pressed(event, PadNav.SCROLL_DOWN_ACTIONS):
 			var dir := -1 if _any_action_pressed(event, PadNav.SCROLL_UP_ACTIONS) else 1
-			PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir)
+			if not PadNav.scroll_by(PadNav.find_scroll(_screens.get(_active_screen_id, null) as Control), dir):
+				PadNav.scroll_by(_page_scroll, dir)      # the list is at its end: the page itself moves on
 			return true
 		# A page rebuilt its rows under the focus: the next direction or accept puts focus back on the page.
 		if not has_focus_inside() and _any_action_pressed(event, PadNav.NAV_ACTIONS):
@@ -1308,6 +1361,7 @@ func _process(_dt: float) -> void:
 	if _tab_glyphs != UiKeyCapGlyphs.glyph_stamp():
 		_sync_tab_bar()   # pad <-> keys: the tab hint names the device in use
 	_sync_window_titles()
+	_fit_page_height(_floor_dirty)
 	if _floor_dirty:
 		_floor_dirty = false
 		for sid: StringName in M7_SCREEN_ORDER:

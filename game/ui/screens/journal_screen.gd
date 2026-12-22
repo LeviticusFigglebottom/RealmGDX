@@ -542,9 +542,9 @@ func _ensure_ui() -> void:
 	root_v.add_child(_title_lbl)
 
 	# One toolbar: the four sections, then how much the journal spells out.
-	var tab_row := HBoxContainer.new()
+	var tab_row := Page.WordRow.new()
 	tab_row.name = "JournalTabRow"
-	tab_row.add_theme_constant_override("separation", 6)
+	tab_row.separation = 6
 	root_v.add_child(tab_row)
 
 	for tid: StringName in TAB_ORDER:
@@ -563,9 +563,9 @@ func _ensure_ui() -> void:
 	hint_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	tab_row.add_child(hint_cap)
 
-	var hint_row := HBoxContainer.new()
+	var hint_row := Page.WordRow.new()
 	hint_row.name = "HintLevelRow"
-	hint_row.add_theme_constant_override("separation", 4)
+	hint_row.separation = 4
 	hint_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint_row.size_flags_stretch_ratio = 2.0
 	tab_row.add_child(hint_row)
@@ -611,7 +611,7 @@ func _ensure_ui() -> void:
 	_left_sec_lbl = Label.new()
 	_left_sec_lbl.name = "LeftSectionHeader"
 	_left_sec_lbl.theme_type_variation = "SectionLabel"
-	_left_sec_lbl.clip_text = true
+	_left_sec_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left_col.add_child(_left_sec_lbl)
 
 	var left_well: Dictionary = Page.well("LeftWell", "InnerRecessPanel", 2)
@@ -928,8 +928,8 @@ func _render_quest_detail(q: Dictionary) -> void:
 			_right_box.add_child(wl)
 
 	# Action buttons row
-	var act_row := HBoxContainer.new()
-	act_row.add_theme_constant_override("separation", 8)
+	var act_row := Page.WordRow.new()
+	act_row.separation = 8
 	_right_box.add_child(act_row)
 
 	if st == "active":
