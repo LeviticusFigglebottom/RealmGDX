@@ -722,7 +722,15 @@ func _warn(slot: int, kind: String, text: String) -> void:
 # ------------------------------------------------------------------ interact, prompts
 
 ## What the interact key reaches for `slot`: {"kind": "land" | "board" (with "boat") | "post", "distance_m"}, {}.
+## Cloud Z: what this system would answer the interact key with, unless the valley's own pick is nearer (ValleyKeyGate).
 func interact_target(slot: int) -> Dictionary:
+	var t := _own_interact_target(slot)
+	if not t.is_empty() and ValleyKeyGate.yields(host, float(t.get("distance_m", 0.0))):
+		return {}
+	return t
+
+
+func _own_interact_target(slot: int) -> Dictionary:
 	if aboard.has(slot):
 		return {"kind": "land", "boat": aboard[slot], "distance_m": 0.0}
 	var a := _actor(slot)

@@ -380,7 +380,10 @@ func _leader() -> Node3D:
 
 func near_lines() -> bool:
 	var a := _leader()
-	return is_besieged() and a != null and Vector2(a.global_position.x - lines_pos().x, a.global_position.z - lines_pos().z).length() <= float(doc().get("reach_m", 2.6))
+	if not is_besieged() or a == null:
+		return false
+	var d := Vector2(a.global_position.x - lines_pos().x, a.global_position.z - lines_pos().z).length()
+	return d <= float(doc().get("reach_m", 2.6)) and not ValleyKeyGate.yields(host, d)   # cloud Z: one press, one owner
 
 
 func _sync_prompt() -> void:
