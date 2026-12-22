@@ -140,7 +140,7 @@
    "floors": [
     24
    ],
-   "ceil": [52, 60],
+   "ceil": [56, 64],
    "builder_cultures": {
     "imperial": 4,
     "hearthfolk": 2,
@@ -874,8 +874,8 @@
    "origin_story": "ruin_keep",
    "style": "stack",
    "entrance": "tower_door",
-   "pitch": 228,
-   "room_half": [74, 82],
+   "pitch": 236,
+   "room_half": [74, 87],
    "corridor_w": [52, 54],
    "corridor_h": 50,
    "loop_bias": 0.3,

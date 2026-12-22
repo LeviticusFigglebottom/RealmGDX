@@ -56,6 +56,14 @@ func _run() -> void:
 			var r := DungeonSpace.check(b, jobs[j][0], int(jobs[j][1]))
 			r["build_ms"] = t1 - t0
 			r["check_ms"] = Time.get_ticks_msec() - t1
+			var hits := {}                       # the stuff that stands in the way, by its palette group
+			for id: String in r.ways:
+				var at: Vector3i = r.ways[id].hit
+				var vid := (b.volume as VoxelVolume).get_voxel(at.x, at.y, at.z)
+				for g: Variant in (b.pal as VoxelPalette).groups:
+					if vid in (b.pal as VoxelPalette).groups[g]:
+						hits[id] = String(g)
+			r["hits"] = hits
 			r["size"] = (b.volume as VoxelVolume).get_size()
 			_mutex.lock()
 			out[j] = r
@@ -81,6 +89,8 @@ func _run() -> void:
 				least[k2] = mini(int(least[k2]), int(r.rooms[id].clear))
 			for v: String in r.violations:
 				var t := v.get_slice(":", 0)
+				if t.begins_with("WAY") and OS.get_cmdline_user_args().has("--why"):
+					print("    why ", kind, " way ", r.ways[v.get_slice(":", 1)], " ", v, " ", r.hits.get(v.get_slice(":", 1), ""))
 				if t == "FIGHT_ROOM_TIGHT" and OS.get_cmdline_user_args().has("--why"):
 					var rr: Dictionary = jobs[j][0].levels[int(jobs[j][1])].rooms[v.get_slice(":", 1)]
 					var fs: Array = (rr.features as Array).map(func(f: Dictionary) -> String: return String(f.id))

@@ -3,7 +3,7 @@ extends RefCounted
 ## The pieces SiteDressing sets in a site dungeon's rooms (which style gets which is there). `b` is the builder's working
 ## object (SiteDungeonBuilder._B), `rm` a room record. A piece that finds no free floor or wall is left out.
 
-const HANG := 36                     # lowest voxel over a floor that may hang above a lane
+const HANG := DungeonSpace.FIGHT_H + 1   # nothing hangs lower than the lens rests
 
 const GOLD := &"gold"                # theme-lint: ok (VoxelPalette group id)
 const IRON := &"iron"                # theme-lint: ok (VoxelPalette group id)

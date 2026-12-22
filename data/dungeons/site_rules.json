@@ -366,7 +366,7 @@
   "stair_going": 6,
   "level_height": 128,
   "max_level_xz": 1212,
-    "side_w": [38, 44],
+    "side_w": [40, 46],
     "boss_half": [104, 116]
  },
  "format": "realm-site-dungeon-rules",

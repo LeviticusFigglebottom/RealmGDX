@@ -564,7 +564,7 @@ class Lay extends RefCounted:
 		# walled in: a dead-end room beside it gives way (never the way in, the way down or a deliberate piece)
 		if (r.block as Rect2i).get_area() < 4:
 			for id: String in neighbours(boss):
-				if not _boss_fits(r) and degree(id) == 1 and not has_edge(id, boss) and id != entry and id != exit_down:
+				if rooms.size() > 5 and not _boss_fits(r) and degree(id) == 1 and not has_edge(id, boss) and id != entry and id != exit_down:
 					_drop_room(id)
 		for ax: int in [0, 1]:
 			var b: Rect2i = r.block
@@ -615,6 +615,52 @@ class Lay extends RefCounted:
 		rooms = rooms.filter(func(o: Dictionary) -> bool: return String(o.id) != id)
 		edges = edges.filter(func(e: Dictionary) -> bool: return String(e.a) != id and String(e.b) != id)
 		by_id.erase(id)
+
+	## The boss's box is smaller than its two-by-two block: it stands in line with the room he is reached from, so that the
+	## way in is straight (a bend needs more rock between them than there is).
+	func _line_up_boss() -> void:
+		if boss == "" or not by_id.has(boss):
+			return
+		var r: Dictionary = by_id[boss]
+		var b: Rect2i = r.block
+		var done := {}
+		var es := edges.duplicate()
+		es.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return p.has("main") and not q.has("main"))
+		for e: Dictionary in es:
+			if bool(e.loop) or not (e.a == boss or e.b == boss):
+				continue
+			var o: Dictionary = by_id[e.b if e.a == boss else e.a]
+			var across := 2 - _axis_between(r, o)          # the axis along the shared side: 0 x, 2 z
+			if done.has(across):
+				# a second way in from that side, too far along for one door in line: the room spans its cells
+				var i := 0 if across == 0 else 1
+				if absi((r.c as Vector2i)[i] - (o.c as Vector2i)[i]) > (r.h as Vector2i)[i] - int(w_rng[1]) / 2 - 6:
+					var full := (b.size[i] * pitch - min_gap) / 2
+					var h2: Vector2i = r.h
+					var c2: Vector2i = r.c
+					h2[i] = full
+					c2[i] = margin + b.position[i] * pitch + b.size[i] * pitch / 2
+					r.h = h2
+					r.c = c2
+					r.lo = Vector3i(c2.x - h2.x, int((r.lo as Vector3i).y), c2.y - h2.y)
+					r.hi = Vector3i(c2.x + h2.x, int((r.hi as Vector3i).y), c2.y + h2.y)
+				continue
+			done[across] = true
+			var h: Vector2i = r.h
+			var c: Vector2i = r.c
+			if across == 0:
+				var x0 := margin + b.position.x * pitch + min_gap / 2 + h.x
+				var x1 := margin + b.end.x * pitch - min_gap / 2 - h.x
+				if x1 > x0:
+					c.x = clampi(int((o.c as Vector2i).x), x0, x1)
+			else:
+				var z0 := margin + b.position.y * pitch + min_gap / 2 + h.y
+				var z1 := margin + b.end.y * pitch - min_gap / 2 - h.y
+				if z1 > z0:
+					c.y = clampi(int((o.c as Vector2i).y), z0, z1)
+			r.c = c
+			r.lo = Vector3i(c.x - h.x, int((r.lo as Vector3i).y), c.y - h.y)
+			r.hi = Vector3i(c.x + h.x, int((r.hi as Vector3i).y), c.y + h.y)
 
 	## Which edges are the main way (from the entry to the boss, and to the way down), and how wide each edge is. A
 	## crawl is a rare thing off that way: one a level, never to the boss.
@@ -678,7 +724,12 @@ class Lay extends RefCounted:
 				if String(r.role) == "boss":
 					hx = mini(hx, maxi(R.ir(boss_rng), half_rng[1]))
 					hz = mini(hz, maxi(R.ir(boss_rng), half_rng[1]))
-			if String(r.shape) in ["chasm", "cistern"] or (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["lake", "lava", "chasm_edge", "chasm_bridge", "sunken_pool"]):
+					# walled in, it cuts a little into the rock round its cell: its neighbours stand back in theirs
+					hx = maxi(hx, DungeonSpace.BOSS_R + 6)
+					hz = maxi(hz, DungeonSpace.BOSS_R + 6)
+					hx_max = maxi(hx_max, hx)
+					hz_max = maxi(hz_max, hz)
+			if String(r.shape) in ["chasm", "cistern"] or (r.features as Array).any(func(f: Dictionary) -> bool: return String(f.id) in ["lake", "lava", "chasm_edge", "chasm_bridge"]):
 				hx = hx_max                   # room for the fight and for what lies round it
 				hz = hz_max
 			if String(r.shape) in ["round", "octagon", "tower"] and b.size.x != b.size.y:
@@ -703,6 +754,7 @@ class Lay extends RefCounted:
 			r.h = Vector2i(hx, hz)
 			r.lo = Vector3i(cx - hx, fy, cz - hz)
 			r.hi = Vector3i(cx + hx, fy + ch, cz + hz)
+		_line_up_boss()
 		# 2. floors: a child that cannot reach its parent's tier by a straight stair takes the parent's floor
 		_fix_floors()
 		# 3. corridors
@@ -750,8 +802,8 @@ class Lay extends RefCounted:
 			if not any:
 				break
 		for ei in edges.size():
-			if not bool(edges[ei].loop) and not (paths[ei] as Dictionary).is_empty() and _clashes(ei):
-				_reconnect(ei, paths)
+			if not bool(edges[ei].loop) and ((paths[ei] as Dictionary).is_empty() or _clashes(ei)):
+				_reconnect(ei, paths)              # no clear line, or none at all: another way in to what lies behind it
 		for ei in edges.size():
 			var e: Dictionary = edges[ei]
 			var p: Dictionary = paths.get(ei, {})
@@ -924,6 +976,8 @@ class Lay extends RefCounted:
 
 	func _path(a: Dictionary, b: Dictionary, e: Dictionary, strict := false) -> Dictionary:
 		var w := R.ir(w_rng) if not e.has("w") else int(e.w)
+		if int(a.floor_y) != int(b.floor_y):
+			w = mini(w, int(w_rng[0]))        # a stair is no wider than the floor fix-up tried it at
 		w = maxi(w, MIN_W)
 		var first := _path_try(a, b, w, -1.0, -1.0, -1.0, false, false)
 		if not first.is_empty() and _clear(first, a, b):
@@ -933,20 +987,25 @@ class Lay extends RefCounted:
 			return fw
 		var ts: Array = [0.5, 0.0, 1.0, 0.25, 0.75]
 		var ms: Array = [0.0, 1.0, 0.5, 0.25, 0.75]
+		var any_way := {}                 # a tree edge takes a way that runs close to another before it takes none
 		for wide: bool in [false, true]:
 			for ta: float in ts:
 				var c := _path_try(a, b, w, ta, ta, -1.0, wide, false)
 				if not c.is_empty() and _clear(c, a, b):
 					return c
+				if any_way.is_empty():
+					any_way = c
 			for ta: float in ts:
 				for tb: float in ts:
 					for tm: float in ms:
 						var c2 := _path_try(a, b, w, ta, tb, tm, wide, true)
 						if not c2.is_empty() and _clear(c2, a, b):
 							return c2
+						if any_way.is_empty():
+							any_way = c2
 		if bool(e.loop) or strict:
 			return {}
-		return first
+		return first if not first.is_empty() else (fw if not fw.is_empty() else any_way)
 
 	## True when `c` (a candidate path of width c.w between rooms a and b) cuts no other room and keeps clear of the
 	## corridors laid so far.

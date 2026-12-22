@@ -60,6 +60,9 @@ static func check(built: Dictionary, plan: Dictionary, level: int) -> Dictionary
 	var size: Vector3i = vol.get_size()
 	var d := open_data(built)
 	var sol := solid_ids(built.pal)
+	var haz := sol.duplicate()                       # floor, but no one stands on it: open lava
+	for id: Variant in SiteDungeonBuilder.hazard_ids(built.pal):
+		haz[int(id)] = 0
 	var L: Dictionary = plan.levels[level]
 	var v: Array[String] = []
 	var rooms := {}
@@ -71,14 +74,14 @@ static func check(built: Dictionary, plan: Dictionary, level: int) -> Dictionary
 			continue
 		var f: Dictionary = fought[rid]
 		var need := need_radius(int(f.n), bool(f.boss))
-		var got := clear_disc(d, sol, size, L.rooms[rid])
+		var got := clear_disc(d, sol, size, L.rooms[rid], haz)
 		rooms[rid] = {need = need, clear = int(got.r), bodies = int(f.n), boss = bool(f.boss), at = got.at, why = got.why}
 		if int(got.r) < need:
 			v.append("FIGHT_ROOM_TIGHT:%s:%d<%d" % [rid, int(got.r), need])
 	var ways := {}
 	var crawls := 0
 	for e: Dictionary in L.edges:
-		if String(e.kind) == "crawl":
+		if String(e.kind) == "crawl" or int(e.w) <= CRAWL_W:      # (a crawl may be a hidden one)
 			crawls += 1
 			for rid: String in [String(e.a), String(e.b)]:
 				if String(L.rooms[rid].role) == "boss":
@@ -88,7 +91,7 @@ static func check(built: Dictionary, plan: Dictionary, level: int) -> Dictionary
 		var got := way_clear(d, sol, size, e)
 		var nw := MAIN_W if main else SIDE_W
 		var nh := MAIN_H if main else SIDE_H
-		ways[String(e.id)] = {main = main, need = nw, w = int(got.w), h = int(got.h), at = got.at}
+		ways[String(e.id)] = {main = main, need = nw, w = int(got.w), h = int(got.h), at = got.at, hit = got.hit, kind = String(e.kind)}
 		if int(got.w) < nw:
 			v.append("WAY_NARROW:%s:%d<%d@%s" % [String(e.id), int(got.w), nw, got.at])
 		if int(got.h) < nh:
@@ -127,7 +130,7 @@ static func solid_ids(pal: VoxelPalette) -> PackedByteArray:
 
 ## The largest disc of open floor in room `r`: {r (voxels), at (Vector2i)}. Read on every second column; two passes of a
 ## 3-4 chamfer give the distance to the nearest thing in the way.
-static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i, r: Dictionary) -> Dictionary:
+static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i, r: Dictionary, haz := PackedByteArray(), head := FIGHT_H) -> Dictionary:
 	var lo: Vector3i = r.lo
 	var hi: Vector3i = r.hi
 	var fy := int(r.floor_y)
@@ -147,12 +150,12 @@ static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i,
 			var ground := false
 			for y in range(maxi(1, fy - STEP), fy + STEP):
 				if sol[d[col + lay * y]] != 0:
-					ground = true
+					ground = haz.is_empty() or haz[d[col + lay * y]] != 0
 			var at_y := 0
 			if not ground:
 				open = false
 			else:
-				for y in range(fy + STEP, mini(fy + FIGHT_H, size.y), 3):
+				for y in range(fy + STEP, mini(fy + head, size.y), 3):
 					if sol[d[col + lay * y]] != 0:
 						open = false
 						at_y = y
@@ -183,7 +186,7 @@ static func clear_disc(d: PackedByteArray, sol: PackedByteArray, size: Vector3i,
 static func way_clear(d: PackedByteArray, sol: PackedByteArray, size: Vector3i, e: Dictionary) -> Dictionary:
 	var lay := size.x * size.z
 	var half := int(e.w) / 2 + 8
-	var out := {w = 1 << 20, h = 1 << 20, at = Vector3i.ZERO, at_h = Vector3i.ZERO}
+	var out := {w = 1 << 20, h = 1 << 20, at = Vector3i.ZERO, at_h = Vector3i.ZERO, hit = Vector3i.ZERO}
 	var pts: Array = e.path
 	for k in range(1, pts.size()):
 		var p0: Vector3i = pts[k - 1]
@@ -205,6 +208,7 @@ static func way_clear(d: PackedByteArray, sol: PackedByteArray, size: Vector3i, 
 				c.y = top + 1
 			var lead := STEP + (4 if stair else 0)
 			var w := 0
+			var first := Vector3i.ZERO
 			for sg: int in [1, -1]:
 				for a in range(0 if sg > 0 else 1, half + 1):
 					var q := c + side * (a * sg)
@@ -212,6 +216,8 @@ static func way_clear(d: PackedByteArray, sol: PackedByteArray, size: Vector3i, 
 					for y in range(q.y + lead, q.y + 30, 3):
 						if q.x < 0 or q.z < 0 or q.x >= size.x or q.z >= size.z or y >= size.y or sol[d[q.x + size.x * q.z + lay * y]] != 0:
 							hit = true
+							if first == Vector3i.ZERO:
+								first = Vector3i(q.x, y, q.z)
 							break
 					if hit:
 						break
@@ -219,6 +225,7 @@ static func way_clear(d: PackedByteArray, sol: PackedByteArray, size: Vector3i, 
 			if w < int(out.w):
 				out.w = w
 				out.at = c
+				out.hit = first
 			var h := 0
 			while c.y + h < size.y and sol[d[c.x + size.x * c.z + lay * (c.y + h)]] == 0:
 				h += 1
