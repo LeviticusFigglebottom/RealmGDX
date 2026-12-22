@@ -2207,7 +2207,7 @@ func settlement_name(settlement_id: int = 0) -> String:
 	if chronicle != null:
 		for s in chronicle.call(&"get_settlements"):
 			if s is Dictionary and int((s as Dictionary)["id"]) == sid:
-				return String((s as Dictionary).get("name", "Valley"))
+				return ChronicleFormat.tell_twin(String((s as Dictionary).get("name", "Valley")))
 	return "Valley"
 
 

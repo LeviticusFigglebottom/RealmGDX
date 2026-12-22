@@ -203,17 +203,17 @@ static func _alias(th: Theme, variation: String, base: String, source: String) -
 
 ## Body text size (du) for list rows and detail lines.
 static func body_px(text_scale: float) -> int:
-	return Metrics.font(17, text_scale, Metrics.FLOOR_BODY)
+	return Metrics.font(19, text_scale, Metrics.FLOOR_BODY)
 
 
 ## Small caps label size (du).
 static func label_px(text_scale: float) -> int:
-	return Metrics.font(13, text_scale, Metrics.FLOOR_LABEL)
+	return Metrics.font(15, text_scale, Metrics.FLOOR_LABEL)
 
 
 ## Button and tab text size (du).
 static func button_px(text_scale: float) -> int:
-	return Metrics.font(14, text_scale, Metrics.FLOOR_LABEL)
+	return Metrics.font(15, text_scale, Metrics.FLOOR_LABEL)
 
 
 ## The page's outer container draws nothing and keeps no margin: the window is the frame.

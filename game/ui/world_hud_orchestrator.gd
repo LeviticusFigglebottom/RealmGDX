@@ -1353,7 +1353,7 @@ func set_culture_context(
 	onboarding_overlay.set_dark_override(p_dark_place, rot_eff)
 	_codex_skin_id = _resolve_codex_skin(p_origin_culture, p_dark_place)
 	if codex_screen != null and is_instance_valid(codex_screen):
-		codex_screen.apply_skin(_codex_skin_id, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
+		codex_screen.apply_skin(_codex_skin_id, clampf(text_scale, 0.9, 1.30), int(_effective_viewport_size().y))
 	if atlas_overlay != null and is_instance_valid(atlas_overlay):
 		atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
@@ -1790,16 +1790,10 @@ func _hide_dev_text_in(node: Node) -> void:
 ## the window is the frame: drop the views' outer chrome and their developer wording (they keep their content).
 func _dress_hosted_views() -> void:
 	if codex_screen != null and is_instance_valid(codex_screen) and codex_screen.is_visible_in_tree():
-		var light := _skin_is_light(codex_screen.get_active_skin_id())
-		var folio := codex_screen.get_node_or_null("CodexOuterFolio") as PanelContainer
-		if folio != null:
-			if light:
-				folio.add_theme_stylebox_override(&"panel", _bare_stylebox(2.0))
-			else:
-				folio.remove_theme_stylebox_override(&"panel")
-			var masthead := folio.get_node_or_null("CodexRootVBox/MastheadRow") as Control
-			if masthead != null:
-				masthead.visible = false   # the window header carries the title and the recorded count
+		# The codex is a whole book with its own cover and pages: no second leaf round it.
+		var leaf := _codex_overlay.find_child("*Ground", true, false) as PanelContainer if _codex_overlay != null else null
+		if leaf != null:
+			leaf.add_theme_stylebox_override(&"panel", _bare_stylebox(0.0))
 		_hide_dev_text_in(codex_screen)
 	if atlas_overlay != null and is_instance_valid(atlas_overlay) and atlas_overlay.is_visible_in_tree():
 		var backdrop := atlas_overlay.get_node_or_null("AtlasBackdrop") as Control
@@ -4391,7 +4385,7 @@ func _cmd_codex(args: Array[String], _c: DevConsole) -> Dictionary:
 				return {"ok": false, "error": "unknown codex skin '%s' (valid: %s)" % [sk, ", ".join(WorldCodexScreen.SUPPORTED_QUICK_SKINS)]}
 			_codex_skin_id = sk
 			if codex_screen != null and is_instance_valid(codex_screen):
-				codex_screen.apply_skin(sk, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
+				codex_screen.apply_skin(sk, clampf(text_scale, 0.9, 1.30), int(_effective_viewport_size().y))
 			return {
 				"ok": true,
 				"lines": ["World Codex [slot %d]: skin -> '%s'" % [player_slot, _codex_skin_id]],

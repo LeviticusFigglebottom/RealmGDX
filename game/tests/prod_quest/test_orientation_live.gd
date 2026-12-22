@@ -471,9 +471,9 @@ func _skip_run(full_end_json: String) -> void:
 	var same: bool = es.finished and es.journal_closed == fe.journal_closed and es.pinned == fe.pinned and int(es.coin_cp) == int(fe.coin_cp) \
 		and es.rewarded == fe.rewarded and (es.item_kinds as Array).size() == 3 and "orient.yard_rowan_charm" in es.item_kinds
 	_gate("OQ13", offered and String(b.get("title", "")) == "The Road In" and at_welcome and label == "Set the guided road aside"
-		and l.status(sl) == LineT.ST_SKIPPED and same and bool(mounts.call(&"owns_horse", sl))
+		and l.status(sl) == LineT.ST_SKIPPED and same and bool(mounts.call(&"owns_horse", sl)) == ValleyOrientation.of(lv).horse_is_theirs()
 		and not lv.hud_orchestrator.onboarding_overlay.has_quest_beat(sl),
-		"a second journey (staff) sets the line aside from the journal's button: the same end state as a full run, Bramble waits",
+		"a second journey (staff) sets the line aside from the journal's button: the same end state as a full run; Bramble is theirs only if they had a horse",
 		[offered, at_welcome, label, l.status(sl), es])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)
@@ -528,9 +528,9 @@ func _bow_run() -> void:
 	ov._dismiss_btn.pressed.emit()       # I know these roads
 	await _frames(3)
 	var mounts := ValleyOrientation.of(lv).mounts() as ValleyMounts
-	_gate("OQ15", bow_ok and l.status(sl) == LineT.ST_SKIPPED and mounts != null and mounts.owns_horse(sl)
+	_gate("OQ15", bow_ok and l.status(sl) == LineT.ST_SKIPPED and mounts != null and mounts.owns_horse(sl) == ValleyOrientation.of(lv).horse_is_theirs()
 		and not ov.has_quest_beat(sl),
-		"a bow character from creator data: an archer's arrival and yard; the skip sets the line aside and Bramble waits at the stable",
+		"a bow character from creator data: an archer's arrival and yard; the skip sets the line aside; Bramble is theirs only if they had a horse",
 		[l.flavour(sl), body.substr(0, 120), l.status(sl), mounts.horse_state(sl) if mounts != null else {}])
 	lv.prepare_for_teardown()
 	root.remove_child(lv)

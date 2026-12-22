@@ -8,6 +8,19 @@ extends RefCounted
 
 const _ThemeData = preload("res://themes/theme_data.gd")
 
+## The walked town goes by one name (ValleyMap.HOME_NAME) whatever this world's Chronicle calls it. When the Chronicle
+## also has a town of that very name, the other one is told as the far one, so "a caravan of Belorgard bound for
+## Belorgard" never happens: [the shared name, what the other is called], set by ValleyMap; empty when there is no twin.
+static var twin_town: PackedStringArray = []
+
+
+## Raw Chronicle text (never the game's own sentences) with the far twin of the home town told apart.
+static func tell_twin(raw: String) -> String:
+	if twin_town.size() < 2 or not raw.contains(twin_town[0]) or raw.contains(twin_town[1]):
+		return raw
+	return raw.replace(twin_town[0], twin_town[1])
+
+
 const TICKS_PER_HOUR := 60
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
@@ -227,7 +240,7 @@ static func plural(count: int, singular_word: String, plural_word := "") -> Stri
 ## Parses a raw Chronicle event or `why()` string (`"y  8 m01  CLEARED   the threat to Belorgard is ended"`)
 ## into `{date, tag, tag_label, body, display}`.
 static func parse_event_line(raw: String, fallback_tick: int = -1) -> Dictionary:
-	var s := raw.strip_edges()
+	var s := tell_twin(raw.strip_edges())
 	var date_str := ""
 	var re_dt := RegEx.new()
 	re_dt.compile("^[Yy]\\s*(\\d+)\\s+[Mm](\\d+)(?:\\s+[Dd](\\d+))?(?:\\s*—\\s*|\\s+)(.*)$")
@@ -304,6 +317,9 @@ static func prose(tag: String, body: String) -> String:
 	b = re_strike.sub(b, "")
 	if tag == "":                      # a core token this build has no label for ("DELAY a caravan of ...") is not a word
 		b = RegEx.create_from_string("^[A-Z]{3,}(?: [A-Z]{3,})* (?=[a-z])").sub(b, "")
+	# A caravan on its homeward leg is filed as "of X bound for X", held up "near X".
+	b = RegEx.create_from_string("(?i)\\bcaravan of (.+?) bound for \\1(?= is\\b| was\\b|$|[,.:])").sub(b, "caravan on its way home to $1")
+	b = RegEx.create_from_string("home to (.+?) (is|was) held up near \\1\\b").sub(b, "home to $1 $2 held up within sight of it")
 	var re_kind := RegEx.create_from_string("(?i)^kind (\\d+)$")     # the core has no sentence for this event yet
 	var km := re_kind.search(b)
 	if km != null:
