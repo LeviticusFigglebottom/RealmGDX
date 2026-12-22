@@ -15,6 +15,7 @@ extends SceneTree
 ## Run with REALM_REGION=1 as well (the CI runs it region off, the default).
 ##   godot --headless --path game --script res://tests/w_travel/test_w_travel_road_live.gd
 
+const PlainWords := preload("res://ui/kit/plain_words.gd")  # what a card shows: the ledger's "cp" in the money's name
 const LAUNCHER_SCENE := "res://scenes/launcher.tscn"
 
 var _passed := 0
@@ -534,7 +535,7 @@ func _run() -> void:
 					var be := int(oe.get("dest_price_before", 0))
 					var ae := int(oe.get("dest_price_after", 0))
 					_gate("R3", String(oe.get("outcome", "")) == "escorted" and te.contains("News on arrival") and te.contains(dest_name)
-						and (te.contains("%d cp (it was %d cp)" % [ae, be]) if ae != be else te.contains("at %d cp" % ae)),
+						and (te.contains(PlainWords.line("%d cp (it was %d cp)" % [ae, be])) if ae != be else te.contains(PlainWords.line("at %d cp" % ae))),
 						"an escorted cart's good in %s's market is on the News on arrival card (%d cp, was %d cp)" % [dest_name, ae, be], te.replace("\n", " | ").left(500))
 				print("    the raid would be driven off (roll %.3f, odds %.3f): escorted instead" % [roll, odds])
 			else:
@@ -548,7 +549,7 @@ func _run() -> void:
 				# The price rises; where it already sits at the market's ceiling, the stores the cart was bringing fall.
 				var s0 := roundi(float(oc.get("dest_stock_before", 0.0)))
 				var s1 := roundi(float(oc.get("dest_stock_after", 0.0)))
-				var shown: bool = txt.contains("%d cp (it was %d cp)" % [a, b]) if a != b else (s1 < s0 and txt.contains("stores fell from %d to %d" % [s0, s1]))
+				var shown: bool = txt.contains(PlainWords.line("%d cp (it was %d cp)" % [a, b])) if a != b else (s1 < s0 and txt.contains("stores fell from %d to %d" % [s0, s1]))
 				_gate("R3", String(oc.get("outcome", "")) == "plundered" and a >= b and b > 0 and txt.contains("News on arrival") and txt.contains(dest_name) and shown,
 					"the raid shows in the News on arrival card's market: the cart's good in %s %d cp (was %d cp), stores %d (were %d)" % [dest_name, a, b, s1, s0], txt.replace("\n", " | ").left(500))
 			rt.close_card()
