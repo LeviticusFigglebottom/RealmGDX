@@ -496,8 +496,8 @@ func _fit_choices(btns: Array[Button], fs: int, cap: float, most: float) -> floa
 	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
 		var row_sb := active_theme.get_stylebox(st, "FlatChoiceButton").duplicate() as StyleBox
 		if sits_low:
-			row_sb.content_margin_top = 2.0
-			row_sb.content_margin_bottom = 2.0
+			row_sb.content_margin_top = 1.0
+			row_sb.content_margin_bottom = 1.0
 		margins = Vector2(row_sb.content_margin_left + row_sb.content_margin_right, row_sb.content_margin_top + row_sb.content_margin_bottom)
 		for b: Button in btns:
 			b.add_theme_stylebox_override(st, row_sb)

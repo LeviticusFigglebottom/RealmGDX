@@ -243,7 +243,7 @@ func rebuild() -> void:
 		if i % maxi(1, per_col) == 0:
 			col = VBoxContainer.new()
 			col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			col.add_theme_constant_override(&"separation", 2)
+			col.add_theme_constant_override(&"separation", 1)
 			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_cols.add_child(col)
 		col.add_child(made[i])
