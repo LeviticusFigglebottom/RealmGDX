@@ -20,3 +20,18 @@ Then the prehistoric theme's words for the seven lines.
 The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
 Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_MQ.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
 Push, write "HANDOFF DONE" in the commit's title, and end.
+
+## 2026-12-22, 12:05 ET: NEW SESSION, start here (replaces the 10:40 HANDOFF note above)
+You are the new session of this letter, on a new account. The 10:40 order to stop was for the session before you and is done: **do not end because of it.** Its "## Handoff" in your STATUS file is where you begin. Check its shas against the repository; where they differ, trust the repository and say so.
+- First push one line to your STATUS file: "new session started".
+- Commit and PR attribution: use the lines your own session gives you, not any session link printed in an older brief.
+- Test runners: old GT, GT2 and GT3 stop today; GT4 is the new one. Run your own suites yourself. Z has a new session and merges what you mark READY; its candidate is `claude/cloud-z-step34`. Prompts are written `[@interact] ...`, never `[E] ...`.
+
+**1. FIRST, for the next playtest: the memory each autosave keeps.** Your predecessor measured 1325 MB, 1829 MB after one sleep, 2846 MB a minute later, flat with autosave off, and a quick save and load adds 2.3 GB once. `AutosaveManager` also saves every 15 minutes of play and on travel, so a player's long evening may end in a crash. The playtest is made from `claude/trial-stage3`, so work there and not on the cloud tree: branch `claude/cloud-mq-save-memory` from `claude/trial-stage3`.
+   - Measure first on that tree: New Journey in the home valley, country off: memory (static, objects, video, and the process's own) before and after each of ten saves of every kind (interval, rest, F5, F5 then F9), then ten minutes standing still. Does it grow with every save, or once and then stay? Is it kept by us (a snapshot, a duplicated Dictionary, undo or keep-last-good copies, a thread's result nobody collects) or by the allocator? Name the holder with evidence.
+   - Cure the cause; do not save less often and do not save less. The save's content stays byte for byte the same. No longer pause at the moment of saving than today.
+   - A test with a planted fault: ten saves add no more than a small, stated amount.
+   - Also look at the signal 11 that followed: "propagate_notification" is only the crash handler's own line; what died is still unknown.
+   - Push early; mark it READY with the numbers in STATUS_MQ.md. I merge it straight into the playtest.
+**2.** Then steps 1 to 3 of your handoff: next merged again when Z moves, "Anyone need a hand?" walked by keys, the crown line played by keys to its seat ending.
+**3.** Then the five lines nobody has played end to end by keys, one after another. As you play, judge them as a player: is it clear what to do, is there a choice that hurts, does the world remember it a week later? Repair what is dull or unclear.
