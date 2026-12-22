@@ -82,11 +82,12 @@ func crowd_mesh() -> ArrayMesh:
 		var a := arrays.duplicate()
 		a[Mesh.ARRAY_BONES] = null
 		a[Mesh.ARRAY_WEIGHTS] = null
-		_crowd = ArrayMesh.new()
-		_crowd.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		_crowd.custom_aabb = bounds.grow(0.9)
+		var made := ArrayMesh.new()             # whole before anyone else can see it (DungeonBestiary.warm runs on a worker)
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		made.custom_aabb = bounds.grow(0.9)
 		_crowd_mat = _material(true)
-		_crowd.surface_set_material(0, _crowd_mat)
+		made.surface_set_material(0, _crowd_mat)
+		_crowd = made
 	return _crowd
 
 

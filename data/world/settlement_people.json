@@ -15,5 +15,6 @@
   "bed": {"price_by_wealth": [3, 5, 8, 14]},
   "stall": {"market_piece": "market_stall"},
   "age_bands": {"child_below": 14, "youth_below": 24, "elder_from": 60},
-  "schedule": {"wake": 6, "work_from": 7, "midday": 12, "back_to_work": 13, "evening": 18, "home": 21, "inn_p": 0.4, "centre_p": 0.2, "idle_centre": 10, "idle_centre_p": 0.25}
+  "schedule": {"wake": 6, "work_from": 7, "midday": 12, "back_to_work": 13, "evening": 18, "home": 21, "inn_p": 0.4, "centre_p": 0.2, "idle_centre": 10, "idle_centre_p": 0.25,
+    "town": {"doc": "a town's day: the stalls are kept from stall_from to stall_to; of those without a trade out_p go out in the morning and again in the afternoon, to the square or (shop_p) to a workshop's or a hall's door, each at an hour of their own", "stall_from": 8, "stall_to": 17, "out_p": 0.7, "shop_p": 0.45, "morning": [8, 10], "afternoon": [14, 16], "stay_h": 2}}
 }
