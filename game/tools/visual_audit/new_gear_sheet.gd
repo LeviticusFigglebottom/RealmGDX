@@ -115,8 +115,8 @@ func _build(name: String, tier: String) -> Node3D:
 		"shield":
 			return VoxelGear.build_shield(name, tier)
 		"arrow":
-			return VoxelGear.build_arrow(tier, name)
-	return VoxelGear.build_weapon(name, tier)
+			return ItemModels.build_bolt(tier) if name == "bolt" else VoxelGear.build_arrow(tier)
+	return ItemModels.build(name, tier)
 
 
 func _box(n: Node3D, xf: Transform3D) -> AABB:
@@ -252,7 +252,7 @@ func _pose(list: Array) -> void:
 		a.anim.ready = true
 		a.anim.bow_draw_weight = 0.0
 		a.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
-		var item := VoxelGear.build_weapon(list[i][0], "steel")
+		var item := ItemModels.build(list[i][0], "steel")
 		a.rig.hold(&"weapon_r", item)
 		a.weapon = item
 		a.rig.hold(&"weapon_l", VoxelGear.build_shield(shield, "steel") if shield != "" else null)

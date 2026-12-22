@@ -28,7 +28,7 @@ Centimetres. Weapons: z runs up the weapon from the butt, -y is the striking edg
 
 An item that hangs from the fist (sling, net, flask) has its pivot high and its body below. A crossbow's handle runs along z like any other and its tiller along -y, so it shoots where the fist points; its `Fore` marker is where the left hand belongs, for a pose to come.
 
-Item fields that `voxel_gear.gd` reads for items the weapon catalogue does not name: `family`, `hands`, `hand_shape` (a `HandMesh` shape), `butt` (true: `butt_m`, a long haft that can stand on the ground), `hang` (true: cord, not a stick; it hangs plumb from the fist whatever the hand does). `family` must be there for any of them to be exported.
+Item fields that `game/items/item_models.gd` reads for items the weapon catalogue does not name: `family`, `hands`, `hand_shape` (a `HandMesh` shape), `butt` (true: `butt_m`, a long haft that can stand on the ground), `hang` (true: cord, not a stick; it hangs plumb from the fist whatever the hand does). `family` must be there for any of them to be exported.
 
 ## Voxels or facets
 

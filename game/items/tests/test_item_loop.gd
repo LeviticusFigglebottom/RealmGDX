@@ -8,6 +8,7 @@ extends SceneTree
 ##   IL6  save, load: the same things in the same places, the bar, the hands, the chest, the heap, the shop
 ##   IL7  a save from before the quick bar keeps that hero's four weapons as real things
 ##   IL8  what is worn turns blows and is drawn on the body; two player slots never touch each other's things
+##   IL9  every weapon with a model of its own is drawn as itself, with what its hold needs
 ##   godot --headless --path game --script res://items/tests/test_item_loop.gd
 
 const U := preload("res://people/tests/t_util.gd")
@@ -175,4 +176,30 @@ func _go() -> void:
 	g.press(1)
 	g.press(6)
 	u.check(led.slot_hash(1) == h1 and str(bare.stacks().size()) != "0", "IL8 the second player's things have not moved")
+	_models(u)
 	quit(u.finish())
+
+
+## Every weapon there is can be drawn as itself, and carries what its hold needs.
+func _models(u: RefCounted) -> void:
+	var missing: Array[String] = []
+	var n_items := 0
+	for id: String in WeaponMeshFactory.MODEL_OF:
+		var model := String(WeaponMeshFactory.MODEL_OF[id])
+		if model == "":
+			continue
+		n_items += 1
+		var n := ItemModels.build(model, "steel")
+		var mi := n.get_node_or_null("Mesh") as MeshInstance3D
+		var it := VoxelGear.item(model)
+		var ok := mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0
+		ok = ok and (not bool(it.get("butt", false)) or float(n.get_meta(&"butt_m", 0.0)) > 0.2)
+		ok = ok and bool(it.get("hang", false)) == (n.get_node_or_null("Hang") != null)
+		if n is VoxelGear.BowRig:
+			var bow := n as VoxelGear.BowRig
+			bow.set_draw_amount(1.0)
+			ok = ok and bow.mesh_inst.mesh == VoxelGear._mesh(model, "steel", bow.frames.size() - 1)
+		if not ok:
+			missing.append("%s (%s)" % [id, model])
+		n.free()
+	u.check(missing.is_empty() and n_items >= 30, "IL9 %d weapons are drawn as themselves; hafts stand, cord hangs, each bow draws as itself" % n_items, missing)

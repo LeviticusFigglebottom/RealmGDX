@@ -18,6 +18,7 @@ the home chest and what was laid on the ground. Everything else reads it:
 | `loot_body.gd` | the fallen, a dungeon chest, the player's chest |
 | `worn_look.gd`, `data/items.json` | clothes and armour as the figure sculptor's kit: seen on the body in both views |
 | `valley_gear.gd` | the Living Valley's side: ledger revision -> hands, body, HUD; eating; wear and breaking; heaps; chests; shops |
+| `item_models.gd` | a weapon by its own model: long hafts stand, cord hangs, each bow its own draw (VoxelGear itself is unchanged) |
 | `scene_gear.gd` | the same person's things in the hamlet, vault and inn scenes |
 | `quick_bar.gd`, `gear_icon.gd` | cells and pictures for every HUD and page |
 

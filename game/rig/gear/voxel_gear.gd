@@ -101,7 +101,6 @@ class BowRig extends Node3D:
 	var arrow_node: Node3D
 	var frames: Array = []          # [{mesh: ArrayMesh or null, nock: Vector3}] rest .. full
 	var tier := DEFAULT_TIER
-	var item_name := "recurve_bow"  # which bow: its draw steps are built on first sight
 	var _frame := -1
 
 	func set_draw_amount(t: float) -> void:
@@ -113,7 +112,7 @@ class BowRig extends Node3D:
 		if f != _frame:
 			_frame = f
 			if frames[f].mesh == null:
-				frames[f].mesh = VoxelGear._mesh(item_name, tier, f)
+				frames[f].mesh = VoxelGear._mesh("recurve_bow", tier, f)
 			mesh_inst.mesh = frames[f].mesh
 		# The hand follows the string smoothly even though the limbs step between frames.
 		var i := mini(int(floor(k)), maxi(frames.size() - 2, 0))
@@ -139,30 +138,6 @@ class StaffRig extends Node3D:
 		charge_amount = clampf(t, 0.0, 1.0)
 		if mesh_inst != null:
 			mesh_inst.set_instance_shader_parameter(&"glow_boost", lerpf(1.0, 3.2, charge_amount))
-
-
-## A net or a sling: cord, so it hangs plumb from the fist however the hand is turned, and trails a little as it moves.
-class HangRig extends Node3D:
-	const FOLLOW := 9.0             # 1/s: how fast it falls back to plumb
-	var mesh_inst: MeshInstance3D
-	var _up := Vector3.UP           # world: from what hangs to the fist
-	var _was := Vector3.INF
-
-	func _process(dt: float) -> void:
-		if mesh_inst == null or not is_visible_in_tree() or dt <= 0.0:
-			return
-		var here := global_position
-		var pull := Vector3.UP
-		if _was != Vector3.INF:
-			pull = (Vector3.UP + ((here - _was) / dt * 0.12).limit_length(1.2)).normalized()
-		_was = here
-		_up = _up.lerp(pull, 1.0 - exp(-FOLLOW * dt)).normalized()
-		var own := global_transform.basis.orthonormalized()
-		var side := own.x - _up * own.x.dot(_up)
-		if side.length_squared() < 0.01:
-			side = own.z - _up * own.z.dot(_up)
-		side = side.normalized()
-		mesh_inst.basis = own.inverse() * Basis(side, _up, side.cross(_up)) * FORM_TO_ITEM
 
 
 static func data() -> Dictionary:
@@ -207,8 +182,6 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		root = BowRig.new()
 	elif arch == "spell_staff":
 		root = StaffRig.new()
-	elif bool(it.get("hang", false)):
-		root = HangRig.new()
 	else:
 		root = Node3D.new()
 	root.name = "Weapon_" + arch
@@ -231,7 +204,6 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 	if is_bow:
 		var bow := root as BowRig
 		bow.tier = tier
-		bow.item_name = arch
 		bow.mesh_inst = mi
 		var nocks: Array = it.get("nocks", [])
 		for k in nocks.size():
@@ -246,10 +218,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 		bow.set_draw_amount(0.0)
 	elif root is StaffRig:
 		(root as StaffRig).mesh_inst = mi
-	elif root is HangRig:
-		(root as HangRig).mesh_inst = mi
 	root.set_meta(&"gear_voxel", true)
-	if arch in ["spell_staff", "ash_spear", "halberd", "great_dane_axe", "lucerne_warhammer"] or bool(it.get("butt", false)):
+	if arch in ["spell_staff", "ash_spear", "halberd", "great_dane_axe", "lucerne_warhammer"]:
 		# A walking staff (and a polearm carried at rest, combat-anim 12-17) is held as far above its grip as puts its butt on the ground (VoxelRig gear_ik.z).
 		root.set_meta(&"butt_m", -mi.mesh.get_aabb().position.z if mi.mesh != null else 0.0)
 	root.set_meta(&"gear_mount", StringName(String(it.get("socket", "weapon_r"))))
@@ -257,10 +227,8 @@ static func build_weapon(arch: String, tier: String = DEFAULT_TIER) -> Node3D:
 	if REST_ROLL.has(arch):
 		root.set_meta(&"rest_roll", (REST_ROLL[arch] as Dictionary).duplicate())
 	root.set_meta(&"material_tier", tier)
-	root.set_meta(&"family", WeaponMeshFactory.ARCHETYPE_FAMILY.get(arch, StringName(String(it.get("family", "blade")))))
-	root.set_meta(&"hands", int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, it.get("hands", 1))))
-	if it.has("hand_shape"):
-		root.set_meta(&"hand_shape", StringName(String(it["hand_shape"])))
+	root.set_meta(&"family", WeaponMeshFactory.ARCHETYPE_FAMILY.get(arch, &"blade"))
+	root.set_meta(&"hands", int(WeaponMeshFactory.ARCHETYPE_HANDS.get(arch, 1)))
 	root.set_meta(&"triangle_count", int(mi.mesh.get_meta(&"triangles", 0)) if mi.mesh != null else 0)
 	root.set_meta(&"surface_count", 1)
 	return root
@@ -295,13 +263,13 @@ static func build_shield(kind: String, tier: String = DEFAULT_TIER, heraldry_see
 	return root
 
 
-## A loose arrow, or a crossbow's bolt (`shaft` "bolt"): origin at the nock, flying along +Z (the way a bow shoots).
-static func build_arrow(tier: String = DEFAULT_TIER, shaft := "arrow") -> Node3D:
+## A loose arrow: origin at the nock, flying along +Z (the way a bow shoots).
+static func build_arrow(tier: String = DEFAULT_TIER) -> Node3D:
 	var root := Node3D.new()
-	root.name = shaft.capitalize()
+	root.name = "Arrow"
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh"
-	mi.mesh = _mesh(shaft, tier)
+	mi.mesh = _mesh("arrow", tier)
 	root.add_child(mi)
 	root.set_meta(&"gear_voxel", true)
 	return root
