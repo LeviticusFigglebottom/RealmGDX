@@ -465,14 +465,14 @@ func _rims(f: FigureSculpt) -> Array:
 				if body[c] >= 0.0:
 					cell.push_front(body[c])
 					cell.resize(3)
-					rim = cell.max()
+					rim = body[c]
 				var hold := rim
 				if neck and worn[c] > 0.55:
 					hold = maxf(rim, worn[c])          # a band round the neck, or a beard over it; less than that is a root of beard inside it
 					if sk[c] < 0.0:
 						band = worn[c]                 # nothing but the band here: its top is the rim the neck comes out of
 				elif neck and body[c] < 0.0:
-					hold = maxf(rim, band)
+					hold = maxf(cell.max(), band)
 				skin_seen = skin_seen or sk[c] >= 0.0
 				cloth_seen = cloth_seen or hold >= 0.0
 				if neck and sk[c] >= 0.0 and float(j[4]) + float(j[5]) * row > -0.2 and cos(TAU * k / AZ) < 0.45:

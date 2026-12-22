@@ -197,7 +197,7 @@ func _skull() -> void:
 		if full > 0.05:
 			o.ell(HEAD, skin, v(s * 1.5 * w, 2.42, 1.62), Vector3(0.62 + full * 0.42, 0.6 + full * 0.3, 0.72 + full * 0.36), {k = 0.8})
 		if float(n.jowl) > 0.05:
-			o.ell(HEAD, skin, v(s * 1.5 * w, cy + 0.42, 1.3), Vector3(0.5 + n.jowl * 0.4, 0.42 + n.jowl * 0.2, 0.7 + n.jowl * 0.25), {k = 0.7, shade = 0.05})
+			o.ell(HEAD, skin, v(s * 1.5 * w, cy + 0.55, 1.3), Vector3(0.5 + n.jowl * 0.4, 0.4 + n.jowl * 0.18, 0.7 + n.jowl * 0.25), {k = 0.7, shade = 0.05})
 		if hollow > 0.08 and f.get("beard", "") in ["", "none", "stubble", "moustache", "goatee"]:
 			o.ell(HEAD, skin, v(s * 2.14 * w, 2.1, 2.05), Vector3(0.34 + hollow * 0.14, 0.62, 0.5), {mode = FigureOps.CUT, k = 0.6 + hollow * 0.5})
 	if stout > 0.6 or float(n.jowl) > 0.75:

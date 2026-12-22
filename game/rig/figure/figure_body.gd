@@ -438,7 +438,7 @@ func _arms() -> void:
 		if s.rolled and not bare and kind == "" and int(piece("bracers", -1)) < 0:
 			fore = m(&"skin")
 			fop = {}
-		o.cone(lo, fore, el, (0.76 if fore == m(&"skin") else 0.8) * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else (1.1 if s.mats.has(&"glove") else 0.55), 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
+		o.cone(lo, fore, el, (0.72 if fore == m(&"skin") else 0.8) * r, wr + Vector3(0, 0.1 if fore == m(&"skin") else (1.1 if s.mats.has(&"glove") else 0.55), 0), (0.56 if fore == m(&"skin") else 0.62) * r, fop)
 		if fore != m(&"skin") and not s.wounds.get("lost_hand", false):
 			# the wrist inside the cuff: no gap opens between sleeve and hand
 			o.cone(lo, int(s.mats.get(&"glove", m(&"skin"))), wr + Vector3(0, 0.95, 0), 0.44 * limb, wr + Vector3(0, 0.35 if s.mats.has(&"glove") else 0.0, 0), 0.40 * limb)
@@ -541,10 +541,11 @@ func _overs() -> void:
 			o.loft(TORSO, g, 0, 3, [[tt - 1.7, 0, -0.1, half - 0.55, 2.7], [tt - 0.4, 0, -0.2, 3.4, 2.3], [tt + 0.5, 0, -0.22, neck() + 0.4, neck() + 0.36]], {mode = FigureOps.SHELL, thick = 0.34, pat = FigureOps.PLEATS, pf = 10.0, ps = 0.25})
 			if s.over == "fur_cloak":
 				o.loft(TORSO, m(&"fur"), 0, 3, [[tt - 1.5, 0, -0.25, half - 0.4, 2.75], [tt - 0.5, 0, -0.25, 3.5, 2.5], [tt + 0.75, 0, -0.25, neck() + 0.6, neck() + 0.55]], {pat = FigureOps.FUR, pf = 1.3, ps = 0.8, pd = 0.22})
+				if s.collar == "open":
 				o.box(TORSO, -1, Vector3(0, tt + 0.2, 2.3), Vector3(0.45, 1.2, 2.0), 0.0, {mode = FigureOps.CUT})       # open at the throat by two fingers
 				# the fur is a solid roll: hollow it where the neck is, or it fills the throat under the skin and its own
 				# inside, the collar's, can be neither seen nor measured (test_cover, fjordfolk)
-				o.loft(TORSO, m(&"fur"), 0, 2, [[tt - 0.6, 0, -0.2, neck() - 0.1, neck() - 0.1], [tt + 1.4, 0, -0.2, neck() + 0.05, neck() + 0.05]], {mode = FigureOps.CUT, only = m(&"fur")})
+				o.loft(TORSO, m(&"fur"), 0, 2, [[tt - 0.6, 0, -0.2, neck() - 0.2, neck() - 0.2], [tt + 1.4, 0, -0.2, neck() - 0.05, neck() - 0.05]], {mode = FigureOps.CUT, only = m(&"fur")})
 			_stud(m(&"metal"), -1.5, tt - 1.5, 0.5, 0.5)
 		"mantle":
 			band(g, 1.5, 1, 0.42, {pat = FigureOps.ROWS, pf = 1.1, ps = 0.3, pd = 0.05})

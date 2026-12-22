@@ -89,7 +89,7 @@ func _arrays(rig: VoxelRig) -> Array:
 	var f := FigureSculpt.new()
 	f.plan(rig.desc)
 	f.sculpt()
-	var a: Array = f.sculptor.call(&"bake", PackedInt32Array([FigureOps.bone_index(&"skirt")]), 2, PackedInt32Array(), true)
+	var a: Array = f.sculptor.call(&"bake", PackedInt32Array([FigureOps.bone_index(&"skirt")]), 1, PackedInt32Array(), true)
 	return [a[Mesh.ARRAY_VERTEX], a[Mesh.ARRAY_BONES], a[Mesh.ARRAY_WEIGHTS]]
 
 

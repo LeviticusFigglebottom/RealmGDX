@@ -144,7 +144,8 @@ void FigureCloth::need(const PackedVector3Array &p, float *a, float *b) const {
 		for (int i = 0; i < PANELS; i++) {
 			held[i] = std::max(held[i], clear(q.at.dot(d[i]) - out_k[i], y_k[i] - q.at.y, q.r));
 			const float down = y_k[i] - q.at.y;
-			if (down > 0.05f && down < drop + 0.10f) { // neither over the bend nor bare below the hem
+			const bool kicked = down > -0.16f && q.at.dot(d[i]) - out_k[i] > 0.02f; // a runner's heel comes up as high as the knee, and the cloth goes over it
+			if ((down > 0.05f || kicked) && down < drop + 0.10f) { // neither over the bend nor bare below the hem
 				low[i] = std::max(low[i], held[i]);
 			}
 		}
@@ -163,7 +164,7 @@ bool FigureCloth::step(const RID &skeleton, int first, const Transform3D &hips, 
 	float open = 0.0f;
 	for (int i = 0; i < PANELS; i++) {
 		a[i] = clampf(a[i] - base_a[i], 0.0f, 1.9f);
-		b[i] = clampf(b[i] - base_b[i], 0.0f, 1.3f);
+		b[i] = clampf(b[i] - base_b[i], 0.0f, 1.8f);
 		const float t = (float)i * 6.2831853f / (float)PANELS;
 		open += a[i] * std::fabs(std::cos(t)) / (float)PANELS;
 	}
