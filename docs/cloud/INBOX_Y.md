@@ -37,3 +37,11 @@ Graded on 8ad22a4b. Item 10: CLOSED. 17 of 17 places reached by keys, each with 
 The work continues with **new cloud sessions**, which know only what is pushed. Start no new part. Finish what is in the middle if it can be proved within about an hour; bring the rest to a state that builds and push it as WIP on its own branch.
 Then put a section **"## Handoff"** at the top of `docs/cloud/STATUS_Y.md` that a stranger can go on from: every branch with its full sha, its base and its state (merged / READY / WIP); what is proved, on which sha, with which command; what is NOT proved; known faults and what you suspect; the next steps in order, each with its "done when"; decisions and why; agreements with other sessions; traps of the toolchain. Your open INBOX items stay in force for the next session: name the ones you have not begun.
 Push, write "HANDOFF DONE" in the commit's title, and end.
+
+## 2026-12-22, 11:45 ET: NEW SESSION, start here (replaces the 10:40 HANDOFF note above)
+You are the new session of this letter, on a new account. The 10:40 order to stop was for the session before you and is done: **do not end because of it.** Its "## Handoff" in your STATUS file is where you begin. Check its shas against the repository; where they differ, trust the repository and say so.
+- First push one line to your STATUS file: "new session started".
+- Commit and PR attribution: use the lines your own session gives you, not any session link printed in an older brief.
+- The next playtest is being made on the PC from `claude/trial-stage3` and the PC's own lanes. The cloud tree goes in after it, so you have the time to do things properly. Worker-thread code must be typed: `tools/op_lint` arrives with trial; the engine has a race in operators on untyped values.
+- Test runners: old GT, GT2 and GT3 stop today; GT4 is the new one. Run your own suites yourself.
+- **Your order:** (1) the audit 2 items listed and not begun: places that change only words (wolf den, boar wallow, grotto) must do something, and the text slips. (2) the owner's density aim: alive, never overwhelming. Your own count says a look every 39 to 59 s and an act every 45 to 90 s, still above the aim: tune it, by variety and quiet stretches rather than by a plain cut. (3) what else in your brief is open. Region floor falls are with the PC's worldgen lane: note places, do not repair.

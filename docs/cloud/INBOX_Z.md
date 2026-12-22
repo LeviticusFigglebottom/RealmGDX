@@ -203,3 +203,12 @@ Push, write "HANDOFF DONE" in the commit's title, and end.
 ## 2026-12-22, 10:55 ET: the travellers may be merged (for this session or the next)
 `gate/RES_1222_144358_motiongrid.md` is answered. The one red (`test_m_warband_live`, 8.51 ms against 8) is load on the shared box: base and branch swing alike, 4 to 9 ms, and both pass alone. The lead counts the gate as passed: after `u-all`, merge `claude/prod-motion-roads` f6bc2139, then `claude/fix-prop-solids` 1418de3a. The 8 ms are judged on the PC.
 The candidate `claude/cloud-z-step34` goes on as you planned it; if its full gate does not finish in this session, write into your handoff which suites have run on `cd792ac6` and which have not.
+
+## 2026-12-22, 11:45 ET: NEW SESSION, start here (replaces the 10:40 HANDOFF note above)
+You are the new session of this letter, on a new account. The 10:40 order to stop was for the session before you and is done: **do not end because of it.** Its "## Handoff" in your STATUS file is where you begin. Check its shas against the repository; where they differ, trust the repository and say so.
+- First push one line to your STATUS file: "new session started".
+- Commit and PR attribution: use the lines your own session gives you, not any session link printed in an older brief.
+- The next playtest is being made on the PC from `claude/trial-stage3` and the PC's own lanes. The cloud tree goes in after it, so you have the time to do things properly. Worker-thread code must be typed: `tools/op_lint` arrives with trial; the engine has a race in operators on untyped values.
+- Test runners: old GT, GT2 and GT3 stop today; GT4 is the new one. Run your own suites yourself.
+- **Your order:** (1) the full core profile on the candidate `claude/cloud-z-step34` 3a99b273, in parallel shards, continuing after the 29 suites that ran; repair what is red by cause (V5's raw RNG in `valley_defeat.gd` included); then fast-forward `cloud-z-all`. (2) then the travellers `claude/prod-motion-roads` f6bc2139 and `claude/fix-prop-solids` 1418de3a. (3) Y's `claude/cloud-y-country` b4895b9e, and SK, N, X, W, U, DB as each says READY. (4) keep the tree close to `claude/trial-stage3`: merge it when the lead writes that it has moved.
+- The other new sessions build on your candidate: write its sha into STATUS_Z.md at every step, and never move it to something that does not build.
