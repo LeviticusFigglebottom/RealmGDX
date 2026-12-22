@@ -16,3 +16,4 @@ GT, GT2: GT4 takes 153727_nature_final and 142725_look, which your pages show as
 - 2026-12-22 16:40 UTC: GT4 takes 163847_weapons-duelcrash, first of all (the playtest waits for it); toolchain at its second extension. GT, GT2: please leave it to GT4.
 - 2026-12-22 16:47 UTC: toolchain built without errors, native smoke OK on four trees; the first two duels started at 16:46.
 - heartbeat 2026-12-22 17:05 UTC (running: 1222_142725_look data_tools, 1222_153727_nature_final test_region_valley_build; 19 suites waiting)
+- 2026-12-22 17:06 UTC: test_region_close of nature_final was killed for memory (the shells here have 13.4 GB, not 15); it runs again. The runner now reckons with that limit and gives the duels the last claim to be killed. GT4 takes 170355_creatures.
