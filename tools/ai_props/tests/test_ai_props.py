@@ -100,7 +100,7 @@ def test_cart_keeps_the_hubs_road_traffic_uses():
     mk = MODELS["cart_body"]["markers"]
     assert mk["hub_r"] == [13, 8, 0] and mk["hub_l"] == [-13, 8, 0]
     assert MODELS["cart_wheel"]["size"][1:] == [16, 16]                              # radius 8 = 0.5 m
-    assert set(DOC["assemblies"]) == {"cart", "wagon", "cart_raided", "cart_escorted"}   # the last two: aip_stations
+    assert set(DOC["assemblies"]) == {"cart", "wagon", "cart_raided", "cart_escorted", "trebuchet", "siege_ram"}   # cart_*: aip_stations; the engines: aip_siege
 
 
 def test_held_tools_have_the_fist_on_the_handle():
@@ -128,7 +128,7 @@ def test_every_grounded_prop_is_placed_from_known_models():
     for name in PLACED + WAYSTONES:
         for p in DOC["placed"][name]:
             m = p["model"]
-            assert (m[1:] in DOC["assemblies"]) if m.startswith("@") else (MODELS[m]["stance"] == "ground"), (name, m)
+            assert (m[1:] in DOC["assemblies"]) if m.startswith("@") else (MODELS[m]["stance"] == "ground" or any(q["model"] == MODELS[m].get("rests_on") and q["at"] == p["at"] for q in DOC["placed"][name])), (name, m)   # or it rests on its base (the still's copper)
 
 
 @pytest.mark.parametrize("name", ["sparring_ring", "guild_strongbox", "war_council_table", "hunters_trailhead", "herbalist_glade",

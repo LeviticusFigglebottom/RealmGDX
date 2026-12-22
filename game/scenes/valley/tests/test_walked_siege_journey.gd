@@ -176,17 +176,23 @@ func _run() -> void:
 		return
 
 	# ---- LOOKS
+	# Cloud W looks: the camp's still pieces are one merged mesh now (ValleySiegeProps "placements"); the engines keep
+	# their holders (the arm and the log move), the banners theirs. Counted from the pieces' table, which is built
+	# headless too (the meshes only with a display).
 	var camp := vs.props
 	var tents := 0
 	var engines := 0
+	var stakes := 0
 	if camp != null:
+		for pl: Dictionary in (camp.get_meta(&"placements", []) as Array):
+			var m := String(pl.get("model", ""))
+			tents += 1 if m.begins_with("siege_tent") else 0
+			stakes += 1 if m.begins_with("siege_palisade") else 0
 		for c: Node in camp.get_children():
-			if String(c.name).begins_with("Tent"):
-				tents += 1
 			if String(c.name) in ["Trebuchet", "Ram"]:
 				engines += 1
 	_ok("LOOKS", "the besiegers' camp stands: tents, a palisade, two engines, the banner at the lines", camp != null and tents >= 5 and engines == 2
-		and camp.get_node_or_null(^"LinesBanner") != null and camp.get_node_or_null(^"Stake0") != null, "tents %d engines %d" % [tents, engines])
+		and camp.get_node_or_null(^"LinesBanner") != null and stakes >= 4, "tents %d palisade runs %d engines %d" % [tents, stakes, engines])
 	var to_town := Vector2(ValleySiege.TOWN_ANCHOR.x - vs.camp_pos().x, ValleySiege.TOWN_ANCHOR.z - vs.camp_pos().z).length()
 	_ok("LOOKS", "the camp is outside the town (%.0f m from its middle) on the side the host came from" % to_town, to_town >= 50.0)
 

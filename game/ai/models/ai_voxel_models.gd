@@ -37,7 +37,13 @@ static func model(model_name: String) -> Dictionary:
 ## Size in metres (x across, y up, z along).
 static func size_m(model_name: String) -> Vector3:
 	var sz: Array = model(model_name).get("size", [0, 0, 0])
-	return Vector3(float(sz[0]), float(sz[1]), float(sz[2])) * S
+	return Vector3(float(sz[0]), float(sz[1]), float(sz[2])) * cell_m(model_name)
+
+
+## The edge of one of the model's cells in metres: S, or finer where the model asks for it (meta `cell`, e.g. 0.5
+## for 1/32 m: the still's coil and swan neck, cloud W looks). Detail follows importance (INBOX_W 2026-12-21).
+static func cell_m(model_name: String) -> float:
+	return S * float(model(model_name).get("cell", 1.0))
 
 
 static func clear_cache() -> void:
@@ -64,7 +70,7 @@ static func mesh(model_name: String) -> ArrayMesh:
 	var sz: Array = m.get("size", [1, 1, 1])
 	var o: Array = m.get("origin", [0, 0, 0])
 	var full: ArrayMesh = VoxelGear._volume_mesh(m.get("voxels", []) as Array, Vector3i(int(sz[0]), int(sz[1]), int(sz[2])),
-			colors, glows, surfs, S, Vector3(float(o[0]), float(o[1]), float(o[2])))
+			colors, glows, surfs, S * float(m.get("cell", 1.0)), Vector3(float(o[0]), float(o[1]), float(o[2])))
 	var out: ArrayMesh = RigBake.merge([{mesh = full}]) if full != null else null
 	_meshes[model_name] = out
 	return out

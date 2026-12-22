@@ -171,7 +171,7 @@ static func footprint_of(prop: String) -> Rect2:
 		var xf: Transform3D = p["xf"]
 		for cx: float in [-float(o[0]), float(sz[0]) - float(o[0])]:
 			for cz: float in [-float(o[2]), float(sz[2]) - float(o[2])]:
-				var w := xf * (Vector3(cx, 0.0, cz) * S)
+				var w := xf * (Vector3(cx, 0.0, cz) * AiVoxelModels.cell_m(String(p["model"])))
 				var pt := Vector2(w.x, w.z)
 				if first:
 					r = Rect2(pt, Vector2.ZERO)
@@ -189,7 +189,7 @@ static func use_local(prop: String) -> Vector3:
 	var p: Dictionary = parts[0]
 	var mk: Dictionary = AiVoxelModels.model(String(p["model"])).get("markers", {})
 	var u: Array = mk.get("use", [0, 0, 0])
-	return (p["xf"] as Transform3D) * (Vector3(float(u[0]), 0.0, float(u[2])) * S)
+	return (p["xf"] as Transform3D) * (Vector3(float(u[0]), 0.0, float(u[2])) * AiVoxelModels.cell_m(String(p["model"])))
 
 
 ## The prop's voxel bounds in its own frame (metres): the union of its parts' model boxes, height included.
@@ -204,7 +204,7 @@ static func bounds_of(prop: String) -> AABB:
 		for cx: float in [-float(o[0]), float(sz[0]) - float(o[0])]:
 			for cy: float in [-float(o[1]), float(sz[1]) - float(o[1])]:
 				for cz: float in [-float(o[2]), float(sz[2]) - float(o[2])]:
-					var w := xf * (Vector3(cx, cy, cz) * S)
+					var w := xf * (Vector3(cx, cy, cz) * AiVoxelModels.cell_m(String(p["model"])))
 					if first:
 						r = AABB(w, Vector3.ZERO)
 						first = false
@@ -277,7 +277,36 @@ func _make_node(node_name: String, prop: String, xf: Transform3D) -> MeshInstanc
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.transform = xf
 	add_child(mi)
+	_add_life(mi, prop)
 	return mi
+
+
+## Cloud W looks: a part's `fire` marker (the yard hearth, the still's furnace) gets a flickering fire light, the
+## hearth its smoke; a `steam` marker (the still's worm tub) a faint steam (ValleyCampLife, under the prop's node).
+func _add_life(mi: MeshInstance3D, prop: String) -> void:
+	var life: ValleyCampLife = null
+	var smoke_at := PackedVector3Array()
+	var steam_at := PackedVector3Array()
+	for p: Dictionary in parts_of(prop):
+		var mk: Dictionary = AiVoxelModels.model(String(p["model"])).get("markers", {})
+		var c := AiVoxelModels.cell_m(String(p["model"]))
+		var xf: Transform3D = p["xf"]
+		if mk.has("fire"):
+			var f: Array = mk["fire"]
+			var at := xf * (Vector3(float(f[0]), float(f[1]), float(f[2])) * c)
+			if life == null:
+				life = ValleyCampLife.under(mi, host)
+			var big := String(p["model"]) == "yard_hearth"
+			life.fire(at + Vector3(0.0, 0.15, 0.0), 2.2 if big else 0.9, 7.0 if big else 3.0, "FireLight_" + String(p["model"]))
+			if big:
+				smoke_at.append(at + Vector3(0.0, 3.3, -0.35))    # out of the hood's top
+		if mk.has("steam"):
+			var st: Array = mk["steam"]
+			steam_at.append(xf * (Vector3(float(st[0]), float(st[1]), float(st[2])) * c))
+	if not smoke_at.is_empty():
+		ValleyCampLife.smoke(mi, smoke_at, false, "HearthSmoke")
+	if not steam_at.is_empty():
+		ValleyCampLife.smoke(mi, steam_at, true, "StillSteam")
 
 
 # ------------------------------------------------------------------ where things may stand

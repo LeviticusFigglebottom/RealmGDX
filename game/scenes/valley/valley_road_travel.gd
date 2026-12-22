@@ -668,8 +668,57 @@ func _folk_line(slot: int, key: int, roles: Array, at: Vector3, out_dir: Vector3
 			var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
 			rig.name = "Rig"
 			node.add_child(rig)
+			# Cloud W looks: each stands its own way, at its own task, alive (ValleyCampLife ticks it near the camera).
+			var task := folk_task(String(r[2]), String(r[0]), k)
+			node.rotation.y = yaw + float(task["turn"])
+			var life := ValleyCampLife.under(node, host)
+			var t0 := float(posmod(pseed, 97)) * 0.37
+			life.add_swinger(rig, func(n: Node3D, t: float) -> void:
+				(n as CrowdRig).set_pose(folk_pose(StringName(String(task["pose"])), t + t0, (n as CrowdRig).leg_drop_m, _look_yaw(n))))
 		out.append(node)
 	return out
+
+
+## What one of a road party does while it waits on the road (cloud W looks): the merchant calls to the traveller, the
+## carters and the broken cart's carter tend to the load and the wheel, the guards and the watch stand guard across the
+## road a little turned, the priest stands with joined hands, the pilgrims look about. {pose, turn (rad)}.
+static func folk_task(who: String, role: String, k: int) -> Dictionary:
+	match who:
+		"carter":
+			if role == "merchant":
+				return {"pose": "hawk", "turn": 0.15}
+			return {"pose": "tend", "turn": 1.2 if k % 2 == 0 else -1.0}
+		"caravan_guard", "road_watch":
+			return {"pose": "guard", "turn": (0.25 if k % 2 == 0 else -0.3)}
+		"pilgrim":
+			return {"pose": "kneel" if role == "priest" else "idle_look", "turn": 0.0 if role == "priest" else (0.4 if k % 2 == 0 else -0.5)}
+	return {"pose": "idle_look", "turn": 0.0}
+
+
+## The pose of a road body at time `t`: the task's loop (ResidentPoses) over a breath and a slow shift of weight, the
+## head turned `look` toward the traveller when near (clamped as the townsfolk's are).
+static func folk_pose(kind: StringName, t: float, leg_drop: float, look: float) -> Dictionary:
+	var p := {}
+	p[&"torso"] = Vector3(deg_to_rad(1.5 * sin(t * 1.6)), deg_to_rad(3.0 * sin(t * 0.31)), 0.0)
+	if kind != &"kneel":
+		p[&"hips_offset"] = Vector3(0.025 * sin(t * 0.42), 0.0, 0.0)
+	ResidentPoses.apply(p, kind, t, leg_drop)
+	var h: Vector3 = p.get(&"head", Vector3.ZERO)
+	p[&"head"] = Vector3(h.x, clampf(h.y + look, -deg_to_rad(70.0), deg_to_rad(70.0)), h.z)
+	return p
+
+
+## The head's turn toward the local player when within 8 m and in front (else 0).
+func _look_yaw(n: Node3D) -> float:
+	var pp: Variant = _player_pos()
+	if not (pp is Vector3) or n == null or not n.is_inside_tree():
+		return 0.0
+	var to := (pp as Vector3) - n.global_position
+	if Vector2(to.x, to.z).length() > 8.0:
+		return 0.0
+	var fwd := n.global_transform.basis.z
+	var rel := wrapf(atan2(to.x, to.z) - atan2(fwd.x, fwd.z), -PI, PI)
+	return clampf(rel, -deg_to_rad(70.0), deg_to_rad(70.0)) if absf(rel) < deg_to_rad(100.0) else 0.0
 
 
 # ------------------------------------------------------------------ a party left standing is saved with the trip

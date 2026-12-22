@@ -17,7 +17,9 @@ check(doc) returns a list of (model, rule, message). Rules:
   required   the models the valley needs are all present
   assembly   models that stand only together (cart and wheels) form one piece that rests on y = 0
   placed     every grounded prop the game places (the `placed` table: models merged into one mesh) names
-             known models or assemblies, with whole-voxel offsets on the ground and quarter turns
+             known models or assemblies, with whole-voxel offsets on the ground and quarter turns; a part that does
+             not stand on the ground itself rests on the model its `rests_on` names, placed at the same offset and
+             turn (the still's copper in fine cells on its furnace)
 """
 from aip_sculpt import FACES, components
 
@@ -273,8 +275,10 @@ def check_placed(doc):
                 out.append((name, "placed", "%s: offset %r must be whole voxels on the ground (y = 0)" % (m, at)))
             if not isinstance(p.get("turn", 0), int):
                 out.append((name, "placed", "%s: turn must be whole quarter turns" % m))
-            if not m.startswith("@") and models[m].get("stance") not in ("ground",):
-                out.append((name, "placed", "%s stands %r; a placed prop part must stand on the ground" % (m, models[m].get("stance"))))
+            rests = models[m].get("rests_on") if not m.startswith("@") else None
+            on_base = rests is not None and any(isinstance(q, dict) and q.get("model") == rests and q.get("at") == at and q.get("turn", 0) == p.get("turn", 0) for q in parts)
+            if not m.startswith("@") and models[m].get("stance") not in ("ground",) and not on_base:
+                out.append((name, "placed", "%s stands %r; a placed prop part must stand on the ground (or rest on its `rests_on` model placed with it)" % (m, models[m].get("stance"))))
     return out
 
 

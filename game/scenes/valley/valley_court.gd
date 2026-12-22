@@ -573,8 +573,9 @@ func refresh_visuals() -> void:
 	_prisoner.set_meta(&"accused", int(st["accused"]))
 	_prisoner.set_meta(&"person_name", String(st.get("name", "")))
 	add_child(_prisoner)
-	# Kneeling behind the board, on its z+ side, facing out over it.
-	_prisoner.global_position = (spot as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, -0.35, 0.45)
+	# Kneeling behind the board, on its z+ side, bent over it with the neck and the wrists through its holes (cloud W
+	# looks: a real kneel, not a standing body sunk into the ground; stocks_pose).
+	_prisoner.global_position = (spot as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.06, 0.5)
 	_prisoner.rotation.y = yaw + PI
 	if DisplayServer.get_name() != "headless":
 		var ws := _session().world_seed
@@ -584,6 +585,24 @@ func refresh_visuals() -> void:
 		var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(look), RigBake.material(), null)
 		rig.name = "Rig"
 		_prisoner.add_child(rig)
+		var life := ValleyCampLife.under(_prisoner, host)
+		life.add_swinger(rig, func(n: Node3D, t: float) -> void: (n as CrowdRig).set_pose(stocks_pose(t, (n as CrowdRig).leg_drop_m)))
+
+
+## The prisoner's pose in the stocks at time `t`: on both knees (ResidentPoses' kneel: the hips sunk by the rig's own
+## leg_drop), bent forward from the hips over the board, the head lifted through the neck hole and turning slowly to
+## the passers-by, both arms reaching forward through the wrist holes; now and then a tug at the board, a breath.
+static func stocks_pose(t: float, leg_drop: float) -> Dictionary:
+	var p := {}
+	ResidentPoses.apply(p, &"kneel", t, leg_drop)
+	var tug := pow(maxf(0.0, sin(t * 0.37)), 12.0)
+	p[&"torso"] = Vector3(deg_to_rad(50.0 + 2.0 * sin(t * 0.8) - 4.0 * tug), deg_to_rad(3.0 * sin(t * 0.23)), 0.0)
+	p[&"head"] = Vector3(deg_to_rad(-36.0 + 4.0 * tug), deg_to_rad(22.0 * sin(t * 0.17)), 0.0)
+	p[&"upper_arm_r"] = Vector3(deg_to_rad(-78.0 + 6.0 * tug), 0.0, deg_to_rad(-14.0))
+	p[&"lower_arm_r"] = Vector3(deg_to_rad(-6.0), 0.0, 0.0)
+	p[&"upper_arm_l"] = Vector3(deg_to_rad(-78.0 + 6.0 * tug), 0.0, deg_to_rad(14.0))
+	p[&"lower_arm_l"] = Vector3(deg_to_rad(-6.0), 0.0, 0.0)
+	return p
 
 
 ## Who is in the stocks now: {name, accused, until, pos} or {}.

@@ -30,6 +30,7 @@ if HERE not in sys.path:
 import aip_animals  # noqa: E402
 import aip_check  # noqa: E402
 import aip_mounts  # noqa: E402
+import aip_siege  # noqa: E402
 import aip_stations  # noqa: E402
 import aip_waystones  # noqa: E402
 import aip_things  # noqa: E402
@@ -90,6 +91,7 @@ def build_all():
     models.update(aip_animals.build())
     models.update(aip_things.build())
     models.update(aip_stations.build())
+    models.update(aip_siege.build())
     models.update(aip_mounts.build())
     models.update(aip_waystones.build())
     return models
@@ -98,6 +100,7 @@ def build_all():
 def all_assemblies():
     out = dict(aip_things.ASSEMBLIES)
     out.update(aip_stations.ASSEMBLIES)
+    out.update(aip_siege.ASSEMBLIES)
     out.update(aip_waystones.ASSEMBLIES)
     return out
 

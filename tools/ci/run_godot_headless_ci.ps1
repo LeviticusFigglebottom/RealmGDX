@@ -348,6 +348,9 @@ $godotSuites = @(
     # Cloud W craft: forging, cooking and alchemy at the town's forge, yard kitchen and wise-woman's bench from New
     # Journey (simple / standard / deep, materials from the purse's goods, the item in the ledger, saved, bounded sales).
     @{ Name = "test_w_craft_live"; Script = "res://scenes/valley/tests/test_w_craft_live.gd" },
+    # Cloud W looks: the siege camp's models, shaped canvas, moving engines, fire and banners measured (draw calls,
+    # vertices, tick cost); the hearth and the still; the stocks' kneel and the road folk's tasks (headless, no render).
+    @{ Name = "test_w_looks"; Script = "res://scenes/valley/tests/test_w_looks.gd" },
     # polish-r4 (+ cloud W craft's kitchen and bench: 16): the grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
     # mechanic still opens from 1.5 m beyond its use point).
     @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },

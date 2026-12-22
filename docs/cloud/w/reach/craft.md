@@ -129,11 +129,12 @@ All in Belorgard on a fresh New Journey (old_empire, seed 11 works; the journey 
    the mode choices). Check the prompt does not fight the farrier card at the anvil 2.6 m away.
 2. The same card in deep mode mid-loop (press "Start the work by hand", then the bellows a few times): the iron's
    temperature fact and the swing bar must read clearly at 1080p and 2560x1080.
-3. The Flagon's yard kitchen prop at about (-13.8, -24.2), daylight (next morning, 09:00): table, barrel, crate and
-   bench should stand on the ground and read as a kitchen work spot; it is made from existing furniture models only
-   (no hearth or fire model exists; a fire/hearth model is owed).
-4. The wise-woman's bench at about (-22.0, 15.0), 09:00 and 21:00 (it has no lantern of its own: placed parts must be
-   ground models): does it read as an apothecary's bench by the cottage?
+3. The Flagon's yard kitchen prop at about (-13.8, -24.2), daylight (next morning, 09:00): since cloud W looks it is
+   a stone yard hearth with its fire, crane, pot and smoke hood between a barrel and a crate (docs/cloud/w/LOOKS.md,
+   Photograph 7).
+4. The wise-woman's bench at about (-22.0, 15.0), 09:00 and 21:00: since cloud W looks the still stands behind it
+   (furnace glow, copper in fine cells, steam; docs/cloud/w/LOOKS.md, Photograph 8): does it read as an apothecary's
+   bench by the cottage?
 5. The town's notice board after two sales: the craft and sale lines.
 
 ## 5. What remains missing, and why

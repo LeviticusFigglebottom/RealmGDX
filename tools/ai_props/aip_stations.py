@@ -747,10 +747,13 @@ PLACED = {
     # Cloud W craft: the Flagon's yard kitchen (a work table, a barrel and a crate of stores, a bench) and the
     # wise-woman's bench (a table, a basket of herbs and goods, a crate, a stool). Placed parts stand on the ground;
     # game/scenes/valley/valley_craft_stations.gd opens the crafting card at each.
-    "flagon_kitchen": [("table", (0, 0, 0), 0), ("barrel", (-21, 0, 0), 0), ("crate", (21, 0, -1), 0),
-                       ("bench", (0, 0, -13), 0)],
-    "wise_bench": [("table", (0, 0, 0), 0), ("basket_goods", (-21, 0, 2), 0), ("crate", (20, 0, 0), 1),
-                   ("stool", (0, 0, 13), 0)],
+    # Cloud W looks: the kitchen is a stone yard hearth (fire, crane and pot, a griddle to work on, the smoke hood;
+    # aip_siege.yard_hearth) between its water barrel and a crate of stores, where a bare table stood; the
+    # wise-woman has her still behind the bench (furnace, worm tub; aip_siege.still, and its copper in fine cells,
+    # still_copper), where the basket stood.
+    "flagon_kitchen": [("yard_hearth", (0, 0, 0), 0), ("barrel", (-21, 0, 2), 0), ("crate", (25, 0, 0), 0)],
+    "wise_bench": [("table", (0, 0, 0), 0), ("still", (8, 0, -22), 0), ("still_copper", (8, 0, -22), 0), ("crate", (20, 0, 0), 1),
+                   ("basket_goods", (-21, 0, 2), 0), ("stool", (0, 0, 13), 0)],
     # W travel: the counting house's table in the market (the clerk's stool behind it, the strongbox crate and the
     # lantern pole beside it) and the ferry landing by the jetty (the ferryman's lantern pole, a crate and a barrel).
     "counting_house": [("table", (0, 0, 0), 0), ("stool", (0, 0, -14), 0), ("stool", (0, 0, 14), 0),
