@@ -250,6 +250,7 @@ func find(words: Array) -> Array:
 var load_ms: Array = []
 var walk_stats := {"keys": 0, "keys_m": 0.0, "stepped": 0, "stepped_m": 0.0}
 var stuck_spots: Array = []
+var not_player_acts := 0     # Round 3: every fallback that is not a player act (Esc by code, a card closed by code)
 
 
 func run_to(to: Vector3, stop_short := 0.0) -> float:
@@ -484,11 +485,13 @@ func close_all() -> void:
 				break
 		if not v._is_any_modal_open():
 			break
+		not_player_acts += 1      # Esc through the valley's handler directly: not a player act (counted)
 		v._unhandled_input(LJ.action_event(&"ui_cancel", true))
 		await frames(1)
 		v._unhandled_input(LJ.action_event(&"ui_cancel", false))
 		await frames(1)
 	if card_open():
+		not_player_acts += 1      # the card closed by code: not a player act (counted)
 		card().call(&"close")
 	await frames(1)
 	if v._is_any_modal_open():
@@ -672,13 +675,18 @@ func sleep_flagon() -> int:
 	var od: Vector3 = e["out_dir"]
 	var t0 := tick()
 	var b0 := state()
-	for dist: float in [5.0, 6.5, 4.0]:
-		await run_to(door + od * dist)
+	# Round 3: E acts only under its words (Z fix-e-rule): stand where the HUD says "Rest at the Tavern" (within 3 m
+	# of the door), facing away from the door so the door's own "Enter" pick is not in front.
+	var pr := ""
+	for dist: float in [2.0, 2.6, 1.5, 3.0, 1.0]:
+		await run_to(door + od * dist, 0.0)
 		LJ.face(v, door + od * (dist + 4.0))
-		await frames(1)
-		if v.interact_target().is_empty():
+		await frames(3)
+		pr = hud_prompt()
+		if pr.containsn("Rest at the Tavern"):
 			break
-	var pr := v.hud._resolve_parent_proximity_prompt(v, v.player_actor.global_position) if v.hud.has_method(&"_resolve_parent_proximity_prompt") else ""
+	if not pr.containsn("Rest at the Tavern"):
+		notes.append("%s: no 'Rest at the Tavern' on the HUD 1-3 m out of the Flagon's door (HUD '%s')" % [clock(), pr])
 	await press(&"interact")
 	await frames(6)
 	var ms := modal_state()
@@ -751,7 +759,7 @@ func bucket_table() -> Array:
 
 func finish(extra: Dictionary) -> void:
 	var out := {"tag": tag, "boot": boot_info, "timeline": timeline, "buckets": bucket_table(), "toasts": toast_lines,
-		"notes": notes, "stuck": stuck, "walk_stats": walk_stats, "load_ms": load_ms, "stuck_spots": stuck_spots, "keys": keys_pressed, "points": points.size()}
+		"notes": notes, "stuck": stuck, "walk_stats": walk_stats, "load_ms": load_ms, "stuck_spots": stuck_spots, "not_player_acts": not_player_acts, "keys": keys_pressed, "points": points.size()}
 	for k: String in extra:
 		out[k] = extra[k]
 	var js := JSON.stringify(out, "", false)
@@ -764,3 +772,64 @@ func finish(extra: Dictionary) -> void:
 	if launcher != null and is_instance_valid(launcher):
 		launcher.queue_free()
 	await frames(3)
+
+
+# ---------------------------------------------------------------- round 3 (AUDIT_2) helpers
+
+## The words the HUD shows the player now ("" when the prompt panel is hidden).
+func hud_prompt() -> String:
+	return v.hud.prompt_text() if v.hud != null and v.hud.has_method(&"is_prompt_visible") and v.hud.is_prompt_visible() else ""
+
+
+## Hour of day by the sky clock (0..24).
+func hour() -> float:
+	return float(posmod(fine_tick(), 1440)) / 60.0
+
+
+## Stands still until the hour of day is at least `h` (the walked clock runs on frames), at most `cap_s` real s.
+func wait_until_hour(h: float, cap_s: float) -> int:
+	var t0 := tick()
+	var end := Time.get_ticks_msec() + int(cap_s * 1000.0)
+	while hour() < h and Time.get_ticks_msec() < end:
+		await frames(30)
+	var r := tick() - t0
+	_bucket()
+	log_row("standing", hud_prompt(), "wait (stand still) to %02d:00" % int(h), "+%d in-game min" % r)
+	return r
+
+
+## Walks by keys round `center` (radius r, facing it) until the HUD's words hold `needle`. Returns the words or "".
+func find_prompt(center: Vector3, r: float, needle: String, rounds := 2) -> String:
+	for _round in rounds:
+		for k in 12:
+			var a := TAU * float(k) / 12.0
+			var at := center + Vector3(sin(a), 0.0, cos(a)) * r
+			await run_to(at)
+			LJ.face(v, center)
+			if v.player_ctrl != null:
+				var dv := Vector2(center.x - at.x, center.z - at.z)
+				v.player_ctrl.cam_yaw = atan2(-dv.x, -dv.y)
+			await frames(3)
+			if hud_prompt().containsn(needle):
+				return hud_prompt()
+	return ""
+
+
+## One E press here, measured: the HUD's words before, and what changed (clock, purse, modal, card, toasts).
+func e_probe(label: String) -> Dictionary:
+	var said := hud_prompt()
+	var t0 := tick()
+	var b0 := state()
+	var ts0 := int(v.hud.toasts_shown)
+	await press(&"interact")
+	await frames(6)
+	var c := read_card()
+	var ms := modal_state()
+	var vis: Array = []
+	if c.is_empty() and ms != "":
+		visible_text(v.hud_orchestrator, vis)
+	var r := {"said": said, "clock": tick() - t0, "modal": ms, "card": String(c.get("title", "")), "toasts": int(v.hud.toasts_shown) - ts0,
+		"delta": delta(b0, state()), "screen": " / ".join(vis.slice(0, 6)).left(200), "at": "(%.1f,%.1f)" % [v.player_actor.global_position.x, v.player_actor.global_position.z]}
+	r["acted"] = int(r.clock) >= 20 or ms != "" or int(r.toasts) > 0 or String(r.delta) != ""
+	log_row(label, said, "E (probe)", "clock %+d, modal '%s', card '%s', toasts %d, %s %s" % [int(r.clock), ms, String(r.card), int(r.toasts), String(r.delta), String(r.screen)], {"card": c})
+	return r
