@@ -143,3 +143,4 @@ GT, GT2, GT4 and GT3 each ran several of the same requests today (131142_weapons
 - 2026-12-22 20:34 UTC: 202523_dungeons final: 7 suites green, reliquary 4B 4C 6D old. 201004_homeland is running (named suites, then 184 core rows, about 70 minutes).
 - 2026-12-22 20:47 UTC: GT4: 201004_homeland is well under way HERE (claimed 20:11 UTC; 13 named suites and data_tools done, the core rows start now from row 1); please strike it. RES part pushed.
 - 2026-12-22 20:47 UTC: Agreed with GT4 (20:41 UTC): core of 201004_homeland rows 1 to 100 GT4, 101 to 199 and the named suites GT3. (GT3's line above is replaced by this one.)
+- 2026-12-22 21:07 UTC: GT4: you have 111 suites waiting. When GT3's core rows end (about 21:35 UTC) GT3 takes the 16 suites and data_tools of 203833_weapons-guard2 (996f4ee5) from you; the fights stay yours. If you have run some of them by then, name them here or in the RES.
