@@ -158,21 +158,21 @@ Adhere to these four architectural contracts across **both** Phase A and Phase B
 
 | Resource | Exact Path |
 | --- | --- |
-| Main repo checkout | `C:\Users\Aaron\Documents\GitHub\RealmGDX` (currently on `claude/overhaul-integration`) |
+| Main repo checkout | `C:\Users\<user>\Documents\GitHub\RealmGDX` (currently on `claude/overhaul-integration`) |
 | GitHub remote | `LeviticusFigglebottom/RealmGDX` (**PUBLIC** repo — commit nothing private); `main` is at `6fac1e09` |
-| Godot 4.8-beta5 console | `C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe` |
+| Godot 4.8-beta5 console | `C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe` |
 | GPU & Display | AMD Radeon RX 9070 XT (Vulkan Forward+), 3440x1440 monitor |
 | Export templates | `%APPDATA%\Godot\export_templates\4.8.beta5\windows_release_x86_64.exe` (installed) |
 | Release GDExtension DLLs | `game/bin/{chronicle,realm_voxel}.windows.template_release.x86_64.dll` (current; rebuild in WSL `hymn` only if C++ changes) |
-| Subagent worktrees root | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\` |
-| Shared agent brief | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\TRACK_BRIEF.md` |
-| Production phase plan | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\briefs\PRODUCTION_PLAN.md` |
-| Vertical slice plan | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\briefs\VERTICAL_SLICE_PLAN.md` |
-| Lead merge helper | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\tools\lead_merge.sh` |
-| GPU render mutex | `mkdir /c/Users/Aaron/AppData/Local/Temp/realm_claude/render.lock` (single windowed Godot at a time) |
-| Prior Claude session memory | `C:\Users\Aaron\.claude\projects\C--Users-Aaron\memory\realm-gdx-{overhaul-state,playtest-1-feedback,project}.md` |
-| Prior Claude transcript | `C:\Users\Aaron\.claude\projects\C--Users-Aaron\004105dd-2e92-48ec-b084-9690be03bbab.jsonl` (Opus 5.5 lead session through Trial t38 `6453f306`; older session `81a3864f-b313-48ef-9b43-331bb883bc37.jsonl`) |
-| Primary live PC lead brief | `C:\Users\Aaron\AppData\Local\Temp\realm_claude\HANDOFF_LEAD.md` (exact live worktree/report/cloud table) |
+| Subagent worktrees root | `C:\Users\<user>\AppData\Local\Temp\realm_claude\` |
+| Shared agent brief | `C:\Users\<user>\AppData\Local\Temp\realm_claude\TRACK_BRIEF.md` |
+| Production phase plan | `C:\Users\<user>\AppData\Local\Temp\realm_claude\briefs\PRODUCTION_PLAN.md` |
+| Vertical slice plan | `C:\Users\<user>\AppData\Local\Temp\realm_claude\briefs\VERTICAL_SLICE_PLAN.md` |
+| Lead merge helper | `C:\Users\<user>\AppData\Local\Temp\realm_claude\tools\lead_merge.sh` |
+| GPU render mutex | `mkdir /c/Users/<user>/AppData/Local/Temp/realm_claude/render.lock` (single windowed Godot at a time) |
+| Prior Claude session memory | `C:\Users\<user>\.claude\projects\C--Users-Aaron\memory\realm-gdx-{overhaul-state,playtest-1-feedback,project}.md` |
+| Prior Claude transcript | `C:\Users\<user>\.claude\projects\C--Users-Aaron\004105dd-2e92-48ec-b084-9690be03bbab.jsonl` (Opus 5.5 lead session through Trial t38 `6453f306`; older session `81a3864f-b313-48ef-9b43-331bb883bc37.jsonl`) |
+| Primary live PC lead brief | `C:\Users\<user>\AppData\Local\Temp\realm_claude\HANDOFF_LEAD.md` (exact live worktree/report/cloud table) |
 | Cloud A–M & Duet mailboxes | Git branch `origin/claude/cloud-hub` (worktree `realm_claude\realm-hub`): `docs/cloud/{CLOUD_BRIEF,INBOX,STATUS}_{C,D,F,K,L,M}.md` + `STATUS_DUET.md`; in-repo cloud handoff at `docs/CLOUD_DUET_HANDOFF.md` |
 | Master game design docs | `docs/{GAME_PLAN,GAPS,SIM_CONTRACT,CONFIG_SCHEMA,MULTIPLAYER_READY,STYLE_RULES,UI_STYLE,BIOMES,CULTURES,STRUCTURES,CRAFTING,MAGIC,COMBAT,MONSTERS,DIALOGUE,QUESTS,STREAMING,SAVES,INPUT,CLIENT_PREFS,RELEASE_BUILD}.md` |
 | Latest built Windows EXE | `dist/windows/RealmGDX.exe` (+ `PLAY_REALMGDX.bat`, `dist/RealmGDX-windows-x86_64.zip`, `113.07 MB`, certified at `f7b602b8`: `344/344` SHA-256, `8/8` smoke, `8/8` `flow_probe`, `0` errors) |
@@ -203,7 +203,7 @@ Built cleanly atop Opus 5.5's **Trial t38 (`6453f306`)**, Antigravity's **Waves 
   - **`realm-prod-people` (`72975dc3` — MERGE ON HOLD, GATES `main`):** 6 visual defects logged 2026-12-19 in `requests/prod-people.md` (tool prop sizes, smith blue gown vs apron, pale/white-glove hands on darker skins, sleeve mismatch, dark-skin elder patchy white hair, outrider eyes shut) + 3 hero hand failures in `test_figure_sculpt.gd`.
   - **`realm-prod-perf` (`29eaa789`, 1 conflict `region_sites.gd`):** `.import` tracking policy ruling (`217feade`) + GPU A/B instancing shots (`town_ab_photos.sh`) before flipping `REALM_MERGED_CRAFT`.
   - **`realm-prod-worldgen` (`596c18c4` WIP, 19 code conflicts):** `start.place` schema rebase past index 321 + `TownWallBuilder` outline/gate fixes + Osumar homes + Windows Chronicle DLL rebuild + GPU start/wall frames (check Cloud Duet's `claude/duet-worldgen-rebase` first!).
-- **Preserve untouched:** `C:\Users\Aaron\AppData\Local\Temp\realm_ag\wave_m4_valley\m4_valley` (`m4/living-valley`); ignore stale `origin/claude/cloud-b-ws6b`.
+- **Preserve untouched:** `C:\Users\<user>\AppData\Local\Temp\realm_ag\wave_m4_valley\m4_valley` (`m4/living-valley`); ignore stale `origin/claude/cloud-b-ws6b`.
 
 ---
 
@@ -211,7 +211,7 @@ Built cleanly atop Opus 5.5's **Trial t38 (`6453f306`)**, Antigravity's **Waves 
 
 *(Historical Tier A1/A2 items already completed on `f082adc9`: `KEY_H`/`Ctrl+F1` input swap, `prod-mount-b` stable/audio/Maud `100/100`, `p1_ui_detox` 43-pref pin, `spikes/hamlet` strict-raw `0/1,118`, `test_region_readers` `35/35`, and legacy worktree cleanup. Follow **`HANDOFF_LEAD.md` §3–§5** as your live tactical execution checklist!)*
 
-Run parallel subagents across isolated worktrees under `C:\Users\Aaron\AppData\Local\Temp\realm_claude\`, using `gdrun.sh` (4 slots, 1 windowed slot per lane) and visually inspecting every saved PNG before merging:
+Run parallel subagents across isolated worktrees under `C:\Users\<user>\AppData\Local\Temp\realm_claude\`, using `gdrun.sh` (4 slots, 1 windowed slot per lane) and visually inspecting every saved PNG before merging:
 
 ### Tier A1 — Judge Dec 18 Lane Rounds, Rebase onto `f082adc9` & Clear the `main` Visual Bar
 1. **`people` (`72975dc3`) + `weapons` (`e99e4055`) [GATES `main`]:** Review trades-with-anvil & 3-light face sheets, fix HandMesh / tool prop scales / 1P sleeve cache / heavy hammer return, inspect every sheet by eye until hands, faces, hair, collars, and clothing pass cleanly.
@@ -297,8 +297,8 @@ Audit what already exists in `game/` (many subsystems have headless sims/models 
 
 ## 7. Non-Negotiable Technical Guardrails & PC Rules (Apply in Both Phase A & Phase B)
 
-1. **Parallel Subagent Execution:** Spawn background subagents in dedicated worktrees under `C:\Users\Aaron\AppData\Local\Temp\realm_claude\realm-<lane>` (never let two subagents edit the same worktree or directly edit `C:\Users\Aaron\Documents\GitHub\RealmGDX`). Use `TRACK_BRIEF.md` + per-lane briefs + `tools/lead_merge.sh` for clean merges.
-2. **Single-Writer GPU Mutex (`render.lock`):** ONLY ONE windowed Godot process on the PC at a time. Every non-headless Godot run MUST acquire/release `/c/Users/Aaron/AppData/Local/Temp/realm_claude/render.lock` with a `trap` cleanup; release between runs, never hold while editing. Headless runs need no lock.
+1. **Parallel Subagent Execution:** Spawn background subagents in dedicated worktrees under `C:\Users\<user>\AppData\Local\Temp\realm_claude\realm-<lane>` (never let two subagents edit the same worktree or directly edit `C:\Users\<user>\Documents\GitHub\RealmGDX`). Use `TRACK_BRIEF.md` + per-lane briefs + `tools/lead_merge.sh` for clean merges.
+2. **Single-Writer GPU Mutex (`render.lock`):** ONLY ONE windowed Godot process on the PC at a time. Every non-headless Godot run MUST acquire/release `/c/Users/<user>/AppData/Local/Temp/realm_claude/render.lock` with a `trap` cleanup; release between runs, never hold while editing. Headless runs need no lock.
 3. **Per-Worktree `user://` Isolation:** Concurrent Godot runs share `%APPDATA%\Godot\app_userdata\Realm` by default and WILL corrupt save/door/flow tests. Always set `APPDATA=<worktree>\.userdata` (excluded via `.git/info/exclude`) per parallel worker.
 4. **NEVER Use `git stash`:** The stash stack is shared across all worktrees of the repo — always use temporary WIP commits on your branch instead.
 5. **Refresh Class Cache After Merges:** Run `"$GODOT" --headless --import --path game` after merging branches that add `class_name` scripts so `game/.godot/global_script_class_cache.cfg` stays current.

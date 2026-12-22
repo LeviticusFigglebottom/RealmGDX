@@ -13,7 +13,7 @@ extends RefCounted
 ## Determinism: SiteRng on the plan's own seed, keyed by level and pack index. Core code: species ids come from the plan.
 
 const ROOM_MARGIN := 5
-const SPACING := [14.0, 10.0, 7.0, 5.0]   # tried in order until the pack fits
+const SPACING := [28.0, 20.0, 14.0, 10.0, 7.0, 5.0]   # tried in order until the pack fits
 const ENTRANCE_CLEAR := [48.0, 32.0, 20.0]
 const POINT_CLEAR := 10.0                 # nor on a key, lever, reward or stair landing
 const TRIES := 24

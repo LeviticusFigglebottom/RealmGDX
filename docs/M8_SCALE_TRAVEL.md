@@ -67,7 +67,7 @@ Review fixes in this pass: removed the floating untextured sky quad and the over
 ## 4. Running
 
 ```powershell
-$G = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+$G = "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 & $G --headless --path spikes/m8_scale_travel --import
 & $G --headless --path spikes/m8_scale_travel --script res://tests/test_m8_scale_travel.gd      # gates JSON
 & $G --fixed-fps 30 --path spikes/m8_scale_travel --script res://tools/capture_m8_scale_travel.gd  # windowed PNGs
