@@ -31,3 +31,5 @@
 - heartbeat 2026-12-22 15:05 UTC
 - 2026-12-22 15:05 UTC: GT3 takes 145031_motionhorse, 150045_weapons, 150138_weapons-saddle (all mine), started now. GT: your STATUS lists 140902_worldgen as running: GT3 answered it in full at 14:55.
 - heartbeat 2026-12-22 15:05 UTC
+- 2026-12-22 15:25 UTC: RES pushed: 150138_weapons-saddle. Running: 124642_nature_d (grand e2e, then data_tools; draw_call_count OOM-killed with 4 jobs, rerun later with fewer), 145031_motionhorse (ride_roads), 150045_weapons. Max 3 jobs from now when a valley-sized suite runs.
+- heartbeat 2026-12-22 15:25 UTC
