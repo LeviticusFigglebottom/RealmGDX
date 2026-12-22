@@ -96,7 +96,7 @@ func _rules() -> void:
 	c.begin(far)
 	var paid := w0 - c.will
 	var broke := c.struck(20.0, false)
-	var kept := c.will == w0 - float(far.cost) and paid == float(far.cost)
+	var kept: bool = c.will == w0 - float(far.cost) and paid == float(far.cost)
 	var casts := 1
 	while not c.pick(10.0).is_empty():
 		c.begin(c.pick(10.0))
@@ -107,7 +107,7 @@ func _rules() -> void:
 		c.release()
 	var was_dry := c.dry
 	c.rest(1.0)
-	var still := c.pick(10.0).is_empty() and c.decide(1.5, true, true)["do"] == "strike" and c.decide(5.0, true, true)["do"] == "back"
+	var still: bool = c.pick(10.0).is_empty() and c.decide(1.5, true, true)["do"] == "strike" and c.decide(5.0, true, true)["do"] == "back"
 	var waited := 1.0
 	while c.dry and waited < 60.0:
 		c.rest(0.5)
@@ -180,6 +180,7 @@ func _shoot(id: String) -> Dictionary:
 	seen.clear()
 	ce._enemy_arrows.clear()
 	var c := FoeCaster.of(foe)
+	c._touches.clear()
 	c.casting = FoeCaster.spell(id)
 	ce.set_player_targets([])
 	c.loose(ce, foe, {"pos": hero.global_position, "actor": hero, "slot": 0})
@@ -227,8 +228,16 @@ func _bodies() -> void:
 	var slowed := hero.vitals.limp
 	rec = _shoot("heat_bolt")
 	hp0 = hero.hp
+	var near := [INF]
+	var gap := func(_t: float) -> void:
+		if is_instance_valid(rec.node):
+			near[0] = minf(near[0], Vector2(hero.global_position.x - (rec.node as Node3D).global_position.x, hero.global_position.z - (rec.node as Node3D).global_position.z).length())
+	_fly(rec, RigActor.WALK, gap)
+	var clear := hero.hp == hp0 and seen.is_empty()
+	rec = _shoot("heat_bolt")
+	(rec.node as RangedArrowProjectile).velocity *= 3.4      # planted: the player's own 34 m/s
 	_fly(rec, RigActor.WALK)
-	_gate("FK8b", hero.hp == hp0 and seen.is_empty() and is_equal_approx(slowed, 1.8), "one who walks as it leaves the hand is clear of it, 10 m off; the frost slows for 1.8 s", "%.2f m aside at the end" % (hero.global_position.x - 600.0))
+	_gate("FK8b", clear and hero.hp < hp0 and is_equal_approx(slowed, 1.8), "one who walks as it leaves the hand is clear of it, 10 m off (planted: at 34 m/s he is not); the frost slows for 1.8 s", "nearest %.2f m" % near[0])
 
 	rec = _shoot("heat_bolt")
 	hero.fsm.set_block(true)
@@ -282,6 +291,7 @@ func _bodies() -> void:
 	hp0 = hero.hp
 	var blind := FoeCaster.line_clear(ce, foe, {"pos": hero.global_position})
 	_fly(rec)
+	var wall_said := String(rec.get("result", ""))
 	var stopped := hero.hp == hp0 and String(rec.get("result", "")) == "stopped" and not blind
 	wall.free()
 	await physics_frame
@@ -297,7 +307,7 @@ func _bodies() -> void:
 	hp0 = hero.hp
 	_fly(rec)
 	_gate("FK9", stopped and not held and hero.hp == hp0 and float(friend["hp"]) < fhp and String(rec.get("result", "")) == "friend" and int(friend.get("hurt_by_slot", -1)) == -1,
-		"a wall stops it; he waits for his own to be out of the line, and one who steps in takes it", "friend %.1f -> %.1f" % [fhp, float(friend["hp"])])
+		"a wall stops it; he waits for his own to be out of the line, and one who steps in takes it", "wall: %s (%s, clear %s), clear before %s, friend %.1f -> %.1f (%s, by %d), hero %.1f -> %.1f" % [stopped, wall_said, blind, held, fhp, float(friend["hp"]), rec.get("result", ""), int(friend.get("hurt_by_slot", -1)), hp0, hero.hp])
 	ce.remove_battle_fighter("fk_friend")
 	await physics_frame
 

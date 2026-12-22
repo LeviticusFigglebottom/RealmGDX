@@ -507,7 +507,7 @@ static func step_bolt(enc: ValleyCombatEncounters, rec: Dictionary, proj: Ranged
 		var g := gap_to(who, a, b)
 		if float(g.m) > float(rules().get("hit_m", 0.55)):
 			continue
-		if space != null and HitSweeper.world_blocks(space, g.at, who.global_position + Vector3(0.0, CHEST_M, 0.0)):
+		if space != null and HitSweeper.world_blocks(space, a, who.global_position + Vector3(0.0, CHEST_M, 0.0)):
 			continue                                          # it burst on a wall with him behind it
 		rec.passed[who.get_instance_id()] = true              # once, whatever comes of it
 		var info := c.strike(sp, who, g.at, rec.from, shooter, enc.get_parent())
