@@ -373,6 +373,7 @@ func _run() -> void:
 	var ids7 := LJ.card_ids(v)
 	var c7 := purse()
 	var b7 := law().bounty(slot)
+	var t7 := tick()
 	await _press_card("plead_guilty")
 	await _frames(4)
 	var line7 := ValleyLawLife.of(v).last_line
@@ -380,7 +381,8 @@ func _run() -> void:
 	var hist: Array = v.session.hub_cc.trials.trial_history_by_slot.get(slot, [])
 	var verdict := String((hist[-1] as Dictionary).get("verdict", "")) if not hist.is_empty() else ""
 	# The magistrate (TrialSim, his traits) gives a fine, or the stocks or the cells: either is the crime answered.
-	var answered := (verdict == "fined" and fine7 > 0 and fine7 <= ValleyLaw.BOUNTY_CAP_CP) or (verdict in ["stocks_pillory", "gaol_sentence"] and law().serving(slot))
+	var answered := (verdict == "fined" and fine7 > 0 and fine7 <= ValleyLaw.BOUNTY_CAP_CP + ValleyLaw.GRANARY_MAX_CP) or (verdict == "gaol_sentence" and law().serving(slot)) \
+		or (verdict == "stocks_pillory" and not law().serving(slot) and tick() - t7 >= ValleyLaw.STOCKS_H * 60 - 5)
 	_gate("CR7", "plead_guilty" in ids7 and line7.begins_with("You confess to") and line7.contains("arson") and line7.contains("theft") and answered,
 		"the assize: a guilty plea is a confession naming the charges; a bounded fine paid or a sentence begun",
 		"prompt '%s' card %s bounty %d: '%s' verdict %s fine %d serving %s" % [p7, str(ids7), b7, line7, verdict, fine7, str(law().serving(slot))])
@@ -406,7 +408,8 @@ func _run() -> void:
 		await _frames(3)
 		pursued = pursued or dp().pursuit.is_pursuing()
 		carded = carded or (dp().is_card_open() and "arrest:resist" in LJ.card_ids(v))
-	_gate("CR10", slept10 >= 6 * 60 and v.session.deeds.arrest_goal(slot).is_empty() and not pursued and not carded and not bool(_readers().law_wanted),
+	# How long the night is depends on the hour the cells let the player go (a burnt granary is days in them now).
+	_gate("CR10", slept10 >= 60 and posmod(tick(), 1440) >= 6 * 60 and posmod(tick(), 1440) <= 10 * 60 and v.session.deeds.arrest_goal(slot).is_empty() and not pursued and not carded and not bool(_readers().law_wanted),
 		"the next night sleeps, and in the morning no arrest card comes and nobody pursues",
 		"slept %d min, now %02d:%02d, warrant=%s pursued=%s card=%s" % [slept10, posmod(tick(), 1440) / 60, posmod(tick(), 1440) % 60,
 			str(not v.session.deeds.arrest_goal(slot).is_empty()), str(pursued), str(carded)])

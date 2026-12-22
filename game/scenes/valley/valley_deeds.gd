@@ -642,7 +642,7 @@ func burn_granary(slot: int, pos: Vector3, observers: Array, los: Callable = Cal
 	var rec := record(slot, &"Arson", {"victim_key": "wendel_marsh", "pos": pos, "observers": observers, "los": los,
 		"magnitude": 1.6, "subkind": "granary", "place_key": "granary", "chronicle": "burn_granary", "pct": 90})
 	var unseen := (rec.get("witnesses", []) as Array).is_empty()
-	caption.emit("Flame takes the thatch of the tithe granary." + (" Nobody saw you set it. Its light will show your face to anyone who comes." if unseen else ""), "deed")
+	caption.emit("Flame takes the thatch of the tithe granary." + (" Nobody saw you set it. Its light will soon show your face: be gone." if unseen else ""), "deed")
 	return rec
 
 

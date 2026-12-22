@@ -209,7 +209,10 @@ func _named_theft(first: Dictionary) -> Dictionary:
 			await _frames(60)
 			continue
 		tried[int(nxt.i)] = true
-		rec = await _at_stall(nxt, "steal")
+		var more := await _at_stall(nxt, "steal")
+		if more.is_empty() and not law().open_charges(slot).is_empty():
+			break        # the watch came before the next stall: the last keeper counted the till and named the thief
+		rec = more
 	return rec
 
 
@@ -308,12 +311,18 @@ func _run() -> void:
 		await LJ.press(self, v, &"interact")
 		await _frames(2)
 	_gate("LW9", life().card_kind() == "fence" and life().fence_here(v), "after dark the hooded man is behind the Flagon", "%02d:%02d" % [life().minute_of_day(v) / 60, life().minute_of_day(v) % 60])
+	# PLANTED: how much the thefts brought depends on the tills; a purse that could pay is made too thin for this gate.
+	var over := maxi(0, purse() - (ValleyLaw.DISGUISE_PRICE_CP - 20))
+	if over > 0:
+		law().pay(slot, -over)
 	var c10 := purse()
 	var refused := false
 	if c10 < ValleyLaw.DISGUISE_PRICE_CP:
 		await _press_card("buy_disguise")
 		refused = not law().disguised(slot) and purse() == c10 and "Come back" in life().last_line
 	_gate("LW10", refused, "PLANTED FAULT: the disguise is refused when the purse cannot pay", "purse %d < %d: %s" % [c10, ValleyLaw.DISGUISE_PRICE_CP, life().last_line])
+	if over > 0:
+		law().pay(slot, over)
 	var h0 := law().heat()
 	await _walk_use(fence_at, 1.2)
 	await _press_card("take_job")
@@ -389,6 +398,7 @@ func _run() -> void:
 	_diag("LW19")
 	var c19 := purse()
 	var b19 := law().bounty(slot)
+	var t19 := tick()
 	await _press_card("plead_guilty")
 	var hist: Array = v.session.hub_cc.trials.trial_history_by_slot.get(slot, [])
 	var dk: Dictionary = hist[-1] if not hist.is_empty() else {}
@@ -399,8 +409,10 @@ func _run() -> void:
 		and fine >= 0 and fine <= ValleyLaw.BOUNTY_CAP_CP
 	if verdict in ["acquitted", "fined", "stocks_pillory", "gaol_sentence"]:
 		ok19 = ok19 and law().bounty(slot) == 0 and v.session.deeds.arrest_goal(slot).is_empty()
-	if verdict in ["stocks_pillory", "gaol_sentence"]:
+	if verdict == "gaol_sentence":
 		ok19 = ok19 and law().serving(slot)
+	if verdict == "stocks_pillory":         # served there and then: two hours on the clock (QA audit 2: "the clock did not move")
+		ok19 = ok19 and not law().serving(slot) and tick() - t19 >= ValleyLaw.STOCKS_H * 60 - 5
 	_gate("LW19", ok19, "the assize: plead guilty, witnesses counted, a verdict, charges and warrant closed, a bounded fine or a sentence",
 		"prompt '%s' verdict=%s eyewitnesses=%d hearsay=%d bounty %d->%d fine=%d serving=%s" % [p19, verdict, int(sc.get("direct_eyewitnesses", 0)),
 			int(sc.get("hearsay_witnesses", 0)), b19, law().bounty(slot), fine, str(law().serving(slot))])

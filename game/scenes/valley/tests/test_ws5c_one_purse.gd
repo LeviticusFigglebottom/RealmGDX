@@ -120,6 +120,10 @@ func _run() -> void:
 		burn.pressed.emit()
 	await _settle(2)
 	pres.close_card()
+	# Cloud X (QA audit 2 #4): the keeper, away at the time, no longer names an arsonist nobody saw: he is told here.
+	var fires: Array = dl.log.filter(func(d: Dictionary) -> bool: return String(d.kind) == "Arson")
+	if not fires.is_empty() and (fires[0].witnesses as Array).is_empty():
+		dl._tell("wendel_marsh", int(fires[0].event), int(fires[0].agent))
 	var hours := 0
 	while dl.arrest_goal(slot).is_empty() and hours < 48:
 		dl.advance_minutes(60)
@@ -131,7 +135,7 @@ func _run() -> void:
 		return
 	var cause := int(g.cause)
 	# The fine the watch asks is the charge sheet's (AUDIT_1 item 9, ValleyLaw.fine_due: each charge's bounty, the
-	# watch's fine clamped 10..40), as the arrest card reads it; the dialogue's raw arrest_fine for this arson is 42.
+	# watch's fine; a burnt granary the bread it cost, 160..300), as the arrest card reads it. Past a fresh purse.
 	var fine: int = int(dl.arrest_choice(slot, "open").get("fine", dl.dialogue.arrest_fine(cause)))
 	var r1 := _readings(lv)
 	u.check(_all(r1, 120), "the arson moved no coin: still 120 on every reading", str(r1))
@@ -155,17 +159,18 @@ func _run() -> void:
 	u.check(not bool(tried.get("paid", true)) and not (tried.lines as Array).is_empty() and _all(r2, fine - 1) and not dl.arrest_goal(slot).is_empty(),
 		"SHORT: paying anyway takes nothing, the guard says so, and the warrant stands", "%s / %s" % [str(tried.get("lines", [])), str(r2)])
 
-	# ---- FINE: a fresh 120 cp, paid at the card ----
-	_set_purse(lv, 120)
+	# ---- FINE: 120 cp over the fine, paid at the card ----
+	u.check(fine >= ValleyLaw.GRANARY_MIN_CP and fine <= ValleyLaw.GRANARY_MAX_CP, "the granary's fine is within its bounds", str(fine))
+	_set_purse(lv, fine + 120)
 	pres.open_arrest()
 	await _settle(2)
 	pay = _button(lv, "arrest:pay")
-	u.check(pay != null and not pay.disabled and pay.text == "Pay the fine (%d coppers)" % fine, "FINE: with 120 cp the card offers the fine", pay.text if pay != null else "no button")
+	u.check(pay != null and not pay.disabled and pay.text == "Pay the fine (%d coppers)" % fine, "FINE: with the fine and 120 cp the card offers the fine", pay.text if pay != null else "no button")
 	if pay != null:
 		pay.pressed.emit()
 	await _settle(2)
 	var r3 := _readings(lv)
-	u.check(_all(r3, 120 - fine), "FINE: the purse falls by F on all six readings, and the people's ledger follows", "F=%d %s" % [fine, str(r3)])
+	u.check(_all(r3, 120), "FINE: the purse falls by F on all six readings, and the people's ledger follows", "F=%d %s" % [fine, str(r3)])
 	var watch_ok := true
 	var guards: Array = []
 	for id: int in dl.store.persons.keys():
@@ -181,7 +186,7 @@ func _run() -> void:
 	u.check(judged, "FINE: a Judgement event cites the arson")
 	dl.advance_minutes(120)
 	var r3b := _readings(lv)
-	u.check(dl.arrest_goal(slot).is_empty() and _all(r3b, 120 - fine), "FINE: two hours on, nobody takes the warrant again and the purse holds", str(r3b))
+	u.check(dl.arrest_goal(slot).is_empty() and _all(r3b, 120), "FINE: two hours on, nobody takes the warrant again and the purse holds", str(r3b))
 	var journal: Array = s.surfaces.player_state(slot).get("journal", [])
 	var noted := false
 	for e: Variant in journal:

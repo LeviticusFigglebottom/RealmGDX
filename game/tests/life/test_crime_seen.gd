@@ -9,6 +9,7 @@ extends "res://tests/life/test_fix_crime.gd"
 ##   CS4  the arrest card asks the whole fine; going quietly is a long sentence, and nothing is left on the sheet
 ##   CS5  a late report of an older crime after the cells charges nothing (R3-C8); PLANTED: with the law's memory of
 ##        what was answered wiped, the same report does charge it
+##        after the fire has caught, standing among those who come proves nothing (the window is BLAZE_S)
 ## Journey B, gone before anyone looked:
 ##   CS6  nobody saw: no charge that hour nor after the night's report, and the granary's keeper names nobody
 ##   CS7  a witness speaks up (planted): the assize card lists the arson before the plea, the confession names
@@ -27,14 +28,19 @@ func _eyes() -> int:
 
 
 ## Sets the granary alight by its card while the game's own witness rule finds nobody looking. The deed record or {}.
-func _burn_unseen() -> Dictionary:
+func _burn_unseen(empty_street := false) -> Dictionary:
 	await _esc()
 	# The far side of the granary from the square.
 	var gpos: Vector3 = ValleyDeeds.GRANARY_POS
-	await LJ.walk_to(self, v, gpos + Vector3(4.5, 0.0, -2.0), 0.0)
+	await LJ.walk_to(self, v, gpos + Vector3(5.5, 0.0, -2.0), 0.0)
 	LJ.face(v, gpos)
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 180000:
+		# "empty street": the player looks up and down it first and waits while anyone is about within the fire's sight.
+		if empty_street and dp().observers().any(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(v.player_actor.global_position) < ValleyLaw.BLAZE_SEEN_M and dp()._los(o.pos, v.player_actor.global_position + Vector3(0, 1.2, 0))):
+			ValleyLawLife.pass_minutes(v, 30)
+			await _frames(60)
+			continue
 		if _eyes() == 0:
 			await _key(&"interact")
 			await _frames(1)
@@ -105,7 +111,7 @@ func _journey_a() -> void:
 	var rec := await _burn_unseen()
 	var t_burn := tick()
 	_gate("CS1", not rec.is_empty() and (rec.witnesses as Array).is_empty() and _arson().is_empty() and law().blaze_burning(slot),
-		"the granary burnt while nobody looked: no charge at that moment, the fire still burns", "%s charges=%s" % [str(rec.get("witnesses", "no deed")), _charges()])
+		"the granary burnt while nobody looked: no charge at that moment, its light can still name them", "%s charges=%s" % [str(rec.get("witnesses", "no deed")), _charges()])
 	if rec.is_empty():
 		return
 	# Staying to watch it burn, on the side the square looks at.
@@ -113,10 +119,11 @@ func _journey_a() -> void:
 	var t1 := Time.get_ticks_msec()
 	while _arson().is_empty() and law().blaze_burning(slot) and Time.get_ticks_msec() - t1 < 240000:
 		await _frames(5)
+	var took_s := float(Time.get_ticks_msec() - t1) / 1000.0
 	var ar := _arson()
 	var fine := int(ar[0].bounty) if not ar.is_empty() else 0
 	var warrant := not dl.arrest_goal(slot).is_empty()
-	_gate("CS2", ar.size() == 1 and int(ar[0].ev) == int(rec.event) and tick() - t_burn <= ValleyLaw.BLAZE_MIN + 1 and fine >= ValleyLaw.GRANARY_MIN_CP
+	_gate("CS2", ar.size() == 1 and int(ar[0].ev) == int(rec.event) and took_s <= ValleyLaw.BLAZE_S + 2.0 and fine >= ValleyLaw.GRANARY_MIN_CP
 		and fine <= ValleyLaw.GRANARY_MAX_CP and _agree(_readers()) and warrant,
 		"seen by the light of the fire: charged there and then at what a hungry town asks; one record; the watch has the warrant",
 		"%d min after, '%s', %s, shortage %s, %s" % [tick() - t_burn, ValleyLawLife.of(v).last_line, _charges(), str(ValleyDeedConsequences.shortage(v.session, v.session.active_settlement_id)), str(_readers())])
@@ -155,14 +162,28 @@ func _journey_a() -> void:
 func _journey_b() -> void:
 	await _frames(4)
 	var dl: ValleyDeeds = v.session.deeds
-	var rec := await _burn_unseen()
+	ValleyLawLife.pass_minutes(v, posmod(26 * 60 - posmod(tick(), 1440), 1440))      # two in the morning: the town sleeps
+	await _frames(60)
+	var rec := await _burn_unseen(true)
 	if rec.is_empty():
 		_gate("CS6", false, "the granary burnt while nobody looked")
 		return
 	# Straight out of its light, away from the town.
 	var gpos: Vector3 = ValleyDeeds.GRANARY_POS
 	var t0 := Time.get_ticks_msec()
-	await LJ.walk_to(self, v, gpos + Vector3(45.0, 0.0, -30.0), 0.0)
+	# ... the way that keeps farthest from everyone about.
+	var away := Vector3.ZERO
+	var far := -1.0
+	for k in 16:
+		var to := gpos + Vector3(cos(TAU * k / 16.0), 0.0, sin(TAU * k / 16.0)) * 45.0
+		var near := 999.0
+		for o: Dictionary in dp().observers():
+			for f: float in [0.25, 0.5, 1.0]:
+				near = minf(near, (o.pos as Vector3).distance_to(gpos.lerp(to, f)))
+		if near > far:
+			far = near
+			away = to
+	await LJ.walk_to(self, v, away, 0.0)
 	var t_esc := float(Time.get_ticks_msec() - t0) / 1000.0
 	var named_early := not _arson().is_empty()
 	var n0 := tick()
@@ -172,7 +193,7 @@ func _journey_b() -> void:
 	_gate("CS6", (rec.witnesses as Array).is_empty() and not named_early and _arson().is_empty() and dl.arrest_goal(slot).is_empty()
 		and (dl.store.info_row(wendel, int(rec.event)) as Dictionary).is_empty() and not law().blaze_burning(slot),
 		"nobody saw: no charge then, nor after the night's report; the granary's keeper names nobody",
-		"out of the light in %.0f s; %d min later charges=%s" % [t_esc, tick() - n0, _charges()])
+		"out of the light in %.0f s (named then: %s); %d min later charges=%s, '%s'" % [t_esc, str(named_early), tick() - n0, _charges(), ValleyLawLife.of(v).last_line])
 
 	# PLANTED witness, then the assize.
 	dl.store.add_info(int(dl.person_by_key("marta_quillfeather")), int(rec.event), 0, 230, 0, 0, 230)

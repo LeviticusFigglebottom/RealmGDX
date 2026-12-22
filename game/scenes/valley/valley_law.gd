@@ -43,10 +43,11 @@ const BOUNTY_DECAY_CP := 6
 const GRANARY_MIN_CP := 160
 const GRANARY_MAX_CP := 300
 const ARSON_CP := 80
-## A fire lights the face of whoever is near it: for BLAZE_MIN minutes of the game clock (after BLAZE_GRACE_S real
-## seconds to get away) anyone awake and out of doors with a clear line who sees you within BLAZE_LIT_M of it, from
-## no farther than BLAZE_SEEN_M, can name you. Nobody saw: nobody is charged.
-const BLAZE_MIN := 60
+## A fire lights the face of whoever set it while it catches: from BLAZE_GRACE_S to BLAZE_S real seconds after, anyone
+## awake and out of doors with a clear line who sees you within BLAZE_LIT_M of it, from no farther than BLAZE_SEEN_M,
+## saw you at it and can name you. After that a crowd has gathered (the town comes to a fire) and who stands there
+## proves nothing: those who only came to the fire know that it burnt, not by whose hand. Nobody saw: nobody is charged.
+const BLAZE_S := 20.0
 const BLAZE_GRACE_S := 3.0
 const BLAZE_LIT_M := 25.0
 const BLAZE_SEEN_M := 40.0
@@ -79,7 +80,7 @@ var session: Object:
 		_session_ref = weakref(v) if v != null else null
 var _session_ref: WeakRef = null
 var _slots: Dictionary = {}      # slot -> state (see _st)
-var _blaze: Dictionary = {}      # slot -> {ev, pos, until, grace} an unseen fire still burning (not saved: an hour)
+var _blaze: Dictionary = {}      # slot -> {ev, pos, left, until} an unseen fire just catching (not saved: seconds)
 var _known_sig: Dictionary = {}  # slot -> what charge_known last looked at (skips an unchanged town)
 var _hue: Dictionary = {}        # slot -> [{guard, ev, teller}] cries not yet carried to the watch (not saved: seconds)
 
@@ -272,7 +273,7 @@ func on_deed(slot: int, rec: Dictionary, observers: Array) -> void:
 		return
 	if wit.is_empty():
 		if kind == &"Arson":
-			_blaze[slot] = {"ev": ev, "pos": rec.get("pos", Vector3.ZERO), "until": now_tick() + BLAZE_MIN, "grace": BLAZE_GRACE_S}
+			_blaze[slot] = {"ev": ev, "pos": rec.get("pos", Vector3.ZERO), "left": BLAZE_S, "until": now_tick() + 60}
 		return
 	_charge_seen(slot, ev, rec, observers, wit)
 
@@ -295,7 +296,7 @@ func _charge_seen(slot: int, ev: int, rec: Dictionary, observers: Array, wit: Ar
 		rec["hue_and_cry"] = guard
 
 
-## Whether an unseen fire of the slot's still burns.
+## Whether an unseen fire of the slot's is still catching (its light can still name them).
 func blaze_burning(slot: int) -> bool:
 	return _blaze.has(slot)
 
@@ -308,11 +309,11 @@ func watch_blaze(slot: int, dt: float, player_pos: Vector3, observers: Array, lo
 	var b: Dictionary = _blaze[slot]
 	var s: Object = store()
 	var ev := int(b.ev)
-	if s == null or not s.events.has(ev) or now_tick() > int(b.until) or is_answered(slot, ev):
+	if s == null or not s.events.has(ev) or float(b.left) <= 0.0 or now_tick() > int(b.until) or is_answered(slot, ev):
 		_blaze.erase(slot)
 		return []
-	b["grace"] = float(b.grace) - dt
-	if float(b.grace) > 0.0 or player_pos == Vector3.INF or disguised(slot):
+	b["left"] = float(b.left) - dt
+	if float(b.left) > BLAZE_S - BLAZE_GRACE_S or player_pos == Vector3.INF or disguised(slot):
 		return []
 	var at: Vector3 = b.pos
 	if Vector2(player_pos.x - at.x, player_pos.z - at.z).length() > BLAZE_LIT_M:
@@ -615,18 +616,43 @@ func charge_known(slot: int) -> int:
 	return n
 
 
-## charge_known for every frame's use (ValleyLawLife): looks again only when the deed log or the town's hour moved on,
-## so the Crime screen, the assize and the arrest card show the same sheet at any moment.
+## charge_known as the town's day goes on (ValleyLawLife): once an hour of the game clock a robbed keeper counts the
+## till and whoever kept quiet speaks. What is charged so is called to the watch captain, so nobody stands on the
+## sheet with no one coming for them. What a bystander saw was charged when it was seen (on_deed, watch_blaze).
 func charge_known_live(slot: int) -> int:
 	var d := deeds()
 	if d == null or d.get(&"store") == null:
 		return 0
-	var lg: Array = d.get(&"log")
-	var sig := [int((lg.back() as Dictionary).get("seq", 0)) if not lg.is_empty() else 0, now_tick() / 60, d.get(&"store").get_instance_id()]
+	var sig := [now_tick() / 60, d.get(&"store").get_instance_id()]
 	if _known_sig.get(slot, []) == sig:
 		return 0
+	var first := not _known_sig.has(slot)
 	_known_sig[slot] = sig
-	return charge_known(slot)
+	var had := {}
+	for ch: Dictionary in open_charges(slot):
+		had[int(ch.ev)] = true
+	var n := charge_known(slot)
+	if n > 0 and not first:
+		for ch: Dictionary in open_charges(slot):
+			if not had.has(int(ch.ev)):
+				if not _hue.has(slot):
+					_hue[slot] = []
+				(_hue[slot] as Array).append({"guard": ValleyDeeds.WATCH_CAPTAIN_KEY, "ev": int(ch.ev), "teller": _teller_of(int(ch.ev))})
+	return n
+
+
+## Who carries crime `ev` to the watch: its victim if they know of it, else the first of the town who does.
+func _teller_of(ev: int) -> int:
+	var s: Object = store()
+	var ids: Array = s.persons.keys()
+	ids.sort()
+	var victim := PeopleSim._actor(s.events[ev], E.R_VICTIM)
+	if victim != 0 and not (s.info_row(victim, ev) as Dictionary).is_empty():
+		return victim
+	for id: int in ids:
+		if not s.is_player(id) and not (s.info_row(id, ev) as Dictionary).is_empty():
+			return id
+	return 0
 
 
 static func _remembered_by_others(s: Object, ev: int) -> bool:

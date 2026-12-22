@@ -155,12 +155,13 @@ Test: `game/tests/life/test_fix_crime.gd` (CR0-CR12, registered in CI), from New
 
 | What | Before | After |
 | --- | --- | --- |
-| Unseen arson | nobody saw it, yet the granary's keeper (at home) named you to the watch at the night's report, ten hours on | **the fire lights your face**: for an hour of the game clock anyone awake with a clear line who sees you within 25 m of the blaze (from 40 m at most; three seconds' grace to run) names you, and it is charged there and then (`ValleyLaw.watch_blaze`). Nobody saw: nobody is charged, and the keeper names no one he did not see (`PeopleEnums.DF_UNSEEN_BY_VICTIM`; only where real sight lines are given) |
+| Unseen arson | nobody saw it, yet the granary's keeper (at home) named you to the watch at the night's report, ten hours on | **the fire lights your face**: in the twenty seconds it takes to catch (three of them grace to run) anyone awake with a clear line who sees you within 25 m of the blaze (from 40 m at most) names you, and it is charged there and then (`ValleyLaw.watch_blaze`). Whoever comes later is a witness of the fire, not of the hand that lit it (agreed with the PC dungeons lane's `valley_fire_alarm.gd`). Nobody saw: nobody is charged, and the keeper names no one he did not see (`PeopleEnums.DF_UNSEEN_BY_VICTIM`; only where real sight lines are given) |
+| A theft only its keeper knows of | charged when the watch came, or in the night | the keeper counts the till on the next hour: it is on the sheet then, and the captain is told (`ValleyLaw.charge_known_live`) |
 | Its price | 40 on the sheet, 20 after a plea | **the bread it cost**: the measures that would lift the shortage at the market's price (`ValleyDeedConsequences.shortage`), 160..300 coppers; any other building 80. It stands on top of the petty cap of 120. A plea halves the fine for theft, never the granary's. A purse too thin goes quietly: half the fine in hours, 48 at most |
 | The warrant | the watch's next hour | the guard who hears the cry takes it at once; a fire is heard by the whole watch, and at night the bell gets the captain up |
 | The watch and a walking player | 2.1 m/s against a walk of 2.8: never an arrest | he walks briskly to a player who waits and follows at 3.7 m/s one who walks off: a walk is caught, a sprint (5.0) gets away; beyond 120 m he goes back to his rounds |
 | Standing at the assize | a sanctuary for ever (likely why nobody came to QA from 04:00 to 05:00) | 30 seconds to give yourself up, then he comes there too |
-| The plea | charges could be added between the card and the confession | the clerk's sheet is made whole when the card opens, and `ValleyLaw.charge_known_live` keeps it whole at all times: you confess to what you read |
+| The plea | charges could be added between the card and the confession | the clerk's sheet is made whole when the card opens: you confess to what you read |
 | The stocks | two hours in words | the two hours pass there and then |
 | A fresh charge after the cells | a late report charged an answered crime again | going quietly answers every crime of yours; the law keeps the newest 64 answered events (saved, `PLYR.valley_law.answered`) |
 
