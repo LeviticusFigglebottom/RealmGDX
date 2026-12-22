@@ -124,6 +124,12 @@ func take_ready() -> Array[int]:
 
 func wait() -> void:
 	if _grp >= 0:
+		# A variant's coarse mesh is read back on its worker (VoxelCraft.coarse_arrays), which the renderer answers only on this
+		# thread: blocking here outright hung every caller that grew a town this way.
+		if _specs.any(func(st: Dictionary) -> bool: return st.has("variant")):
+			while not WorkerThreadPool.is_group_task_completed(_grp):
+				RenderingServer.force_sync()
+				OS.delay_usec(500)
 		LoadTrace.wait_group(_grp)
 		_grp = -1
 		_prune()

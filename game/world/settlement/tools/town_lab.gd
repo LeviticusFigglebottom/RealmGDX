@@ -38,6 +38,11 @@ func _run() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		args[a.get_slice("=", 0)] = a.substr(a.find("=") + 1)
 	var seed_v := String(args.get("seed", "1")).to_int()
+	if args.has("parts"):
+		var pf := FileAccess.open(String(args["parts"]), FileAccess.READ)      # a list tier_frames.gd wrote (dump=)
+		await _warm_parts(pf.get_var())
+		quit(0)
+		return
 	var facts: Array = []
 	for p: String in String(args.get("places", "town:hearthfolk,city:imperial,capital:fjordfolk")).split(",", false):
 		facts.append(facts_of(p))
@@ -88,7 +93,10 @@ func _warm(d: RegionDesign) -> void:
 			for p: Dictionary in st["parts"]:
 				if String(p["kind"]) == "structure":
 					by[RegionSites.part_key(p)] = p
-	var parts: Array = by.values()
+	await _warm_parts(by.values())
+
+
+func _warm_parts(parts: Array) -> void:
 	var kit := RegionSites.new()
 	var t0 := Time.get_ticks_msec()
 	var grp := WorkerThreadPool.add_group_task(func(i: int) -> void: kit.prefab(parts[i]), parts.size(), 10, true, "town warm")

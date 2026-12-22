@@ -67,7 +67,7 @@ func setup_page(design: RegionDesign, p: Vector2i, p_seed: int, use_native := tr
 	cell_x = p.x * N
 	cell_z = p.y * N
 	high_priority = false
-	set_world_pads(design.site_pads)
+	set_world_pads(design.site_pads, design.pad_cells)
 	if use_native and kernel_ok():
 		native = ClassDB.instantiate(_Kernel)
 	native_design = use_native
@@ -81,14 +81,46 @@ static func kernel_pads_ok() -> bool:
 
 ## The world's pads this page can feel: those within reach of its rectangle (apron, the 4-cell margin of the
 ## neighbour passes). `list` is the whole world's, 8 numbers a pad.
-func set_world_pads(list: PackedFloat64Array) -> void:
-	world_pads = pads_in(list, x0, z0, x0 + float(N) * CELL, z0 + float(N) * CELL)
+func set_world_pads(list: PackedFloat64Array, index := {}) -> void:
+	world_pads = pads_in(list, x0, z0, x0 + float(N) * CELL, z0 + float(N) * CELL, index)
+	pad_cells = pad_index(world_pads)
+
+
+## Where a list's pads reach: square of PAD_CELL metres -> the offsets of the pads that can change a cell in it, in laying order.
+## Towns lay thousands of pads, and a cell, a far cell or a walker's step wants the few under it.
+const PAD_CELL := 8.0
+var pad_cells := {}
+
+
+static func pad_index(list: PackedFloat64Array) -> Dictionary:
+	var out := {}
+	for p in range(0, list.size(), PAD_N):
+		var r := RegionSites.pad_reach(list, p)
+		for i in range(int(floor((list[p] - r.x) / PAD_CELL)), int(floor((list[p] + r.x) / PAD_CELL)) + 1):
+			for j in range(int(floor((list[p + 1] - r.y) / PAD_CELL)), int(floor((list[p + 1] + r.y) / PAD_CELL)) + 1):
+				var k := Vector2i(i, j)
+				var a: PackedInt32Array = out.get(k, PackedInt32Array())
+				a.append(p)
+				out[k] = a
+	return out
+
+
+## The offsets of the pads that may reach a rectangle, each once, in laying order.
+static func pads_near(index: Dictionary, ax: float, az: float, bx: float, bz: float) -> PackedInt32Array:
+	var seen := {}
+	for i in range(int(floor(ax / PAD_CELL)), int(floor(bx / PAD_CELL)) + 1):
+		for j in range(int(floor(az / PAD_CELL)), int(floor(bz / PAD_CELL)) + 1):
+			for p: int in index.get(Vector2i(i, j), PackedInt32Array()):
+				seen[p] = true
+	var out := PackedInt32Array(seen.keys())
+	out.sort()
+	return out
 
 
 ## The pads of `list` that can change a cell of the rectangle (world metres), in the list's order.
-static func pads_in(list: PackedFloat64Array, ax: float, az: float, bx: float, bz: float) -> PackedFloat64Array:
+static func pads_in(list: PackedFloat64Array, ax: float, az: float, bx: float, bz: float, index := {}) -> PackedFloat64Array:
 	var out := PackedFloat64Array()
-	for p in range(0, list.size(), PAD_N):
+	for p: int in (range(0, list.size(), PAD_N) if index.is_empty() else pads_near(index, ax, az, bx, bz)):
 		var reach := maxf(list[p + 2], 0.0) + list[p + 7] + float(MARGIN) * CELL + 1.0
 		var hx := list[p + 5] + reach
 		var hz := list[p + 6] + reach
@@ -326,7 +358,7 @@ func _design_row(j: int, i0: int, i1: int) -> Array:
 func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 	var pd := PackedFloat64Array()
 	if not world_pads.is_empty():
-		pd = pads_in(world_pads, x0 + float(ci0) * CELL, z0 + float(cj0) * CELL, x0 + float(ci0 + nw) * CELL, z0 + float(cj0 + nh) * CELL)
+		pd = pads_in(world_pads, x0 + float(ci0) * CELL, z0 + float(cj0) * CELL, x0 + float(ci0 + nw) * CELL, z0 + float(cj0 + nh) * CELL, pad_cells)
 	if native != null:
 		if pd.is_empty():
 			return native.call(&"cells", ci0, cj0, nw, nh)

@@ -1033,8 +1033,12 @@ func sample_vista_height(x: float, z: float) -> float:
 var _pad_box := Rect2()
 
 
+var pad_cells := {}                   # RegionPageField.pad_index of site_pads
+
+
 func index_site_pads() -> void:
 	_pad_box = Rect2()
+	pad_cells = RegionPageField.pad_index(site_pads)
 	for p in range(0, site_pads.size(), RegionPageField.PAD_N):
 		var r := RegionSites.pad_reach(site_pads, p)
 		var b := Rect2(site_pads[p] - r.x, site_pads[p + 1] - r.y, r.x * 2.0, r.y * 2.0)
@@ -1086,7 +1090,7 @@ func _pads_at(x: float, z: float) -> PackedFloat64Array:
 	var lx := (floorf(cx * 2.0) + 0.5) * 0.5           # ... on the pads' 0.5 m lattice
 	var lz := (floorf(cz * 2.0) + 0.5) * 0.5
 	var road_checked := false
-	for p in range(0, site_pads.size(), RegionPageField.PAD_N):
+	for p: int in pad_cells.get(Vector2i(int(floor(x / RegionPageField.PAD_CELL)), int(floor(z / RegionPageField.PAD_CELL))), PackedInt32Array()):
 		var pdx := lx - site_pads[p]
 		var pdz := lz - site_pads[p + 1]
 		var dd := 0.0

@@ -1649,7 +1649,7 @@ static func far_ground_arrays(d: RegionDesign, p: Vector2i, cols: PackedColorArr
 			if road_d < FAR_CELL * 0.75 + 6.0:
 				lo = minf(lo, bed - 2.0)
 			# A site's pad levels the field's cells to its own height (RegionSites, PADS.md), into a slope if need be.
-			for pd in range(0, d.site_pads.size(), RegionPageField.PAD_N):
+			for pd: int in RegionPageField.pads_near(d.pad_cells, cx - half_c, cz - half_c, cx + half_c, cz + half_c):
 				var reach := RegionSites.pad_reach(d.site_pads, pd)
 				if absf(cx - d.site_pads[pd]) < reach.x + half_c and absf(cz - d.site_pads[pd + 1]) < reach.y + half_c:
 					lo = minf(lo, d.site_pads[pd + 3] - 0.5)

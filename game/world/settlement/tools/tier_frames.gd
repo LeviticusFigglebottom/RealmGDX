@@ -52,6 +52,20 @@ func _run() -> void:
 	var world: ValleyWorld = lv.get("world")
 	var rg: RegionPager = world.region
 	print("tier_frames: loaded in %d ms, design seed %d" % [Time.get_ticks_msec() - t0, rg.design.seed_val])
+	if args.has("dump"):
+		# The game's own plan of these towns, for town_lab.gd warm=1 parts=<file>: its sites and biomes are not the lab's.
+		var by := {}
+		for st0: Dictionary in rg.design.sites:
+			if String(st0.get("kind", "")) == "settlement":
+				for p0: Dictionary in st0["parts"]:
+					if String(p0["kind"]) == "structure":
+						by[RegionSites.part_key(p0)] = p0
+		var df := FileAccess.open(String(args["dump"]), FileAccess.WRITE)
+		df.store_var(by.values())
+		df.close()
+		print("tier_frames: %d parts written" % by.size())
+		OS.kill(OS.get_process_id())
+		return
 	var rider := lv.get("player_actor") as RigActor
 	var pc := lv.get("player_ctrl") as PlayerController
 	pc.set("input_enabled", false)
@@ -89,9 +103,27 @@ func _run() -> void:
 		var corners: Array = [c, c + Vector2(70, 0), c - Vector2(70, 0), c + Vector2(0, 70), c - Vector2(0, 70)]
 		await _until(func() -> bool: return corners.all(func(q: Vector2) -> bool: return rg.collision_live(q.x, q.y)), 150.0)
 		var sid := String(rec["id"])
+		var say := func() -> void:
+			var state := {}
+			for run1: Object in rg.site_runs:
+				state[int(run1.get("state"))] = int(state.get(int(run1.get("state")), 0)) + 1
+			var per1: Dictionary = rg.stats.get("steps", {})
+			var top1: Array = per1.keys()
+			top1.sort_custom(func(x: String, y: String) -> bool: return int(per1[x][2]) > int(per1[y][2]))
+			var jobs: Array = rg.stats.get("block_job_ms", [])
+			print("tier_frames: at %d s: %d blocks live, block jobs %d (worst %d ms), sites by state %s, prefabs %d of %d, %d steps waiting, fps %d, %s" % [
+				(Time.get_ticks_msec() - tw) / 1000, int(rg.stats["blocks_live"]), jobs.size(), int(jobs.max()) if not jobs.is_empty() else 0, str(state),
+				rg.sites_kit.grow_ms.size(), (rg.get("_key_part") as Dictionary).size(), (rg.get("_misc_steps") as Array).size(), int(Engine.get_frames_per_second()),
+				str(top1.slice(0, 5).map(func(x: String) -> String: return "%s %d x %.1f s" % [x, int(per1[x][0]), int(per1[x][2]) / 1000000.0]))])
+		var ticker := Timer.new()
+		ticker.wait_time = 15.0
+		ticker.timeout.connect(say)
+		root.add_child(ticker)
+		ticker.start()
 		await _until(func() -> bool: return rg.site_runs.all(func(run: Object) -> bool:
 			var rs: Dictionary = run.get("st")
 			return String(rs.get("settlement", "")) != sid or (rs["pos"] as Vector2).distance_to(c) > 130.0 or int(run.get("state")) == RegionPager.LIVE), float(args.get("wait_s", "240")))
+		ticker.queue_free()
 		await _seconds(3.0)
 		print("tier_frames: %s stood up in %d ms, %d blocks live, video %d MB, %d draws" % [tag, Time.get_ticks_msec() - tw, int(rg.stats["blocks_live"]),
 			int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576), int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))])
