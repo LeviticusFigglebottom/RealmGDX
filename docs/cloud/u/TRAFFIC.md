@@ -108,7 +108,10 @@ cross (their distance is measured from it).
   halts, greet / news / way answered and remembered, a trader's wares bought through the purse, help remembered and
   recognised on meeting again, save and load keep the memory, a threat makes the party flee and the road dangerous,
   toll-takers placed on the road send nearby travellers running. Planted faults: a ware not in the pack, a corrupt
-  saved section, a fleeing party, a forged id. The test remounts the AI stack with visuals on
+  saved section, a fleeing party, a forged id. Result on this branch: **23/23**, 0 SCRIPT ERROR (about 25 min with
+  visuals on while the other parts' tests shared the 4 cores; most of it is the walk looking for a trader). Honest note:
+  on seed 11 the trader met was the Chronicle's own caravan on the highroad (bought a sack of meal, 14 pieces); the test
+  looks for a pedlar first over two road walks and then takes any trader. Pedlar packs are the same code path. The test remounts the AI stack with visuals on
   (`LivingValley._mount_ai_stack(true)`; headless otherwise draws no people) so the view is exercised too.
 
 Both registered in `tools/ci/run_godot_headless_ci.ps1` after `test_wild_encounters_journey`.
@@ -167,6 +170,15 @@ For the PC (form, finer cells, light; not done here):
 
 Detail by distance: inside 40 m full rigs and props; 40-150 m the rig without props, lantern as a point light only
 when dark; beyond 150 m nothing (abstract). Cost to measure on the GPU: 6 parties x up to 16 people + 28 animals.
+
+## For the measured ride (part 6)
+
+`parties_near(lv, pos, radius_m)` returns RoadParties records with `id` (int, stable per party; negative for a
+Chronicle party), `sid`, `kind` (one of the 13 kinds, or `caravan` / `army`), `pos` (Vector3), `from`, `to`, `state`.
+13 kinds exist; on arterial roads by day 10 of them travel (hunters and shepherds keep to lanes and trails, the levy
+only in war), so 6+ distinct kinds over 20 km is expected at knob 1; the named mean is about 8 parties per km on an
+arterial road at midday (fewer at night, on lanes and trails). RoadTraffic's own walkers and carts are not in that
+list.
 
 ## Not done
 
