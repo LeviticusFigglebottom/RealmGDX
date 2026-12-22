@@ -469,6 +469,14 @@ func _on_site_hit(hit: Dictionary, slot: int) -> void:
 		return
 	var st: Dictionary = slots[slot]
 	var pl: Array = (st.pack_bodies as Dictionary).get(String(hit.get("target_kind", "")), [])
+	# cloud DB bots: the kill counts toward the struck body's own pack first (a boss and the guards of its kind are
+	# one species: by plan order alone, the first guard to fall was counted to the boss, "boss slain" with it alive)
+	var own := ""
+	for r_v: Variant in st.get("occupants", []):
+		if r_v is Dictionary and "site_%s" % String((r_v as Dictionary).get("id", "")) == String(hit.get("target_id", "")):
+			own = String((r_v as Dictionary).get("pack_key", ""))
+	if own != "":
+		pl = pl.filter(func(p: Array) -> bool: return String(p[0]) == own and int(p[1]) > 0) + pl.filter(func(p: Array) -> bool: return String(p[0]) != own)
 	for p_v: Variant in pl:
 		var p: Array = p_v
 		if int(p[1]) <= 0:

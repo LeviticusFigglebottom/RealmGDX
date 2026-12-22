@@ -64,6 +64,10 @@ var _blocking := false
 var _actions := 0
 var _supplied: Dictionary = {}      # level -> true once its setting supplies were taken
 var _last_down_untold := false
+var prof := {}                     # phase -> ms (REALM_BOTS_VERBOSE)
+var _last_exchange := 0.0          # sim time a blow last landed either way (a stalemate guard)
+var _force_id := ""                # a dweller he walks up to and strikes first
+var _threat_s := INF                # seconds until the soonest read tell lands
 var _hops := 0                      # levels changed since anything new happened (a guard against shuttling)
 
 
@@ -86,8 +90,9 @@ func _init(p_world: DelveBotWorld, p_site_id: String, p_skill_id: String, p_cfg:
 	var items: Variant = JSON.parse_string(f.get_as_text()) if f != null else {}
 	if not (items is Dictionary):
 		items = {}
-	for id: String in ((items as Dictionary).get("items", {}) as Dictionary).keys():
-		var it: Dictionary = items.items[id]
+	var things: Dictionary = (items as Dictionary).get("things", {})
+	for id: String in things.keys():
+		var it: Dictionary = things[id]
 		var h := float(it.get("heal", 0.0)) + float(it.get("food", 0.0)) * 0.25
 		if h > 0.0:
 			item_heal[id] = h
@@ -123,8 +128,12 @@ func run() -> Dictionary:
 		_teardown()
 		return out
 	var cap_s := float(pace.get("run_cap_min", 240.0)) * 60.0
+	var verbose := OS.get_environment("REALM_BOTS_VERBOSE") == "1"
 	while _actions < MAX_ACTIONS:
 		_actions += 1
+		if verbose:
+			print("  bot %s a=%d t=%.0fs lv=%d room=%s seen=%d hp=%.0f deaths=%d ms=%d" % [skill_id, _actions, t, level, _cur_room,
+				int(out.rooms_seen), hero.hp, int(out.deaths), Time.get_ticks_msec()], " ", str(prof))
 		if _is_cleared():
 			out.ended = "cleared"
 			break
@@ -136,6 +145,7 @@ func run() -> Dictionary:
 			break
 		if not _step():
 			out.ended = "stuck"
+			_why_stuck()
 			break
 	if out.ended == "":
 		out.ended = "action_cap"
@@ -151,6 +161,8 @@ func _is_cleared() -> bool:
 ## One decision: use what is here, else walk to the next thing worth doing (this level, then another).
 func _step() -> bool:
 	_refresh()
+	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
+		print("   step")
 	if hero.is_down():
 		_fallen()
 		return true
@@ -257,6 +269,13 @@ func _frac() -> float:
 
 ## One tick of the world while he walks or fights: the dwellers, then his own body (held where the bot put it).
 func _tick(dt: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	_tick_now(dt)
+	prof["tick"] = int(prof.get("tick", 0)) + (Time.get_ticks_usec() - t0) / 1000
+	prof["ticks"] = int(prof.get("ticks", 0)) + 1
+
+
+func _tick_now(dt: float) -> void:
 	t += dt
 	var b := _best()
 	var hp0 := hero.hp
@@ -276,6 +295,8 @@ func _tick(dt: float) -> void:
 	hero.face_yaw = yaw
 	hero.rotation.y = yaw
 	var explained := 0.0
+	if not _blows.is_empty():
+		_last_exchange = t
 	for ev: Dictionary in _blows:
 		var lost := float(ev.get("hp_lost", 0.0))
 		var res := String(ev.get("result", ""))
@@ -301,6 +322,7 @@ func _tick(dt: float) -> void:
 # ------------------------------------------------------------------ levels, the flood and the grid
 
 func _enter_level(lv: int, via_link: String) -> bool:
+	var t0 := Time.get_ticks_msec()
 	var at := Vector3.INF
 	if via_link == "":
 		if world.mount(slot, lv) == null:
@@ -312,6 +334,7 @@ func _enter_level(lv: int, via_link: String) -> bool:
 			return false
 		at = r.at
 	level = lv
+	prof["mount"] = int(prof.get("mount", 0)) + Time.get_ticks_msec() - t0
 	_hook_best()
 	if not mem.has(level):
 		mem[level] = {visited = {}, peeked = {}, used = {}, searched = {}, spotted = {}, read = {}, dead_ends = {}}
@@ -345,10 +368,18 @@ func _take_supplies() -> void:
 func _refresh() -> void:
 	if not _dirty:
 		return
+	var t0 := Time.get_ticks_msec()
+	_refresh_now()
+	prof["refresh"] = int(prof.get("refresh", 0)) + Time.get_ticks_msec() - t0
+
+
+func _refresh_now() -> void:
 	_dirty = false
 	var st := sd.state(slot)
 	var built: Dictionary = st.built
 	var closed := SiteDungeonPlay.closed_blockers(save, site_id, built)
+	if closed.is_empty():
+		closed["-"] = true                        # (an id no blocker has: the lint still lists what it reached)
 	_walk = SiteDungeonWalk.lint(built, plan, level, {closed = closed, keep_reach = true})
 	_nodes.clear()
 	_room_of.clear()
@@ -409,6 +440,13 @@ const _NB := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i
 ## Dijkstra-lite over the coarse grid from `from`: {dist: {key: metres}, prev: {key: key}} (8-neighbour, a y step of
 ## one band either way).
 func _flood_from(from: Vector3i) -> Dictionary:
+	var t0 := Time.get_ticks_msec()
+	var r := _flood_now(from)
+	prof["flood"] = int(prof.get("flood", 0)) + Time.get_ticks_msec() - t0
+	return r
+
+
+func _flood_now(from: Vector3i) -> Dictionary:
 	var dist := {from: 0.0}
 	var prev := {}
 	var q: Array = [from]
@@ -567,7 +605,7 @@ func _next_task() -> Dictionary:
 			continue
 		var mp: Dictionary = mps[id]
 		var room := _room_of_point(mp)
-		if not (m.visited as Dictionary).has(room):
+		if not (m.visited as Dictionary).has(room) and not _door_seen(mp):
 			continue                                  # he has not seen it yet
 		var arg := id.split(":", true, 1)[1] if id.contains(":") else ""
 		match kind:
@@ -598,6 +636,22 @@ func _next_task() -> Dictionary:
 		if d < bd:
 			bd = d
 			best = {kind = "point", id = id, room = room, goal = goal, fl = fl}
+	# a dweller he has seen standing (asleep, or not yet come for him) where he can get to it
+	var b := _best()
+	if b != null:
+		for row: Dictionary in b.get_lock_on_candidates(pslot, false):
+			if not bool(row.get("valid", false)) or bool(row.get("aggro", false)):
+				continue
+			var fr := sd.room_at(slot, row.feet as Vector3)
+			if fr == "" or not (m.visited as Dictionary).has(fr) or not _can_reach(row.feet as Vector3):
+				continue
+			var goal := _key_of(row.feet as Vector3)
+			if not (fl.dist as Dictionary).has(goal):
+				continue
+			var d := float((fl.dist as Dictionary)[goal])
+			if d < bd:
+				bd = d
+				best = {kind = "foe", id = String(row.id), room = fr, goal = goal, fl = fl}
 	var sps := _s_points()
 	for sid: String in sps.keys():
 		var sp: Dictionary = sps[sid]
@@ -618,6 +672,17 @@ func _next_task() -> Dictionary:
 			bd = d
 			best = {kind = "s", id = sid, room = String(sp.room), goal = goal, fl = fl}
 	return best
+
+
+## A point at a door (a lock, a one-way door, a secret wall) is seen from either room of its edge.
+func _door_seen(mp: Dictionary) -> bool:
+	var eid := String(mp.get("edge", ""))
+	if eid == "":
+		return false
+	for e: Dictionary in (plan.levels[level] as Dictionary).get("edges", []):
+		if String(e.get("id", "")) == eid:
+			return ((mem[level].visited as Dictionary).has(String(e.a))) or ((mem[level].visited as Dictionary).has(String(e.b)))
+	return false
 
 
 ## The reached grid node nearest a point's floor (within NEAR_M), else a sentinel.
@@ -648,10 +713,17 @@ func _near_key(pos: Vector3i, fl: Dictionary) -> Vector3i:
 
 func _do_task(task: Dictionary) -> void:
 	var m: Dictionary = mem[level]
+	if OS.get_environment("REALM_BOTS_VERBOSE") == "1":
+		print("   task %s %s path=%d" % [task.kind, task.id, _path_to(task.fl, task.goal).size()])
 	_walk_path(_path_to(task.fl, task.goal))
 	if hero.is_down():
 		return
 	var id := String(task.id)
+	if String(task.kind) == "foe":
+		_force_id = id                            # he goes for it: awake or not, it is his foe now
+		_fight()
+		_force_id = ""
+		return
 	if String(task.kind) == "s":
 		_use_s(id)
 		return
@@ -977,12 +1049,26 @@ func _foes() -> Array:
 	for row: Dictionary in b.get_lock_on_candidates(pslot, false):
 		if not bool(row.get("valid", false)) and not bool(row.get("lurking", false)):
 			continue
-		if not bool(row.get("aggro", false)):
+		if not bool(row.get("aggro", false)) and String(row.id) != _force_id:
 			continue
 		if (row.pos as Vector3).distance_to(hero.global_position) > LEASH_M:
 			continue
+		if not _can_reach(row.feet as Vector3):
+			continue                              # behind a shut door, across a chasm: it cannot come, he cannot go
 		outr.append(row)
 	return outr
+
+
+## True when the floor at `w` is on the flood he walks (its grid node or one beside it).
+func _can_reach(w: Vector3) -> bool:
+	var c := sd.world_cell(slot, w)
+	var k := Vector3i(floori(c.x) / CO, floori(c.y) / CY, floori(c.z) / CO)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for dy in range(-1, 2):
+				if _nodes.has(k + Vector3i(dx, dy, dz)):
+					return true
+	return false
 
 
 func _foes_awake() -> bool:
@@ -995,9 +1081,17 @@ func _fight() -> void:
 	var wcfg: Dictionary = cfg.get("weapon", {})
 	var reach := float(CombatProfiles.resolve(String(wcfg.get("archetype", "arming_sword")), String(wcfg.get("profile", "tp"))).get("reach_m", 1.6))
 	var pw := CombatRules.parry_window(hero.family, hero.stance)
+	_last_exchange = t
+	var verbose := OS.get_environment("REALM_BOTS_VERBOSE") == "1"
+	var n_it := 0
 	while t < cap:
+		n_it += 1
+		if verbose and n_it % 200 == 0:
+			print("    fight t=%.1f hp=%.0f foes=%d blocking=%s fsm=%d" % [t, hero.hp, _foes().size(), str(_blocking), hero.fsm.state])
 		if hero.is_down():
 			return
+		if t - _last_exchange > 25.0:
+			break                                 # nobody has touched anybody for a long while: he walks on
 		var foes := _foes()
 		if foes.is_empty():
 			break
@@ -1047,6 +1141,7 @@ func _fight() -> void:
 func _incoming(foes: Array, pw: float) -> String:
 	var soonest := ""
 	var left_min := INF
+	_threat_s = INF
 	for row: Dictionary in foes:
 		if not DungeonBestiary.telegraph_shown(row) or int(row.get("target_slot", pslot)) != pslot:
 			continue
@@ -1065,7 +1160,9 @@ func _incoming(foes: Array, pw: float) -> String:
 		var a: Dictionary = _answer[id]
 		if not bool(a.read):
 			continue
-		var lead := pw * 0.5 if String(a.how) == "parry" else (0.15 if String(a.how) == "dodge" else 0.45)
+		_threat_s = minf(_threat_s, left)
+		var dt := float(pace.get("fight_dt", 0.05))
+		var lead := pw * 0.6 + dt if String(a.how) == "parry" else (0.2 + dt if String(a.how) == "dodge" else 0.45)
 		if left <= lead + float(a.jit) and left < left_min:
 			left_min = left
 			soonest = id
@@ -1081,12 +1178,12 @@ func _defend(id: String) -> void:
 			return
 	if not _blocking:
 		hero.command(&"block", {"on": true, "dir": &""})
-		_blocking = true
+		_blocking = hero.fsm.state == ActionFSM.State.BLOCK
 
 
 func _swing() -> void:
-	if hero.fsm.is_busy() or t < _swing_ready_at or _blocking:
-		return
+	if hero.fsm.is_busy() or t < _swing_ready_at or _blocking or _threat_s < 0.75:
+		return                                    # a tell he has read is up: he does not start a blow into it
 	hero.command(&"attack_press", {"dir": &"auto"})
 	hero.command(&"attack_release", {})
 	_swing_ready_at = t + float(skill.get("swing_gap_s", 0.3))
@@ -1096,7 +1193,9 @@ func _swing() -> void:
 func _land_swing() -> void:
 	if hero.fsm.state == ActionFSM.State.ACTIVE and hero.fsm.swing_id != _last_swing:
 		_last_swing = hero.fsm.swing_id
-		fight.perform_swing(pslot, hero.fsm.heavy)
+		var hr := fight.perform_swing(pslot, hero.fsm.heavy)
+		if bool(hr.get("hit", false)):
+			_last_exchange = t
 
 
 func _close_in(f: Vector3, by: float) -> void:
@@ -1195,6 +1294,27 @@ func _go_back_up(why: String) -> void:
 	_refresh()
 	_cur_room = ""
 	_enter_room(sd.room_at(slot, hero.global_position))
+
+
+## What was left when he found nothing more to do (for BOTS.md): packs standing, rooms not seen, shut ways, points.
+func _why_stuck() -> void:
+	var st := save.site_state(site_id)
+	var notes: Array = out.notes
+	for pk: Dictionary in (plan.get("occupants", {}) as Dictionary).get("packs", []):
+		if String(pk.get("role", "")) != "wander" and not (st.packs_slain as Array).has(SiteDungeonSave.pack_key(pk)):
+			notes.append("pack standing: %s (%s)" % [SiteDungeonSave.pack_key(pk), String(pk.get("role", ""))])
+	for lv: Variant in mem.keys():
+		var L: Dictionary = plan.levels[int(lv)]
+		for rid: String in (L.rooms as Dictionary).keys():
+			if not ((mem[lv] as Dictionary).visited as Dictionary).has(rid):
+				notes.append("not seen: L%d %s (%s)%s" % [int(lv), rid, String((L.rooms[rid] as Dictionary).get("role", "")),
+					" peeked" if ((mem[lv] as Dictionary).peeked as Dictionary).has(rid) else ""])
+	for lk: Dictionary in (plan.get("mission", {}) as Dictionary).get("locks", []):
+		notes.append("lock %s kind=%s open=%s key=%s" % [String(lk.id), String(lk.get("kind", "")), str(save.is_lock_open(site_id, String(lk.id))),
+			str(save.has_key(pslot, site_id, String(lk.id)))])
+	notes.append("levels seen %s; reached points %s" % [str(mem.keys()), str(_walk.get("reached_points", []))])
+	if mem.size() < (plan.levels as Array).size():
+		notes.append("levels never reached: %d of %d" % [(plan.levels as Array).size() - mem.size(), (plan.levels as Array).size()])
 
 
 func _finish() -> void:
