@@ -187,7 +187,7 @@ func limb(pts: PackedVector3Array, rad: PackedFloat32Array, role: String, sides:
 			var b := lo[s2]
 			var e := hi[s]
 			var f := hi[s2]
-			var nm := (b - a).cross(e - a) + (f - b).cross(f - e)
+			var nm := (b - a).cross(e - a) + (f - e).cross(f - b)      # the side's two halves, turning the same way
 			var mid := (a + b + e + f) * 0.25
 			if nm.length() < 1e-9:
 				continue

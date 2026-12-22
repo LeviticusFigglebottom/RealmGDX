@@ -2,8 +2,30 @@ extends "res://tools/visual_audit/first_look.gd"
 ## Under the small crowns, as a player meets them: a new journey, then past the trees with the lowest leaves near the
 ## arrival, on foot and in the saddle, with the move key, the lens behind him at a level and a steep pitch.
 ##   REALM_REGION=0 godot --path game --script res://world/nature/tools/crown_look.gd -- out=<dir> only=arrival,choice,yard [trees=4] [near=x,z] [foot=0] [fight=0] [ride=0]
+##       [woods=1: only the woods from three fixed places, for old against new]
+##       [boles=1 limb=old: trunks and boughs near and at 20 m, at noon and at dusk]
 ##       [low=1] [cost=High,Low] [old=<name>,.. shaders=<dir>]   (each old shader pair: <dir>/<name>_tree.gdshader, <name>_plant.gdshader)
 ## A picture as he passes each bole. Prints "CROWN" lines: how near he and the lens came, and whether he stuck.
+
+
+## limb=old: FineMesh.limb's normals as they were before gate N11 (their two halves cancelled), for before and after.
+func _run() -> void:
+	if _a.get("limb", "") == "old":
+		var scr := load("res://world/nature/fine_mesh.gd") as GDScript
+		var now := "(f - e).cross(f - b)"
+		if not scr.source_code.contains(now):
+			push_error("crown_look: limb=old finds no formula to turn back")
+		scr.source_code = scr.source_code.replace(now, "(f - b).cross(f - e)")
+		print("CROWN limb=old: reload %d" % scr.reload(true))
+	var m: RefCounted = load("res://world/nature/fine_flora.gd").new()
+	m.call(&"set_groups", {"bark": ["#806040"]})
+	m.call(&"limb", PackedVector3Array([Vector3.ZERO, Vector3(0.0, 0.0, 1.0)]), PackedFloat32Array([0.1, 0.1]), "bark", 6)
+	var worst := 1.0
+	for i in (m.get(&"v") as PackedVector3Array).size():
+		var o: Vector3 = m.get(&"v")[i]
+		worst = minf(worst, (m.get(&"n")[i] as Vector3).dot(Vector3(o.x, o.y, 0.0).normalized()))
+	print("CROWN an even limb's sides face outward by %.2f at worst" % worst)
+	await super._run()
 
 
 ## The `yard` part of first_look, taken over: the trees instead of the training yard.
@@ -15,6 +37,12 @@ func _yard(v: LivingValley) -> void:
 	for i in n:
 		for pitch: float in ([-0.2, -0.6] if _a.get("foot", "1") != "0" else []):
 			await _pass(v, trees[i], pitch, "70_foot_%d_%s" % [i, "level" if pitch > -0.4 else "steep"], null)
+	if _a.get("boles", "0") != "0":
+		await _boles(v)
+		return
+	if _a.get("woods", "0") != "0":
+		await _woods(v)
+		return
 	if _a.get("low", "0") != "0":
 		await _low_lens(v)
 	if _a.has("cost"):
@@ -228,3 +256,63 @@ func _leaf_cost(v: LivingValley, tree: Array) -> void:
 			a.sort()
 			print("CROWN cost %s %s: median %.3f ms, quarter %.3f, three quarters %.3f of %d frames" % [preset, n, a[a.size() / 2], a[a.size() / 4], a[a.size() * 3 / 4], a.size()])
 	_wear(v, pairs["new"])
+
+
+## The woods from three fixed places with nobody in the picture: across the valley, along the road west, in the deep wood. The
+## same three with REALM_BIOME_FLORA=0 REALM_FINE_FLORA=0 REALM_CARPET=0 are the first voxel woods.
+func _woods(v: LivingValley) -> void:
+	v.hud_orchestrator.visible = false
+	v.player_ctrl.input_enabled = false
+	var deep: Vector3 = v.world.get_combat_anchors()["deepwood_wolf_pack"]["center"]
+	for s: Array in [["valley", Vector3(-22, 14, -15), Vector3(-120, 0, -110)], ["road", Vector3(-84, 3.0, 9), Vector3(-160, 2, 40)], ["deep", deep + Vector3(0, 1.8, 0), Vector3(deep.x * 1.2, 1.8, deep.z * 1.2)]]:
+		var at: Vector3 = s[1]
+		var g := v.world.ground_y_at(at.x, at.z)
+		await _stand(v, Vector3(at.x, 0, at.z), s[2], 0.0, 3.0)
+		v.player_actor.visible = false
+		var cam := Camera3D.new()
+		v.add_child(cam)
+		cam.far = GraphicsQuality.VIEW_FAR_M
+		cam.fov = 60.0
+		cam.global_position = Vector3(at.x, g + (at.y if s[0] != "deep" else 1.8), at.z)
+		var to: Vector3 = s[2]
+		cam.look_at(Vector3(to.x, v.world.ground_y_at(to.x, to.z) + 3.0, to.z))
+		cam.make_current()
+		await _seconds(3.0)
+		await _save("74_woods_%s" % s[0], "at %s" % cam.global_position)
+		cam.queue_free()
+
+
+## Trunks and boughs of four kinds, from 2.5 m, from under the crown and from 20 m, at noon and at dusk.
+func _boles(v: LivingValley) -> void:
+	v.hud_orchestrator.visible = false
+	v.player_ctrl.input_enabled = false
+	var buckets := {}
+	v.world.overworld._scatter_flora(buckets, Rect2i(0, 0, int(512.0 / VoxelOverworld.SCATTER_M), int(512.0 / VoxelOverworld.SCATTER_M)), Rect2(-253.0, -253.0, 506.0, 506.0))
+	var cam := Camera3D.new()
+	v.add_child(cam)
+	cam.far = GraphicsQuality.VIEW_FAR_M
+	cam.fov = 55.0
+	var home := Vector3(-22, 0, -15)
+	for kind: String in ["oak_a", "beech", "scots_pine", "birch_a"]:
+		var at := Vector3.INF
+		for key: String in buckets:
+			if key.get_slice("|", 2) == kind:
+				for x: Transform3D in buckets[key]:
+					if at == Vector3.INF or x.origin.distance_to(home) < at.distance_to(home):
+						at = x.origin
+		if at == Vector3.INF:
+			print("CROWN no %s" % kind)
+			continue
+		var d := Vector3(1, 0, 0.6).normalized()
+		await _stand(v, at + d * 6.0, at, 0.0, 2.0)
+		v.player_actor.visible = false
+		for hour: float in [12.0, 18.0]:
+			v.atmosphere_rig.set_hour(hour)
+			for s: Array in [["near", 2.5, 1.6, 1.4], ["under", 1.8, 1.2, 6.0], ["20m", 20.0, 2.0, 4.0]]:
+				var p := at + d * float(s[1])
+				cam.global_position = Vector3(p.x, v.world.ground_y_at(p.x, p.z) + float(s[2]), p.z)
+				cam.look_at(at + Vector3(0.0, float(s[3]), 0.0))
+				cam.make_current()
+				await _seconds(1.2)
+				await _save("75_bole_%s_%s_%02d" % [kind, s[0], int(hour)], "at %s" % at)
+	cam.queue_free()

@@ -41,6 +41,7 @@ static func _low(a: Array) -> float:
 func _run() -> void:
 	_shapes()
 	_riders_way()
+	_limbs()
 	_clear_view()
 	var vw := ValleyWorld.new()
 	root.add_child(vw)
@@ -72,6 +73,21 @@ func _shapes() -> void:
 		if a2["arrays"][Mesh.ARRAY_VERTEX] != Pieces.make(k2, 4321)["arrays"][Mesh.ARRAY_VERTEX] or a2["arrays"][Mesh.ARRAY_VERTEX] == Pieces.make(k2, 99)["arrays"][Mesh.ARRAY_VERTEX] or _low(a2["arrays"]) > 0.05:
 			bad.append(k2)
 	_ok(bad.is_empty(), "N1 %d set pieces build, the same for a key and different for another, on the ground: %s" % [Pieces.KINDS.size(), bad])
+
+
+## Every side of a limb is there and faces out from its middle, however little it tapers.
+func _limbs() -> void:
+	var worst := 1.0
+	var least := 99
+	for r1: float in [0.10, 0.099, 0.06]:
+		var m := preload("res://world/nature/fine_mesh.gd").new()
+		m.set_groups({"bark": ["#806040"]})
+		m.limb(PackedVector3Array([Vector3.ZERO, Vector3(0.0, 0.0, 1.0)]), PackedFloat32Array([0.10, r1]), "bark", 6)
+		least = mini(least, int(float(m.v.size()) / 6.0))
+		for i in m.v.size():
+			var out := Vector3(m.v[i].x, m.v[i].y, 0.0).normalized()
+			worst = minf(worst, m.n[i].normalized().dot(out))
+	_ok(least == 6 and worst > 0.7, "N11 a limb has all its sides (%d of 6) and each faces outward (worst %.2f), tapered or not" % [least, worst])
 
 
 func _clear_view() -> void:
