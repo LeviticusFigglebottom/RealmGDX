@@ -284,7 +284,7 @@ gate "dungeon_blueprints lint (programmes and room blueprints)"    $PY -I -B too
 gate "interior_blueprints tests (planted faults I01-I12)"          pytest_suite tools/interior_blueprints/tests
 gate "interior_blueprints --check (rules I01-I12, parity fixture)" $PY -I -B tools/interior_blueprints/interior_lint.py --check --json "$OUT/interior_blueprints.json"
 gate "town_life tests (planted faults C01-C12)"                    pytest_suite tools/town_life/tests
-gate "town_life --check (rules C01-C12, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 1
+gate "town_life --check (rules C01-C12, coverage floor)"            $PY -I -B tools/town_life/town_lint.py --check --min-kinds 30
 gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
 gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
 gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests

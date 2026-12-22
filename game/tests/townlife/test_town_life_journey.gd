@@ -99,7 +99,10 @@ func _run() -> void:
 					slept = LJ.press_card(v, id)
 					break
 		await process_frame
+		LJ.press_card(v, "back")
+		await process_frame
 		LJ.press_card(v, "leave")
+		await process_frame
 	if not slept:
 		var door := FlagonDoor.of(v).rest_point(v.world.world_pos(Vector3(v.world.anchors.tavern_door)))
 		await LJ.walk_to(self, v, door, 3.0)

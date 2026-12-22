@@ -9,7 +9,6 @@ extends RefCounted
 ##   tick(tl, lv, dt)                                        on the valley's frame
 
 
-<<<<<<< HEAD
 static func register_all(tl: Object) -> void:
 	(tl as Object).call(&"add_handler", "arena", TownArena.new())  # cloud CT: bouts, betting, the champion (parts/town_arena.gd)
 	(tl as Object).call(&"add_handler", "bank", TownBank.new())  # cloud CT: deposits, loans, letters of credit, the vault (parts/town_bank.gd)

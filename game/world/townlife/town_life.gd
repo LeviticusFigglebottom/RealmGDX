@@ -544,13 +544,17 @@ func do_act(lv: Node, b: Dictionary, aid: String) -> Dictionary:
 		var busy := clampf(float(int(hour_of(lv)) in [11, 12, 13, 17, 18]) * 1.0, 0.0, 1.0)
 		res = TownModel.resolve(b, act, {"seed": _seed(s), "slot": slot, "serial": int(st.get("serial", 0)), "friend": int(st.get("friend", 0)), "busy": busy})
 	st["serial"] = int(st.get("serial", 0)) + 1
-	if bool(act.get("once_per_day", false)):
+	var went := bool(res.get("ok", true))
+	if went and bool(act.get("once_per_day", false)):
 		(st["done"] as Dictionary)[aid] = today(lv)
-	if role == "acts":
+	if went and role == "acts" and String(act.get("handler", "")) == "":   # a part's page opening is not custom
 		_friend(st, int((TownCatalog.top().get("friend", {}) as Dictionary).get("per_act", 2)))
 	var applied := apply_effects(lv, b, st, res.get("effects", []) as Array)
 	TownLifeLog.of(s).set_biz(slot, String(b["bid"]), st)
 	var text := String(res.get("text", ""))
+	for a: Dictionary in applied:
+		if String(a["key"]) == "rumour" and String(a["value"]) != "":
+			text = (text + " " + String(a["value"])).strip_edges()
 	if role == "thief" and res.get("won", null) == false:
 		text = TownModel.fill(TownCatalog.word("caught"), vars_of(lv, b)) + " " + text
 	return {"ok": bool(res.get("ok", true)), "text": text, "won": res.get("won", null), "role": role, "applied": applied}
@@ -623,7 +627,9 @@ func apply_effects(lv: Node, b: Dictionary, st: Dictionary, effs: Array) -> Arra
 			"standing", "law":
 				ok = _deed(lv, slot, b, k, String(v))
 			"rumour":
-				ok = _rumour(lv, slot)
+				var said := _rumour(lv, b)
+				ok = said != ""
+				v = said
 			"toast":
 				_toast(lv, String(v))
 			"handler":
@@ -641,7 +647,13 @@ func _sleep(lv: Node, slot: int, b: Dictionary) -> bool:
 	if sf == null or not bool(sf.call(&"has_player", slot)):
 		return false
 	var before := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
-	sf.call(&"submit", slot, &"rest", {"kind": &"sleep", "hours": 8})
+	# The surfaces' rest needs a room lease: take one night under this business's id, its fee handed back first (the
+	# bed was paid by the act or row that named the sleep), so the one rest path runs and the law sees a lodger.
+	var inn_key := StringName(String(b.get("bid", "")))
+	sf.call(&"credit_coin", slot, int(sf.call(&"room_rate", inn_key)))  # theme-lint: ok (existing one-purse API name)
+	sf.call(&"submit", slot, &"rent_room", {"inn_id": inn_key, "nights": 1})
+	sf.call(&"flush")
+	sf.call(&"submit", slot, &"rest", {"kind": &"sleep", "hours": 8, "inn_id": inn_key})
 	sf.call(&"flush")
 	ValleyOrientation.after_rest(lv, before)
 	var after := int((sf.call(&"player_state", slot) as Dictionary).get("rest_count", 0))
@@ -707,13 +719,16 @@ func _deed(lv: Node, slot: int, b: Dictionary, k: String, kind: String) -> bool:
 	return bool(rec.get("ok", false))
 
 
-func _rumour(lv: Node, slot: int) -> bool:
+## The rumours provider tells one through this business's keeper (a teller of the kind's `teller` kind, townsfolk by
+## default): the map learns it and the words come back for the card. "" when there is nothing to tell today.
+func _rumour(lv: Node, b: Dictionary) -> String:
 	var vl := ValleyLife.of(lv)
 	var ru: Object = vl.provider("rumours") if vl != null else null
-	if ru != null and ru.has_method(&"tell"):
-		var r: Variant = ru.call(&"tell", lv, slot)
-		return r != null
-	return false
+	if ru == null or not ru.has_method(&"tell"):
+		return ""
+	var kind := String(TownCatalog.kind(String(b.get("kind", ""))).get("teller", "townsfolk"))
+	var r: Variant = ru.call(&"tell", lv, {"kind": kind, "id": "town:" + String(b.get("bid", "")), "name": String(b.get("keeper", "")), "pos": b.get("pos", Vector3.ZERO)})
+	return String((r as Dictionary).get("line", (r as Dictionary).get("text", ""))) if r is Dictionary else ""
 
 
 func _toast(lv: Node, text: String) -> void:

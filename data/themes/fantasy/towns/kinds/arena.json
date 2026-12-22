@@ -102,7 +102,7 @@
   "hint": "Everyone is watching the sand. Easier on a full stand.",
   "chance": {"p": 0.5, "friend_bp": 0, "busy_bp": 2000,
    "win": [{"coin": 9}],
-   "lose": [{"friend": -40}, {"law": "theft"}, {"fame": -4}],
+   "lose": [{"friend": -40}, {"law": "Theft"}, {"fame": -4}],
    "win_text": "A fat purse, while the crowd screamed at a knockdown.",
    "lose_text": "\"Cutpurse!\" The stand turns on you."}
  },
@@ -112,7 +112,7 @@
   "hint": "The games run under your peace. The master pays, and remembers.",
   "rank_min": 3,
   "once_per_day": true,
-  "effects": [{"till_take": 0.2}, {"friend": -6}, {"standing": "tax_collected"}],
+  "effects": [{"till_take": 0.2}, {"friend": -6}, {"standing": "civic_service"}],
   "text": "The master of games counts out the gate money without looking at you."
  },
  "friend": {
