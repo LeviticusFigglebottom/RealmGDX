@@ -1,6 +1,6 @@
-# Result 1222_210336_weapons-barrow (part, 21:21 UTC)
+# Result 1222_210336_weapons-barrow (part, 21:24 UTC)
 - branch: claude/fix-playtest2-fights @ fb787b79 and two more trees, see below; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 2 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 2 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 3 pass, 0 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 3 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 - Trees: A = b0ed0215; B = fb787b79; C = B with abf0a0a5 (claude/prod-dungeon-ends) merged, clean, not pushed. Driver from claude/cloud-qa-pt2, not committed. Real time, one run at a time, one other test job beside; the driver always boots seed 11.
 - The barrow is always the game's own `dungeon_portal` in Belorgard (Hollowbone Barrow, seed 11): **it has two giant spiders** (barrow_giant_spider_3 and _4, 90 hp each, lurking), so this is the case of two. The vestibule is empty; the first room is the study (room_3), where the first spider drops on him. The driver does not say which foes stand in which room, and its fights count every foe awake.
@@ -10,7 +10,8 @@
 |---|---|---|---|---|---|---|---|
 | A_guard_1 | 2 | 100 | 64 | 27 | 4 | 5 | 0 of 7 |
 | B_guard_1 | 2 | 100 | 82 | 1 | 0 | 2 | 0 of 7 |
-| C_guard_1 | (running, or no DUELS block) | | | | | | |
+| C_guard_1 | 2 | 100 | 82 | 32 | 0 | 5 | 1 of 7 |
+| A_guard_2 | (running, or no DUELS block) | | | | | | |
 
 A_guard_1:
 ```
@@ -35,9 +36,21 @@ guard 2 | 6 s | hp 40 -> 25 | swings 10, hits 4, foe hp -75, kills 2 | tells 3, 
 alive 0 of 7, downs 2, prompts {  }, 101 s below
 ```
 
+C_guard_1:
+```
+guard 6 | 8 s | hp 82 -> 64 | swings 11, hits 3, foe hp -78, kills 1 | tells 1, hurt 3 | guards 1 dodges 0 | staggered 0 | met { "?": 2 }
+guard 6 | 3 s | hp 50 -> 32 | swings 5, hits 3, foe hp -78, kills 1 | tells 1, hurt 3 | guards 1 dodges 0 | staggered 0 | met { "?": 2 }
+guard 5 | 11 s | hp 32 -> 0 DOWN | swings 7, hits 3, foe hp -82, kills 1 | tells 5, hurt 4 | guards 5 dodges 0 | staggered 0 | met { "?": 5 }
+guard 4 | 2 s | hp 40 -> 39 | swings 3, hits 1, foe hp -24, kills 1 | tells 1, hurt 1 | guards 1 dodges 0 | staggered 0 | met { "?": 2 }
+guard 3 | 6 s | hp 39 -> 39 | swings 5, hits 2, foe hp -53, kills 1 | tells 2, hurt 1 | guards 3 dodges 0 | staggered 0 | met { "?": 2 }
+guard 2 | 8 s | hp 39 -> 0 DOWN | swings 9, hits 5, foe hp -92, kills 1 | tells 4, hurt 3 | guards 4 dodges 0 | staggered 0 | met { "?": 4 }
+alive 1 of 7, downs 5, prompts {  }, 129 s below
+```
+
 | suite | verdict | seconds | peak GB | notes |
 |---|---|---|---|---|
 | pt_barrow_A_guard_1 | PASS | 214 | 2.5 |  |
 | pt_barrow_B_guard_1 | PASS | 166 | 2.4 |  |
+| pt_barrow_C_guard_1 | PASS | 192 | 2.4 |  |
 
-To come: pt_barrow_C_guard_1
+To come: pt_barrow_A_guard_2
