@@ -454,9 +454,9 @@ void emit_graded(Buf &buf, const Tables &tb, int i, int j, const std::vector<flo
 
 void emit_riser(Buf &buf, const Tables &tb, int dir, int a, int b0, int b1, int c, int nh, int cls, int mb, double xo, double zo, int drape, bool land) {
 	const Color top = tb.top[mb];
-	// Region pages: a step of one or two cells in turf or soil (one in bare rock) is the ground itself bending (kind + 0.25, the shader
+	// Region pages: a step of one or two cells in turf or soil (a metre in bare rock: a steep face is a stair of them) is the ground itself bending (kind + 0.25, the shader
 	// rounds it), in the colour of its own top, not a dark lip over earth.
-	const bool soft = land && (cls <= 1 ? c - nh <= 2 : cls == 2 && c - nh == 1);
+	const bool soft = land && (cls <= 1 ? c - nh <= 2 : cls == 2 && c - nh <= 4);
 	int y_hi = c;
 	bool first = true;
 	while (y_hi > nh) {
@@ -578,7 +578,7 @@ void build_tile(Buf &buf, const Grid &g, const uint8_t *own_m, const Tables &tb,
 						if (cls == 0 && lip) dr = lip_drape(tb.lip, xo + ((double)i + 0.5) * CELL, zo + ((double)j + 0.5) * CELL);
 					}
 				}
-				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || ((cls == 0 || (lip && (cls == 1 || (cls == 2 && c - nh == 1)))) && (mb != rmb || dr != rdr)))) {
+				if (start >= 0 && (!has || c != rc || nh != rn || cls != rcls || ((cls == 0 || (lip && (cls == 1 || (cls == 2 && c - nh <= 4)))) && (mb != rmb || dr != rdr)))) {
 					emit_riser(buf, tb, dir, a, start, b, rc, rn, rcls, rmb, xo, zo, rdr, lip);
 					start = -1;
 				}

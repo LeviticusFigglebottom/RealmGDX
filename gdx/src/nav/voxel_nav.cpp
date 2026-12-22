@@ -231,10 +231,10 @@ Array VoxelNav::find_paths(const PackedVector3Array &from, const PackedVector3Ar
 		}
 	};
 	threads = std::max(1, std::min(threads, 32));
-	std::vector<std::thread> th;
-	realm::start_workers(th, threads - 1, work);
+	realm::Crew crew;
+	crew.start(threads - 1, work);
 	work();
-	for (auto &x : th) x.join();
+	crew.finish();
 	Array out;
 	for (int i = 0; i < n; i++) out.push_back(result_dict(res[i]));
 	return out;

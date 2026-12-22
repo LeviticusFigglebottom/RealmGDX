@@ -653,7 +653,7 @@ void collide_section(const Padded &P, const uint8_t *solid, const MeshParams &mp
 // ================================================================ pool
 
 Pool::Pool(int n) {
-		realm::start_workers(th, n, [this]() {
+		crew.start(n, [this]() {
 			for (;;) {
 				std::function<void()> fn;
 				{
@@ -674,10 +674,10 @@ Pool::~Pool() {
 		stop = true;
 	}
 	cv.notify_all();
-	for (auto &t : th) t.join();
+	crew.finish();
 }
 void Pool::push(int64_t prio, std::function<void()> fn) {
-	if (th.empty()) {      // the machine gave the pool no thread: the one that asks does the job
+	if (crew.size() == 0) {      // the machine gave the pool no thread: the one that asks does the job
 		fn();
 		return;
 	}
@@ -909,10 +909,10 @@ void World::bake_all_sky(int threads) {
 				bake_section_sky(*list[i]);
 			}
 		};
-		std::vector<std::thread> th;
-		realm::start_workers(th, threads - 1, work);
+		realm::Crew crew;
+		crew.start(threads - 1, work);
 		work();
-		for (auto &t : th) t.join();
+		crew.finish();
 	}
 	for (Section *s : list) s->sky_valid = true;
 	for (auto &kv : cols) kv.second.sky_ok = true;

@@ -85,7 +85,7 @@ func _run() -> void:
 				bad += 1
 			if c[i].a < 0.5:
 				rims += 1
-				if uv[i].x > WaterSurface.RIM_UP + 0.1 and uv[i].y > 0.02:
+				if uv[i].x > (WaterSurface.STEEP_UP if VoxelOverworld._mill_bank(v[i].x, v[i].z) or VoxelOverworld._mill_bank(v[i].x - 0.6, v[i].z - 0.6) or VoxelOverworld._mill_bank(v[i].x + 0.6, v[i].z + 0.6) else WaterSurface.RIM_UP) + 0.1 and uv[i].y > 0.02:
 					high += 1
 				if i % 4 == 0:                        # a corner of the skin against the ground round it
 					var gy := -1.0e9

@@ -111,10 +111,10 @@ Array VoxelWorld::build_all_meshes(int threads) {
 		}
 	};
 	int nt = MAX(1, threads);
-	std::vector<std::thread> th;
-	realm::start_workers(th, nt - 1, work);
+	realm::Crew crew;
+	crew.start(nt - 1, work);
 	work();
-	for (auto &t : th) t.join();
+	crew.finish();
 	Array res;
 	for (size_t i = 0; i < keys.size(); i++) {
 		if (out[i].empty()) continue;

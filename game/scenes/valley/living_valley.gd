@@ -56,6 +56,9 @@ const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 @export var prefs_dir := ""
 ## Enable host AutosaveManager rotating ring (disabled automatically in --test-sweep / --check-boot).
 @export var enable_autosave := true
+## P1 perf: an autosave is read off the session at once and written on a worker, so play does not stop for it. Off in
+## headless runs: their checks read the file the moment the call returns (test_autosave_background covers the worker).
+var autosave_behind_play := DisplayServer.get_name() != "headless"
 ## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
 @export var show_legacy_kiosk_props := false
 
@@ -708,6 +711,7 @@ func prepare_for_teardown() -> void:
 	if is_inside_tree() and get_tree() != null and get_tree().paused:
 		get_tree().paused = false
 
+	AutosaveManager.settle_all()          # P1 perf: a save being written behind play is on disk before this valley goes
 	if autosave_manager != null and autosave_manager.autosave_completed.is_connected(_on_autosave_completed):
 		autosave_manager.autosave_completed.disconnect(_on_autosave_completed)
 
@@ -1755,9 +1759,10 @@ func _process(dt: float) -> void:
 			or (_wild_foes() != null and _wild_foes().is_player_in_combat(local_slot))
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
 		autosave_manager.tick_timer(dt, session.game_session)
-		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
+		if autosave_manager.has_pending() and autosave_manager.can_trigger_now() and not _save_may_wait():
 			autosave_manager.flush_pending(session.game_session, {
 				"label": "%s (Autosave)" % session.settlement_name(),
+				"background": autosave_behind_play,
 			})
 
 	_hud_accum += dt
@@ -2217,6 +2222,26 @@ func _on_autosave_completed(result: Dictionary) -> void:
 	last_autosave_result = result.duplicate(false)
 
 
+## A save asked for by the clock or a deed waits for him to stand still (reading the session takes about a tenth of a second,
+## which shows in a ride), a minute and a half at most. Fights hold every save already (BLOCK_COMBAT). What he does himself
+## (a journey, a night's sleep, a dungeon's door, a quicksave) is written there and then.
+const SAVE_WAITS_S := 90.0
+var _rest_at := Vector3.INF
+var _rest_since := 0.0
+
+func _save_may_wait() -> bool:
+	if not autosave_behind_play or player_actor == null or not is_instance_valid(player_actor):
+		return false
+	var asked := autosave_manager.pending_info()
+	if bool(asked.get("force_bypass_gap", false)) or autosave_manager.get_clock_s() - float(asked.get("requested_at_s", 0.0)) > SAVE_WAITS_S:
+		return false
+	var now := autosave_manager.get_clock_s()       # by where he is, not by his velocity: in the saddle that is nothing
+	if player_actor.global_position.distance_to(_rest_at) > 0.4:
+		_rest_at = player_actor.global_position
+		_rest_since = now
+	return now - _rest_since < 1.0
+
+
 func request_valley_autosave(trigger: String, label: String = "", flush_now: bool = true, opts: Dictionary = {}) -> Dictionary:
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
@@ -2239,6 +2264,7 @@ func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Diction
 	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
 		return {"ok": false, "saved": false, "reason": "disabled"}
 	var fl_opts := opts.duplicate(true)
+	fl_opts["background"] = bool(opts.get("background", autosave_behind_play))
 	if label != "":
 		fl_opts["label"] = label
 	return autosave_manager.flush_pending(session.game_session, fl_opts)
@@ -2289,29 +2315,40 @@ func action_toggle_dungeon(restoring := false) -> void:
 	_close_road_encounter_if_open()
 	_close_wilderness_site_if_open()
 	_in_dungeon = not _in_dungeon
+	var lt := Time.get_ticks_usec()         # P1 perf: the way in by its parts (LoadTrace, tools/perf/descent_perf.gd)
 	if player_ctrl != null:
 		player_ctrl.enter_interior(world.dungeon_view if _in_dungeon else null)
 	var by_mouth := SettlementEntrances.bound_for(self) if _in_dungeon else SettlementEntrances.leave(self)   # B1: a mouth's own dungeon
 	if _in_dungeon:
 		world.teleport_player(player_actor, SettlementEntrances.way_in(self, world.dungeon_entrance_world()))
+		LoadTrace.add("enter.place", lt)
+		lt = Time.get_ticks_usec()
 		if audio_bridge != null and is_instance_valid(audio_bridge):
 			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(true, false)
+		LoadTrace.add("enter.sound", lt)
+		lt = Time.get_ticks_usec()
 		apply_site_mood(false)
+		LoadTrace.add("enter.mood", lt)
+		lt = Time.get_ticks_usec()
 		apply_live_weather_to_scene()
-		_refresh_orchestrator_context()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
+		LoadTrace.add("enter.weather", lt)
+		lt = Time.get_ticks_usec()
+		_pages_and_music(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, "valley_dungeon_enter")
+		LoadTrace.add("enter.pages", lt)
+		lt = Time.get_ticks_usec()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.enter_line(self, "You go down into the Hollowbone Barrow."))  # B1: the site gone in by
 		_site_room = ""
 		_site_level_visited()
+		LoadTrace.add("enter.hud", lt)
+		lt = Time.get_ticks_usec()
 		if not restoring:
 			request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered %s" % dungeon_place_name(), true)
+		LoadTrace.add("enter.save", lt)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, by_mouth.get("pos", p + Vector3(-1.5, 0.3, 0.0)))  # B1: out by the mouth gone in by, facing out
@@ -2326,14 +2363,29 @@ func action_toggle_dungeon(restoring := false) -> void:
 			caption_strip.set_dark_override(false, false)
 		apply_site_mood(false)
 		apply_live_weather_to_scene()
-		_refresh_orchestrator_context()
-		if hud_orchestrator != null:
-			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
-			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
+		_pages_and_music(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, "valley_dungeon_exit")
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			if not restoring:
 				hud.show_toast(SettlementEntrances.out_line(self, "You come back up into %s." % session.settlement_name()))  # B1: the mouth come out by
+
+
+## The pages' dress for where he is now, then the music's mood: some 50 and 100 ms, so in play each has a frame of its own
+## after the one that carries him through the door. Headless they are done when this returns.
+func _pages_and_music(mood: StringName, why: String) -> void:
+	var here := _in_dungeon
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	_refresh_orchestrator_context()
+	if autosave_behind_play and not is_automated_mode() and is_inside_tree():
+		await get_tree().process_frame
+		if _torn_down or not is_inside_tree() or _in_dungeon != here:
+			return
+	if hud_orchestrator != null:
+		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+		hud_orchestrator.set_music_mood(mood, 0.0 if is_automated_mode() else 1.2, why, false)
 
 
 # ===================================================================== Site dungeons in the valley (WIRING.md 5-6)
@@ -2454,12 +2506,14 @@ func site_dungeon_interact() -> bool:
 	if u.is_empty():
 		return false
 	if String(u.kind) == "link":
-		var r := sd.take_link(slot, String(u.id))
-		if bool(r.ok) and (r.at as Vector3).is_finite():
-			world.teleport_player(player_actor, r.at as Vector3)
-			_site_room = ""
-			apply_site_mood()
-			_site_level_visited()
+		var link := String(u.id)
+		SiteDescent.go(self, slot, int(sd.link_target(slot, link).get("level", -1)), String(sd.banner(slot, sd.room_at(slot, pos), local_slot).get("title", "")), func() -> void:
+			var r := sd.take_link(slot, link)
+			if bool(r.ok) and (r.at as Vector3).is_finite():
+				world.teleport_player(player_actor, r.at as Vector3)
+				_site_room = ""
+				apply_site_mood()
+				_site_level_visited())
 		return true
 	var res := sd.use_point(slot, String(u.id), local_slot, sd.room_at(slot, pos))
 	if String(u.id).begins_with("reward:") and bool(res.get("ok", false)):
@@ -2504,6 +2558,7 @@ func site_dungeon_room_tick(dt: float) -> String:
 	var slot := site_dungeon_slot_here()
 	if slot < 0:
 		return ""
+	world.site_dungeons.prefetch_links(slot, player_actor.global_position)   # the next level builds while they near its stair
 	var rid := world.site_dungeons.room_at(slot, player_actor.global_position)
 	if rid == "" or rid == _site_room:
 		return _site_room
@@ -3479,6 +3534,7 @@ func _active_combat_profile() -> String:
 	return CombatProfiles.view_profile(player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp")
 
 
+var _reload_s := 0.0             # ... and how long winding it takes
 var _reload_t := 0.0             # s until the crossbow in hand is wound again
 
 
@@ -3600,6 +3656,11 @@ func fight_profile(_slot: int) -> String:
 	return _active_combat_profile()
 
 
+## The weapon in hand as CombatProfiles knows it: its archetype, and which weapon of that kind (held_key).
+func fight_weapon_key(_slot: int) -> String:
+	return CombatProfiles.held_key(_active_archetype(), String(weapon_loadout.get_active_moveset().get("weapon_id", "")) if weapon_loadout != null else "")
+
+
 func fight_archetype(_slot: int) -> String:
 	return _active_archetype()
 
@@ -3693,6 +3754,7 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	_active_projectiles.append(proj)
 	var shooter := valley_gear.gear.in_hand() if valley_gear != null and valley_gear.gear != null else null
 	_reload_t = float(WeaponLoadoutController.get_weapon_entry(shooter.base_id).get("reload", 0.0)) if shooter != null else 0.0
+	_reload_s = _reload_t
 	# Drawn from the bow, not from the chest the shot is solved from: in first person from where the bow is seen, a
 	# little way out along that sight line (the bow in the view is drawn small and near).
 	var fp_bow := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp" and is_instance_valid(_equipped_vm_weapon)
@@ -4127,11 +4189,11 @@ func _tick_live_combat(dt: float) -> void:
 	var view: StringName = player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp"
 	# One FSM, tuned per weapon and per view from data/combat/profiles.json (a change waits for the swing to end).
 	if fsm != null and CombatProfiles.has_archetype(active_arch):
-		CombatProfiles.bind(fsm, active_arch, view)
+		CombatProfiles.bind(fsm, fight_weapon_key(local_slot), view)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
 	# The parry window (profiles.json frames x stance, no re-raise mashing) is CombatSys's, in 60 Hz ticks.
-	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, active_arch, prof, dt, _combat_sys_accum)
+	_combat_sys_accum = CombatSysLiveBridge.feed(combat_sys, local_slot, player_actor, fight_weapon_key(local_slot), prof, dt, _combat_sys_accum)
 	_parry_window_t = CombatSysLiveBridge.parry_left_sec(combat_sys, local_slot) if is_blocking else 0.0
 	# P3 ruling: that window is the only one; the hero's body asks it when a blow meets his guard (RigActor.parry_judge).
 	player_actor.parry_judge = _player_parry_open if combat_sys != null else Callable()
@@ -4146,6 +4208,8 @@ func _tick_live_combat(dt: float) -> void:
 	var drawing := false
 	# A crossbow is wound between shots (weapons.json `reload`): the trigger does nothing until it is, and says so once.
 	_reload_t = maxf(0.0, _reload_t - dt) if active_arch == "recurve_bow" else 0.0
+	if player_actor.anim != null:
+		player_actor.anim.wind_w = 1.0 - _reload_t / _reload_s if _reload_t > 0.0 and _reload_s > 0.0 else 0.0
 	if _reload_t > 0.0 and fsm != null and fsm.state == ActionFSM.State.WINDUP and fsm.feint():
 		fsm.set_block(false)
 		if hud != null:
@@ -4357,7 +4421,15 @@ func _show_combat_sides(rows: Array, ranged: bool) -> void:
 	var near := 5.0
 	for row: Dictionary in rows:
 		var foe: Variant = row.get("node", null)
-		if String(row.get("state", "")) != "windup" or not (foe is RigActor) or not is_instance_valid(foe):
+		if String(row.get("state", "")) != "windup":
+			continue
+		if String(row.get("swing", "")) != "":           # the barrow's bones and goblins: no body of their own
+			var gap := (row.get("feet", row.get("point", Vector3.INF)) as Vector3).distance_to(player_actor.global_position)
+			if gap < near:
+				near = gap
+				theirs = CombatRules.guard_side(StringName(String(row["swing"])))
+			continue
+		if not (foe is RigActor) or not is_instance_valid(foe):
 			continue
 		var d := (foe as RigActor).global_position.distance_to(player_actor.global_position)
 		if d < near and (foe as RigActor).fsm.is_attack():

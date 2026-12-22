@@ -4,7 +4,7 @@ extends SessionCardsModel
 ##
 ## Binds duck-typed to `ValleySession` (`ensure_prefs_store`, `ensure_input_binder`,
 ## `ensure_autosave_manager`, `telemetry`) or standalone stores with lazy fallback, enforcing:
-##   - Strictly per-`player_slot` client preferences (37 per-player + 6 host-only across 7 groups).
+##   - Strictly per-`player_slot` client preferences (38 per-player + 6 host-only across 7 groups).
 ##   - Host-only CVD `blocked` guards for host save-policy prefs, mod manifest writes, and host saves.
 ##   - All 131 `InputBinder` actions + 6 toggleable hold actions + same-context conflict detection.
 ##   - Safe read-only mod pack inspection (`DataPacks` + `DataPackScan`), pack conflict surfacing,

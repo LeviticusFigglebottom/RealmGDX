@@ -730,10 +730,10 @@ void Graph::run_tiles(const std::vector<int> &ts, int threads, bool stands) {
 			stands ? build_tile_stands(ts[i]) : build_tile_edges(ts[i]);
 		}
 	};
-	std::vector<std::thread> th;
-	realm::start_workers(th, threads - 1, worker);
+	realm::Crew crew;
+	crew.start(threads - 1, worker);
 	worker();
-	for (auto &t : th) t.join();
+	crew.finish();
 }
 
 bool Graph::ladder_disc_clear(int rx, int rz, int y_lo, int y_hi) const {

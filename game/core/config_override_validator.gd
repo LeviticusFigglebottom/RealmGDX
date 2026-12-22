@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Authoritatively validates arbitrary runtime JSON/Dictionary overrides against:
 ##   1. `data/config/schema.json`       — deterministic host-authoritative world knobs (275+ knobs)
-##   2. `data/config/client_prefs.json` — per-player client preferences & host save-policy (43 prefs)
+##   2. `data/config/client_prefs.json` — per-player client preferences & host save-policy (44 prefs)
 ##
 ## Guarantees:
 ##   - Strict type checking (`bool`, `int`, `float`, `string`, `enum`, plus `set`, `int_range`,

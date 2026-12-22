@@ -555,5 +555,7 @@ func _finish(err: String) -> void:
 	var f := FileAccess.open("%s/doors.json" % _out, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"gpu": RenderingServer.get_video_adapter_name(), "error": err, "walk_s": _walk, "rows": _rows}, "  "))
 	f.close()
+	# P1 perf (round ten): the staged steps that ran in the last walk (their summed ms since the last step's reset)
+	print("door_perf: TRACE_END ", JSON.stringify(LoadTrace.snapshot()))
 	print("door_perf: done ", err)
 	quit()

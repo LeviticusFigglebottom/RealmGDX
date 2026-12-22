@@ -38,7 +38,7 @@ TerrainStreamer::~TerrainStreamer() {
 }
 
 void TerrainStreamer::join_seam_audit() {
-	if (seam_audit && seam_audit->th.joinable()) seam_audit->th.join();
+	if (seam_audit) seam_audit->crew.finish();
 	seam_audit.reset();
 }
 
@@ -1776,11 +1776,11 @@ Dictionary TerrainStreamer::check_seams() {
 				lb += sm::seam_check_tile(*terrain, W->mats.data(), tiles[idx][0], tiles[idx][1], tiles[idx][2], opt_skirts, lr, lg);
 			tr[t] = lr; tg[t] = lg; tb[t] = lb;
 		};
-		std::vector<std::thread> th;
+		realm::Crew crew;
 		for (size_t t = 1; t < nth; t++)
-			if ((size_t)realm::start_workers(th, 1, [&part, t]() { part(t); }) < t) break;
+			if ((size_t)crew.start(1, [&part, t]() { part(t); }) < t) break;
 		part(0);
-		for (auto &t : th) t.join();
+		crew.finish();
 		for (size_t t = 0; t < nth; t++) { rows += tr[t]; gaps += tg[t]; bad += tb[t]; }
 	} else {
 		for (auto &kv : mask) bad += sm::seam_check_tile(*terrain, W->mats.data(), vw::ckey_x(kv.first), vw::ckey_z(kv.first), kv.second, opt_skirts, rows, gaps);
@@ -1852,7 +1852,7 @@ bool TerrainStreamer::start_seam_audit() {
 		stp->running.store(false);
 		stp->done.store(true, std::memory_order_release);
 	};
-	if (!realm::start_thread(st->th, audit)) audit();
+	if (st->crew.start(1, audit) == 0) audit();
 	seam_audit = std::move(st);
 	return true;
 }
@@ -1869,7 +1869,7 @@ Dictionary TerrainStreamer::poll_seam_audit() {
 		d["active"] = true;
 		return d;
 	}
-	if (seam_audit->th.joinable()) seam_audit->th.join();
+	seam_audit->crew.finish();
 	d["done"] = true;
 	d["active"] = false;
 	d["boundary_tiles"] = seam_audit->boundary_tiles;

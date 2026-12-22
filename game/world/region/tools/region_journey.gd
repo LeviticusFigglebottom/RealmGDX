@@ -22,6 +22,11 @@ var _skip := 0
 var _pipe_n: Array = []
 var _draw_ms := 0.0
 var _draw_t0 := 0
+var _phys_t0 := 0
+var _proc_t0 := 0
+var _phys_ms := 0.0
+var _proc_ms := 0.0
+var _long := 100.0                          # ms: a frame this long is named
 
 
 func _run() -> void:
@@ -31,6 +36,7 @@ func _run() -> void:
 			"stops": _stops = int(v)
 			"every": _every = float(v)
 			"shots": _pics = v != "0"
+			"long": _long = float(v)
 	DirAccess.make_dir_recursive_absolute(_out)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	await _set_res(Vector2i(1920, 1080))
@@ -42,6 +48,26 @@ func _run() -> void:
 	menu.call("start_new_game_flow", 1)
 	await _seconds(1.0)
 	var t0 := Time.get_ticks_msec()
+	physics_frame.connect(func() -> void:
+		if _phys_t0 == 0:
+			_phys_t0 = Time.get_ticks_usec())
+	process_frame.connect(func() -> void:
+		_proc_t0 = Time.get_ticks_usec()
+		_phys_ms = (_proc_t0 - _phys_t0) / 1000.0 if _phys_t0 > 0 else 0.0
+		_phys_t0 = 0)
+	RenderingServer.frame_pre_draw.connect(func() -> void:
+		_draw_t0 = Time.get_ticks_usec()
+		_proc_ms = (_draw_t0 - _proc_t0) / 1000.0)
+	RenderingServer.frame_post_draw.connect(func() -> void: _draw_ms = (Time.get_ticks_usec() - _draw_t0) / 1000.0)
+	var seen := [Time.get_ticks_usec()]
+	process_frame.connect(func() -> void:         # from the press of the button to the first step: the frames that stand still
+		var n := Time.get_ticks_usec()
+		if n - int(seen[0]) > 250000 and not _rec:
+			print("JOURNEY: before the ride a frame of %d ms, %.1f s after New Journey, card up %s, pipelines made %s, nodes' process %.0f ms, drawing %.0f ms" % [(n - int(seen[0])) / 1000,
+				Time.get_ticks_msec() / 1000.0 - t0 / 1000.0, str(root.disable_3d), str(_pipes(true)), _proc_ms, _draw_ms])
+		if not _rec:
+			_pipes(false)
+		seen[0] = n)
 	menu.call("launch_new_world")
 	while _valley() == null and Time.get_ticks_msec() - t0 < 120000:
 		await process_frame
@@ -79,10 +105,9 @@ func _run() -> void:
 			if not (adj[i] as Array).has(j) and pts[i].distance_to(pts[j]) < 14.0:
 				(adj[i] as Array).append(j)
 				(adj[j] as Array).append(i)
+	preload("res://world/region/tools/buffer_census.gd").take(root, "standing in Belorgard", _rg.sites_kit)
 	physics_frame.connect(_drive)
 	process_frame.connect(_sample_frame)
-	RenderingServer.frame_pre_draw.connect(func() -> void: _draw_t0 = Time.get_ticks_usec())
-	RenderingServer.frame_post_draw.connect(func() -> void: _draw_ms = (Time.get_ticks_usec() - _draw_t0) / 1000.0)
 	var home := _p2()
 	var left: Array = _rg.design.settlement_recs.duplicate()
 	var legs: Array = []
@@ -125,11 +150,14 @@ func _run() -> void:
 		var t1 := Time.get_ticks_msec()
 		var ok := await _go(path, true, "", 9.0)
 		legs.append(_leg("%s to %s%s" % [from, name_to, "" if ok else " (NOT REACHED)"], (Time.get_ticks_msec() - t1) / 1000.0))
+		preload("res://world/region/tools/buffer_census.gd").take(root, "at " + name_to, _rg.sites_kit)
 		if not back and _pics:
 			_rec = false
 			await _seconds(1.0)
 			await _shoot("at_%d_%s" % [stop + 1, name_to.get_slice(" ", 0).to_lower()])
 		from = name_to
+	print("JOURNEY: memory %.0f MB of objects (most %.0f), video %.0f MB (textures %.0f, buffers %.0f), nodes %d" % [Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 	print("JOURNEY: stuck %d times, pager %s" % [_stuck_n, JSON.stringify(_rg.stats.get("over", {}))])
 	_write("journey.json", {"gpu": RenderingServer.get_video_adapter_name(), "legs": legs, "stuck": _stuck_n})
 	quit()
@@ -171,10 +199,9 @@ func _sample_frame() -> void:
 		_dt.append((now - _last) / 1000.0)
 		_dc.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		_where.append(p)
-		if now - _last > 300000:               # a frame anybody would feel: what the pager and the engine say of it
-			print("JOURNEY: frame of %d ms at (%.0f, %.0f), %d ms into the run: process %.0f ms, physics %.0f ms, drawing %.0f ms, pipelines made %s, the pager's longest step %s, nodes %d" % [
-				(now - _last) / 1000, p.x, p.y, now / 1000, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
-				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, _draw_ms, str(_pipes(true)), str(_rg._frame_top), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
+		if now - _last > int(_long * 1000.0):   # the frame's own parts (the physics steps before it are counted in the next one)
+			print("JOURNEY: frame of %d ms at (%.0f, %.0f), %.0f s into the run: nodes' process %.0f ms, physics %.0f ms, drawing %.0f ms, pipelines made %s, the pager's longest step %s, loads waiting %d" % [
+				(now - _last) / 1000, p.x, p.y, now / 1000000.0, _proc_ms, _phys_ms, _draw_ms, str(_pipes(true)), str(_rg._frame_top), (_rg._queue as Array).size() if _rg.get("_queue") is Array else -1])
 	_last = now
 	_pipes(false)
 	if _pics and _gone > _every:
