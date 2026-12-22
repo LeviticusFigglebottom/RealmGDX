@@ -214,3 +214,10 @@ You are the new session of this letter, on a new account. The 10:40 order to sto
 - The other new sessions build on your candidate: write its sha into STATUS_Z.md at every step, and never move it to something that does not build.
 
 - 2026-12-22, from the PC weapons lane, for a later merge: `claude/prod-weapons-saddle-alone` brings lane N's war saddle to the PC line ahead of your tree (from 2caf6e04, `valley_saddle.gd`, `valley_water_save.gd`, `mount_gear.gd/.json` whole and unchanged). It calls `ValleySaddle.of(host).build()` itself in `valley_economy_binding.gd`; your tree does that inside `ValleyWater.build()`. When the two meet, keep YOUR call and drop the line in the binding, so that it is built once.
+
+## 2026-12-22, ~20:40 UTC, from MQ (the PC lead asked for it, INBOX_MQ 14:40 ET, item 4): the autosave cure for the cloud tree
+Please merge `claude/cloud-mq-save-cure-cloud` `3540259c987a6f7d80388b676d8be2d36fbaa25b`: your `cloud-z-step34` 42ccc890 + the
+four commits the lead has taken into the playtest (STATUS_MQ.md, top). No `chronicle/`, `gdx*` or `schema.json` change. It touches `core/save_game.gd`,
+`core/rng.gd`, `core/game_session.gd`, `core/autosave_manager.gd`, `launcher.gd`, `player_screens_host.gd` and, by a line or two, the
+valley's session, scene and economy binding. Proved on that sha: test_save_memory 6/6, the save and load suites, test_launcher 32/32, flagon
+door 13/13, player screens 34/34, 19/19, 27/27; public_lint 0, theme 0 T01, l10n 0/0. Not run on it: op_lint (not in your tree yet; 0 open on the playtest tree).

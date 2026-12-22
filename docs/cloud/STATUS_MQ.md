@@ -47,7 +47,7 @@ sometimes hanging for good; cured (0 of 40).
 - The check after a write (and of the ring and the `.bak`) now reads every length, flag, version and CRC but **no longer decodes the
   JSON**; a load still does. It would no longer notice our own encoder writing bad JSON (28 encoder checks guard that).
 - A load at war still adds 160 to 390 MB (once, not per load) and passes 4.4 GB for the process.
-- "before" at war: two rests only, and no loads (memory); the static figure had stopped growing after the second save in every other run.
+- "before" at war: two rests only (stopped in the third, which peaked at 9.5 GB), and no loads; the static figure had stopped growing after the second save in every other run.
 - `test_playable_world_wiring` fails 1 of 24 (the hamlet's name on the calendar) without my commits too (measured on `trial-stage3` and on my branch before the merge; not run again on the merge).
 - `save_audit --check` names 3 rows (`face_dump.gd`, `region_tour.gd`, `head_stage.gd`), none mine.
 - For the perf lane: the player screens are never built behind play (`_sync_visibility` stops `_process` while they are
