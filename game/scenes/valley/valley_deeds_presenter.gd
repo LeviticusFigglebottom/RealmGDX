@@ -19,6 +19,10 @@ const People := preload("res://people/valley_people.gd")
 const GRANARY_REACH_M := 6.5
 const BOARD_REACH_M := 3.0
 const STALL_REACH_M := 2.6
+## How far from the player at a stall's front its keeper may stand and still keep it: the counter is 2.15 m deep
+## (vendor 0.75 m behind it, the front 1.4 m before it) and a keeper turns and shifts behind it (audit 1 item 5: at
+## noon Maelis stood 0.9 m aside her spot and her stall read as unkept).
+const KEEPER_REACH_M := 3.4
 const GUARD_REACH_M := 3.0
 
 var player_slot := 0
@@ -189,7 +193,7 @@ static func stall_line_at(minute: int) -> String:
 func _stall_keeper_near(pos: Vector3) -> int:
 	var dl := _deeds()
 	var obs := observers()
-	var id: int = People.stall_keeper_near(dl.ensure(), obs, pos, STALL_REACH_M)
+	var id: int = People.stall_keeper_near(dl.ensure(), obs, pos, KEEPER_REACH_M)
 	return id
 
 
@@ -253,26 +257,82 @@ func open_board() -> Dictionary:
 		"notice": notice, "choices": choices, "show_hints": true, "realm_material": "manuscript"})
 
 
-func open_stall(keeper: int) -> Dictionary:
+func open_stall(keeper: int, notice: Dictionary = {}) -> Dictionary:
 	var dl := _deeds()
+	var s := _session()
 	var nm: String = dl.store.display_name(keeper)
 	_card_kind = "stall"
 	_card_ctx = {"keeper": keeper}
 	_ensure_card()
+	# Audit 1 item 5 (cloud W): the stall trades. Every stall sells the staple (a measure of grain, the theme's own words)
+	# and its own line of goods (data/travel/road_travel_live.json "stalls"), and buys any good in the pack at the
+	# market's sell price, in cloud F's card shape (`buy:<good>`, `sell:<good>`). A sale gluts the good on Belorgard's
+	# board (ValleyLand's glut, every good), so what a merchant sells moves the price the next buyer gets.
+	var line := stall_goods(keeper)
+	var sf: ValleySurfaces = s.surfaces
 	var choices: Array = [
 		{"id": "buy_grain", "text": ThemeData.word("stall.buy", "Buy a measure of grain"), "enabled": true, "hint": ThemeData.word("stall.buy_hint", "At the market's price today.")},
-		{"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
-			"hint": "Theft is a deed. Eyes in the square may be on you."},
-		{"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."},
 	]
+	var barter := sf.exchange != null
+	for g: String in line:
+		if g == "grain":
+			continue
+		var gn := StringName(g)
+		var price := sf.buy_price(gn)
+		var left := int(sf.market.stock.get(gn, 0))
+		choices.append({"id": "buy:" + g, "text": SettlementServices.word("buy") % [ValleySurfaces.display_name(gn), price],
+			"enabled": left > 0 and (barter or sf.coin_of(player_slot) >= price),
+			"hint": SettlementServices.word("buy_hint") % [left, sf.coin_of(player_slot)]})
+	var keys := ValleySurfaces.BASE_PRICES.keys()
+	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	var sells := 0
+	for gk: StringName in keys:
+		if sf.goods_of(player_slot, gk) <= 0 or sells >= int(stall_cfg().get("sells_max", 5)):
+			continue
+		sells += 1
+		var sp := sf.sell_price(gk)
+		choices.append({"id": "sell:" + String(gk), "text": SettlementServices.word("sell") % [ValleySurfaces.display_name(gk), sp],
+			"enabled": barter or int(sf.market.merchant_coin) >= sp, "hint": SettlementServices.word("sell_hint") % sf.goods_of(player_slot, gk)})
+	choices.append({"id": "steal", "text": "Lift something while %s looks away" % dl.store.first_name(keeper), "enabled": true,
+		"hint": "Theft is a deed. Eyes in the square may be on you."})
+	choices.append({"id": "wares", "text": "Look over the wares", "enabled": true, "hint": "Clothes, food, a knife or a bow: bought and sold."})
 	# Cloud X B2 law: goods in the pack can be offered; an honest stall will not buy what is marked stolen.
 	var law: ValleyLaw = ValleyLaw.of(_session())
 	if law != null and not law.pack_goods(player_slot).is_empty():
 		choices.append({"id": "offer_goods", "text": "Offer %s the goods in your pack" % dl.store.first_name(keeper), "enabled": true,
 			"hint": "An honest stall buys clean goods. Stolen wares are known by their marks."})
-	return _card.present({"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
-		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm,
-		"choices": choices, "show_hints": true, "realm_material": "forge_iron"})
+	var deals: Array = []
+	for g2: String in line:
+		deals.append(ValleySurfaces.display_name(StringName(g2)).to_lower())
+	var facts: Array = [{"k": SettlementServices.word("fact_purse"), "v": SettlementServices.word("money") % sf.coin_of(player_slot)},
+		{"k": SettlementServices.word("fact_stall_purse"), "v": SettlementServices.word("money") % int(sf.market.merchant_coin)}]
+	var spec := {"title": ThemeData.word("stall.title", "%s's Stall") % dl.store.first_name(keeper), "subtitle": ThemeData.word("stall.place", "The market square"),
+		"body": ThemeData.word("stall.body", "%s is busy with another customer. Coin and wares sit within easy reach.") % nm
+			+ "\n" + String(stall_cfg().get("deals_in", "Deals in %s.")) % ", ".join(deals),
+		"facts": facts, "choices": choices, "show_hints": true, "realm_material": "forge_iron"}
+	if not notice.is_empty():
+		spec["notice"] = notice
+	return _card.present(spec)
+
+
+static func stall_cfg() -> Dictionary:
+	return ValleyRoadTravel.cfg("stalls")
+
+
+## The goods `keeper`'s stall deals in: the line of the stall they stand at (by the market's stall anchors), or by
+## their id when they stand at none. Grain, the staple, is sold at every stall besides.
+func stall_goods(keeper: int) -> Array:
+	var lines: Array = stall_cfg().get("lines", [])
+	if lines.is_empty():
+		return ["grain"]
+	var i := shut_stall_near(_player_pos())
+	if i < 0:
+		i = posmod(keeper, lines.size())
+	var out: Array = ["grain"]
+	for g: Variant in (lines[i % lines.size()] as Array):
+		if ValleySurfaces.BASE_PRICES.has(StringName(str(g))) and not (String(g) in out):
+			out.append(String(g))
+	return out
 
 
 func open_arrest() -> Dictionary:
@@ -338,6 +398,12 @@ func _on_choice(id: String) -> void:
 					(valley.get("valley_gear") as ValleyGear).open_shop("market")
 			elif id == "buy_grain":
 				_toast(buy_grain())
+			elif id.begins_with("buy:"):
+				_toast(buy_good(StringName(id.trim_prefix("buy:"))))
+				_reopen_stall()
+			elif id.begins_with("sell:"):
+				_toast(sell_good(StringName(id.trim_prefix("sell:"))))
+				_reopen_stall()
 			elif id == "offer_goods":
 				close_card()
 				var law: ValleyLaw = ValleyLaw.of(s)
@@ -358,27 +424,68 @@ func _on_choice(id: String) -> void:
 ## A measure of grain from the stall, paid from the one purse (the bus's canonical buy), with the purse's mirrors
 ## brought in step. Returns what the player is told.
 func buy_grain() -> String:
+	return buy_good(&"grain")
+
+
+## One unit of `good` from the stall (the bus's canonical buy at Belorgard's market), the purse's mirrors brought in
+## step. Returns what the player is told.
+func buy_good(good: StringName) -> String:
 	var s := _session()
-	var price: int = s.surfaces.buy_price(&"grain")
+	var price: int = s.surfaces.buy_price(good)
 	var c0: int = s.surfaces.coin_of(player_slot)
+	var g0: int = s.surfaces.goods_of(player_slot, good)
+	var gname := ValleySurfaces.display_name(good).to_lower()
 	var barter: bool = s.surfaces.exchange != null   # B5: the theme's exchange rule pays the stall in goods
 	if not s.surfaces.can_pay(player_slot, price):
 		if barter:
 			return ThemeSitesLedger.word("stall_cannot_pay", "You carry nothing the stall will take for it.")
-		return "A measure of grain costs %d coppers today, and your purse holds %d." % [price, c0]
-	s.surfaces.submit(player_slot, &"buy", {source = &"market", good = &"grain", qty = 1})
+		if good == &"grain":
+			return "A measure of grain costs %d coppers today, and your purse holds %d." % [price, c0]
+		return "%s costs %d coppers today, and your purse holds %d." % [ValleySurfaces.display_name(good), price, c0]
+	s.surfaces.submit(player_slot, &"buy", {source = &"market", good = good, qty = 1})
 	s.surfaces.flush()
 	if barter:
 		var ex: Dictionary = s.surfaces.last_exchange
 		if ex.is_empty():
-			return "The stall has no grain to spare today."
+			return "The stall has no %s to spare today." % gname
 		return ThemeSitesLedger.word("stall_bought", "You trade {give_qty} {give} for a measure.").replace("{give_qty}", ValleySurfaces._qty_words(float(ex.qty))).replace("{give}", String(ex.name))
 	if s.get(&"purse") != null:
 		s.purse.reconcile(player_slot)
 	_deeds().reconcile_purse(player_slot)
-	if s.surfaces.coin_of(player_slot) == c0:
-		return "The stall has no grain to spare today."
-	return "You buy a measure of grain for %d coppers." % (c0 - s.surfaces.coin_of(player_slot))
+	if s.surfaces.goods_of(player_slot, good) == g0:
+		if s.surfaces.market_closed_reason != "":
+			return SettlementServices.word("no_trade_why") % s.surfaces.market_closed_reason
+		return "The stall has no %s to spare today." % gname
+	if good == &"grain":
+		return "You buy a measure of grain for %d coppers." % (c0 - s.surfaces.coin_of(player_slot))
+	return SettlementServices.word("bought") % [gname, c0 - s.surfaces.coin_of(player_slot)]
+
+
+## One unit of `good` from the pack sold to the stall (the bus's canonical sell at Belorgard's market: the stall's
+## purse pays, the board gluts). Returns what the player is told.
+func sell_good(good: StringName) -> String:
+	var s := _session()
+	var c0: int = s.surfaces.coin_of(player_slot)
+	var g0: int = s.surfaces.goods_of(player_slot, good)
+	if g0 <= 0:
+		return "You carry no %s." % ValleySurfaces.display_name(good).to_lower()
+	s.surfaces.submit(player_slot, &"sell", {source = &"market", good = good, qty = 1})
+	s.surfaces.flush()
+	if s.get(&"purse") != null:
+		s.purse.reconcile(player_slot)
+	_deeds().reconcile_purse(player_slot)
+	if s.surfaces.goods_of(player_slot, good) == g0:
+		return SettlementServices.word("no_trade_why") % (s.surfaces.market_closed_reason if s.surfaces.market_closed_reason != "" else "the stall's purse is too thin")
+	if s.surfaces.exchange != null and not s.surfaces.last_exchange.is_empty():
+		return "You sell %s for %s %s." % [ValleySurfaces.display_name(good).to_lower(), ValleySurfaces._qty_words(float(s.surfaces.last_exchange.qty)), String(s.surfaces.last_exchange.name)]
+	return SettlementServices.word("sold") % [ValleySurfaces.display_name(good).to_lower(), s.surfaces.coin_of(player_slot) - c0]
+
+
+## The stall card again after a trade, with the new prices and the pack (the trade stays at the counter).
+func _reopen_stall() -> void:
+	var k := int(_card_ctx.get("keeper", 0))
+	if k != 0 and _card != null:
+		open_stall(k)
 
 
 func _done(rec: Dictionary) -> void:
