@@ -166,6 +166,11 @@ func _run() -> void:
 	while float(posmod(p.fine_tick(), 1440)) / 60.0 < 8.05 and Time.get_ticks_msec() < end:
 		await p.frames(30)
 	var start_sold := await _sell_all()
+	# One iron too, so the board's iron is glutted and the waystone's "here" must show it (L2).
+	var ic := await _stall_with("sell:iron")
+	if not ic.is_empty():
+		await p.click_choice(["sell:iron"])
+	await p.close_all()
 	print("  start luxury sold at home: %s at %s" % [str(start_sold), p.clock()])
 
 	# L2/L3 at the waystone: the line to Wilimere with the pack's goods.
