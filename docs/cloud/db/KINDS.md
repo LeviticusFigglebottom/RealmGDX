@@ -238,6 +238,13 @@ prefabs); in the live world the size is read from the prompt and the way-in toas
 - **Puzzles** (lane S families, weights in `puzzles.json` `kind_weights`): star_dials 4, history_seal 4, mirror_beam 3, many_way_lock 3, lever_bank 2, bell_chime 1.
 - **Look wanted (PC)**: Grid of book stacks, green-shaded reading lamps, chained books on lecterns, a domed reading room under a painted star sky with an orrery; warm lamp light, glyph wards glowing violet.
 
+## Boss bodies
+
+Every faction's boss list names bodies a boss of `data/dungeons/db/bosses.json` takes for that kind (`test_db_bosses_unit`
+BU2): wild pack cave_bear / werewolf (cold), giant_serpent / crocodile (tropical), lion (arid, hot); sea raiders
+pirates / wreckers; wardens lich / obsidian_golem / crystal_golem; the haunting restless_ghost / echo_spirit /
+revenant_soldier (the grey lady).
+
 ## Bodies the monsters lane does not have yet (nearest stands in)
 
 | wanted | stands in now | where |
@@ -256,7 +263,9 @@ prefabs); in the live world the size is read from the prompt and the way-in toas
 - `site/site_dungeon_lint.gd` `lint()`: a den's own counts and `DEN_TOO_BIG`.
 - `site/site_dungeon_entrance.gd` `styles()`, `build()`, `_B._init()`, `_B.rr()`, `_B.result()`: the twelve new
   styles (SiteEntranceKinds), the band's width scale, the waymark cairns; result carries `size_band`, `marks`, `scale`.
-- `game/scenes/valley/valley_site_dungeons.gd` `banner()`: `kind_label`, `size_band`.
+- `game/scenes/valley/valley_site_dungeons.gd` `banner()`: `kind_label`, `size_band`; `_on_site_hit()` (+ new
+  `_is_boss_pack()`): a body counts toward its own pack first, and a fallen boss slays its pack though its held
+  escort stands (found when a new kind moved a bandit captain among bandits to a slot the bosses e2e fights in).
 - `game/scenes/valley/living_valley.gd` `interact_prompt()` (the mouth: the dungeon's title, after merging the difficulty
   and life-after parts' prompt), `site_dungeon_room_tick()` (entry toast).
 - `game/world/dungeons/db/delve_danger.gd` `reading()`: size band and size words from SiteSize (one source).
