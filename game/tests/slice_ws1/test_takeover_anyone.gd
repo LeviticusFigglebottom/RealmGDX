@@ -54,6 +54,9 @@ func _go() -> void:
 	u.check(people.size() >= 2 and people.size() == residents and adults and ranks == sorted,
 		"T1: %d adult residents offered, highest standing first (%s)" % [people.size(), str(people.map(func(p: Dictionary) -> String: return String(p["role"])))])
 
+	u.check(people.any(func(p: Dictionary) -> bool: return String(p["leanings"]) != "") and M6SpawnPicker.leanings(PackedInt32Array([40, 0, -30])) == "bold and sly",
+		"T1b: the residents have something said of their nature (%s)" % String((people[0] as Dictionary)["leanings"]))
+
 	# T2
 	menu.set_wizard_step(MainMenu.STEP_ORIGIN)
 	await process_frame

@@ -140,7 +140,8 @@ func sync() -> void:
 ## fire, ruins, war or unrest there pulls every mood in Belorgard down, plenty lifts it a little (TownPressure).
 ## Returns the TownPressure result, or {} with no Chronicle.
 func update_town_pressure() -> Dictionary:
-	if store == null or session == null or session.get(&"chronicle") == null:
+	if store == null or session == null or session.get(&"chronicle") == null \
+			or not (session.chronicle as Object).has_method(&"get_settlements"):
 		return {}
 	if not (session.chronicle as Object).has_method(&"get_settlements"):
 		return {}   # a stand-in Chronicle (tests, tools) without the settlement view

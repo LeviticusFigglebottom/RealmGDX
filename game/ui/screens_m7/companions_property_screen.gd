@@ -26,18 +26,18 @@ const SkinLib := preload("res://ui/ui_skin.gd")
 const TAB_ORDER: Array[StringName] = [&"overview", &"companions", &"properties"]
 
 const APPROVAL_BADGES := {
-	"loyal": "★ LOYAL",
-	"warm": "◆ WARM",
-	"neutral": "● NEUTRAL",
-	"strained": "▲ STRAINED",
-	"broken": "✕ BROKEN",
+	"loyal": "★ Loyal",
+	"warm": "◆ Warm",
+	"neutral": "● Neutral",
+	"strained": "▲ Strained",
+	"broken": "✕ Broken",
 }
 
 const TAX_BADGES := {
-	"current": "✓ CURRENT",
-	"exempt": "● EXEMPT",
+	"current": "✓ Current",
+	"exempt": "● Exempt",
 	"due": "◆ DUE",
-	"delinquent": "▲ DELINQUENT",
+	"delinquent": "▲ Delinquent",
 }
 
 const STRINGS := {
@@ -433,7 +433,7 @@ func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant 
 		set_error(err3)
 		return {"ok": false, "error": err3}
 	if String(deed.get("tax_status", "")) == "delinquent":
-		var err4 := "Clear delinquent tax arrears (%d cp) before leasing." % int(deed.get("tax_arrears_cp", 0))
+		var err4 := "Clear delinquent tax arrears (%d cp) before leasing.".replace(" cp", Page.money()) % int(deed.get("tax_arrears_cp", 0))
 		set_error(err4)
 		return {"ok": false, "error": err4}
 
@@ -455,7 +455,7 @@ func toggle_property_lease(building_id: int = -1, tenant_name: String = "Tenant 
 
 	_stewardship_by_building[bid] = next_info
 	clear_error()
-	_status_message = "Leased %s to %s (+%d cp/mo)." % [String(deed["label"]), tenant_name, int(next_info["rent_cp"])] if now_leased else "Lease ended on %s." % String(deed["label"])
+	_status_message = "Leased %s to %s (+%d cp/mo).".replace(" cp", Page.money()) % [String(deed["label"]), tenant_name, int(next_info["rent_cp"])] if now_leased else "Lease ended on %s." % String(deed["label"])
 	property_leased.emit(player_slot, bid, next_info)
 	refresh()
 	return {"ok": true, "lease": next_info}
@@ -871,7 +871,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 		var is_sel := (cid == _selected_companion_id)
 		var app: int = int(c.get("approval", 0))
 		var tier := String(c.get("tier", "neutral"))
-		var badge := String(APPROVAL_BADGES.get(tier, "● NEUTRAL"))
+		var badge := String(APPROVAL_BADGES.get(tier, "● Neutral"))
 		var role := String(c.get("archetype", "companion")).replace("_", " ").capitalize()
 		var order_s := String(c.get("current_order", "follow")).replace("_", " ").to_upper()
 
@@ -886,7 +886,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.theme_type_variation = "PrimaryButton" if is_sel else ""
-		btn.text = "%s · %s  [%s]" % [String(c["name"]), badge, order_s]
+		btn.text = "%s · %s  · %s" % [String(c["name"]), badge, order_s]
 		if body_font != null:
 			btn.add_theme_font_override("font", body_font)
 		btn.add_theme_font_size_override("font_size", body_sz)
@@ -957,11 +957,11 @@ func _render_overview_tab() -> void:
 		_right_box.add_child(btn)
 
 		var eff_upkeep := int(round(float(d.get("upkeep_cp", 0)) * upkeep_mult))
-		var tax_s := String(TAX_BADGES.get(String(d.get("tax_status", "current")), "✓ CURRENT"))
+		var tax_s := String(TAX_BADGES.get(String(d.get("tax_status", "current")), "✓ Current"))
 		var stw: Dictionary = get_property_stewardship(bid)
-		var ten_s := "Tenant: %s (+%d cp/mo)" % [String(stw["tenant"]), int(stw["rent_cp"])] if bool(stw["leased"]) else "Stewardship: %s" % String(stw["steward"])
+		var ten_s := "Tenant: %s (+%d cp/mo)".replace(" cp", Page.money()) % [String(stw["tenant"]), int(stw["rent_cp"])] if bool(stw["leased"]) else "Stewardship: %s" % String(stw["steward"])
 		var stash_n: int = (d.get("stash", {}) as Dictionary).size()
-		var sub := "Upkeep %d cp/mo (%s) · %s · Stash %d" % [eff_upkeep, tax_s, ten_s, stash_n]
+		var sub := "Upkeep %d cp/mo (%s) · %s · Stash %d".replace(" cp", Page.money()) % [eff_upkeep, tax_s, ten_s, stash_n]
 		_right_box.add_child(_make_small_label(sub, "SubtitleLabel", -2))
 
 	var sel_d := _find_owned_deed(_selected_building_id)
@@ -1018,8 +1018,8 @@ func _render_companions_tab() -> void:
 	_right_box.add_child(_make_small_label("\"%s\"" % String(sel.get("last_bark", "")), "SubtitleLabel", -1))
 
 	var lp: Dictionary = sel.get("loyalty_perk", {})
-	var lstat := "✓ ACTIVE" if bool(sel.get("loyalty_perk_active", false)) else "◇ UNLOCKS AT +70"
-	_right_box.add_child(_make_small_label("Bond Perk — %s [%s]: %s" % [
+	var lstat := "✓ Active" if bool(sel.get("loyalty_perk_active", false)) else "◇ Comes with a bond of 70"
+	_right_box.add_child(_make_small_label("Bond: %s (%s). %s" % [
 		String(lp.get("name", "")), lstat, String(lp.get("desc", ""))
 	], "", -2))
 
@@ -1074,13 +1074,13 @@ func _render_properties_tab() -> void:
 
 	var stw := get_property_stewardship(_selected_building_id)
 	_right_box.add_child(_make_small_label(
-		"Type: %s (%d storey) · Acquired: %s · Condition: %s · Value: %d cp" % [
+		"Type: %s (%d storey) · Acquired: %s · Condition: %s · Value: %d cp".replace(" cp", Page.money()) % [
 			String(sel["building_type"]).capitalize(), int(sel["storeys"]),
 			String(sel["acquisition"]).capitalize(), String(sel["condition"]).capitalize(), int(sel["deed_value"])
 		], "", -1
 	))
 	_right_box.add_child(_make_small_label(
-		"Upkeep: %d cp/mo · Tax: %s (Arrears %d cp) · Stewardship: %s" % [
+		"Upkeep: %d cp/mo · Tax: %s (Arrears %d cp) · Stewardship: %s".replace(" cp", Page.money()) % [
 			int(sel["upkeep_cp"]), String(sel["tax_status"]).to_upper(),
 			int(sel["tax_arrears_cp"]), String(stw["steward"])
 		], "SubtitleLabel", -2

@@ -172,7 +172,7 @@ func _run() -> void:
 	s_pseudo.pseudo_localize_enabled = true
 	var cv_p := CivicCardsModel.new(vs, 0, s_pseudo)
 	var dirs_p := cv_p.directive_cards()
-	var pseudo_ok := dirs_p.size() == 5
+	var pseudo_ok := dirs_p.size() >= 6   # five standing decrees and at least one war row
 	for d_v: Variant in dirs_p:
 		var d: Dictionary = d_v
 		var title := String(d.get("title", ""))

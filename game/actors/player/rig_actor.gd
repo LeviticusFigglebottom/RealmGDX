@@ -877,6 +877,7 @@ func _animate(dt: float) -> void:
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
 	anim.on_floor = is_on_floor() or carrier != null or held_still
+	anim.guard_side = block_dir if fsm.state == ActionFSM.State.BLOCK else &""
 	anim.crouch = crouched
 	anim.sit = sitting
 	anim.ride = is_riding()
@@ -1009,6 +1010,9 @@ func _edge_roll() -> void:
 	var arch := String(weapon.get_meta(&"archetype", ""))
 	if arch in EDGE_NONE:
 		return
+	if arch in HAFT_ROLLS:
+		_haft_roll(arch)
+		return
 	var tip := global_transform.affine_inverse() * tip_n.global_position
 	var ct := fsm.clip_t
 	if _edge_clip == fsm.clip and _edge_ct >= 0.0 and absf(ct - _edge_ct) > 1e-5:
@@ -1035,8 +1039,6 @@ func _edge_roll() -> void:
 	if want.length_squared() < 1e-4:
 		return
 	want = want.normalized()
-	if arch in FACE_TURNS and fsm.heavy:
-		want = -want                               # the beak leads
 	var ang := b.z.signed_angle_to(want, axis)
 	var hand := rig.bones[&"hand_r"] as Node3D
 	if not (arch in EDGE_SINGLE):
@@ -1048,7 +1050,7 @@ func _edge_roll() -> void:
 		if _edge_side == 0:
 			if _edge_planning:
 				return
-			_edge_side = _plan_edge(ct, a0, a1, arch)
+			_edge_side = _plan_edge(ct, a0, a1)
 			_pose_at(ct)                           # back to this tick's pose, rolled by the plan's edge (nested call)
 			return
 		# Where the held edge runs past what the wrist can give and the other edge is within it, the other is taken (the
@@ -1062,9 +1064,6 @@ func _edge_roll() -> void:
 			_edge_side = -_edge_side
 			mine = theirs
 		ang = mine
-	if arch in HAFT_ROLLS:
-		weapon.basis = weapon.basis * Basis(Vector3.UP, ang * w)      # (set anew from its base each pose, _face_turn)
-		return
 	var roll := _wrist_kept(hand, axis, ang * w)
 	if absf(roll) < 1e-5:
 		return
@@ -1076,13 +1075,13 @@ func _edge_roll() -> void:
 ## The look-ahead for a two-edged blade's cut (round eleven): the body is posed at PLAN_STEPS clip times through the live
 ## frames (no edge roll while planning); at each the tip's travel is read over a short step, and for each edge (+1 the
 ## item's +Z, -1 its -Z) the roll it needs is measured against what the wrist can give (_wrist_kept). The edge with the
-## smaller sum wins, the later samples weighed more (the arc's end is where the wrist runs out). A round haft rolls in
-## the hands, so for it the smaller roll wins. The caller re-poses the current tick afterwards.
+## smaller sum wins, the later samples weighed more (the arc's end is where the wrist runs out). The caller re-poses the
+## current tick afterwards.
 const PLAN_STEPS := 9
 const PLAN_DT := 0.004
 
 
-func _plan_edge(ct: float, a0: float, a1: float, arch: String) -> int:
+func _plan_edge(ct: float, a0: float, a1: float) -> int:
 	_edge_planning = true
 	var cost := [0.0, 0.0]   # [+Z edge, -Z edge]
 	var tip_n := weapon.get_node("Tip") as Node3D
@@ -1101,19 +1100,88 @@ func _plan_edge(ct: float, a0: float, a1: float, arch: String) -> int:
 		if want.length_squared() < 1e-8:
 			continue
 		want = want.normalized()
-		if arch in FACE_TURNS and fsm.heavy:
-			want = -want
 		var ang := b.z.signed_angle_to(want, axis)
 		var other := wrapf(ang - signf(ang) * PI, -PI, PI)
 		var wt := 0.5 + u
-		if arch in HAFT_ROLLS:
-			cost[0] += absf(ang) * wt
-			cost[1] += absf(other) * wt
-		else:
-			cost[0] += absf(ang - _wrist_kept(hand, axis, ang)) * wt
-			cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
+		cost[0] += absf(ang - _wrist_kept(hand, axis, ang)) * wt
+		cost[1] += absf(other - _wrist_kept(hand, axis, other)) * wt
 	_edge_planning = false
 	return 1 if float(cost[0]) <= float(cost[1]) else -1
+
+
+## A round haft's roll through a blow, planned once and then followed (weapons, stage four: rolled tick by tick from the
+## travel just made, the Dane axe came out of its wind-up back first and spun half round inside one tick). The body is
+## posed through the live frames ahead of time, the roll that lays the edge on the travel is read at each and evened
+## out, the haft turns in the hands to the first of them while the blow is wound up, follows them through the cut and
+## is let go over the first half of the recovery. The hands and the haft's line do not move.
+const HAFT_STEPS := 12
+var _haft_key := ""
+var _haft_plan := PackedFloat32Array()
+
+
+func _haft_roll(arch: String) -> void:
+	var c := style.clip(fsm.clip)
+	var a0 := float(c.active[0])
+	var a1 := float(c.active[1])
+	var ct := fsm.clip_t
+	var key := "%d|%s|%s" % [fsm.swing_id, fsm.clip, fsm.heavy]
+	if key != _haft_key:
+		_haft_key = key
+		_haft_plan = _plan_haft(a0, a1, arch)
+		_pose_at(ct)                           # back to this tick's pose, rolled by the plan (nested call)
+		return
+	if _haft_plan.is_empty():
+		return
+	var roll := 0.0
+	if ct <= a0:
+		roll = _haft_plan[0] * smoothstep(a0 * 0.3, a0, ct)
+	elif ct < a1:
+		var x := (ct - a0) / (a1 - a0) * float(HAFT_STEPS - 1)
+		var i := mini(int(x), HAFT_STEPS - 2)
+		roll = lerpf(_haft_plan[i], _haft_plan[i + 1], x - float(i))
+	else:
+		roll = _haft_plan[HAFT_STEPS - 1] * (1.0 - smoothstep(a1, lerpf(a1, float(c.length), 0.6), ct))
+	weapon.basis = weapon.basis * Basis(Vector3.UP, roll)              # (set anew from its base each pose, _face_turn)
+
+
+func _plan_haft(a0: float, a1: float, arch: String) -> PackedFloat32Array:
+	_edge_planning = true
+	var was := fsm.state
+	fsm.state = ActionFSM.State.ACTIVE             # (a held or telegraphed wind-up is posed by its own clock)
+	var fade := anim._xfade                        # the cross-fade out of the pose before the blow is over by its live frames
+	anim._xfade = 0.0
+	var tip_y := (weapon.get_node("Tip") as Node3D).position.y
+	var raw: Array[float] = []
+	for i in HAFT_STEPS:
+		var t := clampf(lerpf(a0, a1, float(i) / float(HAFT_STEPS - 1)), a0 + PLAN_DT * 2.0, a1 - PLAN_DT * 2.0)
+		_pose_at(t + PLAN_DT)
+		var v := weapon.global_transform * Vector3(0.0, tip_y, 0.0)      # on the haft's own line: the roll does not move it
+		_pose_at(t - PLAN_DT)
+		v -= weapon.global_transform * Vector3(0.0, tip_y, 0.0)
+		var b := (weapon.get_parent() as Node3D).global_transform.basis.orthonormalized() * (weapon.get_meta(&"face_base") as Basis)
+		var want := v - b.y * v.dot(b.y)
+		var ang := b.z.signed_angle_to(want.normalized(), b.y) if want.length() > 0.004 else (raw[-1] if not raw.is_empty() else INF)
+		raw.append(ang if raw.is_empty() or raw[-1] == INF or ang == INF else raw[-1] + wrapf(ang - raw[-1], -PI, PI))
+	fsm.state = was
+	anim._xfade = fade
+	_edge_planning = false
+	for i in range(HAFT_STEPS - 2, -1, -1):
+		if raw[i] == INF:
+			raw[i] = raw[i + 1]
+	var out := PackedFloat32Array()
+	if raw[0] == INF:
+		return out
+	# A spear's leaf has two edges: the nearer one leads. Then the turn is counted the short way.
+	var turn := PI if not (arch in EDGE_SINGLE) else TAU
+	var shift := -roundf(raw[0] / turn) * turn
+	for pass_n in 2:
+		var soft := raw.duplicate()
+		for i in range(1, HAFT_STEPS - 1):
+			soft[i] = (raw[i - 1] + 2.0 * raw[i] + raw[i + 1]) * 0.25
+		raw = soft
+	for r: float in raw:
+		out.append(r + shift)
+	return out
 
 
 ## The edge roll as far as the wrist allows (the lead's limit, 12-17: no hand more than 80 degrees from its forearm on
@@ -1126,12 +1194,15 @@ func _wrist_kept(hand: Node3D, axis: Vector3, roll: float) -> float:
 	var fore := (rig.bones[&"lower_arm_r"] as Node3D).global_basis.y.normalized()
 	var hy := hand.global_basis.y.normalized()
 	var fp := fore - axis * fore.dot(axis)
-	var r := fp.length()
+	var hp := hy - axis * hy.dot(axis)
+	var r := fp.length() * hp.length()
 	if r < 1e-4:
 		return roll
-	var t0 := fp.signed_angle_to(hy - axis * hy.dot(axis), axis)   # where the hand's axis is, from the forearm's
+	var t0 := fp.signed_angle_to(hp, axis)                       # where the hand's axis is, from the forearm's
 	var t1 := wrapf(t0 + roll, -PI, PI)
-	var c := cos(deg_to_rad(EDGE_WRIST_DEG)) / r
+	# The handle lies slanted in the palm, so the hand's axis is not square to the weapon's: the share of both along the
+	# weapon stays through the roll and counts for or against the limit.
+	var c := (cos(deg_to_rad(EDGE_WRIST_DEG)) - fore.dot(axis) * hy.dot(axis)) / r
 	if c >= 1.0:
 		return roll if absf(t1) < absf(t0) else 0.0
 	var room := acos(maxf(c, -1.0))
@@ -1507,7 +1578,9 @@ func receive_hit(info: Dictionary) -> StringName:
 	if fsm.state == ActionFSM.State.BLOCK and front and info.kind != &"shove":
 		# Directional rules apply when the defending player chose them, or an NPC faces a directional player.
 		var needs_match: bool = (input_style == &"directional") if is_player() else (info.get("style", &"simple") == &"directional")
-		var matched: bool = block_dir == &"" or block_dir == info.swing
+		# An arrow or a beast's leap has no side to match: a raised guard meets it.
+		var sided: bool = info.kind != &"arrow" and info.get("family", &"") != &"fist"
+		var matched: bool = block_dir == &"" or not sided or block_dir == (CombatRules.guard_side(info.swing) if is_player() else info.swing)
 		var mode := &"simple" if not needs_match else &"directional"
 		if needs_match and not matched and is_player():
 			var assist := float(config.get("combat.directional_assist", 0.5))
