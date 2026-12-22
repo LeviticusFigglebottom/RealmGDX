@@ -76,6 +76,7 @@ constexpr fx kLeagueChance = FXR(6, 100);     // monthly chance a neighbour's ru
 // soak held it at the league's fear: at 0.45-0.50 a frontier colony or a dark-age kingdom kept 0.8 of the world for
 // a century (the convergence band); at 0.40 it does not.
 constexpr fx kResentShare = FXR(40, 100);
+constexpr fx kFearedPeace = FXR(10, 100);   // a feared realm's added monthly peace chance at kLeagueFear (x share^2)
 constexpr fx kCallToArms = FXR(25, 100);      // monthly chance a league member joins a partner's war on the threat
 constexpr fx kSellswordProsperity = FXR(6, 10);   // a town at least this prosperous (and trading) hires swords
 
@@ -245,6 +246,14 @@ void faction_decide(Ctx& c, const Faction& f, u32 pop, fx coh, fx wear, fx ls, f
             // them under v2) brings peace nearer, and so does a war older than three years.
             p = fx_add(p, fx_mul(F(10, 100), fx_from_int(war.kind)));
             if (c.tick - war.since > 3 * TICKS_PER_YEAR) p = fx_add(p, F(4, 100));
+        }
+        // Roads up, loop back (cloud Z, 2026-12-22): a realm already feared (holding kLeagueFear of the world's towns)
+        // sues for peace more readily, by the square of its share over kLeagueFear: its wars end before it swallows
+        // a weakened rival whole (v2 shattered_provinces: the second realm took the leagued first and held 0.8).
+        if (w.P.politics_living) {
+            const u32 held_p = held_towns(w);
+            const fx mine_p = town_share(w, f.id, held_p);
+            if (mine_p >= kLeagueFear) { fx r = fx_div(mine_p, kLeagueFear); p = fx_add(p, fx_mul(kFearedPeace, fx_mul(r, r))); }
         }
         // A make-peace directive raises the chance of the SAME draw (no extra draw) and becomes a cause of the treaty.
         const EventId by = dir && dir->kind == DIR_MAKE_PEACE ? dir->event : 0;
