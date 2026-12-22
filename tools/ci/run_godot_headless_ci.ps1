@@ -432,6 +432,8 @@ if ($Profile -eq "full") {
         @{ Name = "test_live_play_fixes_a"; Script = "res://tests/test_live_play_fixes_a.gd" },
         @{ Name = "test_live_play_fixes_b"; Script = "res://tests/test_live_play_fixes_b.gd" },
         @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" },
+        # Cloud U part 6: the measured ride, 20 km in each of the six presets (about 30 min on Linux; bands in the test).
+        @{ Name = "test_measured_ride"; Script = "res://tests/ride/test_measured_ride.gd" },
         # AI track: the whole valley (about a minute each) and the five-minute soak with a fight in it.
         @{ Name = "test_valley_life"; Script = "res://ai/tests/test_valley_life.gd" },
         @{ Name = "test_overhaul_p6b_live_combat"; Script = "res://scenes/valley/tests/test_overhaul_p6b_live_combat.gd" },
