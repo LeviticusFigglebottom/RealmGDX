@@ -1828,9 +1828,8 @@ func _gate_ashlar() -> void:
 		box(mid - 7, 92, 85, mid + 7, 93, 87, &"ochre")
 		box(mid - 6, 58, 86, mid + 6, 60, 86, &"ochre")
 		clear(mid - 2, 28, 80, mid + 2, 42, 84)
-	for az in range(6, d - 4):                                    # the paving through it, a step proud of the road's end
-		var hi := mini(mini(az - 6, d - 5 - az), 2)
+	for az in range(28, 88):                                      # the paving through it, a voxel proud and deep below
 		for ax in range(cx - 25, cx + 25):
-			for y4 in range(-3, hi + 1):
+			for y4 in range(-9, 1):
 				stone(ax, y4, az, &"slab", ax, 99, 12) if posmod(az, 14) != 0 else put(ax, y4, az, &"found")
 	door = [cx, 1, 84, 40, 60]

@@ -1,0 +1,213 @@
+extends SceneTree
+## The way a rider or a cart takes, on the collision itself (the lead's rule, 2026-12-22): along every road of the country, through
+## every gate of its towns and over every bridge, nothing stands up more than LIP_M, no slope is steeper than a cart climbs, and
+## nothing bars the way. The country is built as the game builds it, without pictures; rays go down on three tracks every ten
+## centimetres and feel what a hoof would meet.
+##   godot --headless --path game --script res://world/region/tests/test_ways_ridden.gd -- [set=0..3] [only=gates]
+## A set is a seed and three towns of three peoples; the four hold all ten. Planted: a sill laid across a way, and a step in it.
+
+const Lab := preload("res://world/settlement/tools/town_lab.gd")
+const SETS := [[1, "town:hearthfolk", "town:fjordfolk", "village:clanfolk"], [2, "town:fenfolk", "city:imperial", "village:hedgefolk"],
+	[3, "town:wellfolk", "town:steppe_riders", "village:hearthfolk"], [4, "town:forgefolk", "town:canopy_kin", "village:imperial"]]
+const LIP_M := 0.10
+const GRADE := 0.32                  # over a metre: the lanes are laid at 1 in 4 at most, and a little for the cells
+const STEP_M := 0.1
+const TRACKS := [0.0, 0.7, -0.7]
+const HEAD_M := 2.4                  # a rider's head and shoulders above the way
+
+var fails := 0
+var judged := 0
+
+
+func _ok(c: bool, what: String) -> void:
+	print(("ok   " if c else "FAIL ") + what)
+	fails += 0 if c else 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+## What stands under a point: its height, or INF.
+static func ground(space: PhysicsDirectSpaceState3D, p: Vector2, y: float) -> float:
+	var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + HEAD_M, p.y), Vector3(p.x, y - 3.0, p.y), 1))
+	return INF if r.is_empty() else (r["position"] as Vector3).y
+
+
+## Faults along a stretch of heights taken STEP_M apart: [[metres along, what]].
+static func judge(hs: PackedFloat64Array) -> Array:
+	var out: Array = []
+	var last := -INF
+	for i in range(1, hs.size()):
+		var at := float(i) * STEP_M
+		if at - last < 2.0:                          # one fault a place
+			continue
+		if is_inf(hs[i]) or is_inf(hs[i - 1]):
+			if is_inf(hs[i]):
+				out.append([at, "no ground"])
+				last = at
+			continue
+		var d := absf(hs[i] - hs[i - 1])
+		if d > LIP_M:
+			out.append([at, "a lip of %.2f m" % d])
+			last = at
+		elif i >= 10 and not is_inf(hs[i - 10]) and absf(hs[i] - hs[i - 10]) > GRADE:
+			out.append([at, "a slope of %.2f in a metre" % absf(hs[i] - hs[i - 10])])
+			last = at
+	return out
+
+
+func _run() -> void:
+	var set_i := -1
+	var only := ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("set="):
+			set_i = clampi(a.get_slice("=", 1).to_int(), 0, SETS.size() - 1)
+		elif a.begins_with("only="):
+			only = a.get_slice("=", 1)
+	for i in SETS.size():
+		if set_i < 0 or set_i == i:
+			await _ride(i, only)
+	print("SUMMARY %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
+	quit(0 if fails == 0 else 1)
+
+
+func _ride(set_i: int, only: String) -> void:
+	var spec: Array = SETS[set_i]
+	judged = 0
+	SettlementPlanner.tool_facts = spec.slice(1).map(func(p: String) -> Dictionary: return Lab.facts_of(p))
+	var vw := ValleyWorld.new()
+	root.add_child(vw)
+	vw.build_valley(null, 0, {"region": true, "build_visuals": false, "build_dungeon": false, "build_nav": false, "seed": int(spec[0])})
+	SettlementPlanner.tool_facts = []
+	var rg: RegionPager = vw.region
+	_ok(rg != null, "set %d: a country opened, seed %d" % [set_i, rg.design.seed_val if rg != null else -1])
+	if rg == null:
+		vw.queue_free()
+		return
+	var d := rg.design
+	_ok(d.settlement_recs.size() >= 1 and int(d.seed_val) == int(spec[0]), "its seed is the one asked for, %d towns" % d.settlement_recs.size())
+	var at := [Vector3(1.0e6, 5, 0)]
+	rg.focus_fn = func() -> Array[Vector3]: return [at[0]]
+	var space := vw.get_world_3d().direct_space_state
+	var gates: Array = []
+	for rec: Dictionary in d.settlement_recs:
+		for w: Dictionary in rec.get("walls", []):
+			if bool(w["gate"]):
+				gates.append([w["pos"], "%s %s %s" % [rec["culture"], rec["tier"], rec["hamlet_id"]]])
+	print("       %s; %d gates, %d bridges" % [str(spec.slice(1)), gates.size(), d.bridges.size()])
+	# ---- the ways: every road, and every town's main streets
+	var ways: Array = []
+	for rd: Dictionary in d.plan.get("roads", []):
+		ways.append([String(rd["id"]), rd["points"]])
+	for rec2: Dictionary in d.settlement_recs:
+		for i in (rec2["streets"] as Array).size():
+			var st: Dictionary = rec2["streets"][i]
+			if int(st.get("level", 1)) == 0 and not bool(st["real"]):
+				ways.append(["%s street %d" % [rec2["hamlet_id"], i], st["points"]])
+	var faults := {}
+	var looked := 0.0
+	var plant_at := Vector2.INF
+	for way: Array in ways:
+		var pts: PackedVector2Array = way[1]
+		var L := SettlementPlanner.poly_len(pts)
+		var hs: Array = TRACKS.map(func(_t: float) -> PackedFloat64Array: return PackedFloat64Array())
+		var k := 0.0
+		while k <= L:
+			var pa: Array = SettlementPlanner.poly_at(pts, k)
+			var p: Vector2 = pa[0]
+			var skip := maxf(absf(p.x), absf(p.y)) < RegionDesign.HALF_B + 1.0            # Belorgard's own ground
+			if only == "gates" and not skip:
+				skip = not gates.any(func(g: Array) -> bool: return (g[0] as Vector2).distance_to(p) < 45.0) and not d.bridges.any(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(p) < float(b["half_len"]) + 15.0)
+			if skip:
+				for h0: PackedFloat64Array in hs:
+					h0.append(INF)
+				_close(hs, faults, way, k, d, gates)
+				k += STEP_M
+				continue
+			if not rg.collision_live(p.x, p.y) or at[0].distance_to(Vector3(p.x, 5, p.y)) > 40.0:
+				at[0] = Vector3(p.x, 5, p.y)
+				var t0 := Time.get_ticks_msec()
+				while not (rg.collision_live(p.x, p.y) and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0)) and Time.get_ticks_msec() - t0 < 240000:
+					await process_frame
+				await physics_frame
+				await physics_frame
+			var n := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x)
+			var deck := d.deck_y_at(p.x, p.y)
+			var y := deck if is_finite(deck) else d.sample_height(p.x, p.y)
+			for t in TRACKS.size():
+				(hs[t] as PackedFloat64Array).append(ground(space, p + n * float(TRACKS[t]), y))
+			looked += STEP_M
+			if not is_finite(plant_at.x) and looked > 30.0:
+				plant_at = p
+				await _planted(vw, space, p, pa[1], y)
+			k += STEP_M
+		_close(hs, faults, way, L, d, gates)
+	var n_bad := 0
+	for kind: String in faults:
+		n_bad += (faults[kind] as Array).size()
+		for q in mini((faults[kind] as Array).size(), 12):
+			print("         %s: %s" % [kind, faults[kind][q]])
+	print("       %.0f m of way felt, three tracks" % looked)
+	_ok(looked > 500.0 and float(judged) * STEP_M > looked * 2.5, "every track felt was judged (%d heights)" % judged)
+	for kind2: String in ["gate", "bridge", "town", "road"]:
+		_ok((faults.get(kind2, []) as Array).is_empty(), "%s: %d places a cart would stop at" % [kind2, (faults.get(kind2, []) as Array).size()])
+	print("       set %d: %d places in all" % [set_i, n_bad])
+	vw.queue_free()
+	await process_frame
+	await process_frame
+
+
+## Judges the heights gathered up to `k` metres along the way and starts anew.
+func _close(hs: Array, faults: Dictionary, way: Array, k: float, d: RegionDesign, gates: Array) -> void:
+	var said: Array[Vector2] = []
+	for t in hs.size():
+		var h: PackedFloat64Array = hs[t]
+		var m := h.size()
+		while m > 0 and is_inf(h[m - 1]):
+			m -= 1
+		judged += m
+		if m > 10:
+			for f: Array in judge(h.slice(0, m)):
+				var p: Vector2 = SettlementPlanner.poly_at(way[1], k - float(h.size() - 1) * STEP_M + float(f[0]))[0]
+				if said.any(func(o: Vector2) -> bool: return o.distance_to(p) < 1.5):
+					continue
+				said.append(p)
+				var kind := "road"
+				var where := String(way[0])
+				for rec: Dictionary in d.settlement_recs:
+					if (rec.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2 and Geometry2D.is_point_in_polygon(p, rec["own_ground"]):
+						kind = "town"
+						where = "%s %s, %s" % [rec["culture"], rec["tier"], way[0]]
+				for b: Dictionary in d.bridges:
+					if (b["pos"] as Vector2).distance_to(p) < float(b["half_len"]) + 3.0:
+						kind = "bridge"
+				for g: Array in gates:
+					if (g[0] as Vector2).distance_to(p) < 6.0:
+						kind = "gate"
+						where = g[1]
+				(faults.get_or_add(kind, []) as Array).append("%s at (%.1f, %.1f), %s" % [f[1], p.x, p.y, where])
+		h.clear()
+		hs[t] = h
+
+
+## A sill 0.14 m high laid across the way, and a block a rider's height up: both must be felt.
+func _planted(vw: ValleyWorld, space: PhysicsDirectSpaceState3D, p: Vector2, along: Vector2, y: float) -> void:
+	for hi: float in [0.14, 0.9]:
+		var g := ground(space, p, y)
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(0.5, hi, 4.0)
+		cs.shape = bx
+		body.add_child(cs)
+		vw.add_child(body)
+		body.global_transform = Transform3D(Basis(Vector3(along.x, 0, along.y), Vector3.UP, Vector3(-along.y, 0, along.x)), Vector3(p.x, g + hi * 0.5, p.y))
+		await physics_frame
+		await physics_frame
+		var hs := PackedFloat64Array()
+		for i in 40:
+			hs.append(ground(space, p + along * (float(i) - 20.0) * STEP_M, y))
+		_ok(not judge(hs).is_empty(), "a sill %.2f m high across the way is felt" % hi)
+		body.free()
+		await physics_frame

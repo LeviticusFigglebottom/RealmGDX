@@ -1677,8 +1677,8 @@ static func _build_palisade(st: _BuildState) -> void:
 		for lx2 in range(28, 101):
 			if posmod(lx2, 9) < 6:
 				st.fill_timber_box(Vector3i(lx2, 61, 59), Vector3i(lx2, 74, 61), true, bark_g)
-		for az in range(6, st.lot.z - 3):                        # a boarded way through, a step proud: road and street meet under it
-			st.fill_timber_box(Vector3i(42, -3, az), Vector3i(86, mini(mini(az - 6, st.lot.z - 4 - az), 2), az), false, plk_g)
+		# boards through the gate, a voxel proud and deep below, so that the road may fall away on either side
+		st.fill_timber_box(Vector3i(42, -14, 34), Vector3i(86, 0, 74), false, plk_g)
 		for leaf: int in [41, 87]:                               # the leaves stand open along the way
 			st.fill_timber_box(Vector3i(leaf, 0, 20), Vector3i(leaf, 46, 44), true, plk_g)
 			for hy: int in [8, 36]:

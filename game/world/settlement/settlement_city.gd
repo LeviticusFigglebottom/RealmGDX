@@ -1546,6 +1546,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 				continue
 			plan_p.append({"gate": false, "pos": mid, "dir": nv, "sx": sl / seg})
 	var ys: Array = []
+	var beds := {}
 	for pp: Dictionary in plan_p:
 		var yv: Variant = cx.level(Rect2((pp["pos"] as Vector2) - Vector2(2, 2), Vector2(4, 4)), 30.0)
 		if bool(pp["gate"]):
@@ -1554,7 +1555,8 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			bed.resize(RegionDesign.O_N)
 			cx.design._road((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y, bed)
 			if bed[RegionDesign.O_ROAD] < 1.0:
-				yv = ceilf(bed[RegionDesign.O_BED] * 4.0) * 0.25
+				yv = bed[RegionDesign.O_BED]
+				beds[ys.size()] = bed[RegionDesign.O_BED] + 0.02      # not on a height step: the road is graded, and so is the way through
 		ys.append(float(yv))
 	for _ease in ys.size():
 		for q5 in ys.size():
@@ -1563,7 +1565,7 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 		var pc: Dictionary = plan_p[q6]
 		var isg := bool(pc["gate"])
 		if b.wall_part(String(wr.get("gate" if isg else "segment", "")), "town" if isg else String(wr.get("segment_variant", "")), pc["pos"], pc["dir"], float(pc["sx"]), relief,
-				isg, "gate" if isg else "run", out, id, [] if isg else wr.get("run_half", [4.0, 1.6]), null, snappedf(float(ys[q6]), 0.25)):
+				isg, "gate" if isg else "run", out, id, [] if isg else wr.get("run_half", [4.0, 1.6]), null, float(beds.get(q6, snappedf(float(ys[q6]), 0.25)))):
 			id += 1
 	var tower_y := func(p7: Vector2) -> float:
 		var best := INF

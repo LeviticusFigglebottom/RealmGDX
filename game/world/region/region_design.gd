@@ -1091,6 +1091,18 @@ func pads_mat(x: float, z: float) -> int:
 	return mat if o[O_ROAD] > 0.4 else -1
 
 
+## The bed of the region's road at a town's gate, INF where none comes to it (a town's own street has no gate bed).
+func gate_bed(p: Vector2) -> float:
+	var o := PackedFloat64Array()
+	o.resize(O_N)
+	for k in 9:                                         # the road ends at the wall: a little to every side
+		var q := p + (Vector2.ZERO if k == 0 else Vector2.from_angle(float(k) * TAU / 8.0) * 1.0)
+		_road(q.x, q.y, o)
+		if o[O_ROAD] < 0.0:
+			return o[O_BED]
+	return INF
+
+
 ## Is the ground at (x, z) a way (a road's bed, or a town's street laid as one), and how high: [is, height].
 func way_at(x: float, z: float) -> Array:
 	var hit := _pads_at(x, z)

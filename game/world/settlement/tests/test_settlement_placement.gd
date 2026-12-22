@@ -108,6 +108,12 @@ func _planted(d: RegionDesign) -> void:
 			w["gate"] = true
 			w["side"] = "gate"
 			break
+	for wq: Dictionary in walls:
+		if bool(wq["gate"]) and String(wq["side"]) == "gate" and is_finite(d.gate_bed(wq["pos"])):
+			wq["y"] = float(wq["y"]) + 0.35
+			_ok(_has(d, rec, "way"), "a gate with its sill a foot above the road is caught")
+			wq["y"] = float(wq["y"]) - 0.35
+			break
 	# the way in: a street torn up, and one raised a metre and a half across
 	var keep_pads := d.site_pads.duplicate()
 	var bare := PackedFloat64Array()
