@@ -1603,12 +1603,71 @@ func _plan_defeat() -> void:
 func _wake_from_defeat() -> void:
 	if defeat_plan.is_empty():
 		_plan_defeat()
-	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, living_clock)
+	last_defeat = _ValleyDefeat.apply(defeat_plan, player_actor, session, local_slot, self)  # lane N time: the hours pass on the sky too
 	defeat_plan = {}
 	if hud != null:
 		hud.show_toast(String(last_defeat.get("text", "You get back on your feet.")))
 		if String(last_defeat.get("wound_text", "")) != "":
 			hud.show_toast(String(last_defeat["wound_text"]))
+	_wake_clear_of_foes()
+
+
+## Cloud X (QA audit 1 round 2 #2): one defeat is one consequence. The hero does not wake among the foes that downed
+## him (he went down again within seconds: rescued, then downed on the barrow stair; robbed twice): below ground he is
+## carried up the stair; in the open the one who rescued him or patched him up brings him to the town's green, any
+## other outcome leaves him at least DEFEAT_SAFE_M from every foe in sight on the way home; the valley's own camp and
+## pack stand down and walk home. The grace after the wake is DEFEAT_WAKE_GRACE_S. Where he woke is in last_defeat.
+const DEFEAT_SAFE_M := 45.0
+const DEFEAT_WAKE_GRACE_S := 8.0
+
+
+func _wake_clear_of_foes() -> void:
+	if player_actor == null or world == null:
+		return
+	var woke := "where_fell"
+	if _in_dungeon:
+		action_toggle_dungeon()
+		woke = "barrow_stair"
+	else:
+		var p := player_actor.global_position
+		var town: Vector3 = world.player_spawn
+		var foe_at: Array = []
+		for r: Variant in _lock_on_candidates(local_slot):
+			if r is Dictionary and (r as Dictionary).get("pos") is Vector3 and bool((r as Dictionary).get("valid", true)) \
+					and ((r as Dictionary)["pos"] as Vector3).distance_to(p) < DEFEAT_SAFE_M * 2.0:
+				foe_at.append((r as Dictionary)["pos"])
+		var to := Vector3.INF
+		if String(last_defeat.get("outcome", "")) in ["rescued", "debt"]:
+			to = town
+			woke = "town"
+		elif not foe_at.is_empty():
+			var flat := Vector2(town.x - p.x, town.z - p.z)
+			var dir := flat.normalized() if flat.length() > 1.0 else Vector2(0.0, 1.0)
+			var d := 4.0
+			while d < flat.length() and d < 240.0:
+				var q := Vector3(p.x + dir.x * d, 0.0, p.z + dir.y * d)
+				var clear := true
+				for fp: Vector3 in foe_at:
+					if Vector2(fp.x - q.x, fp.z - q.z).length() < DEFEAT_SAFE_M:
+						clear = false
+						break
+				if clear:
+					to = q
+					break
+				d += 4.0
+			woke = "away"
+			if to == Vector3.INF:
+				to = town
+				woke = "town"
+		if to != Vector3.INF:
+			to.y = float(world.landscape.ground_y_at(to.x, to.z)) + 0.1
+			world.teleport_player(player_actor, to)
+			player_actor.velocity = Vector3.ZERO
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		combat_encounters.stand_down()
+	_revive_grace_t = DEFEAT_WAKE_GRACE_S
+	last_defeat["woke"] = woke
+	last_defeat["woke_at"] = player_actor.global_position
 
 
 ## The player's `camera.perspective` pref: third person by default, first person when he chose it.
@@ -2664,6 +2723,11 @@ func hamlet_index_for(settlement_id: int) -> int:
 func action_rest_tavern() -> Dictionary:
 	if session == null:
 		return {"ok": false}
+	var law := ValleyLaw.of(session)
+	if law != null and law.refuses_rest(local_slot):  # AUDIT_1 item 9: no quiet night while the watch holds a warrant
+		if hud != null:
+			hud.show_toast("The innkeeper looks past you to the door. \"The watch is asking after you. No room here until that's settled.\"")
+		return {"ok": false, "error": "wanted"}
 	var rests_before := int(session.surfaces.player_state(local_slot).get("rest_count", 0)) if session.surfaces.has_player(local_slot) else 0
 	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
 	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
@@ -2884,6 +2948,7 @@ func interact_candidates() -> Array:
 	out.append_array(ValleyRoadTravel.of(self).interact_candidates(pos))   # W travel: counting house, ferry, the road's party
 	out.append_array(ValleyLordWorks.of(self).interact_candidates(pos))   # W lord play: tax notice, levy, wall works
 	out.append_array(ValleyLand.of(self).interact_candidates(pos))  # lane N land: the strip, the race, the quarry, the wood, the pen, the buyer
+	out.append_array(ValleyNeeds.of(self).interact_candidates(pos))  # lane N needs: the well, the river, the hatch, the healer
 	# A region settlement's inn bed or stall (region on only; worldgen: the start settlement's inn shows its prompt).
 	if SettlementServices.design_of(self) != null:
 		var sp := SettlementServices.of(self).point_near(pos)
@@ -3013,6 +3078,8 @@ func pick_words(t: Dictionary) -> String:
 			return String(t.get("prompt", ""))
 		"land":  # lane N land
 			return ValleyLand.prompt_for(t)
+		"needs":  # lane N needs
+			return ValleyNeeds.prompt_of(String(t.get("ref", "")))
 		"theme_site":
 			var tsp := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsp.prompt_for(t) if tsp != null else ""
@@ -3097,6 +3164,8 @@ func use_interact_target(t: Dictionary) -> bool:
 			return ValleyLordWorks.of(self).interact(t)
 		"land":  # lane N land
 			return ValleyLand.of(self).interact(t)
+		"needs":  # lane N needs
+			return ValleyNeeds.of(self).interact(t)
 		"theme_site":
 			var tsu := get_node_or_null(ThemeSites.NODE_NAME) as ThemeSites
 			return tsu != null and tsu.interact(String(t.ref))
@@ -3130,7 +3199,7 @@ func action_context_interact() -> void:
 			SettlementEntrances.from_save(self, null)   # Belorgard's own stair: no region mouth's way back is kept
 			action_toggle_dungeon()
 		&"rest":
-			action_rest_tavern()
+			ValleyRest.of(self).ask_inn()  # lane N time (QA audit 1 item 8): the room is asked for on a card, by night only
 		&"forge":
 			action_forge_shift()   # lane X: once a day, takes its hours, says why when refused
 
@@ -3271,6 +3340,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			wilderness_sites.import_state_dict(loaded_wild_state as Dictionary)
 		ValleyEconomyBinding.of(self).after_world_ready()  # WS7: restored position/loadout/roadside state
 		_bind_hud_orchestrator()
+		ValleyOrientation.sky_to_chronicle(self)  # lane N time (QA audit 1 round 2): the sky is the saved hour again
 		apply_live_weather_to_scene()
 		if hud != null:
 			hud.show_toast("Journey restored.")
@@ -4390,13 +4460,12 @@ func _tick_live_combat(dt: float) -> void:
 		_active_projectiles = live_p
 
 	# Downed: 0 HP puts the hero on the ground; after 2.5 s he wakes to what the journey's defeat rules drew
-	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), with 1 s of grace.
+	# (ValleyDefeat: robbed, captured, in debt, rescued, left; hours pass; maybe a wound), clear of the foes, with grace.
 	if _downed_t >= 0.0:
 		_downed_t += dt
 		if _downed_t >= 2.5:
 			_downed_t = -1.0
-			_revive_grace_t = 1.0
-			_wake_from_defeat()
+			_wake_from_defeat()   # sets the grace (DEFEAT_WAKE_GRACE_S) once the hero is clear of the foes
 			_hud_last_sig = ""
 	if _revive_grace_t > 0.0:
 		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)

@@ -15,6 +15,7 @@ extends RefCounted
 const CELL_R := 1.6            # the pen: the body is kept within this of its middle while serving
 const CELL_REACH_M := 3.0
 const COURT_REACH_M := 2.2
+const COURT_HOLD_M := 4.0      # within this of the assize the watch lets a wanted player go before the court
 const FENCE_REACH_M := 2.4
 const DROP_REACH_M := 2.2
 const FENCE_FROM_MIN := 19 * 60
@@ -241,6 +242,13 @@ func open_court(lv: Node) -> Dictionary:
 	var facts: Array = [{"k": "Bounty on you", "v": "%d %s" % [lw.bounty(slot), ValleyLaw.COIN_WORD]}]
 	var body := "The assize sits under the scales of the waystone. %s hears whoever gives themselves up." % String(judge.name)
 	var choices: Array = []
+	# What is posted on your name (a bailiff's fine, a loan in default: ValleySurfaces' fines, mirrored into the one
+	# wanted record) is paid here too (QA round 2: a default nobody collected).
+	var posted := lw.posted_fines(slot)
+	if posted > 0:
+		facts.append({"k": "Posted on your name", "v": "%d %s" % [posted, ValleyLaw.COIN_WORD]})
+		choices.append({"id": "pay_posted", "text": "Pay what is posted on your name (%d %s)" % [posted, ValleyLaw.COIN_WORD],
+			"enabled": lw.purse(slot) >= posted, "hint": "The clerk takes it and strikes your name from the roll."})
 	if charges.is_empty():
 		body += " The clerk finds no charge against you."
 	else:
@@ -249,7 +257,7 @@ func open_court(lv: Node) -> Dictionary:
 		var kinds: Array = charges.map(func(c: Dictionary) -> String: return "%s (%d)" % [String(c.kind), int(c.bounty)])
 		facts.append({"k": "Charges", "v": ", ".join(kinds)})
 		facts.append({"k": "Witnesses", "v": "%d saw it, %d heard it said" % [saw, wit.size() - saw]})
-		choices = [
+		choices += [
 			{"id": "plead_guilty", "text": "Plead guilty", "enabled": true, "hint": "The court is gentler with the honest. You may be fined or sentenced."},
 			{"id": "plead_not_guilty", "text": "Plead not guilty", "enabled": true, "hint": "The witnesses are heard. If they hold, it goes harder."},
 		]
@@ -311,10 +319,13 @@ func _on_choice(id: String, lv_ref: WeakRef) -> void:
 		"cell":
 			var lm := lw.minutes_left(slot)
 			pass_minutes(lv, 60 if id == "wait_hour" else int(ceil(float(lm) / 60.0)) * 60)
-			if lw.serving(slot) and lw.minutes_left(slot) > 0:
+			if id == "wait_hour" and lw.serving(slot) and lw.minutes_left(slot) > 0:
 				_say(lv, "An hour passes. %s left." % _hours(lw.minutes_left(slot)))
-			_check_release(lv)
+			_check_release(lv, id == "wait_out")      # sat out: the sentence is over (no stale "hours left")
 		"court":
+			if id == "pay_posted":
+				_say(lv, String(lw.pay_posted(slot).get("line", "")))
+				return
 			var r := lw.stand_trial(slot, id == "plead_guilty")
 			_say(lv, String(r.get("line", "")))
 			if bool(r.get("ok", false)) and lw.serving(slot):
@@ -390,10 +401,10 @@ func _place_in_cell(lv: Node) -> void:
 	(a as Object).set(&"velocity", Vector3.ZERO)
 
 
-func _check_release(lv: Node) -> void:
+func _check_release(lv: Node, force := false) -> void:
 	var lw := law(lv)
 	var slot := int(lv.get(&"local_slot"))
-	var r := lw.release(slot)
+	var r := lw.release(slot, force)
 	if r.is_empty():
 		return
 	var pl := places(lv)
@@ -403,7 +414,10 @@ func _check_release(lv: Node) -> void:
 	var n := int(r.get("items_back", 0))
 	for g: Variant in (r.get("held_inv", {}) as Dictionary).keys():
 		n += int(r.held_inv[g])
-	_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %d thing%s back in your pack." % [n, "" if n == 1 else "s"])
+	if n == 0:
+		_say(lv, "The guard unlocks the gate. \"Time served. Off you go.\"")
+	else:
+		_say(lv, "The guard unlocks the gate. \"Time served. Here's your things.\" %d thing%s back in your pack." % [n, "" if n == 1 else "s"])
 
 
 func on_valley_tick(lv: Node, dt: float) -> void:

@@ -261,14 +261,19 @@ func _run() -> void:
 			var t0 := p.tick()
 			await p.key("N")
 			await p.frames(10)
-			p.log_row("WAIT KEY: N (rest_wait) in the valley", "clock %+d | panel '%s' %s | HUD '%s'" % [p.tick() - t0, p.panel(), p.card_text(), p.hud_prompt()], "key")
-			if not p.card_ids().is_empty():
-				var want := QP.choose(p.card_ids(), ["hour", "wait"], ["cancel", "leave"])
-				if want != "":
-					var t1 := p.tick()
-					await p.press_card(want)
-					await p.frames(10)
-					p.log_row("WAIT: clicked '%s'" % want, "clock %+d" % (p.tick() - t1), "click")
+			var rq := ValleyRest.of(p.v)
+			var wids: PackedStringArray = rq.choice_ids() if rq.card_open() else p.card_ids()
+			p.log_row("WAIT KEY: N (rest_wait) in the valley", "clock %+d | ValleyRest card %s ids %s | panel '%s' %s" % [p.tick() - t0, str(rq.card_open()), str(wids), p.panel(), p.card_text()], "key")
+			var want := ""
+			for id: String in wids:
+				if id == "wait_hour":
+					want = id
+			if want != "":
+				var t1 := p.tick()
+				var s1 := p.sky_played
+				rq._card.choice_selected.emit(want)
+				await p.frames(10)
+				p.log_row("WAIT: clicked '%s'" % want, "clock %+d, sky %+d" % [p.tick() - t1, p.sky_played - s1], "click")
 			await p.close_all()
 		if m < 12 * 60:
 			await p.go(POST, 1.4)

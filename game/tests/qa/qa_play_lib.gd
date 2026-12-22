@@ -904,7 +904,7 @@ func sleep_flagon(note := "") -> int:
 	var prev_stop := stop_on_prompt
 	stop_on_prompt = false
 	# Round 3: under the rest's words only (AUDIT_1 item 3: no words, no act). 2 m out from the door, facing out;
-	# if the HUD does not say "Rest", step round the door by keys until it does.
+	# if the HUD does not say "Rest", step round the door by keys until it does. (Z's edit: the same 2 m.)
 	var via := await go(door + od * 2.0, 0.6)
 	look_at(door + od * 10.0)
 	await frames(3)
@@ -924,13 +924,31 @@ func sleep_flagon(note := "") -> int:
 		return 0
 	await key("E")
 	await frames(10)
+	# Lane N time (8ad22a4b): the Flagon asks first. Its question is ValleyRest's own card: read its buttons and
+	# click (choice_selected, as a click sends it); by day only "until dusk" may be offered: take it, then E again.
+	# (LJ.answer_inn does the same but presses E through _unhandled_input, not a player's key: not used here.)
 	var asked := ""
-	if not card_ids().is_empty():
-		asked = "ASKED: %s %s; " % [card_text().left(200), str(card_ids())]
-		var want := choose(card_ids(), ["sleep", "night", "room", "rest", "yes"], ["wait", "cancel", "leave", "no"])
-		if want != "":
+	for _round in 2:
+		var rq := ValleyRest.of(v)
+		var ids: PackedStringArray = rq.choice_ids() if rq.card_open() else card_ids()
+		if ids.is_empty():
+			break
+		asked += "ASKED %s (%s); " % [str(ids), card_text().left(160)]
+		var want := choose(ids, ["sleep", "night", "room", "wait_dusk"], ["cancel", "leave", "no"])
+		if not ids.has(want) or want == "":
+			break
+		var t_w := tick()
+		if rq.card_open():
+			rq._card.choice_selected.emit(want)
+		else:
 			await press_card(want)
-			await frames(10)
+		keys_used["click"] = int(keys_used.get("click", 0)) + 1
+		await frames(10)
+		asked += "clicked '%s' (+%d min); " % [want, tick() - t_w]
+		if want == "sleep" or want == "night" or want == "room":
+			break
+		await key("E")
+		await frames(10)
 	var slept := tick() - t0
 	log_row("sleep: E at the Flagon %s (HUD said '%s')" % [note, hp_s], "%sclock +%d min, purse %+d, panel '%s' %s" % [asked, slept, purse() - p0, panel(), card_text()], via)
 	await close_all()
