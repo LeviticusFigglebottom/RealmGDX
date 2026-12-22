@@ -8,8 +8,8 @@ extends Node
 ##
 ## The hero's swing reaches them through DungeonFight (combat/dungeon_fight.gd, the valley's swing moved out
 ## unchanged): this node is its host for the vault and points the hero's RigActor.strike_host at it. The vault owns
-## no number of the fight; combat-feel owns the profiles. The dungeon mounts this only when asked
-## (`Dungeon.mount_vault_fight`, the frame tools and tests); players do not meet it until combat-feel's swing lands.
+## no number of the fight; combat-feel owns the profiles. The dungeon mounts this with the hero in a player's
+## session (`Dungeon._mount_hero`); the frame tools and tests ask for it (`Dungeon.mount_vault_fight`).
 ## One per vault; `rows` carries one entry per joined player slot.
 
 const ROSTER: Array = [{species = "skeleton", count = [2, 3], where = "hero_room", matter = ""}]
@@ -258,9 +258,11 @@ func _fire_points(cfg: DungeonSceneConfig) -> Array[Vector2]:
 		for v: Variant in b.anchors.get(key, []):
 			if v is Vector3 or v is Vector3i:
 				out.append(Vector2(float(v.x), float(v.z)))
+	# (0.7, not 1.0: a fire's flicker took lamps of about 1 in and out of the list, so the bones lay elsewhere each time;
+	# a banked brazier's embers are 0.55 and the braziers are listed above)
 	for n: Node in dungeon.find_children("*", "OmniLight3D", true, false):
 		var l := n as OmniLight3D
-		if l.light_color.r > l.light_color.b * 1.3 and l.light_energy >= 1.0 and l.omni_range >= 4.0 and l.is_inside_tree():
+		if l.light_color.r > l.light_color.b * 1.3 and l.light_energy >= 0.7 and l.omni_range >= 4.0 and l.is_inside_tree():
 			var v := _to_voxel(l.global_position, cfg)
 			if v.y < DungeonBuilder.FY + 40:          # at a standing height: wall torches high up do not burn bone
 				out.append(Vector2(v.x, v.z))

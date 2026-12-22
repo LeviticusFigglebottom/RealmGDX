@@ -70,8 +70,8 @@ static func _default() -> RigStyle:
 	# The gallop's forward seat (two-point): seat off the saddle, the trunk folded low over her withers, the
 	# stirrups short (knees well bent), the head up looking between her ears.
 	p[&"ride_gallop"] = {hips_offset = _v(0, 4.0, 1.6), hips = _v(14), torso = _v(34), head = _v(-34),
-		upper_leg_r = _v(-64, -30, -9), lower_leg_r = _v(95, 0, -25), foot_r = _v(-53, 0, 0),
-		upper_leg_l = _v(-64, 30, 9), lower_leg_l = _v(95, 0, 25), foot_l = _v(-53, 0, 0)}
+		upper_leg_r = _v(-64, -30, -13), lower_leg_r = _v(95, 0, -25), foot_r = _v(-53, 0, 0),
+		upper_leg_l = _v(-64, 30, 13), lower_leg_l = _v(95, 0, 25), foot_l = _v(-53, 0, 0)}
 	# Mounting from her left side (mirrored from the right): the left foot up into the stirrup, both hands to the
 	# pommel, leaning in; then standing in the stirrup with the right leg swung high over her croup.
 	p[&"mount_a"] = {torso = _v(18, -16, 10), head = _v(-14, 12, 0),
