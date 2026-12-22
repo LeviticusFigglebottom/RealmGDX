@@ -3841,11 +3841,6 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var chest := player_actor.global_position + Vector3(0.0, 1.20, 0.0)
 	var ap := AimSolver.aim_point(space, origin, fwd, exclude, chest)
 	var aim_pt: Vector3 = ap["point"]
-	var bare := _bare_body_on(origin + fwd * maxf(0.0, (chest - origin).dot(fwd)), aim_pt)
-	if not bare.is_empty():
-		aim_pt = bare["position"]
-		if (aim_pt - chest).dot(fwd) < BARE_NEAR_M:      # his skin may lie abreast of the hand: the shot would leave sideways
-			aim_pt -= (bare["normal"] as Vector3) * BARE_IN_M
 	var soft := false
 	# Soft-lock (spec 5.3): locked in third person the shot goes to the lock point; otherwise a target within
 	# 2.5 degrees of the crosshair pulls the aim point onto itself. The camera never turns.
@@ -3868,25 +3863,7 @@ func _solve_shot_from(aim: Dictionary, speed: float, gravity: float, muzzle_forw
 	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
 	var vel := AimSolver.launch_velocity(muzzle, aim_pt, speed, gravity)
 	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft,
-		"on_body": soft or not bare.is_empty() or _is_body(ap["collider"]), "on_ground": not soft and bare.is_empty() and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
-
-
-## The barrow's and the wild's foes have no collider (a missile is told of them by projectile_sweep, WS8b), so the
-## crosshair passed through them onto the wall behind: a cast at one before a wall was the harmless touch, and in third
-## person a shot at one near by went past him. The first of them on the crosshair's way, or {}. One whose body the way
-## begins in counts when he is before the hero, not when he is at his back.
-const BARE_NEAR_M := 1.2
-const BARE_IN_M := 0.4
-func _bare_body_on(from: Vector3, to: Vector3) -> Dictionary:
-	var best := {}
-	if not is_inside_tree():
-		return best
-	for n: Node in get_tree().get_nodes_in_group(DungeonBestiary.PROJECTILE_GROUP):
-		if n.has_method(&"projectile_sweep"):
-			var sw: Dictionary = n.call(&"projectile_sweep", from, to, null)
-			if not sw.is_empty() and (float(sw["t"]) > 0.0 or (sw["normal"] as Vector3).dot(to - from) < 0.0) and (best.is_empty() or float(sw["t"]) < float(best["t"])):
-				best = sw
-	return best
+		"on_body": soft or _is_body(ap["collider"]), "on_ground": not soft and not _is_body(ap["collider"]) and (ap.get("normal", Vector3.ZERO) as Vector3).y >= 0.7}
 
 
 ## Where the staff's head is seen, for what is drawn of a cast; the shot itself leaves from _solve_shot's muzzle.
