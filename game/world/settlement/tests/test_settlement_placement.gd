@@ -109,7 +109,7 @@ func _planted(d: RegionDesign) -> void:
 			w["side"] = "gate"
 			break
 	for wq: Dictionary in walls:
-		if bool(wq["gate"]) and String(wq["side"]) == "gate" and is_finite(d.gate_bed(wq["pos"])):
+		if bool(wq["gate"]) and String(wq["side"]) == "gate" and is_finite(d.graded_way(wq["pos"])):
 			wq["y"] = float(wq["y"]) + 0.35
 			_ok(_has(d, rec, "way"), "a gate with its sill a foot above the road is caught")
 			wq["y"] = float(wq["y"]) - 0.35
@@ -124,9 +124,13 @@ func _planted(d: RegionDesign) -> void:
 	d.index_site_pads()
 	_ok(_has(d, rec, "way"), "a gate with turf behind it is caught")
 	d.site_pads = keep_pads.duplicate()
-	for p1 in range(0, d.site_pads.size(), 8):
-		if RegionPageField.is_way(d.site_pads, p1) and Vector2(d.site_pads[p1], d.site_pads[p1 + 1]).distance_to(rec["pos"]) < 45.0:
-			d.site_pads[p1 + 3] += 2.5
+	for wg: Dictionary in walls:
+		if not bool(wg["gate"]) or String(wg["side"]) != "gate":
+			continue
+		for p1 in range(0, d.site_pads.size(), 8):
+			var off := Vector2(d.site_pads[p1], d.site_pads[p1 + 1]).distance_to(wg["pos"])
+			if RegionPageField.is_way(d.site_pads, p1) and off > 14.0 and off < 22.0:
+				d.site_pads[p1 + 3] += 2.5
 	d.index_site_pads()
 	_ok(_has(d, rec, "way"), "a stair across the way in is caught")
 	d.site_pads = keep_pads

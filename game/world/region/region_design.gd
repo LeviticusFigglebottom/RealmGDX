@@ -1091,31 +1091,47 @@ func pads_mat(x: float, z: float) -> int:
 	return mat if o[O_ROAD] > 0.4 else -1
 
 
-## The bed of the region's road at a town's gate, INF where none comes to it (a town's own street has no gate bed).
-func gate_bed(p: Vector2) -> float:
+## The bed of a road at `p` as it is drawn and trodden: the cells stand in quarter metres and a way is graded over the three
+## metres round (VoxelTerrainMesher._road_grade), so what lies on it must take that height, not the plan's. INF off a road.
+func graded_bed(p: Vector2) -> float:
 	var o := PackedFloat64Array()
 	o.resize(O_N)
-	for k in 9:                                         # the road ends at the wall: a little to every side
-		var q := p + (Vector2.ZERO if k == 0 else Vector2.from_angle(float(k) * TAU / 8.0) * 1.0)
-		_road(q.x, q.y, o)
-		if o[O_ROAD] < 0.0:
-			return o[O_BED]
-	return INF
+	var sum := 0.0
+	var n := 0
+	for i in 7:
+		for j in 7:
+			var q := p + Vector2(float(i) - 3.0, float(j) - 3.0) * 0.46
+			_road(q.x, q.y, o)
+			if o[O_ROAD] < 0.9:
+				sum += roundf(o[O_BED] * 4.0) * 0.25
+				n += 1
+	return sum / float(n) if n > 0 else INF
 
 
 ## Is the ground at (x, z) a way (a road's bed, or a town's street laid as one), and how high: [is, height].
 func way_at(x: float, z: float) -> Array:
 	var hit := _pads_at(x, z)
-	var top := -1
-	for k in range(0, hit.size(), 3):
-		if hit[k + 2] > 1.0:
-			top = int(hit[k])
-	if top >= 0 and RegionPageField.is_way(site_pads, top):
-		return [true, site_pads[top + 3]]
+	for k in range(0, hit.size(), 3):                   # as RegionPageField._ways: whatever lies over the street, its cells are way
+		var p := int(hit[k])
+		if RegionPageField.is_way(site_pads, p) and Vector2(x - site_pads[p], z - site_pads[p + 1]).length() < site_pads[p + 2] - 0.5:
+			return [true, sample_height(x, z)]
 	var o := PackedFloat64Array()
 	o.resize(O_N)
 	_road(x, z, o)
-	return [o[O_ROAD] < 0.9, o[O_BED]] if o[O_ROAD] < 0.9 else [false, sample_height(x, z)]
+	return [o[O_ROAD] < 0.9, sample_height(x, z)]
+
+
+## A way's height at `p` as it is drawn and trodden, streets included: the mean of its quarter-metre cells three metres round.
+func graded_way(p: Vector2) -> float:
+	var sum := 0.0
+	var n := 0
+	for i in 7:
+		for j in 7:
+			var here := way_at(p.x + (float(i) - 3.0) * 0.46, p.y + (float(j) - 3.0) * 0.46)
+			if bool(here[0]):
+				sum += roundf(float(here[1]) * 4.0) * 0.25
+				n += 1
+	return sum / float(n) if n > 0 else INF
 
 
 ## The pads that reach the cell under (x, z), in laying order, 3 numbers each: [index in site_pads, the apron's

@@ -19,6 +19,7 @@ extends RefCounted
 ##   7 history    the old core in its first looks, the boom quarter in newer ones, the sacked quarter rebuilt, with a few
 ##                shells still black; fields, a mill and the gallows outside.
 
+const WALL_STEP := 0.75               # m, from one piece of a wall to the next (SettlementAudit takes 0.8 as a fault)
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const SitePlan := preload("res://world/grammar/valley_site_plan.gd")
 const RegionPlan := preload("res://world/region/region_plan.gd")
@@ -1556,11 +1557,24 @@ static func _ring_of(b: Build, poly0: PackedVector2Array, wr: Dictionary, ms: Ar
 			cx.design._road((pp["pos"] as Vector2).x, (pp["pos"] as Vector2).y, bed)
 			if bed[RegionDesign.O_ROAD] < 1.0:
 				yv = bed[RegionDesign.O_BED]
-				beds[ys.size()] = bed[RegionDesign.O_BED] + 0.02      # not on a height step: the road is graded, and so is the way through
+				beds[ys.size()] = snappedf(cx.design.graded_bed(pp["pos"]), 0.25)      # what lies on the road there; RegionSites._gate_ways lays the way through to it
+			else:
+				beds[ys.size()] = snappedf(SettlementPlanner._street_y(cx, {"real": false}, pp["pos"]), 0.25)
 		ys.append(float(yv))
+	# The wall follows the hill, WALL_STEP at most from one piece to the next, and comes down to its gates: a gate keeps its road's
+	# height, and what stands beside it is dug in or banked up to that. (At half a metre a piece, and gates lifted with the rest, a
+	# wall round a slope carried the hill's top along with it, on a dike of its own seven metres high.)
+	for q8: int in beds:
+		ys[q8] = beds[q8]
 	for _ease in ys.size():
 		for q5 in ys.size():
-			ys[q5] = maxf(float(ys[q5]), maxf(float(ys[(q5 + 1) % ys.size()]), float(ys[(q5 + ys.size() - 1) % ys.size()])) - 0.5)
+			if not beds.has(q5):
+				ys[q5] = maxf(float(ys[q5]), ceilf((maxf(float(ys[(q5 + 1) % ys.size()]), float(ys[(q5 + ys.size() - 1) % ys.size()])) - WALL_STEP) * 4.0) * 0.25)
+	for q9: int in beds:
+		for off in range(1, ys.size()):
+			for q10: int in [(q9 + off) % ys.size(), (q9 - off + ys.size()) % ys.size()]:
+				if not beds.has(q10):
+					ys[q10] = minf(float(ys[q10]), floorf((float(beds[q9]) + WALL_STEP * float(off)) * 4.0) * 0.25)
 	for q6 in plan_p.size():
 		var pc: Dictionary = plan_p[q6]
 		var isg := bool(pc["gate"])
@@ -2363,7 +2377,7 @@ class Build:
 				var pw := clampi(w + (1 if lv == 0 or (tier_rules.get("fine_districts", []) as Array).has(d) else 0) - (1 if lv >= 3 or d == "slum" else 0), 0, 3)
 				var mat := int(F.Mat.get(String(paving[pw]), F.Mat.DIRT))
 				var y := float(st["y"]) if st.has("y") else SettlementPlanner._street_y(cx, st, at)
-				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + (RegionPageField.WAY if cx.smooth else 0.0), 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
+				var pad := PackedFloat64Array([snappedf(at.x, 0.25), snappedf(at.y, 0.25), hw + (1.6 if cx.rows else 0.5 if cx.smooth else 0.0), y, float(mat) + RegionPageField.WAY, 0.0, 0.0, 3.5 if cx.smooth else float(lanes["apron_m"])])
 				if cx.pads_ok(pad):
 					SettlementPlanner._pad(cx, SettlementPlanner._group(cx, at, si, k), pad)
 

@@ -1079,13 +1079,13 @@ static func _build_straight_stair(st: _BuildState, g_y: int, u_y: int, foot_x: i
 					st.put_w(Vector3i(x, y, side_z), st.pal.groups[timber_g][0])
 			else:
 				st.put_w(Vector3i(x, rail_y, side_z), st.pal.groups[timber_g][0])
-				st.put_w(Vector3i(x, mid_y, side_z), st.pal.groups[plank_g][1])
+				st.put_w(Vector3i(x, mid_y, side_z), st.pal.second(plank_g))
 				if prev_rail_y >= 0 and prev_rail_y != rail_y:
 					for y in range(mini(prev_rail_y, rail_y), maxi(prev_rail_y, rail_y) + 1):
 						st.put_w(Vector3i(x, y, side_z), st.pal.groups[timber_g][0])
 				if prev_mid_y >= 0 and prev_mid_y != mid_y:
 					for y in range(mini(prev_mid_y, mid_y), maxi(prev_mid_y, mid_y) + 1):
-						st.put_w(Vector3i(x, y, side_z), st.pal.groups[plank_g][1])
+						st.put_w(Vector3i(x, y, side_z), st.pal.second(plank_g))
 			prev_rail_y = rail_y
 			prev_mid_y = mid_y
 
@@ -1100,7 +1100,7 @@ static func _build_straight_stair(st: _BuildState, g_y: int, u_y: int, foot_x: i
 					for y in range(u_y, u_y + 14):
 						st.put_w(Vector3i(x, y, side_z), st.pal.groups[timber_g][0])
 				else:
-					st.put_w(Vector3i(x, u_y + 7, side_z), st.pal.groups[plank_g][1])
+					st.put_w(Vector3i(x, u_y + 7, side_z), st.pal.second(plank_g))
 					st.put_w(Vector3i(x, u_y + 13, side_z), st.pal.groups[timber_g][0])
 		var back_rail_x := cut_x0 - 1 if dir_x > 0 else cut_x1 + 1
 		if back_rail_x > wall_x0 and back_rail_x < wall_x1:
@@ -1112,7 +1112,7 @@ static func _build_straight_stair(st: _BuildState, g_y: int, u_y: int, foot_x: i
 					for y in range(u_y, u_y + 14):
 						st.put_w(Vector3i(back_rail_x, y, z), st.pal.groups[timber_g][0])
 				else:
-					st.put_w(Vector3i(back_rail_x, u_y + 7, z), st.pal.groups[plank_g][1])
+					st.put_w(Vector3i(back_rail_x, u_y + 7, z), st.pal.second(plank_g))
 					st.put_w(Vector3i(back_rail_x, u_y + 13, z), st.pal.groups[timber_g][0])
 
 	var foot_pos := Vector3i(foot_x - dir_x * 5, g_y, z_lo + W / 2)

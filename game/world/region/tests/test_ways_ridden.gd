@@ -30,8 +30,11 @@ func _initialize() -> void:
 
 ## What stands under a point: its height, or INF.
 static func ground(space: PhysicsDirectSpaceState3D, p: Vector2, y: float) -> float:
-	var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, y + HEAD_M, p.y), Vector3(p.x, y - 3.0, p.y), 1))
-	return INF if r.is_empty() else (r["position"] as Vector3).y
+	for off: Vector2 in [Vector2.ZERO, Vector2(0.02, 0.013), Vector2(-0.02, -0.013)]:      # a ray that falls exactly on the seam of two blocks finds neither
+		var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x + off.x, y + HEAD_M, p.y + off.y), Vector3(p.x + off.x, y - 3.0, p.y + off.y), 1))
+		if not r.is_empty():
+			return (r["position"] as Vector3).y
+	return INF
 
 
 ## Faults along a stretch of heights taken STEP_M apart: [[metres along, what]].
@@ -111,7 +114,7 @@ func _ride(set_i: int, only: String) -> void:
 	for way: Array in ways:
 		var pts: PackedVector2Array = way[1]
 		var L := SettlementPlanner.poly_len(pts)
-		var hs: Array = TRACKS.map(func(_t: float) -> PackedFloat64Array: return PackedFloat64Array())
+		var hs: Array = TRACKS.map(func(_t: float) -> Array: return [])       # plain arrays: a packed one would be copied
 		var k := 0.0
 		while k <= L:
 			var pa: Array = SettlementPlanner.poly_at(pts, k)
@@ -120,15 +123,21 @@ func _ride(set_i: int, only: String) -> void:
 			if only == "gates" and not skip:
 				skip = not gates.any(func(g: Array) -> bool: return (g[0] as Vector2).distance_to(p) < 45.0) and not d.bridges.any(func(b: Dictionary) -> bool: return (b["pos"] as Vector2).distance_to(p) < float(b["half_len"]) + 15.0)
 			if skip:
-				for h0: PackedFloat64Array in hs:
+				for h0: Array in hs:
 					h0.append(INF)
 				_close(hs, faults, way, k, d, gates)
 				k += STEP_M
 				continue
-			if not rg.collision_live(p.x, p.y) or at[0].distance_to(Vector3(p.x, 5, p.y)) > 40.0:
+			var side := Vector2(-(pa[1] as Vector2).y, (pa[1] as Vector2).x) * 0.8
+			var live := func() -> bool:
+				for sp: Vector2 in [p, p + side, p - side]:
+					if maxf(absf(sp.x), absf(sp.y)) > RegionDesign.HALF_B and not rg.collision_live(sp.x, sp.y):
+						return false
+				return true
+			if not live.call() or at[0].distance_to(Vector3(p.x, 5, p.y)) > 40.0:
 				at[0] = Vector3(p.x, 5, p.y)
 				var t0 := Time.get_ticks_msec()
-				while not (rg.collision_live(p.x, p.y) and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0)) and Time.get_ticks_msec() - t0 < 240000:
+				while not (live.call() and rg.collision_live(p.x + (pa[1] as Vector2).x * 12.0, p.y + (pa[1] as Vector2).y * 12.0)) and Time.get_ticks_msec() - t0 < 240000:
 					await process_frame
 				await physics_frame
 				await physics_frame
@@ -136,7 +145,7 @@ func _ride(set_i: int, only: String) -> void:
 			var deck := d.deck_y_at(p.x, p.y)
 			var y := deck if is_finite(deck) else d.sample_height(p.x, p.y)
 			for t in TRACKS.size():
-				(hs[t] as PackedFloat64Array).append(ground(space, p + n * float(TRACKS[t]), y))
+				(hs[t] as Array).append(ground(space, p + n * float(TRACKS[t]), y))
 			looked += STEP_M
 			if not is_finite(plant_at.x) and looked > 30.0:
 				plant_at = p
@@ -162,13 +171,13 @@ func _ride(set_i: int, only: String) -> void:
 func _close(hs: Array, faults: Dictionary, way: Array, k: float, d: RegionDesign, gates: Array) -> void:
 	var said: Array[Vector2] = []
 	for t in hs.size():
-		var h: PackedFloat64Array = hs[t]
+		var h: Array = hs[t]
 		var m := h.size()
 		while m > 0 and is_inf(h[m - 1]):
 			m -= 1
 		judged += m
 		if m > 10:
-			for f: Array in judge(h.slice(0, m)):
+			for f: Array in judge(PackedFloat64Array(h.slice(0, m))):
 				var p: Vector2 = SettlementPlanner.poly_at(way[1], k - float(h.size() - 1) * STEP_M + float(f[0]))[0]
 				if said.any(func(o: Vector2) -> bool: return o.distance_to(p) < 1.5):
 					continue
@@ -188,7 +197,6 @@ func _close(hs: Array, faults: Dictionary, way: Array, k: float, d: RegionDesign
 						where = g[1]
 				(faults.get_or_add(kind, []) as Array).append("%s at (%.1f, %.1f), %s" % [f[1], p.x, p.y, where])
 		h.clear()
-		hs[t] = h
 
 
 ## A sill 0.14 m high laid across the way, and a block a rider's height up: both must be felt.

@@ -156,7 +156,7 @@ static func gate_ways(design: RegionDesign, rec: Dictionary) -> Array:
 			out.append("way %s: no road or street through the gate at (%.0f, %.0f)" % [rec["hamlet_id"], (w["pos"] as Vector2).x, (w["pos"] as Vector2).y])
 			continue
 		var k0 := SettlementCity.Build._along(way, w["pos"])
-		var bed := design.gate_bed(w["pos"])
+		var bed := design.graded_way(w["pos"])
 		if is_finite(bed) and absf(float(w["y"]) - bed) > GATE_STEP_M - 0.07:              # its floor is a voxel (0.06 m) proud
 			out.append("way %s: the gate's floor lies %.2f m off its road at (%.0f, %.0f)" % [rec["hamlet_id"], float(w["y"]) - bed, (w["pos"] as Vector2).x, (w["pos"] as Vector2).y])
 		var inn := 1.0 if (SettlementPlanner.poly_at(way, k0 + 6.0)[0] as Vector2).distance_to(c) < (w["pos"] as Vector2).distance_to(c) else -1.0

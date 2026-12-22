@@ -1399,13 +1399,65 @@ const NODES := 257                    # collision nodes per block side (0.5 m)
 
 func _collision_heights(f: RegionPageField, at: Vector2i) -> PackedFloat32Array:
 	if f.native != null:
-		return f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
+		var col: PackedFloat32Array = f.native.call(&"node_heights", _field_dict(f), at.x * 256, at.y * 256, NODES, NODES, 2.0)
+		_grade_ways(col, f, at)
+		return col
 	var out := PackedFloat32Array()
 	out.resize(NODES * NODES)
 	for j in NODES:
 		for i in NODES:
 			out[j * NODES + i] = f.node_height(at.x * 256 + i, at.y * 256 + j) * 2.0
+	_grade_ways(out, f, at)
 	return out
+
+
+const WAY_R := 3                      # nodes either way: the 3 m over which the mesher grades a way (GRADE_R)
+
+## A road and a street are drawn as a slope (VoxelTerrainMesher._road_grade); the ground under a hoof or a wheel is the same slope,
+## not the quarter-metre steps of the cells: every node on a way takes the mean of the way's nodes round it.
+func _grade_ways(col: PackedFloat32Array, f: RegionPageField, at: Vector2i) -> void:
+	var g0 := at * 256                 # the block's first node; a node is the corner of four cells, two cells apart
+	var near := false                  # most blocks have no way: their tiles say so at once
+	for tj in range(maxi((g0.y * 2 - 8) >> 8, 0), mini((g0.y * 2 + 520) >> 8, F.TILES - 1) + 1):
+		for ti in range(maxi((g0.x * 2 - 8) >> 8, 0), mini((g0.x * 2 + 520) >> 8, F.TILES - 1) + 1):
+			near = near or (f.tiles_r[tj * F.TILES + ti] as PackedByteArray).find(1) >= 0
+	if not near:
+		return
+	var w := NODES + WAY_R * 2
+	var on := PackedByteArray()        # 1: all four cells of the node are way
+	on.resize(w * w)
+	var any := false
+	for j in w:
+		for i in w:
+			var ci := (g0.x + i - WAY_R) * 2
+			var cj := (g0.y + j - WAY_R) * 2
+			if f.cell_r(ci, cj) != 0 and f.cell_r(ci - 1, cj - 1) != 0 and f.cell_r(ci, cj - 1) != 0 and f.cell_r(ci - 1, cj) != 0:
+				on[j * w + i] = 1
+				any = true
+	if not any:
+		return
+	var raw := col.duplicate()
+	var k := on.find(1)
+	while k >= 0:
+		var i := k % w - WAY_R
+		var j := k / w - WAY_R
+		if i >= 0 and j >= 0 and i < NODES and j < NODES:
+			var own := raw[j * NODES + i]
+			var sum := 0.0
+			var n := 0.0
+			for dj in range(-WAY_R, WAY_R + 1):
+				for di in range(-WAY_R, WAY_R + 1):
+					if on[k + dj * w + di] == 0:
+						continue
+					var m := (0.5 if absi(di) == WAY_R else 1.0) * (0.5 if absi(dj) == WAY_R else 1.0)
+					var x := i + di
+					var y := j + dj
+					sum += m * (raw[y * NODES + x] if x >= 0 and y >= 0 and x < NODES and y < NODES else f.node_height(g0.x + x, g0.y + y) * 2.0)
+					n += m
+			var v := sum / n
+			if absf(v - own) <= 1.5:       # three cells, as the mesher's GRADE_TOLERANCE (these heights are doubled)
+				col[j * NODES + i] = v
+		k = on.find(1, k + 1)
 
 
 ## Trees, undergrowth and their collision boxes for the block, from Belorgard's own scatter over this page's field.

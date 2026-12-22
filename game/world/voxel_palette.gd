@@ -439,6 +439,12 @@ func apply_to(volume: VoxelVolume) -> void:
 		volume.set_palette_surface(i, e[3])
 
 
+## A group's second colour, or its only one: a biome's ground may have a single shade (asking for the second ended a wall half built).
+func second(group: StringName) -> int:
+	var g: Array = groups[group]
+	return g[mini(1, g.size() - 1)]
+
+
 ## Random shade (stable per position).
 func pick(group: StringName, x: int, y: int, z: int) -> int:
 	var g: Array = groups[group]

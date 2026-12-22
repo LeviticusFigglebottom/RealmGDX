@@ -120,9 +120,169 @@ static func plan(design: RegionDesign) -> void:
 		if (rec2.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() > 2:
 			own.append(rec2["own_ground"])
 			_paving_last(design, rec2["own_ground"])
+	var gates := _gates_of(design)
+	for gt: Dictionary in gates:
+		if not own.is_empty() and bool(gt["road"]):         # the road is the town's to a little way outside its gate
+			own.append(gt["ground"])
 	if not own.is_empty():
 		design.give_ground(own)
 	design.index_site_pads()
+	if not gates.is_empty():
+		_ease_ways(design, _gate_ways(design, gates))
+		design.index_site_pads()
+
+
+const GATE_FLAT_M := 2.5               # to either side of a gate the way lies level with its floor
+const GATE_RUN_M := 9.0                # and by here it has run into the street, or the road
+
+
+## Every gate a way goes through: the way's points about it, and the road's bed there, asked before the road is given up.
+static func _gates_of(design: RegionDesign) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var o := PackedFloat64Array()
+	o.resize(RegionDesign.O_N)
+	for rec: Dictionary in design.settlement_recs:
+		var bare := (rec.get("own_ground", PackedVector2Array()) as PackedVector2Array).size() < 3      # a hamlet's street is the road itself
+		for w: Dictionary in rec.get("walls", []):
+			if not bool(w["gate"]) or String(w["side"]) != "gate":
+				continue
+			var p: Vector2 = w["pos"]
+			var way := PackedVector2Array()
+			var hw := 2.0
+			var road := false
+			for rd: Dictionary in design.plan.get("roads", []):
+				if SettlementPlanner.poly_dist(p, rd["points"]) < 2.0:
+					way = rd["points"]
+					hw = float(rd["half_width"])
+					road = true
+			if way.is_empty():
+				for st: Dictionary in rec["streets"]:
+					if SettlementPlanner.poly_dist(p, st["points"]) < 2.0:
+						way = st["points"]
+						hw = float(st["half_width"])
+						break
+			if way.is_empty():
+				continue
+			var k0 := SettlementCity.Build._along(way, p)
+			var L := SettlementPlanner.poly_len(way)
+			var at: Array = []
+			for i in range(int(GATE_RUN_M), -1, -1):        # from both ends to the gate: the last laid lies on top
+				for sg: float in ([1.0, -1.0] if i > 0 else [1.0]):
+					var k := k0 + sg * float(i)
+					if k < 0.0 or k > L:
+						continue
+					var q: Vector2 = SettlementPlanner.poly_at(way, k)[0]
+					design._road(q.x, q.y, o)
+					var outside := (q - p).dot(w["dir"]) > 0.0
+					at.append([q, float(i), o[RegionDesign.O_BED] if road and (outside or bare) and o[RegionDesign.O_ROAD] < 0.9 else INF])
+			var mid := p + (w["dir"] as Vector2) * 1.0
+			var ground := PackedVector2Array()
+			for a in 8:
+				ground.append(mid + Vector2.from_angle(float(a) * TAU / 8.0) * 7.0)
+			out.append({"y": float(w["y"]), "at": at, "hw": hw, "road": road, "ground": ground})
+	return out
+
+
+## The way through each gate, laid over all else: one height with the gate's floor, then easing into what comes after it.
+static func _gate_ways(design: RegionDesign, gates: Array[Dictionary]) -> PackedInt32Array:
+	var add := PackedFloat64Array()
+	var pins := PackedInt32Array()                      # the pads whose height stands: at the gate, and where the road takes over
+	for gt: Dictionary in gates:
+		for a: Array in gt["at"]:
+			var q: Vector2 = a[0]
+			var mat := float(VoxelTerrainField.Mat.DIRT) + RegionPageField.WAY
+			var hit := design._pads_at(q.x, q.y)
+			for k in range(0, hit.size(), 3):
+				if RegionPageField.is_way(design.site_pads, int(hit[k])):
+					mat = design.site_pads[int(hit[k]) + 4]
+			var base := float(a[2]) if is_finite(a[2]) else design.sample_height(q.x, q.y)
+			var y := lerpf(float(gt["y"]), base, smoothstep(GATE_FLAT_M, GATE_RUN_M, float(a[1])))
+			var pad := PackedFloat64Array([snappedf(q.x, 0.25), snappedf(q.y, 0.25), float(gt["hw"]) + 0.9, y, mat, 0.0, 0.0, 2.5])
+			if pad_allowed(design, pad, 0):
+				if float(a[1]) <= GATE_FLAT_M or (is_finite(a[2]) and float(a[1]) >= GATE_RUN_M):
+					pins.append(design.site_pads.size() + add.size())
+				add.append_array(pad)
+	design.site_pads.append_array(add)
+	return pins
+
+
+const WAY_GRADE := 0.24                # a town's street climbs no steeper: a laden cart goes up one in four
+
+## No street steeper than a cart climbs: the way pads of all towns as one net, each held to WAY_GRADE from its neighbours, half
+## by lowering what is high and half by raising what is low; `pins` keep their height. Pads on a gentler street stay as they were.
+static func _ease_ways(design: RegionDesign, pins: PackedInt32Array) -> void:
+	var pads := design.site_pads
+	var at := PackedInt32Array()
+	var cells := {}
+	for p in range(0, pads.size(), 8):
+		if RegionPageField.is_way(pads, p):
+			(cells.get_or_add(Vector2i(floori(pads[p] / 2.5), floori(pads[p + 1] / 2.5)), []) as Array).append(at.size())
+			at.append(p)
+	var n := at.size()
+	var near: Array[PackedInt32Array] = []
+	var far: Array[PackedFloat64Array] = []
+	var steep := false
+	for i in n:
+		var x := pads[at[i]]
+		var z := pads[at[i] + 1]
+		var c := Vector2i(floori(x / 2.5), floori(z / 2.5))
+		var ni := PackedInt32Array()
+		var fi := PackedFloat64Array()
+		for a in range(-1, 2):
+			for b in range(-1, 2):
+				for j: int in cells.get(c + Vector2i(a, b), []):
+					var d := Vector2(pads[at[j]] - x, pads[at[j] + 1] - z).length()
+					if j != i and d <= 2.5:
+						ni.append(j)
+						fi.append(maxf(d, 0.25) * WAY_GRADE)
+						steep = steep or absf(pads[at[j] + 3] - pads[at[i] + 3]) > maxf(d, 0.25) * WAY_GRADE
+		near.append(ni)
+		far.append(fi)
+	if not steep:
+		return
+	var up := PackedFloat64Array()                      # the highest net under the streets, and the lowest over them
+	var lo := PackedFloat64Array()
+	var pu := PackedFloat64Array()                      # and what the pins allow
+	var pl := PackedFloat64Array()
+	for i in n:
+		up.append(pads[at[i] + 3])
+		lo.append(pads[at[i] + 3])
+		pu.append(INF)
+		pl.append(-INF)
+	var pinned := {}
+	for p in pins:
+		pinned[p] = true
+	for i in n:
+		if pinned.has(at[i]):
+			pu[i] = up[i]
+			pl[i] = up[i]
+	for turn in 60:
+		var moved := false
+		for s in n:
+			var i := s if turn % 2 == 0 else n - 1 - s
+			var ni := near[i]
+			var fi := far[i]
+			for k in ni.size():
+				var j := ni[k]
+				var g := fi[k]
+				if up[j] + g < up[i] - 0.001:
+					up[i] = up[j] + g
+					moved = true
+				if lo[j] - g > lo[i] + 0.001:
+					lo[i] = lo[j] - g
+					moved = true
+				if pu[j] + g < pu[i] - 0.001:
+					pu[i] = pu[j] + g
+					moved = true
+				if pl[j] - g > pl[i] + 0.001:
+					pl[i] = pl[j] - g
+					moved = true
+		if not moved:
+			break
+	for i in n:
+		if up[i] < lo[i] - 0.002 or pads[at[i] + 3] > pu[i] or pads[at[i] + 3] < pl[i]:
+			pads[at[i] + 3] = maxf(minf((up[i] + lo[i]) * 0.5, pu[i]), pl[i])
+	design.site_pads = pads
 
 
 ## A town's pads in two layers: the level ground under its houses first, then all that has a surface of its own, so no house's
