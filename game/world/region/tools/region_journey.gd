@@ -48,11 +48,25 @@ func _run() -> void:
 	menu.call("start_new_game_flow", 1)
 	await _seconds(1.0)
 	var t0 := Time.get_ticks_msec()
+	physics_frame.connect(func() -> void:
+		if _phys_t0 == 0:
+			_phys_t0 = Time.get_ticks_usec())
+	process_frame.connect(func() -> void:
+		_proc_t0 = Time.get_ticks_usec()
+		_phys_ms = (_proc_t0 - _phys_t0) / 1000.0 if _phys_t0 > 0 else 0.0
+		_phys_t0 = 0)
+	RenderingServer.frame_pre_draw.connect(func() -> void:
+		_draw_t0 = Time.get_ticks_usec()
+		_proc_ms = (_draw_t0 - _proc_t0) / 1000.0)
+	RenderingServer.frame_post_draw.connect(func() -> void: _draw_ms = (Time.get_ticks_usec() - _draw_t0) / 1000.0)
 	var seen := [Time.get_ticks_usec()]
 	process_frame.connect(func() -> void:         # from the press of the button to the first step: the frames that stand still
 		var n := Time.get_ticks_usec()
-		if n - int(seen[0]) > 1000000 and not _rec:
-			print("JOURNEY: before the ride a frame of %d ms, %.1f s after New Journey, card up %s" % [(n - int(seen[0])) / 1000, Time.get_ticks_msec() / 1000.0 - t0 / 1000.0, str(root.disable_3d)])
+		if n - int(seen[0]) > 250000 and not _rec:
+			print("JOURNEY: before the ride a frame of %d ms, %.1f s after New Journey, card up %s, pipelines made %s, nodes' process %.0f ms, drawing %.0f ms" % [(n - int(seen[0])) / 1000,
+				Time.get_ticks_msec() / 1000.0 - t0 / 1000.0, str(root.disable_3d), str(_pipes(true)), _proc_ms, _draw_ms])
+		if not _rec:
+			_pipes(false)
 		seen[0] = n)
 	menu.call("launch_new_world")
 	while _valley() == null and Time.get_ticks_msec() - t0 < 120000:
@@ -91,19 +105,9 @@ func _run() -> void:
 			if not (adj[i] as Array).has(j) and pts[i].distance_to(pts[j]) < 14.0:
 				(adj[i] as Array).append(j)
 				(adj[j] as Array).append(i)
+	preload("res://world/region/tools/buffer_census.gd").take(root, "standing in Belorgard", _rg.sites_kit)
 	physics_frame.connect(_drive)
 	process_frame.connect(_sample_frame)
-	physics_frame.connect(func() -> void:
-		if _phys_t0 == 0:
-			_phys_t0 = Time.get_ticks_usec())
-	process_frame.connect(func() -> void:
-		_proc_t0 = Time.get_ticks_usec()
-		_phys_ms = (_proc_t0 - _phys_t0) / 1000.0 if _phys_t0 > 0 else 0.0
-		_phys_t0 = 0)
-	RenderingServer.frame_pre_draw.connect(func() -> void:
-		_draw_t0 = Time.get_ticks_usec()
-		_proc_ms = (_draw_t0 - _proc_t0) / 1000.0)
-	RenderingServer.frame_post_draw.connect(func() -> void: _draw_ms = (Time.get_ticks_usec() - _draw_t0) / 1000.0)
 	var home := _p2()
 	var left: Array = _rg.design.settlement_recs.duplicate()
 	var legs: Array = []
@@ -146,6 +150,7 @@ func _run() -> void:
 		var t1 := Time.get_ticks_msec()
 		var ok := await _go(path, true, "", 9.0)
 		legs.append(_leg("%s to %s%s" % [from, name_to, "" if ok else " (NOT REACHED)"], (Time.get_ticks_msec() - t1) / 1000.0))
+		preload("res://world/region/tools/buffer_census.gd").take(root, "at " + name_to, _rg.sites_kit)
 		if not back and _pics:
 			_rec = false
 			await _seconds(1.0)
