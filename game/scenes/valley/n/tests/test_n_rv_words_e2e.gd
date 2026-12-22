@@ -218,6 +218,8 @@ func _run() -> void:
 	dp().deed_done.connect(func(rec: Dictionary) -> void: _recs.append(rec))
 	await _gate_gossip()
 	await close_all()
+	var slept := await _rest()
+	print("  a night at the Flagon: %d min, now %s" % [slept, _clock()])
 	var recs := await _gate_theft()
 	await close_all()
 	await _gate_assize(recs)
@@ -304,8 +306,29 @@ func _gate_gossip() -> void:
 
 # ------------------------------------------------------------------ THEFT (18)
 
+func _clock() -> String:
+	var m := posmod(int(v.session.chronicle.call(&"get_tick")), 1440)
+	return "%02d:%02d" % [m / 60, m % 60]
+
+
+## A night at the Sunken Flagon: a few steps out from its door, E (the market keeps the day's hours).
+func _rest() -> int:
+	await close_all()
+	var e := FlagonDoor.of(v).entry()
+	var door: Vector3 = e["door"]
+	var od: Vector3 = e["out_dir"]
+	var t0 := int(v.session.chronicle.call(&"get_tick"))
+	await go(door + od * 5.0, 0.6)
+	look_at(door)
+	await frames(2)
+	await key(KEY_E)
+	await LJ.answer_inn(self, v)                 # the Flagon asks first (lane N time): "Take a room for the night"
+	await frames(6)
+	await close_all()
+	return int(v.session.chronicle.call(&"get_tick")) - t0
+
 ## A manned stall (its keeper behind it on two looks a moment apart). {i, front, keeper}.
-func _manned_stall(timeout_s := 120.0) -> Dictionary:
+func _manned_stall(timeout_s := 240.0) -> Dictionary:
 	var t0 := Time.get_ticks_msec()
 	var seen := {}
 	while float(Time.get_ticks_msec() - t0) / 1000.0 < timeout_s:
@@ -339,9 +362,18 @@ func _keeper_pos(keeper: int, fallback: Vector3) -> Vector3:
 ## Walk up to the stall by keys, face the keeper, E, the card's "steal". The deed record ({} when none).
 func _steal(st: Dictionary) -> Dictionary:
 	var kp := _keeper_pos(int(st.keeper), st.front)
-	await go(st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.8)
-	look_at(kp)
-	await phys(2)
+	await go(st.front + (Vector3(kp.x, st.front.y, kp.z) - st.front) * 0.35, 0.6)
+	# Up to the counter until the HUD offers the stall (the keeper within reach of the hand).
+	var want := ThemeData.word("prompt.stall", "Trade at the stall")
+	for _i in 6:
+		kp = _keeper_pos(int(st.keeper), kp)
+		look_at(kp)
+		await phys(3)
+		await frames(1)
+		if LJ.prompt(v).contains(want):
+			break
+		await walk_keys(kp, maxf(1.0, Vector2(kp.x - v.player_actor.global_position.x, kp.z - v.player_actor.global_position.z).length() - 0.6), 1.0)
+	print("    at the stall: prompt '%s', keeper %.1f m" % [LJ.prompt(v), Vector2(kp.x - v.player_actor.global_position.x, kp.z - v.player_actor.global_position.z).length()])
 	await key(KEY_E)
 	await frames(4)
 	if not ("steal" in LJ.card_ids(v)):
