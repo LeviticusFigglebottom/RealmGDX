@@ -47,6 +47,7 @@ var _from_at := Vector3.ZERO
 var _from_yaw := 0.0
 var _between_t := 0.0
 var _between_s := 0.0
+var _frame_s := 0.0               # the last drawn frame's length
 var _drawn_s := 0.0               # seconds drawn since the last pose
 const DRAW_MPS := 2.2
 const DRAW_TURN := 8.0            # rad/s
@@ -70,7 +71,8 @@ func _stepped(dt: float) -> void:
 	_from_yaw = _seen_yaw
 	_between_t = 0.0
 	# a step the body made at once (up a stair, out of somebody's way) is drawn as fast as a person goes, no faster
-	_between_s = maxf(dt, maxf(_from_at.distance_to(global_position) / DRAW_MPS, absf(angle_difference(_from_yaw, rotation.y)) / DRAW_TURN))
+	# (with frames shorter than a tick, now two and now three to a tick: a frame over, so none of them stands still)
+	_between_s = maxf(dt + (_frame_s if _frame_s < 0.015 else 0.0), maxf(_from_at.distance_to(global_position) / DRAW_MPS, absf(angle_difference(_from_yaw, rotation.y)) / DRAW_TURN))
 
 
 ## One drawn frame. Costs a transform when the figure moves and nothing when it stands.
@@ -78,6 +80,7 @@ func draw_between(dt: float) -> void:
 	if rig == null or _seen_at == Vector3.INF:
 		return
 	_between_t += dt
+	_frame_s = dt
 	_drawn_s += dt
 	if (pose_every > 0.0 or dt < 0.015) and lod_dist < LEGS_M and anim.speed > 0.0:
 		anim.legs_on(rig, dt)
