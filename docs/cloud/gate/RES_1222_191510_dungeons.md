@@ -10,7 +10,7 @@ It is that line which carries the `x`: 6.8 % is under the 10 % limit and the pla
 
 ## (3) freed_lambda_hammer.gd -- form=signal on prod-first-blow cb2d507e: 3 runs, exit 0, `HAMMER form=signal rounds=400 errors={  } still valid=0` each (RES_1222_191448_dungeons)
 
-## (1) prod-first-sound dcc848de4: test_audio_bank + data_tools — running now, appended when done (~8 min)
+## (1) prod-first-sound dcc848de4275...: test_audio_bank PASS (5 s) and data_tools PASS 76/76 (395 s); SCRIPT ERROR 0, no engine orphans. Both green for the lead's candidate.
 
 ## GT3 (19:23 UTC)
 - (3) hammer on claude/prod-first-blow 6b9b65d6 (fresh process each; cb2d507e added the form):
