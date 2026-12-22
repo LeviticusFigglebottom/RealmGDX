@@ -629,6 +629,7 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	out["boon_days"] = int(eff.get("boon_days", 1))
 	out["mark"] = bool(eff.get("mark", false))
 	out["rumour"] = String(eff.get("rumour", ""))
+	out["reveal"] = bool(eff.get("reveal", false))
 	out["used_key"] = used_key if bool(eff.get("once_per_day", false)) else ""
 	var setd: Dictionary = out["set"]
 	if eff.has("tend_days"):
@@ -643,5 +644,8 @@ func resolve(poi: String, choice_id: String, ctx: Dictionary) -> Dictionary:
 	if lore_kind != "":
 		vars["lore_text"] = lore_line(lore_kind, facts, vars)
 	vars["boon_text"] = boon_text(String(out["boon"])) if String(out["boon"]) != "" else ""
+	var does := String((w.get("does", {}) as Dictionary).get(String((data.get("boons", {}).get(String(out["boon"]), {}) as Dictionary).get("does", "")), ""))
+	if String(vars["boon_text"]) != "" and does != "":
+		vars["boon_text"] = "%s (%s: %s.)" % [String(vars["boon_text"]), boon_name(String(out["boon"])), does]
 	out["text"] = fill(String(c.get("result", "")), vars).strip_edges()
 	return out
