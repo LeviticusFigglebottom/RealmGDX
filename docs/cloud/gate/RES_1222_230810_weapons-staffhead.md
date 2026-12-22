@@ -1,4 +1,4 @@
-# Result 1222_230810_weapons-staffhead (part, 23:15 UTC)
+# Result 1222_230810_weapons-staffhead (part, 23:18 UTC)
 - branch: claude/fix-yard-rows @ ee94b224; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
 - 5 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 4 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
@@ -6,6 +6,21 @@ All YN6, YN7, YN8, EF and P6B-08 lines:
 ```
 test_yard_lessons_near
   [PASS] YN6 there is an open lane of 17 m by the yard ([(31.375, 2.75, 15.3125), (-0.707107, 0.0, 0.707107)])
+  [PASS] YN6 tp: the tapped spell strikes the wall where the crosshair is -- 5 m turned 0: 0.00 m (lens beside the hand 11.2 deg); 5 m turned 20: 0.00 m (lens beside the hand 10.0 deg); 5 m turned -20: 0.00 m (lens beside the hand 8.8 deg); 15 m turned 0: 0.00 m (lens beside the hand 6.3 deg); 15 m turned 20: 0.00 m (lens beside the hand 2.9 deg); 15 m turned -20: 0.00 m (lens beside the hand 4.1 deg)
+  [PASS] YN6 tp planted: measured to where the lens has slid by the release, the same bolt is 0.88 m off
+  [PASS] YN8 tp: no scorch hangs on the straw man (0), one lies on the ground when that is struck (1)
+  [PASS] YN8 tp: the cast is drawn from the staff's head, (0.290295, -0.268527, -0.148916) m from where the shot starts
+  [PASS] YN7 tp: a javelin is in his hand
+  [PASS] YN7 tp: flicked at him it strikes: { "1.0 m thrust": true, "2.0 m thrust": true, "4.0 m thrown": true }
+  [PASS] YN7 tp: pressed looking past him and turned onto him it strikes: { "1.0 m thrust": true, "2.0 m thrust": true, "4.0 m thrown": true }
+  [PASS] YN7 tp: turned away before it leaves, it spares him
+  [PASS] YN6 fp: the tapped spell strikes the wall where the crosshair is -- 5 m turned 0: 0.00 m (lens beside the hand 2.2 deg); 5 m turned 20: 0.00 m (lens beside the hand 2.5 deg); 5 m turned -20: 0.00 m (lens beside the hand 2.4 deg); 15 m turned 0: 0.00 m (lens beside the hand 0.6 deg); 15 m turned 20: 0.00 m (lens beside the hand 0.7 deg); 15 m turned -20: 0.00 m (lens beside the hand 0.7 deg)
+  [PASS] YN8 fp: no scorch hangs on the straw man (0), one lies on the ground when that is struck (1)
+  [PASS] YN8 fp: the cast is drawn from the staff's head, (-0.020086, 0.165222, -0.424278) m from where the shot starts
+  [PASS] YN7 fp: a javelin is in his hand
+  [PASS] YN7 fp: flicked at him it strikes: { "1.0 m thrust": true, "2.0 m thrust": true, "4.0 m thrown": true }
+  [PASS] YN7 fp: pressed looking past him and turned onto him it strikes: { "1.0 m thrust": true, "2.0 m thrust": true, "4.0 m thrown": true }
+  [PASS] YN7 fp: turned away before it leaves, it spares him
 test_every_foe_hurts
 foes: ["bandit_skirmisher", "bandit_cleaver", "bandit_marksman", "wolf_alpha", "wolf_stalker", "wolf_runner", "stag_hart", "stag_buck", "stag_yearling"]
     bandit_skirmisher bolt try 1: hp 85.0 -> 58.7, state chase, he (-41.7306, 20.5, 165.4235), me (-42.0, 20.5002, 169.0), met { "position": (-41.93485, 21.36721, 164.354), "normal": (0.180977, 0.0, 0.983487), "collider": HitBody_bandit_skirmisher:<StaticBody3D#1013192856661>, "damage": 29.2, "armor_pierce": 0.3, "impact_material": "flesh", "is_headshot": false, "variant": "spell_bolt", "speed_mps": 34.0180168151855, "shooter_id": 1001, "element": "fire", "dir": (0.040634, -0.114912, -0.992544) }
