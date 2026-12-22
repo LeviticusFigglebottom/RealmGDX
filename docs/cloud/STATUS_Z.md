@@ -11,6 +11,13 @@
 
 For every lane: prompts are written `[@interact] ...`, never `[E] ...` (T's `key_text_lint` fails on it); U, CT, MQ, DB and S texts were changed in `cloud-z-next`.
 
+**Gate on `42ccc890`, 17:30 UTC:** 52 of 298 rows run, 49 pass. The three reds are fixed on `claude/cloud-z-gatefix` `75044947` (goes into the candidate when the gate ends):
+- `test_config_live_people` (recorded as a hang before): the test's stand-in Chronicle had no `event_count`, the script died before `quit()`. 27/27 now.
+- `test_pad_pages`: the stall's card has more choices now, the theft is no longer the second. 74/74.
+- `test_pad_reach_all_screens`: a real fault, three filter words of the World Codex were out of the d-pad's reach. 76/76.
+- `test_w_travel_live` (known red T4-T6): W's `ea8e92d7` taken, 22/22. `test_fix_crime` (CR1) 13/13 in one run (the theft depends on who stands near). `test_living_valley_integrated` 29/29, and it is in the CI's full list now (no list held it).
+On the next batch: `test_z_first_hour` passes.
+
 ## Handoff (2026-12-22 ~16:10 UTC; session started 10:05 UTC)
 
 Read this first. Everything below "## Now" is history.
