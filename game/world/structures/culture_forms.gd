@@ -23,11 +23,11 @@ const LOT_SIZES := {
 	&"yurt": Vector3i(100, 66, 104), &"yurt_great": Vector3i(132, 92, 144), &"wagon_tent": Vector3i(72, 74, 128), &"khan_tent": Vector3i(168, 128, 128),
 	&"boat_longhouse": Vector3i(176, 98, 96), &"naust": Vector3i(84, 78, 116), &"stave_hall": Vector3i(132, 176, 144),
 	&"court_house": Vector3i(136, 80, 132), &"dome_house": Vector3i(104, 92, 104), &"wind_house": Vector3i(108, 142, 108), &"dome_temple": Vector3i(152, 176, 148),
-	&"stilt_house": Vector3i(100, 124, 128), &"stilt_long": Vector3i(148, 112, 124), &"eel_house": Vector3i(128, 184, 136),
+	&"stilt_house": Vector3i(124, 128, 128), &"stilt_long": Vector3i(148, 112, 124), &"eel_house": Vector3i(128, 184, 136),
 	&"tree_house": Vector3i(136, 176, 140), &"saddle_house": Vector3i(116, 146, 160), &"spirit_house": Vector3i(116, 168, 128),
 	&"hold_house": Vector3i(124, 76, 116), &"vent_house": Vector3i(128, 118, 120), &"hold_hall": Vector3i(160, 118, 140),
-	&"villa": Vector3i(160, 72, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
-	&"roundhouse": Vector3i(112, 92, 112), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(116, 170, 120),
+	&"villa": Vector3i(188, 78, 148), &"insula": Vector3i(124, 140, 116), &"podium_temple": Vector3i(136, 118, 160),
+	&"roundhouse": Vector3i(136, 100, 136), &"blackhouse": Vector3i(152, 70, 84), &"broch": Vector3i(140, 170, 144),
 	&"burrow": Vector3i(124, 66, 108), &"burrow_long": Vector3i(164, 62, 108), &"hat_house": Vector3i(96, 140, 96),
 }
 
@@ -229,6 +229,8 @@ func round_roof(x: float, z: float, r1: float, t: int, g: StringName, f: Callabl
 ## A door hole in a wall facing +Z, framed; `arch` rounds its head.
 func doorway(x: int, y: int, z0: int, z1: int, ww: int, hh: int, frame: StringName, arch := false) -> void:
 	ww = maxi(ww, 20)                                  # a way in no narrower than 1.3 m
+	if arch:
+		hh = maxi(hh, ww / 2 + 30)                       # ... at the height of a head too
 	var hw := ww / 2
 	for z in range(z0, z1 + 1):
 		for iy in range(y, y + hh + 3):
@@ -647,7 +649,7 @@ func _stave_hall() -> void:
 	round_roof(cx, z, 10.0, 3, &"shingle", func(q: float) -> float: return 166.0 - q * 3.4)
 	clear(cx - 41, 3, z - 47, cx + 41, 40, z + 47)
 	box(cx - 43, 2, z - 48, cx + 43, 2, z + 53, &"plank")
-	for px: int in [cx - 26, cx + 26]:
+	for px: int in [cx - 30, cx + 30]:
 		for pz: int in [z - 28, z, z + 28]:
 			post(px, 3, pz, 60, 2, &"doak")
 	doorway(cx, 3, z + 46, z + 52, 20, 36, &"rpaint", true)
@@ -1013,8 +1015,8 @@ func _eel_house() -> void:
 	box(cx - 9, y + 1, 26, cx + 9, y + 12, 32, &"oak")
 	put(cx, y + 13, 29, &"lamp")
 	for z: int in [44, 58, 72]:
-		box(cx - 26, y + 1, z, cx - 10, y + 7, z + 4, &"plank")
-		box(cx + 10, y + 1, z, cx + 26, y + 7, z + 4, &"plank")
+		box(32, y + 1, z, 37, y + 7, z + 11, &"plank")
+		box(w - 38, y + 1, z, w - 33, y + 7, z + 11, &"plank")
 
 
 # ------------------------------------------------------------------ canopy kin
@@ -1311,8 +1313,8 @@ func _villa() -> void:
 	for iz in range(z0, z1 + 1):
 		for ix in range(x0, x1 + 1):
 			var e := mini(mini(ix - x0, x1 - ix), mini(iz - z0, z1 - iz))
-			var court := absi(ix - cx) <= 27 and iz >= 36 and iz <= 84
-			var rim := absi(ix - cx) <= 30 and iz >= 33 and iz <= 87 and not court
+			var court := absi(ix - cx) <= 20 and iz >= 36 and iz <= 84
+			var rim := absi(ix - cx) <= 23 and iz >= 33 and iz <= 87 and not court
 			if e < 4 or rim:
 				for y in range(4, 48):
 					put(ix, y, iz, &"rpaint" if y < 14 else wall)
@@ -1321,18 +1323,18 @@ func _villa() -> void:
 	# roofs falling to the court and to the street
 	_tiles(x0 - 5, z0 - 5, x1 + 5, z1 + 5, func(ix: int, iz: int) -> float:
 		var out := mini(mini(ix - x0 + 5, x1 + 5 - ix), mini(iz - z0 + 5, z1 + 5 - iz))
-		var into := maxf(absf(float(ix - cx)) - 27.0, maxf(36.0 - float(iz), float(iz) - 84.0))
+		var into := maxf(absf(float(ix - cx)) - 20.0, maxf(36.0 - float(iz), float(iz) - 84.0))
 		return 46.0 + minf(float(out), maxf(into, 0.0)) * 0.46)
-	clear(cx - 27, 4, 36, cx + 27, 70, 84)
+	clear(cx - 20, 4, 36, cx + 20, 70, 84)
 	for s: int in [-1, 1]:                                                      # the court's own columns, its walls opened
 		for z: int in [40, 54, 68, 80]:
-			box(cx + s * 30 - 1, 4, z - 6, cx + s * 30 + 1, 40, z + 6, wall)
-			clear(cx + (27 if s > 0 else -30), 4, z - 5, cx + (30 if s > 0 else -27), 36, z + 5)
-			_column(cx + s * 25, z + 7 if z < 80 else z, 4, 44, 2)
+			box(cx + s * 23 - 1, 4, z - 6, cx + s * 23 + 1, 40, z + 6, wall)
+			clear(cx + (20 if s > 0 else -23), 4, z - 5, cx + (23 if s > 0 else -20), 36, z + 5)
+			_column(cx + s * 18, z + 7 if z < 80 else z, 4, 44, 2)
 	clear(cx - 9, 4, 84, cx + 9, 36, 88)
 	clear(cx - 9, 4, 32, cx + 9, 36, 36)
-	box(cx - 12, 3, 50, cx + 12, 5, 70, &"bluewash")
-	box(cx - 10, 5, 52, cx + 10, 5, 68, &"tunic")
+	box(cx - 9, 3, 50, cx + 9, 5, 70, &"bluewash")
+	box(cx - 7, 5, 52, cx + 7, 5, 68, &"tunic")
 	# the portico: a colonnade the width of the house
 	for k in 8:
 		_column(x0 + 6 + k * (x1 - x0 - 12) / 7, z1 + 17, 4, 40)
@@ -1342,9 +1344,9 @@ func _villa() -> void:
 	for x: int in [cx - 48, cx - 30, cx + 30, cx + 48]:
 		window(x, 20, z1, 6, 12, &"ashlar")
 	steps(cx, d - 13, 4, 20, &"ashlar")
-	box(x0 + 8, 4, 40, x0 + 18, 8, 64, &"plank")
-	box(x0 + 8, 9, 40, x0 + 18, 10, 64, &"rpaint")
-	box(x1 - 20, 4, 44, x1 - 8, 12, 60, &"oak")
+	box(x0 + 4, 4, 40, x0 + 14, 8, 64, &"plank")
+	box(x0 + 4, 9, 40, x0 + 14, 10, 64, &"rpaint")
+	box(x1 - 14, 4, 44, x1 - 4, 12, 60, &"oak")
 
 
 func _insula() -> void:
@@ -1435,29 +1437,29 @@ func _podium_temple() -> void:
 				put(ix2, 15, iz2, &"slab")
 	doorway(cx, 16, 96, 100, 20, 38, &"ochre")
 	steps(cx, z1 + 3, 16, 30, &"ashlar")
-	box(cx - 10, 16, 38, cx + 10, 24, 50, &"ashlar")
-	box(cx - 4, 25, 41, cx + 4, 52, 47, &"ochre")
-	drum(cx, 44, 53, 60, 0.0, 4.0, &"ochre")
+	box(cx - 10, 16, 34, cx + 10, 24, 43, &"ashlar")
+	box(cx - 4, 25, 35, cx + 4, 52, 41, &"ochre")
+	drum(cx, 38, 53, 60, 0.0, 4.0, &"ochre")
 	for x2: int in [cx - 20, cx + 20]:
-		drum(x2, 50, 16, 26, 0.0, 2.0, &"iron")
-		drum(x2, 50, 27, 29, 0.0, 4.0, &"ember")
+		drum(x2, 38, 16, 26, 0.0, 2.0, &"iron")
+		drum(x2, 38, 27, 29, 0.0, 4.0, &"ember")
 
 
 # ------------------------------------------------------------------ clanfolk
 
 func _roundhouse() -> void:
-	var r := 44.0 + rnd(6) * 4.0
+	var r := 56.0 + rnd(6) * 4.0
 	var z := cz - 4
 	drum(cx, z, -6, -1, 0.0, r + 2.0, &"dirt")
 	drum(cx, z, 0, 0, 0.0, r - 6.0, &"path")
 	drum(cx, z, -4, 26, r - 8.0, r, &"drystone", true)
 	var g: StringName = &"straw" if rnd(7) < 0.6 else &"turf"
-	round_roof(cx, z, r + 6.0, 5, g, func(q: float) -> float: return 84.0 - pow(q / (r + 6.0), 0.92) * 64.0, 5)
+	round_roof(cx, z, r + 6.0, 5, g, func(q: float) -> float: return 90.0 - pow(q / (r + 6.0), 0.92) * 70.0, 5)
 	# nets of rope weighted with stones round the eave
 	for k in 16:
 		var a := float(k) * TAU / 16.0 + 0.2
 		for q2 in range(3, int(r) + 6):
-			var y := int(84.0 - pow(float(q2) / (r + 6.0), 0.92) * 64.0) + 1
+			var y := int(90.0 - pow(float(q2) / (r + 6.0), 0.92) * 70.0) + 1
 			put(cx + int(round(cos(a) * q2)), y, z + int(round(sin(a) * q2)), &"ligger")
 		var ex := cx + int(round(cos(a) * (r + 5.5)))
 		var ez := z + int(round(sin(a) * (r + 5.5)))
@@ -1466,7 +1468,7 @@ func _roundhouse() -> void:
 	for k2 in 3:
 		var yq := 40 + k2 * 14
 		for a2 in 200:
-			var q3 := pow((84.0 - float(yq)) / 64.0, 1.0 / 0.92) * (r + 6.0)
+			var q3 := pow((90.0 - float(yq)) / 70.0, 1.0 / 0.92) * (r + 6.0)
 			put(cx + int(round(cos(float(a2) / 200.0 * TAU) * q3)), yq + 1, z + int(round(sin(float(a2) / 200.0 * TAU) * q3)), &"ligger")
 	# a low stone passage for a door
 	var zf := z + int(r)
@@ -1518,7 +1520,7 @@ func _broch() -> void:
 	var z := cz - 4
 	for y in range(-6, 132):
 		var t := float(maxi(y, 0)) / 132.0
-		var r := 50.0 - 19.0 * pow(t, 0.7) + 3.0 * t * t
+		var r := 62.0 - 26.0 * pow(t, 0.7) + 4.0 * t * t
 		for iz in range(int(z - r) - 1, int(z + r) + 2):
 			for ix in range(int(cx - r) - 1, int(cx + r) + 2):
 				var v := Vector2(ix - cx, iz - z)
@@ -1532,12 +1534,12 @@ func _broch() -> void:
 					continue
 				stone(ix, y, iz, &"drystone", int((a + PI) * r), 5, 10)
 	for y2: int in [40, 78]:
-		drum(cx, z, y2, y2 + 1, 0.0, 34.0, &"plank")
+		drum(cx, z, y2, y2 + 1, 0.0, 44.0, &"plank")
 		clear(cx + 10, y2, z - 8, cx + 24, y2 + 1, z + 8)
-	round_roof(cx, z, 37.0, 5, &"turf", func(q3: float) -> float: return 150.0 - q3 * 0.72, 4)
-	box(cx - 15, -3, z + 40, cx + 15, 42, z + 52, &"drystone")
-	doorway(cx, 1, z + 34, z + 52, 16, 32, &"oak")
-	box(cx - 13, 35, z + 53, cx + 13, 39, z + 54, &"ashlar")
+	round_roof(cx, z, 42.0, 5, &"turf", func(q3: float) -> float: return 150.0 - q3 * 0.72, 4)
+	box(cx - 15, -3, z + 52, cx + 15, 42, z + 64, &"drystone")
+	doorway(cx, 1, z + 38, z + 64, 16, 32, &"oak")
+	box(cx - 13, 35, z + 65, cx + 13, 39, z + 66, &"ashlar")
 	rod(Vector3(cx, 146, z), Vector3(cx, 167, z), 0.8, &"oak")
 	for yb in range(157, 166):
 		box(cx + 1, yb, z, cx + 12 - (yb % 2), yb, z, &"tunic")

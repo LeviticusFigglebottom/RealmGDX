@@ -41,6 +41,8 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 		return {}
 	var open := PackedByteArray()
 	open.resize(lay)
+	var air := PackedByteArray()              # the same without a roof: the way through a thick wall lies open to the sky
+	air.resize(lay)
 	for z in sz.z:
 		for x in sz.x:
 			var i2 := x + sz.x * z
@@ -64,16 +66,17 @@ static func measure(vol: VoxelVolume, meta: Dictionary, solid: PackedByteArray) 
 					roof = true
 					break
 			open[i2] = 1 if roof else 0
+			air[i2] = 1
 	var size2 := Vector2i(sz.x, sz.z)
 	var start := Vector2i(at.x, at.z) - out_dir * 8
 	var door := 0
 	for q in range(0, 8):                       # the narrowest of the way through the front wall
 		var pd := Vector2i(at.x, at.z) - out_dir * q
 		var side := Vector2i(out_dir.y, out_dir.x).abs()
-		var wd := 1 if _on(open, size2, pd) else 0
+		var wd := 1 if _on(air, size2, pd) else 0
 		for s: int in [1, -1]:
 			var e := 1
-			while wd > 0 and e < 40 and _on(open, size2, pd + side * e * s):
+			while wd > 0 and e < 40 and _on(air, size2, pd + side * e * s):
 				wd += 1
 				e += 1
 		if wd > 0:

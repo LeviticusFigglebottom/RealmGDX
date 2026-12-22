@@ -75,6 +75,11 @@ func _run() -> void:
 			await process_frame
 		bad += kb
 		_ok(kb == 0, "%s: %d of 20 without the room (least open floor %.1f m) %s" % [k, kb, float(least) / 16.0, worst])
+	# The five peoples' own homes and halls that real worlds raise hold the same rule; the rest are measured and said.
+	for t0: String in ["boat_longhouse", "stave_hall", "villa", "insula", "podium_temple", "roundhouse", "blackhouse", "broch", "stilt_house", "stilt_long", "eel_house"]:
+		var r0 := _measure(t0, 101, {"wealth": 2})
+		var f0 := faults(r0[0], CLEAR)
+		_ok(f0.is_empty(), "%s: open floor %.1f m, door %.2f m %s" % [t0, float((r0[0] as Dictionary).get("clear", 0)) / 16.0, float((r0[0] as Dictionary).get("door", 0)) / 16.0, ", ".join(f0)])
 	for t: StringName in CultureForms.LOT_SIZES:
 		var rf := _measure(String(t), 101, {"wealth": 2})
 		var ff := faults(rf[0], CLEAR)
