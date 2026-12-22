@@ -262,7 +262,7 @@ static func run(spec: Dictionary, world_seed: int) -> Dictionary:
 	SiteLoot._manifests.clear()
 	var row := {"id": String(spec.id), "seed": world_seed, "disc": String(spec.disc), "tiers": "%d-%d" % [int(spec.tiers[0]), int(spec.tiers[1])],
 		"used": 0, "play": 0, "read": 0, "trophy": 0, "sold": 0, "thrown": 0, "finds": 0, "coin": 0, "goods_cp": 0,
-		"craft_stacks": 0, "bounty": 0, "sold_cp": 0, "uniques": 0, "used_names": [], "thrown_names": [], "sold_names": [], "goods": {},
+		"craft_stacks": 0, "bounty": 0, "sold_cp": 0, "uniques": 0, "used_names": [], "thrown_names": [], "sold_names": [], "trophy_names": [], "goods": {},
 		"worst_ratio": 0.0, "worst_find": "", "best_find_power": 0.0, "best_find": "", "best_find_base": "", "sites": [], "grand": bool(spec.get("grand", false))}
 	var p0 := protection(led, gear)
 	for p: Dictionary in plans:
@@ -331,10 +331,12 @@ static func _judge(led: ItemLedger, gear: PlayerGear, f: Dictionary, row: Dictio
 			return
 		"relic":
 			row.trophy = int(row.trophy) + 1
+			(row.trophy_names as Array).append(it.display_name)
 			return
 	var k := GearCatalog.kind(it)
 	if k == &"curio":
 		row.trophy = int(row.trophy) + 1
+		(row.trophy_names as Array).append(it.display_name)
 		return
 	# gear: beside the smith's best of its base
 	if k in [&"weapon", &"shield", &"armour"]:

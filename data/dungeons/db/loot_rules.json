@@ -10,7 +10,7 @@
   "room_goods_count": 8,
   "room_cp": [[3, 7], [3, 8], [4, 10], [5, 12], [6, 14], [7, 16]],
   "site_things": [2, 3, 4, 5, 6, 7],
-  "site_cp": [8, 10, 11, 12, 13, 14],
+  "site_cp": [9, 11, 12, 13, 14, 15],
   "site_uniques": 1,
   "boss_things": 2,
   "boss_uniques": 1,
@@ -32,7 +32,7 @@
   "lore": {"cp": 0.2, "goods": 0, "draws": 1, "things": {"lore": 6, "chart": 3, "none": 1}}
  },
  "secret_draws": 1,
- "boss_tier_mult": [0.8, 0.9, 1.0, 1.05, 1.1, 1.15],
+ "boss_tier_mult": [0.9, 0.95, 1.0, 1.0, 1.05, 1.1],
  "dweller_cp_floor": 0.2,
  "tier_value_band": {
   "_doc": "What a meant thing of each class is worth to a buyer (ItemModel craft_profile.value, 1.0 = 110 cp: GearCatalog.VALUE_CP), by tier [lo, hi]; the lint checks every catalogue row sits inside its band at the tiers it can come from.",

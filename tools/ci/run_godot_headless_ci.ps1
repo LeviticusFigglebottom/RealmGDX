@@ -466,6 +466,7 @@ $godotSuites = @(
     # ledger grant, and the live reach (reward rooms by the interact key into ItemLedger and the purse, a keepsake home; ~3 min).
     @{ Name = "test_db_loot_rules"; Script = "res://world/dungeons/db/tests/test_db_loot_rules.gd" },
     @{ Name = "test_db_loot_roller"; Script = "res://world/dungeons/db/tests/test_db_loot_roller.gd" },
+    @{ Name = "test_db_loot_ten"; Script = "res://world/dungeons/db/tests/test_db_loot_ten.gd" },
     @{ Name = "test_db_loot_reach"; Script = "res://world/dungeons/db/tests/test_db_loot_reach.gd" },
     @{ Name = "test_l10n_locale_pack_override"; Script = "res://polish/tests/test_l10n_locale_pack_override.gd" },
     @{ Name = "test_m12_structure_registry_planner_coverage"; Script = "res://world/structures/tests/test_m12_structure_registry_planner_coverage.gd" },

@@ -106,7 +106,10 @@ static func make(led: ItemLedger, cat: SiteLootCatalog, f: Dictionary, site_id: 
 			"maker_name": String(row.get("maker", "")), "origin_settlement": place, "year": maxi(1, led.current_year - int(row.get("made_ago", 0))),
 			"tick": led.current_tick, "holder_id": holder, "looter_name": holder_name, "found_place": place})
 	else:
-		it = GearMaker.make(led.data, base, ctx, {"name": name, "focus": bool(row.get("focus", false))})
+		var opts := {"name": name, "focus": bool(row.get("focus", false))}
+		if String(row.get("tier", "")) != "":
+			opts["tier"] = String(row["tier"])   # a material tier (iron, steel, ...): the find's power, LOOT_TEN.md
+		it = GearMaker.make(led.data, base, ctx, opts)
 		if it == null:
 			return null
 		it.display_name = name
