@@ -96,7 +96,10 @@ func _hit_post() -> Dictionary:
 	var post: Vector3 = v.combat_encounters.get_target_status("dummy_timber").get("pos")
 	await LJ.walk_to(self, v, post, 1.3)
 	await _look(post)
-	for _i in 4:
+	for i in 8:
+		if i == 4:   # a heavy weapon's swing can fall short of the post: a step closer and face it again
+			await LJ.walk_to(self, v, post, 1.0)
+			await _look(post)
 		var h := await _swing()
 		if not h.is_empty() and String(h.get("target_id", "")) == "dummy_timber":
 			return h
