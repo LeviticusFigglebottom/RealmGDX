@@ -2382,7 +2382,7 @@ func _mill_plants() -> void:
 			var u := _h2(k, q, 911)
 			var down := 0.6 + 4.6 * _h2(k, q, 913)
 			var at := pa.lerp(pb, u) + side * down
-			if _by_mill_wall(at, 1.2):
+			if _by_mill_wall(at, 1.2) or _by_watering(at, 1.4):
 				continue
 			var over := field.height_at(at.x, at.y) - field.water_level
 			var kind := "rocks" if _h2(k, q, 915) < 0.42 else "ferns"
@@ -2563,13 +2563,28 @@ func _water_top(li: int, lj: int) -> float:
 static func _mill_bank(x: float, z: float) -> bool:
 	if x < -92.5 or x > -74.0 or z < 9.0 or z > 20.5:
 		return false
-	for wp: Array in SitePlan.WATERING:                   # the trodden path and the earth it leads to are seen, not turfed over
-		if (wp[0] as Vector2).distance_to(Vector2(x, z)) < float(wp[1]) + 0.4:
-			return false
 	for bp: Vector2 in SitePlan.ROAD_BANK:
 		if bp.distance_squared_to(Vector2(x, z)) < 5.2 * 5.2:
 			return true
 	return false
+
+
+## Within `r` of the watering place or the path to it: no bush of the bank grows into it.
+static func _by_watering(p: Vector2, r: float) -> bool:
+	for wp: Array in SitePlan.WATERING:
+		if (wp[0] as Vector2).distance_to(p) < float(wp[1]) + r:
+			return true
+	return false
+
+
+## How trodden the bank is at (x, z), 0..1: bare damp earth on the watering place and the path to it, no turf (WaterSurface.mesh `worn`).
+static func _trodden(x: float, z: float) -> float:
+	if x < -86.0 or x > -72.0 or z < 0.0 or z > 15.0:
+		return 0.0
+	var out := 0.0
+	for wp: Array in SitePlan.WATERING:
+		out = maxf(out, 1.0 - smoothstep(float(wp[1]) + 0.1, float(wp[1]) + 0.9, (wp[0] as Vector2).distance_to(Vector2(x, z))))
+	return out
 
 
 ## The millrace is cut and walled, the spit before the falls is stone: no beach grows there (WaterSurface.mesh `bare`). On the spit the
@@ -2636,4 +2651,4 @@ func _water_task(t: int, out: Array) -> void:
 		return 0.25 if z < FALLS_TOP_Z and near_falls else 0.0
 	var skip := func(zc: float, w: float) -> bool:      # the falls' ledges: the curved sheet is drawn over them (_falls_task)
 		return (w > wl + 0.01 and w < UPPER_WATER_Y - 0.01) or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
-	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank)
+	out[t] = WaterSurface.mesh(field, tops, ti * L, tj * L, L, L, _water_flow, churn_at, skip, _mill_channel, _mill_bank, _trodden)

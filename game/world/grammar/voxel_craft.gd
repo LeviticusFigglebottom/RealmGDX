@@ -2656,8 +2656,10 @@ func _tavern_frame(p: Pen, y0: int, y1: int, upper := false) -> void:
 		p.box(&"oak", -96, ry, fz1, 95, ry + 1, fz1)
 		p.box(&"oak", -96, ry, -72, -96, ry + 1, fz1)
 		p.box(&"oak", 95, ry, -72, 95, ry + 1, fz1)
+	# The front is braced in its two corner bays: in the others the braces ran across the door's head and over the windows.
+	for sg: int in [-1, 1]:
+		p.beam(&"oak", Vector3(93 * sg, mid + 2, fz1), Vector3(75 * sg, y1, fz1), 2)
 	for x2 in range(-96, 72, 48):
-		p.beam(&"oak", Vector3(x2 + 3, mid + 2, fz1), Vector3(x2 + 22, y1, fz1), 2)
 		p.beam(&"oak", Vector3(x2 + 3, mid + 2, -72), Vector3(x2 + 22, y1, -72), 2)
 	if upper:
 		# Jetty: joist ends and a bressumer under the overhang.

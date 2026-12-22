@@ -50,11 +50,11 @@ const MILL_WALL_R := 0.5            # half its thickness: two half-metre blocks,
 ## The road above the race stood on a sheer wall 3 m high. Its shoulder is a bank now, down to the water: points along the road's
 ## edge, the bank falling away from each.
 const ROAD_BANK: PackedVector2Array = [Vector2(-78.4, 11.0), Vector2(-81.2, 11.0), Vector2(-84.0, 11.2), Vector2(-86.4, 8.4), Vector2(-86.8, 11.2), Vector2(-88.0, 10.0), Vector2(-89.0, 11.4), Vector2(-90.0, 12.6), Vector2(-91.0, 13.8), Vector2(-91.9, 15.0), Vector2(-92.7, 16.2)]
-## The watering place on the river's west bank under the bridge: a trodden path down from the road's end to damp earth a hand over the
+## The watering place on the river's west bank under the bridge: a trodden path down from the road's bend to damp earth a hand over the
 ## water, and across the bridge's foot a few washing stones. A swimmer comes ashore on both (he climbs 1.5 m at most, the bank stands 2.6).
-## [place, radius, ground, metres over the water, apron], from the top down.
+## [place, radius (its ground shows to half a metre inside that), ground, metres over the water, apron], from the top down.
 const WATERING: Array = [
-	[Vector2(-79.3, 11.0), 0.8, F.Mat.DIRT, 2.85, 0.6], [Vector2(-78.2, 11.5), 0.8, F.Mat.DIRT, 2.35, 0.6], [Vector2(-77.4, 11.9), 0.7, F.Mat.DIRT, 1.85, 0.6],
+	[Vector2(-83.6, 8.1), 1.2, F.Mat.DIRT, 3.35, 0.3], [Vector2(-83.0, 8.7), 1.1, F.Mat.DIRT, 3.35, 0.3], [Vector2(-82.3, 9.3), 1.15, F.Mat.DIRT, 3.35, 0.3], [Vector2(-81.4, 9.8), 1.35, F.Mat.DIRT, 3.35, 0.4], [Vector2(-80.4, 10.3), 1.3, F.Mat.DIRT, 3.35, 0.5], [Vector2(-79.3, 10.9), 1.2, F.Mat.DIRT, 2.85, 0.6], [Vector2(-78.2, 11.5), 1.1, F.Mat.DIRT, 2.35, 0.6], [Vector2(-77.4, 11.9), 0.7, F.Mat.DIRT, 1.85, 0.6],
 	[Vector2(-76.7, 11.9), 0.7, F.Mat.DIRT, 1.35, 0.7], [Vector2(-76.1, 11.5), 0.8, F.Mat.DIRT, 0.85, 0.7],
 	[Vector2(-75.0, 9.5), 0.6, F.Mat.MUD, 0.35, 0.8], [Vector2(-75.3, 12.3), 0.5, F.Mat.GRAVEL, 0.35, 0.7], [Vector2(-74.7, 11.4), 0.8, F.Mat.MUD, 0.35, 0.8],
 	[Vector2(-75.3, 10.5), 0.9, F.Mat.MUD, 0.35, 0.8],
@@ -229,7 +229,7 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		if moved < 2.0:
 			extra_pads.append([at, 0.5, F.Mat.LUSH, wl + 2.1, Vector2.ZERO, 1.3])
 	for wp: Array in WATERING:
-		extra_pads.append([wp[0], wp[1], wp[2], wl + float(wp[3]), Vector2.ZERO, wp[4]])
+		extra_pads.append([wp[0], wp[1], wp[2], wl + float(wp[3]), Vector2.ZERO, wp[4], true])
 	for k in RACE.size() - 1:
 		# Cut as overlapping scoops, a bank sloping up on each side; the wheel's own stone channel is laid after.
 		var len := RACE[k].distance_to(RACE[k + 1])
