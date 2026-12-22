@@ -14,8 +14,6 @@ const VERSION := 1
 const RULES_REL := "dungeons/puzzle_rules.json"
 const THEME_SUB := "dungeons/puzzles.json"
 const K_PUZZLES := 0x9A22
-const CLUE_SLOT := {"pools": "goal", "flip_ring": "rule", "balance": "goal", "beam": "goal", "tones": "goal",
-	"lock": "key", "plates": "rule", "rings": "goal", "levers": "rule", "pipes": "goal", "push": "goal"}
 const FACETS := ["builder", "age", "breach", "faction"]
 
 static var _rules_cache: Dictionary = {}

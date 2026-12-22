@@ -10,7 +10,7 @@ extends SceneTree
 
 var _pass := 0
 var _fail := 0
-var SEEDS := 3
+var SEEDS := 6
 
 
 func _ok(id: String, ok: bool, what: String, got: String = "") -> void:
