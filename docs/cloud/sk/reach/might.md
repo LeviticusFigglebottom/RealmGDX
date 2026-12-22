@@ -13,10 +13,10 @@ hamlet. The creator gives blade 25 with the older WeaponSkills perk blade_25, wh
 | Place (valley seed 11, start hamlet) | x, z | What is there |
 | --- | --- | --- |
 | Training yard, timber post (`dummy_timber`) | 31.4, 13.3 | attack: blows land; a post teaches an untrained weapon up to level 15 only |
-| Armory rack (yard) | 30.4, 18.4 | E: takes the next weapon from the rack into the active slot (sword, longsword, falchion, battle axe, great axe, mace, warhammer, spear, halberd, dagger, bow, staff) |
+| The smith's rack (yard) | 30.4, 18.4 | E: the smith's sale boards (ItemTrade "smith"): click a thing, then Buy. A bought weapon goes on the first free quick-bar cell; its key (1-4, then the spell keys) takes it in hand. This week's boards at seed 11 had a wood axe and a spear at 190 copper each |
 | Drill-master (sparring ring) | 43.5, 17.4 | E: his card; a lesson costs coin and is one WeaponSkills level of XP |
 | Ser Aldric (sparring partner) | 35.5, 16.0 | attack him: a spar; he yields at 15% health (a won spar) |
-| The Flagon's door (rest spot) | -23.0, -16.4 | E: a room for the night (12 copper): after a rest the choice card opens |
+| The Flagon's door | about -23.0, -16.4 | E where the prompt says Rest (beside the door; the door itself says Enter): a room for the night (12 copper); the choice card opens at the next quiet moment after any night |
 | Forge | 22.0, 16.0 | E: a shift (wage and a skilled hand's bonus) |
 
 ## Learning by doing (sources)
@@ -68,8 +68,10 @@ skewer, ...) are not wired anywhere in play; the theme docs describe only what i
 
 ## Reachable by real input, panel only, missing
 
-- Reachable and proven live (test_sk_might.gd, player commands): a lesson raises blade; the rack's axe and spear on
-  the post raise heavy and polearm; a rest at the Flagon opens the choice card and its buttons choose; the blow on the
+- Reachable and proven live (test_sk_might.gd, player keys through Input.parse_input_event and clicks): a lesson
+  raises blade; an axe and a spear bought at the smith's boards and taken in hand by their quick keys raise heavy and
+  polearm on the post (the start purse of 130 cannot pay both and a lesson: the test tops it up once to their price,
+  said in its header); a rest at the Flagon opens the choice card and its buttons choose; the blow on the
   post carries the chosen numbers at the consumer (blade damage x1.1, heavy damage x1.12 / stagger +0.35 / 15 stamina
   a kill, polearm shove 0.45 with polearm_1b and none before it); quick save / quick load keeps the choices.
   The levels are seeded near the tiers in that test to save time (said in its gate text).
@@ -82,6 +84,8 @@ skewer, ...) are not wired anywhere in play; the theme docs describe only what i
   kill stamina, guard break, through guard) are not read; the felt keys and the riposte window are. Mounted blows
   (valley_saddle) go through apply_player_melee_hit and do get them. The Character sheet shows the WeaponSkills
   card, not the tree (a panel for the lead's UI part).
+- Money: at the start an axe or a spear costs more than the purse holds after a lesson; a new player gets one by
+  saving shift wages or from a fallen bandit's things.
 
 ## Closed by this part
 
@@ -106,7 +110,7 @@ skewer, ...) are not wired anywhere in play; the theme docs describe only what i
 
 1. Yard, 10:00, at x 31.4 z 14.6 facing the timber post (31.4, 13.3), sword in hand with Keen Edge chosen: one light
    blow; the hit's damage number against a run without the perk.
-2. Yard rack (30.4, 18.4), 10:00: press E four times: the battle axe in hand.
+2. The smith's rack (30.4, 18.4), 10:00: E, the boards; click the wood axe, Buy; its quick key: the axe in hand.
 3. The bandits' outpost, any hour, heavy with Stunning Weight: a heavy blow that breaks a bandit's guard; time his
    reel against one without the perk.
 4. Ser Aldric (35.5, 16.0), spear with Keep Them Off: each landed thrust drives him back about half a metre.

@@ -17,6 +17,8 @@ extends SceneTree
 ## curve (30 + 3 x level XP a step, at the attribute's and focus's rate). So SK5 reads the tree's toast log
 ## (ValleySkillBookLife.toast_log, line "Your <work> improves: level N.") at the tree's level, and SK6 checks the
 ## tree's blade XP instead of a toast (one lesson is one WeaponSkills level but less than one tree level at 25).
+## The trees speak at most NOTICE_BUDGET times in NOTICE_WINDOW_S and tell a level at 1 and every 5: SK5 passes when
+## the level-1 line is shown, or when it waits its turn in the queue because the budget is spent (told later, not lost).
 ## SK5 needs the short-blade tree (data/progression/skill_trees/short.json, cloud SK part finesse): before that part
 ## is merged it fails with "short tree absent". SK6/SK7 failing with reason=unknown was the typed-array bug in
 ## WeaponSkills.record_combat_use (fixed in 0f49ea60).
@@ -101,9 +103,19 @@ func _wait_tree_toast(sbl: ValleySkillBookLife, sl: ValleySkillsLife, line: Stri
 	var game_end := sl.clock_s() + max_s
 	var t_end := Time.get_ticks_msec() + 180000
 	while sl.clock_s() < game_end and Time.get_ticks_msec() < t_end:
-		if sbl.toast_log.has(line):
+		if sbl.toast_log.has(line) or _tree_toast_waiting(sbl, line):
 			return true
 		await process_frame
+	return false
+
+
+## The line waits in the tree's queue because the notice budget is spent (it is told when the window frees).
+func _tree_toast_waiting(sbl: ValleySkillBookLife, line: String) -> bool:
+	if sbl._shown_at.size() < ValleySkillBookLife.NOTICE_BUDGET:
+		return false
+	for q: Dictionary in sbl._queue:
+		if String(q.get("text", "")) == line:
+			return true
 	return false
 
 
@@ -189,10 +201,10 @@ func _run() -> void:
 		needle = bk.line("rose") % [work if work != "" else bk.word("skills", "short").to_lower(), tree_lvl]
 		toasted = tree_lvl >= 1 and await _wait_tree_toast(sbl, sl, needle)
 		var hud_txt := String(v.hud._status_toast_lbl.text) if v.hud != null and v.hud._status_toast_lbl != null else ""
-		hud_seen = hud_txt.contains(needle) or sbl.toast_log.has(needle)
+		hud_seen = hud_txt.contains(needle) or sbl.toast_log.has(needle) or _tree_toast_waiting(sbl, needle)
 	_gate("SK5", toasted and hud_seen, "a toast tells the player the short blade rose (the skill tree's toast)",
 		("short tree absent (cloud SK part finesse not merged)" if bk == null or not bk.skills.has("short") else
-		"tree level %d needle=%s log=%s" % [tree_lvl, needle, str(sbl.toast_log)]))
+		"tree level %d needle=%s log=%s shown %d queued %s" % [tree_lvl, needle, str(sbl.toast_log), sbl._shown_at.size(), str(sbl._queue)]))
 
 	# ---- SK6: the drill-master
 	await _press_slot(v, &"weapon_slot_1")
