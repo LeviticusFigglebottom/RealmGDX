@@ -5,8 +5,8 @@
  "props": {
   "lava_lake": {
    "size": [
-    12.0,
-    12.0,
+    8.0,
+    2.0,
     0.0
    ],
    "blocks": true,
@@ -16,7 +16,18 @@
   },
   "lava_drop": {
    "size": [
-    12.0,
+    9.0,
+    3.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": true,
+   "climb": false
+  },
+  "lava_reach": {
+   "size": [
+    5.0,
     3.0,
     0.0
    ],
@@ -456,16 +467,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     17
+     9,
+     12
     ],
     "d": [
-     13,
-     17
+     9,
+     12
     ],
     "h": [
-     8.0,
-     14.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -505,6 +516,7 @@
       0.08,
       0.08
      ],
+     "min_side": 11.0,
      "prop": "lava_vent"
     },
     {
@@ -518,9 +530,18 @@
     },
     {
      "at": [
-      0.05,
-      0.94
+      0.2,
+      0.2
      ],
+     "prop": "lava_crust"
+    },
+    {
+     "at": [
+      0.07,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 11.0,
      "prop": "basalt_column"
     }
    ],
@@ -539,7 +560,7 @@
       0.0
      ],
      "kind": "smoke_daylight",
-     "h": 12.0
+     "h": 5.5
     }
    ],
    "sight": [
@@ -609,6 +630,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -623,6 +645,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -646,6 +669,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -665,6 +689,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -673,6 +698,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -684,10 +710,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -716,7 +744,7 @@
      ]
     }
    ],
-   "doc": "A vent smoking up to the surface, a stair cut down its hot side by the forgefolk, the first glow of the deep below."
+   "doc": "A vent where smoke and heat climb to the surface: steps cut down one wall by the forgefolk, the rock warm underfoot, a crust of cooled lava where a vent opens when the hollow is wide."
   },
   {
    "id": "lava_magma_bridge",
@@ -731,19 +759,19 @@
     "hall",
     "junction"
    ],
-   "fight": true,
+   "fight": false,
    "size": {
     "w": [
-     30,
-     38
+     9,
+     14
     ],
     "d": [
-     30,
-     38
+     9,
+     14
     ],
     "h": [
-     14.0,
-     22.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -753,7 +781,7 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 3.5,
+     "w": 3.0,
      "main": true
     },
     {
@@ -776,40 +804,44 @@
     {
      "at": [
       0.0,
-      0.32
+      0.3
      ],
-     "facing": "s",
+     "facing": "e",
      "anchor": "wall:w",
-     "prop": "lava_lake"
+     "prop": "lava_reach"
     },
     {
      "at": [
       1.0,
-      0.32
+      0.3
      ],
-     "facing": "s",
+     "facing": "w",
      "anchor": "wall:e",
-     "prop": "lava_lake"
+     "prop": "lava_reach"
     },
     {
      "at": [
       0.5,
-      0.32
+      0.35
      ],
      "prop": "bridge_deck"
     },
     {
      "at": [
-      0.04,
-      0.7
+      0.0,
+      0.6
      ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "basalt_column"
     },
     {
      "at": [
-      0.96,
-      0.7
+      1.0,
+      0.6
      ],
+     "anchor": "wall:e",
+     "min_side": 12.0,
      "prop": "basalt_column"
     },
     {
@@ -821,8 +853,8 @@
     },
     {
      "at": [
-      0.58,
-      0.04
+      0.6,
+      0.2
      ],
      "prop": "fire_bowl"
     }
@@ -830,7 +862,7 @@
    "lights": [
     {
      "at": [
-      0.25,
+      0.15,
       0.3
      ],
      "kind": "magma",
@@ -838,7 +870,7 @@
     },
     {
      "at": [
-      0.75,
+      0.85,
       0.3
      ],
      "kind": "magma",
@@ -854,8 +886,8 @@
     },
     {
      "at": [
-      0.58,
-      0.04
+      0.6,
+      0.2
      ],
      "kind": "fire_bowl",
      "h": 1.0
@@ -887,14 +919,14 @@
     {
      "at": [
       0.04,
-      0.7
+      0.6
      ],
      "kind": "high"
     },
     {
      "at": [
       0.96,
-      0.7
+      0.6
      ],
      "kind": "high"
     }
@@ -924,14 +956,14 @@
    "ambush": [
     {
      "at": [
-      0.25,
+      0.15,
       0.3
      ],
      "kind": "out_of_magma"
     },
     {
      "at": [
-      0.75,
+      0.85,
       0.3
      ],
      "kind": "out_of_magma"
@@ -949,8 +981,8 @@
    "clue_spots": [
     {
      "at": [
-      0.58,
-      0.04
+      0.6,
+      0.2
      ],
      "kind": "bridge_runes"
     }
@@ -1048,8 +1080,11 @@
         "prop": "sack_pile"
        },
        {
-        "at": "wall",
-        "prop": "campfire"
+        "at": [
+         0.5,
+         0.85
+        ],
+        "prop": "hearth_fire"
        }
       ]
      }
@@ -1086,15 +1121,16 @@
      "add": [
       {
        "at": [
-        0.5,
-        0.55
+        0.24,
+        1.0
        ],
+       "anchor": "wall:s",
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "The magma hall: two lakes of molten rock either side of a forgefolk bridge on a basalt neck, the heat shimmering the far door."
+   "doc": "A stone bridge the forgefolk threw across the magma, fire bowls along it, magma glowing to either side. Mostly magma: not a room to fight in."
   },
   {
    "id": "lava_magma_shore",
@@ -1112,16 +1148,16 @@
    "fight": true,
    "size": {
     "w": [
-     28,
-     36
+     9,
+     14
     ],
     "d": [
-     28,
-     36
+     9,
+     14
     ],
     "h": [
-     14.0,
-     20.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1131,7 +1167,7 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 3.5,
+     "w": 3.0,
      "main": true
     },
     {
@@ -1148,69 +1184,95 @@
    "props": [
     {
      "at": [
+      0.3,
+      0.17
+     ],
+     "prop": "lava_crust"
+    },
+    {
+     "at": [
+      0.7,
+      0.17
+     ],
+     "prop": "lava_crust"
+    },
+    {
+     "at": [
       0.5,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "lava_lake"
     },
     {
      "at": [
-      0.06,
-      0.1
-     ],
-     "prop": "basalt_column"
-    },
-    {
-     "at": [
-      0.94,
-      0.1
-     ],
-     "prop": "basalt_column"
-    },
-    {
-     "at": [
-      0.06,
-      0.4
-     ],
-     "prop": "basalt_column"
-    },
-    {
-     "at": [
-      0.94,
-      0.4
-     ],
-     "prop": "basalt_column"
-    },
-    {
-     "at": [
-      0.2,
-      0.92
-     ],
-     "prop": "lava_vent"
-    },
-    {
-     "at": [
       0.5,
-      0.45
+      0.17
      ],
+     "min_side": 13.0,
      "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.0,
+      0.1
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "basalt_column"
+    },
+    {
+     "at": [
+      1.0,
+      0.1
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "basalt_column"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "basalt_column"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "basalt_column"
+    },
+    {
+     "at": [
+      0.15,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 11.5,
+     "prop": "lava_vent"
     }
    ],
    "lights": [
     {
      "at": [
       0.5,
-      0.2
+      0.05
      ],
      "kind": "magma",
      "h": 0.0
     },
     {
      "at": [
-      0.2,
-      0.92
+      0.15,
+      0.95
      ],
      "kind": "vent_glow",
      "h": 0.5
@@ -1256,7 +1318,7 @@
     {
      "at": [
       0.5,
-      0.45
+      0.17
      ],
      "kind": "low"
     }
@@ -1294,7 +1356,7 @@
     },
     {
      "at": [
-      0.94,
+      0.9,
       0.2
      ],
      "kind": "column_cache"
@@ -1322,6 +1384,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1336,6 +1399,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -1359,6 +1423,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -1378,6 +1443,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -1386,6 +1452,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -1397,10 +1464,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -1421,12 +1490,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 13.0,
        "prop": "rubble_heap"
       }
      ]
     }
    ],
-   "doc": "A shore of black basalt columns along a magma lake under the far wall; a forgefolk rail at the edge, the heat a wall of its own."
+   "doc": "A basalt shore along the magma: crusted lava at the edge (the living magma itself along the far wall when the hall is wide), columns down both walls, room to fight on the black rock."
   },
   {
    "id": "lava_basalt_ledge",
@@ -1441,19 +1511,19 @@
     "room",
     "side"
    ],
-   "fight": true,
+   "fight": false,
    "size": {
     "w": [
-     14,
-     20
+     9,
+     14
     ],
     "d": [
-     13,
-     16
+     9,
+     13
     ],
     "h": [
-     6.0,
-     10.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -1491,29 +1561,31 @@
     {
      "at": [
       0.3,
-      0.25
+      0.37
      ],
      "prop": "chasm_rail"
     },
     {
      "at": [
       0.7,
-      0.25
+      0.37
      ],
      "prop": "chasm_rail"
     },
     {
      "at": [
-      0.06,
-      0.9
+      0.0,
+      0.75
      ],
+     "anchor": "wall:w",
      "prop": "basalt_column"
     },
     {
      "at": [
-      0.94,
-      0.9
+      1.0,
+      0.8
      ],
+     "anchor": "wall:e",
      "prop": "obsidian_spire"
     }
    ],
@@ -1541,11 +1613,11 @@
     [
      [
       0.1,
-      0.25
+      0.4
      ],
      [
       0.9,
-      0.25
+      0.4
      ]
     ]
    ],
@@ -1553,7 +1625,7 @@
     {
      "at": [
       0.3,
-      0.25
+      0.4
      ],
      "kind": "low"
     }
@@ -1565,11 +1637,11 @@
     ],
     [
      0.3,
-     0.45
+     0.55
     ],
     [
      0.7,
-     0.45
+     0.55
     ]
    ],
    "ambush": [
@@ -1584,7 +1656,7 @@
    "loot": [
     {
      "at": [
-      0.9,
+      0.85,
       0.8
      ],
      "kind": "glass_shard"
@@ -1724,7 +1796,7 @@
      ]
     }
    ],
-   "doc": "A basalt ledge hanging over the magma: you look down at the bridge you will have to cross, and the things on it."
+   "doc": "A basalt ledge over the magma: an old forgefolk rail along the edge and the glow coming up from below. The drop is half the room: not a room to fight in."
   },
   {
    "id": "lava_cooling_hall",
@@ -1741,16 +1813,16 @@
    "fight": true,
    "size": {
     "w": [
-     16,
-     22
+     9,
+     13
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     6.0,
-     9.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -1790,6 +1862,7 @@
       ],
       "span": 0.6
      },
+     "min_side": 9.5,
      "prop": "lava_ingot_rack"
     },
     {
@@ -1799,6 +1872,7 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 9.5,
      "prop": "quench_trough"
     },
     {
@@ -1808,21 +1882,34 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "lava_channel"
     },
     {
      "at": [
-      0.94,
-      0.9
+      1.0,
+      0.88
      ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "cart"
     },
     {
      "at": [
-      0.75,
-      0.05
+      0.8,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "fire_bowl"
+    },
+    {
+     "at": [
+      0.3,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "ash_drift"
     }
    ],
    "lights": [
@@ -1836,7 +1923,7 @@
     },
     {
      "at": [
-      0.75,
+      0.8,
       0.05
      ],
      "kind": "fire_bowl",
@@ -1859,7 +1946,7 @@
     {
      "at": [
       0.94,
-      0.9
+      0.88
      ],
      "kind": "low"
     }
@@ -1897,8 +1984,8 @@
     },
     {
      "at": [
-      0.92,
-      0.9
+      0.9,
+      0.85
      ],
      "kind": "cart"
     }
@@ -1925,6 +2012,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -1939,6 +2027,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -1962,6 +2051,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -1981,6 +2071,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -1989,6 +2080,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -2000,10 +2092,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -2021,6 +2115,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.0,
        "prop": "workbench"
       },
       {
@@ -2030,7 +2125,7 @@
      ]
     }
    ],
-   "doc": "Where the forgefolk ran the melt into moulds along a channel and stacked the cooling ingots; a trough to quench the hot ones."
+   "doc": "Where the forgefolk ran metal off into moulds and cooled it: ingot racks down one wall, a quench trough, a channel of magma feeding the far end."
   },
   {
    "id": "lava_obsidian_cave",
@@ -2046,16 +2141,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     19
+     9,
+     12
     ],
     "d": [
-     14,
-     19
+     9,
+     12
     ],
     "h": [
-     5.0,
-     9.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -2083,44 +2178,55 @@
    "props": [
     {
      "at": [
-      0.05,
-      0.05
+      0.06,
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "obsidian_spire"
-    },
-    {
-     "at": [
-      0.95,
-      0.05
-     ],
-     "prop": "obsidian_spire"
-    },
-    {
-     "at": [
-      0.95,
-      0.6
-     ],
-     "prop": "obsidian_spire"
-    },
-    {
-     "at": [
-      0.05,
-      0.92
-     ],
-     "prop": "obsidian_spire"
-    },
-    {
-     "at": [
-      0.3,
-      0.04
-     ],
-     "prop": "crystal_cluster"
     },
     {
      "at": [
       0.94,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "obsidian_spire"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "obsidian_spire"
+    },
+    {
+     "at": [
+      0.06,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 11.0,
+     "prop": "obsidian_spire"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      1.0,
       0.9
      ],
+     "anchor": "wall:e",
+     "min_side": 11.5,
      "prop": "lava_vent"
     }
    ],
@@ -2135,7 +2241,7 @@
     },
     {
      "at": [
-      0.3,
+      0.2,
       0.04
      ],
      "kind": "glass_glint",
@@ -2157,8 +2263,8 @@
    "cover": [
     {
      "at": [
-      0.05,
-      0.05
+      0.06,
+      0.06
      ],
      "kind": "high"
     },
@@ -2196,8 +2302,8 @@
    "loot": [
     {
      "at": [
-      0.3,
-      0.12
+      0.2,
+      0.15
      ],
      "kind": "glass"
     }
@@ -2224,6 +2330,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2238,6 +2345,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -2261,6 +2369,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -2280,6 +2389,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -2288,6 +2398,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -2299,10 +2410,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -2320,12 +2433,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
     }
    ],
-   "doc": "Lava that cooled too fast: black glass in spires and sheets, every edge sharp, the vent light thrown back from all of it."
+   "doc": "A cave of black volcanic glass: spires of obsidian round the walls, every surface throwing back your light."
   },
   {
    "id": "lava_slag_heap",
@@ -2341,16 +2455,16 @@
    "fight": true,
    "size": {
     "w": [
-     15,
-     20
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     5.0,
-     8.0
+     3.5,
+     5.0
     ]
    },
    "mirror": true,
@@ -2372,29 +2486,32 @@
    "props": [
     {
      "at": [
-      0.2,
+      0.15,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "lava_slag_mound"
     },
     {
      "at": [
-      0.6,
+      0.85,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "lava_slag_mound"
     },
     {
      "at": [
       0.0,
-      0.6
+      0.85
      ],
      "facing": "e",
      "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "lava_slag_mound"
     },
     {
@@ -2406,9 +2523,18 @@
     },
     {
      "at": [
-      0.8,
-      0.25
+      0.3,
+      0.1
      ],
+     "prop": "ash_drift"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "cart"
     },
     {
@@ -2446,15 +2572,15 @@
    "cover": [
     {
      "at": [
-      0.2,
+      0.15,
       0.08
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.8,
-      0.25
+      0.9,
+      0.3
      ],
      "kind": "low"
     }
@@ -2492,8 +2618,8 @@
     },
     {
      "at": [
-      0.8,
-      0.25
+      0.85,
+      0.3
      ],
      "kind": "cart"
     }
@@ -2520,6 +2646,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2534,6 +2661,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -2557,6 +2685,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -2576,6 +2705,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -2584,6 +2714,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -2595,10 +2726,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "workbench"
        }
       ]
@@ -2616,12 +2749,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.5,
        "prop": "lava_vent"
       }
      ]
     }
    ],
-   "doc": "Where the forgefolk tipped their slag: heaps of it, some still warm, a cart on rails, and whatever they threw out with it."
+   "doc": "Where the forgefolk tipped their slag: glassy heaps against the walls, rails and a cart to bring more."
   },
   {
    "id": "lava_vent_chamber",
@@ -2637,16 +2771,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     6.0,
-     10.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -2674,29 +2808,37 @@
     {
      "at": [
       0.08,
-      0.08
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "lava_vent"
     },
     {
      "at": [
-      0.92,
+      1.0,
       0.65
      ],
+     "anchor": "wall:e",
+     "min_side": 11.5,
      "prop": "lava_vent"
     },
     {
      "at": [
-      0.08,
+      0.0,
       0.7
      ],
+     "anchor": "wall:w",
+     "min_side": 11.5,
      "prop": "lava_vent"
     },
     {
      "at": [
       0.94,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "basalt_column"
     },
     {
@@ -2707,6 +2849,20 @@
      "facing": "n",
      "anchor": "wall:s",
      "prop": "ash_drift"
+    },
+    {
+     "at": [
+      0.25,
+      0.3
+     ],
+     "prop": "lava_crust"
+    },
+    {
+     "at": [
+      0.75,
+      0.65
+     ],
+     "prop": "lava_crust"
     }
    ],
    "lights": [
@@ -2814,6 +2970,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -2828,6 +2985,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -2851,6 +3009,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -2870,6 +3029,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -2878,6 +3038,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -2889,10 +3050,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -2918,7 +3081,7 @@
      ]
     }
    ],
-   "doc": "A chamber of vents that breathe fire in turn: learn the rhythm or cross it burning."
+   "doc": "A chamber where the floor breathes fire: vents round the walls (cracked crust where they have not yet opened), the air shimmering."
   },
   {
    "id": "lava_ash_pocket",
@@ -3406,16 +3569,16 @@
    "fight": true,
    "size": {
     "w": [
-     13,
-     17
+     9,
+     12
     ],
     "d": [
-     14,
-     18
+     9,
+     12
     ],
     "h": [
-     7.0,
-     10.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -3443,20 +3606,32 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "prop": "shrine_niche"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 11.0,
      "prop": "lava_slag_idol"
     },
     {
      "at": [
-      0.3,
-      0.06
+      0.2,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "fire_bowl"
     },
     {
      "at": [
-      0.7,
-      0.06
+      0.8,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "fire_bowl"
     },
     {
@@ -3468,32 +3643,36 @@
     },
     {
      "at": [
-      0.06,
+      0.0,
       0.4
      ],
+     "facing": "e",
+     "anchor": "wall:w",
      "prop": "anvil"
     },
     {
      "at": [
-      0.94,
+      1.0,
       0.4
      ],
+     "facing": "w",
+     "anchor": "wall:e",
      "prop": "anvil"
     }
    ],
    "lights": [
     {
      "at": [
-      0.3,
-      0.06
+      0.2,
+      0.05
      ],
      "kind": "fire_bowl",
      "h": 1.0
     },
     {
      "at": [
-      0.7,
-      0.06
+      0.8,
+      0.05
      ],
      "kind": "fire_bowl",
      "h": 1.0
@@ -3514,14 +3693,14 @@
    "cover": [
     {
      "at": [
-      0.06,
+      0.04,
       0.4
      ],
      "kind": "low"
     },
     {
      "at": [
-      0.94,
+      0.96,
       0.4
      ],
      "kind": "low"
@@ -3556,7 +3735,7 @@
     },
     {
      "at": [
-      0.06,
+      0.08,
       0.48
      ],
      "kind": "anvil"
@@ -3584,6 +3763,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3598,6 +3778,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -3621,6 +3802,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -3640,6 +3822,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "altar"
        }
       ]
@@ -3648,6 +3831,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -3659,10 +3843,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -3680,12 +3866,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "A god poured from slag, two fire bowls at its feet, an anvil each side for oaths: the forge key hangs from its hand."
+   "doc": "The forgefolk's shrine to the fire under the mountain: a niche (an idol of fused slag in it where the rock is wide), fire bowls, two anvils where vows were struck. The key to the sluice hangs from the idol."
   },
   {
    "id": "lava_stone_sluice",
@@ -3701,16 +3888,16 @@
    "fight": true,
    "size": {
     "w": [
-     14,
-     18
+     9,
+     12
     ],
     "d": [
-     13,
-     16
+     9,
+     12
     ],
     "h": [
-     7.0,
-     10.0
+     3.5,
+     6.0
     ]
    },
    "mirror": true,
@@ -3737,6 +3924,7 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 10.5,
      "prop": "lava_channel"
     },
     {
@@ -3755,13 +3943,16 @@
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "winch"
     },
     {
      "at": [
-      0.06,
+      0.0,
       0.55
      ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "counterweight"
     },
     {
@@ -3852,6 +4043,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -3866,6 +4058,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -3889,6 +4082,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -3908,6 +4102,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -3916,6 +4111,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -3927,10 +4123,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -3948,12 +4146,13 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
     }
    ],
-   "doc": "A stone gate on chains over a magma channel: drop it and the flow turns, and the fire-bridge below cools enough to cross."
+   "doc": "A stone gate in a magma channel, raised and dropped by a lever and a counterweight: shut it and the flow turns aside."
   },
   {
    "id": "lava_caldera",
@@ -3969,16 +4168,16 @@
    "fight": true,
    "size": {
     "w": [
-     28,
-     36
+     13,
+     17
     ],
     "d": [
-     28,
-     36
+     13,
+     18
     ],
     "h": [
-     14.0,
-     24.0
+     5.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -3993,7 +4192,7 @@
     },
     {
      "side": "e",
-     "at": 0.85,
+     "at": 0.7,
      "w": 2.2,
      "optional": true
     }
@@ -4001,53 +4200,80 @@
    "props": [
     {
      "at": [
+      0.35,
+      0.12
+     ],
+     "prop": "lava_crust"
+    },
+    {
+     "at": [
+      0.65,
+      0.12
+     ],
+     "prop": "lava_crust"
+    },
+    {
+     "at": [
       0.5,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 16.0,
      "prop": "lava_lake"
     },
     {
      "at": [
-      0.04,
+      0.0,
       0.3
      ],
+     "anchor": "wall:w",
+     "min_side": 14.5,
      "prop": "basalt_column"
     },
     {
      "at": [
-      0.96,
+      1.0,
       0.3
      ],
+     "anchor": "wall:e",
+     "min_side": 14.5,
      "prop": "basalt_column"
     },
     {
      "at": [
       0.06,
-      0.94
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 15.5,
      "prop": "lava_vent"
     },
     {
      "at": [
       0.94,
-      0.94
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 15.5,
      "prop": "lava_vent"
     },
     {
      "at": [
       0.06,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
      "prop": "obsidian_spire"
     },
     {
      "at": [
       0.94,
-      0.06
+      0.0
      ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
      "prop": "obsidian_spire"
     }
    ],
@@ -4055,7 +4281,7 @@
     {
      "at": [
       0.5,
-      0.2
+      0.08
      ],
      "kind": "magma",
      "h": 0.0
@@ -4123,7 +4349,7 @@
     {
      "at": [
       0.5,
-      0.15
+      0.1
      ],
      "kind": "out_of_magma"
     }
@@ -4166,6 +4392,7 @@
       },
       {
        "at": "wall",
+       "min_side": 15.0,
        "prop": "rubble"
       }
      ]
@@ -4180,6 +4407,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 14.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -4203,6 +4431,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 15.5,
         "prop": "lava_vent"
        }
       ],
@@ -4222,6 +4451,7 @@
        },
        {
         "at": "wall",
+        "min_side": 14.5,
         "prop": "altar"
        }
       ]
@@ -4230,6 +4460,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 15.0,
         "prop": "egg_clutch"
        }
       ],
@@ -4241,10 +4472,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 14.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 14.5,
         "prop": "campfire"
        }
       ]
@@ -4263,21 +4496,21 @@
       {
        "at": [
         0.4,
-        0.15
+        0.3
        ],
        "prop": "lava_crust"
       },
       {
        "at": [
         0.6,
-        0.2
+        0.35
        ],
        "prop": "lava_crust"
       }
      ]
     }
    ],
-   "doc": "The caldera: the living magma under the far wall where the wyrm comes up, a ring of basalt to fight on, vents at its back."
+   "doc": "The caldera at the bottom of everything: crusted magma under the far wall (the living magma there when the caldera is wide), a rim of black rock wide enough to fight the thing that rises from it."
   },
   {
    "id": "lava_glass_cave",
@@ -4547,16 +4780,16 @@
    "fight": false,
    "size": {
     "w": [
-     10,
-     14
+     9,
+     12
     ],
     "d": [
-     12,
-     16
+     9,
+     14
     ],
     "h": [
-     8.0,
-     12.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -4603,9 +4836,10 @@
     },
     {
      "at": [
-      0.95,
+      1.0,
       0.9
      ],
+     "anchor": "wall:e",
      "prop": "fire_bowl"
     }
    ],
@@ -4789,7 +5023,7 @@
      ]
     }
    ],
-   "doc": "Steps cut down a basalt cliff from one ledge tier to the next, the magma glowing up from the open side."
+   "doc": "Steps cut down a basalt wall from one ledge to the next, the magma glowing in the drop beside them."
   },
   {
    "id": "lava_fall",
@@ -4805,16 +5039,16 @@
    "fight": true,
    "size": {
     "w": [
-     24,
-     32
+     9,
+     14
     ],
     "d": [
-     22,
-     30
+     9,
+     14
     ],
     "h": [
-     16.0,
-     24.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -4824,7 +5058,7 @@
     {
      "side": "s",
      "at": 0.5,
-     "w": 3.5,
+     "w": 3.0,
      "main": true
     },
     {
@@ -4851,38 +5085,54 @@
     {
      "at": [
       0.5,
+      0.17
+     ],
+     "prop": "lava_crust"
+    },
+    {
+     "at": [
+      0.5,
       0.0
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 12.0,
      "prop": "lava_lake"
     },
     {
      "at": [
-      0.1,
-      0.12
+      0.0,
+      0.1
      ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
      "prop": "basalt_column"
     },
     {
      "at": [
-      0.9,
-      0.12
+      1.0,
+      0.1
      ],
+     "anchor": "wall:e",
+     "min_side": 12.0,
      "prop": "basalt_column"
     },
     {
      "at": [
-      0.04,
-      0.6
+      0.0,
+      0.5
      ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "obsidian_spire"
     },
     {
      "at": [
-      0.96,
-      0.6
+      1.0,
+      0.5
      ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
      "prop": "obsidian_spire"
     }
    ],
@@ -4893,7 +5143,7 @@
       0.05
      ],
      "kind": "lava_fall",
-     "h": 10.0
+     "h": 4.0
     }
    ],
    "sight": [
@@ -4911,15 +5161,15 @@
    "cover": [
     {
      "at": [
-      0.1,
-      0.12
+      0.06,
+      0.1
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.9,
-      0.12
+      0.94,
+      0.1
      ],
      "kind": "high"
     }
@@ -4950,8 +5200,8 @@
    "loot": [
     {
      "at": [
-      0.1,
-      0.22
+      0.12,
+      0.25
      ],
      "kind": "column_foot"
     }
@@ -4978,6 +5228,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -4992,6 +5243,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -5015,6 +5267,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -5034,6 +5287,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -5042,6 +5296,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -5053,10 +5308,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.5,
         "prop": "campfire"
        }
       ]
@@ -5082,7 +5339,7 @@
      ]
     }
    ],
-   "doc": "Molten rock pouring out of a crack high in the wall into a glowing pool: the whole hall lit orange, the air too hot to breathe near it."
+   "doc": "Lava pouring out of a crack high in the far wall into a glowing pool under it: the heat stops you at the door, and the light is the brightest in the depths."
   },
   {
    "id": "lava_ancient_forge",
@@ -5099,16 +5356,16 @@
    "fight": true,
    "size": {
     "w": [
-     22,
-     28
+     9,
+     14
     ],
     "d": [
-     20,
-     26
+     9,
+     14
     ],
     "h": [
-     9.0,
-     14.0
+     4.0,
+     6.0
     ]
    },
    "mirror": true,
@@ -5140,56 +5397,68 @@
      ],
      "facing": "s",
      "anchor": "wall:n",
+     "min_side": 11.5,
      "prop": "forge"
     },
     {
      "at": [
-      0.2,
-      0.0
+      0.0,
+      0.7
      ],
-     "facing": "s",
-     "anchor": "wall:n",
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 10.5,
      "prop": "lava_channel"
     },
     {
      "at": [
-      0.7,
-      0.04
+      0.78,
+      0.0
      ],
+     "anchor": "wall:n",
      "prop": "bellows"
     },
     {
      "at": [
-      0.5,
-      0.18
+      0.22,
+      0.0
      ],
+     "facing": "s",
+     "anchor": "wall:n",
      "prop": "anvil"
     },
     {
      "at": [
-      0.05,
-      0.75
+      0.1,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
      "at": [
-      0.95,
-      0.75
+      0.9,
+      1.0
      ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
      "prop": "statue"
     },
     {
      "at": [
-      0.85,
-      0.02
+      1.0,
+      0.1
      ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "quench_trough"
     },
     {
      "at": [
       0.0,
-      0.2
+      0.15
      ],
      "facing": "e",
      "anchor": "wall:w",
@@ -5198,10 +5467,11 @@
     {
      "at": [
       1.0,
-      0.2
+      0.65
      ],
      "facing": "w",
      "anchor": "wall:e",
+     "min_side": 10.0,
      "prop": "tool_rack"
     }
    ],
@@ -5216,8 +5486,8 @@
     },
     {
      "at": [
-      0.2,
-      0.04
+      0.04,
+      0.7
      ],
      "kind": "magma_channel",
      "h": 0.0
@@ -5238,22 +5508,22 @@
    "cover": [
     {
      "at": [
-      0.05,
-      0.75
+      0.1,
+      0.94
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.95,
-      0.75
+      0.9,
+      0.94
      ],
      "kind": "high"
     },
     {
      "at": [
-      0.5,
-      0.18
+      0.22,
+      0.05
      ],
      "kind": "low"
     }
@@ -5284,15 +5554,15 @@
    "loot": [
     {
      "at": [
-      0.5,
-      0.24
+      0.22,
+      0.12
      ],
      "kind": "anvil"
     },
     {
      "at": [
       0.08,
-      0.2
+      0.15
      ],
      "kind": "rack"
     }
@@ -5319,6 +5589,7 @@
       },
       {
        "at": "wall",
+       "min_side": 11.0,
        "prop": "rubble"
       }
      ]
@@ -5333,6 +5604,7 @@
      "add": [
       {
        "at": "wall",
+       "min_side": 10.5,
        "prop": "obsidian_spire"
       }
      ]
@@ -5356,6 +5628,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.5,
         "prop": "lava_vent"
        }
       ],
@@ -5374,6 +5647,7 @@
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "fire_bowl"
        }
       ]
@@ -5382,6 +5656,7 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 11.0,
         "prop": "egg_clutch"
        }
       ],
@@ -5393,10 +5668,12 @@
       "add": [
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "sack_pile"
        },
        {
         "at": "wall",
+        "min_side": 10.0,
         "prop": "workbench"
        }
       ],
@@ -5417,15 +5694,17 @@
      "add": [
       {
        "at": [
-        0.3,
-        0.12
+        0.32,
+        0.0
        ],
+       "facing": "s",
+       "anchor": "wall:n",
        "prop": "anvil"
       }
      ]
     }
    ],
-   "doc": "The forgefolk's great forge, fed by a magma channel instead of coal: an anvil before it, statues of the smith-lords watching."
+   "doc": "The forgefolk's great forge, still hot from the magma channel that feeds it: bellows, anvils, racks of tools and arms, their smith-heroes in stone by the door."
   },
   {
    "id": "lava_quench_cistern",
@@ -5442,12 +5721,12 @@
    "fight": false,
    "size": {
     "w": [
-     10,
-     13
+     9,
+     12
     ],
     "d": [
-     10,
-     13
+     9,
+     12
     ],
     "h": [
      4.0,

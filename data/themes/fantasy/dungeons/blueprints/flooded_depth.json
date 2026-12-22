@@ -2192,7 +2192,7 @@
       },
       {
        "at": "wall",
-       "min_side": 9.25,
+       "min_side": 9.5,
        "prop": "chest"
       }
      ]
@@ -5188,7 +5188,7 @@
      "add": [
       {
        "at": "wall",
-       "min_side": 9.25,
+       "min_side": 9.5,
        "prop": "collapsed_beam"
       }
      ]

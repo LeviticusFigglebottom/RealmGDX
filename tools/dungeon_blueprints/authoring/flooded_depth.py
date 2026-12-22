@@ -342,7 +342,8 @@ def fit_wall_adds(doc):
             rec = vocab[p.get("prop", p.get("id"))]
             if p.get("at") != "wall" or "min_side" in p or not p.get("blocks", rec["blocks"]):
                 continue
-            side = math.ceil((clear + 2.0 * float(rec["size"][1])) * 4.0 - 1e-6) / 4.0
+            depth = math.ceil(float(rec["size"][1]) * 4.0 - 1e-6) / 4.0   # on the validator's 0.25 m grid
+            side = clear + 2.0 * depth
             if side > min(bp["size"]["w"][0], bp["size"]["d"][0]):
                 p["min_side"] = side
     return doc
