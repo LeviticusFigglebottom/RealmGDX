@@ -1,0 +1,6218 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "spire",
+ "programme": {
+  "built_for": "a mage's tower, raised for study, experiment and power",
+  "rooms": [
+   {
+    "purpose": "vestibule",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "guard_room",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "stair_well",
+    "count": [
+     1,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "hall"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "spiral_up",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "spiral_down",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "closet",
+    "count": [
+     0,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "pantry",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "library",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "laboratory",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "specimen_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "apprentice_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key"
+    ]
+   },
+   {
+    "purpose": "summoning_room",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "bedchamber",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "observatory",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "orrery",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "orrery_hall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "ritual_circle",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "arcane_cache",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward"
+    ]
+   },
+   {
+    "purpose": "hidden_study",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "sanctum",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "guard_room",
+    "vestibule"
+   ],
+   [
+    "pantry",
+    "guard_room"
+   ],
+   [
+    "laboratory",
+    "specimen_room"
+   ],
+   [
+    "apprentice_room",
+    "laboratory"
+   ],
+   [
+    "hidden_study",
+    "library"
+   ],
+   [
+    "observatory",
+    "orrery"
+   ],
+   [
+    "orrery_hall",
+    "observatory"
+   ],
+   [
+    "closet",
+    "bedchamber"
+   ],
+   [
+    "bedchamber",
+    "sanctum"
+   ],
+   [
+    "arcane_cache",
+    "sanctum"
+   ],
+   [
+    "summoning_room",
+    "ritual_circle"
+   ]
+  ],
+  "far": [
+   [
+    "library",
+    "laboratory"
+   ],
+   [
+    "vestibule",
+    "sanctum"
+   ],
+   [
+    "summoning_room",
+    "bedchamber"
+   ],
+   [
+    "library",
+    "summoning_room"
+   ],
+   [
+    "apprentice_room",
+    "arcane_cache"
+   ]
+  ],
+  "reuse": {
+   "cult": {
+    "summoning_room": "rite_room",
+    "ritual_circle": "great_rite",
+    "sanctum": "altar_of_the_rite",
+    "library": "forbidden_stacks"
+   },
+   "constructs": {
+    "laboratory": "assembly_room",
+    "orrery": "wound_engine",
+    "vestibule": "guardian_post",
+    "specimen_room": "parts_store",
+    "sanctum": "masters_guard"
+   },
+   "restless_dead": {
+    "bedchamber": "masters_tomb",
+    "apprentice_room": "haunted_dormitory",
+    "library": "ghost_reading_room",
+    "specimen_room": "risen_specimens"
+   }
+  }
+ },
+ "props": {
+  "orrery_machine": {
+   "size": [
+    2.6,
+    2.6,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true,
+   "doc": "a brass orrery of rings and spheres on a geared drum; turning it works the spire's wards"
+  },
+  "star_telescope": {
+   "size": [
+    1.0,
+    2.4,
+    2.6
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a long brass telescope on a geared mount, aimed through a slot in the dome"
+  },
+  "spiral_stair": {
+   "size": [
+    2.6,
+    2.6,
+    4.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false,
+   "doc": "a stone newel stair winding up (or down) through the floor; entered from its open side"
+  },
+  "wizard_wardrobe": {
+   "size": [
+    1.8,
+    0.7,
+    2.3
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false,
+   "doc": "a tall carved wardrobe of robes"
+  },
+  "construct_frame": {
+   "size": [
+    1.2,
+    1.2,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false,
+   "doc": "a dormant construct standing in its frame, or an unfinished one"
+  },
+  "alembic_bench": {
+   "size": [
+    2.2,
+    0.9,
+    1.6
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": true,
+   "climb": false,
+   "doc": "a bench of glass stills and burners, faintly bubbling"
+  },
+  "glyph_ward": {
+   "size": [
+    3.0,
+    3.0,
+    0.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": true,
+   "climb": false,
+   "doc": "a ward of glyphs inlaid in the floor"
+  }
+ },
+ "blueprints": [
+  {
+   "id": "spire_vestibule",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "vestibule"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      0.7,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "armour_stand"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      0.08,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.92,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "prop": "glyph_ward"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "tapestry"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.08,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.92,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "ward_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.04
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.7,
+      0.04
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.25
+    ],
+    [
+     0.8,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.08
+     ],
+     "kind": "behind_armour"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.07,
+      0.3
+     ],
+     "kind": "under_bench"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "ward_glyphs"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "kind": "mirror"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": [
+         0.17,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": [
+         0.83,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_guardians",
+     "weight": 3
+    },
+    {
+     "id": "bare",
+     "weight": 1,
+     "remove": [
+      "armour_stand",
+      "tapestry"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "crate"
+      }
+     ]
+    }
+   ],
+   "doc": "The tower door's vestibule: two suits of armour by the inner door, a bench and a mirror, a ward ring in the floor that knows who comes in."
+  },
+  {
+   "id": "spire_guard_room",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "guard_room"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.17,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "table"
+    },
+    {
+     "at": [
+      0.17,
+      0.14
+     ],
+     "prop": "chair"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "weapon_rack"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "anchor": "wall:w",
+     "prop": "bunk"
+    },
+    {
+     "at": [
+      0.85,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "chest"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.85,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.17,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.3,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.6
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.1
+     ],
+     "kind": "chest"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.17,
+      0.05
+     ],
+     "kind": "watch_log"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_bunks",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.7
+       ],
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "bunk"
+      }
+     ]
+    }
+   ],
+   "doc": "The guard room at the tower's foot: a table and a watch log, a rack of weapons, a bunk for the night man."
+  },
+  {
+   "id": "spire_stair_well",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "stair_well"
+   ],
+   "roles": [
+    "hall"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.15,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.7,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.7,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "tapestry"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "facing": "s",
+     "repeat": {
+      "along": "u",
+      "n": [
+       3,
+       3
+      ],
+      "span": 0.6
+     },
+     "min_side": 11.0,
+     "prop": "walkway_rail"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.1,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.9,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "well_glow_below",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.5,
+      0.45
+     ],
+     [
+      0.5,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.6
+    ],
+    [
+     0.8,
+     0.6
+    ],
+    [
+     0.5,
+     0.25
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.6
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.9
+     ],
+     "kind": "landing"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "rail_marks"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "statue_plinth"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "railed",
+     "weight": 3
+    },
+    {
+     "id": "broken_rail",
+     "weight": 1,
+     "remove": [
+      "walkway_rail"
+     ],
+     "add": [
+      {
+       "at": [
+        0.66,
+        0.1
+       ],
+       "facing": "s",
+       "repeat": {
+        "along": "u",
+        "n": [
+         2,
+         2
+        ],
+        "span": 0.3
+       },
+       "min_side": 11.0,
+       "prop": "walkway_rail"
+      }
+     ]
+    }
+   ],
+   "doc": "The stair well: the open well of the tower in the middle of the floor, the stair hugging the wall; where it is wide a rail along the far gallery, and you look down storeys."
+  },
+  {
+   "id": "spire_library",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "library"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.0,
+      0.25
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      1.0,
+      0.82
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "scroll_rack"
+    },
+    {
+     "at": [
+      0.35,
+      0.02
+     ],
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.5,
+      0.18
+     ],
+     "prop": "candles"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "min_side": 11.0,
+     "prop": "lectern"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.18
+     ],
+     "kind": "candles",
+     "h": 1.2
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "floating_light",
+     "h": 3.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.25,
+     0.6
+    ],
+    [
+     0.75,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.08,
+      0.08
+     ],
+     "kind": "behind_bookcase"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "lectern_book"
+    },
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "shelf"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.06,
+      0.75
+     ],
+     "kind": "misshelved_book"
+    },
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "kind": "open_book"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": [
+        0.12,
+        0.9
+       ],
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.12,
+         0.9
+        ],
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.12,
+         0.9
+        ],
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.6
+        ],
+        "prop": "candles"
+       }
+      ],
+      "remove": []
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "lined",
+     "weight": 3
+    },
+    {
+     "id": "reading_table",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.75,
+        1.0
+       ],
+       "facing": "n",
+       "anchor": "wall:s",
+       "min_side": 10.5,
+       "prop": "table"
+      }
+     ],
+     "remove": []
+    },
+    {
+     "id": "toppled",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.3,
+        0.12
+       ],
+       "min_side": 12.0,
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "The library: books on every wall to the ceiling, a ladder, a lectern with the last book read still open; the floor kept for pacing."
+  },
+  {
+   "id": "spire_laboratory",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "laboratory"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.18,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "alembic_bench"
+    },
+    {
+     "at": [
+      0.82,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "alembic_bench"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "jar_shelf"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "prop": "cauldron"
+    },
+    {
+     "at": [
+      0.0,
+      0.32
+     ],
+     "anchor": "wall:w",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "workbench"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.18,
+      0.04
+     ],
+     "kind": "burners",
+     "h": 1.2
+    },
+    {
+     "at": [
+      0.82,
+      0.04
+     ],
+     "kind": "burners",
+     "h": 1.2
+    },
+    {
+     "at": [
+      0.04,
+      0.32
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.05,
+      0.2
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.75,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "behind_cauldron"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "jars"
+    },
+    {
+     "at": [
+      0.18,
+      0.08
+     ],
+     "kind": "reagents"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.82,
+      0.04
+     ],
+     "kind": "notes"
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "kind": "stain"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "jar_shelf",
+      "shelf"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": [
+         0.25,
+         1.0
+        ],
+        "anchor": "wall:s",
+        "min_side": 10.5,
+        "prop": "anvil"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_stills",
+     "weight": 3
+    },
+    {
+     "id": "exploded",
+     "weight": 1,
+     "remove": [
+      "alembic_bench"
+     ],
+     "add": [
+      {
+       "at": [
+        0.18,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": [
+        0.82,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "prop": "alembic_bench"
+      }
+     ]
+    }
+   ],
+   "doc": "The laboratory: glass stills on the far wall, a cauldron over a brazier in one corner, jars of reagents between, a drain in the floor for the spills."
+  },
+  {
+   "id": "spire_observatory",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "observatory"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.14,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "prop": "star_telescope"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "scroll_rack"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.8,
+      0.14
+     ],
+     "prop": "chair"
+    },
+    {
+     "at": [
+      0.3,
+      0.12
+     ],
+     "prop": "candles"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "map_table"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.14,
+      0.05
+     ],
+     "kind": "starlight_slot",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.3,
+      0.12
+     ],
+     "kind": "candles",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.14,
+      0.2
+     ],
+     [
+      0.14,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.14,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.8,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "behind_telescope"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "kind": "star_charts"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.06,
+      0.3
+     ],
+     "kind": "chart"
+    },
+    {
+     "at": [
+      0.14,
+      0.0
+     ],
+     "kind": "dome_slot"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.1,
+     "remove": [
+      "candles",
+      "scroll_rack"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "two_scopes",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "facing": "e",
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "star_telescope"
+      }
+     ]
+    },
+    {
+     "id": "astrolabe",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.25
+       ],
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "plinth"
+      }
+     ]
+    }
+   ],
+   "doc": "The observatory high in the spire: a telescope through the dome's slot, star charts on the table, the master's desk of reckonings."
+  },
+  {
+   "id": "spire_summoning_room",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "summoning_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "prop": "ritual_circle"
+    },
+    {
+     "at": [
+      0.06,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.94,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.06,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.94,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.5,
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.3,
+      0.9
+     ],
+     "min_side": 10.5,
+     "prop": "lectern"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
+     "prop": "cage"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.06,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.94,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "kind": "circle_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.45
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.25,
+     0.45
+    ],
+    [
+     0.75,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.25
+     ],
+     "kind": "behind_cage"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.86
+     ],
+     "kind": "grimoire"
+    },
+    {
+     "at": [
+      0.94,
+      0.45
+     ],
+     "kind": "shelf"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.45
+     ],
+     "kind": "broken_circle"
+    },
+    {
+     "at": [
+      0.3,
+      0.9
+     ],
+     "kind": "grimoire"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       },
+       {
+        "at": [
+         0.5,
+         0.25
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "one_circle",
+     "weight": 3
+    },
+    {
+     "id": "warded",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.45
+       ],
+       "prop": "glyph_ward"
+      },
+      {
+       "at": [
+        0.5,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "prop": "mirror_stand"
+      }
+     ]
+    }
+   ],
+   "doc": "The summoning room: a circle in the floor between braziers, a cage for what came through where there is room, the grimoire on its lectern facing the circle."
+  },
+  {
+   "id": "spire_bedchamber",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "bedchamber"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.12
+     ],
+     "anchor": "wall:w",
+     "prop": "bed"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "wizard_wardrobe"
+    },
+    {
+     "at": [
+      0.3,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "tapestry"
+    },
+    {
+     "at": [
+      0.55,
+      0.05
+     ],
+     "prop": "candles"
+    },
+    {
+     "at": [
+      1.0,
+      0.65
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "desk"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.55,
+      0.05
+     ],
+     "kind": "candles",
+     "h": 0.8
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.12
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.25,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "behind_wardrobe"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.06
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.94,
+      0.65
+     ],
+     "kind": "desk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.94,
+      0.65
+     ],
+     "kind": "letters"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "kind": "mirror"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.15,
+         0.12
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "candles"
+       }
+      ],
+      "remove": []
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "canopied",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.15,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "prop": "tapestry"
+      },
+      {
+       "at": [
+        1.0,
+        0.25
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "min_side": 10.5,
+       "prop": "bath"
+      }
+     ]
+    }
+   ],
+   "doc": "The master's bedchamber: the bed in the far corner, a wardrobe of robes, a desk of letters, a mirror that should not be looked into."
+  },
+  {
+   "id": "spire_specimen_room",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "specimen_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.35
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "jar_shelf"
+    },
+    {
+     "at": [
+      0.0,
+      0.65
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "jar_shelf"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.5,
+      0.25
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.3,
+      0.1
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.1,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      0.9,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "cage"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "embalming_slab"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.1,
+      0.08
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.3,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "behind_cage"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.06,
+      0.5
+     ],
+     "kind": "jar"
+    },
+    {
+     "at": [
+      0.92,
+      0.75
+     ],
+     "kind": "slab"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.06,
+      0.65
+     ],
+     "kind": "labels"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "caged",
+     "weight": 3
+    },
+    {
+     "id": "broken_out",
+     "weight": 1,
+     "remove": [
+      "cage"
+     ],
+     "add": [
+      {
+       "at": [
+        0.1,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 10.5,
+       "prop": "cage"
+      },
+      {
+       "at": [
+        0.9,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The specimen room: cages in the far corners, jars of things in fluid, a dissecting slab; one cage is bent open."
+  },
+  {
+   "id": "spire_closet",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "closet",
+    "pantry"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     5,
+     7
+    ],
+    "d": [
+     5,
+     7
+    ],
+    "h": [
+     3.5,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      0.9,
+      0.5
+     ],
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.25,
+      0.06
+     ],
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.25,
+      0.06
+     ],
+     "kind": "candles",
+     "h": 1.5
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.08,
+      0.5
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.75
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.85,
+      0.15
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "shelf"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "kind": "wall"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.4
+        ],
+        "prop": "candles"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "store",
+     "weight": 3
+    },
+    {
+     "id": "robes",
+     "weight": 1,
+     "remove": [
+      "barrel"
+     ],
+     "add": [
+      {
+       "at": [
+        1.0,
+        0.5
+       ],
+       "facing": "w",
+       "anchor": "wall:e",
+       "prop": "wizard_wardrobe"
+      }
+     ]
+    }
+   ],
+   "doc": "A closet or pantry off the stair: a shelf, a crate, a cask."
+  },
+  {
+   "id": "spire_arcane_cache",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "arcane_cache"
+   ],
+   "roles": [
+    "reward"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     11
+    ],
+    "d": [
+     8,
+     11
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.3,
+      0.3
+     ],
+     "prop": "plinth"
+    },
+    {
+     "at": [
+      0.7,
+      0.3
+     ],
+     "prop": "plinth"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "prop": "glyph_ward"
+    },
+    {
+     "at": [
+      0.92,
+      0.1
+     ],
+     "prop": "crystal_cluster"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.92,
+      0.1
+     ],
+     "kind": "crystal",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "kind": "ward_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.3
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.7,
+      0.3
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.3
+     ],
+     "kind": "focus"
+    },
+    {
+     "at": [
+      0.7,
+      0.3
+     ],
+     "kind": "wand"
+    },
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "strongbox"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.6
+     ],
+     "kind": "ward"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_plinths",
+     "weight": 3
+    },
+    {
+     "id": "scattered",
+     "weight": 1,
+     "remove": [
+      "plinth"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.25
+       ],
+       "prop": "loot_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "The master's cache: his foci on plinths behind a ward, a strongbox, a growth of crystal fed by what is stored here."
+  },
+  {
+   "id": "spire_hidden_study",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "hidden_study"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     6,
+     8
+    ],
+    "d": [
+     6,
+     8
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.5,
+      0.2
+     ],
+     "prop": "chair"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.8,
+      0.08
+     ],
+     "kind": "candles",
+     "h": 0.9
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.85
+     ],
+     "kind": "behind_door"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "desk"
+    },
+    {
+     "at": [
+      0.9,
+      0.5
+     ],
+     "kind": "strongbox"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "true_journal"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plain",
+     "weight": 3
+    },
+    {
+     "id": "scrying",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.9,
+        0.1
+       ],
+       "prop": "mirror_stand"
+      }
+     ]
+    }
+   ],
+   "doc": "A study hidden behind a bookcase: the desk where the master wrote what he told no one, a strongbox, the true journal."
+  },
+  {
+   "id": "spire_apprentice_room",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "apprentice_room"
+   ],
+   "roles": [
+    "key"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.14
+     ],
+     "anchor": "wall:w",
+     "prop": "cot"
+    },
+    {
+     "at": [
+      0.0,
+      0.86
+     ],
+     "anchor": "wall:w",
+     "prop": "cot"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.335,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.55,
+      0.08
+     ],
+     "prop": "candles"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "target_butt"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "bookcase"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.55,
+      0.08
+     ],
+     "kind": "candles",
+     "h": 0.9
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.335,
+      0.04
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.7,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.335,
+      0.08
+     ],
+     "kind": "key_chest"
+    },
+    {
+     "at": [
+      0.2,
+      0.08
+     ],
+     "kind": "desk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.8,
+      0.04
+     ],
+     "kind": "lesson_notes"
+    },
+    {
+     "at": [
+      0.94,
+      0.8
+     ],
+     "kind": "scorched_target"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "two_apprentices",
+     "weight": 3
+    },
+    {
+     "id": "three",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.5
+       ],
+       "anchor": "wall:w",
+       "min_side": 11.0,
+       "prop": "cot"
+      }
+     ]
+    }
+   ],
+   "doc": "The apprentices' room: cots, two desks of lesson notes, a scorched practice target; the eldest kept the key to the upper stair."
+  },
+  {
+   "id": "spire_orrery",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "orrery"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.2,
+      0.05
+     ],
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.8,
+      0.05
+     ],
+     "prop": "lever"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "desk"
+    },
+    {
+     "at": [
+      0.3,
+      0.2
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "orrery_machine"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 11.0,
+     "prop": "winding_drum"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.12,
+      0.15
+     ],
+     "kind": "orrery_lamps",
+     "h": 3.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.45
+    ],
+    [
+     0.7,
+     0.45
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.06
+     ],
+     "kind": "behind_drum"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.92,
+      0.75
+     ],
+     "kind": "desk"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "star_positions"
+    },
+    {
+     "at": [
+      0.92,
+      0.75
+     ],
+     "kind": "settings_note"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "glyph_ward"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "brass",
+     "weight": 3
+    },
+    {
+     "id": "jammed",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.12,
+        0.6
+       ],
+       "facing": "e",
+       "min_side": 12.0,
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "The orrery room: the star positions cut on the far wall and the levers that set them; where the room is wide a brass orrery geared to the spire's wards in the corner. Set the planets right and a seal opens."
+  },
+  {
+   "id": "spire_orrery_hall",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "orrery_hall"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.2
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "glyph_ward"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.5,
+      0.36
+     ],
+     "prop": "lever"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.0,
+      0.7
+     ],
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "star_telescope"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "orrery_machine"
+    },
+    {
+     "at": [
+      0.965,
+      0.035
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.035,
+      0.965
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.965,
+      0.965
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.12,
+      0.1
+     ],
+     "kind": "orrery_lamps",
+     "h": 4.0
+    },
+    {
+     "at": [
+      0.04,
+      0.3
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.04,
+      0.7
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.6
+     ],
+     [
+      1.0,
+      0.6
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.1
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.035,
+      0.965
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.25
+    ],
+    [
+     0.8,
+     0.25
+    ],
+    [
+     0.5,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.25,
+      0.08
+     ],
+     "kind": "behind_orrery"
+    },
+    {
+     "at": [
+      0.06,
+      0.92
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.94,
+      0.2
+     ],
+     "kind": "shelf"
+    },
+    {
+     "at": [
+      0.12,
+      0.25
+     ],
+     "kind": "orrery_base"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "missing_planet"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "great_orrery",
+     "weight": 3
+    },
+    {
+     "id": "fallen_sphere",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.83,
+        0.83
+       ],
+       "min_side": 12.0,
+       "prop": "boulder"
+      }
+     ]
+    }
+   ],
+   "doc": "The orrery hall: a ring of glyphs in the floor under the turning heavens, the great orrery in its corner and the telescope along the far wall as the hall grows; the floor is wide and open."
+  },
+  {
+   "id": "spire_ritual_circle",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "ritual_circle"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "ritual_circle"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "glyph_ward"
+    },
+    {
+     "at": [
+      0.2,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.8,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      1.0,
+      0.7
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "brazier"
+    },
+    {
+     "at": [
+      0.3,
+      0.9
+     ],
+     "min_side": 10.5,
+     "prop": "lectern"
+    },
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.12
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.12,
+      0.88
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    },
+    {
+     "at": [
+      0.88,
+      0.88
+     ],
+     "min_side": 12.0,
+     "prop": "pillar"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.2,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.8,
+      0.04
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.04,
+      0.5
+     ],
+     "kind": "brazier",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "circle_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.88,
+      0.88
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.25,
+     0.3
+    ],
+    [
+     0.75,
+     0.3
+    ],
+    [
+     0.5,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "behind_pillar"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.3,
+      0.86
+     ],
+     "kind": "grimoire"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "circle_flaw"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "mirror"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       },
+       {
+        "at": [
+         0.4,
+         0.4
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": [
+         0.6,
+         0.6
+        ],
+        "prop": "candles"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "great_circle",
+     "weight": 3
+    },
+    {
+     "id": "broken_circle",
+     "weight": 1,
+     "remove": [
+      "glyph_ward"
+     ],
+     "add": [
+      {
+       "at": [
+        0.7,
+        0.9
+       ],
+       "min_side": 12.0,
+       "prop": "rubble"
+      },
+      {
+       "at": [
+        0.7,
+        0.12
+       ],
+       "min_side": 13.0,
+       "prop": "lava_vent"
+      }
+     ]
+    }
+   ],
+   "doc": "The great circle: a ritual ring filling the floor between braziers, mirrors to turn what is called, pillars round it where the hall is wide; the master's greatest working."
+  },
+  {
+   "id": "spire_sanctum",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "sanctum"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     16
+    ],
+    "d": [
+     13,
+     17
+    ],
+    "h": [
+     5.5,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "ritual_circle"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "dais"
+    },
+    {
+     "at": [
+      0.5,
+      0.04
+     ],
+     "prop": "chair"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      1.0,
+      0.2
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bookcase"
+    },
+    {
+     "at": [
+      0.25,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "mirror_stand"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 14.0,
+     "prop": "alembic_bench"
+    },
+    {
+     "at": [
+      1.0,
+      0.55
+     ],
+     "anchor": "wall:e",
+     "min_side": 14.0,
+     "prop": "star_telescope"
+    },
+    {
+     "at": [
+      0.06,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 14.5,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.94,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 14.5,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "throne"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "kind": "circle_glow",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.06,
+      0.94
+     ],
+     "kind": "crystal",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.94,
+      0.94
+     ],
+     "kind": "crystal",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.25,
+      0.03
+     ],
+     "kind": "low"
+    },
+    {
+     "at": [
+      0.75,
+      0.03
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.2
+    ],
+    [
+     0.25,
+     0.5
+    ],
+    [
+     0.75,
+     0.5
+    ],
+    [
+     0.5,
+     0.75
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.06
+     ],
+     "kind": "behind_mirror"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.06
+     ],
+     "kind": "throne"
+    },
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "spellbook"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "sigil"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.8
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "web_mass"
+      },
+      {
+       "at": [
+        0.15,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 14.5,
+       "prop": "rubble"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": [
+         0.12,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": [
+         0.12,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": [
+         0.88,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
+        "prop": "construct_frame"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       },
+       {
+        "at": [
+         0.88,
+         0.0
+        ],
+        "anchor": "wall:n",
+        "min_side": 14.0,
+        "prop": "bone_pile"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "circle_and_seat",
+     "weight": 3
+    },
+    {
+     "id": "shattered",
+     "weight": 1,
+     "remove": [
+      "mirror_stand"
+     ],
+     "add": [
+      {
+       "at": [
+        0.4,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 14.0,
+       "prop": "crystal_cluster"
+      },
+      {
+       "at": [
+        0.62,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "min_side": 15.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The sanctum across the top of the spire: the master's seat on a dais, his circle in the floor, his books and works round the walls; a wide floor to duel on."
+  },
+  {
+   "id": "spire_spiral",
+   "kinds": [
+    "spire"
+   ],
+   "purposes": [
+    "spiral_up",
+    "spiral_down"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4,
+     6
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.6,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "prop": "trapdoor"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "ladder"
+    },
+    {
+     "at": [
+      0.6,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "tapestry"
+    },
+    {
+     "at": [
+      0.4,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      1.0,
+      0.8
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "bench"
+    },
+    {
+     "at": [
+      0.12,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "spiral_stair"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.4,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.8,
+      0.8
+     ],
+     [
+      0.2,
+      0.2
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.55,
+     0.3
+    ],
+    [
+     0.2,
+     0.4
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.3,
+      0.2
+     ],
+     "kind": "behind_newel"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.95,
+      0.8
+     ],
+     "kind": "under_bench"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.6,
+      0.0
+     ],
+     "kind": "tapestry"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "candles"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.5,
+       "prop": "web_mass"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.15,
+     "remove": [
+      "candles",
+      "brazier"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "bookcase",
+      "scroll_rack",
+      "tapestry"
+     ]
+    },
+    "occupant": {
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.5
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": [
+         0.5,
+         0.3
+        ],
+        "prop": "candles"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "idol"
+       }
+      ]
+     },
+     "constructs": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "construct_frame"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "plinth"
+       }
+      ]
+     },
+     "restless_dead": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "bone_pile"
+       },
+       {
+        "at": [
+         0.3,
+         0.2
+        ],
+        "prop": "bones_named"
+       }
+      ],
+      "remove": [
+       "candles",
+       "brazier"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "corner_newel",
+     "weight": 3
+    },
+    {
+     "id": "lit",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.88,
+        0.0
+       ],
+       "anchor": "wall:n",
+       "prop": "lantern_post"
+      }
+     ]
+    }
+   ],
+   "doc": "A landing at the stair: a hatch and ladder in a corner, the stone newel winding up and down there where the tower is wide, a tapestry, a bench to catch your breath."
+  }
+ ]
+}

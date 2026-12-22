@@ -1,0 +1,5200 @@
+{
+ "format": "realm-dungeon-blueprints",
+ "schema_version": 1,
+ "kind": "flooded_depth",
+ "props": {
+  "flood_lake": {
+   "size": [
+    8.0,
+    2.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "flood_reach": {
+   "size": [
+    5.0,
+    3.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "flood_deep_water": {
+   "size": [
+    6.0,
+    4.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "flood_drop": {
+   "size": [
+    9.0,
+    3.0,
+    0.0
+   ],
+   "blocks": true,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "flood_waterfall": {
+   "size": [
+    8.0,
+    2.0,
+    14.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  },
+  "flood_drowned_hut": {
+   "size": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": true
+  },
+  "flood_boat": {
+   "size": [
+    1.4,
+    3.6,
+    0.8
+   ],
+   "blocks": true,
+   "cover": "low",
+   "light": false,
+   "climb": true
+  },
+  "flood_pump": {
+   "size": [
+    1.6,
+    1.2,
+    2.4
+   ],
+   "blocks": true,
+   "cover": "high",
+   "light": false,
+   "climb": false
+  },
+  "flood_island": {
+   "size": [
+    3.0,
+    3.0,
+    1.0
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": true
+  },
+  "flood_weed": {
+   "size": [
+    2.0,
+    0.4,
+    1.8
+   ],
+   "blocks": false,
+   "cover": "",
+   "light": false,
+   "climb": false
+  }
+ },
+ "programme": {
+  "built_for": "formed by an underground river hollowing the limestone; wellfolk cut pumps, shrines and a village on its ledges to draw its water, until the river rose and drowned them",
+  "rooms": [
+   {
+    "purpose": "dripping_shaft",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "entrance"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "drowned_lake",
+    "count": [
+     1,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "hall"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "causeway",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "junction"
+    ]
+   },
+   {
+    "purpose": "ledge",
+    "count": [
+     1,
+     6
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ],
+    "required": true
+   },
+   {
+    "purpose": "overlook",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room",
+     "side"
+    ]
+   },
+   {
+    "purpose": "grotto",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "drowned_room",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "pump_gallery",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "entry",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "boat_landing",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "island",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "mid",
+    "roles": [
+     "room"
+    ]
+   },
+   {
+    "purpose": "air_pocket",
+    "count": [
+     0,
+     4
+    ],
+    "zone": "any",
+    "roles": [
+     "side"
+    ]
+   },
+   {
+    "purpose": "sunken_hoard",
+    "count": [
+     0,
+     3
+    ],
+    "zone": "deep",
+    "roles": [
+     "reward",
+     "secret"
+    ]
+   },
+   {
+    "purpose": "drowned_shrine",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "key",
+     "room"
+    ]
+   },
+   {
+    "purpose": "floodgate_wheel",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "lever"
+    ]
+   },
+   {
+    "purpose": "dry_cave",
+    "count": [
+     0,
+     2
+    ],
+    "zone": "any",
+    "roles": [
+     "secret"
+    ]
+   },
+   {
+    "purpose": "upper_ledge",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "entry",
+    "roles": [
+     "stair_up"
+    ]
+   },
+   {
+    "purpose": "lower_ledge",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "stair_down"
+    ]
+   },
+   {
+    "purpose": "waterfall",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "any",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "drowned_village",
+    "count": [
+     0,
+     1
+    ],
+    "zone": "mid",
+    "roles": [
+     "set_piece"
+    ]
+   },
+   {
+    "purpose": "deep_pool",
+    "count": [
+     1,
+     1
+    ],
+    "zone": "deep",
+    "roles": [
+     "boss"
+    ],
+    "required": true
+   }
+  ],
+  "near": [
+   [
+    "pump_gallery",
+    "dripping_shaft"
+   ],
+   [
+    "floodgate_wheel",
+    "drowned_lake"
+   ],
+   [
+    "causeway",
+    "drowned_lake"
+   ],
+   [
+    "boat_landing",
+    "drowned_lake"
+   ],
+   [
+    "overlook",
+    "drowned_lake"
+   ],
+   [
+    "island",
+    "drowned_lake"
+   ],
+   [
+    "drowned_room",
+    "drowned_village"
+   ],
+   [
+    "drowned_shrine",
+    "drowned_village"
+   ],
+   [
+    "sunken_hoard",
+    "deep_pool"
+   ]
+  ],
+  "far": [
+   [
+    "dry_cave",
+    "dripping_shaft"
+   ],
+   [
+    "deep_pool",
+    "dripping_shaft"
+   ],
+   [
+    "sunken_hoard",
+    "pump_gallery"
+   ]
+  ],
+  "reuse": {
+   "drowned": {
+    "pump_gallery": "drowned_watch",
+    "drowned_village": "drowned_village",
+    "drowned_shrine": "flood_altar",
+    "dry_cave": "hoard_hole"
+   },
+   "beasts": {
+    "grotto": "lair",
+    "air_pocket": "nest",
+    "island": "basking_rock",
+    "deep_pool": "feeding_pool"
+   },
+   "cult": {
+    "drowned_shrine": "drowning_altar",
+    "deep_pool": "offering_pool",
+    "waterfall": "baptism_falls",
+    "ledge": "watch_ledge"
+   }
+  }
+ },
+ "blueprints": [
+  {
+   "id": "flood_dripping_shaft",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "dripping_shaft"
+   ],
+   "roles": [
+    "entrance"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.7,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "n",
+     "anchor": "wall:w",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      0.75,
+      0.25
+     ],
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.95,
+      0.05
+     ],
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "flood_weed"
+    },
+    {
+     "at": [
+      0.25,
+      0.92
+     ],
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "daylight_shaft",
+     "h": 5.5
+    },
+    {
+     "at": [
+      0.25,
+      0.92
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.3
+    ],
+    [
+     0.75,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.92,
+      0.1
+     ],
+     "kind": "behind_stalagmite"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.75,
+      0.25
+     ],
+     "kind": "drip_pool"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "kind": "well_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "wet_steps",
+     "weight": 3
+    },
+    {
+     "id": "rope_down",
+     "weight": 2,
+     "remove": [
+      "stair_flight"
+     ],
+     "add": [
+      {
+       "at": [
+        0.1,
+        0.5
+       ],
+       "prop": "ladder"
+      }
+     ]
+    }
+   ],
+   "doc": "A shaft dripping down from the surface well, wet steps cut down its side, a drip pool where the light lands."
+  },
+  {
+   "id": "flood_lake_causeway",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "drowned_lake",
+    "causeway"
+   ],
+   "roles": [
+    "hall",
+    "junction"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 3.0
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.75,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "flood_reach"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "flood_reach"
+    },
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "prop": "bridge_deck"
+    },
+    {
+     "at": [
+      0.06,
+      0.95
+     ],
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.94,
+      0.95
+     ],
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.36,
+      0.2
+     ],
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.64,
+      0.6
+     ],
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.36,
+      0.2
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.64,
+      0.6
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "water_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.75
+     ],
+     [
+      1.0,
+      0.75
+     ]
+    ],
+    [
+     [
+      0.1,
+      0.9
+     ],
+     [
+      0.9,
+      0.05
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.95
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.95
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.55
+    ],
+    [
+     0.5,
+     0.1
+    ],
+    [
+     0.2,
+     0.75
+    ],
+    [
+     0.8,
+     0.75
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.15,
+      0.3
+     ],
+     "kind": "under_water"
+    },
+    {
+     "at": [
+      0.85,
+      0.3
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.3
+     ],
+     "kind": "causeway_wreck"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.36,
+      0.2
+     ],
+     "kind": "causeway_stone"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.9,
+     "remove": [
+      "lantern_post",
+      "bridge_deck"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "causeway",
+     "weight": 3
+    },
+    {
+     "id": "islands",
+     "weight": 2,
+     "add": [
+      {
+       "at": [
+        0.2,
+        0.3
+       ],
+       "prop": "flood_island"
+      },
+      {
+       "at": [
+        0.8,
+        0.3
+       ],
+       "prop": "flood_island"
+      }
+     ]
+    },
+    {
+     "id": "broken_causeway",
+     "weight": 1,
+     "remove": [
+      "bridge_deck"
+     ],
+     "add": [
+      {
+       "at": [
+        0.5,
+        0.75
+       ],
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The drowned lake: black water to either side of a causeway the wellfolk built straight across it, lanterns along it, a shingle shore at the near end. Mostly water: not a room to fight in."
+  },
+  {
+   "id": "flood_lake_shore",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "drowned_lake",
+    "island"
+   ],
+   "roles": [
+    "hall",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.3,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.15,
+     "w": 2.4
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "anchor": "wall:e",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      1.0,
+      0.75
+     ],
+     "anchor": "wall:e",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.8,
+      0.5
+     ],
+     "prop": "flood_island"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 14.0,
+     "prop": "flood_reach"
+    },
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "e",
+     "anchor": "wall:n",
+     "min_side": 11.0,
+     "prop": "flood_boat"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.85
+     ],
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.35,
+      0.03
+     ],
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.35,
+      0.03
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    },
+    {
+     "at": [
+      0.8,
+      0.5
+     ],
+     "kind": "island_glow",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.3,
+      1.0
+     ],
+     [
+      0.8,
+      0.5
+     ]
+    ],
+    [
+     [
+      0.1,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.75,
+      0.05
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.3,
+     0.85
+    ],
+    [
+     0.3,
+     0.5
+    ],
+    [
+     0.3,
+     0.15
+    ],
+    [
+     0.5,
+     0.65
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.2
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.75,
+      0.15
+     ],
+     "kind": "boat"
+    },
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "shore_wrack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "flood_line"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.9,
+     "remove": [
+      "lantern_post",
+      "flood_boat"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "shore",
+     "weight": 3
+    },
+    {
+     "id": "reeds",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      },
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    }
+   ],
+   "doc": "A wide shingle shore along the drowned lake: shallows lapping one side (the deep water beyond them when the hollow is wide), a boat drawn up, an island of rock just out in the water with something on it. The fight is on the shingle."
+  },
+  {
+   "id": "flood_ledge_overlook",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "ledge",
+    "overlook"
+   ],
+   "roles": [
+    "room",
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     13
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.6,
+     "w": 2.0
+    },
+    {
+     "side": "w",
+     "at": 0.6,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "flood_drop"
+    },
+    {
+     "at": [
+      0.3,
+      0.37
+     ],
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.7,
+      0.37
+     ],
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.0,
+      0.9
+     ],
+     "anchor": "wall:w",
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.85
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "sack_pile"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "lake_glow_below",
+     "h": -6.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.1,
+      0.4
+     ],
+     [
+      0.9,
+      0.4
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.3,
+      0.4
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.55
+    ],
+    [
+     0.7,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.05,
+      0.9
+     ],
+     "kind": "behind_stalagmite"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.88,
+      0.85
+     ],
+     "kind": "sack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "kind": "tide_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "railed",
+     "weight": 2
+    },
+    {
+     "id": "bare_edge",
+     "weight": 2,
+     "remove": [
+      "chasm_rail"
+     ]
+    },
+    {
+     "id": "cut_seats",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bench"
+      }
+     ]
+    }
+   ],
+   "doc": "A ledge on the lake wall: an old wellfolk rail along the edge and the whole drowned lake spread out below. The drop is half the room: not a room to fight in."
+  },
+  {
+   "id": "flood_grotto",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "grotto"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.3,
+     "w": 2.0
+    },
+    {
+     "side": "e",
+     "at": 0.4,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.75,
+      0.25
+     ],
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.94,
+      0.94
+     ],
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "crystal_cluster"
+    },
+    {
+     "at": [
+      1.0,
+      0.6
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "flood_weed"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.04,
+      0.6
+     ],
+     "kind": "crystal",
+     "h": 1.0
+    },
+    {
+     "at": [
+      0.75,
+      0.25
+     ],
+     "kind": "pool_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.06
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.5,
+     0.35
+    ],
+    [
+     0.3,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.75,
+      0.25
+     ],
+     "kind": "in_pool"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.75,
+      0.25
+     ],
+     "kind": "pool"
+    },
+    {
+     "at": [
+      0.12,
+      0.6
+     ],
+     "kind": "crystal"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "carved_fish"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "still",
+     "weight": 3
+    },
+    {
+     "id": "dripstone",
+     "weight": 2,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      },
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    }
+   ],
+   "doc": "A water-carved grotto, a clear still pool, crystals catching what little light there is."
+  },
+  {
+   "id": "flood_drowned_room",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "drowned_room"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.2,
+     "main": true
+    },
+    {
+     "side": "w",
+     "at": 0.4,
+     "w": 1.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "shelf"
+    },
+    {
+     "at": [
+      1.0,
+      0.9
+     ],
+     "anchor": "wall:e",
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.8,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 10.0,
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      0.14,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "table"
+    },
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "prop": "drain_grate"
+    },
+    {
+     "at": [
+      0.0,
+      0.8
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "flood_weed"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "water_shimmer",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.35
+    ],
+    [
+     0.7,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.1
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.3
+     ],
+     "kind": "shelf"
+    },
+    {
+     "at": [
+      0.14,
+      0.15
+     ],
+     "kind": "table"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.14,
+      0.0
+     ],
+     "kind": "tally"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "store",
+     "weight": 2
+    },
+    {
+     "id": "dwelling",
+     "weight": 2,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 12.0,
+       "prop": "bed"
+      },
+      {
+       "at": "wall",
+       "min_side": 9.5,
+       "prop": "chest"
+      }
+     ]
+    }
+   ],
+   "doc": "A square wellfolk room cut in the rock, knee-deep now: a table, shelves, barrels floating loose."
+  },
+  {
+   "id": "flood_pump_gallery",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "pump_gallery"
+   ],
+   "roles": [
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     13
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    },
+    {
+     "side": "w",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "repeat": {
+      "along": "u",
+      "n": [
+       3,
+       4
+      ],
+      "span": 0.7
+     },
+     "min_side": 10.5,
+     "prop": "flood_pump"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "prop": "valve_wheel"
+    },
+    {
+     "at": [
+      0.25,
+      1.0
+     ],
+     "facing": "n",
+     "anchor": "wall:s",
+     "prop": "tool_rack"
+    },
+    {
+     "at": [
+      0.94,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.94,
+      0.97
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.0,
+      0.5
+     ],
+     [
+      1.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.5,
+      0.08
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.2,
+     0.55
+    ],
+    [
+     0.8,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.95,
+      0.1
+     ],
+     "kind": "behind_pump"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.25,
+      0.9
+     ],
+     "kind": "tools"
+    },
+    {
+     "at": [
+      0.08,
+      0.2
+     ],
+     "kind": "valve"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.04,
+      0.2
+     ],
+     "kind": "valve_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "chain_pumps",
+     "weight": 3
+    },
+    {
+     "id": "seized",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "A row of wellfolk chain pumps against the back wall over a sump: here they lifted the water to the town."
+  },
+  {
+   "id": "flood_air_pocket",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "air_pocket"
+   ],
+   "roles": [
+    "side"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     8,
+     11
+    ],
+    "h": [
+     3.0,
+     4.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "flood_deep_water"
+    },
+    {
+     "at": [
+      0.0,
+      0.75
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bone_pile"
+    },
+    {
+     "at": [
+      0.7,
+      0.75
+     ],
+     "prop": "bones_named"
+    }
+   ],
+   "lights": [],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.6,
+     0.65
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.7,
+      0.75
+     ],
+     "kind": "drowned_pack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.7,
+      0.75
+     ],
+     "kind": "last_words"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 1.0,
+     "remove": [
+      "bones_named"
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "dome",
+     "weight": 2
+    },
+    {
+     "id": "crystal_dome",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "crystal_cluster"
+      }
+     ]
+    }
+   ],
+   "doc": "A dome of trapped air above the water: you surface into it gasping. Someone else got here once and did not get out."
+  },
+  {
+   "id": "flood_sunken_hoard",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "sunken_hoard"
+   ],
+   "roles": [
+    "reward",
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     8,
+     11
+    ],
+    "d": [
+     8,
+     11
+    ],
+    "h": [
+     3.5,
+     5.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "strongbox"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "flood_boat"
+    },
+    {
+     "at": [
+      0.45,
+      0.55
+     ],
+     "prop": "pool"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.45,
+      0.55
+     ],
+     "kind": "water_glow",
+     "h": 0.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.45,
+     0.35
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.12
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.1,
+      0.3
+     ],
+     "kind": "strongbox"
+    },
+    {
+     "at": [
+      0.8,
+      0.5
+     ],
+     "kind": "wreck"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "owner_mark"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "wreck",
+     "weight": 2
+    },
+    {
+     "id": "tithe_store",
+     "weight": 2,
+     "remove": [
+      "flood_boat"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "loot_pile"
+      }
+     ]
+    }
+   ],
+   "doc": "What the wellfolk saved when the water came, and the boat that did not get it out."
+  },
+  {
+   "id": "flood_drowned_shrine",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "drowned_shrine"
+   ],
+   "roles": [
+    "key",
+    "room"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     3.5,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.7,
+     "w": 1.4,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "shrine_niche"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "altar"
+    },
+    {
+     "at": [
+      0.14,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 10.5,
+     "prop": "basin"
+    },
+    {
+     "at": [
+      0.0,
+      0.4
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      1.0,
+      0.4
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "carved_relief"
+    },
+    {
+     "at": [
+      0.65,
+      0.12
+     ],
+     "prop": "offering_bowl"
+    },
+    {
+     "at": [
+      0.35,
+      0.12
+     ],
+     "prop": "candles"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.35,
+      0.12
+     ],
+     "kind": "candles",
+     "h": 1.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.4
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.4
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.06,
+      0.25
+     ],
+     "kind": "behind_statue"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.15
+     ],
+     "kind": "altar"
+    },
+    {
+     "at": [
+      0.14,
+      0.15
+     ],
+     "kind": "basin"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "kind": "relief"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.55
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "min_side": 10.0,
+        "prop": "idol"
+       }
+      ],
+      "remove": [
+       "statue"
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "statues",
+     "weight": 3
+    },
+    {
+     "id": "fallen_statue",
+     "weight": 1,
+     "remove": [
+      "statue"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "The well-mother's shrine: her niche under her carving (an altar and a basin of the first water before it, statues to either side, where the rock is wide enough). Her key opened the floodgates."
+  },
+  {
+   "id": "flood_floodgate_wheel",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "floodgate_wheel"
+   ],
+   "roles": [
+    "lever"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     12
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.2,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "sluice"
+    },
+    {
+     "at": [
+      1.0,
+      0.12
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "valve_wheel"
+    },
+    {
+     "at": [
+      1.0,
+      0.45
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "min_side": 10.0,
+     "prop": "winch"
+    },
+    {
+     "at": [
+      0.0,
+      0.6
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.5,
+     "prop": "counterweight"
+    },
+    {
+     "at": [
+      0.4,
+      0.04
+     ],
+     "prop": "chains"
+    },
+    {
+     "at": [
+      0.03,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.06,
+      0.95
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.94,
+      0.9
+     ],
+     "kind": "corner"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.88,
+      0.15
+     ],
+     "kind": "wheel"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.75,
+      0.0
+     ],
+     "kind": "level_marks"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "wheel",
+     "weight": 3
+    },
+    {
+     "id": "levered",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.3,
+        0.05
+       ],
+       "prop": "lever"
+      }
+     ]
+    }
+   ],
+   "doc": "The floodgate: a great wheel that raises the sluice and lets the lake drain a tier, or brings it back."
+  },
+  {
+   "id": "flood_deep_pool",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "deep_pool"
+   ],
+   "roles": [
+    "boss"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     13,
+     17
+    ],
+    "d": [
+     13,
+     18
+    ],
+    "h": [
+     5.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.8,
+     "w": 2.0,
+     "optional": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 16.0,
+     "prop": "flood_lake"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 14.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "min_side": 14.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      0.05,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.95,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 14.5,
+     "prop": "statue"
+    },
+    {
+     "at": [
+      0.0,
+      0.95
+     ],
+     "anchor": "wall:w",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "pool_glow",
+     "h": 0.0
+    },
+    {
+     "at": [
+      0.02,
+      0.95
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.04,
+      0.5
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.96,
+      0.5
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.7
+    ],
+    [
+     0.25,
+     0.55
+    ],
+    [
+     0.75,
+     0.55
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.5,
+      0.55
+     ],
+     "kind": "pool_edge"
+    },
+    {
+     "at": [
+      0.05,
+      0.15
+     ],
+     "kind": "statue_hand"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.05,
+      0.06
+     ],
+     "kind": "statue"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 14.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 14.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 15.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.65
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "min_side": 14.5,
+        "prop": "altar"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "pool",
+     "weight": 3
+    },
+    {
+     "id": "stepping_stones",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.4,
+        0.15
+       ],
+       "prop": "flood_island"
+      },
+      {
+       "at": [
+        0.6,
+        0.2
+       ],
+       "prop": "flood_island"
+      }
+     ]
+    }
+   ],
+   "doc": "The deep pool at the bottom of everything: black water under the far wall where the thing comes up (dark shallows there in a narrow hollow), a wide wet shore to stand and fight on."
+  },
+  {
+   "id": "flood_dry_cave",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "dry_cave"
+   ],
+   "roles": [
+    "secret"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     7,
+     10
+    ],
+    "d": [
+     7,
+     10
+    ],
+    "h": [
+     3.0,
+     4.5
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.0,
+     "main": true
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "bedroll"
+    },
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "prop": "campfire"
+    },
+    {
+     "at": [
+      1.0,
+      0.3
+     ],
+     "facing": "w",
+     "anchor": "wall:e",
+     "prop": "chest"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "sack_pile"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.35
+     ],
+     "kind": "cold_fire",
+     "h": 0.3
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.1
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.5,
+     0.8
+    ],
+    [
+     0.3,
+     0.55
+    ]
+   ],
+   "ambush": [],
+   "loot": [
+    {
+     "at": [
+      0.88,
+      0.3
+     ],
+     "kind": "chest"
+    },
+    {
+     "at": [
+      0.5,
+      0.1
+     ],
+     "kind": "sack"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.1,
+      0.3
+     ],
+     "kind": "journal"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "camp",
+     "weight": 2
+    },
+    {
+     "id": "hermit",
+     "weight": 1,
+     "add": [
+      {
+       "at": "wall",
+       "prop": "bookcase"
+      }
+     ]
+    }
+   ],
+   "doc": "A cave above the waterline that stayed dry: the last of the wellfolk camped here and waited."
+  },
+  {
+   "id": "flood_ledge_stair",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "upper_ledge",
+    "lower_ledge"
+   ],
+   "roles": [
+    "stair_up",
+    "stair_down"
+   ],
+   "fight": false,
+   "size": {
+    "w": [
+     9,
+     12
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.75,
+     "w": 2.4
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.75,
+      0.45
+     ],
+     "facing": "n",
+     "prop": "stair_flight"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "prop": "flood_drop"
+    },
+    {
+     "at": [
+      0.36,
+      0.5
+     ],
+     "facing": "e",
+     "prop": "chasm_rail"
+    },
+    {
+     "at": [
+      0.95,
+      0.9
+     ],
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.95,
+      0.9
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.6,
+      1.0
+     ],
+     [
+      0.0,
+      0.5
+     ]
+    ]
+   ],
+   "cover": [],
+   "patrol": [
+    [
+     0.6,
+     0.85
+    ],
+    [
+     0.75,
+     0.15
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.9,
+      0.05
+     ],
+     "kind": "top_of_steps"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.9,
+      0.6
+     ],
+     "kind": "pack"
+    }
+   ],
+   "clue_spots": [],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "cut_steps",
+     "weight": 3
+    },
+    {
+     "id": "rope_ladder",
+     "weight": 1,
+     "remove": [
+      "stair_flight"
+     ],
+     "add": [
+      {
+       "at": [
+        0.9,
+        0.3
+       ],
+       "prop": "ladder"
+      }
+     ]
+    }
+   ],
+   "doc": "Steps cut down the lake wall from one ledge tier to the next, the drop open on one side."
+  },
+  {
+   "id": "flood_waterfall",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "waterfall"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.0,
+     "main": true
+    },
+    {
+     "side": "e",
+     "at": 0.75,
+     "w": 2.2
+    },
+    {
+     "side": "w",
+     "at": 0.75,
+     "w": 2.2
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "prop": "flood_waterfall"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.5,
+      0.0
+     ],
+     "facing": "s",
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "flood_lake"
+    },
+    {
+     "at": [
+      0.0,
+      0.1
+     ],
+     "anchor": "wall:w",
+     "min_side": 12.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      1.0,
+      0.1
+     ],
+     "anchor": "wall:e",
+     "min_side": 12.0,
+     "prop": "boulder"
+    },
+    {
+     "at": [
+      0.0,
+      0.5
+     ],
+     "anchor": "wall:w",
+     "min_side": 10.0,
+     "prop": "stalagmite"
+    },
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "anchor": "wall:e",
+     "min_side": 10.0,
+     "prop": "stalagmite"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.5,
+      0.05
+     ],
+     "kind": "spray_glow",
+     "h": 4.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.1
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.94,
+      0.1
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.3,
+     0.6
+    ],
+    [
+     0.7,
+     0.6
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.3,
+      0.05
+     ],
+     "kind": "behind_falls"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.12,
+      0.25
+     ],
+     "kind": "behind_falls"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.0,
+      0.3
+     ],
+     "kind": "flood_line"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "plunge",
+     "weight": 3
+    },
+    {
+     "id": "cave_behind",
+     "weight": 1,
+     "add": [
+      {
+       "at": [
+        0.0,
+        0.3
+       ],
+       "facing": "e",
+       "anchor": "wall:w",
+       "prop": "chest"
+      }
+     ]
+    }
+   ],
+   "doc": "A river falling out of the dark into a plunge pool under the far wall: you hear it for three rooms before you see it, and the spray soaks everything."
+  },
+  {
+   "id": "flood_drowned_village",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "drowned_village"
+   ],
+   "roles": [
+    "set_piece"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 3.5,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.125,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "flood_drowned_hut"
+    },
+    {
+     "at": [
+      0.875,
+      0.0
+     ],
+     "anchor": "wall:n",
+     "min_side": 12.0,
+     "prop": "flood_drowned_hut"
+    },
+    {
+     "at": [
+      0.125,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 14.0,
+     "prop": "flood_drowned_hut"
+    },
+    {
+     "at": [
+      0.875,
+      1.0
+     ],
+     "anchor": "wall:s",
+     "min_side": 14.0,
+     "prop": "flood_drowned_hut"
+    },
+    {
+     "at": [
+      0.0,
+      0.72
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.25,
+     "prop": "well"
+    },
+    {
+     "at": [
+      0.0,
+      0.45
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "flood_boat"
+    },
+    {
+     "at": [
+      0.7,
+      0.03
+     ],
+     "prop": "lantern_post"
+    },
+    {
+     "at": [
+      0.3,
+      0.3
+     ],
+     "prop": "flood_weed"
+    },
+    {
+     "at": [
+      0.7,
+      0.7
+     ],
+     "prop": "flood_weed"
+    },
+    {
+     "at": [
+      0.5,
+      0.5
+     ],
+     "prop": "pool"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.7,
+      0.03
+     ],
+     "kind": "drowned_lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ],
+    [
+     [
+      0.0,
+      0.4
+     ],
+     [
+      1.0,
+      0.4
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.12,
+      0.12
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.88,
+      0.12
+     ],
+     "kind": "high"
+    },
+    {
+     "at": [
+      0.05,
+      0.72
+     ],
+     "kind": "high"
+    }
+   ],
+   "patrol": [
+    [
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.3,
+     0.35
+    ],
+    [
+     0.7,
+     0.35
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.12,
+      0.1
+     ],
+     "kind": "inside_hut"
+    },
+    {
+     "at": [
+      0.88,
+      0.1
+     ],
+     "kind": "inside_hut"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.2,
+      0.12
+     ],
+     "kind": "hut"
+    },
+    {
+     "at": [
+      0.75,
+      0.8
+     ],
+     "kind": "hut"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      0.05,
+      0.72
+     ],
+     "kind": "well_names"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "four_huts",
+     "weight": 3
+    },
+    {
+     "id": "collapsed",
+     "weight": 1,
+     "remove": [
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 11.0,
+       "prop": "rubble"
+      }
+     ]
+    }
+   ],
+   "doc": "A wellfolk village on the old shore, roofs just above the water round what was the green; the village well and a boat at its edge."
+  },
+  {
+   "id": "flood_boat_landing",
+   "kinds": [
+    "flooded_depth"
+   ],
+   "purposes": [
+    "boat_landing",
+    "causeway"
+   ],
+   "roles": [
+    "room",
+    "junction"
+   ],
+   "fight": true,
+   "size": {
+    "w": [
+     9,
+     14
+    ],
+    "d": [
+     9,
+     14
+    ],
+    "h": [
+     4.0,
+     6.0
+    ]
+   },
+   "mirror": true,
+   "turn": true,
+   "stretch": 1.25,
+   "entrances": [
+    {
+     "side": "s",
+     "at": 0.5,
+     "w": 2.4,
+     "main": true
+    },
+    {
+     "side": "n",
+     "at": 0.5,
+     "w": 2.4
+    },
+    {
+     "side": "e",
+     "at": 0.5,
+     "w": 2.0
+    }
+   ],
+   "props": [
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "anchor": "wall:w",
+     "prop": "pool"
+    },
+    {
+     "at": [
+      0.0,
+      0.55
+     ],
+     "facing": "e",
+     "anchor": "wall:w",
+     "min_side": 14.0,
+     "prop": "flood_reach"
+    },
+    {
+     "at": [
+      0.0,
+      0.2
+     ],
+     "anchor": "wall:w",
+     "min_side": 11.0,
+     "prop": "flood_boat"
+    },
+    {
+     "at": [
+      0.94,
+      0.1
+     ],
+     "prop": "barrel"
+    },
+    {
+     "at": [
+      1.0,
+      0.9
+     ],
+     "anchor": "wall:e",
+     "prop": "crate"
+    },
+    {
+     "at": [
+      1.0,
+      0.35
+     ],
+     "anchor": "wall:e",
+     "prop": "lantern_post"
+    }
+   ],
+   "lights": [
+    {
+     "at": [
+      0.97,
+      0.35
+     ],
+     "kind": "lantern",
+     "h": 2.0
+    }
+   ],
+   "sight": [
+    [
+     [
+      0.5,
+      1.0
+     ],
+     [
+      0.5,
+      0.0
+     ]
+    ]
+   ],
+   "cover": [
+    {
+     "at": [
+      0.06,
+      0.2
+     ],
+     "kind": "low"
+    }
+   ],
+   "patrol": [
+    [
+     0.6,
+     0.8
+    ],
+    [
+     0.6,
+     0.35
+    ],
+    [
+     0.75,
+     0.5
+    ]
+   ],
+   "ambush": [
+    {
+     "at": [
+      0.1,
+      0.55
+     ],
+     "kind": "under_water"
+    }
+   ],
+   "loot": [
+    {
+     "at": [
+      0.15,
+      0.2
+     ],
+     "kind": "boat"
+    },
+    {
+     "at": [
+      0.94,
+      0.15
+     ],
+     "kind": "barrel"
+    }
+   ],
+   "clue_spots": [
+    {
+     "at": [
+      1.0,
+      0.5
+     ],
+     "kind": "ferry_board"
+    }
+   ],
+   "change": {
+    "age": {
+     "remove": [
+      "torch_sconce",
+      "lantern_post"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 10.0,
+       "prop": "stalagmite"
+      }
+     ]
+    },
+    "flood": {
+     "water": 0.7,
+     "remove": [
+      "candles",
+      "campfire",
+      "torch_sconce"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "prop": "flood_weed"
+      }
+     ]
+    },
+    "fire": {
+     "char": true,
+     "remove": [
+      "flood_weed",
+      "sack_pile"
+     ]
+    },
+    "occupant": {
+     "drowned": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 10.5,
+        "prop": "bone_pile"
+       },
+       {
+        "at": "wall",
+        "prop": "flood_weed"
+       }
+      ],
+      "remove": [
+       "torch_sconce",
+       "campfire",
+       "lantern_post"
+      ]
+     },
+     "beasts": {
+      "add": [
+       {
+        "at": "wall",
+        "min_side": 11.0,
+        "prop": "egg_clutch"
+       }
+      ],
+      "remove": [
+       "lantern_post",
+       "torch_sconce"
+      ]
+     },
+     "cult": {
+      "add": [
+       {
+        "at": [
+         0.5,
+         0.6
+        ],
+        "prop": "ritual_circle"
+       },
+       {
+        "at": "wall",
+        "prop": "candles"
+       }
+      ]
+     }
+    }
+   },
+   "variants": [
+    {
+     "id": "jetty",
+     "weight": 3
+    },
+    {
+     "id": "sunk_boat",
+     "weight": 1,
+     "remove": [
+      "flood_boat"
+     ],
+     "add": [
+      {
+       "at": "wall",
+       "min_side": 9.5,
+       "prop": "collapsed_beam"
+      }
+     ]
+    }
+   ],
+   "doc": "A landing where the wellfolk boats tied up, water lapping one side (deep beyond the shallows when the hollow is wide), barrels for the crossing."
+  }
+ ]
+}

@@ -579,6 +579,13 @@ func banner(slot: int, room_id: String, player_slot := 0) -> Dictionary:
 			era_line = "", entrance_line = SiteDungeonStory.entrance_line(plan)}
 	if room_id != String((st.built as Dictionary).get("entry", "")):
 		b["era_line"] = ""
+	# cloud S: what the room was built as and what it is used for now; the dungeon's story at level 0's entry
+	var fr: Dictionary = SiteFurnish.level(st.plan, int(st.level)).get(room_id, {})
+	if not fr.is_empty():
+		var built_as := SiteFurnish.purpose_label(String(fr.purpose))
+		var now := SiteFurnish.purpose_label(String(fr.use))
+		b["purpose_label"] = built_as if built_as == now else "%s (%s)" % [built_as, now]
+	b["story_line"] = String(SiteFurnish.furnish(st.plan).story_line) if int(st.level) == 0 and room_id == String((st.built as Dictionary).get("entry", "")) else ""
 	b["level"] = int(st.level)
 	b["room_id"] = room_id
 	return b
@@ -612,6 +619,16 @@ func nearest_use(slot: int, w: Vector3) -> Dictionary:
 		if d <= POINT_REACH_M and d < bd:
 			bd = d
 			best = {kind = "point", id = String(id), pos = p}
+	# cloud S: clues, lore, the shortcut mark and puzzles (SiteLive), id "s|<point id>"
+	var sps := SiteLive.points(slots[slot].plan, int(slots[slot].level))
+	var sids := sps.keys()
+	sids.sort()
+	for id: Variant in sids:
+		var p := _stand_world(slot, (sps[id] as Dictionary).pos as Vector3i)
+		var d := p.distance_to(w)
+		if d <= POINT_REACH_M and d < bd:
+			bd = d
+			best = {kind = "s", id = "s|" + String(id), pos = p}
 	var lps: Dictionary = built.get("link_points", {})
 	var lids := lps.keys()
 	lids.sort()
@@ -662,6 +679,13 @@ func trap_underfoot(slot: int, w: Vector3) -> Dictionary:
 func use_prompt(slot: int, u: Dictionary) -> String:
 	if u.is_empty():
 		return ""
+	if String(u.kind) == "s":
+		var sp: Dictionary = SiteLive.points(slots[slot].plan, int(slots[slot].level)).get(String(u.id).substr(2), {})
+		var solved := false
+		var save := save_of(world.get(&"session"))
+		if String(sp.get("kind", "")) == "puzzle" and save != null:
+			solved = save.is_puzzle_solved(String(slots[slot].site_id), String(sp.ref))
+		return SiteLive.prompt(sp, solved)
 	if String(u.kind) == "link":
 		var t := link_target(slot, String(u.id))
 		return "[E] %s to level %d" % ["Climb" if int(t.get("level", 0)) < int(slots[slot].level) else "Go down", int(t.get("level", 0)) + 1]
@@ -723,6 +747,20 @@ static func point_steps(save: SiteDungeonSave, plan: Dictionary, built: Dictiona
 func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -> Dictionary:
 	if not slots.has(slot):
 		return {ok = false, why = "no_site", opened = [], events = [], results = []}
+	if point_id.begins_with("s|"):
+		# the interact key alone: the first press looks; on a puzzle with a force way, each later press is one
+		# strike at it (noise) until it gives. Its other verbs need the puzzle panel (REACH.md, for the PC UI lane).
+		var sid := point_id.substr(2)
+		var st0: Dictionary = slots[slot]
+		if not st0.has("s_looked"):
+			st0["s_looked"] = {}
+		var act := ""
+		if (st0.s_looked as Dictionary).has(sid) and sid.begins_with("puzzle:"):
+			var pz := SiteLive.puzzle_of(st0.plan, sid.substr(7))
+			if (pz.get("alts", {}) as Dictionary).has("force"):
+				act = "force"
+		(st0.s_looked as Dictionary)[sid] = true
+		return use_s_point(slot, sid, player_slot, act)
 	var st: Dictionary = slots[slot]
 	var session: Object = world.get(&"session")
 	var save := save_of(session)
@@ -742,6 +780,38 @@ func use_point(slot: int, point_id: String, player_slot: int, from_room := "") -
 			out.why = String(r.get("error", inner.get("error", "refused")))
 			break
 	out.opened = sync_blockers(slot)
+	return out
+
+
+## Cloud S: `player_slot` uses clue, lore, mark or puzzle point `sid` (SiteLive.points) of slot `slot` with `action`
+## ("" looks; a puzzle takes its verbs, "force", "skill:<total>", "cast:<tag>", "reset", "skip[:<method>]"). The steps
+## go over the CommandBus (site_dungeon_progress read_clue / solve_puzzle / skip_puzzle, and take_key / open_lock /
+## loot_reward for what a solved puzzle guarded). A puzzle's moves are kept per slot until it is solved.
+## Returns {ok, why, text, verbs, solved, events, opened, results}.
+func use_s_point(slot: int, sid: String, player_slot: int, action: String) -> Dictionary:
+	if not slots.has(slot):
+		return {ok = false, why = "no_site", text = "", verbs = [], solved = false, events = [], opened = [], results = []}
+	var st: Dictionary = slots[slot]
+	var sp: Dictionary = SiteLive.points(st.plan, int(st.level)).get(sid, {})
+	if sp.is_empty():
+		return {ok = false, why = "no_such_point", text = "", verbs = [], solved = false, events = [], opened = [], results = []}
+	var session: Object = world.get(&"session")
+	var save := save_of(session)
+	if not st.has("s_puzzles"):
+		st["s_puzzles"] = {}
+	var held: Dictionary = (st.s_puzzles as Dictionary).get(sid, {})
+	if String(sp.kind) == "puzzle" and save != null and save.is_puzzle_solved(String(st.site_id), String(sp.ref)) and action != "":
+		return {ok = true, why = "already_solved", text = "", verbs = [], solved = true, events = [], opened = [], results = []}
+	var r := SiteLive.use(st.plan, sp, action, held)
+	if String(sp.kind) == "puzzle" and not (r.puzzle as Dictionary).is_empty():
+		(st.s_puzzles as Dictionary)[sid] = r.puzzle
+	var out := {ok = bool(r.ok), why = "", text = String(r.text), verbs = r.verbs, solved = bool(r.solved), events = r.events, opened = [], results = []}
+	for step: Array in r.steps:
+		var c: Dictionary = session.call(&"submit_sim_command", player_slot, &"site_dungeon_progress",
+			{site_id = String(st.site_id), action = String(step[0]), arg = step[1]}) as Dictionary
+		(out.results as Array).append(c)
+	if not (r.steps as Array).is_empty():
+		out.opened = sync_blockers(slot)
 	return out
 
 
