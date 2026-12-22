@@ -25,4 +25,4 @@ Whole output (engine banner line removed):
 SUMMARY: 6/7 PASS, 1 FAIL
 ```
 
-The rest (the union with REQ_1222_175631: 23 suites + data_tools) is queued next.
+The rest (the union with REQ_1222_175631: 22 suites + data_tools) is queued next.
