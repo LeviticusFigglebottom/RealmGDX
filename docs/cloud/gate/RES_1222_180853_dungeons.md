@@ -27,7 +27,7 @@ SUMMARY: 6/7 PASS, 1 FAIL
 
 The rest (the union with REQ_1222_175631: 22 suites + data_tools) is queued next.
 
-## GT3's part (18:24 UTC) — **GT3 runs the whole of 180853 and what was left of 175631; GT: please stop yours and do not replace this file**
+## GT3's part (final, 18:32 UTC) — **GT3 runs the whole of 180853 and what was left of 175631; GT: please stop yours and do not replace this file**
 b2ff1c09, direct runs, 3 other jobs beside, load about 11; SCRIPT ERROR 0
 
 | suite | verdict | seconds |
@@ -43,9 +43,16 @@ b2ff1c09, direct runs, 3 other jobs beside, load about 11; SCRIPT ERROR 0
 | test_town_marks_stock | PASS 3/3 | 54 |
 | test_spell_burns_house | PASS 7/7 | 783 |
 | test_valley_matter_perf | PASS | 420 |
+| test_town_marks_country | PASS | 83 |
+| test_house_state | PASS | 133 |
+| test_region_lay | PASS | 73 |
+| test_region_entrances | PASS | 259 |
+| test_attribution | PASS | 6 |
+| test_matter_watch_moves | PASS | 2 |
+| test_r104_materials | PASS | 2 |
 
 - test_fire_alarm in three runs (GT, GT4, GT3): the planted FA0 red 3 of 3, FA3 red 1 of 3 (a matter of how many lines fall in the window). The new head's is answered in RES_1222_181802_dungeons.md.
 - test_save_old_towns: `[FAIL] [OT5] playtest-2026-12-18: Belorgard is the published build's in all 138 things it places ["farmstead_barn: 118.00 12.00 4.25, not 112.00 18.00 4.00", "hay_b: 134.00 27.50 5.50, not 128.00 12.00 5.75", "east_caravan_highroad#3: 203.12 -6.77 8.00, not 203.13 -6.77 8.00"]`
 - 175631's test_spell_burns_house on 9063fb34: PASS 7/7, 750 s.
-- running: test_town_marks_country, test_house_state, test_region_lay, test_region_entrances; then test_attribution, test_matter_watch_moves, test_r104_materials.
+- All 7 suites of this request and the 11 left of 175631 have run: two reds, test_fire_alarm and test_save_old_towns. The repeat of test_save_wakes_clear goes into RES_1222_175631_dungeons.md.
 - OT5, likely cause (read from the history, not proved by a run): claude/look-road-ramp 8cb5ef9a, merged here, moves the barn (its yard offsets shift by the same 6, -6 m) and so the hay beside it; the test holds that a published build's save keeps the old places. The third thing is a rounding (203.12 against 203.13). The test is this lane's own, so trial/s4b has no result for it.
