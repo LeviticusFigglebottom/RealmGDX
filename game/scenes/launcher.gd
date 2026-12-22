@@ -3,7 +3,7 @@ extends Node
 ## Unified RealmGDX game launcher and scene router (docs/INTEGRATION_PLAN.md Step 4f).
 ##
 ## Lifecycle:
-##   1. Initializes per-slot `ClientPrefsStore` (43 prefs) and `InputBinder` (122 canonical InputMap actions)
+##   1. Initializes per-slot `ClientPrefsStore` (44 prefs) and `InputBinder` (122 canonical InputMap actions)
 ##      strictly parameterized by `slot: int` (ZERO player singletons, ZERO raw KEY_* / RNG).
 ##   2. Boots into `MainMenu` (`res://scenes/menu/main_menu.tscn`) hosted inside a full-rect CanvasLayer,
 ##      wiring `start_world`, `load_world`, and `quit_requested`.
@@ -350,7 +350,7 @@ static func registry_action_count() -> int:
 	return ((parsed as Dictionary)["actions"] as Array).size()
 
 
-## Idempotently initializes per-slot ClientPrefsStore (43 prefs) and InputBinder (every action of the input
+## Idempotently initializes per-slot ClientPrefsStore (44 prefs) and InputBinder (every action of the input
 ## registry, data/input/actions.json -> InputMap).
 func ensure_core_initialized() -> Dictionary:
 	if not InputBinder.is_valid_slot(slot):

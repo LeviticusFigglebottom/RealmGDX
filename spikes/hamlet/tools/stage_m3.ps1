@@ -15,8 +15,8 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File spikes\hamlet\tools\stage_m3.ps1
 #>
 param(
-    [string]$OutDir = "C:\Users\Aaron\AppData\Local\Temp\realm_ag\m3_release_out",
-    [string]$Godot = "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
+    [string]$OutDir = "$env:USERPROFILE\AppData\Local\Temp\realm_ag\m3_release_out",
+    [string]$Godot = "$env:USERPROFILE\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe"
 )
 
 $ErrorActionPreference = "Stop"
