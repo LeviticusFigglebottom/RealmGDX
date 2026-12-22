@@ -1,6 +1,8 @@
-# Result 1222_230810_weapons-staffhead (part, 23:18 UTC)
+# Result 1222_230810_weapons-staffhead (final)
 - branch: claude/fix-yard-rows @ ee94b224; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 5 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 4 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 6 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 5 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+
+- **P6B-08 is green on the clear spot. All YN6, YN7 and YN8 rows are green.** Red is EF1 only: hart and buck took no bolt. The trace says why for the hart: all four bolts meet `Flora_3_2` (stone) 2 m short of him. The buck: `met {}` four times, the bolt struck nothing.
 
 All YN6, YN7, YN8, EF and P6B-08 lines:
 ```
@@ -70,10 +72,9 @@ test_overhaul_p6b_live_combat
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_throwing | PASS | 96 | 2.4 |  |
 | test_valley_s10_spell_wiring | PASS | 73 | 2.4 |  |
+| test_yard_lessons_near | PASS | 294 | 2.4 |  |
 
 ```
 test_every_foe_hurts
   [FAIL] EF1 the bolt takes health from every foe: { "bandit_skirmisher": 26.3, "bandit_cleaver": 24.0, "bandit_marksman": 28.7, "wolf_alpha": 37.8, "wolf_stalker": 37.9, "wolf_runner": 37.6, "stag_hart": 0.0, "stag_buck": 0.0, "stag_yearling": 29.2 } UNHURT ["stag_hart", "stag_buck"]
 ```
-
-To come: test_yard_lessons_near
