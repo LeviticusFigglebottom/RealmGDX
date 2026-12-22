@@ -40,7 +40,7 @@ static func _dir_exists(p: String) -> bool:
 	if p == "":
 		return false
 	if p.begins_with("res://") or p.begins_with("user://"):
-		return DirAccess.open(p) != null
+		return is_instance_valid(DirAccess.open(p))
 	return DirAccess.dir_exists_absolute(p)
 
 

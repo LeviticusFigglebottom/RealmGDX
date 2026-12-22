@@ -133,7 +133,7 @@ func bush(x: int, y: int, z: int, s: int, size := 1.0) -> void:
 			var bx := x + roundi((rnd(s, 10 + i) - 0.5) * r * 1.6)
 			var bz := z + roundi((rnd(s, 20 + i) - 0.5) * r * 1.6)
 			var top := vol.get_column_top(bx, bz)
-			if top > y and vol.get_voxel(bx, top, bz) in pal.groups[&"bush"]:
+			if top > y and vol.get_voxel(bx, top, bz) in (pal.groups[&"bush"] as Array):
 				vol.set_voxel(bx, top + 1, bz, red[i % 2])
 
 
@@ -166,7 +166,7 @@ func mushrooms(x: int, y: int, z: int, s: int) -> void:
 		if rnd(s, 40 + i) > 0.4:
 			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				_air(mx + o.x, ct, mz + o.y, cap[0])
-		if cap == pal.groups[&"capred"]:
+		if (cap as Array) == (pal.groups[&"capred"] as Array):
 			_air(mx, ct + 1, mz, stem[0])  # white spot on top
 
 

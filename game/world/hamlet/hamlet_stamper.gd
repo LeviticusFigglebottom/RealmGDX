@@ -183,7 +183,7 @@ func stamp(site: Dictionary, adapter: HamletPlanAdapter = null, opts := {}) -> D
 		var pad_h: int = pad_specs[i].pad_h
 		var lot: Rect2i = spec.lot
 		var origin := Vector3i(lot.position.x, pad_h + 1, lot.position.y)
-		if plan != null and CottageGrammar.plan_refused(plan) == "":
+		if is_instance_valid(plan) and CottageGrammar.plan_refused(plan) == "":
 			build_infos[i] = ad.build(plan, volume, origin, {ground_id = dirt_id})
 		else:
 			build_infos[i] = {}

@@ -35,3 +35,7 @@ chronicle/tests/out/
 **/tests/out/
 *.log
 game/bin/*.so
+
+# Compiled Python holds the path of the machine that made it.
+__pycache__/
+*.pyc

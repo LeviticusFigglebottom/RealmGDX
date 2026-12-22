@@ -30,7 +30,7 @@ static func greedy(data: PackedByteArray, size: Vector3i, entries: Array, down: 
 	var is_sway := PackedByteArray()
 	is_sway.resize(256)
 	for id in range(1, n_ids):
-		if entries[id] != null and float(entries[id][1]) > 0.0:
+		if typeof(entries[id]) != TYPE_NIL and float(entries[id][1]) > 0.0:
 			is_sway[id] = 1
 	# ---- downsample to cell ids
 	var g := PackedByteArray()
@@ -271,7 +271,7 @@ class Batch:
 		var tn: PackedVector3Array = Transform3D(xf.basis, Vector3.ZERO) * an
 		# UV2 is the voxel centre (x, z): it takes the same turn about Y and the same shift, as one 2D transform.
 		var u2 := PackedVector2Array()
-		if au2 != null:
+		if typeof(au2) != TYPE_NIL:
 			var bx := xf.basis.x
 			var bz := xf.basis.z
 			u2 = Transform2D(Vector2(bx.x, bx.z), Vector2(bz.x, bz.z), Vector2(xf.origin.x, xf.origin.z)) * (au2 as PackedVector2Array)

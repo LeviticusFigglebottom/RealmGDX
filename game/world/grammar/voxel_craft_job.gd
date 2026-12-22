@@ -193,7 +193,7 @@ static func _native_stamp() -> String:
 			var p := d.path_join(n)
 			if FileAccess.file_exists(p):
 				var f := FileAccess.open(p, FileAccess.READ)
-				parts.append("%s:%d:%d" % [n, f.get_length() if f != null else -1, FileAccess.get_modified_time(p)])
+				parts.append("%s:%d:%d" % [n, f.get_length() if is_instance_valid(f) else -1, FileAccess.get_modified_time(p)])
 	_native = "|".join(parts) if not parts.is_empty() else "none"
 	return _native
 
@@ -251,7 +251,7 @@ static func pf_read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-	if f == null or f.get_32() != PF_MAGIC or f.get_32() != PF_VERSION:
+	if not is_instance_valid(f) or f.get_32() != PF_MAGIC or f.get_32() != PF_VERSION:
 		return {}
 	var meta_v: Variant = JSON.parse_string(f.get_pascal_string())
 	if not (meta_v is Dictionary):
@@ -299,7 +299,7 @@ static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array) 
 		return                        # a type this format does not keep: the prefab stays uncached
 	var tmp := "%s.%d.%d.tmp" % [path, OS.get_process_id(), OS.get_thread_caller_id()]
 	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	if f == null:
+	if not is_instance_valid(f):
 		return
 	f.store_32(PF_MAGIC)
 	f.store_32(PF_VERSION)
@@ -327,7 +327,7 @@ static func _pf_write(path: String, _key: String, pf: Dictionary, surfs: Array) 
 	f.store_32(PF_MAGIC)
 	f.close()
 	var dir := DirAccess.open(CACHE_DIR)
-	if dir == null:
+	if not is_instance_valid(dir):
 		return
 	if dir.rename(tmp.get_file(), path.get_file()) != OK:
 		dir.remove(tmp.get_file())
@@ -354,7 +354,7 @@ static func _pf_supported(v: Variant) -> bool:
 static func _pf_encode(v: Variant) -> Variant:
 	match typeof(v):
 		TYPE_INT: return {"_i": v}
-		TYPE_FLOAT: return v if is_finite(v) else {"_f": "inf" if v > 0.0 else ("-inf" if v < 0.0 else "nan")}
+		TYPE_FLOAT: return v if is_finite(v) else {"_f": "inf" if float(v) > 0.0 else ("-inf" if float(v) < 0.0 else "nan")}
 		TYPE_VECTOR3: return {"_v3": [_pf_encode(v.x), _pf_encode(v.y), _pf_encode(v.z)]}
 		TYPE_VECTOR3I: return {"_v3i": [v.x, v.y, v.z]}
 		TYPE_VECTOR2: return {"_v2": [_pf_encode(v.x), _pf_encode(v.y)]}
@@ -379,7 +379,7 @@ static func _pf_decode(v: Variant) -> Variant:
 		if d.has("_i"):
 			return int(d["_i"])
 		if d.has("_f"):
-			return INF if d["_f"] == "inf" else (-INF if d["_f"] == "-inf" else NAN)
+			return INF if str(d["_f"]) == "inf" else (-INF if str(d["_f"]) == "-inf" else NAN)
 		if d.has("_v3"):
 			return Vector3(float(_pf_decode(d["_v3"][0])), float(_pf_decode(d["_v3"][1])), float(_pf_decode(d["_v3"][2])))
 		if d.has("_v3i"):
@@ -414,7 +414,7 @@ static func _sources_hash() -> String:
 	files.sort()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(("engine %s\n" % Engine.get_version_info().get("string", "")).to_utf8_buffer())
+	ctx.update(("engine %s\n" % str(Engine.get_version_info().get("string", ""))).to_utf8_buffer())
 	# A data pack or a non-default theme changes what is read here, so the one key function for design data,
 	# ShippedCache.data_key(), joins the key then (docs/prod/packs/README.md "Caches"). As shipped the key is
 	# what it was.
@@ -438,7 +438,7 @@ static func _sources_hash() -> String:
 
 static func _collect(dir_path: String, ext: String, out: Array[String]) -> void:
 	var d := DirAccess.open(dir_path)
-	if d == null:
+	if not is_instance_valid(d):
 		return
 	for f: String in d.get_files():
 		if f.ends_with(ext):
@@ -463,7 +463,7 @@ func _cache_read(path: String, kind: String, style := {}) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-	if f == null or f.get_32() != CACHE_MAGIC:
+	if not is_instance_valid(f) or f.get_32() != CACHE_MAGIC:
 		return {}
 	var size := Vector3i(int(f.get_32()), int(f.get_32()), int(f.get_32()))
 	var meta_v: Variant = JSON.parse_string(f.get_pascal_string())
@@ -566,7 +566,7 @@ func _cache_write(path: String, g: Dictionary) -> void:
 	if bool(meta.get("m5", false)):
 		# M5 to M12 builders bind their own palettes: kept with the volume (a town has forty such buildings, 4 to 10 s each).
 		var own: VoxelPalette = vol.get_meta(&"m4_palette", null) as VoxelPalette
-		if own == null:
+		if not is_instance_valid(own):
 			return
 		var rows: Array = []
 		var ents: Array = own.get("_entries")
@@ -577,7 +577,7 @@ func _cache_write(path: String, g: Dictionary) -> void:
 		meta["pal"] = rows
 	var tmp := "%s.%d.%d.tmp" % [path, OS.get_process_id(), OS.get_thread_caller_id()]
 	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-	if f == null:
+	if not is_instance_valid(f):
 		return
 	var size := vol.get_size()
 	var data := vol.get_data()
@@ -591,7 +591,7 @@ func _cache_write(path: String, g: Dictionary) -> void:
 	f.store_32(CACHE_MAGIC)
 	f.close()
 	var dir := DirAccess.open(CACHE_DIR)
-	if dir == null:
+	if not is_instance_valid(dir):
 		return
 	if dir.rename(tmp.get_file(), path.get_file()) != OK:
 		dir.remove(tmp.get_file())

@@ -1,0 +1,36 @@
+diff --git a/modules/gdscript/gdscript_vm.cpp b/modules/gdscript/gdscript_vm.cpp
+index da78d9a..ebd7cfa 100644
+--- a/modules/gdscript/gdscript_vm.cpp
++++ b/modules/gdscript/gdscript_vm.cpp
+@@ -37,6 +37,8 @@
+ #include "core/os/os.h"
+ #include "core/profiling/profiling.h"
+ 
++#include <atomic>
++
+ #ifdef DEBUG_ENABLED
+ 
+ static bool _profile_count_as_native(const Object *p_base_obj, const StringName &p_methodname) {
+@@ -733,7 +735,9 @@ Variant GDScriptFunction::call(GDScriptInstance *p_instance, const Variant **p_a
+ 				GET_VARIANT_PTR(b, 1);
+ 				GET_VARIANT_PTR(dst, 2);
+ 				// Compute signatures (types of operands) so it can be optimized when matching.
+-				uint32_t op_signature = _code_ptr[ip + 5];
++				// Other threads may be running this very instruction for the first time: the signature is stored last (release)
++				// and read first (acquire), so whoever sees it also sees the return type and the function stored before it.
++				uint32_t op_signature = reinterpret_cast<const std::atomic<int> *>(&_code_ptr[ip + 5])->load(std::memory_order_acquire);
+ 				uint32_t actual_signature = (a->get_type() << 8) | (b->get_type());
+ 
+ #ifdef DEBUG_ENABLED
+@@ -766,10 +770,10 @@ Variant GDScriptFunction::call(GDScriptInstance *p_instance, const Variant **p_a
+ 
+ 						// Check again in case another thread already set it.
+ 						if (_code_ptr[ip + 5] == 0) {
+-							_code_ptr[ip + 5] = actual_signature;
+ 							_code_ptr[ip + 6] = static_cast<int>(ret_type);
+ 							Variant::ValidatedOperatorEvaluator *tmp = reinterpret_cast<Variant::ValidatedOperatorEvaluator *>(&_code_ptr[ip + 7]);
+ 							*tmp = op_func;
++							reinterpret_cast<std::atomic<int> *>(&_code_ptr[ip + 5])->store(actual_signature, std::memory_order_release);
+ 						}
+ 					}
+ 					initializer_mutex.unlock();

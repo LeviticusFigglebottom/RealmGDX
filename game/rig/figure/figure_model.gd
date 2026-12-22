@@ -62,7 +62,7 @@ func release() -> void:
 
 
 func _grids() -> RefCounted:
-	if sculpt.sculptor == null:
+	if not is_instance_valid(sculpt.sculptor):
 		sculpt.sculpt()
 	return sculpt.sculptor
 
@@ -111,7 +111,7 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 			for shape: StringName in HandMesh.SHAPES:
 				if side == "_l" and bool((HandMesh.SHAPES[shape] as Dictionary).get("right_only", false)):
 					continue
-				if not far or every or HandMesh.FAR[shape] == shape:
+				if not far or every or str(HandMesh.FAR[shape]) == str(shape):
 					a = _join(a, hand_arrays(shape, side == "_r", far), FigureOps.bone_index(StringName("hand%s_%s" % [side, shape])), Vector3.ZERO)
 		var fore := FigureOps.bone_index(StringName("lower_arm" + side))
 		if bones.has(fore):
@@ -123,7 +123,7 @@ func _handed(a: Array, bones: PackedInt32Array, far: bool, every := false) -> Ar
 func hand_arrays(shape: StringName, right: bool, far := false) -> Array:
 	var wear := HandMesh.wear_of(sculpt)
 	var wounds: Dictionary = sculpt.spec.wounds
-	if (right and wounds.get("lost_hand", false)) or (shape == &"cuff" and wear.kind == &"skin"):
+	if (right and wounds.get("lost_hand", false)) or (str(shape) == "cuff" and str(wear.kind) == "skin"):
 		return []
 	var lost := 2 if right and wounds.get("lost_fingers", false) else 0
 	return HandMesh.build(shape, right, HandMesh.size_of(sculpt), wear.kind, far, lost).arrays(wear)
@@ -157,13 +157,26 @@ static func _join(a: Array, b: Array, bone: int, at: Vector3) -> Array:
 	var idx: PackedInt32Array = (b[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
 	for i in idx.size():
 		idx[i] += first
-	a[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX] + v
-	a[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX] + idx
+	a[Mesh.ARRAY_VERTEX] = (a[Mesh.ARRAY_VERTEX] as PackedVector3Array) + v
+	a[Mesh.ARRAY_INDEX] = (a[Mesh.ARRAY_INDEX] as PackedInt32Array) + idx
 	for c: int in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV]:
-		a[c] = a[c] + b[c]
-	a[Mesh.ARRAY_BONES] = a[Mesh.ARRAY_BONES] + on
-	a[Mesh.ARRAY_WEIGHTS] = a[Mesh.ARRAY_WEIGHTS] + w
+		a[c] = _joined(a[c], b[c])
+	a[Mesh.ARRAY_BONES] = (a[Mesh.ARRAY_BONES] as PackedInt32Array) + on
+	a[Mesh.ARRAY_WEIGHTS] = (a[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array) + w
 	return a
+
+
+## Two buffers of one kind end to end, each kind by its own type (tools/op_lint: this runs on workers).
+static func _joined(x: Variant, y: Variant) -> Variant:
+	if x is PackedVector3Array:
+		return (x as PackedVector3Array) + (y as PackedVector3Array)
+	if x is PackedVector2Array:
+		return (x as PackedVector2Array) + (y as PackedVector2Array)
+	if x is PackedColorArray:
+		return (x as PackedColorArray) + (y as PackedColorArray)
+	if x is PackedInt32Array:
+		return (x as PackedInt32Array) + (y as PackedInt32Array)
+	return (x as PackedFloat32Array) + (y as PackedFloat32Array)
 
 
 ## One surface: the first arrays are drawn near, the rest are its LODs (their vertices follow in the same buffers).
@@ -182,7 +195,7 @@ static func _mesh(levels: Array, edges: Array) -> ArrayMesh:
 			idx[n] += at
 		lods[edges[i - 1]] = idx
 		for c: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
-			a[c] = a[c] + l[c]
+			a[c] = _joined(a[c], l[c])
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], lods)
 	m.surface_set_name(0, "voxel")
@@ -221,7 +234,7 @@ class Job extends RefCounted:
 	var task := -1
 
 	func run() -> void:
-		if model == null:
+		if not is_instance_valid(model):
 			model = FigureModel.new()
 			if not model.sculpt.plan(rd):
 				return

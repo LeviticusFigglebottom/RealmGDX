@@ -61,7 +61,7 @@ static func even(s: Dictionary) -> void:
 	s.patches = 0
 	s.wounds = {}
 	s.mats.erase(&"sash")
-	if s.pieces.get("spaulder_r", 0) != s.pieces.get("spaulder_l", 0):
+	if float(s.pieces.get("spaulder_r", 0)) != float(s.pieces.get("spaulder_l", 0)):
 		s.pieces.erase("spaulder_r")
 		s.pieces.erase("spaulder_l")
 
@@ -69,7 +69,7 @@ static func even(s: Dictionary) -> void:
 ## The spec of a description, its materials registered on `ops`; {} when the figure is not one this sculptor draws.
 static func from_desc(rd: Dictionary, ops: FigureOps) -> Dictionary:
 	var look: NpcLook = rd.get("look")
-	if look == null or rd.get("palette") == null or not (rd.get("bind", {}) as Dictionary).is_empty():
+	if not is_instance_valid(look) or not is_instance_valid(rd.get("palette")) or not (rd.get("bind", {}) as Dictionary).is_empty():
 		return {}
 	if not look.archetype in [&"villager", &"hero"]:
 		return {}
@@ -112,7 +112,7 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 		joints = joints, ty = (joints[&"upper_leg_l"] as Vector3).y + 0.5, mats = {}, pieces = {},
 		sex = String(look.recipe.get(&"sex", &"m")), age = String(look.recipe.get(&"age_band", &"adult")),
 		garb = String(look.acc(&"garb", &"tunic")), over = String(look.acc(&"over", &"")), collar = String(look.acc(&"collar", &"open")),
-		rolled = look.acc(&"sleeves", &"long") == &"rolled", buckle = bool(look.acc(&"buckle", true)), hat = String(look.acc(&"hat", &"")),
+		rolled = str(look.acc(&"sleeves", &"long")) == "rolled", buckle = bool(look.acc(&"buckle", true)), hat = String(look.acc(&"hat", &"")),
 		veil = bool(look.acc(&"veil", false)), feather = bool(look.acc(&"feather", false)), crown = bool(look.acc(&"crown", false)), lamp = bool(look.acc(&"lamp", false)),
 		back = String(look.acc(&"back", &"")), chest = String(look.acc(&"chest", &"")), belt_items = [], face_items = [],
 		rings = bool(look.acc(&"rings", false)), tattoo = int(look.acc(&"tattoo", 0)), patches = int(look.acc(&"patches", 0)), soot = bool(look.acc(&"soot", false)),
@@ -125,42 +125,42 @@ func _read(rd: Dictionary, look: NpcLook) -> Dictionary:
 	for w: StringName in [&"chest_scar", &"burn", &"frostbite", &"lost_fingers", &"lost_hand", &"hook", &"sling", &"bandage"]:
 		if look.feature(w, false):
 			out.wounds[String(w)] = true
-	if look.acc(&"apron", &"") != &"" and out.over == "":
+	if str(look.acc(&"apron", &"")) != "" and str(out.over) == "":
 		out.over = "apron"
-	if out.over == "smock":
+	if str(out.over) == "smock":
 		out.over = ""
 		out.smock = true
-	if out.garb == "robe" and String(look.recipe.get(&"role", "")) in ["priest", "scholar", "noble", "ruler", "official"]:
+	if str(out.garb) == "robe" and String(look.recipe.get(&"role", "")) in ["priest", "scholar", "noble", "ruler", "official"]:
 		out.wide_sleeve = true
 	if String(look.recipe.get(&"wealth", "")) in ["wealthy", "noble"] and look.slots.has(&"accent"):
-		out.hem_trim = out.garb in ["robe", "dress"]
+		out.hem_trim = ["robe", "dress"].has(out.garb)
 	# build
 	if hero:
 		out.sex = "f" if String(look.feature(&"body", "masc")) == "fem" else "m"
 		out.stout = {"lean": -0.6, "broad": 0.35, "heavy": 0.95}.get(String(look.feature(&"build", "average")), 0.0)
-		out.belly = String(look.feature(&"build", "")) == "heavy" and out.sex == "m"
+		out.belly = String(look.feature(&"build", "")) == "heavy" and str(out.sex) == "m"
 	else:
 		var tw := int(look.dim(&"tw", 11))
-		out.stout = 0.55 if out.belly else (0.25 if tw >= 13 else (-0.45 if tw <= 9 and out.age != "child" else 0.0))
+		out.stout = 0.55 if out.belly else (0.25 if float(tw) >= 13 else (-0.45 if float(tw) <= 9 and str(out.age) != "child" else 0.0))
 	# cloth
 	for role: StringName in [&"tunic", &"trous", &"boot", &"belt", &"over", &"hat", &"skirt", &"trim", &"sash", &"veil"]:
-		if look.slots.has(role) and look.slots[role] != &"":
+		if look.slots.has(role) and str(look.slots[role]) != "":
 			_mat(role, look.slots[role])
 	if not look.slots.has(&"trim") and out.hem_trim:
 		_mat(&"trim", look.slots[&"accent"])
-	if look.slots.has(&"apron") and out.over in ["apron", "leather_apron"] and not out.mats.has(&"over"):
+	if look.slots.has(&"apron") and ["apron", "leather_apron"].has(out.over) and not bool(out.mats.has(&"over")):
 		_mat(&"over", look.slots[&"apron"])
 	for role: StringName in BASE_GROUPS:
 		_mat(role, BASE_GROUPS[role])
-		if not out.mats.has(role):
+		if not bool(out.mats.has(role)):
 			out.mats[role] = o.mat(role, (FALLBACK[String(role)] as Array), VoxelPalette.Surface.METAL if role in METALS else VoxelPalette.Surface.CLOTH)
 	_mat(&"metal", look.slots.get(&"accent", look.slots.get(&"buckle", &"iron")))
-	if not out.mats.has(&"metal"):
+	if not bool(out.mats.has(&"metal")):
 		out.mats[&"metal"] = out.mats[&"iron"]
 	_kit(look, kit, rd)
 	_face(look, hero)
 	out.mats[&"skin"] = o.mat(&"skin", out.face.skin, VoxelPalette.Surface.SKIN)
-	if not out.mats.has(&"trous"):
+	if not bool(out.mats.has(&"trous")):
 		out.mats[&"trous"] = out.mats.get(&"skirt", out.mats.get(&"tunic", out.mats[&"skin"]))
 	return out
 
@@ -182,14 +182,14 @@ func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
 		var g := GearLayers.new()
 		g.pal = pal
 		for role: StringName in [&"tunic", &"trous", &"over", &"trim", &"hat"]:
-			if look.slots.has(role) and look.slots[role] != &"":
+			if look.slots.has(role) and str(look.slots[role]) != "":
 				var to: StringName = g._worn_ramp(look.slots[role])
 				if to != &"":
 					o.mats.erase(role)
 					_mat(role, to)
 	for role: StringName in [&"tunic", &"trous", &"boot", &"belt", &"glove", &"metal"]:
 		if k.has(String(role)):
-			if role == &"boot" and (out.clogs or not out.mats.has(&"boot")) and look.archetype != &"hero" and HERO_KITS.get(kit, {}).is_empty():
+			if role == &"boot" and (out.clogs or not bool(out.mats.has(&"boot"))) and look.archetype != &"hero" and HERO_KITS.get(kit, {}).is_empty():
 				continue                        # clogs stay clogs, bare feet stay bare
 			o.mats.erase(role)
 			_mat(role, k[String(role)])
@@ -203,14 +203,14 @@ func _kit(look: NpcLook, kit: StringName, rd: Dictionary) -> void:
 		out.hat = k.hat
 	if k.get("wide_sleeve", false):
 		out.wide_sleeve = true
-	if k.has("over") and out.over == "":
+	if k.has("over") and str(out.over) == "":
 		out.over = k.over
 		o.mats.erase(&"over")
 		_mat(&"over", k.get("over_group", &""))
 	if p.get("half_mask", false):
 		# some pull the scarf up over the nose; some do not care who sees them
-		p.half_mask = posmod(look.seed, 3) == 0 and not look.feature(&"sculpt", {}).get("bare_face", false) or bool(look.feature(&"sculpt", {}).get("always_mask", false))
-	if out.age == "child":
+		p.half_mask = posmod(look.seed, 3) == 0 and not bool(look.feature(&"sculpt", {}).get("bare_face", false)) or bool(look.feature(&"sculpt", {}).get("always_mask", false))
+	if str(out.age) == "child":
 		p.erase("mantle")
 	for role: String in (k.get("ramps", {}) as Dictionary):          # its own colours: role -> [hexes lit to dark, surface]
 		var r: Array = k.ramps[role]
@@ -274,7 +274,7 @@ func _face(look: NpcLook, hero: bool) -> void:
 		f.eyes = String(look.feature(&"eyes", "level"))
 		f.brows = String(look.feature(&"brows", "soft"))
 		f.marks = look.feature(&"marks", [])
-		f.jaw = {"lean": "narrow", "broad": "square", "heavy": "round"}.get(String(look.feature(&"build", "average")), ["narrow", "square"][seed_v % 2] if out.sex == "m" else "narrow")
+		f.jaw = {"lean": "narrow", "broad": "square", "heavy": "round"}.get(String(look.feature(&"build", "average")), ["narrow", "square"][seed_v % 2] if str(out.sex) == "m" else "narrow")
 		var wd := _colours(&"skin_woad")
 		if not wd.is_empty():
 			f.woad_colour = wd[0]
@@ -285,17 +285,17 @@ func _face(look: NpcLook, hero: bool) -> void:
 		if look.feature(&"squint", false):
 			f.eyes = "narrow"
 		f.brows = {"thin": "thin", "heavy": "heavy"}.get(String(look.feature(&"brow", &"hair")), ["soft", "thick", "arched"][(seed_v / 11) % 3])
-		if out.sex == "f" and f.brows == "heavy":
+		if str(out.sex) == "f" and str(f.brows) == "heavy":
 			f.brows = "thick"
 		f.brow_set = String(look.feature(&"brow_set", &"level"))
-		if f.mouth == "neutral":
-			f.mouth = (["neutral", "full", "full", "thin"] if out.sex == "f" else ["neutral", "thin", "wide", "neutral"])[(seed_v / 13) % 4]
+		if str(f.mouth) == "neutral":
+			f.mouth = (["neutral", "full", "full", "thin"] if str(out.sex) == "f" else ["neutral", "thin", "wide", "neutral"])[(seed_v / 13) % 4]
 	var bc: Color = (f.hair[1] as Color).darkened(0.12)
-	if String(own.get("hair_style", f.hair_style)) == "bald" or out.age == "elder":
+	if String(own.get("hair_style", f.hair_style)) == "bald" or str(out.age) == "elder":
 		bc = f.beard_ramp[1]
 	f.brow_colour = HeroLook.value_step(bc, f.skin[1], 0.14)
 	f.scar_colour = (f.skin[1] as Color).lerp(Color("#d98a7c") if (f.skin[1] as Color).get_luminance() > 0.3 else Color("#b07a66"), 0.5)
-	f.masked = out.hat in ["exec_hood", "bascinet"]
+	f.masked = ["exec_hood", "bascinet"].has(out.hat)
 	for k: Variant in own:
 		if String(k) in ["skin", "hair", "beard_ramp", "hat"]:
 			continue
@@ -305,6 +305,6 @@ func _face(look: NpcLook, hero: bool) -> void:
 		f[String(k)] = val
 	if own.get("no_pipe", false):
 		out.face_items.erase("pipe")
-	if out.pieces.get("half_mask", false) and f.beard in ["full", "long", "forked", "goatee"]:
+	if out.pieces.get("half_mask", false) and ["full", "long", "forked", "goatee"].has(f.beard):
 		f.beard = "short"                  # tucked into the scarf
 	out.face = f

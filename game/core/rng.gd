@@ -493,8 +493,9 @@ static func _encode_safe(v: Variant, tag: bool, depth: int, err: Array) -> Varia
 		TYPE_STRING_NAME:
 			return String(v)
 		TYPE_INT:
-			if not tag and v >= -MAX_JSON_SAFE_INT and v <= MAX_JSON_SAFE_INT:
-				return v
+			var iv: int = v
+			if not tag and iv >= -MAX_JSON_SAFE_INT and iv <= MAX_JSON_SAFE_INT:
+				return iv
 			return {I64_TAG: to_hex64(v)}
 		TYPE_FLOAT:
 			if not is_finite(v):
@@ -578,7 +579,7 @@ static func decode_json_safe(v: Variant) -> Variant:
 static func decode_json_safe_checked(v: Variant, depth: int = 0) -> Dictionary:
 	if depth > 128:
 		return {"ok": false, "value": null, "error": "JSON nesting depth exceeded"}
-	if v == null or v is bool or v is String:
+	if typeof(v) == TYPE_NIL or v is bool or v is String:
 		return {"ok": true, "value": v, "error": ""}
 	if v is StringName:
 		return {"ok": true, "value": String(v), "error": ""}
@@ -627,7 +628,7 @@ static func decode_json_safe_checked(v: Variant, depth: int = 0) -> Dictionary:
 static func canonical_json(v: Variant, tag_all_ints: bool = false) -> String:
 	var res := canonical_json_checked(v, tag_all_ints)
 	if not bool(res["ok"]):
-		push_error("RealmRng.canonical_json: %s" % res["error"])
+		push_error("RealmRng.canonical_json: %s" % str(res["error"]))
 		return ""
 	return String(res["text"])
 
@@ -648,8 +649,9 @@ static func _safe_text(v: Variant, tag: bool, depth: int, err: Array) -> String:
 		return ""
 	match typeof(v):
 		TYPE_INT:
-			if not tag and v >= -MAX_JSON_SAFE_INT and v <= MAX_JSON_SAFE_INT:
-				return str(v)
+			var iv: int = v
+			if not tag and iv >= -MAX_JSON_SAFE_INT and iv <= MAX_JSON_SAFE_INT:
+				return str(iv)
 			return "{\"$i64\":\"" + to_hex64(v) + "\"}"
 		TYPE_STRING, TYPE_STRING_NAME:
 			return _quote_json_string(String(v))
@@ -732,7 +734,7 @@ static var _needs_escape: RegEx = RegEx.create_from_string("[\\x00-\\x1f\"\\\\]"
 
 
 static func _quote_json_string(s: String) -> String:
-	if _needs_escape.search(s) == null:       # P1 perf: nearly every string; the loop below reads it a letter at a time
+	if not is_instance_valid(_needs_escape.search(s)):       # P1 perf: nearly every string; the loop below reads it a letter at a time
 		return "\"" + s + "\""
 	var parts := PackedStringArray()
 	parts.append("\"")

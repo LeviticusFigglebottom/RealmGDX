@@ -321,7 +321,7 @@ func _drop_specks(vol: VoxelVolume, size: Vector3i, y_from: int) -> void:
 				for dz in range(-1, 2):
 					for dx in range(-1, 2):
 						var nb := c + Vector3i(dx, dy, dz)
-						if cells.has(nb) and not cells[nb]:
+						if cells.has(nb) and not bool(cells[nb]):
 							cells[nb] = true
 							comp.append(nb)
 		if comp.size() <= 4:

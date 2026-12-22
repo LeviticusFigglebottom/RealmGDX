@@ -3140,7 +3140,7 @@ class _B extends RefCounted:
 			if fluid == "ice" or bool(amb.get("cold", false)):
 				_frost(rm)
 			if moist > 0.5:
-				(anchors.drips as Array).append(Vector3(rm.c.x + 5, int(rm.top) - 2, rm.c.y - 3))
+				(anchors.drips as Array).append(Vector3((rm.c as Vector2i).x + 5, int(rm.top) - 2, (rm.c as Vector2i).y - 3))
 
 	func _moss_floor(rm: Dictionary, m: float) -> void:
 		var lo: Vector3i = rm.lo

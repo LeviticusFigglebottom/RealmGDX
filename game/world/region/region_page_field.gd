@@ -157,9 +157,9 @@ func build_page() -> void:
 	tiles_h.resize(TILES * TILES)
 	tiles_m.resize(TILES * TILES)
 	tiles_r.resize(TILES * TILES)
-	if native != null:
+	if is_instance_valid(native):
 		_native_setup()
-	if native != null and serial:
+	if is_instance_valid(native) and serial:
 		# With the kernel a page is half a second of one thread: done here, it waits for no slot of the pool.
 		for t in TILES * TILES:
 			_tile_task(t)
@@ -184,14 +184,14 @@ func trim() -> void:
 	d_moss = PackedFloat32Array()
 	d_kind = PackedByteArray()
 	d_dir = PackedByteArray()
-	if native != null:
+	if is_instance_valid(native):
 		native.call(&"setup", {"dg": dg, "dx0": dx0, "dz0": dz0, "d_max": d_max, "x0": x0, "z0": z0, "seed": seed_val,
 			"h": d_h, "road": d_road, "bed": d_bed, "kind": d_kind, "river": d_river, "slope": d_slope, "hw": d_hw, "dir": d_dir,
 			"forest": d_forest, "water": d_water, "dry": d_dry, "rock": d_rock, "moss": d_moss, "cell_x": cell_x, "cell_z": cell_z})
 
 
 func _find_bumps(only: Array = []) -> Array:
-	if native != null and native_bumps:
+	if is_instance_valid(native) and native_bumps:
 		var ids := PackedInt32Array(only)
 		if ids.is_empty():
 			ids = PackedInt32Array(range(TILES * TILES))
@@ -221,7 +221,7 @@ func border_strip(side: Vector2i) -> Array:
 		var lo := Vector2i(o / 4)                          # 4 cells to a node; node DESIGN_APRON is cell 0
 		_window = Rect2i(lo, Vector2i(size / 4) + Vector2i.ONE * (DESIGN_APRON * 2 + 1))
 		_build_design_grids()
-		if native != null:
+		if is_instance_valid(native):
 			_native_setup()
 	var c := cells_of(o.x, o.y, size.x, size.y, [])
 	return [c[0], c[2]]
@@ -245,7 +245,7 @@ func _build_design_grids() -> void:
 	design_i0 = i0
 	design_i1 = i1
 	var L := landscape as RegionDesign
-	if L.native != null and native != null and native_design:
+	if is_instance_valid(L.native) and is_instance_valid(native) and native_design:
 		# The kernel owns the grids while its rows are filled on the pool, then hands them over.
 		native.call(&"design_begin", L.native, dg, dx0, dz0, i0, i1, j0, j1)
 		var nat := native
@@ -361,7 +361,7 @@ func cells_of(ci0: int, cj0: int, nw: int, nh: int, _my_pads: Array) -> Array:
 	var pd := PackedFloat64Array()
 	if not world_pads.is_empty():
 		pd = pads_in(world_pads, x0 + float(ci0) * CELL, z0 + float(cj0) * CELL, x0 + float(ci0 + nw) * CELL, z0 + float(cj0 + nh) * CELL, pad_cells)
-	if native != null:
+	if is_instance_valid(native):
 		if pd.is_empty():
 			return native.call(&"cells", ci0, cj0, nw, nh)
 		if native_pads and kernel_pads_ok():

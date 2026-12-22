@@ -133,7 +133,7 @@ static func _dist_seg(p: Vector2, a: Vector2, b: Vector2) -> float:
 func dist_path(x: float, z: float) -> float:
 	var p := Vector2(x, z)
 	var d := 1e9
-	for pts in paths:
+	for pts: Array in paths:
 		for i in pts.size() - 1:
 			d = minf(d, _dist_seg(p, pts[i], pts[i + 1]))
 	return d
@@ -215,8 +215,8 @@ func _terrain() -> void:
 		dr.resize(nx)
 		for x in nx:
 			var h := height(x, z)
-			var dx := maxf(maxf(hb.x0 - 12 - x, 0.0), x - hb.x1 - 12)
-			var dz := maxf(maxf(hb.z0 - 12 - z, 0.0), z - hb.z1 - 12)
+			var dx := maxf(maxf(int(hb.x0) - 12 - x, 0.0), x - int(hb.x1) - 12)
+			var dz := maxf(maxf(int(hb.z0) - 12 - z, 0.0), z - int(hb.z1) - 12)
 			var pad := 1.0 - sstep(0.0, 22.0, Vector2(dx, dz).length())
 			h += (pad_h - h) * pad
 			h += (camp_h - h) * (1.0 - sstep(10.0, 26.0, Vector2(x, z).distance_to(CAMP)))  # level camp ground

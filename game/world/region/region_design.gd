@@ -715,8 +715,8 @@ func own_weight(x: float, z: float) -> float:
 ## steps from Belorgard's upper river and from its lower river, so every level is a pure function of the place.
 func _level(s: float) -> float:
 	if s >= _s_mid:
-		return _up_base + 0.25 * floor((s - _s_in) * 4.0 + 0.5)
-	return _dn_base + 0.25 * floor((s - _s_out) * 4.0 + 0.5)
+		return _up_base + 0.25 * floorf((s - _s_in) * 4.0 + 0.5)
+	return _dn_base + 0.25 * floorf((s - _s_out) * 4.0 + 0.5)
 
 
 ## Nearest river bank: o[O_EDGE] (m, negative in the water, 999 far off), o[O_HW], o[O_S] (the plan's surface).
@@ -1003,7 +1003,7 @@ func sample_height(x: float, z: float) -> float:
 func design_height(x: float, z: float) -> float:
 	if maxf(absf(x), absf(z)) <= HALF_B:
 		return bel.sample_height(x, z)
-	if native != null:
+	if is_instance_valid(native):
 		return native.call(&"height_at", x, z)
 	var o := PackedFloat64Array()
 	o.resize(O_N)

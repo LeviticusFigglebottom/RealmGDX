@@ -59,7 +59,7 @@ var dress := {}
 
 
 func material() -> ShaderMaterial:
-	if _mat == null:
+	if not is_instance_valid(_mat):
 		_mat = ShaderMaterial.new()
 		_mat.shader = load("res://shaders/voxel.gdshader")
 		_mat.set_shader_parameter(&"conditions", 0.0)
@@ -78,7 +78,7 @@ func tree_material() -> ShaderMaterial:
 
 ## The ground's own material: voxel_terrain.gdshader draws the 1/16 m setts, joints, pebbles and turf mottling.
 func terrain_material() -> ShaderMaterial:
-	if _terrain_mat == null:
+	if not is_instance_valid(_terrain_mat):
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = load("res://world/grammar/voxel_terrain.gdshader")
 		_terrain_mat.set_shader_parameter(&"albedo_gain", ALBEDO_GAIN)
@@ -86,7 +86,7 @@ func terrain_material() -> ShaderMaterial:
 
 
 func glow_material() -> ShaderMaterial:
-	if _glow == null:
+	if not is_instance_valid(_glow):
 		_glow = ShaderMaterial.new()
 		_glow.shader = load("res://shaders/voxel_glow.gdshader")
 	return _glow
@@ -312,7 +312,7 @@ static func _terrain_file_read(path: String, n: int) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
-	if f == null or f.get_32() != TERRAIN_MAGIC or f.get_32() != TERRAIN_CACHE_VERSION or f.get_32() != n:
+	if not is_instance_valid(f) or f.get_32() != TERRAIN_MAGIC or f.get_32() != TERRAIN_CACHE_VERSION or f.get_32() != n:
 		return {}
 	var out: Array = []
 	out.resize(n)
@@ -349,7 +349,7 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 		DirAccess.make_dir_recursive_absolute(F.CACHE_DIR)
 		var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
 		var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
-		if f == null:
+		if not is_instance_valid(f):
 			return
 		f.store_32(TERRAIN_MAGIC)
 		f.store_32(TERRAIN_CACHE_VERSION)
@@ -358,13 +358,13 @@ func _start_terrain_write(out: Array, relief: PackedFloat32Array) -> void:
 			f.store_float(relief[t])
 			var a: Array = out[t]
 			for slot: int in TERRAIN_SLOTS:
-				var b: PackedByteArray = a[slot].to_byte_array() if a[slot] != null else PackedByteArray()
+				var b: PackedByteArray = a[slot].to_byte_array() if typeof(a[slot]) != TYPE_NIL else PackedByteArray()
 				f.store_32(b.size())
 				f.store_buffer(b)
 		f.store_32(TERRAIN_MAGIC)
 		f.close()
 		var dir := DirAccess.open(F.CACHE_DIR)
-		if dir == null:
+		if not is_instance_valid(dir):
 			return
 		if dir.rename(tmp.get_file(), path.get_file()) != OK:
 			dir.remove(tmp.get_file())
