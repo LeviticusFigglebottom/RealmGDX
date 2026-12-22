@@ -320,6 +320,15 @@ func day_farm(d: int) -> void:
 	await leave()
 
 
+## Everything the land gives, one after another (N_WEEK=all; measured, not in the default list).
+func day_all(d: int) -> void:
+	await day_farm(d)
+	_keep_grain = false
+	await day_fish(d)
+	await day_quarry(d)
+	await day_hunt(d)
+
+
 func day_forge(_d: int) -> void:
 	var sm: Vector3 = v.world.smithy_pos if v.world.smithy_pos != Vector3.ZERO else v.world.world_pos(Vector3(v.world.anchors.smithy_yard))
 	LJ.stand(v, sm + Vector3(4.0, 0.0, 0.0), sm)
@@ -380,6 +389,7 @@ func _week(trade_id: String) -> void:
 		if int(said[l]) > most:
 			most = int(said[l])
 			most_line = l
+	print("  the town's purse stands at %d" % int(v.session.surfaces.market.get("merchant_coin", 0)))
 	print("  week: earned %s = %.0f (%.1f a day), purse %d -> %d, refused: %s" % [str(earned), total, total / DAYS, start, purse(), " | ".join(refused)])
 	for l: String in said.keys():
 		print("    %2dx %s" % [said[l], l])
