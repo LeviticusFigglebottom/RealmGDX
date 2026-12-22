@@ -28,3 +28,11 @@ last line: `SUMMARY: 0/1 PASS, 1 FAIL`
 last line: `   at: cleanup (core/object/object.cpp:2609)`
 
 Both exit 1. The suites are queued next.
+
+Every FAIL/SUMMARY line of the two probes (why they exit 1):
+```
+probe1:   [FAIL] [FC4] planted, without the paths 0 of 0 stood behind their wall
+probe1: SUMMARY: 0/1 PASS, 1 FAIL
+probe2:   [FAIL] [FC4] planted, without the paths 0 of 0 stood behind their wall
+probe2: SUMMARY: 0/1 PASS, 1 FAIL
+```
