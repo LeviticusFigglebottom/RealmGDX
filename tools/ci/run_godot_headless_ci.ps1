@@ -255,6 +255,7 @@ $godotSuites = @(
     @{ Name = "test_valley_vitality"; Script = "res://tests/world/test_valley_vitality.gd" },
     @{ Name = "test_ruler_war"; Script = "res://world/realm/tests/test_ruler_war.gd" },
     @{ Name = "test_plot_live"; Script = "res://world/realm/tests/test_plot_live.gd" },
+    @{ Name = "test_ruler_save"; Script = "res://world/realm/tests/test_ruler_save.gd" },
     @{ Name = "test_valley_town_crisis"; Script = "res://scenes/valley/tests/test_valley_town_crisis.gd" },
     @{ Name = "test_town_talk"; Script = "res://dialogue/tests/test_town_talk.gd" },
     @{ Name = "test_valley_town_voices"; Script = "res://scenes/valley/tests/test_valley_town_voices.gd" },
@@ -413,6 +414,7 @@ $godotSuites = @(
     # polish-r4 (+ cloud W craft's kitchen and bench: 16): the grounded props are solid (one voxel-bounds box each; the player stops at a stone; every
     # mechanic still opens from 1.5 m beyond its use point).
     @{ Name = "test_prop_collision"; Script = "res://scenes/valley/tests/test_prop_collision.gd" },
+    @{ Name = "test_prop_solids"; Script = "res://tests/motion/test_prop_solids.gd" },
     # Lane ws7b (inn purse): one journey purse and satchel through the Flagon's door (ale, peddler kit, theft, a save
     # inside, back out on all six readings; F7 keeps the standalone purse), the background's starting coin and kit,
     # and the inn's deeds reaching Belorgard's people.

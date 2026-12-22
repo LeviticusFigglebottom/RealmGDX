@@ -92,6 +92,7 @@ var move_speed := 0.0
 var sprint := false
 var want_jump := false
 var want_crouch := false
+var ahead := false           # the forward key, not the back key, asks for move_dir: a horse tells "turn round" from "back up" by it
 var face_yaw := 0.0           # the yaw the body turns toward (forward = +z rotated by yaw)
 var turn_rate := 12.0         # rad/s
 var aim_pitch := 0.0
@@ -316,6 +317,7 @@ func execute(cmd: GameCommand) -> void:
 			d.y = 0.0
 			move_dir = d.limit_length(1.0)
 			sprint = bool(a.get("sprint", false))
+			ahead = bool(a.get("ahead", false))
 		&"look":
 			face_yaw = float(a.get("yaw", face_yaw))
 			aim_pitch = clampf(float(a.get("pitch", aim_pitch)), -1.5, 1.5)

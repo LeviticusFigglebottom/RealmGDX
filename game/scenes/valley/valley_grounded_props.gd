@@ -250,7 +250,7 @@ static func boxes_of(prop: String) -> Array[AABB]:
 		var m := AiVoxelModels.model(String(p["model"]))
 		var o: Array = m.get("origin", [0, 0, 0])
 		var xf: Transform3D = p["xf"]
-		for v_v: Variant in (m.get("voxels", []) as Array):
+		for v_v: Variant in AiVoxelModels.cells_of(String(p["model"])):
 			var v: Array = v_v
 			var c := xf * (Vector3(float(v[0]) - float(o[0]) + 0.5, float(v[1]) - float(o[1]) + 0.5, float(v[2]) - float(o[2]) + 0.5) * S)
 			if c.y < S:
