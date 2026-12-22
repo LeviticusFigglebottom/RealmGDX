@@ -1,6 +1,6 @@
 # Result 1222_232220_weapons-barewall2 (part, 23:31 UTC)
 - branch: A = claude/fix-bare-foes @ 47e62627, B = claude/wip-bare-foes-planted @ 33917ec9; Godot 4.8-beta5 Linux headless (no GPU), own XDG_DATA_HOME, up to 3 jobs beside (GT4)
-- 6 pass, 1 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 6 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
+- 6 pass, 2 red; SCRIPT ERROR 0; leaks at exit: 122 objects in 7 runs (122 a world is SoundBank.warm(), in trial-s4b since f24d5a31: RES_1222_193734_lead.md)
 
 **A is green with the foes held: test_bare_foes_aim 33 of 33, test_every_foe_hurts 6 of 6.**
 - **A3 (foes not held) is red in EF4 and EF5, but shows no foe who cannot be hurt.** goblin_tribe_8, bolt: in all five tries `left false`, "met nothing", and the hero is in HITSTUN before and after: the pack staggers him and no bolt ever leaves the staff. goblin_tribe_7, cut: five tries with 1.4 to 2.5 m between them at the end; the trace has no hero line for the cut, so a miss or a stagger, not told apart. goblin_tribe_6 is hurt by both. What it does show: a caster in the middle of the pack does not get a spell off.
@@ -43,6 +43,45 @@ A1 (47e62627, with the repair): test_bare_foes_aim, every line
   [PASS] BF3 fp, arrow, assist off: behind the hero's back he is neither picked up nor hurt (hp 1000)
   [PASS] BF4 fp, arrow, assist off: a dead Skeleton in the way does not catch his shot (hp 988)
 SUMMARY: 33/33 PASS, 0 FAIL
+```
+
+B (33917ec9, without it): test_bare_foes_aim, every line
+```
+  [PASS] the barrow has its foes and a place one step before a wall ({ "at": (8209.062, 2.5, 14.0625), "way": (1.0, 0.0, 0.0), "wall": 1.1875 })
+  the foe: Skeleton, 1.20 m high, 0.72 m thick
+  [FAIL] BF1 tp, spell, assist on: one step before a wall he is hurt: { "1 m": false, "2 m": true, "4 m": true }
+  [PASS] BF2 tp, spell, assist on: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 tp, spell, assist on: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 tp, spell, assist on: a dead Skeleton in the way does not catch his shot (hp 962)
+  [FAIL] BF1 tp, spell, assist off: one step before a wall he is hurt: { "1 m": false, "2 m": true, "4 m": true }
+  [PASS] BF2 tp, spell, assist off: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 tp, spell, assist off: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 tp, spell, assist off: a dead Skeleton in the way does not catch his shot (hp 962)
+  [PASS] BF1 tp, arrow, assist on: one step before a wall he is hurt: { "1 m": true, "2 m": true, "4 m": true }
+  [PASS] BF2 tp, arrow, assist on: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 tp, arrow, assist on: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 tp, arrow, assist on: a dead Skeleton in the way does not catch his shot (hp 988)
+  [PASS] BF1 tp, arrow, assist off: one step before a wall he is hurt: { "1 m": true, "2 m": true, "4 m": true }
+  [PASS] BF2 tp, arrow, assist off: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 tp, arrow, assist off: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 tp, arrow, assist off: a dead Skeleton in the way does not catch his shot (hp 988)
+  [PASS] BF1 fp, spell, assist on: one step before a wall he is hurt: { "1 m": true, "2 m": true, "4 m": true }
+  [PASS] BF2 fp, spell, assist on: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 fp, spell, assist on: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 fp, spell, assist on: a dead Skeleton in the way does not catch his shot (hp 966)
+  [PASS] BF1 fp, spell, assist off: one step before a wall he is hurt: { "1 m": true, "2 m": true, "4 m": true }
+  [PASS] BF2 fp, spell, assist off: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 fp, spell, assist off: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 fp, spell, assist off: a dead Skeleton in the way does not catch his shot (hp 966)
+  [PASS] BF1 fp, arrow, assist on: one step before a wall he is hurt: { "1 m": true, "2 m": true, "4 m": true }
+  [PASS] BF2 fp, arrow, assist on: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 fp, arrow, assist on: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 fp, arrow, assist on: a dead Skeleton in the way does not catch his shot (hp 988)
+  [PASS] BF1 fp, arrow, assist off: one step before a wall he is hurt: { "1 m": true, "2 m": true, "4 m": true }
+  [PASS] BF2 fp, arrow, assist off: behind the wall he is neither picked up nor hurt (hp 1000)
+  [PASS] BF3 fp, arrow, assist off: behind the hero's back he is neither picked up nor hurt (hp 1000)
+  [PASS] BF4 fp, arrow, assist off: a dead Skeleton in the way does not catch his shot (hp 988)
+SUMMARY: 31/33 PASS, 2 FAIL
 ```
 
 A2: test_every_foe_hurts, the EF lines before, then all from "down in the barrow" on
@@ -112,6 +151,7 @@ SUMMARY: 4/6 PASS, 2 FAIL
 | A1_test_bare_foes_aim | PASS | 198 | 2.4 |  |
 | A2_test_every_foe_hurts | PASS | 116 | 2.3 |  |
 | A3_test_every_foe_hurts_loose | **FAIL** (exit 1) | 134 | 2.4 |  |
+| B_test_bare_foes_aim | **FAIL** (exit 1) | 186 | 2.4 |  |
 | test_overhaul_p6b_live_combat | PASS | 82 | 4.7 |  |
 | test_projectile_aim | PASS | 4 | 0.3 |  |
 | test_throwing | PASS | 74 | 2.4 |  |
@@ -121,6 +161,9 @@ SUMMARY: 4/6 PASS, 2 FAIL
 A3_test_every_foe_hurts_loose
   [FAIL] EF4 the bolt takes health from the barrow's foes: { "barrow_skeleton_1": 37.7, "barrow_skeleton_2": 38.0, "barrow_skeleton_3": 37.7, "barrow_giant_spider_4": 52.2, "barrow_giant_spider_5": 55.6, "barrow_goblin_tribe_6": 29.4, "barrow_goblin_tribe_7": 29.0, "barrow_goblin_tribe_8": 0.0 }, 4 of them before a wall UNHURT ["barrow_goblin_tribe_8"]
   [FAIL] EF5 the cut takes health from the barrow's foes: { "barrow_skeleton_1": 10.2, "barrow_skeleton_2": 15.1, "barrow_skeleton_3": 19.4, "barrow_giant_spider_4": 21.6, "barrow_giant_spider_5": 13.9, "barrow_goblin_tribe_6": 14.6, "barrow_goblin_tribe_7": 0.0, "barrow_goblin_tribe_8": 13.9 }, 6 of them before a wall UNHURT ["barrow_goblin_tribe_7"]
+B_test_bare_foes_aim
+  [FAIL] BF1 tp, spell, assist on: one step before a wall he is hurt: { "1 m": false, "2 m": true, "4 m": true }
+  [FAIL] BF1 tp, spell, assist off: one step before a wall he is hurt: { "1 m": false, "2 m": true, "4 m": true }
 ```
 
-To come: B_test_bare_foes_aim, test_yard_lessons_near
+To come: test_yard_lessons_near
