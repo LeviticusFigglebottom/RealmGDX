@@ -145,7 +145,9 @@ def load_valley(root: str, valley_path: str = VALLEY):
               re.findall(rf"^const\s+(\w+)\s*:?=\s*Vector2\(\s*({_NUM})\s*,\s*({_NUM})\s*\)", text, re.M)}
     m = re.search(r"landmarks = \{(.*?)\n\t\}", text, re.S)
     landmarks = {}
-    for name, expr in re.findall(r'"(\w+)":\s*(.+?),\n', m.group(1) + ",\n"):
+    # A line's own comment is no part of it: with one behind its comma a landmark used to be dropped without a word.
+    block = re.sub(r"[ \t]*#[^\n]*", "", m.group(1))
+    for name, expr in re.findall(r'"(\w+)":\s*(.+?),\n', block + ",\n"):
         g = re.search(rf"g\.call\(\s*({_NUM})\s*,\s*({_NUM})\s*\)", expr)
         if g:
             landmarks[name] = (float(g.group(1)), float(g.group(2)))

@@ -132,11 +132,11 @@ static func _schema_default(key: String) -> Variant:
 ## A knob's live value for `session` (anything with a `game_session` whose `config_overrides` holds the New Journey
 ## overrides): the override when set, else the schema default, else `fallback`.
 static func knob(session: Object, key: String, fallback: Variant) -> Variant:
-	if session != null:
+	if is_instance_valid(session):
 		var gs: Variant = session.get(&"game_session")
 		if gs is Object and (gs as Object).get(&"config_overrides") is Dictionary:
 			var ov: Dictionary = (gs as Object).get(&"config_overrides")
 			if ov.has(key):
 				return ov[key]
 	var d: Variant = _schema_default(key)
-	return fallback if d == null else d
+	return fallback if typeof(d) == TYPE_NIL else d
