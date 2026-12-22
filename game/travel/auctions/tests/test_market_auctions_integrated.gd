@@ -3,7 +3,7 @@ extends SceneTree
 ## Pawnshops & Debtor's Gaol (`game/travel/auctions/`).
 ##
 ## Run TWICE after `--import` for 100% PASS and bit-identical SHA-256 DETERMINISTIC_DIGEST:
-##   C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_win64_console.exe --headless --path game --script res://travel/auctions/tests/test_market_auctions_integrated.gd
+##   godot --headless --path game --script res://travel/auctions/tests/test_market_auctions_integrated.gd
 
 const LOT_MARGIN := 8
 const WORLD_SEED := 8686868686868686  # > 2^52, exercises lossless $i64

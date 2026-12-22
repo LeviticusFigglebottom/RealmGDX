@@ -13,6 +13,21 @@ One entry point for the local PC Claude lead after Stage 3. It says where every 
 only the PC can do, and what is left on the road to the full production game. It does not repeat the long documents;
 it tells you which section of each to read and in what order.
 
+## Now (2026-12-22, 05:20 ET): read this before section 1, which describes 21 December
+
+**Integration is `b033b701`.** On it since Stage 3 (`4f99e8ed`): UI, combat, people, thirteen kinds of site dungeon, the inn, items (one inventory, `ItemLedger`), the bestiary's bodies, the illustrated codex, walking with planted feet, towns with walls, gates and streets, far houses, and autosaves written behind play. Full core list on Linux: 188 of 193; the five were compared with the version before: two old failures (repaired since in `2307b8aa`), two that fail only under load, one timing limit that the old version misses as well.
+**Never set `SceneTree.physics_interpolation` while the world stands** (`f1041703`: every tree on the village square, all headless tests green). Look at frames before every push of this branch: `first_look.gd` and `capture_contact_sheet.gd`.
+
+**Next on `claude/trial-stage3`:** a ruler's journey can be saved (`DIRV`), the voxel library's exit crash, saves proved against kills and damaged files, combat round five. After it: motion (`claude/prod-motion-ticks-2`), the two freezes with the country on (`claude/look-voxel-crash-fix` `c73fa675`), wider dungeons (`claude/prod-dungeons`), `claude/scrub-local-paths`, `claude/prod-perf-typed-2`, `claude/prod-perf-graphics`, then `claude/prod-look` (water, terrain) and `claude/prod-nature` on top of it.
+
+**The country beyond the valley is still off by default** (`REALM_REGION=1`). It goes on when a ten-minute ride through two towns shows no long frames, the triangles on rock steps are gone and a release export starts with a cold and a warm cache.
+
+**The engine race.** Godot at our commit writes an untyped operator's signature before its function pointer (`gdscript_vm.cpp`, `OPCODE_OPERATOR`); two threads running such a line for the first time can crash or read a wrong value. Release builds are hit in more places than debug builds (whole-number `/` and `%`, `object == null`), so no test sees it. Answer: typed worker code with `tools/op_lint`, and a patched release template built from source (`tools/engine/`), in work.
+
+**Cloud:** `docs/cloud/AUDIT1_ORDERS.md` on `claude/cloud-hub` rules the cloud lanes: repair what QA's six players broke before adding anything. Z merges the repairs into `claude/cloud-z-all`; its `chronicle/` differs from integration, so rebuild the DLLs when that tree comes over. Test runners: ask with `docs/cloud/gate/REQ_*.md`.
+
+**Public repository:** `tools/public_lint` (on `claude/scrub-local-paths`) fails on any home folder with a name in it.
+
 ## 0. Read in this order
 
 1. **This file** (start to end).

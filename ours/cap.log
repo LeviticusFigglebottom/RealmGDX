@@ -3,7 +3,7 @@ Vulkan 1.4.359 - Forward+ - Using Device #0: AMD - AMD Radeon RX 9070 XT
 
 Godot_v4.8-beta5_win64_console.exe : ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
 At line:1 char:378
-+ ... ours\game"; & "C:\Users\Aaron\Tools\godot-4.8-beta5\Godot_v4.8-beta5_ ...
++ ... ours\game"; & "C:\Users\<user>\Tools\godot-4.8-beta5\Godot_v4.8-beta5_ ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (ERROR: Couldn't...ult error -13).:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
@@ -374,7 +374,7 @@ ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
    at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3766)
 ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
    at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3766)
-CAPTURE C:\Users\Aaron\Documents\GitHub\RealmGDX/captures/ours/fx_overview.png err=0 fps=80.0
+CAPTURE C:\Users\<user>\Documents\GitHub\RealmGDX/captures/ours/fx_overview.png err=0 fps=80.0
 ERROR: Couldn't get Vulkan surface capabilities (VkResult error -13).
    at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3766)
 ERROR: Texture (binding: 2, index 0) is not a valid texture.
